@@ -61,14 +61,47 @@ public static class FarBuiltTests
     [Test]
     public static void UntouchedLandIsNotTakenForBuilt()
     {
-        // Lichter Wald, dichter Laubwald, Meer mit Riffen in der Kälte
-        foreach (var (seed, mean, dx, dz, most) in new[] { (99L, 4.0, -200, 60, 0.03), (4711L, 9.0, 30, 30, 0.09), (12L, -7.0, 90, -40, 0.03) })
+        // Lichter Wald, Laubwald mit Lichtungen, Meer mit Riffen in der Kälte, geschlossener Wald an Felskanten (acht von zehn Zellen unter Kronen, darum mehr)
+        var cliffs = FarTruthTests.Cliffs;
+        foreach (var (seed, mean, dx, dz, most) in new[] { (99L, 4.0, -200, 60, 0.03), (4711L, 9.0, 30, 30, 0.09), (12L, -7.0, 90, -40, 0.03), (cliffs.Seed, cliffs.Mean, cliffs.X >> 5, cliffs.Z >> 5, 0.12) })
         {
             var (gen, far) = (new TerrainGenerator(seed) { MeanTemperature = (_, _) => mean }, new TerrainGenerator(seed) { MeanTemperature = (_, _) => mean, Distant = true });
             int cx0 = (WorldConstants.WorldCenter >> 5) + dx, cz0 = (WorldConstants.WorldCenter >> 5) + dz, cells = 0;
             for (int i = 0; i < 36; i++) cells += far.FarDiffer(Scan(gen, cx0 + i % 6, cz0 + i / 6)).Length;
             Assert.True(cells < most * 36 * 256, $"Welt {seed}: In unberührtem Land weicht kaum eine Zelle ab, {cells} von {36 * 256}");
         }
+    }
+
+    [Test]
+    public static void WhoBuildsBelowACliffSeesNoWallOfLeaves()
+    {
+        var (seed, dx, dz, mean) = FarTruthTests.Cliffs;
+        var (gen, far) = (new TerrainGenerator(seed) { MeanTemperature = (_, _) => mean }, new TerrainGenerator(seed) { MeanTemperature = (_, _) => mean, Distant = true });
+        int cx0 = (WorldConstants.WorldCenter >> 5) + (dx >> 5), cz0 = (WorldConstants.WorldCenter >> 5) + (dz >> 5), paved = 0, found = 0, green = 0;
+        for (int k = 0; k < 64; k++)
+        {
+            int cx = cx0 + k % 8, cz = cz0 + k / 8;
+            Chunk[] stack = [.. Enumerable.Range(0, WorldConstants.ChunkColumnHeight).Select(y => gen.Generate(new ChunkPos(cx, y, cz)))];
+            var mine = new HashSet<byte>();
+            for (int i = 0; i < 256; i++) // jede Zelle, über der ringsum hoch oben Laub hängt, bekommt einen Boden aus Brettern
+            {
+                int[] four = [.. new[] { 0, 1, S, S + 1 }.Select(d => (i >> 4) * 2 * S + (i & 15) * 2 + d)];
+                if (!four.All(c => FarTruthTests.UnderLeaves(stack, c).Air >= 20)) continue;
+                foreach (int c in four)
+                {
+                    int y = FarTruthTests.UnderLeaves(stack, c).Ground;
+                    stack[y >> 5].Set(c & 31, y & 31, c >> 5, BlockIds.Planks);
+                }
+                mine.Add((byte)i);
+            }
+            if (mine.Count == 0) continue;
+            paved += mine.Count;
+            var cells = far.FarDiffer(FarScan.Read(cx, cz, stack)).Where(c => mine.Contains(c.Index)).ToList();
+            found += cells.Count(c => c.Top == BlockIds.Planks);
+            green += cells.Count(c => c.Crown > 20);
+        }
+        Assert.True(paved >= 12 && found == paved, $"Der neue Boden ist in jeder Zelle vermerkt, {found} von {paved}");
+        Assert.True(green <= 0.1 * paved, $"Darüber steht keine Wand aus Laub, {green} von {paved} Zellen sind bis zur Krone oben grün");
     }
 
     [Test]

@@ -52,7 +52,7 @@ Wie das Spiel aufgebaut ist und warum. Stand: Meilenstein 5 (2026-12-02).
 - `Server/GameServer.cs`: ein Takt-Thread mit 20 Takten je Sekunde. Neue Verbindungen, Anmeldung, Nachrichten, Chunks verteilen, Entladen, Autospeichern.
 - `Server/ServerWorld.cs`: fehlende Chunks werden auf dem Thread-Pool geladen oder erzeugt und im Takt eingefügt. Gepackte Chunk-Daten werden zwischengespeichert, bis sich der Chunk ändert.
 - **Prüfungen:** Reichweite 6 Blöcke, nur abbaubare Blöcke, Setzen nur an andere Blöcke und nicht in einen Spieler, grobe Prüfung gegen Sprünge beim Laufen. Die Abbaudauer prüft der Server noch nicht.
-- **Sichtweite:** Radius in Chunks, jeder Spieler hat seine eigene (`ViewRange` 2–16, Vorgabe 8): Er wünscht sie mit `ViewDistanceMsg` (207), der Server gewährt sie bis `ServerOptions.ViewDistance` (eigene Welt 16, neuer Server 12). Alle 8 Chunks der Höhe. Die nächsten zuerst, höchstens 48 je Takt und Spieler.
+- **Sichtweite:** Radius in Chunks, jeder Spieler hat seine eigene (`ViewRange` 2–16, Vorgabe 8): Er wünscht sie mit `ViewDistanceMsg` (207), der Server gewährt sie bis `ServerOptions.ViewDistance` (eigene Welt 16, neuer Server 12). Alle 8 Chunks der Höhe. Die nächsten zuerst, höchstens 48 je Takt und Spieler. Weiter weg zeigt das Fernland nur noch die Oberfläche (Abschnitt „Fernland“ in Kapitel 7).
 
 ## 5. Speichern
 
@@ -112,6 +112,20 @@ Gemessen mit `FrameCost` in Sichtweite 8 (256 Blöcke), 1600 × 900, RX 7900 GRE
 - **Felder wiederverwenden** (`MeshData.Rent`, `LightRegion.Recycle`): Ein Netz belegte vorher 20 MB, und das Aufräumen hielt das Spiel an. Wiederverwendete Felder müssen vollständig überschrieben werden, auch dort, wo Luft ist; sonst erscheinen Decken aus der vorigen Umgebung.
 - **Je Bild nichts Neues anlegen:** keine Textnamen für Godot, keine `Variant`- oder `Array`-Objekte liegen lassen, Zustände selbst merken statt Godot zu fragen.
 - **Prüfen:** `ChunkSightTests`, `FarMeshTests`, `LightTests`. Proben nur auf Anforderung: `FrameCost` (Kosten eines Bilds an vier Orten, Teil für Teil, und Ruckler im Stand und im Flug), `SightLook` (Bild mit und ohne Verdecktes muss gleich sein).
+
+### Fernland
+
+Hinter den geladenen Chunks steht das Land weiter bis zum Horizont, nur als Oberfläche und mit wachsendem Abstand gröber. Einstellung „Fernsicht“: Aus, 1024, 2048, 4096 oder 8192 Blöcke. Verfahren, Code und Formate sind eigene; Distant Horizons und Voxy waren nur das Vorbild dafür, wie weit man sehen soll.
+
+- **Kacheln** (`Core/World/FarLand.cs`): 64 × 64 Zellen, sieben Stufen mit Zellen von 2 bis 128 Blöcken. `FarLand.Around` deckt die Fläche bis zur Fernsicht genau einmal ab; eine Zelle ist höchstens so groß wie ihr Abstand geteilt durch die Schärfe (`FarRenderer.Sharpness` 128, bei 900 Punkten Höhe gut vier Bildpunkte).
+- **Netze** (`Core/Meshing/FarMesher.cs`): Deckel, Stufen, Kronen, Seegrund und Wasser als möglichst große Rechtecke. Zellen bis 4 Blöcke stehen auf den Block genau, gröbere in Stufen von einem halben Zellmaß (`Grain`), Kronen schon ab 2 Blöcken (`CrownGrain`). Am Rand jeder Kachel hängt eine Schürze, damit zwischen zwei Stufen nichts offen bleibt. Seiten, die man von hier nicht sehen kann, fehlen (`SidesSeen`) und kommen nach, ehe man hinkommt.
+- **Buchführung** (`Core/Client/FarView.cs`): Jede Säule zeigt entweder den echten Chunk oder das Fernland, nie beides und nie nichts. Eine Kachel geht erst, wenn alles fertig ist, was an ihre Stelle tritt; echte Chunks bleiben unsichtbar, bis ihre Säule vollständig ist (`WorldRenderer.HeldBack`). Beides wechselt im selben Bild.
+- **Zeichner** (`game/world/FarRenderer.cs`, `.Meshes.cs`): baut auf höchstens drei Hintergrund-Threads, wirft keine Schatten. Ein eigener Stoff `BlockMaterials.Far` trägt je Ecke nur Lage, Richtung, Kachel, Färbung und Licht. Farbe, Nässe, gemaltes Gras und Sonne rechnet er mit denselben Funktionen wie die Chunks (`Common`, `Ground`); wer dort etwas ändert, ändert beides. **Neue Shaderwerte gehören auch in diesen Stoff** (er steht in `Blocks`).
+- **Tiefen-Vorlauf:** Godot zeichnet das Fernland vorab nur für die Tiefe (`ShadowMesh`, gemeinsame Ecken). Das kostet rund 0,2 ms, spart aber fast dasselbe wieder, und Wasser, Sonnenstrahlen und Raumschatten lesen die Tiefe.
+- **Jahreszeiten:** Die Kachel kennt nur, ab welcher Kälte Schnee, Firn oder Eis liegt (`FarTile.Frost`). `FarSeasons.Today` macht daraus den Block von heute, nach denselben Regeln wie in den Chunks; bei einem neuen Tag entstehen die Netze nach und nach neu.
+- **Dunst** (`SkyController`, `far_sight` im Shader): reicht bis zur Fernsicht, Regen und Schnee ziehen ihn auf das gewohnte Maß zu. Bei „Aus“ ist `far_sight` 0 und das Bild genau das ohne Fernland. Wo ein Block kleiner als ein Bildpunkt ist, treten Muster je Block (Gras, Streu, Herbstlaub) hinter ihr Mittel zurück, sonst flimmerten sie.
+- **Tief unter der Erde** und unter Wasser wird das Fernland nicht gezeichnet.
+- **Prüfen:** `FarMesherTests`, `FarViewTests`, `FarSeasonTests`, `FarTruthTests`, `FarWishTests`. Proben: `FarLandLook` (Bilder), `FarLandSeam` (dieselbe Stelle echt und fern, mittags, in der Dämmerung, nachts, im Regen, im Januar), `FarLandMove` (Flimmern im Flug gegen echtes Land), `FarLandCost` (Bildrate und Ruckler), `FarLandPeak` (woran die Kosten am Berg liegen).
 
 ## 8. Überleben (Meilenstein 2)
 

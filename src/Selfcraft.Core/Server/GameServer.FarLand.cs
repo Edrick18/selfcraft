@@ -61,8 +61,8 @@ public sealed partial class GameServer
     private TerrainGenerator? _farGenerator;
 
     /// <summary>
-    /// Eigener Erzeuger mit eigenen Zwischenspeichern: Weit verstreute Fragen würfen sonst aus dem Speicher, was die Chunks um die Spieler brauchen. Ihn anzulegen
-    /// dauert zehn Millisekunden, darum erst auf dem Thread, der ihn braucht, nicht im Takt.
+    /// Eigener Erzeuger mit eigenen Zwischenspeichern: Weit verstreute Fragen würfen sonst aus dem Speicher, was die Chunks um die Spieler brauchen. Er entsteht
+    /// auf dem Thread, der ihn zuerst braucht.
     /// </summary>
     private TerrainGenerator FarGenerator => LazyInitializer.EnsureInitialized(ref _farGenerator, () =>
         new(_info.Seed) { MeanTemperature = _climate.MeanTemperature, Options = WorldGenOptions.From(_info.Settings), Start = (_info.SpawnX, _info.SpawnZ), Distant = true });

@@ -45,21 +45,32 @@ public sealed partial class TerrainGenerator
 
     // ---------------- Feine Stufen ----------------
 
-    /// <summary>Alle Säulen eines Rechtecks mit einer Säule Rand: Boden und was die Bäume darüber decken.</summary>
+    /// <summary>
+    /// Liegt der Boden so viele Blöcke tiefer als der Fuß eines Baums, zählt dessen Krone dort nicht: Eine Kachel weiß nicht, wo eine Krone unten aufhört, und
+    /// ein Baum an der Felskante machte die ganze Wand unter sich zu Laub. Das trifft weniger als eine von hundert Säulen unter Kronen.
+    /// </summary>
+    private const int FarHanging = 4;
+
+    /// <summary>
+    /// Alle Säulen eines Rechtecks mit einer Säule Rand: Boden und was die Bäume darüber decken, mit <c>hanging</c> auch dort, wo Kronen über eine Felskante
+    /// ragen (<see cref="FarHanging"/>).
+    /// </summary>
     private sealed class FarColumns
     {
         public readonly int X0, Z0, Side;
         public readonly Ground[] Ground;
         public readonly byte[] Crown;   // Höhe des obersten Blocks eines Baums, 0 ohne
         public readonly ushort[] Leaves;
+        public readonly byte[] Foot;    // Boden, auf dem dieser Baum steht; nur mit hanging
 
-        public FarColumns(TerrainGenerator gen, int x0, int z0, int side, bool trees = true)
+        public FarColumns(TerrainGenerator gen, int x0, int z0, int side, bool trees = true, bool hanging = false)
         {
             (X0, Z0, Side) = (x0, z0, side);
             int n = side * side;
             Ground = ArrayPool<Ground>.Shared.Rent(n);
             Crown = ArrayPool<byte>.Shared.Rent(n);
             Leaves = ArrayPool<ushort>.Shared.Rent(n);
+            Foot = hanging ? new byte[n] : [];
             Array.Clear(Crown, 0, n);
             int x1 = x0 + side - 1, z1 = z0 + side - 1;
             for (int cz = z0 >> 5; cz <= z1 >> 5; cz++)
@@ -81,7 +92,9 @@ public sealed partial class TerrainGenerator
                     if ((uint)x >= side || (uint)z >= side) continue;
                     int i = z * side + x, top = h + c.Top;
                     if (top <= Crown[i] || top <= Ground[i].Height + 1) continue; // im Hang steckt sie im Boden
+                    if (!hanging && h - Ground[i].Height >= FarHanging) continue;
                     (Crown[i], Leaves[i]) = ((byte)System.Math.Min(top, 255), c.Block);
+                    if (hanging) Foot[i] = (byte)h;
                 }
             }
         }

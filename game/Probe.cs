@@ -338,6 +338,7 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(FarLandCost))) await FarLandCost(s);
             if (s.Server is not null && Only is not null && Want(nameof(FarLandSeam))) await FarLandSeam(s);
             if (s.Server is not null && Only is not null && Want(nameof(FarLandPeak))) await FarLandPeak(s);
+            if (s.Server is not null && Only is not null && Want(nameof(FarLandMove))) await FarLandMove(s);
             if (s.Server is not null && Want(nameof(WaterworldLook))) await WaterworldLook(s);
             if (s.Server is not null && Want(nameof(WaterPlantsLook))) await WaterPlantsLook(s);
             if (s.Server is not null && Want(nameof(WaterAnimals))) await WaterAnimals(s);

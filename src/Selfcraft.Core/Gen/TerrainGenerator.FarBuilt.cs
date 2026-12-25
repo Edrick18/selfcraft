@@ -78,7 +78,7 @@ public sealed partial class TerrainGenerator
                 int i = (at.Z & 31) * S + (at.X & 31), h = scan.Ground[i].Height;
                 scan.Descend(i, System.Math.Max(h, top), new Planned(blocks, at.X, at.Z, h));
             }
-            if (Differ(scan, natural) is { Length: > 0 } cells) found.Add((chunk.Key.X, chunk.Key.Z, cells));
+            if (Differ(scan, natural, natural) is { Length: > 0 } cells) found.Add((chunk.Key.X, chunk.Key.Z, cells));
             natural.Return();
         }
         return found;
@@ -95,16 +95,22 @@ public sealed partial class TerrainGenerator
     /// </summary>
     public BuiltCell[] FarDiffer(FarScan real)
     {
-        var natural = new FarColumns(this, real.X * S - 1, real.Z * S - 1, S + 2);
-        var cells = Differ(real, natural);
+        var natural = new FarColumns(this, real.X * S - 1, real.Z * S - 1, S + 2, hanging: true);
+        var shown = new FarColumns(this, real.X * S - 1, real.Z * S - 1, S + 2);
+        var cells = Differ(real, natural, shown);
         natural.Return();
+        shown.Return();
         return cells;
     }
 
     /// <summary>So viele Blöcke dürfen Boden und Krone abweichen, ohne dass die Zelle als verändert gilt.</summary>
     private const int FarSameGround = 1, FarSameCrown = 5;
 
-    private BuiltCell[] Differ(FarScan real, FarColumns natural)
+    /// <summary>
+    /// Verglichen wird mit allen Bäumen, wie sie dastehen (<paramref name="natural"/>), sonst gälte jeder Baum an einer Felskante als gepflanzt. Was in die
+    /// veränderten Zellen kommt, lässt überhängende Kronen weg wie die Kacheln ringsum (<paramref name="shown"/>).
+    /// </summary>
+    private BuiltCell[] Differ(FarScan real, FarColumns natural, FarColumns shown)
     {
         const int n = FarBuilt.Side;
         var found = new List<BuiltCell>();
@@ -116,6 +122,7 @@ public sealed partial class TerrainGenerator
             before[i] = FarCell(natural.Ground, natural.Crown, natural.Leaves, natural.Side, (cz * 2 + 1) * natural.Side + cx * 2 + 1, 2, roll);
             after[i] = FarCell(real.Ground, real.Crown, real.Leaves, S, cz * 2 * S + cx * 2, 2, roll);
         }
+        var (crowns, leaves) = NotHanging(real, natural, shown);
         for (int i = 0; i < n * n; i++)
         {
             var (was, now) = (before[i], after[i]);
@@ -132,9 +139,37 @@ public sealed partial class TerrainGenerator
             bool grown = top is FarScan.Natural or BlockIds.Firn && same;
             ushort flank = grown ? oldFlank : FlankOf(real, now.Spot);
             if (flank == FarScan.Natural) flank = oldFlank;
-            found.Add(new BuiltCell((byte)i, now.Ground, was.Ground, now.Water, now.Crown, grown ? oldTop : top, flank, now.Leaves));
+            var crown = crowns == real.Crown ? now : FarCell(real.Ground, crowns, leaves, S, i / n * 2 * S + i % n * 2, 2, FarRoll(real.X * n + i % n, 0, real.Z * n + i / n));
+            found.Add(new BuiltCell((byte)i, now.Ground, was.Ground, now.Water, crown.Crown, grown ? oldTop : top, flank, crown.Leaves));
         }
         return [.. found];
+    }
+
+    /// <summary>
+    /// Die wirklichen Kronen ohne die, die von Natur aus über eine Felskante ragen (<see cref="FarHanging"/>). Die wirklichen Umrisse sind stellenweise breiter
+    /// als die gerechneten, darum zählt auch der Baum, der bis zu zwei Säulen daneben gleich hoch steht. Von einem, den ein Spieler dort gepflanzt hat, ist der
+    /// Fuß nicht bekannt, er bleibt.
+    /// </summary>
+    private static (byte[] Crowns, ushort[] Leaves) NotHanging(FarScan real, FarColumns natural, FarColumns shown)
+    {
+        var (crowns, leaves) = (real.Crown, real.Leaves);
+        for (int i = 0; i < S * S; i++)
+        {
+            if (real.Crown[i] == 0) continue;
+            int x = (i & 31) + 1, z = (i >> 5) + 1, k = z * natural.Side + x, best = int.MaxValue, foot = 0;
+            for (int dz = -2; dz <= 2; dz++)
+            for (int dx = -2; dx <= 2; dx++)
+            {
+                if ((uint)(x + dx) >= natural.Side || (uint)(z + dz) >= natural.Side) continue;
+                int at = k + dz * natural.Side + dx, away = dx * dx + dz * dz;
+                if (away >= best || natural.Crown[at] == 0 || System.Math.Abs(real.Crown[i] - natural.Crown[at]) > FarSameCrown) continue;
+                (best, foot) = (away, natural.Foot[at]);
+            }
+            if (foot - real.Ground[i].Height < FarHanging) continue;
+            if (crowns == real.Crown) (crowns, leaves) = ([.. real.Crown], [.. real.Leaves]);
+            (crowns[i], leaves[i]) = (shown.Crown[k], shown.Leaves[k]);
+        }
+        return (crowns, leaves);
     }
 
     /// <summary>

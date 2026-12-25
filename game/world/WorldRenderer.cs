@@ -330,7 +330,7 @@ public partial class WorldRenderer : Node3D
         if (_built.Contains(pos) && _stages.GetValueOrDefault(pos) != stage) RestagedForTest++;
         _stages[pos] = stage;
         var firm = stage == ChunkMesher.StageHorizon ? BlockMaterials.FirmAtHorizon : BlockMaterials.FirmTiles;
-        var stuff = _stuff ??= Stuffs;
+        var stuff = _stuff ??= new Stuff(BlockMaterials.Firm, BlockMaterials.BothSides, BlockMaterials.Opaque, BlockMaterials.Liquid, BlockMaterials.Glass);
         System.Threading.Interlocked.Increment(ref _jobs);
         Task.Run(() =>
         {
@@ -384,20 +384,18 @@ public partial class WorldRenderer : Node3D
     }
 
     /// <summary>Die Stoffe der Netze; der Haupt-Thread legt sie an.</summary>
-    internal sealed record Stuff(Material Firm, Material Both, Material Opaque, Material Liquid, Material Glass);
-
-    internal static Stuff Stuffs => new(BlockMaterials.Firm, BlockMaterials.BothSides, BlockMaterials.Opaque, BlockMaterials.Liquid, BlockMaterials.Glass);
+    private sealed record Stuff(Material Firm, Material Both, Material Opaque, Material Liquid, Material Glass);
 
     /// <summary>
     /// Baut auf dem Hintergrund-Thread aus den Flächen das Netz der Grafikkarte. Das Umrechnen großer Netze dauerte auf dem Haupt-Thread bis zu
     /// 20 ms, das Spiel blieb so lange stehen. Netze darf Godot von jedem Thread aus anlegen, nur Knoten nicht.
     /// </summary>
-    internal static (ArrayMesh? Mesh, ArrayMesh? Thin) Upload(Arrays firm, Arrays? both, Arrays? opaque, Arrays liquid, Arrays? glass, Stuff stuff)
+    private static (ArrayMesh? Mesh, ArrayMesh? Thin) Upload(Arrays firm, Arrays both, Arrays opaque, Arrays liquid, Arrays glass, Stuff stuff)
     {
         ArrayMesh? mesh = null, thin = null;
-        void Add(ref ArrayMesh? to, Arrays? part, Material material)
+        void Add(ref ArrayMesh? to, Arrays part, Material material)
         {
-            if (part is null || part.Empty) return;
+            if (part.Empty) return;
             to ??= new ArrayMesh();
             int surface = to.GetSurfaceCount();
             using var a = part.ToGodot();

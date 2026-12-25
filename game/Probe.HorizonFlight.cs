@@ -83,8 +83,18 @@ public partial class Probe
     }
 
     /// <param name="sway">Danach noch über einer Chunkgrenze hin und her: Dabei darf nichts neu gebaut werden.</param>
-    private async Task FlyOver(GameSession s, Camera3D camera, string what, string shot, Vec3d start, double yaw, double pitch, bool sway)
+    /// <param name="ways">Was verglichen wird und wie man es einstellt, zuerst der Maßstab; null: die mittlere Stufe gegen die gröbste.</param>
+    /// <param name="near">Betrachtet wird Land ab so vielen Blöcken Entfernung …</param>
+    /// <param name="far">… bis zu so vielen.</param>
+    private async Task FlyOver(GameSession s, Camera3D camera, string what, string shot, Vec3d start, double yaw, double pitch, bool sway, (string Name, Func<Task> Set)[]? ways = null,
+        int near = FlightNear, int far = FlightFar)
     {
+        ways ??= [("alt", () => Stage(ChunkMesher.StageFar)), ("neu", () => Stage(ChunkMesher.StageHorizon))];
+        Task Stage(int stage)
+        {
+            s.Renderer.CoarsestForTest = stage;
+            return Task.CompletedTask;
+        }
         var gen = s.Server!.Generator;
         var ahead = new Vec3d(-Math.Sin(yaw), 0, -Math.Cos(yaw));
         // Gleichbleibende Höhe, überall über dem Land (mit Bäumen)
@@ -109,13 +119,13 @@ public partial class Probe
         Fly(0);
         var size = (await Picture()).GetSize();
         var (wide, high) = (size.X / FlightCell, size.Y / FlightCell);
-        var bands = FarBands(s, camera, size, start + new Vec3d(0, 5, 0), ahead, steps);
-        Note($"Flug, {what}: im Mittel {bands.Average(b => b.Count(on => on)) * 100.0 / (wide * high):0.0} % des Bilds zeigen Land in {FlightNear} bis {FlightFar} Blöcken");
+        var bands = FarBands(s, camera, size, start + new Vec3d(0, 5, 0), ahead, steps, near, far);
+        Note($"Flug, {what}: im Mittel {bands.Average(b => b.Count(on => on)) * 100.0 / (wide * high):0.0} % des Bilds zeigen Land in {near} bis {far} Blöcken");
 
         var logs = new List<(string Name, FlightLog Log)>();
-        foreach (var (name, stage) in new[] { ("alt", ChunkMesher.StageFar), ("neu", ChunkMesher.StageHorizon) })
+        foreach (var (name, set) in ways)
         {
-            s.Renderer.CoarsestForTest = stage;
+            await set();
             s.Client.SendChat("/zeit 11");
             await AllBuilt(s, $"Flug, {what}, {name}");
             var log = await Filmed(name, logs.Count > 0 ? logs[0].Log : null);
@@ -307,7 +317,7 @@ public partial class Probe
     private const int BandEvery = 8;
 
     /// <summary>Je Abschnitt des Flugs: Zeigt die Mitte dieser Zelle Land in 256 bis 400 Blöcken (waagrecht, wie die Stufen zählen)? Seen und Meer zählen nicht, ihr Glitzern lebt von selbst.</summary>
-    private static bool[][] FarBands(GameSession s, Camera3D camera, Vector2I size, Vec3d start, Vec3d ahead, int steps)
+    private static bool[][] FarBands(GameSession s, Camera3D camera, Vector2I size, Vec3d start, Vec3d ahead, int steps, int from, int to)
     {
         const int grid = 4;
         var gen = s.Server!.Generator;
@@ -328,11 +338,11 @@ public partial class Probe
             bands[b] = [.. rays.Select(ray =>
             {
                 if (ray.Y >= 0) return false; // höher liegende Gipfel stehen vor dem Himmel, dort zählt jede Kante
-                for (int far = grid; far <= FlightFar; far += grid)
+                for (int far = grid; far <= to; far += Math.Max(grid, far / 128))
                 {
                     int height = Height((int)Math.Floor((eye.X + ray.X * far) / grid), (int)Math.Floor((eye.Z + ray.Z * far) / grid));
                     if (eye.Y + ray.Y * far > Math.Max(height, WorldConstants.SeaLevel)) continue;
-                    return far >= FlightNear && height > WorldConstants.SeaLevel;
+                    return far >= from && height > WorldConstants.SeaLevel;
                 }
                 return false;
             })];

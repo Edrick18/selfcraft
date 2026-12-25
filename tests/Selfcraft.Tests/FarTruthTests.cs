@@ -14,8 +14,11 @@ public static class FarTruthTests
     /// <summary>Was in einer Säule der fertigen Welt steht: Boden (unter Wasser der Grund), Wasser, oberster Bodenblock, Krone darüber.</summary>
     private readonly record struct Real(int Ground, int Water, ushort Top, int Crown, ushort Leaves);
 
-    // Wald und Feld, Laubwald mit Wiesen, heißes Land mit Akazien, kühles Hochland mit Felswänden, Küste
-    private static readonly (long Seed, int X, int Z, double Mean)[] Places = [(4711, 1000, 1000, 9), (99, -7000, 2000, 9), (7, -2000, 800, 28), (12, 500, -9000, 7), (12, -4000, 4000, 16)];
+    /// <summary>Hier stehen viele Bäume auf Felskanten, ihre Kronen ragen weit über den Wandfuß (Welt 907, 14 Grad).</summary>
+    internal static readonly (long Seed, int X, int Z, double Mean) Cliffs = (907, -9984, -4864, 14);
+
+    // Wald und Feld, Laubwald mit Wiesen, heißes Land mit Akazien, kühles Hochland mit Felswänden, Küste, Wald an Felskanten
+    private static readonly (long Seed, int X, int Z, double Mean)[] Places = [(4711, 1000, 1000, 9), (99, -7000, 2000, 9), (7, -2000, 800, 28), (12, 500, -9000, 7), (12, -4000, 4000, 16), Cliffs];
 
     [Test]
     public static void FineTilesMatchTheRealLand()
@@ -59,7 +62,8 @@ public static class FarTruthTests
                 Assert.True(wrongLevel <= 0.03 * water, $"{where}, Stufe {level}: Der Wasserspiegel stimmt, daneben {wrongLevel} von {water} (an Stufen im Bach liegt er um einen Block daneben)");
                 Assert.True(hit >= 0.97 * cells, $"{where}, Stufe {level}: Den obersten Block gibt es in der Zelle wirklich, {hit} von {cells}");
                 Assert.True(rightRock >= 0.9 * rocks, $"{where}, Stufe {level}: An Felsen das wirkliche Gestein, {rightRock} von {rocks}");
-                Same(real.Where(r => r.Crown == 0).Select(r => r.Top), tops, 0.05, $"{where}, Stufe {level}: Böden");
+                // Am Wandfuß zeigt die Kachel auch den Boden unter überhängenden Kronen, der hier als Wald zählt: Böden gibt es dort also etwas andere
+                Same(real.Where(r => r.Crown == 0).Select(r => r.Top), tops, seed == Cliffs.Seed ? 0.08 : 0.05, $"{where}, Stufe {level}: Böden");
                 if (wood < 0.02)
                 {
                     Near(wood, leaves.Values.Sum() / cells, 0.01, $"{where}, Stufe {level}: kaum Wald");
@@ -115,6 +119,42 @@ public static class FarTruthTests
                 finer = now;
             }
         }
+    }
+
+    [Test]
+    public static void TreesOnCliffsDoNotTurnTheRockBelowGreen()
+    {
+        var (gen, far) = Generators(Cliffs.Seed, Cliffs.Mean);
+        int x0 = WorldConstants.WorldCenter + Cliffs.X & -Wide, z0 = WorldConstants.WorldCenter + Cliffs.Z & -Wide;
+        var air = new int[Wide * Wide];
+        Parallel.For(0, Wide * Wide / 1024, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k =>
+        {
+            int cx = k % (Wide / 32), cz = k / (Wide / 32);
+            Chunk[] stack = [.. Enumerable.Range(0, WorldConstants.ChunkColumnHeight).Select(y => gen.Generate(new ChunkPos((x0 >> 5) + cx, y, (z0 >> 5) + cz)))];
+            for (int i = 0; i < 1024; i++) air[(cz * 32 + (i >> 5)) * Wide + cx * 32 + (i & 31)] = UnderLeaves(stack, i).Air;
+        });
+        int hanging = 0, green = 0;
+        foreach (var (tile, i, x, z) in Cells(far, 0, x0, z0))
+        {
+            if (Enumerable.Range(0, 4).Count(k => air[(z + k / 2) * Wide + x + k % 2] >= 20) < 3) continue;
+            hanging++;
+            if (tile.Crown[i] > 20) green++;
+        }
+        Assert.True(hanging >= 30, $"Kronen ragen über hohe Felswände ({hanging} Zellen)");
+        Assert.True(green <= 0.1 * hanging, $"Dort ist die Wand Fels und kein Laub, {green} von {hanging} Zellen sind vom Fuß bis oben grün");
+    }
+
+    /// <summary>So viele Blöcke Luft liegen zwischen dem untersten Laub einer Säule und dem Boden darunter (0 ohne Baum), und wie hoch der Boden liegt.</summary>
+    internal static (int Air, int Ground) UnderLeaves(Chunk[] stack, int i)
+    {
+        int y = WorldConstants.ChunkColumnHeight * 32 - 1, low = 0;
+        for (; y > 0; y--)
+        {
+            ushort id = stack[y >> 5].Get(i & 31, y & 31, i >> 5);
+            if (Trees.IsLeaves(id) || Trees.IsLog(id)) low = y;
+            else if (Wet(id) || BlockRegistry.IsSolid(id)) break;
+        }
+        return (low == 0 ? 0 : low - y - 1, y);
     }
 
     [Test]
