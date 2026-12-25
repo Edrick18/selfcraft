@@ -71,7 +71,7 @@ public static partial class Lexicon
                 $"Gehen {PlayerBody.WalkSpeed * pace:0.#}, Rennen {PlayerBody.SprintSpeed * pace:0.#}, Schleichen {PlayerBody.SneakSpeed * pace:0.#} Blöcke je Sekunde. Im Wasser bist du nur gut halb so schnell.",
                 "Halbe Stufen steigst du ohne Sprung. Auf ganze Blöcke musst du springen.",
                 "Aus dem Wasser ans Ufer: Leertaste halten und gegen die Kante laufen.",
-                $"Ein Sturz tiefer als {Vitals.SafeFallDistance:0.#} Blöcke tut weh. Ins Wasser zu fallen schadet nicht.",
+                $"Ein Sturz tiefer als {Vitals.SafeFallDistance:0.#} Blöcke tut weh: Jeder Block darüber kostet {Vitals.FallDamagePerBlock:0.#} Leben, und Rüstung hilft nicht. Wasser und Leitern fangen dich ab.",
                 "Leitern: dagegenlaufen oder Leertaste zum Klettern, Umschalt zum Hinabsteigen."),
             P.Heading("Maus"),
             P.Table(

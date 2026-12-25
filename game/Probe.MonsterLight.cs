@@ -163,6 +163,50 @@ public partial class Probe
         Note($"Mit der Fackel in der Hand: nächstes Monster {near4:0.0} Blöcke entfernt");
         if (near4 < 5) Fail($"ein Monster kommt der Fackel in der Hand auf {near4:0.0} Blöcke nahe");
 
+        // 5. Wer sie trifft, den schützt das Licht nicht mehr: Sie kommen zu ihm, schlagen zu und verbrennen dabei langsam
+        server.SetBlocks([(torch, BlockIds.Torch)]);
+        s.Client.SelectSlot(Math.Max(0, free));
+        foreach (var kind in (EntityKind[])[EntityKind.Mudwalker, EntityKind.Crawler, EntityKind.Spitter, EntityKind.Hulk])
+        {
+            // Es ist Nacht: Von selbst können jederzeit weitere erscheinen, darum zählt nur das eine
+            server.RemoveCreaturesNearForTest(stand, 60);
+            string who = Creatures.Get(kind).Name;
+            int id = server.SpawnWildForTest(kind, new Vec3d(stand.X - 8.5, feet.Y + 0.05, stand.Z - 0.5));
+            await Until(() => s.Client.Entities.ContainsKey(id), 4, $"{who} ist da");
+            double brightest = 0;
+            float pain = 0;
+            double See()
+            {
+                if (!s.Client.Entities.TryGetValue(id, out var m)) return 0;
+                Face(m.Position, 0.7);
+                double light = LightAt(m.Position);
+                (brightest, pain) = (Math.Max(brightest, light), Math.Max(pain, s.Entities.PainOf(id)));
+                return light;
+            }
+            server.HitFromAfarForTest("Probe", id, 0.1f);
+            server.SetHealthForTest("Probe", 100);
+            struck = s.Entities.StrikeCount;
+            before = Health();
+            await Until(() => { See(); return s.Entities.StrikeCount > struck; }, 12, $"{who} holt im Licht aus");
+            for (int i = 0; i < 8; i++)
+            {
+                await Frame();
+                See();
+            }
+            Shot($"monsterlicht_5_wut_{kind}");
+            await Until(() => { See(); return Health() < before - 0.1f; }, 8, $"{who} trifft den Spieler im Licht");
+            for (int i = 0; i < 30; i++)
+            {
+                await Seconds(0.1);
+                See();
+            }
+            Note($"{who} wütend: Licht bis {brightest:0.0}, Qual bis {pain:0.0}, Leben {(server.MonsterMoodForTest(id)?.Health ?? 0) / Creatures.Get(kind).Health:P0}");
+            if (brightest <= Darkness.MaxLight) Fail($"{who} geht trotz der Wut nicht ins Licht");
+            server.MonsterMoodForTest(id, fury: 0.1);
+            await Until(() => See() <= Darkness.MaxLight, 10, $"{who} flieht nach der Wut ins Dunkle");
+            server.SetHealthForTest("Probe", 100);
+        }
+
         server.KeepPredatorsAwayForTest = true;
         server.RemoveCreaturesNearForTest(stand, 60);
         s.Client.SelectSlot(Math.Max(0, free));

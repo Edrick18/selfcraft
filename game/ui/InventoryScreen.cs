@@ -178,7 +178,6 @@ public partial class InventoryScreen : CanvasLayer
         (_progressLabel, _progressBar) = Meter(_containerSection);
         BuildContainerExtras(_containerSection);
         BuildControls(_containerSection); // Steuerkasten
-        BuildRecipes(_containerSection);
 
         var bagRow = BuildBagRow(); // Überschrift und Taschenplätze (InventoryScreen.Bags.cs)
         left.AddChild(bagRow);
@@ -336,7 +335,6 @@ public partial class InventoryScreen : CanvasLayer
         var station = StationOf(c);
         bool stove = kind == ContainerKind.Stove, stand = kind == ContainerKind.ArmorStand;
         RefreshContainerExtras(c);
-        RefreshRecipes(c);
         RefreshControls(c);
         RefreshCrafter(c);
         RefreshPrograms(c);
@@ -543,9 +541,6 @@ public partial class InventoryScreen : CanvasLayer
                 foreach (var (c, st) in _terminalHover)
                     if (IsInstanceValid(c) && c.IsVisibleInTree() && c.GetGlobalRect().HasPoint(global)) { stack = st; break; }
             if (stack.IsEmpty && _crafterItem != 0 && _crafterOut.IsVisibleInTree() && _crafterOut.GetGlobalRect().HasPoint(global)) stack = new ItemStack(_crafterItem, 1);
-            if (stack.IsEmpty)
-                foreach (var pic in _recipeRows.SelectMany(r => r.Inputs.Append(r.Output)))
-                    if (IsInstanceValid(pic.Cell) && pic.Cell.IsVisibleInTree() && pic.Cell.GetGlobalRect().HasPoint(global)) { stack = new ItemStack(pic.Id, 1); break; }
             if (stack.IsEmpty)
                 foreach (var (c, id) in _hoverItems)
                     if (IsInstanceValid(c) && c.IsVisibleInTree() && c.GetGlobalRect().HasPoint(global)) { stack = new ItemStack(id, 1); break; }

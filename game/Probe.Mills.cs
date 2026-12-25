@@ -102,9 +102,6 @@ public partial class Probe
         s.Client.UseBlock(mill);
         await Until(() => s.Client.Container?.Kind == ContainerKind.Mill, 3, "Mühlenfenster offen");
         await Seconds(0.8);
-        Note($"Mühlenfenster: {s.InventoryScreen.RecipeRowsShown} Rezeptzeilen, hervorgehoben: {string.Join(", ", s.InventoryScreen.RecipeRowLit.Select(i => ItemRegistry.Get(i).Name))}");
-        if (s.InventoryScreen.RecipeRowsShown != 4 || !s.InventoryScreen.RecipeRowLit.Contains(ItemIds.Wheat) || s.InventoryScreen.RecipeRowLit.Contains(ItemIds.Bone))
-            Fail("Mühlenfenster zeigt die Rezepte nicht wie erwartet");
         Shot("84_muehlenfenster");
         s.SetInventoryOpen(false);
         await Seconds(0.5);
@@ -124,18 +121,16 @@ public partial class Probe
         s.Player.Body.Position = new Vec3d(feet.X + 0.5, feet.Y, feet.Z + 0.5);
         await Seconds(0.5);
 
-        foreach (var (pos, kind, rows, name) in new[]
+        foreach (var (pos, kind, name) in new[]
                  {
-                     (saw, ContainerKind.Sawmill, 2, "saegewerk"), (wire, ContainerKind.WireDrawer, 1, "drahtzieherei"),
-                     (hammer, ContainerKind.TripHammer, 3, "hammerwerk"),
+                     (saw, ContainerKind.Sawmill, "saegewerk"), (wire, ContainerKind.WireDrawer, "drahtzieherei"),
+                     (hammer, ContainerKind.TripHammer, "hammerwerk"),
                  })
         {
             s.Client.UseBlock(pos);
             await Until(() => s.Client.Container?.Kind == kind, 3, $"Fenster: {name}");
-            await Seconds(1.5); // einmal Weiterblättern
-            string lit = string.Join(", ", s.InventoryScreen.RecipeRowLit.Select(i => ItemRegistry.Get(i).Name));
-            Note($"Fenster {name}: {s.InventoryScreen.RecipeRowsShown} Zeilen, hervorgehoben: {lit} · {s.Client.Container!.Info.Replace("\n", " / ")}");
-            if (s.InventoryScreen.RecipeRowsShown != rows) Fail($"{name}: {s.InventoryScreen.RecipeRowsShown} Rezeptzeilen statt {rows}");
+            await Seconds(0.8);
+            Note($"Fenster {name}: {s.Client.Container!.Info.Replace("\n", " / ")}");
             Shot($"85_fenster_{name}");
             s.SetInventoryOpen(false);
             await Seconds(0.4);

@@ -49,7 +49,7 @@ public static partial class Lexicon
                 LexiconPart.Heading("Licht"),
                 LexiconPart.List(
                     $"Sie ist so hell wie die hellste Lampe in der Hand (Licht {Outfit.HeadlampLight} von {LightRegion.MaxLight}). Ihr Strahl reicht etwa {Outfit.BeamRange:0} Blöcke weit.",
-                    "Sie schützt dich vor Monstern genau wie eine Lampe in der Hand: Solange sie brennt, stehst du im Licht, und kein Monster verfolgt dich oder greift dich an. Wölfe und Bären stört sie nicht.",
+                    "Sie schützt dich vor Monstern genau wie eine Lampe in der Hand: Solange sie brennt, stehst du im Licht, und kein Monster verfolgt dich oder greift dich an, solange du es nicht triffst. Wölfe und Bären stört sie nicht.",
                     "Regen und Wasser machen ihr nichts aus."),
                 LexiconPart.Heading("Akku"),
                 LexiconPart.List(

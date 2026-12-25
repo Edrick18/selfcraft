@@ -31,6 +31,8 @@ public static partial class Lexicon
         [
             P.Text($"Monster sind Wesen der Dunkelheit. Sie erscheinen nur, wo das Licht höchstens {Darkness.MaxLight} von {LightRegion.MaxLight} beträgt, und betreten kein helleres. "
                    + "Wer im Licht steht, ist vor allen sicher: Sie lauern dann am dunklen Rand. Das gilt auch für die Fackel oder Lampe in der Hand."),
+            P.Text($"Nur wer eines trifft, macht es wütend: Dann geht es {Darkness.FurySeconds:0} Sekunden lang auf ihn los, auch mitten im Licht, und jeder weitere Treffer lässt diese Zeit neu beginnen. "
+                   + $"Das Licht verbrennt es dabei langsam, in hellem Licht um {Darkness.BurnPerSecond * 100:0.#} % seines Lebens je Sekunde. Danach flieht es zurück ins Dunkle. Alle anderen Monster und Mitspieler betrifft das nicht."),
             P.Table([.. rows]),
             P.Heading("Schlickgänger und Klüftling"),
             P.List(
@@ -39,7 +41,7 @@ public static partial class Lexicon
             P.Heading("Dornspucker"),
             P.List(
                 "Er bleibt auf Abstand und schießt lange Dornen aus dem Dunkeln. Vorher bläht er sich auf: Dann hast du einen Augenblick Zeit.",
-                "Er zielt dorthin, wo du beim Schuss stehst. Ein paar Schritte zur Seite genügen. Auch ein Schild und jede Mauer halten den Dorn ab, und im Licht welkt er im Flug.",
+                "Er zielt dorthin, wo du beim Schuss stehst. Ein paar Schritte zur Seite genügen. Auch ein Schild und jede Mauer halten den Dorn ab, und im Licht welkt er im Flug, außer du hast den Dornspucker gerade getroffen.",
                 "Gehst du auf ihn zu, weicht er zurück, aber langsamer, als du läufst. Eine Klinge schneidet ihn schnell um.",
                 "Dornen, die danebengehen, bleiben stecken. Sammle sie auf: Jeder Bogen schießt sie wie Pfeile."),
             P.Heading("Huscher"),

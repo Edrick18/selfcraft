@@ -234,7 +234,7 @@ public static partial class Lexicon
                 "Linksklick auf das Ziel. Nach jedem Schlag dauert es einen Moment, bis du wieder zuschlagen kannst; schwere Waffen brauchen länger.",
                 $"Die bloße Faust macht {ItemRegistry.FistDamage:0.#} Schaden. Eine Waffe mit Durchschlag übergeht einen Teil der Rüstung des Gegners.",
                 "Monster erscheinen nur im Dunkeln: nachts draußen, in Höhlen und in den dunklen Räumen der Ruinen. Wer sie sind und was gegen jedes hilft, steht auf der Seite „Monster“.",
-                $"Stehst du im Licht (heller als {Darkness.MaxLight} von {LightRegion.MaxLight}), greifen Monster dich nicht an und folgen dir nicht; sie lauern am dunklen Rand. Eine Fackel oder Lampe in der Hand zählt mit. Triffst du ein Monster aus dem Licht heraus, flieht es erst einmal. Im Dunkeln jagen sie dich wieder.",
+                $"Stehst du im Licht (heller als {Darkness.MaxLight} von {LightRegion.MaxLight}), greifen Monster dich nicht an und folgen dir nicht; sie lauern am dunklen Rand. Eine Fackel oder Lampe in der Hand zählt mit. Triffst du aber eines, folgt es dir auch ins Licht; mehr dazu auf der Seite „Monster“.",
                 "Wölfe und Bären greifen auch im Licht an, Keiler und andere wehren sich. Jedes Tier holt kurz sichtbar aus. Bist du beim Schlag außer Reichweite, geht er ins Leere; das Tier setzt aber nach.",
                 "Tötest du ein Monster, liegt seine Beute gleich am Boden. Zerfällt es im Tageslicht oder verschwindet es von selbst, bleibt nichts."),
             P.Table([.. foeRows]),

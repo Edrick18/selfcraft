@@ -9,7 +9,7 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Tests;
 
-/// <summary>Monster meiden das Licht: Es schützt den Spieler, und sie betreten es nicht. Tiere und Raubtiere stört es nicht.</summary>
+/// <summary>Monster meiden das Licht: Es schützt den Spieler, und sie betreten es nicht, außer jemand hat sie getroffen. Tiere und Raubtiere stört es nicht.</summary>
 public static class MonsterLightTests
 {
     private static readonly EntityKind[] Monsters = [.. Creatures.All.Where(c => c.Category == CreatureCategory.Monster).Select(c => c.Kind)];
@@ -306,8 +306,9 @@ public static class MonsterLightTests
         Assert.Equal(0, h.Hurts, $"{who}: auch unterwegs kein Treffer");
     });
 
+    /// <summary>Wer aus dem Licht heraus zuschlägt, ist vor diesem einen Monster nicht mehr sicher: Es kommt zu ihm, bis die Wut vergeht.</summary>
     [Test]
-    public static void HitFromTheLightTheyFlee() => Each((h, kind, who) =>
+    public static void HitFromTheLightTheyComeAnyway() => Each((h, kind, who) =>
     {
         // Fackel hinter dem Spieler: er steht im Licht (8), das Monster vor ihm im Dunkeln (höchstens 6)
         h.Set(-6, 0, 0, BlockIds.Torch);
@@ -315,19 +316,83 @@ public static class MonsterLightTests
         h.Until(() => h.A.Entities.ContainsKey(id), "zu sehen");
         h.Hit(id, 2.2, 0);
         var m = h.Monster(id);
-        Assert.True(m.Fleeing && m.Target is null, $"{who} flieht, statt sich zu wehren");
-        double far = 0;
-        h.Watch(3, () => far = System.Math.Max(far, h.Distance(id)));
-        Assert.True(far > 7, $"{who} flieht weit genug ({far:0.0})");
-        Assert.True(h.Hurts == 0 && h.Strikes == 0, $"{who} schlägt nicht zurück");
-        h.Clear();
+        Assert.True(!m.Fleeing && m.Target == h.A.PlayerId, $"{who} geht auf den los, der es getroffen hat");
+        int hurts = h.Hurts;
+        h.Until(() => h.Hurts > hurts, $"{who} trifft ihn im Licht");
 
-        // Gegenprobe im Dunkeln: dort wehrt es sich
-        h.Set(-6, 0, 0, BlockIds.Air);
-        int foe = h.Spawn(kind, 2.2, 0);
-        h.Until(() => h.A.Entities.ContainsKey(foe), "zu sehen");
-        h.A.Attack(foe);
-        h.Until(() => h.Hurts > 0, $"{who}: im Dunkeln wehrt es sich");
+        // Ohne neuen Treffer vergeht die Wut: Es lässt ab, geht ins Dunkle und bleibt dort
+        h.Server.SetHealthForTest("Anna", 100);
+        h.Server.MonsterMoodForTest(id, fury: 0.1);
+        h.Until(() => h.Monster(id) is { Target: null } calm && calm.Light <= Darkness.MaxLight, $"{who} zieht sich zurück");
+        h.Watch(1, () => { }); // was schon flog oder ausholte
+        h.StaysOut(id, 3, who);
+    });
+
+    [Test]
+    public static void ShotFromFarAwayInTheLightTheyFlee() => Each((h, kind, who) =>
+    {
+        h.Go(-13, -13);
+        h.Set(-13, 0, -12, BlockIds.Torch);
+        int id = h.Spawn(kind, 10, 10); // 32 Blöcke weit weg, dorthin folgt es niemandem
+        h.Watch(0.3, () => { });
+        h.Server.HitFromAfarForTest("Anna", id, 0.5f);
+        var m = h.Monster(id);
+        Assert.True(m.Fleeing && m.Target is null, $"{who} flieht vor einem Schützen, den es nicht erreicht");
+        Assert.True(h.Server.MonsterMoodForTest(id)!.Value.Fury <= 0, $"{who} ist nicht wütend");
+        h.Go(0, 0);
+    });
+
+    /// <summary>Ein wütendes Monster verbrennt im Licht langsam und lässt dabei seine Beute fallen; ein ruhiges kauert dort und nimmt keinen Schaden.</summary>
+    [Test]
+    public static void TheLightBurnsThemOnlyWhileTheyAreFurious() => Each((h, kind, who) =>
+    {
+        // Die ganze Halle ist hell: Fackeln alle sechs Blöcke
+        var torches = new List<(BlockPos, ushort)>();
+        for (int x = -15; x <= 15; x += 6)
+        for (int z = -15; z <= 15; z += 6) torches.Add((h.Feet.Offset(x, 0, z), BlockIds.Torch));
+        h.Server.SetBlocks([.. torches]);
+        h.Watch(0.5, () => { });
+        float full = Creatures.Get(kind).Health;
+        int id = h.Spawn(kind, 3, 1);
+        h.Watch(3, () => { });
+        Assert.Equal(full, h.Server.MonsterMoodForTest(id)!.Value.Health, $"{who} nimmt im Licht von selbst keinen Schaden");
+
+        h.Server.HitFromAfarForTest("Anna", id, 0.01f);
+        h.Server.MonsterMoodForTest(id, health: full);
+        double seconds = 10, step = Darkness.BurnPerSecond * 2;
+        long start = h.Server.TickForTest;
+        h.Watch(seconds, () => h.Server.SetHealthForTest("Anna", 100));
+        double passed = (h.Server.TickForTest - start) / (double)GameServer.TicksPerSecond, lost = 1 - h.Server.MonsterMoodForTest(id)!.Value.Health / full;
+        Assert.True(lost >= step * 0.99, $"{who} verbrennt im Licht ({lost:P0} in {passed:0.0} s)");
+        Assert.True(lost <= Darkness.BurnPerSecond * passed + step, $"{who} verbrennt nur langsam ({lost:P0} in {passed:0.0} s)");
+
+        h.Server.MonsterMoodForTest(id, health: 0.001f, fury: Darkness.FurySeconds);
+        h.Until(() => !h.A.Entities.ContainsKey(id), $"{who} stirbt zuletzt am Licht");
+        if (Creatures.Get(kind).Drops.Any(d => d.Avg - d.Var >= 1))
+            h.Until(() => h.A.Entities.Values.Any(e => e.Kind == EntityKind.Item), $"{who} lässt seine Beute fallen");
+    });
+
+    /// <summary>Wütend ist nur, wer getroffen wurde, und nur auf den, der es war.</summary>
+    [Test]
+    public static void OnlyTheOneThatWasHitIgnoresTheLight() => Run(h =>
+    {
+        using var ben = GameClient.Connect("127.0.0.1", h.Server.Port, "Ben", TimeSpan.FromSeconds(10));
+        int benHurt = 0;
+        void Both() { h.Pump(); ben.Poll(e => { if (e is ClientEvent.Hurt { Cause: (byte)DamageCause.Creature }) benHurt++; }); }
+        h.Set(-3, 0, 0, BlockIds.Torch); // beide im Licht, Ben neben Anna
+        ben.SendMove(h.At(0, 2), 0, 0);
+        h.Until(() => h.Server.PositionForTest("Ben") is { } p && (p - h.At(0, 2)).Length < 0.01, "Ben steht neben Anna", pump: Both);
+        int calm = h.Spawn(EntityKind.Crawler, 7, 3), hit = h.Spawn(EntityKind.Crawler, 7, -1);
+        h.Until(() => h.A.Entities.ContainsKey(hit) && h.A.Entities.ContainsKey(calm), "beide zu sehen", pump: Both);
+        h.Server.HitFromAfarForTest("Anna", hit, 0.1f);
+        h.Until(() => h.Hurts > 1, "das getroffene beißt Anna im Licht", pump: () =>
+        {
+            Both();
+            h.Server.SetHealthForTest("Anna", 100);
+            var m = h.Monster(calm);
+            Assert.True(m.Target is null && m.Light <= Darkness.MaxLight, "das andere bleibt im Dunkeln");
+        });
+        Assert.Equal(0, benHurt, "Ben hat es nicht getroffen, ihm tut es nichts");
     });
 
     [Test]

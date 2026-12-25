@@ -8,7 +8,8 @@ namespace Selfcraft.Core.Server;
 
 /// <summary>
 /// Monster meiden das Licht (<see cref="Darkness"/>): Sie jagen nur, wer im Dunkeln steht, betreten kein Licht, laufen aus ihm heraus und
-/// lauern am Rand, solange jemand im Licht steht. Tiere und Raubtiere stört Licht nicht.
+/// lauern am Rand, solange jemand im Licht steht. Wer eines trifft, macht es wütend: Dann folgt es ihm auch ins Licht (<see cref="FuriousAt"/>).
+/// Tiere und Raubtiere stört Licht nicht.
 /// </summary>
 public sealed partial class GameServer
 {
@@ -18,7 +19,13 @@ public sealed partial class GameServer
     /// <summary>Nachdem das Ziel ins Licht getreten ist, sucht das Monster so lange (Sekunden) kein neues: sonst zuckte es am Rand hin und her.</summary>
     private const double WarySeconds = 0.8;
 
-    /// <summary>So lange (Sekunden) flieht ein Monster, das von jemandem im Licht getroffen wurde.</summary>
+    /// <summary>So weit (Blöcke) folgt ein Monster seinem Ziel.</summary>
+    private const double MonsterFollows = 24;
+
+    /// <summary>In vollem Licht tut es einem wütenden Monster alle so viele Sekunden weh.</summary>
+    private const double BurnEvery = 2;
+
+    /// <summary>So lange (Sekunden) flieht ein Monster, das jemand aus dem Licht heraus trifft, der zu weit weg ist, um auf ihn loszugehen.</summary>
     private const double LightHitFleeSeconds = 6;
 
     /// <summary>Lauern: Mindestabstand zum Spieler, so lange (Sekunden) wartet es auf ihn, so lange danach mindestens lässt es ihn in Ruhe.</summary>
@@ -112,8 +119,41 @@ public sealed partial class GameServer
     /// <summary>So hoch über den Füßen zählt das Licht bei einem Monster noch: am Kopf, beim niedrigen Klüftling im Block darüber.</summary>
     private static double LightTop(CreatureDef def) => System.Math.Max(1.1, def.Height * 0.85);
 
-    /// <summary>Steht der Spieler im Licht? Dann ist er vor Monstern sicher.</summary>
+    /// <summary>Steht der Spieler im Licht? Dann ist er vor Monstern sicher, außer vor einem, das er gerade getroffen hat.</summary>
     private bool InLight(PlayerSession s) => !Darkness.Is(BodyLight(s.Position, PlayerBody.EyeHeight));
+
+    /// <summary>Schützt das Licht den Spieler vor diesem Monster?</summary>
+    private bool LightGuards(PlayerSession s, ServerEntity from) => !(from.Brain is { Fury: > 0 } b && b.FuryAt == s.Id) && InLight(s);
+
+    /// <summary>
+    /// Der Spieler, der das Monster getroffen hat und auf den es deshalb auch im Licht losgeht. Die Wut vergeht nach einer Weile, oder wenn er
+    /// tot oder zu weit weg ist; wer sich erschreckt hat (Huscher, wenn einer fällt), ist nicht mehr wütend.
+    /// </summary>
+    private PlayerSession? FuriousAt(CreatureBrain b, Vec3d pos)
+    {
+        if (b.Fury > 0 && b.FleeTime <= 0 && b.FuryAt is { } id && _players.TryGetValue(id, out var s) && !s.Dead
+            && HorizontalDistance(s.Position, pos) <= MonsterFollows) return s;
+        b.Fury = b.Burnt = 0;
+        b.FuryAt = null;
+        return null;
+    }
+
+    /// <summary>
+    /// Ein wütendes Monster steht im Licht: Es verbrennt langsam, je heller, desto schneller. Falsch, wenn es daran gestorben ist; dann bleibt
+    /// seine Beute liegen, als hätte sein Angreifer es erschlagen.
+    /// </summary>
+    private bool Burn(ServerEntity e, CreatureDef def, CreatureBrain b, double light, PlayerSession foe)
+    {
+        b.Burnt += Dt * Darkness.Pain(light);
+        if (b.Burnt < BurnEvery) return true;
+        b.Burnt -= BurnEvery;
+        e.Health -= (float)(def.Health * Darkness.BurnPerSecond * BurnEvery);
+        TellHurt(e);
+        if (e.Health > 0) return true;
+        CreatureDies(e, def);
+        if (e.Kind == EntityKind.Scurrier) FrightenPack(e, foe);
+        return false;
+    }
 
     /// <summary>Der nächste Spieler im Dunkeln.</summary>
     private PlayerSession? NearestInTheDark(Vec3d pos, double within)
@@ -140,14 +180,22 @@ public sealed partial class GameServer
         b.Bored -= Dt;
         b.PathWait -= Dt;
         b.SideHold -= Dt;
+        b.Fury -= Dt;
+        var foe = FuriousAt(b, pos);
+        if (foe is not null)
+        {
+            b.Path = null;
+            if (lit && !Burn(e, def, b, here, foe)) return;
+        }
 
-        // Ziel ist nur, wer im Dunkeln steht. Wer ins Licht tritt, wird sofort in Ruhe gelassen, auch wenn er das Monster gereizt hat
+        // Ziel ist nur, wer im Dunkeln steht. Wer ins Licht tritt, wird sofort in Ruhe gelassen, außer er hat das Monster gerade getroffen
         PlayerSession? target = b.TargetPlayer is { } tid && _players.TryGetValue(tid, out var tp) && !tp.Dead ? tp : null;
-        if (target is not null && HorizontalDistance(target.Position, pos) > 24) target = null;
+        if (target is not null && HorizontalDistance(target.Position, pos) > MonsterFollows) target = null;
         if (target is not null && InLight(target)) { target = null; b.Wary = WarySeconds; }
         if (target is null && hostility == CreatureHostility.Aggressive && b.Wary <= 0) target = NearestInTheDark(pos, MonsterSense);
         if (b.Quarry is not null && b.FleeTime <= 0 && hostility == CreatureHostility.Aggressive) target ??= Remembered(b, pos); // GameServer.Monsters.cs
         if (lit || b.Path is not null || b.FleeTime > 0 || hostility == CreatureHostility.Off && !b.Provoked) target = null;
+        target = foe ?? target;
         b.TargetPlayer = target?.Id;
         if (target is null) b.TargetDistance = double.PositiveInfinity;
         else b.LurkTime = b.Bored = 0;
@@ -158,11 +206,11 @@ public sealed partial class GameServer
         {
             // Nach einem Treffer kurz benommen.
         }
-        else if (lit || b.Path is not null) speed = Hide(e, def, b, lit, top, ref wishX, ref wishZ);
+        else if (foe is null && (lit || b.Path is not null)) speed = Hide(e, def, b, lit, top, ref wishX, ref wishZ);
         else if (target is not null)
         {
             speed = Hunt(e, def, b, target, ref wishX, ref wishZ);
-            StayInTheDark(e, b, here, top, around: true, ref wishX, ref wishZ, ref speed);
+            if (foe is null) StayInTheDark(e, b, here, top, around: true, ref wishX, ref wishZ, ref speed);
         }
         else if (b.FleeTime > 0 && b.FleeFrom is { } from)
         {
@@ -185,7 +233,7 @@ public sealed partial class GameServer
         }
         Move(e, b, wishX, wishZ, speed);
         // Auch der Schwung aus der vorigen Richtung oder eine geschnittene Ecke trägt es nicht ins Licht, nur ein Rückstoß
-        if (!lit && b.Stun <= 0 && !Darkness.Is(BodyLight(e.Body.Position, top)))
+        if (foe is null && !lit && b.Stun <= 0 && !Darkness.Is(BodyLight(e.Body.Position, top)))
         {
             e.Body.Position = pos with { Y = e.Body.Position.Y };
             e.Body.Velocity = e.Body.Velocity with { X = 0, Z = 0 };
@@ -431,6 +479,27 @@ public sealed partial class GameServer
         });
         return result;
     }
+
+    /// <summary>Für Tests: Leben eines Monsters und wie lange (Sekunden) es noch wütend ist. Was null ist, bleibt; zurück kommt der neue Stand.</summary>
+    public (float Health, double Fury)? MonsterMoodForTest(int entityId, float? health = null, double? fury = null)
+    {
+        (float, double)? result = null;
+        RunOnTick(() =>
+        {
+            if (_entities.Get(entityId) is not { Removed: false, Brain: { } b } e) return;
+            e.Health = health ?? e.Health;
+            b.Fury = fury ?? b.Fury;
+            result = (e.Health, System.Math.Max(0, b.Fury));
+        });
+        return result;
+    }
+
+    /// <summary>Für Tests: als träfe ein Spieler das Monster von dort, wo er steht, mit einem Geschoss.</summary>
+    public void HitFromAfarForTest(string player, int entityId, float damage) => RunOnTick(() =>
+    {
+        if (_players.Values.FirstOrDefault(s => s.Name == player) is { } s && _entities.Get(entityId) is { Def: { } def, Brain: { } b } e)
+            HurtCreature(e, def, b, s, damage, 1, Items.DamageType.Pierce, e.Body.Position - s.Position);
+    });
 
     /// <summary>Für Tests: als hätte das Monster schon so viele Sekunden gelauert.</summary>
     public void LurkForTest(int entityId, double seconds) => RunOnTick(() =>

@@ -99,7 +99,9 @@ internal sealed partial class AnimalRig
         _waiting = 0;
         // nach einem Angriff bleibt es noch kampfbereit, bis der nächste kommt oder das Ziel weg ist; beim ersten nimmt es die Haltung in 0,15 s ein
         float alert = _alert = Math.Min((float)Math.Clamp((AlertSeconds - _strike) / 0.5, 0, 1), _alert + (float)(_strike < 0.2 ? passed / 0.15 : 1));
-        AnimalMotion.Set(_pose, _entry.Figure.Gait, _phase, own, time, seed, (float)_air, alert, Pain, _wet, _turn);
+        // Ein wütendes Monster kämpft auch im Licht: Rund um seine Schläge richtet es sich auf, statt sich zu ducken; der Rauch bleibt
+        float bold = (float)Math.Clamp((BoldSeconds - _strike) / 0.4, 0, 1) * alert;
+        AnimalMotion.Set(_pose, _entry.Figure.Gait, _phase, own, time, seed, (float)_air, alert, Pain * (1 - 0.8f * bold), _wet, _turn);
         AnimalMotion.Strike(_pose, _entry.Figure.Gait, (float)Math.Min(_strike, 99), _side);
         AnimalMotion.Flinch(_pose, _entry.Figure.Gait, (float)Math.Min(_flinch, 99), _side);
         Apply();
@@ -113,7 +115,7 @@ internal sealed partial class AnimalRig
     /// <summary>Wie sehr es sich gerade vor dem Licht schützt, 0 bis 1.</summary>
     public float Pain { get; private set; }
 
-    private const double AlertSeconds = 2.5;
+    private const double AlertSeconds = 2.5, BoldSeconds = 1.9;
     private float _alert, _wet, _turn;
 
     /// <summary>Holt zum Schlag aus; Pranke, Hauer und Kopf wechseln jedes Mal die Seite.</summary>

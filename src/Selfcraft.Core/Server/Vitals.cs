@@ -43,6 +43,9 @@ public sealed class Vitals
     /// <summary>Ab dieser Fallhöhe tut es weh (Blöcke).</summary>
     public const double SafeFallDistance = 3.5;
 
+    /// <summary>So viele Leben kostet jeder Block darüber (Vintage Story: 1). Mit 15 Leben ist ein Sturz aus 18,5 Blöcken tödlich.</summary>
+    public const double FallDamagePerBlock = 1;
+
     private readonly WorldSettings _settings;
     private double _starveTimer;
     private double _drownTimer;
@@ -294,11 +297,11 @@ public sealed class Vitals
         TickPoison(dt, damage);
     }
 
-    /// <summary>Aufgekommen nach einem Fall. Ins Wasser fallen tut nicht weh.</summary>
+    /// <summary>Aufgekommen nach einem Fall. Ins Wasser fallen tut nicht weh, und Rüstung hilft nicht.</summary>
     public void Landed(double fallDistance, bool intoWater, List<(float Amount, DamageCause Cause)> damage)
     {
         if (intoWater || fallDistance <= SafeFallDistance) return;
-        Hurt((float)((fallDistance - SafeFallDistance) * 0.8), DamageCause.Fall, damage);
+        Hurt((float)((fallDistance - SafeFallDistance) * FallDamagePerBlock), DamageCause.Fall, damage);
     }
 
     public void Hurt(float amount, DamageCause cause, List<(float Amount, DamageCause Cause)> damage)

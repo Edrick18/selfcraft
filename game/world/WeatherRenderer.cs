@@ -17,7 +17,7 @@ namespace Selfcraft.Game.World;
 public partial class WeatherRenderer : Node3D
 {
     private const int MapSize = 64, Drops = 14000, Splashes = 420, RowsPerFrame = 4;
-    private const float Box = 34, BoxHeight = 26;
+    private const float Box = 34, BoxHeight = 26, SplashBox = 26;
 
     private readonly GameClient _client;
     private readonly float[] _cover = new float[MapSize * MapSize];
@@ -104,6 +104,7 @@ public partial class WeatherRenderer : Node3D
 
         _splashMat = new ShaderMaterial { Shader = new Shader { Code = SplashShader }, RenderPriority = 1 };
         _splashMat.Put("cover", _coverTexture);
+        _splashMat.Put("box", SplashBox);
         var splashes = _splashes = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new QuadMesh { Size = Vector2.One }, InstanceCount = Splashes };
         for (int i = 0; i < Splashes; i++) splashes.SetInstanceTransform(i, Transform3D.Identity);
         AddChild(new MultiMeshInstance3D
@@ -181,6 +182,7 @@ public partial class WeatherRenderer : Node3D
         _splashMat.Put("amount", amount * (1 - SnowShare));
         _splashMat.Put("light", light);
         _splashMat.Put("cover_origin", coverOrigin);
+        _splashMat.Put("anchor", new Vector2(Mathf.PosMod(o.X, SplashBox), Mathf.PosMod(o.Z, SplashBox)));
 
         int cx = (int)MathF.Floor(worldCam.X) - _originX, cz = (int)MathF.Floor(worldCam.Z) - _originZ;
         float above = cx >= 0 && cz >= 0 && cx < MapSize && cz < MapSize ? _cover[cz * MapSize + cx] - worldCam.Y : 0;
@@ -387,6 +389,8 @@ public partial class WeatherRenderer : Node3D
         """;
 
     private const string SplashShader = "shader_type spatial;\nrender_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;\n" + Common + """
+        uniform float box = 26.0;
+        uniform vec2 anchor = vec2(0.0); // Rest des verschobenen Nullpunkts: So bleibt ein Spritzer auch beim Verschieben auf seinem Fleck
         varying float alpha;
 
         void vertex() {
@@ -395,10 +399,15 @@ public partial class WeatherRenderer : Node3D
             float t = TIME / period + hash(id);
             float cycle = floor(t), f = fract(t);
             vec3 cam = INV_VIEW_MATRIX[3].xyz;
-            vec2 xz = cam.xz + (vec2(hash(id * 1.7 + cycle * 3.1), hash(id * 2.3 + cycle * 1.9)) - 0.5) * 26.0;
+            // Fest in der Welt, solange er lebt; das Feld aus Spritzern wiederholt sich und deckt immer das Stück um die Kamera
+            vec2 xz = vec2(hash(id * 1.7 + cycle * 3.1), hash(id * 2.3 + cycle * 1.9)) * box - anchor;
+            vec2 lo = cam.xz - box * 0.5;
+            xz = lo + mod(xz - lo, box);
             float top = cover_at(xz);
             alpha = (hash(id + cycle * 0.13) < amount ? 1.0 : 0.0) * (1.0 - f);
             alpha *= abs(top - cam.y) < 14.0 ? 1.0 : 0.0;
+            vec2 off = abs(xz - cam.xz) / (box * 0.5);
+            alpha *= 1.0 - smoothstep(0.85, 1.0, max(off.x, off.y)); // am Rand springt er auf die andere Seite, das soll keiner sehen
             float size = 0.05 + f * 0.2;
             vec3 world = vec3(xz.x, top + 0.02, xz.y) + vec3(VERTEX.x, 0.0, VERTEX.y) * size;
             POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);

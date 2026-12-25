@@ -54,7 +54,7 @@ public static partial class Lexicon
 
         yield return new LexiconPage("guide:licht", Life, "Licht",
             [
-                LexiconPart.Text($"Monster meiden das Licht. Wo es heller als {Entities.Darkness.MaxLight} von {LightRegion.MaxLight} ist, tauchen sie nicht auf, gehen nicht freiwillig hinein und greifen niemanden an, der dort steht. Licht schützt also dich und dein Lager. Wölfe und Bären stört es nicht."),
+                LexiconPart.Text($"Monster meiden das Licht. Wo es heller als {Entities.Darkness.MaxLight} von {LightRegion.MaxLight} ist, tauchen sie nicht auf, gehen nicht freiwillig hinein und greifen niemanden an, der dort steht. Licht schützt also dich und dein Lager, solange du sie nicht angreifst. Wölfe und Bären stört es nicht."),
                 LexiconPart.Heading("Fackel"),
                 LexiconPart.List(
                     "Aus Trockengras und einem Stock wird eine unangezündete Fackel.",

@@ -293,11 +293,14 @@ public sealed partial class GameServer
             b.Fleeing = true;
             fighter = false;
         }
-        // Monster wehren sich nicht gegen jemanden, der im Licht steht: Sie könnten ihm nicht folgen und ziehen sich ins Dunkle zurück
+        // Ein getroffenes Monster wird wütend und folgt seinem Angreifer auch ins Licht. Nur wen es dort nicht erreichen kann, weil er von
+        // weither schießt, vor dem zieht es sich ins Dunkle zurück
         if (def.Category == CreatureCategory.Monster)
         {
             RefreshDarkness();
-            if (InLight(s)) fighter = false;
+            if (HorizontalDistance(s.Position, e.Body.Position) > MonsterFollows && InLight(s)) fighter = false;
+            b.Fury = fighter ? Darkness.FurySeconds : 0;
+            b.FuryAt = s.Id;
         }
         if (!fighter)
         {

@@ -11,7 +11,8 @@ namespace Selfcraft.Core.Server;
 
 /// <summary>
 /// Wie die besonderen Monster angreifen: Der Dornspucker hält Abstand und schießt, der Huscher kommt in der Meute, beißt und springt zurück, der
-/// Erzrücken stampft auf. Für alle gilt dieselbe Lichtregel (<see cref="ThinkMonster"/>): Sie jagen nur, wer im Dunkeln steht. Zahlen vorläufig.
+/// Erzrücken stampft auf. Für alle gilt dieselbe Lichtregel (<see cref="ThinkMonster"/>): Sie jagen nur, wer im Dunkeln steht oder sie gerade
+/// getroffen hat. Zahlen vorläufig.
 /// </summary>
 public sealed partial class GameServer
 {
@@ -103,7 +104,7 @@ public sealed partial class GameServer
         var v = new Vec3d((x * cos - z * sin) * ThornFlight, way.Y / seconds + ThornFall * seconds / 2, (x * sin + z * cos) * ThornFlight);
         double yaw = System.Math.Atan2(-v.X, -v.Z), pitch = System.Math.Atan2(v.Y, ThornFlight);
         var shot = _entities.SpawnShot(from, (float)yaw, new ItemStack(ItemIds.Thorn, 1), v,
-            new ShotState { Shooter = NoShooter, Foe = true, Info = SpatThorn, Damage = def.Damage * _info.Settings.CreatureStrength, Pitch = pitch, Type = def.Attack });
+            new ShotState { Shooter = NoShooter, Foe = true, Furious = e.Brain is { Fury: > 0 } b && b.FuryAt == target.Id, Info = SpatThorn, Damage = def.Damage * _info.Settings.CreatureStrength, Pitch = pitch, Type = def.Attack });
         shot.PickupDelay = 0.5;
         EmitSound(Sound.ThornSpit, from);
     }
@@ -228,7 +229,7 @@ public sealed partial class GameServer
 
     /// <summary>
     /// Der Erzrücken schlägt auf: Das Beben läuft durch den Boden und trifft jeden, der im Umkreis steht. Wer in dem Augenblick springt oder im
-    /// Licht steht, dem tut es nichts.
+    /// Licht steht, dem tut es nichts; das Licht hilft aber nicht dem, der ihn gerade getroffen hat.
     /// </summary>
     private void Quake(ServerEntity e, CreatureDef def)
     {
@@ -237,7 +238,7 @@ public sealed partial class GameServer
         foreach (var s in _players.Values.ToList())
         {
             double dx = s.Position.X - pos.X, dz = s.Position.Z - pos.Z, dist = System.Math.Max(0.01, System.Math.Sqrt(dx * dx + dz * dz));
-            if (s.Dead || dist > def.AttackRange + PlayerBody.HalfWidth || System.Math.Abs(s.Position.Y - pos.Y) > 1.6 || InLight(s) || Airborne(s)) continue;
+            if (s.Dead || dist > def.AttackRange + PlayerBody.HalfWidth || System.Math.Abs(s.Position.Y - pos.Y) > 1.6 || LightGuards(s, e) || Airborne(s)) continue;
             HurtPlayer(s, def.Damage * _info.Settings.CreatureStrength, DamageCause.Creature, pos, def.Attack);
             s.Conn.Send(new KnockbackMsg(new Vec3d(dx / dist * 5, 6, dz / dist * 5)));
         }

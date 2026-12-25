@@ -225,7 +225,7 @@ public partial class Probe
         s.Client.UseBlock(mill.Offset(0, 1, 0));
         await Until(() => s.Client.Container?.Kind == ContainerKind.StampMill, 3, "Fenster über die obere Hälfte offen");
         await Seconds(1.2);
-        Note($"Fenster: {s.InventoryScreen.RecipeRowsShown} Zeilen, hervorgehoben {string.Join(", ", s.InventoryScreen.RecipeRowLit.Select(i => ItemRegistry.Get(i).Name))} · {s.Client.Container!.Info.Replace("\n", " / ")}");
+        Note($"Fenster: {s.Client.Container!.Info.Replace("\n", " / ")}");
         Shot("werk_26_fenster");
         s.SetInventoryOpen(false);
         await Seconds(0.4);

@@ -172,8 +172,8 @@ public sealed partial class GameServer
                 continue;
             }
 
-            // Licht schützt auch vor dem Dorn, der schon fliegt
-            if (shot.Foe && !Darkness.Is(BodyLight(pos, 0))) { _entities.Remove(e); continue; }
+            // Licht schützt auch vor dem Dorn, der schon fliegt, außer ein wütender Dornspucker hat ihn geschossen
+            if (shot.Foe && !shot.Furious && !Darkness.Is(BodyLight(pos, 0))) { _entities.Remove(e); continue; }
 
             var v = e.Body.Velocity;
             v = v with { Y = v.Y - shot.Info.Gravity * Dt };

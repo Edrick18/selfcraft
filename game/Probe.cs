@@ -329,6 +329,7 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(SoundDeeds))) await Tried(nameof(SoundDeeds), () => SoundDeeds(s));
             if (s.Server is not null && Only is not null && Want(nameof(SoundBeasts))) await Tried(nameof(SoundBeasts), () => SoundBeasts(s));
             if (s.Server is not null && Only is not null && Want(nameof(SoundScenes))) await Tried(nameof(SoundScenes), () => SoundScenes(s));
+            if (s.Server is not null && Only is not null && Want(nameof(RainRings))) await Tried(nameof(RainRings), () => RainRings(s));
             if (s.Server is not null && Only is not null && Want(nameof(RoomSwitch))) await Tried(nameof(RoomSwitch), () => RoomSwitch(s));
             if (s.Server is not null && Only is not null && Want(nameof(SoundPrice))) await Tried(nameof(SoundPrice), () => SoundPrices(s)); // steckt auch in SoundScenes
             if (s.Server is not null && Only is not null && Want(nameof(MusicLook))) await MusicLook(s);

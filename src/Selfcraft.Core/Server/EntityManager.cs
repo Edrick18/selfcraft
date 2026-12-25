@@ -369,6 +369,9 @@ internal sealed class ShotState
 
     /// <summary>Ein Monster hat geschossen: Es trifft Spieler statt Tiere und welkt, sobald es ins Licht kommt.</summary>
     public bool Foe { get; init; }
+
+    /// <summary>Ein wütendes Monster hat geschossen: Sein Dorn welkt nicht im Licht.</summary>
+    public bool Furious { get; init; }
     public required Selfcraft.Core.Items.Hunting.ShotInfo Info { get; init; }
     public float Damage { get; init; }
 
@@ -462,6 +465,9 @@ internal sealed class CreatureBrain
     public double SidleTime { get; set; }         // schleicht noch so lange seitlich
     public double Pressed { get; set; }           // drückt so lange schon gegen eine Wand
     public double Bored { get; set; }             // so lange lässt es Spieler im Licht in Ruhe
+    public double Fury { get; set; }              // so lange ist es noch wütend und geht trotz des Lichts auf den los, der es getroffen hat
+    public int? FuryAt { get; set; }              // dieser Spieler war es
+    public double Burnt { get; set; }             // so lange brennt das Licht schon (volles Licht), seit es zuletzt wehtat
 
     // Dornspucker, Huscher, Erzrücken (GameServer.Monsters), Zeiten in Sekunden
     public double WindUp { get; set; }            // holt noch so lange aus, bis der Dorn fliegt oder der Fuß aufschlägt

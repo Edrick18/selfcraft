@@ -59,7 +59,14 @@ public static class SurvivalTests
         v.Landed(10, true, damage);
         Assert.True(damage.Count == 0, "ins Wasser fallen tut nicht weh");
         v.Landed(10, false, damage);
-        Assert.True(System.Math.Abs(v.Health - (15 - 6.5f * 0.8f)) < 0.01, $"zehn Blöcke tief ({v.Health:0.0})");
+        Assert.True(System.Math.Abs(v.Health - (15 - 6.5f)) < 0.01, $"zehn Blöcke tief ({v.Health:0.0})");
+        v.Health = 15;
+        v.Landed(18.4, false, damage);
+        Assert.True(!v.IsDead, "18 Blöcke überlebt man gerade noch");
+        v.Health = 15;
+        v.Landed(18.5, false, damage);
+        Assert.True(v.IsDead, "ab 18,5 Blöcken ist ein Sturz mit 15 Leben tödlich");
+        v.Health = 15;
 
         // Ertrinken
         damage.Clear();
