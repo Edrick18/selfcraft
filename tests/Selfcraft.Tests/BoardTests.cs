@@ -38,7 +38,7 @@ public static class BoardTests
             Assert.Equal(BlockIds.BreadBoard, BlockRegistry.Get(id).Drop, "abgebaut wieder das Brett");
         }
         var build = Recipes.All.Single(r => r.Output.Id == BlockIds.BreadBoard);
-        Assert.True(build.Inputs is [Recipes.AnyPlanks, Recipes.AnyPlanks], "zwei Bretter");
+        Assert.True(build.Inputs is [Recipes.AnyBoard, Recipes.AnyBoard], "zwei Bretter");
         Assert.True(ItemCatalog.Listed.Any(d => d.Id == BlockIds.BreadBoard), "im Nachschlagewerk");
 
         var toppings = ItemRegistry.All.Where(d => Sandwiches.IsTopping(d.Id)).ToList();
@@ -50,30 +50,30 @@ public static class BoardTests
         // Zahlen aus dem Entwurf
         var club = Made(true, ItemIds.CookedMeat, ItemIds.Cheese, ItemIds.Carrot);
         var n = Cooking.NourishmentOf(club);
-        Assert.Equal(850f, n.Satiety, "Fleisch-Käse-Sandwich");
+        Assert.Equal(820f, n.Satiety, "Fleisch-Käse-Sandwich");
         Assert.Equal(4, n.Groups.Count(g => g > 0), "vier Gruppen");
-        Assert.True(n.Groups[(int)FoodGroup.Protein] == 300 * Cooking.BalancedBonus, "ab drei Gruppen 10 % mehr");
+        Assert.True(n.Groups[(int)FoodGroup.Protein] == 280 * Cooking.BalancedBonus, "ab drei Gruppen 10 % mehr");
         Assert.Equal("Fleisch-Käse-Sandwich mit Möhre", Sandwiches.Name(club), "Name");
 
         var cheese = Made(false, ItemIds.Cheese);
-        Assert.True(cheese.Id == ItemIds.OpenBread && Cooking.NourishmentOf(cheese).Satiety == 310 && Sandwiches.Name(cheese) == "Käsebrot", "Käsebrot 310");
-        Assert.Equal(1080f, Cooking.NourishmentOf(Made(true, ItemIds.CookedMeat, ItemIds.CookedMeat, ItemIds.CookedMeat)).Satiety, "höchstens 1080");
+        Assert.True(cheese.Id == ItemIds.OpenBread && Cooking.NourishmentOf(cheese).Satiety == 315 && Sandwiches.Name(cheese) == "Käsebrot", "Käsebrot 315");
+        Assert.Equal(990f, Cooking.NourishmentOf(Made(true, ItemIds.CookedMeat, ItemIds.CookedMeat, ItemIds.CookedMeat)).Satiety, "höchstens 990");
         Assert.Equal("Sandwich mit Braten und Zwiebel", Sandwiches.Name(Made(true, ItemIds.CookedMeat, ItemIds.Onion, ItemIds.Onion)), "Doppeltes nur einmal genannt");
 
         // Rührei aus der Schüssel: seine Zutaten zählen
         var scrambled = new ItemStack(Egg, 1, 0, Cooking.Mix([ItemIds.Egg, ItemIds.Egg, ItemIds.Cheese]));
         var eggs = Sandwiches.Compose(BoardOf(true, scrambled)).Food;
-        Assert.Equal(180f + 170 + 170 + 220, Cooking.NourishmentOf(eggs).Satiety, "Rührei-Sandwich");
+        Assert.Equal(150f + 200 + 200 + 360, Cooking.NourishmentOf(eggs).Satiety, "Rührei-Sandwich");
         Assert.Equal("Rührei-Sandwich mit Käse", Sandwiches.Name(eggs), "Name");
-        Assert.True(ItemRegistry.Describe(eggs).StartsWith("Rührei-Sandwich mit Käse (+740"), "Beschreibung im Inventar");
+        Assert.True(ItemRegistry.Describe(eggs).StartsWith("Rührei-Sandwich mit Käse (+910"), "Beschreibung im Inventar");
 
         // Schüssel mit Eintopf und Brot
         var stew = new ItemStack(Cooking.BowlMeal(MealKind.MeatStew), 1, 0, Cooking.Mix([ItemIds.RawMeat, ItemIds.RawMeat, ItemIds.Carrot]));
         var withBread = stew with { Extra = stew.Extra | Sandwiches.BreadFlag };
-        Assert.Equal(Cooking.NourishmentOf(stew).Satiety + Baking.SliceSatiety, Cooking.NourishmentOf(withBread).Satiety, "Eintopf plus 90");
+        Assert.Equal(Cooking.NourishmentOf(stew).Satiety + Baking.SliceSatiety, Cooking.NourishmentOf(withBread).Satiety, "Eintopf plus 75");
         Assert.True(Cooking.DishName(withBread).EndsWith("und Brot"), Cooking.DishName(withBread));
         var old = new ItemStack(Cooking.BowlMeal(MealKind.MeatStew), 1, 0, Sandwiches.BreadFlag);
-        Assert.Equal(740f, Cooking.NourishmentOf(old).Satiety, "auch ein Eintopf ohne Zutatenliste");
+        Assert.Equal(725f, Cooking.NourishmentOf(old).Satiety, "auch ein Eintopf ohne Zutatenliste");
 
         // was nicht dazugehört, kommt einzeln zurück; die Schüssel ist schon beim Spieler
         var (plain, rest) = Sandwiches.Compose(BoardOf(false, S(ItemIds.Rot), S(ItemIds.Bowl)));
@@ -106,6 +106,7 @@ public static class BoardTests
                 server.SetBlocks((board.Offset(0, -1, 0), BlockIds.Stone), (board, BlockIds.BreadBoard));
                 Assert.Eventually(() => a.World.GetBlock(board) == BlockIds.BreadBoard, Pump, "Brett steht");
 
+                int clicks = 0;
                 void Hold(ItemStack stack)
                 {
                     server.ClearInventoryForTest("Anna");
@@ -114,7 +115,16 @@ public static class BoardTests
                     Assert.Eventually(() => a.Inventory[0].Id == stack.Id && a.Inventory[0].Count == stack.Count, Pump, "in der Hand");
                 }
                 // ein Klick und warten, bis der Server ihn verarbeitet hat (die Antwort auf den Klick kommt vor der auf die Prüfung)
-                void Click() { a.UseBlock(board); Thread.Sleep(150); Pump(); }
+                void Click()
+                {
+                    a.UseBlock(board);
+                    string mark = $"Klick {++clicks}";
+                    bool heard = false;
+                    a.SendChat(mark); // kommt erst zurück, wenn der Server den Klick davor bearbeitet hat
+                    Assert.Eventually(() => heard, () => a.Poll(e => heard |= e is ClientEvent.Chat c && c.Text.Contains(mark)), "der Server hat den Klick bearbeitet");
+                    Thread.Sleep(100); // was er auslöst, geht mit dem nächsten Takt hinaus
+                    Pump();
+                }
                 ItemStack[] On() => server.ContainerSlotsForTest(board)!;
                 ItemStack Took(ushort id)
                 {
@@ -176,7 +186,7 @@ public static class BoardTests
                 Hold(new ItemStack(stew, 1, 0, Cooking.Mix([ItemIds.Carrot, ItemIds.Onion])));
                 Click();
                 Assert.Eventually(() => (a.Inventory[0].Extra & Sandwiches.BreadFlag) != 0 && On().All(x => x.IsEmpty), Pump, "Eintopf mit Brot");
-                Assert.Equal(390f, Cooking.NourishmentOf(a.Inventory[0]).Satiety, "150 + 150 + 90");
+                Assert.Equal(375f, Cooking.NourishmentOf(a.Inventory[0]).Satiety, "150 + 150 + 75");
 
                 // Abbauen: was darauf liegt, fällt als fertiges Brot herunter; Brett bleibt nach dem Neustart belegt
                 Hold(S(ItemIds.BreadSlice));

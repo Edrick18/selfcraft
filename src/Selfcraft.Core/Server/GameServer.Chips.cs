@@ -108,17 +108,19 @@ public sealed partial class GameServer
             c.Slots[slot] = held.WithCount(c.Slots[slot].Count + 1);
             s.Inventory.SetSlot(s.Inventory.Selected, held.WithCount(held.Count - 1));
             SendInventory(s);
-            EmitSound(Sound.StepWood, above, 0.6f, 1.6f);
+            EmitPut(held.Id, above);
         }
         void TakeOff(params int[] slots)
         {
+            ushort last = 0;
             foreach (int slot in slots)
             {
                 if (c.Slots[slot].IsEmpty) continue;
+                last = c.Slots[slot].Id;
                 GiveOrDrop(s, c.Slots[slot], above);
                 c.Slots[slot] = ItemStack.Empty;
             }
-            EmitSound(Sound.StepWood, above, 0.6f, 1.3f);
+            if (last != 0) EmitPut(last, above, taken: true);
         }
         ref var board = ref c.Slots[Soldering.BoardSlot];
         if (sneak && held.IsEmpty)
@@ -175,7 +177,7 @@ public sealed partial class GameServer
             c.Slots[Soldering.ChipSlot] = ItemStack.Empty;
             c.Solder = null;
             _pressing.Remove(s.Id);
-            EmitSound(Sound.SwitchClick, m.Pos.Center, 1, 1.5f);
+            EmitSound(Sound.SwitchClick, m.Pos.Center, 1, 1.2f);
         }
         ShowSolder(c);
     }
@@ -183,7 +185,7 @@ public sealed partial class GameServer
     private void SolderSound(BlockPos at, SolderTouch done, float gain = 1)
     {
         if (done == SolderTouch.None) return;
-        float pitch = done switch { SolderTouch.Joint => 1 + (float)_rng.NextDouble() * 0.15f, SolderTouch.Blob => 0.65f, _ => 1.4f };
+        float pitch = done switch { SolderTouch.Joint => 1 + (float)_rng.NextDouble() * 0.15f, SolderTouch.Blob => 0.8f, _ => 1.25f };
         EmitSound(Sound.Solder, at.Center + new Vec3d(0, 0.25, 0), gain, pitch);
     }
 

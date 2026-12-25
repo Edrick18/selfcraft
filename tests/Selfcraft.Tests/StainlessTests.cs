@@ -462,12 +462,12 @@ public static class StainlessTests
                 g.Wait(() => Stainless.IsTank(g.Block(tank)) && Stainless.IsTankTop(g.Block(tank.Offset(0, 1, 0))), "beide Hälften stehen");
                 g.Hold(Barrels.Bucket(ItemIds.MilkLiquid, 10));
                 g.Anna.UseBlock(tank.Offset(0, 1, 0)); // auch oben
-                g.Wait(() => g.Anna.Displays.TryGetValue(tank, out var d) && d[0] == S(ItemIds.MilkLiquid, 10), "das Standrohr zeigt zehn Liter");
+                g.Wait(() => g.Anna.Displays.TryGetValue(tank, out var d) && d[0] with { Data = 0 } == S(ItemIds.MilkLiquid, 10), "das Standrohr zeigt zehn Liter");
                 g.Wait(() => g.Anna.Inventory[0].Id == ItemIds.Bucket, "der Eimer ist leer");
                 g.Hold(Barrels.Bucket(ItemIds.WaterLiquid, 10));
                 g.Anna.UseBlock(tank);
                 g.Idle(400);
-                Assert.Equal(S(ItemIds.MilkLiquid, 10), g.Slots(tank)[0], "Wasser kommt nicht dazu");
+                Assert.Equal(S(ItemIds.MilkLiquid, 10), g.Slots(tank)[0] with { Data = 0 }, "Wasser kommt nicht dazu");
                 g.Put(tank, 0, S(ItemIds.MilkLiquid, 210));
                 g.Server.PassDaysForTest(5);
                 g.Idle(2500);

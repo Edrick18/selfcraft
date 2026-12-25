@@ -164,9 +164,7 @@ public sealed partial class GameServer
 
         var at = s.Position + new Vec3d(0, 1.2, 0);
         s.OffHand = WornBy(s, s.OffHand);
-        // Holz klopft dumpf, Metall klingt
-        if (shield.Metal is null) EmitSound(Sound.StepWood, at, 1.6f, 0.7f);
-        else EmitSound(Sound.AnvilHit, at, 0.5f, 1.35f);
+        EmitSound(Sounds.Parried(shield), at);
         SendInventory(s);
         return amount * (1 - shield.Block);
     }
@@ -182,6 +180,7 @@ public sealed partial class GameServer
         if (s.Dead) return;
         s.Dead = true;
         s.FallStartY = null;
+        EmitSound(Sound.PlayerDeath, s.Position + new Vec3d(0, 1, 0));
         QuitSeat(s);
         CloseContainer(s);
         CloseTerminal(s);
@@ -291,7 +290,7 @@ public sealed partial class GameServer
         if (stack.IsEmpty || !ItemRegistry.Exists(stack.Id)) return;
         if (ItemRegistry.Get(stack.Id).Heal is { } heal) { HandleHeal(s, slot, stack, heal); return; }
         if (Wrapping.Is(stack.Id)) { EatWrapped(s, slot, stack); return; }
-        if (ItemRegistry.Get(stack.Id).Food is null) return;
+        if (!ItemRegistry.Get(stack.Id).IsFood) return;
         if (Cooking.IsBowlMeal(stack.Id)) { EatFromBowl(s, slot, stack); return; }
         if (IceCream.Is(stack.Id)) { EatIceCream(s, slot, stack); return; }
         var meal = Cooking.NourishmentOf(stack); // eine Mahlzeit bringt, was ihre Zutaten bringen
@@ -300,6 +299,7 @@ public sealed partial class GameServer
         var groups = drink is { NoNutrition: true } ? new float[meal.Groups.Length] : meal.Groups; // Gebranntes und Met nähren nicht
         if (!s.Vitals.Eat(meal.Satiety, groups) && drink is not { Alcohol: > 0 }) return; // satt: die Leiste zeigt es
         if (stack.Id == ItemIds.Honeycomb) TasteHoney(s.Vitals, Honey.SortOf(stack)); // GameServer.Honey.cs
+        TastePoison(s, Cooking.Toadstools(stack)); // GameServer.Stuffs.cs
         s.EatCooldown = 0.8;
         s.Inventory.Take(slot, 1);
         EmitSound(drink is null ? Sound.Eat : Sound.Drink, s.Position + new Vec3d(0, 1.4, 0));
@@ -318,6 +318,7 @@ public sealed partial class GameServer
         if (!Wrapping.CanEat(wrapped)) return;
         var meal = Cooking.NourishmentOf(Wrapping.Inside(wrapped).WithCount(1));
         if (!s.Vitals.Eat(meal.Satiety, meal.Groups)) return; // satt: die Leiste zeigt es
+        TastePoison(s, Cooking.Toadstools(Wrapping.Inside(wrapped)));
         s.EatCooldown = 0.8;
         s.Inventory.SetSlot(slot, Wrapping.Less(wrapped));
         EmitSound(Sound.Eat, s.Position + new Vec3d(0, 1.4, 0));
@@ -331,6 +332,7 @@ public sealed partial class GameServer
         var (eaten, left) = Cooking.EatFrom(bowl, Vitals.MaxSatiety - s.Vitals.Satiety);
         if (!s.Vitals.Eat(eaten.Satiety, eaten.Groups)) return; // satt: die Leiste zeigt es
         if (Cooking.MealOf(bowl.Id) == MealKind.Jam && Cooking.EatenOf(bowl) == 0) TasteHoney(s.Vitals, Cooking.HoneyIn(bowl));
+        TastePoison(s, Cooking.Toadstools(bowl) * Cooking.ShareEaten(bowl, left));
         s.EatCooldown = 0.8;
         s.Inventory.Take(slot, 1);
         // Ein Rest bleibt in der Hand; eine leere Schüssel legt sich zu den anderen
@@ -358,6 +360,7 @@ public sealed partial class GameServer
         else if (UseBoard(s, pos, id)) { } // Koch-Plan, Schritt 3 (vor dem Eimer: auf dem Brett zählt nur das Brett)
         else if (UseBees(s, pos, id)) { } // Getränke, Teil 5: der Bienenkorb sagt, wie es um das Volk steht
         else if (UseBedroll(s, pos, id)) { } // Schlafen: Schlafsack
+        else if (FillOilLamp(s, pos, id)) { } // Stoffe aus der Natur: leere Öllampe am Leinöl füllen (vor der Presse, die sonst ablehnt)
         else if (UsePress(s, pos, id, sneak)) { } // Getränke: Obstpresse (vor dem Eimer: er kommt darunter)
         else if (UseStill(s, pos, id)) { } // Teil 4: Destille (vor dem Eimer: er gießt in Kessel oder Kühlfass)
         else if (UseSaltPan(s, pos, id)) { } // Vorrat: Siedepfanne (vor dem Eimer: er gießt Meerwasser hinein)
@@ -383,7 +386,8 @@ public sealed partial class GameServer
             EmitSound(Sound.Pluck, pos.Center, 1, 0.92f);
             GiveOrDrop(s, ItemIds.Grapes, Picked(pos, _rng.Next(3, 7)), pos.Center);
         }
-        else if (UseWork(s, pos, id)) { }
+        else if (UseWildStuff(s, pos, id)) { } // Harz absammeln (GameServer.Stuffs.cs)
+        else if (!(sneak && s.UseMany) && UseWork(s, pos, id)) { } // mit Umschalt und Strg wird aus Steinen und Ton ein Haufen
         else if (UseAnvil(s, pos, id, sneak)) { }
         else if (UseTripHammer(s, pos, id)) { } // Amboss-Umbau, Teil E
         else if (UseCasting(s, pos, id)) { }
@@ -490,7 +494,8 @@ public sealed partial class GameServer
         if (Farming.CropOf(id) is { } crop) CropTick(pos, id, crop, temp);
         else if (Blazes.Is(id)) { if (!_blazes.ContainsKey(pos)) PutOutBlaze(pos); } // vergessene Flamme, etwa nach einem Absturz
         // Samen keimt, Setzling wächst, Fackel brennt ab, Gras wächst nach: nach Zeitgeber (Spielstunden), hier nur nachträglich anlegen
-        else if (id is BlockIds.Sapling or BlockIds.TreeSeedling or BlockIds.TallGrassCut || Lamps.TorchState(id) == BlockIds.Torch) EnsureBlockTimer(pos, id);
+        else if (TreeSeeds.IsSapling(id) || TreeSeeds.IsSeedling(id) || id == BlockIds.TallGrassCut || Lamps.TorchState(id) == BlockIds.Torch) EnsureBlockTimer(pos, id);
+        else if (WildStuffs.Regrows(id)) EnsureBlockTimer(pos, id); // abgesammeltes Harz, geschnittener Rohrkolben
         else if (id == BlockIds.BerryBush)
         {
             // Reift von Mai bis September bei milder Wärme.

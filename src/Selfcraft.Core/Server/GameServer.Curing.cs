@@ -50,14 +50,15 @@ public sealed partial class GameServer
     {
         ItemStack In(ushort what, double hours) => new(what, System.Math.Max(1, (int)System.Math.Ceiling((1 - c.Progress) * hours - 1e-6)));
         var tank = c.Slots[Barrels.LiquidSlot];
+        if (Brewing(c) is { } brew) return Barrels.StandOf(c.Slots).Stand == BrewStand.Runs ? In(brew.Output, brew.Hours) : ItemStack.Empty;
         if (Larder.StandOf(c.Slots).Stand == CureStand.Runs && Larder.CureOf(c.Slots[Barrels.InputSlot].Id) is { } cure) return In(cure.Cured, cure.Days * 24);
         if (Drinks.ByLiquid(tank.Id) is { Ferments: not 0 } juice) return tank.Count < juice.Per ? ItemStack.Empty : In(juice.Ferments, juice.Hours);
         return tank.Id == ItemIds.MilkLiquid && tank.Count >= Dairy.LitersPerQuark && c.Progress < 1 ? In(ItemIds.Quark, Dairy.CurdHours) : ItemStack.Empty;
     }
 
-    /// <summary>Liegt in diesem Feld etwas im Salz oder in der Lake, und reicht es für alles? Dann verdirbt es nicht; in der Pause schon.</summary>
+    /// <summary>Liegt in diesem Feld etwas im Salz, in der Lake oder in einem Ansatz, und reicht es für alles? Dann verdirbt es nicht; in der Pause schon.</summary>
     private static bool IsCuring(BlockContainer c, int slot) =>
-        c.Kind == ContainerKind.Barrel && slot == Barrels.InputSlot && Larder.StandOf(c.Slots).Stand is CureStand.Runs or CureStand.Blocked;
+        c.Kind == ContainerKind.Barrel && slot == Barrels.InputSlot && (Larder.StandOf(c.Slots).Stand is CureStand.Runs or CureStand.Blocked || Brewing(c) is not null);
 
     /// <summary>Für Tests: Salz im Fass und wie weit das Pökeln ist (0–1).</summary>
     public (int Salt, double Progress)? CuringForTest(BlockPos pos)

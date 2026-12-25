@@ -18,9 +18,11 @@ public static class DrinkTests
     public static void PressNumbersAndLiquids()
     {
         var bucket = S(ItemIds.Bucket);
-        Assert.Equal(10, Drinks.CanPress(S(ItemIds.Grapes, 40), bucket), "voller Korb, voller Eimer");
-        Assert.Equal(2, Drinks.CanPress(S(ItemIds.Berries, 11), bucket), "je Liter vier Früchte");
+        Assert.Equal(10, Drinks.CanPress(S(ItemIds.Grapes, Drinks.PressFruit), bucket), "voller Korb, voller Eimer");
+        Assert.Equal(5, Drinks.CanPress(S(ItemIds.Berries, 16), bucket), "sechzehn Früchte geben fünf Liter");
+        Assert.Equal(3, Drinks.CanPress(S(ItemIds.Berries, 11), bucket), "nur ganze Liter");
         Assert.Equal(0, Drinks.CanPress(S(ItemIds.Grapes, 3), bucket), "zu wenig");
+        Assert.True(Drinks.ByFruit(ItemIds.Grapes) is { } grape && grape.FruitFor(10) == 32 && Enumerable.Range(1, 40).All(n => grape.FruitFor(grape.LitersFrom(n)) <= n), "nie mehr verbraucht, als da ist");
         Assert.Equal(0, Drinks.CanPress(S(ItemIds.Grapes, 40), ItemStack.Empty), "ohne Eimer");
         var half = Barrels.Bucket(ItemIds.GrapeJuiceLiquid, 6);
         Assert.Equal(4, Drinks.CanPress(S(ItemIds.Grapes, 40), half), "nur bis der Eimer voll ist");
@@ -162,9 +164,10 @@ public static class DrinkTests
 
         // Würze nur, wenn das Malz für die ganze Flüssigkeit reicht
         ItemStack[] barrel = [S(ItemIds.Malt, 9), ItemStack.Empty, S(ItemIds.WaterLiquid, 10)];
-        Assert.True(!Barrels.Mix(barrel), "neun Malz reichen nicht für zehn Liter");
+        Assert.True(!Barrels.Convert(barrel), "neun Malz reichen nicht für zehn Liter");
         barrel[Barrels.InputSlot] = S(ItemIds.Malt, 12);
-        Assert.True(Barrels.Mix(barrel) && barrel[Barrels.LiquidSlot] is { Id: ItemIds.WortLiquid, Count: 10 } && barrel[Barrels.InputSlot].Count == 2, "Würze");
+        Assert.True(!Barrels.Mix(barrel), "Maischen braucht Zeit");
+        Assert.True(Barrels.Convert(barrel) && barrel[Barrels.LiquidSlot] is { Id: ItemIds.WortLiquid, Count: 10 } && barrel[Barrels.InputSlot].Count == 2, "Würze");
 
         Assert.True(Drinks.ByLiquid(ItemIds.WortLiquid) is { Cup: 0, Per: 5, Hours: 336, Ferments: ItemIds.BeerLiquid }, "Würze: 14 Tage, 5 zu 1");
         Assert.True(Drinks.ByLiquid(ItemIds.BeerLiquid) is { Cup: ItemIds.CupBeer, Alcohol: > 0 }, "Bier steigt zu Kopf");
@@ -213,6 +216,9 @@ public static class DrinkTests
             a.UseBlock(barrel, false);
             Assert.Eventually(() => Barrel().Liquid.Count == 10, Pump, "Wasser im Fass");
             server.PutInContainerForTest(barrel, Barrels.InputSlot, S(ItemIds.Rye, 8));
+            Thread.Sleep(250);
+            Assert.True(Barrel() is { Input.Count: 8, Output.IsEmpty: true, Liquid.Count: 10 }, "Keimen dauert, verbraucht ist noch nichts");
+            server.PassDaysForTest(Barrels.SproutHours / 24 + 0.01);
             Assert.Eventually(() => Barrel() is { Output: { Id: ItemIds.SoakedGrain, Count: 8 }, Liquid.Count: 8 }, Pump, "Keimkorn");
 
             // im Ofen darren: ein Schub von höchstens 16 je Platz
@@ -224,6 +230,8 @@ public static class DrinkTests
 
             // Würze ansetzen und 14 Tage warten
             server.PutInContainerForTest(barrel, Barrels.InputSlot, S(ItemIds.Malt, 8));
+            Thread.Sleep(250);
+            server.PassDaysForTest(Barrels.MashHours / 24 + 0.01);
             Assert.Eventually(() => Barrel() is { Liquid: { Id: ItemIds.WortLiquid, Count: 8 } }, Pump, "Würze");
             Hold(S(ItemIds.Cup));
             a.UseBlock(barrel, false);
@@ -403,13 +411,13 @@ public static class DrinkTests
             Click(vine);
             Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Grapes) >= 3 && a.World.GetBlock(vine) == BlockIds.GrapeVine, Pump, "geerntet");
 
-            // Korb füllen: höchstens 40
-            Hold(S(ItemIds.Grapes, 32));
+            // Korb füllen: höchstens 32
+            Hold(S(ItemIds.Grapes, 24));
             Click(press);
-            Assert.Eventually(() => a.Inventory[0].IsEmpty && Press().Fruit is { Id: ItemIds.Grapes, Count: 32 }, Pump, "32 im Korb");
+            Assert.Eventually(() => a.Inventory[0].IsEmpty && Press().Fruit is { Id: ItemIds.Grapes, Count: 24 }, Pump, "24 im Korb");
             Hold(S(ItemIds.Grapes, 12));
             Click(press);
-            Assert.Eventually(() => a.Inventory[0].Count == 4 && Press().Fruit.Count == 40, Pump, "voll");
+            Assert.Eventually(() => a.Inventory[0].Count == 4 && Press().Fruit.Count == Drinks.PressFruit, Pump, "voll");
             Hold(S(ItemIds.Berries, 4));
             Click(press);
             Assert.Equal(4, a.Inventory[0].Count, "andere Früchte passen nicht dazu");
@@ -421,11 +429,11 @@ public static class DrinkTests
             Hold(S(ItemIds.Bucket));
             Click(press);
             Assert.Eventually(() => a.Inventory[0].IsEmpty && Press().Bucket.Id == ItemIds.Bucket, Pump, "Eimer darunter");
-            Assert.Eventually(() => a.Displays.TryGetValue(press, out var seen) && seen[0].Count == 40 && seen[1].Id == ItemIds.Bucket, Pump, "zu sehen");
+            Assert.Eventually(() => a.Displays.TryGetValue(press, out var seen) && seen[0].Count == Drinks.PressFruit && seen[1].Id == ItemIds.Bucket, Pump, "zu sehen");
 
             // ein Klick mit leerer Hand nimmt jetzt nichts heraus (dafür hält man die Taste)
             Click(press);
-            Assert.True(Press().Fruit.Count == 40 && a.Inventory.CountOf(ItemIds.Grapes) == 0, "bleibt liegen");
+            Assert.True(Press().Fruit.Count == Drinks.PressFruit && a.Inventory.CountOf(ItemIds.Grapes) == 0, "bleibt liegen");
 
             // drehen, bis der Saft läuft: die Spindel geht sichtbar herunter
             var states = new HashSet<ushort>();
@@ -520,10 +528,13 @@ public static class DrinkTests
 
         var full = BlockDrops.Roll((ushort)(BlockIds.SkepFull + 2), null, new Random(1));
         Assert.True(full.Any(x => x.Id == ItemIds.Honeycomb && x.Count == 3) && !full.Any(x => x.Id == BlockIds.SkepFull), "Ernte: drei Waben, der Korb ist hin");
+        var reeds = Enumerable.Range(0, 400).Select(n => BlockDrops.Roll(BlockIds.SkepFull, null, new Random(n)).Where(x => x.Id == ItemIds.ReedStalk).Sum(x => x.Count)).ToList();
+        int woven = Recipes.All.Single(r => r.Output.Id == BlockIds.Skep) is var r ? r.Inputs.Select((x, n) => x == ItemIds.ReedStalk ? r.Amounts![n] : 0).Sum() : 0;
+        Assert.True(woven == 16 && reeds.Min() == Bees.ReedBackMin && reeds.Max() == Bees.ReedBackMax && Math.Abs(reeds.Average() - 6) < 0.3, "aus 16 Halmen geflochten, im Mittel sechs bleiben");
         Assert.True(BlockDrops.Roll((ushort)(BlockIds.SkepBees + 1), null, new Random(1)).Any(x => x.Id == BlockIds.SkepBees), "ein Volk zieht mit um");
         Assert.True(BlockDrops.Roll((ushort)(BlockIds.WildHive + 3), null, new Random(1)).Any(x => x.Id == ItemIds.Honeycomb && x.Count == 1), "wilder Stock");
         Assert.True(Recipes.All.Any(r => r.Output.Id == BlockIds.Skep) && Recipes.All.Any(r => r.Output.Id == BlockIds.OilLamp && r.Inputs.Contains(ItemIds.Beeswax)),
-            "Korb aus Stroh und Ton, Wachs für die Lampe");
+            "Korb aus Schilf und Ton, Wachs für die Lampe");
         Assert.True(!Flames.Burns(BlockIds.SkepBees) && Flames.Of(BlockIds.SkepBees).Single().Look == FireLook.Bees, "Bienen schwirren, brennen aber nicht");
         Assert.True(ItemCatalog.Listed.Any(x => x.Id == BlockIds.Skep) && !ItemCatalog.Listed.Any(x => x.Id is BlockIds.WildHive or BlockIds.SkepFull),
             "im Nachschlagewerk nur der leere Korb");

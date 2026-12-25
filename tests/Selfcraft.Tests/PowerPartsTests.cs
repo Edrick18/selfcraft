@@ -89,7 +89,7 @@ public static class PowerPartsTests
         // Handmühle: Mahlgut wie in Vintage Story, kein Stein; Blöcke an den Seiten kosten je ein Viertel
         Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, ItemIds.Wheat) is { Output: ItemIds.Flour, OutputCount: 1 }, "Getreide 1 : 1 Mehl");
         Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, ItemIds.Bone) is { Output: ItemIds.BoneMeal, OutputCount: 1 }, "Knochen 1 : 1 Knochenmehl");
-        Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, BlockIds.Limestone) is { Output: ItemIds.Lime, OutputCount: 1 }, "Kalkstein 1 : 1 Kalk");
+        Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, BlockIds.Limestone) is { Output: ItemIds.Lime, OutputCount: 3 }, "ein Kalkstein gibt drei Kalk");
         Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, BlockIds.Stone) is null && Mechanics.RecipeFor(ContainerKind.Mill, BlockIds.Gravel) is null, "kein Stein");
         var mill = new BlockPos(20, 10, 20);
         w.Map[mill] = BlockIds.Millstone;

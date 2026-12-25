@@ -168,8 +168,8 @@ public static partial class Larder
     /// <summary>So lange schwelt eine volle Pfanne (Spielstunden); wie viele Stücke Holz das sind, sagt <see cref="PanLimit"/>.</summary>
     public const double PanHours = 48;
 
-    /// <summary>Spielstunden, die ein Stück Holz schwelt: Aus einem Stamm werden vier Feuerholz, er hält also viermal so lang. 0 = kommt nicht hinein.</summary>
-    public static double SmolderHours(ushort item) => item == ItemIds.Firewood ? 4 : WoodOf(item) is not null ? 16 : 0;
+    /// <summary>Spielstunden, die ein Stück Holz oder Torf schwelt: Aus einem Stamm werden vier Feuerholz, er hält also viermal so lang. 0 = kommt nicht hinein.</summary>
+    public static double SmolderHours(ushort item) => item == ItemIds.Firewood ? 4 : item == ItemIds.PeatPiece ? Peat.SmolderHours : WoodOf(item) is not null ? 16 : 0;
 
     public static int PanLimit(ushort item) => SmolderHours(item) is > 0 and var h ? (int)(PanHours / h) : 0;
 
@@ -269,7 +269,7 @@ public static partial class Larder
             SmokeStand.NoSmoke => "Kein Rauch" + done,
             SmokeStand.TooHot => "Kein Rauch, das Feuer brennt zu heiß" + done,
             SmokeStand.Done => "Fertig geräuchert",
-            SmokeStand.PanCold => $"Kalt, Holz für {HoursText(v.Hours)}",
+            SmokeStand.PanCold => $"Kalt, Brennstoff für {HoursText(v.Hours)}",
             SmokeStand.PanLit => $"Schwelt, noch {HoursText(v.Hours)}",
             _ => "Leer",
         };

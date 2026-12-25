@@ -425,7 +425,7 @@ public sealed partial class GameServer
             _bullets.RemoveAt(i);
         }
         if (hits.Count == 0) return;
-        EmitSound(Sound.BulletHit, hits[0].Item1, hits[0].Item2 == 0 ? 0.8f : 1, hits[0].Item2 == 0 ? 0.75f : 1);
+        EmitSound(Sound.BulletHit, hits[0].Item1, hits[0].Item2 == 0 ? 0.8f : 1, hits[0].Item2 == 0 ? 0.85f : 1);
         SendToAll(new BulletHitsMsg([.. hits]));
         foreach (var (e, h) in hurt)
             if (_players.TryGetValue(h.Shooter, out var shooter) && e is { Removed: false, Def: { } def, Brain: { } brain })

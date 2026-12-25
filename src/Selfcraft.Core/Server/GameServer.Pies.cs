@@ -86,7 +86,7 @@ public sealed partial class GameServer
         var batter = new ItemStack(ItemIds.RawCake, 1, date, Pies.CakeExtra(first.Id, second.Id));
         System.Array.Clear(c.Slots);
         c.Slots[Pies.BaseSlot] = batter;
-        s.Inventory.SlotRef(s.Inventory.Selected) = Barrels.Bucket(ItemIds.MilkLiquid, Barrels.LitersIn(held) - 1);
+        s.Inventory.SlotRef(s.Inventory.Selected) = Barrels.Left(held, Barrels.LitersIn(held) - 1);
         SendInventory(s);
         return true;
     }

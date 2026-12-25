@@ -95,7 +95,7 @@ public sealed partial class GameServer
             if (Lamps.TorchState(torch) != BlockIds.Torch || !Weather.UnderSky(_world, pos.X, pos.Y, pos.Z)) continue;
             _blockTimers.Remove(pos);
             SetPlant(pos, Lamps.TorchAs(torch, BlockIds.TorchUnlit));
-            EmitSound(Sound.Quench, pos.Center, 0.4f, 1.4f);
+            EmitSound(Sound.HissShort, pos.Center, 0.7f);
         }
     }
 

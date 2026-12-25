@@ -115,6 +115,13 @@ public static class Forging
     /// </summary>
     public static ItemStack Finished(SmithRecipe r, double temperature) => RollingItems.IsRolled(r.Output.Id) ? r.Output : Heat.With(r.Output, temperature);
 
+    /// <summary>
+    /// Kommt an dieses Stück noch ein Stiel? Wer Werkzeug oder eine Waffe vom Amboss oder aus der Gussform nimmt, braucht dafür einen Stock.
+    /// Zange und Meißel sind ganz aus Metall.
+    /// </summary>
+    public static bool NeedsHandle(ushort id) => ItemRegistry.Tool(id)?.Kind is ToolKind.Pickaxe or ToolKind.Axe or ToolKind.Shovel or ToolKind.Hoe or ToolKind.Knife
+        or ToolKind.Sword or ToolKind.Hammer or ToolKind.Scythe or ToolKind.Spear or ToolKind.GeoHammer;
+
     /// <summary>Was mit dem glühenden Metall geht.</summary>
     public static string WorkWord(Metal m) => m is Metal.Stainless or Metal.Brass ? "walzbar" : "schmiedbar";
 
@@ -128,20 +135,23 @@ public static class Forging
 
     // ---------------- Vorlagen ----------------
 
-    /// <summary>Höhenfelder in der Reihenfolge von <see cref="MetalTool"/>, je 16 Zeilen zu 16 Zeichen ('.' = leer, Ziffer = Höhe).</summary>
+    /// <summary>
+    /// Höhenfelder in der Reihenfolge von <see cref="MetalTool"/>, je 16 Zeilen zu 16 Zeichen ('.' = leer, Ziffer = Höhe). Jedes kommt mit einem
+    /// Barren aus (höchstens <see cref="VoxelsPerIngot"/> Würfel), wie in Vintage Story.
+    /// </summary>
     private static readonly string[][] ToolShapes =
     [
         [ // Spitzhacke: zwei Spitzen, in der Mitte das dicke Auge für den Stiel
             "................",
             "................",
             "................",
-            "....11111111....",
-            "..111111111111..",
-            ".11...2222...11.",
-            "1.....2222.....1",
-            "......2222......",
-            "......2222......",
-            "......2222......",
+            ".....111111.....",
+            "...1111111111...",
+            "..11..2222..11..",
+            ".1....2222....1.",
+            "................",
+            "................",
+            "................",
             "................",
             "................",
             "................",
@@ -152,15 +162,15 @@ public static class Forging
         [ // Beil: Schneide rechts, Auge links
             "................",
             "................",
+            "................",
+            ".........111....",
             "........1111....",
-            ".......11111....",
-            "......111111....",
-            "..2222111111....",
-            "..2222111111....",
-            "..2222111111....",
-            "......111111....",
-            ".......11111....",
+            "...222111111....",
+            "...222111111....",
             "........1111....",
+            ".........111....",
+            "................",
+            "................",
             "................",
             "................",
             "................",
@@ -234,10 +244,10 @@ public static class Forging
             ".......11.......",
             ".......11.......",
             ".......11.......",
-            "....22222222....",
+            "....11122111....",
             ".......22.......",
             ".......22.......",
-            ".......11.......",
+            "................",
         ],
         [ // Hammer: dicker Kopf
             "................",
@@ -245,10 +255,10 @@ public static class Forging
             "................",
             "................",
             "................",
-            ".....222222.....",
-            ".....222222.....",
-            ".....222222.....",
-            ".....222222.....",
+            ".....22222......",
+            ".....22222......",
+            ".....22222......",
+            ".....22222......",
             "................",
             "................",
             "................",
@@ -262,32 +272,32 @@ public static class Forging
     /// <summary>Blech: eine Lage, 12 × 7 Felder, zwei Barren wie in Vintage Story (seit Amboss-Umbau, Teil E; vorher ein Barren).</summary>
     private static readonly string[] PlateShape = Rect(2, 4, 13, 10, '1');
 
-    public const int ArrowheadsPerIngot = 6;
+    public const int ArrowheadsPerIngot = 9; // Vintage Story ebenso
 
-    /// <summary>Rüstungs-Baukasten: so viele Bund Kettenringe gibt ein Barren (vorläufig).</summary>
-    public const int ChainRingsPerIngot = 4;
+    /// <summary>Rüstungs-Baukasten: so viele Barren stecken in einem Bund Kettenringe, wie in Vintage Story. Ein Satz Kette sind 20 Bund.</summary>
+    public const int IngotsPerChainRings = 2;
 
-    /// <summary>Rüstungs-Baukasten: so viele Bund Metallplättchen gibt ein Barren (vorläufig).</summary>
+    /// <summary>Rüstungs-Baukasten: so viele Bund Metallplättchen gibt ein Barren. Vier Bund sind eine Schuppe oder Lamelle in Vintage Story.</summary>
     public const int PlateletsPerIngot = 4;
 
-    /// <summary>Fünf Drahtringe wie die Fünf auf dem Würfel.</summary>
+    /// <summary>Sieben Drahtringe in drei Reihen, versetzt wie im Kettengeflecht.</summary>
     private static string[] ChainRingsShape =>
     [
         "................",
+        "....11....11....",
+        "...1..1..1..1...",
+        "...1..1..1..1...",
+        "....11....11....",
         "................",
-        "...11......11...",
-        "..1..1....1..1..",
-        "..1..1....1..1..",
-        "...11......11...",
-        ".......11.......",
-        "......1..1......",
-        "......1..1......",
-        ".......11.......",
-        "...11......11...",
-        "..1..1....1..1..",
-        "..1..1....1..1..",
-        "...11......11...",
+        "..11...11...11..",
+        ".1..1.1..1.1..1.",
+        ".1..1.1..1.1..1.",
+        "..11...11...11..",
         "................",
+        "....11....11....",
+        "...1..1..1..1...",
+        "...1..1..1..1...",
+        "....11....11....",
         "................",
     ];
 
@@ -312,20 +322,20 @@ public static class Forging
         "................",
     ];
 
-    /// <summary>Sechs kleine Spitzen in zwei Reihen.</summary>
+    /// <summary>Neun kleine Spitzen in drei Reihen.</summary>
     private static string[] ArrowheadsShape =>
     [
         "................",
         "................",
         "................",
+        "...1...1...1....",
+        "..111.111.111...",
         "................",
-        "....1...1...1...",
-        "...111.111.111..",
-        "....1...1...1...",
+        "...1...1...1....",
+        "..111.111.111...",
         "................",
-        "....1...1...1...",
-        "...111.111.111..",
-        "....1...1...1...",
+        "...1...1...1....",
+        "..111.111.111...",
         "................",
         "................",
         "................",
@@ -410,7 +420,7 @@ public static class Forging
         // Umbau Schritt 7: Meißel aus einem Barren (Kupfer, Bronze, Eisen)
         foreach (var m in Chisels.Metals_)
             yield return new SmithRecipe { Id = id++, Metal = m, Output = new ItemStack(Chisels.Of(m), 1), Heights = Parse(ChiselShape) };
-        // Jagd, Teil 2: sechs Pfeilspitzen oder ein Speerblatt aus einem Barren
+        // Jagd, Teil 2: neun Pfeilspitzen oder ein Speerblatt aus einem Barren
         foreach (var m in ToolMaterials.Classic)
         {
             yield return new SmithRecipe { Id = id++, Metal = m, Output = new ItemStack(Hunting.Arrowhead(m), ArrowheadsPerIngot), Heights = Parse(ArrowheadsShape) };
@@ -432,7 +442,7 @@ public static class Forging
             yield return new SmithRecipe { Id = id++, Metal = m, Output = new ItemStack(ToolForms.Of(m, form), 1), Heights = Parse(WarShape(form)) };
         // Rüstungs-Baukasten: Ringe für die Kettenschicht aus einem Barren
         foreach (var m in ArmorParts.Metals_)
-            yield return new SmithRecipe { Id = id++, Metal = m, Output = new ItemStack(ArmorParts.ChainRings(m), ChainRingsPerIngot), Heights = Parse(ChainRingsShape) };
+            yield return new SmithRecipe { Id = id++, Metal = m, Output = new ItemStack(ArmorParts.ChainRings(m), 1), Heights = Parse(ChainRingsShape) };
         // Plättchen für Schuppen, Lamellen und Brigantinen aus einem Barren
         foreach (var m in ArmorParts.Metals_)
             yield return new SmithRecipe { Id = id++, Metal = m, Output = new ItemStack(ArmorParts.Platelets(m), PlateletsPerIngot), Heights = Parse(PlateletsShape) };
@@ -447,6 +457,8 @@ public static class Forging
             };
 
         foreach (var r in ProspectItems.HammerForgings(Parse)) yield return r; // Geologenhammer, eigene feste Nummern
+        foreach (var r in Boards.Forgings(Parse)) yield return r; // Sägeblätter, ebenso
+        foreach (var r in Nails.Forgings(Parse)) yield return r; // Nägel und Bänder, ebenso
         foreach (var r in GunItems.Forgings(Parse)) yield return r; // Fernwaffen, ebenso
     }
 

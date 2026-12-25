@@ -133,35 +133,37 @@ public static class Creatures
 {
     private static readonly CreatureDef[] Defs =
     [
+        // Rohfell zählt in kleinen Häuten: So viel Leder gibt in Vintage Story eine kleine Haut (1), eine mittlere (2), eine große (3), eine riesige (5).
+        // Der Hase gibt hier ein ganzes statt jedes zweite Mal eines, damit Fellsachen mit Hasen nicht teurer sind als vorher.
         // Hase und Huhn greifen nicht an (Schaden 0) und tragen keine Rüstung: Angriffsart und Faktoren bleiben auf den Standardwerten
-        new(EntityKind.Hare, "Hase", CreatureCategory.Passive, 0.2, 0.45, 3, 1.6, 6.5, 0, 0, [new(ItemIds.RawMeat, 2), new(ItemIds.Hide, 0.5)]),
+        new(EntityKind.Hare, "Hase", CreatureCategory.Passive, 0.2, 0.45, 3, 1.6, 6.5, 0, 0, [new(ItemIds.RawMeat, 2), new(ItemIds.Hide, 1)]),
         new(EntityKind.Chicken, "Huhn", CreatureCategory.Passive, 0.2, 0.6, 3, 1.3, 4.0, 0, 0, [new(ItemIds.RawPoultry, 1.75, 0.25), new(ItemIds.Feather, 12, 4)]),
         // Vintage-Treue 8, Teil 2: der Hirsch wehrt sich (deer-adult.json: Schaden 8 beim Weißwedelhirsch, hier halbiert wie beim Schwein)
         // Reh: das Geweih sticht; das dünne Fell hält Hiebe leidlich, Stiche dringen leicht ein, Stöße verteilen sich auf den Muskel
-        new(EntityKind.Deer, "Reh", CreatureCategory.Passive, 0.35, 1.3, 10, 1.8, 7.5, 4f, 1.3, [new(ItemIds.RawMeat, 5, 2), new(ItemIds.Hide, 1.7, 1)], Armor: 0.05f,
+        new(EntityKind.Deer, "Reh", CreatureCategory.Passive, 0.35, 1.3, 10, 1.8, 7.5, 4f, 1.3, [new(ItemIds.RawMeat, 5, 2), new(ItemIds.Hide, 3.4, 2)], Armor: 0.05f,
             Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.7f, ResistBlunt: 1.1f),
         // Wolf: der Biss sticht; das zähe Fell fängt Hiebe, eine Spitze findet zwischen den Haaren Lücken, Stöße gehen ungedämpft durch
-        new(EntityKind.Wolf, "Wolf", CreatureCategory.Predator, 0.3, 0.85, 12, 2.0, 6.2, 2.5f, 1.3, [new(ItemIds.RawMeat, 7, 1), new(ItemIds.Hide, 1.5), new(ItemIds.Tallow, 1.25)], Armor: 0.1f,
+        new(EntityKind.Wolf, "Wolf", CreatureCategory.Predator, 0.3, 0.85, 12, 2.0, 6.2, 2.5f, 1.3, [new(ItemIds.RawMeat, 7, 1), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 1.25)], Armor: 0.1f,
             Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.8f, ResistBlunt: 1.0f),
         // Bär: die Pranken hauen; dichtes Fell mit Speck hält Hiebe gut, Stiche mittel, und Wucht gibt der weiche Speck an die Knochen weiter.
         // Nicht stärker gestuft, damit der Jagdpfeil (haut) am Bären gegenüber dem Dornpfeil (sticht) noch einen kleinen Vorsprung behält
-        new(EntityKind.Bear, "Bär", CreatureCategory.Predator, 0.6, 1.4, 30, 1.8, 5.4, 5f, 1.9, [new(ItemIds.RawMeat, 16, 2), new(ItemIds.Hide, 1), new(ItemIds.Tallow, 3, 1)], Armor: 0.4f,
+        new(EntityKind.Bear, "Bär", CreatureCategory.Predator, 0.6, 1.4, 30, 1.8, 5.4, 5f, 1.9, [new(ItemIds.RawMeat, 16, 2), new(ItemIds.Hide, 5), new(ItemIds.Tallow, 3, 1)], Armor: 0.4f,
             Attack: DamageType.Slash, ResistSlash: 1.2f, ResistPierce: 1.0f, ResistBlunt: 0.8f) { Knock = 1.5 },
         // Vintage-Treue 7, Teil 3 (pig-adult.json, sheep-adult.json): Leben 15 bzw. 19 (Mutterschaf 17), Ausbeute Fleisch 9 ± 1,5,
         // mittleres Fell 1,5, Fett 2 bzw. Fleisch 13 ± 3, großes Fell 1,2 ± 0,2, Fett 1 ± 0,3; Schaden beim Wehren vorläufig
         // Wildschwein: die Hauer stechen; die dicke Schwarte hält Hiebe gut ab, unter einer Spitze gibt sie aber nach, Stöße nimmt sie so hin
-        new(EntityKind.Pig, "Wildschwein", CreatureCategory.Passive, 0.45, 0.8, 15, 1.5, 6.0, 3f, 1.3, [new(ItemIds.RawMeat, 9, 1.5), new(ItemIds.Hide, 1.5), new(ItemIds.Tallow, 2)], Armor: 0.3f,
+        new(EntityKind.Pig, "Wildschwein", CreatureCategory.Passive, 0.45, 0.8, 15, 1.5, 6.0, 3f, 1.3, [new(ItemIds.RawMeat, 9, 1.5), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 2)], Armor: 0.3f,
             Attack: DamageType.Pierce, ResistSlash: 1.4f, ResistPierce: 0.6f, ResistBlunt: 1.0f),
         // Wildschaf: es rammt mit dem Kopf (Wucht); Wolle fängt Hiebe, dämpft Wucht ein wenig und lässt Stiche zwischen den Fasern durch
-        new(EntityKind.Sheep, "Wildschaf", CreatureCategory.Passive, 0.45, 1.3, 19, 1.5, 6.2, 2.5f, 1.3, [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 1.2, 0.2), new(ItemIds.Tallow, 1, 0.3)], Armor: 0.15f,
+        new(EntityKind.Sheep, "Wildschaf", CreatureCategory.Passive, 0.45, 1.3, 19, 1.5, 6.2, 2.5f, 1.3, [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 3.6, 0.6), new(ItemIds.Tallow, 1, 0.3)], Armor: 0.15f,
             Attack: DamageType.Blunt, ResistSlash: 1.3f, ResistPierce: 0.7f, ResistBlunt: 1.0f),
         // Vintage-Treue 8, Teil 2 (goat-adult.json, Standardwerte): Leben 19 (Ziege 17), Fleisch 12 ± 3, mittleres Fell 1,7, Fett 1,7;
         // Schaden 6, hier halbiert wie beim Schwein
         // Ziege: sie stößt mit den Hörnern (Wucht); das grobe Fell hält Hiebe etwas ab, der sehnige Leib hat wenig Polster gegen Stöße
-        new(EntityKind.Goat, "Ziege", CreatureCategory.Passive, 0.4, 0.8, 19, 1.5, 6.2, 3f, 1.3, [new(ItemIds.RawMeat, 12, 3), new(ItemIds.Hide, 1.7), new(ItemIds.Tallow, 1.7)], Armor: 0.1f,
+        new(EntityKind.Goat, "Ziege", CreatureCategory.Passive, 0.4, 0.8, 19, 1.5, 6.2, 3f, 1.3, [new(ItemIds.RawMeat, 12, 3), new(ItemIds.Hide, 3.4), new(ItemIds.Tallow, 1.7)], Armor: 0.1f,
             Attack: DamageType.Blunt, ResistSlash: 1.2f, ResistPierce: 1.0f, ResistBlunt: 0.8f),
         // Auerochse (vorläufig, von Claude gesetzt): groß und stark; er stößt mit den Hörnern, die dicke Haut hält Hiebe ab, Stiche weniger
-        new(EntityKind.Cattle, "Auerochse", CreatureCategory.Passive, 0.55, 1.6, 30, 1.4, 5.8, 5f, 1.6, [new(ItemIds.RawMeat, 22, 4), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 4, 1)], Armor: 0.2f,
+        new(EntityKind.Cattle, "Auerochse", CreatureCategory.Passive, 0.55, 1.6, 30, 1.4, 5.8, 5f, 1.6, [new(ItemIds.RawMeat, 22, 4), new(ItemIds.Hide, 6), new(ItemIds.Tallow, 4, 1)], Armor: 0.2f,
             Attack: DamageType.Pierce, ResistSlash: 1.3f, ResistPierce: 0.8f, ResistBlunt: 0.9f),
         // Schlickgänger: er schlägt mit schweren Schlammarmen (Wucht); Schlamm lässt sich schneiden und durchstechen, schluckt aber Wucht wie ein Kissen.
         // Beute: der Ton, aus dem er ist, selten ein Brocken Raseneisenerz aus dem Sumpf (Mengen vorläufig, von Claude; ein kleiner Lohn, keine Mine)

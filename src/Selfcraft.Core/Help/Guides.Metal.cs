@@ -46,7 +46,7 @@ public static partial class Lexicon
                     $"{N(Minerals.ChromiteOre)}|schwarze Körner in dünnen Bändern|{Rock(Rocks.Gneiss, BlockIds.Basalt, Rocks.Andesite)}, nur tief|Chrom",
                     $"Bleiglanz|bleigraue, spiegelnde Würfel|{Rock(BlockIds.Limestone, BlockIds.Slate)}, tief|Blei",
                     $"Weißbleierz|weiße, seidige Stängel in rostiger Erde|{Rock(BlockIds.Limestone, BlockIds.Slate, BlockIds.Sandstone, Rocks.Chalk)}, dicht unter dem Gras|Blei",
-                    $"Pyrit|blassgoldene, gestreifte Würfel|{Rock(BlockIds.Slate)}, nahe der Kohle|Schwefel (rösten)",
+                    $"Pyrit|blassgoldene, gestreifte Würfel|{Rock(BlockIds.Slate)}, nahe der Kohle|Schwefel (im Tiegel)",
                     $"{N(Minerals.SulfurCrust)}|matte, gelbe Kruste|{Rock(BlockIds.Basalt, Rocks.Andesite)}, an Höhlenwänden|Schwefel"),
                 LexiconPart.Text($"Jeder Kupferbrocken gibt gleich viel Kupfer, jeder Eisenerzbrocken gleich viel Eisen und jeder Bleierzbrocken gleich viel Blei, egal aus welchem Erz. Man kann sie in jedem Ofen, im Tiegel und in jedem Rezept mischen. Ein Brocken enthält {Casting.UnitsPerNugget} Einheiten Metall, ein Barren {Casting.UnitsPerIngot}."),
                 LexiconPart.Heading("Erz finden"),
@@ -87,21 +87,22 @@ public static partial class Lexicon
                 LexiconPart.Heading("Klumpen zerschlagen"),
                 LexiconPart.List(
                     "Klumpen und Erzkristalle nimmt kein Tiegel und kein Ofen. Erst zerschlagen, dann schmelzen.",
-                    "Hammer im Herstellraster über den Klumpen legen: Er zerfällt in Brocken seiner Sorte. Ein Holzklöpfel oder Steinschlägel reicht.",
-                    "Umschalt + Klick auf das Ergebnis zerschlägt den ganzen Stapel. Jeder Klumpen nutzt den Hammer einmal ab.",
+                    "Leg Klumpen mit Umschalt und Rechtsklick auf harten Boden: Stein, Mauerwerk oder Metall. Auf Erde und Holz geben sie nur nach.",
+                    "Hammer in die Hand und die rechte Maustaste halten: Der Klumpen reißt auf und zerfällt in Brocken seiner Sorte, dann kommt der nächste dran. Ein Holzklöpfel oder Steinschlägel reicht. Mit Eisen, Stahl und dem Vorschlaghammer genügt ein Schlag.",
+                    "Jeder Klumpen nutzt den Hammer einmal ab.",
                     "Das Pochwerk zerstößt Klumpen von allein (siehe Maschinen)."),
                 LexiconPart.Recipes(ItemIds.WoodMallet, ItemIds.StoneMallet),
-                LexiconPart.Text($"Brocken von Kupfer, Zinn, Zink, Wismut und Blei kommen in den Tiegel, die von Eisen in den Rennofen oder Hochofen. Pyritbrocken röstet man in der Feuerstelle: {Cooking.InputPer(ItemIds.Pyrite)} geben einen {N(ItemIds.Sulfur)}."),
+                LexiconPart.Text($"Brocken von Kupfer, Zinn, Zink, Wismut und Blei kommen in den Tiegel, die von Eisen in den Rennofen oder Hochofen. Pyritbrocken kommen allein in den Tiegel: {Casting.PyritePerSulfur} geben auf der Feuerstelle ab {Casting.SulfurFrom:0} °C einen {N(ItemIds.Sulfur)}, der Tiegel bleibt."),
                 LexiconPart.Heading("Die drei Kohlen"),
                 LexiconPart.Table([
                     "Kohle|so heiß|brennt|taugt für",
                     .. new (ushort Id, string Use)[]
                     {
-                        (ItemIds.Lignite, "Herd, Brenngrube, Kessel, Lok und Dampfboot"),
-                        (ItemIds.Coal, "dasselbe, dazu Zementationsofen und Koksofen"),
-                        (ItemIds.Anthracite, "dasselbe wie Braunkohle, dazu Hochofen, Frischherd und Zementationsofen"),
+                        (ItemIds.Lignite, "Herd, Brenngrube, Koksofen, Kessel, Lok und Dampfboot"),
+                        (ItemIds.Coal, "dasselbe, dazu Zementationsofen"),
+                        (ItemIds.Anthracite, "Herd, Kessel, Lok und Dampfboot, dazu Hochofen, Frischherd und Zementationsofen"),
                     }.Select(c => $"{N(c.Id)}|{Degrees(Heat.FuelTemperature(c.Id))}|{FireRules.FuelSeconds(c.Id):0} s|{c.Use}")]),
-                LexiconPart.Text("Koks gibt es nur aus Steinkohle. Rennofen und Esse brennen nur mit Holzkohle."),
+                LexiconPart.Text("Koks gibt es aus Steinkohle und, etwas weniger, aus Braunkohle. Rennofen und Esse brennen nur mit Holzkohle."),
                 LexiconPart.Heading("Waschpfanne"),
                 LexiconPart.List(
                     "Die Waschpfanne schnitzt man mit dem Messer aus einem Stamm.",
@@ -141,8 +142,8 @@ public static partial class Lexicon
         {
             (N(ItemIds.Anthracite), ItemIds.Anthracite), (N(ItemIds.Coke), ItemIds.Coke), (N(ItemIds.Charcoal), ItemIds.Charcoal), (N(ItemIds.Coal), ItemIds.Coal),
             (N(ItemIds.Lignite), ItemIds.Lignite),
-            ("Stamm (jede Baumart)", BlockIds.Log), ($"{N(ItemIds.Firewood)}, {N(ItemIds.Stick)}", ItemIds.Firewood),
-            ("Bretter (jede Holzart)", BlockIds.Planks), ($"{N(ItemIds.DryGrass)}, {N(ItemIds.PlantFiber)}", ItemIds.DryGrass),
+            (N(ItemIds.PeatPiece), ItemIds.PeatPiece), ("Stamm (jede Baumart)", BlockIds.Log), ($"{N(ItemIds.Firewood)}, {N(ItemIds.Stick)}", ItemIds.Firewood),
+            ("Bretterblock (jede Holzart)", BlockIds.Planks), ("Brett (jede Holzart)", ItemIds.Board0), ($"{N(ItemIds.DryGrass)}, {N(ItemIds.PlantFiber)}", ItemIds.DryGrass),
         }.Select(f => $"{f.Name}|{Degrees(Heat.FuelTemperature(f.Fuel))}").Prepend("Brennstoff der Feuerstelle|so heiß").ToArray();
 
         yield return new LexiconPage("guide:tiegel", Metals, "Tiegel und Gießen",
@@ -174,6 +175,7 @@ public static partial class Lexicon
                     "Alte Kupfer- und Bronzewerkzeuge: je nach Abnutzung die Hälfte bis alles von ihrem Metall.",
                     $"Messingbarren (je {Casting.UnitsPerIngot}) und Späne aus Kupfer, Bronze, Messing und Gusseisen (je {Casting.UnitsPerNugget}).",
                     "Roheisen, aber nur allein.",
+                    $"Pyritbrocken, ebenfalls allein und nur auf der Feuerstelle: {Casting.PyritePerSulfur} geben einen Schwefel.",
                     $"Golderzbrocken (je {GlazingItems.GoldOreUnits}), Goldnuggets (je {GlazingItems.NuggetUnits}) und Goldbarren, aber nur Gold mit Gold.",
                     $"Glasgemenge (je {GlazingItems.BatchUnits}), nur allein und nur in der Esse heiß genug."),
                 LexiconPart.Heading("Bronze mischen"),
@@ -201,7 +203,7 @@ public static partial class Lexicon
                     $"Amboss|{Casting.AnvilUnits}|Kupfer, Bronze: der Amboss",
                     $"Topf, Zahnrad, Rohr|{Casting.UnitsPerMold}|nur Gusseisen",
                     $"Scheibe|{Casting.UnitsPerMold}|nur Glas"),
-                LexiconPart.Text("Aus dem Gusseisenrohr macht man im Herstellraster vier Wasserrohre."),
+                LexiconPart.Text("Aus dem Gusseisenrohr macht man im Herstellraster zwei Wasserrohre."),
                 LexiconPart.Heading("Wenn es nicht klappt"),
                 LexiconPart.List(
                     "Ohne Tiegel schmilzt nichts.",
@@ -278,6 +280,7 @@ public static partial class Lexicon
                     "Die grünen Marken zeigen, wo Metall fehlt, die lila, wo zu viel ist. Stimmt die Form, bekommst du das fertige Stück. Ohne Zange bleibt es heiß auf dem Amboss liegen.",
                     "Zu kaltes Metall nimmt keinen Schlag an: zurück in die Esse.",
                     "Luppen und Blasenstahl haben Schlacke: Sie fliegt beim Schlagen ab.",
+                    "An Werkzeug und Waffen kommt beim Abnehmen ein Stock als Stiel, auch bei gegossenen. Ohne Stock im Gepäck bleibt das Stück liegen. Zange und Meißel brauchen keinen.",
                     "Der Vorschlaghammer trifft eine größere Fläche. Ein Hammer verliert nach je 3 Schlägen, die etwas bewirken, 1 Haltbarkeit."),
                 LexiconPart.Table(
                     "Modus|Wirkung",
@@ -286,7 +289,7 @@ public static partial class Lexicon
                     "Trennen|schlägt den angeklickten Würfel weg",
                     "Von selbst|linke Taste gedrückt halten, jeder Schlag trifft die richtige Stelle"),
                 LexiconPart.Text("Von selbst geht es ruhig voran, langsamer als im Hammerwerk. Glühende Barren aus dem Gepäck legt der Schmied selbst nach, wenn Metall fehlt. Wird das Stück zu kalt, musst du es wie sonst in die Esse bringen. Das Spiel merkt sich die Wahl."),
-                LexiconPart.Text($"Schmieden kann man Spitzhacke, Beil, Schaufel, Hacke, Messer, Schwert, Hammer, Sense, Speerklinge, Pfeilspitzen ({Forging.ArrowheadsPerIngot} aus einem Barren), Blech (2 Barren), Kettenringe ({Forging.ChainRingsPerIngot} Bund aus einem Barren), Metallplättchen ({Forging.PlateletsPerIngot} Bund aus einem Barren), Meißel, Zange, Kriegswaffen und die Sonderformen Handbeil, Keilhaue, Breitschaufel, Karst, Hackmesser, Langschwert, Vorschlaghammer und Sichel. Aus Luppen entsteht so ein Eisenbarren, aus Blasenstahl ein Stahlbarren. Das Hammerwerk übernimmt Barren aus Luppe und Blasenstahl sowie Blech, Kettenringe und Metallplättchen."),
+                LexiconPart.Text($"Schmieden kann man Spitzhacke, Beil, Schaufel, Hacke, Messer, Schwert, Hammer, Sense, Speerklinge, Pfeilspitzen ({Forging.ArrowheadsPerIngot} aus einem Barren), Blech (2 Barren), Kettenringe (ein Bund aus {Forging.IngotsPerChainRings} Barren), Metallplättchen ({Forging.PlateletsPerIngot} Bund aus einem Barren), Meißel, Zange, Kriegswaffen und die Sonderformen Handbeil, Keilhaue, Breitschaufel, Karst, Hackmesser, Langschwert, Vorschlaghammer und Sichel. Aus Luppen entsteht so ein Eisenbarren, aus Blasenstahl ein Stahlbarren. Das Hammerwerk übernimmt Barren aus Luppe und Blasenstahl sowie Blech, Kettenringe und Metallplättchen."),
                 LexiconPart.Recipes(BlockIds.Forge, BlockIds.Bellows, BlockIds.Anvil, ItemIds.WoodTongs, ItemIds.BoneTongs),
                 LexiconPart.See("guide:haerten", "guide:tiegel", "guide:oefen", "guide:maschinen", "guide:herstellen", "guide:steuerung"),
             ],
@@ -303,13 +306,13 @@ public static partial class Lexicon
 
         yield return new LexiconPage("guide:oefen", Metals, "Rennofen, Zementationsofen und Koksofen",
             [
-                LexiconPart.Text("Drei gemauerte Öfen: Der Rennofen macht aus Eisenerz Luppen, der Zementationsofen aus Eisen Blasenstahl, der Koksofen aus Steinkohle Koks. Alle zündet man mit Feuerbohrer oder brennender Fackel an (rechte Maustaste halten)."),
+                LexiconPart.Text("Drei gemauerte Öfen: Der Rennofen macht aus Eisenerz Luppen, der Zementationsofen aus Eisen Blasenstahl, der Koksofen aus Kohle Koks. Alle zündet man mit Feuerbohrer oder brennender Fackel an (rechte Maustaste halten)."),
                 LexiconPart.Heading("Feuerziegel und Mörtel"),
                 LexiconPart.List(
                     "Feuerstein auf der Feuerstelle über Kohle brennen (ab 1000 °C, Holz ist zu kalt), den gebrannten Feuerstein in der Handmühle zu Feuersteinmehl mahlen.",
                     "8 Tonklumpen und 1 Feuersteinmehl ergeben 8 Feuerton. Daraus auf dem Boden Feuerziegel formen (4 je Form) und in der Brenngrube brennen.",
-                    "Kalkstein, Kreide oder Marmor in der Handmühle zu Kalk mahlen, 2 Kalk über Kohle (ab 825 °C) zu 1 Branntkalk brennen.",
-                    "Ins Fass mit Wasser 4 Branntkalk je Liter legen: Löschkalk. Dann 4 Sand je Liter Löschkalk dazu: 8 Mörtel."),
+                    $"Kalkstein, Kreide oder Marmor in der Handmühle zu Kalk mahlen ({Mechanics.LimePerBlock} je Block), 2 Kalk über Torf oder Kohle (ab 825 °C) zu 1 Branntkalk brennen.",
+                    "Ins Fass mit Wasser 1 Branntkalk je Liter legen: Löschkalk. Dann 1 Sand je Liter Löschkalk dazu: 4 Mörtel."),
                 LexiconPart.Recipes(ItemIds.FireClay, ItemIds.FireBrick, ItemIds.Mortar, BlockIds.BrickWall, BlockIds.FireBrickWall),
 
                 LexiconPart.Heading("Rennofen: Eisen"),
@@ -326,12 +329,12 @@ public static partial class Lexicon
                 LexiconPart.Text("Bau, Schicht für Schicht:"),
                 LexiconPart.List(
                     "Die Zementierkiste auf den Boden stellen.",
-                    "Auf gleicher Höhe alle acht Felder rundherum mit Ziegelmauern füllen. Eine der vier Seiten (keine Ecke) ersetzt man durch eine Ofenklappe, sonst kommt man nicht mehr an die Kiste.",
-                    "Direkt darüber eine Decke aus 3 × 3 Ziegelmauern."),
+                    "Auf gleicher Höhe alle acht Felder rundherum mit Feuerziegelmauern füllen, gewöhnliche Ziegel halten die Hitze nicht aus. Eine der vier Seiten (keine Ecke) ersetzt man durch eine Ofenklappe, sonst kommt man nicht mehr an die Kiste.",
+                    "Direkt darüber eine Decke aus 3 × 3 Feuerziegelmauern."),
                 LexiconPart.List(
-                    "Rechtsklick auf die Ofenklappe öffnet die Kiste. Brennstoff (Holzkohle, Steinkohle, Koks oder Anthrazit), Holzkohle zum Einpacken und Eisenbarren hineinlegen.",
+                    "Rechtsklick auf die Ofenklappe öffnet die Kiste. Brennstoff (Holzkohle, Steinkohle, Koks oder Anthrazit), Holzkohle oder Koks zum Einpacken und Eisenbarren hineinlegen.",
                     "Anzünden: Feuerbohrer oder Fackel an die Ofenklappe halten.",
-                    $"Zum Einpacken je 2 Barren 5 Holzkohle (aufgerundet), verbraucht wird davon nur je 4 Barren 1 Stück.",
+                    $"Zum Einpacken je 2 Barren 5 Holzkohle oder Koks (aufgerundet), verbraucht wird davon nur je 4 Barren 1 Stück.",
                     $"Ab {Smithing.CementMinTemperature:0} °C zieht das Eisen {Smithing.CementHours:0} Spielstunden lang Kohlenstoff. Der Brennstoff hält hier {Smithing.CementFuelFactor:0}-mal so lange: nachlegen.",
                     "Geht das Feuer aus, bleibt der Fortschritt. Brennstoff nachlegen und neu anzünden. Ändert man die Zahl der Barren, beginnt es von vorn.",
                     "Heraus kommt Blasenstahl. Am Eisenamboss oder im Hammerwerk ausschmieden: Stahlbarren."),
@@ -340,9 +343,9 @@ public static partial class Lexicon
                 LexiconPart.Heading("Koksofen: Koks"),
                 LexiconPart.List(
                     "Bau: ein Würfel aus 3 × 3 × 3 Feuerziegelmauern mit leerer Mitte. In der Mitte einer Seite, auf halber Höhe, sitzt statt einer Mauer die Koksofentür (25 Mauern und 1 Tür).",
-                    "Steinkohle in die Tür legen (Rechtsklick; Braunkohle und Anthrazit geben keinen Koks), dann die Tür mit Feuerbohrer oder Fackel anzünden.",
-                    $"Je {Smithing.CokeCoalPerBatch} Steinkohle werden {Smithing.CokePerBatch} Koks. Ein Brand dauert {Smithing.CokeHours:0} Spielstunden.",
-                    $"Der Ofen brennt danach von allein weiter, solange noch {Smithing.CokeCoalPerBatch} Steinkohle darin liegen und der Koks Platz hat. Sonst geht er aus; was für keine volle Lage reicht, bleibt liegen.",
+                    "Steinkohle oder Braunkohle in die Tür legen (Rechtsklick; Anthrazit gibt keinen Koks), dann die Tür mit Feuerbohrer oder Fackel anzünden.",
+                    $"Je {Smithing.CokeCoalPerBatch} Steinkohle werden {Smithing.CokePerBatch(ItemIds.Coal)} Koks, je {Smithing.CokeCoalPerBatch} Braunkohle {Smithing.CokePerBatch(ItemIds.Lignite)}. Ein Brand dauert {Smithing.CokeHours:0} Spielstunden.",
+                    $"Der Ofen brennt danach von allein weiter, solange noch {Smithing.CokeCoalPerBatch} Kohle darin liegen und der Koks Platz hat. Sonst geht er aus; weniger bleibt liegen.",
                     "Nachlegen kann man jederzeit, auch mit Greifer oder Trichter: Die neue Kohle kommt mit dem nächsten Brand dran. Was man herausnimmt, fehlt dem laufenden Brand.",
                     "Koks brennt heißer als Holzkohle und ist der Brennstoff für den Hochofen. Wer Anthrazit findet, kommt dort auch ohne Koks aus."),
                 LexiconPart.Recipes(BlockIds.CokeOvenDoor),

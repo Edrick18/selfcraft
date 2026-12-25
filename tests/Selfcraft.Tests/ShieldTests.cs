@@ -73,14 +73,20 @@ public static class ShieldTests
         foreach (var (metal, size, id) in All())
         {
             var recipe = ItemCatalog.RecipesFor(id).Single();
+            if (metal is null && size == ShieldSize.Buckler)
+            {
+                // schon in der Steinzeit: mit dem Beil aus einem Stamm gespalten, ohne Bretter
+                Assert.True(recipe.Tool == ToolKind.Axe && recipe.Inputs.SequenceEqual([Recipes.AnyLog, ItemIds.Stick, ItemIds.Hide]), $"Holzbuckler: {recipe.InputText}");
+                continue;
+            }
             var grid = Enumerable.Range(0, Recipes.GridSize)
                 .Select(i => i < recipe.Inputs.Length ? new ItemStack(recipe.Inputs[i], 1) : ItemStack.Empty).ToArray();
             Assert.Equal(id, Recipes.Match(grid)?.Output.Id ?? 0, $"Rezept {ItemRegistry.Get(id).Name}");
             if (metal is { } m)
-                Assert.True(recipe.Inputs.All(i => i == Forging.Plate(m) || i == BlockIds.Planks) && recipe.Inputs.Contains(Forging.Plate(m))
-                            && recipe.Inputs.Contains(BlockIds.Planks), $"Bleche und Bretter: {recipe.InputText}");
+                Assert.True(recipe.Inputs.All(i => i == Forging.Plate(m) || i == Recipes.AnyBoard) && recipe.Inputs.Contains(Forging.Plate(m))
+                            && recipe.Inputs.Contains(Recipes.AnyBoard), $"Bleche und Bretter: {recipe.InputText}");
             else
-                Assert.True(recipe.Inputs.All(i => i == BlockIds.Planks || i == ItemIds.Stick || i == ItemIds.Hide) && recipe.Inputs.Contains(BlockIds.Planks),
+                Assert.True(recipe.Inputs.All(i => i == Recipes.AnyBoard || i == ItemIds.Stick || i == ItemIds.Hide) && recipe.Inputs.Contains(Recipes.AnyBoard),
                     $"Holz: {recipe.InputText}");
         }
         foreach (var metal in Shields.Stuffs)

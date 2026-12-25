@@ -12,7 +12,7 @@ public sealed partial class GameServer
     // ---------------- Sense ----------------
 
     /// <summary>Was die Sense mäht: hohes Gras und Feldfrüchte jeder Stufe (Vintage Story: Gras, Schilf, Feldfrüchte).</summary>
-    public static bool Mowable(ushort id) => id is BlockIds.TallGrass or BlockIds.SavannaGrass || BlockIds.IsReed(id) || Farming.CropOf(id) is not null;
+    public static bool Mowable(ushort id) => id is BlockIds.TallGrass or BlockIds.SavannaGrass || BlockIds.IsReed(id) && !WildStuffs.IsCutCattail(id) || Farming.CropOf(id) is not null;
 
     /// <summary>
     /// Ein Schwung mit der Sense: der getroffene Block ist schon ab, dazu bis zu fünf weitere in einem Feld von 3 × 2 Blöcken
@@ -37,6 +37,7 @@ public sealed partial class GameServer
             foreach (var drop in Farming.CropOf(id) is not null ? RollCropDrops(p, id) : BlockDrops.Roll(id, tool, _rng))
                 DropFromBlock(p, drop);
             CutGrass(p, id, tool);
+            CutCattail(p, id);
             WearSelected(s);
             mown++;
         }

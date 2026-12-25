@@ -27,6 +27,7 @@ public static class BlockInfo
         ToolKind.GeoHammer => "Geologenhammer",
         ToolKind.Rammer => "Holzstampfer",
         ToolKind.BenchTool => "Bankwerkzeug",
+        ToolKind.Saw => "Säge",
         ToolKind.Mold => "Gussform",
         ToolKind.Chisel => "Meißel",
         ToolKind.Bow => "Bogen",
@@ -72,7 +73,7 @@ public static class BlockInfo
     /// </summary>
     public static (string Name, ushort Item, string State)? OnGround(IReadOnlyList<ItemStack>? shown)
     {
-        var things = shown?.Where(s => !s.IsEmpty).GroupBy(s => s.Id).Select(g => (Id: g.Key, Count: g.Sum(s => s.Count))).ToArray() ?? [];
+        var things = shown?.Take(ContainerRules.GroundSlots).Where(s => !s.IsEmpty).GroupBy(s => s.Id).Select(g => (Id: g.Key, Count: g.Sum(s => s.Count))).ToArray() ?? [];
         string Text((ushort Id, int Count) t) => (t.Count > 1 ? $"{t.Count} × " : "") + ItemRegistry.Get(t.Id).Name;
         return things.Length switch
         {

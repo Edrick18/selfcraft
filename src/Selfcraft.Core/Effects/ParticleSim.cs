@@ -84,6 +84,32 @@ public sealed class ParticleSim
         return list;
     }
 
+    /// <summary>Bis zu acht deckende Farben eines Dings, das am Boden liegt, für seine Splitter.</summary>
+    public static IReadOnlyList<(byte R, byte G, byte B)> ItemColors(ushort item)
+    {
+        int tile = Selfcraft.Core.Meshing.Models.MainTile(item);
+        var list = new List<(byte, byte, byte)>(8);
+        for (int k = 0; k < 24 && list.Count < 8; k++)
+        {
+            var (r, g, b, a) = Selfcraft.Core.Meshing.TextureAtlas.PixelHi(tile, (k * 13 + 5) % 32, (k * 7 + 11) % 32);
+            if (a > 128) list.Add((r, g, b));
+        }
+        return list;
+    }
+
+    /// <summary>Farben der Späne eines angefangenen Stamms: meist frisches Holz, dazwischen etwas Rinde.</summary>
+    public static IReadOnlyList<(byte R, byte G, byte B)> WoodColors(ushort worked)
+    {
+        int split = LaidLogs.SplitTile(worked), bark = BlockRegistry.Get(LaidLogs.ItemOf(worked)).TileSide;
+        var list = new List<(byte, byte, byte)>(8);
+        for (int k = 0; k < 8; k++)
+        {
+            var (r, g, b, _) = Selfcraft.Core.Meshing.TextureAtlas.PixelHi(k < 6 ? split : bark, (k * 13 + 5) % 32, (k * 7 + 11) % 32);
+            list.Add((r, g, b));
+        }
+        return list;
+    }
+
     /// <summary>Erde, Sand, Kies und Ton stauben beim Abbauen.</summary>
     public static bool IsDusty(ushort id) => BlockRegistry.Get(id).Material == BlockMaterial.Soil;
 
@@ -147,6 +173,17 @@ public sealed class ParticleSim
             p.Vz = nz * Rand(0.8f, 1.8f) + Rand(-0.6f, 0.6f);
             Add(p);
         }
+    }
+
+    /// <summary>Ein Splitter springt von einem Stein, der am Boden geschlagen wird: weg von der Mitte des Stücks (<paramref name="dx"/>, <paramref name="dz"/>).</summary>
+    public void Flake(double x, double y, double z, float dx, float dz, (byte R, byte G, byte B) color)
+    {
+        var p = Make(ParticleKind.Chip, x, y, z, color, Rand(1.2f, 2.2f), Rand(0.03f, 0.055f));
+        float away = Rand(0.5f, 1.5f);
+        p.Vx = dx * away + Rand(-0.35f, 0.35f);
+        p.Vy = Rand(0.7f, 1.7f);
+        p.Vz = dz * away + Rand(-0.35f, 0.35f);
+        Add(p);
     }
 
     /// <summary>Ein Blatt löst sich unter einem Laubblock.</summary>

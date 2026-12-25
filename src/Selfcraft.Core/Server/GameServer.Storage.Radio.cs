@@ -31,7 +31,7 @@ public sealed partial class GameServer
 
     /// <summary>Findet das Funkbrett diesen Behälter ohne Leitung?</summary>
     private static bool RadioFinds(ushort id) =>
-        id is BlockIds.Chest or BlockIds.Vessel or BlockIds.InputChest or BlockIds.OutputChest || Electrics.PartOf(id) == ElectricPart.Fridge
+        id is BlockIds.Chest or BlockIds.Vessel or BlockIds.ReedBasket or BlockIds.InputChest or BlockIds.OutputChest || Electrics.PartOf(id) == ElectricPart.Fridge
         || Cells.IsDrive(id) || Cells.IsCrafter(id) || Shelves.IsCupboard(id) || Stainless.IsFreezer(id) || Icebox.Is(id);
 
     private static bool InRadioRange(BlockPos board, BlockPos p)

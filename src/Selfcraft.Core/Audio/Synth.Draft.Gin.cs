@@ -5,7 +5,7 @@ namespace Selfcraft.Core.Audio;
 /// <summary>Göpel: Der lange Zugbaum knarrt in seinen Verbindungen, und das Tier setzt Huf vor Huf auf den festgetretenen Boden.</summary>
 public static partial class Synth
 {
-    internal static SoundInfo GinInfo(Sound s) => s == Sound.GinCreak ? new(4, 0.4f, 28) : new(5, 0.34f, 20);
+    internal static SoundInfo GinInfo(Sound s) => s == Sound.GinCreak ? new(4, 28) : new(5, 20);
 
     private static float[]? Gin(Sound sound, Random rng)
     {

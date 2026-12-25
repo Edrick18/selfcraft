@@ -155,7 +155,7 @@ public sealed partial class GameServer
             m.Next = _tickCount + LiftRowTicks;
             return true;
         }
-        EmitSound(Sound.DoorClose, at, m.Opening ? 0.5f : 1, heavy ? 0.65f : 0.8f); // es schlägt an
+        EmitSound(Sound.DoorClose, at, (m.Opening ? 0.5f : 1) * (heavy ? 1.2f : 0.7f), heavy ? 0.8f : 0.92f); // es schlägt an, das Fallgitter schwerer
         m.Guard = _tickCount + LiftGuardTicks;
         m.Next = _tickCount + 1;
         return !m.Opening;

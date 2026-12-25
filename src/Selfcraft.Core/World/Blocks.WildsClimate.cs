@@ -21,11 +21,11 @@ public static partial class BlockIds
     /// <summary>Böden der Klimazonen, auf denen lose Steine, Feuerstein und Erzhinweise liegen wie auf Gras und Sand.</summary>
     public static bool IsClimateGround(ushort id) => id >= StonySand && id <= DryTurf;
 
-    /// <summary>Bewachsener Boden: Gras, Heide, Moos, Flechte, dürres Gras. Einblockhohe Stufen darin sind ganz bewachsen.</summary>
-    public static bool IsTurf(ushort id) => Soil.IsGrass(id) || id >= HeathSoil && id <= DryTurf;
+    /// <summary>Bewachsener Boden: Gras, Heide, Moos, Flechte, dürres Gras, bewachsener Torf. Einblockhohe Stufen darin sind ganz bewachsen.</summary>
+    public static bool IsTurf(ushort id) => Soil.IsGrass(id) || id >= HeathSoil && id <= DryTurf || id == SparsePeat;
 
-    /// <summary>Boden, vor dem eine Stufe bewachsen aussieht: <see cref="IsTurf"/> und die kahlen Böden der Klimazonen.</summary>
-    public static bool IsLandCover(ushort id) => Soil.IsGrass(id) || IsClimateGround(id);
+    /// <summary>Boden, vor dem eine Stufe bewachsen aussieht: <see cref="IsTurf"/>, die kahlen Böden der Klimazonen und Torf.</summary>
+    public static bool IsLandCover(ushort id) => Soil.IsGrass(id) || IsClimateGround(id) || IsPeat(id);
 
     /// <summary>
     /// Fruchtbarkeitsstufe der Klimaböden (<see cref="Soil.Percent"/>), −1 für alles andere. Nach den Stufen aus Vintage Story: Heide, Flechte

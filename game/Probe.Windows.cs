@@ -93,10 +93,19 @@ public partial class Probe
         await Seconds(0.5);
         CheckWindow("vier daneben", ui);
         Shot("fenster_02_vier_daneben");
-        var rects = ui.SidesForProbe;
-        for (int i = 0; i < rects.Count; i++)
-        for (int j = i + 1; j < rects.Count; j++)
-            if (rects[i].Rect.Grow(-2).Intersects(rects[j].Rect)) Note($"  Fenster {i} ({rects[i].Rect}) und {j} ({rects[j].Rect}) überdecken sich");
+        WindowsApart("vier daneben", ui);
+        var screen = GetWindow();
+        var usual = screen.Size;
+        foreach (var size in RuleScreens) // von selbst liegt in keiner Bildgröße etwas auf Gepäck, Rüstung oder Figur
+        {
+            screen.Size = size;
+            await Seconds(0.7);
+            CheckWindow($"vier daneben {size.X}", ui);
+            Shot($"fenster_02_vier_{size.X}");
+            WindowsApart($"vier daneben {size.X}", ui);
+        }
+        screen.Size = usual;
+        await Seconds(0.6);
 
         // am Titelbrett ziehen
         var before = ui.SidesForProbe[3].Rect;
@@ -107,6 +116,16 @@ public partial class Probe
         var after = ui.SidesForProbe[3].Rect;
         if ((after.Position - before.Position - pull).Length() > 40) Fail($"Fenster gezogen von {before.Position} nach {after.Position}");
         Shot("fenster_03_verschoben");
+        // ein anderes zu und wieder auf: Das verschobene bleibt auf den Punkt genau stehen
+        var again = s.Client.Sides[1]!.Pos;
+        s.Client.OpenBeside(again);
+        await Until(() => ui.SidesForProbe.Count == 3, 3, "ein Fenster zu");
+        s.Client.OpenBeside(again);
+        await Until(() => ui.SidesForProbe.Count == 4, 3, "und wieder auf");
+        await Seconds(0.4);
+        var still = ui.SidesForProbe[3].Rect;
+        if ((still.Position - after.Position).Length() > 1) Fail($"das verschobene Fenster ist von {after.Position} nach {still.Position} gewandert");
+        Shot("fenster_03_bleibt");
         foreach (var c in s.Client.Sides.Skip(2).ToList()) s.Client.OpenBeside(c!.Pos);
         await Until(() => ui.SidesForProbe.Count == 2, 3, "noch zwei Behälter daneben");
         ui.MoveForProbe(0, new Vector2(8, 8));
@@ -165,6 +184,7 @@ public partial class Probe
             await Seconds(0.7);
             CheckWindow($"Herd und zwei Truhen {size.X}", ui);
             Shot($"fenster_05_herd_{size.X}");
+            WindowsApart($"Herd und zwei Truhen {size.X}", ui); // auch wenn die Truhe zuletzt mitten im Bild stand
         }
         window.Size = whole;
         s.SetInventoryOpen(false);
@@ -173,6 +193,23 @@ public partial class Probe
         server.SetBlocks([.. chests.Select(p => (p, BlockIds.Air)), (bag, BlockIds.Air)]);
         server.ClearInventoryForTest("Probe");
         WearPacks(s);
+    }
+
+    /// <summary>Kein Nebenfenster liegt auf dem großen oder auf einem anderen.</summary>
+    private void WindowsApart(string name, Ui.InventoryScreen ui)
+    {
+        var (frame, scale) = ui.FrameForProbe;
+        var (pack, gear) = ui.DearForProbe;
+        var rects = ui.SidesForProbe;
+        Note($"  {name}: Maßstab {scale:0.00}, Inventar {frame}, " + string.Join(", ", rects.Select(r => $"{r.Kind} {r.Rect}")));
+        for (int i = 0; i < rects.Count; i++)
+        {
+            if (rects[i].Rect.Grow(-1).Intersects(pack)) Fail($"{name}: Fenster {i} liegt auf dem Gepäck");
+            if (rects[i].Rect.Grow(-1).Intersects(gear)) Fail($"{name}: Fenster {i} liegt auf Rüstung und Figur");
+            if (rects[i].Rect.Grow(-1).Intersects(frame)) Fail($"{name}: Fenster {i} liegt auf dem Inventar");
+            for (int j = i + 1; j < rects.Count; j++)
+                if (rects[i].Rect.Grow(-1).Intersects(rects[j].Rect)) Fail($"{name}: Fenster {i} und {j} liegen übereinander");
+        }
     }
 
     /// <summary>Das Umbaufenster der Waffen mit Teilen und Magazinen in Taschen: ohne Tasche, mit vieren und mit dem größten Gepäck in zwei Bildgrößen.</summary>
@@ -253,69 +290,5 @@ public partial class Probe
         for (int i = 1; i <= 4; i++) await MouseAt(from.Lerp(to, i / 4f));
         Button(to, false);
         await Seconds(0.2);
-    }
-
-    // ---------------- Dinge und Haufen am Boden ----------------
-
-    private async Task PilesLook(GameSession s)
-    {
-        var server = s.Server!;
-        var feet = await CleanGround(s);
-        ushort copper = Metals.Ingot(Metal.Copper), bronze = Metals.Ingot(Metal.Bronze);
-        ItemStack[][] groups =
-        [
-            [new(ItemIds.FlintAxe, 1), new(ItemIds.Bread, 1), new(ItemIds.FlintKnife, 1), new(ItemIds.Berries, 1)],
-            [new(ItemIds.Bowl, 1), new(ItemIds.HerbTea, 1), new(ItemIds.Stick, 1), new(ItemIds.LinenShirt, 1)],
-            [new(ItemIds.CopperNugget, 1), new(ItemIds.StoneChunk, 1), new(ItemIds.ReedStalk, 1), new(ItemIds.FlintArrow, 1)],
-            [new(copper, 5)], [new(copper, 30)], [new(copper, 64)], [new(bronze, 64)], [new(ItemIds.Charcoal, 6)], [new(ItemIds.Charcoal, 20)], [new(ItemIds.Coke, 32)],
-        ];
-        BlockPos At(int i) => i < 5 ? feet.Offset(-4 + 2 * i, 0, -4) : feet.Offset(-4 + 2 * (i - 5), 0, -6);
-        server.SetBlocks([.. groups.Select((g, i) => (At(i), GroundPiles.BlockFor(g)))]);
-        await Until(() => s.Client.World.GetBlock(At(groups.Length - 1)) != BlockIds.Air, 5, "alles liegt");
-        for (int i = 0; i < groups.Length; i++)
-            for (int k = 0; k < groups[i].Length; k++) server.PutInContainerForTest(At(i), k, groups[i][k]);
-        await Seconds(1);
-        s.Hud.Visible = false;
-        LookFrom(s, Spot(feet, 0, 0.6, 0), Spot(feet, 0, 0.1, -5));
-        await Seconds(0.7);
-        Shot("boden_01_alle");
-        for (int i = 0; i < groups.Length; i++)
-        {
-            var at = At(i).Center;
-            await Closeup(s, () => (s.Renderer.ToLocal(at + new Vec3d(0.5, 1.0, 1.3)), s.Renderer.ToLocal(at + new Vec3d(0, -0.25, 0))), $"boden_02_nah_{i + 1:00}", 42, 0.3);
-        }
-        s.Hud.Visible = true;
-        server.SetBlocks([.. groups.Select((_, i) => (At(i), BlockIds.Air))]);
-        await Seconds(0.5);
-
-        // mit Tasten und Maus: hinlegen, dazulegen, einzeln und auf einmal aufnehmen
-        server.ClearInventoryForTest("Probe");
-        server.SetSlotForTest("Probe", 0, new ItemStack(copper, 5));
-        s.Client.SelectSlot(0);
-        var spot = feet.Offset(0, 0, -3);
-        LookFrom(s, Spot(feet, 0, 0, -1), Spot(feet, 0, 0, -3));
-        await Seconds(0.4);
-        async Task Click(bool sneak)
-        {
-            if (sneak) Input.ParseInputEvent(new InputEventKey { Device = MouseCapture.ProbeDevice, PhysicalKeycode = Key.Shift, Keycode = Key.Shift, ShiftPressed = true, Pressed = true });
-            await Seconds(0.2);
-            RightMouse(true);
-            await Seconds(0.06);
-            RightMouse(false);
-            await Seconds(0.15);
-            if (sneak) PressKeyDown(Key.Shift, false);
-            await Seconds(0.1);
-        }
-        for (int i = 0; i < 3; i++) await Click(sneak: true);
-        await Until(() => s.Client.Inventory[0].Count == 2 && s.Client.World.GetBlock(spot) == GroundPiles.From, 3, "drei Barren liegen");
-        await Seconds(0.3);
-        Shot("boden_03_hingelegt");
-        await Click(sneak: false);
-        await Until(() => s.Client.Inventory[0].Count == 3, 3, "einen genommen");
-        s.Client.SelectSlot(5);
-        await Click(sneak: true);
-        await Until(() => s.Client.World.GetBlock(spot) == BlockIds.Air && s.Client.Inventory.CountOf(copper) == 5, 3, "der Rest auf einmal");
-        server.ClearInventoryForTest("Probe");
-        WearPacks(s);
     }
 }

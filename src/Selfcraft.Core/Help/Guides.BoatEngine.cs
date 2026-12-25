@@ -9,7 +9,7 @@ public static partial class Lexicon
     private static IEnumerable<LexiconPart> BoatEngineParts()
     {
         BoatDef steamer = Boats.Get(BoatKind.Steamer), electric = Boats.Get(BoatKind.Electric), foil = Boats.Get(BoatKind.Foil);
-        ushort[] fuels = [ItemIds.Anthracite, ItemIds.Coal, ItemIds.Lignite, ItemIds.Coke, ItemIds.Charcoal, ItemIds.Firewood, BlockIds.Log];
+        ushort[] fuels = [ItemIds.Anthracite, ItemIds.Coal, ItemIds.Lignite, ItemIds.Coke, ItemIds.Charcoal, ItemIds.PeatPiece, ItemIds.Firewood, BlockIds.Log];
         string Reach(BoatDef def) => $"rund {System.Math.Round(BoatEngine.Range(def) / 100) * 100:0} Blöcke weit";
         string Minutes(double seconds) => $"{seconds / 60:0.#}";
         yield return LexiconPart.Heading("Dampfboot heizen");

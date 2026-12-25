@@ -99,6 +99,69 @@ public static class ForestTests
         }
     }
 
+    /// <summary>Quadrate von 192 Blöcken mit 60 bis 82 Bäumen in der Steppe, im Mittel stehen dort nur um zehn: Eine Suche danach dauert zu lange.</summary>
+    private static readonly (long Seed, int X, int Z)[] SteppeTrees = [(4711, C - 384, C + 384), (20261202, C, C - 1152), (1200474843721639755, C - 960, C - 768)];
+
+    /// <summary>
+    /// Der Plan eines Baums ist derselbe, ob er noch im Speicher steht oder der Speicher die Stelle vergessen hat und er neu gerechnet wird. In der Steppe
+    /// kam dabei früher ein größerer Baum heraus.
+    /// </summary>
+    [Test]
+    public static void PlansAreTheSameFromMemoryAndAfresh()
+    {
+        foreach (var (seed, x0, z0) in SteppeTrees)
+        {
+            var (known, fresh) = (Gen(seed), Gen(seed));
+            int trees = 0, steppe = 0;
+            foreach (var (x, z, plan) in All(known, x0, z0, 6 * S))
+            {
+                trees++;
+                if (known.IsSteppe(x, z)) steppe++;
+                Assert.Equal(plan, fresh.TreePlanAt(x, z, fresh.SurfaceHeight(x, z)), $"Startzahl {seed}, Baum bei ({x}, {z}), Steppe: {known.IsSteppe(x, z)}");
+            }
+            Assert.True(steppe >= 60, $"Startzahl {seed}: {steppe} von {trees} Bäumen stehen in der Steppe");
+        }
+    }
+
+    /// <summary>
+    /// Eine Welt hängt nicht daran, in welcher Reihenfolge ihre Chunks entstehen: geordnet, gemischt und gemischt von mehreren Fäden erzeugt, Block für Block.
+    /// Dazwischen vergisst der Speicher die Anwärter, wie wenn Spieler weit auseinander unterwegs sind; die Säulen der Stämme kennt er da noch.
+    /// </summary>
+    [Test]
+    public static void TheWorldIsTheSameInAnyOrder()
+    {
+        const int wide = 6;
+        foreach (var (seed, x0, z0) in SteppeTrees)
+        {
+            var ordered = Gen(seed);
+            var places = new List<ChunkPos>();
+            for (int k = 0; k < wide * wide; k++)
+            {
+                int cx = (x0 >> 5) + k % wide, cz = (z0 >> 5) + k / wide, low = int.MaxValue, high = 0;
+                for (int i = 0; i < S * S; i++) if (ordered.SurfaceHeight(cx * S + i % S, cz * S + i / S) is var h) (low, high) = (System.Math.Min(low, h), System.Math.Max(high, h));
+                for (int y = low >> 5; y <= high + 20 >> 5; y++) places.Add(new ChunkPos(cx, y, cz));
+            }
+            var chunks = places.Select(ordered.Generate).ToArray();
+
+            var order = Enumerable.Range(0, places.Count).ToArray();
+            new Random(5).Shuffle(order);
+            foreach (int threads in (int[])[1, 4])
+            {
+                var mixed = Gen(seed);
+                int far = 0;
+                Parallel.ForEach(order, new ParallelOptions { MaxDegreeOfParallelism = threads }, k =>
+                {
+                    var again = mixed.Generate(places[k]);
+                    for (int i = 0; i < S * S * S; i++)
+                        if (chunks[k].Get(i & 31, i >> 10, i >> 5 & 31) != again.Get(i & 31, i >> 10, i >> 5 & 31))
+                            Assert.True(false, $"Startzahl {seed}, {threads} Fäden, Chunk {places[k]}: Block {i & 31} {i >> 10} {i >> 5 & 31} ist anders");
+                    // Ein leeres Rechteck: Der Speicher bekommt neue Chunk-Säulen, ohne dass dort ein Baum gerechnet wird
+                    for (int n = Interlocked.Add(ref far, 300), i = n - 300; i < n; i++) _ = mixed.TreesIn(x0 + 9001 + i % 9000 * S, z0, x0 + 9000 + i % 9000 * S, z0).Count();
+                });
+            }
+        }
+    }
+
     /// <summary>Fertige Chunks: vorwärts, rückwärts und einzeln erzeugt sind sie gleich, auch die Kronen über die Grenze hinweg.</summary>
     [Test]
     public static void ForestChunksMatchAtTheirBorders()

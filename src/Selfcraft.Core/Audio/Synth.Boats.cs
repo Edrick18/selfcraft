@@ -8,23 +8,23 @@ namespace Selfcraft.Core.Audio;
 /// </summary>
 public static partial class Synth
 {
-    /// <summary>Spielarten, Lautstärke und Hörweite der Bootsklänge (für <see cref="Sounds.Info"/>).</summary>
+    /// <summary>Spielarten und Hörweite der Bootsklänge (für <see cref="Sounds.Info"/>).</summary>
     internal static SoundInfo BoatInfo(Sound sound) => sound switch
     {
-        Sound.OarStroke => new(4, 0.34f, 26),
-        Sound.PaddleStroke => new(4, 0.28f, 20),
-        Sound.HullKnock => new(3, 0.6f, 30),
-        Sound.HullCreak => new(4, 0.2f, 12), // leise: man hört es, wenn man darin sitzt
-        Sound.SailSet => new(2, 0.5f, 30),
-        Sound.SailFlap => new(4, 0.36f, 26),
-        Sound.BoatHammer => new(3, 0.6f, 32),
-        Sound.NetWinch => new(3, 0.5f, 34),
-        Sound.NetSplash => new(2, 0.6f, 34),
-        Sound.NetCatch => new(3, 0.55f, 26),
-        Sound.LoopHull => new(1, 0.3f, 22, true),
-        Sound.LoopBoatSteam => new(1, 0.42f, 56, true),
-        Sound.LoopBoatMotor => new(1, 0.13f, 18, true),
-        _ => new(1, 0.3f, 40, true), // Tragflügel
+        Sound.OarStroke => new(4, 26),
+        Sound.PaddleStroke => new(4, 20),
+        Sound.HullKnock => new(3, 30),
+        Sound.HullCreak => new(4, 12), // leise: man hört es, wenn man darin sitzt
+        Sound.SailSet => new(2, 30),
+        Sound.SailFlap => new(4, 26),
+        Sound.BoatHammer => new(3, 32),
+        Sound.NetWinch => new(3, 34),
+        Sound.NetSplash => new(2, 34),
+        Sound.NetCatch => new(3, 26),
+        Sound.LoopHull => new(1, 22, true),
+        Sound.LoopBoatSteam => new(1, 56, true),
+        Sound.LoopBoatMotor => new(1, 18, true),
+        _ => new(1, 40, true), // Tragflügel
     };
 
     private static float[]? Boating(Sound sound, Random rng)

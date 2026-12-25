@@ -21,7 +21,7 @@ public static class NatureNoise
     public const double NightBelow = -0.17;
 
     /// <summary>So viele Sekunden liegen im Mittel zwischen zwei Rufen, wenn alles singt (<see cref="Birds"/> 1).</summary>
-    public const double BusySeconds = 1.5;
+    public const double BusySeconds = 1.3;
 
     /// <summary>So lange schweigt die Eule im Mittel, bis sie wieder ruft.</summary>
     public const double OwlSeconds = 80;
@@ -94,12 +94,26 @@ public static class NatureNoise
     /// </summary>
     public static (double Foliage, double Needles) Rustle(double cover, double needles, Outdoors o)
     {
-        double loud = System.Math.Min(1, 1.5 * cover) * (0.12 + 0.88 * Ramp(o.Wind, 0.1, 1.5));
+        double loud = System.Math.Min(1, 1.5 * cover) * Ramp(o.Wind, 0.12, 1.5);
         return (loud * (1 - needles) * (o.Season == Season.Winter ? 0.5 : 1), loud * needles);
     }
 
     /// <summary>Wie stark die Brandung ist: bei Flaute plätschert sie, im Sturm rollt sie; <paramref name="open"/> ist der Anteil offenen Wassers ringsum.</summary>
     public static double Surf(double open, double wind) => Ramp(open, 0.22, 0.5) * (0.4 + 0.6 * Ramp(wind, 0.1, 1.4));
+
+    /// <summary>Wie laut es am Ufer eines Teichs oder Sees schwappt, 0 bis 1: solange das Wasser zu klein für Brandung ist, bei Flaute kaum.</summary>
+    public static double Lake(double open, double wind) => open <= 0 ? 0 : (1 - Ramp(open, 0.22, 0.5)) * (0.45 + 0.55 * Ramp(wind, 0.1, 1.2));
+
+    /// <summary>
+    /// Wie laut und wie hoch es platscht, wenn man mit <paramref name="speed"/> Blöcken je Sekunde ins Wasser fällt: vom Rand hineingleiten gibt einen
+    /// kleinen, hellen Platscher, ein Sprung von der Klippe einen schweren. Laut 0: nichts, man ist hineingegangen.
+    /// </summary>
+    public static (float Gain, float Pitch) Plunge(double speed)
+    {
+        if (speed < 3) return default;
+        double hard = Ramp(speed, 3, 16);
+        return ((float)Loudness.FromDb(-12 + 14 * hard), (float)(1.25 - 0.4 * hard));
+    }
 
     // ---------------- Wo sie sitzen ----------------
 
@@ -141,9 +155,40 @@ public static class NatureNoise
     /// Umkreis. Nur Wasser in Meereshöhe ohne Strömung zählt; ein Teich ist zu klein (<see cref="Surf"/>). Die Stellen liegen in einem festen
     /// Raster und bleiben, während man geht.
     /// </summary>
-    public static (double Open, List<Vec3d> At) Shores(IBlockAccess world, BlockPos center)
+    public static (double Open, List<Vec3d> At) Shores(IBlockAccess world, BlockPos center) => Shores(world, center, WorldConstants.SeaLevel);
+
+    /// <summary>
+    /// Wie hoch der Spiegel des Sees liegt, an dem man steht; null ohne See. Seen liegen immer über dem Meer (<c>LakeLowest</c>), also zählt, wo ringsum das
+    /// meiste stille Wasser offen liegt, von etwas über dem Kopf bis zehn Blöcke tiefer.
+    /// </summary>
+    public static int? LakeLevel(IBlockAccess world, BlockPos center)
     {
-        const int cells = ShoreReach / ShoreStep, size = 2 * cells + 1, y = WorldConstants.SeaLevel;
+        const int cells = ShoreReach / ShoreStep, above = 3, below = 10;
+        int x0 = (int)System.Math.Floor(center.X / (double)ShoreStep), z0 = (int)System.Math.Floor(center.Z / (double)ShoreStep);
+        Span<int> found = stackalloc int[above + below + 1];
+        found.Clear();
+        for (int cz = -cells; cz <= cells; cz++)
+        for (int cx = -cells; cx <= cells; cx++)
+        {
+            int x = (x0 + cx) * ShoreStep, z = (z0 + cz) * ShoreStep;
+            for (int k = 0; k < found.Length; k++)
+            {
+                ushort id = world.GetBlock(x, center.Y + above - k, z);
+                if (id == BlockIds.Air) continue;
+                if (k > 0 && BlockRegistry.IsStillWater(id) && !World.Streams.Is(id)) found[k]++;
+                break; // Land, Baum oder Dach
+            }
+        }
+        int most = 0;
+        for (int k = 1; k < found.Length; k++)
+            if (found[k] > found[most]) most = k;
+        return found[most] == 0 ? null : center.Y + above - most;
+    }
+
+    /// <summary>Ufer an einem Wasser, dessen Spiegel auf der Höhe <paramref name="y"/> liegt.</summary>
+    public static (double Open, List<Vec3d> At) Shores(IBlockAccess world, BlockPos center, int y)
+    {
+        const int cells = ShoreReach / ShoreStep, size = 2 * cells + 1;
         int x0 = (int)System.Math.Floor(center.X / (double)ShoreStep) - cells, z0 = (int)System.Math.Floor(center.Z / (double)ShoreStep) - cells;
         Span<bool> water = stackalloc bool[size * size];
         int wet = 0, known = 0;
@@ -220,42 +265,50 @@ public static class NatureNoise
     // ---------------- Regen ----------------
 
     /// <summary>
-    /// Was über einem ist: Abstand vom Kopf zum ersten Block, der Regen abhält (0: freier Himmel), und ob es Laub ist. Weiter als
-    /// <paramref name="reach"/> wird nicht gesucht; <paramref name="covered"/> sagt, ob dann trotzdem noch etwas darüber liegt.
+    /// Was über einem ist: Abstand vom Kopf zum ersten Block, der Regen abhält (0: freier Himmel), ob es Laub ist und wie viele Blöcke dick es
+    /// liegt. Weiter als <paramref name="reach"/> wird nicht gesucht; <paramref name="covered"/> sagt, ob dann trotzdem noch etwas darüber liegt.
     /// </summary>
-    public static (float Roof, bool Leaves) Over(IBlockAccess world, BlockPos head, bool covered, int reach = 24)
+    public static (float Roof, bool Leaves, int Thick) Over(IBlockAccess world, BlockPos head, bool covered, int reach = 24)
     {
-        if (!covered) return (0, false);
+        if (!covered) return (0, false, 0);
         for (int k = 1; k <= reach; k++)
         {
             ushort id = world.GetBlock(head.X, head.Y + k, head.Z);
-            if (Weather.StopsRain(id)) return (k, Trees.IsLeaves(id));
+            if (!Weather.StopsRain(id)) continue;
+            int thick = 1;
+            for (int more = 1; more <= ThickRoof * 3 && thick < ThickRoof; more++)
+                if (Weather.StopsRain(world.GetBlock(head.X, head.Y + k + more, head.Z))) thick++;
+            return (k, Trees.IsLeaves(id), thick);
         }
-        return (reach + 1, false);
+        return (reach + 1, false, ThickRoof);
     }
 
-    /// <summary>
-    /// Wie der Regen klingt, je nachdem was über einem ist. <paramref name="roof"/> ist der Abstand zum ersten Dach (0: freier Himmel),
-    /// <paramref name="leaves"/> sagt, ob es Laub ist, <paramref name="sky"/> das Himmelslicht am Kopf (0 bis 15): Vor der offenen Tür hört man
-    /// ihn auch noch draußen fallen, tief in der Höhle gar nicht mehr.
-    /// </summary>
-    public static (float Open, float Roof, float Canopy) Rain(float rain, float roof, bool leaves, int sky)
-    {
-        if (rain <= 0) return default;
-        if (roof <= 0) return (rain, 0, 0);
-        float outside = System.Math.Clamp((sky - 4) / 9f, 0, 1);
-        if (leaves) return (rain * 0.4f * outside, 0, rain * (0.35f + 0.65f * outside));
-        float near = System.Math.Clamp(1 - (roof - 6) / 5, 0, 1); // ein hohes Dach trommelt nicht mehr, Fels schon gar nicht
-        return (rain * 0.55f * outside, rain * near * (sky == 0 && roof > 3 ? 0.5f : 1), 0);
-    }
+    /// <summary>Durch so viele Blöcke hört man keinen Regen mehr trommeln.</summary>
+    public const int ThickRoof = 4;
 
     /// <summary>
-    /// Wie viel von draußen man hört, 0 bis 1: im Freien und im Wald alles, im Haus gedämpft (am Fenster und in der Tür mehr), in der Höhle nichts.
+    /// Wie der Regen klingt, je nachdem was über einem ist (<see cref="Over"/>): draußen fallend, auf dem Dach, auf Laub. Was davon durch Wand und Tür
+    /// dringt, sagt <see cref="Surroundings.Outside"/>; hier geht es nur darum, worauf er fällt.
     /// </summary>
-    public static float Outside(float roof, bool leaves, int sky)
+    public static (float Open, float Roof, float Canopy) Rain(float rain, float roof, bool leaves, int thick)
     {
-        if (roof <= 0 || leaves && sky >= 5) return 1;
-        float window = System.Math.Clamp((sky - 1) / 12f, 0, 1);
-        return System.Math.Max(roof <= 7 && sky > 0 ? 0.2f : 0, window);
+        float loud = RainLoud(rain);
+        if (roof <= 0) return (loud, 0, 0);
+        if (leaves) return (loud * 0.4f, 0, loud);
+        float near = System.Math.Clamp(1 - (roof - 6) / 5, 0, 1); // ein hohes Dach trommelt nicht mehr
+        return (loud, loud * near * System.Math.Max(0, 1 - (thick - 1) / (ThickRoof - 1f)), 0);
+    }
+
+    /// <summary>Wie laut Regen dieser Stärke ist, als Faktor vom stärksten Guss: Niesel 10 dB leiser, dazwischen gleichmäßig.</summary>
+    public static float RainLoud(float rain) => rain <= 0 ? 0 : (float)(Loudness.FromDb(-10 * (1 - System.Math.Min(1, rain))) * Ramp(rain, 0, 0.06));
+
+    /// <summary>
+    /// Wie laut der Wind in den Ohren ist, als Faktor vom Sturm auf dem Gipfel: unter <see cref="Winds.Calm"/> still, auf der Wiese ein Hauch,
+    /// oben (<paramref name="height"/> 0 bis 1) mehr. Böen stecken schon in <paramref name="strength"/>.
+    /// </summary>
+    public static float WindLoud(double strength, double height)
+    {
+        double blow = Ramp(strength, Winds.Calm, Winds.Most);
+        return (float)(Loudness.FromDb(System.Math.Min(0, -21 + 18 * blow + 5 * System.Math.Clamp(height, 0, 1))) * Ramp(blow, 0, 0.12));
     }
 }

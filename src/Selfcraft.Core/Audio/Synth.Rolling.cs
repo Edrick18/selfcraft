@@ -7,10 +7,10 @@ public static partial class Synth
 {
     internal static SoundInfo RollingInfo(Sound s) => s switch
     {
-        Sound.LoopRolls => new(1, 0.26f, 26, true),
-        Sound.RollPass => new(4, 0.62f, 40),
-        Sound.RollCold => new(3, 0.5f, 20),
-        _ => new(3, 0.4f, 16),
+        Sound.LoopRolls => new(1, 26, true),
+        Sound.RollPass => new(4, 40),
+        Sound.RollCold => new(3, 20),
+        _ => new(3, 16),
     };
 
     private static float[]? RollingMetal(Sound sound, Random rng)

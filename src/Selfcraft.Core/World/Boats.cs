@@ -39,8 +39,9 @@ public enum BoatFlags : byte
     NetGround = 32, // Schleppnetz schleift über den Grund
 }
 
-/// <summary>Ein Bauschritt: So viele Stücke von <paramref name="Item"/> (auch eine Gruppe wie <see cref="Recipes.AnyPlanks"/>) kommen an das Boot.</summary>
-public readonly record struct BoatStep(string Name, ushort Item, int Count);
+/// <summary>Ein Bauschritt: So viele Stücke von <paramref name="Item"/> (auch eine Gruppe wie <see cref="Recipes.AnyBoard"/>) kommen an das Boot.
+/// Bretter zählen am Rumpf zu viert (<paramref name="Bundle"/>): So lang ist ein Plankenstück, das man daran sieht.</summary>
+public readonly record struct BoatStep(string Name, ushort Item, int Count, int Bundle = 1);
 
 /// <summary>
 /// Maße und Werte eines Boots. Alles in Blöcken, Blöcken je Sekunde und Bogenmaß; vorne ist −Z, der Ursprung liegt in der Mitte des Bodens.
@@ -93,40 +94,40 @@ public static class Boats
         new(BoatKind.RowBoat, "Ruderboot", Epoch.Copper, BoatDrive.Oars, 1.75, 0.65, 0.65, 0.28, 4.6, 1.35, 1.9)
         {
             Seats = [new(0, 0.3, 0.1), new(0, 0.3, 1.0)],
-            Steps = [new("Spanten", ItemIds.Stick, 12), new("Planken", Recipes.AnyPlanks, 12), new("Abdichten", ItemIds.Tallow, 2), new("Riemen", ItemIds.Paddle, 2)],
+            Steps = [new("Spanten", ItemIds.Stick, 12), new("Planken", Recipes.AnyBoard, 48, Boards.PerBlock), new("Abdichten", ItemIds.Tallow, 2), new("Riemen", ItemIds.Paddle, 2)],
         },
         new(BoatKind.Barge, "Lastkahn", Epoch.Bronze, BoatDrive.Oars, 2.6, 1.0, 0.8, 0.35, 3.4, 0.8, 2.8)
         {
             Seats = [new(0, 0.35, 1.7), new(-0.45, 0.35, -1.7), new(0.45, 0.35, -1.7)],
             Storage = 36,
-            Steps = [new("Spanten", Recipes.AnyLog, 6), new("Planken", Recipes.AnyPlanks, 24), new("Abdichten", ItemIds.Tallow, 4), new("Riemen", ItemIds.Paddle, 2)],
+            Steps = [new("Spanten", Recipes.AnyLog, 6), new("Planken", Recipes.AnyBoard, 96, Boards.PerBlock), new("Abdichten", ItemIds.Tallow, 4), new("Riemen", ItemIds.Paddle, 2)],
         },
         new(BoatKind.SailBoat, "Segelboot", Epoch.Iron, BoatDrive.Sail, 2.75, 0.95, 0.9, 0.42, 8.5, 1.0, 3.2)
         {
             Seats = [new(0, 0.65, 1.75), new(-0.54, 0.35, 0.1), new(0.54, 0.35, 0.1), new(0, 0.35, -1.6)], // wer steuert, sieht über die anderen hinweg
             Storage = 12,
-            Steps = [new("Spanten", Recipes.AnyLog, 6), new("Planken", Recipes.AnyPlanks, 24), new("Abdichten", ItemIds.Tallow, 4), new("Mast", Recipes.AnyLog, 4),
+            Steps = [new("Spanten", Recipes.AnyLog, 6), new("Planken", Recipes.AnyBoard, 96, Boards.PerBlock), new("Abdichten", ItemIds.Tallow, 4), new("Mast", Recipes.AnyLog, 4),
                 new("Tauwerk", ItemIds.Cordage, 12), new("Segel", ItemIds.Sailcloth, 4)],
         },
         new(BoatKind.Trawler, "Fischkutter", Epoch.Mechanics, BoatDrive.Sail, 3.25, 1.2, 1.1, 0.5, 7.0, 0.8, 3.6)
         {
             Seats = [new(0, 0.85, 2.2), new(-0.76, 0.45, 0.1), new(0.76, 0.45, 0.1), new(0, 0.45, -2.1)], // das Achterdeck liegt höher als das Deckshaus
             Storage = 18, Trawls = true,
-            Steps = [new("Spanten", Recipes.AnyLog, 8), new("Planken", Recipes.AnyPlanks, 32), new("Abdichten", ItemIds.Tallow, 6), new("Mast", Recipes.AnyLog, 6),
+            Steps = [new("Spanten", Recipes.AnyLog, 8), new("Planken", Recipes.AnyBoard, 128, Boards.PerBlock), new("Abdichten", ItemIds.Tallow, 6), new("Mast", Recipes.AnyLog, 6),
                 new("Segel", ItemIds.Sailcloth, 6), new("Winde", Recipes.AnyGear, 2), new("Netz", ItemIds.TrawlNet, 1)],
         },
         new(BoatKind.Steamer, "Dampfboot", Epoch.Industry, BoatDrive.Steam, 3.5, 1.2, 1.2, 0.55, 8.5, 0.75, 4.0)
         {
             Seats = [new(0, 0.45, 1.9), new(-0.6, 0.45, -1.4), new(0.6, 0.45, -1.4), new(-0.6, 0.45, -2.3), new(0.6, 0.45, -2.3)],
             Storage = 27, Lamp = true, BreaksIce = true,
-            Steps = [new("Spanten", Metals.Ingot(Metal.Iron), 8), new("Rumpf", ItemIds.SteelPlate, 12), new("Deck", Recipes.AnyPlanks, 16),
-                new("Dampfmaschine", BlockIds.SteamEngine, 1), new("Schornstein", ItemIds.CastIronPipe, 4), new("Schaufelräder", Recipes.AnyPlanks, 8)],
+            Steps = [new("Spanten", Metals.Ingot(Metal.Iron), 8), new("Rumpf", ItemIds.SteelPlate, 12), new("Deck", Recipes.AnyBoard, 64, Boards.PerBlock),
+                new("Dampfmaschine", BlockIds.SteamEngine, 1), new("Schornstein", ItemIds.CastIronPipe, 4), new("Schaufelräder", Recipes.AnyBoard, 32, Boards.PerBlock)],
         },
         new(BoatKind.Electric, "Elektroboot", Epoch.Electric, BoatDrive.Battery, 2.5, 0.95, 0.9, 0.35, 9.5, 1.3, 2.6)
         {
             Seats = [new(-0.38, 0.35, 0.3), new(0.38, 0.35, 0.3), new(-0.38, 0.35, 1.3), new(0.38, 0.35, 1.3)],
             Storage = 9, Lamp = true, Quiet = true,
-            Steps = [new("Rumpf", ItemIds.SteelPlate, 8), new("Deck", Recipes.AnyPlanks, 10), new("Motor", BlockIds.ElectricMotor, 1), new("Kabel", ItemIds.CopperWire, 8),
+            Steps = [new("Rumpf", ItemIds.SteelPlate, 8), new("Deck", Recipes.AnyBoard, 40, Boards.PerBlock), new("Motor", BlockIds.ElectricMotor, 1), new("Kabel", ItemIds.CopperWire, 8),
                 new("Akku", BlockIds.Battery, 1), new("Schraube", ItemIds.Propeller, 1)],
         },
         new(BoatKind.Foil, "Tragflügelboot", Epoch.Modern, BoatDrive.Battery, 2.9, 0.95, 1.0, 0.4, 15.5, 1.1, 2.4)

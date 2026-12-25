@@ -101,7 +101,7 @@ public static partial class WeaponBench
     public static (Sound Sound, float Gain, float Pitch) WorkSound(BenchTool tool) => tool switch
     {
         BenchTool.Knife => (Sound.BenchCarve, 1, 1),
-        BenchTool.Hammer => (Sound.AnvilHit, 0.45f, 1.5f),
+        BenchTool.Hammer => (Sound.BenchTap, 1, 1),
         BenchTool.Drill => (Sound.BenchBore, 1, 1),
         _ => (Sound.BenchFile, 1, 1),
     };

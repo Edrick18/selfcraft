@@ -265,27 +265,7 @@ public partial class Probe
         await Until(() => s.Client.World.GetBlock(P(0, 0, 1)) == BlockIds.Air && Count(lump) + server.LooseItemCount(lump) == 1, 12, "ein Klumpen aus dem Block");
         if (Count(ItemIds.MalachiteChunk) + server.LooseItemCount(ItemIds.MalachiteChunk) != 0) Fail("Der Erzblock gibt außer dem Klumpen auch Brocken");
 
-        // Ein Stapel unter dem Holzklöpfel, mit einem Umschalt-Klick
-        server.ClearInventoryForTest("Probe");
-        await Seconds(0.4);
-        server.SetSlotForTest("Probe", 0, new ItemStack(ItemIds.WoodMallet, 1));
-        server.SetSlotForTest("Probe", 1, new ItemStack(lump, 24));
-        await Until(() => Count(lump) == 24 && Count(ItemIds.WoodMallet) == 1, 3, "Klöpfel und Klumpen");
-        s.SetInventoryOpen(true);
-        foreach (var (slot, cell) in new[] { (0, 0), (1, 3) })
-        {
-            s.Client.ClickSlot(SlotArea.Inventory, slot, 0);
-            s.Client.ClickSlot(SlotArea.Grid, cell, 0);
-        }
-        await Until(() => s.Client.GridRecipe?.Output == OreLumps.Chunks(lump) && s.Client.Grid[3].Count == 24, 3, "Klumpen unter dem Klöpfel");
-        await Seconds(0.5);
-        Shot("klumpen_raster_vorher");
-        s.Client.ClickSlot(SlotArea.Output, 0, 2);
-        await Until(() => Count(ItemIds.MalachiteChunk) == 24 * Ores.Nuggets(ore) && s.Client.Grid[3].IsEmpty, 3, "alle zerschlagen");
-        await Seconds(0.5);
-        Shot("klumpen_raster_nachher");
-        Note($"24 Klumpen gaben {Count(ItemIds.MalachiteChunk)} Brocken; {ItemRegistry.Describe(s.Client.Grid[0])}");
-        s.SetInventoryOpen(false);
+        // Zerschlagen: am Boden, siehe WorldCraftGround (Probe.WorldCraft.cs)
 
         // Pochwerk: Das Fenster zeigt Klumpen und Kristalle in je einer Zeile
         server.ClearInventoryForTest("Probe");

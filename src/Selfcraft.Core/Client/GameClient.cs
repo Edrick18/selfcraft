@@ -746,12 +746,19 @@ public sealed partial class GameClient : IDisposable
         return tMin;
     }
 
-    /// <summary>Rechtsklick auf einen Block (Beeren pflücken); <paramref name="spot"/>: auf welche Stelle, wo es darauf ankommt (Regal).</summary>
-    public void UseBlock(BlockPos pos, bool sneak = false, PlaceSpot? spot = null) => _conn.Send(new UseBlockMsg(pos, sneak, spot ?? PlaceSpot.None));
+    /// <summary>
+    /// Rechtsklick auf einen Block (Beeren pflücken); <paramref name="spot"/>: auf welche Stelle, wo es darauf ankommt (Regal), <paramref name="many"/>: mit Strg,
+    /// <paramref name="face"/>: auf welche Seite.
+    /// </summary>
+    public void UseBlock(BlockPos pos, bool sneak = false, PlaceSpot? spot = null, bool many = false, byte face = UseBlockMsg.NoFace) =>
+        _conn.Send(new UseBlockMsg(pos, sneak, spot ?? PlaceSpot.None, many, face));
     public void Ignite(BlockPos pos, bool finish) => _conn.Send(new IgniteMsg(pos, finish));
 
     /// <summary>Handmühle von Hand drehen; solange die Maustaste gehalten wird, wiederholen.</summary>
     public void Grind(BlockPos pos) => _conn.Send(new GrindMsg(pos));
+
+    /// <summary>Das Werkzeug in der Hand hat getroffen: einen Stamm (<see cref="HandworkMsg.Block"/>) oder ein Stück am Boden.</summary>
+    public void Work(BlockPos pos, byte slot = HandworkMsg.Block) => _conn.Send(new HandworkMsg(pos, slot));
 
     /// <summary>Isst, was im gewählten Feld liegt.</summary>
     public void Eat() => _conn.Send(new EatMsg((byte)Inventory.Selected));

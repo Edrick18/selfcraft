@@ -175,11 +175,7 @@ public static class ClayArmorTests
         for (int k = 0; k < Ores.Kinds; k++) Assert.Equal(0, Casting.Units(new ItemStack(CrystalOres.Of(k, OreGrade.Rich), 1), out _), "nicht in den Tiegel");
 
         // Mit dem Hammer in Brocken: Eisen reich 50 Einheiten = 10 Brocken
-        var grid = new ItemStack[Recipes.GridSize];
-        for (int i = 0; i < grid.Length; i++) grid[i] = ItemStack.Empty;
-        grid[0] = new ItemStack(Metals.Tool(Metal.Copper, MetalTool.Hammer), 1);
-        grid[3] = new ItemStack(CrystalOres.Of(2, OreGrade.Rich), 1);
-        var r = Recipes.Match(grid);
+        var r = GroundWork.Of(new ItemStack(Metals.Tool(Metal.Copper, MetalTool.Hammer), 1), new ItemStack(CrystalOres.Of(2, OreGrade.Rich), 1));
         Assert.True(r is not null && r.Output.Id == ItemIds.IronOreChunk && r.Output.Count == 10, $"Hammer zerschlägt Eisenkristall ({r?.Output})");
         Assert.True(ItemCatalog.Listed.Count(e => CrystalOres.Is(e.Id)) == 3, "im Katalog je Erz ein Eintrag");
     }

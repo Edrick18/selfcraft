@@ -63,18 +63,62 @@ public static class FireTests
         Assert.True(Workpieces.Making(ItemIds.RawBowl).Any() && Workpieces.Making(ItemIds.RawCookingPot).Any(), "Schüssel und Kochtopf aus Ton formen");
         Assert.True(FireRules.FuelSeconds(ItemIds.Firewood) == 24 && Heat.FuelTemperature(ItemIds.Firewood) == 700, "Feuerholz wie in Vintage Story");
 
-        // Feuerholz: Stamm mit dem Beil im Raster, das Beil nutzt sich ab statt zu verschwinden
+        // Feuerholz entsteht am Stamm in der Welt (LogWorkTests), im Raster nicht mehr
         var grid = new ItemStack[Recipes.GridSize];
         grid[4] = S(BlockIds.Log, 1);
         grid[1] = S(ItemIds.FlintAxe, 1);
-        var r = Recipes.Match(grid, out int toolSlot);
-        Assert.True(r?.Output is { Id: ItemIds.Firewood, Count: 4 } && toolSlot == 1, "Beil über dem Stamm = 4 Feuerholz, das Beil ist Werkzeug");
-        grid[1] = ItemStack.Empty;
-        Assert.True(Recipes.Match(grid) is null || Recipes.Match(grid)!.Output.Id != ItemIds.Firewood, "ohne Beil kein Feuerholz");
+        Assert.True(Recipes.Match(grid)?.Output.Id != ItemIds.Firewood, "kein Feuerholz im Raster");
         var torchGrid = new ItemStack[Recipes.GridSize];
         torchGrid[4] = S(ItemIds.Stick, 1);
         torchGrid[1] = S(ItemIds.DryGrass, 2);
         Assert.Equal(BlockIds.TorchUnlit, Recipes.Match(torchGrid)?.Output.Id ?? 0, "Fackel aus zwei Trockengras über dem Stock, unangezündet");
+    }
+
+    /// <summary>Ein Stapel gart Stück für Stück von selbst weiter, das Fertige sammelt sich, und das Fenster sagt, wie weit der Brennstoff reicht.</summary>
+    [Test]
+    public static void AStackCooksPieceByPiece()
+    {
+        Assert.True(Cooking.PieceSeconds(ItemIds.RawMeat, 200) == 30 && Cooking.PieceSeconds(ItemIds.RawMeat, 700) == 7.5 && Cooking.PieceSeconds(ItemIds.RawMeat, 200, 2) == 15, "je heißer, desto schneller; ein Herd kocht schneller");
+        Assert.True(Cooking.PieceSeconds(ItemIds.Lime, 830) == 20 && Cooking.PieceSeconds(ItemIds.Flint, 1000) == 13 && Cooking.PieceSeconds(BlockIds.Stone, 1000) == 0, "Kalk, Feuerstein, Stein");
+        static ItemStack S(ushort id, int count) => new(id, count);
+        string dir = MechanicsTests.TempDir();
+        try
+        {
+            using var server = new GameServer(MechanicsTests.Options(dir));
+            server.Start();
+            using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
+            void Pump() => a.Poll(_ => { });
+            var feet = a.StartPosition.ToBlockPos();
+            Assert.Eventually(() => a.World.HasChunk(feet.Chunk), Pump, "Chunk");
+            var fire = feet.Offset(2, 0, 0);
+            server.SetBlocks((fire.Offset(0, -1, 0), BlockIds.Stone), (fire, BlockIds.Campfire));
+            Assert.Eventually(() => a.World.GetBlock(fire) == BlockIds.Campfire, Pump, "Feuerstelle");
+            (int Raw, int Done) Meat() => server.ContainerSlotsForTest(fire) is { } s
+                ? (s[ContainerRules.InputSlot].Count, s[ContainerRules.OutputSlot] is { Id: ItemIds.CookedMeat } done ? done.Count : 0) : default;
+            server.PutInContainerForTest(fire, ContainerRules.InputSlot, S(ItemIds.RawMeat, 40));
+            server.PutInContainerForTest(fire, ContainerRules.FuelSlot, S(ItemIds.Charcoal, 20));
+            server.LightForTest(fire);
+            a.UseBlock(fire);
+            string info = "";
+            var seen = new HashSet<int>();
+            Assert.Eventually(() => Meat() is (0, 40), () =>
+            {
+                Pump();
+                var (raw, done) = Meat();
+                Assert.Equal(40, raw + done, "nichts verloren, nichts doppelt");
+                seen.Add(done);
+                if (a.Container is { } c && c.Info.Contains("danach noch")) info = c.Info;
+            }, "der ganze Stapel ist gar", 60000);
+            Assert.True(seen.Count > 5, $"nach und nach, nicht auf einen Schlag ({string.Join(", ", seen.Order())})");
+            Assert.True(info.Contains("Rohes Fleisch: ") && info.Contains("Der Brennstoff reicht für alle"), $"im Fenster steht, wie weit das Feuer reicht ({info})");
+            Assert.True(server.ContainerSlotsForTest(fire)![ContainerRules.FuelSlot].Count > 10, "wenige Kohlen reichen für den ganzen Stapel");
+
+            // Kalk: zwei geben einen, ein einzelner bleibt liegen
+            server.PutInContainerForTest(fire, ContainerRules.OutputSlot, ItemStack.Empty);
+            server.PutInContainerForTest(fire, ContainerRules.InputSlot, S(ItemIds.Lime, 7));
+            Assert.Eventually(() => server.ContainerSlotsForTest(fire) is { } s && s[ContainerRules.InputSlot].Count == 1 && s[ContainerRules.OutputSlot] == S(ItemIds.Quicklime, 3), Pump, "drei Branntkalk", 60000);
+        }
+        finally { Directory.Delete(dir, true); }
     }
 
     [Test]
@@ -150,7 +194,7 @@ public static class FireTests
                 Assert.Eventually(() => a.World.GetBlock(firePos) == BlockIds.CampfireLit, Pump, "Feuer brennt");
                 Assert.Eventually(() => a.Inventory[a.Inventory.Selected].Data == 1, Pump, "Feuerbohrer abgenutzt");
                 Assert.Eventually(() => server.ContainerSlotsForTest(firePos) is { } s && s[ContainerRules.OutputSlot] is { Id: ItemIds.CookedMeat, Count: 2 }, Pump,
-                    "beide Stücke zusammen gegart");
+                    "beide Stücke gegart");
 
                 // Ausgebrannt: erst Glut, in der neues Feuerholz von selbst wieder Feuer fängt
                 Assert.Eventually(() => a.World.GetBlock(firePos) == BlockIds.CampfireEmbers, Pump, "nur noch Glut", timeoutMs: 40000);

@@ -58,7 +58,9 @@ public static partial class TextureAtlas
     private static bool KeepsItsColor(int tile)
     {
         tile = BaseTile(tile);
-        if (tile >= BlockRegistry.TileQuench0) return true; // Glut- und Anlassfarben sind für sich abgestimmt
+        if (IsSplitWood(tile)) return false;
+        if (tile >= BlockRegistry.TileQuench0 && tile < BlockRegistry.TileQuench0 + BlockRegistry.QuenchTiles) return true; // Glut- und Anlassfarben sind für sich abgestimmt
+        if (Peat.IsTile(tile)) return true; // Naturboden
         if (tile >= BlockRegistry.TileHeal0 && tile < BlockRegistry.TileFormVessel0 + VesselForms.InsideRaw
             || tile >= BlockRegistry.TileFormPlant0 && tile < BlockRegistry.TileFormPlant0 + BlockRegistry.FormPlantTiles) return true;
         return Models.TileGlows(tile) || OwnColors.Value.Contains(tile) || tile >= BlockRegistry.TileMossSide0 && tile < BlockRegistry.TileToolWood || Rocks.KeepsColor(tile) || World.Earthen.KeepsColor(tile)
@@ -69,7 +71,11 @@ public static partial class TextureAtlas
     /// Neu gezeichnete Kacheln je Stoffgruppe. Sie gehen allen älteren Zeichnungen vor; die 16er-Grundzeichnung (<see cref="Pixel"/>) bleibt für die Formen
     /// der Gegenstände stehen.
     /// </summary>
-    private static Texel? Styled(int tile, int x, int y) => tile >= BlockRegistry.TileQuench0 ? QuenchTexel(tile - BlockRegistry.TileQuench0, x, y) :
+    private static Texel? Styled(int tile, int x, int y) =>
+        IsSplitWood(tile) ? SplitWood(tile - BlockRegistry.TileSplit0, x, y) :
+        TreeSeeds.IsTile(tile) ? TreeSproutTexel(tile - BlockRegistry.TileTreeSprout0, x, y) :
+        Peat.IsTile(tile) ? PeatTexel(tile - BlockRegistry.TilePeat0, x, y) :
+        tile >= BlockRegistry.TileQuench0 && tile < BlockRegistry.TileQuench0 + BlockRegistry.QuenchTiles ? QuenchTexel(tile - BlockRegistry.TileQuench0, x, y) :
         WoodStyle(tile, x, y) ?? WallStyle(tile, x, y) ?? OreStyle(tile, x, y) ?? MetalStyle(tile, x, y) ?? ClothStyle(tile, x, y);
 
     // ---------------- Mauerwerk ----------------
@@ -129,6 +135,9 @@ public static partial class TextureAtlas
         double grey = c.R * 0.299 + c.G * 0.587 + c.B * 0.114;
         return ((int)((c.R + (grey - c.R) * 0.14) * 0.96), (int)((c.G + (grey - c.G) * 0.14) * 0.94), (int)((c.B + (grey - c.B) * 0.14) * 0.92));
     }
+
+    /// <summary>Wo auf der Kachel eines Bretterblocks der Stoß dieses Bretts (von oben gezählt) liegt, in Bildpunkten.</summary>
+    public static int BoardJoint(int tile, int plank) => (int)(Hashing.Unit(tile * 101, plank, 0, 8) * 32);
 
     /// <summary>
     /// Bretter nebeneinander: <paramref name="along"/> läuft mit der Faser, <paramref name="across"/> über die Bretter, jedes <paramref name="board"/> Bildpunkte

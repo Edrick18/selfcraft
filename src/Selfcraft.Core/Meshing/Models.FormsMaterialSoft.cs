@@ -13,22 +13,25 @@ public static partial class Models
 {
     private static (List<ModelBox>, float)? MfSoft(ushort id)
     {
-        if (id == ItemIds.Hide) return (MfHide(), 11.5f);
+        if (id == ItemIds.Hide) return (MfHide(MfTile(MaterialFormParts.HideFur), MfTile(MaterialFormParts.HideFlesh)), 11.5f);
+        if (TanneryForm(id) is { } stage) return stage; // Häute und Rinde (Models.Tannery.cs)
         if (id == ItemIds.Leather) return (MfLeather(), 10);
         if (id == ItemIds.Feather) return (MfFeather(), 12);
         if (id == ItemIds.Stick) return (MfStick(), 12);
         if (id == ItemIds.Firewood) return (MfFirewood(), 10);
+        if (id == ItemIds.PeatPiece) return (MfPeat(), 10.5f);
         if (id == ItemIds.DryGrass) return (MfDryGrass(), 11);
         if (id == ItemIds.PlantFiber) return (MfPlantFiber(), 10);
         if (id == ItemIds.Cordage) return (MfCordage(), 8);
         if (id == ItemIds.FlaxFibers) return (MfFlaxHank(), 12);
         if (id == ItemIds.Linen) return (MfLinenRoll(HealingParts.Tile(HealingParts.Linen), HealingParts.Tile(HealingParts.LinenHem)), 10);
+        if (id == ItemIds.MordantLinen) return (MfLinenRoll(TanneryParts.Tile(TanneryParts.MordantCloth), TanneryParts.Tile(TanneryParts.MordantHem)), 10);
         if (id == ItemIds.Sail) return (MfSail(large: false), 11);
         if (id == ItemIds.LargeSail) return (MfSail(large: true), 12);
         if (id == ItemIds.BambooStakes) return (MfBamboo(), 12);
         if (id == ItemIds.Bone) return (MfBone(), 11);
         if (id == ItemIds.Beeswax) return (MfWaxCake(), 9);
-        return null;
+        return StuffForm(id);
     }
 
     /// <summary>
@@ -59,9 +62,8 @@ public static partial class Models
     /// Rohfell: der Balg eines Tiers, flach ausgebreitet und von vorn gesehen, mit Rumpf, Kopf, vier abstehenden Läufen und dem Schwanz; vorn das braune Fell, hinten
     /// die blassrosa Fleischseite. Jedes Stück ist ein dünner Doppelquader (Fell vorn, Fleisch hinten) und die Läufe stehen schief, wie ausgeschnitten.
     /// </summary>
-    private static List<ModelBox> MfHide()
+    private static List<ModelBox> MfHide(int fur, int flesh)
     {
-        int fur = MfTile(MaterialFormParts.HideFur), flesh = MfTile(MaterialFormParts.HideFlesh);
         var list = new List<ModelBox>();
         void Part(float x0, float y0, float x1, float y1, float rot, float ox, float oy)
         {

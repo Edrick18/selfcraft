@@ -205,10 +205,10 @@ public sealed partial class GameServer
             c.BurningFuel = next.Id;
             return true;
         }
-        // Ausgegangen: Glut für zwei Spielstunden
+        // Ausgegangen: Glut für zwei Spielstunden, nach Torf länger
         c.Lit = false;
         c.BurnLeft = 0;
-        c.Timer = FireRules.EmberHours * SecondsPerGameHour;
+        c.Timer = FireRules.EmberHoursOf(c.BurningFuel) * SecondsPerGameHour;
         SetContainerBlock(c, BlockIds.CampfireEmbers);
         return true;
     }
@@ -216,7 +216,7 @@ public sealed partial class GameServer
     // ---------------- Kochstellen (Feuerstelle und Herde) ----------------
 
     /// <summary>
-    /// Eine Kochstelle: brät den Stapel im Feld <paramref name="inputSlot"/> oder kocht den Kochtopf darin mit dem, was in den vier
+    /// Eine Kochstelle: brät den Stapel im Feld <paramref name="inputSlot"/> Stück für Stück (das Fertige sammelt sich im Ergebnisfeld) oder kocht den Kochtopf darin mit dem, was in den vier
     /// Feldern ab <paramref name="contentFirst"/> liegt. <paramref name="speed"/> ist so vielfach schneller als an der Feuerstelle.
     /// Wahr, wenn sich die Felder geändert haben.
     /// </summary>
@@ -231,19 +231,32 @@ public sealed partial class GameServer
             return false;
         }
         var output = c.Slots[outputSlot];
-        int per = Cooking.InputPer(input.Id), made = input.Count / per; // Kalk: zwei geben einen Branntkalk
-        bool room = made > 0 && (output.IsEmpty || output.Id == single.Output && output.Count + made <= ItemRegistry.MaxStack(single.Output));
-        if (!room) progress = 0;
-        if (!room || t < single.MeltPoint) return false;
-        // Wie in Vintage Story: je heißer im Verhältnis zum Garpunkt, desto schneller (höchstens 30-fach); der ganze Stapel gart zusammen
-        double factor = System.Math.Clamp(System.Math.Floor(t / single.MeltPoint), 1, 30);
-        progress += factor * speed * dt / single.Seconds;
+        int per = Cooking.InputPer(input.Id); // Kalk: zwei geben einen Branntkalk
+        int most = System.Math.Min(input.Count / per, output.IsEmpty || output.Id == single.Output ? ItemRegistry.MaxStack(single.Output) - output.Count : 0);
+        if (most <= 0) progress = 0;
+        if (most <= 0 || t < single.MeltPoint) return false;
+        progress += dt / Cooking.PieceSeconds(input.Id, t, speed);
         if (progress < 1) return false;
-        progress = 0;
+        int made = System.Math.Min(most, (int)progress); // nach einem langen Takt auch mehrere
+        progress = made < most ? progress - made : 0;
         int rest = input.Count - made * per;
         c.Slots[inputSlot] = rest > 0 ? input.WithCount(rest) : ItemStack.Empty;
         c.Slots[outputSlot] = output.IsEmpty ? new ItemStack(single.Output, made) : output.WithCount(output.Count + made);
         return true;
+    }
+
+    /// <summary>Kocht der Topf gerade: Der Inhalt ergibt etwas, daneben ist Platz dafür, und es ist heiß genug.</summary>
+    private static bool Boils(in Cooking.PotResult r, ItemStack beside, double t) => r.Cooks && t >= Cooking.PotMinTemperature
+        && (beside.IsEmpty || beside.SameKind(r.Product) && beside.Count + r.Product.Count <= ItemRegistry.MaxStack(beside.Id));
+
+    /// <summary>
+    /// Was auf einer Kochstelle zu sehen ist. Kocht der Topf, steht in <see cref="ItemStack.Extra"/> eine Eins: Daran erkennt das Spiel, dass es blubbert.
+    /// </summary>
+    private static ItemStack OnTheFire(BlockContainer c, int inputSlot, int outputSlot, int contentFirst, int servings)
+    {
+        var pot = c.Slots[inputSlot].WithCount(1);
+        return pot.Id == ItemIds.CookingPot && Boils(Cooking.Evaluate(c.Slots.AsSpan(contentFirst, Casting.ContentSlots), servings), c.Slots[outputSlot], c.Temperature)
+            ? pot with { Extra = 1 } : pot;
     }
 
     /// <summary>Kochtopf an einer Kochstelle: ist der Inhalt eine Mahlzeit und das Feuer heiß genug, wird gekocht.</summary>
@@ -252,8 +265,7 @@ public sealed partial class GameServer
     {
         var r = Cooking.Evaluate(c.Slots.AsSpan(contentFirst, Casting.ContentSlots), servings);
         var beside = c.Slots[outputSlot];
-        bool room = beside.IsEmpty || beside.SameKind(r.Product) && beside.Count + r.Product.Count <= ItemRegistry.MaxStack(beside.Id);
-        if (!r.Cooks || !room || t < Cooking.PotMinTemperature)
+        if (!Boils(r, beside, t))
         {
             if (!r.Cooks) progress = 0;
             return false;
@@ -266,11 +278,11 @@ public sealed partial class GameServer
             // Der Eimer mit Milch, Wasser oder Honig gibt seinen Teil ab und bleibt mit dem Rest (oder leer) im Feld
             var used = c.Slots[i];
             c.Slots[i] = Cooking.IsPotBucket(used.Id)
-                ? Honey.With(Barrels.Bucket(Barrels.LiquidIn(used.Id), Barrels.LitersIn(used) - Cooking.LitersFor(used.Id, r.Servings)), Honey.SortOf(used)) : ItemStack.Empty;
+                ? Honey.With(Barrels.Left(used, Barrels.LitersIn(used) - Cooking.LitersFor(used.Id, r.Servings)), Honey.SortOf(used)) : ItemStack.Empty;
         }
         if (r.Meal is not { } meal)
         {
-            c.Slots[outputSlot] = beside.IsEmpty ? r.Product : beside.WithCount(beside.Count + r.Product.Count); // Leim: Der Topf bleibt stehen
+            c.Slots[outputSlot] = beside.IsEmpty ? r.Product : beside.WithCount(beside.Count + r.Product.Count); // Leim, Pech: Der Topf bleibt stehen
             return true;
         }
         // Nur ein Topf wird zur Mahlzeit; weitere aus dem Stapel bleiben im Feld
@@ -287,20 +299,31 @@ public sealed partial class GameServer
 
     /// <summary>Zeile zu einer Kochstelle: was sie gerade brät oder kocht, leer, wenn nichts davon.</summary>
     private static string CookSpotInfo(BlockContainer c, double t, int inputSlot, int outputSlot, int contentFirst, double progress,
-        int servings, string potName)
+        int servings, string potName, double speed, double fuelLasts)
     {
         var input = c.Slots[inputSlot];
         if (input.Id == ItemIds.CookingPot)
         {
             var r = Cooking.Evaluate(c.Slots.AsSpan(contentFirst, Casting.ContentSlots), servings);
             // Steht die fertige Mahlzeit daneben (weitere Töpfe im Feld), sind die leeren Töpfe keine Meldung wert
-            if (!r.Cooks) return Cooking.IsPotMeal(c.Slots[outputSlot].Id) || c.Slots[outputSlot].Id == ItemIds.HideGlue ? "" : $"{potName}: {r.Problem}";
+            if (!r.Cooks) return Cooking.IsPotMeal(c.Slots[outputSlot].Id) || Cooking.IsPotProduct(c.Slots[outputSlot].Id) ? "" : $"{potName}: {r.Problem}";
             return (r.Meal is { } meal ? $"{potName}: {r.Servings} × {Cooking.DishName(Cooking.PackPot(meal, r.Servings, 0, r.Mix))}"
                        : $"{potName}: {r.Product.Count} × {ItemRegistry.Get(r.Product.Id).Name}")
                    + (t < Cooking.PotMinTemperature ? $", kocht ab {Cooking.PotMinTemperature:0} °C" : $", {progress * 100:0} %");
         }
         if (Cooking.Single(input.Id) is { Output: not 0 } single)
-            return $"{ItemRegistry.Get(input.Id).Name}: " + (t < single.MeltPoint ? $"gart ab {single.MeltPoint:0} °C" : $"{progress * 100:0} %");
+        {
+            string name = ItemRegistry.Get(input.Id).Name;
+            if (t < single.MeltPoint) return $"{name}: gart ab {single.MeltPoint:0} °C";
+            int left = input.Count / Cooking.InputPer(input.Id) - 1;
+            string text = $"{name}: {progress * 100:0} %" + (left > 0 ? $", danach noch {left}" : "");
+            if (!c.Lit || fuelLasts <= 0) return text;
+            // wie weit das Feuer noch reicht, damit man vor dem Weggehen genug nachlegt
+            var fuel = c.Slots[ContainerRules.FuelSlot];
+            double burns = (c.BurnLeft + (fuel.IsEmpty ? 0 : fuel.Count * FireRules.FuelSeconds(fuel.Id))) * fuelLasts;
+            int pieces = (int)(burns / Cooking.PieceSeconds(input.Id, t, speed) + progress);
+            return text + $". Der Brennstoff reicht {(pieces > left ? "für alle" : pieces > 0 ? $"noch für {pieces}" : "nicht mehr")}";
+        }
         return Hardening.HoldsHeat(input.Id) ? Hardening.Status(input) : "";
     }
 
@@ -311,7 +334,7 @@ public sealed partial class GameServer
         var input = c.Slots[ContainerRules.InputSlot];
         if (input.Id is ItemIds.Crucible or ItemIds.CrucibleMolten) return FireInfo(c);
         string spot = CookSpotInfo(c, t, ContainerRules.InputSlot, ContainerRules.OutputSlot, Casting.ContentFirst, c.Progress,
-            Cooking.MaxServings, "Kochtopf");
+            Cooking.MaxServings, "Kochtopf", 1, 1);
         return JoinInfo(FireStateText(c), spot);
     }
 
@@ -358,22 +381,16 @@ public sealed partial class GameServer
                 s.Conn.Send(new ChatMsg(ChatKind.Reply, KilnHint(c, block)));
                 return true;
             }
-            // Mit leerer Hand: das zuletzt Abgestellte aufnehmen
-            for (int i = ContainerRules.GroundSlots - 1; i >= 0; i--)
+            // Mit leerer Hand: aufnehmen, worauf man zeigt, sonst das zuletzt Abgestellte
+            if (FieldToTake(s, c) is var i and >= 0)
             {
-                if (c.Slots[i].IsEmpty) continue;
                 var taken = c.Slots[i].WithCount(1);
                 c.Slots[i] = c.Slots[i].WithCount(c.Slots[i].Count - 1);
                 GiveOrDrop(s, taken, pos.Center);
                 EmitPut(taken.Id, pos.Center, taken: true);
-                break;
             }
-            if (c.IsEmpty)
-            {
-                _containers.Remove(pos);
-                _world.SetByPlayer(pos, BlockIds.Air);
-                BroadcastBlock(pos, BlockIds.Air);
-            }
+            if (c.IsEmpty) RemoveEmptyGoods(c);
+            else SyncGoods(c);
             return true;
         }
         if (held.IsEmpty) return true;
@@ -382,13 +399,7 @@ public sealed partial class GameServer
         var layout = FireRules.GroundLayout(held.Id);
         if (c.Kind == ContainerKind.GroundStorage && layout.Spots > 0)
         {
-            if (!PlaceOnGround(c, held.WithCount(1))) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Hier ist kein Platz mehr."));
-            else
-            {
-                s.Inventory.Take(s.Inventory.Selected, 1);
-                EmitPut(held.Id, pos.Center);
-            }
-            SendInventory(s);
+            if (!PutDown(s, c, held) && !StackHigher(s, c, held)) Reply(s, "Hier ist kein Platz mehr.");
             return true;
         }
 
@@ -431,28 +442,34 @@ public sealed partial class GameServer
         return true;
     }
 
-    /// <summary>Ein Stück in ein freies Viertel stellen (große Stücke nur allein, Ziegel stapeln sich).</summary>
-    private static bool PlaceOnGround(BlockContainer c, ItemStack one)
+    /// <summary>
+    /// Von <paramref name="held"/> höchstens <paramref name="want"/> Stück hinstellen: auf den Haufen, in das Viertel <paramref name="field"/>, sonst in das erste
+    /// freie. Großes und Haufen liegen allein, Langes zu zweit. Ergebnis: wie viele es wurden.
+    /// </summary>
+    private static int PlaceOnGround(BlockContainer c, ItemStack held, int want = 1, int field = -1)
     {
-        var (spots, per) = GroundPiles.Layout(one.Id);
+        var (spots, per) = GroundPiles.Layout(held.Id);
+        want = System.Math.Min(want, held.Count);
         var used = Enumerable.Range(0, ContainerRules.GroundSlots).Where(i => !c.Slots[i].IsEmpty).ToList();
         // Gleiches stapeln, soweit es geht
         foreach (int i in used)
-            if (c.Slots[i].SameKind(one) && c.Slots[i].Count < per)
+            if (c.Slots[i].SameKind(held) && c.Slots[i].Count < per)
             {
-                c.Slots[i] = c.Slots[i].WithCount(c.Slots[i].Count + 1);
-                return true;
+                int more = System.Math.Min(want, per - c.Slots[i].Count);
+                c.Slots[i] = c.Slots[i].WithCount(c.Slots[i].Count + more);
+                return more;
             }
-        if (used.Any(i => GroundPiles.Layout(c.Slots[i].Id).Spots == 1)) return false; // ein großes Stück füllt alles
-        if (spots == 1 && used.Count > 0) return false;
-        if (used.Count(i => c.Slots[i].Id == one.Id) >= spots) return false;
-        for (int i = 0; i < ContainerRules.GroundSlots; i++)
-            if (c.Slots[i].IsEmpty)
-            {
-                c.Slots[i] = one;
-                return true;
-            }
-        return false;
+        if (used.Any(i => GroundPiles.Layout(c.Slots[i].Id).Spots == 1)) return 0; // ein großes Stück füllt alles
+        if (spots == 1 && used.Count > 0) return 0;
+        if (used.Count(i => c.Slots[i].Id == held.Id) >= spots) return 0;
+        bool pairs = GroundPiles.IsLong(held.Id);
+        if (used.Any(i => GroundPiles.IsLong(c.Slots[i].Id) != pairs)) return 0;
+        int fields = pairs ? 2 : ContainerRules.GroundSlots;
+        if (spots == 1) field = 0;
+        if (field < 0 || field >= fields || !c.Slots[field].IsEmpty) field = Array.FindIndex(c.Slots, 0, fields, x => x.IsEmpty);
+        if (field < 0) return 0;
+        c.Slots[field] = held.WithCount(System.Math.Min(want, per));
+        return c.Slots[field].Count;
     }
 
     /// <summary>Behälter an derselben Stelle in eine andere Art umbauen (Abgestelltes → Brenngrube und zurück).</summary>
@@ -517,6 +534,7 @@ public sealed partial class GameServer
             .Select(x => !x.IsEmpty && ok && FireRules.Fired(x.Id) is var f and not 0 ? new ItemStack(f, x.Count) : x).ToArray();
         var g = ConvertContainer(c, ContainerKind.GroundStorage, BlockIds.GroundStorage);
         for (int i = 0; i < items.Length; i++) g.Slots[i] = items[i];
+        SyncGoods(g); // gebrannte Ziegel liegen als Haufen da
         // Gebrannte Vorratsgefäße sind Blöcke: sie stehen dann gleich als Gefäß da
         if (items.Count(x => !x.IsEmpty) == 1 && items.First(x => !x.IsEmpty).Id == BlockIds.Vessel)
         {

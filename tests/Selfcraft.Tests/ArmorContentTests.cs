@@ -65,10 +65,12 @@ public static class ArmorContentTests
     [Test]
     public static void EverythingIsCraftableAtTheChosenCost()
     {
-        // je Stelle: Stoff fürs Polster, Bund Ringe, Bleche, Zwirn der Lamellen, Leinen der Brigantine
-        int[] cloth = [2, 4, 1, 1, 1, 2, 1, 1], rings = [3, 4, 2, 2, 2, 3, 1, 2], plates = [3, 2, 1, 1, 1, 2, 1, 1];
-        int[] lace = [4, 8, 4, 4, 4, 4, 4, 4], lining = [2, 4, 2, 2, 2, 2, 2, 2], hide = [2, 4, 2, 1, 1, 3, 1, 2];
-        ushort cord = ItemIds.Cordage, linen = ItemIds.Linen;
+        // je Stelle: Stoff fürs Polster; Ringe und Leder der Kette; Bleche; Plättchen der Schuppen; Plättchen und Felle der Lamellen; Bleche und
+        // Leder der Brigantine; Leder der Lederrüstung
+        int[] cloth = [3, 8, 1, 1, 1, 3, 1, 1], rings = [3, 5, 2, 2, 2, 3, 1, 2], under = [0, 8, 2, 2, 2, 4, 2, 2], plates = [3, 5, 1, 1, 1, 2, 1, 2];
+        int[] scales = [8, 12, 4, 4, 4, 8, 4, 4], lamellae = [12, 20, 8, 8, 8, 12, 4, 4], pelts = [1, 1, 1, 1, 1, 2, 1, 1];
+        int[] sheets = [2, 4, 1, 1, 1, 2, 1, 1], lining = [8, 8, 2, 2, 2, 4, 2, 2], hide = [7, 12, 4, 3, 3, 6, 2, 3];
+        ushort cord = ItemIds.Cordage, linen = ItemIds.Linen, leather = ItemIds.Leather;
         foreach (ushort id in Parts)
         {
             var part = ArmorParts.Info(id)!;
@@ -79,13 +81,12 @@ public static class ArmorContentTests
             int s = (int)part.Spot;
             (ushort, int)[] want = part.Form switch
             {
-                ArmorForm.Padding => [(cloths, cloth[s]), (cord, 2)],
-                ArmorForm.Chain => [(ArmorParts.ChainRings(metal!.Value), rings[s])],
-                ArmorForm.Plate => [(Forging.Plate(metal!.Value), plates[s]), (cord, 2)],
-                // Schuppen billig und schwer, Lamellen mit viel Zwirn, Brigantine halb so viel Metall in mehr Leinen
-                ArmorForm.Scale => [(ArmorParts.Platelets(metal!.Value), 2 * rings[s]), (linen, 1)],
-                ArmorForm.Lamellar => [(ArmorParts.Platelets(metal!.Value), 2 * rings[s]), (cord, lace[s])],
-                ArmorForm.Brigandine => [(ArmorParts.Platelets(metal!.Value), rings[s]), (linen, lining[s])],
+                ArmorForm.Padding => [(cloths, cloth[s] * (part.Stuff == ArmorStuff.Fur ? Recipes.PeltsPerLinen : 1)), (cord, 2)],
+                ArmorForm.Chain => under[s] == 0 ? [(ArmorParts.ChainRings(metal!.Value), rings[s])] : [(ArmorParts.ChainRings(metal!.Value), rings[s]), (leather, under[s])],
+                ArmorForm.Plate => s == 0 ? [(Forging.Plate(metal!.Value), plates[s]), (leather, 2), (cord, 1)] : [(Forging.Plate(metal!.Value), plates[s]), (cord, 2)],
+                ArmorForm.Scale => [(ArmorParts.Platelets(metal!.Value), scales[s]), s == 0 ? (leather, 2) : (linen, 1)],
+                ArmorForm.Lamellar => [(ArmorParts.Platelets(metal!.Value), lamellae[s]), (ItemIds.Hide, pelts[s])],
+                ArmorForm.Brigandine => [(Forging.Plate(metal!.Value), sheets[s]), (leather, lining[s])],
                 // Leder: im einzelnen Feld das Leder, in den beiden anderen je ein Zwirn
                 ArmorForm.Leather => [(ItemIds.Leather, hide[s]), (cord, 2)],
                 ArmorForm.Visor => [(Forging.Plate(metal!.Value), 1), (cord, 1)],
@@ -93,8 +94,21 @@ public static class ArmorContentTests
             };
             Assert.Equal(Text(want), Cost(id), Name(id));
         }
-        Assert.Equal(2, Recipes.All.Count(r => r.Output.Id == ItemIds.SewingKit), "Nähzeug mit Knochen- oder Feuersteinnadel");
-        Assert.True(Recipes.All.Single(r => r.Output.Id == BlockIds.ArmorStand).Inputs.All(i => i is BlockIds.Planks or ItemIds.Stick),
+        // Preise von Vintage Story (Entscheidung des Nutzers, 25.12.2026): Kopf, Körper, Beine, in Barren und Leder
+        static string Zones(int[] a, int each = 1, int per = 1) => $"{a[0] * each / per}, {a[1..5].Sum() * each / per}, {a[5..].Sum() * each / per}";
+        Assert.Equal(19, cloth.Sum(), "Polster: 19 Leinen");
+        Assert.Equal("6, 22, 12", Zones(rings, Forging.IngotsPerChainRings), "Kette: 40 Barren");
+        Assert.Equal("0, 14, 8", Zones(under), "Kette: 22 Leder");
+        Assert.Equal("6, 16, 10", Zones(plates, 2), "Platte: 32 Barren");
+        Assert.Equal("2, 6, 4", Zones(scales, 1, Forging.PlateletsPerIngot), "Schuppen: 12 Barren");
+        Assert.Equal("3, 11, 5", Zones(lamellae, 1, Forging.PlateletsPerIngot), "Lamellen: 19 Barren");
+        Assert.Equal("1, 4, 4", Zones(pelts), "Lamellen: 9 kleine Felle");
+        Assert.Equal("4, 14, 8", Zones(sheets, 2), "Brigantine: 26 Barren");
+        Assert.Equal("8, 14, 8", Zones(lining), "Brigantine: 30 Leder");
+        Assert.Equal("7, 22, 11", Zones(hide), "Leder: 40");
+        Assert.True(ArmorParts.Metals_.All(m => Forging.All.Single(r => r.Output.Id == Forging.Plate(m)).Ingots == 2), "ein Blech sind zwei Barren");
+        Assert.True(Recipes.All.Single(r => r.Output.Id == ItemIds.SewingKit) is { Inputs: [ItemIds.Bone, ItemIds.Cordage], Amounts: [1, 4] }, "Nähzeug mit Knochennadel und vier Zwirn");
+        Assert.True(Recipes.All.Single(r => r.Output.Id == BlockIds.ArmorStand).Inputs.All(i => i is Recipes.AnyBoard or ItemIds.Stick),
             "Ständer aus Brettern und Stöcken");
         Assert.True(!Recipes.All.Any(r => Whole.Contains(r.Output.Id)), "ganze Stücke entstehen nur am Ständer");
     }
@@ -113,14 +127,26 @@ public static class ArmorContentTests
         ushort iron = ArmorParts.Platelets(Metal.Iron), cord = ItemIds.Cordage;
 
         // Brust: oben an den Ecken zwei Felder, darunter in der Mitte das einzelne
-        Lay((0, iron, 4), (2, iron, 4), (4, ItemIds.Linen, 1));
+        Lay((0, iron, 6), (2, iron, 6), (4, ItemIds.Linen, 1));
         Assert.Equal(ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Scale, ArmorStuff.Iron), Made(), "Schuppenpanzer");
-        Lay((0, cord, 4), (2, cord, 4), (4, iron, 8));
+        Lay((0, iron, 10), (2, iron, 10), (4, ItemIds.Hide, 1));
         Assert.Equal(ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Lamellar, ArmorStuff.Iron), Made(), "Lamellenpanzer");
-        Lay((0, ItemIds.Linen, 2), (2, ItemIds.Linen, 2), (4, iron, 4));
+        Lay((0, ItemIds.Leather, 4), (2, ItemIds.Leather, 4), (4, ItemIds.IronPlate, 4));
         Assert.Equal(ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Brigandine, ArmorStuff.Iron), Made(), "Brigantine");
-        Lay((0, iron, 3), (2, iron, 3), (4, ItemIds.Linen, 1));
+        Lay((0, iron, 5), (2, iron, 5), (4, ItemIds.Linen, 1));
         Assert.Equal((ushort)0, Made(), "zu wenig Plättchen");
+        // Plattenhelm: unten auf der einen Seite das Lederfutter, auf der anderen der Kinnriemen, egal, auf welcher; ohne Leder wird es keiner
+        foreach (var (lining, strap) in new[] { (3, 5), (5, 3) })
+        {
+            Lay((1, ItemIds.IronPlate, 3), (lining, ItemIds.Leather, 2), (strap, cord, 1));
+            Assert.Equal(ArmorParts.Id(ArmorSpot.Helm, ArmorForm.Plate, ArmorStuff.Iron), Made(), "Plattenhelm");
+        }
+        Lay((1, ItemIds.IronPlate, 3), (3, cord, 1), (5, cord, 1));
+        Assert.Equal((ushort)0, Made(), "Plattenhelm ohne Futter");
+        // Kettenhemd: Leder am Kragen
+        ushort ring = ArmorParts.ChainRings(Metal.Iron);
+        Lay((0, ring, 1), (1, ItemIds.Leather, 8), (2, ring, 1), (3, ring, 1), (4, ring, 1), (5, ring, 1));
+        Assert.Equal(ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Chain, ArmorStuff.Iron), Made(), "Kettenhemd");
 
         Lay((1, ItemIds.BronzePlate, 1), (4, cord, 1));
         Assert.Equal(ArmorParts.Id(ArmorSpot.Visor, ArmorForm.Visor, ArmorStuff.Bronze), Made(), "Visier");
@@ -137,7 +163,11 @@ public static class ArmorContentTests
         foreach (var m in ArmorParts.Metals_)
         {
             var r = Forging.For(Metals.Ingot(m)).Single(x => x.Output.Id == ArmorParts.ChainRings(m));
-            Assert.True(r.Ingots == 1 && r.Output.Count == Forging.ChainRingsPerIngot && TripHammers.Forges(r), $"{r.Name}: ein Barren, auch im Hammerwerk");
+            Assert.True(r.Ingots == Forging.IngotsPerChainRings && r.Output.Count == 1 && TripHammers.Forges(r), $"{r.Name}: zwei Barren, auch im Hammerwerk");
+            var piece = SmithPiece.Start(r, 7);
+            foreach (var move in SmithSolver.Plan(piece))
+                Assert.True(move.AddIngot ? piece.AddIngot() : piece.Apply(move.Mode, move.X, move.Y, move.Dir, move.Layer), $"{r.Name}: jeder Zug wirkt");
+            Assert.True(piece.Matches(), $"{r.Name}: aus zwei Barren zu schmieden");
             Assert.True(ArmorParts.IsChainRings(r.Output.Id), "Kennung der Ringe");
         }
         Assert.True(!ArmorParts.IsChainRings(ItemIds.LegArmor) && !ArmorParts.IsChainRings(ItemIds.SewingKit), "Nachbarn sind keine Ringe");
@@ -194,8 +224,11 @@ public static class ArmorContentTests
         Assert.True(rows.Contains("Bauart|Platte") && rows.Contains("Schicht|Außen") && rows.Contains("Braucht darunter|Polster und Kette")
                     && rows.Any(l => l.StartsWith("Bremst um|", StringComparison.Ordinal)), string.Join(", ", rows));
         rows = Rows(ArmorSpot.Chest, ArmorForm.Scale, ArmorStuff.Iron);
-        Assert.True(rows.Contains("Bauart|Schuppen") && rows.Contains("Braucht darunter|Polster")
+        Assert.True(rows.Contains("Bauart|Schuppen") && rows.Contains("Braucht darunter|Polster und Kette")
                     && rows.Contains($"Flicken mit|{Name(ArmorParts.Platelets(Metal.Iron))}"), string.Join(", ", rows));
+        foreach (var (spot, form) in new[] { (ArmorSpot.Knees, ArmorForm.Scale), (ArmorSpot.Shoulders, ArmorForm.Plate), (ArmorSpot.Chest, ArmorForm.Lamellar), (ArmorSpot.Chest, ArmorForm.Brigandine) })
+            Assert.True(Rows(spot, form, ArmorStuff.Iron).Contains("Braucht darunter|Polster"), $"{ArmorParts.PartName(spot, form)}: nur das Polster");
+        Assert.True(ItemCatalog.Source(ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Chain, ArmorStuff.Iron)).Contains("Platte und Schuppen"), "die Kette sagt, was auf ihr hält");
         rows = Rows(ArmorSpot.Crest, ArmorForm.Crest, ArmorStuff.Bone);
         Assert.True(rows.Contains("Braucht darunter|einen Helm") && !rows.Any(l => l.StartsWith("Haltbarkeit|", StringComparison.Ordinal)
                     || l.StartsWith("Flicken", StringComparison.Ordinal) || l.StartsWith("Schutz", StringComparison.Ordinal)), string.Join(", ", rows));
@@ -221,7 +254,9 @@ public static class ArmorContentTests
                         && line.Contains($"|{ArmorParts.LoadOf(form) * 100:0} %|")
                         && line.Contains($"{ArmorParts.Protection(form, ArmorStuff.Steel) * 100:0} %|"), line);
         var mixes = tables.Single(t => t.Lines[0].Contains("Schuppen: Plättchen")).Lines;
-        Assert.True(mixes.Contains("Brust|8 + 1|8 + 8|4 + 4"), string.Join(", ", mixes));
+        Assert.True(mixes.Contains("Brust|12 + 1 Leinen|20 + 1 Rohfell|4 + 8 Leder") && mixes.Contains("Barren|12|19|26"), string.Join(", ", mixes));
+        var costs = tables.Single(t => t.Lines[0].Contains("Kette: Bund")).Lines;
+        Assert.True(costs.Contains("Kopf|3|3|3 + 2 Leder") && costs.Contains("Voller Satz|19|20 + 22 Leder|16 + 2 Leder") && costs.Contains("Barren|–|40|32"), string.Join(", ", costs));
     }
 
     [Test]

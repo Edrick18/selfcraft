@@ -20,15 +20,37 @@ public static partial class Lexicon
                 "Manche Felder brauchen mehr als ein Stück; das Rezept zeigt die Zahl.",
                 "Klick auf das Ergebnis: einmal herstellen. Umschalt + Klick: so oft, wie es geht (höchstens 64).",
                 "Werkzeuge im Raster (etwa Messer oder Beil) werden nicht verbraucht, nutzen sich aber je Herstellung um einen Punkt ab.",
-                "Bretter behalten die Holzart des ersten Stamms.",
+                $"Eine Säge zerlegt Bretterblöcke, Treppen und Halbblöcke wieder in Bretter. {Boards.PerBlock} gleiche Bretter im Quadrat sind ein Bretterblock.",
                 "Schließt du das Inventar, kommt alles aus dem Raster ins Gepäck zurück."),
             P.Heading("Rezepte nachschlagen"),
             P.List(
                 "Rechts im Inventar steht die Liste aller Gegenstände mit Suchfeld.",
                 "Linksklick zeigt, wie man etwas herstellt. Rechtsklick zeigt, wofür man es braucht. Mit dem Mausrad blätterst du.",
                 "„Ins Raster legen“ holt die Zutaten hinein. Was fehlt, ist rot. An einem Lagerbrett nimmt der Knopf aus dem Lager. Solange ein Block geöffnet ist, geht er nicht."),
+            P.Heading("Stämme hinlegen, spalten, sägen und schälen"),
+            P.List(
+                "Rechtsklick auf den Boden stellt einen Stamm aufrecht hin. Mit Umschalt legst du ihn hin, längs zu deiner Blickrichtung. An eine Wand gesetzt ragt er waagerecht heraus.",
+                "Feuerholz: Beil in die Hand, auf den Stamm sehen und die rechte Taste halten. Jeder Hieb gibt ein Scheit, der Stamm wird dabei kleiner.",
+                $"Ein Stamm gibt {LogWork.Firewood(BlockIds.Log)} Scheite; Kapok, Purpurherz und Ebenholz geben {LogWork.Firewood(BlockIds.KapokLog)}. Das kostet das Beil einen Punkt Haltbarkeit je Stamm. Besseres Werkzeug spaltet schneller.",
+                $"Bretter: genauso mit einer Säge. Sie schneidet ein Brett nach dem anderen ab, {Boards.PerLog} aus jedem Stamm, in der Farbe seines Holzes. Eine Handsäge gibt es ab der Kupferzeit.",
+                $"Rinde: mit einem Messer, nur bei Eiche und Akazie. Nach {LogWork.PeelSeconds:0} Sekunden liegen {Tanning.BarkPerLog} Stück Rinde da, und der Stamm bleibt geschält liegen. Er gibt danach noch genauso viel Feuerholz oder Bretter.",
+                "Halte die Taste und schwenk zum nächsten Stamm. Hörst du mittendrin auf, bleibt der Rest liegen. Baust du ihn ab, bekommst du, was noch in ihm steckt.",
+                "Über dem Stamm muss frei sein. Ein aufrechter Stamm, der auf oder neben einem anderen steht, gehört zu einem Bau und bleibt heil.",
+                "Umgestürzte Stämme im Wald lassen sich genauso bearbeiten, wo sie liegen. Einen gewachsenen Baum musst du erst fällen."),
+            P.Heading("Am Boden bearbeiten"),
+            P.List(
+                "Manches machst du nicht im Raster, sondern dort, wo es liegt. Leg das Stück mit Umschalt und Rechtsklick auf den Boden oder einen Tisch, nimm das Werkzeug und halte die rechte Maustaste.",
+                "Am Stück selbst siehst du, wie weit es ist. Das Ergebnis liegt an derselben Stelle, Brocken springen daneben. Liegt noch etwas da, geht es von selbst damit weiter.",
+                $"Waben presst du über einem Holzeimer aus: Eimer auf den Boden stellen, mindestens {CombPress.Combs} Waben in die Hand und die rechte Taste halten. Sie geben einen Liter Honig, das Wachs bleibt dir."),
+            P.Table(
+                "Was|in der Hand|Ergebnis",
+                "Erzklumpen, Erzkristall (auf Stein, Mauerwerk oder Metall)|Hammer, Klöpfel oder Schlägel|Brocken",
+                "Fisch|Messer|Filets und Gräten",
+                $"Brotlaib|Messer|{Baking.SlicesPerLoaf} Scheiben",
+                $"Leinen|{GroundWork.For(ItemIds.Linen)!.HeldCount} Quark, dazu {GroundWork.For(ItemIds.Linen)!.AddedCount} Salz im Gepäck|{GroundWork.For(ItemIds.Linen)!.Output.Count} Laibe frischer Käse, das Leinen bleibt",
+                $"{ItemRegistry.Get(ItemIds.SoakedHide).Name}|Messer|{ItemRegistry.Get(ItemIds.ScrapedHide).Name}"),
             P.Heading("Einige Grundrezepte"),
-            P.Recipes(ItemIds.Cordage, ItemIds.Firewood, ItemIds.FireDrill, BlockIds.Planks, ItemIds.Linen),
+            P.Recipes(ItemIds.Cordage, ItemIds.Firewood, ItemIds.FireDrill, Boards.SawOf(Metal.Copper), ItemIds.Board0, BlockIds.Planks, ItemIds.Linen),
             P.Heading("Abbauen mit dem richtigen Werkzeug"),
             P.Table(
                 "Material|Werkzeug",
@@ -49,7 +71,7 @@ public static partial class Lexicon
                 "Das Laub verschwindet gleich danach und gibt Stöcke und Samen, als hättest du es abgebaut.",
                 "Das Handbeil schlägt einen einzelnen Stamm heraus, der Baum bleibt stehen. Selbst gesetzte Stämme fallen nie mit."),
             P.See("guide:werkzeuge", "guide:klopfen", "guide:erze", "guide:amboss", "guide:lager"),
-        ], [ItemIds.Cordage, ItemIds.FlaxFibers, ItemIds.Linen, BlockIds.Planks]);
+        ], [ItemIds.Cordage, ItemIds.FlaxFibers, ItemIds.Linen, BlockIds.Planks, .. Boards.All]);
 
         var metals = ToolMaterials.All.Select(m => m.Metal).ToList();
         var metalRows = new List<string> { "Werkstoff|Spitzhacke hält|Tempo|Schaden Schwert" };
@@ -133,11 +155,12 @@ public static partial class Lexicon
                 "Das Werkstück bleibt liegen, bis du weitermachst. Fertiges landet im Gepäck."),
             P.Heading("Feuerstein und Stein klopfen"),
             P.List(
-                "Die Vorlage kostet das Material sofort beim Wählen.",
-                "Mit der linken Taste Würfel abschlagen; gedrückt halten wiederholt den Schlag.",
-                "Die hellen Würfel müssen weg, die dunklen sind die Vorlage.",
-                "Triffst du einen dunklen Würfel, zerspringt der Stein und das Material ist verloren.",
-                "F am Stein wechselt zwischen „von Hand“ und „von selbst“. Von selbst hältst du nur die linke Taste gedrückt: Jeder Schlag sitzt, es geht aber ruhig voran.",
+                "Du brauchst zwei Steine: Einer liegt am Boden und wird beim Wählen verbraucht, mit dem zweiten in der Hand schlägst du. Er bleibt ganz.",
+                "Welcher Stein in der Hand liegt, ist egal: Feuerstein und Steinbrocken schlagen beide.",
+                "Halte die linke Taste gedrückt, das schlägt Würfel für Würfel ab. Ist unter dem Fadenkreuz nichts mehr zu tun, trifft der Schlag von selbst die nächste Stelle.",
+                "Orange heißt: muss weg. Der helle Umriss zeigt die Form, die übrig bleibt. Ihr geschieht nichts, verhauen kannst du nichts.",
+                "Schlag am Umriss entlang. Was nicht mehr an der Form hängt, fällt von selbst ab, so sparst du viele Schläge.",
+                "F am Stein wechselt zwischen „von Hand“ und „von selbst“. Von selbst sitzt jeder Schlag, gleich wohin du am Stein schaust, es geht aber ruhig voran. Selbst zielen ist schneller.",
                 "Welche Art gewählt ist, steht oben beim Anschauen. Das Spiel merkt sie sich."),
             P.Table([.. knapRows]),
             P.Heading("Ton formen"),
@@ -165,7 +188,7 @@ public static partial class Lexicon
                 .Where(id => ItemRegistry.Tool(id) is null && Hunting.ProjectileOf(id) is null && !ItemRegistry.Get(id).Key.Contains("arrowhead")),
         ]);
 
-        string chiselStuff = string.Join(", ", Chiseled.Materials.Except(Masonry.Pairs).Where(m => !Rocks.Pairs.Contains(m) || Rocks.Is(m)).Select(m => ItemRegistry.Get(m).Name)) + ", Quadermauern, polierter Stein und Kalkputz jeder Art";
+        string chiselStuff = string.Join(", ", Chiseled.Materials.Except(Masonry.Pairs).Except(LaidLogs.Blocks).Where(m => !Rocks.Pairs.Contains(m) || Rocks.Is(m)).Select(m => ItemRegistry.Get(m).Name)) + ", Quadermauern, polierter Stein und Kalkputz jeder Art";
 
         yield return new LexiconPage("guide:meisseln", Craft, "Meißeln",
         [
@@ -209,10 +232,10 @@ public static partial class Lexicon
             P.Text("Lehmziegel bröckeln beim Abbauen: im Mittel kommen nur etwa 85 von 100 zurück. Am billigsten baust du mit festgedrückter Erde (siehe Bauen mit Erde)."),
             P.Heading("Mörtel und Ziegelmauern"),
             P.List(
-                "Kalkstein, Kreide oder Marmor in der Mühle zu Kalk mahlen (von Hand oder mit Kraft).",
-                "Kalk in der Feuerstelle brennen: 2 Kalk geben 1 Branntkalk. Dafür braucht es 825 °C, also Holzkohle, Koks oder eine Kohle aus dem Berg.",
-                "Branntkalk in das Feld „Zutat“ eines Fasses mit Wasser: 4 je Liter geben 1 Liter Löschkalk.",
-                "Dann Sand hinein: 4 Sand je Liter Löschkalk geben 8 Mörtel.",
+                $"Kalkstein, Kreide oder Marmor in der Mühle zu Kalk mahlen (von Hand oder mit Kraft): {Mechanics.LimePerBlock} je Block.",
+                "Kalk in der Feuerstelle brennen: 2 Kalk geben 1 Branntkalk. Dafür braucht es 825 °C, also Torf, Holzkohle, Koks oder eine Kohle aus dem Berg.",
+                "Branntkalk in das Feld „Zutat“ eines Fasses mit Wasser: 1 je Liter gibt 1 Liter Löschkalk.",
+                "Dann Sand hinein: 1 Sand je Liter Löschkalk gibt 4 Mörtel.",
                 "Ziegel und Feuerziegel formst du aus Ton und brennst sie in der Brenngrube.",
                 "Schlackenstein gießt du aus der Schlacke des Hochofens; er mauert sich wie Ziegel und lässt sich meißeln."),
             P.Recipes(BlockIds.BrickWall, BlockIds.FireBrickWall, BlockIds.SlagBrick),
@@ -247,40 +270,54 @@ public static partial class Lexicon
         ]);
 
         // ---------------- Leder gerben ----------------
-        var brew = Barrels.For(ItemIds.WaterLiquid, ItemIds.OakSeed)!;
-        var tanning = Barrels.For(ItemIds.TanLiquid, ItemIds.Hide)!;
         var tanSpots = Enum.GetValues<ArmorSpot>().Where(s => !ArmorParts.OnHelm(s));
-        int setLeather = tanSpots.Sum(Tanning.LeatherFor), setLiters = (setLeather + Tanning.HidesPerLiter - 1) / Tanning.HidesPerLiter;
+        int setLeather = tanSpots.Sum(Tanning.LeatherFor), setLiters = setLeather * Tanning.LitersPerHide;
+        const double hideDays = (Tanning.LimeHours + Tanning.WeakHours + Tanning.StrongHours) / 24;
+        string Bath(ushort liquid) => $"{Tanning.LitersPerHide} l {Barrels.LiquidName(liquid)}";
+        static string NameOf(ushort id) => ItemRegistry.Get(id).Name;
+        static string Lasts(double hours) => hours < 24 ? $"{hours:0} Stunden" : hours == 24 ? "1 Tag" : $"{hours / 24:0.#} Tage";
         var tanRows = new[]
         {
-            "Schritt|Flüssigkeit im Fass|Zutat je Liter|Ergebnis je Liter",
-            $"Gerbbrühe ansetzen|{Barrels.LiquidName(brew.Liquid)}|{brew.ItemsPerLiter} {ItemRegistry.Get(brew.Item).Name}|{brew.OutPerLiter} l {Barrels.LiquidName(brew.OutLiquid)}",
-            $"Rohfell gerben|{Barrels.LiquidName(tanning.Liquid)}|{tanning.ItemsPerLiter} {ItemRegistry.Get(tanning.Item).Name}|{tanning.OutPerLiter} {ItemRegistry.Get(tanning.OutItem).Name}",
+            "Schritt|Je Haut|Dauer|Ergebnis",
+            $"Einweichen (Fass)|{Bath(ItemIds.LimeWater)}|{Lasts(Tanning.LimeHours)}|{NameOf(ItemIds.SoakedHide)}",
+            $"Schaben (Boden)|Messer|{Tanning.ScrapeSeconds:0} Sekunden|{NameOf(ItemIds.ScrapedHide)}",
+            $"Angerben (Fass)|{Bath(ItemIds.WeakTan)}|{Lasts(Tanning.WeakHours)}|{NameOf(ItemIds.TannedHide)}",
+            $"Ausgerben (Fass)|{Bath(ItemIds.TanLiquid)}|{Lasts(Tanning.StrongHours)}|{NameOf(ItemIds.Leather)}",
         };
 
         yield return new LexiconPage("guide:gerben", Craft, "Leder gerben",
         [
-            P.Text("Rohfell ist noch kein Leder: Es ist weich und fault. Gegerbt wird im Fass, in zwei Schritten, die beide sofort geschehen. Aus dem Leder werden die Lederteile der Rüstung."),
-            P.Heading("Schritt 1: Gerbbrühe ansetzen"),
+            P.Text($"Rohfell ist noch kein Leder. Erst müssen die Haare herunter, dann zieht der Gerbstoff aus Eichenrinde in die Haut. Das dauert gut {hideDays:0} Spieltage. Die Fässer arbeiten auch, wenn du weg bist oder schläfst."),
+            P.Table(tanRows),
+            P.Heading("Schritt 1: Einweichen"),
+            P.List(
+                $"Kalkwasser: Löschkalk und gleich viel Wasser. Gieß einen Eimer Löschkalk in ein Fass mit höchstens {Barrels.BucketLiters} Litern Wasser, oder umgekehrt. Es muss für alles im Fass reichen. Für ein volles Fass mischst du ein paarmal und gießt um.",
+                $"Leg Rohfell hinein, {Tanning.LitersPerHide} Liter je Stück. Der Kalk löst die Haare.",
+                "Rohfell gibt es beim Ausnehmen von Kadavern."),
+            P.Heading("Schritt 2: Schaben"),
+            P.List("Leg die eingeweichte Haut auf den Boden, nimm ein Messer und halte die rechte Maustaste. Haare und Fett gehen ab."),
+            P.Heading("Schritt 3: Gerbbrühe ansetzen"),
             P.List(
                 $"Ein Fass aufstellen und mit dem Holzeimer Wasser hineingießen (ein Eimer fasst {Barrels.BucketLiters} Liter, das Fass {Barrels.Liters}).",
-                $"Eichensamen (die Eicheln) ins Feld „Zutat“ legen: {brew.ItemsPerLiter} je Liter. Sie müssen für das ganze Wasser im Fass reichen, sonst geschieht nichts. Dann wird alles Wasser auf einmal zu Gerbbrühe.",
-                "Eichensamen fallen selten aus dem Laub, beim verzweigten Laub etwas öfter. Wer viel gerben will, setzt die Brühe am besten auf Vorrat an."),
-            P.Heading("Schritt 2: Rohfell gerben"),
+                $"Eichenrinde ins Feld „Zutat“: ein Stück je {Tanning.LitersPerBark} Liter. Leg einen Eichen- oder Akazienstamm hin, nimm ein Messer und halte die rechte Maustaste: Er gibt {Tanning.BarkPerLog} Stück und bleibt geschält liegen. Eichensamen (Eicheln) gehen auch, {Tanning.AcornsPerLiter} je Liter; sie fallen selten aus dem Laub.",
+                $"Es muss für das ganze Wasser reichen. Nach {Lasts(Tanning.BrewHours)} ist es schwache Gerbbrühe.",
+                $"Starke Brühe: in die schwache noch einmal so viel Rinde oder Eicheln, wieder {Lasts(Tanning.BrewHours)}.",
+                "Setz die Brühe an, solange die Häute im Kalk liegen, dann wartest du nur einmal."),
+            P.Heading("Schritt 4: Gerben"),
             P.List(
-                $"Rohfell ins Feld „Zutat“ des Fasses mit Gerbbrühe legen: {tanning.ItemsPerLiter} je Liter. Das Leder liegt sofort im Feld „Fertig“, die Brühe ist verbraucht.",
-                "Was von der Brühe übrig bleibt, schöpft man mit dem leeren Holzeimer heraus (Eimer mit Gerbbrühe) und gießt es in ein anderes Fass.",
-                "Rohfell gibt es beim Ausnehmen von Kadavern."),
-            P.Table(tanRows),
-            P.Text($"Für einen vollen Satz Lederrüstung ({setLeather} Leder) braucht man so {setLiters} Liter Gerbbrühe: {setLiters * brew.ItemsPerLiter} Eichensamen und {setLeather * tanning.ItemsPerLiter / tanning.OutPerLiter} Rohfelle, dazu Zwirn."),
-            P.Recipes(ItemIds.Leather),
+                $"Geschabte Häute zuerst in die schwache Brühe, danach in die starke, je {Tanning.LitersPerHide} Liter. Käme die Haut gleich in die starke, ginge sie außen zu und bliebe innen roh.",
+                "Übrige Brühe schöpfst du mit dem leeren Holzeimer heraus und gießt sie in ein anderes Fass.",
+                $"Ein Fass nimmt {Barrels.Liters / Tanning.LitersPerHide} Häute auf einmal."),
+            P.Text($"Ein voller Satz Lederrüstung ({setLeather} Leder) braucht {setLeather} Rohfelle, {setLiters} Liter von jedem Bad, zusammen {3 * ((setLiters + Tanning.LitersPerBark - 1) / Tanning.LitersPerBark)} Stück Rinde oder {3 * setLiters * Tanning.AcornsPerLiter} Eicheln, dazu Zwirn."),
+            P.Recipes(ItemIds.OakBark, ItemIds.SoakedHide, ItemIds.ScrapedHide, ItemIds.TannedHide, ItemIds.Leather),
             P.Heading("Was man mit Leder macht"),
             P.List(
                 "Lederteile: die einfachste äußere Bauart der Rüstung, ganz ohne Metall (siehe Rüstung bauen).",
-                "Lederteile flickt man am Rüstungsständer mit Leder."),
+                "Lederteile flickt man am Rüstungsständer mit Leder.",
+                "Auch Kette, Brigantine, Platten- und Schuppenhelm sowie die besseren Taschen brauchen Leder."),
             P.See("guide:ruestung", "guide:kadaver", "guide:schaden", "guide:herstellen", "guide:bauen"),
         ],
-        [ItemIds.Leather]);
+        [ItemIds.Leather, .. Tanning.BodyIds]);
 
         // ---------------- Rüstungs-Baukasten ----------------
         var spots = Enum.GetValues<ArmorSpot>().Where(s => !ArmorParts.OnHelm(s)).ToArray();
@@ -295,18 +332,10 @@ public static partial class Lexicon
             var r = Recipes.All.First(x => x.Output.Id == part);
             return Enumerable.Range(0, r.Inputs.Length).Where(i => r.Inputs[i] == item).Sum(r.Amount);
         }
-        // was außer dem Zwirn ins Raster muss
-        static int Needs(ushort part)
-        {
-            var r = Recipes.All.First(x => x.Output.Id == part);
-            return Enumerable.Range(0, r.Inputs.Length).Where(i => r.Inputs[i] != ItemIds.Cordage).Sum(r.Amount);
-        }
-        // „Plättchen + zweite Zutat“ eines Kupferteils
-        static string Mix(ArmorSpot s, ArmorForm form, ushort other)
-        {
-            ushort part = ArmorParts.Id(s, form, ArmorStuff.Copper);
-            return $"{Of(part, ArmorParts.Platelets(Metal.Copper))} + {Of(part, other)}";
-        }
+        // „5 + 8 Leder“: erst der Hauptstoff, dann was außer Zwirn noch dazugehört, für ein Teil oder den ganzen Satz
+        static string Goods(ushort main, params ushort[] parts) => string.Join(" + ", parts
+            .SelectMany(p => Recipes.All.First(x => x.Output.Id == p).Inputs).Where(i => i != main && i != ItemIds.Cordage).Distinct()
+            .Select(i => $"{parts.Sum(p => Of(p, i))} {ItemRegistry.Get(i).Name}").Prepend($"{parts.Sum(p => Of(p, main))}"));
 
         var spotRows = spots.Select(s => $"{ArmorParts.SpotName(s)}|{ArmorRules.SlotName((int)ArmorParts.Zone(s))}|{ArmorParts.Coverage(s) * 100:0} %")
             .Prepend("Stelle|Zone|Anteil an der Zone").ToArray();
@@ -322,16 +351,31 @@ public static partial class Lexicon
         var outerRows = ArmorParts.OuterForms.Select(form =>
         {
             string guard = string.Join(" / ", ArmorParts.Metals_.Select(m => $"{ArmorParts.Protection(form, ArmorParts.StuffOf(m)) * 100:0}"));
-            string under = form == ArmorForm.Plate ? "Polster und Kette (Schultern, Knie: Polster)" : "Polster";
+            string under = ArmorParts.OverMail(form, ArmorSpot.Chest) ? "Polster und Kette (Schultern, Knie: Polster)" : "Polster";
             return $"{ArmorParts.FormName(form)}|{guard} %|{ArmorParts.LoadOf(form) * 100:0} %|"
                 + $"{ArmorParts.Durability(form, iron) * 100 / ArmorParts.Durability(ArmorForm.Plate, iron)} %|{under}";
         }).Prepend($"Bauart|Schutz ({string.Join(" / ", ArmorParts.Metals_.Select(MetalData.Name))})|bremst|Haltbarkeit (Platte 100 %)|braucht darunter").ToArray();
 
-        var costRows = spots.Select(s => $"{ArmorParts.SpotName(s)}|{Needs(Linen(s))}|{Needs(CopperMail(s))}|{Needs(CopperPlates(s))}")
-            .Prepend("Stelle|Polster: Leinen oder Rohfell|Kette: Bund Ringe|Platte: Bleche").ToArray();
-        var plateletRows = spots.Select(s => $"{ArmorParts.SpotName(s)}|{Mix(s, ArmorForm.Scale, ItemIds.Linen)}|"
-                + $"{Mix(s, ArmorForm.Lamellar, ItemIds.Cordage)}|{Mix(s, ArmorForm.Brigandine, ItemIds.Linen)}")
-            .Prepend("Stelle|Schuppen: Plättchen + Leinen|Lamellen: Plättchen + Zwirn|Brigantine: Plättchen + Leinen").ToArray();
+        // Kosten je Stelle und für den ganzen Satz, mit Kupfer; die letzte Zeile rechnet in Barren
+        ushort ring = ArmorParts.ChainRings(Metal.Copper), sheet = Forging.Plate(Metal.Copper), platelet = ArmorParts.Platelets(Metal.Copper);
+        int sheetIngots = Forging.All.First(r => r.Output.Id == sheet).Ingots;
+        ushort[] mail = [.. spots.Select(CopperMail)], plates = [.. spots.Select(CopperPlates)], padding = [.. spots.Select(Linen)];
+        ushort[] scales = Copper(spots, ArmorForm.Scale), lamellae = Copper(spots, ArmorForm.Lamellar), coat = Copper(spots, ArmorForm.Brigandine);
+        static int All(ushort item, ushort[] parts) => parts.Sum(p => Of(p, item));
+        string[] costRows =
+        [
+            "Stelle|Polster: Leinen|Kette: Bund Ringe|Platte: Bleche",
+            .. spots.Select((s, i) => $"{ArmorParts.SpotName(s)}|{Goods(ItemIds.Linen, padding[i])}|{Goods(ring, mail[i])}|{Goods(sheet, plates[i])}"),
+            $"Voller Satz|{Goods(ItemIds.Linen, padding)}|{Goods(ring, mail)}|{Goods(sheet, plates)}",
+            $"Barren|–|{All(ring, mail) * Forging.IngotsPerChainRings}|{All(sheet, plates) * sheetIngots}",
+        ];
+        string[] plateletRows =
+        [
+            "Stelle|Schuppen: Plättchen|Lamellen: Plättchen|Brigantine: Bleche",
+            .. spots.Select((s, i) => $"{ArmorParts.SpotName(s)}|{Goods(platelet, scales[i])}|{Goods(platelet, lamellae[i])}|{Goods(sheet, coat[i])}"),
+            $"Voller Satz|{Goods(platelet, scales)}|{Goods(platelet, lamellae)}|{Goods(sheet, coat)}",
+            $"Barren|{All(platelet, scales) / Forging.PlateletsPerIngot}|{All(platelet, lamellae) / Forging.PlateletsPerIngot}|{All(sheet, coat) * sheetIngots}",
+        ];
         // Leder: Kosten je Stelle (aus den Rezepten) und die Werte der Bauart
         var leatherRows = spots.Select(s => $"{ArmorParts.SpotName(s)}|{Of(LeatherPart(s), ItemIds.Leather)}|{Of(LeatherPart(s), ItemIds.Cordage)}")
             .Prepend("Stelle|Leder|Zwirn").Append($"Voller Satz|{spots.Sum(s => Of(LeatherPart(s), ItemIds.Leather))}|{spots.Sum(s => Of(LeatherPart(s), ItemIds.Cordage))}").ToArray();
@@ -366,11 +410,11 @@ public static partial class Lexicon
             P.Table(outerRows),
             P.List(
                 "Platte schützt am meisten und bremst am meisten. Außer an Schultern und Knien braucht sie die Kette darunter.",
-                "Schuppen brauchen kaum Stoff (ein Leinen, keinen Zwirn) und halten am längsten, wiegen aber viel.",
-                "Lamellen liegen in der Mitte: Plättchen, mit viel Flachszwirn verschnürt, nach der Platte der beste Schutz bei mittlerem Gewicht.",
-                "Brigantine ist Leinen über Plättchen: am leichtesten und mit dem wenigsten Metall, schützt und hält aber am wenigsten."),
+                "Schuppen brauchen selbst das wenigste Metall und halten am längsten, wiegen aber viel. Sie liegen wie die Platte über der Kette.",
+                "Lamellen liegen in der Mitte: Plättchen, mit Riemen aus Rohfell verschnürt, nach der Platte der beste Schutz bei mittlerem Gewicht.",
+                "Brigantine ist Blech zwischen zwei Lagen Leder: am leichtesten, schützt und hält aber am wenigsten."),
             P.Heading("Leder"),
-            P.Text($"Leder ist die einfachste äußere Bauart: kein Metall, nur gegerbtes Leder (siehe Leder gerben) und Zwirn. Es liegt wie Schuppen und Brigantine auf dem Polster und braucht keine Kette. Ein voller Satz schützt {ArmorParts.Protection(ArmorForm.Leather, ArmorStuff.Leather) * 100:0} % (weniger als jedes Metall), bremst nur {ArmorParts.LoadOf(ArmorForm.Leather) * 100:0} % (am wenigsten aller Bauarten) und hält {WearRules.Lasts(ArmorParts.Durability(ArmorForm.Leather, ArmorStuff.Leather))} Treffer. Am schwächsten ist es gegen {leatherWeak}."),
+            P.Text($"Leder ist die einfachste äußere Bauart: kein Metall, nur gegerbtes Leder (siehe Leder gerben) und Zwirn. Es liegt wie Lamellen und Brigantine auf dem Polster und braucht keine Kette. Ein voller Satz schützt {ArmorParts.Protection(ArmorForm.Leather, ArmorStuff.Leather) * 100:0} % (weniger als jedes Metall), bremst nur {ArmorParts.LoadOf(ArmorForm.Leather) * 100:0} % (am wenigsten aller Bauarten) und hält {WearRules.Lasts(ArmorParts.Durability(ArmorForm.Leather, ArmorStuff.Leather))} Treffer. Am schwächsten ist es gegen {leatherWeak}."),
             P.Table(leatherRows),
             P.Heading("Wogegen eine Bauart hält"),
             P.Text("Jede Bauart hält Hieb, Stich und Wucht verschieden gut aus (siehe Schadensarten). Die Zahlen sind Prozent des Durchschnitts der Bauart: über 100 % hält sie die Art besser aus, darunter schlechter. Der Durchschnitt der drei ist immer genau 100 %, der Schutz aus den Tabellen oben gilt also im Mittel; es verschiebt sich nur, wogegen er gilt."),
@@ -383,15 +427,16 @@ public static partial class Lexicon
                 "Helmzier (Leinen, Fell oder Knochen): reiner Schmuck, schützt nicht, wiegt nichts und nutzt sich nicht ab."),
             P.Heading("Teile herstellen"),
             P.List(
-                "Polster und Platten: im Raster zwei Felder Flachszwirn (Bänder und Riemen) und ein Feld mit Leinen, Rohfell oder Blechen. Wie die drei Felder liegen, sagt die Stelle, bei Polster und Platte gleich.",
-                "Kettenteile: nur Kettenringe, in jedes Feld ein Bund, in der Form des Teils.",
-                "Schuppen, Lamellen und Brigantine liegen im Raster wie Polster und Platte der Stelle, nur mit anderem Inhalt. Schuppen: ins einzelne Feld (dort, wo sonst Stoff oder Blech liegt) Leinen, in die beiden anderen Plättchen. Lamellen: ins einzelne Feld Plättchen, in die beiden anderen Flachszwirn. Brigantine: ins einzelne Feld Plättchen, in die beiden anderen Leinen.",
+                "Rüstung ist teuer. Fang mit einem Teil an, statt auf den ganzen Satz zu sparen: Jede Stelle schützt für sich.",
+                "Polster und Platten: im Raster zwei Felder Flachszwirn (Bänder und Riemen) und ein Feld mit Leinen, Rohfell oder Blechen. Wie die drei Felder liegen, sagt die Stelle, bei Polster und Platte gleich. Der Plattenhelm hat statt des einen Zwirns ein Lederfutter.",
+                "Kettenteile: Kettenringe, in jedes Feld ein Bund, in der Form des Teils. In ein Feld kommt Leder als Unterlage, nur der Kettenhelm braucht keines.",
+                "Schuppen, Lamellen und Brigantine liegen im Raster wie Polster und Platte der Stelle, nur mit anderem Inhalt. Schuppen: ins einzelne Feld (dort, wo sonst Stoff oder Blech liegt) Leinen, am Helm Leder, in die beiden anderen Plättchen. Lamellen: ins einzelne Feld Rohfell, in die beiden anderen Plättchen. Brigantine: ins einzelne Feld Bleche, in die beiden anderen Leder.",
                 "Leder: wie Polster und Platte der Stelle, ins einzelne Feld das Leder (die Menge steht in der Tabelle bei Leder), in die beiden anderen je ein Zwirn.",
                 "Visier: ein Blech über Flachszwirn. Helmzier: zwei Leinen, Rohfell oder Knochen in einem Feld, darunter zwei Felder Flachszwirn.",
-                $"Kettenringe und Metallplättchen schmiedet man am Amboss, ein Barren gibt {Forging.ChainRingsPerIngot} Bund Ringe oder {Forging.PlateletsPerIngot} Bund Plättchen. Bleche brauchen zwei Barren. Alle drei schlägt auch das Hammerwerk."),
+                $"Kettenringe und Metallplättchen schmiedet man am Amboss, ein Bund Ringe und ein Blech brauchen je {Forging.IngotsPerChainRings} Barren, ein Barren gibt {Forging.PlateletsPerIngot} Bund Plättchen. Alle drei schlägt auch das Hammerwerk."),
             P.Table(costRows),
             P.Table(plateletRows),
-            P.Text("Die Zahlen sind die Mengen für das ganze Rezept, auf die Felder verteilt wie oben beschrieben."),
+            P.Text($"Die Zahlen sind die Mengen für das ganze Rezept, auf die Felder verteilt wie oben beschrieben, ohne den Zwirn. Ein Rohfell ist nur eine kleine Haut: Aus Rohfell braucht ein Polster {Recipes.PeltsPerLinen}-mal so viele Stücke wie aus Leinen."),
             P.Recipes([.. ArmorParts.Metals_.Select(ArmorParts.ChainRings), .. ArmorParts.Metals_.Select(ArmorParts.Platelets)]),
             P.Text("Die Rezepte, hier mit Leinen und Kupfer; Fell und die anderen Metalle gehen genauso."),
             P.Recipes([.. spots.Select(Linen)]),
@@ -414,7 +459,7 @@ public static partial class Lexicon
             P.Heading("Flicken"),
             P.List(
                 "Der Knopf „Flicken“ im Fenster des Ständers bessert die abgenutzten Teile aus, die darauf stecken. Dafür braucht man Nähzeug und im Inventar das Material des Teils.",
-                "Polster: Leinen oder Rohfell. Kette: Kettenringe. Platte und Visier: Bleche. Schuppen, Lamellen und Brigantine: Plättchen. Leder: Leder. Bei Metallteilen immer vom selben Metall.",
+                "Polster: Leinen oder Rohfell. Kette: Kettenringe. Platte, Brigantine und Visier: Bleche. Schuppen und Lamellen: Plättchen. Leder: Leder. Bei Metallteilen immer vom selben Metall.",
                 "Jedes Stück Material gibt die halbe Haltbarkeit des Teils zurück; auch kaputte Teile werden so wieder ganz."),
             P.Heading("Schutz und Verschleiß"),
             P.List(

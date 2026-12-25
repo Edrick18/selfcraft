@@ -160,13 +160,14 @@ public partial class GameSession : Node3D
         _audio = new SoundPlayer(_renderer);
         AddChild(_audio);
         _player.Audio = _audio;
-        _ambient = new Ambient(_audio) { Listener = () => _player.WorldPosition };
+        _ambient = new Ambient(_audio) { Listener = () => _player.WorldPosition, Turning = at => _rotors.SpeedAt(at) };
         _ambient.Sources.Add(() => _rotors.Running.Select(m => (Sounds.Machine(m.Id), m.Pos.Center, 1f)));
         _ambient.Sources.Add(() => _fires.Burning.Select(f => (Sounds.Machine(f.Id), f.Pos.Center, 1f))); // die Dampfmaschine
         _ambient.Sources.Add(() => _fires.Burning.Select(f => (Sounds.Spot(f.Id), f.Pos.Center, 1f)));
         _ambient.Sources.Add(() => Sounds.Hums(_client.World, _player.WorldPosition.ToBlockPos()).Select(at => (Sound.LoopHum, at, 1f)));
         _ambient.Sources.Add(() => _sprinklers.Places.Select(p => (Sound.LoopSpray, p.Center, 1f)));
         _ambient.Sources.Add(() => _estate.Sounding);
+        _ambient.Sources.Add(() => BoilingPots());
         AddChild(_ambient);
         ConnectWorks(); // GameSession.Works.cs
         ConnectSteam(); // GameSession.SteamWorks.cs
@@ -183,13 +184,16 @@ public partial class GameSession : Node3D
         _watch.Add(FireRenderer.Wants, _fires.Refresh);
         _creatures = new Creatures(_audio, _client) { Listener = () => _player.WorldPosition, Night = () => _sky.Daylight < 0.35f };
         AddChild(_creatures);
-        _others.Stepped += at =>
+        _entities.Stepped += _creatures.Stepped;
+        _others.Stepped += (at, armor, gain, pitch) =>
         {
             var (ground, rustle) = Sounds.Underfoot(_client.World, at);
-            _audio.Play(Sounds.Step(ground), at);
-            if (rustle) _audio.Play(Sound.StepLeaves, at, 0.6f);
+            _audio.Play(Sounds.Step(ground), at, gain, pitch);
+            if (rustle) _audio.Play(Sound.StepLeaves, at, 0.6f * gain, pitch);
+            if (armor.Sound != Sound.None) _audio.Play(armor.Sound, at + new Vec3d(0, 1, 0), armor.Gain * gain, pitch);
         };
         _particles = new ParticleRenderer(_client, _renderer);
+        _workpieces.Shed = _particles.OnFlaked;
         AddChild(_particles);
         ParticleRenderer.Boats = _particles; // Tropfen und Gischt der Boote
         AddChild(_smallLife = new SmallLifeRenderer(_client, _renderer) { Eye = () => _player.Body.Eye }); // Jungfische, Wasserläufer, Libellen, Blasen
@@ -200,12 +204,13 @@ public partial class GameSession : Node3D
         _weather = new WeatherRenderer(_client, _renderer); // Grafik-Plan, Teil 9
         AddChild(_weather);
         ConnectNature(); // GameSession.Nature.cs
+        ConnectMusic(); // GameSession.Music.cs
         _entities.MonsterFell += _particles.OnMonsterFell;
         _entities.MonsterSmokes += _particles.OnMonsterSmokes;
         _entities.ThornGone += at => _particles.OnThornHusks(at, 6);
         _entities.FishSplashed += _particles.OnFishSplash;
         _entities.FrogPlopped += at => _audio.Play(Sound.FrogPlop, at);
-        _entities.BigSplashed += (at, force) => _audio.Play(Sound.FishJump, at, Math.Min(1.6f, 0.6f + force), force > 0.8f ? 0.62f : 0.95f);
+        _entities.BigSplashed += (at, force) => _audio.Play(force > 0.5f ? Sound.BigSplash : Sound.FishJump, at, Math.Min(1.6f, 0.6f + force)); // Delfin und Robbe schwer, die Möwe leicht
         _entities.SoilThrown += _particles.OnSoilThrown;
         _solder.Touched += _particles.OnSoldered;
         _player.Bounced += _particles.OnBounced;
@@ -223,7 +228,7 @@ public partial class GameSession : Node3D
             var anvil = PowerNet.HammerAnvil(pos, id);
             if (_client.HammerState(pos) != Selfcraft.Core.Items.TripState.Works)
             {
-                _audio.Play(Sound.StepWood, anvil.Center, 2, 0.7f); // fällt leer: nur ein dumpfes Holzklopfen
+                _audio.Play(Sound.PlaceWood, anvil.Center, 1.2f, 0.8f); // fällt leer: nur ein dumpfes Holzklopfen
                 return;
             }
             _audio.Play(Sound.HammerStrike, anvil.Center);
@@ -232,10 +237,10 @@ public partial class GameSession : Node3D
         };
         // Handmühle: Mehlstaub, solange sie dreht und Mahlgut im Auge liegt
         _rotors.BellowsBlew += pos => _audio.Play(Sound.Breath, pos.Center);
-        _rotors.QuernTurned += pos =>
+        _rotors.QuernTurned += (pos, rubs) =>
         {
             bool grinds = _client.Displays.TryGetValue(pos, out var shown) && shown.Length > 0 && !shown[0].IsEmpty;
-            _audio.Play(Sound.Grind, pos.Center, grinds ? 1 : 0.45f, grinds ? 1 : 1.25f); // leer läuft der Stein leiser
+            if (rubs) _audio.Play(Sound.Grind, pos.Center, grinds ? 1 : 0.45f, grinds ? 1 : 1.25f); // leer läuft der Stein leiser
             if (!grinds) return;
             var here = _player.WorldPosition;
             double dx = pos.X - here.X, dy = pos.Y - here.Y, dz = pos.Z - here.Z;
@@ -378,7 +383,9 @@ public partial class GameSession : Node3D
         while (_serverLog.TryDequeue(out var line)) GD.Print("[Server] " + line);
 
         _client.AdvanceTime(delta);
+        _cry = 0;
         _client.Poll(HandleEvent);
+        if (_cry > 0 && !_client.IsDead) _audio.PlayOwn(Sound.PlayerHurt, _cry); // wer daran stirbt, ist schon zu hören (Sound.PlayerDeath vom Server)
         _hud.SetSleeping(_client.Sleeping is not null, $"Du schläfst … {_client.Calendar.ClockText} Uhr");
         if (_disconnectReason is not null)
         {
@@ -388,7 +395,7 @@ public partial class GameSession : Node3D
 
         MoveBoats(delta);
         _renderer.Update(_player.WorldPosition);
-        _far.Update(_player.WorldPosition);
+        _far.Update(_player.WorldPosition, delta);
         StepFalling(delta);
         StepMap(delta);
         _rotors.HandTurning = _player.GrindingAt;
@@ -492,6 +499,7 @@ public partial class GameSession : Node3D
         }
         MapEvent(e); // GameSession.Map.cs
         GunEvent(e); // GameSession.Guns.cs
+        _tunes.Hear(e);
         switch (e)
         {
             case ClientEvent.RulesChanged:
@@ -499,6 +507,7 @@ public partial class GameSession : Node3D
                 break;
             case ClientEvent.ChunkLoaded c:
                 _renderer.OnChunkLoaded(c.Pos);
+                _hearing.Scan.Stir(c.Pos);
                 _far.OnChunkLoaded(c.Pos);
                 _rotors.OnChunkLoaded();
                 if (_client.World.GetChunk(c.Pos) is { } arrived) _watch.Look(arrived);
@@ -517,6 +526,7 @@ public partial class GameSession : Node3D
                 break;
             case ClientEvent.BlockChanged b:
                 _renderer.OnBlockChanged(b.Pos);
+                _hearing.Scan.Stir(b.Pos);
                 _rotors.Refresh(b.Pos);
                 _sprinklers.Refresh(b.Pos);
                 _estate.Refresh(b.Pos);
@@ -528,6 +538,7 @@ public partial class GameSession : Node3D
                 _displays.Refresh(b.Pos);
                 SignBlockChanged(b.Pos);
                 _crafters.Refresh(b.Pos);
+                if (b.OldBlock == b.NewBlock && LaidLogs.IsWorked(b.NewBlock)) _particles.OnLogSplit(b.Pos, b.NewBlock, _player.WorldPosition);
                 if (!_falling.OnBlockChanged(b.Pos, b.NewBlock)) _particles.OnBlockChanged(b.Pos, b.OldBlock, b.NewBlock, _player.WorldPosition);
                 _weather.OnBlockChanged(b.Pos);
                 break;
@@ -589,7 +600,7 @@ public partial class GameSession : Node3D
                 break;
             case ClientEvent.Hurt h:
                 _hud.FlashHurt(h.Amount);
-                _audio.PlayOwn(Sound.PlayerHurt, System.Math.Clamp(h.Amount / 4, 0.4f, 1));
+                _cry = System.Math.Max(_cry, System.Math.Clamp(h.Amount / 4, 0.4f, 1));
                 HurtLog.Add($"{h.Amount:0.0} ({(Selfcraft.Core.Server.DamageCause)h.Cause})");
                 break;
             case ClientEvent.Died d:
@@ -684,7 +695,6 @@ public partial class GameSession : Node3D
                 break;
             case ClientEvent.EntityHurt eh:
                 _entities.Hurt(eh.Id);
-                _creatures.Hurt(eh.Id);
                 break;
             case ClientEvent.EntityStrike strike:
                 _entities.Strike(strike.Id);
@@ -694,7 +704,7 @@ public partial class GameSession : Node3D
                 if (sound.Sound is Sound.CraftWork or Sound.WearCloth or Sound.WearMetal) Touch.Hush(0.2);
                 if (sound.Sound == Sound.Spray) _particles.OnSpray(sound.Position);
                 if (sound.Sound == Sound.BeeSmoke) _particles.OnBeeSmoke(sound.Position);
-                if (sound.Sound == Sound.RockChip) _particles.OnRockStruck(sound.Position);
+                if (sound.Sound == Sound.RockChip && !_particles.OnPieceStruck(sound.Position)) _particles.OnRockStruck(sound.Position);
                 if (sound.Sound is Sound.EarthRam or Sound.EarthSet) _particles.OnEarthRammed(sound.Position);
                 if (sound.Sound == Sound.FishRing) _particles.OnFishRing(sound.Position);
                 if (sound.Sound == Sound.WhaleBlow) _particles.OnWhaleBlow(sound.Position); // ParticleRenderer.SeaAnimals.cs
@@ -813,7 +823,7 @@ public partial class GameSession : Node3D
         }
         string state = clay
             ? $"Schicht {w.CurrentLayer() + 1} von {w.Layers} · noch {w.Wrong()} Würfel falsch · {PlayerController.ClayModeName(_player.ClayMode)}"
-            : $"Noch {w.Wrong()} Würfel {(Selfcraft.Core.Items.Workpieces.IsCarving(w.Kind) ? "wegschnitzen" : "abschlagen")} · {(_player.KnapAuto ? "von selbst" : "von Hand")}";
+            : _player.KnapAuto ? "von selbst" : ""; // was weg muss, zeigt der Stein selbst
         _hud.SetLookAt($"{title}: {r.Name}", BlockMaterials.Icon(Selfcraft.Core.Items.Workpieces.WithWood(r.Output, w.Kind), _client.Guns) ?? icon, "", false, state);
     }
 
@@ -914,12 +924,12 @@ public partial class GameSession : Node3D
                 }
                 return;
             }
-            if (_player.Target is not { } hit)
+            // Luft: Der Block ist seit dem letzten Bild verschwunden (zersägt, gegessen), das neue Ziel kommt mit dem nächsten
+            if (_player.Target is not { } hit || _client.World.GetBlock(hit.Block) is var id && id == BlockIds.Air)
             {
                 _hud.SetLookAt(null);
                 return;
             }
-            ushort id = _client.World.GetBlock(hit.Block);
             var def = BlockRegistry.Get(id);
             if (id == BlockIds.WorkSpot && _client.Workpieces.TryGetValue(hit.Block, out var work))
             {
@@ -948,7 +958,7 @@ public partial class GameSession : Node3D
             }
             // Womit man es abbaut und ab welcher Stufe, steht immer da; die Farbe sagt, ob das Werkzeug in der Hand reicht
             var need = Selfcraft.Core.Items.BlockInfo.NeedOf(def, Selfcraft.Core.Items.ItemRegistry.Tool(_client.Inventory.SelectedStack));
-            if ((id == BlockIds.GroundStorage || GroundPiles.Is(id)) && Selfcraft.Core.Items.BlockInfo.OnGround(_client.Displays.TryGetValue(hit.Block, out var laid) ? laid : null) is { } ground)
+            if (GroundPiles.IsPlace(id) && Selfcraft.Core.Items.BlockInfo.OnGround(_client.Displays.TryGetValue(hit.Block, out var laid) ? laid : null) is { } ground)
             {
                 _hud.SetLookAt(ground.Name, BlockMaterials.Icon(ground.Item), need, ground.State); // Abgestelltes zeigt sich selbst
                 return;

@@ -74,6 +74,7 @@ public static partial class Lexicon
                 LexiconPart.Recipes(madeHolders),
                 LexiconPart.Heading("Lampen"),
                 LexiconPart.List(
+                    "Die leere Öllampe füllst du mit Fett, Bienenwachs oder Leinöl.",
                     "Lampen brennen ewig und brauchen nichts nachzulegen. Man kann durch sie hindurchgehen. Außer der Gaslaterne leuchten sie auch in der Hand.",
                     "Auf die Seite eines Blocks setzen: an die Wand. Unten an einen Block: an die Decke. Sonst auf den Boden, sofern die Lampe das kann.",
                     "Ohne Halt fallen sie als Gegenstand ab. Türen halten nichts.",

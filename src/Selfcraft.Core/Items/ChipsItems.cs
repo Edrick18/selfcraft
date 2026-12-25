@@ -39,7 +39,7 @@ public static class ChipsItems
         yield return R(1340, ItemIds.Chip, 1, "##", (ItemIds.SiliconWafer, 1), (ItemIds.GoldWire, 1));
         // Träger aus Leinen, mit Fett getränkt; das Blech wird zu den Bahnen, der Draht zu den Lötstellen
         yield return R(1341, ItemIds.CircuitBoard, BoardsPerPlate, "##/##", (ItemIds.CopperPlate, 1), (wire, 2), (ItemIds.Linen, 2), (ItemIds.Tallow, 1));
-        yield return R(1342, BlockIds.SolderTable, 1, "##/##", (ItemIds.IronPlate, 1), (ItemIds.Coil, 1), (Items.Recipes.AnyPlanks, 4), (wire, 2));
+        yield return R(1342, BlockIds.SolderTable, 1, "##/##", (ItemIds.IronPlate, 1), (ItemIds.Coil, 1), (Items.Recipes.AnyBoard, 4), (wire, 2));
         // den Automaten gibt es erst nach dem ersten Löten von Hand
         yield return R(1343, BlockIds.SolderRobot, 1, "#_#/###/_#_", (ItemIds.ControlBoard, 1), (ItemIds.ControlBoard, 1), (ItemIds.SteelPlate, 2), (BlockIds.ElectricMotor, 1), (ItemIds.SteelPlate, 2), (ItemIds.Coil, 1));
         yield return R(1344, BlockIds.SolarPanel, 1, "##/##", (ItemIds.Glass, 2), (ItemIds.SiliconWafer, 6), (wire, 3), (ItemIds.IronPlate, 2));

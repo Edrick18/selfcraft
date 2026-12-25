@@ -64,7 +64,7 @@ public static partial class Lexicon
                 LexiconPart.Heading("Wieder mitnehmen"),
                 LexiconPart.List(
                     "Floß und nackter Kiel: Ein Linksklick hebt sie auf.",
-                    $"Alles, woran schon gebaut ist, zerlegst du mit einer Säge ({ItemRegistry.Get(ItemIds.CrankSaw).Name} oder {ItemRegistry.Get(ItemIds.Chainsaw).Name}) und einem Linksklick. Du bekommst den Kiel und jedes Teil zurück.",
+                    $"Alles, woran schon gebaut ist, zerlegst du mit einer Säge (Handsäge, {ItemRegistry.Get(ItemIds.CrankSaw).Name} oder {ItemRegistry.Get(ItemIds.Chainsaw).Name}) und einem Linksklick. Du bekommst den Kiel und jedes Teil zurück.",
                     "Es darf niemand darin sitzen, und der Laderaum muss leer sein."),
                 .. Makeable([.. BoatItems.Ids, .. Harbor.Kinds.Select(k => k.First), .. HarborItems.Ids]),
                 LexiconPart.See("guide:angeln", "guide:karren", "guide:gewaesser", "guide:fluesse", "guide:wetter", "guide:mehrspieler"),
@@ -87,7 +87,7 @@ public static partial class Lexicon
     };
 
     private static string PartName(ushort item) =>
-        item == Recipes.AnyPlanks ? "Brett" : item == Recipes.AnyLog ? "Stamm" : item == Recipes.AnyGear ? "Zahnrad" : ItemRegistry.Get(item).Name;
+        item == Recipes.AnyBoard ? "Brett" : item == Recipes.AnyLog ? "Stamm" : item == Recipes.AnyGear ? "Zahnrad" : ItemRegistry.Get(item).Name;
 
     private static string ListNames(IEnumerable<BoatDef> boats) => string.Join(" und ", boats.Select(b => b.Name));
 

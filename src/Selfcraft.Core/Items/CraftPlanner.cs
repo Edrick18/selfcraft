@@ -1,3 +1,5 @@
+using Selfcraft.Core.World;
+
 namespace Selfcraft.Core.Items;
 
 /// <summary>Ein Arbeitsschritt: so oft dieses Rezept, mit genau diesen Zutaten (Reihenfolge wie <see cref="CraftRecipe.Needs"/>).</summary>
@@ -23,6 +25,7 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
     private readonly Dictionary<ushort, long> _stock = new(stock);
     private readonly List<(ushort Item, long Before)> _journal = [];
     private readonly HashSet<ushort> _open = [];
+    private HashSet<ushort>? _near;
     private int _limit;
 
     /// <summary>Bisher gebrauchte Rechenschritte.</summary>
@@ -233,6 +236,7 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
     {
         _limit = Nodes + CheckNodes;
         _journal.Clear();
+        _near = null;
         var gap = new Gap();
         Lack(item, count, item, gap);
         Undo(0);
@@ -261,7 +265,7 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
             if (best is null || own.Score.CompareTo(best.Score) < 0)
             {
                 best = own;
-                after = [.. _journal.Skip(mark).Select(x => x.Item).Distinct().Select(x => (x, Stock(x)))];
+                after = Changed(mark);
             }
             Undo(mark);
         }
@@ -281,10 +285,47 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
             count -= use;
             if (count == 0) return;
         }
-        ushort pick = need.Variants.FirstOrDefault(v => CraftBook.CanMake(v) && !_open.Contains(v));
-        if (pick == 0) pick = need.Variants[0];
-        // „Stamm (beliebig)“ auch dort, wo das Rezept der Bretter eine Holzart hat, die Bretter aber beliebig sind
+        ushort[] ways = [.. need.Variants.Where(v => CraftBook.CanMake(v) && !_open.Contains(v))];
+        // Mehrere Sorten zur Wahl: nur die, zu denen der Vorrat überhaupt führt. Liegen Birkenstämme da, fehlt für Bretter keine Eiche
+        if (ways.Length > 1 && ways.Where(Near().Contains).ToArray() is { Length: > 0 } near) ways = near;
+        else if (ways.Length > 1) ways = [ways[0]];
+        if (ways.Length <= 1)
+        {
+            LackPick(need, ways.Length == 1 ? ways[0] : need.Variants[0], count, loose, gap);
+            return;
+        }
+        Gap? best = null;
+        List<(ushort Item, long Count)> after = [];
+        foreach (ushort v in ways)
+        {
+            int mark = _journal.Count;
+            var own = new Gap();
+            LackPick(need, v, count, loose, own);
+            if (best is null || own.Score.CompareTo(best.Score) < 0)
+            {
+                best = own;
+                after = Changed(mark);
+            }
+            Undo(mark);
+            if (best.Score.Item1 == 0) break; // aus dieser Sorte geht es ganz
+        }
+        foreach (var (x, n) in after) Set(x, n);
+        gap.Join(best!);
+    }
+
+    /// <summary>Was seit dieser Stelle anders ist, mit dem Bestand von jetzt.</summary>
+    private List<(ushort Item, long Count)> Changed(int mark) => [.. _journal.Skip(mark).Select(x => x.Item).Distinct().Select(x => (x, Stock(x)))];
+
+    /// <summary>Wohin der Vorrat zu Beginn der Frage überhaupt führt, ohne auf Mengen zu achten.</summary>
+    private HashSet<ushort> Near() => _near ??= [.. CraftBook.Reachable(
+        _stock.Where(x => x.Value > 0).Select(x => x.Key).Concat(_journal.Where(x => x.Before > 0).Select(x => x.Item)), tools)];
+
+    /// <summary>Eine Zutat aus genau dieser Sorte: erst der Rest im Vorrat, dann der Weg dorthin.</summary>
+    private void LackPick(CraftNeed need, ushort pick, long count, bool loose, Gap gap)
+    {
         ushort name = need.Variants.Length > 1 || loose && Recipes.IsGroup(need.Want) ? need.Want : pick;
+        // „Stamm (beliebig)“ auch dort, wo das Rezept der Bretter eine Holzart hat, die Bretter aber beliebig sind
+        if (loose && Trees.IsLog(name)) name = Recipes.AnyLog;
         if (!_open.Contains(pick))
         {
             long rest = System.Math.Min(count, Stock(pick)); // weniger, als in ein Feld gehört, aber da

@@ -140,8 +140,8 @@ public static partial class Models
         public float Lid { get; set; }
         public int TightStep { get; set; }
 
-        /// <summary>Was folgt, gehört zu Stück <paramref name="piece"/> (ab 0) des Bauschritts <paramref name="step"/>; −1: zum Kiel.</summary>
-        public void At(int step, int piece = 0) => (_step, _piece, _free) = (step, piece, false);
+        /// <summary>Was folgt, gehört zu Stück <paramref name="piece"/> (ab 0, bei Brettern zu Bund <paramref name="piece"/>, <see cref="BoatStep.Bundle"/>) des Bauschritts <paramref name="step"/>; −1: zum Kiel.</summary>
+        public void At(int step, int piece = 0) => (_step, _piece, _free) = (step, step < 0 ? piece : piece * Def.Steps[step].Bundle, false);
 
         /// <summary>Was folgt, hängt an diesem Teil; seine Maße gelten vom Gelenk aus.</summary>
         public void On(BoatMover mover, Vector3 pivot = default) { _mover = mover; _pivots[mover] = pivot; }

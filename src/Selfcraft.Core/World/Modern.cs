@@ -203,7 +203,9 @@ public static class Modern
     /// <summary>Gruppe eines Blocks oder Gegenstands der Moderne, sonst null.</summary>
     public static ModernGroup? GroupOf(ushort id)
     {
+        if (StuffItems.Is(id)) return null; // Stoffe aus der Natur, sie belegen nur freie Nummern hier
         if (id >= BlockIds.ModernFrom && id < BlockIds.ModernEnd) return (ModernGroup)((id - BlockIds.ModernFrom) / BlockIds.ModernGroupSize);
+        if (Tanning.Is(id)) return null; // Zwischenstufen der Verarbeitung, sie belegen nur freie Nummern hier
         if (id >= ItemIds.ModernItemsFrom && id < ItemIds.ModernItemsTo)
             return (ModernGroup)((id - ItemIds.ModernItemsFrom) / ItemIds.ModernGroupItems) is not ModernGroup.Streams and var g ? g : ModernGroup.Minerals; // Flusswasser hat keine Gegenstände, seine Nummern gehören den Erzen
         return null;
@@ -270,6 +272,7 @@ public static class Modern
         ModernGroup.Rolling => RollingItems.Ids,
         ModernGroup.Steam => SteamItems.Ids,
         ModernGroup.Rails => RailItems.Ids,
+        ModernGroup.Rocks => [.. PeatItems.Ids, .. TreeSeedItems.Ids], // Torf und Baumsamen: im freien Bereich der Gruppe
         ModernGroup.Minerals => MineralItems.Ids,
         ModernGroup.Stainless => StainlessItems.Ids,
         ModernGroup.Ice => IceItems.Ids,
@@ -331,7 +334,7 @@ public static class Modern
         ModernGroup.Rolling => RollingItems.Help(ItemOf(id)),
         ModernGroup.Steam => SteamItems.Help(ItemOf(id)),
         ModernGroup.Rails => RailItems.Help(ItemOf(id)),
-        ModernGroup.Rocks => Rocks.Help(ItemOf(id)),
+        ModernGroup.Rocks => ItemRegistry.IsBlockId(id) ? Rocks.Help(ItemOf(id)) : PeatItems.Help(id) + TreeSeedItems.Help(id),
         ModernGroup.Minerals => MineralItems.Help(ItemOf(id)),
         ModernGroup.Stainless => StainlessItems.Help(ItemOf(id)),
         ModernGroup.Ice => IceItems.Help(ItemOf(id)),

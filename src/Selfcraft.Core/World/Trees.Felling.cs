@@ -18,7 +18,7 @@ public static partial class Trees
     /// So viele Stämme steht jeder Baum mindestens senkrecht auf seinem Fuß. Wurzeln sind nie so hoch (<see cref="TreeBuilder"/>), ein Ast auf
     /// einem Hang liegt flach: Daran erkennt man einen Fuß.
     /// </summary>
-    private const int FootHeight = 3;
+    internal const int FootHeight = 3;
 
     /// <summary>
     /// Was fällt, wenn der Stamm <paramref name="start"/> abgebaut wird: erst die Stämme, dann das Laub vom Holz nach außen.
@@ -150,7 +150,7 @@ public static partial class Trees
             if (kind != Unknown) return kind;
             int x = i % Side, z = i / Side % Side, y = i / Layer;
             if (x is 0 or Side - 1 || z is 0 or Side - 1 || y == 0 || y == 2 * Up) return _kind[i] = Other;
-            ushort id = _world.GetBlock(_start.X + x - Reach, _start.Y + y - Up, _start.Z + z - Reach);
+            ushort id = WildStuffs.PlainLog(_world.GetBlock(_start.X + x - Reach, _start.Y + y - Up, _start.Z + z - Reach));
             return _kind[i] = id == 0 ? Other : id == _log ? Log : IsLeafOf(id, _log) ? Leaf : Other;
         }
 

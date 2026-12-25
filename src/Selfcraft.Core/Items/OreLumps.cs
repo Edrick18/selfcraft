@@ -4,7 +4,7 @@ namespace Selfcraft.Core.Items;
 
 /// <summary>
 /// Klumpen: Jeder Erzblock eines Metalls und Pyrit gibt genau einen, je Sorte und Güte einen eigenen Gegenstand (3407–3432, 3434, 3438–3449). Er ist so groß
-/// wie das Erz ergiebig und schmilzt nirgends; erst der Hammer im Raster oder das Pochwerk machen daraus Brocken, und die sind überall gleich viel wert.
+/// wie das Erz ergiebig und schmilzt nirgends; erst der Hammer auf hartem Boden oder das Pochwerk machen daraus Brocken, und die sind überall gleich viel wert.
 /// Reihenfolge der Kennungen: Kupferkies, Zinnstein, Hämatit, Malachit, Limonit, Magnetit in je vier Güten, dann Zinkblende, Wismutglanz und Chromit ohne
 /// Güten, dann Pyrit, Bleiglanz und Weißbleierz wieder in je vier.
 /// </summary>
@@ -99,11 +99,11 @@ public static class OreLumps
     };
 
     /// <summary>
-    /// Was darin steckt, für die Kurzinfo: „25 Einheiten Kupfer“. Auch für Kristallerz; leer für alles andere. Pyrit kommt nicht in den Tiegel, dort steht, wie
-    /// viel Schwefel das Rösten gibt.
+    /// Was darin steckt, für die Kurzinfo: „25 Einheiten Kupfer“. Auch für Kristallerz; leer für alles andere. Beim Pyrit steht dort, wie
+    /// viel Schwefel er gibt.
     /// </summary>
     public static string Content(ushort id) => !Is(id) ? CrystalOres.KindOf(id) is var (kind, grade) ? $"{CrystalOres.Units(kind, grade)} Einheiten {kind switch { 0 => "Kupfer", 1 => "Zinn", _ => "Eisen" }}" : ""
-        : SortOf(id) == PyriteSort ? $"{Chunks(id).Count / Cooking.InputPer(ItemIds.Pyrite)} Schwefel" : $"{Chunks(id).Count * Casting.UnitsPerNugget} Einheiten {MetalOf(SortOf(id))}";
+        : SortOf(id) == PyriteSort ? $"{Chunks(id).Count / (double)Casting.PyritePerSulfur:0.#} Schwefel" : $"{Chunks(id).Count * Casting.UnitsPerNugget} Einheiten {MetalOf(SortOf(id))}";
 
     private static string MetalOf(int sort) => sort switch
     {
@@ -126,9 +126,11 @@ public static class OreLumps
         return new ItemDef(id, $"{sort.Key}_lump{(grade == OreGrade.Medium ? "" : "_" + grade.ToString().ToLowerInvariant())}", Minerals.InGrade(grade, sort.Name + "klumpen"), Modern.IconTile(id));
     });
 
-    /// <summary>Mit dem Hammer zerschlagen, wie das Kristallerz; jeder Schlägel reicht.</summary>
-    internal static IEnumerable<Recipe> Recipes() =>
-        All.Select((id, i) => new Recipe((ushort)(IsLate(id) ? LateRecipe + id - ItemIds.OreLump1 : FirstRecipe + i), Chunks(id), [id], ToolKind.Hammer) { Shape = "T/#" });
+    /// <summary>
+    /// Unter dieser Rezeptnummer zerschlägt ihn ein Fertiger. Der Spieler tut es am Boden mit dem Hammer (<see cref="GroundWork"/>), jeder Schlägel reicht; im
+    /// Raster gibt es das Rezept nicht mehr.
+    /// </summary>
+    public static int RecipeOf(ushort id) => IsLate(id) ? LateRecipe + id - ItemIds.OreLump1 : id == ItemIds.ChromiteLump ? FirstRecipe + Row : FirstRecipe + id - ItemIds.OreLump0;
 
     /// <summary>Das Pochwerk zerstößt sie ohne Zuschlag: so viele Brocken wie unter dem Hammer.</summary>
     internal static IEnumerable<MachineRecipe> StampRecipes() =>

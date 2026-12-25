@@ -7,7 +7,7 @@ namespace Selfcraft.Core.World;
 /// <paramref name="Index"/>: Stelle in der Chunk-Säule (z × 16 + x). <paramref name="Was"/>: Höhe des Bodens, wie er entstanden ist. Die übrigen Werte wie in
 /// <see cref="FarTile"/>.
 /// </summary>
-public readonly record struct BuiltCell(byte Index, byte Ground, byte Was, byte Water, byte Crown, ushort Top, ushort Flank, ushort Leaves);
+public readonly record struct BuiltCell(byte Index, byte Ground, byte Was, byte Water, byte Crown, ushort Top, ushort Flank, ushort Leaves, byte Under = 0, ushort Wood = 0, byte Stem = 0);
 
 /// <summary>
 /// Alles, was Spieler an der Oberfläche der Welt verändert haben, je Chunk-Säule in Zellen von 2 Blöcken. So steht ein Haus auch dann im Fernland, wenn sein
@@ -98,7 +98,8 @@ public sealed class FarBuilt
 
     // ---------------- Spielstand ----------------
 
-    private const byte Format = 1;
+    /// <summary>1 (bis Fassung 0.1) kannte weder Unterkante noch Stamm: Dort bleiben Kronen bis zum Boden gefüllt, bis der Chunk wieder geladen ist.</summary>
+    private const byte Format = 2, OldFormat = 1;
 
     /// <summary>Alle Gegenden, die sich seit dem letzten Mal geändert haben, gepackt.</summary>
     public List<(int X, int Z, byte[] Data)> TakeDirty()
@@ -130,6 +131,7 @@ public sealed class FarBuilt
                 {
                     w.Write(c.Index); w.Write(c.Ground); w.Write(c.Was); w.Write(c.Water); w.Write(c.Crown);
                     w.Write(c.Top); w.Write(c.Flank); w.Write(c.Leaves);
+                    w.Write(c.Under); w.Write(c.Wood); w.Write(c.Stem);
                 }
             }
         }
@@ -139,7 +141,7 @@ public sealed class FarBuilt
     /// <summary>Liest eine Gegend aus dem Spielstand. Wirft bei kaputten Daten und lässt dann alles, wie es war.</summary>
     public void Load(int x, int z, byte[] data)
     {
-        if (data.Length == 0 || data[0] != Format) throw new InvalidDataException("unbekanntes Format");
+        if (data.Length == 0 || data[0] is not (Format or OldFormat)) throw new InvalidDataException("unbekanntes Format");
         var region = new Lands();
         using (var r = new BinaryReader(new DeflateStream(new MemoryStream(data, 1, data.Length - 1), CompressionMode.Decompress)))
             for (int left = r.ReadUInt16(); left > 0; left--)
@@ -148,7 +150,10 @@ public sealed class FarBuilt
                 if (i >= region.Columns.Length || n > Side * Side) throw new InvalidDataException("falsche Länge");
                 var cells = new BuiltCell[n];
                 for (int k = 0; k < n; k++)
+                {
                     cells[k] = new BuiltCell(r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadUInt16(), r.ReadUInt16(), r.ReadUInt16());
+                    if (data[0] == Format) cells[k] = cells[k] with { Under = r.ReadByte(), Wood = r.ReadUInt16(), Stem = r.ReadByte() };
+                }
                 region.Columns[i] = cells;
             }
         lock (_lock) _regions[(x, z)] = region;
@@ -175,6 +180,12 @@ public sealed class FarBuckets(int level)
     private const int Raised = 2;
 
     /// <summary>
+    /// Ab der ersten Stufe ohne Unterkante zählt eine Krone nicht, unter der so viele Blöcke Luft sind: So hoch hängt sie nur über einer Felskante, und bis zum
+    /// Boden gefüllt würde die ganze Wand grün.
+    /// </summary>
+    private const int Overhangs = 20;
+
+    /// <summary>
     /// Was eine Zelle statt des Landes zeigt, null, wo zu wenig verändert ist. Flaches (Felder, Rodungen, Gruben) zählt ab der halben Zelle. Was aufragt, zählt
     /// schon ab knapp einem Drittel, und wenn es hoch genug ist, noch früher: Ein Turm bleibt eine Landmarke, auch wenn er schmaler ist als die Zelle.
     /// </summary>
@@ -192,7 +203,8 @@ public sealed class FarBuckets(int level)
         foreach (var c in some)
             if (!up || c.Ground >= c.Was + Raised) (n, wet) = (n + 1, wet + (c.Water > 0 ? 1 : 0));
         bool water = wet * 2 > n;
-        int counted = 0, ground = 0, crowned = 0, crown = 0;
+        int counted = 0, ground = 0, crowned = 0, crown = 0, under = 0, tallest = 0;
+        BuiltCell stem = default; // der Stamm im höchsten Teil der Zelle
         byte level0 = 0;
         var (tops, flanks, leaves) = (new Votes(), new Votes(), new Votes());
         foreach (var c in some)
@@ -203,13 +215,25 @@ public sealed class FarBuckets(int level)
             level0 = System.Math.Max(level0, c.Water);
             tops.Add(c.Top);
             flanks.Add(c.Flank);
-            if (c.Crown == 0) continue;
+            if (level == 1 && c.Wood != 0 && c.Ground + System.Math.Max(c.Crown, c.Under) is var reach && reach > tallest) (tallest, stem) = (reach, c);
+            if (c.Crown == 0 || level > FarTile.UnderUntil && c.Under >= Overhangs) continue;
             crowned++;
             crown += c.Crown;
+            under += c.Under;
             leaves.Add(c.Leaves);
         }
-        bool covered = crowned * 2 > counted;
-        return new BuiltCell(0, (byte)((ground * 2 + counted) / (counted * 2)), 0, level0, covered ? (byte)((crown * 2 + crowned) / (crowned * 2)) : (byte)0, tops.Most, flanks.Most, covered ? leaves.Most : (ushort)0);
+        var shown = new BuiltCell(0, Mean(ground, counted), 0, level0, 0, tops.Most, flanks.Most, 0);
+        if (crowned * 2 > counted)
+        {
+            byte high = Mean(crown, crowned);
+            shown = shown with { Crown = high, Leaves = leaves.Most, Under = level > FarTile.UnderUntil ? (byte)0 : System.Math.Min(Mean(under, crowned), (byte)(high - 1)) };
+        }
+        else if (stem.Wood != 0) shown = shown with { Under = stem.Under };
+        if (stem.Wood == 0 || shown.Under == 0) return shown;
+        int x = (stem.Index & 1) * 2 + (stem.Stem & 7), z = (stem.Index >> 4 & 1) * 2 + (stem.Stem >> 3 & 7);
+        return shown with { Wood = stem.Wood, Stem = FarTile.StemOf(x, z, (stem.Stem & FarTile.ThickStem) != 0) };
+
+        static byte Mean(int sum, int n) => (byte)((sum * 2 + n) / (n * 2));
     }
 
     /// <summary>Der häufigste Block; bei Gleichstand der mit der kleineren Kennung, damit es nicht auf die Reihenfolge ankommt.</summary>

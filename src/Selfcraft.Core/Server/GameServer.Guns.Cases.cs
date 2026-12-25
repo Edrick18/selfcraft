@@ -79,7 +79,7 @@ public sealed partial class GameServer
 
     private void LandCase(FlyingCase c)
     {
-        EmitSound(Sound.CaseFall, c.Spot, 1, c.Case.Id == ItemIds.ShellCase ? 0.72f : 0.95f + 0.1f * (float)_rng.NextDouble());
+        EmitSound(Sound.CaseFall, c.Spot, 1, c.Case.Id == ItemIds.ShellCase ? 0.8f : 0.95f + 0.1f * (float)_rng.NextDouble());
         int left = c.Case.Count;
         foreach (var e in _entities.All)
         {

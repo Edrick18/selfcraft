@@ -15,7 +15,7 @@ public static class ItemFormsFoodTests
 
     private static string NameOf(ushort id) => ItemRegistry.Get(id).Name;
 
-    /// <summary>Alle Gegenstände der Gruppe: die Lebensmittel (außer Becher, Eintöpfe, Heilmittel) und die Zutaten ohne Nahrungsmerkmal (Ei, Mehl, Teig, Käse im Tuch …).</summary>
+    /// <summary>Alle Gegenstände der Gruppe: die Lebensmittel (außer Becher, Eintöpfe, Heilmittel) und die Zutaten ohne Nahrungsmerkmal (Ei, Mehl, Teig, frischer Käse …).</summary>
     private static readonly ushort[] Expected =
     [
         ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.Egg, ItemIds.FertileEgg, ItemIds.CookedEgg, ItemIds.Tallow,
@@ -93,6 +93,11 @@ public static class ItemFormsFoodTests
             if (Selfcraft.Core.World.Modern.GroupOf(d.Id) is not null) // Fischfilets: Die Gruppen der Moderne formen ihre Gegenstände selbst (Models.<Gruppe>.cs)
             {
                 Assert.True(Models.ModernItem(d.Id).Count >= 3 && !Ids.Contains(d.Id), $"{d.Name}: eigene Form in seiner Gruppe");
+                continue;
+            }
+            if (StuffItems.Is(d.Id) || Selfcraft.Core.World.BlockIds.IsMushroom(d.Id)) // Stoffe aus der Natur (Models.Stuffs.cs) und Pilze (Models.FormsPlant.cs)
+            {
+                Assert.True(Models.ItemForm(d.Id) is { Count: >= 3 } && !Ids.Contains(d.Id), $"{d.Name}: eigene Form in seiner Gruppe");
                 continue;
             }
             bool vessel = d.Name.StartsWith("Becher", StringComparison.Ordinal) || Cooking.IsPotMeal(d.Id) || Cooking.IsBowlMeal(d.Id);
@@ -216,8 +221,10 @@ public static class ItemFormsFoodTests
         // gebackenes ist keine rohe Masse: das rohe ist heller und blasser als das gebackene
         Assert.True(FormColour(ItemIds.RawPie).R > FormColour(ItemIds.Pie).R + 5 && FormColour(ItemIds.RawPie).B > FormColour(ItemIds.Pie).B + 10, "rohe Pastete blass, gebackene goldbraun");
         Assert.True(FormColour(ItemIds.RawMeat).R > FormColour(ItemIds.RawMeat).G * 1.6 && FormColour(ItemIds.CookedMeat).G > FormColour(ItemIds.RawMeat).G + 20, "rohes Fleisch rot, gebratenes braun");
-        // Käse im Tuch ist ein Bündel mit Zipfeln und Schnur, der Käse ein gelber Laib mit Anschnitt
-        Assert.True(TilesOf(ItemIds.CheeseYoung).Contains(FoodParts.Tile(FoodParts.CheeseCloth)) && TilesOf(ItemIds.CheeseYoung).Contains(FoodParts.Tile(FoodParts.Twine)), "Käse im Tuch: Leinen und Schnur");
+        // frischer Käse ist ein blasser, ganzer Laib ohne Tuch und Schnur (das Leinen bekommt man zurück), der reife ein gelber mit Anschnitt
+        Assert.True(TilesOf(ItemIds.CheeseYoung).Distinct().SequenceEqual([FoodParts.Tile(FoodParts.CheeseFresh)]), "frischer Käse: nur Käse");
+        var (fresh, ripe) = (FormColour(ItemIds.CheeseYoung), FormColour(ItemIds.Cheese));
+        Assert.True(fresh.R > ripe.R && fresh.B > ripe.B + 60 && fresh.R - fresh.B < 70, $"frisch blass ({fresh.R:0}, {fresh.G:0}, {fresh.B:0}), reif gelb ({ripe.R:0}, {ripe.G:0}, {ripe.B:0})");
         Assert.True(TilesOf(ItemIds.Cheese).Contains(FoodParts.Tile(FoodParts.CheeseRind)) && TilesOf(ItemIds.Cheese).Contains(FoodParts.Tile(FoodParts.CheeseCut)), "Käse: Rinde und Anschnitt");
     }
 

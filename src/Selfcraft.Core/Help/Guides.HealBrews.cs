@@ -41,9 +41,9 @@ public static partial class Lexicon
             P.Text("Beide entstehen im Fass aus Wodka und werden mit dem Tonbecher geschöpft: ein Liter ist ein Becher."),
             P.List(
                 $"{Name(ItemIds.Tincture)}: Wodka mit dem Eimer ins Fass gießen (höchstens {Barrels.CapacityOf(ItemIds.VodkaLiquid)} Liter) und {HealingTinctures.HerbsPerLiter} {Name(ItemIds.HerbYarrow)} oder {Name(ItemIds.HerbLavender)} "
-                + $"je Liter Wodka ins Feld „Zutat“ legen. Aus 1 Liter Wodka werden {yield} Liter, also {yield} Becher.",
+                + $"je Liter Wodka ins Feld „Zutat“ legen. Fertig {Barrels.After(HealingTinctures.SteepHours)}. Aus 1 Liter Wodka werden {yield} Liter, also {yield} Becher.",
                 $"{Name(ItemIds.HealingDraught)}: die Tinktur zuerst mit {HealingTinctures.CombsPerLiter} Honigwaben je Liter ansetzen (oder mit 1 Liter Honig je Liter aus dem Eimer, es muss für alles reichen: höchstens {Barrels.BucketLiters} Liter), "
-                + $"dann mit {HealingTinctures.LavenderPerLiter} {Name(ItemIds.HerbLavender)} je Liter. Wieder ist ein Liter ein Becher; aus 1 Liter Wodka werden {yield} Becher Heiltrank.",
+                + $"dann mit {HealingTinctures.LavenderPerLiter} {Name(ItemIds.HerbLavender)} je Liter, fertig {Barrels.After(HealingTinctures.SteepHours)}. Wieder ist ein Liter ein Becher; aus 1 Liter Wodka werden {yield} Becher Heiltrank.",
                 $"Der Wodka ist das Teure: 1 Liter braucht {Distilling.BeerPerSpirit} Liter Bier und {spiritSeconds:0} Sekunden an der Destille (Artikel Getränke). Er reicht für {yield} Becher; "
                 + "der Heiltrank kostet je Becher mehr als die Tinktur, weil Honig und Lavendel dazukommen."),
         ];

@@ -520,31 +520,42 @@ public static partial class FishTests
     [Test]
     public static void PikeChaseSmallFishAndEatNone()
     {
+        // Wann er jagt, würfelt der Server. In 4800 gemessenen Runden von zehn Minuten in diesem Becken waren es im Mittel 8,5 Jagden (Streuung 3,8,
+        // höchstens 25), in 0,85 % der Runden aber weniger als zwei. Darum sechs Runden mit jedes Mal neuen Fischen und derselben Grenze, zwei je Runde.
+        // Die Runden sind unabhängig; die gemessene Verteilung sechsmal mit sich gefaltet gibt P(Summe < 12) = 1,2e-8. Wären die Runden mit weniger als
+        // fünf Jagden in Wahrheit doppelt so häufig wie gemessen, wären es 7e-7, also immer noch weniger als 1 zu 1.000.000.
+        const int Rounds = 6;
         using var g = new Waterside();
         var at = g.Pool(24, 6, 24);
         g.Go(at.Center + new Vec3d(4, 40, 4));
-        int pike = g.Server.SpawnFishForTest(FishKind.Pike, new Vec3d(at.X + 12, at.Y + 3, at.Z + 12));
-        for (int i = 0; i < 12; i++) g.Server.SpawnFishForTest(FishKind.Herring, new Vec3d(at.X + 8 + i % 4, at.Y + 3, at.Z + 14 + i / 4), 1, 9);
-        int hunts = 0, fled = 0;
+        int total = 0;
         double fastest = 0;
-        Vec3d? last = null;
-        string mood = "Roam";
-        var wrong = Watch(g.Server, 12000, each: all =>
+        for (int round = 0; round < Rounds; round++)
         {
-            var p = all.Single(f => f.Id == pike);
-            if (last is { } l) fastest = System.Math.Max(fastest, (p.At - l).Length * GameServer.TicksPerSecond);
-            last = p.At;
-            string now = all.Any(f => f.Id != pike && f.Mood == "Flee") ? "Flee" : "Roam";
-            if (now == "Flee" && mood == "Roam") hunts++;
-            if (now == "Flee") fled++;
-            mood = now;
-            Assert.Equal("Roam", p.Mood, "der Hecht selbst flieht nicht");
-        });
-        Assert.True(wrong.Count == 0, $"alle bleiben im Wasser: {wrong.FirstOrDefault()}");
-        Assert.True(hunts is >= 2 and < 60, $"in zehn Minuten jagt er einige Male: {hunts}");
+            g.Server.RemoveFishesForTest();
+            int pike = g.Server.SpawnFishForTest(FishKind.Pike, new Vec3d(at.X + 12, at.Y + 3, at.Z + 12));
+            for (int i = 0; i < 12; i++) g.Server.SpawnFishForTest(FishKind.Herring, new Vec3d(at.X + 8 + i % 4, at.Y + 3, at.Z + 14 + i / 4), 1, 9);
+            int hunts = 0;
+            Vec3d? last = null;
+            string mood = "Roam";
+            var wrong = Watch(g.Server, 12000, each: all =>
+            {
+                var p = all.Single(f => f.Id == pike);
+                if (last is { } l) fastest = System.Math.Max(fastest, (p.At - l).Length * GameServer.TicksPerSecond);
+                last = p.At;
+                string now = all.Any(f => f.Id != pike && f.Mood == "Flee") ? "Flee" : "Roam";
+                if (now == "Flee" && mood == "Roam") hunts++;
+                mood = now;
+                Assert.Equal("Roam", p.Mood, "der Hecht selbst flieht nicht");
+            });
+            total += hunts;
+            Assert.True(wrong.Count == 0, $"alle bleiben im Wasser: {wrong.FirstOrDefault()}");
+            Assert.True(hunts < 60, $"in zehn Minuten jagt er nicht andauernd: {hunts}");
+            Assert.Equal(13, g.Server.FishesForTest().Length, "gefressen wird keiner");
+            Assert.True(g.Server.FishesForTest().Where(f => f.Id != pike).Select(f => f.Shoal).Distinct().Count() <= 5, "der Schwarm zerfällt nicht in lauter Einzelne");
+        }
+        Assert.True(total >= 2 * Rounds, $"in zehn Minuten jagt er einige Male, in {Rounds} mal zehn Minuten: {total}");
         Assert.True(fastest > Fishes.Get(FishKind.Pike).Swim * 2.5, $"und schießt dabei los: {fastest:0.0} Blöcke je Sekunde");
-        Assert.Equal(13, g.Server.FishesForTest().Length, "gefressen wird keiner");
-        Assert.True(g.Server.FishesForTest().Where(f => f.Id != pike).Select(f => f.Shoal).Distinct().Count() <= 5, "der Schwarm zerfällt nicht in lauter Einzelne");
     }
 
     /// <summary>Wer weit weg ist, rechnet seltener, schwimmt aber genauso schnell und bleibt ebenso im Wasser.</summary>

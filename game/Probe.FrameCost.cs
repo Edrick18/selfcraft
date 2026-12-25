@@ -203,7 +203,7 @@ public partial class Probe
         int frames = 0;
         var pause = GC.GetTotalPauseDuration();
         int[] gc = [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)];
-        int shown = s.Renderer.ShownForTest;
+        int shown = s.Renderer.ShownForTest, tiles = s.FarLand.BuiltForTest;
         double sight = s.Renderer.SightForTest.Cost;
         long bytes = GC.GetTotalAllocatedBytes();
         ulong last = Time.GetTicksUsec();
@@ -221,8 +221,9 @@ public partial class Probe
             if (ms > 9)
                 worst.Add((ms, $"{ms,6:0.0} ms bei {elapsed,5:0.00} s: Aufräumen {(p - pause).TotalMilliseconds:0.0} ms ({g[0] - gc[0]}/{g[1] - gc[1]}/{g[2] - gc[2]}), Netze {s.Renderer.ShownForTest - shown} in {s.Renderer.UpdateForTest:0.0} ms, "
                     + $"Nachschau {(s.Renderer.SightForTest.Cost != sight ? s.Renderer.SightForTest.Cost : 0):0.0} ms, Skripte {Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0.0} ms, "
+                    + $"Fernland {s.FarLand.BuiltForTest - tiles} Kacheln in {s.FarLand.UpdateForTest:0.0} ms, {s.FarLand.TurningForTest} im Wechsel, "
                     + $"Physik {Performance.GetMonitor(Performance.Monitor.TimePhysicsProcess) * 1000:0.0} ms, belegt {(b - bytes) / 1048576.0:0.0} MB"));
-            (pause, gc, shown, sight, bytes) = (p, g, s.Renderer.ShownForTest, s.Renderer.SightForTest.Cost, b);
+            (pause, gc, shown, tiles, sight, bytes) = (p, g, s.Renderer.ShownForTest, s.FarLand.BuiltForTest, s.Renderer.SightForTest.Cost, b);
             move(ms / 1000);
             last = Time.GetTicksUsec();
         }

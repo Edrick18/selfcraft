@@ -217,13 +217,13 @@ public static partial class TextureAtlas
         return Rgb(238 * k, 235 * k, 222 * k);
     }
 
-    /// <summary>Leinentuch, von der Molke gelb gefleckt.</summary>
-    private static Texel FdCheeseCloth(int x, int y)
+    /// <summary>Frischer Käse: blass wie Sahne, feucht und fest; das Gewebe des Tuchs hat sich fein eingedrückt, dazu ein paar weiche Falten.</summary>
+    private static Texel FdCheeseFresh(int x, int y)
     {
-        bool warp = ((x >> 1) + (y >> 1) & 1) == 0;
-        double k = 1 + (warp ? 0.045 : -0.05) + FdN(8941, x, y) * 0.05;
-        double v = Value(8942, x, y, 8);
-        if (v > 0.2) return Rgb(238 * k, 216 * k, 150 * k);
-        return Rgb(236 * k, 228 * k, 204 * k);
+        double k = 1 + (((x >> 1) + (y >> 1) & 1) == 0 ? 0.012 : -0.014) + FdN(8941, x, y) * 0.02;
+        double fold = System.Math.Abs(Value(8942, x, y, 16)); // wo der Verlauf durch null geht, lag eine Falte
+        if (fold < 0.05) return Rgb(222 * k, 206 * k, 160 * k);
+        if (fold < 0.11) return Rgb(236 * k, 222 * k, 180 * k);
+        return Value(8943, x, y, 8) > 0.3 ? Rgb(242 * k, 228 * k, 184 * k) : Rgb(247 * k, 236 * k, 200 * k);
     }
 }

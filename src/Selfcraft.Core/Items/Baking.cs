@@ -26,7 +26,8 @@ public static class Baking
     /// <summary>So lange braucht ein Teig in der Nachhitze.</summary>
     public const double BakeSeconds = 45;
 
-    public const float LoafSatiety = 360, SliceSatiety = 90;
+    /// <summary>Sättigung aus einem Teig: am Feuer ein Fladenbrot, im Ofen ein Laib. Der Laib gibt mehr, damit sich der Ofen lohnt.</summary>
+    public const float FlatbreadSatiety = 240, LoafSatiety = 300, SliceSatiety = LoafSatiety / SlicesPerLoaf;
     public const int SlicesPerLoaf = 4;
 
     /// <summary>Der Backfortschritt eines Teigs steht in <see cref="ItemStack.Extra"/>, in Millionsteln.</summary>

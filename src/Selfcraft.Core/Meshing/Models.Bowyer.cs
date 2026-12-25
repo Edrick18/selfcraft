@@ -317,7 +317,7 @@ public static partial class Models
         int leather = BlockRegistry.TileToolLeather, stick = BlockRegistry.TileToolWood, step;
         bool metal = b.Tile >= Metal(0) && b.Tile <= Metal(3);
         if (bow is { Crossbow: true } && y > 4 && (b.RotZ != 0 || MathF.Abs(x) > 2)) return 0;
-        if (bow is { Crossbow: true } && z > 1.3f) step = metal || b.Tile == stick ? Of(Recipes.AnyGear, ItemIds.IronPlate, ItemIds.SteelPlate) : Of(Recipes.AnyPlanks); // Winde und Hebel, Magazin
+        if (bow is { Crossbow: true } && z > 1.3f) step = metal || b.Tile == stick ? Of(Recipes.AnyGear, ItemIds.IronPlate, ItemIds.SteelPlate) : Of(Recipes.AnyBoard); // Winde und Hebel, Magazin
         else if (bow is { Kind: BowKind.Compound } && metal && MathF.Abs(y) > 6.5f) step = Of(ItemIds.BowCam);
         else if (b.Tile == Metal(0)) step = Of(ItemIds.CopperPlate, ItemIds.CopperWire);
         else if (b.Tile == Metal(1)) step = Of(ItemIds.BronzePlate);

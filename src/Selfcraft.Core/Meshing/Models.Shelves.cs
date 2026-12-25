@@ -588,7 +588,7 @@ public static partial class Models
     /// <paramref name="like"/> gibt Maßstab und Anordnung vor, wenn Verwandtes in einer Größe zueinander stehen soll.
     /// </summary>
     private static void Pile(MeshData m, MeshData body, int count, int per, int seed, int facing, (float X, float Y, float Z) at, (float X, float Y, float Z) room, float most, float sky, float light,
-        MeshData? like = null)
+        MeshData? like = null, bool lit = false)
     {
         if (body.IsEmpty) return;
         var (low, high) = BoundsOf(like ?? body);
@@ -613,12 +613,12 @@ public static partial class Models
             float yaw = ((float)Gen.Hashing.Unit(5101, seed, n, 1) - 0.5f) * (per > 1 ? 16 : 10);
             float ox = (x - (grid.X - 1) / 2f) * w * scale, oz = ((grid.Z - 1) / 2f - z) * d * scale;
             if (count <= lower / 2) oz = 0; // eine halbe Reihe steht in der Mitte
-            Put(m, body, scale, yaw, facing, (at.X + ox, at.Y + y * h * scale, at.Z + oz), ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2), sky, light);
+            Put(m, body, scale, yaw, facing, (at.X + ox, at.Y + y * h * scale, at.Z + oz), ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2), sky, light, lit);
         }
     }
 
     /// <summary>Ein fertiges Netz verkleinert, um die Hochachse gedreht und mit dem Punkt <paramref name="foot"/> an die Stelle <paramref name="at"/> (Pixel im Bauplan) gestellt.</summary>
-    private static void Put(MeshData m, MeshData body, float scale, float yaw, int facing, (float X, float Y, float Z) at, (float X, float Y, float Z) foot, float sky, float light)
+    private static void Put(MeshData m, MeshData body, float scale, float yaw, int facing, (float X, float Y, float Z) at, (float X, float Y, float Z) foot, float sky, float light, bool lit = false)
     {
         var (s, c) = SinCos(yaw);
         int start = m.VertexCount;
@@ -636,9 +636,9 @@ public static partial class Models
             for (int k = 0; k < (facing & 3); k++) (bx, bz) = (-bz, bx);
             var n = Turn(body.Normals[i * 3], body.Normals[i * 3 + 2]);
             float ny = body.Normals[i * 3 + 1];
-            // auch was sonst glüht oder leuchtet, bekommt hier nur das Licht des Raums
+            // auch was sonst glüht oder leuchtet, bekommt hier nur das Licht des Raums; Lampen am Boden brennen (lit)
             Vertex(m, 0.5f + bx + p.X, at.Y / 16 + py, 0.5f + bz + p.Z, (n.X, ny, n.Z), body.Uvs[i * 2], body.Uvs[i * 2 + 1], (int)body.Layers[i],
-                Shade(n.X, ny, n.Z), sky, light);
+                Shade(n.X, ny, n.Z), sky, lit && body.BlockLight[i] >= 1 ? 1 : light);
         }
         foreach (int i in body.Indices) m.Indices.Add(start + i);
     }

@@ -1,4 +1,5 @@
 using System.Net;
+using Selfcraft.Core.Audio;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
@@ -62,7 +63,10 @@ public static class HiveServerTests
         public BlockPos P(int x, int y, int z) => Feet.Offset(x, y, z);
         public BlockPos At => P(2, 0, 0);
 
-        public void Pump() => Anna.Poll(_ => { });
+        /// <summary>Alles, was der Server hat klingen lassen.</summary>
+        public readonly List<Sound> Heard = [];
+
+        public void Pump() => Anna.Poll(e => { if (e is ClientEvent.SoundPlayed s) Heard.Add(s.Sound); });
         public void Wait(Func<bool> condition, string what, int seconds = 20) => Assert.Eventually(condition, Pump, what, seconds * 1000);
         public ushort Block(BlockPos pos) => Anna.World.GetBlock(pos);
 
@@ -406,10 +410,12 @@ public static class HiveServerTests
         g.Anna.UseBlock(at, false, new PlaceSpot(0, 1, 0));
         g.Wait(() => g.Have(ItemIds.HiveFrame) == 1, "ohne Stich");
         Assert.True(g.Anna.Stats!.Health >= before - 0.01f, "Glück gehabt");
+        Assert.True(!g.Heard.Contains(Sound.BeeSting), "ohne Stich kein Klang");
         g.Server.HiveStingForTest = 1;
         g.Hold(default);
         g.Anna.UseBlock(at, false, new PlaceSpot(1, 1, 0));
         g.Wait(() => g.Anna.Stats!.Health < before - 1, "gestochen");
+        g.Wait(() => g.Heard.Contains(Sound.BeeSting), "der Stich ist zu hören");
         // ein leerer Stock sticht nicht
         g.Server.SetHiveForTest(at, 0);
         g.Hold(default);

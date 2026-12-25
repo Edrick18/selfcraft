@@ -507,7 +507,8 @@ public static class HardeningTests
         g.Wait(() => g.Anna.PieceOn(anvil) is not null, "angefangen");
         var begun = g.Slot(anvil, ContainerRules.AnvilInputSlot);
         g.Grab("Amboss, Stück", () => g.Server.PutInContainerForTest(anvil, ContainerRules.AnvilInputSlot, begun), () => g.Anna.UseBlock(anvil), piece, 1, () => g.Slot(anvil, ContainerRules.AnvilInputSlot).IsEmpty);
-        g.Grab("Amboss, Fertiges", () => g.Server.PutInContainerForTest(anvil, ContainerRules.AnvilInputSlot, Hot(IronSword, 1000)), () => g.Anna.UseBlock(anvil), IronSword, 1, () => g.Slot(anvil, ContainerRules.AnvilInputSlot).IsEmpty);
+        void Handle() => g.Server.SetSlotForTest("Anna", 8, new ItemStack(ItemIds.Stick, 1)); // für den Stiel
+        g.Grab("Amboss, Fertiges", () => { Handle(); g.Server.PutInContainerForTest(anvil, ContainerRules.AnvilInputSlot, Hot(IronSword, 1000)); }, () => g.Anna.UseBlock(anvil), IronSword, 1, () => g.Slot(anvil, ContainerRules.AnvilInputSlot).IsEmpty);
 
         // Esse: im Fenster auf den Mauszeiger und mit Umschalt+Klick ins Gepäck, dazu mit der Zange gleich aus der Glut
         g.Server.SetFireTemperatureForTest(forge, 1200);
@@ -534,6 +535,7 @@ public static class HardeningTests
         ushort cast = Metals.Tool(Metal.Copper, MetalTool.Pickaxe);
         g.Grab("Gussform", () =>
         {
+            Handle();
             g.Server.PutInContainerForTest(mold, 0, new ItemStack(Metals.Mold(MoldShape.Pickaxe), 1));
             var (off, hand) = (g.Anna.OffHand, g.Anna.Inventory[0]);
             g.Tongs(true);
@@ -821,16 +823,22 @@ public static class HardeningTests
         BlockPos open = g.Feet.Offset(3, 0, 3), roofed = g.Feet.Offset(-3, 0, 3), snow = g.Feet.Offset(3, 0, -3);
         TestSite.ClearSky(g.Server, g.Anna, g.Feet, g.Pump); // ein Baum am Startpunkt hielte den Regen ab
         g.Set((roofed.Offset(0, 2, 0), BlockIds.Granite), (snow, BlockIds.SnowLayer));
+        // Genau gleich viele Takte für jedes Stück: In gleicher echter Zeit rechnet der Server auf einem vollen Rechner einmal mehr und einmal weniger
+        void Run(double seconds) { for (int i = 0; i < seconds * GameServer.TicksPerSecond; i++) g.Server.StepForTest(); }
         double After(BlockPos at)
         {
-            g.Server.DropItemForTest(at.Center, Hot(Iron, 1200));
-            g.Idle(4200);
-            double t = g.Server.LyingForTest().Where(x => (x.At - at.Center).Length < 1.5).Max(x => Heat.Of(x.Item));
+            double t = 0;
+            g.Server.HoldForTest(() =>
+            {
+                g.Server.DropItemForTest(at.Center, Hot(Iron, 1200));
+                Run(4.2);
+                t = g.Server.LyingForTest().Where(x => (x.At - at.Center).Length < 1.5).Max(x => Heat.Of(x.Item));
+            });
             return t;
         }
         double dry = After(open.Offset(-1, 0, 0));
         g.Server.WeatherForce = WeatherForce.Rain;
-        g.Idle(300);
+        g.Server.HoldForTest(() => Run(0.3));
         double wet = After(open), under = After(roofed), white = After(snow);
         Assert.True(wet < dry - 20, $"Regen: {wet:0} °C statt {dry:0} °C");
         Assert.True(System.Math.Abs(under - dry) < 20, $"unter Dach: {under:0} °C wie im Trockenen {dry:0} °C");
@@ -871,7 +879,7 @@ public static class HardeningTests
                 g.Anna.SmithMove(anvil, plan[^1]);
                 g.Wait(() => g.Slot(anvil, ContainerRules.AnvilInputSlot).Id == SteelSword, "fertig, es liegt heiß auf dem Amboss");
                 Assert.True(g.Have(SteelSword) == 0 && Heat.Of(g.Slot(anvil, ContainerRules.AnvilInputSlot)) > 900 && g.Server.SmithPieceCount == 0, "niemand hat es angefasst");
-                g.Server.SetSlotForTest("Anna", 5, ItemStack.Empty);
+                g.Server.SetSlotForTest("Anna", 5, new ItemStack(ItemIds.Stick, 1)); // für den Stiel
                 g.Tongs(true);
                 g.Hold(ItemStack.Empty);
                 g.Anna.UseBlock(anvil);

@@ -177,6 +177,8 @@ public partial class Probe
         Look(vat, 0.6);
         await Click(0, () => Vat().Liquid.Count == 10, "Wasser ins Fass");
         server.PutInContainerForTest(vat, Barrels.InputSlot, new ItemStack(ItemIds.Wheat, 8));
+        await Seconds(0.5); // das Fass muss den Beginn gesehen haben
+        server.PassDaysForTest(Barrels.SproutHours / 24 + 0.01);
         await Until(() => Vat().Output.Id == ItemIds.SoakedGrain, 3, "Keimkorn im Fass");
 
         server.ClearInventoryForTest("Probe");
@@ -197,6 +199,8 @@ public partial class Probe
         Shot("128_ofen_malz");
 
         server.PutInContainerForTest(vat, Barrels.InputSlot, new ItemStack(ItemIds.Malt, 8));
+        await Seconds(0.5);
+        server.PassDaysForTest(Barrels.MashHours / 24 + 0.01);
         await Until(() => Vat().Liquid.Id == ItemIds.WortLiquid, 3, "Würze");
         await Seconds(0.5); // erst muss das Fass zu gären beginnen, sonst zählt es die Tage nicht mit
         server.PassDaysForTest(14.1);

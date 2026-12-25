@@ -63,9 +63,9 @@ public static class FieldsTests
         var porridge = Cooking.Evaluate([new ItemStack(ItemIds.Amaranth, 3), new ItemStack(ItemIds.Sunflower, 3)]);
         Assert.Equal(MealKind.Porridge, porridge.Meal!.Value, "Amaranth und Sonnenblumenkerne: Brei");
 
-        // Haltbarkeit: Kohl und Pastinake 21 Tage + 4, Sojabohnen und Erdnüsse Jahre, Amaranth und Kerne wie Getreide
+        // Haltbarkeit: Kohl und Pastinake 21 Tage + 4, Sojabohnen und Erdnüsse gut ein Jahr, Amaranth und Kerne wie Getreide
         Assert.True(Farming.Perish(ItemIds.Cabbage) == (504, 96, 0.5) && Farming.Perish(ItemIds.Parsnip) == (504, 96, 0.5), "Kohl und Pastinake drei Wochen");
-        Assert.True(Farming.Perish(ItemIds.Soybean).FreshHours > 20000 && Farming.Perish(ItemIds.Peanut).FreshHours > 20000, "Hülsenfrüchte halten Jahre");
+        Assert.True(Farming.Perish(ItemIds.Soybean).FreshHours == 8760 && Farming.Perish(ItemIds.Peanut).FreshHours == 8760, "Hülsenfrüchte halten 365 Tage");
         Assert.True(Farming.Perish(ItemIds.Amaranth) == Farming.Perish(ItemIds.Wheat), "Amaranth wie Dinkel");
 
         // Mühle und Hühner
@@ -129,7 +129,8 @@ public static class FieldsTests
             Assert.True(Trees.IsLog(t.Log) && Trees.IsPlacedLog(t.Placed) && Trees.IsLeaves(t.Leaves) && !Trees.IsLog(t.Placed), $"{t.Name}: Rollen");
             Assert.Equal(t.Placed, Trees.Placed(t.Log), $"{t.Name}: gesetzt gehört zu keinem Baum");
             Assert.Equal(t.Log, BlockRegistry.Get(t.Placed).Drop, $"{t.Name}: gesetzt gibt den Stamm");
-            Assert.True(Mechanics.RecipeFor(ContainerKind.Sawmill, t.Log)?.Output == t.Planks, $"{t.Name}: Sägewerk (Bretter der Holzart)");
+            Assert.True(Mechanics.RecipeFor(ContainerKind.Sawmill, t.Log) is { } saw && saw.Output == Boards.OfLog(t.Log) && saw.OutputCount == 2 * Boards.PerLog,
+                $"{t.Name}: Sägewerk (doppelt so viele Bretter der Holzart wie von Hand)");
             Assert.True(FireRules.FuelSeconds(t.Log) == 60 && Heat.FuelTemperature(t.Log) == 800, $"{t.Name}: Brennstoff wie Eiche");
             Assert.True(ItemCatalog.Listed.Any(d => d.Id == t.Log) && !ItemCatalog.Listed.Any(d => d.Id == t.Placed), $"{t.Name}: in der Liste, gesetzt nicht");
             Assert.True(ItemCatalog.Source(t.Log).Length > 0, $"{t.Name}: Fundort");
@@ -140,9 +141,8 @@ public static class FieldsTests
         double sticks = Enumerable.Range(0, 2000).Average(_ => BlockDrops.Roll(BlockIds.AcaciaLeaves, null, rng).Where(s => s.Id == ItemIds.Stick).Sum(s => s.Count));
         Assert.True(sticks is > 0.1 and < 0.2, $"Akazienlaub gibt manchmal einen Stock ({sticks:0.00})");
 
-        // Rezepte: Lärche und Akazie gemischt zählen als Stämme
-        var planks = Recipes.Match([new ItemStack(BlockIds.LarchLog, 1), new ItemStack(BlockIds.AcaciaLog, 1), .. Enumerable.Repeat(ItemStack.Empty, 7)]);
-        Assert.True(planks?.Output.Id == BlockIds.LarchPlanks, "Bretter aus Lärchen- und Akazienstamm (seit Vintage-Treue 8 Lärchenbretter)");
+        // Bretter sägt man am liegenden Stamm (LogWorkTests), im Raster gibt es sie nicht
+        Assert.True(Recipes.Match([new ItemStack(BlockIds.LarchLog, 1), new ItemStack(BlockIds.AcaciaLog, 1), .. Enumerable.Repeat(ItemStack.Empty, 7)]) is null, "zwei Stämme im Raster geben nichts");
 
         // Die Birke wächst seit den Baumgenen nicht mehr in festen Lagen, bleibt aber schmal: höher als breit, kaum Äste, viel weniger Laub
         // als die Eiche; die Kiefer wächst seit Grafik, Teil 17 in Etagen (GraphicsTests.TreesWithBranchesAndLightUnderCanopy)

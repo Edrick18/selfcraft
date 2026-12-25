@@ -17,8 +17,10 @@ public static partial class ChunkMesher
         for (int f = 0; f < Faces.Length; f++)
         {
             var face = Faces[f];
-            var (tile, turn, mirror) = Varied(f == 0 ? def.TileTop : f == 1 ? def.TileBottom : def.TileSide, f, at.Chunk,
+            var (plain, laid) = LaidLogs.Lies(id) ? LaidLogs.Face(id, f) : (f == 0 ? def.TileTop : f == 1 ? def.TileBottom : def.TileSide, 0);
+            var (tile, turn, mirror) = Varied(plain, f, at.Chunk,
                 at.X & WorldConstants.ChunkMask, at.Y & WorldConstants.ChunkMask, at.Z & WorldConstants.ChunkMask);
+            turn += laid;
             int b = m.VertexCount;
             for (int c = 0; c < 4; c++)
             {

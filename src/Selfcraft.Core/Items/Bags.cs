@@ -93,7 +93,7 @@ public static class Bags
         BagUse.Ore => IsOre(id),
         BagUse.Ammo => Hunting.IsArrow(id) || Hunting.IsBolt(id),
         BagUse.Tools => ItemRegistry.Tool(id) is { Kind: not (ToolKind.None or ToolKind.Mold) } || id == ItemIds.Smoker,
-        BagUse.Herbs => Farming.PlantedBy(id) is not null || HealingHerbs.IsHerb(id) || id is ItemIds.OakSeed or BlockIds.Sapling or ItemIds.FlaxGrain,
+        BagUse.Herbs => Farming.PlantedBy(id) is not null || HealingHerbs.IsHerb(id) || TreeSeeds.IsSeed(id) || TreeSeeds.IsSapling(id) || id == ItemIds.FlaxGrain,
         _ => true,
     };
 

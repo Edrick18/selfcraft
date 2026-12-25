@@ -109,7 +109,7 @@ public static class CattleTests
         m.Server.SetLivestockForTest(cow, pregnantInHours: 0);
         m.Until(() => m.Server.AnimalsOfKindForTest(EntityKind.Cattle).Length == 3, "Kalb geboren");
         m.Hold(new ItemStack(ItemIds.Bucket, 2));
-        int Full() => Enumerable.Range(0, m.Anna.Inventory.Size).Count(i => m.Anna.Inventory[i] is { Id: ItemIds.BucketMilk } s && s.Data == (int)Livestock.MilkLiters);
+        int Full() => Enumerable.Range(0, m.Anna.Inventory.Size).Count(i => m.Anna.Inventory[i] is { Id: ItemIds.BucketMilk } s && Barrels.LitersIn(s) == (int)Livestock.MilkLiters);
         m.Work(cow, Livestock.MilkSeconds, alive: true);
         m.Until(() => Full() == 1, "ein Eimer Milch von der Kuh");
         foreach (int dry in new[] { cow, bull })

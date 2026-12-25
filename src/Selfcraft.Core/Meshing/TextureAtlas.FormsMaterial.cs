@@ -93,6 +93,8 @@ public static partial class TextureAtlas
             MaterialFormParts.Canvas => MfCanvas(x, y, (224, 216, 190), 0.8, 16),
             MaterialFormParts.CanvasHeavy => MfCanvas(x, y, (196, 176, 130), 1.3, 10),
             MaterialFormParts.DarkHole => Rgb(30 + MfNoise(9401, x, y) * 8, 26 + MfNoise(9401, x, y) * 8, 24 + MfNoise(9401, x, y) * 8),
+            >= TanneryParts.From and < TanneryParts.To => TanneryTexel(tile - TanneryParts.Tile(0), x, y), // Häute und Rinde (TextureAtlas.Tannery.cs)
+            >= StuffParts.From and < StuffParts.From + StuffParts.Count => StuffTexel(tile - StuffParts.Tile(0), x, y), // Stoffe aus der Natur (TextureAtlas.Stuffs.cs)
             _ => null,
         };
     }

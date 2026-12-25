@@ -31,10 +31,10 @@ public static class BagBlocks
     {
         ItemIds.Basket => TileWicker,
         ItemIds.HidePouch => TileFur,
-        ItemIds.LinenBag or ItemIds.PackFrame => TileLinen,
+        ItemIds.LinenBag or ItemIds.OreBag or ItemIds.PackFrame => TileLinen,
         ItemIds.HerbBag => TileCanvas,
         ItemIds.SyntheticPack => TileSynthetic,
-        ItemIds.OreBag or ItemIds.SturdyBackpack => TileLeatherDark,
+        ItemIds.SturdyBackpack => TileLeatherDark,
         _ => TileLeather,
     };
 

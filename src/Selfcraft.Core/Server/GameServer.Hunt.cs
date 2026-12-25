@@ -108,7 +108,7 @@ public sealed partial class GameServer
             SendInventory(s);
             Launch(s, m, new ItemStack(bolt, 1), shot, 1, launcher);
             bool dart = launcher.Kind == BowKind.DartRifle; // leise, damit die Herde stehen bleibt
-            EmitSound(Sound.AirShot, s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0), dart ? 0.45f : 1, dart ? 1.6f : 1);
+            EmitSound(dart ? Sound.DartShot : Sound.AirShot, s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0));
             return;
         }
         s.Inventory.SetSlot(s.Inventory.Selected, Hunting.WithLoad(held, bolt, count - 1));

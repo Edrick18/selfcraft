@@ -939,6 +939,7 @@ public static class StoveTests
                 // Glut ohne Brennstoff: 90 °C, zu kalt zum Kochen, also bleibt alles stehen
                 g.Server.SetProgressForTest(stove, 0.4, timer: 100_000, progress2: 0.6);
                 g.Server.SetFurnaceTemperatureForTest(stove, 90);
+                g.Wait(() => g.Slots(stove).All(s => s.IsEmpty || !Farming.IsPerishable(s.Id) || Farming.IsStamped(s)), "die Zutaten haben ihre Frist");
                 before = g.Slots(stove);
                 timer = g.State(stove).Timer;
             }
@@ -948,7 +949,8 @@ public static class StoveTests
                 Assert.Equal(Stove("twin_hearth", 2), g.Block(stove), "derselbe Herd, gleiche Richtung");
                 var state = g.State(stove);
                 Assert.True(state is { Lit: false, Progress: 0.4, Progress2: 0.6 } && state.Timer > 0 && state.Timer <= timer, "Fortschritte und Glut");
-                Assert.True(g.Slots(stove).SequenceEqual(before), "Inhalt");
+                // Die Frist rückt alle zwei Sekunden weiter, solange der Herd warm ist: Sie bleibt bis auf ein paar Spielstunden, alles andere genau
+                Assert.True(g.Slots(stove).Zip(before).All(p => p.First with { Data = 0 } == p.Second with { Data = 0 } && System.Math.Abs(p.First.Data - p.Second.Data) < Farming.MinutesPerDay), "Inhalt");
 
                 g.Put(stove, Stoves.FuelSlot, S(ItemIds.Coal, 5));
                 g.Wait(() => g.State(stove).Lit, "die Glut zündet neuen Brennstoff");

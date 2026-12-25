@@ -42,8 +42,19 @@ public static class MechanicsTests
             "Kohle mit Bronze");
         Assert.True(FireRules.FuelSeconds(ItemIds.Coal) > FireRules.FuelSeconds(ItemIds.Charcoal), "Steinkohle brennt länger als Holzkohle");
         Assert.Equal(ItemIds.Bread, FireRules.Cooked(ItemIds.Dough), "Teig wird am Feuer zu Brot");
-        // Küche, Schritt 2: das Fladenbrot vom Feuer gibt 280, der Laib aus dem Backofen 360
-        Assert.True(ItemRegistry.Get(ItemIds.Bread).Food is { Satiety: >= 280 }, "Fladenbrot macht satt");
+        // Teig: Mehl und ein Liter aus dem Eimer, der Rest bleibt darin; Meerwasser geht nicht
+        ItemStack[] Bowl(ItemStack bucket)
+        {
+            var grid = new ItemStack[Recipes.GridSize];
+            (grid[0], grid[4]) = (new ItemStack(ItemIds.Flour, 3), bucket);
+            return grid;
+        }
+        var water = Barrels.Bucket(ItemIds.WaterLiquid, 10);
+        Assert.True(Recipes.Match(Bowl(water), out _, out int[] take)?.Output == new ItemStack(ItemIds.Dough, 1) && take.Sum() == 2, "1 Mehl und Wasser: 1 Teig");
+        Assert.True(IceCream.Remainder(water) == Barrels.Bucket(ItemIds.WaterLiquid, 9) && IceCream.Remainder(Barrels.Bucket(ItemIds.WaterLiquid, 1)) == new ItemStack(ItemIds.Bucket, 1), "ein Liter weniger, zuletzt der leere Eimer");
+        Assert.True(Recipes.Match(Bowl(Larder.SeaBucket(10))) is null && Recipes.Match(Bowl(ItemStack.Empty)) is null, "nicht mit Meerwasser, nicht ohne Wasser");
+        // Küche, Schritt 2: das Fladenbrot vom Feuer gibt 240, der Laib aus dem Backofen 300
+        Assert.True(ItemRegistry.Get(ItemIds.Bread).Food is { Satiety: >= 240 }, "Fladenbrot macht satt");
         Recipes.CheckDistinct();
         Assert.True(ItemCatalog.ProcessesFor(ItemIds.Flour).Any(p => p.Station == ContainerKind.Mill && !p.NeedsFire), "Mehl aus der Mühle im Nachschlagewerk");
         Assert.True(ItemCatalog.ProcessesFor(ItemIds.PigIron).Any(p => p.Station == ContainerKind.BlastFurnace), "Hochofen im Nachschlagewerk");
@@ -286,7 +297,7 @@ public static class MechanicsTests
     public static void ChutesSlideByGravity()
     {
         Assert.Equal(ContainerKind.None, ContainerRules.KindOf(Facings.Make(BlockIds.Chute, 2)), "keine Fächer mehr");
-        Assert.True(Recipes.All.Any(r => r.Output is { Id: BlockIds.Chute, Count: 2 } && r.Inputs.All(i => i == 0 || Recipes.Accepts(i, BlockIds.Planks))),
+        Assert.True(Recipes.All.Any(r => r.Output is { Id: BlockIds.Chute, Count: 2 } && r.Inputs.All(i => i == 0 || Recipes.Accepts(i, ItemIds.Board0))),
             "2 Rutschen aus Brettern");
         Assert.True(Math.Abs(Chutes.Floor(-0.5) - 10 / 16.0) < 1e-9 && Math.Abs(Chutes.Floor(0.5) - 3 / 16.0) < 1e-9 && Chutes.Acceleration > 1, "Boden fällt von 10 auf 3 Pixel");
         string dir = TempDir();
@@ -476,7 +487,7 @@ public static class MechanicsTests
             server.SetBlocks((blast, BlockIds.Axle), (saw, Facings.Make(BlockIds.Sawmill, 3)));
             Assert.Eventually(() => Facings.Base(a.World.GetBlock(saw)) == BlockIds.Sawmill, Pump, "Sägewerk steht");
             server.PutInContainerForTest(saw, ContainerRules.MachineInSlot, new ItemStack(BlockIds.Log, 2));
-            Assert.Eventually(() => server.ContainerSlotsForTest(saw)[ContainerRules.MachineOutSlot] is { Id: BlockIds.Planks, Count: 12 },
+            Assert.Eventually(() => server.ContainerSlotsForTest(saw)[ContainerRules.MachineOutSlot] is { Id: ItemIds.Board0, Count: 4 * Boards.PerLog },
                 Pump, "Stämme zu Brettern");
             var wire = saw;
             server.SetBlocks((wire, Facings.Make(BlockIds.WireDrawer, 3)));

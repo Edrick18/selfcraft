@@ -54,7 +54,7 @@ public static partial class Lexicon
                 LexiconPart.Recipes(Earthen.PackedLight, Earthen.Rammed0, Earthen.RammedLight0),
                 LexiconPart.Heading("Kalkerde"),
                 LexiconPart.List(
-                    "Branntkalk in ein Fass mit Wasser legen: 4 je Liter geben 1 Liter Löschkalk (siehe Lehm, Mauern und Türen).",
+                    "Branntkalk in ein Fass mit Wasser legen: 1 je Liter gibt 1 Liter Löschkalk (siehe Lehm, Mauern und Türen).",
                     $"Gestampfte Erde dazulegen, dunkel oder hell: Jeder Liter bindet {EarthItems.BlocksPerLiter} Blöcke.",
                     "Kalkerde ist hell und die festeste Erde von allen."),
                 LexiconPart.Show(Earthen.Packed, Earthen.PackedLight, Earthen.Rammed0, Earthen.RammedLight0, Earthen.LimeEarth),

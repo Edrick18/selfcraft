@@ -33,6 +33,7 @@ public sealed partial class GameServer
             ushort id = _world.GetBlock(p);
             double own = Facings.Base(id) == BlockIds.SteamEngineLit && OnPipedSteam(p) ? 0 : RoomSmoke.Rate(id); // an der Dampfleitung brennt in ihr nichts
             if (own <= 0 && Stoves.Of(id) is { HasFire: true } && EmbersAt(p)) own = RoomSmoke.HearthRate * RoomSmoke.EmberShare;
+            if (own > 0 && _containers.TryGetValue(p, out var fire)) own *= RoomSmoke.FuelTimes(fire.BurningFuel);
             rate += own;
         }
         room.Smoke = RoomSmoke.After(room.Smoke, rate, room.Flues.Count, room.Cells.Count, seconds);

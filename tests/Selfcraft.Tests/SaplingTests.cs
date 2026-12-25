@@ -6,7 +6,7 @@ using Rig = Selfcraft.Tests.LampTests.Rig;
 
 namespace Selfcraft.Tests;
 
-/// <summary>Eichensetzlinge: Sie werden Bäume wie im Wald und lassen stehen, was der Spieler daneben gebaut hat.</summary>
+/// <summary>Setzlinge: Sie werden Bäume wie im Wald und lassen stehen, was der Spieler daneben gebaut hat.</summary>
 public static class SaplingTests
 {
     private const int Dice = 200;
@@ -70,14 +70,14 @@ public static class SaplingTests
         return steps;
     }
 
-    private static void IsWhole(ChunkMap w, HashSet<BlockPos> tree, BlockPos foot, string what)
+    private static void IsWhole(ChunkMap w, HashSet<BlockPos> tree, BlockPos foot, string what, int leafy = 5)
     {
         var wood = tree.Where(p => Trees.IsLog(At(w, p))).ToHashSet();
         var leaves = tree.Except(wood).ToHashSet();
         Assert.True(Enumerable.Range(0, 4).All(y => wood.Contains(foot.Offset(0, y, 0))), what + ": ein Stamm auf der Stelle des Setzlings");
         Assert.Equal(wood.Count, Steps([foot], wood).Count, what + ": alles Holz hängt am Stamm");
         var hold = Steps(wood, leaves);
-        Assert.True(leaves.Count >= 5 && leaves.All(l => hold.TryGetValue(l, out int far) && far <= 4), what + ": alles Laub hängt nah am Holz");
+        Assert.True(leaves.Count >= leafy && leaves.All(l => hold.TryGetValue(l, out int far) && far <= 4), what + ": alles Laub hängt nah am Holz");
         Assert.True(!Enumerable.Range(0, 3).All(y => wood.Contains(foot.Offset(1, y, 0)) || wood.Contains(foot.Offset(-1, y, 0))
                                                      || wood.Contains(foot.Offset(0, y, 1)) || wood.Contains(foot.Offset(0, y, -1))), what + ": kein dicker Stamm");
     }
@@ -107,6 +107,52 @@ public static class SaplingTests
         Assert.True(low >= 5 && high <= 16, $"gewöhnliche Bäume, keine Riesen ({low} bis {high})");
         // Die beiden Grenzen der Größe stehen nie auf 2 × 2 Säulen, welcher Würfel auch kommt
         Assert.True(Enumerable.Range(0, 2000).All(i => Trees.TrunkWidth(new TreePlan(TreeKind.Oak, Trees.PlantedMax, Roll(i))) == 1), "auch der größte gepflanzte Baum hat einen einfachen Stamm");
+    }
+
+    /// <summary>
+    /// Aus jedem Setzling wird ein ganzer Baum seiner Art, auf freier Wiese und zwischen vier Mauern, und sein Laub gibt im Mittel mehr als einen Samen:
+    /// Wer jeden Baum nachpflanzt, hat nie weniger.
+    /// </summary>
+    [Test]
+    public static void EveryKindGrowsAndPaysForItself()
+    {
+        foreach (var kind in System.Enum.GetValues<TreeKind>())
+        {
+            var def = Trees.Def(kind);
+            int low = int.MaxValue, high = 0;
+            double seeds = 0;
+            const int n = 60;
+            for (int i = 0; i < n; i++)
+            {
+                var w = Meadow(Foot);
+                var tree = Trees.Planted(w, Foot, Roll(i), kind: kind);
+                Assert.True(tree is not null, $"{kind} {i}: auf freier Wiese wächst er immer");
+                Assert.True(tree!.All(b => b.Id == def.Log || b.Id == def.Leaves || kind == TreeKind.Oak && b.Id == BlockIds.BranchyLeaves), $"{kind} {i}: ganz aus seinem Holz und Laub");
+                var cells = Grow(w, tree!);
+                IsWhole(w, cells, Foot, $"{kind} {i}", kind is TreeKind.GreenBamboo or TreeKind.BrownBamboo ? 3 : 5); // Bambus hat nur ein paar Büschel
+                Assert.True(Trees.Find(w, Foot).ToHashSet().SetEquals(cells), $"{kind} {i}: ein Schnitt am Boden fällt den ganzen Baum");
+                int top = cells.Max(p => p.Y) - Foot.Y + 1;
+                (low, high) = (System.Math.Min(low, top), System.Math.Max(high, top));
+                seeds += tree!.Sum(b => b.Id == def.Leaves ? kind == TreeKind.Oak ? 0.02 : TreeSeeds.PerLeaf(kind) : b.Id == BlockIds.BranchyLeaves ? 0.05 : 0) / n;
+            }
+            Console.WriteLine($"        {Trees.Name(kind)}: {low} bis {high} hoch, im Mittel {seeds:0.0} Samen je gepflanztem Baum");
+            Assert.True(seeds is > 1.1 and < 7, $"{kind}: im Mittel {seeds:0.00} Samen je Baum");
+            Assert.True(low >= 4 && high <= 24, $"{kind}: gewöhnliche Bäume, keine Riesen ({low} bis {high})");
+
+            // im Hof: Mauern ringsum in zwei Blöcken Abstand
+            for (int i = 0; i < 10; i++)
+            {
+                var w = Meadow(Foot);
+                for (int x = -2; x <= 2; x++)
+                for (int z = -2; z <= 2; z++)
+                for (int y = 0; y < 5; y++)
+                    if (System.Math.Abs(x) == 2 || System.Math.Abs(z) == 2) w.SetBlock(Foot.Offset(x, y, z), BlockIds.Cob);
+                var before = Snapshot(w, Foot);
+                var tree = Trees.Planted(w, Foot, Roll(500 + i), kind: kind);
+                Assert.True(tree is not null, $"{kind} im Hof {i}: wächst");
+                Assert.True(tree!.All(b => before.GetValueOrDefault(b.Pos) is BlockIds.Air or BlockIds.Sapling), $"{kind} im Hof {i}: die Mauern stehen noch");
+            }
+        }
     }
 
     /// <summary>

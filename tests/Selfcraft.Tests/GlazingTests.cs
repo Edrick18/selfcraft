@@ -330,8 +330,8 @@ public static class GlazingTests
         ItemStack S(ushort id, int n) => new(id, n);
         Assert.True(Casting.Mix([S(ItemIds.GlassBatch, GlazingItems.BatchesPerPane)]) is { Ok: true, Metal: Metal.Glass, Units: 100 }, "zwei Glasgemenge füllen eine Form");
         Assert.True(!Casting.Mix([S(ItemIds.GlassBatch, 1), S(ItemIds.CopperNugget, 4)]).Ok, "Glas nicht mit Metall");
-        Assert.True(Casting.Mix([S(ItemIds.GoldOre, GlazingItems.GoldOrePerIngot)]) is { Ok: true, Metal: Metal.Gold, Units: 100 }, "fünf Golderzbrocken: ein Barren");
-        Assert.True(Casting.Mix([S(ItemIds.GoldNugget, GlazingItems.NuggetsPerIngot)]) is { Ok: true, Metal: Metal.Gold, Units: 100 }, "vier Goldnuggets: derselbe Barren");
+        Assert.True(Casting.Mix([S(ItemIds.GoldOre, GlazingItems.GoldOrePerIngot)]) is { Ok: true, Metal: Metal.Gold, Units: 100 }, "zehn Golderzbrocken: ein Barren");
+        Assert.True(Casting.Mix([S(ItemIds.GoldNugget, GlazingItems.NuggetsPerIngot)]) is { Ok: true, Metal: Metal.Gold, Units: 100 }, "zwanzig Goldnuggets: derselbe Barren");
         Assert.True(!Casting.Mix([S(ItemIds.GoldNugget, 2), S(ItemIds.CopperNugget, 10)]).Ok, "Gold nicht mit Kupfer");
 
         foreach (var shape in Enum.GetValues<MoldShape>())

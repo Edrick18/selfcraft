@@ -86,7 +86,7 @@ public static class NatureNoiseTests
         var (leaves, none) = NatureNoise.Rustle(0.6, 0, Day(6, 12, wind: 1.2));
         var (_, sough) = NatureNoise.Rustle(0.6, 1, Day(6, 12, wind: 1.2));
         Assert.True(leaves > 0.4 && none == 0 && sough > 0.4, "Laub raschelt, Nadeln sausen");
-        Assert.True(NatureNoise.Rustle(0.6, 0, Day(6, 12, wind: 0.05)).Foliage < leaves * 0.4, "bei Flaute still");
+        Assert.Equal(0.0, NatureNoise.Rustle(0.6, 0, Day(6, 12, wind: 0.05)).Foliage, "bei Flaute still");
         Assert.Equal(0.0, NatureNoise.Rustle(0, 0, Day(6, 12, wind: 1.5)).Foliage, "ohne Bäume nichts");
     }
 
@@ -154,24 +154,60 @@ public static class NatureNoiseTests
     }
 
     [Test]
+    public static void WindSoundsAsItBlows()
+    {
+        double Db(double strength, double height = 0) => Sounds.Level(Sound.LoopWind) + Loudness.ToDb(NatureNoise.WindLoud(strength, height));
+        Assert.Equal(0f, NatureNoise.WindLoud(Winds.Calm, 1), "bei Flaute still, auch auf dem Gipfel");
+        Assert.True(Db(0.6) is > -55 and < -49 && Db(1) is > -51 and < -46 && Db(Winds.Most) is > -41 and < -37, $"Hauch {Db(0.6):0}, Segelwind {Db(1):0}, Sturm {Db(Winds.Most):0} LUFS");
+        Assert.True(Db(1.4, 1) > Db(1.4) + 3 && Db(Winds.Most, 1) <= Sounds.Level(Sound.LoopWind), "oben kräftiger, nie über die Tabelle hinaus");
+        // Regen, Wind und Laub zusammen bleiben unter dem Deckel
+        double power = new[] { Sound.LoopRain, Sound.LoopWind, Sound.LoopFoliage, Sound.LoopNeedles, Sound.LoopCanopy }.Sum(s => System.Math.Pow(10, Sounds.Level(s) / 10));
+        double together = 10 * System.Math.Log10(power * Sounds.Restrain(power) * Sounds.Restrain(power));
+        Assert.True(System.Math.Abs(together - Sounds.MostRush) < 0.01 && Sounds.Restrain(System.Math.Pow(10, -3.7)) == 1, $"alles zusammen {together:0.0} LUFS, ein Landregen bleibt, wie er ist");
+        Assert.True(Sounds.Restrain(System.Math.Pow(10, -2), Sounds.MostHum) is > 0.49f and < 0.51f, "eine Halle mit −20 LUFS wird auf −26 gestellt");
+    }
+
+    /// <summary>
+    /// Der Nutzer fand Wind und Regen viel zu laut. Hier steht die Grenze: Wer Tabelle, Kurven oder Deckel ändert, darf sie nicht unbemerkt heben.
+    /// Dass die Dateien dazu passen, prüft der Probelauf <c>SoundScenes</c> am Ausgang.
+    /// </summary>
+    [Test]
+    public static void WeatherStaysInTheBackground()
+    {
+        static double Power(Sound s, double gain) => System.Math.Pow(10, (Sounds.Level(s) + Loudness.ToDb(gain)) / 10);
+        static double Outside(float rain, double wind, double height)
+        {
+            double power = Power(Sound.LoopRain, NatureNoise.RainLoud(rain)) + Power(Sound.LoopWind, NatureNoise.WindLoud(wind, height));
+            return 10 * System.Math.Log10(power) + Loudness.ToDb(Sounds.Restrain(power));
+        }
+        double step = Sounds.Level(Sound.StepStone), meadow = Outside(0.7f, 1.2, 0.1), storm = Outside(1, Winds.Most, 1);
+        Assert.True(meadow <= -37, $"Wiese im Regen {meadow:0.0} LUFS, höchstens -37");
+        Assert.True(storm <= -35.9 && storm <= step - 4, $"Sturm auf dem Berg {storm:0.0} LUFS ohne Donner, höchstens -36 und deutlich unter dem eigenen Schritt ({step:0})");
+        foreach (var s in new[] { Sound.LoopRain, Sound.LoopWind, Sound.LoopRoof, Sound.LoopCanopy, Sound.LoopFoliage, Sound.LoopNeedles, Sound.LoopPane, Sound.LoopRumble })
+            Assert.True(Sounds.Level(s) <= step - 5, $"{s}: {Sounds.Level(s)} LUFS, mindestens 5 dB unter dem eigenen Schritt");
+        double house = 10 * System.Math.Log10(Power(Sound.LoopRoof, 1) + 2 * Power(Sound.LoopPane, 1));
+        Assert.True(house <= -33.4, $"unter Dach und an zwei Scheiben beim stärksten Guss {house:0.00} LUFS, höchstens -33,4");
+        Assert.True(Sounds.Level(Sound.Thunder) <= -17 && Sounds.Level(Sound.ThunderFar) <= -22, "auch der Donner hat seine Grenze");
+    }
+
+    [Test]
     public static void RainSoundsByWhatIsAbove()
     {
-        Assert.Equal((1f, 0f, 0f), NatureNoise.Rain(1, 0, false, 15), "im Freien");
-        var wood = NatureNoise.Rain(1, 6, true, 13);
+        Assert.Equal((1f, 0f, 0f), NatureNoise.Rain(1, 0, false, 0), "im Freien");
+        var wood = NatureNoise.Rain(1, 6, true, 1);
         Assert.True(wood.Canopy > 0.9 && wood.Open < 0.5 && wood.Roof == 0, "im Wald tropft es auf Laub");
-        var house = NatureNoise.Rain(1, 3, false, 3);
-        Assert.True(house.Roof == 1 && house.Open == 0 && house.Canopy == 0, "im Haus trommelt das Dach");
-        Assert.True(NatureNoise.Rain(1, 2, false, 12).Open > 0.4, "in der Tür hört man beides");
-        Assert.Equal((0f, 0f, 0f), NatureNoise.Rain(1, 20, false, 0), "tief in der Höhle nichts");
-        Assert.Equal((0f, 0f, 0f), NatureNoise.Rain(0, 0, false, 15), "ohne Regen nichts");
+        var house = NatureNoise.Rain(1, 3, false, 1);
+        Assert.True(house.Roof == 1 && house.Canopy == 0, "im Haus trommelt das Dach");
+        Assert.True(NatureNoise.Rain(1, 3, false, 2).Roof is > 0.4f and < 1, "unter Dachboden und Dach leiser");
+        Assert.Equal(0f, NatureNoise.Rain(1, 3, false, NatureNoise.ThickRoof).Roof, "durch Fels trommelt nichts, auch nicht in einer niedrigen Höhle");
+        Assert.Equal((0f, 0f, 0f), NatureNoise.Rain(0, 0, false, 0), "ohne Regen nichts");
+        Assert.True(Enumerable.Range(1, 20).All(k => NatureNoise.RainLoud(k / 20f) > NatureNoise.RainLoud((k - 1) / 20f)), "stärkerer Regen ist lauter");
+        Assert.True(Loudness.ToDb(NatureNoise.RainLoud(0.1f)) is > -11 and < -8, "Niesel ist leise, aber da");
 
-        Assert.True(NatureNoise.Outside(0, false, 15) == 1 && NatureNoise.Outside(8, true, 12) == 1, "draußen und im Wald alles");
-        Assert.True(NatureNoise.Outside(3, false, 3) is > 0.1f and < 0.35f && NatureNoise.Outside(3, false, 13) == 1, "im Haus gedämpft, in der Tür nicht");
-        Assert.Equal(0f, NatureNoise.Outside(20, false, 0), "in der Höhle nichts");
         var w = new Land { [(0, 5, 0)] = BlockIds.Planks, [(1, 5, 0)] = BlockIds.Leaves, [(2, 3, 0)] = BlockIds.Torch };
-        Assert.Equal((4f, false), NatureNoise.Over(w, new BlockPos(0, 1, 0), true), "Dach");
-        Assert.Equal((4f, true), NatureNoise.Over(w, new BlockPos(1, 1, 0), true), "Laub");
-        Assert.Equal((0f, false), NatureNoise.Over(w, new BlockPos(0, 1, 0), false), "freier Himmel");
+        Assert.Equal((4f, false, 1), NatureNoise.Over(w, new BlockPos(0, 1, 0), true), "Dach");
+        Assert.Equal((4f, true, 1), NatureNoise.Over(w, new BlockPos(1, 1, 0), true), "Laub");
+        Assert.Equal((0f, false, 0), NatureNoise.Over(w, new BlockPos(0, 1, 0), false), "freier Himmel");
         Assert.True(NatureNoise.Over(w, new BlockPos(2, 1, 0), true).Roof > 20, "eine Fackel ist kein Dach");
     }
 
@@ -239,21 +275,12 @@ public static class NatureNoiseTests
 
     /// <summary>
     /// Die Landschaft bleibt im Hintergrund: Auch der lauteste Augenblick eines Vogels ist am Ohr leiser als ein Wolf oder Bär im selben Abstand,
-    /// der Wind in den Bäumen leiser als Handwerk und Treffer. Gerechnet mit der Dämpfung des Spiels (<c>SoundPlayer</c>: UnitSize 4, zur Hörweite hin aus).
+    /// der Wind in den Bäumen leiser als Handwerk und Treffer. Gerechnet mit der Dämpfung des Spiels (<see cref="Sounds.Carry"/>).
     /// </summary>
     [Test]
     public static void NatureStaysBehindCraftAndDanger()
     {
-        static double Heard(Sound s, double blocks) => Peak(s) * System.Math.Min(4 / blocks, 1.41) * (1 - blocks / Sounds.Info(s).Range);
-        static double Peak(Sound s) => Enumerable.Range(0, Sounds.Info(s).Variants).Max(v =>
-        {
-            var x = Synth.Render(s, v);
-            int window = Synth.Rate / 5; // ein Fünftel einer Sekunde: so kurz hört das Ohr einen Schlag noch voll
-            double most = 0;
-            for (int at = 0; at == 0 || at + window <= x.Length; at += window / 4)
-                most = System.Math.Max(most, System.Math.Sqrt(x.Skip(at).Take(window).Sum(a => (double)a * a) / window));
-            return most * Sounds.Info(s).Gain;
-        });
+        static double Heard(Sound s, double blocks) => Loudness.FromDb(Sounds.Level(s)) * Sounds.Carry(s, blocks);
         double danger = System.Math.Min(Heard(Sound.CallWolf, 8), Heard(Sound.CallBear, 8));
         double work = new[] { Sound.AnvilHit, Sound.HammerStrike, Sound.Hit }.Min(s => Heard(s, 3));
         var heard = new List<(Sound Bird, double Loud)>();
@@ -267,26 +294,20 @@ public static class NatureNoiseTests
         })
             heard.Add((s, Heard(s, blocks)));
         Assert.True(heard.All(h => h.Loud < danger), $"Gefahr in 8 Blöcken {danger:0.0000}: " + string.Join(", ", heard.Select(h => $"{h.Bird} {h.Loud:0.0000}")));
-        foreach (var s in new[] { Sound.LoopFoliage, Sound.LoopNeedles }) Assert.True(Peak(s) < work, $"{s} {Peak(s):0.000}, Handwerk vor einem {work:0.000}");
+        foreach (var s in new[] { Sound.LoopFoliage, Sound.LoopNeedles }) Assert.True(Loudness.FromDb(Sounds.Level(s)) < work / 2, $"{s} {Sounds.Level(s)} LUFS, Handwerk vor einem {Loudness.ToDb(work):0.0}");
     }
 
     /// <summary>Bedienklänge stören nicht: kurz, leiser als ein Schritt und ohne hohe, spitze Töne.</summary>
     [Test]
     public static void HandlingStaysQuietAndShort()
     {
-        double Loud(Sound s) => Enumerable.Range(0, Sounds.Info(s).Variants).Max(v =>
-        {
-            var x = Synth.Render(s, v);
-            return System.Math.Sqrt(x.Sum(a => (double)a * a) / Synth.Rate) * Sounds.Info(s).Gain;
-        });
-        double step = Loud(Sound.StepWood);
         foreach (var s in Enum.GetValues<Sound>().Where(s => Sounds.GroupOf(s) == SoundGroup.Handling))
         {
             var info = Sounds.Info(s);
             Assert.True(info.Variants >= 3 && !info.Loop, s + ": mehrere Spielarten");
             double seconds = Synth.Render(s, 0).Length / (double)Synth.Rate;
             Assert.True(seconds < (s == Sound.PageTurn ? 0.45 : 0.36), $"{s}: {seconds:0.00} s");
-            Assert.True(Loud(s) < step, $"{s}: leiser als ein Schritt ({Loud(s):0.0000} gegen {step:0.0000})");
+            Assert.True(Sounds.Level(s) < Sounds.Level(Sound.StepWood), $"{s}: leiser als ein Schritt ({Sounds.Level(s)} LUFS)");
             if (s != Sound.PageTurn) Assert.True(Share(Synth.Render(s, 0), 5000, 11000) < 0.12, s + ": nichts Spitzes");
         }
         Assert.Equal(SoundGroup.Nature, Sounds.GroupOf(Sound.BirdTit), "Vögel hängen am Regler Natur");

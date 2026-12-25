@@ -17,6 +17,9 @@ public static class FireRules
     /// <summary>Nach dem Ausgehen glimmt die Glut so viele Spielstunden: neuer Brennstoff fängt dann von selbst Feuer.</summary>
     public const double EmberHours = 2;
 
+    /// <summary>Dasselbe für das, was zuletzt darin brannte: Torf glimmt länger.</summary>
+    public static double EmberHoursOf(ushort fuel) => fuel == ItemIds.PeatPiece ? Peat.EmberHours : EmberHours;
+
     /// <summary>Anzünden: so lange die rechte Maustaste halten (Feuerstelle 3 s, auch die auf dem Meiler; Brenngrube 4 s).</summary>
     public const double IgniteSecondsFire = 3, IgniteSecondsKiln = 4;
 
@@ -29,14 +32,18 @@ public static class FireRules
         ItemIds.Charcoal => 40,
         ItemIds.Coal => 84,
         ItemIds.Coke => 40,
-        ItemIds.Lignite => 70, // die beiden vorläufig (Claude): Braunkohle etwas kürzer, Anthrazit deutlich länger als Steinkohle
-        ItemIds.Anthracite => 120,
+        ItemIds.Lignite => 77,
+        ItemIds.Anthracite => 196,
         _ when Trees.IsLog(id) => 60, // jede Baumart
+        _ when LaidLogs.IsPeeled(id) => 60, // ohne Rinde brennt er genauso
         _ when Trees.IsPlanks(id) => 20, // jede Holzart
+        _ when Boards.Is(id) => 6,
         ItemIds.Firewood => 24,
+        ItemIds.PeatPiece => Peat.BurnSeconds,
         ItemIds.Stick => 8,
         ItemIds.DryGrass => 4,
         ItemIds.PlantFiber => 4,
+        ItemIds.Resin => 6, // Vintage Story 1.22.7
         _ => 0,
     };
 
@@ -76,18 +83,19 @@ public static class FireRules
     /// <summary>Brenngrube: 10 Trockengras (je 2), 8 Stöcke (je 4), dann 4 Brennstoff (8 mit einem Vorratsgefäß), alle von einer Sorte.</summary>
     public const int KilnGrass = 10, KilnGrassStep = 2, KilnSticks = 8, KilnSticksStep = 4, KilnFuel = 4, KilnFuelLarge = 8;
 
-    /// <summary>Taugt als Brennstoff für die Brenngrube.</summary>
-    public static bool IsKilnFuel(ushort id) => id is ItemIds.Firewood || IsCoal(id);
+    /// <summary>Taugt als Brennstoff für die Brenngrube. Anthrazit nicht: Er zündet zu schwer (Vintage Story ebenso).</summary>
+    public static bool IsKilnFuel(ushort id) => id is ItemIds.Firewood or ItemIds.PeatPiece || IsCoal(id) && id != ItemIds.Anthracite;
 
     /// <summary>
-    /// So viele Spielstunden brennt die Grube je nach Brennstoff, je heißer, desto kürzer (Vintage Story: Feuerholz 20, Steinkohle 12, Holzkohle und
-    /// Koks 10; Braunkohle und Anthrazit vorläufig, Claude).
+    /// So viele Spielstunden brennt die Grube je nach Brennstoff, je heißer, desto kürzer (Vintage Story: Feuerholz 20, Torf 16, Braunkohle 14, Steinkohle 12,
+    /// Holzkohle und Koks 10).
     /// </summary>
     public static double KilnHours(ushort fuel) => fuel switch
     {
-        ItemIds.Charcoal or ItemIds.Coke or ItemIds.Anthracite => 10,
+        ItemIds.Charcoal or ItemIds.Coke => 10,
         ItemIds.Coal => 12,
-        ItemIds.Lignite => 15,
+        ItemIds.Lignite => 14,
+        ItemIds.PeatPiece => Peat.KilnHours,
         _ => 20,
     };
 
@@ -119,14 +127,20 @@ public static class FireRules
         return id switch
         {
             ItemIds.RawVessel => (1, 1),
-            ItemIds.RawBrick or ItemIds.Brick or ItemIds.RawFireBrick or ItemIds.FireBrick => (1, 12),
-            ItemIds.RawRoofTile or ItemIds.RoofTile => (1, RoofingItems.TilesPerPit),
             ItemIds.RawBowl or ItemIds.Bowl or ItemIds.RawCup or ItemIds.Cup or ItemIds.RawCookingPot or ItemIds.CookingPot or ItemIds.RawCrucible or ItemIds.Crucible
                 or ItemIds.RawWashPan or ItemIds.WashPan or ItemIds.RawOilLamp or ItemIds.OilLampEmpty or ItemIds.RawCrock or ItemIds.Crock
                 or ItemIds.RawFlowerPot or ItemIds.RawFlowerBowl => (4, 1),
             _ => (0, 0),
         };
     }
+
+    /// <summary>So viele Ziegel oder Dachziegel brennen in einer Grube; 0: Ein Haufen davon wird nicht gebrannt.</summary>
+    public static int KilnBatch(ushort id) => id switch
+    {
+        ItemIds.RawBrick or ItemIds.RawFireBrick => 12,
+        ItemIds.RawRoofTile => RoofingItems.TilesPerPit,
+        _ => 0,
+    };
 
     // ---------------- Holzkohlemeiler ----------------
 

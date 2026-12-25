@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using Godot;
 using Selfcraft.Core.Audio;
 using Selfcraft.Core.Math;
@@ -8,15 +8,14 @@ namespace Selfcraft.Game.Audio;
 /// <summary>Dauerklänge, die mit etwas mitfahren: Wer die Stimme holt, stellt sie in jedem Bild und gibt sie mit QueueFree zurück.</summary>
 public partial class SoundPlayer
 {
+    /// <summary>Was die mitfahrenden Stimmen spielen; ohne Eintrag wartet die Stimme noch auf ihren Klang.</summary>
+    private readonly Dictionary<AudioStreamPlayer3D, Clip> _riding = new();
+
     public AudioStreamPlayer3D Ride(Sound sound)
     {
-        var voice = new AudioStreamPlayer3D
-        {
-            UnitSize = 4, AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.InverseDistance,
-            Stream = Stream(sound, 0), Bus = AudioBuses.Of(sound), MaxDistance = Sounds.Info(sound).Range, VolumeDb = -80,
-        };
+        var voice = Placed();
+        Tune(voice, sound);
         AddChild(voice);
-        voice.Play((float)(_rng.NextDouble() * voice.Stream.GetLength()));
         Played[sound] = PlayedCount(sound) + 1;
         return voice;
     }
@@ -24,7 +23,15 @@ public partial class SoundPlayer
     public void Move(AudioStreamPlayer3D voice, Sound sound, Vec3d at, float gain, float pitch)
     {
         voice.Position = _renderer.ToLocal(at);
-        voice.VolumeDb = Mathf.LinearToDb(Math.Max(Sounds.Info(sound).Gain * gain, 0.0001f));
         voice.PitchScale = pitch;
+        if (!_riding.TryGetValue(voice, out var clip))
+        {
+            if (Lasting(sound) is not { } ready) return;
+            _riding[voice] = clip = ready;
+            voice.Stream = clip.Stream;
+            voice.TreeExiting += () => _riding.Remove(voice);
+            voice.Play((float)(_rng.NextDouble() * clip.Seconds));
+        }
+        Loud(voice, sound, clip, gain, 0, Hearing is { } ear ? (at - ear.Ear).Length : 0);
     }
 }

@@ -296,6 +296,7 @@ public partial class WorldRenderer : Node3D
         _ready.Remove(pos, out var job);
         _shown[pos] = job!.Version;
         if (_together.TryGetValue(pos, out var links) && links.RemoveAll(l => l.Stamp < job.Version) > 0 && links.Count == 0) _together.Remove(pos);
+        if (job.Light is { } fresh) Lit?.Invoke(pos, fresh);
         if (LitChunks.Contains(pos) && job.Light is { } light) _light[pos] = light;
         else job.Light?.Recycle();
         Apply(job.Pos, job.Mesh, job.Thin);
@@ -306,6 +307,9 @@ public partial class WorldRenderer : Node3D
 
     /// <summary>Zeigt das Netz an dieser Stelle schon, was sich bis zu diesem <see cref="Stamp"/> geändert hat?</summary>
     public bool Shows(BlockPos pos, int stamp) => _shown.GetValueOrDefault(pos.Chunk) > stamp || Settled(pos.Chunk);
+
+    /// <summary>Das neue Netz dieses Chunks erscheint, mit diesem Licht. Den Ausschnitt nur während des Aufrufs lesen, danach dient er dem nächsten Bau.</summary>
+    public event Action<ChunkPos, LightRegion>? Lit;
 
     /// <summary>Für diese Chunks bleibt das Licht des letzten Netzes erhalten, damit <see cref="LightAt"/> es nennen kann.</summary>
     public HashSet<ChunkPos> LitChunks { get; } = new();

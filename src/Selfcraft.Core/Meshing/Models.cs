@@ -121,6 +121,7 @@ public static partial class Models
             BlockIds.Millstone => ProcMillBase,
             BlockIds.SnowLayer => [new ModelBox(0, 0, 0, 16, 2, 16, BlockRegistry.TileSnow)], // Grafik-Plan, Teil 9
             _ when BlockIds.IsWild(id) => Wild(id, 0), // Wildnis (Models.Wilds.cs)
+            _ when WildStuffs.IsCutCattail(id) => CutCattail(id, 0), // Stoppeln (Models.Stuffs.cs)
             _ when Ladders.Is(id) => Ladder(id),
             _ when ArmorStands.Is(id) => ArmorStand(id), // Rüstungs-Baukasten (Models.ArmorStand.cs)
             _ when Lamps.Is(id) => Lamp(id),

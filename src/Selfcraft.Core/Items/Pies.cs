@@ -32,32 +32,32 @@ public static class Pies
 
     private readonly record struct Filling(ushort Id, string Name, Kind Kind, float Satiety, FoodGroup Food);
 
-    /// <summary>Was in eine Pastete darf. Die Reihenfolge steckt in Spielständen: nur anhängen, höchstens 63.</summary>
+    /// <summary>Was in eine Pastete darf; jede Füllung bringt so viel wie dieselbe Zutat im Kochtopf. Die Reihenfolge steckt in Spielständen: nur anhängen, höchstens 63.</summary>
     private static readonly Filling[] List =
     [
-        new(ItemIds.RawMeat, "Fleisch", Kind.Meat, 300, FoodGroup.Protein),
-        new(ItemIds.CookedMeat, "Braten", Kind.Meat, 300, FoodGroup.Protein),
-        new(ItemIds.RawPoultry, "Geflügel", Kind.Meat, 250, FoodGroup.Protein),
-        new(ItemIds.CookedPoultry, "Brathähnchen", Kind.Meat, 250, FoodGroup.Protein),
-        new(ItemIds.Egg, "Ei", Kind.Egg, 170, FoodGroup.Protein),
-        new(ItemIds.CookedEgg, "Spiegelei", Kind.Egg, 170, FoodGroup.Protein),
-        new(ItemIds.Cheese, "Käse", Kind.Dairy, Dairy.CheeseSatiety, FoodGroup.Dairy),
+        new(ItemIds.RawMeat, "Fleisch", Kind.Meat, 420, FoodGroup.Protein),
+        new(ItemIds.CookedMeat, "Braten", Kind.Meat, 420, FoodGroup.Protein),
+        new(ItemIds.RawPoultry, "Geflügel", Kind.Meat, 375, FoodGroup.Protein),
+        new(ItemIds.CookedPoultry, "Brathähnchen", Kind.Meat, 375, FoodGroup.Protein),
+        new(ItemIds.Egg, "Ei", Kind.Egg, 200, FoodGroup.Protein),
+        new(ItemIds.CookedEgg, "Spiegelei", Kind.Egg, 200, FoodGroup.Protein),
+        new(ItemIds.Cheese, "Käse", Kind.Dairy, Dairy.CheesePotSatiety, FoodGroup.Dairy),
         new(ItemIds.Quark, "Quark", Kind.Dairy, Dairy.QuarkSatiety, FoodGroup.Dairy),
         new(ItemIds.Carrot, "Möhre", Kind.Vegetable, 150, FoodGroup.Vegetable),
         new(ItemIds.Onion, "Zwiebel", Kind.Vegetable, 150, FoodGroup.Vegetable),
         new(ItemIds.Turnip, "Rübe", Kind.Vegetable, 150, FoodGroup.Vegetable),
-        new(ItemIds.Cabbage, "Kohl", Kind.Vegetable, 300, FoodGroup.Vegetable),
+        new(ItemIds.Cabbage, "Kohl", Kind.Vegetable, 450, FoodGroup.Vegetable),
         new(ItemIds.Parsnip, "Pastinake", Kind.Vegetable, 150, FoodGroup.Vegetable),
-        new(ItemIds.PumpkinSlice, "Kürbis", Kind.Vegetable, 150, FoodGroup.Vegetable),
-        new(ItemIds.Fennel, "Fenchel", Kind.Vegetable, 150, FoodGroup.Vegetable),
-        new(ItemIds.Cassava, "Maniok", Kind.Vegetable, 150, FoodGroup.Vegetable),
+        new(ItemIds.PumpkinSlice, "Kürbis", Kind.Vegetable, 180, FoodGroup.Vegetable),
+        new(ItemIds.Fennel, "Fenchel", Kind.Vegetable, 60, FoodGroup.Vegetable),
+        new(ItemIds.Cassava, "Maniok", Kind.Vegetable, 120, FoodGroup.Vegetable),
         // wie im Kochtopf: Sojabohnen und Erdnüsse zählen für das Gericht als Gemüse, für die Ernährung als Eiweiß
-        new(ItemIds.Soybean, "Sojabohnen", Kind.Vegetable, 150, FoodGroup.Protein),
-        new(ItemIds.Peanut, "Erdnüsse", Kind.Vegetable, 160, FoodGroup.Protein),
+        new(ItemIds.Soybean, "Sojabohnen", Kind.Vegetable, 240, FoodGroup.Protein),
+        new(ItemIds.Peanut, "Erdnüsse", Kind.Vegetable, 210, FoodGroup.Protein),
         new(ItemIds.Berries, "Beeren", Kind.Fruit, 120, FoodGroup.Fruit),
         new(ItemIds.PineappleSlice, "Ananas", Kind.Fruit, 120, FoodGroup.Fruit),
-        new(ItemIds.RawFillet, "Fisch", Kind.Fish, FishItems.FriedSatiety, FoodGroup.Protein),
-        new(ItemIds.FriedFillet, "Bratfisch", Kind.Fish, FishItems.FriedSatiety, FoodGroup.Protein),
+        new(ItemIds.RawFillet, "Fisch", Kind.Fish, FishItems.PotSatiety, FoodGroup.Protein),
+        new(ItemIds.FriedFillet, "Bratfisch", Kind.Fish, FishItems.PotSatiety, FoodGroup.Protein),
     ];
 
     private static int CodeOf(ushort id)

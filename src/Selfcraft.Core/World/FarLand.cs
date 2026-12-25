@@ -85,6 +85,9 @@ public static class FarLand
     private static int Floor(int a, int b) => a >= 0 ? a / b : (a - b + 1) / b;
 }
 
+/// <summary>Eine Schicht in der Wand einer Zelle: ihr Block und die Höhe des untersten, der noch dazugehört.</summary>
+public readonly record struct FarLayer(ushort Block, byte Low);
+
 /// <summary>
 /// Oberfläche einer Kachel, Zeile für Zeile mit einer Zelle Rand (<see cref="FarLand.Side"/>²). Jede Zelle steht für <see cref="FarKey.Cell"/>² Säulen.
 /// </summary>
@@ -103,6 +106,38 @@ public sealed class FarTile(FarKey key)
     /// <summary>So viele Blöcke ragen Baumkronen (oder etwas Gebautes mit eigener Farbe) über den Boden, 0 ohne.</summary>
     public readonly byte[] Crown = new byte[N];
 
+    /// <summary>
+    /// So viele Blöcke Luft liegen zwischen Boden und Krone: Das Laub füllt <c>Ground + Under + 1</c> bis <c>Ground + Crown</c>, bei 0 bis zum Boden. Wo eine
+    /// Krone steht, ist es immer kleiner als <see cref="Crown"/>. Ohne Krone, aber mit Stamm (<see cref="Wood"/>) reicht dieser so hoch. Nur bis zur Stufe
+    /// <see cref="UnderUntil"/>, in gröberen 0.
+    /// </summary>
+    public readonly byte[] Under = new byte[N];
+
+    /// <summary>
+    /// Stamm einer Zelle bis zur Stufe <see cref="WoodUntil"/>, höchstens einer: sein Block (0 ohne) und seine Säule (<see cref="StemOf"/>). Er steht von
+    /// <c>Ground + 1</c> bis <c>Ground + Under</c>.
+    /// </summary>
+    public readonly ushort[] Wood = new ushort[N];
+    public readonly byte[] Stem = new byte[N];
+
+    /// <summary>Bis zu diesen Stufen kennt eine Kachel die Unterkante der Kronen und die Stämme; der Zeichner richtet sich danach.</summary>
+    public const int UnderUntil = 2, WoodUntil = 1;
+
+    /// <summary>In <see cref="Stem"/>: Der Stamm füllt 2 × 2 Säulen. Er kann einen Block über die Zelle hinausragen.</summary>
+    public const byte ThickStem = 64;
+
+    /// <summary>Lage eines Stamms in seiner Zelle: Blöcke ab ihrer Ecke mit dem kleinsten x und z, bei einem dicken die seiner kleinsten Säule.</summary>
+    public static byte StemOf(int x, int z, bool thick) => (byte)(x | z << 3 | (thick ? ThickStem : 0));
+
+    /// <summary>
+    /// Laubstreu auf dem Boden, 0 bis 31 wie in <see cref="ColumnClimate"/>, 0 unter Wasser. Sie hängt an der Erzeugung und nicht an den Bäumen: Auch auf einer
+    /// Rodung liegt sie noch. Nur bis zur Stufe <see cref="LitterUntil"/>, in gröberen 0 (dort schätzt der Zeichner).
+    /// </summary>
+    public readonly byte[] Litter = new byte[N];
+
+    /// <summary>Bis zu diesen Stufen kennt eine Kachel die Laubstreu und die Schichten der Wände.</summary>
+    public const int LitterUntil = 2, LayersUntil = 2;
+
     /// <summary>Jahresmittel und Regen in den Bytes von <see cref="ColumnClimate"/>.</summary>
     public readonly byte[] Temperature = new byte[N], Rain = new byte[N];
 
@@ -115,20 +150,49 @@ public sealed class FarTile(FarKey key)
     /// <summary>Stelle einer Zelle in den Feldern; −1 und <see cref="FarLand.Cells"/> sind der Rand.</summary>
     public static int At(int cx, int cz) => (cz + 1) * FarLand.Side + cx + 1;
 
+    // Schichten: nur wenige Zellen haben welche, alle stehen hintereinander
+    private FarLayer[] _layers = [];
+    private int[]? _first;
+    private byte[]? _count;
+    private int _used;
+
+    /// <summary>So viele Schichten hat eine Zelle höchstens (darunter geht die letzte weiter), und so viele alle Zellen zusammen.</summary>
+    public const int LayersPerCell = 24, LayersPerTile = 16384;
+
+    /// <summary>
+    /// Was man an der Wand dieser Zelle sieht, von oben nach unten: Die erste Schicht beginnt bei <see cref="Ground"/>, jede weitere gleich unter der vorigen,
+    /// die letzte gilt auch noch darunter. Leer, wo keine steile Stufe ist: Dort gilt <see cref="Flank"/>.
+    /// </summary>
+    public ReadOnlySpan<FarLayer> LayersAt(int i) => _count is null ? default : _layers.AsSpan(_first![i], _count[i]);
+
+    /// <summary>Setzt die Schichten einer Zelle. Ist die Kachel voll, bleibt es für sie bei <see cref="Flank"/>.</summary>
+    public void SetLayers(int i, ReadOnlySpan<FarLayer> layers)
+    {
+        if (layers.Length > LayersPerCell) layers = layers[..LayersPerCell];
+        if (_used + layers.Length > LayersPerTile) layers = default;
+        if (layers.IsEmpty && _count is null) return;
+        (_first, _count) = (_first ?? new int[N], _count ?? new byte[N]);
+        if (_used + layers.Length > _layers.Length) Array.Resize(ref _layers, System.Math.Min(LayersPerTile, System.Math.Max(256, (_used + layers.Length) * 2)));
+        layers.CopyTo(_layers.AsSpan(_used));
+        (_first[i], _count[i]) = (_used, (byte)layers.Length);
+        _used += layers.Length;
+    }
+
     public void Write(BinaryWriter w)
     {
         w.Write(Key.Level); w.Write(Key.X); w.Write(Key.Z);
         using var packed = new MemoryStream();
         using (var z = new System.IO.Compression.DeflateStream(packed, System.IO.Compression.CompressionLevel.Optimal, leaveOpen: true)) // ein Viertel kleiner als schnell gepackt und kostet je Kachel nur eine Millisekunde
         {
-            foreach (var bytes in (ReadOnlySpan<byte[]>)[Ground, Water, Crown, Temperature, Rain]) z.Write(bytes);
+            foreach (var bytes in (ReadOnlySpan<byte[]>)[Ground, Water, Crown, Under, Stem, Litter, Temperature, Rain]) z.Write(bytes);
             var row = new byte[N * 2];
-            foreach (var ids in (ReadOnlySpan<ushort[]>)[Top, Flank, Leaves, Frost])
+            foreach (var ids in (ReadOnlySpan<ushort[]>)[Top, Flank, Leaves, Wood, Frost])
             {
                 // erst alle unteren, dann alle oberen Hälften, das packt besser
                 for (int i = 0; i < N; i++) (row[i], row[N + i]) = ((byte)ids[i], (byte)(ids[i] >> 8));
                 z.Write(row);
             }
+            if (Key.Level <= LayersUntil) WriteLayers(z);
         }
         w.Write((int)packed.Length);
         w.Write(packed.GetBuffer(), 0, (int)packed.Length);
@@ -139,15 +203,43 @@ public sealed class FarTile(FarKey key)
         var tile = new FarTile(new FarKey(r.ReadByte(), r.ReadInt32(), r.ReadInt32()));
         if (tile.Key.Level >= FarLand.Levels) throw new InvalidDataException("Fernland: unbekannte Stufe");
         int size = r.ReadInt32();
-        if (size is < 0 or > N * 14) throw new InvalidDataException("Fernland: falsche Länge");
+        if (size is < 0 or > N * 20 + LayersPerTile * 3) throw new InvalidDataException("Fernland: falsche Länge");
         using var z = new System.IO.Compression.DeflateStream(new MemoryStream(r.ReadBytes(size)), System.IO.Compression.CompressionMode.Decompress);
-        foreach (var bytes in (ReadOnlySpan<byte[]>)[tile.Ground, tile.Water, tile.Crown, tile.Temperature, tile.Rain]) z.ReadExactly(bytes);
+        foreach (var bytes in (ReadOnlySpan<byte[]>)[tile.Ground, tile.Water, tile.Crown, tile.Under, tile.Stem, tile.Litter, tile.Temperature, tile.Rain]) z.ReadExactly(bytes);
         var row = new byte[N * 2];
-        foreach (var ids in (ReadOnlySpan<ushort[]>)[tile.Top, tile.Flank, tile.Leaves, tile.Frost])
+        foreach (var ids in (ReadOnlySpan<ushort[]>)[tile.Top, tile.Flank, tile.Leaves, tile.Wood, tile.Frost])
         {
             z.ReadExactly(row);
             for (int i = 0; i < N; i++) ids[i] = (ushort)(row[i] | row[N + i] << 8);
         }
+        if (tile.Key.Level <= LayersUntil) tile.ReadLayers(z);
         return tile;
+    }
+
+    /// <summary>Erst wie viele Schichten jede Zelle hat, dann ihre Blöcke, dann ihre Höhen: Nachbarn haben oft dieselben.</summary>
+    private void WriteLayers(Stream to)
+    {
+        to.Write(_count ?? new byte[N]);
+        int n = 0;
+        var row = new byte[_used * 3];
+        for (int k = 0; k < 3; k++)
+        for (int i = 0; i < N; i++)
+            foreach (var layer in LayersAt(i)) row[n++] = k == 0 ? (byte)layer.Block : k == 1 ? (byte)(layer.Block >> 8) : layer.Low;
+        to.Write(row, 0, n);
+    }
+
+    private void ReadLayers(Stream from)
+    {
+        var count = new byte[N];
+        from.ReadExactly(count);
+        int all = 0;
+        foreach (byte c in count) all += c <= LayersPerCell ? c : throw new InvalidDataException("Fernland: zu viele Schichten in einer Zelle");
+        if (all == 0) return;
+        if (all > LayersPerTile) throw new InvalidDataException("Fernland: zu viele Schichten");
+        var row = new byte[all * 3];
+        from.ReadExactly(row);
+        (_layers, _first, _count, _used) = (new FarLayer[all], new int[N], count, all);
+        for (int i = 0; i < all; i++) _layers[i] = new FarLayer((ushort)(row[i] | row[all + i] << 8), row[2 * all + i]);
+        for (int i = 0, at = 0; i < N; at += count[i++]) _first[i] = at;
     }
 }

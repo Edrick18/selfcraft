@@ -108,8 +108,8 @@ public static class CastingTests
         Assert.True(Recipes.Accepts(Recipes.AnyGear, ItemIds.CastIronGear) && Recipes.Accepts(Recipes.AnyGear, ItemIds.Gear)
                     && Recipes.Variants(Recipes.AnyGear).Contains(ItemIds.CastIronGear), "Gusseisenzahnrad zählt als Zahnrad");
         Assert.True(Recipes.All.Any(r => r.Output.Id == BlockIds.Sawmill && r.Inputs.Contains(Recipes.AnyGear)), "Sägewerk braucht ein Zahnrad (beliebig)");
-        Assert.True(Recipes.All.Any(r => r.Output.Id == BlockIds.WaterPipe && r.Output.Count == 4 && r.Inputs.SequenceEqual([ItemIds.CastIronPipe])),
-            "ein Gusseisenrohr gibt vier Wasserrohre");
+        Assert.True(Recipes.All.Any(r => r.Output.Id == BlockIds.WaterPipe && r.Output.Count == 2 && r.Inputs.SequenceEqual([ItemIds.CastIronPipe])),
+            "ein Gusseisenrohr gibt zwei Wasserrohre");
         var grid = new ItemStack[9];
         grid[4] = new ItemStack(ItemIds.CastIronPipe, 1);
         Assert.True(Recipes.Match(grid)?.Output.Id == BlockIds.WaterPipe, "im Raster");
@@ -266,7 +266,13 @@ public static class CastingTests
             Pump();
             Assert.Eventually(() => server.MoldAt(moldSpot).Temperature < Heat.MeltPoint(Metal.Copper), Pump, "das Kupfer erstarrt", timeoutMs: 20000);
             a.UseBlock(moldSpot);
-            Assert.Eventually(() => a.Inventory.CountOf(pick) == 1, Pump, "Kupferspitzhacke aus der Form genommen");
+            Thread.Sleep(300);
+            Pump();
+            Assert.True(a.Inventory.CountOf(pick) == 0 && server.MoldAt(moldSpot).Units == 100, "ohne Stock für den Stiel bleibt der Guss in der Form");
+            a.SendChat("/gib stick 1");
+            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Stick) == 1, Pump, "ein Stock");
+            a.UseBlock(moldSpot);
+            Assert.Eventually(() => a.Inventory.CountOf(pick) == 1 && a.Inventory.CountOf(ItemIds.Stick) == 0, Pump, "Kupferspitzhacke mit Stiel aus der Form genommen");
             Assert.True(server.MoldAt(moldSpot) is { Metal: null, Units: 0 }, "Form wieder leer");
 
             // Einschmelzen: die neue Spitzhacke zurück in den Tiegel, daraus einen Barren gießen

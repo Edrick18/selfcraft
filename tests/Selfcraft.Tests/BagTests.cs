@@ -52,8 +52,8 @@ public static class BagTests
             Assert.True(bag.Use != BagUse.Any || bag.Spoil < 1 || bag.Melt < 1 || bag.Cool < 1, $"{bag.Name}: kein Grund außer den Plätzen");
             Assert.True(Recipes.All.Any(r => r.Output.Id == bag.Id), $"{bag.Name}: kein Rezept");
         }
-        var baskets = Recipes.All.Where(r => r.Output.Id == ItemIds.Basket).Select(r => r.Inputs.Distinct().Order().ToArray()).ToList();
-        Assert.True(baskets.Any(r => r is [ItemIds.ReedStalk]) && baskets.Any(r => r.All(i => i is ItemIds.Stick or ItemIds.DryGrass)), "ein Korb geht mit und ohne Schilf, beides am ersten Tag");
+        var basket = Recipes.All.Single(r => r.Output.Id == ItemIds.Basket);
+        Assert.True(basket.Inputs.Distinct().Single() == ItemIds.ReedStalk && basket.Amounts!.Sum() == 10, "der Korb ist aus zehn Schilfhalmen, nicht aus Gras");
     }
 
     /// <summary>Am Boden steht die Tasche auf dem Boden und passt in ihren Block; der Kasten zum Anfassen folgt der Form in allen vier Richtungen.</summary>

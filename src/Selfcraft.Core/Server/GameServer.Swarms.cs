@@ -74,7 +74,7 @@ public sealed partial class GameServer
         if (s.Inventory.SelectedStack.Id != BlockIds.Skep) return Reply(s, "Dafür brauchst du einen leeren Bienenkorb.");
         if (ContainerAt(pos) is { } c) RemoveSwarm(c);
         SwapHeld(s, new ItemStack(BlockIds.SkepBees, 1));
-        EmitSound(Sound.HiveFrame, pos.Center, pitch: 0.7f);
+        EmitSound(Sound.HiveFrame, pos.Center, pitch: 0.82f);
         MaybeSting(s, pos, Bees.StingChance * Apiary.SwarmSting);
         return true;
     }

@@ -21,11 +21,11 @@ public static class RailItems
         static Recipe R(int id, ushort output, int count, string shape, params (ushort Item, int Count)[] parts) =>
             new(id, new ItemStack(output, count), [.. parts.Select(p => p.Item)]) { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
-        yield return R(2600, Rails.Rail, RailsPerPair, "###", (ItemIds.RailProfile, 1), (Items.Recipes.AnyPlanks, 2), (ItemIds.RailProfile, 1));
+        yield return R(2600, Rails.Rail, RailsPerPair, "###", (ItemIds.RailProfile, 1), (Items.Recipes.AnyBoard, 8), (ItemIds.RailProfile, 1));
         yield return R(2601, Rails.Rail, RailsPerPair, "###", (ItemIds.RailProfile, 1), (ItemIds.Stick, 8), (ItemIds.RailProfile, 1));
         yield return R(2602, Rails.Switch, 1, "#_#/_#_/_#_", (Rails.Rail, 1), (Rails.Rail, 1), (ItemIds.IronPlate, 1), (Rails.Rail, 1));
-        yield return R(2603, Rails.Halt, 2, "#/#/#", (ItemIds.IronPlate, 1), (Items.Recipes.AnyPlanks, 2), (Rails.Rail, 2));
-        yield return R(2604, Rails.Buffer, 1, "###/_#_", (Items.Recipes.AnyPlanks, 2), (ItemIds.IronPlate, 1), (Items.Recipes.AnyPlanks, 2), (Rails.Rail, 1));
+        yield return R(2603, Rails.Halt, 2, "#/#/#", (ItemIds.IronPlate, 1), (Items.Recipes.AnyBoard, 2), (Rails.Rail, 2));
+        yield return R(2604, Rails.Buffer, 1, "###/_#_", (Items.Recipes.AnyBoard, 2), (ItemIds.IronPlate, 1), (Items.Recipes.AnyBoard, 2), (Rails.Rail, 1));
     }
 
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>

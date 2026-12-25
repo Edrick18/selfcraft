@@ -56,7 +56,7 @@ public static class BoatEngine
 
     /// <summary>Brenndauer eines Stücks in der Feuerung, 0: Das gehört dort nicht hinein. Bretter und Stöcke nicht, die braucht man zum Bauen.</summary>
     public static double FuelOf(ushort item) =>
-        FireRules.IsCoal(item) || item == ItemIds.Firewood || Trees.IsLog(item) ? FireRules.FuelSeconds(item) : 0;
+        FireRules.IsCoal(item) || item == ItemIds.Firewood || item == ItemIds.PeatPiece || Trees.IsLog(item) || LaidLogs.IsPeeled(item) ? FireRules.FuelSeconds(item) : 0;
 
     public static bool IsIgniter(ushort item) => item is ItemIds.FireDrill or BlockIds.Torch;
 

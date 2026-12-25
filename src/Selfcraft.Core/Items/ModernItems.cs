@@ -9,7 +9,7 @@ public static partial class ItemIds
     public const ushort ChipsItemsFrom = ModernItemsFrom + 1 * ModernGroupItems; // 2360–2399: Silizium, Platinen, Löten, Solarzelle, Umspanner
     public const ushort ControlsItemsFrom = ModernItemsFrom + 2 * ModernGroupItems; // 2400–2439: Steuerkasten mit Fühlern, Beregner
     public const ushort EstateItemsFrom = ModernItemsFrom + 3 * ModernGroupItems; // 2440–2479: Ernte-Portal, Klimagerät, Gewächshaus, Pflanzerde
-    public const ushort CellsItemsFrom = ModernItemsFrom + 4 * ModernGroupItems; // 2480–2519: Speicherzellen, Lagerrechner, Fertiger, Handterminal
+    public const ushort CellsItemsFrom = ModernItemsFrom + 4 * ModernGroupItems; // 2480–2481: Speicherzelle, Handterminal; ab 2482 die Stoffe aus der Natur (StuffItems)
     public const ushort OutfitItemsFrom = ModernItemsFrom + 5 * ModernGroupItems; // 2520–2559: Erzscanner, Stirnlampe, Betten, Fernwaffen und Heilmittel für Strom und Moderne
     public const ushort BoatItemsFrom = ModernItemsFrom + 6 * ModernGroupItems; // 2560–2599: Boote und ihre Teile
     public const ushort AnglingItemsFrom = ModernItemsFrom + 7 * ModernGroupItems; // 2600–2639: Angeln, Köder, Netze
@@ -29,7 +29,7 @@ public static partial class ItemIds
     public const ushort ShelfItemsFrom = ModernItemsFrom + 22 * ModernGroupItems; // 3200–3239: Ablagen (ShelfItems)
     public const ushort RollingItemsFrom = ModernItemsFrom + 23 * ModernGroupItems; // 3240–3279: Walzwerk (RollingItems)
     public const ushort SteamItemsFrom = ModernItemsFrom + 24 * ModernGroupItems; // 3280–3319: Dampf (SteamItems)
-    public const ushort RailItemsFrom = ModernItemsFrom + 25 * ModernGroupItems; // 3320–3359: Lorenbahn (RailItems); 3360–3399: Gestein, noch ohne Gegenstände
+    public const ushort RailItemsFrom = ModernItemsFrom + 25 * ModernGroupItems; // 3320–3359: Lorenbahn (RailItems); 3360–3399: im Bereich des Gesteins, 3360–3371 Torf (PeatItems), 3372–3399 Baumsamen (TreeSeedItems)
     public const ushort MineralItemsFrom = ModernItemsFrom + 27 * ModernGroupItems; // 3400–3479: Erze (MineralItems); die Nummern ab 3440 sind die des Flusswassers, das keine Gegenstände hat
     public const ushort StainlessItemsFrom = ModernItemsFrom + 29 * ModernGroupItems; // 3480–3519: Edelstahl (StainlessItems)
     public const ushort IceItemsFrom = ModernItemsFrom + 30 * ModernGroupItems; // 3520–3559: Eis und Schnee (IceItems)

@@ -52,7 +52,7 @@ public sealed partial class GameServer
                 s.Inventory.SetSlot(s.Inventory.Selected, held.Count > 1 ? held.WithCount(held.Count - 1) : there);
                 if (held.Count > 1) GiveOrDrop(s, there, c.Pos.Center, send: false);
                 SendInventory(s);
-                EmitSound(Sound.StepWood, c.Pos.Center, 0.45f, 1.35f);
+                EmitPut(held.Id, c.Pos.Center);
                 return;
             }
             int room = Shelves.PerPlace(c.Kind, held.Id) - there.Count;
@@ -66,7 +66,7 @@ public sealed partial class GameServer
             s.Inventory.SetSlot(s.Inventory.Selected, held.WithCount(held.Count - put.Count));
         }
         SendInventory(s);
-        EmitSound(Sound.StepWood, c.Pos.Center, 0.45f, held.IsEmpty ? 1.5f : 1.25f); // ein leises Klopfen auf dem Holz
+        EmitPut(held.IsEmpty ? there.Id : held.Id, c.Pos.Center, taken: held.IsEmpty);
     }
 
     /// <summary>Setzen: <c>true</c>, wenn die Gruppe selbst entscheidet (dann gilt <paramref name="id"/>, null mit <paramref name="refusal"/>).</summary>

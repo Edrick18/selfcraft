@@ -65,7 +65,7 @@ public sealed partial class GameServer
         {
             if (_players.Values.Any(s => IsViewing(s, at))) continue;
             _openIceboxes.Remove(at);
-            if (Icebox.Is(_world.GetBlock(at))) EmitSound(Sound.Lid, at.Center, 0.9f, 0.85f);
+            if (Icebox.Is(_world.GetBlock(at))) EmitSound(Sound.LidClose, at.Center, 0.9f);
         }
     }
 

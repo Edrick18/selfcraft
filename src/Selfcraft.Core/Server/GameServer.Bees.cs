@@ -1,3 +1,4 @@
+using Selfcraft.Core.Audio;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Net;
@@ -75,6 +76,7 @@ public sealed partial class GameServer
     private void StungBy(PlayerSession s)
     {
         Reply(s, "Die aufgebrachten Bienen stechen dich.");
+        EmitSound(Sound.BeeSting, s.Position + new Vec3d(0, 1.3, 0));
         HurtPlayer(s, Bees.StingDamage, DamageCause.Sting);
     }
 

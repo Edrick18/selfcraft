@@ -10,14 +10,14 @@ public static partial class Synth
 {
     internal static SoundInfo HandlingInfo(Sound s) => s switch
     {
-        Sound.WoodTap => new(4, 0.16f, 6),
-        Sound.BagOpen or Sound.BagClose => new(3, 0.17f, 6),
-        Sound.PageTurn => new(5, 0.2f, 6),
-        >= Sound.ItemSoft and <= Sound.ItemClay => new(5, 0.17f, 8),
-        Sound.CraftWork => new(5, 0.28f, 14),
-        Sound.WearCloth => new(3, 0.3f, 10),
-        Sound.WearMetal => new(3, 0.32f, 14),
-        _ => new(3, 0.6f, 22), // ToolBreak
+        Sound.WoodTap => new(4, 6),
+        Sound.BagOpen or Sound.BagClose => new(3, 6),
+        Sound.PageTurn => new(5, 6),
+        >= Sound.ItemSoft and <= Sound.ItemClay => new(5, 8),
+        Sound.CraftWork => new(5, 14),
+        Sound.WearCloth => new(3, 10),
+        Sound.WearMetal => new(3, 14),
+        _ => new(3, 22), // ToolBreak
     };
 
     private static float[]? Handling(Sound sound, Random rng)

@@ -194,13 +194,13 @@ public static class HiveItems
         static Recipe R(int id, ushort output, int count, string shape, params (ushort Item, int Count)[] parts) =>
             new(id, new ItemStack(output, count), [.. parts.Select(p => p.Item)]) { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
-        const ushort planks = Items.Recipes.AnyPlanks, log = Items.Recipes.AnyLog, stick = ItemIds.Stick, cord = ItemIds.Cordage;
-        // Klotzbeute: ein Stamm, mit der Axt ausgehöhlt, Boden und Dach aus Brettern, die Klappe hängt in Angeln aus Kupfer
-        yield return new Recipe(3280, new ItemStack(BlockIds.LogHive, 1), [log, planks, ItemIds.CopperPlate], ToolKind.Axe) { Shape = "T#/##", Amounts = [2, 2, 1] };
-        // Magazinbeute: Blech auf dem Deckel, ein Magazin, Boden mit Flugbrett und Füßen
-        yield return R(3281, BlockIds.MagazineHive, 1, "_#_/#_#/###", (ItemIds.IronPlate, 1), (planks, 2), (planks, 2), (stick, 2), (planks, 2), (stick, 2));
-        yield return R(3282, ItemIds.HiveMagazine, 1, "#_#/###", (planks, 1), (planks, 1), (planks, 1), (cord, 1), (planks, 1));
-        yield return R(3283, ItemIds.HiveFrame, FramesPerCraft, "#/#/#", (stick, 1), (cord, 1), (planks, 1));
+        const ushort boards = Items.Recipes.AnyBoard, log = Items.Recipes.AnyLog, stick = ItemIds.Stick, cord = ItemIds.Cordage;
+        // Klotzbeute: ein Stamm, mit der Axt ausgehöhlt, Boden und Dach aus Brettern, die Klappe hängt in Metallbändern
+        yield return new Recipe(3280, new ItemStack(BlockIds.LogHive, 1), [log, boards, Items.Recipes.AnyNails], ToolKind.Axe) { Shape = "T#/##", Amounts = [2, 2, 1] };
+        // Magazinbeute: ein Magazin, mit Eisenbändern gehalten, Boden mit Flugbrett und Füßen
+        yield return R(3281, BlockIds.MagazineHive, 1, "_#_/#_#/###", (Nails.Of(Metal.Iron), 1), (boards, 2), (boards, 2), (stick, 2), (boards, 2), (stick, 2));
+        yield return R(3282, ItemIds.HiveMagazine, 1, "#_#/###", (boards, 1), (boards, 1), (boards, 1), (cord, 1), (boards, 1));
+        yield return R(3283, ItemIds.HiveFrame, FramesPerCraft, "#/#/#", (stick, 1), (cord, 1), (boards, 1));
         yield return R(3284, ItemIds.WaxSheet, SheetsPerWax, "#", (ItemIds.Beeswax, 1));
         yield return new Recipe(FoundRecipe, Frames.Founded, [ItemIds.HiveFrame, ItemIds.WaxSheet]);
         yield return new Recipe(CutRecipe, new ItemStack(ItemIds.Honeycomb, Frames.CombsPerFrame), [ItemIds.HiveFrame], ToolKind.Knife) { Shape = "T/#" };

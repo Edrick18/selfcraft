@@ -64,7 +64,7 @@ public static class BlazeTests
         string[] known =
         [
             "Achse", "Akku", "Annahmetruhe", "Ausgabetruhe", "Blasebalg", "Blühende Seerose", "Bremse", "Brenngrube", "Brennende Brenngrube", "Brennende Feuerstelle", "Bronzeliege",
-            "Erztasche", "Etagenbett", "Fallgatter", "Feigenkaktus", "Fellbeutel", "Fester Lederrucksack", "Feuerstelle", "Förderband", "Glimmender Meiler", "Glut", "Großes Wasserrad", "Großes Zahnrad", "Göpel", "Handbohrer", "Handkorb", "Hebel",
+            "Erztasche", "Etagenbett", "Fallgatter", "Feigenkaktus", "Fellbeutel", "Fester Lederrucksack", "Feuerstelle", "Förderband", "Geschnittener Rohrkolben", "Glimmender Meiler", "Glut", "Großes Wasserrad", "Großes Zahnrad", "Göpel", "Handbohrer", "Handkorb", "Hebel",
             "Heizdeckenbett", "Holzrinne", "Holzrolle", "Kleines Wasserrad", "Konstruktionsblock", "Kugelkaktus", "Kunstfaserrucksack", "Kupplung", "Köcher", "Lagerbrett", "Lagerbuch", "Lagerkontor", "Lagerleitung",
             "Laichkraut", "Lederrucksack", "Lehmflechtwerk", "Leinentasche", "Lötplatz", "Orgelkaktus", "Pochwerk", "Reuse", "Rohrkolben", "Rutsche", "Saatguttasche", "Schilf", "Schöpfrad", "Seerose", "Stahlrohrbett", "Stromschalter",
             "Strommast", "Sägewerk", "Säulenkaktus", "Tragegestell", "Trichter", "Verstellbett", "Verteilergetriebe", "Werkzeuggürtel", "Windrotor", "Winkelgetriebe", "Übertragung",

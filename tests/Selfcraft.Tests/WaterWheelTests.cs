@@ -111,6 +111,6 @@ public static class WaterWheelTests
         w.Map[Hub.Offset(0, 1, 0)] = BlockIds.Stone;
         Assert.True(WaterWheels.Line(w, Hub, id).Contains("im Weg"), "Block im Weg");
         ushort building = Rotors.Make(RotorKind.WaterLarge, 0, 1);
-        Assert.Equal("Im Bau: als Nächstes Radkranz mit 16 Brettern", WaterWheels.Line(dry, Hub, building), "Ausbaustufe");
+        Assert.Equal($"Im Bau: als Nächstes Radkranz mit {Rotors.StagePlanks[1]} Brettern", WaterWheels.Line(dry, Hub, building), "Ausbaustufe");
     }
 }

@@ -65,8 +65,8 @@ public static class DisplayTests
             Assert.True(shown.Count > 0 && Inside(Models.Bounds(shown)), $"{def.Name}: zu sehen und im Block");
             if (spots > 1) Assert.True(Models.Bounds(shown).X1 <= 0.5f, $"{def.Name}: bleibt im Viertel");
         }
-        Assert.Equal(12, Models.Shown(BlockIds.GroundStorage, [new ItemStack(ItemIds.Brick, 12), default, default, default]).Count, "zwölf Ziegel");
-        Assert.Equal(5, Models.Shown(BlockIds.GroundStorage, [new ItemStack(ItemIds.RawBrick, 5), default, default, default]).Count, "fünf Ziegel");
+        Assert.Equal(12, Models.Shown(BlockIds.PitKiln, [new ItemStack(ItemIds.RawBrick, 12), default, default, default]).Count, "zwölf Ziegel in der Grube");
+        Assert.Equal(0, Models.Shown(BlockIds.GroundStorage, [new ItemStack(ItemIds.RawBrick, 5), default, default, default]).Count, "am Boden sind sie ein Haufen (Models.GroundHeaps.cs)");
         // Roh grau, gebrannt rötlich, gefüllt mit Mahlzeit oder Schmelze
         Assert.True(Models.Shown(BlockIds.GroundStorage, [new ItemStack(ItemIds.RawBowl, 1)]).All(p => p.Tile == BlockRegistry.TileClay), "rohe Schüssel grau");
         Assert.True(Models.Shown(BlockIds.GroundStorage, [new ItemStack(ItemIds.Bowl, 1)]).All(p => p.Tile == BlockRegistry.TileFiredClay), "gebrannte Schüssel");

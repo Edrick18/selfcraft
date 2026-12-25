@@ -125,8 +125,8 @@ public static class ToolMaterials
     };
 
     /// <summary>
-    /// Alle Werkzeugmaterialien. Die ersten vier haben ihre alten Kennungen; ihre Haltbarkeit stammt aus dem Vintage-Story-Wiki (Stahlzange,
-    /// Stahlmeißel, Speere und alle Geschosswerte vorläufig von Claude). Weitere nur hinten anhängen. Die Kupferzeile ist zugleich der
+    /// Alle Werkzeugmaterialien. Die ersten vier haben ihre alten Kennungen; ihre Haltbarkeit stammt aus dem Vintage-Story-Wiki, der Stahlmeißel aus dem Spiel (Stahlzange,
+    /// Speere und alle Geschosswerte vorläufig von Claude). Weitere nur hinten anhängen. Die Kupferzeile ist zugleich der
     /// Grundwert der Formen.
     /// </summary>
     public static readonly IReadOnlyList<ToolMaterial> All =
@@ -159,7 +159,7 @@ public static class ToolMaterials
         new()
         {
             Metal = Metal.Steel, Key = "steel", Name = "Stahl", Tier = 5, Speed = 6.5f, Damage = 9f, Durability = 7.5,
-            FixedDurability = Wiki(2500, 1800, 3000, 1250, 2250, 2125, 4500, 3400, 5000, 4000, 900, 360),
+            FixedDurability = Wiki(2500, 1800, 3000, 1250, 2250, 2125, 4500, 3400, 5000, 6000, 900, 360),
             Color = (164, 165, 167), Style = ToolStyle.Refined, Pierce = 0.12f, MeltPoint = 1450, AnvilTier = Anvils.Iron, Protection = 0.62f, ArmorDurability = 600,
             Epoch = Epoch.Industry,
             ArrowDamage = 6.5f, BroadheadDamage = 9, BoltDamage = 7, SpearThrow = 11, JavelinThrow = 8.5f, ArrowBreak = (0.08, 0.03),

@@ -24,17 +24,17 @@ public static class PieTests
         // Zahlen aus dem Entwurf, je Stück
         const ushort meat = ItemIds.RawMeat, berry = ItemIds.Berries, carrot = ItemIds.Carrot;
         var meatPie = PieOf(ItemIds.PieSlice, false, meat, meat, meat, meat);
-        Assert.Equal(700f, Satiety(meatPie), "Fleischpastete");
+        Assert.Equal(940f, Satiety(meatPie), "Fleischpastete");
         Assert.Equal(340f, Satiety(PieOf(ItemIds.PieSlice, false, berry, berry, berry, berry)), "Obstkuchen");
         var mixed = PieOf(ItemIds.PieSlice, false, meat, meat, carrot, carrot);
-        Assert.Equal(550f, Satiety(mixed), "gemischt");
-        Assert.Equal(600f, Satiety(PieOf(ItemIds.PieSlice, true, meat, meat, carrot, carrot)), "der Deckel bringt 50 je Stück");
+        Assert.Equal(670f, Satiety(mixed), "gemischt");
+        Assert.Equal(720f, Satiety(PieOf(ItemIds.PieSlice, true, meat, meat, carrot, carrot)), "der Deckel bringt 50 je Stück");
         Assert.Equal(2, Cooking.NourishmentOf(meatPie).Groups.Count(g => g > 0), "Getreide und Eiweiß");
         Assert.True(Cooking.NourishmentOf(mixed).Groups[(int)FoodGroup.Vegetable] == 150 * Cooking.BalancedBonus, "ab drei Gruppen 10 % mehr");
 
         var cake = CakeOf(ItemIds.CakeSlice, berry, ItemIds.PineappleSlice);
         var c = Cooking.NourishmentOf(cake);
-        Assert.Equal(240f, c.Satiety, "Rührkuchen");
+        Assert.Equal(267.5f, c.Satiety, "Rührkuchen");
         Assert.Equal(4, c.Groups.Count(g => g > 0), "vier Gruppen");
 
         // Namen
@@ -45,7 +45,7 @@ public static class PieTests
         Assert.Equal("Käsekuchen", Pies.Name(PieOf(ItemIds.Pie, false, ItemIds.Quark, ItemIds.Quark, ItemIds.Cheese, ItemIds.Quark)), "Quark und Käse");
         Assert.Equal("Roher Rührkuchen mit Beeren und Ananas", Pies.Name(CakeOf(ItemIds.RawCake, berry, ItemIds.PineappleSlice)), "Kuchen");
         Assert.Equal("Pastete mit Möhre und Beeren", Pies.Name(PieOf(ItemIds.Pie, false, carrot, carrot, berry, berry)), "Gemüse und Obst");
-        Assert.True(ItemRegistry.Describe(meatPie).StartsWith("Stück Fleischpastete (+700"), ItemRegistry.Describe(meatPie));
+        Assert.True(ItemRegistry.Describe(meatPie).StartsWith("Stück Fleischpastete (+940"), ItemRegistry.Describe(meatPie));
         Assert.True(ItemRegistry.Describe(PieOf(ItemIds.RawPie, false, meat, meat, meat, meat)) is var rawTip && rawTip.Contains("Stücke, je +") && !rawTip.Contains("backen"),
             "am Gegenstand stehen Werte, keine Anleitung");
 
@@ -107,6 +107,7 @@ public static class PieTests
                     (oven.Offset(0, -1, 0), BlockIds.Stone), (oven, BlockIds.ClayOven));
                 Assert.Eventually(() => a.World.GetBlock(board) == BlockIds.BreadBoard && a.World.GetBlock(oven) == BlockIds.ClayOven, Pump, "aufgestellt");
 
+                int clicks = 0;
                 void Hold(ItemStack stack)
                 {
                     server.ClearInventoryForTest("Anna");
@@ -114,7 +115,16 @@ public static class PieTests
                     a.SelectSlot(0);
                     Assert.Eventually(() => a.Inventory[0].Id == stack.Id && a.Inventory[0].Count == stack.Count, Pump, "in der Hand");
                 }
-                void Click() { a.UseBlock(board); Thread.Sleep(150); Pump(); }
+                void Click()
+                {
+                    a.UseBlock(board);
+                    string mark = $"Klick {++clicks}";
+                    bool heard = false;
+                    a.SendChat(mark); // kommt erst zurück, wenn der Server den Klick davor bearbeitet hat
+                    Assert.Eventually(() => heard, () => a.Poll(e => heard |= e is ClientEvent.Chat c && c.Text.Contains(mark)), "der Server hat den Klick bearbeitet");
+                    Thread.Sleep(100); // was er auslöst, geht mit dem nächsten Takt hinaus
+                    Pump();
+                }
                 ItemStack[] On() => server.ContainerSlotsForTest(board)!;
                 ItemStack[] Baked() => server.ContainerSlotsForTest(oven)!;
                 ItemStack Took(ushort id)
@@ -168,7 +178,7 @@ public static class PieTests
                 Left(1, "zwei Mehl");
                 Hold(Barrels.Bucket(ItemIds.MilkLiquid, 3));
                 Click();
-                Assert.Equal(3, a.Inventory[0].Data, "die Milch kommt zuletzt");
+                Assert.Equal(3, Barrels.LitersIn(a.Inventory[0]), "die Milch kommt zuletzt"); // Data trägt neben den Litern auch die Haltbarkeit
                 Hold(S(ItemIds.Egg, 2));
                 Click();
                 Left(1, "ein Ei");
@@ -182,7 +192,7 @@ public static class PieTests
                 Assert.Equal(1, a.Inventory[0].Count, "mehr Obst passt nicht");
                 Hold(Barrels.Bucket(ItemIds.MilkLiquid, 3));
                 Click();
-                Assert.Eventually(() => a.Inventory[0] is { Id: ItemIds.BucketMilk, Data: 2 }, Pump, "ein Liter Milch weniger");
+                Assert.Eventually(() => a.Inventory[0].Id == ItemIds.BucketMilk && Barrels.LitersIn(a.Inventory[0]) == 2, Pump, "ein Liter Milch weniger");
                 Assert.Eventually(() => On()[Pies.BaseSlot].Id == ItemIds.RawCake && On().Skip(1).All(x => x.IsEmpty), Pump, "Kuchenteig");
                 Hold(default);
                 Click();
@@ -226,13 +236,13 @@ public static class PieTests
                 Click();
                 Assert.Eventually(() => a.Inventory.CountOf(ItemIds.PieSlice) == 4 && On().All(x => x.IsEmpty), Pump, "alle vier geschnitten");
 
-                // essen: 600 Sättigung aus drei Gruppen
+                // essen: 720 Sättigung aus drei Gruppen
                 a.SendChat("/satt 300");
                 Assert.Eventually(() => a.Stats!.Satiety < 301, Pump, "hungrig");
                 float grain = a.Stats!.Nutrients[(int)FoodGroup.Grain], vegetable = a.Stats.Nutrients[(int)FoodGroup.Vegetable];
                 a.SelectSlot(Array.FindIndex(a.Inventory.Snapshot(), x => x.Id == ItemIds.PieSlice));
                 a.Eat();
-                Assert.Eventually(() => a.Stats!.Satiety > 850, Pump, "gegessen: 600 Sättigung");
+                Assert.Eventually(() => a.Stats!.Satiety > 960, Pump, "gegessen: 720 Sättigung");
                 Assert.True(a.Stats!.Nutrients[(int)FoodGroup.Grain] > grain && a.Stats.Nutrients[(int)FoodGroup.Vegetable] > vegetable, "Getreide und Gemüse");
                 a.SelectSlot(0);
 

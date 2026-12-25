@@ -7,13 +7,13 @@ public static partial class Synth
 {
     internal static SoundInfo LandscapeInfo(Sound s) => s switch
     {
-        Sound.LoopSurf => new(1, 0.24f, 56, true),
-        Sound.LoopRapids => new(1, 0.24f, 26, true),
-        Sound.LoopFall => new(1, 0.34f, 44, true),
-        Sound.LoopFoliage => new(1, 0.24f, 16, true),
-        Sound.LoopNeedles => new(1, 0.26f, 16, true),
-        Sound.LoopRoof => new(1, 0.19f, 16, true),
-        _ => new(1, 0.2f, 16, true), // LoopCanopy
+        Sound.LoopSurf => new(1, 56, true),
+        Sound.LoopRapids => new(1, 26, true),
+        Sound.LoopFall => new(1, 44, true),
+        Sound.LoopFoliage => new(1, 16, true),
+        Sound.LoopNeedles => new(1, 16, true),
+        Sound.LoopRoof => new(1, 16, true),
+        _ => new(1, 16, true), // LoopCanopy
     };
 
     private static float[]? Landscape(Sound sound, Random rng)

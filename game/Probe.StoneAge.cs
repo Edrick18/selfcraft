@@ -94,7 +94,7 @@ public partial class Probe
         Note($"Gefällt: {s.Entities.Count} Dinge liegen am Boden, Beil noch {ItemRegistry.Get(ItemIds.FlintAxe).Durability - s.Client.Inventory.SelectedStack.Data} von 60");
         Shot("68_baum_gefaellt");
 
-        // Raster mit Form und Mengen: Fackel aus 2 Trockengras über dem Stock; Feuerholz mit dem Beil über dem Stamm
+        // Raster mit Form und Mengen: Fackel aus 2 Trockengras über dem Stock (Feuerholz hackt man am Stamm: WorldCraftLogs)
         s.Client.SendChat("/gib dry_grass 4");
         s.Client.SendChat("/gib stick 2");
         s.Client.SendChat("/gib log 2");
@@ -108,10 +108,6 @@ public partial class Probe
         Shot("69_raster_fackel");
         s.Client.ClickSlot(SlotArea.Output, 0, 2);
         await Until(() => s.Client.Inventory.CountOf(BlockIds.TorchUnlit) >= 1, 3, "unangezündete Fackel hergestellt");
-        s.Client.FillRecipe(91);
-        await Until(() => s.Client.GridRecipe?.Output.Id == ItemIds.Firewood, 3, "Feuerholz-Rezept eingelegt");
-        await Seconds(0.4);
-        Shot("70_raster_beil_feuerholz");
         s.Client.CloseInventory();
         s.SetInventoryOpen(false);
         await Seconds(0.3);

@@ -7,12 +7,12 @@ public static partial class Synth
 {
     internal static SoundInfo HiveInfo(Sound s) => s switch
     {
-        Sound.HiveLid => new(3, 0.45f, 18),
-        Sound.HiveFrame => new(4, 0.34f, 12),
-        Sound.CombCut => new(3, 0.34f, 10),
-        Sound.LoopExtractor => new(1, 0.24f, 18, true),
-        Sound.BeeSmoke => new(3, 0.4f, 12),
-        _ => new(3, 0.32f, 12),
+        Sound.HiveLid => new(3, 18),
+        Sound.HiveFrame => new(4, 12),
+        Sound.CombCut => new(3, 10),
+        Sound.LoopExtractor => new(1, 18, true),
+        Sound.BeeSmoke => new(3, 12),
+        _ => new(3, 12),
     };
 
     private static float[]? OfHives(Sound sound, Random rng)

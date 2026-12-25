@@ -5,7 +5,7 @@ namespace Selfcraft.Core.Audio;
 /// <summary>Räuchern: ein Stück am Haken und das leise Schwelen der Pfanne.</summary>
 public static partial class Synth
 {
-    internal static SoundInfo SmokeInfo(Sound s) => s == Sound.LoopSmolder ? new(1, 0.2f, 9, true) : new(4, 0.32f, 12);
+    internal static SoundInfo SmokeInfo(Sound s) => s == Sound.LoopSmolder ? new(1, 9, true) : new(4, 12);
 
     private static float[]? Smoking(Sound sound, Random rng)
     {

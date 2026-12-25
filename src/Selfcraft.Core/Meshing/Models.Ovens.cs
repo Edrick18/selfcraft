@@ -24,6 +24,7 @@ public static partial class Models
     public static bool TileGlows(int tile) => tile is BlockRegistry.TileOvGlow or BlockRegistry.TileOvMolten or BlockRegistry.TileForgeLit
         or BlockRegistry.TileTorch or BlockRegistry.TileTorchEmber
         or BlockRegistry.TileTorchFlame // Flamme und Glut der Fackel
+        or BlockRegistry.TileLampFlame // Flamme einer Lampe in der Hand und am Boden
         || QuenchGlows(tile) // glühendes Metall (Models.Quench.cs)
         || BlockRegistry.IsCaveGlow(tile) // Leuchtpilze und Glühwürmchen
         || ElectricLineGlows(tile) // Strom: Glaskolben, Lampenschirm, Ladelampen des Akkus
@@ -350,7 +351,7 @@ public static partial class Models
         or BlockIds.FineryForgeLit or BlockIds.FurnaceHatch or BlockIds.BlastHearth or BlockIds.BlastHearthLit;
 
     /// <summary>Mauern, die als Teil eines Ofens Sockel, Anker und Krone bekommen.</summary>
-    public static bool IsOvenMasonry(ushort id) => id is BlockIds.FireBrickWall or BlockIds.BrickWall;
+    public static bool IsOvenMasonry(ushort id) => id == BlockIds.FireBrickWall;
 
     /// <summary>Modelle, die sich nach den Nachbarn richten (Windwand der Esse, Krone des obersten Kamins).</summary>
     public static bool HasOvenContext(ushort id) => id is BlockIds.Forge or BlockIds.ForgeLit or BlockIds.BloomeryChimney;
@@ -547,13 +548,13 @@ public static partial class Models
         list.Add(new(7.2f, 1, 17.2f, 8.8f, 2.2f, 18.2f, OvMolten));
     }
 
-    /// <summary>Ofenklappe in der Ziegelmauer: Bogen, Eisentür mit Bändern, Griff und Guckloch.</summary>
+    /// <summary>Ofenklappe in der Feuerziegelmauer: Bogen, Eisentür mit Bändern, Griff und Guckloch.</summary>
     private static void Hatch(List<ModelBox> list, Around around)
     {
         bool lit = (around & Around.Lit) != 0;
-        Niche(list, 3, 13, 2, 13, 2, BlockRegistry.TileBrickWall, lit ? OvGlow : OvSoot);
-        list.Add(new(3, 11, 14.2f, 4.8f, 13, 16, OvBrick));
-        list.Add(new(11.2f, 11, 14.2f, 13, 13, 16, OvBrick));
+        Niche(list, 3, 13, 2, 13, 2, BlockRegistry.TileFireBrickWall, lit ? OvGlow : OvSoot);
+        list.Add(new(3, 11, 14.2f, 4.8f, 13, 16, OvFire));
+        list.Add(new(11.2f, 11, 14.2f, 13, 13, 16, OvFire));
         Arch(list, 5, 2, 10.4f, 16, 16.5f, OvArch, OvStone, 1.4f);
         list.Add(new(3.4f, 12.8f, 16, 12.6f, 15.6f, 16.1f, OvStreak)); // Ruß über der Klappe
         list.Add(new(1.8f, 0.8f, 16, 14.2f, 2, 17, OvStone));
@@ -688,14 +689,11 @@ public static partial class Models
     public static IReadOnlyList<ModelBox>? OvenDressing(ushort id, Func<int, int, int, ushort> at)
     {
         List<ModelBox> list = [];
-        if (id == BlockIds.BrickWall)
-        {
-            if (CementPart(at) is { } part) DressCement(list, part, at);
-        }
-        else if (id == BlockIds.FireBrickWall)
+        if (IsOvenMasonry(id))
         {
             if (CokeOvenPart(at) is { } coke) DressCoke(list, coke, at);
             else if (BlastPart(at) is { } blast) DressBlast(list, blast, at);
+            else if (CementPart(at) is { } part) DressCement(list, part, at);
         }
         return list.Count == 0 ? null : Separate(list);
     }
@@ -753,10 +751,10 @@ public static partial class Models
         for (int dz = -1; dz <= 1; dz++)
         for (int dx = -1; dx <= 1; dx++)
         {
-            if (at(cx + dx, cy + 1, cz + dz) != BlockIds.BrickWall) return false;
+            if (at(cx + dx, cy + 1, cz + dz) != BlockIds.FireBrickWall) return false;
             if (dx == 0 && dz == 0) continue;
             ushort b = at(cx + dx, cy, cz + dz);
-            if (b != BlockIds.BrickWall && !((dx == 0 || dz == 0) && b == BlockIds.FurnaceHatch)) return false;
+            if (b != BlockIds.FireBrickWall && !((dx == 0 || dz == 0) && b == BlockIds.FurnaceHatch)) return false;
         }
         return true;
     }
@@ -905,11 +903,11 @@ public static partial class Models
         if (r.Y != 1 || BlockRegistry.Hides(at(0, 1, 0))) return;
         if (r.X != 0 || r.Z != 0)
         {
-            list.Add(Step(r, 1.4f, BlockRegistry.TileBrickWall));
+            list.Add(Step(r, 1.4f, OvFire));
             return;
         }
         list.Add(new(3, 16, 3, 13, 18, 13, OvStone));
-        Flue(list, 18, 26, OvBrick);
+        Flue(list, 18, 26, OvFire);
     }
 
     // ---------------- Symbole ----------------

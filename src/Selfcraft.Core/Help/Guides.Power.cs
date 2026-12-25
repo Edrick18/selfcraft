@@ -93,7 +93,7 @@ public static partial class Lexicon
                 LexiconPart.Table(millRows),
                 LexiconPart.Heading("Sägewerk und Drahtzieherei"),
                 LexiconPart.List(
-                    "Sägewerk: ein Stamm wird zu 6 Brettern (3 s), ein Brett zu 4 Stöcken (2 s). Jede Baumart gibt ihre eigenen Bretter.",
+                    $"Sägewerk: ein Stamm wird zu {Mechanics.RecipeFor(ContainerKind.Sawmill, BlockIds.Log)!.OutputCount} Brettern ({Mechanics.RecipeFor(ContainerKind.Sawmill, BlockIds.Log)!.Seconds:0} s), doppelt so vielen wie mit der Handsäge. Jede Baumart gibt ihre eigenen. Bretter und Bretterblöcke sägt es weiter zu Stöcken.",
                     "Drahtzieherei: ein Kupferbarren wird zu 3 Kupferdraht (4 s).",
                     "Die Zeiten gelten bei voller Kraft."),
                 LexiconPart.Heading("Hammerwerk"),

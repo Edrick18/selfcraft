@@ -21,20 +21,18 @@ public static partial class FishTests
             Assert.True(fillets[0] >= 1 && fillets.Zip(fillets.Skip(1)).All(p => p.First <= p.Second), $"{def.Name}: größer gibt nie weniger ({string.Join(", ", fillets)})");
             Assert.True(fillets[1] == def.Fillets && fillets[3] > fillets[1], $"{def.Name}: ein kapitaler gibt mehr als ein gewöhnlicher");
 
-            // Im Raster: Messer über dem Fisch, die Filets sind so alt wie er
-            var grid = new ItemStack[9];
-            grid[1] = new ItemStack(ItemIds.FlintKnife, 1);
-            grid[4] = Fish(def.Kind, FishItems.Huge, 777, 2);
-            var made = Recipes.Match(grid, out int tool, out int[] take);
-            Assert.True(made is not null && tool == 1 && take[4] == 1, $"{def.Name}: Messer darüber");
-            Assert.Equal(new ItemStack(ItemIds.RawFillet, fillets[3], 777), made!.Output, $"{def.Name}: Filets nach Größe, mit seiner Frist");
+            // Am Boden mit dem Messer: die Filets sind so alt wie er, die Gräten bleiben übrig
+            var fish = Fish(def.Kind, FishItems.Huge, 777, 2);
+            var task = GroundWork.Of(new ItemStack(ItemIds.FlintKnife, 1), fish);
+            Assert.True(task is { Grip: GroundGrip.Fillet }, $"{def.Name}: mit dem Messer zerlegen");
+            Assert.True(GroundWork.Make(task!, fish).SequenceEqual([new ItemStack(ItemIds.RawFillet, fillets[3], 777), new ItemStack(ItemIds.FishBones, 1)]), $"{def.Name}: Filets nach Größe, mit seiner Frist, und Gräten");
         }
         Assert.Equal("Kapitaler Hecht", FishItems.NameOf(Fish(FishKind.Pike, FishItems.Huge)), "Name nach der Größe");
         Assert.Equal("Kleine Forelle", FishItems.NameOf(Fish(FishKind.Trout, FishItems.Small)), "die Forelle ist weiblich");
         Assert.Equal("Kleines Rotauge", FishItems.NameOf(Fish(FishKind.Roach, FishItems.Small)), "das Rotauge ist sächlich");
         Assert.Equal("Barsch (1 Filet)", ItemRegistry.Describe(Fish(FishKind.Perch)), "ein mittlerer heißt nur Barsch");
         Assert.True(!Fish(FishKind.Perch).SameKind(Fish(FishKind.Perch, FishItems.Big)), "verschieden große stapeln sich nicht");
-        var ids = FishItems.Recipes().Select(r => (int)r.Id).ToList();
+        var ids = FishItems.Recipes().Select(r => (int)r.Id).Concat(Fishes.All.Select(f => (int)FishItems.CutRecipe(f.Kind))).ToList();
         Assert.True(ids.Count == ids.Distinct().Count() && ids.All(i => i is >= 1620 and < 1660 or >= 3450 and < 3470), "Rezeptnummern der Gruppe");
     }
 
@@ -54,7 +52,7 @@ public static partial class FishTests
     {
         ItemStack S(ushort id, int n = 1) => new(id, n);
         Assert.Equal(ItemIds.FriedFillet, Cooking.Single(ItemIds.RawFillet).Output, "braten");
-        Assert.True(ItemRegistry.Get(ItemIds.FriedFillet).Food!.Satiety > ItemRegistry.Get(ItemIds.RawFillet).Food!.Satiety * 2, "gebraten macht er satt");
+        Assert.True(ItemRegistry.Get(ItemIds.FriedFillet).IsFood && !ItemRegistry.Get(ItemIds.RawFillet).IsFood, "erst gebraten macht er satt");
 
         string Dish(params ushort[] ids) => Cooking.DishName(new ItemStack(Cooking.BowlMeal(MealKind.MeatStew), 1, 0, Cooking.Mix(ids)));
         var pot = Cooking.Evaluate([S(ItemIds.RawFillet, 2), S(ItemIds.RawFillet, 2), S(ItemIds.Carrot, 2), default]);
@@ -115,15 +113,6 @@ public static partial class FishTests
         Assert.Equal(1, a.Inventory[0].Data, "das Messer nutzt sich ab");
         Assert.Equal(pike.Data, a.Inventory.Snapshot().First(s => s.Id == ItemIds.RawFillet).Data, "die Filets sind so alt wie der Fisch");
 
-        // im Raster ebenso, die Gräten kommen dazu
-        Hold(Fish(FishKind.Carp, FishItems.Huge, 50_000_000));
-        server.SetSlotForTest("Anna", 1, new ItemStack(ItemIds.FlintKnife, 1));
-        g.Until(() => a.Inventory[1].Id == ItemIds.FlintKnife, "Messer");
-        a.FillRecipe(FishItems.Recipes().First(r => r.Inputs[0] == Fishes.ItemOf(FishKind.Carp)).Id);
-        g.Until(() => a.GridRecipe?.Output.Count == 5, "der kapitale Karpfen zeigt fünf Filets");
-        a.ClickSlot(Selfcraft.Core.Net.SlotArea.Output, 0, 2);
-        g.Until(() => a.Inventory.CountOf(ItemIds.RawFillet) == 5 && a.Inventory.CountOf(ItemIds.FishBones) == 1, "fünf Filets und die Gräten");
-
         // vier Filets auf einmal in den Backofen
         Hold(new ItemStack(ItemIds.RawFillet, 6, 50_000_000));
         a.UseBlock(oven, sneak: true);
@@ -179,7 +168,7 @@ public static partial class FishTests
         var kinds = Enum.GetValues<FishKind>();
         Assert.Equal(kinds.Length, Fishes.All.Length, "zu jeder Art eine Zeile");
         Assert.Equal(kinds.Length + 3, FishItems.Ids.Distinct().Count(), "jede Art, Filets und Gräten haben ein Symbol");
-        var (icons, tiles, recipes) = (new HashSet<int>(), new HashSet<int>(), FishItems.Recipes().ToDictionary(r => r.Id));
+        var (icons, tiles, recipes) = (new HashSet<int>(), new HashSet<int>(), CraftBook.For(ItemIds.RawFillet).ToDictionary(r => r.Recipe.Id, r => r.Recipe));
         foreach (var kind in kinds)
         {
             var def = Fishes.Get(kind);

@@ -31,7 +31,11 @@ public partial class PlayerController
         return true;
     }
 
-    private bool KnapsAlone(out BlockPos pos, out Workpiece piece) => AimingAtKnapping(out pos, out piece) && KnapAuto;
+    /// <summary>
+    /// Wählt der Server den nächsten Schlag? „Von selbst“ immer, von Hand dann, wenn unter dem Fadenkreuz nichts mehr weg muss
+    /// (<see cref="AutoWork.AimsAtWaste"/>). Selbst zu zielen bleibt schneller.
+    /// </summary>
+    private bool KnapsAlone(out BlockPos pos, out Workpiece piece) => AimingAtKnapping(out pos, out piece) && (KnapAuto || !AutoWork.AimsAtWaste(piece, WorkTarget));
 
     private (int X, int Y)? NextChip(Workpiece w)
     {

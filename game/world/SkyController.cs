@@ -268,7 +268,7 @@ public partial class SkyController : Node
             fogBegin = fogEnd * inner;
         }
         SightEnd = wide ? fogEnd / 0.95f : far;
-        BlockMaterials.SetFarSight(wide ? SightEnd : 0);
+        BlockMaterials.SetFarSight(wide ? SightEnd : 0, Mathf.Lerp(AirShare, 1, Math.Min(Precipitation / 0.15f, 1))); // sobald es richtig regnet oder schneit, volle Trübung
         _env.FogDepthBegin = Underwater ? 0 : fogBegin;
         _env.FogDepthEnd = Underwater ? Water.Sight * 4 : fogEnd; // Teil 18: unter Wasser trübt vor allem der Block-Shader, das hier nur für Figuren
         _env.VolumetricFogEnabled = VolumeFog && _fogLight && !Underwater; // Teil 18: unter Wasser trübt schon der Wassernebel

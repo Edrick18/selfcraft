@@ -8,8 +8,8 @@ namespace Selfcraft.Core.Items;
 /// </summary>
 public static class MasonryItems
 {
-    /// <summary>So viele Stück geben vier Blöcke Gestein, so viele vier Steinbrocken, so viele eine Mischung Putz, so viele zwei Stämme Fachwerk.</summary>
-    public const int PerRocks = 4, PerChunks = 2, PerPlaster = 4, PerTimber = 4;
+    /// <summary>So viele Stück geben vier Blöcke Gestein, so viele <see cref="ChunksPerAshlar"/> Steinbrocken, so viele eine Mischung Putz, so viele zwei Stämme Fachwerk.</summary>
+    public const int PerRocks = 4, PerChunks = 1, ChunksPerAshlar = 8, PerPlaster = 4, PerTimber = 4;
 
     /// <summary>Alle Gegenstände der Gruppe, die keine Blöcke sind. Neues nur hinten anfügen.</summary>
     public static readonly ushort[] Ids = [];
@@ -28,8 +28,9 @@ public static class MasonryItems
             yield return R(2250 + i, Masonry.Ashlar(i), PerRocks, ToolKind.Chisel, "#T/##/##", mortar, rock, rock, rock, rock);
             yield return R(2256 + i, Masonry.Polished(i), PerRocks, ToolKind.Chisel, "#T/##/##", sand, rock, rock, rock, rock);
         }
-        // aus Steinbrocken, die überall liegen: graue Quader, halb so viele
-        yield return R(2262, Masonry.Ashlar(0), PerChunks, ToolKind.Chisel, "#T/##/##", mortar, chunk, chunk, chunk, chunk);
+        // aus Steinbrocken, die überall liegen: graue Quader, so viel Stein wie in der Trockenmauer
+        yield return R(2262, Masonry.Ashlar(0), PerChunks, ToolKind.Chisel, "#T/##/##", mortar, chunk, chunk, chunk, chunk)
+            with { Amounts = [1, ChunksPerAshlar / 4, ChunksPerAshlar / 4, ChunksPerAshlar / 4, ChunksPerAshlar / 4] };
 
         // Kalkputz: Branntkalk und Sand, oder fertiger Mörtel mit mehr Sand gestreckt; gefärbt im Raster (oder gestrichen, wenn er schon sitzt)
         yield return R(2263, white, PerPlaster, ToolKind.None, "##/##", lime, sand, sand, sand);
@@ -52,7 +53,7 @@ public static class MasonryItems
             string name = BlockRegistry.Get(Masonry.Rocks[rock]).Name;
             return Masonry.IsPolished(id)
                 ? $"Vier Blöcke {name} und Sand, mit dem Meißel: glatte Platten für Böden, Säulen und feine Mauern. Lässt sich meißeln"
-                : $"Vier Blöcke {name} und ein Mörtel, mit dem Meißel{(rock == 0 ? "; aus vier Steinbrocken werden es halb so viele" : "")}. Behauene Quader für Sockel, Mauern und Türme. Lässt sich meißeln";
+                : $"Vier Blöcke {name} und ein Mörtel, mit dem Meißel{(rock == 0 ? $"; oder {ChunksPerAshlar} Steinbrocken und ein Mörtel für einen Block" : "")}. Behauene Quader für Sockel, Mauern und Türme. Lässt sich meißeln";
         }
         if (Masonry.PlasterOf(id) is { } dye)
             return dye == Dye.White

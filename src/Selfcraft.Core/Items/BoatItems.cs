@@ -43,10 +43,10 @@ public static class BoatItems
         static Recipe R(int id, ushort output, int count, string shape, params (ushort Item, int Count)[] parts) =>
             new(id, new ItemStack(output, count), [.. parts.Select(p => p.Item)]) { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
-        ushort log = Items.Recipes.AnyLog, planks = Items.Recipes.AnyPlanks, stick = ItemIds.Stick, cord = ItemIds.Cordage, st = ItemIds.SteelPlate,
+        ushort log = Items.Recipes.AnyLog, boards = Items.Recipes.AnyBoard, stick = ItemIds.Stick, cord = ItemIds.Cordage, st = ItemIds.SteelPlate,
             cu = Metals.Ingot(Metal.Copper), bz = Metals.Ingot(Metal.Bronze), fe = Metals.Ingot(Metal.Iron);
-        // Das Floß soll man in den ersten Tagen bauen können: sechs Stämme, an den Enden gebunden
-        yield return R(1540, ItemIds.Raft, 1, "###/#_#", (log, 2), (log, 2), (log, 2), (cord, 2), (cord, 2));
+        // Floß: zwölf Stämme, mit drei Seilen gebunden (Vintage Story ebenso); geht in den ersten Tagen, nur mit dem Beil
+        yield return R(1540, ItemIds.Raft, 1, "###/###/###", (log, 2), (ItemIds.Rope, 1), (log, 2), (log, 2), (ItemIds.Rope, 1), (log, 2), (log, 2), (ItemIds.Rope, 1), (log, 2));
         yield return new(1541, new ItemStack(ItemIds.Paddle, 1), [stick, stick, log], ToolKind.Axe) { Shape = "T#/_#/_#" };
         // Kiele liegen im Raster wie im Boot: unten der Balken, vorn der Steven, in der Mitte das Metall der Epoche
         const string keel = "__#/###";
@@ -55,10 +55,10 @@ public static class BoatItems
         yield return R(1544, ItemIds.SailBoatKeel, 1, keel, (log, 2), (log, 2), (fe, 3), (log, 2)); // das Eisen ist der Ballast
         yield return R(1545, ItemIds.TrawlerKeel, 1, "#_#/###", (log, 2), (log, 2), (log, 2), (ItemIds.IronPlate, 2), (log, 2));
         yield return R(1546, ItemIds.SteamerKeel, 1, keel, (st, 2), (st, 2), (fe, 4), (st, 2));
-        yield return R(1547, ItemIds.ElectricKeel, 1, keel, (st, 1), (st, 2), (planks, 4), (st, 2));
+        yield return R(1547, ItemIds.ElectricKeel, 1, keel, (st, 1), (st, 2), (boards, 4), (st, 2));
         yield return R(1548, ItemIds.FoilKeel, 1, keel, (st, 1), (st, 2), (ItemIds.CircuitBoard, 1), (st, 2)); // sie hält das Boot auf den Flügeln gerade
         yield return R(1549, ItemIds.Sailcloth, 1, "#/#/#", (cord, 1), (ItemIds.Linen, 2), (ItemIds.Tallow, 1)); // genäht und gegen die Nässe gefettet
-        yield return R(1550, ItemIds.TrawlNet, 1, "###/###", (cord, 4), (cord, 4), (cord, 4), (planks, 2), (ItemIds.StoneChunk, 4), (planks, 2));
+        yield return R(1550, ItemIds.TrawlNet, 1, "###/###", (cord, 4), (cord, 4), (cord, 4), (boards, 2), (ItemIds.StoneChunk, 4), (boards, 2));
         yield return R(1551, ItemIds.Propeller, 1, "_#_/###", (ItemIds.BronzePlate, 1), (ItemIds.BronzePlate, 1), (fe, 1), (ItemIds.BronzePlate, 1));
     }
 

@@ -64,6 +64,7 @@ public static partial class TextureAtlas
         if (World.Earthen.Turns(tile) is { } rammed) return rammed; // Bauen mit Erde
         if (World.Waterlife.Turns(tile) is { } reef) return reef; // Korallenfels und Schlotgestein
         if (tile >= BlockRegistry.TileClimate0 && tile < BlockRegistry.TileClimate0 + BlockRegistry.ClimateTiles) return ClimateOrientation(tile - BlockRegistry.TileClimate0);
+        if (Peat.IsTile(tile)) return PeatOrientation(tile - BlockRegistry.TilePeat0);
         if (tile >= BlockRegistry.TileStain0 && tile < BlockRegistry.TileStain0 + 6) return 2; // Teil 33
         if (tile >= BlockRegistry.TileMossTop0 && tile < BlockRegistry.TileWeathered0 + 6) return 2; // Teil 42
         if (tile >= BlockRegistry.TileMossSide0 && tile < BlockRegistry.TileMossSide0 + 6) return 1;

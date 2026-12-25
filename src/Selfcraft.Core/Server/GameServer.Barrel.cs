@@ -6,7 +6,7 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Server;
 
-/// <summary>Vintage-Treue 7, Teil 4b: Holzeimer und Fass (Wasser schöpfen, ausgießen, Löschkalk und Mörtel mischen).</summary>
+/// <summary>Vintage-Treue 7, Teil 4b: Holzeimer und Fass (Wasser schöpfen, ausgießen, mischen).</summary>
 public sealed partial class GameServer
 {
     /// <summary>
@@ -36,10 +36,12 @@ public sealed partial class GameServer
             SwapOneHeld(s, bucket);
             EmitSound(held.Id == ItemIds.Bucket ? Sound.BucketFill : Sound.Pour, pos.Center);
             var poured = c.Slots[Barrels.LiquidSlot];
-            if (poured.Id == ItemIds.MilkLiquid && poured.Count > before) c.Progress *= before / (double)poured.Count; // frische Milch braucht neu
-            // frischer Saft ebenso: der Gärbeginn ist das Mittel aus dem alten und jetzt, nach Litern
-            if (poured.Count > before && c.Timer > 0 && Drinks.ByLiquid(poured.Id) is { Ferments: not 0 })
-                c.Timer = (c.Timer * before + _calendar.TotalDays * (poured.Count - before)) / poured.Count;
+            // frischer Saft und frische Milch brauchen neu: Der Beginn ist das Mittel aus dem alten und jetzt, nach Litern
+            if (poured.Count > before && c.Timer > 0 && (poured.Id == ItemIds.MilkLiquid || Drinks.ByLiquid(poured.Id) is { Ferments: not 0 }))
+            {
+                double begun = poured.Id == ItemIds.MilkLiquid ? System.Math.Max(c.Timer, _calendar.TotalDays - Dairy.CurdHours / 24) : c.Timer; // saurer als sauer wird ein Rest nicht
+                c.Timer = (begun * before + _calendar.TotalDays * (poured.Count - before)) / poured.Count;
+            }
             if (!Larder.MixBrine(c.Slots)) Barrels.Mix(c.Slots);
             SendInventory(s);
             UpdateViewers(c);
@@ -58,14 +60,14 @@ public sealed partial class GameServer
     }
 
     /// <summary>Ein Takt am Fass: mischen, sobald jemand etwas hineingelegt hat.</summary>
-    private bool TickBarrel(BlockContainer c, double dt)
+    private bool TickBarrel(BlockContainer c)
     {
         if (IceVessels.HasIce(c.Slots, IceVessels.Barrel)) return false; // solange Eis darin liegt, ruht alles andere
         if (Larder.MixBrine(c.Slots) || Barrels.Mix(c.Slots)) return true;
+        if (TickBrew(c) is { } brewed) return brewed; // Rezepte mit Wartezeit (GameServer.Brewing.cs)
         if (TickCure(c) is { } cured) return cured; // Pökeln und Einlegen (GameServer.Curing.cs)
         if (Drinks.ByLiquid(c.Slots[Barrels.LiquidSlot].Id) is { Ferments: not 0 } juice) return TickFerment(c, juice);
-        c.Timer = 0;
-        return TickCurd(c, dt);
+        return TickCurd(c);
     }
 
     /// <summary>
@@ -83,16 +85,17 @@ public sealed partial class GameServer
         return true;
     }
 
-    /// <summary>Milch, die im Fass steht, wird zu Quark: nach <see cref="Dairy.CurdHours"/> Spielstunden je 2 Liter einer.</summary>
-    private bool TickCurd(BlockContainer c, double dt)
+    /// <summary>
+    /// Milch, die im Fass steht, wird zu Quark: nach <see cref="Dairy.CurdHours"/> Spielstunden je 2 Liter einer. Gezählt wird wie beim Wein nach dem
+    /// Kalender; ein Fass aus einem alten Stand kennt nur seinen Fortschritt, daraus folgt der Beginn.
+    /// </summary>
+    private bool TickCurd(BlockContainer c)
     {
         var tank = c.Slots[Barrels.LiquidSlot];
-        if (tank.Id != ItemIds.MilkLiquid) { c.Progress = 0; return false; }
-        if (c.Progress < 1)
-        {
-            c.Progress = System.Math.Min(1, c.Progress + dt / (Dairy.CurdHours * SecondsPerGameHour));
-            return false;
-        }
+        if (tank.Id != ItemIds.MilkLiquid) { c.Timer = c.Progress = 0; return false; }
+        if (c.Timer <= 0) c.Timer = _calendar.TotalDays - c.Progress * Dairy.CurdHours / 24;
+        c.Progress = System.Math.Clamp((_calendar.TotalDays - c.Timer) * 24 / Dairy.CurdHours, 0, 1);
+        if (c.Progress < 1) return false;
         var output = c.Slots[Barrels.OutputSlot];
         if (!output.IsEmpty && output.Id != ItemIds.Quark) return false;
         int n = System.Math.Min(tank.Count / Dairy.LitersPerQuark, ItemRegistry.MaxStack(ItemIds.Quark) - output.Count);
@@ -112,7 +115,8 @@ public sealed partial class GameServer
     {
         var tank = c.Slots[Barrels.LiquidSlot];
         if (IceVessels.HasIce(c.Slots, IceVessels.Barrel)) return $"Fass: {IceVessels.ContentLine(c.Slots[Barrels.IceSlot], c.Slots[Barrels.SnowSlot], tank)}.";
-        if (tank.IsEmpty) return "Fass: leer.";
+        string brew = Barrels.BrewText(c.Slots, c.Progress);
+        if (tank.IsEmpty) return brew.Length > 0 ? $"Fass: {brew}" : "Fass: leer.";
         if (tank.Count > Barrels.CapacityOf(tank.Id)) return $"Fass: {tank.Count} l {Barrels.LiquidName(tank.Id)}. Zu viel zum Ansetzen: höchstens {Barrels.CapacityOf(tank.Id)} l, der Rest muss heraus."; // etwa aus einem alten Stand
         string curd = tank.Id != ItemIds.MilkLiquid ? "" : c.Progress < 1 ? $" Quark in {(1 - c.Progress) * Dairy.CurdHours:0} Spielstunden." : " Quark wartet: 2 l und Platz nötig.";
         string wine = Drinks.ByLiquid(tank.Id) is not { Ferments: not 0 } juice ? ""
@@ -120,7 +124,7 @@ public sealed partial class GameServer
             : $" {Barrels.LiquidName(juice.Ferments)} in {(1 - c.Progress) * juice.Hours / 24:0.0} Spieltagen"
               + (juice.Per > 1 ? $" ({tank.Count / juice.Per} l)." : ".");
         string cure = Larder.CureText(c.Slots, c.Progress);
-        return $"Fass: {tank.Count} l {Honey.LiquidName(tank)}.{curd}{wine}{(cure.Length > 0 ? " " + cure : "")}";
+        return $"Fass: {tank.Count} l {Honey.LiquidName(tank)}.{curd}{wine}{(cure.Length > 0 ? " " + cure : "")}{(brew.Length > 0 ? " " + brew : "")}";
     }
 
     // ---------------- Für Tests und den Probelauf ----------------

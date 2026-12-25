@@ -10,19 +10,19 @@ public static partial class Synth
 {
     internal static SoundInfo GunInfo(Sound s) => s switch
     {
-        Sound.PowderPour => new(3, 0.35f, 12),
-        Sound.BallSeat => new(3, 0.4f, 12),
-        Sound.Ramrod => new(3, 0.45f, 16),
-        Sound.GunCock => new(2, 0.5f, 16),
-        Sound.PanHiss => new(3, 0.45f, 24),
-        Sound.GunShot => new(3, 1f, 180),
-        Sound.GunShotLight => new(3, 0.9f, 140),
-        Sound.GunShotDeep => new(3, 1f, 160),
-        Sound.GunFizzle => new(2, 0.45f, 16),
-        Sound.BulletHit => new(4, 0.6f, 40),
-        Sound.BenchCarve => new(4, 0.45f, 18),
-        Sound.BenchBore => new(3, 0.45f, 18),
-        _ => new(4, 0.4f, 20),
+        Sound.PowderPour => new(3, 12),
+        Sound.BallSeat => new(3, 12),
+        Sound.Ramrod => new(3, 16),
+        Sound.GunCock => new(2, 16),
+        Sound.PanHiss => new(3, 24),
+        Sound.GunShot => new(3, 180),
+        Sound.GunShotLight => new(3, 140),
+        Sound.GunShotDeep => new(3, 160),
+        Sound.GunFizzle => new(2, 16),
+        Sound.BulletHit => new(4, 40),
+        Sound.BenchCarve => new(4, 18),
+        Sound.BenchBore => new(3, 18),
+        _ => new(4, 20),
     };
 
     private static float[]? Guns(Sound sound, Random rng)

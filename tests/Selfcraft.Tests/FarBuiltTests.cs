@@ -61,14 +61,14 @@ public static class FarBuiltTests
     [Test]
     public static void UntouchedLandIsNotTakenForBuilt()
     {
-        // Lichter Wald, Laubwald mit Lichtungen, Meer mit Riffen in der Kälte, geschlossener Wald an Felskanten (acht von zehn Zellen unter Kronen, darum mehr)
+        // Lichter Wald, Laubwald mit Lichtungen, Meer mit Riffen in der Kälte, geschlossener Wald an Felskanten (acht von zehn Zellen unter Kronen)
         var cliffs = FarTruthTests.Cliffs;
-        foreach (var (seed, mean, dx, dz, most) in new[] { (99L, 4.0, -200, 60, 0.03), (4711L, 9.0, 30, 30, 0.09), (12L, -7.0, 90, -40, 0.03), (cliffs.Seed, cliffs.Mean, cliffs.X >> 5, cliffs.Z >> 5, 0.12) })
+        foreach (var (seed, mean, dx, dz) in new[] { (99L, 4.0, -200, 60), (4711L, 9.0, 30, 30), (12L, -7.0, 90, -40), (cliffs.Seed, cliffs.Mean, cliffs.X >> 5, cliffs.Z >> 5) })
         {
             var (gen, far) = (new TerrainGenerator(seed) { MeanTemperature = (_, _) => mean }, new TerrainGenerator(seed) { MeanTemperature = (_, _) => mean, Distant = true });
             int cx0 = (WorldConstants.WorldCenter >> 5) + dx, cz0 = (WorldConstants.WorldCenter >> 5) + dz, cells = 0;
             for (int i = 0; i < 36; i++) cells += far.FarDiffer(Scan(gen, cx0 + i % 6, cz0 + i / 6)).Length;
-            Assert.True(cells < most * 36 * 256, $"Welt {seed}: In unberührtem Land weicht kaum eine Zelle ab, {cells} von {36 * 256}");
+            Assert.True(cells < 0.025 * 36 * 256, $"Welt {seed}: In unberührtem Land weicht kaum eine Zelle ab, {cells} von {36 * 256}");
         }
     }
 
@@ -98,10 +98,63 @@ public static class FarBuiltTests
             paved += mine.Count;
             var cells = far.FarDiffer(FarScan.Read(cx, cz, stack)).Where(c => mine.Contains(c.Index)).ToList();
             found += cells.Count(c => c.Top == BlockIds.Planks);
-            green += cells.Count(c => c.Crown > 20);
+            green += cells.Count(c => c.Crown - c.Under > 20);
         }
         Assert.True(paved >= 12 && found == paved, $"Der neue Boden ist in jeder Zelle vermerkt, {found} von {paved}");
         Assert.True(green <= 0.1 * paved, $"Darüber steht keine Wand aus Laub, {green} von {paved} Zellen sind bis zur Krone oben grün");
+    }
+
+    [Test]
+    public static void APlantedTreeHangsInTheAirWhereverItStands()
+    {
+        // Eine Krone aus gesetztem Laub, 25 Blöcke über freiem Boden, wie neben einer Felskante: Darunter bleibt Luft, auch wenn niemand den Fuß kennt
+        var (gen, far) = (new TerrainGenerator(99) { MeanTemperature = (_, _) => 4 }, new TerrainGenerator(99) { MeanTemperature = (_, _) => 4, Distant = true });
+        int cx = (WorldConstants.WorldCenter >> 5) - 200, cz = (WorldConstants.WorldCenter >> 5) + 60;
+        Chunk[] stack = [.. Enumerable.Range(0, WorldConstants.ChunkColumnHeight).Select(y => gen.Generate(new ChunkPos(cx, y, cz)))];
+        var free = Enumerable.Range(0, S * S).Where(i => FarTruthTests.UnderLeaves(stack, i).Air == 0).ToHashSet();
+        var mine = Enumerable.Range(0, 256).Where(i => new[] { 0, 1, S, S + 1 }.All(d => free.Contains((i >> 4) * 2 * S + (i & 15) * 2 + d))).Take(40).ToList();
+        int low = Enumerable.Range(0, S * S).Max(c => FarTruthTests.UnderLeaves(stack, c).Ground) + 26;
+        foreach (int c in mine.SelectMany(i => new[] { 0, 1, S, S + 1 }.Select(d => (i >> 4) * 2 * S + (i & 15) * 2 + d)))
+            for (int y = low; y < low + 4; y++) stack[y >> 5].Set(c & 31, y & 31, c >> 5, BlockIds.Leaves);
+        var cells = far.FarDiffer(FarScan.Read(cx, cz, stack)).Where(c => mine.Contains(c.Index)).ToList();
+        Assert.True(mine.Count == 40 && cells.Count == 40, $"Alle Zellen gelten als verändert, {cells.Count} von {mine.Count}");
+        Assert.True(cells.All(c => c.Leaves == BlockIds.Leaves && c.Wood == 0 && c.Ground + c.Crown == low + 3 && c.Ground + c.Under == low - 1), "Die Krone ist so dick, wie sie gesetzt ist, und hängt über dem Boden");
+    }
+
+    [Test]
+    public static void ACellAtAnEdgeTakesOneOfItsSides()
+    {
+        // Von den vier Säulen einer Zelle tragen zwei Laub dicht über dem Boden und zwei hoch darüber, oder eine bis vier eine Mauer
+        var (gen, far) = (new TerrainGenerator(99) { MeanTemperature = (_, _) => 4 }, new TerrainGenerator(99) { MeanTemperature = (_, _) => 4, Distant = true });
+        int cx = (WorldConstants.WorldCenter >> 5) - 200, cz = (WorldConstants.WorldCenter >> 5) + 60;
+        Chunk[] stack = [.. Enumerable.Range(0, WorldConstants.ChunkColumnHeight).Select(y => gen.Generate(new ChunkPos(cx, y, cz)))];
+        var ground = Enumerable.Range(0, S * S).Select(i => FarTruthTests.UnderLeaves(stack, i)).ToArray();
+        int[] Columns(int cell) => [.. new[] { 0, 1, S, S + 1 }.Select(d => (cell >> 4) * 2 * S + (cell & 15) * 2 + d)];
+        var mine = Enumerable.Range(0, 256).Where(i => Columns(i).All(c => ground[c].Air == 0 && ground[c].Ground == ground[Columns(i)[0]].Ground)).Take(40).ToList();
+        int high = ground.Max(g => g.Ground) + 26, wall = high + 4;
+        void Fill(int c, int from, int to, ushort id)
+        {
+            for (int y = from; y <= to; y++) stack[y >> 5].Set(c & 31, y & 31, c >> 5, id);
+        }
+        for (int k = 0; k < mine.Count; k++)
+        {
+            var four = Columns(mine[k]);
+            int foot = ground[four[0]].Ground;
+            if (k < 20)
+                for (int i = 0; i < 4; i++) Fill(four[i], i < 2 ? high : foot + 4, i < 2 ? high + 3 : foot + 6, BlockIds.Leaves);
+            else
+                for (int i = 0; i <= k % 4; i++) Fill(four[i], foot + 1, wall, BlockIds.BrickWall);
+        }
+        var cells = far.FarDiffer(FarScan.Read(cx, cz, stack)).ToDictionary(c => (int)c.Index);
+        Assert.True(mine.Count == 40, $"Genug ebene, freie Zellen, {mine.Count}");
+        for (int k = 0; k < mine.Count; k++)
+        {
+            int foot = ground[Columns(mine[k])[0]].Ground;
+            bool seen = cells.TryGetValue(mine[k], out var c);
+            if (k < 20) Assert.True(seen && c.Ground == foot && c.Ground + c.Under + 1 == high && c.Ground + c.Crown == high + 3, $"Zwischen zwei Kronen übereinander bleibt Luft: {c}");
+            else if (k % 4 == 0) Assert.True(!seen || c.Ground == foot, $"Ein Pfahl hebt nicht den Boden um sich: {c}");
+            else Assert.True(seen && c.Ground == wall && c.Top == BlockIds.BrickWall && c.Flank == BlockIds.BrickWall, $"Eine Mauer steht so hoch, wie sie ist: {c}");
+        }
     }
 
     [Test]
@@ -157,6 +210,51 @@ public static class FarBuiltTests
         Assert.True(Seen(2, cleared[..7]) is null, "eine halbe noch nicht");
         BuiltCell[] planted = [.. Enumerable.Range(0, 16).Select(i => Cell(i & 3, i >> 2, 100, BlockIds.Dirt, (byte)(i < 9 ? 8 : 0)))];
         Assert.True(Seen(2, planted) is { Crown: 8, Leaves: BlockIds.Leaves }, "gepflanzter Wald hat Kronen");
+
+        // Unterkante und Stamm: vier Zellen von 2 Blöcken unter einem Baum, der Stamm steht in der zweiten Säule der vierten Zelle
+        BuiltCell[] tree = [.. Enumerable.Range(0, 4).Select(i => Cell(i & 1, i >> 1, 100, BlockIds.Dirt, 9) with { Under = (byte)(i == 3 ? 6 : 4) })];
+        tree[3] = tree[3] with { Wood = BlockIds.PineLog, Stem = FarTile.StemOf(1, 0, thick: true) };
+        Assert.True(Seen(0, tree[3] with { Index = 0 }) is { Under: 6, Wood: BlockIds.PineLog } fine && fine.Stem == FarTile.StemOf(1, 0, thick: true), "in der feinsten Stufe bleibt der Stamm, wo er ist");
+        Assert.True(Seen(1, tree) is { Crown: 9, Under: 5, Wood: BlockIds.PineLog } wide && wide.Stem == FarTile.StemOf(3, 2, thick: true), "eine Stufe gröber steht er an derselben Stelle der Welt");
+        BuiltCell[] alone = [.. tree.Select(c => c with { Crown = 0, Leaves = 0, Under = c.Wood == 0 ? (byte)0 : c.Under })];
+        Assert.True(Seen(1, alone) is { Crown: 0, Under: 6, Wood: BlockIds.PineLog }, "auch ohne Krone in seiner Zelle");
+        for (byte level = 1; level <= 3; level++)
+        {
+            int n = 1 << level;
+            BuiltCell[] Hanging(byte under) => [.. Enumerable.Range(0, n * n).Select(i => Cell(i % n, i / n, 100, BlockIds.Dirt, (byte)(under + 6)) with { Under = under })];
+            bool knows = level <= FarTile.UnderUntil;
+            Assert.True(Seen(level, Hanging(30)) is { Wood: 0 } cliff && (knows ? cliff is { Crown: 36, Under: 30 } : cliff is { Crown: 0, Under: 0 }), $"Stufe {level}: Eine Krone hoch über einer Felskante füllt die Wand nicht");
+            Assert.True(Seen(level, Hanging(7)) is { Crown: 13 } wood && wood.Under == (knows ? 7 : 0), $"Stufe {level}: ein gewöhnlicher Baum bleibt überall stehen");
+        }
+    }
+
+    [Test]
+    public static void OldSavesStillShowWhatWasBuilt()
+    {
+        // Eine Gegend, wie Fassung 0.1 sie geschrieben hat (Format 1): eine Chunk-Säule mit einem Dach und einem Baum daneben, ohne Unterkante und Stamm
+        using var data = new MemoryStream();
+        data.WriteByte(1);
+        using (var w = new BinaryWriter(new System.IO.Compression.DeflateStream(data, System.IO.Compression.CompressionLevel.Fastest, leaveOpen: true)))
+        {
+            w.Write((ushort)1);
+            w.Write((ushort)(3 * 32 + 5)); w.Write((ushort)2);
+            foreach (var (index, ground, crown, leaves) in new[] { (17, 109, 0, 0), (18, 101, 12, (int)BlockIds.Leaves) })
+            {
+                foreach (int b in new[] { index, ground, 101, 0, crown }) w.Write((byte)b);
+                foreach (int b in new[] { BlockIds.Planks, BlockIds.MudBrick, leaves }) w.Write((ushort)b);
+            }
+        }
+        var built = new FarBuilt();
+        built.Load(-2, 4, data.ToArray());
+        BuiltCell[] want = [new(17, 109, 101, 0, 0, BlockIds.Planks, BlockIds.MudBrick, 0), new(18, 101, 101, 0, 12, BlockIds.Planks, BlockIds.MudBrick, BlockIds.Leaves)];
+        Assert.True(built.Of(-2 * 32 + 5, 4 * 32 + 3) is { } cells && cells.SequenceEqual(want), "Dach und Baum stehen da, der Baum gefüllt bis zum Boden");
+
+        // Neu gespeichert kommt alles zurück, auch Unterkante und Stamm
+        BuiltCell[] tree = [want[1] with { Under = 5, Wood = BlockIds.PineLog, Stem = FarTile.StemOf(1, 1, thick: false) }];
+        built.Put(7, 9, tree, [], []);
+        var again = new FarBuilt();
+        foreach (var (x, z, bytes) in built.TakeDirty()) again.Load(x, z, bytes);
+        Assert.True(again.Of(7, 9) is { } back && back.SequenceEqual(tree), "das neue Format trägt alle Felder");
     }
 
     [Test]
@@ -205,7 +303,7 @@ public static class FarBuiltTests
 
     private static bool Same(FarTile a, FarTile b) =>
         a.Ground.SequenceEqual(b.Ground) && a.Water.SequenceEqual(b.Water) && a.Crown.SequenceEqual(b.Crown) && a.Top.SequenceEqual(b.Top) && a.Flank.SequenceEqual(b.Flank)
-        && a.Leaves.SequenceEqual(b.Leaves) && a.Frost.SequenceEqual(b.Frost) && a.Temperature.SequenceEqual(b.Temperature);
+        && Enumerable.Range(0, a.Ground.Length).All(i => a.LayersAt(i).SequenceEqual(b.LayersAt(i))) && a.Leaves.SequenceEqual(b.Leaves) && a.Under.SequenceEqual(b.Under) && a.Wood.SequenceEqual(b.Wood) && a.Stem.SequenceEqual(b.Stem) && a.Frost.SequenceEqual(b.Frost) && a.Temperature.SequenceEqual(b.Temperature);
 
     [Test]
     public static void ATowerIsSeenFromAfarAndStaysAfterARestart()

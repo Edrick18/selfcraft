@@ -9,14 +9,14 @@ namespace Selfcraft.Core.Server;
 /// Was Spieler bauen, graben und roden, kommt gebündelt ins Fernland: Der Takt liest die Oberfläche veränderter Chunk-Säulen, ein eigener Thread vergleicht sie
 /// mit dem gewachsenen Land und legt das Ergebnis in <see cref="FarBuilt"/> ab, und erst danach erfahren die Spieler, welche Kacheln veraltet sind. Wer unter
 /// der Erde gräbt, ändert an der Oberfläche nichts und löst nichts aus, außer beim ersten Mal: Dann kommen die wenigen Zellen dazu, die das Fernland aus den
-/// Regeln der Erzeugung nicht ganz genau trifft (ein Findling, der Rand einer Krone).
+/// Regeln der Erzeugung nicht ganz genau trifft (ein Findling, ein Höhleneingang).
 /// </summary>
 public sealed partial class GameServer
 {
     /// <summary>So viele Takte sammelt der Server Änderungen, bevor er sie weitergibt (4 Sekunden; nur Tests stellen das um).</summary>
     public int FarBundle { get; set; } = 4 * TicksPerSecond;
 
-    /// <summary>So viele Chunk-Säulen liest ein Takt höchstens (je etwa eine Fünftelmillisekunde), so viele gehen auf einmal in den Vergleich.</summary>
+    /// <summary>So viele Chunk-Säulen liest ein Takt höchstens (je etwa eine Drittelmillisekunde), so viele gehen auf einmal in den Vergleich.</summary>
     private const int FarScansPerTick = 4, FarScansAtOnce = 256;
 
     /// <summary>So lange darf das Beenden auf den letzten Vergleich warten. Was dann fehlt, holt der nächste Besuch der Stelle nach.</summary>

@@ -337,6 +337,7 @@ public static partial class OutfitTests
         g.Server.MoveAnimalForTest(sheep, g.At(9, 0));
         Click(g, LookEast, Aim(9, 0.7));
         g.Until(() => g.Server.HookedForTest().Length == 1, "getroffen, es hängt an der Leine");
+        g.Until(() => g.EventsA.OfType<ClientEvent.SoundPlayed>().Any(s => s.Sound == Sound.SnareSnap && (s.Position - g.At(9, 0)).Length < 6), "die Leine schnappt zu");
         g.Until(() => g.Server.HookedForTest() is [{ } hooked] && (hooked.Position - g.At(0, 0)).Length < 5 || g.Server.HookedForTest().Length == 0, "die Winde zieht");
         g.Until(() => g.Server.HookedForTest().Length == 0 && g.A.Inventory.CountOf(ItemIds.Harpoon) == 1, "die Beute ist da, die Harpune zurück");
         Assert.True(g.Server.CreaturesNearForTest(g.At(0, 0), Outfit.ReelUntil + 1.5).Any(c => c.Kind is EntityKind.Sheep or EntityKind.Carcass), "das Schaf liegt oder steht vor ihr");

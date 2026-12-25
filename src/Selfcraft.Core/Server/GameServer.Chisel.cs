@@ -60,8 +60,10 @@ public sealed partial class GameServer
     /// <summary>Teil 4: Was auf dem Block stand und Halt braucht (Fackel, Pflanze), fällt, wenn die oberste Schicht nicht mehr ganz steht.</summary>
     private void DropUnsupportedAbove(BlockPos pos)
     {
+        LetLean(pos);
         var above = pos.Offset(0, 1, 0);
         var def = BlockRegistry.Get(_world.GetBlock(above));
+        if (SettleGoods(above)) return;
         if (!def.NeedsSupport || Chiseled.Supports(_world, pos)) return;
         if (BlockIds.IsColumnCactus(def.Id)) { DropCactusAbove(pos); return; }
         _world.SetByPlayer(above, BlockIds.Air);
@@ -75,9 +77,11 @@ public sealed partial class GameServer
     }
 
     /// <summary>Für Tests und Probeläufe: an der Stelle einen gemeißelten Block aus <paramref name="material"/> mit dieser Form setzen.</summary>
-    public void SetChiseledForTest(BlockPos pos, ushort material, byte[] bits) => RunOnTick(() =>
+    public void SetChiseledForTest(BlockPos pos, ushort material, byte[] bits) => SetShapedForTest(pos, Chiseled.Of(material), bits);
+
+    /// <summary>Ebenso mit der Kennung des geformten Blocks selbst (angefangener Stamm).</summary>
+    public void SetShapedForTest(BlockPos pos, ushort id, byte[] bits) => RunOnTick(() =>
     {
-        ushort id = Chiseled.Of(material);
         _world.SetByPlayer(pos, id);
         BroadcastBlock(pos, id);
         _world.SetShapeByPlayer(pos, bits);

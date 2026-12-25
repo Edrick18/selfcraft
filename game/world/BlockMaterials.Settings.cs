@@ -13,5 +13,8 @@ public static partial class BlockMaterials
     }
 
     /// <summary>So viele Schritte sucht das Wasser im Bild nach dem, was sich darin spiegelt; 0: nur der Himmel.</summary>
-    public static void SetReflection(int steps) => Liquid.Put("reflect_steps", (float)steps);
+    public static void SetReflection(int steps)
+    {
+        foreach (var water in (System.ReadOnlySpan<ShaderMaterial>)[Liquid, LiquidFading]) water.Put("reflect_steps", (float)steps);
+    }
 }

@@ -151,15 +151,28 @@ public static partial class Models
         FdB(2.4f, 0, 7.0f, 3.8f, 1.2f, 9.0f, FoodParts.Curd),
     ];
 
-    /// <summary>Käse im Tuch: ein rundes Bündel aus Leinen, oben zusammengebunden, mit zwei Zipfeln; das Tuch ist von der Molke gelb gefleckt.</summary>
-    private static List<ModelBox> FoodCheeseCloth()
+    /// <summary>
+    /// Frischer Käse: ein blasser, ganzer Laib, weich an den Kanten und oben leicht gewölbt; das Tuch, in dem er ausgewrungen wurde, hat sich eingedrückt. Lagen von unten
+    /// nach oben, jede aus Streifen hintereinander.
+    /// </summary>
+    private static List<ModelBox> FoodCheeseFresh()
     {
         var l = new List<ModelBox>();
-        FdStack(l, 8, 8, 0, FoodParts.CheeseCloth, -1, -1, (0.9f, 2.4f, 2.4f), (2.0f, 3.9f, 3.9f), (2.6f, 4.4f, 4.2f), (1.2f, 3.4f, 3.2f), (0.8f, 2.0f, 2.0f));
-        l.Add(FdB(6.4f, 7.5f, 6.4f, 9.6f, 8.8f, 9.6f, FoodParts.CheeseCloth));
-        l.Add(FdB(6.0f, 8.0f, 6.0f, 10.0f, 8.8f, 10.0f, FoodParts.Twine)); // die Schnur
-        l.Add(FdR(6.2f, 8.8f, 7.4f, 7.6f, 11.2f, 8.3f, FoodParts.CheeseCloth, 0, 0, 24, 6.9f, 8.8f, 8));
-        l.Add(FdR(8.4f, 8.8f, 7.6f, 9.8f, 10.9f, 8.5f, FoodParts.CheeseCloth, 0, 0, -22, 9.1f, 8.8f, 8));
+        (float Y0, float Y1, float In)[] layers = [(0, 0.7f, 0.5f), (0.7f, 3.4f, 0), (3.4f, 4.2f, 0.6f), (4.2f, 4.7f, 1.7f)];
+        (float Z, float Hx)[] rows = [(4.6f, 2.4f), (3.6f, 3.7f), (2.2f, 4.6f)]; // halbe Tiefe und Breite des Runds, von außen nach innen
+        foreach (var (y0, y1, inset) in layers)
+            for (int i = 0; i < rows.Length; i++)
+            {
+                float outer = rows[i].Z - inset, hx = rows[i].Hx - inset;
+                if (i == rows.Length - 1)
+                {
+                    l.Add(FdB(8 - hx, y0, 8 - outer, 8 + hx, y1, 8 + outer, FoodParts.CheeseFresh));
+                    continue;
+                }
+                float inner = rows[i + 1].Z - inset;
+                l.Add(FdB(8 - hx, y0, 8 - outer, 8 + hx, y1, 8 - inner, FoodParts.CheeseFresh));
+                l.Add(FdB(8 - hx, y0, 8 + inner, 8 + hx, y1, 8 + outer, FoodParts.CheeseFresh));
+            }
         return l;
     }
 

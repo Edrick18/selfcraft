@@ -39,12 +39,14 @@ public static partial class Models
         for (int i = 0; i < 5; i++) ids.Add((ushort)(BlockIds.PumpkinVine0 + i));
         ids.AddRange(PfSeedIds);
         ids.AddRange([ItemIds.OakSeed, ItemIds.CassavaSeeds]);
-        ids.AddRange(Chiseled.Materials.Select(Chiseled.Of));
+        ids.AddRange(Chiseled.Materials.Except(LaidLogs.Blocks).Select(Chiseled.Of));
         ids.AddRange([BlockIds.LooseFlint, BlockIds.LooseStones, BlockIds.LooseCopper, BlockIds.LooseTin, BlockIds.LooseIron, BlockIds.LooseSticks,
             BlockIds.Axle, BlockIds.WaterWheel, BlockIds.Windmill, BlockIds.WindmillLarge, BlockIds.AngledGear, BlockIds.LargeGear,
             Minerals.LooseMalachite, Minerals.LooseLimonite, Minerals.LooseLignite, Minerals.LooseZinc, Minerals.LooseBismuth, Minerals.LooseMagnetite,
             Minerals.LoosePyrite, Minerals.LooseCerussite]);
         ids.AddRange(Rocks.All.Skip(1).Select(Rocks.LooseOf));
+        ids.AddRange(TreeSeedItems.Ids);
+        foreach (var kind in TreeSeeds.Kinds) ids.AddRange(((ushort[])[TreeSeeds.SaplingOf(kind), TreeSeeds.SeedlingOf(kind)]).Where(id => id != 0));
         return ids;
     }
 
@@ -98,6 +100,7 @@ public static partial class Models
             default:
                 if (Rocks.IsLoose(id)) list = PfLooseStones(BlockRegistry.Get(id).TileSide);
                 else if (Chiseled.Is(id)) list = PfChiseled(id);
+                else if (TreeSeeds.Is(id)) list = BuildTreeSprout(id);
                 else if (PfSeedKind(id) is var kind and >= 0) list = PfSeedSack(kind);
                 break;
         }

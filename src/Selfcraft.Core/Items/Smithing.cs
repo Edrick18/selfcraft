@@ -26,18 +26,22 @@ public static class Smithing
     public const double CementMinTemperature = 1000, CementHours = 160;
 
     /// <summary>
-    /// Koksofen (Hochofen-Weg B, Teil 1) wie in Vintage Story (Wiki „Coke“): eine volle Lage Steinkohle (64) wird in 12 Stunden zu
-    /// 12 Koks, also je 16 Kohle 3 Koks. Die Kohle brennt selbst, ein eigener Brennstoff ist nicht nötig. Ab 1000 °C verkokt sie
-    /// (Temperatur vorläufig, Claude).
+    /// Koksofen wie in Vintage Story: In 12 Stunden werden aus Steinkohle drei Viertel Koks, aus Braunkohle die Hälfte, je Lage 4 Kohle. Die Kohle
+    /// brennt selbst, ein eigener Brennstoff ist nicht nötig. Ab 1000 °C verkokt sie (Temperatur vorläufig, Claude).
     /// </summary>
-    public const int CokeCoalPerBatch = 16, CokePerBatch = 3;
+    public const int CokeCoalPerBatch = 4;
+
+    /// <summary>So viel Koks gibt eine Lage (<see cref="CokeCoalPerBatch"/>) dieser Kohle, 0 = wird nicht zu Koks.</summary>
+    public static int CokePerBatch(ushort coal) => coal switch { ItemIds.Coal => 3, ItemIds.Lignite => 2, _ => 0 };
 
     public const double CokeHours = 12, CokeMinTemperature = 1000;
 
     /// <summary>
-    /// Packkohle wie in Vintage Story: 16 Barren liegen in 40 Holzkohle (2,5 je Barren), nach dem Brand sind noch 36 übrig
+    /// Packkohle wie in Vintage Story: 16 Barren liegen in 40 Holzkohle oder Koks (2,5 je Barren), nach dem Brand sind noch 36 übrig
     /// (eine je 4 Barren verbraucht). Aus Eisen wird Blasenstahl.
     /// </summary>
+    public static bool IsCementPack(ushort id) => id is ItemIds.Charcoal or ItemIds.Coke;
+
     public static int CementPackNeeded(int ingots) => (ingots * 5 + 1) / 2;
 
     public static int CementPackUsed(int ingots) => (ingots + 3) / 4;
@@ -213,7 +217,7 @@ public static class ItemCategories
         var def = ItemRegistry.Get(id);
         if (def.Food is not null || Wrapping.Is(id)) return ItemCategory.Food;
         if (def.Tool is not null || def.Armor is not null || def.Shield is not null || def.Part is not null) return ItemCategory.Gear;
-        if (Nutrients.IsFertilizer(id) || Farming.PlantedBy(id) is not null || id is ItemIds.Wheat or BlockIds.Sapling) return ItemCategory.Farming;
+        if (Nutrients.IsFertilizer(id) || Farming.PlantedBy(id) is not null || id == ItemIds.Wheat || TreeSeeds.Is(id)) return ItemCategory.Farming;
         if (ItemRegistry.IsBlockId(id)) return BlockRegistry.Get(id).Material == BlockMaterial.Stone && BlockRegistry.Get(id).MinTier > 1
             ? ItemCategory.Raw : ItemCategory.Building;
         return ItemCategory.Raw;

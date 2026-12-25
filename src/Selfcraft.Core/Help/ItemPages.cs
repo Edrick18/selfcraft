@@ -49,6 +49,7 @@ public static partial class Lexicon
         void Row(string name, string value) => rows.Add($"{name}|{value}");
 
         Row("Stapel", d.MaxStack > 1 ? $"bis {d.MaxStack}" : "nicht stapelbar");
+        if (!d.Key.EndsWith("_liquid")) Row("Im Wasser", WaterWeight.Of(d.Id) switch { WaterBehavior.Floats => "schwimmt", WaterBehavior.Sinks => "geht unter", _ => "sinkt langsam" });
         rows.AddRange(GunRows(d.Id)); // Schusswaffen, ihre Teile und Patronen (Guides.Guns.Making.cs)
         if (d.Food is { } food)
         {
@@ -56,16 +57,17 @@ public static partial class Lexicon
             if (Sandwiches.IsBreadFood(d.Id) || Cooking.IsMeal(d.Id) || d.Id == ItemIds.PieSlice) Row("Sättigung", "je nach Zutaten");
             else
             {
-                Row("Sättigung", $"+{food.Satiety:0}");
+                Row("Sättigung", food.Satiety > 0 ? $"+{food.Satiety:0}" : "roh nicht essbar");
                 if (Drinks.ByCup(d.Id) is not { NoNutrition: true }) Row("Nährstoffgruppe", ItemRegistry.FoodGroupNames[(int)food.Group]);
             }
         }
+        if (Cooking.Toadstools(new ItemStack(d.Id, 1)) > 0) Row("Gift", $"nimmt {StuffItems.AgaricHarm:0.#} Leben in {StuffItems.AgaricSeconds:0} s");
         if (Farming.ShelfLifeDays(d.Id) is var days and > 0 && !Wrapping.Is(d.Id)) Row("Hält sich", $"{days:0.#} Spieltage (kühl gelagert länger)");
         else if (d.Heal is not null) Row("Hält sich", "verdirbt nicht"); // Heilmittel, das sich hält: der Grund steht unter „Beschreibung“ (HealKeeps)
         if (d.Tool is { Kind: not (ToolKind.Mold or ToolKind.Pan) } tool)
         {
-            if (tool.Kind is ToolKind.Pickaxe or ToolKind.Axe or ToolKind.Shovel or ToolKind.Hammer) Row("Stufe", $"{tool.Tier}");
-            if (tool.Kind is ToolKind.Pickaxe or ToolKind.Axe or ToolKind.Shovel or ToolKind.Knife or ToolKind.Scythe && tool.Speed != 1)
+            if (tool.Kind is ToolKind.Pickaxe or ToolKind.Axe or ToolKind.Shovel or ToolKind.Hammer or ToolKind.Saw) Row("Stufe", $"{tool.Tier}");
+            if (tool.Kind is ToolKind.Pickaxe or ToolKind.Axe or ToolKind.Shovel or ToolKind.Knife or ToolKind.Scythe or ToolKind.Saw && tool.Speed != 1)
                 Row("Abbautempo", $"× {tool.Speed:0.##}");
             if (tool.Damage > ItemRegistry.FistDamage) Row("Schaden", $"{tool.Damage:0.##}");
             if (tool.Damage > ItemRegistry.FistDamage && tool.Kind is not (ToolKind.Bow or ToolKind.Crossbow))
@@ -105,7 +107,7 @@ public static partial class Lexicon
             Row("Material", ArmorParts.StuffName(part.Stuff));
             // was auf dem Ständer mindestens darunter stecken muss (ArmorParts.CanPlace)
             if (ArmorParts.OnHelm(part.Spot)) Row("Braucht darunter", "einen Helm");
-            else if (part.Form == ArmorForm.Plate && !ArmorParts.PlateOnPadding(part.Spot)) Row("Braucht darunter", "Polster und Kette");
+            else if (ArmorParts.OverMail(part.Form, part.Spot)) Row("Braucht darunter", "Polster und Kette");
             else if (part.Form != ArmorForm.Padding) Row("Braucht darunter", "Polster");
             if (ArmorParts.PieceProtection(alone, zone) is var guard and > 0) Row("Schutz am ganzen Körper", $"{guard * 100:0.#} %");
             if (part.Form != ArmorForm.Crest) // dasselbe nach Schadensart: jede Bauart hält die drei verschieden aus
@@ -185,7 +187,7 @@ public static partial class Lexicon
         if (id is BlockIds.CampfireLit or BlockIds.CampfireEmbers || Firepits.IsBuild(id) || id == BlockIds.PitFire || Blazes.Is(id)) return BlockIds.Campfire;
         if (id is BlockIds.PitKilnLit or BlockIds.KilnGrass or BlockIds.KilnSticks or BlockIds.GroundStorage) return BlockIds.PitKiln;
         if (id == BlockIds.CharcoalPile || Charring.IsCoal(id)) return ItemIds.Charcoal;
-        if (GroundPiles.Is(id)) return BlockIds.PitKiln; // wie alles Abgestellte
+        if (GroundPiles.IsPlace(id)) return BlockIds.PitKiln; // wie alles Abgestellte
         if (id == BlockIds.CharcoalPitLit || Piles.Is(id)) return BlockIds.FirewoodPile;
 
         if (Soil.IsGrass(id) || Soil.IsFarmland(id)) return Soil.Dirt(Soil.Tier(id));
@@ -216,6 +218,7 @@ public static partial class Lexicon
         if (Farming.CropOf(id) is { } crop)
             return crop == Farming.Wheat ? ItemIds.Wheat : crop == Farming.Flax ? ItemIds.FlaxFibers
                 : crop == Farming.Pumpkin ? ItemIds.Pumpkin : crop.Produce;
+        if (LaidLogs.IsPeeled(id)) return LaidLogs.ItemOf(id);
         if (Trees.IsPlacedLog(id) && Trees.DefOf(id) is { } tree) return tree.Log;
         if (Ores.Of(id) is var (ore, _)) return Ores.Block(ore, OreGrade.Medium);
 
@@ -226,6 +229,9 @@ public static partial class Lexicon
             BlockIds.StillBoiling => BlockIds.Still,
             BlockIds.SkepFull => BlockIds.SkepBees,
             BlockIds.WildHive => ItemIds.Honeycomb,
+            BlockIds.Vine => ItemIds.VineStrand,
+            BlockIds.ResinLog or BlockIds.ResinLogPicked => ItemIds.Resin,
+            BlockIds.CattailCut or BlockIds.CattailCutInWater => ItemIds.CattailRoot,
             BlockIds.GrapeVineRipe => BlockIds.GrapeVine,
             BlockIds.TallGrass or BlockIds.TallGrassCut or BlockIds.SavannaGrass => ItemIds.DryGrass,
             BlockIds.LooseSticks => ItemIds.Stick,
@@ -237,7 +243,9 @@ public static partial class Lexicon
             BlockIds.BogIron => ItemIds.LimoniteChunk,
             BlockIds.Clay => ItemIds.ClayBall,
             BlockIds.RedClay => ItemIds.RedClayBall,
+            BlockIds.Peat or BlockIds.SparsePeat => ItemIds.PeatPiece,
             BlockIds.TreeSeedling or BlockIds.Sapling => ItemIds.OakSeed,
+            _ when TreeSeeds.IsSeedling(id) || TreeSeeds.IsSapling(id) => TreeSeeds.SeedOf(TreeSeeds.KindOf(id)!.Value),
             BlockIds.BranchyLeaves => BlockIds.Leaves,
             BlockIds.GreenBamboo or BlockIds.BrownBamboo => ItemIds.BambooStakes,
             BlockIds.MedCypressLog => ItemIds.Firewood,
@@ -264,9 +272,12 @@ public static partial class Lexicon
         if (id is ItemIds.WaterLiquid or ItemIds.BucketWater or ItemIds.IceBucket or BlockIds.StandingBucket or ItemIds.MilkLiquid or ItemIds.BucketMilk) return ItemIds.Bucket;
         if (id == ItemIds.BucketSlakedLime) return ItemIds.SlakedLime;
         if (id is ItemIds.BrineLiquid or ItemIds.BucketBrine) return ItemIds.Salt; // Lake: zur Seite des Salzes
-        if (id is ItemIds.TanLiquid or ItemIds.BucketTan) return ItemIds.Leather; // Gerbbrühe: zur Seite des Leders
+        if (id is ItemIds.TanLiquid or ItemIds.BucketTan) return ItemIds.Leather; // starke Gerbbrühe: zur Seite des Leders
+        if (id is ItemIds.WeakTan or ItemIds.BucketWeakTan) return ItemIds.TannedHide;
+        if (id is ItemIds.LimeWater or ItemIds.BucketLimeWater) return ItemIds.SoakedHide;
         if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket) return ItemIds.LinenOf(DyeItems.DyeIn(id)); // Färbebad: zur Seite des Leinens
         if ((HealingTinctures.ByLiquid(id) ?? HealingTinctures.ByBucket(id)) is { } brew) return brew.Cup != 0 ? brew.Cup : ItemIds.HealingDraught; // Tinkturen: zur Seite des Bechers (die Honigtinktur zum Heiltrank)
+        if (id is ItemIds.LinseedOil or ItemIds.BucketLinseedOil) return ItemIds.BucketLinseedOil;
         if ((Drinks.ByLiquid(id) ?? Drinks.ByBucket(id)) is not { } drink) return id;
         if (drink.Cup != 0) return drink.Cup;
         return drink.Ferments != 0 && Drinks.ByLiquid(drink.Ferments) is { Cup: not 0 } ripe ? ripe.Cup : ItemIds.Bucket; // Würze, Honig

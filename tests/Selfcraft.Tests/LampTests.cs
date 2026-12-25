@@ -59,7 +59,7 @@ public static class LampTests
         foreach (var kind in Lamps.Kinds)
         {
             var recipes = Recipes.All.Where(r => r.Output.Id == kind.First).ToArray();
-            Assert.Equal(kind.Key == "candle" ? 2 : 1, recipes.Length, $"{kind.Name}: Rezepte (Kerze aus Fett oder Bienenwachs)");
+            Assert.Equal(kind.Key == "candle" ? 0 : 1, recipes.Length, $"{kind.Name}: Rezepte (Kerzen kocht man im Topf)");
             Assert.True(recipes.All(r => r.Inputs.All(ItemRegistry.Exists) && r.Inputs.Length <= 9), $"{kind.Name}: Zutaten");
             Assert.True(kind.Epoch == 0 || recipes[0].Inputs.Contains(Lamps.ByKey("candle").First), $"{kind.Name}: braucht Kerzen");
 

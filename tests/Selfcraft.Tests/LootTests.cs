@@ -112,6 +112,9 @@ public static class LootTests
             "Eisenzeit: alte Fackelhalter in beiden Truhen");
         Assert.True(Loot.ItemsOf(Epoch.Mechanics, false).Contains(ItemIds.CastIronGear) && Loot.ItemsOf(Epoch.Mechanics, false).Contains(BlockIds.Axle), "Mechanik: Zahnräder und Achsen");
         Assert.True(Loot.ItemsOf(Epoch.Industry, false).Contains(ItemIds.Coke) && Loot.ItemsOf(Epoch.Industry, false).Contains(Metals.Ingot(Metal.Steel)), "Industrie: Koks und Stahl");
+        // ein Bund Ringe sind zwei Barren: nie mehr als zwei auf einmal
+        foreach (var epoch in Epochs)
+            Assert.True(Loot.Table(epoch, true).Concat(Loot.Table(epoch, false)).Where(e => ArmorParts.IsChainRings(e.Item)).All(e => e.Max <= 2), $"{epoch}: höchstens zwei Bund Ringe");
         // nur die Eisenzeit hat die alten Fackelhalter
         foreach (var epoch in Epochs.Where(e => e != Epoch.Iron))
             Assert.True(!Loot.ItemsOf(epoch, true).Contains(TorchHolders.Old.First), $"{epoch}: Fackelhalter nur aus der Eisenzeit");

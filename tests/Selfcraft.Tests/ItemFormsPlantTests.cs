@@ -156,8 +156,8 @@ public static class ItemFormsPlantTests
         for (int i = 0; i < BlockIds.FlowerKinds; i++) Assert.True(ids.Contains((ushort)(BlockIds.Flower0 + i)), $"Blume {i}");
         foreach (var d in BlockRegistry.All)
         {
-            // der Konstruktionsblock lässt sich meißeln, ist aber kein gemeißeltes Stück: seine Form ist der Rahmen
-            if (BlockIds.IsMushroom(d.Id) || BlockIds.IsCrystal(d.Id) || Pumpkins.IsVine(d.Id) || Chiseled.Is(d.Id) && d.Id != BlockIds.Construct || BlockRegistry.IsLoose(d.Id))
+            // der Konstruktionsblock lässt sich meißeln, ist aber kein gemeißeltes Stück: seine Form ist der Rahmen. Liegende Stämme gibt es nur in der Welt
+            if (BlockIds.IsMushroom(d.Id) || BlockIds.IsCrystal(d.Id) || Pumpkins.IsVine(d.Id) || Chiseled.Is(d.Id) && d.Id != BlockIds.Construct && LaidLogs.LogOf(d.Id) == 0 || BlockRegistry.IsLoose(d.Id))
                 Assert.True(ids.Contains(d.Id), $"{d.Name}: mit Form");
         }
         foreach (ushort id in new[] { BlockIds.Fern, BlockIds.Shrub, BlockIds.BigLeaf, BlockIds.Bromeliad, BlockIds.Vine, BlockIds.TallGrass, BlockIds.TallGrassCut,
@@ -165,7 +165,7 @@ public static class ItemFormsPlantTests
                      BlockIds.Axle, BlockIds.WaterWheel, BlockIds.Windmill, BlockIds.WindmillLarge, BlockIds.AngledGear, BlockIds.LargeGear })
             Assert.True(ids.Contains(id), $"{Name(id)}: mit Form");
         // alle gemeißelten Stücke: 18 im ersten Bereich und 16 im zweiten
-        Assert.Equal(Chiseled.Materials.Length, Ids.Count(Chiseled.Is), "ein gemeißeltes Stück je Material");
+        Assert.Equal(Chiseled.Materials.Length - LaidLogs.Blocks.Length, Ids.Count(Chiseled.Is), "ein gemeißeltes Stück je Material");
     }
 
     [Test]

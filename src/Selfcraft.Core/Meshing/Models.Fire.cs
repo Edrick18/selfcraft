@@ -16,7 +16,7 @@ public static partial class Models
         if (stage > 0) return PileLayers(stage);
         return id switch
         {
-            BlockIds.GroundStorage => [],
+            _ when GroundPiles.IsPlace(id) => [], // was darin liegt, zeichnet das Spiel
             BlockIds.KilnGrass => KilnGrass,
             BlockIds.KilnSticks => [.. KilnGrass, .. KilnSticks],
             BlockIds.PitKiln => [.. KilnGrass, .. KilnSticks, .. KilnWood(lit: false)],
@@ -220,8 +220,8 @@ public static partial class Models
         for (int i = 0; i < items.Count && i < ContainerRules.GroundSlots; i++)
         {
             var it = items[i];
-            if (it.IsEmpty || GroundPiles.LiesDown(it.Id)) continue;
-            if (FireRules.GroundLayout(it.Id).Spots == 1)
+            if (it.IsEmpty || GroundPiles.LiesDown(it.Id) && (floor == 0 || FireRules.KilnBatch(it.Id) == 0 && FireRules.GroundLayout(it.Id).Spots == 0)) continue;
+            if (FireRules.GroundLayout(it.Id).Spots == 1 || FireRules.KilnBatch(it.Id) > 0)
             {
                 Place(list, Large(it), 8, floor, 8, 1);
                 continue;

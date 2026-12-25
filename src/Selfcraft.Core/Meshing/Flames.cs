@@ -148,7 +148,7 @@ public static class Flames
     /// zur Kiste; null, wenn nichts brennt oder kein Dach darüber liegt.
     /// </summary>
     public static FireSpot? CementationSmoke(System.Func<BlockPos, ushort> block, BlockPos chest) =>
-        block(chest) == BlockIds.CementationFurnaceLit && block(chest.Offset(0, 1, 0)) == BlockIds.BrickWall
+        block(chest) == BlockIds.CementationFurnaceLit && block(chest.Offset(0, 1, 0)) == BlockIds.FireBrickWall
             && block(chest.Offset(0, 2, 0)) == BlockIds.Air
             ? new FireSpot(FireLook.Smoke, 8, 42, 8, 4, 0, true)
             : null;

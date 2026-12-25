@@ -57,20 +57,22 @@ public static class FarMesherTests
         return tile.Water[i] > 0 && (FarMesher.Grain(tile.Key.Cell) > 1 ? depth + 1 & ~1 : depth) >= FarMesher.SeaFloor;
     }
 
-    /// <summary>Oberkante der Zelle nach dem Netz (Deckel), −1 ohne; doppelte Deckel sind ein Fehler.</summary>
+    /// <summary>Oberkante der Zelle nach dem Netz (höchster Deckel, ohne die schmalen auf Stämmen), −1 ohne; zwei Deckel auf derselben Höhe sind ein Fehler.</summary>
     private static float[] Tops(List<Quad> quads, int cell)
     {
         var tops = new float[N * N];
         Array.Fill(tops, -1);
-        foreach (var q in quads.Where(q => q.F == 0))
+        foreach (var q in quads.Where(q => q.F == 0 && !IsStump(q, cell)).OrderByDescending(q => q.Y1))
             for (int z = (int)q.Z0 / cell; z < (int)q.Z1 / cell; z++)
             for (int x = (int)q.X0 / cell; x < (int)q.X1 / cell; x++)
             {
-                Assert.True(tops[z * N + x] < 0, $"Zelle {x}, {z} hat nur einen Deckel");
-                tops[z * N + x] = q.Y1;
+                Assert.True(tops[z * N + x] != q.Y1, $"Zelle {x}, {z} hat nur einen Deckel");
+                tops[z * N + x] = Math.Max(tops[z * N + x], q.Y1);
             }
         return tops;
     }
+
+    private static bool IsStump(Quad q, int cell) => q.X1 - q.X0 < cell - 0.5f || cell == 2 && (q.X0 % 2 != 0 || q.Z0 % 2 != 0);
 
     /// <summary>
     /// Ist jede Stufe zwischen zwei Zellen zu? <paramref name="tops"/> sind die Deckel, am Rand reicht die Seite unter das Nachbarland.
@@ -93,6 +95,7 @@ public static class FarMesherTests
             float to = edge || tops[nz * N + nx] < 0 && !deep ? Math.Max(0, Math.Min(top, tile.Ground[n] + 1) - cell + Play(cell)) : tops[nz * N + nx] < 0 ? tile.Water[n] + 1 - FarMesher.SeaFloor : tops[nz * N + nx];
             int i = FarTile.At(x, z);
             if (tile.Water[i] > 0 && tile.Crown[i] > 0) to = Math.Max(to, tile.Water[i]); // Äste überm Ufer reichen bis ins Wasser
+            if (tile.Under[i] > 0 || tile.Under[n] > 0) continue; // Luft unter der Krone: EveryFaceBetweenLandAndAirIsThere
             // Von oben nach unten lückenlos: Boden und Krone sind zwei Bänder übereinander
             foreach (var (low, high) in sides[(f, x, z)].OrderByDescending(s => s.Y1))
                 if (high >= top - 0.001f) top = Math.Min(top, low);
@@ -145,6 +148,12 @@ public static class FarMesherTests
                 bool crown = tile.Crown[i] > 0 && (water == 0 || land + tile.Crown[i] > water + play);
                 if (!crown && Deep(tile, i)) Assert.Equal(-1f, top, $"{near}, Zelle {x}, {z}: kein Grund im Tiefen");
                 else Assert.True(top >= 0 && (Math.Abs(top - land - tile.Crown[i]) <= (tile.Crown[i] > 0 ? play : grain) || water > 0 && Math.Abs(top - land) <= grain), $"{near}, Zelle {x}, {z}: Deckel auf {top} statt {land} + {tile.Crown[i]}");
+                if (tile.Wood[i] > 0 && tile.Crown[i] == 0 && land + tile.Under[i] > Math.Max(land, water))
+                {
+                    // Ein Stamm am Rand seiner Krone endet, wo die Kachel es sagt, an seiner Stelle in der Zelle
+                    var (sx, sz, end) = (x * near.Cell + (tile.Stem[i] & 7), z * near.Cell + (tile.Stem[i] >> 3 & 7), land + tile.Under[i]);
+                    Assert.True(quads.Any(q => q.F == 0 && q.Y1 == end && Math.Abs(q.X0 - sx) < 0.2f && Math.Abs(q.Z0 - sz) < 0.2f), $"{near}, Zelle {x}, {z}: kein Stamm bis {end}");
+                }
                 bool shore = x is > 0 and < N - 1 && z is > 0 and < N - 1 && water == 0 && new[] { i - 1, i + 1, i - FarLand.Side, i + FarLand.Side }.Any(n => tile.Water[n] > 0 && land > tile.Water[n] && top <= tile.Water[n]);
                 Assert.True(!shore, $"{near}, Zelle {x}, {z}: Das Ufer liegt über dem Wasser");
             }
@@ -218,7 +227,7 @@ public static class FarMesherTests
     [Test]
     public static void FirnIsWhiteOnItsSideToo()
     {
-        // Ein Hang, der je Zelle um zwei Blöcke steigt, dann eine Wand
+        // Ein Hang, der je Zelle um einen Block steigt, dann eine Wand
         var tile = Made((x, _) => x < 32 ? 120 + x : 190, BlockIds.Stone, level: 0);
         int cell = tile.Key.Cell;
         var today = new ushort[FarLand.Side * FarLand.Side];
@@ -227,7 +236,9 @@ public static class FarMesherTests
             Array.Fill(today, snow);
             var sides = Quads(FarMesher.Build(tile, null, today).Opaque, cell).Where(q => q.F == 3 && q.X0 > 0).ToList();
             int white = BlockRegistry.Get(BlockIds.Firn).TileSide;
-            Assert.True(sides.Where(q => q.X0 < 32 * cell).All(q => q.Tile == white == (snow == BlockIds.Firn)), "Stufen im Hang: Firn hat eine weiße Seite, eine Schneeschicht keine");
+            var slope = sides.Where(q => q.X0 < 32 * cell).ToList();
+            double share = slope.Where(q => q.Tile == white).Sum(q => (q.Y1 - q.Y0) * (q.Z1 - q.Z0)) / slope.Sum(q => (q.Y1 - q.Y0) * (q.Z1 - q.Z0));
+            Assert.True(snow == BlockIds.Firn ? share is > 0.75 and < 0.95 : share == 0, $"flache Stufen im Hang: Firn hat meist eine weiße Seite, hier und da schaut Fels heraus; eine Schneeschicht hat keine: {share:0.00}");
             Assert.True(sides.Where(q => q.X0 == 32 * cell).All(q => q.Tile != white), "die Wand bleibt Fels");
         }
     }
@@ -254,6 +265,107 @@ public static class FarMesherTests
         Array.Fill(today, BlockIds.SnowLayer);
         var quads = Quads(FarMesher.Build(land, null, today).Opaque, 4);
         Assert.True(quads.Where(q => q.F == 0).All(q => q.Tile == BlockRegistry.TileSnow && q.Y1 == 131) && quads.Where(q => q.F > 0 && q.Y1 == 131).All(q => ChunkMesher.LeafTiles[q.Tile]), "Schnee auf dem Laub");
+    }
+
+    /// <summary>
+    /// Säule für Säule nachgerechnet: Wo Festes an Luft grenzt, ist eine Fläche, nach allen sechs Seiten, und sonst nirgends. Mit Bäumen, deren Kronen über dem
+    /// Boden, über Wasser, über Felskanten und ineinander hängen, und mit Wänden aus mehreren Schichten: Jede Höhe zeigt den Block ihrer Schicht.
+    /// </summary>
+    [Test]
+    public static void EveryFaceBetweenLandAndAirIsThere()
+    {
+        for (int seed = 0; seed < 6; seed++)
+        {
+            double Roll(int x, int z, int what) => Hashing.Unit(seed + 77, x, what, z);
+            // Gelände in Stufen von zwei Blöcken: Darauf runden Kronen in Zellen von zwei Blöcken nicht
+            var tile = Made((x, z) => WorldConstants.SeaLevel + 2 * (int)(Roll(x >> 2, z >> 2, 0) * 8) + (Roll(x >> 3, z >> 3, 1) < 0.2 ? 24 : 0), BlockIds.Stone, level: 0);
+            ushort[] kinds = [BlockIds.BirchLog, BlockIds.BrickWall, BlockIds.Log]; // ohne wechselnde Kacheln
+            for (int cz = -1; cz <= N; cz++)
+            for (int cx = -1; cx <= N; cx++)
+            {
+                int i = FarTile.At(cx, cz);
+                if (Roll(cx >> 1, cz >> 1, 5) < 0.6)
+                {
+                    var layers = new List<FarLayer>();
+                    for (int low = tile.Ground[i] - (int)(Roll(cx, cz, 6) * 4), k = 0; k < 4; low -= 1 + (int)(Roll(cx, cz, 7 + k++) * 9)) layers.Add(new(kinds[k % 3], (byte)low));
+                    tile.SetLayers(i, layers.ToArray());
+                    if (Roll(cx >> 1, cz >> 1, 12) < 0.3) tile.Top[i] = BlockIds.Firn;
+                }
+                if (Roll(cx >> 1, cz >> 1, 2) < 0.5) continue;
+                tile.Under[i] = (byte)(2 * (int)(Roll(cx, cz, 3) * 8));
+                tile.Crown[i] = (byte)(tile.Under[i] + 2 + 2 * (int)(Roll(cx, cz, 4) * 4));
+                tile.Leaves[i] = BlockIds.Leaves;
+            }
+            var quads = Quads(FarMesher.Build(tile).Opaque, 2);
+            var there = new Dictionary<(int F, int X, int Z, int Y), int>();
+            foreach (var q in quads)
+            {
+                int plane = q.F < 2 ? (int)q.Y0 : 0;
+                for (int z = (int)q.Z0 / 2; z < Math.Max((int)q.Z1 / 2, (int)q.Z0 / 2 + 1); z++)
+                for (int x = (int)q.X0 / 2; x < Math.Max((int)q.X1 / 2, (int)q.X0 / 2 + 1); x++)
+                    if (q.F < 2) Assert.True(there.TryAdd((q.F, x, z, plane), q.Tile), $"Deckel doppelt bei {x}, {z}, {plane}");
+                    else
+                        for (int y = (int)q.Y0; y < q.Y1; y++) Assert.True(there.TryAdd((q.F, x - (q.F == 2 ? 1 : 0), z - (q.F == 4 ? 1 : 0), y), q.Tile), $"Seite {q.F} doppelt bei {x}, {z}, {y}");
+            }
+            bool Solid(int x, int z, int y)
+            {
+                int i = FarTile.At(x, z), land = tile.Ground[i] + 1;
+                return y < land || tile.Crown[i] > 0 && y >= land + tile.Under[i] && y < land + tile.Crown[i];
+            }
+            for (int z = 0; z < N; z++)
+            for (int x = 0; x < N; x++)
+            for (int y = 100; y < 180; y++)
+            {
+                bool solid = Solid(x, z, y);
+                Assert.Equal(solid && !Solid(x, z, y + 1), there.ContainsKey((0, x, z, y + 1)), $"{seed}: Deckel bei {x}, {z}, {y + 1}");
+                Assert.Equal(solid && !Solid(x, z, y - 1), there.ContainsKey((1, x, z, y)), $"{seed}: Unterseite bei {x}, {z}, {y}");
+                foreach (var (f, dx, dz) in new[] { (2, 1, 0), (3, -1, 0), (4, 0, 1), (5, 0, -1) })
+                {
+                    if (x + dx is < 0 or >= N || z + dz is < 0 or >= N) continue; // am Rand der Kachel reichen Schürzen hinunter
+                    bool face = there.TryGetValue((f, x, z, y), out int shown);
+                    Assert.Equal(solid && !Solid(x + dx, z + dz, y), face, $"{seed}: Seite {f} bei {x}, {z}, {y}");
+                    var layers = tile.LayersAt(FarTile.At(x, z));
+                    if (!face || y > tile.Ground[FarTile.At(x, z)] || layers.Length == 0) continue;
+                    ushort block = layers[^1].Block;
+                    for (int k = layers.Length - 1; k >= 0 && y >= layers[k].Low; k--) block = layers[k].Block;
+                    // Firn deckt die obersten zwei Blöcke, manche flache Stufe ganz
+                    var firn = BlockRegistry.Get(BlockIds.Firn);
+                    if (tile.Top[FarTile.At(x, z)] == firn.Id && (y > tile.Ground[FarTile.At(x, z)] - 2 || tile.Ground[FarTile.At(x, z)] - tile.Ground[FarTile.At(x + dx, z + dz)] < 4 && shown == firn.TileSide)) block = firn.Id;
+                    Assert.Equal(BlockRegistry.Get(block).TileSide, shown, $"{seed}: Schicht auf Seite {f} bei {x}, {z}, {y}");
+                }
+            }
+        }
+    }
+
+    [Test]
+    public static void TrunksStandWhereTheTileSaysAndEndAtTheCrown()
+    {
+        var tile = Made((_, _) => 120, BlockIds.Sand, level: 0);
+        void Tree(int cx, int cz, int under, int crown, int stem)
+        {
+            int i = FarTile.At(cx, cz);
+            (tile.Under[i], tile.Crown[i], tile.Leaves[i], tile.Wood[i], tile.Stem[i]) = ((byte)under, (byte)crown, crown > 0 ? BlockIds.Leaves : (ushort)0, BlockIds.Log, (byte)stem);
+        }
+        Tree(10, 10, 6, 12, 1 + 8 * 1);  // in der Südostecke seiner Zelle
+        Tree(20, 10, 6, 12, 64);         // zwei Blöcke dick
+        Tree(30, 10, 5, 0, 0);           // am Rand einer Krone: nur der Stamm
+        Tree(40, 10, 0, 12, 0);          // Krone bis zum Boden: kein Stamm zu sehen
+        int bark = BlockRegistry.Get(BlockIds.Log).TileSide;
+        var trunks = Quads(FarMesher.Build(tile).Opaque, 1).Where(q => q.Tile == bark && q.F >= 2).ToList();
+        Assert.Equal(12, trunks.Count, "drei Stämme mit je vier Seiten");
+        // Quer steht jede Fläche um den Überstand gegen Nähte vor, in der Höhe gar nicht
+        const float lap = ChunkMesher.HorizonLap * 2 + 0.001f;
+        Assert.True(trunks.Where(q => q.X0 is >= 20 and < 30).All(q => q.X0 >= 21 - lap && q.X1 <= 22 + lap && q.Z0 >= 21 - lap && q.Z1 <= 22 + lap && q.Y0 == 121 && q.Y1 == 127), "der erste reicht vom Boden bis zur Krone");
+        Assert.True(MathF.Abs(trunks.Where(q => q.X0 is >= 39 and < 50).Max(q => q.X1 - q.X0) - 2) <= 2 * lap, "der zweite ist zwei Blöcke dick");
+        Assert.True(trunks.Where(q => q.X0 >= 59).All(q => q.X0 < 70 && q.Y0 == 121 && q.Y1 == 126), "der dritte endet, wo die Kachel es sagt");
+        // Unter einem breiten Dach ist es in der Mitte dunkler als davor
+        for (int z = 40; z < 51; z++)
+        for (int x = 40; x < 51; x++) Tree(x, z, 6, 12, 0);
+        var mesh = FarMesher.Build(tile).Opaque;
+        float Sky(float x, float z) => Enumerable.Range(0, mesh.VertexCount / 4).Where(v => mesh.Positions[v * 12 + 1] == 121 && mesh.Positions[v * 12 + 4] == 121 && mesh.Positions[v * 12 + 7] == 121
+            && Enumerable.Range(0, 4).Min(c => mesh.Positions[(v * 4 + c) * 3]) <= x && Enumerable.Range(0, 4).Max(c => mesh.Positions[(v * 4 + c) * 3]) >= x
+            && Enumerable.Range(0, 4).Min(c => mesh.Positions[(v * 4 + c) * 3 + 2]) <= z && Enumerable.Range(0, 4).Max(c => mesh.Positions[(v * 4 + c) * 3 + 2]) >= z).Min(v => mesh.SkyLight[v * 4]);
+        Assert.True(Sky(91, 91) is > 0.6f and < 0.85f && Sky(5, 5) > 0.95f, $"Schatten unter der Krone: {Sky(91, 91)} gegen {Sky(5, 5)}");
     }
 
     [Test]

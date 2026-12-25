@@ -52,6 +52,34 @@ public static class LightTests
         }
     }
 
+    /// <summary>
+    /// Was auf Regalen und am Boden liegt, nimmt sein Licht aus dem Ausschnitt, mit dem der Chunk gebaut wurde (DisplayRenderer), statt es je Stelle auszurechnen:
+    /// Beides muss überall dasselbe sein, auch am Rand des Chunks und mit Lampen im Nachbarn.
+    /// </summary>
+    [Test]
+    public static void TheLightOfAChunkFitsEveryPlaceInIt()
+    {
+        var map = Floor();
+        for (int x = -6; x <= 40; x++)
+        for (int z = -6; z <= 40; z++)
+            if ((x + z) % 11 != 0) map.SetBlock(new BlockPos(x, 105, z), BlockIds.Stone); // löchriges Dach
+        foreach (var (x, z) in ((int X, int Z)[])[(-3, 4), (10, 10), (31, 20), (34, 30)]) map.SetBlock(new BlockPos(x, 101, z), BlockIds.Torch);
+        for (int x = 2; x < 30; x += 3) map.SetBlock(new BlockPos(x, 101, 15), (ushort)(GroundPiles.From + 7));
+        var chunk = new BlockPos(0, 101, 0).Chunk;
+        var built = Core.Meshing.ChunkMesher.Build(map, chunk).Light!;
+        const int m = LightRegion.Margin, size = WorldConstants.ChunkSize + 2 * m;
+        var asked = LightRegion.Compute(map, chunk.Origin.X - m, chunk.Origin.Y - m, chunk.Origin.Z - m, size, size, size);
+        for (int x = 0; x < 32; x += x is 0 or 30 ? 1 : 5)
+        for (int z = 0; z < 32; z += z is 0 or 30 ? 1 : 5)
+        for (int y = 101; y <= 106; y += 2)
+        {
+            if (BlockRegistry.IsOpaque(map.GetBlock(x, y, z))) continue;
+            var alone = LightRegion.At(map, x, y, z);
+            Assert.Equal(alone, (built.SkyAt(x, y, z), built.BlockLightAt(x, y, z)), $"mit dem Netz bei {x}, {y}, {z}");
+            Assert.Equal(alone, (asked.SkyAt(x, y, z), asked.BlockLightAt(x, y, z)), $"nebenher bei {x}, {y}, {z}");
+        }
+    }
+
     [Test]
     public static void SkyLightUnderOpenSkyAndRoof()
     {

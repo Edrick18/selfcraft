@@ -282,7 +282,7 @@ public sealed partial class GameServer
             b.Position = to with { Y = top };
             b.Velocity = Vec3d.Zero;
             SetPhase(l, FishingPhase.Waiting);
-            EmitSound(Sound.BobberPlop, b.Position, pitch: l.Rig == AnglingRig.Ground ? 0.75f : 1);
+            EmitSound(Sound.BobberPlop, b.Position, pitch: l.Rig == AnglingRig.Ground ? 0.82f : 1);
         }
         else if ((_tickCount - l.Since) * Dt > BobberFlightSeconds) Return(l);
     }

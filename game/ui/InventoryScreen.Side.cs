@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.World;
@@ -11,13 +12,13 @@ namespace Selfcraft.Game.Ui;
 
 /// <summary>
 /// Nebenfenster: weitere offene Behälter neben dem Inventar, jeder in einem eigenen kleinen Fenster, das man am Titelbrett verschiebt. Jede Art Behälter
-/// merkt sich ihren Platz. Auch das große Fenster lässt sich verschieben; solange das niemand getan hat, macht es links Platz. Die Gegenstandsliste
-/// weicht, solange etwas daneben offen ist: Sonst lägen zwei Truhen schon auf dem Gepäck.
+/// merkt sich ihren Platz. Auch das große Fenster lässt sich verschieben. Was niemand verschoben hat, sucht sich eine freie Stelle
+/// (<see cref="WindowSpots"/>), damit weder Gepäck noch Rüstung und Figur verdeckt sind. Die Gegenstandsliste weicht, solange etwas daneben offen ist.
 /// </summary>
 public partial class InventoryScreen
 {
     private const string MainWindow = "inventory";
-    private const float SideGap = 8, SideFrame = 36; // Abstand der Fenster; Rahmen eines Nebenfensters links und rechts zusammen
+    private const float SideGap = WindowSpots.Gap;
 
     private sealed class SideView
     {
@@ -26,13 +27,20 @@ public partial class InventoryScreen
         public required Label Info;
         public readonly List<SlotView> Slots = [];
         public ContainerMsg? Shown;
-        public bool Placed; // hat seinen Platz, seit es offen ist
+        public (float X, float Y)? Share; // vom Spieler gewählter Platz (Anteil des freien Bilds)
+        public bool Wish;                 // er stammt vom letzten Mal: gilt nur, wenn dort nichts steht
+        public bool Placed;               // hat seinen Platz, seit es offen ist
+        public (int Columns, Vector2 Size)[] Sizes = []; // je Spaltenzahl die Größe, breiteste zuerst; leer: noch nicht gemessen
+        public int SizeAt;
     }
 
     private readonly SideView[] _sides = new SideView[SideWindows.Max];
     private Control _center = null!; // hält den großen Rahmen in der Mitte des freien Platzes; seine Lage ist die Verschiebung
     private Vector2? _mainShare;     // vom Spieler gewählt (Anteil des freien Platzes), sonst in der Mitte
-    private Vector2 _placedIn;       // Bildgröße, für die die Nebenfenster hingestellt sind
+    private bool _rearrange;         // ein Fenster ist dazugekommen, weg oder anders groß
+    private (Vector2 View, Vector2 Need) _placedFor; // Maße, für die alles hingestellt ist
+    private float _shrink = 1;       // so klein werden alle Fenster zusammen, damit sie nebeneinander passen
+    private Vector2 _mainSpot;       // linke obere Ecke des großen Fensters, solange etwas daneben offen ist
 
     private void BuildSides()
     {
@@ -45,7 +53,7 @@ public partial class InventoryScreen
             int n = i;
             var window = new FloatingWindow { Visible = false };
             host.AddChild(window);
-            var info = new Label { Visible = false };
+            var info = new Label { Visible = false, ClipText = true }; // macht das Fenster nicht breiter, bricht stattdessen um (InfoLines)
             info.AddThemeFontSizeOverride("font_size", 15);
             info.AddThemeColorOverride("font_color", UiTheme.Gold);
             window.Body.AddChild(info);
@@ -54,7 +62,12 @@ public partial class InventoryScreen
             grid.AddThemeConstantOverride("v_separation", 4);
             window.Body.AddChild(grid);
             window.Closed = () => _client.CloseSide(n);
-            window.Moved = share => { if (_sides[n].Shown is { } c) GameSettings.PlaceWindow(c.Kind.ToString(), share); };
+            window.Moved = share =>
+            {
+                if (_sides[n].Shown is not { } c) return;
+                StayWhereMoved(_sides[n]);
+                GameSettings.PlaceWindow(c.Kind.ToString(), share);
+            };
             window.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true }) window.MoveToFront(); };
             _sides[i] = new SideView { Window = window, Grid = grid, Info = info };
         }
@@ -82,13 +95,19 @@ public partial class InventoryScreen
             v.Window.Visible = c is not null;
             if (c is null)
             {
-                (v.Shown, v.Placed) = (null, false);
+                if (v.Shown is not null) _rearrange = true;
+                (v.Shown, v.Placed, v.Share) = (null, false, null);
                 continue;
             }
             if (v.Shown is not { } was || was.Kind != c.Kind || was.Pos != c.Pos || was.Slots.Length != c.Slots.Length || was.Label != c.Label) FillSide(i, v, c);
+            if (v.Shown?.Info != c.Info)
+            {
+                if (Array.Exists(v.Sizes, s => InfoLines(v, c.Info, s.Columns).Count('\n') != InfoLines(v, v.Shown?.Info ?? "", s.Columns).Count('\n')) || v.Info.Visible != c.Info.Length > 0)
+                    v.Sizes = []; // eine Zeile mehr oder weniger: neu messen
+                v.Info.Text = InfoLines(v, c.Info, v.Grid.Columns);
+                v.Info.Visible = c.Info.Length > 0;
+            }
             v.Shown = c;
-            v.Info.Text = c.Info;
-            v.Info.Visible = c.Info.Length > 0;
             var use = Bags.All.FirstOrDefault(b => b.Container == c.Kind)?.Use ?? BagUse.Any;
             for (int n = 0; n < v.Slots.Count; n++)
             {
@@ -103,7 +122,9 @@ public partial class InventoryScreen
         _drag.RemoveAll(v.Slots.Contains);
         foreach (var child in v.Grid.GetChildren()) { v.Grid.RemoveChild(child); child.QueueFree(); }
         v.Slots.Clear();
-        v.Placed = false;
+        if (v.Shown is not { } was || was.Kind != c.Kind || was.Pos != c.Pos) // ein anderer Behälter: dorthin, wo diese Art zuletzt stand
+            (v.Share, v.Wish) = (GameSettings.WindowPlace(c.Kind.ToString()) is { } share ? (share.X, share.Y) : null, true);
+        (v.Placed, v.Sizes) = (false, []);
         for (int i = 0; i < c.Slots.Length; i++) v.Slots.Add(MakeSlot(v.Grid, SideWindows.Area(side), i));
         var (title, block) = TitleOf(c);
         v.Window.SetTitle(title, block == 0 ? null : BlockMaterials.Icon(block));
@@ -131,15 +152,33 @@ public partial class InventoryScreen
     /// <summary>So viel Breite gehört rechts der Gegenstandsliste.</summary>
     private float ListRoom => _listPanel.Visible ? ListWidth + ListGap : 0;
 
-    /// <summary>Spalten eines Nebenfensters: so breit, wie neben dem großen Fenster Platz ist, aber nie schmaler als vier.</summary>
-    private int ColumnsFor(int slots)
+    /// <summary>Die Zeile über den Feldern, an den Punkten umgebrochen, wenn sie bei so vielen Spalten nicht in eine passt.</summary>
+    private static string InfoLines(SideView v, string info, int columns)
     {
-        int columns = slots <= 4 ? Math.Max(1, slots) : slots <= 16 ? 4 : slots <= 24 ? 6 : 8;
-        float free = _root.Size.X - _frame.GetGlobalRect().Size.X - 3 * SideGap - SideFrame;
-        return Math.Min(columns, Math.Max(4, (int)((free + 4) / (SlotSize + 4))));
+        float wide = v.Info.GetThemeFont("font").GetStringSize(info, HorizontalAlignment.Left, -1, v.Info.GetThemeFontSize("font_size")).X;
+        return wide <= columns * (SlotSize + 4) - 4 ? info : info.Replace(" · ", "\n");
     }
 
-    /// <summary>Neue Fenster hinstellen und alle im Bild halten.</summary>
+    private static void SetColumns(SideView v, int columns)
+    {
+        v.Grid.Columns = columns;
+        v.Info.Text = InfoLines(v, v.Shown?.Info ?? "", columns);
+    }
+
+    /// <summary>Wie groß das Fenster mit so breitem und mit schmalerem Raster ist, bis hinunter zu vier Spalten.</summary>
+    private static void Measure(SideView v)
+    {
+        int slots = v.Slots.Count, most = slots <= 4 ? Math.Max(1, slots) : slots <= 16 ? 4 : slots <= 24 ? 6 : 8;
+        v.Sizes = [.. Enumerable.Range(0, Math.Max(1, most - 3)).Select(less =>
+        {
+            SetColumns(v, most - less);
+            return (most - less, v.Window.GetCombinedMinimumSize());
+        })];
+        v.SizeAt = Math.Min(v.SizeAt, v.Sizes.Length - 1);
+        SetColumns(v, v.Sizes[v.SizeAt].Columns);
+    }
+
+    /// <summary>Allen offenen Fenstern ihren Platz geben, sobald sich etwas geändert hat; beim Ziehen mit der Maus weicht nichts aus.</summary>
     private void PlaceSides()
     {
         bool alone = !Array.Exists(_sides, v => v.Window.Visible);
@@ -148,68 +187,56 @@ public partial class InventoryScreen
             _listPanel.Visible = alone;
             (_center.OffsetLeft, _center.OffsetRight) = (0, -ListRoom - 8);
         }
-        bool anew = _placedIn != _root.Size;
-        _placedIn = _root.Size;
-        foreach (var v in _sides)
+        if (alone)
         {
-            int columns = ColumnsFor(v.Slots.Count);
-            if (!v.Window.Visible || v.Grid.Columns == columns) continue;
-            v.Grid.Columns = columns;
-            anew = true;
+            (_shrink, _rearrange) = (1, false);
+            return;
         }
-        if (anew) foreach (var v in _sides) v.Placed = false; // andere Maße: alle neu hinstellen
         foreach (var v in _sides)
         {
-            if (!v.Window.Visible) continue;
-            v.Window.Size = v.Window.GetCombinedMinimumSize();
-            if (!v.Placed) Place(v);
+            if (!v.Window.Visible || v.Sizes.Length > 0) continue;
+            Measure(v);
+            _rearrange = true;
+        }
+        var now = (_root.Size, _frame.GetCombinedMinimumSize());
+        if (!_rearrange && now == _placedFor) return;
+        bool resized = _placedFor.View != _root.Size;
+        (_rearrange, _placedFor) = (false, now);
+        Arrange(resized);
+    }
+
+    private void Arrange(bool resized)
+    {
+        var (view, need) = _placedFor;
+        SideView[] open = [.. _sides.Where(v => v.Window.Visible)];
+        SideWindow Side(SideView v) => new([.. v.Sizes.Select(s => (s.Size.X, s.Size.Y))], v.Share, v.Wish,
+            v.Placed && !resized ? (new ScreenRect(v.Window.Position.X, v.Window.Position.Y, v.Window.Shown.X, v.Window.Shown.Y), v.SizeAt) : null);
+        ScreenRect Part(Control c)
+        {
+            var (rect, frame) = (c.GetGlobalRect(), _frame.GetGlobalRect());
+            var at = (rect.Position - frame.Position) / _frame.Scale;
+            return new(at.X, at.Y, rect.Size.X / _frame.Scale.X, rect.Size.Y / _frame.Scale.Y);
+        }
+        var main = new MainWindow(need.X, need.Y, FrameFits(need), _mainShare is { } share ? (share.X, share.Y) : null,
+            [.. new Control[] { _leftColumn, _gearColumn }.Where(c => c.IsVisibleInTree()).Select(Part)]);
+        var plan = WindowSpots.Arrange(view.X, view.Y, main, [.. open.Select(Side)], _shrink);
+        (_shrink, _mainSpot) = (plan.Scale, new Vector2(plan.MainX, plan.MainY));
+        for (int i = 0; i < open.Length; i++)
+        {
+            var (v, (at, size, chosen)) = (open[i], plan.Sides[i]);
+            if (!chosen) v.Share = null;
+            (v.Wish, v.Placed, v.SizeAt) = (false, true, size);
+            SetColumns(v, v.Sizes[size].Columns);
+            v.Window.Show(v.Sizes[size].Size, plan.Scale);
+            v.Window.Position = new Vector2(at.X, at.Y);
             v.Window.KeepInView();
         }
     }
 
-    /// <summary>
-    /// Dorthin, wo diese Art zuletzt stand, sonst links. Ist dort besetzt, wird die Stelle neben, über oder unter den anderen gesucht, die am wenigsten vom
-    /// großen Fenster zudeckt; Raster und Gepäck zählen dabei mehr als die Figur.
-    /// </summary>
-    private void Place(SideView v)
-    {
-        var window = v.Window;
-        var (size, view, main) = (window.Size, _root.Size, _frame.GetGlobalRect());
-        var saved = GameSettings.WindowPlace(v.Shown!.Kind.ToString());
-        if (saved is { } share) window.Share = share;
-        else window.Position = new Vector2(SideGap, main.Position.Y);
-        window.KeepInView();
-        v.Placed = true;
-        var others = _sides.Where(o => o != v && o.Window.Visible && o.Placed).Select(o => new Rect2(o.Window.Position, o.Window.Size)).ToList();
-        var (home, last) = (window.Position, view - size - SideGap * Vector2.One);
-        bool Free(Vector2 at) => at.X >= SideGap && at.Y >= SideGap && at.X <= last.X + 0.5f && at.Y <= last.Y + 0.5f
-            && !others.Exists(o => o.Grow(SideGap / 2).Intersects(new Rect2(at, size)));
-        if (saved is not null && Free(home)) return;
+    /// <summary>Der Spieler hat es verschoben: Dort bleibt es, auch wenn weitere Fenster dazukommen.</summary>
+    private static void StayWhereMoved(SideView v) => (v.Share, v.Wish) = ((v.Window.Share.X, v.Window.Share.Y), false);
 
-        var left = _leftColumn.GetGlobalRect();
-        float middle = Math.Max(SideGap, (view.X - ListRoom - SideGap - main.Size.X) / 2); // so steht das große Fenster ohne Nebenfenster
-        float Covered(Vector2 at)
-        {
-            var me = new Rect2(at, size);
-            var there = main;
-            if (_mainShare is null) // es weicht noch aus
-                there.Position = new Vector2(Math.Clamp(LeftTaken(others.Append(me), middle), middle, Math.Max(middle, RightmostMain)), main.Position.Y);
-            var pack = new Rect2(there.Position + left.Position - main.Position, left.Size);
-            return me.Intersection(there).Area + 4 * me.Intersection(pack).Area;
-        }
-        var xs = others.SelectMany(o => new[] { o.Position.X, o.End.X + SideGap, o.Position.X - size.X - SideGap }).Append(home.X).Append(SideGap).Append(last.X).Distinct().ToList();
-        var ys = others.SelectMany(o => new[] { o.Position.Y, o.End.Y + SideGap, o.Position.Y - size.Y - SideGap }).Append(home.Y).Append(SideGap).Append(last.Y).Distinct();
-        var spots = ys.SelectMany(y => xs.Select(x => new Vector2(x, y))).Where(Free).ToList();
-        window.Position = spots.Count > 0
-            ? spots.OrderBy(at => MathF.Round(Covered(at))).ThenBy(at => at.DistanceSquaredTo(home)).First()
-            : home + others.Count * 24 * Vector2.One;
-    }
-
-    /// <summary>Bis wohin die Nebenfenster den Platz links brauchen; was rechts von <paramref name="middle"/> beginnt, zählt nicht.</summary>
-    private static float LeftTaken(IEnumerable<Rect2> windows, float middle) =>
-        windows.Where(r => r.Position.X < middle).Select(r => r.End.X + SideGap).DefaultIfEmpty(0).Max();
-
-    /// <summary>Das große Fenster dorthin rücken, wohin es der Spieler geschoben hat; sonst steht es in der Mitte und macht Nebenfenstern links Platz.</summary>
+    /// <summary>Das große Fenster dorthin rücken, wohin es der Spieler geschoben hat; sonst steht es in der Mitte und macht Nebenfenstern Platz.</summary>
     private void PlaceMain()
     {
         var rect = _frame.GetGlobalRect();
@@ -221,11 +248,7 @@ public partial class InventoryScreen
             var at = SideGap * Vector2.One + free.Max(Vector2.Zero) * share;
             shift = new Vector2(Math.Min(at.X, right), at.Y) - home;
         }
-        else
-        {
-            float taken = LeftTaken(_sides.Where(v => v.Window.Visible).Select(v => new Rect2(v.Window.Position, v.Window.Size)), home.X);
-            shift.X = Math.Clamp(taken - home.X, 0, Math.Max(0, right - home.X));
-        }
+        else if (Array.Exists(_sides, v => v.Window.Visible)) shift = _mainSpot - home;
         if (right < SideGap) shift.X = 0;
         if (free.Y < 0) shift.Y = 0;
         _center.Position = shift;
@@ -256,6 +279,9 @@ public partial class InventoryScreen
     /// <summary>Wo die offenen Nebenfenster stehen.</summary>
     public List<(ContainerKind Kind, Rect2 Rect)> SidesForProbe => [.. _sides.Where(v => _root.Visible && v.Window.Visible && v.Shown is not null).Select(v => (v.Shown!.Kind, v.Window.GetGlobalRect()))];
 
+    /// <summary>Wo Gepäck, Rüstung und Figur liegen: Darüber soll von selbst nichts stehen.</summary>
+    public (Rect2 Pack, Rect2 Gear) DearForProbe => (_leftColumn.GetGlobalRect(), _gearColumn.GetGlobalRect());
+
     /// <summary>Die Mitte eines Felds in einem Nebenfenster.</summary>
     public Vector2 SideSlotForProbe(int window, int slot) => _sides[window].Slots[slot].Panel.GetGlobalRect().GetCenter();
 
@@ -267,6 +293,7 @@ public partial class InventoryScreen
         {
             _sides[window].Window.Position = to;
             _sides[window].Window.KeepInView();
+            StayWhereMoved(_sides[window]);
         }
     }
 }

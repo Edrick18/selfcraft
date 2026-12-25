@@ -90,6 +90,23 @@ public enum Sound : ushort
     BeeSmoke, // Rauchgerät: zwei Stöße des Blasebalgs (Synth.Hives.cs)
     ShotRevolver, ShotPistol, ShotRapid, ShotRifle, ShotShell, ShotMuffled, CylinderOpen, CylinderTurn, RoundIn, LeverWork, BoltWork, PumpWork, MagazineOut, MagazineIn, CaseFall, GunSelect, GunEmpty, // Waffen mit Patronen (Synth.Firearms.cs)
     CallDolphin, CallSeal, CallGull, CallHeron, CallWhale, WhaleBlow, SeaBreath, InkPuff, // Tiere am und im Meer: Stimmen, Blas des Wals, Atemzug, Tintenstoß (Synth.SeaCreatures.cs)
+    DigStone, DigDirt, DigGravel, DigSand, DigWood, DigLeaves, DigSnow, DigMetal, DigCloth, DigGlass, DigIce, // das passende Werkzeug beißt in den Block
+    PlaceStone, PlaceDirt, PlaceGravel, PlaceSand, PlaceWood, PlaceLeaves, PlaceSnow, PlaceMetal, PlaceCloth, PlaceGlass, PlaceIce, // ein Block wird gesetzt (beide Reihen gleich geordnet)
+    KnapDone, KnapPlace, // Stein schlagen: das Stück ist fertig, der Stein wird hingelegt
+    StoneTake, StickTake, // einen losen Stein, einen Stock vom Boden aufheben
+    WolfGrowl, WolfBite, BearGrowl, BearSwipe, MonsterStrike, MonsterDie, // bemerkt den Spieler, greift an, stirbt
+    PawStep, HoofStep, HeavyStep, // Schritte der Tiere: Pfoten, Hufe, Bär und Rind
+    Swing, HitBlade, HitBlunt, ShieldWood, ShieldMetal, // Schlag durch die Luft, Treffer mit Schneide oder Stumpfem, der Schild fängt ihn ab
+    LoopTorch, TorchTake, TorchAway, LoopPot, // die Fackel in der Hand brennt, wird gezogen, weggesteckt; der Topf kocht
+    BreakClay, PlaceClay, // Tongefäß
+    ArmorLeather, ArmorMail, ArmorPlate, // Rüstung bei jedem Schritt
+    LoopPane, LoopRumble, LoopLake, HouseCreak, // Regen an der Scheibe, fernes Grollen, stiller See, Gebälk im Wind
+    PlayerDeath, BeeSting, SnareSnap, // Tod, Bienenstich, die Falle schnappt zu
+    ChickRoost, ChickPeep, RoosterCrow, // Henne auf dem Nest, Küken, Hahn
+    ThunderFar, // ferner Donner: kein Knall, langes Rollen
+    WolfHurt, PigHurt, SheepHurt, ChickenHurt, WolfDie, BearDie, // getroffen, stirbt
+    BigSplash, // ein großer Fisch oder Wal schlägt aufs Wasser
+    DartShot, BenchTap, // Betäubungsgewehr; der kleine Hammer an der Waffenbank
 }
 
 /// <summary>Woraus ein Block klingt.</summary>
@@ -98,114 +115,117 @@ public enum SoundGround : byte { None, Stone, Dirt, Grass, Gravel, Sand, Wood, L
 /// <summary>Womit man einen Klang lauter und leiser stellt: Handwerk und Gefahr, die Landschaft ringsum, die Bedienung.</summary>
 public enum SoundGroup : byte { World, Nature, Handling }
 
-/// <summary>Wie ein Klang abgespielt wird: Spielarten, Lautstärke (0–1), Hörweite in Blöcken, Dauerklang oder einmal.</summary>
-public sealed record SoundInfo(int Variants, float Gain, float Range, bool Loop = false);
+/// <summary>
+/// Wie ein Klang abgespielt wird: berechnete Spielarten (von Dateien gibt es so viele, wie da sind), Hörweite in Blöcken, Dauerklang oder einmal.
+/// Wie laut, sagt <see cref="Sounds.Level"/>.
+/// </summary>
+public sealed record SoundInfo(int Variants, float Range, bool Loop = false);
 
 public static partial class Sounds
 {
     public static SoundInfo Info(Sound s) => s switch
     {
-        >= Sound.StepStone and <= Sound.Wade => new(4, 0.35f, 18),
-        Sound.StepCloth => new(4, 0.22f, 9), // Stoff dämpft: leiser und nur halb so weit zu hören
-        >= Sound.BreakStone and <= Sound.BreakMetal => new(3, 0.75f, 32),
-        Sound.DoorOpen or Sound.DoorClose => new(2, 0.6f, 24),
-        Sound.Splash => new(3, 0.7f, 24),
-        Sound.Pickup => new(2, 0.3f, 8),
-        Sound.AnvilHit => new(4, 0.75f, 48),
-        Sound.HammerStrike => new(3, 0.85f, 48),
-        Sound.Knap => new(4, 0.5f, 20),
-        Sound.ClayPat => new(4, 0.5f, 16),
-        Sound.Chisel => new(4, 0.55f, 24),
-        Sound.Lid => new(2, 0.5f, 16),
-        Sound.Pour => new(3, 0.5f, 16),
-        Sound.PressCreak => new(3, 0.45f, 20),
-        Sound.Grind => new(4, 0.4f, 20),
-        Sound.Paddle => new(4, 0.3f, 28),
-        Sound.Breath => new(2, 0.45f, 20),
-        Sound.LoopSaw => new(1, 0.3f, 24, true),
-        Sound.LoopCreak => new(1, 0.3f, 32, true),
-        Sound.LoopWheel => new(1, 0.35f, 32, true),
-        Sound.LoopPump => new(1, 0.3f, 24, true),
-        Sound.LoopSteam => new(1, 0.45f, 32, true),
-        Sound.LoopGears => new(1, 0.2f, 16, true),
-        Sound.LoopFire => new(1, 0.5f, 20, true),
-        Sound.LoopEmbers => new(1, 0.3f, 10, true),
-        Sound.LoopStream => new(1, 0.35f, 20, true),
-        Sound.LoopRain => new(1, 0.13f, 16, true), // Dauerndes darf nie lauter sein als die eigenen Schritte
-        Sound.LoopWind => new(1, 0.2f, 16, true),
-        Sound.LoopUnder => new(1, 0.5f, 16, true),
-        Sound.Thunder => new(3, 0.9f, 200),
-        Sound.Ignite => new(2, 0.6f, 24),
-        Sound.FlintStrike => new(4, 0.45f, 16),
-        Sound.Drip => new(3, 0.3f, 20),
-        Sound.CallChicken => new(4, 0.3f, 20),
-        Sound.CallPig => new(4, 0.45f, 22),
-        Sound.CallSheep => new(4, 0.4f, 28),
-        Sound.CallGoat => new(4, 0.4f, 28),
-        Sound.CallDeer => new(3, 0.4f, 32),
-        Sound.CallWolf => new(3, 0.55f, 24),
-        Sound.Howl => new(3, 0.5f, 90),
-        Sound.CallBear => new(3, 0.6f, 32),
-        Sound.CallMud => new(3, 0.55f, 26),
-        Sound.CallCrawler => new(3, 0.45f, 22),
-        Sound.Squeak => new(2, 0.35f, 16),
-        Sound.Hit => new(4, 0.55f, 20),
-        Sound.PlayerHurt => new(3, 0.55f, 20),
-        Sound.Eat => new(4, 0.45f, 14),
-        Sound.Drink => new(3, 0.45f, 14),
-        Sound.LoopBees => new(1, 0.3f, 12, true),
-        Sound.Lie => new(3, 0.5f, 18),
-        Sound.Slumber => new(3, 0.4f, 14),
-        Sound.Yawn => new(2, 0.45f, 18),
-        Sound.Cough => new(3, 0.5f, 18),
-        Sound.HissShort => new(3, 0.35f, 12),
-        Sound.HissLong => new(3, 0.6f, 28),
-        Sound.Scorch => new(3, 0.45f, 14),
-        Sound.QuenchCrack => new(2, 0.6f, 24),
-        Sound.EarthRam => new(4, 0.6f, 22),
-        Sound.EarthSet => new(3, 0.65f, 24),
-        Sound.BowDraw => new(2, 0.35f, 14),
-        Sound.BowShot => new(3, 0.55f, 28),
-        Sound.SpearThrow => new(3, 0.55f, 24),
-        Sound.ArrowHit => new(4, 0.6f, 32),
-        Sound.CrossbowCrank => new(2, 0.4f, 16),
-        Sound.CrossbowLoaded => new(2, 0.45f, 16),
-        Sound.CrossbowShot => new(3, 0.65f, 36),
-        Sound.Bandage => new(3, 0.4f, 12),
-        Sound.Salve => new(3, 0.35f, 10),
-        Sound.SwitchClick => new(2, 0.45f, 12),
-        Sound.LoopDynamo => new(1, 0.14f, 9, true), // leise und nur nah: diese Geräte laufen immer
-        Sound.LoopHum => new(1, 0.08f, 6, true),
-        Sound.LoopSpray => new(1, 0.13f, 12, true),
-        Sound.DrillDig => new(3, 0.45f, 32),
-        Sound.SawDig => new(3, 0.4f, 32),
-        Sound.GateRattle => new(4, 0.5f, 32),
-        Sound.Solder => new(4, 0.4f, 12),
-        Sound.ScanPing => new(1, 0.22f, 8), // leise: man hält es sich vors Gesicht
-        Sound.AirShot => new(3, 0.5f, 28),
-        Sound.AlarmBell => new(1, 0.4f, 20),
-        Sound.Spray => new(2, 0.35f, 10),
-        Sound.FishJump => new(4, 0.3f, 40), // leise; so weit, wie man die Ringe sieht
-        Sound.FishRing => new(4, 0.16f, 40),
-        Sound.RodSwing => new(3, 0.22f, 8),
-        Sound.LineWhir => new(3, 0.3f, 18),
-        Sound.BobberPlop => new(4, 0.3f, 22),
-        Sound.BobberNibble => new(4, 0.2f, 16),
-        Sound.BobberDive => new(3, 0.4f, 22),
-        Sound.RodCreak => new(4, 0.3f, 14),
-        Sound.LineSing => new(3, 0.18f, 12),
-        Sound.LineSnap => new(2, 0.55f, 26),
-        Sound.FishFlap => new(4, 0.45f, 24),
-        Sound.TrapCreak => new(3, 0.4f, 14),
+        >= Sound.StepStone and <= Sound.Wade => new(4, 18),
+        Sound.StepCloth => new(4, 9), // Stoff dämpft: nur halb so weit zu hören
+        >= Sound.BreakStone and <= Sound.BreakMetal => new(3, 32),
+        Sound.DoorOpen or Sound.DoorClose => new(2, 24),
+        Sound.Splash => new(3, 24),
+        Sound.Pickup => new(2, 8),
+        Sound.AnvilHit => new(4, 48),
+        Sound.HammerStrike => new(3, 48),
+        Sound.Knap => new(4, 20),
+        Sound.ClayPat => new(4, 16),
+        Sound.Chisel => new(4, 24),
+        Sound.Lid => new(2, 16),
+        Sound.Pour => new(3, 16),
+        Sound.PressCreak => new(3, 20),
+        Sound.Grind => new(4, 20),
+        Sound.Paddle => new(4, 28),
+        Sound.Breath => new(2, 20),
+        Sound.LoopSaw => new(1, 24, true),
+        Sound.LoopCreak => new(1, 32, true),
+        Sound.LoopWheel => new(1, 32, true),
+        Sound.LoopPump => new(1, 24, true),
+        Sound.LoopSteam => new(1, 32, true),
+        Sound.LoopGears => new(1, 16, true),
+        Sound.LoopFire => new(1, 20, true),
+        Sound.LoopEmbers => new(1, 10, true),
+        Sound.LoopStream => new(1, 20, true),
+        Sound.LoopRain => new(1, 16, true),
+        Sound.LoopWind => new(1, 16, true),
+        Sound.LoopUnder => new(1, 16, true),
+        Sound.Thunder => new(3, 200),
+        Sound.Ignite => new(2, 24),
+        Sound.FlintStrike => new(4, 16),
+        Sound.Drip => new(3, 20),
+        Sound.CallChicken => new(4, 20),
+        Sound.CallPig => new(4, 22),
+        Sound.CallSheep => new(4, 28),
+        Sound.CallGoat => new(4, 28),
+        Sound.CallDeer => new(3, 32),
+        Sound.CallWolf => new(3, 32),
+        Sound.Howl => new(3, 90),
+        Sound.CallBear => new(3, 32),
+        Sound.CallMud => new(3, 26),
+        Sound.CallCrawler => new(3, 22),
+        Sound.Squeak => new(2, 16),
+        Sound.Hit => new(4, 20),
+        Sound.PlayerHurt => new(3, 20),
+        Sound.Eat => new(4, 14),
+        Sound.Drink => new(3, 14),
+        Sound.LoopBees => new(1, 12, true),
+        Sound.Lie => new(3, 18),
+        Sound.Slumber => new(3, 14),
+        Sound.Yawn => new(2, 18),
+        Sound.Cough => new(3, 18),
+        Sound.HissShort => new(3, 12),
+        Sound.HissLong => new(3, 28),
+        Sound.Scorch => new(3, 14),
+        Sound.QuenchCrack => new(2, 24),
+        Sound.EarthRam => new(4, 22),
+        Sound.EarthSet => new(3, 24),
+        Sound.BowDraw => new(2, 14),
+        Sound.BowShot => new(3, 28),
+        Sound.SpearThrow => new(3, 24),
+        Sound.ArrowHit => new(4, 32),
+        Sound.CrossbowCrank => new(2, 16),
+        Sound.CrossbowLoaded => new(2, 16),
+        Sound.CrossbowShot => new(3, 36),
+        Sound.Bandage => new(3, 12),
+        Sound.Salve => new(3, 10),
+        Sound.SwitchClick => new(2, 12),
+        Sound.LoopDynamo => new(1, 9, true), // nur nah: diese Geräte laufen immer
+        Sound.LoopHum => new(1, 6, true),
+        Sound.LoopSpray => new(1, 12, true),
+        Sound.DrillDig => new(3, 32),
+        Sound.SawDig => new(3, 32),
+        Sound.GateRattle => new(4, 32),
+        Sound.Solder => new(4, 12),
+        Sound.ScanPing => new(1, 8),
+        Sound.AirShot => new(3, 28),
+        Sound.AlarmBell => new(1, 20),
+        Sound.Spray => new(2, 10),
+        Sound.FishJump => new(4, 40), // so weit, wie man die Ringe sieht
+        Sound.FishRing => new(4, 40),
+        Sound.RodSwing => new(3, 8),
+        Sound.LineWhir => new(3, 18),
+        Sound.BobberPlop => new(4, 22),
+        Sound.BobberNibble => new(4, 16),
+        Sound.BobberDive => new(3, 22),
+        Sound.RodCreak => new(4, 14),
+        Sound.LineSing => new(3, 12),
+        Sound.LineSnap => new(2, 26),
+        Sound.FishFlap => new(4, 24),
+        Sound.TrapCreak => new(3, 14),
         >= Sound.OarStroke and <= Sound.LoopFoils => Synth.BoatInfo(s),
         Sound.IceCrack or Sound.IceCrush => Synth.IceInfo(s),
-        Sound.ReelBrake => new(3, 0.26f, 20),
-        Sound.ReelClick => new(4, 0.16f, 10),
-        Sound.BellSoft => new(3, 0.26f, 20),
-        Sound.BellLoud => new(3, 0.5f, 34),
+        Sound.ReelBrake => new(3, 20),
+        Sound.ReelClick => new(4, 10),
+        Sound.BellSoft => new(3, 20),
+        Sound.BellLoud => new(3, 34),
         Sound.SounderPing => Synth.SounderInfo,
-        Sound.MarkSet => new(3, 0.3f, 6),
-        Sound.MapScribble => new(3, 0.26f, 8),
+        Sound.MarkSet => new(3, 6),
+        Sound.MapScribble => new(3, 8),
         Sound.DrillTurn or Sound.DrillDrop => Synth.CoreDrillInfo(s),
         >= Sound.RockChip and <= Sound.TapSing => Synth.RockInfo(s),
         >= Sound.StampCrush and <= Sound.ScoopPour => Synth.WorksInfo(s),
@@ -233,17 +253,54 @@ public static partial class Sounds
         Sound.Whittle or Sound.Stringing => Synth.BowyerInfo(s),
         >= Sound.HiveLid and <= Sound.BeeSmoke => Synth.HiveInfo(s),
         >= Sound.ShotRevolver and <= Sound.GunEmpty => Synth.FirearmInfo(s),
-        _ => new(1, 0.5f, 16),
+        >= Sound.DigStone and <= Sound.KnapPlace => Info(StandIn(s).Sound),
+        Sound.StoneTake or Sound.StickTake => new(4, 10),
+        Sound.WolfGrowl or Sound.BearGrowl => new(3, 30),
+        Sound.WolfBite or Sound.BearSwipe or Sound.MonsterStrike => new(3, 24),
+        Sound.MonsterDie => new(3, 30),
+        Sound.PawStep => new(4, 11),
+        Sound.HoofStep => new(4, 15),
+        Sound.HeavyStep => new(4, 20),
+        Sound.Swing => new(4, 12),
+        Sound.HitBlade or Sound.HitBlunt => new(4, 20),
+        Sound.ShieldWood or Sound.ShieldMetal => new(4, 24),
+        Sound.LoopTorch => new(1, 8, true),
+        Sound.TorchTake or Sound.TorchAway => new(3, 12),
+        Sound.LoopPot => new(1, 10, true),
+        Sound.BreakClay => new(4, 28),
+        Sound.PlaceClay => new(4, 16),
+        >= Sound.ArmorLeather and <= Sound.ArmorPlate => new(4, 14),
+        Sound.LoopPane => new(1, 8, true),
+        Sound.LoopRumble => new(1, 16, true),
+        Sound.LoopLake => new(1, 16, true),
+        Sound.HouseCreak => new(3, 14),
+        Sound.PlayerDeath => new(2, 24),
+        Sound.BeeSting => new(2, 10),
+        Sound.SnareSnap => new(3, 24),
+        Sound.ChickRoost => new(3, 12),
+        Sound.ChickPeep => new(3, 12),
+        Sound.RoosterCrow => new(3, 60),
+        Sound.ThunderFar => new(3, 200),
+        Sound.WolfHurt or Sound.PigHurt or Sound.SheepHurt => new(3, 24),
+        Sound.ChickenHurt => new(3, 16),
+        Sound.WolfDie or Sound.BearDie => new(3, 30),
+        Sound.BigSplash => new(4, 40),
+        Sound.DartShot => new(4, 14), // leise, damit die Herde stehen bleibt
+        Sound.BenchTap => new(4, 18),
+        _ => new(1, 16),
     };
 
     /// <summary>Zu welchem Regler im Pausenmenü der Klang gehört.</summary>
     public static SoundGroup GroupOf(Sound s) => s switch
     {
-        Sound.LoopStream or Sound.LoopRain or Sound.LoopWind or Sound.Thunder or Sound.Drip or Sound.FishJump or Sound.FishRing
-            or >= Sound.BirdFinch and <= Sound.LoopCanopy => SoundGroup.Nature,
+        Sound.LoopStream or Sound.LoopRain or Sound.LoopWind or Sound.Thunder or Sound.ThunderFar or Sound.Drip or Sound.FishJump or Sound.FishRing or Sound.BigSplash
+            or >= Sound.BirdFinch and <= Sound.LoopCanopy or >= Sound.LoopPane and <= Sound.HouseCreak => SoundGroup.Nature,
         >= Sound.WoodTap and <= Sound.ItemClay => SoundGroup.Handling,
         _ => SoundGroup.World,
     };
+
+    /// <summary>Was von überall draußen herkommt, ohne Ort: Im Haus hört man es nur durch Wände, Tür und Fenster.</summary>
+    public static bool FromOutdoors(Sound s) => s is Sound.LoopRain or Sound.LoopWind or Sound.LoopFoliage or Sound.LoopNeedles or Sound.Thunder or Sound.ThunderFar;
 
     public static SoundGround Ground(ushort id)
     {
@@ -259,7 +316,7 @@ public static partial class Sounds
         if (Steam.IsBoiler(id) || Steam.IsHammer(id) || Steam.IsRadiator(id) || Modern.GroupOf(id) is ModernGroup.Stainless or ModernGroup.Machining) return SoundGround.Metal;
         if (Decor.IsSoft(id)) return SoundGround.Cloth;
         if (BlockIds.IsTurf(id)) return SoundGround.Grass;
-        if (Soil.IsDirt(id) || Soil.IsFarmland(id)
+        if (Soil.IsDirt(id) || Soil.IsFarmland(id) || id == BlockIds.Peat
             || id is BlockIds.Clay or BlockIds.RedClay or BlockIds.Cob or BlockIds.MudBrick or BlockIds.MudBrickDark or BlockIds.DaubWattleRaw)
             return SoundGround.Dirt;
         if (Anvils.Is(id) || Doors.IsDoor(id) && Doors.Base(id) == BlockIds.IronDoor || Gates.IsMetal(id) || id is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.WireDrawer
@@ -355,6 +412,22 @@ public static partial class Sounds
         return Sound.None;
     }
 
+    /// <summary>
+    /// Bei welcher Drehzahl der Welle (Bogenmaß je Sekunde) ein Dauerklang im Takt des Bildes läuft; 0: Er hängt an keiner. Das kleine Wasserrad
+    /// braucht 5,7 s je Umlauf, das Windrad 4,8 s; was an der Dampfmaschine hängt, läuft mit ihr.
+    /// </summary>
+    public static float TurnsAt(Sound s) => s switch
+    {
+        Sound.LoopWheel => 1.1f,
+        Sound.LoopCreak => 1.31f,
+        Sound.LoopSteam or Sound.LoopSaw or Sound.LoopGears or Sound.LoopRolls or Sound.LoopPump or Sound.LoopDynamo => PowerNet.SteamSpin,
+        Sound.LoopExtractor => PowerNet.HandSpin,
+        _ => 0,
+    };
+
+    /// <summary>Wie schnell der Dauerklang bei dieser Drehzahl läuft: im selben Verhältnis, aber nur so weit, wie er noch nach sich selbst klingt.</summary>
+    public static float TurnPitch(Sound s, float speed) => TurnsAt(s) is > 0 and var at ? System.Math.Clamp(speed / at, 0.8f, 1.25f) : 1;
+
     /// <summary>Womit sich ein Tier oder Wesen meldet (None: es ist still, wie der Hase).</summary>
     public static Sound Call(EntityKind kind) => kind switch
     {
@@ -382,9 +455,10 @@ public static partial class Sounds
     };
 
     /// <summary>Tonhöhe der Stimme: Jungtiere rufen höher, der Stier brummt tiefer als die Kuh.</summary>
-    public static float CallPitch(EntityKind kind, byte variant) => Livestock.IsYoungOf(kind, variant) ? 1.35f
-        : kind == EntityKind.Cattle && variant == Livestock.Male ? 0.82f
-        : kind == EntityKind.Duck && variant == WaterCreatures.Drake ? 0.84f : 1; // der Erpel ruft tiefer und leiser
+    public static float CallPitch(EntityKind kind, byte variant) => Livestock.IsYoungOf(kind, variant) ? 1.14f
+        : kind == EntityKind.Cattle && variant == Livestock.Male ? 0.9f
+        : kind == EntityKind.Chicken && variant is Chickens.HenPoult or Chickens.RoosterPoult ? 1.08f
+        : kind == EntityKind.Duck && variant == WaterCreatures.Drake ? 0.9f : 1; // der Erpel ruft tiefer und leiser
 
     /// <summary>Alle wie viele Sekunden es sich im Mittel meldet.</summary>
     public static double CallEvery(EntityKind kind) => kind switch
@@ -464,9 +538,101 @@ public static partial class Sounds
         _ => Sound.TapSing,
     };
 
-    /// <summary>So weit geht man von einem Schritt zum nächsten, in Blöcken.</summary>
-    public const double Stride = 2.1;
+    /// <summary>Wer mit der Hand oder dem falschen Werkzeug klopft, hört einen Schritt auf dem Block, 3 dB lauter.</summary>
+    public const float KnockGain = 1.41f;
 
-    /// <summary>Ein gesetzter Block klingt wie ein schwerer, tiefer Schritt auf ihm.</summary>
-    public const float PlaceGain = 0.7f, PlacePitch = 0.78f;
+    /// <summary>Das passende Werkzeug beißt in den Block.</summary>
+    public static Sound Dig(SoundGround g) => g switch
+    {
+        SoundGround.Stone => Sound.DigStone,
+        SoundGround.Dirt or SoundGround.Grass => Sound.DigDirt,
+        SoundGround.Gravel => Sound.DigGravel,
+        SoundGround.Sand => Sound.DigSand,
+        SoundGround.Wood => Sound.DigWood,
+        SoundGround.Leaves => Sound.DigLeaves,
+        SoundGround.Snow => Sound.DigSnow,
+        SoundGround.Metal => Sound.DigMetal,
+        SoundGround.Water => Sound.Wade,
+        SoundGround.Cloth => Sound.DigCloth,
+        SoundGround.Glass => Sound.DigGlass,
+        SoundGround.Ice => Sound.DigIce,
+        _ => Sound.None,
+    };
+
+    /// <summary>Ein Block wird gesetzt.</summary>
+    public static Sound Place(SoundGround g) => Dig(g) is >= Sound.DigStone and <= Sound.DigIce and var dig ? dig - Sound.DigStone + Sound.PlaceStone : Dig(g);
+
+    /// <summary>
+    /// Welchen Klang <see cref="Synth"/> ersatzweise rechnet, wenn es keine Datei gibt: zum Graben und Setzen den Schritt auf demselben Stoff,
+    /// beim Setzen tiefer; ab dem Steinschlagen den nächsten Verwandten. Alle anderen stehen für sich selbst.
+    /// </summary>
+    public static (Sound Sound, float Pitch) StandIn(Sound s)
+    {
+        if (s == Sound.KnapDone) return (Sound.Knap, 0.86f);
+        if (s == Sound.KnapPlace) return (Sound.StepStone, 0.9f);
+        if (s > Sound.KnapPlace) return Kin(s);
+        if (s is < Sound.DigStone or > Sound.PlaceIce) return (s, 1);
+        bool placed = s >= Sound.PlaceStone;
+        return ((placed ? s - Sound.PlaceStone + Sound.DigStone : s) switch
+        {
+            Sound.DigStone => Sound.StepStone,
+            Sound.DigDirt => Sound.StepDirt,
+            Sound.DigGravel => Sound.StepGravel,
+            Sound.DigSand => Sound.StepSand,
+            Sound.DigWood => Sound.StepWood,
+            Sound.DigLeaves => Sound.StepLeaves,
+            Sound.DigSnow => Sound.StepSnow,
+            Sound.DigMetal => Sound.StepMetal,
+            Sound.DigCloth => Sound.StepCloth,
+            Sound.DigGlass => Sound.StepGlass,
+            _ => Sound.StepIce,
+        }, placed ? 0.78f : 0.92f);
+    }
+
+    /// <summary>Der nächste Verwandte eines Klangs, der nur als Datei gedacht ist.</summary>
+    private static (Sound, float) Kin(Sound s) => s switch
+    {
+        Sound.StoneTake => (Sound.StepStone, 1.12f),
+        Sound.StickTake => (Sound.StepWood, 1.25f),
+        Sound.WolfGrowl => (Sound.CallWolf, 0.9f),
+        Sound.BearGrowl => (Sound.CallBear, 0.9f),
+        Sound.WolfBite or Sound.HitBlade => (Sound.Hit, 1.12f),
+        Sound.BearSwipe or Sound.MonsterStrike or Sound.HitBlunt => (Sound.Hit, 0.88f),
+        Sound.MonsterDie => (Sound.CallMud, 0.8f),
+        Sound.PawStep => (Sound.StepDirt, 1.2f),
+        Sound.HoofStep => (Sound.Hoof, 1),
+        Sound.HeavyStep => (Sound.StepDirt, 0.8f),
+        Sound.Swing => (Sound.RodSwing, 0.85f),
+        Sound.ShieldWood => (Sound.StepWood, 0.8f),
+        Sound.ShieldMetal => (Sound.StepMetal, 0.85f),
+        Sound.LoopTorch => (Sound.LoopFire, 1.15f),
+        Sound.TorchTake => (Sound.Ignite, 1.15f),
+        Sound.TorchAway => (Sound.HissShort, 0.9f),
+        Sound.LoopPot => (Sound.LoopSimmer, 1),
+        Sound.BreakClay => (Sound.BreakGlass, 0.75f),
+        Sound.PlaceClay => (Sound.ItemClay, 0.9f),
+        Sound.ArmorLeather => (Sound.WearCloth, 0.9f),
+        Sound.ArmorMail => (Sound.WearMetal, 1.12f),
+        Sound.ArmorPlate => (Sound.WearMetal, 0.88f),
+        Sound.LoopPane => (Sound.LoopRoof, 1.15f),
+        Sound.LoopRumble => (Sound.LoopWind, 0.7f),
+        Sound.LoopLake => (Sound.LoopStream, 0.8f),
+        Sound.HouseCreak => (Sound.HullCreak, 1),
+        Sound.PlayerDeath => (Sound.PlayerHurt, 0.8f),
+        Sound.BeeSting => (Sound.Hit, 1.3f),
+        Sound.SnareSnap => (Sound.TrapCreak, 1.1f),
+        Sound.ChickPeep => (Sound.Squeak, 1.2f),
+        Sound.ChickRoost or Sound.RoosterCrow => (Sound.CallChicken, 1),
+        Sound.ThunderFar => (Sound.Thunder, 0.75f),
+        Sound.WolfHurt => (Sound.CallWolf, 1.25f),
+        Sound.PigHurt => (Sound.CallPig, 1.25f),
+        Sound.SheepHurt => (Sound.CallSheep, 1.25f),
+        Sound.ChickenHurt => (Sound.CallChicken, 1.25f),
+        Sound.WolfDie => (Sound.CallWolf, 0.8f),
+        Sound.BearDie => (Sound.CallBear, 0.8f),
+        Sound.BigSplash => (Sound.FishJump, 0.82f),
+        Sound.DartShot => (Sound.AirShot, 1.2f),
+        Sound.BenchTap => (Sound.AnvilHit, 1.2f),
+        _ => (s, 1),
+    };
 }

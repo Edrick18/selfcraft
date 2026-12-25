@@ -193,14 +193,14 @@ public static partial class Bowyer
 
     // ---------------- Trocknen ----------------
 
-    /// <summary>Spielstunden bei gutem Wetter; ein Spieltag sind 24.</summary>
-    public const double StaveHours = 12, LongStaveHours = 24, GlueHours = 24;
+    /// <summary>Spielstunden bei gutem Wetter; ein Spieltag sind 24. Bogenholz liegt in Vintage Story sieben Tage, auf dem Gestell geht es schneller.</summary>
+    public const double StaveHours = 72, GlueHours = 24;
 
     internal static IEnumerable<DryJob> DryJobs =>
     [
         new(ItemIds.ShapedStave, ItemIds.SeasonedStave, StaveHours),
         new(ItemIds.GreenFlatStave, ItemIds.FlatStave, StaveHours),
-        new(ItemIds.GreenLongStave, ItemIds.LongStave, LongStaveHours),
+        new(ItemIds.GreenLongStave, ItemIds.LongStave, StaveHours),
         new(ItemIds.GluedLimbs, ItemIds.CuredLimbs, GlueHours),
     ];
 
@@ -209,8 +209,8 @@ public static partial class Bowyer
 
     // ---------------- Leim ----------------
 
-    /// <summary>Hautleim im Kochtopf: je Haut ein Liter Wasser, daraus zwei Leim.</summary>
-    public const int GluePerHide = 2;
+    /// <summary>Hautleim im Kochtopf: je Rohfell (eine kleine Haut) ein Liter Wasser, daraus ein Leim.</summary>
+    public const int GluePerHide = 1;
     public const double GlueSeconds = 40, GlueSecondsPerHide = 8;
 
     // ---------------- Beute ----------------
@@ -299,7 +299,7 @@ public static partial class Bowyer
         yield return Bow(ItemIds.WinchCrossbow, Epoch.Mechanics, new("Eisenbogen einspannen", hammer, 6, (ItemIds.IronProd, 1), (ItemIds.CrossbowTiller, 1)),
             new("Nuss einsetzen", drill, 5, (ItemIds.BronzeNut, 1)), new("Winde anbauen", hammer, 9, (Items.Recipes.AnyGear, 2), (ItemIds.IronPlate, 1)), Stringing(5));
         yield return Bow(ItemIds.RepeatingCrossbow, Epoch.Mechanics, new("Bogen einbinden", hammer, 6, (ItemIds.SeasonedStave, 1), (ItemIds.CrossbowTiller, 1)),
-            new("Nuss einsetzen", drill, 5, (ItemIds.BronzeNut, 1)), new("Magazin bauen", knife, 9, (Items.Recipes.AnyPlanks, 2)), new("Ladehebel anbauen", hammer, 6, (ItemIds.IronPlate, 1)), Stringing(4));
+            new("Nuss einsetzen", drill, 5, (ItemIds.BronzeNut, 1)), new("Magazin bauen", knife, 9, (Items.Recipes.AnyBoard, 2)), new("Ladehebel anbauen", hammer, 6, (ItemIds.IronPlate, 1)), Stringing(4));
         // Industrie
         yield return Bow(ItemIds.CompoundBow, Epoch.Industry, new("Mittelstück treiben", hammer, 8, (ItemIds.SteelPlate, 1)), new("Wurfarme einspannen", hammer, 5, (ItemIds.CuredLimbs, 1)),
             new("Rollen lagern", drill, 8, (ItemIds.BowCam, 2)), new("Kabel einziehen", hammer, 6, (ItemIds.CopperWire, 1)), Stringing(4));
@@ -354,7 +354,7 @@ public static partial class Bowyer
         ItemIds.RawSinew => "Zwei davon gibt eine Bogensehne, zwei liegen auf dem Rücken der Kompositarme",
         ItemIds.GreenFlatStave => $"Breit und flach geschnitzt. Trocknet bei gutem Wetter in {StaveHours:0} Spielstunden zum Breitstab",
         ItemIds.FlatStave => "Trocken, für den Flachbogen",
-        ItemIds.GreenLongStave => $"Aus zwei Stück Bogenholz, so lang wie der Schütze. Trocknet bei gutem Wetter in {LongStaveHours:0} Spielstunden zum Langstab",
+        ItemIds.GreenLongStave => $"Aus zwei Stück Bogenholz, so lang wie der Schütze. Trocknet bei gutem Wetter in {StaveHours:0} Spielstunden zum Langstab",
         ItemIds.LongStave => "Trocken, für den Langbogen: Bei ihm zählt die Holzart am meisten",
         ItemIds.GluedLimbs => $"Horn, Holz und Sehne, frisch verleimt. Muss auf dem Trockengestell {GlueHours:0} Spielstunden ruhen",
         ItemIds.CuredLimbs => "Fest verleimt, für Kompositbogen, Reiterbogen und Flaschenzugbogen",

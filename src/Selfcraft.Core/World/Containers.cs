@@ -140,6 +140,7 @@ public enum ContainerKind : byte
     Quiver = 192,       // nur Pfeile und Bolzen
     ToolBelt = 193,     // nur Werkzeug
     HerbBag = 194,      // nur Saatgut und Kräuter
+    ReedBasket = 195,   // Standkorb aus Schilf (ReedBaskets.cs): acht Felder
 }
 
 /// <summary>Welche Blöcke Inhalt haben, wie viele Felder, und was in welches Feld darf.</summary>
@@ -214,10 +215,12 @@ public static class ContainerRules
         BlockIds.FirewoodPile or BlockIds.CharcoalPitLit or >= BlockIds.FirewoodPile1 and < BlockIds.FirewoodPile1 + Piles.Stages - 1 => ContainerKind.FirewoodPile,
         BlockIds.CharcoalPile => ContainerKind.CharcoalPile,
         BlockIds.Vessel => ContainerKind.Vessel,
+        BlockIds.ReedBasket => ContainerKind.ReedBasket,
         BlockIds.Henbox => ContainerKind.Henbox,
         BlockIds.Trough => ContainerKind.Trough,
         BlockIds.Smelter or BlockIds.SmelterLit => ContainerKind.Smelter,
         BlockIds.Chest => ContainerKind.Chest,
+        _ when GroundPiles.IsPlace(blockId) => ContainerKind.GroundStorage,
         _ when RuinChests.Is(blockId) => ContainerKind.Chest,
         _ when Modern.KindAt(blockId) is { } modern => modern.Container,
         _ when Electrics.Is(blockId) => Electrics.KindOf(blockId),
@@ -262,6 +265,7 @@ public static class ContainerRules
         ContainerKind.FirepitBuild => 2,
         ContainerKind.FirewoodPile or ContainerKind.CharcoalPile => 1,
         ContainerKind.Vessel => 12,
+        ContainerKind.ReedBasket => ReedBaskets.Slots,
         ContainerKind.Henbox => Entities.Chickens.HenboxSlots,
         ContainerKind.Trough => 1,
         ContainerKind.Carcass => Entities.Remains.LootSlots,
@@ -335,6 +339,7 @@ public static class ContainerRules
         ContainerKind.Campfire => "Feuerstelle",
         ContainerKind.PitKiln => "Brenngrube",
         ContainerKind.Vessel => "Vorratsgefäß",
+        ContainerKind.ReedBasket => "Standkorb",
         ContainerKind.Henbox => "Legenest",
         ContainerKind.Trough => "Futtertrog",
         ContainerKind.Carcass => "Ausbeute",
@@ -437,7 +442,7 @@ public static class ContainerRules
     /// Lagert die Art Dinge, die das Lager (Lagerbrett) einsehen kann? Kühlschrank, Gefriertruhe und die Möbel mit Eisfach auch, eingelagert wird dort aber
     /// nur, was verdirbt (sonst füllte das Lager sie mit Steinen).
     /// </summary>
-    public static bool IsStorage(ContainerKind kind) => kind is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.Freezer
+    public static bool IsStorage(ContainerKind kind) => kind is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.Freezer
         or ContainerKind.IceChest or ContainerKind.IceCabinet;
 
     /// <summary>
@@ -445,14 +450,14 @@ public static class ContainerRules
     /// nehmen darf (<see cref="OutputSlots"/>).
     /// </summary>
     public static bool IsPantry(ContainerKind kind) => kind is ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest
-        or ContainerKind.Vessel or ContainerKind.Hopper or ContainerKind.Henbox or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.Freezer
+        or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Hopper or ContainerKind.Henbox or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.Freezer
         or ContainerKind.IceChest or ContainerKind.IceCabinet;
 
     /// <summary>
     /// Ein einfacher Behälter: nichts als gleiche Felder, ohne Feuer, Fortschritt und Einstellung, die man zum Umräumen braucht. Nur solche stehen in einem
     /// Nebenfenster (GameServer.Windows.cs).
     /// </summary>
-    public static bool IsPlain(ContainerKind kind) => kind is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.Cupboard or ContainerKind.BedChest or ContainerKind.Desk
+    public static bool IsPlain(ContainerKind kind) => kind is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Cupboard or ContainerKind.BedChest or ContainerKind.Desk
         or ContainerKind.Henbox or ContainerKind.Trough or ContainerKind.Fridge or ContainerKind.Freezer or ContainerKind.Cart or ContainerKind.BoatHold or ContainerKind.MineCart
         or ContainerKind.Carcass || Items.Bags.Is(kind);
 
@@ -514,9 +519,9 @@ public static class ContainerRules
         },
         ContainerKind.SteamEngine or ContainerKind.SteamBoiler or ContainerKind.MineLoco => "Brennstoff",
         ContainerKind.Crafter => slot == Cells.CrafterToolSlot ? "Werkzeug" : "",
-        ContainerKind.Cementation => slot switch { FuelSlot => "Brennstoff", CementPackSlot => "Holzkohle", _ => "Eisen" },
+        ContainerKind.Cementation => slot switch { FuelSlot => "Brennstoff", CementPackSlot => "Packkohle", _ => "Eisen" },
         ContainerKind.Barrel => slot switch { Barrels.InputSlot => "Zutat", Barrels.OutputSlot => "Fertig", Larder.BarrelSaltSlot => "Salz", _ => "" },
-        ContainerKind.CokeOven => slot == FuelSlot ? "Steinkohle" : "Koks",
+        ContainerKind.CokeOven => slot == FuelSlot ? "Kohle" : "Koks",
         ContainerKind.Oven => slot == Baking.FuelSlot ? "Feuerholz" : "Backen",
         ContainerKind.Finery => slot switch { FuelSlot => "Brennstoff", InputSlot => "Roheisen", _ => "Fertig" },
         ContainerKind.Stove => slot == Stoves.FuelSlot ? "Brennstoff"
@@ -541,7 +546,7 @@ public static class ContainerRules
             FuelSlot => FireRules.FuelSeconds(itemId) > 0,
             InputSlot => FireRules.Cooked(itemId) != 0 || Cooking.IsFireVessel(itemId),
             OutputSlot or OldCrucibleSlot => false,
-            _ => Casting.CanMelt(itemId) || Cooking.IsIngredient(itemId),
+            _ => Casting.FitsCrucible(itemId) || Cooking.IsIngredient(itemId),
         },
         // Brenngrube und Abgestelltes füllt man von außen (Umschalt + Rechtsklick), nicht über ein Fenster
         ContainerKind.PitKiln or ContainerKind.GroundStorage or ContainerKind.FirepitBuild or ContainerKind.FirewoodPile or ContainerKind.CharcoalPile
@@ -550,7 +555,7 @@ public static class ContainerRules
             or ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase or ContainerKind.Sign or ContainerKind.Tank
             or ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.Extractor or ContainerKind.AutoHive or ContainerKind.Swarm => false,
         ContainerKind.Oven => slot == Baking.FuelSlot ? itemId == ItemIds.Firewood : Baking.Fits(itemId),
-        ContainerKind.Vessel or ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Cart or ContainerKind.BedChest or ContainerKind.Desk
+        ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Cart or ContainerKind.BedChest or ContainerKind.Desk
             or ContainerKind.Fridge or ContainerKind.BoatHold or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer => true,
         ContainerKind.Charger => ElectricItems.IsPowered(itemId),
         ContainerKind.CellDrive => itemId == ItemIds.StorageCell,
@@ -601,13 +606,13 @@ public static class ContainerRules
         ContainerKind.Cementation => slot switch
         {
             FuelSlot => FireRules.IsCementFuel(itemId),
-            CementPackSlot => itemId == ItemIds.Charcoal,
+            CementPackSlot => Smithing.IsCementPack(itemId),
             _ => itemId == Metals.Ingot(Metal.Iron),
         },
         ContainerKind.Barrel => slot == Barrels.InputSlot && (Barrels.IsIngredient(itemId) || Larder.CureOf(itemId) is not null)
                                 || slot == Larder.BarrelSaltSlot && itemId == ItemIds.Salt || IceVessels.Fits(kind, slot, itemId),
         ContainerKind.Bucket => IceVessels.Fits(kind, slot, itemId),
-        ContainerKind.CokeOven => slot == FuelSlot && itemId == ItemIds.Coal,
+        ContainerKind.CokeOven => slot == FuelSlot && Smithing.CokePerBatch(itemId) > 0,
         ContainerKind.Finery => slot == FuelSlot ? FireRules.IsFineryFuel(itemId) : slot == InputSlot && itemId == ItemIds.PigIron,
         // Herd: keine Tiegel; was der einzelne Herd nicht hat, weist BlockContainer.AcceptsHere ab
         // Teig, rohe Pastete, roher Kuchen und Keimkorn gehören in den Lehmbackofen, nicht auf den Herd
@@ -642,7 +647,7 @@ public static class ContainerRules
         ContainerKind.SolderRobot => [Soldering.OutSlot],
         ContainerKind.Lathe or ContainerKind.CasePress or ContainerKind.MillingMachine or ContainerKind.MachiningCenter => [MachineTools.OutSlot, MachineTools.SwarfSlot],
         ContainerKind.Gantry => Enumerable.Range(Estate.HarvestFrom, Estate.HarvestSlots),
-        ContainerKind.Vessel or ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Cart
+        ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Cart
             or ContainerKind.Hopper or ContainerKind.Henbox or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer => Enumerable.Range(0, SlotCount(kind)),
         ContainerKind.IceChest or ContainerKind.IceCabinet => Enumerable.Range(0, Icebox.IceSlot(kind)), // das Eis bleibt darin
         _ => [], // auch die Ladestation: ein Greifer nähme das Werkzeug halb geladen wieder heraus
@@ -717,6 +722,9 @@ public sealed class BlockContainer
     public BlockPos Pos { get; internal set; } // nur der Inhalt einer Speicherzelle zieht um
     public ContainerKind Kind { get; }
     public ItemStack[] Slots { get; }
+
+    /// <summary>Am Boden: das Stück, an dem gerade jemand arbeitet, und wie weit es ist. Wird nicht gespeichert, dann fängt man von vorn an.</summary>
+    public GroundWork.Progress? Work { get; set; }
 
     /// <summary>Brennt gerade (Feuerstelle, Brenngrube).</summary>
     public bool Lit { get; set; }
@@ -813,7 +821,7 @@ public sealed class BlockContainer
         }
         if (!Casting.HasCrucible(Kind) || slot < Casting.ContentFirst || slot >= Casting.ContentFirst + Casting.ContentSlots) return true;
         ushort vessel = Slots[ContainerRules.VesselSlot(Kind)].Id;
-        return vessel == ItemIds.Crucible && Casting.CanMelt(itemId) || vessel == ItemIds.CookingPot && Cooking.IsIngredient(itemId);
+        return vessel == ItemIds.Crucible && Casting.FitsCrucible(itemId) || vessel == ItemIds.CookingPot && Cooking.IsIngredient(itemId);
     }
 
     /// <summary>
@@ -850,7 +858,7 @@ public sealed class BlockContainer
         }
         else if (cursor.Count == 1)
         {
-            // Tauschen nur, wenn das neue Teil auch so passt: eine Platte braucht die Kette, die Schuppen darunter brauchten sie nicht
+            // Tauschen nur, wenn das neue Teil auch so passt: Platte und Schuppen brauchen die Kette, Lamellen oder Leder davor brauchten sie nicht
             var old = s;
             s = ItemStack.Empty;
             if (ArmorParts.CanPlace(Slots, cursor.Id) == ArmorFit.Ok) (s, cursor) = (cursor, old);

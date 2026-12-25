@@ -141,7 +141,7 @@ public static class DraftWorksTests
                 Assert.True(got > hand && got <= hand * 1.25 + 1, $"{CrystalOres.Name(kind, grade)}: {got} statt {hand}");
             }
         Assert.True(R(CrystalOres.Of(0, OreGrade.Rich)) is { OutputCount: 13, Output: ItemIds.CopperNugget }, "reicher Kupferkristall: 13 statt 10");
-        Assert.True(R(ItemIds.Bone) is { Output: ItemIds.BoneMeal, OutputCount: 3 } && R(BlockIds.Limestone) is { Output: ItemIds.Lime }
+        Assert.True(R(ItemIds.Bone) is { Output: ItemIds.BoneMeal, OutputCount: 1 } && R(BlockIds.Limestone) is { Output: ItemIds.Lime, OutputCount: Mechanics.LimePerBlock }
                     && R(ItemIds.CalcinedFlint) is { Output: ItemIds.FlintPowder } && R(ItemIds.Slag) is { Output: ItemIds.ThomasMeal }, "Knochen, Kalk, Schamotte, Schlacke");
         Assert.True(R(ItemIds.Wheat) is null && R(ItemIds.Rye) is null, "Mehl bleibt der Mühle");
         foreach (var r in Mechanics.Recipes.Where(r => r.Machine == ContainerKind.Mill && r.Output != ItemIds.Flour))
@@ -388,7 +388,7 @@ public static class DraftWorksTests
         g.Server.PutInContainerForTest(above, 0, S(ItemIds.Bone, 4));
         g.Server.DropItemForTest(new Vec3d(chute.X + 0.5, chute.Y + 1.1, chute.Z + 0.6), S(ItemIds.Bone, 2));
         int InChest() => g.Server.ContainerSlotsForTest(chest).Where(s => s.Id == ItemIds.BoneMeal).Sum(s => s.Count);
-        g.Wait(() => InChest() == 18, "sechs Knochen werden zu achtzehn Knochenmehl in der Truhe", 25);
+        g.Wait(() => InChest() == 6, "sechs Knochen werden zu sechs Knochenmehl in der Truhe", 25);
         Assert.True(g.Slot(foot, In, ItemIds.Bone) == 0 && g.Server.LooseItemCount(ItemIds.Bone) == 0, "nichts bleibt liegen");
         // Erzklumpen laufen denselben Weg: ergiebiger Magnetit durch den Trichter, armer Limonit über die Rutsche
         ushort magnetite = OreLumps.Of(Minerals.Block(OreVariant.Magnetite, OreGrade.Bountiful)), limonite = OreLumps.Of(Minerals.Block(OreVariant.Limonite, OreGrade.Poor));
@@ -457,9 +457,9 @@ public static class DraftWorksTests
             {
                 g.Wait(() => g.Block(foot.Offset(0, 1, 0)) == BlockIds.StampMillTop + 2 && Draft.IsScoop(g.Block(hub)), "beide stehen noch da");
                 int at = g.Slot(foot, Out, ItemIds.BoneMeal);
-                Assert.True(at >= 3 && g.Slot(foot, In, ItemIds.Bone) > 0 && at % 3 == 0, "der Trog ist noch voll");
+                Assert.True(at >= 3 && g.Slot(foot, In, ItemIds.Bone) > 0, "der Trog ist noch voll");
                 g.Wait(() => g.Slot(foot, Out, ItemIds.BoneMeal) > at && Draft.IsWetFlume(g.Block(flume)), "und es geht weiter");
-                Assert.Equal(60, g.Slot(foot, In, ItemIds.Bone) + g.Slot(foot, Out, ItemIds.BoneMeal) / 3, "nichts verdoppelt, nichts verloren");
+                Assert.Equal(60, g.Slot(foot, In, ItemIds.Bone) + g.Slot(foot, Out, ItemIds.BoneMeal), "nichts verdoppelt, nichts verloren");
             }
         }
         finally { MechanicsTests.Cleanup(dir); }

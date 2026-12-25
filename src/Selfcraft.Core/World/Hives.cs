@@ -245,7 +245,7 @@ public static class Hives
     public static int WoodCount => Planks.Length;
 
     /// <summary>Holzart eines Stamms oder Bretts, −1 für alles andere.</summary>
-    public static int WoodOf(ushort item) => System.Array.IndexOf(Planks, Trees.IsAnyLog(item) ? Trees.PlanksOf(item) : item);
+    public static int WoodOf(ushort item) => System.Array.IndexOf(Planks, Trees.IsAnyLog(item) ? Trees.PlanksOf(item) : Boards.Is(item) ? Boards.BlockOf(item) : item);
 
     public static ushort PlanksOf(int wood) => Planks[System.Math.Clamp(wood, 0, Planks.Length - 1)];
 

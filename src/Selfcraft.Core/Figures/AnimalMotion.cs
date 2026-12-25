@@ -77,6 +77,23 @@ public static partial class AnimalMotion
     public static float Run(double speed) => Coat.Step(2.6f, 4.6f, (float)speed);
 
     /// <summary>
+    /// Wie viele Füße aufsetzen, während der Gang von <paramref name="from"/> nach <paramref name="to"/> rückt. Nur Vierbeiner treten hörbar auf:
+    /// Hasen und Vögel sind zu leicht, die meisten Monster gleiten oder huschen.
+    /// </summary>
+    public static int Footfalls(Gait gait, double from, double to, double speed)
+    {
+        if (to <= from || gait.Kind is not (GaitKind.Walker or GaitKind.Hulk)) return 0;
+        float run = gait.Kind == GaitKind.Hulk ? 0 : Run(speed);
+        int falls = 0;
+        foreach (var leg in Quadruped)
+        {
+            double beat = leg.Walk + (leg.Gallop - leg.Walk) * run; // der Fuß setzt auf, wenn sein Umlauf neu beginnt (Leg)
+            falls += (int)(System.Math.Floor(to - beat) - System.Math.Floor(from - beat));
+        }
+        return falls;
+    }
+
+    /// <summary>
     /// Setzt <paramref name="pose"/>. <paramref name="phase"/>: Stand des Gangs in Umläufen (<see cref="Advance"/>), <paramref name="speed"/> in
     /// Blöcken je Sekunde, <paramref name="time"/> in Sekunden, <paramref name="seed"/> macht jedes Tier anders, <paramref name="air"/>: Tempo nach
     /// oben oder unten in der Luft (Hühner flattern), <paramref name="alert"/> 0 bis 1: kampfbereit, es sieht sich nicht um und frisst nicht.

@@ -17,8 +17,8 @@ public static class EarthItems
     /// <summary>So viele Blöcke gibt jedes Rezept der ersten beiden Stufen: so viele, wie man hineinlegt.</summary>
     public const int PerCraft = 6;
 
-    /// <summary>So viele Blöcke gestampfte Erde bindet ein Liter Löschkalk.</summary>
-    public const int BlocksPerLiter = 8;
+    /// <summary>So viele Blöcke gestampfte Erde bindet ein Liter Löschkalk: ein halber Branntkalk je Block.</summary>
+    public const int BlocksPerLiter = 2;
 
     /// <summary>Alle Gegenstände der Gruppe, die keine Blöcke sind. Neues nur hinten anfügen.</summary>
     public static readonly ushort[] Ids = [ItemIds.WoodRammer];

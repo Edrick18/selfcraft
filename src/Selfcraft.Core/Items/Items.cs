@@ -300,6 +300,7 @@ public enum FoodGroup : byte
     Dairy,
 }
 
+/// <summary>Nährwert eines Stücks. Sättigung 0: Es zählt als Essen (Gruppe, Futter, Lager), roh isst es aber niemand.</summary>
 public sealed record FoodInfo(float Satiety, FoodGroup Group);
 
 public enum ToolKind : byte
@@ -325,6 +326,7 @@ public enum ToolKind : byte
     GeoHammer, // Geologenhammer: schlägt Gesteinsproben und klopft den Fels ab (Prospecting.Hammer.cs)
     Rammer, // Holzstampfer: macht aus Erde feste Blöcke (Earthen)
     BenchTool, // Löffelbohrer und Feile: nur für die Waffenbank (WeaponBench)
+    Saw, // Handsäge: aus Stämmen und Bretterblöcken werden Bretter (Boards)
 }
 
 /// <summary>
@@ -391,7 +393,8 @@ public sealed record ItemDef(ushort Id, string Key, string Name, int Tile, FoodI
     public bool IsHealing => Heal is not null;
 
     public bool IsBlock => ItemRegistry.IsBlockId(Id);
-    public bool IsFood => Food is not null;
+    /// <summary>Kann man es so essen? Rohes Fleisch nicht (<see cref="FoodInfo"/>).</summary>
+    public bool IsFood => Food is { Satiety: > 0 };
     public bool IsTool => Tool is not null;
 
     /// <summary>Wie viele in ein Feld passen. Werkzeuge und Rüstungen stapeln sich nicht.</summary>
@@ -413,9 +416,9 @@ public static class ItemRegistry
 
     private static readonly ItemDef[] Items = ById(
     [
-        new(ItemIds.RawMeat, "meat", "Rohes Fleisch", BlockRegistry.TileMeat, new FoodInfo(120, FoodGroup.Protein)),
-        new(ItemIds.RawPoultry, "poultry", "Rohes Geflügel", BlockRegistry.TilePoultry, new FoodInfo(100, FoodGroup.Protein)),
-        new(ItemIds.Berries, "berries", "Beeren", BlockRegistry.TileBerries, new FoodInfo(70, FoodGroup.Fruit)),
+        new(ItemIds.RawMeat, "meat", "Rohes Fleisch", BlockRegistry.TileMeat, new FoodInfo(0, FoodGroup.Protein)),
+        new(ItemIds.RawPoultry, "poultry", "Rohes Geflügel", BlockRegistry.TilePoultry, new FoodInfo(0, FoodGroup.Protein)),
+        new(ItemIds.Berries, "berries", "Beeren", BlockRegistry.TileBerries, new FoodInfo(80, FoodGroup.Fruit)),
         new(ItemIds.Hide, "hide", "Rohfell", BlockRegistry.TileHide),
         new(ItemIds.Feather, "feather", "Feder", BlockRegistry.TileFeather),
         new(ItemIds.Stick, "stick", "Stock", BlockRegistry.TileStick),
@@ -428,8 +431,8 @@ public static class ItemRegistry
         new(ItemIds.FlintPickaxe, "flint_pickaxe", "Feuerstein (alt)", BlockRegistry.TileFlint),
         new(ItemIds.FlintShovel, "flint_shovel", "Feuersteinschaufel", BlockRegistry.TileShovel, Tool: StoneAgeMaterials.ToolOf(StoneAgeStuff.Flint, StoneAgeForm.Shovel)),
         new(ItemIds.FlintSpear, "flint_spear", "Feuersteinspeer", BlockRegistry.TileSpear, Tool: StoneAgeMaterials.ToolOf(StoneAgeStuff.Flint, StoneAgeForm.Spear)),
-        new(ItemIds.CookedMeat, "cooked_meat", "Gebratenes Fleisch", BlockRegistry.TileCookedMeat, new FoodInfo(300, FoodGroup.Protein)),
-        new(ItemIds.CookedPoultry, "cooked_poultry", "Gebratenes Geflügel", BlockRegistry.TileCookedPoultry, new FoodInfo(250, FoodGroup.Protein)),
+        new(ItemIds.CookedMeat, "cooked_meat", "Gebratenes Fleisch", BlockRegistry.TileCookedMeat, new FoodInfo(280, FoodGroup.Protein)),
+        new(ItemIds.CookedPoultry, "cooked_poultry", "Gebratenes Geflügel", BlockRegistry.TileCookedPoultry, new FoodInfo(200, FoodGroup.Protein)),
         new(ItemIds.FireDrill, "fire_drill", "Feuerbohrer", BlockRegistry.TileFireDrill, Tool: new(ToolKind.FireStarter, 1f, 20, 1)),
         new(ItemIds.ClayBall, "clay_ball", "Blauer Tonklumpen", BlockRegistry.TileClayBall),
         new(ItemIds.RawVessel, "raw_vessel", "Ungebranntes Vorratsgefäß", BlockRegistry.TileRawVessel),
@@ -437,7 +440,7 @@ public static class ItemRegistry
         new(ItemIds.WheatSeeds, "wheat_seeds", "Dinkelsamen", BlockRegistry.TileWheatSeeds),
         new(ItemIds.Wheat, "wheat", "Dinkelkörner", BlockRegistry.TileWheatItem, new FoodInfo(60, FoodGroup.Grain)),
         new(ItemIds.RoastedGrain, "roasted_grain", "Geröstete Körner", BlockRegistry.TileRoastedGrain, new FoodInfo(150, FoodGroup.Grain)),
-        new(ItemIds.Carrot, "carrot", "Möhre", BlockRegistry.TileCarrotItem, new FoodInfo(90, FoodGroup.Vegetable)),
+        new(ItemIds.Carrot, "carrot", "Möhre", BlockRegistry.TileCarrotItem, new FoodInfo(100, FoodGroup.Vegetable)),
         new(ItemIds.Egg, "egg", "Ei", BlockRegistry.TileEgg),
         new(ItemIds.CookedEgg, "cooked_egg", "Gebratenes Ei", BlockRegistry.TileCookedEgg, new FoodInfo(160, FoodGroup.Protein)),
         new(ItemIds.Rot, "rot", "Verdorbenes", BlockRegistry.TileRot),
@@ -464,7 +467,7 @@ public static class ItemRegistry
         new(ItemIds.Coal, "coal", "Steinkohle", BlockRegistry.TileCoal),
         new(ItemIds.Flour, "flour", "Mehl", BlockRegistry.TileFlour),
         new(ItemIds.Dough, "dough", "Teig", BlockRegistry.TileDough),
-        new(ItemIds.Bread, "bread", "Fladenbrot", BlockRegistry.TileBread, new FoodInfo(280, FoodGroup.Grain)),
+        new(ItemIds.Bread, "bread", "Fladenbrot", BlockRegistry.TileBread, new FoodInfo(Baking.FlatbreadSatiety, FoodGroup.Grain)),
         new(ItemIds.CopperPlate, "copper_plate", "Kupferblech", BlockRegistry.TileCopperPlate),
         new(ItemIds.IronPlate, "iron_plate", "Eisenblech", BlockRegistry.TileIronPlate),
         new(ItemIds.CopperWire, "copper_wire", "Kupferdraht", BlockRegistry.TileCopperWire),
@@ -612,7 +615,7 @@ public static class ItemRegistry
         .. CrystalOres.Defs(),
         // Koch-Plan, Schritt 1
         new(ItemIds.Quark, "quark", "Quark", BlockRegistry.TileQuark, new FoodInfo(Dairy.QuarkSatiety, FoodGroup.Dairy), Stack: 32),
-        new(ItemIds.CheeseYoung, "young_cheese", "Käse im Tuch", BlockRegistry.TileCheeseYoung, Stack: 8),
+        new(ItemIds.CheeseYoung, "young_cheese", "Frischer Käse", BlockRegistry.TileCheeseYoung, Stack: 8),
         new(ItemIds.Cheese, "cheese", "Käse", BlockRegistry.TileCheese, new FoodInfo(Dairy.CheeseSatiety, FoodGroup.Dairy), Stack: 16),
         // Koch-Plan, Schritt 2
         new(ItemIds.Loaf, "loaf", "Brotlaib", BlockRegistry.TileLoaf, new FoodInfo(Baking.LoafSatiety, FoodGroup.Grain), Stack: 16),
@@ -671,7 +674,7 @@ public static class ItemRegistry
         new(ItemIds.StoneArrowhead, "stone_arrowhead", "Pfeilspitze aus Stein", BlockRegistry.TileStoneArrowhead),
         new(ItemIds.FlintArrow, "flint_arrow", "Pfeil mit Feuersteinspitze", BlockRegistry.TileFlintArrow),
         new(ItemIds.StoneArrow, "stone_arrow", "Pfeil mit Steinspitze", BlockRegistry.TileStoneArrow),
-        new(ItemIds.SimpleBow, "simple_bow", "Einfacher Bogen", BlockRegistry.TileBow, Tool: new(ToolKind.Bow, 1f, 100, 1)),
+        new(ItemIds.SimpleBow, "simple_bow", "Einfacher Bogen", BlockRegistry.TileBow, Tool: new(ToolKind.Bow, 1f, 240, 1)),
         .. Hunting.Defs(),
         .. ToolForms.Defs(),
         .. ToolForms.WarDefs(),
@@ -708,6 +711,8 @@ public static class ItemRegistry
         .. RollingItems.Defs(),
         .. SteamItems.Defs(),
         .. RailItems.Defs(),
+        .. PeatItems.Defs(),
+        .. TreeSeedItems.Defs(),
         .. MineralItems.Defs(),
         .. StainlessItems.Defs(),
         .. IceItems.Defs(),
@@ -718,6 +723,9 @@ public static class ItemRegistry
         .. HiveItems.Defs(),
         .. ApiaryItems.Defs(),
         .. BagItems.Defs(),
+        .. Boards.Defs(),
+        .. Nails.Defs(),
+        .. StuffItems.Defs(),
     ]);
 
     /// <summary>Nach Kennung geordnet: die Blöcke der Materialien dürfen zwischen anderen Gegenständen liegen.</summary>
@@ -743,9 +751,8 @@ public static class ItemRegistry
     public static ushort StoneHead(FlintHead h) => (ushort)(ItemIds.StoneHead0 + (int)h);
 
     /// <summary>
-    /// Die Liste an ihrer Kennung (ab <see cref="ItemIds.FirstItem"/>). Die Kennungen folgen lückenlos aufeinander; nur vor der
-    /// Kleidung (ab <see cref="ItemIds.StrawHat"/>) bleiben Nummern für die Blöcke neuer Werkzeugmaterialien frei, und ab den Heilmitteln
-    /// (<see cref="ItemIds.HealFrom"/>) dürfen Nummern ausgelassen werden.
+    /// Die Liste an ihrer Kennung (ab <see cref="ItemIds.FirstItem"/>). Die Kennungen folgen lückenlos aufeinander, bis zu den Blöcken neuer
+    /// Werkzeugmaterialien (<see cref="ItemIds.MaterialsFrom"/>); von dort an dürfen Nummern ausgelassen werden.
     /// </summary>
     private static readonly ItemDef?[] ByNumber = Number(Items);
 
@@ -755,7 +762,7 @@ public static class ItemRegistry
         int next = ItemIds.FirstItem;
         foreach (var d in items)
         {
-            if (d.Id != next && !(d.Id == ItemIds.StrawHat && d.Id > next) && !(d.Id >= ItemIds.HealFrom && d.Id > next)) // ab den Heilmitteln dürfen Lücken bleiben
+            if (d.Id != next && !(d.Id >= ItemIds.MaterialsFrom && d.Id > next)) // ab den Werkzeugmaterialien dürfen Lücken bleiben
                 throw new InvalidOperationException($"Gegenstand {d.Key} hat Kennung {d.Id}, erwartet {next}");
             table[d.Id - ItemIds.FirstItem] = d;
             next = d.Id + 1;
@@ -767,7 +774,7 @@ public static class ItemRegistry
     // nach Kennung; in der Lücke vor der zweiten Reihe der Blöcke steht nichts
     private static readonly ItemDef?[] BlockItems = Enumerable.Range(0, BlockRegistry.Count)
         .Select(i => BlockRegistry.Exists((ushort)i) ? BlockRegistry.Get((ushort)i) : null)
-        .Select(b => b is null ? null : new ItemDef(b.Id, b.Key, b.Name, b.ItemTile))
+        .Select(b => b is null ? null : new ItemDef(b.Id, b.Key, b.Name, b.ItemTile, StuffItems.FoodOf(b.Id)))
         .ToArray();
 
     /// <summary>Ist die Kennung die eines Blocks (erste oder zweite Reihe) und keine eines Gegenstands?</summary>
@@ -816,7 +823,7 @@ public static class ItemRegistry
                ?? all.FirstOrDefault(d => d.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase) || d.Key.StartsWith(n, StringComparison.Ordinal));
     }
 
-    /// <summary>Name mit Zustand, etwa „Feuersteinbeil (41/60)“ oder „Beeren (+70 Sättigung, Obst, noch 2 Tage frisch)“.</summary>
+    /// <summary>Name mit Zustand, etwa „Feuersteinbeil (41/60)“ oder „Beeren (+80 Sättigung, Obst, noch 2 Tage frisch)“.</summary>
     /// <param name="nowMinutes">Spielzeit in Minuten seit Weltbeginn, für die Frische; null = ohne Frische.</param>
     public static string Describe(ItemStack s, double? nowMinutes = null)
     {
@@ -865,6 +872,8 @@ public static class ItemRegistry
         if (World.Fishes.OfItem(s.Id) is not null) return FishItems.Describe(s, fresh);
         if (s.Id == ItemIds.CheeseYoung) return $"{def.Name} (Reife {Dairy.Ripeness(s) * 100:0} %)";
         if (Drinks.ByCup(s.Id) is { Distilled: true }) return $"{def.Name} (+{def.Food!.Satiety:0} Sättigung)"; // Gebranntes nährt nicht
+        if (s.Id == StuffItems.FlyAgaric) return $"{def.Name} (giftig{(fresh.Length > 0 ? ", " + fresh : "")})";
+        if (def.Food is { Satiety: 0 }) return $"{def.Name} (erst garen{(fresh.Length > 0 ? ", " + fresh : "")})";
         if (def.Food is { } f) return $"{def.Name} (+{f.Satiety:0} Sättigung, {FoodGroupNames[(int)f.Group]}{(fresh.Length > 0 ? ", " + fresh : "")})";
         string effect = Nutrients.EffectText(s.Id);
         if (effect.Length > 0) return $"{def.Name} (Acker: {effect})";

@@ -36,15 +36,13 @@ public static class OvenTests
         Assert.Equal(Baking.MaxWood, ContainerRules.SlotLimit(oven, ItemIds.Firewood, Baking.FuelSlot), "höchstens sechs Scheite");
         Assert.Equal(1, ContainerRules.SlotLimit(oven, ItemIds.Dough, 2), "ein Teig je Platz");
 
-        var build = Recipes.All.Single(r => r.Output.Id == BlockIds.ClayOven);
-        Assert.True(build.Inputs.Length == 8 && build.Inputs.All(i => i == ItemIds.FireClay) && !build.Cells.Contains(4), "Ring aus Feuerton");
-        var cut = Recipes.All.Single(r => r.Output.Id == ItemIds.BreadSlice);
-        Assert.True(cut.Inputs is [ItemIds.Loaf] && cut.Tool == ToolKind.Knife && cut.Output.Count == 4, "Messer über Brotlaib gibt 4 Scheiben");
+        var cut = GroundWork.All.Single(t => t.Output.Id == ItemIds.BreadSlice);
+        Assert.True(cut.Input == ItemIds.Loaf && cut.Tool == ToolKind.Knife && cut.Output.Count == 4, "ein Brotlaib gibt am Boden oder auf dem Tisch 4 Scheiben");
         Assert.True(ItemCatalog.Processes().Any(p => p.Station == oven && p.Input == ItemIds.Dough && p.Output == ItemIds.Loaf), "im Nachschlagewerk");
 
         float Food(ushort id) => ItemRegistry.Get(id).Food!.Satiety;
-        Assert.True(Food(ItemIds.Loaf) == 360 && Food(ItemIds.BreadSlice) == 90 && Food(ItemIds.Bread) == 280,
-            "Laib 360 (4 Scheiben zu 90), Fladenbrot 280");
+        Assert.True(Food(ItemIds.Loaf) == 300 && Food(ItemIds.BreadSlice) == 75 && Food(ItemIds.Bread) == 240,
+            "Laib 300 (4 Scheiben zu 75), Fladenbrot 240");
     }
 
     [Test]

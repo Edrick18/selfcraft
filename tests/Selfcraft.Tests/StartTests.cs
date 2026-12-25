@@ -38,14 +38,15 @@ public static class StartTests
             Assert.Equal(WorkResult.Done, last, $"{r.Name}: fertig, wenn es der Vorlage gleicht");
         }
 
-        // Klopfen: wer die Vorlage trifft, zerbricht den Stein; Hinzufügen geht nicht
+        // Klopfen: Die Vorlage hält jedem Schlag stand; Hinzufügen geht nicht
         var blade = Workpieces.For(WorkKind.Knapping).First();
         var piece = new Workpiece { Kind = WorkKind.Knapping };
         piece.Begin(blade);
         Assert.Equal(WorkResult.Nothing, piece.Apply(true, 0, 0, 0, 1), "beim Klopfen kommt nichts dazu");
         int px = Enumerable.Range(0, 16).First(x => Enumerable.Range(0, 16).Any(y => blade.At(x, y, 0)));
         int py = Enumerable.Range(0, 16).First(y => blade.At(px, y, 0));
-        Assert.Equal(WorkResult.Ruined, piece.Apply(false, px, py, 0, 1), "Vorlage getroffen");
+        int whole = piece.FilledCount;
+        Assert.True(piece.Apply(false, px, py, 0, 1) == WorkResult.Spared && piece.FilledCount == whole && piece.At(px, py, 0), "Vorlage getroffen: Der Schlag prallt ab");
 
         // Formen: Pinsel 3 × 3 und Schicht übernehmen
         var pan = Workpieces.Making(ItemIds.RawBowl).Single(); // seit Vintage-Treue 7 ist die Waschpfanne aus Holz
@@ -116,7 +117,7 @@ public static class StartTests
                 Assert.Eventually(() => At(spot) is null && a.World.GetBlock(spot) == BlockIds.Air && a.Inventory.CountOf(ItemRegistry.Head(FlintHead.Blade)) == 1,
                     Pump, "Klinge fertig, das Werkstück ist weg");
 
-                // Zweiter Versuch: Beilkopf, aber die Vorlage getroffen
+                // Zweiter Versuch, Beilkopf: ohne Schlagstein in der Hand geschieht nichts, und ein Schlag auf die Vorlage schadet nicht
                 a.SelectSlot(SlotOf(ItemIds.Flint));
                 Pump();
                 a.UseBlock(ground);
@@ -124,9 +125,22 @@ public static class StartTests
                 var axe = Workpieces.Making(ItemRegistry.Head(FlintHead.Axe)).Single();
                 a.WorkAction(spot, WorkActionKind.Select, axe.Id);
                 Assert.Eventually(() => At(spot)?.Recipe == axe.Id, Pump, "Beilkopf gewählt");
+                Assert.Equal(0, a.Inventory.CountOf(ItemIds.Flint), "der letzte Feuerstein liegt am Boden");
+                int before = At(spot)!.FilledCount;
+                var loose = Enumerable.Range(0, 256).Select(i => (X: i % 16, Y: i / 16)).Where(c => At(spot)!.At(c.X, c.Y, 0) && !axe.At(c.X, c.Y, 0)).ToList();
+                a.WorkAction(spot, WorkActionKind.Remove, loose[0].X, loose[0].Y, 0, 1);
+                Assert.Eventually(() => events.OfType<ClientEvent.Chat>().Any(c => c.Text.Contains("zweiten Stein")), Pump, "ohne zweiten Stein kommt der Hinweis");
+                Assert.Equal(before, At(spot)!.FilledCount, "mit leerer Hand bricht nichts ab");
+                a.SendChat("/gib stone_chunk 1");
+                Assert.Eventually(() => a.Inventory.CountOf(ItemIds.StoneChunk) == 1, Pump, "Schlagstein");
+                a.SelectSlot(SlotOf(ItemIds.StoneChunk));
                 a.WorkAction(spot, WorkActionKind.Remove, 7, 7, 0, 1);
-                Assert.Eventually(() => At(spot) is null && a.World.GetBlock(spot) == BlockIds.Air, Pump, "Stein zersprungen");
-                Assert.Equal(0, a.Inventory.CountOf(ItemIds.Flint) + a.Inventory.CountOf(ItemRegistry.Head(FlintHead.Axe)), "Feuerstein verloren, kein Beilkopf");
+                a.WorkAction(spot, WorkActionKind.Remove, loose[0].X, loose[0].Y, 0, 1);
+                Assert.Eventually(() => At(spot)!.FilledCount < before, Pump, "mit dem Schlagstein bricht der Rand");
+                Assert.True(At(spot)!.At(7, 7, 0), "die Vorlage ist heil");
+                foreach (var c in loose.Skip(1)) a.WorkAction(spot, WorkActionKind.Remove, c.X, c.Y, 0, 1);
+                Assert.Eventually(() => At(spot) is null && a.Inventory.CountOf(ItemRegistry.Head(FlintHead.Axe)) == 1, Pump, "Beilkopf fertig");
+                Assert.Equal(1, a.Inventory.CountOf(ItemIds.StoneChunk), "der Schlagstein bleibt");
 
                 // Ton formen wie in Vintage Story: Schüssel, erst nur die unterste Schicht. Ton wird beim Setzen aus der Hand genommen
                 a.SendChat("/gib clay_ball 14");

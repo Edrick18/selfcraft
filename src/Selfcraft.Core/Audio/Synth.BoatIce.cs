@@ -5,7 +5,7 @@ namespace Selfcraft.Core.Audio;
 /// <summary>Eis brechen: erst läuft ein Sprung durch die Decke und singt, dann bricht die Platte unter dem Bug und die Schollen reiben sich am Rumpf.</summary>
 public static partial class Synth
 {
-    internal static SoundInfo IceInfo(Sound sound) => sound == Sound.IceCrack ? new(4, 0.4f, 60) : new(4, 0.55f, 44);
+    internal static SoundInfo IceInfo(Sound sound) => sound == Sound.IceCrack ? new(4, 60) : new(4, 44);
 
     private static float[]? BreakingIce(Sound sound, Random rng)
     {

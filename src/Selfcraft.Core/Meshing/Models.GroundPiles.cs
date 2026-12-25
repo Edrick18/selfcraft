@@ -4,58 +4,134 @@ using MfMetal = Selfcraft.Core.Items.Metal;
 
 namespace Selfcraft.Core.Meshing;
 
-/// <summary>Was am Boden liegt (<see cref="GroundPiles"/>): jedes Ding als sein Körper, bis zu vier in den Vierteln des Blocks, Barren kreuzweise geschichtet, Kohle geschüttet.</summary>
+/// <summary>
+/// Was am Boden liegt (<see cref="GroundPiles"/>): Haufen, die mit der Menge wachsen (Models.GroundHeaps.cs), Kleines in den Vierteln des Blocks, lange
+/// Werkzeuge zu zweit nebeneinander oder an die Wand gelehnt, Großes allein. Jedes Ding ist sein eigener Körper aus der Hand.
+/// </summary>
 public static partial class Models
 {
     /// <summary>Wie viele Felder hier Körper zeigen (nicht Geschirr, das zeichnet <see cref="Shown"/>).</summary>
-    public static int GoodsShown(ushort block, IReadOnlyList<ItemStack> items) =>
-        ContainerRules.KindOf(block) == ContainerKind.GroundStorage ? items.Count(i => !i.IsEmpty && GroundPiles.LiesDown(i.Id)) : 0;
-
-    public static void EmitGoods(MeshData m, IReadOnlyList<ItemStack> items, float sky, float light, GunBook? guns = null)
+    public static int GoodsShown(ushort block, IReadOnlyList<ItemStack> items)
     {
+        if (ContainerRules.KindOf(block) != ContainerKind.GroundStorage) return 0;
+        int n = 0;
+        for (int i = 0; i < items.Count && i < ContainerRules.GroundSlots; i++)
+            if (!items[i].IsEmpty && GroundPiles.LiesDown(items[i].Id)) n++;
+        return n;
+    }
+
+    /// <param name="block">Der Block, in dem es liegt; er sagt, ob es an einer Wand lehnt.</param>
+    public static void EmitGoods(MeshData m, IReadOnlyList<ItemStack> items, float sky, float light, GunBook? guns = null, ushort block = 0)
+    {
+        var work = GroundWork.Progress.Read(items);
+        bool leans = GroundPiles.IsLeaning(block);
+        if (!leans && GroundPiles.IsHeap(items))
+        {
+            var (id, count) = (items[0].Id, items[0].Count);
+            if (work is { } top && top.Fits(items)) // das oberste Stück ist in Arbeit, der Rest liegt darunter
+            {
+                if (count > 1) Copy(m, HeapMesh(id, count - 1), sky, light);
+                EmitWorked(m, top, BuildHeap(id, count, count - 1), () => Lying(GroundWork.For(id)!.Output, 0, guns), sky, light);
+            }
+            else Copy(m, HeapMesh(id, count), sky, light);
+            return;
+        }
+        bool pairs = GroundPiles.InPairs(items);
         for (int i = 0; i < items.Count && i < ContainerRules.GroundSlots; i++)
         {
             var it = items[i];
+            if (work is { } busy && busy.Slot == i && busy.Fits(items)) // Models.GroundWork.cs
+            {
+                EmitWorked(m, busy, Lying(it.WithCount(1), i, guns), () => Lying(GroundWork.For(it.Id)!.Output, i, guns), sky, light);
+                if (it.Count == 1) continue;
+                it = it.WithCount(it.Count - 1);
+            }
             if (it.IsEmpty || !GroundPiles.LiesDown(it.Id)) continue;
-            var body = GoodsBody(it, guns);
-            if (body.IsEmpty) continue;
-            if (GroundPiles.PileSize(it.Id) == GroundPiles.Bars) BarPile(m, body, it.Count, sky, light);
-            else if (GroundPiles.PileSize(it.Id) > 0) CoalPile(m, body, it.Count, sky, light);
-            else Pile(m, Laid(body, GoodsBody(SizedLike(it.Id))), 1, 1, i * 7 + it.Id, 0, (i % 2 == 0 ? 4.1f : 11.9f, 0, i < 2 ? 4.1f : 11.9f), (7.4f, 9, 7.4f), 0.75f, sky, light, SizeOf(it.Id, true));
+            if (leans) LeanTool(m, UprightTool(it, guns), i % 2, GroundPiles.WallOf(block), sky, light);
+            else if (pairs) LayTool(m, UprightTool(it, guns), i % 2, it.Id, sky, light);
+            else if (GroundPiles.IsLamp(it.Id)) Pile(m, Item(it.Id), 1, 1, i, 0, QuarterAt(i), (6.4f, 11, 6.4f), 0.8f, sky, light, lit: true);
+            else LaySmall(m, it, i, guns, sky, light);
         }
+    }
+
+    /// <summary>Kleines in seinem Viertel (Filets, Scheiben und Käse auch zu mehreren), Großes allein in der Mitte.</summary>
+    private static void LaySmall(MeshData m, ItemStack it, int slot, GunBook? guns, float sky, float light)
+    {
+        var body = GoodsBody(it, guns);
+        if (body.IsEmpty) return;
+        bool alone = GroundPiles.Layout(it.Id).Spots == 1 && GroundPiles.HeapOf(it.Id) is null;
+        int shown = alone ? 1 : System.Math.Min(it.Count, 4);
+        Pile(m, Laid(body, GoodsBody(SizedLike(it.Id))), shown, shown > 1 ? 4 : 1, slot * 7 + it.Id, 0, alone ? (8, 0, 8) : QuarterAt(slot), alone ? (15, 14, 15) : (7.4f, 9, 7.4f), alone ? 1 : 0.75f, sky, light,
+            SizeOf(it.Id, true));
+    }
+
+    /// <summary>Ein einzelnes Stück so hingelegt, wie es in diesem Feld liegt.</summary>
+    private static MeshData Lying(ItemStack one, int slot, GunBook? guns)
+    {
+        var m = new MeshData();
+        LaySmall(m, one.WithCount(1), slot, guns, 1, 1);
+        return m;
+    }
+
+    private static (float X, float Y, float Z) QuarterAt(int slot) => (slot % 2 == 0 ? 4.1f : 11.9f, 0, slot < 2 ? 4.1f : 11.9f);
+
+    /// <summary>Lang hingelegt, der Kopf im Osten: je Hälfte des Blocks eins.</summary>
+    private static void LayTool(MeshData m, MeshData upright, int half, int seed, float sky, float light)
+    {
+        if (upright.IsEmpty) return;
+        var flat = new MeshData(); // Länge nach X, Dicke nach oben
+        for (int i = 0; i < upright.VertexCount; i++)
+            Vertex(flat, upright.Positions[i * 3 + 1], upright.Positions[i * 3 + 2], upright.Positions[i * 3], (upright.Normals[i * 3 + 1], upright.Normals[i * 3 + 2], upright.Normals[i * 3]),
+                upright.Uvs[i * 2], upright.Uvs[i * 2 + 1], (int)upright.Layers[i], 1, 1, 0);
+        flat.Indices.AddRange(upright.Indices);
+        var (low, high) = BoundsOf(flat);
+        float scale = MathF.Min(ToolScale, MathF.Min(15.4f / ((high.X - low.X) * 16), 7.7f / ((high.Z - low.Z) * 16)));
+        float yaw = ((float)Gen.Hashing.Unit(5111, seed, half, 1) - 0.5f) * 5;
+        Put(m, flat, scale, yaw, 0, (8, 0, half == 0 ? 4 : 12), ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2), sky, light);
+    }
+
+    /// <summary>So groß ist ein Werkzeug am Boden höchstens gegenüber dem in der Hand.</summary>
+    private const float ToolScale = 0.85f;
+
+    /// <summary>Schräg an die Wand gestellt, zu der <paramref name="wall"/> zeigt: je Hälfte eins, das rechte eine Spur steiler.</summary>
+    private static void LeanTool(MeshData m, MeshData upright, int half, int wall, float sky, float light)
+    {
+        if (upright.IsEmpty) return;
+        var (low, high) = BoundsOf(upright);
+        float scale = MathF.Min(ToolScale, MathF.Min(15.4f / ((high.Y - low.Y) * 16), 7.8f / ((high.X - low.X) * 16)));
+        var (s, c) = SinCos(half == 0 ? 15 : 12.5f);
+        var tilted = new MeshData();
+        for (int i = 0; i < upright.VertexCount; i++)
+        {
+            float y = upright.Positions[i * 3 + 1], z = upright.Positions[i * 3 + 2], ny = upright.Normals[i * 3 + 1], nz = upright.Normals[i * 3 + 2];
+            Vertex(tilted, upright.Positions[i * 3], y * c + z * s, -y * s + z * c, (upright.Normals[i * 3], ny * c + nz * s, -ny * s + nz * c),
+                upright.Uvs[i * 2], upright.Uvs[i * 2 + 1], (int)upright.Layers[i], 1, 1, 0);
+        }
+        tilted.Indices.AddRange(upright.Indices);
+        (low, high) = BoundsOf(tilted);
+        Put(m, tilted, scale, 0, wall, (half == 0 ? 4 : 12, 0, 0.12f), ((low.X + high.X) / 2, low.Y, low.Z), sky, light);
+    }
+
+    /// <summary>Ein fertiges Netz im Licht dieser Stelle anfügen.</summary>
+    private static void Copy(MeshData m, MeshData body, float sky, float light)
+    {
+        int start = m.VertexCount, count = body.VertexCount;
+        m.Positions.AddRange(body.Positions);
+        m.Normals.AddRange(body.Normals);
+        m.Uvs.AddRange(body.Uvs);
+        m.Layers.AddRange(body.Layers);
+        m.Tints.AddRange(body.Tints);
+        m.Shades.AddRange(body.Shades);
+        System.Runtime.InteropServices.CollectionsMarshal.SetCount(m.SkyLight, start + count);
+        System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m.SkyLight)[start..].Fill(sky);
+        System.Runtime.InteropServices.CollectionsMarshal.SetCount(m.BlockLight, start + count);
+        System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m.BlockLight)[start..].Fill(light);
+        m.Indices.EnsureCapacity(m.Indices.Count + body.Indices.Count);
+        foreach (int i in body.Indices) m.Indices.Add(start + i);
     }
 
     /// <summary>Das Bild eines Haufens, solange das Spiel noch nicht weiß, was darauf liegt: drei Barren.</summary>
     private static readonly ModelBox[] PileSign = Separate(
         [.. new[] { (0f, 1.8f), (0f, 8.6f), (3.1f, 5.2f) }.SelectMany(at => MfIngot(ToolMaterials.SurfaceTile(MfMetal.Copper), ToolMaterials.EdgeTile(MfMetal.Copper))
             .Select(b => b with { X0 = b.X0 + 2, X1 = b.X1 + 2, Y0 = b.Y0 + at.Item1, Y1 = b.Y1 + at.Item1, Z0 = b.Z0 + at.Item2, Z1 = b.Z1 + at.Item2 }))]).ToArray();
-
-    /// <summary>Acht Barren je Lage, die nächste quer darüber.</summary>
-    private static void BarPile(MeshData m, MeshData body, int count, float sky, float light)
-    {
-        var (low, high) = BoundsOf(body);
-        float scale = MathF.Min(7.8f / ((high.X - low.X) * 16), 3.8f / ((high.Z - low.Z) * 16));
-        (float X, float Y, float Z) foot = ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2);
-        for (int n = 0; n < count; n++)
-        {
-            int layer = n / 8, row = n % 8 / 2, side = n % 2;
-            float jitter = ((float)Gen.Hashing.Unit(5103, layer, n, 1) - 0.5f) * 3;
-            Put(m, body, scale, jitter, layer % 2, (side == 0 ? 4 : 12, layer * 2, 2 + row * 4), foot, sky, light);
-        }
-    }
-
-    /// <summary>Vier Brocken je Lage, versetzt und verdreht; sie greifen ineinander, damit es ein Haufen ist und kein Turm.</summary>
-    private static void CoalPile(MeshData m, MeshData body, int count, float sky, float light)
-    {
-        var (low, high) = BoundsOf(body);
-        float wide = MathF.Max(high.X - low.X, high.Z - low.Z) * 16, tall = (high.Y - low.Y) * 16, scale = MathF.Min(8.4f / wide, 5.5f / tall);
-        (float X, float Y, float Z) foot = ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2);
-        for (int n = 0; n < count; n++)
-        {
-            int layer = n / 4, k = n % 4;
-            float Off(int salt) => (float)Gen.Hashing.Unit(5107, layer, k, salt) - 0.5f;
-            float lift = MathF.Max(0, MathF.Min(layer * 2, 16 - tall * scale)); // die oberste Lage ragt nicht aus dem Block
-            Put(m, body, scale, Off(1) * 360, 0, ((k % 2 == 0 ? 4.4f : 11.6f) + Off(2) * 1.6f, lift, (k < 2 ? 4.4f : 11.6f) + Off(3) * 1.6f), foot, sky, light);
-        }
-    }
 }

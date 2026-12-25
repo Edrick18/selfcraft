@@ -1,0 +1,203 @@
+using Selfcraft.Core.Entities;
+using Selfcraft.Core.Items;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Tests;
+
+/// <summary>
+/// Was kann man von der leeren Hand aus bekommen? Beginnt mit dem, was in der Welt wächst und liegt, und wendet so lange alle Wege an, bis nichts Neues mehr
+/// dazukommt: abbauen (mit der Werkzeugstufe, die der Block verlangt), jagen, Raster, alle Verfahren des Nachschlagewerks samt ihrer Station, ihrem Brennstoff
+/// und ihrer Kraft, und die Handgriffe in der Welt (<see cref="Deeds"/>). Wer Gegenstände sperrt, fragt, was ohne sie geht (ohne Bretter,
+/// ohne Metall).
+/// </summary>
+internal sealed class Reach
+{
+    /// <summary>Ein Handgriff in der Welt, der in keinem Rezept steht: Aus diesen Dingen (von jeder Gruppe eines) wird das.</summary>
+    public sealed record Deed(string How, ushort[] Gives, params ushort[][] Needs);
+
+    private readonly Dictionary<ushort, string> _how = [];
+    private readonly Func<ushort, bool> _without;
+
+    private readonly IReadOnlyList<Recipe> _recipes;
+    private readonly Deed[] _deeds;
+
+    public Reach(Func<ushort, bool>? without = null, IReadOnlyList<Recipe>? recipes = null, params Deed[] more)
+    {
+        _without = without ?? (_ => false);
+        _recipes = recipes ?? Recipes.All;
+        _deeds = [.. Deeds, .. more];
+        while (Dig() | Hunt() | Craft() | Work() | Act()) { }
+    }
+
+    public bool Has(ushort id) => _how.ContainsKey(id);
+
+    /// <summary>Auf welchem Weg es zuerst da war, leer: gar nicht.</summary>
+    public string How(ushort id) => _how.GetValueOrDefault(id, "");
+
+    private bool Any(IEnumerable<ushort> ids) => ids.Any(Has);
+
+    private bool Get(ushort id, string how) => id != 0 && !Has(id) && !_without(id) && _how.TryAdd(id, how);
+
+    // ---------------- Abbauen ----------------
+
+    /// <summary>Was ohne Zutun des Spielers in der Welt steht, liegt oder wächst; keine Bauwerke, denn wo sie stehen, ist Glückssache.</summary>
+    public static bool Grows(ushort id) =>
+        BlockIds.IsWild(id) || IceFloes.Is(id) || Rocks.All.Contains(id) || Rocks.IsWorldOnly(id) || BlockRegistry.IsLoose(id) || Minerals.IsLoose(id)
+        || Minerals.IsOre(id) || Ores.Of(id) is not null || Soil.IsDirt(id) || Soil.IsGrass(id) || Trees.IsLog(id) || Trees.IsLeaves(id) || Farming.CropOf(id) is not null || Modern.GroupOf(id) == ModernGroup.Waterlife
+        || BlockIds.IsMushroom(id) || BlockIds.IsPeat(id) || BlockIds.IsCrystal(id) || Pumpkins.IsFruit(id) || WildStuffs.IsCutCattail(id) // die Stoppeln bleiben nach dem ersten Schnitt stehen
+        || id is Glazing.QuartzVein or Glazing.GoldVein or Larder.RockSalt or BlockIds.FlintVein or BlockIds.BogIron or BlockIds.Sand or BlockIds.Gravel or BlockIds.Clay or BlockIds.RedClay
+            or BlockIds.TallGrass or BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe or BlockIds.Vine or BlockIds.SnowLayer or BlockIds.BigLeaf or BlockIds.Bromeliad
+            or >= BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds or >= BlockIds.WildHive and < BlockIds.WildHive + 4;
+
+    private static readonly ushort[] Wild = [.. BlockRegistry.All.Where(b => b.Id != 0 && Grows(b.Id)).Select(b => b.Id)];
+
+    /// <summary>Hat immer Glück: Jede Beute, die es nur manchmal gibt, fällt.</summary>
+    private sealed class Lucky : Random
+    {
+        public override double NextDouble() => 0;
+        public override int Next(int max) => Math.Max(0, max - 1);
+        public override int Next(int min, int max) => Math.Max(min, max - 1);
+    }
+
+    private static readonly Dictionary<(ushort Block, ushort Tool), ushort[]> Fallen = [];
+
+    /// <summary>Alles, was dieser Block mit diesem Werkzeug geben kann (0 = Hand).</summary>
+    private static ushort[] Falls(ushort block, ushort tool)
+    {
+        if (Fallen.TryGetValue((block, tool), out var known)) return known;
+        var info = tool == 0 ? null : ItemRegistry.Tool(tool);
+        var rng = new Random(block);
+        return Fallen[(block, tool)] = [.. Enumerable.Range(0, 12).SelectMany(i => BlockDrops.Roll(block, info, i == 0 ? new Lucky() : rng)).Select(s => s.Id).Distinct()];
+    }
+
+    private readonly HashSet<ushort> _tried = [];
+
+    private bool Dig()
+    {
+        bool more = false;
+        // Hand und je Art und Stufe ein Werkzeug
+        var tools = _how.Keys.Select(id => (Id: id, Info: ItemRegistry.Tool(id))).Where(t => t.Info is { Kind: ToolKind.Pickaxe or ToolKind.Axe or ToolKind.Shovel or ToolKind.Knife or ToolKind.Scythe })
+            .GroupBy(t => (t.Info!.Kind, t.Info.Tier)).Select(g => g.Min(t => t.Id)).Prepend((ushort)0).Where(_tried.Add).ToArray();
+        foreach (ushort tool in tools)
+            foreach (ushort block in Wild)
+                foreach (ushort item in Falls(block, tool)) more |= Get(item, $"{Name(block)} abbauen{(tool == 0 ? "" : ", " + Name(tool))}");
+        return more;
+    }
+
+    private bool Hunt()
+    {
+        bool more = false, knife = Any(Tools(ToolKind.Knife));
+        foreach (var c in Creatures.All)
+            if (knife || !Remains.LeavesCarcass(c))
+                foreach (var d in c.Drops) more |= Get(d.Item, $"{c.Name} erlegen");
+        return more;
+    }
+
+    // ---------------- Herstellen ----------------
+
+    private static readonly ILookup<ToolKind, ushort> ByKind = ItemRegistry.All.Where(d => d.Tool is not null).ToLookup(d => d.Tool!.Kind, d => d.Id);
+
+    public static IEnumerable<ushort> Tools(ToolKind kind) => ByKind[kind];
+
+    private bool Craft()
+    {
+        bool more = false;
+        foreach (var r in _recipes)
+        {
+            if (r.Tool != ToolKind.None && !Any(Tools(r.Tool)) || !r.Inputs.All(i => Any(Recipes.Variants(i, r.Exact)))) continue;
+            if (r.Output.Id == Recipes.AnyPlanks && r.Inputs.Contains(Recipes.AnyLog))
+                foreach (var t in Trees.All.Where(t => Has(t.Log))) more |= Get(Trees.PlanksOf(t.Log), $"Raster {r.Id}");
+            else more |= Get(r.Output.Id, $"Raster {r.Id}");
+        }
+        return more;
+    }
+
+    /// <summary>Was ein Verfahren außer Zutat und Gefäß noch braucht.</summary>
+    private bool Runs(ProcessRecipe p)
+    {
+        if (p.StationBlock is var block && block is not (BlockIds.Air or BlockIds.Campfire or BlockIds.PitKiln or BlockIds.FirewoodPile) && !Any(Same(block))) return false;
+        if (block is BlockIds.Campfire or BlockIds.PitKiln or BlockIds.FirewoodPile && !(Has(ItemIds.Firewood) && Has(ItemIds.DryGrass))) return false;
+        if (p.NeedsFire && !Any(Tools(ToolKind.FireStarter))) return false;
+        if (p.Fuel != 0 && !Has(p.Fuel)) return false;
+        return p.Station switch
+        {
+            ContainerKind.Anvil => Any(Tools(ToolKind.Hammer)) && Any(Tools(ToolKind.Tongs)) && Has(BlockIds.Forge),
+            ContainerKind.ElectricFurnace or ContainerKind.Freezer or ContainerKind.SolderRobot => Electricity,
+            _ when ContainerRules.IsMachine(p.Station) || p.Station is ContainerKind.RollingMill => Power,
+            _ => true,
+        };
+    }
+
+    /// <summary>Dreht sich etwas, von Wasser, Wind, Tier oder Dampf?</summary>
+    private bool Power => Any(BlockRegistry.All.Where(b => Mechanics.IsSource(b.Id)).Select(b => b.Id)) && Any([BlockIds.Axle]);
+
+    private bool Electricity => Any(ItemRegistry.All.Where(d => ItemRegistry.IsBlockId(d.Id) && Electrics.PartOf(d.Id) is ElectricPart.Dynamo).Select(d => d.Id));
+
+    /// <summary>Der Block oder ein gleichwertiger (Ambosse und Herde gibt es in mehreren Stufen).</summary>
+    private static IEnumerable<ushort> Same(ushort block) => Anvils.Is(block) ? ItemRegistry.All.Where(d => Anvils.Is(d.Id)).Select(d => d.Id) : [block];
+
+    private bool Work()
+    {
+        bool more = false;
+        foreach (var p in ItemCatalog.Processes())
+            if (!Has(p.Output) && Any(Recipes.Variants(p.Input)) && (p.Needs == 0 || Has(p.Needs)) && (p.Extra == 0 || Any(Recipes.Variants(p.Extra))) && Runs(p))
+                more |= Get(p.Output, $"{p.StationName} ({p.Verb})");
+        return more;
+    }
+
+    // ---------------- Handgriffe in der Welt ----------------
+
+    private static ushort[] Kind(ToolKind kind) => [.. Tools(kind)];
+    private static ushort[] Each(Func<ItemDef, bool> of) => [.. ItemRegistry.All.Where(of).Select(d => d.Id)];
+
+    /// <summary>
+    /// Was man an Blöcken, Tieren und Geräten von Hand macht. Neues gehört hierher, wenn es weder Rezept noch Verfahren (<see cref="ItemCatalog.Processes"/>) hat,
+    /// mit allem, was man dafür wirklich braucht.
+    /// </summary>
+    public static readonly Deed[] Deeds =
+    [
+        new("Fackel am Feuer anzünden", [BlockIds.Torch], [BlockIds.TorchUnlit], [ItemIds.Firewood], Kind(ToolKind.FireStarter)),
+        new("Harz am Kiefernstamm absammeln", [ItemIds.Resin]),
+        new("Asche aus der Feuerstelle", [ItemIds.WoodAsh], [ItemIds.Firewood], Kind(ToolKind.FireStarter)),
+        new("Flechtzaun mit Lehmputz bestreichen", [BlockIds.WattleDaub], [BlockIds.WattleFence], [ItemIds.Daub]),
+        new("Volk zieht in den Bienenkorb", [BlockIds.SkepBees], [BlockIds.Skep]),
+        new("liegen lassen, bis es verdirbt", [ItemIds.Rot], [ItemIds.Berries]),
+        new("Tiere füttern", [ItemIds.Manure, ItemIds.Egg, ItemIds.FertileEgg], [ItemIds.Wheat], [BlockIds.Henbox]),
+        new("Eimer am Wasser füllen", [ItemIds.WaterLiquid, ItemIds.BucketWater], [ItemIds.Bucket]),
+        new("melken", [ItemIds.MilkLiquid, ItemIds.BucketMilk], [ItemIds.Bucket]),
+        new("Milch im Fass stehen lassen", [ItemIds.Quark], [ItemIds.BucketMilk], [BlockIds.Barrel]),
+        new("im Keller reifen lassen", [ItemIds.Cheese], [ItemIds.CheeseYoung]),
+        new("Käse räuchern", [ItemIds.SmokedCheese], [ItemIds.Cheese], [BlockIds.SmokeRack], [ItemIds.Firewood]),
+        new("in Wachstuch einschlagen", [.. Enumerable.Range(ItemIds.WrappedFood, ItemIds.WrappedCakeSlice - ItemIds.WrappedFood + 1).Select(i => (ushort)i)], [ItemIds.WaxCloth], [ItemIds.CakeSlice]),
+        new("Brotbrett: belegen", [ItemIds.OpenBread, ItemIds.Sandwich], [BlockIds.BreadBoard], [ItemIds.BreadSlice], [ItemIds.CookedMeat]),
+        new("Brotbrett: Pastete legen", [ItemIds.RawPie], [BlockIds.BreadBoard], [ItemIds.Dough], [ItemIds.Berries]),
+        new("Brotbrett: Rührkuchen anrühren", [ItemIds.RawCake], [BlockIds.BreadBoard], [ItemIds.Flour], [ItemIds.Egg], [ItemIds.Berries], [ItemIds.BucketMilk]),
+        new("Brotbrett: Pastete anschneiden", [ItemIds.PieSlice], [BlockIds.BreadBoard], [ItemIds.Pie], Kind(ToolKind.Knife)),
+        new("Brotbrett: Kuchen anschneiden", [ItemIds.CakeSlice], [BlockIds.BreadBoard], [ItemIds.Cake], Kind(ToolKind.Knife)),
+        new("Sand und Kies auswaschen", [ItemIds.WashPanSand, ItemIds.WashPanGravel, ItemIds.GoldNugget], [ItemIds.WashPan], [BlockIds.Sand]),
+        new("im Tiegel schmelzen", [ItemIds.CrucibleMolten], [ItemIds.Crucible], [ItemIds.CopperNugget], [ItemIds.Charcoal]),
+        new("Hochofen: läuft mit dem Roheisen ab", [ItemIds.Slag], [BlockIds.BlastFurnace], [ItemIds.PigIron]),
+        new("Kadaver ausnehmen: Hirsch", [ItemIds.Antler, ItemIds.RawSinew], Kind(ToolKind.Knife)),
+        new("in Erde graben", [ItemIds.Worm], Kind(ToolKind.Shovel)),
+        new("angeln", [.. Fishes.All.Select(f => f.Item)], [ItemIds.StickRod], [ItemIds.Worm]),
+        new("Fisch zerlegen", [ItemIds.FishBones], [.. Fishes.All.Select(f => f.Item)], Kind(ToolKind.Knife)),
+        new("mit dem Handbohrer bohren", [ItemIds.DrillCore], [BlockIds.CoreDrill], [ItemIds.IronDrillBit, ItemIds.SteelDrillBit]),
+        new("im Kühlschrank abkühlen", [ItemIds.CoolPad], [BlockIds.Fridge], [ItemIds.GelPad]),
+        new("am Rüstungsständer zusammenbauen", Each(d => ArmorParts.IsAssembled(d.Id)), [BlockIds.ArmorStand], Kind(ToolKind.Needle), Each(d => ArmorParts.Info(d.Id) is not null)),
+        .. Trees.All.Where(t => Boards.OfLog(t.Log) != 0).Select(t => new Deed("am liegenden Stamm Bretter sägen", [Boards.OfLog(t.Log)], [t.Log], Kind(ToolKind.Saw))),
+        new("am liegenden Stamm Feuerholz hacken", [ItemIds.Firewood], [.. Trees.All.Select(t => t.Log)], Kind(ToolKind.Axe)),
+        .. Trees.All.Where(t => LaidLogs.Peeled(t.Log) != 0).Select(t => new Deed("liegenden Stamm schälen", [ItemIds.OakBark, LaidLogs.Peeled(t.Log)], [t.Log], Kind(ToolKind.Knife))),
+        .. GroundWork.All.Select(t => new Deed($"am Boden {t.Verb}", [t.Output.Id], [t.Input], t.Held != 0 ? [t.Held] : Kind(t.Tool))), // Käse, Klumpen und Kristallerz, Fisch, Brot, Haut
+        new("Späne aus der Drehbank", [.. MachiningItems.Swarfs.Select(s => s.Swarf)], [BlockIds.Lathe]),
+    ];
+
+    private bool Act()
+    {
+        bool more = false;
+        foreach (var d in _deeds)
+            if (d.Needs.All(Any)) foreach (ushort id in d.Gives) more |= Get(id, d.How);
+        return more;
+    }
+
+    private static string Name(ushort id) => ItemRegistry.Get(id).Name;
+}

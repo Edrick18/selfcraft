@@ -11,21 +11,21 @@ public static partial class DraftItems
 
     private static IEnumerable<Recipe> WorksRecipes()
     {
-        const ushort planks = Items.Recipes.AnyPlanks, log = Items.Recipes.AnyLog;
+        const ushort boards = Items.Recipes.AnyBoard, log = Items.Recipes.AnyLog;
         ushort br = Metals.Ingot(Metal.Bronze), axle = BlockIds.Axle, bowl = ItemIds.Bowl, leather = ItemIds.Leather, fat = ItemIds.Tallow;
-        // Ring aus Brettern, oben und unten die Schüsseln daran, mit Leder festgebunden, in der Mitte die Welle in Bronzelagern
-        yield return new(1800, new ItemStack(BlockIds.ScoopWheel, 1), [planks, bowl, planks, leather, axle, br, planks, bowl, fat])
-            { Shape = "###/###/###", Amounts = [2, 4, 2, 2, 1, 1, 2, 4, 1] };
-        // Zwei Seitenwände und ein Boden, mit Talg gedichtet
-        yield return new(1801, new ItemStack(BlockIds.Flume, 4), [planks, fat, planks, planks]) { Shape = "###/_#_" };
+        // Ring aus 12 Brettern, oben und unten die Schüsseln daran, mit Leder festgebunden, in der Mitte die Welle in Bronzelagern
+        yield return new(1800, new ItemStack(BlockIds.ScoopWheel, 1), [boards, bowl, boards, leather, axle, br, boards, bowl, fat])
+            { Shape = "###/###/###", Amounts = [4, 4, 4, 2, 1, 1, 4, 4, 1] };
+        // Zwei Seitenwände und ein Boden, je zwei Bretter lang, mit Talg gedichtet
+        yield return new(1801, new ItemStack(BlockIds.Flume, 4), [boards, fat, boards, boards]) { Shape = "###/_#_", Amounts = [2, 1, 2, 2] };
         // Oben der Rahmen mit den Daumen, darunter die Nockenwelle in Leder und Talg, unten bronzene Schuhe über dem Trog aus Stein
-        yield return new(1802, new ItemStack(BlockIds.StampMill, 1), [log, planks, log, leather, axle, fat, br, ItemIds.StoneChunk, br])
+        yield return new(1802, new ItemStack(BlockIds.StampMill, 1), [log, boards, log, leather, axle, fat, br, ItemIds.StoneChunk, br])
             { Shape = "###/###/###", Amounts = [2, 4, 2, 1, 1, 1, 2, 6, 1] };
     }
 
     /// <summary>
-    /// Was das Pochwerk zerstößt: Erzklumpen zu so vielen Brocken wie der Hammer, Erzkristalle zu mehr (<see cref="Draft.CrystalGain"/>), Knochen so
-    /// ergiebig wie von Hand, dazu alles Harte, das auch die Mühle mahlt (<paramref name="mill"/>); nur das Mehl bleibt ihr.
+    /// Was das Pochwerk zerstößt: Erzklumpen zu so vielen Brocken wie der Hammer, Erzkristalle zu mehr (<see cref="Draft.CrystalGain"/>),
+    /// dazu alles Harte, das auch die Mühle mahlt (<paramref name="mill"/>), Knochen eingeschlossen; nur das Mehl bleibt ihr.
     /// </summary>
     public static IEnumerable<MachineRecipe> StampRecipes(IEnumerable<MachineRecipe> mill)
     {
@@ -34,8 +34,7 @@ public static partial class DraftItems
             foreach (var grade in Enum.GetValues<OreGrade>())
                 yield return new(ContainerKind.StampMill, CrystalOres.Of(kind, grade), CrystalOres.Nugget(kind),
                     (int)System.Math.Ceiling(CrystalOres.Nuggets(kind, grade) * Draft.CrystalGain), Draft.CrystalSeconds);
-        yield return new(ContainerKind.StampMill, ItemIds.Bone, ItemIds.BoneMeal, 3, Draft.StampSeconds);
-        foreach (var r in mill.Where(r => r.Machine == ContainerKind.Mill && r.Output is not (ItemIds.Flour or ItemIds.BoneMeal)))
+        foreach (var r in mill.Where(r => r.Machine == ContainerKind.Mill && r.Output != ItemIds.Flour))
             yield return r with { Machine = ContainerKind.StampMill, Seconds = Draft.StampSeconds };
     }
 

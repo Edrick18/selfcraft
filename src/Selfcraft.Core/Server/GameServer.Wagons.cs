@@ -66,7 +66,7 @@ public sealed partial class GameServer
     {
         _world.SetByPlayer(pos, id);
         BroadcastBlock(pos, id);
-        EmitSound(Sound.SwitchClick, pos.Center, 0.7f, 0.6f);
+        EmitSound(Sound.WagonLever, pos.Center, 0.9f, 0.88f); // der Stellhebel der Weiche
     }
 
     /// <summary>Kommt der Spieler mit der Hand ans Fahrzeug? Wer darin sitzt, immer.</summary>
@@ -363,7 +363,7 @@ public sealed partial class GameServer
                 e.Body.Velocity = Vec3d.Zero;
                 e.Wagon!.Pitch = 0;
                 e.Wagon.MoveSent = null;
-                EmitSound(Sound.WagonBump, at, 1, 0.75f);
+                EmitSound(Sound.WagonBump, at, 1.3f, 0.8f);
                 break;
         }
     }

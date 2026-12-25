@@ -20,7 +20,7 @@ public sealed partial class GameServer
         if (InWindow(pos, next)) return true; // niemanden einklemmen
         _world.SetByPlayer(pos, next);
         BroadcastBlock(pos, next);
-        EmitSound(open ? Sound.DoorOpen : Sound.DoorClose, pos.Center, 0.7f, 1.35f); // leichter und heller als eine Tür
+        EmitSound(open ? Sound.DoorOpen : Sound.DoorClose, pos.Center, 0.5f, 1.2f); // leichter und heller als eine Tür
         return true;
     }
 

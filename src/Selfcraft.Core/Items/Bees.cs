@@ -22,8 +22,8 @@ public static class Bees
     /// <summary>Bei dieser Lufttemperatur und darunter ruhen die Bienen; bei der zweiten geht das Gesammelte verloren.</summary>
     public const double SleepTemperature = 0, ResetTemperature = -10;
 
-    /// <summary>Waben aus einem vollen Korb und aus einem wilden Stock; so viel Trockengras kommt beim Ernten höchstens zurück.</summary>
-    public const int CombsPerSkep = 3, CombsPerHive = 1, GrassBack = 8;
+    /// <summary>Waben aus einem vollen Korb und aus einem wilden Stock; so viele der 16 Schilfhalme kommen beim Ernten zurück (Vintage Story: im Mittel 6).</summary>
+    public const int CombsPerSkep = 3, CombsPerHive = 1, ReedBackMin = 4, ReedBackMax = 8;
 
     /// <summary>Gestört stechen die Bienen mit dieser Chance, so viele Lebenspunkte weg.</summary>
     public const double StingChance = 0.5;

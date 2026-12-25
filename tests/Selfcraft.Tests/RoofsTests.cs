@@ -665,7 +665,9 @@ public static class RoofsTests
             var ridge = Recipes.All.Where(r => r.Output.Id == Roofs.Ridge(kind)).ToArray();
             Assert.True(slope.Length == 1 && ridge.Length == 1, $"{kind}: ein Rezept für die Schräge, eins für den First");
             string Price(Recipe r) => string.Join(", ", r.Inputs.Select((id, i) => (id, n: r.Amount(i))).GroupBy(p => p.id).OrderBy(g => g.Key).Select(g => $"{g.Key} × {g.Sum(p => p.n)}")) + $" → {r.Output.Count}";
-            Assert.Equal(Price(slope[0]), Price(ridge[0]), $"{kind}: beide kosten gleich viel");
+            if (kind != RoofKind.Thatch) Assert.Equal(Price(slope[0]), Price(ridge[0]), $"{kind}: beide kosten gleich viel");
+            else foreach (var (r, grass) in ((Recipe, int)[])[(slope[0], 16), (ridge[0], 24)])
+                Assert.True(r.Output.Count == 4 && r.Inputs.Select((id, i) => id == ItemIds.DryGrass ? r.Amount(i) : 0).Sum() == grass, $"Strohdach: {grass} Trockengras für vier");
             foreach (var r in (Recipe[])[slope[0], ridge[0]])
             {
                 var grid = Enumerable.Repeat(ItemStack.Empty, Recipes.GridSize).ToArray();
@@ -681,14 +683,14 @@ public static class RoofsTests
             grid[r.ToolCell] = new ItemStack(Recipes.ExampleTool(r.Tool), 1);
             Assert.Equal(id, Recipes.Match(grid)?.Id ?? 0, $"Rezept {id} findet sich selbst");
         }
-        // Dachziegel: formen und brennen; ein Dach aus 40 Schrägen bleibt eine Sache von einem Tag
+        // Dachziegel: formen und brennen; ein Dach aus 40 Schrägen braucht höchstens zwei Gruben
         var form = Workpieces.For(WorkKind.Clay).Single(w => w.Output.Id == ItemIds.RawRoofTile);
         Assert.True(form.Output.Count == RoofingItems.TilesFormed && form.Cost <= 6, $"acht Ziegel aus {form.Cost} Klumpen");
         Assert.Equal(ItemIds.RoofTile, FireRules.Fired(ItemIds.RawRoofTile), "gebrannt");
-        Assert.Equal((1, RoofingItems.TilesPerPit), FireRules.GroundLayout(ItemIds.RawRoofTile), "ein ganzer Stapel in der Grube");
+        Assert.Equal((1, RoofingItems.TilesPerPit), (1, FireRules.KilnBatch(ItemIds.RawRoofTile)), "ein ganzer Stapel in der Grube");
         var tile = RoofingItems.Prices.Single(p => p.Kind == RoofKind.Tile);
         int tiles = 40 / tile.Made * 3 * tile.Count;
-        Assert.True(tiles <= RoofingItems.TilesPerPit, $"{tiles} Ziegel für 40 Schrägen: eine Grube");
+        Assert.True(tiles <= 2 * RoofingItems.TilesPerPit, $"{tiles} Ziegel für 40 Schrägen: zwei Gruben");
     }
 
     [Test]

@@ -12,7 +12,7 @@ public readonly record struct HandPose(float X, float Y, float Z, float Pitch, f
 
 /// <summary>Schlagbewegungen je Werkzeugart: Stoß, Hieb schräg, Schlag von oben, Stich nach unten, Heranziehen, Schnitt,
 /// Mähschwung, gerader Stich, Hammerschlag, Reiben, Sägen, beidhändiger Hieb, Andrücken eines laufenden Elektrowerkzeugs, Stampfen.</summary>
-public enum SwingStyle : byte { Punch, Chop, Pick, Dig, Pull, Slash, Reap, Thrust, Hammer, Drill, Saw, Cleave, Power, Ram }
+public enum SwingStyle : byte { Punch, Chop, Pick, Dig, Pull, Slash, Reap, Thrust, Hammer, Drill, Saw, Cleave, Power, Ram, Knap }
 
 /// <summary>Lage eines Werkzeugs in der Faust: erst um den Stiel (Yaw), dann nach vorn (Pitch), dann seitlich (Roll), in Rad.</summary>
 public readonly record struct HoldPose(float Pitch, float Yaw, float Roll, float Size = 0.36f);
@@ -37,6 +37,7 @@ public static class Motion
         ToolKind.Hammer or ToolKind.GeoHammer => SwingStyle.Hammer,
         ToolKind.FireStarter => SwingStyle.Drill,
         ToolKind.Rammer => SwingStyle.Ram,
+        ToolKind.Saw => SwingStyle.Saw,
         _ => SwingStyle.Punch,
     };
 
@@ -91,6 +92,7 @@ public static class Motion
         ToolKind.Knife => new(-0.45f, 2.85f, 0.3f),
         ToolKind.Chisel => new(-0.6f, 0.4f, 0.25f),
         ToolKind.Scythe => new(-0.35f, 2.95f, 0.15f, 0.4f), // Klinge zur Mitte
+        ToolKind.Saw => new(-0.7f, 2.9f, 0.2f, 0.4f), // nach vorn geneigt, die Zähne zur Mitte
         ToolKind.FireStarter => new(-0.2f, 0.4f, 0.15f),
         ToolKind.Bow => new(-0.15f, 2.6f, 0.35f, 0.4f),    // schräg im Profil: Bügel und Sehne sind zu sehen
         ToolKind.Rammer => new(-1.05f, 0.5f, 0.42f, 0.5f), // der Klotz zeigt nach vorn zur Wand
@@ -128,6 +130,8 @@ public static class Motion
             SwingStyle.Hammer => (new(0.02f, 0.03f, 0.02f, 0.14f, -0.05f, 0, 0.35f), new(-0.1f, 0.08f, -0.09f, -0.08f, 0.2f, 0, -0.75f)),
             // Stampfer: zu sich heran und gerade in die Wand stoßen
             SwingStyle.Ram => (new(0.03f, 0.03f, 0.16f, 0.1f, -0.06f, 0, 0.12f), new(-0.12f, 0.07f, -0.24f, -0.06f, 0.16f, 0, -0.3f)),
+            // Schlagstein: kurz anheben und vor sich auf das Stück am Boden schlagen
+            SwingStyle.Knap => (new(0, 0.07f, 0.02f, 0.14f, -0.02f, 0, 0.12f), new(-0.2f, -0.01f, -0.17f, -0.14f, 0.2f, 0, -0.3f)),
             // beidhändig: weit nach oben rechts ausholen und quer durchziehen (das Handgelenk kaum zurück, sonst steht der Kopf vor der Nase)
             SwingStyle.Cleave => (new(0.05f, 0.06f, -0.06f, 0.22f, -0.14f, -0.35f, 0.15f), new(-0.15f, 0.1f, -0.1f, -0.08f, 0.28f, 0.45f, -0.85f)),
             _ => default,
@@ -177,7 +181,7 @@ public static class Motion
     public static double HitSeconds(SwingStyle style) => Duration(style) * Beats(style).Hit;
 
     /// <summary>In diesem Teil der Bewegung sind Bohrhammer und Kettensäge angesetzt (davor und danach geht es in die Ruhelage).</summary>
-    private const double PressFrom = 0.25, PressTo = 0.75;
+    public const double PressFrom = 0.25, PressTo = 0.75;
 
     /// <summary>
     /// Den Stand der Bewegung um <paramref name="step"/> weiterrücken. Beim Arbeiten folgt Schlag auf Schlag; Elektrowerkzeuge bleiben stattdessen
@@ -196,6 +200,7 @@ public static class Motion
     {
         SwingStyle.Pick => 0.6f,
         SwingStyle.Ram => (float)World.Earthen.BlowPause - 0.04f,
+        SwingStyle.Knap => (float)Items.AutoWork.KnapSeconds,
         SwingStyle.Cleave => 0.72f,
         SwingStyle.Chop or SwingStyle.Reap => 0.56f,
         SwingStyle.Dig => 0.52f,

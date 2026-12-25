@@ -74,7 +74,7 @@ public static class ElectricItems
             new(id, new ItemStack(output, count), [.. parts.Select(p => p.Item)]) { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
         ushort wire = ItemIds.CopperWire, cu = ItemIds.CopperPlate, br = ItemIds.BronzePlate, fe = ItemIds.IronPlate, st = ItemIds.SteelPlate, coil = ItemIds.Coil,
-            tin = Metals.Ingot(Metal.Tin), planks = Items.Recipes.AnyPlanks, gear = Items.Recipes.AnyGear, axle = BlockIds.Axle, quartz = ItemIds.Quartz,
+            tin = Metals.Ingot(Metal.Tin), boards = Items.Recipes.AnyBoard, gear = Items.Recipes.AnyGear, axle = BlockIds.Axle, quartz = ItemIds.Quartz,
             linen = ItemIds.Linen, tallow = ItemIds.Tallow, brick = ItemIds.Brick, fire = ItemIds.FireBrick, pipe = ItemIds.CastIronPipe;
         ushort bare = Cables.Kinds[0].First, cloth = Cables.Kinds[1].First, heavy = Cables.Kinds[2].First, bulb = ElectricLamps.Kinds[0].First;
         yield return R(1200, coil, 1, "#/#", (wire, 4), (fe, 1));
@@ -85,8 +85,8 @@ public static class ElectricItems
         yield return R(1204, cloth, 6, "###", (bare, 6), (linen, 1), (tallow, 1));
         yield return R(1205, heavy, 4, "###", (cloth, 4), (wire, 4), (st, 1));
         yield return R(1206, BlockIds.CableDuct, 2, "##", (brick, 4), (wire, 2));
-        yield return R(1207, BlockIds.PowerSwitch, 1, "###", (planks, 1), (cu, 1), (wire, 1));
-        yield return R(1208, BlockIds.Battery, 1, "##/##", (cu, 3), (tin, 3), (planks, 2), (wire, 2));
+        yield return R(1207, BlockIds.PowerSwitch, 1, "###", (boards, 1), (cu, 1), (wire, 1));
+        yield return R(1208, BlockIds.Battery, 1, "##/##", (cu, 3), (tin, 3), (boards, 2), (wire, 2));
         yield return R(1209, BlockIds.ElectricMotor, 1, "##/##", (coil, 2), (axle, 1), (fe, 2), (gear, 1));
         yield return R(1210, bulb, 2, "#/#/#", (quartz, 1), (wire, 1), (cu, 1));
         yield return R(1211, ElectricLamps.Kinds[1].First, 1, "#/#/#", (wire, 1), (br, 2), (bulb, 3));
@@ -94,13 +94,13 @@ public static class ElectricItems
         yield return R(1213, ElectricLamps.Kinds[3].First, 1, "#/#/#", (bulb, 2), (wire, 2), (st, 3));
         yield return R(1214, BlockIds.DoorDrive, 1, "###", (coil, 1), (gear, 1), (br, 1));
         yield return R(1215, BlockIds.ElectricFurnace, 1, "##/##", (st, 4), (coil, 2), (fire, 6), (wire, 4));
-        yield return R(1216, BlockIds.Fridge, 1, "##/##", (st, 4), (BlockIds.ElectricMotor, 1), (pipe, 2), (planks, 4));
-        yield return R(1217, BlockIds.Charger, 1, "##/##", (cu, 2), (coil, 1), (planks, 2), (wire, 2));
+        yield return R(1216, BlockIds.Fridge, 1, "##/##", (st, 4), (BlockIds.ElectricMotor, 1), (pipe, 2), (boards, 4));
+        yield return R(1217, BlockIds.Charger, 1, "##/##", (cu, 2), (coil, 1), (boards, 2), (wire, 2));
         yield return R(1218, BlockIds.RadioBoard, 1, "##/##", (BlockIds.Terminal4, 1), (coil, 2), (quartz, 1), (wire, 4));
         yield return R(1219, BlockIds.ElectricStove, 1, "##/##", (st, 4), (coil, 2), (fire, 4), (cu, 2));
         yield return R(1220, ItemIds.PowerDrill, 1, "##/##", (st, 3), (coil, 2), (gear, 1), (tin, 1));
-        yield return R(1222, BlockIds.Construct, 4, "##", (planks, 2), (ItemIds.Stick, 4));
-        yield return R(1221, ItemIds.Chainsaw, 1, "##/##", (st, 2), (coil, 2), (ItemIds.ChainRings0, 2), (tin, 1));
+        yield return R(1222, BlockIds.Construct, 4, "##", (boards, 2), (ItemIds.Stick, 4));
+        yield return R(1221, ItemIds.Chainsaw, 1, "##/##", (st, 2), (coil, 2), (ArmorParts.Platelets(Metal.Steel), 4), (tin, 1)); // die Sägekette aus flachen Gliedern, ein Barren
         // Freileitung: je Block viel weniger Kupfer als ein Kabel, dafür braucht sie Masten
         yield return R(1223, ItemIds.OverheadWire, 4, "##", (wire, 4), (st, 1));
         yield return R(1224, BlockIds.PowerPole, 1, "#/#/#", (BlockIds.Insulator, 1), (fe, 1), (Items.Recipes.AnyLog, 3));

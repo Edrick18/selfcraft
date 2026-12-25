@@ -43,10 +43,11 @@ public sealed partial class GameServer
             else if (last < 0) s.Conn.Send(new BenchOpenMsg(pos, Refit: false));
             else if (c.Setting2 == 0 && c.Progress == 0)
             {
+                ushort off = c.Slots[last].Id;
                 GiveOrDrop(s, c.Slots[last], AboveBench(c));
                 c.Slots[last] = ItemStack.Empty;
                 if (plan.IsRepair && last == 0) ClearBench(s, c);
-                EmitSound(Sound.StepWood, AboveBench(c), 0.6f, 1.3f);
+                EmitPut(off, AboveBench(c), taken: true);
             }
         }
         else if (WeaponBench.PlaceFor(plan, held, c.Slots) is >= 0 and var slot)
@@ -55,7 +56,7 @@ public sealed partial class GameServer
             c.Slots[slot] = held.WithCount(c.Slots[slot].Count + n);
             s.Inventory.SetSlot(s.Inventory.Selected, held.WithCount(held.Count - n));
             SendInventory(s);
-            EmitSound(Sound.StepWood, AboveBench(c), 0.7f, 1.5f);
+            EmitPut(held.Id, AboveBench(c));
         }
         else if (!WeaponBench.IsTool(held)) SmithHint(s, "Das gehört nicht zu diesem Bauplan.");
         ShowBench(c);
@@ -93,7 +94,7 @@ public sealed partial class GameServer
                     s.Inventory.SetSlot(s.Inventory.Selected, held.WithCount(held.Count - 1));
                     SendInventory(s);
                 }
-                EmitSound(Sound.StepWood, AboveBench(c), 0.6f, 1.2f);
+                EmitSound(Sound.PlaceWood, AboveBench(c), 0.6f, 1.2f);
                 break;
             case BenchAction.Work when WeaponBench.Plan(c.Setting) is { } plan:
                 var step = plan.Steps[System.Math.Min(c.Setting2, plan.Steps.Length - 1)];

@@ -7,14 +7,14 @@ public static partial class Synth
 {
     internal static SoundInfo SeaCreatureInfo(Sound s) => s switch
     {
-        Sound.CallGull => new(5, 0.26f, 48),
-        Sound.CallDolphin => new(5, 0.08f, 30),
-        Sound.CallSeal => new(4, 0.15f, 36),
-        Sound.CallHeron => new(3, 0.33f, 36),
-        Sound.CallWhale => new(4, 0.17f, 64),
-        Sound.WhaleBlow => new(3, 0.75f, 64),
-        Sound.SeaBreath => new(4, 0.25f, 20),
-        _ => new(3, 0.3f, 16),
+        Sound.CallGull => new(5, 48),
+        Sound.CallDolphin => new(5, 30),
+        Sound.CallSeal => new(4, 36),
+        Sound.CallHeron => new(3, 36),
+        Sound.CallWhale => new(4, 64),
+        Sound.WhaleBlow => new(3, 64),
+        Sound.SeaBreath => new(4, 20),
+        _ => new(3, 16),
     };
 
     private static float[]? AtSea(Sound sound, Random rng)

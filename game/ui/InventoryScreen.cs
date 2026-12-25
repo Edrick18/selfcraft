@@ -400,7 +400,7 @@ public partial class InventoryScreen : CanvasLayer
         _burnBar.GetParent<Control>().Visible = flow is null && (fire || furnace);
         _burnBar.Set(c.Lit ? c.Burn : 0, "", UiTheme.Rust);
         _burnLabel.Text = c.Lit ? "Feuer" : "Aus";
-        _progressBar.GetParent<Control>().Visible = flow is null && (kiln || machine || power || kind == ContainerKind.Anvil);
+        _progressBar.GetParent<Control>().Visible = flow is null && (kiln || machine || power || kind == ContainerKind.Anvil || kind == ContainerKind.Barrel && c.Progress > 0);
         _progressBar.Set(c.Progress, "", UiTheme.Ochre);
         _progressLabel.Text = ProgressWord(kind, c);
         if (kind == ContainerKind.Barrel)
@@ -414,13 +414,14 @@ public partial class InventoryScreen : CanvasLayer
         else RefreshProcess(c, flow);
     }
 
-    /// <summary>Was gerade im Fass ist und worauf die Milch wartet.</summary>
+    /// <summary>Was gerade im Fass ist, was daraus wird und wie lange es noch dauert.</summary>
     private static string BarrelState(ContainerMsg c)
     {
         if (c.Slots.Length <= Barrels.LiquidSlot) return "Das Fass ist leer.";
         if (c.Info.Length > 0) return c.Info; // Eis darin: was da ist, wie lange es reicht, wie warm der Raum ist
         string cure = Larder.CureText(c.Slots, c.Progress); // Pökeln und Einlegen: Restzeit oder was fehlt
-        if (c.Slots[Barrels.LiquidSlot].IsEmpty) return cure.Length > 0 ? cure : "Das Fass ist leer.";
+        if (cure.Length == 0) cure = Barrels.BrewText(c.Slots, c.Progress); // was entsteht und wie lange noch, oder was fehlt
+        if (c.Slots[Barrels.LiquidSlot].IsEmpty) return cure.Length > 0 || !c.Slots[Barrels.OutputSlot].IsEmpty ? cure : "Das Fass ist leer.";
         var liquid = c.Slots[Barrels.LiquidSlot];
         string state = $"Im Fass: {liquid.Count} von {Barrels.CapacityOf(liquid.Id)} l {Honey.LiquidName(liquid)}."; // beim Wodka nur die Hälfte: daraus wird doppelt so viel Tinktur
         if (liquid.Id != ItemIds.MilkLiquid) return cure.Length > 0 ? state + " " + cure : state;
@@ -494,13 +495,20 @@ public partial class InventoryScreen : CanvasLayer
         var need = _frame.GetCombinedMinimumSize();
         var view = _root.GetViewportRect().Size;
         float room = view.Y - 24, wide = view.X - ListRoom - 20;
-        float scale = Math.Min(1f, Math.Min(need.Y > 0 ? room / need.Y : 1f, need.X > 0 ? wide / need.X : 1f));
+        float scale = Math.Min(FrameFits(need), _shrink);
         // Passt es in einer Richtung nicht, liegt es oben beziehungsweise links im Rahmen; der Drehpunkt ist so gewählt, dass dort Rand bleibt.
         float x = need.X > wide ? 8f / (1f - scale) : need.X / 2;
         float y = need.Y > room ? 12f / (1f - scale) : need.Y / 2;
         _frame.PivotOffset = new Vector2(x, y);
         _frame.Scale = new Vector2(scale, scale);
         _frame.TextureFilter = scale < 1 ? CanvasItem.TextureFilterEnum.Linear : CanvasItem.TextureFilterEnum.ParentNode; // sonst fehlen verkleinert ganze Striche der Buchstaben
+    }
+
+    /// <summary>So stark verkleinert passt ein Rahmen dieser Größe aufs Bild (1: wie er ist).</summary>
+    private float FrameFits(Vector2 need)
+    {
+        var view = _root.GetViewportRect().Size;
+        return Math.Min(1f, Math.Min(need.Y > 0 ? (view.Y - 24) / need.Y : 1f, need.X > 0 ? (view.X - ListRoom - 20) / need.X : 1f));
     }
 
     /// <summary>Für den Probelauf: wo der Rahmen auf dem Bild liegt und wie stark er verkleinert ist (1: passt, wie er ist).</summary>
@@ -512,8 +520,8 @@ public partial class InventoryScreen : CanvasLayer
     public override void _Process(double delta)
     {
         if (!_root.Visible) return;
-        FitFrame();
         PlaceSides();
+        FitFrame();
         PlaceMain();
         TrackDrag();
         var mouse = ProbeMouse ?? _root.GetLocalMousePosition();

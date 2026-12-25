@@ -218,7 +218,8 @@ public sealed partial class GameServer
         for (int pot = 0; pot < station.Pots; pot++)
         {
             string spot = CookSpotInfo(c, t, Stoves.PotInput(pot), Stoves.PotOutput(pot), Stoves.ContentFirst(pot),
-                pot == 0 ? c.Progress : c.Progress2, station.Servings, station.Pots == 1 ? "Kochtopf" : pot == 0 ? "Topf A" : "Topf B");
+                pot == 0 ? c.Progress : c.Progress2, station.Servings, station.Pots == 1 ? "Kochtopf" : pot == 0 ? "Topf A" : "Topf B",
+                station.CookSpeed, station.HasFire ? station.FuelLasts : 0);
             parts.Add(spot);
         }
         if (station.Automatic) parts.Add(RangeText(c, station));

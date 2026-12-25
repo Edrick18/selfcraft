@@ -230,13 +230,11 @@ public static partial class TextureAtlas
             }
             case BlockRegistry.TileCheeseYoung:
             {
-                // Käse im Tuch: Leinenbündel mit Schnur und zwei Zipfeln
-                if (y is >= 2 and <= 4 && (x is 6 or 9 || y == 4 && x is 7 or 8)) return Shade(226, 214, 188, n * 8);
-                if (y == 5 && x is >= 6 and <= 9) return Shade(116, 88, 54, n * 6);
-                double dx = (x + 0.5 - 8) / 5.8, dy = (y + 0.5 - 10) / 4.4;
-                if (y < 6 || dx * dx + dy * dy > 1) return Clear;
-                bool fold = x is 5 or 10 && y >= 7;
-                return Shade(fold ? 188 : 222, fold ? 174 : 210, fold ? 146 : 182, n * 8 - dy * 14);
+                // Frischer Käse: blasser, ganzer Laib, von schräg oben: helle Oberseite, darunter der etwas dunklere Rand
+                double dx = (x + 0.5 - 8) / 6.4, top = (y + 0.5 - 7) / 2.8, foot = (y + 0.5 - 10.5) / 2.8;
+                if (dx * dx + top * top <= 1) return Shade(248, 238, 204, n * 6);
+                if (System.Math.Abs(dx) > 1 || y < 7 || y >= 10 && dx * dx + foot * foot > 1) return Clear;
+                return Shade(228, 212, 168, n * 7 - System.Math.Abs(dx) * 14 - (y - 9) * 4);
             }
             case BlockRegistry.TileCheese:
             {

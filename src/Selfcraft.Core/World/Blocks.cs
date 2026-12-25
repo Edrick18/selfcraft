@@ -138,7 +138,7 @@ public static partial class BlockIds
     public const ushort BloomeryChimney = 156;        // Kaminteil auf dem Rennofen (zwei übereinander)
     public const ushort CementationFurnace = 157;     // Zementierkiste, Kern des Zementationsofens
     public const ushort CementationFurnaceLit = 158;
-    public const ushort FurnaceHatch = 159;           // Ofenklappe in der Ziegelwand: öffnet die Zementierkiste dahinter
+    public const ushort FurnaceHatch = 159;           // Ofenklappe in der Feuerziegelwand: öffnet die Zementierkiste dahinter
 
     // Vintage-Treue 1: Feuer und Ton wie in Vintage Story
     public const ushort FirepitBuild = 160;           // Feuerstelle im Bau: Trockengras, dann vier Feuerholz
@@ -634,13 +634,13 @@ public static class Soil
     /// (<see cref="BlockIds.ClimateTier"/>). Danach richten sich Hacke, Eichensamen, Blickziel und die Erde beim Abbauen. <see cref="Tier"/> und
     /// <see cref="IsGrass"/> meinen weiter nur gewöhnliche Erde und Gras, denn daran hängen Erzeugung und Zeichnung der Welt.
     /// </summary>
-    public static int GroundTier(ushort id) => Tier(id) is var t and >= 0 ? t : BlockIds.ClimateTier(id);
+    public static int GroundTier(ushort id) => Tier(id) is var t and >= 0 ? t : BlockIds.IsPeat(id) ? Peat.Tier : BlockIds.ClimateTier(id);
 
-    /// <summary>Kann hier etwas wurzeln (Erde, Gras, Acker und die Böden der Klimazonen außer Sand und Firn)?</summary>
+    /// <summary>Kann hier etwas wurzeln (Erde, Gras, Acker, Torf und die Böden der Klimazonen außer Sand und Firn)?</summary>
     public static bool CanPlant(ushort id) => GroundTier(id) >= 0;
 
-    /// <summary>Lässt sich der Boden mit der Hacke zu Acker lockern? Wie <see cref="CanPlant"/>, nur kein fertiger Acker.</summary>
-    public static bool CanTill(ushort id) => CanPlant(id) && !IsFarmland(id);
+    /// <summary>Lässt sich der Boden mit der Hacke zu Acker lockern? Wie <see cref="CanPlant"/>, nur kein fertiger Acker und kein Torf (wie in Vintage Story).</summary>
+    public static bool CanTill(ushort id) => CanPlant(id) && !IsFarmland(id) && !BlockIds.IsPeat(id);
 
     /// <summary>Fruchtbarkeit als Anteil (0–0,8, Pflanzerde 1,5), −1 wenn es kein Boden ist.</summary>
     public static double Fertility(ushort id) => Tier(id) is var t and >= 0 ? Percent(t) / 100.0 : -1;
@@ -1094,7 +1094,20 @@ public static partial class BlockRegistry
     // Saum dahinter, dann fünf Glutstufen
     public static readonly int TileQuench0 = TileRockMossEnd;
     public const int QuenchGlow0 = 8, QuenchTiles = QuenchGlow0 + 5;
-    public static readonly int TileCount = TileQuench0 + QuenchTiles;
+    // Handsägen (Items/Boards.cs): die Symbole malt ihr Körper, je Metall eine Kachel
+    public static readonly int TileHandSaw0 = TileQuench0 + QuenchTiles;
+    public const int HandSawTiles = 4;
+    // Standkorb (World/ReedBaskets.cs): das Symbol zeichnet TextureAtlas.Storage.cs aus dem Modell
+    public static readonly int TileReedBasket = TileHandSaw0 + HandSawTiles;
+
+    // Frisch gespaltenes und gesägtes Holz je Holzart der liegenden Stämme (LaidLogs, TextureAtlas.Split.cs)
+    public static readonly int TileSplit0 = TileReedBasket + 1;
+    public const int SplitTiles = LaidLogs.WoodCount + LaidLogs.PeeledTiles;
+    // Torf (TextureAtlas.Peat.cs, World/Peat.cs)
+    public static readonly int TilePeat0 = TileSplit0 + SplitTiles;
+    // Samen und Setzlinge der Baumarten (TextureAtlas.TreeSeeds.cs, World/TreeSeeds.cs)
+    public static readonly int TileTreeSprout0 = TilePeat0 + Peat.TileCount;
+    public static readonly int TileCount = TileTreeSprout0 + TreeSeeds.TileCount;
 
     /// <summary>Grafik-Plan, Teil 33: Gesteine mit fleckiger, verwitterter und bemooster Kachel (<see cref="StainTile"/>). Nur hinten anfügen.</summary>
     public static readonly ushort[] StainedRocks = [BlockIds.Stone, BlockIds.Granite, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt, BlockIds.Limestone,
@@ -1251,7 +1264,13 @@ public static partial class BlockRegistry
         all = [.. all, .. OverheadBlocks()]; // Freileitung: Strommast und Isolator (Blocks.Overheads.cs)
         all = [.. all, .. GateBlocks()]; // Falltüren, Gatter und Hubtore (Blocks.Gates.cs)
         all = [.. all, .. ModernBlocks(gap)]; // Moderne (Blocks.Modern.cs), mit Lücken
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.PeatFrom - all.Length), .. PeatBlocks()]; // Torf (12000–12049, World/Peat.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.GroundGoodsFrom - all.Length), .. GroundPiles.Blocks(all[BlockIds.GroundStorage])]; // Haufen am Boden (12050–12249, World/GroundPiles.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.StuffBlocksFrom - all.Length), .. StuffBlocks()]; // Stoffe aus der Natur (12400–12449, WildStuffs.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.TreeSproutFrom - all.Length), .. TreeSproutBlocks()]; // Setzlinge aller Baumarten (12450–12499, World/TreeSeeds.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ShapesFrom - all.Length)]; // Platz für weitere Gruppen
+        foreach (var log in LaidLogs.Defs(all)) all[log.Id] = log; // liegende, angefangene und geschälte Stämme (12250–12345)
+        all[BlockIds.ReedBasket] = ReedBasketBlock(); // Standkorb (World/ReedBaskets.cs), in diesem Platz
         all = [.. all, .. Shapes.Defs(all, gap), .. Roofs.Defs(gap)]; // Bauteile: Treppen, Halbblöcke, Dächer
         for (int i = BlockIds.ExtraFrom; i < all.Length; i++)
             if (all[i].Id != i && !ReferenceEquals(all[i], gap)) throw new InvalidOperationException($"Block {all[i].Key} hat Kennung {all[i].Id}, erwartet {i}");
@@ -1656,7 +1675,7 @@ public static partial class BlockRegistry
             BlockIds.CementationFurnace, TileOvStone, TileOvStone, TileOvStone)
             { LightEmission = 10, Interactable = true, Material = BlockMaterial.Stone, ItemTile = TileOvIcon0 + 5 };
         yield return new(BlockIds.FurnaceHatch, "furnace_hatch", "Ofenklappe", RenderKind.Opaque, true, 2.2f, BlockIds.FurnaceHatch,
-            TileBrickWall, TileBrickWall, TileBrickWall) { Interactable = true, Material = BlockMaterial.Stone, ItemTile = TileOvIcon0 + 11 };
+            TileFireBrickWall, TileFireBrickWall, TileFireBrickWall) { Interactable = true, Material = BlockMaterial.Stone, ItemTile = TileOvIcon0 + 11 };
 
         // Vintage-Treue 1: Feuerstelle im Bau und Glut, Abgestelltes, Brenngrube im Bau, Feuerholzstapel und Holzkohlemeiler.
         // Was darin liegt, steht im Behälter und fällt beim Abbauen heraus; die Blöcke selbst geben nichts.
@@ -1894,7 +1913,7 @@ public static partial class BlockRegistry
     }
 
     /// <summary>Gehört der Block zum Lager: Leitung, Truhe, Gefäß, Lagerbrett und Co.? Leitungen verbinden sich damit.</summary>
-    public static bool IsStorageNode(ushort id) => Electrics.PartOf(id) == ElectricPart.RadioBoard || id is BlockIds.StoragePipe or BlockIds.Chest or BlockIds.Vessel
+    public static bool IsStorageNode(ushort id) => Electrics.PartOf(id) == ElectricPart.RadioBoard || id is BlockIds.StoragePipe or BlockIds.Chest or BlockIds.Vessel or BlockIds.ReedBasket
         or BlockIds.Terminal1 or BlockIds.Terminal2 or BlockIds.Terminal3 or BlockIds.InputChest or BlockIds.OutputChest
         or BlockIds.Terminal4 or BlockIds.StoragePort or BlockIds.StorageAlarm or BlockIds.StorageAlarmOn || StorageParts.Is(id)
         || Electrics.PartOf(id) == ElectricPart.Fridge || Cells.IsDrive(id) || Cells.IsCrafter(id) || Shelves.IsCupboard(id) || Stainless.IsFreezer(id) || Icebox.Is(id);

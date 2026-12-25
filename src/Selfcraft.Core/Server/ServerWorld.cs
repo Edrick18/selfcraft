@@ -200,8 +200,9 @@ internal sealed class ServerWorld : ChunkMap
             {
                 int x = rng.Next(S), y = rng.Next(S), z = rng.Next(S);
                 ushort id = c.Get(x, y, z);
-                if (id is BlockIds.BerryBush or BlockIds.BerryBushRipe or BlockIds.GrapeVine or BlockIds.GrapeVineRipe or BlockIds.Sapling or BlockIds.TreeSeedling
-                        or BlockIds.TallGrassCut || Lamps.TorchState(id) == BlockIds.Torch
+                if (id is BlockIds.BerryBush or BlockIds.BerryBushRipe or BlockIds.GrapeVine or BlockIds.GrapeVineRipe or BlockIds.TallGrassCut
+                    || TreeSeeds.IsSapling(id) || TreeSeeds.IsSeedling(id) || Lamps.TorchState(id) == BlockIds.Torch
+                    || WildStuffs.Regrows(id)
                     || Farming.CropOf(id) is not null) tick(new BlockPos(o.X + x, o.Y + y, o.Z + z), id);
             }
         }

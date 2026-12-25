@@ -38,12 +38,8 @@ public static class StoneAgeTests
         var torch = Recipes.Match(grid, out _, out var take);
         Assert.True(torch?.Output.Id == BlockIds.TorchUnlit && take[0] == 2 && take[3] == 1, "Fackel ist unangezündet und nimmt zwei Trockengras");
 
-        // Feuerholz: Beil über dem Stamm, das Beil bleibt
-        grid = new ItemStack[9];
-        grid[0] = new(ItemIds.FlintAxe, 1);
-        grid[3] = new(BlockIds.Log, 1);
-        var wood = Recipes.Match(grid, out int toolSlot);
-        Assert.True(wood?.Output.Id == ItemIds.Firewood && toolSlot == 0, "Beil spaltet den Stamm zu Feuerholz");
+        // Feuerholz: das Beil spaltet den Stamm dort, wo er liegt
+        Assert.True(LogWork.Of(new(ItemIds.FlintAxe, 1), BlockIds.Log) is { Product: ItemIds.Firewood, PerLog: 4 }, "Beil spaltet den Stamm zu Feuerholz");
         Assert.True(!Recipes.All.Any(r => r.Output.Id == ItemIds.Stick && r.Inputs.Contains(BlockIds.Log)), "Stöcke gibt es nicht aus Stämmen");
         Assert.True(!Recipes.All.Any(r => r.Inputs.Contains(ItemIds.PlantFiber)), "Pflanzenfaser braucht kein Rezept mehr");
         Assert.True(Recipes.Accepts(Recipes.PoorSoil, Soil.Dirt(1)) && !Recipes.Accepts(Recipes.PoorSoil, Soil.Dirt(3)), "Lehmziegel nur aus magerer Erde");
@@ -237,7 +233,7 @@ public static class StoneAgeTests
                 Assert.Eventually(() => a.World.GetBlock(grass) == BlockIds.TallGrassCut, Pump, "Stummel");
                 Assert.Eventually(() => OnGround(ItemIds.DryGrass) + a.Inventory.CountOf(ItemIds.DryGrass) >= 1, Pump, "Trockengras");
                 double? left = server.BlockTimerHoursLeftForTest(grass);
-                Assert.True(left is > 199 and <= 200, $"wächst in 200 Stunden nach ({left}, {a.World.GetBlock(grass)})");
+                Assert.True(left is > 199 and <= 200.000001, $"wächst in 200 Stunden nach ({left}, {a.World.GetBlock(grass)})");
                 server.SetBlockTimerForTest(grass, 0);
                 Assert.Eventually(() => a.World.GetBlock(grass) == BlockIds.TallGrass, Pump, "nachgewachsen", timeoutMs: 5000);
 

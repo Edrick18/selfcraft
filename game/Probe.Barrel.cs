@@ -44,9 +44,9 @@ public partial class Probe
         await Until(() => Slot(ItemIds.Bucket) >= 0 && server.BarrelForTest(barrel)?.Liquid.Count == 10, 3, "10 l Wasser im Fass");
 
         // Branntkalk: Löschkalk; Sand: Mörtel (gelegt wie über das Fenster)
-        server.PutInContainerForTest(barrel, Barrels.InputSlot, new ItemStack(ItemIds.Quicklime, 40));
+        server.PutInContainerForTest(barrel, Barrels.InputSlot, new ItemStack(ItemIds.Quicklime, 10));
         await Until(() => server.BarrelForTest(barrel)?.Liquid.Id == ItemIds.SlakedLime, 3, "Löschkalk im Fass");
-        server.PutInContainerForTest(barrel, Barrels.InputSlot, new ItemStack(BlockIds.Sand, 12));
+        server.PutInContainerForTest(barrel, Barrels.InputSlot, new ItemStack(BlockIds.Sand, 6));
         await Until(() => server.BarrelForTest(barrel)?.Output.Id == ItemIds.Mortar, 3, "Mörtel im Fass");
         var b = server.BarrelForTest(barrel)!.Value;
         Note($"Fass: {b.Liquid.Count} l {Barrels.LiquidName(b.Liquid.Id)}, {b.Output.Count} Mörtel, {b.Input.Count} Sand übrig");

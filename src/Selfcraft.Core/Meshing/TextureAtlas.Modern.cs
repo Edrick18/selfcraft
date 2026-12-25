@@ -18,7 +18,7 @@ public static partial class TextureAtlas
 
     private static Texel ModernTexel(int tile, int x, int y)
     {
-        if (tile >= BlockRegistry.TileRockMoss0) return RockMossTexel(tile - BlockRegistry.TileRockMoss0, x, y); // Gestein: bemoost und verwittert
+        if (tile >= BlockRegistry.TileRockMoss0 && tile < BlockRegistry.TileRockMossEnd) return RockMossTexel(tile - BlockRegistry.TileRockMoss0, x, y); // Gestein: bemoost und verwittert
         int n = tile - BlockRegistry.TileModern0, k = n % Modern.GroupTiles;
         var group = (ModernGroup)(n / Modern.GroupTiles);
         var painted = group switch

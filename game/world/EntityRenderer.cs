@@ -102,6 +102,9 @@ public partial class EntityRenderer : Node3D
     /// <summary>Ein fliegender Dorn endet hier: Er trifft oder welkt im Licht.</summary>
     public event Action<Vec3d>? ThornGone;
 
+    /// <summary>Ein Tier setzt einen Fuß auf: Nummer, Art, Variante, Ort und Gang (0 Schritt, 1 Galopp).</summary>
+    public event Action<int, EntityKind, byte, Vec3d, float>? Stepped;
+
     /// <summary>Ein Monster zerfließt oder zerfällt an dieser Stelle.</summary>
     public event Action<EntityKind, Vec3d>? MonsterFell;
 
@@ -268,6 +271,7 @@ public partial class EntityRenderer : Node3D
                     float distance = (v.Node.GlobalPosition - eye).Length();
                     animal.Animate(speed, (v.Current.Y - before.Y) / Math.Max(delta, 1e-4), delta, _time, id, distance, v.IsMonster ? TickMonster(id, v, delta, distance) : 0, WaterCreatures.Is(e.Kind) ? WetOf(v, e, distance) : 0,
                         WaterCreatures.Is(e.Kind) ? (float)(Math.IEEERemainder(v.Yaw - facing, Math.Tau) / Math.Max(delta, 1e-4)) : 0);
+                    if (animal.Footfalls > 0 && e.Harness?.Work != DraftWork.Gin) Stepped?.Invoke(id, e.Kind, (byte)e.ItemId, v.Current, animal.Running); // am Göpel klingt der Huftritt schon (GinRenderer)
                 }
                 else if (v.Animal is { Falling: true }) v.Tip(delta);
             }

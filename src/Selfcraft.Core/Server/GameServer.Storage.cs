@@ -58,7 +58,7 @@ public sealed partial class GameServer
             if (IsRadioBoard(id) && Electrics.IsOn(id)) radios.Add(p);
             switch (ContainerRules.KindOf(id))
             {
-                case ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.Fridge or ContainerKind.Cupboard when ContainerAt(p) is { } c: net.Chests.Add(c); break;
+                case ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Fridge or ContainerKind.Cupboard when ContainerAt(p) is { } c: net.Chests.Add(c); break;
                 case ContainerKind.Freezer or ContainerKind.IceChest or ContainerKind.IceCabinet when ContainerAt(p) is { } c && !net.Chests.Contains(c): net.Chests.Add(c); break; // zwei Hälften sind ein Behälter
                 case ContainerKind.CellDrive when Electrics.IsOn(id) && ContainerAt(p) is { } c: AddCells(net, c); break;
                 case ContainerKind.Crafter: net.Crafters.Add(p); break;
@@ -273,7 +273,7 @@ public sealed partial class GameServer
         var need = recipe.Inputs.Select((id, i) => (id, n: recipe.Amount(i))).GroupBy(x => x.id).ToDictionary(g => g.Key, g => g.Sum(x => x.n));
         if (need.Any(kv => Recipes.CountFor(s.Inventory, kv.Key, recipe.Exact) + Recipes.Variants(kv.Key, recipe.Exact).Sum(v => CountIn(net, v)) < kv.Value)) return true;
         // Das Werkzeug (z. B. Beil für Feuerholz) kommt aus dem Inventar
-        int tool = recipe.Tool == ToolKind.None ? -1 : Array.FindIndex(s.Inventory.Snapshot(), x => ItemRegistry.Tool(x)?.Kind == recipe.Tool);
+        int tool = recipe.Tool == ToolKind.None ? -1 : Array.FindIndex(s.Inventory.Snapshot(), x => Recipes.Serves(x, recipe.Tool));
         if (recipe.Tool != ToolKind.None && tool < 0) return true;
         if (tool >= 0) s.Grid[recipe.ToolCell] = s.Inventory.Take(tool, 1);
         for (int i = 0; i < recipe.Inputs.Length; i++)

@@ -10,12 +10,12 @@ public static partial class DraftItems
 
     private static IEnumerable<ItemDef> GinDefs() => [];
 
-    /// <summary>Gut dreimal so viel Holz wie ein kleines Wasserrad, dazu Bronze für die Lager, Leder und Schnur für die Bindungen und Talg zum Schmieren.</summary>
+    /// <summary>Gut doppelt so viel Holz wie ein kleines Wasserrad, dazu Bronze für die Lager, Leder und Schnur für die Bindungen und Talg zum Schmieren.</summary>
     private static IEnumerable<Recipe> GinRecipes() =>
     [
         new(1780, new ItemStack(BlockIds.Gin, 1),
             [
-                Items.Recipes.AnyLog, Items.Recipes.AnyPlanks, Items.Recipes.AnyLog, ItemIds.Cordage, BlockIds.Axle, ItemIds.Leather, Items.Recipes.AnyGear, Metals.Ingot(Metal.Bronze),
+                Items.Recipes.AnyLog, Items.Recipes.AnyBoard, Items.Recipes.AnyLog, ItemIds.Cordage, BlockIds.Axle, ItemIds.Leather, Items.Recipes.AnyGear, Metals.Ingot(Metal.Bronze),
                 ItemIds.Tallow,
             ])
             { Shape = "###/###/###", Amounts = [2, 8, 2, 4, 2, 2, 3, 2, 2] },

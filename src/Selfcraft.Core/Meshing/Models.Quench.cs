@@ -22,7 +22,7 @@ public static partial class Models
     /// <summary>Welche Kachel: 0 harte Fläche, 1 harte Schneide, 2 angelassene Schneide, 3 der Saum dahinter.</summary>
     private static int HardTile(Items.Metal metal, int which) => BlockRegistry.TileQuench0 + which * 2 + (metal == Items.Metal.Steel ? 1 : 0);
 
-    private static Items.Metal? ToolMetal(ushort id) => ToolMaterials.Of(id)?.Metal ?? ProspectItems.HammerMetal(id);
+    private static Items.Metal? ToolMetal(ushort id) => ToolMaterials.Of(id)?.Metal ?? ProspectItems.HammerMetal(id) ?? Boards.SawMetal(id);
 
     /// <summary>Form eines Werkzeugs in diesem Zustand, gedreht wie <see cref="Tool(ushort)"/>.</summary>
     public static IReadOnlyList<ModelBox>? Tool(ushort itemId, byte look)

@@ -64,7 +64,7 @@ public static partial class Models
     }
 
     /// <summary>
-    /// Liegender Korb aus Weiden: Längsruten, um die sich die Bänder abwechselnd innen und außen schlingen, vorn (−Z) ein Reif aus Kupfer und
+    /// Liegender Korb aus Weiden: Längsruten, um die sich die Bänder abwechselnd innen und außen schlingen, vorn (−Z) ein dick gewundener Reif und
     /// die Kehle aus spitzen Stäben nach innen, hinten laufen die Ruten zusammen und sind verschnürt. Zwei Steine halten ihn am Grund, oben sitzt
     /// ein Bügel aus Schnur. Durch die Ruten sieht man Köder und Fische.
     /// </summary>
@@ -77,7 +77,7 @@ public static partial class Models
             float around = (k + 0.5f) * step;
             l.Add(TrapRib(1, TrapRadius, 12.2f, TrapRadius, 0.3f, around, wicker));
             l.Add(TrapRib(12.1f, TrapRadius, 15.4f, 0.9f, 0.27f, around, wicker));
-            l.Add(TrapArc(TrapRadius, 0.5f, 0.5f, 1.35f, around, step, Angling.TileCopper));
+            l.Add(TrapArc(TrapRadius, 0.5f, 0.5f, 1.35f, around, step, rim));
             // Bänder: neben jeder Rute mal außen, mal innen, das zweite genau umgekehrt
             for (int band = 0; band < 4; band++)
             {

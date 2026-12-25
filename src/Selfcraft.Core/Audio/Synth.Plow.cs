@@ -5,7 +5,7 @@ namespace Selfcraft.Core.Audio;
 /// <summary>Hakenpflug: Die Schar reißt den Boden auf, und beim Anhängen klappt Holz an Holz und das Geschirr zieht sich fest.</summary>
 public static partial class Synth
 {
-    internal static SoundInfo PlowInfo(Sound s) => s == Sound.PlowFurrow ? new(5, 0.42f, 24) : new(3, 0.5f, 20);
+    internal static SoundInfo PlowInfo(Sound s) => s == Sound.PlowFurrow ? new(5, 24) : new(3, 20);
 
     private static float[]? Plowing(Sound sound, Random rng)
     {

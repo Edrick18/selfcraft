@@ -20,6 +20,7 @@ public static class QualityPresets
     [
         (GameOptions.ViewDistance, [3, 4, 5, 6, ViewRange.Start, 12, ViewRange.Max]),
         (GameOptions.FarLand, [0, 0, 1024, 2048, 4096, 8192, 8192]),
+        (GameOptions.FarDetail, [96, 96, 96, 128, 192, 192, 256]),
         (GameOptions.RenderScale, [0.5, 0.67, 0.85, 1, 1, 1, 1]),
         (GameOptions.Antialiasing, [0, 0, 0, 0, 0, GameOptions.Smaa, GameOptions.Msaa4]),
         (GameOptions.Shadows, [0, 1, 2, 3, 4, 4, 5]),

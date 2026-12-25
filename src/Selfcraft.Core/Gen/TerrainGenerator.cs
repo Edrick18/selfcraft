@@ -235,6 +235,7 @@ public sealed partial class TerrainGenerator
         if (caves is not null) PlaceSulfur(chunk, x0, y0, z0, ground, caves);
         if (all.Count > deposits.Count) LateHints(chunk, ground, all, ref rocks);
         PlaceDeep(chunk, x0, y0, z0, ground, ref rocks); // die kleinen Lager der Tiefe: nur unter allem, was man von oben finden kann
+        PlacePeat(chunk, x0, y0, z0, ground); // Torf: nur an Stelle von Gras und Erde
         chunk.Compact();
         return chunk;
     }
@@ -295,7 +296,7 @@ public sealed partial class TerrainGenerator
         kind == SurfaceKind.Land && g.Height > Sea + 1 && !g.Flooded && Soil.IsGrass(top) && RedClayAt(x, z)
         && Rain(x, z, g.Height) / 255 >= RedClayMinRain && (MeanTemperature is not { } t || t(x, z) >= RedClayMinTemperature);
 
-    /// <summary>Oberster Block einer Säule, wie die Erzeugung ihn setzt (ohne Ton).</summary>
+    /// <summary>Oberster Block einer Säule, wie die Erzeugung ihn setzt (ohne Ton und Torf).</summary>
     public ushort TopAt(int x, int z)
     {
         var g = GroundAt(x, z);

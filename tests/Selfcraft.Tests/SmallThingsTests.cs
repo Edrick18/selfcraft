@@ -60,7 +60,7 @@ public static class SmallThingsTests
         var iron = Recipes.All.Single(r => r.Output.Id == BlockIds.IronDoor);
         Assert.True(iron.Inputs.Length == 6 && iron.Inputs.All(i => i == ItemIds.IronPlate), "Eisentür aus 6 Eisenplatten");
         var wood = Recipes.All.Single(r => r.Output.Id == BlockIds.WoodDoor);
-        Assert.True(wood.Inputs.Length == 6 && wood.Inputs.All(i => i == BlockIds.Planks), "Holztür aus 6 Brettern");
+        Assert.True(wood.Inputs.Length == 6 && wood.Inputs.All(i => i == Recipes.AnyBoard), "Holztür aus 6 Brettern");
     }
 
     [Test]
@@ -68,9 +68,9 @@ public static class SmallThingsTests
     {
         // Fass und Eimer aus dem Raster wie in Vintage Story
         var barrel = Recipes.All.Single(r => r.Output.Id == BlockIds.Barrel);
-        Assert.True(barrel.Inputs.Count(i => i == ItemIds.Stick) == 4 && barrel.Inputs.Count(i => i == BlockIds.Planks) == 3, "Fass aus 4 Stöcken und 3 Brettern");
+        Assert.True(barrel.Inputs.Count(i => i == ItemIds.Stick) == 4 && barrel.Inputs.Count(i => i == Recipes.AnyBoard) == 3, "Fass aus 4 Stöcken und 3 Brettern");
         var bucket = Recipes.All.Single(r => r.Output.Id == ItemIds.Bucket);
-        Assert.True(bucket.Inputs.Count(i => i == BlockIds.Planks) == 5 && bucket.Inputs.Count(i => i == ItemIds.Cordage) == 1, "Eimer aus 5 Brettern und Zwirn");
+        Assert.True(bucket.Inputs.Count(i => i == Recipes.AnyBoard) == 5 && bucket.Inputs.Count(i => i == ItemIds.Cordage) == 1, "Eimer aus 5 Brettern und Zwirn");
         Assert.True(Barrels.Liters == 50 && Barrels.BucketLiters == 10, "Fass 50 l, Eimer 10 l");
         Assert.True(!Recipes.All.Any(r => r.Output.Id == ItemIds.Mortar), "Mörtel nicht mehr im Raster");
 
@@ -78,20 +78,24 @@ public static class SmallThingsTests
         Assert.True(Cooking.Single(ItemIds.Lime) is { Output: ItemIds.Quicklime, MeltPoint: 825 } && Cooking.InputPer(ItemIds.Lime) == 2, "2 Kalk geben 1 Branntkalk");
         Assert.True(Cooking.Single(BlockIds.Limestone).Output == 0, "Kalkstein selbst brennt nicht mehr");
 
-        // Löschkalk: 4 Branntkalk je Liter, nur für die ganze Flüssigkeit
+        // Löschkalk: 1 Branntkalk je Liter, nur für die ganze Flüssigkeit
         ItemStack[] Slots(ItemStack input, ItemStack liquid) => [input, ItemStack.Empty, liquid];
-        var few = Slots(new ItemStack(ItemIds.Quicklime, 39), new ItemStack(ItemIds.WaterLiquid, 10));
-        Assert.True(!Barrels.Mix(few), "39 Branntkalk reichen nicht für 10 l");
-        var lime = Slots(new ItemStack(ItemIds.Quicklime, 42), new ItemStack(ItemIds.WaterLiquid, 10));
+        var few = Slots(new ItemStack(ItemIds.Quicklime, 9), new ItemStack(ItemIds.WaterLiquid, 10));
+        Assert.True(!Barrels.Mix(few), "9 Branntkalk reichen nicht für 10 l");
+        var lime = Slots(new ItemStack(ItemIds.Quicklime, 12), new ItemStack(ItemIds.WaterLiquid, 10));
         Assert.True(Barrels.Mix(lime) && lime[Barrels.LiquidSlot] == new ItemStack(ItemIds.SlakedLime, 10) && lime[Barrels.InputSlot].Count == 2,
-            "40 Branntkalk und 10 l Wasser geben 10 l Löschkalk, 2 bleiben");
+            "10 Branntkalk und 10 l Wasser geben 10 l Löschkalk, 2 bleiben");
 
-        // Mörtel: 4 Sand je Liter Löschkalk geben 8 Mörtel; das Ergebnisfeld begrenzt
-        var mortar = Slots(new ItemStack(BlockIds.Sand, 10), new ItemStack(ItemIds.SlakedLime, 10));
-        Assert.True(Barrels.Mix(mortar) && mortar[Barrels.OutputSlot] == new ItemStack(ItemIds.Mortar, 16) && mortar[Barrels.InputSlot].Count == 2
-                    && mortar[Barrels.LiquidSlot].Count == 8, "10 Sand und 2 l Löschkalk geben 16 Mörtel");
-        var full = Slots(new ItemStack(BlockIds.Sand, 64), new ItemStack(ItemIds.SlakedLime, 16));
+        // Mörtel: 1 Sand je Liter Löschkalk gibt 4 Mörtel; das Ergebnisfeld begrenzt
+        var mortar = Slots(new ItemStack(BlockIds.Sand, 10), new ItemStack(ItemIds.SlakedLime, 4));
+        Assert.True(Barrels.Mix(mortar) && mortar[Barrels.OutputSlot] == new ItemStack(ItemIds.Mortar, 16) && mortar[Barrels.InputSlot].Count == 6
+                    && mortar[Barrels.LiquidSlot].IsEmpty, "4 Sand und 4 l Löschkalk geben 16 Mörtel");
+        var full = Slots(new ItemStack(BlockIds.Sand, 64), new ItemStack(ItemIds.SlakedLime, 24));
         Assert.True(Barrels.Mix(full) && full[Barrels.OutputSlot].Count == 64 && full[Barrels.LiquidSlot].Count == 8, "höchstens ein voller Stapel Mörtel");
+        foreach (ushort rock in new[] { BlockIds.Limestone, Rocks.Chalk, Rocks.Marble })
+            Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, rock) is { Output: ItemIds.Lime, OutputCount: 3 }, $"{BlockRegistry.Get(rock).Name}: drei Kalk je Block");
+        foreach (ushort meal in new[] { ItemIds.Cassava, ItemIds.Sunflower })
+            Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, meal) is { Output: ItemIds.Flour, OutputCount: 1 }, $"{ItemRegistry.Get(meal).Name} zu Mehl");
         Assert.True(!Barrels.Mix(Slots(new ItemStack(BlockIds.Sand, 8), new ItemStack(ItemIds.WaterLiquid, 5))), "Sand in Wasser tut nichts");
 
         // Eimer am Fass: gießen, voll, fremde Flüssigkeit, schöpfen
@@ -141,15 +145,15 @@ public static class SmallThingsTests
             Assert.Eventually(() => SlotOf(ItemIds.Bucket) >= 0 && server.BarrelForTest(barrel)?.Liquid == new ItemStack(ItemIds.WaterLiquid, 10), Pump, "10 l im Fass, Eimer leer");
 
             // Branntkalk hinein: Löschkalk; herausschöpfen, wieder hinein; Sand: Mörtel
-            server.PutInContainerForTest(barrel, Barrels.InputSlot, new ItemStack(ItemIds.Quicklime, 40));
+            server.PutInContainerForTest(barrel, Barrels.InputSlot, new ItemStack(ItemIds.Quicklime, 10));
             Assert.Eventually(() => server.BarrelForTest(barrel) is { Liquid: { Id: ItemIds.SlakedLime, Count: 10 }, Input.IsEmpty: true }, Pump, "Löschkalk");
             a.UseBlock(barrel);
             Assert.Eventually(() => a.Inventory.Snapshot().Any(x => x is { Id: ItemIds.BucketSlakedLime, Data: 10 }) && server.BarrelForTest(barrel)?.Liquid.IsEmpty == true,
                 Pump, "Löschkalk im Eimer");
             a.UseBlock(barrel);
             Assert.Eventually(() => server.BarrelForTest(barrel)?.Liquid.Count == 10, Pump, "Löschkalk wieder im Fass");
-            server.PutInContainerForTest(barrel, Barrels.InputSlot, new ItemStack(BlockIds.Sand, 8));
-            Assert.Eventually(() => server.BarrelForTest(barrel) is { Output: { Id: ItemIds.Mortar, Count: 16 }, Liquid.Count: 8 }, Pump, "16 Mörtel");
+            server.PutInContainerForTest(barrel, Barrels.InputSlot, new ItemStack(BlockIds.Sand, 4));
+            Assert.Eventually(() => server.BarrelForTest(barrel) is { Output: { Id: ItemIds.Mortar, Count: 16 }, Liquid.Count: 6 }, Pump, "16 Mörtel");
 
         }
         finally

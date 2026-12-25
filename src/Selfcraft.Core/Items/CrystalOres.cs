@@ -6,7 +6,7 @@ namespace Selfcraft.Core.Items;
 /// Vintage-Treue 8, Teil 5: kristallisiertes Erz. Jeder abgebaute Erzblock gibt wie in Vintage Story (<c>ore-graded.json</c>) mit
 /// 1 % zusätzlich ein Stück kristallisiertes Erz seiner Art und Güte. Es enthält viel mehr Metall als ein Brocken
 /// (<c>crystalizedore-graded.json</c>, <c>metalUnitsByType</c>): Kupfer und Eisen 30/40/50/70, Zinnstein 10/20/30/40 Einheiten.
-/// Wie jeder Klumpen (<see cref="OreLumps"/>) schmilzt es nirgends; mit dem Hammer im Raster zerfällt es in Brocken zu je 5 Einheiten.
+/// Wie jeder Klumpen (<see cref="OreLumps"/>) schmilzt es nirgends; unter dem Hammer auf hartem Boden zerfällt es in Brocken zu je 5 Einheiten.
 /// </summary>
 public static class CrystalOres
 {
@@ -31,6 +31,14 @@ public static class CrystalOres
 
     /// <summary>So viele Brocken gibt es, wenn man es mit dem Hammer zerschlägt (Einheiten / 5).</summary>
     public static int Nuggets(int kind, OreGrade grade) => Units(kind, grade) / Casting.UnitsPerNugget;
+
+    public static IEnumerable<ushort> All => Enumerable.Range(ItemIds.CrystalOre0, Ores.Kinds * 4).Select(i => (ushort)i);
+
+    /// <summary>Was der Hammer daraus macht.</summary>
+    public static ItemStack Chunks(ushort id) => KindOf(id) is var (kind, grade) ? new ItemStack(Nugget(kind), Nuggets(kind, grade)) : ItemStack.Empty;
+
+    /// <summary>Unter dieser Rezeptnummer (140–151) zerschlägt es ein Fertiger; der Spieler tut es am Boden (<see cref="GroundWork"/>).</summary>
+    public static int RecipeOf(ushort id) => 140 + id - ItemIds.CrystalOre0;
 
     public static string Name(int kind, OreGrade grade) =>
         $"Kristallisiertes {kind switch { 0 => "Kupfererz", 1 => "Zinnerz", _ => "Eisenerz" }} ({Ores.GradeName(grade)})";

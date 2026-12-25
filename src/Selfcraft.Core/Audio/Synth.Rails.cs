@@ -5,7 +5,7 @@ namespace Selfcraft.Core.Audio;
 /// <summary>Gleise: Der Hebel der Weiche fällt herum, die Stange zieht an, die Zungen schlagen an die Schienen.</summary>
 public static partial class Synth
 {
-    internal static readonly SoundInfo RailInfo = new(4, 0.6f, 32);
+    internal static readonly SoundInfo RailInfo = new(4, 32);
 
     private static float[]? Rail(Sound sound, Random rng)
     {

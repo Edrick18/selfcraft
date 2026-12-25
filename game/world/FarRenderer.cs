@@ -18,9 +18,10 @@ namespace Selfcraft.Game.World;
 public partial class FarRenderer : Node3D
 {
     /// <summary>
-    /// So groß ist eine Zelle höchstens: ihr Abstand geteilt durch diese Zahl. Bei 900 Bildpunkten Höhe und gewohntem Sichtfeld ist sie dann gut vier Punkte breit.
+    /// So groß ist eine Zelle höchstens: ihr Abstand geteilt durch diese Zahl. Bei 900 Bildpunkten Höhe und gewohntem Sichtfeld ist sie mit 128 gut vier Punkte
+    /// breit, mit 256 gut zwei.
     /// </summary>
-    public static int Sharpness { get; set; } = 128;
+    public static int Sharpness => GameSettings.Options.Int(GameOptions.FarDetail);
 
     private static readonly int MaxJobs = Math.Clamp(System.Environment.ProcessorCount / 6, 1, 3);
 
@@ -31,8 +32,12 @@ public partial class FarRenderer : Node3D
     private int _jobs, _round = -1;
 
     /// <summary>Netz einer Kachel; ohne Netz, wenn dort überall echtes Land steht.</summary>
-    private sealed class Land(ArrayMesh? mesh, int triangles)
+    private sealed class Land(ArrayMesh? mesh, int triangles, FarView<Land>.Order made)
     {
+        public readonly FarView<Land>.Order Made = made;
+        /// <summary>So viel ist beim Kommen schon da oder beim Gehen schon weg, 1: fertig.</summary>
+        public double Turned = 1;
+        public bool Leaving;
         public ArrayMesh? Mesh = mesh;
         public MeshInstance3D? Node;
         public readonly int Triangles = triangles;
@@ -48,7 +53,7 @@ public partial class FarRenderer : Node3D
     public FarRenderer(GameClient client, WorldRenderer world)
     {
         (_client, _world) = (client, world);
-        (_, _) = (BlockMaterials.Far, BlockMaterials.Liquid); // hier angelegt, nicht erst auf zwei Hintergrund-Threads zugleich
+        (_, _, _, _) = (BlockMaterials.Far, BlockMaterials.Liquid, BlockMaterials.FarFading, BlockMaterials.LiquidFading); // hier, nicht erst auf zwei Hintergrund-Threads zugleich
         world.HeldBack = _view.Holds;
         world.OriginShifted += Move;
     }
@@ -57,7 +62,10 @@ public partial class FarRenderer : Node3D
     public int Distance => Math.Min(GameSettings.Options.Int(GameOptions.FarLand), _client.FarLimit);
 
     /// <summary>Alles da, was zu sehen sein soll?</summary>
-    public bool Settled => _view.Settled;
+    public bool Settled => _view.Settled && _turning.Count == 0;
+
+    /// <summary>Nur für die Probe: Das Fernland richtet sich nach dieser Stelle statt nach dem Spieler.</summary>
+    public Vec3d? AimForTest { get; set; }
 
     /// <summary>Nur für die Probe: nicht zeichnen, aber alles andere wie sonst; ein anderer Stoff für alles.</summary>
     public bool HiddenForTest { get; set; }
@@ -66,6 +74,7 @@ public partial class FarRenderer : Node3D
     // Für die Probe
     public int ShownForTest => _view.ShownCount;
     public int MissingForTest => _view.Missing.Count;
+    public int TurningForTest => _turning.Count;
     public int BuiltForTest { get; private set; }
     public int TrianglesForTest { get; private set; }
     public double UpdateForTest { get; private set; }
@@ -100,10 +109,10 @@ public partial class FarRenderer : Node3D
     public bool OnChunkUnloaded(ChunkPos pos) => _view.ChunkLeft(pos);
 
     /// <summary>Einmal pro Bild, nach dem <see cref="WorldRenderer"/>.</summary>
-    public void Update(Vec3d playerPos)
+    public void Update(Vec3d playerPos, double dt)
     {
         ulong began = Time.GetTicksUsec();
-        var at = playerPos.ToBlockPos();
+        var at = (AimForTest ?? playerPos).ToBlockPos();
         if (_client.FarFrost is var frost && frost != _frost)
         {
             _frost = frost;
@@ -122,7 +131,8 @@ public partial class FarRenderer : Node3D
         }
         while (_jobs < MaxJobs && _view.Next() is { } order) Start(order);
         _view.Settle();
-        Apply();
+        Apply(at);
+        Turn(dt);
         UpdateForTest = (Time.GetTicksUsec() - began) / 1000.0;
     }
 
@@ -148,7 +158,7 @@ public partial class FarRenderer : Node3D
                 var today = _today ??= new ushort[FarLand.Side * FarLand.Side];
                 FarSeasons.Today(order.Tile, frost, today);
                 var (opaque, liquid) = FarMesher.Build(order.Tile, order.Real, today, order.Sides);
-                land = new Land(Upload(opaque, liquid), (opaque.Indices.Count + liquid.Indices.Count) / 3);
+                land = new Land(Upload(opaque, liquid), (opaque.Indices.Count + liquid.Indices.Count) / 3, order);
                 opaque.Recycle();
                 liquid.Recycle();
             }
@@ -160,14 +170,35 @@ public partial class FarRenderer : Node3D
         });
     }
 
-    private void Apply()
+    /// <summary>So lange (s) geht eine Fassung des Landes in die andere über: Zellen anderer Größe sprängen sonst sichtbar um.</summary>
+    public double TurnTime { get; set; } = 0.6;
+
+    /// <summary>Näher (Blöcke) am Spieler steht grobes Land nur nach einem Sprung; dort weicht es sofort.</summary>
+    private const int TurnFrom = 128;
+
+    private static readonly StringName Shown = "shown";
+
+    /// <summary>Kacheln, die gerade kommen oder gehen.</summary>
+    private readonly List<(FarKey Key, Land Land)> _turning = new();
+
+    private void Apply(BlockPos at)
     {
         foreach (var (key, land) in _view.Hide)
         {
             if (land.Node is null) continue;
-            land.Node.QueueFree();
             _nodes.Remove(key);
             TrianglesForTest -= land.Triangles;
+            // Dieselbe Kachel, nur um eine Seite reicher, sieht gleich aus. Gibt sie Land frei, das jetzt echt ist, geht sie darüber weich weg
+            bool same = false, again = false;
+            foreach (var (other, next) in _view.Show)
+                if (other == key) (again, same) = (true, SameLook(next.Made, land.Made));
+            bool gone = Distance == 0 || same || key.Away(at.X, at.Z) < TurnFrom && !again;
+            if (gone)
+            {
+                _turning.RemoveAll(t => t.Land == land);
+                land.Node.QueueFree();
+            }
+            else Begin(key, land, leaving: true);
         }
         foreach (var (key, land) in _view.Show)
         {
@@ -179,6 +210,10 @@ public partial class FarRenderer : Node3D
             TrianglesForTest += land.Triangles;
             mesh.Dispose(); // der Knoten hält es selbst
             land.Mesh = null;
+            // Eine neu gebaute Kachel steht sofort ganz da, die alte vergeht über ihr: Wo echtes Land ging, wäre sonst ein Loch
+            bool anew = false;
+            foreach (var (other, _) in _view.Hide) anew |= other == key;
+            if (!anew && key.Away(at.X, at.Z) >= TurnFrom) Begin(key, land, leaving: false);
         }
         foreach (var land in _view.Wasted) land.Mesh?.Dispose();
         foreach (var column in _view.Turned) _world.Turn(column);
@@ -190,8 +225,43 @@ public partial class FarRenderer : Node3D
         _view.Gone.Clear();
     }
 
+    private void Begin(FarKey key, Land land, bool leaving)
+    {
+        // Geht sie, ehe sie ganz da war, steht sie dafür erst ganz da: So bleibt kein Punkt leer
+        _turning.RemoveAll(t => t.Land == land);
+        (land.Turned, land.Leaving) = (0, leaving);
+        using var mesh = land.Node!.Mesh;
+        for (int i = 0; i < mesh.GetSurfaceCount(); i++)
+            land.Node.SetSurfaceOverrideMaterial(i, mesh.SurfaceGetMaterial(i) == BlockMaterials.Liquid ? BlockMaterials.LiquidFading : BlockMaterials.FarFading);
+        _turning.Add((key, land));
+        Set(land);
+    }
+
+    private static bool SameLook(FarView<Land>.Order a, FarView<Land>.Order b) => a.Tile == b.Tile && a.Coat == b.Coat && (a.Real ?? []).AsSpan().SequenceEqual(b.Real ?? []);
+
+    private static void Set(Land land) => land.Node!.SetInstanceShaderParameter(Shown, (float)(land.Leaving ? land.Turned - 2 : land.Turned));
+
+    private void Turn(double dt)
+    {
+        for (int i = _turning.Count - 1; i >= 0; i--)
+        {
+            var land = _turning[i].Land;
+            land.Turned += TurnTime > 0 ? dt / TurnTime : 1;
+            if (land.Turned < 1)
+            {
+                Set(land);
+                continue;
+            }
+            _turning.RemoveAt(i);
+            if (land.Leaving) land.Node!.QueueFree();
+            else
+                for (int k = 0; k < land.Node!.GetSurfaceOverrideMaterialCount(); k++) land.Node.SetSurfaceOverrideMaterial(k, null);
+        }
+    }
+
     private void Move()
     {
+        foreach (var (key, land) in _turning) land.Node!.Position = Place(key);
         foreach (var (key, land) in _nodes) land.Node!.Position = Place(key);
     }
 

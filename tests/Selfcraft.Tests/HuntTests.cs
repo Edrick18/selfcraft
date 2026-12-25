@@ -107,7 +107,7 @@ public static class HuntTests
         foreach (var (kind, head) in new[] { (WorkKind.Knapping, ItemIds.FlintArrowhead), (WorkKind.StoneKnapping, ItemIds.StoneArrowhead) })
         {
             var piece = Workpieces.For(kind).Single(w => w.Output.Id == head);
-            Assert.Equal(3, piece.Output.Count, "drei Pfeilspitzen je Stein");
+            Assert.Equal(6, piece.Output.Count, "sechs Pfeilspitzen je Stein");
         }
         foreach (var id in new[] { ItemIds.FlintArrowhead, ItemIds.StoneArrowhead, ItemIds.FlintArrow, ItemIds.StoneArrow, ItemIds.SimpleBow })
         {

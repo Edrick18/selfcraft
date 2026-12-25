@@ -9,7 +9,12 @@ public static partial class TextureAtlas
     private static Texel? WildsTexel(int tile, int x, int y)
     {
         if (tile < BlockRegistry.TileCave0 || tile >= BlockRegistry.TileCount) return null;
-        if (tile >= BlockRegistry.TileQuench0) return QuenchTexel(tile - BlockRegistry.TileQuench0, x, y); // heißes und gehärtetes Metall (TextureAtlas.Quench.cs)
+        if (IsSplitWood(tile)) return SplitWood(tile - BlockRegistry.TileSplit0, x, y); // frisch gespaltenes Holz (TextureAtlas.Split.cs)
+        if (tile >= BlockRegistry.TileHandSaw0 && tile < BlockRegistry.TileHandSaw0 + BlockRegistry.HandSawTiles) return null; // malt ihr Körper (IsModelIcon)
+        if (tile == BlockRegistry.TileReedBasket) return StorageIcons.GetOrAdd(tile, DrawStorageIcon)[y * TileSize + x]; // Standkorb, aus seinem Modell
+        if (TreeSeeds.IsTile(tile)) return TreeSproutTexel(tile - BlockRegistry.TileTreeSprout0, x, y); // Baumsamen und Setzlinge (TextureAtlas.TreeSeeds.cs)
+        if (Peat.IsTile(tile)) return PeatTexel(tile - BlockRegistry.TilePeat0, x, y); // Torf (TextureAtlas.Peat.cs)
+        if (tile >= BlockRegistry.TileQuench0 && tile < BlockRegistry.TileQuench0 + BlockRegistry.QuenchTiles) return QuenchTexel(tile - BlockRegistry.TileQuench0, x, y); // heißes und gehärtetes Metall (TextureAtlas.Quench.cs)
         if (tile >= BlockRegistry.TileModern0) return ModernTexel(tile, x, y); // Moderne (TextureAtlas.Modern.cs)
         if (tile >= BlockRegistry.TileGate0) return GateTexel(tile, x, y) ?? HealingPlaceholder(tile - BlockRegistry.TileGate0, x, y); // Falltüren und Tore
         if (tile >= BlockRegistry.TileElectric0) return ElectricTexel(tile - BlockRegistry.TileElectric0, x, y) ?? HealingPlaceholder(tile - BlockRegistry.TileElectric0, x, y);

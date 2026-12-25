@@ -14,7 +14,7 @@ public static partial class LarderItems
     private static ushort[] DryIds => [ItemIds.DriedMeat, ItemIds.DriedFish];
 
     /// <summary>Etwas weniger als gebraten, damit sich Kochen und Räuchern weiter lohnen.</summary>
-    public const float DriedMeatSatiety = 240, DriedFishSatiety = 210;
+    public const float DriedMeatSatiety = 230, DriedFishSatiety = 150;
 
     private static IEnumerable<ItemDef> DryDefs() =>
     [

@@ -9,7 +9,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Game;
 
 /// <summary>
-/// Umbau Schritt 3 im Probelauf: Barren in der Esse erhitzen, auf dem Amboss mit Würfeln zur Spitzhacke schmieden (seit dem
+/// Umbau Schritt 3 im Probelauf: Barren in der Esse erhitzen, auf dem Amboss mit Würfeln zur Keilhaue schmieden (seit dem
 /// Amboss-Umbau, Teil C, in der Welt: Vorlagenwahl, Modus-Menü, echte Klicks auf Würfel, Umriss, Drehen).
 /// </summary>
 public partial class Probe
@@ -20,11 +20,11 @@ public partial class Probe
         await ClearHotbar(s);
         int Count(ushort id) => s.Client.Inventory.CountOf(id);
         int Slot(ushort id) => Array.FindIndex(s.Client.Inventory.Snapshot(), x => x.Id == id);
-        ushort cu = Metals.Ingot(Metal.Copper), hammer = Metals.Tool(Metal.Copper, MetalTool.Hammer), pickaxe = Metals.Tool(Metal.Copper, MetalTool.Pickaxe);
+        ushort cu = Metals.Ingot(Metal.Copper), hammer = Metals.Tool(Metal.Copper, MetalTool.Hammer), mattock = ToolForms.Of(Metal.Copper, ToolForm.Mattock); // braucht zwei Barren
         var given = new[] { cu, ItemIds.Charcoal, ItemIds.FireDrill, hammer };
         var before = given.ToDictionary(id => id, Count);
-        int picksBefore = Count(pickaxe);
-        foreach (var cmd in new[] { "copper_ingot 2", "charcoal 4", "fire_drill 1", "copper_hammer 1" })
+        int picksBefore = Count(mattock);
+        foreach (var cmd in new[] { "copper_ingot 2", "charcoal 4", "fire_drill 1", "copper_hammer 1", "stick 1" })
             s.Client.SendChat("/gib " + cmd);
         await Until(() => given.All(id => Count(id) > before[id]), 3, "Barren, Holzkohle und Hammer bekommen");
 
@@ -75,10 +75,10 @@ public partial class Probe
             3, "Vorlagenwahl offen, Barren auf dem Amboss");
         await Seconds(0.4);
         Shot("58_amboss_vorlagen");
-        var recipe = Forging.For(cu).First(r => r.Output.Id == pickaxe);
+        var recipe = Forging.For(cu).First(r => r.Output.Id == mattock);
         s.AnvilPicker.Choose(recipe.Id);
         await Until(() => !s.AnvilPicker.IsOpen && s.Client.PieceOn(anvil)?.Recipe == recipe.Id && s.AnvilView.OutlineAt(anvil).Missing > 0, 3,
-            "Vorlage Spitzhacke gewählt, Umriss zu sehen");
+            "Vorlage Keilhaue gewählt, Umriss zu sehen");
 
         // Zweiten glühenden Barren mit Rechtsklick nachlegen, dann den Hammer in die Hand
         s.Client.SelectSlot(Array.FindIndex(s.Client.Inventory.Snapshot(), x => x.Id == cu && Heat.Of(x) > 600));
@@ -161,7 +161,7 @@ public partial class Probe
 
         var rest = SmithSolver.Plan(s.Client.PieceOn(anvil)!);
         foreach (var m in rest) s.Client.SmithMove(anvil, m);
-        await Until(() => Count(pickaxe) > picksBefore && s.AnvilView.VoxelsAt(anvil) == 0, 5, "Kupferspitzhacke geschmiedet");
+        await Until(() => Count(mattock) > picksBefore && s.AnvilView.VoxelsAt(anvil) == 0, 5, "Kupferkeilhaue geschmiedet");
         Note($"Geschmiedet: {ItemRegistry.Describe(s.Client.Inventory.Snapshot().First(x => x.Id == hammer))}");
 
         // Aufräumen

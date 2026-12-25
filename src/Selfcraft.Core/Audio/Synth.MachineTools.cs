@@ -10,12 +10,12 @@ public static partial class Synth
 {
     internal static SoundInfo MachineToolInfo(Sound s) => s switch
     {
-        Sound.LoopTurning => new(1, 0.3f, 24, true),
-        Sound.LoopMilling => new(1, 0.28f, 26, true),
-        Sound.PressHit => new(3, 0.62f, 40),
-        Sound.SpindleUp => new(2, 0.34f, 22),
-        Sound.ToolDone => new(3, 0.42f, 20),
-        _ => new(3, 0.4f, 14),
+        Sound.LoopTurning => new(1, 24, true),
+        Sound.LoopMilling => new(1, 26, true),
+        Sound.PressHit => new(3, 40),
+        Sound.SpindleUp => new(2, 22),
+        Sound.ToolDone => new(3, 20),
+        _ => new(3, 14),
     };
 
     private static float[]? OnMachineTools(Sound sound, Random rng)

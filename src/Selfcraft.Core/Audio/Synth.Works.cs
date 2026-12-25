@@ -7,9 +7,9 @@ public static partial class Synth
 {
     internal static SoundInfo WorksInfo(Sound s) => s switch
     {
-        Sound.StampCrush => new(4, 0.7f, 44),
-        Sound.StampDrop => new(3, 0.42f, 30),
-        _ => new(4, 0.3f, 22),
+        Sound.StampCrush => new(4, 44),
+        Sound.StampDrop => new(3, 30),
+        _ => new(4, 22),
     };
 
     private static float[]? Works(Sound sound, Random rng)

@@ -4,6 +4,9 @@ namespace Selfcraft.Core.Items;
 
 public static partial class ItemIds
 {
+    /// <summary>Gebeiztes Leinen, auf dem die Farbe hält (Bereich der Zwischenstufen, siehe <see cref="Tanning"/>).</summary>
+    public const ushort MordantLinen = StageFrom + 7;
+
     /// <summary>Farbe zum Färben (3040–3049).</summary>
     public static ushort DyeOf(Dye d) => (ushort)(DyeItemsFrom + (int)d);
 
@@ -23,15 +26,20 @@ public enum DyeItemKind : sbyte { None = -1, Paint, Linen, Bath, Bucket }
 /// <summary>
 /// Bauen und Einrichten, Gruppe „Farben“ (<see cref="Dyes"/>): je Farbe die Farbe selbst, damit gefärbtes Leinen, das Färbebad im Fass und der Eimer damit, Rezepte und
 /// Kurztexte. Rezeptnummern 2300–2349. Eine Farbe besteht aus zwei Farbstoffen (Blüten, Beeren, Eicheln, Kohle, Asche, Kalk) und einem Klumpen Ton für die Schälchen; aus
-/// zwei Farben mischt man andere. Gefärbt wird im Fass wie in Vintage Story: Wasser und Farbe geben ein Bad, darin färbt sich das Leinen. Alle Zahlen vorläufig, von Claude.
+/// zwei Farben mischt man andere. Gefärbt wird im Fass mit Mengen und Zeiten wie in Vintage Story (1.22.7, <c>recipes/barrel/dye</c>): Das Leinen liegt erst in der Beize, dann
+/// im Färbebad. Gebeizt wird mit schwacher Gerbbrühe: Gerbstoff ist im echten Leben die Vorbeize für Leinen; das Vorbild nimmt Alaun, Zinnstein oder Chromerz. Starke
+/// Gerbbrühe färbt von selbst braun. Mengen beim Anrühren und Mischen vorläufig, von Claude.
 /// </summary>
 public static class DyeItems
 {
     /// <summary>So viele Schälchen gibt ein Rezept aus Farbstoffen, so viele eine Mischung aus zwei Farben.</summary>
     public const int PerPigment = 4, PerMix = 2;
 
-    /// <summary>So viele Liter Wasser färbt eine Farbe (ein Eimer), und so viele Leinen färbt ein Liter.</summary>
-    public const int LitersPerDye = Barrels.BucketLiters, LinenPerLiter = 1;
+    /// <summary>So viele Liter Wasser färbt eine Farbe; so viele Liter braucht ein Leinen in Beize und Färbebad.</summary>
+    public const int LitersPerDye = 1, LitersPerLinen = 2;
+
+    /// <summary>Spielstunden für das Färbebad, die Beize und das Färben, je Schritt.</summary>
+    public const double Hours = 8;
 
     /// <summary>Alle Gegenstände der Gruppe, die keine Blöcke sind. Neues nur hinten anfügen.</summary>
     public static readonly ushort[] Ids = [.. Dyes.All.Select(ItemIds.DyeOf), .. Dyes.All.Select(ItemIds.LinenOf), .. Dyes.All.Select(ItemIds.DyeBathOf), .. Dyes.All.Select(ItemIds.BucketDyeOf)];
@@ -45,6 +53,7 @@ public static class DyeItems
 
     public static IEnumerable<ItemDef> Defs() =>
     [
+        new ItemDef(ItemIds.MordantLinen, "mordant_linen", "Gebeiztes Leinen", TanneryParts.Tile(TanneryParts.MordantCloth)),
         .. Dyes.All.Select(d => new ItemDef(ItemIds.DyeOf(d), "dye_" + Dyes.Key(d), Dyes.Adjective(d) + "e Farbe", Modern.IconTile(ItemIds.DyeOf(d)))),
         .. Dyes.All.Select(d => new ItemDef(ItemIds.LinenOf(d), "linen_" + Dyes.Key(d), Dyes.Adjective(d) + "es Leinen", Modern.IconTile(ItemIds.LinenOf(d)))),
         .. Dyes.All.Select(d => new ItemDef(ItemIds.DyeBathOf(d), "dye_bath_" + Dyes.Key(d), BathName(d) + " (Liter)", Modern.IconTile(ItemIds.DyeBathOf(d)))),
@@ -100,11 +109,14 @@ public static class DyeItems
         .. MixList.Select((m, i) => new Recipe(2320 + i, new ItemStack(ItemIds.DyeOf(m.Dye), PerMix), [ItemIds.DyeOf(m.A), ItemIds.DyeOf(m.B)])),
     ];
 
-    /// <summary>Im Fass: Wasser und Farbe zum Bad, Bad und Leinen zu gefärbtem Leinen.</summary>
+    /// <summary>Im Fass: Leinen in die Beize, Wasser und Farbe zum Bad, beides zusammen zu gefärbtem Leinen; Braun geht auch in starker Gerbbrühe.</summary>
     public static IEnumerable<Barrels.Recipe> BarrelRecipes() =>
     [
-        .. Dyes.All.Select(d => new Barrels.Recipe(ItemIds.WaterLiquid, ItemIds.DyeOf(d), 1, ItemIds.DyeBathOf(d), 0, 1, LitersPerDye)),
-        .. Dyes.All.Select(d => new Barrels.Recipe(ItemIds.DyeBathOf(d), ItemIds.Linen, LinenPerLiter, 0, ItemIds.LinenOf(d), LinenPerLiter)),
+        .. Dyes.All.Select(d => new Barrels.Recipe(ItemIds.WaterLiquid, ItemIds.DyeOf(d), 1, ItemIds.DyeBathOf(d), 0, 1, LitersPerDye, Hours)),
+        new Barrels.Recipe(ItemIds.WeakTan, ItemIds.Linen, 1, 0, ItemIds.MordantLinen, 1, LitersPerLinen, Hours),
+        .. Dyes.All.Select(d => new Barrels.Recipe(ItemIds.DyeBathOf(d), ItemIds.MordantLinen, 1, 0, ItemIds.LinenOf(d), 1, LitersPerLinen, Hours)),
+        new Barrels.Recipe(ItemIds.TanLiquid, ItemIds.Linen, 1, 0, ItemIds.LinenOf(Dye.Brown), 1, LitersPerLinen, Hours),
+        new Barrels.Recipe(ItemIds.TanLiquid, ItemIds.MordantLinen, 1, 0, ItemIds.LinenOf(Dye.Brown), 1, LitersPerLinen, Hours),
     ];
 
     // ---------------- Kurztexte ----------------
@@ -112,11 +124,13 @@ public static class DyeItems
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>
     public static string Help(ushort id)
     {
+        if (id == ItemIds.MordantLinen) return $"Leinen {Hours:0} Spielstunden in schwache Gerbbrühe legen, {LitersPerLinen} l je Stück. Erst danach hält die Farbe";
         if (IsPicked(id)) return $"Auf Wiesen und am Waldrand pflücken, mit der Hand oder dem Messer; zwei geben mit Ton {PerPigment} Schälchen {PickedColor(id)} Farbe. Auf Erde oder Gras kann man sie wieder einpflanzen";
         return KindOf(id) switch
         {
             DyeItemKind.Paint => $"Zwei Farbstoffe und ein Klumpen Ton für die Schälchen, oder zwei Farben gemischt. Färbt im Fass Leinen, im Raster weißen Kalkputz und streicht mit Rechtsklick Putz und Fachwerk",
-            DyeItemKind.Linen => $"Leinen im Fass färben: eine Farbe auf {LitersPerDye} l Wasser, dann das Leinen ins Feld „Zutat“, je Liter {LinenPerLiter}. Für alles, was bunt bezogen wird",
+            DyeItemKind.Linen => "Gebeiztes Leinen im Fass färben: " + (LitersPerDye == 1 ? "eine Farbe je Liter Wasser" : $"eine Farbe auf {LitersPerDye} l Wasser") + $", dann das Leinen ins Feld „Zutat“, {LitersPerLinen} l je Stück"
+                + (DyeIn(id) == Dye.Brown ? ". Braun wird es auch ohne Beize in starker Gerbbrühe" : "") + ". Für alles, was bunt bezogen wird",
             _ => "",
         };
     }

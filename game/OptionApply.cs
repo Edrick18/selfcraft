@@ -36,7 +36,7 @@ public static class OptionApply
             if (Changed(GameOptions.RenderScale, GameOptions.Upscaler, GameOptions.Sharpness, GameOptions.Antialiasing)) Picture(window, now);
             if (Changed(GameOptions.FogLight)) FogCells(now.Int(GameOptions.FogLight));
             if (Changed(GameOptions.Particles)) Puffs.Thin(window.GetTree(), now.Float(GameOptions.Particles));
-            if (Changed(GameOptions.MasterVolume, GameOptions.NatureVolume, GameOptions.HandlingVolume)) AudioBuses.Apply();
+            if (Changed(GameOptions.MasterVolume, GameOptions.NatureVolume, GameOptions.HandlingVolume, GameOptions.MusicVolume)) AudioBuses.Apply();
         }
         _resting += delta;
         if (_resting >= Settling && _placed != _done)

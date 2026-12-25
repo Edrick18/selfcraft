@@ -88,7 +88,7 @@ public partial class AnglingRenderer
         {
             if (l.Surr > 0) return;
             l.Surr = 0.38;
-            _audio.Play(Sound.ReelBrake, World(tip), 0.75f + (float)Math.Min(0.5, l.Running * 0.12), 0.82f + (float)Math.Min(0.5, l.Running * 0.11));
+            _audio.Play(Sound.ReelBrake, World(tip), 0.75f + (float)Math.Min(0.5, l.Running * 0.12), 0.82f + (float)Math.Min(0.4, l.Running * 0.09));
         }
         else if (l.Running < -0.35 && (l.Click += l.Running * delta) <= 0)
         {

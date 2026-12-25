@@ -230,11 +230,11 @@ public static class MineralsTests
                  {
                      (ContainerKind.Campfire, "111111"), (ContainerKind.Stove, "111111"), (ContainerKind.SteamEngine, "111111"), (ContainerKind.SteamBoiler, "111111"),
                      (ContainerKind.MineLoco, "111111"), (ContainerKind.Cementation, "011110"), (ContainerKind.Finery, "001110"), (ContainerKind.BlastFurnace, "001100"),
-                     (ContainerKind.CokeOven, "010000"), (ContainerKind.Bloomery, "000010"), (ContainerKind.Forge, "000010"),
+                     (ContainerKind.CokeOven, "110000"), (ContainerKind.Bloomery, "000010"), (ContainerKind.Forge, "000010"),
                  })
             for (int i = 0; i < fuels.Length; i++)
                 Assert.Equal(takes[i] == '1', ContainerRules.Accepts(kind, ContainerRules.FuelSlot, fuels[i]), $"{ContainerRules.Title(kind)}: {ItemRegistry.Get(fuels[i]).Name}");
-        foreach (ushort f in fuels) Assert.True(FireRules.IsKilnFuel(f) && BoatEngine.FuelOf(f) == FireRules.FuelSeconds(f), $"Brenngrube und Dampfboot: {ItemRegistry.Get(f).Name}");
+        foreach (ushort f in fuels) Assert.True(FireRules.IsKilnFuel(f) == (f != ItemIds.Anthracite) && BoatEngine.FuelOf(f) == FireRules.FuelSeconds(f), $"Brenngrube und Dampfboot: {ItemRegistry.Get(f).Name}");
 
         // Braunkohle kühler und kürzer als Steinkohle, Anthrazit am heißesten und längsten
         double T(ushort id) => Heat.FuelTemperature(id);
@@ -271,6 +271,24 @@ public static class MineralsTests
         int burnt = 20 - slots[ContainerRules.FuelSlot].Count;
         Console.WriteLine($"    {burnt} Braunkohle für 200 Einheiten");
         Assert.True(burnt is >= 2 and <= 8, $"ein paar Stück Braunkohle ({burnt})");
+    });
+
+    /// <summary>Pyrit allein im Tiegel: Über Feuerholz kommt der Schwefel ins Feld „Fertig“, der Tiegel bleibt, und zu wenig Pyrit bleibt liegen.</summary>
+    [Test]
+    public static void PyriteGivesSulfurInTheCrucible() => Run((server, a, pump, feet) =>
+    {
+        var fire = feet.Offset(2, 0, 0);
+        server.SetBlocks((fire.Offset(0, -1, 0), BlockIds.Stone), (fire, BlockIds.Campfire), (fire.Offset(0, 1, 0), BlockIds.Air));
+        int vessel = ContainerRules.VesselSlot(ContainerKind.Campfire);
+        ItemStack[] In() => server.ContainerSlotsForTest(fire);
+        Assert.Eventually(() => In().Length > Casting.ContentFirst, pump, "Feuerstelle steht");
+        server.PutInContainerForTest(fire, vessel, new ItemStack(ItemIds.Crucible, 1));
+        server.PutInContainerForTest(fire, Casting.ContentFirst, new ItemStack(ItemIds.Pyrite, 7));
+        server.PutInContainerForTest(fire, Casting.ContentFirst + 2, new ItemStack(ItemIds.Pyrite, 3));
+        server.PutInContainerForTest(fire, ContainerRules.FuelSlot, new ItemStack(ItemIds.Firewood, 20));
+        server.LightForTest(fire);
+        Assert.Eventually(() => In()[ContainerRules.OutputSlot] == new ItemStack(ItemIds.Sulfur, 2), pump, "acht von zehn Pyrit geben zwei Schwefel", timeoutMs: 60000);
+        Assert.True(In()[vessel].Id == ItemIds.Crucible && In().Skip(Casting.ContentFirst).Take(Casting.ContentSlots).Sum(s => s.Count) == 2, "der Tiegel bleibt, zwei Pyrit ebenso");
     });
 
     private static void Run(Action<GameServer, GameClient, Action, BlockPos> body)

@@ -5,7 +5,7 @@ namespace Selfcraft.Core.Audio;
 /// <summary>Handbohrer: Eisen dreht sich im Fels, und die Stange schlägt auf, wenn sie in einen Hohlraum sackt.</summary>
 public static partial class Synth
 {
-    internal static SoundInfo CoreDrillInfo(Sound s) => s == Sound.DrillTurn ? new(4, 0.4f, 24) : new(3, 0.65f, 28);
+    internal static SoundInfo CoreDrillInfo(Sound s) => s == Sound.DrillTurn ? new(4, 24) : new(3, 28);
 
     private static float[]? CoreDrill(Sound sound, Random rng)
     {

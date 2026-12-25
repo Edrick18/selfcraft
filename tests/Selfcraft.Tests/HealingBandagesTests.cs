@@ -109,7 +109,7 @@ public static class HealingBandagesTests
     {
         var grid = Enumerable.Repeat(ItemStack.Empty, Recipes.GridSize).ToArray();
         for (int i = 0; i < r.Inputs.Length; i++) grid[r.SlotOf(i)] = new ItemStack(r.Inputs[i], r.Amount(i));
-        if (r.Tool != ToolKind.None) grid[r.ToolCell] = new ItemStack(ItemIds.SewingKit, 1);
+        if (r.Tool != ToolKind.None) grid[r.ToolCell] = new ItemStack(r.Tool == ToolKind.Knife ? ItemIds.FlintKnife : ItemIds.SewingKit, 1);
         return grid;
     }
 
@@ -126,10 +126,10 @@ public static class HealingBandagesTests
             for (int i = 0; i < recipe.Inputs.Length; i++)
                 Assert.Equal(recipe.Amount(i), take[recipe.SlotOf(i)], $"{Name(id)}: verbraucht von Zutat {i}");
             if (recipe.Tool == ToolKind.None) Assert.Equal(-1, toolSlot, $"{Name(id)}: ohne Werkzeug");
-            else Assert.True(toolSlot == recipe.ToolCell && take[toolSlot] == 0, $"{Name(id)}: das Nähzeug bleibt liegen");
+            else Assert.True(toolSlot == recipe.ToolCell && take[toolSlot] == 0, $"{Name(id)}: das Werkzeug bleibt liegen");
         }
-        // 2 Leinen geben 2 Leinenverbände, nicht mehr
-        Assert.Equal(2, Recipes.All.Single(r => r.Output.Id == ItemIds.LinenBandage).Output.Count, "zwei Leinenverbände aus zwei Leinen");
+        // wie in Vintage Story: ein Leinen gibt vier Verbände, geschnitten mit dem Messer
+        Assert.True(Recipes.All.Single(r => r.Output.Id == ItemIds.LinenBandage) is { Output.Count: 4, Tool: ToolKind.Knife, Inputs.Length: 1 } cut && cut.Amount(0) == 1, "vier Leinenverbände aus einem Leinen");
         // Verbandskasten fängt voll an
         Assert.Equal(0, Recipes.All.Single(r => r.Output.Id == ItemIds.FirstAidKit).Output.Data, "der Kasten ist voll");
         // Ohne Nähzeug und mit zu wenig Leinen gibt es keinen Gewachsten Verband

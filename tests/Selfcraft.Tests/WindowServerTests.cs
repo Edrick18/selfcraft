@@ -30,7 +30,8 @@ public static class WindowServerTests
     /// <summary>So oft gibt es jedes davon, bei Spielern, am Boden, in Taschen und in diesen Behältern; alles in einem Augenblick gezählt.</summary>
     private static int[] CountAll(BagServerTests.Game g, ushort[] ids, params BlockPos[] at)
     {
-        ItemStack[] all = [.. g.Server.StacksForTest(), .. at.SelectMany(p => g.Server.ContainerSlotsForTest(p))];
+        ItemStack[] all = [];
+        g.Server.HoldForTest(() => all = [.. g.Server.StacksForTest(), .. at.SelectMany(p => g.Server.ContainerSlotsForTest(p))]); // sonst wandert dazwischen ein Stapel und zählt doppelt
         return [.. ids.Select(id => all.Where(s => !s.IsEmpty && s.Id == id).Sum(s => s.Count))];
     }
 
@@ -582,7 +583,7 @@ public static class WindowServerTests
                 g.Idle(200);
                 SameCount(before, CountAll(g, kinds, chest), kinds, $"{name}, Runde {round + 1}");
                 if (round == 0) Assert.True(!State().SequenceEqual(start), $"{name} bewirkt etwas");
-                if (round == 0 && name is "Q" or "Wurf neben das Fenster") Assert.True(g.A.Entities.Values.Any(e => e.Kind == EntityKind.Item), $"{name}: es liegt etwas am Boden");
+                if (round == 0 && name is "Q" or "Wurf neben das Fenster") g.Wait(() => g.A.Entities.Values.Any(e => e.Kind == EntityKind.Item), $"{name}: es liegt etwas am Boden");
             }
             g.A.CloseInventory();
             g.B.CloseInventory();

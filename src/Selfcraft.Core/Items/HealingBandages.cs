@@ -52,15 +52,16 @@ public static class HealingBandages
 
     /// <summary>
     /// Rezeptnummern 1120–1149. Jedes Rezept braucht die Dinge seiner Zeit, das bessere Stück kostet mehr:
-    /// 1120 Leinenverband (2 Leinen), 1121 Wundsalbe (Schüssel, Fett, Schafgarbe, Bienenwachs), 1122 Honigverband (Leinenverband und Honigwabe),
+    /// 1120 Leinenverband (ein Leinen, mit dem Messer in vier Binden geschnitten), 1121 Wundsalbe (Schüssel, Fett, Schafgarbe, Bienenwachs), 1122 Honigverband (Leinenverband und Honigwabe),
     /// 1123 Gewachster Verband (2 Leinen und Bienenwachs, das Nähzeug bleibt und nutzt sich ab), 1124 Verbandskasten (Eisenblech und acht
     /// Gewachste Verbände: so viele Anwendungen hat er), 1125 Steriler Verband (zwei Gewachste Verbände und ein Becher Wodka geben zwei; der Becher geht verloren).
-    /// Der Preis eines Stücks (in Leinen, Wachs und so weiter) wächst von Zeit zu Zeit: Leinenverband 1, Honigverband 2, Gewachster Verband 3,
+    /// Der Preis eines Stücks (in Leinen, Wachs und so weiter) wächst von Zeit zu Zeit: Leinenverband ¼, Honigverband 1¼, Gewachster Verband 3,
     /// Verbandskasten gut 3 je Anwendung, Steriler Verband 3,5 (ein Becher Wodka wäscht zwei Verbände aus, siehe 1125).
     /// </summary>
     public static IEnumerable<Recipe> Recipes() =>
     [
-        new(1120, new ItemStack(ItemIds.LinenBandage, 2), [ItemIds.Linen, ItemIds.Linen]),
+        // wie in Vintage Story: vier aus einem Leinen, das Messer liegt darüber
+        new(1120, new ItemStack(ItemIds.LinenBandage, 4), [ItemIds.Linen], ToolKind.Knife) { Shape = "T/#" },
         new(1121, new ItemStack(ItemIds.WoundSalve, 1), [ItemIds.Bowl, ItemIds.Tallow, ItemIds.HerbYarrow, ItemIds.Beeswax]),
         new(1122, new ItemStack(ItemIds.HoneyBandage, 1), [ItemIds.LinenBandage, ItemIds.Honeycomb]),
         // Leinen links, Nähzeug in der Mitte, Wachs rechts

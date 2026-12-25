@@ -168,13 +168,13 @@ public sealed partial class GameServer
     private void TickStainless()
     {
         foreach (var s in _players.Values)
-            foreach (var at in ViewedBlocks(s)) if (Stainless.IsFreezerLeft(_world.GetBlock(at)) && _openFreezers.Add(at)) EmitSound(Sound.Lid, Middle(at), 0.8f, 0.85f);
+            foreach (var at in ViewedBlocks(s)) if (Stainless.IsFreezerLeft(_world.GetBlock(at)) && _openFreezers.Add(at)) EmitSound(Sound.Lid, Middle(at), 0.7f, 0.85f);
         if (_openFreezers.Count == 0) return;
         foreach (var at in _openFreezers.ToArray())
         {
             if (_players.Values.Any(s => IsViewing(s, at))) continue;
             _openFreezers.Remove(at);
-            if (Stainless.IsFreezerLeft(_world.GetBlock(at))) EmitSound(Sound.Lid, Middle(at), 0.9f, 0.7f); // fällt satt in die Dichtung
+            if (Stainless.IsFreezerLeft(_world.GetBlock(at))) EmitSound(Sound.LidClose, Middle(at), 1, 0.85f); // fällt satt in die Dichtung
         }
 
         Vec3d Middle(BlockPos at) => (at.Center + Stainless.FreezerOther(at, _world.GetBlock(at)).Center) * 0.5;

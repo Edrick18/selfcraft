@@ -98,7 +98,7 @@ public static class BowyerTests
             Assert.Equal(WorkResult.Done, result, $"{r.Name} von selbst fertig");
             var ruined = new Workpiece { Kind = WorkKind.Carving };
             ruined.Begin(r);
-            Assert.Equal(WorkResult.Ruined, ruined.Apply(add: false, cells.First().X, cells.First().Y, 0, 1), "ein Schnitt in den Stab zerbricht ihn");
+            Assert.True(ruined.Apply(add: false, cells.First().X, cells.First().Y, 0, 1) == WorkResult.Spared && ruined.At(cells.First().X, cells.First().Y, 0), "ein Schnitt in den Stab schadet ihm nicht");
         }
         foreach (var kind in Enum.GetValues<TreeKind>())
         {
@@ -115,7 +115,7 @@ public static class BowyerTests
     private static ItemStack Make(ushort item, int wood, List<string> steps)
     {
         ushort log = Trees.LogOf(GunWood.Kind(wood)!.Value);
-        ItemStack Got(ushort want) => want == Recipes.AnyLog ? new ItemStack(log, 1) : Bowyer.CarriesWood(want) ? Make(want, wood, steps) : new ItemStack(want == Recipes.AnyPlanks ? BlockIds.Planks : want == Recipes.AnyGear ? ItemIds.Gear : want, 1);
+        ItemStack Got(ushort want) => want == Recipes.AnyLog ? new ItemStack(log, 1) : Bowyer.CarriesWood(want) ? Make(want, wood, steps) : new ItemStack(want == Recipes.AnyGear ? ItemIds.Gear : want, 1);
         if (WeaponBench.For(item) is { } plan)
         {
             var laid = Enumerable.Repeat(ItemStack.Empty, plan.Parts.Length).ToArray();
@@ -265,7 +265,7 @@ public static class BowyerTests
     {
         static ItemStack Water(int liters) => Barrels.Bucket(BlockIds.Water, liters);
         var two = Cooking.Evaluate([new ItemStack(ItemIds.Hide, 2), Water(3)], 4);
-        Assert.True(two is { Meal: null, Servings: 2, Cooks: true } && two.Product == new ItemStack(ItemIds.HideGlue, 4) && two.Seconds is > 30 and < 90, $"zwei Felle, vier Leim ({two})");
+        Assert.True(two is { Meal: null, Servings: 2, Cooks: true } && two.Product == new ItemStack(ItemIds.HideGlue, 2 * Bowyer.GluePerHide) && two.Seconds is > 30 and < 90, $"zwei Felle, zwei Leim ({two})");
         Assert.True(!Cooking.Evaluate([new ItemStack(ItemIds.Hide, 2)], 4).Cooks && !Cooking.Evaluate([new ItemStack(ItemIds.Hide, 2), Water(1)], 4).Cooks
                     && !Cooking.Evaluate([new ItemStack(ItemIds.Hide, 5), Water(9)], 4).Cooks && !Cooking.Evaluate([new ItemStack(ItemIds.Hide, 1), new ItemStack(ItemIds.RawMeat, 1), Water(5)], 4).Cooks,
             "ohne Wasser, mit zu wenig, zu viele Felle oder mit Fleisch wird es nichts");
@@ -532,7 +532,7 @@ public static class BowyerTests
             {
                 var part = plan.Parts[i];
                 var own = special.FirstOrDefault(s => plan.Accepts(i, s.Id));
-                var stack = own.IsEmpty ? new ItemStack(part.Item == Recipes.AnyPlanks ? BlockIds.Planks : part.Item == Recipes.AnyGear ? ItemIds.Gear : part.Item == Recipes.AnyLog ? BlockIds.Log : part.Item, part.Count) : own;
+                var stack = own.IsEmpty ? new ItemStack(part.Item == Recipes.AnyGear ? ItemIds.Gear : part.Item == Recipes.AnyLog ? BlockIds.Log : part.Item, part.Count) : own;
                 int before = View(bench)!.Laid.Sum(s => s.Count);
                 Hold(stack);
                 Anna.UseBlock(bench);
@@ -694,14 +694,14 @@ public static class BowyerTests
         Assert.Equal(GunWood.With(new ItemStack(ItemIds.SimpleBow, 1), Wood(TreeKind.Larch)), mended, "der einfache Bogen, neu bespannt am Schnitzbock");
 
         Assert.Equal(new ItemStack(ItemIds.DryPowder, 2), y.Dry(new ItemStack(ItemIds.DampPowder, 2)), "Pulverkuchen trocknet, ohne zu verderben");
-        // von allein, nur durch die Zeit: 12 Spielstunden bei gutem Wetter
+        // von allein, nur durch die Zeit: drei Spieltage bei gutem Wetter
         y.Hold(GunWood.With(new ItemStack(ItemIds.ShapedStave, 2), Wood(TreeKind.Maple)));
         y.Anna.UseBlock(y.Rack, sneak: true);
         y.Until(() => y.Server.DryForTest(y.Rack) is { } d && d.Slots.Any(s => s.Id == ItemIds.ShapedStave), "hängt");
-        y.Server.PassDaysForTest(0.25);
-        y.Until(() => y.Server.DryForTest(y.Rack) is { } d && d.Slots.Any(s => s.Id == ItemIds.ShapedStave) && d.Hours.Max() > 3, "nach sechs Stunden noch feucht");
-        y.Server.PassDaysForTest(0.5);
-        y.Until(() => y.Server.DryForTest(y.Rack) is { } d && d.Slots.Any(s => s.Id == ItemIds.SeasonedStave && s.Data == 0 && GunWood.Kind(GunWood.Of(s)) == TreeKind.Maple), "nach achtzehn trocken, immer noch Ahorn");
+        y.Server.PassDaysForTest(1);
+        y.Until(() => y.Server.DryForTest(y.Rack) is { } d && d.Slots.Any(s => s.Id == ItemIds.ShapedStave) && d.Hours.Max() > 3, "nach einem Tag noch feucht");
+        y.Server.PassDaysForTest(4);
+        y.Until(() => y.Server.DryForTest(y.Rack) is { } d && d.Slots.Any(s => s.Id == ItemIds.SeasonedStave && s.Data == 0 && GunWood.Kind(GunWood.Of(s)) == TreeKind.Maple), "nach fünf Tagen trocken, immer noch Ahorn");
 
         // Leim: Der Topf bleibt, der Eimer hat den Rest, eine zweite Ladung kommt dazu
         var fire = y.Feet.Offset(2, 0, -2);
@@ -719,10 +719,10 @@ public static class BowyerTests
             y.Server.SetProgressForTest(fire, 0.9999);
             Thread.Sleep(50);
         }, $"{glue} Leim");
-        Boil(4);
+        Boil(2 * Bowyer.GluePerHide);
         var slots = y.Server.ContainerSlotsForTest(fire);
         Assert.True(slots[ContainerRules.InputSlot].Id == ItemIds.CookingPot && slots[Casting.ContentFirst].IsEmpty && Barrels.LitersIn(slots[Casting.ContentFirst + 1]) == 3, "der Topf steht noch, zwei Liter sind weg");
         y.Server.PutInContainerForTest(fire, Casting.ContentFirst, new ItemStack(ItemIds.Hide, 1));
-        Boil(6);
+        Boil(3 * Bowyer.GluePerHide);
     });
 }

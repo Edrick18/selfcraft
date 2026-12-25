@@ -140,9 +140,9 @@ public sealed partial class GameServer
         // In alten Spielständen kann ein ganzer Stapel Eimer darunter stehen: die übrigen fallen heraus
         if (bucket.Count > 1) DropFromBlock(c.Pos, bucket.WithCount(bucket.Count - 1));
         c.Slots[Drinks.BucketSlot] = Honey.With(Barrels.Bucket(drink.Liquid, Drinks.PressedLiters(bucket) + liters), Honey.Poured(bucket, fruit));
-        int rest = fruit.Count - liters * drink.FruitCount;
+        int pressed = drink.FruitFor(liters), rest = fruit.Count - pressed;
         // Teil 5: beim Auspressen der Waben bleibt das Wachs (Vintage Story: eines je Wabe)
-        if (fruit.Id == ItemIds.Honeycomb) GiveWax(c.Pos, new ItemStack(ItemIds.Beeswax, liters * drink.FruitCount));
+        if (fruit.Id == ItemIds.Honeycomb) GiveWax(c.Pos, new ItemStack(ItemIds.Beeswax, pressed));
         c.Slots[Drinks.FruitSlot] = rest > 0 ? fruit.WithCount(rest) : ItemStack.Empty;
         ResetPress(c);
         EmitSound(Sound.Pour, c.Pos.Center);

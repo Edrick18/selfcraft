@@ -262,7 +262,7 @@ public static partial class GunItems
         static Recipe R(int id, ushort output, int count, string shape, params (ushort Item, int Count)[] parts) =>
             new(id, new ItemStack(output, count), [.. parts.Select(p => p.Item)]) { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
-        const ushort planks = Items.Recipes.AnyPlanks, log = Items.Recipes.AnyLog;
+        const ushort boards = Items.Recipes.AnyBoard, log = Items.Recipes.AnyLog;
         yield return R(3100, ItemIds.PowderMix, 2, "###", (ItemIds.Saltpeter, 1), (ItemIds.Sulfur, 1), (ItemIds.Charcoal, 1));
         // Körnen: der trockene Kuchen wird mit dem Hammer zerstoßen
         yield return new Recipe(3101, new ItemStack(ItemIds.Gunpowder, PowderPerCake), [ItemIds.DryPowder], ToolKind.Hammer);
@@ -273,8 +273,8 @@ public static partial class GunItems
         yield return R(3109, ItemIds.MatchMechanism, 1, "##", (ItemIds.LockParts, 1), (ItemIds.MatchCord, 1));
         yield return R(3104, ItemIds.MatchCord, 2, "##", (ItemIds.Cordage, 2), (ItemIds.Saltpeter, 1));
         yield return R(3105, ItemIds.Flintlock, 1, "##/#_", (ItemIds.LockParts, 1), (ItemIds.Flint, 1), (ItemIds.LockSpring, 1));
-        // Waffenbank: dicke Platte, Böcke aus Stammholz, links ein Schraubstock aus Bronze
-        yield return R(3106, BlockIds.WeaponBench, 1, "###/#_#", (ItemIds.BronzePlate, 1), (planks, 4), (planks, 4), (log, 1), (log, 1));
+        // Waffenbank: dicke Platte, Böcke aus Stammholz, Beschläge und Schraubstock aus Bronze
+        yield return R(3106, BlockIds.WeaponBench, 1, "###/#_#", (Nails.Of(Metal.Bronze), 2), (boards, 4), (boards, 4), (log, 1), (log, 1));
         // Treibladung für die Patronen ab dem Strom: angerührt hier, gemahlen in der Mühle
         yield return R(3160, ItemIds.PropellantDough, 4, "###", (ItemIds.Gunpowder, 4), (ItemIds.Coke, 1), (ItemIds.Tallow, 1));
         foreach (var bow in Bowyer.GridRecipes()) yield return bow; // 3140–3159
@@ -395,7 +395,7 @@ public static partial class GunItems
     /// <summary>Wo man es findet (<see cref="ItemCatalog.Source"/>), null für alles andere.</summary>
     public static string? Source(ushort id) => id switch
     {
-        ItemIds.Sulfur => $"Gelbe Krusten an den Wänden von Höhlen in Basalt und Andesit abbauen (Kupferspitzhacke), oder {Cooking.InputPer(ItemIds.Pyrite)} Pyritbrocken in der Feuerstelle rösten",
+        ItemIds.Sulfur => $"Gelbe Krusten an den Wänden von Höhlen in Basalt und Andesit abbauen (Kupferspitzhacke), oder {Casting.PyritePerSulfur} Pyritbrocken im Tiegel auf der Feuerstelle erhitzen",
         ItemIds.LeadIngot => $"{Casting.UnitsPerIngot / Casting.UnitsPerNugget} Bleiglanz- oder Weißbleierzbrocken im Tiegel schmelzen und in die Barrenform gießen; ein Holzfeuer reicht",
         _ => Bowyer.Source(id),
     };

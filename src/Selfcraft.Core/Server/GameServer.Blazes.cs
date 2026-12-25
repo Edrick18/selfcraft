@@ -217,7 +217,7 @@ public sealed partial class GameServer
             if (e.Def is not { } def || e.Brain is not { } b || e.Removed || InFlames(e.Body.Position, def.HalfWidth, def.Height) is not { } flame) continue;
             if (b.Sleep > 0 || b.Doze > 0) WakeCreature(e, b);
             e.Health -= FireRules.BlazeDamage;
-            SendToKnowing(e.Id, new EntityHurtMsg(e.Id));
+            TellHurt(e);
             b.FleeTime = 4;
             b.FleeFrom = flame.Center;
             if (e.Health <= 0) CreatureDies(e, def);

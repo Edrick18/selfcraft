@@ -45,10 +45,10 @@ public static class Rotors
     /// <summary>Wasserrad: Kraft je Schaufelfeld in fließendem Wasser und Höchstwert (Vintage Story nennt keine Zahlen).</summary>
     public const int WaterPowerPerCell = 2, SmallWaterMax = 6, LargeWaterMax = 14;
 
-    /// <summary>Großes Wasserrad: Ausbaustufen um das kleine (Speichen, Kranz, Schaufeln) und die Bretter je Stufe.</summary>
+    /// <summary>Großes Wasserrad: Ausbaustufen um das kleine (Speichen, Kranz, Schaufeln) und die Bretter je Stufe (Vintage Story: 48 je Kranz und Schaufeln, dazu Balken).</summary>
     public const int LargeWheelStages = 3;
 
-    public static readonly int[] StagePlanks = [8, 16, 16];
+    public static readonly int[] StagePlanks = [32, 48, 48];
 
     public static readonly string[] StageNames = ["Speichen", "Radkranz", "Schaufeln"];
 

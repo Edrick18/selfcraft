@@ -126,7 +126,11 @@ public sealed partial class GameServer
         foreach (var s in c.Slots)
         {
             if (s.IsEmpty) continue;
-            if (ItemRegistry.Tool(s) is { } tool && !ElectricItems.IsEmpty(s)) tools.Add(tool.Kind);
+            if (ItemRegistry.Tool(s) is { } tool)
+            {
+                tools.Add(tool.Kind);
+                if (Boards.IsSaw(tool)) tools.Add(ToolKind.Saw);
+            }
             if (s.Extra == 0) stock[s.Id] = stock.GetValueOrDefault(s.Id) + s.Count;
         }
         return (stock, tools);
@@ -291,7 +295,7 @@ public sealed partial class GameServer
             for (int i = 0; i < c.Slots.Length; i++)
             {
                 var s = c.Slots[i];
-                if (s.IsEmpty || ElectricItems.IsEmpty(s) || ItemRegistry.Tool(s) is not { } tool || tool.Kind != kind) continue;
+                if (ItemRegistry.Tool(s) is not { } tool || !Recipes.Serves(tool, kind)) continue;
                 var rank = (ElectricItems.IsPowered(s.Id), tool.Tier, tool.Durability - s.Data);
                 if (best is null || rank.CompareTo(best.Value.Rank) < 0) best = (c, i, rank);
             }
@@ -306,9 +310,10 @@ public sealed partial class GameServer
     private void FinishJob(StorageNet net, BlockContainer box, CraftJob job)
     {
         var tool = box.Slots[Cells.CrafterToolSlot];
-        var buckets = box.Slots.Select(IceCream.Remainder).Where(b => !b.IsEmpty).ToList(); // vom Eimer Milch wird nur etwas gebraucht
+        var left = box.Slots.Select(IceCream.Remainder).Where(b => !b.IsEmpty).ToList(); // vom Eimer Milch oder Wasser wird nur etwas gebraucht
+        if (job.Recipe.Back is > 0 and var cloth) left.Add(new ItemStack(cloth, 1));
         System.Array.Fill(box.Slots, ItemStack.Empty);
-        for (int i = 0; i < buckets.Count; i++) box.Slots[1 + i] = buckets[i];
+        for (int i = 0; i < left.Count; i++) box.Slots[1 + i] = left[i];
         box.Slots[0] = job.Recipe.Recipe.Output with { Id = job.Recipe.Output };
         if (!tool.IsEmpty) box.Slots[Cells.CrafterToolSlot] = Worn(tool);
         _jobs.Remove(box.Pos);

@@ -37,11 +37,11 @@ public static partial class Models
     /// <summary>
     /// Schlaf, Teil 2: ein Bett aus zwei Blöcken. Nach Norden gebaut: das Kopfteil liegt bei z = 0 und trägt Kopfbrett und Kissen, das Fußteil
     /// dahinter (der Block südlich davon) das Fußbrett; beide drehen mit der Richtung und gehen an der Blockkante ineinander über. Das Strohbett
-    /// ist ein niedriger Rahmen mit Strohmatratze, das Federbett hat ein hohes Kopfbrett, eine Federmatratze und eine Fellecke als Decke.
+    /// ist ein niedriger Rahmen aus Ästen (ohne Säge, also ohne Bretter) mit Strohmatratze, das Federbett hat ein hohes Kopfbrett, eine Federmatratze und eine Fellecke als Decke.
     /// </summary>
     private static ModelBox[] Bed(ushort block, int kind)
     {
-        int plank = BlockRegistry.TilePlanks, quilt = BlockRegistry.TileQuilt, straw = BlockRegistry.TileStrawMat, fur = BlockRegistry.TileFurPelt, cord = BlockRegistry.TileRope;
+        int plank = kind == 1 ? BlockRegistry.TilePlanks : BlockRegistry.TileLogSide, quilt = BlockRegistry.TileQuilt, straw = BlockRegistry.TileStrawMat, fur = BlockRegistry.TileFurPelt, cord = BlockRegistry.TileRope;
         bool feather = kind == 1, head = Sleeping.IsHead(block);
         var parts = new List<ModelBox>();
         // zwei Pfosten am äußeren Ende und der Rahmen über die ganze Länge des Blocks

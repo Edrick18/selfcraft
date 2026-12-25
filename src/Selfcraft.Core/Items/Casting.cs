@@ -81,8 +81,21 @@ public static class Casting
     /// <summary>Messing für einen Barren: so viele Brocken Kupfer und Zinkblende (65 und 35 %).</summary>
     public const int BrassCopper = 13, BrassZinc = 7;
 
-    /// <summary>Darf das in den Tiegel?</summary>
+    /// <summary>Schmilzt das im Tiegel?</summary>
     public static bool CanMelt(ushort id) => Units(new ItemStack(id, 1), out _) > 0 || AlloyUnits(id) > 0;
+
+    /// <summary>
+    /// Schwefel aus Pyrit: Im offenen Feuer verbrennt er, im geschlossenen Tiegel schmilzt er heraus. So viele Brocken geben einen Schwefel (mehr als ein
+    /// Viertel des Gewichts gibt Pyrit auch wirklich nicht her), ab dieser Hitze, die ein Holzfeuer schafft. In Vintage Story gibt es Schwefel nur als
+    /// Erz; Zahlen vorläufig, Claude.
+    /// </summary>
+    public const int PyritePerSulfur = 4;
+    public const double SulfurFrom = 550;
+
+    /// <summary>Darf das in den Tiegel auf der Feuerstelle? Alles, was schmilzt, und Pyrit.</summary>
+    public static bool FitsCrucible(ushort id) => CanMelt(id) || id == ItemIds.Pyrite;
+
+    public static int PyriteIn(IEnumerable<ItemStack> content) => content.Where(s => s.Id == ItemIds.Pyrite).Sum(s => s.Count);
 
     /// <summary>Was aus dem Tiegelinhalt wird: Metall und Einheiten, oder warum es nicht geht.</summary>
     public readonly record struct Charge(Metal? Metal, int Units, double MeltTemperature, string Problem)
@@ -98,9 +111,10 @@ public static class Casting
     {
         int cu = 0, sn = 0, bz = 0, ci = 0, own = 0, zn = 0, bi = 0;
         Metal? added = null; // ein später hinzugekommenes gießbares Metall: nur rein
-        bool mixed = false;
+        bool mixed = false, pyrite = false;
         foreach (var s in content)
         {
+            pyrite |= s.Id == ItemIds.Pyrite;
             if (!s.IsEmpty && AlloyUnits(s.Id) is var part and > 0)
             {
                 if (s.Id == ItemIds.Sphalerite) zn += part * s.Count;
@@ -124,6 +138,7 @@ public static class Casting
         }
         int total = cu + sn + bz + ci + own + zn + bi;
         if (total == 0) return new Charge(null, 0, 0, "");
+        if (pyrite) return new Charge(null, total, 0, "Pyrit gehört allein in den Tiegel.");
         if (total > CrucibleCapacity) return new Charge(null, total, 0, $"Zu viel für einen Tiegel: {total} Einheiten, er fasst {CrucibleCapacity}.");
         if (added is { } a)
             return own == total && !mixed ? new Charge(a, total, Heat.MeltPoint(a), "")

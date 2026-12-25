@@ -26,8 +26,8 @@ public static partial class Models
             ItemIds.RawVessel, ItemIds.RawCup, ItemIds.Cup, ItemIds.RawBowl, ItemIds.Bowl, ItemIds.RawCookingPot, ItemIds.CookingPot,
             ItemIds.RawCrucible, ItemIds.Crucible, ItemIds.CrucibleMolten, ItemIds.RawWashPan, ItemIds.WashPan, ItemIds.WashPanSand, ItemIds.WashPanGravel,
             ItemIds.RawOilLamp, ItemIds.OilLampEmpty,
-            ItemIds.Bucket, ItemIds.BucketWater, ItemIds.BucketSlakedLime, ItemIds.BucketMilk, ItemIds.BucketTan,
-            ItemIds.WaterLiquid, ItemIds.SlakedLime, ItemIds.MilkLiquid, ItemIds.TanLiquid,
+            ItemIds.Bucket, ItemIds.BucketWater, ItemIds.BucketSlakedLime, ItemIds.BucketMilk, ItemIds.BucketTan, ItemIds.BucketLimeWater, ItemIds.BucketWeakTan,
+            ItemIds.WaterLiquid, ItemIds.SlakedLime, ItemIds.MilkLiquid, ItemIds.TanLiquid, ItemIds.LimeWater, ItemIds.WeakTan,
         };
         for (int i = 0; i < 4; i++)
         {
@@ -80,8 +80,11 @@ public static partial class Models
         if (id is ItemIds.SlakedLime or ItemIds.BucketSlakedLime) return VT(VesselForms.Lime);
         if (id is ItemIds.MilkLiquid or ItemIds.BucketMilk) return VT(VesselForms.Milk);
         if (id is ItemIds.TanLiquid or ItemIds.BucketTan) return VT(VesselForms.Tan);
+        if (id is ItemIds.LimeWater or ItemIds.BucketLimeWater) return VT(VesselForms.LimeWater);
+        if (id is ItemIds.WeakTan or ItemIds.BucketWeakTan) return VT(VesselForms.WeakTan);
         if (id is ItemIds.BrineLiquid or ItemIds.BucketBrine) return LrTile(Larder.TileBrine);
         if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket) return Dyes.TileOf(Dyes.TileBath0, DyeItems.DyeIn(id)); // Färbebad
+        if (id is ItemIds.LinseedOil or ItemIds.BucketLinseedOil) return StuffParts.Tile(StuffParts.LinseedOil);
         if ((Drinks.ByLiquid(id) ?? Drinks.ByBucket(id)) is { } drink) return VT(VesselForms.GrapeJuice + System.Array.IndexOf(Drinks.All, drink));
         if ((HealingTinctures.ByLiquid(id) ?? HealingTinctures.ByBucket(id)) is { } brew)
             return brew.Index switch

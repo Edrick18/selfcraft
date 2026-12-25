@@ -270,7 +270,8 @@ public sealed partial class GameServer
         if (e.Def is not { } def || e.Brain is not { } b) return;
         if (b.Sleep > 0 || b.Doze > 0) WakeCreature(e, b);
         e.Health -= hurt;
-        SendToKnowing(e.Id, new EntityHurtMsg(e.Id));
+        EmitSound(Sound.Hit, e.Body.Position + new Vec3d(0, def.Height / 2, 0));
+        TellHurt(e);
         b.FleeTime = 4;
         b.FleeFrom = from;
         if (e.Health <= 0) CreatureDies(e, def);

@@ -111,7 +111,7 @@ public sealed class HandlingNoise
         if (Has(Raw)) return Sound.ItemSoft;
         if (Has(Clay)) return Sound.ItemClay;
         if (Has(Wood) || item == ItemIds.FireDrill || words[0] is "wood" or "wooden" or "bone" && def.IsTool) return Sound.ItemWood;
-        if (Has(Soft) || def.IsFood) return Sound.ItemSoft;
+        if (Has(Soft) || def.Food is not null) return Sound.ItemSoft;
         if (Has(Device)) return Sound.ItemMetal;
         if (Has(Stone)) return Sound.ItemStone; // vor Metall: Eisenerz ist noch Stein
         if (Has(Metal) || def.IsTool) return Sound.ItemMetal;

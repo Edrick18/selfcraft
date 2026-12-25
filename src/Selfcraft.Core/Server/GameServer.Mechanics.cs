@@ -613,8 +613,14 @@ public sealed partial class GameServer
         if (ContainerAt(pos) is { } c) { c.Setting = setting; c.Setting2 = setting2; }
     });
 
-    /// <summary>Für Tests: einen Gegenstand fallen lassen.</summary>
+    /// <summary>Für Tests: einen Gegenstand fallen lassen; mit <paramref name="sinks"/> geht er im Wasser unter und bleibt am Grund.</summary>
     public void DropItemForTest(Vec3d at, ItemStack stack) => RunOnTick(() => _entities.SpawnItem(at, stack, Vec3d.Zero, 0));
+
+    /// <summary>Für den Probelauf: alles Lose wegräumen.</summary>
+    public void ClearItemsForTest() => RunOnTick(() =>
+    {
+        foreach (var e in _entities.All.Where(e => e.Kind == Entities.EntityKind.Item && !e.Removed).ToList()) _entities.Remove(e);
+    });
 
     /// <summary>Für Tests: wie viele Gegenstände dieser Sorte lose herumliegen.</summary>
     public int LooseItemCount(ushort id)
@@ -667,6 +673,7 @@ public sealed partial class GameServer
         }
         c.Slots[ContainerRules.FuelSlot] = fuel.WithCount(fuel.Count - 1);
         c.BurnLeft = c.BurnTotal = FireRules.FuelSeconds(fuel.Id);
+        if (c.Kind == ContainerKind.Campfire) c.BurningFuel = fuel.Id; // wie von Hand angezündet: Das erste Stück heizt schon wie sein Brennstoff
         c.Lit = true;
         SetContainerBlock(c, LitBlock(c, true));
     });

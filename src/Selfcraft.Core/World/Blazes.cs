@@ -79,7 +79,7 @@ public static class Blazes
         if (Modern.Is(id) && Modern.GroupOf(id) is not (ModernGroup.Glazing or ModernGroup.Larder or ModernGroup.Decor or ModernGroup.Shelves or ModernGroup.Ice or ModernGroup.Hives)) return true;
         return ContainerRules.KindOf(id) switch
         {
-            ContainerKind.None or ContainerKind.Chest or ContainerKind.Barrel or ContainerKind.Henbox or ContainerKind.Trough or ContainerKind.BreadBoard
+            ContainerKind.None or ContainerKind.Chest or ContainerKind.ReedBasket or ContainerKind.Barrel or ContainerKind.Henbox or ContainerKind.Trough or ContainerKind.BreadBoard
                 or ContainerKind.FruitPress or ContainerKind.Skep or ContainerKind.BedChest or ContainerKind.Desk or ContainerKind.ArmorStand or ContainerKind.SmokeRack or ContainerKind.DryRack or ContainerKind.Planter
                 or ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase or ContainerKind.Cupboard or ContainerKind.Sign or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.Bucket
                 or ContainerKind.LogHive or ContainerKind.MagazineHive => false,

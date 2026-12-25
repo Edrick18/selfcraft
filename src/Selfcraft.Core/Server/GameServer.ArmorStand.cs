@@ -107,7 +107,7 @@ public sealed partial class GameServer
         }
         if (!PutOnStand(s, c, held)) return;
         s.Inventory.Take(s.Inventory.Selected, 1);
-        EmitSound(Sound.StepWood, pos.Center, Sounds.PlaceGain, Sounds.PlacePitch);
+        EmitSound(Sound.PlaceWood, pos.Center);
         SendInventory(s);
         UpdateViewers(c);
     }

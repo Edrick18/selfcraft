@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Selfcraft.Core.Gen;
 using Selfcraft.Core.World;
 using static Selfcraft.Core.Meshing.ChunkMesher;
@@ -22,8 +23,8 @@ public static class FarMesher
     /// </summary>
     public static int Grain(int cell) => cell <= 4 ? 1 : cell / 2;
 
-    /// <summary>Kronen sind so wellig, dass sie schon in feinen Zellen Stufen bekommen; höher als breit sind die nie.</summary>
-    public static int CrownGrain(int cell) => System.Math.Max(System.Math.Min(cell, 4), Grain(cell));
+    /// <summary>Kronen sind so wellig, dass sie schon in Zellen von 4 Blöcken Stufen bekommen; immer halb so hoch wie die Zelle breit ist.</summary>
+    public static int CrownGrain(int cell) => cell / 2;
 
     /// <summary>Alle vier Seiten zeichnen: ein Bit je Himmelsrichtung, in der Reihenfolge +X, −X, +Z, −Z.</summary>
     public const int AllSides = 15;
@@ -51,13 +52,20 @@ public static class FarMesher
 
     private sealed class Scratch
     {
-        /// <summary>Oberkante des Bodens und des Ganzen samt Krone, Fuß der Krone, Wasserblock (0 ohne) und Kronen als Summe von Nordwesten her.</summary>
+        /// <summary>Oberkante des Bodens und des Ganzen samt Krone, Unterkante der Krone, Wasserblock (0 ohne) und Kronen als Summe von Nordwesten her.</summary>
         public readonly int[] Ground = new int[Row * Row], Top = new int[Row * Row], Root = new int[Row * Row], Water = new int[Row * Row], Crowns = new int[(Row + 1) * (Row + 1)];
         public readonly ushort[] Block = new ushort[Row * Row];
         public readonly Look[] Looks = new Look[N * N];
         /// <summary>Farbkennung je Zelle für den Boden und das Laub, 0 = noch nicht gerechnet.</summary>
         public readonly int[] Green = new int[N * N], Leafy = new int[N * N];
         public readonly bool[] Done = new bool[N * N], Hidden = new bool[N * N], Deep = new bool[Row * Row], Crown = new bool[Row * Row];
+
+        /// <summary>Ist unter der Krone Luft? Und so viel Himmelslicht (0–1) kommt dort noch an; 1 unter freiem Himmel.</summary>
+        public readonly bool[] Airy = new bool[Row * Row];
+        public readonly float[] Light = new float[Row * Row];
+        public readonly int[] Open = new int[Row * Row];
+        /// <summary>Schichten der Wände, die in dieser Reihe noch weitergehen.</summary>
+        public readonly List<Band> Walls = new();
     }
 
     [ThreadStatic] private static Scratch? _own;
@@ -76,9 +84,12 @@ public static class FarMesher
         if (!Hide(tile.Key, s, real)) return (opaque, liquid);
         Array.Clear(s.Green);
         Array.Clear(s.Leafy);
-        AddTops(tile, s, opaque);
+        AddFlats(tile, s, opaque, Flat.Ground);
+        AddFlats(tile, s, opaque, Flat.CrownTop);
+        AddFlats(tile, s, opaque, Flat.CrownBottom);
         for (int f = 2; f < 6; f++)
             if ((sides >> f - 2 & 1) != 0) AddSides(tile, s, opaque, f);
+        AddStems(tile, s, opaque, sides);
         AddWater(tile, s, liquid, sides);
         return (opaque, liquid);
     }
@@ -87,7 +98,8 @@ public static class FarMesher
 
     private static void Survey(FarTile tile, Scratch s, ushort[]? today)
     {
-        int grain = Grain(tile.Key.Cell);
+        int grain = Grain(tile.Key.Cell), leafy = CrownGrain(tile.Key.Cell);
+        bool airy = false;
         for (int z = 0, i = 0; z < Row; z++)
         for (int x = 0; x < Row; x++, i++)
         {
@@ -114,13 +126,17 @@ public static class FarMesher
                 int Ashore(int level) => land > level ? System.Math.Max(ground, level + 1) : ground;
             }
             // Die Krone zählt ab dem wirklichen Boden, auch unter Wasser und Eis: Äste hängen über das Ufer. Im Wasser steht sie, soweit man sieht
-            int top = Rounded(land + tile.Crown[i], CrownGrain(tile.Key.Cell));
+            int top = Rounded(land + tile.Crown[i], leafy);
             root = System.Math.Max(ground, water);
             // An Land deckt auch die niedrigste Krone den Boden, in groben Stufen ohne ihn zu überragen
             s.Crown[i] = tile.Crown[i] > 0 && tile.Leaves[i] != 0 && (top > root || tile.Water[i] == 0);
-            (s.Ground[i], s.Water[i], s.Block[i], s.Root[i]) = (ground, water, block, root);
             s.Top[i] = s.Crown[i] ? System.Math.Max(top, root) : ground;
+            // Luft unter der Krone: Sie bleibt mindestens eine Stufe dick
+            int bottom = s.Crown[i] && tile.Under[i] > 0 && tile.Key.Level <= FarTile.UnderUntil ? System.Math.Min(Rounded(land + tile.Under[i], leafy), s.Top[i] - leafy) : 0;
+            airy |= s.Airy[i] = bottom > root;
+            (s.Ground[i], s.Water[i], s.Block[i], s.Root[i]) = (ground, water, block, System.Math.Max(root, bottom));
         }
+        LightUnder(s, tile.Key.Cell, airy);
         for (int z = 0; z < Row; z++)
         for (int x = 0, sum = 0; x < Row; x++)
         {
@@ -129,6 +145,25 @@ public static class FarMesher
             s.Crowns[(z + 1) * (Row + 1) + x + 1] = s.Crowns[z * (Row + 1) + x + 1] + sum;
         }
     }
+
+    /// <summary>
+    /// Himmelslicht unter den Kronen: Je Block Laub darüber fehlt etwas, vom Rand her kommt es je Block um eins schwächer herein; das hellere von beidem zählt,
+    /// wie in <see cref="Lighting"/>. Durch die Lücken zwischen und in den Kronen, die eine Zelle nicht kennt, kommt aber viel mehr herein: Gemessen an
+    /// fertigen Wäldern fehlen unter jeder Krone gut <see cref="ShadeBase"/> Stufen und mit der Tiefe nur wenig mehr, je gröber die Zelle, desto weniger.
+    /// </summary>
+    private static void LightUnder(Scratch s, int cell, bool airy)
+    {
+        Array.Fill(s.Light, 1);
+        if (!airy) return;
+        const int far = 15;
+        for (int i = 0; i < s.Open.Length; i++) s.Open[i] = s.Crown[i] ? far : 0;
+        for (int i = 0; i < s.Open.Length; i++) s.Open[i] = System.Math.Min(s.Open[i], System.Math.Min(i % Row > 0 ? s.Open[i - 1] : far, i >= Row ? s.Open[i - Row] : far) + cell);
+        for (int i = s.Open.Length - 1; i >= 0; i--) s.Open[i] = System.Math.Min(s.Open[i], System.Math.Min(i % Row < Row - 1 ? s.Open[i + 1] : far, i < s.Open.Length - Row ? s.Open[i + Row] : far) + cell);
+        for (int i = 0; i < s.Open.Length; i++)
+            if (s.Airy[i]) s.Light[i] = 1 - (ShadeBase + ShadeDeeper / cell * (System.Math.Min(System.Math.Min((s.Top[i] - s.Root[i]) * BlockDef.LeafOpacity, s.Open[i]), 12) - 1)) / 15f;
+    }
+
+    private const float ShadeBase = 1.4f, ShadeDeeper = 0.6f;
 
     /// <summary>Höhe auf Stufen von <paramref name="grain"/> Blöcken; eine davon ist der flachste Strand.</summary>
     private static int Rounded(int height, int grain)
@@ -154,19 +189,31 @@ public static class FarMesher
 
     // ---------------- Deckel ----------------
 
-    private static void AddTops(FarTile tile, Scratch s, MeshData m)
+    private enum Flat { Ground, CrownTop, CrownBottom }
+
+    /// <summary>Waagrechte Flächen: der Boden, auch unter Kronen mit Luft darunter, und die Kronen von oben und von unten.</summary>
+    private static void AddFlats(FarTile tile, Scratch s, MeshData m, Flat what)
     {
-        int cell = tile.Key.Cell;
+        int cell = tile.Key.Cell, f = what == Flat.CrownBottom ? 1 : 0;
+        var heights = what == Flat.Ground ? s.Ground : what == Flat.CrownTop ? s.Top : s.Root;
         for (int cz = 0; cz < N; cz++)
         for (int cx = 0; cx < N; cx++)
         {
             int at = cz * N + cx, i = FarTile.At(cx, cz);
             bool crown = s.Crown[i];
-            if (s.Done[at] = s.Hidden[at] || s.Deep[i] && !crown) continue;
+            if (s.Done[at] = s.Hidden[at] || what switch { Flat.Ground => s.Deep[i] || crown && !s.Airy[i], Flat.CrownTop => !crown, _ => !s.Airy[i] }) continue;
             ref var look = ref s.Looks[at];
-            Paint(tile, s, i, cx, cz, crown && s.Block[i] != BlockIds.SnowLayer ? tile.Leaves[i] : s.Block[i], top: true, out look);
+            if (what == Flat.CrownBottom)
+            {
+                Paint(tile, s, i, cx, cz, tile.Leaves[i], top: false, out look);
+                look.Sky = s.Light[i];
+                if (look.Kind == SideLook.Leaves) look.Shade = LeafUnder;
+                continue;
+            }
+            // Schnee auf der Krone lässt den Boden darunter frei
+            Paint(tile, s, i, cx, cz, what == Flat.CrownTop ? s.Block[i] != BlockIds.SnowLayer ? tile.Leaves[i] : s.Block[i] : crown && tile.Water[i] == 0 ? tile.Top[i] : s.Block[i], top: true, out look);
+            if (what == Flat.Ground) look.Sky *= s.Light[i];
             // Was höher steht, verdunkelt den Fuß: So viele Stufen, wie der Hang auf der Breite der Zelle hat, liegen in Wirklichkeit in ihr
-            var heights = crown ? s.Top : s.Ground;
             float rise = 0;
             foreach (int n in (ReadOnlySpan<int>)[i - 1, i + 1, i - Row, i + Row]) rise += System.Math.Clamp(heights[n] - heights[i], 0, cell) / (float)cell;
             look.Shade = (crown ? LeafTop : 1) * (1 - StepShade * System.Math.Min(rise, 1.5f));
@@ -176,7 +223,7 @@ public static class FarMesher
         {
             int at = cz * N + cx;
             if (s.Done[at]) continue;
-            int height = s.Top[FarTile.At(cx, cz)], w = 1, h = 1;
+            int height = heights[FarTile.At(cx, cz)], w = 1, h = 1;
             ref var first = ref s.Looks[at];
             while (cx + w < N && Fits(first, cx + w, cz)) w++;
             while (cz + h < N && Whole(first, cz + h)) h++;
@@ -189,9 +236,9 @@ public static class FarMesher
             }
             var look = s.Looks[(cz + h / 2) * N + cx + w / 2];
             (look.Shade, look.Growth) = (shade / (w * h), growth / (w * h));
-            Put(m, tile.Key, 0, cx * cell, height - 1, cz * cell, (cx + w) * cell, height, (cz + h) * cell, look);
+            Put(m, tile.Key, f, cx * cell, height - 1 + f, cz * cell, (cx + w) * cell, height + f, (cz + h) * cell, look);
 
-            bool Fits(in Look a, int x, int z) => !s.Done[z * N + x] && s.Top[FarTile.At(x, z)] == height && Alike(a, s.Looks[z * N + x]);
+            bool Fits(in Look a, int x, int z) => !s.Done[z * N + x] && heights[FarTile.At(x, z)] == height && Alike(a, s.Looks[z * N + x]);
 
             bool Whole(in Look a, int z)
             {
@@ -211,7 +258,8 @@ public static class FarMesher
         var (dx, dz) = (Faces[f].Nx, Faces[f].Nz);
         for (int line = 0; line < N; line++)
         {
-            var (ground, leaves) = (default(Band), default(Band));
+            // Boden und Krone, jeweils unter und über der Krone des Nachbarn
+            var (ground, high, leaves, crest) = (default(Band), default(Band), default(Band), default(Band));
             for (int along = 0; along < N; along++)
             {
                 var (cx, cz) = dx != 0 ? (line, along) : (along, line);
@@ -222,11 +270,24 @@ public static class FarMesher
                 if (s.Deep[i]) own = next = false; // den Grund sieht niemand
                 int low = loose ? System.Math.Min(s.Ground[n], s.Ground[i]) - Skirt - (edge ? 2 : 1) * cell : s.Top[n];
                 if (!own) low = edge || !next ? int.MaxValue : s.Ground[n]; // der Boden echten Lands zum Fernland hin: Im Chunk fehlt diese Seite, dort gilt der Nachbar als dicht
-                Extend(ref ground, tile, s, m, f, line, along, System.Math.Max(low, 0), s.Ground[i], leafy: false);
-                Extend(ref leaves, tile, s, m, f, line, along, s.Hidden[cz * N + cx] ? int.MaxValue : loose ? s.Root[i] : System.Math.Max(s.Root[i], s.Top[n]), s.Top[i], leafy: true);
+                // Hängt der Nachbar mit Luft darunter, sieht man die Seite auch unter ihm
+                bool airy = s.Airy[n], split = airy && !loose && own;
+                float dim = airy ? s.Light[n] : 1;
+                int below = System.Math.Min(s.Ground[i], split ? s.Root[n] : int.MaxValue);
+                int foot = System.Math.Max(split ? s.Ground[n] : low, 0), ledge = split ? low : int.MaxValue;
+                if (Layered(tile, s, m, f, line, along, foot, below, dim, ledge)) foot = ledge = int.MaxValue; // steht schon Schicht für Schicht da
+                Extend(ref ground, tile, s, m, f, line, along, foot, below, dim, leafy: false);
+                Extend(ref high, tile, s, m, f, line, along, ledge, s.Ground[i], 1, leafy: false);
+                bool crown = s.Crown[i] && !s.Hidden[cz * N + cx];
+                split = crown && airy && !loose;
+                Extend(ref leaves, tile, s, m, f, line, along, !crown ? int.MaxValue : loose ? s.Root[i] : System.Math.Max(s.Root[i], split ? s.Ground[n] : s.Top[n]), System.Math.Min(s.Top[i], split ? s.Root[n] : int.MaxValue), split ? dim : 1, leafy: true);
+                Extend(ref crest, tile, s, m, f, line, along, split ? System.Math.Max(s.Root[i], s.Top[n]) : int.MaxValue, s.Top[i], 1, leafy: true);
             }
+            CloseWalls(tile, s, m, f, line, N, all: true);
             Close(ref ground, tile, m, f, line, N);
+            Close(ref high, tile, m, f, line, N);
             Close(ref leaves, tile, m, f, line, N);
+            Close(ref crest, tile, m, f, line, N);
         }
     }
 
@@ -237,9 +298,91 @@ public static class FarMesher
         public int From, Low, High;
         public Look Look;
         public float Shade, Growth;
+        /// <summary>Hat sie auch in der Zelle, um die es gerade geht, noch ein Stück?</summary>
+        public bool Goes;
     }
 
-    private static void Extend(ref Band band, FarTile tile, Scratch s, MeshData m, int f, int line, int along, int low, int high, bool leafy)
+    /// <summary>
+    /// Kennt die Kachel die Schichten dieser Wand, zeigt jede ihr eigenes Gestein; sonst falsch. Zu zeichnen ist von <paramref name="foot"/> bis
+    /// <paramref name="below"/> und von <paramref name="ledge"/> bis zum Boden der Zelle.
+    /// </summary>
+    private static bool Layered(FarTile tile, Scratch s, MeshData m, int f, int line, int along, int foot, int below, float dim, int ledge)
+    {
+        var (dx, dz) = (Faces[f].Nx, Faces[f].Nz);
+        var (cx, cz) = dx != 0 ? (line, along) : (along, line);
+        int i = FarTile.At(cx, cz), n = FarTile.At(cx + dx, cz + dz), cell = tile.Key.Cell, ground = s.Ground[i];
+        var layers = tile.Key.Level <= FarTile.LayersUntil && (foot < below || ledge < ground) ? tile.LayersAt(i) : default;
+        bool any = layers.Length > 0 && SideOf(tile, s, i, n, cell) is SideKind.Rock;
+        for (int k = 0; k < s.Walls.Count; k++) CollectionsMarshal.AsSpan(s.Walls)[k].Goes = false;
+        // Der Firn von heute liegt auf dem Fels, die Schichten kennen ihn nicht
+        int top = any && s.Block[i] == BlockIds.Firn && cell <= 2 * FirnOnRock ? ground - FirnOnRock : int.MaxValue;
+        if (top < ground) Layer(BlockIds.Firn, top, ground, bank: false);
+        for (int k = 0; any && k < layers.Length; k++)
+        {
+            // Grenzen auf halbe Zellmaße, damit benachbarte Zellen dieselben haben; die letzte Schicht reicht, so weit man sieht
+            int bottom = k == layers.Length - 1 ? 0 : Rounded(layers[k].Low, CrownGrain(cell));
+            if (bottom >= top) continue;
+            // Gras mitten in der Wand sind kleine Stufen, ganz oben und einen Block hoch ist es die Kante einer Wiese
+            Layer(layers[k].Block, bottom, top, BlockIds.IsTurf(layers[k].Block) && (k > 0 || bottom < ground - 1));
+            top = bottom;
+        }
+        CloseWalls(tile, s, m, f, line, along, all: false);
+        return any;
+
+        void Layer(ushort block, int low, int high, bool bank)
+        {
+            Paint(tile, s, i, cx, cz, block, top: false, out var look, bank, System.Math.Min(high, ground));
+            look.Shade *= FootShade(cell, ground - s.Ground[n]);
+            var under = look;
+            under.Sky *= dim;
+            Piece(System.Math.Max(foot, low), System.Math.Min(below, high), under);
+            Piece(System.Math.Max(ledge, low), System.Math.Min(ground, high), look);
+        }
+
+        void Piece(int low, int high, in Look look)
+        {
+            if (low >= high) return;
+            foreach (ref var band in CollectionsMarshal.AsSpan(s.Walls))
+            {
+                if (band.Goes || band.Low != low || band.High != high || !Alike(band.Look, look)) continue;
+                (band.Goes, band.Shade, band.Growth) = (true, band.Shade + look.Shade, band.Growth + look.Growth);
+                return;
+            }
+            s.Walls.Add(new Band { Open = true, Goes = true, From = along, Low = low, High = high, Look = look, Shade = look.Shade, Growth = look.Growth });
+        }
+    }
+
+    /// <summary>So viele Blöcke Firn liegen an steilen Stellen auf dem Fels (<c>TerrainGenerator.ClimateGround</c>).</summary>
+    private const int FirnOnRock = 2;
+
+    private static void CloseWalls(FarTile tile, Scratch s, MeshData m, int f, int line, int along, bool all)
+    {
+        for (int k = s.Walls.Count - 1; k >= 0; k--)
+        {
+            var band = s.Walls[k];
+            if (band.Goes && !all) continue;
+            Close(ref band, tile, m, f, line, along);
+            s.Walls.RemoveAt(k);
+        }
+    }
+
+    private enum SideKind { Rock, Bank, Firn }
+
+    /// <summary>Was zeigt die Seite einer Zelle zu ihrer Nachbarin? <see cref="SideKind.Bank"/>: Grasböschung.</summary>
+    private static SideKind SideOf(FarTile tile, Scratch s, int i, int n, int cell)
+    {
+        int drop = s.Ground[i] - s.Ground[n];
+        // Firn liegt nur zwei, drei Blöcke dick, aus höheren Stufen schaut der Fels. Wie oft, ist an fertigen Hängen gemessen: mit jedem Block Gefälle je Block
+        // öfter und in großen Zellen, die Stufen verbergen, auch. Hohe Wände zeigen beides übereinander (Layered). Eine Schneeschicht hat keine Seite
+        if (s.Block[i] == BlockIds.Firn && !(cell <= 2 * FirnOnRock && drop >= 2 * FirnOnRock && tile.LayersAt(i).Length > 0))
+            return Hashing.Unit(0xf1a7, tile.Key.MinX + i % Row * cell, n - i, tile.Key.MinZ + i / Row * cell) < 0.3 * drop / cell + 0.1 * (System.Numerics.BitOperations.Log2((uint)cell) - 1) ? SideKind.Rock : SideKind.Firn;
+        return BlockIds.IsTurf(tile.Top[i]) && s.Water[i] == 0 && s.Water[n] == 0 && drop <= (Soil.IsGrass(tile.Top[i]) ? 2 : 1) * cell && BlockIds.IsLandCover(tile.Top[n]) ? SideKind.Bank : SideKind.Rock;
+    }
+
+    /// <summary>Je Block Höhe eine eigene Stufe, solange der Hang nicht steiler ist; an Wänden ist nur der Fuß dunkler.</summary>
+    private static float FootShade(int cell, int drop) => 1 - StepShade * System.Math.Min(1, cell / (float)System.Math.Max(1, drop));
+
+    private static void Extend(ref Band band, FarTile tile, Scratch s, MeshData m, int f, int line, int along, int low, int high, float light, bool leafy)
     {
         if (low >= high)
         {
@@ -253,16 +396,11 @@ public static class FarMesher
         if (leafy) Paint(tile, s, i, cx, cz, tile.Leaves[i], top: false, out look);
         else
         {
-            // Was die Zelle an dieser Kante wirklich fällt; Schürzen darunter sieht niemand
-            int drop = s.Ground[i] - s.Ground[n];
-            bool bank = BlockIds.IsTurf(tile.Top[i]) && s.Water[i] == 0 && s.Water[n] == 0 && drop <= (Soil.IsGrass(tile.Top[i]) ? 2 : 1) * cell && BlockIds.IsLandCover(tile.Top[n]);
-            // Firn liegt mindestens zwei Blöcke dick: Sind die Stufen im Hang nicht höher, ist auch ihre Seite weiß. Eine Schneeschicht hat keine Seite
-            bool firn = s.Block[i] == BlockIds.Firn && drop <= 2 * cell;
-            bank &= !firn;
-            Paint(tile, s, i, cx, cz, firn ? BlockIds.Firn : bank ? tile.Top[i] : tile.Flank[i], top: false, out look, bank);
-            // Je Block Höhe eine eigene Stufe, solange der Hang nicht steiler ist; an Wänden ist nur der Fuß dunkler
-            look.Shade *= 1 - StepShade * System.Math.Min(1, cell / (float)System.Math.Max(1, drop));
+            var kind = SideOf(tile, s, i, n, cell);
+            Paint(tile, s, i, cx, cz, kind == SideKind.Firn ? BlockIds.Firn : kind == SideKind.Bank ? tile.Top[i] : tile.Flank[i], top: false, out look, kind == SideKind.Bank);
+            look.Shade *= FootShade(cell, s.Ground[i] - s.Ground[n]); // was die Zelle an dieser Kante wirklich fällt; Schürzen darunter sieht niemand
         }
+        look.Sky *= light;
         if (band.Open && band.Low == low && band.High == high && Alike(band.Look, look))
         {
             (band.Shade, band.Growth) = (band.Shade + look.Shade, band.Growth + look.Growth);
@@ -281,6 +419,29 @@ public static class FarMesher
         (look.Shade, look.Growth) = (band.Shade / n, band.Growth / n);
         if (Faces[f].Nx != 0) Put(m, tile.Key, f, line * cell, band.Low, band.From * cell, (line + 1) * cell, band.High, along * cell, look);
         else Put(m, tile.Key, f, band.From * cell, band.Low, line * cell, along * cell, band.High, (line + 1) * cell, look);
+    }
+
+    // ---------------- Stämme ----------------
+
+    private static void AddStems(FarTile tile, Scratch s, MeshData m, int sides)
+    {
+        if (tile.Key.Level > FarTile.WoodUntil) return;
+        int cell = tile.Key.Cell;
+        for (int cz = 0; cz < N; cz++)
+        for (int cx = 0; cx < N; cx++)
+        {
+            int i = FarTile.At(cx, cz);
+            if (tile.Wood[i] == 0 || s.Hidden[cz * N + cx]) continue;
+            // Unter einer Krone bis an ihre Unterkante, sonst so hoch, wie die Kachel sagt
+            int low = s.Deep[i] ? s.Water[i] : s.Ground[i], high = s.Airy[i] ? s.Root[i] : s.Crown[i] ? 0 : tile.Ground[i] + 1 + tile.Under[i];
+            if (high <= low) continue;
+            int at = tile.Stem[i], x = cx * cell + (at & 7), z = cz * cell + (at >> 3 & 7), wide = (at >> 6 & 1) + 1;
+            Paint(tile, s, i, cx, cz, tile.Wood[i], top: false, out var look);
+            look.Sky = s.Light[i];
+            for (int f = 2; f < 6; f++)
+                if ((sides >> f - 2 & 1) != 0) Put(m, tile.Key, f, x, low, z, x + wide, high, z + wide, look);
+            if (!s.Crown[i]) Put(m, tile.Key, 0, x, high - 1, z, x + wide, high, z + wide, look);
+        }
     }
 
     // ---------------- Wasser ----------------
@@ -331,7 +492,7 @@ public static class FarMesher
     /// Mittlerer Eckenschatten einer Fläche, an deren einer Kante eine Stufe steht (<see cref="AoLevels"/>); ferner die Helligkeit von Kronen oben und an den
     /// Seiten samt dem Schatten, den ihre Blätter sich gegenseitig geben.
     /// </summary>
-    private const float StepShade = 0.21f, LeafTop = 0.95f, LeafSide = 0.85f;
+    private const float StepShade = 0.21f, LeafTop = 0.95f, LeafSide = 0.85f, LeafUnder = 0.6f;
 
     /// <summary>Himmelslicht, das je Block Wasser fehlt.</summary>
     private const float WaterDims = BlockDef.WaterOpacity / 15f;
@@ -348,7 +509,7 @@ public static class FarMesher
         return marks;
     }
 
-    private static void Paint(FarTile tile, Scratch s, int i, int cx, int cz, ushort id, bool top, out Look look, bool bank = false)
+    private static void Paint(FarTile tile, Scratch s, int i, int cx, int cz, ushort id, bool top, out Look look, bool bank = false, int y = -1)
     {
         var def = BlockRegistry.Get(id);
         int cell = tile.Key.Cell, wx = tile.Key.MinX + cx * cell + cell / 2, wz = tile.Key.MinZ + cz * cell + cell / 2;
@@ -369,7 +530,7 @@ public static class FarMesher
             // Fels unter freiem Himmel ist verwittert, nach denselben Regeln wie nahebei bemoost (AddFace)
             double warm = (tile.Temperature[i] - 1) / 254.0 * (ColumnClimate.MaxTemperature - ColumnClimate.MinTemperature) + ColumnClimate.MinTemperature - Climate.HeightCooling(s.Ground[i]);
             double share = System.Math.Clamp((warm - MossColdest) / (MossFull - MossColdest), 0, 1);
-            bool moss = s.Water[i] == 0 && tile.Rain[i] >= MossMinRain * 255 && MossAt(wx, s.Ground[i], wz, top, ledge: false, share);
+            bool moss = s.Water[i] == 0 && tile.Rain[i] >= MossMinRain * 255 && MossAt(wx, y < 0 ? s.Ground[i] : y, wz, top, ledge: false, share);
             (look.Tile, tinted) = moss ? (BlockRegistry.MossTile(rock - 1, top), true) : (BlockRegistry.WeatheredTile(rock - 1), false);
         }
         if (s.Water[i] > 0) look.Sky = System.Math.Max(0, 1 - WaterDims * (s.Water[i] + 1 - s.Ground[i]));
@@ -379,12 +540,12 @@ public static class FarMesher
             ref int green = ref s.Green[cz * N + cx];
             if (green == 0)
             {
-                float litter = Litter(s, i, cell);
+                float litter = Litter(tile, s, i, cell);
                 green = Code(tile, i, leaves: false, litter * 255 >= ColumnClimate.LitterMin ? ColumnClimate.LitterLevel + (cell < 8 ? (int)MathF.Round(litter * 31) : System.Math.Min(31, (int)MathF.Round(litter * 4) * 8)) : Meadow(wx, wz, cell));
             }
             look.Tint = green;
         }
-        if ((top || bank) && s.Water[i] == 0 && id != BlockIds.SnowLayer && BlockIds.IsLandCover(id)) look.Growth = Growth(id, tile.Rain[i]) / (top ? 1 : 2);
+        if ((top || bank) && s.Water[i] == 0 && id != BlockIds.SnowLayer && BlockIds.IsLandCover(id)) look.Growth = Growth(tile, s, i, cell, id) / (top ? 1 : 2);
     }
 
     private static int Code(FarTile tile, int i, bool leaves, int level) =>
@@ -413,7 +574,9 @@ public static class FarMesher
         return tone;
     }
 
-    /// <summary>Laubstreu nach der Dichte der Kronen ringsum (gut acht Blöcke, mindestens eine Zelle weit).</summary>
+    private static float Litter(FarTile tile, Scratch s, int i, int cell) => tile.Key.Level <= FarTile.LitterUntil ? tile.Litter[i] / 31f : Litter(s, i, cell);
+
+    /// <summary>Laubstreu, wo die Kachel sie nicht kennt, nach der Dichte der Kronen ringsum (gut acht Blöcke, mindestens eine Zelle weit).</summary>
     private static float Litter(Scratch s, int i, int cell)
     {
         int reach = System.Math.Max(1, 8 / cell), x = i % Row, z = i / Row;
@@ -423,11 +586,21 @@ public static class FarMesher
         return System.Math.Clamp(crowns / (float)((x1 - x0) * (z1 - z0)) * 1.1f, 0, 0.75f);
     }
 
-    /// <summary>Wie dicht hier im Mittel Halme stehen (0–1, wie <see cref="GrowthFrom"/>).</summary>
-    private static float Growth(ushort id, byte rain) => Soil.IsGrass(id) ? 0.12f + 0.2f * rain / 255f : 0.06f;
+    /// <summary>
+    /// Wie dicht hier im Mittel Halme stehen (0–1, wie <see cref="GrowthFrom"/>), an fertigem Land gemessen: auf Wiesen fast auf jedem zweiten Block, in Steppe
+    /// und Sumpf mehr, an Stufen auch, im Wald umso weniger, je mehr Laub liegt. Die einzelnen dichten und lichten Stellen einer Wiese kennt die Kachel nicht.
+    /// </summary>
+    private static float Growth(FarTile tile, Scratch s, int i, int cell, ushort id)
+    {
+        if (!Soil.IsGrass(id)) return 0.06f;
+        float rain = tile.Rain[i] / 255f, y = s.Ground[i];
+        float open = 0.44f + 0.2f * System.Math.Clamp((0.32f - rain) / 0.16f, 0, 1) + 0.22f * System.Math.Clamp((rain - 0.76f) / 0.08f, 0, 1);
+        float drop = System.Math.Max(System.Math.Max(MathF.Abs(s.Ground[i + 1] - y), MathF.Abs(s.Ground[i - 1] - y)), System.Math.Max(MathF.Abs(s.Ground[i + Row] - y), MathF.Abs(s.Ground[i - Row] - y)));
+        return (open + 0.17f * System.Math.Min(1, 2 * drop / cell)) * (1 - 0.56f * System.Math.Min(1, 1.7f * Litter(tile, s, i, cell)));
+    }
 
     /// <summary>So verschieden dürfen Zellen sein, die zu einem Rechteck zusammenkommen; es bekommt ihren Mittelwert.</summary>
-    private const float ShadeSpan = 0.2f, SkySpan = 0.2f, GrowthSpan = 0.15f;
+    private const float ShadeSpan = 0.2f, SkySpan = 0.09f, GrowthSpan = 0.2f; // Himmel: Schatten unter Kronen bleibt von offenem Boden getrennt
 
     private static bool Alike(in Look a, in Look b) =>
         a.Tile == b.Tile && a.Kind == b.Kind && MathF.Abs(a.Shade - b.Shade) <= ShadeSpan && MathF.Abs(a.Sky - b.Sky) <= SkySpan && MathF.Abs(a.Growth - b.Growth) <= GrowthSpan

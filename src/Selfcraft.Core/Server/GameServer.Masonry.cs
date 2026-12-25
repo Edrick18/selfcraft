@@ -32,7 +32,7 @@ public sealed partial class GameServer
         else
         {
             SwapMasonry(pos, id, Masonry.NextPattern(id));
-            EmitSound(Sound.StepWood, pos.Center, Sounds.PlaceGain, Sounds.PlacePitch);
+            EmitSound(Sound.PlaceWood, pos.Center);
         }
         return true;
     }

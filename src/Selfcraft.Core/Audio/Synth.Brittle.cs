@@ -7,9 +7,9 @@ public static partial class Synth
 {
     internal static SoundInfo BrittleInfo(Sound s) => s switch
     {
-        Sound.StepGlass or Sound.StepIce => new(4, 0.32f, 18),
-        Sound.SnowScoop => new(4, 0.4f, 16),
-        _ => new(4, 0.7f, 32), // BreakGlass, BreakIce
+        Sound.StepGlass or Sound.StepIce => new(4, 18),
+        Sound.SnowScoop => new(4, 16),
+        _ => new(4, 32), // BreakGlass, BreakIce
     };
 
     private static float[]? Brittle(Sound sound, Random rng)

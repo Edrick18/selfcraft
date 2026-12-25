@@ -63,17 +63,18 @@ public static class HealingHerbsTests
     }
 
     [Test]
-    public static void PoulticeIsBoundFromHerbsAndGrassInTheGrid()
+    public static void PoulticeIsBoundFromHerbsAndAReedInTheGrid()
     {
         Assert.True(Healing.Recipes().Any(r => r.Id is >= 1100 and <= 1119 && r.Output.Id == ItemIds.Poultice), "Rezept in 1100–1119");
         ItemStack[] Grid(params ushort[] ids) => Enumerable.Range(0, 9).Select(i => i < ids.Length ? S(ids[i]) : ItemStack.Empty).ToArray();
 
-        var r = Recipes.Match(Grid(ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.DryGrass));
-        Assert.True(r is { Id: 1100 } && r.Output.Id == ItemIds.Poultice && r.Output.Count == 1, "drei Schafgarben und Trockengras ergeben einen Umschlag");
-        Assert.Equal(ItemIds.Poultice, Recipes.Match(Grid(ItemIds.DryGrass, ItemIds.HerbLavender, ItemIds.HerbYarrow, ItemIds.HerbYarrow))?.Output.Id ?? 0,
-            "mit Lavendel statt der dritten Schafgarbe geht es auch, in jeder Anordnung");
-        Assert.True(Recipes.Match(Grid(ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.DryGrass)) is null, "zwei Schafgarben reichen nicht");
-        Assert.True(Recipes.Match(Grid(ItemIds.HerbLavender, ItemIds.HerbLavender, ItemIds.HerbLavender, ItemIds.DryGrass)) is null, "Lavendel allein auch nicht");
+        var r = Recipes.Match(Grid(ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.ReedStalk, ItemIds.ReedStalk));
+        Assert.True(r is { Id: 1100 } && r.Output.Id == ItemIds.Poultice && r.Output.Count == 2, "vier Schafgarben und zwei Schilfhalme ergeben zwei Umschläge");
+        Assert.Equal(ItemIds.Poultice, Recipes.Match(Grid(ItemIds.ReedStalk, ItemIds.HerbLavender, ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.ReedStalk, ItemIds.HerbYarrow))?.Output.Id ?? 0,
+            "mit Lavendel statt der vierten Schafgarbe geht es auch, in jeder Anordnung");
+        Assert.True(Recipes.Match(Grid(ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.ReedStalk, ItemIds.ReedStalk)) is null, "drei Schafgarben reichen nicht");
+        Assert.True(Recipes.Match(Grid(ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.DryGrass, ItemIds.DryGrass)) is null, "loses Gras hält keinen Umschlag");
+        Assert.True(Recipes.Match(Grid(ItemIds.HerbLavender, ItemIds.HerbLavender, ItemIds.HerbLavender, ItemIds.HerbLavender, ItemIds.ReedStalk, ItemIds.ReedStalk)) is null, "Lavendel allein auch nicht");
         Recipes.CheckDistinct();
     }
 
@@ -420,7 +421,7 @@ public static class HealingHerbsTests
         // Texte: am Gegenstand, beim Tee, im Acker und bei den Heilmitteln
         string about = ItemCatalog.Source(ItemIds.Licorice) + "\n" + ItemCatalog.OtherUses(ItemIds.Licorice);
         Assert.True(about.Contains("Heilkräutertee") && about.Contains("je Becher") && !about.Contains("ohne Verwendung"), about);
-        Assert.True(ItemCatalog.OtherUses(ItemIds.HerbYarrow).Contains("Kräuterumschlag") && !HealingHerbs.Use(ItemIds.Licorice)!.Contains("Trockengras"), "der Umschlag steht nur bei den anderen");
+        Assert.True(ItemCatalog.OtherUses(ItemIds.HerbYarrow).Contains("Kräuterumschlag") && !HealingHerbs.Use(ItemIds.Licorice)!.Contains("Schilfhalm"), "der Umschlag steht nur bei den anderen");
         Assert.True(HealingHerbs.Source(ItemIds.HerbTea)!.Contains("Süßholz") && HealingHerbs.Processes().First().Note.Contains("Süßholz"), "beim Tee stehen alle drei");
         string Text(string guide) => string.Join("\n", Lexicon.Find(guide)!.Parts.Where(p => p.Kind is PartKind.Text or PartKind.List).SelectMany(p => p.Lines));
         Assert.True(Text("guide:ackerbau").Contains("Süßholz isst man nicht") && Text("guide:heilen").Contains("Heilkräuter sind: Lavendel, Schafgarbe, Süßholz."), "im Nachschlagewerk bei Acker und Heilen");

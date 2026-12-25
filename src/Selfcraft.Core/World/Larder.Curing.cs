@@ -28,14 +28,14 @@ public static partial class Larder
     /// <summary>Feld für das Salz im Fass; hinten angefügt, damit ältere Spielstände passen.</summary>
     public const int BarrelSaltSlot = 3;
 
-    /// <summary>Spieltage bis zum Pökelfleisch und bis zum eingelegten Gemüse.</summary>
-    public const double MeatDays = 4, PickleDays = 5;
+    /// <summary>Spieltage bis zum Pökelfleisch und bis zum eingelegten Gemüse (Vintage Story: 480 und 336 Stunden).</summary>
+    public const double MeatDays = 20, PickleDays = 14;
 
     /// <summary>Salz je Stück Fleisch oder Fisch; ein Salz macht so viele Liter Wasser zu Lake; Liter Lake je Stück Gemüse.</summary>
     public const int SaltPerPiece = 2, LitersPerSalt = 2, BrinePerPiece = 1;
 
-    /// <summary>Haltbarkeit in Spielstunden, frisch und am Verderben: Gepökeltes ein gutes Jahr (108 Tage), Eingelegtes ein halbes.</summary>
-    public const double MeatKeepsHours = 2592, MeatTurnsHours = 240, PickleKeepsHours = 1296, PickleTurnsHours = 120;
+    /// <summary>Haltbarkeit in Spielstunden, frisch und am Verderben: Gepökeltes ein gutes Jahr (108 Tage), Eingelegtes gut drei Viertel davon.</summary>
+    public const double MeatKeepsHours = 2592, MeatTurnsHours = 240, PickleKeepsHours = 1800, PickleTurnsHours = 240;
 
     public static readonly Cure[] Cures =
     [
@@ -47,6 +47,7 @@ public static partial class Larder
         new(ItemIds.Onion, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
         new(ItemIds.Turnip, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
         new(ItemIds.Parsnip, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
+        new(ItemIds.Soybean, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
     ];
 
     /// <summary>Kachel, mit der Gepökeltes und Eingelegtes auf dem Brot liegt.</summary>
@@ -160,8 +161,9 @@ public static partial class Larder
         static string Name(ushort id) => Barrels.LiquidName(id) is { Length: > 0 } liquid ? liquid : ItemRegistry.Get(id).Name;
         if (shown is null || shown.Count <= BarrelMakingSlot) return "Leer";
         if (shown.Count > BarrelMakingSlot + IceVessels.BucketSlots) return IceVessels.IceLine(shown[Barrels.LiquidSlot], [.. shown.Skip(BarrelMakingSlot + 1)]);
-        if (shown[BarrelMakingSlot] is { IsEmpty: false } making) return $"{Name(making.Id)}, noch {RestText(making.Count)}";
+        if (shown[BarrelMakingSlot] is { IsEmpty: false } making) return Name(making.Id) is var name ? $"{char.ToUpper(name[0])}{name[1..]}, noch {RestText(making.Count)}" : "";
         if (StandOf(shown).Stand != CureStand.Runs && CureText(shown, 0) is { Length: > 0 } missing) return missing.TrimEnd('.');
+        if (Barrels.BrewText(shown, 0) is { Length: > 0 } waits) return waits.TrimEnd('.');
         var parts = new List<string>();
         if (shown[Barrels.OutputSlot] is { IsEmpty: false } done) parts.Add($"{done.Count} {Name(done.Id)}");
         if (shown[Barrels.LiquidSlot] is { IsEmpty: false } tank) parts.Add($"{tank.Count} l {Name(tank.Id)}");

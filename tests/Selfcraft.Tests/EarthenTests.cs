@@ -283,7 +283,7 @@ public static class EarthenTests
         rig.Client.UseBlock(barrel, false);
         Assert.Eventually(() => rig.Server.BarrelForTest(barrel)!.Value.Liquid == S(ItemIds.SlakedLime, 10), rig.Pump, "Löschkalk im Fass");
         rig.Server.PutInContainerForTest(barrel, Barrels.InputSlot, S(Earthen.Rammed0, 16));
-        Assert.Eventually(() => rig.Server.BarrelForTest(barrel)!.Value is { Input.IsEmpty: true } b && b.Output == S(Earthen.LimeEarth, 16) && b.Liquid == S(ItemIds.SlakedLime, 8), rig.Pump, "sechzehn Blöcke für zwei Liter");
+        Assert.Eventually(() => rig.Server.BarrelForTest(barrel)!.Value is { Input.IsEmpty: true } b && b.Output == S(Earthen.LimeEarth, 16) && b.Liquid == S(ItemIds.SlakedLime, 2), rig.Pump, "sechzehn Blöcke für acht Liter");
     }
 
     // ---------------- Das Haus vom ersten Tag ----------------

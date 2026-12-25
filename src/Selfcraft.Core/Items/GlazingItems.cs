@@ -20,8 +20,8 @@ public static class GlazingItems
     /// </summary>
     public const double GlassMelts = 1350, GoldMelts = 1064;
 
-    /// <summary>Einheiten im Tiegel je Stück; eine Form braucht <see cref="Casting.UnitsPerMold"/>.</summary>
-    public const int BatchUnits = 50, NuggetUnits = 25, GoldOreUnits = 20;
+    /// <summary>Einheiten im Tiegel je Stück; eine Form braucht <see cref="Casting.UnitsPerMold"/>. Ein Nugget zählt wie in Vintage Story 5, ein Erzbrocken 10.</summary>
+    public const int BatchUnits = 50, NuggetUnits = Casting.UnitsPerNugget, GoldOreUnits = 10;
 
     /// <summary>So viele Stück geben eine Scheibe oder einen Barren (Tiegel und Elektroofen gleich).</summary>
     public const int BatchesPerPane = Casting.UnitsPerMold / BatchUnits, NuggetsPerIngot = Casting.UnitsPerIngot / NuggetUnits,
@@ -96,12 +96,12 @@ public static class GlazingItems
         static Recipe R(int id, ushort output, int count, string shape, params (ushort Item, int Count)[] parts) =>
             new(id, new ItemStack(output, count), [.. parts.Select(p => p.Item)]) { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
-        ushort glass = ItemIds.Glass, planks = Items.Recipes.AnyPlanks, stick = ItemIds.Stick;
+        ushort glass = ItemIds.Glass, boards = Items.Recipes.AnyBoard, stick = ItemIds.Stick;
         yield return R(1300, ItemIds.GlassBatch, 4, "##", (BlockIds.Sand, 3), (ItemIds.WoodAsh, 1));
         yield return R(1301, Glazing.Pane, 2, "#", (glass, 1));
         yield return R(1302, Glazing.Block, 1, "##", (glass, 2), (glass, 2));
-        yield return R(1303, Glazing.Lattice, 2, "##", (planks, 1), (glass, 1));
-        yield return R(1304, Glazing.Casement, 2, "###", (planks, 2), (glass, 1), (ItemIds.IronPlate, 1));
+        yield return R(1303, Glazing.Lattice, 2, "##", (boards, 2), (glass, 1));
+        yield return R(1304, Glazing.Casement, 2, "###", (boards, 2), (glass, 1), (Nails.Of(Metal.Iron), 1));
         yield return R(1305, Glazing.Skylight, 2, "##", (glass, 1), (stick, 2));
         yield return R(1306, Glazing.Slope, 2, "#/#", (glass, 1), (stick, 2));
     }

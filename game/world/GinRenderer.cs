@@ -181,7 +181,7 @@ public partial class GinRenderer : Node3D
         if (r.Walked > 0.24 * size)
         {
             r.Walked = 0;
-            Stepped?.Invoke(at, (r.Steps++ % 2 == 0 ? 1 : 0.6f) * (size < 1.2 ? 0.55f : 1), size < 1.2 ? 1.5f : 1);
+            Stepped?.Invoke(at, (r.Steps++ % 2 == 0 ? 1 : 0.6f) * (size < 1.2 ? 0.55f : 1), size < 1.2 ? 1.15f : 1);
         }
         r.Turned += Math.Abs(turned);
         if (r.Turned < r.Creaks) return;

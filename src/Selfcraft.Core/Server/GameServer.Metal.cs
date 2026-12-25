@@ -130,9 +130,9 @@ public sealed partial class GameServer
         return false;
     }
 
-    /// <summary>Passt das Ergebnis ins Ausgabefeld?</summary>
+    /// <summary>Passt das Ergebnis ins Ausgabefeld? Verderbliches (Mehl) trägt dort seine Verfallszeit und nimmt Nachschub trotzdem auf.</summary>
     private static bool Fits(ItemStack output, ushort id, int count = 1) =>
-        output.IsEmpty || output.Id == id && output.Data == 0 && output.Count + count <= ItemRegistry.MaxStack(id);
+        output.IsEmpty || output.Id == id && (output.Data == 0 || Farming.IsPerishable(id)) && output.Count + count <= ItemRegistry.MaxStack(id);
 
     private static void PutOutput(BlockContainer c, int slot, ushort id, int count = 1)
     {
@@ -438,8 +438,8 @@ public sealed partial class GameServer
                 var pack = c.Slots[ContainerRules.CementPackSlot];
                 if (iron == 0) return "Wartet: kein Eisen eingelegt.";
                 int need = Smithing.CementPackNeeded(iron);
-                if (pack.Id != ItemIds.Charcoal || pack.Count < need)
-                    return $"Zum Einpacken fehlt Holzkohle: {need} für {iron} Eisenbarren.";
+                if (!Smithing.IsCementPack(pack.Id) || pack.Count < need)
+                    return $"Zum Einpacken fehlt Holzkohle oder Koks: {need} für {iron} Eisenbarren.";
                 double hours = (1 - c.Progress) * CementSeconds / (_info.Settings.DayLengthMinutes * 60) * 24;
                 return $"{iron} Eisen wird zu Blasenstahl: {c.Progress * 100:0} %, noch etwa {hours:0} Spielstunden bei voller Glut.";
             }
@@ -462,7 +462,7 @@ public sealed partial class GameServer
                 return OvenInfo(c);
             case ContainerKind.Stove:
                 return StoveInfo(c);
-            case ContainerKind.Vessel:
+            case ContainerKind.Vessel or ContainerKind.ReedBasket:
                 return StoreText(c);
             case ContainerKind.Chest:
             case ContainerKind.Cupboard:

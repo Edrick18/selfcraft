@@ -50,10 +50,10 @@ public static class WaterCreatures
         // Qualle: Ihre Fäden nesseln, wer hineinschwimmt; sie greift niemanden an
         new(EntityKind.Jellyfish, "Qualle", CreatureCategory.Passive, 0.2, 0.55, 1, 0.25, 0.25, 0.5f, 0.55, [new(ItemIds.Jelly, 1)], Attack: DamageType.Pierce) { Knock = 1 },
         // Delfin: Er flieht, wenn man ihn trifft; unter der Haut sitzt Speck, der Wucht schluckt
-        new(EntityKind.Dolphin, "Delfin", CreatureCategory.Passive, 0.4, 0.65, 16, 2.6, 7, 0, 0, [new(ItemIds.RawMeat, 8, 2), new(ItemIds.Tallow, 3, 1), new(ItemIds.Hide, 1)], Armor: 0.1f,
+        new(EntityKind.Dolphin, "Delfin", CreatureCategory.Passive, 0.4, 0.65, 16, 2.6, 7, 0, 0, [new(ItemIds.RawMeat, 8, 2), new(ItemIds.Tallow, 3, 1), new(ItemIds.Hide, 2)], Armor: 0.1f,
             ResistSlash: 1.1f, ResistPierce: 0.7f, ResistBlunt: 1.2f) { Knock = 1 },
         // Robbe: dichtes Fell und dicker Speck
-        new(EntityKind.Seal, "Robbe", CreatureCategory.Passive, 0.4, 0.55, 16, 0.9, 5, 0, 0, [new(ItemIds.RawMeat, 8, 2), new(ItemIds.Tallow, 4, 1), new(ItemIds.Hide, 1.5)], Armor: 0.15f,
+        new(EntityKind.Seal, "Robbe", CreatureCategory.Passive, 0.4, 0.55, 16, 0.9, 5, 0, 0, [new(ItemIds.RawMeat, 8, 2), new(ItemIds.Tallow, 4, 1), new(ItemIds.Hide, 3)], Armor: 0.15f,
             ResistSlash: 1.2f, ResistPierce: 0.7f, ResistBlunt: 1.1f) { Knock = 1.5 },
         // Meeresschildkröte: Der Panzer hält Klingen und Spitzen ab, ein Hammer bricht ihn
         new(EntityKind.SeaTurtle, "Meeresschildkröte", CreatureCategory.Passive, 0.4, 0.35, 14, 0.9, 2.8, 0, 0, [new(ItemIds.RawMeat, 4, 1), new(ItemIds.Tallow, 1)], Armor: 0.4f,
@@ -61,9 +61,9 @@ public static class WaterCreatures
         new(EntityKind.Ray, "Rochen", CreatureCategory.Passive, 0.45, 0.2, 6, 1, 4.2, 0, 0, [new(ItemIds.RawFillet, 3, 1)]) { Knock = 1.5 },
         new(EntityKind.Octopus, "Krake", CreatureCategory.Passive, 0.22, 0.4, 4, 0.5, 4.4, 0, 0, [new(ItemIds.RawFillet, 2, 0.5)]) { Knock = 2 },
         // Riffhai: Er lässt jeden in Ruhe, der ihn in Ruhe lässt; gereizt beißt er eine Weile zu
-        new(EntityKind.ReefShark, "Riffhai", CreatureCategory.Passive, 0.35, 0.5, 14, 1.7, 5.6, 3, 1.3, [new(ItemIds.RawFillet, 5, 1), new(ItemIds.Hide, 0.6)], Armor: 0.15f,
+        new(EntityKind.ReefShark, "Riffhai", CreatureCategory.Passive, 0.35, 0.5, 14, 1.7, 5.6, 3, 1.3, [new(ItemIds.RawFillet, 5, 1), new(ItemIds.Hide, 1.2)], Armor: 0.15f,
             Attack: DamageType.Pierce, ResistSlash: 1.3f, ResistPierce: 0.9f, ResistBlunt: 0.8f) { Knock = 1 },
-        new(EntityKind.Whale, "Wal", CreatureCategory.Passive, 1.15, 2.2, 140, 1.5, 3.4, 0, 0, [new(ItemIds.RawMeat, 40, 6), new(ItemIds.Tallow, 30, 6), new(ItemIds.Hide, 6, 1)], Armor: 0.3f,
+        new(EntityKind.Whale, "Wal", CreatureCategory.Passive, 1.15, 2.2, 140, 1.5, 3.4, 0, 0, [new(ItemIds.RawMeat, 40, 6), new(ItemIds.Tallow, 30, 6), new(ItemIds.Hide, 12, 2)], Armor: 0.3f,
             ResistSlash: 1.2f, ResistPierce: 0.6f, ResistBlunt: 1.2f) { Knock = 0.2, Stagger = 0 },
         new(EntityKind.Gull, "Möwe", CreatureCategory.Passive, 0.15, 0.36, 2, 0.6, 7, 0, 0, [new(ItemIds.RawPoultry, 0.75), new(ItemIds.Feather, 6, 2)]) { Knock = 3 },
         new(EntityKind.Heron, "Reiher", CreatureCategory.Passive, 0.18, 1.05, 3, 0.5, 5.4, 0, 0, [new(ItemIds.RawPoultry, 1, 0.25), new(ItemIds.Feather, 8, 3)]) { Knock = 3 },

@@ -414,14 +414,15 @@ public static class WildsClimateTests
             var feet = a.StartPosition.ToBlockPos();
             Assert.Eventually(() => a.World.HasChunk(feet.Chunk), Pump, "Chunk");
 
-            // Eis über Wasser wird aufgehackt wieder Wasser, Eis über Stein verschwindet
+            // Eis über Wasser wird aufgehackt wieder Wasser, Eis über Stein verschwindet. Das trockene zuerst: Sonst liefe gleich das Wasser von nebenan hinein
             var wet = feet.Offset(2, 0, 0);
             var dry = feet.Offset(2, 0, 1);
             server.SetBlocks((wet.Offset(0, -1, 0), BlockIds.Water), (wet, BlockIds.Ice), (dry.Offset(0, -1, 0), BlockIds.Stone), (dry, BlockIds.SnowyIce));
             Assert.Eventually(() => a.World.GetBlock(wet) == BlockIds.Ice && a.World.GetBlock(dry) == BlockIds.SnowyIce, Pump, "Eis liegt");
-            a.RequestBreak(wet);
             a.RequestBreak(dry);
-            Assert.Eventually(() => a.World.GetBlock(wet) == BlockIds.Water && a.World.GetBlock(dry) == BlockIds.Air, Pump, "aufgehackt: Wasser über Wasser, sonst Luft");
+            Assert.Eventually(() => a.World.GetBlock(dry) == BlockIds.Air, Pump, "über Stein aufgehackt: Luft");
+            a.RequestBreak(wet);
+            Assert.Eventually(() => a.World.GetBlock(wet) == BlockIds.Water, Pump, "über Wasser aufgehackt: Wasser");
 
             // Unten abgehackt fällt der ganze Kaktus
             var foot = feet.Offset(-2, 0, 0);

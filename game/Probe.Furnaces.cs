@@ -8,7 +8,7 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Game;
 
-/// <summary>Umbau Schritt 4 im Probelauf: Rennofen mit Kamin, Zementationsofen aus Ziegelmauern mit Ofenklappe.</summary>
+/// <summary>Umbau Schritt 4 im Probelauf: Rennofen mit Kamin, Zementationsofen aus Feuerziegelmauern mit Ofenklappe.</summary>
 public partial class Probe
 {
     private async Task FurnaceStructures(GameSession s)
@@ -41,8 +41,8 @@ public partial class Probe
         for (int dz = -1; dz <= 1; dz++)
         for (int dx = -1; dx <= 1; dx++)
         {
-            build.Add((core.Offset(dx, 1, dz), BlockIds.BrickWall));
-            if (dx != 0 || dz != 0) build.Add((core.Offset(dx, 0, dz), BlockIds.BrickWall));
+            build.Add((core.Offset(dx, 1, dz), BlockIds.FireBrickWall));
+            if (dx != 0 || dz != 0) build.Add((core.Offset(dx, 0, dz), BlockIds.FireBrickWall));
         }
         build.Add((core, BlockIds.CementationFurnace));
         build.Add((hatch, BlockIds.FurnaceHatch));

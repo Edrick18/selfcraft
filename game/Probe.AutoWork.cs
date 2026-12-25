@@ -5,6 +5,7 @@ using Godot;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Meshing;
+using Selfcraft.Core.Net;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Game;
@@ -32,6 +33,8 @@ public partial class Probe
         LookFrom(s, new Vec3d(spot.X + 0.5, feet.Y, spot.Z + 1.6), new Vec3d(spot.X + 0.5, spot.Y, spot.Z + 0.5));
         s.Client.UseBlock(ground);
         await Until(() => s.WorkScreen.IsOpen, 3, "Vorlagen offen");
+        await Seconds(0.4);
+        Shot("auto_0_vorlagen");
         var axe = Workpieces.Making(ItemRegistry.Head(FlintHead.Axe)).Single();
         s.WorkScreen.Choose(axe.Id);
         Workpiece? Stone() => s.Client.Workpieces.TryGetValue(spot, out var w) ? w : null;
@@ -45,6 +48,8 @@ public partial class Probe
         int waste = Stone()!.Wrong();
         var watch = System.Diagnostics.Stopwatch.StartNew();
         LeftButton(true);
+        await Until(() => Stone() is { } w && w.Wrong() <= waste * 0.7, 30, "Taste gehalten: das erste Stück ist ab");
+        Shot("auto_3_klopfen_stueck_faellt");
         await Until(() => Stone() is { } w && w.Wrong() <= waste / 2, 30, "Taste gehalten: halb fertig");
         Shot("auto_3_klopfen_halb");
         await Until(() => Stone() is null, 30, "Beilkopf fertig");
@@ -56,16 +61,56 @@ public partial class Probe
         if (!whole) Fail("Die gehaltene Taste hat nach dem Klopfen den Boden weggegraben");
         if (s.Client.Inventory.CountOf(axe.Output.Id) + server.LooseItemCount(axe.Output.Id) != 1) Fail("Beilkopf fehlt");
 
+        // ---- Ein Steinbrocken aus dem Stand, wie man ihn wirklich sieht, und ein Speerblatt; geschlagen wird mit Feuerstein
+        s.Player.KnapAuto = false;
+        foreach (var (stone, part, picture) in new[] { (ItemIds.StoneChunk, FlintHead.Blade, "stein"), (ItemIds.Flint, FlintHead.Spear, "speer") })
+        {
+            await HandTo(s, 0, new ItemStack(stone, 1));
+            LookFrom(s, new Vec3d(spot.X + 0.5, feet.Y, spot.Z + 1.9), new Vec3d(spot.X + 0.5, spot.Y, spot.Z + 0.5));
+            s.Client.UseBlock(ground);
+            await Until(() => s.WorkScreen.IsOpen && Stone() is not null, 3, "Stein liegt, Vorlagen offen");
+            await Seconds(0.3);
+            Shot($"auto_4_{picture}_roh");
+            var form = Workpieces.For(Stone()!.Kind).Single(r => r.Output.Id == (stone == ItemIds.Flint ? ItemRegistry.Head(part) : ItemRegistry.StoneHead(part)));
+            s.WorkScreen.Choose(form.Id);
+            await Until(() => Stone()?.Recipe == form.Id, 3, "Form gewählt");
+            int all = Stone()!.FilledCount;
+            LeftButton(true); // leere Hand: der Hinweis kommt, der Stein bleibt ganz, der Boden auch
+            await Seconds(0.6);
+            LeftButton(false);
+            await Seconds(0.2);
+            if (Stone()?.FilledCount != all || !Soil.IsGrass(s.Client.World.GetBlock(ground))) Fail("mit leerer Hand hat sich etwas verändert");
+            await HandTo(s, 0, new ItemStack(ItemIds.Flint, 1));
+            await Seconds(0.3);
+            Shot($"auto_4_{picture}_form");
+            for (int i = 0; i < 12 && Stone() is { } now && AutoWork.NextChip(now) is var (x, y); i++)
+            {
+                s.Client.WorkAction(spot, WorkActionKind.Remove, x, y, 0, 1);
+                await Seconds(0.12);
+            }
+            LeftButton(true);
+            await Seconds(0.15);
+            Shot($"auto_4_{picture}_schlag");
+            LeftButton(false);
+            for (int i = 0; i < 120 && Stone() is { } now && AutoWork.NextChip(now) is var (x, y); i++)
+            {
+                s.Client.WorkAction(spot, WorkActionKind.Remove, x, y, 0, 1);
+                await Seconds(0.05);
+            }
+            await Until(() => Stone() is null, 5, "Stück fertig");
+        }
+
         // ---- Schmieden: zwei glühende Barren, der zweite kommt von selbst dazu
         ushort cu = Metals.Ingot(Metal.Copper);
-        var pick = Forging.For(cu).First(r => r.Output.Id == Metals.Tool(Metal.Copper, MetalTool.Pickaxe));
+        var pick = Forging.For(cu).First(r => r.Output.Id == ToolForms.Of(Metal.Copper, ToolForm.Mattock));
         server.SetOffHandForTest("Probe", new ItemStack(ItemIds.SteelTongs, 1)); // Heißes trägt man nur mit der Zange
+        server.SetSlotForTest("Probe", 3, new ItemStack(ItemIds.Stick, 1)); // für den Stiel
         await HandTo(s, 1, Heat.With(new ItemStack(cu, 2), 1080));
         LookFrom(s, new Vec3d(anvil.X + 0.5, feet.Y, anvil.Z + 1.9), new Vec3d(anvil.X + 0.5, anvil.Y + 0.9, anvil.Z + 0.5));
         s.Client.UseBlock(anvil);
         await Until(() => s.AnvilPicker.IsOpen, 3, "Vorlagenwahl offen");
         s.AnvilPicker.Choose(pick.Id);
-        await Until(() => !s.AnvilPicker.IsOpen && s.Client.PieceOn(anvil)?.Recipe == pick.Id, 3, "Spitzhacke gewählt");
+        await Until(() => !s.AnvilPicker.IsOpen && s.Client.PieceOn(anvil)?.Recipe == pick.Id, 3, "Keilhaue gewählt");
         await HandTo(s, 2, new ItemStack(Metals.Tool(Metal.Bronze, MetalTool.Hammer), 1));
         await Tap(Key.F);
         await Until(() => s.SmithModeMenu.IsOpen, 2, "Hammer-Wahl offen");
@@ -81,14 +126,14 @@ public partial class Probe
         await Until(() => s.Client.PieceOn(anvil) is { } p && p.Wrong() < wrong * 2 / 3, 30, "er nähert sich der Vorlage");
         await Until(() => s.AnvilView.AimAt(anvil) is not null, 2, "Rahmen um den nächsten Schlag");
         Shot("auto_5_schmieden");
-        await Until(() => s.Client.PieceOn(anvil) is null, 60, "Spitzhacke fertig");
-        Note($"Schmieden von selbst: Spitzhacke in {watch.Elapsed.TotalSeconds:0.0} s");
+        await Until(() => s.Client.PieceOn(anvil) is null, 60, "Keilhaue fertig");
+        Note($"Schmieden von selbst: Keilhaue in {watch.Elapsed.TotalSeconds:0.0} s");
         await Seconds(1);
         LeftButton(false);
         await Seconds(0.3);
         Shot("auto_6_fertig");
         if (s.Client.World.GetBlock(anvil) != BlockIds.AnvilSouth) Fail("Der Amboss ist weg");
-        if (s.Client.Inventory.CountOf(pick.Output.Id) != 1) Fail("Mit der Zange in der Nebenhand kommt die Spitzhacke nicht ins Gepäck");
+        if (s.Client.Inventory.CountOf(pick.Output.Id) != 1) Fail("Mit der Zange in der Nebenhand kommt die Keilhaue nicht ins Gepäck");
 
         // ---- Dasselbe ohne Zange: Das fertige Stück bleibt glühend auf dem Amboss, niemand verbrennt sich. Wer dann hingreift, lässt es vor sich fallen
         var chisel = Forging.For(cu).First(r => r.Output.Id == Chisels.Of(Metal.Copper));

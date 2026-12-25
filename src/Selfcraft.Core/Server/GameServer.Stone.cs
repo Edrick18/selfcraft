@@ -21,7 +21,7 @@ public sealed partial class GameServer
     private double GameHours => _calendar.TotalDays * 24;
 
     /// <summary>Vintage Story: Fackel brennt 48, Gras wächst nach 200 Spielstunden nach (nur über 8 °C).</summary>
-    public const double TorchHours = 48, GrassRegrowHours = 200, GrassRegrowMinTemp = 8, TreeMinTemp = 5;
+    public const double TorchHours = 48, GrassRegrowHours = 200, GrassRegrowMinTemp = 8;
 
     /// <summary>
     /// Fackel im Halter: sie brennt ewig, steht aber bei den Zeitgebern, weil der Regen die brennenden Fackeln dort sucht. So spät wird er
@@ -46,10 +46,10 @@ public sealed partial class GameServer
             BlockIds.Torch or >= BlockIds.TorchWall and < BlockIds.TorchWall + 4 => TorchHours,
             _ when TorchHolders.IsLit(block) => NeverHours,
             BlockIds.TallGrassCut => GrassRegrowHours,
-            // Keimen nach 1,5 ± 0,5 Tagen, Eiche nach 14 ± 4 Tagen (BESapling, plaintreesapling.json)
-            BlockIds.TreeSeedling => (1.5 + (_rng.NextDouble() * 2 - 1) * 0.5) * 24 / rate,
-            BlockIds.Sapling => (14 + (_rng.NextDouble() * 2 - 1) * 4) * 24 / rate,
-            _ => 0,
+            // Keimen nach 1,5 ± 0,5 Tagen, Eiche nach 14 ± 4 Tagen (BESapling, plaintreesapling.json), Edelhölzer später (TreeSeeds.Growth)
+            _ when TreeSeeds.IsSeedling(block) => (1.5 + (_rng.NextDouble() * 2 - 1) * 0.5) * 24 / rate,
+            _ when TreeSeeds.IsSapling(block) && TreeSeeds.Growth(TreeSeeds.KindOf(block)!.Value) is var (days, spread) => (days + (_rng.NextDouble() * 2 - 1) * spread) * 24 / rate,
+            _ => WildStuffs.RegrowHours(block),
         };
     }
 
@@ -90,16 +90,24 @@ public sealed partial class GameServer
                 if (temp > GrassRegrowMinTemp) SetPlant(pos, BlockIds.TallGrass);
                 else StartBlockTimer(pos, block, 12);
                 break;
-            case BlockIds.TreeSeedling:
-                if (temp < TreeMinTemp) StartBlockTimer(pos, block, 12);
+            case var _ when TreeSeeds.IsSeedling(block) && TreeSeeds.KindOf(block) is { } kind:
+                if (temp < TreeSeeds.LeastTemperature(kind)) StartBlockTimer(pos, block, 12);
                 else
                 {
-                    SetPlant(pos, BlockIds.Sapling);
-                    StartBlockTimer(pos, BlockIds.Sapling, TimerHours(BlockIds.Sapling));
+                    ushort sapling = TreeSeeds.SaplingOf(kind);
+                    SetPlant(pos, sapling);
+                    StartBlockTimer(pos, sapling, TimerHours(sapling));
                 }
                 break;
-            case BlockIds.Sapling:
-                if (temp < TreeMinTemp || !GrowTree(pos)) StartBlockTimer(pos, block, 12);
+            case var _ when TreeSeeds.IsSapling(block) && TreeSeeds.KindOf(block) is { } kind:
+                if (temp < TreeSeeds.LeastTemperature(kind) || !GrowTree(pos)) StartBlockTimer(pos, block, 12);
+                break;
+            case BlockIds.ResinLogPicked:
+                SetPlant(pos, BlockIds.ResinLog);
+                break;
+            case BlockIds.CattailCut or BlockIds.CattailCutInWater:
+                if (temp > WildStuffs.CattailMinTemp) SetPlant(pos, WildStuffs.GrownFrom(block));
+                else StartBlockTimer(pos, block, 12);
                 break;
         }
     }
@@ -268,18 +276,19 @@ public sealed partial class GameServer
     // ---------------- Pflanzen, Gras, Lehmputz ----------------
 
     /// <summary>
-    /// Umschalt + Rechtsklick mit Eichensamen oben auf Erde, Gras, Acker oder Boden der Klimazonen: der Samen kommt in den Boden (ItemTreeSeed).
+    /// Umschalt + Rechtsklick mit einem Baumsamen oben auf Erde, Gras, Acker oder Boden der Klimazonen: der Samen kommt in den Boden (ItemTreeSeed).
     /// </summary>
     private bool UsePlanting(PlayerSession s, BlockPos pos, ushort block, bool sneak)
     {
         var held = s.Inventory.SelectedStack;
-        if (!sneak || held.Id != ItemIds.OakSeed || !Soil.CanPlant(block)) return false;
+        if (!sneak || !TreeSeeds.IsSeed(held.Id) || !Soil.CanPlant(block)) return false;
         var above = pos.Offset(0, 1, 0);
         if (!BlockRegistry.Get(_world.GetBlock(above)).Replaceable) return true;
         s.Inventory.TakeOne(s.Inventory.Selected);
-        _world.SetByPlayer(above, BlockIds.TreeSeedling);
-        BroadcastBlock(above, BlockIds.TreeSeedling);
-        StartBlockTimer(above, BlockIds.TreeSeedling, TimerHours(BlockIds.TreeSeedling));
+        ushort seedling = TreeSeeds.SeedlingOf(TreeSeeds.KindOf(held.Id)!.Value);
+        _world.SetByPlayer(above, seedling);
+        BroadcastBlock(above, seedling);
+        StartBlockTimer(above, seedling, TimerHours(seedling));
         EmitPlaced(above, BlockIds.Dirt);
         SendInventory(s);
         return true;
@@ -352,7 +361,7 @@ public sealed partial class GameServer
         var held = s.Inventory.SelectedStack;
         if (held.Id != BlockIds.Torch) return;
         s.Inventory.SetSlot(s.Inventory.Selected, new ItemStack(BlockIds.TorchUnlit, held.Count));
-        EmitSound(Sound.Quench, s.Position + new Vec3d(0, 1.3, 0), 0.6f, 1.35f);
+        EmitSound(Sound.HissShort, s.Position + new Vec3d(0, 1.3, 0), 0.8f);
         SendInventory(s);
         s.Conn.Send(new ChatMsg(ChatKind.Reply, "Die Fackel ist im Wasser ausgegangen."));
     }

@@ -77,10 +77,11 @@ public static partial class GameSettings
         set => Set(GameOptions.Shadows, value);
     }
 
-    /// <summary>Lautstärken von 0 bis 1: alle Klänge, die Landschaft (Vögel, Wind, Regen, Wasser) und die Bedienung (Fenster, Knöpfe, Inventar).</summary>
+    /// <summary>Lautstärken von 0 bis 1: alle Klänge, die Landschaft (Vögel, Wind, Regen, Wasser), die Bedienung (Fenster, Knöpfe, Inventar) und die Musik.</summary>
     public static float Volume => Options.Float(GameOptions.MasterVolume);
     public static float NatureVolume => Options.Float(GameOptions.NatureVolume);
     public static float HandlingVolume => Options.Float(GameOptions.HandlingVolume);
+    public static float MusicVolume => Options.Float(GameOptions.MusicVolume);
 
     /// <summary>Klopfen und Schmieden von selbst: Taste halten statt Würfel für Würfel (auch F am Werkstück und am Amboss).</summary>
     public static bool AutoKnap

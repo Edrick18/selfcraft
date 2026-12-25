@@ -39,9 +39,10 @@ public static class AnglingItems
 
         ushort stick = ItemIds.Stick, cord = ItemIds.Cordage, cu = Metals.Ingot(Metal.Copper), bz = Metals.Ingot(Metal.Bronze), gear = Items.Recipes.AnyGear;
         // ein langer Stock, die Schnur hängt von der Spitze herab, unten der Haken aus Knochen
-        yield return R(1580, ItemIds.StickRod, "__#/_##/#_#", (stick, 1), (stick, 1), (cord, 1), (stick, 1), (ItemIds.Bone, 1));
-        // Weidenkorb mit Kehle, vorn hält ein Kupferreif sie offen
-        yield return R(1581, BlockIds.FishTrap, "###/#_#/###", (stick, 1), (cord, 1), (stick, 1), (stick, 1), (Metals.Ingot(Metal.Copper), 1), (stick, 1), (cord, 1), (stick, 1));
+        yield return R(1580, ItemIds.StickRod, "__#/_##/#_#", (stick, 1), (stick, 1), (cord, 3), (stick, 1), (ItemIds.Bone, 1));
+        // Korb mit Kehle, um vier Stöcke geflochten; das Seil zieht ihn wieder heraus. Reusen sind älter als Metall
+        ushort reed = ItemIds.ReedStalk;
+        yield return R(1581, BlockIds.FishTrap, "###/###/###", (stick, 1), (reed, 2), (stick, 1), (reed, 2), (ItemIds.Rope, 1), (reed, 2), (stick, 1), (reed, 2), (stick, 1));
         // die Ruten liegen im Raster schräg wie in der Hand: unten links der Griff, rechts oben die Spitze
         yield return R(1582, ItemIds.RingRod, "__#/_##/##_", (stick, 1), (stick, 1), (cu, 1), (stick, 1), (cord, 3)); // geschabt und mit Kupferringen
         yield return R(1583, ItemIds.GearRod, "__#/_##/###", (stick, 2), (stick, 2), (ItemIds.BronzePlate, 1), (stick, 2), (gear, 2), (cord, 5)); // Beschläge aus Bronze, die Zahnräder der Rolle

@@ -53,8 +53,8 @@ public partial class Probe
         await Seconds(0.5);
         var meal = s.Client.Container!.Slots[ContainerRules.OutputSlot];
         Note($"Gekocht: {ItemRegistry.Describe(meal)}");
-        Note($"Eimer danach: {s.Client.Container.Slots[Casting.ContentFirst + 3].Data} l");
-        if (s.Client.Container.Slots[Casting.ContentFirst + 3] is not { Id: ItemIds.BucketMilk, Data: 8 }) Fail("Milcheimer: nicht 8 l übrig");
+        Note($"Eimer danach: {Barrels.LitersIn(s.Client.Container.Slots[Casting.ContentFirst + 3])} l");
+        if (s.Client.Container.Slots[Casting.ContentFirst + 3] is var bucket && (bucket.Id != ItemIds.BucketMilk || Barrels.LitersIn(bucket) != 8)) Fail("Milcheimer: nicht 8 l übrig");
         Shot("87_kueche_fertig");
         s.SetInventoryOpen(false);
         server.SetBlocks((fire, BlockIds.Air));

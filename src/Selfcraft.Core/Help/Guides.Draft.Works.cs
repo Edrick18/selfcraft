@@ -43,7 +43,7 @@ public static partial class Lexicon
                 $"Es braucht {Draft.StampDemand} Kraft, aber nur, solange etwas im Trog liegt. {StampMotion.Strikes}-mal je Umdrehung fällt ein Stempel.",
                 "Erzklumpen zerstößt es so gut wie der Hammer, nur von allein und ohne Verschleiß.",
                 $"Aus Erzkristallen holt es {share} % mehr Brocken als der Hammer, aufgerundet: Auch der Grus bleibt im Trog.",
-                "Getreide gehört in die Mühle; hier gibt es kein Mehl."),
+                "Knochen und Kalkstein geben so viel wie in der Mühle. Was Mehl werden soll, gehört in die Mühle."),
             LexiconPart.Table(rows),
             LexiconPart.Recipes(BlockIds.StampMill),
         ];

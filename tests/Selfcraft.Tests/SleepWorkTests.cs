@@ -226,8 +226,8 @@ public static class SleepWorkTests
             for (int z = -1; z <= 1; z++)
             for (int x = -1; x <= 1; x++)
             {
-                if (x != 0 || z != 0) blocks.Add((c.Offset(x, 0, z), x == -1 && z == 0 ? BlockIds.FurnaceHatch : BlockIds.BrickWall));
-                blocks.Add((c.Offset(x, 1, z), BlockIds.BrickWall));
+                if (x != 0 || z != 0) blocks.Add((c.Offset(x, 0, z), x == -1 && z == 0 ? BlockIds.FurnaceHatch : BlockIds.FireBrickWall));
+                blocks.Add((c.Offset(x, 1, z), BlockIds.FireBrickWall));
             }
             g.Build([.. blocks]);
             g.Build((fire(g), BlockIds.Campfire), (forge(g), BlockIds.Forge), (range(g), BlockIds.ClayOven));
@@ -262,13 +262,29 @@ public static class SleepWorkTests
     // ---------------- Maschinen ----------------
 
     /// <summary>
+    /// So viele Stück sind im Mittel lose unterwegs. Auf dem Band rücken sie zusammen und gehen gemeinsam in die Truhe, die Zahl pendelt darum im Schlaf wie im
+    /// Wachen alle knapp drei Sekunden zwischen 4 und 10; ein einzelner Blick sagt nichts, zwei ganze Umläufe schon.
+    /// </summary>
+    private static double OnTheWay(Game g, ushort item)
+    {
+        const int looks = 120;
+        double sum = 0;
+        for (int i = 0; i < looks; i++)
+        {
+            sum += g.Server.LooseItemCount(item);
+            g.Server.StepForTest();
+        }
+        return sum / looks;
+    }
+
+    /// <summary>
     /// Truhe → Trichter → Mühle an einem Wasserrad; Truhe → Trichter → Sägewerk → Trichter → Truhe an einem zweiten; Truhe → Trichter →
     /// Rutsche → Förderband → Truhe am Windrad. Es darf nichts verschluckt werden und nichts liegen bleiben.
     /// </summary>
     [Test]
     public static void MillSawAndBeltRunThroughTheNight()
     {
-        ushort log = Trees.LogOf(TreeKind.Oak), planks = Trees.PlanksOf(log);
+        ushort log = Trees.LogOf(TreeKind.Oak), planks = Boards.OfLog(log);
         var mill = (Game g) => g.P(2, 2, -2);
         var saw = (Game g) => g.P(8, 2, -2);
         var belt = (Game g) => g.P(3, 5, 4);
@@ -293,13 +309,13 @@ public static class SleepWorkTests
             for (int i = 0; i < 20; i++) g.Put(belt(g), i, ItemIds.Flint, 64);
         }, g => (Flour: g.Count(mill(g), ItemIds.Flour), Planks: g.Count(saw(g).Offset(0, -2, 0), planks),
             Flint: g.Count(belt(g).Offset(3, -3, 0), ItemIds.Flint), Left: g.Count(belt(g), ItemIds.Flint) + g.Count(belt(g).Offset(0, -1, 0), ItemIds.Flint),
-            Way: g.Server.LooseItemCount(ItemIds.Flint)));
+            Way: g.Server.LooseItemCount(ItemIds.Flint), Traffic: OnTheWay(g, ItemIds.Flint)));
         Same(awake.Flour, asleep.Flour, "Mehl", slack: 1);
         Assert.True(asleep.Flour > hours * 120 / 4 * 0.95, $"die Mühle mahlt die ganze Zeit ({asleep.Flour})");
         Same(awake.Planks, asleep.Planks, "Bretter", slack: 6);
         Same(awake.Flint, asleep.Flint, "Feuerstein über Rutsche und Band", slack: 3);
         Assert.Equal(20 * 64, asleep.Flint + asleep.Left + asleep.Way, "nichts geht verloren");
-        Assert.True(asleep.Way <= awake.Way + 5, $"nichts staut sich ({asleep.Way} lose, im Wachen {awake.Way})");
+        Assert.True(System.Math.Abs(asleep.Traffic - awake.Traffic) <= 1, $"nichts staut sich (im Mittel {asleep.Traffic:0.0} lose, im Wachen {awake.Traffic:0.0})");
     }
 
     [Test]

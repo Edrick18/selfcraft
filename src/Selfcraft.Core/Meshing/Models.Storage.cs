@@ -20,6 +20,7 @@ public static partial class Models
             _ when RuinChests.Is(id) => RuinChestModel(id), // Alte Truhen (Models.RuinChests.cs)
             BlockIds.Barrel => BarrelModel(),
             BlockIds.Vessel => VesselModel(),
+            BlockIds.ReedBasket => ReedBasketForm.Value, // Models.ReedBasket.cs
             BlockIds.Henbox => HenboxModel(),
             BlockIds.Trough => TroughModel(),
             BlockIds.StoragePort => PortBlock(),

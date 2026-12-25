@@ -152,10 +152,21 @@ public sealed partial class GameServer
         s.Conn.Send(new ChatMsg(ChatKind.Reply, text));
     }
 
+    /// <summary>
+    /// Fertiges Werkzeug bekommt beim Abnehmen von Amboss und Gussform einen Stock aus dem Gepäck als Stiel. Falsch, wenn keiner da ist:
+    /// Dann bleibt das Stück liegen, und das Spiel sagt, was fehlt.
+    /// </summary>
+    private static bool FitHandle(PlayerSession s, ushort made)
+    {
+        if (!Forging.NeedsHandle(made) || s.Inventory.TakeOneOf(ItemIds.Stick, out _)) return true;
+        s.Conn.Send(new ChatMsg(ChatKind.Reply, $"{ItemRegistry.Get(made).Name}: Für den Stiel fehlt ein Stock. Das Stück bleibt liegen, bis du einen dabeihast."));
+        return false;
+    }
+
     private void TakeOff(PlayerSession s, BlockContainer c)
     {
         var item = c.Slots[ContainerRules.AnvilInputSlot];
-        if (item.IsEmpty) return;
+        if (item.IsEmpty || !FitHandle(s, item.Id)) return;
         c.Slots[ContainerRules.AnvilInputSlot] = ItemStack.Empty;
         Grab(s, item, c.Pos.Center + new Vec3d(0, 0.6, 0));
         CloseSmithAt(c.Pos);

@@ -3,7 +3,7 @@ using System;
 namespace Selfcraft.Core.Audio;
 
 /// <summary>
-/// Die Klänge entstehen im Code wie die Texturen: aus Rauschen, Schwingungen und Hüllkurven, ohne fremde Dateien.
+/// Klänge aus dem Code wie die Texturen: aus Rauschen, Schwingungen und Hüllkurven. Sie gelten, wo es keine Datei gibt (<see cref="SoundFiles"/>).
 /// Ein Klang ist ein Feld von Werten zwischen −1 und 1 bei <see cref="Rate"/> Werten je Sekunde. Gleiche Spielart, gleicher Klang.
 /// </summary>
 public static partial class Synth
@@ -15,6 +15,7 @@ public static partial class Synth
 
     public static float[] Render(Sound sound, int variant)
     {
+        sound = Sounds.StandIn(sound).Sound;
         var rng = new Random(SeedOf(sound) + variant * 131 + 17);
         var x = Ground(sound, rng) ?? OnEarth(sound, rng) ?? Craft(sound, rng) ?? Nature(sound, rng) ?? Life(sound, rng) ?? Rest(sound, rng) ?? Hunt(sound, rng) ?? Medicine(sound, rng) ?? Electric(sound, rng) ?? FishLife(sound, rng) ?? Fishing(sound, rng) ?? Boating(sound, rng) ?? BreakingIce(sound, rng) ?? Sounding(sound, rng) ?? Mapping(sound, rng) ?? CoreDrill(sound, rng) ?? OnRock(sound, rng) ?? Works(sound, rng) ?? Gin(sound, rng) ?? Cattle(sound, rng) ?? Smoking(sound, rng) ?? OfSalt(sound, rng) ?? Plowing(sound, rng) ?? Monsters(sound, rng) ?? SandAndGravel(sound, rng) ?? Rail(sound, rng) ?? RollingMetal(sound, rng) ?? SteamWorks(sound, rng) ?? OnRails(sound, rng) ?? Wildlife(sound, rng) ?? Landscape(sound, rng) ?? Brittle(sound, rng) ?? Handling(sound, rng) ?? Garden(sound, rng) ?? Body(sound, rng) ?? AtTheWater(sound, rng) ?? Guns(sound, rng) ?? OnMachineTools(sound, rng) ?? BowMaking(sound, rng) ?? Quenching(sound, rng) ?? AtSea(sound, rng) ?? OfHives(sound, rng) ?? Firearms(sound, rng) ?? throw new ArgumentOutOfRangeException(nameof(sound), sound, "kein Klang");
         return Finish(x, Sounds.Info(sound).Loop);

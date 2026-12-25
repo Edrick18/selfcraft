@@ -18,7 +18,7 @@ public partial class AnvilPicker : CanvasLayer
     private readonly GameClient _client;
     private Control _root = null!;
     private Label _title = null!, _heat = null!;
-    private GridContainer _list = null!;
+    private readonly PictureGrid _list = new();
     private string _shownKey = "";
 
     public AnvilPicker(GameClient client)
@@ -51,9 +51,6 @@ public partial class AnvilPicker : CanvasLayer
         box.AddChild(plate);
         _heat = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(400, 0), HorizontalAlignment = HorizontalAlignment.Center };
         box.AddChild(_heat);
-        _list = new GridContainer();
-        _list.AddThemeConstantOverride("v_separation", 4);
-        _list.AddThemeConstantOverride("h_separation", 6);
         box.AddChild(_list);
         var takeOff = new Button { Text = "Vom Amboss nehmen", CustomMinimumSize = new Vector2(0, 30), Name = "take_off" };
         takeOff.Pressed += () =>
@@ -97,14 +94,13 @@ public partial class AnvilPicker : CanvasLayer
         {
             _shownKey = key;
             _title.Text = $"Amboss: {ItemRegistry.Get(v.Item.Id).Name}";
-            foreach (var c in _list.GetChildren()) c.QueueFree();
             var recipes = Forging.For(v.Item.Id).ToList();
-            _list.Columns = WorkScreen.Columns(recipes.Count, _root);
+            _list.Begin(recipes.Count, _root);
             foreach (var r in recipes)
             {
                 int id = r.Id;
-                string cost = r.FromBloom || r.FromBlister ? "Schlacke abschlagen" : $"{r.Volume} Würfel, {r.Ingots} Barren";
-                _list.AddChild(WorkScreen.Template(r.Name, cost, r.Output.Id, id, () => Choose(id)));
+                string cost = r.FromBloom || r.FromBlister ? "Schlacke abschlagen" : $"{r.Volume} Würfel, {r.Ingots} Barren{(Forging.NeedsHandle(r.Output.Id) ? ", 1 Stock" : "")}";
+                _list.Add(r.Name, cost, r.Output.Id, id, () => Choose(id));
             }
         }
         if (v.Metal is { } m)

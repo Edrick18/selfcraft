@@ -93,12 +93,20 @@ public static partial class Trees
             if (d.Placed != 0) roles[d.Placed] = 2;
             roles[d.Leaves] = 3;
         }
+        for (ushort id = LaidLogs.From; id < LaidLogs.End; id++)
+            if (!LaidLogs.IsCut(id)) roles[id] = 2; // auch liegend und angefangen gehört er zu keinem Baum
         roles[BlockIds.BranchyLeaves] = 3;
+        roles[BlockIds.ResinLog] = roles[BlockIds.ResinLogPicked] = 1; // Kiefer mit Harz
         return roles;
     }
 
     /// <summary>Art eines Stamms (gewachsen oder gesetzt) oder Laubs, sonst null.</summary>
-    public static TreeDef? DefOf(ushort id) => id == 0 ? null : All.FirstOrDefault(d => d.Log == id || d.Placed == id || d.Leaves == id);
+    public static TreeDef? DefOf(ushort id)
+    {
+        if (WildStuffs.IsResinLog(id)) return Def(TreeKind.Pine);
+        if (LaidLogs.LogOf(id) is > 0 and var laid) return DefOf(laid); // liegende und angefangene Stämme
+        return id == 0 ? null : All.FirstOrDefault(d => d.Log == id || d.Placed == id || d.Leaves == id);
+    }
 
     /// <summary>Bretter aus diesem Stamm (gewachsen oder gesetzt), 0 wenn er keine gibt.</summary>
     public static ushort PlanksOf(ushort log) => IsAnyLog(log) ? DefOf(log)?.Planks ?? 0 : (ushort)0;
@@ -117,7 +125,7 @@ public static partial class Trees
     /// <summary>Gewachsener Stamm (gehört zu einem Baum).</summary>
     public static bool IsLog(ushort id) => Roles[id] == 1;
 
-    /// <summary>Gesetzter Stamm (gehört zu keinem Baum).</summary>
+    /// <summary>Gesetzter Stamm, aufrecht oder liegend (gehört zu keinem Baum).</summary>
     public static bool IsPlacedLog(ushort id) => Roles[id] == 2;
 
     /// <summary>Irgendein Stamm, gewachsen oder gesetzt (Holz in der Nähe hält Laub).</summary>
@@ -172,11 +180,12 @@ public static partial class Trees
         return System.Math.Max(1, System.Math.Sqrt(sum / 1.45));
     }
 
-    private static ushort G(IBlockAccess w, BlockPos p) => w.GetBlock(p.X, p.Y, p.Z);
+    /// <summary>Was dort steht; ein Stamm mit Harz zählt als gewöhnlicher Stamm seiner Art.</summary>
+    private static ushort G(IBlockAccess w, BlockPos p) => WildStuffs.PlainLog(w.GetBlock(p.X, p.Y, p.Z));
 
     /// <summary>
     /// Fällt der Baum, wenn dieser Block mit diesem Werkzeug abgebaut wird? Jeder gewachsene Stamm, auch von Hand (dann ohne Holz), damit
-    /// nie ein halber Baum in der Luft hängt. Nur das Handbeil schlägt einen einzelnen Stamm heraus, dafür ist es da.
+    /// nie ein halber Baum in der Luft hängt. Nur Handbeil und Handsäge nehmen einen einzelnen Stamm heraus.
     /// </summary>
-    public static bool Fells(ushort block, ToolInfo? tool) => IsLog(block) && tool is not { Form: ToolForm.Hatchet };
+    public static bool Fells(ushort block, ToolInfo? tool) => IsLog(block) && tool is not ({ Form: ToolForm.Hatchet } or { Kind: ToolKind.Saw });
 }

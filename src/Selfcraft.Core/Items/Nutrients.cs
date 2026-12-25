@@ -121,6 +121,7 @@ public static class Nutrients
         ItemIds.WoodAsh => [(Nutrient.Potassium, 20)],
         ItemIds.Phosphorite => [(Nutrient.Phosphorus, 50)],
         ItemIds.ThomasMeal => [(Nutrient.Phosphorus, 40)],
+        ItemIds.Compost => [(Nutrient.Nitrogen, 40), (Nutrient.Phosphorus, 8), (Nutrient.Potassium, 8)],
         BlockIds.Kelp or BlockIds.Bladderwrack or BlockIds.SugarKelp or BlockIds.ThongWeed or BlockIds.Sargassum => [(Nutrient.Nitrogen, WaterlifeItems.KelpNitrogen), (Nutrient.Potassium, WaterlifeItems.KelpPotassium)],
         BlockIds.Duckweed or BlockIds.WaterSoldier => [(Nutrient.Nitrogen, WaterlifeItems.PondNitrogen)],
         _ => null,

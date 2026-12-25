@@ -254,6 +254,9 @@ public static partial class ChunkMesher
                     if (IceFloes.Is(id)) AddFloes(opaque, region, x, y, z, id, pos);
                     break;
                 }
+                case RenderKind.Plant when BlockIds.IsMushroom(id): // Pilze als Körper (Models.Stuffs.cs), je Stelle abgewandelt
+                    Models.Emit(opaque, Models.MushroomPatch(id, (int)(Gen.Hashing.Hash(0xd5, pos.X * S + x, pos.Y * S + y, pos.Z * S + z) % Models.MushroomPatches)), x, y, z, ModelLight(region, x, y, z));
+                    break;
                 case RenderKind.Plant:
                     AddPlant(opaque, region, x, y, z, def, pos, far);
                     break;
@@ -304,6 +307,9 @@ public static partial class ChunkMesher
                     if (Models.Wild(id, variant) is { } wild) Models.Emit(opaque, wild, x, y, z, ModelLight(region, x, y, z));
                     break;
                 }
+                case RenderKind.Model when WildStuffs.IsCutCattail(id): // Stoppeln, je Stelle abgewandelt
+                    Models.Emit(opaque, Models.CutCattail(id, (int)(Gen.Hashing.Hash(0xd3, pos.X * S + x, pos.Y * S + y, pos.Z * S + z) % Models.CutCattailVariants)), x, y, z, ModelLight(region, x, y, z));
+                    break;
                 case RenderKind.Model when Rocks.IsRubble(id): // Geröll der neuen Gesteine, ebenso
                     Models.Emit(opaque, Models.Rubble(id, (int)(Gen.Hashing.Hash(0xd3, pos.X * S + x, pos.Y * S + y, pos.Z * S + z) % Models.RubbleVariants)), x, y, z, ModelLight(region, x, y, z));
                     break;
@@ -686,7 +692,10 @@ public static partial class ChunkMesher
         ushort ore = def.Id;
         int cover = Minerals.Cover(ore); // Erz: die Fläche entsteht wie die des Gesteins ringsum, das Erz liegt darüber
         if (cover > 0) def = BlockRegistry.Get(HostRock(region.Blocks, x, y, z));
+        else if (WildStuffs.IsResinLog(ore)) cover = WildStuffs.ResinCover(ore, f, pos.X * S + x, pos.Y * S + y, pos.Z * S + z);
         int tile = f == 0 ? def.TileTop : f == 1 ? def.TileBottom : def.TileSide;
+        int laid = 0; // liegender Stamm: Ringe an den Enden, die Rinde längs
+        if (LaidLogs.Lies(def.Id)) (tile, laid) = LaidLogs.Face(def.Id, f);
         // Grafik-Plan, Teil 34: Seite einer einblockhohen Grasstufe (davor eins tiefer wieder Gras) ganz bewachsen
         bool sward = false; // Moos, Heide, dürres Gras: ihre Stufen sind ebenso bewachsen, in der eigenen Farbe
         if (face.Ny == 0 && BlockIds.IsTurf(def.Id) && BlockIds.IsLandCover(region.Blocks[I(x + face.Nx, y - 1, z + face.Nz)]))
@@ -742,6 +751,7 @@ public static partial class ChunkMesher
 
         // Grafik-Plan, Teil 5: Abwandlung, Drehung und Spiegelung je Block nach der Stelle in der Welt, gegen Kachelmuster
         (tile, int turn, bool mirror) = Varied(tile, f, pos, x, y, z);
+        turn += laid;
         if (Minerals.IsLayered(ore)) (cover, turn, mirror) = (SeamCover(ore, f, pos, x, y, z), 0, false); // Lagen liegen und laufen von Block zu Block durch
         if (BlockIds.IsErratic(def.Id) && face.Ny == 0) turn &= 2; // Schichten im Findling liegen waagerecht, sonst sähe Sandstein aus wie Bretter
         bool useAo = def.Render == RenderKind.Opaque;

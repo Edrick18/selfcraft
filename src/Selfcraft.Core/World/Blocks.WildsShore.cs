@@ -15,8 +15,8 @@ public static partial class BlockIds
     /// <summary>Seerosenblätter, dieselben mit Blüte, und Laichkraut (schwimmende Blätter, darunter Stängel bis zum Grund).</summary>
     public const ushort WaterLily = ShoreFrom + 4, WaterLilyBloom = ShoreFrom + 5, Pondweed = ShoreFrom + 6;
 
-    /// <summary>Rohrkolben oder Schilf, am Ufer oder im Wasser?</summary>
-    public static bool IsReed(ushort id) => id >= Cattail && id <= ReedInWater;
+    /// <summary>Rohrkolben oder Schilf, am Ufer oder im Wasser, auch die Stoppeln?</summary>
+    public static bool IsReed(ushort id) => id >= Cattail && id <= ReedInWater || WildStuffs.IsCutCattail(id);
 
     /// <summary>Nur in der Welt, nicht als Gegenstand zu bekommen.</summary>
     private static bool ShoreOnly(ushort id) => true;

@@ -1,4 +1,5 @@
 using System.Net;
+using Selfcraft.Core.Audio;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
@@ -254,21 +255,29 @@ public static class FarmingTests
         // Herkunft: Knochen zu Knochenmehl, Dünger aus allen vier, Holzasche auf der Feuerstelle zu Pottasche
         Span<ItemStack> grid = new ItemStack[Recipes.GridSize];
         grid[4] = new ItemStack(ItemIds.Bone, 1);
-        Assert.Equal(ItemIds.BoneMeal, Recipes.Match(grid)!.Output.Id, "Knochen werden zu Knochenmehl");
+        Assert.True(Recipes.Match(grid) is null && new[] { ItemIds.Bone, ItemIds.FishBones }.All(b => new[] { ContainerKind.Mill, ContainerKind.StampMill }.All(m => Mechanics.RecipeFor(m, b)?.Output == ItemIds.BoneMeal)), "Knochen und Gräten mahlt nur die Mühle oder das Pochwerk");
         grid[0] = new ItemStack(ItemIds.Manure, 1);
         grid[4] = new ItemStack(ItemIds.BoneMeal, 1);
         grid[5] = new ItemStack(ItemIds.WoodAsh, 1);
         grid[8] = new ItemStack(ItemIds.Rot, 1);
         Assert.Equal(ItemIds.Fertilizer, Recipes.Match(grid)!.Output.Id, "Dünger aus Mist, Knochenmehl, Asche und Verdorbenem");
-        Assert.Equal(ItemIds.Potash, FireRules.Cooked(ItemIds.WoodAsh), "Pottasche aus Asche auf der Feuerstelle");
+        Assert.True(FireRules.Cooked(ItemIds.WoodAsh) == 0 && Cooking.Evaluate([new ItemStack(ItemIds.WoodAsh, 6), Barrels.Bucket(ItemIds.WaterLiquid, 3)]) is { Meal: null, Servings: 3, Product: { Id: ItemIds.Potash, Count: 3 } },
+            "Pottasche aus Asche und Wasser im Topf");
+        foreach (var (pot, why) in new[]
+                 {
+                     (new[] { new ItemStack(ItemIds.WoodAsh, 6), Barrels.Bucket(ItemIds.WaterLiquid, 2) }, "3 l Wasser"), ([new ItemStack(ItemIds.WoodAsh, 6)], "Eimer Wasser"),
+                     ([new ItemStack(ItemIds.WoodAsh, 5), Barrels.Bucket(ItemIds.WaterLiquid, 10)], "2 Holzasche"), ([new ItemStack(ItemIds.WoodAsh, 6), Barrels.Bucket(ItemIds.WaterLiquid, 10), new ItemStack(ItemIds.Carrot, 1)], "nur"),
+                 })
+            Assert.True(Cooking.Evaluate(pot) is { Servings: 0 } r && r.Problem.Contains(why), $"{why}: {Cooking.Evaluate(pot).Problem}");
+
 
         // Legenest und Futtertrog aus Brettern
         Span<ItemStack> g2 = new ItemStack[Recipes.GridSize];
-        for (int i = 0; i < 6; i++) g2[i] = new ItemStack(BlockIds.Planks, 1);
+        for (int i = 0; i < 6; i++) g2[i] = new ItemStack(ItemIds.Board0, 1);
         g2[1] = new ItemStack(ItemIds.DryGrass, 1);
         Assert.Equal(BlockIds.Henbox, Recipes.Match(g2)!.Output.Id, "Legenest: Bretter mit Trockengras");
         Span<ItemStack> g3 = new ItemStack[Recipes.GridSize];
-        g3[3] = g3[5] = g3[7] = new ItemStack(BlockIds.Planks, 1);
+        g3[3] = g3[5] = g3[7] = new ItemStack(ItemIds.Board0, 1);
         Assert.Equal(BlockIds.Trough, Recipes.Match(g3)!.Output.Id, "Futtertrog aus drei Brettern, auch eine Reihe tiefer");
     }
 
@@ -333,7 +342,8 @@ public static class FarmingTests
             using (var server = Start(dir, Options()))
             using (var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10)))
             {
-                void Pump() => a.Poll(_ => { });
+                var heard = new List<ClientEvent.SoundPlayed>();
+                void Pump() => a.Poll(e => { if (e is ClientEvent.SoundPlayed { Sound: Sound.ChickRoost } s) heard.Add(s); });
                 var feet = a.StartPosition.ToBlockPos();
                 Assert.Eventually(() => a.World.HasChunk(feet.Chunk), Pump, "Chunk");
 
@@ -388,6 +398,7 @@ public static class FarmingTests
                 // Volles Nest: die Henne brütet; nach 5 Tagen auf dem Nest schlüpfen die Küken (Generation 1)
                 server.SetChickenForTest(hen, portions: 2, layInHours: 1000);
                 Assert.Eventually(() => server.NestProgress(nest) > 0, Pump, "Henne sitzt auf dem Nest und brütet", timeoutMs: 30000);
+                Assert.Eventually(() => heard.Any(h => (h.Position - nest.Center).Length < 2), Pump, "sie gurrt auf dem Nest", timeoutMs: 30000);
                 server.SetNestProgressForTest(nest, 4.9999);
                 Assert.Eventually(() => a.Entities.Values.Count(e => e.Kind == EntityKind.Chicken && e.ItemId == Chickens.Chick) == 3, Pump, "drei Küken geschlüpft");
                 Assert.True(server.ContainerSlotsForTest(nest).All(s => s.IsEmpty), "Nest leer");

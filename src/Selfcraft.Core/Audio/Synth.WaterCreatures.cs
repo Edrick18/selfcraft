@@ -7,9 +7,9 @@ public static partial class Synth
 {
     internal static SoundInfo WaterCreatureInfo(Sound s) => s switch
     {
-        Sound.CallFrog => new(5, 0.26f, 34),
-        Sound.CallDuck => new(4, 0.3f, 34),
-        _ => new(3, 0.32f, 20),
+        Sound.CallFrog => new(5, 34),
+        Sound.CallDuck => new(4, 34),
+        _ => new(3, 20),
     };
 
     private static float[]? AtTheWater(Sound sound, Random rng)

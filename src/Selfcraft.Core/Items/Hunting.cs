@@ -115,20 +115,21 @@ public static class Hunting
 
     public const double SpearMinDraw = 0.25, SpearFullDraw = 0.7, JavelinMinDraw = 0.2, JavelinFullDraw = 0.5;
 
+    /// <summary>Die Haltbarkeit folgt Vintage Story (einfacher Bogen 240, Langbogen 750), alles andere im selben Verhältnis dazwischen und darüber.</summary>
     public static readonly IReadOnlyList<Launcher> Launchers =
     [
-        new(ItemIds.SimpleBow, BowKind.Simple, Epoch.Stone, 1.0, 1.00, 1.00f, 100),
-        new(ItemIds.FlatBow, BowKind.Flat, Epoch.Stone, 1.2, 1.10, 1.20f, 160),
-        new(ItemIds.CopperBow, BowKind.Copper, Epoch.Copper, 1.0, 1.18, 1.25f, 220),
-        new(ItemIds.BoneBow, BowKind.Bone, Epoch.Copper, 1.3, 1.22, 1.45f, 260),
-        new(ItemIds.CompositeBow, BowKind.Composite, Epoch.Bronze, 1.1, 1.35, 1.55f, 350),
-        new(ItemIds.RiderBow, BowKind.Rider, Epoch.Bronze, 0.65, 1.18, 1.25f, 320),
-        new(ItemIds.LongBow, BowKind.Long, Epoch.Iron, 1.5, 1.45, 2.00f, 420),
-        new(ItemIds.Crossbow, BowKind.Crossbow, Epoch.Iron, 2.2, 1.60, 2.00f, 380, Magazine: 1),
-        new(ItemIds.WinchCrossbow, BowKind.Winch, Epoch.Mechanics, 4.0, 2.00, 3.00f, 520, Magazine: 1),
-        new(ItemIds.RepeatingCrossbow, BowKind.Repeating, Epoch.Mechanics, 3.0, 1.25, 1.25f, 480, Magazine: 5, Cooldown: 0.6),
-        new(ItemIds.CompoundBow, BowKind.Compound, Epoch.Industry, 0.6, 1.90, 2.20f, 900),
-        new(ItemIds.SteelCrossbow, BowKind.SteelCrossbow, Epoch.Industry, 2.5, 2.20, 2.80f, 1000, Magazine: 1),
+        new(ItemIds.SimpleBow, BowKind.Simple, Epoch.Stone, 1.0, 1.00, 1.00f, 240),
+        new(ItemIds.FlatBow, BowKind.Flat, Epoch.Stone, 1.2, 1.10, 1.20f, 290),
+        new(ItemIds.CopperBow, BowKind.Copper, Epoch.Copper, 1.0, 1.18, 1.25f, 400),
+        new(ItemIds.BoneBow, BowKind.Bone, Epoch.Copper, 1.3, 1.22, 1.45f, 470),
+        new(ItemIds.CompositeBow, BowKind.Composite, Epoch.Bronze, 1.1, 1.35, 1.55f, 630),
+        new(ItemIds.RiderBow, BowKind.Rider, Epoch.Bronze, 0.65, 1.18, 1.25f, 580),
+        new(ItemIds.LongBow, BowKind.Long, Epoch.Iron, 1.5, 1.45, 2.00f, 750),
+        new(ItemIds.Crossbow, BowKind.Crossbow, Epoch.Iron, 2.2, 1.60, 2.00f, 680, Magazine: 1),
+        new(ItemIds.WinchCrossbow, BowKind.Winch, Epoch.Mechanics, 4.0, 2.00, 3.00f, 940, Magazine: 1),
+        new(ItemIds.RepeatingCrossbow, BowKind.Repeating, Epoch.Mechanics, 3.0, 1.25, 1.25f, 860, Magazine: 5, Cooldown: 0.6),
+        new(ItemIds.CompoundBow, BowKind.Compound, Epoch.Industry, 0.6, 1.90, 2.20f, 1600),
+        new(ItemIds.SteelCrossbow, BowKind.SteelCrossbow, Epoch.Industry, 2.5, 2.20, 2.80f, 1800, Magazine: 1),
         // Strom und Moderne (Outfit): Die Harpune hängt an einer Leine, der Betäubungspfeil schläfert ein. Beide haben einen Akku
         new(ItemIds.AirHarpoon, BowKind.AirHarpoon, Epoch.Electric, 1.6, 1.00, 1.00f, Outfit.HarpoonCharge, Magazine: 1, Cooldown: 0.8, ShotCharge: Outfit.HarpoonShotCharge),
         new(ItemIds.DartRifle, BowKind.DartRifle, Epoch.Modern, 1.8, 1.00, 1.00f, Outfit.DartCharge, Magazine: 3, Cooldown: 0.8, ShotCharge: Outfit.DartShotCharge),

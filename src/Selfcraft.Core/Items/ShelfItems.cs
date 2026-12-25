@@ -18,13 +18,13 @@ public static class ShelfItems
         static Recipe R(int id, ushort output, int count, string shape, ToolKind tool, params (ushort Item, int Count)[] parts) =>
             new(id, new ItemStack(output, count), [.. parts.Select(p => p.Item)], tool) { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
-        const ushort planks = Items.Recipes.AnyPlanks, stick = ItemIds.Stick, cord = ItemIds.Cordage, glass = ItemIds.Glass, br = ItemIds.BronzePlate;
-        yield return R(2450, Shelves.Branch, 2, "###", ToolKind.None, (stick, 3), (planks, 2), (cord, 2));
-        yield return R(2451, Shelves.Board, 2, "T#/##", ToolKind.Chisel, (planks, 2), (planks, 2), (stick, 2)); // die Zapfen stemmt der Meißel
-        yield return R(2452, Shelves.ToolWall, 1, "#_#/###", ToolKind.None, (stick, 2), (stick, 2), (planks, 1), (planks, 1), (planks, 1));
-        yield return R(2453, Shelves.Cupboard, 1, "#T#/###", ToolKind.Chisel, (planks, 3), (planks, 3), (planks, 2), (ItemIds.IronPlate, 1), (planks, 2)); // Bänder und Schloss aus Eisen
-        yield return R(2454, Shelves.Showcase, 1, "###/###/#T#", ToolKind.Chisel, (glass, 1), (glass, 1), (glass, 1), (br, 1), (ItemIds.Linen, 1), (br, 1), (planks, 3), (planks, 3));
-        yield return R(2455, Shelves.Sign, 2, "##/_#", ToolKind.None, (planks, 1), (planks, 1), (stick, 1));
+        const ushort boards = Items.Recipes.AnyBoard, stick = ItemIds.Stick, cord = ItemIds.Cordage, glass = ItemIds.Glass;
+        yield return R(2450, Shelves.Branch, 2, "###", ToolKind.None, (stick, 4), (cord, 2), (stick, 3)); // geht ohne Säge
+        yield return R(2451, Shelves.Board, 2, "T#/##", ToolKind.Chisel, (boards, 4), (boards, 4), (stick, 2)); // die Zapfen stemmt der Meißel
+        yield return R(2452, Shelves.ToolWall, 1, "#_#/###", ToolKind.None, (stick, 3), (stick, 3), (boards, 1), (boards, 1), (boards, 1));
+        yield return R(2453, Shelves.Cupboard, 1, "#T#/###", ToolKind.Chisel, (boards, 3), (boards, 3), (boards, 3), (Nails.Of(Metal.Iron), 1), (boards, 3)); // Bänder aus Eisen
+        yield return R(2454, Shelves.Showcase, 1, "###/##_/#T#", ToolKind.Chisel, (glass, 1), (glass, 1), (glass, 1), (Nails.Of(Metal.Bronze), 1), (ItemIds.Linen, 1), (boards, 1), (boards, 1));
+        yield return R(2455, Shelves.Sign, 2, "##/_#", ToolKind.None, (boards, 2), (boards, 2), (stick, 2));
     }
 
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>

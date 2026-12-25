@@ -38,7 +38,7 @@ public partial class PlayerController
             && (e.Kind is Selfcraft.Core.Entities.EntityKind.Cart or Selfcraft.Core.Entities.EntityKind.Boat || Selfcraft.Core.Entities.Creatures.IsWagon(e.Kind) || Selfcraft.Core.Entities.Remains.Is(e.Kind) || AimingAtSleeper(out _))
         || Target is { } hit && _client.World.GetBlock(hit.Block) is var id
         && (id is BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe || BlockRegistry.Get(id).Interactable
-            || Input.IsPhysicalKeyPressed(Key.Shift) && SneakUse(id, _client.Inventory.SelectedStack.Id, hit.NormalY == 1));
+            || Input.IsPhysicalKeyPressed(Key.Shift) && SneakUse(id, _client.Inventory.SelectedStack.Id, FaceOf(hit)));
 
     private ushort FirstAmmo(Hunting.Launcher launcher)
     {

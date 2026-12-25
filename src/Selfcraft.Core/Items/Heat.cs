@@ -142,11 +142,15 @@ public static class Heat
         ItemIds.Coal => 1200,
         ItemIds.Coke => 1340,
         ItemIds.Lignite => 1100,
-        ItemIds.Anthracite => 1345, // vorläufig (Claude), Vintage Story: 1200
+        ItemIds.Anthracite => 1345, // Vintage Story 1200; damit käme der Hochofen nicht auf seine Hitze, und mit Anthrazit wurde wirklich Eisen erblasen
         _ when Trees.IsLog(fuel) => 800, // jede Baumart
+        _ when LaidLogs.IsPeeled(fuel) => 800,
+        ItemIds.PeatPiece => Peat.BurnTemperature,
         ItemIds.Firewood or ItemIds.Stick => 700,
-        _ when Trees.IsPlanks(fuel) => 600, // jede Holzart
+        _ when Boards.Is(fuel) => 700,
+        _ when Trees.IsPlanks(fuel) => 700, // jede Holzart
         ItemIds.DryGrass or ItemIds.PlantFiber => 600,
+        ItemIds.Resin => 900, // Vintage Story 1.22.7
         _ => 0,
     };
 

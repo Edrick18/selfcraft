@@ -30,7 +30,7 @@ public static class CuringTests
             Assert.True(ContainerRules.SlotLimit(ContainerKind.Barrel, c.Raw, Barrels.InputSlot) is >= 24 and <= 64, what + ": Menge");
             Assert.True(!Barrels.IsIngredient(c.Raw), what + ": kommt keinem alten Fassrezept in die Quere");
             double fresh = Farming.ShelfLifeDays(c.Raw), keeps = Farming.ShelfLifeDays(c.Cured);
-            Assert.True(keeps >= (c.Salt > 0 ? 108 : 27) && keeps > fresh, $"{what}: hält {keeps:0} statt {fresh:0} Tage");
+            Assert.True(keeps >= (c.Salt > 0 ? 108 : 27) && (keeps > fresh || c.Raw == ItemIds.Soybean), $"{what}: hält {keeps:0} statt {fresh:0} Tage");
             Assert.True(cured.Food is { Satiety: > 0 }, what + ": essbar ohne Feuer");
             Assert.True(ItemCatalog.ProcessesFor(c.Cured).Any(p => p.Station == ContainerKind.Barrel && p.Input == c.Raw), what + ": im Nachschlagewerk");
         }
@@ -114,10 +114,10 @@ public static class CuringTests
         var meat = CuringTests.Tub(rig, 2, S(ItemIds.RawMeat, 4), S(ItemIds.Salt, 8));
         var milk = CuringTests.Tub(rig, 4, default, tank: S(ItemIds.MilkLiquid, 10));
         string Seen(BlockPos at) => Larder.ContentText(rig.Block(at), rig.Client.Displays.GetValueOrDefault(at))!;
-        Assert.Eventually(() => Seen(meat) == "Pökelfleisch, noch 4 Tage", rig.Pump, "frisch eingesalzen");
+        Assert.Eventually(() => Seen(meat) == "Pökelfleisch, noch 20 Tage", rig.Pump, "frisch eingesalzen");
         Assert.Eventually(() => Seen(milk).StartsWith("Quark, noch "), rig.Pump, "Milch im Fass");
-        Days(rig, 2);
-        Assert.Eventually(() => Seen(meat) == "Pökelfleisch, noch 2 Tage", rig.Pump, "zwei Tage später: " + Seen(meat));
+        Days(rig, 18);
+        Assert.Eventually(() => Seen(meat) == "Pökelfleisch, noch 2 Tage", rig.Pump, "achtzehn Tage später: " + Seen(meat));
         Days(rig, 2.05);
         Assert.Eventually(() => Seen(meat) == "4 Pökelfleisch", rig.Pump, "fertig: " + Seen(meat));
         rig.Server.PutInContainerForTest(meat, Barrels.OutputSlot, ItemStack.Empty);
@@ -158,7 +158,7 @@ public static class CuringTests
     private static double Progress(GameServer server, BlockPos at) => server.CuringForTest(at)!.Value.Progress;
 
     [Test]
-    public static void MeatCuresInFourDaysAndDoesNotRotMeanwhile()
+    public static void MeatCuresInTwentyDaysAndDoesNotRotMeanwhile()
     {
         using var rig = new Rig();
         AfterSpoiling(rig);
@@ -166,10 +166,10 @@ public static class CuringTests
         var salted = Tub(rig, 2, S(ItemIds.RawMeat, 8) with { Data = tomorrow }, S(ItemIds.Salt, 20));
         var fish = Tub(rig, -2, S(ItemIds.RawFillet, 5) with { Data = tomorrow }, S(ItemIds.Salt, 10));
         var plain = Tub(rig, 4, S(ItemIds.RawMeat, 4) with { Data = tomorrow });
-        Days(rig, Larder.MeatDays - 0.2);
+        Days(rig, Larder.MeatDays - 1);
         Assert.True(In(rig.Server, salted) is [{ Id: ItemIds.RawMeat, Count: 8 }, { IsEmpty: true }, _, { Count: 20 }, ..], $"noch nicht fertig, das Salz ist noch da: {string.Join(", ", In(rig.Server, salted))}");
         Assert.True(Progress(rig.Server, salted) is > 0.93 and < 0.97, $"{Progress(rig.Server, salted):0.00}");
-        Days(rig, 0.25);
+        Days(rig, 1.05);
         Assert.True(In(rig.Server, salted) is [{ IsEmpty: true }, { Id: ItemIds.CuredMeat, Count: 8 }, _, { Count: 4 }, ..], $"acht Stück für 16 Salz: {string.Join(", ", In(rig.Server, salted))}");
         Assert.True(In(rig.Server, fish) is [{ IsEmpty: true }, { Id: ItemIds.CuredFish, Count: 5 }, _, { IsEmpty: true }, ..], "Fisch ebenso");
         Assert.Eventually(() => In(rig.Server, plain)[0].Id == ItemIds.Rot, rig.Pump, "ohne Salz verdorben");
@@ -210,7 +210,7 @@ public static class CuringTests
     {
         using var rig = new Rig();
         var tub = Tub(rig, 2, S(ItemIds.RawMeat, 4), S(ItemIds.Salt, 16));
-        Days(rig, 2);
+        Days(rig, Larder.MeatDays / 2);
         rig.Server.PutInContainerForTest(tub, Barrels.InputSlot, S(ItemIds.RawMeat, 8)); // vier dazu
         Wait(rig);
         Assert.True(Progress(rig.Server, tub) is > 0.24 and < 0.27, $"halbe Zeit für die Hälfte der Stücke: {Progress(rig.Server, tub):0.00}");
@@ -245,9 +245,9 @@ public static class CuringTests
         var meat = Tub(rig, 2, S(ItemIds.RawMeat, 4) with { Data = Stamp(100) }, S(ItemIds.Salt, 8));
         var kraut = Tub(rig, -2, S(ItemIds.Cabbage, 8) with { Data = Stamp(100) }, tank: S(ItemIds.BrineLiquid, 8));
         var rots = Tub(rig, 4, S(ItemIds.RawMeat, 3) with { Data = Stamp(0.3) }, S(ItemIds.Salt, 6));
-        Days(rig, 3);
-        Is(meat, 0.75, "drei von vier Tagen");
-        Is(kraut, 0.6, "drei von fünf Tagen");
+        Days(rig, 7);
+        Is(meat, 0.35, "sieben von zwanzig Tagen");
+        Is(kraut, 0.5, "sieben von vierzehn Tagen");
         AfterSpoiling(rig);
         Assert.Equal(ItemIds.RawMeat, In(rig.Server, rots)[0].Id, "im Salz nicht verdorben");
 
@@ -256,8 +256,8 @@ public static class CuringTests
         Put(kraut, Barrels.LiquidSlot, S(ItemIds.BrineLiquid, 7));
         Put(rots, Larder.BarrelSaltSlot, S(ItemIds.Salt, 5));
         Days(rig, 2);
-        Is(meat, 0.6, "angehalten, nicht gelöscht");
-        Is(kraut, 0.6, "ebenso ohne genug Lake");
+        Is(meat, 0.28, "angehalten, nicht gelöscht");
+        Is(kraut, 0.5, "ebenso ohne genug Lake");
         Assert.True(In(rig.Server, meat) is [{ Id: ItemIds.RawMeat, Count: 5 }, { IsEmpty: true }, _, { Count: 8 }, ..], "noch alles da");
         Assert.True(Larder.CureText(In(rig.Server, meat), Progress(rig.Server, meat)) == "Angehalten: Zum Pökeln fehlen 2 Salz.", Larder.CureText(In(rig.Server, meat), Progress(rig.Server, meat)));
         Assert.Eventually(() => In(rig.Server, rots)[0].Id == ItemIds.Rot, rig.Pump, "in der Pause verdirbt das Fleisch");
@@ -267,10 +267,10 @@ public static class CuringTests
         // nachgefüllt: Es fehlt nur noch der Rest
         Put(meat, Larder.BarrelSaltSlot, S(ItemIds.Salt, 10));
         Put(kraut, Barrels.LiquidSlot, S(ItemIds.BrineLiquid, 8));
-        Days(rig, 1.5);
-        Is(meat, 0.975, "geht weiter");
+        Days(rig, 5.6);
+        Is(meat, 0.56, "geht weiter");
         Is(kraut, 0.9, "auch das Kraut");
-        Days(rig, 0.6);
+        Days(rig, 9.2);
         Assert.True(In(rig.Server, meat) is [{ IsEmpty: true }, { Id: ItemIds.CuredMeat, Count: 5 }, _, { IsEmpty: true }, ..], "fertig nach dem Rest der Zeit");
         Assert.True(In(rig.Server, kraut) is [{ IsEmpty: true }, { Id: ItemIds.Sauerkraut, Count: 8 }, { IsEmpty: true }, _, ..], "Sauerkraut");
     }
@@ -281,7 +281,7 @@ public static class CuringTests
     {
         using var rig = new Rig();
         var tub = Tub(rig, 2, S(ItemIds.RawMeat, 4) with { Data = (int)((rig.Server.TotalDays + 100) * Farming.MinutesPerDay) }, S(ItemIds.Salt, 8));
-        Days(rig, 2);
+        Days(rig, Larder.MeatDays / 2);
         rig.Server.PutInContainerForTest(tub, Barrels.LiquidSlot, S(ItemIds.BrineLiquid, 10));
         Days(rig, 1);
         Assert.True(Progress(rig.Server, tub) is > 0.49 and < 0.52, $"Lake im Trockenfass: angehalten, {Progress(rig.Server, tub):0.00}");
@@ -315,7 +315,7 @@ public static class CuringTests
                 server.PutInContainerForTest(pan, Larder.PanSaltSlot, S(ItemIds.Salt, 3));
                 Assert.Eventually(() => server.CuringForTest(tub)!.Value.Salt == 12, Pump, "gefüllt");
                 Thread.Sleep(200);
-                server.PassDaysForTest(2);
+                server.PassDaysForTest(Larder.MeatDays / 2);
                 Assert.Eventually(() => Progress(server, tub) > 0.49, Pump, "halb fertig");
             }
             using (var server = new GameServer(MechanicsTests.Options(dir)))

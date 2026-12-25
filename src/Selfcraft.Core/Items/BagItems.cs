@@ -33,16 +33,18 @@ public static class BagItems
             new(id, new ItemStack(output, count), [.. parts.Select(p => p.Item)]) { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
         yield return R(3400, ItemIds.Basket, 1, "# #/###", (ItemIds.ReedStalk, 2), (ItemIds.ReedStalk, 2), (ItemIds.ReedStalk, 2), (ItemIds.ReedStalk, 2), (ItemIds.ReedStalk, 2));
-        // ohne Schilf in der Nähe: gedrehtes Gras um zwei Stöcke
-        yield return R(3401, ItemIds.Basket, 1, "# #/###", (ItemIds.Stick, 1), (ItemIds.Stick, 1), (ItemIds.DryGrass, 4), (ItemIds.DryGrass, 4), (ItemIds.DryGrass, 4));
-        yield return R(3402, ItemIds.HidePouch, 1, " # /# #/ # ", (ItemIds.Cordage, 1), (ItemIds.Hide, 1), (ItemIds.Hide, 1), (ItemIds.Hide, 1));
-        yield return R(3403, ItemIds.LinenBag, 1, "# #/# #/ # ", (ItemIds.Cordage, 1), (ItemIds.Cordage, 1), (ItemIds.Linen, 1), (ItemIds.Linen, 1), (ItemIds.Linen, 2));
-        yield return R(3404, ItemIds.Backpack, 1, "###/# #/###", (ItemIds.Cordage, 1), (ItemIds.Leather, 1), (ItemIds.Cordage, 1), (ItemIds.Leather, 1), (ItemIds.Leather, 1),
+        // 3401 bleibt frei: Einen Korb aus Gras gibt es nicht mehr, loses Heu hält ihn nicht zusammen
+        // Fellbeutel: drei Felle in einem geflochtenen Gestell aus 15 Halmen, die auch den Riemen geben
+        yield return R(3402, ItemIds.HidePouch, 1, "# #/###/###", (ItemIds.ReedStalk, 2), (ItemIds.ReedStalk, 2), (ItemIds.ReedStalk, 2), (ItemIds.Hide, 3), (ItemIds.ReedStalk, 2),
+            (ItemIds.ReedStalk, 2), (ItemIds.ReedStalk, 3), (ItemIds.ReedStalk, 2));
+        yield return R(3403, ItemIds.LinenBag, 1, "##", (ItemIds.Linen, 1), (ItemIds.Cordage, 1));
+        yield return R(3404, ItemIds.Backpack, 1, "###/# #/###", (ItemIds.Cordage, 1), (ItemIds.Leather, 1), (ItemIds.Cordage, 1), (ItemIds.Leather, 2), (ItemIds.Leather, 2),
             (ItemIds.Leather, 1), (ItemIds.Leather, 1), (ItemIds.Leather, 1));
         yield return R(3405, ItemIds.SturdyBackpack, 1, "###/###/###", (ItemIds.Leather, 1), (ItemIds.Linen, 2), (ItemIds.Leather, 1), (ItemIds.Leather, 1), (ItemIds.Backpack, 1),
             (ItemIds.Leather, 1), (Metals.Ingot(Metal.Bronze), 1), (ItemIds.Leather, 2), (Metals.Ingot(Metal.Bronze), 1));
-        yield return R(3406, ItemIds.OreBag, 1, "# #/###/ # ", (ItemIds.Cordage, 1), (ItemIds.Cordage, 1), (ItemIds.Leather, 1), (ItemIds.CopperPlate, 1), (ItemIds.Leather, 1), (ItemIds.Leather, 2));
-        yield return R(3407, ItemIds.Quiver, 1, "## /## / # ", (ItemIds.Cordage, 1), (ItemIds.Hide, 1), (ItemIds.Stick, 1), (ItemIds.Hide, 1), (ItemIds.DryGrass, 2));
+        // Erztasche: eine Leinentasche, mit Bronzeblech verstärkt
+        yield return R(3406, ItemIds.OreBag, 1, "###", (ItemIds.BronzePlate, 1), (ItemIds.LinenBag, 1), (ItemIds.BronzePlate, 1));
+        yield return R(3407, ItemIds.Quiver, 1, "##/##", (ItemIds.Cordage, 1), (ItemIds.Hide, 2), (ItemIds.Stick, 1), (ItemIds.Hide, 2));
         yield return R(3408, ItemIds.ToolBelt, 1, "###/# #", (ItemIds.Leather, 1), (ItemIds.CopperPlate, 1), (ItemIds.Leather, 1), (ItemIds.Leather, 1), (ItemIds.Leather, 1));
         yield return R(3409, ItemIds.HerbBag, 1, " # /# #/ # ", (ItemIds.Cordage, 1), (ItemIds.Linen, 1), (ItemIds.Linen, 1), (ItemIds.Leather, 1));
         yield return R(3410, ItemIds.PackFrame, 1, "###/###/# #", (ItemIds.SteelTube, 1), (ItemIds.Leather, 1), (ItemIds.SteelTube, 1), (ItemIds.SteelTube, 1), (ItemIds.Linen, 4),
@@ -64,7 +66,7 @@ public static class BagItems
     /// <summary>Wozu man es braucht (<see cref="ItemCatalog.OtherUses"/>), null für alles andere.</summary>
     public static string? Use(ushort id) => id switch
     {
-        ItemIds.ReedStalk => "Aus zehn Halmen flicht man einen Handkorb",
+        ItemIds.ReedStalk => $"Aus zehn Halmen flicht man einen Handkorb, aus {StuffItems.ReedPerRope} dreht man ein Seil",
         ItemIds.SyntheticFiber => "Leicht und reißfest: der Stoff für den Kunstfaserrucksack",
         _ => Bags.Of(id) is { } b ? UseOf(b) : null,
     };

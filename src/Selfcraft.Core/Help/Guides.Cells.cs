@@ -57,7 +57,7 @@ public static partial class Lexicon
                     "„Vorrat halten“ sorgt dafür, dass immer mindestens so viele im Lager liegen."),
                 LexiconPart.Heading("Was er selbst erledigt"),
                 LexiconPart.List(
-                    "Zwischenschritte: Für eine Truhe macht er aus Stämmen erst Bretter.",
+                    "Zwischenschritte: Für eine Truhe sägt er aus Stämmen erst Bretter, wenn eine Säge im Lager liegt.",
                     "Werkzeuge, die ein Rezept braucht, nimmt er aus dem Lager und nutzt sie ab: das einfachste zuerst, davon das am meisten abgenutzte.",
                     "Mehrere Fertiger am selben Lager teilen sich die Schritte. Die Liste arbeiten sie von oben nach unten ab, was gerade geht, zuerst."),
                 LexiconPart.Heading("Was er nicht macht"),

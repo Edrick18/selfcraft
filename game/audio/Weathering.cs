@@ -9,7 +9,7 @@ using Selfcraft.Game.World;
 
 namespace Selfcraft.Game.Audio;
 
-/// <summary>Was rundum klingt: Regen, Wind, Unterwasser, Donner mit Verspätung und Tropfen in Höhlen.</summary>
+/// <summary>Was rundum klingt: Regen, Wind, Unterwasser, Donner mit Verspätung und Tropfen in Höhlen. Was davon ins Haus dringt, macht <see cref="Hearing"/>.</summary>
 public partial class Weathering : Node
 {
     private readonly SoundPlayer _player;
@@ -17,31 +17,48 @@ public partial class Weathering : Node
     private readonly WeatherRenderer _weather;
     private readonly Random _rng = new();
     private readonly List<(double In, float Distance)> _thunder = new();
-    private double _timer, _drip = 4;
+    private readonly ThunderPace _pace = new();
+    private double _now, _timer, _drip = 4;
 
     public Weathering(SoundPlayer player, GameClient client, WeatherRenderer weather)
     {
         _player = player;
         _client = client;
         _weather = weather;
-        _weather.Struck += distance => _thunder.Add((distance / 340.0, distance)); // der Donner braucht länger als der Blitz
+        _weather.Struck += Strike;
     }
+
+    /// <summary>In dieser Entfernung hat es geblitzt; der Donner braucht länger als der Blitz.</summary>
+    public void Strike(float distance) => _thunder.Add((distance / 340.0, distance));
 
     public required Func<Vec3d> Listener { get; init; }
     public required Func<bool> Underwater { get; init; }
 
-    /// <summary>Wie viel von draußen gerade zu hören ist, 0 bis 1 (<see cref="NatureNoise.Outside"/>); unter Wasser nichts.</summary>
-    public float Outside { get; private set; } = 1;
-
     public override void _Process(double delta)
     {
+        _now += delta;
         for (int i = _thunder.Count - 1; i >= 0; i--)
         {
             var (left, distance) = _thunder[i];
             if (left > delta) { _thunder[i] = (left - delta, distance); continue; }
             _thunder.RemoveAt(i);
-            float loud = Math.Clamp(1.25f - distance / 220f, 0.3f, 1f);
-            _player.PlayOwn(Sound.Thunder, _weather.Sheltered ? loud * 0.6f : loud, distance > 110 ? 0.85f : 1);
+            var (sounds, cuts) = _pace.Arrives(_now, distance);
+            if (!sounds) continue; // nur Wetterleuchten
+            if (cuts)
+            {
+                _player.FadeOwn(Sound.Thunder, ThunderPace.Cut);
+                _player.FadeOwn(Sound.ThunderFar, ThunderPace.Cut);
+            }
+            var (clap, roll) = StormNoise.Thunder(distance);
+            if (StormNoise.Tear(distance) is { Hiss: > 0 } tear)
+            {
+                _player.PlayOwn(Sound.PanHiss, tear.Hiss, StormNoise.TearHissPitch, outdoors: true);
+                _player.PlayOwn(Sound.QuenchCrack, tear.Crack, StormNoise.TearCrackPitch, outdoors: true);
+            }
+            double lasts = 0;
+            if (clap > 0) lasts = _player.PlayOwn(Sound.Thunder, clap);
+            if (roll > 0) lasts = Math.Max(lasts, _player.PlayOwn(Sound.ThunderFar, roll));
+            if (lasts > 0) _pace.Rolls(_now, lasts, _rng.NextDouble());
         }
 
         _timer -= delta;
@@ -51,22 +68,19 @@ public partial class Weathering : Node
         var head = (Listener() + new Vec3d(0, 1.6, 0)).ToBlockPos();
         int sky = _client.World.IsLoaded(head.X, head.Y, head.Z) ? LightRegion.At(_client.World, head.X, head.Y, head.Z).Sky : 15;
         bool under = Underwater(), roofed = _weather.Sheltered;
-        _player.Muffled = under;
         _player.SetBed(Sound.LoopUnder, under ? 1 : 0);
 
-        // Regen: draußen rauscht er, im Wald tropft er aufs Laub, im Haus trommelt er aufs Dach, tief in der Höhle hört man ihn nicht
-        var (roof, leaves) = NatureNoise.Over(_client.World, head, roofed);
-        Outside = under ? 0 : NatureNoise.Outside(roof, leaves, sky);
-        var (open, drumming, canopy) = NatureNoise.Rain(under ? 0 : _weather.Precipitation * (1 - _weather.SnowShare), roof, leaves, sky);
-        _player.SetBed(Sound.LoopRain, open);
+        // Regen: draußen rauscht er, im Wald tropft er aufs Laub, im Haus trommelt er aufs Dach
+        var (roof, leaves, thick) = NatureNoise.Over(_client.World, head, roofed);
+        float rain = under ? 0 : _weather.Precipitation * (1 - _weather.SnowShare);
+        var (open, drumming, canopy) = NatureNoise.Rain(rain, roof, leaves, thick);
+        _player.SetBed(Sound.LoopRain, open, rain);
         _player.SetBed(Sound.LoopRoof, drumming);
         _player.SetBed(Sound.LoopCanopy, canopy);
 
-        // Wind: leise im Freien, kräftiger auf Höhen und bei Sturm; je weniger Himmel, desto stiller
-        float height = (float)Math.Clamp((head.Y - WorldConstants.SeaLevel) / 60.0, 0, 1);
-        float wind = 0.15f + 0.4f * height + 0.45f * Math.Max(0, _weather.Overcast - 0.3f);
-        wind *= Math.Clamp((sky - 7) / 7f, 0, 1) * (roofed ? 0.6f : 1);
-        _player.SetBed(Sound.LoopWind, under ? 0 : wind);
+        // Wind: so stark, wie er weht, mit seinen Böen; bei Flaute still, auf Höhen kräftiger
+        double wind = _client.Wind.Strength;
+        _player.SetBed(Sound.LoopWind, under ? 0 : NatureNoise.WindLoud(wind, (head.Y - WorldConstants.SeaLevel) / 60.0), (float)(wind / Winds.Most));
 
         // Höhle: ab und zu tropft es irgendwo
         if (sky > 0 || head.Y >= WorldConstants.SeaLevel - 4 || under) return;

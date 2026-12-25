@@ -163,7 +163,7 @@ public sealed partial class MenuScene : Node3D
         {
             if (!IsInstanceValid(audio)) return;
             audio.SetBed(Sound.LoopWind, 0.35f);
-            audio.SetLoops([.. _camp.Fires.Take(1).Select(f => (Sound.LoopFire, f.Center, 0.8f))]);
+            audio.SetLoops([.. _camp.Fires.Take(1).Select(f => (Sound.LoopFire, f.Center, 0.8f, 1f))]);
         };
     }
 

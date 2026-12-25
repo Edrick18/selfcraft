@@ -217,14 +217,14 @@ public static class Stainless
             if (!tank.IsEmpty && tank.Id != carried) return null;
             int pour = System.Math.Min(Barrels.LitersIn(bucket), TankLiters - tank.Count);
             if (pour <= 0) return null;
-            slots[TankSlot] = Honey.With(new ItemStack(carried, tank.Count + pour), Honey.Poured(tank, bucket));
-            var rest = Barrels.Bucket(carried, Barrels.LitersIn(bucket) - pour);
+            slots[TankSlot] = Barrels.Filled(tank, bucket, pour);
+            var rest = Barrels.Left(bucket, Barrels.LitersIn(bucket) - pour);
             return Barrels.LitersIn(rest) > 0 ? rest with { Extra = bucket.Extra } : rest; // ein Rest Meerwasser bleibt Meerwasser
         }
         if (bucket.Id != ItemIds.Bucket || tank.IsEmpty) return null;
         int take = System.Math.Min(Barrels.BucketLiters, tank.Count);
         slots[TankSlot] = tank.Count > take ? tank.WithCount(tank.Count - take) : ItemStack.Empty;
-        return Honey.With(Barrels.Bucket(tank.Id, take), Honey.SortOf(tank));
+        return Honey.With(Barrels.Drawn(tank, take), Honey.SortOf(tank));
     }
 
     /// <summary>Was darin ist: „230 l Milch“ oder „leer“.</summary>

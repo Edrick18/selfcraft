@@ -21,6 +21,9 @@ public partial class SkyController
     /// <summary>So weit (Blöcke) reicht das Fernland, 0 ohne.</summary>
     public int FarSight { get; set; }
 
+    /// <summary>So viel vom Dunst liegt bei klarem Wetter vor Land in mittlerer Entfernung (1: so viel wie ohne Fernland). Wirkt nur mit Fernland.</summary>
+    public static float AirShare { get; set; } = 0.5f;
+
     /// <summary>So weit (Blöcke) sieht man gerade: mit Fernland bis an dessen Rand, bei Regen und Schnee weniger.</summary>
     public float SightEnd { get; private set; }
 

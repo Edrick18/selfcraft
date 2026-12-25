@@ -141,7 +141,7 @@ public static class ArmorStandTests
     }
 
     [Test]
-    public static void ScaleLamellarAndBrigandineNeedNoChainButPlateDoes()
+    public static void PlateAndScaleNeedTheChainLamellarAndBrigandineDoNot()
     {
         for (int s = 0; s < ArmorParts.BodySpots; s++)
         {
@@ -150,7 +150,7 @@ public static class ArmorStandTests
             {
                 var slots = Enumerable.Repeat(ItemStack.Empty, ArmorParts.StandSlots).ToArray();
                 var outer = Part(spot, form);
-                var expected = form == ArmorForm.Plate && !ArmorParts.PlateOnPadding(spot) ? ArmorFit.NeedsChain : ArmorFit.NeedsPadding;
+                var expected = form is ArmorForm.Plate or ArmorForm.Scale && spot is not (ArmorSpot.Shoulders or ArmorSpot.Knees) ? ArmorFit.NeedsChain : ArmorFit.NeedsPadding;
                 Assert.Equal(expected, ArmorParts.CanPlace(slots, outer.Id), $"{ArmorParts.PartName(spot, form)} auf nichts");
                 Put(slots, Part(spot, ArmorForm.Padding, ArmorStuff.Linen));
                 Assert.Equal(expected == ArmorFit.NeedsChain ? ArmorFit.NeedsChain : ArmorFit.Ok, ArmorParts.CanPlace(slots, outer.Id),
@@ -190,8 +190,8 @@ public static class ArmorStandTests
         var cost = ArmorParts.RepairCost(parts);
         var expected = new Dictionary<ushort, int>
         {
-            [ItemIds.Linen] = 1, [ItemIds.Hide] = 1, [ArmorParts.ChainRings(Metal.Iron)] = 1, [ArmorParts.Platelets(Metal.Iron)] = 3,
-            [Forging.Plate(Metal.Iron)] = 3,
+            [ItemIds.Linen] = 1, [ItemIds.Hide] = 1, [ArmorParts.ChainRings(Metal.Iron)] = 1, [ArmorParts.Platelets(Metal.Iron)] = 2,
+            [Forging.Plate(Metal.Iron)] = 4, // auch die Brigantine
         };
         Assert.True(cost.Count == expected.Count && expected.All(e => cost.GetValueOrDefault(e.Key) == e.Value),
             "Material: " + string.Join(", ", cost.Select(c => $"{c.Value} × {ItemRegistry.Get(c.Key).Name}")));
@@ -226,7 +226,7 @@ public static class ArmorStandTests
             ItemStack[] Stand() => server.ContainerSlotsForTest(spot);
 
             var pad = Part(ArmorSpot.Helm, ArmorForm.Padding, ArmorStuff.Linen);
-            var scale = Part(ArmorSpot.Helm, ArmorForm.Scale);
+            var coat = Part(ArmorSpot.Helm, ArmorForm.Brigandine); // hält ohne Kette
             var visor = Part(ArmorSpot.Visor, ArmorForm.Visor);
             var crest = Part(ArmorSpot.Crest, ArmorForm.Crest, ArmorStuff.Fur);
             void Refused(ItemStack part, string reason)
@@ -246,7 +246,7 @@ public static class ArmorStandTests
             Refused(visor, "Darunter fehlt: ein Helm.");
             Refused(crest, "Darunter fehlt: ein Helm.");
             Attached(pad);
-            Attached(scale);
+            Attached(coat);
             Attached(visor);
             Attached(crest);
             Refused(visor, "Dort steckt schon: Visier aus Eisen.");
@@ -256,20 +256,20 @@ public static class ArmorStandTests
             a.Open(spot);
             foreach (int button in new[] { 0, 1, 2 })
             {
-                a.Client.ClickSlot(SlotArea.Container, SlotOf(scale), button);
+                a.Client.ClickSlot(SlotArea.Container, SlotOf(coat), button);
                 a.Expect("Erst abnehmen: Visier aus Eisen.");
             }
-            Assert.True(a.Client.Cursor.IsEmpty && Stand()[SlotOf(scale)] == scale && a.Client.Inventory.CountOf(scale.Id) == 0, "Helm bleibt");
+            Assert.True(a.Client.Cursor.IsEmpty && Stand()[SlotOf(coat)] == coat && a.Client.Inventory.CountOf(coat.Id) == 0, "Helm bleibt");
             a.Client.ClickSlot(SlotArea.Container, SlotOf(visor), 2);
             a.Until(() => a.Client.Inventory.CountOf(visor.Id) == 1 && Stand()[SlotOf(visor)].IsEmpty, "Visier geht");
-            a.Client.ClickSlot(SlotArea.Container, SlotOf(scale), 0);
+            a.Client.ClickSlot(SlotArea.Container, SlotOf(coat), 0);
             a.Expect("Erst abnehmen: Helmzier aus Fell.");
             a.Client.ClickSlot(SlotArea.Container, SlotOf(crest), 0);
             a.Until(() => a.Client.Cursor == crest && Stand()[SlotOf(crest)].IsEmpty, "Zier am Mauszeiger");
             a.Client.ClickSlot(SlotArea.Container, SlotOf(crest), 0);
             a.Until(() => a.Client.Cursor.IsEmpty && Stand()[SlotOf(crest)] == crest, "Zier wieder dran");
 
-            // tauschen: eine Platte braucht die Kette, auch wenn an der Stelle schon Schuppen ohne Kette sitzen
+            // tauschen: eine Platte braucht die Kette, auch wenn an der Stelle schon eine Brigantine ohne Kette sitzt
             a.Client.ClickSlot(SlotArea.Container, SlotOf(crest), 2);
             var plate = Part(ArmorSpot.Helm, ArmorForm.Plate);
             var lamellar = Part(ArmorSpot.Helm, ArmorForm.Lamellar);
@@ -279,14 +279,14 @@ public static class ArmorStandTests
             a.Until(() => a.Client.Cursor == plate, "Helm am Mauszeiger");
             a.Client.ClickSlot(SlotArea.Container, SlotOf(plate), 0);
             a.Settle();
-            Assert.True(a.Client.Cursor == plate && Stand()[SlotOf(scale)] == scale, "nicht getauscht");
+            Assert.True(a.Client.Cursor == plate && Stand()[SlotOf(coat)] == coat, "nicht getauscht");
             a.Client.ClickSlot(SlotArea.Inventory, 5, 0);
             a.Client.ClickSlot(SlotArea.Inventory, 6, 0);
             a.Until(() => a.Client.Cursor == lamellar, "Lamellenhelm am Mauszeiger");
             a.Client.ClickSlot(SlotArea.Container, SlotOf(lamellar), 0);
-            a.Until(() => a.Client.Cursor == scale && Stand()[SlotOf(lamellar)] == lamellar, "Lamellen gegen Schuppen getauscht");
+            a.Until(() => a.Client.Cursor == coat && Stand()[SlotOf(lamellar)] == lamellar, "Lamellen gegen Brigantine getauscht");
             a.Client.ClickSlot(SlotArea.Inventory, 6, 0);
-            a.Until(() => a.Client.Cursor.IsEmpty, "Schuppenhelm abgelegt");
+            a.Until(() => a.Client.Cursor.IsEmpty, "alter Helm abgelegt");
 
             // verbinden nimmt Visier und Zier mit, zerlegen steckt sie zurück
             var crestAt = a.Client.Inventory.Snapshot().ToList().IndexOf(crest);
@@ -462,7 +462,7 @@ public static class ArmorStandTests
             a.PlaceStand(spot, yaw: 0);
             Assert.Equal(ArmorStands.Make(2, false), a.Client.World.GetBlock(spot), "unten");
             Assert.Equal(ArmorStands.Make(2, true), a.Client.World.GetBlock(top), "oben");
-            Assert.True(a.Client.Inventory[0].IsEmpty, "aus der Hand genommen");
+            a.Until(() => a.Client.Inventory[0].IsEmpty, "aus der Hand genommen"); // die Meldung zum Fach darf nach der zum Block kommen
 
             // oben abbauen: beide weg, ein Ständer und das Teil fallen
             var cap = Part(ArmorSpot.Helm, ArmorForm.Padding, ArmorStuff.Linen);

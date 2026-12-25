@@ -30,11 +30,11 @@ public static class Sandwiches
     /// <summary>Was fertig gegessen werden kann, darf aufs Brot. Die Reihenfolge steckt in Spielständen: nur anhängen, höchstens 63.</summary>
     private static readonly Topping[] List =
     [
-        new(ItemIds.CookedMeat, "Braten", 300, FoodGroup.Protein),
-        new(ItemIds.CookedPoultry, "Geflügel", 250, FoodGroup.Protein),
+        new(ItemIds.CookedMeat, "Braten", 280, FoodGroup.Protein),
+        new(ItemIds.CookedPoultry, "Geflügel", 200, FoodGroup.Protein),
         new(ItemIds.Cheese, "Käse", Dairy.CheeseSatiety, FoodGroup.Dairy),
         new(ItemIds.Quark, "Quark", Dairy.QuarkSatiety, FoodGroup.Dairy),
-        new(ItemIds.CookedEgg, "Spiegelei", 170, FoodGroup.Protein),
+        new(ItemIds.CookedEgg, "Spiegelei", 160, FoodGroup.Protein),
         new(ItemIds.Tallow, "Schmalz", 200, FoodGroup.Protein),
         new(ItemIds.Carrot, "Möhre", 150, FoodGroup.Vegetable),
         new(ItemIds.Onion, "Zwiebel", 150, FoodGroup.Vegetable),

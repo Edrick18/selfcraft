@@ -39,6 +39,7 @@ public static partial class Lexicon
             ToolKind.Hammer => "Hammer",
             ToolKind.Knife => "Messer",
             ToolKind.Scythe => "Sense",
+            ToolKind.Saw => "Handsäge",
             _ => null,
         },
     };

@@ -22,7 +22,7 @@ public enum TreeRoom : byte
 /// </summary>
 public sealed record TreeSite(Func<int, int, int> Ground, Func<int, int, int, TreeRoom> Room, Func<int, int, bool> Rootable);
 
-/// <summary>Aus dem Eichensetzling wird ein Baum wie im Wald, nur dass er sich nach dem richtet, was der Spieler daneben gebaut hat.</summary>
+/// <summary>Aus dem Setzling wird ein Baum seiner Art wie im Wald, nur dass er sich nach dem richtet, was der Spieler daneben gebaut hat.</summary>
 public static partial class Trees
 {
     /// <summary>Wuchs eines gepflanzten Baums: vom jungen bis zum gewöhnlichen, nie ein Riese und nie auf 2 × 2 Säulen (vorläufig).</summary>
@@ -38,11 +38,11 @@ public static partial class Trees
     private const double PlantedWhole = 0.85;
 
     /// <summary>
-    /// Die Eiche, die aus einem Setzling an dieser Stelle wächst, erst das Holz, dann das Laub. Ihr Stamm braucht freie Bahn, Äste und Laub nehmen
-    /// nur Luft und Gras ein, Wurzeln liegen nur auf gewachsenem Boden. Null, wenn kein Baum Platz hat oder ringsum etwas nicht geladen ist.
+    /// Der Baum der Art <paramref name="kind"/>, der aus einem Setzling an dieser Stelle wächst, erst das Holz, dann das Laub. Sein Stamm braucht freie
+    /// Bahn, Äste und Laub nehmen nur Luft und Gras ein, Wurzeln liegen nur auf gewachsenem Boden. Null, wenn kein Baum Platz hat oder ringsum etwas nicht geladen ist.
     /// <paramref name="taken"/> hält weitere Stellen frei (Spieler).
     /// </summary>
-    public static List<(BlockPos Pos, ushort Id)>? Planted(IBlockAccess world, BlockPos foot, ulong dice, Func<BlockPos, bool>? taken = null)
+    public static List<(BlockPos Pos, ushort Id)>? Planted(IBlockAccess world, BlockPos foot, ulong dice, Func<BlockPos, bool>? taken = null, TreeKind kind = TreeKind.Oak)
     {
         bool Firm(int x, int y, int z)
         {
@@ -71,8 +71,10 @@ public static partial class Trees
         List<(int Dx, int Dy, int Dz, ushort Id)>? tree = null;
         for (int i = 0; i < PlantedTries && best < PlantedWhole; i++)
         {
-            var plan = new TreePlan(TreeKind.Oak, size * System.Math.Max(0, 1 - 2.0 * i / PlantedTries), Hashing.Hash((long)dice, 1, i, 0));
+            var plan = new TreePlan(kind, size * System.Math.Max(0, 1 - 2.0 * i / PlantedTries), Hashing.Hash((long)dice, 1, i, 0));
+            for (int k = 1; k < PlantedTries && TrunkWidth(plan) > 1; k++) plan = plan with { Dice = Hashing.Hash((long)dice, 1, i, k) }; // Mammutbaum und Kapok werden früh dick
             var traits = i < PlantedTries - 1 ? new Traits(plan) : new Traits(plan.Kind, PlantedTrunk, plan.Dice);
+            if (traits.Width > 1) continue;
             if (!Surrounded(world, foot, traits.Trunk + MaxAboveTop)) return null;
             double Coin(int x, int y, int z) => Hashing.Unit((long)plan.Dice, x, y, z);
             var grown = TreeBuilder.Build(plan.Kind, traits, Coin, site.Ground, site);

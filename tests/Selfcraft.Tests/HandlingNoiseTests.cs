@@ -1,5 +1,6 @@
 using Selfcraft.Core.Audio;
 using Selfcraft.Core.Client;
+using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Net;
@@ -138,6 +139,35 @@ public static class HandlingNoiseTests
                 Assert.True(lid.Open != Sound.None && lid.Close != Sound.None && lid.Gain is > 0.3f and <= 1 && lid.Pitch is > 0.7f and < 1.4f, $"{kind}");
         Assert.True(Sounds.Lids(ContainerKind.Campfire, BlockIds.Campfire) is null && !Sounds.Opens(ContainerKind.Mill, BlockIds.Stone), "offenes Feuer und Mühle haben keinen Deckel");
         Assert.True(Sounds.Opens(ContainerKind.Cupboard, BlockIds.Stone), "der Schrank meldet seine Türen selbst");
+
+        // Loses hebt man auf, Ton zerspringt wie Ton
+        foreach (ushort stone in new[] { BlockIds.LooseStones, BlockIds.LooseFlint, BlockIds.Pebbles }) Assert.Equal((Sound.StoneTake, Sound.StoneTake), (Sounds.Broken(stone, null), Sounds.Placed(stone)), BlockRegistry.Get(stone).Name);
+        foreach (ushort stick in new[] { BlockIds.LooseSticks, BlockIds.FallenBranch, BlockIds.Driftwood }) Assert.Equal(Sound.StickTake, Sounds.Broken(stick, null), BlockRegistry.Get(stick).Name);
+        Assert.Equal((Sound.BreakClay, Sound.PlaceClay), (Sounds.Broken(BlockIds.Vessel, null), Sounds.Placed(BlockIds.Vessel)), "Vorratsgefäß");
+        Assert.Equal((Sound.PlaceStone, Sound.PlaceGlass, Sound.PlaceWood), (Sounds.Placed(BlockIds.Stone), Sounds.Placed(Glazing.Block), Sounds.Placed(BlockIds.Planks)), "Gebautes wie sein Stoff");
+
+        // Kampf: womit, wogegen, wie schwer
+        ToolInfo Of(ushort id) => ItemRegistry.Tool(id)!;
+        ushort sword = Metals.Tool(Metal.Iron, MetalTool.Sword), hammer = Metals.Tool(Metal.Iron, MetalTool.Hammer);
+        Assert.Equal((Sound.HitBlade, Sound.HitBlunt, Sound.Hit, Sound.HitBlade), (Sounds.Struck(Of(sword)), Sounds.Struck(Of(hammer)), Sounds.Struck(null), Sounds.Struck(null, stab: true)), "Schwert, Hammer, Faust, Bajonett");
+        Assert.Equal(Sound.ShieldMetal, Sounds.Parried(ItemRegistry.Shield(Shields.Of(Metal.Bronze, ShieldSize.Round))!), "Bronzeschild");
+        var (fist, blade) = (Sounds.Swung(ItemStack.Empty), Sounds.Swung(new ItemStack(sword, 1)));
+        Assert.True(fist.Sound == Sound.Swing && blade.Sound == Sound.Swing && fist.Gain < blade.Gain && fist.Pitch > blade.Pitch, "die leere Hand rauscht kaum");
+
+        // Fackel: brennt, wird gezogen und weggesteckt
+        var (torch, stickInHand) = (new ItemStack(BlockIds.Torch, 1), new ItemStack(ItemIds.Stick, 1));
+        Assert.True(Sounds.Burns(BlockIds.Torch) && !Sounds.Burns(ItemIds.Stick) && !Sounds.Burns(0), "nur die brennende Fackel brennt");
+        Assert.Equal((Sound.TorchTake, Sound.TorchAway, Sound.None, Sound.ItemWood, Sound.None),
+            (Sounds.Grabbed(ItemIds.Stick, torch).Sound, Sounds.Grabbed(BlockIds.Torch, stickInHand).Sound, Sounds.Grabbed(BlockIds.Torch, torch).Sound, Sounds.Grabbed(0, stickInHand).Sound, Sounds.Grabbed(ItemIds.Stick, ItemStack.Empty).Sound), "Griff zur Fackel");
+        Assert.Equal(Sound.TorchTake, Sounds.Swung(torch).Sound, "eine geschwungene Fackel faucht");
+
+        // Rüstung: was an den meisten Stellen sitzt; je mehr, desto lauter, aber unter dem Schritt
+        ItemStack[] Worn(ArmorForm form, int n) => [.. Enumerable.Repeat(new ItemStack(ItemRegistry.All.First(i => ArmorParts.Info(i.Id)?.Form == form).Id, 1), n)];
+        Assert.Equal((Sound.ArmorLeather, Sound.ArmorMail, Sound.ArmorPlate, Sound.None), (Sounds.ArmorStep(Worn(ArmorForm.Leather, 1)).Sound, Sounds.ArmorStep(Worn(ArmorForm.Chain, 1)).Sound,
+            Sounds.ArmorStep(Worn(ArmorForm.Plate, 1)).Sound, Sounds.ArmorStep(Worn(ArmorForm.Padding, 3)).Sound), "Leder, Ketten, Platten, Polster");
+        Assert.Equal(Sound.ArmorMail, Sounds.ArmorStep([.. Worn(ArmorForm.Chain, 4), .. Worn(ArmorForm.Plate, 2)]).Sound, "die Mehrheit klingt");
+        Assert.True(Sounds.ArmorStep(Worn(ArmorForm.Plate, 8)).Gain > Sounds.ArmorStep(Worn(ArmorForm.Plate, 1)).Gain, "volle Rüstung lauter");
+        foreach (var armor in new[] { Sound.ArmorLeather, Sound.ArmorMail, Sound.ArmorPlate }) Assert.True(Sounds.Level(armor) < Sounds.Level(Sound.StepStone), $"{armor} unter dem Schritt");
     }
 
     [Test]
@@ -209,6 +239,22 @@ public static class HandlingNoiseTests
             a.RequestBreak(front);
             Hears(Sound.Reap, "Dinkel geerntet");
 
+            // Lose Steine aufheben, Gefäß setzen und zerbrechen, Feuerstein hinlegen
+            Put(front, BlockIds.LooseStones);
+            a.RequestBreak(front);
+            Hears(Sound.StoneTake, "Stein aufgehoben");
+            Put(front, BlockIds.Air);
+            Hold(new ItemStack(BlockIds.Vessel, 1));
+            a.RequestPlace(front);
+            Hears(Sound.PlaceClay, "Gefäß gesetzt");
+            a.RequestBreak(front);
+            Hears(Sound.BreakClay, "Gefäß zerbrochen");
+            Put(front, BlockIds.Air);
+            Hold(new ItemStack(ItemIds.Flint, 2));
+            a.UseBlock(front.Offset(0, -1, 0));
+            Hears(Sound.KnapPlace, "Feuerstein hingelegt", once: true);
+            server.ClearInventoryForTest("Anna");
+
             // Eimer am Wasser füllen, Eisentür, Fackel im Halter wird nass
             Put(back, BlockIds.Water);
             Hold(new ItemStack(ItemIds.Bucket, 1));
@@ -227,7 +273,7 @@ public static class HandlingNoiseTests
             server.SetBlocks((front.Offset(-1, 0, 0), BlockIds.Stone), (front.Offset(1, 0, 0), BlockIds.Stone), (front.Offset(0, 0, 1), BlockIds.Stone), (front.Offset(0, 0, -1), BlockIds.Stone));
             Put(front, lit);
             server.SetBlocks((front.Offset(0, 1, 0), BlockIds.Water));
-            Hears(Sound.Quench, "Fackel zischt");
+            Hears(Sound.HissShort, "Fackel zischt");
             server.SetBlocks((front.Offset(0, 1, 0), BlockIds.Air), (front.Offset(0, 0, -1), BlockIds.Air));
 
             // Handwerken: Umschalt-Klick auf das Ergebnis macht alles auf einmal und klingt einmal
@@ -263,6 +309,50 @@ public static class HandlingNoiseTests
             Hold(new ItemStack(Metals.Tool(Metal.Copper, MetalTool.Axe), 1));
             a.RequestBreak(right);
             Hears(Sound.TreeFall, "Baum fällt", once: true);
+
+            // Ein Topf kocht: Die Anzeige trägt dann eine Eins, danach richtet sich das Blubbern
+            var fire = front;
+            Put(fire, BlockIds.Campfire);
+            server.PutInContainerForTest(fire, ContainerRules.InputSlot, new ItemStack(ItemIds.CookingPot, 1));
+            bool Bubbles() => a.Displays.TryGetValue(fire, out var shown) && shown is [{ Id: ItemIds.CookingPot, Extra: 1 }];
+            Assert.Eventually(() => a.Displays.ContainsKey(fire), Pump, "Topf steht");
+            Assert.True(!Bubbles(), "leer blubbert er nicht");
+            server.PutInContainerForTest(fire, ContainerRules.FuelSlot, new ItemStack(ItemIds.Firewood, 20));
+            server.PutInContainerForTest(fire, Casting.ContentFirst, new ItemStack(ItemIds.Hide, 2));
+            server.PutInContainerForTest(fire, Casting.ContentFirst + 1, Barrels.Bucket(BlockIds.Water, 5));
+            server.LightForTest(fire);
+            Assert.Eventually(() => a.World.GetBlock(fire) == BlockIds.CampfireLit, Pump, "Feuer brennt");
+            server.SetFireTemperatureForTest(fire, 300);
+            Assert.Eventually(Bubbles, Pump, "er blubbert");
+
+            // Kampf: Hammer und Faust klingen verschieden, der Schild fängt ab, am Ende der Tod
+            int sheep = server.SpawnAnimalForTest(EntityKind.Sheep, Livestock.Female, back.Center);
+            void Attack(ItemStack with, Sound sound, string what)
+            {
+                Hold(with);
+                Assert.Eventually(() =>
+                {
+                    if (heard.Any(s => s.Sound == sound)) return true;
+                    server.MoveAnimalForTest(sheep, a.StartPosition + new Vec3d(0, 0, -1));
+                    a.Attack(sheep);
+                    return false;
+                }, Pump, what);
+            }
+            Attack(new ItemStack(BlockIds.Dirt, 1), Sound.Hit, "von Hand");
+            Attack(new ItemStack(Metals.Tool(Metal.Copper, MetalTool.Hammer), 1), Sound.HitBlunt, "mit dem Hammer");
+            Hold(new ItemStack(Shields.Of(Metal.Bronze, ShieldSize.Round), 1));
+            a.SwapHands();
+            Assert.Eventually(() => !a.OffHand.IsEmpty, Pump, "Schild in der Nebenhand");
+            Assert.Eventually(() =>
+            {
+                a.SendMove(a.StartPosition, 0, 0, true);
+                if (heard.Any(s => s.Sound == Sound.ShieldMetal)) return true;
+                server.AttackPlayerForTest("Anna", 0.1f, a.StartPosition + new Vec3d(0, 0, -3));
+                return false;
+            }, Pump, "der Schild fängt ab");
+            heard.Clear();
+            server.HurtPlayerForTest("Anna", 1000);
+            Hears(Sound.PlayerDeath, "gestorben", once: true);
         }
         finally { Directory.Delete(dir, recursive: true); }
     }

@@ -95,7 +95,7 @@ public static class ClothingTests
         var recipes = Grass.Select(id => Recipes.All.Single(r => r.Output.Id == id)).ToArray();
         Assert.True(recipes.All(r => r.Tool == ToolKind.None && r.Inputs.All(i => i == ItemIds.DryGrass)), "nur Trockengras");
         int needed = recipes.Sum(r => Enumerable.Range(0, r.Inputs.Length).Sum(r.Amount));
-        Assert.Equal(38, needed, "Trockengras für das ganze Set");
+        Assert.Equal(30, needed, "Trockengras für das ganze Set");
 
         var inv = new Inventory();
         Assert.Equal(0, inv.Add(ItemIds.DryGrass, needed), "Gras ins Inventar");

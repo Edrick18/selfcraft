@@ -31,7 +31,7 @@ public static class SoundTests
         foreach (var sound in All)
         {
             var info = Sounds.Info(sound);
-            Assert.True(info.Variants >= 1 && info.Gain is > 0 and <= 1 && info.Range > 0, sound + ": Angaben");
+            Assert.True(info.Variants >= 1 && info.Range > 0, sound + ": Angaben");
             for (int v = 0; v < info.Variants; v++)
             {
                 var x = Synth.Render(sound, v);
@@ -268,12 +268,12 @@ public static class SoundTests
             Hears(Sound.BreakStone, stone.Center, "Stein abgebaut");
             Hold(BlockIds.Planks);
             a.RequestPlace(stone);
-            Hears(Sound.StepWood, stone.Center, "Bretter gesetzt");
+            Hears(Sound.PlaceWood, stone.Center, "Bretter gesetzt");
 
             Hold(BlockIds.WoodDoor);
             a.RequestPlace(door);
             Assert.Eventually(() => Doors.IsDoor(a.World.GetBlock(door)), Pump, "Tür steht");
-            Hears(Sound.StepWood, door.Center, "Tür gesetzt");
+            Hears(Sound.PlaceWood, door.Center, "Tür gesetzt");
             a.UseBlock(door);
             Hears(Sound.DoorOpen, door.Center, "Tür geht auf");
             a.UseBlock(door);

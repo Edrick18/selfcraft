@@ -32,7 +32,7 @@ public static partial class Models
     /// <summary>Arbeiten der Reihe nach auf die Stücke eines Bauschritts verteilen, möglichst für jedes Stück eine.</summary>
     private static void Spread(Shipyard y, int step, List<Action> jobs)
     {
-        int count = y.Def.Steps[step].Count;
+        int count = y.Def.Steps[step].Count / y.Def.Steps[step].Bundle;
         for (int i = 0; i < jobs.Count; i++)
         {
             y.At(step, i * count / jobs.Count);

@@ -5,7 +5,7 @@ namespace Selfcraft.Core.Audio;
 /// <summary>Bogenbau: das Messer nimmt einen Span vom Holz, und eine Sehne wird eingehängt.</summary>
 public static partial class Synth
 {
-    internal static SoundInfo BowyerInfo(Sound sound) => sound == Sound.Whittle ? new(5, 0.4f, 14) : new(3, 0.45f, 16);
+    internal static SoundInfo BowyerInfo(Sound sound) => sound == Sound.Whittle ? new(5, 14) : new(3, 16);
 
     private static float[]? BowMaking(Sound sound, Random rng)
     {

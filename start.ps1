@@ -70,6 +70,11 @@ if ($Exe) {
         robocopy $part[0] $part[1] /MIR /XF *.pdb /NJH /NJS /NDL /NFL /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { Write-Host "Kopieren nach $($part[1]) ging nicht." -ForegroundColor Red; exit 1 }
     }
+    # Klänge und Musik: Das Spiel liest sie als Dateien; woher sie kommen (quellen), steht nur im Quelltext
+    robocopy "$root\sounds" "$out\spiel\sounds" *.ogg .gdignore /MIR /XD quellen /NJH /NJS /NDL /NFL /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { Write-Host "Kopieren der Klangdateien ging nicht." -ForegroundColor Red; exit 1 }
+    robocopy "$root\music" "$out\spiel\music" *.ogg .gdignore /MIR /XD quellen /NJH /NJS /NDL /NFL /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { Write-Host "Kopieren der Musik ging nicht." -ForegroundColor Red; exit 1 }
     # Statt der Quelltexte leere Dateien, wie beim Export von Godot: Es sucht zu jeder Klasse ihre Datei, liest sie aber nicht
     if (Test-Path "$out\spiel\game") { Remove-Item "$out\spiel\game" -Recurse -Force }
     foreach ($source in Get-ChildItem "$root\game" -Recurse -Filter *.cs) {

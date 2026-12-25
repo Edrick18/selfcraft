@@ -18,7 +18,6 @@ public partial class Touch : Node
 
     private readonly HandlingNoise _noise = new();
     private readonly AudioStreamPlayer[] _voices = new AudioStreamPlayer[Voices];
-    private readonly Dictionary<(Sound, int), AudioStreamWav> _streams = new();
     private readonly Dictionary<Sound, int> _played = new();
     private readonly Random _rng = new();
     private Callable _tapped;
@@ -38,6 +37,7 @@ public partial class Touch : Node
         _here = this;
         ProcessMode = ProcessModeEnum.Always;
         AudioBuses.Apply();
+        SoundBank.Warm();
         for (int i = 0; i < Voices; i++)
         {
             _voices[i] = new AudioStreamPlayer { Bus = AudioBuses.Of(Sound.WoodTap) };
@@ -63,15 +63,13 @@ public partial class Touch : Node
     public override void _Process(double delta)
     {
         if (_noise.Step(delta) is not { } next) return;
-        var info = Sounds.Info(next.Sound);
-        int variant = _rng.Next(info.Variants);
-        if (!_streams.TryGetValue((next.Sound, variant), out var stream)) _streams[(next.Sound, variant)] = stream = SoundPlayer.Wave(next.Sound, variant);
+        _played[next.Sound] = PlayedCount(next.Sound) + 1;
+        if (SoundBank.Take(next.Sound) is not { } clip) return;
         var voice = _voices[_next];
         _next = (_next + 1) % Voices;
-        voice.Stream = stream;
-        voice.VolumeDb = Mathf.LinearToDb(Math.Max(info.Gain * next.Gain, 0.001f));
-        voice.PitchScale = next.Pitch * (0.96f + (float)_rng.NextDouble() * 0.08f);
+        voice.Stream = clip.Stream;
+        voice.VolumeDb = SoundBank.Db(next.Sound, clip, next.Gain, false);
+        voice.PitchScale = next.Pitch * (1 + Sounds.Spread(next.Sound).Pitch * (2 * (float)_rng.NextDouble() - 1));
         voice.Play();
-        _played[next.Sound] = PlayedCount(next.Sound) + 1;
     }
 }

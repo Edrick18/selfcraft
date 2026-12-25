@@ -5,20 +5,23 @@ namespace Selfcraft.Core.Items;
 /// <summary>Eine Zutat: ihr Platz im Rezept, wie viele Stück darin liegen müssen und was dafür gilt.</summary>
 public sealed record CraftNeed(int Input, int Amount, ushort Want, ushort[] Variants);
 
-/// <summary>Ein Rezept des Werkbankrasters, wie es der Fertiger kennt: Bretter sind je Holzart ein eigenes, damit das Ergebnis feststeht.</summary>
+/// <summary>Ein Rezept, wie es der Fertiger kennt.</summary>
 public sealed record CraftRecipe(Recipe Recipe, ushort Output, CraftNeed[] Needs)
 {
     public int Count => Recipe.Output.Count;
+
+    /// <summary>Diese Zutat ist nur Hilfsmittel: Ein Stück davon kommt nach der Arbeit ins Lager zurück. 0: keine.</summary>
+    public ushort Back { get; init; }
 }
 
 /// <summary>
 /// Denkendes Lager: das Rezeptbuch der Fertiger, einmal gebaut und nach Ergebnis geordnet. Es kommt aus <see cref="Recipes.All"/>, neue
-/// Rezepte sind also von selbst dabei. Nicht darin steht, was Ausrüstung in Werkstoff zerlegt oder Halbblöcke wieder zusammensetzt: Sonst
+/// Rezepte sind also von selbst dabei; dazu kommt, was der Spieler von Hand in der Welt macht (<see cref="LogWork.CrafterRecipes"/>, <see cref="GroundWork.CrafterRecipes"/>). Nicht darin steht, was Ausrüstung in Werkstoff zerlegt oder Halbblöcke wieder zusammensetzt: Sonst
 /// nähme ein Auftrag über Bleche die eingelagerten Stiefel auseinander.
 /// </summary>
 public static class CraftBook
 {
-    public static readonly IReadOnlyList<CraftRecipe> All = [.. Recipes.All.Where(r => !Dismantles(r)).SelectMany(Concrete)];
+    public static readonly IReadOnlyList<CraftRecipe> All = [.. Recipes.All.Where(r => !Dismantles(r)).Select(r => new CraftRecipe(r, r.Output.Id, Needs(r))), .. LogWork.CrafterRecipes(), .. GroundWork.CrafterRecipes(), .. Cooking.CrafterRecipes()];
 
     private static readonly Dictionary<ushort, CraftRecipe[]> ByOutput = All.GroupBy(r => r.Output).ToDictionary(g => g.Key, g => g.ToArray());
 
@@ -28,21 +31,14 @@ public static class CraftBook
     public static bool CanMake(ushort item) => ByOutput.ContainsKey(item);
 
     /// <summary>
-    /// Nutzt sich eine Zutat ab (Werkzeug, Rüstung), das Ergebnis aber nicht, werden Halbblöcke und Schornsteine wieder zum vollen Block, oder kommt es darauf
-    /// an, was in einem Rähmchen ist?
+    /// Nutzt sich eine Zutat ab (Werkzeug, Rüstung), das Ergebnis aber nicht, werden Halbblöcke und Schornsteine wieder zum vollen Block, Holzblöcke wieder zu
+    /// Brettern oder ein Korb wieder zu Schilf, oder kommt es darauf an, was in einem Rähmchen ist?
     /// </summary>
-    public static bool Dismantles(Recipe r) => HiveItems.NeedsLook(r) || Shapes.IsSlab(r.Inputs[0]) || Shapes.IsChimney(r.Inputs[0]) || ItemRegistry.Get(r.Output.Id).Durability == 0 && r.Inputs.Any(i => ItemRegistry.Get(i).Durability > 0);
-
-    private static IEnumerable<CraftRecipe> Concrete(Recipe r)
-    {
-        if (r.Output.Id != Recipes.AnyPlanks || !r.Inputs.Contains(Recipes.AnyLog)) return [new CraftRecipe(r, r.Output.Id, Needs(r, 0))];
-        // Bretter haben die Holzart des Stamms (wie in Recipes.Match): je Holzart ein Rezept, nur mit deren Stamm
-        return Trees.All.Where(t => Trees.PlanksOf(t.Log) != 0).Select(t => new CraftRecipe(r, Trees.PlanksOf(t.Log), Needs(r, t.Log)));
-    }
+    public static bool Dismantles(Recipe r) => HiveItems.NeedsLook(r) || Shapes.IsSlab(r.Inputs[0]) || Shapes.IsChimney(r.Inputs[0]) || Boards.Is(r.Output.Id) || r.Inputs[0] == BlockIds.ReedBasket || ItemRegistry.Get(r.Output.Id).Durability == 0 && r.Inputs.Any(i => ItemRegistry.Get(i).Durability > 0);
 
     /// <summary>Zutaten, die nur eines zulassen, zuerst: Eine Auswahl nimmt ihnen dann nichts weg.</summary>
-    private static CraftNeed[] Needs(Recipe r, ushort log) => [.. r.Inputs
-        .Select((want, i) => new CraftNeed(i, r.Amount(i), want, want == Recipes.AnyLog && log != 0 ? [log] : [.. Recipes.Variants(want, r.Exact).Distinct()]))
+    private static CraftNeed[] Needs(Recipe r) => [.. r.Inputs
+        .Select((want, i) => new CraftNeed(i, r.Amount(i), want, [.. Recipes.Variants(want, r.Exact).Distinct()]))
         .OrderBy(n => n.Variants.Length)];
 
     /// <summary>

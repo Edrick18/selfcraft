@@ -1,4 +1,5 @@
 using System.Net;
+using Selfcraft.Core.Audio;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
@@ -23,15 +24,45 @@ public static class MonsterLightTests
         public int Hurts { get; private set; }
         public int Strikes { get; private set; }
 
+        /// <summary>Treffer auf Tiere und Monster, die der Server gemeldet hat.</summary>
+        public int Blows { get; private set; }
+
+        /// <summary>Was der Server hat klingen lassen, seit <see cref="Clear"/>.</summary>
+        public List<ClientEvent.SoundPlayed> Heard { get; } = [];
+
+        public int Times(Sound sound) => Heard.Count(s => s.Sound == sound);
+
         public void Pump() => client.Poll(e =>
         {
             if (e is ClientEvent.Hurt { Cause: (byte)DamageCause.Creature }) Hurts++;
             if (e is ClientEvent.EntityStrike) Strikes++;
+            if (e is ClientEvent.EntityHurt) Blows++;
+            if (e is ClientEvent.SoundPlayed sound) Heard.Add(sound);
         });
 
         public Vec3d At(double dx, double dz) => new(feet.X + 0.5 + dx, feet.Y, feet.Z + 0.5 + dz);
 
-        public void Until(Func<bool> condition, string what, int timeoutMs = 15000) => Assert.Eventually(condition, Pump, what, timeoutMs);
+        /// <summary>
+        /// Wartet, bis die Bedingung erfüllt ist. Die Frist gilt in Spielzeit, also in Takten des Servers: Unter Last verwirft er Rückstand, und in derselben
+        /// echten Zeit kämen die Monster weniger weit.
+        /// </summary>
+        public void Until(Func<bool> condition, string what, int timeoutMs = 15000, Action? pump = null)
+        {
+            bool met = false;
+            Pass(timeoutMs / 1000.0, () => { (pump ?? Pump)(); return met = condition(); });
+            if (!met) throw new Exception($"{what} (nach {timeoutMs} ms Spielzeit nicht erfüllt)");
+        }
+
+        /// <summary>Lässt so viel Spielzeit vergehen, höchstens bis <paramref name="step"/> wahr ist.</summary>
+        private void Pass(double seconds, Func<bool> step)
+        {
+            long now = server.TickForTest, end = now + (long)System.Math.Ceiling(seconds * GameServer.TicksPerSecond);
+            for (var still = System.Diagnostics.Stopwatch.StartNew(); !step() && now < end; Thread.Sleep(10))
+            {
+                if (server.TickForTest is var tick && tick != now) { now = tick; still.Restart(); }
+                Assert.True(still.Elapsed < TimeSpan.FromMinutes(2), "der Server rechnet keine Takte mehr");
+            }
+        }
 
         /// <summary>Setzt einen Block in der Halle und wartet, bis die Monster das neue Licht kennen (sie sehen alle vier Takte nach).</summary>
         public void Set(int dx, int dy, int dz, ushort id)
@@ -40,12 +71,45 @@ public static class MonsterLightTests
             Watch(0.4, () => { });
         }
 
-        /// <summary>Beobachtet eine Weile, Takt für Takt.</summary>
-        public void Watch(double seconds, Action look)
+        /// <summary>Beobachtet eine Weile, Takt für Takt; auch das in Spielzeit (<see cref="Until"/>).</summary>
+        public void Watch(double seconds, Action look) => Pass(seconds, () => { look(); Pump(); return false; });
+
+        /// <summary>Der Spieler geht dorthin; zurück kommt es erst, wenn der Server ihn dort sieht, denn erst dann läuft die Zeit der Monster.</summary>
+        public void Go(double dx, double dz)
         {
-            var until = DateTime.UtcNow.AddSeconds(seconds);
-            while (DateTime.UtcNow < until) { look(); Pump(); Thread.Sleep(10); }
+            client.SendMove(At(dx, dz), 0, 0);
+            Until(() => server.PositionForTest("Anna") is { } p && (p - At(dx, dz)).Length < 0.01, "der Spieler ist dort");
         }
+
+        /// <summary>
+        /// Schlägt das Tier an dieser Stelle, jede Sekunde wieder, bis es trifft: Unter Last kommt ein Schlag erst einige Takte später beim Server an, und
+        /// bis dahin kann das Tier aus der Reichweite gelaufen sein.
+        /// </summary>
+        public void Hit(int id, double dx, double dz)
+        {
+            float health = server.AnimalForTest(id)!.Value.Health;
+            long next = 0;
+            Until(() =>
+            {
+                if (server.AnimalForTest(id)!.Value.Health < health) return true;
+                if (server.TickForTest < next) return false;
+                server.MoveAnimalForTest(id, At(dx, dz));
+                client.Attack(id);
+                next = server.TickForTest + GameServer.TicksPerSecond;
+                return false;
+            }, "getroffen");
+        }
+
+        /// <summary>Wartet auf alles, was der Server bis jetzt gemeldet hat. Die Nachrichten kommen der Reihe nach an, zuletzt ein Zeichen in einem freien Fach.</summary>
+        private void Hear()
+        {
+            _mark = 3 - _mark;
+            server.SetSlotForTest("Anna", Mark, new ItemStack(BlockIds.Stone, _mark));
+            Until(() => client.Inventory[Mark].Count == _mark, "die Meldungen sind da");
+        }
+
+        private const int Mark = Inventory.HotbarSize - 1; // das letzte Fach der Schnellleiste; in der Hand ist immer das erste
+        private int _mark = 1;
 
         public int Spawn(EntityKind kind, double dx, double dz) => server.SpawnWildForTest(kind, At(dx, dz));
 
@@ -71,13 +135,15 @@ public static class MonsterLightTests
             server.RemoveCreaturesNearForTest(At(0, 0), 60);
             server.SetHealthForTest("Anna", 100);
             Watch(0.3, () => { });
-            Hurts = Strikes = 0;
+            Hear();
+            Hurts = Strikes = Blows = 0;
+            Heard.Clear();
         }
 
         /// <summary>Das Monster darf eine Weile nicht schaden und keinen Fuß ins Licht setzen. Gibt den kleinsten Abstand zum Spieler zurück.</summary>
         public double StaysOut(int id, double seconds, string who)
         {
-            Hurts = Strikes = 0;
+            Hurts = Strikes = Blows = 0;
             double nearest = double.PositiveInfinity;
             Watch(seconds, () =>
             {
@@ -86,6 +152,7 @@ public static class MonsterLightTests
                 Assert.True(m.Target is null, $"{who} jagt jemanden im Licht");
                 nearest = System.Math.Min(nearest, Distance(id));
             });
+            Hear();
             Assert.True(Hurts == 0 && Strikes == 0, $"{who}: {Hurts} Treffer und {Strikes} Schläge gegen jemanden im Licht");
             return nearest;
         }
@@ -113,13 +180,13 @@ public static class MonsterLightTests
             using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
             var feet = a.StartPosition.ToBlockPos();
             var hall = new Hall(server, a, feet);
-            hall.Until(() => a.World.HasChunk(feet.Offset(-Hall.Half - 1, 0, -Hall.Half - 1).Chunk) && a.World.HasChunk(feet.Offset(Hall.Half + 1, 0, Hall.Half + 1).Chunk), "Chunks");
+            // Reichlich Zeit, bis die Welt steht: Auf einem einzigen Kern bauen sich hier fünf Welten zugleich auf, das dauerte gemessen bis zu 31 s.
+            hall.Until(() => a.World.HasChunk(feet.Offset(-Hall.Half - 1, 0, -Hall.Half - 1).Chunk) && a.World.HasChunk(feet.Offset(Hall.Half + 1, 0, Hall.Half + 1).Chunk), "Chunks", 60000);
             server.SetTimeOfDayForTest(23);
             server.AirTemperatureForTest = 15;
             server.FillForTest(feet.Offset(-Hall.Half - 1, -1, -Hall.Half - 1), feet.Offset(Hall.Half + 1, Hall.High, Hall.Half + 1), BlockIds.Stone);
             server.FillForTest(feet.Offset(-Hall.Half, 0, -Hall.Half), feet.Offset(Hall.Half, Hall.High - 1, Hall.Half), BlockIds.Air);
-            a.SendMove(hall.At(0, 0), 0, 0);
-            hall.Until(() => server.PositionForTest("Anna") is { } p && (p - hall.At(0, 0)).Length < 0.01, "in der Mitte");
+            hall.Go(0, 0);
             hall.Clear();
             body(hall);
         }
@@ -180,10 +247,10 @@ public static class MonsterLightTests
         h.StaysOut(id, 3, who);
 
         // auf das Monster zugehen: es weicht zurück
-        h.A.SendMove(h.At(4, 0), 0, 0);
+        h.Go(4, 0);
         h.Watch(1.5, () => { });
         Assert.True(h.Monster(id).Light <= Darkness.MaxLight && h.Hurts == 0, $"{who} weicht zurück");
-        h.A.SendMove(h.At(0, 0), 0, 0);
+        h.Go(0, 0);
 
         // weggesteckt: ungeschützt
         h.A.SwapHands();
@@ -246,10 +313,7 @@ public static class MonsterLightTests
         h.Set(-6, 0, 0, BlockIds.Torch);
         int id = h.Spawn(kind, 2.2, 0);
         h.Until(() => h.A.Entities.ContainsKey(id), "zu sehen");
-        float health = h.Server.AnimalForTest(id)!.Value.Health;
-        h.Server.MoveAnimalForTest(id, h.At(2.2, 0));
-        h.A.Attack(id);
-        h.Until(() => h.Server.AnimalForTest(id)!.Value.Health < health, "getroffen");
+        h.Hit(id, 2.2, 0);
         var m = h.Monster(id);
         Assert.True(m.Fleeing && m.Target is null, $"{who} flieht, statt sich zu wehren");
         double far = 0;
@@ -274,9 +338,9 @@ public static class MonsterLightTests
         void Both() { h.Pump(); ben.Poll(e => { if (e is ClientEvent.Hurt { Cause: (byte)DamageCause.Creature }) benHurt++; }); }
         h.Set(-3, 0, 0, BlockIds.Torch); // Anna in der Mitte im Licht 11, Ben weiter weg im Dunkeln
         ben.SendMove(h.At(14, 0), 0, 0);
-        Assert.Eventually(() => h.Server.PositionForTest("Ben") is { } p && (p - h.At(14, 0)).Length < 0.01, Both, "Ben im Dunkeln");
+        h.Until(() => h.Server.PositionForTest("Ben") is { } p && (p - h.At(14, 0)).Length < 0.01, "Ben im Dunkeln", pump: Both);
         int id = h.Spawn(EntityKind.Crawler, 6.5, 0);
-        Assert.Eventually(() => benHurt > 0, Both, "es geht auf den Spieler im Dunkeln los, obwohl der andere näher ist");
+        h.Until(() => benHurt > 0, "es geht auf den Spieler im Dunkeln los, obwohl der andere näher ist", pump: Both);
         Assert.True(h.Hurts == 0, "nicht auf den im Licht");
         Assert.True(h.Monster(id).Light <= Darkness.MaxLight, "und bleibt dabei im Dunkeln");
     });

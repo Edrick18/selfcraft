@@ -117,7 +117,7 @@ public sealed class SavedItem
 /// <summary>Verwaltet alle Dinge in der Welt. Läuft nur auf dem Server-Thread.</summary>
 internal sealed class EntityManager
 {
-    /// <summary>Wesen halten sich im Wasser halbwegs gegen die Strömung, Gegenstände treiben ganz mit.</summary>
+    /// <summary>Wesen halten sich im Wasser halbwegs gegen die Strömung; Gegenstände: <see cref="WaterWeight.AfloatDrift"/>.</summary>
     private const double CreatureDrift = 0.35;
 
     public const double ItemHalf = 0.125;
@@ -149,9 +149,11 @@ internal sealed class EntityManager
         return list;
     }
 
+    /// <summary>Etwas liegt da. Im Wasser schwimmt es oder geht unter, je nachdem, was es ist (<see cref="WaterWeight"/>).</summary>
     public ServerEntity SpawnItem(Vec3d pos, ItemStack stack, Vec3d velocity, double pickupDelay)
     {
-        var body = new EntityBody(ItemHalf, ItemHeight) { Position = pos, Velocity = velocity, Drift = 1 };
+        double rises = WaterWeight.Speed(stack.Id);
+        var body = new EntityBody(ItemHalf, ItemHeight) { Position = pos, Velocity = velocity, Drift = rises > 0 ? WaterWeight.AfloatDrift : WaterWeight.SunkDrift, Buoyancy = rises };
         var e = new ServerEntity(_nextId++, EntityKind.Item, body) { Item = stack, PickupDelay = pickupDelay };
         _entities.Add(e.Id, e);
         return e;
@@ -273,6 +275,14 @@ internal sealed class EntityManager
         _removed.Add(e.Id);
     }
 
+    /// <summary>Wasser bewegt, was ruhig daliegt: Schwimmendes hebt es, Gesunkenes schiebt seine Strömung weiter.</summary>
+    private static bool Stirs(IBlockAccess world, EntityBody b)
+    {
+        var at = b.Position with { Y = b.Position.Y + b.Height * 0.4 };
+        var cell = at.ToBlockPos();
+        return BlockRegistry.IsLiquid(world.GetBlock(cell.X, cell.Y, cell.Z)) && (b.Buoyancy > 0 || Waters.CurrentAt(world, at) != Vec3d.Zero);
+    }
+
     /// <summary>
     /// Gegenstände: fallen, rutschen aus, verschmelzen mit gleichen in der Nähe und verschwinden nach einer Weile. Mit
     /// <paramref name="ages"/> = false werden sie dabei nicht älter (Zeitraffer: liegen bleibt etwas nach echter Zeit).
@@ -290,7 +300,7 @@ internal sealed class EntityManager
             if (e.InChute) continue; // Schritt 6: die Rutsche führt ihn (GameServer.TickChutes)
             if (e.OnBelt && !ages) continue; // im Zeitraffer die teuerste Rechnung, und sie änderte nichts
             // Liegt ruhig auf festem Grund: nichts zu rechnen.
-            if (b.OnGround && b.Velocity.Length < 0.01 && b.Collides(world, b.Position with { Y = b.Position.Y - 0.05 })) continue;
+            if (b.OnGround && b.Velocity.Length < 0.01 && b.Collides(world, b.Position with { Y = b.Position.Y - 0.05 }) && !Stirs(world, b)) continue;
             b.Step(world, 0, 0, 0, false, dt, friction: 6);
             if (b.Collides(world, b.Position)) b.Position = b.Position with { Y = System.Math.Floor(b.Position.Y) + 1 }; // im Block gelandet: nach oben schieben
         }
@@ -393,6 +403,9 @@ internal sealed class CreatureBrain
 
     /// <summary>Sekunden, seit den Spielern gemeldet wurde, dass das Tier ausholt.</summary>
     public double SinceStrike { get; set; } = 10;
+
+    /// <summary>Sekunden, bis es wieder droht oder die Henne auf dem Nest wieder gurrt.</summary>
+    public double NoiseWait { get; set; }
 
     /// <summary>Abstand zum Ziel im letzten Takt: daraus folgt, ob es gleich in Reichweite ist.</summary>
     public double TargetDistance { get; set; } = double.PositiveInfinity;

@@ -48,7 +48,7 @@ public partial class RotorRenderer : Node3D
     /// <summary>Für den Probelauf: wie weit sich das Teil an dieser Stelle schon gedreht hat (Bogenmaß), oder null.</summary>
     public float? AngleAt(BlockPos pos) => _spinners.TryGetValue(pos, out var r) ? r.Angle : null;
 
-    /// <summary>Für den Probelauf: wie schnell sich das Teil an dieser Stelle dreht (Bogenmaß je Sekunde), oder null.</summary>
+    /// <summary>Wie schnell sich das Teil an dieser Stelle dreht (Bogenmaß je Sekunde), oder null; danach laufen auch die Dauerklänge.</summary>
     public float? SpeedAt(BlockPos pos) => _spinners.TryGetValue(pos, out var r) ? r.Speed : null;
 
     /// <summary>Für den Probelauf: Drehsinn des Teils um den Pfeil seines Anschlusses <paramref name="dir"/> (±1), oder null.</summary>
@@ -102,6 +102,7 @@ public partial class RotorRenderer : Node3D
         public bool Mirrored { get; set; } // Rad oder Rotor läuft andersherum: Schaufeln und Segel gespiegelt gebaut
         public int Beat { get; set; } = -1; // Teil G: welcher Schlag des Hammerstiels zuletzt fiel
         public float Puff { get; set; }     // Handmühle: Drehung seit dem letzten Mehlstaub
+        public double Rub { get; set; }     // Handmühle: so lange klingt der letzte Reibelaut noch
         public MeshInstance3D? Frame { get; set; } // Lagerböcke eines Wasserrads (stehen still)
         public int Legs { get; set; } = -1; // wie tief ihre Beine reichen (Pixel)
         public double Spin { get; set; } = double.NaN; // Drehung im letzten Bild, für das Eintauchen der Schaufeln
@@ -128,8 +129,11 @@ public partial class RotorRenderer : Node3D
     public IReadOnlySet<BlockPos> Extractors => _extractors;
     private readonly HashSet<BlockPos> _extractors = new();
 
-    /// <summary>Eine drehende Handmühle hat sich ein Stück weiter gedreht (ob sie dabei mahlt, weiß der Empfänger).</summary>
-    public event Action<BlockPos>? QuernTurned;
+    /// <summary>Eine drehende Handmühle hat sich ein Stück weiter gedreht (ob sie dabei mahlt, weiß der Empfänger). Wahr: Der letzte Reibelaut klingt gerade aus.</summary>
+    public event Action<BlockPos, bool>? QuernTurned;
+
+    /// <summary>So lange (Sekunden) reicht ein Reibelaut des Läufersteins: An der schnellen Mühle lägen sonst vier und mehr übereinander.</summary>
+    private const double RubSeconds = 1.05;
 
     /// <summary>So weit dreht der Läuferstein zwischen zwei Staubwölkchen (Bogenmaß).</summary>
     private const float QuernPuffAngle = 0.7f;
@@ -264,10 +268,13 @@ public partial class RotorRenderer : Node3D
             Place(pos, r);
             Paddle(pos, r);
             if (Draft.IsStampMill(r.Id)) Stamps(pos, r);
+            if (r.Rub > 0) r.Rub -= delta;
             if (r.Id == BlockIds.Millstone && r.Speed > 0 && (r.Puff += r.Speed * (float)delta) >= QuernPuffAngle)
             {
                 r.Puff = 0;
-                QuernTurned?.Invoke(pos);
+                bool rubs = r.Rub <= 0;
+                if (rubs) r.Rub = RubSeconds;
+                QuernTurned?.Invoke(pos, rubs);
             }
             if (Facings.Base(r.Id) == BlockIds.Bellows && r.Speed > 0)
             {

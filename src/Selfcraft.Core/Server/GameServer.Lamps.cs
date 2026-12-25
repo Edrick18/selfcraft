@@ -75,7 +75,7 @@ public sealed partial class GameServer
         foreach (var (x, _, z) in Sides) wet |= (x != dx || z != dz) && IsWet(pos.Offset(x, 0, z));
         if (!wet) return;
         SetPlant(pos, TorchHolders.With(id, HolderState.Unlit));
-        EmitSound(Sound.Quench, pos.Center, 0.4f, 1.4f);
+        EmitSound(Sound.HissShort, pos.Center, 0.7f);
     }
 
     /// <summary>

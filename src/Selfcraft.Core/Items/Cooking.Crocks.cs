@@ -36,6 +36,9 @@ public static partial class Cooking
         return (Share(full, bites), rest);
     }
 
+    /// <summary>Welcher Teil einer Portion zwischen zwei Ständen derselben Schüssel gegessen wurde, 0 bis 1.</summary>
+    public static float ShareEaten(ItemStack before, ItemStack after) => ((IsBowlMeal(after.Id) ? EatenOf(after) : Bites) - EatenOf(before)) / (float)Bites;
+
     /// <summary>So viele Bissen von einer Portion.</summary>
     private static Nourishment Share(Nourishment full, int bites) =>
         new(full.Satiety * bites / Bites, [.. full.Groups.Select(g => g * bites / Bites)]);

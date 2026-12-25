@@ -230,6 +230,7 @@ public partial class InventoryScreen
             _ => "Garen",
         },
         ContainerKind.PitKiln => "Brennen",
+        ContainerKind.Barrel => "Reifen",
         ContainerKind.Smelter => "Schmelzen",
         ContainerKind.Bloomery => "Verhütten",
         ContainerKind.Cementation => "Zementieren",
@@ -260,8 +261,10 @@ public partial class InventoryScreen
         ItemStack Slot(int i) => i < c.Slots.Length ? c.Slots[i] : ItemStack.Empty;
         void Crucible()
         {
-            var charge = Casting.Mix(Enumerable.Range(Casting.ContentFirst, Casting.ContentSlots).Select(Slot));
+            var content = Enumerable.Range(Casting.ContentFirst, Casting.ContentSlots).Select(Slot).ToList();
+            var charge = Casting.Mix(content);
             if (charge.Units > 0 && charge.Ok) Need(charge.MeltTemperature, "schmilzt bei");
+            else if (charge.Units == 0 && Casting.PyriteIn(content) > 0) Need(Casting.SulfurFrom, "Schwefel ab");
         }
         switch (c.Kind)
         {

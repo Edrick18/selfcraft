@@ -313,7 +313,10 @@ public static partial class SteamNetTests
                 g.Wait(() => g.Block(radiator) != 0 && Steam.IsRadiator(g.Block(radiator)), "geladen");
                 double kept = g.Server.BoilerForTest(boiler).Pressure;
                 Assert.True(kept is > 0.5 and < 0.97, $"der Druck ist gespeichert: {kept}");
-                Assert.True(g.Server.ClimateAtForTest(o).Plant > 15, $"der Raum ist noch warm: {g.Server.ClimateAtForTest(o)}");
+                // Erkannt wird der Raum erst, wenn auch die Chunks ringsum da sind. Es zählt der erste Blick danach, bevor der Heizkörper ihn neu wärmen könnte
+                double warm = 0;
+                g.Wait(() => g.Server.ClimateAtForTest(o) is { IsRoom: true } room && (warm = room.Plant) > 0, () => $"der Raum ist wieder erkannt: {g.Server.ClimateAtForTest(o)}");
+                Assert.True(warm > 15, $"der Raum ist noch warm: {warm:0.0} °C");
                 // Sommer: Er heizt nicht und kühlt nicht
                 g.Server.AirTemperatureForTest = 28;
                 g.Wait(() => !Modern.IsOn(g.Block(radiator)), () => $"im Sommer kalt: {g.Server.SteamNetForTest(boiler)}, {g.Server.ClimateAtForTest(o)}, {g.Block(radiator)}, {g.Server.ClimateAtForTest(radiator)}");

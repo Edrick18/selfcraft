@@ -42,6 +42,9 @@ public sealed partial class GameServer
     /// <summary>So oft macht ein Fisch dicht unter der Fläche Ringe oder springt (je Sekunde), in der Dämmerung öfter; Anteil der Sprünge.</summary>
     private const double FishRises = 0.012, FishDuskRises = 3, FishJumps = 0.3;
 
+    /// <summary>Ab dieser Länge (Blöcke) schlägt ein springender Fisch schwer aufs Wasser: Thunfisch, Wels, ein großer Hecht.</summary>
+    private const double BigFish = 0.95;
+
     /// <summary>Nur aus dieser Tiefe kommt er dafür hoch.</summary>
     private const double FishRiseDepth = 2.2;
 
@@ -510,9 +513,11 @@ public sealed partial class GameServer
     /// <summary>Der Sprung ist nur ein Bild (<see cref="EntityStrikeMsg"/>): Auf dem Server bleibt der Fisch im Wasser.</summary>
     private void ShowRise(ServerEntity e, FishState f, Vec3d surface, bool jump)
     {
-        float pitch = (float)System.Math.Clamp(1.25 - f.Def.Length * f.Size * 0.35, 0.6, 1.3); // große platschen tiefer
+        double length = f.Def.Length * f.Size; // große platschen lauter und etwas tiefer
+        float pitch = (float)System.Math.Clamp(1.2 - length * 0.3, 0.82, 1.2), gain = (float)System.Math.Clamp(0.55 + length * 0.4, 0.55, 1);
         if (jump) SendToKnowing(e.Id, new EntityStrikeMsg(e.Id));
-        EmitSound(jump ? Sound.FishJump : Sound.FishRing, surface, 1, pitch);
+        if (jump && length > BigFish) EmitSound(Sound.BigSplash, surface, 1, (float)System.Math.Clamp(1.1 - (length - BigFish) * 0.25, 0.9, 1.1));
+        else EmitSound(jump ? Sound.FishJump : Sound.FishRing, surface, gain, pitch);
     }
 
     // ---------------- Bewegung ----------------

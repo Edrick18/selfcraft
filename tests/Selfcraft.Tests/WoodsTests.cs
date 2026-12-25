@@ -85,13 +85,13 @@ public static class WoodsTests
         foreach (var (dx, dy, dz, id) in cypress) world2.Map[root.Offset(dx, dy, dz)] = id;
         Assert.Equal(cypress.Count, Trees.Find(world2, root).Count, "Sumpfzypresse fällt ganz, Äste und Nadeln");
 
-        // Was die Stämme geben: Zypresse Feuerholz, Bambus Bambusstangen (mit dem Beil), Bambuslaub nichts
+        // Was die Stämme geben: Zypresse Feuerholz, Bambus Bambusstangen (mit dem Beil), Bambuslaub höchstens einen Setzling
         var axe = ItemRegistry.Tool(ItemIds.FlintAxe);
         var rng = new Random(3);
         Assert.Equal(ItemIds.Firewood, Trees.Drop(BlockIds.MedCypressLog), "Zypressenstamm gibt Feuerholz");
         Assert.True(BlockDrops.Roll(BlockIds.GreenBamboo, axe, rng).Single().Id == ItemIds.BambooStakes, "Bambusrohr gibt Bambusstangen");
         Assert.True(BlockDrops.Roll(BlockIds.GreenBamboo, null, rng).Count == 0, "ohne Beil nichts");
-        Assert.True(Enumerable.Range(0, 200).All(_ => BlockDrops.Roll(BlockIds.BrownBambooLeaves, null, rng).Count == 0), "Bambuslaub gibt nichts");
+        Assert.True(Enumerable.Range(0, 200).All(_ => BlockDrops.Roll(BlockIds.BrownBambooLeaves, null, rng).All(d => d.Id == TreeSeeds.SaplingOf(TreeKind.BrownBamboo))), "Bambuslaub gibt nur Setzlinge");
         Assert.True(Trees.Fells(BlockIds.KapokLog, axe) && Trees.Fells(BlockIds.GreenBamboo, axe) && !Trees.Fells(BlockIds.KapokLogPlaced, axe), "Fällen");
         Assert.Equal(BlockIds.KapokLogPlaced, Trees.Placed(BlockIds.KapokLog), "gesetzter Kapok");
         Assert.Equal(BlockIds.MedCypressLog, Trees.Placed(BlockIds.MedCypressLog), "Zypresse ohne gesetzten Stamm");
@@ -103,21 +103,24 @@ public static class WoodsTests
     {
         ItemStack[] Grid(params ushort[] ids) => [.. ids.Select(i => new ItemStack(i, 1)), .. Enumerable.Repeat(ItemStack.Empty, 9 - ids.Length)];
 
-        // Bretter aus zwei Stämmen sind Bretter der Holzart
-        Assert.True(Recipes.Match(Grid(BlockIds.KapokLog, BlockIds.KapokLog))?.Output == new ItemStack(BlockIds.KapokPlanks, 6), "Kapokbretter");
-        Assert.True(Recipes.Match(Grid(BlockIds.Log, BlockIds.Log))?.Output == new ItemStack(BlockIds.Planks, 6), "Eichenbretter");
-        Assert.True(Recipes.Match(Grid(BlockIds.BirchLog, BlockIds.PineLog))?.Output.Id == BlockIds.BirchPlanks, "gemischt: Holz des ersten Stamms");
-        Assert.True(Recipes.Match(Grid(BlockIds.MedCypressLog, BlockIds.MedCypressLog)) is null, "Mittelmeerzypresse gibt keine Bretter");
-        Assert.True(Trees.All.Where(d => d.Planks != 0).All(d => Mechanics.RecipeFor(ContainerKind.Sawmill, d.Log)?.Output == d.Planks), "Sägewerk je Holzart");
-        Assert.True(Mechanics.RecipeFor(ContainerKind.Sawmill, BlockIds.RedwoodPlanks)?.Output == ItemIds.Stick, "Bretter zu Stöcken");
+        // Bretter sägt man am liegenden Stamm (LogWorkTests), im Raster gibt es sie nicht mehr
+        Assert.True(Recipes.Match(Grid(BlockIds.KapokLog, BlockIds.KapokLog)) is null && Recipes.Match(Grid(BlockIds.Log, BlockIds.Log)) is null, "keine Bretter aus Stämmen im Raster");
+        Assert.True(Boards.OfLog(BlockIds.MedCypressLog) == 0, "Mittelmeerzypresse gibt keine Bretter");
+        Assert.True(Trees.All.Where(d => d.Planks != 0).All(d => Mechanics.RecipeFor(ContainerKind.Sawmill, d.Log)?.Output == Boards.OfPlanks(d.Planks)), "Sägewerk je Holzart");
+        Assert.True(Mechanics.RecipeFor(ContainerKind.Sawmill, BlockIds.RedwoodPlanks) is { Output: ItemIds.Stick } block
+            && Mechanics.RecipeFor(ContainerKind.Sawmill, Boards.OfPlanks(BlockIds.RedwoodPlanks)) is { Output: ItemIds.Stick } single
+            && block.OutputCount == Boards.PerBlock * single.OutputCount, "Bretter zu Stöcken, einzeln so viele wie als Block");
 
         // Rezepte mit Brettern nehmen jede Holzart (ohne Form und mit Form)
-        Assert.True(Recipes.Match(Grid(Enumerable.Repeat(BlockIds.PurpleheartPlanks, 8).ToArray()))?.Output.Id == BlockIds.Chest, "Truhe aus Purpurherz");
+        ushort[] chest = [.. Enumerable.Repeat(Boards.OfPlanks(BlockIds.PurpleheartPlanks), 9)];
+        chest[4] = Nails.Of(Metal.Iron); // in der Mitte
+        Assert.True(Recipes.Match(Grid(chest))?.Output.Id == BlockIds.Chest, "Truhe aus Purpurherz");
+        Assert.True(Recipes.Match(Grid(chest[..4]))?.Output.Id != BlockIds.Chest && Recipes.Match(Grid([.. chest.Where(i => !Nails.Is(i))])) is null, "ohne Nägel keine");
         var trough = new ItemStack[9];
-        trough[0] = trough[2] = new ItemStack(BlockIds.EbonyPlanks, 1);
-        trough[4] = new ItemStack(BlockIds.BirchPlanks, 1);
+        trough[0] = trough[2] = new ItemStack(Boards.OfPlanks(BlockIds.EbonyPlanks), 1);
+        trough[4] = new ItemStack(Boards.OfPlanks(BlockIds.BirchPlanks), 1);
         Assert.True(Recipes.Match(trough)?.Output.Id == BlockIds.Trough, "Trog aus gemischten Brettern");
-        Assert.True(Recipes.Variants(Recipes.AnyPlanks).Count() == 12 && Recipes.IngredientName(Recipes.AnyPlanks) == "Bretter (beliebig)", "zwölf Hölzer");
+        Assert.True(Recipes.Variants(Recipes.AnyBoard).Count() == 12 && Recipes.IngredientName(Recipes.AnyBoard) == "Brett (beliebig)", "zwölf Hölzer");
         Assert.True(FireRules.FuelSeconds(BlockIds.KapokPlanks) == FireRules.FuelSeconds(BlockIds.Planks), "Kapokbretter brennen wie Eiche");
 
         // Gestapelter Bambus aus vier Bündeln Bambusstangen

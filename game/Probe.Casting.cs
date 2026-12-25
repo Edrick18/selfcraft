@@ -101,6 +101,8 @@ public partial class Probe
         await Until(() => server.MoldAt(pickSpot).Temperature < Heat.MeltPoint(Metal.Copper) && server.MoldAt(ingotSpot).Temperature < Heat.MeltPoint(Metal.Copper),
             30, "Kupfer erstarrt");
         int picksBefore = Count(Metals.Tool(Metal.Copper, MetalTool.Pickaxe)), ingotsBefore = Count(Metals.Ingot(Metal.Copper));
+        s.Client.SendChat("/gib stick 1"); // der Stiel der Spitzhacke
+        await Until(() => Count(ItemIds.Stick) > 0, 3, "ein Stock");
         s.Client.SelectSlot(Slot(ItemIds.FireDrill));
         await Seconds(0.1);
         s.Client.UseBlock(pickSpot);

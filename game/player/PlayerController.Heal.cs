@@ -59,7 +59,7 @@ public partial class PlayerController
         var stack = _client.Inventory.SelectedStack;
         var def = !stack.IsEmpty && ItemRegistry.Exists(stack.Id) ? ItemRegistry.Get(stack.Id) : null;
         // Heilmittel, alle Speisen und Getränke (Essen und Trinken haben dieselbe Hand: Becher und Brot sind echte Formen) und der Probelauf
-        bool healing = def?.Heal is not null || def is not null && (def.Food is not null || Wrapping.CanEat(stack) || UseMotion.IsSipped(def) || UseStyleForTest is not null);
+        bool healing = def?.Heal is not null || def is not null && (def.IsFood || Wrapping.CanEat(stack) || UseMotion.IsSipped(def) || UseStyleForTest is not null);
         if (healing && (_eatProgress > 0 || UseAtForTest is not null)) _useHold = 0.15;
         else _useHold = Math.Max(0, _useHold - delta);
         _useBlend = Mathf.MoveToward((float)_useBlend, healing && _useHold > 0 ? 1f : 0f, (float)(delta * UseBlendRate));

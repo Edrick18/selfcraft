@@ -26,9 +26,6 @@ public static class MineralItems
         new(ItemIds.Cerussite, "cerussite", "Weißbleierzbrocken", Modern.IconTile(ItemIds.Cerussite)),
     ];
 
-    /// <summary>2700–2726 und 3250–3261: jeder Klumpen unter dem Hammer (<see cref="OreLumps"/>).</summary>
-    public static IEnumerable<Recipe> Recipes() => OreLumps.Recipes();
-
     /// <summary>So viele Bleierzbrocken braucht ein Barren.</summary>
     private const int LeadPerIngot = Casting.UnitsPerIngot / Casting.UnitsPerNugget;
 
@@ -58,7 +55,7 @@ public static class MineralItems
         ItemIds.Anthracite => "Anthrazit abbauen: tiefschwarze, glänzende Flöze tief im Berg; braucht eine Bronzespitzhacke",
         ItemIds.Chromite => $"Chromerz abbauen (schwarze Körner in dünnen Bändern, tief im Berg; {PickFor(Minerals.ChromiteOre)}) {Smash}. Lose Brocken gibt es davon nicht",
         ItemIds.Pyrite => $"Lose Pyritbrocken am Boden aufheben oder Pyrit abbauen (blassgoldene Würfel im Schiefer, nahe der Kohle; {PickFor(Minerals.Pyrite0)}) {Smash}. "
-            + $"In der Feuerstelle geröstet geben {Cooking.InputPer(ItemIds.Pyrite)} Brocken einen {Name(ItemIds.Sulfur)}",
+            + $"Im Tiegel auf der Feuerstelle geben {Casting.PyritePerSulfur} Brocken einen {Name(ItemIds.Sulfur)}",
         ItemIds.Galena => $"Bleiglanz abbauen (bleigraue, spiegelnde Würfel, tief in Kalkstein und Schiefer; {PickFor(Minerals.Galena0)}) {Smash}. " + SameLead,
         ItemIds.Cerussite => $"Loses Weißbleierz am Boden aufheben oder Weißbleierz abbauen (weiße, seidige Stängel, dicht unter dem Gras; {PickFor(Minerals.Cerussite0)}) {Smash}. " + SameLead,
         Minerals.ChromiteOre => "Nur mit dem Befehl /gib, beim Abbauen gibt es einen Chromitklumpen",
@@ -98,7 +95,7 @@ public static class MineralItems
         var chunk = OreLumps.Chunks(id);
         bool graded = OreLumps.HasGrades(OreLumps.SortOf(id));
         return $"{BlockRegistry.Get(OreLumps.BlockOf(OreLumps.InGrade(id, OreGrade.Medium))).Name} abbauen ({PickFor(OreLumps.BlockOf(id))}): ein Klumpen je Block"
-            + $"{(graded ? ", umso größer, je besser die Güte" : "")}. Schmelzen kann man ihn so nicht. Hammer, Klöpfel oder Schlägel im Herstellraster zerschlagen ihn in {Name(chunk.Id)}: "
+            + $"{(graded ? ", umso größer, je besser die Güte" : "")}. Schmelzen kann man ihn so nicht. Auf harten Boden gelegt, zerschlagen ihn Hammer, Klöpfel oder Schlägel in {Name(chunk.Id)}: "
             + (graded ? $"{Yields(OreLumps.BlockOf(id))} Stück je nach Güte" : $"{chunk.Count} Stück");
     }
 

@@ -50,7 +50,7 @@ public sealed partial class GameServer
         if (before.FireSpread && !now.FireSpread)
             foreach (var p in _blazes.Keys.ToList()) PutOutBlaze(p);
         if (now.SaplingGrowthRate != before.SaplingGrowthRate)
-            foreach (var (pos, t) in _blockTimers.Where(t => t.Value.Block is BlockIds.TreeSeedling or BlockIds.Sapling).ToList())
+            foreach (var (pos, t) in _blockTimers.Where(t => TreeSeeds.IsSeedling(t.Value.Block) || TreeSeeds.IsSapling(t.Value.Block)).ToList())
                 _blockTimers[pos] = t with { Due = GameHours + (t.Due - GameHours) * before.SaplingGrowthRate / now.SaplingGrowthRate };
         if (now.SpawnRadius != before.SpawnRadius)
         {

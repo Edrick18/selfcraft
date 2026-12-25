@@ -64,12 +64,9 @@ public static class OreLumpTests
         Assert.True(Panning.Table.All(t => !OreLumps.Is(t.Item)), "Waschpfanne");
     }
 
-    private static Recipe? Struck(ushort hammer, ItemStack what)
-    {
-        var grid = Enumerable.Repeat(ItemStack.Empty, Recipes.GridSize).ToArray();
-        (grid[0], grid[3]) = (hammer == 0 ? ItemStack.Empty : new ItemStack(hammer, 1), what);
-        return Recipes.Match(grid);
-    }
+    /// <summary>Auf hartem Boden mit diesem Hammer: was aus einem Klumpen wird, null, wenn nichts geschieht.</summary>
+    private static ItemStack? Struck(ushort hammer, ItemStack what) =>
+        GroundWork.Of(hammer == 0 ? ItemStack.Empty : new ItemStack(hammer, 1), what) is { } task ? GroundWork.Make(task, what).Single() : null;
 
     /// <summary>Unter jedem Hammer, auch dem Holzklöpfel, und im Pochwerk so viele Brocken, wie der Block früher gab.</summary>
     [Test]
@@ -80,13 +77,13 @@ public static class OreLumpTests
         {
             ushort lump = OreLumps.Of(block);
             foreach (ushort hammer in hammers)
-                Assert.True(Struck(hammer, new ItemStack(lump, 5)) is { Output: var o } && o == new ItemStack(chunk, count), $"{Name(lump)} unter {Name(hammer)}: {count} × {Name(chunk)}");
+                Assert.True(Struck(hammer, new ItemStack(lump, 5)) == new ItemStack(chunk, count), $"{Name(lump)} unter {Name(hammer)}: {count} × {Name(chunk)}");
             Assert.True(Struck(0, new ItemStack(lump, 1)) is null && Struck(ItemIds.FlintAxe, new ItemStack(lump, 1)) is null, $"{Name(lump)}: nicht ohne Hammer");
             Assert.True(Mechanics.RecipeFor(ContainerKind.StampMill, lump) is { InputCount: 1 } r && r.Output == chunk && r.OutputCount == count, $"{Name(lump)}: im Pochwerk ohne Zuschlag");
             Assert.True(ContainerRules.InputSlots(ContainerKind.StampMill).All(s => ContainerRules.Accepts(ContainerKind.StampMill, s, lump)) && Mechanics.RecipeFor(ContainerKind.Mill, lump) is null, "das Pochwerk nimmt ihn, die Mühle nicht");
         }
-        var numbers = Recipes.All.Where(r => r.Inputs is [var one] && OreLumps.Is(one)).Select(r => r.Id).ToArray();
-        Assert.True(numbers.Order().SequenceEqual(Enumerable.Range(2700, 27).Concat(Enumerable.Range(3250, 12))), "Rezepte 2700 bis 2726 und 3250 bis 3261");
+        Assert.True(OreLumps.All.Select(OreLumps.RecipeOf).Order().SequenceEqual(Enumerable.Range(2700, 27).Concat(Enumerable.Range(3250, 12))), "Rezepte 2700 bis 2726 und 3250 bis 3261");
+        Assert.True(!Recipes.All.Any(r => r.Inputs.Any(OreLumps.Is)), "im Raster zerschlägt man nichts mehr");
         Assert.True(Recipes.All.All(r => !OreLumps.Is(r.Output.Id)) && Mechanics.Recipes.All(r => !OreLumps.Is(r.Output)), "aus Brocken wird nie wieder ein Klumpen");
     }
 
@@ -106,7 +103,7 @@ public static class OreLumpTests
             foreach (var kind in furnaces)
                 for (int slot = 0; slot < ContainerRules.SlotCount(kind); slot++)
                     Assert.True(!ContainerRules.Accepts(kind, slot, id), $"{Name(id)}: {ContainerRules.Title(kind)}, Feld {slot}");
-            Assert.True(ItemCatalog.ProcessesUsing(id).All(p => p.Station == ContainerKind.StampMill), $"{Name(id)}: nur das Pochwerk");
+            Assert.True(ItemCatalog.ProcessesUsing(id).All(p => p.Station is ContainerKind.StampMill or ContainerKind.GroundStorage), $"{Name(id)}: nur Hammer und Pochwerk");
         }
         Assert.True(Casting.CanMelt(ItemIds.CopperNugget) && Casting.CanMelt(ItemIds.Sphalerite), "Brocken weiter schon");
     }
@@ -128,7 +125,7 @@ public static class OreLumpTests
         foreach (var block in new[] { Ores.Block(0, OreGrade.Poor), Minerals.Block(OreVariant.Malachite, OreGrade.Poor), Ores.Block(1, OreGrade.Poor), Minerals.ZincOre, Minerals.BismuthOre })
         {
             var lump = BlockDrops.Roll(block, Pick(Metal.Copper), rng)[0];
-            Assert.True(Struck(ItemIds.WoodMallet, lump) is { Output: var chunk } && Casting.CanMelt(chunk.Id), $"{BlockRegistry.Get(block).Name}: Kupferspitzhacke, Holzklöpfel, Tiegel");
+            Assert.True(Struck(ItemIds.WoodMallet, lump) is { } chunk && Casting.CanMelt(chunk.Id), $"{BlockRegistry.Get(block).Name}: Kupferspitzhacke, Holzklöpfel, Tiegel");
         }
     }
 
@@ -145,8 +142,8 @@ public static class OreLumpTests
                 ItemIds.CopperNugget or ItemIds.MalachiteChunk => "Kupfer", ItemIds.Cassiterite => "Zinn", ItemIds.Sphalerite => "Zink", ItemIds.Bismuthinite => "Wismut",
                 ItemIds.Chromite => "Chrom", ItemIds.Galena or ItemIds.Cerussite => "Blei", _ => "Eisen",
             };
-            // Pyrit kommt nicht in den Tiegel, dort steht, was das Rösten gibt
-            Assert.Equal(chunk == ItemIds.Pyrite ? $"{name} ({count / 2} Schwefel)" : $"{name} ({count * 5} Einheiten {metal})", ItemRegistry.Describe(new ItemStack(lump, 3)), "Kurzinfo");
+            // aus Pyrit wird kein Metall, dort steht der Schwefel
+            Assert.Equal(chunk == ItemIds.Pyrite ? $"{name} ({count / 4.0:0.#} Schwefel)" : $"{name} ({count * 5} Einheiten {metal})", ItemRegistry.Describe(new ItemStack(lump, 3)), "Kurzinfo");
             ushort page = OreLumps.InGrade(lump, OreGrade.Medium);
             Assert.True(Lexicon.ItemFor(lump) == page && ItemCatalog.Listed.Any(d => d.Id == page), $"{name}: die mittlere Güte steht für alle");
             Assert.True(ItemCatalog.Listed.Any(d => d.Id == lump) == (lump == page), $"{name}: steht nur einmal in der Liste");
@@ -157,7 +154,7 @@ public static class OreLumpTests
                     && Name(ItemIds.OreLump1 + 9) == "Weißbleierzklumpen", "Namen");
         Assert.Equal("Kristallisiertes Eisenerz (reich, 50 Einheiten Eisen)", ItemRegistry.Describe(new ItemStack(CrystalOres.Of(2, OreGrade.Rich), 1)), "Kristallerz ebenso");
         Assert.Equal(12, ItemCatalog.Listed.Count(d => OreLumps.Is(d.Id)), "zwölf Einträge");
-        Assert.Equal(12, ItemCatalog.RecipesUsing(ItemIds.WoodMallet).Count(r => OreLumps.Is(r.Inputs[0])), "beim Hammer steht jede Sorte einmal");
+        Assert.Equal(12, ItemCatalog.ProcessesUsing(ItemIds.WoodMallet).Count(r => OreLumps.Is(r.Input) && r.Station == ContainerKind.GroundStorage), "beim Hammer steht jede Sorte einmal");
     }
 
     /// <summary>Arm klein, ergiebig groß: als Körper, im Fach und auf dem Regal, dort immer im selben Maßstab.</summary>
@@ -209,56 +206,6 @@ public static class OreLumpTests
             ushort lump = OreLumps.Of(block), chunk = Ores.Chunk(block);
             Assert.True(Stock(true, (lump, 2)).Fits(chunk, Ores.Nuggets(block) * 2) && !Stock(true, (lump, 2)).Fits(chunk, Ores.Nuggets(block) * 2 + 1), $"{Name(lump)}: zwei Klumpen, zweimal so viele Brocken");
             Assert.True(!Stock(false, (lump, 2)).Fits(chunk, 1), $"{Name(lump)}: nicht ohne Hammer");
-        }
-    }
-
-    /// <summary>Ein ganzer Stapel mit einem Umschalt-Klick; jeder Klumpen nutzt den Hammer einmal ab, und wenn er zerbricht, bleibt der Rest liegen.</summary>
-    [Test]
-    public static void AWholeStackBreaksInOneClick()
-    {
-        string dir = Path.Combine(Path.GetTempPath(), "selfcraft-test-" + Guid.NewGuid().ToString("N")[..8]);
-        try
-        {
-            using var server = new GameServer(new ServerOptions
-            {
-                WorldDirectory = dir, WorldName = "Testwelt", Seed = 4711, Port = 0, BindAddress = IPAddress.Loopback, ViewDistance = 2, Admins = ["Anna"], SpawnCreatures = false,
-            });
-            server.Start();
-            using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
-            void Pump() => a.Poll(_ => { });
-            int Count(ushort id) => a.Inventory.CountOf(id);
-            ushort lump = OreLumps.Of(Ores.Block(0, OreGrade.Bountiful)), hammer = Metals.Tool(Metal.Copper, MetalTool.Hammer);
-
-            void Lay(ushort tool)
-            {
-                server.ClearInventoryForTest("Anna");
-                Assert.Eventually(() => a.Inventory.Snapshot().All(s => s.IsEmpty) && a.Grid.All(s => s.IsEmpty), Pump, "leer");
-                server.SetSlotForTest("Anna", 0, new ItemStack(tool, 1));
-                server.SetSlotForTest("Anna", 1, new ItemStack(lump, 64));
-                Assert.Eventually(() => Count(lump) == 64 && Count(tool) == 1, Pump, "Klumpen und Hammer");
-                foreach (var (slot, cell) in new[] { (0, 0), (1, 3) })
-                {
-                    a.ClickSlot(SlotArea.Inventory, slot, 0);
-                    a.ClickSlot(SlotArea.Grid, cell, 0);
-                }
-                Assert.Eventually(() => a.GridRecipe?.Output == new ItemStack(ItemIds.CopperNugget, 7) && a.Grid[3].Count == 64, Pump, "im Raster steht das Ergebnis");
-                a.ClickSlot(SlotArea.Output, 0, 2);
-            }
-
-            Lay(hammer);
-            Assert.Eventually(() => Count(ItemIds.CopperNugget) == 64 * 7 && a.Grid[3].IsEmpty, Pump, "64 Klumpen, 448 Brocken");
-            Assert.True(a.Grid[0].Id == hammer && a.Grid[0].Data == 64, $"der Hammer hat 64 Schläge hinter sich ({a.Grid[0].Data})");
-            a.ClickSlot(SlotArea.Grid, 0, 2);
-            Assert.Eventually(() => a.Grid[0].IsEmpty, Pump, "Hammer zurück");
-
-            Lay(ItemIds.WoodMallet);
-            int lasts = ItemRegistry.Get(ItemIds.WoodMallet).Durability;
-            Assert.Eventually(() => a.Grid[0].IsEmpty, Pump, "der Holzklöpfel zerbricht");
-            Assert.True(lasts < 64 && Count(ItemIds.CopperNugget) == lasts * 7 && a.Grid[3] == new ItemStack(lump, 64 - lasts), $"nach {lasts} Schlägen, der Rest bleibt liegen ({a.Grid[3].Count})");
-        }
-        finally
-        {
-            try { Directory.Delete(dir, recursive: true); } catch { /* egal */ }
         }
     }
 }

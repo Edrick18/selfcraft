@@ -6,6 +6,7 @@ using Godot;
 using Selfcraft.Core.Effects;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
+using Selfcraft.Core.Physics;
 using Selfcraft.Core.Players;
 using Selfcraft.Core.World;
 using Selfcraft.Game.World;
@@ -66,8 +67,11 @@ public partial class RemotePlayers : Node3D
     public Vector3? MainItemPosition(int id) =>
         _figures.TryGetValue(id, out var f) && f.Main.Item.Visible ? f.Main.Item.GlobalPosition : null;
 
-    /// <summary>Ein Mitspieler hat einen Schritt getan (Ort seiner Füße).</summary>
-    public event System.Action<Vec3d>? Stepped;
+    /// <summary>Ein Mitspieler hat einen Schritt getan: Ort seiner Füße, was seine Rüstung dazugibt, wie laut und wie hoch (<see cref="Sounds.Footfall"/>).</summary>
+    public event System.Action<Vec3d, (Sound Sound, float Gain), float, float>? Stepped;
+
+    /// <summary>Schneller als das läuft er (Blöcke je Sekunde).</summary>
+    private const double Runs = (PlayerBody.WalkSpeed + PlayerBody.SprintSpeed) / 2;
 
     public void Add(int id, string name, Vec3d pos, float yaw, Appearance look = default)
     {
@@ -119,7 +123,9 @@ public partial class RemotePlayers : Node3D
         var armor = new ItemStack[ArmorRules.ArmorSlots];
         for (int i = 0; i < armor.Length; i++)
             armor[i] = i < worn.Count && worn[i] != 0 ? new ItemStack(worn[i], 1, 0, i < f.Builds.Length ? f.Builds[i] : 0) : ItemStack.Empty;
-        f.Wear(worn, ArmorRules.Parts(armor, _builds));
+        var parts = ArmorRules.Parts(armor, _builds);
+        f.Wear(worn, parts);
+        f.Clink = Sounds.ArmorStep(parts);
         f.LightTimer = 0;
     }
 
@@ -241,10 +247,13 @@ public partial class RemotePlayers : Node3D
             // Ton: man hört die anderen gehen
             double moved = speed * delta;
             f.Stride = moved < 0.001 || moved > 2 ? Sounds.Stride * 0.6 : f.Stride + moved;
-            if (f.Stride >= Sounds.Stride)
+            bool runs = speed > Runs;
+            if (f.Stride >= (runs ? Sounds.RunStride : Sounds.Stride))
             {
                 f.Stride = 0;
-                Stepped?.Invoke(f.Current);
+                f.Left = !f.Left;
+                var (gain, pitch, _) = Sounds.Footfall(false, runs, f.Left);
+                Stepped?.Invoke(f.Current, f.Clink, gain, pitch);
             }
             if (!aboard)
             {
@@ -453,6 +462,7 @@ public partial class RemotePlayers : Node3D
         private readonly PlayerModel _model;
         private double _phase;
         public double Stride;
+        public bool Left;
 
         /// <summary>So weit liegen die Füße hinter der Mitte des Kopfteils (Blöcke), und so weit hebt sich der Körper über die Liegefläche.</summary>
         public const double LieBack = 1.45, LieLift = 0.17;
@@ -503,6 +513,9 @@ public partial class RemotePlayers : Node3D
 
         /// <summary>Die Nummern der getragenen Rüstungsstücke (0 = keines).</summary>
         public int[] Builds { get; set; } = [];
+
+        /// <summary>Was die Rüstung zu jedem Schritt dazugibt.</summary>
+        public (Sound Sound, float Gain) Clink { get; set; }
 
         public void Wear(IReadOnlyList<ushort> worn, IReadOnlyList<ItemStack> parts)
         {

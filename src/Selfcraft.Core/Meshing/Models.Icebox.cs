@@ -80,8 +80,21 @@ public static partial class Models
     {
         if (items.Count == 0) return;
         bool ice = items.Count > IceVessels.BucketSlots;
+        if (!ice && items.Count > 1 && items[1].Id == ItemIds.Honeycomb) CombsOverPail(list, items[0], items[1].Count / (float)CombPress.Strokes);
         IceInVessel(list, items[0], ice ? items[1].Count : 0, ice ? items[2].Count : 0, IceVessels.Bucket.Size, PailFloor, PailBrim, 3.7f, 1.3f,
             (y0, y1, tile) => Octa(list, y1 > 3.3f ? 3.95f : 3.35f, y0, y1, tile));
+    }
+
+    /// <summary>Waben, die über dem Eimer ausgepresst werden (<see cref="CombPress"/>): Sie werden immer flacher, und der Honig läuft daraus herunter.</summary>
+    private static void CombsOverPail(List<ModelBox> list, ItemStack inside, float done)
+    {
+        int comb = FoodParts.Tile(FoodParts.CombFace), honey = LiquidTile(inside.IsEmpty ? new ItemStack(ItemIds.HoneyLiquid, 1) : inside);
+        float y = PailBrim + 0.6f, high = 3.2f - 2.2f * done;
+        list.Add(new(5.2f, y, 5.6f, 10.8f, y + high, 10.4f, comb, RotY: 24, Ox: 8, Oz: 8));
+        list.Add(new(5.6f, y + high + 0.05f, 6.0f, 10.4f, y + high * 1.6f, 10.0f, comb, RotY: -13, Ox: 8, Oz: 8));
+        list.Add(new(7.6f, PailFloor, 7.7f, 8.3f, y, 8.4f, honey));
+        list.Add(new(6.3f, y - 1.6f, 8.8f, 6.8f, y, 9.3f, honey));
+        list.Add(new(9.3f, y - 1.1f, 6.7f, 9.8f, y, 7.2f, honey));
     }
 
     /// <summary>

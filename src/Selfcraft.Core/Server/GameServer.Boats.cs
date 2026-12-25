@@ -145,7 +145,7 @@ public sealed partial class GameServer
     {
         if (e.Boat is not { } ride || s.Boat == e || !ReachesBoat(s, ride)) return;
         bool sawed = ride.Parts.Count > 0 || ride.Def.Steps.Length > 0 && ride.Step > 0;
-        if (sawed && ItemRegistry.Tool(s.Inventory.SelectedStack) is not { Form: ToolForm.Saw or ToolForm.Chainsaw }) return;
+        if (sawed && !Boards.IsSaw(s.Inventory.SelectedStack)) return;
         if (ride.Riders.Any(r => r != 0)) { s.Conn.Send(new ChatMsg(ChatKind.Reply, $"Im {ride.Def.Name} sitzt noch jemand.")); return; }
         if (e.Loot is { IsEmpty: false }) { s.Conn.Send(new ChatMsg(ChatKind.Reply, "Der Laderaum ist nicht leer.")); return; }
         HaulForGood(e, ride);

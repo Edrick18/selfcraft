@@ -349,6 +349,7 @@ public partial class SettingsScreen : Control
         if (option == GameOptions.FarLand)
             return FarLimit is { } far && values.Int(option) > far ? far == 0 ? "Dieser Server schickt kein Fernland." : $"Dieser Server erlaubt höchstens {far} Blöcke."
                 : values.Int(option) > 0 && values.Int(option) <= values.Int(GameOptions.ViewDistance) * Core.World.WorldConstants.ChunkSize ? "So weit reicht schon die Sichtweite." : "";
+        if (option == GameOptions.FarDetail && !option.Applies(values)) return "Wirkt nur mit Fernsicht.";
         if (option == GameOptions.RenderScale)
             return $"Die Welt wird mit {Mathf.RoundToInt(window.X * values.Float(option))} × {Mathf.RoundToInt(window.Y * values.Float(option))} Bildpunkten gezeichnet.";
         if (option == GameOptions.Upscaler && !option.Applies(values)) return "Wirkt nur bei einer Auflösung unter 100 %.";

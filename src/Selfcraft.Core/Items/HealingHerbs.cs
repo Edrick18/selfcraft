@@ -4,8 +4,8 @@ namespace Selfcraft.Core.Items;
 
 /// <summary>
 /// Heilkräuter, Umschlag und Tee (Steinzeit bis Kupferzeit): Gegenstände dieses Teils. Schafgarbe und Lavendel wachsen wild als
-/// Blumen auf den Wiesen (Welterzeugung: <c>TerrainGenerator.Undergrowth</c>) und geben beim Abbauen ein bis zwei Kräuter. Aus drei
-/// Schafgarben und etwas Trockengras bindet man im Raster einen Kräuterumschlag. Den Heilkräutertee zieht man im Kochtopf (Regeln in
+/// Blumen auf den Wiesen (Welterzeugung: <c>TerrainGenerator.Undergrowth</c>) und geben beim Abbauen ein bis zwei Kräuter. Aus vier
+/// Schafgarben und zwei Schilfhalmen bindet man im Raster zwei Kräuterumschläge. Den Heilkräutertee zieht man im Kochtopf (Regeln in
 /// <see cref="Cooking"/>): Heilkräuter und ein Eimer Wasser in die Felder unter den Topf, am Feuer oder auf dem Herd kochen, mit dem Tonbecher
 /// schöpfen. In den Tee gehört auch Süßholz vom Acker (<see cref="IsHerb"/>), sonst in kein Heilmittel. Alle Zahlen sind vorläufig, von Claude gesetzt.
 /// </summary>
@@ -61,7 +61,7 @@ public static class HealingHerbs
         ItemIds.Licorice => $"Heilkraut für den Heilkräutertee, allein oder mit Schafgarbe und Lavendel gemischt: im Kochtopf mit Wasser aus dem Eimer je Becher {Cooking.TeaHerbsPerCup} Kräuter und "
                             + "1 l Wasser. Für Umschlag, Salbe und Tinktur taugt es nicht",
         _ when IsHerb(id) => $"Im Kochtopf mit Wasser aus dem Eimer ziehen sie Heilkräutertee (je Becher {Cooking.TeaHerbsPerCup} Kräuter und 1 l Wasser); im Raster geben "
-                             + "drei Schafgarben (oder zwei und ein Lavendel) mit Trockengras einen Kräuterumschlag",
+                             + "vier Schafgarben (oder drei und ein Lavendel) mit zwei Schilfhalmen zwei Umschläge (Kräuterumschlag)",
         _ => null,
     };
 
@@ -100,9 +100,9 @@ public static class HealingHerbs
     /// <summary>Rezeptnummern 1100–1119.</summary>
     public static IEnumerable<Recipe> Recipes() =>
     [
-        // Kräuterumschlag: drei Schafgarben in ein Bündel, mit Trockengras (als Bast) gebunden
-        new(1100, new ItemStack(ItemIds.Poultice, 1), [ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.DryGrass]),
-        // mit Lavendel statt der dritten Schafgarbe: der Lavendel macht ihn nicht schlechter, so findet jede Wiese ihren Umschlag
-        new(1101, new ItemStack(ItemIds.Poultice, 1), [ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.HerbLavender, ItemIds.DryGrass]),
+        // Kräuterumschlag: vier Schafgarben und zwei Schilfhalme zum Binden (im Vorbild 4 Schachtelhalm und 2 Rohrkolben für vier schwächere; loses Gras hält kein Bündel zusammen)
+        new(1100, new ItemStack(ItemIds.Poultice, 2), [ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.ReedStalk, ItemIds.ReedStalk]),
+        // mit Lavendel statt der vierten Schafgarbe: der Lavendel macht ihn nicht schlechter, so findet jede Wiese ihren Umschlag
+        new(1101, new ItemStack(ItemIds.Poultice, 2), [ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.HerbYarrow, ItemIds.HerbLavender, ItemIds.ReedStalk, ItemIds.ReedStalk]),
     ];
 }

@@ -58,9 +58,9 @@ public static class StainlessItems
         ushort sheet = ItemIds.StainlessSheet;
         // die Wanne aus Blech, dahinter Bretter gegen die Wärme, unten Motor und Kühlrohre
         yield return R(2750, BlockIds.Freezer, 1, "###/###", (sheet, 5), (ItemIds.ControlBoard, 1), (sheet, 5),
-            (ItemIds.CastIronPipe, 4), (BlockIds.ElectricMotor, 1), (Items.Recipes.AnyPlanks, 6));
+            (ItemIds.CastIronPipe, 4), (BlockIds.ElectricMotor, 1), (Items.Recipes.AnyBoard, 6));
         yield return R(2751, BlockIds.Tank, 1, "##/##", (sheet, 6), (ItemIds.Glass, 1), (sheet, 6), (ItemIds.CastIronPipe, 1));
-        yield return R(2752, BlockIds.StainlessWall, WallsPerCraft, "#/#", (sheet, SheetsPerWalls), (Items.Recipes.AnyPlanks, 1));
+        yield return R(2752, BlockIds.StainlessWall, WallsPerCraft, "#/#", (sheet, SheetsPerWalls), (Items.Recipes.AnyBoard, 1));
         foreach (var r in IceCream.Recipes(2760)) yield return r;
     }
 

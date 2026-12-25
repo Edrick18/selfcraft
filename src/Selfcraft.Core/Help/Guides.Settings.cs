@@ -15,7 +15,7 @@ public static partial class Lexicon
             P.List(
                 "Grafik: wie weit und wie fein das Spiel zeichnet.",
                 "Anzeige: Fenster, Bildrate, Sichtfeld, Größe der Oberfläche und Farben.",
-                "Ton: drei Lautstärken.",
+                "Ton: vier Lautstärken.",
                 "Steuerung: Tempo der Maus, Klopfen und Schmieden von selbst."),
             P.Text("Fährst du über eine Zeile, steht rechts, was sie bewirkt und wie viel Bildrate sie kostet. Oben rechts läuft die Bildrate mit. „Bild ansehen“ nimmt das Fenster kurz weg. Ein roter Strich vor der Zeile heißt: nicht wie vorgegeben. Der runde Pfeil daneben stellt sie zurück."),
             P.Heading("Wenn es ruckelt"),
@@ -29,7 +29,8 @@ public static partial class Lexicon
             P.Heading(GameOptions.FarLand.Name),
             P.Text($"Hinter der Sichtweite geht das Land weiter, bis zu {GameOptions.FarLand.Steps[^1].Text} weit und je ferner, desto gröber. So siehst du von einem Berg Küsten, Wälder und Gebirge, zu denen du noch wandern musst, und auch große Bauten. Tiere, Türen und Licht gibt es dort draußen nicht zu sehen. Nach dem Betreten einer Welt füllt sich die Ferne in den ersten Sekunden."),
             P.List(
-                $"Vorgegeben sind {GameOptions.FarLand.Steps[GameOptions.FarLand.Nearest(GameOptions.FarLand.Default)].Text}. Mehr Fernsicht kostet weniger Bildrate als mehr Sichtweite.",
+                $"Vorgegeben sind {GameOptions.FarLand.Steps[GameOptions.FarLand.Nearest(GameOptions.FarLand.Default)].Text}. Mehr Fernsicht kostet weniger Bildrate als mehr Sichtweite, {GameOptions.FarLand.Steps[^1].Text} kosten trotzdem viel, am meisten an Küsten und auf Bergen.",
+                $"„{GameOptions.FarDetail.Name}“ bestimmt, wie weit draußen du noch einzelne Bäume und Stufen erkennst, von „{GameOptions.FarDetail.Steps[0].Text}“ bis „{GameOptions.FarDetail.Steps[^1].Text}“.",
                 "Regen und Schneetreiben ziehen die Sicht zu, bei klarem Wetter reicht sie am weitesten.",
                 "Auf „aus“ endet die Welt an der Sichtweite im Dunst."),
             P.See("guide:steuerung", "guide:klaenge", "guide:mehrspieler"),

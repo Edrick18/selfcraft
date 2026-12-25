@@ -25,7 +25,7 @@ public static class Shields
 
     private static readonly (string Key, string Word, float Factor, int Durability)[] ByStuff =
     [
-        ("wood", "Holz", 0.75f, 60),
+        ("wood", "Holz", 0.75f, 80),
         ("copper", "Kupfer", 0.85f, 150),
         ("bronze", "Bronze", 0.92f, 250),
         ("iron", "Eisen", 1, 500),

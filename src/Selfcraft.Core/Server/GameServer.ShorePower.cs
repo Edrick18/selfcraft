@@ -46,7 +46,7 @@ public sealed partial class GameServer
         }
         if (best is null) return null;
         best.Boat!.Cable = post;
-        EmitSound(Sound.SwitchClick, ShorePower.Outlet(post), 0.8f, 0.75f);
+        EmitSound(Sound.SwitchClick, ShorePower.Outlet(post), 0.9f, 0.85f);
         ShowEngine(best, best.Boat);
         return best;
     }
@@ -61,7 +61,7 @@ public sealed partial class GameServer
     /// <summary>Das Boot ist weggefahren oder die Säule ist fort; die Säule merkt es beim nächsten Durchgang des Netzes.</summary>
     private void Unplug(BoatRide ride)
     {
-        if (ride.Cable is { } post) EmitSound(Sound.SwitchClick, ShorePower.Outlet(post), 0.8f, 0.65f);
+        if (ride.Cable is { } post) EmitSound(Sound.SwitchClick, ShorePower.Outlet(post), 0.5f, 0.85f); // Ausstecken klackt leiser
         ride.Cable = null;
     }
 }

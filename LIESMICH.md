@@ -14,7 +14,7 @@ Dazu kommen Tag und Nacht mit Licht und Fackeln, ein Kalender mit Jahreszeiten (
 
 **Nach dem ersten Probespielen:** Die Schnellleiste zeigt das gewählte Feld gelb umrandet, auch beim Mausrad und bei 1–9. Oben in der Mitte stehen Name und Zustand dessen, was man anschaut, und immer, **womit man es abbaut**: das einfachste Werkzeug, das reicht, mit seinem Bild und seiner Stufe („Mindestens Kupferspitzhacke (Stufe 2)“), grün, wenn das in der Hand genügt, rot, wenn nicht, oder „Von Hand“. Schwächeres Werkzeug prallt ab, der Block bleibt stehen: Fels geht erst mit der Kupferspitzhacke, Stämme nur mit dem Beil. Dieselbe Stufe steht im Namen jeder Spitzhacke, jedes Beils und jeder Schaufel. Bei Erde und Acker stehen dort auch Fruchtbarkeit und Bewässerung. Im Inventar steht am rechten Rand eine **Liste aller Gegenstände** mit Seiten und Suche: Linksklick zeigt das Rezept (fehlende Zutaten rot, Knopf „Ins Raster legen“), Rechtsklick zeigt, wofür man es braucht. Mit einem Stapel am Mauszeiger kann man über mehrere Felder **ziehen**: links wird gleichmäßig verteilt, rechts je eines. **Wasser fließt**: Es fällt nach unten, läuft bis zu sieben Blöcke weit und wird dabei flacher; ein Graben vom See füllt sich. Aus tiefem Wasser kommt man heraus, indem man mit Leertaste gegen das Ufer läuft. **Acker braucht Wasser** direkt daneben (auch schräg, gleich hoch oder einen Block tiefer). **Erde hat eine Fruchtbarkeit** von 0, 25, 50, 75 oder 100 %: trockene Gegenden karg, feuchte und Ufer fruchtbar, 100 % nur in seltenen kleinen Flecken. Je fruchtbarer, desto schneller wächst es, auf 0 % gar nicht; die Fruchtbarkeit bleibt beim Abbauen und Hacken erhalten.
 
-**Nährstoffe im Acker:** Jeder Acker hat Stickstoff, Phosphor und Kalium (je 0–100). Frisch gehackt stehen alle drei auf der Fruchtbarkeit des Bodens; bis dorthin erholen sie sich von selbst um 5 je Spieltag, solange nichts wächst. Weizen zehrt von Stickstoff, Möhren von Kalium, 10 je Wachstumsstufe; je mehr vom Hauptnährstoff da ist, desto schneller wächst es, bei 0 gar nicht. Wer Weizen und Möhren abwechselt, lässt den Acker sich erholen. Auffüllen mit Rechtsklick auf den Acker (oder die Pflanze darauf): **Tiermist** (Stickstoff +20, lassen zahme Tiere fallen), **Knochenmehl** (Phosphor +20, aus Knochen), **Holzasche** (Kalium +20, bleibt manchmal in der Feuerstelle und nach dem Grubenbrand), **Pottasche** (Kalium +50, Holzasche in der Brenngrube gebrannt) und **Dünger** (alle drei +20, aus Mist, Knochenmehl, Asche und Verdorbenem). Die Blickziel-Anzeige zeigt beim Acker drei Balken, der weiße Strich ist das natürliche Niveau.
+**Nährstoffe im Acker:** Jeder Acker hat Stickstoff, Phosphor und Kalium (je 0–100). Frisch gehackt stehen alle drei auf der Fruchtbarkeit des Bodens; bis dorthin erholen sie sich von selbst um 5 je Spieltag, solange nichts wächst. Weizen zehrt von Stickstoff, Möhren von Kalium, 10 je Wachstumsstufe; je mehr vom Hauptnährstoff da ist, desto schneller wächst es, bei 0 gar nicht. Wer Weizen und Möhren abwechselt, lässt den Acker sich erholen. Auffüllen mit Rechtsklick auf den Acker (oder die Pflanze darauf): **Tiermist** (Stickstoff +20, lassen zahme Tiere fallen), **Knochenmehl** (Phosphor +20, aus Knochen), **Holzasche** (Kalium +20, bleibt manchmal in der Feuerstelle und nach dem Grubenbrand), **Pottasche** (Kalium +50, aus Holzasche und Wasser im Kochtopf) und **Dünger** (alle drei +20, aus Mist, Knochenmehl, Asche und Verdorbenem). Die Blickziel-Anzeige zeigt beim Acker drei Balken, der weiße Strich ist das natürliche Niveau.
 
 **Kadaver und Knochen:** Erlegte Tiere bleiben als Kadaver liegen. Mit einem **Messer** in der Hand **hält man die rechte Maustaste** auf dem Kadaver gedrückt (Hase und Huhn 1,5 s, Wolf 3 s, Reh 3,5 s, Bär 5 s; der Balken in der Mitte zeigt den Fortschritt). Dann geht ein Fenster mit der **Ausbeute** auf (Fleisch, Fell, Federn); mit Umschalt+Klick nimmt man sie ins Inventar. Ein ausgenommener Kadaver ist dunkelrot, Rechtsklick öffnet die restliche Ausbeute wieder. Ist alles genommen, bleiben die Knochen liegen. **Wie viel Fleisch** (und Federn) es gibt, hängt davon ab, wie gut das Tier genährt war: abgemagert die Hälfte, fett das Anderthalbfache, das Fell bleibt eines. Den Ernährungszustand zeigt die Blickziel-Anzeige an jedem Tier und Kadaver. Wilde Tiere sind im Herbst fett und im Winter mager, zahme werden durch Füttern satter und magern ohne Futter langsam ab. Liegt ein Kadaver einen Spieltag, verwest er, und es bleiben ebenfalls die Knochen. Knochen sammelt man mit Rechtsklick auf (Hase und Huhn 1, Wolf 2, Reh 3, Bär 4); nach fünf Tagen zerfallen sie. Monster hinterlassen keinen Kadaver.
 
@@ -22,13 +22,13 @@ Dazu kommen Tag und Nacht mit Licht und Fackeln, ein Kalender mit Jahreszeiten (
 
 **Lager (Meilenstein 4):** **Truhen** (27 Felder) und Vorratsgefäße, die sich berühren oder über **Lagerleitungen** verbunden sind, bilden ein Lager. Ein **Lagerbrett** am Lager (*seit dem Umbau „Lagerbrett an der Leitung“ eine Platte, die man an eine Lagerleitung steckt, siehe unten*) zeigt alles darin auf einmal, mit Suche und Sortierung nach Name oder Menge; Klick nimmt einen Stapel, Rechtsklick einen halben, Umschalt+Klick ins Inventar, ein Stapel am Mauszeiger wird mit Klick eingelagert, „Taschen einlagern“ räumt die Taschen aus. Beim Herstellen am offenen Lagerbrett kommen die Zutaten aus dem Lager. Jede Truhe kann eine Regel bekommen (etwa „nur Essen“). Das **Lagerbuch** (Bronzezeit) sortiert zusätzlich nach Sorte und „zuletzt eingelagert“, hat Reiter nach Art und heftet Wichtiges mit Strg+Klick oben an. Das **Lagerkontor** (Eisenzeit) lässt **Annahmetruhen** alles einlagern, was man hineinlegt, und füllt **Ausgabetruhen** von selbst mit einem gewählten Gegenstand bis zur gewählten Menge.
 
-**Mechanik und Industrie (Meilenstein 5):** Kraft kommt aus dem **Wasserrad**, dem **Windrad** (*seit Vintage-Treue 4 echte, drehende Räder mit eigenen Regeln, siehe unten*) und der **Dampfmaschine** (24, solange Brennstoff brennt und Wasser da ist). **Achsen** leiten sie weiter (*seit Vintage-Treue 5 nur an ihren Enden, um die Ecke mit dem Winkelgetriebe, siehe unten*). Brauchen die Maschinen mehr Kraft, als erzeugt wird, laufen alle im Netz langsamer; das Fenster jeder Maschine zeigt „Kraft: x erzeugt, y gebraucht“. Maschinen: **Mühle** (Weizen zu Mehl, Knochen zu Knochenmehl, Stein zu Kies, Kies zu Sand), **Sägewerk** (Stamm zu 6 Brettern, Bretter zu Stöcken), **Hammerwerk** (Luppe zu Eisen, Barren zu Kupfer- und Eisenblech; *seit Amboss-Umbau Teil E über dem Amboss, siehe unten*) und **Drahtzieherei** (Kupfer zu Draht). Der **Hochofen** (*seit Hochofen-Weg B, Teil 2 ein Bauwerk aus Feuerziegelmauer mit Gebläse, das Roheisen und Schlacke gibt, siehe unten*) braucht Holz- oder Steinkohle, Branntkalk (einer für vier Erz) und Kraft für das Gebläse und macht aus jedem Eisenerz einen Eisenbarren, ohne Amboss. **Steinkohle** liegt in Flözen unter dem Meeresspiegel (Bronzespitzhacke) und brennt länger als Holzkohle. Die **Pumpe** steht am Wasser, braucht Kraft und füllt **Wasserrohre**; daran hängen Dampfmaschinen und **Rieselrohre**, die Acker bis drei Blöcke weit bewässern (*seit Schritt 6 nur an Anschlüssen und mit begrenzter Menge, siehe unten*). **Trichter** ziehen von oben (aus Behältern oder was obenauf liegt) und geben nach unten ab, **Rutschen** zur Seite (*seit Schritt 6 schräge Rinnen, in denen Dinge hinabrutschen, siehe unten*). **Förderbänder** schieben liegende Gegenstände in Pfeilrichtung und liefern sie in Behälter oder Lagerzugänge am Ende. **Greifer** heben jede halbe Sekunde ein Stück von hinten nach vorn, auf Wunsch nur eine Sorte. Bänder, Rutschen und Greifer zeigen beim Setzen vom Spieler weg. Ein **Hebel** öffnet und schließt alle Türen ringsum. Aus der Mühle kommt Mehl, drei Mehl werden zu zwei Teig, am Feuer zu **Brot**.
+**Mechanik und Industrie (Meilenstein 5):** Kraft kommt aus dem **Wasserrad**, dem **Windrad** (*seit Vintage-Treue 4 echte, drehende Räder mit eigenen Regeln, siehe unten*) und der **Dampfmaschine** (24, solange Brennstoff brennt und Wasser da ist). **Achsen** leiten sie weiter (*seit Vintage-Treue 5 nur an ihren Enden, um die Ecke mit dem Winkelgetriebe, siehe unten*). Brauchen die Maschinen mehr Kraft, als erzeugt wird, laufen alle im Netz langsamer; das Fenster jeder Maschine zeigt „Kraft: x erzeugt, y gebraucht“. Maschinen: **Mühle** (Weizen zu Mehl, Knochen zu Knochenmehl, Stein zu Kies, Kies zu Sand), **Sägewerk** (Stamm zu 24 Brettern, Bretter zu Stöcken), **Hammerwerk** (Luppe zu Eisen, Barren zu Kupfer- und Eisenblech; *seit Amboss-Umbau Teil E über dem Amboss, siehe unten*) und **Drahtzieherei** (Kupfer zu Draht). Der **Hochofen** (*seit Hochofen-Weg B, Teil 2 ein Bauwerk aus Feuerziegelmauer mit Gebläse, das Roheisen und Schlacke gibt, siehe unten*) braucht Holz- oder Steinkohle, Branntkalk (einer für vier Erz) und Kraft für das Gebläse und macht aus jedem Eisenerz einen Eisenbarren, ohne Amboss. **Steinkohle** liegt in Flözen unter dem Meeresspiegel (Bronzespitzhacke) und brennt länger als Holzkohle. Die **Pumpe** steht am Wasser, braucht Kraft und füllt **Wasserrohre**; daran hängen Dampfmaschinen und **Rieselrohre**, die Acker bis drei Blöcke weit bewässern (*seit Schritt 6 nur an Anschlüssen und mit begrenzter Menge, siehe unten*). **Trichter** ziehen von oben (aus Behältern oder was obenauf liegt) und geben nach unten ab, **Rutschen** zur Seite (*seit Schritt 6 schräge Rinnen, in denen Dinge hinabrutschen, siehe unten*). **Förderbänder** schieben liegende Gegenstände in Pfeilrichtung und liefern sie in Behälter oder Lagerzugänge am Ende. **Greifer** heben jede halbe Sekunde ein Stück von hinten nach vorn, auf Wunsch nur eine Sorte. Bänder, Rutschen und Greifer zeigen beim Setzen vom Spieler weg. Ein **Hebel** öffnet und schließt alle Türen ringsum. Aus der Mühle kommt Mehl, drei Mehl werden zu zwei Teig, am Feuer zu **Brot**.
 
 **Lagerhaus (Meilenstein 5):** Die vierte Stufe des Lagerbretts. Mit ihr nehmen **Lagerzugänge** alles an, was Trichter, Rutschen, Bänder und Greifer bringen, und halten auf Wunsch einen Vorrat in Behältern direkt daneben (etwa Kohle im Hochofen). Ein Greifer hinter einem Lagerzugang holt die gewählte Sorte aus dem Lager. **Lagermelder** leuchten rot und melden sich im Chat, wenn von einer Sorte weniger als die eingestellte Grenze im Lager ist.
 
 **Umbau Realismus, Schritt 1 (Start ohne Spitzhacke):** Gestein und Erz lassen sich erst mit einer **Kupferspitzhacke** abbauen. Bis dahin sammelt man, was offen herumliegt:
 
-- **Feuerstein klopfen (am Boden, wie in Vintage Story):** Feuerstein in die Hand, Rechtsklick oben auf festen Boden. Der Stein liegt dann als Werkstück auf dem Block, und man wählt, was entstehen soll (Klinge, Beilkopf, Schaufelblatt, Hackenblatt, Speerspitze). Danach schlägt man direkt am Stein mit Linksklick Würfel ab (Halten wiederholt): Hell muss weg, dunkel ist die Vorlage. Trifft man die Vorlage, zerspringt der Stein. Ein schwarzer Rahmen zeigt den Würfel, den der Klick trifft.
+- **Feuerstein klopfen (am Boden, wie in Vintage Story):** Feuerstein in die Hand, Rechtsklick oben auf festen Boden. Der Stein liegt dann als Werkstück auf dem Block, und man wählt, was entstehen soll (Klinge, Beilkopf, Schaufelblatt, Hackenblatt, Speerspitze). Danach schlägt man mit einem zweiten Stein in der Hand direkt am Werkstück mit Linksklick Würfel ab (Halten wiederholt): Orange muss weg, der helle Umriss ist die Form. Sie hält jeden Schlag aus, und was nicht mehr an ihr hängt, fällt von selbst ab. Ein schwarzer Rahmen zeigt den Würfel, den der Klick trifft.
 - **Ton formen (am Boden):** Tonklumpen in die Hand, Rechtsklick oben auf festen Boden, Vorlage wählen. Man baut am Werkstück Schicht für Schicht aus Würfeln: Rechtsklick setzt Ton auf die anvisierte Seite (aus dem Tonklumpen in der Hand, einer reicht für 25 Würfel), Linksklick nimmt den anvisierten Würfel weg, F wechselt zwischen Pinsel 1×1, 2×2, 3×3 und „Schicht darunter übernehmen“. Gelb schimmert, was in der aktuellen Schicht noch fehlt, rot sind falsche Würfel. So entstehen Vorratsgefäß, Lehmziegel, Tiegel, Schüssel, Kochtopf und die acht Gussformen; gebrannt wird wie bisher in der Brenngrube.
 - **Werkstück aufheben:** Umschalt + Linksklick halten baut das Werkstück ab; mit gewählter Vorlage gibt es den Stoff zurück. Angefangene Werkstücke bleiben liegen und werden gespeichert, auch für andere Spieler sichtbar.
 - **Waschpfanne** (seit Vintage-Treue 7 aus Holz: ein Stamm und das Messer im Raster, nutzt sich nicht ab): Mit der leeren Pfanne Rechtsklick auf Sand oder Kies füllt sie für 8 Durchgänge. Im Wasser stehend die rechte Maustaste 5 s halten wäscht einen Durchgang aus (5 Sättigung) und gibt höchstens einen Fund: Steinbrocken 20 %, Kupferbrocken mindestens 15 %, Feuerstein 11 %, blauer Ton 3 %, Quarz 3 %. Liegt ein Lager in der Nähe, werden Kupfer, Zinnstein und Goldnugget häufiger, dazu kommen Eisenerz und Steinkohle (siehe [Erz finden](#erz-finden)). Der Balken an der Pfanne zeigt, wie viel noch drin ist.
@@ -41,7 +41,7 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 
 - **Feuer hat eine Temperatur:** Feuerstelle und Esse heizen langsam auf, je nach Brennstoff: Feuerholz bis 700 °C, Stämme 800 °C, Holzkohle 1300 °C, Steinkohle 1200 °C (seit Vintage-Treue 1 die Werte aus Vintage Story). Die Esse wird 100 °C heißer, mit Blasebalg daneben noch einmal 150 °C. Ist das Feuer aus, kühlt es ab. Das Fenster zeigt die Temperatur.
 - **Schmelzen:** Den Tiegel ins Feld „Tiegel“ legen, Kupfer- oder Zinnbrocken, Barren oder alte Kupfer- und Bronzewerkzeuge in die vier Felder „Im Tiegel“. Zinn schmilzt bei 232 °C (geht schon mit Holz), Bronze bei 950 °C, Kupfer erst bei 1084 °C (braucht Holzkohle). Kupfer und Zinn zusammen (8–12 % Zinn, seit Vintage-Treue 6) werden zu Bronze. Ein Brocken sind 5 Einheiten, ein Barren 100, jede Form braucht 100 (seit Vintage-Treue 6, vorher 10 und 20). Alte Werkzeuge geben je nach Abnutzung die Hälfte bis alles zurück.
-- **Gießen:** Eine gebrannte Gussform mit Rechtsklick auf festen Boden stellen. Den heißen „Tiegel mit Metall“ mit einer **Zange in der Nebenhand** aus dem Feuer nehmen, sonst verbrennt man sich und lässt ihn fallen (die Holzzange kostet 6 Stöcke und 1 Zwirn), in die Hand nehmen und mit Rechtsklick in die Form gießen, solange das Metall flüssig ist; der Rest bleibt im Tiegel. Die Form glüht. Ist das Metall erstarrt, nimmt man das Stück mit Rechtsklick (ohne Tiegel in der Hand) heraus. Abgebaut gibt die Form sich selbst zurück, ein fertiger Guss fällt mit heraus.
+- **Gießen:** Eine gebrannte Gussform mit Rechtsklick auf festen Boden stellen. Den heißen „Tiegel mit Metall“ mit einer **Zange in der Nebenhand** aus dem Feuer nehmen, sonst verbrennt man sich und lässt ihn fallen (die Holzzange kostet 6 Stöcke und 1 Seil), in die Hand nehmen und mit Rechtsklick in die Form gießen, solange das Metall flüssig ist; der Rest bleibt im Tiegel. Die Form glüht. Ist das Metall erstarrt, nimmt man das Stück mit Rechtsklick (ohne Tiegel in der Hand) heraus. Abgebaut gibt die Form sich selbst zurück, ein fertiger Guss fällt mit heraus.
 - **Glühen und Abkühlen:** Barren kommen glühend aus der Form, ihr Bild im Inventar leuchtet, der Name nennt die Temperatur. Sie kühlen in ein paar Minuten ab; heiße Barren stapeln sich erst abgekühlt mit kalten. Auch der Tiegel kühlt in der Hand ab, und erstarrtes Metall wird zurück im Feuer wieder flüssig.
 
 **Umbau Realismus, Schritt 3 (Schmieden am Amboss):** Geschmiedet wird Würfel für Würfel, wie beim Klopfen und Formen.
@@ -55,19 +55,19 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 **Umbau Realismus, Schritt 4 (Öfen aus mehreren Blöcken):** Die Öfen für Eisen und Stahl werden gebaut, nicht nur hingestellt.
 
 - **Rennofen mit Kamin:** Der Rennofen zieht nur mit einem Rennofen-Kamin direkt auf ihm (seit Vintage-Treue 6, Teil 3: ein Kamin aus 4 Feuerziegeln, vorher zwei; Brand siehe unten).
-- **Zementationsofen:** In der Mitte steht eine **Zementierkiste** (aus 6 Steinbrocken, 2 Mörtel und 1 Ziegel). Ringsum müssen alle 8 Blöcke **Ziegelmauern** sein, darüber 3 × 3 Ziegelmauern. Eine **Ofenklappe** (aus 1 Eisenblech, 2 Ziegeln und 1 Mörtel) darf an einer Seite eine Mauer ersetzen, nicht an einer Ecke; Rechtsklick auf die Klappe öffnet die Kiste, mit dem Feuerbohrer in der Hand zündet er sie an.
-- **Stahl:** In die Kiste kommen Brennstoff (Holz- oder Steinkohle), Holzkohle zum Einpacken (seit Vintage-Treue 7, Teil 4c 2,5 je Barren, siehe unten) und bis zu vier Felder Eisenbarren. Angezündet heizt sie langsam auf; ab **1000 °C** ziehen die Barren Kohlenstoff und sind nach **160 Spielstunden** Blasenstahl. Ist der Ofen nicht geschlossen, wird er nicht heiß, und das Fenster nennt, wo Mauern fehlen. Geht das Feuer aus, bleibt der Fortschritt stehen; legt man andere Barren ein, beginnt er von vorn. Der Brennstoff hält hier viermal so lange wie offen.
+- **Zementationsofen:** In der Mitte steht eine **Zementierkiste** (aus 6 Steinbrocken, 2 Mörtel und 1 Ziegel). Ringsum müssen alle 8 Blöcke **Feuerziegelmauern** sein, darüber 3 × 3 Feuerziegelmauern. Eine **Ofenklappe** (aus 1 Eisenblech, 2 Feuerziegeln und 1 Mörtel) darf an einer Seite eine Mauer ersetzen, nicht an einer Ecke; Rechtsklick auf die Klappe öffnet die Kiste, mit dem Feuerbohrer in der Hand zündet er sie an.
+- **Stahl:** In die Kiste kommen Brennstoff (Holz- oder Steinkohle), Holzkohle oder Koks zum Einpacken (2,5 je Barren) und bis zu vier Felder Eisenbarren. Angezündet heizt sie langsam auf; ab **1000 °C** ziehen die Barren Kohlenstoff und sind nach **160 Spielstunden** Blasenstahl. Ist der Ofen nicht geschlossen, wird er nicht heiß, und das Fenster nennt, wo Mauern fehlen. Geht das Feuer aus, bleibt der Fortschritt stehen; legt man andere Barren ein, beginnt er von vorn. Der Brennstoff hält hier viermal so lange wie offen.
 - **Esse:** Sie kohlt nicht mehr auf, ihre Felder „Eisen“ und „Stahl“ sind weg. Was in alten Welten noch darin lag, bekommt man beim Öffnen zurück.
 
 **Vintage-Treue 1 (Feuer, Ton und Kochen wie in Vintage Story):** Feuerstelle, Brenngrube, Holzkohle, Kochtopf und Tonformen laufen jetzt so wie in Vintage Story.
 
-- **Trockengras und Feuerholz:** Hohes Gras mit dem **Messer** geschnitten gibt **Trockengras** (ohne Messer weiter manchmal Fasern). Ein Stamm mit dem **Beil** im Raster gibt 4 **Feuerholz**, das Beil nutzt sich ab. Die **Fackel** entsteht aus 1 Stock und 2 Trockengras.
+- **Trockengras und Feuerholz:** Hohes Gras mit dem **Messer** geschnitten gibt **Trockengras** (ohne Messer weiter manchmal Fasern). **Feuerholz** hackst du am Stamm selbst: Stamm hinlegen, Beil in die Hand, rechte Maustaste halten (siehe „In der Welt herstellen“). Die **Fackel** entsteht aus 1 Stock und 2 Trockengras.
 - **Feuerstelle bauen:** Umschalt + Rechtsklick mit Trockengras oben auf festen Boden legt das Gras hin. Dann **4 Feuerholz** dazulegen (Umschalt + Rechtsklick, je eines). Fertig liegen die 4 Scheite im Brennstofffeld. Die Feuerstelle selbst gibt beim Abbauen nichts zurück, nur ihren Inhalt.
 - **Anzünden:** Mit **Fackel** oder **Feuerbohrer** in der Hand die **rechte Maustaste halten** (Feuerstelle, auch die auf dem Meiler, und Ofenklappe 3 s, Brenngrube 4 s, der Balken zeigt es). Die Fackel zündet immer, der Feuerbohrer nur in einem von vier Versuchen und nutzt sich dabei ab („Es hat nur geraucht“). So werden auch Esse, Rennofen und Zementationsofen angezündet.
-- **Feuerstelle benutzen:** Sie hat ein Feld für Brennstoff, eines für das, was gekocht wird, und eines für das Ergebnis. Umschalt + Rechtsklick legt von außen 1 Brennstoff oder 1 Zutat nach, ein Rechtsklick öffnet das Fenster. Ein ganzer Stapel Fleisch gart auf einmal, je heißer, desto schneller. Ist der Brennstoff verbraucht, bleibt **2 Spielstunden Glut**: neuer Brennstoff fängt dann von selbst Feuer. Danach ist sie kalt und muss neu angezündet werden. Liegt nichts zum Kochen darin und ist das Feuer heiß, brennt das Holz viermal langsamer.
+- **Feuerstelle benutzen:** Sie hat ein Feld für Brennstoff, eines für das, was gekocht wird, und eines für das Ergebnis. Umschalt + Rechtsklick legt von außen 1 Brennstoff oder 1 Zutat nach, ein Rechtsklick öffnet das Fenster. Ein Stapel gart von selbst Stück für Stück, das Fertige sammelt sich im Ergebnisfeld; je heißer das Feuer, desto schneller. Im Fenster steht, für wie viele Stücke der Brennstoff noch reicht. Für viele Portionen lohnt sich der **Kochtopf**: Er kocht bis zu sechs auf einmal, und dieselben Zutaten machen darin um die Hälfte satter als einzeln gebraten. Ist der Brennstoff verbraucht, bleibt **2 Spielstunden Glut**: neuer Brennstoff fängt dann von selbst Feuer. Danach ist sie kalt und muss neu angezündet werden. Liegt nichts zum Kochen darin und ist das Feuer heiß, brennt das Holz viermal langsamer.
 - **Kochtopf:** Aus Ton geformt (Vorlage „Kochtopf“) und in der Brenngrube gebrannt. In die Feuerstelle gelegt hat er **4 Felder**; jedes Feld braucht gleich viele Stück, so viele **Portionen** (höchstens 6) gibt es. Ab 100 °C köchelt er mindestens 40 s. Möglich sind **Fleischeintopf** (2 Fleisch), **Gemüseeintopf** (2 Möhren), **Brei** (2 Weizen) und **Rührei** (2 Eier), jeweils mit höchstens einer weiteren Zutat. Mit einem Eimer Wasser wird es **Suppe**, mit einem Eimer Honig **Marmelade** (siehe „Suppe, Marmelade und Steintopf“). Ohne Topf gart nur Einzelnes (Fleisch, Weizen zu gerösteten Körnern, Ei).
 - **Schüssel:** Aus Ton geformt und gebrannt. Mit der leeren Schüssel Rechtsklick auf die Feuerstelle (oder auf einen abgestellten Topf) schöpft eine Portion. Gegessen wird aus der Schüssel, aber nur, bis du satt bist: Der Rest bleibt darin (die Schüssel zeigt „noch 60 %“). Ist sie leer, behältst du sie. Ein Topf mit Mahlzeit lässt sich mitnehmen und abstellen; verdirbt das Essen, bleibt der leere Topf.
-- **Brenngrube:** Ein Loch graben (die vier Seiten und der Boden müssen fest und nicht brennbar sein, darüber Luft). Mit Umschalt + Rechtsklick ungebrannte Tonsachen hineinlegen (bis zu 4 kleine oder 1 Vorratsgefäß), dann **10 Trockengras** (je Klick 2), **8 Stöcke** (je Klick 4) und **4 Feuerholz** (beim Vorratsgefäß 8, nur eine Sorte). Rechtsklick ohne etwas in der Hand nimmt Teile wieder heraus. Angezündet brennt sie mit Feuerholz **20 Spielstunden** (Holzkohle und Koks 10, Steinkohle 12). Danach liegen nur noch die gebrannten Sachen da. War die Grube am Ende offen, bleiben sie ungebrannt und das Holz ist weg.
+- **Brenngrube:** Ein Loch graben (die vier Seiten und der Boden müssen fest und nicht brennbar sein, darüber Luft). Mit Umschalt + Rechtsklick ungebrannte Tonsachen hineinlegen (bis zu 4 kleine oder 1 Vorratsgefäß), dann **10 Trockengras** (je Klick 2), **8 Stöcke** (je Klick 4) und **4 Feuerholz** (beim Vorratsgefäß 8, nur eine Sorte). Rechtsklick ohne etwas in der Hand nimmt Teile wieder heraus. Angezündet brennt sie mit Feuerholz **20 Spielstunden** (Holzkohle und Koks 10, Steinkohle 12, Braunkohle 14; Anthrazit zündet dort nicht). Danach liegen nur noch die gebrannten Sachen da. War die Grube am Ende offen, bleiben sie ungebrannt und das Holz ist weg.
 - **Holzkohle im Meiler:** Am besten eine Grube graben, einen Block tiefer als das Holz hoch wird. Feuerholz mit Umschalt + Rechtsklick auf festen Boden stapeln (bis 32 je Stapel; Stapel, die sich berühren, gehören zusammen, bis zu 11 Blöcke in jede Richtung). Oben auf einem vollen Stapel eine **Feuerstelle** bauen (Umschalt + Rechtsklick mit Trockengras, dann 4 Feuerholz) und anzünden. Innerhalb von **einer Minute alles mit Erde (oder anderen festen Blöcken) abdecken**, auch die Feuerstelle; dann steigt nur noch Rauch aus dem Boden. Kommt irgendwo Luft daran, verbrennt der ganze Meiler. Nach **18 Spielstunden** liegt unten Holzkohle in Lagen: aus einem vollen Stapel 4 bis 8. Mit der **Schaufel** trägt man sie ab, jede Lage ist ein Stück.
 - **Feuer greift über:** Aus der brennenden Brenngrube fliegen Funken, 2 Blöcke zur Seite und 3 nach oben; aus einem Meiler, an den Luft kommt, schlagen Flammen. Gras, Blumen, Laub und Holz daneben fangen Feuer (der Grasblock darunter nicht, er ist Erde), auch Wände, Türen, Betten und Truhen aus Holz (der Inhalt fällt heraus). Steht beim Anzünden der Brenngrube etwas zu nah, sagt es der Chat. Ein Brand wandert höchstens 12 Blöcke weit: Gras ist in einer halben Minute durch, Holz brennt zwei bis drei Minuten. Nicht brennbar sind Stein, Lehmflechtwerk, Metallbetten, Räderwerk, Förderbänder, Lagerleitungen und Stromgeräte. Ein dichter Meiler, Feuerstellen, Herde und Fackeln stecken nichts an.
 - **Löschen:** Rechtsklick mit einem **Eimer Wasser** löscht alle Flammen ringsum und leert den Eimer. Einzelne Flammen schlägt man mit der linken Taste aus oder deckt sie mit einem Block zu. Regen löscht im Freien, Wasser daneben sofort. Wer in den Flammen steht, verliert Leben; Schlafende weckt ein Brand in der Nähe. Abschalten: `/feuer aus` oder beim Erstellen der Welt der Schalter „Feuer greift über“ (Vorgabe an, auch in alten Welten).
@@ -79,11 +79,11 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 - **Gras:** Hohes Gras gibt nur noch mit dem **Messer** etwas her (1 Trockengras); es bleibt ein **Stummel**, der nach **200 Spielstunden** nachwächst (nur über 8 °C). Ohne Messer gibt Gras nichts, Samen und Fasern kommen nicht mehr aus dem Gras.
 - **Wilde Pflanzen:** Auf Wiesen (nicht im Wald, nicht zu trocken) wachsen **wilder Weizen, Flachs und Möhren** in kleinen Gruppen. Unreif geben sie manchmal einen Samen, reif Samen und Ernte. Wild erfrieren sie nicht.
 - **Flachs:** Neue Feldfrucht (Kalium). Reif gibt sie Leinsamen, **Leinsamenkörner** (essbar) und etwa 4 **Flachsfasern**. Vier Fasern im Quadrat ergeben **Flachszwirn** (statt der alten Pflanzenfaser-Schnur).
-- **Raster mit Form:** Rezepte haben jetzt eine Form wie in Vintage Story; sie darf im Raster verschoben und gespiegelt liegen. Manche Felder brauchen mehr als ein Stück (die Karte zeigt die Zahl). Werkzeuge liegen als eigenes Feld im Raster und nutzen sich ab (z. B. Beil über dem Stamm: 4 Feuerholz).
+- **Raster mit Form:** Rezepte haben jetzt eine Form wie in Vintage Story; sie darf im Raster verschoben und gespiegelt liegen. Manche Felder brauchen mehr als ein Stück (die Karte zeigt die Zahl). Werkzeuge liegen als eigenes Feld im Raster und nutzen sich ab (z. B. Beil neben dem Stamm: 12 Holzschindeln).
 - **Werkzeuge aus Kopf und Stiel:** Kopf **über** einen Stock (oder Knochen beim Messer und Beil: hält länger). Neu: Werkzeuge aus **Stein** – lose Steine klopft man am Boden wie Feuerstein („Stein klopfen“), Steinwerkzeuge halten etwas weniger. Haltbarkeit wie in Vintage Story (Feuersteinmesser 130, Beil 60, Schaufel 90, Hacke 40, Speer 32).
 - **Keine Stöcke aus Stämmen:** Stöcke liegen lose im Wald am Boden und stecken im **verzweigten Laub** innen in der Krone (gibt immer einen Stock); normales Laub gibt selten einen Stock oder einen **Eichensamen**.
 - **Bäume fällen:** Ein gewachsener Baum fällt **ab dem Block, den du abbaust, ganz**, mit Ästen und Krone; triffst du einen Ast, fällt nur der Ast. Das dauert je nach Größe länger. Holz gibt es nur mit dem **Beil**, jeder Stamm kostet einen Punkt Haltbarkeit; von Hand fällt der Baum auch, aber langsam und ohne Holz. Das **Laub verschwindet** gleich danach in etwa einer Sekunde und gibt her, was es beim Abbauen gäbe. Nachbarbäume behalten Holz und Krone. Das Handbeil schlägt weiter einen einzelnen Stamm heraus. Gesetzte Stämme gehören zu keinem Baum; Laub, das sein Holz auf anderem Weg verliert (4 Blöcke im Umkreis), verschwindet, ohne etwas herzugeben.
-- **Eichensamen:** Umschalt + Rechtsklick auf Erde oder Gras pflanzt ihn. Er **keimt nach 1 bis 2 Tagen**, der Setzling wird nach **10 bis 18 Tagen** ein Baum (nur ab 5 °C, Einstellung „Setzlinge wachsen“ gilt).
+- **Eichensamen:** Umschalt + Rechtsklick auf Erde oder Gras pflanzt ihn. Er **keimt nach 1 bis 2 Tagen**, der Setzling wird nach **10 bis 18 Tagen** ein Baum (nur ab 5 °C, Einstellung „Setzlinge wachsen“ gilt). Die anderen Baumarten haben eigene Samen, siehe „Bäume nachpflanzen“.
 - **Feuerstein:** Liegt nicht mehr im Kies, sondern in **Feuersteinadern** 4 bis 5 Blöcke tief im Sandstein, Schiefer und Kalkstein. Darüber liegen lose Feuersteine am Boden; die Ader lässt sich von Hand abbauen.
 - **Fackel:** Aus dem Raster kommt sie **unangezündet**. Mit ihr in der Hand die rechte Maustaste 2 s an einer brennenden Feuerstelle oder Fackel halten zündet den **ganzen Stapel** an. Gesetzt brennt sie **48 Spielstunden**, dann ist sie abgebrannt; man zündet sie wie eine unangezündete wieder an, abgebaut gibt sie eine unangezündete Fackel. Eine gesetzte unangezündete Fackel zündet man mit Feuerbohrer oder Fackel an (1 s). Unter Wasser geht die Fackel in der Hand aus. Fackeln stehen auf dem Boden oder stecken **an der Wand**: Ein Klick auf die Seite eines Blocks steckt sie dort hinein, ein Klick auf die Oberseite stellt sie hin.
 - **Fackelhalter:** Aus einem Barren über einem Stock entstehen 2 Halter (Kupfer, Zinn, Bronze, Eisen, Stahl). Sie hängen an der Wand; Rechtsklick mit einer Fackel steckt sie hinein, mit leerer Hand nimmt man sie heraus. Im Halter brennt sie **ewig**, nur Nässe löscht sie (Regen oder Wasser über oder neben dem Halter). Den **alten Fackelhalter** gibt es nicht zum Herstellen; man findet ihn in den Ruinen der Welt (siehe „Ruinen und Bauwerke in der Welt“) und in alten Truhen der Eisenzeit.
@@ -98,33 +98,34 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 - **Nährstoffe:** Jeder Schritt zehrt vom Hauptnährstoff der Pflanze (Dinkel 35 Stickstoff über das ganze Wachsen, Flachs 44 Kalium, Möhren 34 Kalium), ein Drittel davon erholt sich gleich wieder. Leere Felder erholen sich um 0,25 je Schritt. **Dünger wirkt langsam**: er geht in einen Vorrat (bis 150) und gibt je Schritt 0,25 ab; über dem Grundwert sinkt der Wert langsam. Werte wie in Vintage Story: Knochenmehl N 3 P 30, Salpeter N 13 K 44, Pottasche K 60 (hebt einmalig den Grundwert von Kalium um 15), Kompost N 40 P 8 K 8. Leere Felder verunkrauten selten.
 - **Möhrensamen:** Möhren haben jetzt eigene Samen. Reif geben sie etwa 11 Möhren und 1,2 Samen, eine Stufe vorher 3 Möhren.
 - **Wilde Pflanzen** wachsen jetzt auch (5 % je Zufallstakt, nicht bei Frost) und geben nur ein Viertel der Ernte.
-- **Verderben nach Temperatur:** Frische Zeiten wie in Vintage Story (rohes Fleisch 1,5 Tage, Beeren 2, Möhren 21, Körner 90). In Behältern verdirbt es nach der Temperatur dort (warm schneller, kalt langsamer). Im **Vorratsgefäß** verdirbt Gemüse um ein Viertel und Getreide um die Hälfte langsamer. Ein **Keller** (geschlossener Raum bis 7 × 7 × 7, Wände aus Stein oder Erde, ohne Öffnung) kühlt auf bis zu 5 °C; unter der Erde liegen muss er nicht. Sonne wärmt Vorräte: Eine Truhe unter freiem Himmel ist 6 °C wärmer als die Luft. Das Fenster der Truhe zeigt Temperatur und Verderben an. Verdorbenes gibt je nach Essen weniger Fäulnis.
+- **Verderben nach Temperatur:** Frische Zeiten wie in Vintage Story (rohes Fleisch 1,5 Tage, Beeren 2, Milch im Eimer 4, Möhren 21, Körner 90, Mehl 180). Verdirbt Milch, bleibt der leere Eimer. In Behältern verdirbt es nach der Temperatur dort (warm schneller, kalt langsamer). Im **Vorratsgefäß** verdirbt Gemüse um ein Viertel und Getreide um die Hälfte langsamer. Ein **Keller** (geschlossener Raum bis 7 × 7 × 7, Wände aus Stein oder Erde, ohne Öffnung) kühlt auf bis zu 5 °C; unter der Erde liegen muss er nicht. Sonne wärmt Vorräte: Eine Truhe unter freiem Himmel ist 6 °C wärmer als die Luft. Das Fenster der Truhe zeigt Temperatur und Verderben an. Verdorbenes gibt je nach Essen weniger Fäulnis.
 - **Kühlen mit Eis und Schnee:** Eis hacken gibt **Eisklumpen**, eine Schaufel (auch aus Feuerstein) gibt **Schnee**. Beides schmilzt über 0 °C, im Keller viermal so langsam wie bei 20 °C. Die **Eistruhe** (Bretter und Trockengras, 12 Felder) hat ein Eisfach: Solange darin etwas liegt, sind es innen 5 °C, und Essen hält gut anderthalbmal so lange wie im Keller. Der **Eisschrank** mit Eisenblech (20 Felder, 4 °C) kühlt besser, und das Eis reicht doppelt so lange. Eis lagern und ganze Räume kühlen kann man auch mit Fass und Eimer (siehe „Räume kühlen“). Im Winter frieren viele Seen zu, auf hohen Bergen liegt das ganze Jahr Schnee. Mehr im Lexikon unter „Eis und Schnee“.
 - **Räume heizen:** In einem geschlossenen Raum wärmt jedes Feuer die ganze Luft, höchstens auf 22 °C. Eine Feuerstelle heizt eine Kammer gut, einen Saal kaum; Herde und Öfen schaffen mehr. Es dauert ein, zwei Minuten, und eine offene Tür lässt die Wärme hinaus. Vorräte verderben im warmen Raum schneller, also besser in einen eigenen Keller ohne Feuer.
 - **Rauch:** Feuer im geschlossenen Raum raucht. Der Rauch hängt erst unter der Decke und sinkt dann tiefer; steckt der Kopf darin, geht die Luft aus wie beim Tauchen. Fackeln rauchen nur schwach, zwei schaden nirgends. Eine offene Tür oder ein **Schornstein** lässt ihn hinaus, und beim Schornstein bleibt die Wärme drin.
 - **Räume kühlen:** Eisklumpen oder Schnee in einem **Fass** (50 Stück) oder in einem **Holzeimer**, der am Boden steht (10 Stück), kühlen den ganzen geschlossenen Raum, höchstens auf 1 °C. Rechtsklick legt ein Stück hinein, mit Umschalt so viele, wie passen; mit leerer Hand holt man das Eis wieder aus dem Fass, mit Umschalt öffnet sie sein Fenster. Ein Eisklumpen wird zu 1 Liter Wasser, Schnee zu einem Drittel. Wasser allein kühlt nicht, und ein Gefäß voll Wasser nimmt kein Eis mehr: erst leeren, dann nachfüllen. Das Eis schmilzt so schnell, wie es kühlen muss: Ein volles Fass hält in einer kleinen Kammer aus Stein rund zwei Wochen, in einer warmen aus Holz gut zwei Tage. Das Fass kühlt mehr als doppelt so stark wie der Eimer, und mehrere Gefäße helfen zusammen.
 - **Lebensbonus:** Jede voll gefüllte Nährstoffgruppe gibt **+2,5 Leben** (vorher weniger).
-- **Ausnehmen:** dauert **5 Sekunden**. Jedes Tier hat ein Gewicht (wild 66–86 %, gefüttert mehr); es wirkt auf Fleisch und Fett, nicht auf Fell und Federn. Ausbeute wie in Vintage Story (Huhn 1,75 Geflügel und 12 Federn, Wolf 7 Fleisch, 1,5 Fell, 1,25 Fett, Hase 2 Fleisch, Reh 5 Fleisch, Bär 16 Fleisch, 3 Fett). **Talg heißt jetzt Fett** und ist essbar.
+- **Ausnehmen:** dauert **5 Sekunden**. Jedes Tier hat ein Gewicht (wild 66–86 %, gefüttert mehr); es wirkt auf Fleisch und Fett, nicht auf Fell und Federn. Ausbeute wie in Vintage Story (Huhn 1,75 Geflügel und 12 Federn, Wolf 7 Fleisch, 3 Rohfell, 1,25 Fett, Hase 2 Fleisch und ein Rohfell, Reh 5 Fleisch, 3,4 Rohfell, Bär 16 Fleisch, 5 Rohfell, 3 Fett). Ein **Rohfell** zählt als kleine Haut: Mittlere Tiere geben etwa drei, große bis sechs. **Talg heißt jetzt Fett** und ist essbar.
 - **Hühner:** Sie fressen **nicht mehr aus der Hand**, sondern Körner vom Boden und aus dem **Futtertrog** (drei Bretter, bis 8 Körner). Wer gefressen hat, bleibt. Eine satte Henne legt ins **Legenest** (Bretter und Trockengras, 3 Eier) oder ohne Nest manchmal auf den Boden. Ist ein **Hahn** in der Nähe, sind die Eier **befruchtet**; liegen sie im Nest, brütet eine Henne sie **5 Tage** aus. Aus Küken werden Junghühner und dann Hennen oder (selten) Hähne. Geschlüpfte Hühner zählen eine **Generation** weiter und fliehen nicht mehr. Eier verderben im Nest nicht.
 - **Alte Welten:** Alter Ackerboden fängt neu mit seinen Nährstoffen an; alte zahme Hühner werden Hennen der Generation 0.
 
 **Küche, Schritt 1 (Zutaten zählen):**
 
-- **Jede Zutat bringt ihre eigene Gruppe mit:** Die Sättigung einer Mahlzeit ist die Summe ihrer Zutaten (Fleisch 300, Geflügel 250, Kohl 300, Käse 220, Getreide und Mehl 200, Ei 170, Erdnüsse 160, sonstiges Gemüse, Milch und Quark 150, Obst 120; alle vorläufig). Ab **drei Gruppen** gibt es 10 % mehr Ernährung.
+- **Jede Zutat bringt ihre eigene Gruppe mit:** Die Sättigung einer Mahlzeit ist die Summe ihrer Zutaten (Kohl 450, Fleisch 420, Geflügel 375, Käse 360, Reis 280, Fisch 270, Getreide, Mehl und Sojabohnen 240, Erdnüsse 210, Ei 200, Kürbis 180, sonstiges Gemüse, Milch und Quark 150, Maniok und Obst 120, Fenchel 60). Im Topf macht dieselbe Zutat also satter als allein: Ein gebratenes Stück Fleisch gibt 280, Geflügel 200, Fisch 180. **Rohes Fleisch, Geflügel und Fischfilet kann man nicht essen**. Ab **drei Gruppen** gibt es 10 % mehr Ernährung.
 - **Die Mahlzeit merkt sich ihre Zutaten** und heißt danach, etwa „Fleischeintopf mit Möhre und Zwiebel“. Beim Überfahren zeigt sie Sättigung und Gruppen.
 - **Mehr Beigaben:** Fleischeintopf nimmt bis zu zweimal Gemüse; Quark, Käse, Mehl und Milch kommen neu in den Topf. **Milch** kommt im Eimer dazu, ein Liter je Portion.
-- **Quark:** Ziegenmilch ins Fass gießen und stehen lassen; nach 24 Spielstunden wird aus je 2 l ein Quark.
-- **Käse:** 4 Quark und 1 Leinen geben 4 **Käse im Tuch**. In einer Truhe oder einem Vorratsgefäß **im Keller** reift er in 4 Tagen zu **Käse**, anderswo nicht.
+- **Quark:** Ziegenmilch ins Fass gießen und stehen lassen; nach drei Spieltagen wird aus je 2 l ein Quark.
+- **Käse:** Leinen auf den Boden oder einen Tisch legen, 4 Quark in die Hand und 4 Sekunden die rechte Maustaste halten: Das Tuch wird ausgewrungen und gibt mit 2 **Salz** aus dem Gepäck 4 Laibe **frischen Käse**. Das Leinen bleibt daneben liegen. In einer Truhe oder einem Vorratsgefäß **im Keller** reift er in 14 Tagen zu **Käse**, anderswo nicht.
 - Damit lässt sich erstmals die Gruppe **Milch** füllen. Mahlzeiten aus älteren Spielständen behalten ihre alten Werte.
 
 **Küche, Schritt 2 (Lehmbackofen):**
 
-- **Bauen:** 8 Feuerton als Ring ins 3 × 3-Raster (Mitte frei). Die Öffnung zeigt beim Aufstellen zu dir.
+- **Bauen:** am Boden aus 28 Feuerton formen, zehn Schichten mit Boden, Wand und Kuppel. Die Öffnung zeigt beim Aufstellen zu dir.
 - **Heizen:** 2 bis 6 **Feuerholz** hinein (anderes brennt darin nicht), mit Feuerbohrer oder Fackel die rechte Maustaste halten. Ein einzelnes Scheit reicht nicht.
+- **Teig:** Mehl und einen Eimer Wasser ins Raster, je Mehl und Liter Wasser gibt es 1 Teig. Der Rest des Wassers bleibt im Eimer; Meerwasser ist zu salzig.
 - **Backen in der Nachhitze:** Solange das Feuer brennt, backt nichts. Ist es aus, backt der heiße Ofen bis zu **vier Teige** zu **Brotlaiben** (je 45 Sekunden). Jedes Scheit gibt eine halbe Spielstunde Nachhitze.
 - **Von außen:** Umschalt + Rechtsklick legt Feuerholz oder Teig hinein, ohne das Fenster zu öffnen. Teig und Laibe sieht man durch die Öffnung.
-- **Brot:** Ein Laib gibt 360 Sättigung; das Messer darüber gibt **4 Scheiben** zu je 90.
-- **Geändert:** Das Brot von der Feuerstelle heißt jetzt **Fladenbrot** und gibt 280 statt 340 Sättigung.
+- **Brot:** Ein Laib gibt 300 Sättigung; das Messer darüber gibt **4 Scheiben** zu je 75.
+- **Geändert:** Das Brot von der Feuerstelle heißt jetzt **Fladenbrot** und gibt 240 Sättigung, weniger als ein Laib aus dem Ofen (300).
 - **Behoben:** Ein Fenster, das du schließt, während darin etwas gart oder backt, geht nicht mehr mit alten Werten wieder auf. Im Mehrspieler müssen Spiel und Server beide neu sein (Protokoll 26).
 - **Behoben:** Umschalt + Rechtsklick legt jetzt wirklich Holz und Teig in den Ofen; vorher tat der Klick im Spiel nichts.
 
@@ -134,8 +135,8 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 - **Sandwich:** Brotscheibe, bis zu **drei Beläge**, zweite Scheibe, dann mit **leerer Hand** nehmen. Ohne die zweite Scheibe wird es ein belegtes Brot („Käsebrot“).
 - **Beläge:** Braten, Geflügel, Käse, Quark, Spiegelei, Fett (Schmalz), Möhre, Zwiebel, Rübe, Kohl, Pastinake, Kürbis, Fenchel, Erdnüsse, Beeren, Ananas. Nichts Rohes.
 - **Rührei:** Die Schüssel mit Rührei auf die Scheibe geben (die leere Schüssel kommt zurück); es füllt das Brot allein.
-- **Eintopf mit Brot:** Auf eine unbelegte Scheibe mit der Schüssel Fleischeintopf, Gemüseeintopf oder Suppe klicken: +90 Getreide.
-- **Werte:** Jede Scheibe 90, jeder Belag bringt seine Gruppe (Braten 300, Geflügel 250, Käse 220, Gemüse 150, Obst 120), zusammen höchstens 1080; ab drei Gruppen 10 % mehr Ernährung. Ein Fleisch-Käse-Sandwich mit Möhre gibt 850 aus vier Gruppen.
+- **Eintopf mit Brot:** Auf eine unbelegte Scheibe mit der Schüssel Fleischeintopf, Gemüseeintopf oder Suppe klicken: +75 Getreide.
+- **Werte:** Jede Scheibe 75, jeder Belag bringt seine Gruppe (Braten 280, Käse 240, Geflügel 200, Gemüse 150, Obst 120), zusammen höchstens 990; ab drei Gruppen 10 % mehr Ernährung. Ein Fleisch-Käse-Sandwich mit Möhre gibt 820 aus vier Gruppen.
 - **Haltbarkeit:** belegt kürzer als das Brot, und nie länger als die älteste Zutat.
 - Wird das Brett abgebaut, fällt das fertige Brot heraus.
 
@@ -152,7 +153,7 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 **Getränke, Teil 1 (Weinreben, Obstpresse und Saft):**
 
 - **Weinreben** wachsen wild am Waldrand in mildem Klima. Abgebaut lassen sie sich auf Erde oder Gras neu setzen; von Juni bis Oktober hängen Trauben daran (Rechtsklick pflückt 3 bis 6).
-- **Obstpresse** (Raster: oben drei Stöcke, darunter fünf Bretter als Korb): Rechtsklick mit **Trauben, Beeren oder Ananasscheiben** füllt den Korb (bis 40), mit einem **Holzeimer** stellt man ihn darunter. Dann mit **leerer Hand die rechte Maustaste halten**, bis der Saft läuft: **4 Früchte = 1 Liter**.
+- **Obstpresse** (Raster: oben drei Stöcke, darunter zwölf Bretter als Korb): Rechtsklick mit **Trauben, Beeren oder Ananasscheiben** füllt den Korb (bis 32, das gibt einen vollen Eimer), mit einem **Holzeimer** stellt man ihn darunter. Dann mit **leerer Hand die rechte Maustaste halten**, bis der Saft läuft: **16 Früchte geben 5 Liter**.
 - **Herausnehmen:** mit leerer Hand klicken (gibt es noch etwas zu pressen: mit Umschalt).
 - **Tonbecher:** wie die Schüssel aus Ton formen und in der Grube brennen. Mit ihm Rechtsklick auf die Presse oder ein Fass schöpft 1 Liter; rechte Taste halten trinkt (200 Sättigung, Obst), der Becher bleibt.
 - **Lagern:** den Eimer ins Fass gießen. Saft im Becher hält drei Tage, in Eimer und Fass unbegrenzt.
@@ -165,9 +166,9 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 
 **Getränke, Teil 3 (Malz und Bier):**
 
-- **Keimkorn:** Wasser ins Fass gießen und Dinkel, Roggen, Reis oder Amaranth ins Feld „Zutat“ legen: 1 l lässt 4 Körner keimen.
+- **Keimkorn:** Wasser ins Fass gießen und Dinkel, Roggen, Reis oder Amaranth ins Feld „Zutat“ legen: 1 l lässt 4 Körner in **2 Spieltagen** keimen.
 - **Malz:** Keimkorn mit Umschalt + Rechtsklick in den **Lehmbackofen** schieben (bis 16 je Platz) und in der Nachhitze darren.
-- **Würze:** Malz ins Feld „Zutat“ eines Fasses mit Wasser; 1 Malz je Liter, es muss für das ganze Wasser reichen.
+- **Würze:** Malz ins Feld „Zutat“ eines Fasses mit Wasser; 1 Malz je Liter, es muss für das ganze Wasser reichen. Die Maische braucht **2 Spielstunden**.
 - **Bier:** Nach **14 Spieltagen** wird aus 5 l Würze 1 l Bier. Mit dem Tonbecher schöpfen (80 Sättigung, Getreide); es steigt zu Kopf wie Wein.
 - **Zum Ausprobieren** im Chat `/monat 1` bis `/monat 12` springt im Kalender vorwärts, die Fässer gären dabei mit.
 
@@ -182,17 +183,17 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 **Getränke, Teil 5 (Bienen, Honig und Met):**
 
 - **Wilde Bienenstöcke:** hängen in warmen, feuchten Wäldern an manchen Stämmen, man erkennt sie an den schwirrenden Bienen. Abbauen gibt 1 Honigwabe, der Stock ist dann weg; fällt der Stamm, fällt er mit. Sie entstehen nur in Gegenden, die noch nicht erkundet sind.
-- **Bienenkorb:** im Raster 8 × 2 Trockengras um 2 Ton. Auf festen Boden stellen, höchstens 7 Blöcke weit (5 in der Höhe) von einem Stock oder bewohnten Korb.
+- **Bienenkorb:** im Raster 8 × 2 Schilfhalme um 2 Ton; beim Ernten bleiben 4 bis 8 Halme übrig. Auf festen Boden stellen, höchstens 7 Blöcke weit (5 in der Höhe) von einem Stock oder bewohnten Korb.
 - **Einzug:** Stehen dort mindestens **5 Blumen** (je weiterem Volk 3 mehr), zieht nach 1 bis 10 Spieltagen ein Volk ein; je mehr Blumen, desto schneller. Rechtsklick auf den Korb sagt, was fehlt.
 - **Sammeln:** Nach **7 Spieltagen** ohne Frost ist der Korb voll, das Flugloch leuchtet gelb. Unter 0 °C ruhen die Bienen, unter −10 °C fangen sie von vorn an.
 - **Ernten:** den vollen Korb abbauen: 3 Waben und etwas Trockengras, der Korb ist dahin. Gestört stechen die Bienen manchmal. Ein bewohnter, nicht voller Korb lässt sich mit dem Volk umsetzen.
-- **Honig:** Waben in die Obstpresse, Eimer darunter: **3 Waben geben 1 l Honig**, je Wabe bleibt ein Stück Bienenwachs (füllt die Tonlampe wie Talg).
+- **Honig:** Eimer auf den Boden stellen, Waben in die Hand und die rechte Maustaste halten (6 Sekunden je Liter), oder schneller mit der Obstpresse, Eimer darunter: **3 Waben geben 1 l Honig**, je Wabe bleibt ein Stück Bienenwachs (füllt die Tonlampe wie Talg).
 - **Met:** Honig ins Fass gießen; nach **14 Spieltagen** ist es Met, 1 zu 1. Mit dem Tonbecher schöpfen (80 Sättigung, keine Nährwerte); er steigt zu Kopf wie Wein.
 
 **Bienenstöcke, die stehen bleiben:**
 
 - **Volk:** Ein bewohnter Korb in der Hand und ein Rechtsklick auf den leeren Stock: Das Volk zieht um, der leere Korb bleibt dir. Es wächst bei Wärme und genug Blumen, ruht bei Kälte und schrumpft, wenn die Blumen nicht reichen. Je stärker, desto schneller füllt es die Waben, auch wenn du fort bist.
-- **Klotzbeute** (Kupferzeit: 2 Stämme, 2 Bretter, 1 Kupferblech und eine Axt): ein ausgehöhlter Stamm mit zwei Klappen. Rechtsklick öffnet, mit dem Messer schneidest du jede volle Wabe einzeln heraus. Das Volk bleibt.
+- **Klotzbeute** (Kupferzeit: 2 Stämme, 2 Bretter, 1 Satz Nägel und eine Axt): ein ausgehöhlter Stamm mit zwei Klappen. Rechtsklick öffnet, mit dem Messer schneidest du jede volle Wabe einzeln heraus. Das Volk bleibt.
 - **Magazinbeute** (Eisenzeit): bis zu drei Magazine mit je acht **Rähmchen**. Rechtsklick nimmt den Deckel ab; von oben nimmst du mit leerer Hand ein Rähmchen heraus oder hängst eines hinein, ein Klick an die Seite schließt. Ein Magazin in der Hand kommt obenauf, mit Umschalt und leerer Hand nimmst du ein leeres wieder ab. Eine **Wachsplatte** im leeren Rähmchen spart den Bienen Bauzeit.
 - **Ernten:** mit dem Messer 2 Honigwaben je vollem Rähmchen, das danach leer ist; oder in der **Honigschleuder** 0,75 l Honig ohne Wachs, dafür bleibt die Wabe und ist beim nächsten Mal viel schneller voll.
 - **Honigschleuder:** vier Rähmchen hineinstellen, Eimer an den Hahn, Rechtsklick mit leerer Hand halten. Eine Welle von oben dreht sie allein.
@@ -214,29 +215,29 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 - **Hinlegen:** Rechtsklick auf einen Schlafplatz, **nur nachts** (sobald das Himmelslicht unter die Hälfte fällt) und nicht, wenn ein Raubtier oder Monster im Umkreis von 12 Blöcken ist, du unter 100 Sättigung hast oder dir eiskalt ist. Die Kamera liegt tief, das Bild wird dunkel; jede Bewegung oder ein Klick weckt dich.
 - **Zeitraffer:** Schlafen **alle** lebenden Spieler, läuft die Spielzeit 24-mal so schnell (eine Nacht dauert etwa eine Minute). Öfen und Maschinen laufen mit und verbrauchen ihren Brennstoff wie im Wachen; die Brenngrube zündet man also am besten abends an. Es weckt dich der Morgen (Himmelslicht über 80 %), Schaden, ein Raubtier oder Monster in der Nähe, Hunger (unter 100 Sättigung) oder Kälte.
 - **Wärme und Hunger:** Der Schlafplatz zählt zur gefühlten Temperatur dazu und senkt den Hunger im Schlaf.
-- **Schlafsäcke** (flach, begehbar, ohne Wiedereinstieg, wie die Betten **zwei Blöcke lang**: du setzt das Fußteil, das Kopfteil kommt in Blickrichtung dahinter und braucht freien Platz und festen Boden; abgebaut gehen beide Teile weg und du bekommst den Sack zurück; zerfällt der Strohsack, verschwinden beide): **Strohsack** (6 Trockengras, 2 Flachsfasern; +4 °C, Hunger 60 %; zerfällt, wenn du nach mehr als einer Stunde Schlaf aufstehst), **Fellschlafsack** (3 Rohfell, 2 Leinen; +9 °C, Hunger 40 %; bleibt, mit Linksklick mitnehmen), **Daunenschlafsack** (8 Federn, 3 Leinen, 1 Rohfell; +14 °C, Hunger 30 %).
-- **Betten** (**zwei Blöcke lang**: das Fußteil setzt du, das Kopfteil kommt in Blickrichtung dahinter und braucht freien Platz und festen Boden; abgebaut gehen beide Teile weg und du bekommst ein Bett zurück. Man liegt auf dem Kopfteil, egal welches Teil du anklickst. Betten merken sich den Wiedereinstieg: wer darin geschlafen hat, steht nach dem Tod wieder dort auf; ist das Bett fort, am Anfang der Welt): **Strohbett** (4 Bretter, 4 Trockengras; +9 °C, Hunger 40 %), **Federbett** (6 Bretter, 8 Federn, 3 Leinen; +16 °C, Hunger 25 %).
+- **Schlafsäcke** (flach, begehbar, ohne Wiedereinstieg, wie die Betten **zwei Blöcke lang**: du setzt das Fußteil, das Kopfteil kommt in Blickrichtung dahinter und braucht freien Platz und festen Boden; abgebaut gehen beide Teile weg und du bekommst den Sack zurück; zerfällt der Strohsack, verschwinden beide): **Strohsack** (6 Trockengras, 2 Flachsfasern; +4 °C, Hunger 60 %; zerfällt, wenn du nach mehr als einer Stunde Schlaf aufstehst), **Fellschlafsack** (6 Rohfell, 2 Leinen; +9 °C, Hunger 40 %; bleibt, mit Linksklick mitnehmen), **Daunenschlafsack** (8 Federn, 3 Leinen, 2 Rohfell; +14 °C, Hunger 30 %).
+- **Betten** (**zwei Blöcke lang**: das Fußteil setzt du, das Kopfteil kommt in Blickrichtung dahinter und braucht freien Platz und festen Boden; abgebaut gehen beide Teile weg und du bekommst ein Bett zurück. Man liegt auf dem Kopfteil, egal welches Teil du anklickst. Betten merken sich den Wiedereinstieg: wer darin geschlafen hat, steht nach dem Tod wieder dort auf; ist das Bett fort, am Anfang der Welt): **Strohbett** (24 Trockengras auf 6 Stöcken, ohne Bretter; +9 °C, Hunger 40 %), **Federbett** (6 Bretter, 8 Federn, 3 Leinen; +16 °C, Hunger 25 %).
 - **Betten je Epoche:** Ab der Kupferzeit gibt es in jeder Epoche zwei Schlafsäcke (oder Hängematten) und zwei Betten, das zweite ist jeweils besser und teurer. Alle sind zwei Blöcke lang, keiner zerfällt, und alle **heilen im Schlaf schneller** als die der Steinzeit (Zahl „Heilen“: so viel mal so schnell). Säcke nimmt man wieder mit, Betten merken sich den Wiedereinstieg.
 
 | Epoche | Schlafplatz | Zutaten | Wärme | Hunger | Heilen |
 |---|---|---|---|---|---|
 | Kupfer | Leinensack | 4 Leinen, 2 Flachszwirn | +10 °C | 38 % | 1,2 |
-| Kupfer | Ledersack | 5 Rohfell, 2 Leinen, 1 Kupferblech | +13 °C | 33 % | 1,2 |
-| Kupfer | Gurtbett | 4 Bretter, 6 Flachszwirn, 1 Kupferblech | +11 °C | 34 % | 1,3 |
-| Kupfer | Kastenbett | 8 Bretter, 6 Trockengras, 2 Leinen, 2 Kupferblech | +16 °C | 26 % | 1,3 |
-| Bronze | Reisebündel | 4 Leinen, 2 Rohfell, 2 Flachszwirn, 1 Bronzeblech | +12 °C | 32 % | 1,4 |
-| Bronze | Pelzsack | 3 Leinen, 6 Rohfell, 1 Bronzeblech | +15 °C | 28 % | 1,4 |
-| Bronze | Bronzeliege | 4 Bretter, 3 Leinen, 2 Bronzeblech | +12 °C | 30 % | 1,5 |
-| Bronze | Wandbett | 8 Bretter, 6 Leinen, 4 Federn, 2 Bronzeblech | +17 °C | 25 % | 1,6 |
-| Eisen | Soldatensack | 4 Leinen, 4 Rohfell, 1 Eisenblech | +15 °C | 27 % | 1,6 |
-| Eisen | Biwaksack | 5 Leinen, 5 Rohfell, 3 Fett, 1 Eisenblech | +17 °C | 25 % | 1,6 |
-| Eisen | Truhenbett (Truhe mit 9 Feldern) | 10 Bretter, 3 Leinen, 6 Trockengras, 2 Eisenblech | +16 °C | 24 % | 1,7 |
-| Eisen | Himmelbett | 8 Bretter, 10 Leinen, 8 Federn, 2 Eisenblech | +19 °C | 22 % | 1,9 |
+| Kupfer | Ledersack | 10 Leder, 2 Leinen, 1 Kupferblech | +13 °C | 33 % | 1,2 |
+| Kupfer | Gurtbett | 4 Bretter, 6 Flachszwirn, 1 Satz Nägel | +11 °C | 34 % | 1,3 |
+| Kupfer | Kastenbett | 8 Bretter, 6 Trockengras, 2 Leinen, 2 Satz Nägel | +16 °C | 26 % | 1,3 |
+| Bronze | Reisebündel | 4 Leinen, 4 Rohfell, 2 Flachszwirn, 1 Bronzeblech | +12 °C | 32 % | 1,4 |
+| Bronze | Pelzsack | 3 Leinen, 12 Rohfell, 1 Bronzeblech | +15 °C | 28 % | 1,4 |
+| Bronze | Bronzeliege | 4 Bretter, 3 Leinen, 2 Satz Bronzenägel | +12 °C | 30 % | 1,5 |
+| Bronze | Wandbett | 8 Bretter, 6 Leinen, 4 Federn, 2 Satz Bronzenägel | +17 °C | 25 % | 1,6 |
+| Eisen | Soldatensack | 4 Leinen, 8 Rohfell, 1 Eisenblech | +15 °C | 27 % | 1,6 |
+| Eisen | Biwaksack | 5 Leinen, 10 Rohfell, 3 Fett, 1 Eisenblech | +17 °C | 25 % | 1,6 |
+| Eisen | Truhenbett (Truhe mit 9 Feldern) | 10 Bretter, 3 Leinen, 6 Trockengras, 1 Eisenblech, 1 Satz Eisennägel | +16 °C | 24 % | 1,7 |
+| Eisen | Himmelbett | 8 Bretter, 10 Leinen, 8 Federn, 1 Eisenblech, 1 Satz Eisennägel | +19 °C | 22 % | 1,9 |
 | Mechanik | Seilhängematte | 10 Flachszwirn, 2 Stöcke | +6 °C | 30 % | 1,9 |
 | Mechanik | Leinenhängematte | 4 Leinen, 4 Flachszwirn, 2 Stöcke | +9 °C | 25 % | 2,1 |
 | Mechanik | Klappbett | 6 Stöcke, 4 Leinen, 2 Zahnräder | +15 °C | 24 % | 1,8 |
 | Mechanik | Stockbett (zwei Schläfer) | 10 Bretter, 6 Leinen, 8 Trockengras, 2 Zahnräder | +17 °C | 22 % | 1,9 |
-| Industrie | Wachstuchsack | 6 Leinen, 4 Fett, 2 Flachszwirn, 1 Stahlblech | +18 °C | 24 % | 1,9 |
+| Industrie | Wachstuchsack | 6 Wachstuch, 2 Flachszwirn, 1 Stahlblech | +18 °C | 24 % | 1,9 |
 | Industrie | Wattesack | 6 Leinen, 12 Flachsfasern, 1 Stahlblech | +21 °C | 20 % | 2,1 |
 | Industrie | Etagenbett (zwei Schläfer) | 6 Eisenblech, 6 Leinen, 8 Federn, 2 Stahlblech | +19 °C | 20 % | 2,1 |
 | Industrie | Stahlrohrbett | 4 Stahlblech, 4 Kupferdraht, 4 Leinen, 10 Federn | +21 °C | 16 % | 2,5 |
@@ -250,7 +251,7 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 **Vintage-Treue 4 (Bau-Muster, Wasserräder, Windrotoren und Feuerstelle als 3D-Modelle):**
 
 - **Bau-Muster:** Wie Objekte gebaut werden (Kernblock, sichtbarer Zustand in der Kennung, Formen aus Quadern, Bewegtes im eigenen Zeichner, Freiraum statt Platzhalterblöcken, Werte aus Vintage Story) steht mit Begründung und einer Übersicht aller Mechaniken in `docs/MUSTER.md`.
-- **Wasserrad:** Ein echtes Rad mit Speichen, Kranz und Schaufeln, das sich dreht. Das **kleine Wasserrad** ist 3 × 3 groß. Mit **Brettern** (Rechtsklick) baut man es in drei Stufen zum **großen Wasserrad** (5 × 5) aus: Speichen (8), Radkranz (16), Schaufeln (16). Es dreht nur, wenn Schaufeln in **fließendem Wasser** stehen (stehendes Wasser treibt es nicht), und gibt 2 Kraft je Schaufelfeld im Wasser, höchstens 6 (klein) bzw. 14 (groß). Was das Rad überstreicht, muss frei bleiben. Die Achse zeigt in Blickrichtung beim Setzen.
+- **Wasserrad:** Ein echtes Rad mit Speichen, Kranz und Schaufeln, das sich dreht. Das **kleine Wasserrad** ist 3 × 3 groß. Mit **Brettern** (Rechtsklick) baut man es in drei Stufen zum **großen Wasserrad** (5 × 5) aus: Speichen (32), Radkranz (48), Schaufeln (48). Es dreht nur, wenn Schaufeln in **fließendem Wasser** stehen (stehendes Wasser treibt es nicht), und gibt 2 Kraft je Schaufelfeld im Wasser, höchstens 6 (klein) bzw. 14 (groß). Was das Rad überstreicht, muss frei bleiben. Die Achse zeigt in Blickrichtung beim Setzen.
 - **Windrotor:** Der **Windrotor** (2 Stämme, Fett) bekommt **Segel** (aus Brettern, Stöcken und **Leinen**, Leinen aus Flachszwirn): Rechtsklick mit 4 Segeln setzt einen **Segelsatz** an, bis zu 2 Sätze (**5 × 5**). Der **große Windrotor** aus Eisen nimmt bis zu 4 Sätze **großer Segel** (breiter, mit Randholm; **9 × 9**). Jeder Satz verlängert die Flügel um einen Block und gibt mehr Kraft; höher oben mehr, unter dem Meer weniger. Er braucht freien Himmel, ein zweiter Rotor in der Nähe halbiert die Kraft, und stößt ein Segel an etwas Festes, **brechen alle Segel** und fallen herunter.
 - **Feuerstelle:** jetzt ein 3D-Modell. Im Bau sieht man die Grasmatte und jedes Scheit, fertig stehen vier Scheite als Zelt auf einem Aschebett, brennend mit Flammen und verkohltem Holz, als Glut ein glimmendes Bett.
 - **Alte Welten:** Alte Wasserräder und Windräder bleiben stehen (Achse in X-Richtung). Wasserräder in stehendem Wasser und Windräder ohne Segel geben jetzt keine Kraft mehr.
@@ -259,7 +260,7 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 
 - **Achse:** liegt in der Richtung, in die man beim Setzen schaut (steil nach oben oder unten: senkrecht), und gibt Kraft **nur an ihren beiden Enden** weiter. Zwei Achsen nebeneinander sind nicht verbunden. Sie dreht sich sichtbar mit. Rezept wie in Vintage Story: 1 Stamm und 1 Fett geben 2 Achsen.
 - **Winkelgetriebe** (2 Stöcke, 1 Stamm, 1 Fett): lenkt die Kraft **um die Ecke**. Es verbindet zwei Seiten im rechten Winkel und greift beim Setzen in die Achsen und Maschinen daneben; kommt später eine Achse dazu, richtet es sich danach aus. Zwei Zahnräder drehen gegeneinander.
-- **Handmühle** (4 Steinbrocken, 2 Stöcke, also schon in der Steinzeit): auf einem Holzbrett ein dunkler Bodenstein, darauf ein heller **Läuferstein** mit Holzkurbel. **Rechte Maustaste oben auf dem Läuferstein halten** mahlt von Hand (die Hand führt im Kreis), Rechtsklick an der Seite öffnet sie. Ohne Öffnen sieht man das **Korn im Auge** und **Mehlhäufchen auf dem Brett**, die mit der Menge wachsen; beim Mahlen rieselt **Mehlstaub** aus der Fuge. Die Fenster von Handmühle, Sägewerk, Drahtzieherei und Hammerwerk zeigen ihre Rezepte **als Bilder** (mit Namen beim Überfahren); was gerade darin liegt, tritt hervor, gleichartige Rezepte wechseln sich ab. Mit Kraft nimmt sie die Achse nur **von oben oder unten** an (wie in Vintage Story).
+- **Handmühle** (16 Steinbrocken, 2 Stöcke, also schon in der Steinzeit): auf einem Holzbrett ein dunkler Bodenstein, darauf ein heller **Läuferstein** mit Holzkurbel. **Rechte Maustaste oben auf dem Läuferstein halten** mahlt von Hand (die Hand führt im Kreis), Rechtsklick an der Seite öffnet sie. Ohne Öffnen sieht man das **Korn im Auge** und **Mehlhäufchen auf dem Brett**, die mit der Menge wachsen; beim Mahlen rieselt **Mehlstaub** aus der Fuge. Die Fenster von Handmühle, Sägewerk, Drahtzieherei und Hammerwerk zeigen ihre Rezepte **als Bilder** (mit Namen beim Überfahren); was gerade darin liegt, tritt hervor, gleichartige Rezepte wechseln sich ab. Mit Kraft nimmt sie die Achse nur **von oben oder unten** an (wie in Vintage Story).
 - **Wasserrad und Windrotor** geben die Kraft nur entlang ihrer Achse ab; die anderen Maschinen (Sägewerk, Hammerwerk, Hochofen, Pumpe, Dampfmaschine, Förderband, Greifer) nehmen sie weiter an allen Seiten an.
 - **Drehen:** Ein ganzes Netz dreht gleich schnell, so schnell wie seine schnellste Quelle, und langsamer, wenn die Maschinen darin mehr brauchen, als erzeugt wird.
 - **Alte Welten:** Alte Achsen liegen jetzt Ost–West; was quer daneben stand, ist nicht mehr verbunden. Mühlen brauchen eine Achse von oben oder unten.
@@ -274,11 +275,11 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 
 **Vintage-Treue 6, Teil 2 (Kraft vertiefen):**
 
-- **Großes Zahnrad** (8 Bretter + Achse): liegt waagerecht und reicht 3 × 3 Blöcke weit. Die Welle geht oben und unten durch, am Rand greift es ringsum in waagerechte Achsen. Treibt man die Welle an, drehen die Achsen am Rand 5,5-mal so schnell (und umgekehrt 5,5-mal langsamer); die Maschinen am schnellen Ende brauchen dafür entsprechend mehr Kraft.
+- **Großes Zahnrad** (44 Bretter + Achse): liegt waagerecht und reicht 3 × 3 Blöcke weit. Die Welle geht oben und unten durch, am Rand greift es ringsum in waagerechte Achsen. Treibt man die Welle an, drehen die Achsen am Rand 5,5-mal so schnell (und umgekehrt 5,5-mal langsamer); die Maschinen am schnellen Ende brauchen dafür entsprechend mehr Kraft.
 - **Bremse** (Stamm, Achse, 2 Talg): sitzt in der Achse. Rechtsklick zieht sie an, dann steht das ganze Netz still; noch ein Rechtsklick löst sie.
-- **Übertragung** (2 Winkelgetriebe, 4 Bretter, Talg) mit **Kupplung** (4 Bretter, Stamm, 2 Stöcke, 2 Talg): Die Übertragung sitzt in der Achse und trennt sie in zwei Netze. Steht eine eingerückte Kupplung daneben (Rechtsklick legt den Hebel um), verbindet sie. Bremse und Übertragung richten sich beim Setzen nach der Blickrichtung (Ost–West oder Nord–Süd).
+- **Übertragung** (2 Winkelgetriebe, 8 Bretter, Talg) mit **Kupplung** (8 Bretter, Stamm, 2 Stöcke, 2 Talg): Die Übertragung sitzt in der Achse und trennt sie in zwei Netze. Steht eine eingerückte Kupplung daneben (Rechtsklick legt den Hebel um), verbindet sie. Bremse und Übertragung richten sich beim Setzen nach der Blickrichtung (Ost–West oder Nord–Süd).
 - **Widerstand:** Jede Achse und jedes Getriebe kostet etwas Kraft (0,02), das große Zahnrad 0,16, wie in Vintage Story (dort 0,0005 und 0,004, hier mal 40). Die Handmühle braucht 4, das Hammerwerk 5. Das Blickziel zeigt den Bedarf mit zwei Stellen.
-- **Handmühle wie in Vintage Story:** mahlt nur Mahlgut: Getreide zu 1 Mehl, Knochen zu 1 Knochenmehl, Kalkstein zu 1 **Kalk** (neu; 4 Mörtel aus Kalk, Sand und Ton). Stein, Kies und Sand mahlt sie nicht mehr. Jeder feste Block an ihren vier Seiten bremst sie um ein Viertel; ringsum zugestellt steht sie.
+- **Handmühle wie in Vintage Story:** mahlt nur Mahlgut: Getreide, geschälten Maniok und Sonnenblumenkerne zu 1 Mehl, Knochen zu 1 Knochenmehl, einen Block Kalkstein zu 3 **Kalk**. Stein, Kies und Sand mahlt sie nicht mehr. Jeder feste Block an ihren vier Seiten bremst sie um ein Viertel; ringsum zugestellt steht sie.
 
 **Vintage-Treue 6, Teil 3 (Metall nach Vintage Story):**
 
@@ -296,9 +297,9 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 - **Körpertemperatur:** Liegt die gefühlte Temperatur unter 0 °C, kühlt der Körper aus (bei −10 °C in etwa drei Minuten von 37 auf 33,4 °C); darunter friert man und verliert alle zehn Sekunden 0,2 Leben. Ist es wieder warm genug, wärmt man sich auf, am Feuer doppelt so schnell. Die Statuszeile oben rechts zeigt den Körper, sobald er auskühlt.
 - **Gefühlte Temperatur:** draußen die Luft plus die Wärme der Kleidung. In einem geschlossenen Raum wird es nicht kälter als 1 °C, die Kleidung zählt dort nicht. Eine brennende Feuerstelle, Esse, Rennofen, Brenngrube, ein Herd oder Glut im Umkreis von 3 Blöcken (im Raum 9) macht 15 °C wärmer; Fackeln nicht. Ab dem Gemauerten Herd wärmt ein Herd sogar das ganze Haus (siehe [Kochherde](#kochherde)).
 - **Kleidung** (seit Vintage-Treue 8, Teil 5 in eigenen Feldern unter der Rüstung: Kopf, Oberkörper, Beine, Füße). Man beginnt in Unterwäsche und stellt alles selbst her. Kleidung schützt nicht vor Bissen; von der Rüstung wärmt nur das Polster. Das Inventar zeigt neben dem Schutz, um wie viel die Kleidung wärmt.
-  - **Gras** (nur Trockengras, zwei je Feld, in Form gelegt; Haltbarkeit 100): **Strohhut** (8; 0,5 °C), **Grasumhang** (16; 1 °C), **Grasrock** (10; 0,5 °C), **Bastsandalen** (4; 0,5 °C).
-  - **Leinen** (Leinen + Zwirn; 300): **Leinenkapuze** (2+1; 0,8 °C), **Leinenhemd** (4+1; 2 °C), **Leinenhose** (3+1; 1,5 °C), **Leinenschuhe** (2+2; 1 °C).
-  - **Fell** (Rohfell + Zwirn; 400): **Fellmütze** (1+1; 1 °C), **Fellweste** (3+2; 2,5 °C), **Pelzmantel** (4+2; 3 °C), **Fellhose** (3+1; 2 °C), **Fellstiefel** (2+1; 2 °C).
+  - **Gras** (nur Trockengras, zwei je Feld, in Form gelegt; Haltbarkeit 100): **Strohhut** (6; 0,5 °C), **Grasumhang** (12; 1 °C), **Grasrock** (8; 0,5 °C), **Bastsandalen** (4; 0,5 °C).
+  - **Leinen** (Leinen + Zwirn; 300): **Leinenkapuze** (2+1; 0,8 °C), **Leinenhemd** (4+1; 2 °C), **Leinenhose** (4+1; 1,5 °C), **Leinenschuhe** (2+2; 1 °C).
+  - **Fell** (Rohfell + Zwirn, dazu das Messer; 400): **Fellmütze** (1+2; 1 °C), **Fellweste** (5+2; 2,5 °C), **Pelzmantel** (8+2; 3 °C), **Fellhose** (8+2; 2 °C), **Fellstiefel** (4+1; 2 °C).
 
 **Vintage-Treue 7, Teil 1 (Feldfrüchte und Baumarten):**
 
@@ -336,8 +337,8 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 **Vintage-Treue 7, Teil 4b (Fass und Kalk):**
 
 - **Holzeimer** aus 5 Brettern und 1 Zwirn, fasst 10 Liter. Mit dem leeren Eimer auf Wasser rechtsklicken (oder auf den Grund unter Wasser, oder im Wasser stehend), dann ist er voll. Rechtsklick auf den Boden kippt das Wasser aus, Umschalt + Rechtsklick stellt den Eimer mit allem hin, was darin ist. Mit leerer Hand hebt man ihn wieder auf.
-- **Fass** aus 4 Stöcken und 3 Brettern, fasst 50 Liter. Rechtsklick mit vollem Eimer gießt hinein, mit leerem Eimer schöpft man 10 Liter heraus. Mit leerer Hand öffnet sich das Fenster (Zutat, Fertig, dazu der Füllstand). Baut man ein volles Fass ab, läuft die Flüssigkeit aus.
-- **Kalk** wie in Vintage Story: Kalkstein in der Handmühle zu Kalk mahlen, **2 Kalk** auf der Feuerstelle ab 825 °C zu **1 Branntkalk** brennen (vorher wurde der Kalksteinblock gebrannt). Im Fass geben **4 Branntkalk je Liter Wasser Löschkalk** (es muss für das ganze Wasser reichen), und **4 Sand je Liter Löschkalk geben 8 Mörtel**. Mörtel gibt es nicht mehr im Raster.
+- **Fass** aus 4 Stöcken und 3 Brettern, fasst 50 Liter. Rechtsklick mit vollem Eimer gießt hinein, mit leerem Eimer schöpft man 10 Liter heraus. Mit leerer Hand öffnet sich das Fenster (Zutat, Fertig, dazu der Füllstand, was gerade entsteht und wie lange es noch dauert). Löschkalk, Mörtel und Lake mischen sich sofort, alles andere braucht Zeit. Gezählt wird nach dem Kalender, auch wenn man weg ist oder schläft; verbraucht wird erst am Ende. Wer nachlegt, wartet anteilig länger; fehlt etwas, hält der Ansatz an. Baut man ein volles Fass ab, läuft die Flüssigkeit aus.
+- **Kalk** wie in Vintage Story: Kalkstein in der Handmühle zu Kalk mahlen, **2 Kalk** auf der Feuerstelle ab 825 °C zu **1 Branntkalk** brennen (vorher wurde der Kalksteinblock gebrannt). Im Fass gibt **1 Branntkalk je Liter Wasser Löschkalk** (es muss für das ganze Wasser reichen), und **1 Sand je Liter Löschkalk gibt 4 Mörtel**. Mörtel gibt es nicht mehr im Raster.
 
 **Vintage-Treue 7, Teil 4c (Zementationsofen wie in Vintage Story):**
 
@@ -354,8 +355,8 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
   - **Kapok** und **Purpurherz** (27 bis 40 °C, sehr nass): hohe Stämme mit buschiger Krone.
   - **Ebenholz** (28 bis 40 °C, mittlerer Regen): Laub dicht um den Stamm, fast schwarzes Holz.
   - **Crimson-King-Ahorn** (nur 8 bis 9 °C): wie der Ahorn mit karminrotem Laub, sein Stamm ist Ahornholz.
-- **Bambus**, **grün** (34 bis 40 °C) und **braun** (25 bis 35 °C), wo es nass ist: ein dünnes Rohr mit lichtem Laub oben. Mit dem Beil gibt jedes Rohrstück ein **Bündel Bambusstangen**; vier Bündel im Quadrat ergeben einen Block **gestapelten Bambus**. Bambuslaub gibt nichts (in Vintage Story nur Setzlinge).
-- **Bretter je Holzart:** Zwei Stämme werden sechs Bretter ihres Holzes (Eichen-, Birken-, Kiefern-, Ahorn-, Lärchen-, Walnuss-, Akazien-, Sumpfzypressen-, Mammutbaum-, Kapok-, Ebenholz- und Purpurherzbretter), auch im Sägewerk. Bei gemischten Stämmen zählt der erste. Jedes Rezept mit Brettern nimmt jede Holzart, auch gemischt. Stämme und Bretter der neuen Hölzer lassen sich meißeln.
+- **Bambus**, **grün** (34 bis 40 °C) und **braun** (25 bis 35 °C), wo es nass ist: ein dünnes Rohr mit lichtem Laub oben. Mit dem Beil gibt jedes Rohrstück ein **Bündel Bambusstangen**; vier Bündel im Quadrat ergeben einen Block **gestapelten Bambus**. Bambuslaub gibt manchmal einen Bambussetzling.
+- **Bretter je Holzart:** Ein liegender Stamm gibt mit der Handsäge am Boden zwölf Bretter seines Holzes (siehe „In der Welt herstellen“): Eichen-, Birken-, Kiefern-, Ahorn-, Lärchen-, Walnuss-, Akazien-, Sumpfzypressen-, Mammutbaum-, Kapok-, Ebenholz- und Purpurherzbretter. Das Sägewerk macht 24 daraus. Vier gleiche Bretter im Quadrat sind ein Bretterblock, die Säge macht wieder Bretter daraus. Jedes Rezept mit Brettern nimmt jede Holzart, auch gemischt. Stämme und Bretter der neuen Hölzer lassen sich meißeln.
 
 **Vintage-Treue 8, Teil 2 (Tiere):**
 
@@ -371,7 +372,7 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 
 - **Sechs neue Feldfrüchte** mit den Werten aus der Tabelle des Wikis (Nährstoff, Verbrauch, Wachstumszeit, Kälte- und Hitzegrenze) und so vielen Stufen wie in Vintage Story:
   - **Reis** (Kalium, 10 Stufen, 2¼ Monate, 8 bis 46 °C): rund 6–7 Körner. Reis ist Getreide (75 Sättigung), lässt sich mahlen und an Hühner verfüttern.
-  - **Maniok** (Kalium, 9 Stufen, 5 Monate, 4 bis 44 °C): 14–18 Knollen, kurz vor reif schon etwa 5. **Roher Maniok** ist nicht essbar: im Fass mit 1 Liter Wasser je Knolle einweichen, dann mit dem Messer schälen. **Geschälter Maniok** ist Gemüse (100).
+  - **Maniok** (Kalium, 9 Stufen, 5 Monate, 4 bis 44 °C): 14–18 Knollen, kurz vor reif schon etwa 5. **Roher Maniok** ist nicht essbar: im Fass mit 1 Liter Wasser je Knolle **einen Spieltag** einweichen, dann mit dem Messer schälen. **Geschälter Maniok** ist Gemüse (100).
   - **Ananas** (Stickstoff, 16 Stufen, 6 Monate, 6 bis 48 °C): eine Ananas, ab Stufe 11 gibt die Pflanze schon eine **Ananaskrone** zum Neupflanzen. Mit dem Messer gibt eine Ananas **12 Scheiben** (Obst, 80).
   - **Kürbis** (Phosphor, 8 Stufen, 1,7 Monate, −5 bis 40 °C): siehe unten.
   - **Fenchel** (Stickstoff, 9 Stufen, 2⅔ Monate, −8 bis 35 °C): 9–13 Knollen, Gemüse (50).
@@ -404,7 +405,7 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 - **Rüstung auf drei Plätzen, Kleidung extra:** Wie in Vintage Story hat die Rüstung drei Felder: **Kopf, Körper, Beine**. Darunter liegt eine eigene Reihe **Kleidung** mit **Kopf, Oberkörper, Beine, Füße**. Fellmütze, Pelzmantel, Fellhose, Fellstiefel und Leinenhemd passen nur dorthin, Rüstung nur oben. So trägt man Rüstung und warme Kleidung zugleich. Der Schutz verteilt sich auf Helm 25 %, Brustpanzer 45 % und Beinschienen 30 %; eine volle Rüstung schützt so viel wie vorher mit Stiefeln. *Seit dem [Rüstungs-Baukasten](#rüstungs-baukasten) stellt man Helm, Brustpanzer und Beinschienen nicht mehr aus einem Stück her.*
 - **Keine Metallstiefel mehr:** Vintage Story hat keine. Wer in einem alten Spielstand welche trägt oder lagert, bekommt dafür beim Laden die **zwei Bleche** zurück, auch aus Truhen. Gegenstände aus den alten vier Feldern kommen beim Laden in ihre neuen Felder.
 - **Waschpfanne:** Zu Stein, Kupfer, Feuerstein, blauem Ton und Zinnstein kommen **Quarz** (3 %) und **Goldnugget** (0,4 %, nahe an einem Quarzgang bis 3 %). Gebraucht werden beide in der Moderne.
-- **Kristallisiertes Erz:** Jeder abgebaute Kupfer-, Zinn- oder Eisenerzblock gibt mit 1 % zusätzlich ein Stück kristallisiertes Erz seiner Güte. Es steckt viel mehr Metall darin als in einem Brocken (Vintage Story: Kupfer und Eisen 30/40/50/70, Zinnstein 10/20/30/40 Einheiten). Schmelzen lässt es sich erst zerschlagen: Mit dem Hammer im Raster zerfällt jedes in Brocken zu je 5 Einheiten.
+- **Kristallisiertes Erz:** Jeder abgebaute Kupfer-, Zinn- oder Eisenerzblock gibt mit 1 % zusätzlich ein Stück kristallisiertes Erz seiner Güte. Es steckt viel mehr Metall darin als in einem Brocken (Vintage Story: Kupfer und Eisen 30/40/50/70, Zinnstein 10/20/30/40 Einheiten). Schmelzen lässt es sich erst zerschlagen: Auf harten Boden gelegt, zerfällt es unter dem Hammer in Brocken zu je 5 Einheiten.
 
 **Grafik, Teil 1 (Licht und Schatten):**
 
@@ -474,7 +475,7 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 - Tief im Wald öffnen sich Lichtungen voller Blumen, und durch Lücken im Kronendach fällt Sonne auf den Boden. Dort wachsen mehr Farn und Blumen.
 - Unter den Kronen ist es heller und grüner als bisher, der Dunst beginnt weiter weg.
 - Riesen fallen wie jeder Baum im Ganzen, brauchen aber länger (Rieseneiche mit dem Eisenbeil etwa 7 bis 8 Sekunden). Stumpf und Wurzeln bleiben stehen; wer nur eine Wurzel abschlägt, fällt den Baum nicht.
-- Eichensetzlinge werden auch zu unterschiedlichen Bäumen und wachsen nie in Häuser, Beete oder Truhen hinein.
+- Setzlinge werden auch zu unterschiedlichen Bäumen und wachsen nie in Häuser, Beete oder Truhen hinein.
 - Gespeicherte Welten: Wo jemand gebaut, gegraben oder gefällt hat, bleibt alles, wie es ist. Überall sonst steht beim nächsten Laden der neue Wald, auch in schon besuchten Gegenden. An der Grenze dazwischen können Bäume abgeschnitten sein; am schönsten ist eine neue Welt.
 
 **Grafik, Teil 32 (buschige Kronen):**
@@ -718,7 +719,7 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 
 - Links neben der Schnellleiste gibt es ein **Nebenhand-Feld** (auch im Inventar neben der Rüstung). **Taste X** tauscht es mit dem gewählten Feld der Schnellleiste. Die Nebenhand wird gespeichert und fällt beim Tod wie die Schnellleiste.
 - **Metall ab 300 °C** trägt man nur mit einer **Zange** in der Haupt- oder Nebenhand. Ohne sie **verbrennt** man sich (2 Leben je Griff) und lässt es sofort fallen. Die Zange nutzt sich beim Tragen jede Sekunde um eins ab.
-- **Holzzange** aus 6 Stöcken und 1 Zwirn (hält 35 Sekunden). **Kupfer-, Bronze- und Eisenzange** schmiedet man am Amboss aus einem Barren; sie halten 500, 1000 und 2500 Sekunden wie in Vintage Story.
+- **Holzzange** aus 6 Stöcken und 1 Seil (hält 35 Sekunden). **Kupfer-, Bronze- und Eisenzange** schmiedet man am Amboss aus einem Barren; sie halten 500, 1000 und 2500 Sekunden wie in Vintage Story.
 - Mit der Zange in einer Hand nimmt ein **Rechtsklick auf die Esse** das erhitzte Stück in die andere, leere Hand, und ein Rechtsklick mit einem Barren, einer Luppe oder einem Werkstück in der Hand legt es zum Erhitzen hinein. Ohne Zange öffnet sich wie bisher das Fenster.
 
 **Amboss-Umbau, Teil C (Schmieden direkt auf dem Amboss):**
@@ -728,7 +729,8 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 - Mit einem **Hammer** in der Hand: **Linksklick** auf einen Würfel schlägt im gewählten Modus, **F** öffnet die Wahl zwischen **Schlagen**, **Stauchen**, **Trennen** und **Von selbst** (auch 1, 2, 3, 4), **Rechtsklick** dreht das Stück um eine Vierteldrehung.
 - **Schlagen** schlägt zuerst Schlacke oben herunter und drückt dann das Metall breit; **Stauchen** schiebt den obersten Würfel von einem weg (von oben: in Blickrichtung); **Trennen** entfernt einen Würfel, darüber liegendes rutscht nach.
 - Ein **Rechtsklick mit einem weiteren glühenden Barren** desselben Metalls legt ihn oben auf. Mit **leerer Hand** nimmt man das Stück herunter (Heißes mit der Zange).
-- **Von selbst** schmiedet, solange man die linke Taste gedrückt hält: Jeder Schlag trifft die richtige Stelle, glühende Barren aus dem Gepäck kommen von allein dazu. Dafür geht es ruhig voran (ein übliches Werkzeug braucht etwa eine halbe Minute), langsamer als im Hammerwerk. Beim **Klopfen** von Steinen wechselt **F** am Werkstück ebenso zwischen „von Hand“ und „von selbst“. Das Spiel merkt sich beides.
+- **Stiel:** An fertiges Werkzeug und an Waffen kommt beim Abnehmen **ein Stock** aus dem Gepäck, vom Amboss ebenso wie aus der Gussform. Fehlt er, bleibt das Stück liegen. Zange und Meißel sind ganz aus Metall. Spitzhacke, Beil, Schwert und Hammer brauchen wie die übrigen Werkzeuge nur **einen Barren**.
+- **Von selbst** schmiedet, solange man die linke Taste gedrückt hält: Jeder Schlag trifft die richtige Stelle, glühende Barren aus dem Gepäck kommen von allein dazu. Dafür geht es ruhig voran (ein übliches Werkzeug braucht etwa eine halbe Minute), langsamer als im Hammerwerk. Beim **Klopfen** von Steinen wechselt **F** am Werkstück ebenso zwischen „von Hand“ und „von selbst“. Das Spiel merkt sich beides. Auch von Hand kommst du beim Halten immer voran: Ist unter dem Fadenkreuz nichts mehr zu tun, trifft der Schlag die nächste Stelle.
 - Schaut man auf den Amboss, steht oben die Temperatur, der Modus und wie viele Würfel noch falsch sind.
 - Alte Spielstände laden: angefangene Stücke werden aus der alten Höhenkarte in Würfel umgerechnet.
 
@@ -783,7 +785,7 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 
 - **Sägewerk, Drahtzieherei, Hochofen (*seit Hochofen-Weg B, Teil 2 das Gebläse*) und Dampfmaschine** nehmen Kraft nur noch **an ihrer Rückseite** an, der Seite, die beim Setzen vom Spieler weg zeigt. Steht dort keine Achse, aber an einer anderen Seite, dreht sich die Maschine beim Setzen von selbst zur Achse. **Pumpe und Greifer** bekommen Kraft nur **von oben**, das **Förderband** an den vier Seiten (nicht oben und unten).
 - **Am Modell sichtbar:** An der Anschlussseite sitzt ein eisernes Lager mit einem **Wellenstummel**, der sich mit dem Netz dreht. Das Blickziel nennt die Antriebsseite („Antrieb: Osten“) und ob sie verbunden ist.
-- **Maschinen reichen keine Kraft mehr weiter.** Um mehrere Maschinen an eine Quelle zu hängen, gibt es das neue **Verteilergetriebe** (3 Winkelgetriebe, 4 Bretter, 2 Talg): Es verbindet alle sechs Seiten **ohne Übersetzung**. Im Holzgestell sieht man das Tellerrad und die vier Seitenräder drehen. Das große Zahnrad verteilt weiterhin auch, übersetzt aber 5,5-fach.
+- **Maschinen reichen keine Kraft mehr weiter.** Um mehrere Maschinen an eine Quelle zu hängen, gibt es das neue **Verteilergetriebe** (3 Winkelgetriebe, 8 Bretter, 2 Talg): Es verbindet alle sechs Seiten **ohne Übersetzung**. Im Holzgestell sieht man das Tellerrad und die vier Seitenräder drehen. Das große Zahnrad verteilt weiterhin auch, übersetzt aber 5,5-fach.
 - **Drehrichtung stimmt:** Alle Achsen einer Reihe drehen gleich, Zahnräder greifen sichtbar gegenläufig ineinander. Vorher drehten manche Achsen hinter einem Getriebe falsch herum.
 - Alte Spielstände: Maschinen behalten die Richtung Norden (Kraft von Norden); einmal abbauen und neu setzen richtet sie zur Achse aus.
 
@@ -798,7 +800,7 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 **Hammerwerk ohne Handgriff (Amboss beliefern):**
 
 - **Greifer, Förderband, Rutsche und Trichter** legen glühendes Metall auf den Amboss vor dem Hammerkopf, immer ein Stück. Zu kaltes oder unpassendes Metall nimmt er nicht an. Ein Amboss ohne Hammerwerk bleibt reine Handarbeit.
-- **Luppen und Blasenstahl** gehen sofort. Für **Barren** merkt sich der Amboss die letzte Vorlage, die du von Hand gewählt hast (Blech, Kettenringe oder Metallplättchen); das Fenster des Hammerwerks nennt sie. Beim Blech kommt der zweite Barren von selbst dazu.
+- **Luppen und Blasenstahl** gehen sofort. Für **Barren** merkt sich der Amboss die letzte Vorlage, die du von Hand gewählt hast (Blech, Kettenringe oder Metallplättchen); das Fenster des Hammerwerks nennt sie. Bei Blech und Kettenringen kommt der zweite Barren von selbst dazu.
 - Ein **Greifer** am Amboss oder ein **Trichter** darunter holt das fertige Stück ab.
 - Die **Esse** gibt an Greifer und Trichter heraus, was durchgeglüht ist. So läuft die ganze Straße allein: Truhe → Greifer → Esse → Greifer → Amboss mit Hammerwerk → Greifer → Truhe.
 - **Eisen- und Stahlblech** braucht dabei einen **Blasebalg** an der Esse, sonst kühlt der erste Barren zu weit ab, bis der zweite durchgeglüht ist, und das Blech bleibt halb fertig liegen.
@@ -851,7 +853,7 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 
 - **Feuerziegelmauer:** 4 Feuerziegel und 1 Mörtel geben 2 Mauern. Die **Koksofentür** entsteht aus 2 Eisenblechen.
 - **Koksofen:** ein Würfel aus 3 × 3 × 3 Feuerziegelmauern, die Mitte bleibt leer, die Tür sitzt mitten in einer Seite (26 Blöcke). Rechtsklick auf die Tür öffnet ihn; das Fenster sagt, wie viele Mauern noch fehlen.
-- **Verkoken:** Steinkohle in die Tür legen und die Tür mit Fackel oder Feuerbohrer anzünden. Ab 1000 °C werden in 12 Spielstunden je 16 Steinkohle zu 3 Koks, eine volle Lage von 64 Kohle also zu 12 Koks. Liegen danach noch 16 Kohle darin und hat der Koks Platz, läuft gleich der nächste Brand, sonst geht er aus. Nachgelegte Kohle zählt erst für den nächsten Brand und hält den laufenden nicht auf. Solange er arbeitet, glüht die Tür und oben aus der Mitte steigt Rauch.
+- **Verkoken:** Steinkohle oder Braunkohle in die Tür legen und die Tür mit Fackel oder Feuerbohrer anzünden. Ab 1000 °C werden in 12 Spielstunden je 4 Steinkohle zu 3 Koks und je 4 Braunkohle zu 2, 64 Steinkohle also zu 48 Koks. Liegen danach noch 4 Kohle darin und hat der Koks Platz, läuft gleich der nächste Brand, sonst geht er aus. Nachgelegte Kohle zählt erst für den nächsten Brand und hält den laufenden nicht auf. Solange er arbeitet, glüht die Tür und oben aus der Mitte steigt Rauch.
 - **Koks** brennt heißer als Holzkohle (1340 °C, 40 s) und taugt für Hochofen und Zementationsofen. Als Nächstes wird der Hochofen ein Bauwerk aus Feuerziegelmauer, das Koks braucht.
 
 **Hochofen-Weg B, Teil 2 (Hochofen als Bauwerk mit Gebläse):**
@@ -869,7 +871,7 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 - **Gusseisen:** Roheisen kommt wie Kupfer in den Tiegel (ein Stück gibt 100 Einheiten, nicht mit anderen Metallen mischen) und schmilzt ab 1200 °C, also auf Feuerstelle oder Esse mit Holzkohle. Gegossen wird in drei neue Formen aus Ton (formen, in der Brenngrube brennen, auf den Boden stellen):
   - **Topf** → ein Kochtopf,
   - **Zahnrad** → ein **Gusseisenzahnrad**; es zählt in jedem Rezept, das ein Zahnrad braucht (Sägewerk, Pumpe, Förderband …),
-  - **Rohr** → ein **Gusseisenrohr**, das im Raster 4 Wasserrohre gibt.
+  - **Rohr** → ein **Gusseisenrohr**, das im Raster 2 Wasserrohre gibt.
   In der Barrenform wird Gusseisen wieder ein Stück Roheisen. Werkzeuge lassen sich aus Gusseisen nicht gießen (es ist spröde).
 - **Frischherd** (6 Feuerziegel, 2 Eisenbleche): ein offener Herd. Daneben steht ein Gebläse mit der Düse zum Herd, an einem Kraftnetz. Holzkohle, Koks oder Anthrazit und Roheisen hineinlegen, mit Fackel oder Feuerbohrer anzünden. Holzkohle allein schafft 1300 °C; erst mit dem Wind wird er heißer als 1400 °C und frischt.
 - **Ziel im Fenster wählen:** **Stahl** (15 s je Roheisen bei voller Kraft) gibt Blasenstahl, den man am Amboss zum Stahlbarren ausschmiedet. **Schmiedeeisen** (doppelt so lange) gibt eine Luppe, aus der am Amboss oder im Hammerwerk ein Eisenbarren wird.
@@ -952,13 +954,13 @@ Der Probelauf (`-Probe`, Ordner wählbar mit `-ProbeDir`) stört nicht beim Spie
 | V mit Schusswaffe | Waffenlampe an oder aus |
 | F mit Schusswaffe | umbauen |
 | Linke Maustaste halten mit Werkzeug auf die Waffenbank | am aufgelegten Plan arbeiten; mit Umschalt: Bank abbauen |
-| Rechte Maustaste | Block setzen, reife Beeren pflücken, Feuerstelle, Herd oder Gefäß öffnen, aus Brenngrube oder Feuerholzstapel etwas herausnehmen, mit Schüssel oder Steintopf aus dem Topf schöpfen, einen abgestellten Steintopf mit Bienenwachs oder Talg versiegeln, mit Hacke Acker anlegen, Samen säen, Huhn füttern |
+| Rechte Maustaste | Block setzen, reife Beeren pflücken, Feuerstelle, Herd oder Gefäß öffnen, aus Brenngrube oder Feuerholzstapel etwas herausnehmen, mit Schüssel oder Steintopf aus dem Topf schöpfen, einen abgestellten Steintopf mit Bienenwachs oder Talg versiegeln, mit Hacke Acker anlegen, Samen säen, Huhn füttern; mit dem Beil gehalten: einen liegenden oder frei stehenden Stamm zu Feuerholz hacken |
 | Rechte Maustaste mit Leiter auf eine Leiter | eine Sprosse an ihr Ende setzen (Seilleiter: sie rollt sich nach unten aus) |
 | Gegen die Leiter laufen / Leertaste / Umschalt | hochklettern / etwas schneller hoch / hinabklettern |
 | Rechte Maustaste halten mit Fackel oder Feuerbohrer | Feuerstelle (auch auf dem Meiler), Herd, Brenngrube, Esse, Ofen, Ofenklappe oder gesetzte unangezündete Fackel anzünden |
 | Rechte Maustaste halten mit unangezündeter Fackel | an brennender Feuerstelle, brennendem Herd oder Fackel: den ganzen Stapel anzünden |
 | Rechte Maustaste mit Lehmputz auf den Flechtzaun | verputzen (6, dann je 1) |
-| Umschalt + rechte Maustaste | Trockengras, Feuerholz oder Tonsachen auf den Boden legen; an Feuerstelle, Herd, Brenngrube oder Feuerholzstapel nachlegen statt öffnen; Eichensamen in Erde pflanzen |
+| Umschalt + rechte Maustaste (mit Strg: viele auf einmal) | Trockengras, Feuerholz, Tonsachen und fast alles andere auf den Boden legen, lange Werkzeuge an eine Wand lehnen; an Feuerstelle, Herd, Brenngrube oder Feuerholzstapel nachlegen statt öffnen; einen Stamm längs hinlegen; Baumsamen in Erde pflanzen |
 | Rechte Maustaste halten (mit Essen in der Hand) | essen |
 | Rechte Maustaste mit Feuerstein, losem Stein oder Ton oben auf festen Boden | Werkstück hinlegen und Vorlage wählen; dann am Werkstück: Linksklick abschlagen, beim Ton Rechtsklick setzen und Linksklick wegnehmen, F Pinsel, Umschalt + Linksklick halten hebt es auf |
 | Rechte Maustaste mit Waschpfanne | auf Sand oder Kies: füllen; im Wasser halten: auswaschen |
@@ -1050,34 +1052,34 @@ Je Epoche gibt es zwei Waffen. Spannzeit bzw. Ladezeit in Sekunden, Tempo und Wu
 
 | Epoche | Waffe | Zeit | Tempo | Wucht | Schüsse | Gebaut aus |
 |---|---|---|---|---|---|---|
-| Stein | Einfacher Bogen | 1,0 | 1,00 | 1,00 | 100 | Bogenstab, Sehne (im Raster, ohne Bank) |
-| Stein | Flachbogen | 1,2 | 1,10 | 1,20 | 160 | Breitstab, Fett, Sehne |
-| Kupfer | Kupferbeschlagener Bogen | 1,0 | 1,18 | 1,25 | 220 | Bogenstab, Kupferblech, Zwirn, Sehne |
-| Kupfer | Knochenbogen | 1,3 | 1,22 | 1,45 | 260 | Bogenstab, 3 Knochen, Hautleim, Rohfell, Sehne |
-| Bronze | Kompositbogen | 1,1 | 1,35 | 1,55 | 350 | Kompositarme, Knochen, Leder, Sehne |
-| Bronze | Reiterbogen | 0,65 | 1,18 | 1,25 | 320 | Kompositarme, Bronzeblech, Leder, Sehne |
-| Eisen | Langbogen | 1,5 | 1,45 | 2,00 | 420 | Langstab, Hornplatten, Fett, Sehne |
-| Eisen | Armbrust | 2,2 | 1,60 | 2,00 | 380 | Bogenstab, Armbrustsäule, Knochennuss, Eisenblech, 2 Zwirn, Sehne |
-| Mechanik | Windenarmbrust | 4,0 | 2,00 | 3,00 | 520 | Eisenbogen, Armbrustsäule, Bronzenuss, 2 Zahnräder, Eisenblech, Sehne |
-| Mechanik | Repetierarmbrust | 3,0 | 1,25 | 1,25 | 480 | Bogenstab, Armbrustsäule, Bronzenuss, 2 Bretter, Eisenblech, Sehne |
-| Industrie | Flaschenzugbogen | 0,6 | 1,90 | 2,20 | 900 | Stahlblech, Kompositarme, 2 Bogenrollen, Kupferdraht, Sehne |
-| Industrie | Stahlarmbrust | 2,5 | 2,20 | 2,80 | 1000 | Stahlbogen, Armbrustsäule, Bronzenuss, 2 Zahnräder, Stahlblech, Sehne |
+| Stein | Einfacher Bogen | 1,0 | 1,00 | 1,00 | 240 | Bogenstab, Sehne (im Raster, ohne Bank) |
+| Stein | Flachbogen | 1,2 | 1,10 | 1,20 | 290 | Breitstab, Fett, Sehne |
+| Kupfer | Kupferbeschlagener Bogen | 1,0 | 1,18 | 1,25 | 400 | Bogenstab, Kupferblech, Zwirn, Sehne |
+| Kupfer | Knochenbogen | 1,3 | 1,22 | 1,45 | 470 | Bogenstab, 3 Knochen, Hautleim, Rohfell, Sehne |
+| Bronze | Kompositbogen | 1,1 | 1,35 | 1,55 | 630 | Kompositarme, Knochen, Leder, Sehne |
+| Bronze | Reiterbogen | 0,65 | 1,18 | 1,25 | 580 | Kompositarme, Bronzeblech, Leder, Sehne |
+| Eisen | Langbogen | 1,5 | 1,45 | 2,00 | 750 | Langstab, Hornplatten, Fett, Sehne |
+| Eisen | Armbrust | 2,2 | 1,60 | 2,00 | 680 | Bogenstab, Armbrustsäule, Knochennuss, Eisenblech, 2 Zwirn, Sehne |
+| Mechanik | Windenarmbrust | 4,0 | 2,00 | 3,00 | 940 | Eisenbogen, Armbrustsäule, Bronzenuss, 2 Zahnräder, Eisenblech, Sehne |
+| Mechanik | Repetierarmbrust | 3,0 | 1,25 | 1,25 | 860 | Bogenstab, Armbrustsäule, Bronzenuss, 2 Bretter, Eisenblech, Sehne |
+| Industrie | Flaschenzugbogen | 0,6 | 1,90 | 2,20 | 1600 | Stahlblech, Kompositarme, 2 Bogenrollen, Kupferdraht, Sehne |
+| Industrie | Stahlarmbrust | 2,5 | 2,20 | 2,80 | 1800 | Stahlbogen, Armbrustsäule, Bronzenuss, 2 Zahnräder, Stahlblech, Sehne |
 
 **Bogenbau.** Jeder Bogen beginnt mit einem Stamm:
 
 1. Zwei Stämme mit dem Beil im Raster zu Bogenholz spalten (Beil obenauf).
 2. Bogenholz in die Hand, Rechtsklick auf festen Boden, eine Vorlage wählen und mit dem Messer in der Hand schnitzen. F schaltet wie beim Klopfen auf „von selbst“.
 3. Aus zwei Flachszwirn eine Sehne drehen. Mit dem frischen Bogenstab gibt das schon den einfachen Bogen.
-4. Für alle anderen Bögen den Stab am Trockengestell trocknen: 12 Spielstunden bei gutem Wetter, der Langstab 24.
+4. Für alle anderen Bögen den Stab am Trockengestell trocknen: 3 Spieltage bei gutem Wetter, auch den Langstab.
 5. Am Schnitzbock (Stein- und Kupferzeit) oder auf der Waffenbank (alles) den Bauplan wählen, die Teile auflegen und mit dem passenden Werkzeug die linke Taste halten.
 
-- **Leim, Horn, Sehnen:** Hautleim kocht aus Rohfell und Wasser im Kochtopf. Rohsehnen und Horn gibt großes Wild und Vieh beim Ausnehmen, Hornplatten schneidet man auch aus einem Geweih. Daraus werden auf der Waffenbank Kompositarme, die 24 Spielstunden am Gestell ruhen.
+- **Leim, Horn, Sehnen:** Hautleim kocht aus Rohfell und Wasser im Kochtopf, je Fell einer. Rohsehnen und Horn gibt großes Wild und Vieh beim Ausnehmen, Hornplatten schneidet man auch aus einem Geweih. Daraus werden auf der Waffenbank Kompositarme, die 24 Spielstunden am Gestell ruhen.
 - **Holzart:** Bogen und Armbrust behalten die Holzart ihres Stabs, und man sieht sie. Biegsames Holz (Purpurherz, Ahorn) schießt stärker, hartes (Ebenholz, Akazie, Eiche) hält länger, weiches (Kapok, Mammutbaum, Kiefer) taugt kaum. Es geht um höchstens 15 %.
 - **Sehne:** Eine Tiersehne macht den Pfeil schneller, im Regen aber langsamer als Flachs.
 - **Neu bespannen:** Eine frische Sehne auf der Bank macht eine abgenutzte Waffe wieder ganz.
 - Die ganze Holztabelle und alle Wege stehen im Lexikon unter „Bogenbau“ und „Armbrust bauen“.
 
-**Geschosse.** Metallspitzen schmiedet man am Amboss: aus einem Barren sechs Pfeilspitzen oder ein Speer. Aus Feuerstein und losem Stein werden Spitzen wie bisher am Boden geklopft (drei Stück). Besseres Metall trifft härter und zerbricht seltener.
+**Geschosse.** Metallspitzen schmiedet man am Amboss: aus einem Barren neun Pfeilspitzen oder ein Speer. Aus Feuerstein und losem Stein werden Spitzen wie bisher am Boden geklopft, sechs aus einem Stein. Besseres Metall trifft härter und zerbricht seltener.
 
 | Geschoss | Zutaten | Schaden (Stein · Kupfer · Bronze · Eisen · Stahl) |
 |---|---|---|
@@ -1146,7 +1148,7 @@ Im Handwerksraster:
 
 | Epoche | Werkzeug | Zutaten |
 |---|---|---|
-| Stein | Holzkeule | Stamm und Stock, dazu das Beil als Werkzeug |
+| Stein | Holzkeule | Stamm, dazu das Messer als Werkzeug |
 | Stein | Steinkeule | loser Stein, Zwirn, Stock |
 | Stein | Holzklöpfel | Stamm und Stock |
 | Stein | Steinschlägel | 2 lose Steine, Stock |
@@ -1190,7 +1192,7 @@ Jedes Metall **formt** seine Werkzeuge und Waffen anders, man erkennt es schon a
 
 **Rüstung der Tiere und Monster:** Sie hält einen Teil des Schadens ab: Hase und Huhn 0 %, Reh 5 %, Wolf und Ziege 10 %, Wildschaf 15 %, Schlickgänger 25 %, Wildschwein 30 %, Bär 40 %, Klüftling 50 %. Beim Anschauen steht sie unter dem Namen. **Durchdringung:** Waffen und Geschosse übergehen einen Teil davon (Schaden × (1 − Rüstung × (1 − Durchdringung))); Bronze, Eisen und Stahl geben 3, 7 und 12 Punkte dazu. Gegen Panzer taugen Vorschlaghammer, Streitkolben, Rabenschnabel und Bolzen.
 
-**Schilde:** Buckler, Rundschild und Turmschild, jeweils aus Holz, Kupfer, Bronze, Eisen und Stahl; im Raster gebaut (Holz aus Brettern, Stöcken und Rohfell, Metall aus Blechen und Brettern). Der Schild kommt in die Nebenhand (Taste X). **Umschalt halten blockt:** Tierangriffe von vorn (bis etwa 100° zur Seite) werden noch vor der Rüstung um den Blockwert gemildert, der Schild nutzt sich ab und kann zerbrechen. Größere Schilde halten mehr ab und länger, bremsen beim Blocken aber stärker. Mit Zweihandwaffen, Bögen und Armbrüsten in der Haupthand blockt der Schild nicht.
+**Schilde:** Buckler, Rundschild und Turmschild, jeweils aus Holz, Kupfer, Bronze, Eisen und Stahl; im Raster gebaut (der hölzerne Buckler mit dem Beil aus einem Stamm, die größeren aus Brettern, Stöcken und Rohfell, Metall aus Blechen und Brettern). Der Schild kommt in die Nebenhand (Taste X). **Umschalt halten blockt:** Tierangriffe von vorn (bis etwa 100° zur Seite) werden noch vor der Rüstung um den Blockwert gemildert, der Schild nutzt sich ab und kann zerbrechen. Größere Schilde halten mehr ab und länger, bremsen beim Blocken aber stärker. Mit Zweihandwaffen, Bögen und Armbrüsten in der Haupthand blockt der Schild nicht.
 
 Alle Zahlen sind vorläufig.
 
@@ -1199,33 +1201,33 @@ Alle Zahlen sind vorläufig.
 Rüstung wird Stück für Stück am **Rüstungsständer** zusammengesteckt. Alle Zahlen sind vorläufig.
 
 - **Stellen:** Kopf; Brust, Schultern, Oberarme, Unterarme (zusammen der Körper); Oberschenkel, Knie, Unterschenkel (die Beine).
-- **Schichten:** **Polster** (Leinen oder Fell) innen, darauf **Kette**, außen eine von vier Bauarten (alle aus Kupfer, Bronze, Eisen oder Stahl): **Platte**, **Schuppen**, **Lamellen** oder **Brigantine**. Kette braucht das Polster; Platte braucht die Kette (an Schultern und Knien genügt das Polster); Schuppen, Lamellen und Brigantine brauchen nur das Polster, die Kette darf trotzdem darunter liegen. Fünfte äußere Bauart ist **Leder** (ohne Metall, siehe unten); sie braucht ebenfalls nur das Polster.
+- **Schichten:** **Polster** (Leinen oder Fell) innen, darauf **Kette**, außen eine von vier Bauarten (alle aus Kupfer, Bronze, Eisen oder Stahl): **Platte**, **Schuppen**, **Lamellen** oder **Brigantine**. Kette braucht das Polster; Platte und Schuppen brauchen die Kette (an Schultern und Knien genügt das Polster); Lamellen und Brigantine brauchen nur das Polster, die Kette darf trotzdem darunter liegen. Fünfte äußere Bauart ist **Leder** (ohne Metall, siehe unten); sie braucht ebenfalls nur das Polster.
 - **Bauarten außen** (rundum getragen; die Prozente beim Schutz sind Anteile am Schutz des Metalls): 
 
   | Bauart | Schutz | bremst | Haltbarkeit | Metall im Rezept |
   |---|---|---|---|---|
-  | Brigantine | 45 % | 6 % | ¾ | wenig, dazu Leinen |
-  | Schuppen | 48 % | 10 % | 1¼ | Plättchen, dazu etwas Leinen |
-  | Lamellen | 52 % | 8 % | ⁹⁄₁₀ | Plättchen, dazu viel Flachszwirn |
+  | Brigantine | 45 % | 6 % | ¾ | Bleche, dazu viel Leder |
+  | Schuppen | 48 % | 10 % | 1¼ | Plättchen, dazu etwas Leinen (braucht Kette) |
+  | Lamellen | 52 % | 8 % | ⁹⁄₁₀ | Plättchen, dazu etwas Rohfell |
   | Platte | 60 % | 12 % | 1 | Bleche (braucht Kette) |
-  | (Kette, Mittelschicht) | 40 % | 5 % | 1 | Ringe |
+  | (Kette, Mittelschicht) | 40 % | 5 % | 1 | Ringe, dazu Leder |
   | Leder | kein Metall: 8 % je Satz | 4 % | 100 Treffer | Leder, dazu Zwirn |
 
 - **Leder (seit Schritt 3):** Die einfachste und leichteste äußere Bauart: kein Metall, nur gegerbtes **Leder** und Flachszwirn. Sie schützt weniger als jede Metallbauart (ein voller Satz 8 %), bremst am wenigsten (4 %) und hält 100 Treffer. Die acht Lederteile heißen Lederhaube, Lederharnisch, Lederschultern, Lederärmel, Lederstulpen, Lederschurz, Lederkniestück und Lederwaden. Im Raster liegen sie wie Polster und Platte der Stelle: Leder im einzelnen Feld, in den beiden anderen je ein Zwirn.
 
   | Stelle | Leder | Zwirn |
   |---|---|---|
-  | Kopf | 2 | 2 |
-  | Brust | 4 | 2 |
-  | Schultern | 2 | 2 |
-  | Oberarme | 1 | 2 |
-  | Unterarme | 1 | 2 |
-  | Oberschenkel | 3 | 2 |
-  | Knie | 1 | 2 |
-  | Unterschenkel | 2 | 2 |
-  | **Voller Satz** | **16** | **16** |
+  | Kopf | 7 | 2 |
+  | Brust | 12 | 2 |
+  | Schultern | 4 | 2 |
+  | Oberarme | 3 | 2 |
+  | Unterarme | 3 | 2 |
+  | Oberschenkel | 6 | 2 |
+  | Knie | 2 | 2 |
+  | Unterschenkel | 3 | 2 |
+  | **Voller Satz** | **40** | **16** |
 
-- **Leder gerben:** Rohfell (vom Ausnehmen erlegter Tiere) wird im **Fass** in zwei Schritten zu Leder, beide sofort: (1) Wasser im Fass und **1 Eichensamen je Liter** im Zutatenfeld werden zu **Gerbbrühe** (nur für das ganze Wasser im Fass, sonst geschieht nichts); (2) **2 Rohfelle je Liter** Brühe im Zutatenfeld geben **2 Leder** im Feld „Fertig“. Die Brühe lässt sich wie Wasser mit dem Holzeimer umfüllen. Ein voller Satz Lederrüstung braucht so 16 Leder: 8 Eichensamen, 8 Liter Wasser und 16 Rohfelle (Eichensamen fallen nur selten aus Laub (2 %, aus verzweigtem Laub 5 %); Zahlen vorläufig). Die Kleidung bleibt, wie sie ist: Leder gibt es nur für die Lederteile der Rüstung.
+- **Leder gerben:** Rohfell (vom Ausnehmen erlegter Tiere) wird in gut acht Spieltagen zu Leder, wie in Vintage Story. (1) **Einweichen:** 20 Spielstunden im Fass, 2 l **Kalkwasser** je Fell; Kalkwasser entsteht sofort aus gleich viel Löschkalk und Wasser. (2) **Schaben:** die eingeweichte Haut auf den Boden legen und mit dem Messer 4 Sekunden schaben. (3) **Angerben:** 3 Tage in 2 l **schwacher Gerbbrühe**. (4) **Ausgerben:** 4,5 Tage in 2 l **starker Gerbbrühe**, 1 Fell gibt 1 Leder. Die Brühe zieht aus **Eichenrinde** (1 Stück je 5 l; 2 Stück je Eichen- oder Akazienstamm, mit dem Messer am liegenden Stamm geschält) oder aus Eicheln (1 je l): Wasser wird in einem Tag zu schwacher, schwache mit noch einmal so viel in einem weiteren Tag zu starker Brühe. Alles lässt sich mit dem Holzeimer umfüllen, und die Fässer arbeiten auch, wenn man weg ist oder schläft. Ein voller Satz Lederrüstung braucht 40 Leder: 40 Rohfelle, 40 l Löschkalk und etwa 48 Rinden oder 240 Eicheln (die fallen nur selten aus Laub: 2 %, aus verzweigtem Laub 5 %). Leder brauchen die Lederteile, dazu Kette, Brigantine, Platten- und Schuppenhelm und die besseren Taschen; Kleidung aus Fell braucht keins.
 - **Schadensarten (seit Schritt 3):** Jeder Schlag und jedes Geschoss hat eine Schadensart: **Hieb** (Messer, Beil, Schwert, Sense, Streitaxt, Hellebarde, Breitspitzen u. a.), **Stich** (Speer, Spitzhacke, Rabenschnabel, Pike, Pfeile, Bolzen, geworfene Speere) oder **Wucht** (Hammer, Keule, Streitkolben, Faust). Jede Bauart hält die drei verschieden aus: Der Schutz des Teils wird mit einem Faktor je Art malgenommen, der Durchschnitt der drei Faktoren ist immer genau 100 %, die Zahlen unter „Schutz“ gelten also im Mittel. Auch jedes Tier hält die drei Arten verschieden aus und greift immer auf dieselbe Weise an (Tabelle im Lexikon unter „Schadensarten“, sie wird aus den Werten der Tiere erzeugt). Faustregel: gegen Kette stechen oder wuchten, nicht hauen.
 
   | Bauart | Hieb | Stich | Wucht |
@@ -1244,31 +1246,33 @@ Rüstung wird Stück für Stück am **Rüstungsständer** zusammengesteckt. Alle
 - **Werte:** Das Material bestimmt Schutz und Haltbarkeit, die Bauart das Tempo (rundum Kette −5 %, rundum Platte −12 %). Ein voller Satz schützt wie bisher die Rüstung des Metalls, dazu das Polster; das Polster wärmt.
 - **Verschleiß:** Ein Treffer nutzt nur die Teile an der getroffenen Stelle ab, außen am meisten. Kaputte Teile bleiben im Stück, schützen aber nicht mehr.
 - **Ständer:** Rechtsklick mit einem Teil steckt es auf, sonst öffnet sich das Fenster. Mit **Nähzeug** werden die Teile einer Zone zu einem Stück zum Anziehen verbunden; im Feld „Zerlegen“ geht es wieder auseinander.
-- **Flicken:** Der Knopf „Flicken“ im Ständerfenster bessert alle abgenutzten Teile am Ständer aus (zerlegtes Stück vorher aufstecken). Er braucht Nähzeug; je Teil gibt ein Stück Material die halbe Haltbarkeit zurück: Leinen oder Rohfell fürs Polster, Kettenringe, Bleche (Platte und Visier), Plättchen (Schuppen, Lamellen, Brigantine) oder Leder (Lederteile). Reicht das Material nicht, wird geflickt, was geht.
+- **Flicken:** Der Knopf „Flicken“ im Ständerfenster bessert alle abgenutzten Teile am Ständer aus (zerlegtes Stück vorher aufstecken). Er braucht Nähzeug; je Teil gibt ein Stück Material die halbe Haltbarkeit zurück: Leinen oder Rohfell fürs Polster, Kettenringe, Bleche (Platte, Brigantine und Visier), Plättchen (Schuppen und Lamellen) oder Leder (Lederteile). Reicht das Material nicht, wird geflickt, was geht.
 - **Herstellen:**
 
-  | Stelle | Polster (Leinen oder Rohfell) | Kette (Bund Ringe) | Platte (Bleche) |
-  |---|---|---|---|
-  | Kopf | 2 | 3 | 3 |
-  | Brust | 4 | 4 | 2 |
-  | Schultern | 1 | 2 | 1 |
-  | Oberarme | 1 | 2 | 1 |
-  | Unterarme | 1 | 2 | 1 |
-  | Oberschenkel | 2 | 3 | 2 |
-  | Knie | 1 | 1 | 1 |
-  | Unterschenkel | 1 | 2 | 1 |
+  | Stelle | Polster (Leinen, aus Rohfell doppelt) | Kette (Bund Ringe) | Platte (Bleche) | Schuppen (Plättchen) | Lamellen (Plättchen) | Brigantine (Bleche) |
+  |---|---|---|---|---|---|---|
+  | Kopf | 3 | 3 | 3 + 2 Leder | 8 + 2 Leder | 12 + 1 Rohfell | 2 + 8 Leder |
+  | Brust | 8 | 5 + 8 Leder | 5 | 12 + 1 Leinen | 20 + 1 Rohfell | 4 + 8 Leder |
+  | Schultern | 1 | 2 + 2 Leder | 1 | 4 + 1 Leinen | 8 + 1 Rohfell | 1 + 2 Leder |
+  | Oberarme | 1 | 2 + 2 Leder | 1 | 4 + 1 Leinen | 8 + 1 Rohfell | 1 + 2 Leder |
+  | Unterarme | 1 | 2 + 2 Leder | 1 | 4 + 1 Leinen | 8 + 1 Rohfell | 1 + 2 Leder |
+  | Oberschenkel | 3 | 3 + 4 Leder | 2 | 8 + 1 Leinen | 12 + 2 Rohfell | 2 + 4 Leder |
+  | Knie | 1 | 1 + 2 Leder | 1 | 4 + 1 Leinen | 4 + 1 Rohfell | 1 + 2 Leder |
+  | Unterschenkel | 1 | 2 + 2 Leder | 2 | 4 + 1 Leinen | 4 + 1 Rohfell | 1 + 2 Leder |
+  | **Voller Satz** | **19** | **20 + 22 Leder** | **16 + 2 Leder** | **48 + 2 Leder, 7 Leinen** | **76 + 9 Rohfell** | **13 + 30 Leder** |
+  | **Barren** | – | **40** | **32** | **12** | **19** | **26** |
 
-  Polster und Platten brauchen dazu zwei Felder Flachszwirn; wie die drei Felder im Raster liegen, sagt die Stelle. Kettenteile bestehen nur aus Ringen: Ein Barren gibt am Amboss oder im Hammerwerk **4 Bund Kettenringe**, ebenso **4 Bund Metallplättchen** für Schuppen, Lamellen und Brigantine (Schuppen und Lamellen je Stelle doppelt so viele Plättchen wie Ringe bei der Kette, Brigantine so viele wie Ringe; dazu je Bauart Leinen oder Zwirn). Visier: ein Blech und Zwirn. Helmzier: zwei Leinen, Rohfell oder Knochen und Zwirn. Das Nähzeug ist eine Nadel aus Knochen oder Feuerstein mit Zwirn, der Ständer besteht aus 4 Brettern und 3 Stöcken. Die Rezepte zeigt das Lexikon unter „Rüstung bauen“.
+  Rüstung kostet damit so viel wie in Vintage Story (so entschieden am 25.12.2026). Unter Platte und Schuppen trägt man die Kette, ein voller Satz sind also 72 oder 52 Barren; fang mit einzelnen Teilen an. Polster und Platten brauchen dazu zwei Felder Flachszwirn (der Plattenhelm eines, im anderen liegt sein Lederfutter); wie die Felder im Raster liegen, sagt die Stelle. Am Amboss oder im Hammerwerk werden aus **zwei Barren 1 Bund Kettenringe** oder ein Blech, aus **einem Barren 4 Bund Metallplättchen**. Visier: ein Blech und Zwirn. Helmzier: zwei Leinen, Rohfell oder Knochen und Zwirn. Das Nähzeug ist eine Nadel aus Knochen mit 4 Zwirn, der Ständer besteht aus 5 Brettern und 3 Stöcken. Die Rezepte zeigt das Lexikon unter „Rüstung bauen“.
 - **Alte Rüstung:** Helme, Brustpanzer und Beinschienen aus früheren Spielständen lassen sich weiter tragen (sie zählen als voller Satz), herstellen kann man sie nicht mehr.
 
 ## Heilmittel und Verarzten
 
 Wer verletzt ist, kann sich **verarzten**: Heilmittel in die Hand nehmen und die **rechte Maustaste halten**, bis die Anwendung fertig ist. Dann heilt es sofort einen Teil und gibt den Rest gleichmäßig über einige Sekunden ab; solange das läuft, steht ein grünes „+“ am Ende der Lebensleiste und deren Rand wird grün. Bei vollem Leben bleibt das Heilmittel unberührt. Mehrere Anwendungen häufen sich bis höchstens 15 Lebenspunkte (das Grundleben); zwischen zwei Anwendungen liegen 0,8 Sekunden. Die natürliche Heilung (ein Punkt je 30 Sekunden, kostet Sättigung) läuft daneben weiter; Heilmittel kosten keine Sättigung. Alle Zahlen sind vorläufig, von Claude gesetzt. Die Wirkung ist ein eigener Teil der Lebenswerte (Protokollversion 48, mit dem Verarzten anderer 49, mit dem Leben der Mitspieler 50) und bleibt über Speichern und Laden erhalten, bis zum Tod.
 
-- **Steinzeit:** Schafgarbe und Lavendel wachsen wild und lassen sich abbauen (je 1–2 Kräuter). **Kräuterumschlag** aus Kräutern und trockenem Gras (3 Schafgarbe oder 2 Schafgarbe und 1 Lavendel): 2 sofort, 3 über 20 s.
-- **Kupferzeit:** **Leinenverband** (2 Leinen ergeben 2): 3 sofort, 3,5 über 16 s. **Heilkräutertee** im Kochtopf mit Wasser und je Becher 2 Kräutern (Schafgarbe, Lavendel oder Süßholz, beliebig gemischt), mit dem leeren Tonbecher geschöpft: 5 über 30 s und wärmt um 1,5 °C.
-- **Bronzezeit:** **Wundsalbe** (Schüssel, Talg, Schafgarbe, Bienenwachs): 2 sofort, 6 über 30 s. **Honigverband** (Leinenverband und Honigwabe): 3,5 sofort, 4 über 15 s. **Kräutertinktur** (im Fass Wodka mit Kräutern angesetzt, mit dem Becher geschöpft; 2 Schafgarbe oder Lavendel je Liter Wodka, und aus 1 l Wodka werden 2 l, also 2 Becher; das Fass fasst darum nur 25 l Wodka): 3,5 sofort, 4 über 14 s, steigt etwas zu Kopf.
-- **Eisenzeit:** **Gewachster Verband** (Leinen, Bienenwachs, Nähzeug): 4 sofort, 5,5 über 14 s. **Heiltrank** (im Fass aus Tinktur, Honig und Lavendel, über die Zwischenstufe Honigtinktur; je Liter, also je Becher, 2 Honigwaben oder 1 l Honig und 3 Lavendel; aus 1 l Wodka werden so 2 Becher): 3,5 sofort, 5,5 über 22 s.
+- **Steinzeit:** Schafgarbe und Lavendel wachsen wild und lassen sich abbauen (je 1–2 Kräuter). **Kräuterumschlag** aus Kräutern und Schilfhalmen (4 Schafgarbe oder 3 Schafgarbe und 1 Lavendel, dazu 2 Schilfhalme, ergeben 2): 2 sofort, 3 über 20 s.
+- **Kupferzeit:** **Leinenverband** (1 Leinen, mit dem Messer geschnitten, ergibt 4): 3 sofort, 3,5 über 16 s. **Heilkräutertee** im Kochtopf mit Wasser und je Becher 2 Kräutern (Schafgarbe, Lavendel oder Süßholz, beliebig gemischt), mit dem leeren Tonbecher geschöpft: 5 über 30 s und wärmt um 1,5 °C.
+- **Bronzezeit:** **Wundsalbe** (Schüssel, Talg, Schafgarbe, Bienenwachs): 2 sofort, 6 über 30 s. **Honigverband** (Leinenverband und Honigwabe): 3,5 sofort, 4 über 15 s. **Kräutertinktur** (im Fass Wodka mit Kräutern angesetzt, mit dem Becher geschöpft; 2 Schafgarbe oder Lavendel je Liter Wodka, und aus 1 l Wodka werden nach einem Spieltag 2 l, also 2 Becher; das Fass fasst darum nur 25 l Wodka): 3,5 sofort, 4 über 14 s, steigt etwas zu Kopf.
+- **Eisenzeit:** **Gewachster Verband** (Leinen, Bienenwachs, Nähzeug): 4 sofort, 5,5 über 14 s. **Heiltrank** (im Fass aus Tinktur, Honig und Lavendel, über die Zwischenstufe Honigtinktur; je Liter, also je Becher, 2 Honigwaben oder 1 l Honig und 3 Lavendel, die einen Spieltag ziehen; aus 1 l Wodka werden so 2 Becher): 3,5 sofort, 5,5 über 22 s.
 - **Mechanik:** **Verbandskasten** (Eisenblech und 8 gewachste Verbände), 8 Anwendungen zu je 4,5 sofort, 6,5 über 14 s; die Haltbarkeitsleiste zeigt die Reste.
 - **Industrie:** **Steriler Verband** (zwei gewachste Verbände und ein Becher Wodka ergeben 2): 5 sofort, 7,5 über 14 s. Wie die Zahlen zusammenpassen (je Epoche gut 1,5 Leben mehr, nichts heilt das Grundleben voll, Anhäufen verpufft, die Beute wächst mit), steht in `docs/Heilmittel-Zahlen.md`; die Tests dazu in `HealingBalanceTests`.
 - **Verderben:** Pflanzliches verdirbt, Verbände und Branntwein halten. Schafgarbe und Lavendel halten gut 9 Tage, der Kräuterumschlag etwa 3, Heilkräutertee (Becher und Topf) 3 und die Wundsalbe 30 Tage; Leinen-, Honig-, Gewachster und Steriler Verband, der Verbandskasten, die Kräutertinktur und der Heiltrank verderben nicht (Honig und Branntwein konservieren). Beim Verderben bleibt, was drumherum war: der Becher beim Tee, die Schüssel bei der Salbe, der Kochtopf beim Tee-Topf; Kräuter und Umschlag werden zu Verdorbenem. Die Frische steht am Gegenstand, das Lexikon (Heilmittel-Artikel, Spalte „Besonderheit“, Gegenstandsseiten) sagt, was hält und warum.
@@ -1361,7 +1365,7 @@ Vier Arten, jedes Rezept gibt **drei Stück** (Mengen vorläufig):
 | Leiter | Rezept | Steigt (Blöcke/s) | Hält |
 |---|---|---|---|
 | Stockleiter | 7 Stöcke | 1,7 | Wand dahinter oder steht unten auf |
-| Seilleiter | 4 Flachszwirn, 3 Stöcke | 2,0 | Wand dahinter oder hängt von oben (Decke, Sprosse darüber) |
+| Seilleiter | 2 Seile, 3 Stöcke | 2,0 | Wand dahinter oder hängt von oben (Decke, Sprosse darüber) |
 | Holzleiter | 6 Bretter, 1 Stock | 2,4 | Wand dahinter oder steht unten auf |
 | Eisenleiter | 3 Eisenbarren | 3,2 | Wand dahinter, steht oder hängt |
 
@@ -1377,13 +1381,13 @@ Von allein trägst du nur, was in die zehn Felder der Schnellleiste passt. Recht
 
 | Tasche | Felder | Zutaten | Besonderheit |
 |---|---|---|---|
-| Handkorb | 3 | 10 Schilfhalme, oder 2 Stöcke und 12 Trockengras | Essen hält etwas länger |
-| Fellbeutel | 4 | 3 Fell, 1 Schnur | Eis schmilzt halb so schnell |
-| Leinentasche | 5 | 4 Leinen, 2 Schnur | Essen hält doppelt so lange |
-| Lederrucksack | 6 | 6 Leder, 2 Schnur | Glühendes kühlt halb so schnell ab |
+| Handkorb | 3 | 10 Schilfhalme | Essen hält etwas länger |
+| Fellbeutel | 4 | 3 Rohfelle, 15 Schilfhalme | Eis schmilzt halb so schnell |
+| Leinentasche | 5 | 1 Leinen, 1 Schnur | Essen hält doppelt so lange |
+| Lederrucksack | 6 | 8 Leder, 2 Schnur | Glühendes kühlt halb so schnell ab |
 | Fester Lederrucksack | 8 | Lederrucksack, 6 Leder, 2 Leinen, 2 Bronzebarren | wie der Lederrucksack |
-| Erztasche | 12 | 4 Leder, 1 Kupferblech, 2 Schnur | nur Gestein, Erz, Mineralien, Metall |
-| Köcher | 10 | 2 Fell, 1 Stock, 1 Schnur, 2 Trockengras | nur Pfeile und Bolzen |
+| Erztasche | 12 | Leinentasche, 2 Bronzeblech | nur Gestein, Erz, Mineralien, Metall |
+| Köcher | 10 | 4 Rohfell, 1 Stock, 1 Schnur | nur Pfeile und Bolzen |
 | Werkzeuggürtel | 6 | 4 Leder, 1 Kupferblech | nur Werkzeug und Waffen |
 | Saatguttasche | 8 | 2 Leinen, 1 Leder, 1 Schnur | nur Saatgut und Kräuter; sie halten viermal so lange |
 | Tragegestell | 10 | 4 Stahlrohre, 3 Leder, 4 Leinen | Glühendes kühlt viermal so langsam ab |
@@ -1395,10 +1399,22 @@ Von allein trägst du nur, was in die zehn Felder der Schnellleiste passt. Recht
 - **Gefüllte Taschen** passen nur in Taschenplätze, an den Mauszeiger und auf den Boden, nicht in Truhen, Maschinen oder andere Taschen. Am Boden verschwinden sie nie, und Feuer tut ihnen nichts.
 - **Tod:** Deine Taschen liegen mit allem darin an der Stelle, an der du gestorben bist.
 - **Mitspieler** sehen, was du trägst: Rucksack, Köcher, Korb, Umhängetasche und Gürtel.
-- **Mehrere Behälter zugleich:** Bei offenem Inventar öffnet ein Rechtsklick auf eine Truhe oder Tasche im Bild sie daneben, bis zu vier. Am Titelbrett verschiebst du jedes Fenster. Du kannst dabei weitergehen; was zu weit weg ist, schließt sich.
+- **Mehrere Behälter zugleich:** Bei offenem Inventar öffnet ein Rechtsklick auf eine Truhe oder Tasche im Bild sie daneben, bis zu vier. Jedes sucht sich einen freien Platz neben Gepäck, Rüstung und Figur; auf kleinen Bildschirmen werden dafür alle zusammen etwas kleiner. Am Titelbrett verschiebst du jedes Fenster, dort bleibt es dann. Du kannst dabei weitergehen; was zu weit weg ist, schließt sich.
 - **Im Fenster:** Das Mausrad schiebt einzelne Stücke hinüber und herüber, 1 bis 9 und 0 tauschen mit der Schnellleiste, Q wirft weg, ein Klick neben die Fenster auch.
-- **Auf den Boden legen:** Umschalt + Rechtsklick legt fast alles hin, was kein Block ist, bis zu vier Dinge je Block. Barren (bis 64) und Kohle (bis 32) werden Haufen, auf denen man steht. Rechtsklick nimmt ein Stück auf, Umschalt + Rechtsklick mit leerer Hand einen ganzen Stapel vom Haufen. Dort verdirbt Essen wie in der Truhe, aber nichts verschwindet.
+- **Auf den Boden legen:** Umschalt + Rechtsklick legt fast alles hin, was kein Block ist, mit Strg dazu mehrere auf einmal. Barren, Ziegel, Dachziegel, Stöcke, Stangen, Knochen, Schilf, Leder, Felle, Tuch, Bleche, Glas, Steine, Erz, Ton, Kohle, Garn, Mehl, Körner und vieles mehr wachsen zu Haufen, jeder sieht aus wie sein Stoff. Auf Haufen kann man stehen; ist einer voll, stapelst du darauf weiter, auch anderes.
+- **Werkzeug an die Wand lehnen:** Umschalt + Rechtsklick mit Werkzeug, Waffe, Schild oder Angel auf die Seite eines Blocks lehnt es dort an, zwei je Block. Auf dem Boden liegen sie zu zweit. Kleines liegt in dem Viertel, auf das du zeigst, bis zu vier je Block. Öllampen und stehende Lampen leuchten auch so.
+- **Wieder aufheben:** Rechtsklick mit leerer Hand nimmt, was ein Klick hinlegt, mit Strg mehr, mit Umschalt einen ganzen Stapel. Vom Turm nimmst du immer das Oberste. Gräbst du den Boden darunter weg, rutscht alles zusammen nach. Essen verdirbt dort wie in der Truhe, aber nichts verschwindet.
 - **Alte Spielstände:** Was nicht mehr ins Gepäck passt, liegt beim ersten Betreten vor deinen Füßen.
+
+## Stoffe aus der Natur
+
+- **Seil:** 6 Schilfhalme oder 3 Lianenstränge, nebeneinander im Raster. Schilf und Rohrkolben stehen am Ufer; Lianen hängen in warmen, feuchten Wäldern unter den Kronen. Schneidest du eine ab, fällt alles darunter mit.
+- **Harz:** An manchen Kiefern läuft ein honiggelber Klumpen mit Tränen den Stamm herunter. Rechtsklick sammelt ihn ab, ohne Werkzeug; nach 7 Tagen ist er wieder da. Beim Fällen geht er verloren. Harz brennt kurz und heiß.
+- **Pech:** 2 Harz und 2 Holzkohle im Kochtopf auf der Feuerstelle oder dem Herd geben 2 Pech, den Kleber der Steinzeit. Der Topf bleibt stehen.
+- **Rohrkolbenwurzel:** Ein abgeschlagener Rohrkolben lässt seine Stoppeln stehen und wächst in 7 Tagen nach, wenn es nicht friert. Schlägst du auch die Stoppeln ab, bekommst du die Wurzel, und die Pflanze ist weg. Auf der Feuerstelle gegart ist sie essbar.
+- **Pilze:** Den **Steinpilz** pflückst du im Wald mit der Hand. Er macht roh ein wenig satt, in Suppe und Eintopf mehr. Der **Fliegenpilz** (rot mit weißen Tupfen) ist giftig, roh wie gekocht: 6,5 Leben in 10 Sekunden, dazu steigt er zu Kopf. Im Gras stehen beide als kleine Körper mit Stiel und Hut, jede Gruppe anders.
+- **Kompost:** 4 Verdorbenes geben in einem **trockenen Fass** nach 20 Spieltagen 1 Kompost, ein Stapel von 64 also 16. Auf dem Acker füllt er Stickstoff um 40, Phosphor und Kalium um 8 auf. Den Dünger aus Mist, Knochenmehl, Holzasche und Verdorbenem gibt es weiter.
+- **Leinöl:** 15 Leinsamen geben in der Obstpresse 1 Liter (Leinsamen in den Korb, Holzeimer darunter, Spindel drehen). Mit der leeren Öllampe auf die Presse oder ein Fass mit Leinöl klicken: Ein Liter füllt eine Lampe, ganz ohne Fett.
 
 ## Lampen
 
@@ -1406,12 +1422,12 @@ Ab der Kupferzeit gibt es je Epoche zwei Lampen, die zweite leuchtet heller und 
 
 | Lampe | Epoche | Zutaten | Licht | Hält |
 |---|---|---|---|---|
-| Kerze | Stein | 1 Fett + 1 Flachsfaser (gibt 2) oder 1 Bienenwachs + 1 Flachsfaser (gibt 4) | 9 | Boden |
+| Kerze | Stein | im Kochtopf: 3 Bienenwachs oder 2 Fett, dazu 1 Flachsfaser | 9 | Boden |
 | Kerzenhalter | Kupfer | 1 Kupferblech, 1 Kerze | 11 | Boden, Wand |
 | Kupferlampe | Kupfer | 3 Kupferblech, 2 Kerzen | 12 | Boden, Decke |
 | Wandleuchter | Bronze | 1 Bronzeblech, 1 Kerze | 12 | Wand |
 | Bronzeleuchter | Bronze | 3 Bronzeblech, 3 Kerzen | 13 | Boden |
-| Eisenlaterne | Eisen | 2 Eisenblech, 1 Flachszwirn, 1 Kerze | 13 | Boden, Wand, Decke |
+| Eisenlaterne | Eisen | 1 Eisenblech, 2 Glasscheiben, 1 Kerze | 13 | Boden, Wand, Decke |
 | Radleuchter | Eisen | 3 Eisenblech, 2 Flachszwirn, 4 Kerzen | 14 | Decke |
 | Spiegellampe | Mechanik | 2 Bronzeblech, 1 Eisenblech, 1 Zahnrad, 2 Kerzen | 14 | Wand |
 | Uhrwerklampe | Mechanik | 2 Bronzeblech, 2 Zahnräder, 2 Kupferdraht, 1 Quarz, 2 Kerzen | 15 | Boden |
@@ -1448,7 +1464,7 @@ Rezepte: Jede Zutat liegt mit ihrer ganzen Menge in einem Feld, in der genannten
 - **Setzen:** auf festen Boden; die Vorderseite zeigt beim Aufstellen zu dir. Rechtsklick öffnet den Herd; abgebaut bekommst du ihn und seinen Inhalt.
 - **Anzünden** (alle außer dem Dampfherd): Brennstoff hinein (alles, was in der Feuerstelle brennt), dann mit Fackel oder Feuerbohrer die rechte Maustaste 3 s halten (Feuerbohrer: nur jeder vierte Versuch zündet). Er nimmt Stück für Stück aus dem Feld „Brennstoff“, und jedes hält doppelt so lang wie an der Feuerstelle; wie heiß er wird, bestimmt wie dort der Brennstoff. Ist nichts zum Garen darin und er fast heiß, brennt er noch einmal viermal langsamer.
 - **Von außen:** Umschalt + Rechtsklick legt 1 Brennstoff oder 1 Stück zum Braten hinein.
-- **Kochen:** wie an der Feuerstelle. Im Feld „Garen“ brät ein ganzer Stapel auf einmal; ein Kochtopf dort (nur einer, das gilt auch an der Feuerstelle) kocht aus den vier Feldern „Im Gefäß“ eine Mahlzeit ins Feld „Fertig“. Tiegel passen nicht auf den Herd.
+- **Kochen:** wie an der Feuerstelle. Im Feld „Garen“ brät ein Stapel von selbst Stück für Stück; ein Kochtopf dort (nur einer, das gilt auch an der Feuerstelle) kocht aus den vier Feldern „Im Gefäß“ eine Mahlzeit ins Feld „Fertig“. Tiegel passen nicht auf den Herd.
 - **Zwei Töpfe** (ab dem Zweilochherd): „Topf A“ und „Topf B“ haben je eigene Felder und eigenen Fortschritt und teilen sich das Feuer. Umschalt + Klick aus dem Inventar lässt einen kochbaren Topf kochbar und füllt sonst den anderen.
 - **Nicht backen:** Teig, rohe Pasteten und Kuchen und Keimkorn nimmt kein Herd an, auch nicht im Feld „Garen“. Sie gehören in den Lehmbackofen; Fladenbrot backt weiter an der Feuerstelle.
 - **Warm halten:** Essen in einer heißen Feuerstelle oder einem heißen Herd verdirbt nicht, solange die Gegend geladen ist. Ist niemand in der Nähe, verdirbt es wie sonst.
@@ -1541,11 +1557,22 @@ Mit Glas, Gold und Quarz beginnt die Moderne: Aus ihnen werden Chips und Steuerp
 - **Ausrüstung:** Der Erzscanner zeigt nach einem Rechtsklick auf seinem kleinen Schirm, in welcher Richtung und wie weit entfernt ungefähr Erz liegt. Die Stirnlampe kommt ins Feld „Stirn“, F schaltet sie ein und aus, und sie hält Monster ab wie eine Lampe in der Hand. Mit Strom gibt es ein Heizdeckenbett und ein Verstellbett mit Wecker, zur Jagd eine Harpune an der Leine und ein Betäubungsgewehr, zum Heilen die Kühlkompresse und den Sprühverband. Geräte mit Akku lädt die Ladestation; mehr im Lexikon unter „Erzscanner“, „Stirnlampe“, „Schlafen“, „Jagd“ und „Heilmittel“.
 - **Edelstahl:** Chromerz gibt nur Werkzeug aus Stahl her. Im Elektroofen wird es mit Koks zu Ferrochrom und das mit vier Stahlbarren zu Edelstahl, den das Walzwerk zu Blech walzt. Daraus baust du die Gefriertruhe: 36 Felder bei −18 °C, darin hält Essen einen ganzen Winter und noch etwa einen Tag, wenn der Strom ausfällt. Sie macht auch Speiseeis: Milch, Honigwabe und Obst in der Schüssel anrühren und durchfrieren lassen. An heißen Tagen erfrischt es, und du wirst langsamer hungrig. Der Edelstahltank fasst 400 l, so viel wie acht Fässer, und Milch bleibt darin frisch. Dazu gibt es Edelstahlwände, auch als Treppe und Halbblock. Mehr im Lexikon unter „Edelstahl“.
 
+## Bretter, Säge und Standkorb
+
+Holz wird zugeschnitten wie in Vintage Story (im Lexikon unter „Werkzeuge“ und „Lager“).
+
+- **Handsäge:** Das Blatt schmiedest du am Amboss aus einem Barren (Kupfer, Bronze, Eisen oder Stahl), im Raster kommt ein Stock als Griff daran. Je härter das Metall, desto länger hält sie: 250, 400, 900 und 2250 Schnitte.
+- **Brett:** Ein Stamm gibt zwölf Bretter, vier Bretter sind ein Bretterblock. Truhe, Fass, Tür, Regal, Boot und alles andere aus Holz bestehen aus einzelnen Brettern, gleich von welchem Baum.
+- **Nägel und Bänder:** Ein Barren gibt am Amboss vier Satz. Sie halten Truhe, Bett, Schrank und Fenster zusammen; für die Truhe genügt jedes Metall.
+- **Vor der ersten Säge** baust du ohne Bretter: Flechtwand mit Lehm, Strohdach, einfache Tür, Strohbett, Stockleiter.
+- **Standkorb:** 24 Schilfhalme geben einen Behälter mit acht Feldern zum Hinstellen, ganz ohne Säge und Feuer. Das Messer trennt ihn wieder auf, die Hälfte der Halme bleibt übrig.
+- **Esse und Blasebalg** gehen vor dem ersten Metall: die Esse aus 28 Steinbrocken und 4 Ton, der Blasebalg aus 8 Stöcken, 2 Seilen und 3 Rohfellen.
+
 ## Boote und Angeln
 
 Acht Boote, für jede Epoche eines, dazu 19 Arten von Fischen und eine Angel, bei der es auf die Hand ankommt (alle Zahlen vorläufig, im Lexikon unter „Boote“, „Fische“ und „Angeln“).
 
-- **Bauen:** Das Floß aus Stämmen und Schnur schwimmt sofort. Alle anderen beginnen mit einem **Kiel**: Mit ihm in der Hand rechts auf Wasser klicken, dann mit den passenden Werkstoffen Stück für Stück ausbauen; jede Planke, jedes Tau und jede Bahn Segel sieht man dazukommen. Was als Nächstes fehlt, steht oben im Bild, wenn du das Boot ansiehst.
+- **Bauen:** Das Floß aus 12 Stämmen und 3 Seilen schwimmt sofort. Alle anderen beginnen mit einem **Kiel**: Mit ihm in der Hand rechts auf Wasser klicken, dann mit den passenden Werkstoffen Stück für Stück ausbauen; jede Planke, jedes Tau und jede Bahn Segel sieht man dazukommen. Was als Nächstes fehlt, steht oben im Bild, wenn du das Boot ansiehst.
 - **Fahren:** Rechtsklick steigt ein, W/S und A/D fahren, Strg rudert kräftig, Umschalt steigt aus. Für das Floß gehört ein Paddel in die Hand. Mitspieler steigen einfach dazu, C wechselt den Platz.
 - **Segeln:** Die Leertaste setzt oder refft das Segel. Woher der Wind kommt, zeigen Gras und Wolken: Quer und schräg von hinten geht es am schnellsten, genau dagegen fast gar nicht.
 - **Laderaum:** ab dem Lastkahn, mit R im Sitzen oder Umschalt + Rechtsklick von außen.
@@ -1557,8 +1584,8 @@ Acht Boote, für jede Epoche eines, dazu 19 Arten von Fischen und eine Angel, be
 - **Fische:** In Seen, Flüssen, im Meer und in Höhlenseen leben eigene Arten, jede mit ihrer Temperatur und Tageszeit. Am Tag ziehen sie flach unter der Oberfläche, viele im Schwarm, und fliehen vor jedem, der ins Wasser springt. Auch ein selbst gegrabener Teich füllt sich, wenn er groß genug ist.
 - **Angeln:** Mit dem Angelstock aus Stöcken, Schnur und Knochen die rechte Maustaste halten und loslassen, den Schwimmer beobachten und anschlagen, wenn er abtaucht. Dann ziehst du ein und gibst nach, bevor die Schnur reißt; die gebogene Rute, das Knarren und der singende Faden zeigen, wie es steht. Köder kommt in die Nebenhand, Regenwürmer findest du beim Graben in dunkler, feuchter Erde. Vom Boot aus geht es genauso, auch als Fahrgast; wer losfährt, holt die Schnur dabei ein.
 - **Bessere Ruten:** Die Ringrute der Kupferzeit wirft weiter und führt einen Blinker, einen Kunstköder aus blankem Metall, den du in Zügen einholst, bis ein Raubfisch zupackt. An der Rollenrute (Mechanik) gibt eine Bremse Schnur, statt dass sie reißt. Die Grundrute (Industrie) legt den Köder mit einem Senkblei auf den Grund, wo die großen Welse sind; ein Glöckchen an der Spitze meldet den Biss.
-- **Reuse:** ab der Kupferzeit. Sie steht am Grund im flachen Wasser und fängt mit Köder kleine Fische und Krebse, während du etwas anderes tust.
-- **Essen:** Das Messer macht aus dem Fang Filets, die gebraten, gekocht, gebacken oder aufs Brot gelegt werden. Aus Gräten wird Knochenmehl.
+- **Reuse:** aus 8 Schilfhalmen, 4 Stöcken und einem Seil, schon in der Steinzeit. Sie steht am Grund im flachen Wasser und fängt mit Köder kleine Fische und Krebse, während du etwas anderes tust.
+- **Essen:** Das Messer macht aus dem Fang Filets, die gebraten, gekocht, gebacken oder aufs Brot gelegt werden. Gräten mahlt die Mühle zu Knochenmehl.
 
 ## Leben im Wasser
 
@@ -1566,6 +1593,7 @@ Tauch einmal hinein: In jedem Gewässer wächst und lebt etwas anderes (alle Zah
 
 - **Pflanzen:** Im See stehen hohes Laichkraut, Hornblatt, Wasserpest und Armleuchteralgen, im Fluss legen sich Hahnenfuß und Flussgras mit der Strömung, auf den Steinen im Bach sitzt Quellmoos. Im kühlen Meer gibt es Seegraswiesen, Blasentang und Tangwälder bis dicht unter die Oberfläche, im warmen Korallenriffe mit Schwämmen und Seeanemonen. Du schwimmst durch alles hindurch, und was du pflückst, kannst du anderswo wieder einsetzen, auch im eigenen Teich.
 - **Am Grund:** Muscheln, Schnecken, Seesterne, Seeigel und versunkene Stämme.
+- **Schwimmen und Sinken:** Holz, Pflanzen, Tuch, Körbe, Eis und Wachs schwimmen, Metall, Stein, Erz, Ton, Glas und Knochen gehen unter, Fleisch und Fisch sinken langsam. Was du ins Wasser fallen lässt, liegt also am Grund oder treibt oben; tauchst du gleich hinterher, holst du es ein.
 - **Tiere:** Flusskrebse und Strandkrabben laufen am Grund, Frösche springen vom Ufer ins Wasser und quaken am Abend, Enten schwimmen auf Seen und ruhigen Flüssen, Quallen treiben im Meer und nesseln, wenn du sie berührst. Im Meer springen Delfine und begleiten dein Boot, Robben liegen an kühlen Stränden, Meeresschildkröten, Rochen, Kraken und friedliche Riffhaie leben am Grund und am Riff, weit draußen bläst ab und zu ein Wal. Über der Küste kreisen Möwen, am Seeufer steht der Reiher. Dazu große Schwärme kleiner Fische, Wasserläufer und Libellen.
 - **Nutzen:** Krebse, Muschelfleisch und Froschschenkel brätst du wie Fisch oder nimmst sie als Köder. Tang trocknet auf dem Trockengestell zu haltbarer Nahrung oder düngt den Acker mit Kalium. Leere Muschelschalen geben Kalk. Reuse und Schleppnetz fangen Krebse mit.
 
@@ -1573,17 +1601,35 @@ Tauch einmal hinein: In jedem Gewässer wächst und lebt etwas anderes (alle Zah
 
 Vom Strohdach bis zum Schild an der Kammertür: Bauteile, Farben und Möbel für jede Epoche (alle Zahlen vorläufig, im Lexikon je Gruppe eine Seite).
 
-- **Bauen mit Erde:** Ein festes Haus am ersten Tag. Sechs Erde geben sechs **verdichtete Erde**, mit Sand wird sie hell. Daraus wird **gestampfte Erde** mit sichtbaren Lagen in vier Mustern: im Herstellraster, oder mit dem **Holzstampfer** direkt am Boden und an der fertigen Wand (rechte Taste halten). Mit gelöschtem Kalk aus dem Fass entsteht **Kalkerde**, die festeste Stufe. Schornstein, Treppen und das **Erddach** gehen ohne Werkzeug.
+- **Bauen mit Erde:** Ein festes Haus am ersten Tag. Sechs Erde geben sechs **verdichtete Erde**, mit Sand wird sie hell. Daraus wird **gestampfte Erde** mit sichtbaren Lagen in vier Mustern: im Herstellraster, oder mit dem **Holzstampfer** direkt am Boden und an der fertigen Wand (rechte Taste halten). Mit gelöschtem Kalk aus dem Fass (1 Liter für 2 Blöcke) entsteht **Kalkerde**, die festeste Stufe. Schornstein, Treppen und das **Erddach** gehen ohne Werkzeug.
 - **Treppen und Halbblöcke** gibt es aus 49 Baustoffen, man geht sie ohne Springen hinauf. Treppen bilden Ecken von selbst und hängen an der Decke kopfüber; mit Umschalt steht ein Halbblock aufrecht, an der Wand oder frei auf dem Boden an der Blockkante, auf die du zeigst. So entstehen dünne Mauern. Zwei gleiche Halbblöcke ergeben wieder den vollen Block.
 - **Schornstein:** Ein Block mit einem Loch von unten nach oben, aus fester Erde und allen gemauerten und steinernen Baustoffen. Setz ihn über das Feuer oder gleich auf den Herd und bau ihn gerade nach oben bis ins Freie: Der Rauch steigt oben heraus, die Wärme bleibt im Haus. Ein gemeißelter Block mit durchgehendem Loch zieht genauso, ebenso ein gemauerter Schacht oder einer aus aufrechten Halbblöcken ab zwei Blöcken Höhe.
 - **Dächer:** Sieben Deckungen, je Epoche etwas Neues: Erde, Stroh, Schindeln, Tonziegel, Schiefer, Kupfer, Blech. Die Schräge steigt in Blickrichtung an, Grate, Kehlen, Giebel und Traufen entstehen von selbst; für ungerade Breiten gibt es den First. Dächer halten Regen und Schnee ab und schließen einen Raum. Stroh und Schindeln brennen. Eine Glasdach-Schräge wird zum Dachfenster.
 - **Mauern:** Quader und polierter Stein aus sechs Gesteinen, Kalkputz in zehn Farben und Fachwerk in fünf Mustern.
-- **Farben** rührst du aus Blumen, Beeren, Ocker und Kohle an. Ein Schälchen streicht vier Blöcke Putz oder Fachwerk, im Fass färbt es Leinen.
+- **Farben** rührst du aus Blumen, Beeren, Ocker und Kohle an. Ein Schälchen streicht vier Blöcke Putz oder Fachwerk, im Fass färbt es Leinen: erst 8 Spielstunden in schwacher Gerbbrühe beizen, dann 8 Spielstunden ins Färbebad (eine Farbe je Liter, 2 Liter je Leinen). Braun wird Leinen in starker Gerbbrühe von selbst.
 - **Möbel:** Hocker, Bänke, Stühle und Sessel aus jeder Epoche. Rechtsklick setzt dich hin, Loslaufen, Springen oder Umschalt steht auf. Im Sitzen heilst du schneller und wirst langsamer hungrig. Tische und Bänke wachsen zusammen, auf Tischen stehen Lampen und Geschirr.
 - **Regale und Vitrinen:** Der Vorrat steht im Raum. Rechtsklick stellt ein Stück genau dorthin, wo du hinschaust, eine leere Hand nimmt es wieder. Gleiche Regale wachsen zu einem großen zusammen. An der Werkzeugwand hängen vier Werkzeuge, Waffen oder Schilde, die Vitrine zeigt bis zu vier Stücke unter Glas.
 - **Schrank:** 36 Fächer, und die Türen stehen offen, solange jemand hineinschaut. Zwei übereinander werden ein hoher Schrank.
 - **Schilder** tragen bis zu vier kurze Zeilen, an der Wand oder auf einem Pfosten. Alle Mitspieler lesen dasselbe.
 - **Schmuck:** Matten und Felle gibt es schon in der Steinzeit, Webteppiche, Wandbehänge und Bilder, sobald du Leinen färbst. Gleiche Teppiche wachsen zusammen, einen Behang verlängerst du mit einem zweiten, Bilder blättern mit leerer Hand weiter. Blumen, Farne, Pilze und Kakteen stellst du in Blumentopf, Schale oder Pflanzkübel. Der Hirsch gibt ein Geweih für die Wand.
+
+## In der Welt herstellen
+
+- **Stämme hinlegen:** Rechtsklick auf den Boden stellt einen Stamm aufrecht hin. Mit **Umschalt** liegt er, längs zu deiner Blickrichtung. An eine Wand gesetzt ragt er waagerecht heraus. Das geht mit allen Hölzern; abgebaut ist es wieder derselbe Stamm.
+- **Feuerholz:** Beil in die Hand, auf den Stamm sehen und die rechte Maustaste **halten**. Jeder Hieb gibt ein Scheit, der Stamm wird dabei kleiner. Ein Stamm gibt 4 Scheite, Kapok, Purpurherz und Ebenholz geben 3. Das Beil nutzt sich je Stamm einmal ab. Mit dem Steinbeil dauert ein Stamm gut zwei Sekunden, mit besserem Werkzeug weniger.
+- **Bretter:** genauso mit einer Säge. Sie schneidet Brett für Brett ab, 12 je Stamm in der Farbe seines Holzes. Handsäge ab der Kupferzeit, schneller mit besserem Metall, Kurbelsäge und Kettensäge. Auch die Säge nutzt sich je Stamm einmal ab.
+- **Rinde:** Messer an einen Eichen- oder Akazienstamm und 3 Sekunden halten. Die Rinde wandert sichtbar herunter, dann liegen 2 Stück da, und der helle, geschälte Stamm bleibt liegen. Er gibt weiter gleich viel Feuerholz oder Bretter, nur keine Rinde mehr.
+- Halte die Taste und schwenk zum nächsten Stamm. Hörst du mittendrin auf, bleibt der Rest liegen; baust du ihn ab, bekommst du, was noch in ihm steckt.
+- **Schutz für Holzhäuser:** Über dem Stamm muss frei sein, und ein aufrechter Stamm auf oder neben einem anderen bleibt heil. Stehende Bäume musst du erst fällen, umgestürzte Stämme im Wald kannst du bearbeiten, wo sie liegen.
+- **Am Boden bearbeiten:** Leg das Stück mit Umschalt und Rechtsklick auf den Boden oder einen Tisch, nimm das Werkzeug und halte die rechte Maustaste. Am Stück selbst siehst du, wie weit es ist, und das Ergebnis liegt an derselben Stelle. Liegt noch etwas da, geht es von selbst damit weiter; je Stück nutzt sich das Werkzeug einmal ab.
+  - **Erzklumpen und Erzkristall** mit Hammer, Klöpfel oder Schlägel, nur auf Stein, Mauerwerk oder Metall. Zwei Schläge, mit Eisen, Stahl und dem Vorschlaghammer einer. Die Brocken springen daneben.
+  - **Fisch** mit dem Messer: Filets nach seiner Größe und Gräten. Auf dem Brotbrett geht es weiter wie bisher.
+  - **Brotlaib** mit dem Messer: 4 Scheiben.
+  - **Eingeweichte Haut** mit dem Messer schaben, 4 Sekunden.
+  - **Käse:** 4 Quark in der Hand auf ein liegendes Leinen, 4 Sekunden auswringen. 2 Salz gehen aus dem Gepäck mit hinein, das Leinen bleibt.
+  - **Honigwaben** in der Hand über einem Eimer am Boden auspressen, 3 Waben je Liter; das Wachs bleibt dir.
+- **Kerzen** kocht man im Topf, den **Lehmbackofen** formt man aus Feuerton, **Knochenmehl** gibt es aus Knochen und Gräten nur noch in der Mühle (oder im Pochwerk).
+- Im Raster gibt es all das nicht mehr. Fertiger machen es weiterhin, wenn das passende Werkzeug im Lager liegt.
 
 ## Zugtiere
 
@@ -1601,11 +1647,11 @@ Ab der Bronzezeit arbeiten Tiere mit (im Lexikon unter „Zugtiere“ und „Gö
 
 Im Lexikon steht das auf der Seite „Kochtopf“; alle Zahlen sind vorläufig.
 
-- **Suppe:** Stell den Kochtopf ins Feuer und leg einen Eimer Wasser und mindestens ein Feld Gemüse dazu. Dazu passen mehr Gemüse und ein Feld Fleisch, Fisch oder Ei. Jede Portion braucht 1 Liter Wasser, der Rest bleibt im Eimer. Meerwasser ist zu salzig, auch für Tee. Suppe hält so lange wie Eintopf, etwa 6 Tage.
+- **Suppe:** Stell den Kochtopf ins Feuer und leg einen Eimer Wasser und mindestens ein Feld Gemüse dazu. Dazu passen mehr Gemüse und ein Feld Fleisch, Fisch oder Ei. Jede Portion braucht 1 Liter Wasser, der Rest bleibt im Eimer. Meerwasser ist zu salzig, auch für Tee. Suppe hält so lange wie Eintopf, siebeneinhalb Tage.
 - **Marmelade:** ein Eimer Honig und zwei oder drei Felder Obst (Beeren, Trauben, Ananas). Ein Liter Honig reicht für zwei Portionen. Sie hält 45 Tage.
 - **Reste:** Du isst nur, bis du satt bist. Was in der Schüssel bleibt, kannst du später essen.
 - **Steintopf:** aus Ton formen (Vorlage „Steintopf“) und in der Brenngrube brennen. Mit ihm in der Hand Rechtsklick auf das Feuer, den Herd oder einen abgestellten Kochtopf: Er nimmt bis zu **4 Portionen** eines Gerichts auf. Nachfüllen geht nur mit demselben Gericht.
-- **Versiegeln:** Stell den gefüllten Steintopf ab und klick ihn mit **Bienenwachs** oder **Talg** an. Versiegelt hält das Essen zehnmal so lange: Eintopf etwa 60 Tage, Marmelade länger als ein Jahr.
+- **Versiegeln:** Stell den gefüllten Steintopf ab und klick ihn mit **Bienenwachs** oder **Talg** an. Versiegelt hält das Essen zehnmal so lange: Eintopf etwa 75 Tage, Marmelade länger als ein Jahr.
 - **Öffnen:** Mit einer leeren Schüssel daraus schöpfen. Dann ist das Siegel gebrochen, und der Rest verdirbt wieder so schnell wie sonst. Verdirbt etwas im Steintopf, bleibt der leere Steintopf.
 
 ## Vorrat für den Winter
@@ -1615,8 +1661,30 @@ Frisches Fleisch hält 2,5 Tage. Trocknen, Räuchern und Pökeln machen es haltb
 - **Trocknen** (schon in der Steinzeit): Das Trockengestell aus 6 Stöcken und 2 Flachszwirn braucht weder Feuer noch Werkzeug. Rechtsklick hängt Fleisch, Geflügel oder Fisch auf. Nach gut zwei Tagen ist es fertig, bei Wärme schneller; im Regen steht es still, unter einem Dach geht es langsam weiter. Fleisch hält danach 30 Tage, Fisch 20.
 - **Räuchern:** Häng Fleisch, Fisch oder Käse ans Räuchergestell und stell darunter eine Räucherpfanne mit Holz. In einer kleinen, geschlossenen Kammer geht es am schnellsten. Fleisch hält danach 60 Tage, Fisch 40.
 - **Salz:** Steinsalz liegt im Schichtgestein und in trockenen Gegenden offen, der Geologenhammer spürt es auf. Am Meer reicht die Siedepfanne auf der Feuerstelle mit Meerwasser aus dem Eimer.
-- **Pökeln:** Fleisch, Geflügel oder Filet mit Salz ins Fass, nach vier Tagen hält es 118 Tage, also länger als ein Jahr. Gemüse legst du in Lake ein.
+- **Pökeln:** Fleisch, Geflügel oder Filet mit Salz ins Fass, nach 20 Tagen hält es 118 Tage, also länger als ein Jahr. Gemüse und Sojabohnen legst du 14 Tage in Lake ein.
 - **Schinken:** Pökelfleisch im Rauch wird zu Räucherschinken und hält 150 Tage.
+
+## Torf
+
+Dunkle, faserige Erde aus alten Pflanzen, ein früher Brennstoff ohne Axt und Spitzhacke (im Lexikon unter „Torfstück“; Werte nach Vintage Story, das Übrige vorläufig).
+
+- **Finden:** Torf liegt in flachen Senken und Sümpfen, wo es viel regnet und im Jahresmittel 1 bis 18 °C hat. Ein Lager ist meist 15 bis 35 Blöcke breit und bis zu drei Blöcke tief. Man erkennt es am dunkelbraunen Boden, meist mit schütterem Gras darauf.
+- **Stechen:** am schnellsten mit der Schaufel, notfalls von Hand. Jeder Block gibt 1 bis 3 Torfstücke. Er wächst nicht nach.
+- **Brennen:** 25 Sekunden bei 900 °C, also heißer als Feuerholz: Aus Kalk wird darüber Branntkalk, Kupfer schmilzt noch nicht. Er passt in Feuerstelle, Herd, Brenngrube (16 Stunden), Dampfkessel, Dampfboot und Lok, nicht in Esse, Rennofen und Backofen.
+- **Glut:** In der Feuerstelle glimmt Torf rund sechs Stunden nach, Holz nur zwei.
+- **Rauch:** Im geschlossenen Raum qualmt er anderthalbmal so stark wie Holz, also Abzug nicht vergessen. In der Räucherpfanne schwelt ein Stück sechs Stunden, acht Stück füllen sie.
+- **Boden:** Setzlinge wachsen auf Torf, einen Acker macht die Hacke nicht daraus.
+
+## Bäume nachpflanzen
+
+Jede Baumart lässt sich nachpflanzen (im Lexikon unter dem Samen und auf der Seite über den Ackerbau; Zeiten nach Vintage Story, das Übrige vorläufig).
+
+- **Samen:** Aus dem Laub fällt selten ein Samen seiner Art, beim Abbauen und beim Fällen: Zapfen, Ahornflügel, Schoten, Walnüsse. Ein gepflanzter Baum gibt im Mittel mehr als einen, der Wald geht also nicht aus. Vom Bambus fällt gleich der Setzling.
+- **Pflanzen:** Umschalt + Rechtsklick auf Erde, Gras oder Torf. Nach 1 bis 2 Tagen steht der Setzling, nach 10 bis 18 Tagen ein Baum derselben Art. Länger brauchen Walnuss (28 Tage), Purpurherz (48), Ebenholz (54) und Mammutbaum (70).
+- **Klima:** Gepflanzt wächst jede Art überall, auch Kapok im kühlen Norden. Es muss nur mindestens 5 °C warm sein (für die Lärche −3 °C), im Winter warten Samen und Setzlinge auf wärmeres Wetter.
+- **Junge Mammut- und Kapokbäume** haben einen einfachen Stamm, die dicken stehen nur im alten Wald.
+- **Walnüsse** kann man essen; sie halten Jahre.
+- **Im Topf** steht jeder Baumsamen als kleiner Setzling, und er bleibt klein.
 
 ## Erze, Bronze und Kohlen
 
@@ -1635,19 +1703,19 @@ Dasselbe Metall steckt in mehreren Erzen, wie in Vintage Story. Jede Sorte hat i
 | Chromerz | schwarze Körner in dünnen Bändern | Chrom für Edelstahl |
 | Bleiglanz | bleigraue, spiegelnde Würfel in Treppen | Blei für Kugeln |
 | Weißbleierz | weiße, seidige Sterne in rostiger Erde | Blei, gleich viel wie Bleiglanz |
-| Pyrit | blassgoldene, gestreifte Würfel | Schwefel, nach dem Rösten |
+| Pyrit | blassgoldene, gestreifte Würfel | Schwefel, im Tiegel |
 | Schwefelkruste | matte, gelbe Krusten an Höhlenwänden | Schwefel |
 
-- **Klumpen:** Jeder dieser Erzblöcke gibt genau einen Klumpen, je besser das Erz, desto größer. Kein Ofen nimmt ihn an. Der Hammer im Raster zerschlägt ihn zu Brocken, auch ein Holzklöpfel reicht; Umschalt-Klick zerschlägt den ganzen Stapel, je Klumpen nutzt sich der Hammer einmal ab. Das Pochwerk macht es von allein. In der Kurzinfo steht, wie viel Metall darin steckt.
+- **Klumpen:** Jeder dieser Erzblöcke gibt genau einen Klumpen, je besser das Erz, desto größer. Kein Ofen nimmt ihn an. Leg ihn auf Stein, Mauerwerk oder Metall und halte mit dem Hammer die rechte Maustaste: Er zerfällt in Brocken, dann ist der nächste dran. Auch ein Holzklöpfel reicht, je Klumpen nutzt sich der Hammer einmal ab. Das Pochwerk macht es von allein. In der Kurzinfo steht, wie viel Metall darin steckt.
 - Lose Brocken, Raseneisenerz und die Waschpfanne geben gleich Brocken.
 - **Bronze ohne Zinn:** Kupfer mit 20 bis 30 % Zink und 10 bis 20 % Wismut wird im Tiegel dieselbe Bronze, etwa 12 Kupfer, 5 Zinkblende und 3 Wismutglanz. Zink und Wismut allein ergeben keinen Barren; der Tiegel sagt es.
-- **Braunkohle** (1100 °C, 70 s) liegt flach und reicht für Herd, Brenngrube, Kessel und Lok. Kupfer schmilzt sie gerade noch.
-- **Steinkohle** (1200 °C, 84 s) wird als einzige zu Koks und taugt auch für den Zementationsofen.
-- **Anthrazit** (1345 °C, 120 s) brennt am heißesten und längsten: Hochofen, Frischherd, Zementationsofen und jeder Kessel. In den Koksofen gehört er nicht.
+- **Braunkohle** (1100 °C, 77 s) liegt flach und reicht für Herd, Brenngrube, Kessel und Lok. Kupfer schmilzt sie gerade noch. Im Koksofen wird die Hälfte zu Koks.
+- **Steinkohle** (1200 °C, 84 s) wird zu drei Vierteln Koks und taugt auch für den Zementationsofen.
+- **Anthrazit** (1345 °C, 196 s) brennt am heißesten und längsten: Hochofen, Frischherd, Zementationsofen und jeder Kessel. In Koksofen und Brenngrube gehört er nicht.
 - **Rennofen und Esse** brennen weiter nur mit Holzkohle.
 - **Chromerz** ist das Erz der Stahlzeit: Erst eine Stahlspitzhacke oder der Bohrhammer bricht es, alles Schwächere prallt ab. Es liegt nur tief, meist 45 bis 95 Blöcke unter dem Gras, in dünnen Lagen in Gneis, Basalt und Andesit. Lose Brocken gibt es nicht, und die Waschpfanne zeigt nur Körner.
 - **Blei:** Bleiglanz und Weißbleierz brauchen eine Bronzespitzhacke. Dicht unter dem Gras, bis 16 Blöcke tief, ist es Weißbleierz, dort liegen auch lose Brocken; darunter in Kalkstein und Schiefer Bleiglanz, davon liegt viel mehr beieinander. Beide sind gleich viel wert, schmelzen schon über Feuerholz (327 °C) und lassen sich mischen: 20 Brocken geben einen Barren. Ein mittleres Feld reicht für gut 1.000 Kugeln.
-- **Schwefel** gibt es auf zwei Wegen. Gelbe Krusten sitzen in Höhlen an Wand und Decke, überall wo Basalt oder Andesit ansteht, und in dunklen Schloten, die ein Gang anschneidet; eine Kupferspitzhacke genügt, je Block 1 bis 2 Schwefel. **Pyrit** (Bronzespitzhacke) liegt im Schiefer bei jedem Kohlennest und jedem Flöz: Zwei Pyritbrocken geben in der Feuerstelle ab 550 °C einen Schwefel.
+- **Schwefel** gibt es auf zwei Wegen. Gelbe Krusten sitzen in Höhlen an Wand und Decke, überall wo Basalt oder Andesit ansteht, und in dunklen Schloten, die ein Gang anschneidet; eine Kupferspitzhacke genügt, je Block 1 bis 2 Schwefel. **Pyrit** (Bronzespitzhacke) liegt im Schiefer bei jedem Kohlennest und jedem Flöz: Vier Pyritbrocken geben allein im Tiegel auf der Feuerstelle ab 550 °C einen Schwefel.
 - Flach findest du von jedem anderen Erz etwas, oft mit losen Brocken im Gras. Tiefer ist es mehr.
 - **Tief graben lohnt sich:** Mehr als 20 Blöcke unter dem Gras stecken viele kleine, dünne Lager von Kupfer, Zinn, Zink, Wismut und Kohle, in manchen Gegenden viele, in anderen keine. Von oben verrät sie nichts; Schacht, Handbohrer, Abklopfen und Erzscanner finden sie.
 
@@ -1677,21 +1745,22 @@ Eine Karte, die sich von selbst zeichnet: Was du schon gesehen hast, steht darau
 Das Fenster „Einstellungen“ gibt es im Hauptmenü und im Pausenmenü (Esc). Alles gilt sofort und bleibt gespeichert. Rechts steht, was die Zeile unter der Maus bewirkt und wie viel Bildrate sie kostet, oben läuft die Bildrate mit. „Bild ansehen“ nimmt das Fenster kurz weg. Vorgaben, Stufen und Texte sind vorläufig von Claude.
 
 - **Qualitätsstufe:** sieben Voreinstellungen von „Minimum“ bis „Maximum“, vorgegeben ist „Hoch“. Wer danach etwas einzeln verstellt, sieht „Eigene“.
-- **Grafik:** Sichtweite (64 bis 512 Blöcke), Fernsicht (aus oder 1024 bis 8192 Blöcke), Auflösung des 3D-Bilds (25 bis 200 %) mit FSR 1 oder FSR 2, Kantenglättung (FXAA, SMAA, MSAA, TAA), Schatten, Raumschatten (SSAO), Leuchten, Licht im Dunst, Sonnenstrahlen, Scheinwerfer, Wasserspiegelung, Sonnenglanz, wehendes Laub, Teilchen, Wolken, Zeit für neues Land, ferne Tiere.
+- **Grafik:** Sichtweite (64 bis 512 Blöcke), Fernsicht (aus oder 1024 bis 8192 Blöcke), Feinheit der Ferne, Auflösung des 3D-Bilds (25 bis 200 %) mit FSR 1 oder FSR 2, Kantenglättung (FXAA, SMAA, MSAA, TAA), Schatten, Raumschatten (SSAO), Leuchten, Licht im Dunst, Sonnenstrahlen, Scheinwerfer, Wasserspiegelung, Sonnenglanz, wehendes Laub, Teilchen, Wolken, Zeit für neues Land, ferne Tiere.
 - **Anzeige:** Fenstermodus und Größe, Bildschirm, VSync, höchste Bildrate, Sichtfeld, Größe der Oberfläche, Rahmen am Block, Schwanken im Rausch, Helligkeit, Gamma, Kontrast, Farbkraft, Sepia.
-- **Ton und Steuerung:** drei Lautstärken, Tempo der Maus, Klopfen und Schmieden von selbst.
-- **Fernsicht:** Hinter der Sichtweite geht das Land weiter, je ferner, desto gröber: Küsten, Wälder, Gebirge und große Bauten bis zum Horizont. Regen und Schnee ziehen die Sicht zu. Auf „aus“ endet die Welt wie früher im Dunst.
+- **Ton und Steuerung:** vier Lautstärken, Tempo der Maus, Klopfen und Schmieden von selbst.
+- **Fernsicht:** Hinter der Sichtweite geht das Land weiter, je ferner, desto gröber: Küsten, Wälder, Gebirge und große Bauten bis zum Horizont. Regen und Schnee ziehen die Sicht zu. Auf „aus“ endet die Welt wie früher im Dunst. „Feinheit der Ferne“ bestimmt, wie weit draußen noch einzelne Bäume und Stufen zu erkennen sind.
 - **Auf Servern** hat jeder seine eigene Sichtweite bis zur Obergrenze des Servers (`ViewDistance` in `serverconfig.json`, bei neuen Servern 12 Chunks, also 384 Blöcke).
 
 ## Ton
 
-Alle Klänge berechnet das Spiel selbst. Die Lautstärke stellst du unter „Einstellungen“ im Reiter „Ton“ ein. Zu hören sind Schritte je nach Untergrund, Abbauen und Setzen, Türen, Wasserplatscher und das Aufsammeln, dazu Amboss, Hammerwerk, Klopfen, Formen, Meißeln, Mühle, Presse, Gießen und die laufenden Maschinen, außerdem Feuer, fließendes Wasser, Regen, Wind, Donner und die Höhle, die Stimmen der Tiere und Wesen, Treffer, Bienen, Essen und Trinken, Bogen, Armbrust und Speerwurf, Schlafen, dazu Stromschalter, Dynamo, Generator und die Elektrowerkzeuge.
+Die Klänge sind echte Aufnahmen aus gemeinfreien Sammlungen, einzelne berechnet Claude selbst; woher jeder stammt, steht in `sounds/quellen`. Die Lautstärke stellst du unter „Einstellungen“ im Reiter „Ton“ ein. Zu hören sind Schritte je nach Untergrund, Abbauen und Setzen, Türen, Wasserplatscher und das Aufsammeln, dazu Amboss, Hammerwerk, Klopfen, Formen, Meißeln, Mühle, Presse, Gießen und die laufenden Maschinen, außerdem Feuer, fließendes Wasser, Regen, Wind, Donner und die Höhle, die Stimmen der Tiere und Wesen, Treffer, Bienen, Essen und Trinken, Bogen, Armbrust und Speerwurf, Schlafen, dazu Stromschalter, Dynamo, Generator und die Elektrowerkzeuge.
 
 - **Natur** (im Lexikon unter „Was du hörst“; alle Lautstärken und Abstände vorläufig): Im Morgengrauen singen die Vögel dicht, tagsüber einzelne, bei Regen und im Winter kaum. Buchfink, Meise, Amsel, Taube, Kuckuck, Lerche und Krähe rufen aus echten Kronen oder über der Wiese. In warmen Nächten zirpen Grillen im Gras und verstummen, wenn man nahe kommt; im Wald ruft selten eine Eule. Am Meer rollt die Brandung, ein ruhiger Fluss gluckst, eine Schnelle rauscht, ein Wasserfall braust. Wind rauscht im Laub anders als in Nadeln, Regen klingt im Freien, unter Bäumen und auf dem Dach verschieden.
 - **Glas, Eis und Schnee** haben eigene Schritte und einen eigenen Bruch.
 - **Bedienung:** Gegenstände klingen beim Nehmen und Ablegen nach ihrem Stoff (Tuch, Holz, Stein, Metall, Ton), Lexikon und Karte rascheln wie Papier, Knöpfe klopfen leise wie Holz. Schnelles Klicken rattert nicht.
 - **Handgriffe:** Handwerken, Anziehen, Pflücken, Säen, Hacken, Melken, Ausnehmen, Waschpfanne, Eimer füllen, Metall gießen, Feuer löschen, Werkzeug zerbricht, Baum fällt, Pfeil in Holz, Stein oder Erde. Truhen, Schränke und Gefäße gehen je nach Werkstoff auf und wieder zu.
-- **Eigene Regler** für Natur und Bedienung stehen dort unter der Lautstärke.
+- **Musik:** sechs ruhige Stücke, eigens für das Spiel geschrieben und berechnet, passend zu Morgen, Mittag, Abend, Nacht, Regen oder Winter und zum Wandern unter freiem Himmel. Sie erklingen selten und leise: das erste frühestens drei Minuten nach dem Betreten einer Welt, danach mit 5 bis 12 Minuten Stille dazwischen. Greift dich ein Raubtier oder Monster an, tauchst du, stirbst du oder steht ein Gewitter über dir, verklingt die Musik.
+- **Eigene Regler** für Natur, Bedienung und Musik stehen dort unter der Lautstärke. Musik auf 0 % ist ganz aus.
 
 ## Regeln der Welt
 

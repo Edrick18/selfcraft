@@ -369,7 +369,7 @@ public partial class AnglingRenderer : Node3D
         {
             l.Sing = 0.24;
             float over = (float)((l.Tension - SingFrom) / (1 - SingFrom));
-            _audio.Play(Sound.LineSing, World(tip), 0.4f + over * 0.8f, 0.8f + over * 0.55f);
+            _audio.Play(Sound.LineSing, World(tip), 0.4f + over * 0.8f, 0.82f + over * 0.4f);
         }
     }
 

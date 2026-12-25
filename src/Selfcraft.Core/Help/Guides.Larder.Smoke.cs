@@ -44,6 +44,7 @@ public static partial class Lexicon
             LexiconPart.List(
                 $"Rechtsklick mit {NameOf(ItemIds.Firewood)} oder einem Stamm legt Holz in die Pfanne, mit Umschalt so viel, wie passt. Mit leerer Hand nimmst du es wieder heraus.",
                 $"Zünde sie mit {NameOf(ItemIds.FireDrill)} oder Fackel an. Das Holz schwelt nur: Ein {NameOf(ItemIds.Firewood)} hält {Larder.SmolderHours(ItemIds.Firewood):0} Stunden, ein Stamm {Larder.SmolderHours(Trees.LogOf(TreeKind.Oak)):0}, eine volle Pfanne {Larder.PanHours:0}.",
+                $"Auch Torf räuchert: Ein {NameOf(ItemIds.PeatPiece)} schwelt {Larder.SmolderHours(ItemIds.PeatPiece):0} Stunden, und sein Rauch ist so gut wie der von {NameOf(ItemIds.Firewood)}.",
                 $"Stämme von Laubbäumen geben den besten Rauch, damit geht es um {(Larder.SmokeQuality(Trees.LogOf(TreeKind.Oak)) - 1) * 100:0} % schneller. Nadelholz ({conifers}) rußt, es braucht {(1 / Larder.SmokeQuality(Trees.LogOf(TreeKind.Pine)) - 1) * 100:0} % länger.",
                 "Eine Feuerstelle ist zu heiß und macht zu wenig Rauch. Regen löscht eine Pfanne, über der kein Dach ist."),
             LexiconPart.Heading("Aufhängen und abnehmen"),

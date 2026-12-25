@@ -17,10 +17,10 @@ public static class VesselForms
     public const int Water = 0, Lime = 1, Milk = 2, GrapeJuice = 3, BerryJuice = 4, PineappleJuice = 5, GrapeWine = 6, BerryWine = 7, PineappleWine = 8,
         Wort = 9, Beer = 10, Vodka = 11, Honey = 12, Mead = 13, Tan = 14, HoneyTincture = 15,
         MeatStew = 16, VegetableStew = 17, Porridge = 18, Eggs = 19,
-        InsideRaw = 20, InsideFired = 21, InsideWood = 22, BucketWood = 23, BucketRim = 24, CrucibleClay = 25;
+        InsideRaw = 20, InsideFired = 21, InsideWood = 22, BucketWood = 23, BucketRim = 24, CrucibleClay = 25, LimeWater = 26, WeakTan = 27;
 
     /// <summary>So viele Kacheln malt die Gruppe; so viele sind es höchstens (<see cref="BlockRegistry.FormVesselTiles"/>).</summary>
-    public const int Count = 26;
+    public const int Count = 28;
 
     /// <summary>Die Kachel Nummer <paramref name="k"/> (0 bis <see cref="Count"/> − 1) im Atlas.</summary>
     public static int Tile(int k) => BlockRegistry.TileFormVessel0 + k;
@@ -63,6 +63,8 @@ public static partial class TextureAtlas
             VesselForms.BucketWood => VesselBucketWood(x, y),
             VesselForms.BucketRim => VesselBucketRim(x, y),
             VesselForms.CrucibleClay => VesselCrucibleClay(x, y),
+            VesselForms.LimeWater => PartLiquid(x, y, (206, 214, 208), (184, 196, 194), (244, 248, 246), 8950), // trübes Wasser, viel dünner als Löschkalk
+            VesselForms.WeakTan => PartLiquid(x, y, (186, 128, 68), (158, 100, 48), (236, 192, 132), 8953), // wie dünner Tee
             _ => null,
         };
     }

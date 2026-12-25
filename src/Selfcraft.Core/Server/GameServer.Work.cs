@@ -1,3 +1,4 @@
+using System.Numerics;
 using Selfcraft.Core.Audio;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
@@ -56,6 +57,7 @@ public sealed partial class GameServer
         _workpieces[at] = w;
         BroadcastWork(at, w);
         s.Conn.Send(WorkMsg(at, w, choose: true));
+        if (Workpieces.StoneOf(kind) is not null) EmitSound(Sound.KnapPlace, at.Center);
         return true;
     }
 
@@ -83,7 +85,7 @@ public sealed partial class GameServer
         foreach (var p in _players.Values) p.Conn.Send(msg);
     }
 
-    /// <summary>Werkstück fertig, zersprungen oder aufgehoben: Block weg, alle sehen es.</summary>
+    /// <summary>Werkstück fertig oder aufgehoben: Block weg, alle sehen es.</summary>
     private void RemoveWork(BlockPos pos)
     {
         _workpieces.Remove(pos);
@@ -124,6 +126,14 @@ public sealed partial class GameServer
         if (carving && m.Action is WorkActionKind.Remove or WorkActionKind.Auto && w.Recipe >= 0 && ItemRegistry.Tool(s.Inventory.SelectedStack)?.Kind != ToolKind.Knife)
         {
             SmithHint(s, "Dafür braucht es ein Messer.");
+            s.Conn.Send(WorkMsg(at, w));
+            return;
+        }
+
+        // Stein auf Stein: Geschlagen wird mit einem zweiten Stein in der Hand (er bleibt ganz)
+        if (Workpieces.StoneOf(w.Kind) is not null && m.Action is WorkActionKind.Remove or WorkActionKind.Auto && w.Recipe >= 0 && !Workpieces.IsHammerstone(s.Inventory.SelectedStack.Id))
+        {
+            SmithHint(s, "Nimm einen zweiten Stein in die Hand und schlag damit.");
             s.Conn.Send(WorkMsg(at, w));
             return;
         }
@@ -185,9 +195,7 @@ public sealed partial class GameServer
             case WorkActionKind.Auto:
             {
                 if (!Workpieces.IsKnapping(w.Kind) || w.Recipe < 0 || !AutoBeat(s, AutoWork.KnapSeconds)) return;
-                result = WorkResult.Nothing;
-                for (int i = 0; i < AutoWork.KnapChips && result != WorkResult.Done && AutoWork.NextChip(w) is var (x, y); i++)
-                    result = w.Apply(add: false, x, y, 0, 1);
+                result = AutoWork.NextChip(w) is var (x, y) ? w.Apply(add: false, x, y, 0, 1) : WorkResult.Nothing;
                 break;
             }
             default:
@@ -197,20 +205,16 @@ public sealed partial class GameServer
         // Ton formt sich weich, Holz knackt leise unter dem Messer, Stein und Feuerstein klingen hart
         if (result != WorkResult.Nothing && carving)
         {
-            EmitSound(result == WorkResult.Ruined ? Sound.BreakWood : Sound.Whittle, at.Center);
+            EmitSound(Sound.Whittle, at.Center);
             int fallen = w.Chips / Workpieces.ChipsPerWear;
             w.Chips += System.Math.Max(0, whole - w.FilledCount);
             if (w.Chips / Workpieces.ChipsPerWear > fallen) WearSelected(s);
         }
         else if (result != WorkResult.Nothing)
-            EmitSound(result == WorkResult.Ruined ? Sound.BreakStone : Workpieces.IsClay(w.Kind) ? Sound.ClayPat : Sound.Knap, at.Center);
+            EmitSound(Workpieces.IsClay(w.Kind) ? Sound.ClayPat : result == WorkResult.Done ? Sound.KnapDone : Sound.Knap, at.Center);
 
         switch (result)
         {
-            case WorkResult.Ruined:
-                RemoveWork(at);
-                s.Conn.Send(new ChatMsg(ChatKind.Reply, carving ? "Der Stab ist zerbrochen." : "Der Feuerstein ist zersprungen."));
-                break;
             case WorkResult.Done:
             {
                 var output = Workpieces.WithWood(w.Template!.Output, w.Kind);
@@ -290,9 +294,15 @@ public sealed partial class GameServer
             if (!Workpieces.IsKnapping(kind) && !Workpieces.IsClay(kind)) continue;
             var w = Workpiece.Unpack(kind, p.Recipe, p.Cells);
             if (p.Recipe >= 0 && w.Template?.Kind != Workpieces.Base(kind)) continue;
+            // Hat sich die Vorlage seither geändert, fehlt einem angefangenen Stein vielleicht etwas, das jetzt zur Form gehört, und er würde nie
+            // fertig: Es ist wieder da
+            if (Workpieces.IsKnapping(kind) && w.Template is { } form)
+                for (int i = 0; i < w.Cells.Length; i++) w.Cells[i] |= form.Cells[i];
             // Vor Vintage-Treue 1 war der Ton beim Wählen schon bezahlt: der noch nicht gesetzte Teil liegt bereit. Solchen Ständen
             // fehlt das Feld ganz; eine gespeicherte 0 heißt, dass noch nichts bezahlt ist
             w.ClayVoxels = p.ClayVoxels ?? (Workpieces.Base(kind) == WorkKind.Clay && w.Template is { } r && w.FilledCount == 0 ? r.Cost * Workpieces.VoxelsPerClay : 0);
+            // Ist die Vorlage inzwischen niedriger, liegt der Ton der weggefallenen Schichten zum Setzen bereit
+            if (Workpieces.IsClay(kind) && w.Template is not null) w.ClayVoxels += p.Cells.Sum(b => BitOperations.PopCount(b)) - w.FilledCount;
             _workpieces[new BlockPos(p.X, p.Y, p.Z)] = w;
         }
     }

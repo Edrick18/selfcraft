@@ -55,6 +55,8 @@ public sealed class PlayerData
     public float? Refreshed { get; set; } // Speiseeis
     public float? RegenPool { get; set; }
     public float? RegenSeconds { get; set; }
+    public float? PoisonPool { get; set; } // giftige Pilze
+    public float? PoisonSeconds { get; set; }
     public float[]? Nutrients { get; set; }
 
     /// <summary>Das Bett, in dem der Spieler zuletzt geschlafen hat (x, y, z); dort steht er nach dem Tod wieder auf. Fehlt in älteren Spielständen.</summary>
@@ -131,6 +133,7 @@ public sealed class PlayerData
             Layout = 1,
             X = pos.X, Y = pos.Y, Z = pos.Z, Yaw = yaw, Pitch = pitch, Selected = inv.Selected,
             Health = vitals.Health, Satiety = vitals.Satiety, Nutrients = (float[])vitals.Nutrients.Clone(), BodyTemperature = vitals.BodyTemperature, Drunk = vitals.Drunk, Refreshed = vitals.Refreshed, RegenPool = vitals.RegenPool, RegenSeconds = vitals.RegenSeconds,
+            PoisonPool = vitals.PoisonPool, PoisonSeconds = vitals.PoisonSeconds,
         };
         for (int i = 0; i < inv.Size; i++)
         {
@@ -172,6 +175,7 @@ public sealed class PlayerData
         if (Drunk is { } d) vitals.Drunk = System.Math.Clamp(d, 0, 1);
         if (Refreshed is { } cool) vitals.Refreshed = System.Math.Clamp(cool, 0, (float)IceCream.RefreshSeconds);
         if (RegenPool is { } rp && RegenSeconds is { } rs && rp > 0 && rs > 0) { vitals.RegenPool = System.Math.Clamp(rp, 0, Healing.PoolCap); vitals.RegenSeconds = System.Math.Clamp(rs, 0, 600); }
+        if (PoisonPool is { } pp && PoisonSeconds is { } ps) vitals.ApplyPoison(pp, System.Math.Min(ps, 60));
         return homeless;
     }
 

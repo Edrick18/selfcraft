@@ -260,17 +260,17 @@ public static partial class Models
 
     // ---------------- Für eine Sorte ----------------
 
-    /// <summary>Erztasche: ein runder Eimer aus dickem Leder, der Boden und die Kanten aus Kupferblech.</summary>
+    /// <summary>Erztasche: ein runder Eimer aus festem Stoff, der Boden und die Bänder aus Bronzeblech.</summary>
     private static void OreBagShape(List<ModelBox> l)
     {
-        const int hide = BagBlocks.TileLeatherDark, copper = BagBlocks.TileCopper;
-        BagDrum(l, 8, 8, 4.7f, 0, 1.5f, copper);
-        BagDrum(l, 8, 8, 4.4f, 1.3f, 6.6f, hide, BagBlocks.TileInside);
-        Rim(l, 4.35f, 4.35f, 11.65f, 11.65f, 6.4f, 8, 0.8f, hide);
+        const int cloth = BagBlocks.TileLinen, bronze = BagBlocks.TileBrass;
+        BagDrum(l, 8, 8, 4.7f, 0, 1.5f, bronze);
+        BagDrum(l, 8, 8, 4.4f, 1.3f, 6.6f, cloth, BagBlocks.TileInside);
+        Rim(l, 4.35f, 4.35f, 11.65f, 11.65f, 6.4f, 8, 0.8f, cloth);
         Rim(l, 4.1f, 4.1f, 11.9f, 11.9f, 7.7f, 8.5f, 1.2f, BagBlocks.TileSeam);
-        foreach (float x in (float[])[4.9f, 10.2f]) l.Add(BB(x, 1.2f, 3.35f, x + 0.9f, 8.1f, 12.65f, copper)); // Bänder
+        foreach (float x in (float[])[4.9f, 10.2f]) l.Add(BB(x, 1.2f, 3.35f, x + 0.9f, 8.1f, 12.65f, bronze)); // Bänder
         foreach (float x in (float[])[5.1f, 10.4f])
-            foreach (float y in (float[])[2.2f, 4.2f, 6.2f]) l.Add(BB(x, y, 12.5f, x + 0.5f, y + 0.5f, 12.85f, BagBlocks.TileBrass));
+            foreach (float y in (float[])[2.2f, 4.2f, 6.2f]) l.Add(BB(x, y, 12.5f, x + 0.5f, y + 0.5f, 12.85f, BagBlocks.TileCopper));
         // Haken für den Gürtel und ein kurzer Griff
         foreach (float x in (float[])[5.4f, 10.6f]) l.Add(BB(x - 0.5f, 7.6f, 3.7f, x + 0.5f, 10.2f, 4.3f, BagBlocks.TileStrap));
         l.Add(BB(4.9f, 9.7f, 3.6f, 11.1f, 10.6f, 4.4f, BagBlocks.TileStrap));

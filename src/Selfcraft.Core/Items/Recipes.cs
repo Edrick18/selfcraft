@@ -44,7 +44,7 @@ public sealed record Recipe(int Id, ItemStack Output, ushort[] Inputs, ToolKind 
         int n = Inputs.Length + (Tool == ToolKind.None ? 0 : 1);
         if (Shape is null)
         {
-            if (Amounts is not null || Inputs.Any(i => Recipes.IsGroup(i) && i is not (Recipes.AnyLog or Recipes.AnyGear or Recipes.AnyPlanks or Recipes.AnyClay) && !Ores.IsSharedChunk(i)))
+            if (Amounts is not null || Inputs.Any(i => Recipes.IsGroup(i) && i is not (Recipes.AnyLog or Recipes.AnyGear or Recipes.AnyPlanks or Recipes.AnyBoard or Recipes.AnyClay or Recipes.AnyNails) && !Ores.IsSharedChunk(i)))
                 throw new InvalidOperationException($"Rezept {Id}: Mengen und Erdsorten nur mit Form");
             return Enumerable.Range(0, n).ToArray();
         }
@@ -77,11 +77,11 @@ public static class Recipes
     private static readonly Recipe[] All_ =
     [
         .. StoneAge(),
-        new(16, new ItemStack(ItemIds.BoneMeal, 3), [ItemIds.Bone]),
+        // 16 (Knochenmehl) mahlt nur noch die Mühle (Mechanics)
         new(17, new ItemStack(ItemIds.Fertilizer, 2), [ItemIds.Manure, ItemIds.BoneMeal, ItemIds.WoodAsh, ItemIds.Rot]),
         .. MetalAge(),
         .. Industry(),
-        new(68, new ItemStack(BlockIds.DryStoneWall, 1), [ItemIds.StoneChunk, ItemIds.StoneChunk, ItemIds.StoneChunk, ItemIds.StoneChunk]),
+        new(68, new ItemStack(BlockIds.DryStoneWall, 1), [ItemIds.StoneChunk, ItemIds.StoneChunk, ItemIds.StoneChunk, ItemIds.StoneChunk]) { Shape = "##/##", Amounts = [2, 2, 2, 2] }, // Vintage Story: 8 Steine
         .. Plates(),
         .. Furnaces(),
         .. ShieldRecipes(),
@@ -118,7 +118,7 @@ public static class Recipes
         .. SteamItems.Recipes(), // Dampf: Rezeptnummern 2550–2599
         .. RailItems.Recipes(), // Lorenbahn: Rezeptnummern 2600–2649
         .. Rocks.Recipes(), // Gestein: Rezeptnummern 2650–2699
-        .. MineralItems.Recipes(), // Erze: Rezeptnummern 2700–2749
+        // Erze: Rezeptnummern 2700–2749, vergeben an die Klumpen (GroundWork)
         .. StainlessItems.Recipes(), // Edelstahl: Rezeptnummern 2750–2799
         .. IceItems.Recipes(), // Kühlen ohne Strom: Rezeptnummern 2800–2849
         .. EarthItems.Recipes(), // Bauen mit Erde: Rezeptnummern 3360–3399
@@ -127,59 +127,68 @@ public static class Recipes
         .. HiveItems.Recipes(), // Bienenstöcke: Rezeptnummern 3280–3319
         .. ApiaryItems.Recipes(), // Imkerei: Rezeptnummern 3320–3359
         .. BagItems.Recipes(), // Taschen und Rucksäcke: Rezeptnummern 3400–3449
+        .. Boards.Recipes(), // Bretter und Handsägen: Rezeptnummern 3600–3651
+        .. ReedBaskets.Recipes(), // Standkorb: 3652 und 3653
+        .. StuffItems.Recipes(), // Stoffe aus der Natur: Rezeptnummern 3750–3799
         .. Healing.Recipes(), // Heilmittel: Rezeptnummern 1100–1199 (Kräuter 1100–1119, Verbände 1120–1149, Tinkturen 1150–1169)
     ];
+
+    /// <summary>Ein Rohfell ist eine kleine Haut: Fürs Polster braucht es so viel mal so viele wie Leinen.</summary>
+    public const int PeltsPerLinen = 2;
 
     /// <summary>
     /// Rüstungs-Baukasten: die Teile, das Nähzeug und der Rüstungsständer. Ein Teil hat die Rezeptnummer 800 + sein Platz ab
     /// <see cref="ItemIds.ArmorPart0"/> (800–879), dahinter 880–882; die Teile ab <see cref="ItemIds.ArmorPart1"/> haben 900 + ihren
     /// Platz (900–1002). Die Lederteile haben 1010 + ihre Stelle (1010–1017).
-    /// Polster und Platten: zwei Felder Flachszwirn (Bänder und Riemen) und ein Feld mit Leinen, Rohfell oder Blechen. Wie die drei
-    /// Felder liegen, sagt die Stelle; die größeren Stellen brauchen mehr Stoff oder Blech. Kettenteile: nur Ringe, je Feld ein Bund,
-    /// in der Form des Teils.
-    /// Die anderen äußeren Bauarten liegen wie Polster und Platten, nur mit anderem Inhalt: Schuppen haben im einzelnen Feld etwas
-    /// Leinen und in den beiden anderen Plättchen (billig, schwer), Lamellen Plättchen und dazu viel Zwirn (ausgewogen), Brigantinen
-    /// halb so viele Plättchen in mehr Leinen (wenig Metall, leicht). Visier: ein Blech über Zwirn. Helmzier: zwei Leinen, Rohfell
-    /// oder Knochen in einem Feld über zwei Feldern Zwirn. Lederteile: wie Polster und Platte, mit Leder im einzelnen Feld und je einem
-    /// Zwirn in den beiden anderen (<see cref="Tanning.LeatherFor"/>). Mengen vorläufig.
+    /// Ein ganzer Satz kostet so viel wie in Vintage Story (<c>recipes/grid/armor</c>, Entscheidung des Nutzers vom 25.12.2026): Polster
+    /// 19 Leinen, Kette 20 Bund Ringe und 22 Leder, Platte 16 Bleche und 2 Leder, Schuppen 12 Barren und 2 Leder, Lamellen 19 Barren und
+    /// 9 Felle, Brigantine 13 Bleche und 30 Leder, Leder 40. Dort sind es drei Teile, hier acht: Der Körper ist auf Brust, Schultern und
+    /// Arme verteilt, die Beine auf Schenkel, Knie und Waden. Die Kette unter Platte und Schuppen steckt dort im Rezept, hier trägt man
+    /// sie als eigene Schicht. Lage im Raster: Polster, Platte und Leder im einen Feld, zwei Felder Flachszwirn für Bänder und Riemen;
+    /// die anderen Bauarten in derselben Lage mit eigenem Inhalt; Kettenteile je Feld ein Bund, ein Feld Leder. Visier: ein Blech über
+    /// Zwirn. Helmzier: zwei Leinen, Rohfell oder Knochen über zwei Feldern Zwirn.
     /// </summary>
     private static IEnumerable<Recipe> ArmorRecipes()
     {
-        // je Stelle: Lage von Werkstoff (M) und Zwirn (z), Stoff fürs Polster, Bleche für die Platte, Form der Ringe
-        (ArmorSpot Spot, string Tied, int Cloth, int Plates, string Rings)[] spots =
+        // Lage: M und z wie die drei Felder der Stelle; Mail: r ein Bund Ringe, L das Leder. Mengen: Stoff fürs Polster, Bleche der Platte,
+        // Leder der Kette, Plättchen der Schuppen und der Lamellen, Felle der Lamellen, Bleche und Leder der Brigantine
+        (ArmorSpot Spot, string Tied, string Mail, int Cloth, int Plates, int MailLeather, int Scales, int Lamellae, int Pelts, int Sheets, int Lining)[] spots =
         [
-            (ArmorSpot.Helm, "_M_/z_z", 2, 3, "_#_/#_#"),
-            (ArmorSpot.Chest, "z_z/_M_", 4, 2, "##/##"),
-            (ArmorSpot.Shoulders, "zMz", 1, 1, "#_#"),
-            (ArmorSpot.UpperArms, "M/z/z", 1, 1, "#/#"),
-            (ArmorSpot.Forearms, "z__/_M_/__z", 1, 1, "##"),
-            (ArmorSpot.Thighs, "Mz/z_", 2, 2, "###"),
-            (ArmorSpot.Knees, "z_/_M/z_", 1, 1, "#"),
-            (ArmorSpot.Shins, "M_/z_/_z", 1, 1, "#/_/#"),
+            (ArmorSpot.Helm, "_M_/z_z", "_r_/r_r", 3, 3, 0, 8, 12, 1, 2, 8),
+            (ArmorSpot.Chest, "z_z/_M_", "rLr/rrr", 8, 5, 8, 12, 20, 1, 4, 8),
+            (ArmorSpot.Shoulders, "zMz", "rLr", 1, 1, 2, 4, 8, 1, 1, 2),
+            (ArmorSpot.UpperArms, "M/z/z", "r/L/r", 1, 1, 2, 4, 8, 1, 1, 2),
+            (ArmorSpot.Forearms, "z__/_M_/__z", "Lr/r_", 1, 1, 2, 4, 8, 1, 1, 2),
+            (ArmorSpot.Thighs, "Mz/z_", "rLr/_r_", 3, 2, 4, 8, 12, 2, 2, 4),
+            (ArmorSpot.Knees, "z_/_M/z_", "L/r", 1, 1, 2, 4, 4, 1, 1, 2),
+            (ArmorSpot.Shins, "M_/z_/_z", "r_/Lr", 1, 2, 2, 4, 4, 1, 1, 2),
         ];
 
-        // die anderen äußeren Bauarten: dieselbe Lage der drei Felder; M ist das einzelne Feld, z sind die beiden anderen
-        foreach (var s in spots)
+        // jeder Buchstabe der Lage ist ein Feld mit seiner Zutat
+        static Recipe Laid(int no, ushort part, string lay, params (char Mark, ushort Item, int Count)[] goods)
         {
-            var cells = s.Tied.Where(c => c is 'M' or 'z').ToArray();
-            string shape = s.Tied.Replace('M', '#').Replace('z', '#');
-            int rings = s.Rings.Count(c => c == '#'); // die Plättchen zählen nach den Ringen der Kette
-            foreach (var m in ArmorParts.Metals_)
+            var cells = lay.Where(char.IsLetter).Select(c => goods.Single(g => g.Mark == c)).ToArray();
+            return new(no, new ItemStack(part, 1), [.. cells.Select(c => c.Item)])
             {
-                ushort platelets = ArmorParts.Platelets(m);
-                Recipe Outer(ArmorForm form, (ushort Item, int Count) one, (ushort Item, int Count) two)
-                {
-                    ushort part = ArmorParts.Id(s.Spot, form, ArmorParts.StuffOf(m));
-                    return new(900 + part - ItemIds.ArmorPart1, new ItemStack(part, 1), [.. cells.Select(c => c == 'M' ? one.Item : two.Item)])
-                    {
-                        Shape = shape,
-                        Amounts = [.. cells.Select(c => c == 'M' ? one.Count : two.Count)],
-                    };
-                }
-                yield return Outer(ArmorForm.Scale, (ItemIds.Linen, 1), (platelets, rings));
-                yield return Outer(ArmorForm.Lamellar, (platelets, 2 * rings), (ItemIds.Cordage, System.Math.Max(2, s.Cloth)));
-                yield return Outer(ArmorForm.Brigandine, (platelets, rings), (ItemIds.Linen, System.Math.Max(1, s.Cloth / 2)));
+                Shape = string.Concat(lay.Select(c => char.IsLetter(c) ? '#' : c)),
+                Amounts = cells.All(c => c.Count == 1) ? null : [.. cells.Select(c => c.Count)],
+            };
+        }
+
+        // die anderen äußeren Bauarten aus Metall
+        foreach (var s in spots)
+        foreach (var m in ArmorParts.Metals_)
+        {
+            ushort platelets = ArmorParts.Platelets(m);
+            Recipe Outer(ArmorForm form, (ushort Item, int Count) one, (ushort Item, int Count) two)
+            {
+                ushort part = ArmorParts.Id(s.Spot, form, ArmorParts.StuffOf(m));
+                return Laid(900 + part - ItemIds.ArmorPart1, part, s.Tied, ('M', one.Item, one.Count), ('z', two.Item, two.Count));
             }
+            // Schuppen: am Helm auf Leder genietet, sonst auf Leinen genäht
+            yield return Outer(ArmorForm.Scale, s.Spot == ArmorSpot.Helm ? (ItemIds.Leather, 2) : (ItemIds.Linen, 1), (platelets, s.Scales / 2));
+            yield return Outer(ArmorForm.Lamellar, (ItemIds.Hide, s.Pelts), (platelets, s.Lamellae / 2)); // mit Riemen aus Rohhaut geschnürt
+            yield return Outer(ArmorForm.Brigandine, (Forging.Plate(m), s.Sheets), (ItemIds.Leather, s.Lining / 2)); // Bleche zwischen zwei Lagen Leder
         }
 
         // Visier: ein Blech über Zwirn
@@ -202,43 +211,27 @@ public static class Recipes
             if (!ArmorParts.Exists(s.Spot, form, stuff)) continue;
             ushort part = ArmorParts.Id(s.Spot, form, stuff);
             int no = 800 + part - ItemIds.ArmorPart0;
-            if (form == ArmorForm.Chain)
+            yield return form switch
             {
-                ushort rings = ArmorParts.ChainRings(ArmorParts.MetalOf(stuff)!.Value);
-                yield return new(no, new ItemStack(part, 1), [.. N(rings, s.Rings.Count(c => c == '#'))]) { Shape = s.Rings };
-                continue;
-            }
-            ushort material = form == ArmorForm.Plate ? Forging.Plate(ArmorParts.MetalOf(stuff)!.Value)
-                : stuff == ArmorStuff.Fur ? ItemIds.Hide : ItemIds.Linen;
-            int count = form == ArmorForm.Plate ? s.Plates : s.Cloth;
-            var cells = s.Tied.Where(c => c is 'M' or 'z').ToArray();
-            yield return new(no, new ItemStack(part, 1), [.. cells.Select(c => c == 'M' ? material : ItemIds.Cordage)])
-            {
-                Shape = s.Tied.Replace('M', '#').Replace('z', '#'),
-                Amounts = [.. cells.Select(c => c == 'M' ? count : 1)],
+                ArmorForm.Chain => Laid(no, part, s.Mail, ('r', ArmorParts.ChainRings(ArmorParts.MetalOf(stuff)!.Value), 1), ('L', ItemIds.Leather, s.MailLeather)),
+                // der Plattenhelm hat innen ein Lederfutter und nur einen Kinnriemen
+                ArmorForm.Plate => Laid(no, part, s.Spot == ArmorSpot.Helm ? "_M_/L_z" : s.Tied, ('M', Forging.Plate(ArmorParts.MetalOf(stuff)!.Value), s.Plates),
+                    ('z', ItemIds.Cordage, 1), ('L', ItemIds.Leather, 2)),
+                _ => Laid(no, part, s.Tied, ('M', stuff == ArmorStuff.Fur ? ItemIds.Hide : ItemIds.Linen, stuff == ArmorStuff.Fur ? PeltsPerLinen * s.Cloth : s.Cloth), ('z', ItemIds.Cordage, 1)),
             };
         }
 
-        // Lederteile: im selben Muster wie Polster und Platte der Stelle, Leder im einzelnen Feld, in den beiden anderen je ein Zwirn
-        // (Rezeptnummer 1010 + Stelle; Leder je Stelle in Tanning.LeatherFor)
+        // Lederteile (Rezeptnummer 1010 + Stelle)
         foreach (var s in spots)
-        {
-            var cells = s.Tied.Where(c => c is 'M' or 'z').ToArray();
-            ushort part = ArmorParts.Id(s.Spot, ArmorForm.Leather, ArmorStuff.Leather);
-            yield return new(1010 + (int)s.Spot, new ItemStack(part, 1), [.. cells.Select(c => c == 'M' ? ItemIds.Leather : ItemIds.Cordage)])
-            {
-                Shape = s.Tied.Replace('M', '#').Replace('z', '#'),
-                Amounts = [.. cells.Select(c => c == 'M' ? Tanning.LeatherFor(s.Spot) : 1)],
-            };
-        }
+            yield return Laid(1010 + (int)s.Spot, ArmorParts.Id(s.Spot, ArmorForm.Leather, ArmorStuff.Leather), s.Tied,
+                ('M', ItemIds.Leather, Tanning.LeatherFor(s.Spot)), ('z', ItemIds.Cordage, 1));
 
-        // Nähzeug: eine Nadel aus Knochen oder Feuerstein mit Zwirn
-        yield return new(880, new ItemStack(ItemIds.SewingKit, 1), [ItemIds.Bone, ItemIds.Cordage]) { Shape = "#/#" };
-        yield return new(881, new ItemStack(ItemIds.SewingKit, 1), [ItemIds.Flint, ItemIds.Cordage]) { Shape = "#/#" };
+        // Nähzeug: eine Nadel aus Knochen, dazu vier Zwirn. 881 bleibt frei: Mit einem Splitter Feuerstein näht man nicht
+        yield return new(880, new ItemStack(ItemIds.SewingKit, 1), [ItemIds.Bone, ItemIds.Cordage]) { Shape = "#/#", Amounts = [1, 4] };
         // Rüstungsständer: Kopfholz, Querstange aus Stöcken, Fuß aus Brettern
         ushort stick = ItemIds.Stick;
-        yield return new(882, new ItemStack(BlockIds.ArmorStand, 1), [AnyPlanks, stick, stick, stick, AnyPlanks, AnyPlanks, AnyPlanks])
-            { Shape = "_#_/###/###" };
+        yield return new(882, new ItemStack(BlockIds.ArmorStand, 1), [AnyBoard, stick, stick, stick, AnyBoard, AnyBoard, AnyBoard])
+            { Shape = "_#_/###/###", Amounts = [1, 1, 1, 1, 1, 2, 1] };
     }
 
     /// <summary>
@@ -272,13 +265,12 @@ public static class Recipes
 
         ushort candle = Lamp("candle"), cu = ItemIds.CopperPlate, br = ItemIds.BronzePlate, fe = ItemIds.IronPlate, st = ItemIds.SteelPlate,
             wire = ItemIds.CopperWire, gear = ItemIds.Gear, cord = ItemIds.Cordage, quartz = ItemIds.Quartz;
-        yield return L(750, "candle", 2, (ItemIds.Tallow, 1), (ItemIds.FlaxFibers, 1));
-        yield return L(751, "candle", 4, (ItemIds.Beeswax, 1), (ItemIds.FlaxFibers, 1));
+        // 750 und 751 (Kerzen) kocht man im Topf (Cooking.Candles.cs)
         yield return L(752, "candlestick", 1, (cu, 1), (candle, 1));
         yield return L(753, "copper_lamp", 1, (cu, 3), (candle, 2));
         yield return L(754, "sconce", 1, (br, 1), (candle, 1));
         yield return L(755, "candelabrum", 1, (br, 3), (candle, 3));
-        yield return L(756, "iron_lantern", 1, (fe, 2), (cord, 1), (candle, 1));
+        yield return L(756, "iron_lantern", 1, (fe, 1), (Glazing.Pane, 2), (candle, 1));
         yield return L(757, "chandelier", 1, (fe, 3), (cord, 2), (candle, 4));
         yield return L(758, "reflector_lamp", 1, (br, 2), (fe, 1), (gear, 1), (candle, 2));
         yield return L(759, "clockwork_lamp", 1, (br, 2), (gear, 2), (wire, 2), (quartz, 1), (candle, 2));
@@ -299,28 +291,29 @@ public static class Recipes
     {
         ushort linen = ItemIds.Linen, cord = ItemIds.Cordage, hide = ItemIds.Hide, stick = ItemIds.Stick, grass = ItemIds.DryGrass,
             feather = ItemIds.Feather, tallow = ItemIds.Tallow, cu = ItemIds.CopperPlate, br = ItemIds.BronzePlate, fe = ItemIds.IronPlate,
-            st = ItemIds.SteelPlate, wire = ItemIds.CopperWire;
+            st = ItemIds.SteelPlate, wire = ItemIds.CopperWire, bronzeNails = Nails.Of(Metal.Bronze), ironNails = Nails.Of(Metal.Iron);
         static Recipe R(int id, string key, string shape, params (ushort Item, int Count)[] parts) =>
             new(id, new ItemStack(Sleeping.ByKey(key).First, 1), [.. parts.Select(p => p.Item)])
                 { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
         yield return R(720, "linen_bag", "#/#", (linen, 4), (cord, 2));
-        yield return R(721, "hide_bag", "#/#/#", (hide, 5), (linen, 2), (cu, 1));
-        yield return R(722, "strap_bed", "###", (AnyPlanks, 4), (cord, 6), (cu, 1));
-        yield return R(723, "box_bed", "##/##", (AnyPlanks, 8), (grass, 6), (linen, 2), (cu, 2));
-        yield return R(724, "travel_roll", "##/##", (linen, 4), (hide, 2), (cord, 2), (br, 1));
-        yield return R(725, "pelt_bag", "#/#/#", (linen, 3), (hide, 6), (br, 1));
-        yield return R(726, "bronze_couch", "###", (AnyPlanks, 4), (linen, 3), (br, 2));
-        yield return R(727, "alcove_bed", "##/##", (AnyPlanks, 8), (linen, 6), (feather, 4), (br, 2));
-        yield return R(728, "soldier_bag", "###", (linen, 4), (hide, 4), (fe, 1));
-        yield return R(729, "bivouac_bag", "##/##", (linen, 5), (hide, 5), (tallow, 3), (fe, 1));
-        yield return R(730, "chest_bed", "##/##", (AnyPlanks, 10), (linen, 3), (grass, 6), (fe, 2));
-        yield return R(731, "canopy_bed", "##/##", (AnyPlanks, 8), (linen, 10), (feather, 8), (fe, 2));
+        yield return R(721, "hide_bag", "#/#/#", (ItemIds.Leather, 10), (linen, 2), (cu, 1));
+        yield return R(722, "strap_bed", "###", (AnyBoard, 4), (cord, 6), (AnyNails, 1));
+        yield return R(723, "box_bed", "##/##", (AnyBoard, 8), (grass, 6), (linen, 2), (AnyNails, 2));
+        yield return R(724, "travel_roll", "##/##", (linen, 4), (hide, 4), (cord, 2), (br, 1));
+        yield return R(725, "pelt_bag", "#/#/#", (linen, 3), (hide, 12), (br, 1));
+        yield return R(726, "bronze_couch", "###", (AnyBoard, 4), (linen, 3), (bronzeNails, 2));
+        yield return R(727, "alcove_bed", "##/##", (AnyBoard, 8), (linen, 6), (feather, 4), (bronzeNails, 2));
+        yield return R(728, "soldier_bag", "###", (linen, 4), (hide, 8), (fe, 1));
+        yield return R(729, "bivouac_bag", "##/##", (linen, 5), (hide, 10), (tallow, 3), (fe, 1));
+        yield return R(730, "chest_bed", "###/##", (AnyBoard, 10), (linen, 3), (grass, 6), (fe, 1), (ironNails, 1));
+        yield return R(731, "canopy_bed", "###/##", (AnyBoard, 8), (linen, 10), (feather, 8), (fe, 1), (ironNails, 1));
         yield return R(732, "rope_hammock", "#/#", (cord, 10), (stick, 2));
         yield return R(733, "linen_hammock", "#/#/#", (linen, 4), (cord, 4), (stick, 2));
         yield return R(734, "folding_bed", "###", (stick, 6), (linen, 4), (AnyGear, 2));
-        yield return R(735, "bunk_bed", "##/##", (AnyPlanks, 10), (linen, 6), (grass, 8), (AnyGear, 2));
-        yield return R(736, "wax_bag", "##/##", (linen, 6), (tallow, 4), (cord, 2), (st, 1));
+        yield return R(735, "bunk_bed", "##/##", (AnyBoard, 10), (linen, 6), (grass, 8), (AnyGear, 2));
+        yield return R(736, "wax_bag", "###/###/##", (ItemIds.WaxCloth, 1), (ItemIds.WaxCloth, 1), (ItemIds.WaxCloth, 1), (ItemIds.WaxCloth, 1), (ItemIds.WaxCloth, 1), (ItemIds.WaxCloth, 1),
+            (cord, 2), (st, 1)); // Wachstuch stapelt nicht
         yield return R(737, "padded_bag", "#/#/#", (linen, 6), (ItemIds.FlaxFibers, 12), (st, 1));
         yield return R(738, "iron_bunk", "##/##", (fe, 6), (linen, 6), (feather, 8), (st, 2));
         yield return R(739, "spring_bed", "##/##", (st, 4), (wire, 4), (linen, 4), (feather, 10));
@@ -332,11 +325,11 @@ public static class Recipes
     /// </summary>
     private static IEnumerable<Recipe> LadderRecipes()
     {
-        ushort stick = ItemIds.Stick, cord = ItemIds.Cordage, fe = Metals.Ingot(Metal.Iron);
+        ushort stick = ItemIds.Stick, fe = Metals.Ingot(Metal.Iron);
         yield return new(710, new ItemStack(BlockIds.StickLadder, 3), [.. Enumerable.Repeat(stick, 7)]) { Shape = "#_#/###/#_#" };
-        yield return new(711, new ItemStack(BlockIds.WoodLadder, 3), [AnyPlanks, AnyPlanks, AnyPlanks, stick, AnyPlanks, AnyPlanks, AnyPlanks])
+        yield return new(711, new ItemStack(BlockIds.WoodLadder, 3), [AnyBoard, AnyBoard, AnyBoard, stick, AnyBoard, AnyBoard, AnyBoard])
             { Shape = "#_#/###/#_#" };
-        yield return new(712, new ItemStack(BlockIds.RopeLadder, 3), [cord, stick, cord, stick, cord, stick, cord]) { Shape = "###/_#_/###" };
+        yield return new(712, new ItemStack(BlockIds.RopeLadder, 3), [stick, ItemIds.Rope, stick, ItemIds.Rope, stick]) { Shape = "_#_/###/_#_" }; // Zwirn trägt niemanden
         yield return new(713, new ItemStack(BlockIds.IronLadder, 3), [fe, fe, fe]) { Shape = "#/#/#" };
     }
 
@@ -369,8 +362,7 @@ public static class Recipes
         yield return new(90, new ItemStack(BlockIds.TorchUnlit, 1), [grass, stick]) { Shape = "#/#", Amounts = [2, 1] };
         // Feuerbohrer (firestarter.json): „GS / S_“
         yield return new(9, new ItemStack(ItemIds.FireDrill, 1), [grass, stick, stick]) { Shape = "##/#_" };
-        // Feuerholz: Beil über dem Stamm, 4 Scheite, das Beil nutzt sich ab
-        yield return new(91, new ItemStack(ItemIds.Firewood, 4), [BlockIds.Log], ToolKind.Axe) { Shape = "T/#" };
+        // 91 war Feuerholz im Raster: Das Beil spaltet den Stamm jetzt dort, wo er liegt (LogWork)
         // Lehmziegel hell „G_G / CSC / GLG“ (je 2 Gras, je 4 Ton) und dunkel „G_G / CLC / G_G“ (je 2 Gras, je 2 Ton), je 4 Stück
         yield return new(13, new ItemStack(BlockIds.MudBrick, 4), [grass, grass, clay, BlockIds.Sand, clay, grass, PoorSoil, grass])
             { Shape = "#_#/###/###", Amounts = [2, 2, 4, 1, 4, 2, 1, 2] };
@@ -392,24 +384,19 @@ public static class Recipes
         yield return new(138, new ItemStack(ItemIds.PumpkinSeeds, 1), [ItemIds.Pumpkin]) { Shape = "#" };
         yield return new(139, new ItemStack(ItemIds.Cassava, 1), [ItemIds.CassavaSoaked], ToolKind.Knife) { Shape = "T/#" };
         // Koch-Plan, Schritt 2: Lehmbackofen als Ring aus Feuerton (Vintage Story formt ihn wie Ton), Brotlaib in Scheiben
-        yield return new(153, new ItemStack(BlockIds.ClayOven, 1), [.. Enumerable.Repeat(ItemIds.FireClay, 8)]) { Shape = "###/#_#/###" };
-        yield return new(154, new ItemStack(ItemIds.BreadSlice, Baking.SlicesPerLoaf), [ItemIds.Loaf], ToolKind.Knife) { Shape = "T/#" };
+        // 153 (Lehmbackofen) formt man am Boden aus Feuerton (Workpieces)
         // Koch-Plan, Schritt 3: Brotbrett aus zwei Brettern nebeneinander
-        yield return new(155, new ItemStack(BlockIds.BreadBoard, 1), [AnyPlanks, AnyPlanks]) { Shape = "##" };
-        // Getränke: Obstpresse, oben Spindel und Balken aus Stöcken, darunter der Korb aus Brettern
-        yield return new(156, new ItemStack(BlockIds.FruitPress, 1), [stick, stick, stick, AnyPlanks, AnyPlanks, AnyPlanks, AnyPlanks, AnyPlanks]) { Shape = "###/#_#/###" };
-        // Vintage-Treue 8, Teil 5: kristallisiertes Erz mit dem Hammer in Brocken zerschlagen (140–151, vorläufig)
-        for (int kind = 0; kind < Ores.Kinds; kind++)
-        for (int g = 0; g < 4; g++)
-            yield return new(140 + kind * 4 + g, new ItemStack(CrystalOres.Nugget(kind), CrystalOres.Nuggets(kind, (OreGrade)g)),
-                [CrystalOres.Of(kind, (OreGrade)g)], ToolKind.Hammer) { Shape = "T/#" };
+        yield return new(155, new ItemStack(BlockIds.BreadBoard, 1), [AnyBoard, AnyBoard]) { Shape = "##" };
+        // Getränke: Obstpresse, oben Spindel und Balken aus Stöcken, darunter der Korb aus 12 Brettern (Vintage Story)
+        yield return new(156, new ItemStack(BlockIds.FruitPress, 1), [stick, stick, stick, AnyBoard, AnyBoard, AnyBoard, AnyBoard, AnyBoard]) { Shape = "###/#_#/###", Amounts = [1, 1, 1, 2, 2, 3, 2, 3] };
+        // 140–151 (Kristallerz), 154 (Brotscheiben): macht man am Boden (GroundWork), die Nummern bleiben vergeben
         // Lehmputz „D G / W C“: Erde, 2 Gras, Sand, Ton geben 8
         yield return new(103, new ItemStack(ItemIds.Daub, 8), [AnySoil, grass, BlockIds.Sand, clay]) { Shape = "##/##", Amounts = [1, 2, 1, 1] };
         // Stampflehm „G D G / D G D / G D G“: 5 Gras, 4 Erde geben 10
         yield return new(104, new ItemStack(BlockIds.Cob, 10), [grass, AnySoil, grass, AnySoil, grass, AnySoil, grass, AnySoil, grass]) { Shape = "###/###/###" };
 
         // Vintage-Treue 3 (Vintage Story henbox.json, trough-small.json): Legenest aus Brettern mit Trockengras, Futtertrog aus Brettern
-        ushort pl = BlockIds.Planks;
+        ushort pl = AnyBoard;
         yield return new(105, new ItemStack(BlockIds.Henbox, 1), [pl, ItemIds.DryGrass, pl, pl, pl, pl]) { Shape = "###/###" };
         yield return new(106, new ItemStack(BlockIds.Trough, 1), [pl, pl, pl]) { Shape = "#_#/_#_" };
     }
@@ -437,36 +424,37 @@ public static class Recipes
     {
         yield return R(87, BlockIds.BloomeryChimney, 1, N(ItemIds.FireBrick, 4)); // Vintage Story: 4 Feuerziegel
         yield return R(88, BlockIds.CementationFurnace, 1, N(ItemIds.StoneChunk, 6), N(ItemIds.Mortar, 2), N(ItemIds.Brick, 1));
-        yield return R(89, BlockIds.FurnaceHatch, 1, N(ItemIds.IronPlate, 1), N(ItemIds.Brick, 2), N(ItemIds.Mortar, 1));
+        yield return R(89, BlockIds.FurnaceHatch, 1, N(ItemIds.IronPlate, 1), N(ItemIds.FireBrick, 2), N(ItemIds.Mortar, 1));
         // Hochofen-Weg B, Teil 1: Feuerziegelmauer für Koksofen und Hochofen, Koksofentür wie in Vintage Story aus zwei Eisenblechen
         yield return R(129, BlockIds.FireBrickWall, 2, N(ItemIds.FireBrick, 4), N(ItemIds.Mortar, 1));
         yield return R(130, BlockIds.CokeOvenDoor, 1, N(ItemIds.IronPlate, 2));
         // Teil 2: Hochofen-Herd und Abstich (Loch mit Tonpfropfen), vorläufig
         yield return R(131, BlockIds.BlastHearth, 1, N(ItemIds.FireBrick, 6), N(ItemIds.Mortar, 2));
         yield return R(132, BlockIds.TapHole, 1, N(ItemIds.FireBrick, 4), N(ItemIds.ClayBall, 1));
-        // Teil 3: ein gegossenes Rohr aus Gusseisen gibt vier Stücke Wasserrohr (vorläufig)
-        yield return R(133, BlockIds.WaterPipe, 4, N(ItemIds.CastIronPipe, 1));
+        // Teil 3: ein gegossenes Rohr aus Gusseisen wird in zwei Stücke Wasserrohr geteilt
+        yield return R(133, BlockIds.WaterPipe, 2, N(ItemIds.CastIronPipe, 1));
         // Frischherd: Feuerziegel und ein eiserner Rand (vorläufig)
         yield return R(134, BlockIds.FineryForge, 1, N(ItemIds.FireBrick, 6), N(ItemIds.IronPlate, 2));
     }
 
     /// <summary>
-    /// Schilde (240–254, je Werkstoff Buckler, Rundschild, Turmschild): aus Holz mit Stöcken und einem Fell als Rand, aus Metall mit
+    /// Schilde (240–254, je Werkstoff Buckler, Rundschild, Turmschild): aus Holz mit einem Stock als Griff und zwei Fellen als Rand, aus Metall mit
     /// Blechen dieses Metalls auf einem Kern aus Brettern. Größer kostet mehr. Mengen vorläufig.
     /// </summary>
     private static IEnumerable<Recipe> ShieldRecipes()
     {
-        ushort planks = BlockIds.Planks, stick = ItemIds.Stick, hide = ItemIds.Hide;
+        ushort boards = AnyBoard, stick = ItemIds.Stick, hide = ItemIds.Hide;
         int id = 240;
-        yield return R(id++, Shields.Of(null, ShieldSize.Buckler), 1, N(planks, 3), N(stick, 1), N(hide, 1));
-        yield return R(id++, Shields.Of(null, ShieldSize.Round), 1, N(planks, 5), N(stick, 1), N(hide, 1));
-        yield return R(id++, Shields.Of(null, ShieldSize.Tower), 1, N(planks, 6), N(stick, 2), N(hide, 1));
+        // der kleine schon in der Steinzeit: aus einem Stamm gespalten, ohne Säge
+        yield return new(id++, new ItemStack(Shields.Of(null, ShieldSize.Buckler), 1), [AnyLog, stick, hide], ToolKind.Axe) { Shape = "T#/##", Amounts = [1, 1, 2] };
+        yield return R(id++, Shields.Of(null, ShieldSize.Round), 1, N(boards, 5), N(stick, 1), N(hide, 2));
+        yield return R(id++, Shields.Of(null, ShieldSize.Tower), 1, N(boards, 6), N(stick, 1), N(hide, 2));
         foreach (var m in ToolMaterials.Classic)
         {
             ushort plate = Forging.Plate(m);
-            yield return R(id++, Shields.Of(m, ShieldSize.Buckler), 1, N(plate, 2), N(planks, 1));
-            yield return R(id++, Shields.Of(m, ShieldSize.Round), 1, N(plate, 3), N(planks, 2));
-            yield return R(id++, Shields.Of(m, ShieldSize.Tower), 1, N(plate, 5), N(planks, 3));
+            yield return R(id++, Shields.Of(m, ShieldSize.Buckler), 1, N(plate, 2), N(boards, 1));
+            yield return R(id++, Shields.Of(m, ShieldSize.Round), 1, N(plate, 3), N(boards, 2));
+            yield return R(id++, Shields.Of(m, ShieldSize.Tower), 1, N(plate, 5), N(boards, 3));
         }
     }
 
@@ -513,7 +501,7 @@ public static class Recipes
     private static IEnumerable<Recipe> ToolFormRecipes()
     {
         ushort stick = ItemIds.Stick, cord = ItemIds.Cordage, bone = ItemIds.Bone, stone = ItemIds.StoneChunk, flint = ItemIds.Flint;
-        yield return new(200, new ItemStack(ItemIds.WoodClub, 1), [AnyLog, stick], ToolKind.Axe) { Shape = "T#/_#" };
+        yield return new(200, new ItemStack(ItemIds.WoodClub, 1), [AnyLog], ToolKind.Knife) { Shape = "#T" }; // aus dem Stamm geschnitzt; T/# ist die Waschpfanne
         yield return new(201, new ItemStack(ItemIds.StoneClub, 1), [stone, cord, stick]) { Shape = "#/#/#" };
         yield return new(202, new ItemStack(ItemIds.WoodMallet, 1), [AnyLog, stick]) { Shape = "#/#" };
         yield return new(203, new ItemStack(ItemIds.StoneMallet, 1), [stone, stone, stick]) { Shape = "##/_#" };
@@ -521,11 +509,19 @@ public static class Recipes
         yield return new(205, new ItemStack(ItemIds.BoneSickle, 1), [bone, flint, cord]) { Shape = "##/_#" };
         yield return new(206, new ItemStack(ItemIds.BoneTongs, 1), [bone, bone, cord]) { Shape = "#_#/_#_" };
         yield return R(207, ItemIds.CrankSaw, 1, N(ItemIds.IronPlate, 2), N(ItemIds.Gear, 2), N(stick, 1));
-        yield return R(208, ItemIds.BreastDrill, 1, N(ItemIds.Gear, 2), N(Metals.Ingot(Metal.Iron), 2), N(BlockIds.Planks, 1));
+        yield return R(208, ItemIds.BreastDrill, 1, N(ItemIds.Gear, 2), N(Metals.Ingot(Metal.Iron), 2), N(AnyBoard, 1));
     }
 
     private static Recipe R(int id, ushort output, int count, params IEnumerable<ushort>[] parts) =>
         new(id, new ItemStack(output, count), parts.SelectMany(x => x).ToArray());
+
+    /// <summary>Mit Form und mehreren Stück je Feld: alles, was mehr als neun Teile braucht.</summary>
+    private static Recipe Wide(int id, ushort output, int count, string shape, params (ushort Item, int Count)[] cells) =>
+        new(id, new ItemStack(output, count), [.. cells.Select(c => c.Item)]) { Shape = shape, Amounts = [.. cells.Select(c => c.Count)] };
+
+    /// <summary>Kleidung aus Rohfell: mit dem Messer zugeschnitten, mit Zwirn genäht.</summary>
+    private static Recipe Fur(int id, ushort output, int hides, int cords) =>
+        new(id, new ItemStack(output, 1), [.. Enumerable.Repeat(ItemIds.Hide, hides), .. Enumerable.Repeat(ItemIds.Cordage, cords)], ToolKind.Knife);
 
     /// <summary>Geflochtenes aus Trockengras: in jedes „#“ der Form kommen zwei.</summary>
     private static Recipe Woven(int id, ushort output, string shape)
@@ -538,88 +534,97 @@ public static class Recipes
     /// <summary>Rezepte aus Meilenstein 4 (Kupfer-, Bronze- und Eisenzeit). Mengen vorläufig.</summary>
     private static IEnumerable<Recipe> MetalAge()
     {
-        ushort stick = ItemIds.Stick, planks = BlockIds.Planks;
+        ushort stick = ItemIds.Stick, boards = AnyBoard;
         ushort cu = Metals.Ingot(Metal.Copper), bz = Metals.Ingot(Metal.Bronze), fe = Metals.Ingot(Metal.Iron);
-        yield return R(18, planks, 6, N(BlockIds.Log, 2));
+        // 18 (Bretter aus Stämmen) sägt man seit dem Umbau „in der Welt herstellen“ am Stamm (LogWork), die Nummer bleibt vergeben
         // 19 (Schmelzofen) seit Umbau Schritt 2 entfallen: Metall schmilzt im Tiegel auf Feuerstelle oder Esse
         // 20–27 (Gussformen) und 36 (Ziegel) werden seit dem Umbau aus Ton geformt, siehe Workpieces.
-        yield return R(28, BlockIds.Chest, 1, N(planks, 8));
-        yield return R(29, BlockIds.StoragePipe, 4, N(planks, 1), N(stick, 2));
-        yield return R(30, BlockIds.Terminal1, 1, N(planks, 4), N(cu, 2), N(BlockIds.StoragePipe, 1));
+        yield return Wide(28, BlockIds.Chest, 1, "###/###/###", (boards, 1), (boards, 1), (boards, 1), (boards, 1), (AnyNails, 1), (boards, 1), (boards, 1), (boards, 1), (boards, 1)); // Vintage Story ebenso
+        yield return R(29, BlockIds.StoragePipe, 4, N(boards, 4), N(stick, 2)); // je Rohr ein Brett
+        yield return R(30, BlockIds.Terminal1, 1, N(boards, 4), N(cu, 2), N(BlockIds.StoragePipe, 1));
         yield return R(31, BlockIds.Terminal2, 1, N(BlockIds.Terminal1, 1), N(bz, 2), N(ItemIds.Hide, 2));
         yield return R(32, BlockIds.Terminal3, 1, N(BlockIds.Terminal2, 1), N(fe, 3), N(BlockIds.Chest, 1));
         yield return R(33, BlockIds.InputChest, 1, N(BlockIds.Chest, 1), N(fe, 1), N(BlockIds.StoragePipe, 1));
         yield return R(34, BlockIds.OutputChest, 1, N(BlockIds.Chest, 1), N(fe, 2), N(BlockIds.StoragePipe, 1));
-        yield return R(35, BlockIds.Bellows, 1, N(ItemIds.Hide, 2), N(planks, 2), N(stick, 1));
+        // Der einfache Blasebalg (Vintage Story: 8 Stöcke, 2 Seile, 1 großes Fell, das sind drei von unseren) kommt ohne Bretter aus: Für die
+        // erste Säge braucht es schon eine Esse
+        yield return new(35, new ItemStack(BlockIds.Bellows, 1), [stick, ItemIds.Rope, stick, ItemIds.Hide, stick, ItemIds.Rope, stick])
+            { Shape = "###/_#_/###", Amounts = [2, 1, 2, 3, 2, 1, 2] };
         // Mörtel (Rezept 37) seit Vintage-Treue 7, Teil 4b nur noch im Fass aus Löschkalk und Sand
         yield return R(38, BlockIds.BrickWall, 2, N(ItemIds.Brick, 4), N(ItemIds.Mortar, 1));
-        yield return R(39, ItemIds.Cart, 1, N(planks, 4), N(bz, 2), N(BlockIds.Chest, 1));
+        yield return R(39, ItemIds.Cart, 1, N(boards, 4), N(bz, 2), N(BlockIds.Chest, 1));
         yield return R(40, BlockIds.Bloomery, 1, N(ItemIds.FireBrick, 8)); // Vintage Story: 8 Feuerziegel
-        yield return R(41, BlockIds.Forge, 1, N(ItemIds.Brick, 3), N(ItemIds.StoneChunk, 4), N(ItemIds.Mortar, 1));
+        // Esse (Vintage Story: 28 Steine und 4 Ton): ohne Mörtel, denn der braucht Fass und Eimer und die brauchen die Säge aus der Esse
+        ushort stone = ItemIds.StoneChunk;
+        yield return new(41, new ItemStack(BlockIds.Forge, 1), [stone, AnyClay, stone, stone, stone, stone, stone, stone])
+            { Shape = "###/#_#/###", Amounts = [4, 4, 4, 4, 4, 4, 4, 4] };
         // Rezept 42 (Amboss aus Bronze) ist seit Teil D weg (Gießen); der Eisenamboss bleibt vorläufig ein Rasterrezept, in Vintage
         // Story schweißt man ihn aus Eisenbarren und Flussmittel am Amboss
         yield return R(43, BlockIds.Anvil, 1, N(fe, 6));
-        yield return R(44, BlockIds.WoodDoor, 1, N(planks, 6));
+        yield return R(44, BlockIds.WoodDoor, 1, N(boards, 6));
         // Vintage-Treue 7, Teil 4: die gebrannte Tonlampe mit einem Stück Talg füllen (Vintage Story: Fett oder Olivenöl)
         yield return R(45, BlockIds.OilLamp, 1, N(ItemIds.OilLampEmpty, 1), N(ItemIds.Tallow, 1));
         // Vintage-Treue 7, Teil 4b: Fass aus 4 Stöcken und 3 Brettern, Holzeimer aus 5 Brettern und Zwirn (Vintage Story)
-        yield return R(125, BlockIds.Barrel, 1, N(stick, 4), N(planks, 3));
-        yield return R(126, ItemIds.Bucket, 1, N(planks, 5), N(ItemIds.Cordage, 1));
-        // Amboss-Umbau, Teil B: Holzzange aus 6 Stöcken und Zwirn (vorläufig, eigener Entwurf)
-        yield return R(127, ItemIds.WoodTongs, 1, N(stick, 6), N(ItemIds.Cordage, 1));
+        yield return R(125, BlockIds.Barrel, 1, N(stick, 4), N(boards, 3));
+        yield return R(126, ItemIds.Bucket, 1, N(boards, 5), N(ItemIds.Cordage, 1));
+        // Holzzange aus 6 Stöcken und einem Seil (Vintage Story ebenso)
+        yield return R(127, ItemIds.WoodTongs, 1, N(stick, 6), N(ItemIds.Rope, 1));
     }
 
     /// <summary>Rezepte aus Meilenstein 5 (Mechanik, Industrie, Lager Stufe 4). Mengen vorläufig.</summary>
     private static IEnumerable<Recipe> Industry()
     {
-        ushort planks = BlockIds.Planks, stick = ItemIds.Stick, gear = ItemIds.Gear, axle = BlockIds.Axle;
+        ushort boards = AnyBoard, stick = ItemIds.Stick, gear = ItemIds.Gear, axle = BlockIds.Axle;
         ushort cu = Metals.Ingot(Metal.Copper), fe = Metals.Ingot(Metal.Iron);
         ushort cuPlate = ItemIds.CopperPlate, fePlate = ItemIds.IronPlate, wire = ItemIds.CopperWire;
-        yield return R(46, gear, 2, N(planks, 2), N(stick, 1));
+        yield return R(46, gear, 2, N(boards, 2), N(stick, 1));
         // Vintage Story: Holzachse aus Stamm und Fett (Hammer und Meißel gibt es hier noch nicht)
         yield return R(47, axle, 2, N(BlockIds.Log, 1), N(ItemIds.Tallow, 1));
-        yield return R(48, BlockIds.WaterWheel, 1, N(planks, 6), N(stick, 2), N(axle, 1));
+        // Wasserrad: je 8 Bretter für Kranz und Schaufeln, die Speichen aus Stöcken
+        yield return Wide(48, BlockIds.WaterWheel, 1, "###/###/###", (boards, 3), (boards, 2), (boards, 3), (stick, 1), (axle, 1), (stick, 1), (boards, 3), (boards, 2), (boards, 3));
         // Vintage Story: Windrotor aus zwei Stämmen mit Harz und Fett; Segel kommen einzeln dazu (je 4 ein Satz)
         yield return R(49, BlockIds.Windmill, 1, N(BlockIds.Log, 2), N(ItemIds.Tallow, 1));
-        // Vintage Story: Handmühle aus 4 Steinen und 2 Stöcken
-        yield return R(50, BlockIds.Millstone, 1, N(ItemIds.StoneChunk, 4), N(stick, 2));
-        yield return R(51, BlockIds.Sawmill, 1, N(planks, 3), N(fePlate, 2), N(gear, 1), N(axle, 1));
-        yield return R(52, BlockIds.TripHammer, 1, N(BlockIds.Anvil, 1), N(fe, 2), N(gear, 1), N(axle, 1), N(planks, 2));
+        // Handmühle: so viel Stein wie in Vintage Story (dort 4 Blöcke, Hammer und Meißel), aber aus Brocken geklopft: Reibmühlen sind älter als Metall
+        yield return Wide(50, BlockIds.Millstone, 1, "_#_/###/#_#", (stick, 1), (ItemIds.StoneChunk, 4), (stick, 1), (ItemIds.StoneChunk, 4), (ItemIds.StoneChunk, 4), (ItemIds.StoneChunk, 4));
+        yield return R(51, BlockIds.Sawmill, 1, N(boards, 3), N(fePlate, 2), N(gear, 1), N(axle, 1));
+        // Hammerwerk (Vintage Story): 8 Bretter für den Hammer, 3 für das Gestell
+        yield return Wide(52, BlockIds.TripHammer, 1, "###/###/_#_", (boards, 8), (gear, 1), (boards, 3), (fe, 1), (axle, 1), (fe, 1), (BlockIds.Anvil, 1));
         // Hochofen-Weg B, Teil 2: die alte Kennung ist jetzt das Gebläse (Kasten aus Brettern und Blech mit Düse), vorläufig
-        yield return R(53, BlockIds.BlastFurnace, 1, N(planks, 4), N(fePlate, 3), N(axle, 1));
-        yield return R(54, BlockIds.Hopper, 1, N(planks, 4), N(fe, 1));
-        yield return R(55, BlockIds.Chute, 2, N(planks, 3)); // Schritt 6: nur noch eine schräge Rinne aus Brettern
+        yield return R(53, BlockIds.BlastFurnace, 1, N(boards, 4), N(fePlate, 3), N(axle, 1));
+        yield return R(54, BlockIds.Hopper, 1, N(boards, 4), N(fe, 1));
+        yield return R(55, BlockIds.Chute, 2, N(boards, 3)); // Schritt 6: nur noch eine schräge Rinne aus Brettern
         yield return R(56, BlockIds.Lever, 1, N(stick, 1), N(ItemIds.StoneChunk, 1));
         yield return R(57, BlockIds.SteamEngine, 1, N(fePlate, 4), N(cuPlate, 2), N(ItemIds.Brick, 2), N(axle, 1));
         yield return R(58, BlockIds.Pump, 1, N(fePlate, 2), N(BlockIds.WaterPipe, 2), N(gear, 1), N(axle, 1));
         yield return R(59, BlockIds.WaterPipe, 4, N(cuPlate, 2));
         yield return R(60, BlockIds.Irrigator, 1, N(BlockIds.WaterPipe, 2), N(fePlate, 1));
-        yield return R(61, BlockIds.WireDrawer, 1, N(fe, 3), N(planks, 2), N(gear, 1), N(axle, 1));
+        yield return R(61, BlockIds.WireDrawer, 1, N(fe, 3), N(boards, 2), N(gear, 1), N(axle, 1));
         // Förderband als Bahn: das Band ist nur noch Riemen auf Schienen (ohne Zahnrad), die Rolle am Ende bekommt Welle und Zahnrad
-        yield return R(62, BlockIds.Conveyor, 6, N(planks, 3), N(ItemIds.Cordage, 3));
-        yield return R(700, BlockIds.BeltRoller, 1, N(planks, 2), N(axle, 1), N(gear, 1));
-        yield return R(705, ItemIds.BandLink, 1, N(ItemIds.Cordage, 2), N(planks, 1), N(ItemIds.Stick, 1)); // der Bandverbinder zieht das Band zwischen zwei Rollen (BandLink)
-        yield return R(63, BlockIds.Grabber, 1, N(fe, 2), N(wire, 2), N(gear, 1), N(planks, 1));
+        yield return R(62, BlockIds.Conveyor, 6, N(boards, 6), N(ItemIds.Cordage, 3));
+        yield return R(700, BlockIds.BeltRoller, 1, N(boards, 2), N(axle, 1), N(gear, 1));
+        yield return R(705, ItemIds.BandLink, 1, N(ItemIds.Cordage, 2), N(boards, 1), N(ItemIds.Stick, 1)); // der Bandverbinder zieht das Band zwischen zwei Rollen (BandLink)
+        yield return R(63, BlockIds.Grabber, 1, N(fe, 2), N(wire, 2), N(gear, 1), N(boards, 1));
         yield return R(64, BlockIds.Terminal4, 1, N(BlockIds.Terminal3, 1), N(fePlate, 2), N(wire, 2));
         yield return R(65, BlockIds.StoragePort, 1, N(BlockIds.Chest, 1), N(fePlate, 1), N(BlockIds.StoragePipe, 1));
         yield return R(66, BlockIds.StorageAlarm, 1, N(BlockIds.OilLamp, 1), N(wire, 1), N(BlockIds.StoragePipe, 1));
-        yield return R(67, ItemIds.Dough, 2, N(ItemIds.Flour, 3));
-        yield return R(152, ItemIds.CheeseYoung, 4, N(ItemIds.Quark, 4), N(ItemIds.Linen, 1)); // Koch-Plan, Schritt 1
+        yield return R(67, ItemIds.Dough, 1, N(ItemIds.Flour, 1), N(ItemIds.BucketWater, 1)); // ein Liter aus dem Eimer (IceCream.Remainder)
+        // 152 (frischer Käse) wringt man am Boden aus (GroundWork)
         // Getränke, Teil 4: Destille aus Kupferblech (Kessel und Rohr), Zinn als Lot und einem Fass zum Kühlen
         yield return R(157, BlockIds.Still, 1, N(ItemIds.CopperPlate, 5), N(Metals.Ingot(Metal.Tin), 1), N(BlockIds.Barrel, 1));
-        // Getränke, Teil 5: Bienenkorb aus 16 Trockengras und 2 Ton (Vintage Story: 16 Rohrkolben und 2 Ton); Bienenwachs füllt die
+        // Getränke, Teil 5: Bienenkorb aus 16 Schilfhalmen und 2 Ton (Vintage Story: 16 Rohrkolben und 2 Ton); Bienenwachs füllt die
         // Tonlampe wie Talg (Vintage Story macht daraus Kerzen)
         yield return new(158, new ItemStack(BlockIds.Skep, 1),
-            [ItemIds.DryGrass, ItemIds.DryGrass, ItemIds.DryGrass, ItemIds.DryGrass, AnyClay, ItemIds.DryGrass, ItemIds.DryGrass, ItemIds.DryGrass, ItemIds.DryGrass])
+            [ItemIds.ReedStalk, ItemIds.ReedStalk, ItemIds.ReedStalk, ItemIds.ReedStalk, AnyClay, ItemIds.ReedStalk, ItemIds.ReedStalk, ItemIds.ReedStalk, ItemIds.ReedStalk])
             { Shape = "###/###/###", Amounts = [2, 2, 2, 2, 2, 2, 2, 2, 2] };
         yield return R(159, BlockIds.OilLamp, 1, N(ItemIds.OilLampEmpty, 1), N(ItemIds.Beeswax, 1));
         // Schlafen, Teil 1: drei Schlafsäcke (Mengen vorläufig): Stroh und Fasern, Felle und Leinen, Federn dick gesteppt
         yield return new(160, new ItemStack(BlockIds.StrawBag, 1), [ItemIds.DryGrass, ItemIds.FlaxFibers]) { Shape = "#/#", Amounts = [6, 2] };
-        yield return new(161, new ItemStack(BlockIds.FurBag, 1), [ItemIds.Hide, ItemIds.Linen]) { Shape = "#/#", Amounts = [3, 2] };
-        yield return new(162, new ItemStack(BlockIds.DownBag, 1), [ItemIds.Feather, ItemIds.Linen, ItemIds.Hide]) { Shape = "#/#/#", Amounts = [8, 3, 1] };
-        // Schlafen, Teil 2: feste Betten, ein einfaches mit Stroh und eines mit Federn; wer darin schläft, steht nach dem Tod wieder dort auf
-        yield return new(163, new ItemStack(BlockIds.StrawBed, 1), [AnyPlanks, ItemIds.DryGrass]) { Shape = "#/#", Amounts = [4, 4] };
-        yield return new(164, new ItemStack(BlockIds.FeatherBed, 1), [AnyPlanks, ItemIds.Feather, ItemIds.Linen]) { Shape = "#/#/#", Amounts = [6, 8, 3] };
+        yield return new(161, new ItemStack(BlockIds.FurBag, 1), [ItemIds.Hide, ItemIds.Linen]) { Shape = "#/#", Amounts = [6, 2] };
+        yield return new(162, new ItemStack(BlockIds.DownBag, 1), [ItemIds.Feather, ItemIds.Linen, ItemIds.Hide]) { Shape = "#/#/#", Amounts = [8, 3, 2] };
+        // Schlafen, Teil 2: feste Betten, eines mit Stroh auf Ästen, schon in der Steinzeit (Vintage Story: 24 Trockengras als drei Ballen), und eines
+        // mit Federn auf Brettern; wer darin schläft, steht nach dem Tod wieder dort auf
+        yield return Wide(163, BlockIds.StrawBed, 1, "###/###", (ItemIds.DryGrass, 8), (ItemIds.DryGrass, 8), (ItemIds.DryGrass, 8), (stick, 2), (stick, 2), (stick, 2));
+        yield return new(164, new ItemStack(BlockIds.FeatherBed, 1), [AnyBoard, ItemIds.Feather, ItemIds.Linen]) { Shape = "#/#/#", Amounts = [6, 8, 3] };
         // Jagd: die Pfeile (Spitze, Schaft, Feder); Rezept 165 (einfacher Bogen aus Stöcken) entfällt, er hat jetzt einen Weg (Bowyer)
         yield return new(166, new ItemStack(ItemIds.FlintArrow, 1), [ItemIds.FlintArrowhead, ItemIds.Stick, ItemIds.Feather]) { Shape = "#/#/#" };
         yield return new(167, new ItemStack(ItemIds.StoneArrow, 1), [ItemIds.StoneArrowhead, ItemIds.Stick, ItemIds.Feather]) { Shape = "#/#/#" };
@@ -629,36 +634,40 @@ public static class Recipes
         foreach (var r in StoneAgeMaterials.AddedRecipes()) yield return r;
         // Vintage-Treue 4: Leinen aus Zwirn (Vintage Story am Webstuhl), Segel wie in Vintage Story (Balken = Bretter)
         yield return R(107, ItemIds.Linen, 1, N(ItemIds.Cordage, 4)); // 107–111 waren 68–72, doppelt mit Trockenmauer und Rüstung
-        // (Vintage Story je Satz aus 4 Segeln: 4 Balken, 6 Stöcke, 4 Leinen; große: 8 Balken, 12 Bretter, 8 Leinen)
-        yield return R(108, ItemIds.Sail, 2, N(planks, 2), N(stick, 3), N(ItemIds.Linen, 2));
-        yield return R(109, ItemIds.LargeSail, 1, N(planks, 5), N(ItemIds.Linen, 2));
-        yield return R(110, BlockIds.WindmillLarge, 1, N(fePlate, 4), N(planks, 4), N(fe, 1));
+        // (Vintage Story je Satz aus 4 Segeln: 4 Balken, 6 Stöcke, 4 Leinen; große: 8 Balken, 12 Bretter, 8 Leinen; ein Balken zählt wie 4 Bretter)
+        yield return Wide(108, ItemIds.Sail, 2, "#_#/###/#_#", (boards, 2), (ItemIds.Linen, 1), (stick, 1), (stick, 1), (stick, 1), (boards, 6), (ItemIds.Linen, 1));
+        yield return Wide(109, ItemIds.LargeSail, 1, "##/##", (boards, 5), (ItemIds.Linen, 1), (boards, 6), (ItemIds.Linen, 1));
+        // großer Rotor aus Metall (Vintage Story: 4 Stangen, 4 Bänder, 4 Balken)
+        yield return Wide(110, BlockIds.WindmillLarge, 1, "###/###/###", (fePlate, 1), (boards, 4), (fePlate, 1), (boards, 4), (fe, 1), (boards, 4), (fePlate, 1), (boards, 4), (fePlate, 1));
         // Vintage-Treue 5, Vintage Story: Winkelgetriebe aus 2 Stöcken, Stamm und Fett (ohne Harz)
         yield return R(111, BlockIds.AngledGear, 1, N(stick, 2), N(BlockIds.Log, 1), N(ItemIds.Tallow, 1));
-        // Vintage-Treue 6, Teil 2 (Vintage Story mit Harz, Hammer, Meißel und Säge; großes Zahnrad aus 4 Teilstücken, 24 Brettern, Achse)
-        yield return R(112, BlockIds.LargeGear, 1, N(planks, 8), N(BlockIds.Axle, 1));
+        // Vintage-Treue 6, Teil 2 (Vintage Story mit Harz, Hammer, Meißel und Säge; großes Zahnrad aus 4 Teilstücken, zusammen 44 Bretter, und einer Achse)
+        yield return Wide(112, BlockIds.LargeGear, 1, "###/###/###", (boards, 6), (boards, 5), (boards, 6), (boards, 5), (axle, 1), (boards, 5), (boards, 6), (boards, 5), (boards, 6));
         yield return R(113, BlockIds.Brake, 1, N(BlockIds.Log, 1), N(BlockIds.Axle, 1), N(ItemIds.Tallow, 2));
-        yield return R(114, BlockIds.Transmission, 1, N(BlockIds.AngledGear, 2), N(planks, 4), N(ItemIds.Tallow, 1));
-        yield return R(115, BlockIds.Clutch, 1, N(planks, 4), N(BlockIds.Log, 1), N(stick, 2), N(ItemIds.Tallow, 2));
+        yield return Wide(114, BlockIds.Transmission, 1, "###/#_#/###", (boards, 2), (ItemIds.Tallow, 1), (boards, 2), (BlockIds.AngledGear, 1), (BlockIds.AngledGear, 1), (boards, 1), (boards, 2), (boards, 1));
+        yield return Wide(115, BlockIds.Clutch, 1, "###/###/###", (boards, 2), (stick, 1), (boards, 2), (ItemIds.Tallow, 1), (AnyLog, 1), (ItemIds.Tallow, 1), (boards, 2), (stick, 1), (boards, 2));
         // Alles bewegt sich, Teil 3 (eigene Erfindung): Verteilergetriebe aus drei Winkelgetrieben im Bretterrahmen
-        yield return R(128, BlockIds.Distributor, 1, N(BlockIds.AngledGear, 3), N(planks, 4), N(ItemIds.Tallow, 2));
+        yield return Wide(128, BlockIds.Distributor, 1, "###/###/###", (boards, 2), (BlockIds.AngledGear, 1), (boards, 2), (ItemIds.Tallow, 1), (BlockIds.AngledGear, 1), (ItemIds.Tallow, 1), (boards, 2), (BlockIds.AngledGear, 1), (boards, 2));
         // Rezept 116 (Mörtel aus Kalk) seit Vintage-Treue 7, Teil 4b entfallen: Mörtel kommt aus dem Fass
         // Vintage-Treue 6, Teil 3: Feuerton wie in Vintage Story (8 Ton und 1 gemahlener gebrannter Feuerstein geben 8)
         yield return R(117, ItemIds.FireClay, 8, N(ItemIds.ClayBall, 8), N(ItemIds.FlintPowder, 1));
         // Vintage-Treue 6, Teil 4: Kleidung aus Rohfell und Leinen, mit Zwirn genäht (gegerbtes Leder gibt es nur für die Lederteile der Rüstung)
-        yield return R(118, ItemIds.FurHat, 1, N(ItemIds.Hide, 1), N(ItemIds.Cordage, 1));
-        yield return R(119, ItemIds.FurCoat, 1, N(ItemIds.Hide, 4), N(ItemIds.Cordage, 2));
-        yield return R(120, ItemIds.FurLeggings, 1, N(ItemIds.Hide, 3), N(ItemIds.Cordage, 1));
-        yield return R(121, ItemIds.FurBoots, 1, N(ItemIds.Hide, 2), N(ItemIds.Cordage, 1));
+        // Fell schneidet man mit dem Messer zu (Vintage Story ebenso); Leinen reißt man. Mengen wie dort bei kleinen Fellen: Mantel und Hose 8, Stiefel 4
+        yield return Fur(118, ItemIds.FurHat, 1, 2);
+        yield return new(119, new ItemStack(ItemIds.FurCoat, 1), [ItemIds.Hide, ItemIds.Hide, ItemIds.Hide, ItemIds.Cordage, ItemIds.Hide], ToolKind.Knife)
+            { Shape = "##T/###", Amounts = [2, 2, 2, 2, 2] };
+        yield return new(120, new ItemStack(ItemIds.FurLeggings, 1), [ItemIds.Hide, ItemIds.Hide, ItemIds.Hide, ItemIds.Hide, ItemIds.Cordage, ItemIds.Cordage], ToolKind.Knife)
+            { Shape = "#T#/#_#/#_#", Amounts = [2, 2, 2, 2, 1, 1] };
+        yield return Fur(121, ItemIds.FurBoots, 4, 1);
         yield return R(122, ItemIds.LinenShirt, 1, N(ItemIds.Linen, 4), N(ItemIds.Cordage, 1));
         // Graskleidung nur aus Trockengras (Messer), also lange vor dem Flachs: je Feld zwei, die Form ist der Schnitt
-        yield return Woven(780, ItemIds.StrawHat, "_#_/###");
-        yield return Woven(781, ItemIds.GrassCape, "#_#/###/###");
-        yield return Woven(782, ItemIds.GrassSkirt, "###/#_#");
+        yield return Woven(780, ItemIds.StrawHat, "_#_/#_#");
+        yield return Woven(781, ItemIds.GrassCape, "#_#/###/_#_");
+        yield return Woven(782, ItemIds.GrassSkirt, "_#_/###");
         yield return Woven(783, ItemIds.GrassSandals, "#_#");
         yield return R(784, ItemIds.LinenHood, 1, N(ItemIds.Linen, 2), N(ItemIds.Cordage, 1));
-        yield return R(785, ItemIds.FurVest, 1, N(ItemIds.Hide, 3), N(ItemIds.Cordage, 2));
-        yield return R(786, ItemIds.LinenTrousers, 1, N(ItemIds.Linen, 3), N(ItemIds.Cordage, 1));
+        yield return Fur(785, ItemIds.FurVest, 5, 2); // Vintage Story: 2 kleine Felle und 3 Leder
+        yield return Wide(786, ItemIds.LinenTrousers, 1, "###", (ItemIds.Linen, 2), (ItemIds.Cordage, 1), (ItemIds.Linen, 2)); // zwei Beine, dazwischen die Schnur; das Hemd kostet dasselbe
         yield return R(787, ItemIds.LinenShoes, 1, N(ItemIds.Linen, 2), N(ItemIds.Cordage, 2));
     }
 
@@ -697,14 +706,14 @@ public static class Recipes
         toolSlot = -1;
         take = new int[grid.Length];
         var filled = new List<(int Slot, ushort Id)>();
-        var tool = new ToolKind?[grid.Length];
         for (int i = 0; i < grid.Length; i++)
         {
             if (!grid[i].IsEmpty) filled.Add((i, grid[i].Id));
-            tool[i] = ItemRegistry.Tool(grid[i])?.Kind;
         }
         if (filled.Count == 0) return null;
         if (Wrapping.Match(grid, take) is { } wrap) return wrap; // Wachstuch: das Ergebnis hängt vom Inhalt ab
+        foreach (var s in grid)
+            if (Larder.IsSeaWater(s)) return null; // Meerwasser ist für den Teig zu salzig
         foreach (var r in ShapedFirst)
         {
             int tools = r.Tool == ToolKind.None ? 0 : 1;
@@ -718,10 +727,10 @@ public static class Recipes
             var rest = filled;
             if (tools == 1)
             {
-                var t = filled.FirstOrDefault(f => tool[f.Slot] == r.Tool && !r.Inputs.Contains(f.Id), (Slot: -1, Id: (ushort)0));
-                if (t.Slot < 0) continue;
-                slot = t.Slot;
-                rest = filled.Where(f => f.Slot != t.Slot).ToList();
+                foreach (var f in filled)
+                    if (slot < 0 && Serves(grid[f.Slot], r.Tool) && !r.Inputs.Contains(f.Id)) slot = f.Slot;
+                if (slot < 0) continue;
+                rest = filled.Where(f => f.Slot != slot).ToList();
             }
             if (rest.Select(f => Canonical(f.Id)).OrderBy(i => i).SequenceEqual(r.Inputs.OrderBy(i => i)))
             {
@@ -733,22 +742,8 @@ public static class Recipes
         return null;
     }
 
-    /// <summary>
-    /// Vintage-Treue 8, Teil 1: Bretter aus Stämmen sind Bretter der Holzart des ersten Stamms im Raster (gemischte Stämme gehen wie seit
-    /// Vintage-Treue 6, vorläufig; in Vintage Story sägt man je Stamm). Ein Stamm ohne Bretter (Mittelmeerzypresse) gibt keine.
-    /// </summary>
-    private static Recipe? OfWood(Recipe r, ReadOnlySpan<ItemStack> grid)
-    {
-        if (Bowyer.OfParts(r, grid) is { } bow) return bow; // Bogenholz und einfacher Bogen behalten ihre Holzart
-        if (r.Output.Id != BlockIds.Planks || !r.Inputs.Contains(AnyLog)) return HiveItems.OfHive(FishItems.OfFish(r, grid), grid); // Filets nach der Größe des Fischs, Beuten nach dem Holz
-        foreach (var s in grid)
-        {
-            if (s.IsEmpty || !Trees.IsAnyLog(s.Id)) continue;
-            ushort planks = Trees.PlanksOf(s.Id);
-            return planks == 0 ? null : r with { Output = new ItemStack(planks, r.Output.Count) };
-        }
-        return r;
-    }
+    /// <summary>Bogenholz, der einfache Bogen und Beuten behalten die Holzart dessen, was im Raster liegt.</summary>
+    private static Recipe? OfWood(Recipe r, ReadOnlySpan<ItemStack> grid) => Bowyer.OfParts(r, grid) ?? HiveItems.OfHive(r, grid);
 
     /// <summary>
     /// Passt das Raster zur Form des Rezepts? Die Form darf verschoben liegen und (wie in Vintage Story) gespiegelt sein.
@@ -775,7 +770,7 @@ public static class Recipes
                     if (i < r.Inputs.Length) take[slot] = r.Amount(i);
                     if (s.IsEmpty) ok = false;
                     else if (i < r.Inputs.Length) ok = r.Takes(i, s.Id) && s.Count >= r.Amount(i);
-                    else ok = ItemRegistry.Tool(s)?.Kind == r.Tool;
+                    else ok = Serves(s, r.Tool);
                 }
                 for (int g = 0; g < grid.Length && ok; g++)
                     if (!used[g] && !grid[g].IsEmpty) ok = false;
@@ -806,10 +801,10 @@ public static class Recipes
     /// <summary>Platzhalter „beliebiger Stamm“: der Eichenstamm steht für alle Arten (Vintage-Treue 6, Teil 4; Vintage Story: „log-*“).</summary>
     public const ushort AnyLog = BlockIds.Log;
 
-    private static ushort[] Logs => [.. Trees.All.Select(t => t.Log)];
+    private static ushort[] Logs => [.. Trees.All.Select(t => t.Log), .. LaidLogs.PeeledItems];
 
     /// <summary>Ohne Form zählt jeder Stamm als <see cref="AnyLog"/> (Erdsorten brauchen eine Form).</summary>
-    private static ushort Canonical(ushort id) => Trees.IsLog(id) ? AnyLog : Trees.IsPlanks(id) ? AnyPlanks : id == ItemIds.CastIronGear ? AnyGear
+    private static ushort Canonical(ushort id) => Trees.IsLog(id) || LaidLogs.IsPeeled(id) ? AnyLog : Trees.IsPlanks(id) ? AnyPlanks : Boards.Is(id) ? AnyBoard : Nails.Is(id) ? AnyNails : id == ItemIds.CastIronGear ? AnyGear
         : id == ItemIds.RedClayBall ? AnyClay : Ores.MainChunk(id);
 
     /// <summary>Vintage-Treue 8, Teil 5: Platzhalter „Ton“, der blaue Tonklumpen steht auch für den roten.</summary>
@@ -818,11 +813,20 @@ public static class Recipes
     /// <summary>Vintage-Treue 8, Teil 1: Platzhalter „beliebige Bretter“, die Eichenbretter stehen für alle Holzarten.</summary>
     public const ushort AnyPlanks = BlockIds.Planks;
 
+    /// <summary>Platzhalter „beliebiges Brett“: das Eichenbrett steht für alle Holzarten (<see cref="Boards"/>).</summary>
+    public const ushort AnyBoard = ItemIds.Board0;
+
+    /// <summary>Platzhalter „Nägel und Bänder“: der Satz aus Kupfer steht für jedes Metall (<see cref="Nails"/>).</summary>
+    public const ushort AnyNails = ItemIds.Nails0;
+
     /// <summary>Hochofen-Weg B, Teil 3: Das hölzerne Zahnrad steht für jedes Zahnrad, auch das gegossene aus Gusseisen.</summary>
     public const ushort AnyGear = ItemIds.Gear;
 
+    /// <summary>Die Zutaten des ersten Rezepts als Text, für Hilfetexte: Mengen stehen so nur an einer Stelle.</summary>
+    public static string CostOf(ushort output) => All_.First(r => r.Output.Id == output).InputText;
+
     /// <summary>Steht die Zutat für eine Auswahl?</summary>
-    public static bool IsGroup(ushort want) => want == AnySoil || want == PoorSoil || want == AnyLog || want == AnyGear || want == AnyPlanks || want == AnyClay || Ores.IsSharedChunk(want) || Bowyer.IsGroup(want);
+    public static bool IsGroup(ushort want) => want == AnySoil || want == PoorSoil || want == AnyLog || want == AnyGear || want == AnyPlanks || want == AnyBoard || want == AnyClay || want == AnyNails || Ores.IsSharedChunk(want) || Bowyer.IsGroup(want);
 
     /// <summary>Passt der Gegenstand zur Zutat?</summary>
     public static bool Accepts(ushort want, ushort have) =>
@@ -832,6 +836,8 @@ public static class Recipes
         || want == AnyLog && Logs.Contains(have)
         || want == AnyGear && have == ItemIds.CastIronGear
         || want == AnyPlanks && Trees.IsPlanks(have)
+        || want == AnyBoard && Boards.Is(have)
+        || want == AnyNails && Nails.Is(have)
         || want == AnyClay && have == ItemIds.RedClayBall
         || Bowyer.Accepts(want, have)
         || Ores.IsSharedChunk(want) && Ores.MainChunk(want) == Ores.MainChunk(have); // jedes Erz desselben Metalls
@@ -842,13 +848,15 @@ public static class Recipes
         : want == AnyLog ? Logs
         : want == AnyGear ? [ItemIds.Gear, ItemIds.CastIronGear]
         : want == AnyPlanks ? Trees.AllPlanks
+        : want == AnyBoard ? Boards.All
+        : want == AnyNails ? Nails.All
         : want == AnyClay ? [ItemIds.ClayBall, ItemIds.RedClayBall]
         : Ores.IsSharedChunk(want) ? Ores.ChunksLike(want)
         : Bowyer.IsGroup(want) ? [want, Bowyer.Other(want)]
         : IsGroup(want) ? Enumerable.Range(0, Soil.Tiers).Select(Soil.Dirt).Where(d => Accepts(want, d)) : [want];
 
     public static string IngredientName(ushort want) =>
-        want == AnySoil ? "Erde (beliebig)" : want == PoorSoil ? "Erde (karg oder mittel)" : want == AnyLog ? "Stamm (beliebig)" : want == AnyGear ? "Zahnrad (Holz oder Gusseisen)" : want == AnyPlanks ? "Bretter (beliebig)" : want == AnyClay ? "Ton (blau oder rot)" : Ores.IsSharedChunk(want) ? $"{Ores.ChunkWord(want)} (beliebig)" : Bowyer.IsGroup(want) ? Bowyer.GroupName(want) : ItemRegistry.Get(want).Name;
+        want == AnySoil ? "Erde (beliebig)" : want == PoorSoil ? "Erde (karg oder mittel)" : want == AnyLog ? "Stamm (beliebig)" : want == AnyGear ? "Zahnrad (Holz oder Gusseisen)" : want == AnyPlanks ? "Bretterblock (beliebig)" : want == AnyBoard ? "Brett (beliebig)" : want == AnyNails ? "Nägel und Bänder (beliebig)" : want == AnyClay ? "Ton (blau oder rot)" : Ores.IsSharedChunk(want) ? $"{Ores.ChunkWord(want)} (beliebig)" : Bowyer.IsGroup(want) ? Bowyer.GroupName(want) : ItemRegistry.Get(want).Name;
 
     /// <summary>Wie viel von der Zutat im Inventar liegt (alle passenden Sorten).</summary>
     public static int CountFor(Inventory inv, ushort want, bool exact = false) => Variants(want, exact).Sum(inv.CountOf);
@@ -881,13 +889,19 @@ public static class Recipes
         ToolKind.GeoHammer => "Geologenhammer",
         ToolKind.Rammer => "Holzstampfer",
         ToolKind.BenchTool => "Bankwerkzeug",
+        ToolKind.Saw => "Säge",
         ToolKind.Shovel => "Schaufel",
         ToolKind.Chisel => "Meißel",
         _ => k.ToString(),
     };
 
+    /// <summary>Taugt dieses Stück als das Werkzeug des Rezepts? Sägen können auch Kurbelsäge und Kettensäge (<see cref="Boards.IsSaw(ToolInfo)"/>).</summary>
+    public static bool Serves(ItemStack s, ToolKind kind) => Serves(ItemRegistry.Tool(s), kind);
+
+    public static bool Serves(ToolInfo? tool, ToolKind kind) => tool is not null && (tool.Kind == kind || kind == ToolKind.Saw && Boards.IsSaw(tool));
+
     /// <summary>Hat das Inventar alle Zutaten (und das Werkzeug)?</summary>
     public static bool CanMake(Recipe r, Inventory inv) =>
         r.Inputs.Select((id, i) => (id, n: r.Amount(i))).GroupBy(x => x.id).All(g => CountFor(inv, g.Key, r.Exact) >= g.Sum(x => x.n))
-        && (r.Tool == ToolKind.None || inv.Snapshot().Any(s => ItemRegistry.Tool(s)?.Kind == r.Tool));
+        && (r.Tool == ToolKind.None || inv.Snapshot().Any(s => Serves(s, r.Tool)));
 }

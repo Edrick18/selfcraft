@@ -33,7 +33,7 @@ public sealed partial class GameServer
         }
 
         // Wasserrad: mit Brettern zum großen Rad ausbauen (Vintage Story: in Stufen um das kleine Rad herum)
-        if (!Trees.IsPlanks(held.Id)) return false; // Bretter jeder Holzart (Vintage-Treue 8, Teil 1)
+        if (!Boards.Is(held.Id)) return false; // Bretter jeder Holzart (Vintage-Treue 8, Teil 1)
         int stage = st.Kind == RotorKind.WaterSmall ? 1 : st.Level + 1;
         if (stage > Rotors.LargeWheelStages) return Reply(s, "Das große Wasserrad ist fertig.");
         int planks = Rotors.StagePlanks[stage - 1];
@@ -85,7 +85,7 @@ public sealed partial class GameServer
         foreach (var d in SailDrops(st)) yield return d;
         if (st.Kind != RotorKind.WaterLarge) yield break;
         int planks = Rotors.StagePlanks.Take(st.Level).Sum();
-        if (planks > 0) yield return new ItemStack(BlockIds.Planks, (int)System.Math.Round(planks * 0.8));
+        for (int back = (int)System.Math.Round(planks * 0.8); back > 0; back -= ItemStack.MaxStack) yield return new ItemStack(ItemIds.Board0, System.Math.Min(back, ItemStack.MaxStack));
     }
 
     /// <summary>Anzeige im Fenster eines Rads oder Rotors.</summary>

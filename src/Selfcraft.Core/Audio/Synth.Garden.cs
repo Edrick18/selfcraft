@@ -7,16 +7,16 @@ public static partial class Synth
 {
     internal static SoundInfo GardenInfo(Sound s) => s switch
     {
-        Sound.HoeTill => new(4, 0.45f, 20),
-        Sound.Strew => new(4, 0.32f, 12),
-        Sound.Pluck => new(5, 0.34f, 12),
-        Sound.Reap => new(4, 0.45f, 18),
-        Sound.MilkPail => new(4, 0.36f, 14),
-        Sound.Carve => new(3, 0.4f, 14),
-        Sound.BucketFill => new(3, 0.45f, 16),
-        Sound.Quench => new(4, 0.55f, 26),
-        Sound.MetalPour => new(3, 0.5f, 18),
-        _ => new(3, 0.36f, 14), // PanSwirl
+        Sound.HoeTill => new(4, 20),
+        Sound.Strew => new(4, 12),
+        Sound.Pluck => new(5, 12),
+        Sound.Reap => new(4, 18),
+        Sound.MilkPail => new(4, 14),
+        Sound.Carve => new(3, 14),
+        Sound.BucketFill => new(3, 16),
+        Sound.Quench => new(4, 26),
+        Sound.MetalPour => new(3, 18),
+        _ => new(3, 14), // PanSwirl
     };
 
     private static float[]? Garden(Sound sound, Random rng)

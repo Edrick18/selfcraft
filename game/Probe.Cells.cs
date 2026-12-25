@@ -176,7 +176,7 @@ public partial class Probe
         await Seconds(1);
         s.Client.Craft(CraftAction.Order, Cells.Drive, 3);
         s.Client.Craft(CraftAction.Order, ItemIds.HandTerminal, 2);
-        s.Client.Craft(CraftAction.Keep, ItemIds.BoneMeal, 48);
+        s.Client.Craft(CraftAction.Keep, ItemIds.WaxSheet, 48);
         s.InventoryScreen.SelectCraft(BlockIds.StoragePipe, 8);
         await Expect(() => s.InventoryScreen.CraftingForProbe is { Crafts: true, Orders: >= 3 }, 4, "Aufträge fehlen in der Liste");
         await Expect(() => s.Client.Crafting is { Asked: BlockIds.StoragePipe, Most: > 0 }, 4, "Antwort, wie viele gehen");

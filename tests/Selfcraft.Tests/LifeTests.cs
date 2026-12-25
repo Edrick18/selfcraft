@@ -69,10 +69,9 @@ public static class LifeTests
         Assert.True(mixed.Count >= 5 && mixed.ContainsKey(TreeKind.Oak) && mixed.ContainsKey(TreeKind.MedCypress),
             $"gemäßigt gemischt ({string.Join(", ", mixed)})");
 
-        // Stämme jeder Art zählen in Rezepten als Stamm, auch gemischt
-        var planks = Recipes.Match([new ItemStack(BlockIds.BirchLog, 1), new ItemStack(BlockIds.PineLog, 1), .. Enumerable.Repeat(ItemStack.Empty, 7)]);
-        Assert.True(planks?.Output.Id == BlockIds.BirchPlanks, "Bretter aus Birken- und Kiefernstamm (seit Vintage-Treue 8 Birkenbretter)");
-        Assert.True(Mechanics.RecipeFor(ContainerKind.Sawmill, BlockIds.PineLog)?.Output == BlockIds.PinePlanks, "Sägewerk sägt Kiefer zu Kiefernbrettern");
+        // Bretter sägt man am liegenden Stamm (LogWorkTests) oder im Sägewerk, nicht im Raster
+        Assert.True(Recipes.Match([new ItemStack(BlockIds.BirchLog, 1), new ItemStack(BlockIds.PineLog, 1), .. Enumerable.Repeat(ItemStack.Empty, 7)]) is null, "aus zwei Stämmen wird im Raster nichts");
+        Assert.True(Mechanics.RecipeFor(ContainerKind.Sawmill, BlockIds.PineLog)?.Output == Boards.OfPlanks(BlockIds.PinePlanks), "Sägewerk sägt Kiefer zu Kiefernbrettern");
         Assert.True(FireRules.FuelSeconds(BlockIds.BirchLog) == FireRules.FuelSeconds(BlockIds.Log), "Birke brennt wie Eiche");
         Assert.Equal(BlockIds.BirchLogPlaced, Trees.Placed(BlockIds.BirchLog), "gesetzte Birke gehört zu keinem Baum");
 

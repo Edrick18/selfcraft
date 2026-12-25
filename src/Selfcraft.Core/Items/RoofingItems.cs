@@ -24,19 +24,22 @@ public static class RoofingItems
     public const int TilesFormed = 8, TilesPerPit = 32;
 
     /// <summary>
-    /// Was auf ein Dach kommt und was es trägt: drei Felder Deckung (je <c>Cover</c> Stück), drei Felder Holz darunter; das gibt
-    /// <c>Made</c> Schrägen oder Firste (vorläufig).
+    /// Was auf ein Dach kommt und was es trägt: drei Felder Deckung (je <c>Count</c> Stück), drei Felder Holz darunter (je <c>Wood</c> Stück); das gibt
+    /// <c>Made</c> Schrägen oder Firste. Ziegel und Kupfer nach Vintage Story, das Strohdach hat eigene Mengen (<see cref="ThatchSlope"/>).
     /// </summary>
-    public static readonly (RoofKind Kind, ushort Cover, int Count, ushort Frame, int Made)[] Prices =
+    public static readonly (RoofKind Kind, ushort Cover, int Count, ushort Frame, int Wood, int Made)[] Prices =
     [
-        (RoofKind.Thatch, ItemIds.DryGrass, 2, ItemIds.Stick, 4),
-        (RoofKind.Shingle, ItemIds.WoodShingle, 4, ItemIds.Stick, 4),
-        (RoofKind.Tile, ItemIds.RoofTile, 2, Items.Recipes.AnyPlanks, 8),
-        (RoofKind.Slate, ItemIds.SlatePlate, 4, Items.Recipes.AnyPlanks, 4),
-        (RoofKind.Copper, ItemIds.CopperPlate, 1, Items.Recipes.AnyPlanks, 8),
-        (RoofKind.Sheet, ItemIds.SteelPlate, 1, Items.Recipes.AnyPlanks, 8),
-        (RoofKind.Earth, Earthen.Packed, 1, ItemIds.Stick, 6),
+        (RoofKind.Thatch, ItemIds.DryGrass, ThatchSlope / 4, ItemIds.Stick, 1, 4),
+        (RoofKind.Shingle, ItemIds.WoodShingle, 4, ItemIds.Stick, 1, 4),
+        (RoofKind.Tile, ItemIds.RoofTile, 4, Items.Recipes.AnyBoard, 2, 8),
+        (RoofKind.Slate, ItemIds.SlatePlate, 4, Items.Recipes.AnyBoard, 1, 4),
+        (RoofKind.Copper, ItemIds.CopperPlate, 1, Items.Recipes.AnyBoard, 1, 4),
+        (RoofKind.Sheet, ItemIds.SteelPlate, 1, Items.Recipes.AnyBoard, 1, 4),
+        (RoofKind.Earth, Earthen.Packed, 1, ItemIds.Stick, 1, 6),
     ];
+
+    /// <summary>Strohdach: so viel Trockengras liegt auf vier Schrägen, so viel auf vier Firsten (wie in Vintage Story), jeweils in vier Feldern.</summary>
+    public const int ThatchSlope = 16, ThatchRidge = 24;
 
     public static IEnumerable<ItemDef> Defs() =>
     [
@@ -53,12 +56,20 @@ public static class RoofingItems
         yield return new(SlateRecipe, new ItemStack(ItemIds.SlatePlate, PlatesPerSlate), [BlockIds.Slate], ToolKind.Chisel) { Shape = "T/#" };
         for (int i = 0; i < Prices.Length; i++)
         {
-            var (kind, cover, n, frame, made) = Prices[i];
+            var (kind, cover, n, frame, wood, made) = Prices[i];
+            if (kind == RoofKind.Thatch) // dick gedeckt: vier Felder Gras über drei Stangen
+            {
+                yield return new(RoofRecipes + 2 * i, new ItemStack(Roofs.Slope(kind), made), [cover, cover, cover, cover, frame, frame, frame])
+                    { Shape = "_##/###/##_", Amounts = [n, n, n, n, wood, wood, wood] };
+                yield return new(RoofRecipes + 1 + 2 * i, new ItemStack(Roofs.Ridge(kind), made), [cover, cover, cover, cover, frame, frame, frame])
+                    { Shape = "_#_/###/###", Amounts = [ThatchRidge / 4, ThatchRidge / 4, ThatchRidge / 4, ThatchRidge / 4, wood, wood, wood] };
+                continue;
+            }
             // Die Deckung liegt im Raster wie auf dem Dach: schräg hinauf über dem Holz, beim First von beiden Seiten
             yield return new(RoofRecipes + 2 * i, new ItemStack(Roofs.Slope(kind), made), [cover, cover, frame, cover, frame, frame])
-                { Shape = "__#/_##/###", Amounts = [n, n, 1, n, 1, 1] };
+                { Shape = "__#/_##/###", Amounts = [n, n, wood, n, wood, wood] };
             yield return new(RoofRecipes + 1 + 2 * i, new ItemStack(Roofs.Ridge(kind), made), [cover, cover, frame, cover, frame, frame])
-                { Shape = "_#_/###/#_#", Amounts = [n, n, 1, n, 1, 1] };
+                { Shape = "_#_/###/#_#", Amounts = [n, n, wood, n, wood, wood] };
         }
     }
 

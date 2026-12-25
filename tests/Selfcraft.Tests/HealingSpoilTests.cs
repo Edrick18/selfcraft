@@ -63,8 +63,8 @@ public static class HealingSpoilTests
         Assert.Equal(3.0, Farming.ShelfLifeDays(ItemIds.HerbTeaPot), "der Topf mit Tee hält so lange wie der Becher");
         Assert.Equal(30.0, Farming.ShelfLifeDays(ItemIds.WoundSalve), "Wundsalbe: 30 Tage");
         Assert.Equal(9.0, Farming.ShelfLifeDays(ItemIds.HerbYarrow), "Kräuter: neun Tage insgesamt");
-        // die Eintöpfe bleiben, wie sie waren
-        Assert.True(Cooking.ShelfLifeDays(MealKind.MeatStew) == 6 && Cooking.ShelfLifeDays(MealKind.Porridge) == 4, "Eintöpfe wie zuvor");
+        // Mahlzeiten wie in Vintage Story, frisch und am Verderben zusammen
+        Assert.True(Cooking.ShelfLifeDays(MealKind.MeatStew) == 7.5 && Cooking.ShelfLifeDays(MealKind.Porridge) == 5 && Cooking.ShelfLifeDays(MealKind.ScrambledEggs) == 5.5, "Eintopf 7,5 Tage, Brei 5, Rührei 5,5");
     }
 
     [Test]

@@ -35,7 +35,7 @@ public static partial class Models
         Cage(list, 5.2f, y + 1, cz - 2.8f, 10.8f, y + 7, cz + 2.8f, metal);
         Slab(list, 5, y + 7, cz - 3, 11, y + 8, cz + 3, metal);
         Slab(list, 6.5f, y + 8, cz - 1.5f, 9.5f, y + 9, cz + 1.5f, metal);
-        Candle(list, 8, y + 1, cz, 4);
+        Candle(list, 8, y + 1, cz, 2.6f); // niedrig, sonst steckt die Flamme im Deckel
     }
 
     /// <summary>Grubenlampe: Ölbehälter, enges Schutzgitter, Kamin; der Docht kommt aus dem Behälter.</summary>
@@ -296,9 +296,9 @@ public static partial class Models
             "candelabrum" => [Spot(3.1f, 13.2f, 8), Spot(8, 14.4f, 8), Spot(12.9f, 13.2f, 8)],
             "iron_lantern" => mount switch
             {
-                Mount.Floor => [Spot(8, 5.7f, 8)],
-                Mount.Wall => [Spot(8, 8.7f, 5)],
-                _ => [Spot(8, 9.7f, 8)],
+                Mount.Floor => [Spot(8, 4.3f, 8)],
+                Mount.Wall => [Spot(8, 7.3f, 5)],
+                _ => [Spot(8, 8.3f, 8)],
             },
             "chandelier" => [.. ChandelierCandles.Select(c => Spot(c.X, 11.7f, c.Z))],
             "reflector_lamp" => [Spot(8, 8.9f, 5.8f, 2.2f, 4)],

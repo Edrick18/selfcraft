@@ -46,9 +46,9 @@ public static class IceItems
         static Recipe R(int id, ushort output, int count, string shape, params (ushort Item, int Count)[] parts) =>
             new(id, new ItemStack(output, count), [.. parts.Select(p => p.Item)]) { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
-        const ushort planks = Items.Recipes.AnyPlanks, straw = ItemIds.DryGrass; // 2800 war der Eisbottich, die Nummer bleibt frei
-        yield return R(2801, BlockIds.IceChest, 1, "###/###/###", (planks, 1), (planks, 1), (planks, 1), (planks, 1), (straw, 4), (planks, 1), (planks, 1), (planks, 1), (planks, 1)); // die Truhe, mit Trockengras ausgestopft
-        yield return R(2802, BlockIds.IceCabinet, 1, "###/###/###", (planks, 2), (ItemIds.IronPlate, 1), (planks, 2), (planks, 2), (straw, 6), (planks, 2), (planks, 2), (ItemIds.IronPlate, 1), (planks, 2));
+        const ushort boards = Items.Recipes.AnyBoard, straw = ItemIds.DryGrass; // 2800 war der Eisbottich, die Nummer bleibt frei
+        yield return R(2801, BlockIds.IceChest, 1, "###/###/###", (boards, 1), (boards, 1), (boards, 1), (boards, 1), (straw, 4), (boards, 1), (boards, 1), (boards, 1), (boards, 1)); // die Truhe, mit Trockengras ausgestopft
+        yield return R(2802, BlockIds.IceCabinet, 1, "###/###/###", (boards, 2), (ItemIds.IronPlate, 1), (boards, 2), (boards, 2), (straw, 6), (boards, 2), (boards, 2), (ItemIds.IronPlate, 1), (boards, 2));
     }
 
     /// <summary>Wozu man es braucht (<see cref="ItemCatalog.OtherUses"/>), null für alles andere.</summary>

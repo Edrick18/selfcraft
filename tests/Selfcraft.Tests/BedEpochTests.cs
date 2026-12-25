@@ -59,7 +59,7 @@ public static class BedEpochTests
         foreach (var spot in New)
         {
             var r = Recipes.All.Single(x => x.Output.Id == spot.First);
-            Assert.True(r.Output.Count == 1 && r.Inputs.All(i => i == Recipes.AnyPlanks || i == Recipes.AnyGear || ItemRegistry.Exists(i)) && r.Cells.Length == r.Inputs.Length, $"{spot.Name}: Rezept");
+            Assert.True(r.Output.Count == 1 && r.Inputs.All(i => i == Recipes.AnyBoard || i == Recipes.AnyGear || ItemRegistry.Exists(i)) && r.Cells.Length == r.Inputs.Length, $"{spot.Name}: Rezept");
         }
 
         foreach (var spot in Sleeping.Spots.Where(x => x.Epoch > 0))

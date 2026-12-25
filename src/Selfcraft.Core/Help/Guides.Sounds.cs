@@ -2,7 +2,7 @@ using P = Selfcraft.Core.Help.LexiconPart;
 
 namespace Selfcraft.Core.Help;
 
-/// <summary>Lexikon: was die Landschaft hören lässt und wo man die Lautstärke einstellt.</summary>
+/// <summary>Lexikon: was die Landschaft hören lässt, wann Musik erklingt und wo man die Lautstärke einstellt.</summary>
 public static partial class Lexicon
 {
     private static LexiconPage SoundPage() => new("guide:klaenge", Start, "Was du hörst",
@@ -21,8 +21,10 @@ public static partial class Lexicon
             "Du ringst nach Luft, wenn du zu lange getaucht bist.",
             "Du zitterst hörbar, wenn dir zu kalt ist.",
             "Der Magen knurrt, wenn du fast nichts mehr gegessen hast."),
+        P.Heading("Musik"),
+        P.Text("Ab und zu erklingt leise Musik, passend zu Tageszeit, Wetter und Ort. Dazwischen bleibt es lange still. Greift dich etwas an, tauchst du oder zieht ein Gewitter über dich, verklingt sie."),
         P.Heading("Lautstärke"),
-        P.Text("Unter „Einstellungen“ im Pausenmenü (Esc) stellst du die Lautstärke ein. Natur und Bedienung haben eigene Regler; ganz nach links ist still."),
+        P.Text("Unter „Einstellungen“ im Pausenmenü (Esc) stellst du die Lautstärke ein. Natur, Bedienung und Musik haben eigene Regler; ganz nach links ist still."),
         P.See("guide:einstellungen", "guide:regeln", "guide:wasserwelt"),
     ], []);
 }

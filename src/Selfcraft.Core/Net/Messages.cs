@@ -164,12 +164,13 @@ public enum MessageType : byte
     PlayerBags = 210, // welche Taschen ein anderer Spieler trägt (Net/BagMessages.cs)
     OpenBeside = 211, CloseSide = 212, SideWindow = 213, // mehrere Behälter zugleich offen (Net/WindowMessages.cs)
     FarWish = 214, FarTile = 215, FarStale = 216, FarRefuse = 217, // Fernland (Net/FarMessages.cs)
+    Handwork = 218, // ein Schlag mit dem Werkzeug auf etwas, das in der Welt liegt
 }
 
 public static class Protocol
 {
     /// <summary>Bei jeder inkompatiblen Änderung erhöhen.</summary>
-    public const int Version = 91; // 91: Fernland (FarWishMsg, FarTileMsg, FarStaleMsg, FarRefuseMsg; WelcomeMsg nennt, wie weit); 90: Nebenfenster und weitere Klicks im Inventar, Haufen am Boden; 89: Leben im Wasser (Fischarten 9 bis 18, Wesen 37 bis 45); 87: Sichtweite im laufenden Spiel (ViewDistanceMsg; WelcomeMsg nennt die Obergrenze des Servers); 86: Taschen und Rucksäcke (Inventar mit wechselnder Länge und Standnummer); 85: Waffen mit Patronen, Magazine, leere Hülsen; 84: Bienenstöcke, Honigschleuder und Imkerei; 83: Härten (Glut und Zustand in Hand, Nebenhand und am Boden); 80: Bogenbau (Bogenteile, Schnitzbock, Schnitzen am Boden, Holzart an Bögen); 77: Werkzeugmaschinen, Messing, Stahlstange; 76: Fernwaffen; 75: Klangzahlen mit zwei Byte (Platz für mehr als 255 Klänge); 73: Wasserwelt (Blockgruppe 34, Wesen 32 bis 36); 72: Rauch im Raum; 71: Eis und Schnee (Eistruhe, Eisschrank, Fass und Eimer mit Eis); 70: Edelstahl (Gefriertruhe, Speiseeis); 69: Gestein, Erze und Flüsse; 68: Klopfen und Schmieden von selbst; 67: Industrie (Walzwerk, Dampf, Lorenbahn); 66: fallender Sand und Kies, Weltregeln; 65: Bauteile und Möbel (Setzen mit genauem Punkt); 64: Dornspucker, Huscher, Erzrücken; 63: übergreifendes Feuer; 62: Meiler (Feuerstelle obenauf, Holzkohle in Lagen); 61: Mahlzeiten (Suppe, Marmelade, Rest in der Schüssel, Steintopf); 60: Bronzezeit (Rind, Halfter, Göpel, Pflug, Schöpfrad, Pochwerk, Salz, Pökeln, Räuchern) und Trockengestell; 59: Karte mit Markern, Erzsuche (Geologenhammer, Handbohrer); 58: Fabrikbau (Schlackenstein, Thomasmehl); 57: Kessel, Akku, Schleppnetz, Eisbrecher und Echolot der Boote, bessere Angeln; 56: Boote, Angeln, Fische; 55: Moderne (neue Blöcke, Gegenstände, Fenster und Nachrichten); 54: Freileitung (WiresMsg, WireStartMsg), Falltüren und Tore (neue Blöcke); 53: Strom (neue Blöcke, Fenster und Gegenstände), Konstruktionsblock (InlayMsg, Chunk-Format 5); 52: Angriffe der Tiere (EntityStrikeMsg); 51: Landschaften, Höhlen und Klimazonen (neue Blöcke ab 4084); 50: Leben der Mitspieler (PlayerHealthMsg, beim Verarzten anderer); 49: Andere Spieler verarzten (HealOtherMsg); 48: Heilmittel (Regen im Spielerwert, Gegenstände 2241–2299); 47: Strukturen in der Welt (alte Truhen 4072–4083, Bauwerke aus der Startzahl); 46: Rüstungs-Baukasten Schritt 3 (Schadensarten, Lederteile, Leder und Gerben); 45: Rüstungs-Baukasten Schritt 2 (neue Teile und Plättchen, Visier und Helmzier, Flicken); 44: Rüstungs-Baukasten (neue Gegenstände und Blöcke, ArmorBuildMsg, PlayerWornMsg mit Stücknummern); 43: Mitspieler sehen getragene Rüstung und Kleidung (PlayerWornMsg); 42: Aussehen der Spielerfigur (HelloMsg und PlayerJoinedMsg); 41: Fackelhalter (zweite Reihe der Blockkennungen ab 4000); 40: fünf Kochherde ohne Backplätze (Kennungen, 14 Felder, ContainerGauges ohne Backbalken); 39: Kochherde je Epoche (neue Blöcke, Behälter, zweiter Topf und Backbalken); 38: Lampen und Wandfackel(neue Blöcke und Gegenstände; PlaceBlockMsg meldet die angeklickte Seite); 37: Bandverbinder(neuer Gegenstand, BandLinkMsg meldet die gemerkte Rolle); 36: ContainerMsg trägt die Zahlen der Fenster (Temperatur, Schmelze) als Felder statt im Text; 35: Schilde und Kriegswaffen (neue Gegenstände; MoveMsg meldet Umschalt, PlayerHeldMsg das Blocken); 34: Werkzeug-Varianten (neue Gegenstände); 33: Fernwaffen für jede Epoche (Bögen, Armbrüste, Metallpfeile und -speere); 32: Bogen, Pfeile und Speerwurf; 31: Schlafsäcke zwei Blöcke lang, Mitspieler liegen, Schlafklänge; 30: Schlafen (Schlafsäcke, Zeitraffer); 29: Klänge; 28: Bienen (neue Blöcke und Gegenstände); 27: der Rausch steht in den Lebenswerten
+    public const int Version = 92; // 92: Fernland kennt die Unterkante der Kronen, die Stämme, die Laubstreu und die Schichten der Wände (FarTile.Under, Wood, Stem, Litter, LayersAt); 91: Fernland (FarWishMsg, FarTileMsg, FarStaleMsg, FarRefuseMsg; WelcomeMsg nennt, wie weit); 90: Nebenfenster und weitere Klicks im Inventar, Haufen am Boden; 89: Leben im Wasser (Fischarten 9 bis 18, Wesen 37 bis 45); 87: Sichtweite im laufenden Spiel (ViewDistanceMsg; WelcomeMsg nennt die Obergrenze des Servers); 86: Taschen und Rucksäcke (Inventar mit wechselnder Länge und Standnummer); 85: Waffen mit Patronen, Magazine, leere Hülsen; 84: Bienenstöcke, Honigschleuder und Imkerei; 83: Härten (Glut und Zustand in Hand, Nebenhand und am Boden); 80: Bogenbau (Bogenteile, Schnitzbock, Schnitzen am Boden, Holzart an Bögen); 77: Werkzeugmaschinen, Messing, Stahlstange; 76: Fernwaffen; 75: Klangzahlen mit zwei Byte (Platz für mehr als 255 Klänge); 73: Wasserwelt (Blockgruppe 34, Wesen 32 bis 36); 72: Rauch im Raum; 71: Eis und Schnee (Eistruhe, Eisschrank, Fass und Eimer mit Eis); 70: Edelstahl (Gefriertruhe, Speiseeis); 69: Gestein, Erze und Flüsse; 68: Klopfen und Schmieden von selbst; 67: Industrie (Walzwerk, Dampf, Lorenbahn); 66: fallender Sand und Kies, Weltregeln; 65: Bauteile und Möbel (Setzen mit genauem Punkt); 64: Dornspucker, Huscher, Erzrücken; 63: übergreifendes Feuer; 62: Meiler (Feuerstelle obenauf, Holzkohle in Lagen); 61: Mahlzeiten (Suppe, Marmelade, Rest in der Schüssel, Steintopf); 60: Bronzezeit (Rind, Halfter, Göpel, Pflug, Schöpfrad, Pochwerk, Salz, Pökeln, Räuchern) und Trockengestell; 59: Karte mit Markern, Erzsuche (Geologenhammer, Handbohrer); 58: Fabrikbau (Schlackenstein, Thomasmehl); 57: Kessel, Akku, Schleppnetz, Eisbrecher und Echolot der Boote, bessere Angeln; 56: Boote, Angeln, Fische; 55: Moderne (neue Blöcke, Gegenstände, Fenster und Nachrichten); 54: Freileitung (WiresMsg, WireStartMsg), Falltüren und Tore (neue Blöcke); 53: Strom (neue Blöcke, Fenster und Gegenstände), Konstruktionsblock (InlayMsg, Chunk-Format 5); 52: Angriffe der Tiere (EntityStrikeMsg); 51: Landschaften, Höhlen und Klimazonen (neue Blöcke ab 4084); 50: Leben der Mitspieler (PlayerHealthMsg, beim Verarzten anderer); 49: Andere Spieler verarzten (HealOtherMsg); 48: Heilmittel (Regen im Spielerwert, Gegenstände 2241–2299); 47: Strukturen in der Welt (alte Truhen 4072–4083, Bauwerke aus der Startzahl); 46: Rüstungs-Baukasten Schritt 3 (Schadensarten, Lederteile, Leder und Gerben); 45: Rüstungs-Baukasten Schritt 2 (neue Teile und Plättchen, Visier und Helmzier, Flicken); 44: Rüstungs-Baukasten (neue Gegenstände und Blöcke, ArmorBuildMsg, PlayerWornMsg mit Stücknummern); 43: Mitspieler sehen getragene Rüstung und Kleidung (PlayerWornMsg); 42: Aussehen der Spielerfigur (HelloMsg und PlayerJoinedMsg); 41: Fackelhalter (zweite Reihe der Blockkennungen ab 4000); 40: fünf Kochherde ohne Backplätze (Kennungen, 14 Felder, ContainerGauges ohne Backbalken); 39: Kochherde je Epoche (neue Blöcke, Behälter, zweiter Topf und Backbalken); 38: Lampen und Wandfackel(neue Blöcke und Gegenstände; PlaceBlockMsg meldet die angeklickte Seite); 37: Bandverbinder(neuer Gegenstand, BandLinkMsg meldet die gemerkte Rolle); 36: ContainerMsg trägt die Zahlen der Fenster (Temperatur, Schmelze) als Felder statt im Text; 35: Schilde und Kriegswaffen (neue Gegenstände; MoveMsg meldet Umschalt, PlayerHeldMsg das Blocken); 34: Werkzeug-Varianten (neue Gegenstände); 33: Fernwaffen für jede Epoche (Bögen, Armbrüste, Metallpfeile und -speere); 32: Bogen, Pfeile und Speerwurf; 31: Schlafsäcke zwei Blöcke lang, Mitspieler liegen, Schlafklänge; 30: Schlafen (Schlafsäcke, Zeitraffer); 29: Klänge; 28: Bienen (neue Blöcke und Gegenstände); 27: der Rausch steht in den Lebenswerten
     public const int DefaultPort = 42424;
     public const int MaxFrameSize = 4 * 1024 * 1024;
 
@@ -314,6 +315,7 @@ public static class Protocol
         MessageType.OpenBeside => OpenBesideMsg.Read(r),
         MessageType.CloseSide => CloseSideMsg.Read(r),
         MessageType.SideWindow => SideWindowMsg.Read(r),
+        MessageType.Handwork => HandworkMsg.Read(r),
         _ => throw new InvalidDataException($"Unbekannte Nachricht {(byte)type}"),
     };
 
@@ -1246,14 +1248,25 @@ public sealed record ChatMsg(ChatKind Kind, string Text) : IMessage
 
 /// <summary>
 /// Rechtsklick auf einen Block, etwa Beeren pflücken; <paramref name="Sneak"/> = mit Umschalt (abstellen, nachlegen). <paramref name="Spot"/>:
-/// welche Stelle des Blocks gemeint ist (<see cref="World.PlaceSpot"/>), danach richtet sich der Platz im Regal.
+/// welche Stelle des Blocks gemeint ist (<see cref="World.PlaceSpot"/>), danach richtet sich der Platz im Regal. <paramref name="Many"/>: mit Strg, vom
+/// Haufen viele auf einmal; <paramref name="Face"/>: die angeklickte Seite (Nummern wie <c>PowerNet.Dirs</c>). Beide stehen in den vier freien Bits der
+/// Stelle, so bleibt die Nachricht gleich lang.
 /// </summary>
-public sealed record UseBlockMsg(BlockPos Pos, bool Sneak, World.PlaceSpot Spot) : IMessage
+public sealed record UseBlockMsg(BlockPos Pos, bool Sneak, World.PlaceSpot Spot, bool Many = false, byte Face = UseBlockMsg.NoFace) : IMessage
 {
+    /// <summary>Die Seite ist nicht bekannt.</summary>
+    public const byte NoFace = 6;
+
     public UseBlockMsg(BlockPos pos, bool sneak = false) : this(pos, sneak, World.PlaceSpot.None) { }
     public MessageType Type => MessageType.UseBlock;
-    public void Write(BinaryWriter w) { w.Write(Pos); w.Write(Sneak); w.Write(Spot.Pack()); }
-    public static UseBlockMsg Read(BinaryReader r) => new(r.ReadBlockPos(), r.ReadBoolean(), World.PlaceSpot.Unpack(r.ReadUInt16()));
+    public void Write(BinaryWriter w) { w.Write(Pos); w.Write(Sneak); w.Write((ushort)(Spot.Pack() | (Face < NoFace ? Face + 1 : 0) << 12 | (Many ? 1 << 15 : 0))); }
+
+    public static UseBlockMsg Read(BinaryReader r)
+    {
+        var (pos, sneak, bits) = (r.ReadBlockPos(), r.ReadBoolean(), r.ReadUInt16());
+        int face = bits >> 12 & 7;
+        return new(pos, sneak, World.PlaceSpot.Unpack(bits), bits >> 15 != 0, face is >= 1 and <= NoFace ? (byte)(face - 1) : NoFace);
+    }
 }
 
 /// <summary>Lagerbrett aus dem Feld <paramref name="Slot"/> an die Seite <paramref name="Face"/> (PowerNet-Richtung) einer Lagerleitung setzen.</summary>
@@ -1552,6 +1565,19 @@ public sealed record EntityStrikeMsg(int Id) : IMessage
     public MessageType Type => MessageType.EntityStrike;
     public void Write(BinaryWriter w) => w.Write(Id);
     public static EntityStrikeMsg Read(BinaryReader r) => new(r.ReadInt32());
+}
+
+/// <summary>
+/// Ein Schlag, Hieb oder Schnitt auf etwas, das in der Welt liegt: Das Werkzeug in der Hand hat gerade getroffen. <paramref name="Slot"/> ist das Stück am Boden,
+/// <see cref="Block"/> meint den Block selbst (Stamm). Zeit, Werkzeug und Ziel prüft der Server.
+/// </summary>
+public sealed record HandworkMsg(BlockPos Pos, byte Slot) : IMessage
+{
+    public const byte Block = 255;
+
+    public MessageType Type => MessageType.Handwork;
+    public void Write(BinaryWriter w) { w.Write(Pos); w.Write(Slot); }
+    public static HandworkMsg Read(BinaryReader r) => new(r.ReadBlockPos(), r.ReadByte());
 }
 
 /// <summary>Stoß bei einem Treffer: das Spiel addiert die Geschwindigkeit zum Spieler.</summary>

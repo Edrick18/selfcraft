@@ -134,9 +134,9 @@ public static class LeadSulfurTests
         finally { try { Directory.Delete(dir, true); } catch { } }
     }
 
-    /// <summary>Beide Bleierze sind gleich viel wert und mischbar, Feuerholz genügt; Pyrit gibt beim Rösten Schwefel und kommt in keinen Tiegel.</summary>
+    /// <summary>Beide Bleierze sind gleich viel wert und mischbar, Feuerholz genügt; Pyrit gibt allein im Tiegel Schwefel, im offenen Feuer nichts.</summary>
     [Test]
-    public static void LeadMeltsOverWoodAndPyriteRoastsToSulfur()
+    public static void LeadMeltsOverWoodAndPyriteGivesSulfurInTheCrucible()
     {
         int per = Casting.UnitsPerIngot / Casting.UnitsPerNugget;
         foreach (int galena in new[] { 0, 7, per })
@@ -146,15 +146,19 @@ public static class LeadSulfurTests
         }
         foreach (ushort other in new[] { ItemIds.CopperNugget, ItemIds.Cassiterite, ItemIds.Sphalerite })
             Assert.True(!Casting.Mix([new ItemStack(ItemIds.Galena, 10), new ItemStack(other, 10)]).Ok, $"nicht mit {Name(other)}");
-        Assert.True(!Casting.CanMelt(ItemIds.Pyrite) && !Casting.CanMelt(ItemIds.Sulfur), "Pyrit und Schwefel gehören nicht in den Tiegel");
+        Assert.True(!Casting.CanMelt(ItemIds.Pyrite) && !Casting.CanMelt(ItemIds.Sulfur) && !Casting.FitsCrucible(ItemIds.Sulfur), "beide sind kein Metall");
+        Assert.True(Casting.Mix([new ItemStack(ItemIds.Pyrite, 4), new ItemStack(ItemIds.Galena, 20)]).Problem.Contains("allein"), "Pyrit nicht zum Blei");
         foreach (ushort chunk in new[] { ItemIds.Galena, ItemIds.Cerussite })
         {
             Assert.True(Ores.IsLeadChunk(chunk) && Ores.MainChunk(chunk) == ItemIds.Galena, $"{Name(chunk)}: gilt als Bleierz");
             Assert.True(Mechanics.RecipeFor(ContainerKind.ElectricFurnace, chunk) is { Output: ItemIds.LeadIngot, OutputCount: 1 } r && r.InputCount == per, $"{Name(chunk)}: der Elektroofen gibt dasselbe");
         }
-        var (roasted, heat, seconds) = Cooking.Single(ItemIds.Pyrite);
-        Assert.True(roasted == ItemIds.Sulfur && Cooking.InputPer(ItemIds.Pyrite) == 2 && heat < Heat.FuelTemperature(ItemIds.Firewood) && seconds > 0, $"zwei Pyrit geben einen Schwefel, schon über Feuerholz ({heat} °C)");
-        Assert.True(Ore.Where(o => o.Chunk == ItemIds.Pyrite).All(o => o.Count % 2 == 0), "kein Klumpen lässt einen halben Schwefel übrig");
+        Assert.True(Cooking.Single(ItemIds.Pyrite).Output == 0 && Casting.SulfurFrom < Heat.FuelTemperature(ItemIds.Firewood), "nicht offen im Feuer, aber über Feuerholz");
+        var fire = new BlockContainer(default, ContainerKind.Campfire);
+        Assert.True(!fire.AcceptsHere(Casting.ContentFirst, ItemIds.Pyrite), "nicht ohne Tiegel");
+        fire.Slots[ContainerRules.VesselSlot(ContainerKind.Campfire)] = new ItemStack(ItemIds.Crucible, 1);
+        Assert.True(fire.AcceptsHere(Casting.ContentFirst, ItemIds.Pyrite) && !ContainerRules.Accepts(ContainerKind.Forge, Casting.ContentFirst, ItemIds.Pyrite),
+            "in den Tiegel auf der Feuerstelle, nicht in den der Esse");
         // kein geschenktes Blei: Die Pfanne zeigt nur Körner
         var pan = Panning.Chances([.. Enumerable.Repeat((byte)OreTraces.MaxLevel, OreScan.Kinds.Length)]);
         Assert.True(pan.All(c => c.Item is not (ItemIds.Galena or ItemIds.Cerussite or ItemIds.Pyrite or ItemIds.Sulfur)), "Waschpfanne");
@@ -166,10 +170,10 @@ public static class LeadSulfurTests
         string[] names = [.. Ore.Select(o => BlockRegistry.Get(o.Block).Name)];
         Assert.True(names.SequenceEqual(["Armer Bleiglanz", "Bleiglanz", "Reicher Bleiglanz", "Ergiebiger Bleiglanz", "Armes Weißbleierz", "Weißbleierz", "Reiches Weißbleierz", "Ergiebiges Weißbleierz",
             "Armer Pyrit", "Pyrit", "Reicher Pyrit", "Ergiebiger Pyrit"]), string.Join(", ", names));
-        string text = string.Join("\n", Lexicon.Find("guide:erze")!.Parts.SelectMany(p => p.Lines)), fire = string.Join("\n", Lexicon.Find("guide:feuerstelle")!.Parts.SelectMany(p => p.Lines));
+        string text = string.Join("\n", Lexicon.Find("guide:erze")!.Parts.SelectMany(p => p.Lines)), fire = string.Join("\n", Lexicon.Find("guide:tiegel")!.Parts.SelectMany(p => p.Lines));
         foreach (string word in new[] { "Bleiglanz", "Weißbleierz", "Pyrit", "Schwefelkruste", "3 / 4 / 5 / 7", "2 / 4 / 6 / 8", $"{TerrainGenerator.LeadWeathered} Blöcke" })
             Assert.True(text.Contains(word), $"Erztabelle nennt {word}");
-        Assert.True(fire.Contains("2 × " + Name(ItemIds.Pyrite)), "die Feuerstelle nennt das Rösten");
+        Assert.True(fire.Contains(Name(ItemIds.Pyrite)) && fire.Contains("Schwefel"), "die Tiegelseite nennt den Schwefel");
         foreach (ushort id in new[] { ItemIds.Galena, ItemIds.Cerussite, ItemIds.Pyrite, ItemIds.Sulfur, ItemIds.LeadIngot, Minerals.SulfurCrust, Minerals.LoosePyrite, Minerals.LooseCerussite })
             Assert.True(ItemCatalog.Source(Lexicon.ItemFor(id)).Length > 15, $"{Name(id)}: der Text sagt, woher es kommt ({Name(Lexicon.ItemFor(id))}: {ItemCatalog.Source(Lexicon.ItemFor(id))})");
         Assert.True(ItemCatalog.Source(ItemIds.Sulfur).Contains("Pyrit"), $"Schwefel aus Pyrit: {ItemCatalog.Source(ItemIds.Sulfur)}");

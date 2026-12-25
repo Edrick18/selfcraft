@@ -80,7 +80,7 @@ public static partial class Models
             ItemIds.Cake => FoodCake(true),
             ItemIds.CakeSlice => FoodWedge(true),
             ItemIds.Quark => FoodQuark(),
-            ItemIds.CheeseYoung => FoodCheeseCloth(),
+            ItemIds.CheeseYoung => FoodCheeseFresh(),
             ItemIds.Cheese => FoodCheeseWheel(),
             ItemIds.Honeycomb => FoodHoneycomb(),
             _ => null,

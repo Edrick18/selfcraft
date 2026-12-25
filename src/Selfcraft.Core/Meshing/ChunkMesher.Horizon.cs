@@ -29,7 +29,7 @@ public static partial class ChunkMesher
     {
         if (id == BlockIds.SnowLayer) return BlockRegistry.IsOpaque(below);
         if (def.Render == RenderKind.Plant) return IsGrassLike(def) || BlockIds.IsMushroom(id) || id is BlockIds.Shrub or BlockIds.Vine or BlockIds.BigLeaf or BlockIds.Bromeliad;
-        if (!BlockIds.IsWild(id) || def.Render != RenderKind.Model) return BlockIds.IsRubble(id);
+        if (!BlockIds.IsWild(id) || def.Render != RenderKind.Model) return BlockIds.IsRubble(id) || WildStuffs.IsCutCattail(id);
         return !(id is >= BlockIds.CactusStem and <= BlockIds.OrganCactus or >= BlockIds.FallenLog0 and < BlockIds.Stump0 || BlockIds.IsRounded(id));
     }
 
@@ -57,6 +57,7 @@ public static partial class ChunkMesher
     {
         BlockIds.TallGrass or BlockIds.Fern or BlockIds.Shrub or BlockIds.Cattail or BlockIds.Reed => 1,
         BlockIds.TallGrassCut => 0.4f,
+        BlockIds.CattailCut => 0.4f,
         >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds => 0.6f,
         _ => 0,
     };

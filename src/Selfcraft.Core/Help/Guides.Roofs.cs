@@ -32,7 +32,7 @@ public static partial class Lexicon
                     "Blechdach|Stahlblech und Bretter|nein"),
                 LexiconPart.Text("Das Erddach kannst du dir am ersten Tag leisten (siehe Bauen mit Erde)."),
                 LexiconPart.Recipes(slopes),
-                LexiconPart.Text("Der First braucht dieselben Zutaten wie die Schräge, nur anders gelegt."),
+                LexiconPart.Text($"Der First braucht dieselben Zutaten wie die Schräge, nur anders gelegt. Beim Strohdach ist er dicker: {RoofingItems.ThatchRidge} statt {RoofingItems.ThatchSlope} Trockengras."),
                 LexiconPart.Recipes(ridges),
                 LexiconPart.Heading("Deckstoffe"),
                 LexiconPart.List(

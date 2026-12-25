@@ -10,9 +10,9 @@ public static partial class Synth
 {
     internal static SoundInfo RockInfo(Sound s) => s switch
     {
-        Sound.RockChip => new(3, 0.55f, 24),
-        Sound.RockBounce => new(3, 0.3f, 14),
-        _ => new(3, 0.5f, 16),
+        Sound.RockChip => new(3, 24),
+        Sound.RockBounce => new(3, 14),
+        _ => new(3, 16),
     };
 
     private static float[]? OnRock(Sound sound, Random rng)

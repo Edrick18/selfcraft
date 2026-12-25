@@ -95,7 +95,12 @@ public static class BagServerTests
         public List<ClientEntity> Lying(ushort id) => A.Entities.Values.Where(e => e.Kind == EntityKind.Item && e.ItemId == id).ToList();
 
         /// <summary>So oft gibt es das: im Inventar, am Mauszeiger, liegend, in losen und in stehenden Taschen.</summary>
-        public int Everywhere(ushort id, params BlockPos[] standing) => Server.CountForTest(id) + standing.Sum(p => Server.ContainerSlotsForTest(p).Where(s => !s.IsEmpty && s.Id == id).Sum(s => s.Count));
+        public int Everywhere(ushort id, params BlockPos[] standing)
+        {
+            int n = 0;
+            Server.HoldForTest(() => n = Server.CountForTest(id) + standing.Sum(p => Server.ContainerSlotsForTest(p).Where(s => !s.IsEmpty && s.Id == id).Sum(s => s.Count))); // in einem Augenblick
+            return n;
+        }
 
         public void Dispose()
         {

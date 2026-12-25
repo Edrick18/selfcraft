@@ -37,7 +37,7 @@ public sealed partial class GameServer
             _containers.Remove(pos);
             _world.SetByPlayer(pos, BlockIds.Air);
             BroadcastBlock(pos, BlockIds.Air);
-            EmitSound(Sound.StepWood, pos.Center, Sounds.PlaceGain, Sounds.PlacePitch);
+            EmitSound(Sound.PlaceWood, pos.Center);
             SendInventory(s);
             return true;
         }
@@ -121,7 +121,7 @@ public sealed partial class GameServer
         slots.CopyTo(c.Slots, 0);
         c.MeltProgress = thirds / (double)IceVessels.SnowPerLiter;
         s.Inventory.Take(s.Inventory.Selected, 1);
-        EmitSound(Sound.StepWood, above.Center, Sounds.PlaceGain, Sounds.PlacePitch);
+        EmitSound(Sound.PlaceWood, above.Center);
         SendInventory(s);
         UpdateViewers(c);
         return true;
@@ -149,6 +149,7 @@ public sealed partial class GameServer
     {
         bool ice = IceVessels.HasIce(c.Slots, v);
         ItemStack[] shown = ice ? IceVessels.Shown(c.Slots, v, VesselMeltHours(c.Pos, v)) : [];
+        if (v == IceVessels.Bucket && !ice && c.Work is { } pressing) return [c.Slots[v.Liquid], pressing.Pack()]; // Waben darüber (GameServer.GroundWork.cs)
         if (v == IceVessels.Bucket) return ice || !c.Slots[v.Liquid].IsEmpty ? [c.Slots[v.Liquid], .. shown] : [];
         return c.Slots.Any(s => !s.IsEmpty) ? [.. c.Slots.Take(Larder.BarrelMakingSlot), ice ? ItemStack.Empty : BarrelMaking(c), .. shown] : [];
     }

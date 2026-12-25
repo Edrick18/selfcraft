@@ -102,22 +102,30 @@ public static class Mechanics
     /// <summary>Trichter, Rutsche und Greifer bewegen so oft ein Stück (Sekunden).</summary>
     public const double TransferSeconds = 0.5;
 
+    /// <summary>So viel Kalk gibt ein gemahlener Block (Vintage Story: rund zweieinhalb Steinchen je Block, jedes ein Kalk).</summary>
+    public const int LimePerBlock = 3;
+
     private static readonly MachineRecipe[] All_ =
     [
-        // Vintage-Treue 6: Handmühle wie in Vintage Story nur für Mahlgut, je Stück eins (Getreide, Knochen, Kalkstein); kein Stein
+        // Vintage-Treue 6: Handmühle wie in Vintage Story nur für Mahlgut (Getreide, Knochen, Kalkstein); kein Stein
         new(ContainerKind.Mill, ItemIds.Wheat, ItemIds.Flour, 1, 4),
         new(ContainerKind.Mill, ItemIds.Rye, ItemIds.Flour, 1, 4),
         new(ContainerKind.Mill, ItemIds.Amaranth, ItemIds.Flour, 1, 4), // Vintage-Treue 7: Amaranthmehl ist hier gewöhnliches Mehl
         new(ContainerKind.Mill, ItemIds.Rice, ItemIds.Flour, 1, 4), // Vintage-Treue 8, Teil 3: Reismehl ebenso
+        new(ContainerKind.Mill, ItemIds.Cassava, ItemIds.Flour, 1, 4), // geschälter Maniok: Tapioka
+        new(ContainerKind.Mill, ItemIds.Sunflower, ItemIds.Flour, 1, 4),
         new(ContainerKind.Mill, ItemIds.Bone, ItemIds.BoneMeal, 1, 4),
-        new(ContainerKind.Mill, BlockIds.Limestone, ItemIds.Lime, 1, 4),
-        new(ContainerKind.Mill, Rocks.Chalk, ItemIds.Lime, 1, 4), // Gestein: Kreide und Marmor sind auch Kalk
-        new(ContainerKind.Mill, Rocks.Marble, ItemIds.Lime, 1, 4),
+        new(ContainerKind.Mill, ItemIds.FishBones, ItemIds.BoneMeal, 1, 3),
+        new(ContainerKind.Mill, BlockIds.Limestone, ItemIds.Lime, LimePerBlock, 4),
+        new(ContainerKind.Mill, Rocks.Chalk, ItemIds.Lime, LimePerBlock, 4), // Gestein: Kreide und Marmor sind auch Kalk
+        new(ContainerKind.Mill, Rocks.Marble, ItemIds.Lime, LimePerBlock, 4),
         new(ContainerKind.Mill, ItemIds.CalcinedFlint, ItemIds.FlintPowder, 1, 4),
         new(ContainerKind.Mill, ItemIds.Slag, ItemIds.ThomasMeal, 1, 4), // Thomasmehl: phosphorhaltige Schlacke, zu Dünger gemahlen
-        // jede Baumart mit Brettern, Vintage-Treue 8, Teil 1: Bretter ihrer Holzart (der Crimson-King-Ahorn hat Ahornholz)
-        .. Trees.All.Where(t => t.Planks != 0).DistinctBy(t => t.Log).Select(t => new MachineRecipe(ContainerKind.Sawmill, t.Log, t.Planks, 6, 3)),
+        // jede Baumart mit Brettern, Vintage-Treue 8, Teil 1: Bretter ihrer Holzart (der Crimson-King-Ahorn hat Ahornholz). Das Sägewerk holt doppelt so viel aus dem Stamm wie die Handsäge
+        .. Trees.All.Where(t => t.Planks != 0).DistinctBy(t => t.Log).Select(t => new MachineRecipe(ContainerKind.Sawmill, t.Log, Boards.OfLog(t.Log), 2 * Boards.PerLog, 3)),
+        .. LaidLogs.PeeledItems.Select(l => new MachineRecipe(ContainerKind.Sawmill, l, Boards.OfPlanks(Trees.PlanksOf(l)), 2 * Boards.PerLog, 3)),
         .. Trees.AllPlanks.Select(p => new MachineRecipe(ContainerKind.Sawmill, p, ItemIds.Stick, 4, 2)),
+        .. Boards.All.Select(b => new MachineRecipe(ContainerKind.Sawmill, b, ItemIds.Stick, 1, 0.5)),
         // Das Hammerwerk ist seit Amboss-Umbau, Teil E kein Behälter mehr: es schlägt das Stück auf dem Amboss darunter
         new(ContainerKind.WireDrawer, Metals.Ingot(Metal.Copper), ItemIds.CopperWire, 3, 4),
         .. ChipsItems.MachineRecipes(), // Moderne: Silizium, Siliziumscheiben, Golddraht

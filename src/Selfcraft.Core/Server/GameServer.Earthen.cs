@@ -15,7 +15,7 @@ public sealed partial class GameServer
         if (Earthen.IsRammer(held)) return Ram(s, pos);
         if (sneak || !Earthen.Reacts(id, held)) return false;
         SetPlant(pos, Earthen.Next(id));
-        EmitSound(Sound.StepDirt, pos.Center, Sounds.PlaceGain, Sounds.PlacePitch);
+        EmitSound(Sound.PlaceDirt, pos.Center);
         return true;
     }
 

@@ -7,16 +7,16 @@ public static partial class Synth
 {
     internal static SoundInfo BodyInfo(Sound s) => s switch
     {
-        Sound.Gasp => new(3, 0.42f, 14),
-        Sound.SwimStroke => new(5, 0.3f, 16),
-        Sound.Shiver => new(3, 0.28f, 8),
-        Sound.Stomach => new(3, 0.3f, 6),
-        Sound.TreeFall => new(4, 0.85f, 60),
-        Sound.ArrowClink or Sound.ArrowThud => new(4, 0.55f, 30),
-        Sound.IronDoorOpen or Sound.IronDoorClose => new(3, 0.6f, 28),
-        Sound.PotLid => new(3, 0.4f, 14),
-        Sound.OvenDoor => new(3, 0.4f, 16),
-        _ => new(3, 0.45f, 16), // LidClose
+        Sound.Gasp => new(3, 14),
+        Sound.SwimStroke => new(5, 16),
+        Sound.Shiver => new(3, 8),
+        Sound.Stomach => new(3, 6),
+        Sound.TreeFall => new(4, 60),
+        Sound.ArrowClink or Sound.ArrowThud => new(4, 30),
+        Sound.IronDoorOpen or Sound.IronDoorClose => new(3, 28),
+        Sound.PotLid => new(3, 14),
+        Sound.OvenDoor => new(3, 16),
+        _ => new(3, 16), // LidClose
     };
 
     private static float[]? Body(Sound sound, Random rng)

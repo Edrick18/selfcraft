@@ -75,7 +75,7 @@ public static partial class Models
                     : Modern.Is(itemId) ? ModernItem(itemId)
                     : Lamps.Is(itemId) ? LampItem(itemId)
                     : itemId == BlockIds.OilLamp ? OilLampItem
-                    : TorchHolders.Is(itemId) || BlockIds.IsWildOnly(itemId) ? HolderItem(itemId) // Wildnis: hohes Gras und Kakteen ragen über den Block, hier verkleinert
+                    : TorchHolders.Is(itemId) || BlockIds.IsWildOnly(itemId) || WildStuffs.IsCutCattail(itemId) ? HolderItem(itemId) // Wildnis: hohes Gras und Kakteen ragen über den Block, hier verkleinert
                     : itemId is BlockIds.Torch or BlockIds.TorchUnlit ? TorchItem(itemId)
                     : Sleeping.Of(itemId) is { Epoch: > 0 } ? SleepItem(itemId)
                     : ElectricLineItem(itemId) ?? DetailItem(itemId) ?? OvenFacade(itemId, null) ?? Block(BandItem(itemId)) ?? Connected(itemId, 0b11), -0.5f, -0.5f, -0.5f, 1, 0);

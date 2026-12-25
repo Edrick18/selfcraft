@@ -5,7 +5,7 @@ namespace Selfcraft.Core.Audio;
 /// <summary>Siedepfanne: Meerwasser köchelt über dem Feuer, und Salz wird vom Boden gekratzt.</summary>
 public static partial class Synth
 {
-    internal static SoundInfo SaltInfo(Sound s) => s == Sound.LoopSimmer ? new(1, 0.4f, 14, true) : new(3, 0.4f, 14);
+    internal static SoundInfo SaltInfo(Sound s) => s == Sound.LoopSimmer ? new(1, 14, true) : new(3, 14);
 
     private static float[]? OfSalt(Sound sound, Random rng)
     {

@@ -119,7 +119,7 @@ public sealed partial class GameServer
                 continue;
             }
             if (c.Kind == ContainerKind.Stove) c.Station = Stoves.Of(_world.GetBlock(c.Pos));
-            bool changed = skep ? TickSkep(c) : saltPan ? TickSaltPan(c, dt) : still ? TickStill(c, dt) : press ? TickPress(c) : oven ? TickOven(c, dt) : barrel ? TickBarrel(c, dt) : cement ? c.Kind switch
+            bool changed = skep ? TickSkep(c) : saltPan ? TickSaltPan(c, dt) : still ? TickStill(c, dt) : press ? TickPress(c) : oven ? TickOven(c, dt) : barrel ? TickBarrel(c) : cement ? c.Kind switch
             {
                 ContainerKind.CokeOven => TickCokeOven(c, dt),
                 ContainerKind.BlastFurnace => TickBlast(c, dt),

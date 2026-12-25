@@ -50,6 +50,7 @@ public static class GameOptionsTests
         v[GameOptions.FarLand] = 0;
         Assert.Equal("aus", v.Step(GameOptions.FarLand).Text, "ohne Fernsicht");
         Assert.True(GameOptions.FarLand.Steps.All(s => s.Value <= FarLand.MaxDistance), "weiter gibt es keine Kacheln");
+        Assert.True(GameOptions.FarDetail.Steps.All(s => s.Value <= FarLand.MaxSharpness), "feiner gibt es keine Kacheln");
         var copy = v.Copy();
         copy[GameOptions.Fov] = 90;
         Assert.True(copy[GameOptions.Fov] == 90 && v[GameOptions.Fov] == 75, "Die Abschrift steht für sich");

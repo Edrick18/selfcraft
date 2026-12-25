@@ -87,7 +87,10 @@ internal sealed partial class AnimalRig
         double own = _speed / _entry.Figure.Scale; // Junge machen kleine, schnelle Schritte
         double hurry = Pulling ? Math.Max(1, own / PullingGait) : 1; // schnellere statt längere Schritte
         own /= hurry;
+        double before = _phase;
         _phase += AnimalMotion.Advance(_entry.Figure.Gait, own, delta) * hurry;
+        Footfalls = own > 0.25 && _wet < 0.5f && Math.Abs(_air) < 1.5 ? AnimalMotion.Footfalls(_entry.Figure.Gait, before, _phase, own) : 0;
+        Running = AnimalMotion.Run(own);
         _strike += delta;
         _flinch += delta;
         _waiting += delta;
@@ -101,6 +104,11 @@ internal sealed partial class AnimalRig
         AnimalMotion.Flinch(_pose, _entry.Figure.Gait, (float)Math.Min(_flinch, 99), _side);
         Apply();
     }
+
+    /// <summary>So viele Füße haben in diesem Bild aufgesetzt, und ob es dabei geht (0) oder rennt (1).</summary>
+    public int Footfalls { get; private set; }
+
+    public float Running { get; private set; }
 
     /// <summary>Wie sehr es sich gerade vor dem Licht schützt, 0 bis 1.</summary>
     public float Pain { get; private set; }

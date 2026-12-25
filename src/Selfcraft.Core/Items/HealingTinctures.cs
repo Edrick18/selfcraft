@@ -79,13 +79,16 @@ public static class HealingTinctures
     /// <summary>Kachel eines Bereichsplatzes <paramref name="k"/> (0 bis 14) dieses Teils im Atlas.</summary>
     public static int Tile(int k) => BlockRegistry.TileHeal0 + BlockRegistry.HealHerbTiles + BlockRegistry.HealBandageTiles + k;
 
+    /// <summary>So viele Spielstunden ziehen Kräuter im Wodka und Lavendel in der Honigtinktur; Honig löst sich sofort (vorläufig, Claude).</summary>
+    public const double SteepHours = 24;
+
     /// <summary>Die Fassrezepte (je Liter der Flüssigkeit im Fass, beim ersten je Liter Wodka): in <see cref="Barrels.All"/> aufgenommen, damit Eimer und Fass sie wie die anderen kennen.</summary>
     public static IEnumerable<Barrels.Recipe> BarrelRecipes() =>
     [
-        new(ItemIds.VodkaLiquid, ItemIds.HerbYarrow, HerbsPerLiter, ItemIds.TinctureLiquid, 0, YieldPerLiter),
-        new(ItemIds.VodkaLiquid, ItemIds.HerbLavender, HerbsPerLiter, ItemIds.TinctureLiquid, 0, YieldPerLiter),
+        new(ItemIds.VodkaLiquid, ItemIds.HerbYarrow, HerbsPerLiter, ItemIds.TinctureLiquid, 0, YieldPerLiter, Hours: SteepHours),
+        new(ItemIds.VodkaLiquid, ItemIds.HerbLavender, HerbsPerLiter, ItemIds.TinctureLiquid, 0, YieldPerLiter, Hours: SteepHours),
         new(ItemIds.TinctureLiquid, ItemIds.Honeycomb, CombsPerLiter, ItemIds.HoneyTinctureLiquid, 0, 1),
-        new(ItemIds.HoneyTinctureLiquid, ItemIds.HerbLavender, LavenderPerLiter, ItemIds.DraughtLiquid, 0, 1),
+        new(ItemIds.HoneyTinctureLiquid, ItemIds.HerbLavender, LavenderPerLiter, ItemIds.DraughtLiquid, 0, 1, Hours: SteepHours),
     ];
 
     /// <summary>
@@ -128,7 +131,7 @@ public static class HealingTinctures
         foreach (var (herb, herbName) in new[] { (ItemIds.HerbYarrow, yarrow), (ItemIds.HerbLavender, lavender) })
             yield return new ProcessRecipe(ContainerKind.Barrel, herb, ItemIds.Tincture, HerbsPerLiter, YieldPerLiter, ItemIds.Cup,
                 $"Wodka (aus der Destille) mit dem Holzeimer ins Fass gießen (höchstens {wodkaMax} l) und {HerbsPerLiter} {herbName} je Liter Wodka ins Feld „Zutat“ legen; "
-                + $"für den ganzen Wodka muss es reichen, dann wird er sofort zur Kräutertinktur. Aus 1 l Wodka werden {YieldPerLiter} l, also {YieldPerLiter} Becher. "
+                + $"für den ganzen Wodka muss es reichen, dann wird er {Barrels.After(SteepHours)} zur Kräutertinktur. Aus 1 l Wodka werden {YieldPerLiter} l, also {YieldPerLiter} Becher. "
                 + $"Schafgarbe und Lavendel sind gleich gut. {scoop}");
         yield return new ProcessRecipe(ContainerKind.Barrel, ItemIds.Honeycomb, ItemIds.HealingDraught, CombsPerLiter, 1, ItemIds.Cup,
             $"Erster Schritt: Kräutertinktur im Fass mit {CombsPerLiter} Honigwaben je Liter Tinktur (ein Liter ist ein Becher) ansetzen: es wird Honigtinktur, "
@@ -137,7 +140,7 @@ public static class HealingTinctures
             "Erster Schritt, statt der Waben: Honig aus der Obstpresse im Holzeimer ins Fass mit Kräutertinktur gießen, ein Liter je Liter Tinktur. "
             + $"Es muss für die ganze Tinktur im Fass reichen (also höchstens ein Eimer, {Barrels.BucketLiters} l); was übrig ist, bleibt im Eimer. Es wird Honigtinktur; dann folgt der Lavendel.");
         yield return new ProcessRecipe(ContainerKind.Barrel, ItemIds.HerbLavender, ItemIds.HealingDraught, LavenderPerLiter, 1, ItemIds.Cup,
-            $"Zweiter Schritt: Honigtinktur im Fass mit {LavenderPerLiter} {lavender} je Liter ansetzen, sofort wird sie zum Heiltrank. {scoop} "
+            $"Zweiter Schritt: Honigtinktur im Fass mit {LavenderPerLiter} {lavender} je Liter ansetzen, {Barrels.After(SteepHours)} ist es Heiltrank. {scoop} "
             + $"Aus 1 l Wodka am Anfang werden so {YieldPerLiter} Becher Heiltrank.");
     }
 }

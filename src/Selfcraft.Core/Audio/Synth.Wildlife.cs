@@ -7,14 +7,13 @@ public static partial class Synth
 {
     internal static SoundInfo WildlifeInfo(Sound s) => s switch
     {
-        Sound.BirdCuckoo => new(3, 0.5f, 110), // ruft von weit her
-        Sound.BirdDove => new(3, 0.16f, 60),
-        Sound.BirdThrush => new(5, 0.15f, 52),
-        Sound.BirdCrow => new(4, 0.32f, 80),
-        Sound.Owl => new(4, 0.42f, 100),
-        Sound.Grasshopper => new(4, 0.14f, 16),
-        Sound.LoopCrickets => new(1, 0.1f, 22, true),
-        _ => new(5, 0.17f, 52), // Buchfink, Meise, Lerche: in der nächsten Krone leiser als ein Wolf im selben Abstand
+        Sound.BirdCuckoo => new(3, 110), // ruft von weit her
+        Sound.BirdDove => new(3, 90),
+        Sound.BirdCrow => new(4, 100),
+        Sound.Owl => new(4, 100),
+        Sound.Grasshopper => new(4, 16),
+        Sound.LoopCrickets => new(1, 22, true),
+        _ => new(5, 90), // Buchfink, Meise, Drossel, Lerche: im hohen Wald sitzen sie 20 bis 40 Blöcke weit oben und sind da noch zu hören, in der nächsten Krone leiser als ein Wolf im selben Abstand
     };
 
     private static float[]? Wildlife(Sound sound, Random rng)

@@ -222,7 +222,7 @@ public static class IceboxTests
         Assert.True(Barrels.UseBucket(c.Slots, S(ItemIds.Bucket)) is { Id: ItemIds.BucketWater, Data: 10 } && c.Slots[Barrels.IceSlot].Count == 1, "Wasser schöpfen, das Eis bleibt");
         c.Slots[Barrels.LiquidSlot] = S(ItemIds.WaterLiquid, 10);
         c.Slots[Barrels.IceSlot] = c.Slots[Larder.BarrelSaltSlot] = ItemStack.Empty;
-        Assert.True(Barrels.Mix(c.Slots) && c.Slots[Barrels.LiquidSlot] == S(ItemIds.WortLiquid, 10), "ohne Eis geht es weiter");
+        Assert.True(Barrels.StandOf(c.Slots).Stand == BrewStand.Runs && Barrels.Convert(c.Slots) && c.Slots[Barrels.LiquidSlot] == S(ItemIds.WortLiquid, 10), "ohne Eis geht es weiter");
     }
 
     [Test]
@@ -348,10 +348,10 @@ public static class IceboxTests
         foreach (var r in IceItems.Recipes())
         {
             var grid = new ItemStack[Recipes.GridSize];
-            for (int i = 0; i < r.Inputs.Length; i++) grid[r.SlotOf(i)] = S(r.Inputs[i] == Recipes.AnyPlanks ? BlockIds.Planks : r.Inputs[i], r.Amount(i));
+            for (int i = 0; i < r.Inputs.Length; i++) grid[r.SlotOf(i)] = S(r.Inputs[i], r.Amount(i));
             Assert.Equal(r.Id, Recipes.Match(grid)?.Id ?? 0, $"Rezept {r.Id} gibt im Raster {ItemRegistry.Get(r.Output.Id).Name}");
         }
-        Assert.True(chest.Inputs.All(i => i == Recipes.AnyPlanks || i == ItemIds.DryGrass), "so früh wie die Truhe: Bretter und Trockengras");
+        Assert.True(chest.Inputs.All(i => i == Recipes.AnyBoard || i == ItemIds.DryGrass), "so früh wie die Truhe: Bretter und Trockengras");
         Assert.True(cabinet.Inputs.Contains(ItemIds.IronPlate) && cabinet.Inputs.Contains(ItemIds.DryGrass), "der Schrank braucht Blech");
     }
 
@@ -564,6 +564,9 @@ public static class IceboxTests
                 g.Idle(500);
                 Assert.True(g.Slots(tub)[Barrels.LiquidSlot] == S(ItemIds.WaterLiquid, 5) && g.Slots(tub)[Barrels.InputSlot].Count == 10, "mit Eis keine Würze");
                 g.Hours(lump * 1.2);
+                g.Wait(() => !IceVessels.HasIce(g.Slots(tub), IceVessels.Barrel), "geschmolzen");
+                g.Idle(200);
+                g.Hours(Barrels.MashHours * 1.05);
                 g.Wait(() => g.Slots(tub)[Barrels.LiquidSlot] == S(ItemIds.WortLiquid, 6) && g.Slots(tub)[Barrels.InputSlot].Count == 4, "geschmolzen: sechs Liter Würze");
 
                 // Eimer: hinstellen, füllen, aufheben, wieder hinstellen

@@ -4,81 +4,28 @@ using Godot;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
+using Selfcraft.Core.Meshing;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Game.World;
 
 /// <summary>
-/// Zeichnet die Werkstücke am Boden (Feuerstein klopfen, Ton formen) aus kleinen Würfeln (1/16 Block), wie der Server sie meldet.
-/// Klopfen: die Vorlage dunkel, was weg muss, hell. Formen: Ton grau, Würfel, die nicht zur Vorlage gehören, rot; was in der
-/// aktuellen Schicht noch fehlt, schimmert durchsichtig gelb. Ohne gewählte Vorlage liegt nur ein Knollen oder Klumpen da.
+/// Zeichnet die Werkstücke am Boden (Stein schlagen, Holz schnitzen, Ton formen), wie der Server sie meldet. Der Körper ist aus seinem Stoff
+/// (<see cref="Models.WorkBody"/>) und liegt im Licht wie jeder Block. Darüber liegen die Zeichen: Um die Form läuft ein heller Umriss, was
+/// noch weg muss, ist orange. Ton: Würfel, die nicht zur Vorlage gehören, sind rot, was in der aktuellen Schicht fehlt, schimmert gelb.
 /// </summary>
 public partial class WorkpieceRenderer : Node3D
 {
     private const float V = 1f / Workpieces.Size;
-    private static readonly Color FlintKeep = new(0.22f, 0.20f, 0.22f), FlintWarm = new(0.30f, 0.23f, 0.18f);
-    private static readonly Color FlintAway = new(0.55f, 0.52f, 0.50f), FlintRind = new(0.84f, 0.80f, 0.69f);
-    private static readonly Color StoneKeep = new(0.36f, 0.35f, 0.34f);
-    private static readonly Color StoneAway = new(0.66f, 0.64f, 0.6f);
-    private static readonly Color Clay = new(0.6f, 0.6f, 0.66f), FireClay = new(0.8f, 0.74f, 0.62f), RedClay = new(0.66f, 0.35f, 0.25f);
-    private static readonly Color ClayWrong = new(0.8f, 0.36f, 0.3f);
+    /// <summary>So hoch schweben die Zeichen über der Fläche, damit nichts flimmert, und so breit ist ein Strich (Blöcke).</summary>
+    private const float Lift = 0.0022f, Line = 0.011f, Seam = 0.006f;
+
+    private static readonly Color Away = new(1f, 0.5f, 0.14f, 0.13f), AwaySeam = new(1f, 0.52f, 0.16f, 0.62f), Outline = new(1f, 0.93f, 0.72f, 0.95f);
+    private static readonly Color ClayWrong = new(0.95f, 0.16f, 0.08f, 0.45f);
     private static readonly Color Ghost = new(1f, 0.86f, 0.45f, 0.38f);
 
-    /// <summary>Klopfen: Farbe der Vorlage (dunkel) und dessen, was weg muss (hell); neue Werkstoffe aus ihrer Farbe.</summary>
-    private static (Color Keep, Color Away) KnapColors(WorkKind kind)
-    {
-        if (kind == WorkKind.Knapping) return (FlintKeep, FlintAway);
-        if (kind == WorkKind.StoneKnapping) return (StoneKeep, StoneAway);
-        if (Workpieces.IsCarving(kind)) return WoodColors(Workpieces.WoodOf(kind));
-        var (r, g, b) = Workpieces.StoneOf(kind)!.Color;
-        var own = new Color(r / 255f, g / 255f, b / 255f);
-        return (own.Darkened(0.25f), own.Lightened(0.35f));
-    }
-
-    private static readonly Dictionary<int, (Color, Color)> WoodShades = new();
-
-    /// <summary>Schnitzen: der Stab in der Farbe der Bretter dieser Holzart, was weg muss, dunkler mit einem Stich der Rinde.</summary>
-    private static (Color Keep, Color Away) WoodColors(int wood)
-    {
-        if (WoodShades.TryGetValue(wood, out var known)) return known;
-        var kind = GunWood.Kind(wood) ?? TreeKind.Oak;
-        ushort log = Trees.LogOf(kind), cut = Trees.Def(kind).Planks is > 0 and var planks ? planks : log;
-        Color inner = Average(BlockRegistry.Get(cut).TileSide), bark = Average(BlockRegistry.Get(log).TileSide);
-        return WoodShades[wood] = (inner.Lightened(0.12f), inner.Lerp(bark, 0.7f).Darkened(0.2f));
-    }
-
-    private static Color Average(int tile)
-    {
-        var rgba = Selfcraft.Core.Meshing.TextureAtlas.BuildTileRgba(tile);
-        double r = 0, g = 0, b = 0, n = 0;
-        for (int i = 0; i < rgba.Length; i += 4)
-        {
-            if (rgba[i + 3] < 128) continue;
-            (r, g, b, n) = (r + rgba[i], g + rgba[i + 1], b + rgba[i + 2], n + 255);
-        }
-        return n == 0 ? new Color(0.5f, 0.4f, 0.3f) : new Color((float)(r / n), (float)(g / n), (float)(b / n));
-    }
-
-    /// <summary>
-    /// Farbe eines Würfels, damit man den Werkstoff sieht: Feuerstein dunkel mit braunen Flecken und außen heller Rinde, Stein
-    /// gesprenkelt. Hell bleibt, was weg muss, dunkel die Vorlage.
-    /// </summary>
-    private static Color KnapColor(WorkKind kind, int x, int y, bool keep)
-    {
-        var (dark, light) = KnapColors(kind);
-        double grain = Selfcraft.Core.Gen.Hashing.Unit(4231, x, y, 1);
-        float shade = (float)(Selfcraft.Core.Gen.Hashing.Unit(4232, x, y, 2) - 0.5) * 0.09f;
-        var color = keep ? dark : light;
-        if (kind == WorkKind.Knapping)
-        {
-            double dx = (x - 7.5) / 6.5, dy = (y - 7.5) / 5.5;
-            if (keep) color = Selfcraft.Core.Gen.Hashing.Unit(4233, x / 2, y / 2, 3) < 0.18 ? FlintWarm : dark;
-            else if (dx * dx + dy * dy + grain * 0.25 > 0.72) color = FlintRind;
-        }
-        else if (Workpieces.IsCarving(kind)) color = Selfcraft.Core.Gen.Hashing.Unit(4234, x, y / 5, 4) is var fibre && fibre < 0.3 ? color.Darkened(0.12f) : fibre > 0.8 ? color.Lightened(0.08f) : color; // Fasern längs
-        else if (kind == WorkKind.StoneKnapping) color = grain < 0.14 ? color.Lightened(0.3f) : grain > 0.86 ? color.Darkened(0.35f) : color;
-        return new Color(color.R + shade, color.G + shade, color.B + shade);
-    }
+    /// <summary>Beim Schlagen sind diese Würfel abgesprungen (Ort, Stück vorher, Würfel).</summary>
+    public Action<BlockPos, Workpiece, IReadOnlyList<(int X, int Y)>>? Shed { get; set; }
 
     private readonly GameClient _client;
     private readonly WorldRenderer _renderer;
@@ -99,8 +46,9 @@ public partial class WorkpieceRenderer : Node3D
     private sealed class Piece
     {
         public required MeshInstance3D Node { get; init; }
-        public required StandardMaterial3D Solid { get; init; }
+        public required MeshInstance3D Marks { get; init; }
         public required StandardMaterial3D Glow { get; init; }
+        public Workpiece? Last { get; set; }
         public int Sky { get; set; } = 15;
         public int Block { get; set; }
     }
@@ -119,16 +67,13 @@ public partial class WorkpieceRenderer : Node3D
         }
         if (!_pieces.TryGetValue(pos, out var p))
         {
+            var node = new MeshInstance3D(); // wirft Schatten wie jeder kleine Körper
+            var marks = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            node.AddChild(marks);
             p = new Piece
             {
-                Node = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off },
-                Solid = new StandardMaterial3D
-                {
-                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                    VertexColorUseAsAlbedo = true,
-                    VertexColorIsSrgb = true,
-                    CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-                },
+                Node = node,
+                Marks = marks,
                 Glow = new StandardMaterial3D
                 {
                     ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
@@ -136,14 +81,23 @@ public partial class WorkpieceRenderer : Node3D
                     VertexColorIsSrgb = true,
                     Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
                     CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-                    NoDepthTest = false,
                 },
             };
             AddChild(p.Node);
             _pieces[pos] = p;
             UpdateLight(pos, p);
         }
-        p.Node.Mesh = Build(w, p);
+        if (p.Last is { } before && before.Recipe == w.Recipe && Workpieces.IsKnapping(w.Kind) && Shed is not null)
+        {
+            var gone = new List<(int, int)>();
+            for (int y = 0; y < Workpieces.Size; y++)
+            for (int x = 0; x < Workpieces.Size; x++)
+                if (before.At(x, y, 0) && !w.At(x, y, 0)) gone.Add((x, y));
+            if (gone.Count > 0) Shed(pos, before, gone);
+        }
+        p.Last = w;
+        p.Node.Mesh = Body(w, p);
+        p.Marks.Mesh = Marks(w, p);
         p.Node.Position = _renderer.ToLocal(pos);
         ApplyLight(p);
     }
@@ -155,7 +109,7 @@ public partial class WorkpieceRenderer : Node3D
         if (relight) _lightTimer = 0.5;
         foreach (var (pos, p) in _pieces)
         {
-            if (relight) UpdateLight(pos, p);
+            if (relight && UpdateLight(pos, p) && p.Last is { } w) p.Node.Mesh = Body(w, p);
             ApplyLight(p);
         }
     }
@@ -165,86 +119,94 @@ public partial class WorkpieceRenderer : Node3D
         foreach (var (pos, p) in _pieces) p.Node.Position = _renderer.ToLocal(pos);
     }
 
-    private void UpdateLight(BlockPos pos, Piece p)
+    /// <summary>Licht an der Stelle neu lesen; wahr, wenn es sich geändert hat.</summary>
+    private bool UpdateLight(BlockPos pos, Piece p)
     {
-        if (_client.World.IsLoaded(pos.X, pos.Y, pos.Z)) (p.Sky, p.Block) = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        if (!_client.World.IsLoaded(pos.X, pos.Y, pos.Z)) return false;
+        var light = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        if (light == (p.Sky, p.Block)) return false;
+        (p.Sky, p.Block) = light;
+        return true;
     }
 
     private void ApplyLight(Piece p)
     {
         static float Curve(float l) => 0.025f + 0.975f * MathF.Pow(Math.Clamp(l, 0, 1), 1.35f);
         float b = Math.Max(Curve(p.Sky / 15f * Daylight), Curve(p.Block / 15f) * 0.95f);
-        p.Solid.AlbedoColor = new Color(b, b, b);
-        p.Glow.AlbedoColor = new Color(Math.Max(b, 0.5f), Math.Max(b, 0.5f), Math.Max(b, 0.5f));
+        b = Math.Max(b, 0.4f); // auch nachts muss man sehen, was weg soll
+        p.Glow.AlbedoColor = new Color(b, b, b);
     }
 
-    /// <summary>Würfel des Stücks als Netz: feste Würfel und (beim Formen) die durchsichtigen Würfel, die noch fehlen.</summary>
-    private static Mesh Build(Workpiece w, Piece p)
+    private static ArrayMesh Body(Workpiece w, Piece p)
     {
-        int n = Workpieces.Size, layers = Workpieces.MaxLayers;
-        var solid = new Color?[n * n * layers];
-        var ghost = new bool[n * n * layers];
-        int I(int x, int y, int l) => (l * n + y) * n + x;
-
-        if (w.Template is not { } r)
-        {
-            // Noch keine Vorlage: ein flacher Feuersteinknollen, ein gespaltenes Scheit oder ein Tonklumpen
-            for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                bool knap = Workpieces.IsKnapping(w.Kind);
-                double dx = (x - 7.5) / (knap ? 6.5 : 3.2), dy = (y - 7.5) / (knap ? 5.5 : 3.2);
-                if (Workpieces.IsCarving(w.Kind) ? x is < 4 or > 11 : dx * dx + dy * dy > 1) continue;
-                var lump = w.Kind == WorkKind.FireClay ? FireClay : w.Kind == WorkKind.RedClay ? RedClay : Clay;
-                solid[I(x, y, 0)] = knap ? KnapColor(w.Kind, x, y, keep: false) : lump;
-                if (Workpieces.IsClay(w.Kind) && dx * dx + dy * dy < 0.5) solid[I(x, y, 1)] = lump;
-            }
-        }
-        else
-        {
-            bool clay = Workpieces.IsClay(w.Kind);
-            var lumpColor = w.Kind == WorkKind.FireClay ? FireClay : w.Kind == WorkKind.RedClay ? RedClay : Clay;
-            int current = w.CurrentLayer();
-            for (int l = 0; l < w.Layers; l++)
-            for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                bool want = r.At(x, y, l);
-                if (w.At(x, y, l)) solid[I(x, y, l)] = clay ? (want ? lumpColor : ClayWrong) : KnapColor(w.Kind, x, y, want);
-                else if (clay && want && l == current) ghost[I(x, y, l)] = true;
-            }
-        }
-
+        var data = new MeshData();
+        Models.Emit(data, Models.WorkBody(w), 0, 0, 0, p.Sky / 15f, p.Block / 15f);
         var mesh = new ArrayMesh();
+        BlockMaterials.AddSurfaces(mesh, data);
+        return mesh;
+    }
+
+    /// <summary>Die Zeichen über dem Stück: was weg muss, der Umriss der Form und beim Ton, was noch fehlt.</summary>
+    private static ArrayMesh? Marks(Workpiece w, Piece p)
+    {
+        if (w.Template is not { } r) return null;
+        const int n = Workpieces.Size;
         var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
         int faces = 0;
-        for (int l = 0; l < layers; l++)
+        // Ein liegendes Rechteck, Maße in Blöcken
+        void Flat(float x0, float z0, float x1, float z1, float y, Color c)
+        {
+            foreach (var v in new[] { new Vector3(x0, y, z0), new(x1, y, z0), new(x1, y, z1), new(x0, y, z0), new(x1, y, z1), new(x0, y, z1) })
+            {
+                st.SetColor(c);
+                st.AddVertex(v);
+            }
+            faces++;
+        }
+        // Strich an einer Kante des Würfels, innen: Seite 0 Ost, 1 West, 2 Süd, 3 Nord
+        void Edge(int x, int y, int side, float top, float wide, Color c)
+        {
+            float x0 = x * V, x1 = x0 + V, z0 = y * V, z1 = z0 + V;
+            if (side == 0) x0 = x1 - wide;
+            else if (side == 1) x1 = x0 + wide;
+            else if (side == 2) z0 = z1 - wide;
+            else z1 = z0 + wide;
+            Flat(x0, z0, x1, z1, top, c);
+        }
+        bool clay = Workpieces.IsClay(w.Kind);
+        int current = w.CurrentLayer();
+        var ghost = new List<(int X, int Y, int L)>();
+        for (int l = 0; l < w.Layers; l++)
         for (int y = 0; y < n; y++)
         for (int x = 0; x < n; x++)
-            if (solid[I(x, y, l)] is { } c)
-                faces += AddCube(st, x, y, l, c, (ax, ay, al) =>
-                    ax >= 0 && ax < n && ay >= 0 && ay < n && al >= 0 && al < layers && solid[I(ax, ay, al)] is not null, 0);
-        if (faces > 0)
         {
-            st.SetMaterial(p.Solid);
-            st.Commit(mesh);
+            bool want = r.At(x, y, l);
+            if (!w.At(x, y, l))
+            {
+                if (clay && want && l == current) ghost.Add((x, y, l));
+                continue;
+            }
+            float top = Models.WorkTop(w, x, y, l) * V + Lift;
+            if (clay)
+            {
+                if (!want && !w.At(x, y, l + 1)) Flat(x * V, y * V, (x + 1) * V, (y + 1) * V, top, ClayWrong);
+                continue;
+            }
+            if (!want) Flat(x * V, y * V, (x + 1) * V, (y + 1) * V, top, Away);
+            for (int side = 0; side < 4; side++)
+            {
+                int ax = x + (side == 0 ? 1 : side == 1 ? -1 : 0), ay = y + (side == 2 ? 1 : side == 3 ? -1 : 0);
+                if (!want) Edge(x, y, side, top + Lift, Seam, AwaySeam);
+                else if (!r.At(ax, ay, l)) Edge(x, y, side, top + Lift, Line, Outline);
+            }
         }
-
-        st = new SurfaceTool();
-        st.Begin(Mesh.PrimitiveType.Triangles);
-        faces = 0;
-        for (int l = 0; l < layers; l++)
-        for (int y = 0; y < n; y++)
-        for (int x = 0; x < n; x++)
-            if (ghost[I(x, y, l)])
-                faces += AddCube(st, x, y, l, Ghost, (ax, ay, al) =>
-                    ax >= 0 && ax < n && ay >= 0 && ay < n && al >= 0 && al < layers && (ghost[I(ax, ay, al)] || solid[I(ax, ay, al)] is not null), 0.004f);
-        if (faces > 0)
-        {
-            st.SetMaterial(p.Glow);
-            st.Commit(mesh);
-        }
+        foreach (var (x, y, l) in ghost)
+            faces += AddCube(st, x, y, l, Ghost, (ax, ay, al) => w.At(ax, ay, al) || al == current && r.At(ax, ay, al), 0.004f);
+        if (faces == 0) return null;
+        var mesh = new ArrayMesh();
+        st.SetMaterial(p.Glow);
+        st.Commit(mesh);
         return mesh;
     }
 

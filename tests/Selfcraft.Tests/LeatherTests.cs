@@ -18,34 +18,76 @@ public static class LeatherTests
     // ---------------- Gerben im Fass ----------------
 
     [Test]
-    public static void TanningTakesTwoStepsInTheBarrel()
+    public static void TanningTakesFourBathsAndEightDays()
     {
-        // Gerbbrühe: Wasser und Eichensamen, für das ganze Wasser oder gar nicht
-        Assert.True(Barrels.For(ItemIds.WaterLiquid, ItemIds.OakSeed) is { ItemsPerLiter: Tanning.AcornsPerLiter, OutLiquid: ItemIds.TanLiquid }, "Brühe aus Wasser und Eicheln");
-        Assert.True(Barrels.For(ItemIds.TanLiquid, ItemIds.Hide) is { ItemsPerLiter: Tanning.HidesPerLiter, OutItem: ItemIds.Leather, OutPerLiter: Tanning.HidesPerLiter }, "Leder aus Rohfell in Brühe");
-        Assert.True(Barrels.For(ItemIds.WaterLiquid, ItemIds.Hide) is null, "Rohfell allein in Wasser wird nichts");
-        Assert.True(Barrels.For(ItemIds.TanLiquid, ItemIds.OakSeed) is null, "Eicheln in Brühe auch nicht");
+        // je Haut zwei Liter in jedem Bad, die Zeiten des Vorbilds
+        foreach (var (bath, hide, output, hours) in new[]
+                 {
+                     (ItemIds.LimeWater, ItemIds.Hide, ItemIds.SoakedHide, 20.0), (ItemIds.WeakTan, ItemIds.ScrapedHide, ItemIds.TannedHide, 72),
+                     (ItemIds.TanLiquid, ItemIds.TannedHide, ItemIds.Leather, 108),
+                 })
+        {
+            Assert.True(Barrels.For(bath, hide) is { ItemsPerLiter: 1, OutPerLiter: 1, PerLiters: 2 } r && r.OutItem == output && r.Hours == hours, $"{Name(hide)} wird {Name(output)}");
+            ItemStack[] barrel = [S(hide, 5), ItemStack.Empty, S(bath, 7)];
+            Assert.Equal((BrewStand.Runs, 3, 0), Barrels.StandOf(barrel), "sieben Liter reichen für drei Häute");
+            Assert.True(!Barrels.Mix(barrel) && Barrels.Convert(barrel) && barrel[Barrels.OutputSlot] == S(output, 3) && barrel[Barrels.InputSlot] == S(hide, 2) && barrel[Barrels.LiquidSlot] == S(bath, 1), "drei Häute, sechs Liter");
+            Assert.True(ContainerRules.Accepts(ContainerKind.Barrel, Barrels.InputSlot, hide), "darf ins Fass");
+        }
+        // eine Haut nach der anderen: kein Bad lässt sich überspringen
+        foreach (var (bath, hide) in new[] { (ItemIds.WaterLiquid, ItemIds.Hide), (ItemIds.WeakTan, ItemIds.Hide), (ItemIds.TanLiquid, ItemIds.Hide), (ItemIds.TanLiquid, ItemIds.ScrapedHide), (ItemIds.WeakTan, ItemIds.SoakedHide), (ItemIds.WeakTan, ItemIds.TannedHide) })
+            Assert.True(Barrels.For(bath, hide) is null, $"{Name(hide)} in {Barrels.LiquidName(bath)}: nichts");
+        Assert.True(Barrels.BrewText([S(ItemIds.Hide, 2), default, S(ItemIds.TanLiquid, 5)], 0) == "Rohfell braucht Kalkwasser.", "das Fass sagt, was fehlt");
 
-        int acorns = Tanning.AcornsPerLiter, hides = Tanning.HidesPerLiter;
-        ItemStack[] barrel = [S(ItemIds.OakSeed, acorns * 8 - 1), ItemStack.Empty, S(ItemIds.WaterLiquid, 8)];
-        Assert.True(!Barrels.Mix(barrel), $"{acorns * 8 - 1} Eicheln reichen nicht für 8 Liter");
-        barrel[Barrels.InputSlot] = S(ItemIds.OakSeed, acorns * 8 + 3);
-        Assert.True(Barrels.Mix(barrel) && barrel[Barrels.LiquidSlot] == S(ItemIds.TanLiquid, 8) && barrel[Barrels.InputSlot] == S(ItemIds.OakSeed, 3), "8 l Gerbbrühe, 3 Eicheln übrig");
+        // Brühe: aus Wasser schwache, aus schwacher starke, mit Rinde oder Eicheln, für die ganze Flüssigkeit oder gar nicht
+        foreach (var (from, to) in new[] { (ItemIds.WaterLiquid, ItemIds.WeakTan), (ItemIds.WeakTan, ItemIds.TanLiquid) })
+        {
+            Assert.True(Barrels.For(from, ItemIds.OakSeed) is { Hours: 24 } a && a.OutLiquid == to && a.Need(10) == 10, "zehn Eicheln für zehn Liter");
+            Assert.True(Barrels.For(from, ItemIds.OakBark) is { Hours: 24 } b && b.OutLiquid == to && b.Need(10) == Tanning.BarkPerLog && b.Need(11) == 3, "ein Stamm Rinde für zehn Liter");
+            ItemStack[] barrel = [S(ItemIds.OakSeed, 7), ItemStack.Empty, S(from, 8)];
+            Assert.True(!Barrels.Convert(barrel), "sieben Eicheln reichen nicht für acht Liter");
+            barrel[Barrels.InputSlot] = S(ItemIds.OakSeed, 11);
+            Assert.True(Barrels.Convert(barrel) && barrel[Barrels.LiquidSlot] == S(to, 8) && barrel[Barrels.InputSlot] == S(ItemIds.OakSeed, 3), "acht Liter, drei Eicheln übrig");
+        }
+        Assert.True(Barrels.For(ItemIds.TanLiquid, ItemIds.OakSeed) is null, "stärker als stark geht nicht");
+        Assert.Equal(ItemIds.TanLiquid, (ushort)2212, "die alte Brühe ist die starke");
+    }
 
-        // Rohfell: je Liter Brühe so viele Felle, der Rest bleibt
-        barrel[Barrels.InputSlot] = S(ItemIds.Hide, 3 * hides);
-        Assert.True(Barrels.Mix(barrel) && barrel[Barrels.OutputSlot] == S(ItemIds.Leather, 3 * hides) && barrel[Barrels.LiquidSlot] == S(ItemIds.TanLiquid, 5)
-                    && barrel[Barrels.InputSlot].IsEmpty, "3 l Brühe verbraucht, 5 l bleiben");
-        barrel[Barrels.InputSlot] = S(ItemIds.Hide, 7 * hides);
-        Assert.True(Barrels.Mix(barrel) && barrel[Barrels.OutputSlot] == S(ItemIds.Leather, 8 * hides) && barrel[Barrels.LiquidSlot].IsEmpty
-                    && barrel[Barrels.InputSlot] == S(ItemIds.Hide, 2 * hides), "5 l Brühe verbraucht, 2 l Felle übrig");
+    [Test]
+    public static void SlakedLimeAndWaterMakeLimeWaterBothWays()
+    {
+        foreach (var (tank, pour) in new[] { (ItemIds.SlakedLime, ItemIds.WaterLiquid), (ItemIds.WaterLiquid, ItemIds.SlakedLime) })
+        {
+            ItemStack[] barrel = [ItemStack.Empty, ItemStack.Empty, S(tank, 7)];
+            Assert.True(Barrels.UseBucket(barrel, Barrels.Bucket(pour, 10)) is { } rest && Barrels.LiquidIn(rest.Id) == pour && Barrels.LitersIn(rest) == 3 && barrel[Barrels.LiquidSlot] == S(ItemIds.LimeWater, 14), "sieben und sieben Liter geben vierzehn");
+            ItemStack[] much = [ItemStack.Empty, ItemStack.Empty, S(tank, 11)];
+            Assert.True(Barrels.UseBucket(much, Barrels.Bucket(pour, 10)) is null && much[Barrels.LiquidSlot] == S(tank, 11) && Barrels.BlendNeed(much[Barrels.LiquidSlot], pour) == 11, "ein Eimer reicht nicht für elf");
+        }
+        foreach (var (liquid, bucket) in new[] { (ItemIds.LimeWater, ItemIds.BucketLimeWater), (ItemIds.WeakTan, ItemIds.BucketWeakTan) })
+        {
+            Assert.True(Barrels.Bucket(liquid, 6) is { Data: 6 } full && full.Id == bucket && Barrels.LiquidIn(bucket) == liquid && Barrels.IsLiquid(liquid) && Barrels.IsBucket(bucket) && Barrels.LiquidName(liquid).Length > 0, $"Eimer mit {Barrels.LiquidName(liquid)}");
+            Assert.True(!ItemCatalog.Listed.Any(d => d.Id == liquid || d.Id == bucket) && Barrels.CapacityOf(liquid) == Barrels.Liters, "nicht in der Liste, ein ganzes Fass");
+        }
+        Assert.True(Lexicon.ItemFor(ItemIds.BucketLimeWater) == ItemIds.SoakedHide && Lexicon.ItemFor(ItemIds.WeakTan) == ItemIds.TannedHide, "die Hilfe führt zur Haut");
+        Assert.True(ItemCatalog.ProcessesFor(ItemIds.LimeWater).Any(p => p.Input == ItemIds.BucketSlakedLime && p.Verb == "ansetzen"), "Kalkwasser im Nachschlagewerk");
+        Assert.Equal("Schwache Gerbbrühe, noch 1 Tag", Larder.ContentText(BlockIds.Barrel, [S(ItemIds.OakBark, 2), default, S(ItemIds.WaterLiquid, 10), default, S(ItemIds.WeakTan, 24)]), "beim Anschauen");
+    }
 
-        // ein belegtes Ergebnisfeld mit etwas anderem blockiert
-        ItemStack[] blocked = [S(ItemIds.Hide, 2), S(ItemIds.Quark, 1), S(ItemIds.TanLiquid, 4)];
-        Assert.True(!Barrels.Mix(blocked), "Ergebnisfeld belegt");
-        Assert.True(Barrels.IsIngredient(ItemIds.OakSeed) && Barrels.IsIngredient(ItemIds.Hide), "Eicheln und Rohfell kommen ins Zutatenfeld");
-        Assert.True(ContainerRules.Accepts(ContainerKind.Barrel, Barrels.InputSlot, ItemIds.Hide) && ContainerRules.Accepts(ContainerKind.Barrel, Barrels.InputSlot, ItemIds.OakSeed),
-            "das Fenster nimmt beides an");
+    /// <summary>Jede Stufe hat ihren eigenen Körper mit eigenen Flächen.</summary>
+    [Test]
+    public static void HidesAndBarkHaveBodiesOfTheirOwn()
+    {
+        var seen = new HashSet<string>();
+        for (int k = 0; k < TanneryParts.Count; k++)
+        {
+            var rgba = TextureAtlas.BuildTileRgba(TanneryParts.Tile(k));
+            Assert.True(Enumerable.Range(0, rgba.Length / 4).All(i => rgba[i * 4 + 3] == 255 && !(rgba[i * 4] == 255 && rgba[i * 4 + 1] == 0 && rgba[i * 4 + 2] == 255)) && seen.Add(Convert.ToBase64String(rgba)), $"Kachel {k}: gemalt und eigen");
+        }
+        foreach (ushort id in Tanning.BodyIds.Append(ItemIds.Hide))
+        {
+            var form = Models.ItemForm(id);
+            Assert.True(form is { Count: > 5 } && seen.Add(string.Join(";", form.Select(b => $"{b.X0:0.0},{b.Y0:0.0},{b.Tile}"))), $"{Name(id)}: eigener Körper");
+            Assert.True(ItemCatalog.Listed.Any(d => d.Id == id) && Lexicon.HelpFor(id) is "guide:gerben" or not "", $"{Name(id)}: steht im Nachschlagewerk");
+        }
     }
 
     [Test]
@@ -53,7 +95,7 @@ public static class LeatherTests
     {
         var full = Barrels.Bucket(ItemIds.TanLiquid, 7);
         Assert.True(full is { Id: ItemIds.BucketTan, Data: 7 } && Barrels.LiquidIn(full.Id) == ItemIds.TanLiquid && Barrels.LitersIn(full) == 7, "Eimer mit 7 l");
-        Assert.True(Barrels.IsLiquid(ItemIds.TanLiquid) && Barrels.IsBucket(ItemIds.BucketTan) && Barrels.LiquidName(ItemIds.TanLiquid) == "Gerbbrühe", "Flüssigkeit und Name");
+        Assert.True(Barrels.IsLiquid(ItemIds.TanLiquid) && Barrels.IsBucket(ItemIds.BucketTan) && Barrels.LiquidName(ItemIds.TanLiquid) == "starke Gerbbrühe", "Flüssigkeit und Name");
         Assert.True(!ItemCatalog.Listed.Any(d => d.Id is ItemIds.TanLiquid or ItemIds.BucketTan), "Flüssigkeit und Eimer stehen nicht in der Liste");
         Assert.Equal(ItemIds.Leather, Lexicon.ItemFor(ItemIds.BucketTan), "die Hilfe zum Eimer führt zum Leder");
 
@@ -69,18 +111,18 @@ public static class LeatherTests
     public static void LeatherIsInTheBookWithItsWayOfMaking()
     {
         Assert.True(ItemCatalog.Listed.Any(d => d.Id == ItemIds.Leather) && Name(ItemIds.Leather) == "Leder", "Leder steht im Nachschlagewerk");
-        Assert.True(ItemCatalog.ProcessesFor(ItemIds.Leather).Any(p => p.Station == ContainerKind.Barrel && p.Input == ItemIds.Hide && p.Verb == "gerben"
+        Assert.True(ItemCatalog.ProcessesFor(ItemIds.Leather).Any(p => p.Station == ContainerKind.Barrel && p.Input == ItemIds.TannedHide && p.Verb == "gerben"
                                                                           && p.Note.Contains("Gerbbrühe")), "Gerben im Fass");
         Assert.True(ItemCatalog.ProcessesFor(ItemIds.TanLiquid).Any(p => p.Station == ContainerKind.Barrel && p.Input == ItemIds.OakSeed && p.Verb == "ansetzen"
-                                                                         && p.Note.Contains("Wasser")), "Gerbbrühe im Fass");
-        Assert.True(ItemCatalog.Source(ItemIds.Leather).Contains("Eichensamen") && ItemCatalog.Source(ItemIds.Leather).Contains("Rohfell"), "So stellt man es her");
+                                                                         && p.Note.Contains("schwache Gerbbrühe") && p.Note.Contains("nach 1 Spieltag")), "Gerbbrühe im Fass");
+        Assert.True(ItemCatalog.Source(ItemIds.Leather).Contains("Eicheln") && ItemCatalog.Source(ItemIds.Leather).Contains("Rohfell"), "So stellt man es her");
         Assert.Equal("guide:gerben", Lexicon.HelpFor(ItemIds.Leather), "Hilfe zum Leder");
         Assert.True(ItemCatalog.OtherUses(ItemIds.Leather).Contains("Flicken am Rüstungsständer") && ItemCatalog.OtherUses(ItemIds.Leather).Contains("Lederteile"), "zum Flicken");
 
         var page = Lexicon.Find(Lexicon.ItemPageId(ItemIds.Leather))!;
         Assert.True(page.Parts.Any(p => p.Kind == PartKind.Recipes) && page.Parts.Any(p => p.Kind == PartKind.Uses), "Herstellung und Verwendung");
         var guide = Lexicon.Find("guide:gerben")!;
-        Assert.True(guide.Parts.Any(p => p.Kind == PartKind.Table && p.Lines.Any(l => l.StartsWith("Rohfell gerben|", StringComparison.Ordinal)))
+        Assert.True(guide.Parts.Any(p => p.Kind == PartKind.Table && p.Lines.Any(l => l.StartsWith("Angerben (Fass)|", StringComparison.Ordinal)))
                     && guide.Parts.Any(p => p.Kind == PartKind.Recipes && p.Ids.Contains(ItemIds.Leather)), "Artikel mit Tabelle und Verfahren");
         Assert.True(Lexicon.Search("Gerben").Any(p => p.Id == "guide:gerben") && Lexicon.Search("schadensarten").Any(p => p.Id == "guide:schaden"), "beide Artikel lassen sich suchen");
     }
@@ -111,21 +153,43 @@ public static class LeatherTests
             }
             (ItemStack Input, ItemStack Output, ItemStack Liquid) Barrel() => server.BarrelForTest(barrel)!.Value;
 
-            // Wasser hinein, Eicheln dazu: Gerbbrühe
+            // Wasser hinein, Eicheln dazu: schwache, dann starke Brühe
+            void Bath(ushort liquid, int liters)
+            {
+                server.PutInContainerForTest(barrel, Barrels.OutputSlot, ItemStack.Empty);
+                server.PutInContainerForTest(barrel, Barrels.InputSlot, ItemStack.Empty);
+                server.PutInContainerForTest(barrel, Barrels.LiquidSlot, S(liquid, liters));
+            }
             Hold(Barrels.Bucket(ItemIds.WaterLiquid, 10));
             a.UseBlock(barrel, false);
             Assert.Eventually(() => Barrel().Liquid == S(ItemIds.WaterLiquid, 10), Pump, "Wasser im Fass");
-            server.PutInContainerForTest(barrel, Barrels.InputSlot, S(ItemIds.OakSeed, Tanning.AcornsPerLiter * 10));
-            Assert.Eventually(() => Barrel() is { Liquid: { Id: ItemIds.TanLiquid, Count: 10 }, Input.IsEmpty: true }, Pump, "Gerbbrühe");
+            server.PutInContainerForTest(barrel, Barrels.InputSlot, S(ItemIds.OakSeed, 20));
+            BrewingTests.Ripen(server, barrel, Tanning.BrewHours, Pump);
+            Assert.Eventually(() => Barrel() is { Liquid: { Id: ItemIds.WeakTan, Count: 10 }, Input.Count: 10 }, Pump, "schwache Gerbbrühe");
+            BrewingTests.Ripen(server, barrel, Tanning.BrewHours, Pump);
+            Assert.Eventually(() => Barrel() is { Liquid: { Id: ItemIds.TanLiquid, Count: 10 }, Input.IsEmpty: true }, Pump, "die übrigen Eicheln machen sie stark");
 
-            // Rohfell hinein: Leder
-            server.PutInContainerForTest(barrel, Barrels.InputSlot, S(ItemIds.Hide, 6 * Tanning.HidesPerLiter));
-            Assert.Eventually(() => Barrel() is { Output: { Id: ItemIds.Leather } out6, Liquid: { Id: ItemIds.TanLiquid, Count: 4 } } && out6.Count == 6 * Tanning.HidesPerLiter, Pump, "Leder");
+            // Löschkalk im Fass, Wasser aus dem Eimer: Kalkwasser, darin das Rohfell
+            Bath(ItemIds.SlakedLime, 6);
+            Hold(Barrels.Bucket(ItemIds.WaterLiquid, 10));
+            a.UseBlock(barrel, false);
+            Assert.Eventually(() => Barrel().Liquid == S(ItemIds.LimeWater, 12) && a.Inventory[0] is { Id: ItemIds.BucketWater, Data: 4 }, Pump, "zwölf Liter Kalkwasser");
+            server.PutInContainerForTest(barrel, Barrels.InputSlot, S(ItemIds.Hide, 6));
+            BrewingTests.Ripen(server, barrel, Tanning.LimeHours, Pump);
+            Assert.Eventually(() => Barrel() is { Output: { Id: ItemIds.SoakedHide, Count: 6 }, Liquid.IsEmpty: true }, Pump, "eingeweicht");
+            Bath(ItemIds.WeakTan, 12); // geschabt wird am Boden (eigene Tests)
+            server.PutInContainerForTest(barrel, Barrels.InputSlot, S(ItemIds.ScrapedHide, 6));
+            BrewingTests.Ripen(server, barrel, Tanning.WeakHours, Pump);
+            Assert.Eventually(() => Barrel().Output == S(ItemIds.TannedHide, 6), Pump, "angegerbt");
+            Bath(ItemIds.TanLiquid, 16);
+            server.PutInContainerForTest(barrel, Barrels.InputSlot, S(ItemIds.TannedHide, 6));
+            BrewingTests.Ripen(server, barrel, Tanning.StrongHours, Pump);
+            Assert.Eventually(() => Barrel() is { Output: { Id: ItemIds.Leather, Count: 6 }, Liquid: { Id: ItemIds.TanLiquid, Count: 4 } }, Pump, "sechs Leder");
 
             // die Brühe, die übrig ist, im Eimer herausschöpfen und im Fass wieder ausgießen
             Hold(S(ItemIds.Bucket));
             a.UseBlock(barrel, false);
-            Assert.Eventually(() => a.Inventory[0] is { Id: ItemIds.BucketTan, Data: 4 } && Barrel().Liquid.IsEmpty, Pump, "Eimer mit 4 l Gerbbrühe");
+            Assert.Eventually(() => a.Inventory[0] is { Id: ItemIds.BucketTan, Data: 4 } && Barrel().Liquid.IsEmpty, Pump, "Eimer mit 4 l starker Gerbbrühe");
             a.UseBlock(barrel, false);
             Assert.Eventually(() => a.Inventory[0].Id == ItemIds.Bucket && Barrel().Liquid == S(ItemIds.TanLiquid, 4), Pump, "wieder im Fass");
 
@@ -138,12 +202,31 @@ public static class LeatherTests
         finally { Directory.Delete(dir, true); }
     }
 
+    // ---------------- Felle je Tier ----------------
+
+    /// <summary>
+    /// Ein Rohfell gibt ein Leder. Je Tier gibt es so viele, wie die Haut des Vorbilds Leder gibt (klein 1, mittel 2, groß 3, riesig 5), mal der Zahl der
+    /// Häute dort: Wolf 1,5 mittlere, Reh 1,7, Ziege 1,7, Schaf 1,2 große, Bär eine riesige. Nur der Hase gibt hier ein ganzes statt eines halben.
+    /// </summary>
+    [Test]
+    public static void AnimalsGiveAsMuchLeatherAsTheirSizeAllows()
+    {
+        foreach (var (kind, leather) in new[]
+                 {
+                     (EntityKind.Hare, 1), (EntityKind.Wolf, 3), (EntityKind.Pig, 3), (EntityKind.Deer, 3.4), (EntityKind.Goat, 3.4), (EntityKind.Sheep, 3.6), (EntityKind.Bear, 5),
+                 })
+            Assert.Equal(leather, Creatures.Get(kind).Drops.Single(d => d.Item == ItemIds.Hide).Avg, $"{Creatures.Get(kind).Name}: Rohfelle im Schnitt");
+        var way = Tanning.BarrelRecipes().Where(r => r.OutItem != 0).ToArray();
+        Assert.True(way[0].Item == ItemIds.Hide && way[^1].OutItem == ItemIds.Leather && way.Length == 3, "vom Rohfell zum Leder: einweichen, angerben, ausgerben");
+        foreach (var bath in way) Assert.Equal(bath.ItemsPerLiter, bath.OutPerLiter, $"{ItemRegistry.Get(bath.Item).Name}: aus einem Stück wird eins, am Ende ist je Rohfell ein Leder da");
+    }
+
     // ---------------- Die Lederteile ----------------
 
     [Test]
     public static void EveryLeatherPartIsCraftableMendableAndHasItsPlace()
     {
-        int[] hides = [2, 4, 2, 1, 1, 3, 1, 2]; // Kopf, Brust, Schultern, Oberarme, Unterarme, Oberschenkel, Knie, Unterschenkel
+        int[] hides = [7, 12, 4, 3, 3, 6, 2, 3]; // Kopf, Brust, Schultern, Oberarme, Unterarme, Oberschenkel, Knie, Unterschenkel
         int totalLeather = 0, totalCord = 0;
         for (int s = 0; s < ArmorParts.BodySpots; s++)
         {
@@ -177,7 +260,7 @@ public static class LeatherTests
             Assert.Equal(0, ArmorParts.Repaired(worn, 2).Data, $"{Name(part)}: danach ganz");
             Assert.Equal(info.Durability - (info.Durability + 1) / 2, ArmorParts.Repaired(worn, 1).Data, $"{Name(part)}: ein Stück: halb");
         }
-        Assert.True(totalLeather == 16 && totalCord == 16, $"voller Satz: {totalLeather} Leder und {totalCord} Zwirn");
+        Assert.True(totalLeather == 40 && totalCord == 16, $"voller Satz: {totalLeather} Leder und {totalCord} Zwirn");
         var cost = ArmorParts.RepairCost([S(ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Leather, ArmorStuff.Leather)) with { Data = 1 },
             S(ArmorParts.Id(ArmorSpot.Helm, ArmorForm.Leather, ArmorStuff.Leather)) with { Data = 100 }]);
         Assert.True(cost.Count == 1 && cost[ItemIds.Leather] == 3, "Flickmaterial: Leder");
@@ -256,7 +339,7 @@ public static class LeatherTests
             Assert.Equal($"{ArmorParts.FormName(form)}|" + string.Join("|", DamageTypes.All.Select(t => $"{ArmorParts.Resist(form, t) * 100:0} %")), line, "Zeile " + ArmorParts.FormName(form));
 
         var cost = tables.Single(t => t.Lines[0] == "Stelle|Leder|Zwirn").Lines;
-        Assert.True(cost.Contains("Brust|4|2") && cost.Contains("Voller Satz|16|16") && cost.Count == 1 + ArmorParts.BodySpots + 1, string.Join(", ", cost));
+        Assert.True(cost.Contains("Brust|12|2") && cost.Contains("Voller Satz|40|16") && cost.Count == 1 + ArmorParts.BodySpots + 1, string.Join(", ", cost));
         Assert.True(guide.Parts.Any(p => p.Kind == PartKind.Recipes && p.Ids.Contains(ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Leather, ArmorStuff.Leather))), "Rezepte der Lederteile");
         Assert.True(guide.Parts.Any(p => p.Kind == PartKind.See && p.Lines.Contains("guide:gerben") && p.Lines.Contains("guide:schaden")), "Verweise auf Gerben und Schadensarten");
         // die Tabelle der Materialien rechnet nicht mit Metall, wo keines ist

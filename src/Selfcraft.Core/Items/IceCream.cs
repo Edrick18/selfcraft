@@ -124,10 +124,11 @@ public static class IceCream
     }
 
     /// <summary>
-    /// Was vom Eimer liegen bleibt, wenn ein Rezept einen vollen als Zutat nimmt: Es verbraucht nur <see cref="MilkLiters"/>. Leer für alles andere.
+    /// Was vom Eimer liegen bleibt, wenn ein Rezept einen vollen als Zutat nimmt: Eismasse und Teig verbrauchen nur <see cref="MilkLiters"/>, also einen
+    /// Liter Milch oder Wasser. Leer für alles andere.
     /// </summary>
     public static ItemStack Remainder(ItemStack used) =>
-        !used.IsEmpty && Barrels.LiquidIn(used.Id) is var liquid and not 0 ? Barrels.Bucket(liquid, Barrels.LitersIn(used) - MilkLiters) : ItemStack.Empty;
+        !used.IsEmpty && Barrels.LiquidIn(used.Id) != 0 ? Barrels.Left(used, Barrels.LitersIn(used) - MilkLiters) : ItemStack.Empty;
 
     internal static IEnumerable<ProcessRecipe> Processes()
     {

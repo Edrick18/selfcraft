@@ -76,10 +76,10 @@ public static class Angling
 
     public static readonly RodDef[] Rods =
     [
-        new(ItemIds.StickRod, "Angelstock", Epoch.Stone, 9, 2.2, 1.6, 60),
-        new(ItemIds.RingRod, "Ringrute", Epoch.Copper, 14, 3.1, 1.9, 110) { Look = RodLook.Ringed, Rings = true },
-        new(ItemIds.GearRod, "Rollenrute", Epoch.Mechanics, 22, 4.3, 2.6, 220) { Look = RodLook.Geared, Rings = true, Brake = 0.6 },
-        new(ItemIds.LedgerRod, "Grundrute", Epoch.Industry, 28, 6, 1.7, 400) { Look = RodLook.Ledger, Rings = true, Brake = 0.6, Ground = true, Stray = 0.09 },
+        new(ItemIds.StickRod, "Angelstock", Epoch.Stone, 9, 2.2, 1.6, 300),
+        new(ItemIds.RingRod, "Ringrute", Epoch.Copper, 14, 3.1, 1.9, 550) { Look = RodLook.Ringed, Rings = true },
+        new(ItemIds.GearRod, "Rollenrute", Epoch.Mechanics, 22, 4.3, 2.6, 1100) { Look = RodLook.Geared, Rings = true, Brake = 0.6 },
+        new(ItemIds.LedgerRod, "Grundrute", Epoch.Industry, 28, 6, 1.7, 2000) { Look = RodLook.Ledger, Rings = true, Brake = 0.6, Ground = true, Stray = 0.09 },
     ];
 
     public static RodDef? RodOf(ushort item) => Rods.FirstOrDefault(r => r.Item == item);

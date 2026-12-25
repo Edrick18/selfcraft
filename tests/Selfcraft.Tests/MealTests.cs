@@ -55,7 +55,7 @@ public static class MealTests
         var bowl = new ItemStack(Cooking.BowlMeal(MealKind.Jam), 1, 0, jam.Mix);
         Assert.Equal("Marmelade aus Beeren und Trauben", Cooking.DishName(bowl), "der Honig steht nicht im Namen");
         var n = Cooking.NourishmentOf(bowl);
-        Assert.True(Near(n.Satiety, 340) && Near(n.Groups[(int)FoodGroup.Fruit], 340), $"zweimal Obst und Honig ({n.Satiety})");
+        Assert.True(Near(n.Satiety, 440) && Near(n.Groups[(int)FoodGroup.Fruit], 440), $"zweimal Obst und Honig ({n.Satiety})");
         Assert.Equal(45.0, Cooking.ShelfLifeDays(MealKind.Jam), "Marmelade: 45 Tage");
         Assert.True(Cooking.ShelfLifeDays(MealKind.Soup) == Cooking.ShelfLifeDays(MealKind.MeatStew), "Suppe wie Eintopf");
 
@@ -82,7 +82,7 @@ public static class MealTests
             "Fleisch", "Geflügel", "Möhre", "Zwiebel", "Rübe", "Kohl", "Pastinake", "Maniok", "Kürbis", "Fenchel", // 1 bis 10
             "Sojabohnen", "Erdnüsse", "Dinkel", "Roggen", "Amaranth", "Sonnenblumenkerne", "Reis", "Mehl", "Ei", "Beeren", // 11 bis 20
             "Ananas", "Milch", "Quark", "Käse", "Fisch", "Pökelfleisch", "Pökelfisch", "Sauerkraut", "Eingelegtem", "Trauben", // 21 bis 30
-            "Honig", "Krebs", "Muscheln", "Heidehonig", "Lavendelhonig", "Obstblütenhonig", "Kornblumenhonig", // 31 bis 37
+            "Honig", "Krebs", "Muscheln", "Heidehonig", "Lavendelhonig", "Obstblütenhonig", "Kornblumenhonig", "Steinpilz", "Fliegenpilz", // 31 bis 39
         ];
         var names = Cooking.PantryNames;
         for (int i = 0; i < fixedOrder.Length; i++) Assert.Equal(fixedOrder[i], i < names.Count ? names[i] : "", $"Nummer {i + 1}");
@@ -96,15 +96,15 @@ public static class MealTests
     {
         var bowl = new ItemStack(Cooking.BowlMeal(MealKind.MeatStew), 1, 8000, Cooking.Mix([ItemIds.RawMeat, ItemIds.RawMeat, ItemIds.Carrot, ItemIds.Onion]));
         var whole = Cooking.NourishmentOf(bowl);
-        Assert.True(Near(whole.Satiety, 900) && Cooking.EatenOf(bowl) == 0, "eine volle Schüssel");
+        Assert.True(Near(whole.Satiety, 1140) && Cooking.EatenOf(bowl) == 0, "eine volle Schüssel");
 
         var (first, rest) = Cooking.EatFrom(bowl, 400);
-        Assert.True(first.Satiety >= 400 && first.Satiety < 400 + 900f / Cooking.Bites + 0.1f, $"nur so viel, bis er satt ist ({first.Satiety})");
+        Assert.True(first.Satiety >= 400 && first.Satiety < 400 + 1140f / Cooking.Bites + 0.1f, $"nur so viel, bis er satt ist ({first.Satiety})");
         Assert.True(rest.Id == bowl.Id && rest.Data == bowl.Data && Cooking.EatenOf(rest) > 0, "dieselbe Schüssel mit derselben Frist");
-        Assert.True(Cooking.DishName(rest) == Cooking.DishName(bowl) && Near(first.Satiety + Cooking.NourishmentOf(rest).Satiety, 900), "der Rest ist genau das, was fehlt");
+        Assert.True(Cooking.DishName(rest) == Cooking.DishName(bowl) && Near(first.Satiety + Cooking.NourishmentOf(rest).Satiety, 1140), "der Rest ist genau das, was fehlt");
         Assert.True(ItemRegistry.Describe(rest).Contains("noch ") && !ItemRegistry.Describe(bowl).Contains("noch 100"), ItemRegistry.Describe(rest));
         var (second, empty) = Cooking.EatFrom(rest, 1500);
-        Assert.True(empty == S(ItemIds.Bowl) && Near(first.Satiety + second.Satiety, 900), "aufgegessen: nichts verloren, nichts dazu");
+        Assert.True(empty == S(ItemIds.Bowl) && Near(first.Satiety + second.Satiety, 1140), "aufgegessen: nichts verloren, nichts dazu");
         for (int g = 0; g < whole.Groups.Length; g++) Assert.True(Near(first.Groups[g] + second.Groups[g], whole.Groups[g]), $"Nährgruppe {g}");
 
         // In vielen kleinen Bissen kommt dasselbe heraus
@@ -117,8 +117,8 @@ public static class MealTests
             sum += bite.Satiety;
             Assert.True(++times <= Cooking.Bites, "einmal ist Schluss");
         }
-        Assert.True(Near(sum, 900) && left.Id == ItemIds.Bowl, $"Bissen für Bissen: {sum}");
-        Assert.True(Cooking.EatFrom(bowl, 880).Bowl.Id == ItemIds.Bowl, "ein winziger Rest wird mitgegessen");
+        Assert.True(Near(sum, 1140) && left.Id == ItemIds.Bowl, $"Bissen für Bissen: {sum}");
+        Assert.True(Cooking.EatFrom(bowl, 1120).Bowl.Id == ItemIds.Bowl, "ein winziger Rest wird mitgegessen");
 
         // Das Brot dabei bleibt dabei, und Schüsseln aus alten Spielständen (ohne Zutaten) gehen genauso
         var bread = bowl with { Extra = bowl.Extra | Sandwiches.BreadFlag };
@@ -190,13 +190,13 @@ public static class MealTests
     public static void TheCrockIsShapedFromClayAndFiredAndExplained()
     {
         var shape = Workpieces.Making(ItemIds.RawCrock).Single();
-        Assert.True(shape.Kind == WorkKind.Clay && shape.Cost is >= 10 and <= 24, $"aus {shape.Cost} Klumpen Ton geformt");
+        Assert.True(shape.Kind == WorkKind.Clay && shape.Cost == 5, $"aus {shape.Cost} Klumpen Ton geformt");
         Assert.True(FireRules.Fired(ItemIds.RawCrock) == ItemIds.Crock, "in der Brenngrube gebrannt");
         foreach (ushort id in new[] { ItemIds.RawCrock, ItemIds.Crock, Cooking.CrockMeal(MealKind.Jam), Cooking.CrockMeal(MealKind.Jam, seal: true), ItemIds.PotSoup, ItemIds.BowlJam })
             Assert.Equal((4, 1), FireRules.GroundLayout(id), $"{ItemRegistry.Get(id).Name}: vier passen auf einen Block");
         var page = Lexicon.Pages.Single(p => p.Id == "guide:kochtopf");
         string text = string.Join("\n", page.Parts.SelectMany(p => p.Lines));
-        foreach (string word in new[] { "Suppe|", "Marmelade|", "versiegel", "satt bist", "60 Tage" }) Assert.True(text.Contains(word, StringComparison.OrdinalIgnoreCase), $"Lexikon: „{word}“");
+        foreach (string word in new[] { "Suppe|", "Marmelade|", "versiegel", "satt bist", $"Eintopf {Farming.ShelfLifeDays(Cooking.CrockMeal(MealKind.MeatStew, seal: true)):0} Tage" }) Assert.True(text.Contains(word, StringComparison.OrdinalIgnoreCase), $"Lexikon: „{word}“");
         foreach (ushort id in MealItems.Ids)
         {
             Assert.True(MealItems.Help(id).Length > 20, $"{ItemRegistry.Get(id).Name}: Kurztext");
@@ -280,7 +280,7 @@ public static class MealTests
                 Wait(() => a.Stats!.Satiety > 1490, "satt gegessen");
                 Wait(() => Cooking.EatenOf(a.Inventory[at]) > 0, "der Rest bleibt in der Schüssel");
                 rest = a.Inventory[at];
-                Assert.True(rest.Id == ItemIds.BowlSoup && Cooking.NourishmentOf(rest).Satiety is > 350 and < 420, $"von 600 rund 390 übrig ({ItemRegistry.Describe(rest)})");
+                Assert.True(rest.Id == ItemIds.BowlSoup && Cooking.NourishmentOf(rest).Satiety is > 600 and < 690, $"von 870 rund 650 übrig ({ItemRegistry.Describe(rest)})");
                 Assert.Equal(0, a.Inventory.CountOf(ItemIds.Bowl), "noch keine leere Schüssel");
             }
 
@@ -297,7 +297,7 @@ public static class MealTests
                 a.SelectSlot(Array.FindIndex(a.Inventory.Snapshot(), x => x.Id == ItemIds.BowlSoup));
                 a.Eat();
                 Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Bowl) == 1 && a.Inventory.CountOf(ItemIds.BowlSoup) == 0, Pump, "aufgegessen: die leere Schüssel ist wieder da");
-                Assert.True(a.Stats!.Satiety is > 640 and < 700, $"der Rest hat den Rest gebracht ({a.Stats.Satiety})");
+                Assert.True(a.Stats!.Satiety is > 890 and < 990, $"der Rest hat den Rest gebracht ({a.Stats.Satiety})");
             }
         }
         finally

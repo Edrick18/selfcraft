@@ -606,7 +606,8 @@ public static class FurnitureTests
             rig.Client.UseBlock(p.Offset(0, 1, 0), sneak: true);
             Assert.Eventually(() => rig.Server.ContainerSlotsForTest(p.Offset(0, 1, 0)).Count(s => s.Id == pot) == 2, rig.Pump, "ein zweites daneben");
             rig.Client.RequestBreak(p);
-            Assert.Eventually(() => rig.Block(p.Offset(0, 1, 0)) == BlockIds.Air && rig.Total(pot) >= 2, rig.Pump, "ohne Tisch fällt beides zu Boden");
+            Assert.Eventually(() => rig.Block(p.Offset(0, 1, 0)) == BlockIds.Air && rig.Block(p) == BlockIds.GroundStorage, rig.Pump, "ohne Tisch rutscht die Ablage auf den Boden");
+            Assert.Equal(2, rig.Server.ContainerSlotsForTest(p).Count(s => s.Id == pot), "mit beidem darauf");
             Assert.True(rig.Client.OwnSeat is null, "auf Tischen sitzt man nicht");
         }
         rig.Build((rig.At(2), Furniture.WoodTable));

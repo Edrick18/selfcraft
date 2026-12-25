@@ -107,11 +107,18 @@ public sealed partial class TerrainGenerator
     {
         (share, line) = (1, double.MaxValue);
         if (warmth <= least || g.Height < Sea + 3 || g.Flooded) return 0;
-        share = ClimateTrees(x, z, g.Height, out line);
-        if (IsSteppe(x, z)) share = System.Math.Min(share, WarmthFor(SteppeTrees));
+        share = TreeShare(x, z, g.Height, out line);
         warmth *= share;
         if (warmth <= least || IsBareRock(x, z, g.Height, DropAt(x, z, g.Height)) || IsCaveMouth(x, z)) return 0; // Teil 16: nicht auf offenem Fels
         return _structures.PlansNear(x, z, PlotClear).Count > 0 ? 0 : warmth;
+    }
+
+    /// <summary>Anteil der Bäume, den Klimazone und Steppe hier übrig lassen. Er bestimmt auch den Wuchs: Wer ihn braucht, fragt hier.</summary>
+    /// <param name="line">Baumgrenze.</param>
+    private double TreeShare(int x, int z, int h, out double line)
+    {
+        double share = ClimateTrees(x, z, h, out line);
+        return IsSteppe(x, z) ? System.Math.Min(share, WarmthFor(SteppeTrees)) : share;
     }
 
     /// <summary>So viele Blöcke um den Grundriss eines Bauwerks wächst kein Baum.</summary>
@@ -208,11 +215,14 @@ public sealed partial class TerrainGenerator
         var woods = WoodsAt(x >> 5, z >> 5);
         int i = woods.Find(x & 31, z & 31);
         if (i >= 0 && !IsGap(woods.Roll[i]) && System.Threading.Volatile.Read(ref woods.State[i]) > Barren) return woods.Plan(this, i);
-        // hier wächst nichts: so sähe der Baum aus
-        var g = GroundAt(x, z);
-        double share = ClimateTrees(x, z, h, out double line);
-        return new TreePlan(TreeKindAt(x, z, h), SizeAt(x, z, TreeRoll(x, z), Woodland(x, z), g, share, line), DiceAt(x, z));
+        // Hier wächst nichts, oder der Speicher hat die Stelle vergessen: Es muss derselbe Baum herauskommen wie in Sprouts, sonst hinge seine Form daran, in
+        // welcher Reihenfolge die Chunks entstehen
+        double share = TreeShare(x, z, h, out double line);
+        return PlanFor(x, z, h, TreeRoll(x, z), Woodland(x, z), GroundAt(x, z), share, line);
     }
+
+    private TreePlan PlanFor(int x, int z, int h, double roll, double wood, in Ground g, double share, double line) =>
+        new(TreeKindAt(x, z, h), SizeAt(x, z, roll, wood, g, share, line), DiceAt(x, z));
 
     private ulong DiceAt(int x, int z) => Hashing.Hash(Seed, x, 11, z);
 
@@ -387,7 +397,7 @@ public sealed partial class TerrainGenerator
             System.Threading.Volatile.Write(ref woods.State[i], Barren);
             return false;
         }
-        var plan = new TreePlan(TreeKindAt(x, z, g.Height), SizeAt(x, z, roll, wood, g, share, line), DiceAt(x, z));
+        var plan = PlanFor(x, z, g.Height, roll, wood, g, share, line);
         woods.Sprout(i, plan, RoomFor(plan));
         return true;
     }

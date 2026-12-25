@@ -70,7 +70,7 @@ public static partial class Lexicon
                     "Als Fleisch taugen rohes Fleisch, rohes Geflügel, Krebse, Froschschenkel und Quallen. Muschelfleisch nehmen alle, die Würmer mögen. Als Köderfisch dienen kleine Fische und rohes Filet."),
                 LexiconPart.Heading("Die Reuse"),
                 LexiconPart.List(
-                    "Der geflochtene Korb steht auf dem Grund im Wasser. Setz ihn an eine flache Stelle, die du vom Ufer aus erreichst.",
+                    "Aus Schilf, Stöcken und einem Seil, schon in der Steinzeit. Der Korb steht auf dem Grund im Wasser. Setz ihn an eine flache Stelle, die du vom Ufer aus erreichst.",
                     $"Rechtsklick mit Köder legt ein Stück hinein, mit Umschalt so viel, wie passt (bis zu {Angling.TrapBait}). Jeder Fang frisst eins.",
                     $"Wo kleine Fische leben, geht im Schnitt alle {Angling.TrapHours:0} Spielstunden einer hinein, höchstens {Angling.TrapCatch}. Das geht weiter, auch wenn du weit weg bist.",
                     "Wo Krebse leben, sitzt manchmal einer darin, mit Fleisch als Köder öfter.",

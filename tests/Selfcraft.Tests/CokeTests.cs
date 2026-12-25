@@ -13,7 +13,7 @@ public static class CokeTests
 {
     /// <summary>
     /// Der Koksofen ist ein hohler Würfel aus 26 Feuerziegelmauern mit der Tür mitten in einer Seite. Erst geschlossen lässt er sich
-    /// anzünden; 64 Steinkohle werden zu 12 Koks (wie in Vintage Story), danach geht er aus. Rauch steigt oben aus der Mitte.
+    /// anzünden; 64 Steinkohle werden zu 48 Koks (wie in Vintage Story), danach geht er aus. Rauch steigt oben aus der Mitte.
     /// </summary>
     [Test]
     public static void CokeOvenTurnsCoalIntoCoke()
@@ -26,8 +26,10 @@ public static class CokeTests
             "Feuerziegelmauer aus 4 Feuerziegeln");
         Assert.True(Recipes.All.Any(r => r.Output.Id == BlockIds.CokeOvenDoor && r.Inputs.Count(i => i == ItemIds.IronPlate) == 2), "Koksofentür aus 2 Eisenblechen");
         Assert.True(ContainerRules.Accepts(ContainerKind.CokeOven, ContainerRules.FuelSlot, ItemIds.Coal)
+                    && ContainerRules.Accepts(ContainerKind.CokeOven, ContainerRules.FuelSlot, ItemIds.Lignite)
                     && !ContainerRules.Accepts(ContainerKind.CokeOven, ContainerRules.FuelSlot, ItemIds.Charcoal)
-                    && !ContainerRules.Accepts(ContainerKind.CokeOven, ContainerRules.CokeSlot, ItemIds.Coal), "nur Steinkohle hinein, Koks nur heraus");
+                    && !ContainerRules.Accepts(ContainerKind.CokeOven, ContainerRules.FuelSlot, ItemIds.Anthracite)
+                    && !ContainerRules.Accepts(ContainerKind.CokeOven, ContainerRules.CokeSlot, ItemIds.Coal), "nur Steinkohle und Braunkohle hinein, Koks nur heraus");
         Assert.True(ItemCatalog.Processes().Any(p => p.Station == ContainerKind.CokeOven && p.Output == ItemIds.Coke), "im Nachschlagewerk");
 
         string dir = Path.Combine(Path.GetTempPath(), "selfcraft-test-" + Guid.NewGuid().ToString("N")[..8]);
@@ -70,7 +72,7 @@ public static class CokeTests
             Assert.True(a.World.GetBlock(door) == BlockIds.CokeOvenDoor, "nicht geschlossen: geht nicht an");
 
             server.SetBlocks((walls[0], BlockIds.FireBrickWall));
-            Assert.Eventually(() => server.FurnaceInfoForTest(door) is { } t && t.Contains("64 Steinkohle geben 12 Koks"), Pump, "geschlossen und gefüllt");
+            Assert.Eventually(() => server.FurnaceInfoForTest(door) is { } t && t.Contains("64 Steinkohle geben 48 Koks"), Pump, "geschlossen und gefüllt");
             a.Ignite(door, false);
             a.Ignite(door, true);
             Assert.Eventually(() => a.World.GetBlock(door) == BlockIds.CokeOvenDoorLit, Pump, "Koksofen brennt");
@@ -87,21 +89,21 @@ public static class CokeTests
             Assert.Eventually(() => a.World.GetBlock(door) == BlockIds.CokeOvenDoor, Pump, "fertig und aus", timeoutMs: 20000);
             a.UseBlock(door);
             Assert.Eventually(() => a.Container is { Kind: ContainerKind.CokeOven }, Pump, "Tür öffnet den Koksofen");
-            Assert.True(a.Container!.Slots[ContainerRules.CokeSlot] is { Id: ItemIds.Coke, Count: 12 } && a.Container.Slots[ContainerRules.FuelSlot].IsEmpty,
-                "64 Steinkohle wurden 12 Koks");
+            Assert.True(a.Container!.Slots[ContainerRules.CokeSlot] is { Id: ItemIds.Coke, Count: 48 } && a.Container.Slots[ContainerRules.FuelSlot].IsEmpty,
+                "64 Steinkohle wurden 48 Koks");
             a.CloseInventory();
 
-            // Eine halbe Lage: 40 Kohle geben 6 Koks, 8 bleiben übrig
-            server.PutInContainerForTest(door, ContainerRules.FuelSlot, new ItemStack(ItemIds.Coal, 40));
-            Pump();
+            // Braunkohle gibt die Hälfte: 22 geben 10 Koks, 2 bleiben übrig
+            server.PutInContainerForTest(door, ContainerRules.FuelSlot, new ItemStack(ItemIds.Lignite, 22));
+            Assert.Eventually(() => server.FurnaceInfoForTest(door) is { } t && t.Contains("20 Braunkohle geben 10 Koks"), Pump, "mit Braunkohle gefüllt");
             a.Ignite(door, false);
             a.Ignite(door, true);
             Assert.Eventually(() => a.World.GetBlock(door) == BlockIds.CokeOvenDoorLit, Pump, "wieder an");
-            server.SetCokeOvenForTest(door, 1150, 0.995);
+            server.SetCokeOvenForTest(door, 1090, 0.995);
             Assert.Eventually(() => a.World.GetBlock(door) == BlockIds.CokeOvenDoor, Pump, "wieder fertig", timeoutMs: 20000);
             a.UseBlock(door);
-            Assert.Eventually(() => a.Container is { Kind: ContainerKind.CokeOven } c && c.Slots[ContainerRules.CokeSlot].Count == 18, Pump, "6 Koks dazu");
-            Assert.True(a.Container!.Slots[ContainerRules.FuelSlot] is { Id: ItemIds.Coal, Count: 8 }, "8 Kohle bleiben (keine volle Lage)");
+            Assert.Eventually(() => a.Container is { Kind: ContainerKind.CokeOven } c && c.Slots[ContainerRules.CokeSlot].Count == 58, Pump, "10 Koks dazu");
+            Assert.True(a.Container!.Slots[ContainerRules.FuelSlot] is { Id: ItemIds.Lignite, Count: 2 }, "2 Braunkohle bleiben (keine volle Lage)");
         }
         finally
         {
@@ -165,55 +167,55 @@ public static class CokeTests
             bool Burns() { Ticks(); return a.World.GetBlock(door) == BlockIds.CokeOvenDoorLit; }
 
             // Eine Lage brennt, drei kommen dazu: Die Zeit läuft weiter, und der Brand gilt nur für die erste Lage
-            Load(16);
+            Load(4);
             Light();
             server.SetCokeOvenForTest(door, 1150, 0.6);
-            server.PutInContainerForTest(door, ContainerRules.FuelSlot, new ItemStack(ItemIds.Coal, 64));
+            server.PutInContainerForTest(door, ContainerRules.FuelSlot, new ItemStack(ItemIds.Coal, 16));
             Ticks();
-            Assert.True(Info().StartsWith("16 Steinkohle verkoken: 6") && Info().Contains("Danach brennen 48 Steinkohle weiter"), $"Kohle nachgelegt: {Info()}");
+            Assert.True(Info().StartsWith("4 Steinkohle verkoken: 6") && Info().Contains("Danach brennen 12 Steinkohle weiter"), $"Kohle nachgelegt: {Info()}");
             server.BurnCokeOvenForTest(door, 0.5);
-            Assert.True(Coal() == 48 && Coke() == 3, $"nur die erste Lage ist Koks ({Coal()} Kohle, {Coke()} Koks)");
+            Assert.True(Coal() == 12 && Coke() == 3, $"nur die erste Lage ist Koks ({Coal()} Kohle, {Coke()} Koks)");
             Assert.True(Burns(), "der nächste Brand läuft gleich weiter");
-            Assert.True(Info().StartsWith("48 Steinkohle verkoken: 1") && Info().Contains("Danach geht er aus"),
+            Assert.True(Info().StartsWith("12 Steinkohle verkoken: 1") && Info().Contains("Danach geht er aus"),
                 $"der Rest des Zeitschritts gehört dem nächsten Brand: {Info()}");
 
             // Zwei von drei Lagen heraus: Der Brand gilt für die eine, die Zeit bleibt; wieder hineingelegt zählen sie erst danach
             server.SetCokeOvenForTest(door, 1150, 0.5);
-            server.PutInContainerForTest(door, ContainerRules.FuelSlot, new ItemStack(ItemIds.Coal, 20));
+            server.PutInContainerForTest(door, ContainerRules.FuelSlot, new ItemStack(ItemIds.Coal, 5));
             Ticks();
-            Assert.True(Info().StartsWith("16 Steinkohle verkoken: 5"), $"Kohle herausgenommen: {Info()}");
-            server.PutInContainerForTest(door, ContainerRules.FuelSlot, new ItemStack(ItemIds.Coal, 40));
+            Assert.True(Info().StartsWith("4 Steinkohle verkoken: 5"), $"Kohle herausgenommen: {Info()}");
+            server.PutInContainerForTest(door, ContainerRules.FuelSlot, new ItemStack(ItemIds.Coal, 10));
             Ticks();
-            Assert.True(Info().StartsWith("16 Steinkohle verkoken: 5") && Info().Contains("Danach brennen 16 Steinkohle weiter"), $"wieder hineingelegt: {Info()}");
+            Assert.True(Info().StartsWith("4 Steinkohle verkoken: 5") && Info().Contains("Danach brennen 4 Steinkohle weiter"), $"wieder hineingelegt: {Info()}");
             server.BurnCokeOvenForTest(door, 0.6);
-            Assert.True(Coal() == 24 && Coke() == 6, $"eine Lage weniger ({Coal()} Kohle, {Coke()} Koks)");
+            Assert.True(Coal() == 6 && Coke() == 6, $"eine Lage weniger ({Coal()} Kohle, {Coke()} Koks)");
 
             // Nach der letzten vollen Lage geht er aus, der Rest bleibt liegen
-            Assert.True(Burns(), "24 Kohle sind noch eine Lage");
+            Assert.True(Burns(), "6 Kohle sind noch eine Lage");
             server.BurnCokeOvenForTest(door, 1);
-            Assert.True(Coal() == 8 && Coke() == 9 && !Burns(), $"unter einer Lage geht er aus ({Coal()} Kohle, {Coke()} Koks)");
-            Assert.Equal("Wartet: zu wenig Steinkohle", Info(), "und sagt warum");
+            Assert.True(Coal() == 2 && Coke() == 9 && !Burns(), $"unter einer Lage geht er aus ({Coal()} Kohle, {Coke()} Koks)");
+            Assert.Equal("Wartet: zu wenig Kohle", Info(), "und sagt warum");
 
             // Ein einziger langer Zeitschritt über zwei Brände hinweg: Lage für Lage, ohne etwas zu verlieren
-            Load(16);
+            Load(4);
             Light();
-            server.PutInContainerForTest(door, ContainerRules.FuelSlot, new ItemStack(ItemIds.Coal, 60));
+            server.PutInContainerForTest(door, ContainerRules.FuelSlot, new ItemStack(ItemIds.Coal, 15));
             server.BurnCokeOvenForTest(door, 1.5);
-            Assert.True(Coal() == 44 && Coke() == 3 && Burns(), $"mitten im zweiten Brand ({Coal()} Kohle, {Coke()} Koks)");
-            Assert.True(Info().StartsWith("32 Steinkohle verkoken: 5"), $"der zweite Brand ist halb durch: {Info()}");
+            Assert.True(Coal() == 11 && Coke() == 3 && Burns(), $"mitten im zweiten Brand ({Coal()} Kohle, {Coke()} Koks)");
+            Assert.True(Info().StartsWith("8 Steinkohle verkoken: 5"), $"der zweite Brand ist halb durch: {Info()}");
             server.BurnCokeOvenForTest(door, 30);
-            Assert.True(Coal() == 12 && Coke() == 9 && !Burns(), $"auch zu lang wird es nicht mehr als die Kohle ({Coal()} Kohle, {Coke()} Koks)");
+            Assert.True(Coal() == 3 && Coke() == 9 && !Burns(), $"auch zu lang wird es nicht mehr als die Kohle ({Coal()} Kohle, {Coke()} Koks)");
 
             // Kein Platz für Koks: Er geht aus und lässt die Kohle liegen
             int full = ItemRegistry.MaxStack(ItemIds.Coke);
-            Load(64, full - Smithing.CokePerBatch - 1);
+            Load(16, full - Smithing.CokePerBatch(ItemIds.Coal) - 1);
             Light();
             server.BurnCokeOvenForTest(door, 3);
-            Assert.True(Coal() == 48 && Coke() == full - 1 && !Burns(), $"Koksfeld voll ({Coal()} Kohle, {Coke()} Koks)");
+            Assert.True(Coal() == 12 && Coke() == full - 1 && !Burns(), $"Koksfeld voll ({Coal()} Kohle, {Coke()} Koks)");
             Assert.Equal("Wartet: Koksfeld voll", Info(), "und sagt warum");
 
             // Alles herausgenommen: gleich aus, kein Koks
-            Load(32);
+            Load(8);
             Light();
             server.SetCokeOvenForTest(door, 1150, 0.9);
             server.PutInContainerForTest(door, ContainerRules.FuelSlot, ItemStack.Empty);

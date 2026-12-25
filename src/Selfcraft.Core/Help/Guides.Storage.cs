@@ -12,10 +12,10 @@ public static partial class Lexicon
         // ---------------- Truhen, Lagerbrett und Lagerhaus ----------------
         yield return new LexiconPage("guide:lager", Storage, "Truhen, Lagerbrett und Lagerhaus",
             [
-                LexiconPart.Text($"Eine Truhe hat {ContainerRules.ChestSlots} Felder. Verbindet man Truhen und Vorratsgefäße über Lagerleitungen mit einem Lagerbrett, sieht und nutzt man alles an einer Stelle: das Lager."),
+                LexiconPart.Text($"Ein Standkorb aus Schilf hat {ReedBaskets.Slots} Felder, ein Vorratsgefäß aus Ton {ContainerRules.SlotCount(ContainerKind.Vessel)}, eine Truhe aus Brettern {ContainerRules.ChestSlots}. Verbindet man sie über Lagerleitungen mit einem Lagerbrett, sieht und nutzt man alles an einer Stelle: das Lager."),
                 LexiconPart.Heading("Aufbauen"),
                 LexiconPart.List(
-                    "Truhen, Vorratsgefäße, Annahme- und Ausgabetruhen und Lagerleitungen verbinden sich, wenn sie Seite an Seite stehen.",
+                    "Truhen, Vorratsgefäße, Standkörbe, Annahme- und Ausgabetruhen und Lagerleitungen verbinden sich, wenn sie Seite an Seite stehen.",
                     "Lagerbrett, Lagerbuch, Lagerkontor, Lagerhaus, Lagerzugang und Lagermelder sind keine eigenen Blöcke: mit Rechtsklick an eine Seite einer Lagerleitung setzen. Abbauen gibt das Teil zurück.",
                     "Rechtsklick auf das Lagerbrett öffnet das große Raster. Wer mehr als 8 Blöcke weggeht, schließt es."),
                 LexiconPart.Heading("Bedienen"),
@@ -36,7 +36,7 @@ public static partial class Lexicon
                     "Lagerbuch|Reiter nach Sorten, Anheften, Raster größer oder kleiner, Sortieren auch nach Sorte und zuletzt genutzt",
                     "Lagerkontor|Annahme- und Ausgabetruhen arbeiten",
                     "Lagerhaus|Lagerzugänge nehmen von Trichtern, Rutschen, Bändern und Greifern an, Lagermelder warnen"),
-                LexiconPart.Recipes(BlockIds.Chest, BlockIds.StoragePipe, BlockIds.Terminal1, BlockIds.Terminal2, BlockIds.Terminal3, BlockIds.Terminal4),
+                LexiconPart.Recipes(BlockIds.ReedBasket, BlockIds.Chest, BlockIds.StoragePipe, BlockIds.Terminal1, BlockIds.Terminal2, BlockIds.Terminal3, BlockIds.Terminal4),
                 LexiconPart.Text($"Mit Strom kommt das Funkbrett dazu. Es kann so viel wie das Lagerhaus und findet Truhen bis {Electrics.RadioRange} Blöcke weit ohne Leitung (siehe Elektrische Lampen und Geräte)."),
                 LexiconPart.Heading("Truhen und Regeln"),
                 LexiconPart.List(

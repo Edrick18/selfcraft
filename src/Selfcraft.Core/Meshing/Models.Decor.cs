@@ -320,6 +320,7 @@ public static partial class Models
     private static IReadOnlyList<ModelBox>? PlantShape(ushort item) => item switch
     {
         ItemIds.OakSeed => PfSapling()[1..],
+        _ when TreeSeeds.KindOf(item) is { } kind => TsSapling(kind)[1..],
         BlockIds.Fern => PfFern(),
         BlockIds.BigLeaf => PfBigLeafPlant(),
         BlockIds.Bromeliad => PfBromeliad(),

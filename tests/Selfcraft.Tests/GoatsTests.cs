@@ -126,7 +126,7 @@ public static class GoatsTests
             int sel = a.Inventory.Selected;
             server.SetSlotForTest("Anna", sel, new ItemStack(ItemIds.Bucket, 2));
             Assert.Eventually(() => a.Inventory[sel] is { Id: ItemIds.Bucket, Count: 2 }, Pump, "zwei leere Eimer");
-            int MilkBuckets() => Enumerable.Range(0, a.Inventory.Size).Count(i => a.Inventory[i] is { Id: ItemIds.BucketMilk, Data: 10 });
+            int MilkBuckets() => Enumerable.Range(0, a.Inventory.Size).Count(i => a.Inventory[i].Id == ItemIds.BucketMilk && Barrels.LitersIn(a.Inventory[i]) == 10);
             void Milk(int id)
             {
                 server.MoveAnimalForTest(id, feet.Center + new Vec3d(1.5, 0, 0));

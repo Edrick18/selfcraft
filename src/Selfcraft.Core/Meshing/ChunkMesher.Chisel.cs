@@ -41,7 +41,9 @@ public static partial class ChunkMesher
             bool nFull = BlockRegistry.IsOpaque(n);
             if (!nFull && Chiseled.Is(n) && InChunk(x + face.Nx, y + face.Ny, z + face.Nz))
                 nBits = ShownShape(n, shapes, x + face.Nx, y + face.Ny, z + face.Nz);
-            int tile = f == 0 ? def.TileTop : f == 1 ? def.TileBottom : def.TileSide;
+            int tile = f == 0 ? def.TileTop : f == 1 ? def.TileBottom : def.TileSide, turn = 0;
+            if (LaidLogs.Lies(id)) (tile, turn) = LaidLogs.Face(id, f); // liegender Stamm
+            var (split, splitTurn) = LaidLogs.IsWorked(id) ? LaidLogs.Inside(id, f) : (tile, turn); // frisches Holz, wo Beil oder Säge durchging
 
             for (int layer = 0; layer < C; layer++)
             {
@@ -88,6 +90,7 @@ public static partial class ChunkMesher
 
                 // Rechtecke zusammenfassen: so breit wie möglich, dann so hoch, wie die ganze Breite reicht
                 float plane = (layer + (sign > 0 ? 1 : 0)) / (float)C;
+                bool rim = layer == (sign > 0 ? C - 1 : 0);
                 for (int v = 0; v < C; v++)
                 for (int u = 0; u < C; u++)
                 {
@@ -104,7 +107,7 @@ public static partial class ChunkMesher
                     for (int du = 0; du < w; du++)
                         mask[(v + dv) * C + u + du] = -1;
                     EmitChiselQuad(m, x, y, z, f, axis, ua, va, plane, u / (float)C, (u + w) / (float)C, v / (float)C, (v + h) / (float)C,
-                        tile, def.SeasonTinted, face.Shade, light, key);
+                        rim ? tile : split, def.SeasonTinted, face.Shade, light, key, rim ? turn : splitTurn);
                 }
             }
         }
@@ -215,7 +218,7 @@ public static partial class ChunkMesher
     /// Reihenfolge wie bei den Quadern (<see cref="AddCuboid"/>), damit die Seite nach außen zeigt.
     /// </summary>
     private static void EmitChiselQuad(MeshData m, int x, int y, int z, int f, int axis, int ua, int va, float plane,
-        float u0, float u1, float v0, float v1, int tile, bool tinted, float shade, Models.LightAt light, short aoKey)
+        float u0, float u1, float v0, float v1, int tile, bool tinted, float shade, Models.LightAt light, short aoKey, int turn = 0)
     {
         // Ecken als (u, v) in der Reihenfolge der Quader-Flächen
         ReadOnlySpan<float> order = f switch
@@ -240,6 +243,7 @@ public static partial class ChunkMesher
             // Bild: oben und unten nach (x, z), an den Seiten waagerecht nach der Lage, senkrecht von oben nach unten
             float tu = f <= 1 ? p[0] : axis == 0 ? p[2] : p[0];
             float tv = f <= 1 ? p[2] : 1 - p[1];
+            if (turn == 1) (tu, tv) = (tv, 1 - tu);
             var (sky, block) = light(p[0], p[1], p[2], face.Nx, face.Ny, face.Nz);
             AddVertex(m, x + p[0], y + p[1], z + p[2], face.Nx, face.Ny, face.Nz, tu, tv, tile, tinted, shade * AoLevels[ao[c]], sky, block);
         }

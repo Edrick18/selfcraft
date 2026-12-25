@@ -94,7 +94,7 @@ public sealed partial class GameServer
         caught.Hook = new HookState { Shooter = shot.Shooter, Harpoon = e.Item, Shot = shot, Time = Outfit.ReelSeconds };
         if (caught.Brain is { } b) { b.TargetPlayer = null; b.Sleep = b.Doze = 0; }
         Mark(caught, EntityMark.Line, shot.Shooter);
-        EmitSound(Sound.CrossbowCrank, caught.Body.Position, 0.8f, 0.8f);
+        EmitSound(Sound.SnareSnap, caught.Body.Position + new Vec3d(0, 0.5, 0)); // die Leine strafft sich, das Tier zappelt
     }
 
     /// <summary>In jedem Takt: Alles, was an einer Leine hängt, kommt näher, bis es da ist oder die Winde nachgibt.</summary>
@@ -130,8 +130,8 @@ public sealed partial class GameServer
     /// </summary>
     private void DartCreature(ServerEntity target, CreatureDef def, CreatureBrain b, PlayerSession shooter, float damage, double sleep)
     {
-        SendToKnowing(target.Id, new EntityHurtMsg(target.Id));
         target.Health = System.Math.Max(System.Math.Min(target.Health, 0.5f), target.Health - damage); // daran stirbt es nicht
+        TellHurt(target);
         b.SleepNext = Outfit.SleepFor(sleep, def.HalfWidth);
         if (b.Sleep > 0) { b.Sleep = System.Math.Max(b.Sleep, b.SleepNext); return; }
         if (b.Doze <= 0) b.Doze = Outfit.DozeAfter(def.HalfWidth);

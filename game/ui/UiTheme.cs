@@ -150,6 +150,9 @@ public static partial class UiTheme
 
         foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled" }) t.SetStylebox(state, "CheckButton", new StyleBoxEmpty());
         t.SetStylebox("focus", "CheckButton", FocusRing);
+        // Ein Schalter wird beim Einschalten nicht zum hellen Brett: Seine Schrift bleibt hell
+        t.SetColor("font_pressed_color", "CheckButton", new Color("fbf0d4"));
+        t.SetColor("font_hover_pressed_color", "CheckButton", new Color("fffaf0"));
         foreach (bool on in new[] { true, false })
         foreach (bool off in new[] { true, false })
             t.SetIcon((on ? "checked" : "unchecked") + (off ? "_disabled" : ""), "CheckButton", PaintedBox.Texture(Carvings.Switch(24, 12, on, off, 5)));

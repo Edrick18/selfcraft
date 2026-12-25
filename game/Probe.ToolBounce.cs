@@ -60,8 +60,8 @@ public partial class Probe
         }
         await Strike(BlockIds.Granite, 0, Sound.StepStone, false, "prall_1_hand");
         await Strike(BlockIds.IronOre, 1, Sound.Chisel, false, "prall_2_kupfer");
-        await Strike(BlockIds.IronOre, 2, Sound.StepStone, true, "");
-        await Strike(BlockIds.Granite, 1, Sound.StepStone, true, "");
+        await Strike(BlockIds.IronOre, 2, Sound.DigStone, true, "");
+        await Strike(BlockIds.Granite, 1, Sound.DigStone, true, "");
         server.ClearInventoryForTest("Probe");
     }
 }

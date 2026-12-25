@@ -33,6 +33,7 @@ internal static class LootTables
 
     private static ushort Plate(Metal m) => Part(m, MaterialPart.Plate);
 
+    /// <summary>Ein Bund sind zwei Barren, darum liegen nie mehr als zwei in einer Truhe.</summary>
     private static ushort Rings(Metal m) => ArmorParts.ChainRings(m);
 
     private static ushort Platelets(Metal m) => ArmorParts.Platelets(m);
@@ -109,7 +110,7 @@ internal static class LootTables
             E(Part(cu, MaterialPart.Spear), 1, 1, 3, Ruined), E(Part(cu, MaterialPart.Javelin), 1, 1, 2, Ruined),
             E(ItemIds.Bowl, 1, 2, 5), E(ItemIds.CookingPot, 1, 1, 3), E(ItemIds.Cup, 1, 2, 4), E(BlockIds.Vessel, 1, 1, 3), E(ItemIds.Crucible, 1, 1, 3),
             E(ItemIds.Brick, 2, 6, 4),
-            E(Rings(cu), 4, 12, 7), E(Platelets(cu), 4, 12, 7), E(Plate(cu), 1, 2, 4),
+            E(Rings(cu), 1, 1, 7), E(Platelets(cu), 4, 12, 7), E(Plate(cu), 1, 2, 4),
             E(Part(cu, MaterialPart.Arrow), 3, 8, 6), E(Part(cu, MaterialPart.Arrowhead), 3, 8, 4), E(ItemIds.FlintArrow, 3, 8, 3),
             E(Pad(ArmorSpot.Chest), 1, 1, 2.5, Worn), E(Pad(ArmorSpot.Helm), 1, 1, 2, Worn), E(Pad(ArmorSpot.Thighs), 1, 1, 1.5, Worn),
         ];
@@ -123,7 +124,7 @@ internal static class LootTables
         [
             E(ItemIds.LinenBandage, 2, 5, 6), E(ItemIds.HerbTea, 2, 3, 4),
             E(Ingot(cu), 2, 5, 9), E(ItemIds.CopperNugget, 3, 7, 5), E(ItemIds.Linen, 4, 9, 5), E(Plate(cu), 2, 4, 5),
-            E(Rings(cu), 6, 16, 6), E(Platelets(cu), 6, 16, 6),
+            E(Rings(cu), 1, 2, 6), E(Platelets(cu), 6, 16, 6),
             E(Tool(cu, MetalTool.Pickaxe), 1, 1, 5, Good), E(Tool(cu, MetalTool.Axe), 1, 1, 5, Good), E(Tool(cu, MetalTool.Shovel), 1, 1, 4, Good),
             E(Tool(cu, MetalTool.Knife), 1, 1, 4, Good), E(Tool(cu, MetalTool.Hoe), 1, 1, 2, Good), E(Tool(cu, MetalTool.Sword), 1, 1, 5, Good),
             E(Tool(cu, MetalTool.Hammer), 1, 1, 3, Good), E(Part(cu, MaterialPart.Spear), 1, 1, 4, Good), E(Part(cu, MaterialPart.Javelin), 1, 1, 3, Good),
@@ -151,7 +152,7 @@ internal static class LootTables
             E(Tool(bz, MetalTool.Pickaxe), 1, 1, 3, Ruined), E(Tool(bz, MetalTool.Axe), 1, 1, 3, Ruined), E(Tool(bz, MetalTool.Shovel), 1, 1, 2.5, Ruined),
             E(Tool(bz, MetalTool.Knife), 1, 1, 3, Ruined), E(Tool(bz, MetalTool.Hoe), 1, 1, 2, Ruined), E(Tool(bz, MetalTool.Sword), 1, 1, 3, Ruined),
             E(Part(bz, MaterialPart.Spear), 1, 1, 3, Ruined), E(Part(bz, MaterialPart.Javelin), 1, 1, 2, Ruined),
-            E(Rings(bz), 4, 12, 7), E(Rings(cu), 3, 8, 3), E(Platelets(bz), 4, 12, 7), E(Platelets(cu), 3, 8, 3),
+            E(Rings(bz), 1, 1, 7), E(Rings(cu), 1, 1, 3), E(Platelets(bz), 4, 12, 7), E(Platelets(cu), 3, 8, 3),
             E(Pad(ArmorSpot.Chest), 1, 1, 2, Worn), E(Pad(ArmorSpot.Helm), 1, 1, 2, Worn),
             E(Chain(ArmorSpot.Chest, stuffCu), 1, 1, 2, Worn), E(Chain(ArmorSpot.Helm, stuffCu), 1, 1, 1.5, Worn),
             E(Chain(ArmorSpot.Chest, stuffBz), 1, 1, 2, Worn), E(Chain(ArmorSpot.Helm, stuffBz), 1, 1, 2, Worn), E(Chain(ArmorSpot.Thighs, stuffBz), 1, 1, 1.5, Worn),
@@ -171,7 +172,7 @@ internal static class LootTables
         [
             E(ItemIds.HoneyBandage, 2, 4, 5), E(ItemIds.WoundSalve, 2, 3, 5), E(ItemIds.Tincture, 1, 2, 4),
             E(Ingot(bz), 2, 5, 9), E(Ingot(Metal.Tin), 2, 4, 5), E(ItemIds.Cassiterite, 3, 7, 4), E(ItemIds.Leather, 4, 8, 5),
-            E(ItemIds.SewingKit, 1, 1, 3, Fair), E(Rings(bz), 6, 16, 5), E(Platelets(bz), 6, 16, 5), E(Plate(bz), 2, 4, 4),
+            E(ItemIds.SewingKit, 1, 1, 3, Fair), E(Rings(bz), 1, 2, 5), E(Platelets(bz), 6, 16, 5), E(Plate(bz), 2, 4, 4),
             E(Tool(bz, MetalTool.Pickaxe), 1, 1, 5, Good), E(Tool(bz, MetalTool.Axe), 1, 1, 5, Good), E(Tool(bz, MetalTool.Shovel), 1, 1, 3, Good),
             E(Tool(bz, MetalTool.Knife), 1, 1, 4, Good), E(Tool(bz, MetalTool.Sword), 1, 1, 5, Good), E(Tool(bz, MetalTool.Hammer), 1, 1, 3, Good),
             E(Tool(bz, MetalTool.Hoe), 1, 1, 2, Good), E(Part(bz, MaterialPart.Spear), 1, 1, 4, Good), E(Part(bz, MaterialPart.Javelin), 1, 1, 3, Good),
@@ -200,7 +201,7 @@ internal static class LootTables
             E(Tool(fe, MetalTool.Sword), 1, 1, 3, Worn),
             E(Part(fe, MaterialPart.Spear), 1, 1, 2.5, Worn), E(Part(fe, MaterialPart.Javelin), 1, 1, 2, Worn), E(Part(fe, MaterialPart.Mace), 1, 1, 2, Worn),
             E(Part(fe, MaterialPart.BattleAxe), 1, 1, 2, Worn), E(Part(fe, MaterialPart.WarPick), 1, 1, 2, Worn), E(Part(fe, MaterialPart.Halberd), 1, 1, 1.5, Worn),
-            E(Rings(fe), 4, 12, 6), E(Platelets(fe), 4, 12, 6), E(Plate(fe), 1, 2, 4),
+            E(Rings(fe), 1, 1, 6), E(Platelets(fe), 4, 12, 6), E(Plate(fe), 1, 2, 4),
             E(Chain(ArmorSpot.Helm, stuff), 1, 1, 2, Aged), E(Chain(ArmorSpot.Chest, stuff), 1, 1, 2, Aged), E(Chain(ArmorSpot.Thighs, stuff), 1, 1, 1.5, Aged),
             E(Chain(ArmorSpot.Shins, stuff), 1, 1, 1.5, Aged),
             E(Outer(ArmorSpot.Helm, ArmorForm.Plate, stuff), 1, 1, 1.5, Aged), E(Outer(ArmorSpot.Chest, ArmorForm.Plate, stuff), 1, 1, 1.5, Aged),
@@ -224,7 +225,7 @@ internal static class LootTables
         return
         [
             E(ItemIds.WaxedBandage, 3, 4, 6), E(ItemIds.HealingDraught, 1, 2, 5), E(ItemIds.Tincture, 2, 3, 3),
-            E(Ingot(fe), 2, 5, 8), E(Plate(fe), 2, 4, 4), E(Rings(fe), 6, 16, 4), E(Platelets(fe), 6, 16, 4), E(ItemIds.Leather, 4, 8, 3),
+            E(Ingot(fe), 2, 5, 8), E(Plate(fe), 2, 4, 4), E(Rings(fe), 1, 2, 4), E(Platelets(fe), 6, 16, 4), E(ItemIds.Leather, 4, 8, 3),
             E(Tool(fe, MetalTool.Pickaxe), 1, 1, 4, Good), E(Tool(fe, MetalTool.Axe), 1, 1, 4, Good), E(Tool(fe, MetalTool.Shovel), 1, 1, 3, Good),
             E(Tool(fe, MetalTool.Knife), 1, 1, 3, Good), E(Tool(fe, MetalTool.Hammer), 1, 1, 3, Good), E(Tool(fe, MetalTool.Sword), 1, 1, 5, Good),
             E(Part(fe, MaterialPart.Longsword), 1, 1, 4, Good), E(Part(fe, MaterialPart.Spear), 1, 1, 3, Good),
@@ -264,7 +265,7 @@ internal static class LootTables
             E(Tool(st, MetalTool.Knife), 1, 1, 2, Worn), E(Tool(st, MetalTool.Hammer), 1, 1, 2.5, Worn), E(Tool(st, MetalTool.Sword), 1, 1, 2, Worn),
             E(Chain(ArmorSpot.Chest, ArmorStuff.Iron), 1, 1, 1.5, Aged), E(Outer(ArmorSpot.Helm, ArmorForm.Plate, ArmorStuff.Iron), 1, 1, 1.5, Aged),
             E(Outer(ArmorSpot.Chest, ArmorForm.Brigandine, ArmorStuff.Iron), 1, 1, 1, Aged),
-            E(Rings(st), 3, 8, 3),
+            E(Rings(st), 1, 1, 3),
         ];
     }
 
@@ -278,7 +279,7 @@ internal static class LootTables
         [
             E(ItemIds.FirstAidKit, 1, 1, 4, Good), E(ItemIds.HealingDraught, 1, 3, 4),
             E(Ingot(st), 2, 4, 6), E(ItemIds.BlisterSteel, 2, 4, 4), E(Ingot(fe), 3, 6, 6), E(ItemIds.Coal, 4, 10, 5), E(Plate(st), 2, 4, 3),
-            E(Rings(st), 6, 16, 3), E(Platelets(st), 6, 16, 3),
+            E(Rings(st), 1, 2, 3), E(Platelets(st), 6, 16, 3),
             E(BlockIds.Transmission, 1, 2, 3), E(BlockIds.Clutch, 1, 2, 3), E(BlockIds.Brake, 1, 2, 3), E(BlockIds.LargeGear, 1, 2, 3),
             E(BlockIds.AngledGear, 2, 4, 3), E(BlockIds.Axle, 3, 8, 4), E(ItemIds.CastIronGear, 2, 4, 4), E(ItemIds.CastIronPipe, 3, 8, 4),
             E(BlockIds.Hopper, 1, 2, 2), E(BlockIds.Grabber, 1, 2, 2), E(BlockIds.Pump, 1, 1, 2),
@@ -314,7 +315,7 @@ internal static class LootTables
             E(Outer(ArmorSpot.Shins, ArmorForm.Plate, stuff), 1, 1, 1.5, Aged), E(Outer(ArmorSpot.Chest, ArmorForm.Brigandine, stuff), 1, 1, 1.5, Aged),
             E(Outer(ArmorSpot.Chest, ArmorForm.Scale, stuff), 1, 1, 1, Aged), E(Outer(ArmorSpot.Helm, ArmorForm.Lamellar, stuff), 1, 1, 1, Aged),
             E(Armor(ArmorSpot.Visor, ArmorForm.Visor, stuff), 1, 1, 1.5, Aged), E(Pad(ArmorSpot.Chest), 1, 1, 1.5, Aged),
-            E(Rings(st), 4, 12, 5), E(Platelets(st), 4, 12, 5),
+            E(Rings(st), 1, 1, 5), E(Platelets(st), 4, 12, 5),
             E(Shield(st, ShieldSize.Buckler), 1, 1, 2, Worn), E(Shield(st, ShieldSize.Round), 1, 1, 1.5, Worn),
             E(ItemIds.Leather, 2, 5, 3),
         ];
@@ -328,7 +329,7 @@ internal static class LootTables
         return
         [
             E(ItemIds.SterileBandage, 2, 5, 6), E(ItemIds.FirstAidKit, 1, 1, 5, Good),
-            E(Ingot(st), 2, 5, 7), E(Plate(st), 2, 4, 5), E(ItemIds.Coke, 4, 10, 5), E(Rings(st), 6, 16, 4), E(Platelets(st), 6, 16, 4),
+            E(Ingot(st), 2, 5, 7), E(Plate(st), 2, 4, 5), E(ItemIds.Coke, 4, 10, 5), E(Rings(st), 1, 2, 4), E(Platelets(st), 6, 16, 4),
             E(Tool(st, MetalTool.Pickaxe), 1, 1, 4, Good), E(Tool(st, MetalTool.Axe), 1, 1, 4, Good), E(Tool(st, MetalTool.Shovel), 1, 1, 3, Good),
             E(Tool(st, MetalTool.Knife), 1, 1, 3, Good), E(Tool(st, MetalTool.Hammer), 1, 1, 4, Good), E(Tool(st, MetalTool.Sword), 1, 1, 5, Good),
             E(Part(st, MaterialPart.Longsword), 1, 1, 4, Good), E(Part(st, MaterialPart.Mace), 1, 1, 3, Good), E(Part(st, MaterialPart.BattleAxe), 1, 1, 3, Good),

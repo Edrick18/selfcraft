@@ -237,7 +237,7 @@ public partial class Probe
         Shot("boot_ruder_1_kiel");
         foreach (var (step, i) in boat.Def.Steps.Select((x, i) => (x, i)))
         {
-            await HandTo(s, 1, new ItemStack(step.Item == Recipes.AnyPlanks ? BlockIds.Planks : step.Item, step.Count));
+            await HandTo(s, 1, new ItemStack(step.Item, step.Count));
             await Click();
             await Until(() => boat.Step == i + 1, 4, $"{step.Name} sind dran");
         }

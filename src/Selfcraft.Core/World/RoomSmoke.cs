@@ -16,6 +16,9 @@ public static class RoomSmoke
     /// <summary>Glut raucht nur noch mit diesem Anteil.</summary>
     public const double EmberShare = 0.2;
 
+    /// <summary>So viel mal mehr raucht ein Feuer mit diesem Brennstoff: Torf qualmt, alles andere zählt gleich.</summary>
+    public static double FuelTimes(ushort fuel) => fuel == Items.ItemIds.PeatPiece ? Peat.SmokeTimes : 1;
+
     /// <summary>So viel entweicht aus jedem Raum immer (zwei Fackeln), und so viele Sekunden braucht der Rest, um sich zu verziehen.</summary>
     public const double Cracks = 2 * TorchRate, FadeSeconds = 300;
 

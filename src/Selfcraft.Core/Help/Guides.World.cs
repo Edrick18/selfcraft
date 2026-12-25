@@ -44,6 +44,13 @@ public static partial class Lexicon
                 "Sand und Firn tragen keinen Acker.",
                 "Hohes Savannengras gibt mit Messer oder Sense Trockengras wie gewöhnliches hohes Gras."),
             P.Show(ItemIds.Stick, ItemIds.DryGrass, ItemIds.Berries, BlockIds.Sand),
+            P.Heading("Torf"),
+            P.List(
+                $"Wo es feucht und nicht zu warm ist ({TerrainGenerator.PeatMinTemperature:0} bis {TerrainGenerator.PeatMaxTemperature:0} °C im Jahresmittel), liegt in flachen Senken Torf, am häufigsten im Sumpf. Du erkennst ihn an dunkelbraunem Boden mit schütterem, gelbgrünem Gras.",
+                $"Ein Lager ist meist 15 bis 35 Blöcke breit und höchstens drei Blöcke dick. Stich ihn mit der Schaufel: Jeder Block gibt {Peat.PiecesPerBlock - Peat.PiecesSpread:0} bis {Peat.PiecesPerBlock + Peat.PiecesSpread:0} Torfstücke.",
+                $"Torfstücke brennen heißer als Feuerholz ({Peat.BurnTemperature:0} statt {Items.Heat.FuelTemperature(ItemIds.Firewood):0} °C), auch in Brenngrube, Herd und Dampfkessel. Für Kupfer reicht es nicht.",
+                "Setzlinge und Blumen wachsen auf Torf, Acker wird nicht daraus."),
+            P.Show(ItemIds.PeatPiece),
             P.Heading("Eis und Schnee im Jahr"),
             P.List(
                 "In kühlen Gegenden frieren Seen im Winter vom Ufer her zu und brechen im Frühling in Schollen wieder auf. Nur im hohen Norden bleibt das Eis das ganze Jahr.",
@@ -55,7 +62,8 @@ public static partial class Lexicon
             P.See("guide:gestein", "guide:sand", "guide:hoehlen", "guide:gewaesser", "guide:ruinen", "guide:wetter", "guide:ackerbau"),
         ], [BlockIds.CactusStem, BlockIds.CactusArms, BlockIds.CactusTop, BlockIds.BarrelCactus, BlockIds.PricklyPear, BlockIds.OrganCactus, BlockIds.DryShrub,
             BlockIds.DryGrassTuft, BlockIds.SavannaGrass, BlockIds.Heather, BlockIds.Broom, BlockIds.SilverGrass, BlockIds.DwarfShrub, BlockIds.CottonGrass, BlockIds.Lichen,
-            BlockIds.Firn, BlockIds.StonySand, BlockIds.CrackedEarth, BlockIds.HeathSoil, BlockIds.MossGround, BlockIds.LichenGround, BlockIds.DryTurf]);
+            BlockIds.Firn, BlockIds.StonySand, BlockIds.CrackedEarth, BlockIds.HeathSoil, BlockIds.MossGround, BlockIds.LichenGround, BlockIds.DryTurf,
+            ItemIds.PeatPiece]);
 
         yield return new LexiconPage("guide:hoehlen", World, "Höhlen",
         [
@@ -128,7 +136,8 @@ public static partial class Lexicon
                 "Durch einen Bach watest du überall. Solange du Boden unter den Füßen hast und stehst, trägt dich nichts fort."),
             P.Heading("Was die Strömung mitnimmt"),
             P.List(
-                "Schwimmer, Dinge im Wasser, der Schwimmer der Angel und Boote treiben langsam mit. Dagegen kommst du immer an.",
+                "Schwimmer, treibende Dinge, der Schwimmer der Angel und Boote treiben langsam mit. Dagegen kommst du immer an.",
+                "Was am Grund liegt, schiebt die Strömung halb so schnell vor sich her. Eine Wasserrinne trägt also auch Erz und Barren fort.",
                 "Ein leeres Boot treibt ab, wenn du es mitten im Fluss verlässt. Am Ufer bleibt es liegen.",
                 "Ein Wasserrad dreht sich im Fluss von allein: im ruhigen Unterlauf mit halber Kraft, in einem schnellen Bach mit voller."),
             P.Heading("Im Winter"),
@@ -146,9 +155,13 @@ public static partial class Lexicon
                 "Ein See taugt wie jedes Wasser: Er füllt Eimer und Gefäße und bewässert Felder an seinem Ufer.",
                 "Gräbst du das Ufer auf, läuft ein Bach heraus. Der See selbst bleibt voll.",
                 "Im flachen Wasser liegt in regenreichem Land oft roter Ton."),
+            P.Heading("Was schwimmt und was untergeht"),
+            P.List(
+                "Holz, Pflanzen, Tuch, Leder, Körbe, Eis, Fett und Wachs schwimmen. Metall, Stein, Erz, Ton, Glas und Knochen gehen unter. Fleisch und Fisch sinken langsam. Bei jedem Gegenstand steht es unter „Im Wasser“.",
+                $"Was am Grund liegt, bleibt {Rules.DroppedItemsSeconds / 60} Minuten dort wie an Land, gefüllte Taschen länger. Wer gleich hinterhertaucht, holt es noch im Sinken ein."),
             P.Heading("Pflanzen am Wasser"),
             P.List(
-                "Rohrkolben und Schilf zeigen dir Süßwasser schon von Weitem. Geschnitten geben sie Trockengras, die Sense mäht mehrere auf einmal.",
+                "Rohrkolben und Schilf zeigen dir Süßwasser schon von Weitem. Geschnitten geben sie Schilfhalme für Körbe, Matten und Seile, dazu Trockengras; die Sense mäht mehrere auf einmal.",
                 "Seggen und Froschlöffel wachsen am Rand, mit den Füßen im Wasser. Auch Seggen geben Trockengras.",
                 "Seerosen und Teichrosen wachsen nur auf stillem Wasser, das nicht zu kalt ist.",
                 "Auf Teichen schwimmen Wasserlinsen und Krebsscheren. Sie düngen den Acker mit Stickstoff."),

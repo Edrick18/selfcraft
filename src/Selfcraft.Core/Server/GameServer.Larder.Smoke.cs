@@ -273,7 +273,7 @@ public sealed partial class GameServer
         if (ContainerAt(pos) != c) return true; // es ist gerade heruntergefallen
         if (pan ? !UsePan(s, c, sneak) : !UseRack(s, c, sneak)) return true;
         SendInventory(s);
-        EmitSound(pan ? Sound.StepWood : Sound.SmokeHook, pos.Center, pan ? 0.7f : 1);
+        EmitSound(pan ? Sound.PlaceWood : Sound.SmokeHook, pos.Center, pan ? 0.7f : 1);
         ShowSmoke(c);
         return true;
     }

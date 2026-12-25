@@ -195,7 +195,6 @@ public sealed partial class GameServer
         {
             if (s.Grid[i].IsEmpty) continue;
             if (take[i] > 0) ReturnLoadedBolts(s, s.Grid[i]);
-            if (take[i] > 0 && FishItems.Leftover(recipe, s.Grid[i]) is { IsEmpty: false } bones) GiveOrDrop(s, bones, s.Position + new Vec3d(0, 1, 0), send: false);
             if (take[i] > 0 && HiveItems.Leftover(recipe, s.Grid[i]) is { IsEmpty: false } frame) GiveOrDrop(s, frame, s.Position + new Vec3d(0, 1, 0), send: false);
             if (take[i] > 0 && Wrapping.Leftover(recipe, s.Grid[i]) is { IsEmpty: false } cloth) GiveOrDrop(s, cloth, s.Position + new Vec3d(0, 1, 0), send: false);
             if (i == toolSlot)
@@ -205,7 +204,7 @@ public sealed partial class GameServer
                 before[i] = 0;
                 continue;
             }
-            if (take[i] > 0 && IceCream.Remainder(s.Grid[i]) is { IsEmpty: false } bucket) // vom Eimer Milch wird nur etwas gebraucht
+            if (take[i] > 0 && IceCream.Remainder(s.Grid[i]) is { IsEmpty: false } bucket) // vom Eimer Milch oder Wasser wird nur etwas gebraucht
             {
                 s.Grid[i] = bucket;
                 before[i] = 0;
@@ -236,7 +235,7 @@ public sealed partial class GameServer
                 s.Grid[recipe.SlotOf(i)] = Recipes.TakeFor(s.Inventory, recipe.Inputs[i], recipe.Amount(i), recipe.Exact);
             if (recipe.Tool != ToolKind.None)
             {
-                int t = Array.FindIndex(s.Inventory.Snapshot(), x => ItemRegistry.Tool(x)?.Kind == recipe.Tool);
+                int t = Array.FindIndex(s.Inventory.Snapshot(), x => Recipes.Serves(x, recipe.Tool));
                 if (t >= 0) s.Grid[recipe.ToolCell] = s.Inventory.Take(t, 1);
             }
         }
@@ -278,10 +277,11 @@ public sealed partial class GameServer
 
     // ---------------- Setzlinge ----------------
 
-    /// <summary>Lässt an der Stelle eines Setzlings eine Eiche wachsen, wenn Platz ist (<see cref="Trees.Planted"/>). In niemanden hinein.</summary>
+    /// <summary>Lässt an der Stelle eines Setzlings einen Baum seiner Art wachsen, wenn Platz ist (<see cref="Trees.Planted"/>). In niemanden hinein.</summary>
     private bool GrowTree(BlockPos pos)
     {
-        var tree = Trees.Planted(_world, pos, (ulong)_rng.NextInt64(), p => _players.Values.Any(s => PlayerBody.Intersects(s.Position, p)));
+        var tree = Trees.Planted(_world, pos, (ulong)_rng.NextInt64(), p => _players.Values.Any(s => PlayerBody.Intersects(s.Position, p)),
+            TreeSeeds.KindOf(_world.GetBlock(pos)) ?? TreeKind.Oak);
         if (tree is null) return false;
         foreach (var (p, id) in tree) SetPlant(p, id);
         return true;

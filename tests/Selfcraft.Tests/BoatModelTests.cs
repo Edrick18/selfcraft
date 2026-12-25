@@ -161,7 +161,7 @@ public static class BoatModelTests
 
     // ---------------- Bauen ----------------
 
-    /// <summary>Jedes Stück, das man anbringt, sieht man: auch bei zwölf Planken kommt zwölfmal etwas dazu.</summary>
+    /// <summary>Jedes Stück, das man anbringt, sieht man; Bretter zählen zu viert, mit dem ersten jedes Bunds kommt eine Planke dazu.</summary>
     [Test]
     public static void EveryPieceAddedShows()
     {
@@ -172,7 +172,7 @@ public static class BoatModelTests
             Assert.True(def.Steps.Length == 0 || Count(0, 0) > 0, $"{def.Name}: der Kiel allein ist zu sehen");
             for (int step = 0; step < def.Steps.Length; step++)
             {
-                for (int added = 1; added <= def.Steps[step].Count; added++)
+                for (int added = 1; added <= def.Steps[step].Count; added += def.Steps[step].Bundle)
                     Assert.True(Count(step, added) > Count(step, added - 1), $"{def.Name}, {def.Steps[step].Name}: Stück {added} von {def.Steps[step].Count} ändert nichts");
                 Assert.Equal(Count(step + 1, 0), Count(step, def.Steps[step].Count), $"{def.Name}, {def.Steps[step].Name}: mit dem letzten Stück ist der Schritt fertig");
             }
@@ -222,7 +222,7 @@ public static class BoatModelTests
     public static void AStartedBoatSaysWhatIsMissing()
     {
         var row = Boats.Get(BoatKind.RowBoat);
-        Assert.Equal("Planken: noch 8 × " + Recipes.IngredientName(Recipes.AnyPlanks), BoatItems.Missing(row, 1, 4), "vier Planken sind schon daran");
+        Assert.Equal($"Planken: noch {row.Steps[1].Count - 4} × " + Recipes.IngredientName(Recipes.AnyBoard), BoatItems.Missing(row, 1, 4), "vier Planken sind schon daran");
         Assert.Equal("", BoatItems.Missing(row, row.Steps.Length, 0), "fertig");
         Assert.Equal("", BoatItems.Missing(Boats.Get(BoatKind.Raft), 0, 0), "das Floß braucht nichts mehr");
     }
@@ -244,7 +244,7 @@ public static class BoatModelTests
         }
         // Aufs Wasser kommt man ohne Metall
         foreach (ushort id in (ushort[])[ItemIds.Raft, ItemIds.Paddle])
-            Assert.True(recipes.Single(r => r.Output.Id == id).Inputs.All(i => i is Recipes.AnyLog or ItemIds.Stick or ItemIds.Cordage), $"{ItemRegistry.Get(id).Name}: aus Holz und Zwirn");
+            Assert.True(recipes.Single(r => r.Output.Id == id).Inputs.All(i => i is Recipes.AnyLog or ItemIds.Stick or ItemIds.Rope), $"{ItemRegistry.Get(id).Name}: aus Holz und Seil");
     }
 
     /// <summary>
@@ -256,8 +256,8 @@ public static class BoatModelTests
     {
         var first = new Dictionary<ushort, Epoch>
         {
-            [ItemIds.Stick] = Epoch.Stone, [ItemIds.Cordage] = Epoch.Stone, [ItemIds.Tallow] = Epoch.Stone, [ItemIds.StoneChunk] = Epoch.Stone,
-            [Recipes.AnyLog] = Epoch.Stone, [ItemIds.Paddle] = Epoch.Stone, [Recipes.AnyPlanks] = Epoch.Copper, [ItemIds.Linen] = Epoch.Stone,
+            [ItemIds.Stick] = Epoch.Stone, [ItemIds.Cordage] = Epoch.Stone, [ItemIds.Rope] = Epoch.Stone, [ItemIds.Tallow] = Epoch.Stone, [ItemIds.StoneChunk] = Epoch.Stone,
+            [Recipes.AnyLog] = Epoch.Stone, [ItemIds.Paddle] = Epoch.Stone, [Recipes.AnyBoard] = Epoch.Copper, [ItemIds.Linen] = Epoch.Stone,
             [Metals.Ingot(Metal.Copper)] = Epoch.Copper, [Metals.Ingot(Metal.Bronze)] = Epoch.Bronze, [ItemIds.BronzePlate] = Epoch.Bronze,
             [Metals.Ingot(Metal.Iron)] = Epoch.Iron, [ItemIds.IronPlate] = Epoch.Iron, [Recipes.AnyGear] = Epoch.Mechanics,
             [ItemIds.SteelPlate] = Epoch.Industry, [BlockIds.SteamEngine] = Epoch.Industry, [ItemIds.CastIronPipe] = Epoch.Industry, [ItemIds.CopperWire] = Epoch.Mechanics,

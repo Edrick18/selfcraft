@@ -19,7 +19,7 @@ public static class EstateItems
 
         ushort wire = ItemIds.CopperWire, cu = ItemIds.CopperPlate, fe = ItemIds.IronPlate, st = ItemIds.SteelPlate, board = ItemIds.ControlBoard, motor = BlockIds.ElectricMotor;
         // Schienen für einen ganzen Acker sollen nicht mehr kosten als das Portal
-        yield return R(1420, BlockIds.FieldRail, 16, "###", (fe, 2), (Items.Recipes.AnyPlanks, 2), (wire, 1));
+        yield return R(1420, BlockIds.FieldRail, 16, "###", (fe, 2), (Items.Recipes.AnyBoard, 8), (wire, 1));
         yield return R(1421, BlockIds.FieldGantry, 1, "###/###", (board, 1), (motor, 2), (wire, 6), (st, 8), (ItemIds.CastIronGear, 2), (ItemIds.CastIronPipe, 2));
         yield return R(1422, BlockIds.ClimateUnit, 1, "###/##", (board, 1), (motor, 1), (cu, 4), (st, 4), (ItemIds.CastIronPipe, 2));
         yield return R(1423, BlockIds.PlantingSoil, 2, "##/##", (Soil.Dirt(Soil.Tiers - 1), 2), (ItemIds.Fertilizer, 2), (ItemIds.Charcoal, 2), (ItemIds.BoneMeal, 1));

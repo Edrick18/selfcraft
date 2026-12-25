@@ -33,8 +33,8 @@ public static partial class Lexicon
             P.Heading("Die erste Tasche"),
             P.List(
                 $"Einen Handkorb flichtst du am ersten Tag aus zehn Schilfhalmen. Sie wachsen am Ufer; mit dem Messer gibt eine Pflanze mehr als mit der Hand.",
-                $"Wo kein Schilf steht, gehen zwei Stöcke und zwölf Trockengras.",
-                "Danach lohnt sich die Jagd: Aus Fell und Schnur wird ein Fellbeutel."),
+                "Kein Schilf zu sehen? Folge einem Bach oder geh um einen See: Rohrkolben und Schilf stehen dort, wo das Wasser flach und süß ist. Loses Gras hält keinen Korb zusammen.",
+                "Danach lohnt sich die Jagd: Drei Rohfelle in einem Gestell aus 15 Schilfhalmen sind ein Fellbeutel."),
             P.Recipes(ItemIds.Basket, ItemIds.HidePouch),
             P.Heading("Tragen"),
             P.List(

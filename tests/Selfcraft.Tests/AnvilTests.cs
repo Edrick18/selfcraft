@@ -241,7 +241,7 @@ public static class AnvilTests
         try
         {
             ushort cu = Metals.Ingot(Metal.Copper), hammer = Metals.Tool(Metal.Copper, MetalTool.Hammer);
-            var pick = Forging.For(cu).First(r => r.Output.Id == Metals.Tool(Metal.Copper, MetalTool.Pickaxe));
+            var pick = Forging.For(cu).First(r => r.Output.Id == ToolForms.Of(Metal.Copper, ToolForm.Mattock)); // eine Vorlage für zwei Barren
             BlockPos anvil;
             using (var server = new GameServer(Options(dir)))
             {

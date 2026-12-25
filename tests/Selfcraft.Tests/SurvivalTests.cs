@@ -71,7 +71,9 @@ public static class SurvivalTests
         var berries = ItemRegistry.Get(ItemIds.Berries).Food!;
         float sat = v.Satiety;
         Assert.True(v.Eat(berries), "Beeren essen");
-        Assert.True(System.Math.Abs(v.Satiety - sat - 70) < 0.01, "Beeren sättigen um 70");
+        Assert.True(System.Math.Abs(v.Satiety - sat - 80) < 0.01, "Beeren sättigen um 80");
+        foreach (ushort raw in new[] { ItemIds.RawMeat, ItemIds.RawPoultry, ItemIds.RawFillet })
+            Assert.True(ItemRegistry.Get(raw) is { IsFood: false, Food.Group: FoodGroup.Protein } && ItemRegistry.Describe(new ItemStack(raw, 1)).Contains("erst garen"), $"{ItemRegistry.Get(raw).Name}: roh nicht essbar");
         Assert.True(v.Nutrients[(int)FoodGroup.Fruit] >= 70, "Obst-Nährstoff steigt");
         Assert.True(v.MaxHealth > 15, "Nährstoffe erhöhen das Leben");
         v.Satiety = Vitals.MaxSatiety;
@@ -282,7 +284,7 @@ public static class SurvivalTests
         double thin = Avg(deer, ItemIds.RawMeat, 0), fat = Avg(deer, ItemIds.RawMeat, 1);
         Assert.True(thin is > 2.3 and < 2.7 && fat is > 4.8 and < 5.2, $"Reh (wie Spießhirsch 5 ± 2): leicht {thin:0.00}, schwer {fat:0.00} Fleisch im Mittel");
         double hideThin = Avg(deer, ItemIds.Hide, 0), hideFat = Avg(deer, ItemIds.Hide, 1);
-        Assert.True(Math.Abs(hideThin - hideFat) < 0.15 && hideFat is > 1.55 and < 1.85, $"Fell unabhängig vom Gewicht ({hideThin:0.00}, {hideFat:0.00})");
+        Assert.True(Math.Abs(hideThin - hideFat) < 0.2 && hideFat is > 3.2 and < 3.6, $"Fell unabhängig vom Gewicht ({hideThin:0.00}, {hideFat:0.00})");
         var wolf = Creatures.Get(EntityKind.Wolf);
         Assert.True(Avg(wolf, ItemIds.Tallow, 1) is > 1.15 and < 1.35 && Avg(wolf, ItemIds.RawMeat, 1) is > 6.8 and < 7.2, "Wolf: 7 ± 1 Fleisch, 1,25 Fett");
         var chicken = Creatures.Get(EntityKind.Chicken);

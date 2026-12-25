@@ -181,7 +181,8 @@ public static class BoatServerTests
         g.Ticks(4);
         Assert.True(g.A.Aboard is null, "in einen Kiel steigt niemand ein");
 
-        ushort birch = Trees.AllPlanks.First(p => p != BlockIds.Planks);
+        ushort oak = ItemIds.Board0, birch = Boards.OfPlanks(BlockIds.BirchPlanks);
+        int planks = Boats.Get(BoatKind.RowBoat).Steps[1].Count;
         g.Hold(new ItemStack(birch, 5)); // noch nicht an der Reihe
         g.A.UseEntity(id);
         g.Ticks(4);
@@ -193,9 +194,9 @@ public static class BoatServerTests
         g.Hold(new ItemStack(birch, 5));
         g.A.UseEntity(id);
         g.Until(() => g.A.Inventory[0].IsEmpty && g.A.Boats[id] is { Step: 1, Added: 5 }, "fünf Planken sind dran");
-        g.Hold(new ItemStack(BlockIds.Planks, 30));
+        g.Hold(new ItemStack(oak, 60));
         g.A.UseEntity(id);
-        g.Until(() => g.A.Inventory[0].Count == 23 && g.A.Boats[id] is { Step: 2, Added: 0 }, "noch sieben, Holzart egal");
+        g.Until(() => g.A.Inventory[0].Count == 60 - (planks - 5) && g.A.Boats[id] is { Step: 2, Added: 0 }, "nur so viele, wie noch fehlen, Holzart egal");
         g.Hold(new ItemStack(ItemIds.Tallow, 2));
         g.A.UseEntity(id);
         g.Until(() => g.A.Boats[id].Step == 3, "abgedichtet");
@@ -220,7 +221,7 @@ public static class BoatServerTests
         g.Hold(new ItemStack(ItemIds.CrankSaw, 1));
         g.A.Attack(id);
         g.Until(() => g.Server.BoatsForTest().Length == 0, "zersägt");
-        g.Until(() => g.Count(ItemIds.RowBoatKeel) == 1 && g.Count(ItemIds.Stick) == 12 && g.Count(birch) == 5 && g.Count(BlockIds.Planks) == 7 && g.Count(ItemIds.Tallow) == 2
+        g.Until(() => g.Count(ItemIds.RowBoatKeel) == 1 && g.Count(ItemIds.Stick) == 12 && g.Count(birch) == 5 && g.Count(oak) == planks - 5 && g.Count(ItemIds.Tallow) == 2
             && g.Count(ItemIds.Paddle) == 2, "alles kommt zurück, auch die richtigen Holzarten");
     }
 

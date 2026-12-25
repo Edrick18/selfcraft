@@ -27,7 +27,7 @@ public static class FoodParts
         // Pasteten und Kuchen
         PieRaw = 61, PieBaked = 62, PieSide = 63, PieCut = 64, CakeRaw = 65, CakeSide = 66, CakeTop = 67, CakeCut = 68, CakeJam = 69,
         // Honig, Milch, Tuch
-        CombFace = 70, CombEdge = 71, Curd = 72, CheeseCloth = 73, Twine = 74, HoneyDrip = 75,
+        CombFace = 70, CombEdge = 71, Curd = 72, CheeseFresh = 73, Twine = 74, HoneyDrip = 75,
         // Nachbesserung: Geflügel als ganzer Vogel (dunkle Kanten, tiefere Haut), Erdnuss mit Kernen
         PoultryCrisp = 76, PoultryDeep = 77, PeanutKernel = 78, PeanutInner = 79;
 
@@ -123,7 +123,7 @@ public static partial class TextureAtlas
         FoodParts.CombFace => FdCombFace(x, y),
         FoodParts.CombEdge => FdCombEdge(x, y),
         FoodParts.Curd => FdCurd(x, y),
-        FoodParts.CheeseCloth => FdCheeseCloth(x, y),
+        FoodParts.CheeseFresh => FdCheeseFresh(x, y),
         FoodParts.Twine => FdTwine(x, y),
         FoodParts.HoneyDrip => FdHoneyDrip(x, y),
         FoodParts.PoultryCrisp => FdPoultryCrisp(x, y),

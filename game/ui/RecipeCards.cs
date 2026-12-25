@@ -40,10 +40,10 @@ internal sealed class RecipeCards(Action<Control, ushort> shown, Action<ushort, 
         for (int i = 0; i < r.Inputs.Length; i++) { ids[r.SlotOf(i)] = r.Inputs[i]; counts[r.SlotOf(i)] = r.Amount(i); red[r.SlotOf(i)] = missing[i]; }
         if (r.ToolCell >= 0)
         {
-            ushort tool = have?.Snapshot().FirstOrDefault(x => ItemRegistry.Tool(x)?.Kind == r.Tool).Id ?? 0;
+            ushort tool = have?.Snapshot().FirstOrDefault(x => Recipes.Serves(x, r.Tool)).Id ?? 0;
             if (tool == 0) tool = Recipes.ExampleTool(r.Tool);
             ids[r.ToolCell] = tool;
-            red[r.ToolCell] = have is not null && !have.Snapshot().Any(x => ItemRegistry.Tool(x)?.Kind == r.Tool);
+            red[r.ToolCell] = have is not null && !have.Snapshot().Any(x => Recipes.Serves(x, r.Tool));
         }
         for (int i = 0; i < Recipes.GridSize; i++)
             grid.AddChild(ItemCell(ids[i], Math.Max(1, counts[i]), red[i]));
@@ -69,22 +69,29 @@ internal sealed class RecipeCards(Action<Control, ushort> shown, Action<ushort, 
         row.AddChild(ItemCell(p.Output, p.OutputCount, false, big: true));
         if (p.StationBlock == BlockIds.Air)
         {
-            // Klopfen und Formen: kein Block nötig, nur fester Boden
+            // Klopfen, Formen und Handarbeit in der Welt: kein Block nötig, nur fester Boden und vielleicht ein Werkzeug
+            if (p.Needs != 0) card.AddChild(Needs(ItemCell(p.Needs, 1, Lacks(p.Needs), small: true)));
             if (p.Note.Length > 0) card.AddChild(Note(p.Note));
             return frame;
         }
-        var needs = new HBoxContainer();
-        needs.AddThemeConstantOverride("separation", 6);
-        var label = new Label { Text = "Braucht:", VerticalAlignment = VerticalAlignment.Center };
-        label.AddThemeFontSizeOverride("font_size", 14);
-        needs.AddChild(label);
-        needs.AddChild(ItemCell(p.StationBlock, 1, Lacks(p.StationBlock), small: true));
+        var needs = Needs(ItemCell(p.StationBlock, 1, Lacks(p.StationBlock), small: true));
         if (p.Needs != 0) needs.AddChild(ItemCell(p.Needs, 1, Lacks(p.Needs), small: true));
         if (p.Fuel != 0) needs.AddChild(ItemCell(p.Fuel, p.FuelCount, Lacks(p.Fuel, p.FuelCount), small: true));
         if (p.NeedsFire) needs.AddChild(ItemCell(ItemIds.FireDrill, 1, Lacks(ItemIds.FireDrill), small: true));
         card.AddChild(needs);
         if (p.Note.Length > 0) card.AddChild(Note(p.Note));
         return frame;
+
+        static HBoxContainer Needs(Control first)
+        {
+            var row = new HBoxContainer();
+            row.AddThemeConstantOverride("separation", 6);
+            var label = new Label { Text = "Braucht:", VerticalAlignment = VerticalAlignment.Center };
+            label.AddThemeFontSizeOverride("font_size", 14);
+            row.AddChild(label);
+            row.AddChild(first);
+            return row;
+        }
     }
 
     /// <summary>Feld mit Bild; rot, wenn es fehlt. Der Klick geht an den, dem die Karte gehört.</summary>

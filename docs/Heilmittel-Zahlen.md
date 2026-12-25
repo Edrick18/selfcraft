@@ -8,7 +8,7 @@ Alle Zahlen sind vorläufig, von Claude gesetzt. Die Tests in `tests/Selfcraft.T
 - **Schaden:** Tiere und Monster schlagen alle 1,2 s zu: Bär 5 (4,2/s), Reh 4 (3,3/s), Wildschwein, Ziege, Schlickgänger 2,5 bis 3 (2,1 bis 2,5/s), Wolf 2,5, Klüftling 1,5. Fall: 0,8 je Block über 3,5 (zehn Blöcke 5,2). Hunger 0,3 und Kälte 0,2 je 10 s, Ertrinken 1/s.
 - **Waffen:** Faust 1, Steinzeit 3 bis 4 (Keule, Speer), Schwert Kupfer 5, Bronze 6, Eisen 7,5, Stahl 9; Hieb alle 0,4 s. Ein Bär kostet mit dem Kupferschwert ohne Rüstung etwa 15 Leben (Schätzung).
 - **Rüstung** (ganzer Satz, hält so viel vom Schaden ab): Kupfer 0,2, Bronze 0,32, Eisen 0,48, Stahl 0,62, höchstens 0,8. Später kommt also weniger Schaden an, die Heilmittel werden dadurch eher stärker; die Preise wachsen mit.
-- **Essen:** Fleisch gebraten 300, Brot 280, Sättigung höchstens 1500. Essen ist billig gegen Zeit, deshalb zählt bei der Heilung die Zeit, nicht die Sättigung.
+- **Essen:** Fleisch gebraten 280, Brot 300, Sättigung höchstens 1500. Essen ist billig gegen Zeit, deshalb zählt bei der Heilung die Zeit, nicht die Sättigung.
 
 ## Die Mittel
 
@@ -16,11 +16,11 @@ Leben in den ersten 10 s (eine Anwendung) und Leben/s in Dauerfolge (20 s lang o
 
 | Mittel | Epoche | sofort | über Zeit | in s | Anwendung s | gesamt | 10 s | Dauer /s | Aufwand | Zutaten |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Kräuterumschlag | Steinzeit | 2 | 3 | 20 | 2,5 | 5 | 3,1 | 1,1 | 0,7 | 3 Schafgarbe (oder 2 und 1 Lavendel), Trockengras |
-| Leinenverband | Kupferzeit | 3 | 3,5 | 16 | 2,3 | 6,5 | 4,7 | 1,8 | 4 | 2 Leinen geben 2 |
+| Kräuterumschlag | Steinzeit | 2 | 3 | 20 | 2,5 | 5 | 3,1 | 1,1 | 0,5 | 4 Schafgarbe (oder 3 und 1 Lavendel) und 2 Schilfhalme geben 2 |
+| Leinenverband | Kupferzeit | 3 | 3,5 | 16 | 2,3 | 6,5 | 4,7 | 1,8 | 1 | 1 Leinen gibt 4, mit dem Messer geschnitten |
 | Heilkräutertee | Kupferzeit | 0 | 5 | 30 | 1,5 | 5 | 1,4 | 0,4 | 0,4 | 2 Kräuter, 1 l Wasser; wärmt um 1,5 °C |
 | Wundsalbe | Bronzezeit | 2 | 6 | 30 | 3 | 8 | 3,4 | 1,0 | 3,7 | Schüssel (bleibt), Talg, Schafgarbe, Wachs |
-| Honigverband | Bronzezeit | 3,5 | 4 | 15 | 2,1 | 7,5 | 5,6 | 2,3 | 6 | Leinenverband, Honigwabe |
+| Honigverband | Bronzezeit | 3,5 | 4 | 15 | 2,1 | 7,5 | 5,6 | 2,3 | 3 | Leinenverband, Honigwabe |
 | Kräutertinktur | Bronzezeit | 3,5 | 4 | 14 | 1,8 | 7,5 | 5,8 | 2,7 | 6,2 | 1 l Wodka und 2 Kräuter geben 2 Becher; Rausch 0,08 |
 | Gewachster Verband | Eisenzeit | 4 | 5,5 | 14 | 1,9 | 9,5 | 7,2 | 2,9 | 10,5 | 2 Leinen, Wachs, Nähzeug (nutzt sich ab) |
 | Heiltrank | Eisenzeit | 3,5 | 5,5 | 22 | 1,8 | 9 | 5,6 | 2,5 | 10,8 | Tinktur, 2 Waben (oder 1 l Honig), 3 Lavendel je l (je Becher); 1 l Wodka gibt 2 Becher; Rausch 0,04 |
@@ -36,7 +36,7 @@ Konstanten: Vorratsgrenze 15 (vorher 20), Pause 0,8 s (unverändert).
 1. **Jede Epoche heilt klar mehr:** das beste Mittel je Epoche hat mindestens 1 und 10 % mehr Gesamtheilung (5, 6,5, 8, 9,5, 11, 12,5, 13,8) und schafft in 10 s mindestens 10 % mehr als das der Epoche davor. Die reine Verbandsreihe wächst um gut 1,5 je Zeit, der Sofortteil um 0,5, die Anwendung wird kürzer. **Die Moderne ist davon ausgenommen:** Unter dem Grundleben (15) bleibt nach dem Strom kein ganzer Schritt mehr. Der Sprühverband heilt nur etwas mehr als die Kompresse (14,5), sein Nutzen ist ein anderer: Er verdirbt nie, reicht für sechs Anwendungen, und sein Nebel hilft allen Mitspielern im Umkreis von 3 Blöcken zugleich.
 2. **Kein Wundermittel:** keine Anwendung heilt das Grundleben (15) voll, sofort höchstens die Hälfte des Grundlebens und höchstens die Hälfte der eigenen Wirkung; der Rest braucht Zeit und gibt dem Gegner Raum. In Dauerfolge heilt keines schneller als der stärkste Gegner ohne Rüstung zuschlägt (Bär, 4,2/s; der Sterile Verband kommt auf 3,7).
 3. **Vorrat und Pause:** Vorratsgrenze = Grundleben; zwei der stärksten Anwendungen (7,5 über Zeit) passen ganz hinein, drei nicht. Zwölf Anwendungen hintereinander kommen nur zu 63 bis 91 % an, wer wartet, bekommt alles. Die Pause (0,8 s) ist kürzer als jede Anwendung (kürzeste 1,5 s), bremst also ehrliches Halten der Taste nicht, und mehr als die halbe kürzeste Anwendung, damit eine selbst geschickte Nachricht nicht mehr als doppelt so schnell ist.
-4. **Preise:** der Aufwand je Anwendung wächst entlang der Verbandsreihe (0,7, 4, 6, 10,5, 11,5, 16,5). Der Kasten ist je Anwendung nicht billiger als der Gewachste Verband, aus dem er besteht (11,5 gegen 10,5), und heilt mehr. Der Umschlag ist der billigste Verband. Tee, Tinktur und Trank heilen mit ihrem Zusatz etwas weniger als der beste reine Verband ihrer Zeit (Tee 5 von 6,5, Tinktur 7,5 von 8, Trank 9 von 9,5). Die Tinktur (6,2) kostet nicht mehr als der Gewachste Verband (10,5), der Trank (10,8) mehr als die Tinktur und weniger als der teuerste Verband, der Sterile (16,5). Je Lebenspunkt: Tinktur 0,83, Honigverband 0,80, Gewachster Verband 1,11, Trank 1,20, Steriler Verband 1,32.
+4. **Preise:** der Aufwand je Anwendung wächst entlang der Verbandsreihe (0,5, 1, 3, 10,5, 11,5, 16,5). Der Kasten ist je Anwendung nicht billiger als der Gewachste Verband, aus dem er besteht (11,5 gegen 10,5), und heilt mehr. Der Umschlag ist der billigste Verband. Tee, Tinktur und Trank heilen mit ihrem Zusatz etwas weniger als der beste reine Verband ihrer Zeit (Tee 5 von 6,5, Tinktur 7,5 von 8, Trank 9 von 9,5). Die Tinktur (6,2) kostet nicht mehr als der Gewachste Verband (10,5), der Trank (10,8) mehr als die Tinktur und weniger als der teuerste Verband, der Sterile (16,5). Je Lebenspunkt: Tinktur 0,83, Honigverband 0,80, Gewachster Verband 1,11, Trank 1,20, Steriler Verband 1,32.
 5. **Beute:** das Leben in Heilmitteln, das eine alte Truhe im Mittel hergibt, wächst je Epoche um mindestens 10 % (gewöhnlich etwa 2, 4, 6, 7, 8, 11; reich 5, 11, 14, 18, 22, 33; der Kasten zählt mit seinen übrigen Anwendungen), die reiche gibt mehr als das Doppelte.
 
 ## Was geändert wurde und warum (alt, neu)
@@ -49,11 +49,12 @@ Konstanten: Vorratsgrenze 15 (vorher 20), Pause 0,8 s (unverändert).
 - **Verbandskasten** 6+6 → 4,5+6,5, **Steriler Verband** 8+8 in 20 s (16, mehr als das Grundleben, 5,3 Leben/s in Dauerfolge) → 5+7,5 in 14 s (12,5, 3,7/s).
 - **Steriler Verband, Rezept:** 2 Gewachste Verbände und 1 Becher Wodka geben 2 (vorher 1 und 1): ein Liter Wodka sind 50 Malz und 200 s Destille, der Preis stieg sonst auf das Doppelte des Kastens.
 - **Tinktur und Trank, Preis:** ein Liter Wodka gibt zwei Becher statt einen (Fassrezept: aus 1 l Wodka mit 2 Kräutern werden 2 l Tinktur; Honig und Lavendel bleiben je Liter, also je Becher). Aufwand Tinktur 12,4 → 6,2, Trank 19 → 12,8; die Wirkung bleibt. Danach (vom Nutzer bestellt) braucht der Trank nur noch zwei statt drei Waben je Liter: 12,8 → 10,8. Weil das Ergebnis ins Fass passen muss, fasst es vom Wodka nur noch 25 l (sonst 50), und der Honig aus dem Eimer reicht weiter nur für höchstens 10 l Tinktur.
+- **Leinenverband, Rezept:** 2 Leinen für 2 → 1 Leinen und Messer für 4, wie in Vintage Story; Aufwand 4 → 1, der Honigverband darüber 6 → 3. **Umschlag, Rezept:** 3 Schafgarbe und Trockengras für 1 → 4 Schafgarbe und 2 Schilfhalme für 2; Aufwand 0,7 → 0,5.
 - **Vorratsgrenze** 20 → 15; **Beute:** Gewichte und Mengen der Heilmittel in Bronze- bis Mechanik-Truhen angehoben (die Eisenzeit lag unter der Bronzezeit).
 
 ## Bewusst offen
 
-- **Der Trank liegt mit 10,8 Punkten (1,20 je Lebenspunkt) knapp über dem Gewachsten Verband seiner Zeit** (10,5 Punkte, 1,11) und unter dem Sterilen (1,32). Gerechnet ist der Weg über die Waben. Mit gepresstem Honig (1 l je Liter, also drei Waben) kostet er 12,8, dafür bleiben drei Bienenwachs (6 Punkte) übrig. Die Tinktur ist mit 6,2 (0,83 je Lebenspunkt) etwa so teuer wie der Honigverband. Der Rausch von beiden ist im Spiel nur ein Nachteil.
+- **Der Trank liegt mit 10,8 Punkten (1,20 je Lebenspunkt) knapp über dem Gewachsten Verband seiner Zeit** (10,5 Punkte, 1,11) und unter dem Sterilen (1,32). Gerechnet ist der Weg über die Waben. Mit gepresstem Honig (1 l je Liter, also drei Waben) kostet er 12,8, dafür bleiben drei Bienenwachs (6 Punkte) übrig. Die Tinktur ist mit 6,2 (0,83 je Lebenspunkt) doppelt so teuer wie der Honigverband (3), seit der Leinenverband weniger Leinen braucht. Der Rausch von beiden ist im Spiel nur ein Nachteil.
 - **Die Aufwandspunkte** sind grobe Schätzungen (Pflanzen vom Feld, Zeit an der Destille); sie bestimmen nur die Reihenfolge der Preise, nicht die Wirkung.
 - **Mischung langsamer und schneller Mittel:** Die Wirkzeit richtet sich nach der längsten Anwendung, ein Tee (30 s) streckt also auch die Heilung eines gleichzeitig angelegten Verbands.
 - **Der Verbandskasten in der Beute** (bis zu sieben Anwendungen, etwa 75 Leben) ist der größte Einzelfund; er steckt nur in reichen Truhen der Mechanik und Industrie und in gewöhnlichen der Industrie.

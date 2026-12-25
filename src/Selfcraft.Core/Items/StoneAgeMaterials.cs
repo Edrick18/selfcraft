@@ -104,7 +104,7 @@ public static class StoneAgeMaterials
         [StoneAgeForm.Hoe] = new(ToolKind.Hoe, 1f, 1.5f, 40, SpeedScales: false),
         [StoneAgeForm.Spear] = new(ToolKind.Spear, 1f, 4, 32, SpeedScales: false, Reach: 1, Penetration: 0.3f),
         [StoneAgeForm.Sickle] = new(ToolKind.Scythe, 1.5f, 2, 60, Form: ToolForm.Sickle, Penetration: 0.05f),
-        [StoneAgeForm.Club] = new(ToolKind.Sword, 1f, 3, 50, SpeedScales: false, Form: ToolForm.Club, Penetration: 0.25f),
+        [StoneAgeForm.Club] = new(ToolKind.Sword, 1f, 3, 150, SpeedScales: false, Form: ToolForm.Club, Penetration: 0.25f),
         [StoneAgeForm.Mallet] = new(ToolKind.Hammer, 1f, 2, 40, SpeedScales: false, Form: ToolForm.Mallet, Penetration: 0.3f),
         [StoneAgeForm.Tongs] = new(ToolKind.Tongs, 1f, 1, Tongs.WoodDurability, SpeedScales: false),
     };
@@ -120,7 +120,7 @@ public static class StoneAgeMaterials
             {
                 [StoneAgeForm.Knife] = new(1.0f, 1.5f, 90), [StoneAgeForm.Axe] = new(2.6f, 2.5f, 50),
                 [StoneAgeForm.Shovel] = new(2.2f, 1.2f, 60), [StoneAgeForm.Hoe] = new(1f, 1.2f, 30),
-                [StoneAgeForm.Spear] = new(1f, 3, 16), [StoneAgeForm.Club] = new(1f, 4, 70), [StoneAgeForm.Mallet] = new(1f, 3, 80),
+                [StoneAgeForm.Spear] = new(1f, 3, 16), [StoneAgeForm.Club] = new(1f, 4, 210), [StoneAgeForm.Mallet] = new(1f, 3, 80),
             },
             ArrowDamage = 3, SpearThrow = 5, ArrowBreak = (0.35, 0.15),
         },

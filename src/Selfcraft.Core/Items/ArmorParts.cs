@@ -231,8 +231,14 @@ public static class ArmorParts
         _ => 0.35f,
     };
 
-    /// <summary>Gelenke und Schultern: hier darf die Platte ohne Kette direkt auf das Polster.</summary>
+    /// <summary>Gelenke und Schultern: hier dürfen Platte und Schuppen ohne Kette direkt auf das Polster.</summary>
     public static bool PlateOnPadding(ArmorSpot spot) => spot is ArmorSpot.Shoulders or ArmorSpot.Knees;
+
+    /// <summary>
+    /// Hält diese Bauart hier nur über der Kette? In Vintage Story steckt die Kette bei Platte und Schuppen im Rezept, hier trägt man sie darunter
+    /// (vorläufig, folgt aus „so teuer wie im Vorbild“).
+    /// </summary>
+    public static bool OverMail(ArmorForm form, ArmorSpot spot) => form is ArmorForm.Plate or ArmorForm.Scale && !PlateOnPadding(spot);
 
     public static string SpotName(ArmorSpot spot) => spot switch
     {
@@ -398,7 +404,7 @@ public static class ArmorParts
     {
         ArmorForm.Padding => part.Stuff == ArmorStuff.Fur ? ItemIds.Hide : ItemIds.Linen,
         ArmorForm.Chain => ChainRings(MetalOf(part.Stuff)!.Value),
-        ArmorForm.Plate or ArmorForm.Visor => Forging.Plate(MetalOf(part.Stuff)!.Value),
+        ArmorForm.Plate or ArmorForm.Visor or ArmorForm.Brigandine => Forging.Plate(MetalOf(part.Stuff)!.Value),
         ArmorForm.Crest => 0,
         ArmorForm.Leather => ItemIds.Leather,
         _ => Platelets(MetalOf(part.Stuff)!.Value),
@@ -538,7 +544,7 @@ public static class ArmorParts
         if (Covered(slots, at)) return ArmorFit.Covered;
         if (OnHelm(info.Spot)) return slots[Slot(ArmorSpot.Helm, ArmorLayer.Outer)].IsEmpty ? ArmorFit.NeedsHelm : ArmorFit.Ok;
         if (info.Layer == ArmorLayer.Padding) return ArmorFit.Ok;
-        if (info.Form == ArmorForm.Plate && !PlateOnPadding(info.Spot))
+        if (OverMail(info.Form, info.Spot))
             return slots[Slot(info.Spot, ArmorLayer.Chain)].IsEmpty ? ArmorFit.NeedsChain : ArmorFit.Ok;
         return slots[Slot(info.Spot, ArmorLayer.Padding)].IsEmpty ? ArmorFit.NeedsPadding : ArmorFit.Ok;
     }

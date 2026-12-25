@@ -7,10 +7,10 @@ public static partial class Synth
 {
     internal static SoundInfo FallingInfo(Sound s) => s switch
     {
-        Sound.SandSlide => new(4, 0.42f, 24),
-        Sound.SandLand => new(4, 0.55f, 28),
-        Sound.GravelSlide => new(4, 0.45f, 26),
-        _ => new(4, 0.62f, 32),
+        Sound.SandSlide => new(4, 24),
+        Sound.SandLand => new(4, 28),
+        Sound.GravelSlide => new(4, 26),
+        _ => new(4, 32),
     };
 
     private static float[]? SandAndGravel(Sound sound, Random rng)

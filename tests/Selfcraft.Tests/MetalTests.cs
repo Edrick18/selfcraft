@@ -281,7 +281,7 @@ public static class MetalTests
             Assert.True(!ContainerRules.Accepts(ContainerKind.Forge, ContainerRules.InputSlot, iron), "die Esse nimmt kein Eisen zum Aufkohlen");
             Assert.True(ContainerRules.SlotHidden(ContainerKind.Forge, ContainerRules.InputSlot), "das Feld ist ausgeblendet");
 
-            // Stahl im Zementationsofen: Zementierkiste, ringsum Ziegelmauern mit einer Ofenklappe, darüber 3 × 3 Ziegelmauern
+            // Stahl im Zementationsofen: Zementierkiste, ringsum Feuerziegelmauern mit einer Ofenklappe, darüber 3 × 3 davon
             static int Cheb(BlockPos p, BlockPos q) => System.Math.Max(System.Math.Abs(p.X - q.X), System.Math.Abs(p.Z - q.Z));
             var core = spots.Where(p => Cheb(p, feet) == 3).OrderByDescending(p => System.Math.Min(Cheb(p, bloomery), Cheb(p, forge))).First();
             Assert.True(System.Math.Min(Cheb(core, bloomery), Cheb(core, forge)) >= 2, "Platz für den Ofen");
@@ -290,17 +290,17 @@ public static class MetalTests
             var hatch = core.Offset(sx, 0, sz);
             for (int dz = -1; dz <= 1; dz++)
             for (int dx = -1; dx <= 1; dx++)
-                if (dx != 0 || dz != 0) server.SetBlockForTest(core.Offset(dx, 0, dz), BlockIds.BrickWall);
-            Assert.Eventually(() => a.World.GetBlock(core.Offset(1, 0, 1)) == BlockIds.BrickWall, Pump, "Ring steht");
+                if (dx != 0 || dz != 0) server.SetBlockForTest(core.Offset(dx, 0, dz), BlockIds.FireBrickWall);
+            Assert.Eventually(() => a.World.GetBlock(core.Offset(1, 0, 1)) == BlockIds.FireBrickWall, Pump, "Ring steht");
             Assert.True(server.FurnaceInfoForTest(core)?.Contains("9 darüber") == true, "ohne Decke ist der Ofen nicht geschlossen");
             for (int dz = -1; dz <= 1; dz++)
             for (int dx = -1; dx <= 1; dx++)
-                if (dx != 0 || dz != 0) server.SetBlockForTest(core.Offset(dx, 1, dz), BlockIds.BrickWall);
+                if (dx != 0 || dz != 0) server.SetBlockForTest(core.Offset(dx, 1, dz), BlockIds.FireBrickWall);
             Assert.Eventually(() => server.FurnaceInfoForTest(core) is { } t && t.Contains("1 darüber"), Pump, "noch fehlt ein Stein über der Kiste");
-            server.SetBlockForTest(core.Offset(0, 1, 0), BlockIds.BrickWall);
+            server.SetBlockForTest(core.Offset(0, 1, 0), BlockIds.FireBrickWall);
             server.SetBlockForTest(core.Offset(-sx, 0, -sz).Offset(sz, 0, sx), BlockIds.FurnaceHatch); // Klappe an einer Ecke zählt nicht
             Assert.Eventually(() => server.FurnaceInfoForTest(core) is { } t && t.Contains("1 rundherum"), Pump, "eine Ecke muss Mauer sein");
-            server.SetBlockForTest(core.Offset(-sx, 0, -sz).Offset(sz, 0, sx), BlockIds.BrickWall);
+            server.SetBlockForTest(core.Offset(-sx, 0, -sz).Offset(sz, 0, sx), BlockIds.FireBrickWall);
             server.SetBlockForTest(hatch, BlockIds.FurnaceHatch);
             Assert.Eventually(() => a.World.GetBlock(hatch) == BlockIds.FurnaceHatch && server.FurnaceInfoForTest(core) is { } t && t.Contains("kein Eisen eingelegt"),
                 Pump, "geschlossen, mit Klappe an der Seite");
@@ -487,14 +487,15 @@ public static class MetalTests
             a.ClickSlot(SlotArea.Inventory, SlotOf(ItemIds.Flint), 2);
             Assert.Eventually(() => Stored(ItemIds.Flint) == 20, Pump, "und zurück ins Lager");
 
-            // Herstellen aus dem Lager: Holzstamm kommt ins Raster (das Beil aus dem Inventar darüber) und wird nachgefüllt
+            // Herstellen aus dem Lager: Holzstamm kommt ins Raster (das Beil aus dem Inventar daneben) und wird nachgefüllt
+            const int Shingles = 10 * RoofingItems.ShinglesPerLog;
             Give(a, ItemIds.FlintAxe, 1);
             Assert.Eventually(() => a.Inventory.CountOf(ItemIds.FlintAxe) == 1, Pump, "Beil");
-            a.FillRecipe(91);
-            Assert.Eventually(() => a.Grid[3].Id == BlockIds.Log && a.Grid[0].Id == ItemIds.FlintAxe, Pump, "Holzstamm aus dem Lager im Raster, Beil darüber");
+            a.FillRecipe(Recipes.All.Single(r => r.Output.Id == ItemIds.WoodShingle).Id);
+            Assert.Eventually(() => a.Grid.Any(x => x.Id == BlockIds.Log) && a.Grid.Any(x => x.Id == ItemIds.FlintAxe), Pump, "Holzstamm aus dem Lager im Raster, Beil daneben");
             a.ClickSlot(SlotArea.Output, 0, 2);
-            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Firewood) == 40 && Stored(BlockIds.Log) == 0, Pump,
-                "alle zehn Stämme zu Feuerholz, das Raster wurde aus dem Lager nachgefüllt");
+            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.WoodShingle) == Shingles && Stored(BlockIds.Log) == 0, Pump,
+                "alle zehn Stämme zu Schindeln, das Raster wurde aus dem Lager nachgefüllt");
             a.CloseInventory();
 
             // Lagerkontor: anheften, Annahmetruhe und Ausgabetruhe
@@ -512,8 +513,11 @@ public static class MetalTests
 
             a.UseBlock(input);
             Assert.Eventually(() => a.Container?.Kind == ContainerKind.InputChest, Pump, "Annahmetruhe offen");
-            a.ClickSlot(SlotArea.Inventory, SlotOf(ItemIds.Firewood), 2);
-            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Firewood) == 0, Pump, "Feuerholz in der Annahmetruhe");
+            for (int left = Shingles; left > 0; left = a.Inventory.CountOf(ItemIds.WoodShingle)) // zwei Stapel
+            {
+                a.ClickSlot(SlotArea.Inventory, SlotOf(ItemIds.WoodShingle), 2);
+                Assert.Eventually(() => a.Inventory.CountOf(ItemIds.WoodShingle) < left, Pump, "Schindeln in der Annahmetruhe");
+            }
             Assert.Eventually(() => a.Container!.Slots.All(s => s.IsEmpty), Pump, "Annahmetruhe hat alles ins Lager gegeben");
             a.CloseInventory();
 
@@ -532,7 +536,7 @@ public static class MetalTests
                 Pump, "Ausgabetruhe hält zehn Feuersteine bereit");
             a.CloseInventory();
             a.UseBlock(t);
-            Assert.Eventually(() => Stored(ItemIds.Flint) == 10 && Stored(ItemIds.Firewood) == 40, Pump, "Rest bleibt im Lager, Feuerholz ist angekommen");
+            Assert.Eventually(() => Stored(ItemIds.Flint) == 10 && Stored(ItemIds.WoodShingle) == Shingles, Pump, "Rest bleibt im Lager, die Schindeln sind angekommen");
         }
         finally { Cleanup(dir); }
     }

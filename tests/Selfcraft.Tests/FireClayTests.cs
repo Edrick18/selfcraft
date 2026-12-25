@@ -27,15 +27,15 @@ public static class FireClayTests
         // Feuerton formen: eigene Art, eigener Stoff, vier Feuerziegel; brennen in der Grube
         Assert.Equal(WorkKind.FireClay, Workpieces.KindFor(ItemIds.FireClay), "Feuerton in der Hand formt");
         Assert.True(Workpieces.IsClay(WorkKind.FireClay) && Workpieces.Material(WorkKind.FireClay) == ItemIds.FireClay, "wie Ton, aus Feuerton");
-        var brick = Workpieces.For(WorkKind.FireClay).Single();
+        var brick = Workpieces.Making(ItemIds.RawFireBrick).Single();
         var clayBrick = Workpieces.Making(ItemIds.RawBrick).Single();
         Assert.True(brick.Output is { Id: ItemIds.RawFireBrick, Count: 4 } && brick.CellCount == clayBrick.CellCount && brick.Cost == clayBrick.Cost,
             "vier Feuerziegel in der Form der Tonziegel");
         Assert.True(Workpieces.Making(ItemIds.RawFireBrick).All(r => r.Kind == WorkKind.FireClay), "Feuerziegel nur aus Feuerton");
         Assert.Equal(ItemIds.FireBrick, FireRules.Fired(ItemIds.RawFireBrick), "in der Brenngrube gebrannt");
-        Assert.True(FireRules.GroundLayout(ItemIds.FireBrick) == (1, 12) && FireRules.GroundLayout(ItemIds.RawFireBrick) == (1, 12), "Ziegelstapel am Boden");
-        var shown = Models.Shown(BlockIds.GroundStorage, [new ItemStack(ItemIds.FireBrick, 12)]);
-        Assert.True(shown.Count == 12 && shown.All(b => b.Tile == BlockRegistry.TileFireBrickFace), "zwölf Feuerziegel sichtbar, hell");
+        Assert.True(GroundPiles.Layout(ItemIds.FireBrick) == (1, 64) && FireRules.KilnBatch(ItemIds.RawFireBrick) == 12, "Haufen am Boden, zwölf in der Grube");
+        var shown = Models.Shown(BlockIds.PitKiln, [new ItemStack(ItemIds.RawFireBrick, 12)]);
+        Assert.True(shown.Count == 12 && shown.All(b => b.Tile == BlockRegistry.TileFireClayFace), "zwölf Feuerziegel in der Grube sichtbar, hell");
 
         // Rennofen und Kamin aus Feuerziegeln (Vintage Story: 8 und 4)
         var bloomery = Recipes.All.Single(r => r.Output.Id == BlockIds.Bloomery);
@@ -91,7 +91,7 @@ public static class FireClayTests
             Pump();
             a.UseBlock(ground);
             Assert.Eventually(() => At(spot) is { Kind: WorkKind.FireClay, Recipe: -1 }, Pump, "Feuerton liegt am Boden");
-            var brick = Workpieces.For(WorkKind.FireClay).Single();
+            var brick = Workpieces.Making(ItemIds.RawFireBrick).Single();
             a.WorkAction(spot, WorkActionKind.Select, brick.Id);
             Assert.Eventually(() => At(spot)?.Recipe == brick.Id, Pump, "Vorlage Feuerziegel gewählt");
             for (int l = 0; l < brick.Layers; l++)

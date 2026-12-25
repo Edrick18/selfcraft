@@ -74,6 +74,7 @@ public sealed partial class GameServer
             return false;
         }
         var charge = Casting.Mix(content);
+        if (charge.Units == 0 && Casting.PyriteIn(content) is > 0 and var pyrite) return TickSulfur(c, dt, pyrite);
         if (!charge.Ok || c.ChargeTemperature < charge.MeltTemperature)
         {
             c.MeltProgress = 0;
@@ -87,6 +88,46 @@ public sealed partial class GameServer
             if (Casting.CanMelt(c.Slots[i].Id)) c.Slots[i] = ItemStack.Empty;
         crucible = Casting.Molten(charge.Metal!.Value, charge.Units, c.ChargeTemperature);
         return true;
+    }
+
+    /// <summary>So viele Schwefel geben diese Pyritbrocken, höchstens so viele, wie noch ins Feld „Fertig“ passen.</summary>
+    private static int SulfurFrom(BlockContainer c, int pyrite)
+    {
+        var done = c.Slots[ContainerRules.OutputSlot];
+        return done.IsEmpty || done.Id == ItemIds.Sulfur ? System.Math.Min(pyrite / Casting.PyritePerSulfur, ItemRegistry.MaxStack(ItemIds.Sulfur) - done.Count) : 0;
+    }
+
+    /// <summary>Nur Pyrit im Tiegel: Heiß genug schmilzt der Schwefel heraus und liegt dann im Feld „Fertig“, der Tiegel bleibt leer stehen.</summary>
+    private static bool TickSulfur(BlockContainer c, double dt, int pyrite)
+    {
+        int sulfur = SulfurFrom(c, pyrite);
+        if (sulfur <= 0 || c.ChargeTemperature < Casting.SulfurFrom)
+        {
+            c.MeltProgress = 0;
+            return false;
+        }
+        int used = sulfur * Casting.PyritePerSulfur;
+        c.MeltProgress += dt / Casting.MeltSeconds(used * Casting.UnitsPerNugget);
+        if (c.MeltProgress < 1) return false;
+        c.MeltProgress = 0;
+        for (int i = Casting.ContentFirst; i < Casting.ContentFirst + Casting.ContentSlots; i++)
+        {
+            var s = c.Slots[i];
+            if (s.Id != ItemIds.Pyrite) continue;
+            int n = System.Math.Min(used, s.Count);
+            used -= n;
+            c.Slots[i] = s.Count > n ? s.WithCount(s.Count - n) : ItemStack.Empty;
+        }
+        c.Slots[ContainerRules.OutputSlot] = new ItemStack(ItemIds.Sulfur, c.Slots[ContainerRules.OutputSlot].Count + sulfur);
+        return true;
+    }
+
+    private static string SulfurInfo(BlockContainer c, int pyrite)
+    {
+        int sulfur = SulfurFrom(c, pyrite);
+        if (sulfur <= 0) return pyrite < Casting.PyritePerSulfur ? $"Je Schwefel braucht es {Casting.PyritePerSulfur} Pyritbrocken" : "Das Feld „Fertig“ ist voll";
+        return $"Im Tiegel: {sulfur * Casting.PyritePerSulfur} Pyritbrocken geben {sulfur} Schwefel, "
+               + (c.MeltProgress > 0 ? $"{c.MeltProgress * 100:0} %" : $"{System.Math.Max(c.ChargeTemperature, Heat.Ambient):0} °C, ab {Casting.SulfurFrom:0} °C");
     }
 
     /// <summary>Zeile im Fenster von Feuerstelle und Esse: Temperatur des Feuers und was im Tiegel passiert.</summary>
@@ -103,7 +144,7 @@ public sealed partial class GameServer
         else if (crucible.Id == ItemIds.Crucible)
         {
             var charge = Casting.Mix(content);
-            if (charge.Units == 0) parts.Add("Tiegel leer");
+            if (charge.Units == 0) parts.Add(Casting.PyriteIn(content) is > 0 and var pyrite ? SulfurInfo(c, pyrite) : "Tiegel leer");
             else if (!charge.Ok) parts.Add(charge.Problem);
             else
             {
@@ -208,6 +249,7 @@ public sealed partial class GameServer
         }
         // Herausnehmen: Der Guss ist so heiß wie die Form
         ushort result = Casting.Result(shape, mm);
+        if (!FitHandle(s, result)) return;
         var stack = Heat.With(new ItemStack(result, 1), c.Temperature);
         c.Setting = c.Setting2 = 0;
         c.Temperature = Heat.Ambient;

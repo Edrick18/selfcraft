@@ -47,7 +47,7 @@ public partial class NatureVoices : Node
 
     public required Func<Vec3d> Listener { get; init; }
 
-    /// <summary>Wie viel von draußen zu hören ist, 0 bis 1 (<see cref="Weathering.Outside"/>).</summary>
+    /// <summary>Wie viel von draußen zu hören ist, 0 bis 1 (<see cref="Hearing.Outside"/>); was jeder Stimme eine Wand nimmt, zieht der <see cref="SoundPlayer"/> selbst ab.</summary>
     public required Func<float> Outside { get; init; }
 
     /// <summary>Anteil der Säulen ringsum, über denen Laub steht.</summary>
@@ -75,20 +75,19 @@ public partial class NatureVoices : Node
         double dt = Every - Math.Max(_timer, -1);
         _timer = Every;
 
-        float outside = Outside();
+        bool heard = Outside() > 0.02f;
         var now = Outdoors.At(_client.Calendar, _client.Stats?.Temperature ?? 15, _client.Weather.Precipitation, _client.Wind.Strength);
-        if (outside <= 0.02f) // unter Wasser, tief in der Höhle: nichts davon dringt her, also auch nichts suchen
+        Rustle(now, heard);
+        if (!heard) // unter Wasser, tief in der Höhle: nichts davon dringt her, also auch nichts suchen
         {
-            Rustle(now, 0);
             _chirping = 0;
             return;
         }
         var here = Listener();
         Search(here);
-        Rustle(now, outside);
-        Sing(now, here, outside, dt);
-        Hoot(now, here, outside, dt);
-        Chirp(now, here, outside, dt);
+        Sing(now, here, dt);
+        Hoot(now, here, dt);
+        Chirp(now, here, dt);
     }
 
     private double Dice(double from, double to) => from + _rng.NextDouble() * (to - from);
@@ -127,19 +126,19 @@ public partial class NatureVoices : Node
 
     // ---------------- Wind in den Bäumen ----------------
 
-    private void Rustle(Outdoors now, float outside)
+    private void Rustle(Outdoors now, bool heard)
     {
         double needles = 0;
         foreach (var c in _crowns)
             if (c.Needles) needles += 1.0 / _crowns.Count;
-        var (foliage, sough) = outside <= 0 ? default : NatureNoise.Rustle(Cover(), needles, now);
-        _player.SetBed(Sound.LoopFoliage, (float)foliage * outside);
-        _player.SetBed(Sound.LoopNeedles, (float)sough * outside);
+        var (foliage, sough) = heard ? NatureNoise.Rustle(Cover(), needles, now) : default;
+        _player.SetBed(Sound.LoopFoliage, (float)foliage);
+        _player.SetBed(Sound.LoopNeedles, (float)sough);
     }
 
     // ---------------- Vögel ----------------
 
-    private void Sing(Outdoors now, Vec3d here, float outside, double dt)
+    private void Sing(Outdoors now, Vec3d here, double dt)
     {
         double busy = NatureNoise.Birds(now);
         if (busy <= 0.01)
@@ -155,7 +154,7 @@ public partial class NatureVoices : Node
         var singer = _singers.Count > 0 && (_singers.Count >= MostSingers || _rng.NextDouble() < 0.6) ? _singers[_rng.Next(_singers.Count)] : NewSinger(now, here);
         if (singer is null) return;
         singer.Left--;
-        _player.Play(singer.Voice, singer.At, outside * (float)Dice(0.65, 1), singer.Pitch);
+        _player.Play(singer.Voice, singer.At, (float)Dice(0.65, 1), singer.Pitch);
     }
 
     private Singer? NewSinger(Outdoors now, Vec3d here)
@@ -167,11 +166,17 @@ public partial class NatureVoices : Node
         else if (_crowns.Count == 0) at = _meadows[_rng.Next(_meadows.Count)] + new Vec3d(Dice(-20, 20), Dice(8, 16), Dice(-20, 20)); // Krähen ziehen vorbei
         else
         {
-            var crown = _crowns[_rng.Next(_crowns.Count)].At;
-            at = crown.Center + new Vec3d(0, 1, 0);
+            // von drei Kronen die, von der am meisten herüberkommt: Was ganz hinten oder hinter Stämmen singt, geht im Wind unter
+            (at, double best) = (default, double.MaxValue);
+            for (int k = 0; k < 3; k++)
+            {
+                var perch = _crowns[_rng.Next(_crowns.Count)].At.Center + new Vec3d(0, 1, 0);
+                double lost = (perch - here).Length + 2.5 * (_player.Hearing?.Walls(perch) ?? 0);
+                if (lost < best) (at, best) = (perch, lost);
+            }
             if (voice == Sound.BirdCuckoo) at = Away(here, at, Dice(48, 78));
         }
-        var singer = new Singer { Voice = voice, At = at, Pitch = (float)Dice(0.95, 1.05), Left = voice == Sound.BirdCuckoo ? _rng.Next(2, 5) : _rng.Next(3, 9) };
+        var singer = new Singer { Voice = voice, At = at, Pitch = (float)Dice(0.9, 1.1), Left = voice == Sound.BirdCuckoo ? _rng.Next(2, 5) : _rng.Next(3, 9) };
         _singers.Add(singer);
         return singer;
     }
@@ -183,7 +188,7 @@ public partial class NatureVoices : Node
         return new Vec3d(here.X + dx / length * distance, at.Y, here.Z + dz / length * distance);
     }
 
-    private void Hoot(Outdoors now, Vec3d here, float outside, double dt)
+    private void Hoot(Outdoors now, Vec3d here, double dt)
     {
         double mood = NatureNoise.Owls(now);
         if (mood <= 0.01 || _crowns.Count < 3) return; // sie lebt im Wald, nicht am einzelnen Baum
@@ -192,17 +197,17 @@ public partial class NatureVoices : Node
         if (_owl is not { Left: > 0 })
             _owl = new Singer
             {
-                Voice = Sound.Owl, At = Away(here, _crowns[_rng.Next(_crowns.Count)].At.Center, Dice(24, 46)), Pitch = (float)Dice(0.94, 1.04), Left = _rng.Next(2, 5),
+                Voice = Sound.Owl, At = Away(here, _crowns[_rng.Next(_crowns.Count)].At.Center, Dice(24, 46)), Pitch = (float)Dice(0.9, 1.1), Left = _rng.Next(2, 5),
             };
-        _player.Play(Sound.Owl, _owl.At, outside, _owl.Pitch);
+        _player.Play(Sound.Owl, _owl.At, (float)Dice(0.65, 1), _owl.Pitch);
         _hoot = --_owl.Left > 0 ? Dice(9, 17) : NatureNoise.OwlSeconds * Dice(0.5, 1.6);
     }
 
     // ---------------- In der Wiese ----------------
 
-    private void Chirp(Outdoors now, Vec3d here, float outside, double dt)
+    private void Chirp(Outdoors now, Vec3d here, double dt)
     {
-        _chirping = (float)NatureNoise.Crickets(now) * outside;
+        _chirping = (float)NatureNoise.Crickets(now);
         _crickets.RemoveAll(c => (c - here).Length > 21);
         if (_chirping > 0.02f && _crickets.Count < 2)
             foreach (var m in _meadows)
@@ -217,6 +222,6 @@ public partial class NatureVoices : Node
         _hopper -= dt * hop;
         if (_hopper > 0) return;
         _hopper = Dice(3, 11);
-        _player.Play(Sound.Grasshopper, _meadows[_rng.Next(_meadows.Count)], outside * (float)Dice(0.6, 1), (float)Dice(0.92, 1.06));
+        _player.Play(Sound.Grasshopper, _meadows[_rng.Next(_meadows.Count)], (float)Dice(0.6, 1), (float)Dice(0.92, 1.06));
     }
 }

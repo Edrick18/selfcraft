@@ -7,13 +7,13 @@ public static partial class Synth
 {
     internal static SoundInfo WagonInfo(Sound sound) => sound switch
     {
-        Sound.WagonBump => new(3, 0.6f, 34),
-        Sound.WagonCouple => new(3, 0.5f, 24),
-        Sound.WagonLever => new(2, 0.4f, 18),
-        Sound.RailJoint => new(4, 0.24f, 26),
-        Sound.LocoChuff => new(4, 0.4f, 48),
-        Sound.LocoWhistle => new(2, 0.7f, 80),
-        _ => new(1, 0.34f, 30, true), // Rollen auf Schienen
+        Sound.WagonBump => new(3, 34),
+        Sound.WagonCouple => new(3, 24),
+        Sound.WagonLever => new(2, 18),
+        Sound.RailJoint => new(4, 26),
+        Sound.LocoChuff => new(4, 48),
+        Sound.LocoWhistle => new(2, 80),
+        _ => new(1, 30, true), // Rollen auf Schienen
     };
 
     private static float[]? OnRails(Sound sound, Random rng)

@@ -91,7 +91,7 @@ public partial class Probe
         // Umschalt-Klicks, so schnell es geht: zwölf Felle in 0,4 s dürfen nicht rattern
         soft = Count(Sound.ItemSoft);
         double start = Time.GetTicksUsec() / 1e6;
-        for (int i = 9; i < 21; i++)
+        for (int i = Inventory.FirstContent; i < Inventory.FirstContent + 12; i++)
         {
             foreach (bool down in (bool[])[true, false])
                 Input.ParseInputEvent(new InputEventMouseButton { Device = MouseCapture.ProbeDevice, Position = At(i), GlobalPosition = At(i), ButtonIndex = MouseButton.Left, Pressed = down, ShiftPressed = true });
@@ -100,7 +100,7 @@ public partial class Probe
         }
         double clicking = Time.GetTicksUsec() / 1e6 - start;
         await Seconds(1);
-        int moved = Enumerable.Range(9, 12).Count(i => s.Client.Inventory[i].Id != ItemIds.Hide), rustled = Count(Sound.ItemSoft) - soft;
+        int moved = Enumerable.Range(Inventory.FirstContent, 12).Count(i => s.Client.Inventory[i].Id != ItemIds.Hide), rustled = Count(Sound.ItemSoft) - soft;
         int most = (int)Math.Ceiling((clicking + 0.5) / HandlingNoise.SameGap) + 1;
         Note($"Umschalt-Klicks: 12 in {clicking:0.00} s, {moved} Felle gewandert, {rustled}-mal geraschelt (höchstens {most})");
         if (moved < 10 || rustled < 1 || rustled > most) Fail("Umschalt-Klicks klingen nicht wie erwartet");
@@ -171,7 +171,7 @@ public partial class Probe
         var spot = feet.Offset(-2, 0, 0);
         foreach (var (block, slot, knock, crash, what) in new (ushort, int, Sound, Sound, string)[]
         {
-            (Glazing.Block, 0, Sound.StepGlass, Sound.BreakGlass, "Glas"), (BlockIds.Ice, 0, Sound.StepIce, Sound.BreakIce, "Eis"), (BlockIds.Firn, 1, Sound.SnowScoop, Sound.BreakSnow, "Schnee"),
+            (Glazing.Block, 0, Sound.DigGlass, Sound.BreakGlass, "Glas"), (BlockIds.Ice, 0, Sound.DigIce, Sound.BreakIce, "Eis"), (BlockIds.Firn, 1, Sound.SnowScoop, Sound.BreakSnow, "Schnee"),
         })
         {
             server.SetBlocks((spot, block));
@@ -244,13 +244,13 @@ public partial class Probe
         await Until(() => s.Audio.BedLevel(Sound.LoopRoof) > 0.2f, 10, "Regen trommelt aufs Dach");
         await Seconds(4);
         float inside = s.Audio.BedLevel(Sound.LoopRain) + s.Audio.BedLevel(Sound.LoopCanopy);
-        Note($"Im Haus: Dach {s.Audio.BedLevel(Sound.LoopRoof):0.00}, Regen {open:0.00} → {inside:0.00}, Laub {leaves:0.00} → {s.Audio.BedLevel(Sound.LoopFoliage) + s.Audio.BedLevel(Sound.LoopNeedles):0.00}, von draußen {s.Weathering.Outside:0.00}");
-        if (inside > open * 0.6f || s.Weathering.Outside > 0.6f) Fail("im Haus ist es nicht leiser");
+        Note($"Im Haus: Dach {s.Audio.BedLevel(Sound.LoopRoof):0.00}, Regen {open:0.00} → {inside:0.00}, Laub {leaves:0.00} → {s.Audio.BedLevel(Sound.LoopFoliage) + s.Audio.BedLevel(Sound.LoopNeedles):0.00}, von draußen {s.Hearing.Outside:0.00}");
+        if (inside > open * 0.6f || s.Hearing.Outside > 0.6f) Fail("im Haus ist es nicht leiser");
         Shot("klang_im_haus");
         server.SetBlocks((feet.Offset(3, 0, 0), BlockIds.Air), (feet.Offset(3, 1, 0), BlockIds.Air)); // eine Tür steht offen
-        await Until(() => s.Weathering.Outside is > 0.1f and < 0.95f, 8, "durch die offene Tür dringt etwas herein");
+        await Until(() => s.Hearing.Outside is > 0.1f and < 0.95f, 8, "durch die offene Tür dringt etwas herein");
         await Seconds(2);
-        Note($"Offene Tür: Dach {s.Audio.BedLevel(Sound.LoopRoof):0.00}, Regen {s.Audio.BedLevel(Sound.LoopRain):0.00}, von draußen {s.Weathering.Outside:0.00}");
+        Note($"Offene Tür: Dach {s.Audio.BedLevel(Sound.LoopRoof):0.00}, Regen {s.Audio.BedLevel(Sound.LoopRain):0.00}, von draußen {s.Hearing.Outside:0.00}");
         server.SetBlocks([.. house.Where(x => x.Item1.Y >= feet.Y).Select(x => (x.Item1, BlockIds.Air))]);
 
         // Nacht im Wald: keine Vögel, die Eule
@@ -332,8 +332,8 @@ public partial class Probe
         s.Server.SetBlocks([.. pool]);
         await Until(() => s.Audio.BedLevel(Sound.LoopUnder) > 0.4f, 8, "unter Wasser");
         await Seconds(3);
-        Note($"Unter Wasser: Brandung {surf:0.00} → {s.Audio.LoopLevel(Sound.LoopSurf):0.00}, von draußen {s.Weathering.Outside:0.00}, Wind {s.Audio.BedLevel(Sound.LoopWind):0.00}");
-        if (s.Weathering.Outside > 0.05f || s.Audio.LoopLevel(Sound.LoopSurf) > surf * 0.6f) Fail("unter Wasser ist die Brandung nicht leiser");
+        Note($"Unter Wasser: Brandung {surf:0.00} → {s.Audio.LoopLevel(Sound.LoopSurf):0.00}, von draußen {s.Hearing.Outside:0.00}, Wind {s.Audio.BedLevel(Sound.LoopWind):0.00}");
+        if (s.Hearing.Outside > 0.05f || s.Audio.LoopLevel(Sound.LoopSurf) > surf * 0.6f) Fail("unter Wasser ist die Brandung nicht leiser");
         s.Server.SetBlocks([.. pool.Select(p => (p.Item1, BlockIds.Air))]);
     }
 }

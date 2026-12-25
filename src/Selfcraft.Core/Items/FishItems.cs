@@ -55,13 +55,11 @@ public static class FishItems
 
     // ---------------- Zerlegen ----------------
 
-    /// <summary>Sättigung der Filets und was eins in Eintopf und Pastete bringt (vorläufig): nahrhaft, aber etwas weniger als Fleisch.</summary>
-    public const float RawSatiety = 90, FriedSatiety = 260;
+    /// <summary>Sättigung des gebratenen Filets und was eins in Eintopf und Pastete bringt: rund zwei Drittel vom Fleisch, eigenes Maß.</summary>
+    public const float FriedSatiety = 180, PotSatiety = 270;
 
-    /// <summary>Knochenmehl aus Gräten.</summary>
-    private const ushort BoneMealRecipe = 1630;
 
-    /// <summary>Rezept: ein Fisch dieser Art unter dem Messer. Die ersten neun ab 1620, die späteren ab 3450, dort war mehr Platz.</summary>
+    /// <summary>Unter dieser Rezeptnummer zerlegt ein Fertiger einen Fisch dieser Art; der Spieler tut es am Boden (<see cref="GroundWork"/>). Die ersten neun ab 1620, die späteren ab 3450, dort war mehr Platz.</summary>
     public static ushort CutRecipe(FishKind kind) => (ushort)((int)kind < FirstKinds ? 1620 + (int)kind : 3450 + (int)kind - FirstKinds);
 
     /// <summary>So viele Filets gibt dieser Fisch; große mehr, wenigstens eins.</summary>
@@ -74,43 +72,29 @@ public static class FishItems
     /// <summary>Die Filets aus diesem Fisch. Sie sind so frisch wie er: Zerlegen macht nichts haltbarer.</summary>
     public static ItemStack Cut(ItemStack fish) => new(ItemIds.RawFillet, FilletsOf(fish), fish.Data);
 
-    /// <summary>Das Rezept so, wie es der Fisch im Raster hergibt (<see cref="Items.Recipes.Match"/>); andere Rezepte bleiben, wie sie sind.</summary>
-    public static Recipe OfFish(Recipe r, ReadOnlySpan<ItemStack> grid)
-    {
-        if (r.Output.Id != ItemIds.RawFillet || Fishes.OfItem(r.Inputs[0]) is not { } def || r.Id != CutRecipe(def.Kind)) return r;
-        foreach (var s in grid)
-            if (!s.IsEmpty && s.Id == def.Item) return r with { Output = Cut(s) };
-        return r;
-    }
-
-    /// <summary>Dasselbe im Handwerksfeld: Gräten gibt nur das Zerlegen, nicht jedes Rezept mit einem Fisch (das Wachstuch wickelt ihn ein und gibt ihn heil zurück).</summary>
-    public static ItemStack Leftover(Recipe r, ItemStack used) => Fishes.OfItem(used.Id) is { } def && r.Id == CutRecipe(def.Kind) ? Leftover(used) : ItemStack.Empty;
-
     /// <summary>Was vom Fisch übrig bleibt, wenn er zerlegt ist.</summary>
     public static ItemStack Leftover(ItemStack fish) => Fishes.OfItem(fish.Id) is null ? ItemStack.Empty : new ItemStack(ItemIds.FishBones, 1);
 
     public static IEnumerable<ItemDef> Defs() =>
     [
         .. Fishes.All.Select(f => new ItemDef(f.Item, $"fish_{f.Kind.ToString().ToLowerInvariant()}", f.Name, Icon(f.Item), Stack: 8)),
-        new(ItemIds.RawFillet, "raw_fillet", "Rohes Fischfilet", Icon(ItemIds.RawFillet), new FoodInfo(RawSatiety, FoodGroup.Protein)),
+        new(ItemIds.RawFillet, "raw_fillet", "Rohes Fischfilet", Icon(ItemIds.RawFillet), new FoodInfo(0, FoodGroup.Protein)),
         new(ItemIds.FriedFillet, "fried_fillet", "Gebratenes Fischfilet", Icon(ItemIds.FriedFillet), new FoodInfo(FriedSatiety, FoodGroup.Protein)),
         new(ItemIds.FishBones, "fish_bones", "Gräten", Icon(ItemIds.FishBones)),
     ];
 
     public static IEnumerable<Recipe> Recipes() =>
     [
-        // Messer über dem Fisch, wie beim Kürbis; wie viele Filets es wirklich werden, sagt seine Größe (OfFish)
-        .. Fishes.All.Select(f => new Recipe(CutRecipe(f.Kind), new ItemStack(ItemIds.RawFillet, f.Fillets), [f.Item], ToolKind.Knife) { Shape = "T/#" }),
-        new(BoneMealRecipe, new ItemStack(ItemIds.BoneMeal, 1), [ItemIds.FishBones]),
+        // 1630 (Knochenmehl aus Gräten) mahlt nur noch die Mühle (Mechanics)
     ];
 
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>
     public static string Help(ushort id) => id switch
     {
-        ItemIds.RawFillet => "Aus einem ganzen Fisch: im Raster das Messer darüber oder den Fisch auf dem Brotbrett zerlegen. Ab 150 °C gebraten macht es satt, "
+        ItemIds.RawFillet => "Aus einem ganzen Fisch: auf dem Boden, einem Tisch oder dem Brotbrett mit dem Messer zerlegen. Ab 150 °C gebraten macht es satt, "
                              + "roh gehört es in Eintopf und Pastete.",
         ItemIds.FriedFillet => "Rohes Fischfilet an der Feuerstelle, auf dem Herd oder im Lehmbackofen braten. Schmeckt auch auf dem Brot.",
-        ItemIds.FishBones => "Bleiben übrig, wenn ein Fisch zerlegt wird. Zerrieben werden sie zu Knochenmehl für den Acker.",
+        ItemIds.FishBones => "Bleiben übrig, wenn ein Fisch zerlegt wird. Die Mühle macht daraus Knochenmehl für den Acker.",
         _ when Fishes.OfItem(id) is { } fish => $"{WatersOf(fish)}, bei {fish.MinTemp:0} bis {fish.MaxTemp:0} °C. {WayOf(fish.Kind)}Gefangen wird er mit der Angel; "
                                                 + "strandet ein Fisch auf dem Trockenen, liest man ihn auf. Mit dem Messer gibt er Filets und Gräten.",
         _ => "",

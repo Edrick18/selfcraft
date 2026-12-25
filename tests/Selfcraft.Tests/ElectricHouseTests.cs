@@ -428,7 +428,7 @@ public static class ElectricHouseTests
         Assert.Equal(Sound.LoopHum, Sounds.Machine(BlockIds.SteamGenerator), "Dampfgenerator summt");
         Assert.Equal(Sound.LoopHum, Sounds.Machine(Electrics.With(BlockIds.ElectricMotor, true)), "laufender Motor summt");
         Assert.Equal(Sound.None, Sounds.Machine(BlockIds.ElectricMotor), "Motor ohne Strom ist still");
-        Assert.True(Sounds.Info(Sound.LoopHum) is { Gain: <= 0.15f, Range: <= 10 } && Sounds.Info(Sound.LoopDynamo) is { Gain: <= 0.15f, Range: <= 10 }, "leise und nur nah");
+        Assert.True(new[] { Sound.LoopHum, Sound.LoopDynamo }.All(s => Sounds.Level(s) <= -34 && Sounds.Info(s).Range <= 10), "leise und nur nah");
         Assert.Equal(Sound.DrillDig, Sounds.Tool(new ItemStack(ItemIds.PowerDrill, 1)), "Bohrhammer");
         Assert.Equal(Sound.SawDig, Sounds.Tool(new ItemStack(ItemIds.Chainsaw, 1)), "Kettensäge");
         Assert.Equal(Sound.None, Sounds.Tool(new ItemStack(ItemIds.Chainsaw, 1, ElectricItems.SawCharge)), "leer: kein Motor");

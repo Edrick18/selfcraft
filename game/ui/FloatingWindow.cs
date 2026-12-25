@@ -64,8 +64,18 @@ public sealed partial class FloatingWindow : PanelContainer
         _icon.Visible = icon is not null;
     }
 
+    /// <summary>So groß ist es auf dem Bild.</summary>
+    public Vector2 Shown => Size * Scale;
+
+    /// <summary>In dieser Größe zeigen, verkleinert auf <paramref name="scale"/>.</summary>
+    public void Show(Vector2 size, float scale)
+    {
+        (Size, Scale) = (size, new Vector2(scale, scale));
+        TextureFilter = scale < 1 ? TextureFilterEnum.Linear : TextureFilterEnum.ParentNode; // wie das große Fenster (InventoryScreen.FitFrame)
+    }
+
     /// <summary>So viel Platz bleibt neben dem Fenster.</summary>
-    private Vector2 Room => (GetViewportRect().Size - Size - 2 * Edge * Vector2.One).Max(Vector2.Zero);
+    private Vector2 Room => (GetViewportRect().Size - Shown - 2 * Edge * Vector2.One).Max(Vector2.Zero);
 
     /// <summary>Lage als Anteil des freien Platzes.</summary>
     public Vector2 Share

@@ -81,13 +81,13 @@ public static class HealingBalanceTests
     /// </summary>
     private static readonly Dictionary<ushort, double> Raw = new()
     {
-        [ItemIds.HerbYarrow] = 0.2, [ItemIds.HerbLavender] = 0.2, [ItemIds.DryGrass] = 0.1, [ItemIds.Linen] = 4, [ItemIds.Beeswax] = 2,
+        [ItemIds.HerbYarrow] = 0.2, [ItemIds.HerbLavender] = 0.2, [ItemIds.ReedStalk] = 0.1, [ItemIds.Linen] = 4, [ItemIds.Beeswax] = 2,
         [ItemIds.Honeycomb] = 2, [ItemIds.Tallow] = 1.5, [ItemIds.Bowl] = 0, [ItemIds.IronPlate] = 8, [ItemIds.CupVodka] = 12,
         [ItemIds.Glass] = 2, [ItemIds.SteelPlate] = 10,
     };
 
-    /// <summary>Was das Nähzeug bei einem Gewachsten Verband an Abnutzung kostet.</summary>
-    private const double NeedleWear = 0.5;
+    /// <summary>Was Nähzeug (Gewachster Verband) und Messer (Leinenverband) je Herstellung an Abnutzung kosten.</summary>
+    private const double NeedleWear = 0.5, KnifeWear = 0.1;
 
     /// <summary>Aufwand für eine Anwendung dieses Heilmittels (der Verbandskasten geteilt durch seine Anwendungen).</summary>
     private static double Effort(ushort id)
@@ -101,7 +101,7 @@ public static class HealingBalanceTests
         if (id == ItemIds.HealingDraught)
             return tincture + HealingTinctures.CombsPerLiter * Raw[ItemIds.Honeycomb] + HealingTinctures.LavenderPerLiter * Raw[ItemIds.HerbLavender];
         var recipe = Recipes.All.FirstOrDefault(r => r.Output.Id == id) ?? throw new Exception($"{Name(id)}: kein Rezept und kein Rohstoff, der Aufwand ist unbekannt");
-        double sum = recipe.Tool == ToolKind.None ? 0 : NeedleWear;
+        double sum = recipe.Tool switch { ToolKind.None => 0, ToolKind.Knife => KnifeWear, _ => NeedleWear };
         for (int i = 0; i < recipe.Inputs.Length; i++) sum += recipe.Amount(i) * Effort(recipe.Inputs[i]);
         return sum / recipe.Output.Count / System.Math.Max(1, Healing.Of(id)?.Uses ?? 1);
     }
@@ -212,8 +212,8 @@ public static class HealingBalanceTests
         Assert.True(poultice.Total <= BaseLife / 3 + 1e-4, "höchstens ein Drittel des Grundlebens");
         Assert.True(Heals().All(d => d.Heal!.Total >= poultice.Total), "kein Mittel heilt weniger als der Umschlag");
         Assert.True(Heals().Where(d => Pure(d.Heal!) && d.Id != ItemIds.Poultice).All(d => Effort(d.Id) >= Effort(ItemIds.Poultice)),
-            "der Umschlag ist der billigste Verband: nur Kräuter und Gras (der Tee mit Wärme kostet je Becher auch kaum etwas)");
-        Assert.True(Effort(ItemIds.Poultice) < Effort(ItemIds.LinenBandage) / 3, "der Umschlag kostet nur einen Bruchteil des ersten Verbands");
+            "der Umschlag ist der billigste Verband: nur Kräuter und ein Halm (der Tee mit Wärme kostet je Becher auch kaum etwas)");
+        Assert.True(Effort(ItemIds.Poultice) < Effort(ItemIds.LinenBandage) * 0.75, "der Umschlag kostet klar weniger als der erste Verband");
     }
 
     [Test]

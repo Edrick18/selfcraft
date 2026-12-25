@@ -167,8 +167,8 @@ public static class WildsDetailTests
             {
                 int h = gen.FinishedGroundAt(x, z).Height; // an einem Ausweg aus einer Grube liegt derselbe Boden versetzt
                 ushort real = land[x, h, z], expected = gen.TopAt(x, z);
-                // Ton, Kies unter Wänden, offenes Steinsalz in der Wüste, Höhlen, Erz im Fels, Bauwerke und Holz (ein Baum am Hang ragt in den Boden) kommen erst danach
-                if (real == expected || real is BlockIds.Clay or BlockIds.RedClay or BlockIds.Gravel or Larder.RockSalt or BlockIds.Air || covered.Contains((x, z))) continue;
+                // Ton, Torf, Kies unter Wänden, offenes Steinsalz in der Wüste, Höhlen, Erz im Fels, Bauwerke und Holz (ein Baum am Hang ragt in den Boden) kommen erst danach
+                if (real == expected || real is BlockIds.Clay or BlockIds.RedClay or BlockIds.Peat or BlockIds.SparsePeat or BlockIds.Gravel or Larder.RockSalt or BlockIds.Air || covered.Contains((x, z))) continue;
                 if (BlockRegistry.Get(real).Material is BlockMaterial.Wood or BlockMaterial.Leaves) continue;
                 if (gen.IsCaveMouth(x, z) || BlockRegistry.IsRock(real) && gen.EntrancesNear(x, z, 24).Count > 0) continue; // Höhleneingang und sein Felssaum
                 if (BlockRegistry.IsRock(expected) && BlockRegistry.Get(real).Material == BlockMaterial.Stone || gen.Structures.PlansNear(x, z, 3).Count > 0) continue;

@@ -587,7 +587,7 @@ public sealed partial class GameServer : IDisposable
                 HandleEditSign(s, sign);
                 break;
             case UseBlockMsg use:
-                s.UseSpot = use.Spot;
+                (s.UseSpot, s.UseMany, s.UseFace) = (use.Spot, use.Many, use.Face);
                 HandleUse(s, use.Pos, use.Sneak);
                 break;
             case EatMsg eat:
@@ -638,6 +638,9 @@ public sealed partial class GameServer : IDisposable
                 break;
             case GrindMsg grind:
                 HandleGrind(s, grind);
+                break;
+            case HandworkMsg work:
+                HandleWork(s, work); // GameServer.LogWork.cs
                 break;
             case AttachToPipeMsg attach:
                 HandleAttach(s, attach.Pos, attach.Face, attach.Slot);
@@ -818,6 +821,7 @@ public sealed partial class GameServer : IDisposable
         var drill = DrillDirection(s, pos, current); // solange der Block noch steht: seine getroffene Seite gibt die Richtung
         bool robbed = Facings.Base(current) is BlockIds.WildHive or BlockIds.SkepFull || current == BlockIds.BeeSwarm || HiveHasBees(pos, current);
 
+        var rest = LaidLogs.IsWorked(current) ? _world.ShapeAt(pos) : null; // wie viel vom Stamm noch da ist, steht in seiner Form
         ushort left = LeftBehind(pos, current); // Eis über Wasser wird wieder Wasser, hinter einer Verkleidung steht der Rahmen
         _world.SetByPlayer(pos, left);
         BroadcastBlock(pos, left);
@@ -833,6 +837,7 @@ public sealed partial class GameServer : IDisposable
         ushort dropFrom = Doors.IsDoor(current) && Doors.IsUpper(current) ? Doors.Make(Doors.Base(current), 0, false, false)
             : ArmorStands.Is(current) ? BlockIds.ArmorStand : current;
         foreach (var drop in RollHarvest(pos, dropFrom, tool, ToolForms.CropYield(tool))) DropFromBlock(pos, drop); // GameServer.Pollination.cs
+        if (LaidLogs.IsWorked(current)) foreach (var piece in LogWork.Rest(current, rest)) DropFromBlock(pos, piece);
         foreach (var extra in RotorExtraDrops(current)) DropFromBlock(pos, extra);
         DigWorm(pos, current); // Köder zum Angeln
         if (BlockDrops.Suits(def, tool) && def.Hardness >= 0.1) WearSelected(s);
@@ -842,8 +847,10 @@ public sealed partial class GameServer : IDisposable
         else if (tool?.Kind == ToolKind.Scythe && Mowable(current)) Mow(s, pos, current, tool);
         if (tool?.Form == ToolForm.BroadShovel && def.Material == BlockMaterial.Soil) DigBeside(s, pos, tool);
         if (CutGrass(pos, current, tool)) return; // Stummel bleibt stehen und wächst nach
+        if (CutCattail(pos, current)) return; // ebenso (GameServer.Stuffs.cs)
         if (Trees.IsAnyLog(current)) { QueueLeafDecay(pos); DropHives(pos); }
         if (robbed) DisturbBees(s, Hives.Is(current) ? Hives.Foot(pos, current) : pos); // Getränke, Teil 5
+        if (current == BlockIds.Vine) DropVinesBelow(pos);
 
         DropStanding(pos, current);
     }
@@ -852,8 +859,10 @@ public sealed partial class GameServer : IDisposable
     private void DropStanding(BlockPos pos, ushort was)
     {
         DropCactusAbove(pos);
+        LetLean(pos);
         if (DropWaterlifeAbove(pos)) return; // im Wasser bleibt Wasser zurück
         var above = pos.Offset(0, 1, 0);
+        if (SettleGoods(above)) return; // was am Boden lag, rutscht nach (GameServer.GroundPiles.cs)
         var aboveDef = BlockRegistry.Get(_world.GetBlock(above));
         if (aboveDef.NeedsSupport)
         {
@@ -988,7 +997,7 @@ public sealed partial class GameServer : IDisposable
         ushort now = StorageParts.MakeFor(stack.Id, face);
         _world.SetByPlayer(pos, now);
         BroadcastBlock(pos, now);
-        EmitSound(Sound.StepWood, pos.Center, Sounds.PlaceGain, Sounds.PlacePitch);
+        EmitSound(Sound.PlaceWood, pos.Center);
         SendInventory(s);
     }
 
@@ -1018,6 +1027,7 @@ public sealed partial class GameServer : IDisposable
         bool light = ok && (stack.Id is BlockIds.Torch or BlockIds.TorchUnlit || Lamps.Is(stack.Id) || TorchHolders.Is(stack.Id)); // sucht sich Boden, Wand oder Decke
         ok = ok && (still || light || !BlockRegistry.Get(stack.Id).NeedsSupport || Chiseled.Supports(_world, pos.Offset(0, -1, 0)) || Waterlife.Is(stack.Id) || Waterlife.IsAfloat(stack.Id) || Rails.Is(stack.Id) && Rails.Carries(_world, pos.Offset(0, -1, 0)));
         ok = ok && (!DyeItems.IsPicked(stack.Id) || Soil.CanPlant(_world.GetBlock(pos.Offset(0, -1, 0)))); // gepflückte Blumen wachsen nur auf Erde und Gras
+        ok = ok && (!TreeSeeds.IsSapling(stack.Id) || Soil.CanPlant(_world.GetBlock(pos.Offset(0, -1, 0)))); // Setzlinge ebenso
         if (ok && still && ContainerRules.KindOf(_world.GetBlock(pos.Offset(0, -1, 0))) != ContainerKind.Campfire)
         {
             s.Conn.Send(new ChatMsg(ChatKind.Reply, $"Die {ContainerRules.Title(ContainerRules.KindOf(stack.Id))} gehört auf eine Feuerstelle."));
@@ -1137,7 +1147,7 @@ public sealed partial class GameServer : IDisposable
         ushort id = s.Inventory.TakeOne(slot);
         _placingWood = stack.Extra; // Beuten merken sich ihre Holzart (GameServer.Hives.cs)
         if (lit is { } placed) id = placed;
-        id = Trees.Placed(id); // gesetzte Stämme gehören zu keinem Baum
+        id = LaidLogs.CanLay(id) ? LaidLogs.Laid(id, LaidLogs.AxisFor(face, s.Sneaking, s.Yaw)) : Trees.Placed(id); // gesetzte Stämme gehören zu keinem Baum, mit Umschalt liegen sie
         if (Facings.Has(id) && !Electrics.NeedsHold(id) && !Modern.Is(id)) id = Facings.Make(Facings.Base(id), Doors.FacingFromYaw(s.Yaw)); // zeigt vom Spieler weg
         if (Electrics.HasShaft(id)) id = Electrics.PlaceShaft(_world, pos, id, Doors.FacingFromYaw(s.Yaw)); // Welle zu Rad, Achse oder Dampfmaschine
         if (PowerNet.BackDriven(id)) id = PowerNet.MachineFor(_world, pos, Facings.Base(id), Doors.FacingFromYaw(s.Yaw)); // Rückseite zur Achse
@@ -1657,6 +1667,11 @@ public sealed partial class GameServer : IDisposable
         /// <summary>Welche Stelle des Blocks der Rechtsklick meint, der gerade behandelt wird (Platz im Regal).</summary>
         public PlaceSpot UseSpot { get; set; } = PlaceSpot.None;
 
+        /// <summary>Beim letzten Rechtsklick war Strg gedrückt (vom Haufen viele auf einmal), und so heißt die angeklickte Seite des Blocks.</summary>
+        public bool UseMany { get; set; }
+
+        public byte UseFace { get; set; } = Net.UseBlockMsg.NoFace;
+
         /// <summary>Kadaver, dessen Ausbeute-Fenster offen ist.</summary>
         public int? OpenLoot;
 
@@ -1688,6 +1703,12 @@ public sealed partial class GameServer : IDisposable
 
         /// <summary>Holzstampfer: der Block, an dem gestampft wird, wie viele Schläge er schon hat und ab welchem Takt der nächste zählt. Wird nicht gespeichert.</summary>
         public (BlockPos Pos, int Blows, long ReadyAt) Ramming;
+
+        /// <summary>Ab welchem Takt der nächste Schlag auf etwas zählt, das in der Welt liegt (Stamm, Stück am Boden). Wird nicht gespeichert.</summary>
+        public long WorkReadyAt;
+
+        /// <summary>Ab welchem Takt er wieder hört, dass der Boden unter einem Klumpen zu weich ist. Wird nicht gespeichert.</summary>
+        public long WorkRefusedAt;
 
         /// <summary>Seit wann die Waschpfanne geschwenkt wird (Sekunden Serverzeit), null = gerade nicht.</summary>
         public double? PanStart;

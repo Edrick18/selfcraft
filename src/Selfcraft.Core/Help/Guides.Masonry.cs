@@ -16,7 +16,7 @@ public static partial class Lexicon
                 LexiconPart.Heading("Quadermauer"),
                 LexiconPart.List(
                     $"Vier Blöcke eines Gesteins und ein Mörtel geben {MasonryItems.PerRocks} Quadermauern.",
-                    $"Graue Quader gibt es auch aus Steinbrocken: vier und ein Mörtel geben {MasonryItems.PerChunks}.",
+                    $"Graue Quader gibt es auch aus Steinbrocken: {MasonryItems.ChunksPerAshlar} und ein Mörtel geben einen Block.",
                     "Die Steine liegen in jeder Mauer anders. Fugen laufen über die Blöcke hinweg."),
                 LexiconPart.Recipes(ashlar[0], ashlar[2]),
                 LexiconPart.Show(ashlar),
@@ -77,14 +77,14 @@ public static partial class Lexicon
                 LexiconPart.Table(["Farbe|gemischt aus", .. DyeItems.MixList.Select(m => $"{Dyes.Noun(m.Dye)}|{Dyes.Noun(m.A)} und {Dyes.Noun(m.B)}")]),
                 LexiconPart.Heading("Leinen färben"),
                 LexiconPart.List(
-                    "Ein Fass aufstellen und mit dem Holzeimer Wasser hineingießen.",
-                    $"Farbe ins Feld „Zutat“ legen: eine für je {DyeItems.LitersPerDye} Liter, also eine je Eimer. Reicht sie für alles Wasser, wird es sofort zum Färbebad.",
-                    $"Leinen ins Feld „Zutat“ legen. Jeder Liter färbt {DyeItems.LinenPerLiter}, das bunte Leinen liegt sofort im Feld „Fertig“.",
+                    $"Zuerst beizen: Leinen in ein Fass mit schwacher Gerbbrühe legen, {DyeItems.LitersPerLinen} Liter je Stück. Nach {DyeItems.Hours:0} Spielstunden ist es gebeizt, und die Farbe hält darauf. Wie du die Brühe ansetzt, steht unter „Leder gerben“.",
+                    $"Inzwischen das Färbebad: in ein zweites Fass Wasser gießen und Farbe ins Feld „Zutat“ legen, {(DyeItems.LitersPerDye == 1 ? "eine je Liter" : $"eine für je {DyeItems.LitersPerDye} Liter")}. Sie muss für alles Wasser reichen. Es zieht {DyeItems.Hours:0} Spielstunden.",
+                    $"Das gebeizte Leinen ins Färbebad legen, wieder {DyeItems.LitersPerLinen} Liter je Stück. Nach {DyeItems.Hours:0} Spielstunden ist es bunt.",
+                    "Braun geht ohne Farbe und ohne Beize: Leinen in starke Gerbbrühe legen, gleich viel und gleich lang.",
                     "Was vom Färbebad übrig bleibt, schöpfst du mit dem leeren Holzeimer heraus. Zwei Färbebäder lassen sich nicht mischen: Misch die Farben vorher."),
-                LexiconPart.Text("Die Mengen sind vorläufig."),
-                LexiconPart.Show([.. Dyes.All.Select(ItemIds.LinenOf)]),
+                LexiconPart.Show([ItemIds.MordantLinen, .. Dyes.All.Select(ItemIds.LinenOf)]),
                 LexiconPart.See("guide:fachwerk", "guide:quader", "guide:gerben"),
             ],
-            [.. DyeItems.Ids, DyeItems.Poppy, DyeItems.Cornflower, DyeItems.Daisy, DyeItems.Buttercup]);
+            [.. DyeItems.Ids, ItemIds.MordantLinen, DyeItems.Poppy, DyeItems.Cornflower, DyeItems.Daisy, DyeItems.Buttercup]);
     }
 }

@@ -15,8 +15,9 @@ public static partial class Lexicon
                 LexiconPart.Heading("Was es gibt"),
                 LexiconPart.Table(
                     "Stück|woraus",
-                    "Schilfmatte, Strohmatte|Trockengras; geht vom ersten Tag an",
-                    "Fellteppich|ein Rohfell, mit dem Messer zugeschnitten",
+                    "Schilfmatte|acht Schilfhalme, mit dem Messer geschnitten; geht vom ersten Tag an",
+                    "Strohmatte|Trockengras; geht vom ersten Tag an",
+                    "Fellteppich|zwei Rohfelle, mit dem Messer zugeschnitten",
                     "Gewebter Teppich|gefärbtes Leinen, in zehn Farben"),
                 LexiconPart.Recipes(Decor.ReedMat, Decor.StrawMat, Decor.FurRug, Decor.RugOf(Dye.Red)),
                 LexiconPart.Heading("Legen"),

@@ -89,9 +89,9 @@ public partial class Probe
         s.Client.SelectSlot(0);
         Look(spot, 0);
         await Seconds(0.4);
-        int placed = Count(Sound.StepWood);
+        int placed = Count(Sound.PlaceWood);
         await RightClickOnce(sneak: false);
-        await Until(() => At(spot) == BlockIds.Planks && Count(Sound.StepWood) > placed, 4, "Bretter gesetzt und gehört");
+        await Until(() => At(spot) == BlockIds.Planks && Count(Sound.PlaceWood) > placed, 4, "Bretter gesetzt und gehört");
 
         s.Client.SelectSlot(1);
         Look(door, 0);
@@ -117,7 +117,7 @@ public partial class Probe
             s.Player.Body.Position = stand;
             await Seconds(0.5);
             int steps = Count(Sound.StepWood) + Count(Sound.StepSand) + Count(Sound.StepStone);
-            var from = bernd.StartPosition;
+            var from = new Vec3d(feet.X + 1.5, feet.Y, feet.Z + 1.5); // auf der Bahn: Vom Startpunkt aus liefe er schräg durch die Luft, wenn sie tiefer liegt
             var to = new Vec3d(feet.X - 8.5, feet.Y, feet.Z + 1.5);
             for (int k = 1; k <= 60; k++)
             {
@@ -215,11 +215,11 @@ public partial class Probe
         var head = (s.Player.WorldPosition + new Vec3d(0, 1.6, 0)).ToBlockPos();
         Note($"Draußen: Himmelslicht {Selfcraft.Core.World.LightRegion.At(s.Client.World, head.X, head.Y, head.Z).Sky}, Dach {s.Weather.Sheltered}, Wind {s.Audio.BedLevel(Sound.LoopWind):0.00}, Höhe {head.Y}");
         await Until(() => s.Audio.BedLevel(Sound.LoopWind) > 0.05f, 6, "Wind, auch unter dem Baum");
+        int thunder = Count(Sound.Thunder) + Count(Sound.ThunderFar); // rollt schon einer, bleibt der nächste stumm (ThunderPace)
         s.Client.SendChat("/wetter gewitter");
         await Until(() => s.Audio.BedLevel(Sound.LoopRain) > 0.4f, 20, "Regen rauscht");
-        int thunder = Count(Sound.Thunder);
         s.Weather.Strike(GetViewport().GetCamera3D().GlobalPosition);
-        await Until(() => Count(Sound.Thunder) > thunder, 3, "Donner nach dem Blitz");
+        await Until(() => Count(Sound.Thunder) + Count(Sound.ThunderFar) > thunder, 3, "Donner nach dem Blitz");
 
         // Höhle: ein Raum weit unten
         var room = new BlockPos(feet.X, 30, feet.Z);

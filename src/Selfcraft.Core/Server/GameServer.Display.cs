@@ -25,13 +25,14 @@ public sealed partial class GameServer
             case ContainerKind.GroundStorage:
             case ContainerKind.PitKiln:
                 var ground = c.Slots.Take(ContainerRules.GroundSlots).ToArray();
+                if (c.Work is { } work && work.Fits(ground)) return [.. ground, work.Pack()]; // dahinter, wie weit das Stück ist, an dem jemand arbeitet
                 return ground.Any(s => !s.IsEmpty) ? ground : [];
             case ContainerKind.Forge: // das Stück auf den Kohlen: an seiner Farbe sieht man, wie heiß es ist
                 var heating = c.Slots[ContainerRules.ForgeHeatSlot];
                 return heating.IsEmpty ? [] : [heating.WithCount(1)];
             case ContainerKind.Campfire:
                 var input = c.Slots[ContainerRules.InputSlot];
-                if (!input.IsEmpty) return [input.WithCount(1)];
+                if (!input.IsEmpty) return [OnTheFire(c, ContainerRules.InputSlot, ContainerRules.OutputSlot, Casting.ContentFirst, Cooking.MaxServings)];
                 var output = c.Slots[ContainerRules.OutputSlot];
                 return Cooking.IsFireVessel(output.Id) ? [output.WithCount(1)] : [];
             case ContainerKind.Oven:
@@ -41,11 +42,12 @@ public sealed partial class GameServer
             {
                 // Aufbau siehe Stoves: je Kochstelle das Stück oder Gefäß
                 var shown = Enumerable.Repeat(ItemStack.Empty, Stoves.DisplayLength).ToArray();
+                int servings = StationOf(c)?.Servings ?? Cooking.MaxServings;
                 for (int pot = 0; pot < 2; pot++)
                 {
                     var cooking = c.Slots[Stoves.PotInput(pot)];
                     var ready = c.Slots[Stoves.PotOutput(pot)];
-                    shown[pot == 0 ? Stoves.DisplayPotA : Stoves.DisplayPotB] = !cooking.IsEmpty ? cooking.WithCount(1)
+                    shown[pot == 0 ? Stoves.DisplayPotA : Stoves.DisplayPotB] = !cooking.IsEmpty ? OnTheFire(c, Stoves.PotInput(pot), Stoves.PotOutput(pot), Stoves.ContentFirst(pot), servings)
                         : Cooking.IsFireVessel(ready.Id) ? ready.WithCount(1) : ItemStack.Empty;
                 }
                 return shown.Any(s => !s.IsEmpty) ? shown : [];
@@ -94,7 +96,7 @@ public sealed partial class GameServer
                     || Hardening.Look(a[i]) != Hardening.Look(b[i]) // Metall: erst, wenn es sichtbar heller oder dunkler glüht
                     || Pies.IsBake(a[i].Id) && Pies.Content(a[i]) != Pies.Content(b[i]) // andere Füllung, anderes Bild
                     || a[i].Id == ItemIds.StorageCell && Cells.LevelOf(a[i]) != Cells.LevelOf(b[i]) // andere Lämpchen
-                    || (Barrels.IsBucket(a[i].Id) || ArmorParts.IsPart(a[i].Id)) && a[i].Data != b[i].Data)) return false; // Stand im Eimer, Abnutzung eines Teils
+                    || Barrels.LitersIn(a[i]) != Barrels.LitersIn(b[i]) || ArmorParts.IsPart(a[i].Id) && a[i].Data != b[i].Data)) return false; // Stand im Eimer, Abnutzung eines Teils
         return true;
     }
 

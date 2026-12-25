@@ -21,6 +21,10 @@ public static partial class Lexicon
         var fertilizerRows = new List<string> { "Mittel|füllt auf" };
         fertilizerRows.AddRange(ItemRegistry.All.Where(d => Nutrients.IsFertilizer(d.Id)).Select(d => $"{d.Name}|{Nutrients.EffectText(d.Id)}"));
 
+        var treeRows = new List<string> { "Baum|Samen|steht wild bei (°C im Jahresmittel)|Tage bis zum Baum" };
+        treeRows.AddRange(Trees.All.Select(t => Trees.Range(t.Kind) is var (min, max, _) && TreeSeeds.Growth(t.Kind) is var (days, spread)
+            ? $"{t.Name}|{TreeSeedItems.SeedName(t.Kind)}|{TreeSeeds.Degrees(min)} bis {TreeSeeds.Degrees(max)}|{days - spread:0} bis {days + spread:0}" : ""));
+
         yield return new LexiconPage("guide:ackerbau", Farm, "Ackerbau und Nährstoffe",
         [
             P.Heading("Einen Acker anlegen"),
@@ -47,11 +51,11 @@ public static partial class Lexicon
                 "Wechsle die Früchte ab.",
                 "Dünger: Mittel in die Hand, rechts auf Acker oder Pflanze. Er wandert nach und nach in den Boden; ist genug drin, nimmt der Acker nichts mehr."),
             P.Table([.. fertilizerRows]),
-            P.Recipes(ItemIds.Fertilizer, ItemIds.BoneMeal),
+            P.Recipes(ItemIds.Fertilizer, ItemIds.Compost, ItemIds.BoneMeal),
             P.Heading("Besondere Pflanzen"),
             P.List(
                 "Kürbis: Die Pflanze treibt Ranken. An freien Stellen auf festem Boden wachsen Kürbisse in vier Größen; erst der große gibt einen Kürbis. Messer im Raster: 4 Scheiben. Ein Kürbis allein im Raster gibt Kerne.",
-                "Maniok ist roh giftig: im Fass einweichen (1 Liter Wasser je Stück), dann mit dem Messer im Raster schälen.",
+                "Maniok ist roh giftig: im Fass einen Tag einweichen (1 Liter Wasser je Stück), dann mit dem Messer im Raster schälen.",
                 "Ananas: Messer im Raster gibt 12 Scheiben.",
                 "Flachs gibt Fasern (für Zwirn und Leinen) und Leinsamen.",
                 $"Süßholz isst man nicht: Seine Wurzeln sind ein Heilkraut. {Cooking.TeaHerbsPerCup} davon ziehen im Kochtopf mit Wasser einen Becher Heilkräutertee, auch gemischt mit Schafgarbe und Lavendel."),
@@ -59,7 +63,10 @@ public static partial class Lexicon
             P.List(
                 "Reife Beerensträucher pflückst du mit Rechtsklick; sie tragen wieder. Abbauen gibt weniger.",
                 "Reife Weinreben: Rechtsklick pflückt die Trauben. Abgebaut geben sie die Rebe und ein paar Trauben; die Rebe setzt du auf Erde oder Gras neu. Trauben gibt es von Juni bis Oktober.",
-                "Eichensamen (aus Laub) mit Umschalt + Rechtsklick auf Erde pflanzen: nach ein bis zwei Tagen ein Setzling, nach etwa 10 bis 18 Tagen ein Baum. Er wächst nur ab 5 °C."),
+                "Baumsamen fallen selten aus dem Laub, jeder aus dem seiner Art, beim Abbauen und beim Fällen. Mit Umschalt + Rechtsklick auf Erde pflanzen: Nach ein bis zwei Tagen steht ein Setzling, später ein Baum derselben Art.",
+                "Beim Bambus fällt gleich der Setzling aus dem Laub; den setzt du wie einen Block auf Erde.",
+                $"Gepflanzt wächst jede Art überall, auch weit weg von ihrer Heimat. Es muss nur mindestens {TreeSeeds.Degrees(TreeSeeds.LeastTemperature(TreeKind.Oak))} °C warm sein, für die Lärche {TreeSeeds.Degrees(TreeSeeds.LeastTemperature(TreeKind.Larch))} °C; ist es kälter, warten Samen und Setzling auf wärmeres Wetter."),
+            P.Table([.. treeRows]),
             P.See("guide:zugtiere", "guide:getraenke", "guide:vorraete", "guide:heilen", "guide:herden", "guide:brenngrube", "guide:wetter", "guide:maschinen"),
         ],
         [
@@ -69,7 +76,8 @@ public static partial class Lexicon
             ItemIds.Cabbage, ItemIds.Parsnip, ItemIds.Soybean, ItemIds.Peanut, ItemIds.Amaranth, ItemIds.Sunflower, ItemIds.Rice,
             ItemIds.CassavaRaw, ItemIds.CassavaSoaked, ItemIds.Cassava, ItemIds.Pineapple, ItemIds.PineappleSlice, ItemIds.Pumpkin,
             ItemIds.PumpkinSlice, ItemIds.Fennel, ItemIds.Licorice, .. Variants(BlockIds.PumpkinVine0, 5),
-            .. Variants(BlockIds.PumpkinFruit0, 4), ItemIds.OakSeed, BlockIds.TreeSeedling, BlockIds.Sapling, BlockIds.BerryBush,
+            .. Variants(BlockIds.PumpkinFruit0, 4), ItemIds.OakSeed, BlockIds.TreeSeedling, BlockIds.Sapling, .. TreeSeedItems.Ids,
+            .. TreeSeeds.Kinds.Select(TreeSeeds.SaplingOf), .. TreeSeeds.Kinds.Select(TreeSeeds.SeedlingOf).Where(id => id != 0), BlockIds.BerryBush,
             BlockIds.BerryBushRipe, ItemIds.Berries, ItemIds.BoneMeal, ItemIds.Saltpeter, ItemIds.Phosphorite, ItemIds.Potash,
             ItemIds.Fertilizer, ItemIds.Manure, ItemIds.WoodAsh, ItemIds.ThomasMeal,
         ]);
@@ -117,8 +125,9 @@ public static partial class Lexicon
             P.Heading("Milch, Quark und Käse"),
             P.List(
                 $"Milch ins Fass gießen. Nach {Dairy.CurdHours:0} Stunden liegt Quark im Ergebnisfeld ({Dairy.LitersPerQuark} Liter je Stück).",
-                "4 Quark und 1 Leinen ergeben 4 Frischkäse.",
-                $"Frischkäse in Truhe oder Gefäß im Keller reift in {Dairy.RipenMinutes / (24 * 60)} Tagen zu Käse."),
+                $"Im Eimer wird Milch nach etwa {Farming.ShelfLifeDays(ItemIds.BucketMilk):0} Tagen schlecht, und Umfüllen macht sie nicht wieder frisch. Im Edelstahltank altert sie nicht.",
+                $"Leg ein Leinen auf den Boden oder einen Tisch, nimm 4 Quark in die Hand und halte die rechte Taste, bis die Molke heraus ist. Mit 2 Salz aus dem Gepäck gibt das 4 Laibe frischen Käse, und das Leinen kannst du wieder nehmen.",
+                $"{NameOf(ItemIds.CheeseYoung)} in Truhe oder Gefäß im Keller reift in {Dairy.RipenMinutes / (24 * 60)} Tagen zu Käse."),
             P.Recipes(ItemIds.CheeseYoung),
             P.See("guide:zugtiere", "guide:kadaver", "guide:jagd", "guide:vorraete", "guide:getraenke", "guide:bauen", "guide:kochtopf"),
         ],
@@ -144,6 +153,7 @@ public static partial class Lexicon
             P.Heading("Was man bekommt"),
             P.List(
                 "Fleisch und Fett gibt es mehr, je besser das Tier genährt war (abgemagert, mager, gut genährt, fett). Fell und Federn bleiben gleich.",
+                "Ein Rohfell ist eine kleine Haut. Je größer das Tier, desto mehr Stücke gibt es.",
                 "Das Hackmesser bringt im Schnitt die Hälfte mehr.",
                 "Große Tiere geben auch Sehnen, Auerochse, Ziegenbock und Widder dazu Horn. Beides braucht man zum Bogenbau.",
                 "Jungtiere geben eine kleine Ausbeute gleich am Boden, Küken nichts."),
@@ -239,11 +249,12 @@ public static partial class Lexicon
                 $"Rüstung schützt nur gegen Tiere und Monster, höchstens {ArmorRules.MaxProtection * 100:0} %. Jeder Treffer nutzt die Teile an der getroffenen Stelle ab; kaputte Teile schützen nicht mehr."),
             P.Table([.. setRows]),
             P.Heading("Schilde"),
-            P.List(
+            P.List([
                 "Schild in die Nebenhand (X tauscht mit dem gewählten Feld). Umschalt halten, um von vorn zu blocken.",
                 "Mit Zweihandwaffen, Bogen und Armbrust geht das nicht.",
                 "Metallschilde halten viel länger und blocken mehr als Holz.",
-                "Holz: Buckler 3 Bretter, 1 Stock, 1 Rohfell; Rundschild 5, 1, 1; Turmschild 6, 2, 1. Metall: Buckler 2 Platten und 1 Brett, Rundschild 3 und 2, Turmschild 5 und 3."),
+                "Den hölzernen Buckler spaltest du mit dem Beil aus einem Stamm, ohne Säge. Die größeren brauchen Bretter, die aus Metall Blech auf einem Kern aus Brettern.",
+                .. Shields.Sizes.Select(size => $"{ItemRegistry.Get(Shields.Of(null, size)).Name}: {Recipes.CostOf(Shields.Of(null, size))}. Aus Kupfer: {Recipes.CostOf(Shields.Of(Metal.Copper, size))}.")]),
             P.Table([.. shieldRows]),
             P.See("guide:monster", "guide:ruestung", "guide:jagd", "guide:heilen", "guide:ruinen", "guide:amboss", "guide:werkzeuge", "guide:wetter", "guide:licht", "guide:schlafen"),
         ],

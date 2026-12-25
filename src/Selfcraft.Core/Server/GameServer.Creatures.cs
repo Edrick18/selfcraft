@@ -1,3 +1,4 @@
+using Selfcraft.Core.Audio;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Gen;
 using Selfcraft.Core.Math;
@@ -49,6 +50,7 @@ public sealed partial class GameServer
         b.Timer -= Dt;
         b.AttackCooldown -= Dt;
         b.SinceStrike += Dt;
+        b.NoiseWait -= Dt;
         b.FleeTime -= Dt;
         b.Stun -= Dt;
         b.FightTime -= Dt;
@@ -89,6 +91,7 @@ public sealed partial class GameServer
         if (passive && !fighter || b.Fleeing || hostility == CreatureHostility.Off && !b.Provoked) target = null;
         b.TargetPlayer = target?.Id;
         if (target is null) b.TargetDistance = double.PositiveInfinity;
+        else EmitGrowl(e, def, b); // GameServer.CreatureNoise.cs
 
         // Scheue Tiere fliehen vor Spielern, die heranrennen.
         if (passive && b.FleeTime <= 0 && b.Generation < Chickens.TameGeneration && lure is null)
@@ -203,6 +206,7 @@ public sealed partial class GameServer
     {
         b.SinceStrike = 0;
         SendToKnowing(e.Id, new EntityStrikeMsg(e.Id));
+        EmitStrike(e);
     }
 
     private PlayerSession? NearestPlayer(Vec3d pos, double within)
@@ -255,6 +259,7 @@ public sealed partial class GameServer
         s.AttackCooldown = Items.ToolForms.AttackSeconds(weapon);
         if (weapon is not null) WearSelected(s);
         // Die Schadensart richtet sich nach der Waffe in der Hand (Schwert und Axt hauen, Speer und Spitzhacke stechen, Hammer, Keule und Faust schlagen)
+        EmitSound(Sounds.Struck(weapon, gun is { Stab: > 0 }), center);
         HurtCreature(e, def, b, s, (weapon?.Damage ?? Items.ItemRegistry.FistDamage) + (gun?.Stab ?? 0), weapon?.Penetration ?? 0,
             gun is { Stab: > 0 } ? Items.DamageType.Pierce : Items.DamageTypes.Of(weapon), e.Body.Position - s.Position);
     }
@@ -269,7 +274,7 @@ public sealed partial class GameServer
         if (b.Sleep > 0 || b.Doze > 0) WakeCreature(e, b);
         var center = e.Body.Position + new Vec3d(0, def.Height / 2, 0);
         e.Health -= Combat.ThroughArmor(damage, def.ArmorAgainst(type), penetration);
-        SendToKnowing(e.Id, new EntityHurtMsg(e.Id));
+        TellHurt(e);
 
         double dx = push.X, dz = push.Z;
         double dist = System.Math.Max(0.01, System.Math.Sqrt(dx * dx + dz * dz));
@@ -318,6 +323,7 @@ public sealed partial class GameServer
     private void CreatureDies(ServerEntity e, CreatureDef def)
     {
         var center = e.Body.Position + new Vec3d(0, def.Height / 2, 0);
+        EmitDying(e, def);
         DropGear(e); // Pflug oder Karren hinter dem Zugtier (GameServer.Draft.Plow.cs)
         _entities.Remove(e);
         if (e.Harnessed) SpawnDroppedItem(center, new Items.ItemStack(Items.ItemIds.Halter, 1), RandomToss(2), 0.3); // das Halfter überlebt sein Tier
@@ -382,7 +388,11 @@ public sealed partial class GameServer
             if (e.Def.Fades && daylight > 0.5 && _rng.NextDouble() < 0.05)
             {
                 var p = (e.Body.Position + new Vec3d(0, LightTop(e.Def), 0)).ToBlockPos();
-                if (_world.IsLoaded(p.X, p.Y, p.Z) && LightRegion.At(_world, p.X, p.Y, p.Z).Sky >= 12) _entities.Remove(e);
+                if (_world.IsLoaded(p.X, p.Y, p.Z) && LightRegion.At(_world, p.X, p.Y, p.Z).Sky >= 12)
+                {
+                    EmitDying(e, e.Def, 0.6f);
+                    _entities.Remove(e);
+                }
             }
             if (settings.CreatureHostility == CreatureHostility.Off && e.Def.Category == CreatureCategory.Monster) _entities.Remove(e);
             else if (KeepPredatorsAwayForTest && e.Def.Category is CreatureCategory.Monster or CreatureCategory.Predator) _entities.Remove(e);

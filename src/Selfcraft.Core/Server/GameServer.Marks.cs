@@ -55,7 +55,7 @@ public sealed partial class GameServer
         var (at, look) = QuickTarget(s, msg);
         if (s.Marks.SameAt(at, look) is not null)
         {
-            EmitSound(Sound.MarkSet, s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0), 0.6f, 0.7f, only: s); // dumpfer: Hier steckt schon einer
+            EmitSound(Sound.MarkSet, s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0), 0.35f, 0.8f, only: s); // leiser und dumpfer: Hier steckt schon einer
             return;
         }
         if (s.Marks.Add(at, look.Name, look.Rgb, look.Icon, pinned: false) is not { } mark) return;

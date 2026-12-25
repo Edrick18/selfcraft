@@ -89,7 +89,8 @@ public sealed partial class GameServer
         if (station.HasFire && c.Slots[Stoves.FuelSlot].IsEmpty && NeededHeat(c, station) is var need and > 0)
         {
             if (FetchFuel(c, Chests(), need)) changed = true;
-            else if (!c.Lit) waiting.Add(need > Heat.FuelTemperature(BlockIds.Log) ? "Kohle oder Holzkohle fehlt in der Kiste" : "Brennstoff fehlt in der Kiste");
+            else if (!c.Lit) waiting.Add(need > Peat.BurnTemperature ? "Kohle oder Holzkohle fehlt in der Kiste"
+                : need > Heat.FuelTemperature(BlockIds.Log) ? "Kohle, Holzkohle oder Torf fehlt in der Kiste" : "Brennstoff fehlt in der Kiste");
         }
         c.RetryAt = waiting.Count > 0 ? WorkNow + PantryRetrySeconds : 0;
         c.Waiting = waiting.Count == 0 ? "" : Chests().Count == 0 ? station.Electric ? "keine Vorräte in der Nähe" : "keine Kiste daneben"
@@ -260,7 +261,7 @@ public sealed partial class GameServer
         var input = c.Slots[Stoves.PotInput(pot)];
         var output = c.Slots[Stoves.PotOutput(pot)];
         if (input.Id == ItemIds.CookingPot)
-            return (output.IsEmpty || output.Id == ItemIds.HideGlue) && Cooking.Evaluate(c.Slots.AsSpan(Stoves.ContentFirst(pot), Stoves.ContentSlots), station.Servings).Cooks
+            return (output.IsEmpty || Cooking.IsPotProduct(output.Id)) && Cooking.Evaluate(c.Slots.AsSpan(Stoves.ContentFirst(pot), Stoves.ContentSlots), station.Servings).Cooks
                 ? Cooking.PotMinTemperature : 0;
         return Cooking.Single(input.Id) is { Output: not 0 } single && input.Count >= Cooking.InputPer(input.Id)
                && (output.IsEmpty || output.Id == single.Output && output.Count < ItemRegistry.MaxStack(output.Id))
@@ -268,7 +269,7 @@ public sealed partial class GameServer
     }
 
     /// <summary>
-    /// Ein Stück Brennstoff aus den Kisten ins Feld: Kohle und Feuerholz zuerst, Bretter und Gras zuletzt; nur, was heiß genug wird. Von den Kohlen
+    /// Ein Stück Brennstoff aus den Kisten ins Feld: Kohle, Feuerholz und Torf zuerst, Bretter und Gras zuletzt; nur, was heiß genug wird. Von den Kohlen
     /// erst die, die sonst wenig taugt: Anthrazit und Koks braucht der Hochofen.
     /// </summary>
     private bool FetchFuel(BlockContainer c, List<BlockContainer> chests, double need)
@@ -278,8 +279,9 @@ public sealed partial class GameServer
             .OrderBy(x => x.Stack.Id switch
             {
                 ItemIds.Lignite => 0, ItemIds.Coal => 1, ItemIds.Anthracite => 2, ItemIds.Coke => 3, ItemIds.Charcoal => 4, ItemIds.Firewood => 5,
+                ItemIds.PeatPiece => 5,
                 ItemIds.DryGrass or ItemIds.PlantFiber => 8,
-                var id => Trees.IsPlanks(id) ? 7 : 6, // Bretter will man meist noch verbauen
+                var id => Trees.IsPlanks(id) || Boards.Is(id) ? 7 : 6, // Bretter will man meist noch verbauen
             })
             .FirstOrDefault();
         if (chest is null) return false;

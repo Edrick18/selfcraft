@@ -185,14 +185,15 @@ public static class Decor
     public static ushort PlantOf(ushort block) => block switch
     {
         BlockIds.Sapling or BlockIds.TreeSeedling => ItemIds.OakSeed,
+        _ when TreeSeeds.IsSapling(block) || TreeSeeds.IsSeedling(block) => TreeSeeds.SeedOf(TreeSeeds.KindOf(block)!.Value),
         >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds => block,
         BlockIds.Fern or BlockIds.BigLeaf or BlockIds.Bromeliad or BlockIds.BarrelCactus or BlockIds.PricklyPear => block,
         BlockIds.Heather or BlockIds.Broom or BlockIds.CottonGrass or BlockIds.SilverGrass => block,
         _ => BlockIds.IsMushroom(block) ? block : (ushort)0,
     };
 
-    /// <summary>Lässt sich der Gegenstand in Topf, Schale oder Kübel stellen? Ein Eichensamen steht dort als Setzling.</summary>
-    public static bool Pottable(ushort item) => item == ItemIds.OakSeed || item != 0 && PlantOf(item) == item;
+    /// <summary>Lässt sich der Gegenstand in Topf, Schale oder Kübel stellen? Ein Baumsamen steht dort als Setzling.</summary>
+    public static bool Pottable(ushort item) => TreeSeeds.IsSeed(item) || item != 0 && PlantOf(item) == item;
 
     /// <summary>Geht der Rechtsklick mit diesem Gegenstand an den Block selbst, statt daneben etwas zu setzen?</summary>
     public static bool TakesClick(ushort held, ushort block) => IsPot(held) && PlantOf(block) != 0 || IsHanging(held) && IsHanging(block) && Modern.ItemOf(held) == Modern.ItemOf(block);

@@ -17,7 +17,7 @@ public static partial class ItemIds
 public static partial class LarderItems
 {
     /// <summary>Sättigung: etwas weniger als frisch gebraten oder gekocht, dafür braucht es kein Feuer.</summary>
-    public const float CuredMeatSatiety = 240, CuredFishSatiety = 210, PickledSatiety = 130, SauerkrautSatiety = 260;
+    public const float CuredMeatSatiety = 200, CuredFishSatiety = 130, PickledSatiety = 80, SauerkrautSatiety = 250;
 
     private static ushort[] SaltIds => [ItemIds.Salt, ItemIds.SaltLump, ItemIds.BrineLiquid, ItemIds.BucketBrine, ItemIds.CuredMeat, ItemIds.CuredFish,
         ItemIds.PickledVegetables, ItemIds.Sauerkraut];

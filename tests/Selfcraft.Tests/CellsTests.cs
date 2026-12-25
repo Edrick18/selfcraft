@@ -118,7 +118,9 @@ public static class CellsTests
         new(stock.Select(s => new KeyValuePair<ushort, long>(s.Id, s.Count)), new HashSet<ToolKind> { tool });
 
     private static ushort Birch => Trees.LogOf(TreeKind.Birch);
-    private static ushort BirchPlanks => Trees.PlanksOf(Birch);
+    private const ushort Door = BlockIds.WoodDoor; // braucht nur Bretter
+    private static ushort BirchBoard => Boards.OfLog(Birch);
+    private static ItemStack Saw => S(Boards.SawOf(Metal.Copper));
 
     // ---------------- Regeln ----------------
 
@@ -193,40 +195,51 @@ public static class CellsTests
     [Test]
     public static void ThePlannerWorksOutIntermediateSteps()
     {
-        // Birkenstämme → Birkenbretter → was aus Brettern wird; am Ende bleibt nur der Rest
+        // Birkenstämme → Birkenbretter (mit der Säge) → was aus Brettern wird; am Ende bleibt nur der Rest
         var steps = new List<CraftStep>();
-        var chest = CraftBook.For(BlockIds.Chest)[0];
-        long planks = chest.Needs.Sum(n => n.Amount);
-        var p = Planner((Birch, 100));
-        Assert.True(p.Make(BlockIds.Chest, 3, steps), "drei Truhen aus Stämmen");
-        Assert.True(steps[0].Recipe.Output == BirchPlanks && steps[^1].Recipe.Output == BlockIds.Chest && steps[^1].Runs == 3, "erst Bretter, dann Truhen");
-        long logs = steps[0].Runs * 2, made = steps[0].Runs * steps[0].Recipe.Count;
+        var door = CraftBook.For(Door)[0];
+        long planks = door.Needs.Sum(n => n.Amount);
+        var p = Planner(ToolKind.Saw, (Birch, 100));
+        Assert.True(p.Make(Door, 3, steps), "drei Türen aus Stämmen");
+        Assert.True(steps[0].Recipe.Output == BirchBoard && steps[^1].Recipe.Output == Door && steps[^1].Runs == 3, "erst Bretter, dann Türen");
+        long logs = steps[0].Runs, made = steps[0].Runs * steps[0].Recipe.Count;
         Assert.True(made >= 3 * planks && made < 3 * planks + steps[0].Recipe.Count, "nicht mehr Bretter als nötig");
-        Assert.True(p.Stock(Birch) == 100 - logs && p.Stock(BirchPlanks) == made - 3 * planks, "der gedachte Vorrat stimmt");
+        Assert.True(p.Stock(Birch) == 100 - logs && p.Stock(BirchBoard) == made - 3 * planks, "der gedachte Vorrat stimmt");
 
         // Ein Fehlschlag lässt den Vorrat, wie er ist
-        p = Planner((Birch, 1));
+        p = Planner(ToolKind.Saw, (Birch, 1));
         steps.Clear();
-        Assert.True(!p.Make(BlockIds.Chest, 1, steps) && steps.Count == 0 && p.Stock(Birch) == 1, "ein Stamm reicht nicht");
+        Assert.True(!p.Make(Door, 3, steps) && steps.Count == 0 && p.Stock(Birch) == 1, "ein Stamm reicht nicht für drei");
+        Assert.True(!Planner((Birch, 100)).Fits(Door, 1), "ohne Säge keine Bretter und keine Tür");
     }
 
     [Test]
     public static void ThePlannerKnowsHowManyItCanMakeAndWhatIsMissing()
     {
-        var chest = CraftBook.For(BlockIds.Chest)[0];
-        int perChest = chest.Needs.Sum(n => n.Amount);
-        int perSaw = CraftBook.For(BirchPlanks)[0].Count;
-        Assert.Equal(10L * perSaw / perChest, Planner((Birch, 20)).Most(BlockIds.Chest, 1000), "zwanzig Stämme");
-        Assert.Equal(2L, Planner((Birch, 1000)).Most(BlockIds.Chest, 2), "nicht mehr als gewollt");
+        var door = CraftBook.For(Door)[0];
+        int perDoor = door.Needs.Sum(n => n.Amount);
+        int perSaw = CraftBook.For(BirchBoard)[0].Count;
+        Assert.Equal(20L * perSaw / perDoor, Planner(ToolKind.Saw, (Birch, 20)).Most(Door, 1000), "zwanzig Stämme");
+        Assert.Equal(2L, Planner(ToolKind.Saw, (Birch, 1000)).Most(Door, 2), "nicht mehr als gewollt");
 
         // Gemischte Hölzer: In einem Feld liegt eine Sorte, verschiedene Felder dürfen verschiedene haben
-        Assert.Equal((long)perSaw * 2, Planner((Birch, 2), (Trees.LogOf(TreeKind.Oak), 2)).Most(BirchPlanks, 100) + Planner((Trees.LogOf(TreeKind.Oak), 2)).Most(BlockIds.Planks, 100),
+        Assert.Equal((long)perSaw * 4, Planner(ToolKind.Saw, (Birch, 2), (Trees.LogOf(TreeKind.Oak), 2)).Most(BirchBoard, 100) + Planner(ToolKind.Saw, (Trees.LogOf(TreeKind.Oak), 2)).Most(ItemIds.Board0, 100),
             "Birkenbretter nur aus Birke, Eichenbretter aus Eiche");
 
-        var gap = Planner().Missing(BlockIds.Chest, 1);
+        var gap = Planner(ToolKind.Saw).Missing(Door, 1);
         Assert.True(gap.Text.Contains("Stamm (beliebig)") && gap.Tools.Count == 0, $"ohne alles fehlen Stämme ({gap.Text})");
-        gap = Planner((BirchPlanks, perChest - 1)).Missing(BirchPlanks, 1);
+        gap = Planner(ToolKind.Saw, (BirchBoard, perDoor - 1)).Missing(BirchBoard, 1);
         Assert.True(gap.Text.Contains(ItemRegistry.Get(Birch).Name), $"für Birkenbretter fehlen Birkenstämme ({gap.Text})");
+        // die Truhe mit genug Holz, aber ohne Nägel: genau die Nägel fehlen, jedes Metall ist recht
+        gap = Planner(ToolKind.Saw, (Birch, 20)).Missing(BlockIds.Chest, 1);
+        Assert.Equal("Nägel und Bänder (beliebig)", gap.Text, "nur die Nägel fehlen");
+        // Bretter gehen aus jeder Holzart: Reicht eine, fehlt kein Stamm, auch wenn von einer anderen zu wenig da ist
+        gap = Planner(ToolKind.Saw, (Birch, 1), (Trees.LogOf(TreeKind.Pine), 20)).Missing(BlockIds.Chest, 4);
+        Assert.Equal("4 × Nägel und Bänder (beliebig)", gap.Text, "vier Truhen aus Kiefer");
+        gap = Planner(ToolKind.Saw, (Birch, 1), (Nails.Of(Metal.Iron), 9)).Missing(BlockIds.Chest, 3);
+        Assert.Equal("Stamm (beliebig)", gap.Text, "ein Stamm ist da, für drei Truhen fehlt noch einer");
+        foreach (ushort nails in Nails.All)
+            Assert.Equal(1L, Planner(ToolKind.Saw, (Birch, 20), (nails, 1)).Most(BlockIds.Chest, 10), $"mit einem Satz ({ItemRegistry.Get(nails).Name}) wird eine Truhe fertig");
         gap = Planner((ItemIds.ControlBoard, 1), (ItemIds.Glass, 1), (ItemIds.CopperWire, 4)).Missing(Cells.Drive, 1);
         Assert.Equal("4 × Stahlblech", gap.Text, "nur das, was wirklich fehlt");
     }
@@ -253,7 +266,9 @@ public static class CellsTests
         Assert.True(Planner(ToolKind.Axe, (log, 64)).Fits(ItemIds.Firewood, 4), "mit Beil schon");
         // Ausrüstung wird nicht zu Werkstoff zerlegt
         Assert.True(CraftBook.All.All(r => ItemRegistry.Get(r.Output).Durability > 0 || r.Needs.All(n => n.Variants.All(v => ItemRegistry.Get(v).Durability == 0))), "nichts wird zerlegt");
-        Assert.True(CraftBook.All.Count > Recipes.All.Count * 0.9, $"fast alle Rezepte stehen im Buch ({CraftBook.All.Count} von {Recipes.All.Count})");
+        // Bretter fehlen mit Absicht: Blöcke zersägt niemand nebenbei wieder (CraftBook.Dismantles)
+        int listed = Recipes.All.Count(r => !Boards.Is(r.Output.Id));
+        Assert.True(CraftBook.All.Count > listed * 0.9, $"fast alle Rezepte stehen im Buch ({CraftBook.All.Count} von {listed})");
     }
 
     [Test]
@@ -442,21 +457,23 @@ public static class CellsTests
         using var g = new Game();
         var y = Yard(g);
         g.Put(y.Chest, 0, S(Birch, 10));
+        g.Put(y.Chest, 1, Saw);
         g.OpenBoard(y.Board);
         g.Anna.Craft(CraftAction.Watch, count: 1);
-        g.Wait(() => g.Anna.Craftable is { } can && can.Contains(BlockIds.Chest) && can.Contains(BirchPlanks) && !can.Contains(BlockIds.Planks), "„Herstellbar“ kennt auch die Zwischenschritte");
-        var chest = CraftBook.For(BlockIds.Chest)[0];
-        int planks = chest.Needs.Sum(n => n.Amount), perSaw = CraftBook.For(BirchPlanks)[0].Count;
-        g.Anna.Craft(CraftAction.Ask, BlockIds.Chest);
-        g.Wait(() => g.Anna.Crafting is { Asked: BlockIds.Chest } c && c.Most == 5 * perSaw / planks, "so viele Truhen gehen");
+        g.Wait(() => g.Anna.Craftable is { } can && can.Contains(Door) && can.Contains(BirchBoard) && !can.Contains(ItemIds.Board0), "„Herstellbar“ kennt auch die Zwischenschritte");
+        var door = CraftBook.For(Door)[0];
+        int planks = door.Needs.Sum(n => n.Amount), perSaw = CraftBook.For(BirchBoard)[0].Count;
+        g.Anna.Craft(CraftAction.Ask, Door);
+        g.Wait(() => g.Anna.Crafting is { Asked: Door } c && c.Most == 10 * perSaw / planks, "so viele Türen gehen");
 
-        g.Anna.Craft(CraftAction.Order, BlockIds.Chest, 2);
-        g.Wait(() => g.Anna.Crafting.Orders is [{ Item: BlockIds.Chest, Wanted: 2, Have: 0, Keep: false, Info: "" }], "der Auftrag steht in der Liste");
+        g.Anna.Craft(CraftAction.Order, Door, 3);
+        g.Wait(() => g.Anna.Crafting.Orders is [{ Item: Door, Wanted: 3, Have: 0, Keep: false, Info: "" }], "der Auftrag steht in der Liste");
         g.Wait(() => g.Server.BusyCraftersForTest() == 1 && g.Server.GridAt(y.Crafter) is { Want: Cells.CrafterWatts }, "der Fertiger arbeitet");
-        g.Wait(() => g.In(y.Chest, BlockIds.Chest) == 2, "zwei Truhen liegen im Lager");
+        g.Wait(() => g.In(y.Chest, Door) == 3, "drei Türen liegen im Lager");
         g.Wait(() => g.Anna.Crafting.Orders.Length == 0 && g.Server.GridAt(y.Crafter) is { Want: Cells.CrafterIdleWatts }, "der Auftrag ist aus der Liste, der Fertiger ruht");
-        int runs = (2 * planks + perSaw - 1) / perSaw;
-        Assert.True(g.In(y.Chest, Birch) == 10 - 2 * runs && g.In(y.Chest, BirchPlanks) == runs * perSaw - 2 * planks, "verbraucht ist genau das Nötige, der Rest liegt im Lager");
+        int runs = (3 * planks + perSaw - 1) / perSaw;
+        Assert.True(g.In(y.Chest, Birch) == 10 - runs && g.In(y.Chest, BirchBoard) == runs * perSaw - 3 * planks, "verbraucht ist genau das Nötige, der Rest liegt im Lager");
+        Assert.True(g.Slots(y.Chest).Single(s => s.Id == Saw.Id).Data == runs, "die Säge nutzt sich je Stamm einmal ab");
     }
 
     [Test]
@@ -465,11 +482,20 @@ public static class CellsTests
         using var g = new Game();
         var y = Yard(g);
         g.OpenBoard(y.Board);
-        g.Put(y.Chest, 0, S(Birch, 2));
-        g.Anna.Craft(CraftAction.Order, BlockIds.Chest, 3);
+        g.Put(y.Chest, 0, S(Birch, 1));
+        g.Put(y.Chest, 1, Saw);
+        g.Anna.Craft(CraftAction.Order, Door, 3);
         g.Wait(() => g.Anna.Crafting.Orders is [{ Info: { Length: > 0 } info }] && info.StartsWith("Es fehlt: ") && info.Contains("Stamm"), "die Liste sagt, was fehlt");
         g.Put(y.Chest, 5, S(Birch, 20));
-        g.Wait(() => g.In(y.Chest, BlockIds.Chest) == 3 && g.Anna.Crafting.Orders.Length == 0, "mit neuem Holz geht es von selbst weiter");
+        g.Wait(() => g.In(y.Chest, Door) == 3 && g.Anna.Crafting.Orders.Length == 0, "mit neuem Holz geht es von selbst weiter");
+
+        // Holz ist noch da, für eine Truhe fehlen nur die Nägel; mit einem Satz wird sie fertig
+        string nails = Recipes.IngredientName(Recipes.AnyNails);
+        g.Anna.Craft(CraftAction.Order, BlockIds.Chest, 1);
+        g.Wait(() => g.Anna.Crafting.Orders is [var order] && order.Info == $"Es fehlt: {nails}", "die Liste nennt die Nägel und sonst nichts");
+        g.Put(y.Chest, 6, S(Nails.Of(Metal.Iron), 1));
+        g.Wait(() => g.In(y.Chest, BlockIds.Chest) == 1 && g.Anna.Crafting.Orders.Length == 0, "mit Nägeln wird die Truhe fertig");
+        Assert.Equal(0, g.In(y.Chest, Nails.Of(Metal.Iron)), "der Satz ist verbraucht");
     }
 
     [Test]
@@ -478,15 +504,16 @@ public static class CellsTests
         using var g = new Game();
         var y = Yard(g);
         g.Put(y.Chest, 0, S(Birch, 40));
+        g.Put(y.Chest, 1, Saw);
         g.OpenBoard(y.Board);
-        g.Anna.Craft(CraftAction.Order, BirchPlanks, 60);
-        g.Wait(() => g.In(y.Crafter, Birch) == 2 && g.Anna.Crafting.Orders.Length == 1, "zwei Stämme sind im Fertiger");
+        g.Anna.Craft(CraftAction.Order, BirchBoard, 200);
+        g.Wait(() => g.In(y.Crafter, Birch) == 1 && g.Anna.Crafting.Orders.Length == 1, "ein Stamm ist im Fertiger");
         g.Anna.Craft(CraftAction.Cancel, order: g.Anna.Crafting.Orders[0].Id);
         g.Wait(() => g.Anna.Crafting.Orders.Length == 0 && g.Server.BusyCraftersForTest() == 0 && g.Slots(y.Crafter).All(s => s.IsEmpty), "abgebrochen, der Fertiger ist leer");
-        int perSaw = CraftBook.For(BirchPlanks)[0].Count;
+        int perSaw = CraftBook.For(BirchBoard)[0].Count;
         g.Ticks(40);
-        Assert.Equal(40, g.In(y.Chest, Birch) + 2 * g.In(y.Chest, BirchPlanks) / perSaw, "nichts ging verloren");
-        Assert.True(g.In(y.Chest, BirchPlanks) < 60 && g.Server.BusyCraftersForTest() == 0, "und es geht nicht weiter");
+        Assert.Equal(40 * perSaw, g.In(y.Chest, Birch) * perSaw + g.In(y.Chest, BirchBoard), "nichts ging verloren");
+        Assert.True(g.In(y.Chest, Saw.Id) == 1 && g.In(y.Chest, BirchBoard) < 200 && g.Server.BusyCraftersForTest() == 0, "und es geht nicht weiter");
     }
 
     [Test]
@@ -512,21 +539,36 @@ public static class CellsTests
         g.Wait(() => g.Server.OrdersForTest() is [{ Info: "Es fehlt: Beil" }], "das Beil fehlt");
     }
 
+    /// <summary>Frischer Käse: Quark und Salz sind verbraucht, das Leinen ist nur Hilfsmittel und liegt danach wieder im Lager.</summary>
+    [Test]
+    public static void TheCheeseclothComesBackIntoTheStore()
+    {
+        using var g = new Game();
+        var y = Yard(g);
+        g.Put(y.Chest, 0, S(ItemIds.Quark, 9));
+        g.Put(y.Chest, 1, S(ItemIds.Salt, 5));
+        g.Put(y.Chest, 2, S(ItemIds.Linen, 2));
+        g.Server.OrderForTest(y.Crafter, ItemIds.CheeseYoung, 8);
+        g.Wait(() => g.In(y.Chest, ItemIds.CheeseYoung) == 8 && g.Server.OrdersForTest().Length == 0 && g.Slots(y.Crafter).All(s => s.IsEmpty), "acht frische Käse");
+        Assert.True(g.In(y.Chest, ItemIds.Linen) == 2 && g.In(y.Chest, ItemIds.Quark) == 1 && g.In(y.Chest, ItemIds.Salt) == 1,
+            $"übrig: {g.In(y.Chest, ItemIds.Linen)} Leinen, {g.In(y.Chest, ItemIds.Quark)} Quark, {g.In(y.Chest, ItemIds.Salt)} Salz");
+    }
+
     [Test]
     public static void AFullStoreWaitsWithoutLosingTheResult()
     {
         using var g = new Game();
         var y = Yard(g);
-        ushort bone = ItemIds.Bone;
-        for (int i = 0; i < ContainerRules.ChestSlots; i++) g.Put(y.Chest, i, i == 0 ? S(bone, 10) : S(ItemIds.Coal, 64));
-        g.Server.OrderForTest(y.Crafter, ItemIds.BoneMeal, 6);
-        g.Wait(() => g.In(y.Crafter, ItemIds.BoneMeal) == 3 && g.Server.BusyCraftersForTest() == 0, "das Knochenmehl passt nicht hinein und bleibt im Fertiger");
+        ushort wax = ItemIds.Beeswax;
+        for (int i = 0; i < ContainerRules.ChestSlots; i++) g.Put(y.Chest, i, i == 0 ? S(wax, 10) : S(ItemIds.Coal, 64));
+        g.Server.OrderForTest(y.Crafter, ItemIds.WaxSheet, 4);
+        g.Wait(() => g.In(y.Crafter, ItemIds.WaxSheet) == 2 && g.Server.BusyCraftersForTest() == 0, "die Wachsplatten passen nicht hinein und bleiben im Fertiger");
         g.Wait(() => g.Info(y.Crafter).StartsWith("Wartet: Lager voll"), "das Fenster sagt es");
         g.Ticks(40);
-        Assert.True(g.In(y.Crafter, ItemIds.BoneMeal) == 3 && g.In(y.Chest, bone) == 9, "er wartet");
+        Assert.True(g.In(y.Crafter, ItemIds.WaxSheet) == 2 && g.In(y.Chest, wax) == 9, "er wartet");
         g.Put(y.Chest, 5, ItemStack.Empty);
-        g.Wait(() => g.In(y.Chest, ItemIds.BoneMeal) == 6 && g.Server.OrdersForTest().Length == 0, "mit Platz geht es weiter");
-        Assert.True(g.In(y.Chest, bone) == 8 && g.Slots(y.Crafter).All(s => s.IsEmpty), "genau zwei Knochen verbraucht");
+        g.Wait(() => g.In(y.Chest, ItemIds.WaxSheet) == 4 && g.Server.OrdersForTest().Length == 0, "mit Platz geht es weiter");
+        Assert.True(g.In(y.Chest, wax) == 8 && g.Slots(y.Crafter).All(s => s.IsEmpty), "genau zwei Wachs verbraucht");
     }
 
     [Test]
@@ -536,15 +578,17 @@ public static class CellsTests
         var y = Yard(g, second: true);
         g.Wait(() => g.On(y.Crafter2), "auch der zweite hat Strom");
         g.Put(y.Chest, 0, S(Birch, 60));
-        int perSaw = CraftBook.For(BirchPlanks)[0].Count;
+        g.Put(y.Chest, 1, Saw);
+        g.Put(y.Chest, 2, Saw); // je Fertiger eine
+        int perSaw = CraftBook.For(BirchBoard)[0].Count;
         g.OpenBoard(y.Board);
         g.Wait(() => g.Anna.Crafting.Crafters == 2, "zwei Fertiger am Lager");
-        g.Anna.Craft(CraftAction.Order, BirchPlanks, 20 * perSaw);
+        g.Anna.Craft(CraftAction.Order, BirchBoard, 20 * perSaw);
         g.Wait(() => g.Server.BusyCraftersForTest() == 2, "beide arbeiten zugleich");
         // Der Fertiger, an dem der Auftrag gemerkt ist, verschwindet: der andere macht weiter
         g.Server.SetBlocks((y.Crafter2, BlockIds.Air));
         g.Wait(() => g.Anna.Crafting is { Crafters: 1, Orders.Length: 1 }, "der Auftrag bleibt");
-        g.Wait(() => g.In(y.Chest, BirchPlanks) >= 20 * perSaw && g.Anna.Crafting.Orders.Length == 0, "und wird fertig");
+        g.Wait(() => g.In(y.Chest, BirchBoard) >= 20 * perSaw && g.Anna.Crafting.Orders.Length == 0, "und wird fertig");
         // Der letzte geht: Der Auftrag verfällt
         g.Anna.Craft(CraftAction.Order, BlockIds.Chest, 50);
         g.Wait(() => g.Server.OrdersForTest().Length == 1, "neuer Auftrag");
@@ -563,32 +607,33 @@ public static class CellsTests
             {
                 var y = Yard(g);
                 at = g.At;
-                g.Put(y.Chest, 0, S(ItemIds.Bone, 20));
+                g.Put(y.Chest, 0, S(ItemIds.Beeswax, 20));
                 g.OpenBoard(y.Board);
-                g.Anna.Craft(CraftAction.Keep, ItemIds.BoneMeal, 5);
-                g.Wait(() => g.In(y.Chest, ItemIds.BoneMeal) == 6 && g.Server.BusyCraftersForTest() == 0, "mindestens fünf: zweimal drei");
+                g.Anna.Craft(CraftAction.Keep, ItemIds.WaxSheet, 5);
+                g.Wait(() => g.In(y.Chest, ItemIds.WaxSheet) == 6 && g.Server.BusyCraftersForTest() == 0, "mindestens fünf: dreimal zwei");
                 g.Wait(() => g.Anna.Crafting.Orders is [{ Keep: true, Wanted: 5, Have: 6 }], "der Vorrat steht in der Liste");
                 g.Ticks(60);
-                Assert.Equal(6, g.In(y.Chest, ItemIds.BoneMeal), "mehr macht er nicht");
-                g.Anna.TerminalClick(ItemIds.BoneMeal, 0, 0);
-                g.Wait(() => g.Anna.Cursor.Count == 6 && g.In(y.Chest, ItemIds.BoneMeal) == 6, "herausgenommen und nachgefüllt");
-                g.Anna.Craft(CraftAction.Keep, ItemIds.BoneMeal, 9);
-                g.Wait(() => g.In(y.Chest, ItemIds.BoneMeal) == 9 && g.Anna.Crafting.Orders is [{ Wanted: 9 }], "dieselbe Regel, neue Menge");
-                g.Anna.Craft(CraftAction.Order, BlockIds.Chest, 4);
+                Assert.Equal(6, g.In(y.Chest, ItemIds.WaxSheet), "mehr macht er nicht");
+                g.Anna.TerminalClick(ItemIds.WaxSheet, 0, 0);
+                g.Wait(() => g.Anna.Cursor.Count == 6 && g.In(y.Chest, ItemIds.WaxSheet) == 6, "herausgenommen und nachgefüllt");
+                g.Anna.Craft(CraftAction.Keep, ItemIds.WaxSheet, 10);
+                g.Wait(() => g.In(y.Chest, ItemIds.WaxSheet) == 10 && g.Anna.Crafting.Orders is [{ Wanted: 10 }], "dieselbe Regel, neue Menge");
+                g.Anna.Craft(CraftAction.Order, Door, 4);
                 g.Wait(() => g.Anna.Crafting.Orders.Length == 2, "dazu ein Auftrag, für den alles fehlt");
                 g.Server.Stop();
             }
             using (var g = new Game(dir, at))
             {
                 var chest = g.P(2, 1);
-                g.Wait(() => g.Server.OrdersForTest() is [{ Item: BlockIds.Chest, Wanted: 4, Done: 0, Keep: false }, { Item: ItemIds.BoneMeal, Wanted: 9, Keep: true }]
-                    or [{ Item: ItemIds.BoneMeal, Wanted: 9, Keep: true }, { Item: BlockIds.Chest, Wanted: 4, Done: 0, Keep: false }], "beides ist wieder da");
-                g.Put(chest, System.Array.FindIndex(g.Slots(chest), s => s.Id == ItemIds.BoneMeal), ItemStack.Empty);
+                g.Wait(() => g.Server.OrdersForTest() is [{ Item: Door, Wanted: 4, Done: 0, Keep: false }, { Item: ItemIds.WaxSheet, Wanted: 10, Keep: true }]
+                    or [{ Item: ItemIds.WaxSheet, Wanted: 10, Keep: true }, { Item: Door, Wanted: 4, Done: 0, Keep: false }], "beides ist wieder da");
+                g.Put(chest, System.Array.FindIndex(g.Slots(chest), s => s.Id == ItemIds.WaxSheet), ItemStack.Empty);
                 g.Put(chest, 20, S(Birch, 40));
-                g.Wait(() => g.In(chest, ItemIds.BoneMeal) == 9 && g.In(chest, BlockIds.Chest) == 4, "und es geht weiter");
+                g.Put(chest, 21, Saw);
+                g.Wait(() => g.In(chest, ItemIds.WaxSheet) == 10 && g.In(chest, Door) == 4, "und es geht weiter");
                 g.Stand(g.P(1, 1, -3));
                 g.OpenBoard(g.P(1, 1));
-                g.Anna.Craft(CraftAction.Keep, ItemIds.BoneMeal, 0);
+                g.Anna.Craft(CraftAction.Keep, ItemIds.WaxSheet, 0);
                 g.Wait(() => g.Anna.Crafting.Orders.Length == 0 && g.Server.OrdersForTest().Length == 0, "Menge 0 hebt den Vorrat auf");
             }
         }
@@ -627,21 +672,21 @@ public static class CellsTests
         using var g = new Game();
         var y = Yard(g);
         // Ohne offenes Fenster
-        g.Anna.Craft(CraftAction.Order, ItemIds.BoneMeal, 1);
+        g.Anna.Craft(CraftAction.Order, ItemIds.WaxSheet, 1);
         g.OpenBoard(y.Board);
-        g.Anna.Craft(CraftAction.Order, ItemIds.BoneMeal, 0);
-        g.Anna.Craft(CraftAction.Order, ItemIds.BoneMeal, -5);
-        g.Anna.Craft(CraftAction.Order, ItemIds.BoneMeal, Cells.MaxAmount + 1);
-        g.Anna.Craft(CraftAction.Order, ItemIds.Bone, 3); // dafür gibt es kein Rezept
+        g.Anna.Craft(CraftAction.Order, ItemIds.WaxSheet, 0);
+        g.Anna.Craft(CraftAction.Order, ItemIds.WaxSheet, -5);
+        g.Anna.Craft(CraftAction.Order, ItemIds.WaxSheet, Cells.MaxAmount + 1);
+        g.Anna.Craft(CraftAction.Order, ItemIds.Beeswax, 3); // dafür gibt es kein Rezept
         g.Anna.Craft(CraftAction.Order, 0, 3);
         g.Anna.Craft(CraftAction.Order, ushort.MaxValue, 3);
         g.Anna.Craft(CraftAction.Ask, ushort.MaxValue);
-        g.Anna.Craft(CraftAction.Keep, ItemIds.BoneMeal, -1);
-        g.Anna.Craft(CraftAction.Keep, ItemIds.BoneMeal, 0);
+        g.Anna.Craft(CraftAction.Keep, ItemIds.WaxSheet, -1);
+        g.Anna.Craft(CraftAction.Keep, ItemIds.WaxSheet, 0);
         g.Anna.Craft(CraftAction.Cancel, order: 12345);
-        g.Anna.Craft(CraftAction.Order, ItemIds.BoneMeal, 7);
+        g.Anna.Craft(CraftAction.Order, ItemIds.WaxSheet, 7);
         g.Wait(() => g.Server.OrdersForTest().Length > 0, "der gültige kommt an");
-        Assert.True(g.Server.OrdersForTest() is [{ Item: ItemIds.BoneMeal, Wanted: 7 }], "und nur er");
+        Assert.True(g.Server.OrdersForTest() is [{ Item: ItemIds.WaxSheet, Wanted: 7 }], "und nur er");
 
         // An einem Lager ohne Fertiger geht nichts, und ein fremder Auftrag lässt sich dort nicht abbrechen
         int id = 0;
@@ -651,7 +696,7 @@ public static class CellsTests
         g.Anna.UseBlock(g.P(-2, 1));
         g.Wait(() => g.Anna.Terminal?.Pos == g.P(-2, 1), "das andere Brett");
         g.Anna.Craft(CraftAction.Cancel, order: id);
-        g.Anna.Craft(CraftAction.Order, ItemIds.BoneMeal, 2);
+        g.Anna.Craft(CraftAction.Order, ItemIds.WaxSheet, 2);
         g.Ticks(10);
         Assert.True(g.Server.OrdersForTest().Length == 1 && g.Anna.Crafting.Crafters == 0, "nichts geschehen");
 
@@ -676,7 +721,7 @@ public static class CellsTests
         g.Build((battery, BlockIds.Battery), (board, BlockIds.RadioBoard), (chest, BlockIds.Chest), (drive, Cells.Drive), (crafter, Cells.Crafter),
             (g.P(0, -1, -12), BlockIds.Stone), (g.P(0, -1, -18), BlockIds.Stone));
         g.Server.SetBatteryForTest(battery, 1);
-        g.Put(chest, 0, S(ItemIds.Bone, 8));
+        g.Put(chest, 0, S(ItemIds.Beeswax, 8));
         g.Put(drive, 0, S(Cell));
         g.Wait(() => g.On(board) && g.On(drive) && g.On(crafter), "alles hat Strom");
         int full = ElectricItems.FullCharge(ItemIds.HandTerminal);
@@ -691,10 +736,10 @@ public static class CellsTests
 
         g.Stand(g.P(0, 0, -12)); // weiter als acht Blöcke, aber im Umkreis des Funkbretts
         g.Anna.OpenHandTerminal();
-        g.Wait(() => g.Anna.Terminal?.Pos == board && g.Anna.Terminal.Entries.Any(e => e is { ItemId: ItemIds.Bone, Count: 8 }), "das Lager per Funk");
+        g.Wait(() => g.Anna.Terminal?.Pos == board && g.Anna.Terminal.Entries.Any(e => e is { ItemId: ItemIds.Beeswax, Count: 8 }), "das Lager per Funk");
         g.Wait(() => g.Anna.Crafting is { Cells: 1, Crafters: 1 }, "samt Zellen und Fertiger, die der Funk findet");
-        g.Anna.Craft(CraftAction.Order, ItemIds.BoneMeal, 3);
-        g.Wait(() => g.Server.StoredForTest(board, ItemIds.BoneMeal) == 3, "auch Aufträge gehen von hier");
+        g.Anna.Craft(CraftAction.Order, ItemIds.WaxSheet, 4);
+        g.Wait(() => g.Server.StoredForTest(board, ItemIds.WaxSheet) == 4, "auch Aufträge gehen von hier");
         g.Wait(() => g.Anna.Inventory[0].Data >= 2 && g.Anna.Terminal is not null, "offen kostet es Ladung, zu geht das Fenster nicht");
         int used = g.Anna.Inventory[0].Data;
         g.Anna.CloseInventory();
@@ -741,11 +786,11 @@ public static class CellsTests
         g.Put(y.Drive, 2, S(Cell));
         g.Wait(() => Shown(y.Drive).Length == Cells.DriveSlots && Shown(y.Drive)[2].Id == Cell && Cells.LevelOf(Shown(y.Drive)[2]) == 0, "die leere Zelle steckt im dritten Schacht");
         g.Server.SetBlocks((y.Chest, BlockIds.StoragePipe)); // nur die Zelle ist das Lager
-        g.Server.StoreForTest(y.Board, S(ItemIds.Bone, 40));
+        g.Server.StoreForTest(y.Board, S(ItemIds.Beeswax, 40));
         g.Wait(() => Cells.LevelOf(Shown(y.Drive)[2]) == 1, "ein Lämpchen");
-        g.Server.OrderForTest(y.Crafter, ItemIds.BoneMeal, 30);
-        g.Wait(() => Shown(y.Crafter) is { Length: Cells.CrafterSlots } s && s[Cells.CrafterToolSlot].Id == ItemIds.BoneMeal && s.Take(Cells.CrafterToolSlot).Any(i => i.Id == ItemIds.Bone),
-            "auf der Werkplatte liegt der Knochen, dahinter steht das Ergebnis");
+        g.Server.OrderForTest(y.Crafter, ItemIds.WaxSheet, 30);
+        g.Wait(() => Shown(y.Crafter) is { Length: Cells.CrafterSlots } s && s[Cells.CrafterToolSlot].Id == ItemIds.WaxSheet && s.Take(Cells.CrafterToolSlot).Any(i => i.Id == ItemIds.Beeswax),
+            "auf der Werkplatte liegt das Wachs, dahinter steht das Ergebnis");
         g.Server.StoreForTest(y.Board, S(BlockIds.Dirt, 4096));
         g.Wait(() => Cells.LevelOf(Shown(y.Drive)[2]) == 3, "voll");
     }
@@ -781,15 +826,17 @@ public static class CellsTests
         var y = Yard(g, second: true);
         for (int i = 0; i < Cells.DriveSlots; i++) g.Put(y.Drive, i, S(Cell));
         g.Wait(() => g.Slots(y.Drive).All(s => s.Extra > 0), "acht Zellen");
-        // 500 Sorten, zuerst alles, was in Rezepten steckt (damit es viel zu rechnen gibt), ohne Stämme, Bretter und Knochen (damit die
+        // 500 Sorten, zuerst alles, was in Rezepten steckt (damit es viel zu rechnen gibt), ohne Stämme, Bretter und Wachs (damit die
         // Zahlen unten stimmen)
         var parts = CraftBook.All.SelectMany(r => r.Needs).SelectMany(n => n.Variants).ToHashSet();
-        var kinds = ItemRegistry.All.OrderBy(d => !parts.Contains(d.Id)).Where(d => d.Durability == 0 && d.Id != Cell && !Farming.IsPerishable(d.Id) && !Trees.IsAnyLog(d.Id) && !Trees.IsPlanks(d.Id)
-            && d.Id is not (ItemIds.Bone or ItemIds.BoneMeal or BlockIds.Chest)).Take(500).ToArray();
+        var kinds = ItemRegistry.All.OrderBy(d => !parts.Contains(d.Id)).Where(d => d.Durability == 0 && d.Id != Cell && !Farming.IsPerishable(d.Id) && !Trees.IsAnyLog(d.Id) && !Trees.IsPlanks(d.Id) && !Boards.Is(d.Id) && !LaidLogs.IsPeeled(d.Id)
+            && d.Id is not (ItemIds.Beeswax or ItemIds.WaxSheet or BlockIds.Chest)).Take(500).ToArray();
         Assert.Equal(500, kinds.Length, "genug Sorten");
         foreach (var d in kinds) Assert.Equal(0, g.Server.StoreForTest(y.Board, S(d.Id, 20)), d.Name);
-        g.Put(y.Chest, 26, S(ItemIds.Bone, 60));
+        g.Put(y.Chest, 26, S(ItemIds.Beeswax, 60));
         g.Put(y.Chest, 25, S(Birch, 60));
+        g.Put(y.Chest, 24, Saw);
+        g.Put(y.Chest, 23, Saw);
         g.OpenBoard(y.Board);
         g.Server.StateForTest("Anna"); // setzt den längsten Takt zurück
         g.Server.LongestCellsTickForTest();
@@ -797,15 +844,15 @@ public static class CellsTests
         g.Wait(() => g.Anna.Craftable is not null, "die Liste kommt, über Takte verteilt");
         Assert.True(g.Anna.Craftable!.Length > 60, $"viel Herstellbares ({g.Anna.Craftable.Length} von {CraftBook.All.Select(r => r.Output).Distinct().Count()})");
         string list = g.Server.StateForTest("Anna").Split(", ")[^1];
-        for (int i = 0; i < 12; i++) g.Anna.Craft(CraftAction.Order, i % 2 == 0 ? ItemIds.BoneMeal : BlockIds.Chest, 3);
-        g.Anna.Craft(CraftAction.Keep, BirchPlanks, 12);
+        for (int i = 0; i < 12; i++) g.Anna.Craft(CraftAction.Order, i % 2 == 0 ? ItemIds.WaxSheet : BlockIds.Chest, i % 2 == 0 ? 4 : 3);
+        g.Anna.Craft(CraftAction.Keep, BirchBoard, 12);
         g.Wait(() => g.Server.OrdersForTest().Length >= 12, "zwölf Aufträge und ein Vorrat");
         g.Wait(() =>
         {
             g.Server.SetBatteryForTest(y.Battery, 1); // ein Akku allein hält das nicht durch
-            return g.Server.OrdersForTest() is [{ Keep: true }] && g.Server.StoredForTest(y.Board, BirchPlanks) >= 12;
+            return g.Server.OrdersForTest() is [{ Keep: true }] && g.Server.StoredForTest(y.Board, BirchBoard) >= 12;
         }, "alle werden fertig", 120_000);
-        Assert.True(g.Server.StoredForTest(y.Board, ItemIds.BoneMeal) == 18 && g.Server.StoredForTest(y.Board, BlockIds.Chest) == 18, "jeder genau einmal");
+        Assert.True(g.Server.StoredForTest(y.Board, ItemIds.WaxSheet) == 24 && g.Server.StoredForTest(y.Board, BlockIds.Chest) == 18, "jeder genau einmal");
         Console.WriteLine($"        großes Lager, längster Takt: Liste {list["längster ".Length..]}, Aufträge {g.Server.StateForTest("Anna").Split(", ")[^1]["längster ".Length..]}, davon das denkende Lager höchstens {g.Server.LongestCellsTickForTest():0.0} ms");
     }
 }

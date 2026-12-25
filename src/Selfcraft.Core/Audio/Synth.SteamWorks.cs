@@ -7,11 +7,11 @@ public static partial class Synth
 {
     internal static SoundInfo SteamWorksInfo(Sound s) => s switch
     {
-        Sound.SteamStrike => new(3, 1f, 64),
-        Sound.SteamExhaust => new(3, 0.42f, 28),
-        Sound.LoopBoiler => new(1, 0.3f, 18, true),
-        Sound.LoopValve => new(1, 0.62f, 48, true),
-        _ => new(1, 0.1f, 7, true),
+        Sound.SteamStrike => new(3, 64),
+        Sound.SteamExhaust => new(3, 28),
+        Sound.LoopBoiler => new(1, 18, true),
+        Sound.LoopValve => new(1, 48, true),
+        _ => new(1, 7, true),
     };
 
     private static float[]? SteamWorks(Sound sound, Random rng)

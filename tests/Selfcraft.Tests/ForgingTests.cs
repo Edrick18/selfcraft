@@ -30,9 +30,9 @@ public static class ForgingTests
             Console.WriteLine($"        {r.Name}: {r.Volume} Würfel, {moves.Count} Züge");
         }
         ushort cu = Metals.Ingot(Metal.Copper);
-        // dazu je Werkzeug eine zweite Form, die schwere Zange und der schwere Meißel (Werkzeug-Varianten), die Kriegswaffen und der Geologenhammer
-        Assert.Equal(Metals.ToolCount + 9 + ToolForms.MetalForms.Length + 2 + ToolForms.WarForms.Length, Forging.For(cu).Count(),
-            "aus Kupfer: sieben Werkzeuge, ein Blech, die Sense, die Zange, der Meißel, Pfeilspitzen, ein Speer, Kettenringe, Plättchen, die zweiten Formen, die Kriegswaffen und der Geologenhammer");
+        // dazu je Werkzeug eine zweite Form, die schwere Zange und der schwere Meißel (Werkzeug-Varianten), die Kriegswaffen, der Geologenhammer, das Sägeblatt und die Nägel
+        Assert.Equal(Metals.ToolCount + 11 + ToolForms.MetalForms.Length + 2 + ToolForms.WarForms.Length, Forging.For(cu).Count(),
+            "aus Kupfer: sieben Werkzeuge, ein Blech, die Sense, die Zange, der Meißel, Pfeilspitzen, ein Speer, Kettenringe, Plättchen, die zweiten Formen, die Kriegswaffen, der Geologenhammer, das Sägeblatt und die Nägel");
         Assert.True(!Forging.For(Metals.Ingot(Metal.Tin)).Any() && !Forging.IsSmithable(Metals.Ingot(Metal.Tin)), "Zinn schmiedet man nicht");
         Assert.True(Forging.For(ItemIds.Bloom).Single().Output.Id == Metals.Ingot(Metal.Iron), "aus der Luppe wird ein Eisenbarren");
         Assert.True(Forging.For(ItemIds.BlisterSteel).Single().Output.Id == Metals.Ingot(Metal.Steel), "aus Blasenstahl wird ein Stahlbarren");
@@ -70,13 +70,23 @@ public static class ForgingTests
         // Rüstungsplatten und Eisentür aus Blechen, Blech aus Barren; keine zwei Rasterrezepte mit denselben Zutaten
         Recipes.CheckDistinct();
         var breast = ItemCatalog.RecipesFor(ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Plate, ArmorStuff.Steel)).Single();
-        Assert.Equal(2, Enumerable.Range(0, breast.Inputs.Length).Where(i => breast.Inputs[i] == ItemIds.SteelPlate).Sum(breast.Amount),
-            "Brustplatte aus zwei Stahlblechen");
+        Assert.Equal(5, Enumerable.Range(0, breast.Inputs.Length).Where(i => breast.Inputs[i] == ItemIds.SteelPlate).Sum(breast.Amount),
+            "Brustplatte aus fünf Stahlblechen");
         Assert.True(ItemCatalog.RecipesFor(BlockIds.IronDoor).Single().Inputs.All(i => i == ItemIds.IronPlate), "Eisentür aus Eisenblech");
         Assert.True(Metals.CastResult(MoldShape.Anvil, Metal.Copper) == BlockIds.CopperAnvil, "Kupferamboss aus der Ambossform");
         Assert.True(!Mechanics.Recipes.Any(r => r.Machine == ContainerKind.TripHammer), "das Hammerwerk ist kein Behälter mehr (Teil E)");
         Assert.True(Forging.For(cu).Single(r => r.Output.Id == ItemIds.CopperPlate).Ingots == 2, "Blech aus zwei Barren wie in Vintage Story");
         Assert.True(ItemCatalog.ProcessesFor(Metals.Tool(Metal.Iron, MetalTool.Pickaxe)).Any(p => p.Station == ContainerKind.Anvil), "die Liste erklärt das Schmieden");
+        // Die üblichen Werkzeuge brauchen einen Barren; einen Stiel bekommt alles außer Zange und Meißel
+        foreach (var m in new[] { Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel })
+        foreach (var t in Enum.GetValues<MetalTool>())
+        {
+            ushort made = Metals.Tool(m, t);
+            Assert.Equal(1, Forging.For(Metals.Ingot(m)).First(r => r.Output.Id == made).Ingots, $"{ItemRegistry.Get(made).Name}: Barren");
+            Assert.True(Forging.NeedsHandle(made), $"{ItemRegistry.Get(made).Name}: Stiel");
+        }
+        Assert.True(!Forging.NeedsHandle(Chisels.Of(Metal.Iron)) && !Forging.NeedsHandle(ItemIds.SteelTongs) && !Forging.NeedsHandle(ItemIds.IronPlate) && !Forging.NeedsHandle(Hunting.Arrowhead(Metal.Iron))
+            && !Forging.NeedsHandle(Metals.Ingot(Metal.Iron)), "Meißel, Zange, Blech, Pfeilspitze und Barren ohne Stiel");
         Assert.True(!ItemCatalog.Listed.Any(d => Forging.IsPiece(d.Id)), "angefangene Stücke stehen nicht in der Liste");
         Assert.True(ContainerRules.Accepts(ContainerKind.Forge, ContainerRules.ForgeHeatSlot, cu)
                     && ContainerRules.Accepts(ContainerKind.Forge, ContainerRules.ForgeHeatSlot, ItemIds.Bloom)
@@ -121,12 +131,12 @@ public static class ForgingTests
     }
 
     [Test]
-    public static void HeatForgeShapePickaxeAcrossRestart()
+    public static void HeatForgeShapeMattockAcrossRestart()
     {
         string dir = TempDir();
         BlockPos forge, anvil;
-        ushort cu = Metals.Ingot(Metal.Copper), hammer = Metals.Tool(Metal.Copper, MetalTool.Hammer), pickaxe = Metals.Tool(Metal.Copper, MetalTool.Pickaxe);
-        var recipe = Forging.For(cu).First(r => r.Output.Id == pickaxe);
+        ushort cu = Metals.Ingot(Metal.Copper), hammer = Metals.Tool(Metal.Copper, MetalTool.Hammer), mattock = ToolForms.Of(Metal.Copper, ToolForm.Mattock); // braucht zwei Barren
+        var recipe = Forging.For(cu).First(r => r.Output.Id == mattock);
         SmithPiece expected;
         try
         {
@@ -197,7 +207,7 @@ public static class ForgingTests
                 a.UseBlock(anvil);
                 Assert.Eventually(() => a.PieceOn(anvil) is not null && Hot(a, anvil), Pump, "glühendes Stück auf dem Amboss");
                 var plan = SmithSolver.Plan(a.PieceOn(anvil)!);
-                Assert.True(plan[0].AddIngot && plan.Count(m => m.AddIngot) == 1, "die Spitzhacke braucht einen zweiten Barren");
+                Assert.True(plan[0].AddIngot && plan.Count(m => m.AddIngot) == 1, "die Keilhaue braucht einen zweiten Barren");
                 int half = plan.Count / 2, blows = plan.Take(half).Count(m => !m.AddIngot);
                 expected = a.PieceOn(anvil)!.Copy();
                 a.SelectSlot(SlotOf(hammer));
@@ -243,7 +253,17 @@ public static class ForgingTests
                 a.SelectSlot(SlotOf(hammer));
                 Pump();
                 foreach (var m in rest) a.SmithMove(anvil, m);
-                Assert.Eventually(() => a.Inventory.CountOf(pickaxe) == 1 && a.Smith is null, Pump, "Kupferspitzhacke geschmiedet");
+                // Ohne Stock für den Stiel bleibt das fertige Stück auf dem Amboss, auch wenn man danach greift; mit Stock kommt es herunter
+                Assert.Eventually(() => a.Anvils.TryGetValue(anvil, out var v) && v.Item.Id == mattock, Pump, "Kupferkeilhaue geschmiedet, ohne Stiel liegt sie noch da");
+                a.UseBlock(anvil);
+                Thread.Sleep(300);
+                Pump();
+                Assert.True(a.Inventory.CountOf(mattock) == 0 && server.LooseItemCount(mattock) == 0 && a.Anvils[anvil].Item.Id == mattock, "ohne Stock geht nichts verloren");
+                Give(a, ItemIds.Stick, 2);
+                Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Stick) == 2, Pump, "zwei Stöcke");
+                a.UseBlock(anvil);
+                Assert.Eventually(() => a.Inventory.CountOf(mattock) == 1 && a.Inventory.CountOf(ItemIds.Stick) == 1 && !a.Anvils.ContainsKey(anvil) && a.Smith is null, Pump,
+                    "mit Stiel im Gepäck, ein Stock verbraucht");
                 Assert.True(!a.Inventory.Snapshot().Any(s => Forging.IsPiece(s.Id)) && server.SmithPieceCount == 0, "das Stück ist aufgebraucht");
             }
         }

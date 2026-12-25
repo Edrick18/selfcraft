@@ -36,8 +36,13 @@ public static class GameOptions
         Range(ViewRange.Min, ViewRange.Max, 1, v => $"{v * WorldConstants.ChunkSize:0} Blöcke"), ViewRange.Start, FrameCost.High);
 
     public static readonly GameOption FarLand = Graphic("far_land", View, "Fernsicht",
-        "Hinter der Sichtweite siehst du das Land noch bis hierhin, je weiter weg, desto gröber: Berge, Wälder, Küsten und was andere dort gebaut haben. Kostet viel weniger als mehr Sichtweite. Auf einem fremden Server gilt höchstens, was er erlaubt.",
+        "Hinter der Sichtweite siehst du das Land noch bis hierhin, je weiter weg, desto gröber: Berge, Wälder, Küsten und was andere dort gebaut haben. Kostet weniger als mehr Sichtweite, 8192 Blöcke aber viel Bildrate, vor allem an Küsten und auf Bergen. Auf einem fremden Server gilt höchstens, was er erlaubt.",
         [new("aus", 0), .. new[] { 1024, 2048, 4096, 8192 }.Select(v => new OptionStep($"{v} Blöcke", v))], 4096, FrameCost.Medium);
+
+    /// <summary>Eine Zelle des Fernlands ist höchstens so groß wie ihr Abstand geteilt durch diese Zahl (<see cref="FarLand.Around"/>).</summary>
+    public static readonly GameOption FarDetail = Graphic("far_detail", View, "Feinheit der Ferne",
+        "Wie fein das Land hinter der Sichtweite gezeichnet wird. Fein zeigt Bäume, Stufen und Bauten auch weit draußen einzeln. Kostet Bildrate und viel Speicher der Grafikkarte, und die Ferne füllt sich langsamer.",
+        [new("grob", 96), new("mittel", 128), new("fein", 192), new("sehr fein", 256)], 192, FrameCost.Medium).When(v => v[FarLand!] > 0);
 
     public static readonly GameOption RenderScale = Graphic("render_scale", View, "Auflösung",
         "Mit wie vielen Bildpunkten die Welt gezeichnet wird, gemessen am Fenster. Weniger ist schneller und unschärfer. Mehr als 100 % glättet jede Kante, kostet aber viel. Schrift und Fenster bleiben immer scharf.",
@@ -191,6 +196,7 @@ public static class GameOptions
     public static readonly GameOption MasterVolume = Loudness("volume", "Alles", "Lautstärke aller Klänge. Ganz links ist es still.", 0.8);
     public static readonly GameOption NatureVolume = Loudness("nature", "Natur", "Vögel, Wind, Regen und Wasser.", 1);
     public static readonly GameOption HandlingVolume = Loudness("handling", "Bedienung", "Fenster, Knöpfe und Gegenstände im Inventar.", 1);
+    public static readonly GameOption MusicVolume = Loudness("music", "Musik", "Ruhige Stücke, die ab und zu erklingen, passend zu Tageszeit und Wetter. Ganz links ist sie aus.", 1);
 
     // ---------------- Steuerung ----------------
 
@@ -206,14 +212,14 @@ public static class GameOptions
     /// <summary>Alle, in der Reihenfolge des Fensters.</summary>
     public static readonly GameOption[] All =
     [
-        ViewDistance, FarLand, RenderScale, Upscaler, Sharpness, Antialiasing,
+        ViewDistance, FarLand, FarDetail, RenderScale, Upscaler, Sharpness, Antialiasing,
         Shadows, CornerShade, Glow, FogLight, SunRays, MovingLights,
         Reflection, Glint, Sway, Particles, Clouds,
         Uploads, FarAnimals,
         WindowMode, WindowSize, Screen, VSync, MaxFps,
         Fov, UiScale, OutlineWidth, OutlineColor, Dizziness,
         Brightness, Gamma, Contrast, Saturation, Sepia,
-        MasterVolume, NatureVolume, HandlingVolume,
+        MasterVolume, NatureVolume, HandlingVolume, MusicVolume,
         MouseSpeed, AutoKnap, AutoSmith,
     ];
 

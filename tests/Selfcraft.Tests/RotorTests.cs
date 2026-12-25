@@ -98,8 +98,10 @@ public static class RotorTests
             clear.Add((wheel, BlockIds.WaterWheel));
             server.SetBlocks(clear.ToArray());
             Assert.Eventually(() => a.World.GetBlock(wind) == BlockIds.Windmill && a.World.GetBlock(wheel) == BlockIds.WaterWheel, Pump, "Rotor und Rad stehen");
-            foreach (var cmd in new[] { "sail 8", "large_sail 4", "planks 40" }) a.SendChat("/gib " + cmd);
-            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Sail) == 8 && a.Inventory.CountOf(BlockIds.Planks) == 40, Pump, "Segel und Bretter");
+            const ushort board = ItemIds.Board0;
+            int boards = Rotors.StagePlanks.Sum();
+            foreach (var cmd in new[] { "sail 8", "large_sail 4", $"{ItemRegistry.Get(board).Key} {boards}" }) a.SendChat("/gib " + cmd);
+            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Sail) == 8 && a.Inventory.CountOf(board) == boards, Pump, "Segel und Bretter");
             Assert.Equal(0, server.PowerAt(wind).Supply, "ohne Segel keine Kraft");
 
             // Große Segel passen nicht an den Holzrotor; je 4 Segel ein Satz, höchstens zwei
@@ -126,24 +128,25 @@ public static class RotorTests
             // Großes Wasserrad: in drei Stufen mit Brettern um das kleine Rad; was im Weg ist, verhindert den Ausbau
             server.SetBlocks((wheel.Offset(0, 2, 2), BlockIds.Stone));
             Assert.Eventually(() => a.World.GetBlock(wheel.Offset(0, 2, 2)) == BlockIds.Stone, Pump, "Hindernis");
-            Hold(BlockIds.Planks);
+            Hold(board);
             a.UseBlock(wheel);
             Thread.Sleep(200);
             Pump();
-            Assert.True(a.World.GetBlock(wheel) == BlockIds.WaterWheel && a.Inventory.CountOf(BlockIds.Planks) == 40, "kein Platz: nicht ausgebaut");
+            Assert.True(a.World.GetBlock(wheel) == BlockIds.WaterWheel && a.Inventory.CountOf(board) == boards, "kein Platz: nicht ausgebaut");
             server.SetBlocks((wheel.Offset(0, 2, 2), BlockIds.Air));
             Assert.Eventually(() => a.World.GetBlock(wheel.Offset(0, 2, 2)) == BlockIds.Air, Pump, "Hindernis weg");
             for (int stage = 1; stage <= Rotors.LargeWheelStages; stage++)
             {
+                Hold(board);
                 a.UseBlock(wheel);
                 int st = stage;
                 Assert.Eventually(() => a.World.GetBlock(wheel) == Rotors.Make(RotorKind.WaterLarge, 0, st), Pump, $"Stufe {stage}");
             }
-            Assert.Eventually(() => a.Inventory.CountOf(BlockIds.Planks) == 0, Pump, "40 Bretter verbaut");
+            Assert.Eventually(() => a.Inventory.CountOf(board) == 0, Pump, "alle Bretter verbaut");
 
             // Abbauen gibt das kleine Rad und etwa 80 % der Bretter zurück
             a.RequestBreak(wheel);
-            Assert.Eventually(() => Found(BlockIds.WaterWheel) == 1 && Found(BlockIds.Planks) == 32, Pump, "Rad und 32 Bretter");
+            Assert.Eventually(() => Found(BlockIds.WaterWheel) == 1 && Found(board) == (int)Math.Round(boards * 0.8), Pump, "Rad und vier Fünftel der Bretter");
 
             // Setzen richtet die Achse nach dem Blick aus: nach Norden geschaut läuft sie in Z-Richtung
             var spot = feet.Offset(0, 0, -2);

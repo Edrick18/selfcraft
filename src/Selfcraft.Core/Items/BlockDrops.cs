@@ -24,7 +24,8 @@ public static class BlockDrops
     public static bool Suits(BlockDef block, ToolInfo? tool) =>
         tool is not null && block.Material != BlockMaterial.None && tool.Tier >= block.MinTier
         && (BestTool(block.Material) == tool.Kind || tool.Kind == ToolKind.Scythe && block.Material == BlockMaterial.Plant
-            || tool.Form == ToolForm.Mattock && block.Material == BlockMaterial.Soil);
+            || tool.Form == ToolForm.Mattock && block.Material == BlockMaterial.Soil
+            || tool.Kind == ToolKind.Saw && block.Material == BlockMaterial.Wood);
 
     /// <summary>
     /// Kommt man damit überhaupt voran? Braucht der Block ein Werkzeug, prallt jedes falsche oder zu schwache ab, und er bleibt stehen
@@ -72,6 +73,7 @@ public static class BlockDrops
     {
         // Umbau Schritt 7, Teil 4: gemeißelt gibt es, was der volle Block des Materials gäbe; die Form geht verloren,
         // herausgeschlagene Würfel geben nichts (vorläufig von Claude)
+        if (LaidLogs.IsWorked(blockId)) return []; // was noch in ihm steckt, sagt seine Form (LogWork.Rest)
         if (Chiseled.Is(blockId) && blockId != BlockIds.Construct) return Roll(Chiseled.MaterialOf(blockId), tool, rng, cropYield);
         var list = new List<ItemStack>();
         var def = BlockRegistry.Get(blockId);
@@ -99,6 +101,15 @@ public static class BlockDrops
                 list.Add(new ItemStack(ItemIds.DryGrass, knife || tool?.Kind == ToolKind.Scythe ? 1 + ToolForms.DryGrass(tool) : 1));
                 list.Add(new ItemStack(ItemIds.ReedStalk, knife || tool?.Kind == ToolKind.Scythe ? 2 : 1)); // zum Flechten (BagItems)
                 break;
+            case BlockIds.CattailCut or BlockIds.CattailCutInWater: // Vintage Story: die Stoppeln geben eine Wurzel, auch mit der Hand
+                list.Add(new ItemStack(ItemIds.CattailRoot, 1));
+                break;
+            case >= BlockIds.Mushroom0 and < BlockIds.Mushroom0 + BlockIds.MushroomKinds: // Pilze pflückt man mit der Hand, einen je Stelle
+                list.Add(new ItemStack(blockId, 1));
+                break;
+            case BlockIds.Vine: // Vintage Story: jedes Stück gibt sich selbst, auch mit der Hand
+                list.Add(new ItemStack(ItemIds.VineStrand, 1));
+                break;
             case >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds:
                 // Heilkräuter: Schafgarbe und Lavendel geben ein bis zwei Kräuter (mit der Hand wie mit dem Messer); die anderen Blumen pflückt man zum Färben
                 if (HealingHerbs.Harvest(blockId, rng) is { } herb) list.Add(herb);
@@ -107,9 +118,9 @@ public static class BlockDrops
             case >= BlockIds.WildHive and < BlockIds.WildHive + 4: // Getränke, Teil 5: der Stock ist dahin
                 list.Add(new ItemStack(ItemIds.Honeycomb, Bees.CombsPerHive));
                 break;
-            case >= BlockIds.SkepFull and < BlockIds.SkepFull + 4: // Vintage Story: die Ernte kostet den Korb
+            case >= BlockIds.SkepFull and < BlockIds.SkepFull + 4: // Vintage Story: die Ernte kostet den Korb, ein Teil des Schilfs bleibt
                 list.Add(new ItemStack(ItemIds.Honeycomb, Bees.CombsPerSkep));
-                Add(list, ItemIds.DryGrass, rng.Next(0, Bees.GrassBack + 1));
+                Add(list, ItemIds.ReedStalk, rng.Next(Bees.ReedBackMin, Bees.ReedBackMax + 1));
                 break;
             case >= BlockIds.CharcoalLayer and < BlockIds.CharcoalLayer + Charring.Layers: // im Ganzen: je Lage ein Stück (einzeln: GameServer.Charring.cs)
                 list.Add(new ItemStack(ItemIds.Charcoal, Charring.LayersOf(blockId)));
@@ -143,6 +154,10 @@ public static class BlockDrops
             case BlockIds.RedClay:
                 // Vintage-Treue 8, Teil 5: 4,5 ± 1 Klumpen wie in Vintage Story (rawclay.json), blauer oder roter Ton
                 Add(list, blockId == BlockIds.RedClay ? ItemIds.RedClayBall : ItemIds.ClayBall, Amount(rng, 4.5, 1));
+                break;
+            case BlockIds.Peat:
+            case BlockIds.SparsePeat:
+                Add(list, ItemIds.PeatPiece, Amount(rng, Peat.PiecesPerBlock, Peat.PiecesSpread));
                 break;
             case BlockIds.BogIron: // Raseneisen ist Limonit, im Sumpf gewachsen
                 list.Add(new ItemStack(ItemIds.LimoniteChunk, rng.Next(2, 5)));
@@ -205,11 +220,11 @@ public static class BlockDrops
                 }
                 else if (Trees.IsLeaves(blockId))
                 {
-                    // Laub der anderen Arten ohne eigenes verzweigtes Laub: etwas mehr Stöcke, keine Samen
-                    // (vorläufig; Vintage Story hat verzweigtes Laub und Samen je Baumart). Bambuslaub gibt in Vintage Story nur
-                    // Setzlinge (Wiki „Bamboo“), die es hier noch nicht gibt: nichts
+                    // Laub der anderen Arten ohne eigenes verzweigtes Laub: etwas mehr Stöcke (vorläufig; Vintage Story hat verzweigtes Laub
+                    // je Baumart), dazu selten ein Samen der Art. Bambuslaub gibt wie in Vintage Story nur Setzlinge (Wiki „Bamboo“)
                     if (blockId is not (BlockIds.GreenBambooLeaves or BlockIds.BrownBambooLeaves))
                         Add(list, ItemIds.Stick, Amount(rng, 0.15));
+                    if (Trees.DefOf(blockId) is { } tree) Add(list, TreeSeeds.SeedOf(tree.Kind), Amount(rng, TreeSeeds.PerLeaf(tree.Kind)));
                 }
                 else if (Farming.CropOf(blockId) is { } crop)
                 {

@@ -181,8 +181,7 @@ public static class Farming
     public static (double FreshHours, double TransitionHours, double Rot) Perish(ushort id) => id switch
     {
         ItemIds.RawMeat or ItemIds.RawPoultry => (36, 24, 1),
-        ItemIds.CookedMeat => (120, 12, 1),
-        ItemIds.CookedPoultry => (120, 36, 1),
+        ItemIds.CookedMeat or ItemIds.CookedPoultry => (120, 36, 1),
         ItemIds.RawFillet => (24, 12, 1), // roher Fisch verdirbt schneller als Fleisch, ganz wie zerlegt (vorläufig)
         ItemIds.FriedFillet => (96, 24, 1),
         _ when World.Fishes.OfItem(id) is not null => Perish(ItemIds.RawFillet),
@@ -193,8 +192,10 @@ public static class Farming
         ItemIds.Malt => (2160, 224, 0.25), // hält wie Korn
         ItemIds.CupGrapeJuice or ItemIds.CupBerryJuice or ItemIds.CupPineappleJuice => (48, 24, 0), // Saft im Becher hält drei Tage (vorläufig)
         ItemIds.Carrot => (504, 96, 0.5),
-        ItemIds.Onion or ItemIds.Turnip => (504, 96, 0.5), // wie Möhren (vorläufig)
+        ItemIds.Turnip => (504, 96, 0.5), // wie Möhren (vorläufig)
+        ItemIds.Onion => (672, 120, 0.5),
         ItemIds.Wheat or ItemIds.FlaxGrain or ItemIds.Rye or ItemIds.Amaranth or ItemIds.Sunflower or ItemIds.Rice => (2160, 224, 0.25),
+        ItemIds.Flour => (4320, 336, 0.25),
         // Vintage-Treue 8, Teil 3 (Spieldaten 1.22): roher Maniok 28 + 5 Tage, geschält 10 + 2, ganze Ananas 6,5 + 2 (2 Verdorbenes),
         // Scheibe 2 Tage + 12 h, ganzer Kürbis 18 + 6 (2 Verdorbenes), Stück 9 + 3, Fenchel 21 + 4, Süßholz 28 + 5
         ItemIds.CassavaRaw => (672, 120, 0.5),
@@ -205,21 +206,25 @@ public static class Farming
         ItemIds.PumpkinSlice => (216, 72, 0.55),
         ItemIds.Fennel => (504, 96, 0.5),
         ItemIds.Licorice => (672, 120, 0.25),
-        // Vintage-Treue 7, Teil 1 (Wiki): Kohl und Pastinake 21 Tage + 4 Tage, Sojabohne und Erdnuss rund 3,4 Jahre + 37 bzw. 39 Tage
+        // Vintage-Treue 7, Teil 1 (Wiki): Kohl und Pastinake 21 Tage + 4 Tage, Sojabohne und Erdnuss 365 + 36,5 Tage
         ItemIds.Cabbage or ItemIds.Parsnip => (504, 96, 0.5),
-        ItemIds.Soybean => (29784, 888, 0.31),
-        ItemIds.Peanut => (29784, 936, 0.34),
+        ItemIds.Soybean => (8760, 876, 0.31),
+        ItemIds.Peanut => (8760, 876, 0.34),
+        ItemIds.Walnut => Perish(ItemIds.Peanut), // in der Schale ebenso lange (vorläufig)
         ItemIds.Egg or ItemIds.FertileEgg => (120, 24, 0.5),
         ItemIds.Bread => (192, 36, 1),
-        ItemIds.Loaf => (240, 48, 1), // Koch-Plan, Schritt 2 (vorläufig): ein Laib hält länger als seine Scheiben
+        ItemIds.Loaf => (192, 36, 1), // ein Laib hält länger als seine Scheiben
         ItemIds.BreadSlice => (96, 24, 1),
         ItemIds.Sandwich or ItemIds.OpenBread => (48, 24, 1), // Schritt 3 (vorläufig): belegt hält Brot kürzer
         ItemIds.RawPie or ItemIds.RawCake => (24, 12, 1),     // Schritt 4 (vorläufig): roh bald backen
         ItemIds.Pie or ItemIds.Cake => (144, 48, 1),          // gebacken hält er am längsten ganz,
         ItemIds.PieSlice or ItemIds.CakeSlice => (72, 24, 1), // angeschnitten kürzer
         ItemIds.Quark => (96, 24, 0.5), // Koch-Plan, Schritt 1 (vorläufig)
-        ItemIds.Cheese => (1440, 192, 0.5),
+        ItemIds.Cheese => (4320, 192, 0.5),
+        ItemIds.BucketMilk => (96, 96, 0), // der Eimer bleibt (LeftWhenSpoiled)
         ItemIds.Tallow => (72, 48, 0.55),
+        ItemIds.CookedCattailRoot => (48, 18, 0.5), // roh hält sie sich
+        StuffItems.Porcino or StuffItems.FlyAgaric => (432, 72, 1),
         // Heilmittel (vorläufig, von Claude gesetzt): Was pflanzlich oder feucht ist, verdirbt; Verbände (Leinen, Honig, Wachs, Blech) und alles auf
         // Branntwein (Tinktur, Heiltrank, auch ihre Flüssigkeiten im Fass und im Eimer) halten sich. Wo ein Gefäß dazugehört (Becher, Schüssel,
         // Topf), bleibt es beim Verderben zurück (siehe LeftWhenSpoiled), darum dort 0 Verdorbenes.
@@ -231,7 +236,7 @@ public static class Farming
         // ohne Vorbild in Vintage Story (vorläufig)
         ItemIds.RoastedGrain => (720, 0, 0.25),
         ItemIds.CookedEgg => (96, 0, 0.5),
-        ItemIds.Dough => (72, 0, 1),
+        ItemIds.Dough => (48, 24, 1),
         _ when World.Larder.Keeps(id) is { } kept => kept, // Gepökeltes und Geräuchertes
         _ when IceCream.IsMix(id) => (24, 12, 0), // rohe Milch mit Obst; gefroren verdirbt nichts, das Eis schmilzt nur
         _ when Wrapping.Is(id) => (24, 0, 1), // nur dass es verdirbt; wie lange, sagt der Inhalt (ShelfLifeDays des Stapels)
@@ -258,7 +263,7 @@ public static class Farming
     public static bool Blends(ushort id) => Melting.Is(id) || IsPerishable(id);
 
     /// <summary>
-    /// Was von einem Stück bleibt, wenn es verdirbt, statt Verdorbenem: bei Mahlzeiten Kochtopf, Steintopf oder Schüssel, bei Saft der Becher, bei einem
+    /// Was von einem Stück bleibt, wenn es verdirbt, statt Verdorbenem: bei Mahlzeiten Kochtopf, Steintopf oder Schüssel, bei Saft der Becher, bei Milch der Eimer, bei einem
     /// Heilmittel sein Hinterlassenes (<see cref="HealInfo.Leftover"/>: Becher beim Tee, Schüssel bei der Salbe). 0 = es wird zu Verdorbenem.
     /// </summary>
     public static ushort LeftWhenSpoiled(ushort id) =>
@@ -266,6 +271,7 @@ public static class Farming
         : Cooking.IsCrockMeal(id) ? ItemIds.Crock
         : Cooking.IsBowlMeal(id) || IceCream.Is(id) ? ItemIds.Bowl
         : Drinks.ByCup(id) is not null ? ItemIds.Cup
+        : id == ItemIds.BucketMilk ? ItemIds.Bucket
         : Healing.Of(id)?.Leftover ?? (ushort)0;
 
     /// <summary>Was aus einem Stapel wird, dessen Frist um ist: das Hinterlassene (<see cref="LeftWhenSpoiled"/>), sonst Verdorbenes (<see cref="RotCount"/>).</summary>
@@ -274,10 +280,16 @@ public static class Farming
         LeftWhenSpoiled(s.Id) is var left and not 0 ? new ItemStack(left, Cooking.HoldsServings(s.Id) ? 1 : s.Count) : new ItemStack(ItemIds.Rot, RotCount(s.Id, s.Count));
 
     /// <summary>
-    /// Hat der Stapel schon seinen Verfallszeitpunkt? Bei Kochtopf und Steintopf mit Mahlzeit stecken in den drei unteren Bits die Portionen
-    /// (<see cref="Cooking.PackPot"/>); steht darüber nichts, ist er noch nicht gestempelt (so auch ein Topf mit Tee aus einem alten Spielstand).
+    /// Die unteren Bits von <see cref="ItemStack.Data"/>, in denen neben dem Verfallszeitpunkt noch etwas steht: bei Kochtopf und Steintopf mit Mahlzeit die
+    /// Portionen (<see cref="Cooking.PackPot"/>), beim Eimer Milch die Liter (<see cref="Barrels.LitersIn"/>).
     /// </summary>
-    public static bool IsStamped(ItemStack s) => (Cooking.HoldsServings(s.Id) ? s.Data & ~7 : s.Data) != 0;
+    public static int CountBits(ushort id) => Cooking.HoldsServings(id) ? 7 : id == ItemIds.BucketMilk ? Barrels.MilkLiterBits : 0;
+
+    /// <summary>
+    /// Hat der Stapel schon seinen Verfallszeitpunkt? Steht über den <see cref="CountBits"/> nichts, ist er noch nicht gestempelt (so auch ein Topf mit Tee
+    /// oder ein Eimer Milch aus einem alten Spielstand).
+    /// </summary>
+    public static bool IsStamped(ItemStack s) => (s.Data & ~CountBits(s.Id)) != 0;
 
     /// <summary>Wie viel Verdorbenes aus so vielen Stück wird (mindestens eins).</summary>
     public static int RotCount(ushort id, int count) => System.Math.Max(1, (int)System.Math.Round(count * Perish(id).Rot));

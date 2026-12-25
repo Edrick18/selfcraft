@@ -269,7 +269,7 @@ public static class ShapesTests
         (grid[0], grid[3], grid[4]) = (new(BlockIds.Planks, 1), new(BlockIds.BirchPlanks, 1), new(BlockIds.Planks, 1));
         Assert.True(Recipes.Match(grid) is not { } mixed || !Shapes.Is(mixed.Output.Id), "gemischte Hölzer geben keine Treppe");
         System.Array.Fill(grid, ItemStack.Empty);
-        (grid[0], grid[1], grid[2]) = (new(BlockIds.Planks, 1), new(BlockIds.Planks, 1), new(BlockIds.Planks, 1));
+        (grid[0], grid[1], grid[2]) = (new(ItemIds.Board0, 1), new(ItemIds.Board0, 1), new(ItemIds.Board0, 1));
         Assert.Equal(BlockIds.Chute, Recipes.Match(grid)?.Output.Id ?? 0, "drei Bretter nebeneinander bleiben eine Rutsche");
         var inv = new Inventory();
         inv.Add(new ItemStack(BlockIds.BirchPlanks, 9));

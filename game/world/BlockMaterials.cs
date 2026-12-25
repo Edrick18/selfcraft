@@ -71,6 +71,8 @@ public static partial class BlockMaterials
         uniform float valley_haze = 0.08;       // Taldunst am Tag, der Morgennebel kommt dazu
         // Fernland: so weit (Blöcke) reicht die Sicht, im Regen weniger; 0 ohne Fernland, dann ist alles wie bisher
         uniform float far_sight = 0.0;
+        // Mit Fernland: so viel vom Dunst bleibt bis in mittlere Entfernung; zum Horizont hin wird er immer voll
+        uniform float air_share = 1.0;
         uniform float open_air = 0.0;           // steht die Kamera im Freien (1) oder unter Tage und unter Dächern (0)
         uniform float forest_haze = 0.0;        // Grafik-Plan, Teil 29: Dunst zwischen den Stämmen, wenn die Kamera im Wald steht
         // Sonne und Morgen-/Abendrot wie im Himmels-Shader: für den Glanz des Wassers und (Teil 21) warmen Dunst zur Sonne hin
@@ -290,6 +292,7 @@ public static partial class BlockMaterials
             // Der Dunst von eben ist nach tausend Blöcken gesättigt. Im Fernland nimmt er bis zum Horizont weiter zu, sonst stünden Berge in 1000 und
             // in 4000 Blöcken gleich klar da
             if (far_sight > 0.0) aerial = 1.0 - (1.0 - aerial) * exp(-max(dist - 250.0, 0.0) * exp(-height / 300.0) * outside / (far_sight * 0.6));
+            if (far_sight > 0.0) aerial *= mix(air_share, 1.0, smoothstep(0.35, 0.95, dist / far_sight));
             // Taldunst und Morgennebel unter mist_top, weich über 10 Blöcke
             float below = clamp((mist_top - world_pos.y) / 10.0, 0.0, 1.0);
             float mist = min(mist_amount + valley_haze, 0.85) * below * outside * (1.0 - exp(-dist / 55.0));
@@ -515,7 +518,7 @@ public static partial class BlockMaterials
             // Sonne: nur der Eckenschatten, die Richtung macht light(); nur wo der Himmel zu sehen ist
             float ao = clamp(col.r / face_shade(world_normal), 0.0, 1.0);
             ALBEDO = albedo * ao * smoothstep(0.45, 0.9, water_sky(col.g));
-            if (item_light.x < 0.0) EMISSION += albedo * mix(col.r, ao, 0.5) * water_glimmer(col.g);
+            EMISSION += albedo * mix(col.r, ao, 0.5) * water_glimmer(col.g); // auch für Gegenstände, die am Grund liegen
             // Lichtflecken: Die Wellen oben bündeln die Sonne auf dem Grund, in der Tiefe verlieren sie sich
             if (underwater > 0.5 && world_pos.y < water_top && world_normal.y > 0.1 && sun_share > 0.01) {
                 float net = caustics(world_pos.xz + world_pos.y * vec2(0.35, 0.2)) * exp((world_pos.y - water_top) / 7.0);
@@ -542,7 +545,7 @@ public static partial class BlockMaterials
         }
         """;
 
-    private static readonly string LiquidShader = "shader_type spatial;\nrender_mode unshaded, cull_disabled, blend_mix, depth_draw_opaque;\n" + Common + Ripples.Code + """
+    private static readonly string LiquidShader = "shader_type spatial;\nrender_mode unshaded, cull_disabled, blend_mix, depth_draw_opaque;\n" + Common + FadeUniform + Ripples.Code + """
         // Teil 3: Himmel für die Spiegelung (wie im Himmels-Shader), Sonne für den Glanz
         uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
         uniform vec3 zenith_color = vec3(0.32, 0.55, 0.86);
@@ -637,6 +640,7 @@ public static partial class BlockMaterials
         }
 
         void fragment() {
+        """ + "\n" + FadeCut + """
             float code = UV2.y;
             vec2 flow = vec2(0.0);
             if (code > 1.5 && code < 3.5) { float a = (code - 2.5) * 6.2831853; flow = vec2(cos(a), sin(a)); }
@@ -733,7 +737,15 @@ public static partial class BlockMaterials
 
             // Sonnenglanz (heller als Weiß, leuchtet)
             float sd = max(dot(r, sun_dir), 0.0);
-            float glint = (pow(sd, 900.0) * 9.0 + pow(sd, 90.0) * 0.35) * sun_glint * open_sky * (FRONT_FACING ? 1.0 : 0.0);
+            float spark = pow(sd, 900.0) * 9.0 + pow(sd, 90.0) * 0.35;
+            if (far_sight > 0.0 && top) {
+                // In der Ferne sind die Wellen geglättet, die Sonne stünde als runde Scheibe auf dem Meer. Dort zählt, wie viele der kleinen Wellen gerade
+                // so geneigt sind, dass sie die Sonne zeigen: Das gibt die lange, schmale Bahn auf sie zu
+                vec3 tilt = normalize(v + sun_dir);
+                float slope = dot(tilt.xz, tilt.xz) / max(tilt.y * tilt.y, 1e-4);
+                spark = mix(spark, exp(-slope / 0.0025) * 1.5 + exp(-slope / 0.014) * 0.8, smoothstep(28.0, 60.0, length(VERTEX)));
+            }
+            float glint = spark * sun_glint * open_sky * (FRONT_FACING ? 1.0 : 0.0);
             result += sun_color * glint;
             alpha = max(alpha, min(glint, 1.0));
             if (top && FRONT_FACING) {
@@ -851,23 +863,23 @@ public static partial class BlockMaterials
     private static ShaderMaterial[]? _lit;
 
     /// <summary>Alles, was Himmel, Dunst und Fackeln beleuchten: Blöcke, Wasser, Tiere, Glas, Boote, Schaum und Fische unter der Fläche.</summary>
-    private static ShaderMaterial[] Lit => _lit ??= [Opaque, Firm, Far, BothSides, Liquid, Animals, Glass, Boat, Foam, FishVeil, TackleVeil, SmokeVeil, SmallLife, Specks, Shoal, ShoalVeil];
+    private static ShaderMaterial[] Lit => _lit ??= [Opaque, Firm, Far, FarFading, BothSides, Liquid, LiquidFading, Animals, Glass, Boat, Foam, FishVeil, TackleVeil, SmokeVeil, SmallLife, Specks, Shoal, ShoalVeil];
 
     private static ShaderMaterial[]? _mirrors, _swaying, _blocks, _sunlit, _rained;
 
     /// <summary>Spiegelt den Himmel.</summary>
-    private static ShaderMaterial[] Mirrors => _mirrors ??= [Liquid, Glass];
+    private static ShaderMaterial[] Mirrors => _mirrors ??= [Liquid, LiquidFading, Glass];
 
     /// <summary>Schwankt im Wind.</summary>
     private static ShaderMaterial[] Swaying => _swaying ??= [Opaque, BothSides];
 
-    private static ShaderMaterial[] Blocks => _blocks ??= [Opaque, BothSides, Firm, Far];
+    private static ShaderMaterial[] Blocks => _blocks ??= [Opaque, BothSides, Firm, Far, FarFading];
 
     /// <summary>Bekommt Sonne mit Schatten.</summary>
-    private static ShaderMaterial[] Sunlit => _sunlit ??= [Opaque, BothSides, Firm, Far, Animals, Boat, SmokeVeil];
+    private static ShaderMaterial[] Sunlit => _sunlit ??= [Opaque, BothSides, Firm, Far, FarFading, Animals, Boat, SmokeVeil];
 
     /// <summary>Wird im Regen nass.</summary>
-    private static ShaderMaterial[] Rained => _rained ??= [Opaque, BothSides, Firm, Far, Animals, Boat];
+    private static ShaderMaterial[] Rained => _rained ??= [Opaque, BothSides, Firm, Far, FarFading, Animals, Boat];
 
     /// <summary>Was zuletzt gesetzt wurde: Derselbe Wert noch einmal kostet dann nichts. Je Name immer dieselben Stoffe.</summary>
     private static class Last<T> where T : struct, System.IEquatable<T>
@@ -909,8 +921,13 @@ public static partial class BlockMaterials
         SetAll("mist_color", new Vector3(mistColor.R, mistColor.G, mistColor.B));
     }
 
-    /// <summary>So weit (Blöcke) reicht die Sicht mit Fernland gerade, bei Regen und Schnee weniger; 0 ohne Fernland.</summary>
-    public static void SetFarSight(float sight) => SetAll("far_sight", sight);
+    /// <param name="sight">So weit (Blöcke) reicht die Sicht mit Fernland gerade, bei Regen und Schnee weniger; 0 ohne Fernland.</param>
+    /// <param name="air">So viel vom Dunst davor bleibt (1: alles).</param>
+    public static void SetFarSight(float sight, float air)
+    {
+        SetAll("far_sight", sight);
+        SetAll("air_share", air);
+    }
 
     /// <summary>Wie frei die Kamera steht (0 unter Tage oder im Haus, 1 im Freien, auch unter Bäumen): so weit liegt Dunst vor fernen dunklen Stellen.</summary>
     public static void SetOpenAir(float amount)

@@ -38,9 +38,9 @@ public partial class Probe
 
         // Herstellen: Holzrundschild aus Brettern, Stock und Fell
         ushort round = Shields.Of(null, ShieldSize.Round);
-        server.SetSlotForTest("Probe", 2, new ItemStack(BlockIds.Planks, 5));
+        server.SetSlotForTest("Probe", 2, new ItemStack(ItemIds.Board0, 5));
         server.SetSlotForTest("Probe", 3, new ItemStack(ItemIds.Stick, 1));
-        server.SetSlotForTest("Probe", 4, new ItemStack(ItemIds.Hide, 1));
+        server.SetSlotForTest("Probe", 4, new ItemStack(ItemIds.Hide, 2));
         await Until(() => s.Client.Inventory[4].Id == ItemIds.Hide, 3, "Zutaten für den Schild");
         s.SetInventoryOpen(true);
         s.Client.FillRecipe(ItemCatalog.RecipesFor(round).First().Id);

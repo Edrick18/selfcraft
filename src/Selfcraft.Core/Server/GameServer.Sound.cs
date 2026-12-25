@@ -25,9 +25,9 @@ public sealed partial class GameServer
             if ((p.Position - at).Length <= range) p.Conn.Send(msg);
     }
 
-    /// <summary>Ein gesetzter Block: ein schwerer, tiefer Schritt auf seinem Material.</summary>
+    /// <summary>Ein gesetzter Block.</summary>
     private void EmitPlaced(BlockPos pos, ushort id) =>
-        EmitSound(Sounds.Step(Sounds.Ground(id)), pos.Center, Sounds.PlaceGain, Sounds.PlacePitch);
+        EmitSound(Sounds.Placed(id), pos.Center);
 
     /// <summary>Ein Gegenstand wird irgendwo hingelegt, eingesteckt oder aufgenommen: Er klingt nach seinem Stoff, für die in der Nähe.</summary>
     private void EmitPut(ushort item, Vec3d at, bool taken = false) => EmitSound(HandlingNoise.Of(item), at, 1.8f, taken ? 1.08f : 0.94f);

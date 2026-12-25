@@ -87,6 +87,58 @@ public static class ClayLossTests
         finally { Directory.Delete(dir, true); }
     }
 
+    /// <summary>Angefangene Pfeilspitze von früher, als ein Stein nur eine große Form gab: Was der neuen Vorlage fehlt, ist nach dem Laden wieder da.</summary>
+    [Test]
+    public static void AnOldArrowheadCanStillBeFinished()
+    {
+        string dir = MechanicsTests.TempDir();
+        try
+        {
+            using (var server = new GameServer(MechanicsTests.Options(dir))) server.Start();
+            var form = Workpieces.Making(ItemIds.FlintArrowhead).Single();
+            var old = new Workpiece { Kind = WorkKind.Knapping };
+            old.Begin(form);
+            for (int i = 0; i < 256; i++) old.Cells[i] = Workpieces.ArrowheadCell(i % 16, i / 16) || i / 16 == 7;
+            Assert.True(Enumerable.Range(0, 256).Any(i => form.Cells[i] && !old.Cells[i]), "der alten Form fehlt etwas");
+            var storage = new WorldStorage(dir);
+            storage.SaveWorkpieces(new SavedWorkpieces { Pieces = [new() { X = 3, Y = 80, Z = 3, Kind = (int)old.Kind, Recipe = form.Id, Cells = old.Pack(), ClayVoxels = 0 }] });
+            using (var server = new GameServer(MechanicsTests.Options(dir)))
+            {
+                server.Start();
+                var w = server.WorkpieceAt(new BlockPos(3, 80, 3))!;
+                Assert.True(Enumerable.Range(0, 256).All(i => w.Cells[i] == (old.Cells[i] || form.Cells[i])), "ergänzt, sonst unverändert");
+                var result = WorkResult.Nothing;
+                while (AutoWork.NextChip(w) is var (x, y)) result = w.Apply(add: false, x, y, 0, 1);
+                Assert.Equal(WorkResult.Done, result, "und wird fertig");
+            }
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    /// <summary>Angefangene Schüssel von früher, als die Vorlage drei Schichten hatte: Der Ton der weggefallenen Schicht liegt wieder bereit.</summary>
+    [Test]
+    public static void AnOldBowlKeepsTheClayOfTheLayerThatIsGone()
+    {
+        string dir = MechanicsTests.TempDir();
+        try
+        {
+            using (var server = new GameServer(MechanicsTests.Options(dir))) server.Start();
+            var form = Workpieces.Making(ItemIds.RawBowl).Single();
+            const int area = Workpieces.Size * Workpieces.Size;
+            var cells = new byte[area * (form.Layers + 1) / 8];
+            for (int i = 0; i < 40; i++) cells[(area * form.Layers + i) >> 3] |= (byte)(1 << (i & 7)); // 40 Würfel in der alten obersten Schicht
+            cells[0] = 0b111; // drei Würfel ganz unten
+            new WorldStorage(dir).SaveWorkpieces(new SavedWorkpieces { Pieces = [new() { X = 3, Y = 80, Z = 3, Kind = (int)WorkKind.Clay, Recipe = form.Id, Cells = cells, ClayVoxels = 5 }] });
+            using (var server = new GameServer(MechanicsTests.Options(dir)))
+            {
+                server.Start();
+                var w = server.WorkpieceAt(new BlockPos(3, 80, 3))!;
+                Assert.True(w.Layers == form.Layers && w.FilledCount == 3 && w.ClayVoxels == 45, $"{w.Layers} Schichten, {w.FilledCount} Würfel, {w.ClayVoxels} bereit");
+            }
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     private static void Form(int balls, Action<GameServer, GameClient, BlockPos, Action> test)
     {
         string dir = MechanicsTests.TempDir();

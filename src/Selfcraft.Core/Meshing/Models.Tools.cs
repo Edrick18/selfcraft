@@ -60,6 +60,7 @@ public static partial class Models
         }
         if (HammerBody(itemId, tempered) is { } geologist) return geologist; // Geologenhammer (Models.Prospect.Hammer.cs)
         if (RammerBody(itemId) is { } rammer) return rammer; // Holzstampfer (Models.Earthen.cs)
+        if (SawBody(itemId, tempered) is { } saw) return saw; // Handsäge (Models.Boards.cs)
         if (!ItemRegistry.Exists(itemId) || ItemRegistry.Tool(itemId) is not { } tool) return null;
         string key = ItemRegistry.Get(itemId).Key;
         int grip = key.EndsWith("_bone") ? BlockRegistry.TileToolBone : BlockRegistry.TileToolWood;

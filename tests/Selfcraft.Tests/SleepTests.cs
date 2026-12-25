@@ -141,7 +141,7 @@ public static class SleepTests
     {
         (ushort Out, int[] Amounts)[] wanted =
         [
-            (BlockIds.StrawBag, [6, 2]), (BlockIds.FurBag, [3, 2]), (BlockIds.DownBag, [8, 3, 1]), (BlockIds.StrawBed, [4, 4]), (BlockIds.FeatherBed, [6, 8, 3]),
+            (BlockIds.StrawBag, [6, 2]), (BlockIds.FurBag, [6, 2]), (BlockIds.DownBag, [8, 3, 2]), (BlockIds.StrawBed, [8, 8, 8, 2, 2, 2]), (BlockIds.FeatherBed, [6, 8, 3]),
         ];
         foreach (var (output, amounts) in wanted)
         {

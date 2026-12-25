@@ -40,6 +40,9 @@ public partial class PlayerController : Node3D
     private double _breakProgress;
     private double _placeTimer;
     private double _eatProgress;
+
+    /// <summary>Gehört die gehaltene rechte Taste einer Arbeit in der Welt? Dann wird nichts gegessen.</summary>
+    private readonly HeldPress _press = new();
     private double _drunk, _swayTime;
     private double _attackTimer;
 
@@ -70,9 +73,10 @@ public partial class PlayerController : Node3D
     private double _stride = Sounds.Stride * 0.6, _fallSpeed, _digTimer;
     private bool _wasOnGround = true, _wasInWater;
     private double _climbed;
+    private bool _left;
 
     /// <summary>Schritte nach dem Weg, den man geht, dazu Aufkommen nach einem Sprung und Eintauchen ins Wasser.</summary>
-    private void Footsteps(Vec3d before, bool sneak)
+    private void Footsteps(Vec3d before, bool sneak, bool run)
     {
         if (Audio is not { } audio) return;
         var now = _body.Position;
@@ -90,15 +94,17 @@ public partial class PlayerController : Node3D
                 audio.PlayOwn(Sounds.Rung(rung), 0.6f, 1.15f);
             }
         }
-        if (inWater && !_wasInWater && _fallSpeed < -5) audio.PlayOwn(Sound.Splash);
-        else if (onGround && !_wasOnGround && !inWater && _fallSpeed < -6) Step(audio, (float)Math.Min(2.2, -_fallSpeed / 6), 0.85f);
+        if (inWater && !_wasInWater && NatureNoise.Plunge(-_fallSpeed) is { Gain: > 0 } plunge) audio.PlayOwn(Sound.Splash, plunge.Gain, plunge.Pitch);
+        else if (onGround && !_wasOnGround && !inWater && _fallSpeed < -6) Step(audio, (float)Math.Min(2.2, -_fallSpeed / 6), 0.85f, 0, 0);
         if (onGround || inWater)
         {
             _stride += moved;
-            if (_stride >= Sounds.Stride)
+            if (_stride >= (run ? Sounds.RunStride : Sounds.Stride))
             {
                 _stride = 0;
-                Step(audio, sneak ? 0.35f : 1, 1);
+                _left = !_left;
+                var (gain, pitch, dull) = Sounds.Footfall(sneak, run, _left);
+                Step(audio, gain, pitch, dull, _left ? -FootApart : FootApart);
             }
             else if (moved < 0.001) _stride = Sounds.Stride * 0.6; // nach dem Stehen kommt der erste Schritt bald
         }
@@ -107,7 +113,11 @@ public partial class PlayerController : Node3D
         _wasInWater = inWater;
     }
 
-    private void Step(SoundPlayer audio, float gain, float pitch)
+    /// <summary>So weit neben der Mitte klingt ein Fuß (Blöcke).</summary>
+    private const double FootApart = 0.35;
+
+    /// <summary>Beide Füße (<paramref name="side"/> 0) oder einer, links kleiner als 0.</summary>
+    private void Step(SoundPlayer audio, float gain, float pitch, float dull, double side)
     {
         var (ground, rustle) = Sounds.Underfoot(_client.World, _body.Position);
         if (ground == SoundGround.Water && !_body.OnGround) // kein Grund unter den Füßen: ein Schwimmzug
@@ -115,8 +125,10 @@ public partial class PlayerController : Node3D
             audio.PlayOwn(Sound.SwimStroke, gain, pitch);
             return;
         }
-        audio.PlayOwn(Sounds.Step(ground), gain, pitch);
-        if (rustle) audio.PlayOwn(Sound.StepLeaves, gain * 0.6f, pitch);
+        var foot = _body.Position + new Vec3d(Math.Cos(_body.Yaw) * side, 0, -Math.Sin(_body.Yaw) * side);
+        audio.PlayStep(Sounds.Step(ground), foot, gain, pitch, dull);
+        if (rustle) audio.PlayStep(Sound.StepLeaves, foot, gain * 0.6f, pitch, dull);
+        if (Sounds.ArmorStep(ArmorRules.Parts(_client.Armor, _client.Builds)) is { Sound: not Sound.None } armor) audio.PlayStep(armor.Sound, foot, gain * armor.Gain, pitch, dull);
     }
     public PlayerBody Body => _body;
     public RayHit? Target { get; private set; }
@@ -149,7 +161,7 @@ public partial class PlayerController : Node3D
 
     // Werkstück am Boden: welcher Würfel anvisiert ist, Pinsel beim Formen, Wiederholen beim Halten der Taste
     private double _workTimer;
-    private const double WorkRepeat = 0.16;
+    private const double WorkRepeat = 0.16, KnapRepeat = 0.22;
 
     /// <summary>Anvisierter Würfel eines Werkstücks am Boden (mit gewählter Vorlage), sonst null.</summary>
     public WorkHit? WorkTarget { get; private set; }
@@ -315,13 +327,14 @@ public partial class PlayerController : Node3D
             int sel = _client.Inventory.Selected;
             if (mb.ButtonIndex == MouseButton.WheelDown) _client.SelectSlot(sel >= Inventory.HotbarSize ? 0 : (sel + 1) % Inventory.HotbarSize); // von einem Taschenplatz zurück in die Leiste
             else if (mb.ButtonIndex == MouseButton.WheelUp) _client.SelectSlot(sel >= Inventory.HotbarSize ? Inventory.HotbarSize - 1 : (sel + Inventory.HotbarSize - 1) % Inventory.HotbarSize);
-            else if (mb.ButtonIndex == MouseButton.Right) { _placeTimer = PlaceRepeat * 1.5; _railRun = 0; RightClick(); }
+            else if (mb.ButtonIndex == MouseButton.Right) { _placeTimer = PlaceRepeat * 1.5; _railRun = 0; _press.Release(); RightClick(); }
             else if (mb.ButtonIndex == MouseButton.Left)
             {
                 if (HaulLine() || PullTrigger() || AimingAtBench(out _)) { } // Schuss und Arbeit an der Waffenbank: PlayerController.Guns.cs
                 else if (AimingAtWork(out _) && !Input.IsPhysicalKeyPressed(Key.Shift))
                 {
-                    _workTimer = KnapsAlone(out _, out _) ? AutoWork.KnapSeconds : WorkRepeat * 1.6;
+                    _workTimer = KnapsAlone(out _, out _) ? AutoWork.KnapSeconds : AimingAtKnapping(out _, out _) ? KnapRepeat : WorkRepeat * 1.6;
+                    _aloneHeld |= AimingAtKnapping(out _, out _); // ist das Stück fertig, gräbt die gehaltene Taste nicht den Boden auf
                     WorkClick(right: false);
                 }
                 else if (AimingAtChisel(out _))
@@ -384,7 +397,7 @@ public partial class PlayerController : Node3D
         if (!aboard) KeepOffWagons(input); // PlayerController.Wagon.cs
 
         _renderer.FollowPlayer(_body.Position);
-        if (!aboard) Footsteps(before, input.Sneak);
+        if (!aboard) Footsteps(before, input.Sneak, input.Sprint && !input.Sneak);
         UpdateTarget();
         if (_attackTimer > 0) _attackTimer -= delta;
         if (active) HandleBlockActions(delta);
@@ -679,7 +692,10 @@ public partial class PlayerController : Node3D
     public float? SwingAtForTest { get; set; }
 
     /// <summary>Einmal ausholen (Schlag, Klick am Werkstück).</summary>
-    public void SwingHand() => _cycle = 0.001;
+    public void SwingHand() => (_cycle, _swingPace, _workStyle) = (0.001, 1, null);
+
+    /// <summary>So viel schneller als sonst läuft der Schlag, der gerade begonnen hat (gutes Werkzeug am Stamm, PlayerController.GroundWork.cs).</summary>
+    private double _swingPace = 1;
 
     /// <summary>Grafik-Plan, Teil 26: Lichtstärke dessen, was in Haupt- oder Nebenhand liegt (Fackel 14, Öllampe 11) oder an der Stirn leuchtet, sonst 0.</summary>
     public int HandLightLevel() => Math.Max(Math.Max(HeadLevel, GunLampLevel), Math.Max(LightOf(_client.Inventory.SelectedStack.Id), LightOf(_client.OffHand.Id)));
@@ -705,7 +721,6 @@ public partial class PlayerController : Node3D
         if (id != _heldId)
         {
             _heldId = id;
-            _heldLook = look;
             _equip = 1; // Teil 8: der Arm taucht kurz ab und kommt mit dem neuen Ding wieder
             _held.Visible = id != 0 && ItemRegistry.Exists(id);
             if (_held.Visible)
@@ -757,10 +772,12 @@ public partial class PlayerController : Node3D
         }
 
         // Ausholen: beim Abbauen und Schmieden fortlaufend, beim Schlagen einmal
-        bool working = _breaking is not null || BenchWorking || Input.IsMouseButtonPressed(MouseButton.Left) && AimingAtWork(out _) && ControlsActive;
+        bool working = _breaking is not null || BenchWorking || PressingOn || Input.IsMouseButtonPressed(MouseButton.Left) && AimingAtWork(out _) && ControlsActive;
         // Jedes Werkzeug hat seine Art und sein Tempo; beim Arbeiten folgt Schlag auf Schlag
         var style = Motion.StyleFor(ItemRegistry.Exists(id) ? ItemRegistry.Tool(id) : null);
-        if (working || _cycle > 0) _cycle = Motion.Advance(style, _cycle, delta / Motion.Duration(style), working);
+        if (Workpieces.IsHammerstone(id) && AimingAtKnapping(out _, out _)) style = SwingStyle.Knap;
+        if (_cycle > 0 && _workStyle is { } work) style = work; // Schaben, Brot schneiden (PlayerController.GroundWork.cs)
+        if (working || _cycle > 0) _cycle = Motion.Advance(style, _cycle, delta * _swingPace / Motion.Duration(style), working);
         float at = SwingAtForTest ?? (float)_cycle;
         float swing = (float)Math.Sin(at * Math.PI);
         HeldSwing = swing;
@@ -817,6 +834,7 @@ public partial class PlayerController : Node3D
         bool hot = HoldsHot(); // PlayerController.Quench.cs
         Target = VoxelRaycast.Cast(_client.World, _body.Eye, _body.LookDirection, Reach,
             id => VoxelRaycast.IsSelectable(id) || floes && IceFloes.Is(id) || hot && BlockRegistry.IsLiquid(id));
+        Target = KeepOnLog(Target); // PlayerController.GroundWork.cs
         TargetCreature = null;
         // lange Waffen (Speer, Langschwert) reichen weiter, wie der Server es rechnet
         if (_client.PickCreature(_body.Eye, _body.LookDirection, AttackReach + (ItemRegistry.Tool(_client.Inventory.SelectedStack.Id)?.ExtraReach ?? 0)) is { } c)
@@ -880,7 +898,7 @@ public partial class PlayerController : Node3D
             if (right) _client.UseBlock(pos);
             return;
         }
-        if (Workpieces.IsKnapping(w.Kind) && KnapAuto)
+        if (KnapsAlone(out _, out _))
         {
             if (right) return;
             _client.WorkAction(pos, WorkActionKind.Auto);
@@ -958,6 +976,22 @@ public partial class PlayerController : Node3D
         return true;
     }
 
+    /// <summary>So lange (Sekunden) rauscht nach einem Schlag kein zweiter.</summary>
+    private const double SwishGap = 0.35;
+
+    private ulong _swished;
+
+    /// <summary>Der Schlag durch die Luft: nach einem Wesen oder ins Leere. Wer auf einen Block, einen Karren oder ein Boot zeigt, holt nicht aus.</summary>
+    private void Swish()
+    {
+        if (TargetCreature is { } id ? _attackTimer > 0 || !_client.Entities.TryGetValue(id, out var e) || Selfcraft.Core.Entities.Creatures.TryGet(e.Kind) is null : Target is not null) return;
+        ulong now = Time.GetTicksMsec();
+        if (now - _swished < SwishGap * 1000) return;
+        _swished = now;
+        var (sound, gain, pitch) = Sounds.Swung(_client.Inventory.SelectedStack);
+        Audio?.PlayOwn(sound, gain, pitch);
+    }
+
     private void TryAttack()
     {
         SwingHand(); // Teil 7
@@ -968,6 +1002,7 @@ public partial class PlayerController : Node3D
             StrikeAnvil();
             return;
         }
+        Swish();
         if (TargetCreature is not { } id || _attackTimer > 0) return;
         // etwas länger als die Pause beim Server, damit kein Schlag verfällt
         _attackTimer = System.Math.Max(AttackCooldown, ToolForms.AttackSeconds(ItemRegistry.Tool(_client.Inventory.SelectedStack)) + 0.1);
@@ -993,7 +1028,11 @@ public partial class PlayerController : Node3D
     private void RightClick()
     {
         var held = _client.Inventory.SelectedStack;
+        if (_working) return; // mitten in der Arbeit an einem Stamm: erst loslassen, dann öffnet, setzt und bedient die Taste wieder etwas
         if (RodTakesClick()) return; // Angel: auswerfen, einholen, anschlagen (HandleAngling)
+        // Jeder Ausgang hier heißt, dass der Klick in der Welt etwas tut: Bis zum Loslassen wird dann nichts gegessen. Am Ende wird die Taste wieder frei.
+        bool free = !_press.Taken;
+        _press.Take();
         // Karren: öffnen, mit Umschalt anspannen oder abspannen; Boot: bauen, einsteigen, mit Umschalt der Laderaum
         if (TargetCreature is { } kid && _client.Entities.TryGetValue(kid, out var cart) && cart.Kind is Selfcraft.Core.Entities.EntityKind.Cart or Selfcraft.Core.Entities.EntityKind.Boat)
         {
@@ -1027,6 +1066,7 @@ public partial class PlayerController : Node3D
         {
             // Vintage-Treue 8, Teil 2: mit leerem Eimer wird gemolken (Halten, HandleButcher)
             if (CanStartMilk(creature)) { _placeTimer = 1e9; return; }
+            if (free) _press.Release(); // nur angesehen: Neben einem Tier darf man essen und sich verbinden
             UseAnimal(creature); // PlayerController.Plow.cs
             return;
         }
@@ -1076,6 +1116,7 @@ public partial class PlayerController : Node3D
             if (QuenchClick(id, hit.Block)) return; // PlayerController.Quench.cs
             if (HammerClick(held.Id, hit, id)) return; // Geologenhammer (PlayerController.Prospect.cs)
             if (RamClick(held.Id, hit.Block)) return; // Holzstampfer (PlayerController.Earthen.cs)
+            if (_working = AimingAtJob(out _)) return; // Stamm zerlegen, am Boden Liegendes bearbeiten: Schlag auf Schlag, solange die Taste gehalten wird (PlayerController.GroundWork.cs)
             if (Blazes.Douses(held.Id) && Blazes.Near(_client.World, hit.Block)) // Eimer Wasser ins Feuer
             {
                 _client.UseBlock(hit.Block);
@@ -1098,7 +1139,7 @@ public partial class PlayerController : Node3D
                 return;
             }
             // Feuerstein klopfen, Ton formen: Werkstück oben auf festen Boden legen; leere Waschpfanne in Sand oder Kies tauchen
-            if (Workpieces.KindFor(held.Id) != WorkKind.None && Workpieces.IsWorkSurface(id) && hit.NormalY == 1
+            if (Workpieces.KindFor(held.Id) != WorkKind.None && Workpieces.IsWorkSurface(id) && hit.NormalY == 1 && !(Input.IsPhysicalKeyPressed(Key.Shift) && Input.IsPhysicalKeyPressed(Key.Ctrl)) // damit ein Haufen
                 || held.Id == ItemIds.WashPan && Panning.FilledWith(id) != 0)
             {
                 _client.UseBlock(hit.Block);
@@ -1142,9 +1183,9 @@ public partial class PlayerController : Node3D
                 return;
             }
             // Vintage Story: mit Umschalt abstellen (Töpferware), Feuerstelle (Trockengras) und Feuerholzstapel beginnen, nachlegen, Brenngrube aufbauen
-            if (Input.IsPhysicalKeyPressed(Key.Shift) && SneakUse(id, held.Id, hit.NormalY == 1))
+            if (Input.IsPhysicalKeyPressed(Key.Shift) && SneakUse(id, held.Id, FaceOf(hit)))
             {
-                _client.UseBlock(hit.Block, sneak: true, AimSpot(hit, id));
+                _client.UseBlock(hit.Block, sneak: true, AimSpot(hit, id), many: Input.IsPhysicalKeyPressed(Key.Ctrl), FaceOf(hit));
                 _placeTimer = 0.25;
                 return;
             }
@@ -1193,11 +1234,12 @@ public partial class PlayerController : Node3D
             }
             if (id is BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe || (BlockRegistry.Get(id).Interactable && !Input.IsPhysicalKeyPressed(Key.Shift)))
             {
-                _client.UseBlock(hit.Block, spot: AimSpot(hit, id));
+                _client.UseBlock(hit.Block, spot: AimSpot(hit, id), many: Input.IsPhysicalKeyPressed(Key.Ctrl), face: FaceOf(hit));
                 _placeTimer = GroundPiles.Is(id) ? 0.25 : 1e9; // nicht wiederholen, solange die Taste gehalten wird; von einem Haufen nimmt man weiter
                 return;
             }
         }
+        if (free) _press.Release();
         // Handterminal: das Lager per Funk (der Server prüft Ladung und Reichweite)
         if (held.Id == ItemIds.HandTerminal)
         {
@@ -1220,14 +1262,18 @@ public partial class PlayerController : Node3D
         ? Hives.Aim(hit.Block, block, _body.Eye, _body.LookDirection, hit.Distance) // welches Rähmchen, welche Wabe
         : Shelves.Aim(hit.Block, block, _body.Eye, _body.LookDirection, hit.Distance);
 
-    /// <summary>Geht Umschalt + Rechtsklick mit diesem Gegenstand an diesen Block an den Server (statt einen Block zu setzen)?</summary>
-    private static bool SneakUse(ushort block, ushort held, bool top)
+    /// <summary>Nummer der getroffenen Seite, wie in <c>PowerNet.Dirs</c>: 0 +X, 1 −X, 2 +Y, 3 −Y, 4 +Z, 5 −Z.</summary>
+    private static byte FaceOf(in RayHit hit) => hit switch { { NormalX: > 0 } => 0, { NormalX: < 0 } => 1, { NormalY: > 0 } => 2, { NormalY: < 0 } => 3, { NormalZ: > 0 } => 4, { NormalZ: < 0 } => 5, _ => Core.Net.UseBlockMsg.NoFace };
+
+    /// <summary>Geht Umschalt + Rechtsklick mit diesem Gegenstand an diese Seite des Blocks an den Server (statt einen Block zu setzen)?</summary>
+    private static bool SneakUse(ushort block, ushort held, byte face)
     {
+        bool top = face == 2;
         if (SneakBag(block, held, top) is { } bag) return bag; // Tasche hinstellen oder aufnehmen
-        if (held == ItemIds.OakSeed) return top && Soil.CanPlant(block); // Eichensamen in den Boden stecken
+        if (TreeSeeds.IsSeed(held)) return top && Soil.CanPlant(block); // Baumsamen in den Boden stecken
         var kind = ContainerRules.KindOf(block);
         if (kind is ContainerKind.Campfire or ContainerKind.GroundStorage or ContainerKind.PitKiln or ContainerKind.FirewoodPile or ContainerKind.Stove)
-            return (held != 0 || GroundPiles.Is(block)) && !Built.Is(held) // Bauteile baut man daneben, den Schornstein gleich auf den Herd
+            return (held != 0 || GroundPiles.IsPlace(block)) && !Built.Is(held) // Bauteile baut man daneben, den Schornstein gleich auf den Herd
                 && !(kind is ContainerKind.Campfire or ContainerKind.Stove && BlockRegistry.IsOpaque(held) && FireRules.FuelSeconds(held) == 0 && FireRules.Cooked(held) == 0); // ebenso, was darin weder brennt noch gart
         if (kind == ContainerKind.Oven) return held == ItemIds.Firewood || Baking.Bakes(held); // Holz nachlegen, Teig oder Pastete einschieben
         if (kind == ContainerKind.SmokeRack) return held == 0 || Larder.JobFor(held) is not null; // alles Fertige abnehmen, so viele aufhängen, wie passen
@@ -1238,7 +1284,8 @@ public partial class PlayerController : Node3D
         if (kind is ContainerKind.MagazineHive or ContainerKind.Extractor) return held == 0; // das obere Magazin abnehmen, ein Rähmchen aus der Schleuder
         if (IceVessels.Of(kind) is not null) return Melting.Is(held) || held == 0 && kind == ContainerKind.Barrel; // Eis und Schnee hinein, so viele, wie passen; die leere Hand öffnet das Fenster des Fasses
         if (IceVessels.IsBucket(held)) return top && IceVessels.CanStandOn(block); // Eimer hinstellen
-        if (Furniture.IsTable(block)) return held != 0 && top && GroundPiles.Layout(held).Spots > 0 && GroundPiles.PileSize(held) == 0; // auf dem Tisch abstellen
+        if (Furniture.IsTable(block)) return held != 0 && top && GroundPiles.Layout(held).Spots > 0; // auf dem Tisch abstellen
+        if (face is 0 or 1 or 4 or 5 && GroundPiles.IsLong(held)) return (BlockRegistry.IsOpaque(block) || Shapes.FaceFull(block, face)) && !BlockRegistry.Get(block).Interactable; // an die Wand lehnen
         if (held == 0 || !top || !BlockRegistry.IsOpaque(block) && !Shapes.FaceFull(block, 2) || BlockRegistry.Get(block).Interactable) return false;
         return held is ItemIds.DryGrass or ItemIds.Firewood || GroundPiles.Layout(held).Spots > 0;
     }
@@ -1471,14 +1518,16 @@ public partial class PlayerController : Node3D
         HandleIgnite(delta);
         HandleBoiler(delta); // PlayerController.Boat.cs
         HandleGrind(delta);
+        HandleWork(delta); // Stamm zerlegen (PlayerController.GroundWork.cs)
         HandleDrill(delta); // PlayerController.CoreDrill.cs
 
-        // Essen: rechte Taste mit Essen in der Hand halten. Verband, Umschlag und Salbe gehen auch an einen anderen Spieler (PlayerController.HealOthers.cs).
+        // Essen: rechte Taste mit Essen in der Hand halten, außer der Druck gehört einer Arbeit in der Welt (HeldPress). Verband, Umschlag und Salbe gehen auch an einen anderen Spieler (PlayerController.HealOthers.cs).
         UpdateTreatTarget();
+        if (!Input.IsMouseButtonPressed(MouseButton.Right)) _press.Release();
+        else if (_working) _press.Take();
+        ushort facing = Target is { } h ? _client.World.GetBlock(h.Block) : BlockIds.Air;
         if (Input.IsMouseButtonPressed(MouseButton.Right) && DrillingAt is null && (HoldingFood || TreatTarget >= 0)
-            && !(Target is { } h && (_client.World.GetBlock(h.Block) is BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe
-                                     || ContainerRules.KindOf(_client.World.GetBlock(h.Block)) is ContainerKind.BreadBoard or ContainerKind.FruitPress or ContainerKind.Still or ContainerKind.Stove or ContainerKind.SmokeRack or ContainerKind.DryRack or ContainerKind.FlowerPot or ContainerKind.Planter or ContainerKind.Shelf or ContainerKind.Showcase // belegen, nicht essen
-                                     || Soil.IsFarmland(_client.World.GetBlock(h.Block)) && Farming.PlantedBy(_client.Inventory.SelectedStack.Id) is not null)))
+            && _press.MayEat(_client.Inventory.SelectedStack.Id, facing, Target is { } f ? _client.Displays.GetValueOrDefault(f.Block) : null, TreatTarget >= 0))
         {
             _eatProgress += delta / (Healing.Of(_client.Inventory.SelectedStack.Id)?.UseSeconds ?? EatSeconds);
             if (_eatProgress >= 1)
@@ -1507,7 +1556,7 @@ public partial class PlayerController : Node3D
             _workTimer -= delta;
             if (_workTimer <= 0)
             {
-                _workTimer = KnapsAlone(out _, out _) ? AutoWork.KnapSeconds : WorkRepeat;
+                _workTimer = KnapsAlone(out _, out _) ? AutoWork.KnapSeconds : AimingAtKnapping(out _, out _) ? KnapRepeat : WorkRepeat;
                 WorkClick(right: false);
             }
         }
@@ -1542,7 +1591,8 @@ public partial class PlayerController : Node3D
                     _digTimer = bites ? 0.27 : BounceBeat;
                     var ground = Sounds.Ground(def.Id);
                     if (bites && ground == SoundGround.Snow && breakTool?.Kind == ToolKind.Shovel) Audio?.Play(Sound.SnowScoop, hit.Block.Center);
-                    else if (bites) Audio?.Play(Sounds.Step(ground), hit.Block.Center, 1.3f, 0.92f);
+                    else if (def.Material == BlockMaterial.None || BlockDrops.Suits(def, breakTool)) Audio?.Play(Sounds.Dig(ground), hit.Block.Center); // Glas und Wolle: dafür gibt es kein Werkzeug
+                    else if (bites) Audio?.Play(Sounds.Step(ground), hit.Block.Center, Sounds.KnockGain, 0.92f);
                     else Bounce(hit, def);
                     if (Sounds.Tool(_client.Inventory.SelectedStack) is var power and not Sound.None) Audio?.Play(power, hit.Block.Center); // Bohrhammer, Kettensäge
                 }
@@ -1594,8 +1644,8 @@ public partial class PlayerController : Node3D
         bool sneak = Input.IsPhysicalKeyPressed(Key.Shift);
         if (alone ? PlayerBody.IntersectsShape(_body.Position, pos, Shapes.PlacedAt(_client.World, pos, stack.Id, Doors.FacingFromYaw(_body.Yaw), face < 0 ? 255 : face, spot, sneak))
             : BlockRegistry.IsSolid(stack.Id) && PlayerBody.Intersects(_body.Position, pos)) return;
-        // Aufrecht oder nicht, entscheidet der Server danach, ob man schleicht. Er muss es vor dem Setzen wissen, auch wenn man Umschalt eben erst drückt
-        if (Shapes.IsSlab(stack.Id) && sneak != _lastSentSneak)
+        // Aufrecht oder nicht (Halbblock, Stamm), entscheidet der Server danach, ob man schleicht. Er muss es vor dem Setzen wissen, auch wenn man Umschalt eben erst drückt
+        if ((Shapes.IsSlab(stack.Id) || LaidLogs.CanLay(stack.Id)) && sneak != _lastSentSneak)
         {
             _sendTimer = 0;
             SendMove(0, sneak);
@@ -1660,7 +1710,7 @@ public partial class PlayerController : Node3D
                 // Von selbst: Rahmen um den Würfel, der als Nächstes abspringt
                 const float v = 1f / Workpieces.Size;
                 _selection.Position += new Vector3(chipX * v, 0, chipY * v);
-                _selection.Scale = new Vector3(v, v, v);
+                _selection.Scale = new Vector3(v, Selfcraft.Core.Meshing.Models.WorkTop(knapped, chipX, chipY, 0) * v, v);
             }
             else if (WorkTarget is { } wt && _client.Workpieces.TryGetValue(hit.Block, out var w))
             {
@@ -1672,7 +1722,8 @@ public partial class PlayerController : Node3D
                 if (clay && ClayMode >= 4) { b = Workpieces.Size; from = -x; y = 0; }
                 int fy = clay && ClayMode >= 4 ? 0 : y + from;
                 _selection.Position += new Vector3((x + from) * v, l * v, fy * v);
-                _selection.Scale = new Vector3(b * v, v, b * v);
+                float high = clay || wt.Floor ? v : (Selfcraft.Core.Meshing.Models.WorkTop(w, wt.X, wt.Y, wt.Layer) - wt.Layer) * v;
+                _selection.Scale = new Vector3(b * v, high, b * v);
             }
             else if (ChiselTarget is { } ct)
             {

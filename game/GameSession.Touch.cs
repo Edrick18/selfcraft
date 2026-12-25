@@ -1,5 +1,8 @@
+using System;
+using System.Collections.Generic;
 using Selfcraft.Core.Audio;
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Math;
 using Selfcraft.Core.World;
 using Selfcraft.Game.Ui;
 
@@ -11,6 +14,8 @@ public partial class GameSession
     private bool _bagWasOpen, _boardWasOpen, _paperWasOpen, _mapWasOpen, _pauseWasOpen, _hadLid;
     private string? _pageShown;
     private int _listShown, _heldSlot = -1;
+    private ushort _heldItem;
+    private float _cry; // so laut schreit der Spieler in diesem Bild auf
     private ItemStack _onCursor;
 
     private readonly BodyNoise _ownBody = new(new System.Random());
@@ -34,9 +39,22 @@ public partial class GameSession
 
         // Schnellleiste: Was in die Hand kommt, streift kurz die Tasche
         int slot = _client.Inventory.Selected;
-        if (_heldSlot >= 0 && slot != _heldSlot && !bag && _loaded && _client.Inventory[slot] is { IsEmpty: false } held)
-            Touch.Play(HandlingNoise.Of(held.Id), 0.5f, HandlingNoise.Pitch(held, true));
-        _heldSlot = slot;
+        var held = _client.Inventory[slot];
+        if (_heldSlot >= 0 && slot != _heldSlot && !bag && _loaded && Sounds.Grabbed(_heldItem, held) is { Sound: not Sound.None } grab)
+        {
+            if (grab.Sound is Sound.TorchTake or Sound.TorchAway) _audio.PlayOwn(grab.Sound, grab.Gain, grab.Pitch);
+            else Touch.Play(grab.Sound, grab.Gain, grab.Pitch);
+        }
+        (_heldSlot, _heldItem) = (slot, held.Id);
+        // Die brennende Fackel in einer der beiden Hände rauscht leise neben dem Ohr
+        _audio.SetBed(Sound.LoopTorch, _loaded && !_client.IsDead && (Sounds.Burns(held.Id) || Sounds.Burns(_client.OffHand.Id)) && !EyeUnderwater() ? 1 : 0);
+    }
+
+    /// <summary>Töpfe, die gerade kochen: Der Server zeigt sie mit einer Eins in <see cref="ItemStack.Extra"/>.</summary>
+    private IEnumerable<(Sound, Vec3d, float)> BoilingPots()
+    {
+        foreach (var (pos, shown) in _client.Displays)
+            if (shown.Length is 1 or Stoves.DisplayLength && Array.Exists(shown, x => x.Id == ItemIds.CookingPot && x.Extra == 1)) yield return (Sound.LoopPot, pos.Center + new Vec3d(0, 0.5, 0), 1);
     }
 
     /// <summary>Was an den Mauszeiger kommt, klingt; was davon weggeht, auch. Umschalt-Klicks meldet das Fenster, sobald der Server das Feld geleert hat.</summary>

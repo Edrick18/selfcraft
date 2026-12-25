@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Selfcraft.Core.Audio;
 using Selfcraft.Core.Client;
@@ -18,21 +19,12 @@ public partial class WaterVoices : Node
     public WaterVoices(GameClient client) => _client = client;
 
     public required Func<Vec3d> Listener { get; init; }
-    public required Func<float> Outside { get; init; }
 
     /// <summary>Für den Probelauf: Anteil offenen Meers im Umkreis.</summary>
     public double OpenSea { get; private set; }
 
-    /// <summary>Quellen für <see cref="Ambient"/>. Durch Wände dringt Wasser gedämpft.</summary>
-    public IEnumerable<(Sound, Vec3d, float)> Sounding
-    {
-        get
-        {
-            float through = 0.3f + 0.7f * Outside();
-            foreach (var (sound, at, gain) in _streams) yield return (sound, at, gain * through);
-            foreach (var (sound, at, gain) in _shores) yield return (sound, at, gain * through);
-        }
-    }
+    /// <summary>Quellen für <see cref="Ambient"/>.</summary>
+    public IEnumerable<(Sound, Vec3d, float)> Sounding => _streams.Concat(_shores);
 
     public override void _Process(double delta)
     {
@@ -45,9 +37,17 @@ public partial class WaterVoices : Node
             _shores.Clear();
             var (open, places) = NatureNoise.Shores(_client.World, center);
             OpenSea = open;
-            float loud = (float)NatureNoise.Surf(open, _client.Wind.Strength);
-            if (loud <= 0.01f) return;
-            foreach (var at in places) _shores.Add((Sound.LoopSurf, at, loud));
+            float surf = (float)NatureNoise.Surf(open, _client.Wind.Strength), lake = (float)NatureNoise.Lake(open, _client.Wind.Strength);
+            if (places.Count == 0 && NatureNoise.LakeLevel(_client.World, center) is { } level) // ein See im Land: brandet nie, schwappt immer
+            {
+                foreach (var at in NatureNoise.Shores(_client.World, center, level).At) _shores.Add((Sound.LoopLake, at, (float)NatureNoise.Lake(0.01, _client.Wind.Strength)));
+                return;
+            }
+            foreach (var at in places)
+            {
+                if (surf > 0.01f) _shores.Add((Sound.LoopSurf, at, surf));
+                if (lake > 0.01f) _shores.Add((Sound.LoopLake, at, lake));
+            }
             return;
         }
         _streams.Clear();

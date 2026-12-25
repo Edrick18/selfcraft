@@ -45,7 +45,10 @@ public static class MasonryTests
             Assert.True(Masonry.RockOf(Masonry.Ashlar(i)) == i && Masonry.RockOf((ushort)(Masonry.Polished(i) + 1)) == i && !Masonry.IsPolished(Masonry.Ashlar(i)) && Masonry.IsPolished(Masonry.Polished(i)), "Gestein zur Kennung");
         }
         ushort chunk = ItemIds.StoneChunk;
-        Assert.True(Crafted(ItemIds.Mortar, chisel, 0, chunk, chunk, 0, chunk, chunk)?.Output == S(Masonry.Ashlar(0), 2), "aus Steinbrocken halb so viele");
+        var rough = Recipes.Get(2262)!;
+        Assert.True(rough.Output == S(Masonry.Ashlar(0), 1) && rough.Inputs.Select((x, n) => x == chunk ? rough.Amount(n) : 0).Sum() == 8, "ein Block aus acht Steinbrocken");
+        var dry = Recipes.All.Single(r => r.Output.Id == BlockIds.DryStoneWall && r.Inputs.All(i => i == chunk));
+        Assert.True(dry.Inputs.Select((_, n) => dry.Amount(n)).Sum() == 8, "die Trockenmauer braucht so viel Stein wie der behauene Quader");
     }
 
     [Test]
@@ -383,29 +386,44 @@ public static class MasonryTests
         Assert.True(rig.Block(stone.Offset(0, 1, 0)) == BlockIds.Air && rig.Client.Inventory[0] == S(DyeItems.Poppy), "auf Stein wächst sie nicht");
     }
 
+    /// <summary>Beize, Färbebad und Färben: je Liter eine Farbe, je Leinen zwei Liter, jeder Schritt acht Stunden.</summary>
     [Test]
-    public static void OneDyeColorsABucketOfWater()
+    public static void DyeNeedsMordantLinenAndTime()
     {
+        // Beizen in schwacher Gerbbrühe, Braun in starker auch ohne Beize
+        ItemStack[] tan = [S(ItemIds.Linen, 4), ItemStack.Empty, S(ItemIds.WeakTan, 7), ItemStack.Empty];
+        Assert.True(Barrels.For(ItemIds.WeakTan, ItemIds.Linen) is { Hours: 8, PerLiters: 2, OutItem: ItemIds.MordantLinen }, "acht Stunden in zwei Litern");
+        Assert.True(!Barrels.Mix(tan) && Barrels.Convert(tan) && tan[Barrels.OutputSlot] == S(ItemIds.MordantLinen, 3) && tan[Barrels.InputSlot] == S(ItemIds.Linen) && tan[Barrels.LiquidSlot] == S(ItemIds.WeakTan), "drei Leinen gebeizt, sechs Liter weg");
+        foreach (ushort cloth in new[] { ItemIds.Linen, ItemIds.MordantLinen })
+            Assert.True(Barrels.For(ItemIds.TanLiquid, cloth) is { Hours: 8, PerLiters: 2 } brown && brown.OutItem == ItemIds.LinenOf(Dye.Brown), "starke Brühe färbt braun");
         foreach (var d in Dyes.All)
         {
-            // 25 Liter brauchen drei Farben, zwei reichen nicht
-            ItemStack[] barrel = [S(ItemIds.DyeOf(d), 2), ItemStack.Empty, S(ItemIds.WaterLiquid, 25), ItemStack.Empty];
-            Assert.True(!Barrels.Mix(barrel) && barrel[Barrels.LiquidSlot].Id == ItemIds.WaterLiquid, "zu wenig Farbe: nichts geschieht");
-            barrel[Barrels.InputSlot] = S(ItemIds.DyeOf(d), 5);
-            Assert.True(Barrels.Mix(barrel) && barrel[Barrels.LiquidSlot] == S(ItemIds.DyeBathOf(d), 25) && barrel[Barrels.InputSlot] == S(ItemIds.DyeOf(d), 2), "Bad, zwei Farben übrig");
+            // 25 Liter brauchen 25 Farben, eine weniger reicht nicht
+            ItemStack[] barrel = [S(ItemIds.DyeOf(d), 24), ItemStack.Empty, S(ItemIds.WaterLiquid, 25), ItemStack.Empty];
+            Assert.True(!Barrels.Convert(barrel) && barrel[Barrels.LiquidSlot].Id == ItemIds.WaterLiquid, "zu wenig Farbe: nichts geschieht");
+            barrel[Barrels.InputSlot] = S(ItemIds.DyeOf(d), 27);
+            Assert.True(!Barrels.Mix(barrel) && Barrels.BrewText(barrel, 0) == $"25 l Färbebad in {Dyes.Noun(d)} in 8 Spielstunden.", $"zieht erst ({Barrels.BrewText(barrel, 0)})");
+            Assert.True(Barrels.Convert(barrel) && barrel[Barrels.LiquidSlot] == S(ItemIds.DyeBathOf(d), 25) && barrel[Barrels.InputSlot] == S(ItemIds.DyeOf(d), 2), "Bad, zwei Farben übrig");
             barrel[Barrels.InputSlot] = S(ItemIds.Linen, 7);
-            Assert.True(Barrels.Mix(barrel) && barrel[Barrels.OutputSlot] == S(ItemIds.LinenOf(d), 7) && barrel[Barrels.LiquidSlot].Count == 18 && barrel[Barrels.InputSlot].IsEmpty, "ein Liter je Leinen");
+            Assert.True(!Barrels.Convert(barrel) && Barrels.BrewText(barrel, 0).Contains("gebeiztem Leinen"), "ohne Beize hält die Farbe nicht, und das Fass sagt es");
+            barrel[Barrels.InputSlot] = S(ItemIds.MordantLinen, 7);
+            Assert.True(!Barrels.Mix(barrel) && Barrels.For(ItemIds.DyeBathOf(d), ItemIds.MordantLinen)!.Hours == 8 && Barrels.Convert(barrel), "färbt in acht Stunden");
+            Assert.True(barrel[Barrels.OutputSlot] == S(ItemIds.LinenOf(d), 7) && barrel[Barrels.LiquidSlot].Count == 11 && barrel[Barrels.InputSlot].IsEmpty, "zwei Liter je Leinen");
             var bucket = Barrels.UseBucket(barrel, S(ItemIds.Bucket));
             Assert.True(bucket is { Data: 10 } full && full.Id == ItemIds.BucketDyeOf(d) && Barrels.LiquidIn(full.Id) == ItemIds.DyeBathOf(d) && Barrels.LiquidName(ItemIds.DyeBathOf(d)) == "Färbebad in " + Dyes.Noun(d), "im Eimer");
-            Assert.True(Barrels.UseBucket(barrel, bucket!.Value) is { Id: ItemIds.Bucket } && barrel[Barrels.LiquidSlot].Count == 18, "und wieder zurück");
+            Assert.True(Barrels.UseBucket(barrel, bucket!.Value) is { Id: ItemIds.Bucket } && barrel[Barrels.LiquidSlot].Count == 11, "und wieder zurück");
             var other = Barrels.Bucket(ItemIds.DyeBathOf(d == Dye.Red ? Dye.Blue : Dye.Red), 5);
             Assert.True(Barrels.UseBucket(barrel, other) is null, "zwei Bäder mischen sich nicht");
             Assert.True(Barrels.CapacityOf(ItemIds.WaterLiquid) == Barrels.Liters && Barrels.For(ItemIds.DyeBathOf(d), ItemIds.LinenOf(d)) is null, "das Fass fasst so viel wie vorher");
             Assert.True(!ItemCatalog.Listed.Any(i => i.Id == ItemIds.DyeBathOf(d) || i.Id == ItemIds.BucketDyeOf(d)) && Lexicon.ItemFor(ItemIds.BucketDyeOf(d)) == ItemIds.LinenOf(d), "nicht in der Liste, die Hilfe führt zum Leinen");
-            Assert.True(ItemCatalog.ProcessesFor(ItemIds.LinenOf(d)).Any(p => p.Station == ContainerKind.Barrel && p.Verb == "färben") && ItemCatalog.ProcessesFor(ItemIds.DyeBathOf(d)).Any(p => p.Verb == "ansetzen" && p.Note.Contains("10 l Wasser")), "beide Schritte im Nachschlagewerk");
+            Assert.True(ItemCatalog.ProcessesFor(ItemIds.LinenOf(d)).Any(p => p.Station == ContainerKind.Barrel && p.Verb == "färben" && p.Input == ItemIds.MordantLinen) && ItemCatalog.ProcessesFor(ItemIds.DyeBathOf(d)).Any(p => p.Verb == "ansetzen" && p.Note.Contains("je Liter 1 ")), "beide Schritte im Nachschlagewerk");
         }
+        Assert.True(ItemCatalog.ProcessesFor(ItemIds.MordantLinen).Any(p => p.Verb == "beizen") && ItemCatalog.Source(ItemIds.MordantLinen).Contains("Gerbbrühe") && Lexicon.HelpFor(ItemIds.MordantLinen) == "guide:farben", "die Beize steht auch dort");
+        var roll = Models.ItemForm(ItemIds.MordantLinen)!;
+        var plain = Models.ItemForm(ItemIds.Linen)!;
+        Assert.True(roll.Count == plain.Count && roll.Zip(plain).All(p => p.First.Tile != p.Second.Tile), "derselbe Ballen, sandfarben");
         // die alten Rezepte rechnen wie zuvor
-        Assert.True(Barrels.All.Where(r => r.PerLiters == 1).All(r => r.Need(7) == 7 * r.ItemsPerLiter) && Barrels.All.Count(r => r.PerLiters > 1) == Dyes.Count, "nur Farbe reicht für mehrere Liter");
+        Assert.True(Barrels.All.Where(r => r.PerLiters == 1).All(r => r.Need(7) == 7 * r.ItemsPerLiter), "je Liter so viel wie angegeben");
     }
 
     [Test]
@@ -438,7 +456,7 @@ public static class MasonryTests
         Assert.True(Light(Dye.White) > Light(Dye.Gray) + 60 && Light(Dye.Gray) > Light(Dye.Black) + 60, "Weiß, Grau und Schwarz sind gut zu unterscheiden");
     }
 
-    /// <summary>Im Spiel: Wasser ins Fass, Farbe dazu, Leinen hinein.</summary>
+    /// <summary>Im Spiel: Wasser ins Fass, Farbe dazu, gebeiztes Leinen hinein, jedes Mal acht Stunden warten.</summary>
     [Test]
     public static void LinenIsDyedInTheBarrel()
     {
@@ -451,9 +469,15 @@ public static class MasonryTests
         Assert.Eventually(() => rig.Client.Inventory[0].Id == ItemIds.BucketWater, rig.Pump, "Eimer Wasser");
         rig.Client.UseBlock(barrel, false);
         Assert.Eventually(() => rig.Server.BarrelForTest(barrel)!.Value.Liquid == S(ItemIds.WaterLiquid, 10), rig.Pump, "Wasser im Fass");
-        rig.Server.PutInContainerForTest(barrel, Barrels.InputSlot, S(ItemIds.DyeOf(Dye.Blue)));
-        Assert.Eventually(() => rig.Server.BarrelForTest(barrel)!.Value is { Input.IsEmpty: true } b && b.Liquid == S(ItemIds.DyeBathOf(Dye.Blue), 10), rig.Pump, "Färbebad");
-        rig.Server.PutInContainerForTest(barrel, Barrels.InputSlot, S(ItemIds.Linen, 10));
-        Assert.Eventually(() => rig.Server.BarrelForTest(barrel)!.Value is { Input.IsEmpty: true, Liquid.IsEmpty: true } b && b.Output == S(ItemIds.LinenOf(Dye.Blue), 10), rig.Pump, "zehn blaue Leinen");
+        rig.Server.PutInContainerForTest(barrel, Barrels.InputSlot, S(ItemIds.DyeOf(Dye.Blue), 10));
+        void Passes(double hours, Func<bool> done, string what)
+        {
+            Assert.Eventually(() => rig.Server.CuringForTest(barrel) is { Progress: > 0 }, rig.Pump, what + ": es zieht");
+            rig.Server.PassDaysForTest(hours / 24);
+            Assert.Eventually(done, rig.Pump, what);
+        }
+        Passes(DyeItems.Hours, () => rig.Server.BarrelForTest(barrel)!.Value is { Input.IsEmpty: true } b && b.Liquid == S(ItemIds.DyeBathOf(Dye.Blue), 10), "Färbebad");
+        rig.Server.PutInContainerForTest(barrel, Barrels.InputSlot, S(ItemIds.MordantLinen, 5));
+        Passes(DyeItems.Hours, () => rig.Server.BarrelForTest(barrel)!.Value is { Input.IsEmpty: true, Liquid.IsEmpty: true } b && b.Output == S(ItemIds.LinenOf(Dye.Blue), 5), "fünf blaue Leinen");
     }
 }

@@ -269,7 +269,7 @@ public static class DecorTests
     [Test]
     public static void PlantsStandInThePotAndFit()
     {
-        var plants = BlockRegistry.All.Select(d => d.Id).Append(ItemIds.OakSeed).Where(Decor.Pottable).ToList();
+        var plants = BlockRegistry.All.Select(d => d.Id).Append(ItemIds.OakSeed).Concat(TreeSeedItems.Ids).Where(Decor.Pottable).ToList();
         foreach (ushort want in new ushort[] { BlockIds.Flower0, BlockIds.Flower0 + 5, BlockIds.Fern, BlockIds.Mushroom0, ItemIds.OakSeed, BlockIds.BarrelCactus })
             Assert.True(plants.Contains(want), $"{ItemRegistry.Get(want).Name}: passt in den Topf");
         Assert.True(!Decor.Pottable(BlockIds.TallGrass) && !Decor.Pottable(BlockIds.Stone) && !Decor.Pottable(0), "Gras, Stein und nichts nicht");

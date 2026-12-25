@@ -17,6 +17,7 @@ public enum DamageCause : byte
     FallingSand, // von fallendem Sand oder Kies getroffen
     Buried, // verschüttet, keine Luft
     Smoke,  // Rauch im geschlossenen Raum
+    Poison, // giftiger Pilz
 }
 
 /// <summary>
@@ -161,6 +162,35 @@ public sealed class Vitals
         if (RegenSeconds <= 0 || RegenPool <= 0.001f) RegenPool = RegenSeconds = 0;
     }
 
+    // ---------------- Vergiftung ----------------
+
+    /// <summary>Lebenspunkte, die ein Gift noch über die nächsten <see cref="PoisonSeconds"/> Sekunden nimmt, jede Sekunde einen Teil.</summary>
+    public float PoisonPool { get; set; }
+
+    public float PoisonSeconds { get; set; }
+
+    private double _poisonTimer;
+
+    /// <summary>Etwas Giftiges gegessen: Mehreres häuft sich und wirkt zusammen so lange wie das Letzte.</summary>
+    public void ApplyPoison(float health, float seconds)
+    {
+        if (health <= 0 || seconds <= 0) return;
+        PoisonPool += health;
+        PoisonSeconds = System.Math.Max(PoisonSeconds, seconds);
+    }
+
+    private void TickPoison(double dt, List<(float Amount, DamageCause Cause)> damage)
+    {
+        if (PoisonPool <= 0 || PoisonSeconds <= 0) { PoisonPool = PoisonSeconds = 0; _poisonTimer = 0; return; }
+        _poisonTimer += dt;
+        if (_poisonTimer < 1) return;
+        _poisonTimer -= 1;
+        float step = PoisonPool / System.Math.Max(1, PoisonSeconds);
+        PoisonPool -= step;
+        PoisonSeconds -= 1;
+        Hurt(step, DamageCause.Poison, damage);
+    }
+
     public bool Freezing => BodyTemperature < FreezingBodyTemperature;
 
     private double _coldTimer;
@@ -261,6 +291,7 @@ public sealed class Vitals
             _drownTimer = 0;
             Air = (float)System.Math.Min(MaxAir, Air + dt * 4);
         }
+        TickPoison(dt, damage);
     }
 
     /// <summary>Aufgekommen nach einem Fall. Ins Wasser fallen tut nicht weh.</summary>
@@ -300,7 +331,7 @@ public sealed class Vitals
         Satiety = System.Math.Max(Satiety, RespawnSatiety);
         Air = MaxAir;
         Drunk = Refreshed = 0;
-        RegenPool = RegenSeconds = 0;
+        RegenPool = RegenSeconds = PoisonPool = PoisonSeconds = 0;
         _starveTimer = _drownTimer = 0;
     }
 
@@ -317,6 +348,7 @@ public sealed class Vitals
         DamageCause.FallingSand => "von herabfallendem Sand oder Kies erschlagen",
         DamageCause.Buried => "unter Sand oder Kies erstickt",
         DamageCause.Smoke => "im Rauch erstickt",
+        DamageCause.Poison => "an einem giftigen Pilz gestorben",
         DamageCause.Fire => "in den Flammen umgekommen",
         _ => "gestorben",
     };

@@ -65,7 +65,7 @@ public static class OutfitItems
             new(id, new ItemStack(output, count), [.. parts.Select(p => p.Item)]) { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
         ushort st = ItemIds.SteelPlate, wire = ItemIds.CopperWire, coil = ItemIds.Coil, glass = ItemIds.Glass, board = ItemIds.ControlBoard,
-            tin = Metals.Ingot(Metal.Tin), planks = Items.Recipes.AnyPlanks, linen = ItemIds.Linen, feather = ItemIds.Feather, bulb = ElectricLamps.Kinds[0].First;
+            tin = Metals.Ingot(Metal.Tin), boards = Items.Recipes.AnyBoard, linen = ItemIds.Linen, feather = ItemIds.Feather, bulb = ElectricLamps.Kinds[0].First;
         yield return R(1500, ItemIds.OreScanner, 1, "###/_#_", (glass, 1), (board, 1), (coil, 2), (st, 2));
         yield return R(1501, ItemIds.Headlamp, 1, "#/#/#", (ItemIds.Leather, 1), (board, 1), (glass, 1));
         // 1502 und 1504 (Druckluftharpune, Betäubungsgewehr) entstehen jetzt auf der Waffenbank (Bowyer.Plans)
@@ -75,8 +75,8 @@ public static class OutfitItems
         yield return R(1506, ItemIds.GelPad, 2, "###/_#_", (ItemIds.HerbYarrow, 6), (ItemIds.Honeycomb, 2), (ItemIds.HerbLavender, 2), (ItemIds.SterileBandage, 2));
         // die Dose, darin Verbandstoff für sechs Anwendungen
         yield return R(1507, ItemIds.SprayBandage, 1, "#_/##/#_", (glass, 1), (st, 1), (ItemIds.Beeswax, 4), (ItemIds.SterileBandage, Outfit.SprayUses));
-        yield return R(1508, BlockIds.HeatBed, 1, "##/##", (linen, 6), (wire, 6), (planks, 4), (coil, 1));
-        yield return R(1509, BlockIds.ComfortBed, 1, "###/###", (linen, 6), (board, 1), (bulb, 1), (st, 4), (BlockIds.ElectricMotor, 1), (planks, 3));
+        yield return R(1508, BlockIds.HeatBed, 1, "##/##", (linen, 6), (wire, 6), (boards, 4), (coil, 1));
+        yield return R(1509, BlockIds.ComfortBed, 1, "###/###", (linen, 6), (board, 1), (bulb, 1), (st, 4), (BlockIds.ElectricMotor, 1), (boards, 3));
     }
 
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>

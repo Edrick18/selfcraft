@@ -256,6 +256,15 @@ public partial class Probe
                 return s.FarLand.Settled && s.FarLand.ShownForTest > 0 == v > 0 && Math.Abs(camera.Far - end * 1.1f) < 0.1f && Math.Abs(env.FogDepthEnd - end * 0.95f) < 0.1f
                     && BlockMaterials.Opaque.GetShaderParameter("far_sight").AsSingle() > 0 == v > 0;
             },
+            [GameOptions.FarDetail] = async v =>
+            {
+                GameSettings.Set(GameOptions.FarLand, 1024);
+                await Frame();
+                await Until(() => s.FarLand.Settled, 60, "Fernland vollständig");
+                Note($"  Feinheit {v}: {s.FarLand.ShownForTest} Kacheln");
+                var feet = s.Player.WorldPosition.ToBlockPos();
+                return Math.Abs(s.FarLand.ShownForTest - Core.World.FarLand.Around(feet.X, feet.Z, 1024, (int)v).Count) <= 12; // ausgewählt wird nur alle paar Schritte
+            },
             [GameOptions.RenderScale] = v => Now(Near(view.Scaling3DScale, v) && view.Scaling3DMode == (v < 1 ? Viewport.Scaling3DModeEnum.Fsr : Viewport.Scaling3DModeEnum.Bilinear)),
             [GameOptions.Upscaler] = v => Now((int)view.Scaling3DMode == (int)v),
             [GameOptions.Sharpness] = v => Now(Near(view.FsrSharpness, 2 - 2 * v)),
@@ -328,7 +337,7 @@ public partial class Probe
                 if (v > 90) return true;
                 double rate = 1000 / (await StartFrames(1)).Mean;
                 Note($"  höchstens {v} Bilder/s: {rate:0.0} gemessen");
-                return rate < v * 1.05 && rate > v * 0.8;
+                return rate < v * 1.07 && rate > v * 0.8; // gemessen wird nur eine Sekunde: Bei 30 macht ein Bild mehr oder weniger schon 3 % aus, 31,5 kamen vor
             },
             [GameOptions.Fov] = v => Now(Near(camera.Fov, v)),
             [GameOptions.UiScale] = async v =>
@@ -358,6 +367,7 @@ public partial class Probe
             [GameOptions.MasterVolume] = v => Now(Loud("Master", v)),
             [GameOptions.NatureVolume] = v => Now(Loud("Natur", v)),
             [GameOptions.HandlingVolume] = v => Now(Loud("Bedienung", v)),
+            [GameOptions.MusicVolume] = v => Now(Loud("Musik", v)),
             [GameOptions.MouseSpeed] = async v =>
             {
                 double yaw = s.Player.Body.Yaw;

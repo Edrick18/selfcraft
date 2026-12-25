@@ -69,9 +69,10 @@ public static class HealingTincturesTests
         {
             Assert.True(Barrels.For(ItemIds.VodkaLiquid, herb) is { ItemsPerLiter: var per, OutLiquid: ItemIds.TinctureLiquid, OutPerLiter: var made } && per == herbs && made == yield, "Wodka und Kraut ergeben Tinktur, doppelt so viel");
             ItemStack[] barrel = [S(herb, herbs * 6 - 1), ItemStack.Empty, S(ItemIds.VodkaLiquid, 6)];
-            Assert.True(!Barrels.Mix(barrel), "für sechs Liter Wodka fehlt eins");
+            Assert.True(!Barrels.Convert(barrel), "für sechs Liter Wodka fehlt eins");
             barrel[Barrels.InputSlot] = S(herb, herbs * 6 + 3);
-            Assert.True(Barrels.Mix(barrel) && barrel[Barrels.LiquidSlot] == S(ItemIds.TinctureLiquid, 6 * yield) && barrel[Barrels.InputSlot] == S(herb, 3)
+            Assert.True(!Barrels.Mix(barrel), "Kräuter müssen erst ziehen");
+            Assert.True(Barrels.Convert(barrel) && barrel[Barrels.LiquidSlot] == S(ItemIds.TinctureLiquid, 6 * yield) && barrel[Barrels.InputSlot] == S(herb, 3)
                         && barrel[Barrels.OutputSlot].IsEmpty, "aus 6 l Wodka 12 l Tinktur, 3 Kräuter übrig");
         }
 
@@ -79,7 +80,7 @@ public static class HealingTincturesTests
         ItemStack[] second = [S(ItemIds.Honeycomb, combs * 4), ItemStack.Empty, S(ItemIds.TinctureLiquid, 4)];
         Assert.True(Barrels.Mix(second) && second[Barrels.LiquidSlot] == S(ItemIds.HoneyTinctureLiquid, 4) && second[Barrels.InputSlot].IsEmpty, "4 l Honigtinktur");
         second[Barrels.InputSlot] = S(ItemIds.HerbLavender, lavender * 4 + 1);
-        Assert.True(Barrels.Mix(second) && second[Barrels.LiquidSlot] == S(ItemIds.DraughtLiquid, 4) && second[Barrels.InputSlot] == S(ItemIds.HerbLavender, 1), "4 l Heiltrank, 1 Lavendel übrig");
+        Assert.True(!Barrels.Mix(second) && Barrels.Convert(second) && second[Barrels.LiquidSlot] == S(ItemIds.DraughtLiquid, 4) && second[Barrels.InputSlot] == S(ItemIds.HerbLavender, 1), "4 l Heiltrank, 1 Lavendel übrig");
 
         // nur diese Wege: nichts anderes wird daraus
         Assert.True(Barrels.For(ItemIds.VodkaLiquid, ItemIds.Honeycomb) is null, "Wodka und Honigwaben allein: nichts");
@@ -132,23 +133,23 @@ public static class HealingTincturesTests
 
         // ein Liter Wodka: zwei Liter Tinktur, also zwei Becher; über die Honigtinktur bis zum Heiltrank bleibt es bei zwei Litern
         ItemStack[] one = [S(ItemIds.HerbYarrow, herbs), ItemStack.Empty, S(ItemIds.VodkaLiquid, 1)];
-        Assert.True(Barrels.Mix(one) && one[Barrels.LiquidSlot] == S(ItemIds.TinctureLiquid, 2) && one[Barrels.InputSlot].IsEmpty, "1 l Wodka mit zwei Kräutern: 2 l Tinktur");
+        Assert.True(Barrels.Convert(one) && one[Barrels.LiquidSlot] == S(ItemIds.TinctureLiquid, 2) && one[Barrels.InputSlot].IsEmpty, "1 l Wodka mit zwei Kräutern: 2 l Tinktur");
         one[Barrels.InputSlot] = S(ItemIds.Honeycomb, combs * 2 - 1);
         Assert.True(!Barrels.Mix(one), "für zwei Liter Tinktur fehlt eine Wabe");
         one[Barrels.InputSlot] = S(ItemIds.Honeycomb, combs * 2);
         Assert.True(Barrels.Mix(one) && one[Barrels.LiquidSlot] == S(ItemIds.HoneyTinctureLiquid, 2), "2 l Honigtinktur: der Honig je Liter, nicht je Liter Wodka");
         one[Barrels.InputSlot] = S(ItemIds.HerbLavender, lavender * 2);
-        Assert.True(Barrels.Mix(one) && one[Barrels.LiquidSlot] == S(ItemIds.DraughtLiquid, 2), "2 l Heiltrank aus dem einen Liter Wodka");
+        Assert.True(Barrels.Convert(one) && one[Barrels.LiquidSlot] == S(ItemIds.DraughtLiquid, 2), "2 l Heiltrank aus dem einen Liter Wodka");
 
         // Fassungsvermögen: der Wodka wird zu doppelt so viel, also passen 25 l hinein; alles andere weiter 50 l
         Assert.Equal(Barrels.Liters / yield, Barrels.CapacityOf(ItemIds.VodkaLiquid), "vom Wodka fasst das Fass die Hälfte");
         foreach (ushort other in new[] { ItemIds.WaterLiquid, ItemIds.TinctureLiquid, ItemIds.HoneyTinctureLiquid, ItemIds.DraughtLiquid, ItemIds.HoneyLiquid, ItemIds.BeerLiquid, ItemIds.MilkLiquid })
             Assert.Equal(Barrels.Liters, Barrels.CapacityOf(other), $"{Barrels.LiquidName(other)}: ein ganzes Fass");
         ItemStack[] full = [S(ItemIds.HerbLavender, herbs * 25), ItemStack.Empty, S(ItemIds.VodkaLiquid, 25)];
-        Assert.True(Barrels.Mix(full) && full[Barrels.LiquidSlot] == S(ItemIds.TinctureLiquid, Barrels.Liters) && full[Barrels.InputSlot].IsEmpty, "25 l Wodka geben genau ein volles Fass");
+        Assert.True(Barrels.Convert(full) && full[Barrels.LiquidSlot] == S(ItemIds.TinctureLiquid, Barrels.Liters) && full[Barrels.InputSlot].IsEmpty, "25 l Wodka geben genau ein volles Fass");
         // mehr Wodka, als das Ergebnis fasst (etwa aus einem alten Stand): es wird nichts gemischt, das Fass läuft nicht über
         ItemStack[] over = [S(ItemIds.HerbLavender, herbs * 26), ItemStack.Empty, S(ItemIds.VodkaLiquid, 26)];
-        Assert.True(!Barrels.Mix(over) && over[Barrels.LiquidSlot] == S(ItemIds.VodkaLiquid, 26) && over[Barrels.InputSlot] == S(ItemIds.HerbLavender, herbs * 26), "26 l Wodka bleiben, wie sie sind");
+        Assert.True(!Barrels.Convert(over) && over[Barrels.LiquidSlot] == S(ItemIds.VodkaLiquid, 26) && over[Barrels.InputSlot] == S(ItemIds.HerbLavender, herbs * 26), "26 l Wodka bleiben, wie sie sind");
 
         // der Eimer füllt den Wodka nur bis 25 l; Wasser bis 50
         ItemStack[] tank = [ItemStack.Empty, ItemStack.Empty, S(ItemIds.VodkaLiquid, 20)];
@@ -330,6 +331,7 @@ public static class HealingTincturesTests
             if (HerbsExist)
             {
                 server.PutInContainerForTest(one, Barrels.InputSlot, S(ItemIds.HerbLavender, HealingTinctures.LavenderPerLiter * 9));
+                BrewingTests.Ripen(server, one, HealingTinctures.SteepHours, Pump);
                 Assert.Eventually(() => Barrel(one).Liquid is { Id: ItemIds.DraughtLiquid, Count: 9 }, Pump, "Heiltrank");
             }
 
@@ -347,6 +349,7 @@ public static class HealingTincturesTests
             if (HerbsExist)
             {
                 server.PutInContainerForTest(three, Barrels.InputSlot, S(ItemIds.HerbLavender, HealingTinctures.LavenderPerLiter * 8));
+                BrewingTests.Ripen(server, three, HealingTinctures.SteepHours, Pump);
                 Assert.Eventually(() => Barrel(three).Liquid is { Id: ItemIds.DraughtLiquid, Count: 8 }, Pump, "Heiltrank aus Honig im Eimer");
             }
 
@@ -421,11 +424,13 @@ public static class HealingTincturesTests
             a.UseBlock(one, false);
             Assert.Eventually(() => Barrel(one).Liquid == S(ItemIds.VodkaLiquid, 10) && a.Inventory[0].Id == ItemIds.Bucket, Pump, "Wodka im Fass");
             server.PutInContainerForTest(one, Barrels.InputSlot, S(ItemIds.HerbYarrow, herbs * 10));
+            BrewingTests.Ripen(server, one, HealingTinctures.SteepHours, Pump);
             Assert.Eventually(() => Barrel(one) is { Liquid: { Id: ItemIds.TinctureLiquid, Count: 10 * 2 }, Input.IsEmpty: true }, Pump, $"aus 10 l Wodka {10 * yield} l Tinktur");
 
             // ein einziger Liter Wodka im zweiten Fass: zwei Becher, danach ist das Fass leer
             server.PutInContainerForTest(two, Barrels.LiquidSlot, S(ItemIds.VodkaLiquid, 1));
             server.PutInContainerForTest(two, Barrels.InputSlot, S(ItemIds.HerbLavender, herbs));
+            BrewingTests.Ripen(server, two, HealingTinctures.SteepHours, Pump);
             Assert.Eventually(() => Barrel(two).Liquid == S(ItemIds.TinctureLiquid, yield), Pump, "ein Liter Wodka: zwei Liter Tinktur");
             Hold(S(ItemIds.Cup, 2));
             a.UseBlock(two, false);

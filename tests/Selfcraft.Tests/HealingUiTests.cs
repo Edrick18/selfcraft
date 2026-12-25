@@ -76,7 +76,7 @@ public static class HealingUiTests
         foreach (var sound in new[] { Sound.Bandage, Sound.Salve })
         {
             var info = Sounds.Info(sound);
-            Assert.True(!info.Loop && info.Variants >= 2 && info.Gain is > 0 and <= 0.6f && info.Range is >= 8 and <= 20, $"{sound}: Angaben (leise, kurze Hörweite, mehrere Spielarten)");
+            Assert.True(!info.Loop && info.Variants >= 2 && Sounds.Level(sound) <= -28 && info.Range is >= 8 and <= 20, $"{sound}: Angaben (leise, kurze Hörweite, mehrere Spielarten)");
             for (int v = 0; v < info.Variants; v++)
             {
                 var x = Synth.Render(sound, v);

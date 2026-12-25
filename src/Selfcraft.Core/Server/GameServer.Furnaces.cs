@@ -7,7 +7,7 @@ namespace Selfcraft.Core.Server;
 
 /// <summary>
 /// Umbau Schritt 4: Öfen aus mehreren Blöcken. Der Rennofen zieht nur mit zwei Kaminteilen darüber. Der Zementationsofen ist eine
-/// Zementierkiste, ringsum und darüber von Ziegelmauern umschlossen (eine Ofenklappe darf eine Seite ersetzen); darin glühen
+/// Zementierkiste, ringsum und darüber von Feuerziegelmauern umschlossen (eine Ofenklappe darf eine Seite ersetzen); darin glühen
 /// Eisenbarren, in Holzkohle gepackt, einen Spieltag lang und werden zu Stahl.
 /// </summary>
 public sealed partial class GameServer
@@ -29,17 +29,17 @@ public sealed partial class GameServer
         for (int dz = -1; dz <= 1; dz++)
         for (int dx = -1; dx <= 1; dx++)
         {
-            if (_world.GetBlock(core.Offset(dx, 1, dz)) != BlockIds.BrickWall) roof++;
+            if (_world.GetBlock(core.Offset(dx, 1, dz)) != BlockIds.FireBrickWall) roof++;
             if (dx == 0 && dz == 0) continue;
             ushort b = _world.GetBlock(core.Offset(dx, 0, dz));
             bool side = dx == 0 || dz == 0;
-            if (b != BlockIds.BrickWall && !(side && b == BlockIds.FurnaceHatch)) ring++;
+            if (b != BlockIds.FireBrickWall && !(side && b == BlockIds.FurnaceHatch)) ring++;
         }
         if (ring == 0 && roof == 0) return null;
         var parts = new List<string>();
         if (ring > 0) parts.Add($"{ring} rundherum");
         if (roof > 0) parts.Add($"{roof} darüber");
-        return $"Der Ofen ist nicht geschlossen: Es fehlen Ziegelmauern ({string.Join(", ", parts)}).";
+        return $"Der Ofen ist nicht geschlossen: Es fehlen Feuerziegelmauern ({string.Join(", ", parts)}).";
     }
 
     /// <summary>Wie lange Eisen im Zementationsofen glühen muss (Sekunden): 160 Spielstunden.</summary>
@@ -55,7 +55,7 @@ public sealed partial class GameServer
 
     /// <summary>
     /// Zementierkiste: heizt auf, solange sie brennt und geschlossen ist, und kühlt sonst ab. Ab 1000 °C zählt die Zeit, wenn genug
-    /// Holzkohle zum Einpacken da ist (2,5 je Eisenbarren); nach 160 Spielstunden werden alle Barren zu Blasenstahl. Ändert sich die Zahl der
+    /// Holzkohle oder Koks zum Einpacken da ist (2,5 je Eisenbarren); nach 160 Spielstunden werden alle Barren zu Blasenstahl. Ändert sich die Zahl der
     /// Barren, beginnt die Zeit von vorn (in <see cref="BlockContainer.Phase"/> steht, für wie viele sie läuft).
     /// </summary>
     private bool TickCementation(BlockContainer c, double dt)
@@ -69,7 +69,7 @@ public sealed partial class GameServer
         int iron = CementIron(c);
         if (iron != c.Phase) { c.Phase = iron; c.Progress = 0; }
         var pack = c.Slots[ContainerRules.CementPackSlot];
-        bool working = closed && iron > 0 && c.Temperature >= Smithing.CementMinTemperature && pack.Id == ItemIds.Charcoal && pack.Count >= Smithing.CementPackNeeded(iron);
+        bool working = closed && iron > 0 && c.Temperature >= Smithing.CementMinTemperature && Smithing.IsCementPack(pack.Id) && pack.Count >= Smithing.CementPackNeeded(iron);
         if (working)
         {
             c.Progress += dt / CementSeconds;
@@ -171,13 +171,14 @@ public sealed partial class GameServer
     /// <summary>Wie lange die Kohle verkokt (Sekunden): 12 Spielstunden.</summary>
     private double CokeSeconds => Smithing.CokeHours / 24 * _info.Settings.DayLengthMinutes * 60;
 
-    /// <summary>Wie viele Lagen (je 16 Kohle zu 3 Koks) gerade verkoken können: so viel Kohle da ist und Platz im Feld „Koks“ bleibt.</summary>
+    /// <summary>Wie viele Lagen (je 4 Kohle, <see cref="Smithing.CokePerBatch"/>) gerade verkoken können: so viel Kohle da ist und Platz im Feld „Koks“ bleibt.</summary>
     private static int CokeBatches(BlockContainer c)
     {
         var coal = c.Slots[ContainerRules.FuelSlot];
         var coke = c.Slots[ContainerRules.CokeSlot];
-        if (coal.Id != ItemIds.Coal || !coke.IsEmpty && coke.Id != ItemIds.Coke) return 0;
-        int room = (ItemRegistry.MaxStack(ItemIds.Coke) - coke.Count) / Smithing.CokePerBatch;
+        int per = coal.IsEmpty ? 0 : Smithing.CokePerBatch(coal.Id);
+        if (per == 0 || !coke.IsEmpty && coke.Id != ItemIds.Coke) return 0;
+        int room = (ItemRegistry.MaxStack(ItemIds.Coke) - coke.Count) / per;
         return System.Math.Min(coal.Count / Smithing.CokeCoalPerBatch, room);
     }
 
@@ -190,7 +191,7 @@ public sealed partial class GameServer
 
     /// <summary>
     /// Koksofen: heizt auf, solange er brennt und geschlossen ist, und kühlt sonst ab. Ab 1000 °C zählt die Zeit; nach 12 Spielstunden
-    /// wird je 16 Steinkohle zu 3 Koks. Ein Brand gilt für die Lagen, die beim Beginn da waren (<see cref="BlockContainer.Phase"/>):
+    /// werden je 4 Steinkohle zu 3 Koks und je 4 Braunkohle zu 2. Ein Brand gilt für die Lagen, die beim Beginn da waren (<see cref="BlockContainer.Phase"/>):
     /// Kohle, die dazukommt, wartet auf den nächsten, herausgenommene fehlt ihm. Danach läuft gleich der nächste Brand, solange eine
     /// volle Lage da ist und Koks Platz hat; sonst geht er aus. Ein langer Zeitschritt reicht auch über mehrere Brände.
     /// </summary>
@@ -198,7 +199,7 @@ public sealed partial class GameServer
     {
         bool closed = CokeOvenProblem(c.Pos) is null;
         if (c.Temperature <= 0) c.Temperature = Heat.Ambient;
-        double target = c.Lit && closed ? Heat.FuelTemperature(ItemIds.Coal) : Heat.Ambient;
+        double target = c.Lit && closed ? Heat.FuelTemperature(c.Slots[ContainerRules.FuelSlot].Id == ItemIds.Lignite ? ItemIds.Lignite : ItemIds.Coal) : Heat.Ambient;
         c.Temperature = Heat.Approach(c.Temperature, target, dt, target > c.Temperature ? Heat.FireHeatTau : Heat.FireCoolTau);
         if (!c.Lit) return false;
 
@@ -210,7 +211,7 @@ public sealed partial class GameServer
             var coal = c.Slots[ContainerRules.FuelSlot];
             int used = c.Phase * Smithing.CokeCoalPerBatch;
             c.Slots[ContainerRules.FuelSlot] = coal.Count > used ? coal.WithCount(coal.Count - used) : ItemStack.Empty;
-            c.Slots[ContainerRules.CokeSlot] = new ItemStack(ItemIds.Coke, c.Slots[ContainerRules.CokeSlot].Count + c.Phase * Smithing.CokePerBatch);
+            c.Slots[ContainerRules.CokeSlot] = new ItemStack(ItemIds.Coke, c.Slots[ContainerRules.CokeSlot].Count + c.Phase * Smithing.CokePerBatch(coal.Id));
             c.Progress -= 1; // was über das Ende hinausgeht, gehört schon dem nächsten Brand
             c.Phase = CokeBatches(c);
             changed = true;
@@ -230,7 +231,7 @@ public sealed partial class GameServer
         string? why = CokeOvenProblem(c.Pos);
         if (why is null && CokeBatches(c) == 0)
             why = c.Slots[ContainerRules.FuelSlot].Count < Smithing.CokeCoalPerBatch
-                ? $"Zu wenig Steinkohle (mindestens {Smithing.CokeCoalPerBatch})."
+                ? $"Zu wenig Steinkohle oder Braunkohle (mindestens {Smithing.CokeCoalPerBatch})."
                 : "Das Feld „Koks“ ist voll.";
         if (why is not null)
         {
@@ -250,12 +251,14 @@ public sealed partial class GameServer
         if (CokeOvenProblem(c.Pos) is { } problem) return problem;
         int batches = CokeBatches(c);
         if (batches == 0)
-            return c.Slots[ContainerRules.FuelSlot].Count < Smithing.CokeCoalPerBatch ? "Wartet: zu wenig Steinkohle" : "Wartet: Koksfeld voll";
-        if (!c.Lit) return $"{batches * Smithing.CokeCoalPerBatch} Steinkohle geben {batches * Smithing.CokePerBatch} Koks.";
+            return c.Slots[ContainerRules.FuelSlot].Count < Smithing.CokeCoalPerBatch ? "Wartet: zu wenig Kohle" : "Wartet: Koksfeld voll";
+        ushort coal = c.Slots[ContainerRules.FuelSlot].Id;
+        string name = ItemRegistry.Get(coal).Name;
+        if (!c.Lit) return $"{batches * Smithing.CokeCoalPerBatch} {name} geben {batches * Smithing.CokePerBatch(coal)} Koks.";
         int burning = CokeBurning(c), next = batches - burning; // Lagen, die der nächste Brand gleich mitnimmt
         double hours = (1 - c.Progress) * CokeSeconds / (_info.Settings.DayLengthMinutes * 60) * 24;
-        return JoinInfo($"{burning * Smithing.CokeCoalPerBatch} Steinkohle verkoken: {c.Progress * 100:0} %, noch etwa {hours:0} Spielstunden bei voller Glut.",
-            next > 0 ? $"Danach brennen {next * Smithing.CokeCoalPerBatch} Steinkohle weiter." : "Danach geht er aus.");
+        return JoinInfo($"{burning * Smithing.CokeCoalPerBatch} {name} verkoken: {c.Progress * 100:0} %, noch etwa {hours:0} Spielstunden bei voller Glut.",
+            next > 0 ? $"Danach brennen {next * Smithing.CokeCoalPerBatch} {name} weiter." : "Danach geht er aus.");
     }
 
     // ---------------- Hochofen (Hochofen-Weg B, Teil 2) ----------------

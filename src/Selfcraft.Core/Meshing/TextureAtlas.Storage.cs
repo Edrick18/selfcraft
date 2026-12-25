@@ -377,6 +377,7 @@ public static partial class TextureAtlas
         BlockRegistry.TileStoragePortIcon => BlockIds.StoragePort,
         BlockRegistry.TileAlarmIcon => BlockIds.StorageAlarm,
         BlockRegistry.TileStoragePipeIcon => BlockIds.StoragePipe,
+        _ when tile == BlockRegistry.TileReedBasket => BlockIds.ReedBasket,
         _ => StorageParts.Terminals[tile - BlockRegistry.TileTerminalIcon0],
     };
 

@@ -183,7 +183,8 @@ public static class Minerals
 
     /// <summary>Ist diese Kachel eine Auflage (<see cref="Cover"/>, <see cref="SeamCover"/>)?</summary>
     public static bool IsCoverTile(int tile) => tile >= Tile(TileCover0) && tile < Tile(TileSeam0) + Coals.Length * SeamSides
-        || tile >= ChromiteCover(false, 0) && tile < ChromiteLumpTile || tile >= Tile2(Tile2Cover0) && tile < Tile2(Tile2Cover0) + AllOres.Length - FirstPage;
+        || tile >= ChromiteCover(false, 0) && tile < ChromiteLumpTile || tile >= Tile2(Tile2Cover0) && tile < Tile2(Tile2Cover0) + AllOres.Length - FirstPage
+        || StuffParts.IsCover(tile); // Harz auf der Rinde
 
     /// <summary>Zeigt diese Kachel ein Erz im grauen Stein?</summary>
     public static bool IsOreTile(int tile) => tile >= Tile(TileGraded0) && tile <= Tile(TileAnthracite) || tile == Tile(TileChromite)

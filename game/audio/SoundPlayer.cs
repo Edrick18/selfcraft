@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Godot;
 using Selfcraft.Core.Audio;
 using Selfcraft.Core.Math;
@@ -10,33 +8,41 @@ using Selfcraft.Game.World;
 namespace Selfcraft.Game.Audio;
 
 /// <summary>
-/// Spielt die berechneten Klänge (<see cref="Synth"/>): räumlich für alles in der Welt, ohne Ort für das, was man selbst tut.
+/// Spielt die Klänge aus der <see cref="SoundBank"/>: räumlich für alles in der Welt, ohne Ort für das, was man selbst tut.
 /// </summary>
 public partial class SoundPlayer : Node3D
 {
     private const int Voices = 32, OwnVoices = 8;
 
-    /// <summary>Die berechneten Werte bleiben über Welten hinweg erhalten.</summary>
-    private static readonly ConcurrentDictionary<(Sound, int), byte[]> Rendered = new();
-    private static Task? _warming;
-
     private readonly WorldRenderer _renderer;
     private readonly AudioStreamPlayer3D[] _voices = new AudioStreamPlayer3D[Voices];
     private readonly AudioStreamPlayer[] _own = new AudioStreamPlayer[OwnVoices];
-    private readonly Dictionary<(Sound, int), AudioStreamWav> _streams = new();
+    private readonly Sound[] _ownSound = new Sound[OwnVoices];
+    private readonly (float Db, double Left, double Total)[] _ownFade = new (float, double, double)[OwnVoices]; // Total 0: klingt aus, wie er ist
+    private int _fading;
     private readonly Random _rng = new();
     private int _next, _nextOwn;
     private readonly Dictionary<(Sound Sound, Vec3d At), Loop> _loops = new();
     private readonly List<(Sound, Vec3d)> _faded = new();
-    private readonly Dictionary<Sound, (AudioStreamPlayer Voice, float Level, float Target)> _beds = new();
-    private AudioEffectLowPassFilter? _muffle;
+    private readonly Dictionary<Sound, Bed> _beds = new();
+    private readonly List<Sound> _still = new();
 
     /// <summary>Ein räumlicher Dauerklang; er schwillt an und ab, statt mitten im Rauschen anzufangen oder abzureißen.</summary>
     private sealed class Loop
     {
         public required AudioStreamPlayer3D Voice { get; init; }
-        public float Gain, Level, Shown = -1;
+        public required Clip Clip { get; init; }
+        public required float Own { get; init; }
+        public float Gain, Level, Shown = -1, Pitch = 1, PitchTarget = 1;
+        public double Walls, WallsTarget, Blocks, Heard = -1; // was dazwischen steht (dB), wie weit weg, beides zusammen beim letzten Stellen
         public bool Wanted;
+    }
+
+    /// <summary>Ein Klang rundum. Gibt es ihn leicht und stark (<see cref="SoundFiles.ByStrength"/>), laufen beide, und die Stärke blendet dazwischen.</summary>
+    private sealed class Bed
+    {
+        public required (AudioStreamPlayer Voice, Clip Clip)[] Layers { get; init; }
+        public float Level, Target, Strength, StrengthTarget;
     }
 
     /// <summary>So rasch schwellen räumliche Dauerklänge an und ab (Anteil je Sekunde).</summary>
@@ -52,160 +58,250 @@ public partial class SoundPlayer : Node3D
         }
     }
 
-    /// <summary>Für den Probelauf: wie laut dieser Dauerklang an seiner lautesten Stelle gerade ist, 0 bis 1.</summary>
+    /// <summary>Für den Probelauf: wie laut dieser Dauerklang an seiner lautesten Stelle gerade ist, 0 bis 1; Wände zählen mit, die Entfernung nicht.</summary>
     public float LoopLevel(Sound sound)
     {
         float most = 0;
         foreach (var (key, loop) in _loops)
-            if (key.Sound == sound) most = Math.Max(most, loop.Gain * loop.Level);
+            if (key.Sound == sound) most = Math.Max(most, loop.Gain * loop.Level * (float)Loudness.FromDb(Acoustics.Dampen(loop.Walls, 0, 0).Db));
         return most;
+    }
+
+    /// <summary>Für den Probelauf: wie schnell der erste laufende Dauerklang dieser Art gerade läuft, 0 ohne einen.</summary>
+    public float LoopPitch(Sound sound)
+    {
+        foreach (var (key, loop) in _loops)
+            if (key.Sound == sound && loop.Wanted) return loop.Voice.PitchScale;
+        return 0;
     }
 
     public SoundPlayer(WorldRenderer renderer) => _renderer = renderer;
 
+    /// <summary>Das Ohr im Raum; ohne (im Hauptmenü) ist überall freie Bahn.</summary>
+    public Hearing? Hearing { get; set; }
+
+    /// <summary>Wie laut draußen hier ist, 0 bis 1: Damit kommt, was über <see cref="Sounds.FromOutdoors"/> klingt.</summary>
+    public float Outside { get; set; } = 1;
+
     /// <summary>Für den Probelauf: wie oft jeder Klang abgespielt wurde.</summary>
     public Dictionary<Sound, int> Played { get; } = new();
 
+    /// <summary>Für den Probelauf: was zuletzt einmal abgespielt wurde.</summary>
+    public Clip? Latest { get; private set; }
+
     public int PlayedCount(Sound s) => Played.GetValueOrDefault(s);
+
+    /// <summary>Für den Probelauf: wo jeder Klang zuletzt gespielt wurde; null, wenn er keinen Ort hat.</summary>
+    public Dictionary<Sound, Vec3d?> PlayedAt { get; } = new();
 
     public override void _Ready()
     {
-        for (int i = 0; i < Voices; i++)
-        {
-            _voices[i] = new AudioStreamPlayer3D { UnitSize = 4, AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.InverseDistance };
-            AddChild(_voices[i]);
-        }
+        for (int i = 0; i < Voices; i++) AddChild(_voices[i] = Placed());
         for (int i = 0; i < OwnVoices; i++)
         {
             _own[i] = new AudioStreamPlayer();
             AddChild(_own[i]);
         }
         AudioBuses.Apply();
-        // unter Wasser klingt alles dumpf: ein Filter auf der Ausgabe, sonst abgeschaltet
-        if (AudioServer.GetBusEffectCount(0) == 0) AudioServer.AddBusEffect(0, new AudioEffectLowPassFilter { CutoffHz = 700 });
-        _muffle = AudioServer.GetBusEffect(0, 0) as AudioEffectLowPassFilter;
-        AudioServer.SetBusEffectEnabled(0, 0, false);
-        Warm();
+        SoundBank.Warm();
     }
 
-    /// <summary>Alle Klänge im Hintergrund vorrechnen, damit beim ersten Abspielen nichts stockt.</summary>
-    private static void Warm() => _warming ??= Task.Run(() =>
-    {
-        foreach (var sound in Enum.GetValues<Sound>())
-        {
-            if (sound == Sound.None) continue;
-            for (int v = 0; v < Sounds.Info(sound).Variants; v++) Bytes(sound, v);
-        }
-    });
+    /// <summary>
+    /// Eine Stimme mit Ort. Lauter als nahe am Klang wird es nicht, dahinter halbiert es sich mit jeder Verdopplung (<see cref="Sounds.Carry"/>).
+    /// Den Höhenverlust stellt <see cref="Loud"/>.
+    /// </summary>
+    private static AudioStreamPlayer3D Placed() => new() { AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.InverseDistance, AttenuationFilterDb = 0, VolumeDb = -80, AreaMask = 0 }; // ohne Maske fragt Godot je Stimme und Takt die Physik nach Hallräumen
 
-    private static byte[] Bytes(Sound sound, int variant) =>
-        Rendered.GetOrAdd((sound, variant), static key => Synth.Pcm16(Synth.Render(key.Item1, key.Item2)));
-
-    private AudioStreamWav Stream(Sound sound, int variant)
+    private static void Tune(AudioStreamPlayer3D voice, Sound sound)
     {
-        if (!_streams.TryGetValue((sound, variant), out var stream)) _streams[(sound, variant)] = stream = Wave(sound, variant);
-        return stream;
+        voice.Bus = AudioBuses.Of(sound);
+        voice.UnitSize = Sounds.Near(sound);
+        voice.MaxDistance = Sounds.Info(sound).Range;
     }
 
-    /// <summary>Der Klang, wie Godot ihn spielt.</summary>
-    internal static AudioStreamWav Wave(Sound sound, int variant)
+    /// <summary>
+    /// Stellt eine Stimme mit Ort: <paramref name="walls"/> dB nimmt, was dazwischen steht, <paramref name="blocks"/> ist sie weg. Wie viele Höhen fehlen,
+    /// rechnet Godot aus seiner eigenen Lautstärke; der Wert wird so gewählt, dass <see cref="Acoustics.Dampen"/> herauskommt.
+    /// <paramref name="dull"/>: so viele dB fehlen den Höhen über 3 kHz schon an der Quelle.
+    /// </summary>
+    private static void Loud(AudioStreamPlayer3D voice, Sound sound, Clip clip, float gain, double walls, double blocks, float dull = 0)
     {
-        var data = Bytes(sound, variant);
-        var stream = new AudioStreamWav
-        {
-            Format = AudioStreamWav.FormatEnum.Format16Bits,
-            MixRate = Synth.Rate,
-            Stereo = false,
-            Data = data,
-        };
-        if (Sounds.Info(sound).Loop)
-        {
-            stream.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
-            stream.LoopBegin = 0;
-            stream.LoopEnd = data.Length / 2;
-        }
-        return stream;
+        var (db, highs, hz) = Acoustics.Dampen(walls, blocks, Sounds.Near(sound));
+        if (dull > 0) (highs, hz) = (highs - dull, Math.Min(hz, 3000));
+        voice.MaxDb = voice.VolumeDb = SoundBank.Db(sound, clip, gain, true) + (float)db;
+        double open = 1 - Math.Min(1, Loudness.FromDb(voice.VolumeDb) * Sounds.Carry(sound, blocks));
+        voice.AttenuationFilterDb = (float)Math.Max(-80, highs / Math.Max(open, 0.05));
+        voice.AttenuationFilterCutoffHz = (float)hz;
     }
 
-    private bool Known(Sound sound) => sound != Sound.None && Enum.IsDefined(sound);
+    private (double Walls, double Blocks) Way(Vec3d at) => Hearing is { } ear ? (ear.Walls(at), (at - ear.Ear).Length) : (0, 0);
 
-    private (AudioStreamWav Stream, float Db, float Pitch) Prepare(Sound sound, float gain, float pitch)
+    private Clip? Prepare(Sound sound)
     {
-        var info = Sounds.Info(sound);
+        if (!SoundBank.Known(sound) || Muted.Contains(sound)) return null;
         Played[sound] = PlayedCount(sound) + 1;
-        float jitter = 0.95f + (float)_rng.NextDouble() * 0.1f;
-        return (Stream(sound, _rng.Next(info.Variants)), Mathf.LinearToDb(Math.Max(info.Gain * gain, 0.001f)), pitch * jitter);
+        return Latest = OnlyVariant is { } variant ? SoundBank.Take(sound, variant) : SoundBank.Take(sound);
+    }
+
+    /// <summary>Für den Probelauf: jeder Klang genau so laut und so hoch, wie die Tabelle sagt.</summary>
+    public bool Steady { get; set; }
+
+    /// <summary>Für den Probelauf: Diese einzelnen Klänge bleiben aus, damit man misst, was ohne sie übrig ist.</summary>
+    public HashSet<Sound> Muted { get; } = [];
+
+    /// <summary>Für den Probelauf: immer diese Spielart; null: reihum.</summary>
+    public int? OnlyVariant { get; set; }
+
+    /// <summary>Kein Klang ist zweimal gleich (<see cref="Sounds.Spread"/>).</summary>
+    private (float Gain, float Pitch) Vary(Sound sound)
+    {
+        if (Steady) return (1, 1);
+        var (pitch, quieter) = Sounds.Spread(sound);
+        return (quieter > 0 ? (float)Loudness.FromDb(-quieter * _rng.NextDouble()) : 1, 1 + pitch * (2 * (float)_rng.NextDouble() - 1));
     }
 
     /// <summary>Ein Klang an einer Stelle in der Welt.</summary>
     public void Play(Sound sound, Vec3d at, float gain = 1, float pitch = 1)
     {
-        if (!Known(sound)) return;
+        var (walls, blocks) = Way(at);
+        if (!Sounds.Reaches(sound, gain, walls, blocks)) return;
+        Begin(sound, at, gain, pitch, walls, blocks, 0);
+        PlayedAt[sound] = at;
+    }
+
+    /// <summary>Ein eigener Schritt: unten bei dem Fuß, der ihn tut, damit links und rechts zu unterscheiden sind. <paramref name="dull"/>: siehe <see cref="Loud"/>.</summary>
+    public void PlayStep(Sound sound, Vec3d foot, float gain, float pitch, float dull)
+    {
+        Begin(sound, foot, gain, pitch, 0, 0, dull);
+        PlayedAt[sound] = null;
+    }
+
+    private void Begin(Sound sound, Vec3d at, float gain, float pitch, double walls, double blocks, float dull)
+    {
+        if (Prepare(sound) is not { } clip) return;
         var voice = Free(_voices, ref _next, v => v.Playing);
-        var (stream, db, scale) = Prepare(sound, gain, pitch);
-        voice.Stream = stream;
-        voice.Bus = AudioBuses.Of(sound);
-        voice.VolumeDb = db;
-        voice.PitchScale = scale;
-        voice.MaxDistance = Sounds.Info(sound).Range;
+        var vary = Vary(sound);
+        voice.Stream = clip.Stream;
+        Tune(voice, sound);
+        Loud(voice, sound, clip, gain * vary.Gain, walls, blocks, dull);
+        voice.PitchScale = Sounds.Natural(sound, pitch * vary.Pitch);
         voice.Position = _renderer.ToLocal(at);
         voice.Play();
     }
 
-    /// <summary>Ein Klang vom Spieler selbst (Schritte): immer in der Mitte.</summary>
-    public void PlayOwn(Sound sound, float gain = 1, float pitch = 1)
+    /// <summary>
+    /// Ein Klang vom Spieler selbst: immer in der Mitte. <paramref name="outdoors"/>: Er kommt von draußen, im Haus also gedämpft. Gibt zurück, wie viele
+    /// Sekunden er klingt, 0: gar nicht.
+    /// </summary>
+    public double PlayOwn(Sound sound, float gain = 1, float pitch = 1, bool outdoors = false)
     {
-        if (!Known(sound)) return;
+        if (Prepare(sound) is not { } clip) return 0;
         var voice = Free(_own, ref _nextOwn, v => v.Playing);
-        var (stream, db, scale) = Prepare(sound, gain, pitch);
-        voice.Stream = stream;
-        voice.Bus = AudioBuses.Of(sound);
-        voice.VolumeDb = db;
-        voice.PitchScale = scale;
+        int slot = Array.IndexOf(_own, voice);
+        _ownSound[slot] = sound;
+        _ownFade[slot] = default;
+        voice.Stream = clip.Stream;
+        var vary = Vary(sound);
+        outdoors |= Sounds.FromOutdoors(sound);
+        voice.Bus = outdoors ? AudioBuses.Of(Sound.Thunder) : AudioBuses.Of(sound);
+        voice.VolumeDb = SoundBank.Db(sound, clip, gain * vary.Gain * (outdoors ? Outside : 1), false);
+        voice.PitchScale = Sounds.Natural(sound, pitch * vary.Pitch);
         voice.Play();
+        PlayedAt[sound] = null;
+        return clip.Seconds / voice.PitchScale;
+    }
+
+    /// <summary>Blendet jeden dieser Klänge, der mit <see cref="PlayOwn"/> begann und noch läuft, in <paramref name="seconds"/> aus.</summary>
+    public void FadeOwn(Sound sound, double seconds)
+    {
+        for (int i = 0; i < OwnVoices; i++)
+        {
+            if (_ownSound[i] != sound || !_own[i].Playing || _ownFade[i].Total > 0) continue;
+            _ownFade[i] = (_own[i].VolumeDb, seconds, seconds);
+            _fading++;
+        }
+    }
+
+    private void FadeOwns(double dt)
+    {
+        _fading = 0;
+        for (int i = 0; i < OwnVoices; i++)
+        {
+            var (db, left, total) = _ownFade[i];
+            if (total <= 0) continue;
+            left -= dt;
+            if (left > 0 && _own[i].Playing)
+            {
+                _own[i].VolumeDb = db + (float)Loudness.ToDb(left / total);
+                _ownFade[i] = (db, left, total);
+                _fading++;
+                continue;
+            }
+            _own[i].Stop();
+            _ownFade[i] = default;
+        }
     }
 
     /// <summary>
     /// Die Dauerklänge, die jetzt laufen sollen (Maschinen, Feuer, Wasser): neue beginnen, alle anderen verstummen, die bleibenden
-    /// ändern nur Ort (der Nullpunkt der Zeichnung wandert) und Lautstärke.
+    /// ändern nur Ort (der Nullpunkt der Zeichnung wandert), Lautstärke und Geschwindigkeit.
     /// </summary>
-    public void SetLoops(IReadOnlyList<(Sound Sound, Vec3d At, float Gain)> wanted)
+    public void SetLoops(IReadOnlyList<(Sound Sound, Vec3d At, float Gain, float Pitch)> wanted)
     {
         foreach (var loop in _loops.Values) loop.Wanted = false;
-        foreach (var (sound, at, gain) in wanted)
+        foreach (var (sound, at, gain, pitch) in wanted)
         {
-            if (!Known(sound)) continue;
+            var (walls, blocks) = Way(at);
             if (!_loops.TryGetValue((sound, at), out var loop))
             {
-                var info = Sounds.Info(sound);
-                var voice = new AudioStreamPlayer3D
-                {
-                    UnitSize = 4, AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.InverseDistance, Bus = AudioBuses.Of(sound),
-                    Stream = Stream(sound, 0), MaxDistance = info.Range, PitchScale = 0.97f + (float)_rng.NextDouble() * 0.06f, VolumeDb = -80,
-                };
+                if (Lasting(sound) is not { } clip) continue; // kommt beim nächsten Mal
+                var voice = Placed();
+                voice.Stream = clip.Stream;
+                // was sich dreht, bleibt im Takt des Bildes; alles andere klingt an jedem Ort eine Spur anders
+                loop = new Loop { Voice = voice, Clip = clip, Walls = walls, Own = Sounds.TurnsAt(sound) > 0 ? 1 : 0.96f + (float)_rng.NextDouble() * 0.08f, Pitch = pitch };
+                voice.PitchScale = loop.Own * pitch;
+                Tune(voice, sound);
                 AddChild(voice);
-                _loops[(sound, at)] = loop = new Loop { Voice = voice };
+                _loops[(sound, at)] = loop;
                 Played[sound] = PlayedCount(sound) + 1;
                 // an beliebiger Stelle anfangen, damit gleiche Maschinen nebeneinander nicht im Gleichtakt klingen
                 voice.Position = _renderer.ToLocal(at);
-                voice.Play((float)(_rng.NextDouble() * voice.Stream.GetLength()));
+                voice.Play((float)(_rng.NextDouble() * clip.Seconds));
             }
             loop.Voice.Position = _renderer.ToLocal(at);
-            loop.Gain = gain;
+            (loop.Gain, loop.PitchTarget, loop.WallsTarget, loop.Blocks) = (gain, pitch, walls, blocks);
             loop.Wanted = true;
         }
     }
 
+    /// <summary>Für Dauerklänge, die gleich noch einmal gefragt werden.</summary>
+    private static Clip? Lasting(Sound sound) => SoundBank.Known(sound) ? SoundBank.Take(sound) : null;
+
+    /// <summary>So rasch laufen Maschinen hörbar an und aus (Verhältnis je Sekunde).</summary>
+    private const float PitchFade = 0.6f;
+
+    /// <summary>So rasch (dB je Sekunde) kommt eine Wand dazwischen oder fällt weg.</summary>
+    private const double WallFade = 40;
+
+    private float _hall = 1; // um so viel sind alle zusammen gerade leiser gestellt
+
     private void FadeLoops(float dt)
     {
+        double power = 0;
+        foreach (var (key, loop) in _loops)
+            if (!Sounds.Warns(key.Sound)) power += Math.Pow(10, (Sounds.Level(key.Sound) - loop.Walls * 0.6) / 10) * Math.Pow(loop.Gain * loop.Level * Sounds.Carry(key.Sound, loop.Blocks), 2);
+        _hall = Mathf.MoveToward(_hall, Sounds.Restrain(power, Sounds.MostHum), dt);
         foreach (var (key, loop) in _loops)
         {
+            if (loop.Pitch != loop.PitchTarget) loop.Voice.PitchScale = loop.Own * (loop.Pitch = Mathf.MoveToward(loop.Pitch, loop.PitchTarget, dt * PitchFade));
             loop.Level = Mathf.MoveToward(loop.Level, loop.Wanted ? 1 : 0, dt * LoopFade);
             if (loop.Level <= 0 && !loop.Wanted) _faded.Add(key);
-            float loud = loop.Gain * loop.Level;
-            if (Math.Abs(loud - loop.Shown) < 0.002f) continue;
-            loop.Shown = loud;
-            loop.Voice.VolumeDb = Mathf.LinearToDb(Math.Max(Sounds.Info(key.Sound).Gain * loud, 0.0001f));
+            float loud = loop.Gain * loop.Level * (Sounds.Warns(key.Sound) ? 1 : _hall);
+            loop.Walls = Mathf.MoveToward(loop.Walls, loop.WallsTarget, dt * WallFade);
+            double way = loop.Walls * 4 + loop.Blocks;
+            if (Math.Abs(loud - loop.Shown) < 0.002f && Math.Abs(way - loop.Heard) < 0.3) continue;
+            (loop.Shown, loop.Heard) = (loud, way);
+            Loud(loop.Voice, key.Sound, loop.Clip, loud, loop.Walls, loop.Blocks);
         }
         if (_faded.Count == 0) return;
         foreach (var key in _faded)
@@ -216,50 +312,105 @@ public partial class SoundPlayer : Node3D
         _faded.Clear();
     }
 
-    public bool Muffled
-    {
-        set
-        {
-            if (_muffle is not null && AudioServer.IsBusEffectEnabled(0, 0) != value) AudioServer.SetBusEffectEnabled(0, 0, value);
-        }
-    }
-
-    public override void _ExitTree() => Muffled = false;
-
-    /// <summary>Ein Klang rundum ohne Ort (Regen, Wind): <paramref name="gain"/> 0 bis 1, weich nachgeführt.</summary>
-    public void SetBed(Sound sound, float gain)
+    /// <summary>
+    /// Ein Klang rundum ohne Ort (Regen, Wind): <paramref name="gain"/> 0 bis 1, weich nachgeführt; <paramref name="strength"/> 0 bis 1 wählt zwischen
+    /// der leichten und der starken Aufnahme.
+    /// </summary>
+    public void SetBed(Sound sound, float gain, float strength = 1)
     {
         if (!_beds.TryGetValue(sound, out var bed))
         {
-            if (gain <= 0.001f) return;
-            var voice = new AudioStreamPlayer { Stream = Stream(sound, 0), Bus = AudioBuses.Of(sound), VolumeDb = -80 };
-            AddChild(voice);
-            voice.Play((float)(_rng.NextDouble() * voice.Stream.GetLength()));
+            if (gain <= 0.001f || Layers(sound) is not { } layers) return;
+            _beds[sound] = bed = new Bed { Layers = layers, Strength = strength };
             Played[sound] = PlayedCount(sound) + 1;
-            bed = (voice, 0, 0);
         }
-        _beds[sound] = bed with { Target = Math.Clamp(gain, 0, 1) };
+        bed.Target = Math.Clamp(gain, 0, 1);
+        bed.StrengthTarget = strength;
     }
 
-    public float BedLevel(Sound sound) => _beds.TryGetValue(sound, out var bed) ? bed.Level : 0;
+    private (AudioStreamPlayer, Clip)[]? Layers(Sound sound)
+    {
+        var clips = new Clip[SoundFiles.ByStrength(sound) ? Math.Min(2, SoundBank.Variants(sound)) : 1];
+        for (int i = 0; i < clips.Length; i++)
+        {
+            if (SoundBank.Take(sound, i) is not { } clip) return null; // beim nächsten Mal
+            clips[i] = clip;
+        }
+        return Array.ConvertAll(clips, clip =>
+        {
+            var voice = new AudioStreamPlayer { Stream = clip.Stream, Bus = AudioBuses.Of(sound), VolumeDb = -80 };
+            AddChild(voice);
+            voice.Play((float)(_rng.NextDouble() * clip.Seconds));
+            return (voice, clip);
+        });
+    }
+
+    /// <summary>Für den Probelauf: wie viele Stimmen gerade diesen Klang vom Spieler selbst oder vom Himmel spielen und nicht schon ausblenden.</summary>
+    public int OwnRunning(Sound sound)
+    {
+        int n = 0;
+        for (int i = 0; i < OwnVoices; i++)
+            if (_ownSound[i] == sound && _own[i].Playing && _ownFade[i].Total <= 0) n++;
+        return n;
+    }
+
+    /// <summary>Für den Probelauf: wie laut dieser Klang rundum gerade ankommt, 0 bis 1.</summary>
+    public float BedLevel(Sound sound) => _beds.TryGetValue(sound, out var bed) ? Arrives(sound, bed) : 0;
+
+    private float Arrives(Sound sound, Bed bed) => Sounds.FromOutdoors(sound) ? bed.Level * Outside : bed.Level;
+
+    /// <summary>So oft je Sekunde werden Dauerklänge und Ausblenden nachgestellt; dazwischen glättet Godot selbst.</summary>
+    private const double Steps = 30;
+
+    private double _since;
 
     public override void _Process(double delta)
     {
-        if (_loops.Count > 0) FadeLoops((float)delta);
-        if (_beds.Count == 0) return;
-        foreach (var sound in new List<Sound>(_beds.Keys))
+        if ((_since += delta) < 1 / Steps) return;
+        double dt = _since;
+        _since = 0;
+        if (_loops.Count > 0) FadeLoops((float)dt);
+        if (_beds.Count > 0) FadeBeds((float)dt);
+        if (_fading > 0) FadeOwns(dt);
+    }
+
+    /// <summary>Für den Probelauf: so viele Stimmen mit Ort laufen gerade, Dauerklänge mitgezählt.</summary>
+    public int Running
+    {
+        get
         {
-            var bed = _beds[sound];
-            float level = Mathf.MoveToward(bed.Level, bed.Target, (float)delta * 0.7f);
-            if (level <= 0 && bed.Target <= 0)
+            int n = _loops.Count;
+            foreach (var voice in _voices)
+                if (voice.Playing) n++;
+            return n;
+        }
+    }
+
+    private void FadeBeds(float dt)
+    {
+        double power = 0;
+        foreach (var (sound, bed) in _beds) power += Math.Pow(10, Sounds.Level(sound) / 10) * Arrives(sound, bed) * Arrives(sound, bed);
+        float less = Sounds.Restrain(power);
+        foreach (var (sound, bed) in _beds)
+        {
+            bed.Level = Mathf.MoveToward(bed.Level, bed.Target, dt * 0.7f);
+            bed.Strength = Mathf.MoveToward(bed.Strength, bed.StrengthTarget, dt * 0.2f);
+            if (bed.Level <= 0 && bed.Target <= 0)
             {
-                bed.Voice.QueueFree();
-                _beds.Remove(sound);
+                _still.Add(sound);
                 continue;
             }
-            bed.Voice.VolumeDb = Mathf.LinearToDb(Math.Max(Sounds.Info(sound).Gain * level, 0.0001f));
-            _beds[sound] = bed with { Level = level };
+            var (light, strong) = bed.Layers.Length == 2 ? SoundFiles.Blend(bed.Strength) : (1, 0);
+            for (int i = 0; i < bed.Layers.Length; i++)
+                bed.Layers[i].Voice.VolumeDb = SoundBank.Db(sound, bed.Layers[i].Clip, Arrives(sound, bed) * less * (i == 0 ? light : strong), false);
         }
+        if (_still.Count == 0) return;
+        foreach (var sound in _still)
+        {
+            foreach (var (voice, _) in _beds[sound].Layers) voice.QueueFree();
+            _beds.Remove(sound);
+        }
+        _still.Clear();
     }
 
     /// <summary>Eine freie Stimme, sonst die am längsten laufende.</summary>

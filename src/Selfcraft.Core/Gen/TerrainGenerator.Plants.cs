@@ -173,7 +173,7 @@ public sealed partial class TerrainGenerator
         double bush = forest > -0.1 && forest < 0.35 ? 0.006 : 0.0015;
         if (r < bush) return r < bush * 0.5 ? BlockIds.BerryBushRipe : BlockIds.BerryBush;
         // Vintage Story: lose Stöcke liegen unter Bäumen (blockpatches/other.json), im Wald viele, am Waldrand wenige (Mengen vorläufig)
-        double sticks = forest > 0.15 ? 0.025 : forest > -0.2 ? 0.004 : 0;
+        double sticks = forest > 0.15 ? 0.045 : forest > -0.2 ? 0.01 : 0;
         if (Hashing.Unit(Seed, x, 17, z) < sticks) return BlockIds.LooseSticks;
         if (WildCropAt(x, z, h) is var crop && crop != BlockIds.Air) return crop;
         if (Undergrowth(x, z, h, forest) is var under && under != BlockIds.Air) return under;
@@ -328,7 +328,7 @@ public sealed partial class TerrainGenerator
                 // Äste und Wurzeln gehen nicht durch das Holz eines Nachbarn, sein Stamm bliebe sonst darüber in der Luft hängen
                 bool limb = Trees.IsLog(id) && ((uint)ox >= width || (uint)oz >= width);
                 if (limb && (uint)(baseY + oy - y0) < S && Trees.IsLog(chunk.Get(dx + ox, baseY + oy - y0, dz + oz))) continue;
-                TrySet(chunk, x0, y0, z0, tx + ox, baseY + oy, tz + oz, id, onlyAir: !Trees.IsLog(id));
+                TrySet(chunk, x0, y0, z0, tx + ox, baseY + oy, tz + oz, WildStuffs.GrownLog(Seed, tx + ox, baseY + oy, tz + oz, id), onlyAir: !Trees.IsLog(id));
             }
             HangVines(chunk, x0, y0, z0, tx, baseY, tz, h, shape);
             HangHive(chunk, x0, y0, z0, tx, tz, h, plan);
@@ -346,7 +346,8 @@ public sealed partial class TerrainGenerator
         if (_grown.TryGet((tx, tz), out var tree)) return tree;
         return _grown.Keep((tx, tz), Trees.Shape(plan, (ox, oy, oz) => Hashing.Unit(Seed, tx + ox, h + 1 + oy, tz + oz), (ox, oz) =>
         {
-            var g = FinishedGroundAt(tx + ox, tz + oz);
+            // Fürs Fernland reicht der Boden ohne die Stufen in Gruben, sie zu suchen kostete mehr als der Baum
+            var g = Distant ? GroundAt(tx + ox, tz + oz) : FinishedGroundAt(tx + ox, tz + oz);
             return g.Flooded || IsCaveMouth(tx + ox, tz + oz) ? Trees.NoGround : g.Height - h;
         }));
     }

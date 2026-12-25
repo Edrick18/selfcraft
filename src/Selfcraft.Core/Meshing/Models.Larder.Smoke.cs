@@ -189,12 +189,23 @@ public static partial class Models
         l.Add(new(8 - r, y0, 8 - s, 8 + r, y1, 8 + s, tile, RotY: -45, Ox: 8, Oz: 8));
     }
 
-    /// <summary>Das Holz, das noch nicht schwelt: Scheite oder Stämme auf den Spänen, je mehr da ist, desto höher.</summary>
+    /// <summary>Das Holz, das noch nicht schwelt: Scheite, Stämme oder Torfstücke auf den Spänen, je mehr da ist, desto höher.</summary>
     private static void SmokePanContents(List<ModelBox> l, IReadOnlyList<ItemStack> items)
     {
         if (items.Count == 0 || items[0].IsEmpty) return;
         var wood = items[0];
         PanDisc(l, 5.2f, 1.1f, 2.35f, Sm(Larder.SmokeChips));
+        if (wood.Id == ItemIds.PeatPiece)
+        {
+            int peat = Peat.Tile(Peat.TilePiece);
+            for (int i = 0; i < wood.Count && i < 12; i++)
+            {
+                int layer = i / 3, at = i % 3;
+                float y = 2.3f + layer * 1.35f, z = 8 + (at - 1) * 2.5f, turn = (i * 37 % 13 - 6) * 1.1f + layer % 2 * 90;
+                l.Add(new(5.2f + i % 2 * 0.4f, y, z - 1.05f, 10.6f + i % 3 * 0.2f, y + 1.3f, z + 1.05f, peat, TopTile: peat, RotY: turn, Ox: 8, Oy: 0, Oz: 8, Dv: i * 0.23f));
+            }
+            return;
+        }
         bool log = wood.Id != ItemIds.Firewood;
         var def = log ? BlockRegistry.Get(wood.Id) : BlockRegistry.Get(BlockIds.Log);
         float r = log ? 1.35f : 0.75f, half = log ? 4.6f : 3.9f;

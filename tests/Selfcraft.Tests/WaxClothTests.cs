@@ -19,10 +19,10 @@ public static class WaxClothTests
     {
         var foods = ItemRegistry.All.Select(d => S(d.Id, System.Math.Min(d.MaxStack, 3), 5000)).Where(Wrapping.Fits).ToList();
         Console.WriteLine($"  {foods.Count} Dinge lassen sich einwickeln");
-        // Beim Einwickeln fällt nichts nebenbei ab: keine Gräten, kein Eimer, kein Rähmchen
+        // Beim Einwickeln fällt nichts nebenbei ab: kein Eimer, kein Rähmchen
         var wrap = new Recipe(Wrapping.WrapRecipe, S(ItemIds.WrappedFood), []);
         foreach (var food in foods)
-            Assert.True(FishItems.Leftover(wrap, food).IsEmpty && HiveItems.Leftover(wrap, food).IsEmpty && IceCream.Remainder(food).IsEmpty && Wrapping.Leftover(wrap, food).IsEmpty,
+            Assert.True(HiveItems.Leftover(wrap, food).IsEmpty && IceCream.Remainder(food).IsEmpty && Wrapping.Leftover(wrap, food).IsEmpty,
                 $"{ItemRegistry.Get(food.Id).Name}: nichts nebenbei");
         foreach (var food in foods)
             for (int wear = 0; wear < Wrapping.Uses; wear++)

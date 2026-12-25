@@ -102,7 +102,7 @@ public static class Wrapping
     // ---------------- Essen und Anzeige ----------------
 
     /// <summary>Lässt es sich direkt aus dem Tuch essen?</summary>
-    public static bool CanEat(ItemStack s) => Is(s.Id) && ItemRegistry.Get(Inside(s).Id).Food is not null;
+    public static bool CanEat(ItemStack s) => Is(s.Id) && ItemRegistry.Get(Inside(s).Id).IsFood;
 
     /// <summary>„Im Wachstuch: 4 × Brot (+240 Sättigung, Getreide, noch 9 Tage frisch)“.</summary>
     public static string Describe(ItemStack s, double? nowMinutes)

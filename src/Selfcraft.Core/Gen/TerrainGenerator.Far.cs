@@ -25,53 +25,56 @@ public sealed partial class TerrainGenerator
     public FarTile FarTileAt(FarKey key, FarBuilt? built = null)
     {
         var tile = new FarTile(key);
-        var spots = ArrayPool<(int X, int Z, int H)>.Shared.Rent(FarLand.Side * FarLand.Side); // die Säule, die für jede Zelle steht, und ihr Boden
+        var spots = ArrayPool<FarSpot>.Shared.Rent(FarLand.Side * FarLand.Side);
         if (key.Level <= FarExact) FarExactly(tile, spots);
         else FarRoughly(tile, spots);
         var changed = FarChanges(tile, spots, built);
         FarFlanks(tile, spots, changed);
         for (int i = 0; i < FarLand.Side * FarLand.Side; i++)
         {
-            var (x, z, h) = spots[i];
+            var (x, z, h) = (spots[i].X, spots[i].Z, changed?[i] > 0 ? tile.Ground[i] : spots[i].H);
+            if (key.Level <= FarTile.LitterUntil && tile.Water[i] == 0)
+                tile.Litter[i] = (byte)System.Math.Round(ForestFloor(key.MinX + (i % FarLand.Side - 1) * key.Cell + key.Cell / 2, key.MinZ + (i / FarLand.Side - 1) * key.Cell + key.Cell / 2) * 31);
             double mean = MeanTemperature?.Invoke(x, z) ?? 10;
             tile.Temperature[i] = (byte)System.Math.Clamp(1 + System.Math.Round((mean - ColumnClimate.MinTemperature) / (ColumnClimate.MaxTemperature - ColumnClimate.MinTemperature) * 254), 1, 255);
             tile.Rain[i] = (byte)System.Math.Clamp(System.Math.Round(Rain(x, z, h)), 0, 255);
             tile.Frost[i] = tile.Water[i] > 0 ? FarIce(x, z, h, tile.Water[i], tile.Temperature[i])
-                : changed?[i] == true && !Selfcraft.Core.Time.Weather.HoldsSnow(tile.Top[i]) ? (ushort)0 : FarSnow(x, z, h, tile.Temperature[i]);
+                : changed?[i] > 0 && !Selfcraft.Core.Time.Weather.HoldsSnow(tile.Top[i]) ? (ushort)0 : FarSnow(x, z, h, tile.Temperature[i]);
         }
-        ArrayPool<(int, int, int)>.Shared.Return(spots);
+        ArrayPool<FarSpot>.Shared.Return(spots);
         return tile;
     }
+
+    /// <summary>
+    /// Die Säule, die für eine Zelle steht, und ihr gewachsener Boden, dazu die Säule mit der höchsten Stufe zu einer Nachbarin: Dort steht die Wand, wenn die
+    /// Zelle eine hat. In groben Stufen ist es dieselbe.
+    /// </summary>
+    private readonly record struct FarSpot(int X, int Z, int H, int EdgeX, int EdgeZ);
 
     // ---------------- Feine Stufen ----------------
 
     /// <summary>
-    /// Liegt der Boden so viele Blöcke tiefer als der Fuß eines Baums, zählt dessen Krone dort nicht: Eine Kachel weiß nicht, wo eine Krone unten aufhört, und
-    /// ein Baum an der Felskante machte die ganze Wand unter sich zu Laub. Das trifft weniger als eine von hundert Säulen unter Kronen.
-    /// </summary>
-    private const int FarHanging = 4;
-
-    /// <summary>
-    /// Alle Säulen eines Rechtecks mit einer Säule Rand: Boden und was die Bäume darüber decken, mit <c>hanging</c> auch dort, wo Kronen über eine Felskante
-    /// ragen (<see cref="FarHanging"/>).
+    /// Alle Säulen eines Rechtecks mit einer Säule Rand: Boden, was die Bäume darüber decken und wo ihre Stämme stehen. Jeder Baum ist der, den auch die
+    /// Erzeugung dort baut: So ändert sich an seinem Umriss nichts, wenn beim Näherkommen der echte Chunk an die Stelle der Kachel tritt.
     /// </summary>
     private sealed class FarColumns
     {
         public readonly int X0, Z0, Side;
         public readonly Ground[] Ground;
-        public readonly byte[] Crown;   // Höhe des obersten Blocks eines Baums, 0 ohne
-        public readonly ushort[] Leaves;
-        public readonly byte[] Foot;    // Boden, auf dem dieser Baum steht; nur mit hanging
+        private readonly byte[] _crown, _low;
+        private readonly ushort[] _leaves, _wood;
 
-        public FarColumns(TerrainGenerator gen, int x0, int z0, int side, bool trees = true, bool hanging = false)
+        public FarGrid Grid => new(Ground, _crown, _low, _leaves, _wood, Side);
+
+        public FarColumns(TerrainGenerator gen, int x0, int z0, int side, bool trees = true)
         {
             (X0, Z0, Side) = (x0, z0, side);
             int n = side * side;
             Ground = ArrayPool<Ground>.Shared.Rent(n);
-            Crown = ArrayPool<byte>.Shared.Rent(n);
-            Leaves = ArrayPool<ushort>.Shared.Rent(n);
-            Foot = hanging ? new byte[n] : [];
-            Array.Clear(Crown, 0, n);
+            (_crown, _low) = (ArrayPool<byte>.Shared.Rent(n), ArrayPool<byte>.Shared.Rent(n));
+            (_leaves, _wood) = (ArrayPool<ushort>.Shared.Rent(n), ArrayPool<ushort>.Shared.Rent(n));
+            Array.Clear(_crown, 0, n);
+            Array.Clear(_wood, 0, n);
             int x1 = x0 + side - 1, z1 = z0 + side - 1;
             for (int cz = z0 >> 5; cz <= z1 >> 5; cz++)
             for (int cx = x0 >> 5; cx <= x1 >> 5; cx++)
@@ -86,31 +89,45 @@ public sealed partial class TerrainGenerator
             foreach (var (tx, tz, plan) in gen.TreesIn(x0 - reach, z0 - reach, x1 + reach, z1 + reach))
             {
                 int h = gen.GroundAt(tx, tz).Height;
-                foreach (var c in TreeOutline.Of(plan).Columns)
+                if ((uint)(tx - x0) < side && (uint)(tz - z0) < side)
+                    _wood[(tz - z0) * side + tx - x0] = (ushort)(Trees.LogOf(plan.Kind) | (Trees.TrunkWidth(plan) > 1 ? FarGrid.Thick : 0));
+                foreach (var c in gen.GrownOutline(tx, tz, h, plan).Columns)
                 {
                     int x = tx + c.Dx - x0, z = tz + c.Dz - z0;
                     if ((uint)x >= side || (uint)z >= side) continue;
-                    int i = z * side + x, top = h + c.Top;
-                    if (top <= Crown[i] || top <= Ground[i].Height + 1) continue; // im Hang steckt sie im Boden
-                    if (!hanging && h - Ground[i].Height >= FarHanging) continue;
-                    (Crown[i], Leaves[i]) = ((byte)System.Math.Min(top, 255), c.Block);
-                    if (hanging) Foot[i] = (byte)h;
+                    int i = z * side + x, top = System.Math.Min(h + c.Top, 255), low = System.Math.Max(System.Math.Min(h + c.Low, 255), Ground[i].Height + 1);
+                    if (top <= Ground[i].Height + 1) continue; // im Hang steckt sie im Boden
+                    if (_crown[i] == 0) (_crown[i], _low[i], _leaves[i]) = ((byte)top, (byte)low, c.Block);
+                    else if (top <= _crown[i]) _low[i] = (byte)Joined(_low[i], top, low);
+                    else (_crown[i], _low[i], _leaves[i]) = ((byte)top, (byte)Joined(low, _crown[i], _low[i]), c.Block);
                 }
             }
         }
 
+        /// <summary>
+        /// Unterkante zweier Kronen in einer Säule. Die niedrigere zählt mit, wenn zwischen beiden weniger Luft ist, als sie selbst dick ist
+        /// (<see cref="CrownRun"/>).
+        /// </summary>
+        private static int Joined(int low, int lowerTop, int lowerLow) => low - lowerTop - 1 < lowerTop - lowerLow + 1 ? System.Math.Min(low, lowerLow) : low;
+
         public void Return()
         {
             ArrayPool<Ground>.Shared.Return(Ground);
-            ArrayPool<byte>.Shared.Return(Crown);
-            ArrayPool<ushort>.Shared.Return(Leaves);
+            foreach (var bytes in (ReadOnlySpan<byte[]>)[_crown, _low]) ArrayPool<byte>.Shared.Return(bytes);
+            foreach (var ids in (ReadOnlySpan<ushort[]>)[_leaves, _wood]) ArrayPool<ushort>.Shared.Return(ids);
         }
 
         /// <summary>Größter Höhenunterschied einer Säule zu tieferen Nachbarn (wie <see cref="DropAt"/>).</summary>
         public int Drop(int i) => Ground[i].Height - System.Math.Min(System.Math.Min(Ground[i - 1].Height, Ground[i + 1].Height), System.Math.Min(Ground[i - Side].Height, Ground[i + Side].Height));
     }
 
-    private void FarExactly(FarTile tile, (int X, int Z, int H)[] spots)
+    /// <summary>Der Baum an dieser Stelle, wie die Erzeugung ihn hinstellt (<see cref="GrownTree"/>), als Umriss.</summary>
+    private TreeOutline GrownOutline(int tx, int tz, int h, TreePlan plan) =>
+        _outlines.TryGet((tx, tz), out var known) ? known : _outlines.Keep((tx, tz), TreeOutline.Of(GrownTree(tx, tz, h, plan), Trees.TrunkWidth(plan)));
+
+    private readonly RecentCells<(int, int), TreeOutline> _outlines = new(8192);
+
+    private void FarExactly(FarTile tile, FarSpot[] spots)
     {
         var key = tile.Key;
         int cell = key.Cell;
@@ -119,11 +136,15 @@ public sealed partial class TerrainGenerator
         for (int cx = 0; cx < FarLand.Side; cx++)
         {
             int at = (cz * cell + 1) * columns.Side + cx * cell + 1, i = cz * FarLand.Side + cx;
-            var g = FarCell(columns.Ground, columns.Crown, columns.Leaves, columns.Side, at, cell, FarRoll(key.X * FarLand.Cells + cx - 1, key.Level, key.Z * FarLand.Cells + cz - 1));
+            var g = FarCell(columns.Grid, at, cell, FarRoll(key.X * FarLand.Cells + cx - 1, key.Level, key.Z * FarLand.Cells + cz - 1));
             (tile.Ground[i], tile.Water[i], tile.Crown[i], tile.Leaves[i]) = (g.Ground, g.Water, g.Crown, g.Leaves);
+            (tile.Under[i], tile.Wood[i], tile.Stem[i]) = (g.Under, g.Wood, g.Stem);
             int x = columns.X0 + g.Spot % columns.Side, z = columns.Z0 + g.Spot / columns.Side;
-            spots[i] = (x, z, columns.Ground[g.Spot].Height);
-            (tile.Top[i], tile.Flank[i]) = FarSurface(x, z, columns.Ground[g.Spot], columns.Drop(g.Spot));
+            (tile.Top[i], tile.Flank[i], _) = FarSurface(x, z, columns.Ground[g.Spot], columns.Drop(g.Spot), cell);
+            var (edge, step) = (g.Spot, columns.Drop(g.Spot));
+            for (int k = 0; k < cell * cell; k++)
+                if (at + k / cell * columns.Side + k % cell is var c && columns.Drop(c) is var drop && drop > step) (edge, step) = (c, drop);
+            spots[i] = new FarSpot(x, z, columns.Ground[g.Spot].Height, columns.X0 + edge % columns.Side, columns.Z0 + edge / columns.Side);
         }
         columns.Return();
     }
@@ -132,16 +153,22 @@ public sealed partial class TerrainGenerator
     private static double FarRoll(int cellX, int level, int cellZ) => Hashing.Unit(8203, cellX, level, cellZ);
 
     /// <summary>Eine Zelle aus ihren Säulen: Werte wie in <see cref="FarTile"/> und die Säule, deren Boden für sie steht.</summary>
-    private readonly record struct Gathered(int Spot, byte Ground, byte Water, byte Crown, ushort Leaves);
+    private readonly record struct Gathered(int Spot, byte Ground, byte Water, byte Crown, ushort Leaves, byte Under, ushort Wood, byte Stem);
 
     /// <summary>
-    /// Fasst die Säulen einer Zelle zusammen: Wasser und Krone gelten, wo die meisten Säulen sie haben, die Höhen sind Mittelwerte. Im Wald schließt das kleine
+    /// Fasst die Säulen einer Zelle zusammen: Wasser und Krone gelten, wo die meisten Säulen sie haben, der Boden ist ihr Mittel. Im Wald schließt das kleine
     /// Lücken; damit die Waldfläche im Ganzen stimmt, braucht eine Krone in Zellen aus 16 Säulen darum etwas mehr als die Hälfte. Wo es auf eine Säule ankommt,
-    /// entscheidet <paramref name="roll"/>. Gibt die Säule zurück, deren Boden für die Zelle steht.
+    /// entscheidet <paramref name="roll"/>. Eine Krone reicht so weit hinauf und hinunter, wie mindestens ein Drittel ihrer Säulen Laub trägt: So kommt die
+    /// Zelle den wirklichen Bäumen am nächsten, von der Seite gesehen und im Raum (gegen Mittel, höchsten und tiefsten Block verglichen). Hängen Kronen weit
+    /// übereinander (ein Baum oben auf der Felskante, einer unten), zählt die mit den meisten Säulen. Von mehreren Stämmen zählt der höchste. An Mauern und
+    /// Felskanten gibt es das Mittel nirgends: Dort steht der Boden so hoch wie in der mittleren Säule, sonst bekäme jeder Turm eine halbhohe Stufe. Gibt die
+    /// Säule zurück, deren Boden für die Zelle steht.
     /// </summary>
-    private static Gathered FarCell(ReadOnlySpan<Ground> grounds, ReadOnlySpan<byte> crowns, ReadOnlySpan<ushort> leaves, int side, int at, int cell, double roll)
+    private static Gathered FarCell(in FarGrid grid, int at, int cell, double roll)
     {
-        int n = cell * cell, wet = 0, crowned = 0;
+        var grounds = grid.Ground;
+        var crowns = grid.Crown;
+        int side = grid.Side, n = cell * cell, wet = 0, crowned = 0;
         for (int dz = 0; dz < cell; dz++)
         for (int dx = 0; dx < cell; dx++)
         {
@@ -151,7 +178,8 @@ public sealed partial class TerrainGenerator
         }
         var (most, tie) = cell == 2 ? (2, 0.4) : (9, 0.7); // geeicht an 240 Gegenden in allen Klimazonen
         bool water = wet * 2 > n || wet * 2 == n && roll < 0.5, crown = crowned > most || crowned == most && roll < tie;
-        int ground = 0, tops = 0, spot = -1, under = -1;
+        int ground = 0, spot = -1, stem = -1, leafy = 0, lowest = 255, highest = 0;
+        Span<byte> top = stackalloc byte[n], low = stackalloc byte[n];
         for (int dz = 0; dz < cell; dz++)
         for (int dx = 0; dx < cell; dx++)
         {
@@ -160,15 +188,74 @@ public sealed partial class TerrainGenerator
             if (g.Flooded == water)
             {
                 ground += g.Height;
+                (lowest, highest) = (System.Math.Min(lowest, g.Height), System.Math.Max(highest, g.Height));
                 if (spot < 0) spot = k;
             }
+            if (grid.Wood[k] != 0 && !water && (stem < 0 || crowns[k] > crowns[stem])) stem = k;
             if (!crown || crowns[k] == 0) continue;
-            tops += crowns[k];
-            if (under < 0) under = k;
+            (top[leafy], low[leafy++]) = (crowns[k], grid.Low[k]);
         }
         int dry = water ? wet : n - wet, height = (ground * 2 + dry) / (dry * 2);
-        byte tall = crown ? (byte)System.Math.Max(1, (tops * 2 + crowned) / (crowned * 2) - height) : (byte)0;
-        return new Gathered(spot, (byte)height, water ? (byte)grounds[spot].Water : (byte)0, tall, crown ? leaves[under] : (ushort)0);
+        if (highest - lowest > FarStep * cell) (height, spot) = Middle(grid, at, cell, water, dry);
+        int tall = 0, under = 0;
+        ushort leaves = 0;
+        if (crown)
+        {
+            top[..leafy].Sort();
+            low[..leafy].Sort();
+            var (from, to) = Thickest(top[..leafy], low[..leafy]);
+            int share = (to - from) / 3;
+            (tall, under) = (top[to - 1 - share] - height, low[from + share] - height - 1);
+            if (tall <= 0) crown = false; // sie steckt in der Wand
+            else
+                for (int i = 0; i < n && leaves == 0; i++)
+                    if (at + i / cell * side + i % cell is var k && crowns[k] >= low[from] && crowns[k] <= top[to - 1]) leaves = grid.Leaves[k];
+        }
+        if (!crown) (tall, under) = (0, stem >= 0 ? grid.Low[stem] - height - 1 : 0);
+        under = System.Math.Clamp(under, 0, crown ? tall - 1 : 255);
+        var (wood, where) = ((ushort)0, (byte)0);
+        if (stem >= 0 && under > 0)
+            (wood, where) = ((ushort)(grid.Wood[stem] & ~FarGrid.Thick), FarTile.StemOf((stem - at) % side, (stem - at) / side, (grid.Wood[stem] & FarGrid.Thick) != 0));
+        return new Gathered(spot, (byte)height, water ? (byte)grounds[spot].Water : (byte)0, (byte)tall, leaves, wood == 0 && !crown ? (byte)0 : (byte)under, wood, where);
+    }
+
+    /// <summary>Ab so vielen Blöcken Höhenunterschied je Block Zellbreite ist es eine Kante und kein Hang.</summary>
+    private const int FarStep = 2;
+
+    /// <summary>So viel Luft muss mindestens zwischen zwei Kronen sein, damit sie nicht als eine gelten.</summary>
+    private const int FarApart = 3;
+
+    /// <summary>Höhe der mittleren Säule einer Zelle (von zweien die höhere) und die Säule selbst.</summary>
+    private static (int Height, int Spot) Middle(in FarGrid grid, int at, int cell, bool water, int counted)
+    {
+        Span<int> all = stackalloc int[counted];
+        int n = 0;
+        for (int dz = 0; dz < cell; dz++)
+        for (int dx = 0; dx < cell; dx++)
+        {
+            int k = at + dz * grid.Side + dx;
+            if (grid.Ground[k].Flooded == water) all[n++] = grid.Ground[k].Height << 16 | 0xFFFF - k + at; // bei gleicher Höhe zählt die erste Säule
+        }
+        all.Sort();
+        int height = all[counted / 2] >> 16;
+        while (n > 1 && all[n - 1] >> 16 != height) n--;
+        return (height, 0xFFFF - (all[n - 1] & 0xFFFF) + at);
+    }
+
+    /// <summary>
+    /// Welche Säulen einer Zelle zu derselben Krone gehören: von allen, die durch Luft über- und untereinander getrennt sind, die größte Gruppe, von gleich
+    /// großen die obere. Ober- und Unterkanten sind je für sich sortiert; wo die nächste Unterkante über allen Oberkanten davor liegt, beginnt eine neue.
+    /// </summary>
+    private static (int From, int To) Thickest(ReadOnlySpan<byte> top, ReadOnlySpan<byte> low)
+    {
+        var best = (From: 0, To: 0);
+        for (int from = 0, i = 1; i <= top.Length; i++)
+        {
+            if (i < top.Length && low[i] - top[i - 1] <= FarApart) continue;
+            if (i - from >= best.To - best.From) best = (from, i);
+            from = i;
+        }
+        return best;
     }
 
     // ---------------- Grobe Stufen ----------------
@@ -188,7 +275,7 @@ public sealed partial class TerrainGenerator
         return MakeGround(height, water);
     }
 
-    private void FarRoughly(FarTile tile, (int X, int Z, int H)[] spots)
+    private void FarRoughly(FarTile tile, FarSpot[] spots)
     {
         var key = tile.Key;
         int cell = key.Cell;
@@ -197,17 +284,18 @@ public sealed partial class TerrainGenerator
         {
             int i = cz * FarLand.Side + cx, x = key.MinX + (cx - 1) * cell + cell / 2, z = key.MinZ + (cz - 1) * cell + cell / 2;
             var g = FarGroundAt(x, z, key.Level);
-            spots[i] = (x, z, g.Height);
             int lowest = System.Math.Min(
                 System.Math.Min(FarGroundAt(x - 1, z, key.Level).Height, FarGroundAt(x + 1, z, key.Level).Height),
                 System.Math.Min(FarGroundAt(x, z - 1, key.Level).Height, FarGroundAt(x, z + 1, key.Level).Height)), drop = g.Height - lowest;
             tile.Ground[i] = (byte)g.Height;
             tile.Water[i] = g.Flooded ? (byte)g.Water : (byte)0;
-            (tile.Top[i], tile.Flank[i]) = FarSurface(x, z, g, drop);
-            var (share, height, kind) = CanopyAt(x, z, g, bare: tile.Top[i] == BlockIds.Stone);
+            (tile.Top[i], tile.Flank[i], _) = FarSurface(x, z, g, drop, key.Cell);
+            spots[i] = new FarSpot(x, z, g.Height, x, z);
+            var (share, height, under, kind) = CanopyAt(x, z, g, bare: tile.Top[i] == BlockIds.Stone);
             if (share <= Hashing.Unit(8201, x, key.Level, z)) continue; // die Startzahl bleibt draußen: Was hier gewürfelt wird, sieht das Spiel
             tile.Crown[i] = (byte)System.Math.Clamp(System.Math.Round(height), 1, 255);
             tile.Leaves[i] = Trees.Def(kind).Leaves;
+            if (key.Level <= FarTile.UnderUntil) tile.Under[i] = (byte)System.Math.Clamp(System.Math.Round(under), 0, tile.Crown[i] - 1);
         }
     }
 
@@ -230,42 +318,43 @@ public sealed partial class TerrainGenerator
     }
 
     /// <summary>
-    /// Anteil des Bodens unter Kronen um eine Stelle, ihre mittlere Höhe und die Baumart, nach denselben Regeln, nach denen Bäume keimen und wachsen
+    /// Anteil des Bodens unter Kronen um eine Stelle, ihre mittlere Höhe, die Luft darunter und die Baumart, nach denselben Regeln, nach denen Bäume keimen und wachsen
     /// (<see cref="Sprouts"/>, <see cref="SizeAt"/>), aber ohne einen einzelnen zu setzen.
     /// </summary>
-    private (double Share, double Height, TreeKind Kind) CanopyAt(int x, int z, in Ground g, bool bare)
+    private (double Share, double Height, double Under, TreeKind Kind) CanopyAt(int x, int z, in Ground g, bool bare)
     {
         if (bare || g.Height < Sea + 3 || g.Flooded) return default;
         double wood = Woodland(x, z), warmth = Wooded(x, z, wood);
         if (warmth <= 0) return default;
-        double share = ClimateTrees(x, z, g.Height, out double line);
-        if (IsSteppe(x, z)) share = System.Math.Min(share, WarmthFor(SteppeTrees));
+        double share = TreeShare(x, z, g.Height, out double line);
         warmth *= share;
         if (warmth * warmth < 1e-4) return default;
         double deep = SmoothStep(0, WoodsCore, wood), big = warmth * (0.6 + 0.4 * deep), young = warmth * (1 - 0.25 * deep), tall = SmoothStep(-0.1, WoodsCore, wood);
         double room = (0.35 + 0.65 * System.Math.Clamp(RiverAt(x, z).Edge, 0, ShoreTrees) / ShoreTrees) * (0.3 + 0.7 * SmoothStep(0, TreeLineTrees, line - g.Height)) * (0.7 + 0.3 * share);
         var kind = TreeKindAt(x, z, g.Height);
-        var (bigArea, bigHeight) = TreeOutline.Typical(kind, (0.3 + 0.44 * tall) * room);
-        var (youngArea, youngHeight) = TreeOutline.Typical(kind, (0.32 / 3 + 0.14 * tall) * room);
+        var (bigArea, bigHeight, bigUnder) = TreeOutline.Typical(kind, (0.3 + 0.44 * tall) * room);
+        var (youngArea, youngHeight, youngUnder) = TreeOutline.Typical(kind, (0.32 / 3 + 0.14 * tall) * room);
         double bigs = TreeSites * big * big * bigArea, youngs = YoungSites * young * young * youngArea, crowns = bigs + youngs;
         if (crowns <= 0) return default;
         double covered = CanopyShare(crowns);
         // Große Bäume wachsen zuerst und stehen über den kleinen: Die Höhe liegt über dem Mittel aller Anwärter
-        return (covered, (bigs * bigHeight + youngs * youngHeight) / crowns * (1.05 + 0.09 * covered), kind);
+        return (covered, (bigs * bigHeight + youngs * youngHeight) / crowns * (1.13 + 0.09 * covered), (bigs * bigUnder + youngs * youngUnder) / crowns, kind);
     }
 
     // ---------------- Boden ----------------
 
     /// <summary>
-    /// Oberster Block einer Säule und der darunter, wie die Erzeugung sie setzt (<see cref="GenerateTerrain"/>), aber ohne Firn. Wo Fels offen liegt, steht
-    /// <see cref="BlockIds.Stone"/>, bis <see cref="FarFlanks"/> das Gestein einträgt.
+    /// Oberster Block einer Säule und der darunter, wie die Erzeugung sie setzt (<see cref="GenerateTerrain"/>), aber ohne Firn, und wie viele Blöcke unter dem
+    /// obersten das Gestein beginnt. Wo Fels offen liegt, steht <see cref="BlockIds.Stone"/>, bis <see cref="FarFlanks"/> das Gestein einträgt.
+    /// <paramref name="cell"/> ist die Breite der Zelle, für die die Säule steht: In breiten geht ein Torflager unter.
     /// </summary>
-    private (ushort Top, ushort Flank) FarSurface(int x, int z, in Ground g, int drop)
+    private (ushort Top, ushort Flank, int Deep) FarSurface(int x, int z, in Ground g, int drop, int cell = 1)
     {
-        var (kind, top, under, _) = SurfaceOf(x, z, g, drop, firn: false);
-        if (IsRedClay(x, z, g, kind, top)) return (BlockIds.RedClay, BlockIds.RedClay);
-        if (kind != SurfaceKind.River && g.Height >= Sea - 6 && g.Height <= Sea + 1 && ClayAt(x, z)) return (g.Height < Sea ? BlockIds.Clay : top, BlockIds.Clay);
-        return (top, under);
+        var (kind, top, under, deep) = SurfaceOf(x, z, g, drop, firn: false);
+        if (IsRedClay(x, z, g, kind, top)) return (BlockIds.RedClay, BlockIds.RedClay, deep);
+        if (kind != SurfaceKind.River && g.Height >= Sea - 6 && g.Height <= Sea + 1 && ClayAt(x, z)) return (g.Height < Sea ? BlockIds.Clay : top, BlockIds.Clay, deep);
+        if (cell < PeatFarCell && Soil.IsGrass(top) && PeatAt(x, z, g, drop) is > 0 and var peat) return (PeatTop(x, z), peat > 1 ? BlockIds.Peat : under, deep);
+        return (top, under, deep);
     }
 
     /// <summary>Wird Land dieser Höhe hier weiß, und wann (<see cref="FarSeasons.Snow"/>)? Wo die Erzeugung weder Firn noch Schneeflecken setzt, nie.</summary>
@@ -291,34 +380,97 @@ public sealed partial class TerrainGenerator
 
     /// <summary>
     /// Trägt das wirkliche Gestein ein: wo Fels offen liegt und an Stufen, die steiler sind als ein Block je Block. Dort sieht man die Wand und nicht die Erde,
-    /// die oben darauf liegt.
+    /// die oben darauf liegt, an hohen Wänden Schicht für Schicht.
     /// </summary>
-    private void FarFlanks(FarTile tile, (int X, int Z, int H)[] spots, bool[]? changed)
+    /// <param name="was">Gewachsener Boden der Zellen, die Spieler oder ein Bauwerk verändert haben, sonst 0; null ohne solche.</param>
+    private void FarFlanks(FarTile tile, FarSpot[] spots, byte[]? was)
     {
         const int side = FarLand.Side;
-        int cell = tile.Key.Cell;
-        RockColumns? rocks = null;
-        (int, int) near = default;
+        int cell = tile.Key.Cell, layered = tile.Key.Level <= FarTile.LayersUntil ? System.Math.Max(FarWall, cell) : int.MaxValue;
+        var near = new Dictionary<(int, int), RockColumns>(); // je Chunk-Säule einmal
+        RockColumns At(int x, int z, int h)
+        {
+            RockColumns? rocks;
+            if (cell >= S) rocks = new RockColumns(this, x, z, x, z, bodies: false);
+            else if (!near.TryGetValue((x >> 5, z >> 5), out rocks)) near[(x >> 5, z >> 5)] = rocks = new RockColumns(this, x & -S, z & -S, x | S - 1, z | S - 1);
+            rocks.Enter(x, z, h);
+            return rocks;
+        }
         for (int cz = 0; cz < side; cz++)
         for (int cx = 0; cx < side; cx++)
         {
-            int i = cz * side + cx, lowest = tile.Ground[i];
-            if (changed?[i] == true) continue; // dort steht schon, was wirklich da ist
-            if (cx > 0) lowest = System.Math.Min(lowest, tile.Ground[i - 1]);
-            if (cx < side - 1) lowest = System.Math.Min(lowest, tile.Ground[i + 1]);
-            if (cz > 0) lowest = System.Math.Min(lowest, tile.Ground[i - side]);
-            if (cz < side - 1) lowest = System.Math.Min(lowest, tile.Ground[i + side]);
+            int i = cz * side + cx, lowest = tile.Ground[i], down = 0; // down: zum tiefsten Nachbarn
+            foreach (var (n, inside) in (ReadOnlySpan<(int, bool)>)[(-1, cx > 0), (1, cx < side - 1), (-side, cz > 0), (side, cz < side - 1)])
+                if (inside && tile.Ground[i + n] < lowest) (lowest, down) = (tile.Ground[i + n], n);
+            bool grown = was is null || was[i] == 0, high = tile.Ground[i] - lowest >= layered && tile.Water[i] == 0;
             bool wall = tile.Ground[i] - lowest >= cell && tile.Water[i] == 0, bare = tile.Top[i] == BlockIds.Stone;
-            if (!wall && !bare && tile.Flank[i] != BlockIds.Stone) continue;
-            var (x, z, h) = spots[i];
-            if (rocks is null || near != (x >> 5, z >> 5))
-            {
-                near = (x >> 5, z >> 5);
-                rocks = cell < S ? new RockColumns(this, near.Item1 * S, near.Item2 * S, near.Item1 * S + S - 1, near.Item2 * S + S - 1) : new RockColumns(this, x, z, x, z, bodies: false);
-            }
-            rocks.Enter(x, z, h);
-            tile.Flank[i] = rocks.At(h - 1, out _);
-            if (bare) tile.Top[i] = rocks.At(h, out _);
+            if (!high && (!grown || !wall && !bare && tile.Flank[i] != BlockIds.Stone)) continue; // in veränderten steht schon, was wirklich da ist
+            var spot = spots[i];
+            if (high) FarLayers(tile, i, spot, grown ? 255 : was![i], lowest, down is 1 or -1 ? down : 0, down / side, At);
+            if (!grown) continue;
+            var rocks = At(spot.X, spot.Z, spot.H);
+            tile.Flank[i] = rocks.At(spot.H - 1, out _);
+            if (bare) tile.Top[i] = rocks.At(spot.H, out _);
+        }
+    }
+
+    /// <summary>Ab so vielen Blöcken Höhe (und mindestens einer Zellbreite) zeigt eine Wand ihre Schichten.</summary>
+    private const int FarWall = 4;
+
+    /// <summary>
+    /// Die Schichten der Wand einer Zelle bis zum tiefsten Nachbarn, der in dieser Richtung liegt: Über dem gewachsenen Boden steht, was dort gebaut ist,
+    /// darunter Erde und Gestein der Erzeugung, auch wo jemand gegraben hat. Für jede Höhe zählt die Säule, die dort frei steht, in einem Schnitt quer durch
+    /// die Kante: An der Felswand ist es der nackte Fels, am steilen Hang das Gras jeder kleinen Stufe. Adern, Lager und Höhlen fehlen.
+    /// </summary>
+    private void FarLayers(FarTile tile, int i, in FarSpot spot, int was, int lowest, int dx, int dz, Func<int, int, int, RockColumns> rocksAt)
+    {
+        int cell = tile.Key.Cell, top = tile.Ground[i];
+        Span<ushort> wall = stackalloc ushort[WorldConstants.WorldHeight];
+        Expose(spot.EdgeX, spot.EdgeZ, GroundAt(spot.EdgeX, spot.EdgeZ), lowest, top, wall, rocksAt); // gilt, wo der Schnitt keine Stufe hat
+        int x = dx == 0 ? spot.EdgeX : tile.Key.MinX + (i % FarLand.Side - 1) * cell + (dx > 0 ? 0 : cell - 1);
+        int z = dz == 0 ? spot.EdgeZ : tile.Key.MinZ + (i / FarLand.Side - 1) * cell + (dz > 0 ? 0 : cell - 1);
+        var g = GroundAt(x, z);
+        for (int k = 0; k < cell + cell / 2; k++, x += dx, z += dz) // bis zur Mitte der Nachbarin
+        {
+            var next = GroundAt(x + dx, z + dz);
+            if (next.Height < g.Height) Expose(x, z, g, System.Math.Max(next.Height, lowest), System.Math.Min((int)g.Height, top), wall, rocksAt);
+            g = next;
+        }
+
+        Span<FarLayer> up = stackalloc FarLayer[top - lowest]; // von unten nach oben
+        int n = 0, thinnest = cell / 2; // dünnere Schichten gehen in der darüber auf, in der feinsten Stufe zählt jede
+        for (int y = lowest + 1; y <= top; y++)
+        {
+            ushort id = y > was ? tile.Flank[i] : wall[y];
+            if (n == 0 || up[n - 1].Block != id) up[n++] = new FarLayer(id, (byte)y);
+        }
+        Span<FarLayer> down = stackalloc FarLayer[n];
+        int m = 0;
+        for (int k = n - 1, upper = top; k >= 0; k--)
+        {
+            var layer = up[k];
+            bool thin = upper - layer.Low + 1 < thinnest;
+            upper = layer.Low - 1;
+            if (m > 0 && (thin || down[m - 1].Block == layer.Block)) down[m - 1] = down[m - 1] with { Low = layer.Low };
+            else if (!thin || k == 0) down[m++] = layer; // eine dünne ganz oben geht in der nächsten auf
+        }
+        tile.SetLayers(i, down[..m]);
+    }
+
+    /// <summary>Trägt ein, was an dieser Säule von über <paramref name="from"/> bis <paramref name="to"/> frei steht, im Sommer und ohne Bewuchs.</summary>
+    private void Expose(int x, int z, in Ground g, int from, int to, Span<ushort> wall, Func<int, int, int, RockColumns> rocksAt)
+    {
+        if (from >= to) return;
+        int drop = DropAt(x, z, g.Height);
+        var (top, under, deep) = FarSurface(x, z, g, drop);
+        // Wo die Erzeugung Firn gesetzt hat, liegt gleich darunter Fels, auch wenn er taut
+        if (SurfaceOf(x, z, g, drop) is { Top: BlockIds.Firn } firn) deep = System.Math.Min(deep, firn.Deep);
+        RockColumns? rocks = null;
+        for (int y = from + 1; y <= to; y++)
+        {
+            int depth = System.Math.Max(0, g.Height - y);
+            ushort id = depth == 0 ? top : depth <= deep ? under : BlockIds.Stone;
+            wall[y] = id == BlockIds.Stone ? (rocks ??= rocksAt(x, z, g.Height)).At(g.Height - depth, out _) : id;
         }
     }
 }

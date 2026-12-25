@@ -17,7 +17,7 @@ public static partial class LarderItems
     /// <summary>
     /// Sättigung wie gebraten; Schinken verliert im Salz und im Rauch Wasser und macht darum etwas satter. Käse sättigt wie vorher.
     /// </summary>
-    public const float SmokedMeatSatiety = 300, SmokedHamSatiety = 320, SmokedPoultrySatiety = 250;
+    public const float SmokedMeatSatiety = 280, SmokedHamSatiety = 300, SmokedPoultrySatiety = 200;
 
     private static IEnumerable<ItemDef> SmokeDefs()
     {
@@ -58,7 +58,7 @@ public static partial class LarderItems
         BlockIds.SmokeRack => $"Holzrahmen mit {Larder.Hooks} Haken aus Bronze. Er hängt unter der Decke, steckt zwischen zwei Wänden oder steht auf seinen Beinen. "
                               + "Rechtsklick mit Fleisch, Fisch oder Käse hängt ein Stück auf, mit Umschalt so viele, wie passen; mit leerer Hand nimmst du ab, was fertig ist. "
                               + "Geräuchert wird, solange darunter eine Räucherpfanne schwelt, am schnellsten in einer kleinen, geschlossenen Kammer.",
-        BlockIds.SmokePan => $"Flache Pfanne aus Bronze, in der Holz schwelt, statt zu brennen. Rechtsklick mit Feuerholz oder einem Stamm legt Holz hinein, für höchstens {Larder.PanHours:0} Spielstunden; "
+        BlockIds.SmokePan => $"Flache Pfanne aus Bronze, in der Holz oder Torf schwelt, statt zu brennen. Rechtsklick mit Feuerholz, einem Stamm oder Torfstücken legt sie hinein, für höchstens {Larder.PanHours:0} Spielstunden; "
                              + "mit Feuerbohrer oder Fackel zündest du sie an. Laubholz gibt den besten Rauch.",
         ItemIds.SmokedMeat => "Rohes Fleisch aus dem Rauch, dunkel und fest. Hält ohne Salz viel länger als gebratenes und schmeckt ohne Feuer.",
         ItemIds.SmokedHam => "Erst gepökelt, dann geräuchert: Nichts hält länger.",

@@ -383,7 +383,7 @@ public static class HiveTests
     {
         static ItemStack[] Grid(params ItemStack[] cells) => [.. cells, .. Enumerable.Repeat(ItemStack.Empty, 9 - cells.Length)];
         var birch = Trees.All.First(t => t.Name.Contains("Birke"));
-        ItemStack p = S(birch.Planks, 4), cord = S(ItemIds.Cordage, 4), knife = S(ItemRegistry.All.First(i => i.Tool?.Kind == ToolKind.Knife).Id);
+        ItemStack p = S(Boards.OfPlanks(birch.Planks), 4), cord = S(ItemIds.Cordage, 4), knife = S(ItemRegistry.All.First(i => i.Tool?.Kind == ToolKind.Knife).Id);
         var magazine = Recipes.Match(Grid(p, ItemStack.Empty, p, p, cord, p));
         Assert.True(magazine?.Output is { Id: ItemIds.HiveMagazine } m && Hives.TreeOf(m.Extra) == birch, "Magazin aus Birke");
         Assert.Equal($"Magazin ({birch.Name})", ItemRegistry.Describe(magazine!.Output), "steht im Namen");

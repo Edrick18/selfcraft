@@ -339,7 +339,11 @@ public sealed partial class GameServer
             else
             {
                 nest.Setting2 = e.Id;
-                if (HorizontalDistance(nestPos.Center, pos) < 1.2) Incubate(nest, daysPerTick);
+                if (HorizontalDistance(nestPos.Center, pos) < 1.2)
+                {
+                    Incubate(nest, daysPerTick);
+                    EmitRoost(e, b);
+                }
                 return nestPos.Center;
             }
         }
@@ -400,6 +404,7 @@ public sealed partial class GameServer
             if (HorizontalDistance(nest.Pos.Center, pos) < 1.2)
             {
                 b.SitSeconds += Dt;
+                EmitRoost(e, b);
                 if (b.SitSeconds >= Chickens.LaySeconds)
                 {
                     LayEgg(e, b, nest);
@@ -658,7 +663,7 @@ public sealed partial class GameServer
     private float _spoilSpeed = -1;
     private double _ripenCarry;
 
-    /// <summary>Käse im Tuch reift nur in Behältern im Keller; anderswo wartet er.</summary>
+    /// <summary>Frischer Käse reift nur in Behältern im Keller; anderswo wartet er.</summary>
     private void RipenCheese(double elapsed)
     {
         _ripenCarry += elapsed;
@@ -743,30 +748,40 @@ public sealed partial class GameServer
         bool Age(ref ItemStack s, int shift)
         {
             if (s.IsEmpty || !Farming.IsPerishable(s.Id) || Wrapping.IsSpoiled(s)) return false;
-            int stamped = s.Data;
+            int stamped = s.Data, bits = Farming.CountBits(s.Id); // Kochtopf, Steintopf und Milcheimer behalten Portionen oder Liter in den unteren Bits
             if (Wrapping.Is(s.Id)) shift += Wrapping.Spared(elapsed - shift, _rng.NextDouble()); // Imkerei: im Wachstuch altert es langsamer
             if (speed <= 0)
             {
                 if (!Farming.IsStamped(s)) return false;
-                s = s with { Data = Cooking.HoldsServings(s.Id) ? s.Data & 7 : 0 };
+                s = s with { Data = s.Data & bits };
                 return true;
             }
-            if (!Farming.IsStamped(s)) // Kochtopf und Steintopf behalten dabei ihre Portionen in den unteren Bits
+            if (!Farming.IsStamped(s))
             {
                 int stamp = (int)System.Math.Min(int.MaxValue, now + Farming.ShelfLifeDays(s) * Farming.MinutesPerDay / speed);
-                s = s with { Data = Cooking.HoldsServings(s.Id) ? (stamp & ~7) | (s.Data & 7) : stamp };
+                s = s with { Data = stamp & ~bits | s.Data & bits };
                 return true;
             }
             if (changed && before > 0) shift += (int)System.Math.Clamp((s.Data - now) * (before / speed - 1), -1e9, 1e9);
             if (shift != 0)
             {
-                long d = System.Math.Clamp((long)s.Data + shift, 1, int.MaxValue - 8);
-                s = s with { Data = Cooking.HoldsServings(s.Id) ? ((int)d & ~7) | (s.Data & 7) : (int)d };
+                long d = System.Math.Clamp((long)s.Data + shift, bits + 1, int.MaxValue - 16);
+                s = s with { Data = (int)d & ~bits | s.Data & bits };
             }
             if (now < s.Data) return Wrapping.Is(s.Id) && s.Data / Wrapping.ShownStep != stamped / Wrapping.ShownStep; // die Anzeige im Gepäck bleibt so auf dem Laufenden
             // Verdorben: Topf, Schüssel und Becher bleiben (vorläufig ohne Fäulnis darin), auch bei Tee und Salbe; sonst Verdorbenes
             s = Farming.Spoiled(s);
             return true;
+        }
+
+        // Milch im Gefäß altert wie die im Eimer. Im stehenden Eimer ist sie am Ende fort, im Fass bleibt sie: Saurer als sauer wird sie nicht, sie wird ja Quark.
+        bool AgeMilk(BlockContainer c, int slot, int shift)
+        {
+            var milk = Barrels.Drawn(c.Slots[slot], 1);
+            Age(ref milk, shift);
+            bool gone = milk.Id != ItemIds.BucketMilk && c.Kind == ContainerKind.Bucket;
+            c.Slots[slot] = gone ? ItemStack.Empty : c.Slots[slot] with { Data = milk.Id == ItemIds.BucketMilk ? Barrels.MilkStamp(milk) : (int)now & ~Barrels.MilkLiterBits };
+            return gone;
         }
 
         foreach (var p in _players.Values)
@@ -783,14 +798,15 @@ public sealed partial class GameServer
             if (c.IsEmpty || c.Kind is ContainerKind.DryRack or ContainerKind.FlowerPot or ContainerKind.Planter) continue; // das Trockengestell zählt selbst (GameServer.Larder.Drying.cs), im Topf wächst es weiter
             // Warm hält nur, was auch brennt: ohne geladenen Block steht die Temperatur still und kostet keinen Brennstoff
             bool hot = c.Temperature > 75 && _world.IsLoaded(c.Pos.X, c.Pos.Y, c.Pos.Z);
-            double rate = c.Kind is ContainerKind.Henbox or ContainerKind.FishTrap || hot || c is { Kind: ContainerKind.SmokeRack, Lit: true } ? 0 : Icebox.Is(c.Kind) ? IceboxRate(c) : c.Kind == ContainerKind.Freezer ? Stainless.FreezerRate(c.Temperature) : c is { Kind: ContainerKind.Fridge, Lit: true } ? Farming.FridgeRate
+            double rate = c.Kind is ContainerKind.Henbox or ContainerKind.FishTrap or ContainerKind.Tank || hot || c is { Kind: ContainerKind.SmokeRack, Lit: true } ? 0 : Icebox.Is(c.Kind) ? IceboxRate(c) : c.Kind == ContainerKind.Freezer ? Stainless.FreezerRate(c.Temperature) : c is { Kind: ContainerKind.Fridge, Lit: true } ? Farming.FridgeRate
                 : Farming.PerishRate(StoreClimate(c.Pos).Temperature);
             shifts.Clear();
             bool aged = changed;
             for (int i = 0; i < c.Slots.Length; i++)
             {
                 var s = c.Slots[i];
-                if (s.IsEmpty || !Farming.IsPerishable(s.Id)) continue;
+                bool milk = s.Id == ItemIds.MilkLiquid;
+                if (s.IsEmpty || !milk && !Farming.IsPerishable(s.Id)) continue;
                 double factor = IsCuring(c, i) ? 0 : rate * (c.Kind == ContainerKind.Vessel ? Farming.VesselFactor(s.Id) : BagIn(c)?.Spoil ?? 1);
                 int key = (int)System.Math.Round(factor * 1000);
                 if (!shifts.TryGetValue(key, out int shift))
@@ -801,7 +817,7 @@ public sealed partial class GameServer
                     _spoilCarry[(c.Pos, key)] = carry - shift;
                     shifts[key] = shift;
                 }
-                aged |= Age(ref c.Slots[i], shift) && (s.Id != c.Slots[i].Id || s.Extra != c.Slots[i].Extra);
+                aged |= milk ? AgeMilk(c, i, shift) : Age(ref c.Slots[i], shift) && (s.Id != c.Slots[i].Id || s.Extra != c.Slots[i].Extra);
             }
             if (aged) UpdateViewers(c);
         }

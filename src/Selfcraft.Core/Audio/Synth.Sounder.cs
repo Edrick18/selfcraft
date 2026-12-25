@@ -5,7 +5,7 @@ namespace Selfcraft.Core.Audio;
 /// <summary>Echolot: ein leiser, reiner Ton aus dem Gerät und, fast nicht zu hören, was vom Grund zurückkommt.</summary>
 public static partial class Synth
 {
-    internal static SoundInfo SounderInfo => new(1, 0.13f, 9);
+    internal static SoundInfo SounderInfo => new(1, 9);
 
     private static float[]? Sounding(Sound sound, Random rng)
     {

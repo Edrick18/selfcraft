@@ -7,11 +7,11 @@ public static partial class Synth
 {
     internal static SoundInfo MonsterInfo(Sound s) => s switch
     {
-        Sound.CallSpitter => new(3, 0.42f, 24),
-        Sound.CallScurrier => new(4, 0.38f, 20),
-        Sound.CallHulk => new(3, 0.7f, 34),
-        Sound.ThornSpit => new(4, 0.55f, 26),
-        _ => new(3, 0.9f, 40),
+        Sound.CallSpitter => new(3, 24),
+        Sound.CallScurrier => new(4, 20),
+        Sound.CallHulk => new(3, 34),
+        Sound.ThornSpit => new(4, 26),
+        _ => new(3, 40),
     };
 
     private static float[]? Monsters(Sound sound, Random rng)

@@ -97,7 +97,7 @@ public static class MarkRules
         if (BlockIds.IsCrystal(id)) return Own(id, MarkIcon.Ore, id is BlockIds.Quartz or BlockIds.QuartzHanging ? "Weiß" : "Violett");
         if (id == BlockIds.FlintVein) return Own(id, MarkIcon.Ore, "Grau");
         if (Sleeping.Is(id)) return Look(HomeName, MarkIcon.Home);
-        if (ContainerRules.KindOf(id) is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.Barrel or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Fridge or ContainerKind.Cupboard
+        if (ContainerRules.KindOf(id) is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Barrel or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Fridge or ContainerKind.Cupboard
             or ContainerKind.Freezer or ContainerKind.Tank or ContainerKind.IceChest or ContainerKind.IceCabinet)
             return Look(BlockRegistry.Get(id).Name.Split(" (")[0], MarkIcon.Chest); // „Kühlschrank (kühlt)“: Der Zustand gehört nicht in den Namen
         if (Angling.IsTrap(id)) return Look(BlockRegistry.Get(BlockIds.FishTrap).Name, MarkIcon.Water);
@@ -119,9 +119,11 @@ public static class MarkRules
         if (BlockIds.IsMushroom(id)) return Own(id, MarkIcon.Mushroom, id == BlockIds.Mushroom0 ? "Braun" : "Rot"); // Rot warnt: Fliegenpilz
         if (id == BlockIds.GlowShroom) return Own(id, MarkIcon.Mushroom, "Türkis");
         if (FlowerColor(id) is { } color) return Own(id == BlockIds.WaterLilyBloom ? BlockIds.WaterLily : id, MarkIcon.Flower, color);
+        if (WildStuffs.IsCutCattail(id)) id = BlockIds.Cattail;
         if (BlockIds.IsReed(id)) return Own(id, MarkIcon.Reed);
         if (id == BlockIds.Clay) return Own(id, MarkIcon.Ground, "Blau");
         if (id == BlockIds.RedClay) return Own(id, MarkIcon.Ground, "Orange");
+        if (BlockIds.IsPeat(id)) return Own(BlockIds.Peat, MarkIcon.Ground, "Braun");
         if (Soil.Tier(id) == RichTier) return new MarkLook($"Fruchtbarer Boden ({Soil.Percent(RichTier)} %)", MarkIcon.Ground, Colors.First(c => c.Name == "Schwarz").Rgb);
         return null;
     }

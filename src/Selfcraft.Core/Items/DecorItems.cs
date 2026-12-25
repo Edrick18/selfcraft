@@ -27,28 +27,30 @@ public static class DecorItems
             new(id, new ItemStack(output, count), [.. parts.Select(p => p.Item)]) { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
         ushort grass = ItemIds.DryGrass, stick = ItemIds.Stick;
-        yield return R(2350, Decor.ReedMat, 3, "###", (grass, 2), (stick, 1), (grass, 2));
+        // Schilfmatte: acht Halme, mit dem Messer auf Länge geschnitten (Vintage Story ebenso)
+        yield return new(2350, new ItemStack(Decor.ReedMat, 1), [ItemIds.ReedStalk, ItemIds.ReedStalk, ItemIds.ReedStalk, ItemIds.ReedStalk], ToolKind.Knife)
+            { Shape = "##T/##_", Amounts = [2, 2, 2, 2] };
         yield return R(2351, Decor.StrawMat, 3, "##/##", (grass, 1), (grass, 1), (grass, 1), (grass, 1));
-        yield return new(2352, new ItemStack(Decor.FurRug, 1), [ItemIds.Hide], ToolKind.Knife) { Shape = "T/#" };
+        yield return new(2352, new ItemStack(Decor.FurRug, 1), [ItemIds.Hide], ToolKind.Knife) { Shape = "T/#", Amounts = [2] };
         foreach (var d in Dyes.All) // 2353–2362
             yield return R(2353 + (int)d, Decor.RugOf(d), 6, "##", (ItemIds.LinenOf(d), 1), (ItemIds.LinenOf(d), 1));
         for (int i = 0; i < Decor.PictureCount; i++) // 2363–2371: Farbe, Leinwand, Rahmen
-            yield return R(2363 + i, Decor.PictureOf(i), 1, "#/#/#", (ItemIds.DyeOf(Decor.Motifs[i].Dyes[0]), 1), (ItemIds.Linen, 1), (Items.Recipes.AnyPlanks, 1));
+            yield return R(2363 + i, Decor.PictureOf(i), 1, "#/#/#", (ItemIds.DyeOf(Decor.Motifs[i].Dyes[0]), 1), (ItemIds.Linen, 1), (Items.Recipes.AnyBoard, 1));
         for (int i = Decor.PictureCount; i < Decor.Motifs.Length; i++) // 2372, 2373
             yield return R(2363 + i, Decor.PictureOf(i), 1, "##/##/##", (ItemIds.DyeOf(Decor.Motifs[i].Dyes[0]), 1), (ItemIds.DyeOf(Decor.Motifs[i].Dyes[1]), 1),
-                (ItemIds.Linen, 1), (ItemIds.Linen, 1), (Items.Recipes.AnyPlanks, 1), (Items.Recipes.AnyPlanks, 1));
-        ushort planks = Items.Recipes.AnyPlanks;
-        yield return R(2374, Decor.Planter, 2, "###/###", (planks, 1), (BlockIds.Dirt, 1), (planks, 1), (planks, 1), (planks, 1), (planks, 1));
+                (ItemIds.Linen, 1), (ItemIds.Linen, 1), (Items.Recipes.AnyBoard, 1), (Items.Recipes.AnyBoard, 1));
+        ushort boards = Items.Recipes.AnyBoard;
+        yield return R(2374, Decor.Planter, 2, "###/###", (boards, 1), (BlockIds.Dirt, 1), (boards, 1), (boards, 1), (boards, 1), (boards, 1));
         foreach (var d in Dyes.All) // 2375–2384: das Tuch an der Stange
             yield return R(2375 + (int)d, Decor.HangingOf(d), 2, "#/#", (stick, 1), (ItemIds.LinenOf(d), 1));
-        yield return R(2385, Decor.Antlers, 1, "#/#", (ItemIds.Antler, 1), (planks, 1));
+        yield return R(2385, Decor.Antlers, 1, "#/#", (ItemIds.Antler, 1), (boards, 4));
         yield return R(2386, Decor.Wreath, 1, "_#_/###/_#_", (grass, 1), (grass, 1), (ItemIds.Berries, 2), (grass, 1), (grass, 1));
     }
 
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>
     public static string Help(ushort id) => id switch
     {
-        Decor.ReedMat => "Matte aus Halmen, mit Schnur gebunden. Liegt auf dem Boden, man läuft darüber; mehrere wachsen zu einer großen zusammen",
+        Decor.ReedMat => "Matte aus Schilfhalmen, dicht an dicht verflochten. Liegt auf dem Boden, man läuft darüber; mehrere wachsen zu einer großen zusammen",
         Decor.StrawMat => "Geflochtene Matte aus Trockengras. Liegt auf dem Boden, man läuft darüber; mehrere wachsen zu einer großen zusammen",
         Decor.FurRug => "Ein Fell für den Boden; mehrere nebeneinander werden zu einem großen",
         ItemIds.RawFlowerPot => "Aus Ton geformt; wird in der Brenngrube zum Blumentopf",

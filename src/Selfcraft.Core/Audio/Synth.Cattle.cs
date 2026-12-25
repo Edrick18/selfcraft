@@ -5,7 +5,7 @@ namespace Selfcraft.Core.Audio;
 /// <summary>Rind und Halfter: ein tiefes, langes Muhen und das Knarren der Riemen mit klirrendem Ring.</summary>
 public static partial class Synth
 {
-    internal static SoundInfo CattleInfo(Sound s) => s == Sound.CallCattle ? new(5, 0.5f, 40) : new(3, 0.4f, 14);
+    internal static SoundInfo CattleInfo(Sound s) => s == Sound.CallCattle ? new(5, 40) : new(3, 14);
 
     private static float[]? Cattle(Sound sound, Random rng)
     {
