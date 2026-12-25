@@ -1,0 +1,1084 @@
+using System.Linq;
+using Selfcraft.Core.Audio;
+using Selfcraft.Game.Audio;
+using System;
+using System.Collections.Concurrent;
+using Godot;
+using Selfcraft.Core.Client;
+using Selfcraft.Core.Help;
+using Selfcraft.Core.Items;
+using Selfcraft.Core.Net;
+using Selfcraft.Core.Server;
+using Selfcraft.Core.Math;
+using Selfcraft.Core.World;
+using Selfcraft.Game.Player;
+using Selfcraft.Game.Ui;
+using Selfcraft.Game.World;
+
+namespace Selfcraft.Game;
+
+/// <summary>
+/// Eine laufende Welt: Verbindung zum Server, Darstellung, eigener Spieler, andere Spieler und Anzeige.
+/// Beim Spielen allein gehört der unsichtbare Server dazu und wird hier mit beendet.
+/// </summary>
+public partial class GameSession : Node3D
+{
+    private readonly Main _main;
+    private readonly GameClient _client;
+    private readonly GameServer? _server;
+    private readonly ConcurrentQueue<string> _serverLog = new();
+    private WorldRenderer _renderer = null!;
+    private FarRenderer _far = null!;
+    private PlayerController _player = null!;
+    private RemotePlayers _others = null!;
+    private Hud _hud = null!;
+    private InventoryScreen _inventory = null!;
+    private WorkScreen _work = null!;
+    private AnvilPicker _smith = null!;
+    private SmithModeMenu _smithMenu = null!;
+    private PauseMenu _pause = null!;
+    private LexiconScreen _lexicon = null!;
+    private SoundPlayer _audio = null!;
+    private Ambient _ambient = null!;
+    private Creatures _creatures = null!;
+
+    /// <summary>Für den Probelauf: die Klänge dieser Welt.</summary>
+    public SoundPlayer Audio => _audio;
+    private SkyController _sky = null!;
+    private EntityRenderer _entities = null!;
+    private WorkpieceRenderer _workpieces = null!;
+    private RotorRenderer _rotors = null!;
+    private SprinklerRenderer _sprinklers = null!;
+    private FireRenderer _fires = null!;
+    private readonly BlockWatch _watch = new(); // sucht in neuen Chunks, was ein eigenes Teil braucht
+    private RoomSmokeRenderer _roomSmoke = null!;
+    internal RoomSmokeRenderer RoomSmoke => _roomSmoke;
+    private DisplayRenderer _displays = null!;
+    private CrafterRenderer _crafters = null!; // Denkendes Lager: Portal und Werkstücke der Fertiger
+    private AnvilRenderer _anvils = null!;
+    private ParticleRenderer _particles = null!;
+    private SmallLifeRenderer _smallLife = null!;
+    private ShoalRenderer _shoals = null!;
+    private AnglingRenderer _angling = null!;
+    public AnglingRenderer AnglingShown => _angling;
+    private WeatherRenderer _weather = null!;
+    private double _statusTimer;
+    private bool _loaded;
+    private bool _shutDown;
+    private string? _disconnectReason;
+
+    // Für den Probelauf (Probe.cs)
+    public GameClient Client => _client;
+    public GameServer? Server => _server;
+    public PlayerController Player => _player;
+    public WorldRenderer Renderer => _renderer;
+    public FarRenderer FarLand => _far;
+    public RemotePlayers Others => _others;
+    public EntityRenderer Entities => _entities;
+    public WorkpieceRenderer Workpieces => _workpieces;
+    public RotorRenderer RotorView => _rotors;
+    private WireRenderer _wires = null!;
+    public WireRenderer WireView => _wires;
+    private EstateRenderer _estate = null!;
+    public EstateRenderer EstateView => _estate;
+    public FireRenderer FireView => _fires;
+    public DisplayRenderer DisplayView => _displays;
+    public CrafterRenderer CrafterView => _crafters;
+    public AnvilRenderer AnvilView => _anvils;
+    private SolderRenderer _solder = null!;
+    public SolderRenderer SolderView => _solder;
+    public ParticleRenderer Particles => _particles;
+    public SmallLifeRenderer SmallLife => _smallLife;
+    public ShoalRenderer Shoals => _shoals;
+    public SprinklerRenderer Sprinklers => _sprinklers;
+    public WeatherRenderer Weather => _weather;
+    public Hud Hud => _hud;
+    public InventoryScreen InventoryScreen => _inventory;
+    public WorkScreen WorkScreen => _work;
+    public AnvilPicker AnvilPicker => _smith;
+    public SmithModeMenu SmithModeMenu => _smithMenu;
+    public LexiconScreen LexiconScreen => _lexicon;
+    public bool Loaded => _loaded;
+
+    public GameSession(Main main, GameClient client, GameServer? server)
+    {
+        _main = main;
+        _client = client;
+        _server = server;
+        Lexicon.Rules = client.Rules;
+        ArmorUi.Guns = client.Guns;
+        if (_server is not null) _server.Log += line => _serverLog.Enqueue(line);
+    }
+
+    /// <summary>Für den Probelauf: jeder erlittene Schaden mit Ursache.</summary>
+    public System.Collections.Generic.List<string> HurtLog { get; } = [];
+
+    public override void _Ready()
+    {
+        _client.WishViewDistance(GameSettings.ViewDistance);
+        _sky = new SkyController(_client.ViewDistance);
+        AddChild(_sky);
+
+        _renderer = new WorldRenderer(_client.World);
+        AddChild(_renderer);
+        AddChild(_far = new FarRenderer(_client, _renderer));
+        _others = new RemotePlayers(_renderer, _client.World, _client.Builds) { Guns = _client.Guns };
+        AddChild(_others);
+        AnimalMeshes.Prepare();
+        _ = System.Threading.Tasks.Task.Run(Selfcraft.Core.Meshing.BodyIcons.Prepare);
+        _entities = new EntityRenderer(_client, _renderer);
+        AddChild(_entities);
+        _workpieces = new WorkpieceRenderer(_client, _renderer);
+        AddChild(_workpieces);
+        _rotors = new RotorRenderer(_client.World, _renderer);
+        AddChild(_rotors);
+        _sprinklers = new SprinklerRenderer(_client.World, _renderer);
+        AddChild(_sprinklers);
+        _fires = new FireRenderer(_client.World, _renderer);
+        AddChild(_fires);
+        _roomSmoke = new RoomSmokeRenderer(_client.World, _renderer);
+        AddChild(_roomSmoke);
+        _wires = new WireRenderer(_client, _renderer) { Hand = () => _player.WireHand };
+        _entities.HandOf = id => id == _client.PlayerId ? _player.LineHand : _others.HandAt(id);
+        _entities.LeadHandOf = id => id == _client.PlayerId ? _player.WireHand : _others.LeadHand(id);
+        AddChild(_wires);
+        _estate = new EstateRenderer(_client, _renderer);
+        AddChild(_estate);
+        _displays = new DisplayRenderer(_client, _renderer);
+        AddChild(_displays);
+        _crafters = new CrafterRenderer(_client, _renderer);
+        AddChild(_crafters);
+        _anvils = new AnvilRenderer(_client, _renderer);
+        AddChild(_anvils);
+        _solder = new SolderRenderer(_client, _renderer);
+        AddChild(_solder);
+        AddChild(_drill = new DrillRenderer(_client, _renderer)); // GameSession.CoreDrill.cs
+        ConnectGin(); // GameSession.Gin.cs
+        _player = new PlayerController(_client, _renderer);
+        AddChild(_player);
+        ConnectBoats(); // GameSession.Boats.cs
+        _audio = new SoundPlayer(_renderer);
+        AddChild(_audio);
+        _player.Audio = _audio;
+        _ambient = new Ambient(_audio) { Listener = () => _player.WorldPosition };
+        _ambient.Sources.Add(() => _rotors.Running.Select(m => (Sounds.Machine(m.Id), m.Pos.Center, 1f)));
+        _ambient.Sources.Add(() => _fires.Burning.Select(f => (Sounds.Machine(f.Id), f.Pos.Center, 1f))); // die Dampfmaschine
+        _ambient.Sources.Add(() => _fires.Burning.Select(f => (Sounds.Spot(f.Id), f.Pos.Center, 1f)));
+        _ambient.Sources.Add(() => Sounds.Hums(_client.World, _player.WorldPosition.ToBlockPos()).Select(at => (Sound.LoopHum, at, 1f)));
+        _ambient.Sources.Add(() => _sprinklers.Places.Select(p => (Sound.LoopSpray, p.Center, 1f)));
+        _ambient.Sources.Add(() => _estate.Sounding);
+        AddChild(_ambient);
+        ConnectWorks(); // GameSession.Works.cs
+        ConnectSteam(); // GameSession.SteamWorks.cs
+        ConnectStainless(); // GameSession.Stainless.cs
+        ConnectIcebox(); // GameSession.Icebox.cs
+        ConnectMachineTools(); // GameSession.MachineTools.cs
+        _watch.Add(RotorRenderer.Wants, _rotors.Refresh);
+        _watch.Add(SprinklerRenderer.Wants, _sprinklers.Refresh);
+        _watch.Add(EstateRenderer.Wants, _estate.Refresh);
+        _watch.Add(SteamRenderer.Wants, _steam.Refresh);
+        _watch.Add(StainlessRenderer.Wants, _stainless.Refresh);
+        _watch.Add(IceboxRenderer.Wants, _iceboxes.Refresh);
+        _watch.Add(MachineToolRenderer.Wants, _machineTools.Refresh);
+        _watch.Add(FireRenderer.Wants, _fires.Refresh);
+        _creatures = new Creatures(_audio, _client) { Listener = () => _player.WorldPosition, Night = () => _sky.Daylight < 0.35f };
+        AddChild(_creatures);
+        _others.Stepped += at =>
+        {
+            var (ground, rustle) = Sounds.Underfoot(_client.World, at);
+            _audio.Play(Sounds.Step(ground), at);
+            if (rustle) _audio.Play(Sound.StepLeaves, at, 0.6f);
+        };
+        _particles = new ParticleRenderer(_client, _renderer);
+        AddChild(_particles);
+        ParticleRenderer.Boats = _particles; // Tropfen und Gischt der Boote
+        AddChild(_smallLife = new SmallLifeRenderer(_client, _renderer) { Eye = () => _player.Body.Eye }); // Jungfische, Wasserläufer, Libellen, Blasen
+        AddChild(_shoals = new ShoalRenderer(_client, _renderer) { Eye = () => _player.Body.Eye, Look = () => _player.Body.LookDirection, Swims = () => _player.Body.InWater }); // große Schwärme
+        ConnectFalling(); // GameSession.Falling.cs
+        AddChild(_angling = new AnglingRenderer(_client, _renderer, _particles, _audio) { TipOf = id => id == _client.PlayerId ? _player.RodTip : _others.RodTipAt(id), OwnRod = () => _player.Rod });
+        _others.Lines = _client;
+        _weather = new WeatherRenderer(_client, _renderer); // Grafik-Plan, Teil 9
+        AddChild(_weather);
+        ConnectNature(); // GameSession.Nature.cs
+        _entities.MonsterFell += _particles.OnMonsterFell;
+        _entities.MonsterSmokes += _particles.OnMonsterSmokes;
+        _entities.ThornGone += at => _particles.OnThornHusks(at, 6);
+        _entities.FishSplashed += _particles.OnFishSplash;
+        _entities.FrogPlopped += at => _audio.Play(Sound.FrogPlop, at);
+        _entities.BigSplashed += (at, force) => _audio.Play(Sound.FishJump, at, Math.Min(1.6f, 0.6f + force), force > 0.8f ? 0.62f : 0.95f);
+        _entities.SoilThrown += _particles.OnSoilThrown;
+        _solder.Touched += _particles.OnSoldered;
+        _player.Bounced += _particles.OnBounced;
+        _player.AnvilStruck += pos => _particles.OnAnvilStruck(pos, _anvils.GlowsAt(pos));
+        // Amboss-Umbau, Teil G: der Kopf fällt bis auf das Stück (oder die leere Bahn)
+        _rotors.HelveDrop = (pos, id) =>
+        {
+            var anvil = PowerNet.HammerAnvil(pos, id);
+            if (!Selfcraft.Core.World.Anvils.Is(_client.World.GetBlock(anvil))) return 0;
+            return Selfcraft.Core.Meshing.Models.HelveDrop(_client.Anvils.TryGetValue(anvil, out var v) ? v.Voxels : []);
+        };
+        // Amboss-Umbau, Teil G: Funken auch beim Hammerwerk, aber nur, wenn es wirklich arbeitet
+        _rotors.HelveStruck += (pos, id) =>
+        {
+            var anvil = PowerNet.HammerAnvil(pos, id);
+            if (_client.HammerState(pos) != Selfcraft.Core.Items.TripState.Works)
+            {
+                _audio.Play(Sound.StepWood, anvil.Center, 2, 0.7f); // fällt leer: nur ein dumpfes Holzklopfen
+                return;
+            }
+            _audio.Play(Sound.HammerStrike, anvil.Center);
+            _particles.OnHammerStruck(anvil, _anvils.GlowsAt(anvil));
+            HammerSparks++;
+        };
+        // Handmühle: Mehlstaub, solange sie dreht und Mahlgut im Auge liegt
+        _rotors.BellowsBlew += pos => _audio.Play(Sound.Breath, pos.Center);
+        _rotors.QuernTurned += pos =>
+        {
+            bool grinds = _client.Displays.TryGetValue(pos, out var shown) && shown.Length > 0 && !shown[0].IsEmpty;
+            _audio.Play(Sound.Grind, pos.Center, grinds ? 1 : 0.45f, grinds ? 1 : 1.25f); // leer läuft der Stein leiser
+            if (!grinds) return;
+            var here = _player.WorldPosition;
+            double dx = pos.X - here.X, dy = pos.Y - here.Y, dz = pos.Z - here.Z;
+            if (dx * dx + dy * dy + dz * dz > 24 * 24) return;
+            var made = Selfcraft.Core.Items.Mechanics.RecipeFor(ContainerKind.Mill, shown![0].Id)?.Output ?? 0;
+            _particles.OnQuernTurned(pos, made == Selfcraft.Core.Items.ItemIds.FlintPowder ? ((byte)186, (byte)183, (byte)176)
+                : made == Selfcraft.Core.Items.ItemIds.Salt ? ((byte)246, (byte)246, (byte)248) : ((byte)238, (byte)230, (byte)206));
+            QuernPuffs++;
+        };
+        // Wasserrad: Spritzer, wo Schaufeln eintauchen, Tropfen, wo sie auftauchen (nur in der Nähe)
+        _rotors.PaddleCrossed += (x, y, z, entering) =>
+        {
+            var here = _player.WorldPosition;
+            double dx = x - here.X, dy = y - here.Y, dz = z - here.Z;
+            if (dx * dx + dy * dy + dz * dz > 32 * 32) return;
+            _particles.OnPaddle(x, y, z, entering);
+            if (entering) _audio.Play(Sound.Paddle, new Vec3d(x, y, z));
+            PaddleSplashes++;
+        };
+        // Schritt 6: ein laufendes Förderband trägt den Spieler, so schnell wie der Zeichner den Riemen laufen lässt
+        _player.Body.Ground = p => Belt.CellUnder(_client.World, p) is { } lane ? Belt.Carry(_client.World.GetBlock(lane), _rotors.BeltSpeedAt(lane) ?? 0) : (0, 0);
+        // Stufe 3: dazu nach der genauen Stelle (Neigung und Rundung der Fläche bestimmen, wie viel vom Tempo waagerecht ankommt)
+        _player.Body.Rider = p => Belt.CarryUnder(_client.World, p, lane => _rotors.BeltSpeedAt(lane) ?? 0);
+
+        _hud = new Hud { Builds = _client.Builds };
+        AddChild(_hud);
+        ConnectOreNote(); // GameSession.OreNote.cs
+        _hud.UpdateHotbar(_client.Inventory, _client.OffHand);
+        _hud.ChatSubmitted += _client.SendChat;
+        _hud.RespawnPressed += _client.Respawn;
+        _hud.LeavePressed += () => LeaveWorld(null);
+
+        _inventory = new InventoryScreen(_client);
+        AddChild(_inventory);
+        _work = new WorkScreen(_client);
+        AddChild(_work);
+        ConnectDrill();
+        ConnectSigns();
+        _smith = new AnvilPicker(_client);
+        AddChild(_smith);
+        _smithMenu = new SmithModeMenu();
+        AddChild(_smithMenu);
+        ConnectGuns(); // GameSession.Guns.cs
+        ConnectMap(); // GameSession.Map.cs
+        _smithMenu.Chosen += m => { _player.SmithMode = m; GameSettings.AutoSmith = m == Selfcraft.Core.Items.SmithMode.Auto; };
+        _player.SmithMenuRequested += () => _smithMenu.Open(_player.SmithMode);
+
+        _pause = new PauseMenu(canOpenToOthers: _server is not null)
+        {
+            Visible = false, WorldName = _client.WorldName, CanChangeRules = _client.IsAdmin, Rules = () => _client.Rules, ViewLimit = _client.ViewLimit, FarLimit = _client.FarLimit,
+        };
+        _pause.Resume += () => SetPaused(false);
+        _pause.Quit += () => LeaveWorld(null);
+        _pause.OpenToOthers += () => _server!.OpenToNetwork(Protocol.DefaultPort);
+        _pause.Command += _client.SendChat;
+        _pause.MapAllowed = () => _client.MapAllowed;
+        _pause.MapPageShown += on => _mini.KeepInFront = on;
+        AddChild(_pause);
+
+        // Lexikon (Taste H): nach den anderen Fenstern, damit es Esc als Erstes bekommt
+        _lexicon = new LexiconScreen();
+        AddChild(_lexicon);
+        _lexicon.CloseRequested += () => CloseLexicon();
+        _inventory.OpenLexicon = OpenLexicon;
+        _inventory.UseBehind = _player.OpenBeside;
+        _pause.LexiconRequested += () => OpenLexicon(null);
+
+        MouseCapture.Capture();
+        DisplayServer.WindowSetTitle($"Selfcraft – {_client.WorldName}");
+    }
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (!MouseCapture.Accepts(e)) return;
+        if (e is InputEventKey { Pressed: true, Echo: false } key)
+        {
+            if (_hud.ChatOpen)
+            {
+                if (key.PhysicalKeycode == Key.Escape) _hud.CloseChat();
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            // Nach dem letzten Leben gehen noch Pausenmenü und Chat: Dort bekommt man wieder welche
+            bool last = _hud.LivesOver && (key.PhysicalKeycode is Key.Escape or Key.T or Key.Enter or Key.KpEnter || key.Unicode == '/');
+            if (_hud.DeathVisible && !_pause.Visible && !last)
+            {
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            if (_signWindow.IsOpen && !_lexicon.IsOpen) return; // dort wird geschrieben
+            if (_lexicon.IsOpen)
+            {
+                if (key.PhysicalKeycode == Key.H) CloseLexicon(); // Esc nimmt das Lexikon selbst an
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            if (key.PhysicalKeycode == Key.H && _loaded)
+            {
+                OpenLexicon(HelpTarget());
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            if (_inventory.IsOpen)
+            {
+                if (key.PhysicalKeycode is Key.E or Key.Escape) SetInventoryOpen(false);
+                else _inventory.PressKey(key); // InventoryScreen.Mouse.cs
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            if (!_pause.Visible && MapKey(key.PhysicalKeycode) || _map.IsOpen)
+            {
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            if (key.PhysicalKeycode == Key.E && !_pause.Visible && _loaded)
+            {
+                SetInventoryOpen(true);
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            if (key.PhysicalKeycode == Key.Escape)
+            {
+                if (!_pause.Back()) SetPaused(!_pause.Visible);
+                GetViewport().SetInputAsHandled();
+            }
+            else if (!_pause.Visible && _loaded && (key.PhysicalKeycode is Key.T or Key.Enter or Key.KpEnter || key.Unicode == '/'))
+            {
+                _hud.OpenChat(key.Unicode == '/' ? "/" : "");
+                GetViewport().SetInputAsHandled();
+            }
+            else if (key.PhysicalKeycode == Key.F3)
+            {
+                _hud.DebugVisible = !_hud.DebugVisible;
+            }
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        while (_serverLog.TryDequeue(out var line)) GD.Print("[Server] " + line);
+
+        _client.AdvanceTime(delta);
+        _client.Poll(HandleEvent);
+        _hud.SetSleeping(_client.Sleeping is not null, $"Du schläfst … {_client.Calendar.ClockText} Uhr");
+        if (_disconnectReason is not null)
+        {
+            LeaveWorld("Verbindung zum Server verloren: " + _disconnectReason);
+            return;
+        }
+
+        MoveBoats(delta);
+        _renderer.Update(_player.WorldPosition);
+        _far.Update(_player.WorldPosition);
+        StepFalling(delta);
+        StepMap(delta);
+        _rotors.HandTurning = _player.GrindingAt;
+
+        if (!_loaded)
+        {
+            var feet = _player.WorldPosition.ToBlockPos();
+            // Fertig, wenn der Chunk an den Füßen und der darunter gebaut sind. Wer in einem Boot sitzt oder schwebt, hat um sich vielleicht nur Luft.
+            var here = feet.Chunk;
+            _loaded = _renderer.IsMeshed(here) && (here.Y <= 0 || _renderer.IsMeshed(here.Offset(0, -1, 0)));
+            _hud.SetLoading(!_loaded);
+        }
+        FollowOptions(); // GameSession.Options.cs
+        _player.ControlsActive = _loaded && !_pause.Visible && !_hud.ChatOpen && !_hud.DeathVisible && !_inventory.IsOpen && !_work.IsOpen && !_smith.IsOpen && !_smithMenu.IsOpen && !_lexicon.IsOpen && !_map.IsOpen;
+        if (_core.IsOpen || _signWindow.IsOpen || GunWindowsOpen) _player.ControlsActive = false;
+        LetWalk(); // GameSession.Windows.cs
+        bool under = EyeUnderwater();
+        if (under && WaterView.At(_client.World, _player.Body.Eye) is var water) _sky.Water = _sky.Underwater ? _sky.Water.Toward(water, (float)System.Math.Min(1, delta * 1.5)) : water;
+        _sky.Underwater = under;
+        // Im Trüben und tief in Höhlen, von wo kein Gang mehr auf ferne Täler hinausführt, kostet das Fernland nur
+        _far.Visible = !under && !_far.HiddenForTest && (_openAir > 0.02f || _player.Body.Eye.Y > WorldConstants.SeaLevel - 16);
+        _roomSmoke.Step(delta, _client.Stats?.Smoke ?? 0, _player.WorldPosition + new Vec3d(0, Selfcraft.Core.Physics.PlayerBody.EyeHeight, 0));
+        _sky.ForestCover = ForestCover(delta);
+        _sky.OpenAir = _openAir;
+        _weather.Underwater = _sky.Underwater;
+        _weather.Daylight = _sky.Daylight;
+        if (GetViewport().GetCamera3D() is { } weatherCam) _weather.Step(delta, weatherCam.GlobalPosition);
+        _sky.Overcast = _weather.Overcast;
+        _sky.Precipitation = _weather.Precipitation;
+        _sky.SnowShare = _weather.SnowShare;
+        _shoals.Underwater = _sky.Underwater;
+        (_smallLife.Underwater, _smallLife.Daylight, _smallLife.Rain) = (_sky.Underwater, _sky.Daylight, _weather.Precipitation);
+        _sky.Flash = _weather.Flash;
+        _sky.Wind = _client.Wind;
+        _sky.UpdateSky(_client.Calendar);
+        _entities.Daylight = _sky.Daylight;
+        _entities.HandLights.Clear();
+        if (_player.HandLightLevel() is > 0 and var held) _entities.HandLights.Add((_player.WorldPosition, held));
+        _others.AddHandLights(_entities.HandLights);
+        _others.Daylight = _sky.Daylight;
+        _workpieces.Daylight = _sky.Daylight;
+        _anvils.Daylight = _sky.Daylight;
+        _displays.Daylight = _sky.Daylight;
+        _signs.Daylight = _sky.Daylight;
+        _anvils.ShowAim(_player.StrikeAim);
+        _solder.Aim = _player.SolderAim;
+        StepGuns();
+        _particles.Daylight = _sky.Daylight;
+        _sprinklers.Daylight = _sky.Daylight;
+        _works.Daylight = _sky.Daylight;
+        _rolling.Daylight = _sky.Daylight;
+        StepHives(); // GameSession.Hives.cs
+        if (_loaded) _particles.Step(delta, _player);
+        StepOreNote(delta);
+        UpdateSeasonTint();
+        _statusTimer -= delta;
+        if (_statusTimer <= 0)
+        {
+            _statusTimer = 0.5;
+            var cal = _client.Calendar;
+            string temp = _client.Stats is { } st ? $"  ·  {st.Temperature:0} °C" + BodyText(st, _client.Rules) + DrunkText(st) + (st.Refreshed > 0 ? "  ·  erfrischt" : "") : "";
+            _hud.SetStatus($"{cal.DayOfMonth}. {cal.MonthName}, Jahr {cal.Year}  ·  {cal.ClockText}{temp}");
+        }
+        _hud.SetBreakProgress(Math.Max(Math.Max(Math.Max(_player.BreakProgress, _player.EatProgress), _player.ButcherProgress), Math.Max(Math.Max(_player.PanProgress, _player.IgniteProgress), _player.DrawProgress)));
+
+        UpdateLookAt();
+        StepTouch(delta); // GameSession.Touch.cs
+
+        // Auswahl in der Schnellleiste (Mausrad, 1–9) sofort zeigen; das ändert das Inventar nicht und kommt nicht vom Server.
+        if (_client.Inventory.Selected != _hudSelected)
+        {
+            _hudSelected = _client.Inventory.Selected;
+            _hud.UpdateHotbar(_client.Inventory, _client.OffHand);
+            ShowSelectedName();
+        }
+
+        if (_hud.DebugVisible)
+        {
+            var p = _player.WorldPosition;
+            var b = _player.Body;
+            string target = _player.Target is { } t ? $"{BlockRegistry.Get(_client.World.GetBlock(t.Block)).Name}{(_client.Rules.AllowCoordinateHud ? $" {t.Block}" : "")}" : "–";
+            _hud.SetDebugText(
+                $"{Engine.GetFramesPerSecond()} Bilder/s\n" +
+                (_client.Rules.AllowCoordinateHud ? $"Position {p}\nChunk {p.ToBlockPos().Chunk}\n" : "") +
+                $"Am Boden {(b.OnGround ? "ja" : "nein")}{(b.InWater ? ", im Wasser" : "")}\n" +
+                $"Chunks geladen {_client.World.Count}, sichtbar {_renderer.MeshCount}, wartend {_renderer.DirtyCount}\n" +
+                $"Ziel {target}\n" +
+                $"Andere Spieler {_others.Count}, Dinge {_entities.Count}\n" +
+                $"Tageslicht {_sky.Daylight:0.00}, {Selfcraft.Core.Time.GameCalendar.SeasonName(_client.Calendar.Season)}" +
+                (_server is not null ? $"\nServer-Takt {_server.AverageTickMs:0.0} ms" : ""));
+        }
+    }
+
+    private void HandleEvent(ClientEvent e)
+    {
+        // Rüstungs-Baukasten: Bild und Werte eines zusammengebauten Stücks hängen an seinen Teilen
+        if (e is ClientEvent.ArmorBuildChanged)
+        {
+            _hud.UpdateHotbar(_client.Inventory, _client.OffHand);
+            _inventory.Refresh();
+        }
+        MapEvent(e); // GameSession.Map.cs
+        GunEvent(e); // GameSession.Guns.cs
+        switch (e)
+        {
+            case ClientEvent.RulesChanged:
+                Lexicon.Rules = _client.Rules;
+                break;
+            case ClientEvent.ChunkLoaded c:
+                _renderer.OnChunkLoaded(c.Pos);
+                _far.OnChunkLoaded(c.Pos);
+                _rotors.OnChunkLoaded();
+                if (_client.World.GetChunk(c.Pos) is { } arrived) _watch.Look(arrived);
+                _fires.OnChunkLoaded(c.Pos);
+                break;
+            case ClientEvent.ChunkUnloaded u:
+                _renderer.OnChunkUnloaded(u.Pos, _far.OnChunkUnloaded(u.Pos));
+                _rotors.OnChunkUnloaded(u.Pos);
+                _sprinklers.OnChunkUnloaded(u.Pos);
+                _estate.OnChunkUnloaded(u.Pos);
+                _steam.OnChunkUnloaded(u.Pos);
+                _stainless.OnChunkUnloaded(u.Pos);
+                _iceboxes.OnChunkUnloaded(u.Pos);
+                _machineTools.OnChunkUnloaded(u.Pos);
+                _fires.OnChunkUnloaded(u.Pos);
+                break;
+            case ClientEvent.BlockChanged b:
+                _renderer.OnBlockChanged(b.Pos);
+                _rotors.Refresh(b.Pos);
+                _sprinklers.Refresh(b.Pos);
+                _estate.Refresh(b.Pos);
+                _steam.Refresh(b.Pos);
+                _stainless.Refresh(b.Pos);
+                _iceboxes.Refresh(b.Pos);
+                _machineTools.Refresh(b.Pos);
+                _fires.Refresh(b.Pos);
+                _displays.Refresh(b.Pos);
+                SignBlockChanged(b.Pos);
+                _crafters.Refresh(b.Pos);
+                if (!_falling.OnBlockChanged(b.Pos, b.NewBlock)) _particles.OnBlockChanged(b.Pos, b.OldBlock, b.NewBlock, _player.WorldPosition);
+                _weather.OnBlockChanged(b.Pos);
+                break;
+            case ClientEvent.PlayerJoined j:
+                _others.Add(j.Id, j.Name, j.Position, j.Yaw, j.Look);
+                break;
+            case ClientEvent.PlayerMoved m:
+                _others.Move(m.Id, m.Position, m.Yaw);
+                break;
+            case ClientEvent.PlayerWorn w:
+                _others.SetWorn(w.Id, w.Worn, w.Builds);
+                break;
+            case ClientEvent.PlayerBags carried:
+                _others.SetBags(carried.Id, carried.Bags);
+                break;
+            case ClientEvent.ArmorBuildChanged ab:
+                _others.RefreshBuild(ab.Handle);
+                _inventory.Refresh(); // die Figur im Inventar zeigt die Teile
+                break;
+            case ClientEvent.PlayerHeld h:
+                _others.SetHeld(h.Id, _client.HeldOf(h.Id), _client.HeldOf(h.Id, off: true), h.Blocking);
+                break;
+            case ClientEvent.FishingChanged fishing:
+                _angling.OnPhase(fishing.Before, fishing.Now);
+                if (fishing.Now.PlayerId == _client.PlayerId) _player.OnFishing(fishing.Before, fishing.Now.Phase);
+                else _others.OnFishing(fishing.Before, fishing.Now);
+                break;
+            case ClientEvent.OreScanned:
+                _player.ShowScan();
+                break;
+            case ClientEvent.HammerChanged hammer:
+                _oreNote.Show(hammer.State);
+                break;
+            case ClientEvent.PlayerSleeping ps:
+                _others.SetSleeping(ps.Id, ps.Sleeping, ps.Facing);
+                break;
+            case ClientEvent.PlayerHealth hp:
+                _others.SetHealth(hp.Id, hp.Fraction);
+                break;
+            case ClientEvent.PlayerLeft l:
+                _others.Remove(l.Id);
+                break;
+            case ClientEvent.InventoryChanged:
+                _hud.UpdateHotbar(_client.Inventory, _client.OffHand);
+                _inventory.Refresh();
+                if (_smith.IsOpen) _smith.Refresh();
+                ShowSelectedName();
+                break;
+            case ClientEvent.Teleported t:
+                _player.Teleport(t.Position);
+                if (_hud.DeathVisible)
+                {
+                    _hud.HideDeath();
+                    if (!_pause.Visible) MouseCapture.Capture();
+                }
+                break;
+            case ClientEvent.StatsChanged:
+                if (_client.Stats is { } stats) _hud.SetVitals(stats);
+                break;
+            case ClientEvent.Hurt h:
+                _hud.FlashHurt(h.Amount);
+                _audio.PlayOwn(Sound.PlayerHurt, System.Math.Clamp(h.Amount / 4, 0.4f, 1));
+                HurtLog.Add($"{h.Amount:0.0} ({(Selfcraft.Core.Server.DamageCause)h.Cause})");
+                break;
+            case ClientEvent.Died d:
+                CloseLexicon(recapture: false);
+                _inventory.Close();
+                _work.Close();
+                _core.Close();
+                _signWindow.Close();
+                _smith.Close();
+                if (_smithMenu.IsOpen) _smithMenu.Close();
+                _map.Close();
+                _hud.ShowDeath(d.Text, d.Lives, _client.Rules.DeathPenalty);
+                MouseCapture.Release();
+                break;
+            case ClientEvent.Knockback k:
+                _player.Push(k.Velocity);
+                break;
+            case ClientEvent.EntityAdded ea:
+                if (ea.Entity.Kind == Selfcraft.Core.Entities.EntityKind.FallingBlock) _falling.Add(ea.Entity);
+                else _entities.Add(ea.Entity);
+                break;
+            case ClientEvent.EntityRemoved er:
+                if (!_falling.Remove(er.Id)) _entities.Remove(er.Id);
+                break;
+            case ClientEvent.ContainerChanged or ClientEvent.TerminalChanged:
+            {
+                bool open = _client.Container is not null || _client.Terminal is not null || HasSideWindows;
+                if (open && !_inventory.IsOpen) SetInventoryOpen(true);
+                else if (!open && _inventory.IsOpen) SetInventoryOpen(false);
+                else _inventory.Refresh();
+                break;
+            }
+            case ClientEvent.SideWindowChanged:
+                _inventory.Refresh();
+                break;
+            case ClientEvent.AnvilChanged ac:
+                _anvils.Refresh(ac.Pos);
+                break;
+            case ClientEvent.SolderChanged so:
+                _solder.Refresh(so.Pos);
+                break;
+            case ClientEvent.DrillChanged drill:
+                OnDrillChanged(drill.Pos);
+                break;
+            case ClientEvent.CoreShown shown:
+                ShowCore(shown.Core, null);
+                break;
+            case ClientEvent.SignChanged sign:
+                OnSignChanged(sign);
+                break;
+            case ClientEvent.DisplayChanged dc:
+                _displays.Refresh(dc.Pos);
+                _stainless.Refresh(dc.Pos);
+                _iceboxes.Refresh(dc.Pos);
+                _crafters.Refresh(dc.Pos);
+                break;
+            case ClientEvent.CraftingChanged:
+                _inventory.RefreshCrafting();
+                break;
+            case ClientEvent.WorkpieceChanged wc:
+            {
+                _workpieces.Refresh(wc.Pos);
+                bool waiting = _client.Workpieces.TryGetValue(wc.Pos, out var piece) && piece.Recipe < 0;
+                if (wc.Choose && waiting && !_hud.DeathVisible)
+                {
+                    if (_inventory.IsOpen) _inventory.Close();
+                    CloseLexicon(recapture: false);
+                    _work.Open(wc.Pos);
+                    MouseCapture.Release();
+                }
+                else if (_work.IsOpen && _work.Pos == wc.Pos && !waiting)
+                {
+                    _work.Close();
+                    if (!_pause.Visible && !_hud.DeathVisible) MouseCapture.Capture();
+                }
+                break;
+            }
+            case ClientEvent.SmithChanged:
+                if (_client.Smith is not null)
+                {
+                    if (_inventory.IsOpen) _inventory.Close();
+                    CloseLexicon(recapture: false);
+                    if (!_smith.IsOpen) _smith.Open();
+                    else _smith.Refresh();
+                    MouseCapture.Release();
+                }
+                else if (_smith.IsOpen)
+                {
+                    _smith.Close();
+                    if (!_pause.Visible && !_hud.DeathVisible) MouseCapture.Capture();
+                }
+                break;
+            case ClientEvent.EntityHurt eh:
+                _entities.Hurt(eh.Id);
+                _creatures.Hurt(eh.Id);
+                break;
+            case ClientEvent.EntityStrike strike:
+                _entities.Strike(strike.Id);
+                break;
+            case ClientEvent.SoundPlayed sound:
+                _audio.Play(sound.Sound, sound.Position, sound.Gain, sound.Pitch);
+                if (sound.Sound is Sound.CraftWork or Sound.WearCloth or Sound.WearMetal) Touch.Hush(0.2);
+                if (sound.Sound == Sound.Spray) _particles.OnSpray(sound.Position);
+                if (sound.Sound == Sound.BeeSmoke) _particles.OnBeeSmoke(sound.Position);
+                if (sound.Sound == Sound.RockChip) _particles.OnRockStruck(sound.Position);
+                if (sound.Sound is Sound.EarthRam or Sound.EarthSet) _particles.OnEarthRammed(sound.Position);
+                if (sound.Sound == Sound.FishRing) _particles.OnFishRing(sound.Position);
+                if (sound.Sound == Sound.WhaleBlow) _particles.OnWhaleBlow(sound.Position); // ParticleRenderer.SeaAnimals.cs
+                if (sound.Sound == Sound.SeaBreath) _particles.OnSeaBreath(sound.Position);
+                if (sound.Sound == Sound.InkPuff) _particles.OnInk(sound.Position);
+                if (sound.Sound == Sound.HulkQuake) _particles.OnQuake(sound.Position);
+                if (sound.Sound == Sound.ThornSpit) _particles.OnThornHusks(sound.Position, 10);
+                if (sound.Sound == Sound.HissLong) _particles.OnQuenched(sound.Position, sound.Gain); // ParticleRenderer.Quench.cs
+                break;
+            case ClientEvent.Chat c:
+                _hud.AddChat(c.Kind, c.Text);
+                break;
+            case ClientEvent.Disconnected d:
+                _disconnectReason = d.Reason;
+                break;
+        }
+    }
+
+    /// <summary>Inventarfenster öffnen oder schließen; beim Schließen kommt das Herstellraster zurück ins Inventar.</summary>
+    public void SetInventoryOpen(bool open)
+    {
+        if (open) _inventory.Open();
+        else
+        {
+            _inventory.Close();
+            if (!_pause.Visible && !_hud.DeathVisible && !_lexicon.IsOpen) MouseCapture.Capture();
+        }
+    }
+
+    /// <summary>Lexikon auf dieser Seite öffnen (ohne Angabe: die zuletzt gelesene); es liegt über dem, was offen ist.</summary>
+    public void OpenLexicon(string? page)
+    {
+        if (_hud.DeathVisible) return;
+        _lexicon.Open(page);
+        _inventory.Covered = _work.Covered = _smith.Covered = _smithMenu.Covered = _map.Covered = _core.Covered = _signWindow.Covered = GunWindowsCovered = true;
+        MouseCapture.Release();
+    }
+
+    /// <summary>Lexikon schließen; die Maus wird nur wieder eingefangen, wenn darunter nichts offen ist.</summary>
+    public void CloseLexicon(bool recapture = true)
+    {
+        if (!_lexicon.IsOpen) return;
+        _lexicon.Close();
+        _inventory.Covered = _work.Covered = _smith.Covered = _smithMenu.Covered = _map.Covered = _core.Covered = _signWindow.Covered = GunWindowsCovered = false;
+        if (recapture && !_core.IsOpen && !GunWindowsOpen && !_signWindow.IsOpen && !_pause.Visible && !_hud.DeathVisible && !_inventory.IsOpen && !_work.IsOpen && !_smith.IsOpen && !_smithMenu.IsOpen && !_map.IsOpen) MouseCapture.Capture();
+    }
+
+    /// <summary>Welche Seite die Taste H meint: die zum Gegenstand unter der Maus oder zum angeschauten Block, sonst keine.</summary>
+    private string? HelpTarget()
+    {
+        ushort item = 0;
+        if (_inventory.IsOpen) item = _inventory.HoveredItem;
+        else if (!_pause.Visible)
+        {
+            if (_player.TargetCreature is { } cid && _client.Entities.TryGetValue(cid, out var e) && e.Kind != Selfcraft.Core.Entities.EntityKind.Item)
+            {
+                if (e.Kind == Selfcraft.Core.Entities.EntityKind.Cart) item = ItemIds.Cart;
+                else if (e.Kind == Selfcraft.Core.Entities.EntityKind.Boat) item = Boats.Get((BoatKind)e.ItemId).Item;
+                else if (_client.Wagons.TryGetValue(cid, out var wagon)) item = wagon.Def.Item;
+            }
+            else if (_player.Target is { } hit)
+            {
+                ushort block = _client.World.GetBlock(hit.Block);
+                // Ein Werkstück am Boden: die Seite zu seinem Stoff
+                item = block == BlockIds.WorkSpot && _client.Workpieces.TryGetValue(hit.Block, out var work)
+                    ? Selfcraft.Core.Items.Workpieces.Material(work.Kind)
+                    : Lexicon.ItemFor(block);
+            }
+        }
+        return item == 0 ? null : Lexicon.HelpFor(item);
+    }
+
+    public void SetPaused(bool paused)
+    {
+        _pause.Visible = paused;
+        _hud.DeathTextShown = !paused;
+        if (paused || _hud.DeathVisible) MouseCapture.Release();
+        else MouseCapture.Capture();
+    }
+
+    private int _lastSelected = -1;
+    private int _hudSelected = -1;
+    private ushort _lastSelectedId;
+    private int _lastEaten, _lastLook, _lastLoad;
+
+    /// <summary>
+    /// Beim Wechsel des Feldes kurz den Namen des Gegenstands zeigen, ebenso nach dem Essen, was in der Schüssel noch übrig ist, wenn heißes Metall anders
+    /// glüht oder hart geworden ist, und beim Laden, was in der Waffe steckt. Nach einem Schuss stimmt nur eine Zeile, die noch dasteht.
+    /// </summary>
+    private void ShowSelectedName()
+    {
+        var s = _client.Inventory.SelectedStack;
+        int eaten = Selfcraft.Core.Items.Cooking.EatenOf(s);
+        int look = Selfcraft.Core.Items.HeldLook.Extra(s); // derselbe Bogen aus anderem Holz, dieselbe Klinge anders glühend oder gehärtet
+        int load = Selfcraft.Core.Items.Hunting.LoadSteps(s);
+        bool same = _client.Inventory.Selected == _lastSelected && s.Id == _lastSelectedId && eaten == _lastEaten && look == _lastLook, shot = same && load < _lastLoad;
+        if (same && load == _lastLoad) return;
+        (_lastEaten, _lastLook, _lastLoad) = (eaten, look, load);
+        if (shot && _hud.ItemNameShown.Length == 0) return;
+        _lastSelected = _client.Inventory.Selected;
+        _lastSelectedId = s.Id;
+        if (!s.IsEmpty && Selfcraft.Core.Items.ItemRegistry.Exists(s.Id))
+            _hud.ShowItemName(ArmorUi.Name(s, _client.Builds, _client.NowMinutes));
+    }
+
+    /// <summary>Blickziel am Werkstück: Vorlage und Fortschritt, beim Ton dazu der Pinsel (F hat sonst keine Anzeige).</summary>
+    private void LookAtWork(Selfcraft.Core.Items.Workpiece w)
+    {
+        bool clay = Selfcraft.Core.Items.Workpieces.IsClay(w.Kind);
+        string title = Selfcraft.Core.Items.Workpieces.Title(w.Kind);
+        var icon = BlockMaterials.Icon(Selfcraft.Core.Items.Workpieces.WithWood(new(Selfcraft.Core.Items.Workpieces.Material(w.Kind), 1), w.Kind), _client.Guns);
+        if (w.Template is not { } r)
+        {
+            _hud.SetLookAt(title, icon);
+            return;
+        }
+        string state = clay
+            ? $"Schicht {w.CurrentLayer() + 1} von {w.Layers} · noch {w.Wrong()} Würfel falsch · {PlayerController.ClayModeName(_player.ClayMode)}"
+            : $"Noch {w.Wrong()} Würfel {(Selfcraft.Core.Items.Workpieces.IsCarving(w.Kind) ? "wegschnitzen" : "abschlagen")} · {(_player.KnapAuto ? "von selbst" : "von Hand")}";
+        _hud.SetLookAt($"{title}: {r.Name}", BlockMaterials.Icon(Selfcraft.Core.Items.Workpieces.WithWood(r.Output, w.Kind), _client.Guns) ?? icon, "", false, state);
+    }
+
+    /// <summary>
+    /// Amboss-Umbau, Teil C: Blickziel am Amboss mit Stück: Vorlage, Temperatur, Hammer-Modus und wie viele Würfel noch nicht stimmen.
+    /// </summary>
+    private void LookAtAnvil(Selfcraft.Core.Items.AnvilView v, string anvilName)
+    {
+        var item = Selfcraft.Core.Items.ItemRegistry.Get(v.Item.Id);
+        double t = Selfcraft.Core.Items.Heat.Of(v.Item);
+        var metal = Selfcraft.Core.Items.Forging.SmithMetal(v.Item.Id);
+        bool workable = metal is { } m && t >= Selfcraft.Core.Items.Forging.WorkableFrom(m);
+        string heat = Selfcraft.Core.Items.Heat.Text(t) + (metal is { } mm ? workable ? ", schmiedbar" : $", zu kalt (ab {Selfcraft.Core.Items.Forging.WorkableFrom(mm):0} °C)" : "");
+        if (Selfcraft.Core.Items.Forging.Get(v.Recipe) is not { } r)
+        {
+            _hud.SetLookAt($"{anvilName}: {Selfcraft.Core.Items.Hardening.Named(item.Name, v.Item)}", BlockMaterials.Icon(v.Item.Id, Selfcraft.Core.Items.Hardening.Look(v.Item)), "", false, heat);
+            return;
+        }
+        var piece = new Selfcraft.Core.Items.SmithPiece(v.Recipe, v.Voxels);
+        _hud.SetLookAt($"{anvilName}: {r.Name}", BlockMaterials.Icon(r.Output.Id), "", false,
+            $"{heat} · {PlayerController.SmithModeName(_player.SmithMode)} · noch {piece.Wrong()} Würfel falsch");
+    }
+
+    /// <summary>Für den Probelauf: wie oft ein Hammerwerk Funken geschlagen hat.</summary>
+    public int HammerSparks { get; private set; }
+
+    /// <summary>Für den Probelauf: wie oft eine mahlende Handmühle Mehlstaub gemacht hat.</summary>
+    public int QuernPuffs { get; private set; }
+
+    /// <summary>Für den Probelauf: wie oft eine Schaufel eines Wasserrads ein- oder aufgetaucht ist.</summary>
+    public int PaddleSplashes { get; private set; }
+
+    /// <summary>Amboss-Umbau, Teil G: was das angeschaute Hammerwerk gerade tut.</summary>
+    private string HammerLine(BlockPos pos, ushort id)
+    {
+        var st = _client.HammerState(pos);
+        if (st != Selfcraft.Core.Items.TripState.Works) return Selfcraft.Core.Items.TripHammers.Short(st);
+        double beats = HelveMotion.StrikesPerSecond(_rotors.SpeedAt(pos) ?? 0);
+        if (beats <= 0) return "Bereit, aber die Welle steht";
+        var piece = _client.PieceOn(PowerNet.HammerAnvil(pos, id));
+        return $"Schlägt {beats:0.0}-mal je Sekunde" + (piece is null ? "" : $" · noch {piece.Wrong()} Würfel falsch");
+    }
+
+    /// <summary>Oben in der Mitte: angeschauter Block (in Reichweite) mit Name und Zustand, und was fehlt, um ihn abzubauen.</summary>
+    /// <summary>
+    /// Körpertemperatur in der Statuszeile, sobald sie unter 37 °C sinkt oder die gefühlte Temperatur unter null liegt (Vintage-Treue 6, Teil 4).
+    /// </summary>
+    public static string BodyText(PlayerStatsMsg st, WorldSettings rules)
+    {
+        bool cooling = st.Felt < Vitals.ColdFrom(rules);
+        if (st.BodyTemperature >= Vitals.NormalBodyTemperature - 0.05f && !cooling) return "";
+        string state = st.BodyTemperature < Vitals.FreezingBodyTemperature ? "erfriert" : cooling ? "kühlt aus" : "wärmt sich";
+        return $"  ·  Körper {st.BodyTemperature:0.0} °C ({state}, gefühlt {st.Felt:0} °C)";
+    }
+
+    /// <summary>Rausch in der Statuszeile (Getränke, Teil 2).</summary>
+    public static string DrunkText(PlayerStatsMsg st) =>
+        st.Drunk < 0.01f ? "" : st.Drunk < 0.3f ? "  ·  angeheitert" : st.Drunk < 0.65f ? "  ·  beschwipst" : "  ·  betrunken";
+
+    private void UpdateLookAt()
+    {
+        BlockPos? field = null;
+        try
+        {
+            if (!_loaded || _hud.DeathVisible)
+            {
+                _hud.SetLookAt(null);
+                return;
+            }
+            if (_player.TargetCreature is { } cid && _client.Entities.TryGetValue(cid, out var e) && e.Kind != Selfcraft.Core.Entities.EntityKind.Item)
+            {
+                if (e.Kind == Selfcraft.Core.Entities.EntityKind.Cart)
+                    _hud.SetLookAt("Karren", BlockMaterials.Icon(Selfcraft.Core.Items.ItemIds.Cart));
+                else if (e.Kind == Selfcraft.Core.Entities.EntityKind.Boat)
+                {
+                    var boat = Boats.Get((BoatKind)e.ItemId);
+                    _hud.SetLookAt(boat.Name, BlockMaterials.Icon(boat.Item),
+                        state: _client.Boats.TryGetValue(cid, out var hull) ? Selfcraft.Core.Items.BoatItems.Missing(boat, hull.Step, hull.Added) : "");
+                }
+                else if (_client.Wagons.TryGetValue(cid, out var wagon))
+                    _hud.SetLookAt(wagon.Def.Name, BlockMaterials.Icon(wagon.Def.Item), state: _player.WagonState(wagon)); // PlayerController.Wagon.cs
+                else if (Selfcraft.Core.Entities.Remains.Is(e.Kind))
+                {
+                    var species = (Selfcraft.Core.Entities.EntityKind)e.ItemId;
+                    bool butchered = Selfcraft.Core.Entities.Remains.UnpackButchered(e.Count);
+                    string remains = Selfcraft.Core.Entities.Remains.Name(e.Kind, species, Selfcraft.Core.Entities.Remains.UnpackNutrition(e.Count));
+                    if (e.Kind == Selfcraft.Core.Entities.EntityKind.Carcass && !butchered)
+                        _hud.SetLookAt(remains, null, Selfcraft.Core.Items.BlockInfo.ButcherNeed(_client.Inventory.SelectedStack.Id));
+                    else _hud.SetLookAt(remains, state: butchered ? "Ausgenommen" : "");
+                }
+                else
+                {
+                    var creature = Selfcraft.Core.Entities.Creatures.Get(e.Kind);
+                    _hud.SetLookAt(creature.Category == Selfcraft.Core.Entities.CreatureCategory.Monster || Selfcraft.Core.Entities.WaterCreatures.DropsWhole(e.Kind)
+                        ? creature.Name
+                        : $"{(Selfcraft.Core.Entities.Livestock.HasVariants(e.Kind) ? Selfcraft.Core.Entities.Livestock.Name(e.Kind, (byte)e.ItemId) : creature.Name)} ({Selfcraft.Core.Entities.Remains.NutritionName(Selfcraft.Core.Entities.Remains.UnpackNutrition(e.Count))})",
+                        null, Selfcraft.Core.Entities.Combat.ArmorText(creature.Armor), state: e.Mark is EntityMark.Asleep or EntityMark.Rope ? "Schläft" : GinStateOf(e) is { Length: > 0 } pull ? pull : Draft.HarnessText(e.Harness, _client.PlayerId));
+                }
+                return;
+            }
+            if (_player.Target is not { } hit)
+            {
+                _hud.SetLookAt(null);
+                return;
+            }
+            ushort id = _client.World.GetBlock(hit.Block);
+            var def = BlockRegistry.Get(id);
+            if (id == BlockIds.WorkSpot && _client.Workpieces.TryGetValue(hit.Block, out var work))
+            {
+                LookAtWork(work);
+                return;
+            }
+            if (Anvils.Is(id) && _client.Anvils.TryGetValue(hit.Block, out var anvil))
+            {
+                LookAtAnvil(anvil, def.Name);
+                return;
+            }
+            if (Prospecting.IsDrill(id))
+            {
+                LookAtDrill(hit.Block, id);
+                return;
+            }
+            if (_player.AimingAtChisel(out _))
+            {
+                // Umbau Schritt 7: Meißel in der Hand: wie viel noch steht, wie breit er schlägt (F), ob der Hammer fehlt
+                bool hammer = Selfcraft.Core.Items.ItemRegistry.Tool(_client.OffHand.Id)?.Kind == Selfcraft.Core.Items.ToolKind.Hammer;
+                var shape = _client.World.ShapeAt(hit.Block);
+                string left = shape is null ? "voller Block" : $"noch {Chiseled.Count(shape)} von {Chiseled.Cells} Würfeln";
+                _hud.SetLookAt(def.Name, BlockMaterials.Icon(Chiseled.Base(id)),
+                    hammer ? "" : "Braucht einen Hammer in der Nebenhand", !hammer, $"{left} · Breite {_player.ChiselWidth}");
+                return;
+            }
+            // Womit man es abbaut und ab welcher Stufe, steht immer da; die Farbe sagt, ob das Werkzeug in der Hand reicht
+            var need = Selfcraft.Core.Items.BlockInfo.NeedOf(def, Selfcraft.Core.Items.ItemRegistry.Tool(_client.Inventory.SelectedStack));
+            if ((id == BlockIds.GroundStorage || GroundPiles.Is(id)) && Selfcraft.Core.Items.BlockInfo.OnGround(_client.Displays.TryGetValue(hit.Block, out var laid) ? laid : null) is { } ground)
+            {
+                _hud.SetLookAt(ground.Name, BlockMaterials.Icon(ground.Item), need, ground.State); // Abgestelltes zeigt sich selbst
+                return;
+            }
+            string state = Selfcraft.Core.Items.BlockInfo.StateText(_client.World, hit.Block, id);
+            if (PowerNet.IsHammer(id)) state = HammerLine(hit.Block, id) + "\n" + state; // Amboss-Umbau, Teil G
+            if (WorksLine(hit.Block, id) is { Length: > 0 } works) state = works + (state.Length > 0 ? "\n" + state : ""); // Schöpfrad, Pochwerk
+            if (SteamLine(hit.Block, id) is { Length: > 0 } steam) state = steam + (state.Length > 0 ? "\n" + state : ""); // Dampfnetz
+            if (Selfcraft.Core.World.Rotors.State(id).IsWater)
+                state = Selfcraft.Core.World.WaterWheels.Line(_client.World, hit.Block, id) + "\n" + state;
+            if (WeaponBench.Is(id)) state = Selfcraft.Core.World.BenchView.Line(_client.Benches.TryGetValue(hit.Block, out var onBench) ? onBench : null);
+            if (Chips.IsTable(id)) state = Selfcraft.Core.World.SolderView.Line(_client.Solders.TryGetValue(hit.Block, out var bench) ? bench : null, Modern.IsOn(id));
+            else if (Chips.IsSolar(id)) state = Chips.SolarLine(_client.World, hit.Block, id, _client.Calendar, _client.Weather) + "\n" + state;
+            else if (Larder.IsRack(id) || Larder.IsPan(id)) state = Larder.SmokeText(_client.Smoke.TryGetValue(hit.Block, out var smoke) ? smoke : default); // Räuchern; ohne Nachricht ist es leer
+            else if (Larder.IsDryRack(id)) state = Larder.DryText(_client.Drying.TryGetValue(hit.Block, out var dry) ? dry : default); // Trocknen
+            else if (Larder.ContentText(id, _client.Displays.TryGetValue(Selfcraft.Core.World.Hives.Is(id) ? Selfcraft.Core.World.Hives.Foot(hit.Block, id) : Stainless.MainOf(hit.Block, id), out var inside) ? inside : null) is { } content) state = content; // Siedepfanne, Fass, Tank
+            if (IsPollinated(hit.Block, id)) state += (state.Length > 0 ? " · " : "") + "bestäubt"; // GameSession.Hives.cs
+            _hud.SetLookAt(def.Name, BlockMaterials.Icon(id), need, state);
+
+            // Acker (oder Pflanze darauf): Nährstoffe beim Server nachfragen und als Balken zeigen
+            var below = hit.Block.Offset(0, -1, 0);
+            if (Soil.IsFarmland(id)) field = hit.Block;
+            else if (Selfcraft.Core.Items.Farming.CropOf(id) is not null && Soil.IsFarmland(_client.World.GetBlock(below))) field = below;
+        }
+        finally
+        {
+            _client.WatchSoil(field, GetProcessDeltaTime());
+            if (field is { } f && _client.Soil is { } soil && soil.Pos == f)
+                _hud.SetLookNutrients(new Selfcraft.Core.Items.SoilNutrients(soil.N, soil.P, soil.K), soil.Natural, soil.Moisture);
+            else _hud.SetLookNutrients(null, 0);
+        }
+    }
+
+    private double _seasonTimer;
+
+    /// <summary>Gras und Laub färben sich übers Jahr: Herbst gelb-rot, Winter fahl, Frühling und Sommer grün.</summary>
+    /// <summary>Grafik-Plan, Teil 3: Liegt das Auge unter der Wasseroberfläche?</summary>
+    private float _forestTarget, _forestCover, _forestTimer, _openTarget, _openAir;
+
+    /// <summary>
+    /// Grafik-Plan, Teil 29: Anteil von 25 Säulen um die Kamera (alle 5 Blöcke), über denen bis 28 Blöcke höher Laub steht, bevor ein
+    /// fester Block kommt (in Höhlen und unter Dächern also nicht). Dazu der Anteil ohne festen Block darüber (<see cref="_openAir"/>).
+    /// Zweimal je Sekunde gemessen, weich nachgeführt.
+    /// </summary>
+    private float ForestCover(double delta)
+    {
+        _forestTimer -= (float)delta;
+        if (_forestTimer <= 0 && _loaded)
+        {
+            _forestTimer = 0.5f;
+            var eye = _player.Body.Eye.ToBlockPos();
+            int covered = 0, open = 0;
+            for (int dz = -2; dz <= 2; dz++)
+            for (int dx = -2; dx <= 2; dx++)
+            {
+                bool roofed = false;
+                for (int up = 0; up <= 28; up++)
+                {
+                    var def = BlockRegistry.Get(_client.World.GetBlock(eye.Offset(dx * 5, up, dz * 5)));
+                    if (def.Material == BlockMaterial.Leaves) { covered++; break; }
+                    if (roofed = def.Solid) break;
+                }
+                if (!roofed) open++;
+            }
+            (_forestTarget, _openTarget) = (covered / 25f, System.Math.Min(1, open / 15f)); // am Hang steckt ein Teil der Säulen im Berg
+        }
+        _forestCover += (_forestTarget - _forestCover) * (float)System.Math.Min(1, delta * 0.8);
+        _openAir += (_openTarget - _openAir) * (float)System.Math.Min(1, delta * 1.5);
+        return _forestCover;
+    }
+
+    private bool EyeUnderwater()
+    {
+        var eye = _player.Body.Eye;
+        var pos = eye.ToBlockPos();
+        ushort id = _client.World.GetBlock(pos);
+        if (!BlockRegistry.IsLiquid(id)) return false;
+        bool covered = BlockRegistry.IsLiquid(_client.World.GetBlock(pos.Offset(0, 1, 0)));
+        return eye.Y - pos.Y < (covered ? 1 : BlockRegistry.LiquidHeight(id));
+    }
+
+    private void UpdateSeasonTint()
+    {
+        _seasonTimer -= GetProcessDeltaTime();
+        if (_seasonTimer > 0) return;
+        _seasonTimer = 2;
+        // Je Monat (Januar bis Dezember): Farbe und Stärke der Umfärbung.
+        (Color C, float S)[] table =
+        [
+            (new Color(0.62f, 0.58f, 0.42f), 0.65f), // Januar
+            (new Color(0.62f, 0.58f, 0.42f), 0.6f),
+            (new Color(0.55f, 0.6f, 0.36f), 0.35f),  // März
+            (new Color(0.4f, 0.65f, 0.25f), 0.1f),
+            (new Color(0.36f, 0.6f, 0.22f), 0f),     // Mai
+            (new Color(0.36f, 0.6f, 0.22f), 0f),
+            (new Color(0.36f, 0.6f, 0.22f), 0f),
+            (new Color(0.45f, 0.58f, 0.2f), 0.15f),  // August
+            (new Color(0.75f, 0.6f, 0.2f), 0.4f),
+            (new Color(0.85f, 0.45f, 0.15f), 0.7f),  // Oktober
+            (new Color(0.7f, 0.45f, 0.25f), 0.75f),
+            (new Color(0.62f, 0.56f, 0.42f), 0.7f),  // Dezember
+        ];
+        var cal = _client.Calendar;
+        int m = cal.Seasons ? cal.Month : Selfcraft.Core.Time.GameCalendar.StartMonth; // ohne Jahreszeiten bleibt das Laub grün
+        float f = cal.Seasons ? (float)((cal.DayOfMonth - 1) / (double)cal.DaysPerMonth) : 0;
+        var (c0, s0) = table[m];
+        var (c1, s1) = table[(m + 1) % 12];
+        BlockMaterials.SetSeasonTint(c0.Lerp(c1, f), s0 + (s1 - s0) * f);
+        // Grafik-Plan, Teil 4: buntes Herbstlaub von September bis November, am stärksten im Oktober
+        float[] autumn = [0, 0, 0, 0, 0, 0, 0, 0, 0.3f, 1f, 0.75f, 0];
+        BlockMaterials.SetAutumn(autumn[m] + (autumn[(m + 1) % 12] - autumn[m]) * f);
+    }
+
+    private void LeaveWorld(string? message)
+    {
+        Shutdown();
+        _main.ShowMenu(message);
+    }
+
+    /// <summary>Verbindung schließen und den eigenen Server speichern und beenden.</summary>
+    public void Shutdown()
+    {
+        if (_shutDown) return;
+        _shutDown = true;
+        CloseMapStore();
+        Lexicon.Rules = new WorldSettings();
+        _client.Dispose();
+        _server?.Stop();
+        while (_serverLog.TryDequeue(out var line)) GD.Print("[Server] " + line);
+    }
+
+    public override void _ExitTree() => Shutdown();
+}

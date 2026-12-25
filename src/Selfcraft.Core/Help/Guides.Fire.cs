@@ -1,0 +1,431 @@
+using Selfcraft.Core.Items;
+using Selfcraft.Core.Server;
+using Selfcraft.Core.World;
+using MetalData = Selfcraft.Core.Items.Metals;
+using P = Selfcraft.Core.Help.LexiconPart;
+
+namespace Selfcraft.Core.Help;
+
+public static partial class Lexicon
+{
+    private static IEnumerable<LexiconPage> FirePages()
+    {
+        static ushort[] Variants(ushort first, int count) => [.. Enumerable.Range(first, count).Select(i => (ushort)i)];
+        static string NameOf(ushort id) => ItemRegistry.Get(id).Name;
+        static string Days(ushort id) => $"{Farming.ShelfLifeDays(id):0.#}";
+
+        // ---------------- Feuerstelle ----------------
+        var fuelRows = new List<string> { "Brennstoff|brennt (Sekunden)|wird bis (°C)" };
+        foreach (ushort id in new[]
+                 {
+                     ItemIds.Charcoal, ItemIds.Lignite, ItemIds.Coal, ItemIds.Anthracite, ItemIds.Coke, BlockIds.Log, BlockIds.Planks, ItemIds.Firewood, ItemIds.Stick,
+                     ItemIds.DryGrass, ItemIds.PlantFiber,
+                 })
+            fuelRows.Add($"{NameOf(id)}|{FireRules.FuelSeconds(id):0}|{Heat.FuelTemperature(id):0}");
+        var cookRows = new List<string> { "Aus|wird|ab °C|Sekunden" };
+        foreach (ushort id in new[]
+                 {
+                     ItemIds.RawMeat, ItemIds.RawPoultry, ItemIds.RawFillet, ItemIds.Egg, ItemIds.Wheat, ItemIds.Dough, ItemIds.WoodAsh, ItemIds.Lime, ItemIds.Flint, ItemIds.Pyrite,
+                 })
+        {
+            var (output, temperature, seconds) = Cooking.Single(id);
+            int per = Cooking.InputPer(id);
+            cookRows.Add($"{(per > 1 ? $"{per} × " : "")}{NameOf(id)}|{NameOf(output)}|{temperature:0}|{seconds:0}");
+        }
+
+        yield return new LexiconPage("guide:feuerstelle", Fire, "Feuerstelle",
+        [
+            P.Heading("Bauen"),
+            P.List(
+                "Umschalt halten und mit Trockengras rechts oben auf einen festen Block klicken. Darüber muss Platz sein.",
+                $"Dann {FireRules.FirepitWood}-mal mit Feuerholz rechts auf das Trockengras klicken. Das Holz liegt gleich als Brennstoff darin.",
+                "Feuerholz: Beil und Stamm im Raster."),
+            P.Recipes(ItemIds.Firewood, ItemIds.FireDrill),
+            P.Heading("Anzünden"),
+            P.List(
+                $"Feuerbohrer oder brennende Fackel in die Hand, auf die Feuerstelle blicken und die rechte Taste {FireRules.IgniteSecondsFire:0} Sekunden halten.",
+                $"Der Feuerbohrer zündet nur mit {FireRules.FireDrillChance * 100:0} % Glück und nutzt sich bei jedem Versuch ab. Raucht es nur, versuch es noch einmal.",
+                "Eine Fackel zündet immer.",
+                "Ohne Brennstoff geht nichts."),
+            P.Heading("Das Fenster"),
+            P.List(
+                "Rechtsklick öffnet die Feuerstelle: „Brennstoff“, „Garen“, „Fertig“ und vier Felder „Im Gefäß“.",
+                "Im Feld „Garen“ gart der ganze Stapel auf einmal. Wird das Feuer doppelt so heiß wie nötig, geht es doppelt so schnell.",
+                "Umschalt + Rechtsklick von außen legt ein Stück Brennstoff oder ein Stück zum Garen hinein, ohne das Fenster zu öffnen."),
+            P.Table([.. cookRows]),
+            P.Heading("Brennstoff"),
+            P.Table([.. fuelRows]),
+            P.List(
+                "Der heißeste Brennstoff bestimmt, was gart: Kalk und Feuerstein brauchen Holzkohle, Koks oder eine der drei Kohlen aus dem Berg.",
+                "Liegt nichts zum Garen darin und das Feuer ist fast heiß, brennt der Brennstoff viermal langsamer.",
+                $"Geht das Feuer aus, bleibt {FireRules.EmberHours:0} Spielstunden Glut: Neuer Brennstoff fängt dann von selbst Feuer. Danach musst du neu anzünden.",
+                "Ausgebrannter Brennstoff hinterlässt manchmal Holzasche (am ehesten Stämme): ein Dünger.",
+                "Regen löscht eine Feuerstelle unter freiem Himmel."),
+            P.Heading("Wozu noch"),
+            P.List(
+                "Nah am Feuer wird dir warm.",
+                "Eine unangezündete Fackel zündest du an, indem du sie in der Hand hältst und auf das brennende Feuer (oder eine brennende Fackel) 2 Sekunden die rechte Taste hältst: der ganze Stapel brennt."),
+            P.See("guide:kochtopf", "guide:kochherde", "guide:backofen", "guide:brenngrube", "guide:licht", "guide:wetter", "guide:ackerbau",
+                "guide:tiegel"),
+        ],
+        [
+            BlockIds.Campfire, BlockIds.CampfireLit, BlockIds.CampfireEmbers, BlockIds.FirepitBuild, .. Variants(BlockIds.FirepitBuild1, 3),
+            ItemIds.FireDrill, ItemIds.Firewood, ItemIds.CookedMeat, ItemIds.CookedPoultry, ItemIds.CookedEgg, ItemIds.Bread,
+            ItemIds.RoastedGrain, ItemIds.CalcinedFlint,
+        ]);
+
+        // ---------------- Brenngrube und Meiler ----------------
+        var kilnRows = new List<string> { "Brennstoff|brennt (Spielstunden)" };
+        foreach (ushort id in new[] { ItemIds.Firewood, ItemIds.Lignite, ItemIds.Coal, ItemIds.Charcoal, ItemIds.Coke, ItemIds.Anthracite })
+            kilnRows.Add($"{NameOf(id)}|{FireRules.KilnHours(id):0}");
+        var firedRows = new List<string> { "Roh|gebrannt" };
+        foreach (ushort id in new[]
+                 {
+                     ItemIds.RawBowl, ItemIds.RawCup, ItemIds.RawCookingPot, ItemIds.RawCrock, ItemIds.RawVessel, ItemIds.RawBrick, ItemIds.RawFireBrick,
+                     ItemIds.RawRoofTile, ItemIds.RawCrucible, ItemIds.RawWashPan, ItemIds.RawOilLamp, ItemIds.RawFlowerPot, ItemIds.RawFlowerBowl, MetalData.RawMold(MoldShape.Ingot),
+                 })
+            firedRows.Add($"{NameOf(id)}|{NameOf(FireRules.Fired(id))}");
+
+        yield return new LexiconPage("guide:brenngrube", Fire, "Brenngrube und Meiler",
+        [
+            P.Heading("Brenngrube: Ton brennen"),
+            P.List(
+                "Grab ein Loch, einen Block tief. Alle vier Seiten und der Boden müssen fest und nicht brennbar sein (kein Holz, Laub oder Pflanzen), darüber Luft.",
+                "Stell die rohen Tonsachen mit Umschalt + Rechtsklick auf den Grubenboden. Platz: 4 kleine Stücke, 2 Barrenformen, 1 großes (Vorratsgefäß oder andere Form), 12 Ziegel oder " + $"{RoofingItems.TilesPerPit} Dachziegel.",
+                "Mit leerer Hand nimmt ein Rechtsklick das Letzte zurück.",
+                $"Dann nacheinander mit Umschalt + Rechtsklick: {FireRules.KilnGrass} Trockengras (je {FireRules.KilnGrassStep}), {FireRules.KilnSticks} Stöcke (je {FireRules.KilnSticksStep}) und {FireRules.KilnFuel} Brennstoff ({FireRules.KilnFuelLarge} mit einem Vorratsgefäß), alles von einer Sorte.",
+                $"Anzünden: Feuerbohrer oder Fackel in der Hand, rechte Taste {FireRules.IgniteSecondsKiln:0} Sekunden halten.",
+                "Warte, bis sie ausgebrannt ist. Ist die Grube am Ende offen (eine Seite weg), bleibt der Ton roh.",
+                "Am besten zündest du sie abends an: Schlafen alle, brennt sie im Zeitraffer weiter."),
+            P.Table([.. kilnRows]),
+            P.Table([.. firedRows]),
+            P.Heading("Meiler: Holzkohle"),
+            P.List(
+                $"Umschalt + Rechtsklick mit Feuerholz legt je ein Scheit auf den Boden, bis zu {FireRules.PileMax} in einen Stapel. Ist er voll, stapelst du darüber. Mit leerer Hand nimmst du ein Scheit zurück.",
+                $"Am besten in einer Grube: Ist sie einen Block tiefer als das Holz, fehlt am Ende nur noch der Deckel. Stapel, die sich berühren, gehören zusammen, bis zu {FireRules.PitSize} Blöcke in jede Richtung. Lass zwischen ihnen keine Lücke.",
+                $"Bau oben auf einen vollen Stapel eine Feuerstelle: Umschalt + Rechtsklick mit Trockengras, dann {FireRules.FirepitWood} Feuerholz.",
+                $"Zünde sie an (rechte Taste {FireRules.IgniteSecondsFire:0} Sekunden mit Feuerbohrer oder Fackel). Dann hast du {FireRules.CoverSeconds:0} Sekunden, um jede freie Seite und auch die Feuerstelle mit Erde oder Stein abzudecken.",
+                "Ist alles dicht, steigt nur noch Rauch aus dem Boden. Kommt irgendwo Luft an das Holz oder öffnest du ihn zu früh, verbrennt der ganze Meiler zu nichts, und offene Flammen schlagen heraus.",
+                $"Nach {FireRules.CharcoalHours:0} Spielstunden liegt unten Holzkohle, der Rauch ist weg. Ein voller Stapel gibt {FireRules.CharcoalMin} bis {FireRules.CharcoalMax} Lagen, ein kleinerer entsprechend weniger. Trag sie mit der Schaufel ab: jede Lage ist ein Stück Holzkohle.",
+                "Auch den Meiler zündest du am besten abends an. Deck ihn ab, bevor du schlafen gehst: Die Zeit dafür wird im Schlaf nicht länger, danach glimmt er im Zeitraffer weiter."),
+            P.Text("Holzkohle brennt heißer als Holz und ist für Metall und Kalk nötig. In der Brenngrube entsteht sie nicht."),
+            P.Heading("Wenn das Feuer übergreift"),
+            P.List(
+                $"Aus der brennenden Brenngrube fliegen Funken. Alles Brennbare bis {FireRules.EmberSide} Blöcke zur Seite und {FireRules.EmberUp} nach oben kann Feuer fangen. Halte dort Gras, Laub und Holz weg. Steht beim Anzünden etwas zu nah, sagt es dir der Chat.",
+                "Aus einem Meiler, an den Luft kommt, schlagen Flammen. Ein dichter Meiler steckt nichts an, ebenso wenig Feuerstellen, Herde und Fackeln.",
+                "Gras, Blumen, Laub und Holz brennen, auch Türen, Betten, Truhen und Wände aus Holz. Verbranntes ist weg. Was in einer Truhe oder einem Fass lag, fällt heraus.",
+                "Erde, auch der Grasblock, Stein, Lehmflechtwerk, Betten aus Metall, Räderwerk, Förderbänder, Lagerleitungen und Stromgeräte brennen nicht.",
+                $"Ein Brand wandert höchstens {FireRules.BlazeReach} Blöcke weit. Regen löscht ihn unter freiem Himmel, Wasser daneben sofort.",
+                "Löschen: Rechtsklick mit einem Eimer Wasser löscht alle Flammen ringsum, der Eimer ist danach leer. Einzelne Flammen schlägst du mit der linken Taste aus oder deckst sie mit einem Block zu.",
+                "Wer in den Flammen steht, verliert Leben. Schlafende weckt ein Brand in der Nähe."),
+            P.See("guide:klopfen", "guide:feuerstelle", "guide:tiegel", "guide:oefen", "guide:kochtopf", "guide:vorraete"),
+        ],
+        [
+            BlockIds.PitKiln, BlockIds.PitKilnLit, BlockIds.KilnGrass, BlockIds.KilnSticks, BlockIds.GroundStorage, BlockIds.FirewoodPile,
+            .. Variants(BlockIds.FirewoodPile1, 7), BlockIds.PitFire, BlockIds.CharcoalPitLit, BlockIds.CharcoalPile,
+            .. Variants(BlockIds.CharcoalLayer, Charring.Layers), .. Variants(BlockIds.Blaze, Blazes.States), ItemIds.Charcoal, ItemIds.RawVessel,
+            ItemIds.RawBrick, ItemIds.RawFireBrick, ItemIds.RawBowl, ItemIds.RawCup, ItemIds.RawCookingPot, ItemIds.RawCrock, ItemIds.Brick, ItemIds.FireBrick,
+            ItemIds.RawRoofTile,
+        ]);
+
+        // ---------------- Kochtopf und Ernährung ----------------
+        var potRows = new List<string> { "Zutat|Sättigung je Portion|Nährgruppe" };
+        potRows.AddRange(ItemRegistry.All.Where(d => Cooking.Value(d.Id) is not null)
+            .Select(d => $"{d.Name}|{Cooking.Value(d.Id)!.Satiety:0}|{ItemRegistry.FoodGroupNames[(int)Cooking.Value(d.Id)!.Group]}"));
+
+        yield return new LexiconPage("guide:kochtopf", Fire, "Kochtopf und Ernährung",
+        [
+            P.Heading("So kochst du"),
+            P.List(
+                "Kochtopf aus Ton formen und in der Brenngrube brennen.",
+                "Den leeren Topf in das Feld „Garen“ einer Feuerstelle oder eines Herds legen (immer nur einen).",
+                $"Zutaten in die vier Felder „Im Gefäß“: in jedem belegten Feld gleich viele Stück. Diese Zahl ist die Zahl der Portionen (höchstens {Cooking.MaxServings}).",
+                "Milch und Wasser kommen im Eimer dazu, je Portion ein Liter. Vom Honig reicht ein Liter für zwei Portionen. Was übrig ist, bleibt im Eimer.",
+                $"Es muss mindestens {Cooking.PotMinTemperature:0} °C heiß sein; das Kochen dauert mindestens {Cooking.PotMinSeconds:0} Sekunden, je mehr, desto länger.",
+                "Die Mahlzeit erscheint im Feld „Fertig“, das dafür leer sein muss."),
+            P.Table(
+                "Gericht|mindestens|dazu je höchstens 1 Feld",
+                "Fleischeintopf|2 Felder Fleisch oder Geflügel|Ei, Getreide, Milch; Gemüse beliebig",
+                "Rührei|2 Felder Ei|Fleisch, Milch; Gemüse beliebig",
+                "Brei|2 Felder Getreide|Obst, Gemüse, Milch",
+                "Gemüseeintopf|2 Felder Gemüse|Ei, Getreide, Milch",
+                "Suppe|1 Eimer Wasser, 1 Feld Gemüse|Fleisch, Fisch oder Ei; Gemüse beliebig",
+                "Marmelade|1 Eimer Honig, 2 Felder Obst|ein drittes Feld Obst"),
+            P.Text("Zwei Felder dürfen dasselbe enthalten. Passt mehreres, gilt die obere Zeile. Suppe streckt wenig Gemüse mit Wasser, macht aber weniger satt als ein Eintopf aus vier Feldern. Meerwasser ist zu salzig. Milch allein wird keine Mahlzeit. Sojabohnen und Erdnüsse zählen beim Kochen als Gemüse, für die Ernährung als Eiweiß."),
+            P.Table([.. potRows]),
+            P.Heading("Essen"),
+            P.List(
+                "Mit einer leeren Schüssel rechts auf den Herd oder die Feuerstelle mit der Mahlzeit klicken: eine Portion in die Schüssel. Am leeren Topf bleibt der Kochtopf zurück.",
+                "Zum Essen die volle Schüssel in die Hand und die rechte Taste halten. Du isst nur, bis du satt bist. Der Rest bleibt in der Schüssel, wie viel, steht beim Namen. Ist sie leer, hast du die Schüssel wieder.",
+                $"Eintöpfe und Suppe halten {Cooking.ShelfLifeDays(MealKind.MeatStew):0} Tage, Brei und Rührei {Cooking.ShelfLifeDays(MealKind.Porridge):0}, Marmelade {Cooking.ShelfLifeDays(MealKind.Jam):0}."),
+            P.Heading("Aufheben im Steintopf"),
+            P.List(
+                $"Form den Steintopf aus Ton und brenn ihn in der Brenngrube. Er fasst {Cooking.CrockServings} Portionen.",
+                "Mit dem Steintopf in der Hand rechts auf den vollen Kochtopf klicken, im Feuer, im Herd oder abgestellt: Er füllt sich. Ist noch Platz darin, geht auch dasselbe Gericht aus einem zweiten Topf dazu. Tee kommt nicht hinein.",
+                $"Zum Versiegeln stellst du ihn mit Umschalt + Rechtsklick ab und klickst mit einem {ItemRegistry.Get(ItemIds.Beeswax).Name} oder {ItemRegistry.Get(ItemIds.Tallow).Name} darauf. Was darin ist, hält dann {Cooking.SealedKeeps}-mal so lange: "
+                + $"Eintopf {Farming.ShelfLifeDays(Cooking.CrockMeal(MealKind.MeatStew, seal: true)):0} Tage, Marmelade {Farming.ShelfLifeDays(Cooking.CrockMeal(MealKind.Jam, seal: true)):0}, im kühlen Keller noch länger.",
+                "Mit der leeren Schüssel auf den abgestellten Steintopf klicken: eine Portion. Damit ist das Siegel gebrochen, und der Rest verdirbt wieder so schnell wie sonst.",
+                "Das Schildchen vorn zeigt, was darin ist."),
+            P.Recipes(ItemIds.RawCrock, ItemIds.Crock),
+            P.Heading("Sättigung und Ernährung"),
+            P.List(
+                $"Die Sättigung geht bis {Vitals.MaxSatiety:0}. Bist du satt, kannst du nichts mehr essen (Alkohol geht noch).",
+                $"Jede Nährgruppe füllt sich für sich bis {Vitals.MaxNutrient:0} und gibt dann bis zu {Vitals.HealthPerNutrient:0.#} Leben mehr. Sie leert sich halb so schnell wie die Sättigung.",
+                $"Sind in einer Speise {Cooking.BalancedGroups} oder mehr Gruppen, zählt sie für die Ernährung {(Cooking.BalancedBonus - 1) * 100:0} % mehr.",
+                "Rennen und Kälte lassen dich schneller hungern, im Schlaf zehrst du weniger."),
+            P.See("guide:feuerstelle", "guide:kochherde", "guide:backofen", "guide:vorraete", "guide:klopfen", "guide:brenngrube"),
+        ],
+        [
+            ItemIds.CookingPot, ItemIds.Bowl, ItemIds.Crock,
+            .. ItemRegistry.All.Where(d => Cooking.IsMeal(d.Id)).Select(d => d.Id),
+        ]);
+
+        // ---------------- Kochherde ----------------
+        string[] epochs = ["", "Kupfer", "Bronze", "Eisen", "Mechanik", "Industrie", "Strom"];
+        var stoveRows = new List<string> { "Herd|Epoche|Töpfe|Glut (Spielstunden)" };
+        stoveRows.AddRange(Stoves.Kinds.Select(k => $"{k.Name}|{epochs[k.Epoch]}|{k.Pots}|{(k.HasFire ? $"{k.EmberHours:0}" : "–")}"));
+
+        yield return new LexiconPage("guide:kochherde", Fire, "Kochherde",
+        [
+            P.Text("Ab der Kupferzeit gibt es je Epoche einen Herd. Jeder kann etwas Neues und behält, was die Vorgänger konnten. Schneller ist keiner: Tempo und Portionen (bis 6 je Topf) sind wie an der Feuerstelle. Gebacken wird nur im Lehmbackofen."),
+            P.Table([.. stoveRows]),
+            P.List(
+                $"{Stoves.Kinds[0].Name}: Brennstoff hält {Stoves.Kinds[0].FuelLasts:0.#}-mal so lange wie in der Feuerstelle.",
+                $"{Stoves.Kinds[1].Name}: zwei Töpfe zugleich bei gleichem Verbrauch.",
+                $"{Stoves.Kinds[2].Name}: geschlossen, Regen löscht ihn nicht, die Glut hält das Essen warm, und er wärmt das ganze Haus.",
+                $"{Stoves.Kinds[3].Name}: kocht an einer Welle von allein aus der Kiste daneben.",
+                $"{Stoves.Kinds[4].Name}: kein eigenes Feuer; Hitze und Antrieb kommen als Dampf aus der Dampfmaschine.",
+                $"{Stoves.Kinds[5].Name}: kein Feuer, kein Brennstoff und kein Rohr; ein Kabel genügt."),
+            P.Recipes([.. Stoves.Kinds.Select(k => k.First)]),
+            P.Heading("Aufstellen und heizen"),
+            P.List(
+                "Auf festen Boden setzen; die Vorderseite zeigt zu dir. Rechtsklick öffnet. Abbauen gibt Herd und Inhalt.",
+                "Brennstoff in „Brennstoff“, dann mit Feuerbohrer oder Fackel in der Hand 3 Sekunden die rechte Taste halten (nicht bei Dampfherd und Elektroherd).",
+                "Er nimmt Stück für Stück aus dem Feld. Ohne etwas zum Garen und fast heiß brennt er viermal langsamer.",
+                "Umschalt + Rechtsklick von außen legt ein Stück Brennstoff oder ein Stück zum Braten hinein.",
+                "Nach dem Ausgehen bleibt Glut: Neuer Brennstoff fängt von selbst Feuer. Man sieht sie nur im Fenster.",
+                $"Geschlossene Herde halten bei Glut {Stoves.EmberTemperature:0} °C; über 75 °C verdirbt darin nichts. Regen löscht nur die beiden offenen Herde."),
+            P.Heading("Kochen"),
+            P.List(
+                "Wie an der Feuerstelle. Zwei Töpfe (ab dem Zweilochherd) haben eigene Felder („Topf A“, „Topf B“) und teilen sich das Feuer.",
+                "Mit der leeren Schüssel schöpfst du erst aus Topf A, dann aus Topf B.",
+                "Teig, rohe Pasteten, Kuchen und Keimkorn nimmt kein Herd an, Tiegel auch nicht."),
+            P.Heading("Haus heizen"),
+            P.Text($"Ab dem gemauerten Herd (Eisenzeit): Steht der Herd in einem geschlossenen Raum (höchstens {Rooms.MaxSize} Blöcke in jede Richtung, Türen zu) und brennt, glimmt, steht unter Dampf oder heizt mit Strom, ist es überall darin mindestens {Vitals.HeatedHouseMinimum:0} °C warm."),
+            P.Heading("Anschließen"),
+            P.List(
+                $"Bratenwender: die Welle an die Rückseite oder eine Seite (nicht vorn), er braucht {Mechanics.Demand(Stoves.Kinds[3].First)} Kraft. Ohne Kraft bedienst du ihn wie den gemauerten Herd.",
+                $"Dampfherd: Wasserrohre von seiner Rückseite zum Speisewasserstutzen einer Dampfmaschine führen (oder ihn direkt daran stellen). Brennt sie und hat Wasser, ist er {Stoves.SteamTemperature:0} °C heiß und braucht weder Feuer noch Welle.",
+                $"Elektroherd: ein Kabel an eine Seite. Er braucht {Electrics.StoveWattsPerPot:0} W je Topf, der kocht."),
+            P.Heading("Von allein aus der Kiste"),
+            P.List(
+                "Truhe, Vorratsgefäß, Trichter oder Legenest direkt an einer der sechs Seiten.",
+                $"Der Elektroherd braucht keine Kiste an der Seite: Er kocht mit Strom aus allen Truhen, Vorratsgefäßen, Kühlschränken und Gefriertruhen bis {Stoves.PantryReach} Blöcke weit.",
+                "Koche einmal selbst. Danach merkt er sich je Topf Zutaten und Mengen, beim Feld „Garen“ das Bratgut.",
+                "Er stellt die fertige Mahlzeit in die Kiste und holt leeren Kochtopf und Zutaten wieder heraus. Leg also leere Töpfe mit hinein.",
+                "Der Bratenwender holt sich auch Brennstoff (heiß genug für das Gargut). Ist er ganz aus, zünde ihn einmal an.",
+                "Fehlt etwas, wartet er; das Fenster sagt, worauf. Nimmst du Topf oder Bratgut selbst aus „Garen“, vergisst er es."),
+            P.See("guide:feuerstelle", "guide:kochtopf", "guide:backofen", "guide:raeder", "guide:dampf", "guide:strom", "guide:wetter"),
+        ],
+        [.. Variants(BlockIds.StoveFrom, BlockIds.StoveEnd - BlockIds.StoveFrom), .. Variants(BlockIds.ElectricStove, Stoves.Kinds[5].Variants)]);
+
+        // ---------------- Backofen ----------------
+        string toppings = string.Join(", ", ItemRegistry.All.Where(d => Sandwiches.IsTopping(d.Id)).Select(d => d.Name));
+        string fillings = string.Join(", ", ItemRegistry.All.Where(d => Pies.IsFilling(d.Id)).Select(d => d.Name));
+
+        yield return new LexiconPage("guide:backofen", Fire, "Backofen, Brot und Pasteten",
+        [
+            P.Heading("Der Lehmbackofen"),
+            P.Recipes(BlockIds.ClayOven),
+            P.List(
+                $"Nur Feuerholz als Brennstoff, 2 bis {Baking.MaxWood} Scheite (auch mit Umschalt + Rechtsklick von außen). Ein Scheit reicht nicht.",
+                $"Anzünden: Feuerbohrer oder Fackel, rechte Taste {FireRules.IgniteSecondsFire:0} Sekunden.",
+                $"Er heizt bis {Baking.MaxTemperature:0} °C. Gebacken wird erst, wenn das Feuer aus ist, in der Nachhitze ab {Baking.BakeTemperature:0} °C.",
+                $"Jedes Scheit gibt {Baking.HoldHoursPerWood:0.#} Spielstunden Nachhitze, höchstens {Baking.MaxWood * Baking.HoldHoursPerWood:0.#}.",
+                $"{Baking.Slots} Backplätze, ein Teig braucht {Baking.BakeSeconds:0} Sekunden. Teig, rohe Pasteten, Kuchen und Keimkorn hineinlegen (Fenster oder Umschalt + Rechtsklick)."),
+            P.Heading("Brot"),
+            P.List(
+                "Körner in der Mühle zu Mehl mahlen: an der Handmühle oben auf dem Läuferstein die rechte Taste halten.",
+                "3 Mehl im Raster ergeben 2 Teig.",
+                $"Teig im Ofen wird ein Brotlaib ({Baking.LoafSatiety:0} Sättigung). Das Messer im Raster gibt {Baking.SlicesPerLoaf} Scheiben zu je {Baking.SliceSatiety:0}.",
+                "Ohne Ofen: Teig im Feld „Garen“ der Feuerstelle wird Fladenbrot."),
+            P.Recipes(ItemIds.Dough, ItemIds.BreadSlice),
+            P.Heading("Brotbrett: Sandwich"),
+            P.List(
+                "Rechtsklick mit einem Ding legt es auf das Brett, mit leerer Hand nimmst du alles herunter.",
+                $"Erst eine Brotscheibe, dann bis zu {Sandwiches.MaxToppings} Beläge (oder Rührei aus der Schüssel), eine zweite Scheibe: Sandwich. Ohne sie: belegtes Brot.",
+                "Zu Eintopf oder Suppe in der Schüssel legst du eine Scheibe ohne Belag dazu (+90 Getreide).",
+                "Beläge: " + toppings + "."),
+            P.Heading("Pastete"),
+            P.List(
+                $"{Pies.BaseDough} Teig auf das leere Brett, dann {Pies.Layers} Schichten aus je {Pies.PerLayer} gleichen Füllungen, als Deckel wahlweise noch 1 Teig.",
+                "Mit leerer Hand nehmen und im Ofen backen.",
+                "Füllungen: " + fillings + "."),
+            P.Heading("Rührkuchen"),
+            P.List(
+                $"Auf das leere Brett: {Pies.CakeFlour} Mehl, dann ein Ei, zweimal Obst (Beeren oder Ananasscheiben) und zuletzt 1 Liter Milch aus dem Eimer.",
+                "Mit leerer Hand nehmen und backen."),
+            P.Heading("Anschneiden"),
+            P.Text($"Gebackene Pasteten und Kuchen aufs Brett legen und mit dem Messer rechts klicken: {Pies.Pieces} Stücke (das Messer nutzt sich ab). Mit leerer Hand nimmst du den Rest."),
+            P.Recipes(BlockIds.BreadBoard),
+            P.See("guide:feuerstelle", "guide:kochtopf", "guide:vorraete", "guide:ackerbau", "guide:maschinen"),
+        ],
+        [
+            .. Variants(BlockIds.ClayOven, 12), .. Variants(BlockIds.BreadBoard, 4), ItemIds.Flour, ItemIds.Dough, ItemIds.Loaf, ItemIds.BreadSlice,
+            ItemIds.Sandwich, ItemIds.OpenBread, ItemIds.RawPie, ItemIds.Pie, ItemIds.PieSlice, ItemIds.RawCake, ItemIds.Cake, ItemIds.CakeSlice,
+        ]);
+
+        foreach (var page in LarderPages()) yield return page; // Guides.Larder.cs
+
+        // ---------------- Vorräte ----------------
+        var shelfRows = new List<string> { "Essen|hält (Tage)" };
+        foreach (ushort id in new[]
+                 {
+                     ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.CookedPoultry, ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.CookedEgg, ItemIds.Egg, ItemIds.Quark, ItemIds.Cheese,
+                     ItemIds.Tallow, ItemIds.Berries, ItemIds.Grapes, ItemIds.Carrot, ItemIds.Onion, ItemIds.Turnip, ItemIds.Cabbage,
+                     ItemIds.Parsnip, ItemIds.Fennel, ItemIds.CassavaRaw, ItemIds.Cassava, ItemIds.Pineapple, ItemIds.PineappleSlice,
+                     ItemIds.Pumpkin, ItemIds.PumpkinSlice, ItemIds.Wheat, ItemIds.Soybean, ItemIds.Malt, ItemIds.Dough, ItemIds.Loaf,
+                     ItemIds.BreadSlice, ItemIds.Bread, ItemIds.Sandwich, ItemIds.RawPie, ItemIds.Pie, ItemIds.PieSlice, ItemIds.RoastedGrain,
+                 })
+            shelfRows.Add($"{NameOf(id)}|{Days(id)}");
+        var tempRows = new List<string> { "Temperatur (°C)|Verderben läuft mit" };
+        foreach (int t in new[] { 0, 5, 10, 20, 30 })
+            tempRows.Add($"{t}|{Farming.PerishRate(t) * 100:0} %");
+
+        yield return new LexiconPage("guide:vorraete", Fire, "Vorräte und Verderben",
+        [
+            P.Text($"Essen verdirbt mit der Zeit. Beim Namen steht, wie lange es noch frisch ist. Ist die Frist um, wird daraus „{NameOf(ItemIds.Rot)}“; man braucht es für Dünger. Eine verdorbene Mahlzeit lässt Schüssel oder Topf zurück, ein Saft den Becher. Die Zahlen sind Spieltage. Auch manche Heilmittel verderben, andere nicht (Artikel Heilmittel und Verarzten)."),
+            P.Table([.. shelfRows]),
+            P.Heading("Kühl lagern"),
+            P.Text("Im Gepäck verdirbt alles mit voller Geschwindigkeit. In Truhen und Gefäßen hängt es von der Temperatur dort ab; das Fenster der Truhe zeigt sie an:"),
+            P.Table([.. tempRows]),
+            P.Text($"Die Stufen vom Keller bis zur Gefriertruhe, wenn es ringsum {Stainless.Degrees(Heat.Ambient)} hat:"),
+            P.Table(ColdLadder()), // Guides.Icebox.cs
+            P.Text($"Sonne wärmt Vorräte: Unter freiem Himmel ist es in der Truhe {RoomHeat.SunWarmth(15, default):0} °C wärmer als die Luft. Ein Dach und Schatten helfen."),
+            P.Heading("Vorratsgefäß"),
+            P.List(
+                $"Aus Ton formen und brennen. Gemüse verdirbt darin mit {Farming.VesselFactor(ItemIds.Carrot) * 100:0} %, Getreide mit {Farming.VesselFactor(ItemIds.Wheat) * 100:0} % der Geschwindigkeit.",
+                "Setzen wie einen Block, Rechtsklick öffnet es."),
+            P.Show(BlockIds.Vessel),
+            P.Heading("Wachstuch"),
+            P.Recipes(ItemIds.WaxCloth),
+            P.List(
+                $"Wachstuch und Essen allein ins Handwerksfeld legen: Bis zu {Wrapping.Pieces} gleiche Stücke werden eingewickelt, Brote, Pasteten und Kuchen einzeln.",
+                $"Darin verdirbt alles nur mit {Wrapping.Rate * 100:0} % der Geschwindigkeit, im Gepäck genauso wie in der Truhe im Keller.",
+                "Rechte Maustaste halten isst direkt daraus. Allein ins Handwerksfeld gelegt, wird es ausgepackt.",
+                $"Ein Tuch hält {Wrapping.Uses}-mal, danach bleibt das Leinen. Verdirbt der Inhalt, bleibt es heil.",
+                "Was in Schüssel, Topf oder Becher steckt, lässt sich nicht einwickeln."),
+            P.Heading("Keller"),
+            P.List(
+                $"Ein kleiner, ganz geschlossener Raum: innen höchstens {Rooms.CellarSize} Blöcke in jede Richtung (oder eine Seite bis {Rooms.CellarLongSide} bei höchstens {Rooms.CellarMaxCells} freien Blöcken). Eine geschlossene Tür zählt als Wand.",
+                $"Wände, Boden und Decke aus Stein, Erde, Ton oder Ziegeln kühlen; Holzwände und Fenster zum Himmel verschlechtern es.",
+                $"Er zieht die Temperatur zu {Farming.CellarTemperature:0} °C hin, wird aber nie wärmer als draußen. Dann verdirbt Essen mit {Farming.PerishRate(Farming.CellarTemperature) * 100:0} %.",
+                "Tief liegen muss er nicht. Es zählen nur Größe, Wände und Dunkelheit.",
+                "Ein Feuer im Keller wärmt auch die Vorräte.",
+                "Nur im Keller reift Käse."),
+            P.Heading("Eistruhe und Eisschrank"),
+            P.Text($"Beide haben ein Fach für Eis oder Schnee. Solange welches darin liegt, bleibt es innen kühl, ganz ohne Strom. Die Eistruhe baust du schon aus Brettern und Trockengras. Mehr dazu im Artikel über Eis und Schnee."),
+            P.Show(BlockIds.IceChest, BlockIds.IceCabinet),
+            P.Heading("Kühlschrank"),
+            P.Text($"Mit Strom hält er {Farming.FridgeTemperature:0} °C, und Essen verdirbt darin nur mit {Farming.FridgeRate * 100:0} % der Geschwindigkeit. Käse reift darin nicht. Mehr dazu im Artikel über elektrische Geräte."),
+            P.Text($"Die Gefriertruhe hält {Stainless.Degrees(Stainless.FreezerTemperature)}. Darin verdirbt Essen praktisch nicht mehr, ein ganzer Winter lässt sich einlagern. Mehr dazu im Artikel über Edelstahl."),
+            P.Heading("Warm hält auch"),
+            P.Text("In einer heißen Feuerstelle oder einem heißen Herd (über 75 °C) verdirbt nichts, solange jemand in der Nähe ist. Eier im Legenest verderben nicht."),
+            P.See("guide:eis", "guide:kochtopf", "guide:herden", "guide:getraenke", "guide:lager", "guide:stromgeraete", "guide:wetter", "guide:ackerbau", "guide:heilen", "guide:trocknen", "guide:raeuchern", "guide:vorrat", "guide:raumwaerme"),
+        ],
+        [BlockIds.Vessel, ItemIds.Rot, ItemIds.WaxCloth, .. Enumerable.Range(ItemIds.WrappedFood, ItemIds.WrappedCakeSlice - ItemIds.WrappedFood + 1).Select(i => (ushort)i)]);
+        yield return RoomHeatPage(); // Guides.RoomHeat.cs
+        yield return RoomSmokePage(); // Guides.RoomSmoke.cs
+        foreach (var page in DryPages()) yield return page; // Guides.Larder.Drying.cs
+        foreach (var page in SmokePages()) yield return page; // Guides.Larder.Smoke.cs
+
+        // ---------------- Getränke ----------------
+        var drinkRows = new List<string> { "Getränk|entsteht aus|Alkohol" };
+        foreach (var d in Drinks.All.Where(d => d.Cup != 0))
+        {
+            var source = Drinks.All.FirstOrDefault(o => o.Ferments == d.Liquid);
+            string from = source is not null ? $"{source.Name} im Fass, {source.Hours / 24:0} Tage"
+                : d.Distilled ? "Bier in der Destille"
+                : $"{d.FruitCount} × {NameOf(d.Fruit)} je Liter in der Obstpresse";
+            drinkRows.Add($"{d.Name}|{from}|{(d.Alcohol == 0 ? "–" : d.Distilled ? "stark" : "leicht")}");
+        }
+
+        yield return new LexiconPage("guide:getraenke", Fire, "Getränke",
+        [
+            P.Heading("Obstpresse"),
+            P.Recipes(BlockIds.FruitPress),
+            P.List(
+                $"Rechtsklick mit Trauben, Beeren, Ananasscheiben oder Honigwaben füllt den Korb (bis {Drinks.PressFruit}).",
+                "Mit einem leeren Eimer (oder einem mit demselben Saft) rechts darauf klicken: Er kommt darunter.",
+                $"Mit leerer Hand die rechte Taste {Drinks.PressSeconds:0} Sekunden halten: pressen. {Drinks.FruitPerLiter} Früchte geben 1 Liter, {Drinks.CombsPerLiter} Waben 1 Liter Honig und je Wabe 1 Bienenwachs.",
+                "Mit Becher rechts klicken schöpft Saft; Umschalt + Rechtsklick mit leerer Hand nimmt Eimer oder Früchte zurück."),
+            P.Heading("Eimer, Becher und Fass"),
+            P.List(
+                $"Eimer aus 5 Brettern und 1 Zwirn. Er fasst {Barrels.BucketLiters} Liter. Mit dem leeren Eimer rechts auf Wasser füllt ihn.",
+                "Umschalt + Rechtsklick stellt den Eimer mit allem, was darin ist, auf den Boden. Mit leerer Hand hebst du ihn auf.",
+                "Wasser kippst du mit Rechtsklick auf den Boden aus. Andere Flüssigkeiten bleiben im Eimer.",
+                $"Ein Fass fasst {Barrels.Liters} Liter einer Flüssigkeit. Eimer rechts darauf: hineingießen, leerer Eimer: herausschöpfen.",
+                "Fass und Eimer nehmen auch Eis und kühlen damit den Raum (Artikel Eis und Schnee).",
+                "Tonbecher rechts auf ein Fass nimmt 1 Liter. Trinken: rechte Taste halten; der Becher bleibt dir."),
+            P.Recipes(BlockIds.Barrel, ItemIds.Bucket),
+            P.Heading("Im Fass"),
+            P.List(
+                "Das Fenster hat ein Feld „Zutat“ und eines für das Ergebnis. Gemischt wird sofort, gegoren wird mit dem Kalender.",
+                $"Saft wird nach {Drinks.WineHours / 24:0} Tagen Wein.",
+                $"Keimkorn: 1 Liter Wasser je 4 Körner (Dinkel, Roggen, Reis oder Amaranth). Im heißen Backofen wird daraus Malz (bis {Baking.GrainPerSpot} je Platz).",
+                $"Würze: 1 Malz je Liter Wasser, alles auf einmal. Nach {Drinks.AleHours / 24:0} Tagen werden aus {Drinks.AleLiters} Litern Würze 1 Liter Bier.",
+                $"Honig aus der Presse wird nach {Drinks.MeadHours / 24:0} Tagen 1 : 1 zu Met.",
+                $"Milch, die {Dairy.CurdHours:0} Stunden steht, gibt Quark (je {Dairy.LitersPerQuark} Liter eins).",
+                $"Heilmittel: Wodka mit {HealingTinctures.HerbsPerLiter} Schafgarbe oder Lavendel je Liter wird sofort zu Kräutertinktur, aus 1 Liter werden {HealingTinctures.YieldPerLiter} (darum fasst das Fass nur {Barrels.CapacityOf(ItemIds.VodkaLiquid)} Liter Wodka). "
+                + $"Mit {HealingTinctures.CombsPerLiter} Honigwaben je Liter, dann {HealingTinctures.LavenderPerLiter} Lavendel je Liter wird daraus Heiltrank; ein Becher schöpft einen Liter (Artikel Heilmittel und Verarzten).",
+                "Gießt du nach, beginnt die Gärzeit teilweise von vorn."),
+            P.Table([.. drinkRows]),
+            P.Heading("Destille"),
+            P.Recipes(BlockIds.Still),
+            P.List(
+                "Auf eine Feuerstelle setzen. Rechtsklick mit Eimer: Bier in den Kessel, Wasser in das Kühlfass.",
+                $"Solange das Feuer darunter brennt, destilliert sie: {Distilling.SecondsPerLiter:0} Sekunden je Liter. {Distilling.BeerPerSpirit} Liter Bier geben 1 Liter Wodka; ohne Kühlwasser nur halb so viel.",
+                "Mit Becher oder leerem Eimer holst du den Wodka heraus. Rechtsklick mit leerer Hand zeigt den Stand."),
+            P.Heading("Alkohol"),
+            P.Text($"Alkohol steigt zu Kopf, die Sicht schwankt. Er verfliegt in bis zu {Vitals.SoberSeconds / 60:0} Minuten. Wodka ist stärker und nährt nicht, Met gibt nur Sättigung."),
+            P.See("guide:bienen", "guide:heilen", "guide:ackerbau", "guide:herden", "guide:backofen", "guide:bauen", "guide:vorraete"),
+        ],
+        [
+            .. Variants(BlockIds.FruitPress, 12), .. Variants(BlockIds.Still, 8), BlockIds.Barrel, ItemIds.Bucket, ItemIds.BucketWater,
+            ItemIds.Cup, ItemIds.Grapes, BlockIds.GrapeVine, BlockIds.GrapeVineRipe, ItemIds.SoakedGrain, ItemIds.Malt,
+            .. Drinks.All.Where(d => d.Cup != 0).Select(d => d.Cup),
+            .. Drinks.All.Where(d => d.Liquid != ItemIds.HoneyLiquid).Select(d => d.Bucket),
+        ]);
+
+        // ---------------- Bienen ----------------
+        yield return new LexiconPage("guide:bienen", Fire, "Bienen und Honig",
+        [
+            P.Heading("Wilde Stöcke"),
+            P.Text($"In warmen, feuchten Wäldern hängen Bienenstöcke an Stämmen. Abbauen gibt {Bees.CombsPerHive} Wabe; sie fallen auch, wenn der Stamm gefällt wird."),
+            P.Heading("Bienenkorb"),
+            P.Recipes(BlockIds.Skep),
+            P.List(
+                $"Korb bis {Bees.RangeH} Blöcke waagerecht und {Bees.RangeV} senkrecht neben ein Volk setzen (wilder Stock oder belegter Korb).",
+                $"Er braucht mindestens {Bees.MinFlowers} Blumen in der Nähe, für jedes weitere Volk {Bees.FlowersPerColony} mehr. Dann zieht nach 1 bis 10 Tagen ein Schwarm ein, bei vielen Blumen schneller.",
+                $"Ein belegter Korb ist nach {Bees.FillHours / 24:0} Tagen voll. Bei {Bees.SleepTemperature:0} °C und darunter ruhen die Bienen, bei {Bees.ResetTemperature:0} °C verlieren sie Fortschritt.",
+                "Rechtsklick auf den Korb zeigt, wie es steht.",
+                "Baust du einen belegten, noch nicht vollen Korb ab, nimmst du das Volk mit."),
+            P.Heading("Ernten"),
+            P.List(
+                $"Vollen Korb abbauen: {Bees.CombsPerSkep} Waben und bis zu {Bees.GrassBack} Trockengras. Der Korb ist danach weg.",
+                $"Mit {Bees.StingChance * 100:0} % stechen die Bienen ({Bees.StingDamage:0} Schaden).",
+                "Aus Klotzbeute und Magazinbeute erntest du, ohne den Stock zu zerstören."),
+            P.Heading("Honig und Wachs"),
+            P.List(
+                $"Waben in der Obstpresse: {Drinks.CombsPerLiter} geben 1 Liter Honig und je Wabe 1 Bienenwachs.",
+                "Honig gärt im Fass zu Met. Wachs füllt die Tonlampe, wird zu Kerzen und zu Wachsplatten für die Rähmchen."),
+            P.See("guide:beuten", "guide:getraenke", "guide:licht", "guide:ackerbau"),
+        ],
+        [
+            .. Variants(BlockIds.WildHive, 4), .. Variants(BlockIds.Skep, 12), ItemIds.Honeycomb, ItemIds.Beeswax, ItemIds.BucketHoney,
+        ]);
+        yield return HivePage(); // Guides.Hives.cs
+        yield return ApiaryPage(); // Guides.Apiary.cs
+        yield return AutoHivePage();
+    }
+}

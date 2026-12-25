@@ -1,0 +1,50 @@
+using Selfcraft.Core.Items;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Core.Help;
+
+/// <summary>Lexikon: Treppen und Halbblöcke.</summary>
+public static partial class Lexicon
+{
+    private static IEnumerable<LexiconPage> ShapesPages()
+    {
+        ushort stair = Shapes.Stair(0), slab = Shapes.Slab(0);
+        string Named(ToolKind tool) => string.Join(", ", Shapes.Materials.Where(m => ShapeItems.ToolOf(m.Block) == tool && !Trees.IsPlanks(m.Block)).Select(m => ItemRegistry.Get(m.Block).Name));
+        yield return new LexiconPage("guide:treppen", Craft, "Treppen und Halbblöcke",
+            [
+                LexiconPart.Text("Treppen und Halbblöcke gehst du hinauf, ohne zu springen. Du machst sie aus Brettern, fester Erde, Stampflehm, Bruchstein, Lehmziegeln, Ziegeln, Quadern und poliertem Stein."),
+                LexiconPart.Heading("Baustoffe und Werkzeug"),
+                LexiconPart.List(
+                    $"Aus {ShapeItems.BlocksPerStairs} Blöcken werden {ShapeItems.StairsMade} Treppen, aus 1 Block werden {ShapeItems.SlabsPerBlock} Halbblöcke (vorläufig).",
+                    "Zwei gleiche Halbblöcke werden im Herstellraster wieder ein Block. Es geht nichts verloren.",
+                    "Nimm überall denselben Baustoff. Gemischt geht es nicht, auch nicht mit zwei Holzarten."),
+                LexiconPart.Table("Baustoff|Werkzeug",
+                    "alle Bretter|keines",
+                    $"{Named(ToolKind.None)}|keines",
+                    $"{Named(ToolKind.Hammer)}|Hammer",
+                    "Quadermauern und polierter Stein|Meißel"),
+                LexiconPart.Recipes([.. ShapeItems.Examples(stair), .. ShapeItems.Examples(slab)]),
+                LexiconPart.Heading("Treppen setzen"),
+                LexiconPart.List(
+                    "Eine Treppe steigt in die Richtung an, in die du schaust.",
+                    "Setzt du zwei Treppen quer aneinander, bilden sie von selbst eine Ecke, außen herum oder innen herum.",
+                    "Klickst du an eine Decke oder an die obere Hälfte einer Wand, hängt die Treppe kopfüber. So baust du Gesimse und Dachränder.",
+                    "Auch kopfüber bilden sie Ecken."),
+                LexiconPart.Heading("Halbblöcke setzen"),
+                LexiconPart.List(
+                    "Auf dem Boden liegt der Halbblock unten im Block, an der Decke oben.",
+                    "An einer Wand zählt, ob du ihre untere oder ihre obere Hälfte triffst.",
+                    "Mit Umschalt steht er aufrecht: an der Wand, die du anklickst, oder frei auf dem Boden und unter der Decke. Dort steht er an der Blockkante, die deinem Klick am nächsten ist.",
+                    "Klickst du mit Umschalt an die schmale Seite oder die Oberkante eines aufrechten Halbblocks, geht es in derselben Flucht weiter: eine dünne Mauer.",
+                    "Ein zweiter Halbblock vom selben Baustoff füllt den Block. Klick dafür auf die Fläche in der Mitte des Blocks."),
+                LexiconPart.Heading("Was sie aushalten"),
+                LexiconPart.List(
+                    "Sie verhalten sich wie ihr Baustoff: Holz brennt, Stein nicht. Abbauen geht mit demselben Werkzeug.",
+                    "Fackeln, Lampen, Kabel und Leitern halten nur an einer ganzen Seite, Türen und Pflanzen nur auf einer ganzen Oberseite. Also auf dem oberen Halbblock, nicht auf dem unteren.",
+                    "Eine Decke aus Treppen oder Halbblöcken hält Regen und Tageslicht ab. Auch ein Keller bleibt damit dicht.",
+                    "Tiere und Monster kommen die Treppe ebenso hinauf. Eine Tür hält sie auf."),
+                LexiconPart.See("guide:bauen", "guide:erdbau", "guide:meisseln", "guide:schornstein"),
+            ],
+            [.. Enumerable.Range(BlockIds.ShapesFrom, Shapes.Materials.Length * Shapes.PerMaterial).Select(i => (ushort)i).Where(i => Shapes.Is(i) && !Shapes.IsChimney(i))]);
+    }
+}

@@ -1,0 +1,328 @@
+using System;
+using Godot;
+using Selfcraft.Core.Time;
+
+namespace Selfcraft.Game.World;
+
+/// <summary>
+/// Himmel, Sonne, Mond und Nebel nach der Tageszeit. Gibt die Tageshelligkeit an die Block-Materialien weiter.
+/// Sonnen- und Mondscheibe kommen von zwei Lichtern nur für den Himmel. Grafik-Plan, Teil 1: Ein drittes Licht ist die Sonne für die
+/// Blöcke, mit Schatten (Stufe aus <see cref="GameSettings.Shadows"/>); es trägt <see cref="SunShare"/> des Himmelslichts, den Rest
+/// geben die Blöcke als Umgebungslicht aus dem Flächenbau. Dazu filmisches Tonemapping und Leuchten heller Stellen (Feuer, Glut).
+///
+/// Teil 2: Der Himmel ist ein eigener Shader (<see cref="SkyShader"/>), die Scheiben-Lichter fallen weg. Hier werden je Bild Farben,
+/// Sonnen- und Mondrichtung (Mondphase aus dem Tag im Monat), Wolkendecke und Wind, Sternendrehung und der Nebel gesetzt.
+/// </summary>
+public partial class SkyController : Node
+{
+    private static readonly Color DayTop = new(0.2f, 0.44f, 0.88f); // Teil 10: tieferes Blau
+    private static readonly Color DayHorizon = new(0.55f, 0.72f, 0.93f); // Teil 10: Horizont nicht mehr fast weiß
+    private static readonly Color NightTop = new(0.010f, 0.014f, 0.035f);
+    private static readonly Color NightHorizon = new(0.030f, 0.040f, 0.075f);
+    private static readonly Color DuskHorizon = new(0.92f, 0.47f, 0.34f); // Teil 35: kräftiger und etwas dunkler (vorher 0,95 | 0,62 | 0,45)
+    private static readonly Color BlueHourTop = new(0.07f, 0.11f, 0.26f);
+    private static readonly Color GlowOrange = new(1.0f, 0.42f, 0.14f), GlowRed = new(0.62f, 0.22f, 0.26f);
+    private static readonly Color SunHigh = new(1.0f, 0.96f, 0.88f), SunLow = new(1.0f, 0.55f, 0.25f);
+    private static readonly Color CloudDay = new(1.02f, 1.0f, 0.97f), CloudNight = new(0.028f, 0.033f, 0.05f);
+    private static readonly Color MistDay = new(0.9f, 0.92f, 0.95f);
+    /// <summary>Grafik-Plan, Teil 18: Taldunst und Morgennebel liegen bis so viele Blöcke über dem Meer (vorher 5).</summary>
+    public const int MistAboveSea = 9;
+
+    /// <summary>Teil 18: Dichte des Volumennebels für Lichtfahnen (vorläufig).</summary>
+    public const float VolumeFogDensity = 0.003f;
+    private static readonly Color NightLightColor = new(0.72f, 0.80f, 1.12f);
+    private static readonly Color DuskLightColor = new(1.0f, 0.74f, 0.5f); // Teil 35: wärmer (vorher 1 | 0,82 | 0,66)
+
+    /// <summary>
+    /// Grafik-Plan, Teil 35 (sechster Vergleich: Abendrot über dem Meer fast weiß überstrahlt, in Vintage Story kräftig gelb bis rosa):
+    /// wie stark Horizont und Sonnenlicht bei tiefer Sonne die Abendfarbe annehmen (vorher 0,45 und 0,4), wie stark der Dunst Licht
+    /// zur Sonne streut (vorher 1,1 mal Glühen) und wie viel der Volumennebel dann vom Sonnenlicht nimmt (vorläufig von Claude).
+    /// </summary>
+    public const float DuskHorizonShare = 0.7f, DuskLightShare = 0.75f, GlowScatter = 0.55f, GlowFogDim = 0.5f;
+
+    /// <summary>Teil 35: so viel Abendfarbe nimmt der Horizont mit dem Glühen an, und so viel kräftiger werden die Farben dann (vorläufig).</summary>
+    public const float GlowHorizonShare = 0.9f, GlowSaturation = 0.32f; // Teil 38: 0,32 statt 0,22
+
+    /// <summary>Teil 35: um so viel sinkt die Belichtung im Abendrot (sonst wird alles pastellig hell und der Tonemapper bleicht die Farben aus).</summary>
+    public const float GlowExposureDim = 0.3f;
+
+    private ShaderMaterial _sky = null!;
+    private Godot.Environment _env = null!;
+    private double _cloudTime;
+
+    /// <summary>Teil 9: Wetter (setzt <see cref="GameSession"/> je Bild aus dem <see cref="WeatherRenderer"/>): Wolkendecke, Niederschlag, Schneeanteil, Blitz.</summary>
+    public float Overcast { get; set; }
+    public float Precipitation { get; set; }
+    public float SnowShare { get; set; }
+    public float Flash { get; set; }
+
+    private static readonly Color OvercastTop = new(0.4f, 0.43f, 0.48f), OvercastHorizon = new(0.58f, 0.6f, 0.64f);
+
+    /// <summary>Teil 3: Kopf unter Wasser (setzt <see cref="GameSession"/> je Bild).</summary>
+    public bool Underwater { get; set; }
+
+    /// <summary>Farbe, Sichtweite und Wasserfläche dort, wo der Kopf gerade ist (nur mit <see cref="Underwater"/>).</summary>
+    public WaterView Water { get; set; }
+
+    /// <summary>Grafik-Plan, Teil 29: wie dicht Laub über der Kamera steht (0 offen, 1 geschlossenes Kronendach), geglättet.</summary>
+    public float ForestCover { get; set; }
+
+    /// <summary>Wie frei die Kamera steht (0 unter Tage oder im Haus, 1 im Freien, auch unter Bäumen), geglättet.</summary>
+    public float OpenAir { get; set; }
+
+    /// <summary>Teil 29: Dunst zwischen den Stämmen bei vollem Kronendach und so viel dichterer Volumennebel (Lichtbahnen durch die Kronen); vorläufig von Claude.</summary>
+    public const float ForestHaze = 0.28f, ForestFogBoost = 1;
+
+    /// <summary>
+    /// Neuer Wald: so viel vom Sonnenlicht kommt unter einem vollen Kronendach durch die Blätter, je Farbe (gelbgrün); vorläufig von Claude.
+    /// Ohne diesen Anteil blieb im Schatten nur das Himmelslicht (ein Viertel), und nur grauer Dunst hellte den Waldboden auf.
+    /// </summary>
+    public static readonly Vector3 LeafLight = new Vector3(1.05f, 1, 0.62f) * 0.85f;
+
+    private DirectionalLight3D _sunLight = null!;
+    private SunRays _rays = null!;
+
+    /// <summary>Teil 10: Stärke der Lichtstrahlen bei hoher und tief stehender Sonne (vorläufig von Claude).</summary>
+    public const float RaysHigh = 0.4f, RaysLow = 2.2f; // Teil 28: bei tiefer Sonne kräftiger (vorher 0,5 und 0,9)
+
+    /// <summary>Anteil des Himmelslichts, der bei vollem Tag als gerichtete Sonne kommt.</summary>
+    public const float SunShare = 0.76f; // Teil 10: etwas tiefere Schatten (vorher 0,72)
+
+    /// <summary>Schattenstufe von 0 (aus) bis 5, siehe <see cref="RenderTuning.ShadowAt"/>.</summary>
+    public int ShadowLevel { get; private set; } = -1;
+
+    public SkyController(int viewDistance)
+    {
+        ViewDistance = viewDistance;
+    }
+
+    /// <summary>Aktuelle Tageshelligkeit 0..1 (für Figuren und Anzeigen).</summary>
+    public float Daylight { get; private set; } = 1;
+
+    public override void _Ready()
+    {
+        _sky = new ShaderMaterial { Shader = new Shader { Code = SkyShader.Code } };
+        float far = ViewDistance * Selfcraft.Core.World.WorldConstants.ChunkSize;
+        _env = new Godot.Environment
+        {
+            BackgroundMode = Godot.Environment.BGMode.Sky,
+            Sky = new Sky { SkyMaterial = _sky, RadianceSize = Sky.RadianceSizeEnum.Size32 },
+            FogEnabled = true,
+            FogMode = Godot.Environment.FogModeEnum.Depth,
+            FogLightColor = DayHorizon,
+            FogDepthBegin = far * 0.6f,
+            FogDepthEnd = far * 0.95f,
+            FogSkyAffect = 0f,
+            FogDensity = 1f, // im Tiefenmodus die volle Stärke am Ende (Tiere und Gegenstände wie die Blöcke)
+            // Grafik-Plan, Teil 21: der Dunst am Sichtende nimmt die Farbe des Himmels in Blickrichtung an (auch das Glühen zur Sonne),
+            // so verschwindet die Kante der Sichtweite im Himmel statt als graue, flache Linie stehen zu bleiben
+            FogAerialPerspective = 1f,
+            TonemapMode = Godot.Environment.ToneMapper.Filmic,
+            TonemapExposure = Exposure,
+            TonemapWhite = 6f,
+            AmbientLightSource = Godot.Environment.AmbientSource.Color,
+            AmbientLightColor = Colors.White,
+            // Leuchten: nur was heller als Weiß ist (Flammen, Glut, glühendes Metall)
+            GlowEnabled = true,
+            GlowHdrThreshold = 1.0f,
+            GlowIntensity = 0.7f,
+            GlowBloom = 0f,
+            GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Additive,
+            AdjustmentEnabled = true,
+            AdjustmentSaturation = Saturation,
+            AdjustmentContrast = Contrast,
+            // Grafik-Plan, Teil 18: dünner Volumennebel in der Nähe; nur die Sonne leuchtet ihn an (kein Umgebungslicht), so fallen
+            // Lichtfahnen durch Lücken im Laub, im Schatten und in Höhlen bleibt er dunkel
+            VolumetricFogEnabled = true,
+            VolumetricFogDensity = VolumeFogDensity,
+            VolumetricFogAlbedo = new Color(0.9f, 0.92f, 0.95f),
+            VolumetricFogLength = 48f,
+            VolumetricFogDetailSpread = 2f,
+            VolumetricFogAmbientInject = 0f,
+            VolumetricFogSkyAffect = 0f,
+            VolumetricFogGIInject = 0f,
+            VolumetricFogTemporalReprojectionEnabled = true,
+        };
+        AddChild(new WorldEnvironment { Environment = _env });
+
+        _sunLight = new DirectionalLight3D
+        {
+            SkyMode = DirectionalLight3D.SkyModeEnum.LightOnly,
+            LightColor = Colors.White,
+            DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel4Splits,
+            DirectionalShadowBlendSplits = true,
+            ShadowBias = 0.04f,
+            ShadowBlur = 0.5f,
+        };
+        AddChild(_sunLight);
+        AddChild(_rays = new SunRays());
+        AddChild(_corners = new CornerShade());
+        FollowOptions(); // SkyController.Options.cs
+    }
+
+    /// <summary>Dünner Nebel mit Lichtfahnen in der Nähe; aus spart Bildzeit.</summary>
+    public static bool VolumeFog { get; set; } = true;
+
+    /// <summary>Belichtung, Sättigung und Kontrast nach dem Tonemapping (vorläufig von Claude; Teil 10 kräftiger nach dem Vergleich mit Vintage Story).</summary>
+    private const float Exposure = 1.05f, Saturation = 1.12f, Contrast = 1.06f;
+
+    /// <summary>Am Tag ist das Umgebungslicht (Himmel) etwas blauer, die Sonne etwas wärmer.</summary>
+    private static readonly Color AmbientTint = new(0.8f, 0.9f, 1.14f), SunTint = new(1.09f, 1.0f, 0.88f); // Teil 10: wärmer gegen kühler; Vintage-Ton: nicht mehr 1,14 | 1 | 0,8, davon wurde grauer Stein braun und Holz orange
+
+    public override void _Process(double delta)
+    {
+        _cloudTime += delta;
+        var (x, z) = Wind.Toward;
+        _cloudDrift -= new Vector2((float)x, (float)z) * (float)(CloudSpeed * (0.5 + 0.5 * Wind.Strength) * delta);
+        _cloudDrift = new Vector2(_cloudDrift.X % 1000, _cloudDrift.Y % 1000);
+    }
+
+    /// <summary>Der Wind, nach dem Segel und Boote fahren: Gras, Laub, Rauch und Wolken folgen ihm, damit man ihn sieht.</summary>
+    public Selfcraft.Core.World.Wind Wind { get; set; } = new(0, 1);
+
+    private const double CloudSpeed = 0.019; // Wolken bei gutem Segelwind, im Maß des Himmels je Sekunde
+    private Vector2 _cloudDrift;
+
+    private ulong _setAt;
+    private (bool Under, float Flash) _setFor;
+
+    /// <summary>
+    /// Himmel, Licht und Dunst nach Uhrzeit und Wetter. Das ändert sich langsam und geht an gut ein Dutzend Stoffe, deshalb nur zwanzigmal in der Sekunde;
+    /// die Wolken ziehen in jedem Bild, und Blitz und Untertauchen gelten sofort.
+    /// </summary>
+    public void UpdateSky(GameCalendar calendar)
+    {
+        FollowOptions();
+        _sky.Put("cloud_offset", _cloudDrift);
+        _sky.Put("time_s", (float)(_cloudTime % 10000));
+        ulong now = Time.GetTicksMsec();
+        if (now - _setAt < 50 && _setFor == (Underwater, Flash)) return;
+        (_setAt, _setFor) = (now, (Underwater, Flash));
+        double elevation = calendar.SunElevation;
+        float daylight = (float)calendar.Daylight;
+        Daylight = daylight;
+        float day = (daylight - (float)GameCalendar.NightLight) / (1 - (float)GameCalendar.NightLight); // 0 Nacht .. 1 Tag
+        float dusk = Mathf.Clamp(1 - Math.Abs((float)elevation) / 0.22f, 0, 1);                            // nahe am Horizont
+
+        // Sonne geht im Osten (+X) auf, steht mittags im Süden (+Z) und geht im Westen unter.
+        var toSun = ToVec(SkyCycle.ToSun(calendar));
+        float e = toSun.Y;
+        float glow = Mathf.SmoothStep(-0.22f, -0.01f, e) * (1 - Mathf.SmoothStep(0.04f, 0.32f, e));
+        float blueHour = Mathf.SmoothStep(-0.28f, -0.04f, e) * (1 - Mathf.SmoothStep(0.0f, 0.2f, e));
+
+        var top = NightTop.Lerp(DayTop, day).Lerp(BlueHourTop, blueHour * 0.55f);
+        var horizon = NightHorizon.Lerp(DayHorizon, day).Lerp(DuskHorizon, Math.Max(dusk * DuskHorizonShare, glow * GlowHorizonShare) * Mathf.Clamp(day * 2, 0, 1));
+        var glowColor = GlowRed.Lerp(GlowOrange, Mathf.SmoothStep(-0.14f, 0.03f, e));
+        var sunColor = SunLow.Lerp(SunHigh, Mathf.SmoothStep(0.0f, 0.3f, e));
+        // Teil 9: bei Wetter grauer Himmel; die Sonne verschwindet hinter der Decke
+        float oc = Overcast;
+        float dim = 0.06f + 0.94f * day;
+        top = top.Lerp(OvercastTop * dim, oc * 0.8f);
+        horizon = horizon.Lerp(OvercastHorizon * dim, oc * 0.75f);
+        glow *= 1 - oc * 0.8f;
+        var cloudLit = CloudNight.Lerp(CloudDay, day).Lerp(glowColor * 1.15f, glow * 0.65f) * (1 - 0.42f * oc);
+        var cloudShade = (cloudLit * 0.52f + top * 0.4f) * (1 - 0.35f * oc);
+        if (Flash > 0)
+        {
+            var flash = new Color(0.75f, 0.8f, 1f) * Flash;
+            top += flash * 0.5f;
+            horizon += flash * 0.6f;
+            cloudLit += flash;
+            cloudShade += flash * 0.8f;
+        }
+
+        // Mond: läuft je Tag um den Bruchteil des Monats hinter der Sonne her; die Phase ergibt sich im Shader aus der Sonnenrichtung
+        var toMoon = ToVec(SkyCycle.ToMoon(calendar));
+
+        _sky.Put("sun_dir", toSun);
+        _sky.Put("moon_dir", toMoon);
+        _sky.Put("zenith_color", ToVec(top));
+        _sky.Put("horizon_color", ToVec(horizon));
+        _sky.Put("glow_color", ToVec(glowColor));
+        _sky.Put("glow", glow);
+        _sky.Put("night", 1 - day);
+        _sky.Put("sun_color", ToVec(_clouds ? sunColor : sunColor * (1 - oc))); // ohne Wolken verdeckt sonst nichts die Sonne im Regen
+        _sky.Put("cloud_cover", _clouds ? Mathf.Lerp(SkyCycle.CloudCover(calendar.TotalDays), 1f, oc) : 0);
+        _sky.Put("cirrus_cover", _clouds ? 1 - SkyCycle.CloudCover(calendar.TotalDays + 3.3) : 0);
+        _sky.Put("cloud_lit", ToVec(cloudLit));
+        _sky.Put("cloud_shade", ToVec(cloudShade));
+        // Teil 4: Wind weht wie die Wolken ziehen; von fast still bis Sturm (Stärke 1,9) so weit wie früher zwischen klarem Himmel und Regen
+        BlockMaterials.SetWind(0.03f + 0.072f * (float)Wind.Strength, new Vector2((float)Wind.Toward.X, (float)Wind.Toward.Z), _sway);
+        _sky.Put("star_angle", (float)((calendar.HourOfDay / 24 + calendar.YearFraction) * Math.PI * 2));
+
+        // Dunst in der Ferne in der Farbe des Horizonts; Morgennebel in Tälern und über dem Wasser
+        float far = ViewDistance * Selfcraft.Core.World.WorldConstants.ChunkSize;
+        // Die Blöcke rechnen linear, der Nebel der Umgebung erwartet eine gewöhnliche Farbe: Vorher lag deshalb ein dunkelblaues Band am Ende der Sicht
+        var murk = Water.Color * (0.17f + 0.83f * day);
+        _env.FogLightColor = Underwater ? new Color(murk.X, murk.Y, murk.Z).LinearToSrgb() : horizon;
+        // Teil 9: im Regen rückt der Dunst näher, im Schnee noch mehr
+        float thick = Precipitation * (0.55f + 0.2f * SnowShare);
+        float fogBegin = far * (0.6f - 0.5f * thick), fogEnd = far * (0.95f - 0.6f * thick);
+        bool wide = FarSight > far;
+        if (wide)
+        {
+            // Mit Fernland ist im Trockenen erst am Horizont Schluss. Regen und Schnee rücken von dort im Verhältnis heran, nicht um feste Blöcke: Aus 4096
+            // werden im vollen Regen gut 600, im Schneetreiben 350. Der Dunst fängt etwas früher an als ohne, damit er nirgends eine Kante zeigt
+            float inner = fogBegin / fogEnd * 0.9f;
+            fogEnd = MathF.Pow(FarSight * 0.95f, 1 - thick) * MathF.Pow(fogEnd, thick);
+            fogBegin = fogEnd * inner;
+        }
+        SightEnd = wide ? fogEnd / 0.95f : far;
+        BlockMaterials.SetFarSight(wide ? SightEnd : 0);
+        _env.FogDepthBegin = Underwater ? 0 : fogBegin;
+        _env.FogDepthEnd = Underwater ? Water.Sight * 4 : fogEnd; // Teil 18: unter Wasser trübt vor allem der Block-Shader, das hier nur für Figuren
+        _env.VolumetricFogEnabled = VolumeFog && _fogLight && !Underwater; // Teil 18: unter Wasser trübt schon der Wassernebel
+        _env.FogSkyAffect = Underwater ? 1 : 0;
+        _env.FogAerialPerspective = Underwater ? 0 : 1;
+        // Teil 21: Sonnenlicht im Dunst am Sichtende (Godot gibt es in Richtung der Sonne dazu), kräftig bei tiefer Sonne
+        _env.FogSunScatter = Underwater ? 0 : (0.25f + GlowScatter * glow) * day * (1 - 0.8f * oc);
+        BlockMaterials.SetUnderwater(Underwater, murk, Math.Max(1, Water.Sight), Water.Top);
+        BlockMaterials.SetWaterSky(top, horizon, glowColor, glow, toSun, sunColor, day * Mathf.SmoothStep(-0.02f, 0.05f, e) * _glint);
+        var mistColor = horizon.Lerp(MistDay * (0.15f + 0.85f * day), 0.55f);
+        // Teil 18: Luftperspektive zwischen Horizont und Himmel, etwas blauer; Taldunst bis 9 über dem Meer
+        var aerialColor = horizon.Lerp(top, 0.3f) * new Color(0.95f, 0.98f, 1.04f);
+        BlockMaterials.SetFog(horizon, fogBegin, fogEnd, Selfcraft.Core.World.WorldConstants.SeaLevel + MistAboveSea, SkyCycle.Mist(calendar.TotalDays), mistColor,
+            aerialColor);
+        _env.AmbientLightColor = Colors.White * (0.15f + 0.85f * day);
+        // Teil 29: im Wald Dunst zwischen den Stämmen und dichterer Volumennebel
+        float woods = Underwater ? 0 : Mathf.Clamp(ForestCover, 0, 1);
+        _env.VolumetricFogDensity = VolumeFogDensity * (1 + ForestFogBoost * woods);
+        BlockMaterials.SetForest(ForestHaze * woods, LeafLight * woods);
+        BlockMaterials.SetOpenAir(Mathf.Clamp(OpenAir, 0, 1));
+
+        // Teil 9: unter dichter Decke dunkler, der Blitz hellt kurz auf
+        float lit = Math.Min(1, daylight * (1 - 0.36f * oc) + Flash * 0.7f);
+        var lightColor = NightLightColor.Lerp(Colors.White, day).Lerp(DuskLightColor, dusk * DuskLightShare * day * (1 - oc));
+        BlockMaterials.SetDaylight(lit, lightColor * Colors.White.Lerp(AmbientTint, day).Lerp(new Color(0.95f, 0.97f, 1.02f), oc));
+
+
+        // Sonne für die Blöcke: blendet am Horizont weich aus; ihr Anteil fehlt dafür dem Umgebungslicht
+        float share = SunShare * day * Mathf.SmoothStep(-0.02f, 0.12f, toSun.Y) * (1 - 0.85f * oc); // Teil 9: bedeckt fast ohne harte Schatten
+        BlockMaterials.SetSunShare(share);
+        _env.TonemapExposure = Exposure * (1 - GlowExposureDim * glow * day); // Teil 35: im Abendrot dunkler, damit die Farben kräftig bleiben
+        _env.AdjustmentSaturation = Mathf.Lerp(Saturation + GlowSaturation * glow * day, 0.94f, oc) * _color; // Teil 10: unter der Wolkendecke matter; Teil 35: im Abendrot kräftiger
+        // Teil 10: Lichtstrahlen, am kräftigsten bei tief stehender Sonne; nicht unter Wasser, kaum bei Wolkendecke
+        float low = 1 - Mathf.SmoothStep(0.15f, 0.6f, e);
+        float rays = day * Mathf.SmoothStep(-0.03f, 0.06f, e) * (1 - oc) * (Underwater ? 0 : 1) * Mathf.Lerp(RaysHigh, RaysLow, low);
+        _rays.Set(toSun, sunColor.Lerp(glowColor, glow * 0.5f) * SunTint, rays);
+        _sunLight.Visible = share > 0.001f;
+        if (_sunLight.Visible)
+        {
+            Aim(_sunLight, toSun.Y < 0.05f ? new Vector3(toSun.X, 0.05f, toSun.Z).Normalized() : toSun);
+            float curve = 0.025f + 0.975f * Mathf.Pow(Mathf.Clamp(daylight, 0, 1), 1.35f);
+            _sunLight.LightColor = lightColor * SunTint;
+            _sunLight.LightEnergy = share * curve;
+            _sunLight.LightVolumetricFogEnergy = 1.5f * (1 - GlowFogDim * glow); // Teil 35: bei tiefer Sonne nicht milchig weiß
+        }
+    }
+
+    private static Vector3 ToVec(Color c) => new(c.R, c.G, c.B);
+    private static Vector3 ToVec((double X, double Y, double Z) v) => new Vector3((float)v.X, (float)v.Y, (float)v.Z).Normalized();
+
+    /// <summary>Das Licht fällt entlang −Z; die Scheibe am Himmel steht dort, woher es kommt.</summary>
+    private static void Aim(DirectionalLight3D light, Vector3 toLight)
+    {
+        var up = Math.Abs(toLight.Y) > 0.99f ? Vector3.Forward : Vector3.Up;
+        light.Basis = Basis.LookingAt(-toLight, up);
+    }
+}

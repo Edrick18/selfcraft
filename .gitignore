@@ -1,0 +1,17 @@
+# Godot
+.godot/
+*.import
+export_presets.cfg
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Spielstände und Laufzeitdaten
+saves/
+server-data/
+build/
+_shots/
+override.cfg

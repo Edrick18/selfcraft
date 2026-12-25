@@ -1,0 +1,163 @@
+using Selfcraft.Core.Items;
+using Selfcraft.Core.Server;
+using Selfcraft.Core.Time;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Core.Help;
+
+public static partial class Lexicon
+{
+    private static IEnumerable<LexiconPage> LifePages()
+    {
+        static string N(ushort id) => ItemRegistry.Get(id).Name;
+        string[] epochs = ["Steinzeit", .. EpochNames.Skip(1)];
+
+        // ---------------- Schlafen ----------------
+        var spots = Sleeping.Spots.Where(s => !s.Upper).ToArray();
+        var spotRows = spots
+            .Select(s => $"{s.Name}|{epochs[s.Epoch]}|{s.Warmth:0} °C|{s.Hunger * 100:0} %|{s.Recovery:0.0}|{(s.SetsSpawn ? "ja" : "nein")}{(s.Reusable ? "" : ", hält nur eine Nacht")}")
+            .Prepend("Schlafplatz|Zeit|wärmt|Hunger|Heilung|Wiedereinstieg").ToArray();
+
+        yield return new LexiconPage("guide:schlafen", Life, "Schlafen",
+            [
+                LexiconPart.Text($"Schlafen überbrückt die Nacht: Solange alle lebenden Spieler schlafen, läuft die Zeit {Sleeping.TimeScale:0}-mal so schnell. Öfen und Maschinen laufen dabei mit: Sie kommen so weit voran und brauchen so viel Brennstoff wie in derselben Zeit im Wachen."),
+                LexiconPart.Heading("Aufstellen"),
+                LexiconPart.List(
+                    "Säcke und Betten sind zwei Blöcke lang und liegen in Blickrichtung. Sie brauchen zwei freie Blöcke hintereinander auf festem Grund.",
+                    "Stockbetten brauchen darüber ebenfalls Platz und haben zwei Liegen.",
+                    "Eine Hängematte hängt zwischen zwei festen Wänden (an Kopf und Fuß), höchstens drei Blöcke über Boden oder Wasser. Ohne Wand fällt sie herunter."),
+                LexiconPart.Heading("Schlafen und Aufstehen"),
+                LexiconPart.List(
+                    "Rechtsklick auf den Schlafplatz legt dich hin.",
+                    "Zum Aufstehen eine Bewegungstaste, die Leertaste, Umschalt oder eine Maustaste drücken (erst loslassen, dann drücken).",
+                    $"Nicht möglich, solange es hell ist, der Platz besetzt ist, Gefahr in {Sleeping.DangerRange:0} Blöcken Nähe lauert, die Sättigung unter {Sleeping.WakeHungry:0} liegt oder dir zu kalt ist.",
+                    "Man wacht auf am Morgen, mit leerem Magen, bei großer Kälte, bei Gefahr oder wenn der Schlafplatz weg ist.",
+                    "Im Schlaf zehrt man weniger, heilt je nach Schlafplatz schneller, und der Platz wärmt."),
+                LexiconPart.Heading("Wiedereinstieg"),
+                LexiconPart.Text("Wer in einem Bett mit „ja“ in der Tabelle schläft, steht nach dem Tod dort wieder auf. Ist das Bett weg oder zugebaut, beginnt man am Weltanfang."),
+                LexiconPart.Text($"Das Truhenbett hat am Fußende eine Truhe mit {Sleeping.ByKey("chest_bed").Storage} Feldern (Rechtsklick dort). Geschlafen wird mit Rechtsklick auf das Kopfteil."),
+                .. OutfitBedParts(), // Guides.Outfit.cs
+                LexiconPart.Table(spotRows),
+                LexiconPart.Recipes(spots.Select(s => s.First).ToArray()),
+                LexiconPart.See("guide:wetter", "guide:licht", "guide:heilen", "guide:steuerung"),
+            ],
+            [.. spots.Select(s => s.First)]);
+
+        // ---------------- Licht ----------------
+        var lampRows = Lamps.Kinds
+            .Select(k => $"{k.Name}|{epochs[k.Epoch]}|{k.Light}|{k.SafeRadius}|{string.Join(", ", new[] { k.Floor ? "Boden" : null, k.Wall ? "Wand" : null, k.Ceiling ? "Decke" : null }.Where(x => x is not null))}{(k.Tall ? ", zwei Blöcke hoch" : "")}")
+            .Prepend($"{N(BlockIds.OilLamp)}|Steinzeit|{BlockRegistry.Get(BlockIds.OilLamp).LightEmission}|{BlockRegistry.Get(BlockIds.OilLamp).LightEmission - 8}|Boden")
+            .Prepend("Lampe|Zeit|Licht von 15|hält Monster fern (Blöcke)|wo").ToArray();
+        var lampItems = Lamps.Kinds.Select(k => k.First).ToArray();
+        var holderItems = TorchHolders.Kinds.Select(k => k.First).ToArray();
+        var madeHolders = TorchHolders.Kinds.Where(k => k.Metal is not null).Select(k => k.First).ToArray();
+
+        yield return new LexiconPage("guide:licht", Life, "Licht",
+            [
+                LexiconPart.Text($"Monster meiden das Licht. Wo es heller als {Entities.Darkness.MaxLight} von {LightRegion.MaxLight} ist, tauchen sie nicht auf, gehen nicht freiwillig hinein und greifen niemanden an, der dort steht. Licht schützt also dich und dein Lager. Wölfe und Bären stört es nicht."),
+                LexiconPart.Heading("Fackel"),
+                LexiconPart.List(
+                    "Aus Trockengras und einem Stock wird eine unangezündete Fackel.",
+                    $"Anzünden: die unangezündete Fackel in die Hand, die rechte Maustaste {GameServer.LightTorchSeconds:0} Sekunden auf eine brennende Feuerstelle, einen brennenden Herd (nicht Dampfherd) oder eine brennende Fackel halten. Der ganze Stapel brennt dann.",
+                    "Eine gesetzte unangezündete Fackel zündet man mit Feuerbohrer oder brennender Fackel an (rechte Maustaste halten). Der Feuerbohrer klappt nur in einem von vier Versuchen.",
+                    $"Eine gesetzte Fackel brennt {GameServer.TorchHours:0} Spielstunden, dann ist sie abgebrannt. Man zündet sie wie eine unangezündete wieder an; abgebaut gibt sie eine unangezündete Fackel.",
+                    "Fackeln stehen am Boden oder an festen Wänden. Regen löscht sie unter freiem Himmel; wer mit der Fackel in der Hand untertaucht, löscht sie auch.",
+                    $"Die brennende Fackel leuchtet auch in der Hand oder Nebenhand (Licht {BlockRegistry.Get(BlockIds.Torch).LightEmission}) und schützt dich dort genauso vor Monstern. Das gilt auch für brennende Lampen, die heller als {Entities.Darkness.MaxLight} sind."),
+                LexiconPart.Recipes(BlockIds.TorchUnlit),
+                LexiconPart.Heading("Fackelhalter"),
+                LexiconPart.List(
+                    "Ein Fackelhalter hängt an einer festen Wand. Rechtsklick mit einer Fackel steckt sie hinein, Rechtsklick mit leerer Hand nimmt sie wieder heraus.",
+                    "Im Halter brennt die Fackel ewig. Nur Nässe löscht sie: Regen unter freiem Himmel oder Wasser über oder neben dem Halter.",
+                    "Eine erloschene Fackel im Halter zündet man mit Feuerbohrer oder brennender Fackel an (rechte Maustaste halten). An einer brennenden zündet man auch die Fackeln in der Hand an.",
+                    "Ein Barren über einem Stock gibt zwei Halter, aus Kupfer, Zinn, Bronze, Eisen oder Stahl.",
+                    "Den alten Fackelhalter kann man nicht herstellen. Er hängt in den Ruinen und Bauwerken der Welt (Artikel Ruinen und Bauwerke)."),
+                LexiconPart.Recipes(madeHolders),
+                LexiconPart.Heading("Lampen"),
+                LexiconPart.List(
+                    "Lampen brennen ewig und brauchen nichts nachzulegen. Man kann durch sie hindurchgehen. Außer der Gaslaterne leuchten sie auch in der Hand.",
+                    "Auf die Seite eines Blocks setzen: an die Wand. Unten an einen Block: an die Decke. Sonst auf den Boden, sofern die Lampe das kann.",
+                    "Ohne Halt fallen sie als Gegenstand ab. Türen halten nichts.",
+                    "Elektrische Lampen brauchen ein Kabel, dafür kann man sie ausschalten (siehe Elektrische Lampen und Geräte)."),
+                LexiconPart.Table(lampRows),
+                LexiconPart.Recipes([BlockIds.OilLamp, .. lampItems]),
+                LexiconPart.See("guide:feuerstelle", "guide:stromgeraete", "guide:stirnlampe", "guide:leitern", "guide:schlafen", "guide:wetter", "guide:ruinen"),
+            ],
+            [BlockIds.Torch, BlockIds.TorchUnlit, BlockIds.OilLamp, ItemIds.OilLampEmpty, ItemIds.RawOilLamp, .. lampItems, .. holderItems]);
+
+        // ---------------- Leitern ----------------
+        var ladderKinds = Enum.GetValues<LadderKind>();
+        var ladderItems = ladderKinds.Select(Ladders.ItemOf).ToArray();
+        var ladderRows = ladderKinds
+            .Select(k => $"{N(Ladders.ItemOf(k))}|{Ladders.Speed(k):0.0}|{(k == LadderKind.Rope ? "hängt" : k == LadderKind.Iron ? "steht oder hängt" : "steht")}")
+            .Prepend("Leiter|Blöcke je Sekunde|steht oder hängt").ToArray();
+
+        yield return new LexiconPage("guide:leitern", Life, "Leitern",
+            [
+                LexiconPart.Text("Leitern führen in Höhen und Tiefen und fangen Stürze ab."),
+                LexiconPart.Heading("Klettern"),
+                LexiconPart.List(
+                    "Gegen die Leiter laufen (vorwärts) oder die Leertaste halten: hinauf. Mit der Leertaste etwas schneller.",
+                    "Umschalt halten: hinunter.",
+                    "Ohne Taste bleibt man hängen. Oben auf der Leiter steht man wie auf einer Stufe."),
+                LexiconPart.Heading("Bauen"),
+                LexiconPart.List(
+                    "Jede Sprosse braucht Halt: eine Wand dahinter oder die Sprossen daneben, die Halt haben.",
+                    "Stock- und Holzleiter stehen auf dem Boden und wachsen nach oben, auch ohne Wand.",
+                    "Die Seilleiter hängt unter einer Decke oder an der Sprosse darüber und rollt sich nach unten aus.",
+                    "Die Eisenleiter kann beides: stehen und hängen.",
+                    "Mit einer Leiter in der Hand Rechtsklick auf eine Leiter: Sie wächst am Ende weiter (Stock-, Holz- und Eisenleiter nach oben, Seilleiter nach unten; ein Klick auf das oberste oder unterste Stück wählt dieses Ende). Mit Umschalt setzt man stattdessen normal.",
+                    "Verliert eine Sprosse den Halt, fällt sie als Gegenstand ab."),
+                LexiconPart.Table(ladderRows),
+                LexiconPart.Recipes(ladderItems),
+                LexiconPart.See("guide:licht", "guide:herstellen", "guide:steuerung"),
+            ],
+            ladderItems);
+
+        // ---------------- Wetter, Kälte und Kleidung ----------------
+        // alles für die Kleidungsfelder (alte Metallstiefel haben keines), nach Feld und darin nach Wärme
+        var clothes = ItemRegistry.All.Where(d => d.Armor is not null && ArmorRules.SlotOf(d.Id) >= ArmorRules.ClothingFirst)
+            .OrderBy(d => ArmorRules.SlotOf(d.Id)).ThenBy(d => d.Armor!.Warmth).Select(d => d.Id).ToArray();
+        var clothRows = clothes
+            .Select(c => $"{N(c)}|{ArmorRules.SlotName(ArmorRules.SlotOf(c))}|{ItemRegistry.Armor(c)!.Warmth:0.#} °C|{WearRules.Lasts(ItemRegistry.Armor(c)!.Durability)}|{Recipes.All.First(r => r.Output.Id == c).InputText}")
+            .Prepend("Kleidung|Feld|wärmt|Haltbarkeit|aus").ToArray();
+        static string Outfit(params ushort[] set) =>
+            $"{string.Join(", ", set.Select(N))}: zusammen {set.Sum(c => ItemRegistry.Armor(c)!.Warmth):0.#} °C.";
+
+        yield return new LexiconPage("guide:wetter", Life, "Wetter, Kälte und Kleidung",
+            [
+                LexiconPart.Text("Oben am Bildschirm stehen Datum, Uhrzeit und Lufttemperatur. Nach Süden wird es wärmer, nach Norden kälter. Nachts ist es kühler (am kältesten gegen 5 Uhr), im Winter kälter als im Sommer, hoch im Gebirge kälter."),
+                LexiconPart.Heading("Gefühlte Temperatur"),
+                LexiconPart.List(
+                    "Draußen zählt die Lufttemperatur plus die Wärme der Kleidung und des Rüstungspolsters.",
+                    $"In einem geschlossenen Raum ist es mindestens {Vitals.RoomMinimum:0} °C warm; dafür zählt die Kleidung dort nicht. Ein Raum ist ringsum mit festen Wänden, geschlossenen Türen oder Flechtzaun geschlossen und in keine Richtung länger als {Rooms.MaxSize} Blöcke.",
+                    $"Ein Feuer in der Nähe (draußen {GameServer.HeatRange} Blöcke, im Raum {GameServer.HeatRange * 3}) wärmt um {Vitals.HeatBonus:0} °C: Feuerstelle, Glut, Öfen, Essen und brennende Herde. Fackeln und Lampen wärmen nicht.",
+                    $"Ab den Herden der Eisenzeit heizt ein brennender oder noch glimmender Herd den ganzen Raum auf mindestens {Vitals.HeatedHouseMinimum:0} °C. Auch jedes andere Feuer wärmt die Luft im Raum.",
+                    "Der Schlafplatz wärmt zusätzlich."),
+                LexiconPart.Heading("Kälte"),
+                LexiconPart.List(
+                    $"Unter {Vitals.ColdFrom(Rules):0;−0} °C gefühlt sinkt die Körpertemperatur (von {Vitals.NormalBodyTemperature:0} °C). Zehn Grad darunter ist man nach etwa {(Vitals.NormalBodyTemperature - Vitals.FreezingBodyTemperature) / (10 * Vitals.CoolPerDegreeSecond * 60):0} Minuten durchgefroren.",
+                    $"Unter {Vitals.FreezingBodyTemperature:0.0} °C frierst du und verlierst alle 10 Sekunden {Vitals.ColdDamage:0.0} Leben.",
+                    "Über der Schwelle wärmt man sich wieder auf, am Feuer doppelt so schnell.",
+                    $"Unter {Vitals.ColdFrom(Rules) + Vitals.ChillyAbove:0;−0} °C gefühlt wird man schneller hungrig."),
+                LexiconPart.Heading("Kleidung"),
+                LexiconPart.Text("Man beginnt in Unterwäsche, alle vier Kleidungsfelder sind leer. Kleidung stellt man selbst her."),
+                LexiconPart.Text("Kleidung gehört in die Kleidungsfelder unter der Rüstung (Umschalt+Klick legt sie an): Kopf, Oberkörper, Beine, Füße. Von der Rüstung wärmt nur das Polster. Bei Angriffen von Tieren und Monstern nutzt sich Kleidung ab."),
+                LexiconPart.List(
+                    "Gras, für den ersten Tag: nur Trockengras (hohes Gras mit dem Messer schneiden), im Raster zwei je Feld, ohne Flachs. " + Outfit(ItemIds.StrawHat, ItemIds.GrassCape, ItemIds.GrassSkirt, ItemIds.GrassSandals),
+                    "Leinen, sobald Flachs wächst: aus Leinen und Flachszwirn. " + Outfit(ItemIds.LinenHood, ItemIds.LinenShirt, ItemIds.LinenTrousers, ItemIds.LinenShoes),
+                    "Fell, am wärmsten: aus Rohfell erlegter Tiere und Flachszwirn. " + Outfit(ItemIds.FurHat, ItemIds.FurCoat, ItemIds.FurLeggings, ItemIds.FurBoots),
+                    $"Die {N(ItemIds.FurVest)} ist die sparsame Wahl statt des {N(ItemIds.FurCoat)}s."),
+                LexiconPart.Table(clothRows),
+                LexiconPart.Recipes(clothes),
+                LexiconPart.Heading("Regen, Schnee und Gewitter"),
+                LexiconPart.List(
+                    "Die Wolken ziehen sich schon vor dem Regen zu. In feuchten Gegenden regnet es öfter.",
+                    "Regen löscht unter freiem Himmel nach und nach Feuerstellen, offene Herde und Fackeln (bei starkem Regen etwa nach einer Minute). Der Brennstoff bleibt; geschlossene Herde bleiben an.",
+                    "Regen gießt Äcker unter freiem Himmel.",
+                    $"Unter {Weather.SnowBelow:0} °C fällt Schnee. Er bleibt auf festen Blöcken und Laub liegen, deckt Gras und Blumen zu und taut über {Weather.MeltAbove:0} °C wieder.",
+                    $"Bei starkem Regen über {Weather.ThunderAbove:0} °C gewittert es."),
+                LexiconPart.See("guide:schlafen", "guide:heilen", "guide:ackerbau", "guide:kochherde", "guide:feuerstelle"),
+            ],
+            clothes);
+    }
+}

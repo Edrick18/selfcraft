@@ -1,0 +1,167 @@
+using Selfcraft.Core.Gen;
+using Selfcraft.Core.World;
+using Texel = (byte R, byte G, byte B, byte A);
+
+namespace Selfcraft.Core.Meshing;
+
+/// <summary>
+/// Der gemeinsame Ton aller Blöcke, Vorbild Vintage Story: erdig, gedämpft, nichts Grelles und nichts Glattes. Drei Regeln:
+/// <list type="number">
+/// <item>Farbe: <see cref="Earthy"/> nimmt jeder Kachel die Spitzen (Sättigung über 20 % nur halb, Helles etwas dunkler). Wer eine Kachel zeichnet, wählt
+/// trotzdem Naturfarben: Holz braun statt orange, Ziegel rostig statt tomatenrot, Fugen erdig statt weiß oder schwarz.</item>
+/// <item>Stück für Stück: Jeder Stein und jedes Brett hat seinen eigenen Ton, oben und links eine helle, unten und rechts eine dunkle Kante
+/// (<see cref="Course"/>, <see cref="Board"/>).</item>
+/// <item>Korn: Jede Fläche hat kräftige Fasern, Körner oder Flecken in voller Auflösung (32 × 32). Maß ist die Streuung der Helligkeit geteilt durch die mittlere
+/// Helligkeit: in Vintage Story etwa 0,18, glatte Flächen liegen unter 0,08. Keine doppelt großen Bildpunkte, keine Pfeile und Zeichen.</item>
+/// </list>
+/// </summary>
+public static partial class TextureAtlas
+{
+    /// <summary>
+    /// Ab dieser Sättigung wird gedämpft, und so viel bleibt vom Rest. Bewusst blasser, als es auf dem Bogen schön aussieht: Die warme Sonne, das Tonemapping
+    /// und die Farbabstimmung (SkyController) machen aus 0,4 im Spiel 0,65 (gemessen an Eichenbrettern um 11 Uhr).
+    /// </summary>
+    private const double SoftFrom = 0.2, SoftKeep = 0.5;
+
+    /// <summary>Farbe eines Pixels der 32er-Textur, so wie sie ins Spiel kommt: gezeichnet (<see cref="Drawn"/>) und in den gemeinsamen Ton gebracht.</summary>
+    public static Texel PixelHi(int tile, int x, int y)
+    {
+        var c = Drawn(tile, x, y);
+        return c.A == 0 || KeepsItsColor(tile) ? c : Earthy(c);
+    }
+
+    /// <summary>Dämpft eine Farbe: kräftige Farben zur Mitte hin, helle etwas dunkler. Erdfarben bleiben fast gleich.</summary>
+    private static Texel Earthy(Texel c)
+    {
+        double max = System.Math.Max(c.R, System.Math.Max(c.G, c.B)), min = System.Math.Min(c.R, System.Math.Min(c.G, c.B));
+        if (max < 1) return c;
+        double s = (max - min) / max, keep = s <= SoftFrom ? 1 : (SoftFrom + (s - SoftFrom) * SoftKeep) / s;
+        double grey = c.R * 0.299 + c.G * 0.587 + c.B * 0.114, dim = 1 - 0.09 * System.Math.Clamp((max / 255 - 0.35) / 0.4, 0, 1);
+        return (Clamp((grey + (c.R - grey) * keep) * dim), Clamp((grey + (c.G - grey) * keep) * dim), Clamp((grey + (c.B - grey) * keep) * dim), c.A);
+    }
+
+    private static readonly System.Lazy<HashSet<int>> OwnColors = new(() =>
+    {
+        // Wasser, Schnee und Eis, alles, was der Shader nach Klima färbt, und der Naturboden: Diese Farben sind im Licht des Spiels abgestimmt
+        var keep = new HashSet<int>(VariedTiles) { BlockRegistry.TileLampFlame };
+        foreach (var d in BlockRegistry.All)
+            if (d.SeasonTinted || d.Material is BlockMaterial.Leaves or BlockMaterial.Soil || d.Render is RenderKind.Plant or RenderKind.Liquid
+                || d.Id is BlockIds.SnowLayer or BlockIds.Firn or BlockIds.Ice or BlockIds.SnowyIce)
+                foreach (int t in (int[])[d.TileSide, d.TileTop, d.TileBottom]) keep.Add(t);
+        return keep;
+    });
+
+    /// <summary>
+    /// Was leuchtet (Glut, Flammen, Lampen), Laub, Wasser, Schnee und der Naturboden behalten ihre Farbe, ebenso alles, was wächst, gegessen, getrunken oder auf
+    /// Wunden gelegt wird: Kräuter, Speisen und Tränke erkennt man an der Farbe.
+    /// </summary>
+    private static bool KeepsItsColor(int tile)
+    {
+        tile = BaseTile(tile);
+        if (tile >= BlockRegistry.TileQuench0) return true; // Glut- und Anlassfarben sind für sich abgestimmt
+        if (tile >= BlockRegistry.TileHeal0 && tile < BlockRegistry.TileFormVessel0 + VesselForms.InsideRaw
+            || tile >= BlockRegistry.TileFormPlant0 && tile < BlockRegistry.TileFormPlant0 + BlockRegistry.FormPlantTiles) return true;
+        return Models.TileGlows(tile) || OwnColors.Value.Contains(tile) || tile >= BlockRegistry.TileMossSide0 && tile < BlockRegistry.TileToolWood || Rocks.KeepsColor(tile) || World.Earthen.KeepsColor(tile)
+            || tile >= Waterlife.Tile(0) && tile < Waterlife.Tile(Modern.GroupTiles); // Wasserwelt: von vornherein matt gemalt
+    }
+
+    /// <summary>
+    /// Neu gezeichnete Kacheln je Stoffgruppe. Sie gehen allen älteren Zeichnungen vor; die 16er-Grundzeichnung (<see cref="Pixel"/>) bleibt für die Formen
+    /// der Gegenstände stehen.
+    /// </summary>
+    private static Texel? Styled(int tile, int x, int y) => tile >= BlockRegistry.TileQuench0 ? QuenchTexel(tile - BlockRegistry.TileQuench0, x, y) :
+        WoodStyle(tile, x, y) ?? WallStyle(tile, x, y) ?? OreStyle(tile, x, y) ?? MetalStyle(tile, x, y) ?? ClothStyle(tile, x, y);
+
+    // ---------------- Mauerwerk ----------------
+
+    /// <summary>Eine Mauer aus Lagen: Oberkanten der Lagen, Breite der Steine und Farben. Gerade viele Lagen, sonst stoßen Blöcke nicht im Verband aneinander.</summary>
+    /// <param name="Rows">Oberkante jeder Lage in Bildpunkten, die erste 0.</param>
+    /// <param name="Joints">Stoßfugen je Lage (links vom Stein); die Lagen wechseln sich ab.</param>
+    /// <param name="Body">Farbe der Steine; jeder Stein liegt irgendwo zwischen <paramref name="Body"/> und <paramref name="Other"/>.</param>
+    /// <param name="Joint">Fuge: erdig und nah am Stein, nie weiß oder schwarz.</param>
+    /// <param name="Spread">Wie verschieden hell die Steine sind (0–1).</param>
+    /// <param name="Wear">Wie abgestoßen Kanten und Ecken sind (0–1).</param>
+    private sealed record Coursing(int[] Rows, int[][] Joints, (int R, int G, int B) Body, (int R, int G, int B) Other, (int R, int G, int B) Joint, double Spread = 0.5, double Wear = 0.4);
+
+    /// <summary>Sechs Lagen Ziegel, je drei im Block.</summary>
+    private static readonly int[] BrickRows = [0, 5, 11, 16, 21, 27];
+    private static readonly int[][] BrickJoints = [[0, 11, 21], [5, 16, 27]];
+
+    /// <summary>Vier Lagen größerer Steine, je zwei im Block.</summary>
+    private static readonly int[] BlockRows = [0, 8, 16, 24];
+    private static readonly int[][] BlockJoints = [[0, 15], [7, 24]];
+
+    /// <summary>Ein Bildpunkt Mauerwerk: jeder Stein mit eigenem Ton, beleuchteter Oberkante, Schatten unten, rauer Fläche und abgestoßenen Ecken.</summary>
+    private static Texel Course(int seed, int px, int py, Coursing m)
+    {
+        int row = m.Rows.Length - 1;
+        while (m.Rows[row] > py) row--;
+        int top = m.Rows[row], high = (row + 1 < m.Rows.Length ? m.Rows[row + 1] : TileSize) - top - 1, iy = py - top;
+        var joints = m.Joints[row % m.Joints.Length];
+        int n = joints.Length - 1;
+        while (n >= 0 && joints[n] > px) n--;
+        int left = n < 0 ? joints[^1] - TileSize : joints[n], right = n + 1 < joints.Length ? joints[n + 1] : joints[0] + TileSize;
+        int stone = n < 0 ? joints.Length - 1 : n, ix = px - left - 1, wide = right - left - 1; // links die Fuge
+        double x = px + 0.5, y = py + 0.5, grit = Hashing.Unit(seed, px, py, 1) * 2 - 1;
+
+        bool corner = (ix <= 0 || ix >= wide - 1) && (iy == 0 || iy == high - 1) && Hashing.Unit(seed, stone * 4 + (ix <= 0 ? 0 : 1) + (iy == 0 ? 0 : 2), row, 4) < 0.35 + m.Wear;
+        if (ix < 0 || iy >= high || corner)
+        {
+            // Mörtel liegt zurück: unter dem Stein im Schatten, fleckig
+            double shade = (iy >= high ? -12 : -6) + grit * 7 + Fbm(seed + 9, x, y, 8) * 9;
+            return Tone(m.Joint, corner ? shade - 4 : shade);
+        }
+        double mix = Hashing.Unit(seed, stone, row, 2), own = (Hashing.Unit(seed, stone, row, 3) - 0.5) * 52 * m.Spread;
+        double r = m.Body.R + (m.Other.R - m.Body.R) * mix, g = m.Body.G + (m.Other.G - m.Body.G) * mix, b = m.Body.B + (m.Other.B - m.Body.B) * mix;
+        double light = own + grit * 14 + Value(seed + 5 + stone + row * 3, x, y, 4) * 14 + Value(seed + 6, x, y, 2) * 10 + Fbm(seed + 7, x, y, 16) * 8;
+        if (iy == 0) light += 15; else if (iy == high - 1) light -= 17;
+        if (ix == 0) light += 7; else if (ix == wide - 1) light -= 9;
+        if (Hashing.Unit(seed, px / 2, py, 6) < 0.05 * (1 + m.Wear)) light -= 20; // Poren und Kerben
+        double k = 1 + light / 130; // im Verhältnis, damit dunkle Steine nicht grau werden
+        return Rgb(r * k, g * k, b * k);
+    }
+
+    // ---------------- Holz ----------------
+
+    /// <summary>Holz, das eine Weile gestanden hat: brauner und dunkler als frisch gesägt, die Holzart bleibt erkennbar.</summary>
+    private static (int R, int G, int B) Seasoned((int R, int G, int B) c)
+    {
+        double grey = c.R * 0.299 + c.G * 0.587 + c.B * 0.114;
+        return ((int)((c.R + (grey - c.R) * 0.14) * 0.96), (int)((c.G + (grey - c.G) * 0.14) * 0.94), (int)((c.B + (grey - c.B) * 0.14) * 0.92));
+    }
+
+    /// <summary>
+    /// Bretter nebeneinander: <paramref name="along"/> läuft mit der Faser, <paramref name="across"/> über die Bretter, jedes <paramref name="board"/> Bildpunkte
+    /// breit. Lange Fasern, Äste, Risse, zwischen den Brettern eine dunkle Fuge mit heller Kante darunter; <paramref name="ends"/> zeichnet versetzte Stöße mit Nägeln.
+    /// </summary>
+    private static Texel Board(int seed, int along, int across, (int R, int G, int B) c, int board, bool ends = true)
+    {
+        int plank = across / board, iy = across % board;
+        double x = along + 0.5, y = across + 0.5;
+        double kx = Hashing.Unit(seed, plank, 7, 1) * 32, ky = plank * board + board * (0.35 + 0.3 * Hashing.Unit(seed, plank, 7, 2)), dx = x - kx;
+        dx -= 32 * System.Math.Round(dx / 32);
+        bool knotty = Hashing.Unit(seed, plank, 7, 3) < 0.35;
+        double dy = y - ky, knot = knotty ? System.Math.Sqrt(dx * dx * 0.5 + dy * dy * 1.8) : 99;
+        double line = y + Value(seed + 1, x, y, 16) * 0.9 + (knotty ? dy / (1 + knot * knot * 0.35) * 1.3 : 0);
+        int fibre = Wrap((int)System.Math.Floor(line * 1.6), 52);
+        double run = Hashing.Unit(seed, Wrap(along + (int)(Hashing.Unit(seed, fibre, plank, 8) * 32), 32) / 11, fibre + plank * 60, 9) - 0.5; // Fasern reißen ab
+        double light = (Hashing.Unit(seed, plank, 0, 3) - 0.5) * 30 + (Hashing.Unit(seed, fibre, plank, 4) - 0.5) * 36 + run * 34 + Value(seed + 2, x, y, 8) * 8
+            + (Hashing.Unit(seed, along / 2, across, 5) - 0.5) * 16;
+        if (Hashing.Unit(seed, along / 6, fibre + plank * 60, 6) < 0.025) light -= 20; // Riss
+        if (knot < 1.4) light -= 30; else if (knot < 2.3) light -= 13;
+        if (iy == board - 1) light -= 46 + grain(along); // Fuge
+        else if (iy == board - 2) light -= 9;
+        else if (iy == 0) light += 11;
+        if (ends)
+        {
+            int joint = Wrap(along - (int)(Hashing.Unit(seed, plank, 0, 8) * 32), 32);
+            if (joint == 0 && iy < board - 1) light -= 38;
+            else if (joint == 1) light += 6;
+            if (joint is 2 or 30 && (iy == 1 || iy == board - 3)) light -= 24; // Nägel
+        }
+        double k = System.Math.Max(0.2, 1 + light / 125);
+        return Rgb(c.R * k, c.G * k, c.B * (k * 0.85 + 0.15 * System.Math.Min(k, 1)));
+
+        double grain(int at) => (Hashing.Unit(seed, at, plank, 10) - 0.5) * 16;
+    }
+}

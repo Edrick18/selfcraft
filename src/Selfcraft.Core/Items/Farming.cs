@@ -1,0 +1,336 @@
+using Selfcraft.Core.Entities;
+using Selfcraft.Core.Math;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Core.Items;
+
+/// <summary>
+/// Eine Feldfrucht wie in Vintage Story (blocktypes/plant/crop): <paramref name="Main"/> ist der Nährstoff, von dem sie zehrt,
+/// <paramref name="Consumption"/> wie viel sie davon über das ganze Wachsen verbraucht, <paramref name="GrowthMonths"/> wie lange
+/// sie bei bestem Wetter braucht. Unter <paramref name="ColdDamageBelow"/> und über <paramref name="HeatDamageAbove"/> nimmt sie
+/// Schaden; das mindert die Ernte (<paramref name="StuntMul"/>, reif im Frost <paramref name="ColdRipeMul"/>) oder lässt sie absterben.
+/// <paramref name="StageCount"/> Wachstumsstufen als Blöcke (die älteren Arten vier, vorläufig; Vintage Story: Dinkel und Flachs 9, Möhren 7;
+/// seit Vintage-Treue 8, Teil 3 die neuen Arten mit ihrer Zahl aus dem Wiki). Reif gibt sie <paramref name="Produce"/>
+/// (Mittel ± Streuung), eine Stufe davor bei Wurzel- und Zwiebelgemüse schon etwas (<paramref name="AlmostAvg"/>). Ab Stufe
+/// <paramref name="SeedsFrom"/> (0 = nur kurz vor reif) gibt sie unreif fast sicher einen Samen (Vintage Story: Ananas ab Stufe 11).
+/// </summary>
+public sealed record CropDef(string Name, ushort Seed, ushort FirstStage, Nutrient Main, double Consumption, double GrowthMonths,
+    double ColdDamageBelow = -5, double HeatDamageAbove = 40, double StuntMul = 0.5, double ColdRipeMul = 0.5,
+    ushort Produce = 0, double RipeAvg = 0, double RipeVar = 0, double AlmostAvg = 0, double AlmostVar = 0,
+    int StageCount = 4, int SeedsFrom = 0)
+{
+    public int Stages => StageCount;
+    public ushort RipeStage => (ushort)(FirstStage + Stages - 1);
+    public bool IsStage(ushort id) => id >= FirstStage && id <= RipeStage;
+
+    /// <summary>Verbrauch des Hauptnährstoffs je Stufe.</summary>
+    public double ConsumptionPerStage => Consumption / (Stages - 1);
+
+    /// <summary>Spielstunden je Stufe bei bestem Wetter: 24 × Monate × Tage je Monat / (Stufen − 1).</summary>
+    public double StageHours(int daysPerMonth) => 24 * GrowthMonths * daysPerMonth / (Stages - 1);
+}
+
+/// <summary>Ackerbau, Tierhaltung und Haltbarkeit von Essen.</summary>
+public static class Farming
+{
+    // Vintage Story 1.22: Dinkel (N 35, 1,78 Monate), Flachs (K 44,4, 1,78 Monate), Möhren (K 34,3, 1,03 Monate, Kälte ab −10, Hitze ab 32)
+    public static readonly CropDef Wheat = new("Dinkel", ItemIds.WheatSeeds, BlockIds.Wheat0, Nutrient.Nitrogen, 35, 1.78);
+    public static readonly CropDef Carrot = new("Möhren", ItemIds.CarrotSeeds, BlockIds.Carrot0, Nutrient.Potassium, 34.3, 1.03,
+        ColdDamageBelow: -10, HeatDamageAbove: 32, StuntMul: 0.75, Produce: ItemIds.Carrot, RipeAvg: 11, RipeVar: 2, AlmostAvg: 3, AlmostVar: 1);
+    public static readonly CropDef Flax = new("Flachs", ItemIds.FlaxSeeds, BlockIds.Flax0, Nutrient.Potassium, 44.4, 1.78);
+
+    // Vintage-Treue 6, Teil 4 (Vintage Story, Wiki 1.18): Zwiebel (P 35, 1,85 Monate, −1 bis 40 °C, 10 bis 14 Stück),
+    // Rübe (N 30, 1 Monat, −5 bis 27 °C, 6 bis 8), Roggen (N 35, 1,8 Monate, −12 bis 27 °C, 4 bis 7 Körner)
+    public static readonly CropDef Onion = new("Zwiebeln", ItemIds.OnionSeeds, BlockIds.Onion0, Nutrient.Phosphorus, 35, 1.85,
+        ColdDamageBelow: -1, HeatDamageAbove: 40, Produce: ItemIds.Onion, RipeAvg: 12, RipeVar: 2, AlmostAvg: 3, AlmostVar: 1);
+    public static readonly CropDef Turnip = new("Rüben", ItemIds.TurnipSeeds, BlockIds.Turnip0, Nutrient.Nitrogen, 30, 1.0,
+        ColdDamageBelow: -5, HeatDamageAbove: 27, Produce: ItemIds.Turnip, RipeAvg: 7, RipeVar: 1, AlmostAvg: 3, AlmostVar: 1);
+    public static readonly CropDef Rye = new("Roggen", ItemIds.RyeSeeds, BlockIds.Rye0, Nutrient.Nitrogen, 35, 1.8,
+        ColdDamageBelow: -12, HeatDamageAbove: 27, Produce: ItemIds.Rye, RipeAvg: 5.5, RipeVar: 1.5);
+
+    // Vintage-Treue 7, Teil 1 (Vintage Story, Wiki Farming 1.20.7 und die Seiten der Früchte): Kohl (N 40, 1,5 Monate, −5 bis 35 °C,
+    // 2 Köpfe, kurz vor reif zu 85 % einer), Pastinake (P 20, 2 Monate, −10 bis 32 °C, 10 bis 14, kurz vor reif 3 bis 5, Kälte 75 %),
+    // Sojabohne (K 35, 1,25 Monate, −5 bis 40 °C, 5 bis 7, kurz vor reif 1 bis 3), Erdnuss (P 45, 2,5 Monate, 10 bis 42 °C, 8 bis 12,
+    // kurz vor reif 3 bis 5), Amaranth (N 15, 2 Monate, 6 bis 42 °C, 2,5 bis 3,5), Sonnenblume (N 40, 1,85 Monate, −5 bis 40 °C, 5,5 bis 7,5)
+    public static readonly CropDef Cabbage = new("Kohl", ItemIds.CabbageSeeds, BlockIds.Cabbage0, Nutrient.Nitrogen, 40, 1.5,
+        ColdDamageBelow: -5, HeatDamageAbove: 35, Produce: ItemIds.Cabbage, RipeAvg: 2, RipeVar: 0, AlmostAvg: 0.85, AlmostVar: 0);
+    public static readonly CropDef Parsnip = new("Pastinaken", ItemIds.ParsnipSeeds, BlockIds.Parsnip0, Nutrient.Phosphorus, 20, 2.0,
+        ColdDamageBelow: -10, HeatDamageAbove: 32, StuntMul: 0.75, Produce: ItemIds.Parsnip, RipeAvg: 12, RipeVar: 2, AlmostAvg: 4, AlmostVar: 1);
+    public static readonly CropDef Soybean = new("Sojabohnen", ItemIds.SoybeanSeeds, BlockIds.Soybean0, Nutrient.Potassium, 35, 1.25,
+        ColdDamageBelow: -5, HeatDamageAbove: 40, Produce: ItemIds.Soybean, RipeAvg: 6, RipeVar: 1, AlmostAvg: 2, AlmostVar: 1);
+    public static readonly CropDef Peanut = new("Erdnüsse", ItemIds.PeanutSeeds, BlockIds.Peanut0, Nutrient.Phosphorus, 45, 2.5,
+        ColdDamageBelow: 10, HeatDamageAbove: 42, Produce: ItemIds.Peanut, RipeAvg: 10, RipeVar: 2, AlmostAvg: 4, AlmostVar: 1);
+    public static readonly CropDef Amaranth = new("Amaranth", ItemIds.AmaranthSeeds, BlockIds.Amaranth0, Nutrient.Nitrogen, 15, 2.0,
+        ColdDamageBelow: 6, HeatDamageAbove: 42, Produce: ItemIds.Amaranth, RipeAvg: 3, RipeVar: 0.5);
+    public static readonly CropDef Sunflower = new("Sonnenblumen", ItemIds.SunflowerSeeds, BlockIds.Sunflower0, Nutrient.Nitrogen, 40, 1.85,
+        ColdDamageBelow: -5, HeatDamageAbove: 40, Produce: ItemIds.Sunflower, RipeAvg: 6.5, RipeVar: 1);
+
+    // Vintage-Treue 8, Teil 3 (Wiki „Farming“ 1.20.7, Tabelle der Feldfrüchte: Stufen, Monate, Nährstoff, Kälte und Hitze, Ertrag;
+    // Erträge der Stufe vor reif aus den Spieldaten 1.22): Reis (K 50, 10 Stufen, 2,25 Monate, 8 bis 46 °C, 5,5 bis 7,5),
+    // Maniok (K 25, 9, 5 Monate, 4 bis 44 °C, 14 bis 18, Stufe 8: 5 ± 0,8), Ananas (N 15, 16, 6 Monate, 6 bis 48 °C, eine),
+    // Kürbis (P 30, 8, 1,7 Monate, −5 bis 40 °C, Früchte an Ranken), Fenchel (N 35) und Süßholz (P 35) je 9 Stufen, 2,67 Monate,
+    // −8 bis 35 °C, 9 bis 13, Stufe 8: 3 ± 1
+    public static readonly CropDef Rice = new("Reis", ItemIds.RiceSeeds, BlockIds.Rice0, Nutrient.Potassium, 50, 2.25,
+        ColdDamageBelow: 8, HeatDamageAbove: 46, Produce: ItemIds.Rice, RipeAvg: 6.5, RipeVar: 1, StageCount: 10);
+    public static readonly CropDef Cassava = new("Maniok", ItemIds.CassavaSeeds, BlockIds.Cassava0, Nutrient.Potassium, 25, 5.0,
+        ColdDamageBelow: 4, HeatDamageAbove: 44, Produce: ItemIds.CassavaRaw, RipeAvg: 16, RipeVar: 2, AlmostAvg: 5, AlmostVar: 0.8, StageCount: 9);
+    public static readonly CropDef Pineapple = new("Ananas", ItemIds.PineappleSeeds, BlockIds.Pineapple0, Nutrient.Nitrogen, 15, 6.0,
+        ColdDamageBelow: 6, HeatDamageAbove: 48, Produce: ItemIds.Pineapple, RipeAvg: 1, RipeVar: 0, StageCount: 16, SeedsFrom: 11);
+    public static readonly CropDef Pumpkin = new("Kürbis", ItemIds.PumpkinSeeds, BlockIds.Pumpkin0, Nutrient.Phosphorus, 30, 1.7,
+        ColdDamageBelow: -5, HeatDamageAbove: 40, StageCount: 8);
+    public static readonly CropDef Fennel = new("Fenchel", ItemIds.FennelSeeds, BlockIds.Fennel0, Nutrient.Nitrogen, 35, 2.67,
+        ColdDamageBelow: -8, HeatDamageAbove: 35, StuntMul: 0.75, Produce: ItemIds.Fennel, RipeAvg: 11, RipeVar: 2, AlmostAvg: 3, AlmostVar: 1, StageCount: 9);
+    public static readonly CropDef Licorice = new("Süßholz", ItemIds.LicoriceSeeds, BlockIds.Licorice0, Nutrient.Phosphorus, 35, 2.67,
+        ColdDamageBelow: -8, HeatDamageAbove: 35, StuntMul: 0.75, Produce: ItemIds.Licorice, RipeAvg: 11, RipeVar: 2, AlmostAvg: 3, AlmostVar: 1, StageCount: 9);
+
+    public static IReadOnlyList<CropDef> Crops { get; } =
+        [Wheat, Carrot, Flax, Onion, Turnip, Rye, Cabbage, Parsnip, Soybean, Peanut, Amaranth, Sunflower, Rice, Cassava, Pineapple, Pumpkin, Fennel, Licorice];
+
+    // ---------------- Acker (Vintage Story BEFarmland) ----------------
+
+    /// <summary>Der Acker rechnet in Schritten von so vielen Spielstunden (Vintage Story: 3 bis 4).</summary>
+    public const double StepHours = 3.5;
+
+    /// <summary>Hat eine Pflanze so viele Spielstunden Kälte- oder Hitzeschaden gesammelt, stirbt sie ab.</summary>
+    public const double DeadAfterDamageHours = 48;
+
+    /// <summary>Wasser zählt bis zu so vielen Blöcken Abstand (auf gleicher Höhe, auch schräg).</summary>
+    public const int WaterReach = 3;
+
+    /// <summary>Feuchte verdunstet um 1/96 je Spielstunde: Der Boden hält das Wasser vier Tage.</summary>
+    public const double DryPerHour = 1.0 / 96;
+
+    /// <summary>Unter dieser Feuchte wächst nichts („zu trocken“).</summary>
+    public const double MinMoisture = 0.1;
+
+    /// <summary>Leerer Acker: Chance je Schritt, dass Unkraut (hohes Gras) wächst.</summary>
+    public const double WeedChance = 0.006;
+
+    /// <summary>Wilde Pflanzen (nicht auf dem Acker): Wachstumschance je Zufallstakt, und was von der Ernte außer Samen bleibt.</summary>
+    public const double WildGrowthChance = 0.05, WildYield = 0.25;
+
+    /// <summary>
+    /// Abstand zum nächsten Wasser auf gleicher Höhe (1 bis <see cref="WaterReach"/>, Schachbrett-Abstand), 0 ohne Wasser.
+    /// Ein Rieselrohr mit Wasser in <see cref="IrrigatorRadius"/> zählt wie Wasser direkt daneben, eine Holzrinne (<see cref="Draft.FlumeRadius"/>) auch.
+    /// </summary>
+    public static int WaterDistance(IBlockAccess world, BlockPos farmland)
+    {
+        int best = 0;
+        for (int dz = -WaterReach; dz <= WaterReach; dz++)
+        for (int dx = -WaterReach; dx <= WaterReach; dx++)
+        {
+            int d = System.Math.Max(System.Math.Abs(dx), System.Math.Abs(dz));
+            if (d == 0 || best != 0 && d >= best) continue;
+            if (BlockRegistry.IsLiquid(world.GetBlock(farmland.X + dx, farmland.Y, farmland.Z + dz))) best = d;
+        }
+        if (best == 1) return 1;
+        int r = IrrigatorRadius;
+        for (int dy = 0; dy <= 1; dy++)
+        for (int dz = -r; dz <= r; dz++)
+        for (int dx = -r; dx <= r; dx++)
+            if (world.GetBlock(farmland.X + dx, farmland.Y + dy, farmland.Z + dz) == BlockIds.IrrigatorWet) return 1;
+        return Draft.FlumeWaters(world, farmland) ? 1 : best;
+    }
+
+    /// <summary>Feuchte, die Wasser in diesem Abstand mindestens hält: 1 − Abstand / 4 (0,75, 0,5, 0,25).</summary>
+    public static double MoistureFromWater(int distance) => distance <= 0 ? 0 : 1 - distance / 4.0;
+
+    /// <summary>Hält Wasser in der Nähe den Acker feucht genug zum Wachsen?</summary>
+    public static bool IsHydrated(IBlockAccess world, BlockPos farmland) => WaterDistance(world, farmland) > 0;
+
+    /// <summary>So weit (in Blöcken, auch schräg) bewässert ein Rieselrohr mit Wasser den Acker.</summary>
+    public const int IrrigatorRadius = 3;
+
+    /// <summary>Wachstum nach Feuchte: max(0,01; Feuchte × 100 / 70 − 0,143)^0,35 (bei voller Feuchte etwa 1,09).</summary>
+    public static double MoistureFactor(double moisture) =>
+        System.Math.Pow(System.Math.Max(0.01, moisture * 100 / 70 - 0.143), 0.35);
+
+    /// <summary>Wachstum nach dem Hauptnährstoff: über 75 → 1,1, über 50 → 1, über 35 → 0,9, über 20 → 0,6, über 5 → 0,3, sonst 0,1. Über 100 kommt nur Pflanzerde: bei 150 → 1,3, bei 200 → 1,5.</summary>
+    public static double NutrientFactor(double level) => level > Nutrients.Max ? 1.1 + (System.Math.Min(level, Nutrients.MadeMax) - Nutrients.Max) * RichFactor :
+        level > 75 ? 1.1 : level > 50 ? 1.0 : level > 35 ? 0.9 : level > 20 ? 0.6 : level > 5 ? 0.3 : 0.1;
+
+    /// <summary>So viel schneller wächst es je Punkt über 100 (Pflanzerde).</summary>
+    public const double RichFactor = 0.004;
+
+    /// <summary>Chance je Schritt, dass die Pflanze weiterkommt: 1 + (T − 10) × 0,1; ab 10 °C immer, bei 0 °C und darunter nie.</summary>
+    public static double TemperatureChance(double temperature) => System.Math.Clamp(1 + (temperature - 10) * 0.1, 0, 1);
+
+    /// <summary>Wächst die Pflanze bei dieser Temperatur überhaupt (über 0 °C)?</summary>
+    public static bool CanGrow(CropDef crop, double temperature) => temperature > 0;
+
+    /// <summary>Nimmt die Pflanze bei dieser Temperatur Kälte- oder Hitzeschaden?</summary>
+    public static bool Damaging(CropDef crop, double temperature) => temperature < crop.ColdDamageBelow || temperature > crop.HeatDamageAbove;
+
+    /// <summary>Welche Feldfrucht ein Block ist (irgendeine Stufe), oder null.</summary>
+    public static CropDef? CropOf(ushort blockId) => Crops.FirstOrDefault(c => c.IsStage(blockId));
+
+    /// <summary>Was aus diesem Gegenstand gesät wird (auf Ackerboden), oder null.</summary>
+    public static CropDef? PlantedBy(ushort itemId) => Crops.FirstOrDefault(c => c.Seed == itemId);
+
+
+    /// <summary>Was ein Tier frisst (aus dem Trog oder vom Boden). Hühner: Körner (Vintage Story: Getreide).</summary>
+    public static bool IsFeedFor(EntityKind kind, ushort itemId) =>
+        kind == EntityKind.Chicken && itemId is ItemIds.Wheat or ItemIds.FlaxGrain or ItemIds.Rye or ItemIds.Amaranth or ItemIds.Sunflower or ItemIds.Rice;
+
+    // ---------------- Haltbarkeit ----------------
+
+    /// <summary>
+    /// Haltbarkeit wie in Vintage Story: so viele Spielstunden frisch, danach so viele Stunden am Verderben, dann wird es zu
+    /// Verdorbenem (je Stück <c>Rot</c> Teile). Hier zählt die Summe als Haltbarkeit; das Nachlassen beim Verderben fehlt (vorläufig).
+    /// </summary>
+    public static (double FreshHours, double TransitionHours, double Rot) Perish(ushort id) => id switch
+    {
+        ItemIds.RawMeat or ItemIds.RawPoultry => (36, 24, 1),
+        ItemIds.CookedMeat => (120, 12, 1),
+        ItemIds.CookedPoultry => (120, 36, 1),
+        ItemIds.RawFillet => (24, 12, 1), // roher Fisch verdirbt schneller als Fleisch, ganz wie zerlegt (vorläufig)
+        ItemIds.FriedFillet => (96, 24, 1),
+        _ when World.Fishes.OfItem(id) is not null => Perish(ItemIds.RawFillet),
+        _ when WaterlifeItems.Perish(id) is { } kept => kept,
+        ItemIds.Berries => (48, 12, 0.25),
+        ItemIds.Grapes => (48, 12, 0.25), // wie Beeren (vorläufig)
+        ItemIds.SoakedGrain => (72, 24, 0.25), // Keimkorn will bald gedarrt werden (vorläufig)
+        ItemIds.Malt => (2160, 224, 0.25), // hält wie Korn
+        ItemIds.CupGrapeJuice or ItemIds.CupBerryJuice or ItemIds.CupPineappleJuice => (48, 24, 0), // Saft im Becher hält drei Tage (vorläufig)
+        ItemIds.Carrot => (504, 96, 0.5),
+        ItemIds.Onion or ItemIds.Turnip => (504, 96, 0.5), // wie Möhren (vorläufig)
+        ItemIds.Wheat or ItemIds.FlaxGrain or ItemIds.Rye or ItemIds.Amaranth or ItemIds.Sunflower or ItemIds.Rice => (2160, 224, 0.25),
+        // Vintage-Treue 8, Teil 3 (Spieldaten 1.22): roher Maniok 28 + 5 Tage, geschält 10 + 2, ganze Ananas 6,5 + 2 (2 Verdorbenes),
+        // Scheibe 2 Tage + 12 h, ganzer Kürbis 18 + 6 (2 Verdorbenes), Stück 9 + 3, Fenchel 21 + 4, Süßholz 28 + 5
+        ItemIds.CassavaRaw => (672, 120, 0.5),
+        ItemIds.Cassava => (240, 48, 1),
+        ItemIds.Pineapple => (156, 48, 2),
+        ItemIds.PineappleSlice => (48, 12, 0.25),
+        ItemIds.Pumpkin => (432, 144, 2),
+        ItemIds.PumpkinSlice => (216, 72, 0.55),
+        ItemIds.Fennel => (504, 96, 0.5),
+        ItemIds.Licorice => (672, 120, 0.25),
+        // Vintage-Treue 7, Teil 1 (Wiki): Kohl und Pastinake 21 Tage + 4 Tage, Sojabohne und Erdnuss rund 3,4 Jahre + 37 bzw. 39 Tage
+        ItemIds.Cabbage or ItemIds.Parsnip => (504, 96, 0.5),
+        ItemIds.Soybean => (29784, 888, 0.31),
+        ItemIds.Peanut => (29784, 936, 0.34),
+        ItemIds.Egg or ItemIds.FertileEgg => (120, 24, 0.5),
+        ItemIds.Bread => (192, 36, 1),
+        ItemIds.Loaf => (240, 48, 1), // Koch-Plan, Schritt 2 (vorläufig): ein Laib hält länger als seine Scheiben
+        ItemIds.BreadSlice => (96, 24, 1),
+        ItemIds.Sandwich or ItemIds.OpenBread => (48, 24, 1), // Schritt 3 (vorläufig): belegt hält Brot kürzer
+        ItemIds.RawPie or ItemIds.RawCake => (24, 12, 1),     // Schritt 4 (vorläufig): roh bald backen
+        ItemIds.Pie or ItemIds.Cake => (144, 48, 1),          // gebacken hält er am längsten ganz,
+        ItemIds.PieSlice or ItemIds.CakeSlice => (72, 24, 1), // angeschnitten kürzer
+        ItemIds.Quark => (96, 24, 0.5), // Koch-Plan, Schritt 1 (vorläufig)
+        ItemIds.Cheese => (1440, 192, 0.5),
+        ItemIds.Tallow => (72, 48, 0.55),
+        // Heilmittel (vorläufig, von Claude gesetzt): Was pflanzlich oder feucht ist, verdirbt; Verbände (Leinen, Honig, Wachs, Blech) und alles auf
+        // Branntwein (Tinktur, Heiltrank, auch ihre Flüssigkeiten im Fass und im Eimer) halten sich. Wo ein Gefäß dazugehört (Becher, Schüssel,
+        // Topf), bleibt es beim Verderben zurück (siehe LeftWhenSpoiled), darum dort 0 Verdorbenes.
+        ItemIds.HerbYarrow or ItemIds.HerbLavender => (168, 48, 0.5), // frisch gepflückt: 7 Tage frisch, 2 am Verderben
+        ItemIds.Poultice => (48, 24, 1),                              // ein feuchtes Bündel: 3 Tage
+        ItemIds.HerbTea => (48, 24, 0),                               // Tee im Becher wie Saft: 3 Tage, der Becher bleibt
+        ItemIds.WoundSalve => (576, 144, 0),                          // Talgbasis mit Wachs: 30 Tage, die Schüssel bleibt
+        ItemIds.CoolPad => (24, 12, 0.5),                             // Kräutergel, nur gekühlt haltbar: draußen anderthalb Tage
+        // ohne Vorbild in Vintage Story (vorläufig)
+        ItemIds.RoastedGrain => (720, 0, 0.25),
+        ItemIds.CookedEgg => (96, 0, 0.5),
+        ItemIds.Dough => (72, 0, 1),
+        _ when World.Larder.Keeps(id) is { } kept => kept, // Gepökeltes und Geräuchertes
+        _ when IceCream.IsMix(id) => (24, 12, 0), // rohe Milch mit Obst; gefroren verdirbt nichts, das Eis schmilzt nur
+        _ when Wrapping.Is(id) => (24, 0, 1), // nur dass es verdirbt; wie lange, sagt der Inhalt (ShelfLifeDays des Stapels)
+        _ when Cooking.IsMeal(id) => (Cooking.ShelfLifeDays(Cooking.MealOf(id)) * 24 * (Cooking.IsSealed(id) ? Cooking.SealedKeeps : 1), 0, 1),
+        _ => (0, 0, 0),
+    };
+
+    /// <summary>Wie viele Spieltage ein Essen hält (frisch und am Verderben), 0 = verdirbt nicht.</summary>
+    public static double ShelfLifeDays(ushort id)
+    {
+        var (fresh, transition, _) = Perish(id);
+        return (fresh + transition) / 24;
+    }
+
+    /// <summary>Dasselbe für diesen Stapel: Im Wachstuch zählt, was darin ist.</summary>
+    public static double ShelfLifeDays(ItemStack s) => ShelfLifeDays(Wrapping.Is(s.Id) ? Wrapping.Inside(s).Id : s.Id);
+
+    public static bool IsPerishable(ushort id) => ShelfLifeDays(id) > 0;
+
+    /// <summary>
+    /// Legen sich Stapel mit verschiedenem Stand (<see cref="ItemStack.Data"/>) zusammen und mitteln ihn? Essen seine Frische, Eis und Schnee, wie weit sie
+    /// geschmolzen sind (<see cref="Melting"/>).
+    /// </summary>
+    public static bool Blends(ushort id) => Melting.Is(id) || IsPerishable(id);
+
+    /// <summary>
+    /// Was von einem Stück bleibt, wenn es verdirbt, statt Verdorbenem: bei Mahlzeiten Kochtopf, Steintopf oder Schüssel, bei Saft der Becher, bei einem
+    /// Heilmittel sein Hinterlassenes (<see cref="HealInfo.Leftover"/>: Becher beim Tee, Schüssel bei der Salbe). 0 = es wird zu Verdorbenem.
+    /// </summary>
+    public static ushort LeftWhenSpoiled(ushort id) =>
+        Cooking.IsPotMeal(id) ? ItemIds.CookingPot
+        : Cooking.IsCrockMeal(id) ? ItemIds.Crock
+        : Cooking.IsBowlMeal(id) || IceCream.Is(id) ? ItemIds.Bowl
+        : Drinks.ByCup(id) is not null ? ItemIds.Cup
+        : Healing.Of(id)?.Leftover ?? (ushort)0;
+
+    /// <summary>Was aus einem Stapel wird, dessen Frist um ist: das Hinterlassene (<see cref="LeftWhenSpoiled"/>), sonst Verdorbenes (<see cref="RotCount"/>).</summary>
+    public static ItemStack Spoiled(ItemStack s) =>
+        Wrapping.Is(s.Id) ? Wrapping.Spoiled(s) :
+        LeftWhenSpoiled(s.Id) is var left and not 0 ? new ItemStack(left, Cooking.HoldsServings(s.Id) ? 1 : s.Count) : new ItemStack(ItemIds.Rot, RotCount(s.Id, s.Count));
+
+    /// <summary>
+    /// Hat der Stapel schon seinen Verfallszeitpunkt? Bei Kochtopf und Steintopf mit Mahlzeit stecken in den drei unteren Bits die Portionen
+    /// (<see cref="Cooking.PackPot"/>); steht darüber nichts, ist er noch nicht gestempelt (so auch ein Topf mit Tee aus einem alten Spielstand).
+    /// </summary>
+    public static bool IsStamped(ItemStack s) => (Cooking.HoldsServings(s.Id) ? s.Data & ~7 : s.Data) != 0;
+
+    /// <summary>Wie viel Verdorbenes aus so vielen Stück wird (mindestens eins).</summary>
+    public static int RotCount(ushort id, int count) => System.Math.Max(1, (int)System.Math.Round(count * Perish(id).Rot));
+
+    /// <summary>
+    /// Verderben nach Temperatur in Behältern (Vintage Story GetPerishRate): max(0,1; min(2,4; 3^(T/19 − 1,2) − 0,1)).
+    /// Bei 0 °C 0,17, bei 20 °C 0,75, bei 30 °C 1,42.
+    /// </summary>
+    public static double PerishRate(double temperature) =>
+        System.Math.Max(0.1, System.Math.Min(2.4, System.Math.Pow(3, temperature / 19 - 1.2) - 0.1));
+
+    /// <summary>Im Vorratsgefäß verdirbt Gemüse mit 0,75, Getreide mit 0,5 der Geschwindigkeit, alles andere wie sonst (Vintage Story).</summary>
+    public static double VesselFactor(ushort id) => ItemRegistry.Get(id).Food?.Group switch
+    {
+        FoodGroup.Vegetable => 0.75,
+        FoodGroup.Grain => 0.5,
+        _ => 1,
+    };
+
+    /// <summary>
+    /// Kühlschrank mit Strom: immer diese Temperatur, egal wo er steht. Weil er dicht schließt und trocken ist, verdirbt darin dazu alles
+    /// nur mit diesem Anteil dessen, was die Temperatur ergäbe: zusammen gut viermal so lange frisch wie im Keller (vorläufig).
+    /// </summary>
+    public const double FridgeTemperature = 4, FridgeFactor = 0.25;
+
+    /// <summary>So schnell verdirbt Essen im laufenden Kühlschrank (1 = im Rucksack).</summary>
+    public static double FridgeRate => PerishRate(FridgeTemperature) * FridgeFactor;
+
+    /// <summary>Ein Keller zieht die Temperatur gegen diesen Wert, wärmer als draußen wird es darin nie.</summary>
+    public const double CellarTemperature = 5;
+
+    public const double MinutesPerDay = 24 * 60;
+
+    /// <summary>
+    /// Bei verderblichem Essen ist <see cref="ItemStack.Data"/> der Zeitpunkt (Spielminuten seit Weltbeginn), ab dem es verdorben ist;
+    /// 0 = noch nicht gestempelt (gerade entstanden). Text für die Anzeige, etwa „frisch, noch 2 Tage“.
+    /// </summary>
+    public static string FreshnessText(ItemStack s, double nowMinutes)
+    {
+        if (!IsPerishable(s.Id)) return "";
+        if (!IsStamped(s)) return "frisch";
+        double daysLeft = (s.Data - nowMinutes) / MinutesPerDay;
+        if (daysLeft <= 0.5) return "bald verdorben";
+        return daysLeft >= 1.5 ? $"noch {daysLeft:0} Tage frisch" : "noch 1 Tag frisch";
+    }
+
+    /// <summary>Stand zweier zusammengelegter Stapel (<see cref="Blends"/>): Verfallszeit oder Schmelzen nach Stückzahl gemittelt.</summary>
+    public static int MergedData(ItemStack a, ItemStack b)
+    {
+        if (a.Data == b.Data || !Blends(a.Id)) return a.Data;
+        if (Melting.Is(a.Id)) return Melting.Merged(a, b);
+        if (a.Data == 0) return b.Data;
+        if (b.Data == 0) return a.Data;
+        return (int)System.Math.Round(((double)a.Data * a.Count + (double)b.Data * b.Count) / System.Math.Max(1, a.Count + b.Count));
+    }
+}

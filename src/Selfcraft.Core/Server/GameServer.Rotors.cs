@@ -1,0 +1,116 @@
+using Selfcraft.Core.Items;
+using Selfcraft.Core.Math;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Core.Server;
+
+/// <summary>
+/// Wasserräder und Windrotoren (Vintage-Treue 4): Segelsätze ansetzen, das große Wasserrad in Stufen ausbauen, Segel brechen, wenn
+/// etwas im Weg ist, und was beim Abbauen zurückkommt. Die Kraft selbst rechnet <see cref="Rotors.Power"/>.
+/// </summary>
+public sealed partial class GameServer
+{
+    /// <summary>Rechtsklick auf ein Rad oder einen Rotor mit Segeln oder Brettern. Wahr, wenn der Klick damit erledigt ist.</summary>
+    private bool UseRotor(PlayerSession s, BlockPos pos, ushort id)
+    {
+        var st = Rotors.State(id);
+        if (st.Kind == RotorKind.None) return false;
+        var held = s.Inventory.SelectedStack;
+        if (st.IsWind)
+        {
+            if (held.Id is not (ItemIds.Sail or ItemIds.LargeSail)) return false;
+            ushort sail = st.Kind == RotorKind.WindSmall ? ItemIds.Sail : ItemIds.LargeSail;
+            if (held.Id != sail)
+                return Reply(s, st.Kind == RotorKind.WindSmall ? "An den Holzrotor passen nur Segel, keine großen Segel." : "An den großen Rotor passen nur große Segel.");
+            if (st.Level >= Rotors.MaxLevel(st.Kind)) return Reply(s, "Mehr Segelsätze passen nicht an diesen Rotor.");
+            if (s.Inventory.CountOf(sail) < Rotors.SailsPerSet) return Reply(s, $"Ein Segelsatz braucht {Rotors.SailsPerSet} Segel.");
+            var next = st with { Level = st.Level + 1 };
+            if (Rotors.Obstruction(_world, pos, next) is { } block)
+                return Reply(s, $"Kein Platz für längere Segel: bei {block.X} {block.Y} {block.Z} ist etwas im Weg.");
+            Take(s, sail, Rotors.SailsPerSet);
+            SetRotor(pos, next);
+            return true;
+        }
+
+        // Wasserrad: mit Brettern zum großen Rad ausbauen (Vintage Story: in Stufen um das kleine Rad herum)
+        if (!Trees.IsPlanks(held.Id)) return false; // Bretter jeder Holzart (Vintage-Treue 8, Teil 1)
+        int stage = st.Kind == RotorKind.WaterSmall ? 1 : st.Level + 1;
+        if (stage > Rotors.LargeWheelStages) return Reply(s, "Das große Wasserrad ist fertig.");
+        int planks = Rotors.StagePlanks[stage - 1];
+        if (s.Inventory.CountOf(held.Id) < planks)
+            return Reply(s, $"Für {Rotors.StageNames[stage - 1]} (Stufe {stage} von {Rotors.LargeWheelStages}) braucht es {planks} Bretter.");
+        var large = new RotorState(RotorKind.WaterLarge, st.Axis, stage);
+        if (Rotors.Obstruction(_world, pos, large) is { } b)
+            return Reply(s, $"Das große Rad braucht 5 × 5 Platz: bei {b.X} {b.Y} {b.Z} ist etwas im Weg.");
+        Take(s, held.Id, planks);
+        SetRotor(pos, large);
+        return true;
+    }
+
+    private void Take(PlayerSession s, ushort id, int count)
+    {
+        for (int i = 0; i < count; i++) s.Inventory.TakeOneOf(id, out _);
+        SendInventory(s);
+    }
+
+    private void SetRotor(BlockPos pos, RotorState st)
+    {
+        ushort now = Rotors.Make(st);
+        _world.SetByPlayer(pos, now);
+        BroadcastBlock(pos, now);
+    }
+
+    /// <summary>Vintage Story: Trifft ein Segel auf einen festen Block, brechen alle Segel und fallen herunter.</summary>
+    private void CheckSails()
+    {
+        foreach (var p in _active.ToList())
+        {
+            var st = Rotors.State(_world.GetBlock(p));
+            if (!st.IsWind || st.Level == 0 || Rotors.Obstruction(_world, p, st) is null) continue;
+            SetRotor(p, st with { Level = 0 });
+            foreach (var drop in SailDrops(st)) DropFromBlock(p, drop);
+        }
+    }
+
+    private static IEnumerable<ItemStack> SailDrops(RotorState st)
+    {
+        if (!st.IsWind || st.Level == 0) yield break;
+        yield return new ItemStack(st.Kind == RotorKind.WindSmall ? ItemIds.Sail : ItemIds.LargeSail, st.Level * Rotors.SailsPerSet);
+    }
+
+    /// <summary>Was beim Abbauen außer dem Rad selbst zurückkommt: alle Segel; vom großen Wasserrad etwa 80 % der Bretter (Vintage Story).</summary>
+    private static IEnumerable<ItemStack> RotorExtraDrops(ushort id)
+    {
+        var st = Rotors.State(id);
+        foreach (var d in SailDrops(st)) yield return d;
+        if (st.Kind != RotorKind.WaterLarge) yield break;
+        int planks = Rotors.StagePlanks.Take(st.Level).Sum();
+        if (planks > 0) yield return new ItemStack(BlockIds.Planks, (int)System.Math.Round(planks * 0.8));
+    }
+
+    /// <summary>Anzeige im Fenster eines Rads oder Rotors.</summary>
+    private string RotorInfo(BlockPos p, ushort id)
+    {
+        var st = Rotors.State(id);
+        int own = Rotors.Power(_world, p, id);
+        string why;
+        if (st.IsWater)
+        {
+            if (st.Kind == RotorKind.WaterLarge && st.Level < Rotors.LargeWheelStages)
+                why = $"Im Bau: als Nächstes {Rotors.StageNames[st.Level]} mit {Rotors.StagePlanks[st.Level]} Brettern.";
+            else if (Rotors.Obstruction(_world, p, st) is { } b)
+                why = $"Steht still: bei {b.X} {b.Y} {b.Z} ist etwas im Weg.";
+            else if (own == 0)
+                why = "Steht still: keine Schaufel in fließendem Wasser.";
+            else
+                why = $"{Rotors.FlowingPaddles(_world, p, st)} Schaufelfelder in fließendem Wasser: gibt {own} Kraft.";
+        }
+        else if (st.Level == 0)
+            why = ""; // „ohne Segel“ sagt schon der Name
+        else if (!Rotors.OpenSky(_world, p))
+            why = "Steht still: kein freier Himmel.";
+        else
+            why = $"Gibt {own} Kraft{(Rotors.Turbulent(_world, p, st) ? " (halbiert durch einen anderen Rotor)" : "")}.";
+        return Rotors.Describe(st) + "." + (why.Length > 0 ? " " + why : "") + " · " + PowerText(p);
+    }
+}

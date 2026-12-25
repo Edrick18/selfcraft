@@ -1,0 +1,297 @@
+using MfMetal = Selfcraft.Core.Items.Metal;
+using Selfcraft.Core.Items;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Core.Meshing;
+
+/// <summary>
+/// Fell, Leder, Federn, Zweige und Holzscheite, Gras und Fasern, Garn und Leinen, Segel, Bambus, Knochen und Wachs als Körper (siehe
+/// <c>Models.FormsMaterial.cs</c>). Büschel (Gras, Fasern, Bambus) fächern ihre Halme um einen gemeinsamen Fuß, flache Dinge (Fell, Leder, Segel) stehen in der
+/// X-Y-Ebene und sind vorn und hinten verschieden gemalt.
+/// </summary>
+public static partial class Models
+{
+    private static (List<ModelBox>, float)? MfSoft(ushort id)
+    {
+        if (id == ItemIds.Hide) return (MfHide(), 11.5f);
+        if (id == ItemIds.Leather) return (MfLeather(), 10);
+        if (id == ItemIds.Feather) return (MfFeather(), 12);
+        if (id == ItemIds.Stick) return (MfStick(), 12);
+        if (id == ItemIds.Firewood) return (MfFirewood(), 10);
+        if (id == ItemIds.DryGrass) return (MfDryGrass(), 11);
+        if (id == ItemIds.PlantFiber) return (MfPlantFiber(), 10);
+        if (id == ItemIds.Cordage) return (MfCordage(), 8);
+        if (id == ItemIds.FlaxFibers) return (MfFlaxHank(), 12);
+        if (id == ItemIds.Linen) return (MfLinenRoll(HealingParts.Tile(HealingParts.Linen), HealingParts.Tile(HealingParts.LinenHem)), 10);
+        if (id == ItemIds.Sail) return (MfSail(large: false), 11);
+        if (id == ItemIds.LargeSail) return (MfSail(large: true), 12);
+        if (id == ItemIds.BambooStakes) return (MfBamboo(), 12);
+        if (id == ItemIds.Bone) return (MfBone(), 11);
+        if (id == ItemIds.Beeswax) return (MfWaxCake(), 9);
+        return null;
+    }
+
+    /// <summary>
+    /// Dreht alle Quader der Liste als Ganzes um die Z-Achse durch (<paramref name="px"/>, <paramref name="py"/>); auch Quader, die schon um Z gedreht sind (sie
+    /// behalten ihre Drehung, die beiden Drehungen werden zu einer um einen neuen Punkt).
+    /// </summary>
+    private static void MfTurnZ(List<ModelBox> list, float degrees, float px, float py)
+    {
+        float g = degrees * MathF.PI / 180, cg = MathF.Cos(g), sg = MathF.Sin(g);
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b.RotX != 0 || b.RotY != 0) throw new InvalidOperationException($"MfTurnZ: Quader {i} ist um X oder Y gedreht");
+            float theta = g + b.RotZ * MathF.PI / 180, ct = MathF.Cos(theta), st = MathF.Sin(theta);
+            // eine Drehung um (Ox, Oy) und dann eine um (px, py) ist eine Drehung um den Winkel theta um einen dritten Punkt c
+            float tx = px - (cg * px - sg * py) + ((cg * b.Ox - sg * b.Oy) - (ct * b.Ox - st * b.Oy));
+            float ty = py - (sg * px + cg * py) + ((sg * b.Ox + cg * b.Oy) - (st * b.Ox + ct * b.Oy));
+            float d = 2 - 2 * ct;
+            if (d < 1e-6f) { list[i] = b with { X0 = b.X0 + tx, X1 = b.X1 + tx, Y0 = b.Y0 + ty, Y1 = b.Y1 + ty, Ox = b.Ox + tx, Oy = b.Oy + ty, RotZ = 0 }; continue; }
+            float cx = ((1 - ct) * tx - st * ty) / d, cy = (st * tx + (1 - ct) * ty) / d;
+            list[i] = b with { RotZ = theta * 180 / MathF.PI, Ox = cx, Oy = cy };
+        }
+    }
+
+    // ---------------- Fell und Leder ----------------
+
+    /// <summary>
+    /// Rohfell: der Balg eines Tiers, flach ausgebreitet und von vorn gesehen, mit Rumpf, Kopf, vier abstehenden Läufen und dem Schwanz; vorn das braune Fell, hinten
+    /// die blassrosa Fleischseite. Jedes Stück ist ein dünner Doppelquader (Fell vorn, Fleisch hinten) und die Läufe stehen schief, wie ausgeschnitten.
+    /// </summary>
+    private static List<ModelBox> MfHide()
+    {
+        int fur = MfTile(MaterialFormParts.HideFur), flesh = MfTile(MaterialFormParts.HideFlesh);
+        var list = new List<ModelBox>();
+        void Part(float x0, float y0, float x1, float y1, float rot, float ox, float oy)
+        {
+            list.Add(MfR(x0, y0, 0, x1, y1, 1.0f, fur, 0, 0, rot, ox, oy, 0.5f, fur, fur));
+            list.Add(MfR(x0, y0, -0.9f, x1, y1, 0, flesh, 0, 0, rot, ox, oy, 0.5f, flesh, flesh));
+        }
+        Part(3.0f, 2.4f, 9.0f, 9.8f, 0, 0, 0);
+        Part(4.2f, 9.6f, 7.8f, 12.8f, 3, 6, 9.6f);
+        Part(0.4f, 6.2f, 3.4f, 9.8f, 16, 3.4f, 9.6f);
+        Part(8.6f, 6.2f, 11.6f, 9.8f, -16, 8.6f, 9.6f);
+        Part(0.8f, 0.2f, 3.8f, 3.6f, -14, 3.6f, 3.4f);
+        Part(8.2f, 0.2f, 11.2f, 3.6f, 14, 8.4f, 3.4f);
+        Part(5.4f, -1.8f, 6.6f, 2.6f, 0, 0, 0);
+        return list;
+    }
+
+    /// <summary>Leder: zwei aufeinander liegende, leicht gegeneinander verdrehte Häute, oben die Kante zu einer dicken Rolle umgeschlagen.</summary>
+    private static List<ModelBox> MfLeather()
+    {
+        int t = MfTile(MaterialFormParts.Leather);
+        var list = new List<ModelBox>
+        {
+            MfR(0, 0, 0, 9, 9, 0.9f, t, 0, 0, 4, 4.5f, 4.5f, 0.45f, t, t),
+            MfR(0.5f, 0.3f, 0.9f, 9.4f, 9.1f, 1.8f, t, 0, 0, -3, 5, 4.7f, 1.3f, t, t),
+        };
+        MfRoll(list, 0.3f, 9.3f, 8.9f, 2.5f, 1.2f, t, t);
+        return list;
+    }
+
+    // ---------------- Federn, Äste, Holz ----------------
+
+    /// <summary>Feder: ein heller Kiel und die Fahne aus sieben übereinander gestuften, hauchdünnen Lagen, links etwas breiter als rechts; schräg nach rechts oben.</summary>
+    private static List<ModelBox> MfFeather()
+    {
+        int vane = MfTile(MaterialFormParts.FeatherVane), shaft = MfTile(MaterialFormParts.FeatherShaft);
+        var list = new List<ModelBox> { MfB(-0.35f, -6, -0.35f, 0.35f, 7.4f, 0.35f, shaft, shaft) };
+        foreach (var (y0, y1, l, r) in new[]
+        {
+            (-5.0f, -3.2f, -0.9f, 0.7f), (-3.2f, -1.2f, -1.7f, 1.3f), (-1.2f, 0.8f, -2.1f, 1.6f), (0.8f, 2.8f, -2.2f, 1.7f),
+            (2.8f, 4.6f, -1.9f, 1.4f), (4.6f, 6.0f, -1.3f, 0.9f), (6.0f, 7.2f, -0.7f, 0.5f),
+        })
+            list.Add(MfB(l, y0, -0.2f, r, y1, 0.2f, vane));
+        MfTurnZ(list, -34, 0, 0);
+        return list;
+    }
+
+    /// <summary>Stock: ein knorriger Ast mit Rinde, in der Mitte leicht geknickt, mit einem abgebrochenen Seitenzweig und einer Astnarbe; die Enden zeigen das Holz.</summary>
+    private static List<ModelBox> MfStick()
+    {
+        int bark = MfTile(MaterialFormParts.Bark), end = BlockRegistry.TileWoodEnd;
+        var list = new List<ModelBox>
+        {
+            MfR(-6, -0.75f, -0.75f, 0, 0.75f, 0.75f, bark, 0, 0, -3, 0, 0, 0, end),
+            MfR(0, -0.7f, -0.7f, 6, 0.7f, 0.7f, bark, 0, 0, 5, 0, 0, 0, end),
+            MfR(-2.6f, 0.5f, -0.45f, 0.6f, 1.4f, 0.45f, bark, 0, 0, 40, -2.6f, 0.5f, 0, end),
+            MfB(2.0f, 0.55f, -0.5f, 2.9f, 1.45f, 0.5f, bark),
+        };
+        MfTurnZ(list, 32, 0, 0);
+        return list;
+    }
+
+    /// <summary>Feuerholz: drei gespaltene Scheite, zwei unten nebeneinander und eines obenauf, mit Zwirn zum Bündel gebunden; außen die Rinde, an den Enden die Jahresringe.</summary>
+    private static List<ModelBox> MfFirewood()
+    {
+        int bark = BlockRegistry.TileLogSide, rings = BlockRegistry.TileLogTop, cord = BlockRegistry.TileToolCord;
+        return
+        [
+            MfR(0, 0, 0, 9, 3, 3, bark, 0, 3, 0, 4.5f, 0, 1.5f, rings),
+            MfR(0.4f, 0, 3.1f, 9.4f, 3, 6.1f, bark, 0, -4, 0, 4.9f, 0, 4.6f, rings),
+            MfR(-0.2f, 3, 1.5f, 8.8f, 5.8f, 4.5f, bark, 0, 5, 0, 4.3f, 3, 3, rings),
+            MfB(3.8f, 5.8f, -0.1f, 4.8f, 6.2f, 6.2f, cord), MfB(3.8f, -0.4f, -0.1f, 4.8f, 0, 6.2f, cord),
+            MfB(3.8f, -0.4f, 6.1f, 4.8f, 6.2f, 6.5f, cord), MfB(3.8f, -0.4f, -0.5f, 4.8f, 6.2f, -0.1f, cord),
+        ];
+    }
+
+    // ---------------- Gras, Fasern, Garn, Leinen ----------------
+
+    /// <summary>Trockengras: sieben schmale, gelbe Halme mit Ähren, unten mit einer Schnur gebunden und nach oben gefächert.</summary>
+    private static List<ModelBox> MfDryGrass()
+    {
+        int straw = MfTile(MaterialFormParts.Straw), cord = BlockRegistry.TileToolCord;
+        var list = new List<ModelBox>();
+        float[] turn = [-24, -15, -6, 4, 13, 22, -1], lean = [6, -8, 10, -5, 8, -10, 0], height = [9.5f, 10.5f, 9.0f, 10.0f, 9.5f, 10.5f, 11];
+        for (int i = 0; i < 7; i++)
+        {
+            float h = height[i];
+            list.Add(MfR(-0.45f, 0, -0.25f, 0.45f, h, 0.25f, straw, lean[i], 0, turn[i], 0, 0, 0));
+            list.Add(MfR(-0.55f, h - 0.4f, -0.4f, 0.55f, h + 1.9f, 0.4f, straw, lean[i], 0, turn[i], 0, 0, 0)); // die Ähre
+        }
+        list.Add(MfB(-1.7f, 2.2f, -1.6f, 1.7f, 3.2f, 1.6f, cord));
+        return list;
+    }
+
+    /// <summary>Pflanzenfaser: sechs lange, lose Fäden, jeder in der Mitte geknickt, wie ein ungekämmtes Büschel, unten mit einer Fadenwicklung zusammengehalten.</summary>
+    private static List<ModelBox> MfPlantFiber()
+    {
+        int fiber = MfTile(MaterialFormParts.FiberGreen);
+        var list = new List<ModelBox>();
+        float[] turn = [-30, -18, -7, 6, 18, 30], bend = [12, -10, 15, -14, 10, -12], baseX = [-1.2f, -0.7f, -0.2f, 0.3f, 0.8f, 1.3f];
+        const float l1 = 4.4f, l2 = 3.6f;
+        for (int i = 0; i < 6; i++)
+        {
+            float a = turn[i] * MathF.PI / 180, tx = baseX[i] - l1 * MathF.Sin(a), ty = l1 * MathF.Cos(a);
+            list.Add(MfR(baseX[i] - 0.4f, 0, -0.25f, baseX[i] + 0.4f, l1, 0.25f, fiber, i % 2 * 6 - 3, 0, turn[i], baseX[i], 0, 0));
+            list.Add(MfR(tx - 0.4f, ty, -0.25f, tx + 0.4f, ty + l2, 0.25f, fiber, i % 2 * 6 - 3, 0, turn[i] + bend[i], tx, ty, 0));
+        }
+        list.Add(MfB(-1.7f, 0.9f, -0.8f, 1.9f, 1.8f, 0.8f, MfTile(MaterialFormParts.Straw)));
+        return list;
+    }
+
+    /// <summary>Flachszwirn: ein aufgewickeltes Knäuel, zwei Lagen Windungen als Achteck, das lose Ende hängt rechts heraus.</summary>
+    private static List<ModelBox> MfCordage()
+    {
+        int cord = BlockRegistry.TileToolCord;
+        var list = new List<ModelBox>();
+        MfRing(list, 0, 0, 0, 2.0f, 1.3f, 3.8f, cord);
+        MfRing(list, 0, 0, 2.0f, 4.0f, 1.3f, 3.6f, cord, 22.5f);
+        list.Add(MfB(3.4f, -1.0f, 2.2f, 6.8f, -0.2f, 3.0f, cord));
+        list.Add(MfB(6.0f, -3.6f, 2.2f, 6.8f, -0.2f, 3.0f, cord));
+        return list;
+    }
+
+    /// <summary>
+    /// Flachsfasern: ein dickes Bündel langer, blassgoldener Strähnen, das quer liegt (die Fasern laufen von links nach rechts, nicht wie bei Gras und Pflanzenfaser
+    /// senkrecht). In der Mitte zwei Wicklungen aus Zwirn, davor ein loses Ende; die Enden fächern nach oben, unten und in die Tiefe auf und sind ungleich lang.
+    /// Jede Strähne wird senkrecht gebaut (so laufen die Streifen der Kachel der Länge nach) und um 90 Grad plus ihren Fächerwinkel gelegt.
+    /// </summary>
+    private static List<ModelBox> MfFlaxHank()
+    {
+        int fiber = MfTile(MaterialFormParts.FlaxFibre), cord = BlockRegistry.TileToolCord;
+        var list = new List<ModelBox>();
+        // Mitte (X, Y, Z), Länge, Fächerwinkel um Z, Kippung um X
+        (float X, float Y, float Z, float L, float Fan, float Tilt)[] strands =
+        [
+            (0.0f, 0.0f, 0.0f, 12.0f, 0, 0), (0.8f, 1.0f, 0.3f, 11.0f, 7, 5), (-0.9f, -1.0f, 0.2f, 10.4f, -8, -4), (0.4f, 0.2f, -1.0f, 11.6f, -4, 7),
+            (-0.5f, -0.3f, 1.0f, 11.0f, 9, -6), (1.0f, -0.8f, -0.6f, 9.8f, -10, 3), (-1.1f, 0.8f, -0.6f, 11.8f, 5, -8), (0.2f, 1.1f, -0.8f, 9.6f, 11, 2),
+            (-0.3f, -1.1f, 0.9f, 9.2f, -11, -2), (0.6f, -0.2f, 1.1f, 10.6f, 3, -3),
+        ];
+        foreach (var (x, y, z, len, fan, tilt) in strands)
+            list.Add(MfR(x - 0.4f, y - len / 2, z - 0.4f, x + 0.4f, y + len / 2, z + 0.4f, fiber, tilt, 0, 90 + fan, x, y, z));
+        // zwei Wicklungen um die Mitte, dazwischen schauen die Fasern hervor
+        list.Add(MfB(-1.3f, -1.95f, -1.9f, -0.5f, 1.95f, 1.9f, cord));
+        list.Add(MfB(0.5f, -1.95f, -1.9f, 1.3f, 1.95f, 1.9f, cord));
+        list.Add(MfB(-0.6f, -0.9f, 1.9f, 0.6f, 0.3f, 2.4f, cord)); // der Knoten vorn
+        list.Add(MfR(0.1f, -3.4f, 2.0f, 0.7f, -0.8f, 2.6f, cord, 0, 0, -12, 0.4f, -0.8f, 2.3f)); // lose Enden des Zwirns
+        list.Add(MfR(-0.7f, -2.9f, 2.0f, -0.1f, -0.8f, 2.6f, cord, 0, 0, 20, -0.4f, -0.8f, 2.3f));
+        return list;
+    }
+
+    /// <summary>Leinen, auch gefärbtes (Models.Dyes.cs): ein Ballen Tuch, fest aufgerollt (Achteck), vorn hängt das lose Ende mit Saum herunter.</summary>
+    private static List<ModelBox> MfLinenRoll(int linen, int hem)
+    {
+        var list = new List<ModelBox>();
+        MfRoll(list, 0, 9.4f, 0, 0, 2.7f, linen, linen);
+        list.Add(MfB(1.6f, -6.4f, 2.6f, 7.8f, 0.4f, 3.2f, linen));
+        list.Add(MfB(1.6f, -6.4f, 2.6f, 7.8f, -5.7f, 3.3f, hem));
+        return list;
+    }
+
+    // ---------------- Segel ----------------
+
+    /// <summary>
+    /// Segel für den Windrotor: Holzrahmen mit zwei Pfosten, Ober- und Unterlatte, darin das Tuch in drei Bahnen, die mittlere nach vorn gewölbt; eine Reffleine
+    /// quer. Das große Segel (Eisen) hat einen Rahmen aus Eisen, derberes Tuch, zwei Bänder und einen mittleren Steg.
+    /// </summary>
+    private static List<ModelBox> MfSail(bool large)
+    {
+        int frame = large ? ToolMaterials.SurfaceTile(MfMetal.Iron) : BlockRegistry.TileToolWood, end = large ? frame : BlockRegistry.TileWoodEnd;
+        int cloth = MfTile(large ? MaterialFormParts.CanvasHeavy : MaterialFormParts.Canvas), cord = BlockRegistry.TileToolCord;
+        float w = large ? 12 : 11, h = large ? 11 : 10, p = large ? 1.3f : 1.0f, t = large ? 1.6f : 1.3f;
+        var list = new List<ModelBox>
+        {
+            MfB(0, 0, 0, p, h, t, frame, end), MfB(w - p, 0, 0, w, h, t, frame, end),
+            MfB(p, h - p, 0.15f, w - p, h, t - 0.15f, frame), MfB(p, 0, 0.15f, w - p, p, t - 0.15f, frame),
+        };
+        float a = p, b = w - p, third = (b - a) / 3;
+        list.Add(MfB(a, p, 0.35f, a + third * 1.1f, h - p, 0.85f, cloth));
+        list.Add(MfB(a + third * 1.1f, p, 0.7f, a + third * 1.9f, h - p, t - 0.15f, cloth));
+        list.Add(MfB(a + third * 1.9f, p, 0.35f, b, h - p, 0.85f, cloth));
+        if (large)
+        {
+            list.Add(MfB(p, h * 0.3f, 0.9f, w - p, h * 0.3f + 0.7f, t + 0.2f, frame));
+            list.Add(MfB(p, h * 0.66f, 0.9f, w - p, h * 0.66f + 0.7f, t + 0.2f, frame));
+            list.Add(MfB(w / 2 - 0.5f, p, 1.0f, w / 2 + 0.5f, h - p, t + 0.3f, frame));
+        }
+        else list.Add(MfB(p, h * 0.45f, 0.85f, w - p, h * 0.45f + 0.6f, t, cord));
+        return list;
+    }
+
+    // ---------------- Bambus, Knochen, Wachs ----------------
+
+    /// <summary>Bambusstangen: fünf hellgrüne Rohre mit Knoten, unten mit Zwirn gebunden, nach oben gefächert; die Enden sind schräg geschnitten (das Innere sieht man).</summary>
+    private static List<ModelBox> MfBamboo()
+    {
+        int cane = MfTile(MaterialFormParts.BambooCane), node = MfTile(MaterialFormParts.BambooNode), cord = BlockRegistry.TileToolCord;
+        var list = new List<ModelBox>();
+        float[] xs = [-1.6f, -0.8f, 0, 0.8f, 1.6f], zs = [0.5f, -0.5f, 0.3f, -0.3f, 0.5f], turn = [-9, -4.5f, 0, 4.5f, 9], lean = [4, -3, 5, -4, 3];
+        for (int i = 0; i < 5; i++)
+        {
+            float x = xs[i], z = zs[i];
+            list.Add(MfR(x - 0.65f, 0, z - 0.65f, x + 0.65f, 11.5f, z + 0.65f, cane, lean[i], 0, turn[i], x, 0, z, node, node));
+            foreach (float y in new[] { 3.6f, 7.4f })
+                list.Add(MfR(x - 0.85f, y, z - 0.85f, x + 0.85f, y + 0.5f, z + 0.85f, node, lean[i], 0, turn[i], x, 0, z));
+        }
+        list.Add(MfB(-2.9f, 1.6f, -1.4f, 2.9f, 2.5f, 1.4f, cord));
+        return list;
+    }
+
+    /// <summary>Knochen: ein Röhrenknochen mit dickem, zweigeteiltem Gelenk an jedem Ende, schräg nach rechts oben.</summary>
+    private static List<ModelBox> MfBone()
+    {
+        int bone = BlockRegistry.TileToolBone;
+        var list = new List<ModelBox>
+        {
+            MfB(2.4f, -0.8f, -0.8f, 9.6f, 0.8f, 0.8f, bone, bone),
+            MfB(0, 0.1f, -0.95f, 2.6f, 2.1f, 0.95f, bone, bone), MfB(0, -2.1f, -0.95f, 2.6f, -0.1f, 0.95f, bone, bone),
+            MfB(9.4f, 0.1f, -0.95f, 12, 2.1f, 0.95f, bone, bone), MfB(9.4f, -2.1f, -0.95f, 12, -0.1f, 0.95f, bone, bone),
+        };
+        MfTurnZ(list, 34, 6, 0);
+        return list;
+    }
+
+    /// <summary>Bienenwachs: ein runder Kuchen (Achteck, flach) mit Wabenmuster auf dem Deckel, darauf ein kleinerer, daneben ein Tropfen, der zur Seite gelaufen ist.</summary>
+    private static List<ModelBox> MfWaxCake()
+    {
+        int cake = MfTile(MaterialFormParts.WaxCake), top = MfTile(MaterialFormParts.WaxTop);
+        var list = new List<ModelBox>();
+        MfDiscFlat(list, 0, 0, 0, 2.6f, 4.4f, cake, top);
+        MfDiscFlat(list, 0.3f, 0.2f, 2.6f, 3.8f, 3.0f, cake, top);
+        list.Add(MfB(4.3f, 0.4f, -0.5f, 5.3f, 1.9f, 0.5f, cake));
+        return list;
+    }
+}

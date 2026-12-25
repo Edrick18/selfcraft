@@ -1,0 +1,219 @@
+using System.Net;
+using Selfcraft.Core.Client;
+using Selfcraft.Core.Items;
+using Selfcraft.Core.Math;
+using Selfcraft.Core.Meshing;
+using Selfcraft.Core.Net;
+using Selfcraft.Core.Server;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Tests;
+
+public static class ShieldTests
+{
+    private static IEnumerable<(Metal? Metal, ShieldSize Size, ushort Id)> All() =>
+        from metal in Shields.Stuffs
+        from size in Shields.Sizes
+        select (metal, size, Shields.Of(metal, size));
+
+    [Test]
+    public static void FifteenShields()
+    {
+        var shields = All().ToList();
+        Assert.Equal(15, shields.Count, "drei Größen aus fünf Werkstoffen");
+        Assert.Equal(15, shields.Select(s => s.Id).Distinct().Count(), "eigene Kennungen");
+        foreach (var (metal, size, id) in shields)
+        {
+            var def = ItemRegistry.Get(id);
+            var info = ItemRegistry.Shield(id)!;
+            Assert.True(info.Metal == metal && info.Size == size && def.MaxStack == 1 && def.Durability == info.Durability, def.Name);
+            Assert.True(ItemCatalog.Listed.Any(d => d.Id == id), $"{def.Name} im Nachschlagewerk");
+            string uses = ItemCatalog.OtherUses(id);
+            Assert.True(uses.Contains($"Blockt {info.Block * 100:0} % von vorn (Umschalt halten)") && uses.Contains($"hält {info.Durability}"), uses);
+            Assert.True(ItemRegistry.Describe(new ItemStack(id, 1, 3)).Contains($"{info.Durability - 3}/{info.Durability}"), "Zustand mit Haltbarkeit");
+            Assert.True(Models.Shield(id) is { Count: > 10 } && !Models.Item(id).IsEmpty, $"{def.Name} hat einen Körper");
+        }
+
+        // größer deckt mehr ab, hält länger, bremst stärker und ist größer zu sehen
+        foreach (var metal in Shields.Stuffs)
+        {
+            var sizes = Shields.Sizes.Select(s => ItemRegistry.Shield(Shields.Of(metal, s))!).ToList();
+            Assert.True(sizes[0].Block < sizes[1].Block && sizes[1].Block < sizes[2].Block, "Block je Größe");
+            Assert.True(sizes[0].Durability < sizes[1].Durability && sizes[1].Durability < sizes[2].Durability, "Haltbarkeit je Größe");
+            Assert.True(sizes[0].Walk > sizes[1].Walk && sizes[1].Walk > sizes[2].Walk, "Tempo je Größe");
+            var high = Shields.Sizes.Select(s => Models.Shield(Shields.Of(metal, s))!)
+                .Select(b => b.Where(x => x.RotZ == 0).Max(x => x.Y1) - b.Where(x => x.RotZ == 0).Min(x => x.Y0)).ToList();
+            Assert.True(high[0] < high[1] && high[1] < high[2], $"Höhe {string.Join(" ", high)}");
+        }
+
+        // jedes Inventarbild ist gemalt und sieht anders aus
+        var icons = shields.Select(s =>
+        {
+            int tile = ItemRegistry.Get(s.Id).Tile;
+            var pixels = new System.Text.StringBuilder();
+            int solid = 0;
+            for (int y = 0; y < TextureAtlas.TileSize; y++)
+            for (int x = 0; x < TextureAtlas.TileSize; x++)
+            {
+                var p = TextureAtlas.PixelHi(tile, x, y);
+                Assert.True(p != (255, 0, 255, 255), "Magenta im Bild");
+                if (p.A >= 128) solid++;
+                pixels.Append(p);
+            }
+            Assert.True(solid > 150, $"Bild zu leer ({solid})");
+            return pixels.ToString();
+        }).ToList();
+        Assert.Equal(15, icons.Distinct().Count(), "fünfzehn verschiedene Bilder");
+    }
+
+    [Test]
+    public static void RecipesInTheGrid()
+    {
+        Recipes.CheckDistinct();
+        foreach (var (metal, size, id) in All())
+        {
+            var recipe = ItemCatalog.RecipesFor(id).Single();
+            var grid = Enumerable.Range(0, Recipes.GridSize)
+                .Select(i => i < recipe.Inputs.Length ? new ItemStack(recipe.Inputs[i], 1) : ItemStack.Empty).ToArray();
+            Assert.Equal(id, Recipes.Match(grid)?.Output.Id ?? 0, $"Rezept {ItemRegistry.Get(id).Name}");
+            if (metal is { } m)
+                Assert.True(recipe.Inputs.All(i => i == Forging.Plate(m) || i == BlockIds.Planks) && recipe.Inputs.Contains(Forging.Plate(m))
+                            && recipe.Inputs.Contains(BlockIds.Planks), $"Bleche und Bretter: {recipe.InputText}");
+            else
+                Assert.True(recipe.Inputs.All(i => i == BlockIds.Planks || i == ItemIds.Stick || i == ItemIds.Hide) && recipe.Inputs.Contains(BlockIds.Planks),
+                    $"Holz: {recipe.InputText}");
+        }
+        foreach (var metal in Shields.Stuffs)
+        {
+            var cost = Shields.Sizes.Select(s => ItemCatalog.RecipesFor(Shields.Of(metal, s)).Single().Inputs.Length).ToList();
+            Assert.True(cost[0] < cost[1] && cost[1] < cost[2], "größer kostet mehr");
+        }
+    }
+
+    [Test]
+    public static void BlockingNeedsShiftShieldAndAFreeHand()
+    {
+        ushort shield = Shields.Of(Metal.Iron, ShieldSize.Round), sword = Metals.Tool(Metal.Iron, MetalTool.Sword);
+        Assert.True(Shields.Blocking(true, shield, sword) is not null && Shields.Blocking(true, shield, 0) is not null
+                    && Shields.Blocking(true, shield, BlockIds.Torch) is not null, "Schwert, leere Hand, Fackel");
+        Assert.True(Shields.Blocking(false, shield, sword) is null, "ohne Umschalt nicht");
+        Assert.True(Shields.Blocking(true, BlockIds.Torch, sword) is null && Shields.Blocking(true, 0, sword) is null, "ohne Schild nicht");
+        Assert.True(Shields.Blocking(true, shield, ToolForms.Of(Metal.Iron, ToolForm.Mace)) is not null, "Streitkolben ist einhändig");
+        foreach (var form in new[] { ToolForm.Halberd, ToolForm.GreatAxe, ToolForm.Pike })
+            Assert.True(Shields.Blocking(true, shield, ToolForms.Of(Metal.Iron, form)) is null, $"{form} braucht beide Hände");
+        Assert.True(Shields.Blocking(true, shield, ItemIds.SimpleBow) is null && Shields.Blocking(true, shield, ItemIds.Crossbow) is null,
+            "Bogen und Armbrust auch");
+    }
+
+    [Test]
+    public static void MessagesCarrySneakAndBlocking()
+    {
+        foreach (IMessage m in new IMessage[] { new MoveMsg(new Vec3d(1, 2, 3), 1.5f, -0.25f, true), new PlayerHeldMsg(2, 7, 8, true) })
+            Assert.Equal(m, Protocol.Decode(Protocol.Encode(m).AsSpan(4)), $"Nachricht {m.Type}");
+    }
+
+    [Test]
+    public static void ShiftSlowsOnlyAsMuchAsTheShieldSays()
+    {
+        double Walked(double guard)
+        {
+            var body = new Selfcraft.Core.Physics.PlayerBody { Position = new Vec3d(0.5, 100, 0.5) };
+            var world = new ChunkMap();
+            world.PutChunk(new Chunk(new BlockPos(0, 100, 0).Chunk)); // nur Luft, aber geladen
+            body.Step(world, new Selfcraft.Core.Physics.MoveInput(1, 0, false, false, Sneak: true, Guard: guard), 0.05);
+            return System.Math.Abs(body.Velocity.Z);
+        }
+        double free = Walked(1), tower = Walked(ItemRegistry.Shield(Shields.Of(null, ShieldSize.Tower))!.Walk);
+        Assert.True(free > 0 && System.Math.Abs(tower / free - 0.6) < 0.01, $"Turmschild: {tower} statt {free}");
+    }
+
+    [Test]
+    public static void ServerBlocksFromTheFrontOnly()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "selfcraft-test-" + Guid.NewGuid().ToString("N")[..8]);
+        try
+        {
+            using var server = new GameServer(new ServerOptions
+            {
+                WorldDirectory = dir, WorldName = "Testwelt", Seed = 4711, Port = 0, BindAddress = IPAddress.Loopback,
+                ViewDistance = 2, SpawnCreatures = false,
+            });
+            server.Start();
+            using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
+            using var b = GameClient.Connect("127.0.0.1", server.Port, "Bert", TimeSpan.FromSeconds(10));
+            var chat = new List<string>();
+            void Pump()
+            {
+                a.Poll(e => { if (e is ClientEvent.Chat c) chat.Add(c.Text); });
+                b.Poll(_ => { });
+            }
+            Assert.Eventually(() => a.Stats is not null, Pump, "Werte");
+
+            ushort shield = Shields.Of(Metal.Bronze, ShieldSize.Round), sword = Metals.Tool(Metal.Iron, MetalTool.Sword),
+                halberd = ToolForms.Of(Metal.Iron, ToolForm.Halberd);
+            float share = ItemRegistry.Shield(shield)!.Block;
+            server.SetSlotForTest("Anna", 0, new ItemStack(sword, 1));
+            server.SetSlotForTest("Anna", 1, new ItemStack(shield, 1));
+            server.SetSlotForTest("Anna", 2, new ItemStack(halberd, 1));
+            Assert.Eventually(() => a.Inventory[1].Id == shield && a.Inventory[2].Id == halberd, Pump, "ausgerüstet");
+            a.SelectSlot(1);
+            a.SwapHands();
+            a.SelectSlot(0);
+            Assert.Eventually(() => a.OffHand.Id == shield && b.OthersHeld.TryGetValue(a.PlayerId, out var h) && h == (sword, shield), Pump,
+                "Schild in der Nebenhand");
+
+            // Blick nach −Z (Yaw 0); Umschalt an oder aus, und warten, bis der Mitspieler es sieht
+            var at = a.StartPosition;
+            void Sneak(bool sneak, bool blocks)
+            {
+                a.SendMove(at, 0, 0, sneak);
+                Assert.Eventually(() => b.OthersBlocking.Contains(a.PlayerId) == blocks, Pump, blocks ? "blockt" : "blockt nicht");
+            }
+            // Angriff mit 1 Schaden aus einer Richtung (Grad von vorn), gibt zurück, was ankam (klein, damit Anna es überlebt)
+            float Hit(double degrees)
+            {
+                float before = a.Stats!.Health;
+                double r = degrees * System.Math.PI / 180;
+                server.AttackPlayerForTest("Anna", 1, at + new Vec3d(3 * System.Math.Sin(r), 0, -3 * System.Math.Cos(r)));
+                Assert.Eventually(() => a.Stats!.Health < before - 0.05f, Pump, "Angriff kommt an");
+                return before - a.Stats!.Health;
+            }
+            void Expect(float expected, float got, string what) => Assert.True(System.Math.Abs(expected - got) < 0.15f, $"{what}: {got:0.00} statt {expected:0.00}");
+
+            Expect(1, Hit(0), "ohne Umschalt");
+            Assert.Equal(0, a.OffHand.Data, "ohne Blocken nutzt sich nichts ab");
+
+            Sneak(true, blocks: true);
+            Expect(1 - share, Hit(0), "von vorn");
+            Assert.Eventually(() => a.OffHand.Data == 1, Pump, "der Schild nutzt sich ab");
+            Expect(1 - share, Hit(95), "schräg von der Seite");
+            Expect(1, Hit(110), "zu weit seitlich");
+            Expect(1, Hit(180), "von hinten");
+            Assert.Eventually(() => a.OffHand.Data == 2, Pump, "nur Geblocktes nutzt ab");
+
+            a.SelectSlot(2);
+            Assert.Eventually(() => !b.OthersBlocking.Contains(a.PlayerId), Pump, "mit der Hellebarde nicht");
+            Expect(1, Hit(0), "Hellebarde");
+            a.SelectSlot(0);
+            Assert.Eventually(() => b.OthersBlocking.Contains(a.PlayerId), Pump, "wieder mit dem Schwert");
+            Sneak(false, blocks: false);
+            Expect(1, Hit(0), "Umschalt losgelassen");
+
+            // fast verbraucht: der nächste geblockte Schlag zerbricht ihn
+            a.SwapHands();
+            Assert.Eventually(() => a.OffHand.Id == sword, Pump, "Schild zurück in die Schnellleiste");
+            server.SetSlotForTest("Anna", 0, new ItemStack(shield, 1, ItemRegistry.Shield(shield)!.Durability - 1));
+            Assert.Eventually(() => a.Inventory[0].Id == shield, Pump, "abgenutzter Schild");
+            a.SwapHands();
+            Assert.Eventually(() => a.OffHand.Id == shield && a.Inventory[0].Id == sword, Pump, "wieder in der Nebenhand");
+            Sneak(true, blocks: true);
+            Expect(1 - share, Hit(0), "der letzte Schlag zählt noch");
+            Assert.Eventually(() => a.OffHand.IsEmpty && chat.Any(t => t == $"{ItemRegistry.Get(shield).Name} ist zerbrochen."), Pump, "zerbrochen");
+            Assert.Eventually(() => !b.OthersBlocking.Contains(a.PlayerId), Pump, "ohne Schild kein Blocken");
+        }
+        finally
+        {
+            try { Directory.Delete(dir, recursive: true); } catch { /* egal */ }
+        }
+    }
+}

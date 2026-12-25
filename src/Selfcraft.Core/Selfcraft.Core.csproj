@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Selfcraft.Core</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Auch die Entwicklerfassung rechnet optimiert: start.ps1 startet sie, und ohne das ist alles auf dem Prozessor mehrfach langsamer. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,227 @@
+using Selfcraft.Core.Items;
+
+namespace Selfcraft.Core.Entities;
+
+/// <summary>
+/// Werte einer Art, die sich vermehrt wie in Vintage Story (Vintage-Treue 7, Teil 3; entities/animal/mammal/hooved/pig-*.json,
+/// sheep-*.json, BehaviorMultiply, BehaviorGrow): Weibchen fressen Portionen (vom Boden oder aus dem Trog); mit genug Portionen und
+/// einem Männchen in der Nähe werden sie trächtig und werfen nach der Tragzeit Junge, eine Generation weiter. Junge wachsen zu
+/// Erwachsenen ihres Geschlechts heran. Vintage-Treue 8, Teil 2: Ziege; Wölfe vermehren sich, fressen aber nur vom Boden;
+/// Rehe vermehren sich nicht (Vintage Story: kein BehaviorMultiply), ihre Kitze wachsen aber heran. Wehren: Anteil, mit dem sich ein
+/// Männchen oder Weibchen nach einem Treffer wehrt (aggressiveondamage), und wie lange.
+/// </summary>
+public sealed record LivestockDef(
+    EntityKind Kind,
+    string Female,
+    string Male,
+    string Baby,
+    double PregnancyDays,
+    double CooldownDaysMin,
+    double CooldownDaysMax,
+    double PortionsToMultiply,
+    int LitterMin,
+    int LitterMax,
+    double GrowHours,
+    float BabyHealth,
+    FoodGroup[] Diet,
+    double MinTemperature,
+    double MaxTemperature,
+    CreatureDrop[] BabyDrops,
+    bool Breeds = true,
+    bool UsesTrough = true,
+    double MaleFightChance = 1,
+    double FemaleFightChance = 1,
+    double FightSeconds = 30,
+    bool Milkable = false);
+
+/// <summary>Nutztiere mit Herde und Nachwuchs. Varianten wie beim Huhn: 0 Weibchen, 1 Männchen, 2 Jungtier (männlich), 3 Jungtier (weiblich).</summary>
+public static class Livestock
+{
+    public const byte Female = 0, Male = 1, Baby = 2, BabyFemale = 3;
+
+    /// <summary>Umkreis, in dem ein Männchen sein muss (Vintage Story: 10 Blöcke).</summary>
+    public const double MaleRange = 10;
+
+    /// <summary>Umkreis, in dem die Herde ein getroffenes Tier hört (Vintage Story: NotifyRange 12).</summary>
+    public const double AlarmRange = 12;
+
+    /// <summary>Unter diesem Anteil Leben flieht ein Tier (Vintage Story: fleeondamage unter 40 %, Schwein 80 %, Schaf 85 %).</summary>
+    public const double FleeHealth = 0.4;
+
+    /// <summary>Wie weit sich ein Tier von seiner Herde entfernt, bevor es zurückgeht (vorläufig).</summary>
+    public const double HerdRadius = 7;
+
+    /// <summary>Ab dieser Generation greift ein Keiler nicht mehr von selbst an (Vintage Story: über Generation 2).</summary>
+    public const int PeacefulGeneration = 3;
+
+    private static readonly LivestockDef[] Defs =
+    [
+        // Wildschwein (pig-eurasian): Tragzeit 25 Tage, 2–6 Frischlinge, Pause 6–11 Tage, 10 Portionen, wachsen 168 h;
+        // frisst Getreide, Obst, Gemüse und Eiweiß, keine Pastinake; 0 bis 20 °C
+        new(EntityKind.Pig, "Bache", "Keiler", "Frischling", 25, 6, 11, 10, 2, 6, 168, 7,
+            [FoodGroup.Grain, FoodGroup.Fruit, FoodGroup.Vegetable, FoodGroup.Protein], 0, 20,
+            [new(ItemIds.RawMeat, 1.5), new(ItemIds.Hide, 1)], MaleFightChance: 0.9, FemaleFightChance: 0.6, FightSeconds: 20),
+        // Wildschaf (sheep-bighorn, sheep-mouflon): Tragzeit 20 Tage, ein Lamm, Pause 4–11 Tage, 10 Portionen, wachsen 336 h;
+        // frisst Getreide und Gemüse, keine Pastinake; −10 bis 20 °C
+        new(EntityKind.Sheep, "Mutterschaf", "Widder", "Lamm", 20, 4, 11, 10, 1, 1, 336, 10,
+            [FoodGroup.Grain, FoodGroup.Vegetable], -10, 20,
+            [new(ItemIds.RawMeat, 1.5, 0.5), new(ItemIds.Hide, 1, 0.5)], MaleFightChance: 0.95, FemaleFightChance: 0.75),
+        // Vintage-Treue 8, Teil 2 — Ziege (goat-adult.json, goat-baby.json, EntityBehaviorMilkable): Tragzeit 20 Tage, ein Zicklein,
+        // Pause 4–11 Tage, 10 Portionen, wachsen 336 h, Zicklein 10 Leben; frisst Gemüse und Getreide (ohne Reis und Pastinake);
+        // ein Bock wehrt sich mit 50 %, eine Ziege nie; melkbar. Klima nach den Rassen (GoatClimates)
+        new(EntityKind.Goat, "Ziege", "Bock", "Zicklein", 20, 4, 11, 10, 1, 1, 336, 10,
+            [FoodGroup.Grain, FoodGroup.Vegetable], -19, 40,
+            [new(ItemIds.RawMeat, 2, 1), new(ItemIds.Hide, 1, 0.5)], MaleFightChance: 0.5, FemaleFightChance: 0, Milkable: true),
+        // Auerochse (kein Vorbild in Vintage Story, alles vorläufig von Claude): Tragzeit 30 Tage, ein Kalb, frisst Getreide und Gemüse; melkbar
+        new(EntityKind.Cattle, "Kuh", "Stier", "Kalb", 30, 6, 11, 12, 1, 1, 400, 14,
+            [FoodGroup.Grain, FoodGroup.Vegetable], -10, 30,
+            [new(ItemIds.RawMeat, 5, 1), new(ItemIds.Hide, 1)], MaleFightChance: 0.9, FemaleFightChance: 0.4, Milkable: true),
+        // Wolf (wolf-adult.json, wolf-baby.json; fehlende Werte aus den Standardwerten von EntityBehaviorMultiply): Tragzeit 3 Tage,
+        // 1–2 Welpen, Pause 6–12 Tage, 3 Portionen Fleisch oder Ei nur vom Boden (kein Trog), wachsen 336 h, Welpe 5 Leben; −15 bis 15 °C
+        new(EntityKind.Wolf, "Wölfin", "Wolf", "Welpe", 3, 6, 12, 3, 1, 2, 336, 5,
+            [FoodGroup.Protein], -15, 15,
+            [new(ItemIds.RawMeat, 2, 1), new(ItemIds.Hide, 1)], UsesTrough: false),
+        // Reh (deer-adult.json, deer-baby.json): vermehrt sich nicht; Kitze wachsen in 672 h heran, 6 Leben; ein Hirsch wehrt sich
+        // mit 50 %; kein Klima (vorher auch nicht)
+        new(EntityKind.Deer, "Reh", "Hirsch", "Kitz", 0, 0, 0, 0, 0, 0, 672, 6,
+            [FoodGroup.Grain, FoodGroup.Vegetable], -100, 100,
+            [new(ItemIds.RawMeat, 2, 1), new(ItemIds.Hide, 1.3)], Breeds: false, MaleFightChance: 0.5, FemaleFightChance: 0),
+    ];
+
+    /// <summary>
+    /// Wo Ziegen erscheinen (goat-adult.json, spawnconditions der Rassen außer Moschusochse und Takin): Temperatur in °C, Regen
+    /// 0–1 und Höhe wie in Vintage Story (1 = Meeresspiegel, 2 = Weltobergrenze). Eine Ziege erscheint, wenn eine Rasse passt.
+    /// </summary>
+    public static readonly (string Breed, double MinTemp, double MaxTemp, double MaxRain, double MinRain, double MinY, double MaxY)[] GoatClimates =
+    [
+        ("Angoraziege", -5, 12, 0.5, 0, 1.4, 1.8),
+        ("Alpensteinbock", -15, 5, 0.7, 0, 1.4, 1.9),
+        ("Nubischer Steinbock", 20, 40, 0.4, 0, 1.1, 1.4),
+        ("Schraubenziege", 0, 15, 0.6, 0, 1.4, 1.9),
+        ("Schneeziege", -19, 1, 0.8, 0, 1.5, 1.99),
+        ("Nubische Ziege", 19, 30, 0.3, 0, 1.0, 1.4),
+        ("Sirohi", 20, 30, 0.6, 0.3, 0.9, 1.3),
+        ("Turdag", 4, 18, 0.9, 0, 1.4, 1.9),
+        ("Walliser Schwarzhals", -5, 10, 0.5, 0, 1.1, 1.5),
+    ];
+
+    /// <summary>Höhe wie in Vintage Story: bis zum Meeresspiegel 0–1, darüber 1–2 bis zur Weltobergrenze.</summary>
+    public static double RelativeHeight(int y) => y <= World.WorldConstants.SeaLevel
+        ? (double)y / World.WorldConstants.SeaLevel
+        : 1 + (double)(y - World.WorldConstants.SeaLevel) / (World.WorldConstants.WorldHeight - World.WorldConstants.SeaLevel);
+
+    /// <summary>Passt hier eine Ziegenrasse? Regen 0–1.</summary>
+    public static bool GoatFits(double temperature, double rain, int y)
+    {
+        double rel = RelativeHeight(y);
+        return GoatClimates.Any(c => temperature >= c.MinTemp && temperature <= c.MaxTemp && rain >= c.MinRain && rain <= c.MaxRain
+                                     && rel >= c.MinY && rel <= c.MaxY);
+    }
+
+    /// <summary>Melken (EntityBehaviorMilkable): 3 Sekunden halten, 10 Liter, einmal am Tag, bis 21 Tage nach dem Wurf.</summary>
+    public const double MilkSeconds = 3, MilkLiters = 10, LactatingDays = 21, MilkEveryHours = 24;
+
+    /// <summary>
+    /// Wie wahrscheinlich ein Tier beim Melken unruhig wird und sich wehrt (Vintage Story: Generation 0 zu 95 %, danach
+    /// 1 − Generation / 3, ab Generation 3 nie).
+    /// </summary>
+    public static double MilkAggroChance(int generation) => generation <= 0 ? 0.95 : System.Math.Max(0, 1 - generation / 3.0);
+
+    /// <summary>Gibt das Weibchen gerade Milch? Stunden seit dem letzten Wurf und dem letzten Melken.</summary>
+    public static bool Lactating(double hoursSinceBirth) => hoursSinceBirth >= 0 && hoursSinceBirth <= LactatingDays * 24;
+
+    public static IReadOnlyList<LivestockDef> All => Defs;
+
+    public static LivestockDef? Of(EntityKind kind) => Defs.FirstOrDefault(d => d.Kind == kind);
+
+    public static bool Is(EntityKind kind) => Of(kind) is not null;
+
+    public static bool IsMale(byte variant) => variant == Male || variant == Baby;
+
+    public static bool IsAdult(byte variant) => variant is Female or Male;
+
+    public static bool IsYoung(byte variant) => variant is Baby or BabyFemale;
+
+    /// <summary>Größe der Figur: Jungtiere halb so groß.</summary>
+    public static float Scale(byte variant) => IsYoung(variant) ? 0.55f : 1f;
+
+    /// <summary>Frisst diese Art das? Nach Nahrungsgruppe wie in Vintage Story, Pastinake nie (skipFoodTags).</summary>
+    public static bool Eats(EntityKind kind, ushort itemId) =>
+        kind == EntityKind.Wolf && itemId is ItemIds.Egg or ItemIds.FertileEgg // Vintage-Treue 8, Teil 2: Wölfe fressen auch Eier
+        || Of(kind) is { } def && itemId != ItemIds.Parsnip && ItemRegistry.Exists(itemId)
+        && ItemRegistry.Get(itemId).Food is { } food && def.Diet.Contains(food.Group);
+
+    /// <summary>Name nach Art und Variante, etwa „Keiler“, „Lamm“, „Hirsch“, „Hahn“.</summary>
+    public static string Name(EntityKind kind, byte variant)
+    {
+        if (kind == EntityKind.Chicken) return Chickens.Name(variant);
+        if (Of(kind) is not { } def) return Creatures.Get(kind).Name;
+        return IsYoung(variant) ? def.Baby : variant == Male ? def.Male : def.Female;
+    }
+
+    /// <summary>Hat die Art Varianten, die die Spiele sehen müssen (Geschlecht, Jungtier)?</summary>
+    public static bool HasVariants(EntityKind kind) => kind is EntityKind.Chicken || Is(kind);
+
+    /// <summary>
+    /// Wie wahrscheinlich sich das Tier wehrt, wenn es oder seine Herde angegriffen wird (Vintage Story aggressiveondamage):
+    /// Keiler 90 %, Bache 60 %, Widder 95 %, Mutterschaf 75 %, Bock und Hirsch 50 %, Ziege und Reh nie, Jungtiere nie.
+    /// </summary>
+    public static double FightChance(EntityKind kind, byte variant) => Of(kind) is not { } def || !IsAdult(variant) ? 0
+        : variant == Male ? def.MaleFightChance : def.FemaleFightChance;
+
+    /// <summary>Kann sich das Tier überhaupt wehren?</summary>
+    public static bool FightsBack(EntityKind kind, byte variant) => FightChance(kind, variant) > 0;
+
+    /// <summary>Jungtier einer Art mit Nachwuchs (Welpen jagen nicht und fliehen wie scheue Tiere).</summary>
+    public static bool IsYoungOf(EntityKind kind, byte variant) => Is(kind) && IsYoung(variant);
+
+    /// <summary>
+    /// Wie sich eine Herde zusammensetzt (Vintage Story: Gruppengröße und Begleiter). Rotte: Keiler, 1–2 Bachen, 0–3 Frischlinge;
+    /// Schafe: Widder, 1–3 Mutterschafe, 0–3 Lämmer; Rehe: Hirsch, 1–3 Rehe, 0–2 Kitze; Ziegen: Bock, 1–2 Ziegen, 0–2 Zicklein;
+    /// Hühner: Hahn, 2–4 Hennen, 0–2 Küken; Wölfe: Rüde, 1–2 Wölfinnen, 0–2 Welpen; Hasen 1–2, Bär allein. Liefert die Varianten.
+    /// </summary>
+    public static List<byte> Herd(EntityKind kind, Random rng)
+    {
+        var list = new List<byte>();
+        void Add(byte v, int n) { for (int i = 0; i < n; i++) list.Add(v); }
+        switch (kind)
+        {
+            case EntityKind.Pig:
+                Add(Male, 1); Add(Female, rng.Next(1, 3));
+                for (int i = rng.Next(0, 4); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
+                break;
+            case EntityKind.Sheep:
+                Add(Male, 1); Add(Female, rng.Next(1, 4));
+                for (int i = rng.Next(0, 4); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
+                break;
+            case EntityKind.Deer:
+                // Vintage-Treue 8, Teil 2: Kitze in der Herde (companions in deer-adult.json)
+                Add(Male, 1); Add(Female, rng.Next(1, 4));
+                for (int i = rng.Next(0, 3); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
+                break;
+            case EntityKind.Goat:
+                Add(Male, 1); Add(Female, rng.Next(1, 3));
+                for (int i = rng.Next(0, 3); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
+                break;
+            case EntityKind.Cattle:
+                Add(Male, 1); Add(Female, rng.Next(1, 4));
+                for (int i = rng.Next(0, 3); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
+                break;
+            case EntityKind.Chicken:
+                Add(Chickens.Rooster, 1); Add(Chickens.Hen, rng.Next(2, 5)); Add(Chickens.Chick, rng.Next(0, 3));
+                break;
+            case EntityKind.Wolf:
+                // Vintage-Treue 8, Teil 2: Rüde, Wölfinnen und Welpen (companions in wolf-adult.json)
+                Add(Male, 1); Add(Female, rng.Next(1, 3));
+                for (int i = rng.Next(0, 3); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
+                break;
+            case EntityKind.Hare:
+                Add(0, rng.Next(1, 3));
+                break;
+            default:
+                Add(0, 1);
+                break;
+        }
+        return list;
+    }
+}

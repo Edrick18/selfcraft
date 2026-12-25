@@ -1,0 +1,138 @@
+using System.Text.Json.Nodes;
+using Selfcraft.Core.Client;
+using Selfcraft.Core.Entities;
+using Selfcraft.Core.Items;
+using Selfcraft.Core.Math;
+using Selfcraft.Core.Net;
+using Selfcraft.Core.Server;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Tests;
+
+/// <summary>
+/// Beim Tonformen lässt sich nur bezahlter Ton setzen, übrige ganze Klumpen kommen zurück; eine geladene Armbrust, die als Zutat
+/// verbaut wird, gibt ihren Bolzen zurück.
+/// </summary>
+public static class ClayLossTests
+{
+    /// <summary>Vier Ziegel aus blauem Ton: zwei Schichten zu je 96 Würfeln, zusammen 8 Klumpen.</summary>
+    private static WorkRecipe Brick => Workpieces.Making(ItemIds.RawBrick).Single();
+
+    [Test]
+    public static void CopyingALayerUsesOnlyPaidClay() => Form(5, (server, a, spot, pump) =>
+    {
+        AddTemplate(a, spot, 0);
+        Assert.Eventually(() => Placed(a, spot, 0) == 96 && a.Inventory.CountOf(ItemIds.ClayBall) == 1, pump, "unterste Schicht aus vier Klumpen");
+        a.WorkAction(spot, WorkActionKind.CopyLayer, c: 1);
+        // 4 Würfel lagen noch bereit, dazu kommen 25 aus dem letzten Klumpen
+        Assert.Eventually(() => Placed(a, spot, 1) == 29 && a.Inventory.CountOf(ItemIds.ClayBall) == 0, pump, "nur bezahlte Würfel übertragen");
+        Assert.Equal(0, server.WorkpieceAt(spot)!.ClayVoxels, "nichts liegt mehr bereit");
+        a.RequestBreak(spot);
+        Assert.Eventually(() => !a.Workpieces.ContainsKey(spot) && AllClay(a) == 5, pump, "genau die bezahlten fünf Klumpen zurück");
+    });
+
+    [Test]
+    public static void OneBallIsNeverMoreThanTwentyFiveVoxels() => Form(1, (_, a, spot, pump) =>
+    {
+        foreach (var (x, y) in new[] { (2, 3), (5, 3), (2, 10) }) a.WorkAction(spot, WorkActionKind.Add, x, y, 0, 3);
+        Assert.Eventually(() => Placed(a, spot, 0) >= 25, pump, "drei Pinselstriche");
+        Assert.Equal(25, Placed(a, spot, 0), "ein Klumpen gibt 25 Würfel, nicht 27");
+        a.RequestBreak(spot);
+        Assert.Eventually(() => !a.Workpieces.ContainsKey(spot) && AllClay(a) == 1, pump, "der eine Klumpen zurück");
+    });
+
+    [Test]
+    public static void SpareClayComesBackWhenThePieceIsDone() => Form(10, (_, a, spot, pump) =>
+    {
+        // 50 Würfel daneben setzen (zwei Klumpen), die Vorlage füllen (acht Klumpen) und das Daneben wieder wegnehmen
+        var extra = Enumerable.Range(0, 256).Select(i => (X: i % 16, Y: i / 16)).Where(c => !Brick.At(c.X, c.Y, 0)).Take(50).ToList();
+        foreach (var (x, y) in extra) a.WorkAction(spot, WorkActionKind.Add, x, y, 0, 1);
+        for (int l = 0; l < Brick.Layers; l++) AddTemplate(a, spot, l);
+        Assert.Eventually(() => Placed(a, spot, 0) == 146 && Placed(a, spot, 1) == 96 && a.Inventory.CountOf(ItemIds.ClayBall) == 0, pump, "zehn Klumpen verbaut");
+        foreach (var (x, y) in extra) a.WorkAction(spot, WorkActionKind.Remove, x, y, 0, 1);
+        Assert.Eventually(() => !a.Workpieces.ContainsKey(spot) && a.Inventory.CountOf(ItemIds.RawBrick) == 4, pump, "Ziegel fertig");
+        Assert.Equal(10 - Brick.Cost, a.Inventory.CountOf(ItemIds.ClayBall), "zwei ganze Klumpen kommen zurück");
+    });
+
+    [Test]
+    public static void RestartGivesNoFreeClay()
+    {
+        string dir = MechanicsTests.TempDir();
+        try
+        {
+            BlockPos spot;
+            using (var server = new GameServer(MechanicsTests.Options(dir)))
+            {
+                server.Start();
+                using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
+                spot = LayClay(server, a, () => a.Poll(_ => { }), 1);
+            }
+            using (var server = new GameServer(MechanicsTests.Options(dir)))
+            {
+                server.Start();
+                Assert.Equal(0, server.WorkpieceAt(spot)!.ClayVoxels, "Vorlage gewählt, aber noch nichts bezahlt");
+            }
+
+            // Stand von vor Vintage-Treue 1: ohne das Feld war der Ton schon beim Wählen bezahlt
+            string path = Path.Combine(dir, "workpieces.json");
+            var saved = JsonNode.Parse(File.ReadAllText(path))!;
+            saved["Pieces"]![0]!.AsObject().Remove("ClayVoxels");
+            File.WriteAllText(path, saved.ToJsonString());
+            using (var server = new GameServer(MechanicsTests.Options(dir)))
+            {
+                server.Start();
+                Assert.Equal(Brick.Cost * Workpieces.VoxelsPerClay, server.WorkpieceAt(spot)!.ClayVoxels, "alter Stand: der Ton liegt bereit");
+            }
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    private static void Form(int balls, Action<GameServer, GameClient, BlockPos, Action> test)
+    {
+        string dir = MechanicsTests.TempDir();
+        try
+        {
+            using var server = new GameServer(MechanicsTests.Options(dir));
+            server.Start();
+            using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
+            void Pump() => a.Poll(_ => { });
+            var spot = LayClay(server, a, Pump, balls);
+            test(server, a, spot, Pump);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    /// <summary>Ton in die Hand, auf Granit legen und die Ziegelform wählen.</summary>
+    private static BlockPos LayClay(GameServer server, GameClient a, Action pump, int balls)
+    {
+        var feet = a.StartPosition.ToBlockPos();
+        Assert.Eventually(() => a.World.HasChunk(feet.Chunk), pump, "Chunk");
+        var ground = feet.Offset(1, -1, 0);
+        var spot = ground.Offset(0, 1, 0);
+        server.SetBlocks((ground, BlockIds.Granite), (spot, BlockIds.Air));
+        server.ClearInventoryForTest("Anna");
+        server.SetSlotForTest("Anna", 0, new ItemStack(ItemIds.ClayBall, balls));
+        a.SelectSlot(0);
+        Assert.Eventually(() => a.World.GetBlock(ground) == BlockIds.Granite && a.Inventory.CountOf(ItemIds.ClayBall) == balls, pump, "Unterlage und Ton");
+        a.UseBlock(ground);
+        Assert.Eventually(() => a.Workpieces.ContainsKey(spot), pump, "Ton liegt am Boden");
+        a.WorkAction(spot, WorkActionKind.Select, Brick.Id);
+        Assert.Eventually(() => a.Workpieces.TryGetValue(spot, out var w) && w.Recipe == Brick.Id, pump, "Vorlage gewählt");
+        return spot;
+    }
+
+    /// <summary>Alle Würfel der Vorlage in dieser Schicht einzeln setzen.</summary>
+    private static void AddTemplate(GameClient a, BlockPos spot, int layer)
+    {
+        for (int y = 0; y < Workpieces.Size; y++)
+        for (int x = 0; x < Workpieces.Size; x++)
+            if (Brick.At(x, y, layer)) a.WorkAction(spot, WorkActionKind.Add, x, y, layer, 1);
+    }
+
+    private static int Placed(GameClient a, BlockPos spot, int layer) =>
+        a.Workpieces.TryGetValue(spot, out var w) ? Enumerable.Range(0, 256).Count(i => w.At(i % 16, i / 16, layer)) : -1;
+
+    /// <summary>Klumpen im Inventar und am Boden.</summary>
+    private static int AllClay(GameClient a) => a.Inventory.CountOf(ItemIds.ClayBall)
+        + a.Entities.Values.Where(e => e.Kind == EntityKind.Item && e.ItemId == ItemIds.ClayBall).Sum(e => e.Count);
+}

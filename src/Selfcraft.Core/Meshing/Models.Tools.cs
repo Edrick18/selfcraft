@@ -1,0 +1,198 @@
+using Selfcraft.Core.Items;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Core.Meshing;
+
+/// <summary>
+/// Werkzeuge als richtige Körper mit Stiel und Kopf statt ausgestanzter Bilder. Gebaut wird aufrecht (Stiel entlang +Y, Schneide
+/// nach +X, Pixel um die Mitte), dann um <see cref="ToolTurn"/> gedreht: Stiel unten links, Kopf oben rechts wie im
+/// Inventarbild. So passen die Formen in die Hand, zu den Mitspielern und auf den Boden.
+/// </summary>
+public static partial class Models
+{
+    /// <summary>Wo die Faust den Stiel umfasst (Pixel entlang des aufrechten Stiels).</summary>
+    public const float ToolGrip = -7;
+
+    /// <summary>Drehung aus der aufrechten Lage in die Lage des Bildes (Grad um Z).</summary>
+    public const float ToolTurn = -45;
+
+    private static readonly Dictionary<ushort, IReadOnlyList<ModelBox>?> ToolCache = new();
+
+    /// <summary>Die Form eines Werkzeugs, oder null, wenn der Gegenstand keins mit eigener Form ist.</summary>
+    public static IReadOnlyList<ModelBox>? Tool(ushort itemId)
+    {
+        lock (Lock)
+        {
+            if (ToolCache.TryGetValue(itemId, out var cached)) return cached;
+            var built = BuildTool(itemId) is { } upright ? (GunState.Has(itemId) ? SeparateThin(upright) : Separate(upright)).Select(b => b.Spun(ToolTurn)).ToList() : null;
+            return ToolCache[itemId] = built;
+        }
+    }
+
+    /// <summary>Wie weit die Spitze eines Geschosses in der aufrechten Lage vom Mittelpunkt entfernt ist (Pixel), oder 0.</summary>
+    public static float TipOf(ushort itemId) => itemId == ItemIds.Thorn ? ThornTip : Hunting.IsArrow(itemId) ? 8 : Hunting.IsBolt(itemId) ? 6 : Hunting.IsSpear(itemId) ? 11.5f
+        : itemId == ItemIds.Harpoon ? 10 : itemId == ItemIds.SleepDart ? 6.5f : 0; // Ausrüstung
+
+    /// <summary>Pfeil, Bolzen oder Speer im Flug: aufrecht (Schaft entlang +Y), mit der Spitze im Ursprung.</summary>
+    public static MeshData Projectile(ushort itemId, byte look = 0)
+    {
+        var m = new MeshData();
+        if ((Calibers.Of(itemId) is { } ball ? FlyingBall(ball) : BuildTool(itemId, look)) is not { } upright) return m;
+        Emit(m, Separate(upright), 0, -TipOf(itemId) / 16f, 0, 1, 0);
+        return m;
+    }
+
+    /// <param name="tempered">Angelassen: Schneide, Spitze oder Bahn strohgelb mit blassblauem Saum (Models.Quench.cs).</param>
+    private static List<ModelBox>? BuildTool(ushort itemId, bool tempered = false)
+    {
+        if (Hunting.LauncherOf(itemId) is { } launcher) return LauncherShape(launcher, 0, false);
+        if (BenchToolBody(itemId) is { } benchTool) return benchTool; // Löffelbohrer und Feile (Models.WeaponBench.cs)
+        if (Calibers.Of(itemId) is not null) return null; // Kugel und Schrot sind kein Werkzeug
+        if (ElectricItems.IsPowered(itemId) && Modern.GroupOf(itemId) is null) return BuildPowered(itemId); // Bohrhammer, Kettensäge (Models.PowerTools.cs)
+        if (Hunting.ProjectileOf(itemId) is { } projectile)
+        {
+            if (itemId == ItemIds.Thorn) return ThornShape(); // Models.Monsters.cs
+            if (projectile.Kind is Hunting.AmmoKind.Arrow or Hunting.AmmoKind.Broadhead) return Arrow(projectile);
+            if (projectile.Kind == Hunting.AmmoKind.Bolt) return Bolt(projectile);
+            if (projectile.Kind == Hunting.AmmoKind.Javelin) return Javelin(projectile, tempered);
+            if (projectile.Kind == Hunting.AmmoKind.Harpoon) return HarpoonShape(0);
+            if (projectile.Kind == Hunting.AmmoKind.Dart) return DartShape();
+        }
+        if (HammerBody(itemId, tempered) is { } geologist) return geologist; // Geologenhammer (Models.Prospect.Hammer.cs)
+        if (RammerBody(itemId) is { } rammer) return rammer; // Holzstampfer (Models.Earthen.cs)
+        if (!ItemRegistry.Exists(itemId) || ItemRegistry.Tool(itemId) is not { } tool) return null;
+        string key = ItemRegistry.Get(itemId).Key;
+        int grip = key.EndsWith("_bone") ? BlockRegistry.TileToolBone : BlockRegistry.TileToolWood;
+        int cord = BlockRegistry.TileToolCord;
+        var made = ToolMaterials.Of(itemId); // aus einem Werkzeugmaterial: dessen Flächen
+        var early = StoneAgeMaterials.StuffOf(itemId); // aus einem Werkstoff der Steinzeit
+        int head = made is { } from ? ToolMaterials.SurfaceTile(from.Metal)
+            : early is { } old ? StoneAgeMaterials.SurfaceTile(old)
+            : key.Split('_')[0] is "crank" or "breast" ? BlockRegistry.TileToolMetal0 + 2 // Mechanik: Eisen
+            : -1;
+        if (tool.Kind == ToolKind.FireStarter) head = BlockRegistry.TileToolWood;
+        if (tool.Kind == ToolKind.Needle) head = BlockRegistry.TileToolBone; // Nähzeug: eine Knochennadel
+        if (head < 0) return null; // Gussformen und Waschpfanne bleiben Bilder
+        bool stone = early is { } rock && rock is not (StoneAgeStuff.Wood or StoneAgeStuff.Bone);
+        // Schneiden, Spitzen und Schlagflächen heller als der Körper: so liest man die Form
+        int edge = made is { } of ? ToolMaterials.EdgeTile(of.Metal)
+            : early is { } soft ? StoneAgeMaterials.EdgeTile(soft)
+            : BlockRegistry.TileToolEdge0 + 4;
+        int leather = BlockRegistry.TileToolLeather;
+
+        var list = new List<ModelBox>();
+        void B(float x0, float y0, float z0, float x1, float y1, float z1, int tile) => list.Add(new ModelBox(x0, y0, z0, x1, y1, z1, tile));
+        void Binding(float y0, float y1) => B(-1.1f, y0, -1.1f, 1.1f, y1, 1.1f, cord);
+
+        // Geschmiedetes formt jedes Material in seinem eigenen Stil (Models.Smithed)
+        if (made is { } metal && SmithedBody(tool, ToolMaterials.Get(metal.Metal).Style, head, edge, grip,
+                tempered ? HardTile(metal.Metal, 2) : edge, tempered ? HardTile(metal.Metal, 3) : -1) is { } smithed) return smithed;
+
+        // Steinköpfe haben eigene Umrisse; die Sichel (Bogen mit Zähnen) steht weiter unten
+        if (stone && tool.Form != ToolForm.Sickle && StoneBody(tool, early == StoneAgeStuff.Stone, head, edge, grip) is { } rocky) return rocky;
+
+        // Was bleibt: Holz und Knochen, Sicheln der Steinzeit, Kurbelsäge, Brustbohrer und Feuerbohrer
+        switch (tool.Form)
+        {
+            case ToolForm.Sickle:
+            {
+                // ein gebogener Holz- oder Knochenrücken mit Zähnen aus Feuerstein oder dem eigenen Stein
+                int arc = key.StartsWith("bone") ? BlockRegistry.TileToolBone : BlockRegistry.TileToolWood;
+                B(-0.8f, -10.25f, -0.7f, 0.8f, -2, 0.7f, grip);
+                B(-1, -11.25f, -0.85f, 1, -10.25f, 0.85f, grip);
+                B(-0.95f, -5.25f, -0.85f, 0.95f, -3, 0.85f, leather);
+                B(-1, -2, -0.9f, 1, -0.75f, 0.9f, cord);
+                B(-0.6f, -0.75f, -0.4f, 0.9f, 1.5f, 0.4f, arc);
+                B(0.5f, 1, -0.38f, 2.5f, 2.75f, 0.38f, arc);
+                B(2, 2.25f, -0.36f, 4, 4.5f, 0.36f, arc);
+                B(3, 4.5f, -0.34f, 4.75f, 7, 0.34f, arc);
+                B(2, 6.75f, -0.32f, 4, 8.75f, 0.32f, arc);
+                B(0, 8, -0.3f, 2.25f, 9.75f, 0.3f, arc);
+                B(-2.25f, 7.75f, -0.28f, 0, 9.25f, 0.28f, arc);
+                SickleTeeth(list, stone ? head : BlockRegistry.TileToolFlint, stone ? edge : BlockRegistry.TileToolEdge0);
+                return list;
+            }
+            case ToolForm.Club when head == BlockRegistry.TileToolWood:
+                B(-0.8f, -10.25f, -0.8f, 0.8f, -1, 0.8f, grip);
+                B(-1, -11.25f, -1, 1, -10.25f, 1, grip);
+                B(-0.95f, -3, -0.95f, 0.95f, -1, 0.95f, leather);
+                B(-1.3f, -1, -1.3f, 1.3f, 3.5f, 1.3f, grip);
+                B(-2.1f, 3.5f, -2.1f, 2.1f, 9.25f, 2.1f, grip);
+                B(-1.5f, 9.25f, -1.5f, 1.5f, 10.5f, 1.5f, BlockRegistry.TileWoodEnd);
+                return list;
+            case ToolForm.Mallet when head == BlockRegistry.TileToolWood:
+                B(-0.8f, -10.25f, -0.8f, 0.8f, 4, 0.8f, grip);
+                B(-1, -11.25f, -1, 1, -10.25f, 1, grip);
+                B(-0.95f, -3, -0.95f, 0.95f, -1, 0.95f, leather);
+                B(-3.5f, 4, -2, 3.5f, 8.75f, 2, grip);
+                foreach (float s in new[] { -1f, 1f })
+                    B(MathF.Min(3.5f * s, 4.25f * s), 4.25f, -1.8f, MathF.Max(3.5f * s, 4.25f * s), 8.5f, 1.8f, edge);
+                B(-0.7f, 8.75f, -0.7f, 0.7f, 9.25f, 0.7f, edge);
+                return list;
+            case ToolForm.Saw: // Kurbelsäge: Griff, Getriebe, Blatt mit Zähnen im Bügel
+                B(-0.8f, -10.25f, -0.8f, 0.8f, -3, 0.8f, grip);
+                B(-1, -11.25f, -1, 1, -10.25f, 1, grip);
+                B(-0.95f, -5.25f, -0.95f, 0.95f, -3.25f, 0.95f, leather);
+                B(-2, -3, -1.2f, 2, 0.5f, 1.2f, head);
+                B(-3.25f, -2, -0.5f, -2, -0.75f, 0.5f, grip);
+                B(-4, -2.75f, -0.6f, -3.25f, 0, 0.6f, leather);
+                B(0, 0.5f, -0.25f, 1.75f, 10.5f, 0.25f, head);
+                for (float y = 1; y < 10; y += 1.5f) B(1.75f, y, -0.2f, 2.75f, y + 0.75f, 0.2f, edge);
+                B(-3, 0.5f, -0.5f, -2, 10.5f, 0.5f, head);
+                B(-2, 9.5f, -0.45f, 0, 10.5f, 0.45f, head);
+                B(-2, 0.5f, -0.45f, 0, 1.25f, 0.45f, head);
+                return list;
+            case ToolForm.Drill: // Brustbohrer: Brustplatte, Kurbelrad, Bohrer
+                B(-2.5f, -10.75f, -1.2f, 2.5f, -9.75f, 1.2f, grip);
+                B(-0.7f, -9.75f, -0.7f, 0.7f, -1, 0.7f, grip);
+                B(-0.95f, -8, -0.95f, 0.95f, -6, 0.95f, leather);
+                B(-1.2f, -1, -1.2f, 1.2f, 3, 1.2f, head);
+                B(-3, -2.5f, -0.5f, -1.2f, 2.5f, 0.5f, head);
+                B(-3.75f, -1.5f, -0.35f, -3, 1.5f, 0.35f, head);
+                B(-4.75f, -0.5f, -0.9f, -3.75f, 0.5f, 0.9f, leather);
+                B(-0.6f, 3, -0.6f, 0.6f, 6, 0.6f, head);
+                B(-1, 4, -1, 1, 5, 1, head);
+                B(-0.45f, 6, -0.45f, 0.45f, 10, 0.45f, edge);
+                B(-0.25f, 10, -0.25f, 0.25f, 11.25f, 0.25f, edge);
+                return list;
+        }
+
+        switch (tool.Kind)
+        {
+            case ToolKind.Tongs: // aus Holz oder Knochen
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    B(MathF.Min(0.5f * s, 1.7f * s), -10.5f, -0.5f, MathF.Max(0.5f * s, 1.7f * s), 4, 0.5f, head);
+                    B(MathF.Min(1.2f * s, 2.5f * s), 4, -0.5f, MathF.Max(1.2f * s, 2.5f * s), 7.5f, 0.5f, head);
+                    B(MathF.Min(0.4f * s, 2.5f * s), 7.5f, -0.5f, MathF.Max(0.4f * s, 2.5f * s), 8.75f, 0.5f, edge);
+                }
+                B(-1.7f, -1, -0.9f, 1.7f, 0.5f, 0.9f, cord); // zusammengebunden
+                break;
+            case ToolKind.FireStarter: // Bohrstab auf seinem Brett, daneben der Bogen, dessen Schnur um den Stab läuft
+                B(-0.7f, -8.25f, -0.7f, 0.7f, 8.5f, 0.7f, grip);
+                B(-1, 8.5f, -1, 1, 10, 1, leather);                 // Handschutz oben
+                B(-3.5f, -10, -1.4f, 3.5f, -8.25f, 1.4f, grip);     // Zunderbrett
+                B(-0.9f, -8.5f, -1.5f, 0.9f, -7.9f, 1.5f, leather); // verkohltes Loch
+                B(3.5f, -4.5f, -0.45f, 4.5f, 4.5f, 0.45f, grip);    // Bogen
+                B(2.25f, 4.5f, -0.45f, 3.5f, 6, 0.45f, grip);
+                B(2.25f, -6, -0.45f, 3.5f, -4.5f, 0.45f, grip);
+                Binding(-1, 1.5f);
+                B(0.7f, 0.5f, -0.3f, 2.25f, 1.25f, 0.3f, cord);
+                B(1.6f, 1.25f, -0.3f, 2.4f, 5.5f, 0.3f, cord);
+                B(1.6f, -5.5f, -0.3f, 2.4f, 0.5f, 0.3f, cord);
+                break;
+            case ToolKind.Needle: // Knochennadel mit Öhr, am Griff das Knäuel Zwirn
+                B(-0.4f, -10.25f, -0.4f, 0.4f, 6, 0.4f, head);
+                B(-0.9f, 6, -0.4f, -0.4f, 9, 0.4f, head);
+                B(0.4f, 6, -0.4f, 0.9f, 9, 0.4f, head);
+                B(-0.9f, 9, -0.4f, 0.9f, 10, 0.4f, head);
+                B(-1.6f, -8.5f, -1.6f, 1.6f, -5, 1.6f, cord);
+                B(0.2f, 7, -0.2f, 2.4f, 7.5f, 0.2f, cord);  // der Faden hängt aus dem Öhr
+                B(1.9f, 1, -0.2f, 2.4f, 7, 0.2f, cord);
+                break;
+            default:
+                return null;
+        }
+        return list;
+    }
+}

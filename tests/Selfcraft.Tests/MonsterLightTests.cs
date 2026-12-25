@@ -1,0 +1,336 @@
+using System.Net;
+using Selfcraft.Core.Client;
+using Selfcraft.Core.Entities;
+using Selfcraft.Core.Items;
+using Selfcraft.Core.Math;
+using Selfcraft.Core.Server;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Tests;
+
+/// <summary>Monster meiden das Licht: Es schützt den Spieler, und sie betreten es nicht. Tiere und Raubtiere stört es nicht.</summary>
+public static class MonsterLightTests
+{
+    private static readonly EntityKind[] Monsters = [.. Creatures.All.Where(c => c.Category == CreatureCategory.Monster).Select(c => c.Kind)];
+
+    /// <summary>Eine geschlossene dunkle Halle (innen 33 × 33, 5 hoch) um den Spieler in der Mitte, bei Nacht.</summary>
+    internal sealed class Hall(GameServer server, GameClient client, BlockPos feet)
+    {
+        public const int Half = 16, High = 5;
+        public GameServer Server => server;
+        public GameClient A => client;
+        public BlockPos Feet => feet;
+        public int Hurts { get; private set; }
+        public int Strikes { get; private set; }
+
+        public void Pump() => client.Poll(e =>
+        {
+            if (e is ClientEvent.Hurt { Cause: (byte)DamageCause.Creature }) Hurts++;
+            if (e is ClientEvent.EntityStrike) Strikes++;
+        });
+
+        public Vec3d At(double dx, double dz) => new(feet.X + 0.5 + dx, feet.Y, feet.Z + 0.5 + dz);
+
+        public void Until(Func<bool> condition, string what, int timeoutMs = 15000) => Assert.Eventually(condition, Pump, what, timeoutMs);
+
+        /// <summary>Setzt einen Block in der Halle und wartet, bis die Monster das neue Licht kennen (sie sehen alle vier Takte nach).</summary>
+        public void Set(int dx, int dy, int dz, ushort id)
+        {
+            server.SetBlocks((feet.Offset(dx, dy, dz), id));
+            Watch(0.4, () => { });
+        }
+
+        /// <summary>Beobachtet eine Weile, Takt für Takt.</summary>
+        public void Watch(double seconds, Action look)
+        {
+            var until = DateTime.UtcNow.AddSeconds(seconds);
+            while (DateTime.UtcNow < until) { look(); Pump(); Thread.Sleep(10); }
+        }
+
+        public int Spawn(EntityKind kind, double dx, double dz) => server.SpawnWildForTest(kind, At(dx, dz));
+
+        public (Vec3d At, double Light, int? Target, bool Fleeing) Monster(int id) =>
+            server.MonsterForTest(id) ?? throw new Exception("das Monster ist fort");
+
+        public double Distance(int id)
+        {
+            var d = Monster(id).At - At(0, 0);
+            return System.Math.Sqrt(d.X * d.X + d.Z * d.Z);
+        }
+
+        public void Hold(ushort item)
+        {
+            server.SetSlotForTest("Anna", 0, item == 0 ? ItemStack.Empty : new ItemStack(item, 1));
+            Until(() => client.Inventory[0].Id == item, "in der Hand");
+            client.SelectSlot(0);
+        }
+
+        /// <summary>Neuer Anfang: keine Wesen, gesund, nichts gezählt.</summary>
+        public void Clear()
+        {
+            server.RemoveCreaturesNearForTest(At(0, 0), 60);
+            server.SetHealthForTest("Anna", 100);
+            Watch(0.3, () => { });
+            Hurts = Strikes = 0;
+        }
+
+        /// <summary>Das Monster darf eine Weile nicht schaden und keinen Fuß ins Licht setzen. Gibt den kleinsten Abstand zum Spieler zurück.</summary>
+        public double StaysOut(int id, double seconds, string who)
+        {
+            Hurts = Strikes = 0;
+            double nearest = double.PositiveInfinity;
+            Watch(seconds, () =>
+            {
+                var m = Monster(id);
+                Assert.True(m.Light <= Darkness.MaxLight, $"{who} steht im Licht {m.Light:0.0}");
+                Assert.True(m.Target is null, $"{who} jagt jemanden im Licht");
+                nearest = System.Math.Min(nearest, Distance(id));
+            });
+            Assert.True(Hurts == 0 && Strikes == 0, $"{who}: {Hurts} Treffer und {Strikes} Schläge gegen jemanden im Licht");
+            return nearest;
+        }
+    }
+
+    /// <summary>Jede Monsterart in ihrer eigenen Halle, alle zugleich: Die Arten warten nicht aufeinander.</summary>
+    private static void Each(Action<Hall, EntityKind, string> body)
+    {
+        var halls = Monsters.Select(kind => Task.Factory.StartNew(() => Run(h => body(h, kind, Creatures.Get(kind).Name)), TaskCreationOptions.LongRunning)).ToArray();
+        try { Task.WaitAll(halls); }
+        catch (AggregateException all) { throw new Exception(string.Join(" | ", all.InnerExceptions.Select(e => e.Message)), all.InnerException); }
+    }
+
+    internal static void Run(Action<Hall> body)
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "selfcraft-test-" + Guid.NewGuid().ToString("N")[..8]);
+        try
+        {
+            using var server = new GameServer(new ServerOptions
+            {
+                WorldDirectory = dir, Port = 0, BindAddress = IPAddress.Loopback, Seed = 4711, ViewDistance = 3,
+                Admins = ["Anna"], SpawnCreatures = false, Settings = new WorldSettings(),
+            });
+            server.Start();
+            using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
+            var feet = a.StartPosition.ToBlockPos();
+            var hall = new Hall(server, a, feet);
+            hall.Until(() => a.World.HasChunk(feet.Offset(-Hall.Half - 1, 0, -Hall.Half - 1).Chunk) && a.World.HasChunk(feet.Offset(Hall.Half + 1, 0, Hall.Half + 1).Chunk), "Chunks");
+            server.SetTimeOfDayForTest(23);
+            server.AirTemperatureForTest = 15;
+            server.FillForTest(feet.Offset(-Hall.Half - 1, -1, -Hall.Half - 1), feet.Offset(Hall.Half + 1, Hall.High, Hall.Half + 1), BlockIds.Stone);
+            server.FillForTest(feet.Offset(-Hall.Half, 0, -Hall.Half), feet.Offset(Hall.Half, Hall.High - 1, Hall.Half), BlockIds.Air);
+            a.SendMove(hall.At(0, 0), 0, 0);
+            hall.Until(() => server.PositionForTest("Anna") is { } p && (p - hall.At(0, 0)).Length < 0.01, "in der Mitte");
+            hall.Clear();
+            body(hall);
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { /* der Server hält vielleicht noch eine Datei */ }
+        }
+    }
+
+    [Test]
+    public static void ATorchKeepsThePlayerSafeAndWithoutItTheyAttack() => Each((h, kind, who) =>
+    {
+        h.Set(1, 0, 0, BlockIds.Torch);
+        int id = h.Spawn(kind, 13, 1);
+        double nearest = h.StaysOut(id, 8, who);
+        if (nearest >= 11) nearest = System.Math.Min(nearest, h.StaysOut(id, 8, who)); // wer langsam geht und viel zur Seite zieht, braucht länger
+        Assert.True(nearest < 11, $"{who} schleicht bis an den Rand des Lichts (kam nur auf {nearest:0.0} heran)");
+
+        // Gegenprobe: ohne Fackel greift dasselbe Monster an und verletzt
+        h.Set(1, 0, 0, BlockIds.Air);
+        h.Until(() => h.Hurts > 0, $"{who} greift im Dunkeln an");
+        h.Clear();
+    });
+
+    [Test]
+    public static void ATorchStopsTheChaseAndTakingItAwayResumesIt() => Each((h, kind, who) =>
+    {
+        int id = h.Spawn(kind, 9, 0);
+        h.Until(() => h.Monster(id).Target is not null && h.Distance(id) < (kind == EntityKind.Spitter ? 9.5 : 7), $"{who} jagt im Dunkeln");
+        h.Set(-1, 0, 0, BlockIds.Torch);
+        // es stand schon mitten im neuen Licht: sofort ablassen, hinaus und draußen bleiben
+        int before = h.Hurts;
+        Assert.True(h.Monster(id).Target is null, $"{who} lässt ab");
+        h.Until(() => h.Monster(id).Light <= Darkness.MaxLight, $"{who} läuft aus dem Licht", 5000);
+        Assert.Equal(before, h.Hurts, $"{who}: kein Treffer nach dem Aufstellen");
+        h.StaysOut(id, 4, who);
+        h.Set(-1, 0, 0, BlockIds.Air);
+        h.Until(() => h.Monster(id).Target is not null, $"{who} jagt wieder", 5000);
+        h.Until(() => h.Hurts > 0, $"{who} greift wieder an");
+        h.Clear();
+    });
+
+    [Test]
+    public static void ATorchInEitherHandProtects() => Each((h, kind, who) =>
+    {
+        h.Hold(BlockIds.Torch);
+        h.Watch(0.2, () => { });
+        // in der Haupthand; es steht erst drei Blöcke neben dem Spieler im Licht und muss hinaus
+        int id = h.Spawn(kind, 3, 0);
+        h.Until(() => h.Monster(id).Light <= Darkness.MaxLight, $"{who} weicht der Fackel in der Hand", 5000);
+        Assert.Equal(0, h.Hurts, $"{who}: kein Treffer");
+        double near = h.StaysOut(id, 3, who);
+        Assert.True(near > 6, $"{who} bleibt außer Reichweite ({near:0.0})");
+
+        // in der Nebenhand
+        h.A.SwapHands();
+        h.Until(() => h.A.OffHand.Id == BlockIds.Torch && h.A.Inventory[0].IsEmpty, "Fackel in der Nebenhand");
+        h.StaysOut(id, 3, who);
+
+        // auf das Monster zugehen: es weicht zurück
+        h.A.SendMove(h.At(4, 0), 0, 0);
+        h.Watch(1.5, () => { });
+        Assert.True(h.Monster(id).Light <= Darkness.MaxLight && h.Hurts == 0, $"{who} weicht zurück");
+        h.A.SendMove(h.At(0, 0), 0, 0);
+
+        // weggesteckt: ungeschützt
+        h.A.SwapHands();
+        h.Until(() => h.A.Inventory[0].Id == BlockIds.Torch && h.A.OffHand.IsEmpty, "wieder in der Haupthand");
+        h.A.SelectSlot(1);
+        h.Until(() => h.Hurts > 0, $"{who} greift an, sobald die Fackel weggesteckt ist", 20000);
+        h.Clear();
+    });
+
+    [Test]
+    public static void AHeadlampProtectsLikeATorchUntilItGoesOut() => Each((h, kind, who) =>
+    {
+        var lit = Outfit.SwitchLamp(new ItemStack(ItemIds.Headlamp, 1), true);
+        h.Hold(0); // die Hände sind leer
+        h.Server.SetHeadlampForTest("Anna", lit);
+        h.Watch(0.2, () => { });
+        int id = h.Spawn(kind, 3, 0);
+        h.Until(() => h.Monster(id).Light <= Darkness.MaxLight, $"{who} weicht der Stirnlampe", 5000);
+        Assert.Equal(0, h.Hurts, $"{who}: kein Treffer");
+        double near = h.StaysOut(id, 3, who);
+        Assert.True(near > 6, $"{who} bleibt außer Reichweite ({near:0.0})");
+
+        // der Akku geht zu Ende: ungeschützt
+        h.Server.SetHeadlampForTest("Anna", lit with { Data = ElectricItems.FullCharge(ItemIds.Headlamp) - 1 });
+        h.Until(() => Outfit.HeadLight(h.A.Armor) == 0, "Akku leer, die Lampe ist aus", 5000);
+        h.Until(() => h.Hurts > 0, $"{who} greift an, sobald sie aus ist", 20000);
+        h.Clear();
+    });
+
+    [Test]
+    public static void InTheLightTheyRunIntoTheDarkOrCower() => Each((h, kind, who) =>
+    {
+        // Eine Kammer (innen 7 × 7) um den Spieler, hell erleuchtet, mit einem Ausgang, dahinter ein Gang um die Ecke ins Dunkle
+        void Wall(int x0, int z0, int x1, int z1, ushort id) => h.Server.FillForTest(h.Feet.Offset(x0, 0, z0), h.Feet.Offset(x1, Hall.High - 1, z1), id);
+        Wall(-4, -4, 4, -4, BlockIds.Stone);
+        Wall(-4, 4, 4, 4, BlockIds.Stone);
+        Wall(-4, -4, -4, 4, BlockIds.Stone);
+        Wall(4, -4, 4, 4, BlockIds.Stone);
+        h.Server.SetBlocks((h.Feet.Offset(-3, 0, -3), BlockIds.Torch), (h.Feet.Offset(3, 0, 3), BlockIds.Torch));
+        h.Watch(0.4, () => { });
+        // zu: nirgends dunkel, also kauert es, direkt neben dem Spieler, und tut nichts
+        int id = h.Spawn(kind, 1.2, 0);
+        h.Watch(0.5, () => { });
+        var start = h.Monster(id);
+        Assert.True(start.Light > Darkness.MaxLight, "hell in der Kammer");
+        h.Watch(4, () => Assert.True((h.Monster(id).At - start.At).Length < 0.6 && h.Monster(id).Target is null, $"{who} kauert auf der Stelle"));
+        Assert.True(h.Hurts == 0 && h.Strikes == 0, $"{who} schadet im Licht nicht");
+
+        // auf: hinaus und um die Ecke
+        int gate = Creatures.Get(kind).HalfWidth > 0.5 ? 1 : 0; // der Erzrücken braucht drei Blöcke Breite
+        Wall(-gate, 4, gate, 4, BlockIds.Air);
+        h.Until(() => h.Monster(id).Light <= Darkness.MaxLight, $"{who} findet hinaus ins Dunkle", 8000);
+        Assert.Equal(0, h.Hurts, $"{who}: auch unterwegs kein Treffer");
+    });
+
+    [Test]
+    public static void HitFromTheLightTheyFlee() => Each((h, kind, who) =>
+    {
+        // Fackel hinter dem Spieler: er steht im Licht (8), das Monster vor ihm im Dunkeln (höchstens 6)
+        h.Set(-6, 0, 0, BlockIds.Torch);
+        int id = h.Spawn(kind, 2.2, 0);
+        h.Until(() => h.A.Entities.ContainsKey(id), "zu sehen");
+        float health = h.Server.AnimalForTest(id)!.Value.Health;
+        h.Server.MoveAnimalForTest(id, h.At(2.2, 0));
+        h.A.Attack(id);
+        h.Until(() => h.Server.AnimalForTest(id)!.Value.Health < health, "getroffen");
+        var m = h.Monster(id);
+        Assert.True(m.Fleeing && m.Target is null, $"{who} flieht, statt sich zu wehren");
+        double far = 0;
+        h.Watch(3, () => far = System.Math.Max(far, h.Distance(id)));
+        Assert.True(far > 7, $"{who} flieht weit genug ({far:0.0})");
+        Assert.True(h.Hurts == 0 && h.Strikes == 0, $"{who} schlägt nicht zurück");
+        h.Clear();
+
+        // Gegenprobe im Dunkeln: dort wehrt es sich
+        h.Set(-6, 0, 0, BlockIds.Air);
+        int foe = h.Spawn(kind, 2.2, 0);
+        h.Until(() => h.A.Entities.ContainsKey(foe), "zu sehen");
+        h.A.Attack(foe);
+        h.Until(() => h.Hurts > 0, $"{who}: im Dunkeln wehrt es sich");
+    });
+
+    [Test]
+    public static void TheyPreferWhoeverStandsInTheDark() => Run(h =>
+    {
+        using var ben = GameClient.Connect("127.0.0.1", h.Server.Port, "Ben", TimeSpan.FromSeconds(10));
+        int benHurt = 0;
+        void Both() { h.Pump(); ben.Poll(e => { if (e is ClientEvent.Hurt { Cause: (byte)DamageCause.Creature }) benHurt++; }); }
+        h.Set(-3, 0, 0, BlockIds.Torch); // Anna in der Mitte im Licht 11, Ben weiter weg im Dunkeln
+        ben.SendMove(h.At(14, 0), 0, 0);
+        Assert.Eventually(() => h.Server.PositionForTest("Ben") is { } p && (p - h.At(14, 0)).Length < 0.01, Both, "Ben im Dunkeln");
+        int id = h.Spawn(EntityKind.Crawler, 6.5, 0);
+        Assert.Eventually(() => benHurt > 0, Both, "es geht auf den Spieler im Dunkeln los, obwohl der andere näher ist");
+        Assert.True(h.Hurts == 0, "nicht auf den im Licht");
+        Assert.True(h.Monster(id).Light <= Darkness.MaxLight, "und bleibt dabei im Dunkeln");
+    });
+
+    [Test]
+    public static void TheyLoseInterestAfterAWhile() => Each((h, kind, who) =>
+    {
+        h.Set(1, 0, 0, BlockIds.Torch);
+        int id = h.Spawn(kind, 10, 0);
+        h.Watch(2, () => { });
+        h.Server.LurkForTest(id, 24.5);
+        double far = 0;
+        h.Watch(5, () => far = System.Math.Max(far, h.Distance(id)));
+        Assert.True(far > 12, $"{who} zieht ab ({far:0.0})");
+        h.Clear();
+    });
+
+    [Test]
+    public static void WolvesDoNotCareAboutLight() => Run(h =>
+    {
+        h.Set(1, 0, 0, BlockIds.Torch);
+        h.Spawn(EntityKind.Wolf, 5, 0);
+        h.Until(() => h.Hurts > 0, "ein Wolf greift auch neben der Fackel an");
+    });
+
+    [Test]
+    public static void TheyAppearUpToTheSameLight() => Run(h =>
+    {
+        h.Set(0, 0, 0, BlockIds.Torch); // Licht 14, je Block eine Stufe weniger
+        int light = BlockRegistry.Emission(BlockIds.Torch);
+        for (int d = 1; d <= 12; d++)
+            Assert.Equal(light - d <= Darkness.MaxLight, h.Server.DarkEnoughForTest(h.Feet.Offset(d, 0, 0)), $"Erscheinen bei Licht {light - d}");
+    });
+
+    [Test]
+    public static void TheirLightIsTheRealLightAboveTheLimit() => Run(h =>
+    {
+        // über der Grenze genau das vollständig gerechnete Licht, darunter nie heller; in der Halle mit Fackeln und draußen, Tag und Nacht
+        h.Server.SetBlocks((h.Feet.Offset(5, 0, 3), BlockIds.Torch), (h.Feet.Offset(-9, 2, -9), BlockIds.Torch), (h.Feet.Offset(0, 1, 12), BlockIds.Stone));
+        var rng = new Random(5);
+        int bright = 0;
+        foreach (double hour in new[] { 23.0, 12.0 })
+        {
+            h.Server.SetTimeOfDayForTest(hour);
+            h.Watch(0.3, () => { });
+            for (int i = 0; i < 60; i++)
+            {
+                int r = i % 2 == 0 ? Hall.Half : 40;
+                var p = h.Feet.Offset(rng.Next(-r, r + 1), rng.Next(-3, i % 2 == 0 ? Hall.High : 14), rng.Next(-r, r + 1));
+                var (seen, full) = h.Server.MonsterLightForTest(p);
+                if (full > Darkness.MaxLight) bright++;
+                Assert.True(full > Darkness.MaxLight ? System.Math.Abs(seen - full) < 1e-9 : seen <= full + 1e-9, $"{hour} Uhr an {p}: {seen} statt {full}");
+            }
+        }
+        Assert.True(bright > 20, $"genug helle Stellen geprüft ({bright})");
+    });
+}

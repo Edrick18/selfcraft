@@ -1,0 +1,205 @@
+using Selfcraft.Core.Items;
+using Selfcraft.Core.Math;
+using Selfcraft.Core.Net;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Core.Server;
+
+/// <summary>
+/// Vintage-Treue 6, „Feuer sichtbar“: Was in einem Behälter liegt und in der Welt zu sehen sein soll (Töpferware am Boden und in der
+/// Brenngrube, Topf oder Tiegel auf der Feuerstelle), meldet der Server allen Spielern wie die Werkstücke. Statt an jeder Stelle, die
+/// Inhalte ändert, eine Nachricht zu schicken, vergleicht er alle paar Ticks mit dem zuletzt Gemeldeten. Dabei zieht er auch die
+/// Feuerholzstapel auf die Stufe nach, die zu ihrer Menge passt.
+/// </summary>
+public sealed partial class GameServer
+{
+    private const int DisplayEveryTicks = 5;
+
+    private readonly Dictionary<BlockPos, ItemStack[]> _shown = new();
+
+    /// <summary>Was der Behälter zeigt: leer, wenn nichts zu sehen ist.</summary>
+    internal ItemStack[] DisplayOf(BlockContainer c)
+    {
+        switch (c.Kind)
+        {
+            case ContainerKind.GroundStorage:
+            case ContainerKind.PitKiln:
+                var ground = c.Slots.Take(ContainerRules.GroundSlots).ToArray();
+                return ground.Any(s => !s.IsEmpty) ? ground : [];
+            case ContainerKind.Forge: // das Stück auf den Kohlen: an seiner Farbe sieht man, wie heiß es ist
+                var heating = c.Slots[ContainerRules.ForgeHeatSlot];
+                return heating.IsEmpty ? [] : [heating.WithCount(1)];
+            case ContainerKind.Campfire:
+                var input = c.Slots[ContainerRules.InputSlot];
+                if (!input.IsEmpty) return [input.WithCount(1)];
+                var output = c.Slots[ContainerRules.OutputSlot];
+                return Cooking.IsFireVessel(output.Id) ? [output.WithCount(1)] : [];
+            case ContainerKind.Oven:
+                var bread = c.Slots.Skip(Baking.FirstSlot).Take(Baking.Slots).ToArray();
+                return bread.Any(s => !s.IsEmpty) ? bread : [];
+            case ContainerKind.Stove:
+            {
+                // Aufbau siehe Stoves: je Kochstelle das Stück oder Gefäß
+                var shown = Enumerable.Repeat(ItemStack.Empty, Stoves.DisplayLength).ToArray();
+                for (int pot = 0; pot < 2; pot++)
+                {
+                    var cooking = c.Slots[Stoves.PotInput(pot)];
+                    var ready = c.Slots[Stoves.PotOutput(pot)];
+                    shown[pot == 0 ? Stoves.DisplayPotA : Stoves.DisplayPotB] = !cooking.IsEmpty ? cooking.WithCount(1)
+                        : Cooking.IsFireVessel(ready.Id) ? ready.WithCount(1) : ItemStack.Empty;
+                }
+                return shown.Any(s => !s.IsEmpty) ? shown : [];
+            }
+            case ContainerKind.BreadBoard:
+                return c.Slots.Any(s => !s.IsEmpty) ? c.Slots.ToArray() : [];
+            case ContainerKind.ArmorStand: // die Teile, wie sie auf dem Ständer stecken (je Stelle und Schicht)
+                var worn = c.Slots.Take(ArmorParts.PartSlots).ToArray();
+                return worn.Any(s => !s.IsEmpty) ? worn : [];
+            case ContainerKind.CellDrive: // die Zellen, je Schacht eine
+                return c.Slots.Any(s => !s.IsEmpty) ? c.Slots.ToArray() : [];
+            case ContainerKind.FruitPress:
+            case ContainerKind.Still:
+            case ContainerKind.SaltPan:
+            case ContainerKind.FlowerPot:
+            case ContainerKind.Planter:
+            case ContainerKind.Tank: // das Standrohr
+                return c.Slots.Any(s => !s.IsEmpty) ? c.Slots.ToArray() : [];
+            case ContainerKind.Barrel or ContainerKind.Bucket: // oben offen: man sieht hinein; dahinter, was darin entsteht
+                return VesselDisplay(c, IceVessels.Of(c.Kind)!); // GameServer.IceVessels.cs
+            case ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase: // Ablagen: je Platz ein Feld
+                return c.IsEmpty ? [] : c.Slots.ToArray();
+            case ContainerKind.SmokeRack:
+                return RackDisplay(c);
+            case ContainerKind.DryRack:
+                return DryDisplay(c);
+            case ContainerKind.SmokePan: // das Holz, das noch nicht glimmt
+                return c.IsEmpty ? [] : [c.Slots[0]];
+            case ContainerKind.Mill or ContainerKind.StampMill: // beim Pochwerk liegt es im Trog
+                var grain = c.Slots[ContainerRules.MachineInSlot];
+                var meal = c.Slots[ContainerRules.MachineOutSlot];
+                return grain.IsEmpty && meal.IsEmpty ? [] : [grain, meal];
+            case ContainerKind.RollingMill: // auch leer: beim Anschauen steht das Programm
+                return MillDisplay(c);
+            default:
+                return [];
+        }
+    }
+
+    private static bool SameDisplay(ItemStack[] a, ItemStack[] b)
+    {
+        if (a.Length != b.Length) return false;
+        for (int i = 0; i < a.Length; i++)
+            if (a[i].IsEmpty != b[i].IsEmpty || !a[i].IsEmpty && (a[i].Id != b[i].Id || a[i].Count != b[i].Count
+                    || a[i].Extra != b[i].Extra && !Hardening.HoldsHeat(a[i].Id) // beim Geräucherten: wie dunkel es ist
+                    || Hardening.Look(a[i]) != Hardening.Look(b[i]) // Metall: erst, wenn es sichtbar heller oder dunkler glüht
+                    || Pies.IsBake(a[i].Id) && Pies.Content(a[i]) != Pies.Content(b[i]) // andere Füllung, anderes Bild
+                    || a[i].Id == ItemIds.StorageCell && Cells.LevelOf(a[i]) != Cells.LevelOf(b[i]) // andere Lämpchen
+                    || (Barrels.IsBucket(a[i].Id) || ArmorParts.IsPart(a[i].Id)) && a[i].Data != b[i].Data)) return false; // Stand im Eimer, Abnutzung eines Teils
+        return true;
+    }
+
+    private void TickDisplays()
+    {
+        if (_tickCount % DisplayEveryTicks != 0) return;
+        foreach (var (pos, c) in _containers.ToList())
+        {
+            if (!_world.HasChunk(pos.Chunk)) continue;
+            if (c.Kind == ContainerKind.FirewoodPile) SyncPile(c);
+            else if (c.Kind == ContainerKind.CharcoalPile) ConvertOldCharcoal(c);
+            // Block ersetzt, Behälter noch nicht aufgeräumt: nichts mehr zeigen
+            var items = ContainerRules.KindOf(_world.GetBlock(pos)) == c.Kind ? c.Kind == ContainerKind.Crafter ? CrafterDisplay(c)
+                : c.Kind == ContainerKind.Cupboard ? CupboardDisplay(c) : c.Kind == ContainerKind.Freezer ? FreezerDisplay(c) : Icebox.Is(c.Kind) ? IceboxDisplay(c) : MachineTools.ToolOf(c.Kind) is { } tool ? ToolDisplay(c, tool)
+                : c.Kind is ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.AutoHive ? HiveDisplay(c) : c.Kind == ContainerKind.Extractor ? ExtractorDisplay(c) : DisplayOf(c) : [];
+            bool had = _shown.TryGetValue(pos, out var old);
+            if (items.Length == 0 && !had || had && SameDisplay(old!, items)) continue;
+            if (items.Length == 0) _shown.Remove(pos);
+            else _shown[pos] = items;
+            SendToAll(new DisplayMsg(pos, items));
+        }
+        TickAnvils();
+        if (_shown.Count == 0) return;
+        foreach (var pos in _shown.Keys.Where(p => !_containers.ContainsKey(p)).ToList())
+        {
+            _shown.Remove(pos);
+            SendToAll(new DisplayMsg(pos, []));
+        }
+    }
+
+    private void SendToAll(IMessage msg)
+    {
+        foreach (var p in _players.Values) p.Conn.Send(msg);
+    }
+
+    private void SendDisplays(PlayerSession s)
+    {
+        foreach (var (pos, items) in _shown) s.Conn.Send(new DisplayMsg(pos, items));
+        foreach (var (pos, v) in _anvilShown) s.Conn.Send(AnvilMessage(pos, v));
+        foreach (var (pos, v) in _solderShown) s.Conn.Send(SolderStateMsg.Of(pos, v));
+        foreach (var (pos, v) in _benchShown) s.Conn.Send(new BenchStateMsg(pos, v));
+    }
+
+    // ---------------- Amboss-Umbau, Teil A: was auf dem Amboss liegt ----------------
+
+    /// <summary>Gemeldet wird neu, wenn sich Stück, Vorlage oder Würfel ändern oder die Temperatur um diese Stufe.</summary>
+    private const double AnvilHeatStep = 25;
+
+    private readonly Dictionary<BlockPos, AnvilView> _anvilShown = new();
+
+    /// <summary>Was auf dem Amboss liegt, oder null.</summary>
+    private AnvilView? AnvilViewOf(BlockContainer c)
+    {
+        var item = c.Slots[ContainerRules.AnvilInputSlot];
+        if (item.IsEmpty) return null;
+        var piece = PieceOn(c);
+        return new AnvilView(item.WithCount(1), piece?.Recipe ?? -1, (byte[])(piece?.Voxels
+            ?? (Hardening.HoldsHeat(item.Id) ? new byte[AnvilWork.Count] : Forging.StartVoxels(item.Id, AnvilSeed(c.Pos)))).Clone()); // Fertiges zeigt sich als sein Körper
+    }
+
+    /// <summary>Zufall der Startform je Amboss (Luppe, Blasenstahl): die Vorschau und das Stück nach der Wahl sehen gleich aus.</summary>
+    private static int AnvilSeed(BlockPos p) => p.X * 73856093 ^ p.Z * 19349663 ^ p.Y;
+
+    private static bool SameAnvil(AnvilView a, AnvilView b) =>
+        a.Item.Id == b.Item.Id && a.Recipe == b.Recipe && Hardening.Look(a.Item) == Hardening.Look(b.Item) && a.Voxels.AsSpan().SequenceEqual(b.Voxels)
+        && (int)(Heat.Of(a.Item) / AnvilHeatStep) == (int)(Heat.Of(b.Item) / AnvilHeatStep);
+
+    private static AnvilMsg AnvilMessage(BlockPos pos, AnvilView? v) =>
+        v is null ? new AnvilMsg(pos, ItemStack.Empty, -1, []) : new AnvilMsg(pos, v.Item, v.Recipe, AnvilWork.Pack(v.Voxels));
+
+    /// <summary>Den Amboss allen zeigen, wenn sich seit der letzten Meldung etwas geändert hat (auch sofort nach einem Schlag).</summary>
+    private void ShowAnvil(BlockContainer c)
+    {
+        if (_catchingUp) return; // das holt TickAnvils nach
+        var pos = c.Pos;
+        var now = Anvils.Is(_world.GetBlock(pos)) ? AnvilViewOf(c) : null;
+        bool had = _anvilShown.TryGetValue(pos, out var old);
+        if (now is null && !had || had && now is not null && SameAnvil(old!, now)) return;
+        if (now is null) _anvilShown.Remove(pos);
+        else _anvilShown[pos] = now;
+        SendToAll(AnvilMessage(pos, now));
+    }
+
+    private void TickAnvils()
+    {
+        foreach (var (pos, c) in _containers)
+            if (c.Kind == ContainerKind.Anvil && _world.HasChunk(pos.Chunk)) ShowAnvil(c);
+        if (_anvilShown.Count == 0) return;
+        foreach (var pos in _anvilShown.Keys.Where(p => !_containers.ContainsKey(p)).ToList())
+        {
+            _anvilShown.Remove(pos);
+            SendToAll(AnvilMessage(pos, null));
+        }
+    }
+
+    /// <summary>Feuerholzstapel auf die Stufe setzen, die zu seiner Menge passt (nicht, solange er als Meiler glimmt).</summary>
+    private void SyncPile(BlockContainer c)
+    {
+        ushort now = _world.GetBlock(c.Pos);
+        if (!Piles.Is(now) || c.Slots[0].IsEmpty) return;
+        ushort want = Piles.Block(c.Slots[0].Count);
+        if (want == now) return;
+        SetContainerBlock(c, want);
+    }
+
+    /// <summary>Für Tests: was der Server zuletzt als sichtbar gemeldet hat.</summary>
+    public IReadOnlyDictionary<BlockPos, ItemStack[]> ShownForTest => _shown;
+}

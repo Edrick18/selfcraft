@@ -1,0 +1,25 @@
+<Project Sdk="Godot.NET.Sdk/4.7.0">
+
+  <!-- Das Spiel in Godot. Welt, Server und Netzwerk liegen ohne Godot in src/Selfcraft.Core. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>Selfcraft.Game</RootNamespace>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Auch die Entwicklerfassung rechnet optimiert: start.ps1 startet sie, und ohne das ist alles auf dem Prozessor mehrfach langsamer. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src/**" />
+    <Compile Remove="tests/**" />
+    <Compile Remove="start/**;build/**" />
+    <None Remove="src/**;tests/**;start/**;build/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="src/Selfcraft.Core/Selfcraft.Core.csproj" />
+  </ItemGroup>
+
+</Project>

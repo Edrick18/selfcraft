@@ -1,0 +1,160 @@
+using System;
+using System.IO;
+using System.Net;
+using Godot;
+using Selfcraft.Core.Client;
+using Selfcraft.Core.Server;
+using Selfcraft.Core.World;
+using Selfcraft.Game.Ui;
+
+namespace Selfcraft.Game;
+
+/// <summary>Wurzel des Spiels: wechselt zwischen Hauptmenü und laufender Welt.</summary>
+public partial class Main : Node
+{
+    private MainMenu? _menu;
+    private GameSession? _session;
+
+    private static string? _savesOverride;
+
+    /// <summary>Ordner der Spielstände. Der Probelauf nutzt einen eigenen Ordner, damit echte Welten unberührt bleiben.</summary>
+    public static string SavesDirectory => _savesOverride ?? ProjectSettings.GlobalizePath("user://saves");
+
+    /// <summary>Ordner der Karten, je Welt einer. Der Probelauf hat auch dafür einen eigenen.</summary>
+    public static string MapsDirectory => _savesOverride is { } saves ? Path.Combine(Path.GetDirectoryName(saves)!, "maps") : ProjectSettings.GlobalizePath("user://maps");
+
+    public GameSession? Session => _session;
+
+    /// <summary>Das Hauptmenü, solange keine Welt läuft.</summary>
+    public MainMenu? Menu => _menu;
+
+    public override void _Ready()
+    {
+        GetWindow().Title = "Selfcraft"; // sonst hängt Godot „(DEBUG)“ an
+        AddChild(new Touch()); // Bedienklänge, vor allen Fenstern: So hört sie jeden Knopf kommen
+        _ = UiFont.Prepare(); // dauert etwa 0,1 s und läuft neben dem Start her
+        // Probelauf: Godot ... -- --probe=<Ordner für Fotos und Testwelt> [--join=host:port]
+        string? probeDir = null, join = null, only = null;
+        foreach (var arg in OS.GetCmdlineUserArgs())
+        {
+            if (arg.StartsWith("--probe=")) probeDir = arg["--probe=".Length..];
+            else if (arg.StartsWith("--join=")) join = arg["--join=".Length..];
+            else if (arg.StartsWith("--only=")) only = arg["--only=".Length..];
+        }
+        if (probeDir is not null)
+        {
+            // Der Probelauf nimmt dem Spieler am Rechner weder Maus noch Tastatur weg: kein Fokus, keine eingefangene Maus,
+            // und das Fenster steht auf einem anderen als dem Hauptbildschirm (sofern es einen gibt)
+            MouseCapture.Virtual = true;
+            DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, true);
+            MoveToSecondScreen();
+            _savesOverride = Path.Combine(probeDir, "saves");
+            GameSettings.ReadOnly = true; // der Probelauf ändert die Einstellungen des Spielers nicht
+            GameSettings.UseDefaults();
+            // Mit „Horizon“ unter den Schritten sieht der ganze Lauf 16 Chunks weit (auch andere: -Only SightLook,Horizon)
+            if (only?.Contains("Horizon", StringComparison.OrdinalIgnoreCase) == true) GameSettings.Set(GameOptions.ViewDistance, 16);
+            // Ebenso das Fernland: Die anderen Schritte vergleichen Bilder ohne, sie messen auch die Zeit
+            if (only?.Contains("FarLand", StringComparison.OrdinalIgnoreCase) != true) GameSettings.Set(GameOptions.FarLand, 0);
+            GameSettings.MiniMapShown = false; // die anderen Schritte fotografieren ohne kleine Karte, WorldMap schaltet sie selbst ein
+            Directory.CreateDirectory(SavesDirectory);
+            AddChild(new Probe(this, probeDir, join) { Only = only?.Split(',', StringSplitOptions.RemoveEmptyEntries) });
+            return;
+        }
+
+        Directory.CreateDirectory(SavesDirectory);
+        OptionApply.Step(GetWindow(), double.PositiveInfinity); // vor dem ersten Bild
+        ShowMenu(null);
+    }
+
+    public override void _Process(double delta)
+    {
+        OptionApply.Step(GetWindow(), delta);
+        GameSettings.SaveOptions(delta);
+    }
+
+    public override void _ExitTree() => GameSettings.SaveOptions(0, now: true);
+
+    /// <summary>Fenster auf den ersten Bildschirm legen, der nicht der Hauptbildschirm ist, oben links mit etwas Rand.</summary>
+    private static void MoveToSecondScreen()
+    {
+        int primary = DisplayServer.GetPrimaryScreen();
+        for (int i = 0; i < DisplayServer.GetScreenCount(); i++)
+        {
+            if (i == primary) continue;
+            var at = DisplayServer.ScreenGetPosition(i) + new Vector2I(40, 60);
+            if (DisplayServer.WindowGetCurrentScreen() == i) return; // schon dort (start.ps1 -Probe legt es gleich dorthin)
+            DisplayServer.WindowSetPosition(at);
+            return;
+        }
+    }
+
+    public void ShowMenu(string? message)
+    {
+        _session?.QueueFree();
+        _session = null;
+        MouseCapture.Release();
+
+        _menu = new MainMenu(this);
+        AddChild(_menu);
+        if (message is not null) _menu.ShowMessage(message);
+    }
+
+    /// <summary>Startet eine eigene Welt mit unsichtbarem Server auf diesem Rechner.</summary>
+    /// <remarks><paramref name="settings"/> gelten nur für eine neue Welt; eine bestehende behält ihre.</remarks>
+    public void StartLocal(string worldFolder, string worldName, long? seed, string playerName, WorldSettings? settings = null)
+    {
+        GameServer? server = null;
+        try
+        {
+            bool probe = worldFolder == "probe"; // Probelauf: Wetter nur auf Befehl, damit die Fotos gleich bleiben
+            server = new GameServer(new ServerOptions
+            {
+                WorldDirectory = Path.Combine(SavesDirectory, worldFolder),
+                WorldName = worldName,
+                Seed = seed,
+                Port = 0,
+                BindAddress = IPAddress.Loopback,
+                ViewDistance = ViewRange.Max, // jeder wählt selbst, wie weit er sieht
+                Admins = [playerName],
+                NaturalWeather = !probe,
+                ScatterSpawns = !probe,
+                Settings = settings,
+            });
+            server.Start();
+            var client = GameClient.Connect("127.0.0.1", server.Port, playerName, TimeSpan.FromSeconds(10), GameSettings.Look);
+            EnterWorld(client, server);
+        }
+        catch (Exception e)
+        {
+            server?.Stop();
+            _menu?.ShowMessage("Welt konnte nicht gestartet werden: " + e.Message);
+        }
+    }
+
+    /// <summary>Tritt der Welt eines anderen bei.</summary>
+    public void Join(string host, int port, string playerName)
+    {
+        try
+        {
+            var client = GameClient.Connect(host, port, playerName, TimeSpan.FromSeconds(10), GameSettings.Look);
+            EnterWorld(client, null);
+        }
+        catch (Exception e)
+        {
+            _menu?.ShowMessage("Beitreten fehlgeschlagen: " + e.Message);
+        }
+    }
+
+    private void EnterWorld(GameClient client, GameServer? server)
+    {
+        _menu?.QueueFree();
+        _menu = null;
+        _session = new GameSession(this, client, server);
+        AddChild(_session);
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest) _session?.Shutdown();
+    }
+}

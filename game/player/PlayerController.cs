@@ -1,0 +1,1733 @@
+using Selfcraft.Core.Audio;
+using Selfcraft.Game.Audio;
+using System.Collections.Generic;
+using System;
+using Godot;
+using Selfcraft.Game;
+using Selfcraft.Core.Client;
+using Selfcraft.Core.Effects;
+using Selfcraft.Core.Items;
+using Selfcraft.Core.Math;
+using Selfcraft.Core.Net;
+using Selfcraft.Core.Physics;
+using Selfcraft.Core.Server;
+using Selfcraft.Core.World;
+using Selfcraft.Game.World;
+
+namespace Selfcraft.Game.Player;
+
+/// <summary>Der eigene Spieler: Ego-Kamera, Laufen, Springen, Abbauen, Bauen, Essen, Pflücken, Wegwerfen und Angreifen.</summary>
+public partial class PlayerController : Node3D
+{
+    public const double Reach = 5.0;
+    private const double MoveSendInterval = 0.05;
+    private const double PlaceRepeat = 0.22;
+    private const double EatSeconds = 1.3;
+    private const double AttackReach = 3.2;
+    private const double AttackCooldown = 0.5;
+
+    private readonly GameClient _client;
+    private readonly WorldRenderer _renderer;
+    private readonly PlayerBody _body = new();
+    private Camera3D _camera = null!;
+    private MeshInstance3D _selection = null!;
+    private MeshInstance3D _bandMark = null!; // Bandverbinder: Rahmen um die gemerkte Bandrolle
+    private double _sendTimer;
+    private Vec3d _lastSentPos;
+    private double _lastSentYaw, _lastSentPitch;
+    private bool _lastSentSneak;
+    private BlockPos? _breaking;
+    private double _breakProgress;
+    private double _placeTimer;
+    private double _eatProgress;
+    private double _drunk, _swayTime;
+    private double _attackTimer;
+
+    public PlayerController(GameClient client, WorldRenderer renderer)
+    {
+        _client = client;
+        _renderer = renderer;
+        _body.Position = client.StartPosition;
+        _body.Yaw = client.StartYaw;
+        _body.Pitch = client.StartPitch;
+    }
+
+    public Vec3d WorldPosition => _body.Position;
+
+    /// <summary>Ungefähr wo die rechte Hand im Bild ist (Weltkoordinaten): Dort beginnt der Draht, den der Spieler gerade spannt.</summary>
+    public Vec3d WireHand
+    {
+        get
+        {
+            var at = _camera.Position + _camera.Basis * (new Vector3(0.42f, -0.36f, -0.75f) * _hands.Scale);
+            return new Vec3d(at.X + _renderer.Origin.X, at.Y + _renderer.Origin.Y, at.Z + _renderer.Origin.Z);
+        }
+    }
+
+    /// <summary>Ton: Schritte und Klopfen spielt das eigene Spiel.</summary>
+    public SoundPlayer? Audio { get; set; }
+
+    private double _stride = Sounds.Stride * 0.6, _fallSpeed, _digTimer;
+    private bool _wasOnGround = true, _wasInWater;
+    private double _climbed;
+
+    /// <summary>Schritte nach dem Weg, den man geht, dazu Aufkommen nach einem Sprung und Eintauchen ins Wasser.</summary>
+    private void Footsteps(Vec3d before, bool sneak)
+    {
+        if (Audio is not { } audio) return;
+        var now = _body.Position;
+        bool onGround = _body.OnGround, inWater = _body.InWater;
+        double moved = Math.Sqrt((now.X - before.X) * (now.X - before.X) + (now.Z - before.Z) * (now.Z - before.Z));
+        if (moved > 2) moved = 0; // versetzt, nicht gegangen
+
+        if (_body.OnLadder && !onGround) // jede Sprosse knarrt einmal (Weg nach oben oder unten)
+        {
+            _climbed += Math.Min(0.5, Math.Abs(now.Y - before.Y));
+            if (_climbed >= 0.5)
+            {
+                _climbed = 0;
+                var rung = Ladders.At(_client.World, now, below: true)?.Kind ?? LadderKind.Wood;
+                audio.PlayOwn(Sounds.Rung(rung), 0.6f, 1.15f);
+            }
+        }
+        if (inWater && !_wasInWater && _fallSpeed < -5) audio.PlayOwn(Sound.Splash);
+        else if (onGround && !_wasOnGround && !inWater && _fallSpeed < -6) Step(audio, (float)Math.Min(2.2, -_fallSpeed / 6), 0.85f);
+        if (onGround || inWater)
+        {
+            _stride += moved;
+            if (_stride >= Sounds.Stride)
+            {
+                _stride = 0;
+                Step(audio, sneak ? 0.35f : 1, 1);
+            }
+            else if (moved < 0.001) _stride = Sounds.Stride * 0.6; // nach dem Stehen kommt der erste Schritt bald
+        }
+        _fallSpeed = onGround ? 0 : _body.Velocity.Y;
+        _wasOnGround = onGround;
+        _wasInWater = inWater;
+    }
+
+    private void Step(SoundPlayer audio, float gain, float pitch)
+    {
+        var (ground, rustle) = Sounds.Underfoot(_client.World, _body.Position);
+        if (ground == SoundGround.Water && !_body.OnGround) // kein Grund unter den Füßen: ein Schwimmzug
+        {
+            audio.PlayOwn(Sound.SwimStroke, gain, pitch);
+            return;
+        }
+        audio.PlayOwn(Sounds.Step(ground), gain, pitch);
+        if (rustle) audio.PlayOwn(Sound.StepLeaves, gain * 0.6f, pitch);
+    }
+    public PlayerBody Body => _body;
+    public RayHit? Target { get; private set; }
+
+    /// <summary>Fortschritt beim Abbauen (0..1), für die Anzeige.</summary>
+    public double BreakProgress => _breaking is null ? 0 : _breakProgress;
+
+    /// <summary>Fortschritt beim Essen (0..1), für die Anzeige.</summary>
+    public double EatProgress => _eatProgress;
+
+    // Ausnehmen eines Kadavers durch Halten der rechten Maustaste
+    private int _butcherTarget = -1;
+    private double _butcherProgress;
+    private bool _butcherDone;
+
+    public double ButcherProgress => _butcherProgress;
+
+    // Waschpfanne auswaschen durch Halten der rechten Maustaste im Wasser
+    private bool _panning, _panWater;
+    private double _panProgress;
+    private bool _panDone;
+
+    // Anzünden durch Halten (Feuerbohrer oder Fackel)
+    private BlockPos? _igniteTarget;
+    private double _igniteProgress;
+    private bool _igniteDone;
+    public double IgniteProgress => _igniteProgress;
+
+    public double PanProgress => _panProgress;
+
+    // Werkstück am Boden: welcher Würfel anvisiert ist, Pinsel beim Formen, Wiederholen beim Halten der Taste
+    private double _workTimer;
+    private const double WorkRepeat = 0.16;
+
+    /// <summary>Anvisierter Würfel eines Werkstücks am Boden (mit gewählter Vorlage), sonst null.</summary>
+    public WorkHit? WorkTarget { get; private set; }
+
+    /// <summary>Amboss-Umbau, Teil C: angezielter Würfel des Stücks auf dem Amboss (mit Stauchrichtung), oder null.</summary>
+    public (WorkHit Hit, int Push)? AnvilTarget { get; private set; }
+
+    /// <summary>Was der nächste Hammerschlag träfe (Rahmen am Amboss): nur mit Hammer und Blick auf ein Stück mit Vorlage.</summary>
+    public (BlockPos Anvil, StrikeMark Mark)? StrikeAim { get; private set; }
+
+    /// <summary>Gewählter Hammer-Modus am Amboss (F öffnet die Wahl).</summary>
+    public SmithMode SmithMode { get; set; } = GameSettings.AutoSmith ? SmithMode.Auto : SmithMode.Hit;
+
+    /// <summary>F mit dem Hammer vor dem Amboss: die Modus-Wahl öffnen.</summary>
+    public event Action? SmithMenuRequested;
+
+    /// <summary>Metall prallt an dieser Stelle vom Fels ab: zu schwach für diesen Block (für Funken).</summary>
+    public event Action<Vec3d>? Bounced;
+
+    /// <summary>Grafik-Plan, Teil 7: Hammerschlag auf den Amboss an dieser Stelle (für Funken).</summary>
+    public event Action<BlockPos>? AnvilStruck;
+
+    public static string SmithModeName(SmithMode m) => m switch
+    {
+        SmithMode.Hit => "Schlagen",
+        SmithMode.Upset => "Stauchen",
+        SmithMode.Auto => "Von selbst",
+        _ => "Trennen",
+    };
+
+    /// <summary>Ton formen: 1–3 = Pinselbreite, 4 = Schicht darunter übernehmen. F wechselt.</summary>
+    public int ClayMode { get; set; } = 1;
+
+    /// <summary>Umbau Schritt 7: Breite des Meißels in Würfeln (1, 2, 4 oder 8; F mit dem Meißel in der Hand wechselt).</summary>
+    public int ChiselWidth { get; set; } = 1;
+
+    /// <summary>Umbau Schritt 7: angezielter Würfel des Blocks, wenn man mit dem Meißel auf meißelbares Material blickt, sonst null.</summary>
+    public (int X, int Y, int Z)? ChiselTarget { get; private set; }
+
+    private double _chiselTimer;
+    private const double ChiselRepeat = 0.22;
+
+    public static string ClayModeName(int mode) => mode >= 4 ? "Schicht darunter übernehmen" : $"Pinsel {mode}×{mode}";
+
+    /// <summary>Das anvisierte Tier oder Monster (näher als der anvisierte Block).</summary>
+    public int? TargetCreature { get; private set; }
+
+    /// <summary>Stoß bei einem Treffer.</summary>
+    public void Push(Vec3d velocity) => _body.Velocity += velocity;
+
+    /// <summary>So viel weiter als die geladene Welt sieht die Kamera (der Dunst ist vorher schon dicht).</summary>
+    private const float SightSpare = 1.1f;
+
+    /// <summary>Steuerung aktiv (Maus gefangen, kein Menü offen).</summary>
+    public bool ControlsActive { get; set; } = true;
+
+    /// <summary>Probelauf: diese Eingabe statt der Tastatur (laufen, ohne die Tasten des Nutzers zu brauchen); null = Tastatur.</summary>
+    public MoveInput? ProbeInput { get; set; }
+
+    public override void _Ready()
+    {
+        // Weiter als bis kurz hinter die geladene Welt darf die Kamera nicht reichen: Der Dunst am Sichtende nimmt die Farbe des Himmels in
+        // Blickrichtung an, und Godot liest sie umso verwaschener, je kleiner die Entfernung im Verhältnis zu dieser Weite ist. Mit 1500 stand das
+        // Ende eines Meeres als gezackte Kante vor dem Himmel
+        _camera = new Camera3D { Fov = BaseFov, Near = 0.05f, Far = _client.ViewDistance * WorldConstants.ChunkSize * SightSpare, Current = true };
+        AddChild(_camera);
+
+        _camera.AddChild(_hands = new Node3D());
+        _selection = new MeshInstance3D { Visible = false }; // den Rahmen baut FollowOptions (PlayerController.Options.cs)
+        AddChild(_selection);
+        _bandMark = new MeshInstance3D { Mesh = TargetFrame.Build(new Color(1f, 0.78f, 0.15f, 0.95f)), Visible = false };
+        AddChild(_bandMark);
+
+        // Teil 7: der Gegenstand in der Hand, unten rechts im Bild; Grafik-Plan, Teil 8: an einem Arm mit Ärmel und Hand
+        _shoulder = new Node3D { Transform = ShoulderRest };
+        _hands.AddChild(_shoulder);
+        _wrist = new Node3D { Position = WristAt };
+        _shoulder.AddChild(_wrist);
+        DressedArm(_shoulder, _wrist, 1, 0.12f, 0);
+        _held = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false };
+        _wrist.AddChild(_held);
+
+        // Werkzeuge in der Hand: derselbe Arm gespiegelt für die Nebenhand, nur zu sehen, wenn sie etwas hält
+        _offShoulder = new Node3D { Transform = OffShoulderRest, Visible = false };
+        _hands.AddChild(_offShoulder);
+        var offWrist = new Node3D { Position = WristAt };
+        _offShoulder.AddChild(offWrist);
+        DressedArm(_offShoulder, offWrist, -1, 0.12f, UseView.OffSleeveBack); // der Ärmel reicht weit zurück: beim Verbinden liegt der linke Unterarm quer im Bild, sein Ende bleibt außerhalb
+        _offHeld = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        offWrist.AddChild(_offHeld);
+        BuildRig(); // Jagd: beide Hände beim Spannen
+        DressArms();
+
+        _renderer.OriginShifted += UpdateNodes;
+        UpdateNodes();
+    }
+
+    public override void _ExitTree() => _renderer.OriginShifted -= UpdateNodes;
+
+    public void Teleport(Vec3d pos)
+    {
+        _body.Position = pos;
+        _body.Velocity = Vec3d.Zero;
+    }
+
+    // ---------------- Schlafen ----------------
+
+    /// <summary>Wie weit der Spieler gelegt ist: 0 steht, 1 liegt (Kamera tief, Blick zur Decke).</summary>
+    public double SleepBlend { get; private set; }
+
+    private bool _sleepArmed, _wasLying;
+    private double _pitchBeforeSleep;
+    private double _lyingEye = 0.6;
+
+    /// <summary>Augenhöhe im Liegen: etwas über der Oberkante des Schlafplatzes.</summary>
+    private double LyingEye()
+    {
+        if (_client.Sleeping is { } sleep) _lyingEye = BlockRegistry.Get(_client.World.GetBlock(sleep.Pos)).Box.Y1 / 16.0 + 0.3;
+        return _lyingEye;
+    }
+
+    /// <summary>Beim Liegen aufstehen, sobald nichts mehr gedrückt ist und dann wieder etwas (so weckt der Klick vom Hinlegen nicht gleich).</summary>
+    private void SleepControl(double delta)
+    {
+        bool lying = _client.Sleeping is not null;
+        SleepBlend = Mathf.MoveToward((float)SleepBlend, lying ? 1f : 0f, (float)delta * 1.6f);
+        if (!lying)
+        {
+            if (_wasLying) _body.Pitch = _pitchBeforeSleep; // beim Aufstehen schaut man wieder, wohin man vorher sah
+            _wasLying = false;
+            _sleepArmed = false;
+            return;
+        }
+        if (!_wasLying) _pitchBeforeSleep = _body.Pitch;
+        _wasLying = true;
+        _body.Pitch = Mathf.MoveToward((float)_body.Pitch, 1.15f, (float)delta * 1.2f); // der Blick geht nach oben
+        bool pressed = Input.IsPhysicalKeyPressed(Key.W) || Input.IsPhysicalKeyPressed(Key.A) || Input.IsPhysicalKeyPressed(Key.S)
+            || Input.IsPhysicalKeyPressed(Key.D) || Input.IsPhysicalKeyPressed(Key.Space) || Input.IsPhysicalKeyPressed(Key.Shift)
+            || Input.IsMouseButtonPressed(MouseButton.Left) || Input.IsMouseButtonPressed(MouseButton.Right);
+        if (!pressed) _sleepArmed = true;
+        else if (_sleepArmed && ControlsActive && MouseCapture.Captured) { _sleepArmed = false; _client.WakeUp(); }
+    }
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (!MouseCapture.Accepts(e)) return;
+        if (!ControlsActive) return;
+        if (_client.Sleeping is not null) return; // wer schläft, bewegt nur die Augen nicht; aufstehen regelt SleepControl
+        if (e is InputEventMouseMotion motion && MouseCapture.Captured)
+        {
+            float s = GameSettings.MouseSensitivity * (HoldsGun ? 1 - (float)_zoom / BaseFov : 1); // im Anschlag feiner
+            _body.Yaw -= motion.Relative.X * s;
+            _body.Pitch = Math.Clamp(_body.Pitch - motion.Relative.Y * s, -Math.PI / 2 * 0.99, Math.PI / 2 * 0.99);
+        }
+        else if (e is InputEventMouseButton mb && mb.Pressed)
+        {
+            if (!MouseCapture.Captured)
+            {
+                MouseCapture.Capture();
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            int sel = _client.Inventory.Selected;
+            if (mb.ButtonIndex == MouseButton.WheelDown) _client.SelectSlot(sel >= Inventory.HotbarSize ? 0 : (sel + 1) % Inventory.HotbarSize); // von einem Taschenplatz zurück in die Leiste
+            else if (mb.ButtonIndex == MouseButton.WheelUp) _client.SelectSlot(sel >= Inventory.HotbarSize ? Inventory.HotbarSize - 1 : (sel + Inventory.HotbarSize - 1) % Inventory.HotbarSize);
+            else if (mb.ButtonIndex == MouseButton.Right) { _placeTimer = PlaceRepeat * 1.5; _railRun = 0; RightClick(); }
+            else if (mb.ButtonIndex == MouseButton.Left)
+            {
+                if (HaulLine() || PullTrigger() || AimingAtBench(out _)) { } // Schuss und Arbeit an der Waffenbank: PlayerController.Guns.cs
+                else if (AimingAtWork(out _) && !Input.IsPhysicalKeyPressed(Key.Shift))
+                {
+                    _workTimer = KnapsAlone(out _, out _) ? AutoWork.KnapSeconds : WorkRepeat * 1.6;
+                    WorkClick(right: false);
+                }
+                else if (AimingAtChisel(out _))
+                {
+                    _chiselTimer = ChiselRepeat * 1.5;
+                    StrikeChisel();
+                }
+                else if (SolderAim is not null) PressIron(true);
+                else TryAttack();
+            }
+        }
+        else if (e is InputEventKey key && key.Pressed && !key.Echo)
+        {
+            if (BagKey(key)) { } // Strg+1 bis 4 und 0 (PlayerController.Bags.cs)
+            else if (key.PhysicalKeycode >= Key.Key1 && key.PhysicalKeycode <= Key.Key9)
+                _client.SelectSlot((int)(key.PhysicalKeycode - Key.Key1));
+            else if (key.PhysicalKeycode == Key.Q && !_client.Inventory.SelectedStack.IsEmpty)
+                _client.Drop(wholeStack: key.CtrlPressed);
+            else if (BoatKey(key.PhysicalKeycode) || WagonKey(key.PhysicalKeycode) || GunKey(key.PhysicalKeycode)) { }
+            else if (key.PhysicalKeycode == Key.F && AimingAtAnvil(out _)) SmithMenuRequested?.Invoke();
+            else if (key.PhysicalKeycode == Key.F && HoldsGun) RefitRequested?.Invoke();
+            else if (key.PhysicalKeycode == Key.F && HoldingChisel)
+                ChiselWidth = Chiseled.Widths[(Array.IndexOf(Chiseled.Widths, ChiselWidth) + 1) % Chiseled.Widths.Length];
+            else if (key.PhysicalKeycode == Key.F && WearsHeadlamp && !AimingAtWork(out _)) _client.ToggleHeadlamp();
+            else if (key.PhysicalKeycode == Key.F && AimingAtKnapping(out _, out _)) KnapAuto = !KnapAuto;
+            else if (key.PhysicalKeycode == Key.F) ClayMode = ClayMode % 4 + 1;
+            else if (key.PhysicalKeycode == Key.X) _client.SwapHands(); // Amboss-Umbau, Teil B: Nebenhand
+            else if (key.PhysicalKeycode == Key.N) _client.QuickMark(_body.Eye, _body.LookDirection); // Marker auf die Karte
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        double dt = Math.Min(delta, 0.1);
+        SleepControl(delta);
+        bool active = ControlsActive && MouseCapture.Captured && _client.Sleeping is null;
+
+        var input = ReadKeys(active); // PlayerController.Boat.cs
+        _body.Pace = WorldRules.WalkPace(_client.Rules);
+        FollowWorn(); // vor der Bewegung: die Rüstung bremst, und die Ärmel folgen ihr
+        input = input with { Load = _load };
+        // Blocken mit dem Schild: dieselbe Regel wie auf dem Server; dabei geht man langsamer
+        var shield = _client.Sleeping is null && !_client.IsDead
+            ? Shields.Blocking(input.Sneak, _client.OffHand.Id, _client.Inventory.SelectedStack.Id) : null;
+        Blocking = shield is not null;
+        if (shield is not null) input = input with { Guard = shield.Walk };
+        input = BehindPlow(input); // PlayerController.Plow.cs
+
+        bool aboard = SitOnChair(input, delta) | RideWagon(delta) | SitInBoat(delta); // im Boot und auf einem Möbel bestimmt der Platz, wo man ist
+        if (aboard) dt = 0;
+        var before = _body.Position;
+
+        // In Schritten von höchstens 1/60 s rechnen, damit Zusammenstöße bei wenigen Bildern genau bleiben.
+        while (dt > 0)
+        {
+            double step = Math.Min(dt, 1.0 / 60);
+            _body.Step(_client.World, input, step);
+            dt -= step;
+        }
+        if (!aboard) KeepOffWagons(input); // PlayerController.Wagon.cs
+
+        _renderer.FollowPlayer(_body.Position);
+        if (!aboard) Footsteps(before, input.Sneak);
+        UpdateTarget();
+        if (_attackTimer > 0) _attackTimer -= delta;
+        if (active) HandleBlockActions(delta);
+        else { _breaking = null; _eatProgress = 0; StopTreat(); StopButcher(); StopPan(); StopDraw(); StopBench(); }
+        UpdateNodes();
+        UpdateHeld(delta);
+        ShowOwnFigure();
+        SendMove(delta, input.Sneak);
+    }
+
+    // ---------------- Teil 7: Gegenstand in der Hand ----------------
+
+    private MeshInstance3D _held = null!;
+    private Node3D _shoulder = null!, _wrist = null!;
+
+    /// <summary>Handgelenk am Ende des Ärmels, im Rahmen der Schulter.</summary>
+    private static readonly Vector3 WristAt = new(0, 0, -0.46f);
+    private double _walkPhase;
+    private double _equip;
+
+    /// <summary>Grafik-Plan, Teil 8: Ruhelage der Schulter im Kameraraum; der Arm zeigt nach vorn (−Z), etwas hoch und zur Mitte.</summary>
+    private static readonly Transform3D ShoulderRest = new(Basis.FromEuler(new Vector3(0.32f, 0.18f, 0)), new Vector3(0.4f, -0.52f, -0.12f));
+
+    /// <summary>Für den Probelauf: wie der Arm gerade steht.</summary>
+    public HandPose ArmPose { get; private set; }
+
+    private readonly List<ShaderMaterial> _fingerMats = []; // was außer den Armen vom Licht an den Augen getroffen wird (die Sehne)
+
+    // ---------------- Ärmel und Hände nach Kleidung und Rüstung ----------------
+
+    /// <summary>Ein Arm im Bild: je ein Knoten für Ärmel und Faust, die beim Umziehen neu gefüllt werden.</summary>
+    private readonly record struct ViewArm(Node3D Sleeve, Node3D Fist, float Side, float Thick, float Back);
+
+    private readonly List<ViewArm> _arms = [];
+    private readonly List<ShaderMaterial> _armMats = [];
+    private readonly ushort[] _dressed = new ushort[ArmorRules.Slots];
+    // woraus die zusammengebauten Stücke beim letzten Anziehen bestanden; ein neuer Stand vom Server ist ein neues Feld
+    private readonly ItemStack[]?[] _builds = new ItemStack[ArmorRules.ArmorSlots][];
+    private double _load; // so viel langsamer macht die Rüstung (ArmorRules.Load)
+
+    /// <summary>
+    /// Einen Arm zum Anziehen anmelden. <paramref name="back"/>: so weit reicht sein Ärmel hinter die Schulter, damit das Ende nie im
+    /// Bild liegt.
+    /// </summary>
+    private void DressedArm(Node3D arm, Node3D wrist, float side, float thick, float back)
+    {
+        var sleeve = new Node3D();
+        arm.AddChild(sleeve);
+        var fist = new Node3D();
+        wrist.AddChild(fist);
+        _arms.Add(new ViewArm(sleeve, fist, side, thick, back));
+    }
+
+    /// <summary>Beim Umziehen während des Spiels (oder neuen Teilen in einem Stück) die Arme neu anziehen.</summary>
+    private void FollowWorn()
+    {
+        for (int i = 0; i < _dressed.Length && i < _client.Armor.Length; i++)
+            if (_client.Armor[i].Id != _dressed[i] || i < _builds.Length && BuildOf(i) != _builds[i])
+            {
+                DressArms();
+                return;
+            }
+    }
+
+    private ItemStack[]? BuildOf(int slot) => ArmorParts.IsAssembled(_client.Armor[slot].Id) ? _client.Builds.Get(_client.Armor[slot].Extra) : null;
+
+    private void DressArms()
+    {
+        for (int i = 0; i < _dressed.Length && i < _client.Armor.Length; i++) _dressed[i] = _client.Armor[i].Id;
+        for (int i = 0; i < _builds.Length; i++) _builds[i] = BuildOf(i);
+        _load = ArmorRules.Load(_client.Armor, _client.Builds);
+        var dress = PlayerShapes.Forearm(GameSettings.Look, _dressed, ArmorRules.Parts(_client.Armor, _client.Builds));
+        _armMats.Clear();
+        foreach (var arm in _arms)
+        {
+            foreach (var part in new[] { arm.Sleeve, arm.Fist })
+            foreach (var old in part.GetChildren())
+            {
+                part.RemoveChild(old);
+                old.QueueFree();
+            }
+            foreach (var ring in dress.Rings)
+            {
+                float start = ring.Start <= 0 ? -arm.Back : ring.Start; // Abstand von der Schulter nach vorn (−Z)
+                float width = arm.Thick * ring.Width;
+                var size = new Vector3(width, ring.Height > 0 ? arm.Thick * ring.Height : width, ring.End - start);
+                var mat = FigureMaterial.Create(ring.Color, size, ring.Grain, ring.Pattern);
+                // Plättchen und Niete liegen neben der Armachse (X nach außen, bei der linken Hand gespiegelt)
+                var at = new Vector3(ring.X * arm.Thick * arm.Side, ring.Y * arm.Thick, -(start + ring.End) / 2);
+                ArmPart(arm.Sleeve, size, at, mat);
+            }
+            BuildFist(arm.Fist, arm.Side, dress);
+        }
+        foreach (var mat in _armMats) FigureMaterial.SetLight(mat, _heldBright);
+        DressOwn();
+    }
+
+    private void ArmPart(Node3D parent, Vector3 size, Vector3 at, ShaderMaterial mat)
+    {
+        _armMats.Add(mat);
+        parent.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = size, Material = mat },
+            Position = at,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
+    }
+
+    /// <summary>
+    /// Faust mit vier Fingern auf der Innenseite und dem Daumen oben, damit sie den Stiel sichtbar umfasst.
+    /// <paramref name="side"/> −1 spiegelt für die linke Hand. Ein Panzerhandschuh ist rundum etwas dicker.
+    /// </summary>
+    private void BuildFist(Node3D wrist, float side, ArmDress dress)
+    {
+        void Part(Vector3 size, Vector3 at)
+        {
+            size += Vector3.One * dress.HandGrow;
+            var mat = FigureMaterial.Create(dress.Hand, size, dress.HandGrain);
+            ArmPart(wrist, size, new Vector3(at.X * side, at.Y, at.Z), mat);
+        }
+        Part(new Vector3(0.078f, 0.108f, 0.125f), new Vector3(0.011f, -0.006f, -0.036f));
+        for (int i = 0; i < 4; i++)
+            Part(new Vector3(0.034f, 0.025f, i == 3 ? 0.092f : 0.11f), new Vector3(-0.043f, 0.036f - i * 0.028f, -0.046f));
+        // Daumen quer über die Faust, hinter dem Stiel; die Kuppe des Zeigefingers davor
+        Part(new Vector3(0.07f, 0.026f, 0.03f), new Vector3(-0.024f, 0.054f, -0.028f));
+        Part(new Vector3(0.042f, 0.024f, 0.028f), new Vector3(-0.022f, 0.052f, -0.09f));
+    }
+
+    private Node3D _offShoulder = null!;
+    private MeshInstance3D _offHeld = null!;
+    private ushort _offId;
+    private ItemStack _offLook; // was davon zu sehen ist (Bauart, Holzart)
+    private double _offEquip;
+
+    /// <summary>Ruhelage der linken Schulter, spiegelbildlich zur rechten.</summary>
+    private static readonly Transform3D OffShoulderRest = new(Basis.FromEuler(new Vector3(0.32f, -0.18f, 0)), new Vector3(-0.4f, -0.52f, -0.12f));
+
+    /// <summary>Was die Nebenhand in der Ich-Sicht zeigt (0 = nichts), für den Probelauf.</summary>
+    public ushort OffShown => _offShoulder.Visible ? _offId : (ushort)0;
+
+    /// <summary>Ob gerade mit dem Schild geblockt wird.</summary>
+    public bool Blocking { get; private set; }
+
+    private float _guard;
+
+    /// <summary>Wie weit der Schild zum Blocken gehoben ist (0..1), für den Probelauf.</summary>
+    public float GuardShown => _guard;
+
+    /// <summary>
+    /// Schild in der Nebenhand: in Ruhe unten links schräg zur Seite, beim Blocken davor, mit dem Griff zum Spieler. Er bleibt links
+    /// der Bildmitte, damit das Fadenkreuz frei ist. Der Arm greift hinten an den Griff.
+    /// </summary>
+    private void PoseShield(double delta, ShieldInfo info, Vector3 bob)
+    {
+        _guard = Mathf.MoveToward(_guard, Blocking ? 1f : 0f, (float)delta * 7);
+        float up = Mathf.SmoothStep(0, 1, _guard);
+        // mit einer Waffe für beide Hände hängt der Schild tiefer: so kann man ihn nicht heben
+        float low = Shields.NeedsBothHands(_client.Inventory.SelectedStack.Id) ? 0.09f : 0;
+        var at = new Vector3(-0.47f, -0.4f - low, -0.64f).Lerp(new Vector3(-0.28f, -0.21f, -0.6f), up) + bob * (1 - 0.6f * up);
+        const float size = 0.42f;
+        var turn = new Basis(Vector3.Up, Mathf.DegToRad(Mathf.Lerp(102, 168, up)));
+        var shield = new Transform3D(turn.Scaled(new Vector3(size, size, size)), at);
+        var grip = shield * new Vector3(0, info.Size == ShieldSize.Tower ? 1.5f / 16 : 0, -1.95f / 16);
+        var arm = Basis.FromEuler(new Vector3(Mathf.Lerp(0.32f, 0.75f, up), -0.18f, 0));
+        _offShoulder.Transform = new Transform3D(arm, grip - arm * (WristAt + new Vector3(0, 0, -0.04f)));
+        _offHeld.Transform = (_offShoulder.Transform * new Transform3D(Basis.Identity, WristAt)).AffineInverse() * shield;
+    }
+
+    /// <summary>
+    /// Lage eines Gegenstands in der Faust, im Rahmen des Handgelenks. Werkzeuge mit eigener Form werden am Stiel gegriffen
+    /// (<see cref="Motion.Hold"/>), alles andere steht wie bisher vor der Hand. <paramref name="side"/> −1 spiegelt für links.
+    /// </summary>
+    private static Transform3D HandTransform(ushort id, float side)
+    {
+        var shoulder = side < 0 ? OffShoulderRest : ShoulderRest;
+        var wristRest = shoulder * new Transform3D(Basis.Identity, WristAt);
+        if (Selfcraft.Core.Meshing.Models.Tool(id) is not null && ItemRegistry.Tool(id) is { } tool)
+        {
+            var hold = Motion.Hold(tool);
+            float yaw = side < 0 ? MathF.PI - hold.Yaw : hold.Yaw;
+            var turn = new Basis(Vector3.Back, hold.Roll * side) * new Basis(Vector3.Right, hold.Pitch) * new Basis(Vector3.Up, yaw);
+            float size = hold.Size;
+            var fist = wristRest * new Vector3(0, -0.005f, -0.04f);
+            // Netz zurück in die aufrechte Lage, Griffpunkt in die Faust
+            var upright = new Transform3D(new Basis(Vector3.Back, Mathf.DegToRad(-Selfcraft.Core.Meshing.Models.ToolTurn)), Vector3.Zero);
+            // der Bogen wird in der Mitte gehalten, die übrigen Werkzeuge unten am Stiel
+            var grip = new Transform3D(Basis.Identity, new Vector3(0, tool.Kind == ToolKind.Bow ? 0 : -Selfcraft.Core.Meshing.Models.ToolGrip / 16f, 0));
+            return wristRest.AffineInverse() * new Transform3D(turn.Scaled(new Vector3(size, size, size)), fist) * grip * upright;
+        }
+        if (id == ItemIds.OreScanner) return ScannerHold(wristRest, side);
+        if (id == ItemIds.Plow) return PlowHold(wristRest, side); // PlayerController.Plow.cs
+        if (Shelves.Is(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
+        bool flat = Selfcraft.Core.Meshing.Models.LookOf(id) == Selfcraft.Core.Meshing.ItemLook.Flat;
+        bool shield = ItemRegistry.Shield(id) is not null;
+        bool lamp = Selfcraft.Core.World.Lamps.Is(id) || Selfcraft.Core.World.TorchHolders.Is(id); // Halter liegen wie Lampen auf der Faust
+        if (id is Selfcraft.Core.World.BlockIds.Torch or Selfcraft.Core.World.BlockIds.TorchUnlit)
+        {
+            // Fackel: aufrecht und leicht nach außen geneigt, die Faust fasst den Stiel unten
+            const float size = 0.34f;
+            var box = ItemMeshes.Get(id).GetAabb();
+            var fist = wristRest * new Vector3(0, -0.005f, -0.04f);
+            var lean = Basis.FromEuler(new Vector3(Mathf.DegToRad(-8), Mathf.DegToRad(30 * side), Mathf.DegToRad(-10 * side))).Scaled(new Vector3(size, size, size));
+            var at0 = new Vector3(0.3f * side, fist.Y, -0.6f) - lean * new Vector3(0, box.Position.Y + box.Size.Y * 0.2f, 0);
+            return wristRest.AffineInverse() * new Transform3D(lean, at0);
+        }
+        if (Selfcraft.Core.World.Draft.IsFlume(id) || Selfcraft.Core.World.Draft.IsStampMill(id) || Selfcraft.Core.World.Rolling.IsMill(id) || Selfcraft.Core.World.MachineTools.Is(id)) return WorksHold(wristRest, id, side); // PlayerController.Works.cs
+        if (Selfcraft.Core.World.Steam.IsBoiler(id) || Selfcraft.Core.World.Steam.IsHammer(id)) return SteamHold(wristRest, id, side); // PlayerController.SteamWorks.cs
+        if (Decor.HasBody(id)) return DecorHold(wristRest, id, side); // PlayerController.Decor.cs
+        if (Rails.Is(id)) return RailHold(wristRest, id, side); // PlayerController.Rails.cs
+        if (Selfcraft.Core.World.Roofs.Is(id))
+        {
+            // Dach: hohl von unten, darum ganz über der Faust; die Deckung zeigt zum Auge und kippt ihm etwas entgegen
+            const float size = 0.16f;
+            var facing = new Basis(Vector3.Right, Mathf.DegToRad(12)) * new Basis(Vector3.Up, Mathf.DegToRad(-32 * side));
+            float bottom = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + 0.085f;
+            var over = new Vector3(0.3f * side, bottom - ItemMeshes.Get(id).GetAabb().Position.Y * size, -0.63f);
+            return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(size, size, size)), over);
+        }
+        if (Selfcraft.Core.World.Gates.Is(id) || Glazing.IsThin(id) || Selfcraft.Core.World.Shapes.Is(id))
+        {
+            // Falltür, Tor, Scheibe, Fenster, Treppe und Halbblock: ganz über der Faust (Daumen und Zeigefinger stünden sonst durch die Platte), die Vorderseite schräg zum Auge;
+            // die Falltür liegt flach und kippt darum mit der Oberseite zum Auge
+            bool hatch = Selfcraft.Core.World.Gates.IsHatch(id) || Glazing.IsSkylight(id); // auch das flache Glasdach liegt
+            bool shape = Selfcraft.Core.World.Shapes.Is(id); // Treppe und Halbblock zeigen ihre Seite: erst daran sieht man die Stufen
+            float size = shape ? 0.13f : 0.15f;
+            var facing = new Basis(Vector3.Right, Mathf.DegToRad(hatch ? 24 : 6)) * new Basis(Vector3.Up, Mathf.DegToRad((shape ? 38 : -30) * side));
+            float bottom = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + (hatch ? 0.106f : 0.082f);
+            var over = new Vector3(0.305f * side, bottom - ItemMeshes.Get(id).GetAabb().Position.Y * size, hatch ? -0.63f : -0.61f);
+            return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(size, size, size)), over);
+        }
+        if (Larder.IsPan(id) || Larder.IsRack(id) || Furniture.Is(id))
+        {
+            // Räucherpfanne, Räuchergestell und Möbel stehen ganz über der Faust; was flach ist (Pfanne, Hocker, Bank), kippt mit der Oberseite zum Auge
+            bool pan = Larder.IsPan(id) || Furniture.Is(id) && ItemMeshes.Get(id).GetAabb().Size.Y < 0.6f;
+            float size = pan ? 0.21f : 0.2f;
+            var facing = new Basis(Vector3.Right, Mathf.DegToRad(pan ? 30 : 10)) * new Basis(Vector3.Up, Mathf.DegToRad(-28 * side));
+            float bottom = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + (Larder.IsPan(id) ? 0.115f : pan ? 0.1f : 0.085f);
+            var over = new Vector3(0.3f * side, bottom - ItemMeshes.Get(id).GetAabb().Position.Y * size, -0.63f);
+            return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(size, size, size)), over);
+        }
+        // Gegenstände mit eigener Form aus Quadern (Heilmittel, Nahrung, Gefäße, Stoffe, Rüstung, Pflanzen): ihre Maße liegen um 0,4 bis 0,9 Block, sie sind dicker
+        // als ein ausgestanztes Bild und kürzer als dessen 16 Bildpunkte; kleiner halten und mit der Mitte etwas über der Faust, sonst hängen sie unten aus dem Bild
+        bool form = flat && !shield && Selfcraft.Core.Meshing.Models.HasForm(id);
+        bool drill = Prospecting.IsDrill(id); // der Handbohrer steht ebenso auf der Faust
+        lamp |= drill;
+        float sc = form || drill ? 0.24f : flat ? 0.36f : lamp ? 0.16f : 0.13f;
+        var at = flat ? new Vector3(0.33f, -0.3f, -0.62f) : new Vector3(0.3f, -0.29f, -0.62f);
+        // Flaches steht mit seinem untersten Bildpunkt in der Faust: kurze Zeichnungen (Fackel) verschwänden sonst darin.
+        // Lampen stehen auf der Faust: sie sind schmal, Arm und Faust verdeckten sie sonst
+        if (form) at.Y = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + 0.11f - ItemMeshes.Get(id).GetAabb().GetCenter().Y * sc;
+        else if (flat || lamp) at.Y = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + (lamp ? 0.05f : -0.045f) - ItemMeshes.Get(id).GetAabb().Position.Y * sc;
+        // ein Schild in der Haupthand zeigt seine Vorderseite, sonst sähe man nur die Kante
+        var rot = shield ? new Vector3(0, Mathf.DegToRad(-30), 0)
+            : flat ? new Vector3(0, Mathf.DegToRad(-70), Mathf.DegToRad(20)) : new Vector3(0, Mathf.DegToRad(35), 0);
+        at.X *= side;
+        rot.Y *= side;
+        rot.Z *= side;
+        if (form)
+        {
+            // Formen haben eine Vorderseite (+Z): sie zeigt schräg zum Auge, nicht wie beim ausgestanzten Bild fast die Kante. Was offen ist (Gefäße) oder flach liegt
+            // (Gussform, Pfanne, Fladenbrot), kippt mit der Oberseite zum Auge, sonst sähe man nur den Rand; erst drehen, dann kippen, damit es immer zum Auge kippt
+            var size = ItemMeshes.Get(id).GetAabb().Size;
+            bool lying = size.Y < 0.5f * MathF.Max(size.X, size.Z);
+            bool open = id == ItemIds.IceBucket || System.Linq.Enumerable.Contains(Selfcraft.Core.Meshing.Models.VesselFormIds, id) || UseMotion.HandStyleOf(ItemRegistry.Get(id)) == UseStyle.Sip;
+            float tip = lying ? 38 : open ? 24 : 8;
+            float yaw = -35;
+            if (id is ItemIds.RailProfile or ItemIds.SteelTube)
+            {
+                // Schiene und Rohr erkennt man am Ende: es zeigt zum Auge und liegt flacher, ganz über der Faust
+                (yaw, tip) = (46, 20);
+                at.Y += 0.03f;
+            }
+            var facing = new Basis(Vector3.Right, Mathf.DegToRad(tip)) * new Basis(Vector3.Up, Mathf.DegToRad(yaw * side));
+            return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(sc, sc, sc)), at);
+        }
+        return wristRest.AffineInverse() * new Transform3D(Basis.FromEuler(rot).Scaled(new Vector3(sc, sc, sc)), at);
+    }
+
+    private ushort _heldId;
+    private ItemStack _heldLook;
+    private double _cycle; // Stand im laufenden Schlag (0 = Ruhe, bis 1); ein angefangener Schlag läuft zu Ende
+    private double _heldLight;
+    private float _heldBright = 1; // Helligkeit von Arm und Gegenstand
+
+    /// <summary>Welcher Gegenstand gerade in der Hand gezeichnet wird (0 = keiner), für den Probelauf.</summary>
+    public ushort HeldShown => _held.Visible ? _heldId : (ushort)0;
+
+    /// <summary>Wie weit die Hand gerade ausgeholt hat (0..1), für den Probelauf.</summary>
+    public float HeldSwing { get; private set; }
+
+    /// <summary>Für den Probelauf: den Schlag an dieser Stelle (0..1) festhalten.</summary>
+    public float? SwingAtForTest { get; set; }
+
+    /// <summary>Einmal ausholen (Schlag, Klick am Werkstück).</summary>
+    public void SwingHand() => _cycle = 0.001;
+
+    /// <summary>Grafik-Plan, Teil 26: Lichtstärke dessen, was in Haupt- oder Nebenhand liegt (Fackel 14, Öllampe 11) oder an der Stirn leuchtet, sonst 0.</summary>
+    public int HandLightLevel() => Math.Max(Math.Max(HeadLevel, GunLampLevel), Math.Max(LightOf(_client.Inventory.SelectedStack.Id), LightOf(_client.OffHand.Id)));
+
+    /// <summary>Lichtstärke eines Gegenstands in der Hand (Fackel, Lampe), sonst 0.</summary>
+    public static int LightOf(ushort id) => id != 0 && BlockRegistry.Exists(id) ? BlockRegistry.Get(id).LightEmission : 0;
+
+    /// <summary>Mündungsfeuer in der Nähe: wo und wie hell (0–15), null ohne (setzt <see cref="GameSession"/>).</summary>
+    public (Vector3 At, int Level)? FlashLight { get; set; }
+
+    private void UpdateHeld(double delta)
+    {
+        // Teil 26: Licht aus der Hand, jedes Bild an den Augen (die Kamera bewegt sich jedes Bild)
+        int head = Math.Max(HeadLevel, GunLampLevel);
+        if (FlashLight is { } flash) BlockMaterials.SetHandLight(flash.At, flash.Level, head > 0); // ein Schuss leuchtet für einen Augenblick heller als jede Fackel
+        else BlockMaterials.SetHandLight(_camera.GlobalPosition, Math.Max(LightOf(_client.Inventory.SelectedStack.Id), LightOf(_client.OffHand.Id)), head > 0);
+        BlockMaterials.SetHeadLight(-_camera.GlobalBasis.Z, head);
+
+        ushort id = _client.Inventory.SelectedStack.Id;
+        var look = HeldLook.Of(_client.Inventory.SelectedStack);
+        if (id == _heldId && look != _heldLook) _held.Mesh = ItemMeshes.Get(look, _client.Guns); // andere Teile, anderes Holz
+        _heldLook = look;
+        if (id != _heldId)
+        {
+            _heldId = id;
+            _heldLook = look;
+            _equip = 1; // Teil 8: der Arm taucht kurz ab und kommt mit dem neuen Ding wieder
+            _held.Visible = id != 0 && ItemRegistry.Exists(id);
+            if (_held.Visible)
+            {
+                _held.Mesh = ItemMeshes.Get(look, _client.Guns);
+                _held.Transform = HandTransform(id, 1);
+            }
+            _heldLight = 0;
+        }
+
+        ushort off = _client.OffHand.Id;
+        var offLook = HeldLook.Of(_client.OffHand);
+        if (off == _offId && offLook != _offLook) _offHeld.Mesh = ItemMeshes.Get(offLook, _client.Guns);
+        _offLook = offLook;
+        if (off != _offId)
+        {
+            _offId = off;
+            _offEquip = 1;
+            _guard = 0;
+            _offShoulder.Visible = off != 0 && ItemRegistry.Exists(off);
+            if (_offShoulder.Visible)
+            {
+                _offHeld.Mesh = ItemMeshes.Get(offLook, _client.Guns);
+                _offHeld.Transform = HandTransform(off, -1);
+            }
+            _heldLight = 0;
+        }
+
+        StepProspect(delta); // Erzsuche: Waschpfanne und Geologenhammer (PlayerController.Prospect.cs)
+        StepRam(delta); // Holzstampfer (PlayerController.Earthen.cs)
+
+        // Licht an den Augen, nicht jedes Bild
+        _heldLight -= delta;
+        if (_heldLight <= 0)
+        {
+            _heldLight = 0.2;
+            var eye = (_body.Position + new Vec3d(0, 1.5 - _body.EyeDrop, 0)).ToBlockPos();
+            if (_client.World.IsLoaded(eye.X, eye.Y, eye.Z))
+            {
+                var (sky, block) = LightRegion.At(_client.World, eye.X, eye.Y, eye.Z);
+                block = Math.Max(block, HandLightLevel()); // Teil 26: die Fackel in der Hand leuchtet selbst und den Arm an
+                float b = BlockMaterials.FigureLight(sky, block, eye.Y + 0.5, BlockMaterials.Daylight);
+                _heldBright = b;
+                foreach (var mat in _armMats) FigureMaterial.SetLight(mat, b);
+                foreach (var mat in _fingerMats) FigureMaterial.SetLight(mat, b);
+                ItemMeshes.SetHeldLight(_held, b);
+                ItemMeshes.SetHeldLight(_offHeld, b);
+            }
+        }
+
+        // Ausholen: beim Abbauen und Schmieden fortlaufend, beim Schlagen einmal
+        bool working = _breaking is not null || BenchWorking || Input.IsMouseButtonPressed(MouseButton.Left) && AimingAtWork(out _) && ControlsActive;
+        // Jedes Werkzeug hat seine Art und sein Tempo; beim Arbeiten folgt Schlag auf Schlag
+        var style = Motion.StyleFor(ItemRegistry.Exists(id) ? ItemRegistry.Tool(id) : null);
+        if (working || _cycle > 0) _cycle = Motion.Advance(style, _cycle, delta / Motion.Duration(style), working);
+        float at = SwingAtForTest ?? (float)_cycle;
+        float swing = (float)Math.Sin(at * Math.PI);
+        HeldSwing = swing;
+
+        // Teil 8: Arm um die Schulter: Schlag, Wippen beim Gehen, Abtauchen beim Wechsel (Motion.Hand)
+        var v = _body.Velocity;
+        double speed = Math.Sqrt(v.X * v.X + v.Z * v.Z);
+        float walk = _body.OnGround ? (float)Math.Min(1, speed / 4.3) : 0;
+        _walkPhase += delta * speed * 1.6;
+        _equip = Math.Max(0, _equip - delta * 4);
+        var pose = Motion.Hand(style, at, _walkPhase, walk, (float)Math.Sin(_equip * Math.PI / 2));
+        ArmPose = pose;
+        // Handmühle: die Hand führt im Kreis, so schnell wie der Läuferstein
+        var circle = Vector3.Zero;
+        if (GrindingAt is not null || DrillingAt is not null)
+        {
+            _grindPhase = (_grindPhase + delta * PowerNet.HandSpin) % (Math.PI * 2);
+            circle = new Vector3((float)Math.Cos(_grindPhase) * 0.07f - 0.12f, -0.02f, (float)Math.Sin(_grindPhase) * 0.09f - 0.08f);
+        }
+        var (drawMove, drawTurn, drawWrist) = DrawPose(delta);
+        var (useMove, useTurn, useWrist) = UsePose(delta); // Heilmittel anwenden (PlayerController.Heal.cs)
+        _shoulder.Transform = new Transform3D(Basis.FromEuler(new Vector3(0.32f + pose.Pitch, 0.18f + pose.Yaw, pose.Roll) + drawTurn + useTurn),
+            ShoulderRest.Origin + new Vector3(pose.X, pose.Y - (float)SleepBlend * 1.2f, pose.Z) + circle + drawMove + useMove);
+        _wrist.Rotation = new Vector3(pose.Wrist + drawWrist + useWrist, 0, 0);
+
+        // Nebenhand: nur Wippen und Abtauchen, spiegelbildlich und im Gegentakt
+        _offEquip = Math.Max(0, _offEquip - delta * 4);
+        var other = Motion.Hand(0, _walkPhase + Math.PI, walk, (float)Math.Sin(_offEquip * Math.PI / 2));
+        if (ItemRegistry.Shield(_offId) is { } info) PoseShield(delta, info, new Vector3(-other.X, other.Y - (float)SleepBlend * 1.2f, other.Z));
+        else
+            _offShoulder.Transform = new Transform3D(Basis.FromEuler(new Vector3(0.32f + other.Pitch, -0.18f - other.Yaw, -other.Roll)),
+                OffShoulderRest.Origin + new Vector3(-other.X, other.Y - (float)SleepBlend * 1.2f, other.Z));
+        UpdateRig(delta);
+        UpdateScanner(delta); // Schirm des Erzscanners (PlayerController.Outfit.cs)
+        UpdateRod(delta); // die Angelrute biegt sich (PlayerController.Angling.cs)
+        PoseUse(); // Heilmittel anwenden: der linke Unterarm kommt ins Bild, der Gegenstand dreht sich in der Faust (PlayerController.Heal.cs)
+        HoldPlow(delta); // PlayerController.Plow.cs
+    }
+
+    private static double Axis(Key plus, Key minus) =>
+        (Input.IsPhysicalKeyPressed(plus) ? 1 : 0) - (Input.IsPhysicalKeyPressed(minus) ? 1 : 0);
+
+    /// <summary>Holt man mit dem, was man in der Hand hat, Eis aus dem Wasser? Mit leerer Hand, Eis oder Werkzeug, nicht beim Tauchen, Bauen, Schöpfen und Angeln.</summary>
+    private bool PicksIce()
+    {
+        var held = _client.Inventory.SelectedStack;
+        return (held.IsEmpty || Melting.Is(held.Id) || ItemRegistry.Tool(held.Id) is { Kind: not ToolKind.None })
+               && !BlockRegistry.IsLiquid(_client.World.GetBlock((int)Math.Floor(_body.Eye.X), (int)Math.Floor(_body.Eye.Y), (int)Math.Floor(_body.Eye.Z)));
+    }
+
+    private void UpdateTarget()
+    {
+        bool floes = PicksIce(); // Eisschollen schwimmen im Wasser: anvisieren lassen sie sich nur, um Eis daraus zu holen
+        bool hot = HoldsHot(); // PlayerController.Quench.cs
+        Target = VoxelRaycast.Cast(_client.World, _body.Eye, _body.LookDirection, Reach,
+            id => VoxelRaycast.IsSelectable(id) || floes && IceFloes.Is(id) || hot && BlockRegistry.IsLiquid(id));
+        TargetCreature = null;
+        // lange Waffen (Speer, Langschwert) reichen weiter, wie der Server es rechnet
+        if (_client.PickCreature(_body.Eye, _body.LookDirection, AttackReach + (ItemRegistry.Tool(_client.Inventory.SelectedStack.Id)?.ExtraReach ?? 0)) is { } c)
+        {
+            // Loren stehen mitten im Block ihres Gleises: Da zählt, was der Blick wirklich zuerst trifft
+            double blockDist = Target is not { } t ? double.MaxValue : _client.Wagons.ContainsKey(c.Id) ? t.Distance : (t.Block.Center - _body.Eye).Length - 0.5;
+            if (c.Distance < blockDist) { TargetCreature = c.Id; Target = null; }
+        }
+        WorkTarget = null;
+        if (Target is { } t2 && _client.World.GetBlock(t2.Block) == BlockIds.WorkSpot
+            && _client.Workpieces.TryGetValue(t2.Block, out var w) && w.Recipe >= 0)
+        {
+            var b = t2.Block;
+            WorkTarget = Workpieces.Pick(w, new Vec3d(_body.Eye.X - b.X, _body.Eye.Y - b.Y, _body.Eye.Z - b.Z), _body.LookDirection);
+        }
+        ChiselTarget = null;
+        if (AimingAtChisel(out var cp))
+            ChiselTarget = Chiseled.Pick(_client.World.ShapeAt(cp), new Vec3d(_body.Eye.X - cp.X, _body.Eye.Y - cp.Y, _body.Eye.Z - cp.Z),
+                _body.LookDirection);
+        AimIron();
+        AnvilTarget = null;
+        if (Target is { } t3 && _client.World.GetBlock(t3.Block) is var ab && Anvils.Is(ab) && _client.Anvils.TryGetValue(t3.Block, out var view))
+        {
+            var b = t3.Block;
+            AnvilTarget = AnvilWork.Pick(view.Voxels, Anvils.Facing(ab), new Vec3d(_body.Eye.X - b.X, _body.Eye.Y - b.Y, _body.Eye.Z - b.Z),
+                _body.LookDirection);
+        }
+        StrikeAim = null;
+        if (SmithMode == SmithMode.Auto)
+        {
+            if (AimingAtAnvil(out var aloneAt) && _client.Anvils.TryGetValue(aloneAt, out var alone) && AutoMark(alone) is { } next) StrikeAim = (aloneAt, next);
+        }
+        else if (AnvilTarget is { } at && AimingAtAnvil(out var struckAt) && _client.Anvils.TryGetValue(struckAt, out var piece) && piece.Recipe >= 0
+            && AnvilMarks.Strike(piece.Voxels, SmithMode, at.Hit.X, at.Hit.Y, at.Hit.Layer, at.Push,
+                ToolForms.StrikeRadius(ItemRegistry.Tool(_client.Inventory.SelectedStack.Id))) is { } mark)
+        {
+            // zu kaltes Metall nimmt keinen Schlag an: Rahmen rot
+            bool cold = Forging.PieceMetal(piece.Item.Id) is { } metal && Heat.Of(piece.Item) < Forging.WorkableFrom(metal);
+            StrikeAim = (struckAt, cold ? mark with { Works = false } : mark);
+        }
+    }
+
+    /// <summary>Blick auf ein Werkstück am Boden (mit oder ohne Vorlage).</summary>
+    public bool AimingAtWork(out BlockPos pos)
+    {
+        pos = default;
+        if (TargetCreature is not null || Target is not { } t || _client.World.GetBlock(t.Block) != BlockIds.WorkSpot) return false;
+        pos = t.Block;
+        return true;
+    }
+
+    /// <summary>
+    /// Klick auf das Werkstück: Klopfen schlägt mit links den anvisierten Würfel ab. Formen setzt wie in Vintage Story mit rechts Ton vor
+    /// die anvisierte Seite (oder übernimmt die Schicht darunter), mit links nimmt es den anvisierten Würfel weg. Ohne Vorlage: Vorlagen zeigen.
+    /// </summary>
+    public void WorkClick(bool right)
+    {
+        if (!AimingAtWork(out var pos) || !_client.Workpieces.TryGetValue(pos, out var w)) return;
+        if (w.Recipe < 0)
+        {
+            if (right) _client.UseBlock(pos);
+            return;
+        }
+        if (Workpieces.IsKnapping(w.Kind) && KnapAuto)
+        {
+            if (right) return;
+            _client.WorkAction(pos, WorkActionKind.Auto);
+            _aloneHeld = true;
+            return;
+        }
+        if (WorkTarget is not { } hit) return;
+        if (Workpieces.IsKnapping(w.Kind))
+        {
+            if (!right && !hit.Floor) _client.WorkAction(pos, WorkActionKind.Remove, hit.X, hit.Y, hit.Layer, 1);
+            return;
+        }
+        int brush = Math.Min(ClayMode, Workpieces.MaxBrush);
+        if (!right)
+        {
+            if (!hit.Floor) _client.WorkAction(pos, WorkActionKind.Remove, hit.X, hit.Y, hit.Layer, brush);
+            return;
+        }
+        var (x, y, layer) = hit.AddAt;
+        if (layer < 0 || layer >= w.Layers || x < 0 || x >= Workpieces.Size || y < 0 || y >= Workpieces.Size) return;
+        if (ClayMode >= 4) _client.WorkAction(pos, WorkActionKind.CopyLayer, c: layer);
+        else _client.WorkAction(pos, WorkActionKind.Add, x, y, layer, brush);
+    }
+
+    private bool HoldingChisel => ItemRegistry.Tool(_client.Inventory.SelectedStack.Id)?.Kind == ToolKind.Chisel;
+
+    /// <summary>Umbau Schritt 7: Meißel in der Hand und Blick auf Gestein, Holz oder Ziegel: Linksklick meißelt, statt abzubauen.</summary>
+    public bool AimingAtChisel(out BlockPos pos)
+    {
+        pos = default;
+        if (TargetCreature is not null || Target is not { } t || !HoldingChisel || !Chiseled.CanChisel(_client.World.GetBlock(t.Block))) return false;
+        pos = t.Block;
+        return true;
+    }
+
+    /// <summary>Umbau Schritt 7: auf den angezielten Würfel schlagen (der Server prüft Hammer, Abstand und Material).</summary>
+    public bool StrikeChisel()
+    {
+        if (!AimingAtChisel(out var pos) || ChiselTarget is not { } c) return false;
+        SwingHand();
+        _client.Chisel(pos, c.X, c.Y, c.Z, ChiselWidth);
+        return true;
+    }
+
+    /// <summary>Hammer in der Hand und Blick auf den Amboss: Linksklick schmiedet, statt abzubauen.</summary>
+    private bool AimingAtAnvil(out BlockPos anvil)
+    {
+        anvil = default;
+        if (TargetCreature is not null || Target is not { } t || !Anvils.Is(_client.World.GetBlock(t.Block))) return false;
+        if (!ToolForms.CanForge(ItemRegistry.Tool(_client.Inventory.SelectedStack.Id))) return false;
+        anvil = t.Block;
+        return true;
+    }
+
+    /// <summary>
+    /// Amboss-Umbau, Teil C: mit dem Hammer auf den angezielten Würfel schlagen, im gewählten Modus. Falsch, wenn kein Würfel im Blick ist.
+    /// </summary>
+    public bool StrikeAnvil()
+    {
+        if (!AimingAtAnvil(out var anvil)) return false;
+        if (SmithMode == SmithMode.Auto)
+        {
+            if (!_client.Anvils.TryGetValue(anvil, out var v) || v.Recipe < 0) return false;
+            _client.SmithAction(SmithActionKind.Hammer, anvil, mode: SmithMode.Auto);
+            AnvilStruck?.Invoke(anvil);
+            return true;
+        }
+        if (AnvilTarget is not { } t)
+        {
+            _client.AnvilHit(anvil);
+            return false;
+        }
+        _client.SmithAction(SmithActionKind.Hammer, anvil, t.Hit.X, t.Hit.Y, SmithMode, t.Push, layer: t.Hit.Layer);
+        AnvilStruck?.Invoke(anvil);
+        return true;
+    }
+
+    private void TryAttack()
+    {
+        SwingHand(); // Teil 7
+        if (AimingAtAnvil(out _))
+        {
+            if (_attackTimer > 0) return;
+            _attackTimer = SmithMode == SmithMode.Auto ? AutoWork.SmithSeconds : 0.3;
+            StrikeAnvil();
+            return;
+        }
+        if (TargetCreature is not { } id || _attackTimer > 0) return;
+        // etwas länger als die Pause beim Server, damit kein Schlag verfällt
+        _attackTimer = System.Math.Max(AttackCooldown, ToolForms.AttackSeconds(ItemRegistry.Tool(_client.Inventory.SelectedStack)) + 0.1);
+        _client.Attack(id);
+    }
+
+    private bool HoldingFood
+    {
+        get
+        {
+            var s = _client.Inventory.SelectedStack;
+            return !s.IsEmpty && ItemRegistry.Exists(s.Id) && (ItemRegistry.Get(s.Id).IsFood || Wrapping.CanEat(s) || HoldingHealing);
+        }
+    }
+
+    /// <summary>Ein Heilmittel in der Hand und verletzt genug, dass es etwas bringt (sonst bleibt es liegen wie Essen bei vollem Bauch).</summary>
+    private bool HoldingHealing => Healing.Of(_client.Inventory.SelectedStack.Id) is not null && _client.Stats is { } st && st.Health < st.MaxHealth - 0.01f;
+
+    /// <summary>
+    /// Rechtsklick: Beeren pflücken, Feuerstelle, Brenngrube oder Gefäß öffnen (mit dem Feuerbohrer: anzünden), sonst Block setzen.
+    /// Mit Umschalt wird auch an solche Blöcke gebaut. Essen läuft über das Halten der Taste.
+    /// </summary>
+    private void RightClick()
+    {
+        var held = _client.Inventory.SelectedStack;
+        if (RodTakesClick()) return; // Angel: auswerfen, einholen, anschlagen (HandleAngling)
+        // Karren: öffnen, mit Umschalt anspannen oder abspannen; Boot: bauen, einsteigen, mit Umschalt der Laderaum
+        if (TargetCreature is { } kid && _client.Entities.TryGetValue(kid, out var cart) && cart.Kind is Selfcraft.Core.Entities.EntityKind.Cart or Selfcraft.Core.Entities.EntityKind.Boat)
+        {
+            _client.UseEntity(kid, Input.IsPhysicalKeyPressed(Key.Shift));
+            _placeTimer = 1e9;
+            return;
+        }
+        if (ClickWagon() || UseOnOwnBoat(held.Id) || LaunchBoat(held.Id)) // PlayerController.Wagon.cs
+        {
+            _placeTimer = 1e9;
+            return;
+        }
+        // Knochen aufsammeln, Ausbeute eines ausgenommenen Kadavers öffnen. Ausnehmen selbst geht durch Halten (HandleBlockActions).
+        if (TargetCreature is { } rid && _client.Entities.TryGetValue(rid, out var remains) && Selfcraft.Core.Entities.Remains.Is(remains.Kind))
+        {
+            if (!CanStartButcher(remains)) _client.UseEntity(rid);
+            _placeTimer = 1e9; // nicht wiederholen, solange die Taste gehalten wird
+            return;
+        }
+        // betäubtes Tier: ans Seil nehmen oder loslassen
+        if (AimingAtSleeper(out int sleeper))
+        {
+            _client.UseEntity(sleeper);
+            _placeTimer = 1e9;
+            return;
+        }
+        // Jagd: mit Bogen oder Speer wird gehalten und losgelassen (HandleShoot), Tiere werden nicht angesehen
+        if (Hunting.IsRanged(held.Id) && !AimingAtUsable()) return;
+        // Huhn ansehen (Art, Generation, Futter); gefüttert wird über Trog oder Körner am Boden
+        if (TargetCreature is { } cid && _client.Entities.TryGetValue(cid, out var creature) && (creature.Kind == Selfcraft.Core.Entities.EntityKind.Chicken || Selfcraft.Core.Entities.Livestock.Is(creature.Kind)))
+        {
+            // Vintage-Treue 8, Teil 2: mit leerem Eimer wird gemolken (Halten, HandleButcher)
+            if (CanStartMilk(creature)) { _placeTimer = 1e9; return; }
+            UseAnimal(creature); // PlayerController.Plow.cs
+            return;
+        }
+        if (UseHitchedPlow()) return; // PlayerController.Plow.cs
+        // Feuerbohrer oder Fackel auf etwas, das brennt: Anzünden geht durch Halten (HandleIgnite), hier nichts öffnen oder setzen
+        if (AimingAtIgnitable(out _))
+        {
+            _placeTimer = 1e9;
+            return;
+        }
+        // Läuferstein der Handmühle und gefüllte Obstpresse: Drehen geht durch Halten (HandleGrind); an der Seite öffnet Rechtsklick die Mühle
+        if (AimingAtCrank(out _))
+        {
+            _placeTimer = 1e9;
+            return;
+        }
+        if (PressDrill(held.Id)) // Handbohrer: drehen, Kern ansehen, Kopf und Stangen einsetzen (PlayerController.CoreDrill.cs)
+        {
+            _placeTimer = 1e9;
+            return;
+        }
+        // Werkstück am Boden: ohne Vorlage die Vorlagen zeigen, beim Formen Ton setzen (Halten wiederholt)
+        if (AimingAtWork(out var workPos))
+        {
+            if (_client.Workpieces.TryGetValue(workPos, out var piece) && piece.Recipe >= 0)
+            {
+                if (Workpieces.IsClay(piece.Kind)) WorkClick(right: true);
+                _placeTimer = Workpieces.IsClay(piece.Kind) ? WorkRepeat : 1e9;
+            }
+            else
+            {
+                _client.UseBlock(workPos);
+                _placeTimer = 1e9;
+            }
+            return;
+        }
+        // Leerer Eimer auf Wasser: füllen. Der Blick geht sonst durch Wasser hindurch auf den Grund
+        if (held.Id == ItemIds.Bucket && !Input.IsPhysicalKeyPressed(Key.Shift) && _client.AimAtWater(_body.Eye, _body.LookDirection, Reach) is { } water)
+        {
+            _client.UseBlock(water);
+            _placeTimer = 1e9;
+            return;
+        }
+        if (Target is { } hit)
+        {
+            ushort id = _client.World.GetBlock(hit.Block);
+            if (QuenchClick(id, hit.Block)) return; // PlayerController.Quench.cs
+            if (HammerClick(held.Id, hit, id)) return; // Geologenhammer (PlayerController.Prospect.cs)
+            if (RamClick(held.Id, hit.Block)) return; // Holzstampfer (PlayerController.Earthen.cs)
+            if (Blazes.Douses(held.Id) && Blazes.Near(_client.World, hit.Block)) // Eimer Wasser ins Feuer
+            {
+                _client.UseBlock(hit.Block);
+                _placeTimer = 1e9;
+                return;
+            }
+            // Destille: sie kommt immer oben auf die Feuerstelle, egal welche Seite man anklickt
+            if ((held.Id == BlockIds.Still || Larder.IsSaltPan(held.Id)) && ContainerRules.KindOf(id) == ContainerKind.Campfire
+                && BlockRegistry.Get(_client.World.GetBlock(hit.Block.Offset(0, 1, 0))).Replaceable)
+            {
+                _client.RequestPlace(hit.Block.Offset(0, 1, 0));
+                _placeTimer = 1e9;
+                return;
+            }
+            // Räuchergestell: es stellt sich über die Pfanne, ebenso gleich, welche Seite man anklickt
+            if (Larder.IsRack(held.Id) && Larder.IsPan(id) && BlockRegistry.Get(_client.World.GetBlock(hit.Block.Offset(0, 1, 0))).Replaceable)
+            {
+                _client.RequestPlace(hit.Block.Offset(0, 1, 0));
+                _placeTimer = 1e9;
+                return;
+            }
+            // Feuerstein klopfen, Ton formen: Werkstück oben auf festen Boden legen; leere Waschpfanne in Sand oder Kies tauchen
+            if (Workpieces.KindFor(held.Id) != WorkKind.None && Workpieces.IsWorkSurface(id) && hit.NormalY == 1
+                || held.Id == ItemIds.WashPan && Panning.FilledWith(id) != 0)
+            {
+                _client.UseBlock(hit.Block);
+                _placeTimer = 1e9;
+                return;
+            }
+            // Gussform auf den Boden stellen (nur von oben)
+            if (Metals.MoldOf(held.Id) is not null && hit.NormalY == 1 && !BlockRegistry.Get(id).Interactable && (BlockRegistry.IsOpaque(id) || Shapes.FaceFull(id, 2)))
+            {
+                _client.UseBlock(hit.Block);
+                _placeTimer = 1e9;
+                return;
+            }
+            // Bandverbinder: Rolle merken und zweite Rolle wählen (der Server prüft alles); auf andere Blöcke nur, solange eine Rolle gemerkt ist
+            if (held.Id == ItemIds.BandLink && (Belt.IsRoller(id) || _client.BandStart is not null))
+            {
+                _client.UseBlock(hit.Block);
+                _placeTimer = 1e9;
+                return;
+            }
+            // Freileitung: von Ende zu Ende spannen (der Server prüft alles); auf andere Blöcke nur, solange ein Ende gewählt ist
+            if (held.Id == ItemIds.OverheadWire && (Overheads.Is(id) || _client.WireStart is not null))
+            {
+                _client.UseBlock(hit.Block);
+                _placeTimer = 1e9;
+                return;
+            }
+            // Karren abstellen, Lore und Grubenlok aufs Gleis setzen
+            if (held.Id == ItemIds.Cart || Wagons.OfItem(held.Id) is not null)
+            {
+                _client.UseBlock(hit.Block);
+                _placeTimer = 1e9;
+                return;
+            }
+            // Hacken, Säen, Acker düngen (auch über die Pflanze darauf)
+            if (ItemRegistry.Tool(held.Id)?.Kind == ToolKind.Hoe && Soil.CanTill(id)
+                || Farming.PlantedBy(held.Id) is not null && Soil.IsFarmland(id)
+                || Nutrients.IsFertilizer(held.Id) && (Soil.IsFarmland(id) || Farming.CropOf(id) is not null))
+            {
+                _client.UseBlock(hit.Block);
+                return;
+            }
+            // Vintage Story: mit Umschalt abstellen (Töpferware), Feuerstelle (Trockengras) und Feuerholzstapel beginnen, nachlegen, Brenngrube aufbauen
+            if (Input.IsPhysicalKeyPressed(Key.Shift) && SneakUse(id, held.Id, hit.NormalY == 1))
+            {
+                _client.UseBlock(hit.Block, sneak: true, AimSpot(hit, id));
+                _placeTimer = 0.25;
+                return;
+            }
+            // Konstruktionsblock: Kabel oder Verkleidung hinein, mit leerer Hand das Kabel heraus; mit Umschalt wird daran gebaut
+            if (id == BlockIds.Construct && !Input.IsPhysicalKeyPressed(Key.Shift) && (Constructs.Fits(held.Id) || held.IsEmpty && Constructs.CableAt(_client.World, hit.Block) is not null))
+            {
+                if (held.IsEmpty) _client.UseBlock(hit.Block);
+                else _client.RequestPlace(hit.Block);
+                _placeTimer = 1e9; // einmal je Klick, sonst käme der nächste Block gleich davor
+                return;
+            }
+            // Leiter auf Leiter: sie wächst am Ende weiter (einzeln je Klick), ebenso ein Hubtor nach oben; das Ernte-Portal kommt auf eine Feldschiene
+            if ((Ladders.Is(id) && Ladders.Is(held.Id) || Gates.IsLift(id) && held.Id == Gates.ItemOf(id)
+                || Estate.IsRail(id) && held.Id == BlockIds.FieldGantry) && !Input.IsPhysicalKeyPressed(Key.Shift))
+            {
+                _client.UseBlock(hit.Block);
+                _placeTimer = 0.3;
+                return;
+            }
+            // Putz und Fachwerk streichen, Muster am Fachwerk und an gestampfter Erde wechseln: einmal je Klick; mit Umschalt nicht
+            if ((Masonry.Reacts(id, held.IsEmpty ? (ushort)0 : held.Id) || held.IsEmpty && Earthen.IsRammed(id)) && !Input.IsPhysicalKeyPressed(Key.Shift))
+            {
+                _client.UseBlock(hit.Block);
+                _placeTimer = 1e9;
+                return;
+            }
+            // Schmuck: einen Blumentopf über eine Pflanze stülpen, einen Wandbehang nach unten verlängern
+            if (Decor.TakesClick(held.Id, id) && !Input.IsPhysicalKeyPressed(Key.Shift))
+            {
+                _client.UseBlock(hit.Block);
+                _placeTimer = 0.3;
+                return;
+            }
+            if (Shelves.Is(id) && !Shelves.IsSign(id) && Modern.ItemOf(id) == held.Id && !Input.IsPhysicalKeyPressed(Key.Shift)) // Regal an Regal: es wächst weiter
+            {
+                if (Shelves.Grow(_client.World, hit.Block, id, AimSpot(hit, id)) is { } next && !PlayerBody.Intersects(_body.Position, next.Pos)) _client.RequestPlace(next.Pos, next.Face);
+                return;
+            }
+            if (!Input.IsPhysicalKeyPressed(Key.Shift) && ExtendRail(held.Id, hit, id)) return; // Gleis an Gleis (PlayerController.Rails.cs)
+            // Eimer mit Wasser oder Eis: auf den Boden auskippen (der Server prüft, was darin ist)
+            if (held.Id is ItemIds.BucketWater or ItemIds.IceBucket && hit.NormalY == 1 && IceVessels.CanStandOn(id) && !Input.IsPhysicalKeyPressed(Key.Shift))
+            {
+                _client.UseBlock(hit.Block);
+                _placeTimer = 1e9;
+                return;
+            }
+            if (id is BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe || (BlockRegistry.Get(id).Interactable && !Input.IsPhysicalKeyPressed(Key.Shift)))
+            {
+                _client.UseBlock(hit.Block, spot: AimSpot(hit, id));
+                _placeTimer = GroundPiles.Is(id) ? 0.25 : 1e9; // nicht wiederholen, solange die Taste gehalten wird; von einem Haufen nimmt man weiter
+                return;
+            }
+        }
+        // Handterminal: das Lager per Funk (der Server prüft Ladung und Reichweite)
+        if (held.Id == ItemIds.HandTerminal)
+        {
+            _client.OpenHandTerminal();
+            _placeTimer = 1e9;
+            return;
+        }
+        if (held.Id == ItemIds.DrillCore)
+        {
+            _client.ShowCore();
+            _placeTimer = 1e9;
+            return;
+        }
+        if (held.Id == ItemIds.OreScanner) Ping();
+        else if (!HoldingFood) TryPlace();
+    }
+
+    /// <summary>Die Stelle des Blocks, auf die der Blick zeigt (Platz im Regal, <see cref="Shelves.Aim"/>).</summary>
+    private PlaceSpot AimSpot(in RayHit hit, ushort block) => Hives.Is(block) || Hives.IsExtractor(block)
+        ? Hives.Aim(hit.Block, block, _body.Eye, _body.LookDirection, hit.Distance) // welches Rähmchen, welche Wabe
+        : Shelves.Aim(hit.Block, block, _body.Eye, _body.LookDirection, hit.Distance);
+
+    /// <summary>Geht Umschalt + Rechtsklick mit diesem Gegenstand an diesen Block an den Server (statt einen Block zu setzen)?</summary>
+    private static bool SneakUse(ushort block, ushort held, bool top)
+    {
+        if (SneakBag(block, held, top) is { } bag) return bag; // Tasche hinstellen oder aufnehmen
+        if (held == ItemIds.OakSeed) return top && Soil.CanPlant(block); // Eichensamen in den Boden stecken
+        var kind = ContainerRules.KindOf(block);
+        if (kind is ContainerKind.Campfire or ContainerKind.GroundStorage or ContainerKind.PitKiln or ContainerKind.FirewoodPile or ContainerKind.Stove)
+            return (held != 0 || GroundPiles.Is(block)) && !Built.Is(held) // Bauteile baut man daneben, den Schornstein gleich auf den Herd
+                && !(kind is ContainerKind.Campfire or ContainerKind.Stove && BlockRegistry.IsOpaque(held) && FireRules.FuelSeconds(held) == 0 && FireRules.Cooked(held) == 0); // ebenso, was darin weder brennt noch gart
+        if (kind == ContainerKind.Oven) return held == ItemIds.Firewood || Baking.Bakes(held); // Holz nachlegen, Teig oder Pastete einschieben
+        if (kind == ContainerKind.SmokeRack) return held == 0 || Larder.JobFor(held) is not null; // alles Fertige abnehmen, so viele aufhängen, wie passen
+        if (kind == ContainerKind.DryRack) return held == 0 || Larder.DryJobFor(held) is not null; // ebenso
+        if (Shelves.PlacesOf(kind) > 0) return held != 0 && !BlockRegistry.Exists(held); // so viele Stück, wie auf den Platz passen; Blöcke baut man daneben
+        if (kind == ContainerKind.SmokePan) return held == 0 || Larder.SmolderHours(held) > 0;
+        if (kind is ContainerKind.FruitPress or ContainerKind.SolderTable) return held == 0; // Eimer und Früchte wieder herausnehmen, den Lötplatz abräumen
+        if (kind is ContainerKind.MagazineHive or ContainerKind.Extractor) return held == 0; // das obere Magazin abnehmen, ein Rähmchen aus der Schleuder
+        if (IceVessels.Of(kind) is not null) return Melting.Is(held) || held == 0 && kind == ContainerKind.Barrel; // Eis und Schnee hinein, so viele, wie passen; die leere Hand öffnet das Fenster des Fasses
+        if (IceVessels.IsBucket(held)) return top && IceVessels.CanStandOn(block); // Eimer hinstellen
+        if (Furniture.IsTable(block)) return held != 0 && top && GroundPiles.Layout(held).Spots > 0 && GroundPiles.PileSize(held) == 0; // auf dem Tisch abstellen
+        if (held == 0 || !top || !BlockRegistry.IsOpaque(block) && !Shapes.FaceFull(block, 2) || BlockRegistry.Get(block).Interactable) return false;
+        return held is ItemIds.DryGrass or ItemIds.Firewood || GroundPiles.Layout(held).Spots > 0;
+    }
+
+    /// <summary>Feuerbohrer oder Fackel in der Hand und Blick auf etwas, das sich anzünden lässt.</summary>
+    private bool AimingAtIgnitable(out BlockPos pos)
+    {
+        pos = default;
+        if (TargetCreature is not null || Target is not { } t) return false;
+        if (GameServer.IgniteSecondsWith(_client.World.GetBlock(t.Block), _client.Inventory.SelectedStack.Id) <= 0) return false;
+        pos = t.Block;
+        return true;
+    }
+
+    private double _breakFactor = 1;
+
+    /// <summary>Sekunden zwischen zwei Schlägen, die abprallen: langsamer als beim Abbauen, damit man merkt, dass nichts vorangeht.</summary>
+    private const double BounceBeat = 0.45;
+
+    /// <summary>Der Schlag prallt ab: eigener Klang, bei Metall am Fels dazu Funken an der getroffenen Fläche. Der Block bekommt keinen Riss.</summary>
+    private void Bounce(in RayHit hit, BlockDef def)
+    {
+        var (sound, pitch) = Sounds.Bounce(_client.Inventory.SelectedStack, def.Id);
+        Audio?.Play(sound, hit.Block.Center, 0.8f, pitch);
+        if (sound == Sound.Chisel) Bounced?.Invoke(hit.Block.Center + new Vec3d(hit.NormalX, hit.NormalY, hit.NormalZ) * 0.52);
+    }
+
+    /// <summary>Die Handmühle, die der Spieler gerade von Hand dreht, oder null.</summary>
+    public BlockPos? GrindingAt { get; private set; }
+
+    private double _grindPhase;
+
+    private double _grindTimer;
+
+    /// <summary>Blick von oben auf die Handmühle (Vintage Story: oben halten mahlt, unten öffnet), mit leerer Hand oder einem Gegenstand, der sich nicht setzen lässt.</summary>
+    private bool AimingAtQuernTop(out BlockPos pos)
+    {
+        pos = default;
+        if (TargetCreature is not null || Target is not { } t || t.NormalY != 1 || _client.World.GetBlock(t.Block) != BlockIds.Millstone) return false;
+        pos = t.Block;
+        return true;
+    }
+
+    /// <summary>Etwas, das man mit gehaltener rechter Taste dreht: der Läuferstein der Handmühle, die Spindel der gefüllten Obstpresse, die Kurbel der Honigschleuder.</summary>
+    private bool AimingAtCrank(out BlockPos pos)
+    {
+        if (AimingAtQuernTop(out pos)) return true;
+        if (TargetCreature is not null || Target is not { } t || Input.IsPhysicalKeyPressed(Key.Shift) || !_client.Inventory.SelectedStack.IsEmpty) return false;
+        if (_client.World.GetBlock(t.Block) is var turned && Hives.IsExtractor(turned))
+        {
+            // Honigschleuder: kurbeln, solange Honig in den Rähmchen ist; unten am Hahn greift man nach dem Eimer
+            var spun = Extracting.View(_client.Displays.GetValueOrDefault(t.Block));
+            if (!spun.Work || spun.Bucket > 0 && AimSpot(t, turned).Y == 1) return false;
+            pos = t.Block;
+            return true;
+        }
+        if (ContainerRules.KindOf(_client.World.GetBlock(t.Block)) != ContainerKind.FruitPress
+            || !_client.Displays.TryGetValue(t.Block, out var items) || items.Length < Drinks.Slots
+            || Drinks.CanPress(items[Drinks.FruitSlot], items[Drinks.BucketSlot]) == 0) return false;
+        pos = t.Block;
+        return true;
+    }
+
+    /// <summary>
+    /// Handmühle von Hand drehen wie in Vintage Story: rechte Maustaste auf dem Läuferstein halten. Solange gehalten wird, meldet das
+    /// Spiel das alle <see cref="PowerNet.HandPingSeconds"/> Sekunden; der Server mahlt dann so schnell wie mit voller Kraft.
+    /// </summary>
+    private void HandleGrind(double delta)
+    {
+        if (!Input.IsMouseButtonPressed(MouseButton.Right) || !AimingAtCrank(out var pos))
+        {
+            GrindingAt = null;
+            _grindTimer = 0;
+            return;
+        }
+        GrindingAt = pos;
+        _grindTimer -= delta;
+        if (_grindTimer > 0) return;
+        _grindTimer = PowerNet.HandPingSeconds;
+        _client.Grind(pos);
+    }
+
+    private double _strikeTimer;
+
+    private void StopIgnite()
+    {
+        _igniteTarget = null;
+        _igniteProgress = 0;
+        _igniteDone = false;
+    }
+
+    /// <summary>
+    /// Anzünden wie in Vintage Story: rechte Maustaste mit Feuerbohrer oder Fackel halten (Feuerstelle 3 s, Brenngrube und Meiler 4 s).
+    /// Beim Drücken und nach der Haltezeit geht je eine Nachricht an den Server, der die Zeit nachprüft.
+    /// </summary>
+    private void HandleIgnite(double delta)
+    {
+        if (!Input.IsMouseButtonPressed(MouseButton.Right) || !AimingAtIgnitable(out var pos))
+        {
+            StopIgnite();
+            return;
+        }
+        if (_igniteTarget != pos)
+        {
+            StopIgnite();
+            _igniteTarget = pos;
+            _client.Ignite(pos, false);
+        }
+        if (_igniteDone) return;
+        // Ton: Funken schlagen, solange man hält
+        _strikeTimer -= delta;
+        if (_strikeTimer <= 0)
+        {
+            _strikeTimer = 0.45;
+            Audio?.Play(Sound.FlintStrike, pos.Center);
+        }
+        _igniteProgress += delta / GameServer.IgniteSecondsWith(_client.World.GetBlock(pos), _client.Inventory.SelectedStack.Id);
+        if (_igniteProgress < 1) return;
+        _igniteDone = true;
+        _igniteProgress = 0;
+        _client.Ignite(pos, true);
+    }
+
+    /// <summary>Kadaver, der noch nicht ausgenommen ist, und ein Messer in der Hand.</summary>
+    private bool CanStartButcher(ClientEntity e) =>
+        e.Kind == Selfcraft.Core.Entities.EntityKind.Carcass && !Selfcraft.Core.Entities.Remains.UnpackButchered(e.Count)
+        && Selfcraft.Core.Entities.Remains.CanButcher(_client.Inventory.SelectedStack.Id)
+        || CanStartMilk(e);
+
+    /// <summary>Vintage-Treue 8, Teil 2: ein melkbares Weibchen und ein leerer Eimer in der Hand (ob es Milch gibt, prüft der Server).</summary>
+    private bool CanStartMilk(ClientEntity e) =>
+        Selfcraft.Core.Entities.Livestock.Of(e.Kind) is { Milkable: true } && e.ItemId == Selfcraft.Core.Entities.Livestock.Female
+        && _client.Inventory.SelectedStack.Id == Selfcraft.Core.Items.ItemIds.Bucket;
+
+    private double _workBeat;
+
+    /// <summary>Ton zu einer Arbeit, für die man die Taste hält: gleich beim Anfang, dann in ungefähr gleichen Abständen.</summary>
+    private void Work(double delta, Sound sound, Vec3d at, double every)
+    {
+        _workBeat -= delta;
+        if (_workBeat > 0) return;
+        _workBeat = every * (0.85 + Random.Shared.NextDouble() * 0.3);
+        Audio?.Play(sound, at, 1, 0.95f + (float)Random.Shared.NextDouble() * 0.1f);
+    }
+
+    private void StopButcher()
+    {
+        if (_butcherTarget >= 0) _workBeat = 0;
+        _butcherTarget = -1;
+        _butcherProgress = 0;
+        _butcherDone = false;
+    }
+
+    /// <summary>
+    /// Ausnehmen: rechte Maustaste auf einem Kadaver mit Messer halten. Beim Drücken und nach der Haltezeit geht je eine
+    /// Nachricht an den Server, der die Zeit nachprüft. Loslassen oder Wegschauen bricht ab.
+    /// </summary>
+    private void HandleButcher(double delta)
+    {
+        if (!Input.IsMouseButtonPressed(MouseButton.Right) || TargetCreature is not { } id
+            || !_client.Entities.TryGetValue(id, out var carcass) || !CanStartButcher(carcass))
+        {
+            StopButcher();
+            return;
+        }
+        if (_butcherTarget != id)
+        {
+            StopButcher();
+            _butcherTarget = id;
+            _client.Butcher(id, false);
+        }
+        if (_butcherDone) return;
+        bool milk = carcass.Kind != Selfcraft.Core.Entities.EntityKind.Carcass;
+        Work(delta, milk ? Sound.MilkPail : Sound.Carve, carcass.Position + new Vec3d(0, 0.4, 0), milk ? 0.75 : 0.95);
+        _butcherProgress += delta / (carcass.Kind == Selfcraft.Core.Entities.EntityKind.Carcass
+            ? Selfcraft.Core.Entities.Remains.ButcherSeconds((Selfcraft.Core.Entities.EntityKind)carcass.ItemId)
+            : Selfcraft.Core.Entities.Livestock.MilkSeconds);
+        if (_butcherProgress < 1) return;
+        _butcherDone = true;
+        _butcherProgress = 0;
+        _client.Butcher(id, true);
+    }
+
+    private void StopPan()
+    {
+        if (_panning) _workBeat = 0;
+        _panning = false;
+        _panProgress = 0;
+        _panDone = false;
+    }
+
+    /// <summary>
+    /// Auswaschen: mit gefüllter Pfanne im Wasser die rechte Maustaste halten. Beim Drücken und nach der Haltezeit geht je eine
+    /// Nachricht an den Server, der Zeit und Wasser nachprüft.
+    /// </summary>
+    private void HandlePan(double delta)
+    {
+        if (!Input.IsMouseButtonPressed(MouseButton.Right) || !Panning.IsFilled(_client.Inventory.SelectedStack.Id))
+        {
+            StopPan();
+            return;
+        }
+        var feet = _body.Position.ToBlockPos();
+        bool water = Panning.InWater(_client.World.GetBlock(feet), _client.World.GetBlock(feet.Offset(0, -1, 0)));
+        if (!_panning || water != _panWater)
+        {
+            // Beginn (oder ins Wasser getreten): dem Server melden; ohne Wasser antwortet er mit einem Hinweis
+            if (water || !_panning) _client.Pan(false);
+            _panning = true;
+            _panWater = water;
+            _panProgress = 0;
+            _panDone = false;
+        }
+        if (!water || _panDone) return;
+        Work(delta, Sound.PanSwirl, _body.Position + new Vec3d(0, 0.9, 0), 0.9);
+        _panProgress += delta / Panning.Seconds;
+        if (_panProgress < 1) return;
+        _panDone = true;
+        _panProgress = 0;
+        _client.Pan(true);
+    }
+
+    private void HandleBlockActions(double delta)
+    {
+        if (HandleAngling(delta)) { _breaking = null; _eatProgress = 0; return; }
+        HandleShoot(delta);
+        HandleBench();
+        HandleButcher(delta);
+        HandlePan(delta);
+        HandleIgnite(delta);
+        HandleBoiler(delta); // PlayerController.Boat.cs
+        HandleGrind(delta);
+        HandleDrill(delta); // PlayerController.CoreDrill.cs
+
+        // Essen: rechte Taste mit Essen in der Hand halten. Verband, Umschlag und Salbe gehen auch an einen anderen Spieler (PlayerController.HealOthers.cs).
+        UpdateTreatTarget();
+        if (Input.IsMouseButtonPressed(MouseButton.Right) && DrillingAt is null && (HoldingFood || TreatTarget >= 0)
+            && !(Target is { } h && (_client.World.GetBlock(h.Block) is BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe
+                                     || ContainerRules.KindOf(_client.World.GetBlock(h.Block)) is ContainerKind.BreadBoard or ContainerKind.FruitPress or ContainerKind.Still or ContainerKind.Stove or ContainerKind.SmokeRack or ContainerKind.DryRack or ContainerKind.FlowerPot or ContainerKind.Planter or ContainerKind.Shelf or ContainerKind.Showcase // belegen, nicht essen
+                                     || Soil.IsFarmland(_client.World.GetBlock(h.Block)) && Farming.PlantedBy(_client.Inventory.SelectedStack.Id) is not null)))
+        {
+            _eatProgress += delta / (Healing.Of(_client.Inventory.SelectedStack.Id)?.UseSeconds ?? EatSeconds);
+            if (_eatProgress >= 1)
+            {
+                SendEat();
+                _eatProgress = 0;
+            }
+        }
+        else _eatProgress = 0;
+
+        // Umbau Schritt 7: mit dem Meißel wiederholt Linksklick halten
+        if (Input.IsMouseButtonPressed(MouseButton.Left) && AimingAtChisel(out _))
+        {
+            _chiselTimer -= delta;
+            if (_chiselTimer <= 0)
+            {
+                _chiselTimer = ChiselRepeat;
+                StrikeChisel();
+            }
+        }
+
+        // Am Werkstück: Linksklick halten wiederholt (Umschalt + Linksklick baut es ab)
+        bool shift = Input.IsPhysicalKeyPressed(Key.Shift);
+        if (Input.IsMouseButtonPressed(MouseButton.Left) && AimingAtWork(out _) && !shift)
+        {
+            _workTimer -= delta;
+            if (_workTimer <= 0)
+            {
+                _workTimer = KnapsAlone(out _, out _) ? AutoWork.KnapSeconds : WorkRepeat;
+                WorkClick(right: false);
+            }
+        }
+
+        // Am Amboss von selbst: Linksklick halten schlägt im Takt weiter, solange ein Stück mit Vorlage darauf liegt
+        if (SmithMode == SmithMode.Auto && _attackTimer <= 0 && ControlsActive && Input.IsMouseButtonPressed(MouseButton.Left)
+            && AimingAtAnvil(out var forgeAt) && _client.Anvils.TryGetValue(forgeAt, out var onIt) && onIt.Recipe >= 0) TryAttack();
+
+        // Abbauen: Taste halten, Dauer hängt von der Härte und vom Werkzeug in der Hand ab.
+        if (_ironDown && !Input.IsMouseButtonPressed(MouseButton.Left)) PressIron(false);
+        // Fertig geklopft und die Taste noch gedrückt: erst loslassen, sonst grübe man gleich den Boden darunter weg
+        if (!Input.IsMouseButtonPressed(MouseButton.Left)) _aloneHeld = false;
+        if (Input.IsMouseButtonPressed(MouseButton.Left) && !_aloneHeld && Target is { } hit && !AimingAtAnvil(out _) && !(AimingAtWork(out _) && !shift)
+            && !AimingAtChisel(out _) && !_ironDown && SolderAim is null && !_gunHeld && !GunReady && !AimingAtBench(out _))
+        {
+            var def = BlockRegistry.Get(_client.World.GetBlock(hit.Block));
+            var breakTool = ItemRegistry.Tool(_client.Inventory.SelectedStack); // ein leeres Elektrowerkzeug ist wie die Hand
+            if (_breaking != hit.Block)
+            {
+                _breaking = hit.Block;
+                _breakProgress = 0;
+                // Baum fällen dauert je nach Größe länger (Vintage Story: Widerstand aus Stämmen und Laub)
+                _breakFactor = Trees.Fells(def.Id, breakTool) ? Trees.Resistance(_client.World, Trees.Find(_client.World, hit.Block)) : 1;
+            }
+            if (def.Breakable)
+            {
+                // Klopfen beim Abbauen, solange die Taste gehalten wird
+                _digTimer -= delta;
+                if (_digTimer <= 0)
+                {
+                    bool bites = BlockDrops.CanHarvest(def, breakTool);
+                    _digTimer = bites ? 0.27 : BounceBeat;
+                    var ground = Sounds.Ground(def.Id);
+                    if (bites && ground == SoundGround.Snow && breakTool?.Kind == ToolKind.Shovel) Audio?.Play(Sound.SnowScoop, hit.Block.Center);
+                    else if (bites) Audio?.Play(Sounds.Step(ground), hit.Block.Center, 1.3f, 0.92f);
+                    else Bounce(hit, def);
+                    if (Sounds.Tool(_client.Inventory.SelectedStack) is var power and not Sound.None) Audio?.Play(power, hit.Block.Center); // Bohrhammer, Kettensäge
+                }
+                _breakProgress += delta / (BlockDrops.BreakSeconds(def, breakTool, _client.Rules.ToolMiningSpeed) * _breakFactor);
+                if (_breakProgress >= 1)
+                {
+                    _client.RequestBreak(hit.Block);
+                    _breaking = null;
+                    _breakProgress = 0;
+                }
+            }
+        }
+        else
+        {
+            _breaking = null;
+            _breakProgress = 0;
+            _digTimer = 0;
+        }
+
+        // Bauen: einmal beim Drücken, danach wiederholt, solange die Taste gehalten wird.
+        if (Input.IsMouseButtonPressed(MouseButton.Right))
+        {
+            _placeTimer -= delta;
+            if (_placeTimer <= 0)
+            {
+                RightClick();
+                _placeTimer = PlaceRepeat;
+            }
+        }
+    }
+
+    private void TryPlace()
+    {
+        if (Target is not { } hit) return;
+        var stack = _client.Inventory.SelectedStack;
+        if (stack.IsEmpty || !BlockRegistry.Exists(stack.Id)) return;
+        // Lagerbrett, Lagerzugang, Lagermelder: an die anvisierte Seite der Lagerleitung (wie Teile an einem Kabel)
+        if (StorageParts.Attachable(stack.Id) && _client.World.GetBlock(hit.Block) == BlockIds.StoragePipe)
+        {
+            _client.AttachToPipe(hit.Block, StorageParts.FaceOf(hit.NormalX, hit.NormalY, hit.NormalZ));
+            return;
+        }
+        var pos = PlaceTarget(hit);
+        // Fackeln und Lampen richten sich nach der angeklickten Seite (in hohes Gras hinein gibt es keine)
+        int face = pos == hit.Block ? -1 : StorageParts.FaceOf(hit.NormalX, hit.NormalY, hit.NormalZ);
+        var at = _body.Eye + _body.LookDirection * hit.Distance; // wohin genau der Blick traf: Halbblock oben oder unten, Treppe kopfüber
+        var spot = PlaceSpot.Of(at, pos);
+        bool alone = Shapes.Is(stack.Id) && !Shapes.Completes(_client.World.GetBlock(pos), stack.Id); // sonst wird es ein voller Block
+        bool sneak = Input.IsPhysicalKeyPressed(Key.Shift);
+        if (alone ? PlayerBody.IntersectsShape(_body.Position, pos, Shapes.PlacedAt(_client.World, pos, stack.Id, Doors.FacingFromYaw(_body.Yaw), face < 0 ? 255 : face, spot, sneak))
+            : BlockRegistry.IsSolid(stack.Id) && PlayerBody.Intersects(_body.Position, pos)) return;
+        // Aufrecht oder nicht, entscheidet der Server danach, ob man schleicht. Er muss es vor dem Setzen wissen, auch wenn man Umschalt eben erst drückt
+        if (Shapes.IsSlab(stack.Id) && sneak != _lastSentSneak)
+        {
+            _sendTimer = 0;
+            SendMove(0, sneak);
+        }
+        _client.RequestPlace(pos, face, spot);
+    }
+
+    /// <summary>
+    /// Wohin ein Block kommt: in hohes Gras hinein, der zweite Halbblock in den ersten, wenn dessen innere Fläche getroffen ist, sonst vor
+    /// die anvisierte Seite.
+    /// </summary>
+    public BlockPos PlaceTarget(RayHit hit)
+    {
+        ushort there = _client.World.GetBlock(hit.Block);
+        bool inside = Shapes.Completes(there, _client.Inventory.SelectedStack.Id) && Shapes.HitsInside(there, StorageParts.FaceOf(hit.NormalX, hit.NormalY, hit.NormalZ));
+        return inside || BlockRegistry.Get(there).Replaceable ? hit.Block : hit.PlacePos;
+    }
+
+    private void SendMove(double delta, bool sneak)
+    {
+        _sendTimer -= delta;
+        if (_sendTimer > 0) return;
+        _sendTimer = MoveSendInterval;
+        if (_body.Position == _lastSentPos && _body.Yaw == _lastSentYaw && _body.Pitch == _lastSentPitch && sneak == _lastSentSneak) return;
+        _lastSentPos = _body.Position;
+        _lastSentYaw = _body.Yaw;
+        _lastSentPitch = _body.Pitch;
+        _lastSentSneak = sneak;
+        _client.SendMove(_body.Position, (float)_body.Yaw, (float)_body.Pitch, sneak);
+    }
+
+    /// <summary>
+    /// Rausch (Getränke, Teil 2): das Bild schwankt. Gekippt wird nur um die Blickachse, dazu atmet der Öffnungswinkel und der Kopf
+    /// wiegt ein paar Zentimeter, so bleibt die Bildmitte das Ziel.
+    /// </summary>
+    private void Sway()
+    {
+        double now = Time.GetTicksMsec() / 1000.0;
+        double dt = System.Math.Clamp(now - _swayTime, 0, 0.1);
+        _swayTime = now;
+        _drunk = Mathf.MoveToward(_drunk, _client.Stats?.Drunk ?? 0, dt * 0.2);
+        float d = (float)_drunk * GameSettings.Options.Float(Core.Client.GameOptions.Dizziness), t = (float)(now % 3600);
+        _camera.Rotation += new Vector3(0, 0, d * 0.16f * (Mathf.Sin(t * 1.3f) * 0.7f + Mathf.Sin(t * 0.55f + 1.7f) * 0.3f));
+        _camera.Fov = BaseFov - (float)_zoom + d * 6 * Mathf.Sin(t * 0.9f);
+        _camera.Position += _camera.Basis.X * (d * 0.08f * Mathf.Sin(t * 0.8f));
+    }
+
+    private void UpdateNodes()
+    {
+        if (_camera is null) return;
+        FollowOptions();
+        _camera.Position = _renderer.ToLocal(_body.Position + new Vec3d(0, PlayerBody.EyeHeight + (LyingEye() - PlayerBody.EyeHeight) * SleepBlend - _body.EyeDrop + _body.EyeLag, 0)) + _stepOver;
+        _camera.Rotation = new Vector3((float)_body.Pitch, (float)_body.Yaw, 0);
+        Sway();
+        if (Target is { } hit)
+        {
+            _selection.Visible = true;
+            _selection.Position = _renderer.ToLocal(hit.Block);
+            _selection.Scale = Vector3.One;
+            if (KnapsAlone(out _, out var knapped) && NextChip(knapped) is var (chipX, chipY))
+            {
+                // Von selbst: Rahmen um den Würfel, der als Nächstes abspringt
+                const float v = 1f / Workpieces.Size;
+                _selection.Position += new Vector3(chipX * v, 0, chipY * v);
+                _selection.Scale = new Vector3(v, v, v);
+            }
+            else if (WorkTarget is { } wt && _client.Workpieces.TryGetValue(hit.Block, out var w))
+            {
+                // Rahmen um den Würfel, den ein Linksklick träfe (beim Formen: wohin der Ton käme, so breit wie der Pinsel)
+                const float v = 1f / Workpieces.Size;
+                bool clay = Workpieces.IsClay(w.Kind);
+                var (x, y, l) = clay && ClayMode < 4 ? wt.AddAt : (wt.X, wt.Y, wt.Floor ? 0 : wt.Layer);
+                int b = clay ? Math.Min(ClayMode, Workpieces.MaxBrush) : 1, from = -(b - 1) / 2;
+                if (clay && ClayMode >= 4) { b = Workpieces.Size; from = -x; y = 0; }
+                int fy = clay && ClayMode >= 4 ? 0 : y + from;
+                _selection.Position += new Vector3((x + from) * v, l * v, fy * v);
+                _selection.Scale = new Vector3(b * v, v, b * v);
+            }
+            else if (ChiselTarget is { } ct)
+            {
+                // Umbau Schritt 7: Rahmen um den Würfel, den der nächste Schlag herausschlägt (so breit wie der Meißel, am Raster)
+                const float v = 1f / Chiseled.Size;
+                var (cx, cy, cz) = Chiseled.Snap(ct.X, ct.Y, ct.Z, ChiselWidth);
+                _selection.Position += new Vector3(cx * v, cy * v, cz * v);
+                _selection.Scale = Vector3.One * (ChiselWidth * v);
+            }
+            else if (SolderFrame() is { } pad) // Lötplatz: Rahmen um die Lötstelle oder den Klecks unter dem Kolben
+            {
+                _selection.Position += pad.At;
+                _selection.Scale = pad.Size;
+            }
+            else if (Belt.IsLane(_client.World.GetBlock(hit.Block)) && !Belt.IsSlope(_client.World.GetBlock(hit.Block)))
+                _selection.Scale = new Vector3(1, (float)Belt.SurfaceAt(_client.World.GetBlock(hit.Block), 0), 1); // Förderband und Rolle: Rahmen bis zur Oberfläche des Riemens
+            else if (Charring.HeightOf(_client.World.GetBlock(hit.Block)) is var lying and > 0)
+                _selection.Scale = new Vector3(1, lying / 16f, 1); // Holzkohle und Feuerholz: Rahmen bis zur obersten Lage
+            else if (Selfcraft.Core.World.Lamps.Is(_client.World.GetBlock(hit.Block)))
+            {
+                var (lo, hi) = Selfcraft.Core.Meshing.Models.LampBounds(_client.World.GetBlock(hit.Block)); // Lampe: Rahmen um ihr Modell
+                _selection.Position += new Vector3(lo.X, lo.Y, lo.Z) / 16;
+                _selection.Scale = new Vector3(hi.X - lo.X, hi.Y - lo.Y, hi.Z - lo.Z) / 16;
+            }
+            else if (Ladders.Is(_client.World.GetBlock(hit.Block)) || Selfcraft.Core.World.Lamps.IsWallTorch(_client.World.GetBlock(hit.Block))
+                     || Selfcraft.Core.World.TorchHolders.Is(_client.World.GetBlock(hit.Block)) || Electrics.Is(_client.World.GetBlock(hit.Block)) || Bags.OfBlock(_client.World.GetBlock(hit.Block)) is not null)
+            {
+                var (x0, y0, z0, x1, y1, z1) = BlockRegistry.Get(_client.World.GetBlock(hit.Block)).Box; // Leiter, Wandfackel, Fackelhalter, Tasche und alles am Strom: Rahmen um den schmalen Kasten
+                _selection.Position += new Vector3(x0, y0, z0) / 16;
+                _selection.Scale = new Vector3(x1 - x0, y1 - y0, z1 - z0) / 16;
+            }
+            else if (Gates.Is(_client.World.GetBlock(hit.Block)) || Glazing.IsThin(_client.World.GetBlock(hit.Block)) || Bodies.Is(_client.World.GetBlock(hit.Block)))
+            {
+                ushort slim = _client.World.GetBlock(hit.Block); // Falltür und Tor: Rahmen um Platte, Kasten und Schienen; Glas: um die Scheibe
+                var g = Gates.Is(slim) ? Gates.Frame(_client.World, hit.Block, slim) : Bodies.Is(slim) ? Bodies.Frame(_client.World, hit.Block, slim) : Glazing.Frame(_client.World, hit.Block, slim);
+                _selection.Position += new Vector3(g.X0, g.Y0, g.Z0) / 16;
+                _selection.Scale = new Vector3(g.X1 - g.X0, g.Y1 - g.Y0, g.Z1 - g.Z0) / 16;
+            }
+            else if (_client.World.ShapeAt(hit.Block) is { } shape)
+            {
+                // Umbau Schritt 7, Teil 2: Rahmen um die stehenden Würfel des gemeißelten Blocks
+                const float v = 1f / Chiseled.Size;
+                var b = Chiseled.Bounds(shape);
+                _selection.Position += new Vector3(b.X0 * v, b.Y0 * v, b.Z0 * v);
+                _selection.Scale = new Vector3((b.X1 - b.X0) * v, (b.Y1 - b.Y0) * v, (b.Z1 - b.Z0) * v);
+            }
+        }
+        else _selection.Visible = false;
+        if (StrikeAim is not null) _selection.Visible = false; // am Amboss zeigt der Rahmen am Stück, was getroffen wird
+        if (_client.BandStart is { } bandStart && Belt.IsRoller(_client.World.GetBlock(bandStart)))
+        {
+            _bandMark.Visible = true;
+            _bandMark.Position = _renderer.ToLocal(bandStart);
+            _bandMark.Scale = new Vector3(1, (float)Belt.SurfaceAt(_client.World.GetBlock(bandStart), 0), 1);
+        }
+        else _bandMark.Visible = false;
+    }
+}

@@ -1,0 +1,97 @@
+using System;
+using Selfcraft.Core.Client;
+
+namespace Selfcraft.Game;
+
+/// <summary>
+/// Einstellungen, Teil Tabelle: alles aus <see cref="GameOptions"/>. Wer davon abhängt, liest <see cref="Options"/> einfach jedes Mal oder vergleicht
+/// <see cref="Version"/>; so hängt nichts an Ereignissen, die eine verlassene Welt festhielten.
+/// </summary>
+public static partial class GameSettings
+{
+    private const double SaveAfter = 1; // Sekunden Ruhe, bis eine Änderung in die Datei kommt
+
+    private static OptionValues? _options;
+    private static double _optionsUnsaved;
+
+    /// <summary>Was gerade eingestellt ist; ändern nur über <see cref="Set"/>.</summary>
+    public static OptionValues Options => _options ??= OptionValues.Read((section, key) =>
+        !File.HasSectionKey(section, key) ? null : File.GetValue(section, key) is var v && v.VariantType == Godot.Variant.Type.Bool ? (bool)v ? 1 : 0 : v.AsDouble());
+
+    /// <summary>Steigt mit jeder Änderung.</summary>
+    public static int Version { get; private set; } = 1;
+
+    public static void Set(GameOption option, double value)
+    {
+        double before = Options[option];
+        Options[option] = value;
+        double now = Options[option];
+        if (now == before) return;
+        if (option.IsSwitch) File.SetValue(option.Section, option.Key, now > 0);
+        else if (now == Math.Floor(now) && option.Steps[0].Value == Math.Floor(option.Steps[0].Value)) File.SetValue(option.Section, option.Key, (long)now);
+        else File.SetValue(option.Section, option.Key, now);
+        _optionsUnsaved = SaveAfter;
+        Version++;
+    }
+
+    public static void Reset(OptionTab tab)
+    {
+        foreach (var option in GameOptions.All)
+            if (option.Tab == tab) Set(option, option.Default);
+    }
+
+    /// <summary>Eine Qualitätsstufe auf einmal einstellen.</summary>
+    public static void SetQuality(int level)
+    {
+        foreach (var (option, values) in QualityPresets.Table) Set(option, values[level]);
+    }
+
+    /// <summary>Im Probelauf: überall die Vorgabe, damit die Bilder nicht davon abhängen, was der Spieler eingestellt hat.</summary>
+    public static void UseDefaults()
+    {
+        _options = new OptionValues();
+        Version++;
+    }
+
+    /// <summary>Schreibt Geändertes, sobald eine Weile nichts mehr verstellt wurde; <paramref name="now"/> sofort (beim Beenden).</summary>
+    public static void SaveOptions(double delta, bool now = false)
+    {
+        if (_optionsUnsaved <= 0) return;
+        _optionsUnsaved -= delta;
+        if (_optionsUnsaved > 0 && !now) return;
+        _optionsUnsaved = 0;
+        Save();
+    }
+
+    // ---------------- Was oft gebraucht wird ----------------
+
+    public static float MouseSensitivity => Options.Float(GameOptions.MouseSpeed);
+
+    /// <summary>So viele Chunks weit will der Spieler sehen; wie weit er sieht, sagt der Server (<see cref="GameClient.ViewDistance"/>).</summary>
+    public static int ViewDistance => Options.Int(GameOptions.ViewDistance);
+
+    /// <summary>Schattenstufe von 0 (aus) bis 5; <see cref="GameOptions.HighShadows"/> ist die Vorgabe.</summary>
+    public static int Shadows
+    {
+        get => Options.Int(GameOptions.Shadows);
+        set => Set(GameOptions.Shadows, value);
+    }
+
+    /// <summary>Lautstärken von 0 bis 1: alle Klänge, die Landschaft (Vögel, Wind, Regen, Wasser) und die Bedienung (Fenster, Knöpfe, Inventar).</summary>
+    public static float Volume => Options.Float(GameOptions.MasterVolume);
+    public static float NatureVolume => Options.Float(GameOptions.NatureVolume);
+    public static float HandlingVolume => Options.Float(GameOptions.HandlingVolume);
+
+    /// <summary>Klopfen und Schmieden von selbst: Taste halten statt Würfel für Würfel (auch F am Werkstück und am Amboss).</summary>
+    public static bool AutoKnap
+    {
+        get => Options.On(GameOptions.AutoKnap);
+        set => Set(GameOptions.AutoKnap, value ? 1 : 0);
+    }
+
+    public static bool AutoSmith
+    {
+        get => Options.On(GameOptions.AutoSmith);
+        set => Set(GameOptions.AutoSmith, value ? 1 : 0);
+    }
+}
