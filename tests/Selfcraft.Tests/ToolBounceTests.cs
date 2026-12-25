@@ -47,6 +47,35 @@ public static class ToolBounceTests
         Assert.True(double.IsInfinity(BlockDrops.BreakSeconds(BlockRegistry.Get(BlockIds.Granite), Tool(Metal.Steel, MetalTool.Axe))), "auch ein Stahlbeil prallt am Fels ab");
     }
 
+    /// <summary>
+    /// Wunsch des Nutzers: Eine Steinschaufel ist nicht alles, was man braucht. Die Stoffe unterscheiden sich spürbar, und jedes bessere
+    /// Material spart je Block Zeit, die man merkt.
+    /// </summary>
+    [Test]
+    public static void MaterialsDifferAndBetterToolsPay()
+    {
+        static double Took(ushort block, ushort tool) => BlockDrops.BreakSeconds(BlockRegistry.Get(block), tool == 0 ? null : ItemRegistry.Tool(tool));
+        ushort[] ground = [BlockIds.Sand, BlockIds.Dirt, BlockIds.Gravel, BlockIds.Clay];
+        ushort Shovel(Metal m) => Metals.Tool(m, MetalTool.Shovel);
+        for (int i = 1; i < ground.Length; i++)
+            foreach (ushort tool in new ushort[] { 0, ItemIds.StoneShovel, Shovel(Metal.Copper), Shovel(Metal.Steel) })
+                Assert.True(Took(ground[i], tool) > Took(ground[i - 1], tool) * 1.1, $"{BlockRegistry.Get(ground[i]).Name} hält länger als {BlockRegistry.Get(ground[i - 1]).Name}");
+        foreach (ushort block in ground)
+        {
+            ushort[] ladder = [0, ItemIds.StoneShovel, Shovel(Metal.Copper), Shovel(Metal.Bronze), Shovel(Metal.Iron), Shovel(Metal.Steel)];
+            for (int i = 1; i < ladder.Length; i++)
+                Assert.True(Took(block, ladder[i]) < Took(block, ladder[i - 1]) * 0.9, $"{BlockRegistry.Get(block).Name}: {ItemRegistry.Get(ladder[i]).Name} lohnt sich");
+        }
+        Assert.True(Took(BlockIds.Dirt, ItemIds.StoneShovel) is > 0.7 and < 1, "Erde mit der Steinschaufel: knapp eine Sekunde");
+        Assert.True(Took(BlockIds.Dirt, 0) is > 1.5 and < 2.2, "Erde von Hand: rund zwei Sekunden");
+        double chalk = Took(Rocks.Chalk, Metals.Tool(Metal.Copper, MetalTool.Pickaxe)), basalt = Took(BlockIds.Basalt, Metals.Tool(Metal.Copper, MetalTool.Pickaxe));
+        Assert.True(chalk is > 1 and < 1.6 && basalt is > 2.2 and < 3, $"weicher und harter Fels ({chalk:0.0} und {basalt:0.0} s)");
+        Assert.True(Took(BlockIds.IronOre, Metals.Tool(Metal.Bronze, MetalTool.Pickaxe)) < 3, "Erz ist zäh, aber keine Strafe");
+        // Was ohne Werkzeug abgeht, geht in zumutbarer Zeit ab
+        foreach (var def in BlockRegistry.All.Where(b => b.Breakable && !b.NeedsTool))
+            Assert.True(BlockDrops.BreakSeconds(def, null) <= System.Math.Max(9, def.Hardness), $"{def.Name}: {BlockDrops.BreakSeconds(def, null):0.0} s von Hand");
+    }
+
     /// <summary>Womit ein Anfänger sich aus jedem Loch heraushilft und was er zum Bauen braucht, geht weiter mit der Hand.</summary>
     [Test]
     public static void ABeginnerIsNeverStuck()

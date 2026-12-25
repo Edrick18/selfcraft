@@ -40,10 +40,11 @@ public static partial class Synth
             }
             case Sound.LoopRain:
             {
-                var bed = Low(High(Noise(3.25, rng), 700), 6500);
-                for (int i = 0; i < bed.Length; i++) bed[i] *= 0.5f;
-                var x = Looped(bed, 0.25);
-                Crackle(x, rng, 420, 1800, 7000, 0.3);
+                // Fernes Rauschen, dumpf und ruhig, darüber einzelne Tropfen in der Nähe
+                var bed = Low(Low(High(Noise(7.5, rng), 250), 2200), 4200);
+                for (int i = 0; i < bed.Length; i++) bed[i] *= 0.9f;
+                var x = Looped(bed, 0.5);
+                Crackle(x, rng, 520, 900, 4200, 0.3);
                 return x;
             }
             case Sound.LoopWind:

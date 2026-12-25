@@ -43,8 +43,8 @@ public static class BlockDrops
     public static double BreakSeconds(BlockDef block, ToolInfo? tool, double speed = 1)
     {
         if (!CanHarvest(block, tool)) return double.PositiveInfinity;
-        double t = block.Hardness;
-        if (Suits(block, tool)) t /= tool!.Speed;
+        double t = Digging.Seconds(block);
+        if (Suits(block, tool)) t /= Digging.Bite(block, tool!);
         return System.Math.Max(0.05, t / speed);
     }
 

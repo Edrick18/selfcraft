@@ -64,7 +64,7 @@ public partial class Weathering : Node
 
         // Wind: leise im Freien, kräftiger auf Höhen und bei Sturm; je weniger Himmel, desto stiller
         float height = (float)Math.Clamp((head.Y - WorldConstants.SeaLevel) / 60.0, 0, 1);
-        float wind = 0.18f + 0.55f * height + 0.45f * Math.Max(0, _weather.Overcast - 0.3f);
+        float wind = 0.15f + 0.4f * height + 0.45f * Math.Max(0, _weather.Overcast - 0.3f);
         wind *= Math.Clamp((sky - 7) / 7f, 0, 1) * (roofed ? 0.6f : 1);
         _player.SetBed(Sound.LoopWind, under ? 0 : wind);
 

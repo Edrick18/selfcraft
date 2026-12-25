@@ -131,8 +131,8 @@ public static partial class Sounds
         Sound.LoopFire => new(1, 0.5f, 20, true),
         Sound.LoopEmbers => new(1, 0.3f, 10, true),
         Sound.LoopStream => new(1, 0.35f, 20, true),
-        Sound.LoopRain => new(1, 0.45f, 16, true),
-        Sound.LoopWind => new(1, 0.3f, 16, true),
+        Sound.LoopRain => new(1, 0.13f, 16, true), // Dauerndes darf nie lauter sein als die eigenen Schritte
+        Sound.LoopWind => new(1, 0.2f, 16, true),
         Sound.LoopUnder => new(1, 0.5f, 16, true),
         Sound.Thunder => new(3, 0.9f, 200),
         Sound.Ignite => new(2, 0.6f, 24),

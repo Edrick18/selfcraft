@@ -19,6 +19,37 @@ public static partial class Lexicon
         "5|Stahl|Chromerz",
     ];
 
+    /// <summary>Sekunden je Stoff und Werkzeug, gerechnet wie im Spiel (<see cref="BlockDrops.BreakSeconds"/>).</summary>
+    public static string[] DigTimes()
+    {
+        string Row(string name, ushort block, ushort stone, MetalTool tool)
+        {
+            var def = BlockRegistry.Get(block);
+            string Took(ushort item)
+            {
+                double s = BlockDrops.BreakSeconds(def, item == 0 ? null : ItemRegistry.Tool(item));
+                return double.IsInfinity(s) ? "–" : s.ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) + " s";
+            }
+            var metals = new[] { Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel }.Select(m => Took(Items.Metals.Tool(m, tool)));
+            return string.Join("|", new[] { name, Took(0), stone == 0 ? "–" : Took(stone) }.Concat(metals));
+        }
+        return
+        [
+            "Stoff|Hand|Stein|Kupfer|Bronze|Eisen|Stahl",
+            Row("Sand (Schaufel)", BlockIds.Sand, ItemIds.StoneShovel, MetalTool.Shovel),
+            Row("Erde (Schaufel)", BlockIds.Dirt, ItemIds.StoneShovel, MetalTool.Shovel),
+            Row("Kies (Schaufel)", BlockIds.Gravel, ItemIds.StoneShovel, MetalTool.Shovel),
+            Row("Ton (Schaufel)", BlockIds.Clay, ItemIds.StoneShovel, MetalTool.Shovel),
+            Row("Stamm (Beil)", BlockIds.Log, ItemIds.StoneAxe, MetalTool.Axe),
+            Row("Kreide (Spitzhacke)", Rocks.Chalk, 0, MetalTool.Pickaxe),
+            Row("Kalkstein (Spitzhacke)", BlockIds.Limestone, 0, MetalTool.Pickaxe),
+            Row("Granit (Spitzhacke)", BlockIds.Granite, 0, MetalTool.Pickaxe),
+            Row("Basalt (Spitzhacke)", BlockIds.Basalt, 0, MetalTool.Pickaxe),
+            Row("Kupferkies (Spitzhacke)", BlockIds.CopperOre, 0, MetalTool.Pickaxe),
+            Row("Hämatit (Spitzhacke)", BlockIds.IronOre, 0, MetalTool.Pickaxe),
+        ];
+    }
+
     private static IEnumerable<LexiconPage> StartPages()
     {
         double pace = WorldRules.WalkPace(Rules);
@@ -154,6 +185,8 @@ public static partial class Lexicon
             P.Heading("Welches Werkzeug?"),
             P.Text("Schaust du einen Block an, steht oben, womit du ihn mindestens abbaust: grün, wenn das Werkzeug in deiner Hand reicht, rot, wenn nicht. Ein Werkzeug höherer Stufe geht immer auch und ist schneller."),
             P.Table(ToolTiers),
+            P.Text("Wie lange ein Block hält, hängt vom Stoff ab. Sand und Erde gehen leicht, Kies und Ton sind zäh, Fels braucht Geduld. Jedes bessere Metall spart Zeit:"),
+            P.Table(DigTimes()),
             P.Heading("Leben, Hunger, Tod"),
             P.List(
                 $"Du hast {Rules.PlayerHealth:0} Leben. Jede der fünf Nährstoffgruppen ({string.Join(", ", ItemRegistry.FoodGroupNames)}) gibt bis zu {Vitals.HealthPerNutrient:0.#} Leben dazu, wenn du abwechslungsreich isst.",
