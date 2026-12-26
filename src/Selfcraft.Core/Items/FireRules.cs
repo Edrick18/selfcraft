@@ -76,7 +76,7 @@ public static class FireRules
             ItemIds.RawRoofTile => ItemIds.RoofTile,
             ItemIds.RawFlowerPot => Decor.FlowerPot,
             ItemIds.RawFlowerBowl => Decor.FlowerBowl,
-            _ => 0,
+            _ => Stowage.Fired(id), // Paket Chests
         };
     }
 
@@ -125,6 +125,7 @@ public static class FireRules
             return Metals.MoldOf(id) == MoldShape.Ingot || id == Metals.RawMold(MoldShape.Ingot) ? (2, 1) : (1, 1);
         if (Cooking.IsMeal(id)) return (4, 1);
         if (SpawnItems.IsCrock(id)) return (4, 1); // Steintopf mit Pilzbrut
+        if (Stowage.GroundLayout(id) is { } jug) return jug; // Paket Chests
         return id switch
         {
             ItemIds.RawVessel or ItemIds.RawFlowerBowl => (1, 1),

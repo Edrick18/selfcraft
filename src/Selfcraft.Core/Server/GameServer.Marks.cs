@@ -71,7 +71,7 @@ public sealed partial class GameServer
             && MarkRules.OfEntity(e.Kind, e.Boat is { } boat ? (ushort)boat.Def.Kind : (ushort)0) is { } creature)
             return (e.Body.Position.ToBlockPos(), creature);
         var at = s.Position.ToBlockPos();
-        if (msg.Block is { } b && WorldConstants.IsInsideHeight(b.Y) && _world.HasChunk(b.Chunk) && InReach(s, b))
+        if (msg.Block is { } b && WorldConstants.IsInsideHeight(b.Y) && _world.HasChunk(b.Chunk) && InRange(s, b))
         {
             using (ShroomLore.Enter(s.Shrooms)) // ein Pilz wird rot, wenn dieser Spieler weiß, dass er giftig ist
                 if (MarkRules.OfBlock(_world.GetBlock(b)) is { } look) return (b, look);

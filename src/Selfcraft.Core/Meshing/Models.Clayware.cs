@@ -46,6 +46,7 @@ public static partial class Models
         ItemIds.RawBowl or ItemIds.Bowl => ItemIds.RawBowl,
         ItemIds.RawCookingPot or ItemIds.CookingPot or ItemIds.HerbTeaPot => ItemIds.RawCookingPot,
         ItemIds.RawCrock or ItemIds.Crock => ItemIds.RawCrock,
+        _ when Stowage.RawWare(id) is var jug and not 0 => jug, // Paket Chests
         ItemIds.RawCrucible or ItemIds.Crucible or ItemIds.CrucibleMolten => ItemIds.RawCrucible,
         ItemIds.RawCup or ItemIds.Cup or ItemIds.HerbTea => ItemIds.RawCup,
         ItemIds.RawOilLamp or ItemIds.OilLampEmpty or BlockIds.OilLamp => ItemIds.RawOilLamp,
@@ -99,6 +100,13 @@ public static partial class Models
             case ItemIds.RawCookingPot: // zwei Ösen am Bauch
                 foreach (int side in (int[])[-1, 1])
                     list.Add(new(-1.1f, 3, side < 0 ? -3.95f : 3.5f, 1.1f, 4.3f, side < 0 ? -3.5f : 3.95f, clay));
+                break;
+            case Stowage.RawJug when id == Stowage.JugFull: // Paket Chests: ein Holzstopfen im Ausguss
+                list.Add(new(-1.8f, 8.6f, -1.3f, 0.8f, 10.8f, 1.3f, BlockRegistry.TilePlanks));
+                break;
+            case Stowage.RawJug when id == Stowage.JugMilk: // über die Milch ist ein Tuch gebunden
+                list.Add(new(-3.3f, 9, -2.8f, 2.3f, 9.8f, 2.8f, BlockRegistry.TileLinen));
+                list.Add(new(-2.9f, 8, -2.4f, 1.9f, 9, 2.4f, BlockRegistry.TileRope));
                 break;
             case ItemIds.RawCrucible: // die Lippe zum Gießen
                 list.Add(new(-0.5f, 6.1f, 1.5f, 0.5f, 6.9f, 2.3f, clay));

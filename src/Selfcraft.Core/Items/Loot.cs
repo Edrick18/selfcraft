@@ -32,7 +32,7 @@ public static class Loot
     public static (int Min, int Max) Rolls(Epoch epoch, bool rich) => rich ? (4, 6) : (2, 4);
 
     /// <summary>Alle Gegenstände, die in dieser Truhe vorkommen können, einmal je Sorte, in der Reihenfolge der Tabelle.</summary>
-    public static IReadOnlyList<ushort> ItemsOf(Epoch epoch, bool rich) => Table(epoch, rich).SelectMany(e => e.Items).Distinct().ToList();
+    public static IReadOnlyList<ushort> ItemsOf(Epoch epoch, bool rich) => Table(epoch, rich).SelectMany(e => e.Items).Append(Content.Trade.TradeIds.Coin).Distinct().ToList();
 
     /// <summary>
     /// Füllt eine Truhe. Der Inhalt hängt nur von Startzahl, Stelle, Epoche und Güte ab: dieselbe Truhe ist in jeder Welt-Kopie gleich gefüllt.
@@ -66,6 +66,8 @@ public static class Loot
                 part++;
             }
         }
+        // Alte Münzen (Händler, Content/Trade): in vielen Truhen ein paar, in reichen mehr
+        if (U(7) < (rich ? 0.7 : 0.4)) Put(slots, new ItemStack(Content.Trade.TradeIds.Coin, rich ? 3 + (int)(U(8) * 6) : 1 + (int)(U(8) * 3)), U(9));
         return slots;
     }
 

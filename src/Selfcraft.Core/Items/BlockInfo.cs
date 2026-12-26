@@ -198,6 +198,7 @@ public static class BlockInfo
             return $"Vorderseite nach {Facings.Name((Facings.Of(id) + 2) & 3)}"
                    + (stove.NeedsShaft ? " · Welle: hinten oder seitlich" + LinkNote(world, pos, id)
                        : stove.Steam ? $" · Dampfrohr: {PowerNet.DirName(PowerNet.FacingDir(Facings.Of(id)))}" : "");
+        if (Stowage.Is(id)) return Stowage.Info(id); // Paket Chests
         if (Facings.Has(id)) return $"Zeigt nach {Facings.Name(Facings.Of(id))}";
         if (PowerNet.IsAxle(id))
             return PowerNet.AxleAxis(id) switch { 0 => "Ost–West", 1 => "Senkrecht", _ => "Nord–Süd" } + LinkNote(world, pos, id);

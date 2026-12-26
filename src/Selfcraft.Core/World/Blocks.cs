@@ -463,7 +463,7 @@ public static class Anvils
 
 public static class Facings
 {
-    public static bool Has(ushort id) => Base(id) != id || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
+    public static bool Has(ushort id) => Base(id) != id || Stowage.Is(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
         or BlockIds.ClayOven or BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.BreadBoard
         or BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still or BlockIds.StillBoiling
         or BlockIds.WildHive or BlockIds.Skep or BlockIds.SkepBees or BlockIds.SkepFull || Sleeping.Is(id) && Sleeping.Base(id) == id || MachineFacings.IsBase(id) || Ladders.Is(id)
@@ -491,6 +491,7 @@ public static class Facings
         >= BlockIds.Skep and < BlockIds.Skep + 4 => BlockIds.Skep,
         >= BlockIds.SkepBees and < BlockIds.SkepBees + 4 => BlockIds.SkepBees,
         >= BlockIds.SkepFull and < BlockIds.SkepFull + 4 => BlockIds.SkepFull,
+        _ when Stowage.Is(id) => Stowage.FacingBase(id), // Paket Chests
         _ when Sleeping.Is(id) => Sleeping.Base(id),
         _ when Ladders.Is(id) => Ladders.ItemOf(Ladders.KindOf(id)),
         // Kochherde: kalt und brennend haben je ihre eigene erste Kennung, damit angezündet die Richtung bleibt

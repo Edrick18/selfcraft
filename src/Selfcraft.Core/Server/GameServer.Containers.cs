@@ -51,6 +51,7 @@ public sealed partial class GameServer
         if (MachineTools.Is(block) && !MachineTools.IsMain(block)) return MachineTools.IsMain(_world.GetBlock(MachineTools.Main(pos, block))) ? ContainerAt(MachineTools.Main(pos, block)) : null; // Werkzeugmaschinen: der Teil unten links
         if (Steam.IsBoilerRear(block)) return Steam.IsBoilerFront(_world.GetBlock(Steam.BoilerOther(pos, block))) ? ContainerAt(Steam.BoilerOther(pos, block)) : null; // Dampfkessel: gefeuert wird vorn
         if (Steam.IsHammerTop(block)) return Steam.IsHammer(_world.GetBlock(pos.Offset(0, -1, 0))) ? ContainerAt(pos.Offset(0, -1, 0)) : null;
+        if (Stowage.IsRight(block)) return Stowage.IsPair(block, _world.GetBlock(Stowage.OtherHalf(pos, block))) ? ContainerAt(Stowage.OtherHalf(pos, block)) : null; // Paket Chests
         if (Stainless.IsFreezerRight(block)) return Stainless.IsFreezerPair(pos, block, _world.GetBlock(Stainless.FreezerOther(pos, block))) ? ContainerAt(Stainless.FreezerOther(pos, block)) : null;
         if (Stainless.IsTankTop(block)) return Stainless.IsTank(_world.GetBlock(pos.Offset(0, -1, 0))) ? ContainerAt(pos.Offset(0, -1, 0)) : null;
         if (Icebox.IsCabinetTop(block)) return Icebox.IsPair(_world.GetBlock(pos.Offset(0, -1, 0)), block) ? ContainerAt(pos.Offset(0, -1, 0)) : null;
@@ -78,9 +79,10 @@ public sealed partial class GameServer
         WakeRuinChest(pos); // eine alte Truhe wird beim ersten Öffnen gefüllt und zur gewöhnlichen Truhe
         if (ContainerAt(pos) is not { } c || c.Kind == ContainerKind.CastingMold) return;
         if (c.Kind is ContainerKind.PitKiln or ContainerKind.GroundStorage or ContainerKind.FirepitBuild or ContainerKind.FirewoodPile
-            or ContainerKind.CharcoalPile || HandFed.Is(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
+            or ContainerKind.CharcoalPile or ContainerKind.MoldRack || HandFed.Is(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
         CloseTerminal(s);
         ReturnOldForgeSlots(s, c);
+        if (c.Kind == ContainerKind.LargeChest) pos = Stowage.MainHalf(pos, _world.GetBlock(pos)); // Paket Chests: Änderungen gehen an die linke Hälfte
         s.OpenContainer = pos;
         OpenLid(pos, c.Kind); // GameServer.Sound.cs
         ShowMain(s, () => ContainerState(c)); // GameServer.Windows.cs
@@ -208,7 +210,7 @@ public sealed partial class GameServer
     /// <summary>Nach einer Änderung im offenen Fenster: alle, die es offen haben, sehen den neuen Inhalt.</summary>
     private void ContainerChanged(PlayerSession s, BlockContainer c)
     {
-        if (c.Kind is ContainerKind.Carcass or ContainerKind.Cart or ContainerKind.BoatHold or ContainerKind.MineCart or ContainerKind.MineLoco)
+        if (c.Kind is ContainerKind.Carcass or ContainerKind.Cart or ContainerKind.BoatHold or ContainerKind.MineCart or ContainerKind.MineLoco or ContainerKind.SaddleBags)
         {
             if (LootOwner(s, c) is { } e) LootChanged(e);
         }

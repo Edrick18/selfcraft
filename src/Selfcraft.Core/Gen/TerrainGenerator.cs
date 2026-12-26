@@ -97,6 +97,7 @@ public sealed partial class TerrainGenerator
             plan.Apply(chunk);
             placed = true;
         }
+        placed |= ApplyTradeCamps(chunk); // Händlerlager (Content/Trade)
         if (placed) chunk.Compact();
         return chunk;
     }

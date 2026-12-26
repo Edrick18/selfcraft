@@ -88,7 +88,7 @@ public sealed partial class GameServer
     /// </summary>
     private bool Kindle(BlockPos pos, int reach)
     {
-        if (!_info.Settings.FireSpread || !_world.IsLoaded(pos.X, pos.Y, pos.Z)) return false;
+        if (!_info.Settings.FireSpread || !_world.IsLoaded(pos.X, pos.Y, pos.Z) || TradeProtects(pos)) return false;
         ushort id = _world.GetBlock(pos);
         double seconds = Blazes.BurnSeconds(id);
         if (seconds <= 0) return false;

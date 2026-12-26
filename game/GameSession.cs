@@ -354,6 +354,7 @@ public partial class GameSession : Node3D
             return;
         }
         if (_signWindow.IsOpen && !_lexicon.IsOpen) return; // dort wird geschrieben
+        if (TradeOpen && !_lexicon.IsOpen && !KeyMap.Pressed(GameAction.Lexicon, e)) return; // am Tresen: nur das Lexikon geht noch
         bool help = KeyMap.Pressed(GameAction.Lexicon, e);
         if (_lexicon.IsOpen)
         {
@@ -448,7 +449,7 @@ public partial class GameSession : Node3D
         }
         FollowOptions(); // GameSession.Options.cs
         _player.ControlsActive = _loaded && !_pause.Visible && !_hud.ChatOpen && !_hud.DeathVisible && !_inventory.IsOpen && !_work.IsOpen && !_smith.IsOpen && !_workModes.IsOpen && !_lexicon.IsOpen && !_map.IsOpen;
-        if (_core.IsOpen || _signWindow.IsOpen || GunWindowsOpen) _player.ControlsActive = false;
+        if (_core.IsOpen || _signWindow.IsOpen || TradeOpen || GunWindowsOpen) _player.ControlsActive = false;
         LetWalk(); // GameSession.Windows.cs
         bool under = EyeUnderwater();
         if (under && WaterView.At(_client.World, _player.Body.Eye) is var water) _sky.Water = _sky.Underwater ? _sky.Water.Toward(water, (float)System.Math.Min(1, delta * 1.5)) : water;
@@ -652,6 +653,7 @@ public partial class GameSession : Node3D
                 _work.Close();
                 _core.Close();
                 _signWindow.Close();
+                _tradeWindow?.Close();
                 _smith.Close();
                 if (_workModes.IsOpen) _workModes.Close();
                 _map.Close();
@@ -810,7 +812,7 @@ public partial class GameSession : Node3D
     {
         if (_hud.DeathVisible) return;
         _lexicon.Open(page);
-        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = GunWindowsCovered = true;
+        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = GunWindowsCovered = TradeCovered = true;
         MouseCapture.Release();
     }
 
@@ -819,8 +821,8 @@ public partial class GameSession : Node3D
     {
         if (!_lexicon.IsOpen) return;
         _lexicon.Close();
-        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = GunWindowsCovered = false;
-        if (recapture && !_core.IsOpen && !GunWindowsOpen && !_signWindow.IsOpen && !_pause.Visible && !_hud.DeathVisible && !_inventory.IsOpen && !_work.IsOpen && !_smith.IsOpen && !_workModes.IsOpen && !_map.IsOpen) MouseCapture.Capture();
+        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = GunWindowsCovered = TradeCovered = false;
+        if (recapture && !_core.IsOpen && !GunWindowsOpen && !_signWindow.IsOpen && !TradeOpen && !_pause.Visible && !_hud.DeathVisible && !_inventory.IsOpen && !_work.IsOpen && !_smith.IsOpen && !_workModes.IsOpen && !_map.IsOpen) MouseCapture.Capture();
     }
 
     /// <summary>Welche Seite die Taste H meint: die zum Gegenstand unter der Maus oder zum angeschauten Block, sonst keine.</summary>

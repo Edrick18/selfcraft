@@ -54,11 +54,12 @@ public partial class Probe
         await Hold(0.6);
         Check(s.Player.TargetCreature == sheep, "mit dem Speer steht das Schaf hinter dem Gras im Fadenkreuz");
         Shot("schlag_1_im_blick");
+        await Hold(0.4); // das Foto dauert: das Schaf erst zurückstellen
         float whole = server.AnimalForTest(sheep)?.Health ?? 0;
         GunMouse(MouseButton.Left, true);
         await Frame();
         GunMouse(MouseButton.Left, false);
-        for (double t = 0; t < 1.5 && server.AnimalForTest(sheep) is { } a && a.Health == whole; t += 0.03) await Still(s, stand, mark, 0.03);
+        for (double t = 0; t < 1.5 && server.AnimalForTest(sheep) is { } a && a.Health == whole; t += 0.03) await Hold(0.03);
         Shot("schlag_2_getroffen");
         Check((server.AnimalForTest(sheep)?.Health ?? 0) < whole, $"der Stich traf: {server.AnimalForTest(sheep)?.Health:0.#} von {whole:0.#} Leben");
         Check(Blades() == before, $"das Gras steht noch ({Blades()} von {before})");

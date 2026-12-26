@@ -821,6 +821,7 @@ public static class ItemRegistry
     /// </summary>
     public static IDisposable UseContentItemsForTest(params ContentPack[] packs)
     {
+        _ = CraftBook.All.Count; // das Rezeptbuch liest die echten Gegenstände: es muss vor dem Tausch gebaut sein
         var (items, numbers) = (ContentItems, ContentByNumber);
         ContentItems = ContentPacks.ItemsOf(packs, TakenKeys());
         ContentByNumber = NumberContent(ContentItems);
@@ -890,6 +891,7 @@ public static class ItemRegistry
     public static string Describe(ItemStack s, double? nowMinutes = null)
     {
         if (s.IsEmpty || !Exists(s.Id)) return "";
+        if (Stowage.Describe(s, nowMinutes) is { } kept) return kept; // Paket Chests: Inhalt des Krugs, Schild der Kiste
         if (Bowyer.Describe(s, nowMinutes) is { } traits) return traits; // Holzart und Sehne vorn
         var def = Get(s.Id);
         if (s.Id == ItemIds.CrucibleMolten) return Casting.Describe(s);

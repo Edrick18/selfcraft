@@ -1,0 +1,81 @@
+Auf eine leere Kiste lässt sich nichts zeichnen.
+	There is nothing to draw on an empty crate.
+Aus Ton geformt und gebrannt. Er fasst 3 Liter Wasser, Milch oder was sonst in ein Fass gehört, und lässt sich auf den Boden stellen.
+	Formed from clay and fired. It holds 3 liters of water, milk or whatever else belongs in a barrel, and can be set on the ground.
+Aus Ton geformt; in der Brenngrube wird er dicht.
+	Formed from clay; a pit kiln makes it watertight.
+Aus zwei Truhen nebeneinander. Sie braucht zwei freie Blöcke und fasst 36 Stapel. Mit denselben Knöpfen wie die Truhe sortiert man und stellt eine Regel ein.
+	Made from two chests side by side. It needs two free blocks and holds 36 stacks. Sorting and rules work with the same buttons as in a chest.
+Dann zeichnet Holzkohle die Sorte darauf: mit Umschalt von vorn klicken.
+	Then charcoal draws the kind of goods on it: shift-click from the front.
+Das geht nicht in die Kiste.
+	That does not go into the crate.
+Das Schild bleibt, wenn man die Kiste abbaut und wieder aufstellt.
+	The label stays when you break the crate and set it up again.
+Der Formenständer braucht eine Wand.
+	The mold rack needs a wall.
+Der Formenständer ist voll.
+	The mold rack is full.
+Die große Truhe braucht zwei freie Blöcke nebeneinander.
+	The large chest needs two free blocks side by side.
+Die Kiste ist leer.
+	The crate is empty.
+Die Kiste ist voll.
+	The crate is full.
+Ein Krug mit Inhalt. Rechtsklick auf ein Fass gießt ihn hinein.
+	A filled jug. Right-click a barrel to pour it in.
+Ein Stück Leinen dazu gibt ihr vorn ein Schild.
+	Adding a piece of linen gives it a label on the front.
+Eine Truhe mit 36 Plätzen, zwei Blöcke breit. Beim Abbauen fällt heraus, was darin lag, und es bleibt eine große Truhe.
+	A chest with 36 slots, two blocks wide. Breaking it spills the contents and leaves one large chest.
+Er hängt an der Wand, und die Formen stehen aufrecht darin.
+	It hangs on the wall, and the molds stand upright in it.
+Fasst 20 Stapel einer einzigen Sorte. Rechtsklick öffnet sie; mit Umschalt legt man ein Stück hinein (mit Strg den ganzen Stapel), mit leerer Hand nimmt man eines.
+	Holds 20 stacks of a single kind. Right-click opens it; shift-click puts one piece in (with Ctrl the whole stack), an empty hand takes one out.
+Fasst 3 Liter. Am Wasser oder am Fass Rechtsklick füllt ihn (mit Strg 1 Liter), am leeren oder passenden Fass gießt er aus. Mit Umschalt stellt man ihn hin.
+	Holds 3 liters. Right-click at water or a barrel fills it (1 liter with Ctrl), at an empty or matching barrel it pours out. Shift sets it down.
+Für eine einzige Sorte in großen Mengen. Im Herstellraster wird aus der geschlossenen Kiste eine offene, in die man hineinsieht, und zurück.
+	For one kind of goods in large amounts. In the crafting grid the closed crate turns into an open one you can look into, and back.
+Gefüllter Krug
+	filled jug
+Große Truhe, Kiste und Krug
+	Large chest, crate and jug
+Hängt an der Wand und hält fünf Gussformen oder Schilde. Rechtsklick legt hinein, mit leerer Hand nimmt man.
+	Hangs on the wall and holds five molds or shields. Right-click puts one in, an empty hand takes one.
+In den Formenständer passen Gussformen und Schilde.
+	The mold rack takes molds and shields.
+# {0} ItemRegistry.Get(there.Id).Name
+In der Kiste liegt schon {0}.
+	The crate already holds {0}.
+Krug
+	jug
+Krug mit Milch
+	jug of milk
+leeres Schild
+	blank label
+Lässt sich in den Formenständer stellen.
+	Can be stood in the mold rack.
+Meerwasser
+	seawater
+Mit einer Kiste im Herstellraster: ein Schild für ihre Vorderseite.
+	With a crate in the crafting grid: a label for its front.
+Offene Kiste
+	open crate
+# {0} ItemRegistry.Get(symbol).Name
+Schild: {0}
+	label: {0}
+Ungebrannter Krug
+	raw jug
+Vier Dinge halten mehr Ordnung als die einfache Truhe.
+	Four things keep better order than the plain chest.
+# {0} Facings.Name(Facing(id))
+Wand im {0}
+	wall to the {0}
+Zeichnet auf das Schild einer Kiste, was in ihr liegt (mit Umschalt von vorn auf das Schild klicken).
+	Draws on a crate's label what lies inside (shift-click the label from the front).
+# {0} ItemRegistry.Get(Jug).Name, {1} what, {2} Liters(s)
+{0} ({1}, {2} l)
+	=
+# {0} ItemRegistry.Get(Jug).Name, {1} what, {2} Liters(s), {3} fresh
+{0} ({1}, {2} l, {3})
+	=

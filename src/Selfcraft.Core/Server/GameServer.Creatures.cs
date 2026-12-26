@@ -80,6 +80,7 @@ public sealed partial class GameServer
         if (Helpless(e, def, b)) { b.Swing = 0; return; } // schläft oder hängt an der Leine (GameServer.Outfit.Hunt.cs)
         if (e.Body.OnGround || e.Body.InWater) b.Beast.StoodAt = pos.Y;
         if (b.Swing > 0) SwingOn(e, def, b);
+        if (RidingThink(e, def, b)) return; // auf dem Weg zum Köder in einer Falle (Content/Riding)
         if (WaterCreatures.Is(def.Kind)) // Krebs, Frosch, Ente, Qualle … (GameServer.WaterCreatures.cs)
         {
             long from = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -114,7 +115,7 @@ public sealed partial class GameServer
         else EmitGrowl(e, def, b); // GameServer.CreatureNoise.cs
 
         // Scheue Tiere fliehen vor Spielern, die heranrennen; nur hingelegtem Futter trauen sie, einem Beerenstrauch oder Beet nicht.
-        if (passive && b.FleeTime <= 0 && b.Generation < Chickens.TameGeneration && !Trusted(lure, b))
+        if (passive && b.FleeTime <= 0 && b.Generation < Chickens.TameGeneration && b.HerdId >= 0 && !Trusted(lure, b)) // Reittiere (negative Herde) kennen ihre Leute
         {
             var near = NearestPlayer(pos, 4);
             if (near is not null && near.Speed > 3) { b.FleeTime = 3; b.FleeFrom = near.Position; }
@@ -427,6 +428,7 @@ public sealed partial class GameServer
         var center = e.Body.Position + new Vec3d(0, def.Height / 2, 0);
         EmitDying(e, def);
         DropGear(e); // Pflug oder Karren hinter dem Zugtier (GameServer.Draft.Plow.cs)
+        RidingDies(e); // Sattelzeug eines Reittiers (Content/Riding)
         _entities.Remove(e);
         if (e.Harnessed) SpawnDroppedItem(center, new Items.ItemStack(Items.ItemIds.Halter, 1), RandomToss(2), 0.3); // das Halfter überlebt sein Tier
         // Tiere bleiben als Kadaver liegen (ausnehmen mit dem Messer), Monster zerfallen und lassen ihre Beute fallen: nur hier, wo ein

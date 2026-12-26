@@ -186,7 +186,7 @@ public sealed partial class GameServer
     {
         var recipe = Recipes.Match(s.Grid, out int toolSlot, out int[] take);
         if (recipe is null) return false;
-        var output = recipe.Output;
+        var output = StowageCrafted(recipe, s.Grid); // Paket Chests: die Kiste behält ihr Schild
         if (toInventory)
         {
             if (!s.Inventory.CanFit(output)) return false;

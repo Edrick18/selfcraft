@@ -79,6 +79,7 @@ public static partial class Models
                     : TorchHolders.Is(itemId) || BlockIds.IsWildOnly(itemId) || WildStuffs.IsCutCattail(itemId) ? HolderItem(itemId) // Wildnis: hohes Gras und Kakteen ragen über den Block, hier verkleinert
                     : itemId is BlockIds.Torch or BlockIds.TorchUnlit ? TorchItem(itemId)
                     : Sleeping.Of(itemId) is { Epoch: > 0 } ? SleepItem(itemId)
+                    : Stowage.IsLargeChest(itemId) ? LargeChestItem // Paket Chests: die ganze Truhe, nicht nur eine Hälfte
                     : ElectricLineItem(itemId) ?? DetailItem(itemId) ?? OvenFacade(itemId, null) ?? Block(BandItem(itemId)) ?? Connected(itemId, 0b11), -0.5f, -0.5f, -0.5f, 1, 0);
                 if (itemId == BlockIds.Millstone) Emit(m, ProcMillRunner, 0, 0, 0, 1, 0, 2); // sonst läge nur der Bodenstein da
                 if (itemId is BlockIds.Sawmill or BlockIds.WireDrawer or BlockIds.TripHammer) // sonst fehlten Sägeblatt, Trommel und Hammer

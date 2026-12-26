@@ -124,6 +124,7 @@ public sealed partial class GameServer
 
     private void ModernPlaced(PlayerSession s, BlockPos pos, ushort id)
     {
+        StowagePlaced(pos, id); // Paket Chests
         SmokePlaced(pos, id);
         DryPlaced(pos, id);
         switch (Modern.Is(id) ? Modern.GroupOf(id) : null)
@@ -158,6 +159,7 @@ public sealed partial class GameServer
 
     private void ModernRemoved(BlockPos pos, ushort removed)
     {
+        StowageRemoved(pos, removed); // Paket Chests
         if (Larder.IsDryRack(removed)) JoinDryNeighbors(pos);
         switch (Modern.Is(removed) ? Modern.GroupOf(removed) : null)
         {

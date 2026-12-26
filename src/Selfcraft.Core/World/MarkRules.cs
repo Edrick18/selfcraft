@@ -97,7 +97,7 @@ public static class MarkRules
         if (id == BlockIds.FlintVein) return Own(id, MarkIcon.Ore, "Grau");
         if (Sleeping.Is(id)) return Look(HomeName, MarkIcon.Home);
         if (ContainerRules.KindOf(id) is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Barrel or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Fridge or ContainerKind.Cupboard
-            or ContainerKind.Freezer or ContainerKind.Tank or ContainerKind.IceChest or ContainerKind.IceCabinet)
+            or ContainerKind.Freezer or ContainerKind.Tank or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Crate)
             return Look(BlockRegistry.Get(id).Name.Split(" (")[0], MarkIcon.Chest); // „Kühlschrank (kühlt)“: Der Zustand gehört nicht in den Namen
         if (Angling.IsTrap(id)) return Look(BlockRegistry.Get(BlockIds.FishTrap).Name, MarkIcon.Water);
         if (Waterlife.IsReefRock(id) || Waterlife.IsCoral(id)) return new MarkLook("Korallenriff", MarkIcon.Water, Colors.First(c => c.Name == "Rosa").Rgb);
@@ -165,7 +165,7 @@ public static class MarkRules
 
     private static readonly Lazy<HashSet<string>> Given = new(() =>
     [
-        DeathName, HomeName, CaveName, .. BlockRegistry.All.Where(b => b is not null).Select(b => OfBlock(b.Id)?.Name).OfType<string>(),
+        DeathName, HomeName, CaveName, .. Content.Trade.TraderLists.MarkNames, Content.Trade.TraderLists.TreasureMark, .. BlockRegistry.All.Where(b => b is not null).Select(b => OfBlock(b.Id)?.Name).OfType<string>(),
         .. Enum.GetValues<EntityKind>().SelectMany(k => Enumerable.Range(0, k == EntityKind.Boat ? Boats.All.Length : 1).Select(i => OfEntity(k, (ushort)i)?.Name)).OfType<string>(),
     ]);
 

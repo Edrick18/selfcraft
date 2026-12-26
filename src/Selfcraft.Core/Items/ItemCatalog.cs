@@ -151,6 +151,7 @@ public static partial class ItemCatalog
     private static bool Hidden(ushort id)
     {
         if (id == ItemIds.FlintPickaxe) return true; // gibt es nicht mehr; alte Spielstände machen Feuerstein daraus
+        if (Content.Riding.Traps.Of(id) is { State: not Content.Riding.TrapState.Empty }) return true; // Fallen: beködert, kaputt und voll nur in der Welt und in der Hand
         // Vintage-Treue 2: Pflanzenfaser und Setzling gibt es nur noch in alten Spielständen (jetzt Flachszwirn und Eichensamen);
         // Zwischenstufen und Weltblöcke bekommt man nicht als Gegenstand
         if (id is ItemIds.PlantFiber or BlockIds.Sapling or BlockIds.TreeSeedling or BlockIds.TallGrassCut or BlockIds.BranchyLeaves
@@ -189,6 +190,7 @@ public static partial class ItemCatalog
         if (id is BlockIds.Smelter or BlockIds.CastingMold or BlockIds.CastingMoldHot or BlockIds.WorkSpot) return true; // Schmelzofen seit Schritt 2 ersetzt durch den Tiegel
         if (Forging.IsPiece(id)) return true; // angefangene Schmiedestücke gibt es nur vom Amboss
         if (!ItemRegistry.IsBlockId(id)) return false;
+        if (Stowage.Is(id)) return !Stowage.Listed(id); // Paket Chests: Richtungen, rechte Hälfte, offene Kiste
         if (TorchHolders.Of(id) is { } holder) return id != holder.First; // mit Fackel und in andere Richtungen nur in der Welt
         if (Electrics.Is(id)) return id != Electrics.ItemOf(id); // Strom: Richtungen, Befestigung, an und Ladestand nur in der Welt
         if (RuinChests.Is(id)) return id != RuinChests.PageItem; // zwölf alte Truhen, eine Seite im Nachschlagewerk

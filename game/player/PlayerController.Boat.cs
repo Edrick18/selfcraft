@@ -152,7 +152,7 @@ public partial class PlayerController
     /// </summary>
     private void ShowOwnFigure()
     {
-        if (ShowOnChair() || ShowInWagon()) return; // PlayerController.Sitting.cs, PlayerController.Wagon.cs
+        if (ShowOnChair() || ShowInWagon() || ShowOnMount()) return; // PlayerController.Sitting.cs, PlayerController.Wagon.cs, content/Riding.cs
         if (!InBoat || SeatOf?.Invoke(_client.PlayerId) is not { } seat)
         {
             if (_own is not null) _own.Visible = false;

@@ -1,0 +1,285 @@
+# {0} p.X, {1} p.Y, {2} p.Z
+/tp {0} {1} {2}
+	=
+/wetter klar
+	=
+/zeit 11
+	=
+/zeit 22
+	=
+Abbauen im Lager abgewiesen
+	Digging in the camp refused
+Abgeholt.
+	Collected.
+Abgemacht.
+	Deal.
+Abholen
+	Collect
+Admins stellen Gebühr und Anteil mit /auktion ein und können das Auktionshaus schließen.
+	Admins set the fee and the cut with /auction and can close the auction house.
+Alte Münze
+	Old coin
+Alter Schatz
+	Old treasure
+# {0} a?.Fee ?? 0
+Anbieten (Gebühr {0})
+	Offer (fee {0})
+Angebote
+	Offers
+# {0} s.Client.Auctions?.Result
+Angeboten, Ergebnis {0}
+	Offered, result {0}
+Angeboten.
+	Offered.
+# {0} a.CutPercent
+Anteil am Verkauf: {0} %
+	Cut of the sale: {0} %
+Auktionshaus
+	Auction house
+# {0} waiting
+Auktionshaus ({0} abzuholen)
+	Auction house ({0} to collect)
+# {0} _auctions.Fee, {1} _auctions.CutPercent, {2} AuctionHouse.RunDays
+Auktionshaus: Gebühr {0}, Anteil {1} %, Laufzeit {2} Tage.
+	Auction house: fee {0}, cut {1} %, runs {2} days.
+Ausrüstungshändler
+	Survival goods trader
+Bauernhändler
+	Agriculture trader
+Baustoffhändler
+	Building supplies trader
+Bei jedem Händler führt ein Knopf ins Auktionshaus, den Marktplatz aller Spieler dieser Welt. Wer etwas anbietet, wählt einen Stapel und einen Preis und zahlt eine Gebühr. Gekauftes bekommt man sofort. Das Geld, abzüglich eines Anteils, holt der Anbieter bei einem Händler ab. Nach sieben Tagen läuft ein Angebot ab; die Ware wartet dann bei den Händlern.
+	Every trader has a button to the auction house, the market place of all players in this world. To offer something you pick a stack and a price and pay a fee. What you buy you get at once. The seller collects the money, less a cut, from any trader. After seven days an offer runs out; the goods then wait with the traders.
+Beim Schatzsucher zu kaufen; Rechtsklick liest sie: Sie verzeichnet eine alte Truhe mit guter Beute und ist danach verbraucht
+	Sold by the treasure hunter; right-click to read it: it marks an old chest with good loot and is then used up
+Ben
+	=
+Bezahlt wird mit alten Münzen. Sie liegen in alten Truhen, selten im Pfannensand, und Händler zahlen damit.
+	Payment is in old coins. They lie in old chests, rarely in the sand of your pan, and traders pay with them.
+Blaue Zeltbahn
+	Blue canvas
+Bretter zum Anbieten
+	Planks to offer
+cordage
+	=
+Das Angebot gibt es nicht mehr.
+	That offer is gone.
+Das Angebot hat sich geändert.
+	The offer has changed.
+Das Auktionshaus ist geschlossen.
+	The auction house is closed.
+Das ist dein eigenes Angebot.
+	That is your own offer.
+Das Lager eines Händlers: Hier rührt man nichts an.
+	A trader's camp: nothing here is to be touched.
+Das lässt sich nicht anbieten.
+	That cannot be offered.
+Davon ist nicht mehr genug da.
+	There is not enough of that left.
+Deine Angebote
+	Your offers
+# {0} coins
+Deine Münzen: {0}
+	Your coins: {0}
+Der Händler hat eine Kasse. Ist sie leer, kauft er nichts mehr an; mit den Wochen füllt sie sich wieder.
+	The trader has a till. When it is empty he buys nothing more; over the weeks it fills up again.
+Die Händlerarten
+	Kinds of traders
+# {0} direction, {1} away
+Die Schatzskizze weist nach {0}, etwa {1} Blöcke weit.
+	The treasure sketch points {0}, about {1} blocks away.
+Die Skizze zeigt nichts, das du nicht schon kennst.
+	The sketch shows nothing you don't already know.
+Die Zahlen links und rechts: Stück je Posten und Preis; darunter, wie oft er es noch hat oder nimmt.
+	The numbers on each side: items per lot and price; below, how often he still has or takes it.
+Dir fehlen Münzen.
+	You are short of coins.
+# {0} net
+Du bekommst {0} Münzen
+	You receive {0} {0?coin|coins}
+Du hast nicht genug davon; er nimmt nur heile und frische Ware.
+	You don't have enough of it; he only takes sound and fresh goods.
+# {0} -net
+Du zahlst {0} Münzen
+	You pay {0} {0?coin|coins}
+Ein Lager ist geschützt: Man darf hindurchgehen, aber nichts abbauen, setzen oder benutzen. Nur am Tresen oder am Händler selbst wird gehandelt.
+	A camp is protected: you may walk through it, but not break, place or use anything. Trading only happens at the counter or with the trader himself.
+Er kauft an
+	He buys
+Er nimmt nur ganze Posten, Werkzeug nur fast neu, Essen nur halbwegs frisch.
+	He only takes whole lots, tools only when nearly new, food only when at least half fresh.
+Er verkauft
+	He sells
+Etwas anbieten: Stapel wählen und Preis setzen (mit Umschalt in Zehnerschritten)
+	Offer something: pick a stack and set a price (Shift: steps of ten)
+# {0} a.Fee
+Gebühr je Angebot: {0}
+	Fee per offer: {0}
+Gekauft.
+	Bought.
+Geld beim Händler: Kaufen und Verkaufen am Tresen seines Lagers
+	Money for traders: buying and selling at the counter of a trader's camp
+Grüne Zeltbahn
+	Green canvas
+Handel
+	Trade
+# {0} s.Client.TradeView?.Result
+Handel, Ergebnis {0}
+	Trade, result {0}
+# {0} before, {1} after, {2} s.Client.TradeView!.Money
+Handel: {0} -> {1} Münzen, Kasse {2}
+	Trade: {0} -> {1} coins, till {2}
+Handelsfenster nach Klick auf den Händler
+	Trade window after clicking the trader
+Handelsfenster nach Klick auf den Tresen
+	Trade window after clicking the counter
+Handelstresen
+	Trading counter
+Handwerkshändler
+	Artisan trader
+Händler
+	Traders
+Händler: Ausrüstung
+	Trader: survival goods
+Händler: Bauernwaren
+	Trader: farm goods
+Händler: Baustoffe
+	Trader: building supplies
+Händler: Handwerk
+	Trader: artisan goods
+Händler: Kleidung
+	Trader: clothing
+Händler: Luxus
+	Trader: luxuries
+Händler: Möbel
+	Trader: furniture
+Händler: Rohstoffe
+	Trader: commodities
+Händler: Schatzsucher
+	Trader: treasure hunter
+Händlerfigur
+	Trader figure
+Händlerlager
+	Trader camp
+Händler|Kasse
+	Trader|Till
+In alten Truhen und selten beim Waschen mit der Pfanne; Händler zahlen damit, was man ihnen verkauft
+	In old chests and rarely when panning; traders pay with it for what you sell them
+In der Welt stehen Lager von Händlern: im Wald ein Planwagen, im flachen Wasser eine Plattform auf Pfählen, im heißen Land ein Zelt, in der Kälte eine Blockhütte, auf der Ebene ein Marktstand, manchmal mitten in alten Mauern. Zwischen zwei Lagern liegen mindestens 600 Blöcke. Wer in die Nähe kommt, findet das Lager auf der Karte.
+	Traders have camps out in the world: a covered wagon in the forest, a platform on stilts in shallow water, a tent in hot lands, a log cabin in the cold, a market stall on the plains, sometimes among old walls. Camps lie at least 600 blocks apart. Once you come close, the camp appears on your map.
+Jede Art von Händler führt andere Waren und kauft andere an. Alle sieben Tage kommt neue Ware.
+	Each kind of trader sells and buys different goods. New stock arrives every seven days.
+# {0} v.Money
+Kasse des Händlers: {0}
+	Trader's till: {0}
+Kaufen
+	Buy
+Kleiderhändler
+	Clothing trader
+Korb leeren
+	Empty basket
+# {0} camp.Type
+Lager {0} gebaut
+	Camp {0} built
+# {0} camp.Type
+Lager {0} geladen
+	Camp {0} loaded
+# {0} string.Join(", ", camps.Select(c => $"{c.Type} {c.Kind} bei …
+Lager: {0}
+	Camps: {0}
+Luxushändler
+	Luxury trader
+läuft bald ab
+	ends soon
+Mehr als zehn Angebote auf einmal gehen nicht.
+	No more than ten offers at a time.
+Mira
+	=
+Morgen kommt neue Ware
+	New stock arrives tomorrow
+Möbelhändler
+	Furniture trader
+Münzen und Waren
+	Coins and goods
+# {0} v.DaysLeft
+Neue Ware in {0} Tagen
+	New stock in {0} {0?day|days}
+nicht verkauft
+	not sold
+Nichts zu zahlen
+	Nothing to pay
+# {0} offer.Stock
+nimmt {0}-mal
+	takes {0}×
+Noch nichts gewählt
+	Nothing picked yet
+# {0} offer.Stock
+noch {0}-mal
+	{0}× left
+Nordosten
+	northeast
+Nordwesten
+	northwest
+Probe
+	=
+Rohstoffhändler
+	Commodities trader
+Rote Zeltbahn
+	Red canvas
+Schatzskizze
+	Treasure sketch
+Schatzsucher
+	Treasure hunter
+So geht es: /auktion gebuehr <0–100>, /auktion anteil <0–50> oder /auktion an|aus
+	Usage: /auction fee <0–100>, /auction cut <0–50> or /auction on|off
+So viel Geld hat der Händler nicht.
+	The trader doesn't have that much money.
+Steht in den Lagern der Händler; herstellen und mitnehmen kann man sie nicht
+	Stands in the traders' camps; cannot be crafted or taken away
+Steht in den Lagern der Händler; Rechtsklick handelt mit ihm; herstellen kann man ihn nicht
+	Stands in the traders' camps; right-click to trade; cannot be crafted
+Säule
+	Pillar
+Südosten
+	southeast
+Südwesten
+	southwest
+verkauft
+	sold
+vessel
+	=
+# {0} e.Seller
+von {0}
+	by {0}
+Ware abzuholen
+	goods to collect
+Warenkiste
+	Goods crate
+Zeltbahn
+	Canvas
+Zu viele Angebote
+	Too many offers
+Zu viele Zeilen im Handel
+	Too many lines in the trade
+Zu weit vom Händler entfernt.
+	Too far from the trader.
+zurück am Start
+	back at the start
+Zurück zum Handel
+	Back to trading
+Zurückgezogen; hol die Ware rechts ab.
+	Withdrawn; collect the goods on the right.
+Zurückziehen
+	Withdraw
+# {0} e.Price - e.Cut
+{0} abzuholen
+	{0} to collect
+# {0} s.Name
+{0} hat dir im Auktionshaus etwas abgekauft. Das Geld liegt bei den Händlern.
+	{0} bought something of yours in the auction house. The money is with the traders.
+# {0} offer.Lot
+{0} Stück
+	{0} {0?item|items}
+# {0} c.Type, {1} c.Kind, {2} c.Counter
+{0} {1} bei {2}
+	{0} {1} at {2}

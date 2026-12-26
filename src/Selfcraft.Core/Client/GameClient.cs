@@ -761,6 +761,7 @@ public sealed partial class GameClient : IDisposable
         foreach (var e in Entities.Values)
         {
             double half, height;
+            if (e.Id == MountId) continue; // das eigene Reittier (Content/Riding)
             if (Boats.TryGetValue(e.Id, out var boat))
             {
                 if (_seat?.Boat != e.Id && HitBoat(boat, eye, dir) is { } far && far <= reach && (best is null || far < best.Value.Distance)) best = (e.Id, far);

@@ -457,6 +457,9 @@ Der Koksofen ist nicht geschlossen: Es fehlt eine Feuerziegelmauer.
 	The coke oven is not closed: one firebrick wall is missing.
 Der Korb ist voll.
 	The basket is full.
+# {0} tank.Count, {1} need, {2} Barrels.LiquidName(carried)
+Der Krug reicht nicht: für die {0} l im Fass braucht es {1} l {2}.
+	The jug is not enough: the {0} l in the barrel need {1} l of {2}.
 Der Laderaum ist nicht leer.
 	The hold is not empty.
 Der Lötkolben ist kalt: kein Strom.

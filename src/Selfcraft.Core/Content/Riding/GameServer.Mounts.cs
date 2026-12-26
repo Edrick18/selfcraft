@@ -1,0 +1,444 @@
+using Selfcraft.Core.Audio;
+using Selfcraft.Core.Content.Riding;
+using Selfcraft.Core.Entities;
+using Selfcraft.Core.Items;
+using Selfcraft.Core.Math;
+using Selfcraft.Core.Net;
+using Selfcraft.Core.Physics;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Core.Server;
+
+// Reittiere (Content/Riding/Mounts.cs): Kälber füttern und zahm groß ziehen, Sattelzeug, Aufsitzen, Einreiten, Reiten. Ein Reittier trägt eine negative
+// Herdennummer; darunter steht sein Sattelzeug im Stand des Pakets (so übersteht beides den Neustart).
+public sealed partial class GameServer
+{
+    private sealed class Steed
+    {
+        public bool Tamed { get; set; }
+        public int Breaks { get; set; }
+        public int Needed { get; set; }
+        public long LastDay { get; set; } = -1;
+
+        /// <summary>Sattel, Zaumzeug, Satteltaschen und die Ladung; dasselbe Feld liegt im Fenster am Tier.</summary>
+        public ItemStack[] Slots { get; set; } = Enumerable.Repeat(ItemStack.Empty, Mounts.Slots).ToArray();
+    }
+
+    private readonly Dictionary<int, Steed> _mounts = new();
+    private int _nextMount = 1;
+
+    // nur für die laufende Welt
+    private readonly Dictionary<int, double> _buckAt = new();             // Spieler → wann es ihn abwirft
+    private readonly Dictionary<int, double> _rideAllowance = new();      // Spieler → so weit darf sein Tier noch laufen
+    private readonly Dictionary<int, double> _rideTop = new();            // Spieler → höchste Stelle seit dem letzten Bodenkontakt
+    private readonly Dictionary<int, PlayerMovedMsg> _rideSent = new();
+    private readonly Dictionary<(int Player, int Entity), MountStateMsg> _mountSent = new();
+
+    private Steed? MountOf(ServerEntity e) => e.Brain is { HerdId: < 0 } b && _mounts.TryGetValue(-b.HerdId, out var m) ? m : null;
+
+    private PlayerSession? RiderOf(int entity) => _players.Values.FirstOrDefault(p => p.Mounted == entity);
+
+    private static Tack TackOf(Steed m) =>
+        (m.Slots[Mounts.SaddleSlot].IsEmpty ? Tack.None : Tack.Saddle) | (m.Slots[Mounts.BridleSlot].IsEmpty ? Tack.None : Tack.Bridle)
+        | (m.Slots[Mounts.BagsSlot].IsEmpty ? Tack.None : Tack.Bags) | (m.Tamed ? Tack.Tamed : Tack.None);
+
+    private Steed MakeMount(ServerEntity e)
+    {
+        int number = _nextMount++;
+        e.Brain!.HerdId = -number;
+        var m = new Steed { Needed = Mounts.BreaksAverage + _rng.Next(-Mounts.BreaksSpread, Mounts.BreaksSpread + 1) };
+        _mounts[number] = m;
+        Bind(e, m);
+        return m;
+    }
+
+    private static void Bind(ServerEntity e, Steed m) => e.Loot ??= new BlockContainer(default, ContainerKind.SaddleBags, m.Slots);
+
+    // ---------------- Kälber ----------------
+
+    /// <summary>Ein Hirschkalb holt sich Futter (vom Boden oder aus dem Trog); nach genug Portionen ist es groß und halb zahm. True: Es ist damit beschäftigt.</summary>
+    private bool FeedCalf(ServerEntity e, CreatureDef def, CreatureBrain b)
+    {
+        if (!Mounts.IsMountKind(e.Kind, e.Breed) || !Livestock.IsYoung(b.Variant) || GameHours < b.EatAt || b.FleeTime > 0 || b.Fleeing || b.Stun > 0 || e.Harnessed) return false;
+        var pos = e.Body.Position;
+        bool Eats(ushort id) => Livestock.Eats(EntityKind.Deer, id);
+        Vec3d goal;
+        if (LooseFood(b, pos, Eats, true) is { } food)
+        {
+            if (HorizontalDistance(food.Body.Position, pos) < 1.1)
+            {
+                if (food.Item.Count <= 1) _entities.Remove(food);
+                else food.Item = food.Item with { Count = food.Item.Count - 1 };
+                CalfAte(e, b);
+                return true;
+            }
+            goal = food.Body.Position;
+        }
+        else if (NearestContainer(ContainerKind.Trough, pos, Chickens.TroughRange, c => c.Slots[0].Count > 0 && Eats(c.Slots[0].Id)) is { } trough)
+        {
+            if (HorizontalDistance(trough.Pos.Center, pos) < 1.5)
+            {
+                trough.Slots[0] = trough.Slots[0].WithCount(trough.Slots[0].Count - 1);
+                UpdateViewers(trough);
+                CalfAte(e, b);
+                return true;
+            }
+            goal = trough.Pos.Center;
+        }
+        else
+        {
+            b.EatAt = GameHours + 0.02; // bald wieder nachsehen
+            return false;
+        }
+        WalkTo(e, def, b, goal.X, goal.Z);
+        return true;
+    }
+
+    private void WalkTo(ServerEntity e, CreatureDef def, CreatureBrain b, double x, double z)
+    {
+        double dx = x - e.Body.Position.X, dz = z - e.Body.Position.Z, dist = System.Math.Sqrt(dx * dx + dz * dz);
+        double wishX = 0, wishZ = 0, speed = 0;
+        if (dist > 0.6)
+        {
+            (wishX, wishZ, speed) = (dx / dist, dz / dist, def.WalkSpeed);
+            e.Yaw = (float)System.Math.Atan2(-wishX, -wishZ);
+        }
+        MindEdges(e, b, false, ref wishX, ref wishZ, ref speed);
+        Move(e, b, wishX, wishZ, speed);
+    }
+
+    private void CalfAte(ServerEntity e, CreatureBrain b)
+    {
+        b.Portions += 1;
+        b.EatAt = GameHours + Chickens.EatCooldownMin + _rng.NextDouble() * (Chickens.EatCooldownMax - Chickens.EatCooldownMin);
+        b.Tame = true; // wer gefüttert wird, bleibt
+        EmitSound(Sound.Eat, e.Body.Position + new Vec3d(0, 0.8, 0));
+        if (b.Portions < Mounts.TamePortions) return;
+        b.Variant = b.Variant == Livestock.Baby ? Livestock.Male : Livestock.Female;
+        b.GrowHours = 0;
+        e.Health = e.Def!.Health;
+        MakeMount(e);
+        ResendEntity(e);
+    }
+
+    /// <summary>Unter dem Reiter bewegt es sich nur durch ihn, gesattelt wartet es; sonst tut es, was Hirsche tun.</summary>
+    private bool MountHolds(ServerEntity e, CreatureBrain b, Steed m)
+    {
+        if (RiderOf(e.Id) is not null) return true;
+        if (m.Slots[Mounts.SaddleSlot].IsEmpty || b.Stun > 0 || b.FleeTime > 0 || b.Fleeing || b.FightTime > 0 || e.Harnessed) return false;
+        Move(e, b, 0, 0, 0);
+        return true;
+    }
+
+    // ---------------- Takt ----------------
+
+    internal void TickMounts()
+    {
+        foreach (var s in _players.Values.Where(p => p.Mounted != 0).ToList())
+        {
+            _rideAllowance[s.Id] = System.Math.Min(Mounts.GallopSpeed * 1.5, _rideAllowance.GetValueOrDefault(s.Id) + Mounts.GallopSpeed * 1.3 * Dt);
+            if (_entities.Get(s.Mounted) is not { Removed: false } e || MountOf(e) is not { } m || s.Dead)
+            {
+                QuitMount(s);
+                continue;
+            }
+            if (m.Slots[Mounts.SaddleSlot].IsEmpty || m.Slots[Mounts.BridleSlot].IsEmpty)
+            {
+                Dismount(s.Id);
+                continue;
+            }
+            if (!m.Tamed && _buckAt.TryGetValue(s.Id, out double at) && SnareClock >= at) Buck(s, e, m);
+            else SeatRider(s, e);
+        }
+        if (_tickCount % 5 != 0) return;
+        foreach (var e in _entities.All)
+            if (!e.Removed && MountOf(e) is { } m) Bind(e, m);
+        SendMounts();
+    }
+
+    private void SeatRider(PlayerSession s, ServerEntity e)
+    {
+        s.Position = Mounts.RiderFeet(e.Body.Position, e.Yaw, e.Brain!.Variant);
+        s.LastTickPosition = s.Position;
+        s.FallStartY = null;
+        e.Brain.Beast.FallTop = null; // Stürze mit Reiter rechnet MountMoved
+        if (_tickCount % 2 != 0) return;
+        var now = new PlayerMovedMsg(s.Id, s.Position, s.Yaw, s.Pitch);
+        if (_rideSent.TryGetValue(s.Id, out var last) && last == now) return;
+        _rideSent[s.Id] = now;
+        foreach (var other in _players.Values)
+            if (other.Id != s.Id) other.Conn.Send(now);
+    }
+
+    /// <summary>Was jedes Reittier trägt und wer darauf sitzt, an alle, die es sehen.</summary>
+    private void SendMounts()
+    {
+        foreach (var e in _entities.All)
+        {
+            if (e.Removed || MountOf(e) is not { } m) continue;
+            var now = new MountStateMsg(e.Id, TackOf(m), RiderOf(e.Id)?.Id ?? 0);
+            foreach (var p in _players.Values)
+            {
+                if (!p.KnownEntities.Contains(e.Id)) { _mountSent.Remove((p.Id, e.Id)); continue; }
+                if (_mountSent.TryGetValue((p.Id, e.Id), out var last) && last == now) continue;
+                _mountSent[(p.Id, e.Id)] = now;
+                p.Conn.Send(now);
+            }
+        }
+    }
+
+    // ---------------- Spieler ----------------
+
+    /// <summary>Rechtsklick auf ein Reittier.</summary>
+    internal void UseMount(int player, int entity, bool sneak)
+    {
+        if (PlayerById(player) is not { Dead: false } s || _entities.Get(entity) is not { Removed: false, Brain: { } b } e || !Mounts.IsMountKind(e.Kind, e.Breed)) return;
+        if ((e.Body.Position + new Vec3d(0, 0.8, 0) - (s.Position + new Vec3d(0, 1.2, 0))).Length > Mounts.Reach + 1) return;
+        var held = s.Inventory.SelectedStack;
+        var m = MountOf(e);
+        if (Tacks.Is(held.Id))
+        {
+            Attach(s, e, b, m, held);
+            return;
+        }
+        if (!held.IsEmpty || m is null) return;
+        Bind(e, m);
+        if (sneak)
+        {
+            OpenLoot(s, e);
+            return;
+        }
+        if (s.Mounted == e.Id) return;
+        if (RiderOf(e.Id) is not null) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Da sitzt schon jemand."));
+        else if (m.Slots[Mounts.SaddleSlot].IsEmpty || m.Slots[Mounts.BridleSlot].IsEmpty)
+            s.Conn.Send(new ChatMsg(ChatKind.Reply, "Zum Reiten braucht es Sattel und Zaumzeug."));
+        else GetOn(s, e, m);
+    }
+
+    private void Attach(PlayerSession s, ServerEntity e, CreatureBrain b, Steed? m, ItemStack held)
+    {
+        if (m is null)
+        {
+            s.Conn.Send(new ChatMsg(ChatKind.Reply, Livestock.IsYoung(b.Variant)
+                ? "Dafür ist es noch zu klein. Füttere es, bis es groß ist."
+                : "Dieses Tier ist wild. Zahm wird nur, wer als Kalb gefüttert groß wird."));
+            return;
+        }
+        Bind(e, m);
+        int slot = held.Id == Tacks.Saddle ? Mounts.SaddleSlot : held.Id == Tacks.Bridle ? Mounts.BridleSlot : Mounts.BagsSlot;
+        if (!m.Slots[slot].IsEmpty) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Das trägt es schon."));
+        else if (slot == Mounts.BagsSlot && m.Slots[Mounts.SaddleSlot].IsEmpty)
+            s.Conn.Send(new ChatMsg(ChatKind.Reply, "Die Satteltaschen hängen am Sattel: Leg zuerst den Sattel auf."));
+        else
+        {
+            m.Slots[slot] = held with { Count = 1 };
+            s.Inventory.Take(s.Inventory.Selected, 1);
+            SendInventory(s);
+            EmitSound(Sound.Pickup, e.Body.Position + new Vec3d(0, 1.2, 0));
+            LootChanged(e);
+            SendMounts();
+        }
+    }
+
+    private void GetOn(PlayerSession s, ServerEntity e, Steed m)
+    {
+        QuitSeat(s);
+        if (s.KnownEntities.Add(e.Id)) s.Conn.Send(SpawnMsgOf(e));
+        s.Mounted = e.Id;
+        _rideAllowance[s.Id] = Mounts.GallopSpeed;
+        _rideTop.Remove(s.Id);
+        _rideSent.Remove(s.Id);
+        if (!m.Tamed) _buckAt[s.Id] = SnareClock + 4 + _rng.NextDouble() * 4;
+        e.Body.Velocity = Vec3d.Zero;
+        s.Conn.Send(new MountSeatMsg(e.Id, !m.Tamed, e.Body.Position, e.Yaw));
+        SeatRider(s, e);
+        SendMounts();
+    }
+
+    /// <summary>Halb zahm: Es wirft ab. Einmal am Tag zählt das zum Einreiten.</summary>
+    private void Buck(PlayerSession s, ServerEntity e, Steed m)
+    {
+        long day = (long)System.Math.Floor(GameHours / 24);
+        _buckAt.Remove(s.Id);
+        if (day != m.LastDay)
+        {
+            m.LastDay = day;
+            if (++m.Breaks >= m.Needed)
+            {
+                m.Tamed = true;
+                s.Conn.Send(new ChatMsg(ChatKind.Reply, "Es hat sich an dich gewöhnt: Jetzt ist es zahm."));
+                s.Conn.Send(new MountSeatMsg(e.Id, false, e.Body.Position, e.Yaw));
+                SendMounts();
+                return;
+            }
+            s.Conn.Send(new ChatMsg(ChatKind.Reply, $"Abgeworfen. Es braucht noch {m.Needed - m.Breaks} Tage Übung."));
+        }
+        else s.Conn.Send(new ChatMsg(ChatKind.Reply, "Abgeworfen. Heute lernt es nichts mehr dazu."));
+        EmitSound(Sound.PlayerHurt, s.Position);
+        Dismount(s.Id);
+    }
+
+    /// <summary>Absteigen: neben das Tier.</summary>
+    internal void Dismount(int player)
+    {
+        if (PlayerById(player) is not { } s || s.Mounted == 0) return;
+        var spot = _entities.Get(s.Mounted) is { } e ? Beside(e, s.Yaw) : s.Position;
+        QuitMount(s);
+        s.Position = spot;
+        s.LastTickPosition = spot;
+        s.Conn.Send(new TeleportMsg(spot));
+        foreach (var other in _players.Values)
+            if (other.Id != s.Id) other.Conn.Send(new PlayerMovedMsg(s.Id, s.Position, s.Yaw, s.Pitch));
+    }
+
+    /// <summary>Ein freier Platz links, rechts oder hinter dem Tier.</summary>
+    private Vec3d Beside(ServerEntity e, double yaw)
+    {
+        var at = e.Body.Position;
+        double side = System.Math.Sin(e.Yaw - yaw) >= 0 ? 1 : -1;
+        foreach (var (a, along) in (ReadOnlySpan<(double, double)>)[(side, 0), (-side, 0), (0, -1), (side, -1), (-side, -1), (0, 1)])
+        foreach (double far in (ReadOnlySpan<double>)[1.0, 1.5])
+        {
+            double rx = System.Math.Cos(e.Yaw), rz = -System.Math.Sin(e.Yaw), fx = -System.Math.Sin(e.Yaw), fz = -System.Math.Cos(e.Yaw);
+            var spot = at + new Vec3d((rx * a + fx * along) * far, 0, (rz * a + fz * along) * far);
+            foreach (double dy in (ReadOnlySpan<double>)[0, 1, -1])
+            {
+                var p = spot with { Y = System.Math.Floor(at.Y + 0.01) + dy };
+                if (!PlayerBody.Collides(_world, p) && PlayerBody.Collides(_world, p with { Y = p.Y - 0.1 })) return p;
+            }
+        }
+        return at;
+    }
+
+    /// <summary>Den Sattel frei machen, ohne den Spieler zu versetzen (Tod, Teleport, Abmelden).</summary>
+    private void QuitMount(PlayerSession s)
+    {
+        if (s.Mounted == 0) return;
+        int entity = s.Mounted;
+        s.Mounted = 0;
+        _buckAt.Remove(s.Id);
+        _rideAllowance.Remove(s.Id);
+        _rideTop.Remove(s.Id);
+        _rideSent.Remove(s.Id);
+        s.FallStartY = null;
+        CloseLoot(s, entity);
+        s.Conn.Send(new MountSeatMsg(0, false, s.Position, (float)s.Yaw));
+        SendMounts();
+    }
+
+    internal void MountLeft(int player)
+    {
+        Dismount(player);
+        foreach (var key in _mountSent.Keys.Where(k => k.Player == player).ToList()) _mountSent.Remove(key);
+    }
+
+    internal void MountRiderDied(int player)
+    {
+        if (PlayerById(player) is { } s) QuitMount(s);
+    }
+
+    /// <summary>Vom Reiter: wo das Tier jetzt ist. Zu weit, zu hoch oder durch eine Wand: zurück.</summary>
+    internal void MountMoved(int player, MountMoveMsg msg)
+    {
+        if (PlayerById(player) is not { } s || s.Mounted != msg.Entity || _entities.Get(msg.Entity) is not { Removed: false, Brain: { } b } e || MountOf(e) is not { } m) return;
+        var from = e.Body.Position;
+        double dx = msg.Position.X - from.X, dz = msg.Position.Z - from.Z, way = System.Math.Sqrt(dx * dx + dz * dz);
+        if (way > _rideAllowance.GetValueOrDefault(s.Id) || msg.Position.Y - from.Y > 2.5 || MountBody.Collides(_world, msg.Position) && !MountBody.Collides(_world, from))
+        {
+            s.Conn.Send(new MountSeatMsg(e.Id, !m.Tamed, from, e.Yaw));
+            return;
+        }
+        _rideAllowance[s.Id] -= way;
+        e.Body.Position = msg.Position;
+        e.Body.Velocity = Vec3d.Zero;
+        e.Yaw = msg.Yaw;
+        double y = msg.Position.Y;
+        if (!msg.OnGround) _rideTop[s.Id] = System.Math.Max(_rideTop.GetValueOrDefault(s.Id, y), y);
+        else if (_rideTop.Remove(s.Id, out double top) && top - y > 3.5 && !BlockRegistry.IsLiquid(_world.GetBlock(msg.Position.ToBlockPos())))
+        {
+            e.Health -= (float)((top - y - 3) * 0.5); // ein Reittier hält Stürze halb so schlecht aus wie ein Mensch (Vintage Story)
+            EmitSound(Sound.PlayerHurt, msg.Position);
+            if (e.Health <= 0)
+            {
+                CreatureDies(e, e.Def!);
+                return;
+            }
+        }
+        SeatRider(s, e);
+    }
+
+    /// <summary>Aus CreatureDies: Das Sattelzeug und die Ladung fallen zu Boden.</summary>
+    private void RidingDies(ServerEntity e)
+    {
+        _approaches.Remove(e.Id);
+        if (MountOf(e) is not { } m) return;
+        foreach (var rider in _players.Values.Where(p => p.Mounted == e.Id).ToList()) Dismount(rider.Id);
+        CloseViewers(e.Id);
+        var at = e.Body.Position + new Vec3d(0, 0.8, 0);
+        for (int i = 0; i < m.Slots.Length; i++)
+        {
+            if (!m.Slots[i].IsEmpty) SpawnDroppedItem(at, m.Slots[i], RandomToss(1.5), 0.8);
+            m.Slots[i] = ItemStack.Empty;
+        }
+        _mounts.Remove(-e.Brain!.HerdId);
+        e.Brain.HerdId = 0;
+        e.Loot = null;
+    }
+
+    // ---------------- Für Tests und den Probelauf ----------------
+
+    /// <summary>Für Tests: die Nummer als Reittier machen (ausgewachsen, halb zahm), gezäumt und gesattelt nach Wunsch, zahm nach Wunsch.</summary>
+    public void MakeMountForTest(int entity, Tack tack) => RunOnTick(() =>
+    {
+        if (_entities.Get(entity) is not { Brain: not null } e) return;
+        var m = MountOf(e) ?? MakeMount(e);
+        e.Brain.Tame = true;
+        m.Slots[Mounts.SaddleSlot] = (tack & Tack.Saddle) != 0 ? new ItemStack(Tacks.Saddle, 1) : ItemStack.Empty;
+        m.Slots[Mounts.BridleSlot] = (tack & Tack.Bridle) != 0 ? new ItemStack(Tacks.Bridle, 1) : ItemStack.Empty;
+        m.Slots[Mounts.BagsSlot] = (tack & Tack.Bags) != 0 ? new ItemStack(Tacks.Saddlebags, 1) : ItemStack.Empty;
+        m.Tamed = (tack & Tack.Tamed) != 0;
+        ResendEntity(e);
+        SendMounts();
+    });
+
+    /// <summary>Für Tests: so viele Portionen ohne Warten; danach hat das Kalb gleich wieder Hunger.</summary>
+    public void FeedCalfForTest(int entity, int times) => RunOnTick(() =>
+    {
+        for (int i = 0; i < times && _entities.Get(entity) is { Brain: { } b } e && Livestock.IsYoung(b.Variant); i++)
+        {
+            CalfAte(e, b);
+            b.EatAt = 0;
+        }
+    });
+
+    /// <summary>Für Tests: das Tier stirbt, wie durch einen Schlag.</summary>
+    public void KillForTest(int entity) => RunOnTick(() =>
+    {
+        if (_entities.Get(entity) is { Def: not null } e) CreatureDies(e, e.Def!);
+    });
+
+    /// <summary>Für Tests: wo das Tier steht.</summary>
+    public Vec3d? AnimalPositionForTest(int entity)
+    {
+        Vec3d? found = null;
+        RunOnTick(() => found = _entities.Get(entity)?.Body.Position);
+        return found;
+    }
+
+    /// <summary>Für Tests: was das Reittier trägt und wie oft es eingeritten ist (oder null).</summary>
+    public (Tack Tack, int Breaks, int Needed)? MountForTest(int entity)
+    {
+        (Tack, int, int)? found = null;
+        RunOnTick(() =>
+        {
+            if (_entities.Get(entity) is { } e && MountOf(e) is { } m) found = (TackOf(m), m.Breaks, m.Needed);
+        });
+        return found;
+    }
+
+    /// <summary>Für Tests: so oft fehlt nur noch eine Übung, und heute gab es noch keine.</summary>
+    public void AlmostTameForTest(int entity) => RunOnTick(() =>
+    {
+        if (_entities.Get(entity) is { } e && MountOf(e) is { } m) (m.Breaks, m.LastDay) = (m.Needed - 1, -1);
+    });
+}

@@ -110,7 +110,7 @@ public sealed partial class TerrainGenerator
         share = TreeShare(x, z, g.Height, out line);
         warmth *= share;
         if (warmth <= least || IsBareRock(x, z, g.Height, DropAt(x, z, g.Height)) || IsCaveMouth(x, z)) return 0; // Teil 16: nicht auf offenem Fels
-        return _structures.PlansNear(x, z, PlotClear).Count > 0 ? 0 : warmth;
+        return _structures.PlansNear(x, z, PlotClear).Count > 0 || TradeCampNear(x, z, PlotClear) is not null ? 0 : warmth;
     }
 
     /// <summary>Anteil der Bäume, den Klimazone und Steppe hier übrig lassen. Er bestimmt auch den Wuchs: Wer ihn braucht, fragt hier.</summary>

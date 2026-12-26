@@ -234,7 +234,7 @@ public partial class RemotePlayers : Node3D
         foreach (var (id, f) in _figures)
         {
             var before = f.Current;
-            bool aboard = PlaceInBoat(id, f, delta) || PlaceInWagon(id, f, delta) || PlaceOnChair(id, f, delta); // RemotePlayers.Boat.cs, RemotePlayers.Wagon.cs, RemotePlayers.Chair.cs
+            bool aboard = PlaceInBoat(id, f, delta) || PlaceInWagon(id, f, delta) || PlaceOnMount(id, f, delta) || PlaceOnChair(id, f, delta); // RemotePlayers.Boat.cs, RemotePlayers.Wagon.cs, content/Riding.Others.cs, RemotePlayers.Chair.cs
             if (!aboard)
             {
                 f.Current = f.Current + (f.Target - f.Current) * f.Gliding.Step(f.Target, f.Yaw, delta);

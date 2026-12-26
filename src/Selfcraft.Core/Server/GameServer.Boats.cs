@@ -227,6 +227,7 @@ public sealed partial class GameServer
     {
         LeaveChair(s); // GameServer.Furniture.cs
         QuitWagon(s); // GameServer.Wagons.cs
+        QuitMount(s); // Content/Riding
         if (s.Boat is not { } e) return;
         var ride = e.Boat!;
         s.Boat = null;

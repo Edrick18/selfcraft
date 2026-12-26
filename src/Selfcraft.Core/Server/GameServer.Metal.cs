@@ -344,7 +344,7 @@ public sealed partial class GameServer
                 if (c.Setting != (m.Value == 1 ? 1 : 0)) c.Progress = 0; // ein anderes Ziel fängt das Stück neu an
                 c.Setting = m.Value == 1 ? 1 : 0;
                 break;
-            case SettingKey.ChestRule when c.Kind is ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.Cupboard:
+            case SettingKey.ChestRule when c.Kind is ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.Cupboard or ContainerKind.LargeChest:
                 var rule = (ItemCategory)System.Math.Clamp(m.Value, 0, (int)ItemCategory.Single);
                 if (rule == ItemCategory.Single)
                 {
@@ -452,6 +452,7 @@ public sealed partial class GameServer
             case ContainerKind.Vessel or ContainerKind.ReedBasket:
                 return StoreText(c);
             case ContainerKind.Chest:
+            case ContainerKind.LargeChest:
             case ContainerKind.Cupboard:
             case ContainerKind.InputChest:
                 return JoinInfo(c.Kind == ContainerKind.InputChest ? "" : StoreText(c), "Regel: " + ((ItemCategory)c.Setting == ItemCategory.Single && ItemRegistry.Exists((ushort)c.Setting2)

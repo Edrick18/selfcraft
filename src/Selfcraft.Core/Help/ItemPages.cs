@@ -230,6 +230,7 @@ public static partial class Lexicon
         if (Built.Is(id)) return ItemCatalog.EntryOf(id);
         if (ArmorStands.Is(id)) return BlockIds.ArmorStand;
         if (Rotors.Is(id)) return Rotors.ItemOf(id);
+        if (Stowage.Is(id)) return Stowage.IsCrate(id) ? Stowage.Crate : Stowage.ItemOf(id); // Paket Chests
         if (PowerNet.IsAxle(id)) return BlockIds.Axle;
         if (PowerNet.IsGear(id)) return BlockIds.AngledGear;
         if (PowerNet.IsBrake(id)) return BlockIds.Brake;

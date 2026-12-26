@@ -134,6 +134,7 @@ public static class StackSizes
         Electrics.Is(id) ? Electrics.ItemOf(id)
         : Modern.Is(id) ? Modern.ItemOf(id)
         : Rotors.Is(id) ? Rotors.ItemOf(id)
+        : Stowage.Is(id) ? Stowage.ItemOf(id) // Paket Chests
         : Anvils.Is(id) ? Anvils.Base(id)
         : TorchHolders.Of(id) is { } holder ? holder.First
         : Lamps.Of(id) is { } lamp ? lamp.First

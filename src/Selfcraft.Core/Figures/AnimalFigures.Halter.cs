@@ -31,12 +31,13 @@ public static partial class AnimalFigures
         EntityKind.Cattle => new(new(-2.26f, 0.37f), new(-1.6f, -1.48f), 1, new(1.1f, 0.78f), new(-0.37f, -1.22f), 0.1f),
         EntityKind.Goat => new(new(-2.26f, 0.69f), new(-1.81f, -0.86f), 0.9f, new(1f, 0.7f), new(-0.5f, -0.4f), 0.15f),
         EntityKind.Sheep => new(new(-2.25f, 0.6f), new(-1.78f, -1f), 0.9f, new(0.75f, 0.85f), new(-0.5f, -0.75f), 0.1f),
+        EntityKind.Deer => new(new(-2.3f, 0.35f), new(-1.9f, -1.05f), 0.8f, new(0.7f, 0.95f), new(-0.3f, -0.85f), 0.1f), // Zaumzeug (Content/Riding)
         _ => new(new(-2.6f, -0.5f), new(-1.85f, -1.63f), 0.56f, new(0.08f, 1.35f), new(0.18f, -1.5f), 0f), // Schwein
     };
 
-    private static HalterFit? MakeHalter(EntityKind kind, byte variant, byte breed)
+    private static HalterFit? MakeHalter(EntityKind kind, byte variant, byte breed, bool bridle = false)
     {
-        if (Draft.Strength(kind, variant) <= 0 || Of(kind, variant, breed) is not { } animal) return null;
+        if (!bridle && Draft.Strength(kind, variant) <= 0 || Of(kind, variant, breed) is not { } animal) return null;
         var b = new FigureBuilder { Texels = 64 };
         foreach (var (joint, parent, pivot) in animal.Joints) b.Pivot(joint, parent, pivot.X, pivot.Y, pivot.Z);
         var head = animal.Gait.At(Joint.Head);
@@ -117,6 +118,14 @@ public static partial class AnimalFigures
             Vector3 On(Vector2 p) => nose with { X = 0 } + way * p.X + new Vector3(s * p.Y, 0, 0);
             for (int i = 0; i + 1 < line.Count; i++) Strip(Joint.Head, On(line[i]), On(line[i + 1]), side, thick * 0.3f, 0.84f);
         });
+
+        // Zaumzeug (Content/Riding): die Zügel laufen am Hals zurück bis zum Widerrist
+        if (bridle)
+        {
+            var withers = animal.Gait.At(Joint.Neck);
+            FigureBuilder.Both(s => b.Chain(Joint.Neck, [poll with { X = s * (poll.X + thick) }, new Vector3(s * 0.11f, withers.Y + 0.03f, withers.Z + 0.02f)], [1.6f * thick],
+                (p, _) => Coat.Grain(edge, p, 0.1f)));
+        }
 
         FigureBuilder.Both(s => Ring(nose with { X = s * (nose.X + thick * 0.8f) }, 0.24f * e, 0.085f * e)); // wo die Riemen zusammenlaufen
         // Ring unter dem Kinn, quer hängend: daran geht das Seil

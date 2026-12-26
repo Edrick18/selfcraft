@@ -524,6 +524,7 @@ public sealed partial class GameServer : IDisposable
         ReturnCursor(s);
         QuitBoatForSave(s);
         LeaveWagon(s);
+        SaveContentOnLeave();
         SavePlayer(s);
         SaveIfBagsMoved();
         s.Conn.Close(reason);
@@ -772,7 +773,10 @@ public sealed partial class GameServer : IDisposable
         }
     }
 
-    private bool InReach(PlayerSession s, BlockPos pos)
+    /// <summary>In Reichweite, und darf er dort etwas anrühren? Händlerlager sind geschützt (Content/Trade); nur ansehen: <see cref="InRange"/>.</summary>
+    private bool InReach(PlayerSession s, BlockPos pos) => InRange(s, pos) && !TradeForbids(s, pos);
+
+    private bool InRange(PlayerSession s, BlockPos pos)
     {
         var eye = s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0);
         return (pos.Center - eye).Length <= ReachDistance + 0.9;
@@ -823,6 +827,7 @@ public sealed partial class GameServer : IDisposable
         var rest = LaidLogs.IsWorked(current) ? _world.ShapeAt(pos) : null; // wie viel vom Stamm noch da ist, steht in seiner Form
         bool grownIn = ShroomLogs.Is(current) && IsSealedLog(pos);
         ushort left = LeftBehind(pos, current); // Eis über Wasser wird wieder Wasser, hinter einer Verkleidung steht der Rahmen
+        int label = StowageLabelAt(pos, current); // Paket Chests: vor dem Ausräumen
         _world.SetByPlayer(pos, left);
         BroadcastBlock(pos, left);
         DropContainerContents(pos);
@@ -836,7 +841,7 @@ public sealed partial class GameServer : IDisposable
         // Was der Block hergibt, fällt zu Boden und wird beim Darüberlaufen aufgesammelt (bei Türen gibt die untere Hälfte die Tür).
         ushort dropFrom = Doors.IsDoor(current) && Doors.IsUpper(current) ? Doors.Make(Doors.Base(current), 0, false, false)
             : ArmorStands.Is(current) ? BlockIds.ArmorStand : current;
-        foreach (var drop in RollHarvest(pos, dropFrom, tool, ToolForms.CropYield(tool))) DropFromBlock(pos, drop); // GameServer.Pollination.cs
+        foreach (var drop in RollHarvest(pos, dropFrom, tool, ToolForms.CropYield(tool))) DropFromBlock(pos, StowageDrop(drop, label)); // GameServer.Pollination.cs
         if (LaidLogs.IsWorked(current)) foreach (var piece in LogWork.Rest(current, rest)) DropFromBlock(pos, piece);
         if (ShroomLogs.Is(current)) DropFromBlock(pos, ShroomLogs.Rest(current, grownIn));
         foreach (var extra in RotorExtraDrops(current)) DropFromBlock(pos, extra);
@@ -1135,10 +1140,11 @@ public sealed partial class GameServer : IDisposable
             }
         }
         // Kabel, Schalter, Türantrieb und elektrische Lampen: an die angeklickte Fläche, sonst wo Halt ist
-        if (Electrics.Is(stack.Id) || Modern.Is(stack.Id) || Built.Is(stack.Id))
+        if (Electrics.Is(stack.Id) || Modern.Is(stack.Id) || Built.Is(stack.Id) || Stowage.PlacesItself(stack.Id))
         {
             string refusal;
-            lit = Shapes.Is(stack.Id) ? PlaceShape(s, pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, spot, out refusal)
+            lit = Stowage.PlacesItself(stack.Id) ? StowagePlaceFor(pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, out refusal) // Paket Chests
+                : Shapes.Is(stack.Id) ? PlaceShape(s, pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, spot, out refusal)
                 : Roofs.Is(stack.Id) ? PlaceRoof(pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, spot, out refusal)
                 : Modern.Is(stack.Id) ? ModernPlaceFor(s, pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, out refusal)
                 : ElectricPlaceFor(pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, out refusal);
@@ -1160,7 +1166,7 @@ public sealed partial class GameServer : IDisposable
         _placingWood = stack.Extra; // Beuten merken sich ihre Holzart (GameServer.Hives.cs)
         if (lit is { } placed) id = placed;
         id = LaidLogs.CanLay(id) ? LaidLogs.Laid(id, LaidLogs.AxisFor(face, s.Sneaking, s.Yaw)) : Trees.Placed(id); // gesetzte Stämme gehören zu keinem Baum, mit Umschalt liegen sie
-        if (Facings.Has(id) && !Electrics.NeedsHold(id) && !Modern.Is(id)) id = Facings.Make(Facings.Base(id), Doors.FacingFromYaw(s.Yaw)); // zeigt vom Spieler weg
+        if (Facings.Has(id) && !Electrics.NeedsHold(id) && !Modern.Is(id) && !Stowage.PlacesItself(id)) id = Facings.Make(Facings.Base(id), Doors.FacingFromYaw(s.Yaw)); // zeigt vom Spieler weg
         if (Electrics.HasShaft(id)) id = Electrics.PlaceShaft(_world, pos, id, Doors.FacingFromYaw(s.Yaw)); // Welle zu Rad, Achse oder Dampfmaschine
         if (PowerNet.BackDriven(id)) id = PowerNet.MachineFor(_world, pos, Facings.Base(id), Doors.FacingFromYaw(s.Yaw)); // Rückseite zur Achse
         if (PowerNet.IsHammer(id)) id = PowerNet.HammerFor(_world, pos, Doors.FacingFromYaw(s.Yaw)); // Teil 4: Kopf zum Amboss
@@ -1181,6 +1187,7 @@ public sealed partial class GameServer : IDisposable
         PlaceElectricLampTop(pos, id);
         RaisePole(pos, id);
         ModernPlaced(s, pos, id);
+        StowageLabel(pos, stack); // Paket Chests: die Kiste behält ihr Schild
         if (TimerHours(id) is var hours and > 0) StartBlockTimer(pos, id, hours); // Fackel brennt 48 Spielstunden, Setzling wächst in 14 ± 4 Tagen
         SendInventory(s);
     }
@@ -1390,6 +1397,8 @@ public sealed partial class GameServer : IDisposable
                 target.Conn.Send(new TeleportMsg(target.Position));
                 return $"{target.Name} ist jetzt bei {x:0} {y:0} {z:0}.";
             }
+            case "auktion":
+            case "auction": return AuctionCommand(parts, admin); // Content/Trade
             case "rezepte":
             case "recipes":
                 return "Rezepte: " + string.Join("; ", Recipes.All.Select(r =>
@@ -1625,6 +1634,16 @@ public sealed partial class GameServer : IDisposable
         }
     }
 
+    /// <summary>
+    /// Der Stand der Inhaltspakete zur Welt, zusammen mit jedem, der geht: Sonst steht nach einem Absturz vor dem nächsten Speichern etwa eine gekaufte Ware
+    /// noch zum Kauf, obwohl der Käufer sie schon mitgenommen hat.
+    /// </summary>
+    private void SaveContentOnLeave()
+    {
+        try { _world.Storage.SaveContent(SaveContentWorld()); }
+        catch (Exception e) { Write("Speichern fehlgeschlagen: " + e.Message); }
+    }
+
     private void SavePlayer(PlayerSession s)
     {
         try
@@ -1851,7 +1870,10 @@ public sealed partial class GameServer : IDisposable
         public ServerEntity? Wagon { get; set; }
 
         /// <summary>Trägt ihn ein Fahrzeug? Dann bestimmt sein Platz, wo er ist.</summary>
-        public bool Carried => Boat is not null || Wagon is not null;
+        public bool Carried => Boat is not null || Wagon is not null || Mounted != 0;
+
+        /// <summary>Das Reittier, auf dem er sitzt (Content/Riding), 0: keines.</summary>
+        public int Mounted { get; set; }
 
         /// <summary>Das Möbel, auf dem der Spieler sitzt, und wohin er dort schaut; davor stand er bei <see cref="SatFrom"/> (GameServer.Furniture.cs).</summary>
         public (BlockPos At, int Facing)? Chair { get; set; }

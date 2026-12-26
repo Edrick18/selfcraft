@@ -383,8 +383,11 @@ public sealed partial class GameServer
         if (done >= Panning.Passes && origin is var (sx, sz)) RecordSample(s, _lastSample[s.Id] = new OreSample(SampleSource.Pan, sx, sz, Panning.Sample(levels)));
         s.Vitals.Satiety = System.Math.Max(0, s.Vitals.Satiety - Panning.SatietyPerPass);
         if (!found.IsEmpty) GiveOrDrop(s, found, s.Position + new Vec3d(0, 1, 0), send: false);
+        // Selten liegt eine alte Münze im Sand (Händler, Content/Trade); ein eigener Wurf, damit die Funde der Pfanne bleiben, wie sie waren
+        bool coin = Gen.Hashing.Unit(Generator.Seed ^ 0xC01F, s.Id, (int)_tickCount, feet.X) < Content.Trade.TradeRules.PanCoinChance;
+        if (coin) GiveOrDrop(s, new ItemStack(Content.Trade.TradeIds.Coin, 1), s.Position + new Vec3d(0, 1, 0), send: false);
         SendInventory(s);
-        if (found.IsEmpty) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Nichts gefunden."));
+        if (found.IsEmpty && !coin) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Nichts gefunden."));
     }
 
     /// <summary>Für Tests: Der laufende Durchgang gilt als lange genug gehalten. Falsch, solange der Server vom Drücken noch nichts weiß.</summary>

@@ -89,6 +89,8 @@ public partial class InventoryScreen
         ContainerKind.Vessel => BlockIds.Vessel,
         ContainerKind.ReedBasket => BlockIds.ReedBasket,
         ContainerKind.Chest => BlockIds.Chest,
+        ContainerKind.LargeChest => Stowage.LargeChest, // Paket Chests
+        ContainerKind.Crate => Stowage.Crate,
         ContainerKind.Cupboard => Shelves.Cupboard,
         ContainerKind.BedChest => Sleeping.ByKey("chest_bed").First,
         ContainerKind.Desk => Furniture.Desk,

@@ -373,6 +373,7 @@ public partial class InventoryScreen : CanvasLayer
             _shownKind = kind;
             _shownStation = station;
             foreach (var child in _containerSlotsBox.GetChildren()) { _containerSlotsBox.RemoveChild(child); child.QueueFree(); }
+            ArrangeGear(ContainerKind.None); // alte Reihe des Sattelzeugs leeren (content/Riding.Ui.cs)
             ClearFlow();
             _containerSlots.Clear();
             _containerCells.Clear();
@@ -385,7 +386,7 @@ public partial class InventoryScreen : CanvasLayer
                 cell.AddThemeConstantOverride("separation", 2);
                 string label = ContainerRules.SlotLabel(kind, i);
                 if (label.Length > 0) cell.AddChild(SlotCaption(label));
-                (flow is not null ? FlowHost(flow, i) : stove ? StoveHost(i) : stand ? StandHost(i) : kind == ContainerKind.Crafter ? CrafterHost(i) : Icebox.Is(kind) ? IceboxHost(kind, i) : _containerSlotsBox).AddChild(cell);
+                (Selfcraft.Core.Content.Riding.Tacks.IsGearSlot(kind, i) ? GearHost() : flow is not null ? FlowHost(flow, i) : stove ? StoveHost(i) : stand ? StandHost(i) : kind == ContainerKind.Crafter ? CrafterHost(i) : Icebox.Is(kind) ? IceboxHost(kind, i) : _containerSlotsBox).AddChild(cell);
                 _containerCells.Add(cell);
                 _containerSlots.Add(MakeSlot(cell, SlotArea.Container, i, size: stand ? StandSlot : 0));
             }
@@ -393,6 +394,7 @@ public partial class InventoryScreen : CanvasLayer
             else if (stove) ArrangeStove();
             else if (stand) ArrangeStand();
             ArrangeIcebox(kind);
+            ArrangeGear(kind);
             _containerSlotsBox.Visible = flow is null && !stove && !stand && kind != ContainerKind.Crafter && !Icebox.Is(kind) && Enumerable.Range(0, ContainerRules.SlotCount(kind)).Any(i => !ContainerRules.SlotHidden(kind, i));
             _process.Visible = flow is not null || stove;
             _flowRow.Visible = !stove;
@@ -473,6 +475,7 @@ public partial class InventoryScreen : CanvasLayer
             SetHelpItem(c.Kind switch
             {
                 ContainerKind.Cart => ItemIds.Cart,
+                ContainerKind.SaddleBags => Selfcraft.Core.Content.Riding.Tacks.Saddle,
                 ContainerKind.MineCart => ItemIds.MineCart,
                 ContainerKind.MineLoco => ItemIds.MineLoco,
                 ContainerKind.BoatHold => System.Array.Find(Boats.All, b => b.Name == c.Label)?.Item ?? 0,

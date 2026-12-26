@@ -344,7 +344,7 @@ public partial class PlayerController : Node3D
         else if (KeyMap.Slot(e) is var slot and >= 0) _client.SelectSlot(slot);
         else if ((KeyMap.Pressed(GameAction.Drop, e) || KeyMap.Pressed(GameAction.DropStack, e)) && !_client.Inventory.SelectedStack.IsEmpty)
             _client.Drop(wholeStack: KeyMap.Pressed(GameAction.DropStack, e));
-        else if (BoatKey(e) || WagonKey(e) || GunKey(e)) { }
+        else if (BoatKey(e) || WagonKey(e) || MountKey(e) || GunKey(e)) { }
         else if (KeyMap.Pressed(GameAction.ToolMode, e) && AskWorkMode()) { } // Werkstück und Amboss (PlayerController.WorkModes.cs)
         else if (KeyMap.Pressed(GameAction.ToolMode, e) && HoldsGun) RefitRequested?.Invoke();
         else if (KeyMap.Pressed(GameAction.ToolMode, e) && HoldingChisel)
@@ -371,7 +371,7 @@ public partial class PlayerController : Node3D
         if (shield is not null) input = input with { Guard = shield.Walk };
         input = BehindPlow(input); // PlayerController.Plow.cs
 
-        bool aboard = SitOnChair(input, delta) | RideWagon(delta) | SitInBoat(delta); // im Boot und auf einem Möbel bestimmt der Platz, wo man ist
+        bool aboard = SitOnChair(input, delta) | RideWagon(delta) | SitInBoat(delta) | RideMount(input, delta); // im Boot, auf einem Möbel und im Sattel bestimmt der Platz, wo man ist
         if (aboard || _client.Sleeping is not null) dt = 0; // wer schläft, liegt still: Der Körper hebt sich erst beim Aufstehen auf die Liegefläche
         var before = _body.Position;
 

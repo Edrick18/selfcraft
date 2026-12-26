@@ -28,7 +28,7 @@ public sealed partial class GameServer
         for (int i = 0; i < c.Slots.Length; i++)
         {
             var stack = c.Slots[i];
-            if (stack.IsEmpty || c.VesselLocked(i)) continue;
+            if (stack.IsEmpty || c.VesselLocked(i) || Content.Riding.Tacks.IsGearSlot(c.Kind, i)) continue;
             int rest = s.Inventory.AddFromStore(stack);
             if (rest == stack.Count) continue;
             c.Slots[i] = stack.WithCount(rest);
@@ -79,7 +79,7 @@ public sealed partial class GameServer
         var list = new List<ItemStack>();
         for (int i = 0; i < c.Slots.Length; i++)
         {
-            if (c.VesselLocked(i) || Bags.IsFilled(c.Slots[i])) continue;
+            if (c.VesselLocked(i) || Bags.IsFilled(c.Slots[i]) || Content.Riding.Tacks.IsGearSlot(c.Kind, i)) continue;
             free.Add(i);
             if (c.Slots[i].IsEmpty) continue;
             list.Add(c.Slots[i]);

@@ -221,6 +221,8 @@ public sealed partial class GameServer
 
     private static ContainerMsg LootState(ServerEntity e)
     {
+        if (e.Loot!.Kind == ContainerKind.SaddleBags) // Reittier (Content/Riding)
+            return new ContainerMsg(ContainerKind.SaddleBags, default, (ItemStack[])e.Loot.Slots.Clone(), false, 0, 0);
         if (e.Kind == EntityKind.Cart)
             return new ContainerMsg(ContainerKind.Cart, default, (ItemStack[])e.Loot!.Slots.Clone(), false, 0, 0);
         if (e.Boat is { } boat)

@@ -276,6 +276,7 @@ public static class Farming
         : Drinks.ByCup(id) is not null ? ItemIds.Cup
         : id == ItemIds.BucketMilk ? ItemIds.Bucket
         : BerryItems.CuttingKind(id) is not null ? ItemIds.Stick
+        : Stowage.LeftWhenSpoiled(id) is var jug and not 0 ? jug // Paket Chests: der Krug bleibt
         : Healing.Of(id)?.Leftover ?? (ushort)0;
 
     /// <summary>Was aus einem Stapel wird, dessen Frist um ist: das Hinterlassene (<see cref="LeftWhenSpoiled"/>), sonst Verdorbenes (<see cref="RotCount"/>).</summary>
@@ -287,7 +288,7 @@ public static class Farming
     /// Die unteren Bits von <see cref="ItemStack.Data"/>, in denen neben dem Verfallszeitpunkt noch etwas steht: bei Kochtopf und Steintopf mit Mahlzeit die
     /// Portionen (<see cref="Cooking.PackPot"/>), beim Eimer Milch die Liter (<see cref="Barrels.LitersIn"/>).
     /// </summary>
-    public static int CountBits(ushort id) => Cooking.HoldsServings(id) ? 7 : id == ItemIds.BucketMilk ? Barrels.MilkLiterBits : 0;
+    public static int CountBits(ushort id) => Cooking.HoldsServings(id) ? 7 : id == ItemIds.BucketMilk ? Barrels.MilkLiterBits : Stowage.CountBits(id);
 
     /// <summary>
     /// Hat der Stapel schon seinen Verfallszeitpunkt? Steht über den <see cref="CountBits"/> nichts, ist er noch nicht gestempelt (so auch ein Topf mit Tee

@@ -110,6 +110,11 @@ public static partial class Models
     {
         var list = new List<ModelBox>();
         if (ContainerRules.KindOf(block) == ContainerKind.ArmorStand) return list; // die Teile zeichnet das Spiel in den Formen der Figur
+        if (Stowage.Is(block))
+        {
+            StowageShown(list, block, items); // Paket Chests
+            return list;
+        }
         if (Cells.IsDrive(block))
         {
             DriveContents(list, block, items); // Models.Cells.cs

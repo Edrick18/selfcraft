@@ -108,6 +108,7 @@ internal sealed partial class AnimalRig
         AnimalMotion.Moods(_pose, _entry.Figure.Gait, _mood, own, time, seed); // AnimalMotion.Moods.cs
         AnimalMotion.Strike(_pose, _entry.Figure.Gait, (float)AnimalMotion.Paced(_entry.Figure.Gait.Strike, Math.Min(_strike, 99), _lead), _side);
         AnimalMotion.Flinch(_pose, _entry.Figure.Gait, (float)Math.Min(_flinch, 99), _side);
+        CarryRider(); // Content/Riding
         Apply();
     }
 
@@ -220,5 +221,6 @@ internal sealed partial class AnimalRig
         _mesh.Put("item_light", _light);
         _mesh.Put("hurt", hurt ? 0.6f : 0f);
         _halter?.Put("item_light", _light);
+        foreach (var piece in _tack.Values) piece.Put("item_light", _light); // Sattelzeug (Content/Riding)
     }
 }

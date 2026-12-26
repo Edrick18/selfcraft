@@ -13,27 +13,30 @@ public sealed partial class GameServer
     /// Rechtsklick mit einem Eimer: am Fass gießen oder schöpfen; ein leerer Eimer füllt sich mit Wasser, wenn man auf Wasser
     /// zielt, auf den Grund unter Wasser oder selbst im Wasser steht. Gibt false zurück, wenn der Eimer nichts zu tun hat.
     /// </summary>
-    private bool UseBucket(PlayerSession s, BlockPos pos, ushort id)
+    private bool UseBucket(PlayerSession s, BlockPos pos, ushort id, ItemStack? carry = null, int capacity = Barrels.BucketLiters, Func<ItemStack, ItemStack>? back = null)
     {
-        var held = s.Inventory.SelectedStack;
+        var held = carry ?? s.Inventory.SelectedStack; // Krug (Paket Chests): rechnet wie ein Eimer, fasst aber weniger
+        int liters = s.UseMany ? 1 : capacity;
+        ItemStack Back(ItemStack bucket) => back is null ? bucket : back(bucket);
         if (held.Id == ItemIds.IceBucket && !held.IsEmpty) return PourIceBucket(s, pos, held); // GameServer.IceVessels.cs
         if (!Barrels.IsBucket(held.Id)) return false;
         if (id == BlockIds.Barrel && ContainerAt(pos) is { Kind: ContainerKind.Barrel } c)
         {
             int before = c.Slots[Barrels.LiquidSlot].Count;
-            if (Barrels.UseBucket(c.Slots, held, LitersPerClick(s)) is not { } bucket)
+            if (Barrels.UseBucket(c.Slots, held, liters) is not { } bucket)
             {
                 var tank = c.Slots[Barrels.LiquidSlot];
                 ushort carried = Barrels.LiquidIn(held.Id);
                 int need = Barrels.BlendNeed(tank, carried); // Honig in Kräutertinktur: es muss für das ganze Fass reichen
                 s.Conn.Send(new ChatMsg(ChatKind.Reply, held.Id == ItemIds.Bucket
                     ? "Das Fass ist leer."
+                    : need > 0 && back is not null ? $"Der Krug reicht nicht: für die {tank.Count} l im Fass braucht es {need} l {Barrels.LiquidName(carried)}."
                     : need > 0 ? $"Der Eimer reicht nicht: für die {tank.Count} l im Fass braucht es {need} l {Barrels.LiquidName(carried)}."
                     : carried != ItemIds.WaterLiquid && IceVessels.HasIce(c.Slots, IceVessels.Barrel) ? "Im Fass liegt Eis."
                     : tank.IsEmpty || tank.Id == carried ? BarrelFullText(carried) : $"Im Fass ist schon {Barrels.LiquidName(tank.Id)}."));
                 return true;
             }
-            SwapOneHeld(s, bucket);
+            SwapOneHeld(s, Back(bucket));
             EmitSound(held.Id == ItemIds.Bucket ? Sound.BucketFill : Sound.Pour, pos.Center);
             var poured = c.Slots[Barrels.LiquidSlot];
             // frischer Saft und frische Milch brauchen neu: Der Beginn ist das Mittel aus dem alten und jetzt, nach Litern
@@ -53,8 +56,8 @@ public sealed partial class GameServer
         bool water = BlockRegistry.IsStillWater(id) || BlockRegistry.IsStillWater(_world.GetBlock(pos.Offset(0, 1, 0)))
                      || Panning.InWater(_world.GetBlock(feet), _world.GetBlock(feet.Offset(0, -1, 0)));
         if (!water) return false;
-        SwapOneHeld(s, IsSeaAt(pos, feet) ? Larder.SeaBucket(LitersPerClick(s)) : Barrels.Bucket(ItemIds.WaterLiquid, LitersPerClick(s)));
-        if (LitersPerClick(s) == Barrels.BucketLiters) ScoopSource(pos, feet); // GameServer.Water.cs; ein einzelner Liter lässt die Quelle stehen
+        SwapOneHeld(s, Back(IsSeaAt(pos, feet) ? Larder.SeaBucket(liters) : Barrels.Bucket(ItemIds.WaterLiquid, liters)));
+        if (liters == Barrels.BucketLiters) ScoopSource(pos, feet); // GameServer.Water.cs; ein einzelner Liter und der Krug lassen die Quelle stehen
         EmitSound(Sound.BucketFill, pos.Center);
         SendInventory(s);
         return true;

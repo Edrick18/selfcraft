@@ -896,6 +896,8 @@ Flügelfenster
 	Casement window
 Forelle
 	Trout
+Formenständer
+	mold rack
 Frischherd
 	Finery hearth
 Frischling
@@ -1118,6 +1120,8 @@ Grobes Zauntor aus {0}
 	Rough {0} fence gate
 Großblatt
 	Bigleaf
+Große Truhe
+	large chest
 Großer Windrotor
 	Large wind rotor
 # {0} Sets(s.Level), {1} 2 * s.Level + 1, {2} 2 * s.Level + 1
@@ -1519,6 +1523,8 @@ Kiesel
 	Pebbles
 Kinnbart
 	Goatee
+Kiste
+	crate
 Kitz
 	Fawn
 Klappbett
@@ -2286,6 +2292,10 @@ Sandsteinquadern
 	Sandstone ashlar
 Satansröhrling
 	Devil's bolete
+Sattel
+	Saddle
+Sattelzeug
+	Tack
 Savannengras
 	Savanna grass
 # {0} damage:0.##, {1} level, {2} DamageTypes.Name(type)
@@ -3018,6 +3028,8 @@ wächst nur {0} und {1}
 	grows only {0} and {1}
 Wölfin
 	She-wolf
+Zaumzeug
+	Bridle
 # {0} woods[w].Name
 Zauntor aus {0}
 	{0} fence gate

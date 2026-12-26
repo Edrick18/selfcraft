@@ -246,8 +246,9 @@ public partial class EntityRenderer : Node3D
             }
             var before = v.Current;
             bool rides = v.Boat is not null || v.Wagon is not null;
+            bool own = OwnMount(id, v); // das eigene Reittier (Content/Riding)
             float facing = v.Yaw;
-            if (!rides)
+            if (!rides && !own)
             {
                 double share = v.Gliding.Step(e.Position, e.Yaw, delta);
                 v.Current = before + (e.Position - before) * share;
@@ -289,6 +290,7 @@ public partial class EntityRenderer : Node3D
         TickDying(delta);
         ShowLeashes();
         ShowHalters(); // EntityRenderer.Halter.cs
+        ShowTack(); // Sattelzeug (Content/Riding)
         ShowTeams(delta, eye); // EntityRenderer.Plow.cs
         ShowCarts(eye); // EntityRenderer.Cart.cs
         Ripples.Step(delta, _renderer);
