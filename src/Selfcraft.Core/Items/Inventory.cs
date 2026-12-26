@@ -342,9 +342,10 @@ public sealed class Inventory
 
     /// <summary>
     /// Ein Klick auf ein Feld mit dem Gegenstand „in der Hand“ (am Mauszeiger), wie in Minecraft:
-    /// links nimmt, legt ab, legt zusammen oder tauscht; rechts nimmt die Hälfte oder legt einen ab.
+    /// links nimmt, legt ab, legt zusammen oder tauscht; rechts nimmt die Hälfte oder legt einen ab. Zusammengelegt wird höchstens bis zur Stapelgröße oder
+    /// zu <paramref name="most"/>; ein Stapel aus alten Welten, der größer ist, geht ganz in ein leeres Feld und wächst nur nicht mehr.
     /// </summary>
-    public static void Click(ref ItemStack slot, ref ItemStack cursor, bool right)
+    public static void Click(ref ItemStack slot, ref ItemStack cursor, bool right, int most = 0)
     {
         if (cursor.IsEmpty)
         {
@@ -355,11 +356,11 @@ public sealed class Inventory
             return;
         }
 
-        int max = ItemRegistry.MaxStack(cursor.Id);
+        int max = System.Math.Max(most, ItemRegistry.MaxStack(cursor.Id));
         if (slot.IsEmpty || slot.SameKind(cursor))
         {
             int have = slot.IsEmpty ? 0 : slot.Count;
-            int put = System.Math.Min(right ? 1 : cursor.Count, max - have);
+            int put = System.Math.Min(right ? 1 : cursor.Count, slot.IsEmpty ? cursor.Count : max - have);
             if (put <= 0)
             {
                 if (!right) (slot, cursor) = (cursor, slot);

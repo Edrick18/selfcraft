@@ -1,0 +1,30 @@
+Was du hörst
+	What you hear
+Die Landschaft sagt dir etwas, auch wenn du gerade nichts siehst.
+	The land tells you something even when there is nothing to see.
+Vögel: Singt es ringsum, wird es Morgen. Bei Regen, Sturm, Frost und in der Nacht schweigen sie, im Winter hörst du fast nur Krähen und Meisen.
+	Birds: When they sing all around you, morning is coming. In rain, storm, frost and at night they are silent. In winter you hear hardly anything but crows and titmice.
+Grillen zirpen in warmen, trockenen Nächten im Gras. Kommst du einer zu nahe, verstummt sie.
+	Crickets chirp in the grass on warm, dry nights. If you get too close to one, it falls silent.
+Die Eule ruft selten, nachts und nur, wo Bäume stehen.
+	The owl calls rarely, only at night and only where there are trees.
+Frösche quaken vom Abend bis zum Morgen: Dort ist ein Ufer mit Süßwasser.
+	Frogs croak from evening until morning: where you hear them, there is a freshwater shore.
+Brandung heißt: Das Meer ist nah. Bei Wind rollt sie lauter.
+	Surf means that the sea is near. In wind it rolls louder.
+Ein ruhiger Fluss gluckst, eine Schnelle rauscht, ein Wasserfall braust.
+	A calm river gurgles, rapids rush, a waterfall roars.
+Regen klingt im Freien, unter Bäumen und unter einem Dach verschieden. In der Höhle hörst du ihn nicht.
+	Rain sounds different in the open, under trees and under a roof. In a cave you do not hear it.
+Dein Körper
+	Your body
+Du ringst nach Luft, wenn du zu lange getaucht bist.
+	You gasp for air when you have been diving too long.
+Du zitterst hörbar, wenn dir zu kalt ist.
+	You shiver audibly when you are too cold.
+Der Magen knurrt, wenn du fast nichts mehr gegessen hast.
+	Your stomach growls when you have had almost nothing to eat.
+Ab und zu erklingt leise Musik, passend zu Tageszeit, Wetter und Ort. Dazwischen bleibt es lange still. Greift dich etwas an, tauchst du oder zieht ein Gewitter über dich, verklingt sie.
+	Now and then soft music plays, to suit the time of day, the weather and the place. In between it stays quiet for a long time. If something attacks you, if you dive or if a thunderstorm moves over you, the music fades away.
+Unter „Einstellungen“ im Pausenmenü (Esc) stellst du die Lautstärke ein. Natur, Bedienung und Musik haben eigene Regler; ganz nach links ist still.
+	You set the volume under “Settings” in the pause menu (Esc). Nature, interface and music have their own sliders. All the way to the left is silent.

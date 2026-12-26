@@ -110,7 +110,7 @@ public static partial class Lexicon
                 LexiconPart.Recipes(lamps),
                 LexiconPart.Heading("Türantrieb"),
                 LexiconPart.List(
-                    "Er hängt an einer Wand und bewegt alle Türen, Falltüren, Gatter und Hubtore direkt um sich herum, auch Doppeltüren. Am besten sitzt er über der Tür oder daneben. Von einem Hubtor muss er nur einen Block berühren.",
+                    "Er hängt an einer Wand und bewegt alle Türen, Falltüren, Zauntore und Hubtore direkt um sich herum, auch Doppeltüren. Am besten sitzt er über der Tür oder daneben. Von einem Hubtor muss er nur einen Block berühren.",
                     $"Kommt ein Spieler auf {Electrics.DoorDriveRange:0} Blöcke heran, geht die Tür auf. Ist eine Sekunde lang niemand mehr da, geht sie zu. Steht noch ein Tier oder ein Karren darin, wartet er.",
                     "Beim Hubtor zählt der nächste Teil der Öffnung. Eine Falltür geht auf, wenn jemand dicht darunter oder darüber ist, aber nie unter dir: Wer auf ihr oder an ihrem Rand steht, öffnet sie selbst.",
                     "Monster und Tiere lösen ihn nicht aus. Wer schläft, auch nicht.",

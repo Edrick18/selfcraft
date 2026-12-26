@@ -59,7 +59,7 @@ public static partial class Models
         }
         b.Add(new ModelBox(6.6f, 9.6f, 13.4f, 9.4f, 10.8f, 14.4f, rope)); // Strick über die Kante
         if (fit < 0) return;
-        b.Add(new ModelBox(5.2f, 3.6f, 13.7f, 10.8f, 9.4f, 14.3f, fit)); // Knochenplatte mit Ochsersonne
+        b.Add(new ModelBox(5.2f, 3.6f, 13.7f, 10.8f, 9.4f, 14.3f, fit)); // Knochenplatte mit Ockersonne
         foreach (float x in new[] { 0.9f, 13.5f })
             b.Add(new ModelBox(x, 7.6f, 12.4f, x + 1.6f, 10, 14.2f, fit)); // zwei Knochenkappen vorn
     }

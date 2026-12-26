@@ -37,20 +37,7 @@ public static partial class Models
                 ];
             }
             case BlockIds.CastingMold or BlockIds.CastingMoldHot:
-            {
-                // Tonform: flacher Boden, Rand rundum, in der Mulde der Hohlraum (kalt dunkel, gefüllt glühend)
-                int cavity = id == BlockIds.CastingMoldHot ? BlockRegistry.TileCastingMoldHot : BlockRegistry.TileCastingMoldTop;
-                int wall = BlockRegistry.TileCastingMoldSide;
-                ModelBox[] mold =
-                [
-                    new(2, 0, 2, 14, 2, 14, wall, TopTile: cavity),
-                    new(2, 2, 2, 4, 4, 14, wall, TopTile: BlockRegistry.TileCastingMoldTop),
-                    new(12, 2, 2, 14, 4, 14, wall, TopTile: BlockRegistry.TileCastingMoldTop),
-                    new(4, 2, 2, 12, 4, 3, wall, TopTile: BlockRegistry.TileCastingMoldTop),
-                    new(4, 2, 13, 12, 4, 14, wall, TopTile: BlockRegistry.TileCastingMoldTop),
-                ];
-                return id == BlockIds.CastingMoldHot ? [.. mold, new(4, 2, 3, 12, 3.2f, 13, cavity, TopTile: cavity)] : mold;
-            }
+                return []; // welche Form da steht und was darin ist, meldet der Server (Models.Clayware.cs, MoldContents)
             case BlockIds.CementationFurnace or BlockIds.CementationFurnaceLit:
                 return CementChest(id == BlockIds.CementationFurnaceLit); // Models.Ovens
         }
@@ -101,6 +88,8 @@ public static partial class Models
         }
         IReadOnlyList<ModelBox> built = Separate(id == BlockIds.WattleFence ? Fence(mask)
             : id is BlockIds.Irrigator or BlockIds.IrrigatorWet ? Irrigator(id, mask)
+            : Fences.Is(id) ? FenceForm(id, mask) // Zäune (Models.Fences.cs)
+            : Gates.IsFenceGate(id) ? FenceGateForm(id, pair: mask != 0) // Zauntor, mit zweitem Flügel ohne Pfosten in der Mitte
             : Gates.IsLift(id) ? LiftModel(id, mask) // Hubtor (Models.Gates.cs)
             : Glazing.IsGlazed(id) ? GlassForm(id, mask) // Glas (Models.Glazing.cs)
             : Shapes.IsStair(id) ? ShapeForm(id, mask) // Treppe mit Ecken (Models.Shapes.cs)

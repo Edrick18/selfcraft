@@ -145,6 +145,7 @@ public partial class GunWindow : CanvasLayer
             cell.Position = Spot(slot) * new Vector2(StageWide, StageHigh) - cell.Size / 2;
             // der Name steht auf der Seite, von der keine Linie kommt
             var name = new Label { Text = GunParts.SlotName(slot), HorizontalAlignment = HorizontalAlignment.Center, Position = new Vector2(-30, Spot(slot).Y > 0.5f ? SlotSize + 1 : -24), Size = new Vector2(SlotSize + 60, 22), MouseFilter = Control.MouseFilterEnum.Ignore };
+            Speech.Sense(name, "Waffe");
             name.AddThemeFontSizeOverride("font_size", 15);
             name.AddThemeConstantOverride("outline_size", 5);
             name.AddThemeColorOverride("font_outline_color", new Color(0.1f, 0.07f, 0.04f));
@@ -357,7 +358,8 @@ public partial class GunWindow : CanvasLayer
             _wear.Visible = durability > 0 && s.Data > 0;
             if (_wear.Visible) _wear.Set(1 - s.Data / (float)durability);
             string text = s.IsEmpty ? "" : Core.Items.TooltipText.Wrap(ArmorUi.Tooltip(s, _window._client.Builds, _window._client.NowMinutes), 60);
-            TooltipText = locked ? (text.Length > 0 ? text + "\n" : "") + "Wechseln nur an der Waffenbank" : text;
+            TooltipText = locked ? (text.Length > 0 ? text + "\n" : "") + Core.Language.Lang.Say("Wechseln nur an der Waffenbank") : text;
+            TooltipAutoTranslateMode = AutoTranslateModeEnum.Disabled; // steht schon in der eingestellten Sprache
         }
 
         public override void _GuiInput(InputEvent e)

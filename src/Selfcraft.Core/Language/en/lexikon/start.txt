@@ -1,0 +1,438 @@
+Neu damit
+	Newly possible
+Stein, Feuerstein
+	Stone, flint
+Stämme (Beil)
+	Logs (axe)
+alle Gesteine und die Erze darin (Spitzhacke)
+	all types of rock and the ores in them (pickaxe)
+Hämatit, Limonit, Magnetit, Steinkohle, Anthrazit, Bleierze, Pyrit
+	Hematite, limonite, magnetite, hard coal, anthracite, lead ores, pyrite
+Stoff
+	Material
+Sand (Schaufel)
+	Sand (shovel)
+Erde (Schaufel)
+	Soil (shovel)
+Kies (Schaufel)
+	Gravel (shovel)
+Ton (Schaufel)
+	Clay (shovel)
+Stamm (Beil)
+	Log (axe)
+Kreide (Spitzhacke)
+	Chalk (pickaxe)
+Kalkstein (Spitzhacke)
+	Limestone (pickaxe)
+Granit (Spitzhacke)
+	Granite (pickaxe)
+Basalt (Spitzhacke)
+	Basalt (pickaxe)
+Kupferkies (Spitzhacke)
+	Chalcopyrite (pickaxe)
+Hämatit (Spitzhacke)
+	Hematite (pickaxe)
+Alle Tasten auf einen Blick. Was ein Klick tut, hängt davon ab, was du in der Hand hast und worauf du blickst.
+	All keys at a glance. What a click does depends on what you are holding and what you are looking at.
+Laufen
+	Moving
+W A S D
+	=
+laufen
+	walk
+umschauen
+	look around
+Leertaste
+	Space
+springen; im Wasser aufsteigen
+	jump; swim upward in water
+Strg halten
+	Hold Ctrl
+rennen
+	sprint
+Umschalt halten
+	Hold Shift
+schleichen (man fällt nicht von Kanten); mit einem Schild in der Nebenhand: blocken
+	sneak (you will not fall off edges); with a shield in the off hand: block
+# {0} PlayerBody.WalkSpeed * pace:0.#, {1} PlayerBody.SprintSpeed * pace:0.#, {2} PlayerBody.SneakSpeed * pace:0.#
+Gehen {0}, Rennen {1}, Schleichen {2} Blöcke je Sekunde. Im Wasser bist du nur gut halb so schnell.
+	Walking {0}, sprinting {1}, sneaking {2} blocks per second. In water you are only a little over half as fast.
+Halbe Stufen steigst du ohne Sprung. Auf ganze Blöcke musst du springen.
+	You walk up half steps without jumping. For full blocks you have to jump.
+Aus dem Wasser ans Ufer: Leertaste halten und gegen die Kante laufen.
+	To get out of the water: hold Space and move against the edge.
+# {0} Vitals.SafeFallDistance:0.#, {1} Vitals.FallDamagePerBlock:0.#
+Ein Sturz tiefer als {0} Blöcke tut weh: Jeder Block darüber kostet {1} Leben, und Rüstung hilft nicht. Wasser und Leitern fangen dich ab.
+	Falling farther than {0} blocks hurts: every block beyond that costs {1} health, and armor does not help. Water and ladders break your fall.
+Leitern: dagegenlaufen oder Leertaste zum Klettern, Umschalt zum Hinabsteigen.
+	Ladders: walk into them or press Space to climb, Shift to go down.
+Linke Taste halten
+	Hold left button
+Block abbauen; was herausfällt, sammelst du beim Darüberlaufen ein
+	break a block; walk over whatever drops to pick it up
+Linksklick auf Tier oder Monster
+	Left-click an animal or monster
+schlagen
+	strike
+Linke Taste am Werkstück, am Amboss, mit Meißel
+	Left button on a workpiece, at the anvil, with a chisel
+klopfen, formen, schmieden, meißeln
+	knap, shape, forge, chisel
+Rechtsklick
+	Right-click
+Block setzen; Tür, Truhe oder Station öffnen; Gegenstand benutzen; Trauben pflücken
+	place a block; open a door, chest or station; use an item; pick grapes
+Rechte Taste halten
+	Hold right button
+reife Beeren pflücken, mit dem Messer Stecklinge schneiden, essen und trinken, sich oder andere Spieler verarzten, anzünden, Kadaver ausnehmen, melken, Waschpfanne auswaschen, Handmühle drehen, Obst pressen, Bogen spannen, Schusswaffe laden und anlegen
+	pick ripe berries, take cuttings with the knife, eat and drink, treat your own or another player's wounds, light fires, butcher carcasses, milk, wash out a panning dish, turn a hand mill, press fruit, draw a bow, load and aim a firearm
+Feld der Schnellleiste wählen
+	choose a hotbar slot
+Abbauen und Bauen reichen etwa 5 Blöcke weit.
+	You can break and build up to about 5 blocks away.
+Schleichen und Rechtsklick
+	Sneaking and right-clicking
+Mit gehaltener Umschalt-Taste tut der Rechtsklick etwas anderes:
+	While you hold Shift, right-click does something else:
+Eichensamen auf Erde: pflanzen.
+	Acorns on soil: plant them.
+Trockengras oben auf festen Boden: eine Feuerstelle beginnen.
+	Dry grass on top of solid ground: start a campfire.
+Feuerholz oben auf festen Boden: einen Holzstapel anlegen.
+	Firewood on top of solid ground: start a woodpile.
+Töpferware, Kochtopf und fast alles andere, was kein Block ist, auf den Boden: abstellen, bis zu vier je Block, dort, wohin du zeigst. Rechtsklick nimmt es wieder auf.
+	Pottery, a cooking pot and almost anything else that is not a block, on the ground: set it down where you point, up to four per block. Right-click picks it up again.
+Was sich stapeln lässt (Barren, Ziegel, Stöcke, Leder, Steine, Kohle, Erz …), auf den Boden: einen Haufen beginnen. Mit Strg legst und nimmst du mehr auf einmal, siehe Haufen und Ablagen am Boden.
+	Anything stackable (ingots, bricks, sticks, leather, stones, coal, ore …) on the ground: start a pile. With Ctrl you add or take more at once, see Piles and items on the ground.
+Werkzeug, Waffe, Schild oder Angel an die Seite eines Blocks: anlehnen.
+	A tool, weapon, shield or fishing rod against the side of a block: lean it there.
+Tasche oder Rucksack auf den Boden: abstellen. An einer stehenden Tasche mit leerer Hand: samt Inhalt aufnehmen.
+	A bag or backpack on the ground: set it down. On a bag that is standing there, with an empty hand: pick it up with everything in it.
+An Feuerstelle, Herd, Brenngrube oder Holzstapel mit etwas in der Hand: hineinlegen statt öffnen.
+	On a campfire, stove, pit kiln or woodpile, with something in your hand: put it in instead of opening the window.
+An der Esse mit Holzkohle oder einem Stück Metall: hineinlegen; mit leerer Hand das Stück herausnehmen.
+	At the forge with charcoal or a piece of metal: put it in; with an empty hand, take the piece out.
+An der Obstpresse mit leerer Hand: Eimer oder Früchte herausnehmen.
+	On the fruit press, with an empty hand: take out the bucket or the fruit.
+Sonst an Truhen, Türen und Stationen: den Block aus der Hand daneben setzen, statt zu öffnen.
+	On any other chest, door or station: place the block you are holding next to it instead of opening it.
+Auf einen Karren: anspannen oder abspannen.
+	On a cart: hitch or unhitch it.
+Tasten
+	Keys
+1 bis 9 und 0, Mausrad
+	1 to 9 and 0, mouse wheel
+Feld der Schnellleiste wählen (0 ist das zehnte)
+	choose a hotbar slot (0 is the tenth)
+Strg+1 bis 4
+	Ctrl+1 to 4
+einen Taschenplatz wählen, um die Tasche hinzustellen oder wegzuwerfen
+	choose a bag slot, to set the bag down or throw it away
+E
+	=
+Inventar und Herstellen; E oder Esc schließt
+	inventory and crafting; E or Esc closes it
+Q
+	=
+einen Gegenstand wegwerfen; Strg+Q den ganzen Stapel
+	throw away one item; Ctrl+Q throws the whole stack
+gewähltes Feld der Schnellleiste mit der Nebenhand tauschen
+	swap the selected hotbar slot with the off hand
+F
+	=
+am Werkstück (Ton, Stein, Bogenholz) und mit dem Hammer am Amboss: wählen, wie du arbeitest; mit Meißel: Würfelbreite; mit einer Schusswaffe: umbauen; sonst: Stirnlampe an oder aus
+	at a workpiece (clay, stone, bow wood) and with the hammer at the anvil: choose how you work; with a chisel: cube width; with a firearm: change its parts; otherwise: headlamp on or off
+R halten
+	Hold R
+Schusswaffe laden; mit Umschalt: entladen
+	load a firearm; with Shift: unload it
+B
+	=
+Schusswaffe: Einzelschuss oder Dauerfeuer, wenn sie beides kann
+	firearm: single shot or automatic fire, if it can do both
+Waffenlampe an oder aus
+	weapon light on or off
+einen Marker auf die Karte setzen: auf das, was du anschaust, sonst dort, wo du stehst
+	put a marker on the map: on whatever you are looking at, otherwise where you stand
+H
+	=
+dieses Lexikon
+	this Lexicon
+große Karte; M oder Esc schließt
+	large map; M or Esc closes it
+kleine Karte oben rechts an oder aus
+	minimap at the top right, on or off
+T oder Enter
+	T or Enter
+Chat
+	=
+Chat gleich für einen Befehl öffnen
+	open the chat ready for a command
+Esc
+	=
+Pause; schließt offene Fenster
+	pause; closes open windows
+F3
+	=
+Angaben wie Bildrate und Position
+	details such as frame rate and position
+Das Lexikon
+	The Lexicon
+H öffnet es. Zeigt die Maus im Inventar auf einen Gegenstand oder blickst du auf einen Block, kommt gleich die passende Seite, sonst die zuletzt gelesene. H oder Esc schließt es. Es gibt auch den Knopf „Lexikon“ im Pausenmenü und ein „?“ in den Fenstern der Stationen.
+	H opens it. If the mouse is on an item in the inventory, or you are looking at a block, the matching page comes up right away; otherwise it is the page you read last. H or Esc closes it. There is also a “Lexicon” button in the pause menu and a “?” in the windows of the stations.
+Im Inventar
+	In the inventory
+Linksklick
+	Left-click
+Stapel nehmen oder ablegen
+	pick up or put down a stack
+halben Stapel nehmen; einzeln ablegen
+	pick up half a stack; put down one at a time
+Umschalt + Linksklick
+	Shift + left-click
+schnell verschieben: Rüstung anlegen, zwischen Schnellleiste und Taschen, in Truhen und Stationen
+	move quickly: put on armor, between hotbar and bags, into chests and stations
+Klick auf einen Taschenplatz
+	Click on a bag slot
+Tasche einstecken, tauschen oder samt Inhalt herausnehmen
+	put in a bag, swap it or take it out with everything in it
+Mit gehaltener Taste über Felder ziehen
+	Hold a button and drag across slots
+links gleichmäßig verteilen, rechts je ein Stück ablegen
+	left spreads the stack evenly, right puts one in each slot
+Mausrad über einem Feld
+	Mouse wheel over a slot
+ein Stück hinüber (nach oben) oder herüber (nach unten): zwischen Gepäck und offenem Behälter; hängt etwas am Mauszeiger, eins aufnehmen oder ablegen
+	move one item over (up) or back (down) between your inventory and the open container; if the cursor is holding something, pick up or put down one
+1 bis 9 und 0 über einem Feld
+	1 to 9 and 0 over a slot
+mit diesem Platz der Schnellleiste tauschen
+	swap with that hotbar slot
+Q über einem Feld
+	Q over a slot
+ein Stück wegwerfen; Strg+Q den Stapel
+	throw away one item; Ctrl+Q throws the stack
+Klick neben die Fenster
+	Click outside the windows
+wegwerfen, was am Mauszeiger hängt; Rechtsklick wirft ein Stück
+	throw away what the cursor is holding; right-click throws one item
+Rechtsklick auf eine Truhe oder Tasche hinter den Fenstern
+	Right-click a chest or bag behind the windows
+daneben öffnen, bis zu vier; noch ein Klick schließt sie
+	open it alongside, up to four at once; another click closes it
+Am Titelbrett ziehen
+	Drag the title bar
+das Fenster verschieben; es merkt sich seinen Platz
+	move the window; it remembers its place
+Gegenstandsliste rechts
+	Item list on the right
+Linksklick: Rezept; Rechtsklick: Verwendung; Mausrad: blättern
+	left-click: recipe; right-click: uses; mouse wheel: turn pages
+Bei offenem Inventar kannst du weitergehen. Behälter, von denen du dich entfernst, schließen sich. Solange Behälter daneben offen sind, macht ihnen die Gegenstandsliste Platz.
+	You can keep walking with the inventory open. Containers close when you move away from them. While containers are open beside it, the item list makes room for them.
+Im Schlaf
+	While sleeping
+Jede Bewegungstaste und jeder Mausklick weckt dich.
+	Any movement key and any mouse click wakes you up.
+Die ersten Tage
+	The first days
+Vom leeren Gepäck zu Werkzeug, Feuer und Essen. Die Reihenfolge ist ein Vorschlag.
+	From empty pockets to tools, fire and food. The order is only a suggestion.
+1. Sammeln
+	1. Gathering
+Im Wald liegen lose Stöcke, an vielen Stellen lose Steine und loser Feuerstein. Mit der linken Taste abbauen und darüberlaufen.
+	Loose sticks lie in the forest, and loose stones and flint can be found in many places. Break them with the left mouse button and walk over them.
+Reife Beeren: rechte Maustaste auf den Strauch halten.
+	Ripe berries: hold the right mouse button on the bush.
+2. Messer und Beil
+	2. Knife and axe
+# {0} blade
+Nimm Feuerstein (oder einen Steinbrocken) in die Hand und klicke rechts oben auf festen Boden. Wähle die Vorlage „{0}“ (beim Stein die entsprechende) und schlage mit Linksklick die hellen Würfel ab.
+	Hold a piece of flint (or a stone chunk) and right-click on top of solid ground. Choose the pattern “{0}” (or the matching one for stone) and knock off the bright cubes with left-clicks.
+# {0} axeHead
+Klopfe genauso einen Beilkopf (Vorlage „{0}“).
+	Knap an axe head the same way (pattern “{0}”).
+Öffne das Inventar (E) und lege im Raster den Kopf über einen Stock.
+	Open the inventory (E) and put the head above a stick in the crafting grid.
+3. Gras und Holz
+	3. Grass and wood
+Hohes Gras mit dem Messer schneiden gibt Trockengras. Der Stummel wächst nach.
+	Cutting tall grass with the knife gives dry grass. The stubble grows back.
+Mit dem Beil unten in den Stamm: Der Baum fällt ab dort ganz. Jeder Stamm kostet einen Punkt Haltbarkeit.
+	Use the axe low on the trunk: everything above the cut comes down. Each log costs one point of durability.
+Stamm und Beil im Raster ergeben 4 Feuerholz.
+	A log and an axe in the crafting grid make 4 firewood.
+4. Ein Korb
+	4. A basket
+# {0} Inventory.HotbarSize
+Du hast nur {0} Felder. Flicht dir früh einen Handkorb aus zehn Schilfhalmen vom Ufer, nimm ihn im Inventar (E) und lege ihn in einen der vier Taschenplätze.
+	You only have {0} slots. Weave a hand basket early on from ten reed stalks you find along the shore, pick it up in the inventory (E) and put it in one of the four bag slots.
+# {0} ItemRegistry.Get(BlockIds.ReedBasket).Name, {1} ReedBaskets.Stalks, {2} ReedBaskets.Slots
+Was im Lager bleiben soll, kommt in einen {0}: {1} Schilfhalme, {2} Felder, ganz ohne Säge und Feuer.
+	Whatever should stay at camp goes in {0:a}: {1} reed stalks, {2} slots, and no need for a saw or fire.
+5. Feuer
+	5. Fire
+Umschalt + Rechtsklick mit Trockengras oben auf festen Boden.
+	Shift + right-click with dry grass on top of solid ground.
+# {0} FireRules.FirepitWood
+Dann {0}-mal Rechtsklick mit Feuerholz darauf.
+	Then right-click it {0} times with firewood.
+Feuerbohrer bauen (1 Trockengras, 2 Stöcke), in die Hand nehmen, auf die Feuerstelle blicken und die rechte Taste halten, bis es brennt.
+	Craft a fire drill (1 dry grass, 2 sticks), take it in your hand, look at the campfire and hold the right mouse button until it burns.
+6. Essen
+	6. Food
+Zum Essen den Gegenstand in die Hand nehmen und die rechte Taste halten. Beeren gehen roh. Fleisch brätst du auf der Feuerstelle: Tiere jagst du mit Speer, Keule oder Bogen, den Kadaver nimmst du mit dem Messer aus.
+	To eat, take the food in your hand and hold the right mouse button. Berries can be eaten raw. Meat is roasted on the campfire: hunt animals with a spear, club or bow, then butcher the carcass with the knife.
+# {0} ItemRegistry.Get(BlockIds.DryRack).Name, {1} Farming.ShelfLifeDays(ItemIds.DriedMeat):0, {2} Farming.ShelfLifeDays(ItemIds.RawMeat):0.#
+Was du nicht gleich brauchst, hängst du roh an ein {0}. Dort trocknet es ohne Feuer und hält dann {1} Tage statt {2}.
+	Whatever you do not need right away, hang raw on {0:a}. It dries there without a fire and then keeps for {1} days instead of {2}.
+7. Die Nacht
+	7. The night
+Im Dunkeln kommen Monster. Eine Fackel baust du aus 2 Trockengras über einem Stock. Mit der unangezündeten Fackel in der Hand hältst du am Feuer die rechte Taste.
+	Monsters come in the dark. Make a torch from 2 dry grass above a stick. With the unlit torch in your hand, hold the right mouse button on the fire.
+Mit einem Schlafplatz überspringst du die Nacht.
+	With a place to sleep you can skip the night.
+Du beginnst in Unterwäsche. Gegen Kälte helfen die Nähe zum Feuer und Kleidung, zuerst aus Trockengras, später aus Leinen und Fell.
+	You start out in your underwear. Staying near a fire keeps out the cold, and so do clothes, first made of dry grass, later of linen and fur.
+8. Wie es weitergeht
+	8. What comes next
+Ton formen und in der Brenngrube brennen: Schüssel, Kochtopf, Vorratsgefäß.
+	Shape clay and fire it in the pit kiln: bowl, cooking pot, storage jar.
+Samen sammeln und einen Acker anlegen.
+	Gather seeds and start a field.
+Kupferbrocken suchen, schmelzen, gießen und am Amboss schmieden.
+	Look for copper chunks, smelt them, cast them and forge at the anvil.
+Welches Werkzeug?
+	Which tool?
+Schaust du einen Block an, steht oben, womit du ihn mindestens abbaust: grün, wenn das Werkzeug in deiner Hand reicht, rot, wenn nicht. Ein Werkzeug höherer Stufe geht immer auch und ist schneller.
+	When you look at a block, the top of the screen shows the least you need to break it: green if the tool in your hand is good enough, red if it is not. A tool of a higher tier always works too, and is faster.
+Wie lange ein Block hält, hängt vom Stoff ab. Sand und Erde gehen leicht, Kies und Ton sind zäh, Fels braucht Geduld. Jedes bessere Metall spart Zeit:
+	How long a block holds out depends on the material. Sand and soil are easy, gravel and clay are tough, rock takes patience. Every better metal saves time:
+Leben, Hunger, Tod
+	Health, hunger, death
+# {0} Rules.PlayerHealth:0, {1} string.Join(", ", ItemRegistry.FoodGroupNames), {2} Vitals.HealthPerNutrient:0.#
+Du hast {0} Leben. Jede der fünf Nährstoffgruppen ({1}) gibt bis zu {2} Leben dazu, wenn du abwechslungsreich isst.
+	You have {0} health. Each of the five food groups ({1}) adds up to {2} health if you eat a varied diet.
+# {0} Vitals.MaxSatiety:0
+Die Sättigung geht bis {0}. Laufen, Rennen und Kälte zehren mehr. Ist sie leer, verlierst du langsam Leben.
+	Satiety goes up to {0}. Walking, sprinting and cold use up more of it. When it runs out, you slowly lose health.
+Solange du nicht hungerst, heilst du langsam; das kostet etwas Sättigung. Verbände und andere Heilmittel heilen schneller: in die Hand nehmen und die rechte Taste halten.
+	As long as you are not starving, you heal slowly; this costs a little satiety. Bandages and other remedies heal faster: take one in your hand and hold the right mouse button.
+# {0} Rules.LungCapacityMs / 1000
+Unter Wasser reicht die Luft etwa {0} Sekunden, danach ertrinkst du.
+	Underwater your air lasts about {0} seconds, then you drown.
+# {0} Rules.DroppedItemsSeconds / 60
+Stirbst du, bleibt dein Gepäck liegen ({0} Minuten lang, gefüllte Taschen, bis du sie holst). Mit „Wiederbeleben“ stehst du an deinem Bett auf, sonst am Startpunkt. Die Einstellungen der Welt können das ändern.
+	When you die, your belongings stay where you fell (for {0} minutes; filled bags until you collect them). “Respawn” puts you at your bed, or at the starting point if you have none. The world settings can change this.
+Zusammen spielen und Befehle
+	Playing together and commands
+Die eigene Welt öffnen
+	Opening your own world
+Welt starten, Esc drücken und „Für andere öffnen“ wählen. Die angezeigte Adresse gibst du weiter.
+	Start the world, press Esc and choose “Open to others”. Pass on the address it shows.
+Im selben Netz reicht die Adresse. Über das Internet braucht dein Router eine Portweiterleitung (TCP, Anschluss 42424).
+	On the same network the address is enough. Over the internet, your router needs port forwarding (TCP, port 42424).
+Fragt Windows, ob das Spiel ins Netz darf, erlaube es.
+	If Windows asks whether the game may use the network, allow it.
+Im Hauptmenü „Mehrspieler“ wählen, die Adresse eingeben (etwa 192.168.1.20 oder 192.168.1.20:42424) und „Beitreten“.
+	Choose “Multiplayer” in the main menu, enter the address (such as 192.168.1.20 or 192.168.1.20:42424) and press “Join”.
+Der Name hat 1 bis 16 Zeichen: Buchstaben ohne Umlaute, Ziffern, _ und -.
+	Your name has 1 to 16 characters: letters without accents, digits, _ and -.
+Bis zu 8 Spieler in einer Welt. Spiel und Server brauchen dieselbe Version.
+	Up to 8 players in one world. The game and the server need the same version.
+Eigener Server
+	Your own server
+Das Serverprogramm läuft ohne Spielfenster. Beim ersten Start legt es server-data\serverconfig.json an (Weltname, Startzahl, Anschluss, Spielerzahl, größte Sichtweite, Speicherabstand, Admins). In seiner Konsole gehen list, save, status, stop, help sowie zeit, gib und sag.
+	The server program runs without a game window. The first time you start it, it creates server-data\serverconfig.json (world name, seed, port, number of players, maximum view distance, save interval, admins). Its console accepts list, save, status, stop and help, as well as time, give and say.
+T oder Enter öffnet den Chat, „/“ gleich für einen Befehl.
+	T or Enter opens the chat, “/” opens it ready for a command.
+Befehle für alle
+	Commands for everyone
+Befehl
+	Command
+zeigt die Befehle
+	shows the commands
+wer gerade spielt
+	who is playing right now
+Datum, Uhrzeit und Jahreszeit
+	date, time and season
+Temperatur, wo du stehst
+	temperature where you are standing
+welche Regeln dieser Welt anders sind als gewöhnlich
+	which rules in this world differ from the usual ones
+/regel <Name>
+	/rule <name>
+was bei dieser Regel gilt und was zur Wahl steht
+	the current setting for that rule and what you can choose
+wie viele Leben jeder noch hat, wenn sie begrenzt sind
+	how many lives everyone has left, if they are limited
+ob es in dieser Welt eine Karte gibt und wie sie aussieht
+	whether this world has a map and what it looks like
+ob Feuer in dieser Welt übergreift
+	whether fire spreads in this world
+alle Rezepte des Rasters im Chat (im Inventar ist es übersichtlicher)
+	all crafting grid recipes in the chat (the inventory shows them more clearly)
+Befehle für Admins
+	Commands for admins
+In deiner eigenen Welt bist du Admin, Gäste nicht. Beim eigenen Server stehen die Admins in serverconfig.json.
+	In your own world you are the admin, guests are not. On your own server, the admins are listed in serverconfig.json.
+/zeit <0–23 oder tag, mittag, abend, nacht>
+	/time <0–23 or day, noon, evening, night>
+Uhrzeit stellen
+	set the time
+/monat <1–12>
+	/month <1–12>
+Monat stellen
+	set the month
+/wetter klar, regen, gewitter, schnee oder natur
+	/weather clear, rain, storm, snow or auto
+Wetter festlegen oder wieder freigeben
+	fix the weather or let it run freely again
+/gib <Ding> [Anzahl] [Spieler]
+	/give <item> [amount] [player]
+Gegenstände geben
+	give items
+/heilen [Spieler]
+	/heal [player]
+voll heilen
+	heal fully
+/satt [Wert] [Spieler]
+	/feed [value] [player]
+Sättigung setzen
+	set satiety
+/schaden <Menge> [Spieler]
+	/damage <amount> [player]
+Schaden zufügen
+	deal damage
+/tp <x> <y> <z> [Spieler]
+	/tp <x> <y> <z> [player]
+an eine Stelle versetzen
+	move someone to a place
+/tier <Art> [Anzahl]
+	/spawn <kind> [amount]
+Tiere oder Monster erscheinen lassen
+	make animals or monsters appear
+/regel <Name> <Stufe>
+	/rule <name> <setting>
+eine Regel der Welt ändern, etwa /regel hunger 0,5
+	change a world rule, such as /rule hunger 0.5
+/leben <Zahl> [Spieler]
+	/lives <number> [player]
+jemandem so viele Leben geben; wer keines mehr hatte, kann wieder aufstehen
+	give someone that many lives; anyone who had none left can get up again
+/karte an oder aus
+	/map on or off
+Karte für alle erlauben oder verbieten
+	allow or forbid the map for everyone
+/karte farbig oder pergament
+	/map color or parchment
+Aussehen der Karte für alle
+	look of the map for everyone
+/feuer an oder aus
+	/fire on or off
+Feuer greift auf Brennbares über oder nicht; aus löscht auch, was gerade brennt
+	whether fire spreads to anything flammable; off also puts out whatever is burning
+/sag <Text>
+	/say <text>
+Durchsage an alle
+	announcement to everyone

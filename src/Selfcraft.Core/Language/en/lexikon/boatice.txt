@@ -1,0 +1,14 @@
+Eis brechen
+	Breaking ice
+# {0} breaker.Name
+Das {0} bricht Eis, solange es genug Dampf hat. Halte darauf zu: Der Bug schiebt sich hinauf, es knackt, dann gibt die Decke nach.
+	The {0} breaks ice as long as it has enough steam. Head straight for it: the bow rides up, there is a crack, then the ice gives way.
+# {0} IceFloes.BreakingPace:0, {1} breaker.Speed:0.#
+Dabei schaffst du etwa {0} statt {1} Blöcke je Sekunde. Aus dem Stand kommst du nur mühsam los, rückwärts fast gar nicht.
+	You make about {0} blocks per second this way instead of {1}. From a standstill it is hard to get going, and in reverse you barely move at all.
+Hinter dir bleibt eine Rinne voller Eisschollen. Durch sie kommt jedes Boot, kleine etwas langsamer.
+	You leave a channel full of ice floes behind you. Any boat can get through it, small ones a little more slowly.
+Bei Frost wachsen die Schollen über Nacht zusammen, nach der zweiten Nacht ist die Decke wieder zu. Bei Tauwetter werden sie zu Wasser.
+	In freezing weather the floes grow together overnight, and after the second night the ice is closed again. In a thaw they turn to water.
+Am Ufer liegt das Eis auf dem Grund, da kommst du nicht durch. Auch was jemand auf das Eis gestellt hat, hält dich auf, selbst eine Fackel. Schnee stört nicht.
+	Near the shore the ice rests on the bottom, and you cannot get through there. Anything someone has placed on the ice stops you too, even a torch. Snow does not matter.

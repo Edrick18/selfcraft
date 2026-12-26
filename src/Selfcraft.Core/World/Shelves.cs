@@ -145,8 +145,8 @@ public static class Shelves
     /// <summary>Höhe des Stoffs in der Vitrine, vorn und auf der Stufe dahinter (Pixel).</summary>
     public const float ClothFront = 7.8f, ClothBack = 9.2f;
 
-    /// <summary>Schrank: mehr Fächer als die Truhe (<see cref="ContainerRules.ChestSlots"/>).</summary>
-    public const int CupboardSlots = 36;
+    /// <summary>Schrank: so viele Fächer wie die Truhe, denn er steht wie sie auf einem Block.</summary>
+    public const int CupboardSlots = ContainerRules.ChestSlots;
 
     /// <summary>So viele Plätze hat ein Behälter dieser Gruppe, in den man mit dem Rechtsklick stellt; 0 bei allen anderen.</summary>
     public static int PlacesOf(ContainerKind kind) => kind switch
@@ -224,7 +224,7 @@ public static class Shelves
 
     /// <summary>So viele Stück stehen auf einem Platz: Blöcke, Geschirr und Einzelstücke für sich, Kleines als Stapel.</summary>
     public static int PerPlace(ContainerKind kind, ushort item) =>
-        kind != ContainerKind.Shelf || BlockRegistry.Exists(item) || ItemRegistry.MaxStack(item) == 1 || IsWare(item) ? 1 : SmallGoods;
+        kind != ContainerKind.Shelf || BlockRegistry.Exists(item) || ItemRegistry.MaxStack(item) == 1 || IsWare(item) || GrowBags.Is(item) ? 1 : SmallGoods;
 
     /// <summary>Geschirr, voll oder leer: Töpfe, Schalen, Becher und Eimer.</summary>
     private static bool IsWare(ushort item) =>

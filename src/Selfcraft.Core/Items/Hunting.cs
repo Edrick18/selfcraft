@@ -65,12 +65,12 @@ public enum BowKind : byte
 public static class Hunting
 {
     /// <summary>
-    /// Ein Geschoss: Tempo und Fall in Blöcken je Sekunde (je Sekunde²), Schaden bei voller Spannung, beim Speer die Zeiten zum
-    /// Ausholen, und wie oft es an einem Tier bzw. an einem Block zerbricht (0..1). <paramref name="Penetration"/>: dieser Anteil der
-    /// Rüstung des Ziels wird übergangen (0 bis 1).
+    /// Ein Geschoss: Tempo und Fall in Blöcken je Sekunde (je Sekunde²), Schaden, beim Speer die Zeiten zum Ausholen, und wie oft es an einem
+    /// Tier bzw. an einem Block zerbricht (0..1). Bei Pfeil und Bolzen ist <paramref name="Damage"/> der Zuschlag zum Schaden von Bogen und
+    /// Armbrust (<see cref="AddsToBow"/>), bei einem Stein auch einmal ein Abzug. <paramref name="Level"/>: Schadensstufe gegen Rüstung.
     /// </summary>
     public sealed record ShotInfo(double Speed, double Gravity, float Damage, double MinDraw, double FullDraw, double BreakOnCreature, double BreakOnBlock,
-        float Penetration = 0)
+        int Level = 0)
     {
         /// <summary>Länge der Leine in Blöcken: Das Geschoss hängt daran und kommt zurück (0 = keine Leine).</summary>
         public double Line { get; init; }
@@ -88,12 +88,16 @@ public static class Hunting
 
     /// <summary>
     /// Ein Bogen oder eine Armbrust. <paramref name="Draw"/>: beim Bogen Sekunden bis ganz gespannt, bei der Armbrust die Ladezeit.
-    /// <paramref name="Speed"/> und <paramref name="Power"/> vervielfachen Tempo und Schaden des Geschosses.
+    /// <paramref name="Speed"/> vervielfacht das Tempo des Geschosses. <paramref name="Power"/> ist der Schaden der Waffe, zu dem Pfeil oder Bolzen
+    /// seinen Zuschlag gibt; bei Schusswaffen vervielfacht es den Schaden der Kugel, bei Harpune und Betäubungsgewehr ist es 0.
     /// <paramref name="Magazine"/>: so viele Bolzen hält eine Armbrust (0 = Bogen).
     /// </summary>
     public sealed record Launcher(ushort Item, BowKind Kind, Epoch Epoch, double Draw, double Speed, float Power, int Durability,
         int Magazine = 0, double Cooldown = 0.5, int ShotCharge = 0)
     {
+        /// <summary>So genau schießt sie: verkleinert den Rest, der auch in Ruhe daneben geht (<see cref="Aiming.Best"/>).</summary>
+        public double Accuracy { get; init; }
+
         /// <summary>Eine Schusswaffe mit ihren eigenen Werten, null bei Bogen, Armbrust und den Geräten.</summary>
         public Gun? Gun { get; init; }
 
@@ -110,29 +114,34 @@ public static class Hunting
         public double MinDraw => Crossbow ? Draw : Draw * BowMinShare;
     }
 
-    /// <summary>Ein Bogen schießt ab diesem Anteil der Spannzeit.</summary>
-    public const double BowMinShare = 0.35;
+    /// <summary>Ein Bogen schießt ab diesem Anteil der Spannzeit (Vintage Story: 0,65 s).</summary>
+    public const double BowMinShare = 0.65;
 
-    public const double SpearMinDraw = 0.25, SpearFullDraw = 0.7, JavelinMinDraw = 0.2, JavelinFullDraw = 0.5;
+    /// <summary>Ein Speer fliegt ab 0,35 s Ausholen wie in Vintage Story; der leichte Wurfspieß im selben Verhältnis früher.</summary>
+    public const double SpearMinDraw = 0.35, SpearFullDraw = 0.7, JavelinMinDraw = 0.28, JavelinFullDraw = 0.5;
 
-    /// <summary>Die Haltbarkeit folgt Vintage Story (einfacher Bogen 240, Langbogen 750), alles andere im selben Verhältnis dazwischen und darüber.</summary>
+    /// <summary>
+    /// Die Haltbarkeit folgt Vintage Story (einfacher Bogen 240, Langbogen 750), alles andere im selben Verhältnis dazwischen und darüber. Der
+    /// Schaden auch: Der einfache Bogen ist der grobe dort (3), der Flachbogen der einfache (3,25), der Knochenbogen der lange (3,75), der
+    /// Kompositbogen heißt gleich (4). Die späteren gibt es dort nicht, sie steigen weiter (von Claude gesetzt).
+    /// </summary>
     public static readonly IReadOnlyList<Launcher> Launchers =
     [
-        new(ItemIds.SimpleBow, BowKind.Simple, Epoch.Stone, 1.0, 1.00, 1.00f, 240),
-        new(ItemIds.FlatBow, BowKind.Flat, Epoch.Stone, 1.2, 1.10, 1.20f, 290),
-        new(ItemIds.CopperBow, BowKind.Copper, Epoch.Copper, 1.0, 1.18, 1.25f, 400),
-        new(ItemIds.BoneBow, BowKind.Bone, Epoch.Copper, 1.3, 1.22, 1.45f, 470),
-        new(ItemIds.CompositeBow, BowKind.Composite, Epoch.Bronze, 1.1, 1.35, 1.55f, 630),
-        new(ItemIds.RiderBow, BowKind.Rider, Epoch.Bronze, 0.65, 1.18, 1.25f, 580),
-        new(ItemIds.LongBow, BowKind.Long, Epoch.Iron, 1.5, 1.45, 2.00f, 750),
-        new(ItemIds.Crossbow, BowKind.Crossbow, Epoch.Iron, 2.2, 1.60, 2.00f, 680, Magazine: 1),
-        new(ItemIds.WinchCrossbow, BowKind.Winch, Epoch.Mechanics, 4.0, 2.00, 3.00f, 940, Magazine: 1),
-        new(ItemIds.RepeatingCrossbow, BowKind.Repeating, Epoch.Mechanics, 3.0, 1.25, 1.25f, 860, Magazine: 5, Cooldown: 0.6),
-        new(ItemIds.CompoundBow, BowKind.Compound, Epoch.Industry, 0.6, 1.90, 2.20f, 1600),
-        new(ItemIds.SteelCrossbow, BowKind.SteelCrossbow, Epoch.Industry, 2.5, 2.20, 2.80f, 1800, Magazine: 1),
+        new(ItemIds.SimpleBow, BowKind.Simple, Epoch.Stone, 1.0, 1.00, 3, 240) { Accuracy = -0.05 },
+        new(ItemIds.FlatBow, BowKind.Flat, Epoch.Stone, 1.2, 1.10, 3.25f, 290),
+        new(ItemIds.CopperBow, BowKind.Copper, Epoch.Copper, 1.0, 1.18, 3.5f, 400) { Accuracy = 0.05 },
+        new(ItemIds.BoneBow, BowKind.Bone, Epoch.Copper, 1.3, 1.22, 3.75f, 470) { Accuracy = 0.2 },
+        new(ItemIds.CompositeBow, BowKind.Composite, Epoch.Bronze, 1.1, 1.35, 4, 630) { Accuracy = 0.3 },
+        new(ItemIds.RiderBow, BowKind.Rider, Epoch.Bronze, 0.65, 1.18, 3.5f, 580),
+        new(ItemIds.LongBow, BowKind.Long, Epoch.Iron, 1.5, 1.45, 5, 750) { Accuracy = 0.3 },
+        new(ItemIds.Crossbow, BowKind.Crossbow, Epoch.Iron, 2.2, 1.60, 5, 680, Magazine: 1) { Accuracy = 0.4 },
+        new(ItemIds.WinchCrossbow, BowKind.Winch, Epoch.Mechanics, 4.0, 2.00, 8.5f, 940, Magazine: 1) { Accuracy = 0.5 },
+        new(ItemIds.RepeatingCrossbow, BowKind.Repeating, Epoch.Mechanics, 3.0, 1.25, 3, 860, Magazine: 5, Cooldown: 0.6) { Accuracy = 0.2 },
+        new(ItemIds.CompoundBow, BowKind.Compound, Epoch.Industry, 0.6, 1.90, 6.5f, 1600) { Accuracy = 0.5 },
+        new(ItemIds.SteelCrossbow, BowKind.SteelCrossbow, Epoch.Industry, 2.5, 2.20, 8.5f, 1800, Magazine: 1) { Accuracy = 0.5 },
         // Strom und Moderne (Outfit): Die Harpune hängt an einer Leine, der Betäubungspfeil schläfert ein. Beide haben einen Akku
-        new(ItemIds.AirHarpoon, BowKind.AirHarpoon, Epoch.Electric, 1.6, 1.00, 1.00f, Outfit.HarpoonCharge, Magazine: 1, Cooldown: 0.8, ShotCharge: Outfit.HarpoonShotCharge),
-        new(ItemIds.DartRifle, BowKind.DartRifle, Epoch.Modern, 1.8, 1.00, 1.00f, Outfit.DartCharge, Magazine: 3, Cooldown: 0.8, ShotCharge: Outfit.DartShotCharge),
+        new(ItemIds.AirHarpoon, BowKind.AirHarpoon, Epoch.Electric, 1.6, 1.00, 0, Outfit.HarpoonCharge, Magazine: 1, Cooldown: 0.8, ShotCharge: Outfit.HarpoonShotCharge),
+        new(ItemIds.DartRifle, BowKind.DartRifle, Epoch.Modern, 1.8, 1.00, 0, Outfit.DartCharge, Magazine: 3, Cooldown: 0.8, ShotCharge: Outfit.DartShotCharge),
         // Schusswaffen: alles Weitere steht in ihrer eigenen Tabelle (GunItems.All); mit ihren Teilen und ihrer Munition rechnet nur GunStats
         .. GunItems.All.Select(g => new Launcher(g.Item, g.Kind, g.Epoch, g.LoadSeconds, g.Speed, g.Power, g.Durability, g.Rounds, g.Cooldown) { Gun = g }),
     ];
@@ -153,51 +162,50 @@ public static class Hunting
 
     public sealed record Projectile(ushort Item, AmmoKind Kind, Epoch Epoch, Metal? Metal, ShotInfo Shot);
 
-    // Durchdringung je Art des Geschosses; bei einer Metallspitze kommt der Zuschlag des Metalls dazu (ToolMaterial.Pierce). Der
-    // Eisenpfeil hat einen vierkantigen Dorn (Models.Bows) und geht damit durch Rüstung wie die Bolzen.
-    private const float FlintArrowPierce = 0.15f, StoneArrowPierce = 0.1f, ArrowPierce = 0.2f, BodkinPierce = 0.45f, BroadheadPierce = 0.05f,
-        BoltPierce = 0.45f, JavelinPierce = 0.3f, SpearPierce = 0.35f, HarpoonPierce = 0.6f, DartPierce = 0.9f;
+    // Schadensstufe je Art des Geschosses, bei einer Metallspitze als Zuschlag zur Stufe des Metalls. Der Eisenpfeil hat einen vierkantigen
+    // Dorn (Models.Bows) und geht damit durch Rüstung wie die Bolzen; eine Breitspitze bleibt eine Stufe unter ihrem Metall.
+    private const int StoneArrowLevel = 0, FlintArrowLevel = 1, StoneSpearLevel = 1, MetalArrow = 0, BodkinArrow = 2, Broadheads = -1, Bolts = 2, Spears = 1, Javelins = 0,
+        HarpoonLevel = 10, DartLevel = 12;
 
-    private static float Pierced(float shape, Metal? metal) =>
-        metal is { } m ? System.Math.Min(0.9f, shape + ToolMaterials.Get(m).Pierce) : shape;
+    private static int LevelOf(int shape, Metal? metal) => metal is { } m ? ToolMaterials.Get(m).Tier + shape : shape;
 
-    private static Projectile Arrow(ushort item, Epoch epoch, Metal? metal, float damage, float pierce, double breakCreature, double breakBlock) =>
-        new(item, AmmoKind.Arrow, epoch, metal, new(34, 14, damage, 0, 0, breakCreature, breakBlock, Pierced(pierce, metal)));
+    private static Projectile Arrow(ushort item, Epoch epoch, Metal? metal, float damage, int level, double breakCreature, double breakBlock) =>
+        new(item, AmmoKind.Arrow, epoch, metal, new(34, 14, damage, 0, 0, breakCreature, breakBlock, LevelOf(level, metal)));
 
     // Jagdpfeil: breite Spitze mit Widerhaken, schlägt härter, fliegt etwas kürzer und bricht leichter
     private static Projectile Broad(ushort item, Epoch epoch, Metal metal, float damage, double breakCreature, double breakBlock) =>
-        new(item, AmmoKind.Broadhead, epoch, metal, new(30, 14, damage, 0, 0, breakCreature, breakBlock, Pierced(BroadheadPierce, metal)));
+        new(item, AmmoKind.Broadhead, epoch, metal, new(30, 14, damage, 0, 0, breakCreature, breakBlock, LevelOf(Broadheads, metal)));
 
     private static Projectile Bolt(ushort item, Epoch epoch, Metal metal, float damage, double breakCreature, double breakBlock) =>
-        new(item, AmmoKind.Bolt, epoch, metal, new(36, 14, damage, 0, 0, breakCreature, breakBlock, Pierced(BoltPierce, metal)));
+        new(item, AmmoKind.Bolt, epoch, metal, new(36, 14, damage, 0, 0, breakCreature, breakBlock, LevelOf(Bolts, metal)));
 
     // Speere nutzen sich ab statt zu brechen
     private static Projectile Spear(ushort item, Epoch epoch, Metal? metal, float damage) =>
-        new(item, AmmoKind.Spear, epoch, metal, new(24, 20, damage, SpearMinDraw, SpearFullDraw, 0, 0, Pierced(SpearPierce, metal)));
+        new(item, AmmoKind.Spear, epoch, metal, new(24, 20, damage, SpearMinDraw, SpearFullDraw, 0, 0, metal is null ? StoneSpearLevel : LevelOf(Spears, metal)));
 
     private static Projectile Javelin(ushort item, Epoch epoch, Metal metal, float damage) =>
-        new(item, AmmoKind.Javelin, epoch, metal, new(31, 18, damage, JavelinMinDraw, JavelinFullDraw, 0, 0, Pierced(JavelinPierce, metal)));
+        new(item, AmmoKind.Javelin, epoch, metal, new(31, 18, damage, JavelinMinDraw, JavelinFullDraw, 0, 0, LevelOf(Javelins, metal)));
 
     public static readonly IReadOnlyList<Projectile> Projectiles =
     [
         // Steinzeit: Werte aus der Werkstofftabelle
         .. StoneAgeMaterials.Knapped.Select(m => Arrow(StoneAgeMaterials.Id(m.Stuff, StoneAgePart.Arrow), Epoch.Stone, null, m.ArrowShot,
-            m.Stuff == StoneAgeStuff.Flint ? FlintArrowPierce : StoneArrowPierce, m.ArrowBreak.Creature, m.ArrowBreak.Block)),
+            m.Stuff == StoneAgeStuff.Flint ? FlintArrowLevel : StoneArrowLevel, m.ArrowBreak.Creature, m.ArrowBreak.Block)),
         // Geschosse aus Werkzeugmaterial: Werte aus der Materialtabelle
-        .. Made(MaterialPart.Arrow, (id, m) => Arrow(id, m.Epoch, m.Metal, m.ArrowShot, m.Metal == Metal.Iron ? BodkinPierce : ArrowPierce,
+        .. Made(MaterialPart.Arrow, (id, m) => Arrow(id, m.Epoch, m.Metal, m.ArrowShot, m.Metal == Metal.Iron ? BodkinArrow : MetalArrow,
             m.ArrowBreak.Creature, m.ArrowBreak.Block)),
         // Der Dorn des Dornspuckers fliegt ohne Schaft und Feder: ein Pfeil, den man findet statt baut. Er bricht leicht
-        Arrow(ItemIds.Thorn, Epoch.Stone, null, MonsterItems.ThornDamage, MonsterItems.ThornPierce, 0.6, 0.25),
+        Arrow(ItemIds.Thorn, Epoch.Stone, null, MonsterItems.ThornDamage, MonsterItems.ThornLevel, 0.6, 0.25),
         .. Made(MaterialPart.Broadhead, (id, m) => Broad(id, m.Epoch, m.Metal, m.BroadheadShot, m.BroadheadBreak.Creature, m.BroadheadBreak.Block)),
         .. Made(MaterialPart.Bolt, (id, m) => Bolt(id, m.Epoch, m.Metal, m.BoltShot, m.ArrowBreak.Creature, m.ArrowBreak.Block)),
         .. StoneAgeMaterials.Knapped.Select(m => Spear(StoneAgeMaterials.Id(m.Stuff, StoneAgePart.Spear), Epoch.Stone, null, m.SpearShot)),
         .. Made(MaterialPart.Spear, (id, m) => Spear(id, m.Epoch, m.Metal, m.SpearShot)),
         .. Made(MaterialPart.Javelin, (id, m) => Javelin(id, m.Epoch, m.Metal, m.JavelinShot)),
-        new(ItemIds.Harpoon, AmmoKind.Harpoon, Epoch.Electric, Metal.Steel, new(42, 9, Outfit.HarpoonDamage, 0, 0, 0, 0, HarpoonPierce) { Line = Outfit.LineLength }),
-        new(ItemIds.SleepDart, AmmoKind.Dart, Epoch.Modern, null, new(52, 7, Outfit.DartDamage, 0, 0, 1, 1, DartPierce) { Sleep = Outfit.SleepSeconds }),
+        new(ItemIds.Harpoon, AmmoKind.Harpoon, Epoch.Electric, Metal.Steel, new(42, 9, Outfit.HarpoonDamage, 0, 0, 0, 0, HarpoonLevel) { Line = Outfit.LineLength }),
+        new(ItemIds.SleepDart, AmmoKind.Dart, Epoch.Modern, null, new(52, 7, Outfit.DartDamage, 0, 0, 1, 1, DartLevel) { Sleep = Outfit.SleepSeconds }),
         // Kugeln fliegen schnell und flach; Schrot streut weit, jedes Korn schlägt schwach. Die Papierpatrone steckt als Kugel im Lauf (Ammo.Holds)
         .. Calibers.All.Where(a => !a.Paper).Select(a => new Projectile(a.Item, a.Pellets > 1 ? AmmoKind.Shot : AmmoKind.Ball, a.Epoch, null,
-            new(a.Speed, a.Gravity, a.Damage, 0, 0, 1, 1, a.Pierce) { Bullet = true, Pellets = a.Pellets, Scatter = a.Scatter })),
+            new(a.Speed, a.Gravity, a.Damage, 0, 0, 1, 1, a.Level) { Bullet = true, Pellets = a.Pellets, Scatter = a.Scatter })),
     ];
 
     private static readonly Dictionary<ushort, Launcher> LauncherByItem = Launchers.ToDictionary(l => l.Item);
@@ -225,7 +233,7 @@ public static class Hunting
                     stats.LoadTime(ammo.Paper) + (stats.Rounds - 1) * gun.Cooldown + stats.Raise + gun.Ignition, true);
                 continue;
             }
-            float best = Projectiles.Where(p => p.Epoch <= l.Epoch && Fits(l, p.Item)).Max(p => Damage(p.Shot, 1, l));
+            float best = Projectiles.Where(p => p.Epoch <= l.Epoch && Fits(l, p.Item)).Max(p => Damage(p.Shot, l));
             int shots = System.Math.Max(1, l.Magazine);
             yield return new(l.Item, name, l.Epoch, best, shots, l.Draw + shots * l.Cooldown, false);
         }
@@ -266,8 +274,26 @@ public static class Hunting
         _ => launcher.Crossbow ? "Du hast keine Bolzen." : "Du hast keine Pfeile.",
     };
 
+    /// <summary>Gibt dieses Geschoss nur einen Zuschlag zum Schaden der Waffe (Pfeil und Bolzen), oder trifft es mit seinem eigenen?</summary>
+    public static bool AddsToBow(AmmoKind kind) => kind is AmmoKind.Arrow or AmmoKind.Broadhead or AmmoKind.Bolt;
+
+    /// <summary>„+1,25“, „−0,5“ oder „+0“.</summary>
+    public static string Signed(float bonus) => (bonus < 0 ? "−" : "+") + $"{System.Math.Abs(bonus):0.##}";
+
     /// <summary>Wird mit gehaltener rechter Maustaste geschossen oder geworfen.</summary>
     public static bool IsRanged(ushort id) => LauncherOf(id) is not null || IsSpear(id);
+
+    /// <summary>So lange (Sekunden) muss man damit mindestens spannen, laden oder ausholen.</summary>
+    public static double MinDraw(ushort id) => LauncherOf(id)?.MinDraw ?? Of(id)?.MinDraw ?? 0;
+
+    /// <summary>
+    /// Fliegt jetzt etwas los? Bogen und Speer nach <paramref name="seconds"/> Sekunden Spannen oder Ausholen, die Armbrust geladen, was einen Akku hat,
+    /// mit Ladung darin; und nichts davon in der Pause nach dem letzten Schuss (<paramref name="pause"/>: So viele Sekunden dauert sie noch). Danach
+    /// entscheidet der Server, und danach ist das Fadenkreuz blass oder voll. Schusswaffen: <see cref="GunLoading.Ready"/>.
+    /// </summary>
+    public static bool Ready(ItemStack held, double seconds, double pause) => pause <= 0 && (LauncherOf(held.Id) is { Crossbow: true } bow
+        ? Loaded(held).Count > 0 && (!bow.Powered || ElectricItems.ChargeOf(held) >= bow.ShotCharge)
+        : IsRanged(held.Id) && seconds >= MinDraw(held.Id));
 
     // ---------------- Geladene Armbrust: Geschoss (Bit 0–15) und Anzahl (Bit 16–23) stehen in ItemStack.Extra, darüber die Holzart (GunWood) und die Sehne (Bowyer) ----------------
 
@@ -300,8 +326,16 @@ public static class Hunting
     public static double Speed(ShotInfo shot, double charge, Launcher? launcher = null) =>
         shot.Speed * (launcher?.Speed ?? 1) * (0.5 + 0.5 * charge);
 
-    public static float Damage(ShotInfo shot, double charge, Launcher? launcher = null) =>
-        (float)(shot.Damage * (launcher?.Power ?? 1) * (0.5 + 0.5 * charge));
+    /// <summary>
+    /// Schaden eines Treffers: Bogen und Armbrust plus der Zuschlag des Geschosses. Er hängt nicht davon ab, wie weit gespannt war; wer zu früh
+    /// loslässt, trifft schlechter (<see cref="Aiming"/>). Bei Schusswaffen vervielfacht die Waffe den Schaden der Kugel.
+    /// </summary>
+    public static float Damage(ShotInfo shot, Launcher? launcher = null) => launcher switch
+    {
+        null => shot.Damage,
+        { Gun: not null } => shot.Damage * launcher.Power,
+        _ => System.Math.Max(0, launcher.Power + shot.Damage),
+    };
 
     /// <summary>Blickrichtung aus Drehung und Neigung (wie beim Fallenlassen und im Spiel).</summary>
     public static Vec3d Direction(double yaw, double pitch) =>
@@ -338,7 +372,7 @@ public static class Hunting
         ItemDef Bow(ushort id, string key, string name)
         {
             var l = LauncherOf(id)!;
-            return new ItemDef(id, key, name, Tile(id), Tool: new(l.Crossbow ? ToolKind.Crossbow : ToolKind.Bow, 1f, l.Durability, 1));
+            return new ItemDef(id, key, name, Tile(id), Tool: new(l.Crossbow ? ToolKind.Crossbow : ToolKind.Bow, 1f, l.Durability, ItemRegistry.FistDamage));
         }
         ItemDef Plain(ushort id, string key, string name) => new(id, key, name, Tile(id));
         // Speer: auch zum Stoßen (Schaden wie ein Werkzeug), Wurfspieß: leicht, im Nahkampf schwach

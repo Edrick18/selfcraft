@@ -102,12 +102,12 @@ public static class HealingTinctures
 
     public static IEnumerable<ItemDef> Defs()
     {
-        yield return new ItemDef(ItemIds.Tincture, "tincture", "Kräutertinktur", Tile(CupTile0), Stack: 8, Heal: TinctureHeal);
-        yield return new ItemDef(ItemIds.HealingDraught, "healing_draught", "Heiltrank", Tile(CupTile0 + 1), Stack: 8, Heal: DraughtHeal);
+        yield return new ItemDef(ItemIds.Tincture, "tincture", "Kräutertinktur", Tile(CupTile0), Heal: TinctureHeal);
+        yield return new ItemDef(ItemIds.HealingDraught, "healing_draught", "Heiltrank", Tile(CupTile0 + 1), Heal: DraughtHeal);
         foreach (var b in All)
         {
             yield return new ItemDef(b.Liquid, $"{b.Key}_liquid", $"{b.Name} (Liter)", b.DropTile);
-            yield return new ItemDef(b.Bucket, $"bucket_{b.Key}", $"Eimer mit {b.Name}", b.BucketTile, Stack: 1);
+            yield return new ItemDef(b.Bucket, $"bucket_{b.Key}", $"Eimer mit {b.Name}", b.BucketTile);
         }
     }
 

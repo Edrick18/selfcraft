@@ -35,7 +35,7 @@ public sealed partial class GameServer
     private ItemStack HurtFish(ServerEntity e, Vec3d from, float damage)
     {
         if (e.Fish is not { } f || e.Removed) return default;
-        f.Health -= damage;
+        f.Health -= damage * FishDef.Soft;
         TellHurt(e);
         if (f.Mood != FishMood.Hooked) f.LuredBy = null; // vom Köder lässt er ab, vom Haken kommt er nicht los
         ScareFish(e, from);

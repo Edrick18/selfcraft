@@ -124,12 +124,13 @@ public static class FireRules
         if (Metals.IsRawMold(id) || Metals.MoldOf(id) is not null)
             return Metals.MoldOf(id) == MoldShape.Ingot || id == Metals.RawMold(MoldShape.Ingot) ? (2, 1) : (1, 1);
         if (Cooking.IsMeal(id)) return (4, 1);
+        if (SpawnItems.IsCrock(id)) return (4, 1); // Steintopf mit Pilzbrut
         return id switch
         {
-            ItemIds.RawVessel => (1, 1),
+            ItemIds.RawVessel or ItemIds.RawFlowerBowl => (1, 1),
             ItemIds.RawBowl or ItemIds.Bowl or ItemIds.RawCup or ItemIds.Cup or ItemIds.RawCookingPot or ItemIds.CookingPot or ItemIds.RawCrucible or ItemIds.Crucible
                 or ItemIds.RawWashPan or ItemIds.WashPan or ItemIds.RawOilLamp or ItemIds.OilLampEmpty or ItemIds.RawCrock or ItemIds.Crock
-                or ItemIds.RawFlowerPot or ItemIds.RawFlowerBowl => (4, 1),
+                or ItemIds.RawFlowerPot => (4, 1),
             _ => (0, 0),
         };
     }

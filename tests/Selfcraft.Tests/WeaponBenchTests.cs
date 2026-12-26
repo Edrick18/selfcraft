@@ -45,7 +45,7 @@ public static class WeaponBenchTests
         {
             Client.SelectSlot(0);
             _server.SetSlotForTest(Name, 0, stack);
-            Until(() => Client.Inventory[0] == stack && Client.Inventory.Selected == 0, "in der Hand");
+            Until(() => Assert.Placed(Client.Inventory[0], stack) && Client.Inventory.Selected == 0, "in der Hand");
         }
 
         public void Click(bool sneak = false) => Client.UseBlock(Bench, sneak);

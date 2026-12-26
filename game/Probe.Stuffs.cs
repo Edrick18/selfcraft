@@ -316,16 +316,18 @@ public partial class Probe
         server.SetBlocks([.. many.Select(p => (p, BlockIds.Air))]);
         await Seconds(0.5);
 
-        await EatOne(s, new ItemStack(StuffItems.Porcino, 1), 50);
-        if (s.Client.Stats is { Drunk: > 0.02f }) Fail("der Steinpilz steigt zu Kopf");
+        // Welche Art was tut, ist in jeder Welt anders: eine harmlose und die mit der Wirkung des Fliegenpilzes der Vorlage
+        ushort With(float harm, float high) => Mushrooms.All.First(m => server.ShroomsForTest.Effect(m) == new ShroomEffect(harm, high)).Id;
+        await EatOne(s, new ItemStack(With(0, 0), 1), 50);
+        if (s.Client.Stats is { Drunk: > 0.02f }) Fail("der harmlose Pilz steigt zu Kopf");
         float life = s.Client.Stats?.Health ?? 0;
-        await EatOne(s, new ItemStack(StuffItems.FlyAgaric, 1), 50);
+        await EatOne(s, new ItemStack(With(6.5f, 0.4f), 1), 50);
         await Seconds(5);
-        Shot("stoffe_15_fliegenpilz_wirkt");
+        Shot("stoffe_15_giftpilz_wirkt");
         await Seconds(7);
         float left = s.Client.Stats?.Health ?? 0;
-        Note($"Fliegenpilz: Leben {life:0.0} → {left:0.0}, Rausch {s.Client.Stats?.Drunk:0.00}");
-        if (life - left is < 5 or > 7.5f || s.Client.Stats is not { Drunk: > 0.2f }) Fail("der Fliegenpilz wirkt nicht wie beschrieben");
+        Note($"Giftpilz: Leben {life:0.0} → {left:0.0}, Rausch {s.Client.Stats?.Drunk:0.00}");
+        if (life - left is < 5 or > 7.5f || s.Client.Stats is not { Drunk: > 0.2f }) Fail("der Giftpilz wirkt nicht wie beschrieben");
         s.Client.SendChat("/heilen");
         await Seconds(0.4);
     }

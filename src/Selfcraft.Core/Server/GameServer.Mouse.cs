@@ -220,7 +220,7 @@ public sealed partial class GameServer
     {
         var there = StackAt(s, area, slot);
         if (there.IsEmpty || Barrels.IsLiquid(there.Id)) return;
-        if (area == SlotArea.Inventory) Toss(s, s.Inventory.Take(slot, all ? ItemStack.MaxStack : 1));
+        if (area == SlotArea.Inventory) Toss(s, s.Inventory.Take(slot, all ? int.MaxValue : 1));
         else Toss(s, all || there.Count == 1 ? ClickWith(s, ItemStack.Empty, area, slot, right: false, out _) : TakeOneAt(s, area, slot));
     }
 }

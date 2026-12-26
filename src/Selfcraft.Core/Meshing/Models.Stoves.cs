@@ -22,17 +22,20 @@ public static partial class Models
 
     // ---------------- Plätze ----------------
 
-    /// <summary>Ein Platz für einen Topf oder eine Pfanne: Mitte, Auflagefläche (Pixel) und Größe.</summary>
+    /// <summary>
+    /// Ein Platz für einen Topf oder eine Pfanne: Mitte, Auflagefläche (Pixel) und Größe. Auf der Lehmfeuerstelle steht der Topf in voller Größe; wo zwei Ringe nebeneinander
+    /// und Borde dahinter liegen, ist er etwas kleiner.
+    /// </summary>
     private readonly record struct StoveSpot(float X, float Y, float Z, float Scale);
 
     /// <summary>Die zwei Kochringe der großen Herde (Gemauerter Herd, Bratenwender, Dampfherd).</summary>
-    private static readonly StoveSpot[] RangePots = [new(4.2f, 10.7f, 8.5f, 0.75f), new(11.8f, 10.7f, 8.5f, 0.75f)];
+    private static readonly StoveSpot[] RangePots = [new(4.2f, 10.7f, 8.8f, 0.75f), new(11.8f, 10.7f, 8.8f, 0.75f)];
 
     /// <summary>In der Reihenfolge von <see cref="Stoves.Kinds"/>.</summary>
     private static readonly StoveSpot[][] StovePots =
     [
-        [new(8, 9.1f, 8, 0.85f)],
-        [new(4.2f, 9.8f, 8, 0.75f), new(11.8f, 9.8f, 8, 0.75f)],
+        [new(8, 9, 8.42f, 1)], // eine Spur in den Ring gesunken, damit der Tiegel noch unter die Decke des Blocks passt
+        [new(4.2f, 9.8f, 8, 0.85f), new(11.8f, 9.8f, 8, 0.85f)],
         RangePots,
         RangePots,
         RangePots,
@@ -718,7 +721,7 @@ public static partial class Models
             if (at >= items.Count || items[at].IsEmpty) continue;
             ushort id = items[at].Id;
             var spot = spots[pot];
-            if (Cooking.IsFireVessel(id)) Place(parts, Piece(id), spot.X, spot.Y, spot.Z, spot.Scale);
+            if (Cooking.IsFireVessel(id)) Place(parts, spot.Scale == 1 ? Piece(id).Select(QuarterTurn).ToList() : Piece(id), spot.X, spot.Y, spot.Z, spot.Scale); // die Ösen neben die Rückwand, nicht hinein
             else if (Hardening.HoldsHeat(id)) Place(parts, LyingTool(id, Hardening.Look(items[at])), spot.X, spot.Y + 0.6f, spot.Z, 0.42f); // zum Anlassen
             else PanRoast(parts, id, spot);
         }

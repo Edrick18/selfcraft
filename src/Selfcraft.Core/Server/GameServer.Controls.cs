@@ -42,7 +42,9 @@ public sealed partial class GameServer
         /// <summary>Hatte der Kopf beim letzten Mal Strom? Nur dann nimmt er Wasser.</summary>
         public bool Powered;
         public long RestUntil, LookAt;
-        public List<BlockPos> Fields = [];
+        public List<BlockPos> Fields = [], Farms = [], Racks = []; // Pilzzucht: angelegte Stellen und Regale
+        /// <summary>So lange lief er, seit er zuletzt die Regale genässt hat.</summary>
+        public double RackSeconds;
     }
 
     private readonly Dictionary<BlockPos, ControlState> _controls = new();
@@ -153,7 +155,7 @@ public sealed partial class GameServer
     }
 
     /// <summary>
-    /// Beim Umschalten wirkt der Kasten wie ein Hebel auf Türen, Falltüren, Gatter und Hubtore um ihn und rückt Kupplungen ein (an) oder aus.
+    /// Beim Umschalten wirkt der Kasten wie ein Hebel auf Türen, Falltüren, Zauntore und Hubtore um ihn und rückt Kupplungen ein (an) oder aus.
     /// Danach lässt er sie in Ruhe, bis er wieder umschaltet. Steht jemand im Weg, versucht er es beim nächsten Blick noch einmal.
     /// </summary>
     private void PullAround(BlockPos p, BlockContainer c, bool on)
@@ -355,6 +357,13 @@ public sealed partial class GameServer
         {
             run.LookAt = _workTick + SprinklerLookTicks;
             run.Fields = Controls.Watered(_world, p);
+            (run.Farms, run.Racks) = RainsOn(p); // GameServer.ShroomFarm.Bags.cs
+        }
+        SprinkleFarms(run.Farms, dt);
+        if ((run.RackSeconds += dt) >= 5)
+        {
+            SprinkleRacks(run.Racks, run.RackSeconds);
+            run.RackSeconds = 0;
         }
         foreach (var field in run.Fields)
         {

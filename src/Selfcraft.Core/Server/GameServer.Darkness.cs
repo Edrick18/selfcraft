@@ -498,7 +498,7 @@ public sealed partial class GameServer
     public void HitFromAfarForTest(string player, int entityId, float damage) => RunOnTick(() =>
     {
         if (_players.Values.FirstOrDefault(s => s.Name == player) is { } s && _entities.Get(entityId) is { Def: { } def, Brain: { } b } e)
-            HurtCreature(e, def, b, s, damage, 1, Items.DamageType.Pierce, e.Body.Position - s.Position);
+            HurtCreature(e, def, b, s, damage, e.Body.Position - s.Position, bullet: true);
     });
 
     /// <summary>Für Tests: als hätte das Monster schon so viele Sekunden gelauert.</summary>

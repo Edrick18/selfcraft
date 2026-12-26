@@ -1,0 +1,48 @@
+Was du pflückst, ist nur die Frucht. Der eigentliche Pilz ist das Myzel, ein feines Geflecht in der Erde oder im Holz, und das lebt weiter.
+	What you pick is only the fruit. The mushroom itself is the mycelium, a fine web in the soil or in the wood, and that lives on.
+Wiederkommen lohnt sich
+	Coming back pays off
+# {0} Mycelium.GroundReach
+Merk dir gute Stellen. Pflücken schadet dem Myzel nicht: Nach zehn bis zwanzig Tagen Ruhe stehen dort neue Pilze derselben Art, im Umkreis von {0} Blöcken um das Myzel.
+	Remember good spots. Picking does not harm the mycelium: after ten to twenty days of rest, new mushrooms of the same kind stand there, within {0} blocks of the mycelium.
+# {0} Mycelium.WarmDay:0
+Es ruht nur an warmen Tagen aus, über {0} °C. Im Winter wächst also nichts.
+	It only rests on warm days, above {0} °C. So nothing grows in winter.
+Bei Frost vergehen die Pilze, und auch ohne Frost stehen sie höchstens zwanzig bis vierzig Tage. Das Myzel überlebt beides.
+	Mushrooms perish in frost, and even without frost they stand for twenty to forty days at most. The mycelium survives both.
+Wer den Boden umgräbt, in dem das Myzel sitzt, zerstört die Stelle für immer. Bei Baumpilzen sitzt es im Stamm: Wird der Baum gefällt, fallen die Pilze mit herunter, und neue kommen dort nicht mehr.
+	If you dig up the soil the mycelium sits in, you destroy the spot for good. With tree fungi it sits in the trunk: when the tree is felled, the mushrooms come down with it, and no new ones grow there.
+# {0} string.Join(", ", Mushrooms.All.Where(m => m.Lasts).Select(m…
+Eine Art ist hart wie Holz und vergeht nie von selbst: {0}.
+	One kind is as hard as wood and never perishes on its own: {0}.
+Sammeln und essen
+	Gathering and eating
+Pilze pflückst du mit der Hand, jeder gibt einen. Roh machen sie ein wenig satt, in Suppe und Eintopf mehr. Sie zählen als Gemüse und halten sich fast drei Wochen.
+	You pick mushrooms by hand, each one gives one. Raw they are a little filling, in soup and stew more so. They count as vegetables and keep for almost three weeks.
+Nicht jede Art gibt es überall: In einer Gegend wachsen nur manche. Weiter weg stehen andere.
+	Not every kind grows everywhere: each area has only some of them. Farther away you find others.
+In jeder Welt sind andere Pilze giftig, und auch ihre Namen sind neu verteilt. Weder Name noch Aussehen verraten etwas, da hilft nur Probieren. Der falsche tötet.
+	In every world different mushrooms are poisonous, and their names are dealt out anew as well. Neither name nor looks give anything away; the only way to find out is to try. The wrong one kills.
+Hast du einen gegessen, roh oder in einem Gericht, dann weißt du für immer, was er tut. Von da an steht es bei seinem Namen und in den Tabellen hier. Deine Mitspieler wissen es nicht, sag es ihnen.
+	Once you have eaten one, raw or in a dish, you know for good what it does. From then on it says so next to its name and in the tables here. Your fellow players do not know, so tell them.
+Kochen hilft nicht, im Eintopf verteilt sich das Gift nur auf die Bissen.
+	Cooking does not help, in a stew the poison is only spread over the bites.
+Pilze vom Boden passen in den Blumentopf, Baumpilze nicht. Zurück in die Erde setzen kannst du keinen, aber seine Brut.
+	Mushrooms from the ground fit in the flower pot, tree fungi do not. You cannot put any of them back into the soil, but you can plant their spawn.
+Unter Bäumen
+	Under trees
+Auf der Wiese
+	In the meadow
+Jahresmittel
+	Yearly average
+Laub
+	Leaves
+Tropen
+	Tropics
+alle
+	all
+# {0} e.Harm:0.#
+giftig, −{0} Leben
+	poisonous, −{0} health
+essbar
+	edible

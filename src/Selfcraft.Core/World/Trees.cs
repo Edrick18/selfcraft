@@ -95,6 +95,7 @@ public static partial class Trees
         }
         for (ushort id = LaidLogs.From; id < LaidLogs.End; id++)
             if (!LaidLogs.IsCut(id)) roles[id] = 2; // auch liegend und angefangen gehört er zu keinem Baum
+        for (int k = 0; k < LaidLogs.Blocks.Length; k++) roles[BlockIds.NotchedLog0 + k] = 2; // ebenso mit Kerben für Pilzbrut
         roles[BlockIds.BranchyLeaves] = 3;
         roles[BlockIds.ResinLog] = roles[BlockIds.ResinLogPicked] = 1; // Kiefer mit Harz
         return roles;
@@ -104,6 +105,7 @@ public static partial class Trees
     public static TreeDef? DefOf(ushort id)
     {
         if (WildStuffs.IsResinLog(id)) return Def(TreeKind.Pine);
+        if (ShroomLogs.Is(id)) id = ShroomLogs.Whole(id);
         if (LaidLogs.LogOf(id) is > 0 and var laid) return DefOf(laid); // liegende und angefangene Stämme
         return id == 0 ? null : All.FirstOrDefault(d => d.Log == id || d.Placed == id || d.Leaves == id);
     }

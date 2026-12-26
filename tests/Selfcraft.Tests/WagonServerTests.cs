@@ -91,7 +91,7 @@ public static class WagonServerTests
         public void Hold(ItemStack stack, int slot = 0)
         {
             Server.SetSlotForTest("Anna", slot, stack);
-            Until(() => A.Inventory[slot] == stack, "im Feld");
+            Until(() => Assert.Placed(A.Inventory[slot], stack), "im Feld");
             A.SelectSlot(slot);
         }
 
@@ -163,7 +163,7 @@ public static class WagonServerTests
 
         g.Hold(new ItemStack(ItemIds.IronOreChunk, 7));
         g.A.UseEntity(id);
-        g.Until(() => g.A.Container is { Kind: ContainerKind.MineCart, Slots.Length: 18 }, "18 Felder offen");
+        g.Until(() => g.A.Container is { Kind: ContainerKind.MineCart, Slots.Length: ContainerRules.CartSlots }, "Ladung offen");
         g.A.ClickSlot(SlotArea.Inventory, 0, 2);
         g.Until(() => g.InWagon(id, ItemIds.IronOreChunk) == 7, "Erz hineingelegt");
         g.Until(() => g.A.Wagons[id] is { Fill: > 0, Cargo: ItemIds.IronOreChunk }, "man sieht, was darin liegt");
@@ -338,6 +338,24 @@ public static class WagonServerTests
         Assert.True(g.Info(loco).Slots is [{ Id: ItemIds.Coal, Count: 6 }], "Erz nicht");
         g.Server.HoldForTest(() => waiting = g.InBox(from, ItemIds.IronOreChunk) + g.InBox(g.At(4, 0, 1), ItemIds.IronOreChunk));
         Assert.Equal(3, waiting, "nichts ging verloren");
+    }
+
+    /// <summary>In älteren Welten liegt in einem Feld mehr, als heute hineinpasst: Beim Umladen zählt jedes Stück.</summary>
+    [Test]
+    public static void LargerStacksFromOldWorldsAreUnloadedToTheLastPiece()
+    {
+        using var g = new Game();
+        BlockPos hopper = g.At(8, 0, -1), into = g.At(8, 0, -2), chute = g.At(4, 1, 1), low = g.At(1, 2, 1), box = g.At(1, 1);
+        g.Line(0, 12, 0, (hopper, BlockIds.Hopper), (into, BlockIds.Chest), (chute, Facings.Make(BlockIds.Chute, 0)), (low, Facings.Make(BlockIds.Chute, 0)), (box, BlockIds.Chest));
+        int full = g.Put(WagonKind.Cart, 8), under = g.Put(WagonKind.Cart, 4);
+        g.Server.LoadWagonForTest(full, new ItemStack(ItemIds.Firewood, 40), new ItemStack(ItemIds.CopperIngot, 20));
+        g.Server.DropItemForTest(new Vec3d(chute.X + 0.5, chute.Y + 1.5, chute.Z + 0.6), new ItemStack(ItemIds.Firewood, 48));
+        g.Server.DropItemForTest(new Vec3d(low.X + 0.5, low.Y + 1.5, low.Z + 0.6), new ItemStack(ItemIds.CopperIngot, 40));
+        g.Until(() => g.InBox(into, ItemIds.Firewood) == 40 && g.InBox(into, ItemIds.CopperIngot) == 20, "der Trichter leert die Lore ganz", 60000);
+        g.Until(() => g.InWagon(under, ItemIds.Firewood) == 48 && g.InBox(box, ItemIds.CopperIngot) == 40, "die Rutschen auch");
+        Assert.True(g.Info(full).Slots.All(s => s.IsEmpty) && g.Server.LooseItemCount(ItemIds.Firewood) == 0 && g.Server.LooseItemCount(ItemIds.CopperIngot) == 0, "nichts bleibt übrig, nichts liegt daneben");
+        foreach (var s in g.Info(under).Slots.Concat(g.Server.ContainerSlotsForTest(into)).Concat(g.Server.ContainerSlotsForTest(box)))
+            Assert.True(s.IsEmpty || s.Count <= ItemRegistry.MaxStack(s.Id), $"{s.Count} in einem Feld");
     }
 
     [Test]

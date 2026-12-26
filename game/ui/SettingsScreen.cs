@@ -91,7 +91,7 @@ public partial class SettingsScreen : Control
         }
         _qualityBox.Visible = tab == OptionTab.Graphics;
         _scroll.ScrollVertical = 0;
-        Explain(tab == OptionTab.Graphics ? null : _rows.Keys.First(o => o.Tab == tab));
+        Explain(tab == OptionTab.Graphics ? null : _rows.Keys.First(o => o.Tab == tab && o != GameOptions.Language));
         Refresh();
     }
 
@@ -189,6 +189,8 @@ public partial class SettingsScreen : Control
         column.AddThemeConstantOverride("separation", 4);
         sheet.AddChild(column);
 
+        column.AddChild(MakeRow(GameOptions.Language)); // auf jedem Reiter
+        column.AddChild(PenLine());
         var quality = new VBoxContainer();
         quality.AddThemeConstantOverride("separation", 4);
         column.AddChild(_qualityBox = quality);
@@ -203,9 +205,9 @@ public partial class SettingsScreen : Control
         _scroll.AddChild(pages);
 
         var together = new ButtonGroup();
-        foreach (var options in GameOptions.All.GroupBy(o => o.Tab).OrderBy(g => g.Key))
+        foreach (var options in GameOptions.All.Where(o => o != GameOptions.Language).GroupBy(o => o.Tab).OrderBy(g => g.Key))
         {
-            var button = new Button { Text = OptionTabs.NameOf(options.Key), ToggleMode = true, ButtonGroup = together, CustomMinimumSize = new Vector2(136, 38) };
+            var button = Speech.Sense(new Button { Text = OptionTabs.NameOf(options.Key), ToggleMode = true, ButtonGroup = together, CustomMinimumSize = new Vector2(136, 38) }, "Klang");
             button.Pressed += () => ShowTab(options.Key);
             top.AddChild(button);
             var page = new VBoxContainer { Visible = false };
@@ -222,7 +224,7 @@ public partial class SettingsScreen : Control
 
     private SettingRow MakeRow(GameOption option)
     {
-        var row = _rows[option] = new SettingRow(option.Name, [.. option.Steps.Select(s => s.Text)], option.Nearest(option.Default), option.IsSwitch, option.IsScale);
+        var row = _rows[option] = new SettingRow(option.Name, [.. option.Steps.Select(s => s.Text)], option == GameOptions.Language ? -1 : option.Nearest(option.Default), option.IsSwitch, option.IsScale);
         row.Chosen += step => Choose(option, step);
         row.Looked += () => Explain(option);
         if (option.Tab == OptionTab.Sound) row.Released += () => Touch.Play(Sound.WoodTap); // eine Probe, wie laut es jetzt ist
@@ -313,7 +315,7 @@ public partial class SettingsScreen : Control
         foreach (var (option, row) in _rows)
             row.Show(option.Nearest(values[option]), option.Applies(values), option == GameOptions.Screen ? Math.Min(DisplayServer.GetScreenCount(), GameOptions.Screens) : null);
         _quality.Show(QualityPresets.Match(values) ?? -1, other: QualityPresets.Own);
-        int changed = _rows.Keys.Count(o => o.Tab == Tab && !values.IsDefault(o));
+        int changed = _rows.Keys.Count(o => o.Tab == Tab && o != GameOptions.Language && !values.IsDefault(o));
         _count.Text = changed switch { 0 => "Alles wie vorgegeben.", 1 => "1 Einstellung geändert.", _ => $"{changed} Einstellungen geändert." };
         _reset.Disabled = changed == 0;
         Explain(_looked);
@@ -333,7 +335,7 @@ public partial class SettingsScreen : Control
         };
         _cost.Text = $"Wirkung auf die Bildrate: {cost}";
         _cost.AddThemeColorOverride("font_color", color);
-        _normal.Text = "Vorgabe: " + (option is null ? QualityPresets.Names[QualityPresets.Default] : option.Steps[option.Nearest(option.Default)].Text);
+        _normal.Text = option == GameOptions.Language ? "" : "Vorgabe: " + (option is null ? QualityPresets.Names[QualityPresets.Default] : option.Steps[option.Nearest(option.Default)].Text);
         _note.Text = option is null ? "" : NoteOn(option);
     }
 

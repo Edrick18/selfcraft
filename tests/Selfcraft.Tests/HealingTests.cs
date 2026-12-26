@@ -122,8 +122,12 @@ public static class HealingTests
             Assert.Equal(3, a.Inventory.SelectedStack.Count, "bei vollem Leben bleibt er liegen");
             server.SetHealthForTest("Anna", 4);
             Assert.Eventually(() => a.Stats is { Health: < 4.6f }, Pump, "verletzt");
+            // Wer beim Anlegen getroffen wird oder loslässt, verliert nichts: Erst der fertige Verband meldet sich beim Server
+            server.AttackPlayerForTest("Anna", 0.5f, a.StartPosition);
+            Assert.Eventually(() => a.Stats is { Health: < 4f }, Pump, "getroffen");
+            Assert.Equal(3, a.Inventory.SelectedStack.Count, "der Treffer kostet keinen Verband");
             a.Eat();
-            Assert.Eventually(() => a.Inventory.SelectedStack.Count == 2 && a.Stats is { Health: > 6.9f, Regen: > 1.5f }, Pump, "drei sofort, zwei warten");
+            Assert.Eventually(() => a.Inventory.SelectedStack.Count == 2 && a.Stats is { Health: > 6.4f, Regen: > 1.5f }, Pump, "drei sofort, zwei warten");
             Thread.Sleep(1000); // Pause zwischen zwei Anwendungen
             a.Eat();
             Assert.Eventually(() => a.Inventory.SelectedStack.Count == 1 && a.Stats is { Regen: > 2.5f }, Pump, "zweiter Verband häuft sich");

@@ -1,0 +1,58 @@
+Dächer
+	Roofs
+Ein schräges Dach hält Regen, Schnee und Tageslicht ab und schließt einen Raum ab wie eine Wand. Darunter ist Platz zum Stehen, und man kann es von außen hinauflaufen.
+	A sloped roof keeps out rain, snow and daylight and closes off a room like a wall. There is room to stand under it, and you can walk up it from the outside.
+Zwei Bauteile, alles andere entsteht von selbst
+	Two parts, and the rest takes shape by itself
+Die Dachschräge steigt in Blickrichtung an. Setz die erste Reihe auf die Außenwand, die nächste einen Block höher und einen weiter hinten.
+	The roof slope rises in the direction you are facing. Place the first row on the outer wall, the next one a block higher and a block farther back.
+Ist das Haus eine gerade Zahl Blöcke breit, stoßen die Schrägen oben zusammen und bekommen eine Kappe. Bei ungerader Breite kommt in die Mitte der First. Er richtet sich nach dem Dach, auf dem er sitzt.
+	If the house is an even number of blocks wide, the slopes meet at the top and get a cap. With an odd width, the ridge goes in the middle. It lines up with the roof it sits on.
+Steht an der Ecke eine Schräge, die zur Seite ansteigt, wird daraus ein Grat (außen) oder eine Kehle (innen). So entstehen Walmdächer, Anbauten und Gauben.
+	If a slope at the corner rises to the side, it becomes a hip (outside) or a valley (inside). This is how you get hip roofs, extensions and dormers.
+Freie Enden schließen sich mit einem Giebel, freie Unterkanten stehen über die Wand hinaus.
+	Free ends close with a gable, and free lower edges overhang the wall.
+Alle Deckungen passen aneinander, auch die Glasdach-Schräge: So bekommt ein Dach ein Fenster.
+	All coverings fit together, including the glass roof slope, so a roof can have a window.
+Die Deckungen
+	The coverings
+Dach
+	Roof
+verdichtete Erde und Stöcke
+	Packed earth and sticks
+Trockengras und Stöcke
+	Dry grass and sticks
+Holzschindeln und Stöcke
+	Wooden shingles and sticks
+Dachziegel und Bretter
+	Roof tiles and planks
+Schieferplatten und Bretter
+	Slate tiles and planks
+Kupferblech und Bretter
+	Copper sheet and planks
+Stahlblech und Bretter
+	Steel sheet and planks
+Das Erddach kannst du dir am ersten Tag leisten (siehe Bauen mit Erde).
+	You can afford the sod roof on your first day (see Building with earth).
+# {0} RoofingItems.ThatchRidge, {1} RoofingItems.ThatchSlope
+Der First braucht dieselben Zutaten wie die Schräge, nur anders gelegt. Beim Strohdach ist er dicker: {0} statt {1} Trockengras.
+	The ridge needs the same ingredients as the slope, only arranged differently. On the thatched roof it is thicker: {0} dry grass instead of {1}.
+Deckstoffe
+	Roofing materials
+# {0} RoofingItems.ShinglesPerLog
+Holzschindeln: einen Stamm mit dem Beil spalten, das Beil liegt im Raster rechts neben dem Stamm. Ein Stamm gibt {0}.
+	Wooden shingles: Split a log with the axe. In the crafting grid, the axe goes to the right of the log. One log gives {0}.
+# {0} RoofingItems.TilesFormed, {1} RoofingItems.TilesPerPit
+Dachziegel: aus Ton formen, {0} auf einmal, dann in der Brenngrube brennen. In eine Grube passen {1}.
+	Roof tiles: Shape them from clay, {0} at a time, then fire them in the pit kiln. One pit holds {1}.
+# {0} RoofingItems.PlatesPerSlate
+Schieferplatten: einen Block Schiefer mit dem Meißel spalten. Ein Block gibt {0}.
+	Slate tiles: Split a block of slate with the chisel. One block gives {0}.
+Kupferblech und Stahlblech schmiedest du am Amboss oder im Hammerwerk.
+	Copper sheet and steel sheet are forged on the anvil or in the trip hammer.
+Wetter und Feuer
+	Weather and fire
+Im Winter bleibt Schnee auf dem Dach liegen und taut, wenn es wärmer wird.
+	In winter, snow stays on the roof and melts when it gets warmer.
+Stroh und Schindeln fangen Feuer. Halte Brenngruben und Meiler fern oder decke mit Erde, Ziegeln, Schiefer oder Blech.
+	Straw and shingles catch fire. Keep pit kilns and charcoal mounds away, or cover the roof with earth, tiles, slate or sheet metal.

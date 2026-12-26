@@ -17,7 +17,7 @@ public static partial class Models
     public static IReadOnlyList<ushort> FoodFormIds { get; } =
     [
         ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.Egg, ItemIds.FertileEgg, ItemIds.CookedEgg, ItemIds.Tallow,
-        ItemIds.Berries, ItemIds.Grapes, ItemIds.Carrot, ItemIds.Parsnip, ItemIds.Onion, ItemIds.Turnip, ItemIds.Cabbage, ItemIds.Fennel, ItemIds.Licorice,
+        .. BerryItems.Berries, ItemIds.Grapes, ItemIds.Carrot, ItemIds.Parsnip, ItemIds.Onion, ItemIds.Turnip, ItemIds.Cabbage, ItemIds.Fennel, ItemIds.Licorice,
         ItemIds.Soybean, ItemIds.Peanut, ItemIds.CassavaRaw, ItemIds.CassavaSoaked, ItemIds.Cassava,
         ItemIds.Pineapple, ItemIds.PineappleSlice, ItemIds.PineappleSeeds, ItemIds.Pumpkin, ItemIds.PumpkinSlice,
         ItemIds.Wheat, ItemIds.RoastedGrain, ItemIds.Rye, ItemIds.Amaranth, ItemIds.Rice, ItemIds.Sunflower, ItemIds.FlaxGrain, ItemIds.SoakedGrain, ItemIds.Malt,
@@ -38,7 +38,7 @@ public static partial class Models
             ItemIds.FertileEgg => FoodEgg(true),
             ItemIds.CookedEgg => FoodFriedEgg(),
             ItemIds.Tallow => FoodTallow(),
-            ItemIds.Berries => FoodBerries(),
+            _ when BerryItems.IsBerry(id) => BerryForm(id), // Models.Berries.cs
             ItemIds.Grapes => FoodGrapes(),
             ItemIds.Carrot => FoodRoot(false),
             ItemIds.Parsnip => FoodRoot(true),
@@ -73,12 +73,7 @@ public static partial class Models
             ItemIds.BreadSlice => FoodBreadSlice(),
             ItemIds.Sandwich => FoodSandwich(),
             ItemIds.OpenBread => FoodOpenBread(),
-            ItemIds.RawPie => FoodPie(false),
-            ItemIds.Pie => FoodPie(true),
-            ItemIds.PieSlice => FoodWedge(false),
-            ItemIds.RawCake => FoodCake(false),
-            ItemIds.Cake => FoodCake(true),
-            ItemIds.CakeSlice => FoodWedge(true),
+            _ when Pies.IsBake(id) => FoodBake(id),
             ItemIds.Quark => FoodQuark(),
             ItemIds.CheeseYoung => FoodCheeseFresh(),
             ItemIds.Cheese => FoodCheeseWheel(),

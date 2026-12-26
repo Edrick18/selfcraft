@@ -1,0 +1,74 @@
+Erde
+	Soil
+Bauen mit Erde
+	Building with earth
+Ein festes Haus am ersten Tag: Aus Erde, Sand und Stöcken baust du Wände, Schornstein und Dach, ohne Werkzeug und ohne Metall.
+	A solid house on the first day: from soil, sand and sticks you build walls, a chimney and a roof, without tools and without metal.
+Vom Boden zum Haus
+	From the ground to a house
+# {0} EarthItems.PerCraft
+Erde abbauen, mit der Hand oder schneller mit einer Schaufel. Aus 6 Erde werden {0} verdichtete Erde.
+	Dig soil by hand, or faster with a shovel. 6 soil make {0} packed earth.
+Wände hochziehen, einen Block für die Tür frei lassen.
+	Raise the walls and leave one block free for the door.
+# {0} ShapeItems.BlocksPerChimneys
+Für den Schornstein {0} verdichtete Erde in zwei Säulen legen, die Mitte bleibt frei. Setz ihn über das Feuer in die Decke.
+	For the chimney, lay {0} packed earth in two columns and leave the middle empty. Place it in the ceiling above the fire.
+# {0} price.Made
+Für das Dach drei verdichtete Erde und drei Stöcke: Das gibt {0} Dachschrägen.
+	For the roof, three packed earth and three sticks: that makes {0} roof slopes.
+Ist die Tür zu und zieht der Schornstein, bleibt die Wärme im Haus und der Rauch draußen.
+	With the door shut and the chimney drawing, the warmth stays in and the smoke stays out.
+Die Stufen
+	The stages
+Stufe
+	Tier
+Block
+	=
+mit Feuersteinschaufel
+	with a flint shovel
+lose
+	loose
+vom Boden
+	from the ground
+6 Erde
+	6 soil
+4 Erde und 2 Sand
+	4 soil and 2 sand
+Erde und Gras
+	soil and grass
+6 verdichtete Erde
+	6 packed earth
+6 helle verdichtete Erde
+	6 light packed earth
+gestampfte Erde und Löschkalk
+	rammed earth and slaked lime
+Die Zeiten gelten fürs Abbauen und sind vorläufig. Jeder Block kommt ganz zurück. Auf festgedrückter Erde wächst kein Gras, sie brennt nicht und fällt nicht herunter. Ein Keller darf ganz aus ihr bestehen. Wie warm ein Raum wird, hängt nicht vom Baustoff ab, nur vom Feuer und von der Größe.
+	The times are for breaking a block and are provisional. Every block comes back whole. No grass grows on compacted earth, it does not burn and it does not fall. A cellar may be made of it entirely. How warm a room gets does not depend on the material, only on the fire and the size.
+Ein Stück Stamm unter zwei Stöcken, von Hand gemacht. Du brauchst ihn nicht, er spart aber den Umweg über das Herstellraster.
+	A piece of log under two sticks, made by hand. You do not need it, but it saves you the detour through the crafting grid.
+# {0} Earthen.BlowsPerStep, {1} Earthen.BlowsPerStep
+Rechte Maustaste auf einen Block halten: Nach {0} Schlägen wird aus Erde verdichtete Erde, nach {1} weiteren gestampfte.
+	Hold the right mouse button on a block: after {0} blows soil becomes packed earth, after {1} more it becomes rammed earth.
+So machst du Fußböden und fertige Wände fester, ohne sie abzubauen. Treppen, Halbblöcke und Schornsteine aus verdichteter Erde gehen auch.
+	This is how you harden floors and finished walls without breaking them. Stairs, slabs and chimneys of packed earth work too.
+Hohes Gras stampft er mit ein. Wo etwas gepflanzt ist, und auf Ackerboden, tut er nichts.
+	It rams tall grass in as well. Where something is planted, and on farmland, it does nothing.
+# {0} Earthen.RammerBlows
+Er hält {0} Schläge.
+	It lasts {0} blows.
+Muster
+	Patterns
+Gestampfte Erde zeigt ihre Lagen: fein, breit, wellig oder mit einem Band aus Kies.
+	Rammed earth shows its layers: fine, wide, wavy or with a band of gravel.
+Rechtsklick mit leerer Hand schaltet zum nächsten Muster.
+	Right-click with an empty hand to switch to the next pattern.
+Ein neuer Block nimmt das Muster der Wand an, gegen die du ihn setzt.
+	A new block takes on the pattern of the wall you place it against.
+Branntkalk in ein Fass mit Wasser legen: 1 je Liter gibt 1 Liter Löschkalk (siehe Lehm, Mauern und Türen).
+	Put quicklime into a barrel of water: 1 per liter makes 1 liter of slaked lime (see Clay, walls and doors).
+# {0} EarthItems.BlocksPerLiter
+Gestampfte Erde dazulegen, dunkel oder hell: Jeder Liter bindet {0} Blöcke.
+	Add rammed earth, dark or light: each liter binds {0} blocks.
+Kalkerde ist hell und die festeste Erde von allen.
+	Lime earth is light in color and the hardest earth of all.

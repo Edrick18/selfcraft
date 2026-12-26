@@ -22,7 +22,7 @@ public static partial class BlockRegistry
     public static int TileGateBeam => TileGate0 + 5;
     public static int TileGateBeamUp => TileGate0 + 6;
 
-    /// <summary>Latten des Gatters: helles, verwittertes Holz, quer und längs.</summary>
+    /// <summary>Latten des Flechtzauntors: helles, verwittertes Holz, quer und längs.</summary>
     public static int TileGateRail => TileGate0 + 7;
     public static int TileGateRailUp => TileGate0 + 8;
 
@@ -42,7 +42,7 @@ public static partial class BlockRegistry
     [
         .. GateStates(BlockIds.WoodHatch, Gates.HatchStates, "wood_hatch", "Falltür", TileGateBoardUp, 0, BlockMaterial.Wood, 1.5f),
         .. GateStates(BlockIds.IronHatch, Gates.HatchStates, "iron_hatch", "Eiserne Falltür", TileGatePlate, 1, BlockMaterial.Stone, 7f),
-        .. GateStates(BlockIds.FenceGate, Gates.FenceStates, "fence_gate", "Gatter", TileGateRail, 2, BlockMaterial.Wood, 0.9f),
+        .. GateStates(BlockIds.FenceGate, Gates.FenceStates, "fence_gate", "Flechtzauntor", TileGateRail, 2, BlockMaterial.Wood, 0.9f),
         .. GateStates(BlockIds.Portcullis, Gates.LiftStates, "portcullis", "Fallgatter", TileGateBeamUp, 3, BlockMaterial.Wood, 4f),
         .. GateStates(BlockIds.RollGate, Gates.LiftStates, "roll_gate", "Rolltor", TileGateSlat, 4, BlockMaterial.Stone, 5f),
     ];
@@ -51,9 +51,8 @@ public static partial class BlockRegistry
         Enumerable.Range(0, count).Select(i =>
         {
             ushort id = (ushort)(first + i);
-            bool lift = Gates.IsLift(id);
-            // Ein Hubtor richtet sich im Bild nach seinen Nachbarn (Schienen nur am Rand, Spitzen nur unten)
-            return new BlockDef(id, i == 0 ? key : $"{key}_{i}", name, lift ? RenderKind.Pipe : RenderKind.Model, Gates.SolidBoxes(id).Count > 0, hardness, first, tile, tile, tile)
+            // Ein Hubtor richtet sich im Bild nach seinen Nachbarn (Schienen nur am Rand, Spitzen nur unten), ein Zauntor nach seinem zweiten Flügel
+            return new BlockDef(id, i == 0 ? key : $"{key}_{i}", name, !Gates.IsHatch(id) ? RenderKind.Pipe : RenderKind.Model, Gates.SolidBoxes(id).Count > 0, hardness, first, tile, tile, tile)
             {
                 Interactable = true, Material = material, ItemTile = TileGateIcon0 + icon, Box = GateFrame(id),
             };

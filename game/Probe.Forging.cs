@@ -61,6 +61,8 @@ public partial class Probe
         await Until(() => Heat.Of(s.Client.Container!.Slots[ContainerRules.ForgeHeatSlot]) > 700, 40, "Barren glühen");
         Note($"Esse: {s.Client.Container!.Info}");
         Shot("57_esse_erhitzen");
+        server.SetOffHandForTest("Probe", new ItemStack(ItemIds.SteelTongs, 1)); // Glühendes hält nur, wer eine Zange hat
+        await Until(() => s.Client.OffHand.Id == ItemIds.SteelTongs, 3, "Zange in der Nebenhand");
         s.Client.ClickSlot(SlotArea.Container, ContainerRules.ForgeHeatSlot, 2);
         await Until(() => s.Client.Inventory.Snapshot().Count(x => x.Id == cu && Heat.Of(x) > 700) >= 1, 3, "glühende Barren zurück");
         s.SetInventoryOpen(false);
@@ -91,10 +93,11 @@ public partial class Probe
         // F öffnet die Modus-Wahl; „Schlagen“ wählen
         s.Player.Body.Position = new Vec3d(anvil.X + 0.5, feet.Y, anvil.Z + 1.9);
         await AimAt(s, anvil, 8.5, Anvils.Top + 3.5, 7.5);
-        s.SmithModeMenu.Open(s.Player.SmithMode);
+        await Tap(Godot.Key.F);
+        await Until(() => s.WorkModeMenu.IsOpen, 2, "Modus-Wahl offen");
         await Seconds(0.4);
         Shot("58b_hammer_modus");
-        s.SmithModeMenu.Choose(SmithMode.Hit);
+        s.WorkModeMenu.Choose(WorkMode.SmithHit);
         await Seconds(0.2);
 
         // Echte Klicks: auf die Würfel in der Mitte zielen und schlagen
@@ -165,6 +168,7 @@ public partial class Probe
         Note($"Geschmiedet: {ItemRegistry.Describe(s.Client.Inventory.Snapshot().First(x => x.Id == hammer))}");
 
         // Aufräumen
+        server.SetOffHandForTest("Probe", ItemStack.Empty);
         server.SetBlocks((forge, BlockIds.Air), (anvil, BlockIds.Air));
         s.Player.Body.Pitch = 0;
         await Seconds(0.5);

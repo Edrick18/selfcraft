@@ -26,8 +26,8 @@ public static class ElectricItems
     [
         new(ItemIds.Coil, "coil", "Kupferspule", Electrics.IconTile(ItemIds.Coil)),
         // Schneller als Stahl (Stufe 5), sonst dieselbe Aufgabe
-        new(ItemIds.PowerDrill, "power_drill", "Bohrhammer", Electrics.IconTile(ItemIds.PowerDrill), Tool: new(ToolKind.Pickaxe, 14f, DrillCharge, 3f, Tier: 5, Form: ToolForm.PowerDrill)),
-        new(ItemIds.Chainsaw, "chainsaw", "Kettensäge", Electrics.IconTile(ItemIds.Chainsaw), Tool: new(ToolKind.Axe, 14f, SawCharge, 5f, Tier: 5, Form: ToolForm.Chainsaw)),
+        new(ItemIds.PowerDrill, "power_drill", "Bohrhammer", Electrics.IconTile(ItemIds.PowerDrill), Tool: new(ToolKind.Pickaxe, 14f, DrillCharge, 1.5f, Tier: 5, Form: ToolForm.PowerDrill)),
+        new(ItemIds.Chainsaw, "chainsaw", "Kettensäge", Electrics.IconTile(ItemIds.Chainsaw), Tool: new(ToolKind.Axe, 14f, SawCharge, 3.2f, Tier: 5, Form: ToolForm.Chainsaw)),
         new(ItemIds.OverheadWire, "overhead_wire", "Freileitung", Electrics.IconTile(ItemIds.OverheadWire)),
     ];
 

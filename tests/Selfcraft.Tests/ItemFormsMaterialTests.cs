@@ -444,9 +444,11 @@ public static class ItemFormsMaterialTests
             var head = Extent(ToolMaterials.Id(m.Metal, MaterialPart.Arrowhead)).Size;
             Assert.True(head.H >= 8 && head.W <= 8.5f, $"Pfeilspitze aus {m.Name} lang und schmal: {head}");
         }
-        // das Blech liegt gewellt in drei Streifen mit versetzter Tiefe und hat Nieten
+        // das Blech ist, was vom Amboss kommt: quadratisch, eben und dünn, ringsum die hellere, gebrochene Kante
         var copperPlate = Models.ItemForm(ItemIds.CopperPlate)!;
-        Assert.True(copperPlate.Select(b => MathF.Round(b.Z0, 1)).Distinct().Count() >= 4, "das Blech hat Lagen und Wellen");
+        var sheet = Extent(ItemIds.CopperPlate).Size;
+        Assert.True(MathF.Abs(sheet.W - sheet.H) < 0.1f && sheet.D < 1.5f, $"das Blech ist quadratisch und eben: {sheet}");
+        Assert.True(copperPlate.Select(b => b.Tile).Distinct().Count() == 2 && copperPlate.Select(b => MathF.Round(b.Z1, 2)).Distinct().Count() == 2, "Fläche und Kante, sonst nichts");
         // Roheisen: länger als der Barren, mit dem Zapfen; Blasenstahl mit Blasen obenauf
         Assert.True(Extent(ItemIds.PigIron).Size.W > Extent(ItemIds.CopperIngot).Size.W, "die Massel ist länger als ein Barren");
         Assert.True(Models.ItemForm(ItemIds.BlisterSteel)!.Count(b => b.RotY != 0) >= 3 && Models.ItemForm(ItemIds.BlisterSteel)!.Count >= 8, "Blasenstahl: Blasen obenauf, einige schief");
@@ -501,12 +503,18 @@ public static class ItemFormsMaterialTests
     [Test]
     public static void StoneAndFlintBladesHeadsAndArrowheadsHaveTheirOwnOutline()
     {
-        // fünf Umrisse: Klinge lang und schmal, Beil kurz und dick, Schaufel breit und flach, Hacke breiter als hoch, Speerspitze am längsten
+        // fünf Umrisse, jeder der seiner Vorlage: So breit im Verhältnis zur Länge, wie man ihn geschlagen hat
         var outline = Enumerable.Range(0, 5).Select(k => Extent((ushort)(ItemIds.FlintHead0 + k)).Size).ToArray();
-        Assert.True(outline[0].H > outline[0].W * 1.4f, $"Klinge lang: {outline[0]}");
-        Assert.True(outline[1].D > outline[2].D + 0.8f, $"Beilkopf dicker als das Schaufelblatt: {outline[1]} {outline[2]}");
-        Assert.True(outline[2].W > 8 && outline[2].D < 2.4f, $"Schaufelblatt breit und flach: {outline[2]}");
-        Assert.True(outline[3].W > outline[3].H + 1, $"Hackenblatt breiter als hoch: {outline[3]}");
+        for (int k = 0; k < 5; k++)
+        {
+            var cells = Workpieces.Making((ushort)(ItemIds.FlintHead0 + k)).First().Cells;
+            var at = Enumerable.Range(0, 256).Where(i => cells[i]).ToArray();
+            float wide = at.Max(i => i % 16) - at.Min(i => i % 16) + 1, deep = at.Max(i => i / 16) - at.Min(i => i / 16) + 1;
+            Assert.True(MathF.Abs(outline[k].W / outline[k].H - wide / deep) < 0.02f, $"{Name((ushort)(ItemIds.FlintHead0 + k))}: {outline[k]}, geschlagen {wide} × {deep}");
+        }
+        Assert.True(outline[0].H > outline[0].W * 3, $"Klinge lang und schmal: {outline[0]}");
+        Assert.True(outline[2].W >= outline.Max(o => o.W) - 0.01f && outline[2].D < 2.4f, $"Schaufelblatt am breitesten und flach: {outline[2]}");
+        Assert.True(outline[3].H > outline[3].W * 2.5f, $"Hackenblatt schmal: {outline[3]}");
         Assert.True(outline[4].H >= outline.Max(o => o.H) - 0.01f && outline[4].H > outline[4].W * 1.4f, $"Speerspitze am längsten: {outline[4]}");
         for (int k = 0; k < 5; k++)
         {
@@ -683,12 +691,14 @@ public static class ItemFormsMaterialTests
         Assert.True(TilesOf(ItemIds.Beeswax).Contains(Part(MaterialFormParts.WaxTop)) && TilesOf(ItemIds.Beeswax).Contains(Part(MaterialFormParts.WaxCake)) && wax.Count >= 9, "Bienenwachs: Kuchen mit Wabenmuster");
         Assert.True(Extent(ItemIds.Beeswax).Size.W > Extent(ItemIds.Beeswax).Size.H * 2, "Wachskuchen flach und rund");
 
-        // Kettenringe: drei ineinander gehängte Glieder, um die Hochachse gedreht; Plättchen: ein Fächer von Platten
-        var rings = Models.ItemForm(ItemIds.ChainRings0)!;
-        Assert.True(rings.Count == 12 && rings.All(b => b.RotY == 38), "Kettenringe: drei Glieder aus je vier Stäben, gedreht");
-        Assert.True(Extent(ItemIds.ChainRings0).Size.H > Extent(ItemIds.ChainRings0).Size.W * 1.8f, "Kettenringe: eine kurze Kette");
-        var platelets = Models.ItemForm(ItemIds.Platelets0)!;
-        Assert.True(platelets.Count(b => b.RotZ != 0) >= 4 && platelets.Select(b => MathF.Round(b.RotZ)).Distinct().Count() >= 5, "Plättchen: gefächert");
-        Assert.True(platelets.Count(b => b.Tile == ToolMaterials.SurfaceTile(ToolMaterials.All[0].Metal)) == 5, "fünf Platten aus dem Metall");
+        // Kettenringe: das Geflecht vom Amboss, flach und mit Löchern; Plättchen: ein einzelnes, quadratisch, oben zwei Löcher für die Schnur
+        var mesh = Models.Item(ItemIds.ChainRings0);
+        var rings = Extent(ItemIds.ChainRings0).Size;
+        Assert.True(MathF.Abs(rings.W - rings.H) < 0.1f && rings.D < 1.5f, $"Kettenringe: ein flaches Geflecht: {rings}");
+        float share = Covered(mesh, 0) * 256f / (96 * 96) / (rings.W * rings.H);
+        Assert.True(share is > 0.55f and < 0.85f, $"Kettenringe: Löcher zwischen den Ringen ({share:P0} gedeckt)");
+        var platelet = Extent(ItemIds.Platelets0).Size;
+        Assert.True(MathF.Abs(platelet.W - platelet.H) < 0.1f && platelet.D < platelet.W * 0.5f, $"Plättchen: eine kleine Platte: {platelet}");
+        Assert.True(Models.ItemForm(ItemIds.Platelets0)!.Count(b => b.Tile == Part(MaterialFormParts.DarkHole)) == 2, "Plättchen: zwei Löcher");
     }
 }

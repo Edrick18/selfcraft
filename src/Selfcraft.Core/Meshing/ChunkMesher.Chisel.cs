@@ -42,8 +42,9 @@ public static partial class ChunkMesher
             if (!nFull && Chiseled.Is(n) && InChunk(x + face.Nx, y + face.Ny, z + face.Nz))
                 nBits = ShownShape(n, shapes, x + face.Nx, y + face.Ny, z + face.Nz);
             int tile = f == 0 ? def.TileTop : f == 1 ? def.TileBottom : def.TileSide, turn = 0;
-            if (LaidLogs.Lies(id)) (tile, turn) = LaidLogs.Face(id, f); // liegender Stamm
-            var (split, splitTurn) = LaidLogs.IsWorked(id) ? LaidLogs.Inside(id, f) : (tile, turn); // frisches Holz, wo Beil oder Säge durchging
+            ushort log = ShroomLogs.Is(id) ? ShroomLogs.Whole(id) : id;
+            if (LaidLogs.Lies(log)) (tile, turn) = LaidLogs.Face(log, f); // liegender Stamm
+            var (split, splitTurn) = LaidLogs.IsWorked(id) ? LaidLogs.Inside(id, f) : log != id ? LaidLogs.Inside(LaidLogs.Worked(log), f) : (tile, turn); // frisches Holz, wo Beil, Säge oder Messer durchging
 
             for (int layer = 0; layer < C; layer++)
             {
@@ -82,6 +83,7 @@ public static partial class ChunkMesher
                             int ao = s1 && s2 ? 0 : 3 - ((s1 ? 1 : 0) + (s2 ? 1 : 0) + (corner ? 1 : 0));
                             key |= (short)(ao << (k * 2));
                         }
+                        if (log != id && layer == (sign > 0 ? C - 1 : 0) && BesideNotch(bits, axis, layer, ua, u, va, v)) key |= Bared;
                     }
                     mask[v * C + u] = key;
                     any |= show;
@@ -107,10 +109,26 @@ public static partial class ChunkMesher
                     for (int du = 0; du < w; du++)
                         mask[(v + dv) * C + u + du] = -1;
                     EmitChiselQuad(m, x, y, z, f, axis, ua, va, plane, u / (float)C, (u + w) / (float)C, v / (float)C, (v + h) / (float)C,
-                        rim ? tile : split, def.SeasonTinted, face.Shade, light, key, rim ? turn : splitTurn);
+                        rim && (key & Bared) == 0 ? tile : split, def.SeasonTinted, face.Shade, light, key, rim && (key & Bared) == 0 ? turn : splitTurn);
                 }
             }
         }
+    }
+
+    /// <summary>Kennzeichen neben den Eckschatten: Hier ist die Rinde weggeschnitten, und das helle Holz liegt frei.</summary>
+    private const short Bared = 1 << 8;
+
+    /// <summary>Liegt dieser Würfel der Außenseite neben einer Kerbe? Das Messer nimmt ringsum einen schmalen Rand Rinde mit; so sieht man die Kerbe auch zwischen den dunklen Strichen der Birke.</summary>
+    private static bool BesideNotch(byte[] bits, int axis, int layer, int ua, int u, int va, int v)
+    {
+        Span<int> p = [0, 0, 0];
+        foreach (var (du, dv) in ((int, int)[])[(1, 0), (-1, 0), (0, 1), (0, -1)])
+        {
+            if ((uint)(u + du) >= C || (uint)(v + dv) >= C) continue;
+            (p[axis], p[ua], p[va]) = (layer, u + du, v + dv);
+            if (!Chiseled.Get(bits, p[0], p[1], p[2])) return true;
+        }
+        return false;
     }
 
     private static readonly byte[] FullShape = Chiseled.Full();

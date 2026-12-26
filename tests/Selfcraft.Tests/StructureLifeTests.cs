@@ -121,11 +121,11 @@ public static class StructureLifeTests
         Assert.Equal(2, StructureLife.MaxResidents, "zwei Bewohner");
         Assert.True(StructureLife.HasRoom(EntityKind.Crawler, 0, 0, 0) && StructureLife.HasRoom(EntityKind.Crawler, 1, 0, 0), "noch Platz");
         Assert.True(!StructureLife.HasRoom(EntityKind.Crawler, 2, 0, 0) && !StructureLife.HasRoom(EntityKind.Wolf, 3, 0, 0), "voll");
-        // und die gewöhnlichen Grenzen: Monster 8 je Spieler, Tiere (auch Wölfe) 14
+        // und die gewöhnlichen Grenzen: Monster 8 je Spieler, Raubtiere (auch Wölfe) 4
         Assert.True(StructureLife.HasRoom(EntityKind.Mudwalker, 0, GameServer.MonstersPerPlayer - 1, 99), "ein Monster darf noch dazu");
         Assert.True(!StructureLife.HasRoom(EntityKind.Mudwalker, 0, GameServer.MonstersPerPlayer, 0), "Monster-Grenze");
-        Assert.True(StructureLife.HasRoom(EntityKind.Wolf, 0, 99, GameServer.AnimalsPerPlayer - 1), "ein Wolf darf noch dazu");
-        Assert.True(!StructureLife.HasRoom(EntityKind.Wolf, 0, 0, GameServer.AnimalsPerPlayer), "Tier-Grenze");
+        Assert.True(StructureLife.HasRoom(EntityKind.Wolf, 0, 99, Hunger.MostHunters - 1), "ein Wolf darf noch dazu");
+        Assert.True(!StructureLife.HasRoom(EntityKind.Wolf, 0, 0, Hunger.MostHunters), "Grenze der Raubtiere");
         Assert.True(StructureLife.CheckTicks >= 2 * GameServer.TicksPerSecond && StructureLife.Chance > 0 && StructureLife.Chance < 0.5, "alle paar Sekunden, mit kleiner Wahrscheinlichkeit");
     }
 
@@ -134,6 +134,7 @@ public static class StructureLifeTests
     private sealed class Rig(GameServer server, GameClient client, BlockPos feet, Action pump)
     {
         public GameServer Server => server;
+        public Vec3d Start => client.StartPosition;
 
         /// <summary>Die Markierung: 24 Blöcke hinter dem Spieler (nicht in seinem Blickfeld), im selben Gelände.</summary>
         public BlockPos Site { get; } = BehindThePlayer(client, feet);
@@ -239,13 +240,27 @@ public static class StructureLifeTests
     [Test]
     public static void ServerFollowsLightAndTimeInTheOpenAndNearFire() => Run(r =>
     {
-        // im Freien bei Tag: nichts (Bronzezeit), im Lager der Steinzeit ein Wolf
+        // im Freien bei Tag: nichts (Bronzezeit), im Lager der Steinzeit ein Wolf, aber noch nicht am ersten halben Tag der Welt
         r.Hour(12);
         var marker = r.Stage(Tower, "open");
         Assert.Equal(0, r.Spawn(marker).Length, "bei Tag im Freien erscheint nichts");
         marker = r.Stage(Camp, "open");
-        var day = r.Spawn(marker);
-        Assert.True(day.Length == 1 && day[0] == EntityKind.Wolf, "bei Tag im Freien eines Steinzeitlagers: ein Wolf");
+        Assert.Equal(0, r.Spawn(marker).Length, "in einer neuen Welt noch kein Wolf");
+        r.Server.PassDaysForTest(1);
+        marker = r.Stage(Camp, "open");
+        // so weit weg vom Spieler wie jedes neue Raubtier; für die übrigen Bewohner gilt der kürzere Abstand
+        var away = r.Start - marker.Center;
+        away = new Vec3d(away.X, 0, away.Z) * (1 / System.Math.Sqrt(away.X * away.X + away.Z * away.Z));
+        double least = Packs.LeastDistance(EntityKind.Wolf, 0, 0);
+        EntityKind[] From(double far)
+        {
+            r.Server.WalkForTest("Anna", marker.Center + away * far);
+            r.Server.RemoveCreaturesNearForTest(marker.Center, 80);
+            return r.Spawn(marker);
+        }
+        Assert.True(least > StructureLife.MinDistance + 2 && From(least - 1).Length == 0, $"kein Wolf unter {least:0} Blöcken");
+        Assert.True(From(least + 1) is [EntityKind.Wolf], "bei Tag im Freien eines Steinzeitlagers: ein Wolf");
+        r.Server.WalkForTest("Anna", r.Start);
 
         // nachts im Freien: Schlickgänger
         r.Hour(23);
@@ -378,7 +393,7 @@ public static class StructureLifeTests
         var residents = TableOf(page, "Bewohner|Er erscheint");
         Assert.Equal(4, residents.Count, "Kopf und drei Bewohner");
         Assert.True(residents[1].StartsWith("Klüftling|") && residents[2].StartsWith("Schlickgänger|") && residents[3].StartsWith("Wolf|"), "Klüftling, Schlickgänger, Wolf");
-        Assert.True(residents[1].EndsWith("|Hieb|wuchten") && residents[2].EndsWith("|Wucht|hauen") && residents[3].EndsWith("|Stich|stechen"), "Angriff und schwache Stelle aus den Werten der Tiere");
+        Assert.True(residents[1].EndsWith("|Hieb|wuchten") && residents[2].EndsWith("|Wucht|stechen") && residents[3].EndsWith("|Stich|stechen"), "Angriff und schwache Stelle aus den Werten der Tiere");
     }
 
     [Test]

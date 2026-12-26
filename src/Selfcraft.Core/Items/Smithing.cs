@@ -1,3 +1,4 @@
+using Selfcraft.Core.Math;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
@@ -18,6 +19,14 @@ public static class Smithing
 
     /// <summary>So viele Kaminteile muss der Rennofen über sich haben, damit er zieht (Vintage Story: ein Kamin).</summary>
     public const int ChimneyParts = 1;
+
+    /// <summary>Steht der Kamin auf diesem Rennofen?</summary>
+    public static bool HasChimney(IBlockAccess world, BlockPos bloomery)
+    {
+        for (int n = 1; n <= ChimneyParts; n++)
+            if (world.GetBlock(bloomery.X, bloomery.Y + n, bloomery.Z) != BlockIds.BloomeryChimney) return false;
+        return true;
+    }
 
     /// <summary>
     /// Zementationsofen: ab dieser Temperatur zieht Kohlenstoff ins Eisen; so viele Spielstunden dauert es (Vintage-Treue 7, Teil 4c:
@@ -57,18 +66,17 @@ public static class Smithing
 
 /// <summary>
 /// Rüstung und Kleidung (seit Vintage-Treue 8, Teil 5 wie in Vintage Story getrennt): Felder 0–2 Rüstung (Kopf, Körper, Beine),
-/// 3–6 Kleidung darunter (Kopf, Oberkörper, Beine, Füße), 7 die Stirnlampe (<see cref="World.Outfit.HeadlampSlot"/>). Schutz der Teile wird addiert, höchstens <see cref="MaxProtection"/>;
-/// Wärme kommt aus allen Feldern.
+/// 3–6 Kleidung darunter (Kopf, Oberkörper, Beine, Füße), 7 die Stirnlampe (<see cref="World.Outfit.HeadlampSlot"/>). Bei einem Treffer
+/// schützt nur, was an der getroffenen Stelle sitzt (<see cref="GuardAt"/>); Wärme kommt aus allen Feldern.
 /// </summary>
 public static class ArmorRules
 {
     public const int Slots = 8;
     public const int ArmorSlots = 3, ClothingFirst = 3;
-    public const float MaxProtection = 0.8f;
 
     /// <summary>
-    /// Anteil des Schadens durch Tiere und Monster, den die Rüstung abhält. Ohne <paramref name="book"/> zählen zusammengebaute
-    /// Stücke nicht (ihre Teile stehen dort).
+    /// Anteil des Schadens durch Tiere und Monster, den die Rüstung im Mittel über alle Stellen abhält, für die Anzeige. Ein wirklicher Treffer
+    /// geht auf eine Stelle (<see cref="GuardAt"/>). Ohne <paramref name="book"/> zählen zusammengebaute Stücke nicht (ihre Teile stehen dort).
     /// </summary>
     public static float Protection(IReadOnlyList<ItemStack> armor, ArmorBook? book = null)
     {
@@ -79,7 +87,7 @@ public static class ArmorRules
             if (ZoneOf(s.Id) is { } zone) sum += ArmorParts.PieceProtection(ArmorParts.Of(s, book), zone);
             else if (ItemRegistry.Armor(s.Id) is { } a) sum += a.Protection;
         }
-        return System.Math.Min(sum, MaxProtection);
+        return System.Math.Min(sum, 1);
     }
 
     /// <summary>
@@ -95,7 +103,7 @@ public static class ArmorRules
             if (ZoneOf(s.Id) is { } zone) sum += ArmorParts.PieceProtection(ArmorParts.Of(s, book), zone, type);
             else if (ItemRegistry.Armor(s.Id) is { } a) sum += a.Protection;
         }
-        return System.Math.Min(sum, MaxProtection);
+        return System.Math.Min(sum, 1);
     }
 
     /// <summary>Wie viel Kälte die angezogenen Teile zusammen abhalten (°C): Kleidung und das Polster der Rüstung.</summary>
@@ -115,14 +123,21 @@ public static class ArmorRules
     public static ItemStack[] Parts(IReadOnlyList<ItemStack> armor, ArmorBook? book) =>
         [.. armor.Take(ArmorSlots).SelectMany(s => ArmorParts.Of(s, book))];
 
-    /// <summary>So viel langsamer macht die angezogene Rüstung (0–1).</summary>
-    public static float Load(IReadOnlyList<ItemStack> armor, ArmorBook? book = null)
+    /// <summary>Was einen Treffer an dieser Stelle aufhält: die Rüstung, die dort sitzt (<see cref="ArmorParts.GuardAt"/>).</summary>
+    public static Entities.Guard GuardAt(IReadOnlyList<ItemStack> armor, ArmorBook? book, ArmorSpot spot, DamageType type) =>
+        ArmorParts.GuardAt(ArmorParts.Of(armor[(int)ArmorParts.Zone(spot)], book), spot, type);
+
+    /// <summary>Was die angezogene Rüstung ihren Träger kostet: Tempo, Zielen, Zeit am Verband und Hunger.</summary>
+    public static Burden BurdenOf(IReadOnlyList<ItemStack> armor, ArmorBook? book = null)
     {
-        float sum = 0;
+        var sum = default(Burden);
         foreach (var s in armor)
-            if (!s.IsEmpty && ZoneOf(s.Id) is { } zone) sum += ArmorParts.PieceLoad(ArmorParts.Of(s, book), zone);
+            if (!s.IsEmpty && ZoneOf(s.Id) is not null) sum += ArmorParts.PieceBurden(ArmorParts.Of(s, book));
         return sum;
     }
+
+    /// <summary>So viel langsamer macht die angezogene Rüstung (0–1).</summary>
+    public static float Load(IReadOnlyList<ItemStack> armor, ArmorBook? book = null) => (float)BurdenOf(armor, book).Walk;
 
     /// <summary>Die Zone eines Rüstungsstücks aus Teilen (zusammengebaut oder frühere Metallrüstung), sonst null.</summary>
     public static ArmorPiece? ZoneOf(ushort id) =>

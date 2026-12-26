@@ -222,12 +222,12 @@ public partial class Probe
 
         await Until(() => server.ContainerSlotsForTest(mill)[ContainerRules.MachineOutSlot].Count > 0, 20, "das Pochwerk zerstößt Erz");
         await Look(Spot(mill, 0.4, 0, 2.2), Spot(mill, 0, 0.8, 0));
+        Note("Pochwerk mit Fertigem: " + s.Hud.LookAtText.Replace("\n", " / "));
+        Shot("werk_26_fertig");
+        s.Client.SelectSlot(9);
         s.Client.UseBlock(mill.Offset(0, 1, 0));
-        await Until(() => s.Client.Container?.Kind == ContainerKind.StampMill, 3, "Fenster über die obere Hälfte offen");
-        await Seconds(1.2);
-        Note($"Fenster: {s.Client.Container!.Info.Replace("\n", " / ")}");
-        Shot("werk_26_fenster");
-        s.SetInventoryOpen(false);
+        await Until(() => server.ContainerSlotsForTest(mill)[ContainerRules.MachineOutSlot].IsEmpty, 3, "die leere Hand nimmt das Fertige über die obere Hälfte heraus");
+        if (s.Client.Container is not null) Fail("Das Pochwerk öffnet noch ein Fenster");
         await Seconds(0.4);
 
         // Ohne Welle steht alles, mitten im Hub

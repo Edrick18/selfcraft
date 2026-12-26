@@ -57,7 +57,7 @@ public static class DyeItems
         .. Dyes.All.Select(d => new ItemDef(ItemIds.DyeOf(d), "dye_" + Dyes.Key(d), Dyes.Adjective(d) + "e Farbe", Modern.IconTile(ItemIds.DyeOf(d)))),
         .. Dyes.All.Select(d => new ItemDef(ItemIds.LinenOf(d), "linen_" + Dyes.Key(d), Dyes.Adjective(d) + "es Leinen", Modern.IconTile(ItemIds.LinenOf(d)))),
         .. Dyes.All.Select(d => new ItemDef(ItemIds.DyeBathOf(d), "dye_bath_" + Dyes.Key(d), BathName(d) + " (Liter)", Modern.IconTile(ItemIds.DyeBathOf(d)))),
-        .. Dyes.All.Select(d => new ItemDef(ItemIds.BucketDyeOf(d), "bucket_dye_" + Dyes.Key(d), "Eimer mit " + BathName(d), Modern.IconTile(ItemIds.BucketDyeOf(d)), Stack: 1)),
+        .. Dyes.All.Select(d => new ItemDef(ItemIds.BucketDyeOf(d), "bucket_dye_" + Dyes.Key(d), "Eimer mit " + BathName(d), Modern.IconTile(ItemIds.BucketDyeOf(d)))),
     ];
 
     /// <summary>„Färbebad in Rot“: passt in jeden Satz, ohne gebeugt zu werden.</summary>

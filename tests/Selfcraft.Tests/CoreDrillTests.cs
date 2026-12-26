@@ -117,7 +117,7 @@ public static class CoreDrillTests
         {
             Server.SetSlotForTest("Anna", 0, stack);
             Anna.SelectSlot(0);
-            Wait(() => Anna.Inventory[0] == stack && Anna.Inventory.Selected == 0, "in der Hand");
+            Wait(() => Assert.Placed(Anna.Inventory[0], stack) && Anna.Inventory.Selected == 0, "in der Hand");
         }
 
         public int Count(ushort id) => Anna.Inventory.CountOf(id) + Lying(id) + (Ben?.Inventory.CountOf(id) ?? 0);

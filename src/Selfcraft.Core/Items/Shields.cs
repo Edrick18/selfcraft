@@ -4,7 +4,8 @@ namespace Selfcraft.Core.Items;
 
 /// <summary>
 /// Schilde für die Nebenhand: drei Größen aus Holz und den vier Metallen. Größer hält mehr ab und länger, bremst beim Blocken aber
-/// stärker. Alle Werte sind vorläufig (Entwurf von Claude).
+/// stärker. Der Rundschild fängt so viel ab wie in Vintage Story, Buckler und Turmschild drei und fünf Viertel davon; Haltbarkeit und Tempo
+/// sind eigene Werte.
 /// </summary>
 public static class Shields
 {
@@ -16,20 +17,20 @@ public static class Shields
     /// <summary>So viele Gegenstände (und Kacheln) kommen ab <see cref="ItemIds.Shield0"/>.</summary>
     public static readonly int NewItems = Stuffs.Length * Sizes.Length;
 
-    private static readonly (string Key, string Word, float Block, double Lasts, float Walk)[] BySize =
+    private static readonly (string Key, string Word, float Size, double Lasts, float Walk)[] BySize =
     [
-        ("buckler", "buckler", 0.45f, 1, 1),
-        ("round_shield", "rundschild", 0.65f, 1.5, 0.85f),
-        ("tower_shield", "turmschild", 0.8f, 2.5, 0.6f),
+        ("buckler", "buckler", 0.75f, 1, 1),
+        ("round_shield", "rundschild", 1, 1.5, 0.85f),
+        ("tower_shield", "turmschild", 1.25f, 2.5, 0.6f),
     ];
 
-    private static readonly (string Key, string Word, float Factor, int Durability)[] ByStuff =
+    private static readonly (string Key, string Word, float Flat, float FlatShot, int Durability)[] ByStuff =
     [
-        ("wood", "Holz", 0.75f, 80),
-        ("copper", "Kupfer", 0.85f, 150),
-        ("bronze", "Bronze", 0.92f, 250),
-        ("iron", "Eisen", 1, 500),
-        ("steel", "Stahl", 1.1f, 1200),
+        ("wood", "Holz", 3, 3, 80),
+        ("copper", "Kupfer", 4, 6, 150),
+        ("bronze", "Bronze", 4.5f, 7, 250),
+        ("iron", "Eisen", 5, 10, 500),
+        ("steel", "Stahl", 5.5f, 12, 1200),
     ];
 
     /// <summary>Der Schild dieser Größe aus diesem Werkstoff (null heißt Holz).</summary>
@@ -40,8 +41,36 @@ public static class Shields
     /// Die Blockregel, für Server und Spiel dieselbe: Umschalt gehalten, ein Schild in der Nebenhand und in der Haupthand nichts,
     /// das beide Hände braucht (auch keine Armbrust). Gibt den blockenden Schild zurück, sonst null.
     /// </summary>
-    public static ShieldInfo? Blocking(bool sneak, ushort offHand, ushort held) =>
-        sneak && ItemRegistry.Shield(offHand) is { } shield && !NeedsBothHands(held) ? shield : null;
+    public static ShieldInfo? Blocking(bool sneak, ushort offHand, ushort held) => sneak ? Carried(offHand, held) : null;
+
+    /// <summary>Der Schild am Arm, auch wenn er gerade nicht erhoben ist, sonst null: Wer beide Hände an der Waffe hat, trägt keinen.</summary>
+    public static ShieldInfo? Carried(ushort offHand, ushort held) => ItemRegistry.Shield(offHand) is { } shield && !NeedsBothHands(held) ? shield : null;
+
+    /// <summary>
+    /// So oft fängt der Schild einen Angriff ab: hängend, erhoben, und erhoben gegen ein Geschoss. Verfehlt er ihn, trifft der ganze Schaden auf
+    /// die Rüstung. Wie in Vintage Story.
+    /// </summary>
+    public const double ChanceHanging = 0.2, ChanceRaised = 0.9, ChanceShot = 1;
+
+    /// <summary>So weit zu jeder Seite deckt ein Schild, und so nah muss der Blick kommen, wenn der Angriff steiler als <see cref="Steep"/> von oben oder unten kommt (Bogenmaß).</summary>
+    public const double HalfAngle = System.Math.PI / 3, SteepAngle = System.Math.PI / 6, Steep = 65 * System.Math.PI / 180;
+
+    /// <summary>
+    /// Deckt der Schild diesen Angriff? <paramref name="toAttacker"/>: vom Verteidiger zum Angreifer. Gewöhnlich zählt nur, wohin man sich gedreht
+    /// hat; kommt es von steil oben oder unten, muss der Blick dorthin gehen.
+    /// </summary>
+    public static bool Covers(double yaw, double pitch, Math.Vec3d toAttacker)
+    {
+        double far = System.Math.Sqrt(toAttacker.X * toAttacker.X + toAttacker.Z * toAttacker.Z);
+        double rise = System.Math.Atan2(toAttacker.Y, far);
+        if (System.Math.Abs(rise) > Steep) return System.Math.Abs(pitch - rise) < SteepAngle;
+        // Blickrichtung wie im Spiel: (−sin, −cos)
+        return far < 0.01 || (-System.Math.Sin(yaw) * toAttacker.X - System.Math.Cos(yaw) * toAttacker.Z) / far > System.Math.Cos(HalfAngle);
+    }
+
+    /// <summary>So viel Schaden fängt der Schild von einem Angriff ab, den er deckt; <paramref name="roll"/> in 0 bis 1 entscheidet, ob er ihn erwischt.</summary>
+    public static float Catches(ShieldInfo shield, bool raised, bool shot, double roll) =>
+        roll < (!raised ? ChanceHanging : shot ? ChanceShot : ChanceRaised) ? shot ? shield.FlatShot : shield.Flat : 0;
 
     public static bool NeedsBothHands(ushort held) =>
         ItemRegistry.Tool(held) is { } tool && (ToolForms.IsTwoHanded(tool) || tool.Kind == ToolKind.Crossbow);
@@ -53,7 +82,7 @@ public static class Shields
             {
                 var s = BySize[(int)size];
                 var stuff = ByStuff[m];
-                var info = new ShieldInfo(size, Stuffs[m], System.Math.Min(0.9f, s.Block * stuff.Factor),
+                var info = new ShieldInfo(size, Stuffs[m], s.Size * stuff.Flat, s.Size * stuff.FlatShot,
                     (int)System.Math.Round(stuff.Durability * s.Lasts), s.Walk);
                 ushort id = Of(Stuffs[m], size);
                 yield return new ItemDef(id, $"{stuff.Key}_{s.Key}", stuff.Word + s.Word,

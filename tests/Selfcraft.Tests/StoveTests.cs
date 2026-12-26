@@ -889,6 +889,18 @@ public static class StoveTests
         g.Wait(() => g.Slots(steam)[Stoves.PotOutputA] is { Count: 2 } done && done.Id == cooked, "unter Dampf gebraten", 60000);
     }
 
+    /// <summary>Pilzzucht: Der Dampf macht Zuchtsäcke keimfrei; von außen nimmt sie nur der Dampfherd.</summary>
+    [Test]
+    public static void SteamStoveMakesGrowBagsSterile()
+    {
+        using var g = new Game();
+        var steam = g.Place(4, 1, Stove("kitchen_range"));
+        g.Put(steam, Stoves.PotInputA, S(ItemIds.GrowBagRaw, 2));
+        g.Put(steam, Stoves.PotInputB, S(ItemIds.GrowBagRaw + 1));
+        g.Engine(4, 0);
+        g.Wait(() => g.Slots(steam)[Stoves.PotOutputA] == S(ItemIds.GrowBag, 2) && g.Slots(steam)[Stoves.PotOutputB] == S(ItemIds.GrowBag + 1), "beide Sorten gedämpft", 60000);
+    }
+
     [Test]
     public static void JackRangeFetchesFuelThatIsHotEnoughForFlint()
     {

@@ -161,7 +161,7 @@ public static partial class TextureAtlas
         return Rgb(228 + v * 0.7, 180 + v * 0.8, 44 + v * 0.7);
     }
 
-    /// <summary>Kupferkies: messinggelb, kantig, kupfrig angelaufen und mit grünem Belag in den Mulden. Matter und grünlicher als Gold.</summary>
+    /// <summary>Kupferbrocken: kupferorange, kantig und mit grünem Belag in den Mulden, wie der Brocken am Boden.</summary>
     private static Texel MfNativeCopper(int x, int y)
     {
         var (cell, near, next, dx, dy) = Facet(9141, x, y, 9);
@@ -169,10 +169,10 @@ public static partial class TextureAtlas
         double pick = Hashing.Unit(9144, cell, 0, 1);
         v += pick < 0.3 ? -34 : pick > 0.7 ? 30 : 0; // helle und dunkle Bruchflächen
         double patch = Fbm(9143, x + 0.5, y + 0.5, 8);
-        if (patch > 0.3) return Rgb(78 + v * 0.5, 148 + v * 0.5, 108 + v * 0.4);
-        if (next - near < 1.1) return Rgb(232, 206, 134); // blanke Kante zwischen den Flächen
-        if (patch < -0.32) return Rgb(172 + v, 114 + v * 0.8, 84 + v * 0.7);
-        return Rgb(172 + v, 142 + v * 0.9, 74 + v * 0.6);
+        if (patch > 0.3) return Rgb(52 + v * 0.5, 164 + v * 0.5, 128 + v * 0.4);
+        if (next - near < 1.1) return Rgb(255, 190, 114); // blanke Kante zwischen den Flächen
+        if (patch < -0.32) return Rgb(170 + v, 80 + v * 0.8, 40 + v * 0.7);
+        return Rgb(216 + v, 116 + v * 0.9, 44 + v * 0.6);
     }
 
     /// <summary>Kupferdraht: dicht gewickelt, schräge helle und dunkle Windungen.</summary>

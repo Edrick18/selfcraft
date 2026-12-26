@@ -26,7 +26,7 @@ public static partial class Lexicon
                 LexiconPart.Text($"An der Wand hängen {Shelves.ToolPlaces} Werkzeuge, Waffen, Angeln oder Schilde griffbereit. Rechtsklick hängt auf, leere Hand nimmt ab. Mit einem Werkzeug in der Hand auf ein anderes geklickt: Sie tauschen den Platz."),
                 LexiconPart.Heading("Schrank"),
                 LexiconPart.List(
-                    $"Der Schrank hat {Shelves.CupboardSlots} Fächer, die Truhe nur {ContainerRules.ChestSlots}. Rechtsklick öffnet ihn; solange jemand hineinschaut, stehen die Türen offen.",
+                    $"Der Schrank hat {Shelves.CupboardSlots} Fächer, so viele wie die Truhe. Rechtsklick öffnet ihn; solange jemand hineinschaut, stehen die Türen offen.",
                     "Auf einen Schrank gesetzt wird der zweite mit ihm zu einem hohen Schrank. Jeder hat seine eigenen Fächer.",
                     "Lagerleitung, Rutschen und Greifer benutzen ihn wie eine Truhe, auch die Regel für den Inhalt gibt es."),
                 LexiconPart.Heading("Vitrine"),

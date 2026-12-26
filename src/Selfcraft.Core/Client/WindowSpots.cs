@@ -41,6 +41,17 @@ public static class WindowSpots
     /// <summary>So weit darf alles kleiner werden, bevor Fenster übereinander liegen: Ein Feld misst dann noch 36 Punkte.</summary>
     public static readonly float[] Scales = [1, 0.95f, 0.9f, 0.85f, 0.8f, 0.75f, 0.7f];
 
+    /// <summary>Spalten eines Nebenfensters mit so vielen gleichen Feldern, wenn genug Platz ist: Truhe vier, 36 Felder neun, wie in Vintage Story.</summary>
+    public static int SideColumns(int slots) => slots <= 4 ? System.Math.Max(1, slots) : slots <= 16 ? 4 : slots <= 24 ? 6 : slots % 9 == 0 ? 9 : 8;
+
+    /// <summary>Spalten im großen Fenster über dem Gepäck: höchstens <paramref name="most"/>, möglichst lauter volle Reihen.</summary>
+    public static int MainColumns(int slots, int most)
+    {
+        for (int columns = most; columns > most / 2; columns--)
+            if (slots % columns == 0) return columns;
+        return most;
+    }
+
     public static WindowPlan Arrange(float wide, float high, MainWindow main, IReadOnlyList<SideWindow> sides, float scaleNow = 1)
     {
         foreach (float s in Scales)

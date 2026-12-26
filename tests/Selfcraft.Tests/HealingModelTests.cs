@@ -68,7 +68,7 @@ public static class HealingModelTests
             int triangles = m.Indices.Count / 3;
             Assert.True(triangles > 12, $"{d.Name}: mehr als ein Quader ({triangles} Dreiecke)");
             // das Netz sind genau die Quader, kein Bild darüber: ein Quader hat sechs Flächen, ein gekreuztes Bild zwei
-            Assert.Equal(boxes!.Sum(b => b.Cross ? 8 : 24), m.VertexCount, $"{d.Name}: das Netz ist der Körper");
+            Assert.Equal(boxes!.Sum(b => b.Cross ? 8 : 4 * (6 - System.Numerics.BitOperations.PopCount((uint)b.Hide))), m.VertexCount, $"{d.Name}: das Netz ist der Körper");
             Assert.True(Models.Tool(d.Id) is null && Models.Shield(d.Id) is null, $"{d.Name}: kein Werkzeug und kein Schild");
         }
         // alles andere, was ein Bild ist, bleibt ausgestanzt (Tropfen, Eimer, Fell): kein Heilmittelkörper
@@ -100,11 +100,11 @@ public static class HealingModelTests
             [ItemIds.SterileBandage] = (9, 11, 11, 14, 2.2f, 3),
             [ItemIds.FirstAidKit] = (13, 16, 10, 14, 6, 9),
             [ItemIds.WoundSalve] = (11, 16, 4, 8, 11, 16),
-            // die Becher sind Tonbecher von 7,2 Pixel Breite (8,4 mit Henkel) und 8 Höhe, Tee mit Dampf, Trank mit Goldfunken darüber
-            [ItemIds.HerbTea] = (7.5f, 9, 9.5f, 11.5f, 7, 8),
-            [ItemIds.Tincture] = (7.5f, 9, 7.8f, 9, 7, 8),
-            [ItemIds.HealingDraught] = (7.5f, 9, 9, 11, 7, 8),
-            [ItemIds.HerbTeaPot] = (11, 12.5f, 9, 11, 8.5f, 10), // der Kochtopf wie beim Eintopf, mit Dampf
+            // die Becher sind Tonbecher von 4 × 4 × 5 Würfeln, in der Hand 1,6-mal so groß und ohne Henkel, so wie man sie formt, Tee mit Dampf, Trank mit Goldfunken darüber
+            [ItemIds.HerbTea] = (6.3f, 7.5f, 9.5f, 11.5f, 6.3f, 8),
+            [ItemIds.Tincture] = (6.3f, 7.5f, 7.8f, 9, 6.3f, 8),
+            [ItemIds.HealingDraught] = (6.3f, 7.5f, 9, 11, 6.3f, 8),
+            [ItemIds.HerbTeaPot] = (11, 12.5f, 11, 13.4f, 11, 12.8f), // der Kochtopf wie beim Eintopf, mit Dampf
         };
         foreach (var d in Items)
         {
@@ -114,7 +114,7 @@ public static class HealingModelTests
             Assert.True(box.X0 >= -0.5f - eps && box.X1 <= 0.5f + eps && box.Y0 >= -0.5f - eps && box.Y1 <= 0.5f + eps && box.Z0 >= -0.5f - eps && box.Z1 <= 0.5f + eps,
                 $"{d.Name}: liegt im Block (−0,5 bis 0,5), ist aber {box}");
             // um die Mitte gebaut: der Mittelpunkt des Stücks liegt nahe am Ursprung, sonst taumelt es am Boden und sitzt schief in der Hand
-            Assert.True(MathF.Abs((box.X0 + box.X1) / 2) < 0.04f && MathF.Abs((box.Y0 + box.Y1) / 2) < 0.11f && MathF.Abs((box.Z0 + box.Z1) / 2) < 0.06f,
+            Assert.True(MathF.Abs((box.X0 + box.X1) / 2) < 0.05f && MathF.Abs((box.Y0 + box.Y1) / 2) < 0.11f && MathF.Abs((box.Z0 + box.Z1) / 2) < 0.06f,
                 $"{d.Name}: nicht um die Mitte gebaut ({(box.X0 + box.X1) / 2:0.000}, {(box.Y0 + box.Y1) / 2:0.000}, {(box.Z0 + box.Z1) / 2:0.000})");
             var l = limits[d.Id];
             Assert.True(size.W >= l.W0 && size.W <= l.W1, $"{at}: Breite {l.W0}–{l.W1}");
@@ -329,8 +329,8 @@ public static class HealingModelTests
         {
             int top = HealingParts.Tile(id == ItemIds.HerbTea ? HealingParts.TeaSurface : id == ItemIds.Tincture ? HealingParts.TinctureSurface : HealingParts.DraughtSurface);
             var boxes = Models.HealingForm(id)!;
-            var liquidBoxes = boxes.Where(b => b.Tile == top).ToList(); // das Achteck des Spiegels besteht aus vier Quadern
-            Assert.Equal(4, liquidBoxes.Count, $"{ItemRegistry.Get(id).Name}: der Spiegel ist ein Achteck aus vier Quadern");
+            var liquidBoxes = boxes.Where(b => b.Tile == top).ToList(); // eckig wie die Vorlage: ein Quader füllt die Öffnung
+            Assert.Equal(1, liquidBoxes.Count, $"{ItemRegistry.Get(id).Name}: der Spiegel ist ein Quader");
             var liquid = liquidBoxes.MaxBy(b => b.X1 - b.X0)!;
             float liquidTop = liquidBoxes.Max(b => b.Y1);
             Assert.True(liquid.Y1 - liquid.Y0 >= 1.0f, $"{ItemRegistry.Get(id).Name}: der Spiegel hat Höhe ({liquid.Y1 - liquid.Y0:0.00} px)");

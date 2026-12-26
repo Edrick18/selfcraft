@@ -171,7 +171,7 @@ public partial class Probe
             var worn = ArmorRules.Parts(client.Armor, client.Builds);
             if (!worn.Select(p => p.Id).Order().SequenceEqual(all.Order()))
                 Fail($"{set.Key}: angezogen sind {worn.Length} Teile, nicht die {all.Length} vom Ständer");
-            float protection = MathF.Min(ArmorRules.MaxProtection, zones.Sum(z => ArmorParts.PieceProtection(OfZone(z), z))),
+            float protection = zones.Sum(z => ArmorParts.PieceProtection(OfZone(z), z)),
                 load = zones.Sum(z => ArmorParts.PieceLoad(OfZone(z), z)), warmth = zones.Sum(z => ArmorParts.PieceWarmth(OfZone(z), z));
             float gotProtection = ArmorRules.Protection(client.Armor, client.Builds), gotLoad = ArmorRules.Load(client.Armor, client.Builds),
                 gotWarmth = ArmorRules.Warmth(client.Armor, client.Builds);

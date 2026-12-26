@@ -211,6 +211,17 @@ public static class Casting
     /// <summary>Was die Form hergibt; 0, wenn das Metall nicht hineinpasst.</summary>
     public static ushort Result(MoldShape s, Metal m) => Metals.CastResult(s, m);
 
+    /// <summary>In so vielen Stufen zeigt sich, wie voll eine Gussform ist.</summary>
+    public const int FullForm = 16;
+
+    /// <summary>Welches Metall aus dieser Form dieses Stück gibt; null, wenn keines.</summary>
+    public static Metal? MetalOf(MoldShape s, ushort result)
+    {
+        foreach (var m in Enum.GetValues<Metal>())
+            if (Result(s, m) == result) return m;
+        return null;
+    }
+
     /// <summary>So viele Stück gibt eine Form: eines, aus der Kugelform gleich mehrere.</summary>
     public static int ResultCount(MoldShape s) => s == MoldShape.Ball ? GunItems.BallsPerMold : 1;
 }

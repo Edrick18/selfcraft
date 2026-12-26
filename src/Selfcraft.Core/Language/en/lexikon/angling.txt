@@ -1,0 +1,146 @@
+Angeln
+	Fishing
+Mit Rute, Schnur und Haken holst du Fische aus Flüssen, Seen, dem Meer und aus Höhlenwasser. Es gibt keine Anzeige dafür: Was unter Wasser geschieht, sagen dir der Schwimmer, die Schnur und die Rute.
+	With rod, line and hook you catch fish in rivers, lakes, the sea and cave water. There is no display for it: the float, the line and the rod tell you what is happening underwater.
+Auswerfen
+	Casting
+Angel in die Hand, Köder in die Nebenhand (Taste X tauscht die Hände). Beim Auswerfen kommt ein Köder an den Haken.
+	Rod in your hand, bait in your off hand (the X key swaps hands). When you cast, one piece of bait goes on the hook.
+Rechte Maustaste halten holt aus, loslassen wirft. Je länger du hältst, desto weiter fliegt der Schwimmer.
+	Hold the right mouse button to draw back, let go to cast. The longer you hold, the farther the float flies.
+# {0} first.Name, {1} first.Line:0
+Die Schnur am {0} ist {1} Blöcke lang. An Land bleibt der Schwimmer kurz liegen und kommt von allein zurück.
+	The line on the {0} is {1} blocks long. On land, the float lies still for a moment and comes back by itself.
+In fließendem Wasser treibt der Schwimmer ab. Rechte Maustaste halten holt ihn heran, ein Linksklick holt die Schnur ganz ein. Der Köder kommt dabei zurück.
+	In flowing water the float drifts away. Hold the right mouse button to pull it closer, left-click to bring the line all the way in. You get the bait back.
+Vom Boot aus geht es genauso.
+	It works the same way from a boat.
+Der Biss
+	The bite
+Sieht ein Fisch den Köder, kommt er heran. In klarem Wasser siehst du ihn.
+	When a fish sees the bait, it comes closer. In clear water you can see it.
+Zuckt der Schwimmer nur, zupft der Fisch noch. Warte: Ein Klick verscheucht ihn jetzt.
+	If the float only twitches, the fish is still nibbling. Wait: a click now scares it off.
+Taucht der Schwimmer ganz ab, klick sofort rechts. Das ist der Anschlag, der Haken sitzt.
+	When the float goes right under, right-click at once. That sets the hook.
+Bist du zu spät, hat der Fisch den Köder abgezogen. Hol den blanken Haken ein und wirf neu aus.
+	If you are too late, the fish has pulled off the bait. Bring in the bare hook and cast again.
+Der Kampf
+	The fight
+Rechte Maustaste halten holt Schnur ein, loslassen gibt nach.
+	Hold the right mouse button to pull in line, let go to give way.
+Der Fisch reißt immer wieder los und schwimmt zur Seite. Gib dann nach. Wird er ruhiger, hol ein.
+	The fish keeps bolting and swimming off to the side. Give way then. When it calms down, pull in.
+Biegt sich die Rute bis zur Spitze durch, knarrt sie und singt die Schnur, reißt sie gleich. Mit ihr sind Haken und Köder weg, und die Rute leidet.
+	When the rod bends right to the tip and creaks and the line sings, the line is about to snap. The hook and bait go with it, and the rod suffers.
+Hängt die Schnur zu lange schlaff, schüttelt er den Haken ab.
+	If the line hangs slack for too long, the fish shakes off the hook.
+Mit jedem Schub wird er müder. Ein müder Fisch kommt an die Oberfläche und lässt sich ans Ufer ziehen, dort springt er dir zappelnd entgegen.
+	Every burst tires it more. A tired fish comes to the surface and lets you pull it to the bank, where it jumps toward you, flapping.
+# {0} first.Name
+Am {0} sind kleine Fische leicht. Ein Hecht ist eine Leistung, ein Wels reißt fast immer ab. Bessere Ruten halten mehr.
+	With the {0}, small fish are easy. A pike is an achievement, a catfish almost always breaks away. Better rods hold more.
+Die Ruten
+	The rods
+Rute
+	Rod
+Schnur
+	Line
+hält
+	Holds
+holt ein
+	Reels in
+besonders
+	Special
+# {0} braked.Name, {1} ledger.Name
+Mit Bremse ({0}, {1}) läuft die Schnur von selbst ab, wenn der Fisch zu stark zieht. Die Rolle surrt, die Spule dreht rückwärts, und er gewinnt Strecke.
+	With a brake ({0}, {1}), the line runs out by itself when the fish pulls too hard. The reel whirs, the spool turns backward, and the fish gains distance.
+Lass die Rolle dann laufen und hol erst ein, wenn sie still ist. Kurbelst du gegen einen viel zu starken Fisch weiter, scheuert die Schnur durch.
+	Let the reel run then, and do not reel in until it is quiet. If you keep cranking against a fish that is far too strong, the line wears through.
+Ist alle Schnur draußen, hilft auch die Bremse nicht mehr.
+	Once all the line is out, the brake cannot help you either.
+Mit dem Blinker
+	Using a lure
+Ein Blinker ist ein Kunstköder aus blankem Metall. Er liegt wie ein Köder in der Nebenhand, wird aber nicht gefressen und kommt beim Einholen zurück.
+	A lure is artificial bait made of shiny metal. Like bait, it goes in your off hand, but it is not eaten and comes back when you reel in.
+# {0} string.Join(" oder ", Angling.Rods.Where(r => r.Spins).Selec…, {1} first.Name
+Er braucht eine Rute mit Ringen: {0}. Am {1} sitzt die Schnur fest an der Spitze, dort geht er nicht.
+	It needs a rod with rings: {0}. On the {1} the line is fixed to the tip, so a lure does not work there.
+Er lockt nur, solange er sich bewegt. Hol ihn in Zügen ein: kurz halten, kurz loslassen. Im Wasser siehst du ihn blitzen und den Fisch dahinter.
+	It attracts fish only while it moves. Bring it in with short pulls: hold briefly, let go briefly. In the water you can see it flash, and the fish behind it.
+Kurbelst du ohne Pause, holt der Fisch ihn nicht ein. Lässt du ihn liegen, verliert der Fisch das Interesse.
+	If you crank without a pause, the fish cannot catch up with it. If you let it lie, the fish loses interest.
+Der Biss kommt hart und ohne Zupfen, meist wenn du innehältst. Klick dann sofort rechts.
+	The bite comes hard and without nibbling, usually when you pause. Right-click at once.
+# {0} Hunters(BaitKind.Spinner)
+Ihm jagen nach: {0}. Selten nimmt ihn ein Wels. Friedfische wie Karpfen, Rotauge und Hering lässt er kalt.
+	These fish chase it: {0}. A catfish takes it only rarely. Peaceful fish such as carp, roach and herring ignore it.
+Der Kupferblinker läuft dicht unter der Fläche. Der Bronzeblinker sinkt schneller und läuft tiefer, das mögen Hecht und Kabeljau lieber.
+	The copper lure runs just below the surface. The bronze lure sinks faster and runs deeper, which pike and cod prefer.
+Reißt die Schnur, ist der Blinker weg.
+	If the line snaps, the lure is gone.
+Angeln am Grund
+	Bottom fishing
+# {0} ledger.Name
+Die {0} hat keinen Schwimmer. Ein Senkblei zieht den Köder auf den Grund, die Schnur läuft schräg ins Wasser. Gegossen wird es aus Zinn.
+	The {0} has no float. A sinker pulls the bait to the bottom, and the line runs into the water at an angle. The sinker is cast from tin.
+Unten suchen die Fische der Tiefe. Wels, Aal, Kabeljau und Flunder beißen dort öfter, auch große Karpfen, und im Schnitt sind die Fische größer.
+	Down there, the deep-water fish look for food. Catfish, eel, cod and flounder bite more often there, large carp too, and on average the fish are bigger.
+Den Biss hörst du: Klingelt das Glöckchen leise, zupft der Fisch. Läutet es laut und schlägt die Spitze aus, klick rechts.
+	You hear the bite: if the little bell tinkles softly, the fish is nibbling. When it rings loudly and the tip jerks, right-click.
+Sie wirft weit, aber nicht so genau, und holt langsamer ein als die Rollenrute.
+	It casts far, but not as accurately, and reels in more slowly than the reel rod.
+Vom Boot aus sinkt das Blei auch direkt neben der Bordwand auf den Grund.
+	From a boat, the sinker also goes down to the bottom right beside the hull.
+Welcher Köder für wen
+	Which bait for which fish
+Einen Köder, den sie nicht mag, nimmt eine Art viel seltener. An einem blanken Haken beißt kaum etwas.
+	Fish take bait their species does not like far less often. Hardly anything bites on a bare hook.
+mag
+	Likes
+beißt am besten
+	Bites best
+Regenwürmer findest du beim Graben in Erde. Dunkler, feuchter Boden hat die meisten: am Wasser, in regenreicher Gegend und bei Regen. In gefrorenem Boden ist keiner.
+	You find earthworms when you dig in soil. Dark, moist ground has the most: near water, in rainy regions and during rain. There are none in frozen ground.
+Als Fleisch taugen rohes Fleisch, rohes Geflügel, Krebse, Froschschenkel und Quallen. Muschelfleisch nehmen alle, die Würmer mögen. Als Köderfisch dienen kleine Fische und rohes Filet.
+	Raw meat, raw poultry, crabs, frog legs and jellyfish count as meat. Every fish that likes worms takes mussel meat. Small fish and raw fillet serve as baitfish.
+Die Reuse
+	The fish trap
+Aus Schilf, Stöcken und einem Seil, schon in der Steinzeit. Der Korb steht auf dem Grund im Wasser. Setz ihn an eine flache Stelle, die du vom Ufer aus erreichst.
+	Made from reeds, sticks and a rope, as early as the Stone Age. The basket stands on the bottom in the water. Place it in a shallow spot you can reach from the bank.
+# {0} Angling.TrapBait
+Rechtsklick mit Köder legt ein Stück hinein, mit Umschalt so viel, wie passt (bis zu {0}). Jeder Fang frisst eins.
+	Right-click with bait to put one piece in, with Shift as much as fits (up to {0}). Every catch eats one.
+# {0} Angling.TrapHours:0, {1} Angling.TrapCatch
+Wo kleine Fische leben, geht im Schnitt alle {0} Spielstunden einer hinein, höchstens {1}. Das geht weiter, auch wenn du weit weg bist.
+	Where small fish live, one swims in every {0} game hours on average, up to {1}. This goes on even when you are far away.
+Wo Krebse leben, sitzt manchmal einer darin, mit Fleisch als Köder öfter.
+	Where crabs live, there is sometimes one inside, more often with meat as bait.
+Große Fische passen nicht durch die Öffnung. In Pfützen bleibt sie leer.
+	Large fish do not fit through the opening. In puddles it stays empty.
+Ob etwas darin ist, siehst du durch die Ruten. Rechtsklick holt den Fang heraus, danach mit leerer Hand den Köder.
+	You can see through the wicker whether anything is inside. Right-click to take out the catch, and after that, with an empty hand, the bait.
+kleine Fische
+	small fish
+nichts
+	nothing
+zügig
+	brisk
+schnell
+	fast
+Bremse, Senkblei, Glöckchen
+	brake, sinker, bell
+Bremse, Blinker
+	brake, lure
+Blinker
+	lure
+schnell gebaut
+	quick to make
+zu jeder Zeit
+	at any time
+morgens und abends
+	mornings and evenings
+nachts
+	at night
+am Tag
+	by day

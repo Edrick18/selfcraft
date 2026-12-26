@@ -81,7 +81,7 @@ public static class HardeningTests
             Near(hard.Damage, done.Damage, "gehärtet: so scharf wie hart");
             Near(plain.Durability * (1 + gain), done.Durability, "gehärtet: hält länger", 1);
             Near(plain.Durability * (1 + gain) * 0.7f, ItemRegistry.Durability(Done(id, cracked: true)), "gehärtet mit Rissen", 1);
-            Assert.True(hard.Tier == plain.Tier && hard.Penetration == plain.Penetration && hard.ExtraReach == plain.ExtraReach, "sonst dasselbe Werkzeug");
+            Assert.True(hard.Tier == plain.Tier && hard.Blow == plain.Blow && hard.ExtraReach == plain.ExtraReach, "sonst dasselbe Werkzeug");
         }
         Assert.True(Hardening.Sharpness(Done(ToolMaterials.Id(Metal.Steel, MaterialPart.Spear))) == 1.25f, "auch geworfen");
 
@@ -266,7 +266,7 @@ public static class HardeningTests
 
         g.Server.SetFireTemperatureForTest(forge, 900);
         g.Server.PutInContainerForTest(forge, ContainerRules.ForgeHeatSlot, Hot(SteelSword, 700));
-        Both(() => bernd.Displays.TryGetValue(forge, out var on) && on.Length == 1 && on[0].Id == SteelSword && Hardening.Look(on[0]) != 0, "das Schwert liegt sichtbar in der Esse");
+        Both(() => bernd.Displays.TryGetValue(forge, out var on) && on.Length == HearthView.ForgeState + 1 && on[HearthView.ForgePiece].Id == SteelSword && Hardening.Look(on[0]) != 0, "das Schwert liegt sichtbar in der Esse");
 
         g.Server.PutInContainerForTest(anvil, ContainerRules.AnvilInputSlot, Hot(SteelSword, 900));
         Both(() => bernd.Anvils.TryGetValue(anvil, out var v) && v.Item.Id == SteelSword && Hardening.SplitLook(Hardening.Look(v.Item)).Glow == 3, "und heiß auf dem Amboss");

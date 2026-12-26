@@ -50,6 +50,8 @@ public partial class Probe : Node
             _main.ShowMenu(null);
             await Seconds(1);
             Shot("0_menu");
+            if (_join is null && Only is not null && Want(nameof(LanguageLook))) await LanguageMenu();
+            if (Only is not null && Want("English")) UseEnglish(); // Probe.Language.cs: alle weiteren Schritte auf Englisch
             if (_join is null && Want(nameof(StartScreen))) await StartScreen();
             if (_join is null && Want(nameof(CharacterLook))) await CharacterMenu();
             if (_join is null && Want(nameof(WorldMap))) await WorldMapMenu();
@@ -182,6 +184,8 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(HerdsAndOffspring))) await HerdsAndOffspring(s);
             if (s.Server is not null && Want(nameof(AnimalGallery))) await AnimalGallery(s);
             if (s.Server is not null && Want(nameof(AnimalActs))) await AnimalActs(s);
+            if (s.Server is not null && Want(nameof(BeastLooks))) await BeastLooks(s);
+            if (s.Server is not null && Want(nameof(BeastLife))) await BeastLife(s);
             if (s.Server is not null && Want(nameof(MonsterActs))) await MonsterActs(s);
             if (s.Server is not null && Want(nameof(MonsterLight))) await MonsterLight(s);
             if (s.Server is not null && Want(nameof(NewMonsters))) await NewMonsters(s);
@@ -237,6 +241,8 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(PowerLines))) await PowerLines(s);
             if (s.Server is not null && Want(nameof(ConstructWalls))) await ConstructWalls(s);
             if (s.Server is not null && Want(nameof(Gates))) await Gates(s);
+            if (s.Server is not null && Want(nameof(FenceRows))) await FenceRows(s);
+            if (s.Server is not null && Want(nameof(FencePen))) await FencePen(s);
             if (s.Server is not null && Want(nameof(GlazingLook))) await GlazingLook(s);
             if (s.Server is not null && Want(nameof(ChipsLook))) await ChipsLook(s);
             if (s.Server is not null && Want(nameof(ControlsLook))) await ControlsLook(s);
@@ -267,6 +273,13 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(PeatLook))) await PeatLook(s);
             if (s.Server is not null && Want(nameof(PeatFire))) await PeatFire(s);
             if (s.Server is not null && Want(nameof(TreeSeedLook))) await TreeSeedLook(s);
+            if (s.Server is not null && Want(nameof(BerryStages))) await BerryStages(s);
+            if (s.Server is not null && Want(nameof(BerryLooks))) await BerryLooks(s);
+            if (s.Server is not null && Want(nameof(BerryLooksAll))) await BerryLooksAll(s);
+            if (s.Server is not null && Want(nameof(BerryWood))) await BerryWood(s);
+            if (s.Server is not null && Want(nameof(BerryWild))) await BerryWild(s);
+            if (s.Server is not null && Want(nameof(BerryWork))) await BerryWork(s);
+            if (s.Server is not null && Want(nameof(BerryCost))) await BerryCost(s);
             if (s.Server is not null && Want(nameof(Curing))) await Curing(s);
             if (s.Server is not null && Want(nameof(RecipeTimes))) await RecipeTimes(s);
             if (s.Server is not null && Want(nameof(MealsLook))) await MealsLook(s);
@@ -277,6 +290,7 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(Felling))) await Felling(s);
             if (s.Server is not null && Want(nameof(AutoWorkLook))) await AutoWorkLook(s);
             if (s.Server is not null && Want(nameof(HoldKnapLook))) await HoldKnapLook(s);
+            if (s.Server is not null && Want(nameof(WorkMenuLook))) await WorkMenuLook(s);
             if (s.Server is not null && Want(nameof(BowyerWork))) await BowyerWork(s);
             if (s.Server is not null && Want(nameof(BowyerLook))) await BowyerLook(s);
             if (s.Server is not null && Want(nameof(BowyerBench))) await BowyerBench(s);
@@ -292,6 +306,10 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(WorldCraftHeaps))) await WorldCraftHeaps(s);
             if (s.Server is not null && Want(nameof(WorldCraftKitchen))) await WorldCraftKitchen(s); // Probe.WorldCraft.Kitchen.cs
             if (s.Server is not null && Want(nameof(WorldCraftPages))) await WorldCraftPages(s);
+            if (s.Server is not null && Want(nameof(ShroomFarmLooks))) await ShroomFarmLooks(s); // Pilzzucht (Probe.ShroomFarm.cs)
+            if (s.Server is not null && Want(nameof(ShroomFarmDeeds))) await ShroomFarmDeeds(s);
+            if (s.Server is not null && Want(nameof(ShroomFarmGrows))) await ShroomFarmGrows(s);
+            if (s.Server is not null && Want(nameof(ShroomFarmBags))) await ShroomFarmBags(s); // Probe.ShroomFarm.Bags.cs
             if (s.Server is not null && Want(nameof(EarthStages))) await EarthStages(s);
             if (s.Server is not null && Want(nameof(EarthHouse))) await EarthHouse(s);
             if (s.Server is not null && Want(nameof(RammerLook))) await RammerLook(s);
@@ -329,6 +347,7 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(SoundCheck))) await Tried(nameof(SoundCheck), () => SoundCheck(s));
             if (s.Server is not null && Only is not null && Want(nameof(SoundDeeds))) await Tried(nameof(SoundDeeds), () => SoundDeeds(s));
             if (s.Server is not null && Only is not null && Want(nameof(SoundBeasts))) await Tried(nameof(SoundBeasts), () => SoundBeasts(s));
+            if (s.Server is not null && Only is not null && Want(nameof(SoundGrowl))) await Tried(nameof(SoundGrowl), () => SoundGrowl(s));
             if (s.Server is not null && Only is not null && Want(nameof(SoundScenes))) await Tried(nameof(SoundScenes), () => SoundScenes(s));
             if (s.Server is not null && Only is not null && Want(nameof(RainRings))) await Tried(nameof(RainRings), () => RainRings(s));
             if (s.Server is not null && Only is not null && Want(nameof(RoomSwitch))) await Tried(nameof(RoomSwitch), () => RoomSwitch(s));
@@ -338,6 +357,12 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(RuinsLook))) await RuinsLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(RuinsMine))) await RuinsMine(s); // nur auf Wunsch, RuinsLook zeigt ihn mit
             if (s.Server is not null && Want(nameof(RuinsRealLook))) await RuinsRealLook(s);
+            if (s.Server is not null && Want(nameof(WrecksFirst))) await WrecksFirst(s);
+            if (s.Server is not null && Want(nameof(WrecksMachines))) await WrecksMachines(s);
+            if (s.Server is not null && Want(nameof(WrecksSmall))) await WrecksSmall(s);
+            if (s.Server is not null && Want(nameof(WrecksInside))) await WrecksInside(s);
+            if (s.Server is not null && Only is not null && Want(nameof(WrecksElsewhere))) await WrecksElsewhere(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(WrecksHeld))) await WrecksHeld(s); // nur auf Wunsch
             if (s.Server is not null && Want(nameof(HealingLook))) await HealingLook(s);
             if (s.Server is not null && Want(nameof(HealOthersLook))) await HealOthersLook(s);
             if (s.Server is not null && Want(nameof(FormsFood))) await FormsFood(s);
@@ -351,6 +376,7 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(FrameCost))) await FrameCost(s);
             if (s.Server is not null && Only is not null && Want(nameof(Settings))) await Settings(s);
             if (s.Server is not null && Only is not null && Want(nameof(SettingsLevels))) await SettingsLevels(s);
+            if (s.Server is not null && Only is not null && Want(nameof(LanguageLook))) await LanguageLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(SettingsLevelsFar))) await SettingsLevelsFar(s);
             if (s.Server is not null && Only is not null && Want(nameof(SightLook))) await SightLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(GrassLook))) await GrassLook(s);
@@ -415,22 +441,30 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(SteamWorks))) await SteamWorks(s);
             if (s.Server is not null && Want(nameof(StainlessLook))) await StainlessLook(s);
             if (s.Server is not null && Want(nameof(IceboxLook))) await IceboxLook(s);
+            if (s.Server is not null && Want(nameof(HandFedLook))) await HandFedLook(s);
             if (s.Server is not null && Want(nameof(RailTrack))) await RailTrack(s);
             if (s.Server is not null && Want(nameof(RailWagons))) await RailWagons(s);
             if (s.Server is not null && Want(nameof(DoorsLook))) await DoorsLook(s);
             if (s.Server is not null && Want(nameof(StrikeThroughGrass))) await StrikeThroughGrass(s);
+            if (s.Server is not null && Want(nameof(CombatLook))) await CombatLook(s);
             if (s.Server is not null && Want(nameof(HouseLook))) await HouseLook(s);
             if (s.Server is not null && Want(nameof(MineralsLook))) await MineralsLook(s);
             if (s.Server is not null && Want(nameof(MineralsLumps))) await MineralsLumps(s);
             if (s.Server is not null && Want(nameof(MineralsMelt))) await MineralsMelt(s);
+            if (s.Server is not null && Only is not null && Want(nameof(OreSurface))) await OreSurface(s); // nur auf Wunsch
             if (s.Server is not null && Want(nameof(ChromiteLook))) await ChromiteLook(s);
             if (s.Server is not null && Want(nameof(LeadSulfurLook))) await LeadSulfurLook(s);
             if (s.Server is not null && Want(nameof(BagsLook))) await BagsLook(s);
             if (s.Server is not null && Want(nameof(RefitLook))) await RefitLook(s);
             if (s.Server is not null && Want(nameof(WindowsLook))) await WindowsLook(s);
             if (s.Server is not null && Want(nameof(PilesLook))) await PilesLook(s);
+            if (s.Server is not null && Want(nameof(PileSizes))) await PileSizes(s);
+            if (s.Server is not null && Want(nameof(TemplatesLook))) await TemplatesLook(s);
+            if (s.Server is not null && Want(nameof(TemplatesCost))) await TemplatesCost(s);
             if (s.Server is not null && Want(nameof(SunkItemsLook))) await SunkItemsLook(s);
             if (s.Server is not null && Want(nameof(StuffsLook))) await StuffsLook(s);
+            if (s.Server is not null && Want(nameof(MushroomsLook))) await MushroomsLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(ShroomSecrets))) s = await ShroomSecrets(s); // wechselt zweimal die Welt
 
             Note("Klänge: " + string.Join(", ", s.Audio.Played.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}")));
             s.SetPaused(true);
@@ -444,6 +478,8 @@ public partial class Probe : Node
         }
         finally
         {
+            if (Only is not null && Want("English")) NoteOpenTexts();
+            if (MeasuresTexts) NoteMisfits();
             var lone = LoneNodes(); // Probe.WorldMemory.cs; hier nur zur Kenntnis, in der laufenden Welt kann ein Teil gerade auf seinen Platz warten
             if (lone.Count > 0) Note($"Knoten ohne Eltern am Ende: {CountByType(lone)}");
             Note(_failed ? "ERGEBNIS: FEHLER" : "ERGEBNIS: OK");
@@ -1106,6 +1142,7 @@ public partial class Probe : Node
 
     private void Shot(string name)
     {
+        if (MeasuresTexts) MeasureTexts(name); // Probe.TextFit.cs
         var img = GetViewport().GetTexture().GetImage();
         string path = Path.Combine(_dir, name + ".png");
         // Selten (etwa eines von tausend) kommt eine Datei mit falscher Prüfsumme heraus, die kein Bildprogramm öffnet: nachlesen und neu schreiben

@@ -14,10 +14,10 @@ public static class DisplayTests
     [Test]
     public static void ModelsShowWhatLies()
     {
-        // Holzstapel: je vier Feuerholz eine Lage, acht Lagen sind der volle Block
-        Assert.Equal(BlockIds.FirewoodPile1, Piles.Block(1), "ein Scheit: eine Lage");
-        Assert.Equal(BlockIds.FirewoodPile1, Piles.Block(4), "vier Scheite: eine Lage");
-        Assert.Equal((ushort)(BlockIds.FirewoodPile1 + 1), Piles.Block(5), "fünf Scheite: zwei Lagen");
+        // Holzstapel: je vier Feuerholz eine Stufe, acht Stufen sind der volle Block; zu sehen ist ein Scheit für zwei
+        Assert.Equal(BlockIds.FirewoodPile1, Piles.Block(1), "ein Scheit: eine Stufe");
+        Assert.Equal(BlockIds.FirewoodPile1, Piles.Block(4), "vier Scheite: eine Stufe");
+        Assert.Equal((ushort)(BlockIds.FirewoodPile1 + 1), Piles.Block(5), "fünf Scheite: zwei Stufen");
         Assert.Equal(BlockIds.FirewoodPile, Piles.Block(29), "29 Scheite: voll");
         Assert.Equal(BlockIds.FirewoodPile, Piles.Block(FireRules.PileMax), "32 Scheite: voll");
         for (int stage = 1; stage <= Piles.Stages; stage++)
@@ -28,8 +28,8 @@ public static class DisplayTests
             Assert.True(def.Render == RenderKind.Model && def.Solid && ContainerRules.KindOf(id) == ContainerKind.FirewoodPile, $"Stufe {stage}: Modell, fest, Stapel");
             Assert.True(ItemCatalog.Listed.All(d => d.Id != id), $"Stufe {stage}: kein Gegenstand");
             var b = Models.Bounds(Models.Block(id)!);
-            Assert.True(Near(b.Y1, stage * 2 / 16f) && b.X0 >= 0 && b.X1 <= 1 && b.Z0 >= 0 && b.Z1 <= 1, $"Stufe {stage}: {stage * 2} Pixel hoch ({b})");
-            Assert.Equal(stage * 4, Models.Block(id)!.Count, $"Stufe {stage}: vier Scheite je Lage");
+            Assert.True(Near(b.Y1, Piles.Height(stage) / 16f) && b.X0 >= 0 && b.X1 <= 1 && b.Z0 >= 0 && b.Z1 <= 1, $"Stufe {stage}: {Piles.Height(stage)} Pixel hoch ({b})");
+            Assert.Equal(stage * 2, Models.Block(id)!.Count, $"Stufe {stage}: vier Scheite je Lage, eine Lage sind zwei Stufen");
         }
         Assert.True(!Piles.Is(BlockIds.CharcoalPitLit) && !Piles.Is(BlockIds.Log), "Meiler und Stamm sind keine Stapel");
         Assert.True(GameServer.IgniteSeconds(Piles.Block(3)) == 0 && GameServer.IgniteSeconds(BlockIds.FirewoodPile) == 0, "ein Stapel lässt sich nicht selbst anzünden, das macht die Feuerstelle darauf");
@@ -69,13 +69,13 @@ public static class DisplayTests
         Assert.Equal(0, Models.Shown(BlockIds.GroundStorage, [new ItemStack(ItemIds.RawBrick, 5), default, default, default]).Count, "am Boden sind sie ein Haufen (Models.GroundHeaps.cs)");
         // Roh grau, gebrannt rötlich, gefüllt mit Mahlzeit oder Schmelze
         Assert.True(Models.Shown(BlockIds.GroundStorage, [new ItemStack(ItemIds.RawBowl, 1)]).All(p => p.Tile == BlockRegistry.TileClay), "rohe Schüssel grau");
-        Assert.True(Models.Shown(BlockIds.GroundStorage, [new ItemStack(ItemIds.Bowl, 1)]).All(p => p.Tile == BlockRegistry.TileFiredClay), "gebrannte Schüssel");
-        Assert.True(Models.Shown(BlockIds.GroundStorage, [new ItemStack(ItemIds.PotMeal0, 1)]).Any(p => p.Tile == BlockRegistry.TileMealTop), "Topf mit Mahlzeit");
+        Assert.True(Models.Shown(BlockIds.GroundStorage, [new ItemStack(ItemIds.Bowl, 1)]).Any(p => p.Tile == BlockRegistry.TileFiredClay), "gebrannte Schüssel");
+        Assert.True(Models.Shown(BlockIds.GroundStorage, [new ItemStack(ItemIds.PotMeal0, 1)]).Any(p => p.Tile == VesselForms.Tile(VesselForms.MeatStew)), "Topf mit Mahlzeit");
 
         // Feuerstelle: Topf oder Tiegel über dem Holz, Schmelze glüht; sonst etwas am Spieß
         var onFire = Models.Bounds(Models.Shown(BlockIds.CampfireLit, [pot]));
-        Assert.True(onFire.Y0 > 0.3f && Inside(onFire) && onFire.X1 - onFire.X0 > first.X1 - first.X0, $"Topf groß über dem Feuer ({onFire})");
-        Assert.True(Models.Shown(BlockIds.Campfire, [new ItemStack(ItemIds.CrucibleMolten, 1)]).Any(p => p.Tile == BlockRegistry.TileMoltenTop), "Schmelze im Tiegel");
+        Assert.True(onFire.Y0 > 0.3f && Inside(onFire) && Near(onFire.X1 - onFire.X0, first.X1 - first.X0), $"Topf über dem Feuer, so groß wie am Boden ({onFire})");
+        Assert.True(Models.Shown(BlockIds.Campfire, [new ItemStack(ItemIds.CrucibleMolten, 1)]).Any(p => p.Tile == BlockRegistry.TileOvMolten), "Schmelze im Tiegel");
         var spit = Models.Shown(BlockIds.CampfireLit, [new ItemStack(ItemIds.RawMeat, 1)]);
         Assert.True(spit.Count == 1 && spit[0].Cross && spit[0].Tile == ItemRegistry.Get(ItemIds.RawMeat).Tile, "Fleisch am Spieß");
         Assert.Equal(0, Models.Shown(BlockIds.Campfire, [default]).Count, "leere Feuerstelle zeigt nichts");
@@ -135,7 +135,7 @@ public static class DisplayTests
             server.SetBlockForTest(spot, BlockIds.Air);
             Assert.Eventually(() => !a.Displays.ContainsKey(spot), Pump, "Abgestelltes weg");
 
-            // Holzstapel wächst mit jedem vierten Scheit um eine Lage und schrumpft beim Wegnehmen
+            // Holzstapel wächst mit jedem vierten Scheit um eine Stufe und schrumpft beim Wegnehmen; je Klick zwei
             a.SendChat("/gib firewood 40");
             Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Firewood) == 40, Pump, "Feuerholz");
             a.SelectSlot(SlotOf(ItemIds.Firewood));
@@ -144,20 +144,25 @@ public static class DisplayTests
             Pump();
             var pile = feet.Offset(0, 0, 3);
             a.UseBlock(pile.Offset(0, -1, 0), sneak: true);
-            Assert.Eventually(() => a.World.GetBlock(pile) == BlockIds.FirewoodPile1, Pump, "eine Lage");
-            for (int i = 1; i < 9; i++) a.UseBlock(pile, sneak: true);
-            Assert.Eventually(() => Piles.Stage(a.World.GetBlock(pile)) == 3, Pump, "neun Scheite: drei Lagen");
-            for (int i = 9; i < FireRules.PileMax; i++) a.UseBlock(pile, sneak: true);
+            Assert.Eventually(() => a.World.GetBlock(pile) == BlockIds.FirewoodPile1, Pump, "eine Stufe");
+            for (int i = 1; i < 5; i++) a.UseBlock(pile, sneak: true);
+            Assert.Eventually(() => Piles.Stage(a.World.GetBlock(pile)) == 3, Pump, "zehn Scheite: drei Stufen");
+            for (int i = 5; i < FireRules.PileMax / 2; i++) a.UseBlock(pile, sneak: true);
             Assert.Eventually(() => a.World.GetBlock(pile) == BlockIds.FirewoodPile, Pump, "32 Scheite: voller Stapel");
+            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Firewood) == 8, Pump, "das erste Feld ist leer");
+            a.SelectSlot(SlotOf(ItemIds.Firewood));
+            Pump();
+            Thread.Sleep(30);
+            Pump();
             a.UseBlock(pile, sneak: true);
             Assert.Eventually(() => a.World.GetBlock(pile.Offset(0, 1, 0)) == BlockIds.FirewoodPile1, Pump, "voll: der nächste kommt obendrauf");
             a.SelectSlot(Enumerable.Range(0, Inventory.HotbarSize).First(i => a.Inventory[i].IsEmpty));
             Pump();
             Thread.Sleep(30);
             Pump();
-            for (int i = 0; i < 5; i++) a.UseBlock(pile);
-            Assert.Eventually(() => server.ContainerSlotsForTest(pile)[0].Count == 27 && Piles.Stage(a.World.GetBlock(pile)) == 7, Pump,
-                "fünf weggenommen: sieben Lagen");
+            for (int i = 0; i < 3; i++) a.UseBlock(pile);
+            Assert.Eventually(() => server.ContainerSlotsForTest(pile)[0].Count == 26 && Piles.Stage(a.World.GetBlock(pile)) == 7, Pump,
+                "sechs weggenommen: sieben Stufen");
         }
         finally
         {

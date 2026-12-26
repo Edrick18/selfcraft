@@ -23,7 +23,7 @@ public static class RepeaterTests
     {
         f.A.SelectSlot(0);
         f.Server.SetSlotForTest("Anna", 0, stack);
-        Assert.Eventually(() => f.A.Inventory[0] == stack && f.A.Inventory.Selected == 0, f.Pump, "in der Hand");
+        Assert.Eventually(() => Assert.Placed(f.A.Inventory[0], stack) && f.A.Inventory.Selected == 0, f.Pump, "in der Hand");
     }
 
     private static int Fired(this HuntTests.Field f) => f.Events.Count(e => e is ClientEvent.GunFired);

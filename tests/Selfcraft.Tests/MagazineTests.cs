@@ -25,7 +25,7 @@ public static class MagazineTests
     private static void Put(this HuntTests.Field f, int slot, ItemStack stack)
     {
         f.Server.SetSlotForTest("Anna", slot, stack);
-        Assert.Eventually(() => f.A.Inventory[slot] == stack, f.Pump, "im Feld");
+        Assert.Eventually(() => Assert.Placed(f.A.Inventory[slot], stack), f.Pump, "im Feld");
     }
 
     private static void Hold(this HuntTests.Field f, ItemStack stack)
@@ -179,7 +179,7 @@ public static class MagazineTests
         Assert.Eventually(() => Enumerable.Range(1, Inventory.HotbarSize - 1).All(i => !f.A.Inventory[i].IsEmpty) && f.A.Inventory.Size == Inventory.FirstContent, f.Pump, "kein Feld mehr frei, keine Tasche");
         f.A.Gun(GunAct.Unload);
         Assert.Eventually(() => f.Server.LooseStacksForTest().Contains(Mag(ItemIds.ModernPistolMag, Pistol, 9)), f.Pump, "es liegt am Boden, mit neun Patronen");
-        Assert.True(GunState.Loaded(f.A.Inventory[0]).Count == 0, "und ist nicht mehr in der Waffe");
+        Assert.Eventually(() => GunState.Loaded(f.A.Inventory[0]).Count == 0, f.Pump, "und ist nicht mehr in der Waffe");
     });
 
     // ---------------- Unterwegs ----------------

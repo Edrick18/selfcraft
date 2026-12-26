@@ -310,8 +310,9 @@ public static class MonsterLightTests
     [Test]
     public static void HitFromTheLightTheyComeAnyway() => Each((h, kind, who) =>
     {
-        // Fackel hinter dem Spieler: er steht im Licht (8), das Monster vor ihm im Dunkeln (höchstens 6)
+        // Fackel hinter dem Spieler: er steht im Licht (8), das Monster vor ihm im Dunkeln (höchstens 6). So weit reicht ein Speer, die Faust nicht
         h.Set(-6, 0, 0, BlockIds.Torch);
+        h.Hold(ItemIds.FlintSpear);
         int id = h.Spawn(kind, 2.2, 0);
         h.Until(() => h.A.Entities.ContainsKey(id), "zu sehen");
         h.Hit(id, 2.2, 0);

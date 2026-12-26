@@ -19,7 +19,7 @@ public static class ItemFormsFoodTests
     private static readonly ushort[] Expected =
     [
         ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.Egg, ItemIds.FertileEgg, ItemIds.CookedEgg, ItemIds.Tallow,
-        ItemIds.Berries, ItemIds.Grapes, ItemIds.Carrot, ItemIds.Parsnip, ItemIds.Onion, ItemIds.Turnip, ItemIds.Cabbage, ItemIds.Fennel, ItemIds.Licorice,
+        .. BerryItems.Berries, ItemIds.Grapes, ItemIds.Carrot, ItemIds.Parsnip, ItemIds.Onion, ItemIds.Turnip, ItemIds.Cabbage, ItemIds.Fennel, ItemIds.Licorice,
         ItemIds.Soybean, ItemIds.Peanut, ItemIds.CassavaRaw, ItemIds.CassavaSoaked, ItemIds.Cassava,
         ItemIds.Pineapple, ItemIds.PineappleSlice, ItemIds.PineappleSeeds, ItemIds.Pumpkin, ItemIds.PumpkinSlice,
         ItemIds.Wheat, ItemIds.RoastedGrain, ItemIds.Rye, ItemIds.Amaranth, ItemIds.Rice, ItemIds.Sunflower, ItemIds.FlaxGrain, ItemIds.SoakedGrain, ItemIds.Malt,
@@ -75,7 +75,7 @@ public static class ItemFormsFoodTests
     }
 
     private static string Signature(ushort id, bool withTiles) =>
-        string.Join(";", Models.ItemForm(id)!.Select(b => $"{b.X0:0.#},{b.Y0:0.#},{b.Z0:0.#},{b.X1:0.#},{b.Y1:0.#},{b.Z1:0.#},{(withTiles ? b.Tile : 0)},{b.RotX:0},{b.RotY:0},{b.RotZ:0}").Order());
+        string.Join(";", Models.ItemForm(id)!.Select(b => $"{b.X0:0.#},{b.Y0:0.#},{b.Z0:0.#},{b.X1:0.#},{b.Y1:0.#},{b.Z1:0.#},{(withTiles ? $"{b.Tile},{b.Du:0.00},{b.Dv:0.00}" : "")},{b.RotX:0},{b.RotY:0},{b.RotZ:0}").Order());
 
     // ---------------- Formen ----------------
 
@@ -376,7 +376,7 @@ public static class ItemFormsFoodTests
 
         var seen = new HashSet<string>();
         var used = new HashSet<int>();
-        foreach (ushort id in Ids) used.UnionWith(TilesOf(id));
+        foreach (ushort id in Ids) used.UnionWith(TilesOf(id).Where(tile => !Pies.IsBake(id) || tile >= BlockRegistry.TileFormFood0)); // Pasteten und Kuchen tragen sonst die Kacheln vom Brett (PieTests)
         for (int k = 0; k < FoodParts.Count; k++)
         {
             int tile = FoodParts.Tile(k);
@@ -396,7 +396,7 @@ public static class ItemFormsFoodTests
             Assert.True(seen.Add(Convert.ToBase64String(rgba)), $"Kachel {k}: zwei gleiche Bilder");
             Assert.True(used.Contains(tile), $"Kachel {k}: wird von keiner Form benutzt");
         }
-        foreach (int tile in used)
+        foreach (int tile in used.Where(t => t != BerryTiles.Shared(BerryTiles.Skins))) // die Beeren teilen sich eine eigene Farbkachel (BerryBushTests)
             Assert.True(tile >= BlockRegistry.TileFormFood0 && tile < BlockRegistry.TileFormFood0 + FoodParts.Count, $"Kachel {tile}: liegt nicht im gemalten Bereich der Nahrung");
         // der Rest des Bereichs ist frei (magenta bei den anderen Kacheln ist hier nicht Sache der Nahrung)
         Assert.True(Enumerable.Range(0, FoodParts.Count).All(k => used.Contains(FoodParts.Tile(k))), "keine Kachel ist überflüssig");
@@ -501,12 +501,6 @@ public static class ItemFormsFoodTests
         Assert.True(ham.R > 215 && ham.G is > 120 and < 190 && ham.R > ham.G + 40, $"Schinken rosa: {ham}");
         var raw = C(FoodParts.PieRaw);
         Assert.True(raw.R > 205 && raw.G > 185 && raw.B > 145 && raw.R - raw.B < 80, $"roher Teig blass: {raw}");
-        var baked = C(FoodParts.PieBaked);
-        Assert.True(Warm(baked) && baked.R is > 180 and < 230 && baked.G is > 110 and < 165 && baked.B < 100, $"gebackener Deckel goldbraun: {baked}");
-        var jam = C(FoodParts.CakeJam);
-        Assert.True(jam.R > 160 && jam.G < 70 && jam.B < 90, $"Konfitüre rot: {jam}");
-        var batter = C(FoodParts.CakeRaw);
-        Assert.True(batter.R > 225 && batter.G > 205 && batter.B is > 130 and < 190, $"Rührteig hellgelb: {batter}");
         var comb = C(FoodParts.CombFace);
         Assert.True(Warm(comb) && comb.R > 215 && comb.G is > 130 and < 200 && comb.B < 110, $"Wabe golden: {comb}");
         var curd = C(FoodParts.Curd);
@@ -528,7 +522,8 @@ public static class ItemFormsFoodTests
         Assert.True(Has(ItemIds.Onion, FoodParts.Onion) && Has(ItemIds.Onion, FoodParts.OnionPaper), "Zwiebel: Haut und trockener Hals");
         Assert.True(Has(ItemIds.Cabbage, FoodParts.Cabbage) && Has(ItemIds.Cabbage, FoodParts.CabbageDark), "Kohl: Kopf und äußere Blätter");
         Assert.True(Has(ItemIds.Grapes, FoodParts.Grape) && Has(ItemIds.Grapes, FoodParts.StemBrown), "Trauben: Beeren am Stiel");
-        Assert.True(Has(ItemIds.Berries, FoodParts.Berry) && Has(ItemIds.Berries, FoodParts.LeafGreen), "Beeren mit Blatt");
+        foreach (ushort berry in BerryItems.Berries)
+            Assert.True(TilesOf(berry).SetEquals([BerryTiles.Shared(BerryTiles.Skins)]), $"{NameOf(berry)}: Früchte, Stiel und Blatt aus der Farbkachel der Beeren");
         Assert.True(Has(ItemIds.Pineapple, FoodParts.PineappleSkin) && Has(ItemIds.Pineapple, FoodParts.PineappleLeaf), "Ananas: Haut und Krone");
         Assert.True(Has(ItemIds.PineappleSlice, FoodParts.PineappleFlesh) && Has(ItemIds.PineappleSlice, FoodParts.PineappleSkin), "Scheibe: Fleisch mit Schale");
         Assert.True(Has(ItemIds.PineappleSeeds, FoodParts.PineappleLeaf), "die Krone besteht aus Blättern");
@@ -545,8 +540,7 @@ public static class ItemFormsFoodTests
         Assert.True(Has(ItemIds.Bread, FoodParts.CrustFlat) && Has(ItemIds.Loaf, FoodParts.CrustLoaf) && Has(ItemIds.BreadSlice, FoodParts.CrumbBread) && Has(ItemIds.BreadSlice, FoodParts.CrustSide), "Brote: Kruste, geritzter Laib, Scheibe mit Krume");
         Assert.True(Has(ItemIds.Sandwich, FoodParts.Lettuce) && Has(ItemIds.Sandwich, FoodParts.Ham) && Has(ItemIds.Sandwich, FoodParts.CheeseCut) && Has(ItemIds.Sandwich, FoodParts.CrustSide), "Sandwich: Brot, Salat, Schinken, Käse");
         Assert.True(Has(ItemIds.OpenBread, FoodParts.Butter) && Has(ItemIds.OpenBread, FoodParts.Ham) && !Has(ItemIds.OpenBread, FoodParts.CrustFlat), "Belegtes Brot: Butter und Schinken, kein Deckel");
-        Assert.True(Has(ItemIds.RawPie, FoodParts.PieRaw) && !Has(ItemIds.RawPie, FoodParts.PieBaked) && Has(ItemIds.Pie, FoodParts.PieBaked) && Has(ItemIds.PieSlice, FoodParts.PieCut), "Pasteten: roh, gebacken, Anschnitt");
-        Assert.True(Has(ItemIds.RawCake, FoodParts.CakeRaw) && Has(ItemIds.Cake, FoodParts.CakeTop) && Has(ItemIds.Cake, FoodParts.CakeJam) && Has(ItemIds.Cake, FoodParts.Berry) && Has(ItemIds.CakeSlice, FoodParts.CakeCut), "Kuchen: Teig, Konfitüre, Beeren, Anschnitt");
+        Assert.True(Has(ItemIds.RawPie, FoodParts.PieRaw) && !Has(ItemIds.Pie, FoodParts.PieRaw) && !Has(ItemIds.PieSlice, FoodParts.PieRaw), "Pastete: nur die rohe hat den blassen Deckel");
         Assert.True(Has(ItemIds.Quark, FoodParts.Curd) && Has(ItemIds.Honeycomb, FoodParts.CombFace) && Has(ItemIds.Honeycomb, FoodParts.HoneyDrip), "Quark; Wabe mit Honig");
     }
 

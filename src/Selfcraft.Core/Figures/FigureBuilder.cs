@@ -195,6 +195,7 @@ public sealed class FigureBuilder
             Shoulder = At(Joint.FrontLeft).Z - At(Joint.Body).Z, Hip = At(Joint.BackLeft).Z - At(Joint.Body).Z,
             FrontLimb = Limb(Joint.FrontLeft), BackLimb = Limb(Joint.BackLeft), BodyAt = Side(Joint.Body),
             Pivots = [.. Enum.GetValues<Joint>().Select(At)],
+            Mouth = Enumerable.Range(0, _pos.Count).Where(i => _part[i] == Joint.Jaw).Select(i => _pos[i] with { X = 0 }).OrderBy(p => p.Z).ThenBy(p => p.Y).FirstOrDefault(),
         };
         return new Figure
         {

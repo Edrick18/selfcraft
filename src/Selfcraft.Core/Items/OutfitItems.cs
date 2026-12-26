@@ -40,19 +40,19 @@ public static class OutfitItems
     private static int Icon(ushort id) => Modern.IconTile(id);
 
     private static ItemDef Gun(ushort id, string key, string name) =>
-        new(id, key, name, Icon(id), Tool: new(ToolKind.Crossbow, 1f, Hunting.LauncherOf(id)!.Durability, 1));
+        new(id, key, name, Icon(id), Tool: new(ToolKind.Crossbow, 1f, Hunting.LauncherOf(id)!.Durability, ItemRegistry.FistDamage));
 
     public static IEnumerable<ItemDef> Defs() =>
     [
         new(ItemIds.OreScanner, "ore_scanner", "Erzscanner", Icon(ItemIds.OreScanner)) { Charge = Outfit.ScannerCharge },
         new(ItemIds.Headlamp, "headlamp", "Stirnlampe", Icon(ItemIds.Headlamp)) { Charge = Outfit.HeadlampCharge },
         Gun(ItemIds.AirHarpoon, "air_harpoon", "Druckluftharpune"),
-        new(ItemIds.Harpoon, "harpoon", "Harpune", Icon(ItemIds.Harpoon), Stack: 16),
+        new(ItemIds.Harpoon, "harpoon", "Harpune", Icon(ItemIds.Harpoon)),
         Gun(ItemIds.DartRifle, "dart_rifle", "Betäubungsgewehr"),
         new(ItemIds.SleepDart, "sleep_dart", "Betäubungspfeil", Icon(ItemIds.SleepDart)),
         // Strom: Die Kompresse ist erst etwas wert, wenn sie im Kühlschrank durchgekühlt ist, und draußen verdirbt sie schnell (docs/Heilmittel-Zahlen.md)
-        new(ItemIds.GelPad, "gel_pad", "Gelkompresse", Icon(ItemIds.GelPad), Stack: 8),
-        new(ItemIds.CoolPad, "cool_poultice", "Kühlkompresse", Icon(ItemIds.CoolPad), Stack: 8,
+        new(ItemIds.GelPad, "gel_pad", "Gelkompresse", Icon(ItemIds.GelPad)),
+        new(ItemIds.CoolPad, "cool_poultice", "Kühlkompresse", Icon(ItemIds.CoolPad),
             Heal: new HealInfo(Instant: 6.3f, Over: 7.5f, Seconds: 14, UseSeconds: 2.1f, Epoch: Epoch.Electric)),
         // Moderne: heilt nicht mehr als die Kompresse (mehr als das Grundleben soll nichts heilen), aber sie hält, und ihr Nebel hilft allen, die nahe stehen
         new(ItemIds.SprayBandage, "spray_bandage", "Sprühverband", Icon(ItemIds.SprayBandage),

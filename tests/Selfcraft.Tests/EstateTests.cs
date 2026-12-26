@@ -636,7 +636,7 @@ public static partial class EstateTests
     private static ushort Off(ushort id) => Estate.ClimateBlock(Modern.FacingOf(id), Estate.Standing(id), false, false);
 
     /// <summary>Raum aus Granit mit einem Klimagerät und einer Tür nach Süden; <paramref name="roof"/> deckt ihn.</summary>
-    private static (BlockPos Room, BlockPos Unit, BlockPos Door) Chamber(Game g, ushort roof, double charge)
+    internal static (BlockPos Room, BlockPos Unit, BlockPos Door) Chamber(Game g, ushort roof, double charge)
     {
         var o = g.At.Offset(0, 1, 2);
         var unit = o.Offset(0, 0, 0);

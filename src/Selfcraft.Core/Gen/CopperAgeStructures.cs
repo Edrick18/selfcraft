@@ -14,12 +14,12 @@ public static class CopperAgeStructures
         new("wattle_hut", "Verfallene Hütte", Epoch.Copper, 8, Hut)
         {
             Weight = 1.5, MaxSlope = 3, Up = 9, Down = 5,
-            About = "Eine Hütte aus Stampflehm und Flechtwerk mit eingestürztem Strohdach, Feuerstelle und Vorratsgefäßen; in der Ecke steht oft eine Truhe mit Kupferwerkzeug und Vorräten.",
+            About = "Eine Hütte aus Stampflehm und Flechtwerk mit eingestürztem Strohdach, Feuerstelle und Vorratsgefäßen; drinnen liegt ein eingestürzter Lehmofen, davor ein morsches Fass, und in der Ecke steht eine Truhe.",
         },
         new("smelting_site", "Alte Schmelzstelle", Epoch.Copper, 9, Smelting)
         {
             Weight = 0.7, MaxSlope = 3, Up = 8, Down = 5,
-            About = "Zerfallene Lehmöfen mit Schlackehaufen, Kohlemeiler und Werkplatz mit Amboss; zwischen Ofen und Mauer liegt eine reiche Truhe mit Barren, Erz und Werkzeug.",
+            About = "Zerfallene Lehmöfen mit Schlackehaufen, der Rest eines Kohlemeilers und ein Werkplatz, von dessen Amboss nur der Klotz geblieben ist; zwischen Ofen und Mauer steht eine reiche Truhe.",
         },
         new("ore_pit", "Schürfgrube", Epoch.Copper, 8, OrePit)
         {
@@ -29,7 +29,7 @@ public static class CopperAgeStructures
         new("granary", "Alter Speicher", Epoch.Copper, 8, Granary)
         {
             Weight = 0.8, MaxSlope = 2, Up = 11, Down = 4,
-            About = "Ein Speicher auf Pfählen mit Leiter, Vorratsgefäßen und Fässern unter einem hohen Dach; Truhen mit Vorräten und Werkzeug stehen drinnen und darunter.",
+            About = "Ein Speicher auf Pfählen mit Leiter, Vorratsgefäßen und morschen Fässern unter einem hohen Dach; Truhen mit Vorräten und Werkzeug stehen drinnen und darunter.",
         },
     ];
 
@@ -72,7 +72,7 @@ public static class CopperAgeStructures
             for (int y = 4; y <= top; y++) s.Put(x, y, z, y == 7 ? BlockIds.LogPlaced : BlockIds.BranchyLeaves);
         }
 
-        // Innen: festgestampfter Boden, Feuerstelle, Truhe, Gefäße, Bank, Backofen
+        // Innen: festgestampfter Boden, Feuerstelle, Truhe, Gefäße, Bank, der eingestürzte Backofen
         s.Box(-2, 0, -2, 2, 0, 2, BlockIds.Dirt);
         s.Box(-1, 0, -1, 1, 0, 1, BlockIds.Gravel);
         s.Put(0, 0, 0, BlockIds.CharcoalPile);
@@ -81,7 +81,7 @@ public static class CopperAgeStructures
         s.Put(-2, 1, 1, BlockIds.Vessel);
         s.Put(-2, 1, 2, BlockIds.Vessel);
         s.Box(2, 1, 1, 2, 1, 2, BlockIds.Planks);
-        s.Put(2, 1, -2, Facings.Make(BlockIds.ClayOven, c.WorldFacing(3)));
+        s.Put(2, 1, -2, RuinWrecks.Faced(c, WreckKind.ClayOven, 1));
         s.Reserve(-1, 1, -2, -1, 2, 2);
         s.Reserve(-2, 1, -1, -2, 2, -1);
         s.Reserve(0, 1, 2, 0, 2, 7);
@@ -92,9 +92,9 @@ public static class CopperAgeStructures
         s.Box(6, 1, -2, 6, 2, 1, BlockIds.WattleFence);
         s.Box(4, 1, -2, 4, 2, 1, BlockIds.WattleFence);
         s.Put(5, 1, 0, BlockIds.Trough);
-        // vor der Tür: ein Weg aus Kies, ein Regenfass, ein Gefäß
+        // vor der Tür: ein Weg aus Kies, ein morsches Regenfass, ein Gefäß
         for (int z = 4; z <= 7; z++) s.PutChance(0.85, 0, 0, z, BlockIds.Gravel, 4);
-        s.Put(-3, 1, 5, BlockIds.Barrel);
+        s.Put(-3, 1, 5, RuinWrecks.Barrel(c, -3, 1, 5));
         s.Put(3, 1, 5, BlockIds.Vessel);
 
         s.Weather((x, y, z, id) =>
@@ -132,7 +132,7 @@ public static class CopperAgeStructures
             int x = cx + dx, z = cz + dz;
             if (dx == 0 && dz == 0)
             {
-                s.Put(x, 0, z, BlockIds.CharcoalPile);
+                s.Put(x, 0, z, BlockIds.Basalt); // Schlacke; die Kohle ist längst verbrannt
                 s.Open(x, 1, z, x, height, z);
                 continue;
             }
@@ -163,34 +163,34 @@ public static class CopperAgeStructures
         s.Reserve(-5, 1, -5, 3, 2, -5);
         s.Reserve(-5, 1, -4, -5, 2, -4);
 
-        // Schlackehaufen (dunkles Gestein, Holzkohle) in der Mitte
+        // Schlackehaufen (dunkles Gestein) in der Mitte
         s.Heap(1, 1, 2.4, 3, (x, y, z) =>
         {
             double u = c.Roll(x, y, z, 14);
-            return u < 0.4 ? BlockIds.Basalt : u < 0.7 ? BlockIds.Slate : u < 0.9 ? BlockIds.CharcoalPile : BlockIds.Gravel;
+            return u < 0.5 ? BlockIds.Basalt : u < 0.9 ? BlockIds.Slate : BlockIds.Gravel;
         });
-        // Reste eines Kohlemeilers im Südwesten: schwarzer Boden, ein eingefallener Erdwall, ein Haufen Kohle, verkohlte Scheite
+        // Reste eines Kohlemeilers im Südwesten: dunkler Boden, ein eingefallener Erdwall, darin ein kleiner Rest Kohle, verkohlte Scheite
         for (int z = 1; z <= 7; z++)
         for (int x = -7; x <= -1; x++)
         {
             double d = System.Math.Sqrt((x + 4) * (x + 4) + (z - 4) * (z - 4));
             if (d > 3.2) continue;
-            s.Put(x, 0, z, BlockIds.CharcoalPile);
+            s.Put(x, 0, z, c.Roll(x, 0, z, 19) < 0.6 ? BlockIds.Slate : BlockIds.Basalt);
             if (d > 2.0 && c.Chance(0.75, x, 1, z, 15)) s.Put(x, 1, z, BlockIds.Dirt);
-            else if (d <= 1.6) s.Put(x, 1, z, BlockIds.CharcoalPile);
+            else if (d <= 1.6) s.Put(x, 1, z, d <= 1 ? BlockIds.CharcoalPile : BlockIds.Dirt);
         }
-        s.Put(-4, 2, 4, BlockIds.CharcoalPile);
+        s.Put(-4, 2, 4, BlockIds.Dirt);
         s.Column(-6, 4, 1, 2, BlockIds.LogPlaced);
         s.Put(-2, 1, 3, BlockIds.LogPlaced);
         s.Put(-4, 2, 6, BlockIds.LogPlaced);
 
-        // Werkplatz im Südosten: ein Dach auf vier Pfosten, darunter Amboss, Fass, Werkbank, Gefäß, die Truhe
+        // Werkplatz im Südosten: ein Dach auf vier Pfosten, darunter der leere Ambossklotz, ein morsches Fass, Werkbank, Gefäß, die Truhe
         s.Box(2, 0, 2, 6, 0, 6, BlockIds.Gravel);
         foreach (int sx in new[] { 2, 6 })
         foreach (int sz in new[] { 2, 6 }) s.Column(sx, sz, 1, 3, BlockIds.LogPlaced);
         s.Box(2, 4, 2, 6, 4, 6, BlockIds.Planks);
-        s.Put(4, 1, 3, Anvils.Make(Anvils.Copper, c.WorldFacing(1)));
-        s.Put(5, 1, 3, BlockIds.Barrel);
+        s.Put(4, 1, 3, RuinWrecks.Along(c, WreckKind.AnvilBlock, 0));
+        s.Put(5, 1, 3, RuinWrecks.Barrel(c, 5, 1, 3));
         s.Box(3, 1, 5, 4, 1, 5, BlockIds.Planks);
         s.Put(3, 2, 5, BlockIds.Vessel);
         s.Chest(5, 1, 5);
@@ -248,13 +248,13 @@ public static class CopperAgeStructures
             if (d <= 0) continue;
             s.Open(x, -d + 1, z, x, 0, z);
         }
-        // Erz am Boden der Grube (Gestein ist sonst unberührt)
+        // Erz am Boden der Grube (Gestein ist sonst unberührt); die reichen Adern sind abgebaut
         for (int z = -3; z <= 3; z++)
         for (int x = -4; x <= 2; x++)
         {
             if (c.Roll(x, 5, z, 17) >= 0.16 || !s.Opaque(x, -depth, z) || s.Get(x, -depth + 1, z) != BlockIds.Air) continue;
             double u = c.Roll(x, 6, z, 17);
-            s.Put(x, -depth, z, u < 0.45 ? BlockIds.CopperOre : u < 0.7 ? BlockIds.PoorCopperOre : u < 0.85 ? BlockIds.RichCopperOre : BlockIds.TinOre);
+            s.Put(x, -depth, z, u < 0.45 ? BlockIds.CopperOre : u < 0.85 ? BlockIds.PoorCopperOre : BlockIds.TinOre);
         }
         s.Open(0, -3, -3, 0, 0, -3);
         for (int y = -3; y <= 0; y++) s.Put(0, y, -3, s.Ladder(LadderKind.Stick, 0));
@@ -275,7 +275,7 @@ public static class CopperAgeStructures
         foreach (int fz in new[] { -1, 1 })
         {
             double u = c.Roll(fx, y, fz, 18);
-            if (u < 0.55) s.Put(fx, y, fz, u < 0.25 ? BlockIds.CopperOre : u < 0.4 ? BlockIds.RichCopperOre : u < 0.5 ? BlockIds.PoorCopperOre : BlockIds.TinOre);
+            if (u < 0.55) s.Put(fx, y, fz, u < 0.25 ? BlockIds.CopperOre : u < 0.5 ? BlockIds.PoorCopperOre : BlockIds.TinOre);
         }
         s.Chest(-8, -3, 0, rich: true);
         s.Chest(-3, -3, -2);
@@ -287,7 +287,7 @@ public static class CopperAgeStructures
         s.Heap(2, 6, 2.2, 2, (x, y, z) => c.Roll(x, y, z, 16) < 0.5 ? BlockIds.Dirt : BlockIds.Gravel);
         foreach (int fx in new[] { 5, 7 }) s.Column(fx, -4, 1, 3, BlockIds.LogPlaced);
         s.Box(6, 3, -4, 6, 3, -4, BlockIds.WattleFence);
-        s.Put(6, 1, -4, BlockIds.Barrel);
+        s.Put(6, 1, -4, RuinWrecks.Barrel(c, 6, 1, -4));
 
         s.Weather((x, y, z, id) => id switch
         {
@@ -353,14 +353,14 @@ public static class CopperAgeStructures
         s.Reserve(0, 1, 4, 0, 3, 7);
         s.Reserve(0, 4, 0, 0, 6, 3);
         s.Reserve(-1, 4, 0, -1, 5, 0);
-        // Inhalt: oben Truhe, Gefäße und Fass, unten unter dem Boden eine zweite Truhe
+        // Inhalt: oben Truhe, Gefäße und ein morsches Fass, unten unter dem Boden eine zweite Truhe
         s.Chest(-1, 4, -1);
         s.Put(1, 4, -1, BlockIds.Vessel);
         s.Put(1, 4, 0, BlockIds.Vessel);
-        s.Put(-1, 4, 1, BlockIds.Barrel);
+        s.Put(-1, 4, 1, RuinWrecks.Barrel(c, -1, 4, 1));
         s.Chest(-2, 1, 1);
-        s.Put(2, 1, -1, BlockIds.Barrel);
-        s.Put(3, 1, 5, BlockIds.Barrel);
+        s.Put(2, 1, -1, RuinWrecks.Barrel(c, 2, 1, -1));
+        s.Put(3, 1, 5, RuinWrecks.Barrel(c, 3, 1, 5));
         s.Put(-3, 1, 5, BlockIds.Vessel);
         for (int z = 4; z <= 7; z++) s.PutChance(0.85, 0, 0, z, BlockIds.Gravel, 4);
 

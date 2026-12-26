@@ -100,7 +100,7 @@ public partial class AnvilPicker : CanvasLayer
             {
                 int id = r.Id;
                 string cost = r.FromBloom || r.FromBlister ? "Schlacke abschlagen" : $"{r.Volume} Würfel, {r.Ingots} Barren{(Forging.NeedsHandle(r.Output.Id) ? ", 1 Stock" : "")}";
-                _list.Add(r.Name, cost, r.Output.Id, id, () => Choose(id));
+                _list.Add(r.Name, cost, r.Output.Id, id, () => Choose(id), count: r.Output.Count);
             }
         }
         if (v.Metal is { } m)
@@ -119,93 +119,6 @@ public partial class AnvilPicker : CanvasLayer
         if (!IsOpen || Covered || e is not InputEventKey { Pressed: true, Echo: false } key) return;
         if (key.PhysicalKeycode is not (Key.E or Key.Escape)) return;
         RequestClose();
-        GetViewport().SetInputAsHandled();
-    }
-}
-
-/// <summary>
-/// Amboss-Umbau, Teil C: Wahl des Hammer-Modus (Taste F vor dem Amboss), wie die Werkzeugmodi in Vintage Story. Klick oder 1 bis 4 wählt,
-/// F, E oder Esc schließt.
-/// </summary>
-public partial class SmithModeMenu : CanvasLayer
-{
-    private Control _root = null!;
-    private readonly Button[] _buttons = new Button[4];
-
-    public SmithModeMenu() => Layer = 6;
-
-    /// <summary>Ein Modus wurde gewählt.</summary>
-    public event Action<SmithMode>? Chosen;
-
-    public bool IsOpen => _root.Visible;
-
-    /// <summary>Das Lexikon liegt darüber: Solange hört dieses Fenster auf keine Taste (getippt wird in der Suche).</summary>
-    public bool Covered { get; set; }
-
-    public override void _Ready()
-    {
-        _root = new Control { Visible = false, Theme = UiTheme.Window };
-        _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        AddChild(_root);
-        var center = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _root.AddChild(center);
-        var frame = new PanelContainer();
-        frame.AddThemeStyleboxOverride("panel", UiTheme.Frame(16));
-        center.AddChild(frame);
-        var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", 10);
-        frame.AddChild(box);
-        box.AddChild(UiTheme.TitlePlate("Hammer"));
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 6);
-        box.AddChild(row);
-        for (int i = 0; i < _buttons.Length; i++)
-        {
-            var mode = (SmithMode)i;
-            var b = new Button
-            {
-                Text = $"{i + 1}  {Selfcraft.Game.Player.PlayerController.SmithModeName(mode)}", ToggleMode = true, CustomMinimumSize = new Vector2(130, 40),
-                Name = $"mode_{i}",
-            };
-            b.Pressed += () => Choose(mode);
-            row.AddChild(b);
-            _buttons[i] = b;
-        }
-    }
-
-    public void Open(SmithMode current)
-    {
-        for (int i = 0; i < _buttons.Length; i++) _buttons[i].ButtonPressed = i == (int)current;
-        _root.Visible = true;
-        MouseCapture.Release();
-    }
-
-    public void Close()
-    {
-        _root.Visible = false;
-        MouseCapture.Capture();
-    }
-
-    public void Choose(SmithMode mode)
-    {
-        Chosen?.Invoke(mode);
-        Close();
-    }
-
-    public override void _Input(InputEvent e)
-    {
-        if (!MouseCapture.Accepts(e)) return;
-        if (!IsOpen || Covered || e is not InputEventKey { Pressed: true, Echo: false } key) return;
-        switch (key.PhysicalKeycode)
-        {
-            case Key.Key1: Choose(SmithMode.Hit); break;
-            case Key.Key2: Choose(SmithMode.Upset); break;
-            case Key.Key3: Choose(SmithMode.Split); break;
-            case Key.Key4: Choose(SmithMode.Auto); break;
-            case Key.F or Key.E or Key.Escape: Close(); break;
-            default: return;
-        }
         GetViewport().SetInputAsHandled();
     }
 }

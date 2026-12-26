@@ -73,7 +73,8 @@ public sealed partial class GameServer
         var at = s.Position.ToBlockPos();
         if (msg.Block is { } b && WorldConstants.IsInsideHeight(b.Y) && _world.HasChunk(b.Chunk) && InReach(s, b))
         {
-            if (MarkRules.OfBlock(_world.GetBlock(b)) is { } look) return (b, look);
+            using (ShroomLore.Enter(s.Shrooms)) // ein Pilz wird rot, wenn dieser Spieler weiß, dass er giftig ist
+                if (MarkRules.OfBlock(_world.GetBlock(b)) is { } look) return (b, look);
             at = b;
         }
         return (at, PlaceLook(s, at));

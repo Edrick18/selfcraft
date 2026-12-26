@@ -14,6 +14,9 @@ public static class Dairy
     /// <summary>So viele Spielstunden muss Milch im Fass stehen (Vintage Story 72, dort mit etwas Eingelegtem; Rohmilch wird von selbst sauer).</summary>
     public const double CurdHours = 72;
 
+    /// <summary>„Quark in 5 Spielstunden.“, am Fass und in seinem Fenster.</summary>
+    public static string CurdText(double progress) => $"{(1 - progress) * CurdHours:0}" is var hours && hours == "1" ? "Quark in 1 Spielstunde." : $"Quark in {hours} Spielstunden.";
+
     /// <summary>So viele Spielminuten muss frischer Käse im Keller liegen (14 Tage wie in Vintage Story).</summary>
     public const int RipenMinutes = 14 * 24 * 60;
 

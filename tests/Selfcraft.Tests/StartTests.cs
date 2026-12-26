@@ -16,8 +16,8 @@ public static class StartTests
     public static void EveryWorkRecipeCanBeFinished()
     {
         Assert.True(Workpieces.For(WorkKind.Knapping).Count() == 6, "fünf Teile und die Pfeilspitzen aus Feuerstein");
-        Assert.True(Workpieces.For(WorkKind.Clay).Count() == 25,
-            "Gefäß, Ziegel, zehn Gussformen (seit dem Glas auch die Scheibe, seit den Waffen die Kugeln), Ambossform, Tiegel, Schüssel, Kochtopf, Öllampe, die Formen für Topf, Zahnrad und Rohr und der Becher aus Ton, Steintopf, Dachziegel, Blumentopf und Blumenschale (die Waschpfanne ist aus Holz)");
+        Assert.True(Workpieces.For(WorkKind.Clay).Count() == 31,
+            "Gefäß, Ziegel, zehn Gussformen (seit dem Glas auch die Scheibe, seit den Waffen die Kugeln), Ambossform, Tiegel, Schüssel, Kochtopf, Öllampe, die Formen für Topf, Zahnrad und Rohr und der Becher aus Ton, Steintopf, Dachziegel, Blumentopf und Blumenschale (die Waschpfanne ist aus Holz), dazu fünf Gefäße zu viert und zwei Barrenformen auf einmal");
         foreach (var r in Workpieces.For(WorkKind.Clay))
             Assert.Equal((r.CellCount + Workpieces.VoxelsPerClay - 1) / Workpieces.VoxelsPerClay, r.Cost, $"{r.Name}: 25 Würfel je Ton");
         foreach (var r in Workpieces.All)
@@ -49,11 +49,15 @@ public static class StartTests
         Assert.True(piece.Apply(false, px, py, 0, 1) == WorkResult.Spared && piece.FilledCount == whole && piece.At(px, py, 0), "Vorlage getroffen: Der Schlag prallt ab");
 
         // Formen: Pinsel 3 × 3 und Schicht übernehmen
-        var pan = Workpieces.Making(ItemIds.RawBowl).Single(); // seit Vintage-Treue 7 ist die Waschpfanne aus Holz
+        var pan = Workpieces.Making(ItemIds.RawBowl).First(); // seit Vintage-Treue 7 ist die Waschpfanne aus Holz
         var clay = new Workpiece { Kind = WorkKind.Clay };
         clay.Begin(pan);
         clay.Apply(true, 7, 7, 0, 3);
         Assert.True(Enumerable.Range(6, 3).All(x => Enumerable.Range(6, 3).All(y => clay.At(x, y, 0))), "Pinsel setzt 3 × 3");
+        Assert.True(clay.CopyLayerBelow(1) == WorkResult.Nothing && !clay.At(7, 7, 1), "die zweite Schicht kommt erst, wenn die erste stimmt");
+        for (int y = 0; y < Workpieces.Size; y++)
+        for (int x = 0; x < Workpieces.Size; x++)
+            if (pan.At(x, y, 0)) clay.Apply(true, x, y, 0, 1);
         Assert.Equal(WorkResult.Changed, clay.CopyLayerBelow(1), "Schicht darunter übernommen");
         Assert.True(clay.At(7, 7, 1), "übernommene Schicht hat den Ton");
 
@@ -76,7 +80,7 @@ public static class StartTests
         try
         {
             BlockPos ground, spot;
-            var pan = Workpieces.Making(ItemIds.RawBowl).Single(); // seit Vintage-Treue 7 ist die Waschpfanne aus Holz
+            var pan = Workpieces.Making(ItemIds.RawBowl).First(); // seit Vintage-Treue 7 ist die Waschpfanne aus Holz
             using (var server = new GameServer(Options(dir)))
             {
                 server.Start();
@@ -155,7 +159,7 @@ public static class StartTests
                 int layer0 = Enumerable.Range(0, 256).Count(i => pan.At(i % 16, i / 16, 0));
                 var empty = At(spot)!;
                 var floor = Workpieces.Pick(empty, new Vec3d(3.5 / 16, 1.5, 9.5 / 16), new Vec3d(0, -1, 0));
-                Assert.True(floor is { Floor: true, X: 3, Y: 9 } && floor.Value.AddAt == (3, 9, 0), $"leeres Stück: Blick trifft den Boden ({floor})");
+                Assert.True(floor is { Floor: true, X: 3, Y: 9 }, $"leeres Stück: Blick trifft den Boden ({floor})");
                 a.WorkAction(spot, WorkActionKind.Add, 7, 7, 0, 3);
                 for (int y = 0; y < Workpieces.Size; y++)
                 for (int x = 0; x < Workpieces.Size; x++)
@@ -163,8 +167,8 @@ public static class StartTests
                 Assert.Eventually(() => At(spot) is { } w && w.CurrentLayer() == 1, Pump, "unterste Schicht fertig, weiter mit Schicht 2");
                 int taken = (layer0 + Workpieces.VoxelsPerClay - 1) / Workpieces.VoxelsPerClay;
                 Assert.Eventually(() => a.Inventory.CountOf(ItemIds.ClayBall) == 14 - taken, Pump, $"{taken} Ton für {layer0} Würfel aus der Hand genommen");
-                var onTop = Workpieces.Pick(At(spot)!, new Vec3d(7.5 / 16, 1.5, 7.5 / 16), new Vec3d(0, -1, 0));
-                Assert.True(onTop is { Layer: 0, Ny: 1 } && onTop.Value.AddAt == (7, 7, 1), $"Setzen auf die Schicht kommt eine höher ({onTop})");
+                var onTop = Workpieces.Aim(At(spot)!, new Vec3d(7.5 / 16, 1.5, 7.5 / 16), new Vec3d(0, -1, 0));
+                Assert.True(onTop is { X: 7, Y: 7, Layer: 1 }, $"Der Blick auf die fertige Schicht meint die nächste ({onTop})");
             }
 
             // Neustart: das angefangene Stück liegt noch da und wird fertig geformt

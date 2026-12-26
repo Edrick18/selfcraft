@@ -157,6 +157,8 @@ public static partial class ItemCatalog
             or BlockIds.DeadCrop or BlockIds.SnowLayer) return true;
         if (id is >= BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds) return !DyeItems.IsPicked(id); // Mohn, Kornblume, Margerite, Hahnenfuß pflückt man
         if (TreeSeeds.IsSeedling(id) || TreeSeeds.IsSapling(id) && TreeSeeds.SeedOf(TreeSeeds.KindOf(id)!.Value) != id) return true; // man bekommt den Samen, nur beim Bambus den Setzling
+        if (BerryBushes.Is(id)) return true; // den Strauch selbst bekommt man nie, nur Beeren und Stecklinge
+        if (Wrecks.Is(id)) return true; // Trümmer stehen nur in den Ruinen
         if (BlockIds.IsWildOnly(id)) return true; // Wildnis: Tropfsteine, Kakteen, Seerosen … (Blocks.Wilds*.cs)
         if (id is BlockIds.BigLeaf or BlockIds.Bromeliad or BlockIds.Vine || BlockIds.IsCrystal(id)) return true; // Grafik-Plan, Teil 31 und 33 (Kristalle): nur in der Welt // Teil 11: Unterwuchs nur in der Welt // Grafik-Plan, Teil 9: Schnee liegt nur in der Welt
         if (id == ItemIds.RawWashPan) return true; // seit Vintage-Treue 7, Teil 2 ist die Pfanne aus Holz
@@ -176,7 +178,9 @@ public static partial class ItemCatalog
         // Metallrüstung aus einem Stück mehr (alte Helme, Brustpanzer und Beinschienen kann man noch tragen)
         if (ArmorRules.IsOldMetalArmor(id)) return true;
         if (LaidLogs.IsPeeled(id)) return id != LaidLogs.ItemOf(id); // geschälte Stämme sind ein eigener Gegenstand, liegend nur in der Welt
+        if (ShroomBeds.IsBed(id)) return true; // Pilzzucht: Das Strohbeet legt man aus Trockengras aus
         if (WildStuffs.Is(id)) return true; // Stoffe aus der Natur: Harz am Stamm gibt es nur in der Welt
+        if (Mushrooms.Side(id) > 0) return true; // Baumpilze: jede Seite des Stamms ist derselbe Pilz
         if (Trees.IsPlacedLog(id)) return true; // gesetzte Stämme sind wieder Stämme, sobald man sie abbaut
         // Vintage-Treue 8, Teil 1: Bambusrohr und Zypressenstamm geben Bambusstangen und Feuerholz, nie sich selbst
         if (id is BlockIds.GreenBamboo or BlockIds.BrownBamboo or BlockIds.MedCypressLog) return true;
@@ -191,6 +195,7 @@ public static partial class ItemCatalog
         if (Waterlife.Is(id)) return id != Modern.ItemOf(id); // steht im Wasser und zählt selbst als solches
         if (BlockRegistry.IsLiquid(id) || Farming.CropOf(id) is not null || Soil.IsFarmland(id) || Soil.IsGrass(id)) return true;
         if (Doors.IsDoor(id)) return id != Doors.Base(id);
+        if (Fences.IsPart(id)) return id != EntryOf(id); // Zäune und Zauntore: ein Eintrag für alle Hölzer
         if (Gates.Is(id)) return id != Gates.ItemOf(id);
         if (Modern.GroupOf(id) == ModernGroup.Charring) return true; // Holzkohlehaufen, Feuer auf dem Meiler und übergreifendes Feuer gibt es nur in der Welt
         if (id == BlockIds.BeeSwarm) return true; // hängt nur in der Welt, im Korb gefangen ist er ein Bienenkorb mit Volk
@@ -231,18 +236,19 @@ public static partial class ItemCatalog
 
     /// <summary>
     /// Der Eintrag in Liste und Lexikon, unter dem ein Gegenstand steht: er selbst, bei Treppen, Halbblöcken und Schornsteinen der erste
-    /// Baustoff. Sonst stünden dort dreißigmal fast gleiche Einträge.
+    /// Baustoff, bei Zäunen und Zauntoren aus Holz das erste Holz. Sonst stünden dort dreißigmal fast gleiche Einträge.
     /// </summary>
     public static ushort EntryOf(ushort id) => Shapes.IsStair(id) ? Shapes.Stair(0) : Shapes.IsSlab(id) ? Shapes.Slab(0)
-        : Shapes.IsChimney(id) ? Shapes.Chimney(Shapes.ChimneyMaterials[0]) : Built.Is(id) ? Built.ItemOf(id) : id;
+        : Shapes.IsChimney(id) ? Shapes.Chimney(Shapes.ChimneyMaterials[0]) : Built.Is(id) ? Built.ItemOf(id) : Fences.IsPart(id) ? FenceEntry(id) : id;
 
     /// <summary>Alle Gegenstände, die sich einen Eintrag teilen, nach Baustoff geordnet; leer, wenn er nur für sich selbst steht.</summary>
     public static IEnumerable<ushort> Family(ushort id) =>
-        Shapes.IsChimney(id) ? Shapes.ChimneyMaterials.Select(Shapes.Chimney)
+        Fences.IsPart(id) ? FenceFamily(id)
+        : Shapes.IsChimney(id) ? Shapes.ChimneyMaterials.Select(Shapes.Chimney)
         : Shapes.Is(id) ? Enumerable.Range(0, Shapes.Materials.Length).Select(m => Shapes.IsStair(id) ? Shapes.Stair(m) : Shapes.Slab(m)) : [];
 
     /// <summary>So heißt der Eintrag: „Treppe“ statt „Treppe aus Eichenholz“.</summary>
-    public static string EntryName(ushort id) => Shapes.IsStair(id) ? "Treppe" : Shapes.IsSlab(id) ? "Halbblock" : Shapes.IsChimney(id) ? "Schornstein" : ItemRegistry.Get(id).Name;
+    public static string EntryName(ushort id) => Shapes.IsStair(id) ? "Treppe" : Shapes.IsSlab(id) ? "Halbblock" : Shapes.IsChimney(id) ? "Schornstein" : Fences.IsPart(id) ? FenceEntryName(id) : ItemRegistry.Get(id).Name;
 
     /// <summary>
     /// Die Liste zu einem Suchtext. Steht ein Eintrag für viele Baustoffe, zeigt er den, nach dem gesucht wird.
@@ -257,13 +263,16 @@ public static partial class ItemCatalog
     public static ushort Shown(ushort id, Inventory have) => EntryOf(id) != id ? id
         : Family(id).FirstOrDefault(m => RecipesFor(m).Any(r => Recipes.CanMake(r, have)), id);
 
-    /// <summary>Passt der Gegenstand zur Suche (Name oder Kennwort, Groß- und Kleinschreibung egal)?</summary>
+    /// <summary>
+    /// Passt der Gegenstand zur Suche (gezeigter Name, Kennwort oder ein anderes Wort dafür, Groß- und Kleinschreibung egal)? Bei Pilzen nur der Name: Das Kennwort („shiitake“) nennt die Art, die anderswo so heißt.
+    /// </summary>
     public static bool Matches(ItemDef d, string search)
     {
         search = search.Trim();
         return search.Length == 0
-               || d.Name.Contains(search, StringComparison.OrdinalIgnoreCase)
-               || d.Key.Contains(search, StringComparison.OrdinalIgnoreCase);
+               || Language.Lang.Say(d.Name).Contains(search, StringComparison.OrdinalIgnoreCase)
+               || !Mushrooms.Is(d.Id) && d.Key.Contains(search, StringComparison.OrdinalIgnoreCase)
+               || Language.Lang.Say(FenceWords(d.Id)).Contains(search, StringComparison.OrdinalIgnoreCase);
     }
 
     private static readonly ProcessRecipe[] Processes_ = BuildProcesses().ToArray();
@@ -285,7 +294,7 @@ public static partial class ItemCatalog
 
         foreach (var d in ItemRegistry.All)
         {
-            if (Cooking.Single(d.Id) is { Output: not 0 } c)
+            if (Cooking.Single(d.Id) is { Output: not 0 } c && !GrowBags.IsRaw(d.Id)) // Zuchtsäcke nur auf dem Dampfherd
                 yield return new ProcessRecipe(ContainerKind.Campfire, d.Id, c.Output, Cooking.InputPer(d.Id), 1,
                     Note: $"Umschalt + Rechtsklick in die brennende Feuerstelle; ab {c.MeltPoint:0} °C gart ein Stapel Stück für Stück, je {c.Seconds:0} Sekunden, bei doppelter Hitze halb so lang.");
             if (FireRules.Fired(d.Id) is var f and not 0 && d.Id != ItemIds.RawWashPan) // die Tonpfanne gibt es nur noch in alten Spielständen
@@ -353,7 +362,7 @@ public static partial class ItemCatalog
                         1, mold, $"{cost} Einheiten {m.Name} (ein Barren {Casting.UnitsPerIngot}), nicht mit anderen Metallen mischen. " + how + handle);
             if (Metals.CastResult(shape, Metal.CastIron) is var ci and not 0)
                 yield return new ProcessRecipe(ContainerKind.Casting, ItemIds.PigIron, ci, (cost + Casting.UnitsPerIngot - 1) / Casting.UnitsPerIngot, 1, mold,
-                    $"Gusseisen (Hochofen-Weg B): Roheisen in den Tiegel ({Casting.UnitsPerIngot} Einheiten je Stück, nicht mit anderen Metallen mischen), "
+                    $"Gusseisen: Roheisen in den Tiegel ({Casting.UnitsPerIngot} Einheiten je Stück, nicht mit anderen Metallen mischen), "
                     + $"schmilzt ab {Heat.MeltPoint(Metal.CastIron):0} °C, also mit Holzkohle. {cost} Einheiten je Form. " + how);
             foreach (var p in GlazingItems.CastProcesses(shape)) yield return p; // Moderne: Glas und Gold
             foreach (var p in GunItems.CastProcesses(shape)) yield return p; // Fernwaffen: Kugeln aus Blei
@@ -372,6 +381,7 @@ public static partial class ItemCatalog
             + "die rechte Maustaste halten. Der Honig läuft in den Eimer, je Wabe bleibt ein Stück Bienenwachs.");
 
         foreach (var p in StuffItems.Processes()) yield return p; // Leinöl
+        foreach (var p in SpawnItems.Processes()) yield return p; // Pilzbrut
 
         // Getränke, Teil 2: Saft wird im Fass zu Wein
         foreach (var d in Drinks.All.Where(d => d.Ferments != 0 && d.Fruit != 0))
@@ -412,7 +422,7 @@ public static partial class ItemCatalog
             "Koksofen: ein Würfel aus 3 × 3 × 3 Feuerziegelmauern (26), die Mitte bleibt leer, die Koksofentür sitzt mitten in einer Seite. "
             + $"{ItemRegistry.Get(coal).Name} in die Tür legen und anzünden; ab {Smithing.CokeMinTemperature:0} °C wird sie in {Smithing.CokeHours:0} Spielstunden zu Koks "
             + $"(64 Kohle geben {64 / Smithing.CokeCoalPerBatch * Smithing.CokePerBatch(coal)}). Liegt danach noch genug Kohle darin, brennt er gleich weiter. Koks brennt mit {Heat.FuelTemperature(ItemIds.Coke):0} °C.");
-        const string finery = "Frischherd (Hochofen-Weg B): ein Gebläse daneben, die Düse zum Herd, an einem Kraftnetz. Holzkohle, Koks oder Anthrazit und Roheisen "
+        const string finery = "Frischherd: ein Gebläse daneben, die Düse zum Herd, an einem Kraftnetz. Holzkohle, Koks oder Anthrazit und Roheisen "
                               + "hineinlegen, anzünden und im Fenster das Ziel wählen. ";
         yield return new ProcessRecipe(ContainerKind.Finery, ItemIds.PigIron, ItemIds.Bloom, 1, 1, BlockIds.BlastFurnace,
             finery + $"Ziel Schmiedeeisen: ab {Mechanics.FineryWorkTemperature:0} °C je Roheisen {Mechanics.FineryIronSeconds:0} s bei voller Kraft, heraus kommt eine Luppe "
@@ -451,7 +461,7 @@ public static partial class ItemCatalog
         yield return new ProcessRecipe(ContainerKind.Campfire, ItemIds.Resin, ItemIds.Pitch, StuffItems.ResinPerPitch, StuffItems.PitchPerLiter, ItemIds.CookingPot,
             $"Kochtopf ins Feld „Garen“ stellen, Harz und ebenso viel Holzkohle dazu. Kocht ab {Cooking.PotMinTemperature:0} °C, der Topf bleibt.", ItemIds.Charcoal, StuffItems.CharcoalPerPitch);
         yield return new ProcessRecipe(ContainerKind.BlastFurnace, ItemIds.IronOreChunk, ItemIds.PigIron, Mechanics.OrePerBlastIngot, 1, ItemIds.Coke,
-            $"Hochofen (Hochofen-Weg B): Herd in der Mitte, ringsum Feuerziegelmauer mit Abstich und Gebläse (Düse zum Herd, Kraft {Mechanics.Demand(BlockIds.BlastFurnace)} hinten), "
+            $"Hochofen: Herd in der Mitte, ringsum Feuerziegelmauer mit Abstich und Gebläse (Düse zum Herd, Kraft {Mechanics.Demand(BlockIds.BlastFurnace)} hinten), "
             + $"darüber zwei Lagen Schacht. Brennstoff ist Koks oder Anthrazit. Mit Koks {Heat.FuelTemperature(ItemIds.Coke):0} °C, mit Wind bis {Heat.FuelTemperature(ItemIds.Coke) + Mechanics.BlowerHeat:0} °C; "
             + $"ab {Mechanics.BlastWorkTemperature:0} °C geben {Mechanics.OrePerBlastIngot} Erzbrocken ein Roheisen und eine Schlacke, ein Zuschlag (Kalkstein, Kreide, Marmor, Kalk, Branntkalk) reicht für {Mechanics.OrePerFlux}. "
             + "Ein volles Schlackenfeld hält ihn nicht an.");
@@ -475,7 +485,7 @@ public static partial class ItemCatalog
     {
         bool hammer = ToolForms.CanForge(ItemRegistry.Tool(id));
         ushort main = Ores.MainChunk(id); // Verfahren nennen nur die Hauptsorte eines Brockens
-        return Processes().Where(p => p.Input == main || p.Input == id || LogWork.Means(p, id) || p.Needs == id || LogWork.WorksWith(p, id) || p.Extra == id || hammer && p.Station == ContainerKind.Anvil);
+        return Processes().Where(p => p.Input == main || p.Input == id || LogWork.Means(p, id) || SpawnItems.Means(p, id) || p.Needs == id || LogWork.WorksWith(p, id) || p.Extra == id || hammer && p.Station == ContainerKind.Anvil);
     }
 
     private static string Celsius(double t) => t < 0 ? "−" + (-t).ToString("0") : t.ToString("0");
@@ -486,8 +496,9 @@ public static partial class ItemCatalog
         string found = Found(id), monsters = string.Join(", ", Creatures.All.Where(c => c.Category == CreatureCategory.Monster)
             .SelectMany(c => c.Drops.Where(d => d.Item == id).Select(d => $"{c.Name} ({d.Often})")));
         string small = string.Join(" oder ", Creatures.All.Where(c => WaterCreatures.DropsWhole(c.Kind) && c.Drops.Any(d => d.Item == id)).Select(c => c.Name));
-        if (small.Length > 0) return $"{small} erlegen{(found.Length > 0 ? "; auch " + found : "")}";
-        return monsters.Length == 0 ? found : $"{(found.Length > 0 ? found + "; auch " : "")}Beute von Monstern: {monsters}";
+        bool sentences = found.EndsWith('.'); // ganze Sätze: Was dazukommt, ist ein eigener
+        if (small.Length > 0) return $"{small} erlegen{(found.Length == 0 ? "" : sentences ? ". " + found : "; auch " + found)}";
+        return monsters.Length == 0 ? found : $"{(found.Length == 0 ? "" : sentences ? found + " Auch " : found + "; auch ")}Beute von Monstern: {monsters}";
     }
 
     private static string Found(ushort id)
@@ -498,6 +509,8 @@ public static partial class ItemCatalog
         if (BagItems.Source(id) is { } reed) return reed;
         if (Boards.Source(id) is { } sawn) return sawn;
         if (StuffItems.Source(id) is { } wild) return wild;
+        if (BerryItems.Source(id) is { } berry) return berry;
+        if (SpawnItems.Source(id) is { } grown) return grown;
         if (id == TorchHolders.Old.First) return "Hängt in den Mauern alter Wachtürme, Kapellen und Burgen der Welt und liegt in alten Truhen der Eisenzeit; herstellen kann man ihn nicht";
         if (RuinChests.Is(id))
             return "Steht in Bauwerken der Welt (Lager, Ruinen, Türme, Burgen), je weiter vom Start, desto jünger ihre Zeit; Rechtsklick öffnet sie, füllt sie "
@@ -537,6 +550,8 @@ public static partial class ItemCatalog
             BlockIds.Leaves => "Nur mit dem Befehl /gib, Laub gibt beim Abbauen und Fällen manchmal Stöcke und Eichensamen; ohne Stamm in der Nähe verschwindet es",
             ItemIds.OakSeed => "Laub abbauen (selten), verzweigtes Laub etwas öfter; Umschalt + Rechtsklick auf Erde pflanzt ihn: keimt nach 1 bis 2 Tagen, wird nach 10 bis 18 Tagen ein Baum; wächst nur, solange es mindestens 5 °C warm ist",
             ItemIds.Stick => "Lose Stöcke im Wald vom Boden aufheben, verzweigtes Laub (innen in der Krone) abbauen, oder Laub (selten)",
+            ItemIds.Firewood => "Baumstümpfe im Wald (keine morschen), angeschwemmte Stämme am Meeresstrand oder eine Mittelmeerzypresse mit dem Beil abbauen; versunkene Stämme am Grund von Seen und Meer gehen auch von Hand",
+            ItemIds.Lime => $"Muscheln am Meeresstrand oder Riesenmuscheln im warmen Meer abbauen (je ein Kalk); auch Miesmuscheln, Flussmuscheln, Wasserschnecken und Seepocken ({WaterlifeItems.ShellChance * 100:0} %)",
             ItemIds.Flint => "Loser Feuerstein am Boden: liegt über Feuersteinadern in Sandstein, Schiefer, Kalkstein und Kreide (4 bis 5 Blöcke tief); die Ader lässt sich von Hand abbauen. Auswaschen mit der Pfanne aus Kies (manchmal)",
             ItemIds.DryGrass => "Hohes Gras mit dem Messer schneiden: der Stummel wächst in 200 Stunden nach; für Feuerstelle, Brenngrube, Fackel, Lehmputz, Stampflehm und Graskleidung",
             ItemIds.FlaxSeeds => "Wilden Flachs abbauen (feuchte Wiesen, nicht im Wald), reif mehr; auf dem Acker säen",
@@ -549,7 +564,6 @@ public static partial class ItemCatalog
             ItemIds.RedClayBall => "Roten Ton abbauen: Flecken unter der Grasnarbe im Land, nicht in Wüste und Kälte (4–5 Klumpen je Block); formt sich wie blauer Ton",
             ItemIds.Quartz => "Quarzgänge tief im Gestein und Kristalle in Höhlen abbauen; selten beim Auswaschen von Sand oder Kies in der Waschpfanne (3 %)",
             ItemIds.GoldNugget => $"Sehr selten beim Auswaschen von Sand oder Kies in der Waschpfanne (0,4 %); {GlazingItems.NuggetsPerIngot} geben im Tiegel einen Goldbarren",
-            ItemIds.Berries => "Reife Beerensträucher mit Rechtsklick pflücken",
             BlockIds.SkepBees => "Entsteht, wenn ein Volk in einen leeren Bienenkorb zieht; abgebaut nimmt man ihn mit dem Volk mit",
             BlockIds.StrawBag => "Braucht zwei freie Blöcke hintereinander auf festem Boden; nachts Rechtsklick: schlafen, die Zeit läuft schneller bis zum Morgen. Wärmt etwas, zehrt weniger; zerfällt nach einer Nacht",
             BlockIds.FurBag => "Braucht zwei freie Blöcke hintereinander auf festem Boden; nachts Rechtsklick: schlafen. Wärmer als Stroh, zehrt deutlich weniger; mit Linksklick nimmt man ihn wieder mit",
@@ -558,13 +572,13 @@ public static partial class ItemCatalog
             BlockIds.FeatherBed => "Das beste Bett: wärmer als jeder Schlafsack, zehrt am wenigsten. Wer darin geschlafen hat, steht nach dem Tod wieder hier auf",
             ItemIds.Honeycomb => $"Einen vollen Bienenkorb abbauen ({Bees.CombsPerSkep} Waben) oder einen wilden Bienenstock an einem Stamm ({Bees.CombsPerHive} Wabe); mit dem Messer aus "
                                  + "Klotzbeute oder vollem Rähmchen schneiden; Bienen stechen",
-            ItemIds.Beeswax => "Beim Auspressen von Honigwaben, mit der Hand über einem Eimer oder in der Obstpresse; füllt die Tonlampe wie Talg, wird zu Kerzen und Wachsplatten und versiegelt den Steintopf",
+            ItemIds.Beeswax => "Beim Auspressen von Honigwaben, mit der Hand über einem Eimer oder in der Obstpresse; füllt die Öllampe wie Talg, wird zu Kerzen und Wachsplatten und versiegelt den Steintopf",
             ItemIds.CupMead => "Honig aus der Presse im Fass gären lassen, dann mit dem Tonbecher Rechtsklick auf das Fass",
             BlockIds.GrapeVine => "Wilde Weinreben wachsen am Waldrand in mildem Klima; abbauen und auf Erde oder Gras setzen, von Juni bis Oktober wachsen Trauben",
             ItemIds.Grapes => "Eine Weinrebe mit Trauben mit Rechtsklick ernten (3 bis 6 Stück); essbar (Obst), in der Obstpresse zu Saft",
             ItemIds.CupGrapeWine => "Traubensaft im Fass gären lassen, dann mit dem Tonbecher Rechtsklick auf das Fass",
             ItemIds.SoakedGrain => "Körner (Dinkel, Roggen, Reis, Amaranth) ins Feld „Zutat“ eines Fasses mit Wasser legen: 1 l für 4 Körner",
-            ItemIds.Malt => "Keimkorn im heißen Lehmbackofen darren (Umschalt + Rechtsklick legt es hinein)",
+            ItemIds.Malt => "Keimkorn im heißen Lehmbackofen darren (Rechtsklick legt es hinein)",
             ItemIds.CupBeer => "Malz und Wasser im Fass als Würze gären lassen, dann mit dem Tonbecher Rechtsklick auf das Fass",
             ItemIds.CupVodka => "Bier in der Destille auf einer brennenden Feuerstelle brennen, dann mit dem Tonbecher Rechtsklick auf die Destille",
             ItemIds.CupBerryWine => "Beerensaft im Fass gären lassen, dann mit dem Tonbecher Rechtsklick auf das Fass",
@@ -629,8 +643,8 @@ public static partial class ItemCatalog
             ItemIds.LicoriceSeeds => "Wildes Süßholz abbauen (warme, trockene Wiesen), oder Süßholz ernten; auf dem Acker säen, reif nach etwa 24 Tagen",
             ItemIds.Egg => "Hennen legen mit genug Futter Eier ins Legenest, ohne Nest manchmal auf den Boden",
             ItemIds.FertileEgg => "Hennen legen es ins Legenest, wenn ein Hahn höchstens 12 Blöcke entfernt ist; ein volles Nest brütet eine Henne in 5 Tagen aus",
-            BlockIds.Henbox => "Bretter mit Trockengras in der Mitte (3 × 2); Hennen legen bis zu 3 Eier hinein, im Nest verderben sie nicht",
-            BlockIds.Trough => $"Bretter als Trog (3 × 2); Futter hinein, Tiere bis {Chickens.TroughRange:0} Blöcke weit fressen daraus: Hühner Körner, Wildschweine Getreide, Obst und Gemüse, Wildschafe und Ziegen Getreide und Gemüse (keine Pastinaken). Fleisch nimmt der Trog nicht auf",
+            BlockIds.Henbox => "Bretter mit Trockengras in der Mitte (3 × 2); Hennen legen bis zu 3 Eier hinein, im Nest verderben sie nicht. Rechtsklick nimmt sie heraus",
+            BlockIds.Trough => $"Bretter als Trog (3 × 2); Futter mit Rechtsklick hinein, Tiere bis {Chickens.TroughRange:0} Blöcke weit fressen daraus: Hühner Körner, Wildschweine Getreide, Obst und Gemüse, Wildschafe und Ziegen Getreide und Gemüse (keine Pastinaken). Fleisch nimmt der Trog nicht auf",
             ItemIds.Rot => "Essen, das zu lange liegt, verdirbt dazu",
             ItemIds.SmokedHam => "Gepökeltes Fleisch an ein Räuchergestell hängen",
             ItemIds.Bone => "Knochen erlegter Tiere aufsammeln: bleiben nach dem Ausnehmen liegen oder wenn ein Kadaver verwest ist",
@@ -658,6 +672,7 @@ public static partial class ItemCatalog
             _ when TreeSeedItems.Help(id) is { Length: > 0 } sprout => sprout, // Samen und Setzlinge der Baumarten
             _ when Modern.Help(id) is { Length: > 0 } modern => modern, // Moderne (je Gruppe in <Gruppe>Items.cs)
             _ when Built.Help(id) is { Length: > 0 } part => part, // Treppen, Halbblöcke, Dächer
+            _ when Fences.IsPart(id) => FenceHelp(id), // Zäune und Zauntore (ItemCatalog.Fences.cs)
             _ when Gates.Is(id) => GateHelp(id), // Falltüren und Tore (ItemCatalog.Gates.cs)
             _ when ArmorParts.Info(id) is { } part => PartHelp(part),
             _ when ArmorParts.IsAssembled(id) => "Am Rüstungsständer aus Teilen zusammengebaut. Schutz, Wärme, Gewicht und Haltbarkeit kommen von den "
@@ -678,8 +693,42 @@ public static partial class ItemCatalog
     public static bool Explains(ushort id) => Sleeping.Of(id) is not null || Lamps.Of(id) is not null || Stoves.Of(id) is not null
                                               || ArmorParts.IsPart(id) || ArmorParts.IsAssembled(id) || ArmorParts.IsChainRings(id)
                                               || ArmorParts.IsPlatelets(id) || ElectricHelp(id).Length > 0
-                                              || Gates.Is(id) || Modern.Help(id).Length > 0 || Built.Help(id).Length > 0
+                                              || Gates.Is(id) || Fences.Is(id) || Modern.Help(id).Length > 0 || Built.Help(id).Length > 0
                                               || id is BlockIds.Henbox or BlockIds.Trough or ItemIds.SewingKit or BlockIds.ArmorStand;
+
+    /// <summary>
+    /// Gibt es das Ding, das man auch herstellen kann, fertig in der Welt (auflesen, abbauen, ernten, erbeuten), und nennt <see cref="Source"/> die Stelle?
+    /// CraftingTests rechnet es für alle Dinge nach.
+    /// </summary>
+    public static bool AlsoFound(ushort id) => id is ItemIds.Stick or ItemIds.Firewood or ItemIds.ReedStalk or ItemIds.Honeycomb or ItemIds.Sulfur or ItemIds.Lime
+                                                   or ItemIds.CopperNugget or ItemIds.MalachiteChunk or ItemIds.Cassiterite
+                                                   or ItemIds.IronOreChunk or ItemIds.LimoniteChunk or ItemIds.MagnetiteChunk
+                                                   or ItemIds.Sphalerite or ItemIds.Bismuthinite or ItemIds.Pyrite or ItemIds.Cerussite
+                                               || Creatures.All.Any(c => c.Drops.Any(d => d.Item == id));
+
+    /// <summary>
+    /// Entsteht das Ding, das kein Rezept hat, erst durch einen Handgriff, ein Tier oder mit der Zeit, oder gibt es den Block nur mit dem Befehl? Dann sagt
+    /// <see cref="Source"/> wie, nennt aber keinen Ort in der Welt. Auch das rechnet CraftingTests nach.
+    /// </summary>
+    private static bool HasNoPlace(ushort id) => Trees.IsLeaves(id) || LaidLogs.IsPeeled(id) || GrowBags.IsLive(id)
+        || id is BlockIds.CopperOre or BlockIds.TinOre or BlockIds.IronOre or BlockIds.SaltpeterOre or BlockIds.PhosphoriteOre or BlockIds.CoalOre
+            or BlockIds.Torch or BlockIds.WattleDaub or BlockIds.SkepBees
+            or ItemIds.WashPanSand or ItemIds.WashPanGravel or ItemIds.CrucibleMolten or ItemIds.Slag or ItemIds.WoodAsh or ItemIds.Rot
+            or ItemIds.Egg or ItemIds.FertileEgg or ItemIds.Manure or ItemIds.Quark or ItemIds.Cheese
+            or ItemIds.OpenBread or ItemIds.Sandwich or ItemIds.RawPie or ItemIds.PieSlice or ItemIds.RawCake or ItemIds.CakeSlice
+            or ItemIds.SpawnCrock or ItemIds.SpawnCrockSealed or ItemIds.SpawnCrockGrown;
+
+    /// <summary>
+    /// <see cref="Source"/> für das Gepäck, mit Vorwort nur dort, wo der Text einen Ort in der Welt nennt. Sagt er, was das Ding tut oder wie man es
+    /// herstellt, steht er für sich. Leer, wenn es nichts zu sagen gibt.
+    /// </summary>
+    public static string SourceNote(ushort id)
+    {
+        string text = Source(id);
+        if (text.Length == 0) return "";
+        if (RecipesFor(id).Any() || ProcessesFor(id).Any()) return AlsoFound(id) ? "Auch zu finden: " + text : text;
+        return Explains(id) || HasNoPlace(id) ? text : "Fundort: " + text;
+    }
 
     /// <summary>Rüstungs-Baukasten: wo das Teil sitzt, was darunter liegen muss und was seine Bauart ausmacht.</summary>
     private static string PartHelp(ArmorPartInfo part)
@@ -715,11 +764,11 @@ public static partial class ItemCatalog
                 + (onPadding ? "Platte und Schuppen kommen an dieser Stelle auch ohne sie aus" : "Erst auf ihr halten Platte und Schuppen"),
             ArmorForm.Plate => Outer() + ". Sie schützt am meisten, bremst aber auch am meisten",
             ArmorForm.Scale => Outer() + ". Braucht selbst das wenigste Metall und hält am längsten, ist aber schwer",
-            ArmorForm.Lamellar => Outer() + ". Ausgewogen: nach der Platte der beste Schutz bei mittlerem Gewicht",
-            ArmorForm.Brigandine => Outer() + ". Bleche zwischen zwei Lagen Leder: die leichteste äußere Bauart aus Metall, schützt und hält aber weniger",
+            ArmorForm.Lamellar => Outer() + ". Die leichteste äußere Bauart aus Metall, hält aber am wenigsten ab",
+            ArmorForm.Brigandine => Outer() + ". Bleche zwischen zwei Lagen Leder, nutzt sich am schnellsten ab",
             ArmorForm.Leather => Outer() + ". Aus gegerbtem Leder und ohne Metall: die leichteste äußere Bauart, schützt aber am wenigsten",
-            ArmorForm.Visor => "Visier: kommt vorn an einen Helm (jede äußere Bauart) und deckt das Gesicht, es zählt "
-                + $"{ArmorParts.Coverage(ArmorSpot.Visor) * 100:0} % der Kopfzone obendrauf. Ohne Visier trifft ein Schlag aufs Gesicht den Helm",
+            ArmorForm.Visor => "Visier: kommt vorn an einen Helm (jede äußere Bauart) und deckt das Gesicht: Von jedem "
+                + $"Treffer am Kopf kommt {ArmorParts.VisorHolds * 100:0} % weniger durch. Ohne Visier trifft ein Schlag aufs Gesicht den Helm",
             _ => "Helmzier: Schmuck für einen Helm (jede äußere Bauart): schützt nicht, wiegt nichts und nutzt sich nicht ab",
         };
     }
@@ -789,6 +838,8 @@ public static partial class ItemCatalog
         if (Boards.Use(id) is { } wood) parts.Add(wood);
         if (Nails.Use(id) is { } holds) parts.Add(holds);
         if (StuffItems.Use(id) is { } stuff) parts.Add(stuff);
+        if (BerryItems.Use(id) is { } berry) parts.Add(berry);
+        if (SpawnItems.Use(id) is { } spawn) parts.Add(spawn);
         if (Sandwiches.Value(id) is { } onBread)
             parts.Add($"Belag auf dem Brotbrett: +{onBread.Satiety:0} Sättigung ({ItemRegistry.FoodGroupNames[(int)onBread.Group]})");
         if (Pies.Value(id) is { } inPie)
@@ -877,7 +928,7 @@ public static partial class ItemCatalog
         if (id == ItemIds.Crucible)
             parts.Add($"Kommt in das Feld „Tiegel“ von Feuerstelle oder Esse und fasst {Casting.CrucibleCapacity} Einheiten Metall; heiß in die Hand nehmen und auf eine Gussform am Boden gießen");
         if (ItemRegistry.Shield(id) is { } shield)
-            parts.Add($"Blockt {shield.Block * 100:0} % von vorn (Umschalt halten), hält {WearRules.Lasts(shield.Durability)} Treffer. Kommt in die Nebenhand (Taste X tauscht mit dem "
+            parts.Add($"Fängt von vorn {shield.Flat:0.#} Schaden je Schlag ab (Umschalt halten), von einem Geschoss {shield.FlatShot:0.#}, hält {WearRules.Lasts(shield.Durability)} Treffer. Kommt in die Nebenhand (Taste X tauscht mit dem "
                 + "gewählten Feld); mit Waffen, die beide Hände brauchen, blockt er nicht"
                 + (shield.Walk < 1 ? $". Beim Blocken schleicht man nur mit {shield.Walk * 100:0} % des Tempos" : ""));
         if (ArmorParts.Info(id) is { } attach)

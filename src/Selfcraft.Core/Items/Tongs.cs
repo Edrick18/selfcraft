@@ -50,7 +50,7 @@ public static class Tongs
         {
             var m = Metals_[i];
             yield return new ItemDef(Of(m), $"{Metals.Key(m)}_tongs", Metals.Prefix(m) + "zange", World.BlockRegistry.TileTongs0 + i,
-                Tool: new ToolInfo(ToolKind.Tongs, 1f, Durability(m), 1f));
+                Tool: new ToolInfo(ToolKind.Tongs, 1f, Durability(m), ItemRegistry.FistDamage));
         }
     }
 }

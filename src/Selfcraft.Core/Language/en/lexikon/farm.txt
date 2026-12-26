@@ -1,0 +1,326 @@
+Feldfrucht
+	Crop
+zehrt von
+	feeds on
+Tage (bestes Wetter)
+	Days (best weather)
+Schaden unter / über (°C)
+	Damage below / above (°C)
+füllt auf
+	replenishes
+Samen
+	Seeds
+steht wild bei (°C im Jahresmittel)
+	grows wild at (°C, yearly average)
+Tage bis zum Baum
+	Days until full tree
+Ackerbau und Nährstoffe
+	Farming and nutrients
+Einen Acker anlegen
+	Making a field
+Mit der Hacke rechts auf Erde oder Gras klicken, darüber muss Luft sein. Es entsteht Ackerboden, seine Fruchtbarkeit bleibt. Die Hacke nutzt sich ab (der Karst hackt drei Felder nebeneinander).
+	Right-click soil or grass with a hoe; there must be air above it. This turns it into farmland, and its fertility stays the same. The hoe wears out (the pronged hoe tills three blocks side by side).
+# {0} NameOf(ItemIds.Plow), {1} Draft.PlowRows(EntityKind.Cattle)
+Für ein großes Feld gibt es den {0}: Ein Tier zieht ihn, ein Rind pflügt {1} Felder nebeneinander im Gehen.
+	For a large field there is the {0}: an animal pulls it, and a cow or bull plows {1} blocks side by side as it walks.
+# {0} Farming.WaterReach
+Wasser höchstens {0} Blöcke entfernt auf gleicher Höhe (auch schräg) hält den Boden feucht: 1 Block 75 %, 2 Blöcke 50 %, 3 Blöcke 25 %. Ein gefülltes Rieselrohr oder eine Holzrinne mit Wasser in der Nähe zählt wie Wasser daneben.
+	Water no more than {0} blocks away on the same level (diagonally too) keeps the soil moist: 1 block 75%, 2 blocks 50%, 3 blocks 25%. A filled drip pipe or a wooden flume with water in it nearby counts as water right next to it.
+Regen bewässert offene Äcker. Ohne Wasser trocknet der Boden in vier Tagen aus; unter 10 % Feuchte wächst nichts.
+	Rain waters open fields. Without water, the soil dries out in four days; below 10% moisture nothing grows.
+Samen in die Hand und rechts auf den Acker klicken. Die Pflanze braucht Licht vom Himmel.
+	Take seeds in hand and right-click the farmland. The plant needs light from the sky.
+Auf leerem Acker wächst manchmal Unkraut.
+	Weeds sometimes grow on empty farmland.
+Blickst du auf den Acker, siehst du Feuchte, Nährstoffe und was gerade wächst.
+	Look at the farmland to see its moisture, its nutrients and what is growing there.
+Wachsen und ernten
+	Growing and harvesting
+Bei 10 °C und wärmer wächst alles so schnell wie es kann, darunter langsamer, bei 0 °C gar nicht.
+	At 10 °C and above everything grows as fast as it can, below that more slowly, and at 0 °C not at all.
+# {0} Farming.DeadAfterDamageHours:0
+Zu kalt oder zu heiß (siehe Tabelle) schadet der Pflanze: erst weniger Ernte, nach {0} Spielstunden Schaden stirbt sie ab. Eine tote Pflanze gibt nichts; neu säen.
+	Too much cold or heat (see table) harms the plant: first the harvest shrinks, and after {0} game hours of damage the plant dies. A dead plant gives nothing; sow again.
+Abbauen erntet. Reif gibt die Pflanze Ertrag und meist einen Samen, unreif vor allem Samen.
+	Break a plant to harvest it. A ripe plant gives its crop and usually one seed, an unripe one mostly just seeds.
+Mit der Sense mähst du bis zu 6 Felder auf einmal; jedes Feld nutzt sie einen Punkt ab. Die Sichel bringt mehr Ertrag.
+	With the scythe you mow up to 6 blocks at once; each block costs it one point of durability. The sickle brings in a bigger harvest.
+Wilde Pflanzen wachsen nur langsam und geben ein Viertel der Ernte (aber ganz normal Samen). An ihnen findest du die ersten Samen.
+	Wild plants grow slowly and give a quarter of the harvest (but the normal amount of seeds). They are where you find your first seeds.
+Nährstoffe und Dünger
+	Nutrients and fertilizer
+# {0} string.Join(", ", Nutrients.Names)
+Jede Feldfrucht zehrt vor allem von einem der drei Nährstoffe: {0}. Je weniger davon da ist, desto langsamer wächst sie.
+	Each crop feeds mainly on one of the three nutrients: {0}. The less there is of it, the more slowly the crop grows.
+Der Boden erholt sich langsam bis zu seiner Fruchtbarkeit, auch während etwas darauf wächst (dann beim Hauptnährstoff der Pflanze langsamer). Unter einer reifen Pflanze erholt sich nichts.
+	The soil slowly recovers up to its fertility, even while something is growing on it (then the plant's main nutrient recovers more slowly). Under a ripe plant nothing recovers.
+Wechsle die Früchte ab.
+	Rotate your crops.
+Dünger: Mittel in die Hand, rechts auf Acker oder Pflanze. Er wandert nach und nach in den Boden; ist genug drin, nimmt der Acker nichts mehr.
+	Fertilizer: take it in hand and right-click farmland or a plant. It moves into the soil bit by bit; once there is enough in it, the farmland takes no more.
+Besondere Pflanzen
+	Special plants
+Kürbis: Die Pflanze treibt Ranken. An freien Stellen auf festem Boden wachsen Kürbisse in vier Größen; erst der große gibt einen Kürbis. Messer im Raster: 4 Scheiben. Ein Kürbis allein im Raster gibt Kerne.
+	Pumpkin: The plant sends out vines. Pumpkins grow in four sizes in free spots on solid ground; only the large one gives a pumpkin. With a knife in the crafting grid: 4 slices. A pumpkin alone in the grid gives seeds.
+Maniok ist roh giftig: im Fass einen Tag einweichen (1 Liter Wasser je Stück), dann mit dem Messer im Raster schälen.
+	Cassava is poisonous when raw: soak it in a barrel for a day (1 liter of water each), then peel it with a knife in the crafting grid.
+Ananas: Messer im Raster gibt 12 Scheiben.
+	Pineapple: with a knife in the crafting grid it gives 12 slices.
+Flachs gibt Fasern (für Zwirn und Leinen) und Leinsamen.
+	Flax gives fibers (for twine and linen) and linseed.
+# {0} Cooking.TeaHerbsPerCup
+Süßholz isst man nicht: Seine Wurzeln sind ein Heilkraut. {0} davon ziehen im Kochtopf mit Wasser einen Becher Heilkräutertee, auch gemischt mit Schafgarbe und Lavendel.
+	Licorice is not eaten: its roots are a medicinal herb. Steep {0} of them in a cooking pot with water for a cup of healing herb tea, also mixed with yarrow and lavender.
+Trauben und Bäume
+	Grapes and trees
+Reife Weinreben: Rechtsklick pflückt die Trauben. Abgebaut geben sie die Rebe und ein paar Trauben; die Rebe setzt du auf Erde oder Gras neu. Trauben gibt es von Juni bis Oktober.
+	Ripe grapevines: right-click to pick the grapes. When broken, they give the vine and a few grapes; you can plant the vine again on soil or grass. There are grapes from June to October.
+Baumsamen fallen selten aus dem Laub, jeder aus dem seiner Art, beim Abbauen und beim Fällen. Mit Umschalt + Rechtsklick auf Erde pflanzen: Nach ein bis zwei Tagen steht ein Setzling, später ein Baum derselben Art.
+	Tree seeds occasionally drop from leaves, each from its own kind of tree, when you break the leaves or fell the tree. Plant them on soil with Shift + right-click: after one to two days there is a sapling, later a tree of the same kind.
+Beim Bambus fällt gleich der Setzling aus dem Laub; den setzt du wie einen Block auf Erde.
+	With bamboo, the sapling itself drops from the leaves; place it on soil like a block.
+# {0} TreeSeeds.Degrees(TreeSeeds.LeastTemperature(TreeKind.Oak)), {1} TreeSeeds.Degrees(TreeSeeds.LeastTemperature(TreeKind.Larch)…
+Gepflanzt wächst jede Art überall, auch weit weg von ihrer Heimat. Es muss nur mindestens {0} °C warm sein, für die Lärche {1} °C; ist es kälter, warten Samen und Setzling auf wärmeres Wetter.
+	When planted, every kind grows anywhere, even far from its home. It only has to be at least {0} °C, for larch {1} °C; if it is colder, seeds and saplings wait for warmer weather.
+Art
+	Animal
+Junge
+	Young
+Tragzeit (Tage)
+	Gestation (days)
+je Wurf
+	per litter
+frisst
+	eats
+Klima (°C)
+	Climate (°C)
+Herden, Milch und Hühner
+	Herds, milk and chickens
+Wildschweine, Schafe, Ziegen, Auerochsen, Rehe und Wölfe leben in Herden. Manche Tiere kannst du halten, füttern und vermehren.
+	Wild boar, sheep, goats, aurochs, roe deer and wolves live in herds. Some animals can be kept, fed and bred.
+Männchen erkennst du von Weitem: den Hirsch am Geweih, den Widder an den Schneckenhörnern, den Bock an langen Hörnern und Bart, den Keiler am dunklen Fell mit Hauern und Kamm, den Stier am schwarzbraunen Fell mit hellem Rückenstrich, den Hahn am bunten Gefieder. Frischlinge sind gestreift, Kitze getupft.
+	You can tell the males from afar: the stag by its antlers, the ram by its curled horns, the billy goat by its long horns and beard, the boar by its dark coat with tusks and crest, the bull by its black-brown coat with a pale stripe down the back, the rooster by its colorful plumage. Piglets are striped, fawns are spotted.
+Halten
+	Keeping them
+Ein Zaun hält sie zurück, gleich aus welchem Holz oder Stein: Sie springen nicht darüber. Ein Zauntor hält sie genauso auf, solange es zu ist.
+	A fence holds them back, whatever wood or stone it is made of: they do not jump over it. A fence gate holds them just as well, as long as it is closed.
+Eine Mauer oder ein Graben von nur einem Block hält kein Tier: Es steigt darüber. Ohne Zaun müssen es zwei Blöcke sein, und daneben darf keiner liegen, sonst steigt es von dort hinüber.
+	A wall or ditch of just one block does not hold any animal: it climbs over. Without a fence you need two blocks, with no block next to them, or the animal climbs over from there.
+# {0} Server.GameServer.PenReach, {1} Server.GameServer.PenReach
+Was so eingesperrt ist, bleibt dort, auch wenn du weit weg gehst und es noch nie gefüttert hast. Der Pferch darf dafür bis {0} mal {1} Blöcke groß sein.
+	Anything penned in this way stays there, even if you go far away and have never fed it. For this the pen can be up to {0} by {1} blocks in size.
+# {0} Server.GameServer.ForgetSeconds / 60:0
+Freie wilde Weidetiere ziehen weiter, wenn du sie {0} Minuten nicht siehst. Hast du eins angeschossen, findest du es nach jedem Treffer so lange wieder.
+	Free wild grazing animals move on if you do not see them for {0} {0?minute|minutes}. If you have wounded one, you can still find it for that long after each hit.
+Ein wilder Keiler geht von selbst auf Spieler los, die ihm zu nahe kommen (bis zur dritten Generation). Scheue Tiere fliehen, wenn du rennst.
+	A wild boar attacks unprovoked if players come too close to it (up to the third generation). Shy animals flee when you run.
+Triffst du eins, hört es die ganze Herde. Manche wehren sich, verletzte Tiere fliehen.
+	If you hit one, the whole herd hears it. Some fight back, injured animals flee.
+# {0} NameOf(ItemIds.Manure)
+Jede Generation in deiner Obhut wird zahmer. Zahme Tiere lassen ab und zu {0} fallen.
+	Each generation in your care grows tamer. Tame animals drop {0} now and then.
+Füttern und vermehren
+	Feeding and breeding
+Futter auf den Boden werfen (Q) oder in einen Futtertrog legen. Wölfe fressen nur vom Boden.
+	Throw feed on the ground (Q) or put it in a feeding trough. Wolves only eat from the ground.
+# {0} HandFed.Many, {1} Chickens.TroughPortions
+In den Trog kommt mit Rechtsklick eine Portion, mit Strg {0}; {1} passen hinein, alle von einer Sorte. Die leere Hand nimmt den Rest wieder heraus.
+	Right-click puts one portion in the trough, with Ctrl {0}; it holds {1}, all of one kind. Your empty hand takes the rest back out.
+Tiere nehmen zuerst, was auf dem Boden liegt. Kommen sie nicht heran, etwa weil es hinter dem Zaun liegt, gehen sie nach kurzer Zeit zum Trog.
+	Animals first take what is lying on the ground. If they can't get to it, for example because it is behind the fence, they go to the trough after a short while.
+Pastinaken fressen Schweine, Schafe, Ziegen und Rinder nicht, Ziegen auch keinen Reis.
+	Pigs, sheep, goats and cattle don't eat parsnips, and goats don't eat rice either.
+Ein Weibchen braucht genug Futter und ein erwachsenes Männchen in der Nähe (10 Blöcke). Dann wird es trächtig; nach der Tragzeit kommen die Jungen.
+	A female needs enough feed and a grown male nearby (10 blocks). Then she becomes pregnant; the young arrive after the gestation period.
+Rechtsklick auf ein Tier zeigt Art, Generation, Zustand und ob es trächtig ist. Rehe vermehren sich nicht in Gefangenschaft.
+	Right-click an animal to see its kind, generation, condition and whether it is pregnant. Roe deer do not breed in captivity.
+Melken (Ziegen und Kühe)
+	Milking (goats and cows)
+# {0} Livestock.MilkSeconds:0, {1} Livestock.MilkLiters:0
+Leeren Holzeimer in die Hand, auf das Weibchen blicken und die rechte Taste {0} Sekunden halten: {1} Liter.
+	Take an empty wooden bucket in hand, look at the female and hold the right mouse button for {0} seconds: {1} {1?liter|liters}.
+# {0} Livestock.LactatingDays:0
+Nur Weibchen, die in den letzten {0} Tagen geworfen haben, und nur einmal am Tag.
+	Only females that have given birth in the last {0} days, and only once a day.
+Wilde Tiere werden unruhig und wehren sich; ab der dritten Generation halten sie still.
+	Wild animals get restless and fight back; from the third generation on they hold still.
+Hühner
+	Chickens
+# {0} NameOf(ItemIds.Wheat)
+Hühner fressen {0}, Leinsamen, Roggen, Amaranth, Sonnenblumenkerne und Reis aus dem Trog oder vom Boden.
+	Chickens eat {0}, linseed, rye, amaranth, sunflower kernels and rice from the trough or from the ground.
+Satte Hennen legen ins Legenest in der Nähe (es fasst 3 Eier), sonst manchmal auf den Boden.
+	Well-fed hens lay in a nest box nearby (it holds 3 eggs), otherwise sometimes on the ground.
+Rechtsklick auf das Nest nimmt alle Eier heraus. Mit einem Ei in der Hand legst du es hinein, etwa ein befruchtetes zum Brüten.
+	Right-click the nest to take out all the eggs. With an egg in your hand you put it in, for example a fertilized one for hatching.
+Ist ein Hahn in der Nähe, ist das Ei befruchtet. Liegt ein befruchtetes Ei im vollen Nest, brütet die Henne einige Tage, dann schlüpfen Küken.
+	If there is a rooster nearby, the egg is fertilized. If there is a fertilized egg in a full nest, the hen broods for a few days, then chicks hatch.
+# {0} Chickens.GrowHours(Chickens.Chick):0, {1} Chickens.GrowHours(Chickens.HenPoult):0, {2} Chickens.GrowHours(Chickens.RoosterPoult):0
+Küken werden nach {0} Stunden zu Junghennen oder -hähnen, diese nach {1} bzw. {2} Stunden erwachsen.
+	Chicks become young hens or young roosters after {0} hours; young hens are fully grown after another {1} hours, young roosters after {2}.
+Rechtsklick auf ein Huhn zeigt Art, Generation und ob es satt genug zum Legen ist.
+	Right-click a chicken to see its kind, generation and whether it is fed well enough to lay.
+Milch, Quark und Käse
+	Milk, curd and cheese
+# {0} Dairy.CurdHours:0, {1} Dairy.LitersPerQuark
+Milch ins Fass gießen. Nach {0} Stunden liegt Quark im Ergebnisfeld ({1} Liter je Stück).
+	Pour milk into a barrel. After {0} hours there is curd in the result slot ({1} liters each).
+# {0} Farming.ShelfLifeDays(ItemIds.BucketMilk):0
+Im Eimer wird Milch nach etwa {0} Tagen schlecht, und Umfüllen macht sie nicht wieder frisch. Im Edelstahltank altert sie nicht.
+	Milk in a bucket goes bad after about {0} days, and pouring it into something else does not make it fresh again. In a stainless steel tank it does not age.
+Leg ein Leinen auf den Boden oder einen Tisch, nimm 4 Quark in die Hand und halte die rechte Taste, bis die Molke heraus ist. Mit 2 Salz aus dem Gepäck gibt das 4 Laibe frischen Käse, und das Leinen kannst du wieder nehmen.
+	Lay a linen cloth on the ground or on a table, take 4 curd in hand and hold the right mouse button until the whey has run out. With 2 salt from your inventory this gives 4 loaves of fresh cheese, and you can take the linen back.
+# {0} NameOf(ItemIds.CheeseYoung), {1} Dairy.RipenMinutes / (24 * 60)
+{0} in Truhe oder Gefäß im Keller reift in {1} Tagen zu Käse.
+	{0} in a chest or storage jar in the cellar ripens into cheese in {1} days.
+Ausbeute (im Schnitt)
+	Yield (on average)
+Kadaver ausnehmen
+	Butchering carcasses
+Ein erlegtes Tier bleibt als Kadaver liegen. Monster zerfallen: Was sie fallen lassen, liegt gleich am Boden (siehe Kampf, Rüstung und Schilde).
+	An animal you have killed stays behind as a carcass. Monsters crumble away: what they drop lies on the ground right away (see Combat, armor and shields).
+# {0} Remains.ButcherSeconds(EntityKind.Deer):0
+Messer in die Hand, auf den Kadaver blicken und die rechte Taste {0} Sekunden halten. Das Messer nutzt sich ab.
+	Take a knife in hand, look at the carcass and hold the right mouse button for {0} seconds. This wears out the knife.
+Ein Fenster mit der Ausbeute öffnet sich. Rechtsklick öffnet es wieder, falls noch etwas darin liegt.
+	A window with the yield opens. Right-click to open it again if there is still something inside.
+Ist alles genommen, bleiben Knochen liegen: Rechtsklick sammelt sie auf.
+	Once everything has been taken, bones are left: right-click to gather them up.
+# {0} Remains.CarcassDays:0, {1} Remains.BonesDays:0
+Ein liegen gelassener Kadaver ist nach {0} Tag zu Knochen verwest; Knochen verschwinden nach {1} Tagen.
+	A carcass left lying around rots to bones after {0} {0?day|days}; bones disappear after {1} {1?day|days}.
+Was man bekommt
+	What you get
+Fleisch und Fett gibt es mehr, je besser das Tier genährt war (abgemagert, mager, gut genährt, fett). Fell und Federn bleiben gleich.
+	The better fed the animal was (starved, lean, well fed, fat), the more meat and fat you get. Hide and feathers stay the same.
+Ein Rohfell ist eine kleine Haut. Je größer das Tier, desto mehr Stücke gibt es.
+	One raw hide is a small skin. The bigger the animal, the more pieces you get.
+Das Hackmesser bringt im Schnitt die Hälfte mehr.
+	The cleaver brings in half as much again on average.
+Große Tiere geben auch Sehnen, Auerochse, Ziegenbock und Widder dazu Horn. Beides braucht man zum Bogenbau.
+	Large animals also give sinew, and aurochs, billy goats and rams give horn as well. You need both for bow making.
+Jungtiere geben eine kleine Ausbeute gleich am Boden, Küken nichts.
+	Young animals leave a small yield right on the ground, chicks leave nothing.
+Epoche
+	Age
+spannt / lädt (s)
+	draw / load time (s)
+Schuss
+	Shots
+zerbricht nicht
+	does not break
+Jagd
+	Hunting
+Bogen in die Hand, Pfeile ins Gepäck. Rechte Taste halten zum Spannen, loslassen zum Schießen.
+	Bow in hand, arrows in your inventory. Hold the right mouse button to draw, release it to shoot.
+# {0} Hunting.BowMinShare * 100:0
+Mindestens {0} % gespannt; je weiter gespannt, desto schneller fliegt der Pfeil. Der Schaden bleibt gleich: der des Bogens und dazu der Zuschlag des Pfeils.
+	It has to be drawn at least {0}%; the further you draw it, the faster the arrow flies. The damage stays the same: that of the bow plus the bonus of the arrow.
+# {0} Aiming.WobbleAfter:0.##
+Beim Zielen geht das Fadenkreuz zusammen, nach gut einer halben Sekunde ist es am kleinsten. Der Schuss geht irgendwo dazwischen hin. Wer geht, schwimmt oder rennt, trifft schlechter, und wer länger als {0} Sekunden wartet, wackelt ein wenig.
+	While you aim, the crosshair closes in; after a good half second it is at its smallest. The shot lands somewhere between its lines. Walking, swimming or running makes you less accurate, and if you wait longer than {0} {0?second|seconds}, your aim wavers a little.
+Solange das Fadenkreuz blass ist, schießt die Waffe noch nicht. Ist es voll, fliegt der Pfeil.
+	As long as the crosshair is pale, the weapon does not shoot yet. Once it is solid, the arrow will fly.
+Pfeile fallen im Flug: auf weite Ziele etwas höher zielen.
+	Arrows drop in flight: aim a little higher at distant targets.
+Holzart und Sehne ändern Kraft, Tempo und Haltbarkeit ein wenig (siehe Bogenbau).
+	The type of wood and the bowstring change strength, speed and durability a little (see Bow making).
+Rechte Taste halten, bis sie geladen ist. Der nächste Rechtsklick schießt. Sie bleibt geladen.
+	Hold the right mouse button until it is loaded. The next right-click shoots. It stays loaded.
+Armbrüste brauchen Bolzen (nur aus Eisen oder Stahl).
+	Crossbows need bolts (only made of iron or steel).
+Die Repetierarmbrust fasst mehrere Bolzen und schießt bei gehaltener Taste weiter.
+	The repeating crossbow holds several bolts and keeps shooting while you hold the button.
+Speere
+	Spears
+Speer in die Hand, rechte Taste zum Ausholen halten, loslassen zum Werfen. Gezielt wird wie mit dem Bogen. Mit der linken Taste stichst du.
+	Take a spear in hand, hold the right mouse button to draw back, release it to throw. You aim it like a bow. The left mouse button stabs.
+Speere nutzen sich ab, Pfeile und Bolzen können beim Treffen brechen.
+	Spears wear out, arrows and bolts can break when they hit.
+Ganz gebliebene Geschosse sammelst du beim Darüberlaufen wieder auf. Was in einem Block steckt, fällt herunter, wenn der Block verschwindet.
+	Projectiles that are still whole are picked up when you walk over them. Any that are stuck in a block fall down when the block disappears.
+Munition
+	Ammunition
+Pfeil: Spitze, Stock und Feder. Jagdpfeil: 2 Spitzen, Stock und Feder (mehr Schaden, bricht leichter).
+	Arrow: arrowhead, stick and feather. Hunting arrow: 2 arrowheads, stick and feather (more damage, breaks more easily).
+Wurfspieß: Spitze und 2 Stöcke. 2 Bolzen: Spitze, Stock und Rohfell.
+	Javelin: arrowhead and 2 sticks. 2 bolts: arrowhead, stick and raw hide.
+# {0} Forging.ArrowheadsPerIngot
+Feuerstein- und Steinspitzen klopft man; Metallspitzen schmiedet man ({0} je Barren).
+	Flint and stone arrowheads are knapped; metal arrowheads are forged ({0} per ingot).
+Kadaver
+	Carcass
+Gegner
+	Enemy
+Schadensstufe
+	Damage tier
+Beute
+	Loot
+fängt je Schlag
+	stops per blow
+vom Geschoss
+	per projectile
+Laufen beim Blocken
+	walking speed while blocking
+Kampf, Rüstung und Schilde
+	Combat, armor and shields
+Angreifen
+	Attacking
+Linksklick schwingt die Waffe, gehalten schlägst du immer weiter. Getroffen wird erst mitten im Schwung, und nur, was dann vor dir und in Reichweite ist. Schwere Waffen brauchen länger, Speere und Stangenwaffen reichen weiter; beides steht auf der Seite der Waffe.
+	Left-click swings the weapon; hold the button to keep on striking. The blow only lands in the middle of the swing, and only on what is in front of you and within reach at that moment. Heavy weapons take longer, spears and polearms reach farther; the page of the weapon shows both.
+# {0} ItemRegistry.FistDamage:0.#
+Die bloße Faust macht {0} Schaden. Jede Waffe hat eine Schadensstufe: Je höher sie ist, desto weniger hilft dem Gegner seine Rüstung.
+	A bare fist does {0} damage. Every weapon has a damage tier: the higher it is, the less the enemy's armor helps.
+# {0} Combat.GraceSeconds:0.#
+Nach einem Treffer ist das Ziel {0} Sekunden lang unverwundbar, du ebenso. Nur Kugeln und Schrot gehen trotzdem durch.
+	After being hit, the target cannot be hurt for {0} {0?second|seconds}, and neither can you after you are hit. Only bullets and shot get through anyway.
+Monster erscheinen nur im Dunkeln: nachts draußen, in Höhlen und in den dunklen Räumen der Ruinen. Wer sie sind und was gegen jedes hilft, steht auf der Seite „Monster“.
+	Monsters only appear in the dark: outside at night, in caves and in the dark rooms of ruins. The “Monsters” page tells you who they are and what helps against each of them.
+# {0} Darkness.MaxLight, {1} LightRegion.MaxLight
+Stehst du im Licht (heller als {0} von {1}), greifen Monster dich nicht an und folgen dir nicht; sie lauern am dunklen Rand. Eine Fackel oder Lampe in der Hand zählt mit. Triffst du aber eines, folgt es dir auch ins Licht; mehr dazu auf der Seite „Monster“.
+	If you stand in the light (brighter than {0} out of {1}), monsters do not attack or follow you; they lurk at the edge of the dark. A torch or lamp in your hand counts too. But if you hit one, it will follow you even into the light; there is more about this on the “Monsters” page.
+Raubtiere kommen in einer neuen Welt erst nach einem halben Tag. Wölfe greifen auch im Licht an, Keiler und andere wehren sich. Ein Bär droht meist erst: Geh langsam zurück, dann passiert nichts; wer rennt, wird verfolgt. Halte dich von Jungen fern.
+	In a new world, predators only appear after half a day. Wolves attack in the light as well, boars and others fight back. A bear usually threatens first: back away slowly and nothing happens; if you run, it chases you. Stay away from cubs.
+# {0} Breeds.Def(EntityKind.Bear, Breeds.Polar).Damage:0, {1} new WorldSettings().PlayerHealth:0
+Schon ein Biss des Eisbären tötet dich ohne Rüstung: Er macht {0} Schaden, du hast anfangs {1} Leben, mit gutem Essen etwas mehr. Vor jedem Angriff droht er; renn dann sofort weg. Ist er satt, reicht es, stehen zu bleiben oder langsam zurückzugehen: Dann beißt er nur den, der ihm noch näher kommt. Er lebt nur im kalten Norden, im ewigen Eis und an der Küste der Tundra.
+	Without armor, a single bite from a polar bear kills you: it does {0} damage, and you start with {1} health, a little more if you eat well. It threatens before every attack; when it does, run away at once. If it has eaten its fill, it is enough to stand still or back away slowly: then it only bites you if you come even closer. It lives only in the cold north, in the eternal ice and on the coast of the tundra.
+# {0} Hunger.ChaseSeconds:0
+Ohne Metall rennst du vor Wölfen und hungrigen Bären weg, sobald es knurrt. Oder stell dich auf eine Säule aus zwei Blöcken: Dort kommen sie nicht heran und ziehen bald ab. Wasser hilft nicht, sie schwimmen dir nach. Holen sie dich nicht ein, geben sie nach spätestens {0} Sekunden auf und lassen dich eine Weile in Ruhe, außer du triffst sie.
+	Without metal, run from wolves and hungry bears as soon as you hear a growl. Or stand on a pillar two blocks high: they cannot reach you there and soon move off. Water does not help, they swim after you. If they do not catch up with you, they give up after {0} {0?second|seconds} at the latest and leave you alone for a while, unless you hit them.
+Jedes Tier holt sichtbar aus. Wölfe, Bären und Huftiere laufen dabei weiter, Wildschweine und die meisten Monster bleiben stehen: Denen weichst du mit ein paar Schritten aus. Bist du beim Schlag außer Reichweite oder hinter einer Mauer, geht er ins Leere; das Tier setzt aber nach.
+	Every animal visibly winds up. Wolves, bears and hoofed animals keep moving while they do, wild boars and most monsters stand still: you can dodge those with a few steps. If you are out of reach or behind a wall when the blow comes, it misses, but the animal keeps after you.
+Beim Schwimmen richtest du wenig aus, am meisten noch mit einem Speer.
+	While swimming you do little damage; a spear still does the most.
+Tötest du ein Monster, liegt seine Beute gleich am Boden. Zerfällt es im Tageslicht oder verschwindet es von selbst, bleibt nichts.
+	If you kill a monster, its loot lies on the ground right away. If it crumbles in daylight or disappears by itself, nothing is left.
+Kriegswaffen
+	Weapons of war
+Schmiedbar sind Streitkolben, Streitaxt, Rabenschnabel (einhändig) sowie Hellebarde, Zweihandaxt und Pike (zweihändig).
+	You can forge the mace, battle axe and war pick (one-handed) as well as the halberd, great axe and pike (two-handed).
+Rüstung hat drei Felder im Inventar (Kopf, Körper, Beine); Umschalt + Klick legt sie an. Kleidung hat eigene Felder darunter und wärmt nur.
+	Armor has three slots in the inventory (head, body, legs); Shift + click puts it on. Clothing has its own slots underneath and only keeps you warm.
+Rüstung baut man aus einzelnen Teilen am Rüstungsständer: an acht Stellen Polster, Kette und außen Platte, Schuppen, Lamellen oder Brigantine, am Helm dazu Visier und Zier, mit Nähzeug zu einem Stück je Zone verbunden. Metallstiefel gibt es nicht.
+	Armor is built from separate parts on the armor stand: padding, mail and on the outside plate, scale, lamellar or brigandine in eight spots, plus a visor and crest on the helmet, joined with a sewing kit into one piece per zone. There are no metal boots.
+Rüstung schützt nur gegen Tiere und Monster. Jeder Treffer geht auf eine Stelle: Nur was dort sitzt, hält ihn auf und nutzt sich ab. Leere Stellen und kaputte Teile schützen nicht.
+	Armor only protects against animals and monsters. Every hit lands on one spot: only what sits there stops it and wears out. Empty spots and broken parts do not protect you.
+Je schwerer die Rüstung, desto langsamer gehst und zielst du, desto länger dauert ein Verband und desto schneller wirst du hungrig (siehe Rüstung bauen).
+	The heavier the armor, the slower you walk and aim, the longer a bandage takes and the faster you get hungry (see Making armor).
+Schilde
+	Shields
+# {0} Shields.ChanceRaised * 100:0
+Schild in die Nebenhand (X tauscht mit dem gewählten Feld). Umschalt halten, um von vorn zu blocken: Er fängt dann {0} % der Schläge und jedes Geschoss ab. Hängt er nur am Arm, fängt er jeden fünften Angriff.
+	Put the shield in your off hand (X swaps with the selected slot). Hold Shift to block from the front: it then stops {0}% of the blows and every projectile. If it just hangs on your arm, it stops one attack in five.
+# {0} Shields.HalfAngle * 180 / System.Math.PI:0
+Er deckt {0} Grad zu jeder Seite. Kommt etwas von steil oben oder unten, musst du hinsehen.
+	It covers {0} degrees to each side. If something comes from steeply above or below, you have to look toward it.
+Was über seinen Wert hinausgeht, trifft auf die Rüstung. Jeder Angriff von vorn nutzt ihn ab.
+	Whatever goes beyond its value hits your armor. Every attack from the front wears the shield down.
+Mit Zweihandwaffen, Bogen und Armbrust geht das nicht.
+	This does not work with two-handed weapons, bows or crossbows.
+Metallschilde halten viel länger und fangen mehr ab als Holz.
+	Metal shields last much longer and stop more than wooden ones.
+Den hölzernen Buckler spaltest du mit dem Beil aus einem Stamm, ohne Säge. Die größeren brauchen Bretter, die aus Metall Blech auf einem Kern aus Brettern.
+	The wooden buckler is split from a log with an axe, no saw needed. The larger shields need planks, the metal ones need sheet metal on a core of planks.
+# {0} ItemRegistry.Get(Shields.Of(null, size)).Name, {1} Recipes.CostOf(Shields.Of(null, size)), {2} Recipes.CostOf(Shields.Of(Metal.Copper, size))
+{0}: {1}. Aus Kupfer: {2}.
+	{0}: {1}. In copper: {2}.

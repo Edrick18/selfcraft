@@ -33,7 +33,7 @@ public static class FireClayTests
             "vier Feuerziegel in der Form der Tonziegel");
         Assert.True(Workpieces.Making(ItemIds.RawFireBrick).All(r => r.Kind == WorkKind.FireClay), "Feuerziegel nur aus Feuerton");
         Assert.Equal(ItemIds.FireBrick, FireRules.Fired(ItemIds.RawFireBrick), "in der Brenngrube gebrannt");
-        Assert.True(GroundPiles.Layout(ItemIds.FireBrick) == (1, 64) && FireRules.KilnBatch(ItemIds.RawFireBrick) == 12, "Haufen am Boden, zwölf in der Grube");
+        Assert.True(GroundPiles.Layout(ItemIds.FireBrick) == (1, 24) && FireRules.KilnBatch(ItemIds.RawFireBrick) == 12, "Haufen am Boden, zwölf in der Grube");
         var shown = Models.Shown(BlockIds.PitKiln, [new ItemStack(ItemIds.RawFireBrick, 12)]);
         Assert.True(shown.Count == 12 && shown.All(b => b.Tile == BlockRegistry.TileFireClayFace), "zwölf Feuerziegel in der Grube sichtbar, hell");
 
@@ -115,16 +115,17 @@ public static class FireClayTests
             server.PutInContainerForTest(bloomery, ContainerRules.FuelSlot, new ItemStack(ItemIds.Charcoal, 2));
             server.LightForTest(bloomery);
             Assert.Eventually(() => a.World.GetBlock(bloomery) == BlockIds.BloomeryLit, Pump, "mit Holzkohle brennt er");
+            string Look() => HearthView.BloomeryText(a.Displays.GetValueOrDefault(bloomery));
             var slots = server.ContainerSlotsForTest(bloomery);
             Assert.True(slots[ContainerRules.InputSlot].Count == 24 && slots[ContainerRules.FuelSlot].IsEmpty, "zwei Holzkohle reichen für zwei Luppen: 40 Brocken genommen");
-            Assert.True(server.FurnaceInfoForTest(bloomery)!.Contains("Brennt: 2 Luppen"), "zwei Luppen im Brand");
+            Assert.Eventually(() => Look().Contains("Brennt: 2 Luppen"), Pump, "zwei Luppen im Brand");
             // halber Brand: noch nichts heraus (10 Spielstunden = 12,5 s Spielzeit, zehnfach schnell 1,25 s)
             Thread.Sleep(300);
             Assert.True(server.ContainerSlotsForTest(bloomery)[ContainerRules.OutputSlot].IsEmpty, "nach drei Stunden noch keine Luppe");
             Assert.Eventually(() => server.ContainerSlotsForTest(bloomery)[ContainerRules.OutputSlot] is { Id: ItemIds.Bloom, Count: 2 }, Pump, "zwei Luppen");
             Assert.Eventually(() => a.World.GetBlock(bloomery) == BlockIds.Bloomery, Pump, "danach aus");
             Assert.True(Heat.Of(server.ContainerSlotsForTest(bloomery)[ContainerRules.OutputSlot]) > 500, "die Luppen kommen heiß heraus");
-            Assert.True(!server.FurnaceInfoForTest(bloomery)!.Contains("Blasebalg"), "der Blasebalg spielt keine Rolle");
+            Assert.Eventually(() => Look().StartsWith("Fertig: 2 Luppen") && !Look().Contains("Blasebalg"), Pump, "fertig, der Blasebalg spielt keine Rolle");
         }
         finally
         {

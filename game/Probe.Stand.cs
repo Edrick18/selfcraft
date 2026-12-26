@@ -244,8 +244,8 @@ public partial class Probe
         float load = ArmorRules.Load(client.Armor, client.Builds), warmth = ArmorRules.Warmth(client.Armor, client.Builds);
         Note($"Voll gerüstet: Schutz {shownProtection * 100:0.0} %, langsamer {load * 100:0.0} %, wärmt um {warmth:0.0} °C");
         if (ArmorRules.Parts(client.Armor, client.Builds).Length != all.Length) Fail("Angezogen fehlen Teile");
-        if (MathF.Abs(shownProtection - MathF.Min(protection, ArmorRules.MaxProtection)) > 0.001f) Fail($"Schutz {shownProtection} statt {protection}");
-        if (MathF.Abs(load - 0.17f) > 0.001f) Fail($"Langsamer {load} statt 0,17");
+        if (MathF.Abs(shownProtection - protection) > 0.001f) Fail($"Schutz {shownProtection} statt {protection}");
+        if (MathF.Abs(load - 0.42f) > 0.001f) Fail($"Langsamer {load} statt 0,42");
         if (MathF.Abs(warmth - 3.5f) > 0.01f) Fail($"Wärme {warmth} statt 3,5");
         foreach (var line in new[] { $"Schutz {shownProtection * 100:0} %", $"wärmt um {warmth:0.#} °C", $"langsamer {load * 100:0.#} %" })
             if (!window.ArmorTextForProbe.Contains(line)) Fail($"Neben der Figur fehlt „{line}“: {window.ArmorTextForProbe}");

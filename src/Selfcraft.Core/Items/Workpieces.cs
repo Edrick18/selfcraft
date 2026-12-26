@@ -35,6 +35,16 @@ public sealed class WorkRecipe
 
     public int CellCount => Cells.Count(c => c);
 
+    private CellArea[]? _areas;
+
+    /// <summary>Das Rechteck um die Vorlage dieser Schicht: Nur darin lässt sich Ton setzen.</summary>
+    public CellArea Area(int layer)
+    {
+        if (layer < 0 || layer >= Layers) return CellArea.None;
+        return (_areas ??= [.. Enumerable.Range(0, Layers).Select(l => Enumerable.Range(0, Workpieces.Size * Workpieces.Size)
+            .Where(i => Cells[l * Workpieces.Size * Workpieces.Size + i]).Aggregate(CellArea.None, (a, i) => a.With(i % Workpieces.Size, i / Workpieces.Size)))])[layer];
+    }
+
     public string Name => ItemRegistry.Get(Output.Id).Name + (Output.Count > 1 ? $" × {Output.Count}" : "");
 }
 
@@ -47,7 +57,7 @@ public sealed class WorkRecipe
 public static partial class Workpieces
 {
     public const int Size = 16;
-    public const int MaxLayers = 10;
+    public const int MaxLayers = 16;
     public const int MaxBrush = 3;
 
     /// <summary>Vintage Story: Ein Tonklumpen gibt 25 Würfel; man nimmt ihn beim Setzen nach und nach aus der Hand.</summary>
@@ -177,273 +187,6 @@ public static partial class Workpieces
 
     // ---------------- Vorlagen ----------------
 
-    /// <summary>Umriss der Feuerstein-Teile in der Reihenfolge von <see cref="FlintHead"/>, je 16 Zeilen zu 16 Zeichen.</summary>
-    private static readonly string[][] HeadShapes =
-    [
-        [ // Klinge
-            "................",
-            ".......#........",
-            ".......##.......",
-            "......###.......",
-            "......###.......",
-            "......###.......",
-            "......####......",
-            "......####......",
-            "......####......",
-            "......####......",
-            "......####......",
-            ".......###......",
-            ".......##.......",
-            ".......##.......",
-            ".......##.......",
-            "................",
-        ],
-        [ // Beilkopf
-            "................",
-            "................",
-            "................",
-            "....##..........",
-            "...####.........",
-            "...######.......",
-            "..########......",
-            "..##########....",
-            "..############..",
-            "..##########....",
-            "..########......",
-            "...######.......",
-            "...####.........",
-            "....##..........",
-            "................",
-            "................",
-        ],
-        [ // Schaufelblatt
-            "................",
-            ".......##.......",
-            ".......##.......",
-            "......####......",
-            "....########....",
-            "...##########...",
-            "...##########...",
-            "...##########...",
-            "...##########...",
-            "....########....",
-            "....########....",
-            ".....######.....",
-            "......####......",
-            "................",
-            "................",
-            "................",
-        ],
-        [ // Hackenblatt
-            "................",
-            "................",
-            "................",
-            ".......##.......",
-            ".......##.......",
-            ".......##.......",
-            "...##########...",
-            "..############..",
-            "..############..",
-            "...##########...",
-            "....########....",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-        ],
-        [ // Speerspitze
-            "................",
-            ".......##.......",
-            "......####......",
-            "......####......",
-            ".....######.....",
-            ".....######.....",
-            ".....######.....",
-            ".....######.....",
-            "......####......",
-            "......####......",
-            ".......##.......",
-            ".......##.......",
-            ".......##.......",
-            "................",
-            "................",
-            "................",
-        ],
-    ];
-
-    /// <summary>Pfeilspitze (Jagd): klein und dreieckig mit Dorn, sie steckt nicht in der <see cref="FlintHead"/>-Reihe.</summary>
-    private static readonly string[] ArrowheadShape =
-    [
-        "................",
-        "................",
-        "................",
-        "................",
-        ".......##.......",
-        "......####......",
-        "......####......",
-        ".....######.....",
-        ".....######.....",
-        ".......##.......",
-        ".......##.......",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-    ];
-
-    /// <summary>Eine einzelne Pfeilspitze, so sieht der Gegenstand aus.</summary>
-    public static bool ArrowheadCell(int x, int y) => Shape(ArrowheadShape, x, y);
-
-    /// <summary>So viele Pfeilspitzen gibt ein Stein (Vintage Story ebenso).</summary>
-    public const int ArrowheadsPerStone = 6;
-
-    /// <summary>Vorlage zum Klopfen: sechs kleine Spitzen nebeneinander auf einer Platte.</summary>
-    private static readonly string[] ArrowheadSet =
-    [
-        "................",
-        "................",
-        "................",
-        "...#...#...#....",
-        "..###.###.###...",
-        "..###.###.###...",
-        "...#...#...#....",
-        "................",
-        "...#...#...#....",
-        "..###.###.###...",
-        "..###.###.###...",
-        "...#...#...#....",
-        "................",
-        "................",
-        "................",
-        "................",
-    ];
-
-    /// <summary>Hohlraum der Gussformen in der Reihenfolge von <see cref="MoldShape"/>.</summary>
-    private static readonly string[][] MoldCavities =
-    [
-        Rect(4, 6, 11, 9),                                      // Barren
-        [ // Spitzhacke
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-            "....########....",
-            "...##########...",
-            "...##......##...",
-            "...#........#...",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-        ],
-        [ // Beil
-            "................",
-            "................",
-            "................",
-            "................",
-            "......###.......",
-            ".....#####......",
-            ".....######.....",
-            ".....######.....",
-            ".....#####......",
-            "......###.......",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-        ],
-        [ // Schaufel
-            "................",
-            "................",
-            "................",
-            "................",
-            ".....######.....",
-            ".....######.....",
-            ".....######.....",
-            ".....######.....",
-            "......####......",
-            ".......##.......",
-            ".......##.......",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-        ],
-        [ // Hacke
-            "................",
-            "................",
-            "................",
-            "................",
-            ".......##.......",
-            ".......##.......",
-            "....########....",
-            "....########....",
-            ".....######.....",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-        ],
-        [ // Messer
-            "................",
-            "................",
-            "................",
-            ".......#........",
-            ".......##.......",
-            ".......##.......",
-            ".......##.......",
-            ".......##.......",
-            ".......##.......",
-            ".......##.......",
-            ".......##.......",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-        ],
-        [ // Schwert
-            "................",
-            "................",
-            "................",
-            ".......##.......",
-            ".......##.......",
-            ".......##.......",
-            ".......##.......",
-            ".......##.......",
-            ".......##.......",
-            ".....######.....",
-            ".......##.......",
-            ".......##.......",
-            "................",
-            "................",
-            "................",
-            "................",
-        ],
-        Rect(4, 5, 11, 8),                                      // Hammer
-    ];
-
-    private static string[] Rect(int x0, int y0, int x1, int y1) =>
-        Enumerable.Range(0, Size).Select(y => new string(Enumerable.Range(0, Size)
-            .Select(x => x >= x0 && x <= x1 && y >= y0 && y <= y1 ? '#' : '.').ToArray())).ToArray();
-
-    private static bool Shape(string[] s, int x, int y) => s[y][x] == '#';
-
-    /// <summary>Ist der Würfel Teil des Umrisses des Feuerstein-Teils (auch für das Bild des Gegenstands)?</summary>
-    public static bool HeadCell(FlintHead h, int x, int y) => Shape(HeadShapes[(int)h], x, y);
-
     private static double Radius(int x, int y) => System.Math.Sqrt((x - 7.5) * (x - 7.5) + (y - 7.5) * (y - 7.5));
 
     private static readonly WorkRecipe[] Recipes_ = Build().ToArray();
@@ -461,7 +204,7 @@ public static partial class Workpieces
     private static IEnumerable<WorkRecipe> Build()
     {
         int id = 0;
-        WorkRecipe Make(WorkKind kind, ushort output, int count, int cost, int layers, Func<int, int, int, bool> cell, int? fixedId = null)
+        WorkRecipe Make(WorkKind kind, ushort output, int count, int cost, int layers, Cell cell, int? fixedId = null)
         {
             var cells = new bool[Size * Size * layers];
             for (int l = 0; l < layers; l++)
@@ -476,12 +219,8 @@ public static partial class Workpieces
         foreach (FlintHead h in Enum.GetValues<FlintHead>())
             yield return Make(WorkKind.Knapping, ItemRegistry.Head(h), 1, 1, 1, (x, y, _) => HeadCell(h, x, y));
 
-        // Vorratsgefäß: Boden, sechs Schichten dicke Wand, ein schmalerer Hals; 29 Klumpen (Vintage Story 37)
-        yield return Make(WorkKind.Clay, ItemIds.RawVessel, 1, 5, 8, (x, y, l) =>
-        {
-            double r = Radius(x, y);
-            return l == 0 ? r <= 7.1 : l < 7 ? r <= 7.1 && r > 4.9 : r <= 6.1 && r > 4.0;
-        });
+        // Die Formen selbst stehen in Workpieces.Forms.cs; hier nur, in welcher Reihenfolge sie zählen
+        yield return Make(WorkKind.Clay, ItemIds.RawVessel, 1, 0, MaxLayers, Middle(StorageVessel, 12, 12));
         // Die Waschpfanne ist seit Vintage-Treue 7, Teil 2 aus Holz (Stamm und Messer im Raster), wie in Vintage Story
         // Vier Ziegel, zwei Schichten hoch
         yield return Make(WorkKind.Clay, ItemIds.RawBrick, 4, 2, 2, (x, y, _) =>
@@ -490,30 +229,13 @@ public static partial class Workpieces
         foreach (MoldShape s in Enum.GetValues<MoldShape>())
         {
             if ((int)s >= Metals.ShapeCount) continue; // Amboss (Teil D) und Gusseisen-Formen (Hochofen-Weg B, Teil 3) hinten angehängt
-            var cavity = MoldCavities[(int)s];
-            // Der Barren ist kurz, seine Form eine kleine Wanne; die anderen brauchen die ganze Platte
-            var (x0, x1, y0, y1) = s == MoldShape.Ingot ? (3, 12, 5, 10) : (2, 13, 2, 13);
-            yield return Make(WorkKind.Clay, Metals.RawMold(s), 1, 3, 2, (x, y, l) =>
-                x >= x0 && x <= x1 && y >= y0 && y <= y1 && (l == 0 || !Shape(cavity, x, y)));
+            // Der Barren hat seine eigene kleine Wanne, das Messer eine schmale Platte; die anderen brauchen das ganze Feld
+            if (s == MoldShape.Ingot) yield return Make(WorkKind.Clay, Metals.RawMold(s), 1, 0, 3, Middle(IngotMold, 9, 5));
+            else yield return Make(WorkKind.Clay, Metals.RawMold(s), 1, 0, 2, (x, y, l) => (s == MoldShape.Knife ? Plate(x, y, 1, 3, 14, 10) : Plate(x, y, 1, 1, 14, 14)) && (l == 0 || !ToolCavity(s, x, y)));
         }
-        // Umbau Schritt 2, Tiegel: kleiner Becher, dicker Boden und vier Schichten Wand
-        yield return Make(WorkKind.Clay, ItemIds.RawCrucible, 1, 2, 5, (x, y, l) =>
-        {
-            double r = Radius(x, y);
-            return l == 0 ? r <= 3.6 : r <= 3.6 && r > 2.6;
-        });
-        // Vintage-Treue 1, Schüssel: flacher Boden, darauf ein Ring, der etwas weiter ist; zwei Klumpen
-        yield return Make(WorkKind.Clay, ItemIds.RawBowl, 1, 0, 2, (x, y, l) =>
-        {
-            double r = Radius(x, y);
-            return l == 0 ? r <= 2.9 : r <= 3.6 && r > 2.6;
-        });
-        // Kochtopf: breiter Boden, vier Schichten Wand
-        yield return Make(WorkKind.Clay, ItemIds.RawCookingPot, 1, 0, 5, (x, y, l) =>
-        {
-            double r = Radius(x, y);
-            return l == 0 ? r <= 5.1 : r <= 5.1 && r > 4.0;
-        });
+        yield return Make(WorkKind.Clay, ItemIds.RawCrucible, 1, 0, 7, Middle((x, y, l) => Crucible(x, y, l, 7), 5, 5));
+        yield return Make(WorkKind.Clay, ItemIds.RawBowl, 1, 0, 2, Middle(Bowl, 5, 5));
+        yield return Make(WorkKind.Clay, ItemIds.RawCookingPot, 1, 0, 6, Middle(CookingPot, 7, 7));
         // Vintage-Treue 2: dieselben fünf Teile aus Steinbrocken (Vintage Story: Granit, Basalt, Andesit … lassen sich ebenso klopfen).
         // Hinten angehängt, damit gespeicherte Werkstücke ihre Vorlage behalten.
         foreach (FlintHead h in Enum.GetValues<FlintHead>())
@@ -521,30 +243,16 @@ public static partial class Workpieces
         // Vintage-Treue 6, Teil 3: vier Feuerziegel aus Feuerton, dieselbe Form wie die Tonziegel (hinten angehängt, Vorlagen-IDs bleiben)
         yield return Make(WorkKind.FireClay, ItemIds.RawFireBrick, 4, 2, 2, (x, y, _) =>
             (x is >= 1 and <= 6 || x is >= 9 and <= 14) && (y is >= 2 and <= 5 || y is >= 9 and <= 12));
-        // Vintage-Treue 7, Teil 4: Öllampe aus einem Klumpen Ton (Vintage Story), flache Schale mit Schnauze für den Docht
-        // (22 Würfel, also ein Klumpen: Boden mit Schnauze, darüber ein Ring)
-        yield return Make(WorkKind.Clay, ItemIds.RawOilLamp, 1, 1, 2, (x, y, l) =>
-        {
-            double r = Radius(x, y);
-            return l == 0 ? r <= 2.3 || x == 10 && y is 7 or 8 : r <= 2.3 && r > 1.6;
-        });
-        // Amboss-Umbau, Teil D: Gussform für den Amboss, eine dicke Platte und drei Lagen Rand um den Umriss des Ambosses
-        // (Körper, Horn nach rechts, Ferse links). Der Boden ist zwei Lagen dick, die Ecken sind gebrochen: 30 Klumpen wie in Vintage Story.
-        yield return Make(WorkKind.Clay, ItemIds.RawAnvilMold, 1, 0, 5, (x, y, l) =>
-            y is >= 2 and <= 13 && !(x is 0 or 15 && y is 2 or 13) && (l < 2 || !AnvilCavity(x, y)));
+        yield return Make(WorkKind.Clay, ItemIds.RawOilLamp, 1, 0, 3, Middle(OilLamp, 5, 7));
+        yield return Make(WorkKind.Clay, ItemIds.RawAnvilMold, 1, 0, 11, Middle(AnvilMold, 12, 16));
         // Hochofen-Weg B, Teil 3: Formen für Gusseisen (Topf, Zahnrad, Rohr), Platte und zwei Lagen Rand um den Hohlraum. Maße vorläufig.
         yield return Make(WorkKind.Clay, ItemIds.RawPotMold, 1, 0, 3, (x, y, l) => x is >= 1 and <= 14 && y is >= 1 and <= 14 && (l == 0 || !PotCavity(x, y)));
         yield return Make(WorkKind.Clay, ItemIds.RawGearMold, 1, 0, 3, (x, y, l) => x is >= 1 and <= 14 && y is >= 1 and <= 14 && (l == 0 || !GearCavity(x, y)));
         yield return Make(WorkKind.Clay, ItemIds.RawPipeMold, 1, 0, 3, (x, y, l) => x is >= 1 and <= 14 && y is >= 3 and <= 12 && (l == 0 || !PipeCavity(x, y)));
-        // Getränke: Becher, kleiner Boden und drei Lagen Wand (hinten angehängt, Vorlagen-IDs bleiben)
-        yield return Make(WorkKind.Clay, ItemIds.RawCup, 1, 0, 4, (x, y, l) =>
-        {
-            double r = Radius(x, y);
-            return l == 0 ? r <= 2.9 : r <= 2.9 && r > 1.8;
-        });
+        yield return Make(WorkKind.Clay, ItemIds.RawCup, 1, 0, 5, Middle(Cup, 4, 4));
         // Jagd: sechs Pfeilspitzen aus einem Feuerstein bzw. Steinbrocken (hinten angehängt, Vorlagen-IDs bleiben)
-        yield return Make(WorkKind.Knapping, ItemIds.FlintArrowhead, ArrowheadsPerStone, 1, 1, (x, y, _) => Shape(ArrowheadSet, x, y));
-        yield return Make(WorkKind.StoneKnapping, ItemIds.StoneArrowhead, ArrowheadsPerStone, 1, 1, (x, y, _) => Shape(ArrowheadSet, x, y));
+        yield return Make(WorkKind.Knapping, ItemIds.FlintArrowhead, ArrowheadsPerStone, 1, 1, (x, y, _) => ArrowheadSet(x, y));
+        yield return Make(WorkKind.StoneKnapping, ItemIds.StoneArrowhead, ArrowheadsPerStone, 1, 1, (x, y, _) => ArrowheadSet(x, y));
         // Neue Werkstoffe: dieselben sechs Vorlagen. Die Nummer ist die Kennung des Teils, so bleibt sie, wenn oben etwas dazukommt
         foreach (var m in StoneAgeMaterials.Added)
         {
@@ -555,58 +263,26 @@ public static partial class Workpieces
                 yield return Make(kind, part, 1, 1, 1, (x, y, _) => HeadCell(h, x, y), part);
             }
             ushort arrowhead = StoneAgeMaterials.Id(m.Stuff, StoneAgePart.Arrowhead);
-            yield return Make(kind, arrowhead, ArrowheadsPerStone, 1, 1, (x, y, _) => Shape(ArrowheadSet, x, y), arrowhead);
+            yield return Make(kind, arrowhead, ArrowheadsPerStone, 1, 1, (x, y, _) => ArrowheadSet(x, y), arrowhead);
         }
-        // Schmuck: Blumentopf (nach oben weiter, mit Rand) und flache Blumenschale
-        yield return Make(WorkKind.Clay, ItemIds.RawFlowerPot, 1, 0, 6, (x, y, l) =>
-        {
-            double r = Radius(x, y);
-            return l == 0 ? r <= 2.9 : l < 3 ? r <= 3.6 && r > 2.3 : l < 5 ? r <= 4.2 && r > 3.2 : r <= 5.0 && r > 3.6;
-        }, ItemIds.RawFlowerPot);
-        yield return Make(WorkKind.Clay, ItemIds.RawFlowerBowl, 1, 0, 4, (x, y, l) =>
-        {
-            double r = Radius(x, y);
-            return l == 0 ? r <= 5.1 : l < 3 ? r <= 6.1 && r > 5.0 : r <= 7.0 && r > 5.5;
-        }, ItemIds.RawFlowerBowl);
+        // Schmuck: ihre Nummer ist die Kennung des rohen Stücks wie bei den Werkstoffen
+        yield return Make(WorkKind.Clay, ItemIds.RawFlowerPot, 1, 0, 7, Middle(FlowerPot, 6, 6), ItemIds.RawFlowerPot);
+        yield return Make(WorkKind.Clay, ItemIds.RawFlowerBowl, 1, 0, 4, Middle(FlowerBowl, 12, 12), ItemIds.RawFlowerBowl);
         // Moderne: flache Wanne für eine Glasscheibe; ihre Nummer ist die Kennung der Form wie bei den Werkstoffen
         yield return Make(WorkKind.Clay, ItemIds.RawPaneMold, 1, 0, 2, (x, y, l) => x is >= 1 and <= 14 && y is >= 3 and <= 13 && (l == 0 || !PaneCavity(x, y)), ItemIds.RawPaneMold);
-        // Steintopf: höher und schmaler als der Kochtopf, mit eingezogenem Hals und einem Rand für den Deckel
-        yield return Make(WorkKind.Clay, ItemIds.RawCrock, 1, 0, 6, (x, y, l) =>
-        {
-            double r = Radius(x, y);
-            return l switch
-            {
-                0 => r <= 2.9,
-                < 4 => r <= 3.6 && r > 2.6,
-                4 => r <= 2.9 && r > 1.8,
-                _ => r <= 3.6 && r > 2.6,
-            };
-        }, ItemIds.RawCrock);
+        yield return Make(WorkKind.Clay, ItemIds.RawCrock, 1, 0, 7, Middle(Crock, 5, 5), ItemIds.RawCrock);
         // Acht Dachziegel nebeneinander, eine Schicht hoch, unten rund
         yield return Make(WorkKind.Clay, ItemIds.RawRoofTile, RoofingItems.TilesFormed, 0, 1, (x, y, _) =>
             x % 4 != 3 && y is >= 1 and <= 14 && y % 8 != 7 && y % 8 != 0 && (y % 8 != 6 || x % 4 == 1), ItemIds.RawRoofTile);
         // Fernwaffen: Platte mit acht runden Mulden und einer Gießrinne dazwischen
         yield return Make(WorkKind.Clay, ItemIds.RawBallMold, 1, 0, 2, (x, y, l) => x is >= 1 and <= 14 && y is >= 3 and <= 12 && (l == 0 || !BallCavity(x, y)), ItemIds.RawBallMold);
-        // Lehmbackofen aus Feuerton: dicker Boden, runde Wand mit dem Loch vorn, darüber wölbt sich die Kuppel. Er trocknet beim ersten Anheizen
-        yield return Make(WorkKind.FireClay, BlockIds.ClayOven, 1, 0, MaxLayers, (x, y, l) =>
-        {
-            double r = Radius(x, y);
-            return l switch
-            {
-                0 => r <= 7.6,
-                <= 5 => r <= 7.6 && r > 6.1 && !(l <= 4 && y > 8 && x is >= 5 and <= 10),
-                6 => r <= 7.1 && r > 4.9,
-                7 => r <= 6.2 && r > 3.7,
-                8 => r <= 4.9 && r > 2.1,
-                _ => r <= 3,
-            };
-        }, BlockIds.ClayOven);
+        // Lehmbackofen aus Feuerton. Er trocknet beim ersten Anheizen
+        yield return Make(WorkKind.FireClay, BlockIds.ClayOven, 1, 0, MaxLayers, Oven, BlockIds.ClayOven);
         // Bogenbau: drei Stäbe aus Bogenholz; ihre Nummer ist die Kennung des Stabs
         foreach (var (stave, cost) in Staves) yield return Make(WorkKind.Carving, stave, 1, cost, 1, (x, y, _) => StaveCell(stave, x, y), stave);
+        // Mehrere auf einmal
+        foreach (var (number, output, count, layers, form) in Sets()) yield return Make(WorkKind.Clay, output, count, 0, layers, form, number);
     }
-
-    /// <summary>Hohlraum der Topfform von oben: runder Topf mit zwei Henkeln.</summary>
-    internal static bool PotCavity(int x, int y) => Radius(x, y) <= 4.6 || y is 7 or 8 && x is 2 or 13;
 
     /// <summary>Hohlraum der Zahnradform: Scheibe mit acht Zähnen.</summary>
     internal static bool GearCavity(int x, int y)
@@ -627,25 +303,11 @@ public static partial class Workpieces
     /// <summary>Hohlraum der Kugelform: zwei Reihen zu vier Mulden, dazwischen die Gießrinne.</summary>
     internal static bool BallCavity(int x, int y) => x is >= 2 and <= 13 && ((x - 2) % 3 != 2 && y is 5 or 6 or 9 or 10 && (x - 2) % 3 != 2 || y is 7 or 8);
 
-    /// <summary>Hohlraum der Ambossform von oben: Körper, Horn, Ferse.</summary>
-    internal static bool AnvilCavity(int x, int y) =>
-        x is >= 3 and <= 11 && y is >= 5 and <= 10 || x is 12 or 13 && y is >= 6 and <= 9 || x == 14 && y is 7 or 8 || x == 2 && y is >= 6 and <= 9;
-
-    /// <summary>Umriss des rohen Steins: eine kantige Platte, wie sie von einem Knollen abspringt (Ecken reihum, in Würfeln).</summary>
-    private static readonly (double X, double Y)[] Slab = [(1.8, 5.2), (4.2, 2.0), (8.8, 1.2), (12.8, 2.6), (14.0, 7.0), (13.2, 11.6), (9.4, 14.2), (4.6, 13.6), (2.0, 10.4)];
-
-    /// <summary>Liegt dieser Würfel im rohen Stein? Er sieht vor und nach der Wahl der Vorlage gleich aus.</summary>
-    public static bool SlabCell(int x, int y)
-    {
-        double px = x + 0.5, py = y + 0.5;
-        for (int i = 0; i < Slab.Length; i++)
-        {
-            var (ax, ay) = Slab[i];
-            var (bx, by) = Slab[(i + 1) % Slab.Length];
-            if ((bx - ax) * (py - ay) - (by - ay) * (px - ax) < 0) return false;
-        }
-        return true;
-    }
+    /// <summary>
+    /// Liegt dieser Würfel im rohen Stein? Eine Platte von 10 × 10 mit angeschlagenen Ecken; jede Form passt hinein, so sieht er vor und nach der Wahl der
+    /// Vorlage gleich aus.
+    /// </summary>
+    public static bool SlabCell(int x, int y) => Plate(x, y, 3, 3, 10, 10) && !(x is 3 or 12 && y is 3 or 12);
 
     /// <summary>Die Rohform: beim Klopfen die kantige Steinplatte, beim Schnitzen ein gespaltenes Scheit; sie enthält die Vorlage ganz.</summary>
     public static bool NoduleCell(WorkRecipe r, int x, int y)
@@ -669,9 +331,6 @@ public enum WorkResult : byte
 public readonly record struct WorkHit(int X, int Y, int Layer, int Nx, int Ny, int Nz)
 {
     public bool Floor => Layer < 0;
-
-    /// <summary>Wohin ein neuer Würfel käme: vor die getroffene Seite, auf dem Boden in Schicht 0.</summary>
-    public (int X, int Y, int Layer) AddAt => Floor ? (X, Y, 0) : (X + Nx, Y + Nz, Layer + Ny);
 }
 
 /// <summary>Ein Werkstück am Boden (beim Server je Ort gespeichert, beim Spieler zur Anzeige).</summary>
@@ -716,7 +375,8 @@ public sealed class Workpiece
     /// Einen Würfel (beim Formen ein Pinsel von 1–3 Würfeln Breite) setzen oder wegnehmen.
     /// Klopfen kann nur wegnehmen. Die Vorlage hält jedem Schlag stand (wie in Vintage Story), und was danach nicht mehr an ihr hängt, fällt ab:
     /// Man schlägt an der Form entlang, statt jeden Würfel einzeln zu treffen.
-    /// Gesetzt werden höchstens <paramref name="stock"/> neue Würfel (beim Server der bezahlte, noch nicht gesetzte Ton).
+    /// Formen geht nur in der aktuellen Schicht und setzt nur im Rechteck um ihre Vorlage (<see cref="WorkRecipe.Area"/>), höchstens
+    /// <paramref name="stock"/> neue Würfel (beim Server der bezahlte, noch nicht gesetzte Ton).
     /// </summary>
     public WorkResult Apply(bool add, int x, int y, int layer, int brush, int stock = int.MaxValue)
     {
@@ -729,14 +389,12 @@ public sealed class Workpiece
             ShedLoose(r);
             return Matches() ? WorkResult.Done : WorkResult.Changed;
         }
-        brush = System.Math.Clamp(brush, 1, Workpieces.MaxBrush);
-        int from = -(brush - 1) / 2;
+        if (layer != CurrentLayer()) return WorkResult.Nothing;
+        var area = Workpieces.Stroke(x, y, brush).Cut(add ? r.Area(layer) : Whole);
         bool changed = false;
-        for (int dy = 0; dy < brush; dy++)
-        for (int dx = 0; dx < brush; dx++)
+        for (int cy = area.Y0; cy <= area.Y1; cy++)
+        for (int cx = area.X0; cx <= area.X1; cx++)
         {
-            int cx = x + from + dx, cy = y + from + dy;
-            if ((uint)cx >= Workpieces.Size || (uint)cy >= Workpieces.Size) continue;
             int i = Workpieces.Index(cx, cy, layer);
             if (Cells[i] == add) continue;
             if (add)
@@ -749,6 +407,36 @@ public sealed class Workpiece
         }
         if (!changed) return WorkResult.Nothing;
         return Matches() ? WorkResult.Done : WorkResult.Changed;
+    }
+
+    private static readonly CellArea Whole = new(0, 0, Workpieces.Size - 1, Workpieces.Size - 1);
+
+    /// <summary>Formen: wie viele Würfel dieser Pinselstrich in der aktuellen Schicht neu setzen würde.</summary>
+    public int CountToSet(int x, int y, int layer, int brush) =>
+        layer == CurrentLayer() && Template is { } r ? CountMissing(Workpieces.Stroke(x, y, brush).Cut(r.Area(layer)), layer, _ => true) : 0;
+
+    /// <summary>Formen: wie viele Würfel <see cref="CopyLayerBelow"/> in der aktuellen Schicht neu setzen würde.</summary>
+    public int CountToCopy(int layer) =>
+        layer > 0 && layer == CurrentLayer() && Template is { } r ? CountMissing(r.Area(layer), layer, i => Cells[i - Workpieces.Size * Workpieces.Size]) : 0;
+
+    private int CountMissing(CellArea area, int layer, Func<int, bool> want)
+    {
+        int n = 0;
+        for (int y = area.Y0; y <= area.Y1; y++)
+        for (int x = area.X0; x <= area.X1; x++)
+            if (Workpieces.Index(x, y, layer) is var i && !Cells[i] && want(i)) n++;
+        return n;
+    }
+
+    /// <summary>Formen: wo in der aktuellen Schicht etwas zu tun sein kann, das Rechteck der Vorlage und was in alten Stücken daneben liegt.</summary>
+    public CellArea Reach()
+    {
+        int layer = CurrentLayer();
+        var area = Template?.Area(layer) ?? CellArea.None;
+        for (int y = 0; y < Workpieces.Size; y++)
+        for (int x = 0; x < Workpieces.Size; x++)
+            if (At(x, y, layer)) area = area.With(x, y);
+        return area;
     }
 
     /// <summary>Klopfen: alles, was über keine Kante mehr mit der Vorlage zusammenhängt, fällt ab.</summary>
@@ -774,26 +462,27 @@ public sealed class Workpiece
     }
 
     /// <summary>
-    /// Formen: die Schicht darunter auf diese Schicht übertragen. Gesetzt werden höchstens <paramref name="stock"/> Würfel und
-    /// zusätzlich so viele, wie dabei weggenommen werden; reicht es nicht, bleibt der Rest der Schicht offen.
+    /// Formen: die Schicht darunter auf die aktuelle Schicht übertragen, soweit sie in das Rechteck ihrer Vorlage passt. Gesetzt werden höchstens
+    /// <paramref name="stock"/> Würfel und zusätzlich so viele, wie dabei weggenommen werden; reicht es nicht, bleibt der Rest der Schicht offen.
     /// </summary>
     public WorkResult CopyLayerBelow(int layer, int stock = int.MaxValue)
     {
-        if (!Workpieces.IsClay(Kind) || Template is null || layer <= 0 || layer >= Layers) return WorkResult.Nothing;
+        if (!Workpieces.IsClay(Kind) || Template is not { } r || layer <= 0 || layer != CurrentLayer()) return WorkResult.Nothing;
+        var area = r.Area(layer);
         bool changed = false;
-        const int area = Workpieces.Size * Workpieces.Size;
+        const int whole = Workpieces.Size * Workpieces.Size;
         int first = Workpieces.Index(0, 0, layer);
         // Erst wegnehmen: dieser Ton steht gleich wieder zum Setzen bereit
-        for (int i = first; i < first + area; i++)
+        for (int i = first; i < first + whole; i++)
         {
-            if (!Cells[i] || Cells[i - area]) continue;
+            if (!Cells[i] || Cells[i - whole]) continue;
             Cells[i] = false;
             changed = true;
             if (stock < int.MaxValue) stock++;
         }
-        for (int i = first; i < first + area && stock > 0; i++)
+        for (int i = first; i < first + whole && stock > 0; i++)
         {
-            if (Cells[i] || !Cells[i - area]) continue;
+            if (Cells[i] || !Cells[i - whole] || !area.Has(i % Workpieces.Size, i / Workpieces.Size % Workpieces.Size)) continue;
             Cells[i] = true;
             changed = true;
             stock--;
@@ -802,7 +491,7 @@ public sealed class Workpiece
         return Matches() ? WorkResult.Done : WorkResult.Changed;
     }
 
-    /// <summary>Formen: die unterste Schicht, die noch nicht stimmt (an ihr zeigt das Spiel die Vorlage).</summary>
+    /// <summary>Formen: die unterste Schicht, die noch nicht stimmt. Nur in ihr wird gearbeitet, und an ihr zeigt das Spiel die Vorlage.</summary>
     public int CurrentLayer()
     {
         if (Template is not { } r) return 0;

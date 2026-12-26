@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.Server;
 
@@ -27,8 +29,14 @@ public static class Program
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
+    /// <summary>In die Konsole, in der Sprache des Rechners.</summary>
+    private static void Say(string line, string before = "") => Console.WriteLine(before + Lang.Say(line));
+
     public static int Main(string[] args)
     {
+        // Der Server schreibt deutsch; was hier in der Konsole steht, liest man in der Sprache des Rechners
+        Lang.Use(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? GameLanguage.German : GameLanguage.English);
+        CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("de-DE");
         string dataDir = args.Length > 0 ? args[0] : Path.Combine(Environment.CurrentDirectory, "server-data");
         Directory.CreateDirectory(dataDir);
         string configPath = Path.Combine(dataDir, "serverconfig.json");
@@ -42,12 +50,12 @@ public static class Program
         {
             config = new ServerConfig();
             File.WriteAllText(configPath, JsonSerializer.Serialize(config, Json));
-            Console.WriteLine($"Neue Einstellungsdatei angelegt: {configPath}");
+            Say($"Neue Einstellungsdatei angelegt: {configPath}");
         }
 
         if (!IPAddress.TryParse(config.BindAddress, out var bind))
         {
-            Console.WriteLine($"BindAddress „{config.BindAddress}“ ist keine gültige Adresse.");
+            Say($"BindAddress „{config.BindAddress}“ ist keine gültige Adresse.");
             return 1;
         }
 
@@ -65,7 +73,7 @@ public static class Program
             NaturalWeather = true,
             ScatterSpawns = true,
         });
-        server.Log += line => Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] {line}");
+        server.Log += line => Say(line, $"[{DateTime.Now:HH:mm:ss}] ");
 
         try
         {
@@ -73,7 +81,7 @@ public static class Program
         }
         catch (Exception e)
         {
-            Console.WriteLine("Server konnte nicht starten: " + e.Message);
+            Say("Server konnte nicht starten: " + e.Message);
             return 1;
         }
 
@@ -84,7 +92,7 @@ public static class Program
             stopped.Set();
         };
 
-        Console.WriteLine("Befehle: list, save, status, stop, help, außerdem zeit, gib, sag");
+        Say("Befehle: list, save, status, stop, help, außerdem zeit, gib, sag");
         var input = new Thread(() =>
         {
             while (!stopped.IsSet)
@@ -99,23 +107,23 @@ public static class Program
                         break;
                     case "save":
                         server.Save();
-                        Console.WriteLine("Gespeichert.");
+                        Say("Gespeichert.");
                         break;
                     case "list":
                         var names = server.OnlinePlayers;
-                        Console.WriteLine(names.Length == 0 ? "Niemand ist da." : $"{names.Length} Spieler: {string.Join(", ", names)}");
+                        Say(names.Length == 0 ? "Niemand ist da." : $"{names.Length} Spieler: {string.Join(", ", names)}");
                         break;
                     case "status":
-                        Console.WriteLine($"Takt: {server.AverageTickMs:0.0} ms, Spieler: {server.OnlinePlayers.Length}");
+                        Say($"Takt: {server.AverageTickMs:0.0} ms, Spieler: {server.OnlinePlayers.Length}");
                         break;
                     case "help":
                     case "":
-                        Console.WriteLine("list = Spieler anzeigen, save = speichern, status = Auslastung, stop = speichern und beenden");
-                        Console.WriteLine("zeit [Stunde|tag|nacht] = Uhrzeit zeigen oder stellen, gib <Ding> <Anzahl> <Spieler>, sag <Text> = an alle");
+                        Say("list = Spieler anzeigen, save = speichern, status = Auslastung, stop = speichern und beenden");
+                        Say("zeit [Stunde|tag|nacht] = Uhrzeit zeigen oder stellen, gib <Ding> <Anzahl> <Spieler>, sag <Text> = an alle");
                         break;
                     default:
                         string reply = server.RunCommand(trimmed);
-                        if (reply.Length > 0) Console.WriteLine(reply);
+                        if (reply.Length > 0) Say(reply);
                         break;
                 }
             }

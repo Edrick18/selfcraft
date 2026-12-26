@@ -98,7 +98,7 @@ public readonly record struct ControlRule(ControlCondition Condition, bool More 
                 return new ControlRule(condition, more, ThenOff, Item, condition switch
                 {
                     ControlCondition.Temperature => more ? 25 : 10,
-                    ControlCondition.Stock => ItemStack.MaxStack,
+                    ControlCondition.Stock => ItemRegistry.MaxStack(Item), // ein Stapel davon
                     ControlCondition.Clock => 18 * 2,
                     _ => 0,
                 }, condition == ControlCondition.Clock ? 6 * 2 : 0);
@@ -106,7 +106,8 @@ public readonly record struct ControlRule(ControlCondition Condition, bool More 
             case ControlField.ThenOff:
                 return value is 0 or 1 ? this with { ThenOff = value == 1 } : null;
             case ControlField.Item:
-                return Condition == ControlCondition.Stock && value is > 0 and <= ushort.MaxValue && ItemRegistry.Exists((ushort)value) ? this with { Item = (ushort)value } : null;
+                return Condition == ControlCondition.Stock && value is > 0 and <= ushort.MaxValue && ItemRegistry.Exists((ushort)value)
+                    ? this with { Item = (ushort)value, Number = Number == ItemRegistry.MaxStack(Item) ? ItemRegistry.MaxStack((ushort)value) : Number } : null; // wer die Zahl noch nicht geändert hat, bleibt bei einem Stapel
             case ControlField.Number or ControlField.Until:
             {
                 if (value == 0 || System.Math.Abs((long)value) > MaxStep) return null;

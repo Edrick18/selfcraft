@@ -1,0 +1,70 @@
+Haufen und Ablagen am Boden
+	Piles and items on the ground
+Fast alles, was kein Block ist, lässt sich auf den Boden oder auf einen Tisch legen. Dort liegt es, bis es jemand aufhebt; Essen verdirbt wie in einer Truhe.
+	Almost anything that is not a block can be put down on the ground or on a table. It stays there until someone picks it up. Food spoils as it would in a chest.
+Hinlegen und aufheben
+	Putting down and picking up
+Umschalt + Rechtsklick oben auf einen festen Block legt hin, mit Strg dazu mehr auf einmal.
+	Shift + right-click on top of a solid block puts something down. Add Ctrl to put down more at once.
+Rechtsklick nimmt so viel auf, wie ein Klick hinlegt, mit Strg mehr. Umschalt + Rechtsklick mit leerer Hand nimmt einen ganzen Stapel.
+	Right-click picks up as much as one click puts down, more with Ctrl. Shift + right-click with an empty hand takes a whole stack.
+Mit Feuerstein, losen Steinen und Ton beginnst du auf freiem Boden ein Werkstück. Einen Haufen daraus beginnst du mit Umschalt + Strg + Rechtsklick.
+	With flint, loose stones and clay, you start a workpiece on open ground. To start a pile of them, use Shift + Ctrl + right-click.
+Was sich stapeln lässt, wächst zu einem Haufen, eine Sorte je Haufen. Man kann darauf stehen.
+	Anything that stacks grows into a pile, one kind per pile. You can stand on it.
+Voller Haufen
+	Full pile
+Ein Klick
+	One click
+Mit Strg
+	With Ctrl
+Bretter
+	Boards
+Dachziegel, Schindeln
+	Roof tiles, shingles
+Schieferplatten
+	Slate tiles
+Stöcke
+	Sticks
+Stahlstangen, Schienenprofile
+	Steel rods, rail profiles
+Fasern
+	Fibers
+Gusseisenrohre
+	Cast iron pipes
+Leder, Bleche, Glas
+	Leather, metal sheets, glass
+Tuch, Wachsplatten
+	Cloth, wax sheets
+Große Segel
+	Large sails
+Zwirn, Draht
+	Twine, wire
+Honigwaben
+	Honeycombs
+Kohle, Koks
+	Coal, coke
+Steine, Feuerstein
+	Stones, flint
+Zahnräder
+	Gears
+Erz, Pulver, Ton, Kleinteile
+	Ore, powder, clay, small parts
+Erz, Pulver und Kleinteile liegen lose verstreut, jedes Stück für sich.
+	Ore, powder and small parts lie loosely scattered, each piece on its own.
+Füllt ein Haufen den ganzen Block, stapelst du darauf weiter, auch etwas anderes.
+	When a pile fills the whole block, you can keep stacking on top of it, even something else.
+Vom Turm nimmst du immer das Oberste, egal, worauf du klickst.
+	You always take the topmost item from the tower, no matter where you click.
+Gräbst du den Boden darunter weg, rutscht alles zusammen nach unten.
+	If you dig away the ground underneath, everything slides down together.
+Einzelnes
+	Single items
+Kleines liegt in dem Viertel des Blocks, auf das du zeigst, bis zu vier Dinge je Block.
+	Small things lie in the quarter of the block you point at, up to four per block.
+Werkzeuge, Waffen, Schilde, Angeln und Paddel liegen zu zweit. Zeigst du auf die Seite eines Blocks, lehnen sie daran; ist die Wand weg, liegen sie am Boden.
+	Tools, weapons, shields, fishing rods and paddles lie two to a block. If you point at the side of a block, they lean against it; if the wall is gone, they lie on the ground.
+Felle, Bogenholz, Pflug, Schleppnetz und Schiffsschraube brauchen einen Block für sich.
+	Pelts, bow wood, a plow, a trawl net and a propeller each need a block to themselves.
+Öllampen und stehende Lampen leuchten auch so.
+	Oil lamps and standing lamps give light this way too.

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Meshing;
 using Selfcraft.Core.Painting;
@@ -179,7 +180,7 @@ public partial class CoreScreen : CanvasLayer
             int n = Core.Layers.Length;
             if (n == 0)
             {
-                DrawString(font, new Vector2(0, Size.Y / 2 + 6), "Dieser Kern ist zerbröselt.", HorizontalAlignment.Center, Size.X, 16, UiTheme.LightSoft);
+                DrawString(font, new Vector2(0, Size.Y / 2 + 6), Lang.Say("Dieser Kern ist zerbröselt."), HorizontalAlignment.Center, Size.X, 16, UiTheme.LightSoft);
                 return;
             }
             // Tiefe: jede vierte Schicht mit Zahl, dazwischen ein kurzer Strich
@@ -200,9 +201,9 @@ public partial class CoreScreen : CanvasLayer
                 var ink = kind >= 0 ? OreColor(kind) : Prospecting.IsHollow(run.Block) ? new Color(UiTheme.LightSoft, 0.75f) : UiTheme.Light;
                 Chalk(new Vector2(x + 6, y), new Vector2(x + Gap - 6, to), new Color(ink, kind >= 0 ? 1 : 0.3f));
                 var face = kind >= 0 ? UiFont.Heading : font;
-                string name = DrillCore.NameOf(run.Block);
+                string name = Lang.Say(DrillCore.NameOf(run.Block));
                 DrawString(face, new Vector2(x + Gap, to + 5), name, HorizontalAlignment.Left, -1, 15, ink);
-                string depth = run.Count == 1 ? $"{run.From}" : $"{run.From} bis {run.From + run.Count - 1}";
+                string depth = run.Count == 1 ? $"{run.From}" : Lang.Say($"{run.From} bis {run.From + run.Count - 1}");
                 DrawString(font, new Vector2(x + Gap, to + 5), depth, HorizontalAlignment.Right, Names - 4, 13, new Color(UiTheme.LightSoft, kind >= 0 ? 1 : 0.6f));
             }
         }

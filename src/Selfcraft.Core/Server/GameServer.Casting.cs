@@ -268,6 +268,13 @@ public sealed partial class GameServer
         Grab(s, stack, c.Pos.Center);
     }
 
+    /// <summary>Das Metall in der Form für die Anzeige: das Stück, das daraus wird, so heiß wie die Form, als Menge wie voll sie ist (<see cref="Casting.FullForm"/> = ganz).</summary>
+    private static ItemStack? CastShown(BlockContainer c)
+    {
+        if (MoldMetal(c) is not { } m || c.Setting2 <= 0 || Metals.MoldOf(c.Slots[0].Id) is not { } shape || Casting.Result(shape, m) is not (> 0 and var result)) return null;
+        return Heat.With(new ItemStack(result, System.Math.Clamp(c.Setting2 * Casting.FullForm / Casting.CastUnits(shape), 1, Casting.FullForm)), c.Temperature);
+    }
+
     /// <summary>Glüht das Metall in der Form, leuchtet sie.</summary>
     private void UpdateMoldBlock(BlockContainer c)
     {

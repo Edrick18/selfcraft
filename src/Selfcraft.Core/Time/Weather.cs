@@ -96,7 +96,7 @@ public static class Weather
     /// </summary>
     public static bool Buries(ushort id, ushort below = BlockIds.Air)
     {
-        if (id is BlockIds.Air or BlockIds.SnowLayer or BlockIds.BerryBush or BlockIds.BerryBushRipe or BlockIds.GrapeVine or BlockIds.GrapeVineRipe or BlockIds.Shrub || BlockRegistry.IsLiquid(id)) return false;
+        if (id is BlockIds.Air or BlockIds.SnowLayer or BlockIds.BerryBush or BlockIds.BerryBushRipe or BlockIds.GrapeVine or BlockIds.GrapeVineRipe or BlockIds.Shrub || BerryBushes.Is(id) || BlockRegistry.IsLiquid(id)) return false;
         if (BlockIds.IsIce(below)) return false; // Schilf ragt aus dem Eis
         if (Decor.IsRug(id)) return false; // ein Teppich käme beim Tauen nicht wieder
         if (Items.Farming.CropOf(id) is not null && Soil.IsFarmland(below)) return false;

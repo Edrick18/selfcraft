@@ -1,0 +1,26 @@
+﻿Selfcraft
+=========
+
+A block sandbox from the Stone Age to the modern age, alone or with friends.
+
+Getting started
+  1. Extract the whole folder (do not start it from inside the ZIP file).
+  2. Double-click Selfcraft.exe. It needs the folders "laufzeit" and "spiel" next to it.
+  The first time, Windows warns about an unknown app because the file is not signed:
+  "More info", then "Run anyway".
+
+What you need
+  Windows 10 or 11 (64-bit) and a graphics card with Vulkan. Nothing else has to be installed.
+  If it runs too slowly: Settings, Graphics, choose a lower level and turn down "Distant land".
+
+Language
+  Main menu, top right: "Sprache / Language". It is also at the top of the settings.
+
+Playing together
+  One player starts their world, presses Esc and chooses "Open to others". The others go to "Multiplayer" and enter
+  the address shown there. Everyone needs the same version of the game. Over the internet you need
+  port forwarding (TCP 42424) in the router or a VPN.
+
+In the game
+  H opens the Lexicon, everything is explained there.
+  Saves are in %APPDATA%\Godot\app_userdata\Selfcraft

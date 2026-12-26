@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.Painting;
@@ -105,12 +106,12 @@ public partial class OreNote : Control
         float y = Pad + Head;
         DrawStyleBox(UiTheme.RowQuiet, new Rect2(Pad, y - 4, Wide - 2 * Pad, 4));
         y += 4;
-        if (found.Length == 0) DrawString(font, new Vector2(Pad, y + 17), OreTraces.LevelNames[0], HorizontalAlignment.Center, Wide - Pad * 2, 14, UiTheme.InkSoft with { A = strong });
+        if (found.Length == 0) DrawString(font, new Vector2(Pad, y + 17), Lang.Say(OreTraces.LevelNames[0]), HorizontalAlignment.Center, Wide - Pad * 2, 14, UiTheme.InkSoft with { A = strong });
         foreach (var (ore, level) in found)
         {
             if (BlockMaterials.Icon(Prospecting.HammerSign(ore)) is { } sign)
                 DrawTextureRect(sign, new Rect2(Pad, y + (Row - Sign) / 2, Sign, Sign), false, new Color(1, 1, 1, strong));
-            DrawString(font, new Vector2(Pad + Sign + 6, y + 17), OreScan.Kinds[ore].Name, HorizontalAlignment.Left, -1, 14, UiTheme.Ink with { A = strong });
+            DrawString(font, new Vector2(Pad + Sign + 6, y + 17), Lang.Say(OreScan.Kinds[ore].Name), HorizontalAlignment.Left, -1, 14, UiTheme.Ink with { A = strong });
             for (int k = 0; k < OreTraces.MaxLevel; k++)
             {
                 var at = new Vector2(Wide - Pad - (OreTraces.MaxLevel - k) * (Box + BoxGap) + BoxGap, y + (Row - Box) / 2);

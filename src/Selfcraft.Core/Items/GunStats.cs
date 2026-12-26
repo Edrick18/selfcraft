@@ -1,7 +1,7 @@
 namespace Selfcraft.Core.Items;
 
 /// <summary>Ein Geschoss, wie es diese Waffe mit dieser Munition verschießt: Tempo und Fall in Blöcken je Sekunde (je Sekunde²), Schaden je Geschoss.</summary>
-public readonly record struct GunShot(ushort Item, double Speed, double Gravity, float Damage, float Pierce, int Pellets, double Scatter)
+public readonly record struct GunShot(ushort Item, double Speed, double Gravity, float Damage, int Level, int Pellets, double Scatter)
 {
     /// <summary>Schaden, wenn alles trifft.</summary>
     public float Total => Damage * Pellets;
@@ -26,7 +26,9 @@ public sealed class GunStats
 
     public double Speed { get; } = 1;
     public float Power { get; } = 1;
-    public float Pierce { get; }
+
+    /// <summary>Zuschlag auf die Schadensstufe des Geschosses.</summary>
+    public int Level { get; }
     public double Scatter { get; } = 1;
     public double Kick { get; } = 1;
     public double Loud { get; } = 1;
@@ -45,9 +47,12 @@ public sealed class GunStats
     public bool Lamp { get; }
     public bool Muffled { get; }
 
-    /// <summary>Zuschlag im Nahkampf (Bajonett): Schaden und Reichweite.</summary>
+    /// <summary>Zuschlag im Nahkampf (Bajonett): Schaden, und um so viel weiter reicht der Stoß nach Fischen.</summary>
     public float Stab { get; }
     public float Reach { get; }
+
+    /// <summary>Mit dem Bajonett stößt man wie mit einem kurzen Speer aus Stahl, ohne es schlägt man nur mit dem Kolben, so schwach wie mit der Faust.</summary>
+    public Blow Blow => Stab > 0 ? new(5, 3, 0.95, 0.23) : Blow.Fist;
 
     private GunStats(GunBuild build, Gun gun)
     {
@@ -55,7 +60,7 @@ public sealed class GunStats
         double aimedShare = 1;
         float power = 1, smoke = 1;
         Rounds = gun.Rounds;
-        Pierce = gun.Pierce;
+        Level = gun.Level;
         var standard = GunBuild.Standard(gun.Item);
         foreach (var slot in GunParts.Slots)
         {
@@ -72,7 +77,7 @@ public sealed class GunStats
             LoadSeconds *= now.Load / was.Load;
             Raise *= now.Raise / was.Raise;
             Zoom *= now.Zoom / was.Zoom;
-            Pierce += now.Pierce - was.Pierce;
+            Level += now.Level - was.Level;
             Rounds += now.Rounds - was.Rounds;
             Stab += now.Stab;
             Reach += now.Reach;
@@ -110,7 +115,7 @@ public sealed class GunStats
     // ---------------- Schuss ----------------
 
     /// <summary>Diese Munition aus dieser Waffe.</summary>
-    public GunShot Shot(Ammo ammo) => new(ammo.Loaded, ammo.Speed * Speed, ammo.Gravity, ammo.Damage * Power, System.Math.Clamp(ammo.Pierce + Pierce, 0, 0.95f),
+    public GunShot Shot(Ammo ammo) => new(ammo.Loaded, ammo.Speed * Speed, ammo.Gravity, ammo.Damage * Power, ammo.Level + Level,
         ammo.Pellets > 1 ? (int)System.Math.Round(ammo.Pellets * Gun.Pellets) : 1, ammo.Scatter * Scatter);
 
     /// <summary>Streuung in Grad: <paramref name="aim"/> 0 = aus der Hüfte, 1 = ganz angelegt.</summary>
@@ -156,7 +161,7 @@ public sealed class GunStats
             new("Anlegen", Raise, $"{Raise:0.00} s", false),
             new("Schuss je Ladung", Rounds, $"{Rounds}", true),
             new("Zu hören bis", Loud, $"{Loud:0} Blöcke", false),
-            new("Im Nahkampf", ItemRegistry.FistDamage + Stab, $"{ItemRegistry.FistDamage + Stab:0.#}", true),
+            new("Im Nahkampf", ItemRegistry.FistDamage + Stab, $"{ItemRegistry.FistDamage + Stab:0.##}", true),
         ];
     }
 }

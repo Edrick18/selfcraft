@@ -64,7 +64,7 @@ public static class CastingTests
         Assert.True(hot.Data == 0 && hot.SameKind(cold), "nach zehn Minuten kalt und stapelbar");
 
         // Herstellen: Tiegel aus Ton geformt und gebrannt; der Schmelzofen ist ersetzt
-        Assert.True(Workpieces.Making(ItemIds.RawCrucible).Count() == 1 && FireRules.Fired(ItemIds.RawCrucible) == ItemIds.Crucible, "Tiegel formen und brennen");
+        Assert.True(Workpieces.Making(ItemIds.RawCrucible).Any() && FireRules.Fired(ItemIds.RawCrucible) == ItemIds.Crucible, "Tiegel formen und brennen");
         Assert.True(!ItemCatalog.RecipesFor(BlockIds.Smelter).Any() && !ItemCatalog.Listed.Any(d => d.Id == BlockIds.Smelter), "kein Schmelzofen mehr");
         Assert.True(ItemCatalog.ProcessesFor(Metals.Tool(Metal.Copper, MetalTool.Pickaxe)).Any(p => p.Station == ContainerKind.Casting && p.Verb == "schmelzen und gießen"),
             "die Liste erklärt das Gießen");
@@ -96,7 +96,7 @@ public static class CastingTests
         foreach (var shape in Metals.CastIronShapes)
         {
             ushort raw = Metals.RawMold(shape), mold = Metals.Mold(shape);
-            Assert.True(Workpieces.Making(raw).Count() == 1 && FireRules.Fired(raw) == mold && Metals.MoldOf(mold) == shape && Metals.IsRawMold(raw)
+            Assert.True(Workpieces.Making(raw).Any() && FireRules.Fired(raw) == mold && Metals.MoldOf(mold) == shape && Metals.IsRawMold(raw)
                         && !Metals.IsRawMold(mold) && Casting.CastUnits(shape) == 100, $"Form {Metals.ShapeName(shape)}: aus Ton formen, brennen, 100 Einheiten");
             Assert.True(ItemCatalog.ProcessesFor(Metals.CastResult(shape, Metal.CastIron)).Any(p => p.Station == ContainerKind.Casting && p.Input == ItemIds.PigIron),
                 $"die Liste erklärt den Guss ({Metals.ShapeName(shape)})");

@@ -33,15 +33,15 @@ public static class StuffItems
 
     public static IEnumerable<ItemDef> Defs() =>
     [
-        new(ItemIds.Rope, "rope", "Seil", StuffParts.Tile(StuffParts.Rope), Stack: 16),
-        new(ItemIds.VineStrand, "vine_strand", "Lianenstrang", StuffParts.Tile(StuffParts.VineStem), Stack: 64),
-        new(ItemIds.Resin, "resin", "Harz", StuffParts.Tile(StuffParts.Resin), Stack: 32),
-        new(ItemIds.Pitch, "pitch", "Pech", StuffParts.Tile(StuffParts.Pitch), Stack: 64),
-        new(ItemIds.CattailRoot, "cattail_root", "Rohrkolbenwurzel", StuffParts.Tile(StuffParts.RootSkin), Stack: 64),
-        new(ItemIds.CookedCattailRoot, "cooked_cattail_root", "Gegarte Rohrkolbenwurzel", StuffParts.Tile(StuffParts.RootRoast), new FoodInfo(100, FoodGroup.Vegetable), Stack: 64),
-        new(ItemIds.Compost, "compost", "Kompost", StuffParts.Tile(StuffParts.Compost), Stack: 64),
+        new(ItemIds.Rope, "rope", "Seil", StuffParts.Tile(StuffParts.Rope)),
+        new(ItemIds.VineStrand, "vine_strand", "Lianenstrang", StuffParts.Tile(StuffParts.VineStem)),
+        new(ItemIds.Resin, "resin", "Harz", StuffParts.Tile(StuffParts.Resin)),
+        new(ItemIds.Pitch, "pitch", "Pech", StuffParts.Tile(StuffParts.Pitch)),
+        new(ItemIds.CattailRoot, "cattail_root", "Rohrkolbenwurzel", StuffParts.Tile(StuffParts.RootSkin)),
+        new(ItemIds.CookedCattailRoot, "cooked_cattail_root", "Gegarte Rohrkolbenwurzel", StuffParts.Tile(StuffParts.RootRoast), new FoodInfo(100, FoodGroup.Vegetable)),
+        new(ItemIds.Compost, "compost", "Kompost", StuffParts.Tile(StuffParts.Compost)),
         new(ItemIds.LinseedOil, "linseed_oil", "Leinöl (Liter)", StuffParts.Tile(StuffParts.LinseedOil)),
-        new(ItemIds.BucketLinseedOil, "bucket_linseed_oil", "Eimer mit Leinöl", StuffParts.Tile(StuffParts.OilBucket), Stack: 1),
+        new(ItemIds.BucketLinseedOil, "bucket_linseed_oil", "Eimer mit Leinöl", StuffParts.Tile(StuffParts.OilBucket)),
     ];
 
     // ---------------- Seil ----------------
@@ -74,16 +74,13 @@ public static class StuffItems
     // ---------------- Pilze ----------------
 
     /// <summary>
-    /// Die beiden Pilze des Waldbodens. Wie in Vintage Story ist der Pilz in der Hand derselbe wie im Wald, darum hat er keine eigene Nummer; so passt er auch
-    /// in den Blumentopf.
+    /// Die beiden ersten Pilze (alle: <see cref="Mushrooms"/>). Wie in Vintage Story ist der Pilz in der Hand derselbe wie im Wald, darum hat er keine eigene Nummer; so passt er
+    /// auch in den Blumentopf.
     /// </summary>
     public const ushort Porcino = BlockIds.Mushroom0, FlyAgaric = BlockIds.Mushroom0 + 1;
 
     /// <summary>Was ein Pilz roh und je Portion im Topf bringt (Vintage Story: dasselbe für alle Sorten, auch die giftigen).</summary>
     public const float MushroomSatiety = 80, MushroomInPot = 120;
-
-    /// <summary>Ein Fliegenpilz nimmt so viele Lebenspunkte, verteilt auf so viele Sekunden, und berauscht (Vintage Story: 6,5 in 10 s, Rausch 0,4).</summary>
-    public const float AgaricHarm = 6.5f, AgaricSeconds = 10, AgaricHigh = 0.4f;
 
     /// <summary>Was diesen Block essbar macht, null = nichts.</summary>
     public static FoodInfo? FoodOf(ushort block) => BlockIds.IsMushroom(block) ? new FoodInfo(MushroomSatiety, FoodGroup.Vegetable) : null;
@@ -126,9 +123,7 @@ public static class StuffItems
         ItemIds.CookedCattailRoot => "Notnahrung aus dem Schlamm: stärkereich und auch im Frühling zu finden, wenn noch nichts reif ist",
         ItemIds.Compost => "Wie der gemischte Dünger, nur ohne Mist und Knochenmehl: Aus dem Verdorbenen der Vorratskammer wird wieder guter Boden",
         ItemIds.LinseedOil or ItemIds.BucketLinseedOil => "Ein Liter füllt eine Öllampe: Leere Lampe in die Hand und auf das Fass oder die Presse klicken",
-        Porcino => "Schmeckt roh, macht in Suppe und Eintopf aber mehr satt",
-        FlyAgaric => $"Giftig, roh wie gekocht: Er nimmt {AgaricHarm:0.#} Leben in {AgaricSeconds:0} Sekunden und steigt zu Kopf. Rot mit weißen Tupfen heißt Finger weg",
-        _ => null,
+        _ => MushroomItems.Use(id),
     };
 
     /// <summary>Wo man es findet (<see cref="ItemCatalog.Source"/>), null für alles andere.</summary>
@@ -140,8 +135,6 @@ public static class StuffItems
         ItemIds.CattailRoot => "Rohrkolben am Ufer zweimal abschlagen: Beim ersten Mal gibt er seine Halme, die Stoppeln bleiben stehen; aus ihnen kommt beim zweiten Mal die Wurzel, dann ist die Pflanze weg",
         ItemIds.CookedCattailRoot => "Rohrkolbenwurzel auf der Feuerstelle garen",
         ItemIds.Compost => $"{RotPerCompost} Verdorbenes je Stück in ein trockenes Fass legen und {CompostHours / 24:0} Tage liegen lassen",
-        Porcino => "Im Wald vom Boden pflücken, mit bloßer Hand; je feuchter der Wald, desto mehr. Hut und Stiel sind braun und hell, ohne Tupfen",
-        FlyAgaric => "Steht im Wald zwischen den Steinpilzen, etwa jeder dritte Pilz ist einer",
-        _ => null,
+        _ => MushroomItems.Source(id),
     };
 }

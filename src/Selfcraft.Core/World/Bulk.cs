@@ -56,8 +56,9 @@ public static class Bulk
 
         // ---------------- fest, aber kleiner als ein Block ----------------
         new("Feuerholz und Holzkohle", id => Charring.HeightOf(id) > 0, id => One(new GateBox(0, 0, 0, 16, (byte)Charring.HeightOf(id), 16))) { Solid = true }, // so hoch, wie sie liegen
-        new("Haufen am Boden", GroundPiles.Is, id => One(BoxOf(id))) { Solid = true },
+        new("Haufen am Boden", GroundPiles.Is, id => id == GroundPiles.From ? One() : One(BoxOf(id))) { Solid = true }, // die niedrigste Stufe, zwei Pixel und oft nur ein paar Stücke, hält nicht auf
         new("Abgestellte Taschen und Eimer", id => id == BlockIds.StandingBucket || Items.Bags.OfBlock(id) is not null, id => One(BoxOf(id))) { Solid = true },
+        new("Strohbeet und Pilzkasten", id => ShroomBeds.IsBed(id) || id == BlockIds.ShroomBox, id => One(BoxOf(id))) { Solid = true }, // das Beet je Füllstand so hoch, wie es liegt; über dem Kasten nur die Pilze
 
         // ---------------- ohne Körper ----------------
         new("Luft und Wasser", id => BlockRegistry.Get(id).Render is RenderKind.Invisible or RenderKind.Liquid, null, "nichts, wogegen man stößt"),
@@ -80,7 +81,7 @@ public static class Bulk
             || Controls.IsBox(id), null, OnWall),
         new("Teppiche, Bilder und Wandschmuck", Decor.HasBody, null, OnWall),
         new("Schild an der Wand", Shelves.IsSign, null, OnWall),
-        new("Gleise", id => Rails.Is(id) || Estate.IsRail(id), null, "darauf fährt und geht man"),
+        new("Gleise", id => Rails.Is(id) || Estate.IsRail(id) || Wrecks.Is(id, WreckKind.Rail), null, "darauf fährt und geht man"),
         new("Flammen", id => Blazes.Is(id) || id == BlockIds.PitFire, null, "Feuer hält nicht auf, es brennt"),
         new("Bienenschwarm", id => id == BlockIds.BeeSwarm, null, "Bienen weichen aus"),
         new("Offene Türen, Tore und Klappen", id => Doors.IsDoor(id) || Gates.Is(id), null, "offen heißt offen (Doors, Gates)"),
@@ -161,7 +162,7 @@ public static class Bulk
 
     /// <summary>Oberkante des Körpers an dieser Stelle in Blöcken, 0 ohne Körper.</summary>
     public static double TopAt(IBlockAccess world, BlockPos p) =>
-        world.GetBlock(p.X, p.Y, p.Z) is var id && Has(id) ? At(world, p.X, p.Y, p.Z, id).Max(b => (int)b.Y1) / 16.0 : 0;
+        world.GetBlock(p.X, p.Y, p.Z) is var id && Has(id) ? At(world, p.X, p.Y, p.Z, id).Select(b => (int)b.Y1).DefaultIfEmpty().Max() / 16.0 : 0;
 
     // ---------------- Formen ----------------
 

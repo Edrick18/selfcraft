@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Selfcraft.Core.Client;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Meshing;
 using Selfcraft.Core.World;
 
@@ -114,7 +115,7 @@ public static class MapMarkPainter
         if (hover is null) return;
         var big = RectOf(hover, view, HoverSize);
         canvas.DrawTexture(Icon(hover.Icon, hover.Rgb, HoverSize, hover.Pinned), big.Position);
-        DrawLabel(canvas, view, big, [hover.Name]);
+        DrawLabel(canvas, view, big, [hover.Shown]);
     }
 
     /// <summary>Angehefteter Marker außerhalb der kleinen Karte: am Rand in seiner Richtung, mit einem Pfeil nach außen.</summary>
@@ -169,6 +170,7 @@ public static class MapMarkPainter
         foreach (int k in Enumerable.Range(0, s.Levels.Length).Where(k => s.Levels[k] is > 0 and <= OreTraces.MaxLevel).OrderByDescending(k => s.Levels[k]))
             lines.Add($"{OreScan.Kinds[k].Name}: {OreTraces.LevelNames[s.Levels[k]]}" + (s.Depths is { } d && d[k] > 0 ? $", {d[k]} {(d[k] == 1 ? "Block" : "Blöcke")} tief" : ""));
         if (lines.Count == 1) lines.Add(OreTraces.LevelNames[0]);
+        for (int i = 0; i < lines.Count; i++) lines[i] = Lang.Say(lines[i]);
         return lines;
     }
 

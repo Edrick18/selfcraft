@@ -30,6 +30,8 @@ public sealed partial class GameServer
         public bool Stunted, RipeCold;
         /// <summary>Wann zuletzt ein Beregner goss (Spieltage), 0 = nie.</summary>
         public double Sprinkled;
+        /// <summary>Wann zuletzt ein gepflanzter Beerenstrauch hier stand (Spieltage), 0 = nie. Darum merkt sich auch Boden seine Werte, der kein Acker ist (GameServer.Berries.cs).</summary>
+        public double LastBush;
     }
 
     private readonly Dictionary<BlockPos, SoilState> _soil = new();
@@ -81,26 +83,28 @@ public sealed partial class GameServer
     /// <summary>Wird ein Acker zu etwas anderem, vergisst der Server seine Werte.</summary>
     private void ForgetSoil(BlockPos pos, ushort newId)
     {
-        if (_soil.Count > 0 && !Soil.IsFarmland(newId)) _soil.Remove(pos);
+        if (_soil.Count > 0 && !Soil.IsFarmland(newId) && _soil.TryGetValue(pos, out var st) && !KeepsBushSoil(pos, st, newId)) _soil.Remove(pos);
     }
 
     private const int MaxSoilSteps = 3000;
 
-    private void CatchUpSoil(BlockPos pos, SoilState st, ushort farmlandId)
+    /// <summary>Holt nach, was seit dem letzten Schritt geschah, bis jetzt oder bis <paramref name="until"/> (Spieltage).</summary>
+    private void CatchUpSoil(BlockPos pos, SoilState st, ushort farmlandId, double? until = null)
     {
         double step = Farming.StepHours / 24;
+        bool field = Soil.IsFarmland(farmlandId);
         int n = 0;
         if (_calendar.TotalDays - st.Days > step * MaxSoilSteps) st.Days = _calendar.TotalDays - step * MaxSoilSteps;
         // War lange niemand da, goss auch kein Beregner; ein Feld, das er sonst versorgt, blieb trotzdem feucht
         bool kept = st.Sprinkled > 0 && st.Days - st.Sprinkled < Controls.KeptDays && _calendar.TotalDays - st.Days >= 2 * step;
         // Steht der Acker vielleicht in einem Raum, der noch nicht ganz geladen ist, wartet das Nachholen: Sonst erfröre das Gewächshaus beim Laden
         if (_calendar.TotalDays - st.Days >= step && ClimateRoomAt(pos.Offset(0, 1, 0)).Unsure) return;
-        while (_calendar.TotalDays - st.Days >= step && n++ < MaxSoilSteps)
+        while ((until ?? _calendar.TotalDays) - st.Days >= step && n++ < MaxSoilSteps)
         {
             st.Days += step;
             SoilStep(pos, st, farmlandId, st.Days);
             if (kept) st.Moisture = System.Math.Max(st.Moisture, Controls.KeptMoisture);
-            if (!Soil.IsFarmland(_world.GetBlock(pos))) return;
+            if (field && !Soil.IsFarmland(_world.GetBlock(pos))) return;
         }
     }
 
@@ -116,8 +120,9 @@ public sealed partial class GameServer
         foreach (var pos in due)
         {
             ushort id = _world.GetBlock(pos);
-            if (!Soil.IsFarmland(id)) { _soil.Remove(pos); continue; }
-            if (_soil.TryGetValue(pos, out var st)) CatchUpSoil(pos, st, id);
+            if (!_soil.TryGetValue(pos, out var st)) continue;
+            if (!Soil.IsFarmland(id) && !KeepsBushSoil(pos, st, id)) _soil.Remove(pos);
+            else CatchUpSoil(pos, st, id);
         }
     }
 
@@ -127,6 +132,14 @@ public sealed partial class GameServer
         double h = Farming.StepHours;
         var plantPos = pos.Offset(0, 1, 0);
         ushort plant = _world.GetBlock(plantPos);
+        bool bush = BerryBushes.Is(plant); // unter einem Strauch erholt sich nichts von selbst, das tun nur Mittel
+        if (!Soil.IsFarmland(farmlandId))
+        {
+            var level = NaturalOf(st, farmlandId);
+            if (!bush) st.Values = Nutrients.RecoverStep(st.Values, level, null, ripe: false);
+            (st.Values, st.Pending) = Nutrients.ReleaseStep(st.Values, st.Pending, level, Nutrients.MaxOf(farmlandId));
+            return;
+        }
         var crop = Farming.CropOf(plant);
         bool ripe = crop is not null && plant == crop.RipeStage;
         _stepCalendar ??= new GameCalendar(_calendar.DayLengthMinutes, _calendar.DaysPerMonth);
@@ -143,7 +156,7 @@ public sealed partial class GameServer
             st.Moisture = System.Math.Max(st.Moisture, Weather.MoistureFromRain(weather.Precipitation));
 
         var natural = NaturalOf(st, farmlandId);
-        if (!frozen) st.Values = Nutrients.RecoverStep(st.Values, natural, ripe ? null : crop?.Main, ripe);
+        if (!frozen && !bush) st.Values = Nutrients.RecoverStep(st.Values, natural, ripe ? null : crop?.Main, ripe);
         (st.Values, st.Pending) = Nutrients.ReleaseStep(st.Values, st.Pending, natural, Nutrients.MaxOf(farmlandId));
 
         if (crop is null)
@@ -230,6 +243,12 @@ public sealed partial class GameServer
         BlockPos field;
         if (Soil.IsFarmland(id)) field = pos;
         else if (Farming.CropOf(id) is not null && Soil.IsFarmland(_world.GetBlock(pos.Offset(0, -1, 0)))) field = pos.Offset(0, -1, 0);
+        else if (BushField(pos, id) is { } bed) field = bed; // auf den Beerenstrauch oder den Boden unter ihm
+        else if (BerryBushes.Is(id))
+        {
+            Reply(s, "Ein wilder Strauch lebt nicht vom Dünger, nur ein gepflanzter.");
+            return true;
+        }
         else return false;
 
         var st = SoilStateAt(field, _world.GetBlock(field));
@@ -237,7 +256,7 @@ public sealed partial class GameServer
         var next = Nutrients.Apply(st.Pending, held.Id);
         if (next is null && !potash)
         {
-            s.Conn.Send(new ChatMsg(ChatKind.Reply, "Davon hat der Acker schon genug."));
+            s.Conn.Send(new ChatMsg(ChatKind.Reply, Soil.IsFarmland(_world.GetBlock(field)) ? "Davon hat der Acker schon genug." : "Davon hat der Boden schon genug."));
             return true;
         }
         if (next is { } p) st.Pending = p;
@@ -252,13 +271,19 @@ public sealed partial class GameServer
     private void HandleInspectSoil(PlayerSession s, BlockPos pos)
     {
         if (s.Dead || (pos.Center - s.Position).Length > SoilInspectReach || !_world.IsLoaded(pos.X, pos.Y, pos.Z)) return;
+        if (BushAt(pos) is { } bush)
+        {
+            SendBushInfo(s, pos, bush);
+            if (BushField(pos, _world.GetBlock(pos)) is { } bed) SendSoilInfo(s, bed);
+            return;
+        }
         SendSoilInfo(s, pos);
     }
 
     private void SendSoilInfo(PlayerSession s, BlockPos pos)
     {
         ushort id = _world.GetBlock(pos);
-        if (!Soil.IsFarmland(id)) return;
+        if (!Soil.IsFarmland(id) && BushField(pos, id) is null) return;
         var st = SoilStateAt(pos, id);
         RefreshMoisture(pos, st);
         var v = st.Values;
@@ -280,7 +305,7 @@ public sealed partial class GameServer
         RunOnTick(() =>
         {
             ushort id = _world.GetBlock(pos);
-            if (Soil.IsFarmland(id)) result = SoilAt(pos, id);
+            if (Soil.IsFarmland(id) || _soil.ContainsKey(pos)) result = SoilAt(pos, id);
         });
         return result;
     }
@@ -317,9 +342,9 @@ public sealed partial class GameServer
     private double? _testTemperature;
 
     /// <summary>Für Tests: Kadaver oder Knochen eines Tiers an eine Stelle legen.</summary>
-    public void SpawnRemainsForTest(Entities.EntityKind kind, Entities.EntityKind species, Vec3d pos, byte variant = 0, bool butchered = false) => RunOnTick(() =>
+    public void SpawnRemainsForTest(Entities.EntityKind kind, Entities.EntityKind species, Vec3d pos, byte variant = 0, bool butchered = false, byte breed = 0) => RunOnTick(() =>
     {
-        var e = _entities.SpawnRemains(kind, species, pos, 0, variant: variant);
+        var e = _entities.SpawnRemains(kind, species, pos, 0, variant: variant, breed: breed);
         if (butchered) e.Loot = new BlockContainer(default, ContainerKind.Carcass);
     });
 
@@ -340,7 +365,7 @@ public sealed partial class GameServer
     }
 
     private List<SavedSoil> SaveSoil() => _soil
-        .Where(kv => _world.IsLoaded(kv.Key.X, kv.Key.Y, kv.Key.Z) ? Soil.IsFarmland(_world.GetBlock(kv.Key)) : true)
+        .Where(kv => _world.IsLoaded(kv.Key.X, kv.Key.Y, kv.Key.Z) ? Soil.IsFarmland(_world.GetBlock(kv.Key)) || KeepsBushSoil(kv.Key, kv.Value, _world.GetBlock(kv.Key)) : true)
         .Select(kv => new SavedSoil
         {
             X = kv.Key.X, Y = kv.Key.Y, Z = kv.Key.Z,
@@ -348,7 +373,7 @@ public sealed partial class GameServer
             PendingN = kv.Value.Pending.N, PendingP = kv.Value.Pending.P, PendingK = kv.Value.Pending.K,
             Moisture = kv.Value.Moisture, PotashUsed = kv.Value.PotashUsed, Growth = kv.Value.Growth, StageNeed = kv.Value.StageNeed,
             Damage = kv.Value.Damage, Stunted = kv.Value.Stunted, RipeCold = kv.Value.RipeCold,
-            Sprinkled = kv.Value.Sprinkled,
+            Sprinkled = kv.Value.Sprinkled, LastBush = kv.Value.LastBush,
         })
         .ToList();
 
@@ -360,7 +385,7 @@ public sealed partial class GameServer
                 Values = new SoilNutrients(f.N, f.P, f.K), Days = f.Days,
                 Pending = new SoilNutrients(f.PendingN, f.PendingP, f.PendingK), Moisture = f.Moisture ?? 1,
                 PotashUsed = f.PotashUsed, Growth = f.Growth, StageNeed = f.StageNeed, Damage = f.Damage,
-                Stunted = f.Stunted, RipeCold = f.RipeCold, Sprinkled = f.Sprinkled,
+                Stunted = f.Stunted, RipeCold = f.RipeCold, Sprinkled = f.Sprinkled, LastBush = f.LastBush,
             };
     }
 }

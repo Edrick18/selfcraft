@@ -162,6 +162,7 @@ public sealed class PlayerBody
         speed *= Pace;
         speed *= 1 - System.Math.Clamp(input.Load, 0, 0.5); // schwere Rüstung bremst (ArmorRules.Load)
         if (InWater) speed *= 0.55;
+        speed *= BerryBushes.PaceAt(world, Position); // Brombeeren und Himbeeren halten einen fest
         // Leitern: wer in der Luft ist, hält sich auch noch knapp über der obersten Sprosse
         var ladder = InWater ? null : Ladders.At(world, Position, below: !OnGround);
         OnLadder = ladder is not null;
@@ -226,6 +227,13 @@ public sealed class PlayerBody
         if (hitY) vy = 0;
 
         double dx = vx * dt, dz = vz * dt;
+        // Auf einem Zaun findet niemand Halt: Wer von oben darauf fällt, rutscht zur nächsten freien Seite hinunter
+        bool slides = false;
+        if (OnGround && Fences.Over(world, Position) && Fences.WayOff(world, Position) is { } off)
+        {
+            slides = true;
+            (dx, dz) = (off.X * Fences.SlideSpeed * dt, off.Z * Fences.SlideSpeed * dt);
+        }
         if (OnGround && (Rider is not null || Ground is not null))
         {
             // Schritt 6: das Band darunter trägt mit (die eigene Geschwindigkeit bleibt davon unberührt)
@@ -247,7 +255,7 @@ public sealed class PlayerBody
             if (dx * fx > 0) dx = System.Math.Min(dx * fx, System.Math.Max(0, LadderStop - (Position.X - toward.Pos.X - 0.5) * fx)) * fx;
             if (dz * fz > 0) dz = System.Math.Min(dz * fz, System.Math.Max(0, LadderStop - (Position.Z - toward.Pos.Z - 0.5) * fz)) * fz;
         }
-        bool sneakGuard = input.Sneak && OnGround;
+        bool sneakGuard = input.Sneak && OnGround && !slides;
         MoveAxis(world, 0, dx, out bool hitX, step: OnGround);
         if (sneakGuard && !HasGroundBelow(world) && Ladders.At(world, Position, below: true) is null) { Position = Position with { X = before.X }; hitX = true; }
         MoveAxis(world, 2, dz, out bool hitZ, step: OnGround);
@@ -408,6 +416,12 @@ public sealed class PlayerBody
         return false;
     }
 
+    /// <summary>
+    /// Kommt der Körper auf dieser Achse nicht dorthin? Weil dort ein Block ist, oder seitlich, weil er über einen Zaun müsste, der für ihn höher reicht,
+    /// als er springt (<see cref="Fences.Over"/>). Wer schon über dem Zaun ist, weil er von weiter oben kam, kann sich noch bewegen.
+    /// </summary>
+    private bool Stops(IBlockAccess world, Vec3d at, int axis) => Hits(world, at) || axis != 1 && Fences.Over(world, at) && !Fences.Over(world, Position);
+
     private void MoveAxis(IBlockAccess world, int axis, double delta, out bool hit, bool step = false)
     {
         hit = false;
@@ -423,7 +437,7 @@ public sealed class PlayerBody
                 1 => Position with { Y = Position.Y + part },
                 _ => Position with { Z = Position.Z + part },
             };
-            if (Hits(world, next))
+            if (Stops(world, next, axis))
             {
                 // Teil 2: auf dem Boden waagerecht gegen eine niedrige Kante: in Würfelschritten bis zu einem halben Block hinauf
                 if (step && axis != 1 && StepUp(world, next, axis) is { } lifted)
@@ -457,7 +471,7 @@ public sealed class PlayerBody
             double h = (double)k / Chiseled.Size + 1e-6;
             if (Hits(world, Position with { Y = Position.Y + h })) return null; // darüber ist kein Platz
             var up = next with { Y = next.Y + h };
-            if (Hits(world, up)) continue;
+            if (Stops(world, up, axis)) continue;
             var lane = Items.Belt.CellUnder(world, new BlockPos((int)System.Math.Floor(up.X), (int)System.Math.Floor(up.Y - 0.05), (int)System.Math.Floor(up.Z)));
             bool round = lane is { } cell && Items.Belt.OnIncline(world, cell);
             if (!round) return k > whole ? null : (up, false);
@@ -491,7 +505,7 @@ public sealed class PlayerBody
                 1 => Position with { Y = Position.Y + mid },
                 _ => Position with { Z = Position.Z + mid },
             };
-            if (Hits(world, p)) hi = mid; else lo = mid;
+            if (Stops(world, p, axis)) hi = mid; else lo = mid;
         }
         return axis switch
         {

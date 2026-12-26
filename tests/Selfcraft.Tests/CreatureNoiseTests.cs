@@ -23,7 +23,8 @@ public static class CreatureNoiseTests
         foreach (var (kind, growl, strike) in new[] { (EntityKind.Wolf, Sound.WolfGrowl, Sound.WolfBite), (EntityKind.Bear, Sound.BearGrowl, Sound.BearSwipe) })
         {
             string who = Creatures.Get(kind).Name;
-            int id = h.Spawn(kind, 4.5, 0); // der Bär bemerkt Menschen erst auf fünf Blöcke
+            int id = h.Spawn(kind, 4.5, 0);
+            h.Server.SetFedForTest(id, 0.1); // ein satter Bär droht und täuscht meist nur an
             h.Until(() => h.A.Entities.ContainsKey(id), who);
             h.Server.SetHealthForTest("Anna", 100);
             h.Until(() => h.Hurts > 0, $"{who} greift an");

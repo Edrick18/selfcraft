@@ -31,6 +31,6 @@ public partial class InventoryScreen
     private void ArrangeIcebox(ContainerKind kind)
     {
         _iceRow.Visible = Icebox.Is(kind);
-        _iceGrid.Columns = kind == ContainerKind.IceCabinet ? 5 : 4;
+        _iceGrid.Columns = kind == ContainerKind.IceCabinet ? 9 : 8;
     }
 }

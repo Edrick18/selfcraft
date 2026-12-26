@@ -84,17 +84,19 @@ public static class GaugesTests
                                     && System.Math.Abs(c.Gauges.Temperature - 1150) < 60, Pump, "das Fenster sieht die Temperatur");
             a.CloseInventory();
 
-            // Rennofen ohne Kamin: unvollständig, mit Kamin nicht mehr
+            // Rennofen und Lehmbackofen haben kein Fenster und damit keine solchen Zahlen: Was fehlt, steht im Infofeld (HandFedTests)
             var bloomery = feet.Offset(-4, 1, 0);
-            server.SetBlocks((bloomery, BlockIds.Bloomery));
-            Assert.Eventually(() => server.FurnaceGaugesForTest(bloomery) is { Incomplete: true }, Pump, "ohne Kamin unvollständig");
-            server.SetBlockForTest(bloomery.Offset(0, 1, 0), BlockIds.BloomeryChimney);
-            Assert.Eventually(() => server.FurnaceGaugesForTest(bloomery) is { Incomplete: false }, Pump, "mit Kamin vollständig");
-
-            // Lehmbackofen kalt: aus, ohne Nachhitze
             var oven = feet.Offset(0, 1, 4);
-            server.SetBlocks((oven, BlockIds.ClayOven));
-            Assert.Eventually(() => server.FurnaceGaugesForTest(oven) is { Heat: HeatState.Out }, Pump, "kalter Backofen ist aus");
+            server.SetBlocks((bloomery, BlockIds.Bloomery), (oven, BlockIds.ClayOven));
+            string Line() => BlockInfo.StateText(a.World, bloomery, a.World.GetBlock(bloomery));
+            Assert.Eventually(() => a.World.GetBlock(oven) == BlockIds.ClayOven && Line() == "Kein Kamin auf dem Ofen.", Pump, "ohne Kamin unvollständig");
+            server.SetBlockForTest(bloomery.Offset(0, 1, 0), BlockIds.BloomeryChimney);
+            Assert.Eventually(() => Line() == "", Pump, "mit Kamin vollständig");
+            a.SelectSlot(9);
+            a.UseBlock(bloomery);
+            a.UseBlock(oven);
+            for (int i = 0; i < 20; i++) { Pump(); Thread.Sleep(20); }
+            Assert.True(a.Container is null, "kein Fenster an beiden Öfen");
         }
         finally
         {

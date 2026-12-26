@@ -79,9 +79,9 @@ public static class ItemFormsVesselTests
             Assert.True(!m.IsEmpty, $"{d.Name}: Netz nicht leer");
             int triangles = m.Indices.Count / 3;
             Assert.True(triangles >= 12, $"{d.Name}: mehr als ein Quader ({triangles} Dreiecke)");
-            Assert.True(boxes!.Count <= 40, $"{d.Name}: höchstens 40 Quader ({boxes.Count})");
+            Assert.True(boxes!.Count <= 80, $"{d.Name}: höchstens 80 Quader ({boxes.Count})");
             // das Netz sind genau die Quader (nach dem Trennen gegen Flimmern), kein Bild darüber
-            Assert.Equal(boxes.Sum(b => b.Cross ? 8 : 24), m.VertexCount, $"{d.Name}: das Netz ist der Körper");
+            Assert.Equal(boxes.Sum(b => b.Cross ? 8 : 4 * (6 - System.Numerics.BitOperations.PopCount((uint)b.Hide))), m.VertexCount, $"{d.Name}: das Netz ist der Körper");
             Assert.Equal(ItemLook.Flat, Models.LookOf(d.Id), $"{d.Name}: ItemLook bleibt flach (Hand und Boden rechnen damit)");
         }
     }
@@ -104,18 +104,18 @@ public static class ItemFormsVesselTests
         // (Breite, Höhe, Tiefe) je Familie in Pixeln: von … bis …
         (float W0, float W1, float H0, float H1, float D0, float D1) Limits(ushort id)
         {
-            if (Cups.Contains(id)) return (7.8f, 9, 8, 8.5f, 7, 8);
+            if (Cups.Contains(id)) return (6.3f, 6.5f, 7.9f, 8.1f, 6.3f, 6.5f); // 4 × 4 × 5 Würfel, in der Hand 1,6-mal so groß
             if (Buckets.Contains(id)) return (10, 11.5f, 10, 11.5f, 9.5f, 11);
             if (Liters.Contains(id)) return (5, 7, 7, 9, 5, 7);
-            if (Molds.Contains(id)) return (11, 13, 2, 3, 9, 11);
-            if (id is ItemIds.RawBowl or ItemIds.Bowl) return (11, 12.5f, 4, 5.5f, 11, 12.5f);
-            if (Cooking.IsBowlMeal(id)) return (11, 12.5f, 6, 8, 11, 12.5f);
-            if (id is ItemIds.RawCookingPot or ItemIds.CookingPot) return (11, 12.5f, 6.5f, 8.5f, 8.5f, 10);
-            if (Cooking.IsPotMeal(id)) return (11, 12.5f, 9, 11, 8.5f, 10);
-            if (id is ItemIds.RawCrucible or ItemIds.Crucible or ItemIds.CrucibleMolten) return (7.5f, 9.5f, 5.5f, 7, 8.5f, 10.5f);
+            if (Molds.Contains(id)) return (8.9f, 12.1f, 1.7f, 8.4f, 6.6f, 12.1f);
+            if (id is ItemIds.RawBowl or ItemIds.Bowl) return (7.9f, 8.1f, 3.1f, 3.3f, 7.9f, 8.1f); // 5 × 5 × 2
+            if (Cooking.IsBowlMeal(id)) return (7.9f, 8.1f, 5, 7, 7.9f, 8.1f); // mit Dampf
+            if (id is ItemIds.RawCookingPot or ItemIds.CookingPot) return (11.1f, 11.3f, 9.5f, 9.7f, 11.1f, 12.8f); // 7 × 7 × 6, gebrannt mit Ösen
+            if (Cooking.IsPotMeal(id)) return (11.1f, 11.3f, 11, 13.4f, 12.5f, 12.8f);
+            if (id is ItemIds.RawCrucible or ItemIds.Crucible or ItemIds.CrucibleMolten) return (7.9f, 8.1f, 11.1f, 11.3f, 7.9f, 8.1f); // 5 × 5 × 7
             if (Panning.IsPan(id) || id == ItemIds.RawWashPan) return (11.5f, 13, 2.5f, 3.5f, 11.5f, 13);
-            if (id is ItemIds.RawOilLamp or ItemIds.OilLampEmpty) return (8, 10, 3, 4.5f, 11.5f, 13.5f);
-            return (10.5f, 12.5f, 10.5f, 12, 10, 12); // das Vorratsgefäß
+            if (id is ItemIds.RawOilLamp or ItemIds.OilLampEmpty) return (7.9f, 8.1f, 4.7f, 4.9f, 11.1f, 11.3f); // 5 × 7 × 3
+            return (8.9f, 9.1f, 11.9f, 12.1f, 8.9f, 9.1f); // das Vorratsgefäß: 12 × 12 × 16, auf 12 Pixel Höhe verkleinert
         }
 
         foreach (var d in Items)
@@ -126,7 +126,7 @@ public static class ItemFormsVesselTests
             Assert.True(box.X0 >= -0.5f - eps && box.X1 <= 0.5f + eps && box.Y0 >= -0.5f - eps && box.Y1 <= 0.5f + eps && box.Z0 >= -0.5f - eps && box.Z1 <= 0.5f + eps,
                 $"{d.Name}: liegt im Block (−0,5 bis 0,5), ist aber {box}");
             // um die Mitte gebaut: so taumelt es am Boden nicht und sitzt nicht schief in der Hand
-            Assert.True(MathF.Abs(mid.X) < 0.7f && MathF.Abs(mid.Y) < 2.0f && MathF.Abs(mid.Z) < 1.0f, $"{d.Name}: nicht um die Mitte gebaut ({mid.X:0.0}, {mid.Y:0.0}, {mid.Z:0.0})");
+            Assert.True(MathF.Abs(mid.X) < 0.7f &&  MathF.Abs(mid.Y) < 2.0f && MathF.Abs(mid.Z) < 1.0f, $"{d.Name}: nicht um die Mitte gebaut ({mid.X:0.0}, {mid.Y:0.0}, {mid.Z:0.0})");
             var l = Limits(d.Id);
             Assert.True(size.W >= l.W0 && size.W <= l.W1, $"{at}: Breite {l.W0}–{l.W1}");
             Assert.True(size.H >= l.H0 && size.H <= l.H1, $"{at}: Höhe {l.H0}–{l.H1}");
@@ -134,7 +134,7 @@ public static class ItemFormsVesselTests
             Assert.True(MathF.Max(size.W, MathF.Max(size.H, size.D)) <= 13.5f, $"{at}: längste Kante etwa 12 Pixel");
             // dicker als das ausgestanzte Bild von früher (ein Pixel)
             Assert.True(MathF.Max(size.W, MathF.Max(size.H, size.D)) >= 5.5f, $"{at}: nicht winzig");
-            Assert.True(size.H > 2.1f, $"{at}: nicht dünner als zwei Pixel");
+            Assert.True(size.H > 1.6f, $"{at}: nicht dünner als ein Bild"); // Gussformen sind zwei Würfel dick
         }
     }
 
@@ -167,12 +167,15 @@ public static class ItemFormsVesselTests
         foreach (ushort id in family)
             Assert.True(seen.TryAdd(Outline(id), ItemRegistry.Get(id).Name), $"{ItemRegistry.Get(id).Name}: derselbe Umriss wie {(seen.TryGetValue(Outline(id), out var other) ? other : "?")}");
 
+        // gebrannt darf der Rand dünner sein und ein Griff dazukommen, Höhe und Breite bleiben die des Werkstücks
+        bool Same(ushort raw, ushort fired) => Extent(raw).Size is var a && Extent(fired).Size is var b && MathF.Abs(a.H - b.H) < 0.1f && MathF.Abs(a.W - b.W) < 1.6f && MathF.Abs(a.D - b.D) < 1.6f;
+
         // innerhalb: jede Gussform hat ihren eigenen Hohlraum, roh und gebrannt unterscheiden sich im Ton
         var shapes = new Dictionary<string, string>();
         foreach (var shape in Enum.GetValues<MoldShape>())
         {
             ushort raw = Metals.RawMold(shape), fired = Metals.Mold(shape);
-            Assert.True(Outline(raw) == Outline(fired), $"{shape}: roh und gebrannt sind gleich geformt");
+            Assert.True(Same(raw, fired), $"{shape}: roh und gebrannt sind gleich groß");
             Assert.True(Look(raw) != Look(fired), $"{shape}: roh und gebrannt sehen verschieden aus");
             Assert.True(shapes.TryAdd(Outline(fired), shape.ToString()), $"{shape}: derselbe Hohlraum wie {(shapes.TryGetValue(Outline(fired), out var twin) ? twin : "?")}");
         }
@@ -180,7 +183,7 @@ public static class ItemFormsVesselTests
         // Becher: derselbe Körper, jeder zeigt sein Getränk (die Kachel des Spiegels); roh, leer und gefüllt sind verschieden
         var cups = Cups.ToList();
         Assert.True(cups.Select(Look).Distinct().Count() == cups.Count, "jeder Becher sieht anders aus");
-        Assert.True(cups.Select(id => TilesOf(id).Where(t => t >= BlockRegistry.TileFormVessel0 && t < BlockRegistry.TileFormVessel0 + BlockRegistry.FormVesselTiles).OrderBy(t => t).First()).Distinct().Count() >= 10,
+        Assert.True(cups.Where(id => id != ItemIds.RawCup).Select(id => TilesOf(id).Where(t => t >= BlockRegistry.TileFormVessel0 && t < BlockRegistry.TileFormVessel0 + BlockRegistry.FormVesselTiles).OrderBy(t => t).First()).Distinct().Count() >= 10,
             "jeder Becher zeigt seine eigene Flüssigkeit (oder sein eigenes Inneres)");
         // Eimer und Liter: je Flüssigkeit eine eigene Kachel
         var buckets = Buckets.Where(id => id != ItemIds.Bucket).ToList();
@@ -197,7 +200,7 @@ public static class ItemFormsVesselTests
         // roh und gebrannt: Vorratsgefäß und alle Gefäße aus Ton
         foreach (var (raw, fired) in new[] { (ItemIds.RawBowl, ItemIds.Bowl), (ItemIds.RawCookingPot, ItemIds.CookingPot), (ItemIds.RawCrucible, ItemIds.Crucible), (ItemIds.RawCup, ItemIds.Cup),
                      (ItemIds.RawOilLamp, ItemIds.OilLampEmpty), (ItemIds.RawWashPan, ItemIds.WashPan) })
-            Assert.True(Look(raw) != Look(fired) && Outline(raw) == Outline(fired), $"{ItemRegistry.Get(raw).Name}: dieselbe Form wie {ItemRegistry.Get(fired).Name}, aber anders gemalt");
+            Assert.True(Look(raw) != Look(fired) && Same(raw, fired), $"{ItemRegistry.Get(raw).Name}: dieselbe Form wie {ItemRegistry.Get(fired).Name}, aber anders gemalt");
         // Pfanne: leer, mit Sand, mit Kies
         Assert.True(Look(ItemIds.WashPan) != Look(ItemIds.WashPanSand) && Look(ItemIds.WashPanSand) != Look(ItemIds.WashPanGravel), "die Pfanne zeigt, was in ihr liegt");
         // Tiegel: leer und mit Metall
@@ -348,7 +351,7 @@ public static class ItemFormsVesselTests
         {
             string name = ItemRegistry.Get(id).Name;
             var size = Extent(id).Size;
-            Assert.True(MathF.Abs(size.W - tea.Size.W) < 0.05f && MathF.Abs(size.H - tea.Size.H) < 0.05f && MathF.Abs(size.D - tea.Size.D) < 0.05f, $"{name}: so groß wie der Becher der Heilmittel");
+            Assert.True(size.W <= tea.Size.W + 0.05f && MathF.Abs(size.H - tea.Size.H) < 0.05f && MathF.Abs(size.D - tea.Size.D) < 0.05f, $"{name}: so groß wie der Becher der Heilmittel");
             var drink = Drinks.ByCup(id);
             bool raw = id == ItemIds.RawCup;
             int clay = raw ? BlockRegistry.TileClay : BlockRegistry.TileFiredClay;
@@ -357,8 +360,9 @@ public static class ItemFormsVesselTests
             int top = drink is null
                 ? VesselForms.Tile(raw ? VesselForms.InsideRaw : VesselForms.InsideFired)
                 : VesselForms.Tile(VesselForms.GrapeJuice + Array.IndexOf(Drinks.All, drink));
-            var liquidBoxes = Boxes(id).Where(b => b.Tile == top).ToList(); // das Achteck des Spiegels besteht aus vier Quadern
-            Assert.Equal(4, liquidBoxes.Count, $"{name}: der Spiegel ist ein Achteck aus vier Quadern");
+            if (raw) continue; // ein rohes Stück ist genau das Werkstück, ohne dunklen Grund
+            var liquidBoxes = Boxes(id).Where(b => b.Tile == top).ToList(); // eckig wie die Vorlage: ein Quader füllt die Öffnung
+            Assert.Equal(1, liquidBoxes.Count, $"{name}: der Spiegel ist ein Quader");
             var liquid = liquidBoxes.MaxBy(b => b.X1 - b.X0)!;
             float liquidTop = liquidBoxes.Max(b => b.Y1);
             float rim = Boxes(id).Where(b => b.Tile == clay).Max(b => b.Y1);
@@ -375,7 +379,7 @@ public static class ItemFormsVesselTests
     }
 
     [Test]
-    public static void CupsAreSmallAchteckigClayMugsWithAHandleAndMuchSmallerThanTheBucket()
+    public static void CupsAreSmallClayMugsWithAHandleAndMuchSmallerThanTheBucket()
     {
         var bucket = Extent(ItemIds.Bucket).Size;
         foreach (ushort id in Cups.Append(ItemIds.HerbTea).Append(ItemIds.Tincture).Append(ItemIds.HealingDraught))
@@ -383,25 +387,17 @@ public static class ItemFormsVesselTests
             string name = ItemRegistry.Get(id).Name;
             var boxes = id is ItemIds.HerbTea or ItemIds.Tincture or ItemIds.HealingDraught ? Models.HealingForm(id)! : Boxes(id);
             var clay = boxes.Where(b => b.Tile is BlockRegistry.TileFiredClay or BlockRegistry.TileClay).ToList();
-            // achteckig: gerade und um 45 Grad gedrehte Quader, wie bei Schüssel und Topf, kein eckiger Kasten
-            Assert.True(clay.Any(b => b.RotY == 45) && clay.Any(b => b.RotY == -45) && clay.Any(b => b.RotY == 0), $"{name}: achteckiger Körper aus geraden und schrägen Wänden");
-            // Maße: ohne Henkel 7 bis 7,5 Pixel breit (von vorn und von der Seite), 8 hoch (der Dampf und die Goldfunken stehen darüber)
-            var rimWalls = clay.Where(b => b.Y1 > 11.9f && b.RotY == 0).ToList();
-            float rimWidth = rimWalls.Max(b => b.X1) - rimWalls.Min(b => b.X0), rimDepth = rimWalls.Max(b => b.Z1) - rimWalls.Min(b => b.Z0);
-            Assert.True(MathF.Min(rimWidth, rimDepth) >= 7.0f && MathF.Max(rimWidth, rimDepth) <= 7.5f, $"{name}: der Rand ist 7 bis 7,5 Pixel breit ({rimWidth:0.0} × {rimDepth:0.0})");
+            // eckig wie die Vorlage (4 × 4 × 5 Würfel, wie Schüssel und Topf in Vintage Story), in der Hand 1,6-mal so groß
+            Assert.True(clay.All(b => b.RotY == 0), $"{name}: gerade Wände");
+            var walls = clay.Where(b => b.X1 <= 8 + 2 * 1.6f + 0.15f).ToList();
+            float rimWidth = walls.Max(b => b.X1) - walls.Min(b => b.X0), rimDepth = walls.Max(b => b.Z1) - walls.Min(b => b.Z0);
+            Assert.True(MathF.Abs(rimWidth - 6.4f) < 0.15f && MathF.Abs(rimDepth - 6.4f) < 0.15f, $"{name}: 4 Würfel breit ({rimWidth:0.0} × {rimDepth:0.0})");
             float top = clay.Max(b => b.Y1), bottom = clay.Min(b => b.Y0);
-            Assert.True(top - bottom >= 7.8f && top - bottom <= 8.3f, $"{name}: 8 Pixel hoch ({top - bottom:0.0})");
-            // unten schmaler als am Rand
-            float foot = clay.Where(b => b.Y0 < bottom + 0.5f && b.RotY == 0).Max(b => MathF.Max(b.X1 - b.X0, b.Z1 - b.Z0));
-            Assert.True(foot < MathF.Max(rimWidth, rimDepth) * 0.75f, $"{name}: der Fuß ({foot:0.0}) ist deutlich schmaler als der Rand");
-            // dünner Rand: Wände von höchstens 0,6 Pixel
-            Assert.True(clay.Where(b => b.Y1 > 11.9f && b.Y0 < 8.5f).Min(b => MathF.Min(b.X1 - b.X0, b.Z1 - b.Z0)) <= 0.6f, $"{name}: dünner Rand");
-            // ein Henkel an der rechten Seite: ragt über den Körper (x > 11,7), hat eine freie Öffnung und sitzt nur an einer Seite
-            var handle = clay.Where(b => b.X1 > 12.2f).ToList();
-            Assert.True(handle.Count == 3 && clay.All(b => b.X0 > 3.5f), $"{name}: genau ein Henkel an der +X-Seite ({handle.Count} Teile)");
-            var bar = handle.MaxBy(b => b.Y1 - b.Y0)!;
-            var arms = handle.Where(b => b != bar).OrderBy(b => b.Y0).ToList();
-            Assert.True(arms[0].Y1 + 1.2f < arms[1].Y0, $"{name}: zwischen den Stützen des Henkels bleibt Platz für Finger ({arms[1].Y0 - arms[0].Y1:0.0} px)");
+            Assert.True(MathF.Abs(top - bottom - 8) < 0.15f, $"{name}: 5 Würfel hoch ({top - bottom:0.0})");
+            Assert.True(walls.Count == clay.Count, $"{name}: ohne Henkel, so wie er geformt wurde");
+            if (id == ItemIds.RawCup) continue; // roh ist er voller Ton, der Rand wird erst mit dem Brand fein
+            // dünner Rand: Wände von höchstens einem Pixel
+            Assert.True(walls.Where(b => b.Y1 > top - 0.2f).Min(b => MathF.Min(b.X1 - b.X0, b.Z1 - b.Z0)) <= 1, $"{name}: dünner Rand");
         }
         // deutlich kleiner als der Eimer
         foreach (ushort id in Cups)
@@ -421,30 +417,30 @@ public static class ItemFormsVesselTests
     [Test]
     public static void MoldsAreSlabsWithTheToolCutIntoThem()
     {
-        // die Zellen der Zeichnung des Symbols: dort ein Hohlraum (der Grund liegt tiefer als der Rand), sonst Wand
-        const float scale = 0.86f;
+        // Feld für Feld gegen die Vorlage: Wo das Werkstück höher ist, steht auch die Form höher
         foreach (var shape in Enum.GetValues<MoldShape>())
         foreach (ushort id in new[] { Metals.RawMold(shape), Metals.Mold(shape) })
         {
             string name = ItemRegistry.Get(id).Name;
             var boxes = Boxes(id);
-            float TopAt(float x, float z) => boxes.Where(b => x > b.X0 && x < b.X1 && z > b.Z0 && z < b.Z1).Max(b => b.Y1);
+            float TopAt(float x, float z) => boxes.Where(b => x > b.X0 && x < b.X1 && z > b.Z0 && z < b.Z1).Select(b => b.Y1).DefaultIfEmpty(0).Max();
+            var (wide, deep, high, cells) = Workpieces.Single(Workpieces.Making(Metals.RawMold(shape)).First());
+            float scale = MathF.Min(1.6f, 12f / Math.Max(wide, Math.Max(deep, high)));
             int holes = 0, walls = 0;
-            float rim = 8 + (9.3f - 8) * scale, floor = 8 + (8.2f - 8) * scale;
-            for (int y = 3; y <= 13; y++)
-            for (int x = 1; x <= 14; x++)
+            for (int y = 0; y < deep; y++)
+            for (int x = 0; x < wide; x++)
             {
-                float px = 8 + (x + 0.5f - 8) * scale, pz = 8 + (y - 8) * scale;
-                bool hole = TextureAtlas.MoldCell(shape, x, y);
-                float top = TopAt(px, pz);
-                if (hole) { holes++; Assert.True(MathF.Abs(top - floor) < 0.15f, $"{name}: Zelle {x}|{y} ist Hohlraum, der Grund liegt aber bei {top:0.00}"); }
-                else { walls++; Assert.True(MathF.Abs(top - rim) < 0.15f, $"{name}: Zelle {x}|{y} ist Wand, steht aber nur bis {top:0.00}"); }
+                int filled = Enumerable.Range(0, high).Where(l => cells[(l * deep + y) * wide + x]).Select(l => l + 1).DefaultIfEmpty(0).Max();
+                float top = TopAt(8 + (x + 0.5f - wide / 2f) * scale, 8 + (y + 0.5f - deep / 2f) * scale), want = filled == 0 ? 0 : 8 + (filled - high / 2f) * scale;
+                Assert.True(MathF.Abs(top - want) < 0.3f, $"{name}: Feld {x}|{y} steht bis {top:0.00} statt {want:0.00}");
+                if (filled < high) holes++;
+                else walls++;
             }
-            Assert.True(holes >= 10 && walls >= 40, $"{name}: Hohlraum und Wand ({holes} und {walls} Zellen)");
+            Assert.True(holes >= 10 && walls >= 20, $"{name}: Hohlraum und Wand ({holes} und {walls} Felder)");
             // roh grau, gebrannt rot; der Grund dunkel
             bool raw = Metals.IsRawMold(id);
             Assert.True(TilesOf(id).Contains(raw ? BlockRegistry.TileClay : BlockRegistry.TileFiredClay), $"{name}: {(raw ? "roher" : "gebrannter")} Ton");
-            Assert.True(TilesOf(id).Contains(VesselForms.Tile(raw ? VesselForms.InsideRaw : VesselForms.InsideFired)), $"{name}: dunkler Grund");
+            Assert.True(raw || TilesOf(id).Contains(VesselForms.Tile(VesselForms.InsideFired)), $"{name}: gebrannt dunkler Grund");
         }
     }
 
@@ -626,7 +622,8 @@ public static class ItemFormsVesselTests
                 Assert.True(x1 - x0 <= 1600 * 0.15f, $"{at}: die Schüssel ist breiter als 15 % des Bildes ({x1 - x0:0} Punkte)");
                 var (fill, all) = Painted(id, tile, UseStyle.Sip, p, onOther);
                 Assert.True(all > 3000, $"{at}: der Gegenstand ist kaum im Bild ({all} Punkte)");
-                Assert.True(fill >= 3500 && fill >= all * 0.40f, $"{at}: vom Inhalt sind nur {fill} von {all} Bildpunkten zu sehen");
+                Assert.True(fill >= 3300 && fill >= all * 0.28f, // vorher 40 %: Die Schüssel ist jetzt wie in Vintage Story schmaler und hat dickere Wände
+                     $"{at}: vom Inhalt sind nur {fill} von {all} Bildpunkten zu sehen");
             }
         }
     }

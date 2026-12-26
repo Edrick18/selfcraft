@@ -74,9 +74,9 @@ public static partial class TextureAtlas
             PlantParts.Acorn => PfAcorn(x, y),
             PlantParts.AcornCap => PfAcornCap(x, y),
             PlantParts.Cassava => PfCassava(x, y),
-            PlantParts.NuggetCopper => PfLump(x, y, (160, 132, 78), (100, 78, 50), (208, 182, 124), 8800, (84, 128, 102)),
-            PlantParts.NuggetTin => PfLump(x, y, (92, 74, 66), (50, 38, 36), (146, 124, 112), 8810, null),
-            PlantParts.NuggetIron => PfLump(x, y, (126, 76, 62), (74, 46, 41), (164, 116, 84), 8820, null),
+            PlantParts.NuggetCopper => PfLump(x, y, (224, 120, 42), (146, 66, 28), (255, 182, 100), 8800, (52, 168, 132)),
+            PlantParts.NuggetTin => PfLump(x, y, (58, 42, 48), (26, 16, 20), (228, 218, 204), 8810, null),
+            PlantParts.NuggetIron => PfLump(x, y, (122, 52, 38), (68, 28, 24), (166, 90, 54), 8820, null),
             PlantParts.Flint => PfFlint(x, y),
             _ => null,
         };
@@ -327,7 +327,7 @@ public static partial class TextureAtlas
 
     // ---------------- Brocken ----------------
 
-    /// <summary>Roher Brocken (Kupfer mit grünem Anflug, Zinnstein dunkel, Eisenerz rostrot): grobe Flächen, helle Kanten, dunkle Risse.</summary>
+    /// <summary>Roher Brocken (Kupfer orange mit grünem Anflug, Zinnstein fast schwarz mit hellen Blitzern, Eisenerz dunkelrot): grobe Flächen, helle Kanten, dunkle Risse.</summary>
     private static Texel PfLump(int x, int y, (int R, int G, int B) tone, (int R, int G, int B) deep, (int R, int G, int B) light, int seed, (int R, int G, int B)? patina)
     {
         double a = Value(seed, x, y, 8), b = Value(seed + 1, x, y, 4), h = Hashing.Unit(seed + 2, x, y, 5);

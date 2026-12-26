@@ -155,7 +155,7 @@ public static partial class ChunkMesher
     private static int I(int x, int y, int z) => ((y + Off) * R + (z + Off)) * R + (x + Off);
 
     /// <param name="stage">
-    /// Wie genau: <see cref="StageNear"/> alles, <see cref="StageFar"/> ohne Kleinkram und ohne Bewuchs in tiefem Wasser, hohes Gras als zwei Flächen statt vieler Halme,
+    /// Wie genau: <see cref="StageNear"/> alles, <see cref="StageFar"/> ohne Kleinkram und ohne Bewuchs in tiefem Wasser, hohes Gras als zwei Flächen statt vieler Halme, Pilze aus höchstens drei Quadern,
     /// Laub ohne seine inneren Seiten, <see cref="StageHorizon"/> nur noch Boden, Kronen und Gebautes, gleiche Seiten zusammengefasst (ChunkMesher.Horizon.cs).
     /// </param>
     public static ChunkMeshResult Build(ChunkPos pos, LightRegion region, IChunkSource source, int stage = StageNear)
@@ -254,8 +254,11 @@ public static partial class ChunkMesher
                     if (IceFloes.Is(id)) AddFloes(opaque, region, x, y, z, id, pos);
                     break;
                 }
-                case RenderKind.Plant when BlockIds.IsMushroom(id): // Pilze als Körper (Models.Stuffs.cs), je Stelle abgewandelt
-                    Models.Emit(opaque, Models.MushroomPatch(id, (int)(Gen.Hashing.Hash(0xd5, pos.X * S + x, pos.Y * S + y, pos.Z * S + z) % Models.MushroomPatches)), x, y, z, ModelLight(region, x, y, z));
+                case RenderKind.Plant when BlockIds.IsMushroom(id): // Pilze als Körper (Models.Mushrooms.cs), je Stelle abgewandelt
+                    Models.EmitMushroom(opaque, id, (int)(Gen.Hashing.Hash(0xd5, pos.X * S + x, pos.Y * S + y, pos.Z * S + z) % Models.MushroomPatches), x, y, z, ModelLight(region, x, y, z), far);
+                    break;
+                case RenderKind.Plant when BerryBushes.Is(id):
+                    AddBush(opaque, region, x, y, z, id, pos, far);
                     break;
                 case RenderKind.Plant:
                     AddPlant(opaque, region, x, y, z, def, pos, far);
@@ -277,8 +280,8 @@ public static partial class ChunkMesher
                     break;
                 case RenderKind.Pipe:
                 {
-                    // Alles bewegt sich, Teil 8: Rohre, Leitungen und Flechtzaun als Modell nach ihren Nachbarn
-                    int mask = Models.ConnectMask(id, (dx, dy, dz) => blocks[I(x + dx, y + dy, z + dz)]);
+                    // Alles bewegt sich, Teil 8: Rohre, Leitungen und Zäune als Modell nach ihren Nachbarn, grober Zaun und Steinzaun je Stelle etwas anders
+                    int mask = Models.ConnectMask(id, (dx, dy, dz) => blocks[I(x + dx, y + dy, z + dz)]) | Fences.LookAt(id, pos.X * S + x, pos.Y * S + y, pos.Z * S + z);
                     if (Roofs.Is(id)) // Dächer: Flächen auf Gehrung statt Quader (Models.Roofs.cs)
                     {
                         Models.EmitRoof(opaque, id, mask, x, y, z, RoofLight(region, x, y, z));
@@ -554,7 +557,7 @@ public static partial class ChunkMesher
             // Teil 31: Lianen hängen am Laub und schwingen wie dieses, überall gleich. Glühwürmchenfäden hängen an der Decke: Oben sind
             // sie fest, zum freien Ende hin pendeln sie leicht
             float w = def.Id == BlockIds.GlowThreads ? System.Math.Clamp(y + 1 - m.Positions[i * 3 + 1], 0, 1) * LeafWind
-                : leaves || def.Id == BlockIds.Vine ? LeafWind : plant ? System.Math.Clamp((m.Positions[i * 3 + 1] - y) / (top - y), 0, 1) * PlantWind : 0;
+                : leaves || def.Id == BlockIds.Vine ? LeafWind : plant ? System.Math.Clamp((m.Positions[i * 3 + 1] - y) / (top - y), 0, 1) * (BerryBushes.Is(def.Id) ? BushWind : PlantWind) : 0;
             m.Wind.Add(w);
         }
     }

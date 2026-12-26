@@ -193,8 +193,8 @@ public static partial class Models
         list.Add(new(5.6f, 2.4f, 10, 10.4f, 7, 10.3f, OvSoot));
         list.Add(new(5.6f, 2.4f, 10.3f, 5.8f, 7, 14.3f, OvSoot));
         list.Add(new(10.2f, 2.4f, 10.3f, 10.4f, 7, 14.3f, OvSoot));
-        list.Add(new(5.8f, 2.4f, 10.3f, 10.2f, 3.6f, 14, lit ? OvGlow : OvCoal));
-        list.Add(new(6.6f, 3.6f, 10.6f, 9.6f, 4.6f, 12.4f, lit ? OvGlow : OvSlag));
+        list.Add(new(5.8f, 2.4f, 10.3f, 10.2f, lit ? 3.6f : ChargeFloor, 14, lit ? OvGlow : OvCoal)); // kalt nur ein dünnes Bett, darauf liegt die Ladung (Models.HandFed.cs)
+        if (lit) list.Add(new(6.6f, 3.6f, 10.6f, 9.6f, 4.6f, 12.4f, OvGlow));
         if (lit) list.Add(new(6, 3.6f, 10.3f, 10, 5.8f, 10.5f, OvGlow));
         Arch(list, 2.4f, 2.4f, 5.2f, 14.5f, 15.2f, OvArch, OvStone);
         // Schacht darüber, in zwei Stufen verjüngt

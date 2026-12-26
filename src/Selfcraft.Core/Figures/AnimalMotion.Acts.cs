@@ -9,12 +9,12 @@ public enum StrikeKind : byte { None, Bite, Butt, Gore, Hook, Rear, Paw, Slam, H
 public static partial class AnimalMotion
 {
     /// <summary>
-    /// So lange holt das Tier aus, bis der Schlag trifft (Sekunden). Um diese Zeit meldet der Server den Angriff im Voraus; wann und ob er
-    /// Schaden macht, ändert das nicht.
+    /// So lange dauert das Ausholen in der gezeichneten Bewegung (Sekunden). Wie lange ein Tier wirklich ausholt, steht bei seiner Art
+    /// (<see cref="Entities.CreatureDef.StrikeLead"/>); <see cref="Paced"/> dehnt die Bewegung darauf.
     /// </summary>
     public const float StrikeLead = 0.25f;
 
-    /// <summary>Dauer eines Angriffs vom Ausholen bis zum ruhigen Stand; kürzer als der Abstand zweier Schläge (1,2 s).</summary>
+    /// <summary>Dauer eines gezeichneten Angriffs vom Ausholen bis zum ruhigen Stand; kürzer als der Abstand zweier Schläge.</summary>
     public const float StrikeSeconds = 0.95f;
 
     /// <summary>
@@ -31,6 +31,16 @@ public static partial class AnimalMotion
         _ => (StrikeLead, StrikeSeconds),
     };
 
+    /// <summary>
+    /// Zeit in der gezeichneten Bewegung, <paramref name="seconds"/> nach dem Beginn des Ausholens: Bis zum Treffer läuft sie so langsam, dass er nach
+    /// <paramref name="lead"/> Sekunden sitzt, danach wie gezeichnet.
+    /// </summary>
+    public static double Paced(StrikeKind strike, double seconds, double lead)
+    {
+        double hit = TimesOf(strike).Lead;
+        return seconds < lead ? seconds * hit / lead : seconds - lead + hit;
+    }
+
     /// <summary>Dauer des Zuckens nach einem Treffer.</summary>
     public const float FlinchSeconds = 0.4f;
 
@@ -39,9 +49,10 @@ public static partial class AnimalMotion
     /// <summary>
     /// Neigt (<paramref name="tilt"/>, Rad), hebt und schiebt den Rumpf nach vorn, während die Füße auf ihrem Platz am Boden bleiben. Mit
     /// <paramref name="weight"/> 0 bis 1 gehen die Beine aus ihrer bisherigen Haltung dorthin über. <paramref name="paw"/>: Dieses Vorderbein
-    /// steht nicht, sein Fuß ist um (Höhe, Z) versetzt. <paramref name="rear"/> 0 bis 1: beide Vorderbeine hängen angewinkelt in der Luft.
+    /// steht nicht, sein Fuß ist um (Höhe, Z) versetzt. <paramref name="rear"/> 0 bis 1: beide Vorderbeine hängen angewinkelt in der Luft,
+    /// <paramref name="hang"/> versetzt; ohne Angabe weit nach vorn gestreckt.
     /// </summary>
-    private static void Plant(AnimalPose pose, Gait gait, float tilt, float lift, float ahead, float weight, (Joint Leg, Vector2 By)? paw = null, float rear = 0)
+    private static void Plant(AnimalPose pose, Gait gait, float tilt, float lift, float ahead, float weight, (Joint Leg, Vector2 By)? paw = null, float rear = 0, Vector2? hang = null)
     {
         pose[Joint.Body] += new Vector3(tilt, 0, 0);
         pose.Offset += new Vector3(0, lift, -ahead) * gait.LegLength;
@@ -54,7 +65,7 @@ public static partial class AnimalMotion
             if (paw is { } p && p.Leg == upper) (foot, level) = (foot + p.By, 0.6f * MathF.Min(1, p.By.X));
             else if (front && rear > 0)
             {
-                foot += new Vector2(0.62f + 1.1f * MathF.Max(0, tilt), -0.32f) * rear;
+                foot += (hang ?? new Vector2(0.62f + 1.1f * MathF.Max(0, tilt), -0.32f)) * rear;
                 level = -1.1f * rear;
             }
             // Vorn knickt das Knie nach vorn, hinten das Sprunggelenk nach hinten
@@ -128,7 +139,7 @@ public static partial class AnimalMotion
             case StrikeKind.Paw: // halb aufrichten, eine Pranke hoch, quer herunter
                 var leg = side < 0 ? Joint.FrontLeft : Joint.FrontRight;
                 float down = Coat.Step(Hit, Hit + 0.16f, t); // die Pranke fegt weiter bis zum Boden
-                Stand(0.5f, 0.04f, 0.06f, -0.1f, -0.1f, 0.24f, (leg, new Vector2(1.75f, -0.75f) * wind + new Vector2(0.75f, -0.95f) * hit * (1 - down)), wind);
+                Stand(0.5f, 0.04f, 0.06f, -0.1f, -0.1f, 0.26f, (leg, new Vector2(1.75f, -0.75f) * wind + new Vector2(0.75f, -0.95f) * hit * (1 - down)), wind);
                 pose[leg] += new Vector3(0, 0, side * (0.55f * wind - 0.45f * hit * (1 - down)));
                 pose[Joint.Body] += new Vector3(0, side * (-0.12f * wind + 0.18f * hit), side * -0.06f * wind);
                 Turn(Joint.Neck, new(-0.38f, 0.12f * side, 0), new(-0.1f, 0.12f * side, 0));

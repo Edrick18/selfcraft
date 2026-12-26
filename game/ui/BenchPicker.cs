@@ -159,7 +159,7 @@ public partial class BenchPicker : CanvasLayer
     private Button Entry(BenchPlan plan)
     {
         var output = plan.IsRepair ? _client.Inventory.SelectedStack : new ItemStack(plan.Output, plan.Count);
-        var b = new Button { CustomMinimumSize = new Vector2(Wide, High), Name = $"plan_{plan.Id}", TooltipText = TooltipText.Wrap(ArmorUi.Tooltip(output, _client.Builds, _client.NowMinutes), 56) };
+        var b = new Button { CustomMinimumSize = new Vector2(Wide, High), Name = $"plan_{plan.Id}", TooltipText = TooltipText.Wrap(ArmorUi.Tooltip(output, _client.Builds, _client.NowMinutes), 56), TooltipAutoTranslateMode = Node.AutoTranslateModeEnum.Disabled };
         b.Pressed += () => Choose(plan.Id);
         var hole = new Panel { Position = new Vector2(12, (High - Picture) / 2f - 1), Size = new Vector2(Picture, Picture), MouseFilter = Control.MouseFilterEnum.Ignore };
         hole.AddThemeStyleboxOverride("panel", Hole);

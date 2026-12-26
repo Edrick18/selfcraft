@@ -93,10 +93,10 @@ public static class ArmorTextTests
                     && Damage(leather, DamageType.Blunt) + 0.1f < Damage(leather, DamageType.Pierce),
             $"Leder: Wucht {Damage(leather, DamageType.Blunt)} gegen Hieb {Damage(leather, DamageType.Slash)} und Stich {Damage(leather, DamageType.Pierce)}");
 
-        // jeder Satz schützt spürbar, aber nicht über der Grenze
+        // jeder Satz schützt spürbar
         foreach (var shares in new[] { chain, brig, leather })
             foreach (var type in DamageTypes.All)
-                Assert.True(shares[type] > 0.02f && shares[type] <= ArmorRules.MaxProtection, $"Schutz {shares[type]} gegen {DamageTypes.Name(type)}");
+                Assert.True(shares[type] > 0.02f && shares[type] <= 1, $"Schutz {shares[type]} gegen {DamageTypes.Name(type)}");
     }
 
     [Test]
@@ -127,7 +127,7 @@ public static class ArmorTextTests
     }
 
     [Test]
-    public static void StandTextIsCappedLikeAWornSet()
+    public static void AFullSteelSetNeverHoldsEverything()
     {
         var slots = Enumerable.Repeat(ItemStack.Empty, ArmorParts.StandSlots).ToArray();
         for (int i = 0; i < ArmorParts.BodySpots; i++)
@@ -140,7 +140,7 @@ public static class ArmorTextTests
         slots[ArmorParts.Slot(ArmorSpot.Visor, ArmorLayer.Outer)] = new ItemStack(ArmorParts.Id(ArmorSpot.Visor, ArmorForm.Visor, ArmorStuff.Steel), 1);
         var shares = ArmorText.OnStand(slots);
         foreach (var type in DamageTypes.All)
-            Assert.True(shares[type] <= ArmorRules.MaxProtection + 0.0001f, $"{DamageTypes.Name(type)} {shares[type]} über der Grenze");
+            Assert.True(shares[type] is > 0.9f and < 1, $"{DamageTypes.Name(type)}: {shares[type]}, voller Stahl mit Visier hält fast alles ab, aber nie alles");
     }
 
     [Test]
@@ -151,15 +151,15 @@ public static class ArmorTextTests
         Assert.Equal("Brustplatte aus Eisen", lines[0], "Name");
         Assert.Equal("Brust · Platte", lines[1], "Stelle und Bauart");
         string protection = lines.Single(l => l.StartsWith("Schutz"));
-        Assert.True(Regex.IsMatch(protection, @"^Schutz: Hieb \+[\d.,]+ %, Stich \+[\d.,]+ %, Wucht \+[\d.,]+ %$"), $"Zeile: „{protection}“");
-        Assert.True(!ArmorText.Tooltip(chest, null).Contains("Schutz +"), "kein altes Mittel mehr");
+        Assert.True(Regex.IsMatch(protection, @"^Schutz hier: Hieb [\d.,]+ %, Stich [\d.,]+ %, Wucht [\d.,]+ %$"), $"Zeile: „{protection}“");
+        Assert.True(lines.Contains("Abzug 1,7 · Schutzstufe 3"), "Abzug und Schutzstufe wie in Vintage Story");
         Assert.True(lines.Any(l => l.StartsWith("Haltbarkeit ")) && lines.Any(l => l.StartsWith("langsamer ")), "Haltbarkeit und Gewicht bleiben");
 
-        // zerbrochen: Zerbrochen, Schutz 0
+        // zerbrochen: Zerbrochen, und kein Schutz
         var broken = chest with { Data = ArmorParts.Info(chest.Id)!.Durability };
         var brokenLines = ArmorText.Tooltip(broken, null).Split('\n');
         Assert.True(brokenLines.Contains("Zerbrochen"), "zerbrochen");
-        Assert.True(brokenLines.Single(l => l.StartsWith("Schutz")).Contains("Hieb +0 %"), "ohne Schutz");
+        Assert.True(!brokenLines.Any(l => l.StartsWith("Schutz") || l.StartsWith("Abzug")), "ohne Schutz");
 
         // die Helmzier schützt nicht und nutzt sich nicht ab: keine Zeile
         var crest = new ItemStack(ArmorParts.Id(ArmorSpot.Crest, ArmorForm.Crest, ArmorStuff.Linen), 1);
@@ -246,14 +246,14 @@ public static class ArmorTextTests
     [Test]
     public static void LongTooltipLinesBreakAtCommas()
     {
-        string weapon = "Eisenspeer (150/150, Schaden 6, Durchdringung 18 %, Stich; geworfen: Schaden 8, Durchdringung 25 %, Stich)";
+        string weapon = "Eisenspeer (150/150, Schaden 6, Schadensstufe 5, Stich; geworfen: Schaden 8, Schadensstufe 5, Stich)";
         string wrapped = TooltipText.Wrap(weapon, 50);
         var lines = wrapped.Split('\n');
         Assert.True(lines.Length >= 2, "umgebrochen");
         Assert.True(lines.All(l => l.Length <= 50), "keine Zeile über 50: " + string.Join(" | ", lines));
         Assert.True(lines[0].EndsWith(",") || lines[0].EndsWith(";"), $"an Komma oder Strichpunkt umbrochen: „{lines[0]}“");
         Assert.Equal(Regex.Replace(weapon, @"\s+", " "), Regex.Replace(wrapped, @"\s+", " "), "kein Wort geht verloren");
-        string decimals = "Eisenhellebarde (210/300, Schaden 12,5, Durchdringung 18 %, Hieb)";
+        string decimals = "Eisenhellebarde (210/300, Schaden 12,5, Schadensstufe 5, Hieb)";
         Assert.True(TooltipText.Wrap(decimals, 40).Contains("12,5"), "eine Dezimalzahl wird nicht zerrissen");
 
         // Kurzes bleibt, eingerückte Zeilen bleiben eingerückt, Zeilen ohne Umbruchstelle bleiben ganz

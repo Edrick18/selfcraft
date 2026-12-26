@@ -19,7 +19,7 @@ public static partial class ProspectItems
         Bit(ItemIds.IronDrillBit, "iron_drill_bit", "Eisenbohrkopf"),
         Bit(ItemIds.SteelDrillBit, "steel_drill_bit", "Stahlbohrkopf"),
         new(ItemIds.DrillRod, "drill_rod", "Verlängerungsstange", Modern.IconTile(ItemIds.DrillRod)),
-        new(ItemIds.DrillCore, "drill_core", "Bohrkern", Modern.IconTile(ItemIds.DrillCore), Stack: 1),
+        new(ItemIds.DrillCore, "drill_core", "Bohrkern", Modern.IconTile(ItemIds.DrillCore)),
     ];
 
     /// <summary>Ein Bohrkopf nutzt sich ab wie ein Werkzeug, taugt in der Hand aber zu nichts.</summary>

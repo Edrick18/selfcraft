@@ -82,16 +82,15 @@ public static partial class Models
 
     // ---------------- Feuerholzstapel ----------------
 
-    /// <summary>Lagen zu je vier Scheiten (2 Pixel hoch) längs X, das Stirnholz zeigt nach Osten und Westen.</summary>
+    /// <summary>Lagen zu je vier Scheiten (4 Pixel hoch) längs X, das Stirnholz zeigt nach Osten und Westen. Jede Stufe bringt zwei, ein Scheit steht für zwei Stück.</summary>
     private static ModelBox[] PileLayers(int stages)
     {
         var list = new List<ModelBox>();
-        for (int l = 0; l < stages; l++)
-        for (int i = 0; i < 4; i++)
+        for (int n = 0; n < stages * 2; n++)
         {
-            float z0 = i * 4 + 0.15f, y0 = l * 2;
-            float shift = (l * 3 + i) % 3 * 0.25f;
-            list.Add(new ModelBox(0.1f + shift, y0, z0, 15.6f + shift * 0.5f, y0 + 2, z0 + 3.7f, BlockRegistry.TileLogSide, BlockRegistry.TileFirewoodTop));
+            int l = n / 4, i = n % 4;
+            float z0 = i * 4 + 0.1f, y0 = l * 4, shift = (l * 3 + i) % 3 * 0.25f, low = l == 3 ? 0 : i % 3 * 0.1f; // keins liegt genau wie das andere
+            list.Add(new ModelBox(0.1f + shift, y0, z0, 15.6f + shift * 0.5f, y0 + 4 - low, z0 + 3.8f, BlockRegistry.TileLogSide, BlockRegistry.TileFirewoodTop, Du: n * 5 % 16 / 32f));
         }
         return [.. list];
     }
@@ -123,6 +122,7 @@ public static partial class Models
         }
         if (Cells.IsCrafter(block)) return list; // Portal und Werkstücke zeichnet das Spiel (CrafterRenderer)
         if (Rolling.IsMill(block)) return list; // das glühende Stück ebenso (RollingRenderer)
+        if (PowerNet.IsHammer(block)) return list; // seine Vorlage steht nur im Infofeld
         if (MachineTools.Is(block)) return list; // Werkstück und Ablage ebenso (MachineToolRenderer)
         if (Stainless.IsFreezer(block)) return list; // die Ware sieht man nur bei offenem Deckel (StainlessRenderer)
         if (Stainless.IsTank(block))
@@ -151,6 +151,18 @@ public static partial class Models
             StoveContents(list, block, items); // Models.Stoves.cs
             return list;
         }
+        if (block is BlockIds.Henbox or BlockIds.Trough or BlockIds.Bloomery or BlockIds.BloomeryLit) // Models.HandFed.cs
+        {
+            if (block == BlockIds.Henbox) NestContents(list, items);
+            else if (block == BlockIds.Trough) TroughContents(list, items);
+            else BloomeryContents(list, items);
+            return list;
+        }
+        if (ShroomFarm.HostOf(block) is { } host)
+        {
+            ShroomFarmContents(list, host, block, items); // Models.ShroomFarm.cs
+            return list;
+        }
         if (ContainerRules.KindOf(block) == ContainerKind.StampMill)
         {
             StampContents(list, block, items); // Models.Draft.Works.cs
@@ -164,6 +176,7 @@ public static partial class Models
         if (ContainerRules.KindOf(block) == ContainerKind.Oven)
         {
             OvenContents(list, block, items);
+            OvenWood(list, block, items); // Models.HandFed.cs
             return list;
         }
         if (ContainerRules.KindOf(block) == ContainerKind.FruitPress)
@@ -202,6 +215,11 @@ public static partial class Models
             DryRackContents(list, block, items); // Models.Larder.Drying.cs
             return list;
         }
+        if (ContainerRules.KindOf(block) == ContainerKind.CastingMold)
+        {
+            if (items.Count > 0 && Metals.MoldOf(items[0].Id) is not null) Place(list, MoldContents(items), 8, 0, 8, 1); // Models.Clayware.cs
+            return list;
+        }
         if (ContainerRules.KindOf(block) == ContainerKind.Forge)
         {
             if (items.Count > 0) ForgeContents(list, items[0]); // Models.Quench.cs
@@ -211,7 +229,7 @@ public static partial class Models
         {
             if (items.Count == 0 || items[0].IsEmpty) return list;
             var it = items[0];
-            if (Cooking.IsFireVessel(it.Id)) Place(list, Piece(it.Id), 8, 8, 8, 1.15f);
+            if (Cooking.IsFireVessel(it.Id)) OnCampfire(list, block, it.Id); // Models.Clayware.cs
             else if (Hardening.HoldsHeat(it.Id)) Place(list, LyingTool(it.Id, Hardening.Look(it)), 8, 8.6f, 8, 0.64f); // zum Anlassen quer über dem Feuer
             else Place(list, [Sprite(it.Id, 8)], 8, 5, 8, 1); // am Spieß über dem Feuer
             return list;
@@ -221,16 +239,24 @@ public static partial class Models
         {
             var it = items[i];
             if (it.IsEmpty || GroundPiles.LiesDown(it.Id) && (floor == 0 || FireRules.KilnBatch(it.Id) == 0 && FireRules.GroundLayout(it.Id).Spots == 0)) continue;
-            if (FireRules.GroundLayout(it.Id).Spots == 1 || FireRules.KilnBatch(it.Id) > 0)
+            if (StandsAlone(it.Id) || FireRules.KilnBatch(it.Id) > 0)
             {
                 Place(list, Large(it), 8, floor, 8, 1);
                 continue;
             }
             float cx = i % 2 == 0 ? 4 : 12, cz = i < 2 ? 4 : 12;
-            Place(list, Piece(it.Id), cx, floor, cz, 1);
+            if (FireRules.GroundLayout(it.Id).Spots == 2) // zwei Barrenformen längs nebeneinander
+            {
+                Place(list, Piece(it.Id).Select(QuarterTurn), cx, floor, 8, 1);
+                continue;
+            }
+            Place(list, it.Id is ItemIds.SpawnCrock or ItemIds.SpawnCrockGrown ? SpawnCrockPiece(it) : Piece(it.Id), cx, floor, cz, 1); // Brut: Models.ShroomFarm.cs
         }
         return list;
     }
+
+    /// <summary>Ein ungedrehter Quader um die Mitte, eine Vierteldrehung weiter: Was längs X lag, liegt längs Z.</summary>
+    private static ModelBox QuarterTurn(ModelBox b) => b with { X0 = -b.Z1, X1 = -b.Z0, Z0 = b.X0, Z1 = b.X1, Hide = b.Hide & 3 | (b.Hide & 4) << 3 | (b.Hide & 8) << 1 | (b.Hide & 16) >> 2 | (b.Hide & 32) >> 2 };
 
     /// <summary>Quader eines Stücks (um die Mitte, Boden y = 0) verschieben und vergrößern.</summary>
     private static void Place(List<ModelBox> into, IEnumerable<ModelBox> parts, float x, float y, float z, float scale)
@@ -244,57 +270,17 @@ public static partial class Models
             });
     }
 
-    /// <summary>Ein Stück für ein Viertel (höchstens 7 Pixel breit).</summary>
-    private static IEnumerable<ModelBox> Piece(ushort id)
-    {
-        if (PotPiece(id) is { } pot) return pot; // Models.Decor.cs
-        bool raw = id is ItemIds.RawCup or ItemIds.RawCookingPot or ItemIds.RawCrucible or ItemIds.RawBowl or ItemIds.RawWashPan or ItemIds.RawOilLamp || Metals.IsRawMold(id);
-        int clay = raw ? BlockRegistry.TileClay : BlockRegistry.TileFiredClay;
-        if (id is ItemIds.CookingPot or ItemIds.RawCookingPot || Cooking.IsPotMeal(id))
-            return Vessel(3.2f, 5, 6.3f, clay, Cooking.IsPotMeal(id) ? id == ItemIds.HerbTeaPot ? HealingHerbs.TeaTopTile : MealTop(id) : -1);
-        if (id is ItemIds.Crucible or ItemIds.RawCrucible or ItemIds.CrucibleMolten)
-            return Vessel(2.4f, 4, 5, clay, id == ItemIds.CrucibleMolten ? BlockRegistry.TileMoltenTop : -1);
-        if (id is ItemIds.Bowl or ItemIds.RawBowl || Cooking.IsBowlMeal(id))
-            return Dish(3.4f, 2.6f, clay, Cooking.IsBowlMeal(id) ? MealTop(id) : -1);
-        if (id is ItemIds.Crock or ItemIds.RawCrock || Cooking.IsCrockMeal(id)) return CrockPiece(id); // Models.Meals.cs
-        if (id is ItemIds.Cup or ItemIds.RawCup) return Vessel(1.8f, 3.2f, 4, clay, -1);
-        if (Drinks.ByCup(id) is { } drink) return Vessel(1.8f, 3.2f, 4, BlockRegistry.TileFiredClay, JuiceTop(drink));
-        if (HealingTinctures.TopTileOfCup(id) is var tincture and >= 0) return Vessel(1.8f, 3.2f, 4, BlockRegistry.TileFiredClay, tincture); // Heilmittel: Kräutertinktur, Heiltrank
-        if (id == ItemIds.HerbTea) return Vessel(1.8f, 3.2f, 4, BlockRegistry.TileFiredClay, HealingHerbs.TeaTopTile); // ein Becher Heilkräutertee wie jeder Becher: Ton mit Teespiegel (kein Papier-Bild)
-        if (id == ItemIds.RawWashPan) return Dish(3.5f, 1.6f, clay, -1);
-        if (id is ItemIds.RawOilLamp or ItemIds.OilLampEmpty) return Dish(2.4f, 1.8f, clay, -1); // Vintage-Treue 7, Teil 4
-        if (Panning.IsPan(id)) return Dish(3.5f, 1.6f, BlockRegistry.TilePlanks, -1); // Vintage-Treue 7, Teil 2: Holzpfanne
-        if (Metals.IsRawMold(id) || Metals.MoldOf(id) is not null) return Tray(2.6f, 3.4f, 2.2f, clay);
-        return [Sprite(id, 6)];
-    }
+    /// <summary>Ein Stück für ein Viertel (höchstens 8 Pixel breit).</summary>
+    private static IEnumerable<ModelBox> Piece(ushort id) =>
+        Clayware(id) ?? (id == ItemIds.RawWashPan || Panning.IsPan(id) ? Dish(3.5f, 1.6f, id == ItemIds.RawWashPan ? BlockRegistry.TileClay : BlockRegistry.TilePlanks, -1) : [Sprite(id, 6)]);
 
-    /// <summary>Ein großes Stück allein auf dem Platz: Vorratsgefäß, Ziegelstapel, Gussform.</summary>
+    /// <summary>Ein großes Stück allein auf dem Platz: Vorratsgefäß, Blumenschale, Ziegelstapel, Gussform.</summary>
     private static IEnumerable<ModelBox> Large(ItemStack it)
     {
-        if (it.Id == ItemIds.RawVessel)
-            return
-            [
-                new(-4, 0, -4, 4, 10, 4, BlockRegistry.TileClay),
-                new(-2.5f, 10, -2.5f, 2.5f, 12, 2.5f, BlockRegistry.TileClay),
-                new(-3.2f, 12, -3.2f, 3.2f, 13, 3.2f, BlockRegistry.TileClay),
-            ];
         if (it.Id is ItemIds.RawBrick or ItemIds.Brick) return Bricks(it.Count, it.Id == ItemIds.RawBrick ? BlockRegistry.TileClay : BlockRegistry.TileFiredClay);
         if (it.Id is ItemIds.RawFireBrick or ItemIds.FireBrick) return Bricks(it.Count, it.Id == ItemIds.RawFireBrick ? BlockRegistry.TileFireClayFace : BlockRegistry.TileFireBrickFace);
         if (it.Id is ItemIds.RawRoofTile or ItemIds.RoofTile) return RoofTileStack(it.Count, it.Id == ItemIds.RawRoofTile ? BlockRegistry.TileClay : Modern.Tile(ModernGroup.Roofing, 27));
-        bool raw = Metals.IsRawMold(it.Id);
-        return Tray(6, 6, 2.6f, raw ? BlockRegistry.TileClay : BlockRegistry.TileFiredClay);
-    }
-
-    /// <summary>Gefäß mit Bauch und Rand: halbe Breite <paramref name="r"/>, Bauch bis <paramref name="body"/>, Rand bis <paramref name="rim"/>.</summary>
-    private static IEnumerable<ModelBox> Vessel(float r, float body, float rim, int tile, int fill)
-    {
-        float w = 0.7f, rr = r - 0.4f;
-        yield return new ModelBox(-r, 0, -r, r, body, r, tile);
-        yield return new ModelBox(-rr, body, -rr, rr, rim, -rr + w, tile);
-        yield return new ModelBox(-rr, body, rr - w, rr, rim, rr, tile);
-        yield return new ModelBox(-rr, body, -rr + w, -rr + w, rim, rr - w, tile);
-        yield return new ModelBox(rr - w, body, -rr + w, rr, rim, rr - w, tile);
-        if (fill >= 0) yield return new ModelBox(-rr + w, body, -rr + w, rr - w, rim - 0.8f, rr - w, fill);
+        return Piece(it.Id);
     }
 
     /// <summary>Flache Schale: schmaler Fuß, Boden, niedrige Wand.</summary>
@@ -310,27 +296,16 @@ public static partial class Models
         if (fill >= 0) yield return new ModelBox(-r + w, 1.2f, -r + w, r - w, h - 0.4f, r - w, fill);
     }
 
-    /// <summary>Gussform: flache Platte mit erhöhtem Rand um die Form.</summary>
-    private static IEnumerable<ModelBox> Tray(float rx, float rz, float h, int tile)
-    {
-        float w = 1, b = h * 0.55f;
-        yield return new ModelBox(-rx, 0, -rz, rx, b, rz, tile);
-        yield return new ModelBox(-rx, b, -rz, rx, h, -rz + w, tile);
-        yield return new ModelBox(-rx, b, rz - w, rx, h, rz, tile);
-        yield return new ModelBox(-rx, b, -rz + w, -rx + w, h, rz - w, tile);
-        yield return new ModelBox(rx - w, b, -rz + w, rx, h, rz - w, tile);
-    }
-
-    /// <summary>Ziegel in Lagen zu vier, jede Lage quer zur vorigen (wie Ziegel zum Trocknen gestapelt).</summary>
+    /// <summary>Ziegel in Lagen zu sechs, jede Lage quer zur vorigen (wie Ziegel zum Trocknen gestapelt), jeder 6 × 4 × 2 Pixel wie geformt.</summary>
     private static IEnumerable<ModelBox> Bricks(int count, int tile)
     {
         for (int i = 0; i < count; i++)
         {
-            int layer = i / 4, k = i % 4;
-            float a = -6 + k * 3 + 0.15f, b = a + 2.7f, y0 = layer * 2.2f;
+            int layer = i / 6, k = i % 6;
+            float a = k % 2 == 0 ? -6.2f : 0.2f, b = -6.2f + k / 2 * 4.2f, y0 = layer * 2;
             yield return layer % 2 == 0
-                ? new ModelBox(-3.5f, y0, a, 3.5f, y0 + 2.2f, b, tile)
-                : new ModelBox(a, y0, -3.5f, b, y0 + 2.2f, 3.5f, tile);
+                ? new ModelBox(a, y0, b, a + 6, y0 + 2, b + 4, tile)
+                : new ModelBox(b, y0, a, b + 4, y0 + 2, a + 6, tile);
         }
     }
 

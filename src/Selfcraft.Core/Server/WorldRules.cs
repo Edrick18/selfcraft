@@ -1,4 +1,5 @@
 using System.Globalization;
+using Selfcraft.Core.Language;
 
 namespace Selfcraft.Core.Server;
 
@@ -74,6 +75,9 @@ public sealed record WorldRule(string Key, RuleGroup Group, string Name, string 
         if (double.TryParse(wish, NumberStyles.Float, CultureInfo.InvariantCulture, out double number))
             return Array.Find(Choices, c => Plain(c.Text).Split(' ')[0] == wish) ?? Array.Find(Choices, c => System.Math.Abs(c.Value - number) < 1e-6);
         var begins = Array.FindAll(Choices, c => Plain(c.Text).StartsWith(wish, StringComparison.Ordinal));
+        if (begins.Length == 1) return begins[0];
+        if (Array.Find(Choices, c => Plain(Phrasebook.English.Say(c.Text)) == wish) is { } english) return english;
+        begins = Array.FindAll(Choices, c => Plain(Phrasebook.English.Say(c.Text)).StartsWith(wish, StringComparison.Ordinal));
         return begins.Length == 1 ? begins[0] : null;
     }
 
@@ -204,5 +208,7 @@ public static class WorldRules
     /// <summary>Regel „Lauftempo“ als Faktor: 1 = das gewöhnliche Tempo (<see cref="Physics.PlayerBody.Pace"/>).</summary>
     public static double WalkPace(WorldSettings s) => s.MoveSpeed / (double)Defaults.MoveSpeed;
 
-    public static WorldRule? Find(string key) => All.FirstOrDefault(r => r.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+    /// <summary>Die Regel zu ihrem Kennwort, deutsch oder englisch: Der Server weiß nicht, in welcher Sprache jemand tippt.</summary>
+    public static WorldRule? Find(string key) => All.FirstOrDefault(r => r.Key.Equals(key, StringComparison.OrdinalIgnoreCase))
+        ?? All.FirstOrDefault(r => Phrasebook.English.Say(r.Key).Equals(key, StringComparison.OrdinalIgnoreCase));
 }

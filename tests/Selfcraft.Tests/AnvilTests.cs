@@ -504,7 +504,7 @@ public static class AnvilTests
             Assert.Eventually(() => a.Smith is not null, Pump, "Vorlagenwahl");
             a.SmithAction(SmithActionKind.Select, anvil, recipe: pick.Id);
             Assert.Eventually(() => a.PieceOn(anvil)?.Recipe == pick.Id, Pump, "Spitzhacke gewählt");
-            Assert.True(!server.FurnaceInfoForTest(hammer)!.Contains("Gebrachte Barren"), "eine Spitzhacke merkt sich der Amboss nicht");
+            Assert.True(!a.Displays.ContainsKey(hammer), "eine Spitzhacke merkt sich der Amboss nicht");
             var before = a.PieceOn(anvil)!.Voxels.ToArray();
             System.Threading.Thread.Sleep(1500);
             Pump();
@@ -525,7 +525,7 @@ public static class AnvilTests
             Assert.Eventually(() => a.Smith is not null, Pump, "Vorlagenwahl");
             a.SmithAction(SmithActionKind.Select, anvil, recipe: plate.Id);
             Assert.Eventually(() => a.PieceOn(anvil)?.Recipe == plate.Id, Pump, "Blech gewählt");
-            Assert.True(server.FurnaceInfoForTest(hammer)!.Contains("Gebrachte Barren werden: " + plate.Name), "Blech merkt er sich für gebrachte Barren");
+            Assert.Eventually(() => a.Displays.TryGetValue(hammer, out var wish) && wish is [var memo] && memo.Id == plate.Output.Id, Pump, "Blech merkt er sich für gebrachte Barren, das Infofeld nennt es");
             System.Threading.Thread.Sleep(800);
             Pump();
             Assert.True(a.PieceOn(anvil)!.Volume == Forging.VoxelsPerIngot, "mit einem Barren wartet es");

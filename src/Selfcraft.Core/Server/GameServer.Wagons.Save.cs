@@ -69,9 +69,7 @@ public sealed partial class GameServer
             var e = _entities.SpawnWagon(def, new Vec3d(a.X, a.Y, a.Z), a.Yaw);
             var ride = e.Wagon!;
             e.Loot = new BlockContainer(default, LootKind(def));
-            for (int i = 0; i < (a.Loot?.Count ?? 0) && i < e.Loot.Slots.Length; i++)
-                if (a.Loot![i].Id != 0 && a.Loot[i].Count > 0 && ItemRegistry.Known(a.Loot[i].Id))
-                    e.Loot.Slots[i] = new ItemStack(Stoves.UpgradeItem(a.Loot[i].Id), a.Loot[i].Count, a.Loot[i].Data, a.Loot[i].Extra);
+            LoadHold(e.Loot, a.Loot);
             WeighWagon(e);
             (ride.Lit, ride.BurnLeft, ride.BurnTotal, ride.Embers) = (w.Lit, w.BurnLeft, w.BurnTotal, w.Embers);
             (ride.Pressure, ride.Water) = (System.Math.Clamp(w.Pressure, 0, 1), System.Math.Clamp(w.Water, 0, Wagons.TankLitres));

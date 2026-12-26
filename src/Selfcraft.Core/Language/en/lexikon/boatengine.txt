@@ -1,0 +1,49 @@
+# {0} System.Math.Round(BoatEngine.Range(def) / 100) * 100:0
+rund {0} Blöcke weit
+	about {0} blocks
+Dampfboot heizen
+	Firing up the steamboat
+Mit Brennstoff in der Hand rechts auf das Boot klicken: Ein Stück kommt in die Feuerung. Das geht vom Ufer und von jedem Platz aus. Einer kann also heizen, während ein anderer steuert.
+	Right-click the boat with fuel in hand: one piece goes into the firebox. This works from the shore and from any seat, so one person can stoke while another steers.
+# {0} FireRules.IgniteSecondsFire:0
+Dann eine Fackel oder den Feuerbohrer nehmen und die rechte Maustaste {0} Sekunden halten.
+	Then take a torch or the fire drill and hold the right mouse button for {0} seconds.
+# {0} BoatEngine.RaiseSeconds:0
+Der Dampfdruck braucht etwa {0} Sekunden, bis er voll ist. Je höher er steht, desto schneller fährst du. Den Druckmesser hast du am Steuer vor dir.
+	Steam pressure takes about {0} seconds to build up fully. The higher it is, the faster you go. The pressure gauge is right in front of you at the helm.
+# {0} Minutes(BoatEngine.FireboxSeconds), {1} Reach(steamer)
+Voll geheizt fährst du etwa {0} Minuten, {1}. Liegt das Boot still, brennt nur wenig. Was noch da ist, siehst du in den Kästen neben dem Kessel.
+	Fully stoked, the boat runs for about {0} minutes and covers {1}. While it lies still, it burns very little. The boxes next to the boiler show how much is left.
+# {0} BoatEngine.EmberSeconds:0
+Ist der Brennstoff aus, glimmt die Glut noch etwa {0} Sekunden. Legst du bis dahin nach, brauchst du kein neues Feuer.
+	When the fuel runs out, the embers keep glowing for about {0} seconds. Add more before then and you will not need to light a new fire.
+Sekunden bei voller Fahrt
+	Seconds at full speed
+passen hinein
+	Fits inside
+Mit Strom fahren
+	Running on electric power
+# {0} electric.Name, {1} foil.Name
+{0} und {1} fahren mit Akkus. Frisch gebaut sind sie leer.
+	The {0} and the {1} run on batteries. When newly built, they are empty.
+# {0} BlockRegistry.Get(BlockIds.ShorePost).Name, {1} ShorePower.Reach:0
+Stell eine {0} auf den Steg oder ans Ufer und schließ sie an dein Stromnetz an. Leg das Boot höchstens {1} Blöcke daneben still hin, dann hängt es am Kabel und lädt.
+	Place {0:a} on the jetty or on the shore and connect it to your power grid. Let the boat lie still no more than {1} blocks away. The cable then connects by itself and the boat charges.
+# {0} ShorePower.Watts:0, {1} electric.Name, {2} Minutes(ShorePower.ChargeSeconds(electric)), {3} foil.Name, {4} Minutes(ShorePower.ChargeSeconds(foil))
+Sie lädt mit {0} Watt. Das {1} ist nach {2} Minuten voll, das {3} nach {4}. Gibt dein Netz weniger her, dauert es länger.
+	It charges at {0} watts. The {1} is full after {2} minutes, the {3} after {4}. If your grid supplies less, it takes longer.
+Leuchtet die Säule orange, lädt sie. Grün heißt voll. Fährst du los, löst sich das Kabel.
+	If the post glows orange, it is charging. Green means full. When you set off, the cable comes loose.
+# {0} electric.Name, {1} Reach(electric), {2} foil.Name, {3} Reach(foil)
+Voll geladen kommt das {0} {1}, das {2} {3}. Am Steuer leuchten vier Felder, je eines für ein Viertel der Ladung.
+	Fully charged, the {0} covers {1}, the {2} {3}. Four lights glow at the helm, one for each quarter of the charge.
+# {0} foil.Name
+Das {0} braucht am meisten Strom, bis es sich aus dem Wasser gehoben hat. Danach braucht es deutlich weniger. Im Stand braucht keines der beiden Strom.
+	The {0} needs the most power until it has lifted itself out of the water. After that it needs much less. While standing still, neither boat uses any power.
+Ohne Brennstoff und Strom
+	Without fuel or power
+Mit W und S schiebst du jedes dieser drei Boote langsam mit einer Stange voran. So kommst du immer ans Ufer.
+	With W and S you slowly push any of these three boats along with a pole. That way you can always reach the shore.
+# {0} steamer.Name, {1} electric.Name, {2} foil.Name
+L schaltet den Scheinwerfer an und aus, auch vom Fahrgastplatz. Er leuchtet Wasser und Ufer vor dem Bug aus. Einen haben {0}, {1} und {2}. Mit Akku brennt er nur, solange Ladung da ist.
+	L turns the headlight on and off, even from the passenger seat. It lights up the water and the shore ahead of the bow. The {0}, the {1} and the {2} have one. On battery power it only shines while there is charge left.

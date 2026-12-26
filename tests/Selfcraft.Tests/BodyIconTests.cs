@@ -67,12 +67,14 @@ public static class BodyIconTests
         Assert.Equal("", string.Join("; ", same.Select(g => string.Join(" = ", g.Select(d => d.Name)))), "gleiche Bilder");
     }
 
-    /// <summary>Alle Gegenstände außer Werkzeug, der Moderne (schon schräg gemalt) und Kettenringen sind Körper, und jeder zeigt sich selbst.</summary>
+    /// <summary>Alle Gegenstände außer Werkzeug und der Moderne (schon schräg gemalt) sind Körper, und jeder zeigt sich selbst. Was man formt, schlägt oder schmiedet, zeigt das Bild so, wie man es gemacht hat.</summary>
     [Test]
     public static void ItemsAreBodiesToo()
     {
         var flat = ItemCatalog.Listed.Where(d => !BlockRegistry.Exists(d.Id) && !BodyIcons.Is(d.Id) && Models.Tool(d.Id) is null && Modern.GroupOf(d.Id) is null).Select(d => d.Name).ToList();
-        Assert.True(flat.Count == ArmorParts.Metals_.Length && flat.All(n => n.StartsWith("Kettenringe")), $"noch flach: {string.Join(", ", flat)}");
+        Assert.True(flat.Count == 0, $"noch flach: {string.Join(", ", flat)}");
+        var made = Workpieces.All.Select(r => r.Output.Id).Concat(Forging.All.Select(r => r.Output.Id)).SelectMany(id => new[] { id, FireRules.Fired(id) }).Where(id => id != 0 && Models.Tool(id) is null && !BodyIcons.Is(id));
+        Assert.Equal("", string.Join(", ", made.Distinct().Select(id => ItemRegistry.Get(id).Name)), "Werkstücke mit gemaltem Bild");
         foreach (var item in Bodies().Where(d => !BlockRegistry.Exists(d.Id))) Assert.Equal(item.Id, BodyIcons.Subject(item.Id), item.Name);
     }
 
@@ -132,7 +134,7 @@ public static class BodyIconTests
         }
         Assert.Equal(BlockIds.WoodDoor, BodyIcons.Subject(BlockRegistry.All.First(b => b is not null && b.Id != BlockIds.WoodDoor && Doors.IsDoor(b.Id) && Doors.Base(b.Id) == BlockIds.WoodDoor).Id), "offene Tür");
         Assert.Equal(BlockIds.SlagBrick, BodyIcons.Subject(BlockIds.SlagBrick), "Schlackenstein");
-        foreach (ushort flat in (ushort[])[BlockIds.TorchBurnedOut, BlockIds.GrapeVine, BlockIds.TallGrassCut, ItemIds.StickRod, ItemIds.ChainRings0]) Assert.Equal((ushort)0, BodyIcons.Subject(flat), ItemRegistry.Get(flat).Name);
+        foreach (ushort flat in (ushort[])[BlockIds.TorchBurnedOut, BlockIds.GrapeVine, BlockIds.TallGrassCut, ItemIds.StickRod]) Assert.Equal((ushort)0, BodyIcons.Subject(flat), ItemRegistry.Get(flat).Name);
         foreach (var b in BlockRegistry.All)
             if (b is not null && BodyIcons.Subject(b.Id) is not 0 and var s) Assert.Equal(s, BodyIcons.Subject(s), b.Name); // das Bild gehört dem, der es zeigt
     }

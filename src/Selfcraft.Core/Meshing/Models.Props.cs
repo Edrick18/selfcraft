@@ -11,9 +11,6 @@ public static partial class Models
     /// <summary>Höhe des Glutbetts der Esse (Pixel); dort liegen Glut und Werkstück.</summary>
     public const float ForgeBed = 10;
 
-    /// <summary>Höhe, auf der der Docht der Öllampe endet (Pixel); dort sitzt die Flamme.</summary>
-    public const float LampWick = 3.5f;
-
     private static IReadOnlyList<ModelBox>? PropBlock(ushort id)
     {
         var def = BlockRegistry.Get(id);
@@ -30,14 +27,7 @@ public static partial class Models
             case BlockIds.Smelter or BlockIds.SmelterLit:
                 return Smelter(id == BlockIds.SmelterLit);
             case BlockIds.OilLamp:
-                // Tonschale mit Griff und Docht; die Flamme sitzt auf dem Docht (Flames)
-                return
-                [
-                    new(5.5f, 0, 5.5f, 10.5f, 1, 10.5f, side),
-                    new(5, 1, 5, 11, 2.5f, 11, side), // oben der Talg im Rand der Schale
-                    new(10.5f, 1, 7.2f, 12.5f, 2.2f, 8.8f, side),                    // Griff
-                    new(7.6f, 2.5f, 7.6f, 8.4f, LampWick, 8.4f, BlockRegistry.TileCharred),
-                ];
+                return WareInBlock(id); // Models.Clayware.cs; die Flamme sitzt auf dem Docht (Flames)
             case BlockIds.Lever or BlockIds.LeverOn:
             {
                 // Hebel: Steinsockel, Holzstange schräg nach Norden (aus) oder Süden (an), Knauf

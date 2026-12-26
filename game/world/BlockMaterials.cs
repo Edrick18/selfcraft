@@ -1087,9 +1087,18 @@ public static partial class BlockMaterials
         return MetalIcons[(itemId, look)] = icon;
     }
 
-    private static ImageTexture BodyTexture(byte[] rgba)
+    private static readonly System.Collections.Generic.Dictionary<(Selfcraft.Core.Items.WorkMode, Selfcraft.Core.Items.WorkKind), Texture2D> ModeIcons = new();
+
+    /// <summary>Bild eines Modus im Menü am Werkstück (<see cref="ModePictures"/>).</summary>
+    public static Texture2D Icon(Selfcraft.Core.Items.WorkMode mode, Selfcraft.Core.Items.WorkKind kind)
     {
-        var img = Image.CreateFromData(BodyIcons.Size, BodyIcons.Size, false, Image.Format.Rgba8, rgba);
+        if (!ModeIcons.TryGetValue((mode, kind), out var icon)) ModeIcons[(mode, kind)] = icon = BodyTexture(ModePictures.Image(mode, kind), ModePictures.Size);
+        return icon;
+    }
+
+    private static ImageTexture BodyTexture(byte[] rgba, int size = BodyIcons.Size)
+    {
+        var img = Image.CreateFromData(size, size, false, Image.Format.Rgba8, rgba);
         img.FixAlphaEdges(); // sonst bekäme der Rand beim Verkleinern einen dunklen Saum
         img.GenerateMipmaps();
         return ImageTexture.CreateFromImage(img);

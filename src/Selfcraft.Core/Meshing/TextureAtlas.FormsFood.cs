@@ -24,15 +24,15 @@ public static class FoodParts
         Flour = 49, Sackcloth = 50, Dough = 51,
         // Brot und Belag
         CrustSide = 52, CrustFlat = 53, CrustLoaf = 54, CrumbBread = 55, Lettuce = 56, CheeseCut = 57, CheeseRind = 58, Ham = 59, Butter = 60,
-        // Pasteten und Kuchen
-        PieRaw = 61, PieBaked = 62, PieSide = 63, PieCut = 64, CakeRaw = 65, CakeSide = 66, CakeTop = 67, CakeCut = 68, CakeJam = 69,
+        // roher Deckel (Pasteten und Kuchen baut sonst Models.Pies.cs aus den Kacheln vom Brett)
+        PieRaw = 61,
         // Honig, Milch, Tuch
-        CombFace = 70, CombEdge = 71, Curd = 72, CheeseFresh = 73, Twine = 74, HoneyDrip = 75,
+        CombFace = 62, CombEdge = 63, Curd = 64, CheeseFresh = 65, Twine = 66, HoneyDrip = 67,
         // Nachbesserung: Geflügel als ganzer Vogel (dunkle Kanten, tiefere Haut), Erdnuss mit Kernen
-        PoultryCrisp = 76, PoultryDeep = 77, PeanutKernel = 78, PeanutInner = 79;
+        PoultryCrisp = 68, PoultryDeep = 69, PeanutKernel = 70, PeanutInner = 71;
 
     /// <summary>So viele Kacheln werden gemalt (höchstens <see cref="BlockRegistry.FormFoodTiles"/>).</summary>
-    public const int Count = 80;
+    public const int Count = 72;
 
     /// <summary>Die Kachel Nummer <paramref name="k"/> (0 bis <see cref="Count"/> − 1) im Atlas.</summary>
     public static int Tile(int k) => BlockRegistry.TileFormFood0 + k;
@@ -112,14 +112,6 @@ public static partial class TextureAtlas
         FoodParts.Ham => FdHam(x, y),
         FoodParts.Butter => FdButter(x, y),
         FoodParts.PieRaw => FdPieRaw(x, y),
-        FoodParts.PieBaked => FdPieBaked(x, y),
-        FoodParts.PieSide => FdPieSide(x, y),
-        FoodParts.PieCut => FdPieCut(x, y),
-        FoodParts.CakeRaw => FdCakeRaw(x, y),
-        FoodParts.CakeSide => FdCakeSide(x, y),
-        FoodParts.CakeTop => FdCakeTop(x, y),
-        FoodParts.CakeCut => FdCakeCut(x, y),
-        FoodParts.CakeJam => FdCakeJam(x, y),
         FoodParts.CombFace => FdCombFace(x, y),
         FoodParts.CombEdge => FdCombEdge(x, y),
         FoodParts.Curd => FdCurd(x, y),

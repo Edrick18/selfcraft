@@ -1,0 +1,162 @@
+auf den Amboss
+	on the anvil
+fertig
+	done
+Segelsätze
+	Sail sets
+Verbraucher
+	Machine
+braucht Kraft
+	Needs shaft power
+Räder, Achsen und Getriebe
+	Wheels, axles and gears
+Wasserräder, Windräder, Göpel und Dampfmaschinen erzeugen Kraft. Achsen und Getriebe tragen sie zu den Maschinen. Alles, was sich mit passenden Anschlüssen berührt, bildet ein Netz. Ein Fenster zeigt, wie viel Kraft erzeugt und gebraucht wird.
+	Water wheels, wind rotors, horse mills and steam engines produce shaft power. Axles and gears carry it to the machines. Everything that touches with matching connections forms a network. A window shows how much shaft power is produced and needed.
+Ein Rad steht so, dass man beim Setzen an seiner Achse entlang auf das Rad schaut.
+	A wheel stands so that you look straight along its axle when you place it.
+Alle Felder, die es überstreicht, müssen frei sein (Luft, Wasser oder Gras).
+	All blocks it sweeps through must be free (air, water or grass).
+Wasserrad
+	Water wheel
+# {0} Rotors.WaterPowerPerCell, {1} Rotors.SmallWaterMax
+Das kleine Rad ist 3 × 3 groß. Jedes Schaufelfeld in fließendem Wasser gibt {0} Kraft, höchstens {1}.
+	The small wheel is 3 × 3. Each paddle block in flowing water gives {0} shaft power, up to {1}.
+Stehendes Wasser (Quellen, Seen, Meer) treibt nichts an. Ein Fluss schon: ruhig zieht er mit halber Kraft, in einem schnellen Bach mit voller. Wasser fließt auf festem Boden bis zu 7 Blöcke weit und fällt Stufen hinunter.
+	Still water (springs, lakes, the sea) drives nothing. A river does: with half strength where it is calm, with full strength in a fast stream. Water flows up to 7 blocks across solid ground and falls down steps.
+# {0} string.Join(", ", Enumerable.Range(0, Rotors.LargeWheelStage…
+Großes Rad: Rechtsklick mit Brettern auf das kleine Rad baut es in drei Stufen aus: {0}.
+	Large wheel: right-click the small wheel with planks to expand it in three stages: {0}.
+# {0} Rotors.StageNames[i], {1} Rotors.StagePlanks[i]
+{0} {1} Bretter
+	{0} ({1} planks)
+# {0} Rotors.WaterPowerPerCell, {1} Rotors.LargeWaterMax
+Fertig ist es 5 × 5 groß. Wieder gibt jedes Schaufelfeld in fließendem Wasser {0} Kraft, höchstens {1}. Unfertig gibt es gar keine.
+	Finished, it is 5 × 5. Again each paddle block in flowing water gives {0} shaft power, up to {1}. Unfinished, it gives none at all.
+Abbauen gibt beim großen Rad etwa 80 % der Bretter zurück.
+	Breaking the large wheel gives back about 80% of the planks.
+Windrad
+	Wind rotor
+# {0} Rotors.SailsPerSet
+Rechtsklick mit Segeln setzt einen Segelsatz an; dafür müssen {0} Segel im Inventar liegen. An den kleinen Windrotor passen Segel, an den großen nur große Segel.
+	Right-click with sails to attach a sail set; you need {0} sails in your inventory for that. The small wind rotor takes sails, the large one only large sails.
+# {0} Rotors.SmallSailSets, {1} Rotors.LargeSailSets
+Der kleine Windrotor fasst {0} Sätze (dann 5 × 5), der große {1} Sätze (dann 9 × 9).
+	The small wind rotor holds {0} sets (it is then 5 × 5), the large one {1} sets (then 9 × 9).
+Über der Nabe muss freier Himmel sein: nichts Festes darüber.
+	There must be open sky above the hub: nothing solid over it.
+Stoßen die Segel an einen Block, reißen alle ab und fallen zu Boden. Beim Abbauen bekommt man die Segel zurück.
+	If the sails hit a block, they all tear off and fall to the ground. When you break the rotor, you get the sails back.
+Hoch oben weht mehr Wind: ab 10 Blöcken über dem Meer je Block etwa 1 % mehr, unter dem Meeresspiegel deutlich weniger.
+	There is more wind higher up: from 10 blocks above the sea, about 1% more per block; below sea level, much less.
+Steht ein zweiter Rotor mit Segeln zu nah (etwa das Anderthalbfache der Segellänge), halbiert sich die Kraft.
+	If a second rotor with sails stands too close (within about one and a half times the sail length), the shaft power is halved.
+# {0} Draft.Strength(Entities.EntityKind.Cattle, Entities.Livestoc…
+Wo weder Bach noch Wind ist, dreht ein Tier die Welle: Es läuft im Kreis und gibt bis zu {0} Kraft, solange es Futter bekommt.
+	Where there is neither stream nor wind, an animal turns the shaft: it walks in a circle and gives up to {0} shaft power as long as it is fed.
+Achsen und Getriebe
+	Axles and gears
+Achse: leitet nur über ihre beiden Enden. Sie liegt in Blickrichtung; schaut man steil nach oben oder unten, steht sie senkrecht.
+	Axle: passes power on only through its two ends. It lies in the direction you are looking; if you look steeply up or down, it stands upright.
+Winkelgetriebe: für Ecken (zwei Anschlüsse im rechten Winkel). Es richtet sich nach den Teilen daneben aus, auch wenn später etwas dazukommt.
+	Angled gear: for corners (two connections at a right angle). It lines up with the parts next to it, even if something is added later.
+Großes Zahnrad: die Welle sitzt oben und unten, am Rand kann man an den vier Seiten abgreifen. Der Rand dreht 5,5-mal so schnell; Maschinen dort arbeiten schneller und brauchen entsprechend mehr Kraft.
+	Large gear: the shaft sits at the top and bottom, and you can take power off the rim on all four sides. The rim turns 5.5 times as fast; machines there work faster and need more shaft power accordingly.
+Verteilergetriebe: verteilt die Kraft an alle sechs Seiten, ohne die Drehzahl zu ändern.
+	Distribution gearbox: passes power to all six sides without changing the speed.
+Bremse: Rechtsklick zieht sie an oder löst sie. Angezogen steht das ganze Netz.
+	Brake: right-click to apply or release it. While it is applied, the whole network stands still.
+Übertragung und Kupplung: Die Übertragung leitet nur, solange eine eingerückte Kupplung direkt neben ihr steht. Rechtsklick auf die Kupplung rückt sie ein oder aus.
+	Transmission and clutch: the transmission passes power on only while an engaged clutch stands right next to it. Right-click the clutch to engage or disengage it.
+Kraftbedarf
+	Shaft power needed
+Maschinen ziehen Kraft nur, während sie arbeiten. Reicht sie nicht für alle, laufen alle im Netz langsamer. Ohne Kraft oder mit angezogener Bremse steht alles. Lange Achsen und Getriebe kosten ein wenig Kraft.
+	Machines draw shaft power only while they work. If there is not enough for all of them, everything in the network runs slower. Without shaft power, or with the brake applied, everything stops. Long axles and gears cost a little shaft power.
+Bleibt Kraft übrig, macht ein Dynamo am Rad oder an der Achse Strom daraus (siehe Strom).
+	If there is shaft power to spare, a dynamo on the wheel or the axle turns it into electricity (see Power).
+Maschinen arbeiten mit der Kraft aus einer Achse. Im Fenster liegen links das Feld „Eingang“, rechts „Fertig“. Trichter und Greifer können sie beschicken und leeren.
+	Machines run on shaft power from an axle. In the window, the “Input” slot is on the left and “Done” on the right. Hoppers and grabbers can fill and empty them.
+Sägewerk und Drahtzieherei nehmen Kraft nur über ihre Rückseite. Beim Setzen dreht sich die Rückseite zu einer Achse, die schon daneben liegt; sonst zeigt sie von dir weg. Wo kein Rad steht, treibt ein Elektromotor die Achse.
+	The sawmill and the wire-drawing bench take shaft power only through the back. When you place them, the back turns toward an axle that is already next to it; otherwise it faces away from you. Where there is no wheel, an electric motor drives the axle.
+Von Hand: oben auf dem Läuferstein die rechte Maustaste gedrückt halten.
+	By hand: hold the right mouse button on top of the upper stone.
+Rechtsklick an der Seite öffnet das Fenster.
+	Right-click the side to open the window.
+Mit einer Achse von oben oder unten mahlt sie allein.
+	With an axle from above or below it grinds on its own.
+# {0} Mechanics.MillSideLoss * 100:0
+Sie braucht Platz: Jeder feste Block an einer der vier Seiten nimmt ein Viertel der Leistung ({0} %).
+	It needs space: every solid block on one of its four sides takes away a quarter of its output ({0}%).
+Sägewerk und Drahtzieherei
+	Sawmill and wire-drawing bench
+# {0} Mechanics.RecipeFor(ContainerKind.Sawmill, BlockIds.Log)!.Ou…, {1} Mechanics.RecipeFor(ContainerKind.Sawmill, BlockIds.Log)!.Se…
+Sägewerk: ein Stamm wird zu {0} Brettern ({1} s), doppelt so vielen wie mit der Handsäge. Jede Baumart gibt ihre eigenen. Bretter und Bretterblöcke sägt es weiter zu Stöcken.
+	Sawmill: one log becomes {0} planks ({1} s), twice as many as with the handsaw. Each kind of tree gives its own. It also saws planks and plank blocks into sticks.
+Drahtzieherei: ein Kupferbarren wird zu 3 Kupferdraht (4 s).
+	Wire-drawing bench: one copper ingot becomes 3 copper wire (4 s).
+Die Zeiten gelten bei voller Kraft.
+	The times are for full shaft power.
+Das Hammerwerk steht neben einem Amboss; der Kopf dreht sich beim Setzen selbst zum Amboss. Die Achse läuft quer durch die Nockenwelle (beide Enden gehen).
+	The trip hammer stands next to an anvil; when you place it, the head turns toward the anvil by itself. The axle runs crosswise through the camshaft (either end works).
+Das Metall legt man glühend auf den Amboss vor dem Kopf.
+	You lay the metal glowing on the anvil in front of the head.
+# {0} HelveMotion.Cams
+Bei voller Kraft schlägt es {0}-mal je Umdrehung der Welle.
+	At full shaft power it strikes {0} times per turn of the shaft.
+Luppen werden zu Eisenbarren, Blasenstahl zu Stahlbarren; die Vorlage wählt es selbst. Blech stellt man selbst ein: den ersten glühenden Barren auflegen, „Blech“ wählen und den zweiten nachlegen. Für Kettenringe und Metallplättchen genügt ein Barren mit der passenden Vorlage.
+	Blooms become iron ingots and blister steel becomes steel ingots; it picks the pattern itself. For sheets you set it up yourself: lay down the first glowing ingot, choose “Sheet” and add the second. For mail rings and metal platelets, one ingot with the right pattern is enough.
+Alle anderen Vorlagen gehen von Hand oder mit dem Dampfhammer.
+	All other patterns are made by hand or with the steam hammer.
+Das fertige Stück bleibt glühend auf dem Amboss liegen. Was fehlt (Amboss, Metall, Hitze), steht da, wenn du das Hammerwerk anschaust.
+	The finished piece stays on the anvil, still glowing. Look at the trip hammer to see what is missing (anvil, metal, heat).
+Hammerwerk ohne Handgriff
+	Hands-free trip hammer
+Greifer, Förderband, Rutsche und Trichter legen glühendes Metall auf den Amboss vor dem Kopf, immer ein Stück. Was zu kalt ist oder nicht passt, nimmt er nicht an. Ein Amboss ohne Hammerwerk nimmt gar nichts an.
+	Grabbers, conveyor belts, chutes and hoppers lay glowing metal on the anvil in front of the head, always one piece. The anvil refuses anything that is too cold or does not fit. An anvil without a trip hammer accepts nothing at all.
+Luppen und Blasenstahl gehen sofort. Für Barren merkt sich der Amboss die letzte Vorlage, die du von Hand gewählt hast: Blech, Kettenringe oder Metallplättchen. Sie steht da, wenn du das Hammerwerk anschaust. Beim Blech kommt der zweite Barren von selbst dazu.
+	Blooms and blister steel work right away. For ingots, the anvil remembers the last pattern you chose by hand: sheet, mail rings or metal platelets. Look at the trip hammer to see it. For a sheet, the second ingot is added by itself.
+Ein Greifer am Amboss oder ein Trichter darunter holt das fertige Stück ab.
+	A grabber at the anvil or a hopper below it collects the finished piece.
+Zum Erhitzen gehört eine Esse davor: Ein Greifer oder ein Trichter darunter nimmt dort heraus, was durchgeglüht ist.
+	For heating, put a forge before it: a grabber, or a hopper below the forge, takes out whatever has heated through.
+Eisen- und Stahlblech braucht einen Blasebalg an der Esse. Ohne ihn kühlt der erste Barren zu weit ab, bis der zweite durchgeglüht ist, und das Blech wird nicht fertig.
+	Iron and steel sheets need a bellows at the forge. Without one, the first ingot cools down too far before the second has heated through, and the sheet is never finished.
+Wird ein Stück auf dem Amboss zu kalt, etwa weil die Kraft ausfällt, bleibt es liegen, bis du es wieder erhitzt.
+	If a piece on the anvil gets too cold, for example because the shaft power fails, it stays there until you heat it again.
+Dampf und Wasser
+	Steam and water
+Die Dampfmaschine ist die stärkste Kraftquelle. Sie braucht Brennstoff und Wasser. Das Wasser holt eine Pumpe durch Rohre. Solange du noch kein Eisen hast, hebt es ein Schöpfrad (siehe Maschinen).
+	The steam engine is the strongest source of shaft power. It needs fuel and water. A pump brings the water through pipes. As long as you have no iron yet, a scoop wheel lifts it (see Machines).
+Rechtsklick öffnet sie: Brennstoff einlegen. Sie nimmt alles, was brennt: jede Kohle, Koks und Holz, auch Stöcke und Trockengras.
+	Right-click to open it and add fuel. It takes anything that burns: any kind of coal, coke and wood, even sticks and dry grass.
+Anzünden: Feuerbohrer oder brennende Fackel in die Hand, rechte Maustaste halten.
+	To light it: hold a fire drill or a burning torch and keep the right mouse button pressed.
+# {0} Mechanics.SteamEnginePower
+Mit Wasser gibt sie {0} Kraft. Ohne Wasser verbrennt sie trotzdem Brennstoff und liefert nichts.
+	With water it gives {0} shaft power. Without water it still burns fuel and delivers nothing.
+Die Kraft kommt über die Rückseite; beim Setzen dreht sie sich zu einer Achse daneben.
+	The shaft power comes out at the back; when you place it, the back turns toward an axle next to it.
+Wasser bekommt sie, wenn Wasser direkt neben ihr ist, oder durch ein Rohr an den Speisewasserstutzen. Stehst du so vor ihr, dass die Antriebsseite von dir weg zeigt, ist der Stutzen rechts.
+	It gets water when there is water right next to it, or through a pipe to the feedwater inlet. If you stand in front of it with the drive side facing away from you, the inlet is on the right.
+# {0} WaterNet.SteamEngineUse:0
+Brennend braucht sie {0} Liter Wasser je Minute.
+	While burning, it needs {0} liters of water per minute.
+An einer Dampfleitung läuft sie auch ohne eigenes Feuer und Wasser: Den Dampf macht dann ein Dampfkessel, der viele Maschinen zugleich versorgt (siehe Kesselhaus).
+	On a steam pipe it also runs without a fire and water of its own: the steam then comes from a boiler that supplies many machines at once (see Boiler house).
+Pumpe und Rohre
+	Pump and pipes
+Die Pumpe steht direkt am Wasser. Die Kraft kommt von oben (eine Achse von oben).
+	The pump stands right at the water. The shaft power comes from above (an axle from above).
+Das Wasser verlässt sie nur durch ihren Auslauf; beim Setzen dreht er sich zu Rohr oder Anschluss daneben.
+	The water leaves it only through its outlet; when you place it, the outlet turns toward a pipe or connection next to it.
+# {0} WaterNet.PumpFlow:0, {1} Mechanics.Demand(BlockIds.Pump)
+Bei voller Kraft fördert sie {0} Liter je Minute, braucht {1} Kraft.
+	At full shaft power it delivers {0} liters per minute and needs {1} shaft power.
+Rohre verbinden nach allen Seiten. Die Abnehmer, die der Pumpe am nächsten sind, bekommen zuerst, bei gleichem Abstand die Dampfmaschine vor dem Rieselrohr. Wer nichts mehr bekommt, bleibt trocken.
+	Pipes connect on all sides. Whatever is closest to the pump gets water first; at the same distance, the steam engine comes before the drip pipe. Anything the water does not reach stays dry.
+Das Rieselrohr wird von oben oder von den Seiten an die Leitung angeschlossen, nicht von unten.
+	The drip pipe connects to the line from above or from the sides, not from below.
+# {0} WaterNet.IrrigatorUse:0, {1} Farming.IrrigatorRadius
+Mit Wasser ({0} Liter je Minute) hält es Ackerboden im Umkreis von {1} Blöcken feucht, wenn es auf gleicher Höhe wie der Acker oder einen Block höher steht.
+	With water ({0} liters per minute) it keeps farmland within {1} blocks moist, if it is level with the field or one block higher.
+Auch der Dampfherd braucht Wasser und Dampf (siehe Kochherde). Ein Dampfgenerator direkt an der Dampfmaschine macht aus ihrer Kraft Strom (siehe Strom).
+	The steam stove needs water and steam too (see Cooking stoves). A steam generator right next to the steam engine turns its shaft power into electricity (see Power).

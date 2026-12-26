@@ -63,14 +63,14 @@ public static class Chiseled
     public const ushort Last = SecondFirst + SecondCount - 1;
 
     /// <summary>Hat der Block eine Form? Gemeißelte Blöcke und der offene Konstruktionsblock (<see cref="Constructs"/>), der sein eigenes Material ist.</summary>
-    public static bool Is(ushort id) => id >= First && id < First + FirstCount || id >= SecondFirst && id <= Last || Works.IsCut(id) || Masonry.IsCut(id) || Rocks.IsCut(id) || Stainless.IsCut(id) || LaidLogs.IsCut(id) || LaidLogs.IsWorked(id) || id == BlockIds.Construct;
+    public static bool Is(ushort id) => id >= First && id < First + FirstCount || id >= SecondFirst && id <= Last || Works.IsCut(id) || Masonry.IsCut(id) || Rocks.IsCut(id) || Stainless.IsCut(id) || LaidLogs.IsCut(id) || LaidLogs.IsWorked(id) || ShroomLogs.Is(id) || id == BlockIds.Construct;
 
     /// <summary>Kennung zum Material an dieser Stelle der Liste.</summary>
     private static ushort IdAt(int i) =>
         (ushort)(i < FirstCount ? First + i : i < FirstCount + SecondCount ? SecondFirst + i - FirstCount : Materials[i] + 1);
 
     /// <summary>Material eines gemeißelten Blocks (der Block, aus dem er geschlagen wurde).</summary>
-    public static ushort MaterialOf(ushort id) => id == BlockIds.Construct ? id : LaidLogs.IsWorked(id) ? LaidLogs.Whole(id) : LaidLogs.IsCut(id) || Works.IsCut(id) || Masonry.IsCut(id) || Rocks.IsCut(id) || Stainless.IsCut(id) ? (ushort)(id - 1) : Materials[id >= SecondFirst ? id - SecondFirst + FirstCount : id - First];
+    public static ushort MaterialOf(ushort id) => id == BlockIds.Construct ? id : LaidLogs.IsWorked(id) ? LaidLogs.Whole(id) : ShroomLogs.Is(id) ? ShroomLogs.Whole(id) : LaidLogs.IsCut(id) || Works.IsCut(id) || Masonry.IsCut(id) || Rocks.IsCut(id) || Stainless.IsCut(id) ? (ushort)(id - 1) : Materials[id >= SecondFirst ? id - SecondFirst + FirstCount : id - First];
 
     /// <summary>Bei einem gemeißelten Block sein Material, sonst der Block selbst.</summary>
     public static ushort Base(ushort id) => Is(id) ? MaterialOf(id) : id;
@@ -80,12 +80,12 @@ public static class Chiseled
     {
         int i = System.Array.IndexOf(Materials, material);
         if (i >= 0) return IdAt(i);
-        if (LaidLogs.IsWorked(material) || LaidLogs.IsPeeled(material)) return 0; // was Beil und Säge übrig ließen, zählt nach seiner Größe; der geschälte Stamm bleibt ganz
+        if (LaidLogs.IsWorked(material) || LaidLogs.IsPeeled(material) || ShroomLogs.Is(material)) return 0; // was Beil und Säge übrig ließen, zählt nach seiner Größe; der geschälte Stamm bleibt ganz
         return !Trees.IsPlacedLog(material) ? (ushort)0 : Of(Trees.DefOf(material)!.Log);
     }
 
     /// <summary>Kann man hier den Meißel ansetzen (meißelbares Material oder schon gemeißelt)?</summary>
-    public static bool CanChisel(ushort id) => Is(id) && !LaidLogs.IsWorked(id) || Of(id) != 0;
+    public static bool CanChisel(ushort id) => Is(id) && !LaidLogs.IsWorked(id) && !ShroomLogs.Is(id) || Of(id) != 0;
 
     public static int Index(int x, int y, int z) => (y * Size + z) * Size + x;
 
@@ -126,6 +126,16 @@ public static class Chiseled
         for (int x = 0; x < Size; x++)
             if (!Get(bits, x, Size - 1, z)) return false;
         return true;
+    }
+
+    /// <summary>Wie viel von der äußersten Schicht einer Wandseite noch da ist (0 bis 1); die Richtung zeigt vom Block nach außen.</summary>
+    public static double SideLeft(byte[] bits, int dx, int dz)
+    {
+        int left = 0, edge = dx + dz > 0 ? Size - 1 : 0;
+        for (int y = 0; y < Size; y++)
+        for (int i = 0; i < Size; i++)
+            if (dx != 0 ? Get(bits, edge, y, i) : Get(bits, i, y, edge)) left++;
+        return left / (double)(Size * Size);
     }
 
     /// <summary>

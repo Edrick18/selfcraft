@@ -74,10 +74,12 @@ public static class BlockDrops
         // Umbau Schritt 7, Teil 4: gemeißelt gibt es, was der volle Block des Materials gäbe; die Form geht verloren,
         // herausgeschlagene Würfel geben nichts (vorläufig von Claude)
         if (LaidLogs.IsWorked(blockId)) return []; // was noch in ihm steckt, sagt seine Form (LogWork.Rest)
+        if (ShroomLogs.Is(blockId)) return []; // Stamm oder Feuerholz, je nachdem, ob Brut darin wächst (ShroomLogs.Rest)
         if (Chiseled.Is(blockId) && blockId != BlockIds.Construct) return Roll(Chiseled.MaterialOf(blockId), tool, rng, cropYield);
         var list = new List<ItemStack>();
         var def = BlockRegistry.Get(blockId);
         if (!CanHarvest(def, tool)) return list;
+        if (Wrecks.Is(blockId)) return Wrecks.Drops(blockId, tool?.Kind == ToolKind.Axe, rng); // Trümmer: Feuerholz, lose Steine oder nichts
         if (TorchHolders.TorchIn(blockId) is var held and not 0) Add(list, held, 1); // die Fackel aus dem Halter; der Halter folgt unten
         if (Furniture.CoverOf(blockId) is var cover and not 0) Add(list, cover, 1); // Bezug des Stuhls, Fell vom Hocker; das Möbel folgt unten
         bool knife = tool?.Kind == ToolKind.Knife;
@@ -104,8 +106,8 @@ public static class BlockDrops
             case BlockIds.CattailCut or BlockIds.CattailCutInWater: // Vintage Story: die Stoppeln geben eine Wurzel, auch mit der Hand
                 list.Add(new ItemStack(ItemIds.CattailRoot, 1));
                 break;
-            case >= BlockIds.Mushroom0 and < BlockIds.Mushroom0 + BlockIds.MushroomKinds: // Pilze pflückt man mit der Hand, einen je Stelle
-                list.Add(new ItemStack(blockId, 1));
+            case var _ when Mushrooms.Of(blockId) is { } shroom: // Pilze pflückt man mit der Hand, einen je Stelle; am Stamm ist jede Seite derselbe
+                list.Add(new ItemStack(shroom.Id, 1));
                 break;
             case BlockIds.Vine: // Vintage Story: jedes Stück gibt sich selbst, auch mit der Hand
                 list.Add(new ItemStack(ItemIds.VineStrand, 1));
@@ -145,6 +147,9 @@ public static class BlockDrops
                 break;
             case BlockIds.BerryBushRipe:
                 list.Add(new ItemStack(ItemIds.Berries, rng.Next(1, 3)));
+                break;
+            case >= BlockIds.BerryBushFrom and < BlockIds.BerryBushEnd: // ohne den Server: ohne Eigenschaften und Bienen
+                list.AddRange(BerryBushes.Drops(blockId, BushTraits.None, 1, rng));
                 break;
             case BlockIds.GrapeVineRipe: // Getränke: die Rebe zum Umpflanzen und ein paar Trauben
                 list.Add(new ItemStack(BlockIds.GrapeVine, 1));

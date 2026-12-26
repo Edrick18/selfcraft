@@ -52,10 +52,12 @@ public static class Sandwiches
         new(ItemIds.CuredFish, "Pökelfisch", LarderItems.CuredFishSatiety, FoodGroup.Protein),
         new(ItemIds.Sauerkraut, "Sauerkraut", LarderItems.SauerkrautSatiety, FoodGroup.Vegetable),
         new(ItemIds.PickledVegetables, "Eingelegtes", LarderItems.PickledSatiety, FoodGroup.Vegetable),
+        new(ItemIds.Cranberries, "Moosbeeren", 90, FoodGroup.Fruit),
     ];
 
     private static int CodeOf(ushort id)
     {
+        id = BerryItems.InFood(id); // jede Beere
         for (int i = 0; i < List.Length; i++)
             if (List[i].Id == id) return i + 1;
         return 0;
@@ -66,6 +68,7 @@ public static class Sandwiches
     /// <summary>Kachel, mit der ein Belag auf dem Brett liegt, -1 = nichts zu sehen.</summary>
     public static int ToppingTile(ushort id) =>
         IsScrambled(id) ? BlockRegistry.TileTopping0 + ToppingCount
+        : id == ItemIds.Cranberries ? ToppingTile(ItemIds.Berries) // sieht auf dem Brot aus wie jede Beere
         : CodeOf(id) is not (var code and > 0) ? -1 : code <= ToppingCount ? BlockRegistry.TileTopping0 + code - 1 : Larder.ToppingTile(id);
 
     /// <summary>Was ein Belag aufs Brot bringt; null = kein Belag.</summary>
@@ -111,6 +114,9 @@ public static class Sandwiches
         int extra = egg is { } e ? EggFlag | (e.Extra & EggMask) : mix;
         return (new ItemStack(lid ? ItemIds.Sandwich : ItemIds.OpenBread, 1, dated.Count > 0 ? dated.Min() : 0, extra), rest);
     }
+
+    /// <summary>Die Mischung des Rühreis auf diesem Brot (<see cref="Cooking.Ingredients"/>), 0 ohne Rührei.</summary>
+    public static int EggMix(ItemStack food) => food.Id is ItemIds.Sandwich or ItemIds.OpenBread && (food.Extra & EggFlag) != 0 ? food.Extra & EggMask : 0;
 
     /// <summary>Die Beläge eines belegten Brots; beim Rührei seine Zutaten.</summary>
     private static IEnumerable<(float Satiety, FoodGroup Food)> Parts(int extra)

@@ -181,7 +181,7 @@ public static class Decor
 
     public static bool IsPot(ushort id) => id is >= FlowerPot and <= Planter;
 
-    /// <summary>Was in den Topf kommt, wenn man ihn über diese Pflanze stülpt, 0 = passt nicht. Kakteen nur, solange sie klein sind.</summary>
+    /// <summary>Was in den Topf kommt, wenn man ihn über diese Pflanze stülpt, 0 = passt nicht. Kakteen nur, solange sie klein sind, Baumpilze wie in Vintage Story gar nicht.</summary>
     public static ushort PlantOf(ushort block) => block switch
     {
         BlockIds.Sapling or BlockIds.TreeSeedling => ItemIds.OakSeed,
@@ -189,7 +189,7 @@ public static class Decor
         >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds => block,
         BlockIds.Fern or BlockIds.BigLeaf or BlockIds.Bromeliad or BlockIds.BarrelCactus or BlockIds.PricklyPear => block,
         BlockIds.Heather or BlockIds.Broom or BlockIds.CottonGrass or BlockIds.SilverGrass => block,
-        _ => BlockIds.IsMushroom(block) ? block : (ushort)0,
+        _ => Mushrooms.Of(block) is { OnTrunk: false } shroom ? shroom.Id : (ushort)0,
     };
 
     /// <summary>Lässt sich der Gegenstand in Topf, Schale oder Kübel stellen? Ein Baumsamen steht dort als Setzling.</summary>
@@ -258,7 +258,7 @@ public static class Decor
     /// <summary>Rahmen an der Nordwand: einfaches Bild, linke und rechte Hälfte des breiten.</summary>
     private static readonly GateBox[] Framed = [new(1, 3, 0, 15, 14, 2)], FramedLeft = [new(1, 3, 0, 16, 14, 2)], FramedRight = [new(0, 3, 0, 15, 14, 2)];
 
-    private static readonly GateBox[] PotBody = [new(4, 0, 4, 12, 7, 12)], BowlBody = [new(2, 0, 2, 14, 5, 14)], TubBody = [new(0, 0, 0, 16, 10, 16)];
+    private static readonly GateBox[] PotBody = [new(5, 0, 5, 11, 7, 11)], BowlBody = [new(2, 0, 2, 14, 4, 14)], TubBody = [new(0, 0, 0, 16, 10, 16)];
 
     private static readonly GateBox[] AntlerBody = [new(1, 2, 0, 15, 16, 5)], WreathBody = [new(1, 1, 0, 15, 15, 3)];
 

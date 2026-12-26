@@ -306,7 +306,7 @@ public static class SleepWorkTests
         {
             g.Put(mill(g).Offset(0, 2, 0), 0, ItemIds.Wheat, 64);
             for (int i = 0; i < 3; i++) g.Put(saw(g).Offset(0, 2, 0), i, log, 64);
-            for (int i = 0; i < 20; i++) g.Put(belt(g), i, ItemIds.Flint, 64);
+            for (int i = 0; i < ContainerRules.ChestSlots; i++) g.Put(belt(g), i, ItemIds.Flint, 64);
         }, g => (Flour: g.Count(mill(g), ItemIds.Flour), Planks: g.Count(saw(g).Offset(0, -2, 0), planks),
             Flint: g.Count(belt(g).Offset(3, -3, 0), ItemIds.Flint), Left: g.Count(belt(g), ItemIds.Flint) + g.Count(belt(g).Offset(0, -1, 0), ItemIds.Flint),
             Way: g.Server.LooseItemCount(ItemIds.Flint), Traffic: OnTheWay(g, ItemIds.Flint)));
@@ -314,7 +314,7 @@ public static class SleepWorkTests
         Assert.True(asleep.Flour > hours * 120 / 4 * 0.95, $"die Mühle mahlt die ganze Zeit ({asleep.Flour})");
         Same(awake.Planks, asleep.Planks, "Bretter", slack: 6);
         Same(awake.Flint, asleep.Flint, "Feuerstein über Rutsche und Band", slack: 3);
-        Assert.Equal(20 * 64, asleep.Flint + asleep.Left + asleep.Way, "nichts geht verloren");
+        Assert.Equal(ContainerRules.ChestSlots * 64, asleep.Flint + asleep.Left + asleep.Way, "nichts geht verloren");
         Assert.True(System.Math.Abs(asleep.Traffic - awake.Traffic) <= 1, $"nichts staut sich (im Mittel {asleep.Traffic:0.0} lose, im Wachen {awake.Traffic:0.0})");
     }
 

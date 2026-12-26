@@ -129,7 +129,7 @@ public static class AnglingTests
         {
             var c = name == "Anna" ? A : B!;
             Server.SetSlotForTest(name, slot, stack);
-            Until(() => c.Inventory[slot] == stack, "im Feld");
+            Until(() => Assert.Placed(c.Inventory[slot], stack), "im Feld");
             c.SelectSlot(0);
         }
 

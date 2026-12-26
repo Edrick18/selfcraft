@@ -67,7 +67,7 @@ public sealed partial class GameServer
         if (flowers < need) return $"{what}: zu wenige Blumen ({flowers} von {need}).";
         if (block == BlockIds.SkepBees) return $"Das Volk sammelt Honig: der Korb ist zu {c.Progress * 100:0} % voll.";
         double days = (1 - c.Progress) * Bees.SwarmDays(flowers, others);
-        return $"Leerer Korb: Bienen haben ihn entdeckt ({flowers} Blumen), in etwa {System.Math.Max(1, System.Math.Ceiling(days)):0} Tagen ziehen sie ein.";
+        return $"Leerer Korb: Bienen haben ihn entdeckt ({flowers} Blumen), in etwa {BerryBushes.DaysText(days)} ziehen sie ein.";
     }
 
     /// <summary>Wer ein Volk ausraubt, wird vielleicht gestochen.</summary>

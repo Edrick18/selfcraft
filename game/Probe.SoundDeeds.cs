@@ -120,6 +120,7 @@ public partial class Probe
 
             // Schild
             await HandTo(s, 0, new ItemStack(sword, 1));
+            server.LuckForTest = 0; // sonst entgeht dem erhobenen Schild jeder zehnte Angriff
             foreach (var (metal, sound, what) in new (Metal?, Sound, string)[] { (null, Sound.ShieldWood, "Holzschild fängt ab"), (Metal.Bronze, Sound.ShieldMetal, "Bronzeschild fängt ab") })
             {
                 ushort shield = Shields.Of(metal, ShieldSize.Round);
@@ -135,6 +136,7 @@ public partial class Probe
                 });
                 s.Player.ProbeInput = null;
             }
+            server.LuckForTest = null;
             server.SetOffHandForTest("Probe", ItemStack.Empty);
 
             // Fackel in der Hand

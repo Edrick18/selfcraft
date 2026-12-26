@@ -6,6 +6,7 @@ using Godot;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.World;
@@ -115,7 +116,7 @@ public partial class Probe
             await EveryTab(screen, $"{size.X}x{size.Y}_{ui * 100:0}");
         }
         window.Size = whole;
-        GameSettings.UseDefaults();
+        Defaults();
         await Seconds(0.6);
         MapKeyPress(Key.Escape);
         await Seconds(0.2);
@@ -163,7 +164,7 @@ public partial class Probe
         s.Client.SendChat("/wetter klar");
         s.Client.SendChat("/zeit 10");
         var home = s.Player.WorldPosition;
-        GameSettings.UseDefaults();
+        Defaults();
         await Seconds(0.5);
 
         s.SetPaused(true);
@@ -184,7 +185,7 @@ public partial class Probe
             if (row.At != at + by || GameSettings.Options[option] != option.Steps[at + by].Value) Fail($"{option.Name}: Die Zeile stellt nichts um");
             row.Step(-by);
             await Frame();
-            if (!GameSettings.Options.IsDefault(option)) Fail($"{option.Name}: zurück geht es nicht");
+            if (row.At != at || GameSettings.Options[option] != option.Steps[at].Value) Fail($"{option.Name}: zurück geht es nicht");
         }
         await Click(screen.PeekButton);
         Shot("einst_11_bild_ansehen");
@@ -195,6 +196,7 @@ public partial class Probe
         await Seconds(0.2);
         if (IsInstanceValid(screen) && screen.Visible || !pause.IsVisibleInTree()) Fail("Esc führt nicht zum Pausenmenü zurück");
         s.SetPaused(false);
+        if (Only is not null && Want("English")) return; // was die Einstellungen bewirken, hängt nicht an der Sprache
 
         Part("Werte");
         await Values(s, home);
@@ -359,6 +361,7 @@ public partial class Probe
                 s.Player.Tipsy = 0;
                 return most > 0 == v > 0;
             },
+            [GameOptions.Language] = v => Now(Lang.Current == GameLanguage.English == v > 0 && s.Pause.Atr("Einstellungen") == (v > 0 ? "Settings" : "Einstellungen")),
             [GameOptions.Brightness] = v => Now(Near(env.AdjustmentBrightness, v)),
             [GameOptions.Gamma] = v => Now(env.AdjustmentColorCorrection is not null == (v != 1)),
             [GameOptions.Contrast] = v => Now(Near(env.AdjustmentContrast, 1.06 * v)),
@@ -376,6 +379,7 @@ public partial class Probe
                 return Near(yaw - s.Player.Body.Yaw, 100 * v);
             },
             [GameOptions.AutoKnap] = v => Now(s.Player.KnapAuto == v > 0),
+            [GameOptions.AutoClay] = v => Now(s.Player.ClayMode == WorkMode.ClayAuto == v > 0),
             [GameOptions.AutoSmith] = v => Now(s.Player.SmithMode == SmithMode.Auto == v > 0),
         };
 
@@ -386,7 +390,7 @@ public partial class Probe
                 Fail($"{option.Name}: keine Prüfung");
                 continue;
             }
-            GameSettings.UseDefaults();
+            Defaults();
             if (option == GameOptions.Upscaler || option == GameOptions.Sharpness) GameSettings.Set(GameOptions.RenderScale, 0.5);
             if (option != GameOptions.FarLand) GameSettings.Set(GameOptions.FarLand, 0); // sonst geht der Dunst nicht mit der Sichtweite
             if (option == GameOptions.MaxFps) GameSettings.Set(GameOptions.VSync, GameOptions.VSyncOff);
@@ -404,7 +408,7 @@ public partial class Probe
             if (wrong.Count > 0) Fail($"{option.Name} kommt nicht an: {string.Join(", ", wrong)}");
             else Note($"{option.Name}: angekommen");
         }
-        GameSettings.UseDefaults();
+        Defaults();
         puff.QueueFree();
         foreach (int id in boats) s.Server!.RemoveBoatForTest(id);
         await Seconds(0.6);
@@ -490,7 +494,7 @@ public partial class Probe
 
         async Task Look(string name, params (GameOption Option, double Value)[] with)
         {
-            GameSettings.UseDefaults();
+            Defaults();
             foreach (var (option, value) in with) GameSettings.Set(option, value);
             await Seconds(0.5);
             Shot("einst_" + name);
@@ -538,7 +542,7 @@ public partial class Probe
             if (right) Note($"Qualitätsstufe {QualityPresets.Names[level]}: angekommen");
             else Fail($"Qualitätsstufe {QualityPresets.Names[level]} kommt nicht an");
         }
-        GameSettings.UseDefaults();
+        Defaults();
         await Seconds(0.3);
     }
 
@@ -566,7 +570,7 @@ public partial class Probe
         s.Client.SendChat("/zeit 10");
         foreach (int level in levels)
         {
-            GameSettings.UseDefaults();
+            Defaults();
             GameSettings.SetQuality(level);
             GameSettings.Set(GameOptions.VSync, GameOptions.VSyncOff);
             await Seconds(0.2);
@@ -579,7 +583,7 @@ public partial class Probe
             await Hitches(s, $"kueste {QualityPresets.Names[level]}", 5, _ => { });
             Shot($"einst_40_kueste_{level}_{QualityPresets.Names[level].Replace(' ', '_')}");
         }
-        GameSettings.UseDefaults();
+        Defaults();
         RenderingServer.ViewportSetMeasureRenderTime(viewport, false);
         await ReachPlace(s, home);
     }

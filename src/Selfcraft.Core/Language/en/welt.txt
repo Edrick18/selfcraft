@@ -1,0 +1,3258 @@
+1 Ei
+	1 egg
+1 Ei, alle befruchtet
+	1 egg, all fertilized
+1 Ei, befruchtet
+	1 egg, fertilized
+# {0} fertile
+1 Ei, davon {0} befruchtet
+	1 egg, {0} of them fertilized
+1 Feld
+	1 space
+1 Klecks
+	1 blob
+1 Luppe
+	1 bloom
+1 Stunde
+	1 hour
+1 Tag
+	1 day
+15 % mehr Beeren
+	15% more berries
+15 % weniger Beeren
+	15% fewer berries
+Aal
+	Eel
+Abdichten
+	Sealing
+Abendherde
+	Evening herd
+Abgebrannte Fackel
+	Burnt-out torch
+Abgebrochener Ast
+	Broken branch
+abgemagert
+	starved
+Abgestelltes
+	Placed items
+Abgestorbene Pflanze
+	Dead plant
+Ablage voll
+	Output full
+Abstich
+	Taphole
+Abzug einsetzen und verschrauben
+	Fit the trigger and screw it in place
+Achse
+	Axle
+Achse (Nord–Süd)
+	Axle (north–south)
+Achse (senkrecht)
+	Axle (vertical)
+Acker
+	Farmland
+# {0} Soil.MadePercent
+Acker aus Pflanzerde ({0} %)
+	Potting soil farmland ({0}%)
+# {0} Soil.Percent(tier)
+Ackerboden ({0} %)
+	Farmland ({0}%)
+Ahorn
+	Maple
+Ahornbretter
+	Maple planks
+Ahornholz
+	Maple
+Ahornlaub
+	Maple leaves
+Ahornstamm
+	Maple log
+Akazie
+	Acacia
+Akazien
+	Acacia
+Akazienbretter
+	Acacia planks
+Akazienholz
+	Acacia
+Akazienlaub
+	Acacia leaves
+Akazienstamm
+	Acacia log
+Akku
+	Battery
+Algenrasen
+	Algae turf
+Alpensteinbock
+	Alpine ibex
+Alte Schmelzstelle
+	Old smelting site
+Alte Truhe
+	Old chest
+Alter Brunnen
+	Old well
+Alter Fackelhalter
+	Old torch holder
+Alter Speicher
+	Old granary
+# {0} string.Join(", ", plan.Steps.Select(s => { var parts = s.Par…
+Am Schnitzbock oder auf der Waffenbank, Schritt für Schritt: {0}.
+	At the shaving horse or on the gunsmith's bench, step by step: {0}.
+Amaranth
+	=
+Amethystkristalle
+	Amethyst crystals
+Ananas
+	Pineapple
+Andesit
+	Andesite
+Andesit abbauen: grau mit hellen Kristallen, unter dem Basalt der Vulkanländer. Braucht eine Kupferspitzhacke
+	Mine andesite: gray with light crystals, below the basalt of volcanic lands. Needs a copper pickaxe
+Andesitgeröll
+	Andesite rubble
+Andesitquadern
+	Andesite ashlar
+Anemonenfisch
+	Anemonefish
+Angehalten:
+	Paused:
+Angelstock
+	Stick rod
+Angeschwemmter Stamm
+	Washed-up log
+Angoraziege
+	Angora goat
+Annahmetruhe
+	Input chest
+Anthrazit (im Gestein)
+	Anthracite (in rock)
+anvil
+	=
+April
+	=
+Arm
+	Poor
+arm
+	poor
+Armer
+	Poor
+Armleuchteralgen
+	Stonewort
+Auerochse
+	Aurochs
+auf das
+	onto the
+auf den
+	onto the
+# {0} string.Join(", ", plan.Steps.Select(s => { var parts = s.Par…
+Auf der Waffenbank, Schritt für Schritt: {0}.
+	On the gunsmith's bench, step by step: {0}.
+auf die
+	onto the
+# {0} trees
+auf liegenden Stämmen von {0}
+	on fallen logs of {0}
+Augen im Dunkeln
+	Eyes in the dark
+Augenfarbe
+	Eye color
+August
+	=
+aus dem Fertigungszentrum
+	from the machining center
+Ausbeute
+	Yield
+Ausgabetruhe
+	Output chest
+Austernseitling
+	Oyster mushroom
+Automatikbeute
+	Automatic hive
+Bache
+	Sow
+Backen
+	Baking
+Backt:
+	Baking:
+Bambuszaun
+	Bamboo fence
+Bambuszauntor
+	Bamboo fence gate
+Bank
+	Bench
+Barsch
+	Perch
+Bart
+	Beard
+Basalt
+	=
+Basaltquadern
+	Basalt ashlar
+Baum
+	Tree
+Baumstumpf-Hocker
+	Tree stump stool
+Beeren
+	Berries
+Beeren einzeln
+	Single berries
+Beeren in Trauben
+	Berries in clusters
+Beerenstrauch
+	Berry bush
+Beerenstrauch mit Beeren
+	Berry bush with berries
+# {0} t.At.X, {1} t.At.Y, {2} t.At.Z
+bei {0} {1} {2} fehlt der Boden
+	there is no ground at {0} {1} {2}
+# {0} t.At.X, {1} t.At.Y, {2} t.At.Z
+bei {0} {1} {2} ist etwas im Weg
+	something is in the way at {0} {1} {2}
+Beine kürzen
+	Shorten the legs
+Beistelltisch
+	Side table
+# {0} name
+Bemooster Findling aus {0}
+	Mossy {0} boulder
+# {0} name
+Bemooster {0}stamm
+	Mossy {0} log
+Beregner
+	Sprinkler
+Bergsee
+	Mountain lake
+Beringter Flämmling
+	Spectacular rustgill
+bernstein
+	amber
+Beschläge anbringen
+	Attach the metal fittings
+Bewachsener Torf
+	Overgrown peat
+Bewegungsmelder
+	Motion sensor
+# {0} ItemRegistry.Get(cover).Name
+Bezug: {0}
+	Cover: {0}
+Bienen
+	Bees
+Bienen haben ihn entdeckt
+	Bees have found it
+Bienenkorb
+	Skep
+Bienenkorb mit Volk
+	Skep with colony
+Bienenschwarm
+	Bee swarm
+# {0} name
+Bild „{0}“
+	Picture “{0}”
+Birke
+	Birch
+Birken
+	Birch
+Birkenbretter
+	Birch planks
+Birkenholz
+	Birch
+Birkenlaub
+	Birch leaves
+Birkenstamm
+	Birch log
+Birkenstamm (gesetzt)
+	Birch log (placed)
+Birne einsetzen
+	Fit the bulb
+# {0} Overheads.HighWatts:0
+bis {0} W, ohne Verlust
+	up to {0} W, no loss
+Biwaksack
+	Bivouac bag
+Blasebalg
+	Bellows
+Blasentang
+	Bladderwrack
+Blatt feilen
+	File the leaf
+Blau
+	Blue
+blau
+	blue
+Blauender Kahlkopf
+	Wavy cap
+Blauer Düngerling
+	Blue mottlegill
+Blauer Ton
+	Blue clay
+Blech
+	Sheet
+Blechdach
+	Sheet metal roof
+Blei
+	Lead
+Bleierzbrocken
+	Lead ore chunk
+Bleiglanz
+	Galena
+blond
+	=
+Blume
+	Flower
+Blumenschale
+	Flower bowl
+Blumentopf
+	Flower pot
+Blutender Korkstacheling
+	Bleeding tooth
+Blühende Kürbisranke
+	Flowering pumpkin vine
+Blühende Seerose
+	Flowering water lily
+blüht
+	in bloom
+# {0} days.Replace("Tagen", "Tage").Replace("einem", "einen")
+blüht noch etwa {0}
+	in bloom for about {0} more
+Bock
+	Billy goat
+Boden
+	Ground
+Boot
+	Boat
+Braucht Messer
+	Needs a knife
+# {0} WorksDemand(id)
+braucht {0} Kraft
+	needs {0} shaft power
+Braun
+	Brown
+braun
+	brown
+Braunbär
+	Brown bear
+Braunbärin
+	Female brown bear
+Brauner Bambus
+	Brown bamboo
+Braunkohle (im Gestein)
+	Lignite (in rock)
+# {0} name
+Breites Bild „{0}“
+	Wide picture “{0}”
+# {0} dir
+Bremse (angezogen){0}
+	Brake (applied){0}
+# {0} dir
+Bremse{0}
+	Brake{0}
+Brennende Brenngrube
+	Burning pit kiln
+Brennende Esse
+	Burning forge
+Brennende Feuerstelle
+	Burning campfire
+Brennende Feuerstelle auf dem Meiler
+	Burning campfire on the charcoal mound
+Brennender Frischherd
+	Burning finery hearth
+Brennender Lehmbackofen
+	Burning clay oven
+Brennender Rennofen
+	Burning bloomery
+Brennender Schmelzofen
+	Burning smelting furnace
+Brenngrube
+	Pit kiln
+Brenngrube mit Stöcken
+	Pit kiln with sticks
+Brenngrube mit Trockengras
+	Pit kiln with dry grass
+Brennstoff
+	Fuel
+# {0} Blooms(v.Blooms), {1} v.Hours
+Brennt: {0}, {1}.
+	Burning: {0}, {1}.
+# {0} woods[w].Name
+Bretterzaun aus {0}
+	{0} plank fence
+Brombeeren
+	Blackberries
+Brombeersteckling
+	Blackberry cutting
+Brombeerstrauch
+	Blackberry bush
+Bromelie
+	Bromeliad
+Bronzeamboss
+	Bronze anvil
+Bronzeleuchter
+	Bronze candelabrum
+Bronzeliege
+	Bronze couch
+Bronzener Fackelhalter
+	Bronze torch holder
+Bronzezeit
+	Bronze Age
+Brot und Krug
+	Bread and jug
+Brotbrett
+	Breadboard
+Bruchstein
+	Rubble stone
+Burgruine
+	Castle ruin
+Bär
+	Bear
+Bärin
+	She-bear
+Bäumen
+	trees
+Bäumen der Tropen
+	tropical trees
+Bögen und Armbrüste
+	Bows and crossbows
+Chips
+	=
+# {0} v.Chips, {1} Soldering.ChipsPerBoard
+Chips: {0} von {1}
+	Chips: {0} of {1}
+Chrom
+	Chromium
+Chromerz
+	Chromium ore
+Chunk-Daten leer
+	Chunk data empty
+Chunk-Daten zu kurz
+	Chunk data too short
+copper
+	=
+Crimson-King-Ahorn
+	Crimson King maple
+Crimson-King-Ahornlaub
+	Crimson King maple leaves
+da sind
+	are in stock
+Dagestan-Tur
+	Dagestan tur
+Dampfboot
+	Steamboat
+Dampfgenerator
+	Steam generator
+Dampfhammer
+	Steam hammer
+Dampfherd
+	Steam stove
+Dampfkessel
+	Boiler
+Dampfkessel unter Feuer
+	Fired boiler
+Dampfleitung
+	Steam pipe
+Dampfmaschine
+	Steam engine
+# {0} v.Degrees, {1} v.Hours
+Das Feuer brennt: {0} °C, {1}
+	The fire is burning: {0} °C, {1}
+# {0} v.Degrees, {1} v.Hours
+Das Feuer heizt: {0} °C, {1}
+	The fire is heating: {0} °C, {1}
+Daunenschlafsack
+	Down sleeping bag
+Deck
+	=
+Delfin
+	Dolphin
+der Acker feucht ist
+	the farmland is moist
+der Acker trocken ist
+	the farmland is dry
+Der Eingang eines alten Bergwerks: eine Rampe führt in einen Stollen mit Holzstützen, verrosteten Schienen und Erzbrocken, am Ende liegt eine Truhe.
+	The entrance to an old mine: a ramp leads into a tunnel with wooden props, rusted rails and ore chunks, and there is a chest at the end.
+Der Fackelhalter braucht eine feste Wand.
+	The torch holder needs a solid wall.
+Der Trog ist leer
+	The trough is empty
+Der Trog ist voll
+	The trough is full
+Destille
+	Still
+Dezember
+	December
+Die Fackel braucht festen Boden oder eine feste Wand.
+	The torch needs solid ground or a solid wall.
+# {0} v.Degrees, {1} v.Hours
+Die Nachhitze backt: {0} °C, {1}
+	Baking in the stored heat: {0} °C, {1}
+Die Ruine eines runden Wachturms aus behauenem Stein: durchgebrochene Holzböden, Leitern, alte Fackelhalter und oben, zwischen den Zinnen, eine Truhe.
+	The ruin of a round watchtower of dressed stone: broken wooden floors, ladders, old torch holders and, at the top between the battlements, a chest.
+die Uhr zwischen
+	it is between
+Die Welle steht
+	The shaft is not turning
+# {0} Demand(Block(tool))
+die Welle steht, braucht {0} Kraft
+	the shaft is not turning, needs {0} shaft power
+Dinkel
+	Spelt
+# {0} TierKey(tier)
+dirt{0}
+	=
+Doktorfisch
+	Surgeonfish
+Dornspucker
+	Thorn spitter
+Drahtzieherei
+	Wire-drawing bench
+Drehbank
+	Lathe
+drehen
+	turn
+Drehstuhl
+	Swivel chair
+Dreibein-Hocker
+	Three-legged stool
+# {0} System.Math.Floor(pressure * 100 + 1e-6):0
+Druck {0} %
+	Pressure {0}%
+dunkel
+	dark
+dunkelbraun
+	dark brown
+Dunkle Lehmziegel
+	Dark mudbrick
+dunklen Lehmziegeln
+	Dark mudbrick
+Dunkler
+	Dark
+Dutt
+	Bun
+Dynamo
+	=
+Dünger
+	Fertilizer
+Dürrer Grasboden
+	Dry turf
+Dürrer Strauch
+	Dry shrub
+Dürres Grasbüschel
+	Parched grass tuft
+Ebenholz
+	Ebony
+Ebenholzbretter
+	Ebony planks
+Ebenholzlaub
+	Ebony leaves
+Ebenholzstamm
+	Ebony log
+Edelreizker
+	Saffron milk cap
+Edelstahl
+	Stainless steel
+Edelstahltank
+	Stainless steel tank
+Edelstahlwand
+	Stainless steel wall
+Eiche
+	Oak
+Eichen
+	Oak
+Eichenbretter
+	Oak planks
+Eichenholz
+	Oak
+Eichenlaub
+	Oak leaves
+Eichenrotkappe
+	Orange oak bolete
+Eichensetzling
+	Oak sapling
+Eichenstamm
+	Oak log
+Eichenstamm (gesetzt)
+	Oak log (placed)
+Ein Erdhügel mit steinernem Eingang: durch den Gang erreicht man eine Kammer mit Grabbeigaben in mehreren Truhen.
+	An earth mound with a stone entrance: the passage leads to a chamber with grave goods in several chests.
+Ein Grabhügel mit Ring aus Menhiren: ein niedriger Gang aus Granit führt in die Kammer, in der die Toten und ihre Beigaben liegen.
+	A burial mound with a ring of standing stones: a low granite passage leads into the chamber where the dead and their grave goods lie.
+Ein Kalksteinfelsen mit Feuersteinadern, die man mit der Hand abbauen kann, und viel Abschlag am Boden; in der Felshöhle liegt eine Truhe mit Steinwerkzeug.
+	A limestone rock with flint veins that you can mine by hand, and lots of flakes on the ground; in the rock shelter there is a chest with stone tools.
+Ein Kreis aufrechter Steine um einen Dolmen mit Altarstein; unter dem Deckstein steht eine reiche Truhe mit Opfergaben.
+	A circle of upright stones around a dolmen with an altar stone; under the capstone stands a rich chest with offerings.
+Ein runder Mühlenturm aus Ziegeln: die Segel sind abgefallen und liegen im Gras, nur die morsche Nabe sitzt noch oben; die alte Welle reicht durch drei Böden hinab bis zum zersprungenen Mahlstein im Erdgeschoss.
+	A round brick mill tower: the sails have fallen off and lie in the grass, only the rotten hub is still up there; the old shaft reaches down through three floors to the cracked millstone on the ground floor.
+Ein Speicher auf Pfählen mit Leiter, Vorratsgefäßen und morschen Fässern unter einem hohen Dach; Truhen mit Vorräten und Werkzeug stehen drinnen und darunter.
+	A granary on stilts with a ladder, storage jars and rotten barrels under a high roof; chests with provisions and tools stand inside and underneath.
+Ein trockener Brunnen aus Stein: eine Leiter führt tief hinab in eine Kammer, in der ein alter Vorrat liegt.
+	A dry stone well: a ladder leads deep down into a chamber that holds an old store of supplies.
+Ein verlassenes Gehöft der Bronzezeit: Pfahlzaun mit Lücken, ein eingestürztes Langhaus, ein Speicher auf Stelzen und eine Vorratsgrube mit Truhen.
+	An abandoned Bronze Age farmstead: a stake fence with gaps, a collapsed longhouse, a granary on stilts and a storage pit with chests.
+Ein Wasserturm: ein hölzerner Tank auf vier gemauerten Beinen, halb zerfallen; ein verrostetes Rohr führt hinunter zu den Trümmern einer Dampfmaschine, und eine Leiter steigt zur Luke im Tank.
+	A water tower: a wooden tank on four brick legs, half fallen apart; a rusted pipe leads down to the wreck of a steam engine, and a ladder climbs to the hatch in the tank.
+eine feste Decke
+	a solid ceiling
+eine feste Wand
+	a solid wall
+Eine Hütte aus Stampflehm und Flechtwerk mit eingestürztem Strohdach, Feuerstelle und Vorratsgefäßen; drinnen liegt ein eingestürzter Lehmofen, davor ein morsches Fass, und in der Ecke steht eine Truhe.
+	A hut of cob and wattle with a collapsed thatched roof, a campfire and storage jars; inside lies a collapsed clay furnace with a rotten barrel in front of it, and there is a chest in the corner.
+Eine offene Grube mit Rampe, Leiter und einem gestützten Stollen: am Boden liegen Kupfer- und Zinnerz, am Ende des Stollens eine Truhe.
+	An open pit with a ramp, a ladder and a propped tunnel: copper and tin ore lie on the ground, and there is a chest at the end of the tunnel.
+Eine verfallene Kapelle mit Turmstumpf und Chor, davor ein überwachsener Friedhof; unter dem Chor liegt eine Gruft mit Särgen und Truhen.
+	A ruined chapel with the stump of a tower and a choir, in front of it an overgrown graveyard; under the choir lies a crypt with coffins and chests.
+Eine verfallene Ringburg mit Torhaus, Türmen, Hof und Bergfried: auf den Mauern hängen noch Fackelhalter, in der Schmiede liegt die Esse in Trümmern, im Keller stehen alte Truhen.
+	A ruined ring castle with a gatehouse, towers, a courtyard and a keep: torch holders still hang on the walls, the forge in the smithy lies in ruins, and old chests stand in the cellar.
+Eine verfallene Schmiede aus Ziegeln: die gemauerte Esse mit ihrem Schornstein steht noch, kalt und leer, dazu ein Klotz ohne Amboss, etwas Kohle und morsche Fässer, in den Ecken Truhen.
+	A ruined brick smithy: the brick forge with its chimney is still standing, cold and empty, along with a block without an anvil, some coal and rotten barrels, and chests in the corners.
+Eine verfallene Wassermühle: ein Mühlhaus aus Stein mit morschem Obergeschoss, daneben ein trockener Mühlgraben mit dem, was vom Wasserrad übrig ist; drinnen liegt ein zersprungener Mahlstein neben seinem morschen Getriebe.
+	A ruined watermill: a stone mill house with a rotten upper floor, next to it a dry millrace with what is left of the water wheel; inside, a cracked millstone lies next to its rotten gearing.
+Eine verlassene Fabrikhalle aus Ziegeln mit hohem Schornstein: drinnen rosten und modern eine Dampfmaschine, ein Sägewerk, eine Drahtzieherei und ein Förderband vor sich hin, dazwischen ein kalter Brennofen; auf der Galerie, im Kontor und im Heizraum liegen noch Kisten.
+	An abandoned brick factory hall with a tall chimney: inside, a steam engine, a sawmill, a wire-drawing bench and a conveyor belt are rusting and rotting away, with a cold kiln between them; there are still crates on the gallery, in the office and in the boiler room.
+Eine Wallburg der Bronzezeit: ein Erdwall mit morscher Palisade um den Platz, ein Tor, die Grundrisse der Hütten, eine Wachplattform und die Halle des Häuptlings.
+	A Bronze Age hillfort: an earth rampart with a rotten palisade around the grounds, a gate, the outlines of the huts, a lookout platform and the chieftain's hall.
+einem Segelsatz
+	1 sail set
+einem Tag
+	a day
+einen Bronze- oder Eisenamboss
+	a bronze or iron anvil
+einen Eisenamboss
+	an iron anvil
+Einfache Tür
+	Simple door
+Eingang
+	Input
+Eingestürzte Esse
+	Collapsed forge
+Eingestürzter Lehmofen
+	Collapsed clay furnace
+Eis
+	Ice
+# {0} LastsText(v.Hours)
+Eis {0}
+	Ice {0}
+Eisbär
+	Polar bear
+Eisbärin
+	Female polar bear
+Eisen
+	Iron
+Eisenamboss
+	Iron anvil
+Eisenerz
+	Iron ore
+# {0} Of(ore, FullOre)
+Eisenerz: {0}
+	Iron ore: {0}
+Eisenerzbrocken
+	Iron ore chunk
+Eisenlaterne
+	Iron lantern
+Eisenleiter
+	Iron ladder
+Eisentür
+	Iron door
+Eisenzaun
+	Iron fence
+Eisenzauntor
+	Iron fence gate
+Eisenzeit
+	Iron Age
+Eiserne Falltür
+	Iron trapdoor
+Eiserner Fackelhalter
+	Iron torch holder
+Eisschollen
+	Ice floes
+Eisschrank
+	Ice cabinet
+Eistruhe
+	Ice chest
+Elektroboot
+	Electric boat
+Elektroherd
+	Electric stove
+Elektromotor
+	Electric motor
+Elektroofen
+	Electric furnace
+Elritze
+	Minnow
+Ente
+	Duck
+Erdbeeren
+	Strawberries
+Erdbeerpflanze
+	Strawberry plant
+Erdbeersteckling
+	Strawberry cutting
+Erddach
+	Sod roof
+# {0} Soil.Percent(tier)
+Erde ({0} %)
+	Soil ({0}%)
+Erdnuss
+	Peanut
+Ergiebig
+	Bountiful
+ergiebig
+	bountiful
+Ergiebiger
+	Bountiful
+Erhitzen
+	Heat
+Ernte
+	Harvest
+Ernte-Portal
+	Harvest gantry
+Erz
+	Ore
+Erzrücken
+	Oreback
+Erztasche
+	Ore bag
+es dunkel ist
+	it is dark
+# {0} Need(job, At(1))
+es fehlt {0}
+	{0} missing
+# {0} string.Join(", ", missing)
+Es fehlt: {0}
+	Missing: {0}
+es hell ist
+	it is light
+es kälter als
+	it is colder than
+es wärmer als
+	it is warmer than
+Esse
+	Forge
+Etagenbett
+	Iron bunk bed
+etwa einem Monat
+	about a month
+# {0} months:0
+etwa {0} Monaten
+	about {0} months
+Fabrikruine
+	Factory ruin
+Fachwerk mit Lehm
+	Timber frame with clay
+# {0} Dyes.Adjective(d).ToLowerInvariant()
+Fachwerk, {0} verputzt
+	Timber frame, {0} plaster
+Fackel
+	Torch
+Fallgatter
+	Portcullis
+Falltür
+	Trapdoor
+falsche Länge
+	wrong length
+Falterfisch
+	Butterflyfish
+# {0} TierKey(tier)
+farmland{0}
+	=
+Farn
+	Fern
+Fass
+	Barrel
+Februar
+	February
+Federbett
+	Feather bed
+Feigenkaktus
+	Prickly pear
+Feile
+	File
+Feld
+	Field
+Feldschiene
+	Field rail
+Fellschlafsack
+	Fur sleeping bag
+Fellteppich
+	Fur rug
+Fenchel
+	Fennel
+Fernland: falsche Länge
+	Distant land: wrong length
+Fernland: unbekannte Stufe
+	Distant land: unknown level
+Fernland: zu viele Schichten
+	Distant land: too many layers
+Fernland: zu viele Schichten in einer Zelle
+	Distant land: too many layers in one cell
+Fertig geräuchert
+	Finished smoking
+Fertig getrocknet
+	Finished drying
+# {0} At(2).Count
+fertig {0}
+	{0} done
+fertig, dahinter ist kein Platz
+	done, no space behind it
+Fertig:
+	Done:
+# {0} Blooms(done.Count)
+Fertig: {0}
+	Done: {0}
+# {0} Blooms(done.Count)
+Fertig: {0}, glühend
+	Done: {0}, glowing
+Fertiger
+	Crafter
+Fertigungszentrum
+	Machining center
+Fertigungszentrum (läuft)
+	Machining center (running)
+festen Boden
+	solid ground
+fett
+	fat
+Feuchtefühler
+	Moisture sensor
+Feuerholz
+	Firewood
+# {0} wood.Count, {1} Baking.MaxWood
+Feuerholz: {0} von {1}
+	Firewood: {0} of {1}
+Feuerholzstapel
+	Firewood stack
+Feuersteinader
+	Flint vein
+Feuerstelle
+	Campfire
+Feuerstelle im Bau
+	Unfinished campfire
+# {0} wood
+Feuerstelle im Bau ({0} Feuerholz)
+	Unfinished campfire ({0} firewood)
+Feuerziegelmauer
+	Firebrick wall
+Feuerziegeln
+	Firebrick
+# {0} name
+Findling aus {0}
+	{0} boulder
+Firn
+	=
+# {0} name
+First ({0})
+	Ridge ({0})
+Fischkutter
+	Fishing trawler
+Flachs
+	Flax
+Flechtenboden
+	Lichen ground
+Flechtwerk mit frischem Lehmputz
+	Wattle with fresh clay plaster
+Flechtwerk mit rissigem Lehmputz
+	Wattle with cracked clay plaster
+Flechtzaun
+	Wattle fence
+Flechtzauntor
+	Wattle fence gate
+Fliegenpilz
+	Fly agaric
+Fließendes Wasser
+	Flowing water
+Floß
+	Raft
+Flunder
+	Flounder
+Flussgras
+	River grass
+Flusskrebs
+	Crayfish
+Flussmuscheln
+	River mussels
+Flusswasser
+	River water
+Flutender Hahnenfuß
+	Water crowfoot
+Flügelfenster
+	Casement window
+Forelle
+	Trout
+Frischherd
+	Finery hearth
+Frischling
+	Piglet
+Frisur
+	Hairstyle
+Frosch
+	Frog
+Froschlöffel
+	Water plantain
+Frost: bleibt aus
+	Frost: stays off
+# {0} Soil.Percent(RichTier)
+Fruchtbarer Boden ({0} %)
+	Fertile soil ({0}%)
+fräsen
+	mill
+Fräsmaschine
+	Milling machine
+Fräsmaschine (läuft)
+	Milling machine (running)
+Früchte halten kurz
+	Short-lived fruit
+Früchte halten lange
+	Long-lasting fruit
+Früchte reifen
+	Fruit is ripening
+# {0} days
+Früchte reifen, reif in etwa {0}, wenn das Wetter mitspielt
+	Fruit is ripening, ripe in about {0} if the weather plays along
+Frühling
+	Spring
+Funkbrett (an)
+	Radio board (on)
+Futtertrog
+	Feeding trough
+Fächerkoralle, gelb
+	Fan coral, yellow
+Fächerkoralle, rostrot
+	Fan coral, rust red
+Fächerkoralle, violett
+	Fan coral, purple
+Förderband
+	Conveyor belt
+Förderband (fallend)
+	Conveyor belt (down)
+Förderband (steigend)
+	Conveyor belt (up)
+Führt Wasser
+	Carries water
+# {0} SaltForBrine(tank.Count) - salt.Count
+Für Lake fehlen {0} Salz.
+	Brine needs {0} more salt.
+Gallenröhrling
+	Bitter bolete
+Gaslaterne
+	Gas lantern
+Gebläse
+	Blower
+Gebüsch
+	Shrub
+gedreht oder gepresst
+	turned or pressed
+Gefahr
+	Danger
+Gefelderter Grüntäubling
+	Green-cracking russula
+Gefriertruhe
+	Freezer
+Gefriertruhe (kühlt)
+	Freezer (cooling)
+gefräst
+	milled
+Gegenüber fehlt die zweite Schiene
+	The second rail is missing on the opposite side
+Gehäuse treiben
+	Beat the casing into shape
+Gehöft
+	Farmstead
+Gelb
+	Yellow
+Gelenk verschrauben
+	Screw the hinge together
+Gemauerter Herd
+	Brick stove
+# {0} HealthName(info.Health)
+gepflanzt, {0}
+	planted, {0}
+Gepflanzter Eichensamen
+	Planted acorn
+Geradeaus
+	Straight ahead
+Gerissenes Förderband
+	Torn conveyor belt
+geschmiedet
+	forged
+Geschnittener Rohrkolben
+	Cut cattail
+Geschnittenes Gras
+	Cut grass
+# {0} log.Name
+Geschälter {0}
+	Stripped {0}
+Gestampfte Erde
+	Rammed earth
+gestampfter Erde
+	Rammed earth
+Gestapelter Bambus
+	Stacked bamboo
+gesund
+	healthy
+Geweihkoralle, altrosa
+	Staghorn coral, dusty pink
+Geweihkoralle, graublau
+	Staghorn coral, gray-blue
+Geweihkoralle, ocker
+	Staghorn coral, ocher
+Geworfen
+	Thrown
+# {0} Text(projectile.Shot.Damage * Hardening.Sharpness(s), projec…
+geworfen: {0}
+	thrown: {0}
+# {0} Facings.Name(Modern.FacingOf(id) + (Wide(t) == 1 ? 0 : 1) & …
+Gibt nach {0} ab
+	Outputs to the {0}
+# {0} GinForce(at)
+Gibt {0} Kraft
+	Gives {0} shaft power
+# {0} power, {1} max
+Gibt {0} von {1} Kraft
+	Gives {0} of {1} shaft power
+Gifthäubling
+	Funeral bell
+Ginster
+	Broom
+Glasblock
+	Glass block
+Glasdach
+	Glass roof
+Glasdach-Schräge
+	Glass roof slope
+Glasscheibe
+	Glass pane
+Glasschwamm
+	Glass sponge
+Glatze
+	Bald
+Gleis
+	Track
+Glimmender Meiler
+	Smoldering charcoal mound
+Glänzender Lackporling
+	Reishi
+Glühende Koksofentür
+	Glowing coke oven door
+Glühende Zementierkiste
+	Glowing cementation chest
+Glühender Elektroofen
+	Glowing electric furnace
+Glühender Hochofen-Herd
+	Glowing blast furnace hearth
+Glühlampe
+	Light bulb
+Glühwürmchenfäden
+	Glowworm threads
+Gneis
+	Gneiss
+Gneis abbauen: helle und dunkle Bänder, liegt mit dem Granit tief unter allen Schichten, in Schild und Hochgebirge bis obenhin. Braucht eine Kupferspitzhacke
+	Mine gneiss: light and dark bands, lies with the granite deep below all layers, in the shield and in high mountains right up to the top. Needs a copper pickaxe
+Gneisgeröll
+	Gneiss rubble
+Gneisquadern
+	Gneiss ashlar
+Gold
+	=
+Golderz
+	Gold ore
+Goldkappe
+	Gold cap
+Goldmilchling
+	Gold drop milk cap
+Grabhügel
+	Burial mound
+Granit
+	Granite
+Granitquadern
+	Granite ashlar
+# {0} Soil.Percent(tier)
+Grasboden ({0} %)
+	Grassy soil ({0}%)
+# {0} TierKey(tier)
+grass{0}
+	=
+Grau
+	Gray
+grau
+	gray
+Grauer
+	Gray
+Greifer
+	Grabber
+# {0} DamageTypes.Name(creature.Attack)
+Greift an mit: {0}.
+	Attacks with: {0}.
+Greift nicht an.
+	Does not attack.
+Griff formen
+	Shape the grip
+# {0} woods[w].Name
+Grober Zaun aus {0}
+	Rough {0} fence
+# {0} woods[w].Name
+Grobes Zauntor aus {0}
+	Rough {0} fence gate
+Großblatt
+	Bigleaf
+Großer Windrotor
+	Large wind rotor
+# {0} Sets(s.Level), {1} 2 * s.Level + 1, {2} 2 * s.Level + 1
+Großer Windrotor mit {0} ({1} × {2})
+	Large wind rotor with {0} ({1} × {2})
+Großer Windrotor ohne Segel
+	Large wind rotor without sails
+Großes Wasserrad (5 × 5)
+	Large water wheel (5 × 5)
+# {0} s.Level, {1} LargeWheelStages
+Großes Wasserrad im Bau (Stufe {0} von {1})
+	Large water wheel under construction (stage {0} of {1})
+Großes Zahnrad
+	Large gear
+Grubenlampe
+	Miner's lamp
+Grubenlok
+	Mine locomotive
+Grubenlorchel
+	Elfin saddle
+Grundfels
+	Bedrock
+Grundrute
+	Bottom rod
+Grün
+	Green
+grün
+	green
+Grüner Bambus
+	Green bamboo
+Grüner Knollenblätterpilz
+	Death cap
+Gurtbett
+	Strap bed
+Gussform
+	Mold
+Gussform mit glühendem Metall
+	Mold with glowing metal
+gut genährt
+	well fed
+Göpel
+	Horse mill
+Haarfarbe
+	Hair color
+Hahn
+	Rooster
+Hahnenfuß
+	Buttercup
+# {0} name
+Halbblock aus {0}
+	{0} slab
+Halfter
+	Halter
+Halfter, am Göpel
+	Halter, at the horse mill
+Halfter, an deinem Seil
+	Halter, on your rope
+Halfter, vor dem Pflug
+	Halter, at the plow
+Halfter, wird geführt
+	Halter, being led
+Hallimasch
+	Honey fungus
+Haltegleis
+	Stop track
+Hammer
+	=
+Hammerwerk
+	Trip hammer
+Handbohrer
+	Hand drill
+Handmühle
+	Hand mill
+Hase
+	Hare
+Haufen
+	Pile
+Hautfarbe
+	Skin color
+Hebel
+	Lever
+Hebel (an)
+	Lever (on)
+Hebelwerk und Röhre einsetzen
+	Fit the lever action and the tube
+Hecht
+	Pike
+Heideboden
+	Heath soil
+Heidekraut
+	Heather
+Heidelbeeren
+	Blueberries
+Heidelbeersteckling
+	Blueberry cutting
+Heidelbeerstrauch
+	Blueberry bush
+Heizdeckenbett
+	Heated blanket bed
+Heizkörper
+	Radiator
+Heißer Lehmbackofen
+	Hot clay oven
+hell
+	light
+hellblond
+	light blond
+hellbraun
+	light brown
+Helle gestampfte Erde
+	Light rammed earth
+Helle verdichtete Erde
+	Light packed earth
+heller gestampfter Erde
+	Light rammed earth
+heller verdichteter Erde
+	Light packed earth
+Henne
+	Hen
+Herbst
+	Fall
+Herd
+	Stove
+Herd mit Bratenwender
+	Spit stove
+Hering
+	Herring
+Hier gestorben
+	Died here
+Hier lagerte jemand vor langer Zeit: kalte Feuerstelle, Trockengestelle und ein Windschirm aus Flechtwerk; in der Hütte liegt oft eine Truhe mit Feuersteinwerkzeugen und Fellen.
+	Someone camped here a long time ago: a cold campfire, drying racks and a wattle windbreak; in the hut there is often a chest with flint tools and hides.
+# {0} info.Warmer:0
+hier {0} °C wärmer als draußen
+	{0} °C warmer here than outside
+Himbeeren
+	Raspberries
+Himbeersteckling
+	Raspberry cutting
+Himbeerstrauch
+	Raspberry bush
+Himmelbett
+	Canopy bed
+Hirnkoralle, braunrot
+	Brain coral, reddish brown
+Hirnkoralle, oliv
+	Brain coral, olive
+Hirnkoralle, sandfarben
+	Brain coral, sand
+Hirsch
+	Stag
+Hirschohr
+	Deer ear
+Hochofen
+	Blast furnace
+Hochofen-Herd
+	Blast furnace hearth
+Hochspannung
+	High voltage
+Hoflampe
+	Yard lamp
+Hohes Gras
+	Tall grass
+Hohes Laichkraut
+	Tall pondweed
+Hohlraum
+	Cavity
+Holzeimer
+	Wooden bucket
+Holzkohle
+	Charcoal
+# {0} Of(coal, FullCoal)
+Holzkohle: {0}
+	Charcoal: {0}
+Holzkohlehaufen
+	Charcoal pile
+Holzleiter
+	Wooden ladder
+Holzrinne
+	Wooden flume
+Holztisch
+	Wooden table
+Holztür
+	Wooden door
+Honigschleuder
+	Honey extractor
+Hornblatt
+	Hornwort
+Huhn
+	Chicken
+Hummerpilz
+	Lobster mushroom
+Huscher
+	Skitterer
+# {0} FlumeRadius
+hält Äcker im Umkreis von {0} Blöcken feucht
+	keeps farmland within {0} blocks moist
+Hämatit
+	Hematite
+Hängelampe
+	Hanging lamp
+Höhle
+	Cave
+Höhlenfisch
+	Cave fish
+Hülsenpresse
+	Case press
+Igelstachelbart
+	Lion's mane
+# {0} Rotors.StageNames[s.Level], {1} Rotors.StagePlanks[s.Level]
+Im Bau: als Nächstes {0} mit {1} Brettern
+	Under construction: next {0} with {1} planks
+im Grasboden unter freiem Himmel
+	in grassy soil under the open sky
+# {0} Text(t.Damage, t.Blow.Level, DamageTypes.Of(t))
+Im Nahkampf: {0}
+	In melee: {0}
+im Pilzkasten
+	in the mushroom box
+im Strohbeet
+	in the straw bed
+Im Tiegel
+	In the crucible
+# {0} string.Join(", ", melting)
+Im Tiegel: {0}
+	In the crucible: {0}
+in das
+	into the
+# {0} trees
+in der Erde neben lebenden {0}
+	in the soil next to living {0}
+in die
+	into the
+Indigo-Reizker
+	Indigo milk cap
+Industriezeit
+	Industrial Age
+Irokese
+	Mohawk
+Isolator
+	Insulator
+Isoliertes Kabel
+	Insulated cable
+ist
+	here
+Januar
+	January
+jemand in der Nähe ist
+	someone is nearby
+Juli
+	July
+jung
+	young
+# {0} days
+jung, trägt frühestens in etwa {0}
+	young, bears in about {0} at the earliest
+Jungbär
+	Bear cub
+Junge Kürbisranke
+	Young pumpkin vine
+Junger Braunbär
+	Brown bear cub
+Junger Eisbär
+	Polar bear cub
+Junger Kürbis
+	Young pumpkin
+Junger Schwarzbär
+	Black bear cub
+Junghahn
+	Young rooster
+Junghenne
+	Young hen
+Juni
+	June
+Kabel
+	Cable
+Kabeldurchführung
+	Cable duct
+Kabeljau
+	Cod
+# {0} Level, {1} X, {2} Z
+Kachel {0}/{1}/{2}
+	Tile {0}/{1}/{2}
+# {0} animal, {1} NutritionName(nutrition)
+Kadaver ({0}, {1})
+	Carcass ({0}, {1})
+Kalb
+	Calf
+Kalk
+	Lime
+Kalk-Stalagmit
+	Lime stalagmite
+Kalk-Stalaktit
+	Lime stalactite
+Kalkerde
+	Lime earth
+Kalkstein
+	Limestone
+Kalksteinquadern
+	Limestone ashlar
+Kalksäule
+	Lime column
+# {0} HoursText(v.Hours)
+Kalt, Brennstoff für {0}
+	Cold, fuel for {0}
+Kaltwasserkoralle
+	Cold-water coral
+Kapelle
+	Chapel
+Kapok
+	=
+Kapokbretter
+	Kapok planks
+Kapokholz
+	Kapok
+Kapoklaub
+	Kapok leaves
+Kapokstamm
+	Kapok log
+karg
+	barren
+Karpfen
+	Carp
+Kartenkachel zu lang
+	Map tile too long
+Kartoffelbovist
+	Earthball
+Kastenbett
+	Box bed
+kaum etwas
+	hardly any
+Keiler
+	Boar
+Kein Eis
+	No ice
+kein Platz
+	no space
+Kein Platz für das Portal
+	No space for the gantry
+# {0} GinTrouble(trouble)
+Kein Platz für das Tier: {0}
+	No space for the animal: {0}
+# {0} done
+Kein Rauch, das Feuer brennt zu heiß{0}
+	No smoke, the fire burns too hot{0}
+# {0} done
+Kein Rauch{0}
+	No smoke{0}
+kein Strom
+	no power
+Kein Tier angespannt
+	No animal hitched
+Kein Volk
+	No colony
+kein Volk in der Nähe
+	no colony nearby
+kein Zinn
+	no tin
+Kein zweiter Umspanner an der Leitung
+	No second transformer on the line
+Keine Kartenkachel
+	Not a map tile
+keine Rähmchen
+	no frames
+keine Spur
+	no trace
+keiner
+	none
+Kerze
+	Candle
+Kerzenhalter
+	Candle holder
+Kesselblech
+	Boiler plate
+Kiefer
+	Pine
+Kiefern
+	Pine
+Kiefernbretter
+	Pine planks
+Kiefernholz
+	Pine
+Kiefernnadeln
+	Pine needles
+Kiefernstamm
+	Pine log
+Kiefernstamm (gesetzt)
+	Pine log (placed)
+Kiefernstamm mit Harz
+	Pine log with resin
+Kiefernstamm, Harz abgesammelt
+	Pine log, resin collected
+Kies
+	Gravel
+Kiesel
+	Pebbles
+Kinnbart
+	Goatee
+Kitz
+	Fawn
+Klappbett
+	Folding bed
+Kleines Wasserrad
+	Small water wheel
+Kleines Wasserrad (3 × 3)
+	Small water wheel (3 × 3)
+Klimagerät
+	Air conditioner
+Klinge schleifen
+	Sharpen the blade
+Klinge treiben
+	Beat the blade into shape
+Klopfen
+	Knapping
+Klotzbeute
+	Log hive
+Klüftling
+	Cragling
+# {0} animal
+Knochen ({0})
+	Bones ({0})
+Kohl
+	Cabbage
+Kohle
+	Coal
+Koks
+	Coke
+Koksofen
+	Coke oven
+Koksofentür
+	Coke oven door
+Konglomerat
+	Conglomerate
+Konglomerat abbauen: gerundete Kiesel, zu Fels verkittet, meist unten in den Schichten von Becken und Tafel. Braucht eine Kupferspitzhacke
+	Mine conglomerate: rounded pebbles cemented into rock, mostly at the bottom of the layers of basin and platform. Needs a copper pickaxe
+Konglomeratgeröll
+	Conglomerate rubble
+Konglomeratquadern
+	Conglomerate ashlar
+Konstruktionsblock
+	Construction block
+Korallenfels, altrosa
+	Coral rock, dusty pink
+Korallenfels, ocker
+	Coral rock, ocher
+Korallenfels, violett
+	Coral rock, purple
+Korallenriff
+	Coral reef
+Kornblume
+	Cornflower
+Kraftquelle
+	Shaft power source
+Krake
+	Octopus
+Krebsschere
+	Water soldier
+Kreidefels
+	Chalk
+Kreidefels abbauen: weich und fast weiß, in Schichten der Tafel und der Becken, oft mit Feuerstein. Braucht eine Kupferspitzhacke; die Mühle macht Kalk daraus
+	Mine chalk: soft and almost white, in layers of the platform and the basins, often with flint. Needs a copper pickaxe; the mill turns it into lime
+Kreidegeröll
+	Chalk rubble
+Kreidequadern
+	Chalk ashlar
+Krustenkorallen
+	Crust corals
+kräftig
+	sturdy
+Kugelkaktus
+	Barrel cactus
+Kuh
+	Cow
+Kupferamboss
+	Copper anvil
+Kupferbrocken
+	Copper chunk
+Kupferdach
+	Copper roof
+Kupferkabel
+	Copper cable
+Kupferkies
+	Chalcopyrite
+Kupferlampe
+	Copper lamp
+Kupferner Fackelhalter
+	Copper torch holder
+kupferrot
+	copper red
+Kupferzeit
+	Copper Age
+Kupplung (ausgerückt)
+	Clutch (disengaged)
+Kupplung (eingerückt)
+	Clutch (engaged)
+kurz
+	short
+Köcher
+	Quiver
+Kühlschrank
+	Fridge
+Kühlschrank (kühlt)
+	Fridge (cooling)
+Kühlt
+	Cooling
+# {0} v.Degrees
+Kühlt aus: {0} °C
+	Cooling down: {0} °C
+Küken
+	Chick
+kümmerlich
+	stunted
+Kürbis
+	Pumpkin
+Kürbispflanze
+	Pumpkin plant
+Kürbisranke
+	Pumpkin vine
+Kürzen
+	Shorten
+l Honig
+	l of honey
+Lachs
+	Salmon
+Laderaum
+	Hold
+Ladestation
+	Charging station
+Ladestation (lädt)
+	Charging station (charging)
+Ladesäule
+	Charging post
+Lagerleitung
+	Storage line
+Lagermelder
+	Storage sensor
+Lagermelder (meldet)
+	Storage sensor (signaling)
+Lagerzugang
+	Storage access
+Laichkraut
+	Pondweed
+Lamm
+	Lamb
+langer Bart
+	long beard
+Lastkahn
+	Barge
+Laubbäumen
+	deciduous trees
+Lauf bohren
+	Drill the barrel
+Lauf einlegen
+	Fit the barrel
+Lauf glätten
+	Smooth the barrel
+Laufende Dampfmaschine
+	Running steam engine
+Laufender Elektromotor
+	Running electric motor
+Laufwerk
+	Drive
+Lavendel
+	Lavender
+Leberpilz
+	Liver mushroom
+Leder aufziehen
+	Put on the leather
+Ledersack
+	Leather sleeping bag
+Ledersessel
+	Leather armchair
+Leer
+	Empty
+leer
+	empty
+Leerer Ambossklotz
+	Empty anvil block
+Legenest
+	Nest box
+Lehmbackofen
+	Clay oven
+Lehmflechtwerk
+	Wattle and daub
+Lehmherd
+	Clay stove
+Lehmziegel
+	Mudbrick
+Lehmziegeln
+	Mudbrick
+leinen
+	linen
+Leinenhängematte
+	Linen hammock
+Leinensack
+	Linen sleeping bag
+Leselampe an
+	Reading lamp on
+Leuchtpilz
+	Glowing mushroom
+Liane
+	Liana
+Lichtfühler
+	Light sensor
+# {0} name
+Liegender {0}stamm
+	Fallen {0} log
+Limonit
+	Limonite
+Lore
+	Mine cart
+Lose Braunkohle
+	Loose lignite
+Lose Steine
+	Loose stones
+# {0} rock < Old ? OldNames[rock] : New[rock - Old].Name
+Lose Steine aus {0}
+	Loose {0} stones
+Lose Stöcke
+	Loose sticks
+Lose Zinkblende
+	Loose sphalerite
+Loser Feuerstein
+	Loose flint
+Loser Hämatitbrocken
+	Loose hematite chunk
+Loser Kupferkiesbrocken
+	Loose chalcopyrite chunk
+Loser Limonitbrocken
+	Loose limonite chunk
+Loser Magnetitbrocken
+	Loose magnetite chunk
+Loser Malachitbrocken
+	Loose malachite chunk
+Loser Pyritbrocken
+	Loose pyrite chunk
+Loser Wismutglanz
+	Loose bismuthinite
+Loser Zinnstein
+	Loose cassiterite
+Loses Weißbleierz
+	Loose cerussite
+Luft
+	Air
+Lunte anbringen
+	Attach the match cord
+Luntenschloss einsetzen
+	Fit the matchlock
+Luppe
+	Bloom
+Lärche
+	Larch
+Lärchen
+	Larch
+Lärchenbretter
+	Larch planks
+Lärchenholz
+	Larch
+Lärchennadeln
+	Larch needles
+Lärchenstamm
+	Larch log
+Läufe
+	Barrels
+läuft aus
+	running out
+# {0} SprinklerUse:0
+Läuft mit {0} l/min
+	Runs at {0} l/min
+Löffelbohrer
+	Spoon auger
+Lötautomat
+	Soldering machine
+Lötet
+	Soldering
+Lötplatz
+	Soldering table
+# {0} v.Job.Done, {1} Soldering.Pads.Length + blobs
+Lötstellen: {0} von {1}
+	Solder points: {0} of {1}
+# {0} watts:0
+Macht {0} W
+	Makes {0} W
+Magazinbeute
+	Box hive
+mager
+	lean
+Magnetit
+	Magnetite
+Mai
+	May
+Makrele
+	Mackerel
+Malachit
+	Malachite
+Mammutbaum
+	Redwood
+Mammutbaumbretter
+	Redwood planks
+Mammutbaumholz
+	Redwood
+Mammutbaumnadeln
+	Redwood needles
+Mammutbaumstamm
+	Redwood log
+Mandelegerling
+	Almond mushroom
+Maniok
+	Cassava
+Margerite
+	Daisy
+Marmor
+	Marble
+Marmor abbauen: weiß mit grauen Schlieren, zwischen verkipptem Schiefer im Faltengürtel und als Linse im Gneis. Braucht eine Kupferspitzhacke; die Mühle macht Kalk daraus
+	Mine marble: white with gray streaks, between tilted slate in the fold belt and as a lens in gneiss. Needs a copper pickaxe; the mill turns it into lime
+Marmorgeröll
+	Marble rubble
+Marmorquadern
+	Marble ashlar
+Mast
+	=
+Maulwurfshügel
+	Molehill
+Meeresschildkröte
+	Sea turtle
+mehr als
+	more than
+Messer
+	Knife
+Miesmuscheln
+	Blue mussels
+Mittelmeerzypresse
+	Mediterranean cypress
+Mittelmeerzypressen
+	Mediterranean cypress
+Mittelmeerzypressenlaub
+	Mediterranean cypress leaves
+Mittelmeerzypressenstamm
+	Mediterranean cypress log
+Moderne
+	Modern Age
+Mohn
+	Poppy
+Mohnfeld
+	Poppy field
+Moltebeeren
+	Cloudberries
+Moltebeerpflanze
+	Cloudberry plant
+Moltebeersteckling
+	Cloudberry cutting
+Mondnacht
+	Moonlit night
+Moosbeeren
+	Cranberries
+Moosbeersteckling
+	Cranberry cutting
+Moosbeerstrauch
+	Cranberry bush
+Moosboden
+	Moss ground
+Morsche Achse
+	Rotten axle
+Morsche Windradnabe
+	Rotten wind rotor hub
+# {0} name
+Morscher {0}stumpf
+	Rotten {0} stump
+Morsches Fass
+	Rotten barrel
+Morsches Sägewerk
+	Rotten sawmill
+Morsches Wasserrad
+	Rotten water wheel
+Morsches Winkelgetriebe
+	Rotten angle gear
+Motor
+	=
+Muscheln
+	Seashells
+Mutterschaf
+	Ewe
+März
+	March
+Möhrenpflanze
+	Carrot plant
+Möwe
+	Seagull
+Mühle
+	Mill
+Mühle am Bach
+	Mill by the stream
+Mühlenruine
+	Mill ruin
+Nach links
+	To the left
+Nach rechts
+	To the right
+Nadel
+	Pin
+Nadelbäumen
+	conifers
+Netz
+	Net
+Nicht angeschlossen
+	Not connected
+nicht angeschlossen
+	not connected
+noch 1 Tag
+	1 day left
+noch ein Schub
+	1 more flush
+# {0} info.Left
+noch {0} Schübe
+	{0} more {0?flush|flushes}
+# {0} Tenths / 10.0:0.0
+noch {0} Spielstunden
+	{0} game hours left
+# {0} days
+noch {0} Tage
+	{0} {0?day|days} left
+Norden
+	North
+Nord–Süd
+	North–south
+November
+	=
+Nubische Ziege
+	Nubian goat
+Nubischer Steinbock
+	Nubian ibex
+# {0} MonthsText(info.CuttingMonths)
+nächster Steckling in {0}
+	next cutting in {0}
+oben
+	up
+# {0} Facings.Name(Facings.Of(id))
+Oben fehlt eine Holzrinne: im {0} neben dem Rad, einen Block höher als die Nabe
+	A wooden flume is missing at the top: to the {0} of the wheel, one block higher than the hub
+Obstpresse
+	Fruit press
+Ofenklappe
+	Furnace hatch
+Offen
+	Open
+offen
+	open
+ohne Früchte
+	without fruit
+# {0} days
+ohne Früchte, blüht in etwa {0}, wenn das Wetter mitspielt
+	without fruit, blooms in about {0} if the weather plays along
+# {0} string.Join(", ", melting)
+Ohne Tiegel: {0}
+	Without a crucible: {0}
+Oktober
+	October
+oliv
+	olive
+Orange
+	=
+Orangefarben
+	Orange
+Orgelkaktus
+	Organ pipe cactus
+Osten
+	East
+Packkohle
+	Packing charcoal
+Papageifisch
+	Parrotfish
+Pastinake
+	Parsnip
+Patronen
+	Cartridges
+Pelzsack
+	Pelt sleeping bag
+Pferdeschwanz
+	Ponytail
+Pfifferling
+	Chanterelle
+# {0} Soil.MadePercent
+Pflanzerde ({0} %)
+	Potting soil ({0}%)
+Pflanzkübel
+	Planter
+Pflücken dauert 35 % länger
+	Picking takes 35% longer
+Pflücken geht 35 % schneller
+	Picking is 35% faster
+Phosphorit
+	Phosphate
+Phosphoritgestein
+	Phosphate rock
+Pilz
+	Mushroom
+Pilzbrut
+	Mushroom spawn
+Pilzkasten
+	Mushroom box
+Planken
+	Planks
+Platine
+	Circuit board
+Pochwerk
+	Stamp mill
+poliertem Andesit
+	Polished andesite
+poliertem Basalt
+	Polished basalt
+poliertem Gneis
+	Polished gneiss
+poliertem Granit
+	Polished granite
+poliertem Kalkstein
+	Polished limestone
+poliertem Konglomerat
+	Polished conglomerate
+poliertem Marmor
+	Polished marble
+poliertem Sandstein
+	Polished sandstone
+poliertem Schiefer
+	Polished slate
+poliertem Stein
+	Polished stone
+poliertem Tonstein
+	Polished claystone
+polierter Kreide
+	Polished chalk
+# {0} RockNames[i]
+Polierter {0}
+	Polished {0}
+# {0} New[i].Name
+Poliertes {0}
+	Polished {0}
+Prellbock
+	Buffer stop
+pressen
+	press
+Pulver und Geschosse einsetzen
+	Load the powder and projectiles
+Pumpe
+	Pump
+Pumpwerk und Röhre einsetzen
+	Fit the pump action and the tube
+Purpurherz
+	Purpleheart
+Purpurherzbretter
+	Purpleheart planks
+Purpurherzholz
+	Purpleheart
+Purpurherzlaub
+	Purpleheart leaves
+Purpurherzstamm
+	Purpleheart log
+Pyrit
+	Pyrite
+# {0} RockNames[i]
+Quadermauer aus {0}
+	{0} ashlar wall
+Qualle
+	Jellyfish
+Quarzgang
+	Quartz vein
+Quarzkristalle
+	Quartz crystals
+Quellmoos
+	Water moss
+Radkranz
+	Rim
+Radleuchter
+	Wheel chandelier
+Regal
+	Shelf
+Reh
+	Roe deer
+Reich
+	Rich
+reich
+	rich
+Reicher
+	Rich
+reicht noch 1 Stunde
+	lasts 1 more hour
+reicht noch keine halbe Stunde
+	lasts less than half an hour
+# {0} hours
+reicht noch {0} Stunden
+	lasts {0} more {0?hour|hours}
+# {0} hours / 24
+reicht noch {0} Tage
+	lasts {0} more {0?day|days}
+reif
+	ripe
+# {0} days.Replace("Tagen", "Tage").Replace("einem", "einen")
+reif, noch etwa {0}
+	ripe, for about {0} more
+reife Beeren fallen um 35 % früher
+	ripe berries fall 35% sooner
+reife Beeren hängen 35 % länger
+	ripe berries stay on 35% longer
+Reiher
+	Heron
+Reis
+	Rice
+Reisebündel
+	Travel bedroll
+Reisighaufen
+	Brushwood pile
+Rennofen
+	Bloomery
+Rennofen-Kamin
+	Bloomery chimney
+Rentierflechte
+	Reindeer lichen
+Reuse
+	Fish trap
+Riemen
+	Oars
+Riementang
+	Thongweed
+Rieselrohr
+	Drip pipe
+Rieselrohr (mit Wasser)
+	Drip pipe (with water)
+Riesenbovist
+	Giant puffball
+Riesenmuschel
+	Giant clam
+Riesenträuschling
+	Wine cap
+Riffhai
+	Reef shark
+Ringrute
+	Ringed rod
+Rissige Erde
+	Cracked earth
+Robbe
+	Seal
+Rochen
+	Ray
+Roggen
+	Rye
+Roh:
+	Raw:
+Roheisen
+	Pig iron
+Rohling
+	Blank
+Rohlinge verbinden
+	Join the blanks
+Rohr
+	Pipe
+Rohrkolben
+	Cattail
+Rollenrute
+	Reel rod
+Rolltor
+	Roller gate
+Rosa
+	Pink
+Rosa Helmling
+	Pink bonnet
+Rosenseitling
+	Pink oyster mushroom
+rosig
+	rosy
+Rot
+	Red
+rot
+	red
+Rotalgen
+	Red algae
+Rotauge
+	Roach
+Rote Johannisbeeren
+	Red currants
+Roter Johannisbeersteckling
+	Red currant cutting
+Roter Johannisbeerstrauch
+	Red currant bush
+Roter Ton
+	Red clay
+Ruderboot
+	Rowboat
+ruhig
+	calm
+Ruht: Es gibt nichts zu tun
+	Idle: nothing to do
+Ruine
+	Ruin
+Rumpf
+	Hull
+Runzeliges Samthäubchen
+	Fool's conecap
+Rutsche
+	Chute
+Räuchergestell
+	Smoking rack
+Räucherpfanne
+	Smoking pan
+# {0} HoursText(v.Hours) + done
+Räuchert im Freien, noch {0}
+	Smoking in the open, time left: {0}
+# {0} HoursText(v.Hours) + done
+Räuchert unter dem Dach, noch {0}
+	Smoking under the roof, time left: {0}
+# {0} HoursText(v.Hours) + done
+Räuchert, noch {0}
+	Smoking, time left: {0}
+Röhrenschwamm
+	Tube sponge
+Röhrenwürmer
+	Tube worms
+Rübenpflanze
+	Turnip plant
+# {0} armor * 100:0
+Rüstung {0} %
+	Armor {0}%
+Rüstungsständer
+	Armor stand
+Saatgut
+	Seeds
+Saatguttasche
+	Seed bag
+Salpeter
+	Saltpeter
+Salpetergestein
+	Saltpeter rock
+Salz
+	Salt
+Sand
+	=
+sandfarben
+	sandy
+Sandstein
+	Sandstone
+Sandsteinquadern
+	Sandstone ashlar
+Satansröhrling
+	Devil's bolete
+Savannengras
+	Savanna grass
+# {0} damage:0.##, {1} level, {2} DamageTypes.Name(type)
+Schaden {0}, Schadensstufe {1}, {2}
+	Damage {0}, damage tier {1}, {2}
+Schafgarbe
+	Yarrow
+Schaft schnitzen
+	Carve the stock
+Schaltuhr
+	Timer
+Schaufeln
+	Paddles
+Schaufelräder
+	Paddle wheels
+Scheibe
+	Pane
+Schiefer
+	Slate
+Schieferdach
+	Slate roof
+Schieferquadern
+	Slate ashlar
+Schiene
+	Rail
+Schild
+	Sign
+Schilf
+	Reed
+Schilfmatte
+	Reed mat
+Schindeldach
+	Shingle roof
+Schlacke
+	Slag
+Schlackenstein
+	Slag brick
+schlank
+	slim
+Schlickgänger
+	Mire walker
+Schlitten aufschieben
+	Fit the slide
+Schloss einsetzen
+	Fit the lock
+Schlotgestein
+	Vent rock
+Schmelzgut
+	To melt
+Schmelzofen
+	Smelting furnace
+Schmied
+	Blacksmith
+schmilzt nicht
+	does not melt
+# {0} LastsText(v.Hours)
+Schnee {0}
+	Snow {0}
+Schneedecke
+	Snow cover
+Schneeziege
+	Mountain goat
+Schnitzbock
+	Shaving horse
+Schnurrbart
+	Mustache
+Schornstein
+	Chimney
+# {0} name
+Schornstein aus {0}
+	{0} chimney
+Schrank
+	Cabinet
+Schraube
+	Propeller
+Schraubenziege
+	Markhor
+Schreibtisch
+	Desk
+# {0} v.Step + 1, {1} plan.Steps.Length, {2} step.Name, {3} WeaponBench.ToolName(step.Tool)
+Schritt {0} von {1}: {2} ({3})
+	Step {0} of {1}: {2} ({3})
+schulterlang
+	shoulder-length
+Schuppiger Porling
+	Dryad's saddle
+Schusswaffen
+	Firearms
+schwache Wurzeln
+	weak roots
+Schwamm
+	Sponge
+Schwarz
+	Black
+schwarz
+	black
+Schwarzbär
+	Black bear
+Schwarzbärin
+	Female black bear
+Schwarze Johannisbeeren
+	Black currants
+Schwarzer Johannisbeersteckling
+	Black currant cutting
+Schwarzer Johannisbeerstrauch
+	Black currant bush
+Schwefel
+	Sulfur
+Schwefelkruste
+	Sulfur crust
+Schwefelporling
+	Sulfur shelf
+# {0} HoursText(v.Hours)
+Schwelt, noch {0}
+	Smoldering, {0} left
+Schwärzender Saftling
+	Blackening waxcap
+Schäfte und Anbauteile
+	Stocks and attachments
+Schönfruchtbeeren
+	Beautyberries
+Schönfruchtsteckling
+	Beautyberry cutting
+Schönfruchtstrauch
+	Beautyberry bush
+Schöpfrad
+	Scoop wheel
+Schöpft nicht: unter der Nabe ist kein Wasser
+	Not scooping: there is no water below the hub
+# {0} ScoopFlow * rate:0.#
+Schöpft {0} l/min
+	Scoops {0} l/min
+Schürfgrube
+	Prospecting pit
+Seeanemone
+	Sea anemone
+Seefeder
+	Sea pen
+Seegras
+	Seagrass
+Seeigel
+	Sea urchin
+Seepocken
+	Barnacles
+Seerose
+	Water lily
+Seestern
+	Starfish
+Segel
+	Sail
+Segelboot
+	Sailboat
+Segge
+	Sedge
+sehr dunkel
+	very dark
+sehr hell
+	very light
+sehr viel
+	a great deal
+Seilhängematte
+	Rope hammock
+Seilleiter
+	Rope ladder
+Seitenscheitel
+	Side part
+September
+	=
+Shiitake
+	=
+Siedepfanne
+	Boiling pan
+Siedepfanne aus Bronze
+	Bronze boiling pan
+Siedepfanne aus Kupfer
+	Copper boiling pan
+Silbergras
+	Silver grass
+Sirohi
+	=
+Sojabohne
+	Soybean
+Solarzelle
+	Solar panel
+Soldatensack
+	Soldier's sleeping bag
+Sommer
+	Summer
+Sonnenblume
+	Sunflower
+Sonstiges
+	Other
+Spanten
+	Ribs
+Speichen
+	Spokes
+Speisemorchel
+	Morel
+Speitäubling
+	Sickener
+Spiegellampe
+	Mirror lamp
+Spitzkegeliger Kahlkopf
+	Liberty cap
+Sprossenfenster
+	Lattice window
+Späne
+	Shavings
+Späne voll
+	Shavings full
+Stahl
+	Steel
+Stahlrohrbett
+	Tubular steel bed
+Stahlrohrstuhl
+	Tubular steel chair
+Stahltisch
+	Steel table
+Stamm mit Kerben
+	Notched log
+Stampflehm
+	Cob
+Standkorb
+	Standing basket
+Stange
+	Rod
+starke Wurzeln
+	strong roots
+Starkstromkabel
+	Heavy-duty cable
+Statur
+	Build
+Steckling
+	Cutting
+# {0} days
+Steckling, treibt in etwa {0} aus
+	Cutting, sprouts in about {0}
+Steckling: mit dem Messer schneiden
+	Cutting: take it with the knife
+Steckregal
+	Branch shelf
+Stehlampe
+	Floor lamp
+# {0} at.X, {1} at.Y, {2} at.Z
+Steht still: bei {0} {1} {2} ist etwas im Weg
+	Stopped: something is in the way at {0} {1} {2}
+Steht still: braucht Futter
+	Stopped: needs feed
+Steht still: das Wasser fließt nicht
+	Stopped: the water is not flowing
+Steht still: Die Bremse ist angezogen
+	Stopped: the brake is applied
+Steht still: keine Schaufel in fließendem Wasser
+	Stopped: no paddle in flowing water
+# {0} GinTrouble(trouble)
+Steht still: {0}
+	Stopped: {0}
+Stein
+	Stone
+Steiniger Sand
+	Stony sand
+Steinkohle
+	Hard coal
+Steinkreis
+	Stone circle
+Steinpilz
+	Porcini
+Steinquadern
+	Stone ashlar
+Steinsalz
+	Rock salt
+Steinschlagplatz
+	Knapping site
+Steintisch
+	Stone table
+Steinzaun
+	Stone fence
+Steinzeit
+	Stone Age
+Steuerkasten
+	Control box
+Steuerplatine fertig
+	Control board done
+Steuerung
+	Controls
+# {0} view.Pass + 1, {1} RollMotion.Passes
+Stich {0} von {1}
+	Pass {0} of {1}
+Stier
+	Bull
+Stockbett
+	Wooden bunk bed
+Stockleiter
+	Stick ladder
+Stollen
+	Mine tunnel
+stone
+	=
+Stoppeln
+	Stubble
+Strandkrabbe
+	Shore crab
+Strandling
+	Shoreweed
+Strohbeet
+	Straw bed
+Strohbett
+	Straw bed
+Strohdach
+	Thatched roof
+Strohkranz
+	Straw wreath
+Strohmatte
+	Straw mat
+Strohpilz
+	Straw mushroom
+Strohsack
+	Straw sack
+Stromerzeuger
+	Generator
+Strommast
+	Power pole
+Stromschalter
+	Power switch
+Stromschalter (an)
+	Power switch (on)
+strubbelig
+	tousled
+Stuhl
+	Chair
+Stählerner Fackelhalter
+	Steel torch holder
+Stützgabel schnitzen
+	Carve the support fork
+Sumpfzypresse
+	Bald cypress
+Sumpfzypressen
+	Bald cypress
+Sumpfzypressenbretter
+	Bald cypress planks
+Sumpfzypressenholz
+	Bald cypress
+Sumpfzypressennadeln
+	Bald cypress needles
+Sumpfzypressenstamm
+	Bald cypress log
+Sägewerk
+	Sawmill
+Säulenkaktus
+	Column cactus
+Süden
+	South
+Süßholz
+	Licorice
+Tang
+	Kelp
+Tank voll
+	Tank full
+Tasche
+	Bag
+Tausend Bienen
+	Thousand bees
+Tauwerk
+	Rigging
+Teichrose
+	Yellow water lily
+Tellerkoralle, altrosa
+	Plate coral, dusty pink
+Tellerkoralle, braun
+	Plate coral, brown
+Tellerkoralle, graugrün
+	Plate coral, gray-green
+Thermometer
+	=
+Thunfisch
+	Tuna
+Tiegel
+	Crucible
+Tiegel leer
+	Crucible empty
+Tiegel und Gussform
+	Crucible and mold
+Tier
+	Animal
+Tischkoralle
+	Table coral
+Tod
+	Death
+Ton
+	Clay
+Tonstein
+	Claystone
+Tonstein abbauen: rotbraun und dünn geschichtet, in Becken, unter der Tafel und zwischen alten Lavaströmen. Braucht eine Kupferspitzhacke
+	Mine claystone: reddish brown and thinly layered, in basins, below the platform and between old lava flows. Needs a copper pickaxe
+Tonsteingeröll
+	Claystone rubble
+Tonsteinquadern
+	Claystone ashlar
+Torf
+	Peat
+Totentrompete
+	Black trumpet
+Tragflügel
+	Foils
+Tragflügelboot
+	Hydrofoil
+Treibholz
+	Driftwood
+Treibtang
+	Sargassum
+# {0} name
+Treppe aus {0}
+	{0} stairs
+Trichter
+	Hopper
+Trichter treiben
+	Beat the funnel into shape
+Trocken
+	Dry
+Trockengestell
+	Drying rack
+Trockenmauer
+	Dry stone wall
+# {0} HoursText(v.Hours) + done
+Trocknet langsam in stehender Luft, noch {0}
+	Drying slowly in still air, time left: {0}
+# {0} HoursText(v.Hours) + done
+Trocknet langsam unter dem Dach, noch {0}
+	Drying slowly under the roof, time left: {0}
+# {0} HoursText(v.Hours) + done
+Trocknet, noch {0}
+	Drying, time left: {0}
+Trommel einsetzen
+	Fit the cylinder
+Truhe
+	Chest
+Truhenbett
+	Chest bed
+trägt reich
+	heavy bearer
+trägt schwach
+	light bearer
+Türantrieb
+	Door drive
+Türantrieb (wach)
+	Door drive (awake)
+Türkis
+	Turquoise
+Uhrwerklampe
+	Clockwork lamp
+Umspanner
+	Transformer
+Unangezündete Fackel
+	Unlit torch
+unbekannt
+	unknown
+# {0} data[0]
+Unbekanntes Chunk-Format {0}
+	Unknown chunk format {0}
+unbekanntes Format
+	unknown format
+unten
+	down
+unter einer Stunde
+	less than an hour
+Unterwäsche
+	Underwear
+Ventil offen
+	valve open
+Verdichtete Erde
+	Packed earth
+verdichteter Erde
+	Packed earth
+Verdorben
+	Spoiled
+Verfallene Hütte
+	Ruined hut
+Verkohlte Reste
+	Charred remains
+Verlassene Schmiede
+	Abandoned smithy
+Verlassenes Lager
+	Abandoned camp
+Verrostete Dampfmaschine
+	Rusted steam engine
+Verrostete Drahtzieherei
+	Rusted wire-drawing bench
+Verrostete Schiene
+	Rusted rail
+Verrostetes Rohr
+	Rusted pipe
+Verschluss anpassen
+	Adjust the action
+Verschluss einsetzen
+	Fit the action
+Verschneit
+	Snowy
+Verschneites Eis
+	Snow-covered ice
+Verschossen
+	When shot
+Verschossen (zum Schaden von Bogen oder Armbrust)
+	When shot (added to the damage of the bow or crossbow)
+Verstellbett
+	Adjustable bed
+Versunkener Ast
+	Sunken branch
+Versunkener Stamm
+	Sunken log
+Verteilergetriebe
+	Distribution gearbox
+Verwelkte Kürbisranke
+	Withered pumpkin vine
+Verzweigtes Eichenlaub
+	Branching oak leaves
+viel
+	a lot
+Violett
+	Purple
+Violetter Dickfuß
+	Violet webcap
+Vitrine
+	Display case
+# {0} Colony.StrengthName(view.Strength)
+Volk: {0}
+	Colony: {0}
+Vollbart
+	full beard
+volle Waben
+	full combs
+Voller Bienenkorb
+	Full skep
+von Hand
+	by hand
+Vorrat knapp
+	Stores low
+Vorratsgefäß
+	Storage jar
+Wachstuchsack
+	Waxed cloth sleeping bag
+Wachturm-Ruine
+	Watchtower ruin
+Waffenbank
+	Gunsmith's bench
+Wal
+	Whale
+Wallburg
+	Hillfort
+Walliser Schwarzhals
+	Valais Blackneck
+Walnuss
+	Walnut
+Walnussbretter
+	Walnut planks
+Walnussholz
+	Walnut
+Walnusslaub
+	Walnut leaves
+Walnussstamm
+	Walnut log
+Walzwerk
+	Rolling mill
+Wandbett
+	Wall bed
+Wandgeweih
+	Wall antlers
+Wandleuchter
+	Wall sconce
+Warmer Schlot
+	Warm vent
+Wartet: Ergebnisfeld voll.
+	Waiting: output slot full.
+Wasser
+	Water
+Wasserlinsen
+	Duckweed
+Wasserpest
+	Waterweed
+Wasserrohr
+	Water pipe
+Wasserschnecken
+	Water snails
+Wasserturm
+	Water tower
+Wattesack
+	Padded sleeping bag
+Weiche
+	Switch
+Weichkoralle
+	Soft coral
+Weinrebe
+	Grapevine
+Weinrebe mit Trauben
+	Grapevine with grapes
+Weiß
+	White
+weiß
+	white
+Weißbleierz
+	Cerussite
+Weiße Johannisbeeren
+	White currants
+Weißer Johannisbeersteckling
+	White currant cutting
+Weißer Johannisbeerstrauch
+	White currant bush
+Welpe
+	Pup
+Wels
+	Catfish
+wenig
+	little
+weniger als
+	fewer than
+weniger als einem Monat
+	less than a month
+# {0} Head(Condition, More) + middle + Tail(Condition)
+Wenn {0}, dann an, sonst aus.
+	If {0}, then on, otherwise off.
+# {0} Head(Condition, More) + middle + Tail(Condition)
+Wenn {0}, dann aus, sonst an.
+	If {0}, then off, otherwise on.
+Werkstück
+	Workpiece
+Werkzeug
+	Tool
+Werkzeuggürtel
+	Tool belt
+Werkzeugwand
+	Tool wall
+Westen
+	West
+Widder
+	Ram
+Wiesenchampignon
+	Field mushroom
+# {0} HealthName(info.Health)
+wild, {0}
+	=
+Wilder Bienenstock
+	Wild beehive
+Wildschaf
+	Wild sheep
+Wildschwein
+	Wild boar
+will schwärmen
+	about to swarm
+Winde
+	Winch
+windmill
+	=
+Windmühlen-Ruine
+	Windmill ruin
+Windrotor
+	Wind rotor
+# {0} Sets(s.Level), {1} 2 * s.Level + 1, {2} 2 * s.Level + 1
+Windrotor mit {0} ({1} × {2})
+	Wind rotor with {0} ({1} × {2})
+Windrotor ohne Segel
+	Wind rotor without sails
+Winkelgetriebe
+	Angled gear
+# {0} PowerNet.DirName(a), {1} PowerNet.DirName(b)
+Winkelgetriebe ({0}–{1})
+	Angled gear ({0}–{1})
+Winter
+	=
+Winterdorf
+	Winter village
+Winterruhe
+	dormant
+# {0} kind.WakeAbove:0
+Winterruhe, treibt ab {0} °C aus
+	dormant, sprouts from {0} °C
+# {0} Facings.Name(Facings.Of(id))
+Wirft nach {0} aus
+	Ejects to the {0}
+Wismut
+	Bismuth
+Wismutglanz (im Gestein)
+	Bismuthinite (in rock)
+Wolf
+	=
+Wollgras
+	Cotton grass
+Wurzelteller
+	Upturned roots
+# {0} string.Concat(places)
+wächst nur {0}
+	grows only {0}
+# {0} string.Join(", ", places.SkipLast(1)), {1} places[^1]
+wächst nur {0} und {1}
+	grows only {0} and {1}
+Wölfin
+	She-wolf
+# {0} woods[w].Name
+Zauntor aus {0}
+	{0} fence gate
+zehrt 30 % mehr vom Boden
+	takes 30% more from the soil
+zehrt 30 % weniger vom Boden
+	takes 30% less from the soil
+zeigt
+	on the clock
+Zeit der Mechanik
+	Machine Age
+Zeit des Stroms
+	Electric Age
+Zementationsofen
+	Cementation furnace
+Zementierkiste
+	Cementation chest
+Zerbrochenes Zahnrad
+	Broken gear
+Zerfallene Lehmöfen mit Schlackehaufen, der Rest eines Kohlemeilers und ein Werkplatz, von dessen Amboss nur der Klotz geblieben ist; zwischen Ofen und Mauer steht eine reiche Truhe.
+	Crumbled clay furnaces with slag heaps, the remains of a charcoal mound and a work area whose anvil is gone except for the block; between furnace and wall stands a rich chest.
+Zerlegen
+	Take apart
+Zersprungener Mahlstein
+	Cracked millstone
+Zicklein
+	Kid
+Ziege
+	Goat
+Ziegeldach
+	Tiled roof
+Ziegelmauer
+	Brick wall
+Ziegeln
+	Brick
+Zink
+	Zinc
+Zinkblende (im Gestein)
+	Sphalerite (in rock)
+Zinn liegt bereit
+	Tin is in place
+Zinnerner Fackelhalter
+	Tin torch holder
+Zinnerz
+	Tin ore
+Zopf
+	Braid
+Zu
+	Closed
+zu hell
+	too bright
+zu kalt
+	too cold
+# {0} view.Temperature:0
+zu kalt ({0} °C)
+	too cold ({0} °C)
+# {0} done
+Zu nass zum Trocknen{0}
+	Too wet for drying{0}
+zu trocken
+	too dry
+zu warm
+	too warm
+Zu wenig Wasser
+	Not enough water
+zu wenige Blumen
+	too few flowers
+Zuckertang
+	Sugar kelp
+Zugabe
+	Additive
+Zuhause
+	Home
+Zunderschwamm
+	Tinder fungus
+Zuschlag
+	Flux
+Zutat
+	Ingredient
+Zweilochherd
+	Two-pot stove
+Zwergstrauch
+	Dwarf shrub
+Zwiebelpflanze
+	Onion plant
+Zählwerk
+	Counter
+Züge ziehen
+	Cut the rifling
+Zündhütchen setzen
+	Fit the primer
+# {0} kind.Name
+{0} (an)
+	{0} (on)
+# {0} kind.Name
+{0} (brennt)
+	{0} (burning)
+# {0} TreeSeedItems.SeedName(kind)
+{0} (gepflanzt)
+	{0} (planted)
+# {0} logName
+{0} (gesetzt)
+	{0} (placed)
+# {0} stove.Name
+{0} (heiß)
+	{0} (hot)
+# {0} p.Name
+{0} (kurz, normal oder lang)
+	{0} (short, normal or long)
+# {0} name
+{0} (Laub)
+	{0} (leaves)
+# {0} name
+{0} (reif)
+	{0} (ripe)
+# {0} name
+{0} (siedet)
+	{0} (boiling)
+# {0} kind.Name
+{0} (unter Dampf)
+	{0} (under steam)
+# {0} length
+{0} Block, kein Erz
+	{0} block, no ore
+# {0} length, {1} OreScan.Kinds[kind].Name, {2} at
+{0} Block, {1} ab {2}
+	{0} block, {1} from {2}
+# {0} length
+{0} Blöcke, kein Erz
+	{0} blocks, no ore
+# {0} length, {1} OreScan.Kinds[kind].Name, {2} at
+{0} Blöcke, {1} ab {2}
+	{0} blocks, {1} from {2}
+# {0} name, {1} left
+{0} breitet sich aus, {1}
+	{0} is spreading, {1}
+# {0} eggs
+{0} Eier
+	{0} eggs
+# {0} eggs
+{0} Eier, alle befruchtet
+	{0} eggs, all fertilized
+# {0} eggs
+{0} Eier, befruchtet
+	{0} eggs, fertilized
+# {0} eggs, {1} fertile
+{0} Eier, davon {1} befruchtet
+	{0} eggs, {1} of them fertilized
+# {0} lumps.Count
+{0} Eis
+	{0} ice
+# {0} flowing
+{0} Felder
+	{0} spaces
+# {0} v.Done
+{0} fertig
+	{0} done
+# {0} ItemRegistry.Get(cure.Cured).Name, {1} (1 - progress) * cure.Days:0.0
+{0} in {1} Spieltagen.
+	{0} in {1} game {1?day|days}.
+# {0} n
+{0} Kleckse
+	{0} blobs
+# {0} v.Bucket - 1
+{0} l im Eimer
+	{0} l in the bucket
+# {0} v.Tenths / 10
+{0} l im Tank
+	{0} l in the tank
+# {0} water
+{0} l Meerwasser
+	{0} l of seawater
+# {0} water, {1} left
+{0} l Meerwasser, {1}
+	{0} l of seawater, {1}
+# {0} liquid.Count, {1} Barrels.LiquidName(liquid.Id)
+{0} l {1}
+	{0} l of {1}
+# {0} n
+{0} Luppen
+	{0} blooms
+# {0} kind.Name
+{0} mit erloschener Fackel
+	{0} with burnt-out torch
+# {0} kind.Name
+{0} mit Fackel
+	{0} with torch
+# {0} fields
+{0} mit fließendem Wasser
+	{0} with flowing water
+# {0} fields
+{0} mit fließendem Wasser, der Fluss zieht hier ruhig
+	{0} with flowing water, the river runs calmly here
+# {0} name, {1} left
+{0} ruht, {1}
+	{0} is resting, {1}
+# {0} salt.Count
+{0} Salz
+	{0} salt
+# {0} StampMotion.StrikesPerSecond(speed):0.0
+{0} Schläge je Sekunde
+	{0} strikes per second
+# {0} snow.Count
+{0} Schnee
+	{0} snow
+# {0} n
+{0} Segelsätzen
+	{0} sail sets
+# {0} hours
+{0} Stunden
+	{0} {0?hour|hours}
+# {0} hours / 24.0:0.#
+{0} Tage
+	{0} {0?day|days}
+# {0} System.Math.Ceiling(days):0
+{0} Tagen
+	{0} {0?day|days}
+# {0} Time(Number), {1} Time(Until)
+{0} und {1}
+	{0} and {1}
+# {0} view.Bars, {1} IngotsPerBoilerPlate
+{0} von {1} Barren
+	{0} of {1} ingots
+# {0} ShroomLogs.Count(shape), {1} ShroomLogs.Notches.Length
+{0} von {1} Kerben
+	{0} of {1} notches
+# {0} At(ShroomBeds.BoxCompost).Count, {1} CompostPerBox, {2} At(ShroomBeds.BoxManure).Count, {3} ManurePerBox
+{0} von {1} Kompost, {2} von {3} Tiermist
+	{0} of {1} compost, {2} of {3} manure
+# {0} At(0).Count, {1} Chickens.TroughPortions, {2} Name(At(0))
+{0} von {1} Portionen: {2}
+	{0} of {1} portions: {2}
+# {0} full, {1} all
+{0} von {1} Rähmchen voll
+	{0} of {1} frames full
+# {0} PiecesOf(cell), {1} CellPieces, {2} KindsOf(cell), {3} CellKinds
+{0} von {1} Stück, {2} von {3} Sorten
+	{0} of {1} items, {2} of {3} types
+# {0} System.Math.Max(At(ShroomBeds.BedStraw).Count, 1), {1} GrassPerBed
+{0} von {1} Trockengras
+	{0} of {1} dry grass
+# {0} full, {1} all
+{0} von {1} Waben voll
+	{0} of {1} combs full
+# {0} x.i < v.Laid.Length ? v.Laid[x.i].Count : 0, {1} x.Count, {2} plan.PartName(x.i)
+{0} von {1} × {2}
+	{0} of {1} × {2}
+# {0} f.Width, {1} f.Rows
+{0} × {1} Felder
+	{0} × {1} plots
+# {0} Kind(At(ShroomLogs.SpawnSlot))
+{0}, noch nicht versiegelt
+	{0}, not sealed yet
+# {0} Kind(At(ShroomBeds.BoxSpawn))
+{0}, noch ohne Erde darüber
+	{0}, no soil on top yet
+# {0} char.ToUpper(name[0]) + name[1..], {1} RestText(making.Count)
+{0}, noch {1}
+	{0}, {1} left
+# {0} v.Tenths / 10, {1} v.Tenths % 10
+{0},{1} l im Tank
+	{0}.{1} l in the tank
+# {0} k.Name
+{0}: braucht zwei freie Blöcke übereinander auf festem Boden.
+	{0}: needs two free blocks, one above the other, on solid ground.
+# {0} k.Name, {1} string.Join(" oder ", places)
+{0}: braucht {1}.
+	{0}: needs {1}.
+# {0} name
+{0}: ein Pilz
+	{0}: one mushroom
+# {0} name, {1} left
+{0}: ein Pilz, {1}
+	{0}: one mushroom, {1}
+# {0} name, {1} info.Fruits
+{0}: {1} Pilze
+	{0}: {1} {1?mushroom|mushrooms}
+# {0} name, {1} info.Fruits, {2} left
+{0}: {1} Pilze, {2}
+	{0}: {1} {1?mushroom|mushrooms}, {2}
+# {0} Dyes.Adjective(d)
+{0}er Kalkputz
+	{0} lime plaster
+# {0} Dyes.Adjective(d)
+{0}er Teppich
+	{0} rug
+# {0} Dyes.Adjective(d)
+{0}er Wandbehang
+	{0} wall hanging
+# {0} held
+{0}Fleisch und Fisch pökeln nur im trockenen Fass.
+	{0}Meat and fish can only be cured in a dry barrel.
+# {0} rocks[i].Name
+{0}geröll
+	{0} rubble
+# {0} adjective[..^1], {1} name
+{0}s {1}
+	{0} {1}
+# {0} names[(int)tone]
+{0}Stalagmit
+	{0}stalagmite
+# {0} names[(int)tone]
+{0}Stalaktit
+	{0}stalactite
+# {0} names[(int)tone]
+{0}Tropfstein
+	{0}dripstone column
+# {0} held, {1} missing
+{0}Zum Einlegen fehlen {1} l Lake.
+	{0}Pickling needs {1} l more brine.
+# {0} held, {1} missing
+{0}Zum Pökeln fehlen {1} Salz.
+	{0}Curing needs {1} more salt.
+Ölbaumtrichterling
+	Jack-o'-lantern
+Öllampe
+	Oil lamp
+# {0} dir
+Übertragung (getrennt){0}
+	Transmission (disconnected){0}
+# {0} dir
+Übertragung (verbunden){0}
+	Transmission (connected){0}
+üppig
+	lush
+# {0} System.Math.Abs(System.Math.Round(t)):0
+−{0} °C
+	=

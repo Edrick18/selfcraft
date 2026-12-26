@@ -141,6 +141,7 @@ public partial class PlayerController
         if (_gunLoading) StopLoading();
         _gunAuto = GunReady && GunState.Auto(held);
         _client.Gun(GunAct.Fire, _body.Yaw, _body.Pitch);
+        _swing.Rest(GunItems.Of(held.Id)?.Cooldown ?? 0);
         return true;
     }
 

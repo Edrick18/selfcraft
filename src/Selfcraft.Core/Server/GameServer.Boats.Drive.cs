@@ -226,9 +226,7 @@ public sealed partial class GameServer
         ride.Load = BoatNet.Load(ride.Catch);
         if (ride.Def.Storage == 0) return;
         e.Loot = new BlockContainer(ride.Def);
-        for (int i = 0; i < (a.Loot?.Count ?? 0) && i < e.Loot.Slots.Length; i++)
-            if (a.Loot![i].Id != 0 && a.Loot[i].Count > 0 && ItemRegistry.Known(a.Loot[i].Id))
-                e.Loot.Slots[i] = new ItemStack(Stoves.UpgradeItem(a.Loot[i].Id), a.Loot[i].Count, a.Loot[i].Data, a.Loot[i].Extra);
+        LoadHold(e.Loot, a.Loot);
     }
 
     // ---------------- Für Tests und den Probelauf ----------------

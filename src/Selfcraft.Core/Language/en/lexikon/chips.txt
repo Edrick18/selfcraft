@@ -1,0 +1,99 @@
+Silizium und Chips
+	Silicon and chips
+In jedem Gerät der Moderne steckt eine Steuerplatine. Der Weg dorthin beginnt mit einem Stück Quarz und führt über Maschinen, die du schon hast.
+	There is a control board in every device of the Modern Age. The way there starts with a piece of quartz and leads through machines you already have.
+Vom Quarz zum Chip
+	From quartz to chip
+# {0} ChipsItems.SiliconSeconds:0
+Elektroofen: Quarz in den Eingang, Koks in die Zugabe. Heraus kommt Silizium, je Stück {0} Sekunden bei vollem Strom.
+	Electric furnace: quartz goes in the input, coke in the additive slot. Out comes silicon, {0} seconds per piece at full power.
+# {0} ChipsItems.WafersPerSilicon
+Sägewerk: Ein Stück Silizium gibt {0} Siliziumscheiben.
+	Sawmill: one piece of silicon gives {0} silicon wafers.
+# {0} ChipsItems.WirePerGold, {1} ChipsItems.WirePerGold
+Drahtzieherei: Ein Goldbarren gibt {0} Golddraht. Das reicht für {1} Chips.
+	Wire-drawing bench: one gold ingot gives {0} gold wire. That is enough for {1} chips.
+Im Raster wird aus einer Siliziumscheibe und einem Golddraht ein Chip.
+	In the grid, a silicon wafer and a gold wire become a chip.
+Die Platine
+	The circuit board
+Der Träger ist Leinen, mit Fett getränkt. Darauf kommen Leiterbahnen aus Kupferblech und Lötstellen aus Kupferdraht.
+	The base is linen soaked in fat. On it go tracks of copper sheet and solder points of copper wire.
+# {0} Soldering.ChipsPerBoard
+Mit {0} Chips darauf wird am Lötplatz eine Steuerplatine daraus. Scheiben braucht auch die Solarzelle, heb also einige auf.
+	With {0} chips on it, it becomes a control board at the soldering table. The solar panel needs wafers too, so keep a few.
+Aus Platine, Chips und Zinn wird eine Steuerplatine. Die ersten lötest du von Hand, später macht es der Lötautomat.
+	A circuit board, chips and tin become a control board. You solder the first ones by hand, later the soldering machine does it.
+Lötplatz: von Hand
+	Soldering table: by hand
+# {0} W(Chips.SolderTableWatts)
+Der Lötplatz braucht {0}, und nur, solange eine Platine mit Chips darauf liegt.
+	The soldering table needs {0}, and only while a circuit board with chips is lying on it.
+# {0} Soldering.ChipsPerBoard
+Mit Rechtsklick auflegen: eine Platine, {0} Chips und einen Zinnbarren.
+	Right-click to put things on it: a circuit board, {0} chips and a tin ingot.
+# {0} Soldering.Pads.Length
+Die {0} offenen Lötstellen glänzen kupfern. Ein kurzer Linksklick auf eine Stelle setzt einen Punkt aus Zinn.
+	The {0} open solder points gleam like copper. A short left-click on a point sets a dot of tin.
+Daneben gedrückt gibt es einen Klecks, ebenso, wenn du zu lange auf derselben Stelle bleibst. Ein Klick auf den Klecks nimmt ihn wieder ab. Er kostet nur etwas mehr Zinn.
+	If you press next to a point you get a blob, and also if you stay on the same point for too long. Click the blob to take it off again. It only costs a little more tin.
+Sitzen alle Punkte und ist kein Klecks mehr da, ist die Steuerplatine fertig. Rechtsklick nimmt sie ab. Mit einer Platine in der Hand liegt gleich die nächste da.
+	Once every dot is in place and no blob is left, the control board is finished. Right-click takes it off. If you have a circuit board in your hand, the next one is put down right away.
+# {0} boards
+Ein Zinnbarren reicht für {0} Platinen. Was übrig ist, bleibt auf der Rolle.
+	One tin ingot is enough for {0} circuit boards. Whatever is left stays on the roll.
+Mit leerer Hand kommt eine Platine zurück, an der noch nichts gelötet ist. Umschalt und Rechtsklick räumt den ganzen Tisch ab; schon gesetztes Zinn ist dann weg.
+	With an empty hand you take back a circuit board that has no solder on it yet. Shift and right-click clears the whole table; any tin already set is then lost.
+Zum Abbauen auf den Rand oder die Beine des Tisches zielen, nicht auf die Platine.
+	To break the table, aim at its edge or its legs, not at the circuit board.
+Lötautomat: von allein
+	Soldering machine: automatic
+# {0} Chips.RobotSeconds:0, {1} W(Chips.SolderRobotWatts)
+Er lötet eine Platine in {0} Sekunden und braucht dabei {1}. Mit weniger Strom wird er langsamer, ohne Arbeit braucht er keinen.
+	It solders a board in {0} seconds and needs {1} while it does. With less power it slows down, without work it needs none.
+Trichter und Greifer legen Platinen, Chips und Zinn von selbst in das passende Feld und nehmen nur die fertigen Steuerplatinen heraus. Er macht keine Kleckse.
+	Hoppers and grabbers put circuit boards, chips and tin into the right slot by themselves and take out only the finished control boards. It makes no blobs.
+In ihm stecken selbst Steuerplatinen. Die musst du vorher von Hand löten.
+	It has control boards inside it, too. You have to solder those by hand first.
+# {0} W(Chips.SolarMaxWatts)
+Strom ohne Rad und ohne Kohle: Eine Solarzelle macht bis {0}, solange die Sonne scheint. Stell sie unter freien Himmel und leg ein Kabel daneben.
+	Power without a wheel and without coal: a solar panel makes up to {0} while the sun is shining. Put it under the open sky and lay a cable next to it.
+Wie viel sie macht
+	How much it makes
+Sonne
+	Sun
+klarer Himmel
+	clear sky
+bedeckt
+	overcast
+dichter Regen
+	heavy rain
+Mittag im Sommer
+	Noon in summer
+Mittag im Winter
+	Noon in winter
+tief am Himmel
+	low in the sky
+Was sie gerade macht, steht da, wenn du sie ansiehst.
+	Look at it to see how much it is making right now.
+# {0} Cables.Kinds[0].Name, {1} Cables.Kinds[0].MaxWatts / Chips.SolarMaxWatts:0, {2} Cables.Kinds[^1].Name, {3} System.Math.Floor(Cables.Kinds[^1].MaxWatts / Chips.SolarMax…
+Stehen mehrere aneinander, genügt ein Kabel für alle. {0} schafft bei voller Sonne {1} davon, {2} {3}.
+	If several stand side by side, one cable is enough for all of them. In full sun, {0} can handle {1} of them, {2} {3}.
+In welche Richtung sie zeigt, ist egal. Ein Dach, ein Baum oder ein Block darüber nimmt ihr das Licht.
+	It does not matter which way it faces. A roof, a tree or a block above it takes away its light.
+Bei Schneefall schneit sie zu und macht nichts mehr. Rechtsklick wischt den Schnee ab. Taut es, wird sie von selbst frei.
+	When it snows, it gets covered and makes nothing. Right-click wipes off the snow. When it thaws, it clears by itself.
+Für die Nacht gehört ein Akku ins selbe Netz: Er lädt mit dem, was tagsüber übrig ist.
+	For the night, connect a battery to the same line: it charges with whatever is left over during the day.
+# {0} W(Overheads.HighWatts), {1} W(Overheads.MaxWatts)
+Steht an beiden Enden einer Freileitung ein Umspanner, läuft sie mit Hochspannung: Unterwegs geht nichts mehr verloren, und sie trägt {0} statt {1}.
+	If there is a transformer at both ends of an overhead line, it runs at high voltage: nothing is lost along the way, and it carries {0} instead of {1}.
+Den Umspanner direkt an den Fuß des Strommasts oder an den Isolator setzen, am anderen Ende noch einen. Zwischen Mast und Umspanner gehört kein Kabel.
+	Place the transformer right at the foot of the power pole or at the insulator, and another one at the other end. No cable goes between the pole and the transformer.
+Masten dazwischen brauchen keinen. Zweigt eine Leitung ab, braucht auch das Ende des Abzweigs einen; ohne ihn bleibt der Abzweig eine gewöhnliche Freileitung.
+	Poles in between need none. If a line branches off, the end of the branch needs one too; without it, the branch stays an ordinary overhead line.
+Leuchtet das Glas auf der Vorderseite, steht die Hochspannung.
+	If the glass on the front is glowing, the high voltage is on.
+# {0} W(Cables.Kinds[^1].MaxWatts)
+Ein Starkstromkabel trägt nur {0}. Willst du mehr aus der Leitung holen, leg mehrere Kabel an verschiedene Seiten des Umspanners, jedes zu eigenen Geräten.
+	A heavy-duty cable only carries {0}. If you want to get more out of the line, lay several cables to different sides of the transformer, each to its own devices.

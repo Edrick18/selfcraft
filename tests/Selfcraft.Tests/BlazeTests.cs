@@ -69,9 +69,9 @@ public static class BlazeTests
             "Laichkraut", "Lederrucksack", "Lehmflechtwerk", "Leinentasche", "Lötplatz", "Orgelkaktus", "Pochwerk", "Reuse", "Rohrkolben", "Rutsche", "Saatguttasche", "Schilf", "Schöpfrad", "Seerose", "Stahlrohrbett", "Stromschalter",
             "Strommast", "Sägewerk", "Säulenkaktus", "Tragegestell", "Trichter", "Verstellbett", "Verteilergetriebe", "Werkzeuggürtel", "Windrotor", "Winkelgetriebe", "Übertragung",
         ];
-        // was im Wasser wächst oder liegt oder darauf schwimmt (Waterlife), brennt nie
-        bool Wet(ushort id) => Waterlife.Is(id) || Waterlife.IsAfloat(id);
-        Assert.True(BlockRegistry.All.All(d => !Wet(d.Id) || !Blazes.Burnable(d.Id)), "im Wasser brennt nichts");
+        // was im Wasser wächst oder liegt oder darauf schwimmt (Waterlife), brennt nie, Pilze auch nicht
+        bool Wet(ushort id) => Waterlife.Is(id) || Waterlife.IsAfloat(id) || Mushrooms.Is(id);
+        Assert.True(BlockRegistry.All.All(d => !Wet(d.Id) || !Blazes.Burnable(d.Id)), "im Wasser brennt nichts, Pilze nirgends");
         var spared = BlockRegistry.All.Where(d => !Wet(d.Id) && d.Material is BlockMaterial.Wood or BlockMaterial.Plant or BlockMaterial.Leaves && !Blazes.Burnable(d.Id)).Select(d => d.Name).Distinct().ToList();
         var unknown = spared.Where(n => !known.Any(k => n == k || n.StartsWith(k + " "))).ToList();
         Assert.True(unknown.Count == 0, "brennt nicht, steht aber nicht in der Liste: " + string.Join(", ", unknown));

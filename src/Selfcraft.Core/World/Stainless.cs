@@ -206,23 +206,23 @@ public static class Stainless
 
     /// <summary>
     /// Eimer am Tank: Ein voller gießt hinein (dieselbe Flüssigkeit oder leerer Tank), ein leerer schöpft. Gemischt und angesetzt wird darin nichts.
-    /// Gibt den neuen Eimer zurück, oder null, wenn nichts geht.
+    /// Je Griff höchstens <paramref name="most"/> Liter (mit Strg einen). Gibt den neuen Eimer zurück, oder null, wenn nichts geht.
     /// </summary>
-    public static ItemStack? UseBucket(ItemStack[] slots, ItemStack bucket)
+    public static ItemStack? UseBucket(ItemStack[] slots, ItemStack bucket, int most = Barrels.BucketLiters)
     {
         var tank = slots[TankSlot];
         ushort carried = Barrels.LiquidIn(bucket.Id);
         if (carried != 0)
         {
             if (!tank.IsEmpty && tank.Id != carried) return null;
-            int pour = System.Math.Min(Barrels.LitersIn(bucket), TankLiters - tank.Count);
+            int pour = System.Math.Min(System.Math.Min(most, Barrels.LitersIn(bucket)), TankLiters - tank.Count);
             if (pour <= 0) return null;
             slots[TankSlot] = Barrels.Filled(tank, bucket, pour);
             var rest = Barrels.Left(bucket, Barrels.LitersIn(bucket) - pour);
             return Barrels.LitersIn(rest) > 0 ? rest with { Extra = bucket.Extra } : rest; // ein Rest Meerwasser bleibt Meerwasser
         }
         if (bucket.Id != ItemIds.Bucket || tank.IsEmpty) return null;
-        int take = System.Math.Min(Barrels.BucketLiters, tank.Count);
+        int take = System.Math.Min(most, tank.Count);
         slots[TankSlot] = tank.Count > take ? tank.WithCount(tank.Count - take) : ItemStack.Empty;
         return Honey.With(Barrels.Drawn(tank, take), Honey.SortOf(tank));
     }

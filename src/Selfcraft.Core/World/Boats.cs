@@ -112,14 +112,14 @@ public static class Boats
         new(BoatKind.Trawler, "Fischkutter", Epoch.Mechanics, BoatDrive.Sail, 3.25, 1.2, 1.1, 0.5, 7.0, 0.8, 3.6)
         {
             Seats = [new(0, 0.85, 2.2), new(-0.76, 0.45, 0.1), new(0.76, 0.45, 0.1), new(0, 0.45, -2.1)], // das Achterdeck liegt höher als das Deckshaus
-            Storage = 18, Trawls = true,
+            Storage = 16, Trawls = true,
             Steps = [new("Spanten", Recipes.AnyLog, 8), new("Planken", Recipes.AnyBoard, 128, Boards.PerBlock), new("Abdichten", ItemIds.Tallow, 6), new("Mast", Recipes.AnyLog, 6),
                 new("Segel", ItemIds.Sailcloth, 6), new("Winde", Recipes.AnyGear, 2), new("Netz", ItemIds.TrawlNet, 1)],
         },
         new(BoatKind.Steamer, "Dampfboot", Epoch.Industry, BoatDrive.Steam, 3.5, 1.2, 1.2, 0.55, 8.5, 0.75, 4.0)
         {
             Seats = [new(0, 0.45, 1.9), new(-0.6, 0.45, -1.4), new(0.6, 0.45, -1.4), new(-0.6, 0.45, -2.3), new(0.6, 0.45, -2.3)],
-            Storage = 27, Lamp = true, BreaksIce = true,
+            Storage = 36, Lamp = true, BreaksIce = true,
             Steps = [new("Spanten", Metals.Ingot(Metal.Iron), 8), new("Rumpf", ItemIds.SteelPlate, 12), new("Deck", Recipes.AnyBoard, 64, Boards.PerBlock),
                 new("Dampfmaschine", BlockIds.SteamEngine, 1), new("Schornstein", ItemIds.CastIronPipe, 4), new("Schaufelräder", Recipes.AnyBoard, 32, Boards.PerBlock)],
         },

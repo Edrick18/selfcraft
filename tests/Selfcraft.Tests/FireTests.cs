@@ -272,14 +272,14 @@ public static class FireTests
                 a.UseBlock(kilnPos);
                 Assert.Eventually(() => Count(ItemIds.Bowl) == 4 && a.World.GetBlock(kilnPos) == BlockIds.Air, Pump, "Schüsseln aufgenommen");
 
-                // Feuerholz stapeln: acht Scheite sind zwei Lagen (der Meiler steht in CharringTests)
+                // Feuerholz stapeln: acht Scheite sind zwei Stufen (der Meiler steht in CharringTests)
                 var pile = feet.Offset(0, 0, 3);
                 Hold(ItemIds.Firewood);
                 a.UseBlock(pile.Offset(0, -1, 0), sneak: true);
-                Assert.Eventually(() => a.World.GetBlock(pile) == BlockIds.FirewoodPile1, Pump, "Feuerholzstapel, eine Lage");
-                for (int i = 0; i < 7; i++) a.UseBlock(pile, sneak: true);
+                Assert.Eventually(() => a.World.GetBlock(pile) == BlockIds.FirewoodPile1, Pump, "Feuerholzstapel, erste Stufe");
+                for (int i = 0; i < 3; i++) a.UseBlock(pile, sneak: true);
                 Assert.Eventually(() => server.ContainerSlotsForTest(pile)?[0].Count == 8, Pump, "acht Scheite gestapelt");
-                Assert.Eventually(() => Piles.Stage(a.World.GetBlock(pile)) == 2, Pump, "acht Scheite sind zwei Lagen");
+                Assert.Eventually(() => Piles.Stage(a.World.GetBlock(pile)) == 2, Pump, "acht Scheite sind zwei Stufen");
 
                 // Vorratsgefäß: Beeren hinein, nach dem Neustart noch da.
                 vesselPos = feet.Offset(3, 0, 3);

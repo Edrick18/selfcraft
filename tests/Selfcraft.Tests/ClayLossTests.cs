@@ -44,12 +44,13 @@ public static class ClayLossTests
     [Test]
     public static void SpareClayComesBackWhenThePieceIsDone() => Form(10, (_, a, spot, pump) =>
     {
-        // 50 Würfel daneben setzen (zwei Klumpen), die Vorlage füllen (acht Klumpen) und das Daneben wieder wegnehmen
-        var extra = Enumerable.Range(0, 256).Select(i => (X: i % 16, Y: i / 16)).Where(c => !Brick.At(c.X, c.Y, 0)).Take(50).ToList();
-        foreach (var (x, y) in extra) a.WorkAction(spot, WorkActionKind.Add, x, y, 0, 1);
-        for (int l = 0; l < Brick.Layers; l++) AddTemplate(a, spot, l);
-        Assert.Eventually(() => Placed(a, spot, 0) == 146 && Placed(a, spot, 1) == 96 && a.Inventory.CountOf(ItemIds.ClayBall) == 0, pump, "zehn Klumpen verbaut");
-        foreach (var (x, y) in extra) a.WorkAction(spot, WorkActionKind.Remove, x, y, 0, 1);
+        // In der letzten Schicht 50 Würfel zwischen die Ziegel setzen (zwei Klumpen), die Vorlage füllen (acht Klumpen) und das Überzählige wieder wegnehmen
+        var extra = Enumerable.Range(0, 256).Select(i => (X: i % 16, Y: i / 16)).Where(c => !Brick.At(c.X, c.Y, 1) && Brick.Area(1).Has(c.X, c.Y)).Take(50).ToList();
+        AddTemplate(a, spot, 0);
+        foreach (var (x, y) in extra) a.WorkAction(spot, WorkActionKind.Add, x, y, 1, 1);
+        AddTemplate(a, spot, 1);
+        Assert.Eventually(() => Placed(a, spot, 0) == 96 && Placed(a, spot, 1) == 146 && a.Inventory.CountOf(ItemIds.ClayBall) == 0, pump, "zehn Klumpen verbaut");
+        foreach (var (x, y) in extra) a.WorkAction(spot, WorkActionKind.Remove, x, y, 1, 1);
         Assert.Eventually(() => !a.Workpieces.ContainsKey(spot) && a.Inventory.CountOf(ItemIds.RawBrick) == 4, pump, "Ziegel fertig");
         Assert.Equal(10 - Brick.Cost, a.Inventory.CountOf(ItemIds.ClayBall), "zwei ganze Klumpen kommen zurück");
     });
@@ -115,15 +116,15 @@ public static class ClayLossTests
         finally { Directory.Delete(dir, true); }
     }
 
-    /// <summary>Angefangene Schüssel von früher, als die Vorlage drei Schichten hatte: Der Ton der weggefallenen Schicht liegt wieder bereit.</summary>
+    /// <summary>Angefangene Schüssel von früher, als die Vorlage drei Schichten hatte: Sie beginnt leer, und aller Ton, der schon darin steckte, liegt wieder bereit.</summary>
     [Test]
-    public static void AnOldBowlKeepsTheClayOfTheLayerThatIsGone()
+    public static void AnOldBowlWithOtherLayersStartsEmptyAndKeepsItsClay()
     {
         string dir = MechanicsTests.TempDir();
         try
         {
             using (var server = new GameServer(MechanicsTests.Options(dir))) server.Start();
-            var form = Workpieces.Making(ItemIds.RawBowl).Single();
+            var form = Workpieces.Making(ItemIds.RawBowl).First();
             const int area = Workpieces.Size * Workpieces.Size;
             var cells = new byte[area * (form.Layers + 1) / 8];
             for (int i = 0; i < 40; i++) cells[(area * form.Layers + i) >> 3] |= (byte)(1 << (i & 7)); // 40 Würfel in der alten obersten Schicht
@@ -133,7 +134,7 @@ public static class ClayLossTests
             {
                 server.Start();
                 var w = server.WorkpieceAt(new BlockPos(3, 80, 3))!;
-                Assert.True(w.Layers == form.Layers && w.FilledCount == 3 && w.ClayVoxels == 45, $"{w.Layers} Schichten, {w.FilledCount} Würfel, {w.ClayVoxels} bereit");
+                Assert.True(w.Layers == form.Layers && w.FilledCount == 0 && w.ClayVoxels == 48, $"{w.Layers} Schichten, {w.FilledCount} Würfel, {w.ClayVoxels} bereit");
             }
         }
         finally { Directory.Delete(dir, true); }

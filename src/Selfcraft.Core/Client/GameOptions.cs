@@ -120,6 +120,14 @@ public static class GameOptions
 
     // ---------------- Anzeige ----------------
 
+    /// <summary>
+    /// Die Sprache, in der das Spiel schreibt (<see cref="Selfcraft.Core.Language.Lang"/>). Sie steht auf jedem Reiter ganz oben und in beiden Sprachen da, damit jeder sie findet, und wird
+    /// nicht mit zurückgesetzt.
+    /// </summary>
+    public static readonly GameOption Language = new("display", "language", OptionTab.Display, "Sprache / Language", "Sprache / Language",
+        "In dieser Sprache schreibt das Spiel, sofort und überall. Im Mehrspieler liest jeder seine eigene. Schilder und Namen bleiben, wie die Spieler sie geschrieben haben.",
+        [new("Deutsch", 0), new("English", 1)], 0, FrameCost.None);
+
     private static GameOption Show(string key, string heading, string name, string hint, OptionStep[] steps, double normal, FrameCost cost = FrameCost.None) =>
         new("display", key, OptionTab.Display, heading, name, hint, steps, normal, cost);
 
@@ -206,6 +214,9 @@ public static class GameOptions
     public static readonly GameOption AutoKnap = new("controls", "auto_knap", OptionTab.Controls, Work, "Klopfen von selbst",
         "Beim Klopfen von Stein hältst du nur die Taste, jeder Schlag sitzt. F am Werkstück stellt es ebenso um.", OnOff, 0, FrameCost.None);
 
+    public static readonly GameOption AutoClay = new("controls", "auto_clay", OptionTab.Controls, Work, "Tonformen von selbst",
+        "Beim Formen von Ton hältst du nur die Taste, jeder Würfel sitzt. F am Werkstück stellt es ebenso um.", OnOff, 0, FrameCost.None);
+
     public static readonly GameOption AutoSmith = new("controls", "auto_smith", OptionTab.Controls, Work, "Schmieden von selbst",
         "Am Amboss hältst du nur die Taste, jeder Schlag sitzt. F am Amboss stellt es ebenso um.", OnOff, 0, FrameCost.None);
 
@@ -216,11 +227,12 @@ public static class GameOptions
         Shadows, CornerShade, Glow, FogLight, SunRays, MovingLights,
         Reflection, Glint, Sway, Particles, Clouds,
         Uploads, FarAnimals,
+        Language,
         WindowMode, WindowSize, Screen, VSync, MaxFps,
         Fov, UiScale, OutlineWidth, OutlineColor, Dizziness,
         Brightness, Gamma, Contrast, Saturation, Sepia,
         MasterVolume, NatureVolume, HandlingVolume, MusicVolume,
-        MouseSpeed, AutoKnap, AutoSmith,
+        MouseSpeed, AutoKnap, AutoClay, AutoSmith,
     ];
 
     /// <summary>Höchstens so groß wird die Oberfläche in einem Fenster dieser Größe, damit jedes Fenster des Spiels noch hineinpasst (sie sind für 1280 × 720 gebaut).</summary>

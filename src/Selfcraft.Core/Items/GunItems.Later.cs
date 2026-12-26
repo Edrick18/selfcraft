@@ -65,13 +65,13 @@ public static partial class GunItems
             { Bang = Sound.ShotRapid, BangPitch = 1.12f, Action = GunAction.Self, Automatic = true, Zoom = 0.8, AimedSpread = 0.6, Stuff = steel, Grade = PartGrade.Fine, Standard = [ItemIds.SteelPistolBarrel0 + 1, ItemIds.RifleStock], Calibers = [Caliber.Pistol], Magazine = ItemIds.SmgMag };
 
         // ---------------- Moderne ----------------
-        yield return new(ItemIds.ModernPistol, "modern_pistol", "Moderne Pistole", BowKind.ModernPistol, Epoch.Modern, LoadKind.Magazine, 15, 1.5, 1.9, 1.05, 1.15f, 0.05f, 2, 70, 0.02f, 0.2, 1800, 0.17)
+        yield return new(ItemIds.ModernPistol, "modern_pistol", "Moderne Pistole", BowKind.ModernPistol, Epoch.Modern, LoadKind.Magazine, 15, 1.5, 1.9, 1.05, 1.15f, 0, 2, 70, 0.02f, 0.2, 1800, 0.17)
             { Bang = Sound.ShotPistol, BangPitch = 1.1f, Action = GunAction.Self, Pistol = true, Zoom = 0.82, AimedSpread = 0.42, Stuff = bright, Grade = PartGrade.Hair, Standard = [ItemIds.SteelPistolBarrel0 + 1, ItemIds.ModernGrip], Calibers = [Caliber.Pistol], Magazine = ItemIds.ModernPistolMag };
         yield return new(ItemIds.AssaultRifle, "assault_rifle", "Sturmgewehr", BowKind.AssaultRifle, Epoch.Modern, LoadKind.Magazine, 30, 2.1, 1.05, 1, 1, 0, 1.7, 92, 0.02f, 0.4, 2200, 0.12)
             { Bang = Sound.ShotRapid, BangPitch = 0.9f, Action = GunAction.Self, Automatic = true, AimedSpread = 0.42, Stuff = bright, Grade = PartGrade.Hair, Standard = [ItemIds.AssaultBarrel0 + 1, ItemIds.FrameStock], Calibers = [Caliber.ShortRifle], Magazine = ItemIds.AssaultMag };
         yield return new(ItemIds.AutoShotgun, "auto_shotgun", "Selbstladeflinte", BowKind.AutoShotgun, Epoch.Modern, LoadKind.Magazine, 8, 2.4, 1.6, 1.05, 1.05f, 0, 4.6, 92, 0.04f, 0.42, 1800, 0.32)
             { Bang = Sound.ShotShell, BangPitch = 1.14f, Action = GunAction.Self, Zoom = 0.82, AimedSpread = 0.6, Stuff = bright, Grade = PartGrade.Hair, Standard = [ItemIds.ShotgunBarrel0 + 1, ItemIds.FrameStock], Calibers = [Caliber.Shell], Magazine = ItemIds.ShellMag };
-        yield return new(ItemIds.PrecisionRifle, "precision_rifle", "Präzisionsgewehr", BowKind.PrecisionRifle, Epoch.Modern, LoadKind.Magazine, 5, 2.8, 0.4, 1.15, 1.65f, 0.05f, 5, 112, 0.04f, 0.75, 1500, 1.25)
+        yield return new(ItemIds.PrecisionRifle, "precision_rifle", "Präzisionsgewehr", BowKind.PrecisionRifle, Epoch.Modern, LoadKind.Magazine, 5, 2.8, 0.4, 1.15, 1.65f, 0, 5, 112, 0.04f, 0.75, 1500, 1.25)
             { Bang = Sound.ShotRifle, BangPitch = 0.82f, Action = GunAction.Bolt, Zoom = 0.6, AimedSpread = 0.2, Stuff = bright, Grade = PartGrade.Hair, Standard = [ItemIds.PrecisionBarrel0 + 1, ItemIds.FrameStock], Calibers = [Caliber.Rifle], Magazine = ItemIds.PrecisionMag };
     }
 

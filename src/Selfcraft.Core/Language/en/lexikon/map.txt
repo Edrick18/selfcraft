@@ -1,0 +1,98 @@
+Die Karte zeichnet sich von selbst: Was um dich herum schon einmal zu sehen war, steht darauf, so wie es von oben aussieht. Der Rest bleibt leeres Papier. Baust du ein Haus oder fällst einen Baum, zieht sie nach.
+	The map draws itself: everything around you that has been in view at some point appears on it, just as it looks from above. The rest stays blank paper. If you build a house or fell a tree, the map catches up.
+Taste
+	Key
+große Karte; M oder Esc schließt sie
+	Large map; M or Esc closes it
+F6
+	=
+kleine Karte oben rechts in der Ecke an oder aus
+	Small map in the top right corner on or off
+Norden ist oben, der rote Pfeil bist du. Mitspieler sind blaue Punkte, auf der großen Karte mit Namen. Das Spiel läuft weiter, während du auf die große Karte schaust.
+	North is up, and the red arrow is you. Other players are blue dots, with their names on the large map. The game keeps running while you look at the large map.
+Die große Karte
+	The large map
+Aktion
+	Action
+Mit gehaltener linker Taste ziehen
+	Drag with the left button held
+Karte verschieben
+	Move the map
+Mausrad
+	Mouse wheel
+näher heran oder weiter weg, dorthin, wo die Maus steht
+	Closer in or farther out, at the spot where the mouse is
+holt dich wieder in die Mitte
+	Brings you back to the center
+Knöpfe unter der Karte
+	Buttons below the map
+Zoom und Größe des Fensters, Größe und Zoom der kleinen Karte
+	Zoom and size of the window, size and zoom of the small map
+Unten rechts auf der Karte steht, worauf die Maus zeigt: X, Z und die Höhe des Bodens. Manche Welten verschweigen die Koordinaten, dann fehlt die Angabe.
+	At the bottom right, the map shows what the mouse is pointing at: X, Z and the height of the ground. Some worlds keep the coordinates secret; then they are missing here.
+Größe und Zoom
+	Size and zoom
+Alles lässt sich auch im Pausenmenü unter „Karte“ einstellen. Das Spiel merkt es sich für alle deine Welten. Solange diese Seite offen ist, kannst du auch das Mausrad über der kleinen Karte drehen.
+	All of this can also be set in the pause menu under “Map”. The game remembers it for all your worlds. While that page is open, you can also turn the mouse wheel over the small map.
+Einstellung
+	Setting
+von
+	From
+bis
+	To
+am Anfang
+	At first
+Zoom der großen Karte
+	Zoom of the large map
+Fenster der großen Karte (Anteil am Bildschirm)
+	Window of the large map (share of the screen)
+Zoom der kleinen Karte
+	Zoom of the small map
+Größe der kleinen Karte (Bildpunkte, in einem kleinen Spielfenster weniger)
+	Size of the small map (pixels, fewer in a small game window)
+Bei 100 % ist ein Block einen Bildpunkt breit.
+	At 100% one block is one pixel wide.
+In Farbe oder auf Pergament
+	In color or on parchment
+Das entscheidet die Welt, nicht der Spieler. In Farbe siehst du Gras, Sand, Stein und Dächer, wie sie sind, und tiefes Wasser dunkler als flaches. Rotbraune Flecken in der Wiese sind roter Ton. Auf Pergament ist alles mit Tinte gezeichnet:
+	That is up to the world, not the player. In color you see grass, sand, stone and roofs as they are, and deep water darker than shallow water. Reddish brown patches in the meadow are red clay. On parchment everything is drawn in ink:
+Bedeutung
+	Meaning
+kräftige Linie, daneben feine Wellen
+	Bold line with fine waves next to it
+Ufer; die Wellen liegen auf dem Wasser
+	Shore; the waves are on the water
+Striche den Hang hinab
+	Strokes running downhill
+steiles Gelände, je dichter, desto steiler
+	Steep terrain; the denser, the steeper
+dünne Linien
+	Thin lines
+gleiche Höhe
+	Same height
+runde Bäumchen
+	Round little trees
+Laubwald
+	Broadleaf forest
+spitze Bäumchen
+	Pointed little trees
+Nadelwald
+	Conifer forest
+Tupfen
+	Dots
+schräge Furchen
+	Slanted furrows
+fast weiß
+	Almost white
+rotbraune Flächen
+	Reddish brown areas
+Gebautes
+	Something built
+Unter der Erde zeigt die Karte, was über dir liegt, keine Höhlen.
+	Underground, the map shows what is above you, not caves.
+Die Karte liegt auf deinem Rechner, nicht in der Welt. Jeder Spieler hat seine eigene, und an einem anderen Rechner beginnt sie leer.
+	The map is stored on your computer, not in the world. Every player has their own, and on another computer it starts out blank.
+Ob es eine Karte gibt und ob sie farbig ist, wählst du beim Erstellen der Welt. Später ändert es ein Admin mit /karte an, aus, farbig oder pergament, sofort für alle.
+	When you create the world, you choose whether there is a map and whether it is in color. Later an admin can change it with /map on, off, color or parchment, at once for everyone.
+Verbietet die Welt die Karte, tun M und F6 nichts.
+	If the world does not allow the map, M and F6 do nothing.

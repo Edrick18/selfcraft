@@ -1,0 +1,489 @@
+# Von Hand: Wörter mit einer zweiten Bedeutung, der Sinn steht in eckigen Klammern, dazu Bausteine von Namen und Vorlagen, die so nicht im Quelltext stehen
+Visier [Waffe]
+	Sights
+Magazin [Waffe]
+	Magazine
+Visier [guide:waffenbank]
+	Sights
+Visier [guide:vorderlader]
+	Sights
+Visier [guide:umbauen]
+	Sights
+Visier [guide:patronen]
+	Sights
+Visier [guide:patronenwaffen]
+	Sights
+Magazin [guide:waffenbank]
+	Magazine
+Magazin [guide:vorderlader]
+	Magazine
+Magazin [guide:umbauen]
+	Magazine
+Magazin [guide:patronen]
+	Magazine
+Magazin [guide:patronenwaffen]
+	Magazine
+Werkzeug [Regel]
+	Tools
+Acker [Regel]
+	Farming
+Leben [Regel]
+	Lives
+Leben [guide:regeln]
+	Lives
+Boden [guide:licht]
+	Floor
+Boden [guide:stromgeraete]
+	Floor
+Ton [Klang]
+	Sound
+Feld|{0}
+	Slot|{0}
+kurzer
+	short
+langer
+	long
+grober
+	rough
+glatter
+	smooth
+gezogener
+	rifled
+schwerer
+	heavy
+# Kennwörter der Regeln: So heißen sie in /rule, WorldRules.Find nimmt beide
+tod
+	death
+liegezeit
+	drops
+leben
+	lives
+lebenspunkte
+	health
+heilung
+	healing
+lauftempo
+	walkspeed
+atem
+	breath
+tageslaenge
+	daylength
+monatslaenge
+	monthlength
+jahreszeiten
+	seasons
+winter
+	=
+hunger
+	=
+verderben
+	spoilage
+haltbarkeit
+	durability
+abbautempo
+	miningspeed
+setzlinge
+	saplings
+kaelte
+	cold
+kellerfelder
+	cellarfields
+sand
+	=
+feuer
+	fire
+kreaturen
+	creatures
+staerke
+	strength
+schonfrist
+	grace
+startklima
+	startclimate
+startkreis
+	startarea
+waerme
+	warmth
+regen
+	rain
+wald
+	forest
+erz
+	ore
+kupfer
+	copper
+zinn
+	tin
+karte
+	map
+kartenfarbe
+	mapcolor
+koordinaten
+	coordinates
+# Kopfzeilen von Tabellen, in denen ein Wort etwas anderes heißt als sonst
+Schild|fängt je Schlag|vom Geschoss|Laufen beim Blocken|hält
+	Shield|Stops per blow|Per projectile|Walking while blocking|Lasts
+Waffe|Epoche|Schaden|laden (s)|mit Patrone (s)|Streuung gezielt|hält
+	Weapon|Age|Damage|Loading (s)|With cartridge (s)|Spread when aiming|Lasts
+Waffe|Epoche|Bauart|Schaden|Schuss|laden (s)|Streuung gezielt|zu hören bis|hält
+	Weapon|Age|Type|Damage|Shots|Loading (s)|Spread when aiming|Heard up to|Lasts
+Zustand|Eisen: Schaden und Tempo|hält|Stahl: Schaden und Tempo|hält
+	Condition|Iron: damage and speed|Lasts|Steel: damage and speed|Lasts
+Bohrkopf|hält|ohne Stange|{0}
+	Drill head|Lasts|Without rod|{0}
+Erz|sieht aus|liegt in|gibt
+	Ore|Looks like|Found in|Gives
+Block|braucht mindestens|gibt
+	Block|Needs at least|Gives
+Gegner|Leben|Schaden|Schadensstufe|Rüstung|Beute
+	Enemy|Health|Damage|Damage tier|Armor|Loot
+Monster|Wo und wann|Leben|Schaden|Hilft am besten
+	Monster|Where and when|Health|Damage|Works best
+Lampe|Zeit|Licht von 15|hält Monster fern (Blöcke)|wo
+	Lamp|Age|Light out of 15|Keeps monsters away (blocks)|Where
+Boot|Zeit|Plätze|Laderaum|Blöcke je Sekunde
+	Boat|Age|Seats|Hold|Blocks per second
+Möbel|Zeit|du erholst dich
+	Furniture|Age|You recover
+Schlafplatz|Zeit|wärmt|Hunger|Heilung|Wiedereinstieg
+	Sleeping place|Age|Warmth|Hunger|Healing|Respawn
+Quelle|Kraft|Strom
+	Source|Shaft power|Power
+Tier|Kraft
+	Animal|Shaft power
+Stufe|Block|woraus|von Hand|mit Feuersteinschaufel
+	Stage|Block|Made from|By hand|With a flint shovel
+Stufe|neu dazu
+	Stage|What is new
+Aus|wird|hielt (Tage)|hält (Tage)
+	From|Becomes|Kept before (days)|Keeps (days)
+Aus|wird|Kammer (Std.)|im Freien (Std.)|hielt (Tage)|hält (Tage)
+	From|Becomes|Smokehouse (hrs)|Outdoors (hrs)|Kept before (days)|Keeps (days)
+Aus|wird|ab °C|Sekunden je Stück
+	From|Becomes|From °C|Seconds each
+Programm|aus|gibt|Dauer|Späne
+	Program|From|Makes|Duration|Shavings
+Programm|aus|Barren|gibt
+	Program|From|Ingots|Makes
+Kleidung|Feld|wärmt|Haltbarkeit|aus
+	Clothing|Slot|Warmth|Durability|Made from
+Sehne|aus|bei trockenem Wetter|im Regen
+	Bowstring|Made from|In dry weather|In rain
+Farbe|Farbstoff
+	Paint|Pigment
+Farbe|gemischt aus
+	Paint|Mixed from
+Stock|Honig|Wachs
+	Hive|Honey|Wax
+Eis|Zutaten außer Milch|Sättigung
+	Ice cream|Ingredients besides milk|Satiety
+Kupfer / Bronze / Eisen / Stahl
+	Copper / bronze / iron / steel
+# Der Satz im Steuerkasten, Stück für Stück und im Lexikon als Ganzes
+mehr als ▾
+	there are more than ▾
+weniger als ▾
+	there are fewer than ▾
+ist, dann
+	, then
+da sind, dann
+	, then
+zeigt, dann
+	, then
+, dann
+	, then
+, sonst an.
+	, otherwise on.
+, sonst aus.
+	, otherwise off.
+es wärmer als … ist
+	it is warmer than …
+es kälter als … ist
+	it is colder than …
+mehr als … da sind
+	there are more than …
+weniger als … da sind
+	there are fewer than …
+die Uhr zwischen … und … zeigt
+	it is between … and …
+es wärmer als {0} °C ist
+	it is warmer than {0} °C
+es kälter als {0} °C ist
+	it is colder than {0} °C
+mehr als {0} × {1} da sind
+	there are more than {0} × {1}
+weniger als {0} × {1} da sind
+	there are fewer than {0} × {1}
+die Uhr zwischen {0} und {1} zeigt
+	it is between {0} and {1}
+# Zusammengesetzte Namen
+{0}stumpf
+	{0} stump
+Armer {0}
+	Poor {0}
+Armes {0}
+	Poor {0}
+Reicher {0}
+	Rich {0}
+Reiches {0}
+	Rich {0}
+Ergiebiger {0}
+	Bountiful {0}
+Ergiebiges {0}
+	Bountiful {0}
+Kleiner {0}
+	Small {0}
+Kleine {0}
+	Small {0}
+Kleines {0}
+	Small {0}
+Großer {0}
+	Large {0}
+Große {0}
+	Large {0}
+Großes {0}
+	Large {0}
+Kapitaler {0}
+	Trophy {0}
+Kapitale {0}
+	Trophy {0}
+Kapitales {0}
+	Trophy {0}
+langsamer als {0} aus {1}
+	slower than {0} made of {1}
+schneller als {0} aus {1}
+	faster than {0} made of {1}
+langsamer als das aus {0}
+	slower than the {0} one
+langsamer als die aus {0}
+	slower than the {0} one
+schneller als das Beil aus {0}
+	faster than the {0} axe
+langsamer als das Beil aus {0}
+	slower than the {0} axe
+schneller als die Spitzhacke aus {0}
+	faster than the {0} pickaxe
+langsamer als die Spitzhacke aus {0}
+	slower than the {0} pickaxe
+schwach {0} %
+	weak {0}%
+mittel {0} %
+	medium {0}%
+stark {0} %
+	strong {0}%
+sehr stark {0} %
+	very strong {0}%
+Destille: brennen
+	Still: distill
+Holz|Kraft|Haltbarkeit|taugt für
+	Wood|Draw strength|Durability|Good for
+Muscheln [Essen]
+	Mussels
+Fleischeintopf mit {0}
+	Meat stew with {0@Essen}
+Rührei mit {0}
+	Scrambled eggs with {0@Essen}
+Kraft [guide:goepel]
+	Shaft power
+Schild [guide:gestein]
+	Shield
+Platz|Lauf
+	Slot|Barrel
+Platz|Schaft
+	Slot|Stock
+Platz|Visier
+	Slot|Sights
+Platz|Mündung
+	Slot|Muzzle
+Platz|Magazin
+	Slot|Magazine
+Platz|Vorderschaft
+	Slot|Forend
+Vorlage|Stück|kostet
+	Template|Pieces|Costs
+Vorlage|Stück|Ton (Klumpen)
+	Template|Pieces|Clay (lumps)
+Glut|Temperatur|im Wasser
+	Glow|Temperature|In water
+Stück|woraus
+	Piece|Made from
+Dach|woraus|brennt
+	Roof|Made from|Burns
+# Hintere Hälften von Namen, die der Code zusammensetzt, und Zusätze in Klammern
+brett
+	plank
+klumpen
+	lump
+buckler
+	=
+rundschild
+	round shield
+turmschild
+	tower shield
+liegend
+	lying
+Rest
+	remnant
+gemeißelt
+	chiseled
+ungeladen
+	unloaded
+Angelehntes
+	Leaning object
+Bogensehne
+	Bowstring
+Durchdringung
+	Penetration
+Steinbrocken
+	Rock
+Rohsehne
+	Raw sinew
+# Kleine Wörter aus Auswahlen
+unbegrenzt
+	unlimited
+flink
+	nimble
+angriffslustig
+	aggressive
+friedlich
+	peaceful
+warm
+	=
+eisig
+	icy
+kaum
+	hardly any
+weniger
+	less
+selten
+	rare
+oft
+	often
+einfach
+	simple
+sparsam
+	economical
+anpassend
+	adaptive
+dick
+	thick
+einiges
+	some
+# Zusammengesetztes, das im Code nicht am Stück steht
+dann {0}
+	then {0}
+Glühendes Metall kühlt {0} ab
+	Glowing metal cools {0}
+weich
+	soft
+gefroren
+	frozen
+Färbebad in {0} (Liter)
+	{0} dye bath (liters)
+wird nach {0} bis {1} Tagen ein Bambus
+	becomes a bamboo after {0} to {1} days
+Verdorben wird aus {0} Verdorbenes (zum Düngen)
+	When they go bad, {0} turn into rot (for fertilizing)
+Kristallisiertes Kupfererz
+	Crystallized copper ore
+Kristallisiertes Zinnerz
+	Crystallized tin ore
+Kristallisiertes Eisenerz
+	Crystallized iron ore
+Eine Gelkompresse, die im Kühlschrank kalt geworden ist. Im Kühlschrank hält sie wochenlang, draußen gut ei …
+	A gel compress that has turned cold in the refrigerator. It keeps for weeks in there, outside for a good …
+# Befehle, wie sie auf Englisch heißen
+/hilfe
+	/help
+/wer
+	/list
+/zeit
+	/time
+/temperatur
+	/temp
+/regel
+	/rule
+/leben
+	/lives
+/karte
+	/map
+/feuer
+	/fire
+/rezepte
+	/recipes
+# Karte, aus Stücken zusammengesetzt
+X {0}   Z {1}   Höhe {2}
+	X {0}   Z {1}   Height {2}
+# Herd und Gebläse: die Fenster setzen diese Texte selbst um
+Bronze nicht mit anderem Metall mischen
+	Do not mix bronze with other metals
+zu viel Zinn für Bronze
+	too much tin for bronze
+zu wenig Zinn für Bronze
+	too little tin for bronze
+Garen {0} %
+	Cooking {0}%
+Gebläsekraft
+	Blower power
+Gebläsekraft: {0} erzeugt, {1} gebraucht
+	Blower power: {0} produced, {1} needed
+{0} fehlt in den Vorräten
+	{0} is missing from the supplies
+leerer Kochtopf fehlt in den Vorräten
+	no empty cooking pot in the supplies
+kein Platz in den Vorräten
+	no room in the supplies
+Kohle oder Holzkohle fehlt in den Vorräten
+	Coal or charcoal is missing from the supplies
+Kohle, Holzkohle oder Torf fehlt in den Vorräten
+	Coal, charcoal or peat is missing from the supplies
+Tiegel und Gussform: schmelzen und gießen
+	Crucible and mold: melt and cast
+# Pilznamen hinter „mit“
+Gefeldertem Grüntäubling
+	Green-cracking russula
+Violettem Dickfuß
+	Violet webcap
+Schwärzendem Saftling
+	Blackening waxcap
+Blutendem Korkstacheling
+	Bleeding tooth
+Beringtem Flämmling
+	Spectacular rustgill
+Grünem Knollenblätterpilz
+	Death cap
+Spitzkegeligem Kahlkopf
+	Liberty cap
+Blauendem Kahlkopf
+	Wavy cap
+Blauem Düngerling
+	Blue mottlegill
+Runzeligem Samthäubchen
+	Fool's conecap
+Schuppigem Porling
+	Dryad's saddle
+Glänzendem Lackporling
+	Reishi
+# Liegender Stamm fürs Pilzgeflecht: Eichenstamm mit Kerben
+{0} mit Kerben
+	Notched {0}
+# Sträucher: „blüht noch etwa einen Tag“
+einen Tag
+	a day
+# Lehmbackofen beim Anschauen: „Backt: 2 Teig 40 %, Brotlaib“
+Backt: {0}
+	Baking: {0}
+Roh: {0}
+	Raw: {0}
+# Pochwerk: „Im Trog: 12 Kupferkiesklumpen“, Zahl und Name zusammen, damit im Englischen die Mehrzahl steht
+Im Trog: {0}
+	In the trough: {0}
+# Tabellen „Haufen“ und „Rüstung“: Mengen, im Englischen also die Mehrzahl
+Barren|{0}|{1}|{2}
+	Ingots|{0}|{1}|{2}
+Ziegel|{0}|{1}|{2}
+	Bricks|{0}|{1}|{2}
+Knochen|{0}|{1}|{2}
+	Bones|{0}|{1}|{2}
+Segel|{0}|{1}|{2}
+	Sails|{0}|{1}|{2}

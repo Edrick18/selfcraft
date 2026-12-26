@@ -31,7 +31,7 @@ public static partial class TextureAtlas
             case BlockRegistry.TileLooseStones:
                 return Shade(132, 128, 124, n * 18 + n2 * 10);
             case BlockRegistry.TileLooseCopper:
-                return Hashing.Unit(302, x, y, 51) < 0.3 ? Shade(90, 150, 108, n * 10) : Shade(196, 112, 60, n * 16);
+                return Hashing.Unit(302, x, y, 51) < 0.3 ? Shade(52, 164, 128, n * 10) : Shade(222, 118, 42, n * 16);
             case BlockRegistry.TileLooseTin:
                 return Shade(70, 52, 42, n * 14 + (Hashing.Unit(303, x, y, 52) < 0.2 ? 70 : 0));
             case BlockRegistry.TileLooseIron:

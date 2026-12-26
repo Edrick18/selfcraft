@@ -27,13 +27,14 @@ public sealed class HeldPress
     public static bool Belongs(ushort held, ushort block, IReadOnlyList<ItemStack>? shown)
     {
         if (held == 0 || block == BlockIds.Air) return false;
-        if (block is BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe) return true; // pflücken
+        if (BerryBushes.IsRipe(block) || block == BlockIds.GrapeVineRipe) return true; // pflücken
         if (Soil.IsFarmland(block)) return Farming.PlantedBy(held) is not null || Nutrients.IsFertilizer(held);
         var kind = ContainerRules.KindOf(block);
         return kind switch
         {
             ContainerKind.None => false,
-            ContainerKind.GroundStorage => shown is not null && shown.Take(ContainerRules.GroundSlots).Any(x => !x.IsEmpty && GroundWork.For(x.Id) is { Held: not 0 } t && (t.Held == held || t.Added == held)),
+            ContainerKind.GroundStorage => shown is not null && shown.Take(ContainerRules.GroundSlots).Any(x => !x.IsEmpty
+                && (GroundWork.For(x.Id) is { Held: not 0 } t && (t.Held == held || t.Added == held) || SpawnItems.Belongs(x, held))),
             ContainerKind.Bucket => held == ItemIds.Honeycomb,
             ContainerKind.FishTrap => Angling.FitsTrap(held),
             // hier legt man mit der Hand hinein oder darauf, ohne Fenster

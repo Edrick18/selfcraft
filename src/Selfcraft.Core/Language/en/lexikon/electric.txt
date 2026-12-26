@@ -1,0 +1,203 @@
+Strom (Elektrizität) bringt Licht ohne Feuer und treibt Geräte an. Es gibt zwei Wege dorthin: Der Dynamo nutzt Räder, die schon stehen. Das ist wenig, kostet aber nie wieder etwas. Der Dampfgenerator macht ein Mehrfaches, solange Kohle und Wasser reichen. Beide dürfen an dieselbe Leitung.
+	Power (electricity) gives light without fire and drives devices. There are two ways to get it: the dynamo uses wheels you already have. That is not much, but it never costs anything again. The steam generator makes many times more, as long as coal and water last. Both can feed the same line.
+Der Einstieg: Dynamo am Rad
+	Getting started: a dynamo on the wheel
+Den Dynamo direkt an ein Wasserrad, einen Windrotor oder eine Achse setzen. Seine Welle dreht sich beim Setzen dorthin.
+	Place the dynamo directly against a water wheel, a wind rotor or an axle. When you place it, its shaft turns that way.
+# {0} W(Electrics.DynamoWattsPerForce)
+Je Kraft macht er {0}. Er nimmt nur Kraft, die gerade übrig ist: Laufen Maschinen an derselben Achse, gehen sie vor.
+	It makes {0} per unit of shaft power. It only takes shaft power that is left over at the moment: if machines are running on the same axle, they come first.
+Ein Kabel daneben, eine Lampe ans andere Ende: fertig.
+	A cable next to it, a lamp at the other end: done.
+Quelle
+	Source
+Großes Wasserrad
+	Large water wheel
+# {0} N(BlockIds.Windmill)
+{0}, voll besegelt
+	{0}, with all sails
+# {0} N(BlockIds.SteamEngine)
+{0} mit Dampfgenerator
+	{0} with steam generator
+Mehr Strom: Dampfgenerator
+	More power: the steam generator
+Direkt an eine Dampfmaschine setzen, nicht an eine Achse.
+	Place it directly against a steam engine, not against an axle.
+# {0} W(Electrics.SteamWattsPerForce), {1} W(steam), {2} steam / (Electrics.DynamoWattsPerForce * Rotors.SmallWaterMa…
+Je Kraft {0}, zusammen bis {1}: so viel wie {2} kleine Wasserräder. Geht das Feuer aus oder fehlt Wasser, kommt nichts mehr.
+	It makes {0} per unit of shaft power, up to {1} in total: as much as {2} small water wheels. If the fire goes out or there is no water, nothing more comes out.
+Kabel liegen am Boden, an der Wand oder an der Decke. Sie verbinden sich von selbst mit allem Strom daneben, auch um eine Kante herum.
+	Cables run along the floor, the wall or the ceiling. They connect by themselves to everything electrical next to them, even around an edge.
+Unterwegs geht Strom verloren, mit jedem Block ein wenig. Bessere Kabel verlieren weniger und tragen mehr. Kurze Wege sparen immer.
+	Power is lost along the way, a little with every block. Better cables lose less and carry more. Short routes always save power.
+Durch eine Mauer führt die Kabeldurchführung. Sie ersetzt einen Mauerblock und verliert nichts.
+	The cable duct leads through a wall. It replaces a wall block and loses nothing.
+Der Stromschalter hängt an der Wand in der Leitung. Rechtsklick trennt, was dahinter liegt, oder schaltet es wieder ein.
+	The power switch hangs on the wall as part of the line. Right-click it to cut off whatever is behind it or to switch it back on.
+trägt höchstens
+	carries at most
+nach 20 Blöcken kommen an
+	left after 20 blocks
+nach 100 Blöcken
+	after 100 blocks
+Weite Strecken: Strommasten und Freileitung
+	Long distances: power poles and overhead lines
+# {0} Overheads.PoleHeight
+Ein Strommast ist {0} Blöcke hoch und braucht festen Boden. Das Kabel kommt an seinen Fuß. Der Isolator ist das Gegenstück am Haus: Er hängt an Wand oder Decke und gibt den Strom an alles daneben weiter, auch an ein Kabel in der Wand dahinter.
+	A power pole is {0} blocks high and needs solid ground. The cable connects at its foot. The insulator is its counterpart at the house: it hangs on a wall or ceiling and passes the power on to everything next to it, even to a cable in the wall behind it.
+Nimm die Freileitung in die Hand und klicke rechts auf einen Mast, dann auf den nächsten. Der Draht spannt sich und läuft vom letzten Mast in deiner Hand weiter, so gehst du die ganze Reihe ab. Zum Aufhören etwas anderes in die Hand nehmen.
+	Take the overhead line in hand and right-click a pole, then the next one. The wire is strung between them and carries on from the last pole to your hand, so you can walk down the whole row. To stop, take something else in hand.
+# {0} Overheads.MaxSpan, {1} Overheads.BlocksPerPiece
+Zwischen zwei Enden dürfen höchstens {0} Blöcke liegen, und nichts darf im Weg stehen. Ist es zu weit, wird der Draht in deiner Hand rot. Ein Stück Freileitung reicht für {1} Blöcke.
+	There can be no more than {0} blocks between two ends, and nothing may be in the way. If it is too far, the wire in your hand turns red. One piece of overhead line is enough for {1} blocks.
+# {0} Overheads.MaxWires
+An einem Ende hängen höchstens {0} Drähte. So zweigt die Leitung ab.
+	One end holds no more than {0} wires. This is how you branch the line.
+# {0} W(Overheads.MaxWatts), {1} Overheads.Loss(100) * 100:0
+Sie trägt bis {0} und verliert auf 100 Blöcken nur {1} %. Für kurze Wege im Haus bleiben Kabel einfacher.
+	It carries up to {0} and loses only {1}% over 100 blocks. For short routes inside the house, cables are still easier.
+Noch einmal auf dieselben zwei Enden geklickt, kommt der Draht wieder herunter. Fällt ein Mast, liegen seine Drähte als Gegenstand am Boden.
+	Click the same two ends again and the wire comes back down. If a pole falls, its wires lie on the ground as items.
+Ein Kraftwerk am anderen Ende läuft weiter, auch wenn du weit weg bist. Bau es nah an den letzten Mast, höchstens etwa 30 Blöcke daneben.
+	A power plant at the other end keeps running even when you are far away. Build it close to the last pole, no more than about 30 blocks beside it.
+Kabel in der Wand: der Konstruktionsblock
+	Cables in the wall: the construction block
+Ein offener Rahmen, so groß wie ein Block. Rechtsklick mit einem Kabel legt es hinein. Es verbindet sich nach allen sechs Seiten, mit dem Verlust seiner Art.
+	An open frame the size of a block. Right-click it with a cable to put the cable inside. It connects on all six sides and loses as much as its type of cable does.
+Rechtsklick mit einem Block verkleidet ihn: Stein, Erde, Holz, Ziegel und Lehm gehen, Geräte und Behälter nicht. Der Rahmen wird dann zu diesem Block, mit allen Eigenschaften. Eine Kellerwand aus Granit bleibt eine Kellerwand.
+	Right-click it with a block to clad it. You can use stone, soil, wood, brick and clay, but not devices or containers. The frame then becomes that block, with all its properties. A cellar wall of granite is still a cellar wall.
+Der Rahmen lässt sich meißeln, vorher oder nachher. Ein Block, den man danach einsetzt, nimmt die Form an. In eine Rille bis zur Mitte schaut das Kabel heraus. Dicht bleibt die Wand, solange kein Loch ganz hindurchgeht.
+	The frame can be chiseled, before or after. A block you put in afterwards takes on the shape. In a groove that reaches the middle, the cable shows. The wall stays sealed as long as no hole goes all the way through.
+Lampen, Geräte und Türantriebe an der Wand holen sich den Strom direkt aus ihr. Ein Stromschalter an der Wand schaltet das Kabel dahinter.
+	Lamps, devices and door drives on the wall draw their power directly from it. A power switch on the wall switches the cable behind it.
+Abbauen nimmt erst die Verkleidung ab, der Rahmen mit dem Kabel bleibt. Ein Rechtsklick mit leerer Hand holt das Kabel heraus. Mit Umschalt setzt man Blöcke an den Rahmen statt hinein.
+	Breaking it only removes the cladding at first; the frame with the cable stays. Right-click with an empty hand to take the cable out. Hold Shift to place blocks against the frame instead of inside it.
+Wer zuerst Strom bekommt
+	Who gets power first
+Zuerst die Geräte und Lampen, die der Quelle am nächsten sind. Reicht der Strom nicht für alle, bekommen die hinteren zu wenig: Sie gehen aus oder werden langsamer.
+	First the devices and lamps closest to the source. If there is not enough power for everyone, the ones at the far end get too little: they go out or slow down.
+Fehlt etwas, springen die Akkus ein.
+	If something is lacking, the batteries step in.
+Geladen werden Akkus nur mit dem, was danach noch übrig ist.
+	Batteries are only charged with whatever is still left over after that.
+# {0} ItemCatalog.BulbMinutes(10):0
+Eine Batterie für Nacht und Flaute. Voll versorgt sie zehn Glühlampen {0} Minuten lang.
+	A reserve for the night and for calm weather. Fully charged, it runs ten light bulbs for {0} minutes.
+# {0} W(Electrics.BatteryChargeWatts), {1} Electrics.BatteryCapacity / Electrics.BatteryChargeWatts / 6…, {2} W(Electrics.BatteryGiveWatts)
+Sie lädt mit höchstens {0} (leer bis voll in {1} Minuten) und gibt höchstens {2} ab.
+	It charges with {0} at most (from empty to full in {1} minutes) and gives off {2} at most.
+Die vier Lämpchen außen zeigen, wie voll sie ist. Mehrere Akkus an einer Leitung zählen zusammen.
+	The four little lights on the outside show how full it is. Several batteries on one line count together.
+Beim Abbauen geht die Ladung verloren.
+	The charge is lost when you break it.
+Rechtsklick auf Dynamo, Dampfgenerator, Akku oder Elektromotor zeigt, was im ganzen Netz erzeugt und verbraucht wird, was in die Akkus geht und was in den Kabeln verloren geht.
+	Right-click a dynamo, steam generator, battery or electric motor to see how much power is made and used in the whole network, how much goes into the batteries and how much is lost in the cables.
+Elektrische Lampen und Geräte
+	Electric lamps and devices
+Jedes Gerät braucht selbst ein Kabel an einer Seite: Geräte geben den Strom nicht an das nächste weiter. Bekommt eines zu wenig, geht es aus oder wird langsamer, bis wieder genug da ist.
+	Every device needs a cable of its own on one side: devices do not pass power on to the next one. If one gets too little, it goes out or slows down until there is enough again.
+braucht
+	needs
+# {0} W(Electrics.ChargerWatts)
+{0} beim Laden
+	{0} while charging
+# {0} W(Electrics.StoveWattsPerPot)
+{0} je Topf
+	{0} per pot
+# {0} W(MachineTools.MillWatts)
+{0} beim Fräsen
+	{0} while milling
+# {0} W(MachineTools.CenterWatts), {1} W(MachineTools.CenterIdleWatts)
+{0}, leer {1}
+	{0}, idle {1}
+# {0} W(Electrics.MotorWattsPerForce), {1} W(Electrics.MotorIdleWatts)
+{0} je Kraft, leer {1}
+	{0} per unit of shaft power, idle {1}
+Lampen
+	Lamps
+# {0} Entities.Darkness.MaxLight
+Elektrische Lampen brennen nicht ab, und Regen macht ihnen nichts aus. Ein Stromschalter in der Leitung macht sie aus. Wo es heller als {0} ist, bleiben Monster weg.
+	Electric lamps do not burn down, and rain does not bother them. A power switch in the line turns them off. Where it is brighter than {0}, monsters stay away.
+Lampe
+	Lamp
+Licht von 15
+	Light out of 15
+hält Monster fern (Blöcke)
+	keeps monsters away (blocks)
+wo
+	where
+# {0} string.Join(", ", new[] { k.Floor ? "Boden" : null, k.Wall ?…
+{0}, zwei Blöcke hoch
+	{0}, two blocks high
+Wand
+	Wall
+Decke
+	Ceiling
+Er hängt an einer Wand und bewegt alle Türen, Falltüren, Zauntore und Hubtore direkt um sich herum, auch Doppeltüren. Am besten sitzt er über der Tür oder daneben. Von einem Hubtor muss er nur einen Block berühren.
+	It hangs on a wall and moves all doors, trapdoors, fence gates and lifting gates right around it, double doors too. It works best above the door or beside it. It only has to touch one block of a lifting gate.
+# {0} Electrics.DoorDriveRange:0
+Kommt ein Spieler auf {0} Blöcke heran, geht die Tür auf. Ist eine Sekunde lang niemand mehr da, geht sie zu. Steht noch ein Tier oder ein Karren darin, wartet er.
+	When a player comes within {0} blocks, the door opens. Once nobody has been there for one second, it closes. If an animal or a cart is still standing in it, the drive waits.
+Beim Hubtor zählt der nächste Teil der Öffnung. Eine Falltür geht auf, wenn jemand dicht darunter oder darüber ist, aber nie unter dir: Wer auf ihr oder an ihrem Rand steht, öffnet sie selbst.
+	For a lifting gate, the nearest part of the opening counts. A trapdoor opens when someone is close below or above it, but never under you: if you stand on it or at its edge, you open it yourself.
+Monster und Tiere lösen ihn nicht aus. Wer schläft, auch nicht.
+	Monsters and animals do not trigger it. Neither does anyone who is asleep.
+Stellst du die Tür selbst, bleibt sie so, bis du weggehst und wiederkommst.
+	If you move the door yourself, it stays that way until you leave and come back.
+Ein Hebel daneben geht vor: Umgelegt hält er die Tür offen, der Antrieb ruht. Zurückgelegt schließt er sie, und der Antrieb arbeitet wieder, sobald jemand neu herankommt.
+	A lever next to it takes priority: flipped, it holds the door open and the drive rests. Flipped back, it closes the door, and the drive works again as soon as someone new comes close.
+Soll die Tür zu bleiben, trenne den Strom mit einem Stromschalter. Ohne Strom bleibt sie, wie sie steht, und lässt sich von Hand öffnen.
+	If the door is to stay shut, cut the power with a power switch. Without power it stays the way it is and can be opened by hand.
+# {0} Electrics.RadioRange
+Ein Lagerbrett ohne Leitung: Es findet alle Truhen, Vorratsgefäße, Kühlschränke, Gefriertruhen, Annahme- und Ausgabetruhen, die höchstens {0} Blöcke entfernt sind, in jeder Richtung, auch durch Wände.
+	A storage board without a line: it finds all chests, storage jars, fridges, freezers, input chests and output chests no more than {0} blocks away, in every direction and even through walls.
+Es kann alles, was das Lagerhaus kann: suchen, sortieren, einlagern, entnehmen und herstellen. Annahme- und Ausgabetruhen, Lagerzugänge und Lagermelder im Umkreis arbeiten mit.
+	It can do everything the warehouse can: search, sort, store, take out and craft. Input and output chests, storage accesses and storage sensors in range work with it.
+Hängt eine Lagerleitung daran, zählt dazu, was sie erreicht, auch weiter weg.
+	If a storage line is connected to it, everything the line reaches counts too, even further away.
+Ungeöffnete alte Truhen in Ruinen findet es nicht.
+	It does not find unopened old chests in ruins.
+Ohne Strom steht im Fenster „Kein Strom“, und das Lager bleibt leer. Verloren geht nichts.
+	Without power the window says “No power” and the storage stays empty. Nothing is lost.
+# {0} Electrics.MotorMaxForce
+Er macht aus Strom wieder Kraft, dort, wo kein Rad steht: bis {0} Kraft an der Welle an seiner Rückseite.
+	It turns power back into shaft power where there is no wheel: up to {0} shaft power on the shaft at its back.
+Er gibt nur so viel, wie die Maschinen an der Achse gerade brauchen.
+	It only gives as much as the machines on the axle need at the moment.
+# {0} W(Electrics.MotorWattsPerForce), {1} W(Electrics.DynamoWattsPerForce)
+Je Kraft braucht er {0}, ein Dynamo macht aus derselben Kraft nur {1}. Im Kreis gewinnt man also nichts.
+	It needs {0} per unit of shaft power, while a dynamo makes only {1} from the same amount. So there is nothing to be gained by going in circles.
+Elektroofen, Kühlschrank und Elektroherd
+	Electric furnace, fridge and electric stove
+Der Elektroofen schmilzt ohne Feuer, Tiegel und Gussform: Erz hinein, Barren heraus. Mit zu wenig Strom wird er langsamer. Klumpen, Erzkristalle und Bronze nimmt er nicht. Im Feld „Zugabe“ liegt, was mit eingeschmolzen wird: Koks zu Quarz und Chromit, Ferrochrom zum Stahl.
+	The electric furnace smelts without fire, crucible or mold: ore in, ingots out. With too little power it slows down. It does not take lumps, ore crystals or bronze. The “Additive” slot holds what is melted in along with the rest: coke for quartz and chromite, ferrochrome for steel.
+# {0} ContainerRules.FridgeSlots, {1} Farming.FridgeTemperature:0, {2} Farming.FridgeRate * 100:0
+Der Kühlschrank hat {0} Felder und hält {1} °C, egal wie warm es draußen ist: Essen verdirbt darin nur mit {2} % der Geschwindigkeit wie im Gepäck. Ohne Strom ist er eine gewöhnliche Truhe.
+	The fridge has {0} slots and stays at {1} °C, no matter how warm it is outside: food in it spoils at only {2}% of the speed it does in your inventory. Without power it is an ordinary chest.
+Hängt der Kühlschrank am Lager (Leitung oder Funkbrett), kommt Verderbliches beim Einlagern zuerst hinein, anderes gar nicht. Noch vor ihm kommt eine kalte Gefriertruhe, nach ihm Eisschrank und Eistruhe mit Eis.
+	If the fridge is connected to the storage (line or radio board), perishable things go into it first when you store them, other things not at all. A cold freezer comes even before it, an ice cabinet and an ice chest with ice after it.
+# {0} Stoves.PantryReach
+Der Elektroherd ist nur zum Kochen da. Er holt sich die Zutaten ohne Leitung aus allen Vorräten bis {0} Blöcke weit; mehr dazu bei den Kochherden.
+	The electric stove is for cooking only. It fetches ingredients without a line from all stores within {0} blocks; there is more about this under cooking stoves.
+Elektroofen: hinein
+	Electric furnace: in
+Sekunden bei vollem Strom
+	seconds at full power
+Elektrowerkzeuge und Ladestation
+	Power tools and charging station
+# {0} ElectricItems.DrillCharge, {1} ElectricItems.SawCharge
+Bohrhammer und Kettensäge arbeiten schneller als jedes Werkzeug von Hand. Voll reicht der Bohrhammer für {0} Schläge, die Kettensäge für {1}.
+	The hammer drill and the chainsaw work faster than any hand tool. Fully charged, the hammer drill lasts for {0} blows, the chainsaw for {1}.
+# {0} ElectricItems.DrillDepth
+Der Bohrhammer treibt sich durch gewachsenen Fels und Erz: Hinter dem getroffenen Block nimmt er bis zu {0} weitere derselben Art mit.
+	The hammer drill drives itself through natural rock and ore: behind the block you hit, it takes up to {0} more of the same kind.
+# {0} ElectricItems.SawTrees, {1} ElectricItems.SawReach
+Die Kettensäge fällt mit einem Baum bis zu {0} Nachbarbäume, die höchstens {1} Blöcke daneben stehen.
+	Together with one tree, the chainsaw fells up to {0} neighboring trees standing no more than {1} blocks away.
+Jeder Block kostet dabei einen Schlag Ladung. Was gebaut wurde, bleibt stehen. Mit Schleichen nehmen beide nur, worauf du zielst.
+	Each block costs one blow of charge. Anything that was built stays standing. While sneaking, both only take what you aim at.
+Sie zerbrechen nie. Ist die Ladung leer, taugen sie nur noch so viel wie die bloße Hand: Fels und Stämme geben dann nicht nach.
+	They never break. With an empty charge they are no better than a bare hand: rock and logs won't give way then.
+# {0} ElectricItems.ChargePerSecond:0
+Die Ladestation füllt sie wieder: {0} Schläge je Sekunde bei vollem Strom. Auch Erzscanner, Stirnlampe, Druckluftharpune und Betäubungsgewehr laden dort.
+	The charging station fills them up again: {0} blows per second at full power. The ore scanner, headlamp, air harpoon gun and tranquilizer rifle charge there too.

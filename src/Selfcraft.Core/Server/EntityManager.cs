@@ -22,6 +22,9 @@ internal sealed class ServerEntity
     public double Age { get; set; }
     public bool Removed { get; set; }
 
+    /// <summary>Wann (Sekunden Serverzeit) es zuletzt verletzt wurde: Danach ist es kurz unverwundbar (<see cref="Combat.GraceSeconds"/>).</summary>
+    public double HurtAt { get; set; } = double.NegativeInfinity;
+
     // Gegenstand
     public ItemStack Item { get; set; }
     public double PickupDelay { get; set; }
@@ -43,6 +46,12 @@ internal sealed class ServerEntity
 
     /// <summary>Kadaver und Knochen: Variante des toten Tiers (<see cref="Livestock"/>, <see cref="Chickens"/>).</summary>
     public byte Variant { get; init; }
+
+    /// <summary>Tier, Kadaver und Knochen: die Rasse (<see cref="Breeds"/>); 0 ist die gewöhnliche Form.</summary>
+    public byte Breed { get; init; }
+
+    /// <summary>Kadaver: Diesen Teil des Fleischs (0 bis 1) haben Raubtiere schon gefressen.</summary>
+    public double Eaten { get; set; }
 
     /// <summary>Bei ausgenommenen Kadavern: die Ausbeute, die noch nicht genommen wurde. Null = noch nicht ausgenommen.</summary>
     public BlockContainer? Loot { get; set; }
@@ -156,14 +165,15 @@ internal sealed class EntityManager
         return e;
     }
 
-    public ServerEntity SpawnCreature(CreatureDef def, Vec3d pos, float yaw, float nutrition = 0.6f)
+    public ServerEntity SpawnCreature(CreatureDef def, Vec3d pos, float yaw, float nutrition = 0.6f, byte breed = 0)
     {
-        var body = new EntityBody(def.HalfWidth, def.Height) { Position = pos, TallFences = true, StepHeight = WaterCreatures.Is(def.Kind) ? WaterCreatures.Climbs(def.Kind) : Physics.PlayerBody.StepHeight, Buoyancy = WaterCreatures.Buoyancy(def.Kind),
+        if (breed != 0) def = Breeds.Def(def.Kind, breed);
+        var body = new EntityBody(def.HalfWidth, def.Height) { Position = pos, TallFences = true, StaysPenned = def.Category != CreatureCategory.Monster && !WaterCreatures.Is(def.Kind), StepHeight = WaterCreatures.Is(def.Kind) ? WaterCreatures.Climbs(def.Kind) : Physics.PlayerBody.StepHeight, Buoyancy = WaterCreatures.Buoyancy(def.Kind),
             // Landtiere und Monster treiben mit wie der Spieler; was im Wasser zu Hause ist, hält die Strömung aus, nur Quallen nicht
             Drift = WaterCreatures.Is(def.Kind) && def.Kind != EntityKind.Jellyfish ? 0 : 1, Stands = !WaterCreatures.Is(def.Kind) };
         var e = new ServerEntity(_nextId++, def.Kind, body)
         {
-            Def = def, Health = def.Health, Yaw = yaw, Brain = new CreatureBrain(), Nutrition = nutrition,
+            Def = def, Health = def.Health, Yaw = yaw, Brain = new CreatureBrain(), Nutrition = nutrition, Breed = Breeds.Known(def.Kind, breed),
         };
         _entities.Add(e.Id, e);
         return e;
@@ -226,11 +236,11 @@ internal sealed class EntityManager
     }
 
     /// <summary>Kadaver oder Knochen eines Tiers.</summary>
-    public ServerEntity SpawnRemains(EntityKind kind, EntityKind species, Vec3d pos, float yaw, float nutrition = 0.6f, byte variant = 0)
+    public ServerEntity SpawnRemains(EntityKind kind, EntityKind species, Vec3d pos, float yaw, float nutrition = 0.6f, byte variant = 0, byte breed = 0)
     {
-        var (half, height) = Remains.Size(kind, species);
+        var (half, height) = Remains.Size(kind, species, breed);
         var body = new EntityBody(half, height) { Position = pos };
-        var e = new ServerEntity(_nextId++, kind, body) { Species = species, Yaw = yaw, Nutrition = nutrition, Variant = variant };
+        var e = new ServerEntity(_nextId++, kind, body) { Species = species, Yaw = yaw, Nutrition = nutrition, Variant = variant, Breed = Breeds.Known(species, breed) };
         _entities.Add(e.Id, e);
         return e;
     }
@@ -249,7 +259,7 @@ internal sealed class EntityManager
             if (e.Kind == EntityKind.Carcass && e.Age >= Remains.CarcassDays * daySeconds)
             {
                 Remove(e);
-                SpawnRemains(EntityKind.Bones, e.Species, e.Body.Position, e.Yaw, variant: e.Variant);
+                SpawnRemains(EntityKind.Bones, e.Species, e.Body.Position, e.Yaw, variant: e.Variant, breed: e.Breed);
                 continue;
             }
             if (e.Kind == EntityKind.Bones && e.Age >= Remains.BonesDays * daySeconds)
@@ -342,7 +352,7 @@ internal sealed class EntityManager
                 foreach (var stack in SavedContainer.Unpack(bag, s.Inside, Bags)) SpawnItem(new Vec3d(s.X, s.Y, s.Z), stack, Vec3d.Zero, 0).Age = s.Age;
                 continue;
             }
-            var e = SpawnItem(new Vec3d(s.X, s.Y, s.Z), new ItemStack(id, System.Math.Min(s.Count, ItemRegistry.MaxStack(id)), s.Data, s.Extra), Vec3d.Zero, 0);
+            var e = SpawnItem(new Vec3d(s.X, s.Y, s.Z), new ItemStack(id, s.Count, s.Data, s.Extra), Vec3d.Zero, 0);
             e.Age = s.Age;
         }
     }
@@ -402,6 +412,10 @@ internal sealed class CreatureBrain
     public double Timer { get; set; }
     public double AttackCooldown { get; set; }
 
+    /// <summary>Sekunden, bis der begonnene Schlag trifft (0: keiner); <c>SwingAt</c>: gegen diesen Spieler.</summary>
+    public double Swing { get; set; }
+    public int SwingAt { get; set; }
+
     /// <summary>Sekunden, seit den Spielern gemeldet wurde, dass das Tier ausholt.</summary>
     public double SinceStrike { get; set; } = 10;
 
@@ -452,6 +466,13 @@ internal sealed class CreatureBrain
     public double FoodSeen { get; set; }
     public double NoLooseFoodUntil { get; set; }
 
+    // Dasselbe für den Strauch mit reifen Beeren (GameServer.RipeBushFor)
+    public Selfcraft.Core.Math.BlockPos? Bush { get; set; }
+    public double BushNear { get; set; }
+    public double BushSince { get; set; }
+    public double BushSeen { get; set; }
+    public double NoBushUntil { get; set; }
+
     // Monster und Licht (GameServer.Darkness), Zeiten in Sekunden
     public double Wary { get; set; }              // sucht so lange kein neues Ziel
     public Queue<Vec3d>? Path { get; set; }       // Weg ins Dunkle
@@ -480,4 +501,7 @@ internal sealed class CreatureBrain
 
     /// <summary>Zustand der großen Meerestiere und der Vögel am Wasser (GameServer.SeaAnimals.cs, GameServer.ShoreBirds.cs).</summary>
     public SeaMind? Sea { get; set; }
+
+    /// <summary>Hunger, Wesen, Jagd und Mutter (GameServer.Temper.cs, GameServer.Beasts.cs).</summary>
+    public BeastMind Beast { get; } = new();
 }

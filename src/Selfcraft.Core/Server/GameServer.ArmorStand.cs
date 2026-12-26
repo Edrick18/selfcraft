@@ -253,17 +253,16 @@ public sealed partial class GameServer
     // ---------------- Treffer ----------------
 
     /// <summary>
-    /// Ein Treffer geht auf Kopf, Körper oder Beine und dort auf eine Stelle; deren Teile nutzen sich ab, außen am meisten. Eine frühere
-    /// Metallrüstung wird dabei zu einem zusammengebauten Stück.
+    /// Die Teile an der getroffenen Stelle nutzen sich ab, außen am meisten. Eine frühere Metallrüstung wird dabei zu einem zusammengebauten Stück.
     /// </summary>
-    private void WearParts(PlayerSession s)
+    private void WearParts(PlayerSession s, ArmorSpot spot)
     {
-        var zone = ArmorParts.HitZone(_rng.NextDouble());
+        var zone = ArmorParts.Zone(spot);
         var piece = s.Armor[(int)zone];
         var parts = ArmorParts.Of(piece, _armorBook);
         if (parts.Count == 0) return;
         var broke = new List<ushort>();
-        var worn = ArmorParts.Hit(parts, ArmorParts.HitSpot(zone, _rng.NextDouble()), broke, uses => WearPoints(uses));
+        var worn = ArmorParts.Hit(parts, spot, broke, uses => WearPoints(uses));
         if (worn.SequenceEqual(parts)) return; // die Stelle ist nackt oder schon ganz hinüber
         if (ArmorParts.IsAssembled(piece.Id)) SetBuild(piece.Extra, worn);
         else s.Armor[(int)zone] = NewArmorPiece(zone, worn);

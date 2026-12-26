@@ -35,7 +35,7 @@ public partial class GameSession : Node3D
     private InventoryScreen _inventory = null!;
     private WorkScreen _work = null!;
     private AnvilPicker _smith = null!;
-    private SmithModeMenu _smithMenu = null!;
+    private WorkModeMenu _workModes = null!;
     private PauseMenu _pause = null!;
     private LexiconScreen _lexicon = null!;
     private SoundPlayer _audio = null!;
@@ -96,7 +96,7 @@ public partial class GameSession : Node3D
     public InventoryScreen InventoryScreen => _inventory;
     public WorkScreen WorkScreen => _work;
     public AnvilPicker AnvilPicker => _smith;
-    public SmithModeMenu SmithModeMenu => _smithMenu;
+    public WorkModeMenu WorkModeMenu => _workModes;
     public LexiconScreen LexiconScreen => _lexicon;
     public bool Loaded => _loaded;
 
@@ -106,6 +106,7 @@ public partial class GameSession : Node3D
         _client = client;
         _server = server;
         Lexicon.Rules = client.Rules;
+        ShroomLore.Shown = client.Shrooms;
         ArmorUi.Guns = client.Guns;
         if (_server is not null) _server.Log += line => _serverLog.Enqueue(line);
     }
@@ -125,7 +126,11 @@ public partial class GameSession : Node3D
         _others = new RemotePlayers(_renderer, _client.World, _client.Builds) { Guns = _client.Guns };
         AddChild(_others);
         AnimalMeshes.Prepare();
-        _ = System.Threading.Tasks.Task.Run(Selfcraft.Core.Meshing.BodyIcons.Prepare);
+        _ = System.Threading.Tasks.Task.Run(() =>
+        {
+            Selfcraft.Core.Meshing.ModePictures.Prepare();
+            Selfcraft.Core.Meshing.BodyIcons.Prepare();
+        });
         _entities = new EntityRenderer(_client, _renderer);
         AddChild(_entities);
         _workpieces = new WorkpieceRenderer(_client, _renderer);
@@ -281,12 +286,12 @@ public partial class GameSession : Node3D
         ConnectSigns();
         _smith = new AnvilPicker(_client);
         AddChild(_smith);
-        _smithMenu = new SmithModeMenu();
-        AddChild(_smithMenu);
+        _workModes = new WorkModeMenu();
+        AddChild(_workModes);
         ConnectGuns(); // GameSession.Guns.cs
         ConnectMap(); // GameSession.Map.cs
-        _smithMenu.Chosen += m => { _player.SmithMode = m; GameSettings.AutoSmith = m == Selfcraft.Core.Items.SmithMode.Auto; };
-        _player.SmithMenuRequested += () => _smithMenu.Open(_player.SmithMode);
+        _workModes.Chosen += _player.ChooseWorkMode;
+        _player.WorkMenuRequested += _workModes.Open;
 
         _pause = new PauseMenu(canOpenToOthers: _server is not null)
         {
@@ -409,7 +414,7 @@ public partial class GameSession : Node3D
             _hud.SetLoading(!_loaded);
         }
         FollowOptions(); // GameSession.Options.cs
-        _player.ControlsActive = _loaded && !_pause.Visible && !_hud.ChatOpen && !_hud.DeathVisible && !_inventory.IsOpen && !_work.IsOpen && !_smith.IsOpen && !_smithMenu.IsOpen && !_lexicon.IsOpen && !_map.IsOpen;
+        _player.ControlsActive = _loaded && !_pause.Visible && !_hud.ChatOpen && !_hud.DeathVisible && !_inventory.IsOpen && !_work.IsOpen && !_smith.IsOpen && !_workModes.IsOpen && !_lexicon.IsOpen && !_map.IsOpen;
         if (_core.IsOpen || _signWindow.IsOpen || GunWindowsOpen) _player.ControlsActive = false;
         LetWalk(); // GameSession.Windows.cs
         bool under = EyeUnderwater();
@@ -459,7 +464,7 @@ public partial class GameSession : Node3D
             string temp = _client.Stats is { } st ? $"  ·  {st.Temperature:0} °C" + BodyText(st, _client.Rules) + DrunkText(st) + (st.Refreshed > 0 ? "  ·  erfrischt" : "") : "";
             _hud.SetStatus($"{cal.DayOfMonth}. {cal.MonthName}, Jahr {cal.Year}  ·  {cal.ClockText}{temp}");
         }
-        _hud.SetBreakProgress(Math.Max(Math.Max(Math.Max(_player.BreakProgress, _player.EatProgress), _player.ButcherProgress), Math.Max(Math.Max(_player.PanProgress, _player.IgniteProgress), _player.DrawProgress)));
+        _hud.SetBreakProgress(Math.Max(Math.Max(Math.Max(_player.BreakProgress, _player.EatProgress), Math.Max(_player.ButcherProgress, _player.TendProgress)), Math.Max(Math.Max(_player.PanProgress, _player.IgniteProgress), _player.DrawProgress)));
 
         UpdateLookAt();
         StepTouch(delta); // GameSession.Touch.cs
@@ -505,6 +510,10 @@ public partial class GameSession : Node3D
             case ClientEvent.RulesChanged:
                 Lexicon.Rules = _client.Rules;
                 break;
+            case ClientEvent.ShroomsChanged:
+                ShroomLore.Shown = _client.Shrooms;
+                if (_hud.ItemNameShown.Length > 0) _lastSelected = -1; // die Namenszeile, die noch dasteht, gleich mit der Wirkung
+                break;
             case ClientEvent.ChunkLoaded c:
                 _renderer.OnChunkLoaded(c.Pos);
                 _hearing.Scan.Stir(c.Pos);
@@ -538,7 +547,7 @@ public partial class GameSession : Node3D
                 _displays.Refresh(b.Pos);
                 SignBlockChanged(b.Pos);
                 _crafters.Refresh(b.Pos);
-                if (b.OldBlock == b.NewBlock && LaidLogs.IsWorked(b.NewBlock)) _particles.OnLogSplit(b.Pos, b.NewBlock, _player.WorldPosition);
+                if (b.OldBlock == b.NewBlock && (LaidLogs.IsWorked(b.NewBlock) || ShroomLogs.Is(b.NewBlock))) _particles.OnLogSplit(b.Pos, b.NewBlock, _player.WorldPosition);
                 if (!_falling.OnBlockChanged(b.Pos, b.NewBlock)) _particles.OnBlockChanged(b.Pos, b.OldBlock, b.NewBlock, _player.WorldPosition);
                 _weather.OnBlockChanged(b.Pos);
                 break;
@@ -610,7 +619,7 @@ public partial class GameSession : Node3D
                 _core.Close();
                 _signWindow.Close();
                 _smith.Close();
-                if (_smithMenu.IsOpen) _smithMenu.Close();
+                if (_workModes.IsOpen) _workModes.Close();
                 _map.Close();
                 _hud.ShowDeath(d.Text, d.Lives, _client.Rules.DeathPenalty);
                 MouseCapture.Release();
@@ -739,7 +748,7 @@ public partial class GameSession : Node3D
     {
         if (_hud.DeathVisible) return;
         _lexicon.Open(page);
-        _inventory.Covered = _work.Covered = _smith.Covered = _smithMenu.Covered = _map.Covered = _core.Covered = _signWindow.Covered = GunWindowsCovered = true;
+        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = GunWindowsCovered = true;
         MouseCapture.Release();
     }
 
@@ -748,8 +757,8 @@ public partial class GameSession : Node3D
     {
         if (!_lexicon.IsOpen) return;
         _lexicon.Close();
-        _inventory.Covered = _work.Covered = _smith.Covered = _smithMenu.Covered = _map.Covered = _core.Covered = _signWindow.Covered = GunWindowsCovered = false;
-        if (recapture && !_core.IsOpen && !GunWindowsOpen && !_signWindow.IsOpen && !_pause.Visible && !_hud.DeathVisible && !_inventory.IsOpen && !_work.IsOpen && !_smith.IsOpen && !_smithMenu.IsOpen && !_map.IsOpen) MouseCapture.Capture();
+        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = GunWindowsCovered = false;
+        if (recapture && !_core.IsOpen && !GunWindowsOpen && !_signWindow.IsOpen && !_pause.Visible && !_hud.DeathVisible && !_inventory.IsOpen && !_work.IsOpen && !_smith.IsOpen && !_workModes.IsOpen && !_map.IsOpen) MouseCapture.Capture();
     }
 
     /// <summary>Welche Seite die Taste H meint: die zum Gegenstand unter der Maus oder zum angeschauten Block, sonst keine.</summary>
@@ -810,7 +819,7 @@ public partial class GameSession : Node3D
             _hud.ShowItemName(ArmorUi.Name(s, _client.Builds, _client.NowMinutes));
     }
 
-    /// <summary>Blickziel am Werkstück: Vorlage und Fortschritt, beim Ton dazu der Pinsel (F hat sonst keine Anzeige).</summary>
+    /// <summary>Blickziel am Werkstück: Vorlage, Fortschritt und Modus.</summary>
     private void LookAtWork(Selfcraft.Core.Items.Workpiece w)
     {
         bool clay = Selfcraft.Core.Items.Workpieces.IsClay(w.Kind);
@@ -822,8 +831,8 @@ public partial class GameSession : Node3D
             return;
         }
         string state = clay
-            ? $"Schicht {w.CurrentLayer() + 1} von {w.Layers} · noch {w.Wrong()} Würfel falsch · {PlayerController.ClayModeName(_player.ClayMode)}"
-            : _player.KnapAuto ? "von selbst" : ""; // was weg muss, zeigt der Stein selbst
+            ? $"Schicht {w.CurrentLayer() + 1} von {w.Layers} · noch {w.Wrong()} Würfel falsch · {(Selfcraft.Core.Items.WorkModes.Brush(_player.ClayMode) > 0 ? "Pinsel " : "")}{Selfcraft.Core.Items.WorkModes.Name(_player.ClayMode)}"
+            : _player.KnapAuto ? Selfcraft.Core.Items.WorkModes.Name(Selfcraft.Core.Items.WorkMode.KnapAuto) : ""; // was weg muss, zeigt der Stein selbst
         _hud.SetLookAt($"{title}: {r.Name}", BlockMaterials.Icon(Selfcraft.Core.Items.Workpieces.WithWood(r.Output, w.Kind), _client.Guns) ?? icon, "", false, state);
     }
 
@@ -844,7 +853,7 @@ public partial class GameSession : Node3D
         }
         var piece = new Selfcraft.Core.Items.SmithPiece(v.Recipe, v.Voxels);
         _hud.SetLookAt($"{anvilName}: {r.Name}", BlockMaterials.Icon(r.Output.Id), "", false,
-            $"{heat} · {PlayerController.SmithModeName(_player.SmithMode)} · noch {piece.Wrong()} Würfel falsch");
+            $"{heat} · {Selfcraft.Core.Items.WorkModes.Name(Selfcraft.Core.Items.WorkModes.Of(_player.SmithMode))} · noch {piece.Wrong()} Würfel falsch");
     }
 
     /// <summary>Für den Probelauf: wie oft ein Hammerwerk Funken geschlagen hat.</summary>
@@ -860,11 +869,12 @@ public partial class GameSession : Node3D
     private string HammerLine(BlockPos pos, ushort id)
     {
         var st = _client.HammerState(pos);
-        if (st != Selfcraft.Core.Items.TripState.Works) return Selfcraft.Core.Items.TripHammers.Short(st);
+        string wish = _client.Displays.TryGetValue(pos, out var memo) && memo.Length > 0 ? $"\nGebrachte Barren werden: {Selfcraft.Core.Items.ItemRegistry.Get(memo[0].Id).Name}" : "";
+        if (st != Selfcraft.Core.Items.TripState.Works) return Selfcraft.Core.Items.TripHammers.Short(st) + wish;
         double beats = HelveMotion.StrikesPerSecond(_rotors.SpeedAt(pos) ?? 0);
-        if (beats <= 0) return "Bereit, aber die Welle steht";
+        if (beats <= 0) return "Bereit, aber die Welle steht" + wish;
         var piece = _client.PieceOn(PowerNet.HammerAnvil(pos, id));
-        return $"Schlägt {beats:0.0}-mal je Sekunde" + (piece is null ? "" : $" · noch {piece.Wrong()} Würfel falsch");
+        return $"Schlägt {beats:0.0}-mal je Sekunde" + (piece is null ? "" : $" · noch {piece.Wrong()} Würfel falsch") + wish;
     }
 
     /// <summary>Oben in der Mitte: angeschauter Block (in Reichweite) mit Name und Zustand, und was fehlt, um ihn abzubauen.</summary>
@@ -910,7 +920,7 @@ public partial class GameSession : Node3D
                 {
                     var species = (Selfcraft.Core.Entities.EntityKind)e.ItemId;
                     bool butchered = Selfcraft.Core.Entities.Remains.UnpackButchered(e.Count);
-                    string remains = Selfcraft.Core.Entities.Remains.Name(e.Kind, species, Selfcraft.Core.Entities.Remains.UnpackNutrition(e.Count));
+                    string remains = Selfcraft.Core.Entities.Remains.Name(e.Kind, species, Selfcraft.Core.Entities.Remains.UnpackNutrition(e.Count), e.Breed);
                     if (e.Kind == Selfcraft.Core.Entities.EntityKind.Carcass && !butchered)
                         _hud.SetLookAt(remains, null, Selfcraft.Core.Items.BlockInfo.ButcherNeed(_client.Inventory.SelectedStack.Id));
                     else _hud.SetLookAt(remains, state: butchered ? "Ausgenommen" : "");
@@ -920,7 +930,7 @@ public partial class GameSession : Node3D
                     var creature = Selfcraft.Core.Entities.Creatures.Get(e.Kind);
                     _hud.SetLookAt(creature.Category == Selfcraft.Core.Entities.CreatureCategory.Monster || Selfcraft.Core.Entities.WaterCreatures.DropsWhole(e.Kind)
                         ? creature.Name
-                        : $"{(Selfcraft.Core.Entities.Livestock.HasVariants(e.Kind) ? Selfcraft.Core.Entities.Livestock.Name(e.Kind, (byte)e.ItemId) : creature.Name)} ({Selfcraft.Core.Entities.Remains.NutritionName(Selfcraft.Core.Entities.Remains.UnpackNutrition(e.Count))})",
+                        : $"{(Selfcraft.Core.Entities.Livestock.HasVariants(e.Kind) ? Selfcraft.Core.Entities.Breeds.Name(e.Kind, e.Breed, (byte)e.ItemId) : creature.Name)} ({Selfcraft.Core.Entities.Remains.NutritionName(Selfcraft.Core.Entities.Remains.UnpackNutrition(e.Count))})",
                         null, Selfcraft.Core.Entities.Combat.ArmorText(creature.Armor), state: e.Mark is EntityMark.Asleep or EntityMark.Rope ? "Schläft" : GinStateOf(e) is { Length: > 0 } pull ? pull : Draft.HarnessText(e.Harness, _client.PlayerId));
                 }
                 return;
@@ -967,6 +977,7 @@ public partial class GameSession : Node3D
             string state = Selfcraft.Core.Items.BlockInfo.StateText(_client.World, hit.Block, id);
             if (PowerNet.IsHammer(id)) state = HammerLine(hit.Block, id) + "\n" + state; // Amboss-Umbau, Teil G
             if (WorksLine(hit.Block, id) is { Length: > 0 } works) state = works + (state.Length > 0 ? "\n" + state : ""); // Schöpfrad, Pochwerk
+            if (HandFed.ContentText(id, _client.Displays.TryGetValue(HandFed.Foot(hit.Block, id), out var fed) ? fed : null) is { Length: > 0 } filled) state = filled + (state.Length > 0 ? "\n" + state : ""); // Behälter ohne Fenster
             if (SteamLine(hit.Block, id) is { Length: > 0 } steam) state = steam + (state.Length > 0 ? "\n" + state : ""); // Dampfnetz
             if (Selfcraft.Core.World.Rotors.State(id).IsWater)
                 state = Selfcraft.Core.World.WaterWheels.Line(_client.World, hit.Block, id) + "\n" + state;
@@ -976,19 +987,23 @@ public partial class GameSession : Node3D
             else if (Larder.IsRack(id) || Larder.IsPan(id)) state = Larder.SmokeText(_client.Smoke.TryGetValue(hit.Block, out var smoke) ? smoke : default); // Räuchern; ohne Nachricht ist es leer
             else if (Larder.IsDryRack(id)) state = Larder.DryText(_client.Drying.TryGetValue(hit.Block, out var dry) ? dry : default); // Trocknen
             else if (Larder.ContentText(id, _client.Displays.TryGetValue(Selfcraft.Core.World.Hives.Is(id) ? Selfcraft.Core.World.Hives.Foot(hit.Block, id) : Stainless.MainOf(hit.Block, id), out var inside) ? inside : null) is { } content) state = content; // Siedepfanne, Fass, Tank
+            if (BerryBushes.Is(id)) state = BerryBushes.InfoText(id, _client.Bush is { } bush && bush.Pos == hit.Block ? bush : null);
             if (IsPollinated(hit.Block, id)) state += (state.Length > 0 ? " · " : "") + "bestäubt"; // GameSession.Hives.cs
+            if (ShroomLine(hit.Block, id) is { Length: > 0 } shrooms) state = shrooms + (state.Length > 0 ? "\n" + state : ""); // Pilzzucht (GameSession.Shrooms.cs)
             _hud.SetLookAt(def.Name, BlockMaterials.Icon(id), need, state);
 
             // Acker (oder Pflanze darauf): Nährstoffe beim Server nachfragen und als Balken zeigen
             var below = hit.Block.Offset(0, -1, 0);
-            if (Soil.IsFarmland(id)) field = hit.Block;
+            if (Soil.IsFarmland(id) || BerryBushes.Is(id)) field = hit.Block;
             else if (Selfcraft.Core.Items.Farming.CropOf(id) is not null && Soil.IsFarmland(_client.World.GetBlock(below))) field = below;
         }
         finally
         {
             _client.WatchSoil(field, GetProcessDeltaTime());
-            if (field is { } f && _client.Soil is { } soil && soil.Pos == f)
-                _hud.SetLookNutrients(new Selfcraft.Core.Items.SoilNutrients(soil.N, soil.P, soil.K), soil.Natural, soil.Moisture);
+            WatchShrooms();
+            // Beim gepflanzten Beerenstrauch kommt der Boden unter ihm mit
+            if (field is { } f && _client.Soil is { } soil && (soil.Pos == f || _client.Bush is { Planted: true } bush && bush.Pos == f && soil.Pos == f.Offset(0, -1, 0)))
+                _hud.SetLookNutrients(new Selfcraft.Core.Items.SoilNutrients(soil.N, soil.P, soil.K), soil.Natural, soil.Pos == f ? soil.Moisture : null); // ein Strauch braucht kein Wasser
             else _hud.SetLookNutrients(null, 0);
         }
     }
@@ -1086,6 +1101,7 @@ public partial class GameSession : Node3D
         _shutDown = true;
         CloseMapStore();
         Lexicon.Rules = new WorldSettings();
+        ShroomLore.Shown = ShroomLore.None;
         _client.Dispose();
         _server?.Stop();
         while (_serverLog.TryDequeue(out var line)) GD.Print("[Server] " + line);

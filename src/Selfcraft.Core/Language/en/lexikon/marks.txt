@@ -1,0 +1,118 @@
+Marker und Erzproben
+	Markers and ore samples
+Mit einem Tastendruck merkst du dir einen Ort und findest ihn auf der Karte wieder. Wo du nach Erz gesucht hast und was dort war, trägt sie von selbst ein.
+	With a single key press you mark a place and find it again on the map. Where you have searched for ore and what was there, the map records by itself.
+Marker setzen: N
+	Placing a marker: N
+# {0} MarkRules.Reach:0
+N setzt sofort einen Marker, ohne dass ein Fenster aufgeht: auf das, was du bis {0} Blöcke weit anschaust, sonst dort, wo du stehst. Ein leises Klopfen sagt, dass er sitzt. Name und Zeichen findet er selbst:
+	N places a marker right away, without opening a window: on whatever you are looking at up to {0} blocks away, otherwise where you are standing. A soft tap tells you that it is in place. It finds its own name and icon:
+Du schaust auf
+	You look at
+Der Marker heißt
+	The marker is named
+Erz oder einen losen Erzbrocken
+	Ore or a loose chunk of ore
+wie das Erz, in dessen Farbe
+	after the ore, in its color
+Quarzgang, Feuersteinader, Kristalle
+	Quartz vein, flint vein, crystals
+so wie das Ding
+	after the thing itself
+wie die Sorte, braun; rot, wenn du schon weißt, dass er giftig ist oder berauscht
+	after the kind, brown; red once you know that it is poisonous or intoxicating
+Blume, auch Lavendel und Schafgarbe
+	Flower, including lavender and yarrow
+wie die Blume, in ihrer Farbe; die Schafgarbe rosa
+	after the flower, in its color; yarrow pink
+wie die Art, in der Farbe ihrer Beeren
+	named after the kind, in the color of its berries
+Weinrebe, Feigenkaktus, Schilf, Bienenstock
+	Grapevine, prickly pear, reed, beehive
+Blauer Ton oder Roter Ton
+	Blue clay or red clay
+# {0} Soil.Percent(MarkRules.RichTier)
+Erde oder Gras mit {0} % Fruchtbarkeit
+	Soil or grass with {0}% fertility
+Truhe, Fass, Gefäß, Boot
+	Chest, barrel, jar, boat
+Bett
+	Bed
+Baum oder Feldfrucht, auch wilde
+	Tree or crop, including wild ones
+wie der Baum oder die Frucht
+	after the tree or crop
+Tier oder Monster
+	Animal or monster
+wie das Tier; bei allem, was angreift, mit dem Zeichen „Gefahr“
+	after the animal; with the “Danger” icon for anything that attacks
+Boden in einem alten Bauwerk
+	Floor in an old structure
+wie das Bauwerk
+	after the structure
+Boden oder Wand unter der Erde
+	Floor or wall underground
+etwas anderes, etwa Gras oder lose Steine
+	anything else, such as grass or loose stones
+# {0} MarkRules.PlainName
+{0} mit einer Nummer
+	{0} with a number
+# {0} MarkRules.SamePlace:0
+Steckt dort schon so ein Marker (bis {0} Blöcke daneben), kommt kein zweiter dazu. Dann klopft es dumpfer.
+	If there is already a marker like this there (up to {0} blocks away), no second one is added. The tap then sounds duller.
+Auf der großen Karte
+	On the large map
+Rechtsklick auf eine freie Stelle setzt dort einen Marker. Rechtsklick auf einen Marker ändert ihn: Name, Zeichen, Farbe, löschen. Enter ist „Fertig“, Esc bricht ab.
+	Right-click a free spot to place a marker there. Right-click a marker to change it: name, icon, color, delete. Enter means “Done”, Esc cancels.
+Zeigt die Maus auf einen Marker, steht sein Name daran.
+	Point the mouse at a marker to see its name.
+Rechts stehen alle Marker, der nächste oben, mit der Entfernung in Blöcken. Tipp etwas ins Suchfeld, um einen zu finden. Ein Klick springt hin, ein Rechtsklick ändert ihn. Der Knopf „Marker“ klappt die Liste zu.
+	All markers are listed on the right, the nearest at the top, with the distance in blocks. Type something in the search box to find one. A click jumps to it, a right-click changes it. The “Marker” button folds the list away.
+„Am Rand der kleinen Karte zeigen“ heftet einen Marker an: Liegt er außerhalb der kleinen Karte, zeigt an ihrem Rand ein Pfeil in seine Richtung. Angeheftete erkennst du am goldenen Knopf.
+	“Show at the edge of the minimap” pins a marker: if it lies outside the minimap, an arrow at the edge points toward it. You can tell pinned markers by the golden button.
+# {0} MarkRules.DeathName
+Stirbst du, steckt danach dort ein Marker „{0}“, damit du deine Sachen wiederfindest. Nur der letzte bleibt.
+	If you die, a marker “{0}” is placed there so that you can find your things again. Only the latest one stays.
+# {0} MapMark.MaxPerPlayer
+Deine Marker siehst nur du. Es passen {0} auf die Karte.
+	Only you can see your markers. The map has room for {0}.
+Jede Erzprobe, die du nimmst, kommt von selbst auf deine Karte, ob mit Waschpfanne, Geologenhammer oder Handbohrer. Du brauchst nichts dafür. Ein leises Kratzen sagt, dass sie eingetragen ist.
+	Every ore sample you take goes onto your map by itself, whether you use the panning dish, the geologist's hammer or the hand drill. You need nothing extra for this. A soft scratching tells you that it has been recorded.
+Jede Probe ist ein Punkt in der Farbe des Erzes, das dort am stärksten ist. Je größer der Punkt, desto mehr ist da. Sind mehrere gleich stark, teilen sie sich ihn. Ein kleiner, leerer Ring heißt: Hier war nichts.
+	Each sample is a dot in the color of the ore that is strongest there. The larger the dot, the more there is. If several are equally strong, they share it. A small, empty ring means: there was nothing here.
+Zeigt die Maus auf einen Punkt, steht daran alles, was die Probe ergab.
+	Point the mouse at a dot to see everything the sample showed.
+Unter einem Bohrkern steht, wie viele Blöcke tief das Erz liegt.
+	Under a drill core you can read how many blocks deep the ore lies.
+Der Knopf „Erzproben“ schaltet die Punkte ein und aus, auf der großen und auf der kleinen Karte. Marker liegen immer darüber.
+	The “Ore samples” button turns the dots on and off, on the large map and on the minimap. Markers are always on top.
+Dem Erz nachgehen
+	Following the ore
+Oben auf der Karte wählst du ein einzelnes Erz. Dann zeigt jeder Punkt nur noch, wie viel davon dort ist, und du siehst, wohin es stärker wird:
+	At the top of the map you can choose a single ore. Each dot then only shows how much of it is there, and you can see where it gets stronger:
+Die Probe sagt
+	The sample says
+Der Punkt ist
+	The dot is
+ein kleiner, leerer Ring
+	a small, empty ring
+klein und dunkel
+	small and dark
+immer größer und heller
+	larger and brighter each time
+groß und in voller Farbe
+	large and in full color
+nichts, weil das Mittel es nicht sagen kann
+	nothing, because the method cannot tell
+klein und grau
+	small and gray
+# {0} Prospecting.SampleSpot:0
+Eine neue Probe am selben Ort (bis {0} Blöcke daneben) ersetzt die alte. Ist ein Lager ausgeräumt, sagt sie es.
+	A new sample in the same place (up to {0} blocks away) replaces the old one. If a deposit has been cleared out, the sample says so.
+# {0} Prospecting.MaxSamples
+Die Karte behält deine letzten {0} Proben.
+	The map keeps your last {0} samples.
+Welt ohne Karte
+	World without a map
+Verbietet die Welt die Karte, gibt es keine Marker, und die Proben sind nicht zu sehen. Gemerkt werden sie trotzdem: Wird die Karte später erlaubt, sind sie da.
+	If the world does not allow the map, there are no markers, and you cannot see the samples. They are still remembered: if the map is allowed later on, they are there.

@@ -19,7 +19,7 @@ public static class AnglingItems
     private static int Icon(ushort id) => Modern.IconTile(id);
 
     private static ItemDef Rod(ushort id, string key) =>
-        new(id, key, Angling.RodOf(id)!.Name, Icon(id), Tool: new(ToolKind.None, 1, Angling.RodOf(id)!.Uses, ItemRegistry.FistDamage), Stack: 1);
+        new(id, key, Angling.RodOf(id)!.Name, Icon(id), Tool: new(ToolKind.None, 1, Angling.RodOf(id)!.Uses, ItemRegistry.FistDamage));
 
     public static IEnumerable<ItemDef> Defs() =>
     [
@@ -28,8 +28,8 @@ public static class AnglingItems
         Rod(ItemIds.RingRod, "ring_rod"),
         Rod(ItemIds.GearRod, "gear_rod"),
         Rod(ItemIds.LedgerRod, "ledger_rod"),
-        new(ItemIds.CopperSpinner, "copper_spinner", "Kupferblinker", Icon(ItemIds.CopperSpinner), Stack: 16),
-        new(ItemIds.BronzeSpinner, "bronze_spinner", "Bronzeblinker", Icon(ItemIds.BronzeSpinner), Stack: 16),
+        new(ItemIds.CopperSpinner, "copper_spinner", "Kupferblinker", Icon(ItemIds.CopperSpinner)),
+        new(ItemIds.BronzeSpinner, "bronze_spinner", "Bronzeblinker", Icon(ItemIds.BronzeSpinner)),
     ];
 
     public static IEnumerable<Recipe> Recipes()

@@ -9,7 +9,7 @@ namespace Selfcraft.Tests;
 public static class LexiconTests
 {
     /// <summary>Blöcke ohne Gegenstand, die <see cref="Lexicon.ItemFor"/> trotzdem liefert (die Artikel führen sie unter About).</summary>
-    private static readonly ushort[] Sites = [BlockIds.Campfire, BlockIds.PitKiln, BlockIds.FirewoodPile];
+    private static readonly ushort[] Sites = [BlockIds.Campfire, BlockIds.PitKiln, BlockIds.FirewoodPile, .. Wrecks.Kinds];
 
     private static string Name(ushort id) => ItemRegistry.Get(id).Name;
 
@@ -27,6 +27,7 @@ public static class LexiconTests
     [Test]
     public static void PagesAreUniqueValidAndNotEmpty()
     {
+        using var here = Core.World.ShroomLore.Enter(Core.World.ShroomLore.Of(3)); // erst in einer Welt haben die Pilze Namen
         var twice = Lexicon.Pages.GroupBy(p => p.Id).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         Assert.True(twice.Count == 0, $"Kennung doppelt: {string.Join(", ", twice)}");
         var same = Lexicon.Pages.Where(p => p.Category == Lexicon.Things).GroupBy(p => p.Title).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
@@ -161,6 +162,8 @@ public static class LexiconTests
             (Stoves.Make(stove, true), stove.First),
             (Lamps.WallTorch(BlockIds.Torch, 1), BlockIds.Torch),
             (BlockIds.BerryBushRipe, ItemIds.Berries),
+            (BerryBushes.BlockOf(BerryBushes.Kinds[0], BushStage.Dormant), ItemIds.Berries),
+            (BerryBushes.BlockOf(BerryBushes.Kinds[4], BushStage.Ripe, BushHealth.Lush), BerryItems.BerryOf(BerryBushes.Kinds[4])),
             (BlockIds.LooseFlint, ItemIds.Flint),
             (BlockIds.PumpkinVine0, ItemIds.Pumpkin),
             (BlockIds.PoorCopperOre, BlockIds.CopperOre),

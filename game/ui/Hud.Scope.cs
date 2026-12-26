@@ -1,4 +1,5 @@
 using Godot;
+using Selfcraft.Core.Painting;
 
 namespace Selfcraft.Game.Ui;
 
@@ -75,5 +76,65 @@ public partial class Hud
     }
 
     /// <summary>Im Rohr und über dem Visier sieht man die Mitte ohnehin, und im Tod stünde das Fadenkreuz mitten im Text.</summary>
-    private void ShowCross() => _cross.Visible = !_deathScreen.Visible && ScopeForTest < 0.5f && !_onSights;
+    private void ShowCross()
+    {
+        bool seen = !_deathScreen.Visible && ScopeForTest < 0.5f && !_onSights;
+        _cross.Visible = seen && AimSpread is null;
+        foreach (var arm in _arms) arm.Visible = seen && AimSpread is not null;
+    }
+
+    // ---------------- Zielen mit Bogen, Armbrust und Speer ----------------
+
+    private readonly TextureRect[] _arms = new TextureRect[4]; // oben, unten, links, rechts
+
+    /// <summary>
+    /// Wie weit der nächste Schuss danebengehen kann, als Anteil der halben Bildhöhe; null: Man zielt nicht. Die vier Striche des Fadenkreuzes
+    /// stehen mit ihrem inneren Ende dort, dazwischen landet er.
+    /// </summary>
+    public float? AimSpread { get; private set; }
+
+    /// <summary>So blass ist das Fadenkreuz, solange die Waffe noch nicht schießen kann.</summary>
+    private const float Pale = 0.3f;
+
+    private bool _aimReady = true;
+
+    /// <summary>Kann die Waffe schießen? Das Fadenkreuz ist dann voll, vorher blass.</summary>
+    public bool AimReady
+    {
+        set
+        {
+            if (value == _aimReady) return;
+            _aimReady = value;
+            var shade = new Color(1, 1, 1, value ? 1 : Pale);
+            _cross.Modulate = shade;
+            foreach (var arm in _arms) arm.Modulate = shade;
+        }
+    }
+
+    private void BuildArms(Control root)
+    {
+        for (int i = 0; i < _arms.Length; i++)
+        {
+            _arms[i] = Picture(Glyphs.CrossArm(upright: i < 2));
+            _arms[i].SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            _arms[i].Visible = false;
+            root.AddChild(_arms[i]);
+        }
+    }
+
+    public void SetAimSpread(float? spread)
+    {
+        if (spread == AimSpread) return;
+        bool turned = (spread is null) != (AimSpread is null);
+        AimSpread = spread;
+        if (turned) ShowCross();
+        if (spread is not { } far) return;
+        var size = _arms[0].Texture.GetSize();
+        float off = Mathf.Round(far * ((Control)_arms[0].GetParent()).Size.Y / 2 + size.Y / 2);
+        for (int i = 0; i < _arms.Length; i++)
+        {
+            float x = i switch { 2 => -off, 3 => off, _ => 0 }, y = i switch { 0 => -off, 1 => off, _ => 0 };
+            (_arms[i].OffsetLeft, _arms[i].OffsetRight, _arms[i].OffsetTop, _arms[i].OffsetBottom) = (x, x, y, y);
+        }
+    }
 }

@@ -24,7 +24,7 @@ public sealed partial class GameServer
             int slot = carried == ItemIds.BeerLiquid ? Distilling.KettleSlot : carried == ItemIds.WaterLiquid ? Distilling.CoolSlot : -1;
             if (slot < 0) return Reply(s, "In den Kessel kommt nur Bier, ins Kühlfass Wasser.");
             int max = slot == Distilling.KettleSlot ? Distilling.KettleLiters : Distilling.CoolLiters;
-            int pour = System.Math.Min(Barrels.LitersIn(held), max - c.Slots[slot].Count);
+            int pour = System.Math.Min(System.Math.Min(LitersPerClick(s), Barrels.LitersIn(held)), max - c.Slots[slot].Count);
             if (pour <= 0) return Reply(s, slot == Distilling.KettleSlot ? "Der Kessel ist voll." : "Das Kühlfass ist voll.");
             c.Slots[slot] = new ItemStack(carried, c.Slots[slot].Count + pour);
             s.Inventory.SetSlot(s.Inventory.Selected, Barrels.Bucket(carried, Barrels.LitersIn(held) - pour));
@@ -37,7 +37,7 @@ public sealed partial class GameServer
                 : !c.Slots[Distilling.CoolSlot].IsEmpty ? Distilling.CoolSlot : -1;
             if (slot < 0) return Reply(s, "Die Destille ist leer.");
             var tank = c.Slots[slot];
-            int take = System.Math.Min(Barrels.BucketLiters, tank.Count);
+            int take = System.Math.Min(LitersPerClick(s), tank.Count);
             c.Slots[slot] = tank.Count > take ? tank.WithCount(tank.Count - take) : ItemStack.Empty;
             SwapOneHeld(s, Barrels.Bucket(tank.Id, take));
             EmitSound(Sound.Pour, pos.Center);

@@ -295,15 +295,14 @@ public sealed partial class GameServer
         return false;
     }
 
-    /// <summary>Nach jeder Änderung des Inhalts: wie voll die Lore ist und wovon am meisten darin liegt.</summary>
+    /// <summary>Nach jeder Änderung des Inhalts: wie voll die Lore ist und wovon am meisten darin liegt. Was auf ein freies Feld wartet, wiegt mit.</summary>
     private static void WeighWagon(ServerEntity e)
     {
         if (e is not { Wagon: { Def.Kind: WagonKind.Cart } ride, Loot: { } loot }) return;
-        double full = 0;
-        foreach (var st in loot.Slots)
-            if (!st.IsEmpty) full += (double)st.Count / System.Math.Max(1, ItemRegistry.MaxStack(st.Id));
+        var cargo = loot.Slots.Concat(loot.Spill ?? []).Where(st => !st.IsEmpty).ToList();
+        double full = cargo.Sum(st => System.Math.Min(1, (double)st.Count / ItemRegistry.MaxStack(st.Id)));
         ride.Fill = ride.Car.Load = System.Math.Min(1, full / loot.Slots.Length);
-        ride.Cargo = loot.Slots.Where(st => !st.IsEmpty).GroupBy(st => st.Id).OrderByDescending(g => g.Sum(st => st.Count)).Select(g => g.Key).FirstOrDefault();
+        ride.Cargo = cargo.GroupBy(st => st.Id).OrderByDescending(g => g.Sum(st => st.Count)).Select(g => g.Key).FirstOrDefault();
     }
 
     // ---------------- Takt ----------------

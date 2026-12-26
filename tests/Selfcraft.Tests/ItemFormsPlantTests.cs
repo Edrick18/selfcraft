@@ -64,7 +64,7 @@ public static class ItemFormsPlantTests
     }
 
     private static string Outline(ushort id, bool withTiles) =>
-        string.Join(";", Form(id).Select(b => $"{b.X0:0.#},{b.Y0:0.#},{b.Z0:0.#},{b.X1:0.#},{b.Y1:0.#},{b.Z1:0.#},{b.RotX:0},{b.RotY:0},{b.RotZ:0}{(withTiles ? $",{b.Tile},{b.EndTile},{b.TopTile}" : "")}").Order());
+        string.Join(";", Form(id).Select(b => $"{b.X0:0.#},{b.Y0:0.#},{b.Z0:0.#},{b.X1:0.#},{b.Y1:0.#},{b.Z1:0.#},{b.RotX:0},{b.RotY:0},{b.RotZ:0}{(withTiles ? $",{b.Tile},{b.EndTile},{b.TopTile},{b.Du:0.00},{b.Dv:0.00}" : "")}").Order());
 
     // ---------------- ein kleiner Rasterer: wie viel von der Form man aus einer Richtung sieht ----------------
 
@@ -135,7 +135,7 @@ public static class ItemFormsPlantTests
             int triangles = m.Indices.Count / 3;
             Assert.True(triangles >= 12, $"{name}: mehr als ein Quader ({triangles} Dreiecke)");
             // das Netz sind genau die Quader, kein Bild darüber
-            Assert.Equal(boxes.Sum(b => b.Cross ? 8 : 24), m.VertexCount, $"{name}: das Netz ist der Körper");
+            Assert.Equal(boxes.Sum(b => b.Cross ? 8 : 24 - 4 * System.Numerics.BitOperations.PopCount((uint)b.Hide)), m.VertexCount, $"{name}: das Netz ist der Körper");
             Assert.True(Models.HasForm(id), $"{name}: HasForm");
             Assert.True(!Models.IsExtruded(id), $"{name}: wird nicht mehr ausgestanzt");
             Assert.True(Models.Tool(id) is null && Models.Shield(id) is null && Models.HealingForm(id) is null, $"{name}: kein Werkzeug, Schild oder Heilmittel");
@@ -156,14 +156,15 @@ public static class ItemFormsPlantTests
         for (int i = 0; i < BlockIds.FlowerKinds; i++) Assert.True(ids.Contains((ushort)(BlockIds.Flower0 + i)), $"Blume {i}");
         foreach (var d in BlockRegistry.All)
         {
-            // der Konstruktionsblock lässt sich meißeln, ist aber kein gemeißeltes Stück: seine Form ist der Rahmen. Liegende Stämme gibt es nur in der Welt
-            if (BlockIds.IsMushroom(d.Id) || BlockIds.IsCrystal(d.Id) || Pumpkins.IsVine(d.Id) || Chiseled.Is(d.Id) && d.Id != BlockIds.Construct && LaidLogs.LogOf(d.Id) == 0 || BlockRegistry.IsLoose(d.Id))
+            // der Konstruktionsblock lässt sich meißeln, ist aber kein gemeißeltes Stück: seine Form ist der Rahmen. Liegende Stämme gibt es nur in der Welt, auch die mit Kerben
+            if (Mushrooms.Of(d.Id) is { } shroom && shroom.Id == d.Id || BlockIds.IsCrystal(d.Id) || Pumpkins.IsVine(d.Id) || Chiseled.Is(d.Id) && d.Id != BlockIds.Construct && LaidLogs.LogOf(d.Id) == 0 && !ShroomLogs.Is(d.Id) || BlockRegistry.IsLoose(d.Id))
                 Assert.True(ids.Contains(d.Id), $"{d.Name}: mit Form");
         }
         foreach (ushort id in new[] { BlockIds.Fern, BlockIds.Shrub, BlockIds.BigLeaf, BlockIds.Bromeliad, BlockIds.Vine, BlockIds.TallGrass, BlockIds.TallGrassCut,
                      BlockIds.BerryBush, BlockIds.BerryBushRipe, BlockIds.Sapling, BlockIds.TreeSeedling,
                      BlockIds.Axle, BlockIds.WaterWheel, BlockIds.Windmill, BlockIds.WindmillLarge, BlockIds.AngledGear, BlockIds.LargeGear })
             Assert.True(ids.Contains(id), $"{Name(id)}: mit Form");
+        foreach (ushort id in BerryItems.Cuttings) Assert.True(ids.Contains(id), $"{Name(id)}: mit Form");
         // alle gemeißelten Stücke: 18 im ersten Bereich und 16 im zweiten
         Assert.Equal(Chiseled.Materials.Length - LaidLogs.Blocks.Length, Ids.Count(Chiseled.Is), "ein gemeißeltes Stück je Material");
     }
@@ -186,11 +187,9 @@ public static class ItemFormsPlantTests
             Assert.True(longest >= 6 && longest <= 14.6f, $"{at}: längste Kante 6 bis 14,6");
             Assert.True(thinnest >= 2.5f, $"{at}: nicht dünner als zweieinhalb Pixel");
         }
-        // Familien: Blumen sind höher als breit, Kristallgruppen stehen, Pilze sind breiter als hoch, die Ranken liegen flach, die Achse ist lang
+        // Familien: Blumen sind höher als breit, Kristallgruppen stehen, die Ranken liegen flach, die Achse ist lang
         foreach (ushort id in Enumerable.Range(BlockIds.Flower0, BlockIds.FlowerKinds).Select(i => (ushort)i))
             Assert.True(Extent(id).Size.H >= 10.5f, $"{Name(id)}: hoch gewachsen");
-        foreach (ushort id in new[] { BlockIds.Mushroom0, (ushort)(BlockIds.Mushroom0 + 1) })
-            Assert.True(Extent(id).Size.W > Extent(id).Size.H, $"{Name(id)}: der Hut ist breiter, als der Pilz hoch ist");
         for (int i = 0; i < 5; i++)
             Assert.True(Extent((ushort)(BlockIds.PumpkinVine0 + i)).Size.H < 6, $"Kürbisranke {i}: liegt flach am Boden");
         Assert.True(Extent(BlockIds.Axle).Size.W > 2.5f * Extent(BlockIds.Axle).Size.H, "Achse: lang und dünn");
@@ -280,9 +279,9 @@ public static class ItemFormsPlantTests
             Assert.True(!magenta, $"Kachel {tile}: Magenta");
             Assert.True(any || tile == PlantParts.Tile(PlantParts.Clear), $"Kachel {tile}: ganz durchsichtig");
         }
-        // alle Kacheln dieser Gruppe werden benutzt
+        // alle Kacheln dieser Gruppe werden benutzt; die der beiden alten Pilze sind frei, seit sie eigene haben (ShroomParts)
         for (int k = 0; k < PlantParts.Count; k++)
-            Assert.True(used.Contains(PlantParts.Tile(k)), $"Kachel {k} wird von keiner Form benutzt");
+            if (k is not (PlantParts.CapBrown or PlantParts.CapRed or PlantParts.CapRedDots or PlantParts.Gills)) Assert.True(used.Contains(PlantParts.Tile(k)), $"Kachel {k} wird von keiner Form benutzt");
     }
 
     [Test]
@@ -401,25 +400,23 @@ public static class ItemFormsPlantTests
     }
 
     [Test]
-    public static void MushroomsHaveStalkGillsAndCap()
+    public static void MushroomsShowTheirOwnCap()
     {
-        foreach (ushort id in new[] { BlockIds.Mushroom0, (ushort)(BlockIds.Mushroom0 + 1) })
+        foreach (var kind in Mushrooms.All)
         {
-            bool red = id != BlockIds.Mushroom0;
-            var boxes = Form(id);
-            Assert.True(Has(id, PlantParts.Stalk) && Has(id, PlantParts.Gills), $"{Name(id)}: Stiel und Lamellen");
-            Assert.True(Has(id, red ? PlantParts.CapRed : PlantParts.CapBrown), $"{Name(id)}: Hut in seiner Farbe");
-            Assert.True(red == Has(id, PlantParts.CapRedDots), $"{Name(id)}: nur der Fliegenpilz hat weiße Warzen");
-            var stalks = boxes.Where(b => b.Tile == PlantParts.Tile(PlantParts.Stalk)).ToList();
-            var caps = boxes.Where(b => b.Tile == PlantParts.Tile(red ? PlantParts.CapRed : PlantParts.CapBrown)).ToList();
-            Assert.True(caps.Count >= 6 && stalks.Count >= 4, $"{Name(id)}: der Hut besteht aus Stufen ({caps.Count}), der Stiel aus mehreren Stücken ({stalks.Count})");
-            var cap = caps.MaxBy(b => b.X1 - b.X0);
-            var mine = stalks.Where(b => Math.Abs((b.X0 + b.X1) / 2 - (cap.X0 + cap.X1) / 2) < 0.5f && b.Y1 - b.Y0 > 1).ToList(); // der Stiel unter dem größten Hut
-            Assert.True(cap.X1 - cap.X0 > 2.5f * mine.Max(b => b.X1 - b.X0) * 0.9f, $"{Name(id)}: der Hut ist viel breiter als der Stiel");
-            Assert.True(cap.Y0 >= mine.Max(b => b.Y1) && cap.Y0 - mine.Max(b => b.Y1) < 1, $"{Name(id)}: der Hut sitzt oben auf dem Stiel (mit den Lamellen dazwischen)");
+            var boxes = Form(kind.Id);
+            var look = ShroomLooks.Of(kind);
+            int cap = ShroomParts.Cap(kind);
+            var caps = boxes.Where(b => b.Tile == cap || b.TopTile == cap).ToList();
+            Assert.True(caps.Count >= 5, $"{kind.Name}: der Hut besteht aus Stufen oder Lappen ({caps.Count})");
+            foreach (var stalk in Enum.GetValues<ShroomStalk>().Where(s => s != ShroomStalk.None))
+                Assert.Equal(look.Stalk == stalk || look.Cup && stalk == ShroomStalk.White, boxes.Any(b => b.Tile == ShroomParts.Stalk(stalk)), $"{kind.Name}: sein Stiel und kein anderer ({stalk})");
+            foreach (var under in Enum.GetValues<ShroomUnder>().Where(u => u != ShroomUnder.None))
+                Assert.Equal(look.Under == under, boxes.Any(b => b.Tile == ShroomParts.Under(under)), $"{kind.Name}: seine Unterseite und keine andere ({under})");
+            foreach (var bit in Enum.GetValues<ShroomBit>().Where(b => b != ShroomBit.None))
+                Assert.Equal(look.Bit == bit, boxes.Any(b => b.Tile == ShroomParts.Bit(bit)), $"{kind.Name}: Warzen und Tropfen nur, wo sie hingehören ({bit})");
+            Assert.True(boxes.All(b => ShroomParts.IsTile(b.Tile)), $"{kind.Name}: nur eigene Kacheln");
         }
-        Assert.True(Form(BlockIds.Mushroom0 + 1).Any(b => b.Tile == PlantParts.Tile(PlantParts.Stalk) && b.Y1 - b.Y0 < 1) && !Form(BlockIds.Mushroom0).Any(b => b.Tile == PlantParts.Tile(PlantParts.Stalk) && b.Y1 - b.Y0 < 1),
-            "nur der Fliegenpilz trägt einen Ring am Stiel");
     }
 
     [Test]

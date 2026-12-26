@@ -87,7 +87,7 @@ public static class ElectricDeviceTests
         {
             Server.SetSlotForTest("Anna", 0, stack);
             Anna.SelectSlot(0);
-            Wait(() => Anna.Inventory[0] == stack, "in der Hand");
+            Wait(() => Assert.Placed(Anna.Inventory[0], stack), "in der Hand");
         }
 
         public void Break(BlockPos pos)
@@ -123,7 +123,7 @@ public static class ElectricDeviceTests
         Assert.True(ContainerRules.SlotHidden(ContainerKind.Battery, 0) && !ContainerRules.Accepts(ContainerKind.Battery, 0, ItemIds.Coal), "Akku nimmt nichts");
         Assert.True(ContainerRules.Accepts(ContainerKind.Charger, 0, ItemIds.PowerDrill) && ContainerRules.Accepts(ContainerKind.Charger, 1, ItemIds.Chainsaw)
                     && !ContainerRules.Accepts(ContainerKind.Charger, 0, ItemIds.FlintAxe) && !ContainerRules.OutputSlots(ContainerKind.Charger).Any(), "Ladestation");
-        Assert.True(ContainerRules.IsPantry(ContainerKind.Fridge) && ContainerRules.OutputSlots(ContainerKind.Fridge).Count() == 18, "Kühlschrank ist ein Vorrat");
+        Assert.True(ContainerRules.IsPantry(ContainerKind.Fridge) && ContainerRules.OutputSlots(ContainerKind.Fridge).Count() == ContainerRules.FridgeSlots, "Kühlschrank ist ein Vorrat");
         Assert.True(ContainerRules.Accepts(ContainerKind.ElectricFurnace, ContainerRules.MachineInSlot, ItemIds.Bloom)
                     && !ContainerRules.Accepts(ContainerKind.ElectricFurnace, ContainerRules.MachineInSlot, ItemIds.Charcoal)
                     && !ContainerRules.Accepts(ContainerKind.ElectricFurnace, ContainerRules.MachineOutSlot, ItemIds.Bloom), "Elektroofen");

@@ -17,7 +17,7 @@ public static class GoatsTests
         var goat = Livestock.Of(EntityKind.Goat)!;
         Assert.True(goat is { PregnancyDays: 20, LitterMin: 1, LitterMax: 1, CooldownDaysMin: 4, CooldownDaysMax: 11, PortionsToMultiply: 10, GrowHours: 336, BabyHealth: 10, Milkable: true },
             "Ziege: 20 Tage, ein Zicklein, Pause 4–11 Tage, 10 Portionen, 336 h, Zicklein 10 Leben, melkbar");
-        Assert.True(Creatures.Get(EntityKind.Goat) is { Health: 19 } g && g.Drops.Any(d => d is { Item: ItemIds.RawMeat, Avg: 12, Var: 3 }), "Ziege 19 Leben, 12 ± 3 Fleisch");
+        Assert.True(Creatures.Get(EntityKind.Goat) is { Health: 17 } g && g.Drops.Any(d => d is { Item: ItemIds.RawMeat, Avg: 12, Var: 3 }), "Ziege 17 Leben (LivestockTests rechnet es nach), 12 ± 3 Fleisch");
         var wolf = Livestock.Of(EntityKind.Wolf)!;
         Assert.True(wolf is { PregnancyDays: 3, LitterMin: 1, LitterMax: 2, CooldownDaysMin: 6, CooldownDaysMax: 12, PortionsToMultiply: 3, GrowHours: 336, BabyHealth: 5, UsesTrough: false },
             "Wolf: 3 Tage, 1–2 Welpen, Pause 6–12 Tage, 3 Portionen, 336 h, Welpe 5 Leben, kein Trog");

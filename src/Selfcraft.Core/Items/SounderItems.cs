@@ -10,7 +10,7 @@ public static partial class ItemIds
 /// <summary>Der Gegenstand zum Echolot (<see cref="World.Sounder"/>); eingehängt in <see cref="HarborItems"/>.</summary>
 public static class SounderItems
 {
-    public static ItemDef Def() => new(ItemIds.Sounder, "echo_sounder", "Echolot", Modern.IconTile(ItemIds.Sounder), Stack: 1);
+    public static ItemDef Def() => new(ItemIds.Sounder, "echo_sounder", "Echolot", Modern.IconTile(ItemIds.Sounder));
 
     /// <summary>Oben Scheibe und Platine, unten Gehäuse und der Quarz, der den Ton gibt und wieder auffängt.</summary>
     public static Recipe Recipe() => new(1680, new ItemStack(ItemIds.Sounder, 1), [ItemIds.Glass, ItemIds.CircuitBoard, ItemIds.SteelPlate, ItemIds.Quartz]) { Shape = "##/##" };

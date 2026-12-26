@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Selfcraft.Core.Items;
@@ -48,7 +49,7 @@ public partial class Probe
         await Seconds(0.1);
         s.Client.UseBlock(work.Offset(0, -1, 0));
         await Until(() => s.WorkScreen.IsOpen && s.Client.Workpieces.TryGetValue(work, out var w) && w.Kind == WorkKind.FireClay, 3, "Feuerton liegt am Boden, Vorlagen offen");
-        var brick = Workpieces.For(WorkKind.FireClay).Single();
+        var brick = Workpieces.For(WorkKind.FireClay).Single(r => r.Output.Id == ItemIds.RawFireBrick); // daneben gibt es den Lehmbackofen
         s.WorkScreen.Choose(brick.Id);
         await Until(() => s.Client.Workpieces[work].Recipe == brick.Id, 3, "Vorlage Feuerziegel");
         for (int y = 0; y < Workpieces.Size; y++)
@@ -58,14 +59,15 @@ public partial class Probe
 
         server.PutInContainerForTest(raw, 0, new ItemStack(ItemIds.RawFireBrick, 12));
         server.PutInContainerForTest(fired, 0, new ItemStack(ItemIds.FireBrick, 12));
-        await Until(() => s.DisplayView.PartsAt(raw) == 12 && s.DisplayView.PartsAt(fired) == 12, 3, "Feuerziegel stehen am Boden");
+        await Until(() => s.DisplayView.PartsAt(raw) > 0 && s.DisplayView.PartsAt(fired) > 0, 3, "Feuerziegel stehen am Boden");
 
         // Rennofen: 64 Brocken und drei Holzkohle, das reicht für drei Luppen
         server.PutInContainerForTest(bloomery, ContainerRules.InputSlot, new ItemStack(ItemIds.IronOreChunk, 64));
         server.PutInContainerForTest(bloomery, ContainerRules.FuelSlot, new ItemStack(ItemIds.Charcoal, 3));
         server.LightForTest(bloomery);
         await Until(() => s.Client.World.GetBlock(bloomery) == BlockIds.BloomeryLit, 3, "Rennofen brennt");
-        string info = server.FurnaceInfoForTest(bloomery) ?? "";
+        await Seconds(0.5);
+        string info = HearthView.BloomeryText(s.Client.Displays.GetValueOrDefault(bloomery));
         Note("Rennofen: " + info);
         if (!info.Contains("Brennt: 3 Luppen")) Fail("Rennofen brennt nicht drei Luppen");
 

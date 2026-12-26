@@ -35,8 +35,8 @@ public sealed partial class GameServer
 
     // ---------------- Dornspucker ----------------
 
-    /// <summary>Näher (Blöcke) lässt er niemanden an sich heran, ohne zurückzuweichen; weiter weg kommt er näher; Pause zwischen zwei Schüssen (Sekunden).</summary>
-    private const double SpitTooNear = 5.5, SpitTooFar = 10, SpitPause = 2.6;
+    /// <summary>Näher (Blöcke) lässt er niemanden an sich heran, ohne zurückzuweichen; weiter weg kommt er näher.</summary>
+    private const double SpitTooNear = 5.5, SpitTooFar = 10;
 
     /// <summary>Tempo des Dorns waagerecht und sein Fall; auf 12 Blöcke fliegt er 0,7 s, in der Zeit geht man drei Schritte zur Seite.</summary>
     private const double ThornFlight = 17, ThornFall = 9;
@@ -59,8 +59,8 @@ public sealed partial class GameServer
         bool sees = SeesTarget(SpitMouth(e, def), target);
         if (sees && dist <= def.AttackRange && b.AttackCooldown <= 0)
         {
-            b.AttackCooldown = SpitPause;
-            b.WindUp = AnimalMotion.SpitLead;
+            b.AttackCooldown = def.StrikePause;
+            b.WindUp = def.StrikeLead;
             ShowStrike(e, b);
             return 0;
         }
@@ -114,8 +114,8 @@ public sealed partial class GameServer
     {
         _entities.Remove(e);
         EmitSound(Sound.ArrowHit, at, pitch: 0.9f);
-        HurtPlayer(s, e.Shot!.Damage, DamageCause.Creature, s.Position - dir, e.Shot.Type);
-        s.Conn.Send(new KnockbackMsg(new Vec3d(dir.X * 2, 1.2, dir.Z * 2)));
+        if (HurtPlayer(s, e.Shot!.Damage, DamageCause.Creature, s.Position - dir, e.Shot.Type, Creatures.Get(EntityKind.Spitter).Level, shot: true))
+            s.Conn.Send(new KnockbackMsg(new Vec3d(dir.X * 2, 1.2, dir.Z * 2)));
         if (_rng.NextDouble() < 0.4) SpawnDroppedItem(at, e.Item, Vec3d.Zero, 0.5);
     }
 
@@ -166,12 +166,15 @@ public sealed partial class GameServer
             e.Yaw = (float)System.Math.Atan2(-wishX, -wishZ);
             return def.RunSpeed * 0.6;
         }
-        double before = b.AttackCooldown, speed = Chase(e, def, b, target, ref wishX, ref wishZ);
-        if (b.AttackCooldown <= before) return speed;
+        return Chase(e, def, b, target, ref wishX, ref wishZ);
+    }
+
+    /// <summary>Er hat zugebissen, ob getroffen oder nicht: Er springt zurück und umkreist sein Ziel.</summary>
+    private void LeapBack(CreatureBrain b)
+    {
         b.Retreat = BiteRetreat;
         b.Circle = 0.8 + _rng.NextDouble() * 2.2;
         b.Side = _rng.NextDouble() < 0.5 ? 1 : -1;
-        return speed;
     }
 
     /// <summary>Einer aus der Meute ist tot: Die anderen erschrecken und kommen erst nach einer Weile wieder.</summary>
@@ -202,8 +205,8 @@ public sealed partial class GameServer
 
     // ---------------- Erzrücken ----------------
 
-    /// <summary>So nah (Blöcke) kommt er, bevor er aufstampft; Pause danach; so viel höher als er selbst muss man sein, damit das Beben einen nicht trifft.</summary>
-    private const double QuakeNear = 2.2, QuakePause = 3.4, QuakeJump = 0.3;
+    /// <summary>So nah (Blöcke) kommt er, bevor er aufstampft; so viel höher als er selbst muss man sein, damit das Beben einen nicht trifft.</summary>
+    private const double QuakeNear = 2.2, QuakeJump = 0.3;
 
     private double HuntByStomping(ServerEntity e, CreatureDef def, CreatureBrain b, PlayerSession target, ref double wishX, ref double wishZ)
     {
@@ -218,8 +221,8 @@ public sealed partial class GameServer
         e.Yaw = (float)System.Math.Atan2(-dx, -dz);
         if (dist <= QuakeNear + PlayerBody.HalfWidth && System.Math.Abs(target.Position.Y - pos.Y) < 2 && b.AttackCooldown <= 0)
         {
-            b.AttackCooldown = QuakePause;
-            b.WindUp = AnimalMotion.QuakeLead;
+            b.AttackCooldown = def.StrikePause;
+            b.WindUp = def.StrikeLead;
             ShowStrike(e, b);
             return 0;
         }
@@ -239,8 +242,8 @@ public sealed partial class GameServer
         {
             double dx = s.Position.X - pos.X, dz = s.Position.Z - pos.Z, dist = System.Math.Max(0.01, System.Math.Sqrt(dx * dx + dz * dz));
             if (s.Dead || dist > def.AttackRange + PlayerBody.HalfWidth || System.Math.Abs(s.Position.Y - pos.Y) > 1.6 || LightGuards(s, e) || Airborne(s)) continue;
-            HurtPlayer(s, def.Damage * _info.Settings.CreatureStrength, DamageCause.Creature, pos, def.Attack);
-            s.Conn.Send(new KnockbackMsg(new Vec3d(dx / dist * 5, 6, dz / dist * 5)));
+            if (HurtPlayer(s, def.Damage * _info.Settings.CreatureStrength, DamageCause.Creature, pos, def.Attack, def.Level))
+                s.Conn.Send(new KnockbackMsg(new Vec3d(dx / dist * 5, 6, dz / dist * 5)));
         }
     }
 

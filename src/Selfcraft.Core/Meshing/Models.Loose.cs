@@ -29,17 +29,17 @@ public static partial class Models
             {
                 case BlockIds.LooseSticks: LooseTwigs(list, variant); break;
                 case BlockIds.LooseFlint: LooseLumps(list, id, variant, Pp(PlantParts.Flint), 2, 1.5f, 2.6f, 0.5f, 4); break;
-                case BlockIds.LooseCopper: LooseLumps(list, id, variant, Pp(PlantParts.NuggetCopper), 2, 1.3f, 2.1f, 0.75f, 3); break;
-                case BlockIds.LooseTin: LooseLumps(list, id, variant, Pp(PlantParts.NuggetTin), 2, 1.3f, 2.1f, 0.75f, 3); break;
-                case BlockIds.LooseIron: LooseLumps(list, id, variant, Pp(PlantParts.NuggetIron), 2, 1.5f, 2.4f, 0.75f, 3); break;
-                case Minerals.LooseMalachite: LooseLumps(list, id, variant, Minerals.Tile(Minerals.TileMalachiteLump), 2, 1.3f, 2.1f, 0.75f, 3); break;
-                case Minerals.LooseLimonite: LooseLumps(list, id, variant, Minerals.Tile(Minerals.TileLimoniteLump), 2, 1.5f, 2.4f, 0.75f, 3); break;
-                case Minerals.LooseLignite: LooseLumps(list, id, variant, Minerals.Tile(Minerals.TileLigniteLump), 3, 1.4f, 2.5f, 0.45f, 4); break;
-                case Minerals.LooseZinc: LooseLumps(list, id, variant, Minerals.Tile(Minerals.TileZincLump), 2, 1.3f, 2.1f, 0.8f, 3); break;
-                case Minerals.LooseBismuth: LooseLumps(list, id, variant, Minerals.Tile(Minerals.TileBismuthLump), 2, 1.2f, 2.2f, 0.65f, 4); break;
-                case Minerals.LooseMagnetite: LooseLumps(list, id, variant, Minerals.Tile(Minerals.TileMagnetiteLump), 3, 1.3f, 2.2f, 0.95f, 3); break;
-                case Minerals.LoosePyrite: LooseLumps(list, id, variant, Minerals.Tile2(Minerals.Tile2PyriteLump), 3, 1.2f, 2.0f, 0.95f, 3); break;
-                case Minerals.LooseCerussite: LooseLumps(list, id, variant, Minerals.Tile2(Minerals.Tile2CerussiteLump), 2, 1.3f, 2.2f, 0.65f, 4); break;
+                case BlockIds.LooseCopper: LooseLumps(list, id, variant, Pp(PlantParts.NuggetCopper), 2, 1.3f, 2.1f, 0.75f, 3, OreLumpScale); break;
+                case BlockIds.LooseTin: LooseLumps(list, id, variant, Pp(PlantParts.NuggetTin), 2, 1.3f, 2.1f, 0.75f, 3, OreLumpScale); break;
+                case BlockIds.LooseIron: LooseLumps(list, id, variant, Pp(PlantParts.NuggetIron), 2, 1.5f, 2.4f, 0.75f, 3, OreLumpScale); break;
+                case Minerals.LooseMalachite: LooseLumps(list, id, variant, Minerals.Tile(Minerals.TileMalachiteLump), 2, 1.3f, 2.1f, 0.75f, 3, OreLumpScale); break;
+                case Minerals.LooseLimonite: LooseLumps(list, id, variant, Minerals.Tile(Minerals.TileLimoniteLump), 2, 1.5f, 2.4f, 0.75f, 3, OreLumpScale); break;
+                case Minerals.LooseLignite: LooseLumps(list, id, variant, Minerals.Tile(Minerals.TileLigniteLump), 3, 1.4f, 2.5f, 0.45f, 4, OreLumpScale); break;
+                case Minerals.LooseZinc: LooseLumps(list, id, variant, Minerals.Tile(Minerals.TileZincLump), 2, 1.3f, 2.1f, 0.8f, 3, OreLumpScale); break;
+                case Minerals.LooseBismuth: LooseLumps(list, id, variant, Minerals.Tile(Minerals.TileBismuthLump), 2, 1.2f, 2.2f, 0.65f, 4, OreLumpScale); break;
+                case Minerals.LooseMagnetite: LooseLumps(list, id, variant, Minerals.Tile(Minerals.TileMagnetiteLump), 3, 1.3f, 2.2f, 0.95f, 3, OreLumpScale); break;
+                case Minerals.LoosePyrite: LooseLumps(list, id, variant, Minerals.Tile2(Minerals.Tile2PyriteLump), 3, 1.2f, 2.0f, 0.95f, 3, OreLumpScale); break;
+                case Minerals.LooseCerussite: LooseLumps(list, id, variant, Minerals.Tile2(Minerals.Tile2CerussiteLump), 2, 1.3f, 2.2f, 0.65f, 4, OreLumpScale); break;
                 default:
                 {
                     // Form des Gesteins: Schiefer und Tonstein brechen in flache Platten, Basalt in kantige Brocken, Konglomerat zerfällt in Kiesel
@@ -65,8 +65,14 @@ public static partial class Models
         }
     }
 
-    /// <summary>Ein paar Brocken, je aus zwei gegeneinander gedrehten Stücken (dadurch kantig statt würfelig), und Splitter ringsum.</summary>
-    private static void LooseLumps(List<ModelBox> list, ushort id, int variant, int tile, int lumps, float small, float large, float flat, int chips)
+    /// <summary>So viel größer als lose Steine und Feuerstein sind die Erzbrocken: Sie sollen im Gras auffallen (Entscheidung vom 26.12.2026).</summary>
+    private const float OreLumpScale = 1.6f;
+
+    /// <summary>
+    /// Ein paar Brocken, je aus zwei gegeneinander gedrehten Stücken (dadurch kantig statt würfelig), und Splitter ringsum. <paramref name="scale"/>
+    /// nimmt Brocken und Splitter mal; die Brocken rücken dann nur wenig weiter auseinander, sonst ragten sie aus ihrem Feld.
+    /// </summary>
+    private static void LooseLumps(List<ModelBox> list, ushort id, int variant, int tile, int lumps, float small, float large, float flat, int chips, float scale = 1)
     {
         int salt = 700 + id;
         float R(int k, float from, float to) => DetailRange(salt, variant, k, from, to);
@@ -74,15 +80,15 @@ public static partial class Models
         for (int i = 0; i < lumps; i++)
         {
             // rings um die Mitte, damit sich die Brocken nicht ineinander schieben
-            float a = (turn + i * 360f / lumps + R(10 + i, -25, 25)) * MathF.PI / 180, away = R(20 + i, 2.4f, 4.2f);
-            float x = 8 + MathF.Cos(a) * away, z = 8 + MathF.Sin(a) * away, size = R(30 + i, small, large), high = size * flat, spin = R(40 + i, 0, 90);
+            float a = (turn + i * 360f / lumps + R(10 + i, -25, 25)) * MathF.PI / 180, away = R(20 + i, 2.4f, 4.2f) * (scale > 1 ? 1.08f : 1);
+            float x = 8 + MathF.Cos(a) * away, z = 8 + MathF.Sin(a) * away, size = R(30 + i, small, large) * scale, high = size * flat, spin = R(40 + i, 0, 90);
             float y = high * 0.62f; // ein Stück im Boden
             list.Add(PC(x, y, z, size, high, size * 0.72f, tile, R(50 + i, -9, 9), spin, R(60 + i, -9, 9)));
             list.Add(PC(x + R(70 + i, -0.4f, 0.4f), y * 1.12f, z + R(80 + i, -0.4f, 0.4f), size * 0.8f, high * 0.86f, size * 0.78f, tile, R(90 + i, -14, 14), spin + 47, R(100 + i, -14, 14)));
         }
         for (int i = 0; i < chips; i++)
         {
-            float size = R(110 + i, 0.45f, 0.9f);
+            float size = R(110 + i, 0.45f, 0.9f) * scale;
             list.Add(PC(R(120 + i, 2, 14), size * 0.3f, R(130 + i, 2, 14), size, size * 0.42f, size * 0.7f, tile, R(140 + i, -12, 12), R(150 + i, 0, 180), 0));
         }
     }

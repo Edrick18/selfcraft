@@ -361,10 +361,29 @@ public enum ToolForm : byte
 /// <summary>
 /// Werkzeug oder Waffe: wie schnell es passendes Material abbaut, wie oft es hält und wie fest es trifft.
 /// <paramref name="Tier"/> ist die Stufe (Feuerstein 1, Kupfer 2, Bronze 3, Eisen 4, Stahl 5): Erze brauchen eine Mindeststufe.
-/// <paramref name="Penetration"/>: dieser Anteil der Rüstung des Ziels wird übergangen (0 bis 1).
+/// <paramref name="ExtraReach"/>: so viel weiter als mit der Hand zielt man damit auf Tiere und stößt nach Fischen; wie weit ein Hieb im Kampf
+/// reicht, steht in <see cref="Blow"/>.
 /// </summary>
 public sealed record ToolInfo(ToolKind Kind, float Speed, int Durability, float Damage, float ExtraReach = 0, int Tier = 1,
-    ToolForm Form = ToolForm.Standard, float Penetration = 0);
+    ToolForm Form = ToolForm.Standard)
+{
+    /// <summary>Wie man damit zuschlägt; ohne eigenen Wert wie mit der Faust.</summary>
+    public Blow Blow { get; init; } = Blow.Fist;
+}
+
+/// <summary>
+/// Ein Schlag im Kampf. Ein Klick startet den Schwung, getroffen wird erst nach <paramref name="Hit"/> Sekunden, und was dann im Blick und in
+/// Reichweite ist. Die Zahlen stammen aus Vintage Story; was es dort nicht gibt, steht im Verhältnis dazu (von Claude gesetzt).
+/// </summary>
+/// <param name="Level">Schadensstufe: wie gut der Schlag durch Rüstung kommt (<see cref="Entities.Combat.Through(double, int, Entities.Guard)"/>).</param>
+/// <param name="Reach">So weit reicht er, in Blöcken vom Auge bis zum Rand des Ziels.</param>
+/// <param name="Seconds">So lange dauert der ganze Schwung; danach kann der nächste folgen.</param>
+/// <param name="Hit">So lange nach dem Klick trifft er.</param>
+public sealed record Blow(int Level, double Reach, double Seconds, double Hit)
+{
+    /// <summary>Die leere Hand und alles, was nicht zum Schlagen da ist.</summary>
+    public static readonly Blow Fist = new(0, 1.5, 0.56, 0.25);
+}
 
 public enum ShieldSize : byte
 {
@@ -374,10 +393,10 @@ public enum ShieldSize : byte
 }
 
 /// <summary>
-/// Schild für die Nebenhand. <paramref name="Block"/>: dieser Anteil eines Angriffs von vorn wird beim Blocken abgehalten;
-/// <paramref name="Walk"/>: so schnell läuft man beim Blocken (Anteil am Schleichtempo); <paramref name="Metal"/> null heißt Holz.
+/// Schild für die Nebenhand. <paramref name="Flat"/>: so viel Schaden fängt er von einem Schlag ab, <paramref name="FlatShot"/> von einem
+/// Geschoss; <paramref name="Walk"/>: so schnell läuft man beim Blocken (Anteil am Schleichtempo); <paramref name="Metal"/> null heißt Holz.
 /// </summary>
-public sealed record ShieldInfo(ShieldSize Size, Metal? Metal, float Block, int Durability, float Walk);
+public sealed record ShieldInfo(ShieldSize Size, Metal? Metal, float Flat, float FlatShot, int Durability, float Walk);
 
 /// <summary>
 /// Rüstungs- oder Kleidungsteil: welches Feld, welcher Anteil des Schadens abgehalten wird, wie viele Treffer es aushält und wie viel
@@ -388,8 +407,12 @@ public sealed record ArmorInfo(ArmorPiece Piece, float Protection, int Durabilit
 /// <summary>Beschreibung eines Gegenstands. <c>Charge</c>: Gerät mit Akku, das kein Werkzeug ist (Handterminal, Erzscanner, Stirnlampe): Punkte
 /// Ladung, wovon der letzte immer bleibt (<see cref="ElectricItems.FullCharge"/>).</summary>
 public sealed record ItemDef(ushort Id, string Key, string Name, int Tile, FoodInfo? Food = null, ToolInfo? Tool = null, ArmorInfo? Armor = null,
-    int Stack = 0, ShieldInfo? Shield = null, ArmorPartInfo? Part = null, HealInfo? Heal = null, int Charge = 0)
+    ShieldInfo? Shield = null, ArmorPartInfo? Part = null, HealInfo? Heal = null, int Charge = 0)
 {
+    // Pilze heißen in jeder Welt anders (World.ShroomLore); alles andere, wie es in der Tabelle steht
+    private readonly string _name = Name;
+    public string Name { get => World.Mushrooms.Of(Id) is { } shroom ? shroom.Name : _name; init => _name = value; }
+
     public bool IsHealing => Heal is not null;
 
     public bool IsBlock => ItemRegistry.IsBlockId(Id);
@@ -397,8 +420,8 @@ public sealed record ItemDef(ushort Id, string Key, string Name, int Tile, FoodI
     public bool IsFood => Food is { Satiety: > 0 };
     public bool IsTool => Tool is not null;
 
-    /// <summary>Wie viele in ein Feld passen. Werkzeuge und Rüstungen stapeln sich nicht.</summary>
-    public int MaxStack => Stack > 0 ? Stack : Tool is null && Armor is null && Shield is null && Heal is not { Uses: > 1 } && Charge == 0 ? ItemStack.MaxStack : 1;
+    /// <summary>Wie viele in ein Feld passen (<see cref="StackSizes"/>). Was sich abnutzt oder geladen wird, stapelt sich nicht: Werkzeug, Rüstung und ihre Teile, Schild.</summary>
+    public int MaxStack => Tool is null && Armor is null && Shield is null && Part is null && Heal is not { Uses: > 1 } && Charge == 0 ? StackSizes.Of(Id) : 1;
 
     /// <summary>Wie oft es hält, falls es sich abnutzt (Werkzeug, Gussform, Rüstung, Schild), sonst 0.</summary>
     public int Durability => Tool?.Durability ?? Armor?.Durability ?? Shield?.Durability ?? Part?.Durability ?? (Heal is { Uses: > 1 } ? Heal.Uses : Charge);
@@ -410,7 +433,7 @@ public static class ItemRegistry
     public const int FoodGroupCount = 5;
 
     /// <summary>Schaden mit der bloßen Hand.</summary>
-    public const float FistDamage = 1;
+    public const float FistDamage = 0.5f;
 
     public static readonly string[] FoodGroupNames = ["Obst", "Gemüse", "Eiweiß", "Getreide", "Milch"];
 
@@ -418,7 +441,7 @@ public static class ItemRegistry
     [
         new(ItemIds.RawMeat, "meat", "Rohes Fleisch", BlockRegistry.TileMeat, new FoodInfo(0, FoodGroup.Protein)),
         new(ItemIds.RawPoultry, "poultry", "Rohes Geflügel", BlockRegistry.TilePoultry, new FoodInfo(0, FoodGroup.Protein)),
-        new(ItemIds.Berries, "berries", "Beeren", BlockRegistry.TileBerries, new FoodInfo(80, FoodGroup.Fruit)),
+        new(ItemIds.Berries, "berries", BerryBushes.Kinds[0].Name, BlockRegistry.TileBerries, new FoodInfo(80, FoodGroup.Fruit)),
         new(ItemIds.Hide, "hide", "Rohfell", BlockRegistry.TileHide),
         new(ItemIds.Feather, "feather", "Feder", BlockRegistry.TileFeather),
         new(ItemIds.Stick, "stick", "Stock", BlockRegistry.TileStick),
@@ -433,7 +456,7 @@ public static class ItemRegistry
         new(ItemIds.FlintSpear, "flint_spear", "Feuersteinspeer", BlockRegistry.TileSpear, Tool: StoneAgeMaterials.ToolOf(StoneAgeStuff.Flint, StoneAgeForm.Spear)),
         new(ItemIds.CookedMeat, "cooked_meat", "Gebratenes Fleisch", BlockRegistry.TileCookedMeat, new FoodInfo(280, FoodGroup.Protein)),
         new(ItemIds.CookedPoultry, "cooked_poultry", "Gebratenes Geflügel", BlockRegistry.TileCookedPoultry, new FoodInfo(200, FoodGroup.Protein)),
-        new(ItemIds.FireDrill, "fire_drill", "Feuerbohrer", BlockRegistry.TileFireDrill, Tool: new(ToolKind.FireStarter, 1f, 20, 1)),
+        new(ItemIds.FireDrill, "fire_drill", "Feuerbohrer", BlockRegistry.TileFireDrill, Tool: new(ToolKind.FireStarter, 1f, 20, FistDamage)),
         new(ItemIds.ClayBall, "clay_ball", "Blauer Tonklumpen", BlockRegistry.TileClayBall),
         new(ItemIds.RawVessel, "raw_vessel", "Ungebranntes Vorratsgefäß", BlockRegistry.TileRawVessel),
         new(ItemIds.FlintHoe, "flint_hoe", "Feuersteinhacke", BlockRegistry.TileHoe, Tool: StoneAgeMaterials.ToolOf(StoneAgeStuff.Flint, StoneAgeForm.Hoe)),
@@ -479,24 +502,24 @@ public static class ItemRegistry
         new((ushort)(ItemIds.FlintHead0 + 3), "flint_hoe_head", "Hackenblatt aus Feuerstein", BlockRegistry.TileFlintHead0 + 3),
         new((ushort)(ItemIds.FlintHead0 + 4), "flint_spear_head", "Speerspitze aus Feuerstein", BlockRegistry.TileFlintHead0 + 4),
         new(ItemIds.RawWashPan, "raw_wash_pan", "Ungebrannte Waschpfanne", BlockRegistry.TileRawWashPan),
-        new(ItemIds.WashPan, "wash_pan", "Waschpfanne", BlockRegistry.TileWashPan, Tool: new(ToolKind.Pan, 1f, Panning.Passes, 1)),
-        new(ItemIds.WashPanSand, "wash_pan_sand", "Waschpfanne mit Sand", BlockRegistry.TileWashPanSand, Tool: new(ToolKind.Pan, 1f, Panning.Passes, 1)),
-        new(ItemIds.WashPanGravel, "wash_pan_gravel", "Waschpfanne mit Kies", BlockRegistry.TileWashPanGravel, Tool: new(ToolKind.Pan, 1f, Panning.Passes, 1)),
+        new(ItemIds.WashPan, "wash_pan", "Waschpfanne", BlockRegistry.TileWashPan, Tool: new(ToolKind.Pan, 1f, Panning.Passes, FistDamage)),
+        new(ItemIds.WashPanSand, "wash_pan_sand", "Waschpfanne mit Sand", BlockRegistry.TileWashPanSand, Tool: new(ToolKind.Pan, 1f, Panning.Passes, FistDamage)),
+        new(ItemIds.WashPanGravel, "wash_pan_gravel", "Waschpfanne mit Kies", BlockRegistry.TileWashPanGravel, Tool: new(ToolKind.Pan, 1f, Panning.Passes, FistDamage)),
         new(ItemIds.RawCrucible, "raw_crucible", "Ungebrannter Tiegel", BlockRegistry.TileRawCrucible),
-        new(ItemIds.Crucible, "crucible", "Tiegel", BlockRegistry.TileCrucible, Stack: 1),
-        new(ItemIds.CrucibleMolten, "crucible_molten", "Tiegel mit Metall", BlockRegistry.TileCrucibleMolten, Stack: 1),
-        new(ItemIds.SmithPiece0, "copper_work_piece", "Schmiedestück aus Kupfer", BlockRegistry.TileSmithPiece0, Stack: 1),
-        new((ushort)(ItemIds.SmithPiece0 + 1), "bronze_work_piece", "Schmiedestück aus Bronze", BlockRegistry.TileSmithPiece0 + 1, Stack: 1),
-        new((ushort)(ItemIds.SmithPiece0 + 2), "iron_work_piece", "Schmiedestück aus Eisen", BlockRegistry.TileSmithPiece0 + 2, Stack: 1),
-        new((ushort)(ItemIds.SmithPiece0 + 3), "steel_work_piece", "Schmiedestück aus Stahl", BlockRegistry.TileSmithPiece0 + 3, Stack: 1),
+        new(ItemIds.Crucible, "crucible", "Tiegel", BlockRegistry.TileCrucible),
+        new(ItemIds.CrucibleMolten, "crucible_molten", "Tiegel mit Metall", BlockRegistry.TileCrucibleMolten),
+        new(ItemIds.SmithPiece0, "copper_work_piece", "Schmiedestück aus Kupfer", BlockRegistry.TileSmithPiece0),
+        new((ushort)(ItemIds.SmithPiece0 + 1), "bronze_work_piece", "Schmiedestück aus Bronze", BlockRegistry.TileSmithPiece0 + 1),
+        new((ushort)(ItemIds.SmithPiece0 + 2), "iron_work_piece", "Schmiedestück aus Eisen", BlockRegistry.TileSmithPiece0 + 2),
+        new((ushort)(ItemIds.SmithPiece0 + 3), "steel_work_piece", "Schmiedestück aus Stahl", BlockRegistry.TileSmithPiece0 + 3),
         new(ItemIds.BronzePlate, "bronze_plate", "Bronzeblech", BlockRegistry.TileBronzePlate),
         new(ItemIds.SteelPlate, "steel_plate", "Stahlblech", BlockRegistry.TileSteelPlate),
         new(ItemIds.DryGrass, "dry_grass", "Trockengras", BlockRegistry.TileDryGrass),
         new(ItemIds.Firewood, "firewood", "Feuerholz", BlockRegistry.TileFirewood),
-        new(ItemIds.RawBowl, "raw_bowl", "Ungebrannte Schüssel", BlockRegistry.TileRawBowl, Stack: 16),
-        new(ItemIds.Bowl, "bowl", "Schüssel", BlockRegistry.TileBowl, Stack: 16),
-        new(ItemIds.RawCookingPot, "raw_cooking_pot", "Ungebrannter Kochtopf", BlockRegistry.TileRawPot, Stack: 4),
-        new(ItemIds.CookingPot, "cooking_pot", "Kochtopf", BlockRegistry.TilePot, Stack: 4),
+        new(ItemIds.RawBowl, "raw_bowl", "Ungebrannte Schüssel", BlockRegistry.TileRawBowl),
+        new(ItemIds.Bowl, "bowl", "Schüssel", BlockRegistry.TileBowl),
+        new(ItemIds.RawCookingPot, "raw_cooking_pot", "Ungebrannter Kochtopf", BlockRegistry.TileRawPot),
+        new(ItemIds.CookingPot, "cooking_pot", "Kochtopf", BlockRegistry.TilePot),
         .. Cooking.MealDefs(),
         new(ItemIds.FlaxSeeds, "flax_seeds", "Flachssamen", BlockRegistry.TileFlaxSeeds),
         new(ItemIds.FlaxFibers, "flax_fibers", "Flachsfasern", BlockRegistry.TileFlaxFibers),
@@ -564,11 +587,11 @@ public static class ItemRegistry
         new(ItemIds.AmaranthSeeds, "amaranth_seeds", "Amaranthsamen", BlockRegistry.TileAmaranthSeeds),
         new(ItemIds.Sunflower, "sunflower", "Sonnenblumenkerne", BlockRegistry.TileSunflowerItem, new FoodInfo(60, FoodGroup.Grain)),
         new(ItemIds.SunflowerSeeds, "sunflower_seeds", "Sonnenblumensaat", BlockRegistry.TileSunflowerSeeds),
-        new(ItemIds.RawOilLamp, "raw_oil_lamp", "Ungebrannte Öllampe", BlockRegistry.TileRawOilLamp, Stack: 8),
-        new(ItemIds.OilLampEmpty, "oil_lamp_empty", "Leere Öllampe", BlockRegistry.TileOilLampEmpty, Stack: 8),
-        new(ItemIds.Bucket, "bucket", "Holzeimer", BlockRegistry.TileBucket, Stack: 4),
-        new(ItemIds.BucketWater, "bucket_water", "Eimer mit Wasser", BlockRegistry.TileBucketWater, Stack: 1),
-        new(ItemIds.BucketSlakedLime, "bucket_slaked_lime", "Eimer mit Löschkalk", BlockRegistry.TileBucketLime, Stack: 1),
+        new(ItemIds.RawOilLamp, "raw_oil_lamp", "Ungebrannte Öllampe", BlockRegistry.TileRawOilLamp),
+        new(ItemIds.OilLampEmpty, "oil_lamp_empty", "Leere Öllampe", BlockRegistry.TileOilLampEmpty),
+        new(ItemIds.Bucket, "bucket", "Holzeimer", BlockRegistry.TileBucket),
+        new(ItemIds.BucketWater, "bucket_water", "Eimer mit Wasser", BlockRegistry.TileBucketWater),
+        new(ItemIds.BucketSlakedLime, "bucket_slaked_lime", "Eimer mit Löschkalk", BlockRegistry.TileBucketLime),
         new(ItemIds.WaterLiquid, "water_liquid", "Wasser (Liter)", BlockRegistry.TileWaterLiquid),
         new(ItemIds.SlakedLime, "slaked_lime", "Löschkalk (Liter)", BlockRegistry.TileSlakedLime),
         new(ItemIds.BlisterSteel, "blister_steel", "Blasenstahl", BlockRegistry.TileBlisterSteel),
@@ -590,7 +613,7 @@ public static class ItemRegistry
         .. Chisels.Defs(),
         new(ItemIds.BambooStakes, "bamboo_stakes", "Bambusstangen", BlockRegistry.TileBambooStakes), // Vintage-Treue 8, Teil 1
         new(ItemIds.MilkLiquid, "milk_liquid", "Milch (Liter)", BlockRegistry.TileMilkLiquid), // Vintage-Treue 8, Teil 2
-        new(ItemIds.BucketMilk, "bucket_milk", "Eimer mit Milch", BlockRegistry.TileBucketMilk, Stack: 1),
+        new(ItemIds.BucketMilk, "bucket_milk", "Eimer mit Milch", BlockRegistry.TileBucketMilk),
         // Vintage-Treue 8, Teil 3 (Vintage Story 1.22: Reis 75 Getreide, geschälter Maniok 100 Gemüse, Ananasscheibe 80 Obst,
         // Kürbisstück 140 Gemüse, Fenchel 50 Gemüse; roher und eingeweichter Maniok, ganze Ananas, ganzer Kürbis und Süßholz isst man nicht)
         new(ItemIds.Rice, "rice", "Reis", BlockRegistry.TileRiceItem, new FoodInfo(75, FoodGroup.Grain)),
@@ -599,10 +622,10 @@ public static class ItemRegistry
         new(ItemIds.CassavaSoaked, "cassava_soaked", "Eingeweichter Maniok", BlockRegistry.TileCassavaSoaked),
         new(ItemIds.Cassava, "cassava", "Geschälter Maniok", BlockRegistry.TileCassavaPeeled, new FoodInfo(100, FoodGroup.Vegetable)),
         new(ItemIds.CassavaSeeds, "cassava_seeds", "Maniokstecklinge", BlockRegistry.TileCassavaSeeds),
-        new(ItemIds.Pineapple, "pineapple", "Ananas", BlockRegistry.TilePineappleItem, Stack: 8),
+        new(ItemIds.Pineapple, "pineapple", "Ananas", BlockRegistry.TilePineappleItem),
         new(ItemIds.PineappleSlice, "pineapple_slice", "Ananasscheibe", BlockRegistry.TilePineappleSlice, new FoodInfo(80, FoodGroup.Fruit)),
         new(ItemIds.PineappleSeeds, "pineapple_seeds", "Ananaskrone", BlockRegistry.TilePineappleSeeds),
-        new(ItemIds.Pumpkin, "pumpkin", "Kürbis", BlockRegistry.TilePumpkinItem, Stack: 8),
+        new(ItemIds.Pumpkin, "pumpkin", "Kürbis", BlockRegistry.TilePumpkinItem),
         new(ItemIds.PumpkinSlice, "pumpkin_slice", "Kürbisstück", BlockRegistry.TilePumpkinSlice, new FoodInfo(140, FoodGroup.Vegetable)),
         new(ItemIds.PumpkinSeeds, "pumpkin_seeds", "Kürbiskerne", BlockRegistry.TilePumpkinSeeds),
         new(ItemIds.Fennel, "fennel", "Fenchel", BlockRegistry.TileFennelItem, new FoodInfo(50, FoodGroup.Vegetable)),
@@ -614,72 +637,72 @@ public static class ItemRegistry
         new(ItemIds.GoldNugget, "gold_nugget", "Goldnugget", BlockRegistry.TileGoldNugget),
         .. CrystalOres.Defs(),
         // Koch-Plan, Schritt 1
-        new(ItemIds.Quark, "quark", "Quark", BlockRegistry.TileQuark, new FoodInfo(Dairy.QuarkSatiety, FoodGroup.Dairy), Stack: 32),
-        new(ItemIds.CheeseYoung, "young_cheese", "Frischer Käse", BlockRegistry.TileCheeseYoung, Stack: 8),
-        new(ItemIds.Cheese, "cheese", "Käse", BlockRegistry.TileCheese, new FoodInfo(Dairy.CheeseSatiety, FoodGroup.Dairy), Stack: 16),
+        new(ItemIds.Quark, "quark", "Quark", BlockRegistry.TileQuark, new FoodInfo(Dairy.QuarkSatiety, FoodGroup.Dairy)),
+        new(ItemIds.CheeseYoung, "young_cheese", "Frischer Käse", BlockRegistry.TileCheeseYoung),
+        new(ItemIds.Cheese, "cheese", "Käse", BlockRegistry.TileCheese, new FoodInfo(Dairy.CheeseSatiety, FoodGroup.Dairy)),
         // Koch-Plan, Schritt 2
-        new(ItemIds.Loaf, "loaf", "Brotlaib", BlockRegistry.TileLoaf, new FoodInfo(Baking.LoafSatiety, FoodGroup.Grain), Stack: 16),
+        new(ItemIds.Loaf, "loaf", "Brotlaib", BlockRegistry.TileLoaf, new FoodInfo(Baking.LoafSatiety, FoodGroup.Grain)),
         new(ItemIds.BreadSlice, "bread_slice", "Brotscheibe", BlockRegistry.TileBreadSlice, new FoodInfo(Baking.SliceSatiety, FoodGroup.Grain)),
         // Koch-Plan, Schritt 3: die Sättigung hier ist nur das Brot, was drauf ist, steht im Stück selbst
-        new(ItemIds.Sandwich, "sandwich", "Sandwich", BlockRegistry.TileSandwich, new FoodInfo(2 * Baking.SliceSatiety, FoodGroup.Grain), Stack: 8),
-        new(ItemIds.OpenBread, "open_bread", "Belegtes Brot", BlockRegistry.TileOpenBread, new FoodInfo(Baking.SliceSatiety, FoodGroup.Grain), Stack: 8),
+        new(ItemIds.Sandwich, "sandwich", "Sandwich", BlockRegistry.TileSandwich, new FoodInfo(2 * Baking.SliceSatiety, FoodGroup.Grain)),
+        new(ItemIds.OpenBread, "open_bread", "Belegtes Brot", BlockRegistry.TileOpenBread, new FoodInfo(Baking.SliceSatiety, FoodGroup.Grain)),
         // Koch-Plan, Schritt 4: essbar sind nur die Stücke; was sie bringen, hängt an der Füllung im Stück selbst
-        new(ItemIds.RawPie, "raw_pie", "Rohe Pastete", BlockRegistry.TileRawPie, Stack: 1),
-        new(ItemIds.Pie, "pie", "Pastete", BlockRegistry.TilePie, Stack: 1),
+        new(ItemIds.RawPie, "raw_pie", "Rohe Pastete", BlockRegistry.TileRawPie),
+        new(ItemIds.Pie, "pie", "Pastete", BlockRegistry.TilePie),
         new(ItemIds.PieSlice, "pie_slice", "Stück Pastete", BlockRegistry.TilePieSlice,
-            new FoodInfo(Pies.BaseDough * Pies.DoughSatiety / Pies.Pieces, FoodGroup.Grain), Stack: 8),
-        new(ItemIds.RawCake, "raw_cake", "Roher Rührkuchen", BlockRegistry.TileRawCake, Stack: 1),
-        new(ItemIds.Cake, "cake", "Rührkuchen", BlockRegistry.TileCake, Stack: 1),
-        new(ItemIds.CakeSlice, "cake_slice", "Stück Rührkuchen", BlockRegistry.TileCakeSlice, new FoodInfo(240, FoodGroup.Grain), Stack: 8),
-        new(ItemIds.Grapes, "grapes", "Trauben", BlockRegistry.TileGrapes, new FoodInfo(80, FoodGroup.Fruit), Stack: 32),
-        new(ItemIds.RawCup, "raw_cup", "Ungebrannter Becher", BlockRegistry.TileRawCup, Stack: 16),
-        new(ItemIds.Cup, "cup", "Tonbecher", BlockRegistry.TileCup, Stack: 16),
+            new FoodInfo(Pies.BaseDough * Pies.DoughSatiety / Pies.Pieces, FoodGroup.Grain)),
+        new(ItemIds.RawCake, "raw_cake", "Roher Rührkuchen", BlockRegistry.TileRawCake),
+        new(ItemIds.Cake, "cake", "Rührkuchen", BlockRegistry.TileCake),
+        new(ItemIds.CakeSlice, "cake_slice", "Stück Rührkuchen", BlockRegistry.TileCakeSlice, new FoodInfo(240, FoodGroup.Grain)),
+        new(ItemIds.Grapes, "grapes", "Trauben", BlockRegistry.TileGrapes, new FoodInfo(80, FoodGroup.Fruit)),
+        new(ItemIds.RawCup, "raw_cup", "Ungebrannter Becher", BlockRegistry.TileRawCup),
+        new(ItemIds.Cup, "cup", "Tonbecher", BlockRegistry.TileCup),
         new(ItemIds.GrapeJuiceLiquid, "grape_juice_liquid", "Traubensaft (Liter)", BlockRegistry.TileJuice0),
         new(ItemIds.BerryJuiceLiquid, "berry_juice_liquid", "Beerensaft (Liter)", BlockRegistry.TileJuice0 + 1),
         new(ItemIds.PineappleJuiceLiquid, "pineapple_juice_liquid", "Ananassaft (Liter)", BlockRegistry.TileJuice0 + 2),
-        new(ItemIds.BucketGrapeJuice, "bucket_grape_juice", "Eimer mit Traubensaft", BlockRegistry.TileBucketJuice0, Stack: 1),
-        new(ItemIds.BucketBerryJuice, "bucket_berry_juice", "Eimer mit Beerensaft", BlockRegistry.TileBucketJuice0 + 1, Stack: 1),
-        new(ItemIds.BucketPineappleJuice, "bucket_pineapple_juice", "Eimer mit Ananassaft", BlockRegistry.TileBucketJuice0 + 2, Stack: 1),
-        new(ItemIds.CupGrapeJuice, "cup_grape_juice", "Becher Traubensaft", BlockRegistry.TileCupJuice0, new FoodInfo(Drinks.CupSatiety, FoodGroup.Fruit), Stack: 8),
-        new(ItemIds.CupBerryJuice, "cup_berry_juice", "Becher Beerensaft", BlockRegistry.TileCupJuice0 + 1, new FoodInfo(Drinks.CupSatiety, FoodGroup.Fruit), Stack: 8),
-        new(ItemIds.CupPineappleJuice, "cup_pineapple_juice", "Becher Ananassaft", BlockRegistry.TileCupJuice0 + 2, new FoodInfo(Drinks.CupSatiety, FoodGroup.Fruit), Stack: 8),
+        new(ItemIds.BucketGrapeJuice, "bucket_grape_juice", "Eimer mit Traubensaft", BlockRegistry.TileBucketJuice0),
+        new(ItemIds.BucketBerryJuice, "bucket_berry_juice", "Eimer mit Beerensaft", BlockRegistry.TileBucketJuice0 + 1),
+        new(ItemIds.BucketPineappleJuice, "bucket_pineapple_juice", "Eimer mit Ananassaft", BlockRegistry.TileBucketJuice0 + 2),
+        new(ItemIds.CupGrapeJuice, "cup_grape_juice", "Becher Traubensaft", BlockRegistry.TileCupJuice0, new FoodInfo(Drinks.CupSatiety, FoodGroup.Fruit)),
+        new(ItemIds.CupBerryJuice, "cup_berry_juice", "Becher Beerensaft", BlockRegistry.TileCupJuice0 + 1, new FoodInfo(Drinks.CupSatiety, FoodGroup.Fruit)),
+        new(ItemIds.CupPineappleJuice, "cup_pineapple_juice", "Becher Ananassaft", BlockRegistry.TileCupJuice0 + 2, new FoodInfo(Drinks.CupSatiety, FoodGroup.Fruit)),
         new(ItemIds.GrapeWineLiquid, "grape_wine_liquid", "Traubenwein (Liter)", BlockRegistry.TileWine0),
         new(ItemIds.BerryWineLiquid, "berry_wine_liquid", "Beerenwein (Liter)", BlockRegistry.TileWine0 + 1),
         new(ItemIds.PineappleWineLiquid, "pineapple_wine_liquid", "Ananaswein (Liter)", BlockRegistry.TileWine0 + 2),
-        new(ItemIds.BucketGrapeWine, "bucket_grape_wine", "Eimer mit Traubenwein", BlockRegistry.TileBucketWine0, Stack: 1),
-        new(ItemIds.BucketBerryWine, "bucket_berry_wine", "Eimer mit Beerenwein", BlockRegistry.TileBucketWine0 + 1, Stack: 1),
-        new(ItemIds.BucketPineappleWine, "bucket_pineapple_wine", "Eimer mit Ananaswein", BlockRegistry.TileBucketWine0 + 2, Stack: 1),
-        new(ItemIds.CupGrapeWine, "cup_grape_wine", "Becher Traubenwein", BlockRegistry.TileCupWine0, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Fruit), Stack: 8),
-        new(ItemIds.CupBerryWine, "cup_berry_wine", "Becher Beerenwein", BlockRegistry.TileCupWine0 + 1, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Fruit), Stack: 8),
-        new(ItemIds.CupPineappleWine, "cup_pineapple_wine", "Becher Ananaswein", BlockRegistry.TileCupWine0 + 2, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Fruit), Stack: 8),
+        new(ItemIds.BucketGrapeWine, "bucket_grape_wine", "Eimer mit Traubenwein", BlockRegistry.TileBucketWine0),
+        new(ItemIds.BucketBerryWine, "bucket_berry_wine", "Eimer mit Beerenwein", BlockRegistry.TileBucketWine0 + 1),
+        new(ItemIds.BucketPineappleWine, "bucket_pineapple_wine", "Eimer mit Ananaswein", BlockRegistry.TileBucketWine0 + 2),
+        new(ItemIds.CupGrapeWine, "cup_grape_wine", "Becher Traubenwein", BlockRegistry.TileCupWine0, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Fruit)),
+        new(ItemIds.CupBerryWine, "cup_berry_wine", "Becher Beerenwein", BlockRegistry.TileCupWine0 + 1, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Fruit)),
+        new(ItemIds.CupPineappleWine, "cup_pineapple_wine", "Becher Ananaswein", BlockRegistry.TileCupWine0 + 2, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Fruit)),
         new(ItemIds.SoakedGrain, "soaked_grain", "Keimkorn", BlockRegistry.TileSoakedGrain),
         new(ItemIds.Malt, "malt", "Malz", BlockRegistry.TileMalt),
         new(ItemIds.WortLiquid, "wort_liquid", "Würze (Liter)", BlockRegistry.TileBrew0),
         new(ItemIds.BeerLiquid, "beer_liquid", "Bier (Liter)", BlockRegistry.TileBrew0 + 1),
-        new(ItemIds.BucketWort, "bucket_wort", "Eimer mit Würze", BlockRegistry.TileBucketBrew0, Stack: 1),
-        new(ItemIds.BucketBeer, "bucket_beer", "Eimer mit Bier", BlockRegistry.TileBucketBrew0 + 1, Stack: 1),
-        new(ItemIds.CupBeer, "cup_beer", "Becher Bier", BlockRegistry.TileCupBeer, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Grain), Stack: 8),
+        new(ItemIds.BucketWort, "bucket_wort", "Eimer mit Würze", BlockRegistry.TileBucketBrew0),
+        new(ItemIds.BucketBeer, "bucket_beer", "Eimer mit Bier", BlockRegistry.TileBucketBrew0 + 1),
+        new(ItemIds.CupBeer, "cup_beer", "Becher Bier", BlockRegistry.TileCupBeer, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Grain)),
         new(ItemIds.VodkaLiquid, "vodka_liquid", "Wodka (Liter)", BlockRegistry.TileBrew0 + 2),
-        new(ItemIds.BucketVodka, "bucket_vodka", "Eimer mit Wodka", BlockRegistry.TileBucketBrew0 + 2, Stack: 1),
-        new(ItemIds.CupVodka, "cup_vodka", "Becher Wodka", BlockRegistry.TileCupVodka, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Grain), Stack: 8),
+        new(ItemIds.BucketVodka, "bucket_vodka", "Eimer mit Wodka", BlockRegistry.TileBucketBrew0 + 2),
+        new(ItemIds.CupVodka, "cup_vodka", "Becher Wodka", BlockRegistry.TileCupVodka, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Grain)),
         new(ItemIds.Honeycomb, "honeycomb", "Honigwabe", BlockRegistry.TileHoneycomb, new FoodInfo(Honey.CombSatiety, FoodGroup.Fruit)), // Sorten: Honey.cs
         new(ItemIds.Beeswax, "beeswax", "Bienenwachs", BlockRegistry.TileBeeswax),
         new(ItemIds.HoneyLiquid, "honey_liquid", "Honig (Liter)", BlockRegistry.TileBrew0 + 3),
-        new(ItemIds.BucketHoney, "bucket_honey", "Eimer mit Honig", BlockRegistry.TileBucketBrew0 + 3, Stack: 1),
+        new(ItemIds.BucketHoney, "bucket_honey", "Eimer mit Honig", BlockRegistry.TileBucketBrew0 + 3),
         new(ItemIds.MeadLiquid, "mead_liquid", "Met (Liter)", BlockRegistry.TileBrew0 + 4),
-        new(ItemIds.BucketMead, "bucket_mead", "Eimer mit Met", BlockRegistry.TileBucketBrew0 + 4, Stack: 1),
-        new(ItemIds.CupMead, "cup_mead", "Becher Met", BlockRegistry.TileCupMead, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Fruit), Stack: 8),
+        new(ItemIds.BucketMead, "bucket_mead", "Eimer mit Met", BlockRegistry.TileBucketBrew0 + 4),
+        new(ItemIds.CupMead, "cup_mead", "Becher Met", BlockRegistry.TileCupMead, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Fruit)),
         // Jagd: Pfeilspitzen (geklopft), Pfeile und der einfache Bogen
         new(ItemIds.FlintArrowhead, "flint_arrowhead", "Pfeilspitze aus Feuerstein", BlockRegistry.TileFlintArrowhead),
         new(ItemIds.StoneArrowhead, "stone_arrowhead", "Pfeilspitze aus Stein", BlockRegistry.TileStoneArrowhead),
         new(ItemIds.FlintArrow, "flint_arrow", "Pfeil mit Feuersteinspitze", BlockRegistry.TileFlintArrow),
         new(ItemIds.StoneArrow, "stone_arrow", "Pfeil mit Steinspitze", BlockRegistry.TileStoneArrow),
-        new(ItemIds.SimpleBow, "simple_bow", "Einfacher Bogen", BlockRegistry.TileBow, Tool: new(ToolKind.Bow, 1f, 240, 1)),
+        new(ItemIds.SimpleBow, "simple_bow", "Einfacher Bogen", BlockRegistry.TileBow, Tool: new(ToolKind.Bow, 1f, 240, FistDamage)),
         .. Hunting.Defs(),
         .. ToolForms.Defs(),
         .. ToolForms.WarDefs(),
         .. Shields.Defs(),
-        new(ItemIds.BandLink, "band_link", "Bandverbinder", BlockRegistry.TileBandLinkIcon, Stack: 1),
+        new(ItemIds.BandLink, "band_link", "Bandverbinder", BlockRegistry.TileBandLinkIcon),
         .. ToolMaterials.AddedDefs(),
         .. StoneAgeMaterials.AddedDefs(),
         .. ArmorParts.Defs(),
@@ -726,6 +749,8 @@ public static class ItemRegistry
         .. Boards.Defs(),
         .. Nails.Defs(),
         .. StuffItems.Defs(),
+        .. BerryItems.Defs(),
+        .. SpawnItems.Defs(),
     ]);
 
     /// <summary>Nach Kennung geordnet: die Blöcke der Materialien dürfen zwischen anderen Gegenständen liegen.</summary>
@@ -814,13 +839,19 @@ public static class ItemRegistry
     public static IEnumerable<ItemDef> All =>
         BlockItems.OfType<ItemDef>().Where(d => d.Id != BlockIds.Air && BlockRegistry.Get(d.Id).Render != RenderKind.Invisible).Concat(Items);
 
-    /// <summary>Sucht nach Kennwort oder Name (auch Anfang des Namens), etwa „fackel“ oder „beeren“.</summary>
-    public static ItemDef? Find(string name)
+    /// <summary>Sucht nach Kennwort oder Name (auch Anfang des Namens), etwa „fackel“ oder „beeren“, zuletzt nach dem englischen („copper_pickaxe“).</summary>
+    public static ItemDef? Find(string name, bool english = false)
     {
         string n = name.ToLowerInvariant();
         var all = All.ToList();
-        return all.FirstOrDefault(d => d.Key == n || d.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
-               ?? all.FirstOrDefault(d => d.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase) || d.Key.StartsWith(n, StringComparison.Ordinal));
+        return all.FirstOrDefault(d => d.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) // vor dem Kennwort: „shiitake“ meint den Pilz, der hier so heißt
+               ?? (english ? all.FirstOrDefault(d => Mushrooms.Is(d.Id) && English(d).Equals(n, StringComparison.OrdinalIgnoreCase)) : null) // auf Englisch genauso
+               ?? all.FirstOrDefault(d => d.Key == n)
+               ?? all.FirstOrDefault(d => d.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase) || d.Key.StartsWith(n, StringComparison.Ordinal))
+               ?? all.FirstOrDefault(d => English(d).Equals(n, StringComparison.OrdinalIgnoreCase))
+               ?? all.FirstOrDefault(d => English(d).StartsWith(n, StringComparison.OrdinalIgnoreCase));
+
+        static string English(ItemDef d) => Language.Phrasebook.English.Say(d.Name).Replace(' ', '_');
     }
 
     /// <summary>Name mit Zustand, etwa „Feuersteinbeil (41/60)“ oder „Beeren (+80 Sättigung, Obst, noch 2 Tage frisch)“.</summary>
@@ -859,20 +890,22 @@ public static class ItemRegistry
         if (s.Id == ItemIds.GelPad && s.Data > 0) return $"{def.Name} (zu {System.Math.Min(99, s.Data * 100 / (int)(Outfit.GelHours * 60))} % durchgekühlt)";
         if (def.Armor is { Protection: 0, Warmth: > 0 } c) return $"{def.Name} ({WearRules.Text(c.Durability, s.Data)}, wärmt um {c.Warmth:0.#} °C)";
         if (def.Armor is { } a) return $"{def.Name} ({WearRules.Text(a.Durability, s.Data)}, Schutz {a.Protection * 100:0} %)";
-        if (def.Shield is { } sh) return $"{def.Name} ({WearRules.Text(sh.Durability, s.Data)}, blockt {sh.Block * 100:0} %)";
+        if (def.Shield is { } sh) return $"{def.Name} ({WearRules.Text(sh.Durability, s.Data)}, fängt {sh.Flat:0.#} Schaden ab)";
         if (Cooking.IsMeal(s.Id)) return Cooking.DescribeMeal(s, fresh);
         if (Sandwiches.IsBreadFood(s.Id)) return Sandwiches.Describe(s, fresh);
         if (Pies.IsBake(s.Id)) return Pies.Describe(s, fresh);
         if (IceCream.Is(s.Id)) return IceCream.Describe(s, fresh);
         if (Melting.Is(s.Id)) return Melting.Describe(s);
+        if (SpawnItems.Describe(s, fresh) is { } spawn) return spawn;
         if (s.Id == ItemIds.IceBucket) return World.IceVessels.Describe(s);
         if (Wrapping.Is(s.Id)) return Wrapping.Describe(s, nowMinutes);
+        if (BerryItems.Describe(s, fresh) is { } cutting) return cutting;
         if (HiveItems.Describe(s) is { } hive) return hive;
         if (Honey.Describe(s) is { } honey) return honey;
         if (World.Fishes.OfItem(s.Id) is not null) return FishItems.Describe(s, fresh);
         if (s.Id == ItemIds.CheeseYoung) return $"{def.Name} (Reife {Dairy.Ripeness(s) * 100:0} %)";
         if (Drinks.ByCup(s.Id) is { Distilled: true }) return $"{def.Name} (+{def.Food!.Satiety:0} Sättigung)"; // Gebranntes nährt nicht
-        if (s.Id == StuffItems.FlyAgaric) return $"{def.Name} (giftig{(fresh.Length > 0 ? ", " + fresh : "")})";
+        if (World.Mushrooms.Of(s.Id) is { } shroom && MushroomItems.Warning(shroom) is { Length: > 0 } warning) return $"{def.Name} ({warning}{(fresh.Length > 0 ? ", " + fresh : "")})";
         if (def.Food is { Satiety: 0 }) return $"{def.Name} (erst garen{(fresh.Length > 0 ? ", " + fresh : "")})";
         if (def.Food is { } f) return $"{def.Name} (+{f.Satiety:0} Sättigung, {FoodGroupNames[(int)f.Group]}{(fresh.Length > 0 ? ", " + fresh : "")})";
         string effect = Nutrients.EffectText(s.Id);

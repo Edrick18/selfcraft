@@ -1,0 +1,41 @@
+Im Hauptmenü und im Pausenmenü (Esc) gibt es den Knopf „Einstellungen“. Alles gilt sofort und bleibt für alle deine Welten gespeichert.
+	The main menu and the pause menu (Esc) have a “Settings” button. Everything takes effect at once and is saved for all your worlds.
+Grafik: wie weit und wie fein das Spiel zeichnet.
+	Graphics: how far and how finely the game draws.
+Anzeige: Fenster, Bildrate, Sichtfeld, Größe der Oberfläche und Farben.
+	Display: window, frame rate, field of view, interface size and colors.
+Ton: vier Lautstärken.
+	Sound: four volume levels.
+Steuerung: Tempo der Maus, Klopfen, Tonformen und Schmieden von selbst.
+	Controls: mouse speed, automatic knapping, clay forming and smithing.
+Fährst du über eine Zeile, steht rechts, was sie bewirkt und wie viel Bildrate sie kostet. Oben rechts läuft die Bildrate mit. „Bild ansehen“ nimmt das Fenster kurz weg. Ein roter Strich vor der Zeile heißt: nicht wie vorgegeben. Der runde Pfeil daneben stellt sie zurück.
+	When you hover over a row, the right side shows what it does and how much frame rate it costs. The frame rate is shown live at the top right. “See the view” briefly hides the window. A red bar in front of a row means that it is not at its default. The round arrow next to it resets it.
+Wenn es ruckelt
+	If the game stutters
+# {0} QualityPresets.Names.Length, {1} QualityPresets.Names[0], {2} QualityPresets.Names[^1], {3} QualityPresets.Names[QualityPresets.Default]
+Stelle zuerst die Qualitätsstufe niedriger. Es gibt {0}, von „{1}“ bis „{2}“; vorgegeben ist „{3}“.
+	First lower the quality level. There are {0}, from “{1}” to “{2}”. The default is “{3}”.
+# {0} Named(FrameCost.High)
+Am meisten kosten: {0}.
+	These cost the most: {0}.
+# {0} Named(FrameCost.Medium)
+Danach kommen: {0}.
+	Next come: {0}.
+Reißt das Bild beim Umsehen, schalte VSync an. Fühlt sich die Maus träge an, schalte VSync aus und begrenze die Bildrate.
+	If the picture tears when you look around, turn VSync on. If the mouse feels sluggish, turn VSync off and limit the frame rate.
+# {0} GameOptions.ViewDistance.Steps[0].Text, {1} GameOptions.ViewDistance.Steps[^1].Text
+Du siehst zwischen {0} und {1} weit. In deiner eigenen Welt gilt, was du wählst. Auf einem fremden Server hat jeder seine eigene Sichtweite, aber höchstens die des Servers.
+	The view distance ranges from {0} to {1}. In your own world, your choice applies. On someone else's server, every player has their own view distance, but never more than that of the server.
+# {0} GameOptions.FarLand.Steps[^1].Text
+Hinter der Sichtweite geht das Land weiter, bis zu {0} weit und je ferner, desto gröber. So siehst du von einem Berg Küsten, Wälder und Gebirge, zu denen du noch wandern musst, und auch große Bauten. Tiere, Türen und Licht gibt es dort draußen nicht zu sehen. Nach dem Betreten einer Welt füllt sich die Ferne in den ersten Sekunden.
+	Beyond the view distance the land goes on, up to {0} away, and the farther it is, the coarser it gets. From a mountain you can see coasts, forests and mountain ranges you have yet to walk to, and large buildings too. You will not see animals, doors or light out there. After you enter a world, the distance fills in during the first few seconds.
+# {0} GameOptions.FarLand.Steps[GameOptions.FarLand.Nearest(GameOp…, {1} GameOptions.FarLand.Steps[^1].Text
+Vorgegeben sind {0}. Mehr Fernsicht kostet weniger Bildrate als mehr Sichtweite, {1} kosten trotzdem viel, am meisten an Küsten und auf Bergen.
+	The default is {0}. A farther distant view costs less frame rate than a longer view distance, but {1} still cost a lot, most of all on coasts and mountains.
+# {0} GameOptions.FarDetail.Name, {1} GameOptions.FarDetail.Steps[0].Text, {2} GameOptions.FarDetail.Steps[^1].Text
+„{0}“ bestimmt, wie weit draußen du noch einzelne Bäume und Stufen erkennst, von „{1}“ bis „{2}“.
+	“{0}” sets how far out you can still make out single trees and steps, from “{1}” to “{2}”.
+Regen und Schneetreiben ziehen die Sicht zu, bei klarem Wetter reicht sie am weitesten.
+	Rain and driving snow close in the view. In clear weather it reaches the farthest.
+Auf „aus“ endet die Welt an der Sichtweite im Dunst.
+	When it is set to “off”, the world ends in haze at the view distance.

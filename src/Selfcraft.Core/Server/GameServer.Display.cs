@@ -27,17 +27,19 @@ public sealed partial class GameServer
                 var ground = c.Slots.Take(ContainerRules.GroundSlots).ToArray();
                 if (c.Work is { } work && work.Fits(ground)) return [.. ground, work.Pack()]; // dahinter, wie weit das Stück ist, an dem jemand arbeitet
                 return ground.Any(s => !s.IsEmpty) ? ground : [];
-            case ContainerKind.Forge: // das Stück auf den Kohlen: an seiner Farbe sieht man, wie heiß es ist
-                var heating = c.Slots[ContainerRules.ForgeHeatSlot];
-                return heating.IsEmpty ? [] : [heating.WithCount(1)];
+            case ContainerKind.CastingMold: // die Form selbst, dahinter, was darin steht (GameServer.Casting.cs)
+                return c.Slots[0].IsEmpty ? [] : CastShown(c) is { } cast ? [c.Slots[0].WithCount(1), cast] : [c.Slots[0].WithCount(1)];
+            case ContainerKind.Forge: // zu sehen ist das Stück auf den Kohlen: an seiner Farbe sieht man, wie heiß es ist
+                return ForgeDisplay(c);
             case ContainerKind.Campfire:
                 var input = c.Slots[ContainerRules.InputSlot];
                 if (!input.IsEmpty) return [OnTheFire(c, ContainerRules.InputSlot, ContainerRules.OutputSlot, Casting.ContentFirst, Cooking.MaxServings)];
                 var output = c.Slots[ContainerRules.OutputSlot];
                 return Cooking.IsFireVessel(output.Id) ? [output.WithCount(1)] : [];
             case ContainerKind.Oven:
-                var bread = c.Slots.Skip(Baking.FirstSlot).Take(Baking.Slots).ToArray();
-                return bread.Any(s => !s.IsEmpty) ? bread : [];
+                return OvenDisplay(c); // GameServer.Hearths.cs
+            case ContainerKind.Bloomery:
+                return BloomeryDisplay(c);
             case ContainerKind.Stove:
             {
                 // Aufbau siehe Stoves: je Kochstelle das Stück oder Gefäß
@@ -70,6 +72,8 @@ public sealed partial class GameServer
                 return VesselDisplay(c, IceVessels.Of(c.Kind)!); // GameServer.IceVessels.cs
             case ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase: // Ablagen: je Platz ein Feld
                 return c.IsEmpty ? [] : c.Slots.ToArray();
+            case ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog: // Pilzzucht (GameServer.ShroomFarm.cs)
+                return ShroomDisplay(c);
             case ContainerKind.SmokeRack:
                 return RackDisplay(c);
             case ContainerKind.DryRack:
@@ -80,6 +84,11 @@ public sealed partial class GameServer
                 var grain = c.Slots[ContainerRules.MachineInSlot];
                 var meal = c.Slots[ContainerRules.MachineOutSlot];
                 return grain.IsEmpty && meal.IsEmpty ? [] : [grain, meal];
+            case ContainerKind.Henbox or ContainerKind.Trough: // Eier und Futter (Models.HandFed.cs)
+                return c.IsEmpty ? [] : c.Slots.ToArray();
+            case ContainerKind.TripHammer: // nur für das Infofeld: was der Amboss davor aus gebrachten Barren macht
+                return ContainerAt(PowerNet.HammerAnvil(c.Pos, _world.GetBlock(c.Pos))) is { Kind: ContainerKind.Anvil } anvil && RememberedRecipe(anvil) is { } wish
+                    ? [wish.Output.WithCount(1)] : [];
             case ContainerKind.RollingMill: // auch leer: beim Anschauen steht das Programm
                 return MillDisplay(c);
             default:
@@ -92,7 +101,8 @@ public sealed partial class GameServer
         if (a.Length != b.Length) return false;
         for (int i = 0; i < a.Length; i++)
             if (a[i].IsEmpty != b[i].IsEmpty || !a[i].IsEmpty && (a[i].Id != b[i].Id || a[i].Count != b[i].Count
-                    || a[i].Extra != b[i].Extra && !Hardening.HoldsHeat(a[i].Id) // beim Geräucherten: wie dunkel es ist
+                    || a[i].Extra != b[i].Extra && !Hardening.HoldsHeat(a[i].Id) && !GrowBags.IsLive(a[i].Id) // beim Geräucherten: wie dunkel es ist
+                    || SpawnItems.Look(a[i]) != SpawnItems.Look(b[i]) // Pilzbrut: wie weit sie ist
                     || Hardening.Look(a[i]) != Hardening.Look(b[i]) // Metall: erst, wenn es sichtbar heller oder dunkler glüht
                     || Pies.IsBake(a[i].Id) && Pies.Content(a[i]) != Pies.Content(b[i]) // andere Füllung, anderes Bild
                     || a[i].Id == ItemIds.StorageCell && Cells.LevelOf(a[i]) != Cells.LevelOf(b[i]) // andere Lämpchen
@@ -108,6 +118,7 @@ public sealed partial class GameServer
             if (!_world.HasChunk(pos.Chunk)) continue;
             if (c.Kind == ContainerKind.FirewoodPile) SyncPile(c);
             else if (c.Kind == ContainerKind.CharcoalPile) ConvertOldCharcoal(c);
+            else if (c.Kind == ContainerKind.GroundStorage && !_shown.ContainsKey(pos) && !c.IsEmpty) SyncGoods(c); // eben geladen: Haufen aus älteren Welten bekommen ihre heutige Höhe
             // Block ersetzt, Behälter noch nicht aufgeräumt: nichts mehr zeigen
             var items = ContainerRules.KindOf(_world.GetBlock(pos)) == c.Kind ? c.Kind == ContainerKind.Crafter ? CrafterDisplay(c)
                 : c.Kind == ContainerKind.Cupboard ? CupboardDisplay(c) : c.Kind == ContainerKind.Freezer ? FreezerDisplay(c) : Icebox.Is(c.Kind) ? IceboxDisplay(c) : MachineTools.ToolOf(c.Kind) is { } tool ? ToolDisplay(c, tool)

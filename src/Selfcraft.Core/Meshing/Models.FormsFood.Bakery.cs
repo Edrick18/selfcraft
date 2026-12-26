@@ -75,65 +75,27 @@ public static partial class Models
 
     // ---------------- Pasteten und Kuchen ----------------
 
-    /// <summary>Eine ganze Pastete: runder Teigdeckel auf gerieften Rändern, oben ein Dampfloch; roh blass und grau, gebacken goldbraun.</summary>
-    private static List<ModelBox> FoodPie(bool baked)
-    {
-        var l = new List<ModelBox>();
-        int side = baked ? FoodParts.PieSide : FoodParts.PieRaw, top = baked ? FoodParts.PieBaked : FoodParts.PieRaw;
-        float h = baked ? 2.8f : 2.4f;
-        FdDisc(l, 5.6f, 0, h, side, -1, top);
-        l.Add(FdB(4.2f, h, 5.0f, 11.8f, h + 0.8f, 11.0f, side, top: top));
-        l.Add(FdB(5.6f, h + 0.8f, 6.4f, 10.4f, h + 1.2f, 9.6f, side, top: top));
-        if (baked) l.Add(FdB(7.2f, h + 1.2f, 7.2f, 8.8f, h + 1.9f, 8.8f, FoodParts.PieSide, top: FoodParts.PieBaked)); // das Dampfloch mit einem Röllchen Teig
-        return l;
-    }
+    /// <summary>Womit Pastete und Kuchen in der Hand gefüllt sind: Das Bild kennt nur die Gegenstandsnummer, darum immer Beeren.</summary>
+    private static readonly int PieInHand = Pies.PieExtra([ItemIds.Berries, ItemIds.Berries, ItemIds.Berries, ItemIds.Berries], true), CakeInHand = Pies.CakeExtra(ItemIds.Berries, ItemIds.Berries);
 
     /// <summary>
-    /// Ein Kuchen: zwei Böden mit roter Konfitüre dazwischen, obenauf Zuckerguss mit Beeren; roh nur ein flacher Fladen heller Teig.
+    /// Pastete und Rührkuchen in Hand und Fach: derselbe Körper wie auf dem Brett (Models.Pies.cs), nur größer. Ein Stück ist ein Viertel davon, die Schnittflächen
+    /// zum Betrachter.
     /// </summary>
-    private static List<ModelBox> FoodCake(bool baked)
+    private static List<ModelBox> FoodBake(ushort id)
     {
+        var board = new List<ModelBox>();
+        if (id == ItemIds.RawCake) BatterOnBoard(board, new ItemStack(id, 1, 0, CakeInHand));
+        else if (id == ItemIds.RawPie)
+        {
+            var items = new ItemStack[Sandwiches.Slots];
+            items[Pies.BaseSlot] = new ItemStack(ItemIds.Dough, Pies.BaseDough + 1); // mit Deckel
+            for (int i = 0; i < Pies.Layers; i++) items[Pies.FirstLayer + i] = new ItemStack(ItemIds.Berries, Pies.PerLayer);
+            RawPieOnBoard(board, items);
+        }
+        else CutOnBoard(board, new ItemStack(id, Pies.IsSlice(id) ? 1 : Pies.Pieces, 0, Pies.IsCake(id) ? CakeInHand : PieInHand));
         var l = new List<ModelBox>();
-        if (!baked)
-        {
-            FdDisc(l, 4.8f, 0, 3.2f, FoodParts.CakeRaw, -1, FoodParts.CakeRaw);
-            l.Add(FdB(5.2f, 3.2f, 5.4f, 10.8f, 3.8f, 10.6f, FoodParts.CakeRaw, top: FoodParts.CakeRaw));
-            return l;
-        }
-        FdDisc(l, 5.0f, 0, 2.4f, FoodParts.CakeSide, -1, FoodParts.CakeTop);
-        FdDisc(l, 4.9f, 2.4f, 3.2f, FoodParts.CakeJam, -1, FoodParts.CakeJam);
-        FdDisc(l, 5.0f, 3.2f, 5.4f, FoodParts.CakeSide, -1, FoodParts.CakeTop);
-        l.Add(FdB(4.6f, 5.4f, 4.9f, 11.4f, 5.9f, 11.1f, FoodParts.Flour, top: FoodParts.Flour)); // Zuckerguss
-        foreach (var (x, z, a) in new[] { (6.2f, 6.4f, 15f), (9.6f, 7.0f, 40f), (7.4f, 9.6f, 25f), (10.2f, 9.8f, 8f) })
-            l.Add(FdBerry(x, 5.9f, z, 1.8f, a, FoodParts.Berry));
-        return l;
-    }
-
-    /// <summary>
-    /// Ein Stück Pastete oder Kuchen: ein Keil, dessen Spitze nach vorn zeigt, aus Streifen, die nach vorn schmaler werden; hinten die Kruste, an den Schnittflächen die Füllung.
-    /// </summary>
-    private static List<ModelBox> FoodWedge(bool cake)
-    {
-        var l = new List<ModelBox>();
-        int cut = cake ? FoodParts.CakeCut : FoodParts.PieCut, side = cake ? FoodParts.CakeSide : FoodParts.PieSide, top = cake ? FoodParts.CakeTop : FoodParts.PieBaked;
-        float h = cake ? 4.8f : 3.4f;
-        float[] half = [3.6f, 3.0f, 2.4f, 1.8f, 1.2f, 0.6f];
-        for (int i = 0; i < half.Length; i++)
-        {
-            float z = 4.2f + i * 1.4f;
-            l.Add(FdB(8 - half[i], 0, z, 8 + half[i], h, z + 1.4f, cut, top: top));
-        }
-        l.Add(FdB(4.4f, 0, 3.4f, 11.6f, h, 4.2f, side, top: top)); // die Kruste hinten
-        if (cake)
-        {
-            l.Add(FdB(5.2f, h, 4.2f, 10.8f, h + 0.5f, 7.2f, FoodParts.Flour)); // Zuckerguss
-            l.Add(FdBerry(8.0f, h + 0.5f, 5.6f, 1.8f, 20, FoodParts.Berry));
-        }
-        else
-        {
-            l.Add(FdB(5.2f, h, 4.2f, 10.8f, h + 0.7f, 7.4f, side, top: top)); // der gewölbte Deckel
-            l.Add(FdB(6.8f, h + 0.7f, 4.8f, 9.2f, h + 1.2f, 6.6f, side, top: top));
-        }
+        Place(l, board, 0, 0, 0, Pies.IsSlice(id) ? 1.8f : 1.25f);
         return l;
     }
 

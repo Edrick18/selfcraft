@@ -143,12 +143,9 @@ public partial class Probe
         s.Player.Body.Pitch = -0.2;
         await Seconds(2);
         Shot("107_ofen_roh");
-        await RightClickOnce(sneak: false);
-        await Until(() => s.Client.Container?.Kind == ContainerKind.Oven, 3, "Ofenfenster");
         await Seconds(8);
-        Note($"Ofen beim Backen: {s.Client.Container?.Info}");
-        Shot("108_ofen_fenster");
-        s.SetInventoryOpen(false);
+        Note("Ofen beim Backen: " + s.Hud.LookAtText.Replace("\n", " / "));
+        Shot("108_ofen_backt");
         await Until(() => Inside()[Baking.FirstSlot].Id == ItemIds.Pie && Inside()[Baking.FirstSlot + 1].Id == ItemIds.Cake, 60, "beides gebacken");
         await Seconds(1);
         Shot("109_ofen_gebacken");

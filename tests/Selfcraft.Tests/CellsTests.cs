@@ -79,7 +79,7 @@ public static class CellsTests
         public void Give(int slot, ItemStack stack)
         {
             Server.SetSlotForTest("Anna", slot, stack);
-            Wait(() => Anna.Inventory[slot] == stack, "im Gepäck");
+            Wait(() => Assert.Placed(Anna.Inventory[slot], stack), "im Gepäck");
         }
 
         public void OpenBoard(BlockPos board)
@@ -628,8 +628,8 @@ public static class CellsTests
                 g.Wait(() => g.Server.OrdersForTest() is [{ Item: Door, Wanted: 4, Done: 0, Keep: false }, { Item: ItemIds.WaxSheet, Wanted: 10, Keep: true }]
                     or [{ Item: ItemIds.WaxSheet, Wanted: 10, Keep: true }, { Item: Door, Wanted: 4, Done: 0, Keep: false }], "beides ist wieder da");
                 g.Put(chest, System.Array.FindIndex(g.Slots(chest), s => s.Id == ItemIds.WaxSheet), ItemStack.Empty);
-                g.Put(chest, 20, S(Birch, 40));
-                g.Put(chest, 21, Saw);
+                g.Put(chest, 14, S(Birch, 40));
+                g.Put(chest, 15, Saw);
                 g.Wait(() => g.In(chest, ItemIds.WaxSheet) == 10 && g.In(chest, Door) == 4, "und es geht weiter");
                 g.Stand(g.P(1, 1, -3));
                 g.OpenBoard(g.P(1, 1));
@@ -833,10 +833,10 @@ public static class CellsTests
             && d.Id is not (ItemIds.Beeswax or ItemIds.WaxSheet or BlockIds.Chest)).Take(500).ToArray();
         Assert.Equal(500, kinds.Length, "genug Sorten");
         foreach (var d in kinds) Assert.Equal(0, g.Server.StoreForTest(y.Board, S(d.Id, 20)), d.Name);
-        g.Put(y.Chest, 26, S(ItemIds.Beeswax, 60));
-        g.Put(y.Chest, 25, S(Birch, 60));
-        g.Put(y.Chest, 24, Saw);
-        g.Put(y.Chest, 23, Saw);
+        g.Put(y.Chest, 15, S(ItemIds.Beeswax, 60));
+        g.Put(y.Chest, 14, S(Birch, 60));
+        g.Put(y.Chest, 13, Saw);
+        g.Put(y.Chest, 12, Saw);
         g.OpenBoard(y.Board);
         g.Server.StateForTest("Anna"); // setzt den längsten Takt zurück
         g.Server.LongestCellsTickForTest();

@@ -1,0 +1,22 @@
+# {0} name
+Mit dem {0} in der Hand rechts auf ein fertiges Boot klicken, von außen oder von deinem Platz aus. Es sitzt dann am Steuer. Jedes Boot trägt eines.
+	Right-click a finished boat with the {0} in hand, from outside or from your seat. It then sits at the helm. Each boat carries one.
+# {0} string.Join(", ", Boats.All.Where(Sounder.Fits).Select(b => …
+Es passt an {0}.
+	It fits these boats: {0}.
+# {0} Sounder.Range
+Solange jemand an Bord ist, läuft das Bild von rechts nach links: rechts ist jetzt, links ist eben. Es reicht {0} Blöcke tief.
+	As long as someone is on board, the picture runs from right to left: the right is now, the left is a moment ago. It reaches {0} blocks deep.
+# {0} SounderScreen.LineEvery
+Von Linie zu Linie sind es {0} Blöcke, jede fünfte ist heller. In tiefem Wasser rücken sie enger zusammen.
+	The lines are {0} blocks apart, and every fifth one is brighter. In deep water they move closer together.
+Unten steht der Grund: ein breites, helles Band ist Fels, ein dünner Strich Schlamm oder Erde. Grüne Fäden darüber sind Pflanzen.
+	The bottom is at the lower edge: a wide, bright band is rock, a thin line is mud or soil. Green threads above it are plants.
+Eine Sichel ist ein Fisch, über den das Boot hinwegfährt. Je größer er ist, desto dicker wird sie. Welche Art es ist, siehst du nicht.
+	A crescent is a fish the boat is passing over. The larger the fish, the thicker the crescent. You cannot see which species it is.
+Eine Wolke ist ein Schwarm kleiner Fische.
+	A cloud is a school of small fish.
+Ein fahrendes Boot verscheucht die Fische, die dicht unter ihm stehen. Lass dich treiben, dann kommen sie zurück ins Bild.
+	A moving boat drives away the fish right below it. Let yourself drift, and they come back into the picture.
+Es zeigt nur, was unter dem Boot ist, nicht, was davor liegt.
+	It only shows what is under the boat, not what lies ahead.

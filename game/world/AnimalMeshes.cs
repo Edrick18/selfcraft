@@ -8,7 +8,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Game.World;
 
 /// <summary>
-/// Netze der Tiere und Monster (<see cref="AnimalFigures"/>), je Art und Variante einmal gebaut und geteilt. Ihre Bilder liegen zusammen in
+/// Netze der Tiere und Monster (<see cref="AnimalFigures"/>), je Art, Variante und Rasse einmal gebaut und geteilt. Ihre Bilder liegen zusammen in
 /// einem Sammelbild, damit alle ein Material haben.
 /// </summary>
 internal static class AnimalMeshes
@@ -16,8 +16,8 @@ internal static class AnimalMeshes
     /// <summary>Netz, Gelenke und die Bindung dazwischen, schon in der Größe des Spiels.</summary>
     public sealed record Entry(Figure Figure, ArrayMesh Mesh, Skin Skin, float HalfWidth);
 
-    private const int Width = 512, Height = 3072; // in jeder Reihenfolge Platz für alle Arten und Varianten, dazu die Fische
-    private static readonly Dictionary<(EntityKind, byte), Entry?> Cache = new();
+    private const int Width = 512, Height = 4096; // in jeder Reihenfolge Platz für alle Arten und Varianten, dazu die Fische
+    private static readonly Dictionary<(EntityKind, byte, byte), Entry?> Cache = new();
     private static Image? _sheet;
     private static ImageTexture? _texture;
     private static int _x, _y, _row;
@@ -26,21 +26,22 @@ internal static class AnimalMeshes
     private static readonly object Gate = new();
     private static bool _stale, _preparing;
 
-    public static Entry? Get(EntityKind kind, byte variant)
+    public static Entry? Get(EntityKind kind, byte variant, byte breed = 0)
     {
         lock (Gate)
         {
-            var entry = Made(kind, variant, BlockMaterials.Animals);
+            var entry = Made(kind, variant, breed, BlockMaterials.Animals);
             ShowSheet();
             return entry;
         }
     }
 
-    private static Entry? Made(EntityKind kind, byte variant, Material material)
+    private static Entry? Made(EntityKind kind, byte variant, byte breed, Material material)
     {
-        if (Cache.TryGetValue((kind, variant), out var entry)) return entry;
-        entry = AnimalFigures.Of(kind, variant) is { } figure ? Build(figure, material) : null;
-        Cache[(kind, variant)] = entry;
+        if (Cache.TryGetValue((kind, variant, breed), out var entry)) return entry;
+        // Männliche und weibliche Jungbären teilen eine Figur
+        if (AnimalFigures.Of(kind, variant, breed) is { } figure) entry = Cache.Values.FirstOrDefault(e => ReferenceEquals(e?.Figure, figure)) ?? Build(figure, material);
+        Cache[(kind, variant, breed)] = entry;
         return entry;
     }
 
@@ -75,11 +76,12 @@ internal static class AnimalMeshes
             try
             {
                 foreach (var kind in System.Enum.GetValues<EntityKind>())
-                    for (byte variant = 0; variant < AnimalFigures.Variants(kind); variant++)
-                    {
-                        AnimalFigures.Of(kind, variant); // das Langsame, ohne jemanden aufzuhalten
-                        lock (Gate) Made(kind, variant, material);
-                    }
+                    for (byte breed = 0; breed < Breeds.Count(kind); breed++)
+                        for (byte variant = 0; variant < AnimalFigures.Variants(kind); variant++)
+                        {
+                            AnimalFigures.Of(kind, variant, breed); // das Langsame, ohne jemanden aufzuhalten
+                            lock (Gate) Made(kind, variant, breed, material);
+                        }
                 foreach (var kind in System.Enum.GetValues<FishKind>())
                 {
                     FishFigures.Of(kind);

@@ -57,9 +57,8 @@ public static class ArmorStandTests
         {
             var full = ArmorParts.Legacy(Metal.Iron, zone, 0);
             float share = Metals.PieceShare(zone);
-            Near(share * (Metals.SetProtection(Metal.Iron) + ArmorParts.Protection(ArmorForm.Padding, ArmorStuff.Linen)),
-                ArmorParts.PieceProtection(full, zone), $"voller Satz {zone}");
-            Near(share * (ArmorParts.LoadOf(ArmorForm.Chain) + ArmorParts.LoadOf(ArmorForm.Plate)), ArmorParts.PieceLoad(full, zone), "Last");
+            Near(share * Metals.SetProtection(Metal.Iron), ArmorParts.PieceProtection(full, zone), $"voller Satz {zone}");
+            Near(ArmorParts.LoadOf(ArmorForm.Plate) / 3, ArmorParts.PieceLoad(full, zone), "Last: jede Zone ein Drittel, die Kette unter der Platte ist schon dabei");
 
             var broken = full.Select(p => p with { Data = ArmorParts.Info(p.Id)!.Durability }).ToArray();
             Near(0, ArmorParts.PieceProtection(broken, zone), "kaputt schützt nicht");
@@ -831,7 +830,7 @@ public static class ArmorStandTests
         public void Set(int slot, ItemStack stack)
         {
             _server.SetSlotForTest(_name, slot, stack);
-            Until(() => Client.Inventory[slot] == stack, "Feld gesetzt");
+            Until(() => Assert.Placed(Client.Inventory[slot], stack), "Feld gesetzt");
         }
 
         public void Hold(ItemStack stack)

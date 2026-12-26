@@ -16,12 +16,13 @@ public partial class PlayerController
     private double _drawTime;
     private bool _drawBlocked; // erst nach dem Loslassen wieder (ohne Pfeile, nach dem Laden, nach dem Schuss)
     private bool _repeating;   // die Repetierarmbrust schießt weiter, solange die Taste gehalten wird
-    private double _repeatWait;
+    private double _shotWait;  // Pause nach dem Schuss, etwas länger als beim Server, damit keiner verfällt
     private double _drawBlend; // weicher Übergang in die Wurfhaltung und zurück
 
     private static double FullDraw(ushort id) => Hunting.LauncherOf(id)?.Draw ?? Hunting.Of(id)?.FullDraw ?? 1;
 
-    private static double MinDraw(ushort id) => Hunting.LauncherOf(id)?.MinDraw ?? Hunting.Of(id)?.MinDraw ?? 0;
+    /// <summary>Flöge jetzt etwas los? Fragt dieselbe Regel wie der Server.</summary>
+    private bool ShotReady => Hunting.Ready(_client.Inventory.SelectedStack, _drawTime, Math.Max(_attackTimer, _shotWait));
 
     /// <summary>Wie weit gerade gespannt oder geladen ist (0..1), für die Anzeige.</summary>
     public double DrawProgress => _drawing == 0 ? GunLoadProgress() : Hunting.Charge(_drawTime, FullDraw(_drawing));
@@ -37,7 +38,7 @@ public partial class PlayerController
         TargetCreature is { } cid && _client.Aboard?.Boat.Id != cid && _client.Entities.TryGetValue(cid, out var e)
             && (e.Kind is Selfcraft.Core.Entities.EntityKind.Cart or Selfcraft.Core.Entities.EntityKind.Boat || Selfcraft.Core.Entities.Creatures.IsWagon(e.Kind) || Selfcraft.Core.Entities.Remains.Is(e.Kind) || AimingAtSleeper(out _))
         || Target is { } hit && _client.World.GetBlock(hit.Block) is var id
-        && (id is BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe || BlockRegistry.Get(id).Interactable
+        && (BerryBushes.IsRipe(id) || id == BlockIds.GrapeVineRipe || BlockRegistry.Get(id).Interactable
             || Input.IsPhysicalKeyPressed(Key.Shift) && SneakUse(id, _client.Inventory.SelectedStack.Id, FaceOf(hit)));
 
     private ushort FirstAmmo(Hunting.Launcher launcher)
@@ -50,13 +51,14 @@ public partial class PlayerController
 
     private void HandleShoot(double delta)
     {
+        _shotWait -= delta;
+        StepAiming(delta); // PlayerController.Melee.cs
         if (HandleGun(delta)) { _drawing = 0; return; } // PlayerController.Guns.cs
         var stack = _client.Inventory.SelectedStack;
         ushort held = stack.Id;
         bool pressed = Input.IsMouseButtonPressed(MouseButton.Right);
         if (!pressed) { _drawBlocked = false; _repeating = false; }
         if (_drawing != 0 && held != _drawing) _drawing = 0; // Feld gewechselt: abgesetzt
-        _repeatWait -= delta;
         var launcher = Hunting.LauncherOf(held);
 
         if (_drawing != 0)
@@ -72,16 +74,17 @@ public partial class PlayerController
                 return;
             }
             if (pressed) { _drawTime += delta; return; }
-            if (_drawTime >= MinDraw(_drawing))
+            if (ShotReady)
             {
                 _client.Shoot(true, _body.Yaw, _body.Pitch);
+                RestAfterShot(launcher?.Cooldown ?? 0.5);
                 if (launcher is null) SwingHand(); else Recoil(held);
             }
             _drawing = 0;
             return;
         }
 
-        if (!pressed || !Hunting.IsRanged(held)) return;
+        if (!pressed || !Hunting.IsRanged(held) || _swing.Blow is not null) return; // erst ausschwingen: So lange nimmt der Server keinen Schuss an
         if (launcher is { Powered: true } && ElectricItems.ChargeOf(stack) < launcher.ShotCharge)
         {
             if (_drawBlocked || AimingAtUsable()) return;
@@ -91,14 +94,13 @@ public partial class PlayerController
         }
         if (launcher is { Crossbow: true } && Hunting.Loaded(stack).Count > 0)
         {
-            bool again = _repeating && _repeatWait <= 0;
-            if (!again && (_drawBlocked || AimingAtUsable())) return;
+            if (!ShotReady || !_repeating && (_drawBlocked || AimingAtUsable())) return;
             _client.Shoot(false, _body.Yaw, _body.Pitch);
             _client.Shoot(true, _body.Yaw, _body.Pitch);
             Recoil(held);
+            RestAfterShot(launcher.Cooldown);
             _drawBlocked = true;
             _repeating = launcher.Auto;
-            _repeatWait = launcher.Cooldown + 0.05;
             return;
         }
         if (_drawBlocked || AimingAtUsable()) return;
@@ -108,11 +110,19 @@ public partial class PlayerController
         _drawTime = 0;
     }
 
+    private void RestAfterShot(double seconds)
+    {
+        _swing.Rest(seconds);
+        _shotWait = seconds + 0.05;
+    }
+
     private void StopDraw()
     {
         StopAngling();
         RestGun();
         _drawing = 0;
+        AimSpread = null;
+        AimReady = true;
         _drawBlocked = false;
         _repeating = false;
     }

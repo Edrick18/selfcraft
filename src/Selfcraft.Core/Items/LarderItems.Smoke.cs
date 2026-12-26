@@ -21,13 +21,13 @@ public static partial class LarderItems
 
     private static IEnumerable<ItemDef> SmokeDefs()
     {
-        static ItemDef Food(ushort id, string key, string name, float satiety, FoodGroup group = FoodGroup.Protein, int stack = 0) =>
-            new(id, key, name, Modern.IconTile(id), new FoodInfo(satiety, group), Stack: stack);
+        static ItemDef Food(ushort id, string key, string name, float satiety, FoodGroup group = FoodGroup.Protein) =>
+            new(id, key, name, Modern.IconTile(id), new FoodInfo(satiety, group));
         yield return Food(ItemIds.SmokedMeat, "smoked_meat", "Räucherfleisch", SmokedMeatSatiety);
         yield return Food(ItemIds.SmokedHam, "smoked_ham", "Räucherschinken", SmokedHamSatiety);
         yield return Food(ItemIds.SmokedPoultry, "smoked_poultry", "Räuchergeflügel", SmokedPoultrySatiety);
         yield return Food(ItemIds.SmokedFish, "smoked_fish", "Räucherfisch", FishItems.FriedSatiety);
-        yield return Food(ItemIds.SmokedCheese, "smoked_cheese", "Räucherkäse", Dairy.CheeseSatiety, FoodGroup.Dairy, stack: 16);
+        yield return Food(ItemIds.SmokedCheese, "smoked_cheese", "Räucherkäse", Dairy.CheeseSatiety, FoodGroup.Dairy);
     }
 
     private static IEnumerable<Recipe> SmokeRecipes()

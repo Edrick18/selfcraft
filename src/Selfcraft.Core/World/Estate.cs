@@ -322,7 +322,7 @@ public static class Estate
         foreach (ushort item in yields)
         {
             int room = 0;
-            for (int i = HarvestFrom; i < GantrySlots; i++) if (slots[i].Id == item && !slots[i].IsEmpty) room += ItemRegistry.MaxStack(item) - slots[i].Count;
+            for (int i = HarvestFrom; i < GantrySlots; i++) if (slots[i].Id == item && !slots[i].IsEmpty) room += System.Math.Max(0, ItemRegistry.MaxStack(item) - slots[i].Count);
             if (room < HarvestRoom) need++;
         }
         return need <= free;

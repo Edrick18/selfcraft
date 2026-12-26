@@ -15,7 +15,7 @@ public static partial class DraftItems
 
     // Keine Handarbeit damit: Die Schar nutzt sich hinter dem Tier ab (Draft.PlowUses), in der Hand gilt die Faust
     private static IEnumerable<ItemDef> PlowDefs() =>
-        [new(ItemIds.Plow, "hook_plow", "Hakenpflug", Modern.IconTile(ItemIds.Plow), Stack: 1, Tool: new ToolInfo(ToolKind.None, 1, Draft.PlowUses, ItemRegistry.FistDamage))];
+        [new(ItemIds.Plow, "hook_plow", "Hakenpflug", Modern.IconTile(ItemIds.Plow), Tool: new ToolInfo(ToolKind.None, 1, Draft.PlowUses, ItemRegistry.FistDamage))];
 
     private static IEnumerable<Recipe> PlowRecipes() =>
     [

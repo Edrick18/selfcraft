@@ -6,7 +6,7 @@ namespace Selfcraft.Core.Server;
 
 /// <summary>
 /// Dinge auf den Boden legen (<see cref="GroundPiles"/>): Umschalt und Rechtsklick legt etwas hin oder dazu, Rechtsklick nimmt es wieder auf, mit Strg
-/// jeweils viele auf einmal. Einzelnes kommt in das Viertel, auf das man zeigt; lange Werkzeuge lehnen an der Wand, auf die man zeigt. Ein voller Haufen
+/// jeweils mehr auf einmal. Einzelnes kommt in das Viertel, auf das man zeigt; lange Werkzeuge lehnen an der Wand, auf die man zeigt. Ein voller Haufen
 /// wächst nach oben weiter, und genommen wird dann von oben. Verliert Liegendes seinen Halt, rutscht es als Ganzes nach unten.
 /// </summary>
 public sealed partial class GameServer
@@ -108,12 +108,18 @@ public sealed partial class GameServer
             }
             return held.Id == ItemIds.DryGrass && KilnTrouble(c) is { } trouble && Reply(s, trouble);
         }
+        return (held.IsEmpty || !sneak && FieldToTake(s, TopOfTower(c)) is var field and >= 0 && held.SameKind(TopOfTower(c).Slots[field])) && TakeGoods(s, c, sneak);
+    }
+
+    /// <summary>Aufnehmen, worauf man zeigt, vom Turm das Oberste. Falsch, wenn das kein Ding dieses Wegs ist.</summary>
+    private bool TakeGoods(PlayerSession s, BlockContainer c, bool sneak)
+    {
         c = TopOfTower(c);
         int field = FieldToTake(s, c);
-        if (field < 0 || !GroundPiles.IsGoods(c.Slots[field].Id) || !held.IsEmpty && (sneak || !held.SameKind(c.Slots[field]))) return false;
+        if (field < 0 || !GroundPiles.IsGoods(c.Slots[field].Id)) return false;
         var lying = c.Slots[field];
         // Vom Haufen so viele, wie ein Klick nimmt, mit Umschalt einen Stapel; Einzelnes ganz
-        int most = !GroundPiles.IsHeap(c.Slots) ? lying.Count : sneak ? ItemRegistry.MaxStack(lying.Id) : GroundPiles.PerClick(lying.Id, s.UseMany);
+        int most = GroundPiles.HeapAt(c.Slots) is not { } heap ? lying.Count : sneak ? ItemRegistry.MaxStack(lying.Id) : s.UseMany ? heap.Many : heap.Click;
         var taken = lying.WithCount(System.Math.Min(lying.Count, most));
         c.Slots[field] = lying.WithCount(lying.Count - taken.Count);
         EmitPut(taken.Id, c.Pos.Center, taken: true);
@@ -123,11 +129,12 @@ public sealed partial class GameServer
             SyncGoods(c);
             DropUnsupportedAbove(c.Pos);
         }
-        GiveOrDrop(s, taken, c.Pos.Center);
+        if (Tongs.Burns(taken)) Grab(s, taken, c.Pos.Center); // mit der Zange in der Haupthand in die andere; ohne Zange verbrennt man sich (GameServer.Tongs.cs)
+        else GiveOrDrop(s, taken, c.Pos.Center);
         return true;
     }
 
-    /// <summary>Was mit leerer Hand als Nächstes aufgenommen wird: worauf man zeigt, sonst das zuletzt Hingelegte; −1, wenn nichts da ist.</summary>
+    /// <summary>Was als Nächstes aufgenommen wird: worauf man zeigt, sonst das zuletzt Hingelegte; −1, wenn nichts da ist.</summary>
     private int FieldToTake(PlayerSession s, BlockContainer c)
     {
         ushort block = _world.GetBlock(c.Pos);

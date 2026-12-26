@@ -68,8 +68,8 @@ public static class Icebox
     /// <summary>Höhe der geschlossenen Eistruhe in Pixeln.</summary>
     public const int ChestHeight = 13;
 
-    /// <summary>So viele Felder haben sie für Vorräte; das Eisfach ist das Feld dahinter.</summary>
-    public const int ChestSlots = 12, CabinetSlots = 20;
+    /// <summary>So viele Felder haben sie für Vorräte: die Eistruhe wie die Truhe, der Eisschrank über zwei Blöcke wie die Gefriertruhe. Das Eisfach ist das Feld dahinter.</summary>
+    public const int ChestSlots = ContainerRules.ChestSlots, CabinetSlots = 36;
 
     /// <summary>
     /// So kühl ist es darin, solange Eis im Fach liegt (ist es draußen kälter, gilt das), und um so viel langsamer als an der Luft derselben Temperatur

@@ -5,6 +5,7 @@ using Godot;
 using Selfcraft.Game;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.Painting;
 using Selfcraft.Core.World;
@@ -274,7 +275,7 @@ public partial class InventoryScreen : CanvasLayer
         _cursorIcon.AddChild(_cursorCount);
         _root.AddChild(_cursorIcon);
 
-        _tooltip = OutlinedLabel();
+        _tooltip = Speech.Own(OutlinedLabel());
         _tooltip.Visible = false;
         _tooltip.AddThemeStyleboxOverride("normal", UiTheme.Tooltip);
         _root.AddChild(_tooltip);
@@ -372,6 +373,10 @@ public partial class InventoryScreen : CanvasLayer
             _standBox.Visible = stand;
         }
         if (c is null) return;
+        // Truhe, Tasche, Schrank …: lauter volle Reihen statt einer angebrochenen
+        int columns = ContainerRules.IsStore(kind) ? WindowSpots.MainColumns(c.Slots.Length, PackColumns) : PackColumns;
+        _containerSlotsBox.CustomMinimumSize = new Vector2(columns * (SlotSize + 4), 0);
+        _containerSlotsBox.SizeFlagsHorizontal = columns == PackColumns ? Control.SizeFlags.Fill : Control.SizeFlags.ShrinkBegin;
         for (int i = 0; i < _containerSlots.Count; i++) Show(_containerSlots[i], i < c.Slots.Length ? c.Slots[i] : ItemStack.Empty);
         if (stand) RefreshStand(c);
         ShowProgramSlots(c);
@@ -389,12 +394,12 @@ public partial class InventoryScreen : CanvasLayer
                 _containerCells[i].Visible = inside || i < c.Slots.Length && !c.Slots[i].IsEmpty;
         }
         bool fire = kind == ContainerKind.Campfire, kiln = kind == ContainerKind.PitKiln;
-        bool furnace = kind is ContainerKind.Smelter or ContainerKind.Bloomery or ContainerKind.Forge or ContainerKind.BlastFurnace
+        bool furnace = kind is ContainerKind.Smelter or ContainerKind.Forge or ContainerKind.BlastFurnace
             or ContainerKind.SteamEngine or ContainerKind.SteamBoiler or ContainerKind.Cementation or ContainerKind.CokeOven or ContainerKind.Finery;
         bool machine = ContainerRules.IsMachine(kind);
         // Leistung von Erzeuger und Motor, Ladung von Akku und Werkzeug
         bool power = kind is ContainerKind.Generator or ContainerKind.Motor or ContainerKind.Battery or ContainerKind.Charger or ContainerKind.SolarPanel;
-        // Die schlichten Balken bleiben für das, was keine Bilderreihe hat (Brenngrube, Amboss, Hammerwerk, Strom)
+        // Die schlichten Balken bleiben für das, was keine Bilderreihe hat (Brenngrube, Amboss, Strom)
         _burnBar.GetParent<Control>().Visible = flow is null && (fire || furnace);
         _burnBar.Set(c.Lit ? c.Burn : 0, "", UiTheme.Rust);
         _burnLabel.Text = c.Lit ? "Feuer" : "Aus";
@@ -423,7 +428,7 @@ public partial class InventoryScreen : CanvasLayer
         var liquid = c.Slots[Barrels.LiquidSlot];
         string state = $"Im Fass: {liquid.Count} von {Barrels.CapacityOf(liquid.Id)} l {Honey.LiquidName(liquid)}."; // beim Wodka nur die Hälfte: daraus wird doppelt so viel Tinktur
         if (liquid.Id != ItemIds.MilkLiquid) return cure.Length > 0 ? state + " " + cure : state;
-        if (c.Progress < 1) return state + $" Quark in {(1 - c.Progress) * Dairy.CurdHours:0} Spielstunden.";
+        if (c.Progress < 1) return $"{state} {Dairy.CurdText(c.Progress)}";
         return state + (liquid.Count < Dairy.LitersPerQuark ? " Wartet: zu wenig Milch." : " Wartet: Ergebnisfeld voll.");
     }
 
@@ -551,7 +556,7 @@ public partial class InventoryScreen : CanvasLayer
         if (text.Length == 0 && !stack.IsEmpty) text = ArmorUi.Tooltip(stack, _client.Builds, _client.NowMinutes);
         if (!Covered && _client.Cursor.IsEmpty && text.Length > 0)
         {
-            _tooltip.Text = text;
+            _tooltip.Text = Lang.Say(text); // im Ganzen: Umbrochen wird erst die Übersetzung
             _tooltip.ResetSize();
             // Ist eine Zeile breiter als das Bild (lange Waffenzeilen), werden die langen Zeilen an Kommas umbrochen
             for (int chars = 64; _tooltip.Size.X > _root.Size.X - 24 && chars >= 24; chars -= 10)
@@ -898,10 +903,8 @@ public partial class InventoryScreen : CanvasLayer
         var processes = _viewUses ? ItemCatalog.ProcessesUsing(_viewItem) : ItemCatalog.ProcessesFor(_viewItem);
         foreach (var p in processes) { _viewBody.AddChild(_cards.Process(p, have)); shown++; }
 
-        string extra = _viewUses ? ItemCatalog.OtherUses(_viewItem) : ItemCatalog.Source(_viewItem);
-        // Betten je Epoche, Lampen und Kochherde: der Text erklärt das Ding, er nennt keinen Fundort
-        bool explains = Sleeping.Of(_viewItem) is { Epoch: > 0 } || Lamps.Of(_viewItem) is not null || Stoves.Of(_viewItem) is not null || Modern.Help(_viewItem).Length > 0 || Built.Help(_viewItem).Length > 0;
-        if (extra.Length > 0) _viewBody.AddChild(Note((_viewUses || explains ? "" : shown > 0 ? "Auch zu finden: " : "Fundort: ") + extra));
+        string extra = _viewUses ? ItemCatalog.OtherUses(_viewItem) : ItemCatalog.SourceNote(_viewItem);
+        if (extra.Length > 0) _viewBody.AddChild(Note(extra));
         else if (shown == 0) _viewBody.AddChild(Note(_viewUses ? "Wird bisher für nichts gebraucht." : "Kein Rezept."));
     }
 

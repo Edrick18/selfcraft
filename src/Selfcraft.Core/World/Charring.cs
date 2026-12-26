@@ -50,7 +50,7 @@ public static class Charring
     public static ushort Block(int layers) => layers <= 0 ? BlockIds.Air : (ushort)(BlockIds.CharcoalLayer + System.Math.Min(layers, Layers) - 1);
 
     /// <summary>Höhe der Lagen in Pixeln (2–16), an der man steht: Holzkohle und Feuerholzstapel; 0 für jeden anderen Block.</summary>
-    public static int HeightOf(ushort id) => 2 * (IsCoal(id) ? LayersOf(id) : Piles.Stage(id));
+    public static int HeightOf(ushort id) => IsCoal(id) ? 2 * LayersOf(id) : Piles.Height(Piles.Stage(id));
 
     // ---------------- Haken der Gruppe (Modern) ----------------
 

@@ -12,13 +12,13 @@ public enum ContainerKind : byte
     Vessel = 3,     // Vorratsgefäß, zwölf Felder
     Carcass = 4,    // Ausbeute eines ausgenommenen Kadavers (nur herausnehmen)
     Smelter = 5,    // Schmelzofen: Holzkohle, vier Felder Schmelzgut, Gussform, Ergebnis
-    Chest = 6,      // Truhe, 27 Felder
+    Chest = 6,      // Truhe, 16 Felder
     InputChest = 7, // Annahmetruhe: lagert alles Hineingelegte ins Lager
     OutputChest = 8,// Ausgabetruhe: hält einen Vorrat aus dem Lager
     Bloomery = 9,   // Rennofen: Holzkohle, Eisenerz, Luppe
     Forge = 10,     // Esse: Holzkohle, Erhitzen, Tiegel (Aufkohl-Felder seit Umbau Schritt 4 stillgelegt)
     Anvil = 11,     // Amboss: Werkstück, Ergebnis
-    Cart = 12,      // Karren, 18 Felder
+    Cart = 12,      // Karren, 16 Felder
 
     // Meilenstein 5
     PowerSource = 13,  // Wasserrad, Windrad: nur Anzeige
@@ -27,7 +27,7 @@ public enum ContainerKind : byte
     TripHammer = 16,   // Hammerwerk: Eingang, Ergebnis
     WireDrawer = 17,   // Drahtzieherei: Eingang, Ergebnis
     BlastFurnace = 18, // Hochofen (seit Hochofen-Weg B, Teil 2 der Herd im Bauwerk): Koks, Erz, Roheisen, Zuschlag, Schlacke
-    Hopper = 19,       // Trichter und Rutsche, fünf Felder
+    Hopper = 19,       // Trichter, vier Felder
     SteamEngine = 20,  // Dampfmaschine: Brennstoff
     Pump = 21,         // Pumpe: nur Anzeige
     Grabber = 22,      // Greifer: nur Einstellung (Filter)
@@ -85,7 +85,7 @@ public enum ContainerKind : byte
     Battery = 48,       // Akku: nur Anzeige, Ladung in Progress (das eine Feld ist versteckt und hält ihn im Spielstand)
     Motor = 49,         // Elektromotor: nur Anzeige
     ElectricFurnace = 50, // Elektroofen: Eingang, Ergebnis, zweite Zutat
-    Fridge = 51,        // Kühlschrank: 18 Felder
+    Fridge = 51,        // Kühlschrank: 16 Felder
     Charger = 52,       // Ladestation: zwei Elektrowerkzeuge
 
     ControlBox = 65,    // Steuerkasten: die Regel in Setting und Setting2 (ControlRule), was er zuletzt an Türen getan hat in Phase
@@ -118,12 +118,12 @@ public enum ContainerKind : byte
     SteamBoiler = 155,  // Dampfkessel: Brennstoff, dazu der Druck (Timer) (Dampf 155–159, Steam.cs)
     SteamHammer = 156,  // Dampfhammer: arbeitet auf dem Amboss unter ihm, sein Feld bleibt leer
     Radiator = 157,     // Heizkörper, ohne Fenster: merkt sich, um wie viel Grad er seinen Raum erwärmt hat (Timer)
-    MineCart = 160,     // Lore: 18 Felder, kein Block (Fahrzeuge der Lorenbahn 160–164)
+    MineCart = 160,     // Lore: Felder wie eine Truhe, kein Block (Fahrzeuge der Lorenbahn 160–164)
     MineLoco = 161,     // Grubenlok: Brennstoff, kein Block; Wasser und Dampf in den Zahlen des Fensters
     Freezer = 165,      // Gefriertruhe (165–169 Edelstahl, Stainless.cs): 36 Felder, darin Temperature = Kälte
     Tank = 166,         // Edelstahltank: ein Feld mit der Flüssigkeit, die Stückzahl sind Liter; ohne Fenster
-    IceChest = 170,     // Eistruhe (170–174 Kühlen ohne Strom, Icebox.cs): 12 Felder, dahinter das Eisfach
-    IceCabinet = 171,   // Eisschrank: 20 Felder, dahinter das Eisfach
+    IceChest = 170,     // Eistruhe (170–174 Kühlen ohne Strom, Icebox.cs): 16 Felder, dahinter das Eisfach
+    IceCabinet = 171,   // Eisschrank: 36 Felder, dahinter das Eisfach
     Bucket = 173,       // Eimer am Boden: Flüssigkeit, Eisklumpen, Schnee, ohne Fenster; MeltProgress wie beim Fass (172 war der Eisbottich, bleibt frei)
     WeaponBench = 175,  // Waffenbank (175–179 Fernwaffen, WeaponBench.cs): die Teile des Bauplans, je eines ein Feld; Setting = Plan, Setting2 = Schritt; ohne Fenster
     Lathe = 180,        // Drehbank (180–184 Werkzeugmaschinen, MachineTools.cs): Rohling, zwei Zutaten, Fertiges, Späne; Setting = Programm, Setting2 = Rest
@@ -141,6 +141,9 @@ public enum ContainerKind : byte
     ToolBelt = 193,     // nur Werkzeug
     HerbBag = 194,      // nur Saatgut und Kräuter
     ReedBasket = 195,   // Standkorb aus Schilf (ReedBaskets.cs): acht Felder
+    StrawBed = 196,     // Strohbeet (Pilzzucht 196–198, ShroomBeds.cs): Trockengras und Brut; ohne Fenster
+    ShroomBox = 197,    // Pilzkasten: Kompost, Tiermist, Brut, Erde; ohne Fenster
+    NotchedLog = 198,   // gekerbter Stamm: Brut und Siegel; ohne Fenster
 }
 
 /// <summary>Welche Blöcke Inhalt haben, wie viele Felder, und was in welches Feld darf.</summary>
@@ -160,7 +163,8 @@ public static class ContainerRules
     /// <summary>Felder des Ambosses.</summary>
     public const int AnvilInputSlot = 0, AnvilOutputSlot = 1;
 
-    public const int ChestSlots = 27, CartSlots = 18;
+    /// <summary>Truhe wie in Vintage Story; Karren und Lore tragen so viel wie eine Truhe.</summary>
+    public const int ChestSlots = 16, CartSlots = ChestSlots;
 
     /// <summary>Felder der Maschinen (Mühle, Sägewerk, Hammerwerk, Drahtzieherei).</summary>
     public const int MachineInSlot = 0, MachineOutSlot = 1;
@@ -183,7 +187,8 @@ public static class ContainerRules
         _ => IsMachine(kind) ? MachineIn : OneIn,
     };
 
-    public const int HopperSlots = 5;
+    /// <summary>Trichter, wie in Vintage Story.</summary>
+    public const int HopperSlots = 4;
 
     /// <summary>
     /// Brenngrube (Vintage-Treue 1): die vier Viertel des Abgestellten (0–3), dann Trockengras, Stöcke und Brennstoff. Abgestelltes hat
@@ -197,8 +202,8 @@ public static class ContainerRules
     /// <summary>Zementierkiste: Brennstoff 0, Holzkohle zum Einpacken 1, Eisen 2–5.</summary>
     public const int CementPackSlot = 1, CementIronFirst = 2, CementIronSlots = 4;
 
-    /// <summary>Kühlschrank: so viele Felder.</summary>
-    public const int FridgeSlots = 18;
+    /// <summary>Kühlschrank: so viele Felder wie die Truhe, die so groß ist wie er.</summary>
+    public const int FridgeSlots = ChestSlots;
 
     /// <summary>Koksofen: Steinkohle 0 (zugleich der Brennstoff), Koks 1.</summary>
     public const int CokeSlot = 1;
@@ -216,6 +221,9 @@ public static class ContainerRules
         BlockIds.CharcoalPile => ContainerKind.CharcoalPile,
         BlockIds.Vessel => ContainerKind.Vessel,
         BlockIds.ReedBasket => ContainerKind.ReedBasket,
+        BlockIds.ShroomBox => ContainerKind.ShroomBox,
+        _ when ShroomBeds.IsBed(blockId) => ContainerKind.StrawBed,
+        _ when ShroomLogs.Is(blockId) => ContainerKind.NotchedLog,
         BlockIds.Henbox => ContainerKind.Henbox,
         BlockIds.Trough => ContainerKind.Trough,
         BlockIds.Smelter or BlockIds.SmelterLit => ContainerKind.Smelter,
@@ -312,6 +320,9 @@ public static class ContainerRules
         ContainerKind.SmokePan => 1,
         ContainerKind.SaltPan => Larder.PanSlots,
         ContainerKind.FlowerPot => 1,
+        ContainerKind.StrawBed => ShroomBeds.BedSlots,
+        ContainerKind.ShroomBox => ShroomBeds.BoxSlots,
+        ContainerKind.NotchedLog => ShroomLogs.Slots,
         ContainerKind.Planter => 3,
         ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase => Shelves.PlacesOf(kind),
         ContainerKind.Cupboard => Shelves.CupboardSlots,
@@ -408,6 +419,9 @@ public static class ContainerRules
         ContainerKind.SaltPan => "Siedepfanne",
         ContainerKind.DryRack => "Trockengestell",
         ContainerKind.FlowerPot => "Blumentopf",
+        ContainerKind.StrawBed => "Strohbeet",
+        ContainerKind.ShroomBox => "Pilzkasten",
+        ContainerKind.NotchedLog => "Stamm mit Kerben",
         ContainerKind.Planter => "Pflanzkübel",
         ContainerKind.Shelf => "Regal",
         ContainerKind.ToolWall => "Werkzeugwand",
@@ -458,8 +472,17 @@ public static class ContainerRules
     /// Nebenfenster (GameServer.Windows.cs).
     /// </summary>
     public static bool IsPlain(ContainerKind kind) => kind is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Cupboard or ContainerKind.BedChest or ContainerKind.Desk
-        or ContainerKind.Henbox or ContainerKind.Trough or ContainerKind.Fridge or ContainerKind.Freezer or ContainerKind.Cart or ContainerKind.BoatHold or ContainerKind.MineCart
+        or ContainerKind.Fridge or ContainerKind.Freezer or ContainerKind.Cart or ContainerKind.BoatHold or ContainerKind.MineCart
         or ContainerKind.Carcass || Items.Bags.Is(kind);
+
+    /// <summary>
+    /// Ein Lager, das heute weniger Felder hat als in alten Spielständen: Was nicht mehr hineinpasst, wartet darin und rückt nach, sobald ein Feld frei wird
+    /// (<see cref="BlockContainer.TakeUpSpill"/>). Taschen werfen es stattdessen aus.
+    /// </summary>
+    public static bool KeepsSurplus(ContainerKind kind) => IsStore(kind) && !Items.Bags.Is(kind);
+
+    /// <summary>Nichts als gleiche Felder, in die alles darf, was die Art nimmt; auch Truhen und Trichter, die von selbst arbeiten.</summary>
+    public static bool IsStore(ContainerKind kind) => IsPlain(kind) || kind is ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Hopper;
 
     /// <summary>Hat der Block Feuer (Feuerbohrer zündet an)?</summary>
     public static bool HasFire(ContainerKind kind) =>
@@ -544,7 +567,7 @@ public static class ContainerRules
         ContainerKind.Campfire => slot switch
         {
             FuelSlot => FireRules.FuelSeconds(itemId) > 0,
-            InputSlot => FireRules.Cooked(itemId) != 0 || Cooking.IsFireVessel(itemId),
+            InputSlot => FireRules.Cooked(itemId) != 0 && !GrowBags.IsRaw(itemId) || Cooking.IsFireVessel(itemId),
             OutputSlot or OldCrucibleSlot => false,
             _ => Casting.FitsCrucible(itemId) || Cooking.IsIngredient(itemId),
         },
@@ -553,7 +576,8 @@ public static class ContainerRules
             or ContainerKind.BreadBoard or ContainerKind.FruitPress or ContainerKind.Still or ContainerKind.Skep
             or ContainerKind.SmokeRack or ContainerKind.SmokePan or ContainerKind.DryRack or ContainerKind.FlowerPot or ContainerKind.Planter
             or ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase or ContainerKind.Sign or ContainerKind.Tank
-            or ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.Extractor or ContainerKind.AutoHive or ContainerKind.Swarm => false,
+            or ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.Extractor or ContainerKind.AutoHive or ContainerKind.Swarm
+            or ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog => false,
         ContainerKind.Oven => slot == Baking.FuelSlot ? itemId == ItemIds.Firewood : Baking.Fits(itemId),
         ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Cart or ContainerKind.BedChest or ContainerKind.Desk
             or ContainerKind.Fridge or ContainerKind.BoatHold or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer => true,
@@ -666,7 +690,7 @@ public static class ContainerRules
         : kind == ContainerKind.Trough ? Entities.Chickens.TroughPortions
         : kind == ContainerKind.Henbox ? 1
         : kind == ContainerKind.Oven ? (slot == Baking.FuelSlot ? Baking.MaxWood : Baking.PerSpot(itemId))
-        : kind == ContainerKind.Barrel && slot == Barrels.InputSlot && Larder.CureOf(itemId) is { } cure ? Larder.CureLimit(cure)
+        : kind == ContainerKind.Barrel && slot == Barrels.InputSlot ? Larder.CureOf(itemId) is { } cure ? Larder.CureLimit(cure) : Barrels.InputRoom(itemId)
         : itemId == ItemIds.CookingPot && (kind == ContainerKind.Campfire && slot == InputSlot || kind == ContainerKind.Stove && Stoves.IsPotInput(slot)) ? 1
         : (kind == ContainerKind.Campfire && slot >= Casting.ContentFirst || kind == ContainerKind.Stove && Stoves.IsContent(slot)) && Cooking.IsIngredient(itemId)
             ? (Cooking.IsPotBucket(itemId) ? 1 : station?.Servings ?? Cooking.MaxServings) // Eimer stapeln sich nie
@@ -742,8 +766,26 @@ public sealed class BlockContainer
     /// <summary>Herd mit Automatik: was er je Kochstelle (A, B) von selbst nachlegt; null = nichts gemerkt.</summary>
     public StoveMemory?[] Memory { get; } = new StoveMemory?[2];
 
-    /// <summary>Herd: Inhalt aus Feldern eines alten Spielstands, die es nicht mehr gibt; fällt beim nächsten Takt heraus.</summary>
+    /// <summary>
+    /// Inhalt aus Feldern eines alten Spielstands, die es nicht mehr gibt. Beim Herd fällt er im nächsten Takt heraus, bei der Tasche mit ihr zu Boden; in Lagern
+    /// wartet er, bis Platz wird (<see cref="TakeUpSpill"/>).
+    /// </summary>
     public List<ItemStack>? Spill { get; set; }
+
+    /// <summary>Beim Laden: Was über den Feldern lag, kommt in freie Felder, der Rest wartet.</summary>
+    public void Overfill(IEnumerable<ItemStack> more)
+    {
+        Spill = more.Where(s => !s.IsEmpty).ToList() is { Count: > 0 } rest ? rest : null;
+        TakeUpSpill();
+    }
+
+    /// <summary>Lager mit mehr Inhalt als Feldern (<see cref="ContainerRules.KeepsSurplus"/>): Was wartet, rückt in die freien Felder nach.</summary>
+    public void TakeUpSpill()
+    {
+        if (Spill is null || !ContainerRules.KeepsSurplus(Kind)) return;
+        Spill = [.. Spill.Select(Insert).Where(s => !s.IsEmpty)];
+        if (Spill.Count == 0) Spill = null;
+    }
 
     /// <summary>Räuchergestell und Trockengestell: was sie sich zu ihren Haken merken, null bei allem anderen.</summary>
     public SmokeState? Smoke { get; set; }
@@ -817,6 +859,7 @@ public sealed class BlockContainer
         if (Kind == ContainerKind.Stove)
         {
             if (Station is not null && !Stoves.UsesSlot(Station, slot)) return false;
+            if (GrowBags.IsRaw(itemId)) return GrowBags.Steams(Station); // Zuchtsäcke brauchen Dampf
             return !Stoves.IsContent(slot) || Slots[Stoves.PotInput(Stoves.PotOf(slot))].Id == ItemIds.CookingPot;
         }
         if (!Casting.HasCrucible(Kind) || slot < Casting.ContentFirst || slot >= Casting.ContentFirst + Casting.ContentSlots) return true;
@@ -991,6 +1034,12 @@ public sealed class BlockContainer
     }
 
     /// <summary>
+    /// Fasst dieses Feld weniger davon als ein gewöhnliches (etwa eine Zutat im Kochtopf)? Sonst darf auch ein Stapel aus alten Welten hinein, der größer ist, als
+    /// heute zusammenpasst.
+    /// </summary>
+    private bool Narrow(int slot, ushort id) => LimitOf(slot, id) < ItemRegistry.MaxStack(id);
+
+    /// <summary>
     /// Klick auf ein Feld mit dem, was am Mauszeiger hängt. Nur erlaubte Dinge dürfen hinein, und höchstens bis zur Feldgrenze;
     /// aus dem Ergebnisfeld kann man nur nehmen.
     /// </summary>
@@ -1008,7 +1057,7 @@ public sealed class BlockContainer
             // Nicht erlaubt: nur gleichartiges dazunehmen (Ergebnis zum Mauszeiger), sonst nichts.
             if (!s.IsEmpty && s.SameKind(cursor) && !right)
             {
-                int room = ItemRegistry.MaxStack(cursor.Id) - cursor.Count;
+                int room = System.Math.Max(0, ItemRegistry.MaxStack(cursor.Id) - cursor.Count);
                 int take = System.Math.Min(room, s.Count);
                 // Verderbliches mischt sein Verfallsdatum wie beim Ablegen
                 cursor = cursor.WithCount(cursor.Count + take) with { Data = Farming.MergedData(cursor, s.WithCount(take)) };
@@ -1016,10 +1065,19 @@ public sealed class BlockContainer
             }
             return;
         }
+        bool barrel = Kind == ContainerKind.Barrel && slot == Barrels.InputSlot;
+        if (barrel && s.Count > ItemRegistry.MaxStack(s.Id) && (cursor.IsEmpty || !s.SameKind(cursor) || s.Count >= LimitOf(slot, cursor.Id))) // das Fass fasst mehr davon als eine Hand (Barrels.InputRoom)
+        {
+            if (!cursor.IsEmpty) return; // nicht tauschen, sonst käme alles auf einmal in die Hand
+            int take = ItemRegistry.MaxStack(s.Id);
+            cursor = s.WithCount(right ? (take + 1) / 2 : take);
+            s = s.WithCount(s.Count - cursor.Count);
+            return;
+        }
         // Tauschen geht nur, wenn der ganze Stapel vom Mauszeiger ins Feld passt.
-        if (!cursor.IsEmpty && !s.IsEmpty && !s.SameKind(cursor) && cursor.Count > LimitOf(slot, cursor.Id)) return;
-        Inventory.Click(ref s, ref cursor, right);
-        int limit = s.IsEmpty ? int.MaxValue : LimitOf(slot, s.Id);
+        if (!cursor.IsEmpty && !s.IsEmpty && !s.SameKind(cursor) && Narrow(slot, cursor.Id) && cursor.Count > LimitOf(slot, cursor.Id)) return;
+        Inventory.Click(ref s, ref cursor, right, barrel && !cursor.IsEmpty ? LimitOf(slot, cursor.Id) : 0);
+        int limit = s.IsEmpty || !Narrow(slot, s.Id) ? int.MaxValue : LimitOf(slot, s.Id);
         if (s.Count > limit)
         {
             int extra = s.Count - limit;

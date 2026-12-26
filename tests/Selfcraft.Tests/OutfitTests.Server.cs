@@ -80,7 +80,7 @@ public static partial class OutfitTests
         public void Hold(ItemStack stack, int slot = 0)
         {
             Server.SetSlotForTest("Anna", slot, stack);
-            Until(() => A.Inventory[slot] == stack, "im Feld");
+            Until(() => Assert.Placed(A.Inventory[slot], stack), "im Feld");
             if (slot == 0) A.SelectSlot(0);
         }
 

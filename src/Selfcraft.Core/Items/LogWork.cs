@@ -46,7 +46,7 @@ public static class LogWork
     /// Lässt sich dieser Stamm (Block und Form) mit dem Stück in der Hand schälen? Nur Eiche und Akazie, deren Rinde gerbt, je Stamm einmal und nicht, wenn schon
     /// gehackt oder gesägt wurde. Ob er frei genug liegt, sagt <see cref="LogAt"/>.
     /// </summary>
-    public static bool Peels(ItemStack held, ushort block, byte[]? shape) => ItemRegistry.Tool(held)?.Kind == ToolKind.Knife && Start(block) is > 0 and var worked
+    public static bool Peels(ItemStack held, ushort block, byte[]? shape) => ItemRegistry.Tool(held)?.Kind == ToolKind.Knife && !ShroomLogs.Is(block) && Start(block) is > 0 and var worked
         && !LaidLogs.IsPeeled(worked) && LaidLogs.Peeled(LaidLogs.LogOf(worked)) != 0 && (!LaidLogs.IsWorked(block) || LaidLogs.PeelStage(shape) > 0);
 
     /// <summary>
@@ -59,7 +59,7 @@ public static class LogWork
         ushort log = LaidLogs.ItemOf(Start(id));
         if (log == 0 || LaidLogs.IsCut(id)) return 0;
         if (!BlockRegistry.Get(world.GetBlock(pos.X, pos.Y + 1, pos.Z)).Replaceable) return 0;
-        if (LaidLogs.IsWorked(id) || LaidLogs.Lies(id) || BlockIds.IsFallenLog(id)) return log;
+        if (LaidLogs.IsWorked(id) || LaidLogs.Lies(id) || BlockIds.IsFallenLog(id) || ShroomLogs.Is(id)) return log;
         foreach (var (x, y, z) in ((int, int, int)[])[(0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)])
             if (Trees.IsAnyLog(world.GetBlock(pos.X + x, pos.Y + y, pos.Z + z)) && !LaidLogs.IsWorked(world.GetBlock(pos.X + x, pos.Y + y, pos.Z + z))) return 0;
         return log;
@@ -86,6 +86,7 @@ public static class LogWork
             ushort drop = WildWood.Look((id - BlockIds.FallenLog0) / 4).Drop;
             return LaidLogs.CanLay(drop) ? LaidLogs.Worked(LaidLogs.Laid(drop, (id - BlockIds.FallenLog0) % 2 == 1 ? LaidLogs.AlongZ : LaidLogs.AlongX)) : (ushort)0;
         }
+        if (ShroomLogs.Is(id)) id = ShroomLogs.Whole(id); // Kerben hindern Beil und Säge nicht
         return LaidLogs.Is(id) || LaidLogs.IsWorked(id) || Trees.IsPlacedLog(id) ? LaidLogs.Worked(id) : (ushort)0;
     }
 

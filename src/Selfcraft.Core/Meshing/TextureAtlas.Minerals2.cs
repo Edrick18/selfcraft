@@ -34,8 +34,8 @@ public static partial class TextureAtlas
         var (d1, d2, id, _, _) = Cells(seed, x + 0.5, y + 0.5, 8);
         double face = Hashing.Unit(seed, id, 0, 7), light = (Hashing.Unit(seed, x, y, 8) - 0.5) * 12 + (face - 0.5) * 30 + Value(seed + 3, x, y, 16) * 8;
         light += ((face < 0.5 ? x : y) >> 1 & 1) == 0 ? 6 : -9;
-        if (d2 - d1 < 0.7) return Rgb(126 + light, 106 + light, 66 + light * 0.8);
-        return Value(seed + 4, x, y, 4) > 0.55 ? Rgb(146 + light, 112 + light, 66 + light) : Rgb(196 + light, 178 + light, 122 + light * 0.9);
+        if (d2 - d1 < 0.7) return Rgb(92 + light, 78 + light, 36 + light * 0.8);
+        return Value(seed + 4, x, y, 4) > 0.55 ? Rgb(132 + light, 100 + light, 46 + light) : Rgb(188 + light, 168 + light, 88 + light * 0.9); // sattes Messing, sonst ginge er auf Sand unter
     }
 
     /// <summary>Fläche des Weißbleierzes: seidige Fasern längs des Stängels, in den Ritzen Rost.</summary>
@@ -43,7 +43,7 @@ public static partial class TextureAtlas
     {
         int seed = OreSeed(LookCerussite) + 60;
         double fibre = Hashing.Unit(seed, x, y >> 3, 2) - 0.5, light = fibre * 30 + (Hashing.Unit(seed, x, y, 8) - 0.5) * 10 + Value(seed + 3, x, y, 8) * 10;
-        return Value(seed + 4, x, y * 0.5, 4) > 0.72 ? Rgb(184 + light, 154 + light, 118 + light) : Rgb(218 + light, 214 + light, 202 + light);
+        return Value(seed + 4, x, y * 0.5, 4) > 0.72 ? Rgb(150 + light, 126 + light, 110 + light) : Rgb(204 + light, 214 + light, 232 + light); // kühles Weiß, das sich auch von Sand abhebt
     }
 
     private static Texel CoverTexel(int k, int x, int y)

@@ -1,0 +1,60 @@
+Kammer 3 × 3 × 3
+	Chamber 3 × 3 × 3
+Stube 5 × 3 × 5
+	Parlor 5 × 3 × 5
+Saal 8 × 4 × 8
+	Hall 8 × 4 × 8
+# {0} RoomHeat.Degrees(watts, r.Cells):0
++{0} °C
+	=
+Räume heizen und kühlen
+	Heating and cooling rooms
+# {0} RoomHeat.FireTarget:0
+In einem geschlossenen Raum wärmt jedes Feuer die ganze Luft, höchstens auf {0} °C. Oben am Bildschirm steht dann die Temperatur im Raum. Der Rauch muss aber hinaus: Bau einen Schornstein.
+	In a closed room, any fire warms all the air, up to {0} °C at most. The temperature in the room is then shown at the top of the screen. But the smoke has to get out: build a chimney.
+Was ein Feuer schafft
+	What a fire can do
+Schmelzofen, Rennofen, Esse
+	Smelting furnace, bloomery, forge
+So viel wärmer als ohne Feuer wird es. Mehrere Feuer helfen zusammen.
+	This is how much warmer it gets than without a fire. Several fires add up.
+# {0} RoomHeat.EmberShare * 100:0
+Glut wärmt noch mit {0} % davon. Fackeln und Lampen wärmen nicht.
+	Embers still give {0}% of that heat. Torches and lamps give none.
+# {0} Vitals.HeatedHouseMinimum:0
+Ab der Eisenzeit bringt ein brennender Herd jeden Raum auf mindestens {0} °C.
+	From the Iron Age on, a burning stove brings any room to at least {0} °C.
+Der Raum wird allmählich warm und kühlt langsam wieder aus. Steht eine Tür offen, ist die Wärme weg.
+	The room warms up gradually and cools down slowly. If a door is open, the heat is gone.
+Im Winter friert im warmen Haus niemand, auch nicht weit weg vom Feuer.
+	In winter nobody gets cold in a warm house, not even far away from the fire.
+Pflanzen im Raum richten sich nach der Luft dort.
+	Plants in the room go by the air in there.
+Vorräte verderben im warmen Raum schneller. Sie gehören in einen eigenen Keller ohne Feuer.
+	Food spoils faster in a warm room. It belongs in a cellar of its own without a fire.
+Mit Eis kühlen
+	Cooling with ice
+# {0} NameOf(BlockIds.Barrel), {1} NameOf(ItemIds.Bucket), {2} RoomHeat.IceTarget:0, {3} summer
+Leg Eis oder Schnee in ein {0} oder in einen {1}, der am Boden steht. Das kühlt den ganzen Raum, höchstens auf {2} °C. So kalt wird es, wenn der Raum sonst {3} °C hätte, und so lange reicht das Gefäß voll mit Eis:
+	Put ice or snow into {0:a} or into {1:a} standing on the ground. It cools the whole room, down to {2} °C at most. This is how cold it gets if the room would otherwise be at {3} °C, and how long the container lasts when full of ice:
+mit Fass
+	With barrel
+reicht
+	Lasts
+mit Eimer
+	With bucket
+# {0} Farming.CellarTemperature:0
+Keller 3 × 3 × 3, sonst {0} °C
+	Cellar 3 × 3 × 3, otherwise {0} °C
+Das Eis schmilzt so schnell, wie es kühlen muss. In einem Keller aus Stein hält es am längsten.
+	The ice melts as fast as it has to cool. It lasts longest in a stone cellar.
+Mehrere Gefäße helfen zusammen. Schnee schmilzt dreimal so schnell wie Eis.
+	Several containers add up. Snow melts three times as fast as ice.
+Das Eis wird zu Wasser, und Wasser kühlt nicht. Ist das Gefäß voll davon, leer es aus und füll neues Eis ein.
+	The ice turns into water, and water does not cool. When the container is full of water, empty it and put in new ice.
+Bei Frost schmilzt nichts. Im Winter lohnt es sich, Eis für den Sommer einzulagern.
+	Nothing melts in freezing weather. In winter it is worth storing ice for the summer.
+Später
+	Later on
+Mit Dampf heizt der Heizkörper, mit Strom heizt und kühlt das Klimagerät. Sie rechnen mit, was Feuer schon leisten.
+	The radiator heats with steam, the air conditioner heats and cools with electric power. Both take into account what fires already provide.

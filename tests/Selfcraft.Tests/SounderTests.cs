@@ -359,7 +359,7 @@ public static class SounderTests
         public void Hold(ushort item, int count)
         {
             Server.SetSlotForTest("Anna", 0, new ItemStack(item, count));
-            Until(() => A.Inventory[0] == new ItemStack(item, count), "in der Hand");
+            Until(() => Assert.Placed(A.Inventory[0], new ItemStack(item, count)), "in der Hand");
             A.SelectSlot(0);
             Ticks(3);
         }

@@ -17,13 +17,13 @@ public sealed partial class GameServer
     private int _nextHerd = 1;
 
     /// <summary>Ein Tier mit Variante, Generation und Herde (Huhn, Nutztier, Reh oder anderes).</summary>
-    private ServerEntity SpawnAnimal(EntityKind kind, byte variant, int generation, Vec3d at, float nutrition, int herd)
+    private ServerEntity SpawnAnimal(EntityKind kind, byte variant, int generation, Vec3d at, float nutrition, int herd, byte breed = 0)
     {
         ServerEntity e;
         if (kind == EntityKind.Chicken) e = SpawnChicken(at, variant, generation, nutrition);
         else
         {
-            e = _entities.SpawnCreature(Creatures.Get(kind), at, (float)(_rng.NextDouble() * System.Math.Tau), nutrition);
+            e = _entities.SpawnCreature(Creatures.Get(kind), at, (float)(_rng.NextDouble() * System.Math.Tau), nutrition, breed);
             var b = e.Brain!;
             b.Variant = variant;
             b.Generation = generation;
@@ -47,16 +47,16 @@ public sealed partial class GameServer
     /// <paramref name="at"/>; wo <paramref name="fits"/> eine Stelle ablehnt, erscheint das Tier in der Mitte. <paramref name="members"/>: andere
     /// Zusammensetzung (<see cref="Wildlife.HerdOf"/>).
     /// </summary>
-    private List<ServerEntity> SpawnHerd(EntityKind kind, Vec3d at, Func<Vec3d, bool>? fits = null, List<byte>? members = null)
+    private List<ServerEntity> SpawnHerd(EntityKind kind, Vec3d at, Func<Vec3d, bool>? fits = null, List<byte>? members = null, byte breed = 0)
     {
-        var def = Creatures.Get(kind);
+        var def = Breeds.Def(kind, breed);
         int herd = _nextHerd++;
         var list = new List<ServerEntity>();
         foreach (byte v in members ?? Livestock.Herd(kind, _rng))
         {
             var spot = new Vec3d(at.X + (_rng.NextDouble() - 0.5) * 4, at.Y, at.Z + (_rng.NextDouble() - 0.5) * 4);
             if (new EntityBody(def.HalfWidth, def.Height).Collides(_world, spot) || fits?.Invoke(spot) == false) spot = at;
-            list.Add(SpawnAnimal(kind, v, 0, spot, WildNutrition(), herd));
+            list.Add(SpawnAnimal(kind, v, 0, spot, WildNutrition(), herd, breed));
         }
         return list;
     }
@@ -93,8 +93,10 @@ public sealed partial class GameServer
         {
             if (o == hit || o.Removed || o.Def is not { } od || o.Brain is not { } ob || ob.HerdId != hb.HerdId) continue;
             if ((o.Body.Position - hit.Body.Position).Length > Livestock.AlarmRange || ob.Fleeing) continue;
-            bool fights = od.Category == CreatureCategory.Predator && !Livestock.IsYoungOf(od.Kind, ob.Variant)
-                          || _rng.NextDouble() < Livestock.FightChance(od.Kind, ob.Variant);
+            bool fights = TemperOf(o) is { } temper
+                ? Stands(o, temper, attacker, forYoung: Livestock.IsYoung(hb.Variant)) // GameServer.Temper.cs
+                : od.Category == CreatureCategory.Predator && !Livestock.IsYoungOf(od.Kind, ob.Variant)
+                  || _rng.NextDouble() < Livestock.FightChance(od.Kind, ob.Variant);
             if (fights)
             {
                 ob.Provoked = true;
@@ -141,7 +143,7 @@ public sealed partial class GameServer
             for (int i = 0; i < n; i++)
             {
                 var at = pos + new Vec3d((_rng.NextDouble() - 0.5) * 1.5, 0.2, (_rng.NextDouble() - 0.5) * 1.5);
-                SpawnAnimal(def.Kind, _rng.NextDouble() < 0.5 ? Livestock.Baby : Livestock.BabyFemale, b.Generation + 1, at, 0.3f, b.HerdId);
+                SpawnAnimal(def.Kind, _rng.NextDouble() < 0.5 ? Livestock.Baby : Livestock.BabyFemale, b.Generation + 1, at, 0.3f, b.HerdId, e.Breed); // das Junge erbt die Rasse
             }
         }
 
@@ -181,31 +183,43 @@ public sealed partial class GameServer
                 }
                 return trough.Pos.Center;
             }
+            // Sonst reife Beeren vom Strauch: Er ist danach leer. Davon wird es nicht zahm, und satt macht es kaum (Vintage Story: ein Zehntel einer Portion)
+            if (b.FleeTime <= 0 && def.Diet.Contains(FoodGroup.Fruit) && RipeBushFor(b, pos) is { } berries)
+            {
+                if (HorizontalDistance(berries.Center, pos) >= 1.3 || System.Math.Abs(berries.Y - pos.Y) > 1.5) return berries.Center;
+                EmptyBush(berries, _bushes[berries]);
+                EmitSound(Audio.Sound.Eat, berries.Center);
+                AteLivestock(b, def, now, 0.1, fed: false);
+                b.Bush = null;
+                return null;
+            }
             b.EatAt = now + 0.5;
         }
         return null;
     }
 
-    private void AteLivestock(CreatureBrain b, LivestockDef def, double now)
+    private void AteLivestock(CreatureBrain b, LivestockDef def, double now, double portion = 1, bool fed = true)
     {
-        b.Portions = System.Math.Min(def.PortionsToMultiply, b.Portions + 1);
+        b.Portions = System.Math.Min(def.PortionsToMultiply, b.Portions + portion);
         b.EatAt = now + Chickens.EatCooldownMin + _rng.NextDouble() * (Chickens.EatCooldownMax - Chickens.EatCooldownMin);
-        b.Tame = true; // gefütterte Tiere bleiben (verschwinden nicht mehr, vorläufig wie bei Hühnern)
+        b.Tame |= fed; // gefütterte Tiere bleiben (verschwinden nicht mehr, vorläufig wie bei Hühnern)
     }
 
     /// <summary>Rechtsklick auf ein Nutztier: Art, Generation, Ernährung, Portionen, Trächtigkeit.</summary>
     private void DescribeLivestock(PlayerSession s, ServerEntity e, LivestockDef def, CreatureBrain b)
     {
-        string state = $"{Livestock.Name(def.Kind, b.Variant)}, Generation {b.Generation}, {Remains.NutritionName(e.Nutrition)}";
+        string state = $"{Breeds.Name(def.Kind, e.Breed, b.Variant)}, Generation {b.Generation}, {Remains.NutritionName(e.Nutrition)}";
         double now = GameHours;
-        if (Livestock.IsYoung(b.Variant)) state += $", erwachsen in {System.Math.Max(0, b.GrowHours - now) / 24:0.#} Tagen";
+        static string In(double hours) => $"{System.Math.Max(0, hours) / 24:0.#}" is var days && days == "1" ? "1 Tag" : $"{days} Tagen";
+        static string For(double hours) => $"{hours / 24:0.#}" is var days && days == "1" ? "1 Tag" : $"{days} Tage";
+        if (Livestock.IsYoung(b.Variant)) state += $", erwachsen in {In(b.GrowHours - now)}";
         else if (b.Variant == Livestock.Female && def.Breeds)
         {
-            if (b.PregnantUntil > 0) state += $", trächtig (wirft in {System.Math.Max(0, b.PregnantUntil - now) / 24:0.#} Tagen)";
+            if (b.PregnantUntil > 0) state += $", trächtig (wirft in {In(b.PregnantUntil - now)})";
             else
             {
                 state += $", {b.Portions:0}/{def.PortionsToMultiply:0} Portionen";
-                if (now < b.BreedAt) state += $", Pause noch {(b.BreedAt - now) / 24:0.#} Tage";
+                if (now < b.BreedAt) state += $", Pause noch {For(b.BreedAt - now)}";
             }
         }
         if (def.Milkable && b.Variant == Livestock.Female && Livestock.Lactating(now - b.LastBirth))
@@ -258,25 +272,26 @@ public sealed partial class GameServer
 
     // ---------------- Für Tests und den Probelauf ----------------
 
-    public int SpawnAnimalForTest(EntityKind kind, byte variant, Vec3d at, int generation = 0, int herd = 0)
+    public int SpawnAnimalForTest(EntityKind kind, byte variant, Vec3d at, int generation = 0, int herd = 0, byte breed = 0)
     {
         int id = -1;
-        RunOnTick(() => id = SpawnAnimal(kind, variant, generation, at, 0.6f, herd).Id);
+        RunOnTick(() => id = SpawnAnimal(kind, variant, generation, at, 0.6f, herd, breed).Id);
         return id;
     }
 
     /// <summary>Für Tests: ein Tier an eine Stelle setzen (zum Beispiel in Reichweite des Spielers).</summary>
-    public void MoveAnimalForTest(int entityId, Vec3d to) => RunOnTick(() =>
+    public void MoveAnimalForTest(int entityId, Vec3d to, bool keepsSpeed = false) => RunOnTick(() =>
     {
         if (_entities.Get(entityId) is not { } e) return;
         e.Body.Position = to;
-        e.Body.Velocity = default;
+        if (!keepsSpeed) e.Body.Velocity = default;
+        if (e.Brain is { } b) b.Beast.FallTop = null; // versetzt, nicht gefallen
     });
 
-    public int[] SpawnHerdForTest(EntityKind kind, Vec3d at)
+    public int[] SpawnHerdForTest(EntityKind kind, Vec3d at, List<byte>? members = null, byte breed = 0)
     {
         int[] ids = [];
-        RunOnTick(() => ids = [.. SpawnHerd(kind, at).Select(e => e.Id)]);
+        RunOnTick(() => ids = [.. SpawnHerd(kind, at, members: members, breed: breed).Select(e => e.Id)]);
         return ids;
     }
 

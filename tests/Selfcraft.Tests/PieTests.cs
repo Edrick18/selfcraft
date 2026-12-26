@@ -2,6 +2,7 @@ using Selfcraft.Core.Client;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
+using Selfcraft.Core.Meshing;
 using Selfcraft.Core.Server;
 using Selfcraft.Core.World;
 
@@ -63,7 +64,7 @@ public static class PieTests
 
         // Ofen: roh und gebacken dürfen auf den Backplatz
         Assert.True(Baking.Fits(ItemIds.RawPie) && Baking.Fits(ItemIds.RawCake) && Baking.Fits(ItemIds.Pie) && !Baking.Fits(ItemIds.PieSlice), "Backplatz");
-        Assert.True(ContainerRules.Accepts(ContainerKind.Oven, 1, ItemIds.RawPie), "auch im Fenster");
+        Assert.True(ContainerRules.Accepts(ContainerKind.Oven, 1, ItemIds.RawPie), "auf den Backplatz");
         foreach (var (raw, done) in new[] { (ItemIds.RawPie, ItemIds.Pie), (ItemIds.RawCake, ItemIds.Cake) })
             Assert.True(ItemCatalog.Processes().Any(p => p.Station == ContainerKind.Oven && p.Input == raw && p.Output == done), "Backweg im Buch");
         var half = Pies.WithStep(PieOf(ItemIds.RawPie, true, meat, meat, carrot, carrot), 31);
@@ -85,6 +86,45 @@ public static class PieTests
         cut[Pies.BaseSlot] = cut[Pies.BaseSlot] with { Count = 3 };
         Assert.True(Pies.Compose(cut).Food is { Id: ItemIds.PieSlice, Count: 3 }, "angeschnitten die Stücke");
         Assert.True(!meatPie.SameKind(mixed), "verschiedene Füllungen stapeln nicht zusammen");
+    }
+
+    /// <summary>Kacheln und Maße (Breite, Höhe, Tiefe in Pixeln) eines Körpers.</summary>
+    private static (HashSet<int> Tiles, float W, float H, float D) Look(IReadOnlyList<ModelBox> body) =>
+        ([.. body.Select(b => b.Tile), .. body.Where(b => b.TopTile >= 0).Select(b => b.TopTile)],
+            body.Max(b => b.X1) - body.Min(b => b.X0), body.Max(b => b.Y1) - body.Min(b => b.Y0), body.Max(b => b.Z1) - body.Min(b => b.Z0));
+
+    [Test]
+    public static void InTheSlotAsOnTheBoard()
+    {
+        // im Fach stand einmal ein heller Kuchen mit Zuckerguss, auf dem Brett derselbe braun und ohne
+        IReadOnlyList<ModelBox> OnBoard(params ItemStack[] parts)
+        {
+            var items = new ItemStack[Sandwiches.Slots];
+            parts.CopyTo(items, 0);
+            return Models.Shown(BlockIds.BreadBoard, items);
+        }
+        int berries = Pies.CakeExtra(ItemIds.Berries, ItemIds.Berries), filled = Pies.PieExtra([ItemIds.Berries, ItemIds.Berries, ItemIds.Berries, ItemIds.Berries], true);
+        var layer = S(ItemIds.Berries, Pies.PerLayer);
+        foreach (var (held, laid) in new (ushort, IReadOnlyList<ModelBox>)[]
+                 {
+                     (ItemIds.Cake, OnBoard(new ItemStack(ItemIds.CakeSlice, Pies.Pieces, 0, berries))), (ItemIds.CakeSlice, OnBoard(new ItemStack(ItemIds.CakeSlice, 1, 0, berries))),
+                     (ItemIds.RawCake, OnBoard(new ItemStack(ItemIds.RawCake, 1, 0, berries))),
+                     (ItemIds.Pie, OnBoard(new ItemStack(ItemIds.PieSlice, Pies.Pieces, 0, filled))), (ItemIds.PieSlice, OnBoard(new ItemStack(ItemIds.PieSlice, 1, 0, filled))),
+                     (ItemIds.RawPie, OnBoard(S(ItemIds.Dough, Pies.BaseDough + 1), layer, layer, layer, layer)),
+                 })
+        {
+            string name = ItemRegistry.Get(held).Name;
+            var hand = Look(Models.ItemForm(held)!);
+            var board = Look(laid);
+            Assert.True(hand.Tiles.SetEquals(board.Tiles), $"{name}: dieselben Oberflächen wie auf dem Brett");
+            Assert.True(MathF.Abs(hand.W / hand.H - board.W / board.H) < 0.01f && MathF.Abs(hand.D / hand.H - board.D / board.H) < 0.01f, $"{name}: dieselbe Gestalt wie auf dem Brett");
+        }
+
+        // roh ist auf dem Brett auch der Deckel der Pastete noch blass
+        var open = Look(OnBoard(S(ItemIds.Dough, Pies.BaseDough))).Tiles;
+        var closed = Look(OnBoard(S(ItemIds.Dough, Pies.BaseDough + 1))).Tiles;
+        Assert.True(closed.Except(open).SequenceEqual([FoodParts.Tile(FoodParts.PieRaw)]), "der rohe Deckel ist aus rohem Teig");
+        Assert.True(Look(OnBoard(new ItemStack(ItemIds.PieSlice, Pies.Pieces, 0, Pies.PieExtra([ItemIds.Berries], true)))).Tiles.Contains(BlockRegistry.TilePieTop), "gebacken ist er goldbraun");
     }
 
     [Test]

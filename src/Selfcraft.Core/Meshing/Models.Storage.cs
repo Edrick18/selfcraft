@@ -19,7 +19,7 @@ public static partial class Models
             BlockIds.Chest or BlockIds.InputChest or BlockIds.OutputChest => ChestModel(id),
             _ when RuinChests.Is(id) => RuinChestModel(id), // Alte Truhen (Models.RuinChests.cs)
             BlockIds.Barrel => BarrelModel(),
-            BlockIds.Vessel => VesselModel(),
+            BlockIds.Vessel => WareInBlock(id), // Models.Clayware.cs
             BlockIds.ReedBasket => ReedBasketForm.Value, // Models.ReedBasket.cs
             BlockIds.Henbox => HenboxModel(),
             BlockIds.Trough => TroughModel(),
@@ -74,15 +74,6 @@ public static partial class Models
         boxes.Add(new ModelBox(8 - s, y0, 8 - r, 8 + s, y1, 8 + r, tile, TopTile: top));
     }
 
-    /// <summary>Wie <see cref="StoreRing"/>, dazu ein Mittelkasten für die Schrägen: runder, für die dicken Stellen.</summary>
-    private static void StoreRingFull(List<ModelBox> boxes, float r, float y0, float y1, int tile, int top = -1)
-    {
-        float s = r * 0.52f, d = r * 0.82f;
-        boxes.Add(new ModelBox(8 - r, y0, 8 - s, 8 + r, y1, 8 + s, tile, TopTile: top));
-        boxes.Add(new ModelBox(8 - s, y0, 8 - r, 8 + s, y1, 8 + r, tile, TopTile: top));
-        boxes.Add(new ModelBox(8 - d, y0, 8 - d, 8 + d, y1, 8 + d, tile, TopTile: top));
-    }
-
     /// <summary>
     /// Fass: bauchige Dauben, vier Eisenreifen, oben offen (man sieht hinein, <see cref="BarrelContents"/>), vorn ein Messinghahn.
     /// </summary>
@@ -110,29 +101,6 @@ public static partial class Models
         boxes.Add(new ModelBox(7.5f, 4.2f, 14.9f, 8.5f, 5.6f, 15.9f, brass));     // Ausguss nach unten,
         boxes.Add(new ModelBox(7.7f, 6.8f, 15.1f, 8.3f, 7.8f, 15.7f, brass));     // Küken
         boxes.Add(new ModelBox(6.8f, 7.8f, 15.1f, 9.2f, 8.4f, 15.7f, brass));     // mit Griff
-        return boxes;
-    }
-
-    /// <summary>Vorratsgefäß: Tonbauch auf schmalem Fuß, Schulter, enger Hals mit umgebundener Schnur, Holzdeckel mit Knauf, zwei Henkel.</summary>
-    private static List<ModelBox> VesselModel()
-    {
-        var def = BlockRegistry.Get(BlockIds.Vessel);
-        int side = def.TileSide, top = def.TileTop, wood = BlockRegistry.TileStoreFrame;
-        var boxes = new List<ModelBox>();
-        StoreRing(boxes, 3.2f, 0, 1, side, top);
-        StoreRing(boxes, 4.4f, 1, 2.8f, side, top);
-        StoreRingFull(boxes, 5.5f, 2.8f, 7.4f, side, top);
-        StoreRingFull(boxes, 4.5f, 7.4f, 8.8f, side, top);
-        StoreRing(boxes, 3.2f, 8.8f, 9.8f, side, top);
-        boxes.Add(new ModelBox(5.9f, 9.8f, 5.9f, 10.1f, 11, 10.1f, side, TopTile: top));    // Hals
-        boxes.Add(new ModelBox(5.6f, 9.9f, 5.6f, 10.4f, 10.7f, 10.4f, BlockRegistry.TileRope));
-        StoreRing(boxes, 3, 11, 11.8f, side, top);                                               // Rand
-        boxes.Add(new ModelBox(5.7f, 11.8f, 5.7f, 10.3f, 12.4f, 10.3f, wood));              // Deckel
-        boxes.Add(new ModelBox(7.1f, 12.4f, 7.1f, 8.9f, 13, 8.9f, wood));                   // Knauf
-        boxes.Add(new ModelBox(2, 6.6f, 7.4f, 3, 10.8f, 8.6f, side, TopTile: top));         // Henkel links
-        boxes.Add(new ModelBox(3, 9.8f, 7.4f, 5.9f, 10.8f, 8.6f, side, TopTile: top));
-        boxes.Add(new ModelBox(13, 6.6f, 7.4f, 14, 10.8f, 8.6f, side, TopTile: top));       // Henkel rechts
-        boxes.Add(new ModelBox(10.1f, 9.8f, 7.4f, 13, 10.8f, 8.6f, side, TopTile: top));
         return boxes;
     }
 

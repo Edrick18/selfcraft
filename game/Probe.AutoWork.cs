@@ -10,7 +10,7 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Game;
 
-/// <summary>Klopfen und Schmieden von selbst: mit F umschalten, dann nur noch die linke Maustaste halten.</summary>
+/// <summary>Klopfen und Schmieden von selbst: mit F wählen, dann nur noch die linke Maustaste halten. Ton: Probe.WorkMenu.cs.</summary>
 public partial class Probe
 {
     private async Task AutoWorkLook(GameSession s)
@@ -42,7 +42,9 @@ public partial class Probe
         await Seconds(0.5);
         Shot("auto_1_klopfen_von_hand");
         await Tap(Key.F);
-        await Until(() => s.Player.KnapAuto, 2, "F schaltet auf von selbst");
+        await Until(() => s.WorkModeMenu.IsOpen, 2, "Wahl am Stein offen");
+        await Tap(Key.Key2);
+        await Until(() => s.Player.KnapAuto && !s.WorkModeMenu.IsOpen, 2, "2 wählt von selbst");
         await Seconds(0.3);
         Shot("auto_2_klopfen_von_selbst");
         int waste = Stone()!.Wrong();
@@ -113,11 +115,11 @@ public partial class Probe
         await Until(() => !s.AnvilPicker.IsOpen && s.Client.PieceOn(anvil)?.Recipe == pick.Id, 3, "Keilhaue gewählt");
         await HandTo(s, 2, new ItemStack(Metals.Tool(Metal.Bronze, MetalTool.Hammer), 1));
         await Tap(Key.F);
-        await Until(() => s.SmithModeMenu.IsOpen, 2, "Hammer-Wahl offen");
+        await Until(() => s.WorkModeMenu.IsOpen, 2, "Hammer-Wahl offen");
         await Seconds(0.4);
         Shot("auto_4_hammer_wahl");
         await Tap(Key.Key4);
-        await Until(() => !s.SmithModeMenu.IsOpen && s.Player.SmithMode == SmithMode.Auto, 2, "4 wählt von selbst");
+        await Until(() => !s.WorkModeMenu.IsOpen && s.Player.SmithMode == SmithMode.Auto, 2, "4 wählt von selbst");
         await Seconds(0.3);
         watch.Restart();
         LeftButton(true);

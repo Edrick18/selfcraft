@@ -1,0 +1,107 @@
+# {0} hours:0.#
+{0} Stunde
+	{0} {0?hour|hours}
+Eis und Schnee
+	Ice and snow
+Mit Eis und Schnee hältst du Vorräte frisch, lange bevor es Strom gibt.
+	With ice and snow you keep your supplies fresh long before there is electric power.
+Woher
+	Where to get it
+# {0} IceItems.LumpsPerBlock, {1} IceItems.LumpsPerFloe, {2} IceItems.LumpsPerFloeMost
+Eis hackst du von Hand, mit einer Spitzhacke geht es schneller. Ein Block gibt {0} Eisklumpen, Eisschollen geben {1} bis {2}. Das Loch wird wieder Wasser, im Winter friert es bald zu.
+	You can hack ice by hand, but a pickaxe is faster. One block gives {0} ice lumps, ice floes give {1} to {2}. The hole turns back into water and soon freezes over again in winter.
+# {0} IceItems.SnowPerLayer, {1} IceItems.SnowPerFirn
+Schnee gibt es nur mit einer Schaufel, eine aus Feuerstein genügt: {0} je Schneeschicht, {1} je Block Firn. Was unter dem Schnee wächst, bleibt stehen.
+	You only get snow with a shovel, but a flint one will do: {0} per layer of snow, {1} per block of firn. Whatever grows under the snow is left standing.
+Im Winter frieren viele Seen und Flüsse zu. Im Frühling liegt Eis nur noch weit im Norden, im Sommer höchstens in der größten Kälte dort.
+	Many lakes and rivers freeze over in winter. In spring there is ice only far in the north, in summer at most in the bitterest cold up there.
+# {0} TerrainGenerator.SnowLine(10) / 10:0
+Firn und Schneeflecken liegen das ganze Jahr auf hohen Bergen, in milden Gegenden ab etwa {0}0 Blöcken über dem Meer. Je kälter die Gegend, desto tiefer reichen sie herab.
+	Firn and patches of snow lie on high mountains all year round, in mild regions from about {0}0 blocks above the sea. The colder the region, the further down they reach.
+Bei Frost schmilzt nichts. Darüber geht es umso schneller, je wärmer es ist.
+	Nothing melts below freezing. Above that, the warmer it is, the faster it goes.
+Von jedem Stapel schmilzt immer nur ein Stück auf einmal. Ein großer Stapel hält also länger als viele kleine.
+	Only one piece of each stack melts at a time. So one large stack lasts longer than many small ones.
+Eine kalte Gefriertruhe hält Eis und Schnee beliebig lange.
+	A cold freezer keeps ice and snow for as long as you like.
+Ein Stück hält
+	One piece lasts
+# {0} D(Heat.Ambient)
+bei {0}
+	at {0}
+# {0} D(cellar)
+im Keller ({0})
+	in a cellar ({0})
+Eisklumpen, offen oder im Gepäck
+	Ice lump, in the open or carried
+Schnee, offen oder im Gepäck
+	Snow, in the open or carried
+# {0} ItemRegistry.Get(id).Name, {1} ContainerRules.Title(kind)
+{0} im Eisfach: {1}
+	{0} in the ice compartment: {1}
+# {0} Icebox.ChestSlots
+Eine Truhe aus Brettern, mit Trockengras ausgestopft: {0} Felder und ein Eisfach.
+	A chest made of planks and stuffed with dry grass: {0} slots and an ice compartment.
+# {0} D(Icebox.ChestTemperature), {1} Icebox.Rate(ContainerKind.IceChest, Heat.Ambient, true) * 10…
+Solange Eis oder Schnee im Fach liegt, hat sie innen {0}. Essen verdirbt darin nur mit {1} % der Geschwindigkeit wie im Gepäck.
+	As long as there is ice or snow in the compartment, it is {0} inside. Food in it spoils at only {1}% of the speed it does when carried.
+Ist es draußen kälter als innen, gilt die Kälte draußen. Ohne Eis ist sie eine gewöhnliche Truhe.
+	If it is colder outside than inside, the cold outside counts. Without ice it is an ordinary chest.
+Im Fenster und beim Anschauen steht, wie kalt es darin ist und wie lange das Eis noch reicht. Wird es wärmer, reicht es kürzer.
+	Open it or look at it to see how cold it is inside and how much longer the ice will last. When it gets warmer, the ice runs out sooner.
+Ins Eisfach passen nur Eis und Schnee, in die übrigen Felder alles andere. Umschalt-Klick, Trichter, Greifer und Lager finden das richtige Fach von selbst.
+	Only ice and snow fit in the ice compartment, everything else goes in the other slots. Shift-click, hoppers, grabbers and the storage find the right place by themselves.
+# {0} Icebox.CabinetSlots
+Zwei Blöcke hoch und innen mit Blech ausgeschlagen: {0} Felder und oben ein Eisfach.
+	Two blocks high and lined with sheet metal: {0} slots and an ice compartment at the top.
+# {0} D(Icebox.CabinetTemperature), {1} Icebox.Rate(ContainerKind.IceCabinet, Heat.Ambient, true) * …
+Mit Eis hält er {0}, und Essen verdirbt nur mit {1} % der Geschwindigkeit. Das Eis reicht doppelt so lange wie in der Eistruhe.
+	With ice it holds {0}, and food spoils at only {1}% of the speed. The ice lasts twice as long as in the ice chest.
+# {0} D(Icebox.CabinetTemperature), {1} Icebox.Rate(ContainerKind.IceCabinet, Heat.Ambient, true) * …, {2} Icebox.CabinetKeeps:0
+Mit Eis hält er {0}, und Essen verdirbt nur mit {1} % der Geschwindigkeit. Das Eis reicht {2}-mal so lange wie in der Eistruhe.
+	With ice it holds {0}, and food spoils at only {1}% of the speed. The ice lasts {2} times as long as in the ice chest.
+Fass und Eimer mit Eis
+	Barrel and bucket with ice
+Beide kühlen den ganzen Raum, solange Eis oder Schnee darin liegt. Wasser allein kühlt nicht.
+	Both cool the whole room as long as there is ice or snow in them. Water alone does not cool.
+Rechtsklick mit Eis legt ein Stück hinein, mit Umschalt so viele, wie passen. Aus dem Fass holst du es mit leerer Hand wieder heraus.
+	Right-click with ice puts one piece in, with Shift as many as will fit. To get it back out of the barrel, use an empty hand.
+Umschalt + Rechtsklick mit leerer Hand öffnet das Fenster des Fasses, auch wenn Eis darin liegt.
+	Shift + right-click with an empty hand opens the barrel's window, even when there is ice in it.
+Umschalt + Rechtsklick stellt den Eimer auf den Boden oder einen Tisch, leer oder voll. Mit leerer Hand hebst du ihn auf, der Inhalt bleibt darin.
+	Shift + right-click puts the bucket on the ground or on a table, empty or full. Pick it up with an empty hand; its contents stay inside.
+# {0} Barrels.Liters, {1} Barrels.BucketLiters, {2} IceVessels.SnowPerLiter
+Jedes Stück braucht 1 Liter Platz: Ein Fass fasst {0}, ein Eimer {1}. Ein Eisklumpen schmilzt zu 1 Liter Wasser, {2} Schnee geben zusammen einen.
+	Each piece takes up 1 liter of space: a barrel holds {0}, a bucket {1}. One ice lump melts into 1 liter of water, {2} snow together make one.
+Voll Wasser nimmt ein Gefäß kein Eis mehr. Schöpf das Fass mit einem Eimer leer. Rechtsklick auf den Boden kippt den Eimer aus.
+	A barrel or bucket full of water takes no more ice. Empty the barrel with a bucket. Right-click the ground to pour out the bucket.
+Eis passt nur in ein leeres Fass oder in klares Wasser. Solange es darin liegt, ruht alles andere im Fass.
+	Ice only goes into an empty barrel or into clear water. While it is in there, everything else in the barrel is on hold.
+Trichter und Greifer dürfen Eis nachfüllen.
+	Hoppers and grabbers can top up the ice.
+Voll mit Eis hält im Freien
+	Full of ice, in the open, it lasts
+Ein Eiskeller für den Sommer
+	An ice cellar for the summer
+Hol im Winter Eis vom See und lagere es im Keller. Dort schmilzt es viel langsamer als draußen.
+	Fetch ice from the lake in winter and store it in the cellar. It melts much more slowly there than outside.
+# {0} IceItems.Stack, {1} IceTime(Melting.HoursAt(IceItems.Stack * Melting.IceHours, c…
+Ein voller Stapel von {0} Eisklumpen hält in einer Truhe im Keller {1}. Viele Stapel schmelzen nebeneinander, jeder für sich.
+	A full stack of {0} ice lumps lasts {1} in a chest in the cellar. Several stacks melt side by side, each on its own.
+# {0} IceTime(IceItems.Stack * Icebox.IceHours(ContainerKind.IceCh…, {1} D(Heat.Ambient), {2} IceTime(IceItems.Stack * Icebox.IceHours(ContainerKind.IceCh…
+Auch die Eistruhe steht im Keller am besten: Ein voller Stapel im Eisfach reicht dort {0}, bei {1} nur {2}.
+	The ice chest, too, is best kept in the cellar: a full stack in the ice compartment lasts {0} there, but only {2} at {1}.
+Am Lager
+	As part of the storage
+Eis und Schnee kommen beim Einlagern zuerst in die Eisfächer. Was dort liegt, zählt das Lager nicht mit und nimmt es nicht heraus.
+	Ice and snow put into the storage go to the ice compartments first. The storage does not count what is in there and does not take it out.
+Verderbliches kommt zuerst in Gefriertruhe und Kühlschrank, dann in Eisschrank und Eistruhe, solange Eis darin ist. Anderes legt das Lager dort nicht hinein.
+	Perishables go into the freezer and the fridge first, then into the ice cabinet and the ice chest as long as there is ice in them. The storage puts nothing else in there.
+Lagerplatz
+	Storage place
+Truhe im Keller
+	Chest in the cellar
+einen Keller
+	a cellar
+Eis oder Schnee
+	ice or snow

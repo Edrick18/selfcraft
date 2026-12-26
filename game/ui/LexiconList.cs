@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Painting;
 
 namespace Selfcraft.Game.Ui;
@@ -89,7 +90,7 @@ public partial class LexiconList : Control
     public override void _Draw()
     {
         var seen = GetParent() is ScrollContainer scroll ? (Top: scroll.ScrollVertical, scroll.Size.Y) : (Top: 0, Size.Y);
-        if (_rows.Count == 0) Write(UiFont.Text, new Vector2(Side, 21), "Nichts gefunden", UiTheme.LightSoft);
+        if (_rows.Count == 0) Write(UiFont.Text, new Vector2(Side, 21), Lang.Say("Nichts gefunden"), UiTheme.LightSoft);
         for (int i = Math.Max(0, seen.Top / RowHeight), last = Math.Min(_rows.Count - 1, (int)((seen.Top + seen.Y) / RowHeight)); i <= last; i++)
         {
             var row = _rows[i];
@@ -102,10 +103,10 @@ public partial class LexiconList : Control
             {
                 var mark = row.Open ? Open : Folded;
                 DrawTexture(mark, new Vector2(Side, rect.Position.Y + (rect.Size.Y - mark.GetHeight()) / 2 + 1).Round());
-                Write(UiFont.Heading, at + new Vector2(22, 0), row.Text, Head);
+                Write(UiFont.Heading, at + new Vector2(22, 0), Lang.Say(row.Text), Head);
             }
-            else if (chosen) DrawString(UiFont.Text, at + new Vector2(0, 1), MarkList.Fit(UiFont.Text, row.Text, Size.X - 2 * Side, TextPx), HorizontalAlignment.Left, -1, TextPx, UiTheme.Burnt);
-            else Write(UiFont.Text, at, row.Text, Entry);
+            else if (chosen) DrawString(UiFont.Text, at + new Vector2(0, 1), MarkList.Fit(UiFont.Text, Lang.Say(row.Text), Size.X - 2 * Side, TextPx), HorizontalAlignment.Left, -1, TextPx, UiTheme.Burnt);
+            else Write(UiFont.Text, at, Lang.Say(row.Text), Entry);
         }
     }
 

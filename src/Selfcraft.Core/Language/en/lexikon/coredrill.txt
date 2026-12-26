@@ -1,0 +1,72 @@
+Handbohrer und Bohrkern
+	Hand drill and drill core
+# {0} NameOf(drill), {1} NameOf(core)
+Der {0} zeigt, wie tief das Erz liegt, bevor du gräbst. Er holt den Boden Block für Block als {1} herauf. Das Loch ist so dünn, dass die Welt dabei bleibt, wie sie ist.
+	The {0} shows you how deep the ore lies before you dig. Block by block, it brings up the ground as {1:a}. The hole is so thin that the world stays just as it is.
+Aufstellen
+	Setting up
+# {0} NameOf(drill)
+Stell den {0} auf festen Grund, über oder unter der Erde. Er ist zwei Blöcke hoch.
+	Place the {0} on solid ground, on the surface or below it. It is two blocks tall.
+Rechtsklick mit einem Bohrkopf in der Hand setzt ihn ein. Steckt schon einer darin, bekommst du den alten zurück.
+	Right-click with a drill head in hand to insert it. If there is already one in the drill, you get the old one back.
+# {0} NameOf(rod), {1} Prospecting.MaxRods
+Ebenso kommen die {0}n hinein, höchstens {1}.
+	The {0}s go in the same way, {1} at most.
+Bohren
+	Drilling
+Halt die rechte Maustaste gedrückt: Du drehst am Griff, die Stange sinkt.
+	Hold the right mouse button: you turn the handle and the rod sinks.
+Lass los, wann du willst. Später geht es an derselben Stelle weiter, auch mit einem anderen Spieler.
+	Let go whenever you like. You can carry on later in the same spot, and so can another player.
+# {0} Prospecting.DrillSatiety:0
+Jeder Block, der im Weg liegt, kostet {0} Sättigung.
+	Every block in the way costs {0} satiety.
+Sackt die Stange plötzlich durch, ist dort eine Höhle oder Wasser. Im Kern bleibt eine Lücke.
+	If the rod suddenly drops, there is a cave or water down there. It leaves a gap in the core.
+Am Grundfels ist Schluss.
+	Bedrock is as deep as it goes.
+Im Weg liegt
+	In the way
+dauert
+	Takes
+nutzt den Bohrkopf ab
+	Wears the drill head by
+Höhle, Wasser
+	Cave, water
+Wie tief
+	How deep
+Bohrkopf
+	Drill head
+ohne Stange
+	Without rod
+# {0} plain
+Kleine Nester, Limonit und Braunkohle liegen in den ersten {0} Blöcken. Die meisten Lager der Erzfelder liegen tiefer, dafür lohnen sich Stangen.
+	Small pockets, limonite and lignite lie within the first {0} blocks. Most deposits of the ore fields lie deeper, and that is where rods pay off.
+# {0} plain
+In einem Stollen aufgestellt kommt der Bohrer von dort aus noch einmal {0} Blöcke tiefer. So erreichst du auch die großen Eisenlager und den Anthrazit ganz unten.
+	Set up in a tunnel, the drill reaches another {0} blocks down from there. That way you also get to the large iron deposits and the anthracite at the very bottom.
+# {0} TerrainGenerator.DeepTop
+Tiefer als {0} Blöcke triffst du auch kleine Lager, von denen Waschpfanne und Geologenhammer nichts wissen. In manchen Gegenden sind es viele, in anderen gibt es keine.
+	Below {0} blocks you also hit small deposits that the panning dish and the geologist's hammer know nothing about. Some areas have many of them, others none.
+Der Kern
+	The core
+Er liegt in der Kiste vor dem Bohrer: hinten links beginnt er mit der obersten Schicht, jede Scheibe ist ein Block.
+	It lies in the box in front of the drill. The topmost layer is at the back left, and each disc is one block.
+Ein kurzer Rechtsklick zeigt ihn groß, mit Tiefe und Namen. Erze sind farbig umrandet.
+	A short right-click shows it enlarged, with depths and names. Ores are outlined in color.
+Dort nimmst du ihn auch mit. Danach fängt der Bohrer ein neues Loch an.
+	You can also take it with you there. The drill then starts a new hole.
+# {0} NameOf(core)
+Mit dem {0} in der Hand zeigt ihn Rechtsklick jederzeit wieder. Am Namen steht, wie lang er ist und welches Erz darin steckt.
+	With the {0} in hand, right-click shows it again at any time. Its name tells you how long it is and which ore is in it.
+Ist das Loch zu Ende oder nimmst du den Kern mit, kommt die Probe von selbst auf deine Karte. Dort zählt die Tiefe immer ab der Oberfläche, auch wenn der Bohrer in einem Stollen stand.
+	When the hole is finished or you take the core with you, the sample appears on your map by itself. There the depth is always counted from the surface, even if the drill stood in a tunnel.
+Die richtige Stelle
+	The right spot
+Bohr dort, wo die Spuren am stärksten sind.
+	Drill where the traces are strongest.
+Auch über einem Lager trifft nicht jedes Loch: Zum Rand hin ist es dünn und löchrig. Versuch es ein paar Blöcke weiter noch einmal.
+	Even above a deposit, not every hole hits: toward the edge it is thin and patchy. Try again a few blocks away.
+Triffst du Erz, grab daneben bis zu der Tiefe, die am Kern steht.
+	If you hit ore, dig next to the hole down to the depth shown on the core.

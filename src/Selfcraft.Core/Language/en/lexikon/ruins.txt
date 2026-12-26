@@ -1,0 +1,120 @@
+Bauwerk
+	Structure
+Was man dort findet
+	What you find there
+Abstand vom Start
+	Distance from the start
+Wahrscheinlichkeit für ein Bauwerk je Feld
+	Chance of a structure per square
+Mitte der Zone
+	Middle of the zone
+# {0} lo
+ab {0} Blöcke
+	{0} blocks and up
+# {0} lo, {1} lo + band
+{0} bis {1} Blöcke
+	{0} to {1} blocks
+# {0} StructureLife.DarkLight
+im Dunkeln (Licht höchstens {0}), bei Tag und bei Nacht
+	in the dark (light {0} at most), by day and by night
+im Freien, nachts
+	outdoors, at night
+im Freien, in Bauwerken der Stein- und Kupferzeit
+	outdoors, in Stone Age and Copper Age structures
+Bewohner
+	Inhabitant
+Er erscheint
+	Appears
+Am leichtesten zu verwunden mit
+	Most easily wounded by
+haut
+	slashes
+sticht
+	pierces
+wuchtet
+	deals blunt damage
+# {0} Creatures.Get(r.Kind).Name, {1} Hits(Creatures.Get(r.Kind).Attack)
+der {0} {1}
+	the {0} {1}
+Die Welt ist nicht leer. Wer weit genug vom Start wandert, findet Bauwerke, die schon da waren: Lager, Ruinen, Türme und Burgen. In ihnen stehen alte Truhen mit Beute und alte Fackelhalter, und in ihnen wohnen Monster. Je weiter vom Start, desto jünger ist die Epoche des Bauwerks. Was in den Truhen blieb, sind Vorräte und altes Werkzeug: nützlich, aber keine Abkürzung.
+	The world is not empty. If you wander far enough from the start, you find structures that were already there: camps, ruins, towers and castles. In them stand old chests with loot and old torch holders, and monsters live in them. The farther from the start, the later the age a structure dates from. What is left in the chests is provisions and old tools: useful, but not a shortcut.
+Wo sie liegen
+	Where they are
+# {0} StructureGrid.CellSize, {1} StructureGrid.CellSize
+Die Welt ist in Felder von {0} × {1} Blöcken geteilt. Jedes Feld trägt höchstens ein Bauwerk, und es bleibt ganz in seinem Feld.
+	The world is divided into squares of {0} × {1} blocks. Each square holds at most one structure, and the structure stays entirely within its square.
+# {0} clear, {1} full, {2} StructureGrid.MaxChance * 100:0
+Näher als {0} Blöcke am Start gibt es keines. Danach werden sie häufiger; ab {1} Blöcken trägt bis zu jedes dritte Feld eins ({2} von 100).
+	There are none closer than {0} blocks to the start. Beyond that they become more frequent; from {1} blocks on, up to one square in three holds one ({2} out of 100).
+Sie stehen nur auf trockenem, ziemlich ebenem Grund: nicht im Wasser, nicht im Sumpf, nicht am steilen Hang. Der Boden darunter wird meist geebnet.
+	They stand only on dry, fairly level ground: not in water, not in swamps, not on steep slopes. The ground beneath them is usually leveled.
+Die Orte folgen aus der Startzahl der Welt: Dieselbe Welt hat sie immer an denselben Stellen.
+	Their locations follow from the seed of the world: the same world always has them in the same places.
+Je weiter, desto jünger
+	The farther out, the later the age
+# {0} band
+Die Epoche eines Bauwerks richtet sich nach dem Abstand vom Start: je {0} Blöcke eine Epoche mehr. Die Zonen gehen ineinander über: Am häufigsten ist eine Epoche in der Mitte ihrer Zone, zu den Rändern hin mischen sich Bauwerke der Nachbarzonen darunter.
+	The age of a structure depends on its distance from the start: one age further every {0} blocks. The zones blend into one another: an age is most common in the middle of its zone, and toward the edges, structures from the neighboring zones mix in.
+Alle Bauwerke
+	All structures
+In dieser Welt gibt es noch keine Bauwerke.
+	There are no structures in this world yet.
+Maschinen, Öfen, Ambosse und Fässer sind dort nur noch Trümmer. Was von ihnen zu holen ist, steht im Artikel „Trümmer“.
+	Machines, furnaces, anvils and barrels there are nothing but wrecks. What you can still get out of them is explained in the article “Wrecks”.
+Alte Truhen
+	Old chests
+Eine alte Truhe sieht verwittert aus. Rechtsklick öffnet sie wie jede Truhe.
+	An old chest looks weathered. Right-click to open it like any chest.
+Beim ersten Öffnen füllt sie sich mit Vorräten, Saat und altem Werkzeug; reiche Truhen geben mehr. Metall ist selten: ab und zu Kupfer oder Zinn, fast nie Bronze, nie Eisen oder Stahl. Danach ist sie eine gewöhnliche Truhe: Was darin bleibt, gehört dir, und du kannst selbst etwas hineinlegen.
+	When you first open it, it fills with provisions, seeds and old tools; rich chests give more. Metal is rare: now and then copper or tin, hardly ever bronze, never iron or steel. After that it is an ordinary chest: whatever stays in it is yours, and you can put things in it yourself.
+Die Beute gibt es nur einmal. Eine leere Truhe füllt sich nicht wieder. Wer eine ungeöffnete Truhe zerschlägt, bekommt die Beute auch.
+	The loot comes only once. An empty chest does not fill up again. If you smash an unopened chest, you get the loot too.
+Was in einer Truhe liegt, folgt aus der Startzahl und dem Ort: Dieselbe Truhe ist in jeder Kopie der Welt gleich gefüllt.
+	What a chest holds follows from the seed and the location: the same chest has the same contents in every copy of the world.
+Alte Fackelhalter
+	Old torch holders
+An den Wänden hängen alte Fackelhalter. Manche brennen noch: Eine Fackel im Halter brennt ewig, nur Nässe löscht sie (Regen unter freiem Himmel, Wasser über oder neben dem Halter).
+	Old torch holders hang on the walls. Some are still burning: a torch in a holder burns forever, only water puts it out (rain under the open sky, water above or next to the holder).
+Erloschene Fackeln zündet man mit Feuerbohrer oder brennender Fackel an (rechte Maustaste halten).
+	Light dead torches with a fire drill or a burning torch (hold the right mouse button).
+Den alten Halter kann man nicht herstellen, nur in Bauwerken finden. Wer ihn abbaut, bekommt ihn als Gegenstand.
+	The old holder cannot be crafted, only found in structures. If you break it, you get it as an item.
+Wer dort wohnt
+	Who lives there
+Bauwerke sind nicht leer. Solange du in der Nähe bist, erscheinen an bestimmten Stellen der Bauwerke von Zeit zu Zeit Monster, in Lagern der Stein- und Kupferzeit auch Wölfe.
+	Structures are not empty. While you are nearby, monsters appear from time to time at certain spots in them, and in Stone Age and Copper Age camps wolves do too.
+# {0} StructureLife.MinDistance:0, {1} StructureLife.MaxDistance:0
+Es erscheint nur etwas an Stellen, die {0} bis {1} Blöcke von dir entfernt liegen und nicht direkt vor dir: Du siehst nichts aus dem Nichts auftauchen.
+	Things only appear at spots that are {0} to {1} blocks away from you and not right in front of you: you never see anything pop up out of nowhere.
+# {0} StructureLife.CrowdRadius:0, {1} StructureLife.MaxResidents
+Um jede dieser Stellen stehen im Umkreis von {0} Blöcken höchstens {1} Bewohner auf einmal. Dazu gelten die gewöhnlichen Grenzen für Monster und Tiere um den Spieler.
+	Within {0} blocks of each of these spots, there are at most {1} inhabitants at a time. The usual limits for monsters and animals around the player apply as well.
+Sie bleiben nicht für immer: Wer sich weit entfernt, dem verschwinden sie wieder, und Schlickgänger zerfallen im Tageslicht.
+	They do not stay forever: if you move far away, they disappear again, and mire walkers crumble in daylight.
+Wo Monster ausgeschaltet sind (Weltoption) und in der Schonfrist am Anfang erscheint niemand.
+	Nobody appears where monsters are switched off (world option) or during the grace period at the beginning.
+# {0} string.Join(" und ", graves)
+{0}: Hier wohnen nur Klüftlinge, im Freien erscheint nichts.
+	{0}: only craglings live here, and nothing appears outdoors.
+Licht mitbringen
+	Bring light
+# {0} StructureLife.DarkLight
+Dunkle Räume sind das Revier der Klüftlinge: Wo das Licht höchstens {0} von 15 ist, erscheinen sie, auch am hellen Tag. Ohne Licht ist ein Bauwerk nie sicher.
+	Dark rooms are the territory of the craglings: they appear wherever the light is {0} out of 15 or less, even in broad daylight. Without light, a structure is never safe.
+# {0} StructureLife.DarkLight
+Feuerlicht hält alle fern: Wo eine Fackel, ein brennender Halter oder eine Lampe das Licht über {0} hebt, erscheint niemand. Stell Fackeln auf und zünde die erloschenen Halter an, bevor du dich an einer Truhe zu schaffen machst.
+	Firelight keeps them all away: where a torch, a burning holder or a lamp raises the light above {0}, nobody appears. Set up torches and light the dead holders before you get busy with a chest.
+# {0} Darkness.MaxLight
+Monster, die schon da sind, betreten kein Licht über {0} und greifen niemanden an, der darin steht. Sie lauern am dunklen Rand. Eine brennende Fackel in der Hand schützt dich genauso. Die Wölfe in den Lagern stört Licht nicht.
+	Monsters that are already there do not enter light above {0} and do not attack anyone standing in it. They lurk at the dark edge. A burning torch in your hand protects you just the same. The wolves in the camps do not mind light.
+Draußen kommen nachts die Schlickgänger. Bei Tageslicht lassen sie dich in Ruhe.
+	Outside, the mire walkers come at night. In daylight they leave you alone.
+Weit draußen liegt nichts, was dir eine Epoche erspart. Der Weg lohnt sich für Vorräte, Saat, Leder, Kerzen und die alten Fackelhalter; ohne Rüstung und Proviant ist er gefährlich.
+	Nothing far out there lets you skip an age. The trip is worth it for provisions, seeds, leather, candles and the old torch holders; without armor and food it is dangerous.
+# {0} attacks
+Zieh Rüstung an, die zum Bewohner passt: {0}. Der Artikel „Schadensarten“ sagt, was dagegen hilft.
+	Wear armor that suits the inhabitant: {0}. The article “Damage types” tells you what helps against it.
+Nimm Fackeln und etwas zu essen mit. Leuchte zuerst den Raum aus, dann öffne die Truhe.
+	Bring torches and something to eat. Light up the room first, then open the chest.
+Ruinen und Bauwerke
+	Ruins and structures

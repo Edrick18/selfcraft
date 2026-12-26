@@ -25,24 +25,25 @@ public static partial class Models
     {
         var work = GroundWork.Progress.Read(items);
         bool leans = GroundPiles.IsLeaning(block);
-        if (!leans && GroundPiles.IsHeap(items))
+        if (!leans && GroundPiles.HeapAt(items) is { } heap)
         {
             var (id, count) = (items[0].Id, items[0].Count);
             if (work is { } top && top.Fits(items)) // das oberste Stück ist in Arbeit, der Rest liegt darunter
             {
-                if (count > 1) Copy(m, HeapMesh(id, count - 1), sky, light);
+                if (count > 1) Copy(m, GroundHeaps.Of(id, count - 1) == heap ? HeapMesh(id, count - 1) : BuildHeap(id, count - 1, 0, heap), sky, light);
                 EmitWorked(m, top, BuildHeap(id, count, count - 1), () => Lying(GroundWork.For(id)!.Output, 0, guns), sky, light);
             }
             else Copy(m, HeapMesh(id, count), sky, light);
             return;
         }
-        bool pairs = GroundPiles.InPairs(items);
+        bool pairs = GroundPiles.InPairs(items), single = items.Take(ContainerRules.GroundSlots).Count(s => !s.IsEmpty) == 1;
         for (int i = 0; i < items.Count && i < ContainerRules.GroundSlots; i++)
         {
             var it = items[i];
             if (work is { } busy && busy.Slot == i && busy.Fits(items)) // Models.GroundWork.cs
             {
-                EmitWorked(m, busy, Lying(it.WithCount(1), i, guns), () => Lying(GroundWork.For(it.Id)!.Output, i, guns), sky, light);
+                bool alone = GroundPiles.FillsBlock(items, i);
+                EmitWorked(m, busy, Lying(it.WithCount(1), i, guns, alone), () => Lying(GroundWork.For(it.Id)!.Output, i, guns, alone), sky, light);
                 if (it.Count == 1) continue;
                 it = it.WithCount(it.Count - 1);
             }
@@ -50,26 +51,43 @@ public static partial class Models
             if (leans) LeanTool(m, UprightTool(it, guns), i % 2, GroundPiles.WallOf(block), sky, light);
             else if (pairs) LayTool(m, UprightTool(it, guns), i % 2, it.Id, sky, light);
             else if (GroundPiles.IsLamp(it.Id)) Pile(m, Item(it.Id), 1, 1, i, 0, QuarterAt(i), (6.4f, 11, 6.4f), 0.8f, sky, light, lit: true);
-            else LaySmall(m, it, i, guns, sky, light);
+            else LaySmall(m, it, i, guns, sky, light, GroundPiles.FillsBlock(items, i), single);
         }
     }
 
     /// <summary>Kleines in seinem Viertel (Filets, Scheiben und Käse auch zu mehreren), Großes allein in der Mitte.</summary>
-    private static void LaySmall(MeshData m, ItemStack it, int slot, GunBook? guns, float sky, float light)
+    private static void LaySmall(MeshData m, ItemStack it, int slot, GunBook? guns, float sky, float light, bool alone, bool single = false)
     {
         var body = GoodsBody(it, guns);
         if (body.IsEmpty) return;
-        bool alone = GroundPiles.Layout(it.Id).Spots == 1 && GroundPiles.HeapOf(it.Id) is null;
         int shown = alone ? 1 : System.Math.Min(it.Count, 4);
+        if (shown == 1 && TrueLength(it.Id) is > 0 and var length)
+        {
+            LayStruck(m, OnItsBack(IsArrowhead(it.Id) ? Straight(body) : body), length, alone ? (8, 0, 8) : QuarterAt(slot), alone || single, it.Id * 7 + slot, sky, light);
+            return;
+        }
         Pile(m, Laid(body, GoodsBody(SizedLike(it.Id))), shown, shown > 1 ? 4 : 1, slot * 7 + it.Id, 0, alone ? (8, 0, 8) : QuarterAt(slot), alone ? (15, 14, 15) : (7.4f, 9, 7.4f), alone ? 1 : 0.75f, sky, light,
             SizeOf(it.Id, true));
     }
 
+    /// <summary>
+    /// Geschlagenes und Geschmiedetes liegt so groß da, wie es vom Stein oder vom Amboss kam. Ist es länger als sein Viertel, rückt es zur Mitte, solange es
+    /// allein im Block liegt; daneben ist es so klein, dass jedes in seinem Viertel bleibt.
+    /// </summary>
+    private static void LayStruck(MeshData m, MeshData flat, float length, (float X, float Y, float Z) at, bool single, int seed, float sky, float light)
+    {
+        var (low, high) = BoundsOf(flat);
+        float w = (high.X - low.X) * 16, d = (high.Z - low.Z) * 16, scale = MathF.Min(length, single ? 15.4f : 7.4f) / MathF.Max(w, d);
+        float yaw = ((float)Gen.Hashing.Unit(5131, seed, 1, 1) - 0.5f) * MathF.Min(10, 40 / length);
+        static float Inside(float at, float size) => System.Math.Clamp(at, MathF.Min(8, size / 2 + 0.4f), MathF.Max(8, 15.6f - size / 2));
+        Put(m, flat, scale, yaw, 0, (Inside(at.X, w * scale), 0, Inside(at.Z, d * scale)), ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2), sky, light);
+    }
+
     /// <summary>Ein einzelnes Stück so hingelegt, wie es in diesem Feld liegt.</summary>
-    private static MeshData Lying(ItemStack one, int slot, GunBook? guns)
+    private static MeshData Lying(ItemStack one, int slot, GunBook? guns, bool alone = false)
     {
         var m = new MeshData();
-        LaySmall(m, one.WithCount(1), slot, guns, 1, 1);
+        LaySmall(m, one.WithCount(1), slot, guns, 1, 1, alone);
         return m;
     }
 

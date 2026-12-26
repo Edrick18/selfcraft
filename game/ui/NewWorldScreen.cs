@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Server;
 
 namespace Selfcraft.Game.Ui;
@@ -176,7 +177,7 @@ public partial class NewWorldScreen : Control
         top.AddThemeConstantOverride("separation", 12);
         content.AddChild(top);
         top.AddChild(new Label { Text = "Name der Welt" });
-        top.AddChild(_name = Edit("", "Neue Welt"));
+        top.AddChild(_name = Edit("", Lang.Say("Neue Welt")));
         top.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0) });
         top.AddChild(new Label { Text = "Startzahl" });
         top.AddChild(_seed = Edit("zufällig", ""));
@@ -203,7 +204,7 @@ public partial class NewWorldScreen : Control
         foreach (var rule in WorldPresets.Telling)
         {
             var cell = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(268, 0) };
-            var name = new Label { Text = rule.Name, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            var name = Speech.Sense(new Label { Text = rule.Name, SizeFlagsHorizontal = SizeFlags.ExpandFill }, "Regel");
             var value = new Label { HorizontalAlignment = HorizontalAlignment.Right };
             cell.AddChild(name);
             cell.AddChild(value);

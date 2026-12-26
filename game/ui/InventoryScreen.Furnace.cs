@@ -24,17 +24,15 @@ public partial class InventoryScreen
     {
         ContainerKind.Campfire => new([ContainerRules.InputSlot, 4, 5, 6, 7], [ContainerRules.OutputSlot], ContainerRules.FuelSlot),
         ContainerKind.Smelter => new([1, 2, 3, 4], [ContainerRules.SmelterMoldSlot, ContainerRules.SmelterOutputSlot], ContainerRules.FuelSlot),
-        ContainerKind.Bloomery => new(ContainerRules.InputSlots(kind), [ContainerRules.OutputSlot], ContainerRules.FuelSlot),
         ContainerKind.Forge => new([ContainerRules.ForgeHeatSlot, Casting.CrucibleSlot, 4, 5, 6, 7], [], ContainerRules.FuelSlot, Arrow: false),
         ContainerKind.Cementation => new([ContainerRules.CementPackSlot, 2, 3, 4, 5], [], ContainerRules.FuelSlot, Ghost: ItemIds.BlisterSteel),
         ContainerKind.CokeOven => new([], [ContainerRules.CokeSlot], ContainerRules.FuelSlot),
         ContainerKind.BlastFurnace => new([.. ContainerRules.InputSlots(kind), ContainerRules.BlastFluxSlot], [ContainerRules.OutputSlot, ContainerRules.BlastSlagSlot],
             ContainerRules.FuelSlot),
         ContainerKind.Finery => new([ContainerRules.InputSlot], [ContainerRules.OutputSlot], ContainerRules.FuelSlot),
-        ContainerKind.Oven => new([], [1, 2, 3, 4], Baking.FuelSlot),
         ContainerKind.SteamEngine or ContainerKind.SteamBoiler => new([], [], ContainerRules.FuelSlot, Arrow: false),
         ContainerKind.MineLoco => new([], [], 0, Arrow: false),
-        ContainerKind.Mill or ContainerKind.Sawmill or ContainerKind.WireDrawer or ContainerKind.StampMill => new([ContainerRules.MachineInSlot], [ContainerRules.MachineOutSlot]),
+        ContainerKind.Mill or ContainerKind.Sawmill or ContainerKind.WireDrawer => new([ContainerRules.MachineInSlot], [ContainerRules.MachineOutSlot]),
         ContainerKind.ElectricFurnace => new([.. ContainerRules.InputSlots(kind), ContainerRules.MachineExtraSlot], [ContainerRules.MachineOutSlot]),
         ContainerKind.SolderRobot => new([Soldering.BoardSlot, Soldering.ChipSlot, Soldering.TinSlot], [Soldering.OutSlot]),
         ContainerKind.Lathe or ContainerKind.CasePress or ContainerKind.MillingMachine or ContainerKind.MachiningCenter => new([.. Enumerable.Range(MachineTools.BlankSlot, MachineTools.OutSlot)], [MachineTools.OutSlot, MachineTools.SwarfSlot]),
@@ -53,7 +51,6 @@ public partial class InventoryScreen
     private Label _arrowText = null!, _heatNow = null!, _stateHead = null!, _stateText = null!;
     private HeatBar _heat = null!;
     private FillBar _melt = null!;
-    private readonly List<(int Slot, FillBar Bar)> _bake = new();
     private static readonly Color MeltCopper = new("b4592f"), MeltTin = new("97958c"), MeltBronze = new("ab7a33");
 
     private void BuildProcess(Control parent)
@@ -135,7 +132,6 @@ public partial class InventoryScreen
         foreach (var host in new Control[] { _flowTop, _flowFuel, _flowOut, _flowHidden }.Concat(StoveHosts()).Concat(StandHosts()).Concat(CrafterHosts()).Concat(IceboxHosts()))
             foreach (var child in host.GetChildren()) { host.RemoveChild(child); child.QueueFree(); }
         _vesselGap = null;
-        _bake.Clear();
         _groups.Clear();
     }
 
@@ -143,7 +139,7 @@ public partial class InventoryScreen
     private Control FlowHost(Flow flow, int slot) =>
         slot == flow.Fuel ? _flowFuel : flow.In.Contains(slot) ? _flowTop : flow.Out.Contains(slot) ? _flowOut : _flowHidden;
 
-    /// <summary>Nach dem Anlegen der Felder: Reihenfolge, Lücken, Backbalken und das Schattenbild des Ergebnisses.</summary>
+    /// <summary>Nach dem Anlegen der Felder: Reihenfolge, Lücken und das Schattenbild des Ergebnisses.</summary>
     private void ArrangeFlow(ContainerKind kind, Flow flow)
     {
         for (int i = 0; i < flow.In.Length; i++) _flowTop.MoveChild(_containerCells[flow.In[i]], i);
@@ -154,13 +150,6 @@ public partial class InventoryScreen
             _flowTop.AddChild(_vesselGap);
             _flowTop.MoveChild(_vesselGap, 1);
         }
-        if (kind == ContainerKind.Oven)
-            foreach (int slot in flow.Out)
-            {
-                var bar = new FillBar(SlotSize, 18) { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
-                _containerCells[slot].AddChild(bar);
-                _bake.Add((slot, bar));
-            }
         if (flow.Ghost != 0)
         {
             var cell = new VBoxContainer();
@@ -232,12 +221,9 @@ public partial class InventoryScreen
         ContainerKind.PitKiln => "Brennen",
         ContainerKind.Barrel => "Reifen",
         ContainerKind.Smelter => "Schmelzen",
-        ContainerKind.Bloomery => "Verhütten",
         ContainerKind.Cementation => "Zementieren",
         ContainerKind.Mill => "Mahlen",
         ContainerKind.Sawmill => "Sägen",
-        ContainerKind.StampMill => "Zerstoßen",
-        ContainerKind.TripHammer => "Hämmern",
         ContainerKind.WireDrawer => "Ziehen",
         ContainerKind.ElectricFurnace => "Schmelzen",
         ContainerKind.Battery or ContainerKind.Charger => "Ladung",
@@ -247,7 +233,6 @@ public partial class InventoryScreen
         ContainerKind.BlastFurnace => "Verhütten",
         ContainerKind.Finery => "Frischen",
         ContainerKind.CokeOven => "Verkoken",
-        ContainerKind.Oven => "Backen",
         _ => "Schmieden",
     };
 
@@ -288,10 +273,6 @@ public partial class InventoryScreen
             case ContainerKind.CokeOven: Need(Smithing.CokeMinTemperature, "Koks ab"); break;
             case ContainerKind.BlastFurnace: Need(Mechanics.BlastWorkTemperature, "Roheisen ab"); break;
             case ContainerKind.Finery: Need(Mechanics.FineryWorkTemperature, "frischt ab"); break;
-            case ContainerKind.Oven:
-                Need(Baking.BakeTemperature, "backt ab");
-                if (c.Slots.Skip(Baking.FirstSlot).Any(Hardening.WantsTemper)) Need(Hardening.SoftenFrom, "Werkzeug wird weich ab");
-                break;
         }
         return marks;
     }
@@ -306,7 +287,6 @@ public partial class InventoryScreen
         foreach (var raw in body.Split(new[] { " · ", "\n" }, StringSplitOptions.RemoveEmptyEntries))
         {
             string part = raw.Replace("Gebläse: Kraft:", "Gebläsekraft:");
-            if (kind == ContainerKind.Oven && part.StartsWith("Backt:")) continue; // zeigen die Balken unter den Broten
             if (kind == ContainerKind.Smelter && part.StartsWith("Schmelze:"))
             {
                 // Was darin ist, steht im Balken; hier bleiben nur Warnungen wie „zu wenig Zinn für Bronze“
@@ -315,7 +295,6 @@ public partial class InventoryScreen
             }
             if (kind is ContainerKind.BlastFurnace or ContainerKind.CokeOven && part.StartsWith("Je ")) continue;
             if (kind == ContainerKind.Finery && part.StartsWith("Ziel ")) continue; // zeigt der gedrückte Knopf
-            if (kind == ContainerKind.Bloomery && part.StartsWith("Kamin steht.")) part = "Kamin steht.";
             lines.Add(part);
         }
         if (kind == ContainerKind.BlastFurnace && fluxLeft > 0 && !lines.Any(l => l.Contains("Zuschlag")))
@@ -336,12 +315,6 @@ public partial class InventoryScreen
         _flame.TooltipText = c.Lit ? "Feuer" : embers ? "Glut" : "Aus";
 
         float progress = c.Progress;
-        if (kind == ContainerKind.Oven)
-        {
-            var raw = flow.Out.Select(Slot).Where(s => !s.IsEmpty && Baking.Bakes(s.Id)).ToList();
-            progress = raw.Count == 0 ? 0 : (float)raw.Average(s => Baking.Percent(s) / 100.0);
-            ShowBakeBars(Slot);
-        }
         // Tiegel in der Feuerstelle: wie weit er geschmolzen ist
         if (kind == ContainerKind.Campfire && Slot(ContainerRules.InputSlot).Id is ItemIds.Crucible or ItemIds.CrucibleMolten)
             progress = c.Gauges.Melted;
@@ -358,7 +331,7 @@ public partial class InventoryScreen
         var g = c.Gauges;
         double heat = g.Temperature;
         double fireMax = g.FireMax;
-        bool afterheat = g.Heat == HeatState.Afterheat, glowing = g.Heat == HeatState.Embers;
+        bool glowing = g.Heat == HeatState.Embers;
         bool broken = g.Incomplete;
 
         var needs = g.Heat != HeatState.None ? NeededHeat(c) : new List<HeatBar.Mark>();
@@ -394,8 +367,6 @@ public partial class InventoryScreen
         {
             (head, tone) = ("", UiTheme.Ink);
         }
-        else if (kind == ContainerKind.Oven && c.Lit) (head, tone) = ("Das Feuer heizt den Ofen", UiTheme.Amber);
-        else if (kind == ContainerKind.Oven && afterheat) (head, tone) = ("Die Nachhitze backt", UiTheme.Good);
         else if (c.Lit)
         {
             if (needs.Count == 0) (head, tone) = ("Das Feuer brennt", UiTheme.Amber);
@@ -408,19 +379,6 @@ public partial class InventoryScreen
         else (head, tone) = (noFuel ? "Aus – Brennstoff fehlt" : "Aus", UiTheme.InkSoft);
 
         ShowState(head, tone, lines, broken);
-    }
-
-    /// <summary>Balken unter den Broten: wie weit jeder Platz im Lehmbackofen gebacken ist.</summary>
-    private void ShowBakeBars(Func<int, ItemStack> slotAt)
-    {
-        foreach (var (slot, bar) in _bake)
-        {
-            var s = slotAt(slot);
-            bar.Modulate = new Color(1, 1, 1, s.IsEmpty ? 0 : 1);
-            if (s.IsEmpty) continue;
-            if (Baking.Bakes(s.Id)) bar.Set(Baking.Percent(s) / 100f, $"{Baking.Percent(s)} %", UiTheme.Ochre);
-            else bar.Set(1, "fertig", UiTheme.Moss);
-        }
     }
 
     /// <summary>Temperaturband mit den nötigen Temperaturen und der des Feuers; ohne Wärmeangabe bleibt es weg.</summary>

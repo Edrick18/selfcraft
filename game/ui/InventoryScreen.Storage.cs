@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.World;
 using Selfcraft.Game.World;
@@ -92,7 +93,7 @@ public partial class InventoryScreen
         foreach (var cat in ItemCategories.Tabs)
         {
             var c = cat;
-            var b = SmallButton(ItemCategories.ShortName(cat), () => { _terminalTab = c; RefreshTerminal(); });
+            var b = Speech.Sense(SmallButton(ItemCategories.ShortName(cat), () => { _terminalTab = c; RefreshTerminal(); }), "Regel");
             b.ToggleMode = true;
             b.TooltipText = ItemCategories.Name(cat);
             b.ShowIcon(BlockMaterials.Icon(TabPicture(cat)));
@@ -212,9 +213,9 @@ public partial class InventoryScreen
         list = _terminalSort switch
         {
             1 => list.OrderByDescending(e => e.Count),
-            2 => list.OrderBy(e => ItemCategories.Of(e.ItemId)).ThenBy(e => ItemRegistry.Get(e.ItemId).Name),
+            2 => list.OrderBy(e => ItemCategories.Of(e.ItemId)).ThenBy(e => Lang.Say(ItemRegistry.Get(e.ItemId).Name)),
             3 => list.OrderByDescending(e => e.LastStored),
-            _ => list.OrderBy(e => ItemRegistry.Get(e.ItemId).Name, StringComparer.CurrentCulture),
+            _ => list.OrderBy(e => Lang.Say(ItemRegistry.Get(e.ItemId).Name), StringComparer.CurrentCulture),
         };
         var shown = list.OrderBy(e => pinned.Contains(e.ItemId) ? 0 : 1).ToList(); // stabil: Angeheftetes zuerst
         TerminalShown = shown.Count;
@@ -298,7 +299,7 @@ public partial class InventoryScreen
     {
         if (_client.Terminal is not { } t) return;
         foreach (var e in t.Entries)
-            have.Add(new ItemStack(e.ItemId, (int)Math.Min(e.Count, 64 * 4), e.Data, e.Extra));
+            have.Add(new ItemStack(e.ItemId, (int)Math.Min(e.Count, ItemRegistry.MaxStack(e.ItemId) * 4), e.Data, e.Extra));
     }
 
     // ---------------- Einstellungen in Blöcken ----------------
@@ -335,7 +336,7 @@ public partial class InventoryScreen
                     int value = (int)cat;
                     var b = SmallButton(cat == ItemCategory.Single ? "Nur Sorte am Mauszeiger" : ItemCategories.ShortName(cat),
                         () => _client.ContainerSetting(SettingKey.ChestRule, value));
-                    b.ToggleMode = true;
+                    Speech.Sense(b, "Regel").ToggleMode = true;
                     b.SetPressedNoSignal(c.Setting == value);
                     if (cat != ItemCategory.Single) b.TooltipText = ItemCategories.Name(cat);
                     _settingsBox.AddChild(b);

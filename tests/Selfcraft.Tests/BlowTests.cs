@@ -30,7 +30,7 @@ public static class BlowTests
     {
         foreach (ushort id in new[] { BlockIds.TallGrass, BlockIds.TallGrassCut, BlockIds.Fern, BlockIds.SnowLayer, BlockIds.Reed, BlockIds.BerryBush, BlockIds.BerryBushRipe, BlockIds.Air, BlockIds.Water })
             Assert.True(!Blows.Stops(id), $"{BlockRegistry.Get(id).Name} hält nichts auf");
-        foreach (ushort id in new[] { BlockIds.Stone, Gates.FenceGate(0, true), BlockIds.WoodDoor, BlockIds.WattleFence, BlockIds.Chest, BlockIds.Vessel, BlockIds.Axle })
+        foreach (ushort id in new[] { BlockIds.Stone, Gates.FenceGate(0, true), BlockIds.WoodDoor, BlockIds.WattleFence, BlockIds.Chest, BlockIds.Vessel, BlockIds.Axle, BlockIds.WorkSpot })
             Assert.True(Blows.Stops(id), $"{BlockRegistry.Get(id).Name} hält auf");
         foreach (var d in BlockRegistry.All)
             if (d.Solid && VoxelRaycast.IsSelectable(d.Id)) Assert.True(Blows.Stops(d.Id), $"{d.Name} ist fest und hält auf");
@@ -45,5 +45,27 @@ public static class BlowTests
         Assert.Equal(5, VoxelRaycast.Cast(new Row(BlockIds.TallGrass), eye, ahead, 8, Blows.Stops)!.Value.Block.Z, "der Schlag erst die Mauer");
         Assert.True(VoxelRaycast.Cast(new Row(BlockIds.TallGrass), eye, ahead, 3, Blows.Stops) is null, "bis zum Tier davor ist der Weg frei");
         Assert.Equal(1, VoxelRaycast.Cast(new Row(BlockIds.Stone), eye, ahead, 8, Blows.Stops)!.Value.Block.Z, "eine Mauer hält ihn auf");
+    }
+
+    /// <summary>Beerensträucher und Stecklinge schaut man an und pflückt sie, der Hieb geht hindurch, und niemand stößt sich an ihnen.</summary>
+    [Test]
+    public static void ABlowGoesThroughEveryBerryBush()
+    {
+        var eye = new Vec3d(0.5, 1.5, 0.1);
+        var ahead = new Vec3d(0, 0, 1);
+        int bushes = 0;
+        foreach (var kind in BerryBushes.Kinds)
+        foreach (var stage in Enum.GetValues<BushStage>())
+        foreach (var health in Enum.GetValues<BushHealth>())
+        {
+            ushort id = BerryBushes.BlockOf(kind, stage, health);
+            string name = $"{kind.Name}, {stage}, {health}";
+            Assert.Equal(1, VoxelRaycast.Cast(new Row(id), eye, ahead, 8, VoxelRaycast.IsSelectable)!.Value.Block.Z, $"{name}: der Blick trifft den Strauch");
+            Assert.Equal(5, VoxelRaycast.Cast(new Row(id), eye, ahead, 8, Blows.Stops)!.Value.Block.Z, $"{name}: der Schlag erst die Mauer");
+            Assert.True(VoxelRaycast.Cast(new Row(id), eye, ahead, 3, Blows.Stops) is null, $"{name}: bis zum Tier davor ist der Weg frei");
+            Assert.True(!Bulk.Has(id), $"{name}: kein Körper");
+            bushes++;
+        }
+        Assert.True(bushes >= 160, $"nur {bushes} Sträucher geprüft");
     }
 }

@@ -267,18 +267,19 @@ public partial class Probe
 
         // Zerschlagen: am Boden, siehe WorldCraftGround (Probe.WorldCraft.cs)
 
-        // Pochwerk: Das Fenster zeigt Klumpen und Kristalle in je einer Zeile
+        // Pochwerk: Klumpen mit Strg hineinlegen
         server.ClearInventoryForTest("Probe");
         var mill = P(0, 0, 0);
         s.Player.Teleport(V(0, 0, 3));
         server.SetBlocks((mill, Facings.Make(BlockIds.StampMill, 0)), (mill.Offset(0, 1, 0), BlockIds.StampMillTop));
         await Until(() => s.Client.World.GetBlock(mill.Offset(0, 1, 0)) == BlockIds.StampMillTop, 3, "Pochwerk steht");
-        server.PutInContainerForTest(mill, ContainerRules.MachineInSlot, new ItemStack(lump, 12));
-        s.Client.UseBlock(mill);
-        await Until(() => s.Client.Container?.Kind == ContainerKind.StampMill, 3, "Pochwerk offen");
+        server.SetSlotForTest("Probe", 0, new ItemStack(lump, 12));
+        await Until(() => Count(lump) == 12, 3, "Klumpen in der Hand");
+        s.Client.SelectSlot(0);
+        s.Client.UseBlock(mill, many: true);
+        await Until(() => server.ContainerSlotsForTest(mill)[ContainerRules.MachineInSlot].Count == HandFed.Many && Count(lump) == 12 - HandFed.Many, 3, "fünf Klumpen im Pochwerk");
         await Seconds(1);
         Shot("klumpen_pochwerk");
-        s.SetInventoryOpen(false);
 
         // Lexikon: Seite des Klumpens und der Abschnitt über das Zerschlagen
         s.OpenLexicon($"item:{OreLumps.InGrade(lump, OreGrade.Medium)}");
@@ -377,13 +378,19 @@ public partial class Probe
         server.ClearInventoryForTest("Probe");
         await Seconds(0.4);
         await Give((ItemIds.IronOreChunk, 12), (ItemIds.LimoniteChunk, 9), (ItemIds.MagnetiteChunk, 14), (ItemIds.Charcoal, 20));
-        s.Client.UseBlock(bloomery);
-        await Until(() => s.Client.Container?.Kind == ContainerKind.Bloomery, 3, "Rennofen offen");
-        await Put(ItemIds.IronOreChunk, ItemIds.LimoniteChunk, ItemIds.MagnetiteChunk, ItemIds.Charcoal);
+        foreach (ushort id in (ushort[])[ItemIds.IronOreChunk, ItemIds.LimoniteChunk, ItemIds.MagnetiteChunk, ItemIds.Charcoal])
+        {
+            s.Client.SelectSlot(Slot(id));
+            await Seconds(0.2);
+            for (int i = 0; i < 4 && Count(id) > 0; i++)
+            {
+                s.Client.UseBlock(bloomery, many: true);
+                await Seconds(0.1);
+            }
+        }
         await Seconds(0.6);
-        Note($"Rennofen: {s.Client.Container!.Info}");
+        Note("Rennofen: " + HearthView.BloomeryText(s.Client.Displays.GetValueOrDefault(bloomery)).Replace("\n", " / "));
         Shot("rennofen_drei_erze");
-        s.SetInventoryOpen(false);
         server.SetBlocks((bloomery, BlockIds.Air));
         server.ClearInventoryForTest("Probe");
         s.Player.Body.Pitch = 0;

@@ -20,7 +20,7 @@ public partial class Probe
         "Eichenstamm", "Birkenstamm", "Kiefernstamm", "Ahornstamm", "Lärchenstamm", "Walnussstamm", "Akazienstamm", "Sumpfzypressenstamm", "Mammutbaumstamm", "Kapokstamm", "Ebenholzstamm", "Purpurherzstamm",
         "Truhe", "Lagerbrett", "Holztür", "Einfache Tür", "Fass", "Handmühle", "Sägewerk", "Achse", "Kleines Wasserrad", "Hammerwerk", "Trichter", "Rutsche", "Futtertrog", "Obstpresse", "Flechtzaun", "Holzleiter", "Blasebalg", "Brotbrett",
         "Holztisch", "Stuhl", "Regal", "Schrank",
-        "Annahmetruhe", "Ausgabetruhe", "Lagerbuch", "Lagerkontor", "Lagermelder", "Verteilergetriebe", "Bremse", "Förderband", "Göpel", "Vitrine", "Schreibtisch", "Schild", "Werkzeugwand", "Falltür", "Gatter", "Sprossenfenster",
+        "Annahmetruhe", "Ausgabetruhe", "Lagerbuch", "Lagerkontor", "Lagermelder", "Verteilergetriebe", "Bremse", "Förderband", "Göpel", "Vitrine", "Schreibtisch", "Schild", "Werkzeugwand", "Falltür", "Flechtzauntor", "Sprossenfenster",
     ];
 
     private static readonly string[] StyleWallNames =

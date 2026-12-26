@@ -86,6 +86,7 @@ public static class ServerTests
             new EntityRemoveMsg(9),
             new EntityHurtMsg(10),
             new EntityStrikeMsg(11),
+            new EntityMoodMsg(12, Selfcraft.Core.Entities.Mood.Threat),
             new KnockbackMsg(new Vec3d(3, 4, 0)),
             new ClickSlotMsg(SlotArea.Grid, 4, 2),
             new ClickSlotMsg(SlotArea.Inventory, 61, 0, -5),
@@ -110,6 +111,9 @@ public static class ServerTests
             var back = Protocol.Decode(frame.AsSpan(4));
             Assert.Equal(m, back, $"Nachricht {m.Type}");
         }
+        var shrooms = new ShroomsMsg([2, 0, 1], [(1, new ShroomEffect(6.5f, 0.4f)), (2, default)]);
+        var shroomsBack = (ShroomsMsg)Protocol.Decode(Protocol.Encode(shrooms).AsSpan(4));
+        Assert.True(shroomsBack.Names.SequenceEqual(shrooms.Names) && shroomsBack.Known.SequenceEqual(shrooms.Known), "Nachricht Shrooms");
         var smith = new SmithStateMsg(true, new BlockPos(4, 5, 6), new ItemStack(ItemIds.SmithPiece0, 1, 77 << 12 | 900), 3, Enumerable.Repeat((byte)2, 256).ToArray());
         var smithBack = (SmithStateMsg)Protocol.Decode(Protocol.Encode(smith).AsSpan(4));
         Assert.True(smithBack.Open && smithBack.Anvil == smith.Anvil && smithBack.Item == smith.Item && smithBack.Recipe == 3

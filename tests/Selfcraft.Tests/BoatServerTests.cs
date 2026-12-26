@@ -81,7 +81,7 @@ public static class BoatServerTests
         public void Hold(ItemStack stack, int slot = 0)
         {
             Server.SetSlotForTest("Anna", slot, stack);
-            Until(() => A.Inventory[slot] == stack, "im Feld");
+            Until(() => Assert.Placed(A.Inventory[slot], stack), "im Feld");
             A.SelectSlot(slot);
         }
 
@@ -223,6 +223,25 @@ public static class BoatServerTests
         g.Until(() => g.Server.BoatsForTest().Length == 0, "zersägt");
         g.Until(() => g.Count(ItemIds.RowBoatKeel) == 1 && g.Count(ItemIds.Stick) == 12 && g.Count(birch) == 5 && g.Count(oak) == planks - 5 && g.Count(ItemIds.Tallow) == 2
             && g.Count(ItemIds.Paddle) == 2, "alles kommt zurück, auch die richtigen Holzarten");
+    }
+
+    /// <summary>Mit Talg, der beim Abdichten in fast jedes Boot kommt: Er ist gestempelt, ehe der Spieler ihn zu sehen bekommt (<see cref="Assert.Placed"/>).</summary>
+    [Test]
+    public static void ATallowStackStampedBeforeItArrivesStillCountsAsPlaced()
+    {
+        using var g = new Game();
+        var tallow = new ItemStack(ItemIds.Tallow, 3);
+        g.Server.SetSlotForTest("Anna", 0, tallow);
+        long until = g.Server.TickForTest + 45;
+        for (int i = 0; i < 2000 && g.Server.TickForTest < until; i++) Thread.Sleep(10); // ohne Abholen: Beide Nachrichten warten
+        Assert.True(g.Server.TickForTest >= until, "45 Takte sind um");
+        g.Until(() => Assert.Placed(g.A.Inventory[0], tallow), "im Feld");
+        var seen = g.A.Inventory[0];
+        Assert.True(seen != tallow && Farming.IsStamped(seen), "der strenge Vergleich hätte hier vergeblich gewartet");
+        Assert.True(!Assert.Placed(seen with { Count = 2 }, tallow) && !Assert.Placed(seen with { Id = ItemIds.Beeswax }, tallow) && !Assert.Placed(ItemStack.Empty, tallow), "andere Menge, anderer Gegenstand, leer");
+        Assert.True(!Assert.Placed(seen with { Data = seen.Data + 1 }, seen), "wer eine Frist vorgibt, bekommt genau sie");
+        var axe = new ItemStack(ItemIds.FlintAxe, 1);
+        Assert.True(Assert.Placed(axe, axe) && !Assert.Placed(axe with { Data = 5 }, axe), "alles andere so streng wie bisher");
     }
 
     [Test]
@@ -478,6 +497,7 @@ public static class BoatServerTests
         g.Until(() => g.A.Aboard is null, "ausgestiegen");
         var at = g.Server.PositionForTest("Anna")!.Value;
         Assert.True(System.Math.Abs(at.Y - g.Feet.Y) < 0.01 && PlayerBody.Collides(g.A.World, at with { Y = at.Y - 0.1 }) && !PlayerBody.Collides(g.A.World, at), $"steht am Ufer ({at - new Vec3d(g.Feet.X, g.Feet.Y, g.Feet.Z)})");
+        g.Until(() => g.EventsA.OfType<ClientEvent.Teleported>().Any(), "die neue Stelle kommt an"); // eine eigene Nachricht, manchmal einen Takt nach dem Aussteigen
         Assert.True(g.EventsA.OfType<ClientEvent.Teleported>().Last().Position == at, "ihr Spiel weiß es");
         g.Server.RemoveBoatForTest(near);
 

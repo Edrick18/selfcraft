@@ -193,6 +193,7 @@ public sealed partial class GameServer
         }
         _leavesPerTick = System.Math.Max(_leavesPerTick, (int)System.Math.Ceiling(_leafFall.Count / (LeafSeconds * TicksPerSecond)));
         QueueLeafDecay(start);
+        TreeFelled(start); // Pilzzucht: Was an seinem Fuß angelegt war, stirbt mit ihm
         return true;
     }
 
@@ -281,6 +282,7 @@ public sealed partial class GameServer
     private bool UsePlanting(PlayerSession s, BlockPos pos, ushort block, bool sneak)
     {
         var held = s.Inventory.SelectedStack;
+        if (PlantCutting(s, pos, block)) return true; // Beerensträucher (GameServer.Berries.cs)
         if (!sneak || !TreeSeeds.IsSeed(held.Id) || !Soil.CanPlant(block)) return false;
         var above = pos.Offset(0, 1, 0);
         if (!BlockRegistry.Get(_world.GetBlock(above)).Replaceable) return true;

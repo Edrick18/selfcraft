@@ -15,6 +15,7 @@ public static partial class Sounds
         // Graben, Brechen, Setzen
         >= Sound.BreakStone and <= Sound.BreakMetal or >= Sound.DigStone and <= Sound.PlaceIce or Sound.BreakGlass or Sound.BreakIce or Sound.BreakClay or Sound.PlaceClay
             or Sound.RockChip or Sound.RockBounce => (0.08f, 2),
+        Sound.Pickup => (0.08f, 0), // man hört es oft hintereinander
         // Treffer und Schläge
         Sound.Hit or Sound.ArrowHit or Sound.ArrowClink or Sound.ArrowThud or Sound.BulletHit or >= Sound.Swing and <= Sound.ShieldMetal => (0.08f, 0),
         // Stimmen und Zufälliges aus der Natur: Tonhöhe und Lautstärke wählt schon, wer sie ruft (CreatureVoices, NatureVoices, GameServer.CreatureNoise), jedes Tier behält seine

@@ -140,7 +140,7 @@ public partial class InventoryScreen
         int pots = station?.Pots ?? _potRows.Length;
         bool steam = station is { Steam: true }, electric = station is { Electric: true }, fire = !steam && !electric;
         bool hot = steam ? UnderSteam(c) : c.Lit; // brennt, steht unter Dampf oder heizt mit Strom
-        bool embers = fire && !c.Lit && g.Heat is HeatState.Embers or HeatState.Afterheat;
+        bool embers = fire && !c.Lit && g.Heat == HeatState.Embers;
 
         _stoveFire.Visible = fire;
         _stoveSteam.Visible = !fire;

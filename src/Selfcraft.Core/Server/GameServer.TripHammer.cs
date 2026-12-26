@@ -150,8 +150,8 @@ public sealed partial class GameServer
     }
 
     /// <summary>
-    /// Rechtsklick auf das Hammerwerk (jede Ausrichtung): das Fenster sagt, was es gerade tut, und zeigt, was es schlagen kann. Alte
-    /// Spielstände: was noch in seinen früheren Feldern liegt, kommt zurück.
+    /// Rechtsklick auf das Hammerwerk (jede Ausrichtung): Es hat kein Fenster, sein Stand steht beim Anschauen da. Alte Spielstände: was noch in seinen
+    /// früheren Feldern liegt, kommt zurück.
     /// </summary>
     private bool UseTripHammer(PlayerSession s, BlockPos pos, ushort id)
     {
@@ -162,7 +162,6 @@ public sealed partial class GameServer
             GiveOrDrop(s, c.Slots[i], pos.Center + new Vec3d(0, 0.6, 0));
             c.Slots[i] = ItemStack.Empty;
         }
-        UseContainer(s, pos);
         return true;
     }
 }

@@ -9,10 +9,11 @@ namespace Selfcraft.Core.Meshing;
 /// <see cref="Cross"/>: statt eines Quaders zwei gekreuzte, beidseitige Flächen über die Diagonalen. <see cref="Hide"/>: Seiten, die nicht
 /// gezeichnet werden (ein Bit je Fläche, +Y −Y −Z +Z −X +X), weil dort dasselbe Glas weitergeht; bei Durchsichtigem sähe man sie.
 /// <see cref="Grain"/>: Achse (0 X, 1 Y, 2 Z), der die Maserung auf allen Seiten folgt; die Kachel ist dann waagerecht gemasert. −1: nach der
-/// Seite wie bisher. <see cref="Du"/> und <see cref="Dv"/> verschieben die Kachel (in Kacheln), damit nicht jedes Brett dieselbe Stelle zeigt.
+/// Seite wie bisher. <see cref="TurnedX"/>: Die Kachel ist senkrecht gemasert (Rinde, Bambusrohr) und liegt an einem Balken längs X. <see cref="Du"/> und <see cref="Dv"/> verschieben die Kachel (in Kacheln), damit nicht jedes Brett dieselbe Stelle zeigt.
 /// <see cref="Zoom"/>: So viele Kacheln kommen auf einen Block; über 1 wird das Bild feiner (gemalte Bilder).
 /// Die beiden Enden der Z-Achse lassen sich schräg schneiden: <see cref="Cut0"/> und <see cref="Cut1"/> verschieben sie je Pixel Abstand von
 /// der Mitte in X (Gehrung im Bogen), <see cref="Lean0"/> und <see cref="Lean1"/> je Pixel in Y (senkrechter Schnitt an einer Schräge, Keil).
+/// <see cref="SideV"/>: noch einmal ein Versatz wie <see cref="Dv"/>, nur für die vier Seiten (Hüte der Pilze: oben der Hut, an der Seite sein Rand).
 /// </summary>
 public readonly record struct ModelBox(
     float X0, float Y0, float Z0, float X1, float Y1, float Z1,
@@ -21,8 +22,11 @@ public readonly record struct ModelBox(
     float Ox = 0, float Oy = 0, float Oz = 0,
     bool Cross = false, int TopTile = -1, int Hide = 0,
     int Grain = -1, float Du = 0, float Dv = 0, float Zoom = 1,
-    float Cut0 = 0, float Cut1 = 0, float Lean0 = 0, float Lean1 = 0)
+    float Cut0 = 0, float Cut1 = 0, float Lean0 = 0, float Lean1 = 0, float SideV = 0)
 {
+    /// <summary>Wert für <see cref="Grain"/>: senkrecht gemaserte Kachel an einem Balken längs X, auf allen Seiten umgelegt. Längs Z tut es die 1.</summary>
+    public const int TurnedX = 3;
+
     /// <summary>Wo die Fläche am Anfang (Z0) oder Ende (Z1) der Z-Achse an dieser Stelle liegt.</summary>
     public float EndAt(bool far, float x, float y) => far
         ? Z1 + Cut1 * (x - (X0 + X1) / 2) + Lean1 * (y - (Y0 + Y1) / 2)
@@ -126,8 +130,9 @@ public static partial class Models
             _ when ArmorStands.Is(id) => ArmorStand(id), // Rüstungs-Baukasten (Models.ArmorStand.cs)
             _ when Lamps.Is(id) => Lamp(id),
             _ when TorchHolders.Is(id) => Holder(id), // Fackelhalter (Models.Holders.cs)
-            _ when Gates.IsHatch(id) || Gates.IsFenceGate(id) => Gate(id), // Falltür und Gatter (Models.Gates.cs); Hubtore zeichnet Connected
+            _ when Gates.IsHatch(id) || Gates.IsFenceGate(id) => Gate(id), // Falltür und Zauntor (Models.Gates.cs, Models.Fences.cs); Hubtore zeichnet Connected
             _ when Modern.Is(id) => ModernModel(id), // Moderne (Models.Modern.cs)
+            _ when Wrecks.Is(id) => Wreck(id), // Trümmer (Models.Wrecks.cs)
             _ when Shapes.Is(id) => ShapeForm(id, Shapes.Straight), // Treppen, Halbblöcke, Schornsteine (Models.Shapes.cs)
             _ when Electrics.Is(id) => Electric(id), // Strom (Models.Electric.cs), auch der Elektroherd
             _ when Stoves.Is(id) => Stove(id), // Kochherde je Epoche (Models.Stoves.cs)
@@ -149,6 +154,7 @@ public static partial class Models
             _ when StorageBlock(id) is { } storage => storage, // Lagerblöcke (Models.Storage.cs)
             _ when PropBlock(id) is { } prop => prop, // Teil 6
             _ when RestBlock(id) is { } rest => rest, // Teil 8
+            _ when ShroomFarmBlock(id) is { } bed => bed, // Strohbeet und Pilzkasten (Models.ShroomFarm.cs)
             _ => null,
         };
     }
@@ -391,8 +397,8 @@ public static partial class Models
     {
         float u = face == 0 ? z / 16 : x / 16, v = face == 1 ? z / 16 : 1 - y / 16;
         // Maserung längs: die waagerechte Richtung der Kachel folgt der Achse des Holzes, auch auf Deckeln und an stehenden Balken
-        if (p.Grain >= 0 && p.Grain != face && p.Grain == (face == 1 ? 2 : 1)) (u, v) = (v, u);
-        return (u * p.Zoom + p.Du, v * p.Zoom + p.Dv);
+        if (p.Grain == ModelBox.TurnedX || p.Grain >= 0 && p.Grain != face && p.Grain == (face == 1 ? 2 : 1)) (u, v) = (v, u);
+        return (u * p.Zoom + p.Du, v * p.Zoom + p.Dv + (face == 1 ? 0 : p.SideV));
     }
 
     private static void EmitCross(MeshData m, in ModelBox p, float ox, float oy, float oz, LightAt light, int dir)

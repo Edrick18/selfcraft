@@ -24,11 +24,11 @@ public static class ApiaryItems
     {
         static ItemDef Wear(ushort id, string key, string name, ArmorPiece piece, float warmth) =>
             new(id, key, name, Modern.IconTile(id), Armor: new(piece, 0, ClothesDurability, Warmth: warmth));
-        yield return new(ItemIds.Smoker, "bee_smoker", "Rauchgerät", Modern.IconTile(ItemIds.Smoker), Tool: new(ToolKind.None, 1, Apiary.SmokerUses, ItemRegistry.FistDamage), Stack: 1);
+        yield return new(ItemIds.Smoker, "bee_smoker", "Rauchgerät", Modern.IconTile(ItemIds.Smoker), Tool: new(ToolKind.None, 1, Apiary.SmokerUses, ItemRegistry.FistDamage));
         yield return Wear(ItemIds.BeeHat, "bee_hat", "Imkerhut", ArmorPiece.Helmet, 0.6f);
         yield return Wear(ItemIds.BeeJacket, "bee_jacket", "Imkerjacke", ArmorPiece.Chest, 1.8f);
         yield return Wear(ItemIds.BeeTrousers, "bee_trousers", "Imkerhose", ArmorPiece.Legs, 1.3f);
-        yield return new(ItemIds.WaxCloth, "wax_cloth", "Wachstuch", Modern.IconTile(ItemIds.WaxCloth), Tool: new(ToolKind.None, 1, Wrapping.Uses, ItemRegistry.FistDamage), Stack: 1);
+        yield return new(ItemIds.WaxCloth, "wax_cloth", "Wachstuch", Modern.IconTile(ItemIds.WaxCloth), Tool: new(ToolKind.None, 1, Wrapping.Uses, ItemRegistry.FistDamage));
         foreach (var (id, key, name) in new[]
                  {
                      (ItemIds.WrappedFood, "wrapped_food", "Essen im Wachstuch"), (ItemIds.WrappedSandwich, "wrapped_sandwich", "Belegtes Brot im Wachstuch"),
@@ -36,7 +36,7 @@ public static class ApiaryItems
                      (ItemIds.WrappedPieSlice, "wrapped_pie_slice", "Pastetenstück im Wachstuch"), (ItemIds.WrappedCake, "wrapped_cake", "Kuchen im Wachstuch"),
                      (ItemIds.WrappedCakeSlice, "wrapped_cake_slice", "Kuchenstück im Wachstuch"),
                  })
-            yield return new(id, key, name, Modern.IconTile(id), Stack: 1);
+            yield return new(id, key, name, Modern.IconTile(id));
     }
 
     public static IEnumerable<Recipe> Recipes()

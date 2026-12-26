@@ -149,7 +149,7 @@ public static class StructureTests
         var a = Loot.Fill(Epoch.Bronze, false, 77, pos);
         var b = Loot.Fill(Epoch.Bronze, false, 77, pos);
         Assert.True(a.SequenceEqual(b), "gleiche Truhe, gleicher Inhalt");
-        Assert.Equal(Loot.Slots, a.Length, "27 Felder");
+        Assert.Equal(ContainerRules.ChestSlots, a.Length, "Felder wie die Truhe");
         Assert.True(a.Any(s => !s.IsEmpty), "nicht leer");
     }
 

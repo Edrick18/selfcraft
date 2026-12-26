@@ -64,7 +64,7 @@ public static partial class TextureAtlas
             case BlockRegistry.TileCharcoal:
                 return Lump(tile, x, y, n, (40, 38, 38), (90, 88, 86), 0.18, 0);
             case BlockRegistry.TileCopperNugget:
-                return Lump(tile, x, y, n, (178, 146, 74), (96, 150, 104), 0.12, 0);
+                return Lump(tile, x, y, n, (216, 116, 44), (52, 164, 128), 0.12, 0);
             case BlockRegistry.TileCassiterite:
                 return Lump(tile, x, y, n, (70, 52, 42), (180, 170, 160), 0.15, 1);
             case BlockRegistry.TileIronOreChunk:
@@ -419,29 +419,10 @@ public static partial class TextureAtlas
     {
         if (x < 1 || x > 14 || y < 3 || y > 13) return Clear;
         var (r, g, b) = raw ? (146, 148, 164) : (182, 104, 66);
-        bool cavity = MoldCavity(shape, x, y);
+        bool cavity = Workpieces.MoldCavity(shape, x, y);
         if (cavity) return Shade(r * 55 / 100, g * 55 / 100, b * 55 / 100, n * 6);
         return Shade(r, g, b, n * 8 + (y == 3 ? 16 : y == 13 ? -16 : 0));
     }
-
-    private static bool MoldCavity(MoldShape shape, int x, int y) => shape switch
-    {
-        MoldShape.Ingot => x >= 4 && x <= 11 && y >= 6 && y <= 10,
-        MoldShape.Pickaxe => Seg(x, y, 3, 9, 8, 5.5) <= 1.0 || Seg(x, y, 8, 5.5, 12, 9) <= 1.0,
-        MoldShape.Axe => Seg(x, y, 4, 8, 9, 8) <= 0.9 || (x >= 9 && x <= 12 && y >= 5 && y <= 11),
-        MoldShape.Shovel => (x >= 7 && x <= 11 && y >= 5 && y <= 11) || Seg(x, y, 3, 8, 7, 8) <= 0.7,
-        MoldShape.Hoe => Seg(x, y, 3, 9, 10, 9) <= 0.8 || (x >= 10 && x <= 12 && y >= 6 && y <= 11),
-        MoldShape.Knife => Seg(x, y, 4, 9, 11, 7) <= 0.9,
-        MoldShape.Sword => Seg(x, y, 2, 8, 12, 8) <= 0.9 || (x == 4 && y >= 6 && y <= 10),
-        MoldShape.Anvil => Workpieces.AnvilCavity(x, y) && y >= 4 && y <= 12,
-        MoldShape.Pot => Workpieces.PotCavity(x, y),
-        MoldShape.Gear => Workpieces.GearCavity(x, y),
-        MoldShape.Pipe => Workpieces.PipeCavity(x, y),
-        MoldShape.Pane => Workpieces.PaneCavity(x, y),
-        // acht Mulden in zwei Reihen, dazwischen die Gießrinne
-        MoldShape.Ball => y is 7 or 8 && x is >= 2 and <= 13 || x is 2 or 3 or 5 or 6 or 9 or 10 or 12 or 13 && y is 4 or 5 or 10 or 11 || x is 3 or 6 or 9 or 12 && y is 6 or 9,
-        _ => (x >= 8 && x <= 12 && y >= 5 && y <= 10) || Seg(x, y, 3, 8, 8, 8) <= 0.7,
-    };
 
     private static (byte R, byte G, byte B, byte A) ArmorPixel(ArmorPiece piece, (int R, int G, int B) c, int x, int y, double n)
     {

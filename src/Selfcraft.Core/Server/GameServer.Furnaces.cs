@@ -12,14 +12,6 @@ namespace Selfcraft.Core.Server;
 /// </summary>
 public sealed partial class GameServer
 {
-    /// <summary>Wie viele Kaminteile direkt übereinander auf dem Rennofen stehen (höchstens so viele, wie er braucht).</summary>
-    private int ChimneyParts(BlockPos bloomery)
-    {
-        int n = 0;
-        while (n < Smithing.ChimneyParts && _world.GetBlock(bloomery.Offset(0, n + 1, 0)) == BlockIds.BloomeryChimney) n++;
-        return n;
-    }
-
     private static readonly (int X, int Z)[] HatchSides = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 
     /// <summary>Was am Zementationsofen noch fehlt, oder null, wenn er geschlossen ist.</summary>

@@ -129,7 +129,7 @@ public static class ArmorContentTests
         // Brust: oben an den Ecken zwei Felder, darunter in der Mitte das einzelne
         Lay((0, iron, 6), (2, iron, 6), (4, ItemIds.Linen, 1));
         Assert.Equal(ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Scale, ArmorStuff.Iron), Made(), "Schuppenpanzer");
-        Lay((0, iron, 10), (2, iron, 10), (4, ItemIds.Hide, 1));
+        Lay((0, iron, 5), (2, iron, 5), (3, iron, 5), (5, iron, 5), (4, ItemIds.Hide, 1)); // zwanzig Plättchen, je Feld höchstens acht
         Assert.Equal(ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Lamellar, ArmorStuff.Iron), Made(), "Lamellenpanzer");
         Lay((0, ItemIds.Leather, 4), (2, ItemIds.Leather, 4), (4, ItemIds.IronPlate, 4));
         Assert.Equal(ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Brigandine, ArmorStuff.Iron), Made(), "Brigantine");

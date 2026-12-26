@@ -34,8 +34,8 @@ public sealed partial class GameServer
                 return UsePile(s, pos, block, held, sneak);
             case ContainerKind.Campfire when sneak && ContainerAt(pos) is { } fire:
                 return FeedCampfire(s, fire, held);
-            case ContainerKind.Oven when sneak && ContainerAt(pos) is { } oven:
-                return FeedOven(s, oven, held);
+            case ContainerKind.Forge when sneak && ContainerAt(pos) is { } forge:
+                return FeedForge(s, forge); // GameServer.Hearths.cs
             case ContainerKind.Campfire when Cooking.CanDraw(PotIn(ContainerAt(pos)), held):
                 ServeFromPot(s, ContainerAt(pos)!, ContainerRules.InputSlot, ContainerRules.OutputSlot);
                 return true;
@@ -59,13 +59,13 @@ public sealed partial class GameServer
             s.Conn.Send(new ChatMsg(ChatKind.Reply, "Oben auf dem Block muss Platz sein."));
             return true;
         }
-        ushort newBlock = grass ? BlockIds.FirepitBuild : wood ? Piles.Block(1) : BlockIds.GroundStorage;
+        int laid = wood ? System.Math.Min(held.Count, Piles.PerClick(s.UseMany)) : 1;
+        ushort newBlock = grass ? BlockIds.FirepitBuild : wood ? Piles.Block(laid) : BlockIds.GroundStorage;
         _world.SetByPlayer(above, newBlock);
         BroadcastBlock(above, newBlock);
         var c = ContainerAt(above)!;
-        var one = s.Inventory.Take(s.Inventory.Selected, 1);
-        c.Slots[0] = one;
-        EmitPut(one.Id, above.Center);
+        c.Slots[0] = s.Inventory.Take(s.Inventory.Selected, laid);
+        EmitPut(held.Id, above.Center);
         SendInventory(s);
         UpdateViewers(c);
         return true;
@@ -107,7 +107,7 @@ public sealed partial class GameServer
     {
         if (held.IsEmpty) return false;
         int slot = FireRules.FuelSeconds(held.Id) > 0 ? ContainerRules.FuelSlot
-            : FireRules.Cooked(held.Id) != 0 || Hardening.WantsTemper(held) ? ContainerRules.InputSlot : -1;
+            : FireRules.Cooked(held.Id) != 0 && !GrowBags.IsRaw(held.Id) || Hardening.WantsTemper(held) ? ContainerRules.InputSlot : -1;
         if (slot < 0) return false;
         var one = held.WithCount(1);
         var target = c.Slots[slot];
@@ -342,7 +342,7 @@ public sealed partial class GameServer
 
     /// <summary>
     /// Abgestelltes und Brenngrube: Umschalt + Rechtsklick legt dazu (weitere Töpferware, dann Trockengras, Stöcke, Brennstoff);
-    /// Rechtsklick mit leerer Hand nimmt das Letzte wieder an sich; mit einer Schüssel aus Kochtopf oder Steintopf schöpfen, mit Bienenwachs oder
+    /// Rechtsklick nimmt das Letzte wieder an sich; mit einer Schüssel aus Kochtopf oder Steintopf schöpfen, mit Bienenwachs oder
     /// Fett einen Steintopf versiegeln.
     /// </summary>
     private bool UseGround(PlayerSession s, BlockPos pos, ushort block, ItemStack held, bool sneak)
@@ -376,12 +376,13 @@ public sealed partial class GameServer
         }
         if (!sneak)
         {
-            if (!held.IsEmpty || c.Kind != ContainerKind.GroundStorage)
-            {
-                s.Conn.Send(new ChatMsg(ChatKind.Reply, KilnHint(c, block)));
-                return true;
-            }
-            // Mit leerer Hand: aufnehmen, worauf man zeigt, sonst das zuletzt Abgestellte
+            if (c.Kind != ContainerKind.GroundStorage) return Reply(s, KilnHint(c, block));
+            // Ein Handgriff geht vor: Mit dem Hammer nimmt man kein Erz auf (Schlag auf Schlag kommt es über WorkGoods)
+            if (!held.IsEmpty && Array.Exists(TopOfTower(c).Slots, x => GroundWork.Of(held, x) is not null)) return true;
+            // Ebenso mit Wachs oder Fett: Der Steintopf ist schon versiegelt und bleibt stehen
+            if (Cooking.IsSealant(held.Id) && FieldToTake(s, c) is var pot and >= 0 && (Cooking.IsSealed(c.Slots[pot].Id) || c.Slots[pot].Id == ItemIds.SpawnCrockSealed)) return true;
+            // Aufnehmen, worauf man zeigt, sonst das zuletzt Abgestellte, gleich, was man in der Hand hat
+            if (TakeGoods(s, c, sneak: false)) return true;
             if (FieldToTake(s, c) is var i and >= 0)
             {
                 var taken = c.Slots[i].WithCount(1);
@@ -459,7 +460,7 @@ public sealed partial class GameServer
                 c.Slots[i] = c.Slots[i].WithCount(c.Slots[i].Count + more);
                 return more;
             }
-        if (used.Any(i => GroundPiles.Layout(c.Slots[i].Id).Spots == 1)) return 0; // ein großes Stück füllt alles
+        if (GroundPiles.IsHeap(c.Slots) || used.Any(i => GroundPiles.Layout(c.Slots[i].Id).Spots == 1)) return 0; // ein Haufen oder ein großes Stück füllt alles
         if (spots == 1 && used.Count > 0) return 0;
         if (used.Count(i => c.Slots[i].Id == held.Id) >= spots) return 0;
         bool pairs = GroundPiles.IsLong(held.Id);
@@ -564,30 +565,30 @@ public sealed partial class GameServer
                 BroadcastBlock(above, Piles.Block(1));
                 target = ContainerAt(above)!;
             }
-            s.Inventory.Take(s.Inventory.Selected, 1);
             var have = target.Slots[0];
-            target.Slots[0] = new ItemStack(ItemIds.Firewood, have.Count + 1);
+            var more = s.Inventory.Take(s.Inventory.Selected, System.Math.Min(Piles.PerClick(s.UseMany), FireRules.PileMax - have.Count));
+            target.Slots[0] = new ItemStack(ItemIds.Firewood, have.Count + more.Count);
             SyncPile(target);
             EmitPut(ItemIds.Firewood, target.Pos.Center);
             SendInventory(s);
             return true;
         }
-        if (!sneak && held.IsEmpty)
+        if (IsIgniter(held.Id)) return Reply(s, "Den Meiler zündet eine Feuerstelle oben auf einem vollen Stapel an.");
+        if (!sneak)
         {
             TakeFromPile(s, c);
             return true;
         }
-        if (IsIgniter(held.Id)) return Reply(s, "Den Meiler zündet eine Feuerstelle oben auf einem vollen Stapel an.");
         return Reply(s, $"Feuerholzstapel: {c.Slots[0].Count} von {FireRules.PileMax}.");
     }
 
     private void TakeFromPile(PlayerSession s, BlockContainer c)
     {
         if (c.Slots[0].IsEmpty) return;
-        var one = c.Slots[0].WithCount(1);
-        c.Slots[0] = c.Slots[0].WithCount(c.Slots[0].Count - 1);
-        GiveOrDrop(s, one, c.Pos.Center);
-        EmitPut(one.Id, c.Pos.Center, taken: true);
+        var taken = c.Slots[0].WithCount(System.Math.Min(c.Slots[0].Count, Piles.PerClick(s.UseMany)));
+        c.Slots[0] = c.Slots[0].WithCount(c.Slots[0].Count - taken.Count);
+        GiveOrDrop(s, taken, c.Pos.Center);
+        EmitPut(taken.Id, c.Pos.Center, taken: true);
         if (!c.Slots[0].IsEmpty)
         {
             SyncPile(c);

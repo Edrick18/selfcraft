@@ -13,7 +13,7 @@ public static partial class DraftItems
 {
     private static ushort[] HalterIds => [ItemIds.Halter];
 
-    private static IEnumerable<ItemDef> HalterDefs() => [new(ItemIds.Halter, "halter", "Halfter", Modern.IconTile(ItemIds.Halter), Stack: 4)];
+    private static IEnumerable<ItemDef> HalterDefs() => [new(ItemIds.Halter, "halter", "Halfter", Modern.IconTile(ItemIds.Halter))];
 
     private static IEnumerable<Recipe> HalterRecipes() =>
     [

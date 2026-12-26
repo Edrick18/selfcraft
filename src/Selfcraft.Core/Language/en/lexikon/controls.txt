@@ -1,0 +1,125 @@
+Der Steuerkasten hängt an der Wand in der Leitung und schaltet, was hinter ihm liegt: Lampen, Motoren, Kühlschränke, Beregner. Wann, sagt seine Regel. Sie ist ein einziger Satz: Wenn das zutrifft, dann an, sonst aus.
+	The control box hangs on the wall in the line and switches whatever lies behind it: lamps, motors, fridges, sprinklers. Its rule says when. The rule is a single sentence: if this is true, then on, otherwise off.
+Aufhängen
+	Hanging it up
+Der Strom kommt von einer Seite an den Kasten, auf einer anderen geht das Kabel zum Gerät weiter. Nur solange der Kasten an ist, sind beide verbunden.
+	Power reaches the box from one side, and on another side the cable runs on to the device. The two are connected only while the box is on.
+Führt noch ein zweites Kabel am Kasten vorbei zum Gerät, schaltet er nichts.
+	If a second cable runs past the box to the device, the box switches nothing.
+# {0} W(Controls.BoxWatts)
+Er selbst braucht {0}, auch wenn er aus ist. Ganz ohne Strom misst er nichts und bleibt aus.
+	It needs {0} itself, even when it is off. Without any power it measures nothing and stays off.
+Neu aufgehängt ist er ein Dämmerungsschalter: Eine Lampe dahinter brennt von selbst die ganze Nacht.
+	Freshly hung, it is a dusk switch: a lamp behind it burns all night by itself.
+Das Lämpchen vorn leuchtet, wenn die Bedingung zutrifft. Das Schauzeichen daneben zeigt, ob die Leitung verbunden ist.
+	The small light on the front glows when the condition is met. The indicator next to it shows whether the line is connected.
+Die Regel
+	The rule
+Rechtsklick öffnet das Blatt mit dem Satz. Die farbigen Stellen sind Lücken: Anklicken zeigt, was hineinpasst.
+	Right-click opens the sheet with the sentence. The colored parts are blanks: click one to see what fits.
+Zahlen stellst du mit − und + ein. Gedrückt halten läuft weiter, das Mausrad geht auch.
+	Set numbers with − and +. Hold the button down to keep counting; the mouse wheel works too.
+Den Gegenstand für den Vorrat nimmst du aus dem, was du bei dir trägst, oder aus der Liste rechts.
+	Pick the item for the stock from what you are carrying or from the list on the right.
+Mit „dann aus“ dreht sich die Regel um: Alles läuft, bis die Bedingung zutrifft.
+	With “then off” the rule is reversed: everything runs until the condition is met.
+Zwei Kästen hintereinander heißen „und“: Strom kommt nur an, wenn beide an sind. Zwei Kästen nebeneinander zum selben Gerät heißen „oder“.
+	Two boxes in a row mean “and”: power only gets through when both are on. Two boxes side by side leading to the same device mean “or”.
+Was er messen kann
+	What it can measure
+Fühler
+	Sensor
+was er misst
+	what it measures
+# {0} Controls.DarkUpTo:0, {1} Controls.BrightFrom:0
+das Tageslicht an seinem Platz. Dunkel ist es bis {0} von 15, hell ab {1}. Lampen zählen nicht. In einem Raum ohne Tageslicht ist es für ihn immer dunkel, also gehört er nach draußen oder nah ans Fenster
+	the daylight where it hangs. It counts as dark up to {0} of 15, bright from {1}. Lamps do not count. In a room without daylight it is always dark for the sensor, so it belongs outside or close to a window
+# {0} Controls.SoilRadius, {1} Controls.DryBelow * 100:0, {2} Controls.MoistFrom * 100:0
+die Äcker im Umkreis von {0} Blöcken. Trocken sind sie, wenn die meisten unter {1} % feucht sind, feucht ab {2} %
+	the farmland within {0} blocks. It counts as dry when most of it is below {1}% moisture, moist from {2}%
+die Temperatur an seinem Platz. In einem geschlossenen Raum ist es die Raumtemperatur
+	the temperature where it hangs. In a closed room that is the room temperature
+wie viel von einem Gegenstand in der Truhe direkt daneben liegt. Hängt er an einem Lager, zählt das ganze Lager
+	how much of an item is in the chest right next to it. If it is connected to a storage, the whole storage counts
+die Uhrzeit in halben Stunden, auch über Mitternacht hinweg
+	the time of day in half hours, also across midnight
+# {0} Controls.MotionRange:0, {1} Controls.MotionSeconds:0
+Spieler und Tiere im Umkreis von {0} Blöcken. {1} Sekunden nachdem niemand mehr da ist, fällt er ab
+	players and animals within {0} blocks. {1} seconds after the last one has left, it switches off
+# {0} Controls.TemperatureBand:0
+Damit nichts flackert, schaltet er erst zurück, wenn der Wert ein Stück über die Grenze ist: bei der Temperatur um {0} °C, beim Vorrat um ein Zehntel der Zahl.
+	To prevent flickering, it only switches back once the value is a little past the limit: by {0} °C for temperature, by a tenth of the number for stock.
+Beispiele
+	Examples
+Satz
+	Sentence
+Hoflampe bei Dunkelheit
+	Yard lamp in the dark
+Beregner bei trockenem Acker
+	Sprinkler when the farmland is dry
+Mühle am Elektromotor, nur bei wenig Mehl
+	Mill on an electric motor, only when flour is low
+Tor bei Bewegung
+	Gate on movement
+Heizung bei Kälte
+	Heating when it is cold
+Werkstatt nur am Tag
+	Workshop only by day
+Kühlschrank im Winter aus
+	Fridge off in winter
+Türen, Tore und Kupplungen
+	Doors, gates and clutches
+Direkt daneben wirkt der Kasten wie ein Hebel: Schaltet er ein, gehen Türen, Falltüren, Zauntore und Hubtore auf und Kupplungen greifen. Schaltet er aus, ist es umgekehrt.
+	Right next to them the box works like a lever: when it switches on, doors, trapdoors, fence gates and lifting gates open and clutches engage. When it switches off, the opposite happens.
+Er tut das nur im Augenblick des Umschaltens. Was du danach von Hand stellst, bleibt so bis zum nächsten Mal.
+	It does this only at the moment of switching. Whatever you set by hand afterwards stays that way until the next time.
+Steht jemand im Weg, schließt er, sobald der Weg frei ist.
+	If someone is in the way, it closes as soon as the way is clear.
+# {0} Controls.SprinklerRadius
+Der Beregner gießt das Feld. Sein Kopf dreht sich und wirft Wasser auf alle Äcker im Umkreis von {0} Blöcken, auch auf mehrere Beete auf einmal.
+	The sprinkler waters the field. Its head turns and throws water onto all farmland within {0} blocks, even onto several beds at once.
+Anschließen
+	Connecting it
+# {0} Controls.SprinklerUse:0, {1} WaterNet.PumpFlow:0
+Wasser: Eine Pumpe schickt es durch Rohre. Der Beregner steht auf einem Rohr oder hat eines an der Seite. Er braucht {0} Liter je Minute, eine Pumpe bei voller Kraft fördert {1}.
+	Water: a pump sends it through pipes. The sprinkler stands on a pipe or has one at its side. It needs {0} liters per minute; a pump at full shaft power delivers {1}.
+# {0} W(Controls.SprinklerWatts)
+Strom: ein Kabel am Fuß, {0}, solange er läuft.
+	Power: a cable at its foot, {0} while it is running.
+Fehlt eines von beiden, steht er still.
+	If either one is missing, it stands still.
+Auf dem Feld
+	In the field
+# {0} Controls.SprinklerSeconds:0
+Ein ganz trockener Acker ist nach etwa {0} Sekunden nass.
+	Completely dry farmland is wet after about {0} seconds.
+# {0} Controls.SprinklerBelow, {1} Controls.SprinklerAbove
+Beete dürfen bis zu {0} Blöcke tiefer liegen oder {1} Block höher.
+	Beds may lie up to {0} blocks lower or {1} {1?block|blocks} higher.
+Der Strahl kommt über alles, was nicht höher ist als er selbst: Zäune, Pflanzen, andere Beregner. Hinter einer Mauer oder einem Haus bleibt der Acker trocken.
+	The jet clears everything that is no taller than the sprinkler itself: fences, plants, other sprinklers. Behind a wall or a house the farmland stays dry.
+# {0} Controls.SprinklerFrost:0
+Bei {0} °C und darunter bleibt er aus, dann liegt Reif auf ihm.
+	At {0} °C and below it stays off and is covered in frost.
+# {0} Controls.KeptDays:0
+Warst du weit weg, gilt ein Feld als gegossen, wenn der Beregner dort in den letzten {0} Tagen lief.
+	If you were far away, a field counts as watered if the sprinkler there ran within the last {0} days.
+Pilze
+	Mushrooms
+Er gießt auch Strohbeete, Pilzkästen und Stämme mit Kerben, dazu Zuchtsäcke im Regal. Dort läuft das Wasser durch alle Bretter nach unten.
+	It also waters straw beds, mushroom boxes and notched logs, and grow bags on the shelf. There the water runs down through all the boards.
+Unter einem Dach geht das auch, nur direkt über seinem Kopf muss ein Block frei bleiben.
+	It works under a roof too, only one block directly above its head must stay clear.
+Ein Feld ohne Handarbeit
+	A field that waters itself
+# {0} Controls.SoilRadius
+Häng einen Steuerkasten an das Kabel zum Beregner, höchstens {0} Blöcke neben den Acker.
+	Hang a control box on the cable to the sprinkler, at most {0} blocks from the farmland.
+# {0} new ControlRule(ControlCondition.Moisture).Sentence()
+Sein Satz: „{0}“
+	Its sentence: “{0}”
+So läuft der Beregner nur, wenn das Feld ihn braucht.
+	That way the sprinkler runs only when the field needs it.
+# {0} Farming.IrrigatorRadius
+Für ein einzelnes Beet genügt ein Rieselrohr: Es braucht keinen Strom, reicht aber nur {0} Blöcke weit.
+	For a single bed, a drip pipe is enough: it needs no power, but it only reaches {0} blocks.

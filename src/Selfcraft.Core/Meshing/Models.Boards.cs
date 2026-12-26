@@ -18,10 +18,9 @@ public static partial class Models
             return [new ModelBox(1, 6, 7.5f, 15, 10, 8.5f, tile, Du: TextureAtlas.BoardJoint(tile, 2) / 32f, Dv: 0.125f)];
         }
         if (Boards.BladeMetal(id) is not { } metal) return null;
-        var list = new List<ModelBox>();
-        SawBlade(list, metal, ToolMaterials.EdgeTile(metal), -1, -9);
-        // quer ins Feld gelegt, die Zähne nach unten
-        return MfFit([.. list.Select(b => b.Spun(-90))], 13);
+        var blade = StruckPiece(id)!;
+        int face = ToolMaterials.SurfaceTile(metal), edge = ToolMaterials.EdgeTile(metal);
+        return MfFit(StruckBody(blade, (_, y) => y == 0 ? (face, 0, 1) : (edge, 0.2f, 0.8f)), 13); // die Zähne nach unten
     }
 
     /// <summary>

@@ -52,8 +52,8 @@ public static class CharringTests
 
         Hold(g, ItemIds.Firewood);
         g.Anna.UseBlock(pile.Offset(0, -1, 0), sneak: true);
-        for (int i = 1; i < 31; i++) g.Anna.UseBlock(pile, sneak: true);
-        g.Wait(() => g.Count(pile, ItemIds.Firewood) == 31, "31 Scheite");
+        for (int i = 1; i < 15; i++) g.Anna.UseBlock(pile, sneak: true);
+        g.Wait(() => g.Count(pile, ItemIds.Firewood) == 30, "30 Scheite, je Klick zwei");
         Hold(g, ItemIds.DryGrass);
         g.Anna.UseBlock(pile, sneak: true);
         Thread.Sleep(150);
@@ -211,7 +211,7 @@ public static class CharringTests
         g.Anna.UseBlock(pile);
         g.Wait(() => At(g, fire) == BlockIds.Air, "die Feuerstelle steht nur auf einem vollen Stapel");
         g.Wait(() => g.Anna.Inventory.CountOf(ItemIds.Firewood)
-                     + g.Anna.Entities.Values.Where(e => e.Kind == EntityKind.Item && e.ItemId == ItemIds.Firewood).Sum(e => e.Count) == 5, "ihr Holz kommt zurück");
+                     + g.Anna.Entities.Values.Where(e => e.Kind == EntityKind.Item && e.ItemId == ItemIds.Firewood).Sum(e => e.Count) == 6, "zwei genommen, und ihr Holz kommt zurück");
     }
 
     [Test]

@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using Selfcraft.Core.Client;
 using Selfcraft.Game.Audio;
+using Selfcraft.Game.Ui;
 using Selfcraft.Game.World;
 
 namespace Selfcraft.Game;
@@ -30,6 +31,7 @@ public static class OptionApply
             var before = _done;
             var now = _done = GameSettings.Options.Copy();
             bool Changed(params GameOption[] options) => options.Any(o => before[o] != now[o]);
+            if (Changed(GameOptions.Language)) Speech.Use(window, GameSettings.Language);
             if (Changed(GameOptions.WindowMode, GameOptions.WindowSize, GameOptions.Screen, GameOptions.UiScale)) _resting = 0;
             if (Changed(GameOptions.VSync)) DisplayServer.WindowSetVsyncMode(Sync(now.Int(GameOptions.VSync)));
             if (Changed(GameOptions.MaxFps)) Engine.MaxFps = MaxFps(now);

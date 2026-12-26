@@ -17,6 +17,7 @@ internal sealed partial class AnimalRig
     private readonly AnimalPose _pose = new();
     private double _phase, _speed, _air, _waiting;
     private double _strike = double.PositiveInfinity, _flinch = double.PositiveInfinity; // Sekunden seit dem letzten Angriff und Treffer
+    private readonly double _lead; // so lange holt diese Art aus
     private int _side = 1;
     private AnimalPose? _start; // Haltung, in der das Tier starb
     private readonly System.Numerics.Vector3[] _shift; // Verschiebung, die jeder Knochen gerade hat
@@ -28,6 +29,7 @@ internal sealed partial class AnimalRig
     {
         _entry = entry;
         _who = (kind, variant);
+        _lead = Creatures.TryGet(kind)?.StrikeLead ?? AnimalMotion.StrikeLead;
         _skeleton = new Skeleton3D();
         var joints = entry.Figure.Joints;
         _shift = new System.Numerics.Vector3[joints.Length];
@@ -68,7 +70,7 @@ internal sealed partial class AnimalRig
     /// <summary>Halbe Breite des Rumpfs: so hoch liegt ein Kadaver auf der Seite.</summary>
     public float HalfWidth => _entry.HalfWidth;
 
-    public static AnimalRig? Create(EntityKind kind, byte variant) => AnimalMeshes.Get(kind, variant) is { } entry ? new AnimalRig(entry, kind, variant) : null;
+    public static AnimalRig? Create(EntityKind kind, byte variant, byte breed = 0) => AnimalMeshes.Get(kind, variant, breed) is { } entry ? new AnimalRig(entry, kind, variant) : null;
 
     /// <summary>
     /// Einen Augenblick weiter. <paramref name="speed"/> waagerecht und <paramref name="air"/> senkrecht in Blöcken je Sekunde,
@@ -101,8 +103,10 @@ internal sealed partial class AnimalRig
         float alert = _alert = Math.Min((float)Math.Clamp((AlertSeconds - _strike) / 0.5, 0, 1), _alert + (float)(_strike < 0.2 ? passed / 0.15 : 1));
         // Ein wütendes Monster kämpft auch im Licht: Rund um seine Schläge richtet es sich auf, statt sich zu ducken; der Rauch bleibt
         float bold = (float)Math.Clamp((BoldSeconds - _strike) / 0.4, 0, 1) * alert;
+        _mood.Towards(Mood, passed);
         AnimalMotion.Set(_pose, _entry.Figure.Gait, _phase, own, time, seed, (float)_air, alert, Pain * (1 - 0.8f * bold), _wet, _turn);
-        AnimalMotion.Strike(_pose, _entry.Figure.Gait, (float)Math.Min(_strike, 99), _side);
+        AnimalMotion.Moods(_pose, _entry.Figure.Gait, _mood, own, time, seed); // AnimalMotion.Moods.cs
+        AnimalMotion.Strike(_pose, _entry.Figure.Gait, (float)AnimalMotion.Paced(_entry.Figure.Gait.Strike, Math.Min(_strike, 99), _lead), _side);
         AnimalMotion.Flinch(_pose, _entry.Figure.Gait, (float)Math.Min(_flinch, 99), _side);
         Apply();
     }
@@ -114,6 +118,11 @@ internal sealed partial class AnimalRig
 
     /// <summary>Wie sehr es sich gerade vor dem Licht schützt, 0 bis 1.</summary>
     public float Pain { get; private set; }
+
+    /// <summary>Stimmung vom Server; die Haltung gleitet hinüber.</summary>
+    public Mood Mood { get; set; }
+
+    private MoodMix _mood;
 
     private const double AlertSeconds = 2.5, BoldSeconds = 1.9;
     private float _alert, _wet, _turn;

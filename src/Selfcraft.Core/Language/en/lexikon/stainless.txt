@@ -1,0 +1,68 @@
+Edelstahl rostet nicht und verträgt Kälte und Säure. Daraus baust du, was Vorräte lange hält: Gefriertruhe und Tank, dazu Wände. Werkzeug und Rüstung gibt es daraus nicht.
+	Stainless steel does not rust and withstands cold and acid. You use it to build what keeps supplies for a long time: the freezer and the tank, and walls as well. There are no tools or armor made of it.
+Vom Erz zum Blech
+	From ore to sheet
+Chromerz abbauen. Das geht nur mit Werkzeug aus Stahl. Es gibt Chromitbrocken.
+	Mine chromium ore. This only works with steel tools. It gives chromite chunks.
+# {0} StainlessItems.ChromitePerFerrochrome, {1} StainlessItems.CokePerFerrochrome
+Im Elektroofen werden {0} Chromitbrocken mit {1} Koks im Feld „Zugabe“ zu einem Ferrochrom.
+	In the electric furnace, {0} chromite chunks with {1} coke in the “Additive” slot become one ferrochrome.
+# {0} StainlessItems.SteelPerFerrochrome, {1} StainlessItems.SteelPerFerrochrome
+Danach {0} Stahlbarren in den Elektroofen, ein Ferrochrom ins Feld „Zugabe“: Das gibt {1} Edelstahlbarren.
+	Then put {0} steel ingots into the electric furnace and one ferrochrome into the “Additive” slot. That gives {1} stainless steel ingots.
+# {0} Rolling.Name(RollProgram.Sheet)
+Den Barren in der Esse glühen und mit der Zange ins Walzwerk legen, Programm „{0}“. Ein Barren gibt ein Blech. Für den Amboss ist er zu zäh.
+	Heat the ingot in the forge until it glows and put it into the rolling mill with the tongs, program “{0}”. One ingot gives one sheet. It is too tough for the anvil.
+# {0} Stainless.FreezerSlots, {1} Stainless.FreezerWatts:0
+Sie ist zwei Blöcke breit, hat {0} Felder und braucht {1} W. Ein Kabel an einer der beiden Hälften genügt.
+	It is two blocks wide, has {0} slots and needs {1} W. One cable to either half is enough.
+# {0} D(Stainless.FreezerTemperature), {1} D(Stainless.FrozenBelow), {2} Stainless.FrozenRate * 100:0
+Mit Strom kühlt sie auf {0}. Unter {1} verdirbt Essen nur noch mit {2} % der Geschwindigkeit wie im Gepäck.
+	With power it cools down to {0}. Below {1}, food spoils at only {2}% of the speed in your inventory.
+Gefrorenes isst du einfach so, auftauen musst du nichts.
+	You eat frozen food just as it is, nothing needs to be thawed.
+# {0} After(1), {1} After(2), {2} D(Heat.Ambient)
+Fällt der Strom aus, wird es darin langsam warm: nach einem Tag sind es {0}, nach zwei Tagen {1}, wenn es draußen {2} hat. Im Winter hält sie länger.
+	If the power fails, it slowly gets warm inside: {0} after one day and {1} after two days if it is {2} outside. In winter it holds out longer.
+Das Thermometer vorn zeigt, wie kalt es ist. Das grüne Lämpchen leuchtet mit Strom, das rote ohne.
+	The thermometer on the front shows how cold it is. The green light is on when there is power, the red one when there is none.
+Hängt sie am Lager, kommt Verderbliches beim Einlagern zuerst in die kalte Truhe, dann in den Kühlschrank. Der Elektroherd holt sich Zutaten daraus.
+	If it is connected to the storage, perishables you store go into the cold chest first, then into the fridge. The electric stove takes ingredients from it.
+# {0} Stainless.GelFaster
+Eine Gelkompresse wird darin {0}-mal so schnell kalt wie im Kühlschrank.
+	A gel compress gets cold in it {0} times as fast as in the fridge.
+Speiseeis
+	Ice cream
+# {0} IceCream.MilkLiters
+Eismasse rührst du im Raster an: {0} l Milch aus dem Eimer, Honigwaben, Obst und eine Schüssel. Der Eimer behält den Rest der Milch.
+	Stir the ice cream mix in the crafting grid: {0} l of milk from the bucket, honeycombs, fruit and a bowl. The bucket keeps the rest of the milk.
+# {0} IceCream.FreezeHours:0
+In der Gefriertruhe friert sie in {0} Stunden durch. Ein Kühlschrank ist nicht kalt genug.
+	In the freezer it freezes through in {0} hours. A fridge is not cold enough.
+# {0} IceCream.MeltHours:0
+Draußen schmilzt das Eis in etwa {0} Stunden, in der Hitze schneller. Geschmolzenes lässt sich wieder einfrieren.
+	Outside, ice cream melts in about {0} hours, faster in the heat. Melted ice cream can be frozen again.
+# {0} D(IceCream.HotFrom), {1} IceCream.RefreshSeconds / 60:0, {2} (1 - IceCream.RefreshedHunger) * 100:0
+Fühlt es sich wärmer an als {0}, erfrischt dich ein Eis: {1} Minuten lang wirst du um {2} % langsamer hungrig. Das geht auch mit vollem Bauch.
+	When it feels warmer than {0}, an ice cream refreshes you: for {1} minutes you get hungry {2}% more slowly. This works even on a full stomach.
+# {0} D(IceCream.ChillyBelow)
+Unter {0} fröstelt man davon. Die Schüssel bleibt dir.
+	Below {0} it gives you a chill. You keep the bowl.
+Zutaten außer Milch
+	Ingredients besides milk
+Sättigung
+	Satiety
+# {0} Stainless.TankLiters, {1} Stainless.TankLiters / Barrels.Liters
+Er ist zwei Blöcke hoch und fasst {0} Liter einer Flüssigkeit, so viel wie {1} Fässer.
+	It is two blocks tall and holds {0} liters of one liquid, as much as {1} barrels.
+Voller Eimer rechts darauf: hineingießen. Leerer Eimer: zapfen. Ein Tonbecher nimmt einen Liter zum Trinken.
+	Right-click it with a full bucket to pour in, with an empty bucket to tap it. A clay cup takes one liter to drink.
+Das Standrohr vorn zeigt, wie voll er ist und was darin ist.
+	The gauge tube on the front shows how full it is and what is in it.
+Milch wird darin nicht zu Quark, und Saft gärt nicht. Alles bleibt, wie es ist. Zum Gären, Gerben und Einlegen nimmst du weiter das Fass.
+	Milk does not turn into curd in it, and juice does not ferment. Everything stays as it is. For fermenting, tanning and pickling you still use the barrel.
+Baust du ihn ab, läuft der Inhalt aus.
+	If you break it, the contents run out.
+# {0} StainlessItems.SheetsPerWalls, {1} StainlessItems.WallsPerCraft
+Gebürstete Blechtafeln, an den Ecken vernietet. Aus {0} Blechen werden {1} Blöcke. Mit dem Hammer teilst du sie zu Treppen und Halbblöcken, mit dem Meißel gibst du ihnen eine Form.
+	Brushed sheet metal panels, riveted at the corners. {0} sheets make {1} blocks. Use the hammer to split them into stairs and slabs, and the chisel to give them a shape.

@@ -1,0 +1,41 @@
+Blech desselben Metalls
+	Sheet of the same metal
+walzbar ab
+	Rollable from
+# {0} anvil
+Zwei Walzen drücken einen glühenden Barren flach und lang. Ein Barren gibt ein ganzes Blech, Amboss und Hammerwerk brauchen dafür {0}. Schienenprofil, Kesselblech und Stahlrohr gibt es nur hier.
+	Two rollers press a glowing ingot flat and long. One ingot makes a whole sheet, while the anvil and the trip hammer need {0} for that. Rail profile, boiler plate and steel tube can only be made here.
+Aufbau
+	Setup
+Es ist zwei Blöcke hoch. Beim Setzen steht man vorn, wo die Barren hineingehen; hinten kommt das Fertige heraus.
+	It is two blocks tall. When you place it, you are standing at the front, where the ingots go in. The finished piece comes out at the back.
+Die Welle geht unten quer hindurch, links und rechts passt eine Achse. Liegt dort schon eine, dreht sich das Walzwerk zu ihr.
+	The shaft runs crosswise through the bottom, and an axle fits on the left and on the right. If there is already one there, the rolling mill turns to meet it.
+# {0} Rolling.Demand, {1} Mechanics.SteamEnginePower
+Beim Walzen braucht es {0} Kraft, eine Dampfmaschine gibt {1}. Ein kleines Wasserrad allein treibt es nur langsam. Leer läuft es ohne Bedarf.
+	While rolling it needs {0} shaft power; a steam engine supplies {1}. A small water wheel alone drives it only slowly. When idle, it needs none.
+Rechtsklick mit leerer Hand oben am Handrad wählt das nächste Programm. Der rote Zeiger auf der Messingtafel zeigt, welches.
+	Right-click the handwheel at the top with an empty hand to select the next program. The red pointer on the brass plate shows which one it is.
+Walzen
+	Rolling
+# {0} RollMotion.Passes, {1} RollMotion.Seconds:0
+Das Stück läuft {0}-mal durch die Walzen, hin und zurück, und wird jedes Mal flacher. Bei voller Kraft dauert das {1} Sekunden.
+	The piece passes through the rollers {0} times, back and forth, and gets flatter each time. At full shaft power this takes {1} seconds.
+Nur glühende Barren gehen hinein. Nichts hält sie unterwegs warm, also muss der Weg vom Feuer kurz sein.
+	Only glowing ingots go in. Nothing keeps them warm on the way, so the path from the fire must be short.
+Rechtsklick mit dem Barren legt ihn ein. Dazu gehört die Zange in die andere Hand.
+	Right-click with the ingot to insert it. You need the tongs in your other hand.
+Fehlt die Kraft zu lange, wird das Stück kalt und bleibt stecken. Rechtsklick mit leerer Hand unten nimmt es heraus; es ist dann wieder ein Barren.
+	If shaft power is missing for too long, the piece goes cold and gets stuck. Right-click the lower part with an empty hand to take it out. It is then an ingot again.
+Das Fertige glüht noch. Kalte Bleche und Schienen rücken in der Truhe zu Stapeln zusammen.
+	The finished piece is still glowing. Once cold, sheets and rails in a chest combine into stacks.
+Walzstraße
+	Rolling line
+Truhe mit Barren, Greifer, Esse, Greifer, Walzwerk, dahinter Förderband und Truhe.
+	Chest with ingots, grabber, forge, grabber, rolling mill, followed by conveyor belt and chest.
+Der Greifer holt einen Barren erst aus der Esse, wenn er durchgeglüht ist.
+	The grabber only takes an ingot out of the forge once it is glowing all the way through.
+Auch Band, Rutsche und Trichter legen Barren ein, von jeder Seite und von oben.
+	Belts, chutes and hoppers also insert ingots, from any side and from above.
+Hinten wirft es auf ein Band oder eine Rutsche, in Trichter, Truhe oder Lagerzugang. Ist dort nichts, fällt das Fertige hin; steht dort eine Wand, wartet es.
+	At the back it drops the finished piece onto a belt or a chute, or into a hopper, chest or storage access. If there is nothing there, the piece falls to the ground. If there is a wall, it waits.

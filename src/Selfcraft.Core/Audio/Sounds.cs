@@ -255,7 +255,7 @@ public static partial class Sounds
         >= Sound.ShotRevolver and <= Sound.GunEmpty => Synth.FirearmInfo(s),
         >= Sound.DigStone and <= Sound.KnapPlace => Info(StandIn(s).Sound),
         Sound.StoneTake or Sound.StickTake => new(4, 10),
-        Sound.WolfGrowl or Sound.BearGrowl => new(3, 30),
+        Sound.WolfGrowl or Sound.BearGrowl => new(3, 60), // sie bemerken einen auf 15 bis 25 Blöcke, und das Knurren ist die Warnung
         Sound.WolfBite or Sound.BearSwipe or Sound.MonsterStrike => new(3, 24),
         Sound.MonsterDie => new(3, 30),
         Sound.PawStep => new(4, 11),
@@ -319,7 +319,7 @@ public static partial class Sounds
         if (Soil.IsDirt(id) || Soil.IsFarmland(id) || id == BlockIds.Peat
             || id is BlockIds.Clay or BlockIds.RedClay or BlockIds.Cob or BlockIds.MudBrick or BlockIds.MudBrickDark or BlockIds.DaubWattleRaw)
             return SoundGround.Dirt;
-        if (Anvils.Is(id) || Doors.IsDoor(id) && Doors.Base(id) == BlockIds.IronDoor || Gates.IsMetal(id) || id is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.WireDrawer
+        if (Anvils.Is(id) || Doors.IsDoor(id) && Doors.Base(id) == BlockIds.IronDoor || Gates.IsMetal(id) || Fences.IsMetal(id) || id is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.WireDrawer
             || Lamps.Of(id) is { } lamp && Lamps.MetalOf(lamp) is not null || TorchHolders.Is(id) || Larder.IsPan(id) || Furniture.IsMetal(id)
             || Electrics.PartOf(id) is not (ElectricPart.None or ElectricPart.Cable or ElectricPart.Duct or ElectricPart.Switch or ElectricPart.Battery or ElectricPart.Pole))
             return SoundGround.Metal;

@@ -261,11 +261,11 @@ public static class HealingIconTests
         // wie die Becher mit Tinktur und Trank: ein Gefäß aus Ton mit dem Spiegel des Tees, kein gekreuztes Papierbild
         var boxes = Models.Shown(BlockIds.GroundStorage, [new ItemStack(ItemIds.HerbTea, 1)]);
         Assert.True(boxes.Count >= 5 && boxes.All(b => !b.Cross), $"Gefäß aus Quadern ({boxes.Count}), keine Kreuzfläche");
-        Assert.True(boxes.Any(b => b.Tile == BlockRegistry.TileFiredClay) && boxes.Any(b => b.Tile == HealingHerbs.TeaTopTile), "Ton und Teespiegel");
+        Assert.True(boxes.Any(b => b.Tile == BlockRegistry.TileFiredClay) && boxes.Any(b => b.Tile == HealingParts.Tile(HealingParts.TeaSurface)), "Ton und Teespiegel");
         foreach (ushort cup in new[] { ItemIds.Tincture, ItemIds.HealingDraught })
         {
             var parts = Models.Shown(BlockIds.GroundStorage, [new ItemStack(cup, 1)]);
-            Assert.True(parts.Any(b => b.Tile == HealingTinctures.TopTileOfCup(cup)), $"{ItemRegistry.Get(cup).Name}: Spiegel der Flüssigkeit");
+            Assert.True(parts.Any(b => b.Tile == HealingParts.Tile(cup == ItemIds.Tincture ? HealingParts.TinctureSurface : HealingParts.DraughtSurface)), $"{ItemRegistry.Get(cup).Name}: Spiegel der Flüssigkeit");
         }
     }
 
@@ -273,11 +273,11 @@ public static class HealingIconTests
     public static void PotOfTeaShowsTheTeaSurfaceOnFireplaceAndStove()
     {
         var tea = new ItemStack(ItemIds.HerbTeaPot, 1, 3);
-        Assert.True(Models.Shown(BlockIds.Campfire, [tea]).Any(b => b.Tile == HealingHerbs.TeaTopTile), "Tee im Topf auf der Feuerstelle");
+        Assert.True(Models.Shown(BlockIds.Campfire, [tea]).Any(b => b.Tile == HealingParts.Tile(HealingParts.TeaSurface)), "Tee im Topf auf der Feuerstelle");
         var stove = Stoves.Make(Stoves.Kinds[0], false);
-        Assert.True(Models.Shown(stove, [tea]).Any(b => b.Tile == HealingHerbs.TeaTopTile), "Tee im Topf auf dem Herd");
-        Assert.True(Models.Shown(BlockIds.GroundStorage, [tea]).Any(b => b.Tile == HealingHerbs.TeaTopTile), "Tee im Topf am Boden");
+        Assert.True(Models.Shown(stove, [tea]).Any(b => b.Tile == HealingParts.Tile(HealingParts.TeaSurface)), "Tee im Topf auf dem Herd");
+        Assert.True(Models.Shown(BlockIds.GroundStorage, [tea]).Any(b => b.Tile == HealingParts.Tile(HealingParts.TeaSurface)), "Tee im Topf am Boden");
         // der Eintopf behält seine eigene Oberfläche
-        Assert.True(!Models.Shown(BlockIds.Campfire, [new ItemStack(ItemIds.PotMeal0, 1, 3)]).Any(b => b.Tile == HealingHerbs.TeaTopTile), "Eintopf zeigt keinen Tee");
+        Assert.True(!Models.Shown(BlockIds.Campfire, [new ItemStack(ItemIds.PotMeal0, 1, 3)]).Any(b => b.Tile == HealingParts.Tile(HealingParts.TeaSurface)), "Eintopf zeigt keinen Tee");
     }
 }

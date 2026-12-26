@@ -81,6 +81,7 @@ public static partial class Lexicon
             P.Heading("So verarztest du dich"),
             P.List(
                 "Das Heilmittel in die Hand nehmen und die rechte Maustaste halten, bis die Anwendung fertig ist (die Zeit steht in der Spalte „Dauer“). Lässt du früher los, geschieht nichts, und das Heilmittel bleibt dir.",
+                $"In Rüstung dauert das Anlegen länger, in voller Plattenrüstung {Healing.SlowestUse:0} Sekunden. Die Heilung bleibt gleich.",
                 "Es geht nur, wenn du verletzt bist. Bei vollem Leben bleibt das Heilmittel unberührt in der Hand.",
                 "Ist die Anwendung fertig, heilt ein Teil sofort. Den Rest gibt das Heilmittel gleichmäßig über die Zeit ab (Spalte „Über Zeit“). Solange eine Heilung läuft, steht ein kleines grünes Kreuz am Ende der Lebensleiste.",
                 $"Mehrere Anwendungen häufen sich: Was noch aussteht, zählt zusammen, höchstens {Healing.PoolCap:0} Lebenspunkte. Die Heilung dauert so lange wie die längste der Anwendungen. Zwischen zwei Anwendungen liegt eine Pause von {Healing.Pause:0.#} Sekunden.",

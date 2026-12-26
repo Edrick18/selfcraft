@@ -46,7 +46,7 @@ public static class Blazes
 
     /// <summary>
     /// So viele Sekunden brennt der Block, bis er weg ist; 0 = brennt nicht. Es brennen Pflanzen, Laub und Holz samt Türen, Truhen und Betten.
-    /// Verschont bleiben Nasses, Lehmflechtwerk, Feuerstellen, Metallbetten, Räderwerk, Förderbänder, Lagertechnik und alles am Strom.
+    /// Verschont bleiben Nasses, Pilze (wie in Vintage Story), Lehmflechtwerk, Feuerstellen, Metallbetten, Räderwerk, Förderbänder, Lagertechnik und alles am Strom.
     /// </summary>
     public static double BurnSeconds(ushort id)
     {
@@ -62,17 +62,18 @@ public static class Blazes
     /// <summary>Gras, Blumen, Feldfrüchte: Die Flamme nimmt gleich ihren Platz ein.</summary>
     public static bool BurnsInPlace(ushort id)
     {
+        if (Mushrooms.Is(id)) return false; // sie brennen nicht, also nimmt auch keine Flamme ihren Platz
         var def = BlockRegistry.Get(id);
         return def.Material == BlockMaterial.Plant && !def.Solid && !Sleeping.Is(id) && !Ladders.Is(id);
     }
 
     private static bool Spared(ushort id)
     {
-        if (BlockIds.IsCactus(id) || BlockIds.IsReed(id) || id is BlockIds.WaterLily or BlockIds.WaterLilyBloom or BlockIds.Pondweed) return true;
+        if (BlockIds.IsCactus(id) || BlockIds.IsReed(id) || id is BlockIds.WaterLily or BlockIds.WaterLilyBloom or BlockIds.Pondweed || Mushrooms.Is(id)) return true;
         if (id is BlockIds.WattleDaub or BlockIds.Lever or BlockIds.LeverOn or BlockIds.Clutch or BlockIds.ClutchEngaged or BlockIds.Construct || Facings.Base(id) is BlockIds.Bellows or BlockIds.Chute) return true;
         if (id is >= BlockIds.StoragePipe and <= BlockIds.OutputChest || StorageParts.Is(id)) return true;
         if (Sleeping.Of(id) is { Key: "bronze_couch" or "iron_bunk" or "iron_bunk_upper" or "spring_bed" }) return true; // Betten aus Metall
-        if (Mechanics.IsMechanical(id) || Belt.IsLane(id) || Electrics.Is(id) || Gates.IsMetal(id)) return true;
+        if (Mechanics.IsMechanical(id) || Belt.IsLane(id) || Electrics.Is(id) || Gates.IsMetal(id) || Fences.IsMetal(id)) return true;
         if (Furniture.Is(id)) return false; // Holzmöbel brennen, auch der Schreibtisch mit seinem Inhalt
         if (Masonry.IsTimber(id)) return false; // Fachwerk: die Balken brennen
         if (WeaponBench.Is(id)) return false; // eine Werkbank aus Holz; was darauf liegt, fällt heraus
@@ -82,7 +83,7 @@ public static class Blazes
             ContainerKind.None or ContainerKind.Chest or ContainerKind.ReedBasket or ContainerKind.Barrel or ContainerKind.Henbox or ContainerKind.Trough or ContainerKind.BreadBoard
                 or ContainerKind.FruitPress or ContainerKind.Skep or ContainerKind.BedChest or ContainerKind.Desk or ContainerKind.ArmorStand or ContainerKind.SmokeRack or ContainerKind.DryRack or ContainerKind.Planter
                 or ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase or ContainerKind.Cupboard or ContainerKind.Sign or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.Bucket
-                or ContainerKind.LogHive or ContainerKind.MagazineHive => false,
+                or ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog => false,
             ContainerKind.FirewoodPile => id == BlockIds.CharcoalPitLit,
             _ => true,
         };

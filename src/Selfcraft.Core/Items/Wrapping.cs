@@ -42,6 +42,7 @@ public static class Wrapping
         ItemIds.Bread, ItemIds.Loaf, ItemIds.BreadSlice, ItemIds.Cheese, ItemIds.Quark, ItemIds.Egg, ItemIds.CookedEgg, ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.RawPoultry,
         ItemIds.CookedPoultry, ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.CuredMeat, ItemIds.CuredFish, ItemIds.Berries, ItemIds.Grapes, ItemIds.PineappleSlice, ItemIds.PumpkinSlice,
         ItemIds.Carrot, ItemIds.Onion, ItemIds.Turnip, ItemIds.Cabbage, ItemIds.Parsnip, ItemIds.Fennel, ItemIds.Cassava, ItemIds.Tallow, ItemIds.Rot,
+        .. BerryItems.Berries.Skip(1),
     ];
 
     public static bool Is(ushort id) => id is >= ItemIds.WrappedFood and <= ItemIds.WrappedCakeSlice;

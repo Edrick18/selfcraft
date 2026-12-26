@@ -56,7 +56,7 @@ public enum PartGrade : byte
 /// <paramref name="Aimed"/>: Anteil der Streuung, der beim Zielen bleibt; <paramref name="Rest"/>: Streuung beim Zielen, während man schleicht.
 /// </summary>
 public readonly record struct PartEffect(double Spread = 1, double Aimed = 1, double Speed = 1, float Power = 1, double Kick = 1, double Loud = 1, float Smoke = 1,
-    double Load = 1, double Raise = 1, double Zoom = 1, double Rest = 1, double Scatter = 1, float Pierce = 0, int Rounds = 0, float Stab = 0, float Reach = 0)
+    double Load = 1, double Raise = 1, double Zoom = 1, double Rest = 1, double Scatter = 1, int Level = 0, int Rounds = 0, float Stab = 0, float Reach = 0)
 {
     public static readonly PartEffect None = new(1);
 }
@@ -138,7 +138,7 @@ public static partial class GunParts
             ItemIds.SelfLoadingRifle, ItemIds.Smg, ItemIds.AssaultRifle, ItemIds.PrecisionRifle),
         new(ItemIds.PistolStock, "pistol_stock", "Pistolengriff", PartSlot.Stock, Epoch.Mechanics, PartStuff.Wood, PartGrade.Clean, PartEffect.None, ItemIds.FlintPistol),
         new(ItemIds.Bayonet, "bayonet", "Bajonett", PartSlot.Muzzle, Epoch.Mechanics, PartStuff.Iron, PartGrade.Clean,
-            new(Spread: 1.1, Raise: 1.15, Load: 1.1, Stab: 6, Reach: 1), ItemIds.Musket, ItemIds.LeverRifle, ItemIds.BoltRifle, ItemIds.SelfLoadingRifle),
+            new(Spread: 1.1, Raise: 1.15, Load: 1.1, Stab: 3, Reach: 1), ItemIds.Musket, ItemIds.LeverRifle, ItemIds.BoltRifle, ItemIds.SelfLoadingRifle),
         .. Later(),
     ];
 

@@ -20,7 +20,8 @@ public static class LivestockTests
             "Wildschwein: 25 Tage, 2–6 Frischlinge, 168 h, 10 Portionen, Pause 6–11 Tage");
         Assert.True(sheep is { PregnancyDays: 20, LitterMin: 1, LitterMax: 1, GrowHours: 336, PortionsToMultiply: 10, CooldownDaysMin: 4, CooldownDaysMax: 11 },
             "Wildschaf: 20 Tage, ein Lamm, 336 h, 10 Portionen, Pause 4–11 Tage");
-        Assert.True(Creatures.Get(EntityKind.Pig).Health == 15 && Creatures.Get(EntityKind.Sheep).Health == 19, "Leben 15 und 19");
+        foreach (var (kind, there) in new[] { (EntityKind.Pig, 15), (EntityKind.Sheep, 19), (EntityKind.Goat, 19) })
+            Assert.True(Creatures.Get(kind) is var d && System.Math.Abs(d.Health - there * (1 - d.Armor)) <= 0.5, $"{kind}: in Vintage Story {there} Leben ohne Rüstung, hier so viel weniger, wie das Fell abhält ({d.Health})");
         Assert.True(Creatures.Get(EntityKind.Pig).Drops.Any(d => d is { Item: ItemIds.RawMeat, Avg: 9, Var: 1.5 }), "Wildschwein 9 ± 1,5 Fleisch");
 
         // Futter nach Nahrungsgruppe, Pastinaken nie; in den Trog kein Fleisch
@@ -122,7 +123,7 @@ public static class LivestockTests
                 var one = young[0];
                 server.SetLivestockForTest(one.Id, growInHours: 0);
                 byte grown = one.A.Variant == Livestock.Baby ? Livestock.Male : Livestock.Female;
-                Assert.Eventually(() => server.AnimalForTest(one.Id) is { } g && g.Variant == grown && g.Health == 15, Pump, "erwachsen, Geschlecht bleibt, 15 Leben");
+                Assert.Eventually(() => server.AnimalForTest(one.Id) is { } g && g.Variant == grown && g.Health == Creatures.Get(EntityKind.Pig).Health, Pump, "erwachsen, Geschlecht bleibt, volles Leben");
             }
         }
         finally { try { Directory.Delete(dir, true); } catch { } }

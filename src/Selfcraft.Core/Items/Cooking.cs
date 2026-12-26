@@ -113,9 +113,9 @@ public static partial class Cooking
         string[] keys = ["meat_stew", "vegetable_stew", "porridge", "scrambled_eggs"];
         // Kennungen in Reihenfolge: erst die vier Töpfe, dann die vier Schüsseln
         for (int i = 0; i < 4; i++)
-            yield return new ItemDef(PotMeal((MealKind)i), "pot_" + keys[i], "Kochtopf mit " + MealNames[i], BlockRegistry.TilePotMeal, Stack: 1);
+            yield return new ItemDef(PotMeal((MealKind)i), "pot_" + keys[i], "Kochtopf mit " + MealNames[i], BlockRegistry.TilePotMeal);
         for (int i = 0; i < 4; i++)
-            yield return new ItemDef(BowlMeal((MealKind)i), "bowl_" + keys[i], "Schüssel mit " + MealNames[i], BlockRegistry.TileBowlMeal, Serving((MealKind)i), Stack: 1);
+            yield return new ItemDef(BowlMeal((MealKind)i), "bowl_" + keys[i], "Schüssel mit " + MealNames[i], BlockRegistry.TileBowlMeal, Serving((MealKind)i));
     }
 
     // ---------------- Zutaten ----------------
@@ -126,9 +126,15 @@ public static partial class Cooking
     /// Eine Zutat: <paramref name="Dish"/> bestimmt, welches Gericht entsteht; <paramref name="Satiety"/> und <paramref name="Food"/>, was
     /// sie darin bringt (nie weniger als allein gegessen oder gebraten).
     /// </summary>
-    private readonly record struct Stock(ushort Id, string Name, Group Dish, float Satiety, FoodGroup Food);
+    private readonly record struct Stock(ushort Id, string Name, Group Dish, float Satiety, FoodGroup Food)
+    {
+        private readonly string _name = Name;
 
-    /// <summary>Vorratsliste. Die Reihenfolge steckt in Spielständen (<see cref="Mix"/>): nur anhängen, nie umstellen, höchstens 63.</summary>
+        /// <summary>So steht sie im Namen des Gerichts; Pilze heißen in jeder Welt anders (<see cref="World.ShroomLore"/>).</summary>
+        public string Name => World.Mushrooms.Of(Id) is { } shroom ? shroom.With : _name;
+    }
+
+    /// <summary>Vorratsliste. Die Reihenfolge steckt in Spielständen (<see cref="Mix"/>): nur anhängen, nie umstellen, höchstens <see cref="PantryRoom"/>.</summary>
     private static readonly Stock[] Pantry =
     [
         new(ItemIds.RawMeat, "Fleisch", Group.Meat, 420, FoodGroup.Protein),
@@ -170,8 +176,9 @@ public static partial class Cooking
         new(ItemIds.BucketHoney, "Lavendelhonig", Group.Sweet, HoneySatiety, FoodGroup.Fruit),
         new(ItemIds.BucketHoney, "Obstblütenhonig", Group.Sweet, HoneySatiety, FoodGroup.Fruit),
         new(ItemIds.BucketHoney, "Kornblumenhonig", Group.Sweet, HoneySatiety, FoodGroup.Fruit),
-        new(StuffItems.Porcino, "Steinpilz", Group.Vegetable, StuffItems.MushroomInPot, FoodGroup.Vegetable), // Stoffe aus der Natur
-        new(StuffItems.FlyAgaric, "Fliegenpilz", Group.Vegetable, StuffItems.MushroomInPot, FoodGroup.Vegetable), // auch gekocht giftig (Toadstools)
+        // Pilze, die giftigen auch gekocht (Shrooms). Genau diese 45: Kommt eine Art dazu, bekommt sie hier unten eine eigene Zeile
+        .. World.Mushrooms.All.Take(45).Select(m => new Stock(m.Id, World.ShroomLore.Nobody, Group.Vegetable, StuffItems.MushroomInPot, FoodGroup.Vegetable)),
+        new(ItemIds.Cranberries, "Moosbeeren", Group.Fruit, 90, FoodGroup.Fruit), // Beerensträucher: die einzige Beere mit eigenem Wert
     ];
 
     /// <summary>Was der Honig je Portion Marmelade bringt, also ein halber Liter (Vintage Story: 400 je Liter).</summary>
@@ -179,6 +186,7 @@ public static partial class Cooking
 
     private static int CodeOf(ushort id)
     {
+        id = BerryItems.InFood(id); // jede Beere
         for (int i = 0; i < Pantry.Length; i++)
             if (Pantry[i].Id == id) return i + 1;
         return 0;
@@ -189,8 +197,21 @@ public static partial class Cooking
     /// <summary>Was eine Zutat je Portion im Gericht bringt; null = gehört nicht in den Topf.</summary>
     public static FoodInfo? Value(ushort id) => CodeOf(id) is var code and > 0 ? new FoodInfo(Pantry[code - 1].Satiety, Pantry[code - 1].Food) : null;
 
-    /// <summary>Wie viele Fliegenpilze in diesem Stück oder dieser Portion stecken.</summary>
-    public static int Toadstools(ItemStack s) => s.Id == StuffItems.FlyAgaric ? 1 : IsMeal(s.Id) ? Ingredients(s.Extra).Count(id => id == StuffItems.FlyAgaric) : 0;
+    /// <summary>Die Pilze in diesem Stück oder dieser Portion, einer so oft, wie er darin steckt; auch die im Rührei auf dem Brot.</summary>
+    public static IEnumerable<World.Mushroom> Shrooms(ItemStack s)
+    {
+        foreach (ushort id in IsMeal(s.Id) ? Ingredients(s.Extra) : Sandwiches.EggMix(s) is > 0 and var egg ? Ingredients(egg) : [s.Id])
+            if (World.Mushrooms.Of(id) is { } shroom) yield return shroom;
+    }
+
+    /// <summary>Was diese Pilze zusammen anrichten; weiß man es von einem nicht, zählt er nicht mit. Die Wahrheit kennt nur der Server.</summary>
+    public static World.ShroomEffect Effect(ItemStack s, World.ShroomLore lore)
+    {
+        float harm = 0, high = 0;
+        foreach (var shroom in Shrooms(s))
+            if (lore.Effect(shroom) is { } effect) (harm, high) = (harm + effect.Harm, high + effect.High);
+        return new(harm, high);
+    }
 
     /// <summary>Darf in den Kochtopf (Zutaten der Mahlzeiten, dazu Heilkräuter und der Wassereimer für Tee und Suppe, Rohfell für Leim, Holzasche für Pottasche, Harz und Holzkohle für Pech, Fett oder Wachs und Flachsfasern für Kerzen).</summary>
     public static bool IsIngredient(ushort id) => CodeOf(id) > 0 || IsTeaPart(id) || IsCandlePart(id) || StuffItems.IsPitchPart(id) || id is ItemIds.Hide or ItemIds.WoodAsh;
@@ -219,13 +240,11 @@ public static partial class Cooking
         return stacks.FirstOrDefault().Count;
     }
 
-    private const int MixBits = 6, MixMask = (1 << MixBits) - 1;
-
-    /// <summary>Die Zutaten einer Portion als Zahl für <see cref="ItemStack.Extra"/>; die Reihenfolge der Felder spielt keine Rolle.</summary>
-    public static int Mix(IEnumerable<ushort> ingredients) => Mix(ingredients.Select(CodeOf));
+    /// <summary>Die Zutaten einer Portion als Zahl für <see cref="ItemStack.Extra"/> (Cooking.Mix.cs); die Reihenfolge der Felder spielt keine Rolle.</summary>
+    public static int Mix(IEnumerable<ushort> ingredients) => PackMix(ingredients.Select(CodeOf));
 
     /// <summary>Dasselbe aus dem Topf selbst: Die Honigsorte geht mit in die Marmelade.</summary>
-    private static int Mix(List<ItemStack> filled) => Mix(filled.Select(s => Honey.SortOf(s) is > 0 and var sort ? SortsAt + sort : CodeOf(s.Id)));
+    private static int Mix(List<ItemStack> filled) => PackMix(filled.Select(s => Honey.SortOf(s) is > 0 and var sort ? SortsAt + sort : CodeOf(s.Id)));
 
     /// <summary>Die Namen der Vorratsliste in ihrer Reihenfolge; die Nummer in Spielständen ist der Platz + 1.</summary>
     public static IReadOnlyList<string> PantryNames => [.. Pantry.Select(p => p.Name)];
@@ -236,28 +255,13 @@ public static partial class Cooking
     /// <summary>Welcher Honig in dieser Marmelade ist (<see cref="Honey"/>).</summary>
     public static int HoneyIn(ItemStack jam)
     {
-        for (int i = 0; i < PotSlots; i++)
-            if ((jam.Extra >> i * MixBits & MixMask) - SortsAt is > 0 and < Honey.Kinds and var sort) return sort;
+        foreach (int code in UnpackMix(jam.Extra))
+            if (code - SortsAt is > 0 and < Honey.Kinds and var sort) return sort;
         return Honey.Meadow;
     }
 
-    private static int Mix(IEnumerable<int> codes)
-    {
-        int mix = 0, at = 0;
-        foreach (int code in codes.Where(c => c > 0).Order().Take(PotSlots))
-            mix |= code << (at++ * MixBits);
-        return mix;
-    }
-
     /// <summary>Die Zutaten aus <see cref="Mix"/> zurück.</summary>
-    public static IReadOnlyList<ushort> Ingredients(int mix)
-    {
-        var list = new List<ushort>(PotSlots);
-        for (int i = 0; i < PotSlots; i++)
-            if ((mix >> (i * MixBits) & MixMask) is var code and > 0 && code <= Pantry.Length)
-                list.Add(Pantry[code - 1].Id);
-        return list;
-    }
+    public static IReadOnlyList<ushort> Ingredients(int mix) => [.. UnpackMix(mix).Where(code => code <= Pantry.Length).Select(code => Pantry[code - 1].Id)];
 
     /// <summary>Wie lange eine Zutat je Stück gart (Sekunden, wie „meltingDuration“ in Vintage Story).</summary>
     private static double IngredientSeconds(ushort id) => GroupOf(id) switch
@@ -545,7 +549,7 @@ public static partial class Cooking
         ItemIds.Lime => (ItemIds.Quicklime, 825, 20),
         // Vintage-Treue 6, Teil 3: Feuerstein brennen (Vintage Story: ab 1000 °C in der Feuerstelle)
         ItemIds.Flint => (ItemIds.CalcinedFlint, 1000, 13),
-        _ => WaterlifeItems.Fry(id) ?? (0, 0, 0), // Krebs, Muscheln, Froschschenkel
+        _ => GrowBags.Steam(id) ?? WaterlifeItems.Fry(id) ?? (0, 0, 0), // Krebs, Muscheln, Froschschenkel
     };
 
     /// <summary>

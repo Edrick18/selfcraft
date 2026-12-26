@@ -44,7 +44,7 @@ public partial class RuleRow : PanelContainer
         var words = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
         words.AddThemeConstantOverride("separation", -1);
         row.AddChild(words);
-        _name.Text = rule.Name;
+        Speech.Sense(_name, "Regel").Text = rule.Name;
         words.AddChild(_name);
         _hint.Text = rule.Hint;
         _hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;

@@ -125,9 +125,9 @@ public static partial class Lexicon
         string press = GunWord(BlockIds.CasePress);
 
         // ---------------- Patronen ----------------
-        var rounds = new List<string> { "Patrone|Epoche|Schaden|durch Rüstung|passt in" };
+        var rounds = new List<string> { "Patrone|Epoche|Schaden|Schadensstufe|passt in" };
         rounds.AddRange(Calibers.All.Where(a => a.Case != 0).Select(a =>
-            $"{a.Name}|{epochs[(int)a.Epoch]}|{(a.Pellets > 1 ? $"{a.Pellets} × {a.Damage:0.#}" : $"{a.Damage:0.#}")}|{a.Pierce * 100:0} %|{string.Join(", ", GunItems.All.Where(g => g.Ammo.Contains(a)).Select(g => g.Name))}"));
+            $"{a.Name}|{epochs[(int)a.Epoch]}|{(a.Pellets > 1 ? $"{a.Pellets} × {a.Damage:0.#}" : $"{a.Damage:0.#}")}|{a.Level}|{string.Join(", ", GunItems.All.Where(g => g.Ammo.Contains(a)).Select(g => g.Name))}"));
         var needs = new List<string> { "Für " + GunMachining.RoundsPerRun + " Stück|Pulver|Geschosse" };
         needs.AddRange(Calibers.All.Where(a => a.Case != 0).Select(a =>
         {

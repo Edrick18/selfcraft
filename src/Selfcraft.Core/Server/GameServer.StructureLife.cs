@@ -44,13 +44,13 @@ public sealed partial class GameServer
                 }
             if (candidates.Count == 0) continue;
 
-            // wie viele Monster und Tiere schon um den Spieler stehen (gezählt wie beim gewöhnlichen Erscheinen)
-            int monsters = 0, animals = 0;
+            // wie viele Monster und Raubtiere schon um den Spieler stehen (gezählt wie beim gewöhnlichen Erscheinen)
+            int monsters = 0, hunters = 0;
             foreach (var e in _entities.All)
             {
-                if (e.Def is null || HorizontalDistance(s.Position, e.Body.Position) > 96) continue;
+                if (e.Def is null || HorizontalDistance(s.Position, e.Body.Position) > CountDistance) continue;
                 if (e.Def.Category == CreatureCategory.Monster) monsters++;
-                else animals++;
+                else if (IsWildHunter(e)) hunters++;
             }
 
             for (int i = candidates.Count - 1; i > 0; i--) // durchmischen: nicht immer dieselbe Markierung zuerst
@@ -61,7 +61,7 @@ public sealed partial class GameServer
             foreach (var (pos, def) in candidates)
             {
                 if (!sure && _rng.NextDouble() >= StructureLifeChance) continue;
-                if (TrySpawnResident(pos, def, daylight, monsters, animals) is { } resident)
+                if (TrySpawnResident(pos, def, daylight, monsters, hunters) is { } resident)
                 {
                     spawned.Add(resident);
                     break; // je Spieler und Prüfung höchstens einer
@@ -84,7 +84,7 @@ public sealed partial class GameServer
         return markers;
     }
 
-    private ServerEntity? TrySpawnResident(BlockPos pos, StructureDef def, double daylight, int monsters, int animals)
+    private ServerEntity? TrySpawnResident(BlockPos pos, StructureDef def, double daylight, int monsters, int hunters)
     {
         int x = pos.X, y = pos.Y, z = pos.Z;
         // im geladenen Gebiet, auf einem freien Platz (liegt die Markierung im Boden, einen Block höher), nicht im Wasser
@@ -104,8 +104,9 @@ public sealed partial class GameServer
 
         var (sky, block) = LightRegion.At(_world, x, y, z);
         if (StructureLife.PickKind(StructureLife.For(def), sky, block, daylight, _rng.NextDouble()) is not { } kind) return null;
-        if (!StructureLife.HasRoom(kind, near, monsters, animals)) return null;
+        if (!StructureLife.HasRoom(kind, near, monsters, hunters)) return null;
         var creature = Creatures.Get(kind);
+        if (creature.Category == CreatureCategory.Predator && (TooEarlyForHunters || TooNearForHunter(kind, 0, at) || !GetsAway(x, y, z))) return null; // GameServer.Packs.cs, GameServer.Straying.cs
         if (new EntityBody(creature.HalfWidth, creature.Height).Collides(_world, at)) return null;
 
         // ein einzelner Wolf, keine Herde: die Obergrenze an der Markierung gilt auch für ihn

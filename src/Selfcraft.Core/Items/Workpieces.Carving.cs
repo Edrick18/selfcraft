@@ -31,12 +31,12 @@ public static partial class Workpieces
         {
             case ItemIds.ShapedStave:
                 int at = 6 + (int)System.Math.Round(3 * t * t);
-                return x == at || x == at + 1 && t < 0.85;
+                return x == at || x == at + 1 && t < 0.95; // nur der letzte Würfel ist schmal, sonst hinge die Spitze über Eck
             case ItemIds.GreenFlatStave:
                 return t < 0.2 ? x is 7 or 8 : t < 0.8 ? x is >= 6 and <= 9 : x is 7 or 8;
             case ItemIds.GreenLongStave:
                 int off = x + y - 15;
-                return off == 0 || off == 1 && x is >= 2 and <= 14 && y >= 2;
+                return off == 0 || off == 1 && x > 0 && y > 0;
             default:
                 return false;
         }

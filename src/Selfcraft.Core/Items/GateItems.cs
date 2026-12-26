@@ -13,7 +13,7 @@ public static class GateItems
 
         yield return R(1230, BlockIds.WoodHatch, 2, "###", (boards, 3), (stick, 3), (boards, 3));
         yield return R(1231, BlockIds.IronHatch, 1, "###", (fe, 1), (Nails.Of(Metal.Iron), 2), (fe, 1));
-        yield return R(1232, BlockIds.FenceGate, 1, "###", (stick, 2), (boards, 2), (stick, 2));
+        yield return new(1232, new ItemStack(BlockIds.FenceGate, 1), [stick, stick, stick], ToolKind.Knife) { Shape = "T#/##" }; // Vintage Story: „K G / G G“
         yield return R(1233, BlockIds.Portcullis, 4, "##/##", (boards, 2), (boards, 2), (fe, 1), (fe, 1));
         yield return R(1234, BlockIds.RollGate, 4, "#/#", (st, 2), (st, 2));
     }

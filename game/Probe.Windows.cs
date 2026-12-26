@@ -69,6 +69,8 @@ public partial class Probe
         // Inventar auf, dann eine Truhe anklicken, die neben dem Fenster zu sehen ist
         await Tap(Key.E);
         await Until(() => ui.IsOpen, 2, "Inventar offen");
+        await Seconds(0.3);
+        var alone = ui.FrameForProbe.Rect;
         for (double turn = 0; turn < 3; turn += 0.2)
         {
             LookFrom(s, Spot(feet, 0, 0, -0.6), Spot(feet, turn, 0.4, -4));
@@ -96,6 +98,13 @@ public partial class Probe
         WindowsApart("vier daneben", ui);
         var screen = GetWindow();
         var usual = screen.Size;
+        var among = ui.FrameForProbe.Rect;
+        screen.Size = new Vector2I(1024, 600); // kleiner als das Inventar: Danach muss es wieder an seinem Platz stehen
+        await Seconds(0.7);
+        Shot("fenster_02_vier_1024");
+        screen.Size = usual;
+        await Seconds(0.7);
+        FrameStays("Inventar mit vier Fenstern nach kleinem Bild", among, ui);
         foreach (var size in RuleScreens) // von selbst liegt in keiner Bildgröße etwas auf Gepäck, Rüstung oder Figur
         {
             screen.Size = size;
@@ -190,9 +199,22 @@ public partial class Probe
         s.SetInventoryOpen(false);
         await Seconds(0.3);
         if (ui.SidesForProbe.Count != 0 || s.Client.Sides.Any(c => c is not null)) Fail("Nebenfenster bleiben nach dem Schließen offen");
+        s.SetInventoryOpen(true);
+        await Seconds(0.5);
+        Shot("fenster_06_wieder_allein");
+        FrameStays("Inventar allein nach allen Bildgrößen", alone, ui);
+        s.SetInventoryOpen(false);
         server.SetBlocks([.. chests.Select(p => (p, BlockIds.Air)), (bag, BlockIds.Air)]);
         server.ClearInventoryForTest("Probe");
         WearPacks(s);
+    }
+
+    /// <summary>Das große Fenster steht wieder dort, wo es vorher stand.</summary>
+    private void FrameStays(string name, Rect2 before, Ui.InventoryScreen ui)
+    {
+        var now = ui.FrameForProbe.Rect;
+        Note($"  {name}: {before} → {now}");
+        if ((now.Position - before.Position).Length() > 2) Fail($"{name}: von {before.Position} nach {now.Position} gerutscht");
     }
 
     /// <summary>Kein Nebenfenster liegt auf dem großen oder auf einem anderen.</summary>

@@ -58,10 +58,12 @@ public static class Pies
         new(ItemIds.PineappleSlice, "Ananas", Kind.Fruit, 120, FoodGroup.Fruit),
         new(ItemIds.RawFillet, "Fisch", Kind.Fish, FishItems.PotSatiety, FoodGroup.Protein),
         new(ItemIds.FriedFillet, "Bratfisch", Kind.Fish, FishItems.PotSatiety, FoodGroup.Protein),
+        new(ItemIds.Cranberries, "Moosbeeren", Kind.Fruit, 90, FoodGroup.Fruit),
     ];
 
     private static int CodeOf(ushort id)
     {
+        id = BerryItems.InFood(id); // jede Beere
         for (int i = 0; i < List.Length; i++)
             if (List[i].Id == id) return i + 1;
         return 0;

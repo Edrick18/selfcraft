@@ -53,11 +53,11 @@ public partial class Probe
         await Seconds(0.5);
         Shot("88_ofen_kalt");
 
-        // Umschalt + Rechtsklick: zwei Scheite (so wenig wie das Fenster verspricht) und vier Teige von außen
+        // zwei Scheite (so wenig, wie das Lexikon verspricht) mit Rechtsklick, vier Teige mit Umschalt: Beides geht
         s.Client.SelectSlot(4);
         await Seconds(0.3);
-        for (int i = 0; i < 2; i++) await RightClickOnce(sneak: true);
-        await Until(() => server.ContainerSlotsForTest(oven)[Baking.FuelSlot] is { Id: ItemIds.Firewood, Count: 2 }, 3, "Umschalt + Rechtsklick legt Holz nach");
+        for (int i = 0; i < 2; i++) await RightClickOnce(sneak: false);
+        await Until(() => server.ContainerSlotsForTest(oven)[Baking.FuelSlot] is { Id: ItemIds.Firewood, Count: 2 }, 3, "Rechtsklick legt Holz nach");
         s.Client.SelectSlot(3);
         await Seconds(0.3);
         for (int i = 0; i < Baking.Slots; i++) await RightClickOnce(sneak: true);
@@ -75,17 +75,13 @@ public partial class Probe
         await Seconds(3);
         Shot("89_ofen_feuer");
 
-        await RightClickOnce(sneak: false);
-        await Until(() => s.Client.Container?.Kind == ContainerKind.Oven, 3, "Rechtsklick öffnet das Fenster");
-        await Seconds(1);
-        Note($"Ofen im Feuer: {s.Client.Container!.Info}");
-        Shot("90_ofen_fenster");
+        Note("Ofen im Feuer: " + s.Hud.LookAtText.Replace("\n", " / "));
+        if (s.Client.Container is not null) Fail("Der Backofen öffnet noch ein Fenster");
 
         await Until(() => Facings.Base(s.Client.World.GetBlock(oven)) == BlockIds.ClayOvenHot, 70, "Nachhitze nach zwei Scheiten");
         await Seconds(12);
-        Note($"Ofen in der Nachhitze: {s.Client.Container?.Info}");
+        Note("Ofen in der Nachhitze: " + s.Hud.LookAtText.Replace("\n", " / "));
         Shot("91_ofen_nachhitze");
-        s.SetInventoryOpen(false);
 
         await Until(() => server.ContainerSlotsForTest(oven).Skip(Baking.FirstSlot).All(x => x.Id == ItemIds.Loaf), 60, "vier Laibe gebacken");
         await Seconds(1);

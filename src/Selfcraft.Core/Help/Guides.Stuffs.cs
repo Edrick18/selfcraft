@@ -34,12 +34,6 @@ public static partial class Lexicon
                 "Schlägst du auch die Stoppeln ab, kommt die Wurzel mit heraus, und die Pflanze ist weg. Schilf hat keine Wurzel, die sich lohnt.",
                 "Roh ist die Wurzel nicht zu essen. Auf der Feuerstelle ist sie in einer halben Minute gar und macht etwa so satt wie ein paar Beeren: Notnahrung, wenn noch nichts gewachsen ist."),
             P.Recipes(ItemIds.CookedCattailRoot),
-            P.Heading("Pilze"),
-            P.List(
-                "Auf dem Waldboden stehen Pilze, in feuchten Wäldern mehr. Du pflückst sie mit der Hand.",
-                "Der Steinpilz ist braun und essbar, roh oder besser in Suppe und Eintopf. Er zählt wie Gemüse und hält sich fast drei Wochen.",
-                $"Der Fliegenpilz ist rot mit weißen Tupfen und giftig: Er nimmt dir {StuffItems.AgaricHarm:0.#} Leben in {StuffItems.AgaricSeconds:0} Sekunden und steigt zu Kopf. Kochen hilft nicht, im Eintopf verteilt sich das Gift nur auf die Bissen. Angeschlagen kann er dich umbringen.",
-                "Beide passen in den Blumentopf."),
             P.Heading("Kompost"),
             P.List(
                 $"Was verdorben ist, wirf nicht weg. Leg es in ein trockenes Fass: {StuffItems.RotPerCompost} Verdorbenes geben ein Stück Kompost, ein voller Stapel also {64 / StuffItems.RotPerCompost}.",
@@ -52,7 +46,7 @@ public static partial class Lexicon
                 "Damit brennt die Öllampe auch ohne Fett. Klick mit der leeren Lampe auf die Presse oder auf ein Fass mit Leinöl, ein Liter füllt eine Lampe.",
                 "Trinken kann man es nicht. Es verdirbt auch nicht."),
             P.Recipes(ItemIds.BucketLinseedOil),
-            P.See("guide:herstellen", "guide:licht", "guide:getraenke", "guide:ackerbau", "guide:taschen", "guide:gewaesser", "guide:landschaften"),
-        ], [.. StuffItems.Ids, StuffItems.Porcino, StuffItems.FlyAgaric, ItemIds.LinseedOil, ItemIds.BucketLinseedOil]);
+            P.See("guide:pilze", "guide:herstellen", "guide:licht", "guide:getraenke", "guide:ackerbau", "guide:taschen", "guide:gewaesser", "guide:landschaften"),
+        ], [.. StuffItems.Ids, ItemIds.LinseedOil, ItemIds.BucketLinseedOil]);
     }
 }

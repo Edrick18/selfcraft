@@ -27,12 +27,12 @@ public static class IronAgeStructures
         new("mine_entrance", "Stollen", Epoch.Iron, 10, MineEntrance)
         {
             Weight = 1.0, MaxSlope = 2, Up = 5, Down = 6,
-            About = "Der Eingang eines alten Bergwerks: eine Rampe führt in einen Stollen mit Holzstützen, Lorenresten und Erzbrocken, am Ende liegt eine Truhe.",
+            About = "Der Eingang eines alten Bergwerks: eine Rampe führt in einen Stollen mit Holzstützen, verrosteten Schienen und Erzbrocken, am Ende liegt eine Truhe.",
         },
         new("smithy_ruin", "Verlassene Schmiede", Epoch.Iron, 9, SmithyRuin)
         {
             Weight = 1.2, MaxSlope = 2, Up = 9, Down = 2,
-            About = "Eine verfallene Schmiede aus Ziegeln: die Esse mit ihrem Schornstein steht noch, dazu Ambossblock, Kohle und Fässer, in den Ecken Truhen.",
+            About = "Eine verfallene Schmiede aus Ziegeln: die gemauerte Esse mit ihrem Schornstein steht noch, kalt und leer, dazu ein Klotz ohne Amboss, etwas Kohle und morsche Fässer, in den Ecken Truhen.",
         },
     ];
 
@@ -96,7 +96,7 @@ public static class IronAgeStructures
                 if (z <= -1 || v.Wear(x, z, 71 + fy, 3) < 0.6) v.Set(x, fy, z, (x + z) % 2 == 0 ? planks : B.LogPlaced);
             }
         }
-        v.Ladder(0, 1, 11, -3, 0, LadderKind.Wood);
+        v.Ladder(0, 1, 11, -3, 0, LadderKind.Stick);
         v.Reserve(-1, -3, 1, -1);
 
         // Halter an der Treppe der oberen Stockwerke (unten bleibt es dunkel), Truhen, Hausrat
@@ -104,9 +104,10 @@ public static class IronAgeStructures
         v.HolderOnWall(-1, 12, -3, lit: false);
         v.Chest(2, 11, -2, rich: true);
         v.Chest(-2, 6, -2);
-        v.Set(-2, 1, 2, B.Barrel);
+        v.Set(-2, 1, 2, RuinWrecks.Barrel(c, -2, 1, 2));
         v.Set(2, 1, -1, B.Vessel);
-        v.Set(-3, 6, 0, B.Barrel);
+        v.Set(-3, 5, 0, B.LogPlaced); // unter dem Fass hält der Boden
+        v.Set(-3, 6, 0, RuinWrecks.Barrel(c, -3, 6, 0));
         for (int z = -3; z <= 3; z++)
         for (int x = -3; x <= 3; x++)
         {
@@ -321,13 +322,13 @@ public static class IronAgeStructures
         foreach (var (rx, rz) in new[] { (0, -3), (1, -3), (-1, -4), (0, -5), (1, -6) })
             v.SetChance(0.8, rx, -5, rz, v.Pick(rx, -5, rz, 4, B.Gravel, B.Dirt, B.Stone));
         v.Fill(-1, -5, -6, -1, -4, -5, planks);
-        v.Set(1, -5, -2, B.Barrel);
+        v.Set(1, -5, -2, RuinWrecks.Barrel(c, 1, -5, -2));
         foreach (var (ox, oz) in new[] { (0, -2), (1, -4), (-1, -2), (0, -7), (1, 0) }) v.Set(ox, -5, oz, B.LooseIron);
         v.Set(-1, -5, -7, B.LooseStones);
 
         // Reste der Gleise: vorn liegt noch ein Stück Strecke, hinter dem ersten Einsturz ist eines quer gedrückt
-        foreach (int gz in new[] { 1, 0, -1 }) v.SetChance(0.85, 0, -5, gz, Rails.Straight(c.WorldFacing(0)));
-        v.Set(0, -5, -4, Rails.Straight(c.WorldFacing(1)));
+        foreach (int gz in new[] { 1, 0, -1 }) v.SetChance(0.85, 0, -5, gz, RuinWrecks.Along(c, WreckKind.Rail, 1, RuinWrecks.Look(c, 0, -5, gz, 2)));
+        v.Set(0, -5, -4, RuinWrecks.Along(c, WreckKind.Rail, 0, 1));
 
         // Stirnwand mit Erzadern, Truhe am Ende, Nische mit schlichter Truhe
         foreach (var (ox, oy) in new[] { (-1, -5), (-1, -4), (0, -4), (0, -3), (-1, -3) }) v.Set(ox, oy, -9, B.IronOre);
@@ -358,7 +359,7 @@ public static class IronAgeStructures
             if (x > -5 && z > 0 && z < 3) { v.SetChance(0.8, x, 0, z, planks); continue; }
             v.WallColumn(x, z, 1, 2, planks, log, 0.7, 7, 0.3);
         }
-        v.Set(-4, 1, 1, B.Barrel);
+        v.Set(-4, 1, 1, RuinWrecks.Barrel(c, -4, 1, 1));
         v.Set(-4, 1, 2, B.LooseIron);
         v.Reserve(-2, 3, 2, 8);
         v.GrowArea(-5, -9, 5, 8, 0.1, 51);
@@ -391,11 +392,11 @@ public static class IronAgeStructures
             if (x == -5) v.WallColumn(x, z, 1, 5, B.Stone, B.Granite, ruin, 83, 0.2);
             else v.WallColumn(x, z, 1, 5, B.BrickWall, B.Stone, ruin, 84, 0.18);
         }
-        // Esse: Herdnische aus Feuerziegeln, Haube, Schornstein
-        v.Fill(-3, 0, -4, 0, 0, -4, B.FireBrickWall);
-        v.Fill(-3, 1, -4, -3, 2, -4, B.FireBrickWall);
-        v.Fill(0, 1, -4, 0, 2, -4, B.FireBrickWall);
-        v.Fill(-2, 2, -4, -1, 2, -4, B.FireBrickWall);
+        // Esse: Herdnische, Haube und Schornstein aus gewöhnlichen Ziegeln (Feuerziegel gäben Schamotte)
+        v.Fill(-3, 0, -4, 0, 0, -4, B.BrickWall);
+        v.Fill(-3, 1, -4, -3, 2, -4, B.BrickWall);
+        v.Fill(0, 1, -4, 0, 2, -4, B.BrickWall);
+        v.Fill(-2, 2, -4, -1, 2, -4, B.BrickWall);
         v.Fill(-3, 3, -4, 0, 4, -4, B.BrickWall);
         v.Fill(-2, 1, -5, -1, 4, -5, B.BrickWall);
         v.WallColumn(-2, -5, 5, 5, B.BrickWall, B.Stone, 0.35, 85, 0.1);
@@ -406,13 +407,12 @@ public static class IronAgeStructures
         for (int z = -4; z <= -1; z++)
         for (int x = -4; x <= 2; x++)
             if (!(z == -4 && x >= -3 && x <= 0)) v.Set(x, 0, z, v.Pick(x, 0, z, 89, B.Stone, B.Stone, B.Slate, B.Basalt, B.Gravel));
-        // Einrichtung: Ambossblock, Fässer, Kohle, Bank, Truhen
-        v.Set(0, 1, -2, B.LogPlaced);
-        v.Set(0, 2, -2, B.Granite);
-        v.Set(2, 1, -3, B.Barrel);
-        v.Set(2, 1, -1, B.Barrel);
-        v.Set(1, 1, -4, B.Barrel);
-        foreach (var (kx, ky, kz) in new[] { (-4, 1, -4), (-4, 1, -3), (-4, 2, -4) }) v.Set(kx, ky, kz, B.CoalOre);
+        // Einrichtung: der Klotz ohne Amboss, morsche Fässer, ein Rest Kohle, Bank, Truhen
+        v.Set(0, 1, -2, RuinWrecks.Along(c, WreckKind.AnvilBlock, 1));
+        v.Set(2, 1, -3, RuinWrecks.Barrel(c, 2, 1, -3));
+        v.Set(2, 1, -1, RuinWrecks.Barrel(c, 2, 1, -1));
+        v.Set(1, 1, -4, RuinWrecks.Barrel(c, 1, 1, -4));
+        foreach (var (kx, ky, kz) in new[] { (-4, 1, -4), (-4, 1, -3), (-4, 2, -4) }) v.Set(kx, ky, kz, ky == 2 ? B.CoalOre : B.Gravel);
         v.Fill(-4, 1, -1, -3, 1, -1, planks);
         v.Chest(-4, 1, -2);
         v.Chest(2, 1, -4, rich: true);
@@ -424,15 +424,16 @@ public static class IronAgeStructures
         foreach (int x in new[] { -5, -2, 1, 3 })
         for (int z = -5; z <= 0; z++) v.SetChance(0.6, x, 6, z, log);
 
-        // Hof: Kies, Kohlehaufen und Fässer draußen, Zaunreste
+        // Hof: Kies, der Rest eines Kohlehaufens und ein Fass draußen, Zaunreste
         for (int z = 1; z <= 7; z++)
         for (int x = -3; x <= 2; x++)
             if (v.Roll(x, 0, z, 90) < 0.7) v.Set(x, 0, z, v.Roll(x, 1, z, 91) < 0.7 ? B.Gravel : B.Basalt);
         v.Reserve(-3, 1, 2, 7);
         v.Reserve(-4, -4, 2, -1);
         v.Reserve(3, -3, 5, -2);
-        foreach (var (kx, kz) in new[] { (5, -4), (5, -3), (6, -3), (5, -2) }) v.Fill(kx, 1, kz, kx, v.Chance(0.5, kx, 3, kz) ? 2 : 1, kz, B.CoalOre);
-        v.Set(4, 1, 0, B.Barrel);
+        foreach (var (kx, kz) in new[] { (5, -4), (5, -3), (6, -3), (5, -2) }) v.Fill(kx, 1, kz, kx, v.Chance(0.5, kx, 3, kz) ? 2 : 1, kz, B.Gravel);
+        foreach (int kz in new[] { -4, -3 }) v.Set(5, 1, kz, B.CoalOre);
+        v.Set(4, 1, 0, RuinWrecks.Barrel(c, 4, 1, 0));
         for (int x = -6; x <= -3; x++) v.SetChance(0.6, x, 1, 4, B.WattleFence);
         v.Set(-2, 1, 5, B.LooseStones);
         v.Set(2, 1, 4, B.LooseIron);

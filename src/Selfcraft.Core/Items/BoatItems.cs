@@ -24,18 +24,18 @@ public static class BoatItems
 
     public static IEnumerable<ItemDef> Defs() =>
     [
-        new(ItemIds.Raft, "raft", "Floß", Icon(ItemIds.Raft), Stack: 1),
-        new(ItemIds.RowBoatKeel, "keel_rowboat", "Kiel (Ruderboot)", Icon(ItemIds.RowBoatKeel), Stack: 1),
-        new(ItemIds.BargeKeel, "keel_barge", "Kiel (Lastkahn)", Icon(ItemIds.BargeKeel), Stack: 1),
-        new(ItemIds.SailBoatKeel, "keel_sailboat", "Kiel (Segelboot)", Icon(ItemIds.SailBoatKeel), Stack: 1),
-        new(ItemIds.TrawlerKeel, "keel_trawler", "Kiel (Fischkutter)", Icon(ItemIds.TrawlerKeel), Stack: 1),
-        new(ItemIds.SteamerKeel, "keel_steamer", "Kiel (Dampfboot)", Icon(ItemIds.SteamerKeel), Stack: 1),
-        new(ItemIds.ElectricKeel, "keel_electric", "Kiel (Elektroboot)", Icon(ItemIds.ElectricKeel), Stack: 1),
-        new(ItemIds.FoilKeel, "keel_foil", "Kiel (Tragflügelboot)", Icon(ItemIds.FoilKeel), Stack: 1),
-        new(ItemIds.Paddle, "paddle", "Paddel", Icon(ItemIds.Paddle), Stack: 4),
+        new(ItemIds.Raft, "raft", "Floß", Icon(ItemIds.Raft)),
+        new(ItemIds.RowBoatKeel, "keel_rowboat", "Kiel (Ruderboot)", Icon(ItemIds.RowBoatKeel)),
+        new(ItemIds.BargeKeel, "keel_barge", "Kiel (Lastkahn)", Icon(ItemIds.BargeKeel)),
+        new(ItemIds.SailBoatKeel, "keel_sailboat", "Kiel (Segelboot)", Icon(ItemIds.SailBoatKeel)),
+        new(ItemIds.TrawlerKeel, "keel_trawler", "Kiel (Fischkutter)", Icon(ItemIds.TrawlerKeel)),
+        new(ItemIds.SteamerKeel, "keel_steamer", "Kiel (Dampfboot)", Icon(ItemIds.SteamerKeel)),
+        new(ItemIds.ElectricKeel, "keel_electric", "Kiel (Elektroboot)", Icon(ItemIds.ElectricKeel)),
+        new(ItemIds.FoilKeel, "keel_foil", "Kiel (Tragflügelboot)", Icon(ItemIds.FoilKeel)),
+        new(ItemIds.Paddle, "paddle", "Paddel", Icon(ItemIds.Paddle)),
         new(ItemIds.Sailcloth, "sailcloth", "Segeltuch", Icon(ItemIds.Sailcloth)),
-        new(ItemIds.TrawlNet, "trawl_net", "Schleppnetz", Icon(ItemIds.TrawlNet), Stack: 1),
-        new(ItemIds.Propeller, "propeller", "Schiffsschraube", Icon(ItemIds.Propeller), Stack: 4),
+        new(ItemIds.TrawlNet, "trawl_net", "Schleppnetz", Icon(ItemIds.TrawlNet)),
+        new(ItemIds.Propeller, "propeller", "Schiffsschraube", Icon(ItemIds.Propeller)),
     ];
 
     public static IEnumerable<Recipe> Recipes()

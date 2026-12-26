@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Selfcraft.Core.Gen;
 using Selfcraft.Core.World;
 using Texel = (byte R, byte G, byte B, byte A);
@@ -62,7 +63,45 @@ public static partial class TextureAtlas
     private static Texel MineralLump(int kind, int px, int py)
     {
         var (d1, _, _, _, _) = Cells(OreSeed(kind) + 30, px + 0.5, py + 0.5, 16);
-        return OreTexel(kind, 0.7 + d1 * 0.32, px, py); // von runden Kernen nach außen, daher die Ringe im Malachit
+        var texel = OreTexel(kind, 0.7 + d1 * 0.32, px, py); // von runden Kernen nach außen, daher die Ringe im Malachit
+        return LumpColors(kind) is var (deep, tone, light) ? Recolor(kind, texel, deep, tone, light) : texel;
+    }
+
+    /// <summary>
+    /// Farben der Brocken, die sonst im Gras, auf Sand oder auf Erde untergingen oder einem anderen Erz glichen: Schatten, Grundton, Glanz. Malachit
+    /// geht ins Blaugrüne (auf Gras), Limonit ist stumpfer Ocker, Braunkohle fast schwarzbraun, Zinkblende leuchtend honiggelb. Die Zeichnung bleibt.
+    /// </summary>
+    private static ((int R, int G, int B) Deep, (int R, int G, int B) Tone, (int R, int G, int B) Light)? LumpColors(int kind) => kind switch
+    {
+        LookMalachite => ((4, 62, 76), (16, 140, 146), (170, 244, 224)),
+        LookLimonite => ((74, 42, 6), (170, 112, 8), (232, 172, 32)),
+        LookLignite => ((20, 12, 8), (58, 34, 20), (140, 98, 60)),
+        LookZinc => ((176, 142, 8), (246, 220, 34), (255, 252, 190)),
+        _ => null,
+    };
+
+    private static readonly ConcurrentDictionary<int, (double Low, double High)> LumpRanges = new();
+
+    private static double Luma(Texel t) => 0.3 * t.R + 0.59 * t.G + 0.11 * t.B;
+
+    /// <summary>Legt die Helligkeiten der Zeichnung von der dunkelsten zur hellsten auf den Verlauf Schatten, Grundton, Glanz.</summary>
+    private static Texel Recolor(int kind, Texel texel, (int R, int G, int B) deep, (int R, int G, int B) tone, (int R, int G, int B) light)
+    {
+        var (low, high) = LumpRanges.GetOrAdd(kind, static k =>
+        {
+            double least = 255, most = 0;
+            for (int y = 0; y < TileSize; y++)
+            for (int x = 0; x < TileSize; x++)
+            {
+                var (d, _, _, _, _) = Cells(OreSeed(k) + 30, x + 0.5, y + 0.5, 16);
+                double l = Luma(OreTexel(k, 0.7 + d * 0.32, x, y));
+                (least, most) = (System.Math.Min(least, l), System.Math.Max(most, l));
+            }
+            return (least, System.Math.Max(most, least + 1));
+        });
+        double t = System.Math.Clamp((Luma(texel) - low) / (high - low), 0, 1) * 2;
+        var (from, to, at) = t < 1 ? (deep, tone, t) : (tone, light, t - 1);
+        return Rgb(from.R + (to.R - from.R) * at, from.G + (to.G - from.G) * at, from.B + (to.B - from.B) * at);
     }
 
     /// <summary>Der Hof, den das Erz im Gestein daneben hinterlässt.</summary>

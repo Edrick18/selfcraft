@@ -33,7 +33,7 @@ public static partial class Models
     {
         var ids = new List<ushort>();
         for (int i = 0; i < BlockIds.FlowerKinds; i++) ids.Add((ushort)(BlockIds.Flower0 + i));
-        ids.AddRange([BlockIds.Fern, BlockIds.Shrub, BlockIds.Mushroom0, (ushort)(BlockIds.Mushroom0 + 1), BlockIds.BigLeaf, BlockIds.Bromeliad, BlockIds.Vine,
+        ids.AddRange([BlockIds.Fern, BlockIds.Shrub, .. Mushrooms.All.Select(m => m.Id), BlockIds.BigLeaf, BlockIds.Bromeliad, BlockIds.Vine,
             BlockIds.Quartz, BlockIds.QuartzHanging, BlockIds.Amethyst, BlockIds.AmethystHanging, BlockIds.TallGrass, BlockIds.TallGrassCut,
             BlockIds.BerryBush, BlockIds.BerryBushRipe, BlockIds.Sapling, BlockIds.TreeSeedling]);
         for (int i = 0; i < 5; i++) ids.Add((ushort)(BlockIds.PumpkinVine0 + i));
@@ -46,6 +46,7 @@ public static partial class Models
             Minerals.LoosePyrite, Minerals.LooseCerussite]);
         ids.AddRange(Rocks.All.Skip(1).Select(Rocks.LooseOf));
         ids.AddRange(TreeSeedItems.Ids);
+        ids.AddRange(BerryItems.Cuttings);
         foreach (var kind in TreeSeeds.Kinds) ids.AddRange(((ushort[])[TreeSeeds.SaplingOf(kind), TreeSeeds.SeedlingOf(kind)]).Where(id => id != 0));
         return ids;
     }
@@ -61,8 +62,6 @@ public static partial class Models
             case BlockIds.Shrub: list = PfBush(false, false); break;
             case BlockIds.BerryBush: list = PfBush(true, false); break;
             case BlockIds.BerryBushRipe: list = PfBush(true, true); break;
-            case BlockIds.Mushroom0: list = PfMushroom(false); break;
-            case BlockIds.Mushroom0 + 1: list = PfMushroom(true); break;
             case BlockIds.BigLeaf: list = PfBigLeafPlant(); centering = 1; break;
             case BlockIds.Bromeliad: list = PfBromeliad(); centering = 1; break;
             case BlockIds.Vine: list = PfHangingVine(); break;
@@ -101,6 +100,7 @@ public static partial class Models
                 if (Rocks.IsLoose(id)) list = PfLooseStones(BlockRegistry.Get(id).TileSide);
                 else if (Chiseled.Is(id)) list = PfChiseled(id);
                 else if (TreeSeeds.Is(id)) list = BuildTreeSprout(id);
+                else if (Mushrooms.Is(id)) return ShroomBunch(id); // steht schon in der Mitte, die Kachel mit ihm
                 else if (PfSeedKind(id) is var kind and >= 0) list = PfSeedSack(kind);
                 break;
         }
@@ -346,36 +346,6 @@ public static partial class Models
             float len = 2.2f + (i * 3 % 4) * 0.6f, tilt = 3 + i * 5 % 12, yaw = 90 - ang;
             PfLean(list, [PB(bx - 0.5f, 4.3f, bz - 0.4f, bx + 0.5f, 4.3f + len, bz + 0.4f, blade, top: cut)], tilt, yaw, bx, 4.3f, bz);
         }
-        return list;
-    }
-
-    // ---------------- Pilze ----------------
-
-    /// <summary>
-    /// Zwei Pilze, ein großer und ein kleiner: Stiel (unten dicker), Lamellen unter dem Hut und ein Hut aus drei Stufen, am Rand am breitesten. Der Steinpilz hat einen
-    /// braunen, der Fliegenpilz einen roten Hut mit weißen Warzen und einem weißen Ring am Stiel.
-    /// </summary>
-    private static List<ModelBox> PfMushroom(bool red)
-    {
-        var list = new List<ModelBox>();
-        int cap = Pp(red ? PlantParts.CapRed : PlantParts.CapBrown), capTop = red ? Pp(PlantParts.CapRedDots) : cap;
-        int stalk = Pp(PlantParts.Stalk), gills = Pp(PlantParts.Gills);
-        void One(float cx, float cz, float s, float y0)
-        {
-            float h = (red ? 5.0f : 5.4f) * s;
-            list.Add(PB(cx - 1.5f * s, y0, cz - 1.5f * s, cx + 1.5f * s, y0 + 2 * s, cz + 1.5f * s, stalk));
-            list.Add(PB(cx - 1.1f * s, y0 + 2 * s, cz - 1.1f * s, cx + 1.1f * s, y0 + h, cz + 1.1f * s, stalk));
-            float layer = MathF.Max(0.45f, 0.6f * s); // dünner als 0,4 Pixel flimmert
-            if (red) list.Add(PB(cx - 1.7f * s, y0 + h - 1.6f * s, cz - 1.7f * s, cx + 1.7f * s, y0 + h - 1.6f * s + layer, cz + 1.7f * s, stalk)); // Ring
-            float g = y0 + h;
-            list.Add(PB(cx - 4.0f * s, g, cz - 4.0f * s, cx + 4.0f * s, g + 0.5f, cz + 4.0f * s, gills));
-            float y = g + 0.5f;
-            list.Add(PB(cx - 4.4f * s, y, cz - 4.4f * s, cx + 4.4f * s, y + 1.0f * s, cz + 4.4f * s, cap, top: capTop));
-            list.Add(PB(cx - 3.5f * s, y + 1.0f * s, cz - 3.5f * s, cx + 3.5f * s, y + 2.0f * s, cz + 3.5f * s, cap, top: capTop));
-            list.Add(PB(cx - 2.3f * s, y + 2.0f * s, cz - 2.3f * s, cx + 2.3f * s, y + 2.0f * s + layer, cz + 2.3f * s, cap, top: capTop));
-        }
-        One(6.8f, 7.4f, 1.0f, 3.4f);
-        One(12.2f, 11.6f, 0.55f, 3.4f);
         return list;
     }
 

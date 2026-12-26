@@ -84,7 +84,7 @@ public static partial class Models
             switch (part)
             {
                 case MaterialPart.Ingot: return (MfIngot(s, e), 11.5f);
-                case MaterialPart.Plate: return (MfPlate(s, e), 11);
+                case MaterialPart.Plate: return (StruckMetal(id, s, e), 11);
                 case MaterialPart.Piece: return (MfWorkPiece(s, e), 11.5f);
                 case MaterialPart.Arrowhead: return (MfMetalArrowhead(ToolMaterials.Get(metal).Style, s, e), 10);
                 default: return null;
@@ -102,10 +102,10 @@ public static partial class Models
         if (id == ItemIds.BandLink) return (MfBandLink(), 10.5f);
         if (id == ItemIds.FlintArrowhead) return (MfKnappedArrowhead(false), 10);
         if (id == ItemIds.StoneArrowhead) return (MfKnappedArrowhead(true), 10);
-        if (id >= ItemIds.FlintHead0 && id < ItemIds.FlintHead0 + 5) return MfHead(id - ItemIds.FlintHead0, ground: false);
-        if (id >= ItemIds.StoneHead0 && id < ItemIds.StoneHead0 + 5) return MfHead(id - ItemIds.StoneHead0, ground: true);
-        if (id >= ItemIds.ChainRings0 && id < ItemIds.ChainRings0 + 4) return (MfChainRings(MfMetalTile(id - ItemIds.ChainRings0)), 10);
-        if (id >= ItemIds.Platelets0 && id < ItemIds.Platelets0 + 4) return (MfPlatelets(MfMetalTile(id - ItemIds.Platelets0), MfMetalEdge(id - ItemIds.Platelets0)), 9.5f);
+        if (id >= ItemIds.FlintHead0 && id < ItemIds.FlintHead0 + 5) return (StruckStone(id, id - ItemIds.FlintHead0, ground: false), 11);
+        if (id >= ItemIds.StoneHead0 && id < ItemIds.StoneHead0 + 5) return (StruckStone(id, id - ItemIds.StoneHead0, ground: true), 11);
+        if (id >= ItemIds.ChainRings0 && id < ItemIds.ChainRings0 + 4) return (StruckRings(id, MfMetalTile(id - ItemIds.ChainRings0), MfMetalEdge(id - ItemIds.ChainRings0)), 10);
+        if (id >= ItemIds.Platelets0 && id < ItemIds.Platelets0 + 4) return (StruckPlatelet(id, MfMetalTile(id - ItemIds.Platelets0), MfMetalEdge(id - ItemIds.Platelets0)), 9);
         if (id >= ItemIds.CrystalOre0 && id < ItemIds.CrystalOre0 + 12) return (MfCrystalOre((id - ItemIds.CrystalOre0) / 4, (id - ItemIds.CrystalOre0) % 4), 10.5f);
         return MfSoftOrRock(id);
     }

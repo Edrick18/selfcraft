@@ -1,0 +1,115 @@
+Heilmittel
+	Remedy
+Sofort
+	Instant
+Über Zeit
+	Over time
+Besonderheit
+	Special
+Herstellung oder Fundort
+	How to make or find it
+# {0} h.Over:0.#, {1} h.Seconds:0
+{0} in {1} s
+	=
+# {0} h.Uses
+{0} Anwendungen
+	{0} uses
+# {0} ItemRegistry.Get(h.Leftover).Name
+lässt {0} zurück
+	leaves {0} behind
+verdirbt nach 1 Tag
+	spoils after 1 day
+# {0} days:0.#
+verdirbt nach {0} Tagen
+	spoils after {0} days
+verdirbt nicht
+	does not spoil
+# {0} recipe.InputText, {1} recipe.Output.Count
+Raster: {0}, ergibt {1}
+	Grid: {0}, makes {1}
+# {0} recipe.InputText
+Raster: {0}
+	Grid: {0}
+# {0} process.StationName, {1} ItemRegistry.Get(process.Input).Name, {2} ItemRegistry.Get(process.Needs).Name
+{0}: {1} mit {2}
+	{0}: {1} with {2}
+# {0} string.Join(", ", chests)
+alte Truhen ({0})
+	old chests ({0})
+Wer verletzt ist, kann sich verarzten. Heilmittel bringen Lebenspunkte schneller zurück als die natürliche Heilung: Verbände, Umschläge, Salben, Tees, Tinkturen und Tränke. Je jünger die Epoche, aus der sie stammen, desto besser heilen sie.
+	If you are hurt, you can treat your wounds. Remedies bring back health points faster than natural healing: bandages, poultices, salves, teas, tinctures and potions. The later the age they come from, the better they heal.
+So verarztest du dich
+	How to treat your wounds
+Das Heilmittel in die Hand nehmen und die rechte Maustaste halten, bis die Anwendung fertig ist (die Zeit steht in der Spalte „Dauer“). Lässt du früher los, geschieht nichts, und das Heilmittel bleibt dir.
+	Take the remedy in your hand and hold the right mouse button until it has been applied (the “Duration” column shows how long that takes). If you let go early, nothing happens, and you keep the remedy.
+# {0} Healing.SlowestUse:0
+In Rüstung dauert das Anlegen länger, in voller Plattenrüstung {0} Sekunden. Die Heilung bleibt gleich.
+	In armor, applying a remedy takes longer: {0} {0?second|seconds} in full plate armor. The healing stays the same.
+Es geht nur, wenn du verletzt bist. Bei vollem Leben bleibt das Heilmittel unberührt in der Hand.
+	This only works if you are hurt. At full health, the remedy stays in your hand unused.
+Ist die Anwendung fertig, heilt ein Teil sofort. Den Rest gibt das Heilmittel gleichmäßig über die Zeit ab (Spalte „Über Zeit“). Solange eine Heilung läuft, steht ein kleines grünes Kreuz am Ende der Lebensleiste.
+	Once it has been applied, part of it heals right away. The remedy gives off the rest evenly over time (“Over time” column). While you are healing, there is a small green cross at the end of the health bar.
+# {0} Healing.PoolCap:0, {1} Healing.Pause:0.#
+Mehrere Anwendungen häufen sich: Was noch aussteht, zählt zusammen, höchstens {0} Lebenspunkte. Die Heilung dauert so lange wie die längste der Anwendungen. Zwischen zwei Anwendungen liegt eine Pause von {1} Sekunden.
+	Several uses add up: everything still to come is counted together, up to {0} health points. The healing lasts as long as the longest of the uses. There is a pause of {1} seconds between two uses.
+Was über das volle Leben hinausginge, verpufft. Stirbst du, ist die Wirkung zu Ende.
+	Anything beyond full health is lost. If you die, the effect ends.
+Natürliche Heilung und Heilmittel
+	Natural healing and remedies
+Ohne Heilmittel heilst du von selbst, solange du nicht hungerst: etwa ein Lebenspunkt je 30 Sekunden (die Welt kann das ändern). Im Schlaf geht es schneller, im guten Bett am schnellsten (Artikel Schlafen).
+	Without remedies you heal by yourself as long as you are not starving: about one health point every 30 seconds (the world can change this). It is faster while you sleep, and fastest in a good bed (see the article Sleeping).
+Die natürliche Heilung kostet Sättigung: 5 Punkte je Lebenspunkt. Heilmittel kosten keine Sättigung; sie wirken zusätzlich zur natürlichen Heilung.
+	Natural healing costs satiety: 5 points per health point. Remedies cost no satiety; they work on top of natural healing.
+Rausch, Wärme und mehrere Anwendungen
+	Intoxication, warmth and multiple uses
+# {0} Names(drunk), {1} Vitals.SoberSeconds / 60:0
+{0}: auf Branntwein angesetzt. Sie steigen zu Kopf wie Wein oder Bier, nur stärker: Die Sicht schwankt, und es dauert bis zu {1} Minuten, bis der Rausch verfliegt (Artikel Getränke).
+	{0}: made with spirits. They go to your head like wine or beer, only more so: your vision sways, and it takes up to {1} minutes for the intoxication to wear off (see the article Drinks).
+# {0} Names(warm), {1} Vitals.NormalBodyTemperature:0
+{0}: wärmen den Körper um die Gradzahl der Tabelle, höchstens bis auf {1} °C. Im Winter hilft das gegen die Kälte (Artikel Wetter).
+	{0}: warm the body by the number of degrees in the table, but no higher than {1} °C. In winter this helps against the cold (see the article Weather).
+# {0} Names(many)
+{0}: halten mehrere Anwendungen. Bei jeder nutzen sie sich ab; wie viele noch übrig sind, steht am Gegenstand.
+	{0}: good for several uses. Each use wears them down; the item shows how many are left.
+Die Heilmittel nach Zeit
+	The remedies by age
+In dieser Welt gibt es noch keine Heilmittel.
+	There are no remedies in this world yet.
+Je Epoche kommt Besseres dazu. „Sofort“ und „Über Zeit“ sind Lebenspunkte; „Dauer“ ist, wie lange du die rechte Maustaste hältst.
+	Every age adds something better. “Instant” and “Over time” are health points; “Duration” is how long you hold the right mouse button.
+Verbände (werden angelegt)
+	Bandages (put on)
+Umschläge und Salben (werden aufgetragen)
+	Poultices and salves (rubbed on)
+Sprays (werden aufgesprüht)
+	Sprays (sprayed on)
+Tees, Tinkturen und Tränke (werden getrunken)
+	Teas, tinctures and potions (drunk)
+Kräuter (werden gekaut)
+	Herbs (chewed)
+Arten
+	Kinds
+# {0} Names(inChests)
+In den alten Truhen der Bauwerke liegt manches davon: {0}. Welche Zeit was bringt, steht in der Spalte „Herstellung oder Fundort“ und im Artikel Ruinen und Bauwerke.
+	The old chests of the structures hold some of these: {0}. The “How to make or find it” column and the article Ruins and structures show which age offers what.
+# {0} Names(bandages)
+Steck Verbände ein, bevor du kämpfst, und leg sie in die Schnellleiste ({0}): Mitten im Kampf bleibt keine Zeit, in den Taschen zu suchen. Verarzte dich, sobald die Gefahr vorbei ist.
+	Pack bandages before you fight and put them in your hotbar ({0}): in the middle of a fight there is no time to search your bags. Treat your wounds as soon as the danger is over.
+Verarzte dich, sobald die Gefahr vorbei ist: Die Anwendung braucht ihre Zeit.
+	Treat your wounds as soon as the danger is over: applying a remedy takes time.
+# {0} Healing.PoolCap:0
+Zwei Heilmittel hintereinander heilen mehr als eines, aber nie mehr, als dem vollen Leben fehlt, und das, was aussteht, zählt nur bis {0} Lebenspunkte.
+	Two remedies in a row heal more than one, but never more than what is missing from full health, and what is still to come only counts up to {0} health points.
+# {0} Names(warm)
+Was wärmt ({0}), ist im Winter doppelt nützlich: Es heilt und wärmt zugleich.
+	Anything that warms you ({0}) is doubly useful in winter: it heals and warms at the same time.
+# {0} Names(drunk)
+{0}: heilen mehr als die meisten anderen, aber nicht ohne Rausch. Wer beschwipst ist, dem schwankt die Sicht: Nimm sie, solange Ruhe ist.
+	{0}: heal more than most others, but not without intoxication. When you are tipsy, your vision sways: take them while things are quiet.
+# {0} Names(drunk)
+{0}: steigen zu Kopf. Wer beschwipst ist, dem schwankt die Sicht: Nimm sie, solange Ruhe ist.
+	{0}: go to your head. When you are tipsy, your vision sways: take them while things are quiet.
+Rat
+	Advice
+Heilmittel und Verarzten
+	Remedies and treating wounds

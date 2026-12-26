@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Selfcraft.Core.Effects;
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.Painting;
 using Selfcraft.Core.Server;
@@ -78,6 +79,9 @@ public partial class Hud : CanvasLayer
     /// <summary>Der Todesbildschirm steht da, und es gibt kein Leben mehr.</summary>
     public bool LivesOver { get; private set; }
 
+    /// <summary>Oberkante von Leben und Sättigung im Bild.</summary>
+    public float VitalsTopForProbe => _health.GetGlobalRect().Position.Y;
+
     /// <summary>Für den Probelauf: was die Anzeige oben in der Mitte gerade sagt.</summary>
     public string LookAtText => _lookAt.Visible
         ? $"{_lookName.Text} | {_lookBreak.Text} | {_lookState.Text}" + (_lookNutrients.Visible ? " | " + string.Join(" · ", _nutrientLabels.Select(l => l.Text)) + " · " + _moistureLabel.Text : "")
@@ -104,6 +108,7 @@ public partial class Hud : CanvasLayer
         _cross = Picture(Glyphs.Cross());
         _cross.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         root.AddChild(_cross);
+        BuildArms(root); // Hud.Scope.cs
         BuildBars(root);
 
         _hurtFlash = UiTheme.Veil(new Color("8f1d10", 0), 0.6f, 2.2f);
@@ -557,8 +562,8 @@ public partial class Hud : CanvasLayer
         CenterLookAt();
     }
 
-    /// <summary>Nährstoffbalken unter dem Blickziel (beim Acker und der Pflanze darauf); null blendet sie aus.</summary>
-    public void SetLookNutrients(SoilNutrients? values, double natural, double moisture = 0)
+    /// <summary>Nährstoffbalken unter dem Blickziel (beim Acker und der Pflanze darauf); null blendet sie aus. Ohne <paramref name="moisture"/> fehlt nur die Zeile zur Feuchte.</summary>
+    public void SetLookNutrients(SoilNutrients? values, double natural, double? moisture = null)
     {
         string key = values is { } k ? $"{k.N:0}|{k.P:0}|{k.K:0}|{natural:0}|{moisture:0}" : "";
         if (key == _nutrientKey) return;
@@ -572,7 +577,8 @@ public partial class Hud : CanvasLayer
                 _nutrientBars[i].Set((float)v[n], (float)natural);
                 _nutrientLabels[i].Text = $"{Nutrients.Names[i]} {v[n]:0}";
             }
-            _moistureLabel.Text = moisture < Farming.MinMoisture * 100 ? $"Feuchte {moisture:0} %: zu trocken" : $"Feuchte {moisture:0} %";
+            _moistureLabel.Visible = moisture is not null;
+            _moistureLabel.Text = moisture is null ? "" : moisture < Farming.MinMoisture * 100 ? $"Feuchte {moisture:0} %: zu trocken" : $"Feuchte {moisture:0} %";
         }
         CenterLookAt();
     }
@@ -658,6 +664,7 @@ public partial class Hud : CanvasLayer
     public void AddChat(ChatKind kind, string text)
     {
         var line = Over();
+        if (kind == ChatKind.Player || kind == ChatKind.System && !Lang.Knows(text)) Speech.Own(line); // auch die Ansage eines Admins (/sag) bleibt, wie er sie geschrieben hat
         line.Text = text;
         line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         line.CustomMinimumSize = new Vector2(_chatWide, 0);

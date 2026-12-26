@@ -64,7 +64,7 @@ internal static class LateRuin
     }
 
     /// <summary>Eine Leiter von y0 bis y1 (beide eingeschlossen); <paramref name="facing"/> zeigt im Plan zur Wand, an der sie hängt.</summary>
-    public static void Ladder(StructureContext c, int x, int y0, int y1, int z, int facing, LadderKind kind = LadderKind.Wood)
+    public static void Ladder(StructureContext c, int x, int y0, int y1, int z, int facing, LadderKind kind = LadderKind.Stick)
     {
         for (int y = y0; y <= y1; y++) c.Set(x, y, z, Ladders.Make(kind, c.WorldFacing(facing)));
     }
@@ -130,15 +130,6 @@ internal static class LateRuin
     /// <summary>Plan-Achse (0 = x, 1 = z) in die Achse der Welt (0 = X, 1 = Z): ab einer Vierteldrehung vertauscht.</summary>
     public static int WorldAxis(StructureContext c, int planAxis) => (planAxis + c.Rotation) & 1;
 
-    /// <summary>Eine waagerechte Achse entlang der Plan-Achse (0 = x, 1 = z).</summary>
-    public static ushort Axle(StructureContext c, int planAxis) => PowerNet.Axle(WorldAxis(c, planAxis) == 0 ? 0 : 2);
-
-    /// <summary>Plan-Blickrichtung (0 Norden, 1 Osten, 2 Süden, 3 Westen) zur Richtung des Kraftnetzes in der Welt (0 +X, 1 −X, 4 +Z, 5 −Z).</summary>
-    public static int PowerDir(StructureContext c, int planFacing) => (c.WorldFacing(planFacing)) switch { 0 => 5, 1 => 0, 2 => 4, _ => 1 };
-
-    /// <summary>Winkelgetriebe, das Plan-Richtung <paramref name="planFacing"/> (waagerecht) mit oben (<paramref name="up"/>) oder unten verbindet.</summary>
-    public static ushort Gear(StructureContext c, int planFacing, bool up) => PowerNet.Gear(PowerDir(c, planFacing), up ? 2 : 3);
-
     // ---------------- Dekor aus der Wildnis ----------------
 
     /// <summary>Hängende Ranken an einer Mauerkante: an der Stelle (x, z) von y abwärts, <paramref name="len"/> Blöcke lang (nur in Luft).</summary>
@@ -167,7 +158,7 @@ public static class CastleStructures
         MaxSlope = 4,
         Up = 20,
         Down = 7,
-        About = "Eine verfallene Ringburg mit Torhaus, Türmen, Hof und Bergfried: auf den Mauern hängen noch Fackelhalter, im Keller stehen alte Truhen.",
+        About = "Eine verfallene Ringburg mit Torhaus, Türmen, Hof und Bergfried: auf den Mauern hängen noch Fackelhalter, in der Schmiede liegt die Esse in Trümmern, im Keller stehen alte Truhen.",
     };
 
     // Plan: die Mauer liegt bei |x|, |z| = 26 bis 28, das Tor in der Südmauer (z = +27), der Bergfried im Norden des Hofs.
@@ -466,14 +457,14 @@ public static class CastleStructures
         c.Chest(-4, -5, -6, rich: false);
         c.Chest(4, -5, -14, rich: false);
         c.Chest(-4, 7, -14, rich: false);
-        // Fässer, Vorratsgefäße und eine kalte Feuerstelle
-        c.Set(-4, -5, -10, BlockIds.Barrel);
-        c.Set(-4, -5, -9, BlockIds.Barrel);
-        c.Set(4, -5, -6, BlockIds.Barrel);
+        // morsche Fässer, Vorratsgefäße und eine kalte Feuerstelle
+        c.Set(-4, -5, -10, RuinWrecks.Barrel(c, -4, -5, -10));
+        c.Set(-4, -5, -9, RuinWrecks.Barrel(c, -4, -5, -9));
+        c.Set(4, -5, -6, RuinWrecks.Barrel(c, 4, -5, -6));
         c.Set(-3, -5, -14, BlockIds.Vessel);
         c.Set(3, -5, -14, BlockIds.Vessel);
-        c.Set(4, 1, -13, BlockIds.Barrel);
-        c.Set(-4, 1, -13, BlockIds.Barrel);
+        c.Set(4, 1, -13, RuinWrecks.Barrel(c, 4, 1, -13));
+        c.Set(-4, 1, -13, RuinWrecks.Barrel(c, -4, 1, -13));
         c.Set(-4, 1, -7, BlockIds.Campfire);
         // Marken: im Keller, im Erdgeschoss und im Obergeschoss bleibt es dunkel
         c.Marker(-2, -5, -10, MarkerKind.Spawn);
@@ -517,10 +508,10 @@ public static class CastleStructures
     private static void Smithy(StructureContext c)
     {
         Shed(c, 19, 8, 24, 16);
-        c.Set(22, 1, 12, Anvils.Make(Anvils.Iron, c.WorldFacing(1)));
-        c.Set(23, 1, 10, BlockIds.Forge);
-        c.Set(23, 1, 15, BlockIds.Barrel);
-        c.Set(20, 1, 9, BlockIds.Barrel);
+        c.Set(22, 1, 12, RuinWrecks.Along(c, WreckKind.AnvilBlock, 0));
+        c.Set(23, 1, 10, RuinWrecks.Faced(c, WreckKind.Forge, 1));
+        c.Set(23, 1, 15, RuinWrecks.Barrel(c, 23, 1, 15));
+        c.Set(20, 1, 9, RuinWrecks.Barrel(c, 20, 1, 9));
     }
 
     private static void Stable(StructureContext c)
@@ -531,12 +522,12 @@ public static class CastleStructures
 
     private static void Furnish(StructureContext c)
     {
-        // ein halb umgestürzter Marktstand und Fässer im Hof
+        // ein halb umgestürzter Marktstand und morsche Fässer im Hof
         c.Box(8, 1, 14, 8, 2, 14, Beam);
         c.Box(12, 1, 14, 12, 2, 14, Beam);
         c.Box(8, 3, 14, 12, 3, 14, Planks);
-        c.Set(10, 1, 14, BlockIds.Barrel);
-        c.Set(6, 1, -1, BlockIds.Barrel);
+        c.Set(10, 1, 14, RuinWrecks.Barrel(c, 10, 1, 14));
+        c.Set(6, 1, -1, RuinWrecks.Barrel(c, 6, 1, -1));
         c.Set(-7, 1, 3, BlockIds.Vessel);
     }
 }

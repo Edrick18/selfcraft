@@ -135,34 +135,4 @@ public sealed partial class GameServer
         c.Timer = seconds;
         SetContainerBlock(c, BlockIds.ClayOvenHot);
     });
-
-    /// <summary>Umschalt + Rechtsklick: ein Feuerholz, ein Teig, eine rohe Pastete, ein roher Kuchen oder ein Schub Keimkorn hinein.</summary>
-    private bool FeedOven(PlayerSession s, BlockContainer c, ItemStack held)
-    {
-        if (held.Id != ItemIds.Firewood && !Baking.Bakes(held.Id) && !Hardening.WantsTemper(held)) return false;
-        int slot = held.Id == ItemIds.Firewood ? Baking.FuelSlot : System.Array.FindIndex(c.Slots, Baking.FirstSlot, x => x.IsEmpty);
-        if (slot < 0) return true; // alle Backplätze belegt
-        var target = c.Slots[slot];
-        if (slot == Baking.FuelSlot && target.Count >= Baking.MaxWood) return true;
-        int n = System.Math.Min(held.Count, Baking.PerSpot(held.Id));
-        var put = held.WithCount(n);
-        s.Inventory.Take(s.Inventory.Selected, n);
-        c.Slots[slot] = target.IsEmpty ? put : target.WithCount(target.Count + n);
-        EmitPut(put.Id, c.Pos.Center);
-        SendInventory(s);
-        UpdateViewers(c);
-        return true;
-    }
-
-    /// <summary>Zeile im Fenster des Backofens.</summary>
-    private string OvenInfo(BlockContainer c)
-    {
-        double t = System.Math.Max(c.Temperature, Heat.Ambient);
-        string tools = string.Join("\n", c.Slots.Skip(Baking.FirstSlot).Where(x => Hardening.HoldsHeat(x.Id)).Select(Hardening.Status)); // was darin anlässt
-        if (tools.Length > 0) return tools;
-        if (c.Lit || c.Timer <= 0 || t < Baking.BakeTemperature) return ""; // Feuer und Hitze zeigt das Fenster selbst
-        var dough = c.Slots.Skip(Baking.FirstSlot).Where(x => Baking.Bakes(x.Id)).Select(x => $"{Baking.Percent(x)} %").ToList();
-        return $"noch {c.Timer / SecondsPerGameHour:0.0} Spielstunden zum Backen"
-               + (dough.Count > 0 ? " · Backt: " + string.Join(", ", dough) : "");
-    }
 }

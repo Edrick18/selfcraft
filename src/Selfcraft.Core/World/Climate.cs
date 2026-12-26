@@ -59,10 +59,13 @@ public sealed class Climate
         }
 
         // Am kühlsten gegen 5 Uhr, am wärmsten am Nachmittag.
-        t += -System.Math.Cos((calendar.HourOfDay - 5) / 24 * System.Math.PI * 2) * 4;
+        t += DayWave(calendar.HourOfDay);
 
         return t - HeightCooling(y);
     }
+
+    /// <summary>Abweichung vom Tagesmittel in °C zu dieser Stunde.</summary>
+    public static double DayWave(double hourOfDay) => -System.Math.Cos((hourOfDay - 5) / 24 * System.Math.PI * 2) * 4;
 
     /// <summary>In der Höhe kälter: um so viel °C, ab 10 Blöcken über dem Meer 0,08 je Block.</summary>
     public static double HeightCooling(int y) => System.Math.Max(0, y - (WorldConstants.SeaLevel + 10)) * 0.08;

@@ -73,6 +73,8 @@ public static class BlockInfo
     /// </summary>
     public static (string Name, ushort Item, string State)? OnGround(IReadOnlyList<ItemStack>? shown)
     {
+        if (shown?.Take(ContainerRules.GroundSlots).Where(s => !s.IsEmpty).ToArray() is [var only] && SpawnItems.State(only) is { } inside) // Steintopf mit Pilzbrut: was darin ist
+            return (ItemRegistry.Get(only.Id).Name, only.Id, inside);
         var things = shown?.Take(ContainerRules.GroundSlots).Where(s => !s.IsEmpty).GroupBy(s => s.Id).Select(g => (Id: g.Key, Count: g.Sum(s => s.Count))).ToArray() ?? [];
         string Text((ushort Id, int Count) t) => (t.Count > 1 ? $"{t.Count} × " : "") + ItemRegistry.Get(t.Id).Name;
         return things.Length switch
@@ -146,6 +148,7 @@ public static class BlockInfo
             return (Gates.IsOpen(id) ? "Offen" : "Zu") + (Gates.GroupAt(world, pos) is { } gate ? $" · {gate.Width} × {gate.Height} Blöcke" : "");
         if (Soil.IsFarmland(id)) return (Farming.WaterDistance(world, pos) > 0 || Controls.IsWatered(world, pos) ? "Feucht" : "Trocknet aus") + FertilityNote(id);
         if (Soil.GroundTier(id) is var ground and >= 0) return $"Fruchtbarkeit {Soil.Percent(ground)} %";
+        if (BerryBushes.Is(id)) return BerryBushes.InfoText(id, null);
         if (Farming.CropOf(id) is { } crop)
         {
             if (id == crop.RipeStage) return crop == Farming.Pumpkin ? "Ausgewachsen" : "Reif";
@@ -189,6 +192,7 @@ public static class BlockInfo
             return $"Fällt nach {Facings.Name(Facings.Of(id))} ab";
         if (Belt.IsLane(id)) // Förderband als Bahn: nur die Rolle nimmt Kraft an, die ganze Reihe läuft mit
             return BeltNote(world, pos, id);
+        if (ContainerRules.KindOf(id) == ContainerKind.Bloomery) return Smithing.HasChimney(world, pos) ? "" : "Kein Kamin auf dem Ofen.";
         if (ContainerRules.KindOf(id) == ContainerKind.Oven) return $"Öffnung nach {Facings.Name((Facings.Of(id) + 2) & 3)}";
         if (Stoves.Of(id) is { Faced: true } stove)
             return $"Vorderseite nach {Facings.Name((Facings.Of(id) + 2) & 3)}"

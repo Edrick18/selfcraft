@@ -1,0 +1,116 @@
+hauen
+	slashing
+stechen
+	piercing
+wuchten
+	blunt
+Keule
+	Club
+Streitkolben
+	Mace
+Rabenschnabel
+	War pick
+Streitaxt
+	Battle axe
+Zweihandaxt
+	Great axe
+Hellebarde
+	Halberd
+Pike
+	=
+Klöpfel und Schlägel
+	Beater and mallet
+Handsäge
+	Handsaw
+Pfeile
+	Arrows
+Jagdpfeile mit Breitspitze
+	Hunting arrows with a broadhead
+Bolzen
+	Bolts
+geworfene Speere
+	Thrown spears
+Wurfspieße
+	Javelins
+Harpunen
+	Harpoons
+Betäubungspfeile
+	Tranquilizer darts
+Schrot
+	Shot
+Faust (ohne Waffe)
+	Fist (no weapon)
+Greift an mit
+	Attacks with
+Panzer
+	Armor
+gegen Hieb
+	Against slash
+gegen Stich
+	Against pierce
+gegen Wucht
+	Against blunt
+Am besten
+	Works best
+greift nicht an
+	does not attack
+Wer das trägt
+	Armor worn
+Besser angreifen mit
+	Better to attack with
+Schlecht gegen
+	Works poorly
+kein Tier
+	no animal
+Schadensarten
+	Damage types
+Jeder Schlag und jedes Geschoss hat eine Schadensart: Hieb schneidet, Stich durchbohrt, Wucht zertrümmert. Rüstungen und Tiere halten die drei verschieden gut aus. Gegen jeden Gegner gibt es so die bessere Waffe, gegen jede Gefahr die bessere Rüstung.
+	Every blow and every projectile has a damage type: slash cuts, pierce punctures, blunt crushes. Armor and animals hold up differently against each of the three. So for every opponent there is a better weapon, and for every danger there is better armor.
+Die drei Arten
+	The three types
+# {0} Best(DamageType.Slash), {1} Worst(DamageType.Slash)
+Hieb schneidet, mit Klingen und Beilen. Am besten hält {0} ihn auf, am schlechtesten {1}.
+	Slash cuts, with blades and axes. {0} stops it best, {1} worst.
+# {0} Best(DamageType.Pierce), {1} Worst(DamageType.Pierce)
+Stich durchbohrt, mit Speeren, Spitzen und Pfeilen. Am besten hält {0} ihn auf, am schlechtesten {1}.
+	Pierce punctures, with spears, points and arrows. {0} stops it best, {1} worst.
+# {0} Best(DamageType.Blunt), {1} Worst(DamageType.Blunt)
+Wucht zertrümmert, mit Keulen, Hämmern und Fäusten. Am besten hält {0} sie auf, am schlechtesten {1}.
+	Blunt damage crushes, with clubs, hammers and fists. {0} stops it best, {1} worst.
+Welche Waffe welche Art hat
+	Which weapon has which type
+# {0} Weapons(DamageType.Slash)
+Hieb: {0}.
+	Slash: {0}.
+# {0} Weapons(DamageType.Pierce)
+Stich: {0}.
+	Pierce: {0}.
+# {0} Weapons(DamageType.Blunt)
+Wucht: {0}.
+	Blunt: {0}.
+# {0} Shots(DamageType.Slash), {1} Shots(DamageType.Pierce)
+Geschosse: Hieb: {0}. Stich: {1}.
+	Projectiles: Slash: {0}. Pierce: {1}.
+Auf der Seite jeder Waffe steht ihre Schadensart. Sie ändert nicht, wie viel Schaden eine Waffe macht, nur wie viel davon die Rüstung des Gegners abhält.
+	The page of every weapon shows its damage type. It does not change how much damage a weapon deals, only how much of it the opponent's armor stops.
+Wie Rüstung die Arten aushält
+	How armor holds up against each type
+Was eine Bauart durchlässt, wirkt je nach Art stärker oder schwächer. Im Mittel der drei Arten gilt der Schutz, der auf der Seite des Teils steht; es verschiebt sich nur, wogegen er gilt.
+	What an armor type lets through hurts more or less depending on the damage type. On average over the three damage types, the protection shown on the page of the piece holds; all that shifts is what it works against.
+Die Tabelle „Wogegen eine Bauart hält“ im Artikel Rüstung bauen zeigt alle Faktoren; die Seite jedes Teils nennt den Schutz je Art.
+	The table “What each type holds up against” in the article Making armor shows all factors. The page of each piece lists its protection against each damage type.
+Rüstung schützt nur gegen Tiere und Monster. Jedes Tier greift immer auf dieselbe Weise an, die Tabelle unten nennt sie.
+	Armor only protects against animals and monsters. Each animal always attacks in the same way, as listed in the table below.
+Welche Tiere womit angreifen
+	What each animal attacks with
+Auch Tiere halten die drei Arten verschieden aus: Die Rüstung ist der Anteil des Schadens, den ein Tier abhält; jede Schadensstufe der Waffe schwächt ihn. Die Spalten „gegen …“ zeigen sie je Art. „Am besten“ nennt, womit man ein Tier am leichtesten verwundet.
+	Animals also hold up differently against the three types. Armor is the share of the damage an animal stops; every damage tier of the weapon weakens it. The “Against …” columns show it for each type. “Works best” tells you what wounds an animal most easily.
+Was man gegen sie anzieht
+	What to wear against them
+# {0} DamageTypes.Name(t), {1} Attackers(t), {2} Wear(t)
+{0} ({1}): am besten {2}.
+	{0} ({1}): best to wear {2}.
+Rat für den Kampf
+	Advice for combat
+Wer Rüstung trägt, hat eine Schwäche. Gegen Kette zum Beispiel: stechen oder wuchten, nicht hauen.
+	Anyone wearing armor has a weakness. Against mail, for example: pierce or crush, do not slash.

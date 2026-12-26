@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using Godot;
@@ -30,6 +31,8 @@ public partial class Main : Node
 
     public override void _Ready()
     {
+        // Im Programm stehen alle Texte deutsch, auch auf einem englischen Rechner; ins Englische bringt sie erst Lang.Say, Zahlen eingeschlossen
+        CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("de-DE");
         GetWindow().Title = "Selfcraft"; // sonst hängt Godot „(DEBUG)“ an
         AddChild(new Touch()); // Bedienklänge, vor allen Fenstern: So hört sie jeden Knopf kommen
         _ = UiFont.Prepare(); // dauert etwa 0,1 s und läuft neben dem Start her

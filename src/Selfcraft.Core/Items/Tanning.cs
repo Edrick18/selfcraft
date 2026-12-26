@@ -88,15 +88,15 @@ public static class Tanning
     {
         yield return new ItemDef(ItemIds.Leather, "leather", "Leder", BlockRegistry.TileLeather);
         yield return new ItemDef(ItemIds.TanLiquid, "tan_liquid", "Starke Gerbbrühe (Liter)", BlockRegistry.TileTanLiquid);
-        yield return new ItemDef(ItemIds.BucketTan, "bucket_tan", "Eimer mit starker Gerbbrühe", BlockRegistry.TileBucketTan, Stack: 1);
+        yield return new ItemDef(ItemIds.BucketTan, "bucket_tan", "Eimer mit starker Gerbbrühe", BlockRegistry.TileBucketTan);
         yield return new ItemDef(ItemIds.SoakedHide, "soaked_hide", "Eingeweichte Haut", TanneryParts.Tile(TanneryParts.WetHair));
         yield return new ItemDef(ItemIds.ScrapedHide, "scraped_hide", "Geschabte Haut", TanneryParts.Tile(TanneryParts.Bare));
         yield return new ItemDef(ItemIds.TannedHide, "tanned_hide", "Angegerbte Haut", TanneryParts.Tile(TanneryParts.HalfTanned));
         yield return new ItemDef(ItemIds.OakBark, "oak_bark", "Eichenrinde", TanneryParts.Tile(TanneryParts.BarkInside));
         yield return new ItemDef(ItemIds.LimeWater, "lime_water", "Kalkwasser (Liter)", Meshing.VesselForms.Tile(Meshing.VesselForms.LimeWater));
-        yield return new ItemDef(ItemIds.BucketLimeWater, "bucket_lime_water", "Eimer mit Kalkwasser", Meshing.VesselForms.Tile(Meshing.VesselForms.LimeWater), Stack: 1);
+        yield return new ItemDef(ItemIds.BucketLimeWater, "bucket_lime_water", "Eimer mit Kalkwasser", Meshing.VesselForms.Tile(Meshing.VesselForms.LimeWater));
         yield return new ItemDef(ItemIds.WeakTan, "weak_tan", "Schwache Gerbbrühe (Liter)", Meshing.VesselForms.Tile(Meshing.VesselForms.WeakTan));
-        yield return new ItemDef(ItemIds.BucketWeakTan, "bucket_weak_tan", "Eimer mit schwacher Gerbbrühe", Meshing.VesselForms.Tile(Meshing.VesselForms.WeakTan), Stack: 1);
+        yield return new ItemDef(ItemIds.BucketWeakTan, "bucket_weak_tan", "Eimer mit schwacher Gerbbrühe", Meshing.VesselForms.Tile(Meshing.VesselForms.WeakTan));
     }
 
     /// <summary>Wozu man es braucht (<see cref="ItemCatalog.OtherUses"/>), null für alles andere.</summary>

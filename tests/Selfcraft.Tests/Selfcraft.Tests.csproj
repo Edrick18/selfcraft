@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Selfcraft.Core\Selfcraft.Core.csproj" />
+    <ProjectReference Include="..\..\src\Selfcraft.Texts\Selfcraft.Texts.csproj" />
   </ItemGroup>
 
 </Project>

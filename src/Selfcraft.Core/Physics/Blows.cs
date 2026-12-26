@@ -17,13 +17,14 @@ public static class Blows
         ItemRegistry.Tool(held) is { } tool && tool.Damage > ItemRegistry.FistDamage && tool.Kind != ToolKind.Scythe && tool.Form != ToolForm.Sickle;
 
     /// <summary>
-    /// Hält dieser Block einen Schlag auf? Alles Feste, alles mit eigenem Körper (<see cref="Bulk"/>), dazu was man anklickt, ohne dass es eine Pflanze ist (Schild, offenes Tor).
+    /// Hält dieser Block einen Schlag auf? Alles Feste, alles mit eigenem Körper (<see cref="Bulk"/>), dazu was man anklickt, ohne dass es eine Pflanze ist (Schild, offenes Tor),
+    /// und das Werkstück am Boden: Wer mit dem Messer Bogenholz schnitzt, meint nicht das Tier dahinter.
     /// Gras, Farn, Blumen, Schilf, Feldfrüchte, Seegras und die dünne Schneedecke halten nichts auf.
     /// </summary>
     public static bool Stops(ushort id)
     {
         if (!VoxelRaycast.IsSelectable(id)) return false;
         var def = BlockRegistry.Get(id);
-        return def.Solid || Bulk.Has(id) || def.Interactable && def.Material is not (BlockMaterial.Plant or BlockMaterial.Leaves);
+        return def.Solid || Bulk.Has(id) || id == BlockIds.WorkSpot || def.Interactable && def.Material is not (BlockMaterial.Plant or BlockMaterial.Leaves);
     }
 }

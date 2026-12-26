@@ -130,14 +130,14 @@ public static partial class Lexicon
                 LexiconPart.Heading("Gefühlte Temperatur"),
                 LexiconPart.List(
                     "Draußen zählt die Lufttemperatur plus die Wärme der Kleidung und des Rüstungspolsters.",
-                    $"In einem geschlossenen Raum ist es mindestens {Vitals.RoomMinimum:0} °C warm; dafür zählt die Kleidung dort nicht. Ein Raum ist ringsum mit festen Wänden, geschlossenen Türen oder Flechtzaun geschlossen und in keine Richtung länger als {Rooms.MaxSize} Blöcke.",
+                    $"In einem geschlossenen Raum ist es mindestens {Vitals.RoomMinimum:0} °C warm; dafür zählt die Kleidung dort nicht. Ein Raum ist ringsum mit festen Wänden, geschlossenen Türen oder Zäunen geschlossen und in keine Richtung länger als {Rooms.MaxSize} Blöcke.",
                     $"Ein Feuer in der Nähe (draußen {GameServer.HeatRange} Blöcke, im Raum {GameServer.HeatRange * 3}) wärmt um {Vitals.HeatBonus:0} °C: Feuerstelle, Glut, Öfen, Essen und brennende Herde. Fackeln und Lampen wärmen nicht.",
                     $"Ab den Herden der Eisenzeit heizt ein brennender oder noch glimmender Herd den ganzen Raum auf mindestens {Vitals.HeatedHouseMinimum:0} °C. Auch jedes andere Feuer wärmt die Luft im Raum.",
                     "Der Schlafplatz wärmt zusätzlich."),
                 LexiconPart.Heading("Kälte"),
                 LexiconPart.List(
                     $"Unter {Vitals.ColdFrom(Rules):0;−0} °C gefühlt sinkt die Körpertemperatur (von {Vitals.NormalBodyTemperature:0} °C). Zehn Grad darunter ist man nach etwa {(Vitals.NormalBodyTemperature - Vitals.FreezingBodyTemperature) / (10 * Vitals.CoolPerDegreeSecond * 60):0} Minuten durchgefroren.",
-                    $"Unter {Vitals.FreezingBodyTemperature:0.0} °C frierst du und verlierst alle 10 Sekunden {Vitals.ColdDamage:0.0} Leben.",
+                    $"Unter {Vitals.FreezingBodyTemperature:0.0} °C Körpertemperatur frierst du und verlierst alle 10 Sekunden {Vitals.ColdDamage:0.0} Leben.",
                     "Über der Schwelle wärmt man sich wieder auf, am Feuer doppelt so schnell.",
                     $"Unter {Vitals.ColdFrom(Rules) + Vitals.ChillyAbove:0;−0} °C gefühlt wird man schneller hungrig."),
                 LexiconPart.Heading("Kleidung"),

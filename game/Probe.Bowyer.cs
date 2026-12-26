@@ -71,7 +71,11 @@ public partial class Probe
         if (s.Client.Inventory[0].Count != 2) Fail($"Der Langstab kostet zwei Stück, in der Hand sind {s.Client.Inventory[0].Count}");
         await Holding(s, new ItemStack(Metals.Tool(Metal.Bronze, MetalTool.Knife), 1), 1);
         await Tap(Key.F);
-        await Until(() => s.Player.KnapAuto, 2, "F schaltet auf von selbst");
+        await Until(() => s.WorkModeMenu.IsOpen, 2, "Wahl am Bogenholz offen");
+        await Seconds(0.3);
+        Shot("bogen_03_wahl");
+        await Tap(Key.Key2);
+        await Until(() => s.Player.KnapAuto && !s.WorkModeMenu.IsOpen, 2, "2 wählt von selbst");
         await Seconds(0.3);
         Shot("bogen_03_scheit_vor_dem_schnitzen");
         LooksLike(s, "schnitzen");

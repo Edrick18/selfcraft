@@ -114,7 +114,7 @@ public static partial class Models
                     Wings(0.75f, 1.75f, 1.5f, 7.5f, 0.3f, head);
                     Wings(1.75f, 2.75f, 3, 7, 0.3f, head);
                     Wings(2.75f, 3.5f, 4.5f, 6.5f, 0.3f, head);
-                    KeenWings(3.5f, 4.5f, 5.25f, 6, 0.25f);
+                    KeenWings(3.5f, 4, 5.25f, 6, 0.25f);
                     Core(0.55f, 7.5f, 8.5f, head);
                     Keen(-0.3f, 8.5f, 0.3f, 10.5f, 0.3f, 3);
                     break;
@@ -150,7 +150,6 @@ public static partial class Models
             ],
             [ // Eisen: Breitaxt mit Horn, langem Bart und kantigem Nacken
                 ".......+.",
-                ".......#+",
                 "......##+",
                 "##TTT###+",
                 "##TTT###+",
@@ -159,8 +158,7 @@ public static partial class Models
                 ".......#+",
                 ".......#+",
                 "......##+",
-                "......#+.",
-                "......+..",
+                "......++.",
             ],
             [ // Stahl: schlankes Halbmondblatt mit langen Spitzen und kleinem Durchbruch, Dorn im Nacken
                 "......++.",
@@ -179,7 +177,7 @@ public static partial class Models
         public bool WarPick()
         {
             Shaft(Pick(8.5f, 9, 8.5f, 9));
-            Draw(Pick(9f, 9f, 9f, 10f), 5, Pick<string[]>(
+            Draw(9, 5, Pick<string[]>(
             [ // Kupfer: stumpfer, dicker Schnabel und runde Schlagfläche, verschnürt
                 ".....w.....",
                 "+###ccc##..",
@@ -205,7 +203,6 @@ public static partial class Models
             ],
             [ // Stahl: Kronenhammer, Scheiteldorn, langer dünner Schnabel
                 ".....+.....",
-                ".....#.....",
                 "+...TTT....",
                 "+###TTT##..",
                 "+...TTT.##.",
@@ -370,7 +367,7 @@ public static partial class Models
                 ".+#+.",
                 "..#..",
                 "..T..",
-                ".TTT.",
+                "#TTT#",
                 ".#.#.",
                 ".#.#.",
                 ".#.#.",

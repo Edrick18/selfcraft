@@ -56,14 +56,6 @@ public sealed partial class GameServer
         DropContainerContents(Draft.StampFoot(pos, removed));
     }
 
-    /// <summary>Rechtsklick auf eine der beiden Hälften öffnet den Trog.</summary>
-    private bool UseWorks(PlayerSession s, BlockPos pos, ushort id)
-    {
-        if (!Draft.IsStampMill(id)) return false;
-        UseContainer(s, Draft.StampFoot(pos, id));
-        return true;
-    }
-
     // ---------------- Leistung ----------------
 
     /// <summary>Wie schnell die Maschine hier arbeitet: 1 bei voller Kraft, weniger, wenn sie nicht für alle reicht, mehr hinter einem großen Zahnrad.</summary>

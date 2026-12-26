@@ -302,7 +302,7 @@ public static class HealingTincturesTests
                 server.ClearInventoryForTest("Anna");
                 server.SetSlotForTest("Anna", 0, stack);
                 a.SelectSlot(0);
-                Assert.Eventually(() => a.Inventory[0].Id == stack.Id && a.Inventory[0].Count == stack.Count && a.Inventory[0].Data == stack.Data, Pump, "in der Hand");
+                Assert.Eventually(() => Assert.Placed(a.Inventory[0], stack), Pump, "in der Hand");
             }
             (ItemStack Input, ItemStack Output, ItemStack Liquid) Barrel(BlockPos p) => server.BarrelForTest(p)!.Value;
 
@@ -366,7 +366,7 @@ public static class HealingTincturesTests
             server.SetSlotForTest("Anna", 0, S(ItemIds.Tincture, 2));
             server.SetSlotForTest("Anna", 1, S(ItemIds.HealingDraught, 1));
             a.SelectSlot(0);
-            Assert.Eventually(() => a.Inventory[0] == S(ItemIds.Tincture, 2) && a.Stats is { Drunk: 0 }, Pump, "Tinktur in der Hand");
+            Assert.Eventually(() => Assert.Placed(a.Inventory[0], S(ItemIds.Tincture, 2)) && a.Stats is { Drunk: 0 }, Pump, "Tinktur in der Hand");
             float satiety = a.Stats!.Satiety;
             a.Eat();
             HealingHerbsTests.CaughtUp(a); // erst wenn der Server die Anwendung gelesen hat, gilt „bleibt liegen“ (sonst träfe sie das gesetzte Leben)
@@ -415,7 +415,7 @@ public static class HealingTincturesTests
                 server.ClearInventoryForTest("Anna");
                 server.SetSlotForTest("Anna", 0, stack);
                 a.SelectSlot(0);
-                Assert.Eventually(() => a.Inventory[0].Id == stack.Id && a.Inventory[0].Count == stack.Count && a.Inventory[0].Data == stack.Data, Pump, "in der Hand");
+                Assert.Eventually(() => Assert.Placed(a.Inventory[0], stack), Pump, "in der Hand");
             }
             int herbs = HealingTinctures.HerbsPerLiter, yield = HealingTinctures.YieldPerLiter;
 

@@ -220,7 +220,7 @@ public static class RuinChestTests
             // Bert öffnet als Erster (ein Mitspieler genügt)
             b!.UseBlock(pos);
             Assert.Eventually(() => b.Container is { Kind: ContainerKind.Chest } c && c.Pos == pos && Same(c.Slots, want), pump, $"{epoch}: Beute in der Truhe");
-            Assert.Equal(Loot.Slots, b.Container!.Slots.Length, "27 Felder wie jede Truhe");
+            Assert.Equal(Loot.Slots, b.Container!.Slots.Length, "so viele Felder wie jede Truhe");
             Assert.Eventually(() => a.World.GetBlock(pos) == BlockIds.Chest && b.World.GetBlock(pos) == BlockIds.Chest, pump, "jetzt eine gewöhnliche Truhe, bei allen");
             Assert.True(Same(server.ContainerSlotsForTest(pos), want), "der Server hält den Inhalt");
 

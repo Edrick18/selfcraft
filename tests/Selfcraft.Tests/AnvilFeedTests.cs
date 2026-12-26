@@ -158,10 +158,10 @@ public static class AnvilFeedTests
                 // erst das Band weg, sonst legt es die nächste glühende Luppe gleich nach
                 server.SetBlocks((wind, BlockIds.Air), (band, BlockIds.Air), (roller, BlockIds.Air), (last, BlockIds.Air));
                 Reset(server, a, Pump, anvil);
-                Assert.True(!server.FurnaceInfoForTest(hammer)!.Contains("Gebrachte Barren"), "noch nichts gemerkt");
+                Assert.True(!a.Displays.ContainsKey(hammer), "noch nichts gemerkt");
                 // Gemerkt ist die Vorlage Blech (das Merken beim Wählen von Hand prüft AnvilTests.TripHammerOverTheAnvil)
                 server.SetContainerSettingForTest(anvil, Plate(Metal.Copper).Id + 1, 0);
-                Assert.True(server.FurnaceInfoForTest(hammer)!.EndsWith("Gebrachte Barren werden: " + ItemRegistry.Get(ItemIds.CopperPlate).Name), "Fenster nennt die gemerkte Vorlage");
+                Assert.Eventually(() => a.Displays.TryGetValue(hammer, out var wish) && wish is [{ Id: ItemIds.CopperPlate }], Pump, "das Infofeld nennt die gemerkte Vorlage");
 
                 // Trichter über dem Amboss: legt den ersten Barren auf und den fehlenden zweiten nach, den dritten behält er
                 var hopper = anvil.Offset(0, 1, 0);
@@ -180,7 +180,7 @@ public static class AnvilFeedTests
                 using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
                 void Pump() => a.Poll(_ => { });
                 Assert.Eventually(() => a.World.HasChunk(anvil.Chunk) && a.World.GetBlock(hammer) == BlockIds.TripHammer, Pump, "nach dem Neustart steht das Hammerwerk");
-                Assert.True(server.FurnaceInfoForTest(hammer)!.Contains(ItemRegistry.Get(ItemIds.CopperPlate).Name), "die Vorlage ist noch gemerkt");
+                Assert.Eventually(() => a.Displays.TryGetValue(hammer, out var wish) && wish is [{ Id: ItemIds.CopperPlate }], Pump, "die Vorlage ist noch gemerkt");
                 server.PutInContainerForTest(anvil, ContainerRules.AnvilInputSlot, ItemStack.Empty);
 
                 // Rutsche: zwei glühende Kupferbarren nacheinander werden ein angefangenes Blech mit zwei Barren

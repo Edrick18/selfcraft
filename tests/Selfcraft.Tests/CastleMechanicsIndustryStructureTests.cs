@@ -258,12 +258,25 @@ public static class CastleMechanicsIndustryStructureTests
     }
 
     private static bool Faced(ushort id) =>
-        Ladders.Is(id) || TorchHolders.Is(id) || Rotors.Is(id) || PowerNet.IsAxle(id) || PowerNet.IsGear(id) || Anvils.Is(id) || Facings.Has(id);
+        Ladders.Is(id) || TorchHolders.Is(id) || Rotors.Is(id) || PowerNet.IsAxle(id) || PowerNet.IsGear(id) || Anvils.Is(id) || Facings.Has(id) || Wrecks.Is(id);
+
+    /// <summary>Zu welcher Seite das Wellenende festhängt (0 Norden, 1 Osten, 2 Süden, 3 Westen).</summary>
+    private static int Held(int axis, int look) => axis == 0 ? (look == 2 ? 3 : 1) : look == 2 ? 0 : 2;
 
     private static void CheckFacing(string key, int rot, BlockPos p, ushort id0, ushort id)
     {
         string where = $"{key} (Drehung {rot}): Block bei Plan {p}";
-        if (Ladders.Is(id0)) Assert.True(Ladders.Is(id) && Ladders.Facing(id) == ((Ladders.Facing(id0) + rot) & 3) && Ladders.KindOf(id) == Ladders.KindOf(id0), $"{where}: Leiter dreht mit");
+        if (Wrecks.EntryOf(id0) is { } e)
+        {
+            Assert.True(Wrecks.Is(id, e.Kind), $"{where}: {e.Name} bleibt {e.Name}");
+            int a = Wrecks.TurnOf(id0), b = Wrecks.TurnOf(id), look = Wrecks.LookOf(id0);
+            bool turned = e.Turns switch { 4 => b == ((a + rot) & 3), 3 => b == (a == 1 || (rot & 1) == 0 ? a : 2 - a), 2 => b == (a ^ (rot & 1)), _ => b == a };
+            Assert.True(turned, $"{where}: {e.Name} dreht mit");
+            // ein abgebrochenes Wellenende hängt nach dem Drehen noch an derselben Seite des Plans
+            if (e.Kind == WreckKind.Axle && a != 1 && look >= 2) Assert.Equal((Held(a, look) + rot) & 3, Held(b, Wrecks.LookOf(id)), $"{where}: Wellenende");
+            else Assert.Equal(look, Wrecks.LookOf(id), $"{where}: gleiche Fassung");
+        }
+        else if (Ladders.Is(id0)) Assert.True(Ladders.Is(id) && Ladders.Facing(id) == ((Ladders.Facing(id0) + rot) & 3) && Ladders.KindOf(id) == Ladders.KindOf(id0), $"{where}: Leiter dreht mit");
         else if (TorchHolders.Is(id0))
             Assert.True(TorchHolders.Is(id) && TorchHolders.FacingOf(id) == ((TorchHolders.FacingOf(id0) + rot) & 3) && TorchHolders.StateOf(id) == TorchHolders.StateOf(id0), $"{where}: Halter dreht mit");
         else if (Rotors.Is(id0))

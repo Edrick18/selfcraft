@@ -74,7 +74,7 @@ public static class PlowTests
         {
             Server.SetSlotForTest("Anna", 0, stack);
             Anna.SelectSlot(0);
-            Until(() => Anna.Inventory[0] == stack && Anna.Inventory.Selected == 0, "in der Hand");
+            Until(() => Assert.Placed(Anna.Inventory[0], stack) && Anna.Inventory.Selected == 0, "in der Hand");
         }
 
         /// <summary>Ein zahmes Tier im Halfter, geführt von Anna.</summary>

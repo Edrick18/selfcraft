@@ -15,7 +15,7 @@ public static partial class Lexicon
         static string Name(EntityKind kind, byte variant) => Livestock.Name(kind, variant);
         static string Row(string who, EntityKind kind, byte variant) => $"{who}|{Draft.Strength(kind, variant)}";
         string gin = ItemRegistry.Get(BlockIds.Gin).Name, trough = ItemRegistry.Get(BlockIds.Trough).Name;
-        int grain = ItemRegistry.Get(ItemIds.Wheat).Stack;
+        int grain = ItemRegistry.MaxStack(ItemIds.Wheat);
         double days = grain / (24 * Draft.GinAppetite);
 
         return

@@ -53,18 +53,21 @@ public static class Bodies
 {
     public static readonly GateBox[] Whole = [new(0, 0, 0, 16, 16, 16)];
 
-    public static bool Is(ushort id) => id >= BlockIds.MasonryFrom && (Built.Is(id) || Decor.HasBody(id) || Furniture.HasBody(id) || Shelves.HasBody(id) || Rails.Is(id) || Hives.HasBody(id));
+    public static bool Is(ushort id) => Fences.Is(id) || id >= BlockIds.MasonryFrom && (Built.Is(id) || Decor.HasBody(id) || Furniture.HasBody(id) || Shelves.HasBody(id) || Rails.Is(id) || Hives.HasBody(id) || Wrecks.HasBody(id));
 
     /// <summary>Woran der Block einen Körper aufhält und was der Blick trifft, in Pixeln.</summary>
     public static IReadOnlyList<GateBox> Boxes(IBlockAccess world, BlockPos p, ushort id) =>
         Shapes.Is(id) ? Shapes.Boxes(world, p, id) : Roofs.Is(id) ? Roofs.Boxes(world, p, id) : Decor.HasBody(id) ? Decor.Boxes(world, p, id)
         : Furniture.HasBody(id) ? Furniture.Boxes(world, p, id) : Shelves.HasBody(id) ? Shelves.Boxes(world, p, id)
-        : Rails.Is(id) ? Rails.Boxes(id) : Hives.HasBody(id) ? Hives.Boxes(id) : Whole;
+        : Rails.Is(id) ? Rails.Boxes(id) : Hives.HasBody(id) ? Hives.Boxes(id) : Wrecks.HasBody(id) ? Wrecks.Boxes(id) : Fences.Is(id) ? Fences.Boxes(world, p, id) : Whole;
+
+    /// <summary>Was der Blick trifft; nur durch den groben Zaun sieht man hindurch, wo er einen Körper aufhält.</summary>
+    private static IReadOnlyList<GateBox> Sight(IBlockAccess world, BlockPos p, ushort id) => Fences.Is(id) ? Fences.SightBoxes(world, p, id) : Boxes(world, p, id);
 
     /// <summary>Rahmen um alles, was man an diesem Block anvisieren kann.</summary>
     public static GateBox Frame(IBlockAccess world, BlockPos p, ushort id)
     {
-        var b = Boxes(world, p, id);
+        var b = Sight(world, p, id);
         return new(b.Min(k => k.X0), b.Min(k => k.Y0), b.Min(k => k.Z0), b.Max(k => k.X1), b.Max(k => k.Y1), b.Max(k => k.Z1));
     }
 
@@ -80,7 +83,7 @@ public static class Bodies
     public static (int Nx, int Ny, int Nz, double T)? Hit(IBlockAccess world, BlockPos p, ushort id, Vec3d origin, Vec3d dir)
     {
         (int, int, int, double T)? best = null;
-        foreach (var b in Boxes(world, p, id))
+        foreach (var b in Sight(world, p, id))
             if (Gates.Enter(b, origin, dir) is { } h && (best is null || h.T < best.Value.T)) best = h;
         return best;
     }

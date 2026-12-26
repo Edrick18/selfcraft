@@ -83,7 +83,15 @@ public static class MealTests
             "Sojabohnen", "Erdnüsse", "Dinkel", "Roggen", "Amaranth", "Sonnenblumenkerne", "Reis", "Mehl", "Ei", "Beeren", // 11 bis 20
             "Ananas", "Milch", "Quark", "Käse", "Fisch", "Pökelfleisch", "Pökelfisch", "Sauerkraut", "Eingelegtem", "Trauben", // 21 bis 30
             "Honig", "Krebs", "Muscheln", "Heidehonig", "Lavendelhonig", "Obstblütenhonig", "Kornblumenhonig", "Steinpilz", "Fliegenpilz", // 31 bis 39
+            "Pfifferling", "Speisemorchel", "Totentrompete", "Edelreizker", "Indigo-Reizker", "Gefeldertem Grüntäubling", "Eichenrotkappe", // 40 bis 46
+            "Violettem Dickfuß", "Schwärzendem Saftling", "Mandelegerling", "Strohpilz", "Hummerpilz", "Hallimasch", "Goldkappe", // 47 bis 53
+            "Gallenröhrling", "Goldmilchling", "Blutendem Korkstacheling", "Ölbaumtrichterling", "Grubenlorchel", "Speitäubling", "Kartoffelbovist", // 54 bis 60
+            "Satansröhrling", "Beringtem Flämmling", "Grünem Knollenblätterpilz", "Wiesenchampignon", "Riesenbovist", "Riesenträuschling", "Spitzkegeligem Kahlkopf", // 61 bis 67
+            "Blauendem Kahlkopf", "Blauem Düngerling", "Runzeligem Samthäubchen", "Igelstachelbart", "Austernseitling", "Rosenseitling", "Schuppigem Porling", // 68 bis 74
+            "Zunderschwamm", "Schwefelporling", "Glänzendem Lackporling", "Shiitake", "Leberpilz", "Hirschohr", "Rosa Helmling", // 75 bis 81
+            "Gifthäubling", "Moosbeeren", // 82 und 83
         ];
+        using var table = ShroomLore.Enter(ShroomLoreTests.AsInTable); // jede Welt mischt die Namen der Pilze, hier zählt der Platz ihrer Art
         var names = Cooking.PantryNames;
         for (int i = 0; i < fixedOrder.Length; i++) Assert.Equal(fixedOrder[i], i < names.Count ? names[i] : "", $"Nummer {i + 1}");
         Assert.Equal(fixedOrder.Length, names.Count, "neue Zutaten auch hier eintragen");
@@ -189,8 +197,8 @@ public static class MealTests
     [Test]
     public static void TheCrockIsShapedFromClayAndFiredAndExplained()
     {
-        var shape = Workpieces.Making(ItemIds.RawCrock).Single();
-        Assert.True(shape.Kind == WorkKind.Clay && shape.Cost == 5, $"aus {shape.Cost} Klumpen Ton geformt");
+        var shape = Workpieces.Making(ItemIds.RawCrock).First();
+        Assert.True(shape.Kind == WorkKind.Clay && shape.Cost == 4, $"aus {shape.Cost} Klumpen Ton geformt");
         Assert.True(FireRules.Fired(ItemIds.RawCrock) == ItemIds.Crock, "in der Brenngrube gebrannt");
         foreach (ushort id in new[] { ItemIds.RawCrock, ItemIds.Crock, Cooking.CrockMeal(MealKind.Jam), Cooking.CrockMeal(MealKind.Jam, seal: true), ItemIds.PotSoup, ItemIds.BowlJam })
             Assert.Equal((4, 1), FireRules.GroundLayout(id), $"{ItemRegistry.Get(id).Name}: vier passen auf einen Block");

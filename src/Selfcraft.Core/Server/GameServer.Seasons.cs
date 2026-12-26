@@ -47,6 +47,7 @@ public sealed partial class GameServer
     {
         ScanChunk(chunk);
         FarChunkArrived(chunk);
+        MyceliumArrived(chunk);
         if (!_world.Seasons) return;
         // Ob eine Stelle freien Himmel hat, steht erst fest, wenn alle Chunks darüber da sind
         for (int cy = WorldConstants.ChunkColumnHeight - 1; cy >= 0; cy--)

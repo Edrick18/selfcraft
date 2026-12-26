@@ -42,6 +42,9 @@ internal sealed class ServerWorld : ChunkMap
     /// <summary>Wird für jeden neu übernommenen Chunk aufgerufen (auf dem Server-Thread).</summary>
     public Action<Chunk>? ChunkAdded { get; set; }
 
+    /// <summary>Wird für jeden Chunk aus dem Speicher aufgerufen, bevor er in die Welt kommt (im Hintergrund).</summary>
+    public Action<Chunk>? Restored { get; set; }
+
     /// <summary>Fordert einen Chunk an. Gibt false zurück, wenn gerade zu viele Aufträge laufen.</summary>
     public bool Request(ChunkPos pos)
     {
@@ -98,6 +101,7 @@ internal sealed class ServerWorld : ChunkMap
     private Chunk Prepared(ChunkPos pos, Chunk? stored)
     {
         var chunk = stored ?? Generator.Generate(pos);
+        if (stored is not null) Restored?.Invoke(chunk);
         if (Seasons) chunk.Season = Generator.SeasonSpotsOf(chunk, fresh: stored is null);
         return chunk;
     }

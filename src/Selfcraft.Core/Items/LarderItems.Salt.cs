@@ -27,7 +27,7 @@ public static partial class LarderItems
         new(ItemIds.Salt, "salt", "Salz", Modern.IconTile(ItemIds.Salt)),
         new(ItemIds.SaltLump, "salt_lump", "Steinsalzbrocken", Modern.IconTile(ItemIds.SaltLump)),
         new(ItemIds.BrineLiquid, "brine", "Lake", Modern.IconTile(ItemIds.BrineLiquid)),
-        new(ItemIds.BucketBrine, "bucket_brine", "Eimer mit Lake", Modern.IconTile(ItemIds.BucketBrine), Stack: 1),
+        new(ItemIds.BucketBrine, "bucket_brine", "Eimer mit Lake", Modern.IconTile(ItemIds.BucketBrine)),
         new(ItemIds.CuredMeat, "cured_meat", "Pökelfleisch", Modern.IconTile(ItemIds.CuredMeat), new FoodInfo(CuredMeatSatiety, FoodGroup.Protein)),
         new(ItemIds.CuredFish, "cured_fish", "Pökelfisch", Modern.IconTile(ItemIds.CuredFish), new FoodInfo(CuredFishSatiety, FoodGroup.Protein)),
         new(ItemIds.PickledVegetables, "pickled_vegetables", "Eingelegtes Gemüse", Modern.IconTile(ItemIds.PickledVegetables),

@@ -3,11 +3,11 @@ using System;
 namespace Selfcraft.Core.Items;
 
 /// <summary>
-/// Klopfen und Schmieden „von selbst“ (Wunsch des Nutzers, Dezember 2026): Wer die Einstellung wählt, hält nur noch die linke Maustaste, und
-/// jeder Schlag sitzt. Dafür geht es ruhig voran: langsamer als ein Hammerwerk und nicht schneller als eine geübte Hand. Material, Hitze und
+/// Klopfen, Schmieden und Tonformen „von selbst“ (Wunsch des Nutzers, Dezember 2026): Wer es im Menü am Werkstück wählt, hält nur noch die Maustaste,
+/// und jeder Schlag sitzt. Dafür geht es ruhig voran: langsamer als ein Hammerwerk und nicht schneller als eine geübte Hand. Material, Hitze und
 /// Abnutzung kosten dasselbe wie von Hand. Der Server führt die Schläge aus und hält das Tempo ein.
 /// </summary>
-public static class AutoWork
+public static partial class AutoWork
 {
     /// <summary>Klopfen: ein Schlag alle so viele Sekunden. Jeder löst einen Würfel und alles, was danach lose ist.</summary>
     public const double KnapSeconds = 0.3;

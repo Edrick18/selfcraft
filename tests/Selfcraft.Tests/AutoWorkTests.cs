@@ -7,7 +7,7 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Tests;
 
-/// <summary>Klopfen und Schmieden „von selbst“: jede Vorlage wird fertig, nichts zerspringt, und es geht nicht zu schnell.</summary>
+/// <summary>Klopfen und Schmieden „von selbst“: jede Vorlage wird fertig, nichts zerspringt, und es geht nicht zu schnell. Ton: <see cref="ClayLayerTests"/>.</summary>
 public static class AutoWorkTests
 {
     private static readonly WorkKind[] Stones = [.. Enumerable.Range(1, 40).Select(i => (WorkKind)i).Where(Workpieces.IsKnapping)];
@@ -42,7 +42,7 @@ public static class AutoWorkTests
         Assert.True(quickest >= 5 && longest <= 20, $"{quickest:0} bis {longest:0} Sekunden");
         var clay = new Workpiece { Kind = WorkKind.Clay };
         clay.Begin(Workpieces.For(WorkKind.Clay).First());
-        Assert.True(AutoWork.NextChip(clay) is null, "Ton formt sich nicht von selbst");
+        Assert.True(AutoWork.NextChip(clay) is null, "Ton wird geformt, nicht geklopft");
     }
 
     /// <summary>Weniger Schläge gehen nicht: jeder Würfel, der an der Vorlage hängt, muss einzeln weg.</summary>
@@ -118,7 +118,8 @@ public static class AutoWorkTests
         Assert.True(pace < helve && pace < Steam.HammerStrikes * Steam.HammerMovesPerStrike, $"{pace:0.0} Züge je Sekunde, Hammerwerk {helve:0.0}");
         var seconds = Forging.All.Select(r => SmithSolver.Plan(SmithPiece.Start(r, 7)).Count / pace).Order().ToArray();
         Console.WriteLine($"    Schmieden von selbst: {seconds[0]:0} bis {seconds[^1]:0} Sekunden, Mitte {seconds[seconds.Length / 2]:0}");
-        Assert.True(seconds[seconds.Length / 2] is > 15 and < 45, "ein übliches Werkstück braucht eine halbe Minute");
+        // seit die Vorlagen wie im Vorbild eine Schicht hoch sind, liegt mehr vom Barren schon richtig: Mitte 12 Sekunden
+        Assert.True(seconds[seconds.Length / 2] is > 10 and < 45, $"ein übliches Werkstück braucht zehn Sekunden bis eine halbe Minute ({seconds[0]:0} bis {seconds[^1]:0}, Mitte {seconds[seconds.Length / 2]:0.0})");
         Assert.True(!SmithPiece.Start(Forging.All[0], 7).Apply(SmithMode.Auto, 7, 7, 0), "der Modus ist kein eigener Schlag");
     }
 

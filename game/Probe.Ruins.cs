@@ -180,7 +180,7 @@ public partial class Probe
             }
 
             // alte Gleise: mit der Fackel davor, sie liegen im Stollen unter der Erde
-            var rails = build.Blocks.Where(b => Rails.Is(b.Value)).Select(b => b.Key).OrderByDescending(p => p.Z).ToList();
+            var rails = build.Blocks.Where(b => Wrecks.Is(b.Value, WreckKind.Rail)).Select(b => b.Key).OrderByDescending(p => p.Z).ToList();
             if (rails.Count > 0 && RuinsFindStand(client, rails[0].Offset(0, 1, 1), 2) is { } before)
             {
                 var at = new Vec3d(before.X + 0.5, before.Y, before.Z + 0.5);

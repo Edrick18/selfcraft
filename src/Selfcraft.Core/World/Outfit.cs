@@ -113,7 +113,7 @@ public static class Outfit
 
     /// <summary>Druckluftharpune: Ladung, Ladung je Schuss, Schaden, Länge der Leine (Blöcke).</summary>
     public const int HarpoonCharge = 401, HarpoonShotCharge = 8;
-    public const float HarpoonDamage = 13;
+    public const float HarpoonDamage = 7.8f;
     public const double LineLength = 28;
 
     /// <summary>So schnell holt die Winde die Beute heran (Blöcke je Sekunde), so nah, und so lange höchstens (Sekunden).</summary>

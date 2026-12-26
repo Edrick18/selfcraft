@@ -1,0 +1,55 @@
+# Kennungen, die wie kleine deutsche Wörter aussehen
+breithoch
+breit und
+und hoch
+blend_mix, depth_draw_never
+Kern
+Fahne
+CPUParticles3D
+{0}s{1}
+en
+1 ms
+2,5 ms
+5 ms
+10 ms
+chapel
+granary
+homestead
+watchtower
+raft
+{0}k
+ich
+andere
+spitze
+tief
+rose
+disabled
+checked
+unchecked
+focus
+autumn
+wetness
+collar
+ripples
+grey
+cluster
+bolete
+er
+es
+thatch
+{0}pfeilspitze
+{0}pfeil
+{0}sense
+{0}klumpen
+candlestick
+{0}zange
+das
+thomas
+mechanism
+breech
+rotary
+cam
+{0}m {1}
+oak
+Im Trog: {0} {1}
+Fertig: {0} {1}

@@ -92,6 +92,7 @@ public sealed partial class GameServer
     private void BroadcastShape(BlockPos pos, byte[] bits)
     {
         ScheduleWater(pos);
+        QueueLadderChecks(pos); // Baumpilze halten nur, wo von der Seite genug da ist
         var msg = new ChiselShapeMsg(pos, bits, (sbyte)_world.ShapeWaterAt(pos));
         var cp = pos.Chunk;
         foreach (var p in _players.Values)

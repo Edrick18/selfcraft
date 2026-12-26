@@ -31,9 +31,9 @@ public static class SmallThingsTests
     [Test]
     public static void ClayOilLampAndDoorsFollowVintageStory()
     {
-        // Öllampe: aus einem Klumpen Ton geformt, in der Grube gebrannt, mit Talg gefüllt; leuchtet mit Stärke 11
+        // Öllampe: aus zwei Klumpen Ton geformt, in der Grube gebrannt, mit Talg gefüllt; leuchtet mit Stärke 11
         var form = Workpieces.Making(ItemIds.RawOilLamp).Single();
-        Assert.True(form.Kind == WorkKind.Clay && form.Cost == 1, "Öllampe aus einem Klumpen Ton");
+        Assert.True(form.Kind == WorkKind.Clay && form.Cost == 2, "Öllampe aus zwei Klumpen Ton");
         Assert.Equal(ItemIds.OilLampEmpty, FireRules.Fired(ItemIds.RawOilLamp), "in der Brenngrube gebrannt");
         Assert.True(FireRules.GroundLayout(ItemIds.RawOilLamp) == (4, 1), "roh am Boden abstellbar (für die Brenngrube)");
         var lamps = Recipes.All.Where(r => r.Output.Id == BlockIds.OilLamp).ToList();

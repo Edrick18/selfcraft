@@ -13,6 +13,9 @@ public static partial class Models
     /// <summary>So hoch sitzt die Mitte des Kopfs am Stiel.</summary>
     private const float Eye = 6.2f;
 
+    /// <summary>Um so viel schmaler als gezeichnet: Der Kopf ist so lang wie das Stück auf dem Amboss, neun Pixel.</summary>
+    private const float Slim = 9 / 13.8f;
+
     /// <summary>
     /// Der Hammer aufrecht wie alle Werkzeuge (<see cref="Tool"/>): vorn (+X) die Schlagfläche, hinten die flache Schneide, die quer zum Stiel steht und
     /// sich leicht nach unten biegt. Jedes Metall baut ihn auf seine Art: Kupfer ist an den Stock geschnürt, Bronze sitzt mit Ringen auf dem Stiel,
@@ -26,11 +29,11 @@ public static partial class Models
         var list = new List<ModelBox>();
         void B(float x0, float y0, float z0, float x1, float y1, float z1, int tile) => list.Add(new ModelBox(x0, y0, z0, x1, y1, z1, tile));
         // Der Kopf ist von der Mitte des Auges aus gemessen. Er sitzt so tief, dass der Hammer auch schräg gedreht in einen Block passt (am Boden, im Symbol)
-        void H(float x0, float y0, float z0, float x1, float y1, float z1, int tile) => B(x0, Eye + y0, z0, x1, Eye + y1, z1, tile);
+        void H(float x0, float y0, float z0, float x1, float y1, float z1, int tile) => B(x0 * Slim, Eye + y0, z0 * Slim, x1 * Slim, Eye + y1, z1 * Slim, tile);
 
         // Schlagfläche und Schneide; angelassen mit dem Saum zum Auge hin (Models.Quench.cs)
         void K(float x0, float y0, float x1, float y1, float half, int side) =>
-            list.AddRange(Keen(new(x0, Eye + y0, -half, x1, Eye + y1, half, tempered ? HardTile(metal, 2) : edge), edge, tempered ? HardTile(metal, 3) : -1, side));
+            list.AddRange(Keen(new(x0 * Slim, Eye + y0, -half * Slim, x1 * Slim, Eye + y1, half * Slim, tempered ? HardTile(metal, 2) : edge), edge, tempered ? HardTile(metal, 3) : -1, side));
 
         // Stiel
         if (style == ToolStyle.Refined)

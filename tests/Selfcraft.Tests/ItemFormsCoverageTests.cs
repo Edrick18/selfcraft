@@ -87,7 +87,11 @@ public static class ItemFormsCoverageTests
         Assert.Equal(BlockRegistry.TileReedBasket + 1, BlockRegistry.TileSplit0, "dann frisch gespaltenes Holz");
         Assert.Equal(BlockRegistry.TileSplit0 + BlockRegistry.SplitTiles, BlockRegistry.TilePeat0, "dann der Torf");
         Assert.Equal(BlockRegistry.TilePeat0 + Peat.TileCount, BlockRegistry.TileTreeSprout0, "dann Samen und Setzlinge der Baumarten");
-        Assert.Equal(BlockRegistry.TileTreeSprout0 + TreeSeeds.TileCount, BlockRegistry.TileTuft0, "dann das hohe Gras");
-        Assert.Equal(BlockRegistry.TileTuft0 + GrassTufts.TileCount, BlockRegistry.TileCount, "und ist das Ende des Atlas");
+        Assert.Equal(BlockRegistry.TileTreeSprout0 + TreeSeeds.TileCount, BlockRegistry.TileShroom0, "dann die Pilze");
+        Assert.Equal(BlockRegistry.TileShroom0 + ShroomParts.TileCount, BlockRegistry.TileBushes0, "dann die Beerensträucher");
+        Assert.Equal(BlockRegistry.TileBushes0 + BerryTiles.Count, BlockRegistry.TileShroomFarm0, "dann die Pilzzucht");
+        Assert.Equal(BlockRegistry.TileShroomFarm0 + ShroomTiles.Count, BlockRegistry.TileTuft0, "dann das hohe Gras");
+        Assert.Equal(BlockRegistry.TileTuft0 + GrassTufts.TileCount, BlockRegistry.TileWreck0, "dann die Trümmer der Ruinen");
+        Assert.Equal(BlockRegistry.TileWreck0 + Wrecks.TileCount, BlockRegistry.TileCount, "und ist das Ende des Atlas");
     }
 }

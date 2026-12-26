@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Selfcraft.Core.Audio;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
@@ -124,23 +125,26 @@ public partial class Probe
         Shot("175_schild_mit_hellebarde");
         s.Player.ProbeInput = null;
 
-        // Angriff von vorn (Westen) und von hinten: nur von vorn fängt der Turmschild ab
+        // Angriff von vorn (Westen) und von hinten: Den von vorn fängt der Turmschild ganz ab, zu hören ist nur er; den von hinten gar nicht
         await Carry(Shields.Of(Metal.Steel, ShieldSize.Tower), sword);
         s.Player.ProbeInput = block;
         await Until(() => s.Player.GuardShown > 0.99f, 3, "Turmschild gehoben");
         await Seconds(0.4);
-        async Task<float> Hit(Vec3d from)
-        {
-            float before = s.Client.Stats!.Health;
-            server.AttackPlayerForTest("Probe", 4, from); // klein: der Spieler hat nur um die 15 Leben
-            await Until(() => s.Client.Stats!.Health < before - 0.01f, 3, "Angriff kam an");
-            return before - s.Client.Stats!.Health;
-        }
-        float front = await Hit(home + new Vec3d(-2, 0, 0));
+        const float strike = 4; // klein: der Spieler hat nur um die 15 Leben
+        server.LuckForTest = 0; // sonst entgeht dem erhobenen Schild jeder zehnte Angriff
+        float whole = s.Client.Stats!.Health;
+        int rang = s.Audio.PlayedCount(Sound.ShieldMetal);
+        server.AttackPlayerForTest("Probe", strike, home + new Vec3d(-2, 0, 0));
+        await Until(() => s.Audio.PlayedCount(Sound.ShieldMetal) > rang, 3, "der Schild klingt");
         Shot("176_schild_getroffen");
-        float back = await Hit(home + new Vec3d(2, 0, 0));
-        Note($"Angriff mit 4: von vorn {front:0.0}, von hinten {back:0.0}");
-        if (front > 1.2f || back < 3.5f) Fail("Der Schild fängt den Angriff von vorn nicht ab (oder auch den von hinten)");
+        await Seconds(0.3);
+        float front = whole - s.Client.Stats!.Health;
+        server.AttackPlayerForTest("Probe", strike, home + new Vec3d(2, 0, 0));
+        await Until(() => s.Client.Stats!.Health < whole - 0.5f, 3, "der Angriff von hinten kam an");
+        float back = whole - s.Client.Stats!.Health;
+        server.LuckForTest = null;
+        Note($"Angriff mit {strike}: von vorn {front:0.0}, von hinten {back:0.0}");
+        if (front > 0.01f || back < strike - 0.1f) Fail("Der Schild fängt den Angriff von vorn nicht ab (oder auch den von hinten)");
         s.Player.ProbeInput = null;
 
         // Mitspieler Bernd mit Rundschild, erst in Ruhe, dann blockend, von vorn und von der Seite

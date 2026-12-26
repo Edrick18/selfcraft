@@ -1,0 +1,76 @@
+Glas und Fenster
+	Glass and windows
+Glas lässt das Tageslicht durch und hält Regen und Kälte draußen. Man schmilzt es wie Metall im Tiegel, nur braucht es viel mehr Hitze als Kupfer.
+	Glass lets daylight through and keeps rain and cold outside. You melt it in a crucible like metal, but it needs far more heat than copper.
+Glas gießen
+	Casting glass
+Holzasche sammeln: Sie bleibt übrig, wenn Holz verbrennt.
+	Collect wood ash: it is left over when wood burns.
+Im Herstellraster drei Sand und eine Holzasche zu vier Glasgemenge mischen.
+	In the crafting grid, mix three sand and one wood ash into four glass mix.
+Aus Ton die Gussform (Scheibe) formen und in der Brenngrube brennen.
+	Shape the pane mold from clay and fire it in the pit kiln.
+# {0} GlazingItems.BatchesPerPane
+{0} Glasgemenge je Scheibe in den Tiegel legen, nichts anderes dazu.
+	Put {0} glass mix per pane into the crucible, and nothing else.
+# {0} Degrees(GlazingItems.GlassMelts), {1} Degrees(charcoal), {2} Degrees(forge), {3} Degrees(forge + Heat.BellowsBonus)
+In der Esse mit Holzkohle schmelzen: Glas wird ab {0} flüssig. Das offene Feuer schafft auch mit Holzkohle nur {1}, die Esse {2}, mit Blasebalg {3}.
+	Melt it in the forge with charcoal: glass turns liquid at {0}. Even with charcoal, an open fire only reaches {1}, the forge {2}, and with bellows {3}.
+Die Form auf den Boden stellen, mit dem heißen Tiegel in der Hand Rechtsklick darauf. Ist das Glas fest, mit leerer Hand Rechtsklick: Du nimmst die Scheibe heraus.
+	Place the mold on the ground and right-click it with the hot crucible in hand. Once the glass is solid, right-click with an empty hand to take out the pane.
+# {0} GlazingItems.BatchesPerPane
+Mit Strom geht es ohne Tiegel und Form: Der Elektroofen schmilzt {0} Glasgemenge zu einer Scheibe.
+	With electric power you need neither crucible nor mold: the electric furnace melts {0} glass mix into one pane.
+Was man daraus baut
+	What you can build with it
+Bauteil
+	Part
+so verhält es sich
+	How it behaves
+verbindet sich mit Scheiben, Fenstern, Türen und Wänden daneben, auch über Eck; allein steht sie quer zum Blick
+	Connects to panes, windows, doors and walls next to it, even around corners; on its own it stands crosswise to your view
+mehrere nebeneinander und übereinander teilen sich einen Rahmen
+	Several side by side and on top of each other share one frame
+Rechtsklick öffnet und schließt die Flügel; sie schlagen auf der Seite auf, die beim Setzen von dir abgewandt war
+	Right-click opens and closes the sashes; they swing out on the side that faced away from you when you placed it
+ein voller Block; zwei nebeneinander sehen aus wie einer
+	A full block; two side by side look like one
+eine flache Platte: auf einem Block liegt sie unten, an einer Wand oder Decke oben im Block
+	A flat panel: on top of a block it lies at the bottom, against a wall or ceiling at the top of the block
+steigt in Blickrichtung an; die Enden schließen mit einem Giebel aus Glas
+	Rises in the direction you are facing; the ends close with a glass gable
+Licht und Räume
+	Light and rooms
+Unter Glas ist es so hell wie unter freiem Himmel.
+	Under glass it is as bright as under the open sky.
+Glas schließt einen Raum ab wie eine Wand. Ein offenes Flügelfenster tut das nicht: Dann zieht es.
+	Glass closes off a room like a wall. An open casement window does not: it lets in a draft.
+Glas kühlt nicht wie Stein oder Erde. Für einen Keller taugt es nicht.
+	Glass does not cool a room the way stone or earth does. It is no good for a cellar.
+Beim Abbauen bekommst du jedes Stück ganz zurück, auch mit der Hand.
+	When you break glass, you get every piece back whole, even with your bare hands.
+Gold ist selten und zu weich für Werkzeuge. Es rostet nicht und leitet den Strom sehr gut, darum brauchst du es für feine Elektrik.
+	Gold is rare and too soft for tools. It does not rust and conducts electricity very well, so you need it for fine electrical parts.
+Wo es liegt
+	Where to find it
+# {0} WorldConstants.SeaLevel - TerrainGenerator.SeamHighest, {1} WorldConstants.SeaLevel - TerrainGenerator.SeamLowest
+Im Quarzgang: weiße, steile Platten im Gestein, ein bis drei Blöcke dick und bis zu fünfzig lang. Ihre Mitte liegt {0} bis {1} Blöcke unter dem Meeresspiegel. In jedem stecken ein paar Nester Golderz.
+	In quartz veins: white, steep slabs in the rock, one to three blocks thick and up to fifty long. Their center lies {0} to {1} blocks below sea level. Each one holds a few pockets of gold ore.
+In Höhlen siehst du einen Gang schon von Weitem. Wer keinen findet, gräbt in der Tiefe einen langen Stollen.
+	In caves you can spot a vein from far away. If you cannot find one, dig a long tunnel deep down.
+Hast du Quarz gefunden, folge ihm in beide Richtungen und nach oben und unten: Das Gold steckt mitten im Gang.
+	Once you have found quartz, follow it in both directions and up and down: the gold sits in the middle of the vein.
+In der Waschpfanne: Aus Kies und Sand kommt hin und wieder ein Goldnugget.
+	In the panning dish: gravel and sand yield a gold nugget every now and then.
+Für den Quarz reicht eine Spitzhacke aus Kupfer, für das Golderz muss sie aus Eisen oder Stahl sein.
+	For the quartz a copper pickaxe is enough, for the gold ore you need one of iron or steel.
+# {0} GlazingItems.GoldOrePerIngot, {1} GlazingItems.NuggetsPerIngot
+{0} Golderzbrocken oder {1} Goldnuggets geben einen Barren; beides darf zusammen in den Tiegel, andere Metalle nicht.
+	{0} gold ore chunks or {1} gold nuggets make one ingot. Both may go into the crucible together, but no other metals.
+# {0} Degrees(GlazingItems.GoldMelts)
+Gold schmilzt ab {0}, also schon auf der Feuerstelle mit Holzkohle. Dann in die Gussform (Barren) gießen.
+	Gold melts at {0}, so a campfire with charcoal is enough. Then pour it into the ingot mold.
+Im Elektroofen braucht es weder Tiegel noch Form.
+	In the electric furnace it needs neither crucible nor mold.
+Quarz gibt es auch ohne Gold: aus den Gängen, aus den Kristallen in Höhlen (auch aus Amethyst) und selten aus der Waschpfanne. Er steckt in Glühlampen und anderer Elektrik.
+	There is also quartz without gold: from the veins, from the crystals in caves (amethyst too) and, rarely, from the panning dish. It goes into light bulbs and other electrical devices.

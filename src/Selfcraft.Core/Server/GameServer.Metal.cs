@@ -50,7 +50,7 @@ public sealed partial class GameServer
             }));
             return;
         }
-        if (c.Kind == ContainerKind.Bloomery && ChimneyParts(c.Pos) < Smithing.ChimneyParts)
+        if (c.Kind == ContainerKind.Bloomery && !Smithing.HasChimney(_world, c.Pos))
         {
             s.Conn.Send(new ChatMsg(ChatKind.Reply, "Dem Rennofen fehlt der Kamin."));
             return;
@@ -362,7 +362,7 @@ public sealed partial class GameServer
                 if (c.Setting != 0 && c.Setting2 == 0 && c.Kind != ContainerKind.Grabber) c.Setting2 = ItemRegistry.MaxStack(s.Cursor.Id);
                 break;
             case SettingKey.OutputAmount when c.Kind is ContainerKind.OutputChest or ContainerKind.StoragePort or ContainerKind.StorageAlarm:
-                c.Setting2 = System.Math.Clamp(c.Setting2 + m.Value, 0, c.Kind == ContainerKind.OutputChest ? ContainerRules.ChestSlots * 64 : 99_999);
+                c.Setting2 = System.Math.Clamp(c.Setting2 + m.Value, 0, c.Kind == ContainerKind.OutputChest ? ContainerRules.ChestSlots * ItemRegistry.MaxStack((ushort)c.Setting) : 99_999);
                 break;
             case SettingKey.ClimateTarget when c.Kind == ContainerKind.Climate:
                 SetClimateTarget(c, m.Value);
@@ -390,13 +390,10 @@ public sealed partial class GameServer
             case ContainerKind.Smelter:
                 return new(MeltCopper: c.MeltCopper, MeltTin: c.MeltTin, MeltBronze: c.MeltBronze, MeltCapacity: SmelterCapacity,
                     MeltCost: Metals.MoldOf(c.Slots[ContainerRules.SmelterMoldSlot].Id) is { } shape ? Metals.CastCost(shape) : 0);
-            case ContainerKind.Bloomery: return new(Incomplete: ChimneyParts(c.Pos) < Smithing.ChimneyParts);
             case ContainerKind.Cementation: return Furnace(CementationProblem(c.Pos) is not null);
             case ContainerKind.CokeOven: return Furnace(CokeOvenProblem(c.Pos) is not null);
             case ContainerKind.BlastFurnace: return Furnace(BlastFurnaceProblem(c.Pos) is not null);
             case ContainerKind.Finery: return Furnace(false);
-            case ContainerKind.Oven:
-                return new(c.Lit ? HeatState.Burning : c.Timer <= 0 || temperature < Baking.BakeTemperature ? HeatState.Out : HeatState.Afterheat, temperature);
             case ContainerKind.Stove:
                 return new(c.Lit ? HeatState.Burning : c.Timer > 0 ? HeatState.Embers : HeatState.Out, temperature,
                     c.Lit ? (float)StoveMaxTemperature(c) : 0, Incomplete: StationOf(c) is { Electric: true } && !HasElectricity(c.Pos), Progress2: (float)System.Math.Clamp(c.Progress2, 0, 1));
@@ -423,14 +420,6 @@ public sealed partial class GameServer
         {
             case ContainerKind.Smelter:
                 return JoinInfo(Metals.MeltText(c.MeltCopper, c.MeltTin, c.MeltBronze), HasBellows(c.Pos) ? "Blasebalg: doppelt so schnell" : "");
-            case ContainerKind.Bloomery:
-            {
-                if (ChimneyParts(c.Pos) < Smithing.ChimneyParts)
-                    return "Kein Kamin auf dem Ofen.";
-                if (c.Lit && c.Phase > 0)
-                    return $"Brennt: {c.Phase} Luppe{(c.Phase > 1 ? "n" : "")}, noch {(1 - c.Progress) * Smithing.BloomHours:0.0} Spielstunden.";
-                return "Kamin steht.";
-            }
             case ContainerKind.Cementation:
             {
                 if (CementationProblem(c.Pos) is { } problem) return problem;
@@ -458,8 +447,6 @@ public sealed partial class GameServer
             }
             case ContainerKind.Campfire:
                 return CampfireInfo(c);
-            case ContainerKind.Oven:
-                return OvenInfo(c);
             case ContainerKind.Stove:
                 return StoveInfo(c);
             case ContainerKind.Vessel or ContainerKind.ReedBasket:

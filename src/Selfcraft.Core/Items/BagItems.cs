@@ -22,9 +22,9 @@ public static class BagItems
 
     public static IEnumerable<ItemDef> Defs() =>
     [
-        .. Bags.All.Select(b => new ItemDef(b.Id, b.Key, b.Name, Modern.IconTile(b.Id), Stack: 1)),
-        new(ItemIds.ReedStalk, "reed_stalk", "Schilfhalm", Modern.IconTile(ItemIds.ReedStalk), Stack: 64),
-        new(ItemIds.SyntheticFiber, "synthetic_fiber", "Kunstfaser", Modern.IconTile(ItemIds.SyntheticFiber), Stack: 64),
+        .. Bags.All.Select(b => new ItemDef(b.Id, b.Key, b.Name, Modern.IconTile(b.Id))),
+        new(ItemIds.ReedStalk, "reed_stalk", "Schilfhalm", Modern.IconTile(ItemIds.ReedStalk)),
+        new(ItemIds.SyntheticFiber, "synthetic_fiber", "Kunstfaser", Modern.IconTile(ItemIds.SyntheticFiber)),
     ];
 
     public static IEnumerable<Recipe> Recipes()

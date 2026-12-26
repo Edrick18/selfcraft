@@ -10,6 +10,10 @@ public static partial class Lexicon
         static string N(ushort id) => ItemRegistry.Get(id).Name;
         static int WindPower(int sets, int perSet) => (int)System.Math.Round(sets * perSet * Rotors.MeanWind);
 
+        // Was das Hammerwerk schlägt, je Vorlage eine Zeile
+        var hammerRows = Forging.All.Where(r => TripHammers.Forges(r)).Select(r => $"{r.Name}|{(r.Ingots > 1 ? r.Ingots + " × " : "")}{N(r.Input)}|{(r.Output.Count > 1 ? r.Output.Count + " × " : "")}{N(r.Output.Id)}")
+            .Prepend("Vorlage|auf den Amboss|fertig").ToArray();
+
         // ---------------- Räder, Achsen und Getriebe ----------------
         var windRows = Enumerable.Range(1, Rotors.LargeSailSets)
             .Select(n => $"{n}|{(n <= Rotors.SmallSailSets ? WindPower(n, Rotors.SmallPowerPerSet).ToString() : "–")}|{WindPower(n, Rotors.LargePowerPerSet)}")
@@ -99,15 +103,16 @@ public static partial class Lexicon
                 LexiconPart.Heading("Hammerwerk"),
                 LexiconPart.List(
                     "Das Hammerwerk steht neben einem Amboss; der Kopf dreht sich beim Setzen selbst zum Amboss. Die Achse läuft quer durch die Nockenwelle (beide Enden gehen).",
-                    "Das Metall kommt nicht in ein Fenster: Man legt es glühend auf den Amboss vor dem Kopf.",
+                    "Das Metall legt man glühend auf den Amboss vor dem Kopf.",
                     $"Bei voller Kraft schlägt es {HelveMotion.Cams}-mal je Umdrehung der Welle.",
                     "Luppen werden zu Eisenbarren, Blasenstahl zu Stahlbarren; die Vorlage wählt es selbst. Blech stellt man selbst ein: den ersten glühenden Barren auflegen, „Blech“ wählen und den zweiten nachlegen. Für Kettenringe und Metallplättchen genügt ein Barren mit der passenden Vorlage.",
                     "Alle anderen Vorlagen gehen von Hand oder mit dem Dampfhammer.",
-                    "Das fertige Stück bleibt glühend auf dem Amboss liegen. Rechtsklick auf das Hammerwerk zeigt, was fehlt (Amboss, Metall, Hitze)."),
+                    "Das fertige Stück bleibt glühend auf dem Amboss liegen. Was fehlt (Amboss, Metall, Hitze), steht da, wenn du das Hammerwerk anschaust."),
+                LexiconPart.Table(hammerRows),
                 LexiconPart.Heading("Hammerwerk ohne Handgriff"),
                 LexiconPart.List(
                     "Greifer, Förderband, Rutsche und Trichter legen glühendes Metall auf den Amboss vor dem Kopf, immer ein Stück. Was zu kalt ist oder nicht passt, nimmt er nicht an. Ein Amboss ohne Hammerwerk nimmt gar nichts an.",
-                    "Luppen und Blasenstahl gehen sofort. Für Barren merkt sich der Amboss die letzte Vorlage, die du von Hand gewählt hast: Blech, Kettenringe oder Metallplättchen. Das Fenster des Hammerwerks nennt sie. Beim Blech kommt der zweite Barren von selbst dazu.",
+                    "Luppen und Blasenstahl gehen sofort. Für Barren merkt sich der Amboss die letzte Vorlage, die du von Hand gewählt hast: Blech, Kettenringe oder Metallplättchen. Sie steht da, wenn du das Hammerwerk anschaust. Beim Blech kommt der zweite Barren von selbst dazu.",
                     "Ein Greifer am Amboss oder ein Trichter darunter holt das fertige Stück ab.",
                     "Zum Erhitzen gehört eine Esse davor: Ein Greifer oder ein Trichter darunter nimmt dort heraus, was durchgeglüht ist.",
                     "Eisen- und Stahlblech braucht einen Blasebalg an der Esse. Ohne ihn kühlt der erste Barren zu weit ab, bis der zweite durchgeglüht ist, und das Blech wird nicht fertig.",

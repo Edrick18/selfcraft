@@ -119,7 +119,11 @@ public partial class DisplayRenderer : Node3D
     private void Relight(ChunkPos chunk, LightRegion light)
     {
         if (!_inChunk.TryGetValue(chunk, out var here)) return;
-        foreach (var pos in here) Take(pos, (light.SkyAt(pos.X, pos.Y, pos.Z), light.BlockLightAt(pos.X, pos.Y, pos.Z)));
+        foreach (var pos in here)
+        {
+            var from = ShroomLogs.LitFrom(_client.World, pos);
+            Take(pos, (light.SkyAt(from.X, from.Y, from.Z), light.BlockLightAt(from.X, from.Y, from.Z)));
+        }
     }
 
     private void Take(BlockPos pos, (int Sky, int Block) light)
@@ -141,7 +145,8 @@ public partial class DisplayRenderer : Node3D
             Ask(chunk);
             return false;
         }
-        s.Now = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        var from = ShroomLogs.LitFrom(_client.World, pos);
+        s.Now = LightRegion.At(_client.World, from.X, from.Y, from.Z);
         return true;
     }
 
@@ -150,7 +155,7 @@ public partial class DisplayRenderer : Node3D
     {
         if (!_asked.Add(chunk)) return;
         var set = ChunkSet.Columns(_client.World, chunk.X, chunk.Z, 1); // hier einsammeln: Das Wörterbuch der Welt gehört dem Haupt-Thread
-        BlockPos[] places = [.. _inChunk[chunk]];
+        (BlockPos Pos, BlockPos From)[] places = [.. System.Linq.Enumerable.Select(_inChunk[chunk], p => (p, ShroomLogs.LitFrom(_client.World, p)))];
         Task.Run(() =>
         {
             var found = new Dictionary<BlockPos, (int Sky, int Block)>();
@@ -159,7 +164,7 @@ public partial class DisplayRenderer : Node3D
                 const int m = LightRegion.Margin, size = WorldConstants.ChunkSize + 2 * m;
                 var o = chunk.Origin;
                 var light = LightRegion.Compute(set, o.X - m, o.Y - m, o.Z - m, size, size, size);
-                foreach (var p in places) found[p] = (light.SkyAt(p.X, p.Y, p.Z), light.BlockLightAt(p.X, p.Y, p.Z));
+                foreach (var (p, from) in places) found[p] = (light.SkyAt(from.X, from.Y, from.Z), light.BlockLightAt(from.X, from.Y, from.Z));
                 light.Recycle();
                 _told.Enqueue((chunk, found));
             }
@@ -246,7 +251,7 @@ public partial class DisplayRenderer : Node3D
         bool ground = GroundPiles.IsPlace(block);
         s.Node.VisibilityRangeEnd = !ground ? 0 : GroundPiles.Is(block) ? HeapSeen : SmallSeen;
         s.Node.Position = _renderer.ToLocal(pos);
-        bool heap = GroundPiles.Is(block) && GroundPiles.IsHeap(items) && System.Linq.Enumerable.Count(items, i => !i.IsEmpty) == 1;
+        bool heap = ground && !GroundPiles.IsLeaning(block) && GroundPiles.IsHeap(items) && System.Linq.Enumerable.Count(items, i => !i.IsEmpty) == 1;
         var same = (items[0].Id, items[0].Count, light);
         if (heap && _heaps.TryGetValue(same, out var known))
         {

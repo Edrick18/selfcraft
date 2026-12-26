@@ -94,6 +94,9 @@ public sealed record Gait(GaitKind Kind)
     public Vector3[] Pivots { get; init; } = [];
 
     public Vector3 At(Joint joint) => Pivots[(int)joint];
+
+    /// <summary>Spitze des Unterkiefers der stehenden Figur: Damit frisst es am Boden (setzt <see cref="FigureBuilder.Build"/>).</summary>
+    public Vector3 Mouth { get; init; }
 }
 
 /// <summary>

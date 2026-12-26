@@ -5,32 +5,33 @@ using Selfcraft.Core.Entities;
 namespace Selfcraft.Core.Figures;
 
 /// <summary>
-/// Tiere und Monster als kantige Figuren aus Quadern mit Gelenken, je Art und Variante (Männchen, Weibchen, Junges) eine. Vorn ist −Z, die Füße stehen auf y = 0.
+/// Tiere und Monster als kantige Figuren aus Quadern mit Gelenken, je Art, Variante (Männchen, Weibchen, Junges) und Rasse eine. Vorn ist −Z, die Füße stehen auf y = 0.
 /// Die Maße richten sich nach dem Körper auf dem Server (<see cref="CreatureDef.Height"/>), damit Treffer sitzen, wo man das Tier sieht.
 /// </summary>
 public static partial class AnimalFigures
 {
-    private static readonly ConcurrentDictionary<(EntityKind, byte), Figure?> Made = new();
+    private static readonly ConcurrentDictionary<(EntityKind, byte, byte), Figure?> Made = new();
 
     /// <summary>Die Figur einer Art, oder null, wenn sie keine hat (Karren). Einmal gebaut, danach aus dem Speicher.</summary>
-    public static Figure? Of(EntityKind kind, byte variant = 0) => Made.GetOrAdd((kind, variant), k => Make(k.Item1, k.Item2));
+    public static Figure? Of(EntityKind kind, byte variant = 0, byte breed = 0) => Made.GetOrAdd((kind, variant, breed), k => Make(k.Item1, k.Item2, k.Item3));
 
     /// <summary>Alle Figuren im Voraus bauen (im Hintergrund), damit das erste Tier nicht stockt.</summary>
     public static void Prepare()
     {
         foreach (var kind in Enum.GetValues<EntityKind>())
-            for (byte variant = 0; variant < Variants(kind); variant++) Of(kind, variant);
+            for (byte breed = 0; breed < Breeds.Count(kind); breed++)
+                for (byte variant = 0; variant < Variants(kind); variant++) Of(kind, variant, breed);
     }
 
-    /// <summary>Wie viele Varianten eine Tierart hat: Männchen, Weibchen, Junge; beim Huhn fünf, bei Bär und Hase eine.</summary>
+    /// <summary>Wie viele Varianten eine Tierart hat: Männchen, Weibchen, Junge; beim Huhn fünf, beim Hasen eine.</summary>
     public static int Variants(EntityKind kind) => kind == EntityKind.Chicken ? 5 : Livestock.HasVariants(kind) ? 4 : WaterCreatures.Variants(kind);
 
-    private static Figure? Make(EntityKind kind, byte variant) => kind switch
+    private static Figure? Make(EntityKind kind, byte variant, byte breed) => kind switch
     {
         EntityKind.Deer => Deer(variant),
         EntityKind.Pig => Pig(variant),
         EntityKind.Wolf => Wolf(variant),
-        EntityKind.Bear => Bear(),
+        EntityKind.Bear => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Bear(variant, breed),
         EntityKind.Hare => Hare(),
         EntityKind.Chicken => Chicken(variant),
         EntityKind.Sheep => Sheep(variant),

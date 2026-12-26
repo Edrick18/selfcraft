@@ -18,7 +18,7 @@ public static partial class Lexicon
         var cropRows = new List<string> { "Feldfrucht|zehrt von|Tage (bestes Wetter)|Schaden unter / über (°C)" };
         cropRows.AddRange(Farming.Crops.Select(c =>
             $"{c.Name}|{Nutrients.Names[(int)c.Main]}|{c.GrowthMonths * Rules.DaysPerMonth:0}|{c.ColdDamageBelow:0} / {c.HeatDamageAbove:0}"));
-        var fertilizerRows = new List<string> { "Mittel|füllt auf" };
+        var fertilizerRows = new List<string> { "Dünger|füllt auf" };
         fertilizerRows.AddRange(ItemRegistry.All.Where(d => Nutrients.IsFertilizer(d.Id)).Select(d => $"{d.Name}|{Nutrients.EffectText(d.Id)}"));
 
         var treeRows = new List<string> { "Baum|Samen|steht wild bei (°C im Jahresmittel)|Tage bis zum Baum" };
@@ -59,15 +59,14 @@ public static partial class Lexicon
                 "Ananas: Messer im Raster gibt 12 Scheiben.",
                 "Flachs gibt Fasern (für Zwirn und Leinen) und Leinsamen.",
                 $"Süßholz isst man nicht: Seine Wurzeln sind ein Heilkraut. {Cooking.TeaHerbsPerCup} davon ziehen im Kochtopf mit Wasser einen Becher Heilkräutertee, auch gemischt mit Schafgarbe und Lavendel."),
-            P.Heading("Beeren, Trauben und Bäume"),
+            P.Heading("Trauben und Bäume"),
             P.List(
-                "Reife Beerensträucher pflückst du mit Rechtsklick; sie tragen wieder. Abbauen gibt weniger.",
                 "Reife Weinreben: Rechtsklick pflückt die Trauben. Abgebaut geben sie die Rebe und ein paar Trauben; die Rebe setzt du auf Erde oder Gras neu. Trauben gibt es von Juni bis Oktober.",
                 "Baumsamen fallen selten aus dem Laub, jeder aus dem seiner Art, beim Abbauen und beim Fällen. Mit Umschalt + Rechtsklick auf Erde pflanzen: Nach ein bis zwei Tagen steht ein Setzling, später ein Baum derselben Art.",
                 "Beim Bambus fällt gleich der Setzling aus dem Laub; den setzt du wie einen Block auf Erde.",
                 $"Gepflanzt wächst jede Art überall, auch weit weg von ihrer Heimat. Es muss nur mindestens {TreeSeeds.Degrees(TreeSeeds.LeastTemperature(TreeKind.Oak))} °C warm sein, für die Lärche {TreeSeeds.Degrees(TreeSeeds.LeastTemperature(TreeKind.Larch))} °C; ist es kälter, warten Samen und Setzling auf wärmeres Wetter."),
             P.Table([.. treeRows]),
-            P.See("guide:zugtiere", "guide:getraenke", "guide:vorraete", "guide:heilen", "guide:herden", "guide:brenngrube", "guide:wetter", "guide:maschinen"),
+            P.See("guide:beeren", "guide:zugtiere", "guide:getraenke", "guide:vorraete", "guide:heilen", "guide:herden", "guide:brenngrube", "guide:wetter", "guide:maschinen"),
         ],
         [
             .. Enumerable.Range(0, Soil.Tiers).Select(Soil.Farmland),
@@ -77,8 +76,8 @@ public static partial class Lexicon
             ItemIds.CassavaRaw, ItemIds.CassavaSoaked, ItemIds.Cassava, ItemIds.Pineapple, ItemIds.PineappleSlice, ItemIds.Pumpkin,
             ItemIds.PumpkinSlice, ItemIds.Fennel, ItemIds.Licorice, .. Variants(BlockIds.PumpkinVine0, 5),
             .. Variants(BlockIds.PumpkinFruit0, 4), ItemIds.OakSeed, BlockIds.TreeSeedling, BlockIds.Sapling, .. TreeSeedItems.Ids,
-            .. TreeSeeds.Kinds.Select(TreeSeeds.SaplingOf), .. TreeSeeds.Kinds.Select(TreeSeeds.SeedlingOf).Where(id => id != 0), BlockIds.BerryBush,
-            BlockIds.BerryBushRipe, ItemIds.Berries, ItemIds.BoneMeal, ItemIds.Saltpeter, ItemIds.Phosphorite, ItemIds.Potash,
+            .. TreeSeeds.Kinds.Select(TreeSeeds.SaplingOf), .. TreeSeeds.Kinds.Select(TreeSeeds.SeedlingOf).Where(id => id != 0),
+            ItemIds.BoneMeal, ItemIds.Saltpeter, ItemIds.Phosphorite, ItemIds.Potash,
             ItemIds.Fertilizer, ItemIds.Manure, ItemIds.WoodAsh, ItemIds.ThomasMeal,
         ]);
 
@@ -96,13 +95,17 @@ public static partial class Lexicon
             P.Text("Männchen erkennst du von Weitem: den Hirsch am Geweih, den Widder an den Schneckenhörnern, den Bock an langen Hörnern und Bart, den Keiler am dunklen Fell mit Hauern und Kamm, den Stier am schwarzbraunen Fell mit hellem Rückenstrich, den Hahn am bunten Gefieder. Frischlinge sind gestreift, Kitze getupft."),
             P.Heading("Halten"),
             P.List(
-                "Ein Flechtzaun hält sie zurück, sie springen nicht darüber.",
+                "Ein Zaun hält sie zurück, gleich aus welchem Holz oder Stein: Sie springen nicht darüber. Ein Zauntor hält sie genauso auf, solange es zu ist.",
+                "Eine Mauer oder ein Graben von nur einem Block hält kein Tier: Es steigt darüber. Ohne Zaun müssen es zwei Blöcke sein, und daneben darf keiner liegen, sonst steigt es von dort hinüber.",
+                $"Was so eingesperrt ist, bleibt dort, auch wenn du weit weg gehst und es noch nie gefüttert hast. Der Pferch darf dafür bis {Server.GameServer.PenReach} mal {Server.GameServer.PenReach} Blöcke groß sein.",
+                $"Freie wilde Weidetiere ziehen weiter, wenn du sie {Server.GameServer.ForgetSeconds / 60:0} Minuten nicht siehst. Hast du eins angeschossen, findest du es nach jedem Treffer so lange wieder.",
                 "Ein wilder Keiler geht von selbst auf Spieler los, die ihm zu nahe kommen (bis zur dritten Generation). Scheue Tiere fliehen, wenn du rennst.",
                 "Triffst du eins, hört es die ganze Herde. Manche wehren sich, verletzte Tiere fliehen.",
                 $"Jede Generation in deiner Obhut wird zahmer. Zahme Tiere lassen ab und zu {NameOf(ItemIds.Manure)} fallen."),
             P.Heading("Füttern und vermehren"),
             P.List(
-                "Futter auf den Boden werfen (Q) oder in einen Futtertrog legen (Rechtsklick öffnet ihn; 8 Portionen). Wölfe fressen nur vom Boden.",
+                "Futter auf den Boden werfen (Q) oder in einen Futtertrog legen. Wölfe fressen nur vom Boden.",
+                $"In den Trog kommt mit Rechtsklick eine Portion, mit Strg {HandFed.Many}; {Chickens.TroughPortions} passen hinein, alle von einer Sorte. Die leere Hand nimmt den Rest wieder heraus.",
                 "Tiere nehmen zuerst, was auf dem Boden liegt. Kommen sie nicht heran, etwa weil es hinter dem Zaun liegt, gehen sie nach kurzer Zeit zum Trog.",
                 "Pastinaken fressen Schweine, Schafe, Ziegen und Rinder nicht, Ziegen auch keinen Reis.",
                 "Ein Weibchen braucht genug Futter und ein erwachsenes Männchen in der Nähe (10 Blöcke). Dann wird es trächtig; nach der Tragzeit kommen die Jungen.",
@@ -118,6 +121,7 @@ public static partial class Lexicon
             P.List(
                 $"Hühner fressen {NameOf(ItemIds.Wheat)}, Leinsamen, Roggen, Amaranth, Sonnenblumenkerne und Reis aus dem Trog oder vom Boden.",
                 "Satte Hennen legen ins Legenest in der Nähe (es fasst 3 Eier), sonst manchmal auf den Boden.",
+                "Rechtsklick auf das Nest nimmt alle Eier heraus. Mit einem Ei in der Hand legst du es hinein, etwa ein befruchtetes zum Brüten.",
                 "Ist ein Hahn in der Nähe, ist das Ei befruchtet. Liegt ein befruchtetes Ei im vollen Nest, brütet die Henne einige Tage, dann schlüpfen Küken.",
                 $"Küken werden nach {Chickens.GrowHours(Chickens.Chick):0} Stunden zu Junghennen oder -hähnen, diese nach {Chickens.GrowHours(Chickens.HenPoult):0} bzw. {Chickens.GrowHours(Chickens.RoosterPoult):0} Stunden erwachsen.",
                 "Rechtsklick auf ein Huhn zeigt Art, Generation und ob es satt genug zum Legen ist."),
@@ -173,7 +177,9 @@ public static partial class Lexicon
             P.Heading("Bogen"),
             P.List(
                 "Bogen in die Hand, Pfeile ins Gepäck. Rechte Taste halten zum Spannen, loslassen zum Schießen.",
-                $"Mindestens {Hunting.BowMinShare * 100:0} % gespannt; je weiter gespannt, desto schneller und stärker der Pfeil.",
+                $"Mindestens {Hunting.BowMinShare * 100:0} % gespannt; je weiter gespannt, desto schneller fliegt der Pfeil. Der Schaden bleibt gleich: der des Bogens und dazu der Zuschlag des Pfeils.",
+                $"Beim Zielen geht das Fadenkreuz zusammen, nach gut einer halben Sekunde ist es am kleinsten. Der Schuss geht irgendwo dazwischen hin. Wer geht, schwimmt oder rennt, trifft schlechter, und wer länger als {Aiming.WobbleAfter:0.##} Sekunden wartet, wackelt ein wenig.",
+                "Solange das Fadenkreuz blass ist, schießt die Waffe noch nicht. Ist es voll, fliegt der Pfeil.",
                 "Pfeile fallen im Flug: auf weite Ziele etwas höher zielen.",
                 "Holzart und Sehne ändern Kraft, Tempo und Haltbarkeit ein wenig (siehe Bogenbau)."),
             P.Heading("Armbrust"),
@@ -183,7 +189,7 @@ public static partial class Lexicon
                 "Die Repetierarmbrust fasst mehrere Bolzen und schießt bei gehaltener Taste weiter."),
             P.Heading("Speere"),
             P.List(
-                "Speer in die Hand, rechte Taste zum Ausholen halten, loslassen zum Werfen. Mit der linken Taste stichst du.",
+                "Speer in die Hand, rechte Taste zum Ausholen halten, loslassen zum Werfen. Gezielt wird wie mit dem Bogen. Mit der linken Taste stichst du.",
                 "Speere nutzen sich ab, Pfeile und Bolzen können beim Treffen brechen."),
             .. OutfitHuntParts(), // Guides.Outfit.cs
             P.Text("Ganz gebliebene Geschosse sammelst du beim Darüberlaufen wieder auf. Was in einem Block steckt, fällt herunter, wenn der Block verschwindet."),
@@ -209,20 +215,17 @@ public static partial class Lexicon
 
         // ---------------- Kampf ----------------
         static string LootOf(CreatureDef c) => Remains.LeavesCarcass(c) ? "Kadaver" : string.Join(", ", c.Drops.Select(d => $"{NameOf(d.Item)} ({d.Often})"));
-        var foeRows = new List<string> { "Gegner|Leben|Schaden|Rüstung|Beute" };
-        foeRows.AddRange(Creatures.All.Where(c => c.Damage > 0).Select(c => $"{c.Name}|{c.Health:0.#}|{c.Damage:0.#}|{c.Armor * 100:0} %|{LootOf(c)}"));
-        var setRows = new List<string> { "Metall|nur Kette|nur Platte|voller Satz mit Leinenpolster" };
-        setRows.AddRange(ArmorParts.Metals_.Select(m =>
+        var foeRows = new List<string> { "Gegner|Leben|Schaden|Schadensstufe|Rüstung|Beute" };
+        foeRows.AddRange(Creatures.All.Where(c => c.Damage > 0).Select(c => $"{c.Name}|{c.Health:0.#}|{c.Damage:0.#}|{c.Level}|{c.Armor * 100:0} %|{LootOf(c)}"));
+        ArmorForm[] worn = [ArmorForm.Chain, .. ArmorParts.OuterForms.OrderBy(ArmorParts.LoadOf)];
+        var setRows = new List<string> { "Metall|Schutzstufe|" + string.Join("|", worn.Select(ArmorParts.FormName)) };
+        setRows.AddRange(ArmorParts.Metals_.Select(m => $"{MetalData.Name(m)}|{ArmorParts.GuardOf(ArmorForm.Chain, ArmorParts.StuffOf(m)).Level}|"
+            + string.Join("|", worn.Select(f => $"{ArmorParts.Protection(f, ArmorParts.StuffOf(m)) * 100:0} %"))));
+        var shieldRows = new List<string> { "Schild|fängt je Schlag|vom Geschoss|Laufen beim Blocken|hält" };
+        shieldRows.AddRange(new Metal?[] { null, Metal.Steel }.SelectMany(m => Shields.Sizes.Select(size => Shields.Of(m, size))).Select(id =>
         {
-            float chain = ArmorParts.Protection(ArmorForm.Chain, ArmorParts.StuffOf(m)), plate = ArmorParts.Protection(ArmorForm.Plate, ArmorParts.StuffOf(m));
-            float full = System.Math.Min(ArmorRules.MaxProtection, ArmorParts.Protection(ArmorForm.Padding, ArmorStuff.Linen) + chain + plate);
-            return $"{MetalData.Name(m)}|{chain * 100:0} %|{plate * 100:0} %|{full * 100:0} %";
-        }));
-        var shieldRows = new List<string> { "Schild aus Holz|blockt|Laufen beim Blocken|hält" };
-        shieldRows.AddRange(Shields.Sizes.Select(size =>
-        {
-            var s = ItemRegistry.Shield(Shields.Of(null, size))!;
-            return $"{NameOf(Shields.Of(null, size))}|{s.Block * 100:0} %|{s.Walk * 100:0} %|{WearRules.Lasts(s.Durability)}";
+            var s = ItemRegistry.Shield(id)!;
+            return $"{NameOf(id)}|{s.Flat:0.#}|{s.FlatShot:0.#}|{s.Walk * 100:0} %|{WearRules.Lasts(s.Durability)}";
         }));
 
         foreach (var page in MonsterPages()) yield return page; // Guides.Monsters.cs
@@ -231,28 +234,36 @@ public static partial class Lexicon
         [
             P.Heading("Angreifen"),
             P.List(
-                "Linksklick auf das Ziel. Nach jedem Schlag dauert es einen Moment, bis du wieder zuschlagen kannst; schwere Waffen brauchen länger.",
-                $"Die bloße Faust macht {ItemRegistry.FistDamage:0.#} Schaden. Eine Waffe mit Durchschlag übergeht einen Teil der Rüstung des Gegners.",
+                "Linksklick schwingt die Waffe, gehalten schlägst du immer weiter. Getroffen wird erst mitten im Schwung, und nur, was dann vor dir und in Reichweite ist. Schwere Waffen brauchen länger, Speere und Stangenwaffen reichen weiter; beides steht auf der Seite der Waffe.",
+                $"Die bloße Faust macht {ItemRegistry.FistDamage:0.#} Schaden. Jede Waffe hat eine Schadensstufe: Je höher sie ist, desto weniger hilft dem Gegner seine Rüstung.",
+                $"Nach einem Treffer ist das Ziel {Combat.GraceSeconds:0.#} Sekunden lang unverwundbar, du ebenso. Nur Kugeln und Schrot gehen trotzdem durch.",
                 "Monster erscheinen nur im Dunkeln: nachts draußen, in Höhlen und in den dunklen Räumen der Ruinen. Wer sie sind und was gegen jedes hilft, steht auf der Seite „Monster“.",
                 $"Stehst du im Licht (heller als {Darkness.MaxLight} von {LightRegion.MaxLight}), greifen Monster dich nicht an und folgen dir nicht; sie lauern am dunklen Rand. Eine Fackel oder Lampe in der Hand zählt mit. Triffst du aber eines, folgt es dir auch ins Licht; mehr dazu auf der Seite „Monster“.",
-                "Wölfe und Bären greifen auch im Licht an, Keiler und andere wehren sich. Jedes Tier holt kurz sichtbar aus. Bist du beim Schlag außer Reichweite, geht er ins Leere; das Tier setzt aber nach.",
+                "Raubtiere kommen in einer neuen Welt erst nach einem halben Tag. Wölfe greifen auch im Licht an, Keiler und andere wehren sich. Ein Bär droht meist erst: Geh langsam zurück, dann passiert nichts; wer rennt, wird verfolgt. Halte dich von Jungen fern.",
+                $"Schon ein Biss des Eisbären tötet dich ohne Rüstung: Er macht {Breeds.Def(EntityKind.Bear, Breeds.Polar).Damage:0} Schaden, du hast anfangs {new WorldSettings().PlayerHealth:0} Leben, mit gutem Essen etwas mehr. Vor jedem Angriff droht er; renn dann sofort weg. Ist er satt, reicht es, stehen zu bleiben oder langsam zurückzugehen: Dann beißt er nur den, der ihm noch näher kommt. Er lebt nur im kalten Norden, im ewigen Eis und an der Küste der Tundra.",
+                $"Ohne Metall rennst du vor Wölfen und hungrigen Bären weg, sobald es knurrt. Oder stell dich auf eine Säule aus zwei Blöcken: Dort kommen sie nicht heran und ziehen bald ab. Wasser hilft nicht, sie schwimmen dir nach. Holen sie dich nicht ein, geben sie nach spätestens {Hunger.ChaseSeconds:0} Sekunden auf und lassen dich eine Weile in Ruhe, außer du triffst sie.",
+                "Jedes Tier holt sichtbar aus. Wölfe, Bären und Huftiere laufen dabei weiter, Wildschweine und die meisten Monster bleiben stehen: Denen weichst du mit ein paar Schritten aus. Bist du beim Schlag außer Reichweite oder hinter einer Mauer, geht er ins Leere; das Tier setzt aber nach.",
+                "Beim Schwimmen richtest du wenig aus, am meisten noch mit einem Speer.",
                 "Tötest du ein Monster, liegt seine Beute gleich am Boden. Zerfällt es im Tageslicht oder verschwindet es von selbst, bleibt nichts."),
             P.Table([.. foeRows]),
             P.Heading("Kriegswaffen"),
             P.List(
-                "Schmiedbar sind Streitkolben, Streitaxt, Rabenschnabel (einhändig) sowie Hellebarde, Großaxt und Pike (zweihändig)."),
+                "Schmiedbar sind Streitkolben, Streitaxt, Rabenschnabel (einhändig) sowie Hellebarde, Zweihandaxt und Pike (zweihändig)."),
             P.List([.. ToolForms.WarForms.Select(f => ToolForms.Note(ToolForms.Of(Metal.Iron, f)))]),
             P.Heading("Rüstung"),
             P.List(
                 "Rüstung hat drei Felder im Inventar (Kopf, Körper, Beine); Umschalt + Klick legt sie an. Kleidung hat eigene Felder darunter und wärmt nur.",
                 "Rüstung baut man aus einzelnen Teilen am Rüstungsständer: an acht Stellen Polster, Kette und außen Platte, Schuppen, Lamellen oder Brigantine, am Helm dazu Visier und Zier, mit Nähzeug zu einem Stück je Zone verbunden. Metallstiefel gibt es nicht.",
-                $"Rüstung schützt nur gegen Tiere und Monster, höchstens {ArmorRules.MaxProtection * 100:0} %. Jeder Treffer nutzt die Teile an der getroffenen Stelle ab; kaputte Teile schützen nicht mehr."),
+                "Rüstung schützt nur gegen Tiere und Monster. Jeder Treffer geht auf eine Stelle: Nur was dort sitzt, hält ihn auf und nutzt sich ab. Leere Stellen und kaputte Teile schützen nicht.",
+                "Je schwerer die Rüstung, desto langsamer gehst und zielst du, desto länger dauert ein Verband und desto schneller wirst du hungrig (siehe Rüstung bauen)."),
             P.Table([.. setRows]),
             P.Heading("Schilde"),
             P.List([
-                "Schild in die Nebenhand (X tauscht mit dem gewählten Feld). Umschalt halten, um von vorn zu blocken.",
+                $"Schild in die Nebenhand (X tauscht mit dem gewählten Feld). Umschalt halten, um von vorn zu blocken: Er fängt dann {Shields.ChanceRaised * 100:0} % der Schläge und jedes Geschoss ab. Hängt er nur am Arm, fängt er jeden fünften Angriff.",
+                $"Er deckt {Shields.HalfAngle * 180 / System.Math.PI:0} Grad zu jeder Seite. Kommt etwas von steil oben oder unten, musst du hinsehen.",
+                "Was über seinen Wert hinausgeht, trifft auf die Rüstung. Jeder Angriff von vorn nutzt ihn ab.",
                 "Mit Zweihandwaffen, Bogen und Armbrust geht das nicht.",
-                "Metallschilde halten viel länger und blocken mehr als Holz.",
+                "Metallschilde halten viel länger und fangen mehr ab als Holz.",
                 "Den hölzernen Buckler spaltest du mit dem Beil aus einem Stamm, ohne Säge. Die größeren brauchen Bretter, die aus Metall Blech auf einem Kern aus Brettern.",
                 .. Shields.Sizes.Select(size => $"{ItemRegistry.Get(Shields.Of(null, size)).Name}: {Recipes.CostOf(Shields.Of(null, size))}. Aus Kupfer: {Recipes.CostOf(Shields.Of(Metal.Copper, size))}.")]),
             P.Table([.. shieldRows]),

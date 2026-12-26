@@ -453,13 +453,13 @@ public sealed partial class GameServer
             var at = foe.Position + new Vec3d(0, 0.5, 0);
             double dist = (at - pos).Length, reach = def.AttackRange + PlayerBody.HalfWidth;
             (m.Mood, m.Goal, m.Pace, m.GoalTime) = (SeaMood.Roam, at, def.RunSpeed, 0.3);
-            if (WillStrike(b, dist, reach)) ShowStrike(e, b);
+            if (WillStrike(def, b, dist, reach)) ShowStrike(e, b);
             b.TargetDistance = dist;
             if (dist <= reach && b.AttackCooldown <= 0)
             {
-                b.AttackCooldown = 1.6;
-                if (b.SinceStrike > Figures.AnimalMotion.StrikeLead + 0.15) ShowStrike(e, b);
-                HurtPlayer(foe, def.Damage * _info.Settings.CreatureStrength, DamageCause.Creature, pos, def.Attack);
+                b.AttackCooldown = def.StrikePause;
+                if (b.SinceStrike > def.StrikeLead + 0.15) ShowStrike(e, b);
+                HurtPlayer(foe, def.Damage * _info.Settings.CreatureStrength, DamageCause.Creature, pos, def.Attack, def.Level);
                 m.Next = 1.8 + _rng.NextDouble(); // vorbei und in einem Bogen zurück
                 (m.Goal, m.GoalTime) = (pos + FishAhead(e) * 7, m.Next);
             }

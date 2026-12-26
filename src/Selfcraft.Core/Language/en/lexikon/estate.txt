@@ -1,0 +1,127 @@
+# {0} x, {1} z, {2} y
+{0} × {1}, {2} hoch
+	{0} × {1}, {2} high
+Ein Kran, der auf zwei Schienen über den Acker fährt. Er erntet, was reif ist, sät dieselbe Sorte nach und düngt, wo es fehlt. Du füllst nur Saatgut und Dünger auf.
+	A crane that travels over the field on two rails. It harvests what is ripe, sows the same crop again and fertilizes where needed. All you do is refill seeds and fertilizer.
+# {0} NameOf(BlockIds.FieldRail), {1} Estate.MinWidth, {2} Estate.MaxWidth
+Leg links und rechts vom Acker je eine Reihe {0}, gleich hoch wie die Pflanzen und auf festen Boden. Zwischen den Reihen dürfen {1} bis {2} Felder liegen, lang darf der Acker sein, wie du willst.
+	Lay one row of {0}s on the left of the field and one on the right, level with the plants and on solid ground. There may be {1} to {2} blocks between the rows; the field can be as long as you like.
+# {0} NameOf(BlockIds.FieldGantry)
+Setz das {0} mit Rechtsklick auf eine der Schienen oder an ihr Ende. Es sucht die zweite Reihe selbst. Je Schienenpaar gibt es eines.
+	Right-click one of the rails, or the end of one, to place the {0}. It finds the second row by itself. Each pair of rails takes one.
+# {0} Estate.ClearHeight, {1} Estate.Height
+Zwischen den Schienen bleiben {0} Blöcke über dem Acker frei: Du gehst darunter hindurch, und auch Rieselrohre und Beregner haben Platz. Darüber und über den Schienen selbst darf bis {1} Blöcke Höhe nichts stehen, sonst fährt es nur bis dorthin.
+	Between the rails, {0} blocks above the field stay clear: you can walk underneath, and there is room for drip pipes and sprinklers too. Above that, and above the rails themselves, nothing may stand up to a height of {1} blocks, otherwise the gantry only travels that far.
+Schließ ein Kabel irgendwo an die Schiene mit dem Schaltkasten an oder an den Kasten selbst. Die Schiene leitet den Strom weiter.
+	Connect a cable anywhere to the rail with the switch box, or to the box itself. The rail carries the power along.
+# {0} W(Estate.DriveWatts), {1} W(Estate.IdleWatts)
+Beim Fahren braucht es {0}, im Stand {1}. Reicht der Strom nicht, bleibt es stehen, wo es ist, und macht später dort weiter.
+	It needs {0} while moving and {1} while standing still. If there is not enough power, it stops where it is and carries on from there later.
+Arbeiten
+	Work
+Es nimmt nur Reifes, mit demselben Ertrag wie von Hand. Samen aus der Ernte füllen zuerst den eigenen Vorrat auf.
+	It takes only what is ripe, with the same yield as by hand. Seeds from the harvest refill its own supply first.
+Den ersten Samen säst du selbst. Das Portal merkt sich, was wo wuchs, und sät dasselbe nach, auch wenn das Saatgut erst später kommt. Unkraut und Erfrorenes räumt es dabei weg.
+	You sow the first seeds yourself. The gantry remembers what grew where and sows the same again, even if the seeds only arrive later. It clears away weeds and frozen plants as it goes.
+Säst du von Hand etwas anderes, übernimmt es die neue Sorte.
+	If you sow something else by hand, it adopts the new crop.
+In den Frost sät es nicht. Es wartet, bis es für die Pflanze warm genug ist.
+	It does not sow into frost. It waits until it is warm enough for the plant.
+# {0} Estate.FertilizeBelow:0
+Gedüngt wird, wenn der Pflanze ihr wichtigster Nährstoff ausgeht (unter {0}) und ein passendes Mittel im Kasten liegt.
+	It fertilizes when the plant's most important nutrient runs low (below {0}) and there is a suitable fertilizer in the box.
+Reife Kürbisse nimmt es auch neben der Pflanze. Verwelkte Kürbispflanzen räumt es erst weg, wenn keine Ranke mehr grünt.
+	It also takes ripe pumpkins next to the plant. It clears away withered pumpkin plants only once none of their vines is green anymore.
+Abladen
+	Unloading
+Die Ernte bringt es an ein Ende der Schienen. Stell dort direkt hinter die letzte Schiene, an einem der vier Enden, eine Truhe, einen Lagerzugang, ein Förderband oder eine Rutsche.
+	It brings the harvest to one end of the rails. Directly behind the last rail, at one of the four ends, place a chest, a storage access, a conveyor belt or a chute.
+Abgeladen wird, wenn nichts mehr zu tun ist oder die Erntefelder voll sind.
+	It unloads when there is nothing left to do or the harvest slots are full.
+Ist überall voll, lässt es die Pflanzen stehen. Verloren geht nichts.
+	If everything is full, it leaves the plants standing. Nothing is lost.
+Klimagerät und Räume
+	Air conditioner and rooms
+# {0} -Estate.MinTarget, {1} Estate.MaxTarget
+Das Klimagerät hält einen Raum auf der Temperatur, die du einstellst: von −{0} °C für Vorräte bis {1} °C für den Winter. Es kühlt und heizt.
+	The air conditioner keeps a room at the temperature you set: from −{0} °C for food stores to {1} °C for the winter. It cools and heats.
+Es hängt an einer Wand oder steht am Boden und braucht ein Kabel. Rechtsklick öffnet das Fenster mit der Wunschtemperatur.
+	It hangs on a wall or stands on the ground and needs a cable. Right-click to open the window with the target temperature.
+Der Lüfter dreht sich, solange es arbeitet. Ein blaues Lämpchen heißt kühlen, ein orangefarbenes heizen.
+	The fan turns while it is working. A small blue light means cooling, an orange one heating.
+Was ein Raum ist
+	What counts as a room
+# {0} Rooms.MaxSize
+Rundum dicht: feste Blöcke, Glas und geschlossene Türen. Eine offene Tür reicht, und die Luft ist wie draußen. Innen darf er höchstens {0} Blöcke lang, breit und hoch sein.
+	Sealed all around: solid blocks, glass and closed doors. One open door is enough to make the air the same as outside. Inside, it may be at most {0} blocks long, wide and high.
+Geräte, Zäune und Möbel darin stören nicht. Kabel kommen durch eine Kabeldurchführung oder einen Konstruktionsblock hinein.
+	Devices, fences and furniture inside do not matter. Cables get in through a cable duct or a construction block.
+Was es bringt
+	What it is good for
+# {0} Farming.PerishRate(5) * 100:0, {1} Farming.PerishRate(-18) * 100:0
+Kühlraum: In Truhen und Gefäßen darin verdirbt Essen so langsam, wie es kalt ist. Bei 5 °C geht es mit {0} % der Geschwindigkeit bei großer Wärme im Gepäck, ab etwa −14 °C mit {1} %.
+	Cold room: in chests and jars inside, the colder it is, the more slowly food spoils. At 5 °C it spoils at {0}% of the speed it would in your inventory in great heat, and from about −14 °C down at {1}%.
+Warmes Haus: Im ganzen Raum ist es so warm wie eingestellt, auch ohne Feuer. In einem Kühlraum unter 1 °C brauchst du dagegen warme Kleidung.
+	Warm house: the whole room is as warm as you set it, even without a fire. In a cold room below 1 °C, on the other hand, you need warm clothing.
+Gewächshaus: Auf dem Acker darin wächst alles auch im Winter.
+	Greenhouse: on the farmland inside, everything grows even in winter.
+Verbrauch
+	Power use
+# {0} W(Estate.ClimateMaxWatts)
+Je größer der Raum und je weiter die Temperatur von dem weg ist, was der Raum von selbst hätte, desto mehr Strom braucht es, höchstens {0}. Reicht ein Gerät nicht, stell ein zweites dazu: Sie teilen sich die Arbeit und haben dieselbe Wunschtemperatur.
+	The larger the room, and the further the temperature is from what the room would have on its own, the more power it needs, up to {0}. If one unit is not enough, add a second: they share the work and have the same target temperature.
+innen
+	Inside
+10 °C Unterschied
+	10 °C difference
+25 °C Unterschied
+	25 °C difference
+ein Gerät schafft
+	One unit manages
+Kammer
+	Chamber
+Stube
+	Parlor
+Saal
+	Hall
+Großes Gewächshaus
+	Large greenhouse
+Ohne Strom kühlt oder wärmt sich der Raum langsam wieder zurück.
+	Without power, the room slowly cools down or warms up again to where it was.
+Ein Keller aus Stein und Erde ist im Sommer schon von selbst kühl. Dort braucht ein Kühlraum am wenigsten.
+	A cellar of stone and soil is cool in summer all by itself. That is where a cold room needs the least.
+# {0} Estate.GreenhouseWarmth:0
+Ein geschlossener Raum, dessen Dach überwiegend aus Glas ist und über dem der Himmel frei bleibt. Darin ist es von selbst {0} °C wärmer als draußen.
+	An enclosed room whose roof is mostly glass, with open sky above it. Inside, it is {0} °C warmer than outside all by itself.
+Mehr als die Hälfte des Dachs muss Glas sein. Die Wände dürfen aus allem bestehen, was dicht ist.
+	More than half of the roof must be glass. The walls can be made of anything that seals.
+# {0} Rooms.MaxSize
+Innen höchstens {0} Blöcke lang und breit, Tür zu.
+	Inside, at most {0} blocks long and wide, with the door closed.
+Die Pflanzen auf dem Acker darin richten sich nach der Luft im Raum. Schon das Glas allein bringt sie über die ersten und letzten Fröste.
+	The plants on the farmland inside go by the air in the room. The glass alone gets them through the first and last frosts.
+Mit einem Klimagerät wächst alles auch im tiefsten Winter. Stell es so ein, wie die Pflanze es mag, meist genügen 15 °C.
+	With an air conditioner, everything grows even in the depths of winter. Set it to what the plant likes; 15 °C is usually enough.
+Licht kommt durch das Glas, Regen nicht verlässlich: Leg Wasser oder ein gefülltes Rieselrohr neben den Acker.
+	Light comes through the glass, rain not reliably: put water or a filled drip pipe next to the farmland.
+# {0} Estate.Height
+Ein Ernte-Portal passt hinein. Es braucht {0} Blöcke Höhe.
+	A harvest gantry fits inside. It needs {0} blocks of height.
+Pflanzerde
+	Potting soil
+# {0} Soil.MadePercent, {1} Nutrients.MadeMax:0, {2} Nutrients.Max:0
+Selbst gemischte Erde, besser als alles, was die Natur hergibt: {0} % Fruchtbarkeit, mit Dünger bis {1} %. Gewöhnlicher Acker trägt höchstens {2}.
+	Soil you mix yourself, better than anything nature offers: {0}% fertility, up to {1}% with fertilizer. Ordinary farmland holds at most {2}.
+Setz sie wie jede Erde und lockere sie mit der Hacke zu Acker.
+	Place it like any soil and loosen it into farmland with the hoe.
+Je mehr Nährstoffe über 100 liegen, desto schneller wächst alles darauf.
+	The further the nutrients are above 100, the faster everything on it grows.
+# {0} Soil.MadePercent
+Der Boden erholt sich von selbst bis {0} %. Was du mit Dünger darüber hinaus gibst, sinkt mit der Zeit wieder.
+	The soil recovers by itself up to {0}%. Anything you add beyond that with fertilizer drops again over time.
+Wie jeder gelockerte Acker gibt sie beim Abbauen nichts zurück. Überleg dir den Platz also vor dem Hacken.
+	Like any loosened farmland, it gives nothing back when you break it. So think about the spot before you hoe.
+Nährstoff im Boden
+	Nutrient in the soil
+Wachstum
+	Growth

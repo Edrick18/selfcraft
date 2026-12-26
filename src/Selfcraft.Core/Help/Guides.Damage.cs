@@ -125,12 +125,12 @@ public static partial class Lexicon
             P.Text("Auf der Seite jeder Waffe steht ihre Schadensart. Sie ändert nicht, wie viel Schaden eine Waffe macht, nur wie viel davon die Rüstung des Gegners abhält."),
             P.Heading("Wie Rüstung die Arten aushält"),
             P.List(
-                "Jedes Rüstungsteil schützt gegen jede Art um den Schutz seiner Bauart mal einem Faktor für diese Art. Der Durchschnitt der drei Faktoren ist immer genau 1: Der Schutz, der auf der Seite des Teils steht, gilt im Mittel, es verschiebt sich nur, wogegen er gilt.",
+                "Was eine Bauart durchlässt, wirkt je nach Art stärker oder schwächer. Im Mittel der drei Arten gilt der Schutz, der auf der Seite des Teils steht; es verschiebt sich nur, wogegen er gilt.",
                 "Die Tabelle „Wogegen eine Bauart hält“ im Artikel Rüstung bauen zeigt alle Faktoren; die Seite jedes Teils nennt den Schutz je Art.",
                 "Rüstung schützt nur gegen Tiere und Monster. Jedes Tier greift immer auf dieselbe Weise an, die Tabelle unten nennt sie."),
             P.Heading("Welche Tiere womit angreifen"),
             P.Table([.. foeRows]),
-            P.Text("Auch Tiere halten die drei Arten verschieden aus: Die Rüstung ist der Anteil des Schadens, den ein Tier abhält, soweit die Durchdringung der Waffe ihn nicht übergeht; die Spalten „gegen …“ zeigen sie je Art. „Am besten“ nennt, womit man ein Tier am leichtesten verwundet."),
+            P.Text("Auch Tiere halten die drei Arten verschieden aus: Die Rüstung ist der Anteil des Schadens, den ein Tier abhält; jede Schadensstufe der Waffe schwächt ihn. Die Spalten „gegen …“ zeigen sie je Art. „Am besten“ nennt, womit man ein Tier am leichtesten verwundet."),
             P.Heading("Was man gegen sie anzieht"),
             P.List([.. DamageTypes.All.Where(t => Creatures.All.Any(c => c.Damage > 0 && c.Attack == t))
                 .Select(t => $"{DamageTypes.Name(t)} ({Attackers(t)}): am besten {Wear(t)}.")]),

@@ -477,7 +477,7 @@ public static class IceboxTests
         public void Hold(ItemStack stack, int slot = 0)
         {
             Server.SetSlotForTest("Anna", slot, stack);
-            Wait(() => Anna.Inventory[slot] == stack, "im Feld");
+            Wait(() => Assert.Placed(Anna.Inventory[slot], stack), "im Feld");
             if (slot == 0) Anna.SelectSlot(0);
         }
 

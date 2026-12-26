@@ -15,9 +15,6 @@ public static class HealingBalanceTests
 {
     private const double Dt = 0.01;
 
-    /// <summary>Die Pause zwischen zwei Angriffen der Tiere und Monster (GameServer.Creatures: <c>AttackCooldown = 1.2</c>).</summary>
-    private const double CreatureAttackSeconds = 1.2;
-
     private static List<ItemDef> Heals() => [.. ItemRegistry.All.Where(d => d.Heal is not null)];
 
     /// <summary>Ohne Zusatz (keine Wärme, kein Rausch): ein reines Heilmittel.</summary>
@@ -180,8 +177,9 @@ public static class HealingBalanceTests
     [Test]
     public static void NoChainOfApplicationsOutHealsTheStrongestCreature()
     {
-        // der stärkste Gegner ohne Rüstung: Schaden je Hieb durch die Pause zwischen den Hieben
-        double dps = Creatures.All.Max(c => c.Damage) / CreatureAttackSeconds;
+        // der stärkste Gegner bei Tag, ohne Rüstung: Schaden je Hieb durch die Pause zwischen den Hieben
+        var bear = Creatures.Get(EntityKind.Bear);
+        double dps = bear.Damage / bear.StrikePause;
         Assert.True(dps > 3, $"der Bär schlägt mit mehr als drei Leben/s zu (hat {dps:0.0})");
         foreach (var d in Heals())
         {

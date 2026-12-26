@@ -1,0 +1,102 @@
+Der Erzscanner horcht in den Fels und zeigt auf seinem kleinen Schirm, wo ungefähr Erz liegt. Er führt dich in die richtige Gegend; den Block findest du selbst.
+	The ore scanner listens into the rock and shows on its small screen roughly where ore lies. It leads you to the right area; you find the block yourself.
+In die Hand nehmen, in die Richtung schauen, die dich interessiert, und rechts klicken. Der Ping läuft über den Schirm, dahinter bleiben die Leuchtpunkte stehen.
+	Take it in your hand, look in the direction that interests you and right-click. The ping sweeps across the screen and leaves glowing dots behind it.
+# {0} OreScan.Range
+Er hört {0} Blöcke weit, vor allem dorthin, wohin du schaust, auch schräg nach oben und unten. Hinter dir hört er nichts.
+	It hears up to {0} blocks away, mainly in the direction you are looking, also at an angle up and down. It hears nothing behind you.
+Auf dem Schirm ist oben, wohin du schaust. Drehst du dich, drehen sich die Punkte mit, und das N zeigt nach Norden. Die Ringe liegen je vier Blöcke auseinander.
+	The top of the screen is the direction you are looking. When you turn, the dots turn with you, and the N points north. The rings are four blocks apart.
+Nach einer Weile verblassen die Punkte. Bist du ein Stück gegangen, schick einen neuen Ping.
+	After a while the dots fade. Once you have walked some distance, send a new ping.
+Was die Punkte sagen
+	What the dots tell you
+Farbe des Punkts
+	Color of the dot
+Ein heller Punkt ist nah, ein schwacher weit weg oder tief unter dir. Ob das Erz über oder unter dir liegt, sagt er nicht: Schau steiler nach unten oder oben und schick noch einen Ping.
+	A bright dot is close, a faint one is far away or deep below you. It does not tell you whether the ore is above or below you: look more steeply down or up and send another ping.
+Zwei Pings von verschiedenen Stellen aus verraten mehr als einer: Wo sich die Richtungen kreuzen, lohnt der Schacht.
+	Two pings from different spots reveal more than one: where the directions cross, it pays to dig a shaft.
+Lose Erzbrocken und alles, was kein Erz ist, zeigt er nicht.
+	It does not show loose ore chunks or anything that is not ore.
+# {0} Outfit.ScannerCharge - 1
+Eine Ladung reicht für {0} Pings. Wie voll er ist, steht unten rechts auf dem Schirm. Blinkt es dort rot, ist er leer.
+	One charge lasts for {0} pings. The bottom right of the screen shows how full it is. If it blinks red there, the scanner is empty.
+# {0} (Outfit.ScannerCharge - 1) / seconds:0
+Die Ladestation lädt ihn in {0} Sekunden, wenn sie vollen Strom hat.
+	The charging station charges it in {0} seconds when it has full power.
+Eine elektrische Lampe am Kopf: Beide Hände bleiben frei, und das Licht fällt dorthin, wohin du schaust.
+	An electric lamp on your head: both hands stay free, and the light falls wherever you look.
+Tragen und schalten
+	Wearing and switching
+Im Inventar hat sie ein eigenes Feld, „Stirn“, oben bei der Kleidung. Umschalt+Klick setzt sie auf. Mütze, Hut, Kapuze oder Helm trägst du dazu wie immer.
+	It has its own slot in the inventory, “Forehead”, at the top by the clothing. Shift+click puts it on. You can wear a cap, hat, hood or helmet with it as usual.
+F schaltet sie ein und aus. Am Amboss, beim Meißeln und beim Tonformen gehört F dem Werkzeug; dort hilft ein Rechtsklick auf das Feld „Stirn“.
+	F switches it on and off. At the anvil, while chiseling and while shaping clay, F belongs to the tool; there, right-click the “Forehead” slot instead.
+# {0} Outfit.HeadlampLight, {1} LightRegion.MaxLight, {2} Outfit.BeamRange:0
+Sie ist so hell wie die hellste Lampe in der Hand (Licht {0} von {1}). Ihr Strahl reicht etwa {2} Blöcke weit.
+	It is as bright as the brightest lamp in your hand (light {0} out of {1}). Its beam reaches about {2} blocks.
+Sie schützt dich vor Monstern genau wie eine Lampe in der Hand: Solange sie brennt, stehst du im Licht, und kein Monster verfolgt dich oder greift dich an, solange du es nicht triffst. Wölfe und Bären stört sie nicht.
+	It protects you from monsters just like a lamp in your hand: while it is on, you are standing in light, and no monster chases or attacks you as long as you do not hit it. Wolves and bears do not mind it.
+Regen und Wasser machen ihr nichts aus.
+	Rain and water do not harm it.
+# {0} (Outfit.HeadlampCharge - 1) / Outfit.HeadlampDrain / 60:0
+Voll leuchtet sie {0} Minuten. Ausgeschaltet verbraucht sie nichts.
+	Fully charged, it shines for {0} minutes. Switched off, it uses nothing.
+# {0} (Outfit.HeadlampCharge - 1) / seconds:0
+Ist der Akku leer, geht sie aus. Zum Laden kommt sie in die Ladestation ({0} Sekunden bei vollem Strom). Für lange Wege unter der Erde gehören Fackeln trotzdem ins Gepäck.
+	When the battery is empty, it goes out. To recharge it, put it in the charging station ({0} seconds at full power). You should still pack torches for long trips underground.
+silbern
+	silver
+violett
+	purple
+blassgelb
+	pale yellow
+goldgelb
+	golden yellow
+rosa
+	pink
+türkis
+	turquoise
+gelbgrün
+	yellow-green
+graublau
+	gray-blue
+Betten mit Strom
+	Electric beds
+# {0} Outfit.HeatedWarmth:0, {1} Outfit.HeatBedWatts:0
+Heizdeckenbett: Mit Strom wärmt die Decke um {0} °C. Darin schläfst du auch im tiefsten Winter und auch dann ein, wenn du durchgefroren bist. Sie braucht {1} W, aber nur in der Nacht. Ohne Strom ist es ein gewöhnliches Bett.
+	Heated blanket bed: with power, the blanket warms you by {0} °C. In it you can fall asleep even in the depths of winter, and even when you are chilled through. It needs {1} W, but only at night. Without power it is an ordinary bed.
+# {0} Outfit.AlarmRange:0, {1} Outfit.ComfortDayWatts:0, {2} Outfit.ComfortNightWatts:0
+Verstellbett: Nachts liegt es flach, und am Kopfende brennt eine Leselampe. Ihr Licht hält Monster vom Bett fern. In der Dämmerung klingelt der Wecker und weckt alle Schläfer im Umkreis von {0} Blöcken, dann fährt die Lehne hoch. So hast du mehr vom Tag. Es braucht am Tag {1} W, nachts {2} W. Ohne Strom liegt es immer flach, und niemand wird geweckt.
+	Adjustable bed: at night it lies flat, and a reading lamp is lit at the head end. Its light keeps monsters away from the bed. At dawn the alarm clock rings and wakes all sleepers within {0} blocks, then the backrest goes up. That way you get more out of the day. It needs {1} W by day and {2} W at night. Without power it always lies flat, and nobody is woken.
+Das Kabel darf an jede Seite eines der beiden Teile.
+	The cable can go on any side of either of the two parts.
+Laden und schießen wie bei der Armbrust. Die Harpune hängt an einer Leine: Was sie trifft, holt die Winde heran, lebend oder tot. Große Tiere kommen langsamer.
+	Load and shoot as with the crossbow. The harpoon is on a line: the winch pulls in whatever it hits, alive or dead. Large animals come more slowly.
+# {0} Outfit.LineLength:0
+Die Harpune selbst kommt immer zurück, auch nach einem Fehlschuss. Eine genügt. Die Leine ist {0} Blöcke lang.
+	The harpoon itself always comes back, even after a miss. One is enough. The line is {0} blocks long.
+Gut für Tiere jenseits von Wasser oder Schlucht. Monster reißen sich gleich los.
+	Good for animals on the far side of water or a gorge. Monsters tear themselves loose right away.
+# {0} (Outfit.HarpoonCharge - 1) / Outfit.HarpoonShotCharge
+Ein Schuss kostet Ladung; voll reicht sie für {0}. Laden in der Ladestation.
+	Each shot uses charge; a full charge is enough for {0} of them. Recharge it in the charging station.
+Es tötet nicht. Das getroffene Tier läuft noch ein paar Schritte und legt sich dann schlafen. Der Rest der Herde merkt nichts. Ein Raubtier greift dich an, bis der Pfeil wirkt.
+	It does not kill. The animal you hit walks a few more steps and then lies down to sleep. The rest of the herd notices nothing. A predator attacks you until the dart takes effect.
+# {0} Outfit.SleepSeconds:0
+Kleine Tiere schlafen schneller ein und länger, etwa {0} Sekunden, große kürzer. Ein zweiter Pfeil verlängert den Schlaf.
+	Small animals fall asleep faster and sleep longer, about {0} seconds, large ones for a shorter time. A second dart prolongs the sleep.
+Rechtsklick auf ein schlafendes Tier nimmt es ans Seil: Du ziehst es hinter dir her, in den Pferch oder auf die Weide. Noch ein Rechtsklick lässt es los. Wer es schlägt, weckt es.
+	Right-click a sleeping animal to take it on the rope: you drag it behind you, into the pen or out to pasture. Right-click again to let it go. Hitting it wakes it up.
+# {0} (Outfit.DartCharge - 1) / Outfit.DartShotCharge
+Voll geladen reicht der Akku für {0} Schüsse. Monster schlafen nicht ein.
+	Fully charged, the battery lasts for {0} shots. Monsters do not fall asleep.
+Aus dem Kühlschrank und aus der Dose
+	From the fridge and from the can
+# {0} Outfit.GelHours:0, {1} Stainless.GelFaster
+Kühlkompresse: Im Raster entsteht eine Gelkompresse. Leg sie {0} Stunden in einen Kühlschrank mit Strom, dann ist sie durchgekühlt und hilft. In der Gefriertruhe geht es {1}-mal so schnell. Sie ist aus Kräutern gemacht und verdirbt. Im Kühlschrank hält sie sich wochenlang, im Gepäck nicht lange.
+	Cold compress: in the crafting grid you make a gel compress. Put it in a powered fridge for {0} hours, then it is chilled through and works. In the freezer it goes {1} times as fast. It is made from herbs and spoils. In the fridge it keeps for weeks, in your inventory not for long.
+# {0} Outfit.SprayUses, {1} Outfit.SprayRange:0
+Sprühverband: Eine Dose hält {0} Anwendungen und verdirbt nie, also das Richtige für lange Reisen. Der Nebel hilft auch jedem Mitspieler, der höchstens {1} Blöcke entfernt steht.
+	Spray bandage: one can holds {0} uses and never spoils, so it is just the thing for long journeys. The mist also helps every other player standing within {1} blocks.

@@ -4,13 +4,13 @@ namespace Selfcraft.Core.World;
 
 public static partial class BlockIds
 {
-    /// <summary>Falltüren, Gatter und Hubtore hinter der Freileitung (Regeln in <see cref="Gates"/>).</summary>
+    /// <summary>Falltüren, Flechtzauntor und Hubtore hinter der Freileitung (Regeln in <see cref="Gates"/>).</summary>
     public const ushort GatesFrom = OverheadEnd;
 
     /// <summary>Falltür aus Holz und aus Eisen: je 16 Zustände (Lage oben × 8 + offen × 4 + Angelseite).</summary>
     public const ushort WoodHatch = GatesFrom, IronHatch = WoodHatch + Gates.HatchStates;
 
-    /// <summary>Gatter: 8 Zustände (offen × 4 + Richtung, in die es aufschwingt).</summary>
+    /// <summary>Flechtzauntor mit der Angel links: 8 Zustände (offen × 4 + Richtung, in die es aufschwingt). Mit der Angel rechts und die übrigen Zauntore: <see cref="FenceGateRight"/>.</summary>
     public const ushort FenceGate = IronHatch + Gates.HatchStates;
 
     /// <summary>Hubtore: je 8 Zustände (oberste Reihe × 4 + offen × 2 + Achse).</summary>
@@ -33,12 +33,14 @@ public sealed record LiftGroup(ushort Item, int Axis, BlockPos Anchor, BlockPos 
 }
 
 /// <summary>
-/// Falltüren, Gatter und Hubtore. Jeder Zustand ist ein eigener Block, wie bei den Türen; als Gegenstand gilt die erste Kennung.
+/// Falltüren, Zauntore und Hubtore. Jeder Zustand ist ein eigener Block, wie bei den Türen; als Gegenstand gilt die erste Kennung.
 ///
 /// <para><b>Falltür:</b> eine dünne Platte unten oder oben im Block, offen steht sie senkrecht an der Angelseite. Sie braucht keinen Halt.
 /// Über einer Leiter klettert man durch die offene Luke hindurch (<see cref="RungOf"/>).</para>
 ///
-/// <para><b>Gatter:</b> ein Tor im Flechtzaun. Geschlossen hält es Tiere so sicher auf wie der Zaun (<see cref="HoldsAnimals"/>).</para>
+/// <para><b>Zauntor:</b> zu jedem Zaun außer dem Steinzaun eins. Geschlossen hält es Tiere so sicher auf wie der Zaun (<see cref="HoldsAnimals"/>).
+/// Es hängt links oder rechts und schwingt vom Spieler weg auf. Zwei gleiche nebeneinander, die Angeln außen, sind ein Doppeltor
+/// (<see cref="PartnerOf"/>): Es hat in der Mitte keinen Pfosten, und beide Flügel gehen zusammen.</para>
 ///
 /// <para><b>Hubtor</b> (Fallgatter und Rolltor): Blöcke derselben Art in einer Ebene sind EIN Tor (<see cref="GroupAt"/>). Geschlossen ist
 /// es eine Platte in der Blockmitte. Offen sind die Blöcke leer, nur in der obersten Reihe hängt der Kasten oder das hochgezogene
@@ -46,7 +48,7 @@ public sealed record LiftGroup(ushort Item, int Axis, BlockPos Anchor, BlockPos 
 /// </summary>
 public static class Gates
 {
-    public const int HatchStates = 16, FenceStates = 8, LiftStates = 8;
+    public const int HatchStates = 16, FenceStates = 8, FenceGateStates = 16, LiftStates = 8;
 
     /// <summary>So dick ist die Platte einer Falltür (Pixel).</summary>
     public const byte Plate = 3;
@@ -65,25 +67,31 @@ public static class Gates
 
     // ---------------- Kennungen ----------------
 
-    public static bool Is(ushort id) => id >= BlockIds.GatesFrom && id < BlockIds.GatesEnd;
+    public static bool Is(ushort id) => id >= BlockIds.GatesFrom && id < BlockIds.GatesEnd || id >= BlockIds.FenceGateRight && id < BlockIds.FenceGatesEnd;
 
     public static bool IsHatch(ushort id) => id >= BlockIds.WoodHatch && id < BlockIds.FenceGate;
 
-    public static bool IsFenceGate(ushort id) => id >= BlockIds.FenceGate && id < BlockIds.Portcullis;
+    public static bool IsFenceGate(ushort id) => id >= BlockIds.FenceGate && id < BlockIds.Portcullis || id >= BlockIds.FenceGateRight && id < BlockIds.FenceGatesEnd;
 
     public static bool IsLift(ushort id) => id >= BlockIds.Portcullis && id < BlockIds.GatesEnd;
 
     /// <summary>Aus Eisen oder Stahl (Klang, Werkzeug)?</summary>
-    public static bool IsMetal(ushort id) => ItemOf(id) is BlockIds.IronHatch or BlockIds.Portcullis or BlockIds.RollGate;
+    public static bool IsMetal(ushort id) => ItemOf(id) is BlockIds.IronHatch or BlockIds.Portcullis or BlockIds.RollGate or BlockIds.IronGate;
 
     /// <summary>Der Gegenstand (und die erste Kennung) einer Art; andere Blöcke bleiben, was sie sind.</summary>
     public static ushort ItemOf(ushort id) => !Is(id) ? id
+        : id >= BlockIds.BoardGate ? (ushort)(id - (id - BlockIds.BoardGate) % FenceGateStates)
+        : id >= BlockIds.FenceGateRight ? BlockIds.FenceGate
         : id >= BlockIds.RollGate ? BlockIds.RollGate
         : id >= BlockIds.Portcullis ? BlockIds.Portcullis
         : id >= BlockIds.FenceGate ? BlockIds.FenceGate
         : id >= BlockIds.IronHatch ? BlockIds.IronHatch : BlockIds.WoodHatch;
 
-    private static int State(ushort id) => id - ItemOf(id);
+    private static int State(ushort id) => id >= BlockIds.FenceGateRight && id < BlockIds.BoardGate ? FenceStates + id - BlockIds.FenceGateRight : id - ItemOf(id);
+
+    /// <summary>Die Kennung zu einem Gegenstand und Zustand; das Flechtzauntor hat seine Zustände an zwei Stellen.</summary>
+    private static ushort From(ushort item, int state) =>
+        (ushort)(item == BlockIds.FenceGate && state >= FenceStates ? BlockIds.FenceGateRight + state - FenceStates : item + state);
 
     public static bool IsOpen(ushort id) => Is(id) && (State(id) & (IsLift(id) ? 2 : 4)) != 0;
 
@@ -91,10 +99,10 @@ public static class Gates
     public static ushort With(ushort id, bool open)
     {
         int bit = IsLift(id) ? 2 : 4;
-        return (ushort)(ItemOf(id) + (open ? State(id) | bit : State(id) & ~bit));
+        return From(ItemOf(id), open ? State(id) | bit : State(id) & ~bit);
     }
 
-    /// <summary>Falltür: die Angelseite; Gatter: wohin es aufschwingt (0 = Norden −Z, 1 = Osten +X, 2 = Süden +Z, 3 = Westen −X).</summary>
+    /// <summary>Falltür: die Angelseite; Zauntor: wohin es aufschwingt (0 = Norden −Z, 1 = Osten +X, 2 = Süden +Z, 3 = Westen −X).</summary>
     public static int Facing(ushort id) => State(id) & 3;
 
     /// <summary>Liegt die Falltür oben im Block, bündig mit dem Fußboden darüber?</summary>
@@ -102,7 +110,29 @@ public static class Gates
 
     public static ushort Hatch(ushort item, int facing, bool open, bool high) => (ushort)(item + (high ? 8 : 0) + (open ? 4 : 0) + (facing & 3));
 
-    public static ushort FenceGate(int facing, bool open) => (ushort)(BlockIds.FenceGate + (open ? 4 : 0) + (facing & 3));
+    public static ushort FenceGate(int facing, bool open, bool right = false, ushort item = BlockIds.FenceGate) => From(item, (right ? 8 : 0) + (open ? 4 : 0) + (facing & 3));
+
+    /// <summary>Hängt das Zauntor rechts, in Aufschwingrichtung gesehen?</summary>
+    public static bool HangsRight(ushort id) => IsFenceGate(id) && (State(id) & 8) != 0;
+
+    /// <summary>Seite, an der die Angel des Zauntors sitzt, und die Seite gegenüber, an der es schließt (Richtungen wie <see cref="Facing"/>).</summary>
+    public static int HingeSide(ushort id) => Facing(id) + (HangsRight(id) ? 1 : 3) & 3;
+
+    public static int LatchSide(ushort id) => HingeSide(id) + 2 & 3;
+
+    /// <summary>Gehören zwei Zauntore zusammen, wenn das zweite an der Schließseite des ersten steht? Gleiche Art, gleiche Richtung, die Angeln außen.</summary>
+    public static bool Pairs(ushort a, ushort b) => IsFenceGate(a) && IsFenceGate(b) && ItemOf(a) == ItemOf(b) && Facing(a) == Facing(b) && HangsRight(a) != HangsRight(b);
+
+    /// <summary>Der zweite Flügel eines Doppeltors, oder null.</summary>
+    public static BlockPos? PartnerOf(IBlockAccess world, BlockPos p, ushort id)
+    {
+        if (!IsFenceGate(id)) return null;
+        var (dx, dz) = Facings.Dir(LatchSide(id));
+        return Pairs(id, world.GetBlock(p.X + dx, p.Y, p.Z + dz)) ? p.Offset(dx, 0, dz) : null;
+    }
+
+    /// <summary>Ist der Nachbar in Richtung <paramref name="dir"/> (<see cref="PowerNet.Dirs"/>) der zweite Flügel dieses Zauntors?</summary>
+    public static bool PairsAt(ushort id, ushort neighbor, int dir) => dir is not (< 0 or 2 or 3) && Facings.Dir(LatchSide(id)) == (dir == 0 ? 1 : dir == 1 ? -1 : 0, dir == 4 ? 1 : dir == 5 ? -1 : 0) && Pairs(id, neighbor);
 
     /// <summary>Achse eines Hubtors: 0 = es geht von Westen nach Osten (X), 1 = von Norden nach Süden (Z).</summary>
     public static int Axis(ushort id) => State(id) & 1;
@@ -124,11 +154,11 @@ public static class Gates
 
     // ---------------- Wirkung auf andere ----------------
 
-    /// <summary>Hält der Block Tiere auf, auch im Sprung (<see cref="Entities.EntityBody.FenceHeight"/>)? Der Flechtzaun und das geschlossene Gatter.</summary>
-    public static bool HoldsAnimals(ushort id) => id == BlockIds.WattleFence || IsFenceGate(id) && !IsOpen(id);
+    /// <summary>Hält der Block Tiere auf, auch im Sprung (<see cref="Entities.EntityBody.FenceHeight"/>)? Jeder Zaun und jedes geschlossene Zauntor.</summary>
+    public static bool HoldsAnimals(ushort id) => Fences.Is(id) || IsFenceGate(id) && !IsOpen(id);
 
     /// <summary>
-    /// Schließt den Raum ab wie eine geschlossene Tür: Falltür und Rolltor. Durch Fallgatter und Gatter zieht es hindurch, und der Kasten
+    /// Schließt den Raum ab wie eine geschlossene Tür: Falltür und Rolltor. Durch Fallgatter und Zauntor zieht es hindurch, und der Kasten
     /// eines offenen Tors macht nichts zu.
     /// </summary>
     public static bool ClosesRoom(ushort id) => (IsHatch(id) || ItemOf(id) == BlockIds.RollGate) && !IsOpen(id);
@@ -136,10 +166,10 @@ public static class Gates
     /// <summary>Steht der Block einem Wesen im Weg, das einfach geradeaus geht? Unter dem Kasten eines offenen Tors kommt es durch.</summary>
     public static bool Blocks(ushort id) => BlockRegistry.IsSolid(id) && !(IsLift(id) && IsOpen(id)) || Bulk.InWay(id);
 
-    /// <summary>Kann ein Wesen auf den Block steigen wie auf eine Stufe? Auf Zaun, Gatter und Hubtor nicht.</summary>
-    public static bool IsStep(ushort id) => BlockRegistry.IsSolid(id) && id != BlockIds.WattleFence && !IsFenceGate(id) && !IsLift(id) || Bulk.InWay(id);
+    /// <summary>Kann ein Wesen auf den Block steigen wie auf eine Stufe? Auf Zaun, Zauntor und Hubtor nicht.</summary>
+    public static bool IsStep(ushort id) => BlockRegistry.IsSolid(id) && !Fences.Is(id) && !IsFenceGate(id) && !IsLift(id) || Bulk.InWay(id);
 
-    /// <summary>Verbindet sich der Flechtzaun in Richtung <paramref name="dir"/> (<see cref="PowerNet.Dirs"/>) mit diesem Gatter? Nur an seinen Pfosten.</summary>
+    /// <summary>Verbindet sich ein Zaun in Richtung <paramref name="dir"/> (<see cref="PowerNet.Dirs"/>) mit diesem Zauntor? Nur an seinen Pfosten.</summary>
     public static bool JoinsFence(ushort id, int dir) => IsFenceGate(id) && (dir < 0 || dir / 2 == ((Facing(id) & 1) == 0 ? 0 : 2));
 
     /// <summary>
@@ -159,6 +189,9 @@ public static class Gates
 
     private static readonly GateBox Whole = new(0, 0, 0, 16, 16, 16);
 
+    /// <summary>Körper eines geschlossenen Zauntors nach Norden: quer durch den Block, so dick wie seine Pfosten.</summary>
+    private static readonly GateBox Across = new(0, 0, 6, 16, 16, 10);
+
     /// <summary>Quader aus der Lage nach Norden in eine andere Richtung drehen.</summary>
     public static GateBox Turn(int facing, GateBox b) => (facing & 3) switch
     {
@@ -171,20 +204,37 @@ public static class Gates
     /// <summary>Quader eines Hubtors längs X auf seine Achse legen.</summary>
     private static GateBox Lay(int axis, GateBox b) => axis == 0 ? b : new(b.Z0, b.Y0, b.X0, b.Z1, b.Y1, b.X1);
 
-    private static readonly GateBox[][] Solids = Build(id => !IsHatch(id) && !IsFenceGate(id) ? LiftSolid(id) : IsOpen(id) ? [] : IsHatch(id) ? [PlateBox(id)] : [Whole]);
+    private static readonly GateBox[][] Solids = Build(id => !IsHatch(id) && !IsFenceGate(id) ? LiftSolid(id) : IsOpen(id) ? [] : IsHatch(id) ? [PlateBox(id)] : [Turn(Facing(id), Across)]);
 
-    private static readonly GateBox[][] Looks = Build(id => IsHatch(id) ? [PlateBox(id)] : IsFenceGate(id) ? FenceLook(id) : LiftLook(id));
+    private static readonly GateBox[][] Looks = Build(id => IsHatch(id) ? [PlateBox(id)] : IsFenceGate(id) ? FenceLook(id, pair: false) : LiftLook(id));
 
+    /// <summary>Ein Flügel eines Doppeltors, wie <see cref="Looks"/>: An der Schließseite steht kein Pfosten, dafür reicht der Flügel bis zum anderen.</summary>
+    private static readonly GateBox[][] PairLooks = Build(id => IsFenceGate(id) ? FenceLook(id, pair: true) : []);
+
+    /// <summary>Die Falltüren und Tore ab <see cref="BlockIds.GatesFrom"/>, dahinter die übrigen Zauntore ab <see cref="BlockIds.FenceGateRight"/>.</summary>
     private static GateBox[][] Build(Func<ushort, GateBox[]> of) =>
-        [.. Enumerable.Range(BlockIds.GatesFrom, BlockIds.GatesEnd - BlockIds.GatesFrom).Select(i => of((ushort)i))];
+        [.. Enumerable.Range(BlockIds.GatesFrom, BlockIds.GatesEnd - BlockIds.GatesFrom).Concat(Enumerable.Range(BlockIds.FenceGateRight, BlockIds.FenceGatesEnd - BlockIds.FenceGateRight)).Select(i => of((ushort)i))];
+
+    private static int Index(ushort id) => id >= BlockIds.FenceGateRight ? BlockIds.GatesEnd - BlockIds.GatesFrom + id - BlockIds.FenceGateRight : id - BlockIds.GatesFrom;
 
     /// <summary>Die Platte einer Falltür: waagerecht unten oder oben, offen senkrecht an der Angelseite.</summary>
     private static GateBox PlateBox(ushort id) => Turn(Facing(id),
         IsOpen(id) ? new(0, 0, 0, 16, 16, Plate) : IsHigh(id) ? new(0, 16 - Plate, 0, 16, 16, 16) : new(0, 0, 0, 16, Plate, 16));
 
-    private static GateBox[] FenceLook(ushort id) => IsOpen(id)
-        ? [Turn(Facing(id), new(0, 0, 0, 4, 16, 10)), Turn(Facing(id), new(13, 0, 6, 16, 16, 10))]
-        : [Turn(Facing(id), new(0, 0, 6, 16, 16, 10))];
+    /// <summary>
+    /// Pfosten und Flügel eines Zauntors für den Blick, gebaut nach Norden mit der Angel links. Offen steht der Flügel am Pfosten entlang nach vorn. Der des
+    /// groben Zauns hat Stangen, zwischen denen man hindurchsieht (<see cref="Fences.RailsOfRough"/>).
+    /// </summary>
+    private static GateBox[] FenceLook(ushort id, bool pair)
+    {
+        bool open = IsOpen(id), right = HangsRight(id);
+        byte end = (byte)(pair ? 16 : 14);
+        var boxes = new List<GateBox> { new(0, 0, 6, 3, 16, 10) };
+        if (!pair) boxes.Add(new(13, 0, 6, 16, 16, 10));
+        foreach (var (y0, y1) in Fences.KindOf(id) == FenceKind.Rough ? Fences.RailsOfRough : [((byte)1, (byte)15)])
+            boxes.Add(open ? new(1, y0, 0, 4, y1, 6) : new(3, y0, 7, end, y1, 9));
+        return [.. boxes.Select(b => Turn(Facing(id), right ? b with { X0 = (byte)(16 - b.X1), X1 = (byte)(16 - b.X0) } : b))];
+    }
 
     private static GateBox[] LiftSolid(ushort id)
     {
@@ -199,7 +249,7 @@ public static class Gates
     }
 
     /// <summary>Woran der Block einen Körper aufhält (offen: nichts, in der obersten Reihe eines Hubtors der Kasten).</summary>
-    public static IReadOnlyList<GateBox> SolidBoxes(ushort id) => Solids[id - BlockIds.GatesFrom];
+    public static IReadOnlyList<GateBox> SolidBoxes(ushort id) => Solids[Index(id)];
 
     /// <summary>
     /// Was man anvisieren kann. Durch ein offenes Hubtor sieht man hindurch; nur an den Rändern trifft man die Schienen, damit es sich auch
@@ -207,7 +257,8 @@ public static class Gates
     /// </summary>
     public static IReadOnlyList<GateBox> HitBoxes(IBlockAccess world, BlockPos p, ushort id)
     {
-        var boxes = Looks[id - BlockIds.GatesFrom];
+        if (PartnerOf(world, p, id) is not null) return PairLooks[Index(id)];
+        var boxes = Looks[Index(id)];
         if (!IsLift(id) || !IsOpen(id)) return boxes;
         int axis = Axis(id);
         var (dx, dz) = axis == 0 ? (1, 0) : (0, 1);
@@ -236,11 +287,11 @@ public static class Gates
 
     /// <summary>
     /// Wäre dieser Block, geschlossen, einem Körper im Weg (Mitte der Füße, halbe Breite, Höhe)? <paramref name="slack"/> lässt am Rand etwas
-    /// Luft: Wer sich nur an das Tor lehnt, steht nicht darin.
+    /// Luft: Wer sich nur an das Tor lehnt, steht nicht darin. <paramref name="animal"/>: Ein Tier hält ein Zauntor mit dem ganzen Block auf (<see cref="HoldsAnimals"/>).
     /// </summary>
-    public static bool WouldTouch(ushort id, BlockPos p, Vec3d feet, double half, double height, double slack = 0.02)
+    public static bool WouldTouch(ushort id, BlockPos p, Vec3d feet, double half, double height, double slack = 0.02, bool animal = false)
     {
-        foreach (var b in SolidBoxes(With(id, false)))
+        foreach (var b in animal && IsFenceGate(id) ? [Whole] : SolidBoxes(With(id, false)))
             if (Touches(b, p.X, p.Y, p.Z, feet.X - half + slack, feet.Y + slack, feet.Z - half + slack, feet.X + half - slack, feet.Y + height - slack, feet.Z + half - slack)) return true;
         return false;
     }
@@ -322,7 +373,7 @@ public static class Gates
     /// (<see cref="PowerNet.Dirs"/>, sonst außerhalb von 0–5).
     /// </summary>
     public static ushort Place(IBlockAccess world, BlockPos pos, ushort item, int look, int face) =>
-        IsHatch(item) ? PlaceHatch(ItemOf(item), look, face) : IsFenceGate(item) ? PlaceFenceGate(world, pos, look) : PlaceLift(world, pos, ItemOf(item), look, face);
+        IsHatch(item) ? PlaceHatch(ItemOf(item), look, face) : IsFenceGate(item) ? PlaceFenceGate(world, pos, ItemOf(item), look) : PlaceLift(world, pos, ItemOf(item), look, face);
 
     /// <summary>Falltür: Angel an der angeklickten Wand und dann oben, bündig mit dem Fußboden darüber. Auf einer Oberseite liegt sie unten, unter einer Decke oben.</summary>
     private static ushort PlaceHatch(ushort item, int look, int face) => face switch
@@ -335,13 +386,48 @@ public static class Gates
         _ => Hatch(item, look, false, false),
     };
 
-    /// <summary>Gatter: quer zum Blick und vom Spieler weg auf; steht es zwischen Zäunen, richtet es sich nach ihnen.</summary>
-    private static ushort PlaceFenceGate(IBlockAccess world, BlockPos pos, int look)
+    /// <summary>
+    /// Zauntor wie in Vintage Story: quer zum Blick und vom Spieler weg auf; steht es zwischen Zäunen, richtet es sich nach ihnen. Neben einem gleichen Tor
+    /// ohne zweiten Flügel wird es dessen zweiter Flügel (gleiche Richtung, gleich weit offen, die Angel außen; siehe <see cref="Rehung"/>). Sonst
+    /// hängt es an der Seite, an der ein Zaun steht, dann an der mit einem vollen Block, sonst links.
+    /// </summary>
+    private static ushort PlaceFenceGate(IBlockAccess world, BlockPos pos, ushort item, int look)
     {
-        bool Fence(int dx, int dz) => world.GetBlock(pos.X + dx, pos.Y, pos.Z + dz) is var n && (n == BlockIds.WattleFence || JoinsFence(n, dx != 0 ? 0 : 4));
-        bool alongX = Fence(1, 0) || Fence(-1, 0), alongZ = Fence(0, 1) || Fence(0, -1);
+        ushort Near(int side)
+        {
+            var (dx, dz) = Facings.Dir(side);
+            return world.GetBlock(pos.X + dx, pos.Y, pos.Z + dz);
+        }
+        bool Fence(int side) => Near(side) is var n && (Fences.Is(n) || JoinsFence(n, (side & 1) == 0 ? 4 : 0));
+        int Hold(int side) => Fence(side) ? 2 : BlockRegistry.IsOpaque(Near(side)) || Doors.IsDoor(Near(side)) ? 1 : 0;
+
+        bool alongX = Fence(1) || Fence(3), alongZ = Fence(0) || Fence(2);
         if (alongX != alongZ && alongX != ((look & 1) == 0)) look++;
-        return FenceGate(look, false);
+        look &= 3;
+        for (int k = 0; k < 4; k++)
+        {
+            int side = look + 1 + k * 2 + (k > 1 ? 1 : 0) & 3; // rechts, links, dann davor und dahinter
+            ushort n = Near(side);
+            if (!IsFenceGate(n) || ItemOf(n) != item || (Facing(n) + side & 1) == 0) continue;
+            var (dx, dz) = Facings.Dir(side);
+            if (PartnerOf(world, pos.Offset(dx, 0, dz), n) is not null) continue;
+            return FenceGate(Facing(n), IsOpen(n), right: side == (Facing(n) + 3 & 3), item);
+        }
+        return FenceGate(look, false, right: Hold(look + 1 & 3) > Hold(look + 3 & 3), item);
+    }
+
+    /// <summary>
+    /// Was aus dem Nachbarn wird, wenn dieses Zauntor an <paramref name="pos"/> neben ihn kommt: Hing das vorhandene Tor auf der Seite, auf der jetzt der zweite
+    /// Flügel steht, kommt seine Angel nach außen. Null: Er bleibt, wie er ist.
+    /// </summary>
+    public static (BlockPos At, ushort Id)? Rehung(IBlockAccess world, BlockPos pos, ushort id)
+    {
+        if (!IsFenceGate(id)) return null;
+        var (dx, dz) = Facings.Dir(LatchSide(id));
+        var at = pos.Offset(dx, 0, dz);
+        ushort n = world.GetBlock(at.X, at.Y, at.Z);
+        if (!IsFenceGate(n) || ItemOf(n) != ItemOf(id) || Facing(n) != Facing(id) || HangsRight(n) != HangsRight(id) || PartnerOf(world, at, n) is not null) return null;
+        return (at, FenceGate(Facing(n), IsOpen(n), !HangsRight(n), ItemOf(n)));
     }
 
     /// <summary>Hubtor: Neben oder über einem Block derselben Art gehört es dazu (Achse, offen oder zu), sonst steht es quer zum Blick.</summary>

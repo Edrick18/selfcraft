@@ -25,9 +25,10 @@ public static class CartridgeTests
             Assert.True(rounds.Count == 2 && rounds.All(r => r.Case == item) && Calibers.CaseOf(caliber) == item && Calibers.OfCase(item) == caliber, $"{name}: zwei Patronen aus dieser Hülse");
             Ammo plain = rounds[0], other = rounds[1];
             if (caliber == Caliber.Shell) Assert.True(plain.Pellets > 5 && other.Pellets == 1 && plain.Damage * plain.Pellets > other.Damage && other.Speed > plain.Speed, "Schrot streut, die Kugel fliegt weiter");
-            else Assert.True(other.Hard && !plain.Hard && other.Damage < plain.Damage && other.Pierce > plain.Pierce, $"{other.Name}: weniger Schaden, mehr durch die Rüstung");
+            else Assert.True(other.Hard && !plain.Hard && other.Damage < plain.Damage && other.Level > plain.Level, $"{other.Name}: weniger Schaden, mehr durch die Rüstung");
             // gegen dicke Rüstung lohnt die harte, gegen nackte Haut die gewöhnliche
-            if (caliber != Caliber.Shell) Assert.True(Combat.ThroughArmor(other.Damage, 0.7f, other.Pierce) > Combat.ThroughArmor(plain.Damage, 0.7f, plain.Pierce), $"{other.Name}: gegen Rüstung besser");
+            var hulk = Creatures.Get(EntityKind.Hulk);
+            if (caliber != Caliber.Shell) Assert.True(Combat.Through(other.Damage, other.Level, hulk, DamageType.Pierce) > Combat.Through(plain.Damage, plain.Level, hulk, DamageType.Pierce), $"{other.Name}: gegen Rüstung besser");
             Assert.True(GunItems.All.Any(g => g.Case == item) && GunItems.All.Where(g => g.Ammo.Any(rounds.Contains)).All(g => g.Case == item), $"{name}: eine Waffe wirft sie aus");
         }
     }

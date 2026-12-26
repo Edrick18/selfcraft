@@ -109,7 +109,7 @@ Alle Aufnahmen stehen unter CC0 1.0 oder sind gemeinfrei. Geschnitten, weich ein
 | PageTurn | 5 | 173935 |
 | PanHiss | 4 | 386198, 386199, 386379, 386385, 423809, 423811 |
 | PanSwirl | 4 | sloshing_canister_of_water, pouring_particles_like_grain |
-| Pickup | 6 | 97167, 396429, 406274, 406277, 406278, grinding_and_tapping_ro |
+| Pickup | 6 | 168861, 396429, 406274, 406275, 406278 |
 | PlaceClay | 5 | 51161, 369981, 390340, 390342, 391496 |
 | PlaceCloth | 6 | 234855 |
 | PlaceDirt | 6 | 278928, 319224, 353799, 422854 |
@@ -242,6 +242,7 @@ Datensatz: https://zenodo.org/records/4060432 (Fonseca u. a., Universitat Pompeu
 | 164649 | Lock rattle 1.wav | Adam_N | CC0 1.0 | 2026-12-25 |
 | 164747 | stonecrushing | rucisko | CC0 1.0 | 2026-12-25 |
 | 164937 | Schüsse und fallende Hülsen | ShawnyBoy | CC0 1.0 | 2026-12-25 |
+| 168861 | Bubble bursting, popping | ianslattery | CC0 1.0 | 2026-12-25 |
 | 172627 | RippingCloth7.wav | FrogPrince79 | CC0 1.0 | 2026-12-25 |
 | 173935 | News Paper, open, fold, crinkle.mp3 | JohnsonBrandEditing | CC0 1.0 | 2026-12-25 |
 | 174747 | glass breaking.aif | sgarrison2127 | CC0 1.0 | 2026-12-25 |

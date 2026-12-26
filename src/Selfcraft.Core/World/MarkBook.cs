@@ -21,10 +21,13 @@ public sealed class MarkBook
 
     /// <summary>
     /// Ein Marker, der an dieser Stelle schon dasselbe sagt; dann setzt die Taste N keinen zweiten. Zwei Erze nebeneinander sind an der Farbe zu
-    /// unterscheiden, umbenennen darf man den alten.
+    /// unterscheiden, umbenennen darf man den alten. Pilze sind alle braun, solange man nicht weiß, was sie tun: Bei ihnen zählt der Name der Art.
     /// </summary>
     public MapMark? SameAt(BlockPos at, MarkLook look) => _marks.FirstOrDefault(m => m.Icon != MarkIcon.Death
-        && (m.X == at.X && m.Y == at.Y && m.Z == at.Z || m.Icon == look.Icon && (m.Rgb == look.Rgb || m.Name == look.Name) && (new Vec3d(m.X, m.Y, m.Z) - new Vec3d(at.X, at.Y, at.Z)).Length <= MarkRules.SamePlace));
+        && (m.X == at.X && m.Y == at.Y && m.Z == at.Z || m.Icon == look.Icon && (m.Name == look.Name || m.Rgb == look.Rgb && !IsOtherShroom(m, look)) && (new Vec3d(m.X, m.Y, m.Z) - new Vec3d(at.X, at.Y, at.Z)).Length <= MarkRules.SamePlace));
+
+    /// <summary>Trägt der alte Marker den Namen einer anderen Pilzart dieser Welt? Umbenannt hat ihn dann niemand, dort steht wirklich eine andere.</summary>
+    private static bool IsOtherShroom(MapMark m, MarkLook look) => look.Icon == MarkIcon.Mushroom && m.Name != look.Name && Mushrooms.All.Any(k => k.Name == m.Name);
 
     /// <summary>Neuer Marker, oder null, wenn es schon zu viele sind oder der Ort nicht in der Welt liegt.</summary>
     public MapMark? Add(BlockPos at, string name, int rgb, MarkIcon icon, bool pinned)

@@ -20,7 +20,7 @@ public static class GunShootTests
     {
         f.A.SelectSlot(0);
         f.Server.SetSlotForTest("Anna", 0, gun);
-        Assert.Eventually(() => f.A.Inventory[0] == gun && f.A.Inventory.Selected == 0, f.Pump, "in der Hand");
+        Assert.Eventually(() => Assert.Placed(f.A.Inventory[0], gun) && f.A.Inventory.Selected == 0, f.Pump, "in der Hand");
     }
 
     private static bool Heard(this HuntTests.Field f, string text) => f.Events.Any(e => e is ClientEvent.Chat c && c.Text.Contains(text));
@@ -163,7 +163,7 @@ public static class GunShootTests
             }, "Schuss");
             Assert.Eventually(() => f.Server.CreatureStateForTest(bear) is not { } now || now.Health < before, f.Pump, "getroffen");
             var shot = GunStats.Of(GunBuild.Standard(gun))!.Shot(Calibers.Of(ammo)!);
-            float want = shot.Total * (1 - Creatures.Get(EntityKind.Bear).ArmorAgainst(DamageType.Pierce) * (1 - shot.Pierce));
+            float want = shot.Pellets * Combat.Through(shot.Damage, shot.Level, Creatures.Get(EntityKind.Bear), DamageType.Pierce);
             if (f.Server.CreatureStateForTest(bear) is { } after)
                 Assert.True(System.Math.Abs(before - after.Health - want) < 0.05, $"{GunItems.Of(gun)!.Name}: {want} Schaden erwartet, {before - after.Health} gemessen");
             else Assert.True(want >= before, "tot nur, wenn der Schaden reicht");

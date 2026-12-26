@@ -137,7 +137,7 @@ public static class GunBuildTests
         GunStats heavy = With(Stock(TreeKind.Ebony)), light = With(Stock(TreeKind.Kapok));
         Assert.True(heavy.Kick < plain.Kick && heavy.Raise > plain.Raise && light.Kick > plain.Kick && light.Raise < plain.Raise, "schweres Holz schluckt Rückstoß, leichtes ist schneller");
         var stab = With(Item(ItemIds.Bayonet));
-        Assert.True(stab.Stab == 6 && stab.Reach == 1 && plain.Stab == 0 && stab.LoadSeconds > plain.LoadSeconds, "Bajonett");
+        Assert.True(stab.Stab == 3 && stab.Reach == 1 && plain.Stab == 0 && stab.LoadSeconds > plain.LoadSeconds, "Bajonett");
 
         // Schrot aus dem Trichter: mehr Körner, weiter gestreut; die Papierpatrone fliegt als Kugel und lädt schneller
         var shot = Calibers.Of(ItemIds.LeadShot)!;
@@ -273,7 +273,7 @@ public static class GunBuildTests
         public void Set(int slot, ItemStack stack)
         {
             _server.SetSlotForTest(Name, slot, stack);
-            Until(() => Client.Inventory[slot] == stack, "im Feld");
+            Until(() => Assert.Placed(Client.Inventory[slot], stack), "im Feld");
         }
 
         public bool Heard(string text) => Events.Any(e => e is ClientEvent.Chat c && c.Text.Contains(text));

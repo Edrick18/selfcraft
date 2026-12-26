@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Painting;
 
 namespace Selfcraft.Game.Ui;
@@ -152,7 +153,8 @@ public partial class HeatBar : Control
 
         // Beschriftungen nebeneinander, ohne sich zu überdecken und ohne aus dem Band zu ragen
         var font = GetThemeDefaultFont();
-        var widths = _marks.Select(m => font.GetStringSize(m.Text, HorizontalAlignment.Left, -1, FontSize).X).ToArray();
+        string[] texts = [.. _marks.Select(m => Lang.Say(m.Text))];
+        var widths = texts.Select(t => font.GetStringSize(t, HorizontalAlignment.Left, -1, FontSize).X).ToArray();
         var at = _marks.Select((m, i) => Math.Clamp(Pos(m.At) - widths[i] / 2, 0, w - widths[i])).ToArray();
         for (int i = 1; i < at.Length; i++) at[i] = Math.Max(at[i], at[i - 1] + widths[i - 1] + 10);
         for (int i = at.Length - 1; i >= 0; i--)
@@ -167,7 +169,7 @@ public partial class HeatBar : Control
             else
                 for (float y = bar.Position.Y; y < bar.End.Y; y += 6)
                     DrawRect(new Rect2(x - 1, y, 2, 4), new Color(UiTheme.Light, 0.75f));
-            DrawString(font, new Vector2(at[i], BarTop - 6), m.Text, HorizontalAlignment.Left, -1, FontSize, color);
+            DrawString(font, new Vector2(at[i], BarTop - 6), texts[i], HorizontalAlignment.Left, -1, FontSize, color);
         }
     }
 }
@@ -205,9 +207,10 @@ public partial class FillBar : Control
         if (_mark >= 0) UiTheme.DrawNeed(this, MathF.Round(bar.Position.X + Math.Clamp(_mark, 0, 1) * bar.Size.X), -2, Size.Y + 2, false);
         if (_text.Length == 0) return;
         var font = GetThemeDefaultFont();
+        string text = Lang.Say(_text);
         int size = Math.Clamp((int)Size.Y - 6, 9, 14);
         var origin = new Vector2(0, MathF.Round(bar.GetCenter().Y + size * 0.36f));
-        DrawStringOutline(font, origin, _text, HorizontalAlignment.Center, Size.X, size, 4, UiTheme.Burnt);
-        DrawString(font, origin, _text, HorizontalAlignment.Center, Size.X, size, UiTheme.Light);
+        DrawStringOutline(font, origin, text, HorizontalAlignment.Center, Size.X, size, 4, UiTheme.Burnt);
+        DrawString(font, origin, text, HorizontalAlignment.Center, Size.X, size, UiTheme.Light);
     }
 }

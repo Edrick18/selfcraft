@@ -58,6 +58,12 @@ public sealed record FishDef(FishKind Kind, string Name, FishWater Water, double
     public ushort Item => Fishes.ItemOf(Kind);
 
     /// <summary>
+    /// Ein Fisch hat weder Fell noch Panzer, jeder Treffer wirkt an ihm so viel stärker. Damit braucht er so viele Stiche wie früher, als die
+    /// Waffen noch höhere Zahlen hatten: Das Fischen mit dem Speer bleibt, wie es war.
+    /// </summary>
+    public const float Soft = 2;
+
+    /// <summary>
     /// Lebenspunkte gegen Speer, Pfeil und Klinge, gestuft wie in Vintage Story: kleine 2, mittlere wie der Karpfen 4, Hecht und Aal 6, Wels und
     /// Thunfisch 12.
     /// </summary>

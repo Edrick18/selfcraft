@@ -7,6 +7,7 @@ public static partial class GameSettings
 {
     private const string Path = "user://settings.cfg";
     private static ConfigFile? _file;
+    private static bool _new; // es gab noch keine Datei: der allererste Start
 
     /// <summary>Im Probelauf: Änderungen gelten nur im Speicher.</summary>
     public static bool ReadOnly { get; set; }
@@ -23,7 +24,7 @@ public static partial class GameSettings
             if (_file is null)
             {
                 _file = new ConfigFile();
-                _file.Load(Path);
+                _new = _file.Load(Path) == Error.FileNotFound;
             }
             return _file;
         }
@@ -31,8 +32,17 @@ public static partial class GameSettings
 
     public static string PlayerName
     {
-        get => (string)File.GetValue("player", "name", "Spieler");
+        get => (string)File.GetValue("player", "name", Selfcraft.Core.Language.Lang.Current == Selfcraft.Core.Language.GameLanguage.English ? "Player" : "Spieler");
         set { File.SetValue("player", "name", value); Save(); }
+    }
+
+    /// <summary>Hat der Spieler schon einmal unter einem Namen gespielt? Dann bleibt der, auch in der anderen Sprache.</summary>
+    public static bool IsNamed => File.HasSectionKey("player", "name");
+
+    /// <summary>Im Probelauf: wie beim allerersten Start, da ist noch kein Name gespeichert.</summary>
+    public static void ForgetName()
+    {
+        if (ReadOnly && IsNamed) File.EraseSectionKey("player", "name");
     }
 
     /// <summary>Aussehen der eigenen Figur (im Hauptmenü eingestellt).</summary>

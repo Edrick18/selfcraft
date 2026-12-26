@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.World;
 using Selfcraft.Game.World;
@@ -19,6 +20,9 @@ public partial class InventoryScreen
 {
     private const string MainWindow = "inventory";
     private const float SideGap = WindowSpots.Gap;
+
+    /// <summary>So hoch stehen Schnellleiste, Leben und Sättigung (<see cref="Hud"/>) am unteren Bildrand.</summary>
+    private const float VitalsRoom = 92;
 
     private sealed class SideView
     {
@@ -155,7 +159,7 @@ public partial class InventoryScreen
     /// <summary>Die Zeile über den Feldern, an den Punkten umgebrochen, wenn sie bei so vielen Spalten nicht in eine passt.</summary>
     private static string InfoLines(SideView v, string info, int columns)
     {
-        float wide = v.Info.GetThemeFont("font").GetStringSize(info, HorizontalAlignment.Left, -1, v.Info.GetThemeFontSize("font_size")).X;
+        float wide = v.Info.GetThemeFont("font").GetStringSize(Lang.Say(info), HorizontalAlignment.Left, -1, v.Info.GetThemeFontSize("font_size")).X;
         return wide <= columns * (SlotSize + 4) - 4 ? info : info.Replace(" · ", "\n");
     }
 
@@ -168,7 +172,7 @@ public partial class InventoryScreen
     /// <summary>Wie groß das Fenster mit so breitem und mit schmalerem Raster ist, bis hinunter zu vier Spalten.</summary>
     private static void Measure(SideView v)
     {
-        int slots = v.Slots.Count, most = slots <= 4 ? Math.Max(1, slots) : slots <= 16 ? 4 : slots <= 24 ? 6 : 8;
+        int most = WindowSpots.SideColumns(v.Slots.Count);
         v.Sizes = [.. Enumerable.Range(0, Math.Max(1, most - 3)).Select(less =>
         {
             SetColumns(v, most - less);
@@ -249,9 +253,12 @@ public partial class InventoryScreen
             shift = new Vector2(Math.Min(at.X, right), at.Y) - home;
         }
         else if (Array.Exists(_sides, v => v.Window.Visible)) shift = _mainSpot - home;
+        // Ein hohes Fenster rückt nach oben, soweit Platz ist, damit Leben und Sättigung darunter frei bleiben
+        else shift.Y = -Math.Clamp(home.Y + rect.Size.Y + SideGap - (_root.Size.Y - VitalsRoom), 0, Math.Max(0, home.Y - SideGap));
         if (right < SideGap) shift.X = 0;
         if (free.Y < 0) shift.Y = 0;
-        _center.Position = shift;
+        // Nicht über Position: Ist der Rahmen größer als sein Platz (kleines Bild), schriebe die seine Übergröße in die Abstände, und er säße auch im großen Bild zu tief
+        (_center.OffsetLeft, _center.OffsetTop, _center.OffsetRight, _center.OffsetBottom) = (shift.X, shift.Y, shift.X - ListRoom - 8, shift.Y);
     }
 
     /// <summary>So viel Platz bleibt im ganzen Bild neben dem großen Fenster. Die Liste zählt nicht mit, damit es beim Aus- und Einblenden nicht springt.</summary>

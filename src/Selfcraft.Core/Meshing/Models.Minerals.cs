@@ -93,7 +93,7 @@ public static partial class Models
     /// Nach welchem Ding richtet sich die Größe im Fach und auf der Ablage? Beides rückt jeden Körper so nah heran, wie Platz ist; ein armer Klumpen
     /// sähe dort so groß aus wie ein ergiebiger. Darum gilt für alle Güten der Maßstab der größten. Sonst das Ding selbst.
     /// </summary>
-    internal static ushort SizedLike(ushort id) =>
+    internal static ushort SizedLike(ushort id) => GrowBags.Is(id) ? ItemIds.GrowBag : // Zuchtsäcke: alle gleich groß, auch mit Pilzen daran
         GunParts.Of(id) is { Slot: PartSlot.Barrel } ? LongestLike(id) : !OreLumps.Is(id) ? id : OreLumps.InGrade(OreLumps.HasGrades(OreLumps.SortOf(id)) ? id : ItemIds.OreLump0, OreGrade.Bountiful);
 
     /// <summary>

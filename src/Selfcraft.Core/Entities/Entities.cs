@@ -84,7 +84,7 @@ public sealed record CreatureDrop(ushort Item, double Avg, double Var = 0)
 
 /// <summary>
 /// Werte einer Tierart oder eines Monsters. <paramref name="Armor"/>: dieser Anteil des Schadens wird abgehalten (0 bis 1), soweit
-/// ihn die Durchdringung der Waffe nicht übergeht (<see cref="Combat.ThroughArmor"/>). Jungtiere haben die Rüstung ihrer Art.
+/// die Schadensstufe der Waffe sie nicht schwächt (<see cref="Combat.Through(double, int, Guard)"/>). Jungtiere haben die Rüstung ihrer Art.
 /// <paramref name="Attack"/>: womit das Tier zuschlägt (Geweih und Hauer stechen, Pranken hauen, Hörner und Fäuste stoßen).
 /// <paramref name="ResistSlash"/>, <paramref name="ResistPierce"/>, <paramref name="ResistBlunt"/>: Faktoren auf <paramref name="Armor"/>
 /// gegen Hieb, Stich und Wucht; ihr Mittel ist 1, damit <paramref name="Armor"/> der Durchschnitt über die drei Arten bleibt (alle Zahlen
@@ -116,8 +116,31 @@ public sealed record CreatureDef(
         _ => ResistBlunt,
     };
 
-    /// <summary>Die Rüstung gegen diese Schadensart (höchstens 0,9), mit der <see cref="Combat.ThroughArmor"/> rechnet.</summary>
+    /// <summary>Die Rüstung gegen diese Schadensart (höchstens 0,9), solange keine Schadensstufe sie schwächt.</summary>
     public float ArmorAgainst(DamageType type) => System.Math.Min(Armor * Resist(type), 0.9f);
+
+    /// <summary>Was Fell oder Panzer von einem Treffer dieser Art aufhalten, für <see cref="Combat.Through(double, int, Guard)"/>.</summary>
+    public Guard GuardAgainst(DamageType type) => new(ArmorAgainst(type), 0, GuardLevel);
+
+    /// <summary>Schutzstufe von Fell und Panzer: Fell und Haut 1, dünne Haut 0, Stein 2, Fels 3.</summary>
+    public int GuardLevel { get; init; } = 1;
+
+    /// <summary>Schadensstufe seines Angriffs gegen die Rüstung des Spielers.</summary>
+    public int Level { get; init; } = 2;
+
+    /// <summary>
+    /// So lange (Sekunden) holt es sichtbar aus, bis der Schlag trifft. Wer hinsieht, kann ausweichen.
+    /// </summary>
+    public double StrikeLead { get; init; } = 0.4;
+
+    /// <summary>
+    /// Läuft es beim Ausholen weiter auf sein Ziel zu? Sonst steht es dabei und dreht sich nicht mehr. Wie in Vintage Story: Dort liegt der Angriff von
+    /// Wolf, Bär, Schaf, Ziege, Reh und Shiver neben der Verfolgung (slot 1), der von Wildschwein und Drifter unterbricht sie.
+    /// </summary>
+    public bool StrikesRunning { get; init; }
+
+    /// <summary>Sekunden von einem Angriff zum nächsten, vom Ausholen an gezählt.</summary>
+    public double StrikePause { get; init; } = 1.2;
 
     /// <summary>So schnell (Blöcke je Sekunde) stößt ein Treffer es zurück; schwere Wesen kaum.</summary>
     public double Knock { get; init; } = 5;
@@ -137,58 +160,62 @@ public static class Creatures
         // Der Hase gibt hier ein ganzes statt jedes zweite Mal eines, damit Fellsachen mit Hasen nicht teurer sind als vorher.
         // Hase und Huhn greifen nicht an (Schaden 0) und tragen keine Rüstung: Angriffsart und Faktoren bleiben auf den Standardwerten
         new(EntityKind.Hare, "Hase", CreatureCategory.Passive, 0.2, 0.45, 3, 1.6, 6.5, 0, 0, [new(ItemIds.RawMeat, 2), new(ItemIds.Hide, 1)]),
-        new(EntityKind.Chicken, "Huhn", CreatureCategory.Passive, 0.2, 0.6, 3, 1.3, 4.0, 0, 0, [new(ItemIds.RawPoultry, 1.75, 0.25), new(ItemIds.Feather, 12, 4)]),
-        // Vintage-Treue 8, Teil 2: der Hirsch wehrt sich (deer-adult.json: Schaden 8 beim Weißwedelhirsch, hier halbiert wie beim Schwein)
+        new(EntityKind.Chicken, "Huhn", CreatureCategory.Passive, 0.2, 0.6, 2.5f, 1.3, 4.0, 0, 0, [new(ItemIds.RawPoultry, 1.75, 0.25), new(ItemIds.Feather, 12, 4)]),
+        // Leben, Schaden, Ausholen und Pause der Tiere stammen aus Vintage Story. Dort haben sie keine Rüstung, hier schon: Ihr Leben ist das von dort mal
+        // dem Anteil, den ihr Fell durchlässt, damit sie gleich viele Treffer aushalten.
+        // Vintage-Treue 8, Teil 2: der Hirsch wehrt sich (Pampashirsch: Leben 10, Schaden 4)
         // Reh: das Geweih sticht; das dünne Fell hält Hiebe leidlich, Stiche dringen leicht ein, Stöße verteilen sich auf den Muskel
         new(EntityKind.Deer, "Reh", CreatureCategory.Passive, 0.35, 1.3, 10, 1.8, 7.5, 4f, 1.3, [new(ItemIds.RawMeat, 5, 2), new(ItemIds.Hide, 3.4, 2)], Armor: 0.05f,
-            Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.7f, ResistBlunt: 1.1f),
+            Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.7f, ResistBlunt: 1.1f) { StrikesRunning = true, StrikeLead = 0.5, StrikePause = 3.2 },
         // Wolf: der Biss sticht; das zähe Fell fängt Hiebe, eine Spitze findet zwischen den Haaren Lücken, Stöße gehen ungedämpft durch
-        new(EntityKind.Wolf, "Wolf", CreatureCategory.Predator, 0.3, 0.85, 12, 2.0, 6.2, 2.5f, 1.3, [new(ItemIds.RawMeat, 7, 1), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 1.25)], Armor: 0.1f,
-            Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.8f, ResistBlunt: 1.0f),
+        new(EntityKind.Wolf, "Wolf", CreatureCategory.Predator, 0.3, 0.85, 13, 2.0, 6.2, 8f, 1.3, [new(ItemIds.RawMeat, 7, 1), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 1.25)], Armor: 0.1f,
+            Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.8f, ResistBlunt: 1.0f) { StrikesRunning = true, StrikeLead = 0.5, StrikePause = 2.3 },
         // Bär: die Pranken hauen; dichtes Fell mit Speck hält Hiebe gut, Stiche mittel, und Wucht gibt der weiche Speck an die Knochen weiter.
-        // Nicht stärker gestuft, damit der Jagdpfeil (haut) am Bären gegenüber dem Dornpfeil (sticht) noch einen kleinen Vorsprung behält
-        new(EntityKind.Bear, "Bär", CreatureCategory.Predator, 0.6, 1.4, 30, 1.8, 5.4, 5f, 1.9, [new(ItemIds.RawMeat, 16, 2), new(ItemIds.Hide, 5), new(ItemIds.Tallow, 3, 1)], Armor: 0.4f,
-            Attack: DamageType.Slash, ResistSlash: 1.2f, ResistPierce: 1.0f, ResistBlunt: 0.8f) { Knock = 1.5 },
-        // Vintage-Treue 7, Teil 3 (pig-adult.json, sheep-adult.json): Leben 15 bzw. 19 (Mutterschaf 17), Ausbeute Fleisch 9 ± 1,5,
-        // mittleres Fell 1,5, Fett 2 bzw. Fleisch 13 ± 3, großes Fell 1,2 ± 0,2, Fett 1 ± 0,3; Schaden beim Wehren vorläufig
+        // Am Bären ist deshalb der Dornpfeil (sticht) etwas besser als der Jagdpfeil (haut), der sonst härter trifft
+        new(EntityKind.Bear, "Bär", CreatureCategory.Predator, 0.6, 1.4, 38, 1.8, 5.4, 12f, 1.9, [new(ItemIds.RawMeat, 16, 2), new(ItemIds.Hide, 5), new(ItemIds.Tallow, 3, 1)], Armor: 0.4f,
+            Attack: DamageType.Slash, ResistSlash: 1.2f, ResistPierce: 1.0f, ResistBlunt: 0.8f) { Knock = 0.6, StrikesRunning = true, StrikeLead = 0.5, StrikePause = 2.3 },
+        // Vintage-Treue 7, Teil 3 (pig-adult.json, sheep-adult.json): Leben 15 bzw. 19 (hier 11 und 16, das Fell hält den Rest), Schaden 5 und 7,5,
+        // Ausbeute Fleisch 9 ± 1,5, mittleres Fell 1,5, Fett 2 bzw. Fleisch 13 ± 3, großes Fell 1,2 ± 0,2, Fett 1 ± 0,3
         // Wildschwein: die Hauer stechen; die dicke Schwarte hält Hiebe gut ab, unter einer Spitze gibt sie aber nach, Stöße nimmt sie so hin
-        new(EntityKind.Pig, "Wildschwein", CreatureCategory.Passive, 0.45, 0.8, 15, 1.5, 6.0, 3f, 1.3, [new(ItemIds.RawMeat, 9, 1.5), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 2)], Armor: 0.3f,
-            Attack: DamageType.Pierce, ResistSlash: 1.4f, ResistPierce: 0.6f, ResistBlunt: 1.0f),
+        new(EntityKind.Pig, "Wildschwein", CreatureCategory.Passive, 0.45, 0.8, 11, 1.5, 6.0, 5f, 1.3, [new(ItemIds.RawMeat, 9, 1.5), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 2)], Armor: 0.3f,
+            Attack: DamageType.Pierce, ResistSlash: 1.4f, ResistPierce: 0.6f, ResistBlunt: 1.0f) { Level = 1, StrikeLead = 0.3, StrikePause = 2.9 },
         // Wildschaf: es rammt mit dem Kopf (Wucht); Wolle fängt Hiebe, dämpft Wucht ein wenig und lässt Stiche zwischen den Fasern durch
-        new(EntityKind.Sheep, "Wildschaf", CreatureCategory.Passive, 0.45, 1.3, 19, 1.5, 6.2, 2.5f, 1.3, [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 3.6, 0.6), new(ItemIds.Tallow, 1, 0.3)], Armor: 0.15f,
-            Attack: DamageType.Blunt, ResistSlash: 1.3f, ResistPierce: 0.7f, ResistBlunt: 1.0f),
-        // Vintage-Treue 8, Teil 2 (goat-adult.json, Standardwerte): Leben 19 (Ziege 17), Fleisch 12 ± 3, mittleres Fell 1,7, Fett 1,7;
-        // Schaden 6, hier halbiert wie beim Schwein
+        new(EntityKind.Sheep, "Wildschaf", CreatureCategory.Passive, 0.45, 1.3, 16, 1.5, 6.2, 7.5f, 1.3, [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 3.6, 0.6), new(ItemIds.Tallow, 1, 0.3)], Armor: 0.15f,
+            Attack: DamageType.Blunt, ResistSlash: 1.3f, ResistPierce: 0.7f, ResistBlunt: 1.0f) { StrikesRunning = true, StrikeLead = 0.8, StrikePause = 3.2 },
+        // Vintage-Treue 8, Teil 2 (goat-adult.json, Standardwerte): Leben 19 (hier 17), Schaden 7,5, Fleisch 12 ± 3, mittleres Fell 1,7, Fett 1,7
         // Ziege: sie stößt mit den Hörnern (Wucht); das grobe Fell hält Hiebe etwas ab, der sehnige Leib hat wenig Polster gegen Stöße
-        new(EntityKind.Goat, "Ziege", CreatureCategory.Passive, 0.4, 0.8, 19, 1.5, 6.2, 3f, 1.3, [new(ItemIds.RawMeat, 12, 3), new(ItemIds.Hide, 3.4), new(ItemIds.Tallow, 1.7)], Armor: 0.1f,
-            Attack: DamageType.Blunt, ResistSlash: 1.2f, ResistPierce: 1.0f, ResistBlunt: 0.8f),
-        // Auerochse (vorläufig, von Claude gesetzt): groß und stark; er stößt mit den Hörnern, die dicke Haut hält Hiebe ab, Stiche weniger
-        new(EntityKind.Cattle, "Auerochse", CreatureCategory.Passive, 0.55, 1.6, 30, 1.4, 5.8, 5f, 1.6, [new(ItemIds.RawMeat, 22, 4), new(ItemIds.Hide, 6), new(ItemIds.Tallow, 4, 1)], Armor: 0.2f,
-            Attack: DamageType.Pierce, ResistSlash: 1.3f, ResistPierce: 0.8f, ResistBlunt: 0.9f),
+        new(EntityKind.Goat, "Ziege", CreatureCategory.Passive, 0.4, 0.8, 17, 1.5, 6.2, 7.5f, 1.3, [new(ItemIds.RawMeat, 12, 3), new(ItemIds.Hide, 3.4), new(ItemIds.Tallow, 1.7)], Armor: 0.1f,
+            Attack: DamageType.Blunt, ResistSlash: 1.2f, ResistPierce: 1.0f, ResistBlunt: 0.8f) { StrikesRunning = true, StrikeLead = 0.5, StrikePause = 3.2 },
+        // Auerochse (vorläufig, von Claude gesetzt; der Elch in Vintage Story stößt mit 9 bis 12): groß und stark; er stößt mit den Hörnern, die dicke Haut hält Hiebe ab, Stiche weniger
+        new(EntityKind.Cattle, "Auerochse", CreatureCategory.Passive, 0.55, 1.6, 30, 1.4, 5.8, 9f, 1.6, [new(ItemIds.RawMeat, 22, 4), new(ItemIds.Hide, 6), new(ItemIds.Tallow, 4, 1)], Armor: 0.2f,
+            Attack: DamageType.Pierce, ResistSlash: 1.3f, ResistPierce: 0.8f, ResistBlunt: 0.9f) { StrikesRunning = true, StrikeLead = 0.5, StrikePause = 3.2 },
+        // Die Monster machen etwa so viel Schaden wie ihre Vorbilder in Vintage Story an der Oberfläche, haben aber hohe Schadensstufen: Dünne Rüstung
+        // hilft gegen sie wenig. So trägt Kupfer gegen einzelne Monster und erst Eisen durch die Nacht (Wunsch des Nutzers), und wer noch gar keine
+        // Rüstung hat, übersteht trotzdem eine Begegnung. Der Test CombatCurveTests rechnet beides nach.
         // Schlickgänger: er schlägt mit schweren Schlammarmen (Wucht); Schlamm lässt sich schneiden und durchstechen, schluckt aber Wucht wie ein Kissen.
         // Beute: der Ton, aus dem er ist, selten ein Limonitbrocken (Mengen vorläufig, von Claude; ein kleiner Lohn, keine Mine)
-        new(EntityKind.Mudwalker, "Schlickgänger", CreatureCategory.Monster, 0.32, 1.95, 14, 1.4, 3.7, 3f, 1.5,
-            [new(ItemIds.ClayBall, 2.5, 0.5), new(ItemIds.LimoniteChunk, 0.1)], Armor: 0.25f,
-            Attack: DamageType.Blunt, ResistSlash: 0.6f, ResistPierce: 0.7f, ResistBlunt: 1.7f) { Fades = true },
+        new(EntityKind.Mudwalker, "Schlickgänger", CreatureCategory.Monster, 0.32, 1.95, 9, 1.4, 3.7, 3f, 1.5,
+            [new(ItemIds.ClayBall, 2.5, 0.5), new(ItemIds.LimoniteChunk, 0.1)], Armor: 0.28f,
+            Attack: DamageType.Blunt, ResistSlash: 0.96f, ResistPierce: 0.36f, ResistBlunt: 1.68f) { Fades = true, Level = 4, StrikePause = 2.1 },
         // Klüftling: er hackt mit Steinkrallen (Hieb); der Steinpanzer hält Klinge und Spitze gut ab, zerbricht aber unter einem Hammer.
         // Beute: Splitter seines Panzers, manchmal ein Kristall davon (Mengen vorläufig, von Claude)
-        new(EntityKind.Crawler, "Klüftling", CreatureCategory.Monster, 0.45, 0.6, 7, 2.2, 5.2, 1.5f, 1.3,
+        new(EntityKind.Crawler, "Klüftling", CreatureCategory.Monster, 0.45, 0.6, 5, 2.2, 5.2, 1.5f, 1.3,
             [new(ItemIds.Flint, 1.5, 0.5), new(ItemIds.Quartz, 0.2)], Armor: 0.5f,
-            Attack: DamageType.Slash, ResistSlash: 1.3f, ResistPierce: 1.3f, ResistBlunt: 0.4f),
+            Attack: DamageType.Slash, ResistSlash: 1.4f, ResistPierce: 1.2f, ResistBlunt: 0.4f) { GuardLevel = 2, Level = 5, StrikePause = 2.1 },
         // Dornspucker: ein Gewächs auf Wurzeln; er bleibt auf Abstand und schießt Dornen (Stich). Eine Klinge schneidet ihn um, zwischen den Ranken
         // findet eine Spitze wenig Halt. Reichweite und Schaden gelten für den Dorn (Regeln in GameServer.Monsters; alle Werte vorläufig, von Claude)
-        new(EntityKind.Spitter, "Dornspucker", CreatureCategory.Monster, 0.35, 1.3, 10, 1.1, 3.2, 2.5f, 14,
+        new(EntityKind.Spitter, "Dornspucker", CreatureCategory.Monster, 0.35, 1.3, 6, 1.1, 3.2, 2.5f, 14,
             [new(ItemIds.Thorn, 3, 1)], Armor: 0.15f,
-            Attack: DamageType.Pierce, ResistSlash: 0.4f, ResistPierce: 1.4f, ResistBlunt: 1.2f) { Fades = true },
+            Attack: DamageType.Pierce, ResistSlash: 0.4f, ResistPierce: 1.4f, ResistBlunt: 1.2f) { Fades = true, Level = 4, StrikeLead = Figures.AnimalMotion.SpitLead, StrikePause = 2.6 },
         // Huscher: klein, flink und zerbrechlich, kommt in der Meute; er beißt und ist schon wieder weg. An ihm klebt die Salpeterkruste der Höhlen
-        new(EntityKind.Scurrier, "Huscher", CreatureCategory.Monster, 0.24, 0.5, 4, 2.4, 6.6, 1f, 1.1,
+        new(EntityKind.Scurrier, "Huscher", CreatureCategory.Monster, 0.24, 0.5, 3.5f, 2.4, 6.6, 1.5f, 1.1,
             [new(ItemIds.Bone, 0.5), new(ItemIds.Saltpeter, 0.3)], Armor: 0.05f,
-            Attack: DamageType.Pierce, ResistSlash: 1.0f, ResistPierce: 0.8f, ResistBlunt: 1.2f) { Fades = true },
+            Attack: DamageType.Pierce, ResistSlash: 1.0f, ResistPierce: 0.8f, ResistBlunt: 1.2f) { Fades = true, GuardLevel = 0, Level = 3, StrikesRunning = true },
         // Erzrücken: ein Brocken aus Fels und Erz tief unter der Erde. Klingen und Spitzen gleiten ab, ein Hammer bricht ihn auf. Er ist zu breit für
         // einen engen Gang, und ein Treffer hält ihn nicht auf. Beute: das Erz von seinem Rücken, nie mehr als ein Block davon
-        new(EntityKind.Hulk, "Erzrücken", CreatureCategory.Monster, 0.7, 1.5, 36, 0.9, 2.7, 5f, 3.2,
-            [new(ItemIds.IronOreChunk, 2.5, 0.5), new(ItemIds.Coal, 0.9)], Armor: 0.6f,
-            Attack: DamageType.Blunt, ResistSlash: 1.35f, ResistPierce: 1.2f, ResistBlunt: 0.45f) { Knock = 0.6, Stagger = 0 },
+        new(EntityKind.Hulk, "Erzrücken", CreatureCategory.Monster, 0.7, 1.5, 18, 0.9, 2.7, 7f, 3.2,
+            [new(ItemIds.IronOreChunk, 2.5, 0.5), new(ItemIds.Coal, 0.9)], Armor: 0.57f,
+            Attack: DamageType.Blunt, ResistSlash: 1.42f, ResistPierce: 1.26f, ResistBlunt: 0.32f) { Knock = 0.6, Stagger = 0, GuardLevel = 3, Level = 3, StrikeLead = Figures.AnimalMotion.QuakeLead, StrikePause = 3.4 },
         .. WaterCreatures.Defs,
     ];
 
@@ -206,7 +233,8 @@ public static class Creatures
     /// <summary>Sucht eine Art nach Namen oder Anfang des Namens („wolf“, „schlick“).</summary>
     public static CreatureDef? Find(string name) =>
         Defs.FirstOrDefault(d => d.Name.Equals(name, StringComparison.OrdinalIgnoreCase) || d.Kind.ToString().Equals(name, StringComparison.OrdinalIgnoreCase))
-        ?? Defs.FirstOrDefault(d => d.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase));
+        ?? Defs.FirstOrDefault(d => d.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase))
+        ?? Defs.FirstOrDefault(d => Language.Phrasebook.English.Say(d.Name).Equals(name, StringComparison.OrdinalIgnoreCase));
 
     public static IReadOnlyList<CreatureDef> All => Defs;
 }
@@ -238,8 +266,14 @@ public sealed class EntityBody(double halfWidth, double height)
     /// <summary>Höhe eines Flechtzauns für Tiere in Blöcken (1 bis 2): ihr Sprung trägt sie bis etwa 1,55, so hält der Zaun sie.</summary>
     public const double FenceHeight = 2.0;
 
-    /// <summary>Für Tiere: Flechtzäune und geschlossene Gatter sind <see cref="FenceHeight"/> hoch, man springt nicht darüber (und steht nicht darauf).</summary>
+    /// <summary>Für Tiere: Zäune und geschlossene Zauntore sind <see cref="FenceHeight"/> hoch, man springt nicht darüber (und steht nicht darauf).</summary>
     public bool TallFences { get; init; }
+
+    /// <summary>
+    /// Für Landtiere: Auch mit Sprung, Schritt oder Schlag von einem Block daneben kommen sie nicht über einen Zaun (<see cref="CrossesFence"/>). Monster,
+    /// Vögel und Frösche merken davon nichts.
+    /// </summary>
+    public bool StaysPenned { get; init; }
 
     /// <summary>Für Tiere und Monster: Stufen bis zu dieser Höhe (Treppen, Halbblöcke) gehen sie hinauf und hinunter, ohne zu springen; 0: keine.</summary>
     public double StepHeight { get; init; }
@@ -365,12 +399,13 @@ public sealed class EntityBody(double halfWidth, double height)
         int x0 = (int)System.Math.Floor(pos.X - HalfWidth), x1 = (int)System.Math.Floor(pos.X + HalfWidth - 1e-9);
         int y0 = (int)System.Math.Floor(pos.Y), y1 = (int)System.Math.Floor(pos.Y + Height - 1e-9);
         int z0 = (int)System.Math.Floor(pos.Z - HalfWidth), z1 = (int)System.Math.Floor(pos.Z + HalfWidth - 1e-9);
-        // Ein Zaun reicht für Tiere bis FenceHeight über seinen Boden: stehen die Füße noch im Block darüber unterhalb davon,
-        // sitzen sie auf dem Zaun fest
-        if (TallFences && pos.Y - y0 < FenceHeight - 1 && y0 > 0)
+        // Ein Zaun hält Tiere mit seiner ganzen Zelle auf, nicht nur mit Pfosten und Feld, und reicht für sie bis FenceHeight über seinen Boden: stehen die
+        // Füße noch im Block darüber unterhalb davon, sitzen sie auf dem Zaun fest
+        if (TallFences)
+            for (int y = pos.Y - y0 < FenceHeight - 1 && y0 > 0 ? y0 - 1 : y0; y <= y1; y++)
             for (int z = z0; z <= z1; z++)
             for (int x = x0; x <= x1; x++)
-                if (Gates.HoldsAnimals(world.GetBlock(x, y0 - 1, z))) return true;
+                if (Gates.HoldsAnimals(world.GetBlock(x, y, z))) return true;
         for (int y = y0; y <= y1; y++)
         for (int z = z0; z <= z1; z++)
         for (int x = x0; x <= x1; x++)
@@ -396,10 +431,72 @@ public sealed class EntityBody(double halfWidth, double height)
             double h = k / 16.0 + 1e-6;
             if (Collides(world, Shift(Position, 1, h))) return null; // darüber ist kein Platz
             var up = Shift(next, 1, h);
-            if (!Collides(world, up)) return OnBelt(world, up) ? null : up;
+            if (!Collides(world, up)) return OnBelt(world, up) || CrossesFence(world, up) ? null : up;
         }
         return null;
     }
+
+    /// <summary>Käme ein Tier, das hier in diese Richtung anstößt, mit einem Sprung auf den Block vor ihm?</summary>
+    public bool Climbs(IBlockAccess world, double wishX, double wishZ)
+    {
+        var up = Shift(Position, 1, 1.02);
+        var there = new Vec3d(up.X + wishX * 0.25, up.Y, up.Z + wishZ * 0.25);
+        return !Collides(world, up) && !Collides(world, there) && !CrossesFence(world, there);
+    }
+
+    /// <summary>
+    /// Käme ein Tier mit diesem Schritt über einen Zaun? Neben einem Zaun liegen oft Blöcke oder Stufen, und von dort trüge ein Sprung oder ein Schritt es
+    /// über <see cref="FenceHeight"/>. Deshalb hält er es auch noch <see cref="OverFences"/> darüber auf, außer es ist auf einem Steg.
+    /// Wer schon darüber ist, kommt herunter.
+    /// </summary>
+    private bool CrossesFence(IBlockAccess world, Vec3d next)
+    {
+        if (!StaysPenned) return false;
+        // Nur wenn der Körper dabei über neue Säulen kommt
+        var p = Position;
+        if (Cell(next.X - HalfWidth) == Cell(p.X - HalfWidth) && Cell(next.X + HalfWidth - 1e-9) == Cell(p.X + HalfWidth - 1e-9)
+            && Cell(next.Z - HalfWidth) == Cell(p.Z - HalfWidth) && Cell(next.Z + HalfWidth - 1e-9) == Cell(p.Z + HalfWidth - 1e-9)) return false;
+        return OverFence(world, next) && !OverFence(world, p);
+    }
+
+    /// <summary>So weit (Blöcke) über seiner Höhe hält ein Zaun Tiere noch auf: Von anderthalb Blöcken Höhe trägt ein Sprung bis gut 3 hinauf, mit einem Schlag dazu bis knapp 5.</summary>
+    private const double OverFences = 3;
+
+    /// <summary>
+    /// Steht oder schwebt es über einem Zaun? Liegt auch nur auf einem davon unter ihm ein Block, nicht: Auf einem schmalen Steg ragt ein Ochse seitlich
+    /// über die Zäune daneben und kommt trotzdem hinüber.
+    /// </summary>
+    public bool OverFence(IBlockAccess world) => OverFence(world, Position);
+
+    /// <summary>So weit (Blöcke) muss es in diese Richtung, bis kein Zaun mehr unter ihm ist. Unendlich: Dort ist kein Platz, oder der Weg ist zu weit.</summary>
+    public double OffFence(IBlockAccess world, double dirX, double dirZ)
+    {
+        for (double far = 0.25; far <= 2; far += 0.25)
+        {
+            var at = Position + new Vec3d(dirX * far, 0, dirZ * far);
+            if (Collides(world, at)) break;
+            if (!OverFence(world, at)) return far;
+        }
+        return double.PositiveInfinity;
+    }
+
+    private bool OverFence(IBlockAccess world, Vec3d at)
+    {
+        bool open = false;
+        int top = Cell(at.Y - FenceHeight);
+        for (int y = top; y >= 0 && y + FenceHeight + OverFences > at.Y; y--)
+        for (int z = Cell(at.Z - HalfWidth), z1 = Cell(at.Z + HalfWidth - 1e-9); z <= z1; z++)
+        for (int x = Cell(at.X - HalfWidth), x1 = Cell(at.X + HalfWidth - 1e-9); x <= x1; x++)
+        {
+            if (!Gates.HoldsAnimals(world.GetBlock(x, y, z))) continue;
+            for (int above = y + 1; above < at.Y; above++)
+                if (BlockRegistry.IsSolid(world.GetBlock(x, above, z)) && !Gates.HoldsAnimals(world.GetBlock(x, above, z))) return false;
+            open = true;
+        }
+        return open;
+    }
+
+    private static int Cell(double at) => (int)System.Math.Floor(at);
 
     /// <summary>Ist der Boden vor den Füßen höchstens eine Stufe tiefer, dorthin gehen, statt zu fallen.</summary>
     private void StepDown(IBlockAccess world)
@@ -425,7 +522,7 @@ public sealed class EntityBody(double halfWidth, double height)
         for (int i = 0; i < steps; i++)
         {
             var next = Shift(Position, axis, part);
-            if (Collides(world, next))
+            if (Stops(next))
             {
                 if (step && StepUp(world, next) is { } up)
                 {
@@ -437,13 +534,15 @@ public sealed class EntityBody(double halfWidth, double height)
                 for (int k = 0; k < 10; k++)
                 {
                     double mid = (lo + hi) / 2;
-                    if (Collides(world, Shift(Position, axis, mid))) hi = mid; else lo = mid;
+                    if (Stops(Shift(Position, axis, mid))) hi = mid; else lo = mid;
                 }
                 Position = Shift(Position, axis, lo);
                 return;
             }
             Position = next;
         }
+
+        bool Stops(Vec3d to) => Collides(world, to) || axis != 1 && CrossesFence(world, to);
     }
 
     private static Vec3d Shift(Vec3d p, int axis, double d) => axis switch

@@ -49,7 +49,7 @@ public static partial class Models
             return rim && stone.Stuff == StoneAgeStuff.Flint ? BlockRegistry.TileCortex : StoneAgeMaterials.SurfaceTile(stone.Stuff);
         return w.Kind switch
         {
-            WorkKind.FireClay => BlockRegistry.TileFireClay,
+            WorkKind.FireClay => BlockRegistry.TileFireClayFace, // TileFireClay ist das Bild des Klumpens mit durchsichtigem Rand
             WorkKind.RedClay => BlockRegistry.TileRedClay,
             _ => BlockRegistry.TileClay,
         };

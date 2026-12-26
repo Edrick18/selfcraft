@@ -23,7 +23,7 @@ public sealed record LootEntry(ushort Item, int Min, int Max, double Weight, dou
 /// </summary>
 public static class Loot
 {
-    public const int Slots = 27;
+    public const int Slots = World.ContainerRules.ChestSlots;
 
     /// <summary>Die Tabelle dieser Epoche; <paramref name="rich"/> für die reiche Truhe. Wie viele Würfe: <see cref="Rolls"/>.</summary>
     public static IReadOnlyList<LootEntry> Table(Epoch epoch, bool rich) => LootTables.Of(epoch, rich);
@@ -36,7 +36,7 @@ public static class Loot
 
     /// <summary>
     /// Füllt eine Truhe. Der Inhalt hängt nur von Startzahl, Stelle, Epoche und Güte ab: dieselbe Truhe ist in jeder Welt-Kopie gleich gefüllt.
-    /// Die Funde liegen verstreut in den 27 Feldern; Gleiches ohne Abnutzung wird zu einem Stapel. Abnutzung (<see cref="ItemStack.Data"/>)
+    /// Die Funde liegen verstreut in den Feldern; Gleiches ohne Abnutzung wird zu einem Stapel. Abnutzung (<see cref="ItemStack.Data"/>)
     /// gibt es nur bei Dingen mit Haltbarkeit und liegt immer unter ihr: nichts ist schon zerbrochen.
     /// </summary>
     public static ItemStack[] Fill(Epoch epoch, bool rich, long seed, BlockPos pos)
@@ -59,19 +59,20 @@ public static class Loot
             int part = 0;
             foreach (ushort item in entry.Items)
             {
-                var stack = Stack(item, part == 0 ? count : 1, entry, U(salt + 2 + part));
-                Put(slots, stack, U(salt + 12 + part));
+                // Mehr als ein Stapel verteilt sich auf mehrere Felder
+                int most = ItemRegistry.MaxStack(item);
+                for (int left = System.Math.Max(1, part == 0 ? count : 1); left > 0; left -= most)
+                    Put(slots, Stack(item, System.Math.Min(left, most), entry, U(salt + 2 + part)), U(salt + 12 + part));
                 part++;
             }
         }
         return slots;
     }
 
-    /// <summary>Ein Stapel dieses Fundes: Menge nach der Stapelgröße begrenzt, bei Dingen mit Haltbarkeit mit Abnutzung.</summary>
+    /// <summary>Ein Stapel dieses Fundes, bei Dingen mit Haltbarkeit mit Abnutzung.</summary>
     private static ItemStack Stack(ushort item, int count, LootEntry entry, double wearRoll)
     {
         int durability = ItemRegistry.Get(item).Durability;
-        count = System.Math.Clamp(count, 1, ItemRegistry.MaxStack(item));
         if (durability <= 0 || entry.WearMax <= 0) return new ItemStack(item, count);
         double wear = entry.WearMin + wearRoll * (entry.WearMax - entry.WearMin);
         return new ItemStack(item, count, System.Math.Clamp((int)System.Math.Round(durability * wear), 0, durability - 1));

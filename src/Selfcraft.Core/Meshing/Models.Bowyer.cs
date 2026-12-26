@@ -1,5 +1,6 @@
 using Selfcraft.Core.Items;
 using Selfcraft.Core.World;
+using MfMetal = Selfcraft.Core.Items.Metal;
 
 namespace Selfcraft.Core.Meshing;
 
@@ -68,11 +69,11 @@ public static partial class Models
             case ItemIds.RawSinew: RawSinewShape(l); return MfFit(l, 12);
             case ItemIds.HideGlue: GlueShape(l); return MfFit(l, 9.5f);
             case ItemIds.HornPlates: HornShape(l); return MfFit(l, 11);
-            case ItemIds.IronProd: ProdForm(l, Metal(2)); return MfFit(l, 14);
-            case ItemIds.SteelProd: ProdForm(l, Metal(3)); return MfFit(l, 14);
-            case ItemIds.BoneNut: NutForm(l, BlockRegistry.TileToolBone, Metal(2)); return MfFit(l, 9);
-            case ItemIds.BronzeNut: NutForm(l, Metal(1), Metal(2)); return MfFit(l, 9);
-            case ItemIds.BowCam: CamForm(l); return MfFit(l, 9);
+            case ItemIds.IronProd: return MfFit(StruckMetal(id, Metal(2), ToolMaterials.EdgeTile(MfMetal.Iron)), 14);
+            case ItemIds.SteelProd: return MfFit(StruckMetal(id, Metal(3), ToolMaterials.EdgeTile(MfMetal.Steel)), 14);
+            case ItemIds.BoneNut: return MfFit(StruckMetal(ItemIds.BronzeNut, BlockRegistry.TileToolBone, BlockRegistry.TileToolBone), 9);
+            case ItemIds.BronzeNut: return MfFit(StruckMetal(id, Metal(1), ToolMaterials.EdgeTile(MfMetal.Bronze)), 9);
+            case ItemIds.BowCam: return MfFit(StruckMetal(id, Metal(3), ToolMaterials.EdgeTile(MfMetal.Steel)), 9);
             default: return null;
         }
     }
@@ -209,49 +210,6 @@ public static partial class Models
             l.Add(MfR(-1.35f, 0.4f, z - 0.12f, 1.35f, 3.6f, z + 0.42f, horn, 0, 0, turn, 0, -5.5f, z));
             l.Add(MfR(-0.95f, 3.6f, z - 0.26f, 0.95f, 5.4f, z + 0.24f, horn, 0, 0, turn, 0, -5.5f, z));
         }
-    }
-
-    /// <summary>Ein Armbrustbogen aus Metall: in der Mitte stark, die Enden schlank mit Haken für die Sehne.</summary>
-    private static void ProdForm(List<ModelBox> l, int metal)
-    {
-        const int parts = 5;
-        static (float X, float Y) At(float t, float side) => (side * 8 * t, -2.6f * t * t);
-        foreach (float side in new[] { 1f, -1f })
-        {
-            for (int i = 0; i < parts; i++)
-            {
-                var (ax, ay) = At(i / (float)parts, side);
-                var (bx, by) = At((i + 1) / (float)parts, side);
-                l.Add(Bar(ax, ay, bx, by, 1.5f - i * 0.16f, 1.5f - i * 0.14f, metal));
-            }
-            var (tx, ty) = At(1, side);
-            l.Add(Block(tx - 0.5f, ty - 0.2f, -0.6f, tx + 0.5f, ty + 0.9f, 0.6f, metal));
-        }
-        l.Add(Block(-1.3f, -0.95f, -0.95f, 1.3f, 0.95f, 0.95f, metal));
-    }
-
-    /// <summary>Armbrustnuss: eine Walze mit der Rille für die Sehne und der Rast für den Abzug, quer der Stift.</summary>
-    private static void NutForm(List<ModelBox> l, int tile, int pin)
-    {
-        MfDisc(l, 0, 0, -2.4f, -0.8f, 3, tile);
-        MfDisc(l, 0, 0, 0.8f, 2.4f, 3, tile);
-        MfDisc(l, 0, 0, -0.8f, 0.8f, 1.7f, tile);
-        l.Add(MfB(-1, -3.5f, -0.8f, 1, -1.5f, 0.8f, tile));
-        foreach (float z in new[] { -2.4f, 1 }) // die beiden Hörner, die die Sehne halten
-            l.Add(MfB(0.4f, 2.4f, z, 1.9f, 4, z + 1.4f, tile));
-        l.Add(MfB(-0.55f, -0.55f, -3.1f, 0.55f, 0.55f, 3.1f, pin));
-    }
-
-    /// <summary>Bogenrolle: Stahlkranz mit Rille, die Buchse sitzt neben der Mitte.</summary>
-    private static void CamForm(List<ModelBox> l)
-    {
-        int steel = Metal(3);
-        MfRing(l, 0, 0, -1.1f, -0.5f, 2.8f, 4.3f, steel);
-        MfRing(l, 0, 0, 0.5f, 1.1f, 2.8f, 4.3f, steel);
-        MfRing(l, 0, 0, -0.5f, 0.5f, 2.6f, 3.7f, steel);
-        l.Add(MfB(-0.55f, -3.2f, -0.45f, 0.55f, 3.2f, 0.45f, steel));
-        l.Add(MfB(-3.2f, 0.55f, -0.42f, 3.2f, 1.65f, 0.42f, steel));
-        MfDisc(l, 0, 1.1f, -1.3f, 1.3f, 1.05f, Metal(0));
     }
 
     /// <summary>Die Armbrustsäule für sich: Kolben, Säule mit Bolzenrinne, der Kasten für die Nuss, noch ohne Eisen.</summary>

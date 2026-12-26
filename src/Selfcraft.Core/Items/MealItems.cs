@@ -36,14 +36,14 @@ public static class MealItems
 
     public static IEnumerable<ItemDef> Defs()
     {
-        ItemDef Of(ushort id, string key, string name, int stack, FoodInfo? food = null) => new(id, key, name, Modern.IconTile(id), food, Stack: stack);
-        yield return Of(ItemIds.RawCrock, "raw_crock", "Ungebrannter Steintopf", 4);
-        yield return Of(ItemIds.Crock, "crock", "Steintopf", 4);
+        ItemDef Of(ushort id, string key, string name, FoodInfo? food = null) => new(id, key, name, Modern.IconTile(id), food);
+        yield return Of(ItemIds.RawCrock, "raw_crock", "Ungebrannter Steintopf");
+        yield return Of(ItemIds.Crock, "crock", "Steintopf");
         MealKind[] fresh = [MealKind.Soup, MealKind.Jam];
-        foreach (var k in fresh) yield return Of(Cooking.PotMeal(k), "pot_" + Key(k), "Kochtopf mit " + NameOf(k), 1);
-        foreach (var k in fresh) yield return Of(Cooking.BowlMeal(k), "bowl_" + Key(k), "Schüssel mit " + NameOf(k), 1, Cooking.Serving(k));
-        foreach (var k in Kept) yield return Of(Cooking.CrockMeal(k), "crock_" + Key(k), "Steintopf mit " + NameOf(k), 1);
-        foreach (var k in Kept) yield return Of(Cooking.CrockMeal(k, seal: true), "sealed_crock_" + Key(k), "Versiegelter Steintopf mit " + NameOf(k), 1);
+        foreach (var k in fresh) yield return Of(Cooking.PotMeal(k), "pot_" + Key(k), "Kochtopf mit " + NameOf(k));
+        foreach (var k in fresh) yield return Of(Cooking.BowlMeal(k), "bowl_" + Key(k), "Schüssel mit " + NameOf(k), Cooking.Serving(k));
+        foreach (var k in Kept) yield return Of(Cooking.CrockMeal(k), "crock_" + Key(k), "Steintopf mit " + NameOf(k));
+        foreach (var k in Kept) yield return Of(Cooking.CrockMeal(k, seal: true), "sealed_crock_" + Key(k), "Versiegelter Steintopf mit " + NameOf(k));
     }
 
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>

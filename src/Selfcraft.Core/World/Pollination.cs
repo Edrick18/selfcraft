@@ -17,7 +17,7 @@ public static class Pollination
 
     /// <summary>Trägt diese Pflanze mehr, wenn Bienen sie besuchen? Gilt für jede Wuchsstufe.</summary>
     public static bool Takes(ushort id) => Farming.CropOf(id) is not null || Pumpkins.IsFruit(id) || Pumpkins.IsVine(id) && id != Pumpkins.VineWithered
-        || id is BlockIds.BerryBush or BlockIds.BerryBushRipe or BlockIds.GrapeVine or BlockIds.GrapeVineRipe or BlockIds.PricklyPear;
+        || BerryBushes.IsAny(id) || id is BlockIds.GrapeVine or BlockIds.GrapeVineRipe or BlockIds.PricklyPear;
 
     /// <summary>
     /// Wie viel mehr eine Pflanze an dieser Stelle trägt (0 bis <see cref="Most"/>). <paramref name="hive"/> nennt die Stärke des Volks in der Beute an einer

@@ -65,8 +65,18 @@ public static class MapMarkTests
             var look = MarkRules.OfBlock(id);
             Assert.True(look == new MarkLook(name, icon, MarkRules.Colors.First(c => c.Name == color).Rgb), $"{BlockRegistry.Get(id).Name}: {name}, {icon}, {color} erwartet, ist {look}");
         }
-        Is(BlockIds.Mushroom0, "Steinpilz", MarkIcon.Mushroom, "Braun");
-        Is(BlockIds.Mushroom0 + 1, "Fliegenpilz", MarkIcon.Mushroom, "Rot"); // der giftige warnt
+        var names = ShroomLoreTests.AsInTable;
+        using (ShroomLore.Enter(names))
+        {
+            Is(BlockIds.Mushroom0, "Steinpilz", MarkIcon.Mushroom, "Braun");
+            Is(BlockIds.Mushroom0 + 1, "Fliegenpilz", MarkIcon.Mushroom, "Braun"); // was er tut, weiß noch niemand
+        }
+        using (ShroomLore.Enter(ShroomLore.Told(names.NameNumbers, [(0, default), (1, new(6.5f, 0)), (2, new(0, 0.4f))])))
+        {
+            Is(BlockIds.Mushroom0, "Steinpilz", MarkIcon.Mushroom, "Braun");
+            Is(BlockIds.Mushroom0 + 1, "Fliegenpilz", MarkIcon.Mushroom, "Rot"); // als giftig bekannt: er warnt
+            Is(Mushrooms.All[2].Id, "Pfifferling", MarkIcon.Mushroom, "Rot"); // als berauschend bekannt
+        }
         Is(BlockIds.GlowShroom, "Leuchtpilz", MarkIcon.Mushroom, "Türkis");
         Is(HealingHerbs.LavenderBlock, "Lavendel", MarkIcon.Flower, "Violett");
         Is(HealingHerbs.YarrowBlock, "Schafgarbe", MarkIcon.Flower, "Rosa");
@@ -77,6 +87,7 @@ public static class MapMarkTests
         Is(BlockIds.Vent, "Warmer Schlot", MarkIcon.Water, "Orange");
         Is(BlockIds.ReedInWater, "Schilf", MarkIcon.Reed, "Grün");
         Is(BlockIds.BerryBushRipe, "Beerenstrauch", MarkIcon.Berry, "Rot");
+        foreach (var kind in BerryBushes.Kinds) Is(BerryBushes.BlockOf(kind, BushStage.Dormant), kind.Bush, MarkIcon.Berry, kind.Mark);
         Is(BlockIds.GrapeVineRipe, "Weinrebe", MarkIcon.Berry, "Violett");
         Is(BlockIds.PricklyPear, "Feigenkaktus", MarkIcon.Berry, "Orange");
         Is(BlockIds.Clay, "Blauer Ton", MarkIcon.Ground, "Blau");
@@ -276,6 +287,30 @@ public static class MapMarkTests
             Server.Dispose();
             if (!_keep) MechanicsTests.Cleanup(Dir);
         }
+    }
+
+    /// <summary>Unbekannte Pilze sind alle braun. Zwei Arten nebeneinander bekommen trotzdem je einen Marker, dieselbe Art nur einen, auch umbenannt.</summary>
+    [Test]
+    public static void TwoUnknownMushroomsSideBySideGetTheirOwnMarks()
+    {
+        using var g = new Game();
+        var (first, second, again) = (g.Feet.Offset(3, 1, 0), g.Feet.Offset(3, 1, 2), g.Feet.Offset(3, 1, -2));
+        ushort one = Mushrooms.All[0].Id, two = Mushrooms.All[1].Id;
+        g.Set((first.Offset(0, -1, 0), BlockIds.Grass), (second.Offset(0, -1, 0), BlockIds.Grass), (again.Offset(0, -1, 0), BlockIds.Grass), (first, one), (second, two), (again, one));
+        var truth = g.Server.ShroomsForTest;
+        MapMark a = g.Quick(first), b = g.Quick(second);
+        Assert.True(a.Name == truth.Name(Mushrooms.All[0]) && b.Name == truth.Name(Mushrooms.All[1]) && a.Rgb == b.Rgb, $"zwei Arten, zwei Marker in derselben Farbe: {a}, {b}");
+        void NoNew(BlockPos at, string what)
+        {
+            g.A.QuickMark(g.Eye, (at.Center - g.Eye) * (1 / (at.Center - g.Eye).Length));
+            g.Ticks(6);
+            Assert.Equal(2, g.A.Marks.Count, what);
+        }
+        NoNew(again, "dieselbe Art zwei Blöcke weiter: kein dritter");
+        g.A.ChangeMark(a with { Name = "Gute Stelle" });
+        g.Until(() => g.A.Marks.Any(m => m.Name == "Gute Stelle"), "umbenannt");
+        NoNew(first, "am umbenannten auch nicht");
+        NoNew(again, "und auch nicht daneben");
     }
 
     [Test]

@@ -27,7 +27,7 @@ public partial class MarkList : Control
     public void Fill(GameClient client, double x, double z, string search)
     {
         string wanted = search.Trim();
-        _rows = [.. client.Marks.Where(m => wanted.Length == 0 || m.Name.Contains(wanted, StringComparison.CurrentCultureIgnoreCase))
+        _rows = [.. client.Marks.Where(m => wanted.Length == 0 || m.Shown.Contains(wanted, StringComparison.CurrentCultureIgnoreCase))
             .Select(m => (m, Math.Sqrt((m.X + 0.5 - x) * (m.X + 0.5 - x) + (m.Z + 0.5 - z) * (m.Z + 0.5 - z)))).OrderBy(r => r.Item2)];
         CustomMinimumSize = new Vector2(0, _rows.Count * RowHeight);
         QueueRedraw();
@@ -65,7 +65,7 @@ public partial class MarkList : Control
             string far = $"{distance:0}";
             float width = font.GetStringSize(far, HorizontalAlignment.Left, -1, TextPx).X;
             DrawString(font, new Vector2(Size.X - width - 6, y + 20), far, HorizontalAlignment.Left, -1, TextPx, UiTheme.InkSoft);
-            DrawString(font, new Vector2(34, y + 20), Fit(font, m.Name, Size.X - width - 50, TextPx), HorizontalAlignment.Left, -1, TextPx, UiTheme.Ink);
+            DrawString(font, new Vector2(34, y + 20), Fit(font, m.Shown, Size.X - width - 50, TextPx), HorizontalAlignment.Left, -1, TextPx, UiTheme.Ink);
         }
     }
 

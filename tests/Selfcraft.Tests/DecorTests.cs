@@ -302,11 +302,11 @@ public static class DecorTests
     [Test]
     public static void PotsAreFormedAndFired()
     {
-        foreach (var (raw, pot) in new[] { (ItemIds.RawFlowerPot, Decor.FlowerPot), (ItemIds.RawFlowerBowl, Decor.FlowerBowl) })
+        foreach (var (raw, pot, spots) in new[] { (ItemIds.RawFlowerPot, Decor.FlowerPot, 4), (ItemIds.RawFlowerBowl, Decor.FlowerBowl, 1) }) // die Schale ist fast so breit wie ein Block
         {
             Assert.True(Workpieces.For(WorkKind.Clay).Any(w => w.Output.Id == raw) && Workpieces.For(WorkKind.RedClay).Any(w => w.Output.Id == raw), "aus blauem und rotem Ton");
             Assert.Equal(pot, FireRules.Fired(raw), "die Brenngrube macht ihn fertig");
-            Assert.True(FireRules.GroundLayout(raw).Spots == 4, "vier passen in die Grube");
+            Assert.True(FireRules.GroundLayout(raw).Spots == spots, "vier Töpfe passen in die Grube, von den breiten Schalen eine");
         }
     }
 

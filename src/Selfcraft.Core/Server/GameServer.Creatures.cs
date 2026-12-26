@@ -10,14 +10,27 @@ namespace Selfcraft.Core.Server;
 
 /// <summary>
 /// Tiere und Monster: Erscheinen um die Spieler herum, Verhalten (umherstreifen, fliehen, jagen) und Kampf.
-/// Wilde Tiere werden nicht gespeichert, sondern erscheinen immer neu; zahme Tiere bleiben (animals.json).
+/// Wilde Tiere werden nicht gespeichert, sondern erscheinen immer neu; zahme und eingesperrte bleiben (animals.json, GameServer.Pens.cs).
 /// </summary>
 public sealed partial class GameServer
 {
     public const int AnimalsPerPlayer = 14; // Vintage-Treue 7, Teil 3: Tiere kommen in Herden (vorher 10)
     public const int MonstersPerPlayer = 8;
     private const double DespawnDistance = 128;
+
+    /// <summary>
+    /// So weit um einen Spieler zählen Tiere und Monster zu seinen Plätzen. Wilde Landtiere gibt es auch nur so weit: Lebten sie außerhalb weiter, kämen
+    /// drinnen immer neue nach (<see cref="IsForgotten"/>).
+    /// </summary>
+    private const double CountDistance = 96;
+    private static bool IsLandAnimal(CreatureDef def) => def.Category != CreatureCategory.Monster && !WaterCreatures.Is(def.Kind);
     private const double PlayerAttackReach = 4.0;
+
+    /// <summary>Um so viel (Sekunden) darf ein Schlag früher ankommen, als der Schwung dauert: Die Meldungen sind verschieden lange unterwegs.</summary>
+    private const double AttackSlack = 0.1;
+
+    /// <summary>Serverzeit in Sekunden für die kurze Unverwundbarkeit nach einem Treffer.</summary>
+    private double HurtClock => _tickCount * Dt;
 
     private void TickCreatures()
     {
@@ -33,14 +46,19 @@ public sealed partial class GameServer
         }
         if (_tickCount % StructureLife.CheckTicks == StructureLife.CheckTicks / 2 && _options.SpawnCreatures) TickStructureLife(); // Bewohner der Bauwerke (GameServer.StructureLife.cs)
 
+        long began = System.Diagnostics.Stopwatch.GetTimestamp(), inWater = _waterTime;
+        if (_options.SpawnCreatures) LookIntoAPen(); // GameServer.Pens.cs
+        NoteHunters(); // GameServer.Beasts.cs
         foreach (var e in _entities.All.ToList())
         {
             if (e.Def is null || e.Brain is null || e.Removed) continue;
             var p = e.Body.Position.ToBlockPos();
             if (!_world.IsLoaded(p.X, p.Y, p.Z)) continue;
             Think(e, e.Def, e.Brain);
+            if (!e.Removed) TickFall(e, e.Def, e.Brain); // GameServer.Falls.cs
             if (e.Body.Position.Y < -10) _entities.Remove(e);
         }
+        LandAnimalMsForTest = System.Diagnostics.Stopwatch.GetElapsedTime(began + _waterTime - inWater).TotalMilliseconds;
     }
 
     // ---------------- Verhalten ----------------
@@ -50,6 +68,7 @@ public sealed partial class GameServer
         b.Timer -= Dt;
         b.AttackCooldown -= Dt;
         b.SinceStrike += Dt;
+        StrikeNoise(e, def, b);
         b.NoiseWait -= Dt;
         b.FleeTime -= Dt;
         b.Stun -= Dt;
@@ -58,7 +77,9 @@ public sealed partial class GameServer
         var hostility = _info.Settings.CreatureHostility;
         var pos = e.Body.Position;
         var lure = TickHusbandry(e, def, b);
-        if (Helpless(e, def, b)) return; // schläft oder hängt an der Leine (GameServer.Outfit.Hunt.cs)
+        if (Helpless(e, def, b)) { b.Swing = 0; return; } // schläft oder hängt an der Leine (GameServer.Outfit.Hunt.cs)
+        if (e.Body.OnGround || e.Body.InWater) b.Beast.StoodAt = pos.Y;
+        if (b.Swing > 0) SwingOn(e, def, b);
         if (WaterCreatures.Is(def.Kind)) // Krebs, Frosch, Ente, Qualle … (GameServer.WaterCreatures.cs)
         {
             long from = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -68,16 +89,14 @@ public sealed partial class GameServer
         }
         if (e.Harnessed && TickDraft(e, def, b)) return; // am Seil, am Göpel oder vor dem Pflug (GameServer.Draft.cs)
         if (def.Category == CreatureCategory.Monster) { ThinkMonster(e, def, b, hostility); return; } // sie meiden Licht (GameServer.Darkness.cs)
+        if (ThinkBeast(e, def, b, lure)) return; // Bären nach ihrem Wesen, Junge bei der Mutter (GameServer.Temper.cs, GameServer.Beasts.cs)
         // Vintage-Treue 8, Teil 2: Welpen jagen nicht, sie fliehen wie scheue Tiere
         bool passive = def.Category == CreatureCategory.Passive || Livestock.IsYoungOf(def.Kind, b.Variant);
 
         // Ziel suchen oder verlieren
         PlayerSession? target = b.TargetPlayer is { } tid && _players.TryGetValue(tid, out var tp) && !tp.Dead ? tp : null;
-        if (target is not null && HorizontalDistance(target.Position, pos) > 24) target = null;
-        if (target is null && !passive && hostility == CreatureHostility.Aggressive)
-        {
-            target = NearestPlayer(pos, def.Kind == EntityKind.Bear ? 5 : 7);
-        }
+        if (!passive) target = SeekPerson(e, def, b, target, hostility == CreatureHostility.Aggressive); // der Wolf (GameServer.Pursuit.cs)
+        else if (target is not null && HorizontalDistance(target.Position, pos) > 24) target = null;
         // Vintage-Treue 7, Teil 3: ein wilder Keiler geht auf Spieler los, die ihm zu nahe kommen (Vintage Story: bis Generation 2)
         if (target is null && def.Kind == EntityKind.Pig && b.Variant == Livestock.Male && b.Generation < Livestock.PeacefulGeneration
             && hostility == CreatureHostility.Aggressive && !KeepPredatorsAwayForTest
@@ -93,8 +112,8 @@ public sealed partial class GameServer
         if (target is null) b.TargetDistance = double.PositiveInfinity;
         else EmitGrowl(e, def, b); // GameServer.CreatureNoise.cs
 
-        // Scheue Tiere fliehen vor Spielern, die heranrennen.
-        if (passive && b.FleeTime <= 0 && b.Generation < Chickens.TameGeneration && lure is null)
+        // Scheue Tiere fliehen vor Spielern, die heranrennen; nur hingelegtem Futter trauen sie, einem Beerenstrauch nicht.
+        if (passive && b.FleeTime <= 0 && b.Generation < Chickens.TameGeneration && (lure is null || lure == b.Bush?.Center))
         {
             var near = NearestPlayer(pos, 4);
             if (near is not null && near.Speed > 3) { b.FleeTime = 3; b.FleeFrom = near.Position; }
@@ -105,7 +124,7 @@ public sealed partial class GameServer
         {
             // Nach einem Treffer kurz benommen.
         }
-        else if (target is not null) speed = Chase(e, def, b, target, ref wishX, ref wishZ);
+        else if (target is not null) speed = passive ? Chase(e, def, b, target, ref wishX, ref wishZ) : Hound(e, def, b, target, ref wishX, ref wishZ);
         else if (lure is { } goal && b.FleeTime <= 0)
         {
             // Zum Futter in der Hand eines Spielers oder zum Partner
@@ -119,33 +138,71 @@ public sealed partial class GameServer
             }
         }
         else if (b.FleeTime > 0 && b.FleeFrom is { } from) speed = RunFrom(e, def, from, ref wishX, ref wishZ);
-        else speed = Wander(e, def, b, ref wishX, ref wishZ);
+        else speed = InstinctsForTest && Hunger.Hunts(def.Kind, b.Variant) ? Forage(e, def, b, ref wishX, ref wishZ) : Wander(e, def, b, ref wishX, ref wishZ);
+        MindEdges(e, b, b.FleeTime > 0 || target is not null || b.Beast.RushSince > 0, ref wishX, ref wishZ, ref speed);
         Move(e, b, wishX, wishZ, speed);
     }
 
-    /// <summary>Verfolgt das Ziel und schlägt zu, sobald es in Reichweite ist. Gibt das Tempo zurück.</summary>
+    /// <summary>
+    /// Verfolgt das Ziel und holt aus, sobald es nah genug ist. Ob der Schlag trifft, entscheidet sich erst danach (<see cref="SwingOn"/>). Gibt das
+    /// Tempo zurück.
+    /// </summary>
     private double Chase(ServerEntity e, CreatureDef def, CreatureBrain b, PlayerSession target, ref double wishX, ref double wishZ)
     {
+        if (b.Swing > 0 && !def.StrikesRunning) return 0; // holt aus: steht und dreht sich nicht mehr
         var pos = e.Body.Position;
         double dx = target.Position.X - pos.X, dz = target.Position.Z - pos.Z;
         double dist = System.Math.Sqrt(dx * dx + dz * dz);
         if (dist > 0.01) { wishX = dx / dist; wishZ = dz / dist; }
-        double speed = def.RunSpeed;
         e.Yaw = (float)System.Math.Atan2(-dx, -dz);
-        double reach = def.AttackRange + PlayerBody.HalfWidth;
-        if (dist < reach * 0.8) speed = 0; // nicht in den Spieler hineinlaufen
-        bool level = System.Math.Abs(target.Position.Y - pos.Y) < 2;
-        if (level && WillStrike(b, dist, reach)) ShowStrike(e, b);
+        double reach = StrikeReach(def);
+        // Am äußersten Rand träfe es nur jemanden, der stehen bleibt: Es holt erst aus, wenn es näher ist oder nicht näher herankommt
+        bool near = dist <= reach * 0.85 || dist <= reach && b.TargetDistance - dist < 0.01;
         b.TargetDistance = dist;
-        if (dist <= reach && level && b.AttackCooldown <= 0)
+        if (near && b.Swing <= 0 && b.AttackCooldown <= 0 && InBiteReach(e, def, target))
         {
-            b.AttackCooldown = 1.2;
-            if (b.SinceStrike > Figures.AnimalMotion.StrikeLead + 0.15) ShowStrike(e, b); // kam überraschend, etwa ein Sprung vor das Maul
-            HurtPlayer(target, def.Damage * _info.Settings.CreatureStrength, DamageCause.Creature, pos, def.Attack);
-            var push = dist > 0.01 ? new Vec3d(dx / dist * 6, 4.5, dz / dist * 6) : new Vec3d(0, 4.5, 0);
-            target.Conn.Send(new KnockbackMsg(push));
+            (b.Swing, b.SwingAt, b.AttackCooldown) = (def.StrikeLead, target.Id, def.StrikePause);
+            ShowStrike(e, b);
+            if (!def.StrikesRunning) return 0;
         }
-        return speed;
+        return dist < reach * 0.8 ? 0 : def.RunSpeed; // nicht in den Spieler hineinlaufen
+    }
+
+    /// <summary>Cosinus von 20 Grad: So weit neben der Richtung, in die es ausgeholt hat, trifft ein Schlag noch.</summary>
+    private const double StrikeCone = 0.94;
+
+    private static double StrikeReach(CreatureDef def) => def.AttackRange + PlayerBody.HalfWidth;
+
+    /// <summary>Ist der Spieler in Reichweite, und steht nichts dazwischen, was einen Hieb aufhält (<see cref="Melee.Sees"/>)?</summary>
+    private bool InBiteReach(ServerEntity e, CreatureDef def, PlayerSession s)
+    {
+        var pos = e.Body.Position;
+        double stands = def.Category != CreatureCategory.Monster && !e.Body.OnGround ? System.Math.Min(pos.Y, e.Brain!.Beast.StoodAt) : pos.Y; // im Sprung reicht ein Tier nicht höher
+        if (HorizontalDistance(s.Position, pos) > StrikeReach(def) || System.Math.Abs(s.Position.Y - stands) > 1.9) return false; // zwei Blöcke höher ist man sicher
+        var mouth = pos + new Vec3d(0, def.Height * 0.75, 0);
+        var way = s.Position + new Vec3d(0, PlayerBody.Height / 2, 0) - mouth;
+        return way.Length < 0.1 || Melee.Sees(_world, mouth, way * (1 / way.Length), s.Position, PlayerBody.HalfWidth, PlayerBody.Height);
+    }
+
+    /// <summary>
+    /// Der begonnene Schlag läuft weiter, auch wenn das Tier dabei getroffen wird. Am Ende trifft er, wer dann noch in Reichweite, in Sicht und vor ihm
+    /// steht; sonst geht er ins Leere, und die Pause läuft trotzdem. Wer schon in ihm steht, den trifft er immer: So nah springt die Richtung hin und her.
+    /// </summary>
+    private void SwingOn(ServerEntity e, CreatureDef def, CreatureBrain b)
+    {
+        if (b.TargetPlayer != b.SwingAt) { b.Swing = 0; return; } // es hat abgelassen
+        b.Swing -= Dt;
+        if (b.Swing > 1e-6) return;
+        b.Swing = 0;
+        if (e.Kind == EntityKind.Scurrier) LeapBack(b); // GameServer.Monsters.cs
+        if (!_players.TryGetValue(b.SwingAt, out var s) || s.Dead || !InBiteReach(e, def, s)) return;
+        double dx = s.Position.X - e.Body.Position.X, dz = s.Position.Z - e.Body.Position.Z, dist = System.Math.Sqrt(dx * dx + dz * dz);
+        if (dist > def.HalfWidth && -System.Math.Sin(e.Yaw) * dx - System.Math.Cos(e.Yaw) * dz < dist * StrikeCone) return;
+        float damage = def.Damage * _info.Settings.CreatureStrength;
+        if (!HurtPlayer(s, damage, DamageCause.Creature, e.Body.Position, def.Attack, def.Level)) return;
+        NoteBite(b, s); // GameServer.Pursuit.cs
+        double push = Combat.Shove(damage);
+        s.Conn.Send(new KnockbackMsg(dist > 0.01 ? new Vec3d(dx / dist * push, 4.5, dz / dist * push) : new Vec3d(0, 4.5, 0)));
     }
 
     /// <summary>Rennt von einer Stelle weg. Gibt das Tempo zurück.</summary>
@@ -172,10 +229,9 @@ public sealed partial class GameServer
         else if (b.Timer <= 0)
         {
             b.Timer = 3 + _rng.NextDouble() * 6;
-            b.WanderTarget = HerdPull(e, b) ?? (_rng.NextDouble() < 0.6
-                ? pos + new Vec3d((_rng.NextDouble() - 0.5) * 16, 0, (_rng.NextDouble() - 0.5) * 16)
-                : null);
+            b.WanderTarget = NextGoal(e, b); // GameServer.Straying.cs
         }
+        b.Beast.HauntFor += Dt;
         if (b.WanderTarget is not { } w) return 0;
         double dx = w.X - pos.X, dz = w.Z - pos.Z;
         double dist = System.Math.Sqrt(dx * dx + dz * dz);
@@ -185,6 +241,7 @@ public sealed partial class GameServer
             return 0;
         }
         wishX = dx / dist; wishZ = dz / dist;
+        if (!e.Body.AtWater && !OverTheStep(e, b, wishX, wishZ)) { Balk(b); return 0; } // am Ufer zieht es sich gleich hinauf
         e.Yaw = (float)System.Math.Atan2(-wishX, -wishZ);
         return def.WalkSpeed;
     }
@@ -192,27 +249,33 @@ public sealed partial class GameServer
     /// <summary>Ein Schritt in die gewünschte Richtung, über eine Stufe mit einem Sprung.</summary>
     private void Move(ServerEntity e, CreatureBrain b, double wishX, double wishZ, double speed)
     {
-        bool jump = e.Body.Blocked && speed > 0 && (e.Body.OnGround || e.Body.InWater || e.Body.AtWater);
+        if (b.Swing > 0 && !Creatures.Get(e.Kind).StrikesRunning) speed = 0; // holt gerade aus
+        bool jump = e.Body.Blocked && speed > 0 && (e.Body.InWater || e.Body.AtWater || e.Body.OnGround);
         e.Body.Step(_world, wishX, wishZ, speed, jump, Dt, b.Stun > 0 ? 2 : 10);
-        if (b.WanderTarget is not null && e.Body.Blocked && !jump && !e.Body.AtWater) b.WanderTarget = null; // am Ufer zieht es sich gleich hinauf
     }
 
     /// <summary>
-    /// Holt das Tier jetzt aus? Wenn es in <see cref="Figures.AnimalMotion.StrikeLead"/> Sekunden zuschlagen kann: Die Pause seit dem letzten Schlag
-    /// ist dann um, und so schnell, wie der Abstand gerade schrumpft, ist das Ziel dann in Reichweite. Weicht es aus, geht der Schlag ins Leere.
+    /// Für alle, die aus dem Lauf zubeißen (auf der Jagd, im Wasser): Holt das Tier jetzt aus? Wenn es in <see cref="CreatureDef.StrikeLead"/>
+    /// Sekunden zuschlagen kann: Die Pause seit dem letzten Schlag ist dann um, und so schnell, wie der Abstand gerade schrumpft, ist das Ziel dann in
+    /// Reichweite.
     /// </summary>
-    private static bool WillStrike(CreatureBrain b, double dist, double reach)
+    private static bool WillStrike(CreatureDef def, CreatureBrain b, double dist, double reach)
     {
-        const double Lead = Figures.AnimalMotion.StrikeLead;
-        double closing = double.IsFinite(b.TargetDistance) ? System.Math.Clamp((b.TargetDistance - dist) / Dt, 0, 10) : 0;
-        return b.AttackCooldown <= Lead + Dt / 2 && b.SinceStrike > Figures.AnimalMotion.StrikeSeconds && dist - closing * Lead <= reach;
+        double lead = def.StrikeLead, closing = double.IsFinite(b.TargetDistance) ? System.Math.Clamp((b.TargetDistance - dist) / Dt, 0, 10) : 0;
+        return b.AttackCooldown <= lead + Dt / 2 && b.SinceStrike > lead + Figures.AnimalMotion.StrikeSeconds && dist - closing * lead <= reach;
     }
 
     private void ShowStrike(ServerEntity e, CreatureBrain b)
     {
         b.SinceStrike = 0;
         SendToKnowing(e.Id, new EntityStrikeMsg(e.Id));
-        EmitStrike(e);
+    }
+
+    /// <summary>Der Klang eines Schlags beginnt so spät, dass sein Schlag mit dem Treffer kommt (<see cref="Audio.CreatureNoise.Strike"/>).</summary>
+    private void StrikeNoise(ServerEntity e, CreatureDef def, CreatureBrain b)
+    {
+        double at = System.Math.Max(Dt / 2, def.StrikeLead - Figures.AnimalMotion.StrikeLead);
+        if (b.SinceStrike >= at && b.SinceStrike - Dt < at) EmitStrike(e); // GameServer.CreatureNoise.cs
     }
 
     private PlayerSession? NearestPlayer(Vec3d pos, double within)
@@ -235,6 +298,13 @@ public sealed partial class GameServer
     }
 
     // ---------------- Kampf ----------------
+
+    /// <summary>Schwimmt der Spieler? Dann steht ihm das Wasser bis zur Brust; <paramref name="grounded"/>: Er hat noch Grund unter den Füßen.</summary>
+    private bool Afloat(PlayerSession s, out bool grounded)
+    {
+        grounded = !Airborne(s); // GameServer.Monsters.cs
+        return s.Boat is null && Waters.Contains(_world, s.Position + new Vec3d(0, 1.1, 0));
+    }
 
     private void HandleAttack(PlayerSession s, int entityId)
     {
@@ -265,26 +335,35 @@ public sealed partial class GameServer
         var center = e.Body.Position + new Vec3d(0, def.Height / 2, 0);
         var weapon = Items.ItemRegistry.Tool(s.Inventory.SelectedStack);
         var gun = Items.GunStats.Of(s.Inventory.SelectedStack, _guns); // mit dem Bajonett sticht man zu, ohne schlägt man nur
-        if ((center - eye).Length > PlayerAttackReach + (weapon?.ExtraReach ?? 0) + (gun?.Reach ?? 0) + def.HalfWidth + def.Height / 2) return;
+        var strike = Combat.StrikeOf(s.Inventory.SelectedStack, gun);
+        // Das Spiel meldet den Angriff im Moment des Treffers (Physics/Swing.cs); hier zählt, ob er bis dorthin reicht und nichts Festes davor steht
+        if (Melee.Gap(s.Position, eye.Y, e.Body.Position, def.HalfWidth, def.Height) > strike.Blow.Reach + Melee.Slack) return;
+        if (!Melee.Sees(_world, eye, Items.Hunting.Direction(s.Yaw, s.Pitch), e.Body.Position, def.HalfWidth, def.Height)) return;
 
-        s.AttackCooldown = Items.ToolForms.AttackSeconds(weapon);
+        s.AttackCooldown = strike.Blow.Seconds - AttackSlack;
         if (weapon is not null) WearSelected(s);
         // Die Schadensart richtet sich nach der Waffe in der Hand (Schwert und Axt hauen, Speer und Spitzhacke stechen, Hammer, Keule und Faust schlagen)
         EmitSound(Sounds.Struck(weapon, gun is { Stab: > 0 }), center);
-        HurtCreature(e, def, b, s, (weapon?.Damage ?? Items.ItemRegistry.FistDamage) + (gun?.Stab ?? 0), weapon?.Penetration ?? 0,
-            gun is { Stab: > 0 } ? Items.DamageType.Pierce : Items.DamageTypes.Of(weapon), e.Body.Position - s.Position);
+        double damage = strike.Damage;
+        if (Afloat(s, out bool grounded)) damage *= Combat.Afloat(strike.Type, grounded);
+        HurtCreature(e, def, b, s, Combat.Through(damage, strike.Blow.Level, def, strike.Type), e.Body.Position - s.Position);
     }
 
     /// <summary>
-    /// Ein Treffer (Faust, Waffe, Pfeil oder Speer) von <paramref name="s"/>: Schaden durch die Rüstung des Tiers gegen die
-    /// Schadensart <paramref name="type"/> (<see cref="CreatureDef.ArmorAgainst"/>, mit <paramref name="penetration"/>), Rückstoß in
-    /// Richtung <paramref name="push"/>, Fliehen oder Wehren, Alarm in der Herde und gegebenenfalls Tod.
+    /// Ein Treffer (Faust, Waffe, Pfeil oder Speer) von <paramref name="s"/>, der <paramref name="through"/> Leben kostet, die Rüstung ist schon
+    /// abgezogen (<see cref="Combat.Through(double, int, CreatureDef, Items.DamageType)"/>): Rückstoß in Richtung <paramref name="push"/>, Fliehen oder
+    /// Wehren, Alarm in der Herde und gegebenenfalls Tod. Kurz nach einem Treffer prallt der nächste ab, außer es ist eine Kugel
+    /// (<paramref name="bullet"/>).
     /// </summary>
-    private void HurtCreature(ServerEntity e, CreatureDef def, CreatureBrain b, PlayerSession s, float damage, float penetration, Items.DamageType type, Vec3d push)
+    private void HurtCreature(ServerEntity e, CreatureDef def, CreatureBrain b, PlayerSession s, float through, Vec3d push, bool bullet = false)
     {
+        // Der schnellste Schwung dauert genauso lange: Kommt er wegen der Laufzeit etwas früher an, zählt er trotzdem
+        if (!bullet && HurtClock - e.HurtAt < Combat.GraceSeconds - AttackSlack) return;
+        if (through > Combat.GraceFrom) e.HurtAt = HurtClock;
         if (b.Sleep > 0 || b.Doze > 0) WakeCreature(e, b);
+        b.Beast.HitAt = Clock;
         var center = e.Body.Position + new Vec3d(0, def.Height / 2, 0);
-        e.Health -= Combat.ThroughArmor(damage, def.ArmorAgainst(type), penetration);
+        e.Health -= through;
         TellHurt(e);
 
         double dx = push.X, dz = push.Z;
@@ -297,6 +376,7 @@ public sealed partial class GameServer
         bool pup = Livestock.IsYoungOf(def.Kind, b.Variant);
         bool fighter = def.Category != CreatureCategory.Passive && !pup || b.FightTime > 0
                        || _rng.NextDouble() < Livestock.FightChance(def.Kind, b.Variant);
+        if (TemperOf(e) is { } temper) fighter = Stands(e, temper, s, forYoung: false); // Bären (GameServer.Temper.cs)
         // Der Riffhai wehrt sich, bis er schwer verletzt ist
         if (WaterCreatures.FightSeconds(def.Kind) > 0) fighter = _info.Settings.CreatureHostility != CreatureHostility.Off && e.Health > def.Health * 0.35;
         if (fighter && def.Category == CreatureCategory.Passive && Livestock.Is(def.Kind) && e.Health > 0 && e.Health < def.Health * Livestock.FleeHealth && _rng.NextDouble() < 0.8)
@@ -323,6 +403,8 @@ public sealed partial class GameServer
         else
         {
             b.TargetPlayer = s.Id;
+            StartChase(b.Beast);
+            if (b.Beast.Left == s.Id) b.Beast.LeaveUntil = 0;
             b.FightTime = WaterCreatures.FightSeconds(def.Kind) is > 0 and var angry ? angry : Livestock.Of(def.Kind)?.FightSeconds ?? 30;
             b.FleeTime = 0;
         }
@@ -333,8 +415,11 @@ public sealed partial class GameServer
         if (e.Kind == EntityKind.Scurrier) FrightenPack(e, s); // GameServer.Monsters.cs
     }
 
-    /// <summary>Das Tier oder Monster ist tot: Ausrüstung, Kadaver oder Beute bleiben liegen.</summary>
-    private void CreatureDies(ServerEntity e, CreatureDef def)
+    /// <summary>
+    /// Das Tier oder Monster ist tot: Ausrüstung, Kadaver oder Beute bleiben liegen. <paramref name="torn"/>: Ein Raubtier hat es gerissen, dann
+    /// liegt auch ein Jungtier als Kadaver da, an dem es fressen kann. Ohne <paramref name="drops"/> bleibt nichts.
+    /// </summary>
+    private void CreatureDies(ServerEntity e, CreatureDef def, bool torn = false, bool drops = true)
     {
         var center = e.Body.Position + new Vec3d(0, def.Height / 2, 0);
         EmitDying(e, def);
@@ -343,8 +428,8 @@ public sealed partial class GameServer
         if (e.Harnessed) SpawnDroppedItem(center, new Items.ItemStack(Items.ItemIds.Halter, 1), RandomToss(2), 0.3); // das Halfter überlebt sein Tier
         // Tiere bleiben als Kadaver liegen (ausnehmen mit dem Messer), Monster zerfallen und lassen ihre Beute fallen: nur hier, wo ein
         // Spieler sie getötet hat, nicht im Tageslicht und nicht beim Verschwinden. Küken geben nichts (Vintage Story).
-        if (def.Kind == EntityKind.Chicken && e.Brain?.Variant == Chickens.Chick) { }
-        else if (Livestock.Of(def.Kind) is { } young && Livestock.IsYoung(e.Brain?.Variant ?? 0))
+        if (!drops || def.Kind == EntityKind.Chicken && e.Brain?.Variant == Chickens.Chick) { }
+        else if (!torn && Livestock.Of(def.Kind) is { } young && Livestock.IsYoung(e.Brain?.Variant ?? 0))
         {
             // Frischling und Lamm: kleine Ausbeute gleich am Boden (Vintage Story: eigener kleiner Kadaver, vorläufig)
             foreach (var drop in young.BabyDrops)
@@ -355,7 +440,7 @@ public sealed partial class GameServer
         }
         else if (Remains.LeavesCarcass(def))
         {
-            var carcass = _entities.SpawnRemains(EntityKind.Carcass, def.Kind, e.Body.Position, e.Yaw, e.Nutrition, e.Brain?.Variant ?? 0);
+            var carcass = _entities.SpawnRemains(EntityKind.Carcass, def.Kind, e.Body.Position, e.Yaw, e.Nutrition, e.Brain?.Variant ?? 0, e.Breed);
             carcass.Body.Velocity = e.Body.Velocity with { X = e.Body.Velocity.X * 0.3, Z = e.Body.Velocity.Z * 0.3 };
         }
         else
@@ -395,8 +480,12 @@ public sealed partial class GameServer
         {
             if (e.Def is null || e.Removed) continue;
             if (e.Brain?.Tame == true) continue; // zahme Tiere bleiben
-            bool anyoneNear = _players.Values.Any(s => HorizontalDistance(s.Position, e.Body.Position) < DespawnDistance);
-            if (!anyoneNear) { _entities.Remove(e); continue; }
+            if (IsForgotten(e))
+            {
+                if (!StaysBehind(e)) _entities.Remove(e); // GameServer.Pens.cs
+                continue;
+            }
+            if (e.Brain is { } near) near.Beast.Leaving = false;
 
             // Schlickgänger zerfallen im Tageslicht langsam zu Schlamm, auch Dornspucker und Huscher vergehen.
             if (e.Def.Fades && daylight > 0.5 && _rng.NextDouble() < 0.05)
@@ -418,18 +507,21 @@ public sealed partial class GameServer
         foreach (var s in _players.Values)
         {
             if (s.Dead) continue;
-            int animals = 0, wild = 0, monsters = 0;
+            int animals = 0, wild = 0, monsters = 0, hunters = 0;
             foreach (var e in _entities.All)
             {
-                if (e.Def is null || WaterCreatures.Is(e.Kind) || HorizontalDistance(s.Position, e.Body.Position) > 96) continue;
+                if (e.Def is null || WaterCreatures.Is(e.Kind) || HorizontalDistance(s.Position, e.Body.Position) > CountDistance) continue;
                 if (e.Def.Category == CreatureCategory.Monster) monsters++;
+                else if (e.Brain is { Tame: false, Beast.Penned: true }) continue; // hinter seinem Zaun nimmt es keinem auf der Weide den Platz
+                else if (InstinctsForTest && IsWildHunter(e)) hunters++;
                 else
                 {
                     animals++;
                     if (e.Brain?.Tame != true) wild++;
                 }
             }
-            if (animals < AnimalsPerPlayer) TrySpawnAnimals(s, wild);
+            if (InstinctsForTest && !KeepPredatorsAwayForTest && PackComes(s, hunters)) TrySpawnAnimals(s, wild, hunters, onlyHunters: true); // GameServer.Packs.cs
+            if (animals < AnimalsPerPlayer + Hunger.MorePrey(hunters, AnimalsPerPlayer)) TrySpawnAnimals(s, wild, hunters);
             if (monstersAllowed && monsters < MonstersPerPlayer)
             {
                 for (int i = 0; i < 3; i++) TrySpawnMonster(s, daylight);
@@ -440,9 +532,10 @@ public sealed partial class GameServer
     /// <summary>
     /// Ein Versuch, eine Herde um den Spieler erscheinen zu lassen. Boden, Arten und Dichte richten sich nach der Klimazone der Stelle
     /// (<see cref="Wildlife"/>); <paramref name="wild"/> ist die Zahl der wilden Tiere, die schon um ihn stehen (die eigene Herde im Pferch soll
-    /// die karge Tundra nicht leeren).
+    /// die karge Tundra nicht leeren), <paramref name="hunters"/> die der wilden Raubtiere, die eigene Plätze haben (<see cref="Hunger.MostHunters"/>).
+    /// <paramref name="onlyHunters"/>: Es kommen Raubtiere, und die Zahl der übrigen Tiere spielt keine Rolle.
     /// </summary>
-    private void TrySpawnAnimals(PlayerSession s, int wild)
+    private void TrySpawnAnimals(PlayerSession s, int wild, int hunters, bool onlyHunters = false)
     {
         double angle = _rng.NextDouble() * System.Math.Tau;
         double dist = 24 + _rng.NextDouble() * 40;
@@ -454,11 +547,74 @@ public sealed partial class GameServer
         if (_players.Values.Any(p => HorizontalDistance(p.Position, new Vec3d(x, y, z)) < 20)) return;
 
         var fauna = Wildlife.Of(zone, Wildlife.IsOasis(_world.Generator, x, z));
-        if (wild >= fauna.Cap || fauna.Chance < 1 && _rng.NextDouble() >= fauna.Chance) return;
+        if (!onlyHunters && wild >= fauna.Cap + Hunger.MorePrey(hunters, fauna.Cap) || fauna.Chance < 1 && _rng.NextDouble() >= fauna.Chance) return;
         var weights = Wildlife.Weights(fauna, _climate.MeanTemperature(x, z), _world.Generator.Rain(x, z, y - 1) / 255.0, y);
-        if (Wildlife.Pick(weights, _rng.NextDouble()) is not { } kind) return;
+        if (onlyHunters) weights.RemoveAll(w => !Hunger.Hunts(w.Kind, Livestock.Male));
+        else if (!HuntersFill(s)) weights.RemoveAll(w => Hunger.Hunts(w.Kind, Livestock.Male));
+        if (PickBreed(weights, zone, x, y, z) is not var (kind, breed)) return;
+        var members = Wildlife.HerdOf(kind, zone, _rng);
+        bool hunts = InstinctsForTest && Hunger.Hunts(kind, Livestock.Male);
+        if (!GetsAway(x, y, z)) return; // GameServer.Straying.cs
+        if (hunts)
+        {
+            if (!HunterMayAppear(kind, breed, new Vec3d(x + 0.5, y, z + 0.5))) return;
+            int room = HunterRoom(new Vec3d(x, y, z));
+            if (members.Count > room)
+            {
+                if (room < Hunger.MostHunters) return; // hier lebt schon eine Gruppe
+                members.RemoveRange(room, members.Count - room); // ein großes Rudel kommt ohne die letzten Welpen
+            }
+        }
+        else if (wild >= fauna.Cap && fauna.Cap + Hunger.MorePrey(hunters, fauna.Cap) - wild is var few && members.Count > few) members.RemoveRange(few, members.Count - few);
         // Vintage-Treue 7, Teil 3: als Herde mit gemeinsamer Kennung
-        SpawnHerd(kind, new Vec3d(x + 0.5, y + 0.05, z + 0.5), spot => StandsOnLand(spot, zone), Wildlife.HerdOf(kind, zone, _rng));
+        var at = new Vec3d(x + 0.5, y + 0.05, z + 0.5);
+        if (hunts) _toll.Packs++;
+        foreach (var e in SpawnHerd(kind, at, spot => StandsOnLand(spot, zone) && spot.ToBlockPos() is var feet && GetsAway(feet.X, feet.Y, feet.Z) && (!hunts || HunterMayAppear(kind, breed, spot)), members, breed))
+            e.Brain!.Beast.Fed = WildHunger();
+    }
+
+    private static bool IsWildHunter(ServerEntity e) => e.Def is { Category: CreatureCategory.Predator } && e.Brain is not ({ Tame: true } or { Beast.Penned: true });
+
+    /// <summary>
+    /// So viele Raubtiere dürfen an dieser Stelle noch dazukommen, damit um keinen Spieler mehr als <see cref="Hunger.MostHunters"/> leben. Wer beieinander
+    /// steht, teilt sich also ein Rudel.
+    /// </summary>
+    private int HunterRoom(Vec3d spot)
+    {
+        int room = Hunger.MostHunters;
+        foreach (var p in _players.Values)
+            if (HorizontalDistance(p.Position, spot) <= CountDistance)
+                room = System.Math.Min(room, Hunger.MostHunters - _entities.CountWhere(e => !e.Removed && IsWildHunter(e) && HorizontalDistance(p.Position, e.Body.Position) <= CountDistance));
+        return room;
+    }
+
+    private double WildHunger() => Hunger.AtStart(Hunger.IsLean(_calendar.Seasons ? _calendar.Month : Time.GameCalendar.StartMonth), _rng.NextDouble());
+
+    /// <summary>
+    /// Art und Rasse für diese Stelle. Lebt von der gezogenen Art hier keine Rasse (oder hält sie Winterruhe), kommt eine andere Art: So bleibt die Zahl
+    /// der Tiere, wie sie ist.
+    /// </summary>
+    private (EntityKind Kind, byte Breed)? PickBreed(List<(EntityKind Kind, double Weight)> weights, ClimateZone zone, int x, int y, int z)
+    {
+        var place = new Place(_climate.MeanTemperature(x, z), _world.Generator.Rain(x, z, y - 1) / 255.0, y, zone, zone == ClimateZone.Tundra && NearSea(x, z));
+        bool deepWinter = _calendar.Seasons && Breeds.DeepWinter(_calendar.YearFraction);
+        while (Wildlife.Pick(weights, _rng.NextDouble()) is { } kind)
+        {
+            if (Breeds.PickAt(kind, place, deepWinter, _rng.NextDouble()) is { } breed) return (kind, breed);
+            weights.RemoveAll(w => w.Kind == kind);
+        }
+        return null;
+    }
+
+    /// <summary>Liegt in acht Richtungen binnen hundert Blöcken Meer?</summary>
+    private bool NearSea(int x, int z)
+    {
+        for (int k = 0; k < 16; k++)
+        {
+            double a = k * System.Math.PI / 4, far = k < 8 ? 50 : 100;
+            if (_world.Generator.IsSeaCountry(x + (int)(System.Math.Cos(a) * far), z + (int)(System.Math.Sin(a) * far))) return true;
+        }
+        return false;
     }
 
     /// <summary>So tief (Blöcke) darf der Boden unter einem Herdentier liegen, das neben dem ersten erscheint: am Hang fällt es ein Stück.</summary>
@@ -489,7 +645,11 @@ public sealed partial class GameServer
         (EntityKind, Vec3d, ushort)[] found = [];
         RunOnTick(() =>
         {
-            for (int i = 0; i < seconds; i++) SpawnAndDespawn();
+            for (int i = 0; i < seconds; i++)
+            {
+                SpawnAndDespawn();
+                for (int t = 0; t < TicksPerSecond; t++) LookIntoAPen();
+            }
             found = [.. _entities.All.Where(e => !e.Removed && e.Def is { Category: not CreatureCategory.Monster })
                 .Select(e => (e.Kind, e.Body.Position, GroundUnder(e.Body.Position)))];
         });

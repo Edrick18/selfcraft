@@ -158,7 +158,8 @@ public static class FarMeshTests
     public static void HousesStandAtTheHorizon()
     {
         ushort stairs = Enumerable.Range(BlockIds.ShapesFrom, 4000).Select(i => (ushort)i).First(Shapes.Is), roof = Enumerable.Range(BlockIds.RoofsFrom, 4000).Select(i => (ushort)i).First(Roofs.Is);
-        var parts = new (BlockPos At, ushort Id)[] { (new(20, 96, 8), stairs), (new(22, 97, 8), roof), (new(24, 96, 8), BlockIds.Torch), (new(26, 96, 8), BlockIds.LampFrom), (new(28, 96, 8), BlockIds.WattleFence) };
+        var parts = new (BlockPos At, ushort Id)[] { (new(20, 96, 8), stairs), (new(22, 97, 8), roof), (new(24, 96, 8), BlockIds.Torch), (new(26, 96, 8), BlockIds.LampFrom), (new(28, 96, 8), BlockIds.WattleFence),
+            (new(20, 96, 14), BlockIds.RoughFence), (new(22, 96, 14), BlockIds.StoneFence), (new(24, 96, 14), BlockIds.BoardGate), (new(26, 96, 14), BlockIds.IronFence) };
         var map = Flat(m =>
         {
             for (int x = 4; x < 12; x++)

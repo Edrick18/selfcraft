@@ -167,7 +167,7 @@ public static class Rooms
     /// <summary>Schließt der Block den Raum ab? Feste, undurchsichtige Blöcke, geschlossene Türen, Falltüren und Rolltore.</summary>
     public static bool IsWall(ushort id) =>
         Steam.IsMain(id) // ihre Dämmung füllt das Loch in der Wand, durch das sie geht
-        || BlockRegistry.IsSolid(id) && (BlockRegistry.IsOpaque(id) || Doors.IsDoor(id) || id == BlockIds.WattleFence
+        || BlockRegistry.IsSolid(id) && (BlockRegistry.IsOpaque(id) || Doors.IsDoor(id) || Fences.Is(id)
             || BlockRegistry.Get(id).Render == RenderKind.Box || Gates.ClosesRoom(id) || Glazing.IsGlass(id) || Built.ClosesRoom(id))
         && !BlockRegistry.IsLiquid(id);
 

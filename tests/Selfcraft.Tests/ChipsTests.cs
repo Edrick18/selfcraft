@@ -96,7 +96,7 @@ public static class ChipsTests
         {
             Server.SetSlotForTest("Anna", 0, stack);
             Anna.SelectSlot(0);
-            Wait(() => Anna.Inventory[0] == stack, "in der Hand");
+            Wait(() => Assert.Placed(Anna.Inventory[0], stack), "in der Hand");
         }
 
         public void Dispose()

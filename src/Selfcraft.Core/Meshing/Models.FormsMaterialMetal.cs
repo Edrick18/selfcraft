@@ -59,21 +59,6 @@ public static partial class Models
     }
 
     /// <summary>
-    /// Blech: eine große, dünne Tafel, die von vorn gesehen wird; leicht gewellt (drei Streifen mit versetzter Tiefe wie getriebenes Blech), vorn drei Nieten,
-    /// dahinter eine zweite, schiefe Tafel, damit man die Lagen sieht.
-    /// </summary>
-    private static List<ModelBox> MfPlate(int surface, int edge) =>
-    [
-        MfR(0.4f, 0.3f, -1.5f, 11.4f, 9.4f, -0.6f, surface, 0, 0, -5, 5.9f, 4.8f, -1, edge, edge),
-        MfB(0, 0, 0, 3.7f, 9, 0.9f, surface, edge, edge),
-        MfB(3.7f, 0, 0.35f, 7.4f, 9, 1.25f, surface, edge, edge),
-        MfB(7.4f, 0, 0.1f, 11, 9, 1, surface, edge, edge),
-        MfB(0.7f, 0.7f, 0.9f, 1.6f, 1.6f, 1.35f, edge),
-        MfB(0.7f, 7.4f, 0.9f, 1.6f, 8.3f, 1.35f, edge),
-        MfB(9.4f, 4, 1, 10.3f, 4.9f, 1.45f, edge),
-    ];
-
-    /// <summary>
     /// Schmiedestück: unfertig, ein dicker, vierkantiger Kopf, ein Hals, ein flach geschlagener Körper und eine abgestufte Spitze, an der man die Hammerschläge
     /// sieht; die breite Seite zeigt nach vorn.
     /// </summary>
@@ -219,90 +204,7 @@ public static partial class Models
         list.Add(MfB(right - rim, y0 + b, -thick * 0.6f, right, y1 - a, thick * 0.6f, edge));
     }
 
-    // ---------------- Klingen und Köpfe aus Stein ----------------
-
-    /// <summary>
-    /// Die fünf Teile aus Feuerstein oder geschliffenem Stein (Klinge, Beilkopf, Schaufelblatt, Hackenblatt, Speerspitze) in Lagen von unten nach oben:
-    /// (von, bis, links, rechts, halbe Dicke). Wie die Umrisse der Vorlagen im Bild, nur mit Dicke: in der Mitte am dicksten, zur Schneide hin dünn.
-    /// </summary>
-    private static readonly (float Y0, float Y1, float L, float R, float T)[][] MfHeadRows =
-    [
-        [ // Klinge: lang und schmal, unten die Angel, in der Mitte am breitesten
-            (0, 1.5f, -0.9f, 0.9f, 0.5f), (1.5f, 3.0f, -1.4f, 1.4f, 0.7f), (3.0f, 5.0f, -1.9f, 1.7f, 0.8f), (5.0f, 7.0f, -2.0f, 1.9f, 0.8f),
-            (7.0f, 9.0f, -1.7f, 1.5f, 0.7f), (9.0f, 10.5f, -1.1f, 1.0f, 0.55f), (10.5f, 11.5f, -0.55f, 0.5f, 0.4f), (11.5f, 12.1f, -0.2f, 0.2f, 0.3f),
-        ],
-        [ // Beilkopf: unten der stumpfe Nacken, nach oben breiter, oben die Schneide
-            (0, 1.5f, -1.4f, 1.4f, 1.2f), (1.5f, 3.5f, -1.9f, 1.9f, 1.7f), (3.5f, 5.5f, -2.6f, 2.6f, 1.9f), (5.5f, 7.5f, -3.4f, 3.4f, 1.5f),
-            (7.5f, 9.5f, -4.2f, 4.2f, 1.0f), (9.5f, 10.5f, -4.6f, 4.6f, 0.55f), (10.5f, 11.1f, -4.5f, 4.5f, 0.3f),
-        ],
-        [ // Schaufelblatt: oben die schmale Angel, darunter das breite, flache Blatt
-            (0, 0.6f, -1.6f, 1.6f, 0.4f), (0.6f, 1.6f, -2.8f, 2.8f, 0.5f), (1.6f, 3.1f, -3.8f, 3.8f, 0.65f), (3.1f, 5.1f, -4.4f, 4.4f, 0.8f),
-            (5.1f, 7.1f, -4.2f, 4.2f, 0.9f), (7.1f, 9.1f, -3.6f, 3.6f, 0.9f), (9.1f, 11.1f, -1.1f, 1.1f, 0.8f),
-        ],
-        [ // Hackenblatt: die Angel nach oben, unten das breite, kurze Blatt quer dazu
-            (0, 0.7f, -3.4f, 3.4f, 0.4f), (0.7f, 1.5f, -4.4f, 4.4f, 0.6f), (1.5f, 3.5f, -5.4f, 5.4f, 0.9f), (3.5f, 6.0f, -4.8f, 4.8f, 1.0f),
-            (6.0f, 8.5f, -0.9f, 0.9f, 0.8f),
-        ],
-        [ // Speerspitze: lang, die Angel unten, die breiteste Stelle im unteren Drittel
-            (0, 2.0f, -0.8f, 0.8f, 0.6f), (2.0f, 3.5f, -1.4f, 1.4f, 0.8f), (3.5f, 5.5f, -2.1f, 2.1f, 0.9f), (5.5f, 7.5f, -2.3f, 2.3f, 0.9f),
-            (7.5f, 9.5f, -1.8f, 1.8f, 0.8f), (9.5f, 11.0f, -1.1f, 1.1f, 0.6f), (11.0f, 12.0f, -0.5f, 0.5f, 0.4f), (12.0f, 12.6f, -0.2f, 0.2f, 0.3f),
-        ],
-    ];
-
-    private static (List<ModelBox>, float)? MfHead(int kind, bool ground)
-    {
-        int head = ground ? BlockRegistry.TileToolStone : BlockRegistry.TileToolFlint, edge = ground ? BlockRegistry.TileToolEdge0 + 1 : BlockRegistry.TileToolEdge0;
-        int rind = ground ? head : BlockRegistry.TileCortex; // Feuerstein trägt am stumpfen Ende noch seine helle Rinde
-        var rows = MfHeadRows[kind];
-        var list = new List<ModelBox>();
-        for (int i = 0; i < rows.Length; i++)
-        {
-            var (y0, y1, l, r, t) = rows[i];
-            if (ground) t *= 1.25f; // geschliffen: dicker und runder
-            bool butt = i == 0 && kind is 0 or 1 or 4; // Klinge, Beil und Speer: unten der Nacken
-            MfFlake(list, y0, y1, l, r, t, butt ? rind : head, edge);
-        }
-        MfTurn(list, 0, 0, 0, kind is 0 or 4 ? -30 : -20, 0, 6, 0);
-        return (list, kind switch { 0 => 12, 1 => 10, 2 => 11, 3 => 10, _ => 12.5f });
-    }
-
-    // ---------------- Kettenringe, Plättchen, Bandverbinder, Karren ----------------
-
-    /// <summary>
-    /// Kettenringe: drei ineinander gehängte Glieder (oben und unten je eins quer, in der Mitte eins von vorn), das Ganze um die Hochachse gedreht, damit man
-    /// alle drei sieht. Jedes Glied ist ein Rahmen aus vier Stäben.
-    /// </summary>
-    private static List<ModelBox> MfChainRings(int surface)
-    {
-        var list = new List<ModelBox>
-        {
-            // das mittlere Glied in der X-Y-Ebene
-            MfB(-2.6f, 1.5f, -0.55f, 2.6f, 2.6f, 0.55f, surface), MfB(-2.6f, -2.6f, -0.55f, 2.6f, -1.5f, 0.55f, surface),
-            MfB(-2.6f, -1.5f, -0.55f, -1.5f, 1.5f, 0.55f, surface), MfB(1.5f, -1.5f, -0.55f, 2.6f, 1.5f, 0.55f, surface),
-        };
-        foreach (float y in new[] { 2.8f, -2.8f }) // die beiden quer dazu, in der Z-Y-Ebene, ein Stab greift durch das mittlere
-        {
-            list.Add(MfB(-0.55f, y + 1.5f, -2.6f, 0.55f, y + 2.6f, 2.6f, surface)); list.Add(MfB(-0.55f, y - 2.6f, -2.6f, 0.55f, y - 1.5f, 2.6f, surface));
-            list.Add(MfB(-0.55f, y - 1.5f, -2.6f, 0.55f, y + 1.5f, -1.5f, surface)); list.Add(MfB(-0.55f, y - 1.5f, 1.5f, 0.55f, y + 1.5f, 2.6f, surface));
-        }
-        MfTurn(list, 0, 0, 38, 0, 0, 0, 0);
-        return list;
-    }
-
-    /// <summary>Metallplättchen: fünf kleine Platten, die sich wie ein Kartenfächer aus einem Punkt unten nach oben öffnen; auf der vordersten zwei Nieten.</summary>
-    private static List<ModelBox> MfPlatelets(int surface, int edge)
-    {
-        var list = new List<ModelBox>();
-        float[] turns = [-24, -12, 0, 12, 24];
-        for (int i = 0; i < 5; i++)
-        {
-            float z = i * 0.6f;
-            list.Add(MfR(-2.5f, 0, z, 2.5f, 7, z + 0.5f, surface, 0, 0, turns[i], 0, 0, z, edge, edge));
-        }
-        list.Add(MfB(-1.4f, 4.4f, 2.9f, -0.5f, 5.3f, 3.5f, edge));
-        list.Add(MfB(0.5f, 4.4f, 2.9f, 1.4f, 5.3f, 3.5f, edge));
-        return list;
-    }
+    // ---------------- Bandverbinder, Karren ----------------
 
     /// <summary>
     /// Bandverbinder: ein kurzes Stück Förderband zwischen zwei kleinen Rollen (Achtecke aus Eisen mit Hirnholz an den Seiten), oben und unten die Bahn

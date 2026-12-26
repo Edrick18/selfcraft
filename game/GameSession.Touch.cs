@@ -23,7 +23,7 @@ public partial class GameSession
     private void StepTouch(double delta)
     {
         if (_loaded && _client.Stats is { } stats && _ownBody.Step(delta, stats, EyeUnderwater()) is var (voice, gain, pitch)) _audio.PlayOwn(voice, gain, pitch);
-        bool bag = _inventory.IsOpen, board = _work.IsOpen || _smith.IsOpen || _smithMenu.IsOpen || _core.IsOpen || _signWindow.IsOpen;
+        bool bag = _inventory.IsOpen, board = _work.IsOpen || _smith.IsOpen || _workModes.IsOpen || _core.IsOpen || _signWindow.IsOpen;
         // Gehört das Fenster zu einer Truhe oder einem Ofen, klingt der Deckel (vom Server), nicht die eigene Tasche
         bool lid = _client.Container is { } c && Sounds.Opens(c.Kind, _client.World.GetBlock(c.Pos));
         if (bag != _bagWasOpen && !lid && !_hadLid) Touch.Play(bag ? Sound.BagOpen : Sound.BagClose);

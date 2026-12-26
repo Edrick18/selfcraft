@@ -105,7 +105,7 @@ public static class MetalTests
         Assert.True(FireRules.Fired(BlockIds.Log) == 0 && FireRules.Fired(Metals.RawMold(MoldShape.Axe)) == Metals.Mold(MoldShape.Axe),
             "Brenngrube brennt Gussformen; Holzkohle kommt aus dem Meiler");
         float full = ArmorRules.Protection(Enumerable.Range(0, 4).Select(p => new ItemStack(Metals.Armor(Metal.Iron, (ArmorPiece)p), 1)).ToArray());
-        Assert.True(System.Math.Abs(full - Metals.SetProtection(Metal.Iron) - ArmorParts.Protection(ArmorForm.Padding, ArmorStuff.Linen)) < 1e-4, $"volle Eisenrüstung schützt {full:P0}");
+        Assert.True(System.Math.Abs(full - Metals.SetProtection(Metal.Iron)) < 1e-4, $"volle Eisenrüstung schützt {full:P0}");
     }
 
     [Test]
@@ -201,15 +201,18 @@ public static class MetalTests
             Give(a, hammer, 1);
             Assert.Eventually(() => a.Inventory.CountOf(hammer) == 1, Pump, "alles bekommen");
 
-            // Umbau Schritt 4: Ohne Kamin zündet der Rennofen nicht
-            a.UseBlock(bloomery);
-            Assert.Eventually(() => a.Container?.Kind == ContainerKind.Bloomery, Pump, "Rennofen offen");
-            a.ClickSlot(SlotArea.Inventory, SlotOf(ItemIds.IronOreChunk), 2);
-            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.IronOreChunk) == 0, Pump, "Erz liegt drin");
-            a.ClickSlot(SlotArea.Inventory, SlotOf(ItemIds.Charcoal), 1); // die Hälfte der Holzkohle an den Mauszeiger
+            // Umbau Schritt 4: Ohne Kamin zündet der Rennofen nicht. Er hat kein Fenster, Erz und Holzkohle kommen aus der Hand hinein
+            string Look() => HearthView.BloomeryText(a.Displays.GetValueOrDefault(bloomery));
+            ItemStack[] Slots() => server.ContainerSlotsForTest(bloomery);
+            a.SelectSlot(SlotOf(ItemIds.IronOreChunk));
             Pump();
-            a.ClickSlot(SlotArea.Container, ContainerRules.FuelSlot, 0);
-            Assert.Eventually(() => a.Container!.Slots[ContainerRules.FuelSlot].Id == ItemIds.Charcoal, Pump, "Holzkohle liegt drin");
+            for (int i = 0; i < 9; i++) a.UseBlock(bloomery, many: true);
+            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.IronOreChunk) == 0, Pump, "Erz liegt drin");
+            a.SelectSlot(SlotOf(ItemIds.Charcoal));
+            Pump();
+            for (int i = 0; i < 8; i++) a.UseBlock(bloomery);
+            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Charcoal) == 6 && Slots()[ContainerRules.FuelSlot].Count == 6, Pump, "sechs Holzkohle liegen drin, mehr nimmt er nicht");
+            Assert.True(a.Container is null, "kein Fenster");
             a.SelectSlot(SlotOf(ItemIds.FireDrill));
             Pump();
             a.Ignite(bloomery, false);
@@ -217,22 +220,25 @@ public static class MetalTests
             Thread.Sleep(300);
             Pump();
             Assert.True(a.World.GetBlock(bloomery) == BlockIds.Bloomery, "ohne Kamin bleibt der Rennofen kalt");
-            Assert.True(server.FurnaceInfoForTest(bloomery)?.Contains("Kein Kamin") == true, "die Anzeige nennt, was fehlt");
+            Assert.True(BlockInfo.StateText(a.World, bloomery, BlockIds.Bloomery).Contains("Kein Kamin"), "die Anzeige nennt, was fehlt");
             // Vintage-Treue 6, Teil 3: ein Kamin reicht (Vintage Story); je Luppe 20 Brocken und eine Holzkohle, ein Brand 10 Spielstunden
             server.SetBlockForTest(bloomery.Offset(0, 1, 0), BlockIds.BloomeryChimney);
             a.Ignite(bloomery, false);
             a.Ignite(bloomery, true);
             Assert.Eventually(() => a.World.GetBlock(bloomery) == BlockIds.BloomeryLit, Pump, "mit einem Kamin brennt er (ohne Blasebalg)");
-            Assert.Eventually(() => a.Container is { } c && c.Slots[ContainerRules.InputSlot].Count == 4 && c.Slots[ContainerRules.FuelSlot].Count == 4, Pump,
+            Assert.Eventually(() => Slots()[ContainerRules.InputSlot].Count == 4 && Slots()[ContainerRules.FuelSlot].Count == 4, Pump,
                 "beim Anzünden genommen: 40 Brocken und 2 Holzkohle für zwei Luppen");
-            Assert.True(server.FurnaceInfoForTest(bloomery)?.Contains("Brennt: 2 Luppen") == true, $"die Anzeige nennt den Brand: {server.FurnaceInfoForTest(bloomery)}");
-            Assert.Eventually(() => a.Container is { } c && c.Slots[ContainerRules.OutputSlot] is { Id: ItemIds.Bloom, Count: 2 }, Pump, "zwei Luppen");
+            Assert.Eventually(() => Look().Contains("Brennt: 2 Luppen"), Pump, "die Anzeige nennt den Brand");
+            Assert.Eventually(() => Slots()[ContainerRules.OutputSlot] is { Id: ItemIds.Bloom, Count: 2 }, Pump, "zwei Luppen");
             Assert.Eventually(() => a.World.GetBlock(bloomery) == BlockIds.Bloomery, Pump, "nach dem Brand geht er aus");
-            a.ClickSlot(SlotArea.Container, ContainerRules.InputSlot, 2);
-            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.IronOreChunk) == 4, Pump, "die vier übrigen Brocken zurück");
-            a.ClickSlot(SlotArea.Container, ContainerRules.OutputSlot, 2);
-            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Bloom) == 2, Pump, "Luppen im Inventar");
-            a.CloseInventory();
+            a.SelectSlot(9);
+            Pump();
+            a.UseBlock(bloomery);
+            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Bloom) == 2, Pump, "die leere Hand nimmt zuerst die Luppen");
+            a.SelectSlot(a.Inventory[9].IsEmpty ? 9 : 8);
+            Pump();
+            a.UseBlock(bloomery);
+            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.IronOreChunk) == 4 && a.Inventory.CountOf(ItemIds.Charcoal) == 10, Pump, "dann die vier übrigen Brocken und vier Holzkohle");
 
             // Esse anzünden (mit dem Feuerbohrer in der Hand würde der Rechtsklick sie gleich anzünden, also erst öffnen)
             a.SelectSlot(SlotOf(hammer));
@@ -571,7 +577,7 @@ public static class MetalTests
                 a.ClickSlot(SlotArea.Inventory, SlotOf(id), 2);
                 Assert.Eventually(() => a.Armor[p].Id == id, Pump, $"{ItemRegistry.Get(id).Name} angezogen mit Umschalt+Klick");
             }
-            Assert.True(System.Math.Abs(ArmorRules.Protection(a.Armor) - Metals.SetProtection(Metal.Iron) - ArmorParts.Protection(ArmorForm.Padding, ArmorStuff.Linen)) < 1e-4, "voller Schutz");
+            Assert.True(System.Math.Abs(ArmorRules.Protection(a.Armor) - Metals.SetProtection(Metal.Iron)) < 1e-4, "voller Schutz");
 
             a.SendChat("/schaden 1000");
             Assert.Eventually(() => a.IsDead, Pump, "gestorben");

@@ -51,9 +51,10 @@ public partial class Probe
     }
 
     /// <summary>Was in einer Reihe auf der Wiese steht und mit der Taste N seinen eigenen Marker bekommt.</summary>
-    private static readonly (ushort Block, string Name, MarkIcon Icon)[] Finds =
+    private static (ushort Block, string Name, MarkIcon Icon)[] Finds =>
     [
-        (BlockIds.Mushroom0, "Steinpilz", MarkIcon.Mushroom), (BlockIds.Mushroom0 + 1, "Fliegenpilz", MarkIcon.Mushroom), (HealingHerbs.LavenderBlock, "Lavendel", MarkIcon.Flower),
+        (BlockIds.Mushroom0, Mushrooms.All[0].Name, MarkIcon.Mushroom), (BlockIds.Mushroom0 + 1, Mushrooms.All[1].Name, MarkIcon.Mushroom), // in jeder Welt ein anderer
+        (HealingHerbs.LavenderBlock, "Lavendel", MarkIcon.Flower),
         (BlockIds.BerryBushRipe, "Beerenstrauch", MarkIcon.Berry), (BlockIds.Reed, "Schilf", MarkIcon.Reed), (BlockIds.WildHive, "Wilder Bienenstock", MarkIcon.Hive),
         (BlockIds.RedClay, "Roter Ton", MarkIcon.Ground),
     ];

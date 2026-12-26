@@ -160,6 +160,7 @@ public partial class Probe
             })
             {
                 int foe = server.SpawnWildForTest(kind, At(away, 0));
+                server.SetFedForTest(foe, 0.1); // satt droht der Bär nur und täuscht an
                 bool back = false;
                 await Beasts(s, what, kind, sounds, 7, -16, t =>
                 {
@@ -201,6 +202,20 @@ public partial class Probe
             foreach (var (kind, cry, end, what) in new[] { (EntityKind.Wolf, Sound.WolfHurt, Sound.WolfDie, "Wolf stirbt"), (EntityKind.Bear, Sound.BearGrowl, Sound.BearDie, "Bär stirbt") })
             {
                 int foe = server.SpawnWildForTest(kind, At(3, 0));
+                // Schwer verletzt läuft er davon, und die Figur bleibt stehen: Er kommt zurück vor das Schwert
+                void Strike()
+                {
+                    if (s.Client.Entities.TryGetValue(foe, out var it) && (it.Position - stand).Length > 3) server.MoveAnimalForTest(foe, At(1.8, 0));
+                    s.Client.Attack(foe);
+                }
+                // Der Bär hält elf Hiebe aus: die ersten fallen vor der Aufnahme
+                var from = DateTime.UtcNow;
+                await Until(() =>
+                {
+                    Stay((DateTime.UtcNow - from).TotalSeconds);
+                    Strike();
+                    return server.BeastForTest(foe) is { Health: < 30 };
+                }, 6, what);
                 int cries = Heard(s, cry), ends = Heard(s, end), fists = Heard(s, Sound.Hit);
                 double cried = -9, ended = -9;
                 await Beasts(s, what, kind, [end], 9, -14, t =>
@@ -208,7 +223,7 @@ public partial class Probe
                     Stay(t);
                     if (Heard(s, cry) != cries) (cries, cried) = (Heard(s, cry), t);
                     if (Heard(s, end) != ends) (ends, ended) = (Heard(s, end), t);
-                    s.Client.Attack(foe);
+                    Strike();
                 });
                 Note($"{what}: letzte Klage {ended - cried:0.00} s vor dem Ende");
                 if (Heard(s, Sound.Hit) != fists) Fail($"{what}: das Schwert klingt auch noch nach der Faust");

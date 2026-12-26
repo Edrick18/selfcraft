@@ -107,5 +107,7 @@ public partial class GameSession
         _guns.ThroughScope = _player.Scoped.Amount;
         _hud.SetScope(_player.Scoped.Amount, _player.Scoped.Fine);
         _hud.OnSights = _player.OnSights;
+        _hud.SetAimSpread(_player.AimSpread);
+        _hud.AimReady = _player.AimReady;
     }
 }

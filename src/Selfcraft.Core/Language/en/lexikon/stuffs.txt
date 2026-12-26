@@ -1,0 +1,45 @@
+Stoffe aus der Natur
+	Materials from nature
+# {0} StuffItems.ReedPerRope
+Ein Seil drehst du aus {0} Schilfhalmen. Schilf und Rohrkolben stehen am Ufer von Seen und Flüssen; mit dem Messer gibt eine Pflanze mehr als mit der Hand.
+	You twist a rope from {0} reed stalks. Reeds and cattails grow on the shores of lakes and rivers. With the knife, a plant gives more than by hand.
+# {0} StuffItems.VinesPerRope
+In warmen, feuchten Wäldern hängen Lianen unter den Kronen. Schneide sie möglichst weit oben ab, dann fällt alles mit herunter. {0} Stränge geben ein Seil.
+	In warm, humid forests, lianas hang below the treetops. Cut them off as high up as you can, then everything below comes down too. {0} strands make one rope.
+Flachszwirn ist dünner und hält kleine Dinge zusammen; ein Seil trägt Lasten.
+	Flax twine is thinner and holds small things together, a rope carries loads.
+An manchen Kiefern ist die Rinde verletzt, dort läuft Harz herunter: ein honiggelber Klumpen mit Tränen. Etwa einer von hundert Stammblöcken trägt ihn, in einem Kiefernwald findet man also alle paar Bäume eine Stelle.
+	On some pines the bark is injured, and resin runs down there: a honey-yellow lump with drips. About one in a hundred log blocks has it, so in a pine forest you find a spot every few trees.
+# {0} WildStuffs.ResinHours / 24:0
+Rechtsklick sammelt das Harz ab, mit bloßen Händen. Die Wunde bleibt, und nach {0} Tagen ist neues Harz da. Merk dir solche Bäume und fäll sie nicht: Beim Fällen geht das Harz verloren.
+	Right-click collects the resin with your bare hands. The wound stays, and after {0} days there is new resin. Remember such trees and do not fell them: felling destroys the resin.
+Harz klebt, dichtet ab und brennt kurz und heiß.
+	Resin sticks, seals, and burns short and hot.
+# {0} StuffItems.ResinPerPitch, {1} StuffItems.CharcoalPerPitch, {2} StuffItems.PitchPerLiter
+Pech ist der älteste Kleber. Stell einen Kochtopf auf die Feuerstelle und leg {0} Harz und {1} Holzkohle hinein, das gibt {2} Pech. Mehr geht auf einmal, solange es gleich viel von beidem ist.
+	Pitch is the oldest glue. Put a cooking pot on the campfire and add {0} resin and {1} charcoal to get {2} pitch. You can make more at once as long as there is the same amount of both.
+Harz allein wird nach dem Abkühlen spröde; erst mit der Holzkohle wird es zäh und bindet fest.
+	Resin alone turns brittle when it cools. Only charcoal makes it tough and lets it bond firmly.
+Der Topf bleibt stehen, das Pech liegt daneben. Hautleim ist der feinere Kleber für den Bogenbau.
+	The pot stays where it is, and the pitch lies next to it. Hide glue is the finer glue for making bows.
+Schlägst du einen Rohrkolben ab, bleiben die Stoppeln stehen. Lass sie, und nach einer Woche ist die Pflanze wieder da, solange es nicht friert.
+	When you cut down a cattail, the stubble stays. Leave it alone, and after a week the plant is back, as long as it is not freezing.
+Schlägst du auch die Stoppeln ab, kommt die Wurzel mit heraus, und die Pflanze ist weg. Schilf hat keine Wurzel, die sich lohnt.
+	If you cut the stubble too, the root comes out with it, and the plant is gone. Reeds have no root worth taking.
+Roh ist die Wurzel nicht zu essen. Auf der Feuerstelle ist sie in einer halben Minute gar und macht etwa so satt wie ein paar Beeren: Notnahrung, wenn noch nichts gewachsen ist.
+	You cannot eat the root raw. On the campfire it is cooked in half a minute and fills you up about as much as a few berries: emergency food for when nothing has grown yet.
+# {0} StuffItems.RotPerCompost, {1} 64 / StuffItems.RotPerCompost
+Was verdorben ist, wirf nicht weg. Leg es in ein trockenes Fass: {0} Verdorbenes geben ein Stück Kompost, ein voller Stapel also {1}.
+	Do not throw away what has spoiled. Put it in a dry barrel: {0} spoiled food make one compost, so a full stack makes {1}.
+# {0} StuffItems.CompostHours / 24:0
+Er reift {0} Tage, auch wenn du weg bist. Das Fass sagt, wie lange noch. Wer nachlegt, wartet anteilig länger.
+	It matures for {0} days, even while you are away. The barrel tells you how much longer. If you add more, you wait proportionally longer.
+Mit Kompost in der Hand rechts auf den Acker klicken. Er wirkt langsam und füllt vor allem Stickstoff auf, so stark wie der gemischte Dünger.
+	Right-click farmland with compost in hand. It works slowly and mainly restores nitrogen, as strongly as the mixed fertilizer.
+# {0} StuffItems.GrainPerLiter
+Leinsamen vom Flachs geben Öl. Füll sie in den Korb der Obstpresse, stell einen Holzeimer darunter und dreh die Spindel: {0} Leinsamen geben 1 Liter.
+	Linseed from flax gives oil. Put it in the basket of the fruit press, place a wooden bucket underneath and turn the spindle: {0} linseed give 1 liter.
+Damit brennt die Öllampe auch ohne Fett. Klick mit der leeren Lampe auf die Presse oder auf ein Fass mit Leinöl, ein Liter füllt eine Lampe.
+	With it the oil lamp burns without fat too. Click the press or a barrel of linseed oil with the empty lamp. One liter fills one lamp.
+Trinken kann man es nicht. Es verdirbt auch nicht.
+	You cannot drink it. It does not spoil either.

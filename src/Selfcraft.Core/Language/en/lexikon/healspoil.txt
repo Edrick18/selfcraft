@@ -1,0 +1,41 @@
+# {0} string.Join(", ", g.Select(Name))
+1 Tag: {0}.
+	1 day: {0}.
+# {0} g.Key:0.#, {1} string.Join(", ", g.Select(Name))
+{0} Tage: {1}.
+	{0} days: {1}.
+# {0} Name(id), {1} Name(Farming.LeftWhenSpoiled(id))
+{0} lässt {1} zurück
+	{0} leaves {1:a} behind
+# {0} string.Join(", ", rotten), {1} Name(ItemIds.Rot)
+Verdorben wird aus {0} {1} (zum Düngen).
+	When they go bad, {0} turn into {1} (for fertilizing).
+# {0} string.Join("; ", vessels)
+Das Gefäß bleibt: {0}.
+	The container remains: {0}.
+Was verdirbt
+	What spoils
+Was pflanzlich oder feucht ist, verdirbt wie Essen. Am Gegenstand steht, wie lange es noch frisch ist. Die Zahlen sind Spieltage.
+	Anything made of plants or moist spoils like food. The item shows how long it will stay fresh. The numbers are game days.
+Das hier verdirbt nicht:
+	These do not spoil:
+Wie bei Essen hält es kühl gelagert länger; in der Schnellleiste läuft die Frist mit voller Geschwindigkeit, in manchen Taschen langsamer. Mehr dazu im Artikel Vorräte und Verderben.
+	As with food, it keeps longer when stored cool. In the hotbar the time runs at full speed, in some bags more slowly. The article Food storage and spoilage tells you more.
+Trockenes Leinen fault nicht, der Verband hält sich.
+	Dry linen does not rot, so the bandage keeps.
+Honig konserviert und hält die Wunde rein, der Verband hält sich.
+	Honey preserves and keeps the wound clean, so the bandage keeps.
+Das Wachs versiegelt das Leinen gegen Nässe und Fäulnis, der Verband hält sich.
+	The wax seals the linen against moisture and rot, so the bandage keeps.
+Der Blechkasten schließt dicht, die Verbände darin halten sich.
+	The tin closes tightly, so the bandages inside keep.
+Keimfrei verpackt und mit Branntwein ausgewaschen hält sich der Verband.
+	Packed sterile and washed out with spirits, the bandage keeps.
+In der dichten Dose bleibt alles keimfrei, der Sprühverband hält sich.
+	Everything in the airtight can stays sterile, so the spray bandage keeps.
+Der Branntwein konserviert die Kräuter, die Tinktur hält sich.
+	The spirits preserve the herbs, so the tincture keeps.
+Branntwein und Honig konservieren, der Trank hält sich.
+	Spirits and honey preserve, so the potion keeps.
+Es verdirbt nicht.
+	It does not spoil.

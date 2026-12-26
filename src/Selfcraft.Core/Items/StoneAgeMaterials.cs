@@ -38,11 +38,16 @@ public enum StoneAgePart
 /// <summary>Grundwerte einer Steinzeitform: die eines Werkzeugs aus einem Werkstoff mit den Faktoren 1.</summary>
 /// <param name="SpeedScales">Ob das Abbautempo vom Werkstoff abhängt; Hacke, Speer, Keule, Klöpfel und Zange arbeiten immer gleich.</param>
 /// <param name="BoneHandle">Zusätzliche Haltbarkeit mit Knochengriff.</param>
+/// <param name="Reach">Zuschlag beim Zielen und beim Stoß nach Fischen (<see cref="ToolInfo.ExtraReach"/>).</param>
 public sealed record StoneAgeShape(ToolKind Kind, float Speed, float Damage, int Durability, bool SpeedScales = true, float Reach = 0,
-    ToolForm Form = ToolForm.Standard, int BoneHandle = 0, float Penetration = 0);
+    ToolForm Form = ToolForm.Standard, int BoneHandle = 0)
+{
+    /// <summary>Wie man damit zuschlägt.</summary>
+    public required Blow Blow { get; init; }
+}
 
-/// <summary>Festgelegte Werte eines Werkstoffs für eine Form, statt der aus den Faktoren errechneten.</summary>
-public readonly record struct StoneAgeValues(float Speed, float Damage, int Durability);
+/// <summary>Festgelegte Werte eines Werkstoffs für eine Form, statt der aus den Faktoren errechneten; ohne eigenen Schlag gilt der der Form.</summary>
+public readonly record struct StoneAgeValues(float Speed, float Damage, int Durability, Blow? Blow = null);
 
 /// <summary>
 /// Ein Werkstoff der Steinzeit. Ein neuer klopfbarer Stein (zum Beispiel Obsidian) ist eine Zeile in
@@ -88,41 +93,47 @@ public sealed record StoneAgeMaterial
     /// </summary>
     public ushort FirstId { get; init; }
 
-    public float ArrowShot => ArrowDamage ?? (float)System.Math.Round(4 * Damage * 2) / 2;
-    public float SpearShot => SpearThrow ?? (float)System.Math.Round(6 * Damage * 2) / 2;
+    // Pfeile geben einen Zuschlag zum Schaden des Bogens: Steinspitzen ziehen etwas ab, und je schwächer der Stein, desto mehr
+    public float ArrowShot => ArrowDamage ?? (float)System.Math.Round((Damage - 1.5) * 4) / 4;
+    public float SpearShot => SpearThrow ?? (float)System.Math.Round(4 * Damage * 4) / 4;
 }
 
 /// <summary>Die Werkstoff- und die Formentabelle der Steinzeit und die Kennungen aller Gegenstände daraus.</summary>
 public static class StoneAgeMaterials
 {
-    /// <summary>Feuerstein und Holz haben die Faktoren 1; ihre Werte sind die Grundwerte der Formen.</summary>
+    /// <summary>
+    /// Feuerstein und Holz haben die Faktoren 1; ihre Werte sind die Grundwerte der Formen. Schaden und Schlag stammen aus Vintage Story, bei
+    /// Klöpfel und Schlägel, die es dort nicht gibt, stehen sie im Verhältnis zur Keule.
+    /// </summary>
     public static readonly IReadOnlyDictionary<StoneAgeForm, StoneAgeShape> Shapes = new Dictionary<StoneAgeForm, StoneAgeShape>
     {
-        [StoneAgeForm.Knife] = new(ToolKind.Knife, 1.2f, 2, 130, BoneHandle: 20, Penetration: 0.1f),
-        [StoneAgeForm.Axe] = new(ToolKind.Axe, 2.8f, 3, 60, BoneHandle: 10, Penetration: 0.2f),
-        [StoneAgeForm.Shovel] = new(ToolKind.Shovel, 2.5f, 1.5f, 90, Penetration: 0.05f),
-        [StoneAgeForm.Hoe] = new(ToolKind.Hoe, 1f, 1.5f, 40, SpeedScales: false),
-        [StoneAgeForm.Spear] = new(ToolKind.Spear, 1f, 4, 32, SpeedScales: false, Reach: 1, Penetration: 0.3f),
-        [StoneAgeForm.Sickle] = new(ToolKind.Scythe, 1.5f, 2, 60, Form: ToolForm.Sickle, Penetration: 0.05f),
-        [StoneAgeForm.Club] = new(ToolKind.Sword, 1f, 3, 150, SpeedScales: false, Form: ToolForm.Club, Penetration: 0.25f),
-        [StoneAgeForm.Mallet] = new(ToolKind.Hammer, 1f, 2, 40, SpeedScales: false, Form: ToolForm.Mallet, Penetration: 0.3f),
-        [StoneAgeForm.Tongs] = new(ToolKind.Tongs, 1f, 1, Tongs.WoodDurability, SpeedScales: false),
+        [StoneAgeForm.Knife] = new(ToolKind.Knife, 1.2f, 1, 130, BoneHandle: 20) { Blow = new(1, 1.5, 0.95, 0.27) },
+        [StoneAgeForm.Axe] = new(ToolKind.Axe, 2.8f, 1.25f, 60, BoneHandle: 10) { Blow = new(1, 2, 0.69, 0.45) },
+        [StoneAgeForm.Shovel] = new(ToolKind.Shovel, 2.5f, 1, 90) { Blow = new(1, 1.5, 1, 0.5) },
+        [StoneAgeForm.Hoe] = new(ToolKind.Hoe, 1f, 1, 40, SpeedScales: false) { Blow = new(1, 1.5, 0.8, 0.4) },
+        [StoneAgeForm.Spear] = new(ToolKind.Spear, 1f, 2, 32, SpeedScales: false, Reach: 1) { Blow = new(1, 3.5, 0.95, 0.23) },
+        [StoneAgeForm.Sickle] = new(ToolKind.Scythe, 1.5f, ItemRegistry.FistDamage, 60, Form: ToolForm.Sickle) { Blow = new(0, 1.5, 0.8, 0.4) },
+        [StoneAgeForm.Club] = new(ToolKind.Sword, 1f, 1.5f, 150, SpeedScales: false, Form: ToolForm.Club) { Blow = new(1, 2, 0.62, 0.22) },
+        [StoneAgeForm.Mallet] = new(ToolKind.Hammer, 1f, 1, 40, SpeedScales: false, Form: ToolForm.Mallet) { Blow = new(0, 1.5, 0.62, 0.22) },
+        [StoneAgeForm.Tongs] = new(ToolKind.Tongs, 1f, ItemRegistry.FistDamage, Tongs.WoodDurability, SpeedScales: false) { Blow = Blow.Fist },
     };
 
     public static readonly IReadOnlyList<StoneAgeMaterial> All =
     [
-        new() { Stuff = StoneAgeStuff.Flint, Key = "flint", Name = "Feuerstein", ArrowDamage = 4, SpearThrow = 6 },
+        new() { Stuff = StoneAgeStuff.Flint, Key = "flint", Name = "Feuerstein", ArrowDamage = -0.5f, SpearThrow = 4 },
         new()
         {
             Stuff = StoneAgeStuff.Stone, Key = "stone", Name = "Stein", ChunkName = "Steinbrocken",
             Speed = 0.9f, Damage = 0.8f, Durability = 0.7,
             Fixed = new Dictionary<StoneAgeForm, StoneAgeValues>
             {
-                [StoneAgeForm.Knife] = new(1.0f, 1.5f, 90), [StoneAgeForm.Axe] = new(2.6f, 2.5f, 50),
-                [StoneAgeForm.Shovel] = new(2.2f, 1.2f, 60), [StoneAgeForm.Hoe] = new(1f, 1.2f, 30),
-                [StoneAgeForm.Spear] = new(1f, 3, 16), [StoneAgeForm.Club] = new(1f, 4, 210), [StoneAgeForm.Mallet] = new(1f, 3, 80),
+                [StoneAgeForm.Knife] = new(1.0f, 0.75f, 90), [StoneAgeForm.Axe] = new(2.6f, 0.75f, 50),
+                [StoneAgeForm.Shovel] = new(2.2f, 0.75f, 60), [StoneAgeForm.Hoe] = new(1f, 1, 30),
+                [StoneAgeForm.Spear] = new(1f, 1.75f, 16),
+                // der schwere Kopf aus Stein: Er trifft eine Stufe härter als Holz
+                [StoneAgeForm.Club] = new(1f, 2, 210, new(2, 2, 0.62, 0.22)), [StoneAgeForm.Mallet] = new(1f, 1.5f, 80, new(1, 2, 0.7, 0.3)),
             },
-            ArrowDamage = 3, SpearThrow = 5, ArrowBreak = (0.35, 0.15),
+            ArrowDamage = -0.75f, SpearThrow = 3, ArrowBreak = (0.35, 0.15),
         },
         new() { Stuff = StoneAgeStuff.Wood, Key = "wood", Name = "Holz" },
         new()
@@ -130,7 +141,7 @@ public static class StoneAgeMaterials
             Stuff = StoneAgeStuff.Bone, Key = "bone", Name = "Knochen",
             Fixed = new Dictionary<StoneAgeForm, StoneAgeValues>
             {
-                [StoneAgeForm.Sickle] = new(1.8f, 2, 90), [StoneAgeForm.Tongs] = new(1f, 1, 70),
+                [StoneAgeForm.Sickle] = new(1.8f, ItemRegistry.FistDamage, 90), [StoneAgeForm.Tongs] = new(1f, ItemRegistry.FistDamage, 70),
             },
         },
     ];
@@ -155,10 +166,10 @@ public static class StoneAgeMaterials
         var s = Shapes[form];
         bool fix = m.Fixed.TryGetValue(form, out var f);
         float speed = fix ? f.Speed : s.SpeedScales ? (float)System.Math.Round(s.Speed * m.Speed * 10) / 10 : s.Speed;
-        float damage = fix ? f.Damage : (float)System.Math.Round(s.Damage * m.Damage * 2) / 2;
+        float damage = fix ? f.Damage : (float)System.Math.Round(s.Damage * m.Damage * 4) / 4;
         int lasts = fix ? f.Durability : (int)System.Math.Round(s.Durability * m.Durability);
         // Alle Steinzeitwerkzeuge haben Stufe 1: zum Schmieden und für den vollen Sichelertrag braucht es Metall
-        return new ToolInfo(s.Kind, speed, lasts + (boneHandle ? s.BoneHandle : 0), damage, s.Reach, Form: s.Form, Penetration: s.Penetration);
+        return new ToolInfo(s.Kind, speed, lasts + (boneHandle ? s.BoneHandle : 0), damage, s.Reach, Form: s.Form) { Blow = f.Blow ?? s.Blow };
     }
 
     /// <summary>Werkzeugwerte eines Teils; null, wenn er kein Werkzeug ist.</summary>

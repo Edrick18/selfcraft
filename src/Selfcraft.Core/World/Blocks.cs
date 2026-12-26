@@ -307,7 +307,7 @@ public static partial class BlockIds
     public const int FlowerKinds = 6;
     public const ushort Mushroom0 = 562;              // Grafik-Plan, Teil 29: Steinpilz (562) und Fliegenpilz (563) auf dem Waldboden
     public const int MushroomKinds = 2;
-    public static bool IsMushroom(ushort id) => id >= Mushroom0 && id < Mushroom0 + MushroomKinds;
+    public static bool IsMushroom(ushort id) => Mushrooms.Is(id); // alle Arten, auch die am Stamm (World/Mushrooms.cs)
     public const ushort BigLeaf = 564;                // Grafik-Plan, Teil 31: Großblatt (Staude mit großen Herzblättern) im Regenwald
     public const ushort Bromeliad = 565;              // Grafik-Plan, Teil 31: Bromelie
     public const ushort Vine = 566;                   // Grafik-Plan, Teil 31: Liane, hängt unter dem Laub der Bäume im Regenwald
@@ -704,6 +704,13 @@ public sealed record BlockDef(
     int TileSide,
     int TileBottom)
 {
+    // Pilze heißen in jeder Welt anders (ShroomLore); alles andere, wie es in der Tabelle steht
+    private readonly string _name = Name;
+    public string Name { get => Mushrooms.Of(Id) is { } shroom ? shroom.Name : _name; init => _name = value; }
+
+    /// <summary>Der Name aus der Tabelle, um Blöcke zu vergleichen, nie zum Zeigen.</summary>
+    internal string TableName => _name;
+
     /// <summary>Eigenes Licht (0–15), etwa bei Fackeln.</summary>
     public byte LightEmission { get; init; }
 
@@ -1125,9 +1132,17 @@ public static partial class BlockRegistry
     public static readonly int TilePeat0 = TileSplit0 + SplitTiles;
     // Samen und Setzlinge der Baumarten (TextureAtlas.TreeSeeds.cs, World/TreeSeeds.cs)
     public static readonly int TileTreeSprout0 = TilePeat0 + Peat.TileCount;
+    // Pilze (TextureAtlas.Mushrooms.cs, World/ShroomParts.cs)
+    public static readonly int TileShroom0 = TileTreeSprout0 + TreeSeeds.TileCount;
+    // Beerensträucher (TextureAtlas.Berries.cs, World/BerryTiles.cs)
+    public static readonly int TileBushes0 = TileShroom0 + ShroomParts.TileCount;
+    // Pilzzucht (TextureAtlas.ShroomFarm.cs)
+    public static readonly int TileShroomFarm0 = TileBushes0 + BerryTiles.Count;
     // Büschel hohen Grases (TextureAtlas.Tufts.cs, World/GrassTufts.cs)
-    public static readonly int TileTuft0 = TileTreeSprout0 + TreeSeeds.TileCount;
-    public static readonly int TileCount = TileTuft0 + GrassTufts.TileCount;
+    public static readonly int TileTuft0 = TileShroomFarm0 + ShroomTiles.Count;
+    // Trümmer in den Ruinen (TextureAtlas.Wrecks.cs, World/Wrecks.cs)
+    public static readonly int TileWreck0 = TileTuft0 + GrassTufts.TileCount;
+    public static readonly int TileCount = TileWreck0 + Wrecks.TileCount;
 
     /// <summary>Grafik-Plan, Teil 33: Gesteine mit fleckiger, verwitterter und bemooster Kachel (<see cref="StainTile"/>). Nur hinten anfügen.</summary>
     public static readonly ushort[] StainedRocks = [BlockIds.Stone, BlockIds.Granite, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt, BlockIds.Limestone,
@@ -1175,7 +1190,7 @@ public static partial class BlockRegistry
         new(BlockIds.PitKilnLit, "pit_kiln_lit", "Brennende Brenngrube", RenderKind.Model, false, 0.4f, BlockIds.Air, TileKilnLit, TileKilnSide, TileKilnSide)
             { LightEmission = 12, NeedsSupport = true, Interactable = true, Material = BlockMaterial.Wood, Box = (0, 0, 0, 16, 6, 16), ItemTile = TileKilnTop },
         new(BlockIds.Vessel, "vessel", "Vorratsgefäß", RenderKind.Model, false, 0.6f, BlockIds.Vessel, TileVesselTop, TileVesselSide, TileVesselTop)
-            { NeedsSupport = true, Interactable = true, Material = BlockMaterial.Stone, Box = (3, 0, 3, 13, 13, 13), ItemTile = TileVesselItem },
+            { NeedsSupport = true, Interactable = true, Material = BlockMaterial.Stone, Box = (2, 0, 2, 14, 16, 14), ItemTile = TileVesselItem },
         new(BlockIds.MudBrick, "mudbrick", "Lehmziegel", RenderKind.Opaque, true, 1.2f, BlockIds.MudBrick, TileMudBrick, TileMudBrick, TileMudBrick)
             { Material = BlockMaterial.Stone },
         new(BlockIds.WattleDaub, "wattle_daub", "Lehmflechtwerk", RenderKind.Opaque, true, 1.0f, BlockIds.WattleDaub, TileWattleDaub, TileWattleDaub, TileWattleDaub)
@@ -1282,16 +1297,21 @@ public static partial class BlockRegistry
         all = [.. all, .. CaveBlocks(), .. ClimateBlocks(), .. ShoreBlocks(), .. DetailBlocks()]; // Wildnis (ab BlockIds.CaveFrom, Blocks.Wilds*.cs)
         all = [.. all, .. ElectricBlocks(), ConstructBlock()]; // Strom (ab BlockIds.ElectricFrom, Blocks.Electric.cs), dahinter der Konstruktionsblock
         all = [.. all, .. OverheadBlocks()]; // Freileitung: Strommast und Isolator (Blocks.Overheads.cs)
-        all = [.. all, .. GateBlocks()]; // Falltüren, Gatter und Hubtore (Blocks.Gates.cs)
+        all = [.. all, .. GateBlocks()]; // Falltüren, Flechtzauntor und Hubtore (Blocks.Gates.cs)
         all = [.. all, .. ModernBlocks(gap)]; // Moderne (Blocks.Modern.cs), mit Lücken
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.PeatFrom - all.Length), .. PeatBlocks()]; // Torf (12000–12049, World/Peat.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.GroundGoodsFrom - all.Length), .. GroundPiles.Blocks(all[BlockIds.GroundStorage])]; // Haufen am Boden (12050–12249, World/GroundPiles.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.StuffBlocksFrom - all.Length), .. StuffBlocks()]; // Stoffe aus der Natur (12400–12449, WildStuffs.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.TreeSproutFrom - all.Length), .. TreeSproutBlocks()]; // Setzlinge aller Baumarten (12450–12499, World/TreeSeeds.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ShroomFrom - all.Length), .. ShroomBlocks(gap)]; // Pilze (12500–12599, World/Mushrooms.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ShapesFrom - all.Length)]; // Platz für weitere Gruppen
         foreach (var log in LaidLogs.Defs(all)) all[log.Id] = log; // liegende, angefangene und geschälte Stämme (12250–12345)
         all[BlockIds.ReedBasket] = ReedBasketBlock(); // Standkorb (World/ReedBaskets.cs), in diesem Platz
         all = [.. all, .. Shapes.Defs(all, gap), .. Roofs.Defs(gap)]; // Bauteile: Treppen, Halbblöcke, Dächer
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ShroomFarmFrom - all.Length), .. ShroomFarmBlocks(gap, all)]; // Pilzzucht (14000–14099, World/ShroomBeds.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.BerryBushFrom - all.Length), .. BerryBushBlocks()]; // Beerensträucher (14100–14299, World/BerryBushes.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.WreckFrom - all.Length), .. WreckBlocks(gap)]; // Trümmer in den Ruinen (14300–14399, World/Wrecks.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.FencesFrom - all.Length), .. FenceBlocks(all, gap)]; // Zäune und Zauntore (14400–14823, Blocks.Fences.cs)
         for (int i = BlockIds.ExtraFrom; i < all.Length; i++)
             if (all[i].Id != i && !ReferenceEquals(all[i], gap)) throw new InvalidOperationException($"Block {all[i].Key} hat Kennung {all[i].Id}, erwartet {i}");
         return all;
@@ -1588,9 +1608,9 @@ public static partial class BlockRegistry
             yield return new BlockDef((ushort)(BlockIds.Flower0 + i), keys[i], names[i], RenderKind.Plant, false, 0.05f, BlockIds.Air,
                 TileFlower0 + i, TileFlower0 + i, TileFlower0 + i) { NeedsSupport = true, Replaceable = true, Material = BlockMaterial.Plant };
         // Grafik-Plan, Teil 29: Pilze auf dem Waldboden (Vintage Story: Steinpilz, Fliegenpilz u. a.); vorerst nur Zierde wie der Farn
-        string[] shroomKeys = ["bolete", "fly_agaric"], shroomNames = ["Steinpilz", "Fliegenpilz"];
+        string[] shroomKeys = ["bolete", "fly_agaric"];
         for (int i = 0; i < BlockIds.MushroomKinds; i++)
-            yield return new BlockDef((ushort)(BlockIds.Mushroom0 + i), shroomKeys[i], shroomNames[i], RenderKind.Plant, false, 0.05f, BlockIds.Air,
+            yield return new BlockDef((ushort)(BlockIds.Mushroom0 + i), shroomKeys[i], ShroomLore.Nobody, RenderKind.Plant, false, 0.05f, BlockIds.Air,
                 TileMushroom0 + i, TileMushroom0 + i, TileMushroom0 + i) { NeedsSupport = true, Replaceable = true, Material = BlockMaterial.Plant };
         // Grafik-Plan, Teil 31: Pflanzen der warmen, feuchten Gegenden (Vintage Story: Bromelien, große Blattpflanzen, Lianen im Dschungel); Zierde
         yield return new BlockDef(BlockIds.BigLeaf, "big_leaf", "Großblatt", RenderKind.Plant, false, 0.1f, BlockIds.Air, TileBigLeaf, TileBigLeaf, TileBigLeaf)
@@ -1676,10 +1696,10 @@ public static partial class BlockRegistry
         // Umbau Schritt 2: Gussform am Boden (die Form selbst liegt als Gegenstand im Inhalt und fällt beim Abbauen heraus)
         yield return new(BlockIds.CastingMold, "casting_mold", "Gussform", RenderKind.Model, false, 0.3f, BlockIds.Air,
             TileCastingMoldTop, TileCastingMoldSide, TileCastingMoldSide)
-            { NeedsSupport = true, Interactable = true, Material = BlockMaterial.Stone, Box = (2, 0, 2, 14, 4, 14), ItemTile = TileMold0 };
+            { NeedsSupport = true, Interactable = true, Material = BlockMaterial.Stone, Box = (1, 0, 1, 15, 3, 15), ItemTile = TileMold0 };
         yield return new(BlockIds.CastingMoldHot, "casting_mold_hot", "Gussform mit glühendem Metall", RenderKind.Model, false, 0.3f, BlockIds.Air,
             TileCastingMoldHot, TileCastingMoldSide, TileCastingMoldSide)
-            { LightEmission = 9, NeedsSupport = true, Interactable = true, Material = BlockMaterial.Stone, Box = (2, 0, 2, 14, 4, 14), ItemTile = TileMold0 };
+            { LightEmission = 9, NeedsSupport = true, Interactable = true, Material = BlockMaterial.Stone, Box = (1, 0, 1, 15, 3, 15), ItemTile = TileMold0 };
 
         // Werkstück am Boden (Feuerstein klopfen, Ton formen); die Würfel stehen beim Server, abbauen nur mit Umschalt
         yield return new(BlockIds.WorkSpot, "work_spot", "Werkstück", RenderKind.Workpiece, false, 0.2f, BlockIds.Air, TileFlint, TileFlint, TileFlint)
@@ -1949,13 +1969,14 @@ public static partial class BlockRegistry
     };
 
     /// <summary>
-    /// Womit sich eine Leitung (Lagerleitung, Achse, Wasserrohr, Rieselrohr), ein Flechtzaun oder ein Hubtor im Bild verbindet. Schritt 6, Teil 4:
+    /// Womit sich eine Leitung (Lagerleitung, Achse, Wasserrohr, Rieselrohr), ein Zaun, ein Zauntor oder ein Hubtor im Bild verbindet. Schritt 6, Teil 4:
     /// Wasser nur an Anschlüssen (<see cref="WaterNet.Connects"/>), dafür braucht es die Richtung <paramref name="dir"/> zum Nachbarn.
     /// </summary>
     public static bool PipeConnects(ushort pipe, ushort neighbor, int dir = -1) => pipe switch
     {
         BlockIds.WaterPipe or BlockIds.Irrigator or BlockIds.IrrigatorWet => dir >= 0 ? WaterNet.Connects(pipe, dir, neighbor) : Mechanics.IsWaterNode(neighbor),
-        BlockIds.WattleFence => neighbor == BlockIds.WattleFence || IsOpaque(neighbor) || Doors.IsDoor(neighbor) || Gates.JoinsFence(neighbor, dir),
+        _ when Fences.Is(pipe) => Fences.Joins(pipe, neighbor, dir),
+        _ when Gates.IsFenceGate(pipe) => Gates.PairsAt(pipe, neighbor, dir), // Zauntor: der zweite Flügel eines Doppeltors
         _ when Gates.IsLift(pipe) => Gates.Continues(pipe, neighbor, dir), // Hubtor: am Rand sitzen die Schienen
         _ when Draft.IsFlume(pipe) => dir >= 0 && WaterNet.Connects(pipe, dir, neighbor), // Holzrinne: offen zur nächsten und zu Rohren
         _ when Controls.IsSprinkler(pipe) => dir >= 0 && WaterNet.Connects(pipe, dir, neighbor), // Beregner: Rohrstücke zu den Seiten

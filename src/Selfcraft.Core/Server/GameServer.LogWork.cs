@@ -15,7 +15,8 @@ public sealed partial class GameServer
     private void HandleWork(PlayerSession s, HandworkMsg m)
     {
         if (s.Dead || !WorldConstants.IsInsideHeight(m.Pos.Y) || !_world.HasChunk(m.Pos.Chunk) || !InReach(s, m.Pos) || _tickCount < s.WorkReadyAt) return;
-        if (m.Slot == HandworkMsg.Block && _world.GetBlock(m.Pos) == BlockIds.StandingBucket) PressCombs(s, m.Pos); // GameServer.GroundWork.cs
+        if (m.Slot == HandworkMsg.Notch) NotchLog(s, m.Pos, s.Sneaking); // GameServer.ShroomFarm.cs
+        else if (m.Slot == HandworkMsg.Block && _world.GetBlock(m.Pos) == BlockIds.StandingBucket) PressCombs(s, m.Pos); // GameServer.GroundWork.cs
         else if (m.Slot == HandworkMsg.Block) WorkLog(s, m.Pos);
         else WorkGoods(s, m.Pos, m.Slot); // GameServer.GroundWork.cs
     }
@@ -55,6 +56,7 @@ public sealed partial class GameServer
         }
         if (left == 0)
         {
+            if (ShroomLogs.Is(current)) DropContainerContents(pos);
             ushort behind = LeftBehind(pos, current);
             _world.SetByPlayer(pos, behind);
             BroadcastBlock(pos, behind);
@@ -65,6 +67,7 @@ public sealed partial class GameServer
         {
             if (current != worked)
             {
+                if (ShroomLogs.Is(current)) DropContainerContents(pos); // mit der Brut in den Kerben ist es vorbei
                 _world.SetByPlayer(pos, worked);
                 BroadcastBlock(pos, worked);
             }

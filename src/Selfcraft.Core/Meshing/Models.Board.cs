@@ -88,7 +88,7 @@ public static partial class Models
             }
             return 0.8f;
         }
-        if (id is ItemIds.Berries or ItemIds.Peanut || Sandwiches.IsScrambled(id))
+        if (BerryItems.IsBerry(id) || id == ItemIds.Peanut || Sandwiches.IsScrambled(id))
         {
             float r = Sandwiches.IsScrambled(id) ? 1.5f : 0.9f, h = Sandwiches.IsScrambled(id) ? 1.6f : 1.3f;
             for (int k = 0; k < RoundSpots.Length; k++)

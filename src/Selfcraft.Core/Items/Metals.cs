@@ -209,20 +209,20 @@ public static class Metals
     /// <summary>Haltbarkeit je Werkzeug und Metall.</summary>
     public static int Durability(Metal m, MetalTool t) => ToolMaterials.DurabilityOf(ToolMaterials.Get(m), Part(t));
 
-    /// <summary>Schaden eines Schwerts aus diesem Metall (Feuersteinspeer: 4, Faust: 1).</summary>
+    /// <summary>Schaden eines Schwerts aus diesem Metall (Feuersteinspeer: 2, Faust: 0,5).</summary>
     public static float SwordDamage(Metal m) => ToolMaterials.Get(m).Damage;
 
-    /// <summary>Schutz einer vollen Rüstung (Anteil des Schadens durch Tiere und Monster, der abgehalten wird).</summary>
+    /// <summary>Schutz einer vollen Plattenrüstung: Anteil des Schadens durch Tiere und Monster, der abgehalten wird (<see cref="ArmorParts.GuardOf"/>).</summary>
     public static float SetProtection(Metal m) => ToolMaterials.Get(m).Protection;
 
     /// <summary>
-    /// Anteil eines Teils am Schutz der vollen Rüstung (seit Vintage-Treue 8, Teil 5 drei Teile wie in Vintage Story, vorläufig
-    /// 25/45/30 %; Metallstiefel gibt es nicht mehr).
+    /// So oft trifft ein Schlag diese Zone (<see cref="ArmorParts.HitZone"/>), so viel zählt sie also am ganzen Körper: 20, 50 und 30 % wie in Vintage
+    /// Story. Metallstiefel gibt es nicht mehr.
     /// </summary>
     public static float PieceShare(ArmorPiece p) => p switch
     {
-        ArmorPiece.Helmet => 0.25f,
-        ArmorPiece.Chest => 0.45f,
+        ArmorPiece.Helmet => 0.2f,
+        ArmorPiece.Chest => 0.5f,
         ArmorPiece.Legs => 0.3f,
         _ => 0f,
     };

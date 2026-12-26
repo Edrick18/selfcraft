@@ -33,7 +33,7 @@ public static class DamageTypeCombatTests
 
     /// <summary>Was ein Treffer dieser Waffe an diesem Tier übrig lässt (Schadensart nach Bauform und Art der Waffe).</summary>
     private static float Dealt(ToolInfo tool, EntityKind kind) =>
-        Combat.ThroughArmor(tool.Damage, Creatures.Get(kind).ArmorAgainst(DamageTypes.Of(tool)), tool.Penetration);
+        Combat.Through(tool.Damage, tool.Blow.Level, Creatures.Get(kind), DamageTypes.Of(tool));
 
     [Test]
     public static void EveryCreatureAttacksWithItsWeapon()
@@ -93,16 +93,16 @@ public static class DamageTypeCombatTests
     }
 
     [Test]
-    public static void HammerBeatsSwordOnStoneAndLosesToItInMud()
+    public static void MaceBeatsSwordOnStoneAndLosesToItInMud()
     {
         ToolInfo sword = ItemRegistry.Tool(Metals.Tool(Metal.Iron, MetalTool.Sword))!;
-        ToolInfo hammer = ItemRegistry.Tool(Metals.Tool(Metal.Iron, MetalTool.Hammer))!;
+        ToolInfo mace = ItemRegistry.Tool(ToolForms.Of(Metal.Iron, ToolForm.Mace))!;
         Assert.Equal(DamageType.Slash, DamageTypes.Of(sword), "Schwert haut");
-        Assert.Equal(DamageType.Blunt, DamageTypes.Of(hammer), "Hammer schlägt");
-        Assert.True(Dealt(hammer, EntityKind.Crawler) > Dealt(sword, EntityKind.Crawler), "Hammer gegen Klüftling mehr als Schwert");
-        Assert.True(Dealt(sword, EntityKind.Mudwalker) > Dealt(hammer, EntityKind.Mudwalker), "Schwert gegen Schlickgänger mehr als Hammer");
+        Assert.Equal(DamageType.Blunt, DamageTypes.Of(mace), "Streitkolben schlägt");
+        Assert.True(Dealt(mace, EntityKind.Crawler) > Dealt(sword, EntityKind.Crawler), "Streitkolben gegen Klüftling mehr als Schwert");
+        Assert.True(Dealt(sword, EntityKind.Mudwalker) > Dealt(mace, EntityKind.Mudwalker), "Schwert gegen Schlickgänger mehr als Streitkolben");
         // Ohne Rüstung zählt nur der Schaden der Waffe
-        Assert.True(Close(Dealt(sword, EntityKind.Hare), sword.Damage) && Close(Dealt(hammer, EntityKind.Chicken), hammer.Damage), "am Hasen und am Huhn voll");
+        Assert.True(Close(Dealt(sword, EntityKind.Hare), sword.Damage) && Close(Dealt(mace, EntityKind.Chicken), mace.Damage), "am Hasen und am Huhn voll");
         // Und mit Spitze: Speer und Spitzhacke stechen, auch gegen Stein (hält Stiche gut)
         ToolInfo spear = ItemRegistry.Tool(ItemIds.FlintSpear)!;
         Assert.Equal(DamageType.Pierce, DamageTypes.Of(spear), "Speer sticht");
@@ -128,9 +128,9 @@ public static class DamageTypeCombatTests
     [Test]
     public static void TextNamesTheDamageType()
     {
-        Assert.Equal("Schaden 6, Durchdringung 18 %, Hieb", Combat.Text(6, 0.18f, DamageType.Slash), "Hieb");
-        Assert.Equal("Schaden 4,5, Durchdringung 52 %, Stich", Combat.Text(4.5f, 0.52f, DamageType.Pierce), "Stich");
-        Assert.Equal("Schaden 5, Durchdringung 0 %, Wucht", Combat.Text(5, 0, DamageType.Blunt), "Wucht");
+        Assert.Equal("Schaden 6, Schadensstufe 2, Hieb", Combat.Text(6, 2, DamageType.Slash), "Hieb");
+        Assert.Equal("Schaden 4,5, Schadensstufe 6, Stich", Combat.Text(4.5f, 6, DamageType.Pierce), "Stich");
+        Assert.Equal("Schaden 5, Schadensstufe 0, Wucht", Combat.Text(5, 0, DamageType.Blunt), "Wucht");
     }
 
     [Test]

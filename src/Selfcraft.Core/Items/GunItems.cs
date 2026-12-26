@@ -77,14 +77,14 @@ public enum LoadStep : byte
 /// <param name="Spread">Streuung: So weit weicht ein Schuss höchstens ab, über Kimme und Korn gezielt nur <see cref="AimedSpread"/> davon.</param>
 /// <param name="Speed">Vervielfacht das Tempo des Geschosses.</param>
 /// <param name="Power">Vervielfacht den Schaden des Geschosses.</param>
-/// <param name="Pierce">Zuschlag auf die Durchdringung des Geschosses.</param>
+/// <param name="Level">Zuschlag auf die Schadensstufe des Geschosses.</param>
 /// <param name="Kick">Rückstoß: So weit reißt es den Blick nach oben.</param>
 /// <param name="Loud">So weit scheucht der Schuss Tiere auf.</param>
 /// <param name="Smoke">Pulverdampf: 0 keiner, 1 die Wolke der Muskete.</param>
 /// <param name="Raise">So lange dauert das Anlegen, bis man genau zielt.</param>
 /// <param name="Cooldown">Kürzeste Zeit zwischen zwei Schüssen.</param>
 public sealed record Gun(ushort Item, string Key, string Name, BowKind Kind, Epoch Epoch, LoadKind Load, int Rounds, double LoadSeconds, double Spread, double Speed,
-    float Power, float Pierce, double Kick, double Loud, float Smoke, double Raise, int Durability, double Cooldown = 0.5)
+    float Power, int Level, double Kick, double Loud, float Smoke, double Raise, int Durability, double Cooldown = 0.5)
 {
     /// <summary>So lange brennt das Pulver auf der Pfanne, bevor der Schuss fällt.</summary>
     public double Ignition { get; init; }
@@ -172,7 +172,7 @@ public static partial class GunItems
         // Mechanik
         new(ItemIds.Musket, "musket", "Steinschlossmuskete", BowKind.Musket, Epoch.Mechanics, LoadKind.Muzzle, 1, 6.0, 2.4, 1.00, 2.40f, 0, 5.5, 80, 1f, 0.55, 480)
             { Ignition = 0.12, OpenPan = true, Standard = [ItemIds.SmoothBarrel0 + 1, ItemIds.RifleStock], Calibers = [Caliber.LargeBall, Caliber.LooseShot] },
-        new(ItemIds.FlintRifle, "flint_rifle", "Steinschlossbüchse", BowKind.FlintRifle, Epoch.Mechanics, LoadKind.Muzzle, 1, 8.4, 0.5, 1.30, 2.60f, 0.15f, 4.5, 80, 0.8f, 0.6, 420)
+        new(ItemIds.FlintRifle, "flint_rifle", "Steinschlossbüchse", BowKind.FlintRifle, Epoch.Mechanics, LoadKind.Muzzle, 1, 8.4, 0.5, 1.30, 2.60f, 1, 4.5, 80, 0.8f, 0.6, 420)
             { Ignition = 0.1, OpenPan = true, Zoom = 0.6, AimedSpread = 0.3, Standard = [ItemIds.RifledBarrel0 + 1, ItemIds.RifleStock] },
         new(ItemIds.FlintPistol, "flint_pistol", "Steinschlosspistole", BowKind.FlintPistol, Epoch.Mechanics, LoadKind.Muzzle, 1, 4.2, 3.6, 0.80, 2.10f, 0, 6.5, 64, 0.6f, 0.25, 360)
             { Bang = Sound.GunShotLight, Ignition = 0.1, OpenPan = true, Pistol = true, Zoom = 0.85, AimedSpread = 0.6, Standard = [ItemIds.PistolBarrel0 + 1, ItemIds.PistolStock], Calibers = [Caliber.SmallBall] },
@@ -228,7 +228,7 @@ public static partial class GunItems
 
     public static IEnumerable<ItemDef> Defs()
     {
-        static ItemDef Plain(ushort id, string key, string name, int stack = 0) => new(id, key, name, Modern.IconTile(id), Stack: stack);
+        static ItemDef Plain(ushort id, string key, string name) => new(id, key, name, Modern.IconTile(id));
         yield return Plain(ItemIds.Sulfur, "sulfur", "Schwefel");
         yield return Plain(ItemIds.LeadIngot, "lead_ingot", "Bleibarren");
         yield return Plain(ItemIds.PowderMix, "powder_mix", "Pulversatz");
@@ -239,8 +239,8 @@ public static partial class GunItems
         yield return new ItemDef(ItemIds.BallMold, "mold_ball", "Gussform (Kugeln)", Modern.IconTile(ItemIds.BallMold), Tool: new ToolInfo(ToolKind.Mold, 1f, Metals.MoldUses, 0));
         foreach (var a in Calibers.All) yield return Plain(a.Item, a.Key, a.Name);
         yield return Plain(ItemIds.MatchCord, "match_cord", "Lunte");
-        yield return new ItemDef(ItemIds.SpoonBit, "spoon_bit", "Löffelbohrer", Modern.IconTile(ItemIds.SpoonBit), Tool: new ToolInfo(ToolKind.BenchTool, 1f, ToolUses, 1));
-        yield return new ItemDef(ItemIds.GunFile, "gun_file", "Feile", Modern.IconTile(ItemIds.GunFile), Tool: new ToolInfo(ToolKind.BenchTool, 1f, ToolUses, 1));
+        yield return new ItemDef(ItemIds.SpoonBit, "spoon_bit", "Löffelbohrer", Modern.IconTile(ItemIds.SpoonBit), Tool: new ToolInfo(ToolKind.BenchTool, 1f, ToolUses, ItemRegistry.FistDamage));
+        yield return new ItemDef(ItemIds.GunFile, "gun_file", "Feile", Modern.IconTile(ItemIds.GunFile), Tool: new ToolInfo(ToolKind.BenchTool, 1f, ToolUses, ItemRegistry.FistDamage));
         yield return Plain(ItemIds.BarrelBlank, "barrel_blank", "Laufrohling");
         yield return Plain(ItemIds.ShortBarrelBlank, "short_barrel_blank", "Kurzer Laufrohling");
         yield return Plain(ItemIds.LockParts, "lock_parts", "Schlossteile");
@@ -249,9 +249,9 @@ public static partial class GunItems
         yield return Plain(ItemIds.MatchMechanism, "match_mechanism", "Luntenschloss");
         foreach (var c in Components) yield return Plain(c.Item, c.Key, c.Name);
         foreach (var c in Calibers.Cases) yield return Plain(c.Item, c.Key, c.Name);
-        foreach (var p in GunParts.All) yield return Plain(p.Item, p.Key, p.Name, p.Capacity > 0 ? 1 : 0); // ein Magazin merkt sich seinen Inhalt: einzeln
+        foreach (var p in GunParts.All) yield return Plain(p.Item, p.Key, p.Name);
         foreach (var g in All)
-            yield return new ItemDef(g.Item, g.Key, g.Name, Modern.IconTile(g.Item), Tool: new ToolInfo(ToolKind.Crossbow, 1f, g.Durability, 1));
+            yield return new ItemDef(g.Item, g.Key, g.Name, Modern.IconTile(g.Item), Tool: new ToolInfo(ToolKind.Crossbow, 1f, g.Durability, ItemRegistry.FistDamage));
         foreach (var bow in Bowyer.Defs()) yield return bow;
     }
 
@@ -298,28 +298,22 @@ public static partial class GunItems
         foreach (var bow in Bowyer.Forgings(parse)) yield return bow;
     }
 
-    private static readonly string[] SpoonBitShape = Rows("......22222.....", ".......222......", ".......11.......", ".......11.......", ".......11.......",
-        ".......11.......", ".......11.......", ".......11.......", "......1111......", "......1111......", "......111.......");
+    // links der Löffel, rechts der Vierkant für den Griff
+    private static readonly string[] SpoonBitShape = ["1111........22", "11112222222222", "1111........22"];
 
-    private static readonly string[] FileShape = Rows(".......11.......", ".......11.......", ".......11.......", "......1111......", "......1111......", "......1111......",
-        "......1111......", "......1111......", "......1111......", "......1111......", "......1111......", "......1111......");
+    // breites Blatt, rechts die Angel
+    private static readonly string[] FileShape = ["111111111...", "111111111111", "111111111111", "111111111..."];
 
     // ein langer, dicker Stab, am hinteren Ende die Kammer
-    private static readonly string[] BarrelShape = Rows("................", "................", "................", "................", "................", "333.............",
-        "3332222222222222", "3332222222222222", "333.............");
+    private static readonly string[] BarrelShape = ["333.............", "3332222222222222", "3332222222222222", "333............."];
 
-    private static readonly string[] ShortBarrelShape = Rows("................", "................", "................", "................", "................", "...333..........",
-        "...3332222222...", "...3332222222...", "...333..........");
+    private static readonly string[] ShortBarrelShape = ["333.......", "3332222222", "3332222222", "333......."];
 
-    // Schlossplatte, daneben Hahn und Batterie
-    private static readonly string[] LockPartsShape = Rows("................", "................", "................", "..1111111111....", "..11111111111...", "...11111111.....",
-        "................", "...11......111..", "...111.....11...", "....11.....11...", "...111.....111..", "................");
+    // Schlossplatte, daran noch Hahn und Batterie
+    private static readonly string[] LockPartsShape = [".111111111.", "11111111111", ".111111111.", "..11...11..", ".111...111.", ".11.....11.", "..11...111."];
 
     // zwei gebogene Blattfedern
-    private static readonly string[] LockSpringShape = Rows("................", "................", "................", "...111111111....", "..11.......11...", "..11............",
-        "...11111111.....", "................", "...111111111....", "..11.......11...", "..11............", "...11111111.....");
-
-    private static string[] Rows(params string[] rows) => [.. rows, .. Enumerable.Repeat(new string('.', Forging.Size), Forging.Size - rows.Length)];
+    private static readonly string[] LockSpringShape = ["11111111111", "11.........", "1111111111.", "...........", "11111111111", "11.........", "1111111111."];
 
     // ---------------- Blei ----------------
 

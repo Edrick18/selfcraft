@@ -1,0 +1,99 @@
+gemischt
+	mixed
+Beerensträucher, Weinreben, Feigenkakteen
+	Berry bushes, grapevines, prickly pears
+Kornblumen
+	Cornflowers
+Imkern
+	Beekeeping
+Schutz vor Stichen
+	Protection from stings
+# {0} Apiary.CalmHours:0, {1} Apiary.SmokerUses
+Rauchgerät in die Hand, Trockengras in den Rucksack, Rechtsklick auf den Stock: Das Volk ist {0} Spielstunden ruhig, keine Biene sticht. Es wirkt auch am Korb und am wilden Stock und hält {1}-mal.
+	Bee smoker in your hand, dry grass in your backpack, right-click the hive: the colony stays calm for {0} game hours, and no bee stings. It also works on the skep and on the wild hive and lasts for {1} uses.
+Imkerkleidung
+	Beekeeper's clothing
+hält Stiche ab
+	stops stings
+Wärme
+	Warmth
+Die Handschuhe gehören zur Jacke. Alle drei Teile zusammen halten jeden Stich ab. Jeder abgehaltene Stich nutzt sie ein wenig ab.
+	The gloves belong to the jacket. All three pieces together stop every sting. Each sting they stop wears them down a little.
+Schwärme
+	Swarms
+# {0} Swarms.WarmTemperature:0, {1} Swarms.UrgeDays:0
+Sind im Stock alle Plätze besetzt und voll, ist das Volk fast so groß, wie es hineinpasst, und ist es {0} °C oder wärmer, will es schwärmen. Nach {1} Tagen zieht die Hälfte aus.
+	When every place in the hive is taken and full, the colony is almost as large as will fit, and it is {0} °C or warmer, the colony wants to swarm. After {1} days, half of it moves out.
+Verhindern: ein Magazin aufsetzen oder ein volles Rähmchen herausnehmen.
+	To prevent this, put on another box or take out a full frame.
+# {0} Swarms.HomeH, {1} Swarms.HangDays:0
+Der Schwarm bezieht einen leeren Stock mit Rähmchen oder einen leeren Korb bis {0} Blöcke weit. Sonst hängt er sich unter das Laub eines Baums in der Nähe und bleibt {1} Tage.
+	The swarm moves into an empty hive with frames or an empty skep up to {0} blocks away. Otherwise it hangs under the leaves of a nearby tree and stays there for {1} days.
+Fangen: leeren Bienenkorb in die Hand, Rechtsklick auf den Schwarm. Den bewohnten Korb stellst du hin oder setzt das Volk in einen Stock.
+	Catching it: take an empty skep in your hand and right-click the swarm. Put the occupied skep down, or move the colony into a hive.
+Bestäubung
+	Pollination
+# {0} Bees.RangeH, {1} Bees.RangeV
+Feldfrüchte, Kürbisse, Beeren, Trauben und Feigenkakteen tragen mehr, wenn ein Volk in Reichweite lebt ({0} Blöcke waagerecht, {1} senkrecht). Dann steht im Infofeld „bestäubt“.
+	Crops, pumpkins, berries, grapes and prickly pears yield more when a colony lives within reach ({0} blocks horizontally, {1} vertically). The info box then says “pollinated”.
+# {0} Pollination.PerStrength * 100:0, {1} string.Join(", ", Enumerable.Range(1, 4).Select(n => $"{Colo…, {2} Colony.StrengthName(Pollination.SkepStrength)
+Je Stufe des Volks {0} %: {1}. Bienenkorb und wilder Stock zählen als {2}.
+	{0}% per strength level of the colony: {1}. Skeps and wild hives count as {2}.
+# {0} Pollination.Most * 100:0
+Mehrere Völker zählen zusammen, höchstens {0} %. Samen gibt es nicht mehr als sonst.
+	Several colonies add up, to {0}% at most. You do not get any more seeds than usual.
+Honigsorten
+	Kinds of honey
+wächst dort vor allem
+	what mostly grows there
+beim Essen
+	when eaten
+# {0} Bees.MinFlowers
+Eine Pflanze muss in Reichweite des Stocks mehr als die Hälfte ausmachen, mindestens {0} Stück. Das gilt für jeden Stock und für den Korb.
+	One plant must make up more than half of what grows within reach of the hive, with at least {0} of them. This goes for every hive and for the skep.
+Beerensträucher und Reben bestimmen nur die Sorte, als Blumen zählen sie nicht.
+	Berry bushes and vines only decide the kind of honey; they do not count as flowers.
+# {0} Honey.CombSatiety:0
+Eine Honigwabe kannst du roh essen (+{0} Sättigung), Marmelade wirkt wie der Honig darin.
+	You can eat a honeycomb raw (+{0} satiety), and jam works like the honey in it.
+# {0} Honey.Name(Honey.Meadow)
+Jede Sorte taugt für jedes Rezept. Zusammengegossen wird daraus {0}.
+	Every kind works in every recipe. Poured together, they become {0}.
+Der Stock der Moderne erntet von allein: Ist eine Wabe voll, läuft ihr Honig in den Tank darunter. Die Waben bleiben, Wachs gibt es keines.
+	The hive of the Modern Age harvests by itself: when a comb is full, its honey runs into the tank below. The combs stay, and there is no wax.
+# {0} AutoHives.Cap:N0, {1} Colony.FlowersFor(AutoHives.Cap), {2} AutoHives.Combs
+Platz für {0} Bienen ({1} Blumen) und {2} feste Waben. Das Volk setzt du wie bei jedem Stock mit einem bewohnten Bienenkorb ein, oder es zieht von selbst ein.
+	Room for {0} bees ({1} flowers) and {2} fixed combs. As with any hive, you move the colony in with an occupied skep, or one moves in by itself.
+# {0} AutoHives.Watts:0
+Braucht {0} W, solange ein Volk darin lebt. Ohne Strom läuft kein Honig ab, den Bienen schadet das nicht.
+	Needs {0} W while a colony lives in it. Without power no honey drains off, but this does not harm the bees.
+# {0} AutoHives.MonthlyLiters:0.#
+Bei Wärme und vollem Volk gibt er etwa {0} l im Monat.
+	In warm weather and with a full colony it gives about {0} l a month.
+# {0} AutoHives.Combs - 1
+Den Wintervorrat lässt er stehen: mindestens eine volle Wabe, wo es lange kalt ist, bis zu {0}.
+	It leaves the winter stores alone: at least one full comb, and up to {0} where it stays cold for a long time.
+Es sticht keine Biene, denn man kommt nicht an sie heran.
+	No bee stings you, because you cannot get at them.
+Wohin der Honig läuft
+	Where the honey goes
+Eimer in der Hand und Rechtsklick hängt ihn an den Hahn, mit leerer Hand nimmst du ihn ab.
+	Right-click with a bucket in your hand to hang it on the tap; take it off with an empty hand.
+Ein Fass unter dem Stock oder vorn unter dem Hahn, eine Stufe tiefer.
+	A barrel under the hive, or at the front under the tap, one level lower.
+# {0} Item(BlockIds.Tank)
+Hinten hinaus in einen {0}, direkt oder über Wasserrohre. Die Rohre müssen trocken sein und am Tank hinten ansetzen.
+	Out the back into {0:a}, directly or through water pipes. The pipes must be dry and connect to the back of the tank.
+# {0} AutoHives.TankLiters
+Der Tank im Stock fasst {0} l. Ist er voll, steht im Infofeld „Tank voll“, und die Waben bleiben voll.
+	The tank in the hive holds {0} l. When it is full, the info box says “Tank full”, and the combs stay full.
+Baust du den Stock ab, läuft der Honig in seinem Tank aus, und das Volk ist fort. Der Eimer am Hahn bleibt gefüllt.
+	If you break the hive, the honey in its tank runs out, and the colony is gone. The bucket on the tap stays filled.
+Am Steuerkasten
+	With a control box
+Steht ein Steuerkasten direkt daneben, zählt sein Zählwerk mit („Wenn weniger als …“):
+	If a control box stands right next to it, its counter includes the hive (“If fewer than …”):
+Gegenstand
+	Item
+zählt
+	counts

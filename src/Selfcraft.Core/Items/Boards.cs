@@ -87,7 +87,7 @@ public static class Boards
             yield return new((ushort)(ItemIds.Board0 + i), i == 0 ? "oak_board" : block.Key.Replace("_planks", "_board"), NameOf(Planks[i]), block.TileSide);
         }
         foreach (var m in SawMetals)
-            yield return new(BladeOf(m), $"{ToolMaterials.Get(m).Key}_saw_blade", $"Sägeblatt aus {ToolMaterials.Get(m).Name}", ToolMaterials.SurfaceTile(m), Stack: 16);
+            yield return new(BladeOf(m), $"{ToolMaterials.Get(m).Key}_saw_blade", $"Sägeblatt aus {ToolMaterials.Get(m).Name}", ToolMaterials.SurfaceTile(m));
         for (int i = 0; i < SawMetals.Length; i++)
             yield return new(SawOf(SawMetals[i]), $"{ToolMaterials.Get(SawMetals[i]).Key}_saw", $"{ToolMaterials.Get(SawMetals[i]).Name}säge", BlockRegistry.TileHandSaw0 + i,
                 Tool: SawTool(i));
@@ -119,25 +119,11 @@ public static class Boards
         Id = BladeOf(m), Metal = m, Output = new ItemStack(BladeOf(m), 1), Heights = parse(BladeShape),
     });
 
-    /// <summary>Links die Angel für den Griff, nach rechts schmaler, unten die Zähne.</summary>
+    /// <summary>Ein langer Streifen, unten die Zähne.</summary>
     private static readonly string[] BladeShape =
     [
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "...1111.........",
-        ".11111111111....",
-        ".11111111111111.",
-        "...1.1.1.1.1.1..",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
+        "111111111111111",
+        "11..11..11..11.",
     ];
 
     // ---------------- Texte ----------------

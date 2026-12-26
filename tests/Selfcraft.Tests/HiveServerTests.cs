@@ -81,7 +81,7 @@ public static class HiveServerTests
             Server.ClearInventoryForTest("Anna");
             Server.SetSlotForTest("Anna", 0, stack);
             Anna.SelectSlot(0);
-            Wait(() => Anna.Inventory[0] == stack && Enumerable.Range(1, 8).All(i => Anna.Inventory[i].IsEmpty), "in der Hand");
+            Wait(() => Assert.Placed(Anna.Inventory[0], stack) && Enumerable.Range(1, 8).All(i => Anna.Inventory[i].IsEmpty), "in der Hand");
         }
 
         public (double Bees, ItemStack[] Slots, HiveNote Note, int Woods) Hive(BlockPos pos) => Server.HiveForTest(pos) ?? throw new Exception("kein Stock");

@@ -37,7 +37,7 @@ public static partial class Lexicon
             P.List(
                 $"Spalte zwei Stämme mit dem Beil zu {NameOf(ItemIds.BowStave)}.",
                 $"Nimm das {NameOf(ItemIds.BowStave)} in die Hand, klick mit rechts oben auf festen Boden und wähle „{NameOf(ItemIds.ShapedStave)}“.",
-                "Nimm ein Messer in die Hand und schnitze mit der linken Taste weg, was dunkel ist. F wechselt wie beim Klopfen zwischen „von Hand“ und „von selbst“.",
+                "Nimm ein Messer in die Hand und schnitze mit der linken Taste weg, was dunkel ist. F öffnet wie beim Klopfen die Wahl zwischen „Von Hand“ und „Von selbst“.",
                 "Wer in den hellen Stab schneidet, zerbricht ihn.",
                 $"Drehe aus zwei {NameOf(ItemIds.Cordage)} eine Sehne und lege sie im Raster rechts neben den Stab. Trocknen muss er dafür nicht."),
             P.Recipes(ItemIds.BowStave, ItemIds.FlaxString, ItemIds.SimpleBow),

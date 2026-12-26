@@ -140,6 +140,7 @@ public sealed partial class GameServer : IDisposable
     {
         if (_running) throw new InvalidOperationException("Server läuft bereits");
         LoadOrCreateWorld();
+        MixShrooms(); // GameServer.ShroomLore.cs
 
         Port = AddListener(_options.BindAddress, _options.Port);
         _running = true;
@@ -170,6 +171,7 @@ public sealed partial class GameServer : IDisposable
     {
         if (!_running) return;
         _running = false;
+        using var names = ShroomLore.Enter(_shrooms.Blind); // was unten noch zurückgelegt wird, meldet dieser Faden und nicht der Takt
         foreach (var l in _listeners)
         {
             try { l.Stop(); } catch { /* egal */ }
@@ -196,6 +198,7 @@ public sealed partial class GameServer : IDisposable
         _players.Clear();
         foreach (var (conn, _) in _handshakes) conn.Close("Server beendet");
         FinishFarBuilt();
+        LookIntoAllPens(); // GameServer.Pens.cs
         SaveNow();
         Write("Server beendet, Welt gespeichert.");
     }
@@ -232,9 +235,10 @@ public sealed partial class GameServer : IDisposable
         _calendar.TotalDays = info.TotalDays > 0 ? info.TotalDays : _calendar.StartTime;
         TotalDays = _calendar.TotalDays;
         _climate = new Climate(info.Seed, info.Settings, info.SpawnZ);
+        _shroomCalendars = new(() => new GameCalendar(_calendar.DayLengthMinutes, _calendar.DaysPerMonth));
         var generator = new TerrainGenerator(info.Seed)
-            { MeanTemperature = _climate.MeanTemperature, Options = WorldGenOptions.From(info.Settings), Start = (info.SpawnX, info.SpawnZ) };
-        _world = new ServerWorld(generator, storage, Write) { ChunkAdded = ChunkArrived, InlayLost = InlayLost, RugLost = RugLost, Seasons = info.Settings.Seasons };
+            { MeanTemperature = _climate.MeanTemperature, Options = WorldGenOptions.From(info.Settings), Start = (info.SpawnX, info.SpawnZ), MushroomsNow = MushroomsNow };
+        _world = new ServerWorld(generator, storage, Write) { ChunkAdded = ChunkArrived, Restored = RefreshMushrooms, InlayLost = InlayLost, RugLost = RugLost, Seasons = info.Settings.Seasons };
         _entities.Bags = _bags;
         _entities.LoadItems(storage.LoadItems());
         LoadContainers(storage);
@@ -248,7 +252,9 @@ public sealed partial class GameServer : IDisposable
         LoadOrders(storage);
         LoadAnimals(storage);
         LoadSoil(storage);
+        LoadBushes(storage); // GameServer.Berries.cs
         LoadPumpkins(storage);
+        LoadMycelia(storage);
         LoadGantries(storage);
         LoadDrills(storage);
         _fishStock.Load(storage.LoadFishStock());
@@ -288,6 +294,7 @@ public sealed partial class GameServer : IDisposable
 
     private void TickLoop()
     {
+        using var names = ShroomLore.Enter(_shrooms.Blind); // alles, was der Server schreibt, nennt die Pilze dieser Welt, aber nie ihre Wirkung
         var sw = Stopwatch.StartNew();
         var interval = TimeSpan.FromSeconds(1.0 / TicksPerSecond);
         var next = sw.Elapsed;
@@ -367,7 +374,8 @@ public sealed partial class GameServer : IDisposable
         TickMarks();
         if (_workTick % TicksPerSecond == 0) { TickHeat(); DouseFires(); TickBlazes(); }
         TickScorch(); // Heißes ohne Zange (GameServer.Tongs.cs)
-        if (_tickCount % TicksPerSecond == 0) { TickBlockTimers(); TickFarmland(); TickPumpkins(); TickWeather(); }
+        if (_tickCount % TicksPerSecond == 0) { TickBlockTimers(); TickBushes(); TickFarmland(); TickPumpkins(); TickWeather(); }
+        TickMycelia(); // GameServer.Mushrooms.cs
         CatchUpWork(); // schlafen alle: Öfen und Maschinen holen den Zeitraffer nach (GameServer.SleepWork.cs)
 
         var now = DateTime.UtcNow;
@@ -456,6 +464,7 @@ public sealed partial class GameServer : IDisposable
             s.Marks.Load(saved.Marks, saved.Samples);
             if (saved.Bed is { Length: 3 } bed) s.SpawnBed = new BlockPos(bed[0], bed[1], bed[2]);
             s.Deaths = saved.Deaths;
+            LoadTasted(s, saved.Tasted);
             if (s.Vitals.IsDead && LivesLeft(s) == 0) (s.Dead, s.DeathText) = (true, $"{s.Name} ist tot."); // bleibt es, bis ihm jemand ein Leben gibt
             else if (s.Vitals.IsDead)
             {
@@ -475,6 +484,7 @@ public sealed partial class GameServer : IDisposable
 
         conn.Send(new WelcomeMsg(s.Id, _info.Name, s.Position, s.Yaw, s.Pitch, _options.ViewDistance,
             _calendar.TotalDays, admin, MapKey(), _info.Settings with { }, _options.FarDistance));
+        SendShrooms(s); // darauf wartet das Spiel, bevor es die Welt zeigt
         SendArmorBook(s); // vor dem Inventar: es kann zusammengebaute Stücke enthalten
         SendGuns(s); // ebenso umgebaute Waffen
         SendInventory(s);
@@ -633,6 +643,9 @@ public sealed partial class GameServer : IDisposable
             case ShootMsg shoot:
                 HandleShoot(s, shoot);
                 break;
+            case TendBushMsg bush:
+                HandleTendBush(s, bush.Pos, bush.Finish);
+                break;
             case ButcherMsg butcher:
                 HandleButcher(s, butcher.EntityId, butcher.Finish);
                 break;
@@ -662,6 +675,9 @@ public sealed partial class GameServer : IDisposable
                 break;
             case InspectSoilMsg inspect:
                 HandleInspectSoil(s, inspect.Pos);
+                break;
+            case InspectShroomsMsg inspect:
+                HandleInspectShrooms(s, inspect.Pos); // GameServer.ShroomFarm.Growth.cs
                 break;
             case ScanMsg scan:
                 HandleScan(s, scan.Yaw, scan.Pitch);
@@ -822,6 +838,7 @@ public sealed partial class GameServer : IDisposable
         bool robbed = Facings.Base(current) is BlockIds.WildHive or BlockIds.SkepFull || current == BlockIds.BeeSwarm || HiveHasBees(pos, current);
 
         var rest = LaidLogs.IsWorked(current) ? _world.ShapeAt(pos) : null; // wie viel vom Stamm noch da ist, steht in seiner Form
+        bool grownIn = ShroomLogs.Is(current) && IsSealedLog(pos);
         ushort left = LeftBehind(pos, current); // Eis über Wasser wird wieder Wasser, hinter einer Verkleidung steht der Rahmen
         _world.SetByPlayer(pos, left);
         BroadcastBlock(pos, left);
@@ -838,6 +855,7 @@ public sealed partial class GameServer : IDisposable
             : ArmorStands.Is(current) ? BlockIds.ArmorStand : current;
         foreach (var drop in RollHarvest(pos, dropFrom, tool, ToolForms.CropYield(tool))) DropFromBlock(pos, drop); // GameServer.Pollination.cs
         if (LaidLogs.IsWorked(current)) foreach (var piece in LogWork.Rest(current, rest)) DropFromBlock(pos, piece);
+        if (ShroomLogs.Is(current)) DropFromBlock(pos, ShroomLogs.Rest(current, grownIn));
         foreach (var extra in RotorExtraDrops(current)) DropFromBlock(pos, extra);
         DigWorm(pos, current); // Köder zum Angeln
         if (BlockDrops.Suits(def, tool) && def.Hardness >= 0.1) WearSelected(s);
@@ -1023,7 +1041,10 @@ public sealed partial class GameServer : IDisposable
 
         var stack = ok ? s.Inventory[slot] : ItemStack.Empty;
         ok = ok && !stack.IsEmpty && BlockRegistry.Exists(stack.Id) && BlockRegistry.Get(stack.Id).Render != RenderKind.Invisible;
-        ok = ok && (Shapes.Is(stack.Id) || Bulk.FindsPlace(stack.Id) || !SomeoneIn(pos, stack.Id)); // Treppe, Halbblock: PlaceShape; Lampen suchen erst ihren Platz
+        ok = ok && (Shapes.Is(stack.Id) || Bulk.FindsPlace(stack.Id) || Fences.IsPart(stack.Id) || !SomeoneIn(pos, stack.Id)); // Treppe, Halbblock: PlaceShape; Lampen suchen erst ihren Platz
+        // In einem Zaun steht niemand, auch nicht in dem Feld, das ein Zaun daneben jetzt bekommt
+        ushort asPlaced = ok && Gates.IsFenceGate(stack.Id) ? Gates.Place(_world, pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face) : stack.Id;
+        ok = ok && !_players.Values.Any(p => Fences.WouldTouch(_world, pos, asPlaced, p.Position));
         // Die Destille steht auf der Feuerstelle (die kein voller Block ist) und nur dort
         bool still = ok && (stack.Id == BlockIds.Still || Larder.IsSaltPan(stack.Id)); // ebenso die Siedepfanne
         bool light = ok && (stack.Id is BlockIds.Torch or BlockIds.TorchUnlit || Lamps.Is(stack.Id) || TorchHolders.Is(stack.Id)); // sucht sich Boden, Wand oder Decke
@@ -1201,6 +1222,8 @@ public sealed partial class GameServer : IDisposable
         ForgetHolderTimer(pos, id);
         ScheduleWater(pos);
         ForgetSoil(pos, id);
+        BushChanged(pos, id);
+        MyceliumBlockChanged(pos, id);
         TrackActive(pos, id);
         ClimateBlockChanged(pos, id);
         RadioBlockChanged(id);
@@ -1281,6 +1304,7 @@ public sealed partial class GameServer : IDisposable
             case "regel":
             case "regeln":
             case "rule":
+            case "rules":
                 return RuleCommand(admin, parts);
             case "leben":
             case "lives":
@@ -1312,7 +1336,7 @@ public sealed partial class GameServer : IDisposable
             {
                 if (!admin) return "Dazu fehlen dir die Rechte.";
                 if (parts.Length < 2) return "So geht es: /gib <Ding> [Anzahl] [Spieler]";
-                var def = ItemRegistry.Find(parts[1]);
+                var def = ItemRegistry.Find(parts[1], parts[0].Equals("give", StringComparison.OrdinalIgnoreCase));
                 if (def is null) return $"„{parts[1]}“ kenne ich nicht.";
                 int count = parts.Length > 2 && int.TryParse(parts[2], out int c) ? System.Math.Clamp(c, 1, 64 * 9) : 1;
                 var target = parts.Length > 3
@@ -1400,8 +1424,16 @@ public sealed partial class GameServer : IDisposable
                 if (!admin) return "Dazu fehlen dir die Rechte.";
                 if (sender is null) return "Nur im Spiel.";
                 // Hühner: „huhn“ oder „henne“, „hahn“, „küken“; Vintage-Treue 7: Keiler, Bache, Frischling, Widder, Mutterschaf, Lamm, Hirsch
+                byte breed = 0;
                 (EntityKind Kind, byte Variant)? named = parts.Length > 1 ? parts[1].ToLowerInvariant() switch
                 {
+                    "bär" or "baer" or "bear" or "braunbär" or "braunbaer" or "brown-bear" => (EntityKind.Bear, Livestock.Male),
+                    "bärin" or "baerin" or "braunbärin" or "she-bear" => (EntityKind.Bear, Livestock.Female),
+                    "jungbär" or "jungbaer" or "cub" => (EntityKind.Bear, Livestock.BabyFemale),
+                    "schwarzbär" or "schwarzbaer" or "black-bear" => Of(Breeds.Black, Livestock.Male),
+                    "schwarzbärin" or "black-she-bear" => Of(Breeds.Black, Livestock.Female),
+                    "eisbär" or "eisbaer" or "polar-bear" => Of(Breeds.Polar, Livestock.Male),
+                    "eisbärin" or "polar-she-bear" => Of(Breeds.Polar, Livestock.Female),
                     "huhn" or "henne" or "chicken" or "hen" => (EntityKind.Chicken, Chickens.Hen),
                     "hahn" or "rooster" => (EntityKind.Chicken, Chickens.Rooster),
                     "küken" or "kueken" or "chick" => (EntityKind.Chicken, Chickens.Chick),
@@ -1426,21 +1458,29 @@ public sealed partial class GameServer : IDisposable
                     "welpe" or "pup" => (EntityKind.Wolf, Livestock.BabyFemale),
                     _ => null,
                 } : null;
+                (EntityKind, byte) Of(byte bear, byte variant) { breed = bear; return (EntityKind.Bear, variant); }
                 var kind = named is { } nk ? Creatures.Get(nk.Kind) : parts.Length > 1 ? Creatures.Find(parts[1]) : null;
-                if (kind is null) return "Arten: " + string.Join(", ", Creatures.All.Select(c => c.Name)) + ", Hahn, Küken, Keiler, Bache, Frischling, Widder, Lamm, Hirsch, Kitz, Bock, Zicklein, Wölfin, Welpe";
+                if (kind is null) return "Arten: " + string.Join(", ", Creatures.All.Select(c => c.Name)) + ", Hahn, Küken, Keiler, Bache, Frischling, Widder, Lamm, Hirsch, Kitz, Bock, Zicklein, Wölfin, Welpe, Bärin, Jungbär, Schwarzbär, Schwarzbärin, Eisbär, Eisbärin. Mit „familie“ dahinter kommt eine Bärin mit Jungen";
                 int count = parts.Length > 2 && int.TryParse(parts[2], out int n) ? System.Math.Clamp(n, 1, 20) : 1;
-                double yaw = sender.Yaw;
-                var at = sender.Position + new Vec3d(-System.Math.Sin(yaw) * 4, 0.5, -System.Math.Cos(yaw) * 4);
+                bool family = kind.Kind == EntityKind.Bear && parts.Length > 2 && parts[2].ToLowerInvariant() is "familie" or "family";
+                double yaw = sender.Yaw, ahead = kind.Kind == EntityKind.Bear ? 16 : 4; // ein Bär erscheint nicht vor der Nase
+                var at = sender.Position + new Vec3d(-System.Math.Sin(yaw) * ahead, 0.5, -System.Math.Cos(yaw) * ahead);
+                if (ahead > 4 && Surface((int)System.Math.Floor(at.X), (int)System.Math.Floor(at.Z), (int)at.Y) is { } ground) at = at with { Y = ground + 0.1 };
+                if (family)
+                {
+                    foreach (var e in SpawnHerd(EntityKind.Bear, at, members: [Livestock.Female, Livestock.Baby, Livestock.BabyFemale], breed: breed)) e.Brain!.Beast.Fed = 0.7;
+                    return $"{Breeds.Name(EntityKind.Bear, breed, Livestock.Female)} mit zwei Jungen.";
+                }
                 for (int i = 0; i < count; i++)
                 {
                     var spot = at + new Vec3d(_rng.NextDouble() - 0.5, 0, _rng.NextDouble() - 0.5);
                     // nicht in einer Stufe oder Wand erscheinen: bis zu zwei Blöcke höher eine freie Stelle suchen
                     var box = new EntityBody(kind.HalfWidth, kind.Height);
                     for (int up = 0; up < 8 && box.Collides(_world, spot); up++) spot += new Vec3d(0, 0.25, 0);
-                    if (named is { } v) SpawnAnimal(v.Kind, v.Variant, 0, spot, WildNutrition(), 0);
+                    if (named is { } v) SpawnAnimal(v.Kind, v.Variant, 0, spot, WildNutrition(), 0, breed).Brain!.Beast.Fed = WildHunger();
                     else _entities.SpawnCreature(kind, spot, (float)(_rng.NextDouble() * System.Math.Tau), WildNutrition());
                 }
-                return $"{count} × {(named is { } vv ? Livestock.Name(vv.Kind, vv.Variant) : kind.Name)}.";
+                return $"{count} × {(named is { } vv ? Breeds.Name(vv.Kind, breed, vv.Variant) : kind.Name)}.";
             }
             case "sag":
             case "say":
@@ -1456,7 +1496,7 @@ public sealed partial class GameServer : IDisposable
     {
         switch (text.ToLowerInvariant())
         {
-            case "tag": case "day": case "morgen": return 7;
+            case "tag": case "day": case "morgen": case "morning": return 7;
             case "mittag": case "noon": return 12;
             case "abend": case "evening": return 19;
             case "nacht": case "night": return 23;
@@ -1564,7 +1604,9 @@ public sealed partial class GameServer : IDisposable
             _world.Storage.SaveOrders(SaveOrders());
             _world.Storage.SaveAnimals(SaveAnimals());
             _world.Storage.SaveSoil(SaveSoil());
+            _world.Storage.SaveBushes(SaveBushes());
             _world.Storage.SavePumpkins(SavePumpkins());
+            _world.Storage.SaveMycelia(SaveMycelia());
             _world.Storage.SaveGantries(SaveGantries());
             _world.Storage.SaveFishStock(_fishStock.Save(_calendar.TotalDays));
             SaveFarBuilt();
@@ -1592,6 +1634,7 @@ public sealed partial class GameServer : IDisposable
             data.Bed = s.SpawnBed is { } bed ? [bed.X, bed.Y, bed.Z] : null;
             (data.Marks, data.Samples) = ([.. s.Marks.Marks], [.. s.Marks.Samples]);
             data.Deaths = s.Deaths;
+            data.Tasted = SaveTasted(s);
             data.Aboard = s.Boat is not null || s.Aboard ? true : null;
             data.Loose = [.. s.Grid.Append(s.Cursor).Where(x => !x.IsEmpty).Select(x => PlayerData.SlotData.From(0, x, _bags))];
             data.OffHand = s.OffHand.IsEmpty ? null : new PlayerData.SlotData { Id = s.OffHand.Id, Count = s.OffHand.Count, Data = s.OffHand.Data, Extra = s.OffHand.Extra };
@@ -1619,6 +1662,12 @@ public sealed partial class GameServer : IDisposable
 
         /// <summary>Tode, die nach der Regel „Leben“ zählen (weniger als null: ein Admin hat Leben dazugegeben), und woran er zuletzt starb.</summary>
         public int Deaths { get; set; }
+
+        /// <summary>Die Pilzarten, die er schon gegessen hat (<see cref="Mushroom.Index"/>).</summary>
+        public HashSet<int> Tasted { get; } = [];
+
+        /// <summary>Was er darum von den Pilzen weiß (GameServer.ShroomLore.cs).</summary>
+        public ShroomLore Shrooms { get; set; } = ShroomLore.None;
         public string DeathText { get; set; } = "";
 
         /// <summary>Schlafen: der Block, auf dem der Spieler liegt, und was er kann; sonst null.</summary>
@@ -1650,10 +1699,20 @@ public sealed partial class GameServer : IDisposable
         public double? FallStartY { get; set; }
         public double EatCooldown { get; set; }
         public double AttackCooldown { get; set; }
+        public long PickupHeard { get; set; } = -100; // in diesem Takt klang es zuletzt beim Aufsammeln
+
+        /// <summary>Wann (Sekunden Serverzeit) ihn zuletzt ein Angriff verletzt hat: Danach ist er kurz unverwundbar (<see cref="Entities.Combat.GraceSeconds"/>).</summary>
+        public double HurtAt { get; set; } = double.NegativeInfinity;
 
         /// <summary>Jagd: womit gerade gespannt oder ausgeholt wird (0 = nichts), und seit welchem Schritt.</summary>
         public ushort DrawItem { get; set; }
         public long DrawSince { get; set; }
+
+        /// <summary>Wie ruhig er beim Zielen ist: Gehen und Rennen klingen nach.</summary>
+        public Aiming Aim { get; } = new();
+
+        /// <summary>Was die Rüstung kostet; fragen über <c>BurdenOf</c> in GameServer.Survival.</summary>
+        public BurdenMemo ArmorCost { get; } = new();
         public double StatsTimer { get; set; }
         public HashSet<int> KnownEntities { get; } = new();
 
@@ -1683,6 +1742,9 @@ public sealed partial class GameServer : IDisposable
 
         public byte UseFace { get; set; } = Net.UseBlockMsg.NoFace;
 
+        /// <summary>Behälter ohne Fenster, in den er zuletzt etwas gelegt hat, und wann (GameServer.HandFed.cs).</summary>
+        public (BlockPos Pos, double At) Fed = (default, -10);
+
         /// <summary>Kadaver, dessen Ausbeute-Fenster offen ist.</summary>
         public int? OpenLoot;
 
@@ -1700,11 +1762,22 @@ public sealed partial class GameServer : IDisposable
         public int ButcherTarget = -1;
         public double ButcherStart;
 
+        /// <summary>Beerenstrauch, an dem gerade gepflückt oder geschnitten wird, und seit wann.</summary>
+        public BlockPos? BushTarget;
+        public bool BushCut;
+        public double BushStart;
+
+        /// <summary>Raubtiere um ihn: wann das letzte fort war und ob neue kommen (GameServer.Packs.cs).</summary>
+        public readonly PackWatch Pack = new();
+
         /// <summary>Werkstück (Feuerstein klopfen, Ton formen) und die Unterlage, auf der es liegt.</summary>
 
         /// <summary>Amboss, an dem der Spieler gerade schmiedet (Fenster offen), und wann zuletzt ein Hinweis kam.</summary>
         public BlockPos? SmithAt;
         public double SmithHintAt = -10;
+
+        /// <summary>Tonformen: wann zuletzt der Ton in der Hand fehlte.</summary>
+        public double NoClayAt = -10;
         public double AutoWorkAt; // ab dann ist der nächste Schlag „von selbst“ fällig (AutoWork)
         public int SmithBlows;
         public int ChiselBlows; // Umbau Schritt 7: Schläge mit dem Meißel (jeder dritte nutzt den Hammer ab)

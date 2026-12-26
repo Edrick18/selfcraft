@@ -1,0 +1,118 @@
+# {0} y.Honey:0.#
+{0} l
+	=
+1 Magazin
+	1 box
+# {0} n
+{0} Magazine
+	{0} boxes
+Bienenstöcke ohne Zerstören
+	Harvesting without breaking the hive
+Nach dem Korb kommen Stöcke, die stehen bleiben: Du nimmst nur die Waben heraus, das Volk lebt weiter.
+	After the skep come hives that stay standing: you only take out the combs, and the colony lives on.
+Das Volk
+	The colony
+# {0} Colony.SkepBrings:N0
+Einsetzen: bewohnten Bienenkorb in die Hand, Rechtsklick auf den leeren Stock. Das Volk zieht mit {0} Bienen um, der leere Korb bleibt dir.
+	Moving a colony in: take an occupied skep in your hand and right-click the empty hive. The colony moves over with {0} bees, and you keep the empty skep.
+# {0} Colony.MovedIn:N0
+Auch von selbst zieht ein Volk ein, wie beim Korb: wenn eines in der Nähe lebt und genug Blumen da sind. Es bringt {0} Bienen mit.
+	A colony also moves in by itself, as with the skep: when one lives nearby and there are enough flowers. It brings {0} bees along.
+# {0} Bees.MinFlowers, {1} Bees.RangeH, {2} Bees.RangeV, {3} Colony.BeesPerFlower:N0
+Mindestens {0} Blumen in Reichweite ({1} Blöcke waagerecht, {2} senkrecht). Eine Blume ernährt {3} Bienen. Mehrere Völker teilen sich die Blumen.
+	At least {0} flowers within reach ({1} blocks horizontally, {2} vertically). One flower feeds {3} bees. Several colonies share the flowers.
+# {0} Colony.WarmTemperature:0, {1} Bees.SleepTemperature:0
+Bei Wärme (ab {0} °C) wächst es am schnellsten, bei {1} °C ruht es.
+	In warm weather (from {0} °C) it grows fastest, at {1} °C it rests.
+# {0} Colony.Least:N0
+Reichen die Blumen nicht, schrumpft es auf so viele Bienen, wie sie ernähren, aber nie unter {0}. Daran stirbt kein Volk.
+	If there are not enough flowers, it shrinks to as many bees as they can feed, but never below {0}. No colony dies from this.
+Je mehr Bienen, desto schneller füllen sie die Waben. Das geht auch weiter, wenn du fort bist.
+	The more bees there are, the faster they fill the combs. This goes on even while you are away.
+# {0} Colony.LogCap:N0, {1} Colony.FlowersFor(Colony.LogCap), {2} Hives.LogCombs
+Platz für {0} Bienen ({1} Blumen) und {2} Waben.
+	Room for {0} bees ({1} flowers) and {2} combs.
+Rechtsklick öffnet die Klappen. Mit dem Messer auf eine volle Wabe klicken schneidet sie heraus, die Bienen bauen dort neu.
+	Right-click opens the flaps. Click a full comb with the knife to cut it out; the bees build a new one there.
+Mit leerer Hand gehen die Klappen wieder zu. Solange sie offen stehen, sammelt das Volk nicht.
+	An empty hand closes the flaps again. While they are open, the colony gathers nothing.
+# {0} wide, {1} Hives.FramesPerMagazine, {2} Colony.MagazineCap(1):N0, {3} Colony.MagazineCap(2):N0, {4} Colony.MagazineCap(3):N0, {5} Colony.FlowersFor(Colony.MagazineCap(1)), {6} Colony.FlowersFor(Colony.MagazineCap(2)), {7} meadow
+Bis zu {0} Magazine übereinander, jedes mit {1} Rähmchen. Bienen: {2}, {3} oder {4} ({5}, {6} oder {7} Blumen).
+	Up to {0} boxes on top of each other, each with {1} frames. Bees: {2}, {3} or {4} ({5}, {6} or {7} flowers).
+Rechtsklick nimmt den Deckel ab. Von oben hineinklicken: leere Hand nimmt ein Rähmchen heraus, ein Rähmchen in der Hand kommt hinein. An der Seite klicken schließt den Deckel.
+	Right-click takes off the lid. Click into the hive from above: an empty hand takes out a frame, a frame in your hand goes in. Clicking the side closes the lid.
+Magazin in der Hand und Rechtsklick: Es kommt obenauf. Umschalt und Rechtsklick mit leerer Hand nimmt es ab, wenn es leer ist.
+	Right-click with a box in your hand puts it on top. Shift and right-click with an empty hand takes it off if it is empty.
+# {0} Colony.CombWork / Colony.FoundedWork:0.#
+Eine Wachsplatte im leeren Rähmchen spart den Bienen die halbe Bauzeit: Sie bauen {0}-mal so schnell. In eine ausgebaute Wabe füllen sie gleich Honig.
+	A wax sheet in an empty frame saves the bees half the building time: they build {0} times as fast. They fill a comb that is already built out with honey right away.
+Baust du den Stock ab, bekommst du alles zurück, nur das Volk ist fort.
+	If you break the hive, you get everything back, only the colony is gone.
+Rähmchen ernten
+	Harvesting frames
+# {0} Frames.CombsPerFrame
+Mit dem Messer, im offenen Stock oder im Handwerksfeld: {0} Honigwaben aus einem vollen Rähmchen, danach ist es leer.
+	With the knife, in the open hive or in the crafting grid: {0} honeycombs from a full frame, which is empty afterwards.
+# {0} Extracting.LitersPerFrame:0.##
+In der Honigschleuder: {0} l Honig, kein Wachs. Die ausgebaute Wabe bleibt im Rähmchen.
+	In the honey extractor: {0} l of honey, no wax. The built-out comb stays in the frame.
+# {0} Bees.TakeSting(1, false, false) * 100:0, {1} Bees.TakeSting(4, false, false) * 100:0
+Beim Herausnehmen stechen die Bienen selten: {0} % bei einem schwachen, {1} % bei einem sehr starken Volk, bei Regen und in der Nacht mehr. Rauchgerät und Imkerkleidung schützen davor.
+	The bees rarely sting when you take something out: {0}% with a weak colony, {1}% with a very strong one, more in the rain and at night. A bee smoker and beekeeper's clothing protect you.
+Volk
+	Colony
+zehrt an 10 kalten Tagen
+	uses up in 10 cold days
+# {0} Colony.LogCap:N0
+{0} Bienen, Klotzbeute
+	{0} bees, log hive
+# {0} Winter(Colony.LogCap) / Colony.LogCombSize:0.#
+{0} Waben
+	{0} {0?comb|combs}
+# {0} Colony.MagazineCap(n):N0, {1} Magazines(n)
+{0} Bienen, {1}
+	{0} bees, {1}
+# {0} Winter(Colony.MagazineCap(n)):0.#
+{0} Rähmchen
+	{0} {0?frame|frames}
+# {0} Bees.SleepTemperature:0
+Bei {0} °C und darunter fliegt keine Biene, das Volk lebt vom Honig im Stock. Lass vor dem Winter genug darin.
+	At {0} °C and below no bee flies, and the colony lives on the honey in the hive. Leave enough of it in there before winter.
+# {0} Wintering.WarnDays
+„Vorrat knapp“ im Infofeld heißt: Der Honig reicht nicht bis zum Frühling. Es warnt ab {0} Tagen vor dem ersten Frost.
+	“Stores low” in the info box means that the honey will not last until spring. The warning starts {0} days before the first frost.
+# {0} (1 - System.Math.Exp(-Wintering.StarvePerDay)) * 100:0, {1} Wintering.Dies:N0
+Ohne Honig hungert es: jeden kalten Tag {0} % weniger Bienen, unter {1} stirbt das Volk. Solange noch Honig da ist, hungert es nicht.
+	Without honey the colony starves: {0}% fewer bees every cold day, and below {1} it dies. As long as there is honey left, it does not starve.
+# {0} Bees.ResetTemperature:0, {1} (1 - System.Math.Exp(-Colony.FrostPerDay)) * 100:0
+Strenger Frost ab {0} °C kostet auch ein sattes Volk {1} % am Tag, daran allein stirbt es nicht.
+	Severe frost, from {0} °C down, costs even a well-fed colony {1}% a day, but that alone does not kill it.
+Füttern: Stock öffnen, mit einer Honigwabe oder einem Eimer Honig in der Hand hineinklicken. Der Eimer füllt nur ausgebaute Waben.
+	Feeding: open the hive and click into it with a honeycomb or a bucket of honey in your hand. The bucket only fills built-out combs.
+Bienenkorb und wilde Stöcke brauchen keinen Vorrat.
+	Skeps and wild hives need no stores.
+# {0} Extracting.FrameSlots
+Bis zu {0} Rähmchen mit Rechtsklick hineinstellen, einen Eimer vorn an den Hahn hängen.
+	Put in up to {0} frames with right-click and hang a bucket on the tap at the front.
+# {0} Extracting.Seconds:0, {1} Extracting.Demand
+Mit leerer Hand Rechtsklick halten: kurbeln. Ein Gang dauert {0} s. Eine Welle von oben mit {1} Kraft dreht sie allein.
+	Hold right-click with an empty hand to crank. One run takes {0} s. With {1} shaft power from a shaft above, it turns by itself.
+# {0} Extracting.KettleLiters
+Der Kessel fasst {0} l, der Honig läuft unten in den Eimer. Unten klicken nimmt den Eimer ab, oben die Rähmchen.
+	The drum holds {0} l, and the honey runs into the bucket below. Click the lower part to take off the bucket, the upper part to take out the frames.
+Trichter und Greifer legen Rähmchen ein und holen die geschleuderten. Aus der Magazinbeute holen sie die vollen und hängen andere hinein.
+	Hoppers and grabbers put in frames and take out the spun ones. From the box hive they take the full ones and hang others in their place.
+Ertrag
+	Yield
+In einem Monat bei Wärme, vollem Volk und genug Blumen:
+	In one month of warm weather, with a full colony and enough flowers:
+Wachs
+	Wax
+Bienenkorb, jedes Mal neu geflochten
+	Skep, woven anew each time
+# {0} Magazines(n)
+Magazinbeute mit {0}, Messer
+	Box hive with {0}, knife
+# {0} Magazines(n)
+Magazinbeute mit {0}, Schleuder
+	Box hive with {0}, extractor

@@ -16,9 +16,9 @@ public static class DecorItems
 
     public static IEnumerable<ItemDef> Defs() =>
     [
-        new(ItemIds.RawFlowerPot, "raw_flower_pot", "Ungebrannter Blumentopf", Modern.IconTile(ItemIds.RawFlowerPot), Stack: 16),
-        new(ItemIds.RawFlowerBowl, "raw_flower_bowl", "Ungebrannte Blumenschale", Modern.IconTile(ItemIds.RawFlowerBowl), Stack: 16),
-        new(ItemIds.Antler, "antler", "Geweih", Modern.IconTile(ItemIds.Antler), Stack: 16),
+        new(ItemIds.RawFlowerPot, "raw_flower_pot", "Ungebrannter Blumentopf", Modern.IconTile(ItemIds.RawFlowerPot)),
+        new(ItemIds.RawFlowerBowl, "raw_flower_bowl", "Ungebrannte Blumenschale", Modern.IconTile(ItemIds.RawFlowerBowl)),
+        new(ItemIds.Antler, "antler", "Geweih", Modern.IconTile(ItemIds.Antler)),
     ];
 
     public static IEnumerable<Recipe> Recipes()

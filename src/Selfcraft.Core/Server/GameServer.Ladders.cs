@@ -81,8 +81,8 @@ public sealed partial class GameServer
         {
             var n = pos.Offset(dx, dy, dz);
             ushort there = _world.GetBlock(n.X, n.Y, n.Z);
-            // Hängematten, Wandfackeln und Lampen hängen wie Leitern an ihren Nachbarn und laufen durch dieselbe Schlange
-            if ((Ladders.Is(there) || Sleeping.Of(there) is { Hanging: true } || Lamps.NeedsCheck(there) || Electrics.NeedsHold(there)) && _ladderQueued.Add(n)) _ladderChecks.Enqueue(n);
+            // Hängematten, Wandfackeln, Lampen und Baumpilze hängen wie Leitern an ihren Nachbarn und laufen durch dieselbe Schlange
+            if ((Ladders.Is(there) || Sleeping.Of(there) is { Hanging: true } || Lamps.NeedsCheck(there) || Electrics.NeedsHold(there) || TrunkShroomAt(n, there) != 0) && _ladderQueued.Add(n)) _ladderChecks.Enqueue(n);
             else if (corners && Shapes.IsStair(there)) QueueLadderChecks(n, corners: false);
         }
     }
@@ -97,6 +97,7 @@ public sealed partial class GameServer
             if (Sleeping.Of(id) is { Hanging: true } hammock) { CheckHammock(pos, id, hammock); continue; }
             if (Lamps.NeedsCheck(id)) { CheckLamp(pos, id); continue; }
             if (Electrics.NeedsHold(id)) { CheckElectricHold(pos, id); continue; }
+            if (TrunkShroomAt(pos, id) is > 0 and var shroom) { CheckTrunkShroom(pos, id, shroom); continue; } // GameServer.Mushrooms.cs
             if (!Ladders.Is(id) || Ladders.Holds(_world, pos, Ladders.KindOf(id), Ladders.Facing(id))) continue;
             _world.SetByPlayer(pos, BlockIds.Air);
             BroadcastBlock(pos, BlockIds.Air);

@@ -77,7 +77,7 @@ public static class FishItems
 
     public static IEnumerable<ItemDef> Defs() =>
     [
-        .. Fishes.All.Select(f => new ItemDef(f.Item, $"fish_{f.Kind.ToString().ToLowerInvariant()}", f.Name, Icon(f.Item), Stack: 8)),
+        .. Fishes.All.Select(f => new ItemDef(f.Item, $"fish_{f.Kind.ToString().ToLowerInvariant()}", f.Name, Icon(f.Item))),
         new(ItemIds.RawFillet, "raw_fillet", "Rohes Fischfilet", Icon(ItemIds.RawFillet), new FoodInfo(0, FoodGroup.Protein)),
         new(ItemIds.FriedFillet, "fried_fillet", "Gebratenes Fischfilet", Icon(ItemIds.FriedFillet), new FoodInfo(FriedSatiety, FoodGroup.Protein)),
         new(ItemIds.FishBones, "fish_bones", "Gräten", Icon(ItemIds.FishBones)),
@@ -91,7 +91,7 @@ public static class FishItems
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>
     public static string Help(ushort id) => id switch
     {
-        ItemIds.RawFillet => "Aus einem ganzen Fisch: auf dem Boden, einem Tisch oder dem Brotbrett mit dem Messer zerlegen. Ab 150 °C gebraten macht es satt, "
+        ItemIds.RawFillet => "Auch aus einem ganzen Fisch: auf dem Boden, einem Tisch oder dem Brotbrett mit dem Messer zerlegen. Ab 150 °C gebraten macht es satt, "
                              + "roh gehört es in Eintopf und Pastete.",
         ItemIds.FriedFillet => "Rohes Fischfilet an der Feuerstelle, auf dem Herd oder im Lehmbackofen braten. Schmeckt auch auf dem Brot.",
         ItemIds.FishBones => "Bleiben übrig, wenn ein Fisch zerlegt wird. Die Mühle macht daraus Knochenmehl für den Acker.",

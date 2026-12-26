@@ -1,0 +1,243 @@
+# {0} Names(rest)
+Dazu: {0}
+	Also: {0}
+# {0} bench, {1} string.Join(", dann ", plan.Steps.Select(s => $"{s.Name} ({W…
+Zusammensetzen an der {0}: {1}
+	Assemble at the {0}: {1}
+Vorderlader
+	Muzzleloader
+Kipplauf
+	Break action
+Magazin, Dauerfeuer
+	Magazine, automatic fire
+Magazin, Kammerhebel
+	Magazine, bolt action
+Bügel
+	Lever action
+Pumpgriff
+	Pump action
+Kammerhebel
+	Bolt action
+Maschinen
+	Machines
+# {0} string.Join(", ", tools.Select(t => Machining.Info(t).Name)), {1} GunWord(BlockIds.WeaponBench)
+{0}, zusammengesetzt an der {1}
+	{0}, assembled at the {1}
+Passt an
+	Fits
+Fasst
+	Holds
+Bauplan
+	Plan
+Schritte
+	Steps
+Arbeit
+	Work
+Auf der Waffenbank entstehen Schusswaffen und ihre Teile Schritt für Schritt. Was darauf liegt, siehst du auf der Platte, und auch andere können daran weiterarbeiten.
+	At the gunsmith's bench, firearms and their parts take shape step by step. You can see what is lying on the bench top, and others can continue the work as well.
+Rechtsklick auf die leere Bank zeigt die Baupläne. Unter jedem steht, was er braucht; was dir fehlt, ist blass.
+	Right-click the empty bench to see the plans. Below each one you can read what it needs; whatever you are missing is pale.
+Liegt ein Plan auf, legt Rechtsklick mit einem passenden Teil in der Hand es dazu.
+	Once a plan is laid out, right-click with a matching part in hand to add it.
+Rechtsklick mit leerer Hand nimmt das letzte Teil zurück, mit Umschalt alle. Das geht, bis die Arbeit daran begonnen hat.
+	Right-click with an empty hand to take back the last part, with Shift to take back all of them. This works until you have started working on them.
+Nimm das Werkzeug des Schritts in die Hand und halte die linke Taste. Loslassen unterbricht nur, der Fortschritt bleibt.
+	Take the tool for the step in hand and hold the left mouse button. Letting go only interrupts the work, your progress is kept.
+Blickst du auf die Bank, steht oben, welcher Schritt dran ist und was noch fehlt.
+	When you look at the bench, the top of the screen shows which step is next and what is still missing.
+Nach dem letzten Schritt kommt das fertige Stück ins Gepäck. „Bank abräumen“ in der Auswahl gibt alle Teile zurück.
+	After the last step the finished piece goes into your inventory. “Clear bench” in the selection gives back all parts.
+Mit einem Werkzeug der Bank in der Hand baust du sie nur mit gehaltener Umschalt-Taste ab.
+	If you are holding one of the bench's tools, you can only break the bench while holding Shift.
+# {0} Machining.Info(MachineTool.Lathe).Name
+Läufe aus einem einzigen Rohling dreht auch die {0}, schneller und mit weniger Abfall.
+	Barrels made from a single blank can also be turned on the {0}, faster and with less waste.
+Ein Schaft behält die Holzart seines Stamms, und du siehst sie an der fertigen Waffe. Schweres Holz dämpft den Rückstoß, leichtes liegt schneller im Anschlag.
+	A stock keeps the wood type of its log, and you can see it on the finished weapon. Heavy wood dampens the recoil, light wood comes up to aim faster.
+# {0} GunWord(ItemIds.IronPlate)
+Abgenutzte Waffe in die Hand und Rechtsklick auf die Bank. „Ausbessern“ legt sie auf, dazu kommt ein Ersatzteil ({0}).
+	Take the worn weapon in hand and right-click the bench. “Repair” lays it out, and you add a spare part ({0}).
+# {0} WeaponBench.RepairSeconds:0
+Nach {0} Sekunden mit dem Hammer ist sie wieder wie neu. Teile, Holzart und Ladung bleiben.
+	After {0} seconds with the hammer it is as good as new. Parts, wood type and load stay as they are.
+laden (s)
+	loading (s)
+mit Patrone (s)
+	with cartridge (s)
+nimmt
+	takes
+Ein Schuss, dann lange laden: Die langen Vorderlader treffen härter als jeder Bogen ihrer Zeit, aber dazwischen stehst du ohne Schuss da.
+	One shot, then a long reload: the long muzzleloaders hit harder than any bow of their time, but between shots you have nothing to fire.
+# {0} GunWord(ItemIds.Gunpowder)
+Rechte Taste halten. Mit losem Pulver sind es drei Schritte: Pulver, Kugel, Ladestock. Dafür brauchst du {0} und Munition im Gepäck.
+	Hold the right mouse button. With loose powder there are three steps: powder, ball, ramrod. For this you need {0} and ammunition in your inventory.
+Eine Papierpatrone ersetzt Pulver und Kugel in einem Schritt.
+	A paper cartridge replaces powder and ball in a single step.
+Loslassen unterbricht. Fertige Schritte bleiben, auch wenn du die Waffe weglegst.
+	Letting go interrupts the loading. Finished steps are kept, even if you put the weapon away.
+R lädt ebenso, auch wenn du dabei auf eine Truhe oder Tür blickst.
+	R loads as well, even if you are looking at a chest or door.
+Jede Waffe nimmt nur ihre Munition:
+	Each weapon only takes its own ammunition:
+Schießen
+	Shooting
+Geladen legt die rechte Taste an, die linke drückt ab. Ohne Anlegen geht es auch, dann streut der Schuss weiter.
+	When loaded, the right mouse button takes aim and the left one fires. You can also fire without aiming, but then the shot spreads more.
+Das Pulver auf der Pfanne braucht einen Augenblick: Halte das Ziel fest, bis es knallt.
+	The powder in the pan takes a moment: keep on target until it goes off.
+# {0} GunWord(ItemIds.Matchlock)
+Mit der {0} schleichen: Die Stützgabel steht dann auf, und der Schuss sitzt doppelt so genau.
+	Sneak with the {0}: this sets up its support fork, and the shot is twice as accurate.
+# {0} GunWord(ItemIds.Blunderbuss)
+Die {0} streut weit. Sie taugt nur für kurze Entfernung, dort aber gegen mehrere Ziele.
+	The {0} spreads wide. It is only good at short range, but there it works against several targets.
+Bei Regen unter freiem Himmel und unter Wasser zündet nichts; die Ladung bleibt dabei im Lauf.
+	In rain under the open sky and under water nothing ignites; the load stays in the barrel.
+Nach dem Schuss steht der Rauch eine Weile vor dir.
+	After the shot, the smoke hangs in front of you for a while.
+Der Knall
+	The bang
+# {0} guns.Max(s => s.Loud):0
+Ein Schuss ist bis zu {0} Blöcke weit zu hören. Wilde Tiere fliehen, zahme erschrecken nur in der Nähe.
+	A shot can be heard up to {0} blocks away. Wild animals flee, tame ones only take fright nearby.
+Monster in der Nähe kommen nachsehen, aber immer nur wenige auf einmal.
+	Monsters nearby come to have a look, but never more than a few at a time.
+Kugeln zerstören keine Blöcke und verletzen keine Mitspieler.
+	Bullets do not destroy blocks and do not hurt other players.
+Ohne Ladung
+	Unloaded
+# {0} GunWord(ItemIds.Bayonet), {1} GunWord(ItemIds.Musket)
+Mit einer leeren Waffe schlägt die linke Taste zu. Ein {0} an der {1} macht daraus einen Stoß mit größerer Reichweite.
+	With an empty weapon the left mouse button strikes. A {0} on the {1} turns this into a thrust with a longer reach.
+passt an
+	fits
+Waffen umbauen
+	Modifying weapons
+Jede Schusswaffe besteht aus Teilen, die du tauschen kannst. Das alte Teil kommt dabei zurück ins Gepäck.
+	Every firearm is made up of parts that you can swap. The old part goes back into your inventory.
+Waffe in die Hand und F drücken, oder Rechtsklick auf eine leere Waffenbank.
+	Take the weapon in hand and press F, or right-click an empty gunsmith's bench.
+Die Felder um die Waffe sind ihre Plätze. Zieh ein Teil aus dem Gepäck auf seinen Platz oder klick es an. Vom Platz zurück ins Gepäck nimmst du es ab.
+	The slots around the weapon are the places for its parts. Drag a part from your inventory to its place or click it. To take it off, move it from its place back to your inventory.
+Steht die Maus über einem passenden Teil, zeigen die Werte daneben, was es ändert: Grün ist besser, Rot schlechter.
+	When the mouse is over a matching part, the values next to it show what it changes: green is better, red is worse.
+Lauf und Schaft wechselst du nur an der Waffenbank, alles andere auch unterwegs. Ohne Lauf und Schaft geht es nicht, sie lassen sich nur tauschen.
+	Barrel and stock can only be changed at the gunsmith's bench, everything else can be changed anywhere. A weapon needs both, so you can only swap them.
+Beim Wechsel des Laufs kommt die Ladung zurück ins Gepäck, sonst bleibt die Waffe geladen.
+	When you change the barrel, the load goes back into your inventory; otherwise the weapon stays loaded.
+Visiere
+	Sights
+Durch ein Zielfernrohr blickst du, sobald du angelegt hast. Es holt das Ziel heran, aber daneben siehst du nichts, und das Anlegen dauert länger.
+	You look through a scope as soon as you have taken aim. It brings the target closer, but you see nothing around it, and taking aim takes longer.
+Das Rotpunktvisier vergrößert nicht. Es hilft beim schnellen Zielen.
+	The red dot sight does not magnify. It helps you aim quickly.
+# {0} quiet.Effect.Loud * 100:0, {1} quieter.Effect.Loud * 100:0
+Der Schuss ist dann nur noch {0} % so weit zu hören, mit dem guten {1} %. Tiere und Monster weiter weg merken nichts.
+	The shot can then be heard only {0}% as far away, with the good one {1}%. Animals and monsters further away don't notice anything.
+# {0} quiet.WearShots * quiet.States, {1} quieter.WearShots * quieter.States
+Er nutzt sich ab: Der einfache hält etwa {0} Schuss, der gute {1}. Am abgenommenen steht, wie weit er ist.
+	It wears out: the simple one lasts about {0} shots, the good one {1}. Once taken off, it shows how worn it is.
+An Revolver, Flinten und Vorderlader passt keiner.
+	It does not fit revolvers, shotguns or muzzleloaders.
+V schaltet sie ein und aus. Sie leuchtet, wohin du blickst, solange du die Waffe in der Hand hast.
+	V switches it on and off. It lights up wherever you look, as long as you have the weapon in hand.
+Patrone
+	Cartridge
+passt in
+	fits
+# {0} GunMachining.RoundsPerRun
+Für {0} Stück
+	For {0} cartridges
+Pulver
+	Powder
+Geschosse
+	Projectiles
+Patronen und Hülsen
+	Cartridges and cases
+Ab der Industrie steckt alles für einen Schuss in einer Patrone: Pulver, Geschoss und Zündhütchen in einer Hülse aus Messing. Jede Waffe nimmt nur ihre eigenen Patronen.
+	From the Industrial Age on, everything for a shot is in one cartridge: powder, projectile and primer in a brass case. Each weapon only takes its own cartridges.
+# {0} press
+Leere Hülsen und Zündhütchen kommen aus der Maschine „{0}“.
+	Empty cases and primers come from the “{0}” machine.
+# {0} GunMachining.RoundsPerRun, {1} GunWord(BlockIds.WeaponBench)
+Laden kann sie ebenfalls, immer {0} Patronen auf einmal. Dasselbe geht von Hand an der {1}, nur langsamer.
+	It can load them too, always {0} cartridges at a time. You can do the same by hand at the {1}, only more slowly.
+# {0} GunWord(ItemIds.PrimerCap)
+Du brauchst je Patrone eine Hülse, ein {0} und ein Geschoss, dazu Pulver.
+	For each cartridge you need a case, {0:a} and a projectile, plus powder.
+# {0} GunWord(ItemIds.Propellant), {1} GunWord(ItemIds.PropellantDough)
+Ab dem Strom treibt {0} die Patronen. Rühre {1} an und gib ihn in Mühle oder Pochwerk.
+	From the Electric Age on, {0} drives the cartridges. Mix {1} and put it into the mill or stamp mill.
+Gewöhnlich oder hart
+	Ordinary or hard
+# {0} (1 - Calibers.HardDamage) * 100:0, {1} Machining.Info(MachineTool.Lathe).Name
+Harte Patronen machen {0} % weniger Schaden, gehen aber viel besser durch Rüstung. Ihr Geschoss dreht die {1} aus Stahl.
+	Hard cartridges do {0}% less damage but are much better at going through armor. Their projectile is turned from steel on the {1}.
+In Flinten passen Schrot und Kugel: Schrot trifft leicht und nah, die Kugel fliegt weiter und schlägt an einer Stelle ein.
+	Shotguns take shot and slugs: shot hits easily and at close range, the slug flies further and strikes in one spot.
+Leere Hülsen
+	Empty cases
+Nach dem Schuss fällt die leere Hülse zu Boden. Gleiche Hülsen sammeln sich auf einem Haufen; lauf darüber, um sie aufzuheben.
+	After the shot the empty case drops to the ground. Cases of the same kind gather in a pile; walk over it to pick them up.
+# {0} GunWord(ItemIds.Revolver), {1} GunWord(ItemIds.DoubleShotgun)
+Aus {0} und {1} fallen sie erst beim Nachladen.
+	With the {0} and the {1} they only drop out when you reload.
+Aufgehobene Hülsen lädst du neu. Das spart das Messing.
+	You can reload the cases you pick up. This saves the brass.
+zu hören bis
+	heard up to
+Maschinen für die Teile
+	Machines for the parts
+# {0} GunWord(BlockIds.WeaponBench)
+dann an der {0}
+	then at the {0}
+Waffen mit Patronen
+	Weapons with cartridges
+Revolver, Flinten, Büchsen und alles danach. Sie schießen mehrmals, bevor du nachladen musst, kosten dafür aber Patronen, Stahl und genaue Maschinen.
+	Revolvers, shotguns, rifles and everything after them. They fire several times before you have to reload, but in return they cost cartridges, steel and precise machines.
+Laden und Schießen
+	Loading and shooting
+Leer lädt die rechte Taste, geladen legt sie an. Die linke drückt ab.
+	When the weapon is empty, the right mouse button loads it; when it is loaded, the same button takes aim. The left one fires.
+R halten lädt nach, auch wenn noch Schuss darin sind. Loslassen unterbricht; was schon drin ist, bleibt drin.
+	Hold R to reload, even if there are still rounds in the weapon. Letting go interrupts it; whatever is already in stays in.
+Umschalt und R entlädt: Alle Patronen kommen zurück ins Gepäck, bei Waffen mit Magazin das Magazin samt Inhalt.
+	Shift and R unloads: all cartridges go back into your inventory, and with weapons that use a magazine, the magazine and its contents.
+B wechselt zwischen Einzelschuss und Dauerfeuer, wenn die Waffe beides kann.
+	B switches between single shots and automatic fire if the weapon can do both.
+Regen macht Patronen nichts aus. Unter Wasser schießt keine.
+	Rain does not harm cartridges. No weapon fires under water.
+Bauarten
+	Types
+Trommel: Jeder Schuss dreht sie eine Kammer weiter. Zum Laden klappt sie heraus, die leeren Hülsen fallen, dann kommt Patrone für Patrone hinein.
+	Cylinder: Every shot turns it one chamber further. To load, it swings out, the empty cases drop, then the cartridges go in one by one.
+Kipplauf: Die Läufe kippen nach unten, zwei Patronen hinein, zuklappen.
+	Break action: The barrels tip down, two cartridges go in, snap it shut.
+Bügel, Kammerhebel und Pumpgriff: Nach jedem Schuss wirft die Bewegung die Hülse aus und holt die nächste Patrone. Geladen wird einzeln.
+	Lever action, bolt action and pump action: After each shot, the movement throws out the case and brings up the next cartridge. You load cartridges one at a time.
+Selbstlader: Ein Schuss lädt den nächsten nach. Geladen wird mit einem Magazin.
+	Self-loading: Each shot loads the next one. You load with a magazine.
+Magazine
+	Magazines
+Ein Magazin füllst du in der Hand: rechte Taste halten, Patronen im Gepäck. Oder du hältst die Waffe und lädst das Magazin darin einzeln, wenn du kein volles dabeihast.
+	You fill a magazine in your hand: hold the right mouse button with cartridges in your inventory. Or hold the weapon and load the magazine inside it one cartridge at a time if you have no full one with you.
+Beim Nachladen kommt das vollste Magazin aus dem Gepäck an die Waffe. Das alte kommt mit seinem Rest zurück.
+	When you reload, the fullest magazine from your inventory goes into the weapon. The old one comes back with whatever is left in it.
+Ein Magazin behält seine Patronen, auch in Truhen und am Boden. In eines passt immer nur eine Sorte auf einmal.
+	A magazine keeps its cartridges, even in chests and on the ground. It only ever takes one kind at a time.
+Lange Magazine und Trommelmagazine fassen mehr, machen die Waffe aber träger.
+	Long magazines and drum magazines hold more but make the weapon slower to handle.
+# {0} GunWord(BlockIds.WeaponBench)
+Erst machen Maschinen die Teile, dann setzt du sie an der {0} zusammen. Am Amboss entsteht keine dieser Waffen.
+	First machines make the parts, then you put them together at the {0}. None of these weapons is made on the anvil.
+Welche Maschine welches Teil macht, steht der Reihe nach auf der Seite jeder Waffe.
+	The page of each weapon lists, in order, which machine makes which part.
+Zerbricht eine abgenutzte Waffe, bleiben ihre Anbauteile, das Magazin und die Patronen übrig.
+	If a worn-out weapon breaks, its attachments, the magazine and the cartridges are left over.
+Lärm
+	Noise
+Jeder Schuss scheucht Tiere auf und lockt manchmal ein, zwei Monster an. Bogen und Armbrust bleiben die leise Wahl, und ihre Pfeile sammelst du wieder ein.
+	Every shot scares off animals and sometimes attracts a monster or two. Bow and crossbow remain the quiet choice, and you can collect their arrows and bolts again.
+# {0} string.Join(", ", part.Fits.Where(f => GunBuild.Equipped(f)[…
+ab Werk an: {0}
+	factory-fitted on: {0}

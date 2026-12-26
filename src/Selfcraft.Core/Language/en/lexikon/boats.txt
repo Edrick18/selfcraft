@@ -1,0 +1,99 @@
+Boote
+	Boats
+Mit einem Boot kommst du rasch über Seen, Flüsse und das Meer, auch zu mehreren und mit Ladung. Auf stillem Wasser und am Ufer bleibt es liegen, mitten im Fluss treibt es ab.
+	A boat takes you quickly across lakes, rivers and the sea, even as a group and with cargo. On still water and by the shore it stays where it is, in the middle of a river it drifts away.
+Ins Wasser setzen
+	Launching
+Floß oder Kiel in die Hand nehmen, auf die Wasserfläche blicken und rechts klicken. Der Rumpf braucht ringsum freies Wasser, sonst ist dort kein Platz.
+	Take a raft or keel in your hand, look at the water and right-click. The hull needs open water all around, otherwise there is no room for it.
+Das Floß ist sofort fertig. Bei allen anderen Booten liegt erst der Kiel im Wasser, und du baust daran weiter.
+	The raft is finished right away. With all other boats, only the keel lies in the water at first, and you build on from there.
+Mit dem Werkstoff, der als Nächstes an der Reihe ist, rechts auf den Rumpf klicken. Jeder Klick bringt so viele Stücke an, wie der Schritt noch braucht und du in der Hand hast.
+	Right-click the hull with the material that is next in line. Each click adds as many pieces as the step still needs and you have in your hand.
+Holzarten darfst du mischen. Fahren kannst du erst, wenn alles daran ist.
+	You may mix wood types. You can only set off once everything is in place.
+der Reihe nach
+	in this order
+Einsteigen und aussteigen
+	Getting in and out
+Rechtsklick auf ein fertiges Boot: einsteigen. Wer zuerst kommt, sitzt am Steuer, die anderen fahren mit und haben die Hände frei.
+	Right-click a finished boat to get in. Whoever comes first sits at the helm, the others ride along and have their hands free.
+Umschalt: aussteigen, ans Ufer, wenn eines nahe ist, sonst neben dem Boot ins Wasser.
+	Shift: get out, onto the shore if it is near, otherwise into the water next to the boat.
+C: auf den nächsten freien Platz wechseln, zum Beispiel ans Steuer.
+	C: move to the next free seat, for example to the helm.
+Paddeln und rudern
+	Paddling and rowing
+W und S fahren vor und zurück, A und D drehen. Umschauen kannst du dich dabei frei.
+	W and S move you forward and back, A and D turn. You can look around freely while you do.
+Das Floß braucht ein Paddel in der Hand oder in der Nebenhand. Ohne Paddel treibt es nur.
+	The raft needs a paddle in your hand or in your off hand. Without a paddle it only drifts.
+Strg halten: kräftig rudern. Das ist schneller, macht aber auch schneller hungrig.
+	Hold Ctrl to row hard. That is faster, but it also makes you hungry faster.
+Ein Boot gleitet aus. Nimm vor dem Ufer rechtzeitig die Fahrt heraus oder halte S.
+	A boat glides on for a while. Slow down in good time before the shore, or hold S.
+Boote mit einem Ruder am Heck drehen nur gut, solange sie Fahrt haben.
+	Boats with a rudder at the stern only turn well while they are moving.
+Unter einer niedrigen Brücke ziehst du den Kopf ein. Wo der Rumpf nicht durchpasst, geht es nicht weiter.
+	Under a low bridge you duck your head. Where the hull does not fit through, you can go no further.
+Segeln
+	Sailing
+Leertaste: Segel setzen oder einholen. Mit gesetztem Segel zieht der Wind, ohne dass du etwas drückst, und du lenkst nur noch mit A und D.
+	Space: set or lower the sail. With the sail set, the wind pulls you without you pressing anything, and you only steer with A and D.
+Woher der Wind kommt, siehst du am Gras, am Laub und an den Wolken: Sie ziehen mit ihm. Er dreht im Lauf des Tages, wird stärker und schwächer. Bei Regen weht er kräftiger.
+	The grass, the leaves and the clouds show you where the wind comes from: they move with it. It turns in the course of the day and grows stronger and weaker. In rain it blows harder.
+Am schnellsten bist du, wenn er von der Seite oder schräg von hinten kommt.
+	You are fastest when it comes from the side or diagonally from behind.
+Gegen den Wind schlägt das Tuch nur und zieht nicht. Willst du dorthin, fahr im Zickzack oder hol das Segel ein.
+	Against the wind, the sail only flaps and does not pull. If you want to go that way, sail in a zigzag or lower the sail.
+Bei Flaute und mit eingeholtem Segel bewegst du das Boot mit W und S langsam von Hand.
+	In a calm, or with the sail lowered, you move the boat slowly by hand with W and S.
+# {0} ListNames(Boats.All.Where(b => b.Storage == 0))
+R im Sitzen oder Umschalt+Rechtsklick auf das Boot öffnet den Laderaum. {0} haben keinen.
+	R while seated or Shift + right-click on the boat opens the hold. {0} have none.
+Was darin liegt, bleibt beim Boot, auch wenn du das Spiel verlässt.
+	What is in it stays with the boat, even when you leave the game.
+Die acht Boote
+	The eight boats
+Zeit
+	Time
+Plätze
+	Seats
+Blöcke je Sekunde
+	Blocks per second
+# {0} PlayerBody.SprintSpeed * Server.WorldRules.WalkPace(Rules):0…
+Zum Vergleich: Rennend schaffst du {0} Blöcke je Sekunde.
+	For comparison: sprinting, you manage {0} blocks per second.
+Um ein Boot bleibt immer etwas Wasser offen, es friert nicht ein.
+	A little water always stays open around a boat, so it does not freeze in.
+Durch Eis fährt nur das Dampfboot. Mit jedem anderen hackst du dir eine Rinne oder wartest auf den Frühling.
+	Only the steamboat gets through ice. With any other boat, you hack yourself a channel or wait for spring.
+Wieder mitnehmen
+	Taking it with you
+Floß und nackter Kiel: Ein Linksklick hebt sie auf.
+	Raft and bare keel: a left-click picks them up.
+# {0} ItemRegistry.Get(ItemIds.CrankSaw).Name, {1} ItemRegistry.Get(ItemIds.Chainsaw).Name
+Alles, woran schon gebaut ist, zerlegst du mit einer Säge (Handsäge, {0} oder {1}) und einem Linksklick. Du bekommst den Kiel und jedes Teil zurück.
+	Anything that has already been built on you take apart with a saw (handsaw, {0} or {1}) and a left-click. You get back the keel and every part.
+Es darf niemand darin sitzen, und der Laderaum muss leer sein.
+	Nobody may be sitting in it, and the hold must be empty.
+der einfachste Weg über einen Fluss. Langsam, aber gleich fertig und überall zusammengepackt.
+	the simplest way across a river. Slow, but ready at once and packed up anywhere.
+wendig und flott, für zwei. Gut für schmale Flüsse und kleine Seen.
+	nimble and brisk, for two. Good for narrow rivers and small lakes.
+trägt am meisten. Schwerfällig und breit, für Baustoffe und Erz.
+	carries the most. Clumsy and wide, for building materials and ore.
+schnell über weites Wasser, ohne dass es hungrig macht. Braucht Wind und Platz zum Wenden.
+	fast across open water without making you hungry. Needs wind and room to turn.
+zieht ein Schleppnetz hinter sich her und fängt in Fahrt. Mehr Laderaum als das Segelboot, dafür etwas langsamer.
+	tows a trawl net and catches fish as it goes. A larger hold than the sailboat, but a little slower.
+fährt unabhängig vom Wind, solange jemand heizt, und nimmt fünf Leute und viel Ladung mit. Auf schmalen Flüssen ist es zu groß.
+	runs whatever the wind, as long as someone stokes the fire, and takes five people and a lot of cargo. It is too big for narrow rivers.
+schnell und wendig, für vier. Es ist so leise, dass die Fische nicht vor ihm fliehen, also das Boot für Angler. Braucht eine Ladesäule.
+	fast and nimble, for four. It is so quiet that the fish do not flee from it: the boat for anglers. Needs a charging post.
+das schnellste. In voller Fahrt hebt es sich aus dem Wasser; es braucht viel Platz zum Wenden und eine Ladesäule.
+	the fastest. At full speed it lifts out of the water; it needs a lot of room to turn, and a charging post.
+Brett
+	Plank
+Stamm
+	Log

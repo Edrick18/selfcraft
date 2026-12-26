@@ -241,7 +241,7 @@ public static class HiveTests
                     && Frames.Cut(Frames.Drawn) == S(ItemIds.Beeswax, Frames.WaxPerDrawn) && Frames.Cut(Frames.Empty).IsEmpty && Frames.Cut(Frames.Founded).IsEmpty, "was das Messer herausschneidet");
         Assert.Equal("Rähmchen (60 % Honig)", ItemRegistry.Describe(F(60)), "der Name sagt, was darin ist");
         Assert.Equal("Rähmchen (voll, verdeckelt)", ItemRegistry.Describe(Frames.Full), "voll");
-        Assert.True(HiveItems.FrameStack == ItemRegistry.Get(ItemIds.HiveFrame).Stack, "gleiche stapeln sich");
+        Assert.True(ItemRegistry.MaxStack(ItemIds.HiveFrame) > 1, "gleiche stapeln sich");
     }
 
     [Test]

@@ -1,0 +1,182 @@
+ja
+	Yes
+ja, hält nur eine Nacht
+	Yes, lasts only one night
+nein
+	No
+nein, hält nur eine Nacht
+	No, lasts only one night
+Schlafplatz
+	Sleeping place
+wärmt
+	Warmth
+Wiedereinstieg
+	Respawn
+Schlafen
+	Sleeping
+# {0} Sleeping.TimeScale:0
+Schlafen überbrückt die Nacht: Solange alle lebenden Spieler schlafen, läuft die Zeit {0}-mal so schnell. Öfen und Maschinen laufen dabei mit: Sie kommen so weit voran und brauchen so viel Brennstoff wie in derselben Zeit im Wachen.
+	Sleeping gets you through the night: while all living players are asleep, time runs {0} times as fast. Furnaces and machines keep pace: they get as far and need as much fuel as they would in the same amount of time while you are awake.
+Säcke und Betten sind zwei Blöcke lang und liegen in Blickrichtung. Sie brauchen zwei freie Blöcke hintereinander auf festem Grund.
+	Sleeping bags and beds are two blocks long and lie in the direction you are looking. They need two free blocks in a row on solid ground.
+Stockbetten brauchen darüber ebenfalls Platz und haben zwei Liegen.
+	Bunk beds need space above them as well and have two berths.
+Eine Hängematte hängt zwischen zwei festen Wänden (an Kopf und Fuß), höchstens drei Blöcke über Boden oder Wasser. Ohne Wand fällt sie herunter.
+	A hammock hangs between two solid walls (at the head and the foot), at most three blocks above ground or water. Without a wall it falls down.
+Schlafen und Aufstehen
+	Going to sleep and getting up
+Rechtsklick auf den Schlafplatz legt dich hin.
+	Right-click the sleeping place to lie down.
+Zum Aufstehen eine Bewegungstaste, die Leertaste, Umschalt oder eine Maustaste drücken (erst loslassen, dann drücken).
+	To get up, press a movement key, Space, Shift or a mouse button (let go first, then press).
+# {0} Sleeping.DangerRange:0, {1} Sleeping.WakeHungry:0
+Nicht möglich, solange es hell ist, der Platz besetzt ist, Gefahr in {0} Blöcken Nähe lauert, die Sättigung unter {1} liegt oder dir zu kalt ist.
+	You cannot sleep while it is light, the place is taken, danger lurks within {0} blocks, your satiety is below {1} or you are too cold.
+Man wacht auf am Morgen, mit leerem Magen, bei großer Kälte, bei Gefahr oder wenn der Schlafplatz weg ist.
+	You wake up in the morning, on an empty stomach, in severe cold, when danger is near or when the sleeping place is gone.
+Im Schlaf zehrt man weniger, heilt je nach Schlafplatz schneller, und der Platz wärmt.
+	While asleep you get hungry more slowly and heal faster, depending on the sleeping place, and the place keeps you warm.
+Wer in einem Bett mit „ja“ in der Tabelle schläft, steht nach dem Tod dort wieder auf. Ist das Bett weg oder zugebaut, beginnt man am Weltanfang.
+	If you sleep in a bed marked “Yes” in the table, you get up again there after you die. If the bed is gone or blocked, you start where the world began.
+# {0} Sleeping.ByKey("chest_bed").Storage
+Das Truhenbett hat am Fußende eine Truhe mit {0} Feldern (Rechtsklick dort). Geschlafen wird mit Rechtsklick auf das Kopfteil.
+	The chest bed has a chest with {0} slots at the foot end (right-click there). To sleep, right-click the head end.
+Licht
+	Light
+# {0} Entities.Darkness.MaxLight, {1} LightRegion.MaxLight
+Monster meiden das Licht. Wo es heller als {0} von {1} ist, tauchen sie nicht auf, gehen nicht freiwillig hinein und greifen niemanden an, der dort steht. Licht schützt also dich und dein Lager, solange du sie nicht angreifst. Wölfe und Bären stört es nicht.
+	Monsters avoid light. Where it is brighter than {0} out of {1}, they do not appear, do not enter of their own accord and do not attack anyone standing there. So light protects you and your camp as long as you do not attack them. Wolves and bears do not mind it.
+Aus Trockengras und einem Stock wird eine unangezündete Fackel.
+	Dry grass and a stick make an unlit torch.
+# {0} GameServer.LightTorchSeconds:0
+Anzünden: die unangezündete Fackel in die Hand, die rechte Maustaste {0} Sekunden auf eine brennende Feuerstelle, einen brennenden Herd (nicht Dampfherd) oder eine brennende Fackel halten. Der ganze Stapel brennt dann.
+	To light it: hold the unlit torch and keep the right mouse button pressed for {0} seconds on a burning campfire, a burning stove (not a steam stove) or a burning torch. The whole stack is then lit.
+Eine gesetzte unangezündete Fackel zündet man mit Feuerbohrer oder brennender Fackel an (rechte Maustaste halten). Der Feuerbohrer klappt nur in einem von vier Versuchen.
+	Light a placed unlit torch with a fire drill or a burning torch (hold the right mouse button). The fire drill works in only one of four tries.
+# {0} GameServer.TorchHours:0
+Eine gesetzte Fackel brennt {0} Spielstunden, dann ist sie abgebrannt. Man zündet sie wie eine unangezündete wieder an; abgebaut gibt sie eine unangezündete Fackel.
+	A placed torch burns for {0} game hours, then it is burnt out. Light it again like an unlit one; if you break it, you get an unlit torch.
+Fackeln stehen am Boden oder an festen Wänden. Regen löscht sie unter freiem Himmel; wer mit der Fackel in der Hand untertaucht, löscht sie auch.
+	Torches stand on the ground or on solid walls. Rain puts them out under the open sky, and so does going underwater with a torch in your hand.
+# {0} BlockRegistry.Get(BlockIds.Torch).LightEmission, {1} Entities.Darkness.MaxLight
+Die brennende Fackel leuchtet auch in der Hand oder Nebenhand (Licht {0}) und schützt dich dort genauso vor Monstern. Das gilt auch für brennende Lampen, die heller als {1} sind.
+	A burning torch also gives light in your hand or off hand (light {0}) and protects you from monsters there just the same. This is also true of lit lamps brighter than {1}.
+Fackelhalter
+	Torch holder
+Ein Fackelhalter hängt an einer festen Wand. Rechtsklick mit einer Fackel steckt sie hinein, Rechtsklick mit leerer Hand nimmt sie wieder heraus.
+	A torch holder hangs on a solid wall. Right-click it with a torch to put the torch in, right-click with an empty hand to take it out again.
+Im Halter brennt die Fackel ewig. Nur Nässe löscht sie: Regen unter freiem Himmel oder Wasser über oder neben dem Halter.
+	In a holder the torch burns forever. Only water puts it out: rain under the open sky, or water above or next to the holder.
+Eine erloschene Fackel im Halter zündet man mit Feuerbohrer oder brennender Fackel an (rechte Maustaste halten). An einer brennenden zündet man auch die Fackeln in der Hand an.
+	Relight a dead torch in a holder with a fire drill or a burning torch (hold the right mouse button). You can also light the torches in your hand at one that is burning.
+Ein Barren über einem Stock gibt zwei Halter, aus Kupfer, Zinn, Bronze, Eisen oder Stahl.
+	An ingot above a stick makes two holders, of copper, tin, bronze, iron or steel.
+Den alten Fackelhalter kann man nicht herstellen. Er hängt in den Ruinen und Bauwerken der Welt (Artikel Ruinen und Bauwerke).
+	The old torch holder cannot be crafted. It hangs in the ruins and structures of the world (see the article Ruins and structures).
+Die leere Öllampe füllst du mit Fett, Bienenwachs oder Leinöl.
+	Fill the empty oil lamp with fat, beeswax or linseed oil.
+Lampen brennen ewig und brauchen nichts nachzulegen. Um eine stehende Lampe gehst du herum, durch hängende und durch die an der Wand hindurch. Außer der Gaslaterne leuchten sie auch in der Hand.
+	Lamps burn forever and never need refilling. You walk around a standing lamp, but through hanging ones and those on the wall. All of them except the gas lantern also give light in your hand.
+Auf die Seite eines Blocks setzen: an die Wand. Unten an einen Block: an die Decke. Sonst auf den Boden, sofern die Lampe das kann.
+	Placed on the side of a block, a lamp goes on the wall. Placed on the underside of a block, it goes on the ceiling. Otherwise it goes on the ground, if the lamp can do that.
+Ohne Halt fallen sie als Gegenstand ab. Türen halten nichts.
+	Without support they drop as an item. Doors do not support anything.
+Elektrische Lampen brauchen ein Kabel, dafür kann man sie ausschalten (siehe Elektrische Lampen und Geräte).
+	Electric lamps need a cable, but in return you can switch them off (see Electric lamps and devices).
+hängt
+	hangs
+steht oder hängt
+	stands or hangs
+steht
+	stands
+Leiter
+	Ladder
+Leitern
+	Ladders
+Leitern führen in Höhen und Tiefen und fangen Stürze ab.
+	Ladders take you up and down and break your fall.
+Klettern
+	Climbing
+Gegen die Leiter laufen (vorwärts) oder die Leertaste halten: hinauf. Mit der Leertaste etwas schneller.
+	Walk into the ladder (forward) or hold Space to go up. Space is slightly faster.
+Umschalt halten: hinunter.
+	Hold Shift to go down.
+Ohne Taste bleibt man hängen. Oben auf der Leiter steht man wie auf einer Stufe.
+	With no key pressed you stay where you are. At the top of the ladder you stand as if on a step.
+Jede Sprosse braucht Halt: eine Wand dahinter oder die Sprossen daneben, die Halt haben.
+	Every rung needs support: a wall behind it, or neighboring rungs that have support.
+Stock- und Holzleiter stehen auf dem Boden und wachsen nach oben, auch ohne Wand.
+	Stick ladders and wooden ladders stand on the ground and grow upward, even without a wall.
+Die Seilleiter hängt unter einer Decke oder an der Sprosse darüber und rollt sich nach unten aus.
+	The rope ladder hangs from a ceiling or from the rung above and unrolls downward.
+Die Eisenleiter kann beides: stehen und hängen.
+	The iron ladder can do both: stand and hang.
+Mit einer Leiter in der Hand Rechtsklick auf eine Leiter: Sie wächst am Ende weiter (Stock-, Holz- und Eisenleiter nach oben, Seilleiter nach unten; ein Klick auf das oberste oder unterste Stück wählt dieses Ende). Mit Umschalt setzt man stattdessen normal.
+	Right-click a ladder with a ladder in your hand to extend it at the end (stick, wooden and iron ladders upward, rope ladders downward; clicking the topmost or bottommost piece picks that end). With Shift you place it normally instead.
+Verliert eine Sprosse den Halt, fällt sie als Gegenstand ab.
+	If a rung loses its support, it drops as an item.
+# {0} string.Join(", ", set.Select(N)), {1} set.Sum(c => ItemRegistry.Armor(c)!.Warmth):0.#
+{0}: zusammen {1} °C.
+	{0}: {1} °C in total.
+Wetter, Kälte und Kleidung
+	Weather, cold and clothing
+Oben am Bildschirm stehen Datum, Uhrzeit und Lufttemperatur. Nach Süden wird es wärmer, nach Norden kälter. Nachts ist es kühler (am kältesten gegen 5 Uhr), im Winter kälter als im Sommer, hoch im Gebirge kälter.
+	The top of the screen shows the date, the time and the air temperature. It gets warmer toward the south and colder toward the north. Nights are cooler (coldest around 5:00), winter is colder than summer, and high mountains are colder.
+Gefühlte Temperatur
+	Feels-like temperature
+Draußen zählt die Lufttemperatur plus die Wärme der Kleidung und des Rüstungspolsters.
+	Outdoors, what counts is the air temperature plus the warmth of your clothing and armor padding.
+# {0} Vitals.RoomMinimum:0, {1} Rooms.MaxSize
+In einem geschlossenen Raum ist es mindestens {0} °C warm; dafür zählt die Kleidung dort nicht. Ein Raum ist ringsum mit festen Wänden, geschlossenen Türen oder Zäunen geschlossen und in keine Richtung länger als {1} Blöcke.
+	In an enclosed room it is at least {0} °C; in return, clothing does not count there. A room is closed on all sides by solid walls, closed doors or fences and is no longer than {1} blocks in any direction.
+# {0} GameServer.HeatRange, {1} GameServer.HeatRange * 3, {2} Vitals.HeatBonus:0
+Ein Feuer in der Nähe (draußen {0} Blöcke, im Raum {1}) wärmt um {2} °C: Feuerstelle, Glut, Öfen, Essen und brennende Herde. Fackeln und Lampen wärmen nicht.
+	A fire nearby (within {0} blocks outdoors, {1} in a room) adds {2} °C of warmth: campfires, embers, furnaces, forges and burning stoves. Torches and lamps do not warm you.
+# {0} Vitals.HeatedHouseMinimum:0
+Ab den Herden der Eisenzeit heizt ein brennender oder noch glimmender Herd den ganzen Raum auf mindestens {0} °C. Auch jedes andere Feuer wärmt die Luft im Raum.
+	From the stoves of the Iron Age on, a stove that is burning or still glowing heats the whole room to at least {0} °C. Any other fire warms the air in the room too.
+Der Schlafplatz wärmt zusätzlich.
+	The sleeping place adds warmth of its own.
+Kälte
+	Cold
+# {0} Vitals.ColdFrom(Rules):0;−0, {1} Vitals.NormalBodyTemperature:0, {2} (Vitals.NormalBodyTemperature - Vitals.FreezingBodyTemperatu…
+Unter {0} °C gefühlt sinkt die Körpertemperatur (von {1} °C). Zehn Grad darunter ist man nach etwa {2} Minuten durchgefroren.
+	When it feels colder than {0} °C, your body temperature drops (from {1} °C). At ten degrees below that, you are chilled through after about {2} minutes.
+# {0} Vitals.FreezingBodyTemperature:0.0, {1} Vitals.ColdDamage:0.0
+Unter {0} °C Körpertemperatur frierst du und verlierst alle 10 Sekunden {1} Leben.
+	Below a body temperature of {0} °C you are freezing and lose {1} health every 10 seconds.
+Über der Schwelle wärmt man sich wieder auf, am Feuer doppelt so schnell.
+	Above the threshold you warm up again, twice as fast by a fire.
+# {0} Vitals.ColdFrom(Rules) + Vitals.ChillyAbove:0;−0
+Unter {0} °C gefühlt wird man schneller hungrig.
+	When it feels colder than {0} °C, you get hungry faster.
+Man beginnt in Unterwäsche, alle vier Kleidungsfelder sind leer. Kleidung stellt man selbst her.
+	You start in your underwear, with all four clothing slots empty. You make your own clothing.
+Kleidung gehört in die Kleidungsfelder unter der Rüstung (Umschalt+Klick legt sie an): Kopf, Oberkörper, Beine, Füße. Von der Rüstung wärmt nur das Polster. Bei Angriffen von Tieren und Monstern nutzt sich Kleidung ab.
+	Clothing goes in the clothing slots below the armor (Shift+click puts it on): head, torso, legs, feet. Of your armor, only the padding keeps you warm. Clothing wears out when animals and monsters attack you.
+# {0} Outfit(ItemIds.StrawHat, ItemIds.GrassCape, ItemIds.GrassSki…
+Gras, für den ersten Tag: nur Trockengras (hohes Gras mit dem Messer schneiden), im Raster zwei je Feld, ohne Flachs. {0}
+	Grass, for the first day: only dry grass (cut tall grass with a knife), two per slot in the crafting grid, no flax. {0}
+# {0} Outfit(ItemIds.LinenHood, ItemIds.LinenShirt, ItemIds.LinenT…
+Leinen, sobald Flachs wächst: aus Leinen und Flachszwirn. {0}
+	Linen, as soon as flax grows: made from linen and flax twine. {0}
+# {0} Outfit(ItemIds.FurHat, ItemIds.FurCoat, ItemIds.FurLeggings,…
+Fell, am wärmsten: aus Rohfell erlegter Tiere und Flachszwirn. {0}
+	Fur, the warmest: made from flax twine and the raw hides of hunted animals. {0}
+# {0} N(ItemIds.FurVest), {1} N(ItemIds.FurCoat)
+Die {0} ist die sparsame Wahl statt des {1}s.
+	The {0} is the thrifty choice instead of the {1}.
+Regen, Schnee und Gewitter
+	Rain, snow and thunderstorms
+Die Wolken ziehen sich schon vor dem Regen zu. In feuchten Gegenden regnet es öfter.
+	Clouds gather before the rain begins. It rains more often in humid regions.
+Regen löscht unter freiem Himmel nach und nach Feuerstellen, offene Herde und Fackeln (bei starkem Regen etwa nach einer Minute). Der Brennstoff bleibt; geschlossene Herde bleiben an.
+	Under the open sky, rain gradually puts out campfires, open stoves and torches (in heavy rain after about a minute). The fuel remains; closed stoves stay lit.
+Regen gießt Äcker unter freiem Himmel.
+	Rain waters fields under the open sky.
+# {0} Weather.SnowBelow:0, {1} Weather.MeltAbove:0
+Unter {0} °C fällt Schnee. Er bleibt auf festen Blöcken und Laub liegen, deckt Gras und Blumen zu und taut über {1} °C wieder.
+	Below {0} °C it snows. Snow settles on solid blocks and leaves, covers grass and flowers and melts again above {1} °C.
+# {0} Weather.ThunderAbove:0
+Bei starkem Regen über {0} °C gewittert es.
+	Heavy rain above {0} °C brings thunderstorms.

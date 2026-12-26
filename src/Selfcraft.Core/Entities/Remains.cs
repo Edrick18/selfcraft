@@ -50,12 +50,19 @@ public static class Remains
 
     public static double NutritionForWeight(double weight) => System.Math.Clamp((weight - 0.5) / 0.5, 0, 1);
 
-    /// <summary>Was ein ausgenommenes Tier hergibt, nach Art und Ernährungszustand.</summary>
-    public static List<ItemStack> RollDrops(CreatureDef def, double nutrition, Random rng)
+    /// <summary>Was an einem Tier dran ist: an einem Jungtier weniger.</summary>
+    public static CreatureDrop[] DropsOf(CreatureDef def, byte variant) =>
+        Livestock.IsYoungOf(def.Kind, variant) ? Livestock.Of(def.Kind)!.BabyDrops : def.Drops;
+
+    /// <summary>
+    /// Was ein ausgenommenes Tier hergibt, nach Art und Ernährungszustand. <paramref name="eaten"/>: Diesen Teil von Fleisch und Fett hat ein
+    /// Raubtier schon gefressen.
+    /// </summary>
+    public static List<ItemStack> RollDrops(CreatureDef def, double nutrition, Random rng, byte variant = 0, double eaten = 0)
     {
         var result = new List<ItemStack>();
-        double weight = YieldFactor(nutrition);
-        foreach (var drop in def.Drops)
+        double weight = YieldFactor(nutrition) * (1 - System.Math.Clamp(eaten, 0, 1));
+        foreach (var drop in DropsOf(def, variant))
         {
             double f = drop.ByWeight ? weight : 1;
             int n = BlockDrops.Amount(rng, drop.Avg * f, drop.Var * f);
@@ -65,9 +72,10 @@ public static class Remains
     }
 
     /// <summary>Dasselbe für ein bestimmtes Tier: Nur der Hirsch trägt ein Geweih, die Hirschkuh nicht; große Tiere geben Sehnen und Horn (<see cref="Bowyer.Loot"/>).</summary>
-    public static List<ItemStack> Loot(CreatureDef def, byte variant, double nutrition, Random rng)
+    public static List<ItemStack> Loot(CreatureDef def, byte variant, double nutrition, Random rng, double eaten = 0)
     {
-        var result = RollDrops(def, nutrition, rng);
+        var result = RollDrops(def, nutrition, rng, variant, eaten);
+        if (Livestock.IsYoungOf(def.Kind, variant)) return result; // ohne Geweih und Horn, die Sehnen sind noch zu dünn
         if (def.Kind == EntityKind.Deer && variant == Livestock.Male) result.Add(new ItemStack(ItemIds.Antler, 1));
         result.AddRange(Bowyer.Loot(def.Kind, variant));
         return result;
@@ -111,18 +119,18 @@ public static class Remains
         Creatures.TryGet(species) is { } def && LeavesCarcass(def);
 
     /// <summary>Größe zum Anklicken und für die Schwerkraft: ein liegender Kadaver ist flacher und länger als das stehende Tier.</summary>
-    public static (double HalfWidth, double Height) Size(EntityKind kind, EntityKind species)
+    public static (double HalfWidth, double Height) Size(EntityKind kind, EntityKind species, byte breed = 0)
     {
-        var def = Creatures.TryGet(species) ?? Creatures.All[0];
+        var def = Creatures.TryGet(species) is null ? Creatures.All[0] : Breeds.Def(species, breed);
         return kind == EntityKind.Carcass
             ? (System.Math.Max(def.HalfWidth, def.Height * 0.4), System.Math.Max(0.2, def.HalfWidth * 1.3))
             : (System.Math.Max(0.25, def.HalfWidth), 0.2);
     }
 
     /// <summary>Name für die Blickziel-Anzeige, etwa „Kadaver (Reh, mager)“.</summary>
-    public static string Name(EntityKind kind, EntityKind species, double nutrition)
+    public static string Name(EntityKind kind, EntityKind species, double nutrition, byte breed = 0)
     {
-        string animal = Creatures.TryGet(species)?.Name ?? "Tier";
+        string animal = Creatures.TryGet(species) is null ? "Tier" : Breeds.Of(species, breed)?.Name ?? Creatures.Get(species).Name;
         return kind == EntityKind.Carcass ? $"Kadaver ({animal}, {NutritionName(nutrition)})" : $"Knochen ({animal})";
     }
 

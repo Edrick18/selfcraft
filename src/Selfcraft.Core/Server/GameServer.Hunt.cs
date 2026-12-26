@@ -68,18 +68,18 @@ public sealed partial class GameServer
             return;
         }
 
-        if (s.AttackCooldown > 0) return;
+        if (!Hunting.Ready(held, seconds, s.AttackCooldown)) return;
         int slot = launcher is not null ? AmmoSlot(s, launcher) : s.Inventory.Selected;
         if (slot < 0) return;
         var shot = Hunting.Of(s.Inventory[slot].Id);
-        if (shot is null || seconds < (launcher?.MinDraw ?? shot.MinDraw)) return;
+        if (shot is null) return;
         double charge = Hunting.Charge(seconds, launcher?.Draw ?? shot.FullDraw);
 
         var stack = s.Inventory.Take(slot, 1);
         if (stack.IsEmpty) return;
         if (launcher is not null) WearSelected(s); // der Bogen nutzt sich je Schuss ab, der Speer erst beim Treffer
         else SendInventory(s);
-        Launch(s, m, stack, shot, charge, launcher);
+        Launch(s, m, stack, shot, charge, launcher, seconds);
         EmitSound(launcher is not null ? Sound.BowShot : Sound.SpearThrow, s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0));
     }
 
@@ -98,12 +98,11 @@ public sealed partial class GameServer
 
     private void FireCrossbow(PlayerSession s, ShootMsg m, ItemStack held, Hunting.Launcher launcher)
     {
-        if (s.AttackCooldown > 0) return;
+        if (!Hunting.Ready(held, 0, s.AttackCooldown)) return;
         var (bolt, count) = Hunting.Loaded(held);
         if (Hunting.Of(bolt) is not { } shot) return;
         if (launcher.Powered)
         {
-            if (ElectricItems.ChargeOf(held) < launcher.ShotCharge) return;
             s.Inventory.SetSlot(s.Inventory.Selected, Hunting.WithLoad(held, bolt, count - 1) with { Data = held.Data + launcher.ShotCharge });
             SendInventory(s);
             Launch(s, m, new ItemStack(bolt, 1), shot, 1, launcher);
@@ -123,16 +122,21 @@ public sealed partial class GameServer
         EmitSound(Sound.CrossbowShot, s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0));
     }
 
-    private void Launch(PlayerSession s, ShootMsg m, ItemStack stack, Hunting.ShotInfo shot, double charge, Hunting.Launcher? launcher)
+    /// <summary>
+    /// Pfeil, Bolzen oder Speer fliegt los, um so weiter neben die Blickrichtung, je schlechter gezielt ist (<see cref="Aiming"/>);
+    /// <paramref name="seconds"/>: so lange war gespannt oder ausgeholt.
+    /// </summary>
+    private void Launch(PlayerSession s, ShootMsg m, ItemStack stack, Hunting.ShotInfo shot, double charge, Hunting.Launcher? launcher, double seconds = 0)
     {
         double yaw = m.Yaw, pitch = System.Math.Clamp(m.Pitch, -System.Math.PI / 2, System.Math.PI / 2);
+        if (!NoSpreadForTest) (yaw, pitch) = Aiming.Scatter(yaw, pitch, s.Aim.Of(launcher, seconds, BurdenOf(s)), _rng);
         var dir = Hunting.Direction(yaw, pitch);
         var eye = s.Position + new Vec3d(0, PlayerBody.EyeHeight - 0.1, 0);
         // nicht durch die Wand hindurch: der Start rückt nur vor, soweit nichts Festes davor steht
         var wall = VoxelRaycast.Cast(_world, eye, dir, 0.6, BlockRegistry.IsSolid);
         var start = eye + dir * System.Math.Max(0, (wall?.Distance ?? 0.6) - 0.05);
         var e = _entities.SpawnShot(start, (float)yaw, stack, dir * Hunting.Speed(shot, charge, launcher),
-            new ShotState { Shooter = s.Id, Info = shot, Damage = Hunting.Damage(shot, charge, launcher) * Hardening.Sharpness(stack), Pitch = pitch, Type = TypeOf(stack) });
+            new ShotState { Shooter = s.Id, Info = shot, Damage = Hunting.Damage(shot, launcher) * Hardening.Sharpness(stack), Pitch = pitch, Type = TypeOf(stack) });
         e.PickupDelay = 0.5;
         s.AttackCooldown = launcher?.Cooldown ?? 0.5;
     }
@@ -244,7 +248,7 @@ public sealed partial class GameServer
         else if (shooter is not null && target is { Def: { } def, Brain: { } brain })
         {
             if (shot.Info.Sleep > 0 && def.Category != CreatureCategory.Monster) DartCreature(target, def, brain, shooter, shot.Damage, shot.Info.Sleep);
-            else HurtCreature(target, def, brain, shooter, shot.Damage, shot.Info.Penetration, shot.Type, dir);
+            else HurtCreature(target, def, brain, shooter, Combat.Through(shot.Damage, shot.Info.Level, def, shot.Type), dir);
         }
         if (shot.Info.Line > 0) { HookCreature(e, target, shot); return; }
         if (!NoShotBreakForTest && _rng.NextDouble() < shot.Info.BreakOnCreature) return;

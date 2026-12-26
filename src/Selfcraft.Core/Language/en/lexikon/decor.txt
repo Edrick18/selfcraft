@@ -1,0 +1,113 @@
+Matten, Felle und Teppiche
+	Mats, furs and rugs
+Ein Teppich liegt flach auf dem Boden, du läufst darüber. Er dämpft den Schritt: Darauf bist du leiser zu hören als auf Holz oder Stein.
+	A rug lies flat on the floor, and you walk right over it. It muffles your steps: on a rug you are quieter than on wood or stone.
+Was es gibt
+	What there is
+woraus
+	made from
+acht Schilfhalme, mit dem Messer geschnitten; geht vom ersten Tag an
+	Eight reed stalks, cut with a knife; possible from the first day
+Trockengras; geht vom ersten Tag an
+	Dry grass; possible from the first day
+zwei Rohfelle, mit dem Messer zugeschnitten
+	Two raw hides, cut to size with a knife
+Gewebter Teppich
+	Woven rug
+gefärbtes Leinen, in zehn Farben
+	Dyed linen, in ten colors
+Legen
+	Laying
+Der Boden darunter braucht eine ganze Oberseite. Ein Halbblock geht, wenn er oben im Block liegt.
+	The floor underneath needs a full top surface. A slab works if it sits in the upper half of the block.
+Gleiche Teppiche nebeneinander werden zu einem großen: Die Bordüre läuft nur außen herum, das Muster geht durch.
+	Identical rugs side by side become one large rug: the border only runs around the outside, and the pattern continues across.
+Die Fransen sitzen an zwei Seiten: vor dir und gegenüber. Legst du an einen Teppich an, richtet sich das neue Stück nach ihm.
+	The fringes are on two sides: the one facing you and the one opposite. If you add to an existing rug, the new piece lines up with it.
+Mit einer anderen Farbe in der Hand tauschst du ein Stück aus.
+	With a different color in hand you can swap out a piece.
+Nimmst du den Boden darunter weg, fällt der Teppich herunter.
+	If you remove the floor underneath, the rug drops.
+Möbel darauf
+	Furniture on top
+Was du auf einen Teppich stellst, kommt an seine Stelle, und das Stück Teppich kommt zu dir zurück. Liegt ringsum noch derselbe Teppich, sieht es aus, als liefe er unter Tisch, Truhe oder Lampe weiter. Nimmst du das Möbel weg, legst du das Stück wieder hin.
+	Whatever you place on a rug takes its spot, and that piece of the rug goes back to you. If the same rug still lies all around, it looks as if it continued under the table, chest or lamp. When you take the furniture away, put the piece back down.
+Stroh, Fell und Stoff brennen. Halte offenes Feuer davon fern.
+	Straw, fur and cloth burn. Keep open fire away from them.
+Pflanzen in der Stube
+	Indoor plants
+Blumen, Farne, Pilze, kleine Kakteen und junge Eichen gedeihen auch im Haus.
+	Flowers, ferns, mushrooms, small cacti and young oaks do well indoors too.
+Gefäß
+	Container
+Platz
+	Space
+eine Pflanze
+	One plant
+Ton formen und brennen
+	Shape and fire clay
+drei kleine
+	Three small ones
+drei
+	Three
+Bretter und Erde; mehrere nebeneinander werden zu einem Kasten
+	Planks and soil; several side by side become one long box
+Bepflanzen
+	Planting
+Mit der Pflanze in der Hand Rechtsklick auf das Gefäß. Ein Eichensamen steht gleich als junge Eiche da.
+	Right-click the container with the plant in hand. An acorn becomes a young oak right away.
+Pflanzen, die man nicht pflücken kann, etwa Farn, Heidekraut oder Kaktus: Nimm das Gefäß in die Hand und klicke mit rechts auf die Pflanze. Dann steht es an ihrer Stelle, und sie wächst darin.
+	For plants you cannot pick, such as fern, heather or cactus, take the container in hand and right-click the plant. The container then takes its place, with the plant growing in it.
+Mit leerer Hand Rechtsklick nimmt die letzte Pflanze wieder heraus. Du kannst sie in ein anderes Gefäß stellen.
+	Right-click with an empty hand takes the last plant out again. You can put it in another container.
+Die Pflanzen brauchen kein Wasser und kein Licht und verblühen nicht. Baust du das Gefäß ab, fällt alles heraus.
+	The plants need no water and no light, and they never wilt. If you break the container, everything falls out.
+Schmuck für die Wand
+	Wall decorations
+Ein Wandbehang ist ein Tuch an einer Stange. Jede Farbe trägt ihr eigenes Zeichen.
+	A wall hanging is a cloth on a rod. Every color has its own symbol.
+Farbe
+	Color
+Zeichen
+	Symbol
+Stern
+	Star
+Anker
+	Anchor
+Baum mit Früchten
+	Tree with fruit
+Lila
+	Purple
+Blüte
+	Blossom
+Adler
+	Eagle
+Turm
+	Tower
+Er hängt an jeder festen Wand.
+	It hangs on any solid wall.
+Rechtsklick mit demselben Behang verlängert ihn nach unten. Was unten dranhängt, braucht keine Wand; so wird daraus ein Vorhang vor einer Öffnung.
+	Right-click with the same hanging extends it downward. The lower pieces need no wall, so you can hang one across an opening as a curtain.
+Gleiche nebeneinander, die gleich lang sind, werden zu einem breiten Tuch. Verschiedene teilen sich die Stange.
+	Identical hangings of the same length become one wide cloth when they hang side by side. Different ones share the rod.
+Schon in der Steinzeit
+	Possible even in the Stone Age
+Ein Hirsch gibt beim Ausnehmen sein Geweih. Auf ein Brett gesetzt, hängt es an der Wand.
+	A stag gives you its antlers when you butcher it. Mounted on a board, they hang on the wall.
+Aus Trockengras und Beeren wird ein Strohkranz.
+	Dry grass and berries make a straw wreath.
+Bilder
+	Pictures
+Ein Bild hängt an jeder festen Wand. Du brauchst Leinen für die Leinwand, Bretter für den Rahmen und eine Farbe.
+	A picture hangs on any solid wall. You need linen for the canvas, planks for the frame, and paint.
+Motiv
+	Motif
+# {0} m.Name
+{0} (breit)
+	{0} (wide)
+Rechtsklick mit leerer Hand auf ein Bild zeigt das nächste Motiv.
+	Right-click a picture with an empty hand to show the next motif.
+Ein breites Bild geht über zwei Blöcke. Es hängt nach rechts, und wenn dort kein Platz ist, nach links.
+	A wide picture spans two blocks. It extends to the right, or to the left if there is no room there.
+Nimmst du die Wand dahinter weg, fällt das Bild herunter.
+	If you remove the wall behind it, the picture falls down.

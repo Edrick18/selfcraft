@@ -84,6 +84,8 @@ public abstract record ClientEvent
     public sealed record SolderChanged(BlockPos Pos) : ClientEvent;
     /// <summary>Ein Admin hat die Karte erlaubt, verboten oder ihr Aussehen geändert (siehe <see cref="GameClient.MapAllowed"/>).</summary>
     public sealed record RulesChanged : ClientEvent;
+    /// <summary>Der Spieler weiß jetzt mehr über Pilze (<see cref="GameClient.Shrooms"/>).</summary>
+    public sealed record ShroomsChanged : ClientEvent;
     /// <summary>Ein Handbohrer ist neu, anders oder weg (<see cref="GameClient.Drills"/>).</summary>
     public sealed record DrillChanged(BlockPos Pos) : ClientEvent;
     /// <summary>Der Bohrkern in der Hand zeigt, was darin steckt.</summary>
@@ -113,6 +115,12 @@ public sealed class ClientEntity(int id, EntityKind kind, Vec3d position, float 
 
     /// <summary>Ob es glüht oder gehärtet ist (<see cref="Hardening.Look"/>).</summary>
     public byte Look => Hardening.Look(Item);
+
+    /// <summary>Tier, Kadaver und Knochen: die Rasse (<see cref="Breeds"/>).</summary>
+    public byte Breed { get; } = Creatures.TryGet(kind) is not null || Remains.Is(kind) ? BeastLook.Breed(look) : (byte)0;
+
+    /// <summary>Lebendes Tier: was es gerade vorhat, soweit man es ihm ansieht.</summary>
+    public Mood Mood { get; set; } = Creatures.TryGet(kind) is not null ? BeastLook.MoodOf(look) : Mood.Calm;
 
     /// <summary>Letzte vom Server gemeldete Lage. Die Darstellung gleitet dorthin.</summary>
     public Vec3d Position { get; set; } = position;
@@ -146,9 +154,10 @@ public sealed partial class GameClient : IDisposable
     private readonly Connection _conn;
     private bool _disconnectReported;
 
-    private GameClient(Connection conn, WelcomeMsg welcome)
+    private GameClient(Connection conn, WelcomeMsg welcome, ShroomLore shrooms)
     {
         _conn = conn;
+        Shrooms = shrooms;
         PlayerId = welcome.PlayerId;
         WorldName = welcome.WorldName;
         StartPosition = welcome.Position;
@@ -187,6 +196,9 @@ public sealed partial class GameClient : IDisposable
     /// <see cref="ClientEvent.RulesChanged"/>.
     /// </summary>
     public WorldSettings Rules { get; private set; }
+
+    /// <summary>Wie die Pilze in dieser Welt heißen, und was der Spieler von ihnen weiß; nach dem ersten Bissen einer Art eine neue (<see cref="ClientEvent.ShroomsChanged"/>).</summary>
+    public ShroomLore Shrooms { get; private set; }
 
     /// <summary>Darf Befehle wie /zeit und /gib benutzen.</summary>
     public bool IsAdmin { get; }
@@ -300,6 +312,7 @@ public sealed partial class GameClient : IDisposable
         var conn = Connection.ConnectTo(host, port, timeout);
         conn.Send(new HelloMsg(Protocol.Version, playerName, look.Code));
 
+        WelcomeMsg? welcome = null;
         var deadline = DateTime.UtcNow + timeout;
         while (DateTime.UtcNow < deadline)
         {
@@ -308,7 +321,10 @@ public sealed partial class GameClient : IDisposable
                 switch (msg)
                 {
                     case WelcomeMsg w:
-                        return new GameClient(conn, w);
+                        welcome = w;
+                        continue;
+                    case ShroomsMsg names when welcome is not null: // gleich danach: Ohne sie stünde in den ersten Bildern überall nur „Pilz“
+                        return new GameClient(conn, welcome, ShroomLore.Told(names.Names, names.Known));
                     case RejectMsg r:
                         conn.Close(r.Reason);
                         throw new IOException("Abgelehnt: " + r.Reason);
@@ -537,6 +553,10 @@ public sealed partial class GameClient : IDisposable
                 case ChatMsg chat:
                     onEvent(new ClientEvent.Chat(chat.Kind, chat.Text));
                     break;
+                case ShroomsMsg shrooms:
+                    Shrooms = ShroomLore.Told(shrooms.Names, shrooms.Known);
+                    onEvent(new ClientEvent.ShroomsChanged());
+                    break;
                 case WorldRulesMsg rules: // ein Admin hat eine Regel geändert
                     Rules = rules.Rules;
                     onEvent(new ClientEvent.RulesChanged());
@@ -604,6 +624,9 @@ public sealed partial class GameClient : IDisposable
                 case EntityHurtMsg eh:
                     onEvent(new ClientEvent.EntityHurt(eh.Id));
                     break;
+                case EntityMoodMsg mood:
+                    if (Entities.TryGetValue(mood.Id, out var beast)) beast.Mood = mood.Mood;
+                    break;
                 case EntityStrikeMsg strike:
                     onEvent(new ClientEvent.EntityStrike(strike.Id));
                     break;
@@ -634,6 +657,12 @@ public sealed partial class GameClient : IDisposable
                     break;
                 case SoilInfoMsg soil:
                     Soil = soil;
+                    break;
+                case BushInfoMsg bush:
+                    Bush = bush;
+                    break;
+                case ShroomInfoMsg shrooms:
+                    WatchedShrooms = shrooms;
                     break;
                 case MarksMsg or MarkChangedMsg or SamplesMsg: // GameClient.Marks.cs
                     HandleMarks(msg);
@@ -716,8 +745,8 @@ public sealed partial class GameClient : IDisposable
                     best = (e.Id, bite);
                 continue;
             }
-            if (Remains.Is(e.Kind)) (half, height) = Remains.Size(e.Kind, (EntityKind)e.ItemId);
-            else if (Creatures.IsCreature(e.Kind) && Creatures.TryGet(e.Kind) is { } def) (half, height) = (def.HalfWidth, def.Height);
+            if (Remains.Is(e.Kind)) (half, height) = Remains.Size(e.Kind, (EntityKind)e.ItemId, e.Breed);
+            else if (Creatures.IsCreature(e.Kind) && Creatures.TryGet(e.Kind) is not null && Breeds.Def(e.Kind, e.Breed) is var def) (half, height) = (def.HalfWidth, def.Height);
             else if (e.Kind == EntityKind.Cart) (half, height) = (CartShape.HalfWidth, CartShape.Height);
             else continue;
             double w = half + 0.1; // etwas großzügiger treffen
@@ -969,6 +998,12 @@ public sealed partial class GameClient : IDisposable
     /// <summary>Zuletzt gemeldete Nährstoffe eines Ackers (der, den man zuletzt angeschaut hat).</summary>
     public SoilInfoMsg? Soil { get; private set; }
 
+    /// <summary>Der Beerenstrauch, den man zuletzt angeschaut hat.</summary>
+    public BushInfoMsg? Bush { get; private set; }
+
+    /// <summary>Beeren pflücken oder mit dem Messer einen Steckling schneiden: beim Drücken und nach der Haltezeit.</summary>
+    public void TendBush(BlockPos pos, bool finish) => _conn.Send(new TendBushMsg(pos, finish));
+
     /// <summary>Grafik-Plan, Teil 9: Wetter am Ort des Spielers, vom Server.</summary>
     public Selfcraft.Core.Time.WeatherState Weather { get; private set; } = Selfcraft.Core.Time.WeatherState.Clear;
 
@@ -976,8 +1011,8 @@ public sealed partial class GameClient : IDisposable
     private double _soilTimer;
 
     /// <summary>
-    /// Den angeschauten Acker beobachten: fragt den Server sofort beim Wechsel und dann jede Sekunde nach seinen Nährstoffen.
-    /// Null, wenn man keinen Acker anschaut.
+    /// Den angeschauten Acker oder Beerenstrauch beobachten: fragt den Server sofort beim Wechsel und dann jede Sekunde nach seinem Stand.
+    /// Null, wenn man keinen anschaut.
     /// </summary>
     public void WatchSoil(BlockPos? field, double delta)
     {
@@ -991,6 +1026,28 @@ public sealed partial class GameClient : IDisposable
         _watchedSoil = f;
         _soilTimer = 1;
         _conn.Send(new InspectSoilMsg(f));
+    }
+
+    /// <summary>Pilzzucht: was zuletzt über einen angesehenen Block gemeldet wurde.</summary>
+    public ShroomInfoMsg? WatchedShrooms { get; private set; }
+
+    private (BlockPos Pos, ushort Held)? _watchedShrooms;
+    private double _shroomTimer;
+
+    /// <summary>Wie <see cref="WatchSoil"/> für einen Block, in dem Pilze gezogen werden können; mit Brut in der Hand sagt der Server auch, ob ihm hier eine Stelle zu nah ist.</summary>
+    public void WatchShrooms(BlockPos? at, double delta)
+    {
+        if (at is not { } pos)
+        {
+            _watchedShrooms = null;
+            return;
+        }
+        _shroomTimer -= delta;
+        var now = (pos, Inventory.SelectedStack.Id);
+        if (_watchedShrooms == now && _shroomTimer > 0) return;
+        _watchedShrooms = now;
+        _shroomTimer = 1;
+        _conn.Send(new InspectShroomsMsg(pos));
     }
 
     /// <summary>Spielzeit in Minuten seit Weltbeginn (für die Frische von Essen).</summary>

@@ -344,7 +344,7 @@ public static partial class Models
 /// </summary>
 public static class HiveLooks
 {
-    private const ushort From = 64000, PerItem = 32;
+    private const ushort From = 64000, PerItem = 64;
     private static readonly ushort[] Items = [ItemIds.HiveFrame, BlockIds.LogHive, BlockIds.MagazineHive, ItemIds.HiveMagazine, ItemIds.Honeycomb, ItemIds.BucketHoney,
         ItemIds.HoneyLiquid, ItemIds.WrappedFood];
 

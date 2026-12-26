@@ -445,7 +445,7 @@ public static class MotionTests
         Assert.True(BlockRegistry.All.All(d => d.Render != RenderKind.Box), "kein Block wird mehr als bloßer Kasten gezeichnet");
         var ids = new List<ushort>
         {
-            BlockIds.CastingMold, BlockIds.CastingMoldHot, BlockIds.CementationFurnace, BlockIds.CementationFurnaceLit,
+            BlockIds.CementationFurnace, BlockIds.CementationFurnaceLit,
             BlockIds.Terminal1, BlockIds.Terminal2, BlockIds.Terminal3, BlockIds.Terminal4, BlockIds.StoragePort,
         };
         foreach (ushort door in new[] { BlockIds.WoodDoor, BlockIds.IronDoor, BlockIds.CrudeDoor })
@@ -469,8 +469,13 @@ public static class MotionTests
             bool handle = boxes.Skip(1).Any(b => b.Y0 < Models.DoorHandleY && b.Y1 > Models.DoorHandleY);
             Assert.True(handle != Doors.IsUpper(id), $"Tür {id}: Griff nur an der unteren Hälfte");
         }
-        Assert.True(Models.Block(BlockIds.CastingMoldHot)!.Any(b => b.TopTile == BlockRegistry.TileCastingMoldHot)
-            && Models.Block(BlockIds.CastingMold)!.All(b => b.TopTile != BlockRegistry.TileCastingMoldHot), "nur die gefüllte Gussform glüht");
+        // Welche Gussform da steht und was darin ist, meldet der Server: Sie sieht aus wie das Werkstück, heißes Metall glüht, erstarrtes nicht
+        var mold = new ItemStack(Metals.Mold(MoldShape.Pickaxe), 1);
+        ushort head = Casting.Result(MoldShape.Pickaxe, Metal.Copper);
+        bool Glows(params ItemStack[] items) => Models.Shown(BlockIds.CastingMoldHot, items) is { Count: >= 2 } b && b.All(BoxInside) && b.Any(p => Models.TileGlows(p.Tile));
+        Assert.True(Glows(mold, Heat.With(new ItemStack(head, Casting.FullForm), 1000)) && !Glows(mold, new ItemStack(head, Casting.FullForm)) && !Glows(mold), "nur heißes Metall in der Gussform glüht");
+        float Level(int count) => Models.Shown(BlockIds.CastingMold, [mold, new ItemStack(head, count)]).Where(p => p.Tile == ToolMaterials.EdgeTile(Metal.Copper)).Max(p => p.Y1);
+        Assert.True(Level(4) < Level(Casting.FullForm) - 0.5f, "man sieht, wie voll sie ist");
 
         // Rohre, Leitung, Zaun: jede Nachbarschaft bleibt im Block
         foreach (ushort id in new[] { BlockIds.WaterPipe, BlockIds.StoragePipe, BlockIds.WattleFence })
@@ -576,15 +581,23 @@ public static class MotionTests
         Assert.Equal(ItemLook.Flat, Models.LookOf(Metals.Tool(Metal.Copper, MetalTool.Pickaxe)), "Spitzhacke flach (eigene Form, siehe ToolInHandTests)");
         Assert.Equal(24, Models.Item(BlockIds.Planks).VertexCount, "Würfel: sechs Seiten");
 
+        // Geschmiedete Köpfe sind so lang wie ihre Vorlage und sitzen am Stiel, der durch die Mitte geht: Hacke und Beil ragen nach einer Seite weiter
+        // hinaus, am weitesten das 15 Würfel lange Sensenblatt
+        static float Most(ushort id) => GunState.Has(id) ? 0.75f : ItemRegistry.Get(id).Tool?.Kind switch
+        {
+            ToolKind.Scythe => 0.95f,
+            ToolKind.Hoe or ToolKind.Axe or ToolKind.Pickaxe => 0.75f,
+            _ => 0.6f,
+        };
         var tooBig = new List<string>(); // alle auf einmal nennen, nicht nur den ersten
         foreach (var item in ItemRegistry.All)
         {
             var m = Models.Item(item.Id);
             Assert.True(!m.IsEmpty, $"{item.Name}: hat eine Form");
             float far = m.Positions.Max(MathF.Abs);
-            if (far > (GunState.Has(item.Id) ? 0.75f : 0.6f)) tooBig.Add($"{item.Name} ({far:0.00})");
+            if (far > Most(item.Id)) tooBig.Add($"{item.Name} ({far:0.00})");
         }
-        Assert.True(tooBig.Count == 0, $"um den Mittelpunkt, etwa einen Block groß (schräge Teile ragen wenig hinaus, höchstens 0,6, lange Schusswaffen 0,75): {string.Join(", ", tooBig)}");
+        Assert.True(tooBig.Count == 0, $"um den Mittelpunkt, etwa einen Block groß (schräge Teile ragen wenig hinaus, höchstens 0,6, lange Schusswaffen, Hacken, Beile und Spitzhacken 0,75, Sensen 0,95): {string.Join(", ", tooBig)}");
 
         // ausgestanzt (die Feldfrucht-Stufe, die nie Gegenstand wird und darum keine Form hat): dünn, und so viele Randflächen, wie deckende Pixel an durchsichtige grenzen
         var extruded = ItemRegistry.All.First(d => Models.IsExtruded(d.Id) && d.Name.StartsWith("Flachs"));

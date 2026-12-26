@@ -97,11 +97,12 @@ public static class ControlsTests
                  })
             Assert.True(stock.With(field, value) is null, $"Vorrat: {field} = {value}");
 
-        Assert.Equal(ItemStack.MaxStack, stock.Number, "Vorgabe: ein Stapel");
+        Assert.Equal(ItemRegistry.MaxStack(stock.Item), stock.Number, "Vorgabe: ein Stapel");
         Assert.Equal(0, stock.With(ControlField.Number, -100)!.Value.Number, "nicht unter null");
         Assert.Equal(ControlRule.MaxStock, (stock with { Number = ControlRule.MaxStock }).With(ControlField.Number, 100)!.Value.Number, "nicht über das Ende");
         stock = stock.With(ControlField.Item, ItemIds.Flour)!.Value;
         Assert.True(stock.With(ControlField.Condition, (int)ControlCondition.Stock * 2 + 1) is { More: true, Item: ItemIds.Flour, Number: ItemStack.MaxStack }, "die andere Seite behält Gegenstand und Zahl");
+        Assert.True(stock.With(ControlField.Item, ItemIds.Firewood) is { Number: 32 } && (stock with { Number = 10 }).With(ControlField.Item, ItemIds.Firewood) is { Number: 10 }, "ein Stapel bleibt ein Stapel, eine eigene Zahl bleibt stehen");
         var clock = stock.With(ControlField.Condition, (int)ControlCondition.Clock * 2)!.Value;
         Assert.True(clock is { Number: 36, Until: 12, Item: ItemIds.Flour }, "die Uhr bringt eigene Zeiten mit, das Mehl bleibt gemerkt");
         Assert.True(clock.With(ControlField.Until, -13) is { Until: 47 } && clock.With(ControlField.Number, 12) is { Number: 0 }, "die Uhr läuft rundherum");
@@ -576,7 +577,7 @@ public static class ControlsTests
     /// Wasser im Becken am Ursprung, Pumpe östlich davon mit Windrotor (60 l/min), dann ein Rohr, darauf der Beregner, daneben der Akku.
     /// Das Feld liegt so weit vom Becken weg, dass es von selbst trocken bleibt.
     /// </summary>
-    private static (BlockPos Water, BlockPos Sprinkler, BlockPos Battery, BlockPos[] Fields) Garden(Rig rig)
+    internal static (BlockPos Water, BlockPos Sprinkler, BlockPos Battery, BlockPos[] Fields) Garden(Rig rig)
     {
         BlockPos sprinkler = rig.At(5, 1), battery = rig.At(6, 1);
         var fields = Enumerable.Range(4, 7).Select(x => rig.At(x, 0, -5)).ToArray();

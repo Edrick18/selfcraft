@@ -1,4 +1,5 @@
 using Selfcraft.Core.Gen;
+using Selfcraft.Core.Items;
 using Selfcraft.Core.World;
 using Texel = (byte R, byte G, byte B, byte A);
 
@@ -60,7 +61,7 @@ public static partial class TextureAtlas
         tile = BaseTile(tile);
         if (IsSplitWood(tile)) return false;
         if (tile >= BlockRegistry.TileQuench0 && tile < BlockRegistry.TileQuench0 + BlockRegistry.QuenchTiles) return true; // Glut- und Anlassfarben sind für sich abgestimmt
-        if (Peat.IsTile(tile)) return true; // Naturboden
+        if (Peat.IsTile(tile) || ShroomParts.IsTile(tile) || BerryTiles.IsTile(tile)) return true; // Naturboden, Pilze in den Farben ihrer Art, Sträucher und Beeren
         if (GrassTufts.IsTile(tile)) return true; // färbt der Shader
         if (tile >= BlockRegistry.TileHeal0 && tile < BlockRegistry.TileFormVessel0 + VesselForms.InsideRaw
             || tile >= BlockRegistry.TileFormPlant0 && tile < BlockRegistry.TileFormPlant0 + BlockRegistry.FormPlantTiles) return true;
@@ -75,8 +76,12 @@ public static partial class TextureAtlas
     private static Texel? Styled(int tile, int x, int y) =>
         IsSplitWood(tile) ? SplitWood(tile - BlockRegistry.TileSplit0, x, y) :
         TreeSeeds.IsTile(tile) ? TreeSproutTexel(tile - BlockRegistry.TileTreeSprout0, x, y) :
+        BerryTiles.IsTile(tile) ? BerryTexel(tile - BlockRegistry.TileBushes0, x, y) :
+        ShroomTiles.Is(tile) ? ShroomFarmTexel(tile - BlockRegistry.TileShroomFarm0, x, y) :
+        ShroomParts.IsTile(tile) ? ShroomTexel(tile - BlockRegistry.TileShroom0, x, y) :
         GrassTufts.IsTile(tile) ? TuftTexel(tile - BlockRegistry.TileTuft0, x, y) :
         Peat.IsTile(tile) ? PeatTexel(tile - BlockRegistry.TilePeat0, x, y) :
+        Wrecks.IsTile(tile) ? WreckTexel(tile - BlockRegistry.TileWreck0, x, y) :
         tile >= BlockRegistry.TileQuench0 && tile < BlockRegistry.TileQuench0 + BlockRegistry.QuenchTiles ? QuenchTexel(tile - BlockRegistry.TileQuench0, x, y) :
         WoodStyle(tile, x, y) ?? WallStyle(tile, x, y) ?? OreStyle(tile, x, y) ?? MetalStyle(tile, x, y) ?? ClothStyle(tile, x, y);
 

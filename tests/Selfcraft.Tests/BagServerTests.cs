@@ -77,7 +77,7 @@ public static class BagServerTests
         public void Set(int slot, ItemStack stack)
         {
             Server.SetSlotForTest("Anna", slot, stack);
-            Wait(() => A.Inventory[slot] == stack, "im Feld");
+            Wait(() => Assert.Placed(A.Inventory[slot], stack), "im Feld");
         }
 
         public void Wear(int place, ushort bag, params ItemStack[] inside)

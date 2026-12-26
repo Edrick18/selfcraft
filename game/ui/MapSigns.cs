@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Meshing;
 using Selfcraft.Core.Painting;
 
@@ -99,6 +100,6 @@ public static class MapSigns
         const int rim = 2; // so breit ist der helle Saum
         float w = MathF.Round((float)(blocks * pixelsPerBlock) / 2) * 2;
         canvas.DrawStyleBox(Ruler, new Rect2(at.Round() - new Vector2(rim, 10), new Vector2(w + 2 * rim, 12)));
-        Text(canvas, at + new Vector2(w / 2, -15), blocks == 1 ? "1 Block" : $"{blocks} Blöcke", 14, true);
+        Text(canvas, at + new Vector2(w / 2, -15), Lang.Say(blocks == 1 ? "1 Block" : $"{blocks} Blöcke"), 14, true);
     }
 }

@@ -1,0 +1,96 @@
+kühles Meer
+	cool sea
+warmes Meer
+	warm sea
+# {0} from
+ab {0}
+	from {0}
+Korallen
+	Corals
+Korallenfels
+	Coral rock
+Leben im Wasser
+	Life in the water
+Unter der Fläche wächst und lebt überall etwas, in jedem Gewässer etwas anderes: Kräuter im See, lange Gräser in der Strömung, Tangwälder im kühlen und bunte Riffe im warmen Meer. Auch die dunkle Tiefe ist nicht leer.
+	Below the surface something grows and lives everywhere, and something different in every body of water: plants in the lake, long grasses in the current, kelp forests in the cool sea and colorful reefs in the warm one. Even the dark deep is not empty.
+Was am Grund wächst und sitzt
+	What grows and sits on the bottom
+Wassertiefe in Blöcken
+	Water depth in blocks
+Du schwimmst durch die Pflanzen hindurch, Boote und Fische auch. Pflückst du eine, bleibt Wasser zurück.
+	You can swim right through the plants, and boats and fish pass through them too. If you pick one, water is left in its place.
+Hohes Laichkraut, Hornblatt und Tang wachsen mehrere Blöcke hoch. Schneidest du unten, treibt alles darüber ab.
+	Tall pondweed, hornwort and kelp grow several blocks high. Cut one at the bottom, and everything above drifts away.
+Alles lässt sich wieder ins Wasser setzen, auf festen Grund. In der Strömung halten sich nur die Pflanzen aus dem Fluss.
+	Everything can be put back into the water, on solid ground. In the current, only the plants from the river hold on.
+Halme im Fluss legen sich mit der Strömung. So siehst du, wohin das Wasser zieht.
+	Stalks in the river bend with the current. They show you which way the water is flowing.
+Krustenkorallen, Weichkorallen, Seepocken und Algenrasen haften auch an Wänden und unter Überhängen.
+	Crust corals, soft corals, barnacles and algae turf also cling to walls and grow under overhangs.
+Teichrose, Krebsschere, Wasserlinsen und Treibtang liegen auf dem Wasser. Setzt du sie im Wasser ab, steigen sie an die Fläche.
+	Yellow water lilies, water soldiers, duckweed and sargassum lie on the water. If you place them under water, they rise to the surface.
+Riffe, Tangwälder und die Tiefe
+	Reefs, kelp forests and the deep
+Riffe stehen im warmen Meer. Ihr Fels ist bunt bewachsen, dazwischen liegen Gassen aus Sand, Bögen und kleine Höhlen. Der Korallenfels lässt sich abbauen und verbauen.
+	Reefs stand in the warm sea. Their rock is covered in colorful growth, with lanes of sand, arches and small caves in between. You can mine the coral rock and build with it.
+Im kühlen Meer wächst Tang bis unter die Fläche und breitet dort sein Blätterdach aus. Auf den Klippen dazwischen sitzen Seepocken, Rotalgen und Weichkorallen.
+	In the cool sea, kelp grows to just below the surface and spreads its canopy there. Barnacles, red algae and soft corals sit on the cliffs in between.
+Weit draußen treiben Teppiche aus Treibtang. Unter ihnen ist das Meer meist tief.
+	Far out, carpets of sargassum drift on the water. The sea beneath them is usually deep.
+In der Tiefe stehen Seefedern, Glasschwämme und weiße Kaltwasserkorallen.
+	In the deep stand sea pens, glass sponges and white cold-water corals.
+Siehst du unten ein schwaches Leuchten, ist es ein warmer Schlot mit Röhrenwürmern. Seine gelben Krusten geben Schwefel.
+	If you see a faint glow below you, it is a warm vent with tube worms. Its yellow crusts give sulfur.
+Tiere
+	Animals
+Flusskrebse sitzen am Tag meist still am Grund und sind nachts unterwegs. Kommst du näher, schießen sie rückwärts davon.
+	Crayfish usually sit still on the bottom by day and are out and about at night. If you come closer, they shoot off backward.
+Strandkrabben laufen seitwärts, im flachen Wasser und über den Strand.
+	Shore crabs walk sideways, in shallow water and across the beach.
+# {0} WaterCreatures.FrogAwake:0
+Frösche sitzen am Ufer und springen ins Wasser, wenn du kommst. Am Abend und in der Nacht quaken sie, unter {0} °C sieht und hört man keine.
+	Frogs sit on the bank and jump into the water when you come. They croak in the evening and at night; below {0} °C you neither see nor hear any.
+Enten schwimmen zu mehreren auf Seen und ruhigen Flüssen. Der Erpel hat einen dunkelgrünen Kopf. Eine erlegte Ente nimmst du mit dem Messer aus.
+	Ducks swim in groups on lakes and calm rivers. The drake has a dark green head. Butcher a duck you have killed with the knife.
+Quallen treiben im Meer. Sie tun dir nichts, aber ihre Fäden nesseln, wenn du hineinschwimmst.
+	Jellyfish drift in the sea. They will not go after you, but their tentacles sting if you swim into them.
+Schleichst du, kommst du allen näher.
+	If you sneak, you get closer to all of them.
+Große Tiere und Vögel
+	Large animals and birds
+Delfine ziehen zu mehreren durch das tiefe Meer, springen und holen an der Fläche Luft. Fährst du mit dem Boot, kommen sie herbei und schwimmen neben dem Bug her. Wer im Wasser ist, wird neugierig umrundet.
+	Dolphins roam the deep sea in groups, leap and come up for air. When you are out in a boat, they come over and swim alongside the bow. If you are in the water, they circle you curiously.
+Robben liegen an kühlen Stränden. Kommst du näher, robben sie ins Wasser und jagen dort Fische; später liegen sie wieder an ihrem Platz.
+	Seals lie on cool beaches. If you come closer, they shuffle into the water and hunt fish there; later they are back in their place.
+Meeresschildkröten weiden im Seegras warmer Meere und kommen zum Atmen hoch. Ihr Panzer hält Klingen und Spitzen ab, ein Hammer bricht ihn.
+	Sea turtles graze in the seagrass of warm seas and come up to breathe. Their shell stops blades and points, but a hammer breaks it.
+Rochen gleiten dicht über den Sand und legen sich zwischendurch flach hinein.
+	Rays glide just above the sand and lie down flat in it now and then.
+Kraken sitzen am Tag meist still am Grund. Kommst du zu nahe, stoßen sie Tinte aus und schießen rückwärts davon.
+	Octopuses usually sit still on the bottom by day. If you come too close, they squirt ink and shoot off backward.
+# {0} Creatures.Get(EntityKind.ReefShark).Damage:0
+Riffhaie sind friedlich. Greifst du einen an, beißt er eine Weile zurück ({0} Schaden).
+	Reef sharks are peaceful. If you attack one, it bites back for a while ({0} damage).
+Wale leben weit draußen über tiefem Wasser und sind selten. Sie tauchen lange, kommen dann hoch und blasen: Die Fontäne siehst du von weitem.
+	Whales live far out over deep water and are rare. They dive for a long time, then come up and blow: you can see the spout from far away.
+Möwen kreisen über der Küste, stoßen nach Fischen und ruhen auf den Wellen oder am Strand. Wo sie hinabstoßen, stehen Fische flach.
+	Seagulls circle over the coast, dive for fish and rest on the waves or the beach. Where they plunge down, fish are close to the surface.
+Der Reiher steht still am Seeufer und lauert auf Fische. Kommst du näher, fliegt er an ein anderes Ufer.
+	The heron stands still on the lakeshore and lies in wait for fish. If you come closer, it flies to another shore.
+Was man davon hat
+	What you get out of it
+# {0} WaterlifeItems.CookedCrabSatiety:0, {1} WaterlifeItems.CookedMusselSatiety:0
+Krebse, Muschelfleisch und Froschschenkel brätst du an der Feuerstelle oder auf dem Herd. Ein gekochter Krebs sättigt {0}, eine Portion Muschelfleisch {1}.
+	Cook crabs, mussel meat and frog legs at the campfire or on the stove. A boiled crab gives {0} satiety, a portion of mussel meat {1}.
+# {0} WaterlifeItems.KelpDryHours:0
+Tang und Zuckertang trocknen auf dem Trockengestell in {0} Spielstunden und halten sich dann lange.
+	Kelp and sugar kelp dry on the drying rack in {0} game hours and then keep for a long time.
+# {0} WaterlifeItems.KelpPotassium:0, {1} WaterlifeItems.KelpNitrogen:0, {2} WaterlifeItems.PondNitrogen:0
+Frischer Tang, Blasentang, Zuckertang, Riementang und Treibtang düngen den Acker mit Kalium ({0}) und etwas Stickstoff ({1}). Wasserlinsen und Krebsschere bringen Stickstoff ({2}).
+	Fresh kelp, bladderwrack, sugar kelp, thongweed and sargassum fertilize farmland with potassium ({0}) and a little nitrogen ({1}). Duckweed and water soldiers add nitrogen ({2}).
+Leere Muschelschalen, Schneckenhäuser und Seepocken geben Kalk, eine Riesenmuschel dazu viel Muschelfleisch.
+	Empty mussel shells, snail shells and barnacles give lime, a giant clam also gives plenty of mussel meat.
+Rohe Krebse, Muschelfleisch, Froschschenkel und Quallen taugen als Köder.
+	Raw crabs, mussel meat, frog legs and jellyfish work as bait.
+Reuse und Schleppnetz fangen Krebse mit, wo welche leben.
+	Fish traps and trawl nets also catch crabs where there are any.

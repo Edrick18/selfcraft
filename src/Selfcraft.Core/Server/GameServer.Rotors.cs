@@ -85,7 +85,8 @@ public sealed partial class GameServer
         foreach (var d in SailDrops(st)) yield return d;
         if (st.Kind != RotorKind.WaterLarge) yield break;
         int planks = Rotors.StagePlanks.Take(st.Level).Sum();
-        for (int back = (int)System.Math.Round(planks * 0.8); back > 0; back -= ItemStack.MaxStack) yield return new ItemStack(ItemIds.Board0, System.Math.Min(back, ItemStack.MaxStack));
+        int most = ItemRegistry.MaxStack(ItemIds.Board0);
+        for (int back = (int)System.Math.Round(planks * 0.8); back > 0; back -= most) yield return new ItemStack(ItemIds.Board0, System.Math.Min(back, most));
     }
 
     /// <summary>Anzeige im Fenster eines Rads oder Rotors.</summary>

@@ -1,0 +1,563 @@
+brennt (Sekunden)
+	burns (seconds)
+wird bis (°C)
+	reaches (°C)
+wird
+	becomes
+ab °C
+	from °C
+Sekunden je Stück
+	Seconds each
+Umschalt halten und mit Trockengras rechts oben auf einen festen Block klicken. Darüber muss Platz sein.
+	Hold Shift and right-click with dry grass on top of a solid block. There must be space above it.
+# {0} FireRules.FirepitWood
+Dann {0}-mal mit Feuerholz rechts auf das Trockengras klicken. Das Holz liegt gleich als Brennstoff darin.
+	Then right-click the dry grass {0} times with firewood. The wood goes straight in as fuel.
+Feuerholz: einen Stamm hinlegen, mit dem Beil in der Hand die rechte Taste halten. Jeder Hieb gibt ein Scheit.
+	Firewood: lay down a log, hold an axe and keep the right mouse button down. Every blow gives one piece.
+Anzünden
+	Lighting
+# {0} FireRules.IgniteSecondsFire:0
+Feuerbohrer oder brennende Fackel in die Hand, auf die Feuerstelle blicken und die rechte Taste {0} Sekunden halten.
+	Hold a fire drill or a burning torch, look at the campfire and hold the right mouse button for {0} seconds.
+# {0} FireRules.FireDrillChance * 100:0
+Der Feuerbohrer zündet nur mit {0} % Glück und nutzt sich bei jedem Versuch ab. Raucht es nur, versuch es noch einmal.
+	The fire drill only has a chance of {0}% to light, and wears down with every try. If it only smokes, try again.
+Eine Fackel zündet immer.
+	A torch always works.
+Ohne Brennstoff geht nichts.
+	Nothing happens without fuel.
+Das Fenster
+	The window
+Rechtsklick öffnet die Feuerstelle: „Brennstoff“, „Garen“, „Fertig“ und vier Felder „Im Gefäß“.
+	Right-click opens the campfire: “Fuel”, “Cook”, “Done” and four “In the pot” slots.
+Ins Feld „Garen“ passt ein ganzer Stapel. Er gart von selbst Stück für Stück, das Fertige sammelt sich im Feld „Fertig“. Wird das Feuer doppelt so heiß wie nötig, geht es doppelt so schnell.
+	The “Cook” slot takes a whole stack. It cooks piece by piece on its own, and the finished food collects in the “Done” slot. If the fire gets twice as hot as needed, it goes twice as fast.
+# {0} NameOf(ItemIds.Firewood), {1} (int)(FireRules.FuelSeconds(ItemIds.Firewood) / meatSeconds)
+Ein {0} reicht für {1} Stück Fleisch. Im Fenster steht, für wie viele Stücke der Brennstoff noch reicht.
+	One piece of {0} is enough for {1} {1?piece|pieces} of meat. The window shows how many more pieces the fuel will last for.
+# {0} Cooking.MaxServings, {1} stew.Satiety:0, {2} alone:0
+Für viele lohnt sich der Kochtopf. Er kocht bis zu {0} Portionen auf einmal, und dieselben Zutaten machen darin satter: 2 Fleisch und 2 Möhren geben {1} Sättigung, einzeln gegessen {2}.
+	When cooking for many, the cooking pot pays off. It cooks up to {0} servings at once, and the same ingredients fill you up more: 2 meat and 2 carrots give {1} satiety, eaten separately {2}.
+Umschalt + Rechtsklick von außen legt ein Stück Brennstoff oder ein Stück zum Garen hinein, ohne das Fenster zu öffnen.
+	Shift + right-click from outside puts in one piece of fuel or one piece to cook, without opening the window.
+Der heißeste Brennstoff bestimmt, was gart: Kalk und Feuerstein brauchen Holzkohle, Koks oder eine der drei Kohlen aus dem Berg. Für Kalk reicht auch Torf.
+	The hottest fuel decides what can be cooked: lime and flint need charcoal, coke or one of the three mined coals. For lime, peat is enough too.
+Liegt nichts zum Garen darin und das Feuer ist fast heiß, brennt der Brennstoff viermal langsamer.
+	If there is nothing to cook and the fire is almost at full heat, the fuel lasts four times as long.
+# {0} FireRules.EmberHours:0, {1} Peat.EmberHours:0
+Geht das Feuer aus, bleibt {0} Spielstunden Glut: Neuer Brennstoff fängt dann von selbst Feuer. Danach musst du neu anzünden. Torf glimmt länger, {1} Stunden.
+	When the fire goes out, embers remain for {0} game hours: new fuel then catches fire by itself. After that you have to light it again. Peat glows longer, {1} hours.
+Ausgebrannter Brennstoff hinterlässt manchmal Holzasche (am ehesten Stämme): ein Dünger.
+	When fuel burns out, it sometimes leaves wood ash (logs most often): a fertilizer.
+Regen löscht eine Feuerstelle unter freiem Himmel.
+	Rain puts out a campfire under the open sky.
+Wozu noch
+	What else it does
+Nah am Feuer wird dir warm.
+	You warm up near the fire.
+Eine unangezündete Fackel zündest du an, indem du sie in der Hand hältst und auf das brennende Feuer (oder eine brennende Fackel) 2 Sekunden die rechte Taste hältst: der ganze Stapel brennt.
+	To light an unlit torch, hold it in your hand, look at the burning fire (or a burning torch) and hold the right mouse button for 2 seconds: the whole stack is lit.
+brennt (Spielstunden)
+	burns (game hours)
+Roh
+	Raw
+gebrannt
+	fired
+Brenngrube und Meiler
+	Pit kiln and charcoal mound
+Brenngrube: Ton brennen
+	Pit kiln: firing clay
+Grab ein Loch, einen Block tief. Alle vier Seiten und der Boden müssen fest und nicht brennbar sein (kein Holz, Laub oder Pflanzen), darüber Luft.
+	Dig a hole one block deep. All four sides and the bottom must be solid and must not be flammable (no wood, leaves or plants), with air above.
+# {0} FireRules.KilnBatch(ItemIds.RawBrick), {1} RoofingItems.TilesPerPit
+Stell die rohen Tonsachen mit Umschalt + Rechtsklick auf den Grubenboden. Platz: 4 kleine Stücke, 2 Barrenformen, 1 großes (Vorratsgefäß oder andere Form), {0} Ziegel oder {1} Dachziegel. Liegt mehr auf dem Haufen, nimm erst etwas weg.
+	Place the unfired clay pieces on the floor of the pit with Shift + right-click. There is room for 4 small pieces, 2 ingot molds, 1 large piece (storage jar or any other mold), {0} bricks or {1} roof tiles. If the pile holds more than that, take some away first.
+Mit leerer Hand nimmt ein Rechtsklick das Letzte zurück.
+	With an empty hand, right-click takes back the last piece.
+# {0} FireRules.KilnGrass, {1} FireRules.KilnGrassStep, {2} FireRules.KilnSticks, {3} FireRules.KilnSticksStep, {4} FireRules.KilnFuel, {5} FireRules.KilnFuelLarge
+Dann nacheinander mit Umschalt + Rechtsklick: {0} Trockengras (je {1}), {2} Stöcke (je {3}) und {4} Brennstoff ({5} mit einem Vorratsgefäß), alles von einer Sorte. Anthrazit zündet dort nicht.
+	Then add, one after the other with Shift + right-click: {0} dry grass ({1} at a time), {2} sticks ({3} at a time) and {4} fuel ({5} with a storage jar), all of one kind. Anthracite will not light there.
+# {0} FireRules.IgniteSecondsKiln:0
+Anzünden: Feuerbohrer oder Fackel in der Hand, rechte Taste {0} Sekunden halten.
+	Lighting: hold a fire drill or torch and keep the right mouse button down for {0} seconds.
+Warte, bis sie ausgebrannt ist. Ist die Grube am Ende offen (eine Seite weg), bleibt der Ton roh.
+	Wait until it has burned out. If the pit is open at the end (one side missing), the clay stays unfired.
+Am besten zündest du sie abends an: Schlafen alle, brennt sie im Zeitraffer weiter.
+	The evening is the best time to light it: when everyone sleeps, it goes on burning in fast motion.
+Meiler: Holzkohle
+	Charcoal mound: charcoal
+# {0} Piles.PerClick(false), {1} Piles.PerClick(true), {2} FireRules.PileMax
+Umschalt + Rechtsklick mit Feuerholz legt je {0} Scheite auf den Boden, mit Strg {1}, bis zu {2} in einen Stapel. Ist er voll, stapelst du darüber. Rechtsklick nimmt sie genauso zurück.
+	Shift + right-click with firewood lays {0} pieces at a time on the ground, {1} with Ctrl, up to {2} in a pile. When it is full, stack the next one on top. Right-click takes them back the same way.
+# {0} FireRules.PitSize
+Am besten in einer Grube: Ist sie einen Block tiefer als das Holz, fehlt am Ende nur noch der Deckel. Stapel, die sich berühren, gehören zusammen, bis zu {0} Blöcke in jede Richtung. Lass zwischen ihnen keine Lücke.
+	A pit works best: if it is one block deeper than the wood, all it needs at the end is a lid. Piles that touch belong together, up to {0} blocks in each direction. Leave no gaps between them.
+# {0} FireRules.FirepitWood
+Bau oben auf einen vollen Stapel eine Feuerstelle: Umschalt + Rechtsklick mit Trockengras, dann {0} Feuerholz.
+	Build a campfire on top of a full pile: Shift + right-click with dry grass, then {0} firewood.
+# {0} FireRules.IgniteSecondsFire:0, {1} FireRules.CoverSeconds:0
+Zünde sie an (rechte Taste {0} Sekunden mit Feuerbohrer oder Fackel). Dann hast du {1} Sekunden, um jede freie Seite und auch die Feuerstelle mit Erde oder Stein abzudecken.
+	Light it (right mouse button for {0} seconds with a fire drill or torch). You then have {1} seconds to cover every open side, and the campfire too, with soil or stone.
+Ist alles dicht, steigt nur noch Rauch aus dem Boden. Kommt irgendwo Luft an das Holz oder öffnest du ihn zu früh, verbrennt der ganze Meiler zu nichts, und offene Flammen schlagen heraus.
+	When everything is sealed, only smoke rises from the ground. If air reaches the wood anywhere, or you open it too early, the whole mound burns away to nothing and open flames shoot out.
+# {0} FireRules.CharcoalHours:0, {1} FireRules.CharcoalMin, {2} FireRules.CharcoalMax
+Nach {0} Spielstunden liegt unten Holzkohle, der Rauch ist weg. Ein voller Stapel gibt {1} bis {2} Lagen, ein kleinerer entsprechend weniger. Trag sie mit der Schaufel ab: jede Lage ist ein Stück Holzkohle.
+	After {0} game hours there is charcoal at the bottom and the smoke is gone. A full pile gives {1} to {2} layers, a smaller one gives less to match. Dig them off with the shovel: each layer is one piece of charcoal.
+Auch den Meiler zündest du am besten abends an. Deck ihn ab, bevor du schlafen gehst: Die Zeit dafür wird im Schlaf nicht länger, danach glimmt er im Zeitraffer weiter.
+	The evening is the best time to light the charcoal mound too. Cover it before you go to sleep: sleeping does not give you more time for that, but afterward it goes on smoldering in fast motion.
+Holzkohle brennt heißer als Holz und ist für Metall und Kalk nötig. In der Brenngrube entsteht sie nicht.
+	Charcoal burns hotter than wood and is needed for metal and lime. The pit kiln does not make any.
+Wenn das Feuer übergreift
+	When the fire spreads
+# {0} FireRules.EmberSide, {1} FireRules.EmberUp
+Aus der brennenden Brenngrube fliegen Funken. Alles Brennbare bis {0} Blöcke zur Seite und {1} nach oben kann Feuer fangen. Halte dort Gras, Laub und Holz weg. Steht beim Anzünden etwas zu nah, sagt es dir der Chat.
+	Sparks fly from a burning pit kiln. Anything flammable up to {0} blocks to the side and {1} above can catch fire. Keep grass, leaves and wood away from there. If something is too close when you light it, the chat tells you.
+Aus einem Meiler, an den Luft kommt, schlagen Flammen. Ein dichter Meiler steckt nichts an, ebenso wenig Feuerstellen, Herde und Fackeln.
+	Flames shoot out of a charcoal mound if air gets in. A sealed mound sets nothing on fire, and neither do campfires, stoves and torches.
+Gras, Blumen, Laub und Holz brennen, auch Türen, Betten, Truhen und Wände aus Holz. Verbranntes ist weg. Was in einer Truhe oder einem Fass lag, fällt heraus.
+	Grass, flowers, leaves and wood burn, and so do doors, beds, chests and walls made of wood. Whatever burns is gone. Anything inside a chest or barrel drops out.
+Erde, auch der Grasblock, Stein, Lehmflechtwerk, Betten aus Metall, Räderwerk, Förderbänder, Lagerleitungen und Stromgeräte brennen nicht.
+	Soil, including grass blocks, stone, wattle and daub, metal beds, gearwork, conveyor belts, storage lines and electric devices do not burn.
+# {0} FireRules.BlazeReach
+Ein Brand wandert höchstens {0} Blöcke weit. Regen löscht ihn unter freiem Himmel, Wasser daneben sofort.
+	A fire travels at most {0} blocks. Rain puts it out under the open sky, water next to it does so at once.
+Löschen: Rechtsklick mit einem Eimer Wasser löscht alle Flammen ringsum, der Eimer ist danach leer. Einzelne Flammen schlägst du mit der linken Taste aus oder deckst sie mit einem Block zu.
+	Putting it out: right-click with a bucket of water puts out all the flames around you, and the bucket is empty afterward. Single flames can be beaten out with the left mouse button or covered with a block.
+Wer in den Flammen steht, verliert Leben. Schlafende weckt ein Brand in der Nähe.
+	Anyone standing in the flames loses health. A fire nearby wakes those who are asleep.
+Sättigung je Portion
+	Satiety per serving
+Nährgruppe
+	Food group
+Kochtopf und Ernährung
+	Cooking pot and nutrition
+So kochst du
+	How to cook
+Kochtopf aus Ton formen und in der Brenngrube brennen.
+	Shape a cooking pot from clay and fire it in the pit kiln.
+Den leeren Topf in das Feld „Garen“ einer Feuerstelle oder eines Herds legen (immer nur einen).
+	Put the empty pot in the “Cook” slot of a campfire or stove (only one at a time).
+# {0} Cooking.MaxServings
+Zutaten in die vier Felder „Im Gefäß“: in jedem belegten Feld gleich viele Stück. Diese Zahl ist die Zahl der Portionen (höchstens {0}).
+	Put ingredients in the four “In the pot” slots: the same number in every slot you use. That number is the number of servings (at most {0}).
+Milch und Wasser kommen im Eimer dazu, je Portion ein Liter. Vom Honig reicht ein Liter für zwei Portionen. Was übrig ist, bleibt im Eimer.
+	Milk and water are added in their bucket, one liter per serving. One liter of honey is enough for two servings. Whatever is left over stays in the bucket.
+# {0} Cooking.PotMinTemperature:0, {1} Cooking.PotMinSeconds:0
+Es muss mindestens {0} °C heiß sein; das Kochen dauert mindestens {1} Sekunden, je mehr, desto länger.
+	It must be at least {0} °C; cooking takes at least {1} seconds, and the more there is, the longer it takes.
+Die Mahlzeit erscheint im Feld „Fertig“, das dafür leer sein muss.
+	The meal appears in the “Done” slot, which must be empty.
+# {0} Cooking.AshPerPotash, {1} ItemRegistry.Get(ItemIds.WoodAsh).Name, {2} ItemRegistry.Get(ItemIds.Potash).Name
+Im Topf laugst du auch Asche aus: {0} {1} und 1 Liter Wasser geben 1 {2}, einen starken Dünger. Der Topf bleibt dabei stehen.
+	You can also leach ash in the pot: {0} {1} and 1 liter of water give 1 {2}, a strong fertilizer. The pot stays in place.
+Kerzen kochst du auch darin: je Kerze 1 Flachsfaser und dazu 3 Bienenwachs oder 2 Fett. Mit Fett wird es das billigere Talglicht, es leuchtet genauso.
+	Candles are made in it too: 1 flax fiber per candle, plus 3 beeswax or 2 fat. Fat makes the cheaper tallow candle, which is just as bright.
+Gericht
+	Dish
+mindestens
+	at least
+dazu je höchstens 1 Feld
+	plus at most 1 slot each of
+2 Felder Fleisch oder Geflügel
+	2 slots of meat or poultry
+Ei, Getreide, Milch; Gemüse beliebig
+	Egg, grain, milk; any amount of vegetables
+2 Felder Ei
+	2 slots of egg
+Fleisch, Milch; Gemüse beliebig
+	Meat, milk; any amount of vegetables
+2 Felder Getreide
+	2 slots of grain
+Obst, Gemüse, Milch
+	Fruit, vegetables, milk
+2 Felder Gemüse
+	2 slots of vegetables
+Ei, Getreide, Milch
+	Egg, grain, milk
+1 Eimer Wasser, 1 Feld Gemüse
+	1 bucket of water, 1 slot of vegetables
+Fleisch, Fisch oder Ei; Gemüse beliebig
+	Meat, fish or egg; any amount of vegetables
+1 Eimer Honig, 2 Felder Obst
+	1 bucket of honey, 2 slots of fruit
+ein drittes Feld Obst
+	a third slot of fruit
+Zwei Felder dürfen dasselbe enthalten. Passt mehreres, gilt die obere Zeile. Suppe streckt wenig Gemüse mit Wasser, macht aber weniger satt als ein Eintopf aus vier Feldern. Meerwasser ist zu salzig. Milch allein wird keine Mahlzeit. Sojabohnen und Erdnüsse zählen beim Kochen als Gemüse, für die Ernährung als Eiweiß. Pilze sind Gemüse; ein giftiger bleibt auch gekocht giftig.
+	Two slots may hold the same thing. If several dishes fit, the one higher up counts. Soup stretches a few vegetables with water, but is less filling than a stew from four slots. Seawater is too salty. Milk on its own does not make a meal. Soybeans and peanuts count as vegetables for cooking and as protein for nutrition. Mushrooms are vegetables; a poisonous one stays poisonous even when cooked.
+Mit einer leeren Schüssel rechts auf den Herd oder die Feuerstelle mit der Mahlzeit klicken: eine Portion in die Schüssel. Am leeren Topf bleibt der Kochtopf zurück.
+	Right-click with an empty bowl on the stove or campfire holding the meal: one serving goes into the bowl. When it is empty, the cooking pot is left behind.
+Zum Essen die volle Schüssel in die Hand und die rechte Taste halten. Du isst nur, bis du satt bist. Der Rest bleibt in der Schüssel, wie viel, steht beim Namen. Ist sie leer, hast du die Schüssel wieder.
+	To eat, take the full bowl in your hand and hold the right mouse button. You only eat until you are full. The rest stays in the bowl; how much is shown next to its name. Once it is empty, you have the bowl back.
+# {0} Cooking.ShelfLifeDays(MealKind.MeatStew):0.#, {1} Cooking.ShelfLifeDays(MealKind.Porridge):0.#, {2} Cooking.ShelfLifeDays(MealKind.ScrambledEggs):0.#, {3} Cooking.ShelfLifeDays(MealKind.Jam):0.#
+Eintöpfe und Suppe halten {0} Tage, Brei {1}, Rührei {2}, Marmelade {3}.
+	Stews and soup keep for {0} days, porridge {1}, scrambled eggs {2}, jam {3}.
+Rohes Fleisch, Geflügel und Fischfilet kann man nicht essen. Allein gebraten machen sie satt, im Topf noch mehr.
+	Raw meat, poultry and fish fillet cannot be eaten. Roasted on their own they fill you up, and in the pot even more so.
+Aufheben im Steintopf
+	Storing meals in a crock
+# {0} Cooking.CrockServings
+Form den Steintopf aus Ton und brenn ihn in der Brenngrube. Er fasst {0} Portionen.
+	Shape the crock from clay and fire it in the pit kiln. It holds {0} servings.
+Mit dem Steintopf in der Hand rechts auf den vollen Kochtopf klicken, im Feuer, im Herd oder abgestellt: Er füllt sich. Ist noch Platz darin, geht auch dasselbe Gericht aus einem zweiten Topf dazu. Tee kommt nicht hinein.
+	Hold the crock and right-click a full cooking pot, in the fire, on the stove or set down: it fills up. If there is room left, the same dish from a second pot can go in too. Tea does not go into it.
+# {0} ItemRegistry.Get(ItemIds.Beeswax).Name, {1} ItemRegistry.Get(ItemIds.Tallow).Name, {2} Cooking.SealedKeeps, {3} Farming.ShelfLifeDays(Cooking.CrockMeal(MealKind.MeatStew, s…, {4} Farming.ShelfLifeDays(Cooking.CrockMeal(MealKind.Jam, seal: …
+Zum Versiegeln stellst du ihn mit Umschalt + Rechtsklick ab und klickst mit einem {0} oder {1} darauf. Was darin ist, hält dann {2}-mal so lange: Eintopf {3} Tage, Marmelade {4}, im kühlen Keller noch länger.
+	To seal it, set it down with Shift + right-click, then click it with {0} or {1}. Whatever is inside then keeps {2} times as long: stew {3} days, jam {4}, and even longer in a cool cellar.
+Mit der leeren Schüssel auf den abgestellten Steintopf klicken: eine Portion. Damit ist das Siegel gebrochen, und der Rest verdirbt wieder so schnell wie sonst.
+	Click the crock with an empty bowl while it is set down: one serving. That breaks the seal, and the rest spoils at the usual rate again.
+Das Schildchen vorn zeigt, was darin ist.
+	The little label on the front shows what is inside.
+Sättigung und Ernährung
+	Satiety and nutrition
+# {0} Vitals.MaxSatiety:0
+Die Sättigung geht bis {0}. Bist du satt, kannst du nichts mehr essen (Alkohol geht noch).
+	Satiety goes up to {0}. When you are full, you cannot eat any more (alcohol still works).
+# {0} Vitals.MaxNutrient:0, {1} Vitals.HealthPerNutrient:0.#
+Jede Nährgruppe füllt sich für sich bis {0} und gibt dann bis zu {1} Leben mehr. Sie leert sich halb so schnell wie die Sättigung.
+	Each food group fills up on its own to {0} and then gives up to {1} more health. It empties half as fast as satiety.
+# {0} Cooking.BalancedGroups, {1} (Cooking.BalancedBonus - 1) * 100:0
+Sind in einer Speise {0} oder mehr Gruppen, zählt sie für die Ernährung {1} % mehr.
+	If a dish contains {0} or more groups, it counts {1}% more toward nutrition.
+Rennen und Kälte lassen dich schneller hungern, im Schlaf zehrst du weniger.
+	Sprinting and cold make you hungry faster; asleep you use up less.
+Mechanik
+	Machines
+Industrie
+	Industry
+Töpfe
+	Pots
+Glut (Spielstunden)
+	Embers (game hours)
+Kochherde
+	Cooking stoves
+Ab der Kupferzeit gibt es je Epoche einen Herd. Jeder kann etwas Neues und behält, was die Vorgänger konnten. Schneller ist keiner: Tempo und Portionen (bis 6 je Topf) sind wie an der Feuerstelle. Gebacken wird nur im Lehmbackofen.
+	From the Copper Age on, there is one stove for each age. Each can do something new and keeps what the earlier ones could do. None is faster: speed and servings (up to 6 per pot) are the same as on the campfire. Baking is only done in the clay oven.
+# {0} Stoves.Kinds[0].Name, {1} Stoves.Kinds[0].FuelLasts:0.#
+{0}: Brennstoff hält {1}-mal so lange wie in der Feuerstelle.
+	{0}: fuel lasts {1} times as long as in the campfire.
+# {0} Stoves.Kinds[1].Name
+{0}: zwei Töpfe zugleich bei gleichem Verbrauch.
+	{0}: two pots at once for the same amount of fuel.
+# {0} Stoves.Kinds[2].Name
+{0}: geschlossen, Regen löscht ihn nicht, die Glut hält das Essen warm, und er wärmt das ganze Haus.
+	{0}: closed, rain does not put it out, its embers keep food warm, and it heats the whole house.
+# {0} Stoves.Kinds[3].Name
+{0}: kocht an einer Welle von allein aus der Kiste daneben.
+	{0}: on a shaft, it cooks by itself from the chest next to it.
+# {0} Stoves.Kinds[4].Name
+{0}: kein eigenes Feuer; Hitze und Antrieb kommen als Dampf aus der Dampfmaschine.
+	{0}: no fire of its own; heat and drive come as steam from the steam engine.
+# {0} Stoves.Kinds[5].Name
+{0}: kein Feuer, kein Brennstoff und kein Rohr; ein Kabel genügt.
+	{0}: no fire, no fuel and no pipe; one cable is enough.
+Aufstellen und heizen
+	Setting up and heating
+Auf festen Boden setzen; die Vorderseite zeigt zu dir. Rechtsklick öffnet. Abbauen gibt Herd und Inhalt.
+	Place it on solid ground; the front faces you. Right-click opens it. Breaking it gives you the stove and its contents.
+Brennstoff in „Brennstoff“, dann mit Feuerbohrer oder Fackel in der Hand 3 Sekunden die rechte Taste halten (nicht bei Dampfherd und Elektroherd).
+	Put fuel in “Fuel”, then hold a fire drill or torch and keep the right mouse button down for 3 seconds (not for the steam stove or electric stove).
+Er nimmt Stück für Stück aus dem Feld. Ohne etwas zum Garen und fast heiß brennt er viermal langsamer.
+	It takes one piece after another from the slot. With nothing to cook and almost at full heat, the fuel lasts four times as long.
+Umschalt + Rechtsklick von außen legt ein Stück Brennstoff oder ein Stück zum Braten hinein.
+	Shift + right-click from outside puts in one piece of fuel or one piece to roast.
+Nach dem Ausgehen bleibt Glut: Neuer Brennstoff fängt von selbst Feuer. Man sieht sie nur im Fenster.
+	When it goes out, embers remain: new fuel catches fire by itself. You can only see them in the window.
+# {0} Stoves.EmberTemperature:0
+Geschlossene Herde halten bei Glut {0} °C; über 75 °C verdirbt darin nichts. Regen löscht nur die beiden offenen Herde.
+	Closed stoves stay at {0} °C on their embers; above 75 °C nothing spoils inside. Rain only puts out the two open stoves.
+Wie an der Feuerstelle. Zwei Töpfe (ab dem Zweilochherd) haben eigene Felder („Topf A“, „Topf B“) und teilen sich das Feuer.
+	Just as on the campfire. Two pots (from the two-pot stove on) have slots of their own (“Pot A”, “Pot B”) and share the fire.
+Mit der leeren Schüssel schöpfst du erst aus Topf A, dann aus Topf B.
+	With an empty bowl you serve from pot A first, then from pot B.
+Teig, rohe Pasteten, Kuchen und Keimkorn nimmt kein Herd an, Tiegel auch nicht.
+	No stove accepts dough, raw pies, cakes or sprouted grain, nor crucibles.
+Haus heizen
+	Heating the house
+# {0} Rooms.MaxSize, {1} Vitals.HeatedHouseMinimum:0
+Ab dem gemauerten Herd (Eisenzeit): Steht der Herd in einem geschlossenen Raum (höchstens {0} Blöcke in jede Richtung, Türen zu) und brennt, glimmt, steht unter Dampf oder heizt mit Strom, ist es überall darin mindestens {1} °C warm.
+	From the brick stove on (Iron Age): if the stove stands in a closed room (at most {0} blocks in each direction, doors shut) and is burning, glowing, under steam or heating with power, it is at least {1} °C everywhere in that room.
+# {0} Mechanics.Demand(Stoves.Kinds[3].First)
+Bratenwender: die Welle an die Rückseite oder eine Seite (nicht vorn), er braucht {0} Kraft. Ohne Kraft bedienst du ihn wie den gemauerten Herd.
+	Spit stove: connect the shaft to the back or a side (not the front); it needs {0} shaft power. Without shaft power you use it like the brick stove.
+# {0} Stoves.SteamTemperature:0
+Dampfherd: Wasserrohre von seiner Rückseite zum Speisewasserstutzen einer Dampfmaschine führen (oder ihn direkt daran stellen). Brennt sie und hat Wasser, ist er {0} °C heiß und braucht weder Feuer noch Welle.
+	Steam stove: run water pipes from its back to the feedwater inlet of a steam engine (or place it right against the inlet). When the engine is burning and has water, the stove is {0} °C hot and needs neither fire nor shaft.
+# {0} Electrics.StoveWattsPerPot:0
+Elektroherd: ein Kabel an eine Seite. Er braucht {0} W je Topf, der kocht.
+	Electric stove: a cable to one side. It needs {0} W for each pot that is cooking.
+Von allein aus der Kiste
+	Cooking by itself from a chest
+Truhe, Vorratsgefäß, Trichter oder Legenest direkt an einer der sechs Seiten.
+	A chest, storage jar, hopper or nest box directly against one of its six sides.
+# {0} Stoves.PantryReach
+Der Elektroherd braucht keine Kiste an der Seite: Er kocht mit Strom aus allen Truhen, Vorratsgefäßen, Kühlschränken und Gefriertruhen bis {0} Blöcke weit.
+	The electric stove needs no chest at its side: with power, it cooks from all chests, storage jars, fridges and freezers up to {0} blocks away.
+Koche einmal selbst. Danach merkt er sich je Topf Zutaten und Mengen, beim Feld „Garen“ das Bratgut.
+	Cook once yourself. After that it remembers the ingredients and amounts for each pot, and what was roasting in the “Cook” slot.
+Er stellt die fertige Mahlzeit in die Kiste und holt leeren Kochtopf und Zutaten wieder heraus. Leg also leere Töpfe mit hinein.
+	It puts the finished meal in the chest and takes the empty cooking pot and ingredients back out. So leave empty pots in there as well.
+Der Bratenwender holt sich auch Brennstoff (heiß genug für das Gargut). Ist er ganz aus, zünde ihn einmal an.
+	The spit stove also fetches fuel (hot enough for the food). If it has gone out completely, light it once.
+Fehlt etwas, wartet er; das Fenster sagt, worauf. Nimmst du Topf oder Bratgut selbst aus „Garen“, vergisst er es.
+	If something is missing, it waits; the window says what for. If you take the pot or the food out of “Cook” yourself, it forgets about it.
+Backofen, Brot und Pasteten
+	Clay oven, bread and pies
+Der Lehmbackofen
+	The clay oven
+# {0} Workpieces.Making(BlockIds.ClayOven).Single().Cost
+Er wird am Boden aus Feuerton geformt wie ein Topf ({0} Klumpen), danach stellst du ihn auf. Brennen musst du ihn nicht vorher.
+	It is shaped on the ground from fire clay, just like a pot ({0} lumps), and then you set it up. You do not have to fire it first.
+# {0} Baking.GrainPerSpot
+Rechtsklick legt hinein, was du in der Hand hast: ein Scheit, einen Teig, eine rohe Pastete, einen Kuchen oder bis zu {0} Keimkörner, mit Strg fünfmal so viel. Die leere Hand nimmt je Klick einen Backplatz heraus, zuerst Fertiges, zuletzt das Holz.
+	Right-click puts in what you are holding: a piece of firewood, a dough, a raw pie, a cake or up to {0} sprouted grains, with Ctrl five times as much. Your empty hand empties one baking spot per click, finished food first and the wood last.
+# {0} Baking.MaxWood
+Nur Feuerholz als Brennstoff, 2 bis {0} Scheite. Ein Scheit reicht nicht.
+	Firewood is the only fuel, 2 to {0} pieces. One piece is not enough.
+# {0} FireRules.IgniteSecondsFire:0
+Anzünden: Feuerbohrer oder Fackel, rechte Taste {0} Sekunden.
+	Lighting: fire drill or torch, hold the right mouse button for {0} seconds.
+# {0} Baking.MaxTemperature:0, {1} Baking.BakeTemperature:0
+Er heizt bis {0} °C. Gebacken wird erst, wenn das Feuer aus ist, in der Nachhitze ab {1} °C.
+	It heats up to {0} °C. Baking only starts once the fire is out, in the residual heat from {1} °C up.
+# {0} Baking.HoldHoursPerWood:0.#, {1} Baking.MaxWood * Baking.HoldHoursPerWood:0.#
+Jedes Scheit gibt {0} Spielstunden Nachhitze, höchstens {1}.
+	Each piece of wood gives {0} game hours of residual heat, at most {1}.
+# {0} Baking.Slots, {1} Baking.BakeSeconds:0
+{0} Backplätze, ein Teig braucht {1} Sekunden.
+	{0} baking spots; one dough takes {1} seconds.
+Schau den Ofen an: Dann stehen Hitze, Restzeit, Backstand und Holz da.
+	Look at the oven to see its heat, the time left, how far the baking is and how much wood is in it.
+Körner, Sonnenblumenkerne oder geschälten Maniok in der Mühle zu Mehl mahlen: an der Handmühle oben auf dem Läuferstein die rechte Taste halten.
+	Grind grain, sunflower kernels or peeled cassava into flour in a mill: at the hand mill, hold the right mouse button on top of the upper stone.
+Mehl und einen Eimer Wasser ins Raster: Je Mehl und Liter Wasser gibt es 1 Teig, der Rest bleibt im Eimer. Meerwasser ist zu salzig.
+	Flour and a bucket of water in the crafting grid: each flour and liter of water gives 1 dough, and the rest stays in the bucket. Seawater is too salty.
+# {0} Baking.LoafSatiety:0, {1} Baking.SlicesPerLoaf, {2} Baking.SliceSatiety:0
+Teig im Ofen wird ein Brotlaib ({0} Sättigung). Leg ihn auf den Boden oder einen Tisch und schneid ihn mit dem Messer: {1} Scheiben zu je {2}.
+	Dough in the oven becomes a loaf of bread ({0} satiety). Put it on the ground or a table and cut it with the knife: {1} slices of {2} each.
+Ohne Ofen: Teig im Feld „Garen“ der Feuerstelle wird Fladenbrot.
+	Without an oven: dough in the “Cook” slot of the campfire becomes flatbread.
+Brotbrett: Sandwich
+	Breadboard: sandwich
+Rechtsklick mit einem Ding legt es auf das Brett, mit leerer Hand nimmst du alles herunter.
+	Right-click with an item puts it on the board; with an empty hand you take everything off.
+# {0} Sandwiches.MaxToppings
+Erst eine Brotscheibe, dann bis zu {0} Beläge (oder Rührei aus der Schüssel), eine zweite Scheibe: Sandwich. Ohne sie: belegtes Brot.
+	First a slice of bread, then up to {0} toppings (or scrambled eggs from the bowl), then a second slice: a sandwich. Without the second slice: an open sandwich.
+Zu Eintopf oder Suppe in der Schüssel legst du eine Scheibe ohne Belag dazu (+90 Getreide).
+	With stew or soup in a bowl, add a slice without topping (+90 grain).
+# {0} toppings
+Beläge: {0}.
+	Toppings: {0}.
+# {0} Pies.BaseDough, {1} Pies.Layers, {2} Pies.PerLayer
+{0} Teig auf das leere Brett, dann {1} Schichten aus je {2} gleichen Füllungen, als Deckel wahlweise noch 1 Teig.
+	{0} dough on the empty board, then {1} layers of {2} matching fillings each, and 1 more dough as a lid if you like.
+Mit leerer Hand nehmen und im Ofen backen.
+	Pick it up with an empty hand and bake it in the oven.
+# {0} fillings
+Füllungen: {0}.
+	Fillings: {0}.
+# {0} Pies.CakeFlour
+Auf das leere Brett: {0} Mehl, dann ein Ei, zweimal Obst (Beeren oder Ananasscheiben) und zuletzt 1 Liter Milch aus dem Eimer.
+	On the empty board: {0} flour, then an egg, fruit twice (berries or pineapple slices) and finally 1 liter of milk from the bucket.
+Mit leerer Hand nehmen und backen.
+	Pick it up with an empty hand and bake it.
+Anschneiden
+	Cutting
+# {0} Pies.Pieces
+Gebackene Pasteten und Kuchen aufs Brett legen und mit dem Messer rechts klicken: {0} Stücke (das Messer nutzt sich ab). Mit leerer Hand nimmst du den Rest.
+	Put baked pies and cakes on the board and right-click them with the knife: {0} slices (the knife wears down). With an empty hand you take the rest.
+hält (Tage)
+	keeps (days)
+Temperatur (°C)
+	Temperature (°C)
+Verderben läuft mit
+	Spoils at
+Vorräte und Verderben
+	Food storage and spoilage
+# {0} NameOf(ItemIds.Rot)
+Essen verdirbt mit der Zeit. Beim Namen steht, wie lange es noch frisch ist. Ist die Frist um, wird daraus „{0}“; man braucht es für Dünger. Eine verdorbene Mahlzeit lässt Schüssel oder Topf zurück, ein Saft den Becher. Die Zahlen sind Spieltage. Auch manche Heilmittel verderben, andere nicht (Artikel Heilmittel und Verarzten).
+	Food spoils over time. How long it will stay fresh is shown next to its name. When that time is up, it turns into “{0}”, which you need for fertilizer. A spoiled meal leaves the bowl or pot behind, a juice leaves the cup. The numbers are game days. Some remedies spoil too, others do not (see Remedies and treating wounds).
+Kühl lagern
+	Keeping food cool
+Im Gepäck verdirbt alles mit voller Geschwindigkeit. In Truhen und Gefäßen hängt es von der Temperatur dort ab; das Fenster der Truhe zeigt sie an:
+	In your inventory everything spoils at full speed. In chests and jars it depends on the temperature there; the chest's window shows it:
+# {0} Stainless.Degrees(Heat.Ambient)
+Die Stufen vom Keller bis zur Gefriertruhe, wenn es ringsum {0} hat:
+	The steps from cellar to freezer when the surroundings are at {0}:
+# {0} RoomHeat.SunWarmth(15, default):0
+Sonne wärmt Vorräte: Unter freiem Himmel ist es in der Truhe {0} °C wärmer als die Luft. Ein Dach und Schatten helfen.
+	Sun warms your food: under the open sky, the inside of a chest is {0} °C warmer than the air. A roof and shade help.
+# {0} Farming.VesselFactor(ItemIds.Carrot) * 100:0, {1} Farming.VesselFactor(ItemIds.Wheat) * 100:0
+Aus Ton formen und brennen. Gemüse verdirbt darin mit {0} %, Getreide mit {1} % der Geschwindigkeit.
+	Shape it from clay and fire it. Inside, vegetables spoil at {0}% of the usual speed, grain at {1}%.
+Setzen wie einen Block, Rechtsklick öffnet es.
+	Place it like a block; right-click opens it.
+Ein Standkorb aus Schilf ist schneller gemacht, hält Essen aber nicht länger frisch als eine Truhe.
+	A standing basket made of reed is quicker to make, but does not keep food fresh any longer than a chest.
+# {0} Wrapping.Pieces
+Wachstuch und Essen allein ins Handwerksfeld legen: Bis zu {0} gleiche Stücke werden eingewickelt, Brote, Pasteten und Kuchen einzeln.
+	Put waxed cloth and food on their own in the crafting grid: up to {0} matching pieces are wrapped together, loaves, pies and cakes one at a time.
+# {0} Wrapping.Rate * 100:0
+Darin verdirbt alles nur mit {0} % der Geschwindigkeit, im Gepäck genauso wie in der Truhe im Keller.
+	Wrapped food spoils at only {0}% of the usual speed, in your inventory just as in a chest in the cellar.
+Rechte Maustaste halten isst direkt daraus. Allein ins Handwerksfeld gelegt, wird es ausgepackt.
+	Hold the right mouse button to eat straight from the cloth. On its own in the crafting grid, it is unwrapped.
+# {0} Wrapping.Uses
+Ein Tuch hält {0}-mal, danach bleibt das Leinen. Verdirbt der Inhalt, bleibt es heil.
+	A cloth lasts {0} times, after which the linen is left. If the contents spoil, the cloth stays intact.
+Was in Schüssel, Topf oder Becher steckt, lässt sich nicht einwickeln.
+	Anything in a bowl, pot or cup cannot be wrapped.
+Keller
+	Cellar
+# {0} Rooms.CellarSize, {1} Rooms.CellarLongSide, {2} Rooms.CellarMaxCells
+Ein kleiner, ganz geschlossener Raum: innen höchstens {0} Blöcke in jede Richtung (oder eine Seite bis {1} bei höchstens {2} freien Blöcken). Eine geschlossene Tür zählt als Wand.
+	A small, fully closed room: inside at most {0} blocks in each direction (or one side up to {1} with at most {2} free blocks). A closed door counts as a wall.
+Wände, Boden und Decke aus Stein, Erde, Ton oder Ziegeln kühlen; Holzwände und Fenster zum Himmel verschlechtern es.
+	Walls, floor and ceiling made of stone, soil, clay or brick keep it cool; wooden walls and windows to the sky make it worse.
+# {0} Farming.CellarTemperature:0, {1} Farming.PerishRate(Farming.CellarTemperature) * 100:0
+Er zieht die Temperatur zu {0} °C hin, wird aber nie wärmer als draußen. Dann verdirbt Essen mit {1} %.
+	It pulls the temperature toward {0} °C but never gets warmer than outside. Food then spoils at {1}%.
+Tief liegen muss er nicht. Es zählen nur Größe, Wände und Dunkelheit.
+	It does not have to be deep underground. Only size, walls and darkness count.
+Ein Feuer im Keller wärmt auch die Vorräte.
+	A fire in the cellar also warms the food.
+Nur im Keller reift Käse.
+	Cheese only ripens in a cellar.
+Eistruhe und Eisschrank
+	Ice chest and ice cabinet
+Beide haben ein Fach für Eis oder Schnee. Solange welches darin liegt, bleibt es innen kühl, ganz ohne Strom. Die Eistruhe baust du schon aus Brettern und Trockengras. Mehr dazu im Artikel über Eis und Schnee.
+	Both have a compartment for ice or snow. As long as there is some in it, the inside stays cool without any power. You can build the ice chest early on, from planks and dry grass. For more, see the article on ice and snow.
+# {0} Farming.FridgeTemperature:0, {1} Farming.FridgeRate * 100:0
+Mit Strom hält er {0} °C, und Essen verdirbt darin nur mit {1} % der Geschwindigkeit. Käse reift darin nicht. Mehr dazu im Artikel über elektrische Geräte.
+	With power it stays at {0} °C, and food inside spoils at only {1}% of the usual speed. Cheese does not ripen in it. For more, see the article on electric devices.
+# {0} Stainless.Degrees(Stainless.FreezerTemperature)
+Die Gefriertruhe hält {0}. Darin verdirbt Essen praktisch nicht mehr, ein ganzer Winter lässt sich einlagern. Mehr dazu im Artikel über Edelstahl.
+	The freezer stays at {0}. Food practically stops spoiling in it, and you can store enough for a whole winter. For more, see the article on stainless steel.
+Warm hält auch
+	Heat works too
+In einer heißen Feuerstelle oder einem heißen Herd (über 75 °C) verdirbt nichts, solange jemand in der Nähe ist. Eier im Legenest verderben nicht.
+	In a hot campfire or a hot stove (above 75 °C) nothing spoils as long as someone is nearby. Eggs in a nest box do not spoil.
+Getränk
+	Drink
+entsteht aus
+	made from
+Alkohol
+	Alcohol
+# {0} source.Name, {1} source.Hours / 24:0
+{0} im Fass, {1} Tage
+	{0} in a barrel, {1} {1?day|days}
+Bier in der Destille
+	beer in the still
+# {0} d.FruitCount, {1} NameOf(d.Fruit), {2} d.FruitLiters
+{0} × {1} in der Obstpresse geben {2} Liter
+	{0} × {1} in the fruit press gives {2} liters
+# {0} d.FruitCount, {1} NameOf(d.Fruit)
+{0} × {1} in der Obstpresse je Liter
+	{0} × {1} in the fruit press per liter
+leicht
+	mild
+Getränke
+	Drinks
+# {0} Drinks.PressFruit
+Rechtsklick mit Trauben, Beeren, Ananasscheiben, Honigwaben oder Leinsamen füllt den Korb (bis {0}).
+	Right-click with grapes, berries, pineapple slices, honeycombs or linseed fills the basket (up to {0}).
+Mit einem leeren Eimer (oder einem mit demselben Saft) rechts darauf klicken: Er kommt darunter.
+	Right-click it with an empty bucket (or one holding the same juice): the bucket goes underneath.
+# {0} Drinks.PressSeconds:0, {1} Drinks.FruitPerPress, {2} Drinks.LitersPerPress, {3} Drinks.CombsPerLiter, {4} StuffItems.GrainPerLiter
+Mit leerer Hand die rechte Taste {0} Sekunden halten: pressen. {1} Früchte geben {2} Liter, {3} Waben 1 Liter Honig und je Wabe 1 Bienenwachs, {4} Leinsamen 1 Liter Leinöl für die Öllampe.
+	Hold the right mouse button with an empty hand for {0} seconds to press. {1} fruit give {2} {2?liter|liters}, {3} combs give 1 liter of honey and 1 beeswax per comb, and {4} linseed give 1 liter of linseed oil for the oil lamp.
+Mit Becher rechts klicken schöpft Saft; Umschalt + Rechtsklick mit leerer Hand nimmt Eimer oder Früchte zurück.
+	Right-click with a cup to scoop juice; Shift + right-click with an empty hand takes the bucket or the fruit back.
+Eimer, Becher und Fass
+	Bucket, cup and barrel
+# {0} Recipes.CostOf(ItemIds.Bucket), {1} Barrels.BucketLiters
+Eimer: {0}. Er fasst {1} Liter. Mit dem leeren Eimer rechts auf Wasser füllt ihn.
+	Bucket: {0}. It holds {1} liters. Right-click water with the empty bucket to fill it.
+Umschalt + Rechtsklick stellt den Eimer mit allem, was darin ist, auf den Boden. Mit leerer Hand hebst du ihn auf.
+	Shift + right-click sets the bucket on the ground with everything in it. Pick it up with an empty hand.
+Wasser kippst du mit Rechtsklick auf den Boden aus. Andere Flüssigkeiten bleiben im Eimer.
+	Right-click the ground to pour out water. Other liquids stay in the bucket.
+# {0} Barrels.Liters
+Ein Fass fasst {0} Liter einer Flüssigkeit. Eimer rechts darauf: hineingießen, leerer Eimer: herausschöpfen.
+	A barrel holds {0} liters of one liquid. Right-click it with a full bucket to pour in, with an empty bucket to scoop out.
+Mit Strg schöpft und gießt der Eimer nur einen Liter: am Wasser, am Fass, an Tank, Siedepfanne und Destille und beim Auskippen.
+	With Ctrl the bucket scoops and pours only one liter: from water, at the barrel, the tank, the boiling pan and the still, and when you empty it.
+Fass und Eimer nehmen auch Eis und kühlen damit den Raum (Artikel Eis und Schnee).
+	Barrels and buckets also take ice, which cools the room (see Ice and snow).
+Tonbecher rechts auf ein Fass nimmt 1 Liter. Trinken: rechte Taste halten; der Becher bleibt dir.
+	Right-click a barrel with a clay cup to take 1 liter. To drink, hold the right mouse button; you keep the cup.
+Das Fenster hat ein Feld „Zutat“ und eines für das Ergebnis. Löschkalk, Mörtel und Lake mischen sich sofort, alles andere braucht Zeit: Das Fenster sagt, was entsteht und wie lange es noch dauert. Gezählt wird nach dem Kalender, auch wenn du weg bist oder schläfst.
+	The window has an “Ingredient” slot and one for the result. Slaked lime, mortar and brine mix at once, everything else takes time: the window shows what is being made and how much longer it takes. Time runs by the calendar, even while you are away or asleep.
+Verbraucht wird erst am Ende. Wer nachlegt, wartet anteilig länger; fehlt etwas, hält der Ansatz an, bis es wieder reicht.
+	Ingredients are only used up at the end. If you add more, the wait grows in proportion; if something is missing, the batch pauses until there is enough again.
+# {0} Drinks.WineHours / 24:0
+Saft wird nach {0} Tagen Wein.
+	Juice becomes wine after {0} days.
+# {0} Barrels.After(Barrels.SproutHours), {1} Baking.GrainPerSpot
+Keimkorn: 1 Liter Wasser je 4 Körner (Dinkel, Roggen, Reis oder Amaranth), {0} sind sie gekeimt. Im heißen Backofen wird daraus Malz (bis {1} je Platz).
+	Sprouted grain: 1 liter of water per 4 grain (spelt, rye, rice or amaranth); it has sprouted {0}. In the hot clay oven it becomes malt (up to {1} per spot).
+# {0} Barrels.After(Barrels.MashHours), {1} Drinks.AleHours / 24:0, {2} Drinks.AleLiters
+Würze: 1 Malz je Liter Wasser, alles auf einmal, fertig {0}. Nach weiteren {1} Tagen werden aus {2} Litern Würze 1 Liter Bier.
+	Wort: 1 malt per liter of water, all at once, ready {0}. After another {1} days, {2} liters of wort become 1 liter of beer.
+# {0} Drinks.MeadHours / 24:0
+Honig aus der Presse wird nach {0} Tagen 1 : 1 zu Met.
+	Honey from the press turns 1 : 1 into mead after {0} days.
+# {0} Dairy.CurdHours:0, {1} Dairy.LitersPerQuark
+Milch, die {0} Stunden steht, gibt Quark (je {1} Liter eins).
+	Milk left standing for {0} hours gives curd (one per {1} liters).
+# {0} HealingTinctures.HerbsPerLiter, {1} Barrels.After(HealingTinctures.SteepHours), {2} HealingTinctures.YieldPerLiter, {3} Barrels.CapacityOf(ItemIds.VodkaLiquid), {4} HealingTinctures.CombsPerLiter, {5} HealingTinctures.LavenderPerLiter, {6} Barrels.After(HealingTinctures.SteepHours)
+Heilmittel: Wodka mit {0} Schafgarbe oder Lavendel je Liter wird {1} zu Kräutertinktur, aus 1 Liter werden {2} (darum fasst das Fass nur {3} Liter Wodka). Mit {4} Honigwaben je Liter, dann {5} Lavendel je Liter wird daraus {6} Heiltrank; ein Becher schöpft einen Liter (Artikel Heilmittel und Verarzten).
+	Remedies: vodka with {0} yarrow or lavender per liter turns into herbal tincture {1}, and 1 liter becomes {2} (which is why the barrel only holds {3} liters of vodka). With {4} honeycombs per liter and then {5} lavender per liter, it turns into healing potion {6}; one cup scoops one liter (see Remedies and treating wounds).
+# {0} Barrels.After(StuffItems.CompostHours)
+Verdorbenes in einem trockenen Fass wird {0} zu Kompost.
+	Spoiled food in a dry barrel turns into compost {0}.
+Gießt du nach, beginnt die Gärzeit teilweise von vorn.
+	If you pour in more, part of the fermenting time starts over.
+Auf eine Feuerstelle setzen. Rechtsklick mit Eimer: Bier in den Kessel, Wasser in das Kühlfass.
+	Place it on a campfire. Right-click with a bucket: beer goes into the kettle, water into the cooling barrel.
+# {0} Distilling.SecondsPerLiter:0, {1} Distilling.BeerPerSpirit
+Solange das Feuer darunter brennt, destilliert sie: {0} Sekunden je Liter. {1} Liter Bier geben 1 Liter Wodka; ohne Kühlwasser nur halb so viel.
+	As long as the fire burns underneath, it distills: {0} seconds per liter. {1} liters of beer give 1 liter of vodka, or only half as much without cooling water.
+Mit Becher oder leerem Eimer holst du den Wodka heraus. Rechtsklick mit leerer Hand zeigt den Stand.
+	Take the vodka out with a cup or an empty bucket. Right-click with an empty hand shows how far along it is.
+# {0} Vitals.SoberSeconds / 60:0
+Alkohol steigt zu Kopf, die Sicht schwankt. Er verfliegt in bis zu {0} Minuten. Wodka ist stärker und nährt nicht, Met gibt nur Sättigung.
+	Alcohol goes to your head and your vision sways. It wears off within {0} minutes at most. Vodka is stronger and has no nutrition, mead only gives satiety.
+Bienen und Honig
+	Bees and honey
+Wilde Stöcke
+	Wild hives
+# {0} Bees.CombsPerHive
+In warmen, feuchten Wäldern hängen Bienenstöcke an Stämmen. Abbauen gibt {0} Wabe; sie fallen auch, wenn der Stamm gefällt wird.
+	In warm, humid forests, beehives hang on tree trunks. Breaking one gives {0} {0?comb|combs}; hives also drop when the trunk is felled.
+# {0} Bees.RangeH, {1} Bees.RangeV
+Korb bis {0} Blöcke waagerecht und {1} senkrecht neben ein Volk setzen (wilder Stock oder belegter Korb).
+	Place a skep near a colony (a wild hive or an occupied skep), at most {0} blocks away to the side and {1} blocks above or below.
+# {0} Bees.MinFlowers, {1} Bees.FlowersPerColony
+Er braucht mindestens {0} Blumen in der Nähe, für jedes weitere Volk {1} mehr. Dann zieht nach 1 bis 10 Tagen ein Schwarm ein, bei vielen Blumen schneller.
+	It needs at least {0} flowers nearby, and {1} more for each additional colony. A swarm then moves in after 1 to 10 days, sooner if there are many flowers.
+# {0} Bees.FillHours / 24:0, {1} Bees.SleepTemperature:0, {2} Bees.ResetTemperature:0
+Ein belegter Korb ist nach {0} Tagen voll. Bei {1} °C und darunter ruhen die Bienen, bei {2} °C verlieren sie Fortschritt.
+	An occupied skep is full after {0} days. At {1} °C and below the bees rest, at {2} °C they lose progress.
+Rechtsklick auf den Korb zeigt, wie es steht.
+	Right-click the skep to see how it is doing.
+Baust du einen belegten, noch nicht vollen Korb ab, nimmst du das Volk mit.
+	If you break an occupied skep that is not full yet, you take the colony with you.
+Ernten
+	Harvesting
+# {0} Bees.CombsPerSkep, {1} Bees.ReedBackMin, {2} Bees.ReedBackMax
+Vollen Korb abbauen: {0} Waben und {1} bis {2} Schilfhalme. Der Korb ist danach weg.
+	Break a full skep: {0} combs and {1} to {2} reed stalks. The skep is gone afterward.
+# {0} Bees.StingChance * 100:0, {1} Bees.StingDamage:0
+Mit {0} % stechen die Bienen ({1} Schaden).
+	There is a chance of {0}% that the bees sting ({1} damage).
+Aus Klotzbeute und Magazinbeute erntest du, ohne den Stock zu zerstören.
+	Log hives and box hives can be harvested without destroying the hive.
+Honig und Wachs
+	Honey and wax
+# {0} Drinks.CombsPerLiter, {1} CombPress.Seconds:0
+{0} Waben geben 1 Liter Honig und je Wabe 1 Bienenwachs: mit der Hand über einem Eimer am Boden ausgepresst ({1} Sekunden halten) oder in der Obstpresse.
+	{0} combs give 1 liter of honey and 1 beeswax per comb: pressed out by hand over a bucket on the ground (hold for {1} seconds) or in the fruit press.
+Honig gärt im Fass zu Met. Wachs füllt die Öllampe, wird im Kochtopf zu Kerzen und im Raster zu Wachsplatten für die Rähmchen.
+	Honey ferments into mead in a barrel. Wax fills the oil lamp, and becomes candles in the cooking pot and wax sheets for the frames in the crafting grid.

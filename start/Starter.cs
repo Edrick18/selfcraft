@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -21,7 +22,8 @@ internal static class Starter
         string home = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
         string engine = Path.Combine(home, "laufzeit", "Selfcraft-Spiel.exe"), game = Path.Combine(home, "spiel");
         foreach (string needed in new[] { engine, Path.Combine(game, "project.godot") })
-            if (!File.Exists(needed)) return Fail("Es fehlt:\n" + needed + "\n\nSelfcraft.exe braucht die Ordner „laufzeit“ und „spiel“ neben sich.");
+            if (!File.Exists(needed)) return Fail("Es fehlt:\n" + needed + "\n\nSelfcraft.exe braucht die Ordner „laufzeit“ und „spiel“ neben sich.",
+                "Missing:\n" + needed + "\n\nSelfcraft.exe needs the folders “laufzeit” and “spiel” next to it.");
         try
         {
             var line = new StringBuilder("--path " + Quoted(game));
@@ -33,18 +35,19 @@ internal static class Starter
             using (var process = Process.Start(start))
             {
                 // Bricht das Spiel gleich beim Start ab, soll man das sehen; sonst ist hier nichts mehr zu tun
-                if (process == null) return Fail("Das Spiel ließ sich nicht starten.");
+                if (process == null) return Fail("Das Spiel ließ sich nicht starten.", "The game could not be started.");
                 if (args.Length > 0) { process.WaitForExit(); return process.ExitCode; }
-                if (process.WaitForExit(4000) && process.ExitCode != 0) return Fail("Das Spiel hat sich beim Start beendet (Fehler " + process.ExitCode + ").");
+                if (process.WaitForExit(4000) && process.ExitCode != 0) return Fail("Das Spiel hat sich beim Start beendet (Fehler " + process.ExitCode + ").", "The game quit while starting (error " + process.ExitCode + ").");
                 return 0;
             }
         }
-        catch (Exception e) { return Fail("Das Spiel ließ sich nicht starten:\n" + e.Message); }
+        catch (Exception e) { return Fail("Das Spiel ließ sich nicht starten:\n" + e.Message, "The game could not be started:\n" + e.Message); }
     }
 
-    private static int Fail(string text)
+    /// <summary>Meldung in der Sprache von Windows: deutsch, sonst englisch.</summary>
+    private static int Fail(string german, string english)
     {
-        MessageBox.Show(text, "Selfcraft", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        MessageBox.Show(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? german : english, "Selfcraft", MessageBoxButtons.OK, MessageBoxIcon.Error);
         return 1;
     }
 

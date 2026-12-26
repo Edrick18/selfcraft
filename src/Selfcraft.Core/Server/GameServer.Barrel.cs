@@ -21,7 +21,7 @@ public sealed partial class GameServer
         if (id == BlockIds.Barrel && ContainerAt(pos) is { Kind: ContainerKind.Barrel } c)
         {
             int before = c.Slots[Barrels.LiquidSlot].Count;
-            if (Barrels.UseBucket(c.Slots, held) is not { } bucket)
+            if (Barrels.UseBucket(c.Slots, held, LitersPerClick(s)) is not { } bucket)
             {
                 var tank = c.Slots[Barrels.LiquidSlot];
                 ushort carried = Barrels.LiquidIn(held.Id);
@@ -53,11 +53,14 @@ public sealed partial class GameServer
         bool water = BlockRegistry.IsStillWater(id) || BlockRegistry.IsStillWater(_world.GetBlock(pos.Offset(0, 1, 0)))
                      || Panning.InWater(_world.GetBlock(feet), _world.GetBlock(feet.Offset(0, -1, 0)));
         if (!water) return false;
-        SwapOneHeld(s, IsSeaAt(pos, feet) ? Larder.SeaBucket(Barrels.BucketLiters) : Barrels.Bucket(ItemIds.WaterLiquid, Barrels.BucketLiters));
+        SwapOneHeld(s, IsSeaAt(pos, feet) ? Larder.SeaBucket(LitersPerClick(s)) : Barrels.Bucket(ItemIds.WaterLiquid, LitersPerClick(s)));
         EmitSound(Sound.BucketFill, pos.Center);
         SendInventory(s);
         return true;
     }
+
+    /// <summary>So viele Liter schöpft oder gießt der Eimer mit einem Klick: alles, was geht, mit Strg einen einzigen.</summary>
+    private static int LitersPerClick(PlayerSession s) => s.UseMany ? 1 : Barrels.BucketLiters;
 
     /// <summary>Ein Takt am Fass: mischen, sobald jemand etwas hineingelegt hat.</summary>
     private bool TickBarrel(BlockContainer c)
@@ -118,7 +121,7 @@ public sealed partial class GameServer
         string brew = Barrels.BrewText(c.Slots, c.Progress);
         if (tank.IsEmpty) return brew.Length > 0 ? $"Fass: {brew}" : "Fass: leer.";
         if (tank.Count > Barrels.CapacityOf(tank.Id)) return $"Fass: {tank.Count} l {Barrels.LiquidName(tank.Id)}. Zu viel zum Ansetzen: höchstens {Barrels.CapacityOf(tank.Id)} l, der Rest muss heraus."; // etwa aus einem alten Stand
-        string curd = tank.Id != ItemIds.MilkLiquid ? "" : c.Progress < 1 ? $" Quark in {(1 - c.Progress) * Dairy.CurdHours:0} Spielstunden." : " Quark wartet: 2 l und Platz nötig.";
+        string curd = tank.Id != ItemIds.MilkLiquid ? "" : c.Progress < 1 ? " " + Dairy.CurdText(c.Progress) : " Quark wartet: 2 l und Platz nötig.";
         string wine = Drinks.ByLiquid(tank.Id) is not { Ferments: not 0 } juice ? ""
             : tank.Count < juice.Per ? $" {Barrels.LiquidName(juice.Ferments)} erst ab {juice.Per} l."
             : $" {Barrels.LiquidName(juice.Ferments)} in {(1 - c.Progress) * juice.Hours / 24:0.0} Spieltagen"

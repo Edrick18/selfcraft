@@ -180,6 +180,21 @@ public static class Motion
     /// <summary>So viele Sekunden nach dem Ausholen trifft der Schlag.</summary>
     public static double HitSeconds(SwingStyle style) => Duration(style) * Beats(style).Hit;
 
+    /// <summary>So lange geht der Arm nach dem Treffer höchstens zurück; dauert der Schlag länger, ruht er, bis der nächste folgt.</summary>
+    private const double Recover = 0.5;
+
+    /// <summary>
+    /// Stand der Bewegung (0 bis 1), <paramref name="seconds"/> Sekunden nach dem Klick auf ein Tier: Der Treffer im Bild fällt auf den Treffer im
+    /// Kampf (<see cref="Blow.Hit"/>), wie lang auch immer das Werkzeug beim Arbeiten ausholt.
+    /// </summary>
+    public static double At(SwingStyle style, double seconds, Blow blow)
+    {
+        double hit = Beats(style).Hit;
+        return seconds < blow.Hit
+            ? System.Math.Max(0, seconds) / blow.Hit * hit
+            : System.Math.Min(1, hit + (seconds - blow.Hit) / System.Math.Min(Recover, blow.Seconds - blow.Hit) * (1 - hit));
+    }
+
     /// <summary>In diesem Teil der Bewegung sind Bohrhammer und Kettensäge angesetzt (davor und danach geht es in die Ruhelage).</summary>
     public const double PressFrom = 0.25, PressTo = 0.75;
 

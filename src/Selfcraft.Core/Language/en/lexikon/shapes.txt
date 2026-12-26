@@ -1,0 +1,51 @@
+Treppen und Halbblöcke
+	Stairs and slabs
+Treppen und Halbblöcke gehst du hinauf, ohne zu springen. Du machst sie aus Bretterblöcken, fester Erde, Stampflehm, Bruchstein, Lehmziegeln, Ziegeln, Quadern und poliertem Stein.
+	You walk up stairs and slabs without jumping. You make them from plank blocks, solid earth, cob, rubble stone, mudbrick, brick, ashlar and polished stone.
+Baustoffe und Werkzeug
+	Building materials and tools
+# {0} ShapeItems.BlocksPerStairs, {1} ShapeItems.StairsMade, {2} ShapeItems.SlabsPerBlock
+Aus {0} Blöcken werden {1} Treppen, aus 1 Block werden {2} Halbblöcke (vorläufig).
+	{0} blocks make {1} stairs, and 1 block makes {2} slabs (provisional).
+Zwei gleiche Halbblöcke werden im Herstellraster wieder ein Block. Es geht nichts verloren.
+	In the crafting grid, two identical slabs turn back into one block. Nothing is lost.
+Nimm überall denselben Baustoff. Gemischt geht es nicht, auch nicht mit zwei Holzarten.
+	Use the same material throughout. Mixing does not work, not even with two kinds of wood.
+Baustoff
+	Material
+alle Bretterblöcke
+	All plank blocks
+Quadermauern und polierter Stein
+	Ashlar walls and polished stone
+Treppen setzen
+	Placing stairs
+Eine Treppe steigt in die Richtung an, in die du schaust.
+	Stairs rise in the direction you are looking.
+Setzt du zwei Treppen quer aneinander, bilden sie von selbst eine Ecke, außen herum oder innen herum.
+	If you place two stairs at a right angle to each other, they form a corner by themselves, either an outer or an inner one.
+Klickst du an eine Decke oder an die obere Hälfte einer Wand, hängt die Treppe kopfüber. So baust du Gesimse und Dachränder.
+	If you click a ceiling or the upper half of a wall, the stairs hang upside down. That is how you build cornices and eaves.
+Auch kopfüber bilden sie Ecken.
+	They form corners upside down too.
+Halbblöcke setzen
+	Placing slabs
+Auf dem Boden liegt der Halbblock unten im Block, an der Decke oben.
+	On the ground, the slab lies at the bottom of the block, on the ceiling at the top.
+An einer Wand zählt, ob du ihre untere oder ihre obere Hälfte triffst.
+	On a wall, it depends on whether you hit the lower or the upper half.
+Mit Umschalt steht er aufrecht: an der Wand, die du anklickst, oder frei auf dem Boden und unter der Decke. Dort steht er an der Blockkante, die deinem Klick am nächsten ist.
+	With Shift it stands upright: against the wall you click, or free on the ground and under the ceiling. There it stands at the block edge closest to your click.
+Klickst du mit Umschalt an die schmale Seite oder die Oberkante eines aufrechten Halbblocks, geht es in derselben Flucht weiter: eine dünne Mauer.
+	If you Shift-click the narrow side or the top edge of an upright slab, the next one continues in the same line: a thin wall.
+Ein zweiter Halbblock vom selben Baustoff füllt den Block. Klick dafür auf die Fläche in der Mitte des Blocks.
+	A second slab of the same material fills the block. To do this, click the surface in the middle of the block.
+Was sie aushalten
+	How they hold up
+Sie verhalten sich wie ihr Baustoff: Holz brennt, Stein nicht. Abbauen geht mit demselben Werkzeug.
+	They behave like their material: wood burns, stone does not. You break them with the same tool.
+Fackeln, Lampen, Kabel und Leitern halten nur an einer ganzen Seite, Türen und Pflanzen nur auf einer ganzen Oberseite. Also auf dem oberen Halbblock, nicht auf dem unteren.
+	Torches, lamps, cables and ladders only hold on a full side, doors and plants only on a full top surface. That means on the upper slab, not on the lower one.
+Eine Decke aus Treppen oder Halbblöcken hält Regen und Tageslicht ab. Auch ein Keller bleibt damit dicht.
+	A ceiling made of stairs or slabs keeps out rain and daylight. It seals a cellar as well.
+Tiere und Monster kommen die Treppe ebenso hinauf. Eine Tür hält sie auf.
+	Animals and monsters come up the stairs just like you. A door stops them.

@@ -14,8 +14,9 @@ public static class MonsterItems
     /// <summary>Alle Gegenstände der Gruppe; die Reihenfolge ist die ihrer Symbole.</summary>
     public static readonly ushort[] Ids = [ItemIds.Thorn];
 
-    /// <summary>Der Dorn vom Bogen: etwas stärker als ein Steinpfeil, dringt besser ein, bricht aber leicht (vorläufig, von Claude).</summary>
-    public const float ThornDamage = 3.5f, ThornPierce = 0.25f;
+    /// <summary>Der Dorn vom Bogen: Zuschlag zum Schaden des Bogens und Schadensstufe. Etwas stärker als ein Feuersteinpfeil, bricht aber leicht (von Claude).</summary>
+    public const float ThornDamage = -0.25f;
+    public const int ThornLevel = 1;
 
     public static IEnumerable<ItemDef> Defs()
     {

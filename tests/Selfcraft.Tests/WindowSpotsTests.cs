@@ -13,7 +13,7 @@ public static class WindowSpotsTests
     /// <summary>Behälter mit so vielen Feldern: Titelbrett, Zeile über den Feldern (bricht unter sechs Spalten um) und das Raster.</summary>
     private static SideWindow Box(int slots, bool info = true)
     {
-        int most = slots <= 4 ? slots : slots <= 16 ? 4 : slots <= 24 ? 6 : 8;
+        int most = WindowSpots.SideColumns(slots);
         return new([.. Enumerable.Range(0, Math.Max(1, most - 3)).Select(less => most - less)
             .Select(c => (Math.Max(285f, 36 + 56 * c), 88 + 56f * ((slots + c - 1) / c) + (info ? c < 6 ? 52 : 28 : 0)))]);
     }

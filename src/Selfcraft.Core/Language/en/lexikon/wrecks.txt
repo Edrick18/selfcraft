@@ -1,0 +1,7 @@
+Trümmer
+	Wrecks
+In den Ruinen siehst du, was dort einmal gearbeitet hat: Dampfmaschinen, Mühlen, Öfen und Fässer. Rost und Fäulnis haben nichts davon heil gelassen, es läuft nicht mehr und lässt sich weder herrichten noch mitnehmen.
+	In the ruins you can see what once worked there: steam engines, mills, furnaces and barrels. Rust and rot have left none of it whole; it no longer runs, and you can neither repair it nor take it with you.
+# {0} Range(Wrecks.Firewood), {1} Range(Wrecks.Sticks), {2} Range(Wrecks.Stones)
+Morsches Holz gibt mit dem Beil noch {0} Feuerholz, von Hand nur {1} Stöcke, Steinernes zerfällt in {2} lose Steine, und Verrostetes zerbröselt ganz. Wer so etwas haben will, baut es sich selbst, wenn seine Zeit gekommen ist.
+	With the axe, rotten wood still gives {0} firewood, by hand only {1} sticks; stone things fall apart into {2} loose stones, and rusted things crumble away completely. If you want something like that, you build it yourself when its time has come.

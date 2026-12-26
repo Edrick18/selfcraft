@@ -25,7 +25,7 @@ public partial class SettingRow : PanelContainer
     private bool _hovered;
 
     /// <param name="steps">Text jeder Stufe.</param>
-    /// <param name="normal">Nummer der Vorgabe.</param>
+    /// <param name="normal">Nummer der Vorgabe; −1: keine Stufe ist gewöhnlicher als die andere.</param>
     public SettingRow(string name, string[] steps, int normal, bool isSwitch = false, bool isScale = false)
     {
         _steps = steps;
@@ -42,7 +42,7 @@ public partial class SettingRow : PanelContainer
         _name.Text = name;
         row.AddChild(_name);
         _reset.Pressed += () => Choose(_default);
-        _reset.TooltipText = "Vorgabe: " + steps[normal];
+        if (normal >= 0) _reset.TooltipText = "Vorgabe: " + steps[normal];
         row.AddChild(_reset);
 
         var side = new HBoxContainer { CustomMinimumSize = new Vector2(ControlWidth, 0), Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
@@ -114,7 +114,7 @@ public partial class SettingRow : PanelContainer
     {
         At = at;
         Last = last ?? _steps.Length - 1;
-        bool changed = at != _default;
+        bool changed = at != _default && _default >= 0;
         _mark.SelfModulate = changed ? Colors.White : Colors.Transparent;
         _name.AddThemeFontOverride("font", changed ? UiFont.Heading : UiFont.Text);
         _reset.Offered = changed;

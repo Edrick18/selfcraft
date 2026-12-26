@@ -185,23 +185,24 @@ public static class SurvivalTests
             a.SendChat("/tier wolf");
             Assert.Eventually(() => a.Entities.Values.Any(e => e.Kind == EntityKind.Wolf), Pump, "ein Wolf erscheint");
             int wolf = a.Entities.Values.First(e => e.Kind == EntityKind.Wolf).Id;
+            server.SetFedForTest(wolf, 0.1); // satt ließe er sie in Ruhe
             Assert.Eventually(() => events.Any(e => e is ClientEvent.Hurt { Cause: (byte)DamageCause.Creature }), Pump, "der Wolf beißt", 20000);
             Assert.Eventually(() => events.Any(e => e is ClientEvent.Knockback), Pump, "der Biss stößt zurück"); // eigene Nachricht gleich nach dem Schaden
             int strike = events.FindIndex(e => e is ClientEvent.EntityStrike x && x.Id == wolf), bite = events.FindIndex(e => e is ClientEvent.Hurt { Cause: (byte)DamageCause.Creature });
             Assert.True(strike >= 0 && strike < bite, $"der Wolf holt sichtbar aus, bevor er beißt (Meldung {strike}, Biss {bite})");
 
-            // Mit den Fäusten erlegen (vierzehn Treffer: das Fell hält ein Zehntel ab), zwischendurch heilen.
+            // Mit den Fäusten erlegen (29 Treffer: Die Faust macht 0,5 Schaden, das Fell hält ein Zehntel ab), zwischendurch heilen: Zwei Bisse töten.
             var sw = System.Diagnostics.Stopwatch.StartNew();
             int hits = 0;
-            while (a.Entities.ContainsKey(wolf) && sw.Elapsed < TimeSpan.FromSeconds(30))
+            while (a.Entities.ContainsKey(wolf) && sw.Elapsed < TimeSpan.FromSeconds(40))
             {
                 a.Attack(wolf);
                 hits++;
-                if (hits % 4 == 0) a.SendChat("/heilen");
-                for (int i = 0; i < 23; i++) { Pump(); Thread.Sleep(20); }
+                if (hits % 2 == 0) a.SendChat("/heilen");
+                for (var pause = System.Diagnostics.Stopwatch.StartNew(); pause.ElapsedMilliseconds < 560; Thread.Sleep(10)) Pump(); // länger als die Unverwundbarkeit
             }
             Assert.True(!a.Entities.ContainsKey(wolf), $"Wolf erlegt ({hits} Schläge)");
-            Assert.True(events.Count(e => e is ClientEvent.EntityHurt h && h.Id == wolf) >= 13, "jeder Treffer wird angezeigt");
+            Assert.True(events.Count(e => e is ClientEvent.EntityHurt h && h.Id == wolf) >= 28, "jeder Treffer wird angezeigt");
             // Der Wolf bleibt als Kadaver liegen; Fleisch und Fell gibt es erst beim Ausnehmen mit dem Messer.
             Assert.Eventually(() => a.Entities.Values.Any(e => e.Kind == EntityKind.Carcass && e.ItemId == (ushort)EntityKind.Wolf), Pump, "Kadaver liegt da");
             int carcass = a.Entities.Values.First(e => e.Kind == EntityKind.Carcass).Id;
@@ -272,7 +273,7 @@ public static class SurvivalTests
             Assert.Eventually(() => a.Entities.Values.Any(e => e.Kind == EntityKind.Mudwalker || e.Kind == EntityKind.Crawler),
                 Pump, "nachts kommen Monster", 30000);
             int creatures = a.Entities.Values.Count(e => Creatures.IsCreature(e.Kind));
-            Assert.True(creatures <= GameServer.AnimalsPerPlayer + GameServer.MonstersPerPlayer + 4, $"nicht zu viele ({creatures})");
+            Assert.True(creatures <= GameServer.AnimalsPerPlayer + Hunger.MorePrey(Hunger.MostHunters, GameServer.AnimalsPerPlayer) + Hunger.MostHunters + GameServer.MonstersPerPlayer + 4, $"nicht zu viele ({creatures})");
         }
         finally
         {

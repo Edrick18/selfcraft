@@ -1,0 +1,89 @@
+Quader, polierter Stein und Kalkputz
+	Ashlar, polished stone and lime plaster
+Gestein behält beim Abbauen seine Art: Aus Granit werden Quader aus Granit. Du brauchst dafür eine Spitzhacke und einen Meißel, also Metall.
+	Rock keeps its type when you mine it: granite becomes granite ashlar. For this you need a pickaxe and a chisel, so you need metal.
+Quadermauer
+	Ashlar wall
+# {0} MasonryItems.PerRocks
+Vier Blöcke eines Gesteins und ein Mörtel geben {0} Quadermauern.
+	Four blocks of one rock and one mortar make {0} ashlar walls.
+# {0} MasonryItems.ChunksPerAshlar
+Graue Quader gibt es auch aus Steinbrocken: {0} und ein Mörtel geben einen Block.
+	Gray ashlar can also be made from stone chunks: {0} and one mortar make one block.
+Die Steine liegen in jeder Mauer anders. Fugen laufen über die Blöcke hinweg.
+	The stones lie differently in every wall. The joints run on from block to block.
+Polierter Stein
+	Polished stone
+# {0} MasonryItems.PerRocks
+Vier Blöcke eines Gesteins und Sand geben {0} glatte Platten. Sie zeigen die Zeichnung des Gesteins: Adern, Körner, Bänder.
+	Four blocks of one rock and sand make {0} smooth blocks. They show the markings of the rock: veins, grains, bands.
+Kalkputz
+	Lime plaster
+Weißer Kalkputz entsteht aus Branntkalk und Sand, oder aus Mörtel und Sand.
+	White lime plaster is made from quicklime and sand, or from mortar and sand.
+Farbig wird er im Herstellraster: vier weiße und eine Farbe. Oder du streichst die fertige Wand (siehe Fachwerk und Streichen).
+	You color it in the crafting grid: four white ones and one paint. Or you paint the finished wall (see Timber frames and painting).
+Quader, Platten und Putz lassen sich mit dem Meißel weiter bearbeiten. Sie halten einen Raum dicht wie jede volle Wand. Die Mengen sind vorläufig.
+	Ashlar, polished stone and plaster can be shaped further with the chisel. They seal a room like any solid wall. The quantities are provisional.
+Fachwerk und Streichen
+	Timber frames and painting
+Fachwerk ist eine Wand aus Balken, dazwischen Lehm oder Kalkputz. Mit Lehm baust du es schon in der Steinzeit: Du brauchst nur Stämme, Stöcke, Lehmputz und ein Beil.
+	A timber frame is a wall of beams filled with clay or lime plaster. With clay you can build it as early as the Stone Age: all you need is logs, sticks, clay plaster and an axe.
+Jeder Block hat ein Muster: Rahmen, Strebe nach links, Strebe nach rechts, Andreaskreuz oder Riegel.
+	Every block has a pattern: frame, brace to the left, brace to the right, St. Andrew's cross or rail.
+Rechtsklick mit leerer Hand oder mit dem Hammer schaltet zum nächsten Muster.
+	Right-click with an empty hand or with the hammer to switch to the next pattern.
+Ein neuer Block nimmt das Muster des Fachwerks an, gegen das du ihn setzt.
+	A new block takes on the pattern of the timber frame you place it against.
+Steht Fachwerk neben Fachwerk, teilen sich beide einen Balken.
+	Where two timber frames stand side by side, they share a beam.
+Streichen
+	Painting
+Farbe in die Hand nehmen und rechts auf Kalkputz oder Fachwerk klicken: Der Putz hat dann diese Farbe. Weiße Farbe macht ihn wieder weiß.
+	Take paint in your hand and right-click lime plaster or a timber frame: the plaster then takes on that color. White paint turns it white again.
+Auch Lehm im Fachwerk lässt sich streichen.
+	The clay in a timber frame can be painted, too.
+# {0} Masonry.BlocksPerPaint
+Ein Schälchen reicht für {0} Blöcke (vorläufig). Leer ist es mit dem letzten Strich.
+	One bowl is enough for {0} blocks (provisional). The last stroke empties it.
+Fachwerk hält einen Raum dicht und lässt kein Licht durch. Es ist Holz und kann Feuer fangen, Quader und Kalkputz nicht.
+	A timber frame seals a room and lets no light through. It is wood and can catch fire, ashlar and lime plaster cannot.
+Farben und gefärbtes Leinen
+	Paints and dyed linen
+Farbe rührst du aus Pflanzen, Ton, Kohle, Asche oder Kalk an. Sie steht in kleinen Schälchen aus Ton und wird nie schlecht. Die ersten Farben gibt es schon in der Steinzeit.
+	You mix paint from plants, clay, coal, ash or lime. It is kept in small clay bowls and never goes bad. You can make the first paints in the Stone Age.
+Farbe anrühren
+	Mixing paint
+# {0} DyeItems.PerPigment
+Im Herstellraster zwei gleiche Farbstoffe und einen Klumpen Ton für die Schälchen: Das gibt {0} Schälchen.
+	In the crafting grid, two of the same pigment and a clay lump for the bowls: that makes {0} bowls.
+Farbstoff
+	Pigment
+Mohn, Kornblume, Margerite und Hahnenfuß pflückst du auf der Wiese, mit der Hand oder dem Messer. Auf Erde und Gras kannst du sie wieder einpflanzen, etwa vor dem Haus.
+	Pick poppies, cornflowers, daisies and buttercups in the meadow, by hand or with the knife. You can plant them again on soil and grass, in front of your house for example.
+Lavendel und Schafgarbe geben dabei ihr Heilkraut. Auch das färbt.
+	Lavender and yarrow give you their medicinal herb when you pick them. That works as a pigment, too.
+Farben mischen
+	Combining paints
+Zwei Farben zusammen im Raster geben zwei Schälchen einer dritten.
+	Two paints together in the grid make two bowls of a third.
+gemischt aus
+	mixed from
+Leinen färben
+	Dyeing linen
+# {0} DyeItems.LitersPerLinen, {1} DyeItems.Hours:0
+Zuerst beizen: Leinen in ein Fass mit schwacher Gerbbrühe legen, {0} Liter je Stück. Nach {1} Spielstunden ist es gebeizt, und die Farbe hält darauf. Wie du die Brühe ansetzt, steht unter „Leder gerben“.
+	First treat the linen: put it into a barrel of weak tanning liquor, {0} liters per piece. After {1} game hours it is treated and will hold the color. How to make the liquor is explained under “Tanning leather”.
+# {0} DyeItems.Hours:0
+Inzwischen das Färbebad: in ein zweites Fass Wasser gießen und Farbe ins Feld „Zutat“ legen, eine je Liter. Sie muss für alles Wasser reichen. Es zieht {0} Spielstunden.
+	Meanwhile, prepare the dye bath: pour water into a second barrel and put paint in the “Ingredient” slot, one per liter. There must be enough for all the water. It steeps for {0} game hours.
+# {0} DyeItems.LitersPerDye, {1} DyeItems.Hours:0
+Inzwischen das Färbebad: in ein zweites Fass Wasser gießen und Farbe ins Feld „Zutat“ legen, eine für je {0} Liter. Sie muss für alles Wasser reichen. Es zieht {1} Spielstunden.
+	Meanwhile, prepare the dye bath: pour water into a second barrel and put paint in the “Ingredient” slot, one per {0} liters. There must be enough for all the water. It steeps for {1} game hours.
+# {0} DyeItems.LitersPerLinen, {1} DyeItems.Hours:0
+Das gebeizte Leinen ins Färbebad legen, wieder {0} Liter je Stück. Nach {1} Spielstunden ist es bunt.
+	Put the treated linen into the dye bath, again {0} liters per piece. After {1} game hours it has its color.
+Braun geht ohne Farbe und ohne Beize: Leinen in starke Gerbbrühe legen, gleich viel und gleich lang.
+	Brown works without paint and without treating the linen first: put it into strong tanning liquor, the same amount for the same time.
+Was vom Färbebad übrig bleibt, schöpfst du mit dem leeren Holzeimer heraus. Zwei Färbebäder lassen sich nicht mischen: Misch die Farben vorher.
+	Scoop out what is left of the dye bath with the empty wooden bucket. Two dye baths cannot be mixed: mix the paints beforehand.

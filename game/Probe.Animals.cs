@@ -156,7 +156,7 @@ public partial class Probe
             await Family(EntityKind.Sheep, "wildschaf", 3.0, 1.5, 0.6, herd);
             await Family(EntityKind.Goat, "ziege", 2.8, 1.3, 0.6, herd);
             await Family(EntityKind.Wolf, "wolf", 2.9, 1.4, 0.55, herd);
-            await Family(EntityKind.Bear, "baer", 4.2, 2.6, 0.8, 0, 0);
+            await Family(EntityKind.Bear, "baer", 4.2, 2.4, 0.8, herd); // die anderen Bären: Probe.Beasts.cs
             await Family(EntityKind.Hare, "hase", 1.5, 0.6, 0.22, 0, 0, 0);
             await Family(EntityKind.Chicken, "huhn", 1.9, 0.62, 0.28, Chickens.Hen, Chickens.Rooster, Chickens.Chick, Chickens.HenPoult, Chickens.RoosterPoult);
 
@@ -173,7 +173,7 @@ public partial class Probe
                          (EntityKind.Bear, "baer", 2.4, 1.05),
                      })
             {
-                Put(kind, kind == EntityKind.Bear ? (byte)0 : Livestock.Male, away, 0, Camera + 0.5);
+                Put(kind, Livestock.Male, away, 0, Camera + 0.5);
                 await Look(height, away);
                 Shot($"tier_kopf_{name}");
                 Clear();
@@ -276,13 +276,14 @@ public partial class Probe
             await Until(() => s.Client.Entities.Values.Any(New), 5, $"ein echtes Wesen: {kind}");
             // nachts kann in der Ferne zugleich ein anderes erscheinen
             int foe = s.Client.Entities.Values.Where(New).MinBy(e => (e.Position - s.Player.WorldPosition).Length)!.Id;
+            if (kind == EntityKind.Wolf) server.SetFedForTest(foe, 0.1); // der Befehl würfelt den Hunger, und ein satter Wolf greift nicht an
             await Until(() =>
             {
                 if (s.Client.Entities.TryGetValue(foe, out var w)) Face(w.Position, middle);
                 return s.Entities.StrikeCount > strikes;
             }, 15, $"{kind} holt aus");
             await Seconds(0.12);
-            Shot(shot); // der Hieb trifft nach 0,25 s
+            Shot(shot); // der Hieb trifft nach 0,4 bis 0,5 s
             await Until(() => s.Client.Stats!.Health < health - 0.3, 6, $"{kind} trifft");
             var last = s.Client.Entities.TryGetValue(foe, out var near) ? near.Position : Vec3d.Zero;
             await Until(() =>

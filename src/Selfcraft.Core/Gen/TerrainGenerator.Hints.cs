@@ -35,6 +35,67 @@ public sealed partial class TerrainGenerator
                 && Hashing.Unit(Seed + d.Salt, d.X, 29, d.Z) < Options.Loose(d.Hint)) MarkNest(chunk, ground, deposits, d, ref rocks, ref below);
     }
 
+    /// <summary>Über diesem Faktor der Welteinstellung reicht der Platz über dem Erz nicht mehr: „oft“ (2) und „sehr oft“ (gut 4) streuen auch daneben.</summary>
+    private const double ScatterFrom = 1;
+
+    /// <summary>So weit neben dem Erz liegen die Stücke dann auch, und mit welchem Anteil je Faktor darüber (höchstens <see cref="ScatterMost"/>).</summary>
+    private const int ScatterReach = 2;
+
+    private const double ScatterPerStep = 0.2, ScatterMost = 0.6;
+
+    /// <summary>
+    /// Der Zuschlag aus <see cref="Richness"/>: Über den Lagern kommen Brocken dazu. Dieser Schritt läuft zuallerletzt und legt nur in Luft und an die
+    /// Stelle von hohem Gras; alles andere in der Welt bleibt, wie es war. Bei „oft“ und „sehr oft“ streuen die Stücke auch bis <see cref="ScatterReach"/> Blöcke
+    /// neben das Lager (nur innerhalb des Chunks, sonst hinge das Ergebnis an der Reihenfolge).
+    /// </summary>
+    private void EnrichHints(Chunk chunk, in GroundPatch ground, IReadOnlyList<Deposit> deposits, ref RockColumns? rocks)
+    {
+        var o = chunk.Pos.Origin;
+        if (ground.Highest + 1 < o.Y || ground.Lowest + 1 >= o.Y + S) return;
+        CavesBelow? below = null;
+        IReadOnlyList<StructurePlan>? plans = null;
+        foreach (var d in deposits)
+        {
+            double rich = d.Hint == BlockIds.Air ? 1 : Richness(d.Hint);
+            if (rich <= 1 || d.Y + d.RadiusV < ground.Lowest - HintDepth) continue;
+            double scatter = System.Math.Min(ScatterMost, (Options.Loose(d.Hint) - ScatterFrom) * ScatterPerStep);
+            int reach = scatter > 0 ? ScatterReach : 0;
+            for (int z = System.Math.Max(o.Z, d.Z - d.HalfZ - reach); z <= System.Math.Min(o.Z + S - 1, d.Z + d.HalfZ + reach); z++)
+            for (int x = System.Math.Max(o.X, d.X - d.HalfX - reach); x <= System.Math.Min(o.X + S - 1, d.X + d.HalfX + reach); x++)
+            {
+                int lx = x - o.X, lz = z - o.Z, ly = ground.Height(lx, lz) + 1 - o.Y;
+                if ((uint)ly >= S) continue;
+                ushort here = chunk.Get(lx, ly, lz);
+                if (here is not (BlockIds.Air or BlockIds.TallGrass)) continue;
+                bool over = HintsAt(d, x, z, ground.Height(lx, lz), rich);
+                if (!over && (scatter <= 0 || Hashing.Unit(Seed + d.Salt, x, 31, z) >= scatter)) continue;
+                if (!MayLie(chunk, ground, x, ly, z, here)) continue;
+                plans ??= _structures.PlansIn(o.X, o.Z, o.X + S - 1, o.Z + S - 1);
+                if (Built(plans, x, z)) continue;
+                if (over ? OreUnder(chunk, ground, deposits, d.Hint, x, z, ref rocks, ref below) : OreBeside(chunk, ground, deposits, d, x, z, ref rocks, ref below))
+                    chunk.Set(lx, ly, lz, d.Hint);
+            }
+        }
+    }
+
+    /// <summary>Steht höchstens <see cref="ScatterReach"/> Säulen daneben (im selben Chunk) Erz dieses Lagers dicht unter dem Boden?</summary>
+    private bool OreBeside(Chunk chunk, in GroundPatch ground, IReadOnlyList<Deposit> deposits, in Deposit d, int x, int z, ref RockColumns? rocks, ref CavesBelow? below)
+    {
+        var o = chunk.Pos.Origin;
+        for (int nz = System.Math.Max(o.Z, z - ScatterReach); nz <= System.Math.Min(o.Z + S - 1, z + ScatterReach); nz++)
+        for (int nx = System.Math.Max(o.X, x - ScatterReach); nx <= System.Math.Min(o.X + S - 1, x + ScatterReach); nx++)
+            if (d.Overlaps(nx, nz, nx, nz) && OreUnder(chunk, ground, deposits, d.Hint, nx, nz, ref rocks, ref below)) return true;
+        return false;
+    }
+
+    /// <summary>Steht oder liegt über dieser Säule ein Bauwerk?</summary>
+    private static bool Built(IReadOnlyList<StructurePlan> plans, int x, int z)
+    {
+        foreach (var plan in plans)
+            if (plan.Overlaps(x, z, x, z)) return true;
+        return false;
+    }
+
     /// <summary>Sorgt dafür, dass auf diesem Nest ein Brocken liegt, so nah an seiner Mitte wie möglich und nicht unter einem Bauwerk.</summary>
     private void MarkNest(Chunk chunk, in GroundPatch ground, IReadOnlyList<Deposit> deposits, in Deposit d, ref RockColumns? rocks, ref CavesBelow? below)
     {
@@ -58,13 +119,6 @@ public sealed partial class TerrainGenerator
             if (!OreUnder(chunk, ground, deposits, d.Hint, x, z, ref rocks, ref below)) continue;
             chunk.Set(x - o.X, ground.Height(x - o.X, z - o.Z) + 1 - o.Y, z - o.Z, d.Hint);
             return;
-        }
-
-        static bool Built(IReadOnlyList<StructurePlan> plans, int x, int z)
-        {
-            foreach (var plan in plans)
-                if (plan.Overlaps(x, z, x, z)) return true;
-            return false;
         }
     }
 

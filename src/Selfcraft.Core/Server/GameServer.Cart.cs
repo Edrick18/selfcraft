@@ -7,7 +7,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Server;
 
 /// <summary>
-/// Karren (Bronzezeit): mit Rechtsklick auf den Boden abstellen, Rechtsklick öffnet die Ladefläche (18 Felder),
+/// Karren (Bronzezeit): mit Rechtsklick auf den Boden abstellen, Rechtsklick öffnet die Ladefläche (so groß wie eine Truhe),
 /// Umschalt+Rechtsklick spannt ihn an (er folgt dann dem Spieler, oder dem Tier, das er gerade führt) oder löst ihn. Ein leerer Karren
 /// lässt sich mit Linksklick wieder aufheben.
 /// </summary>

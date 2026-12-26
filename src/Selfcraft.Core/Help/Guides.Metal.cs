@@ -236,6 +236,7 @@ public static partial class Lexicon
                 LexiconPart.Heading("Esse"),
                 LexiconPart.List(
                     "Rechtsklick öffnet die Esse. Brennstoff ist nur Holzkohle.",
+                    $"Ohne Fenster geht es mit Umschalt und Rechtsklick: Holzkohle nachlegen (mit Strg {HandFed.Many}), einen Barren, eine Luppe oder ein Werkstück in die Glut legen, mit leerer Hand das Stück herausnehmen.",
                     "Anzünden: Feuerbohrer oder brennende Fackel in die Hand und die rechte Maustaste auf der Esse gedrückt halten.",
                     "Der Feuerbohrer zündet nur in einem von vier Versuchen und nutzt sich dabei ab. Die Fackel klappt immer.",
                     "Barren, Luppen und angefangene Stücke ins Feld „Erhitzen“ legen.",
@@ -298,9 +299,6 @@ public static partial class Lexicon
         yield return HardeningGuide(); // Guides.Hardening.cs
 
         // ---------------- Rennofen, Zementationsofen, Koksofen ----------------
-        int oreSlots = ContainerRules.InputSlots(ContainerKind.Bloomery).Length;
-        int blooms = System.Math.Min(oreSlots * ItemRegistry.MaxStack(ItemIds.IronOreChunk) / Smithing.OrePerBloom, Smithing.MaxBlooms);
-
         yield return new LexiconPage("guide:oefen", Metals, "Rennofen, Zementationsofen und Koksofen",
             [
                 LexiconPart.Text("Drei gemauerte Öfen: Der Rennofen macht aus Eisenerz Luppen, der Zementationsofen aus Eisen Blasenstahl, der Koksofen aus Kohle Koks. Alle zündet man mit Feuerbohrer oder brennender Fackel an (rechte Maustaste halten)."),
@@ -315,11 +313,11 @@ public static partial class Lexicon
                 LexiconPart.Heading("Rennofen: Eisen"),
                 LexiconPart.List(
                     "Den Rennofen hinstellen und genau einen Rennofen-Kamin direkt oben auf ihn setzen. Ohne Kamin zieht er nicht.",
-                    "Rechtsklick öffnet den Ofen: Holzkohle ins Brennstofffeld (Steinkohle und Koks nimmt er nicht), Eisenerzbrocken in die Erzfelder, die Sorten auch gemischt.",
+                    $"Rechtsklick legt hinein, was du in der Hand hast: Eisenerzbrocken, die Sorten auch gemischt, und Holzkohle (Steinkohle und Koks nimmt er nicht). Mit Strg sind es {HandFed.Many} auf einmal.",
                     "Mit Feuerbohrer oder Fackel anzünden.",
-                    $"Je Luppe {Smithing.OrePerBloom} Eisenerzbrocken und 1 Holzkohle, höchstens {blooms} Luppen je Brand. Jedes der {oreSlots} Erzfelder fasst {ItemRegistry.MaxStack(ItemIds.IronOreChunk)} Brocken.",
-                    $"Ein Brand dauert {Smithing.BloomHours:0} Spielstunden. Erz und Kohle werden beim Anzünden genommen, nachlegen geht nicht.",
-                    "Die Luppen kommen heiß heraus: mit Zange nehmen, in der Esse erhitzen und am Bronze- oder Eisenamboss (oder im Hammerwerk) zum Eisenbarren schmieden."),
+                    $"Je Luppe {Smithing.OrePerBloom} Eisenerzbrocken und 1 Holzkohle, höchstens {Smithing.MaxBlooms} Luppen je Brand. Mehr als {HearthView.FullOre} Brocken und {HearthView.FullCoal} Holzkohle nimmt er nicht.",
+                    $"Ein Brand dauert {Smithing.BloomHours:0} Spielstunden. Erz und Kohle werden beim Anzünden genommen, nachlegen geht nicht. Wie lange es noch dauert, steht da, wenn du ihn anschaust.",
+                    "Die leere Hand nimmt zuerst die Luppen, dann übriges Erz und Kohle. Die Luppen sind heiß: mit Zange nehmen, in der Esse erhitzen und am Bronze- oder Eisenamboss (oder im Hammerwerk) zum Eisenbarren schmieden."),
                 LexiconPart.Recipes(BlockIds.Bloomery, BlockIds.BloomeryChimney),
 
                 LexiconPart.Heading("Zementationsofen: Stahl"),

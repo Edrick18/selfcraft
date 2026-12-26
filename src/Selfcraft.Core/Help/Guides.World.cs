@@ -19,7 +19,7 @@ public static partial class Lexicon
                 "Tafelberge|flache Kuppen mit Wänden in Stufen, meist Sandstein|weite Sicht, sicherer Bauplatz oben",
                 "Schluchten|tiefe Einschnitte im hohen Land, oft mit Wasser am Grund|Erz und Gestein liegen in den Wänden offen",
                 "Ebenen|weites, fast flaches Land|bestes Land für Haus, Felder und Bänder",
-                "Karst|heller Kalkstein mit Kegeln und Mulden|viel Kalk, viele Tropfsteine darunter",
+                "Karstland|heller Kalkstein mit Kegeln und Mulden|viel Kalk, viele Tropfsteine darunter",
                 "Hochgebirge|steile Grate, oben Firn|Fels aller Art; der Aufstieg braucht Zeit und Vorräte",
                 "Hügelland|runde Kuppen dicht an dicht|gute Stellen für Höhleneingänge am Hang"),
             P.List(
@@ -32,10 +32,10 @@ public static partial class Lexicon
                 "Heide|lila Heidekraut, Ginster, heller Sand|Stöcke vom Ginster, Schafe; der Boden ist karg",
                 "Savanne|hohes gelbes Gras, rissige Erde, einzelne Akazien|viel Trockengras, wenig Holz",
                 "Wüste|Sanddünen, dazwischen Kies und Fels|Sand, Steine, Kakteen; kaum Holz und kein Gras",
-                "Tundra|Moos, Flechten, Zwergsträucher, Ringe aus Steinen|manchmal Beeren; Bäume nur in kleinen Gehölzen",
+                "Tundra|Moos, Flechten, Zwergsträucher, Ringe aus Steinen|manchmal Moosbeeren; Bäume nur in kleinen Gehölzen",
                 "Eis und Firn|gefrorene Gewässer, Schnee auch im Sommer|nichts Essbares; warm anziehen"),
             P.List(
-                "In der Wüste geben Säulenkakteen und dürre Sträucher Stöcke, Feigenkakteen Beeren und Kugelkakteen Trockengras.",
+                "In der Wüste geben Säulenkakteen und dürre Sträucher Stöcke, Feigenkakteen Kaktusfeigen und Kugelkakteen Trockengras.",
                 "Kakteen stechen, wenn du sie berührst. Hackst du einen Säulenkaktus unten ab, fällt die ganze Säule.",
                 "Grüne Streifen in Wüste und Savanne zeigen einen Fluss. Dort wachsen Gras und Bäume, und der Boden ist besser.",
                 "In der Savanne und im gemäßigten Land triffst du viele Tiere, in der Heide vor allem Schafe und Hasen, in der Tundra nur noch einzelne Herden.",
@@ -67,7 +67,7 @@ public static partial class Lexicon
 
         yield return new LexiconPage("guide:hoehlen", World, "Höhlen",
         [
-            P.Text("Unter dem Land liegt ein Netz aus Gängen. Man muss es nicht mehr auf gut Glück ergraben: An vielen Stellen führt ein Eingang hinein."),
+            P.Text("Unter dem Land liegt ein Netz aus Gängen. Man muss es nicht auf gut Glück ergraben: An vielen Stellen führt ein Eingang hinein."),
             P.Heading("Eingänge"),
             P.List(
                 "Am Hang erkennst du einen Eingang als dunkles Tor in nacktem Fels mitten im Grün.",

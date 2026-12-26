@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
+using Selfcraft.Core.Items;
 
 namespace Selfcraft.Tests;
 
@@ -32,6 +33,14 @@ public static class Assert
         }
         throw new Exception($"{message} (nach {timeoutMs} ms nicht erfüllt)");
     }
+
+    /// <summary>
+    /// Liegt der Stapel <paramref name="want"/>, den ein Test eben gesetzt hat, im Feld? Frisches Essen, auch Talg, stempelt der Server alle 40 Takte mit seiner
+    /// Frist (GameServer.TickSpoilage). Fällt das zwischen Setzen und Abholen, sieht der Spieler nur noch den gestempelten Stapel; der zählt hier genauso.
+    /// Alles andere muss gleich sein, auch Portionen und Liter.
+    /// </summary>
+    public static bool Placed(ItemStack have, ItemStack want) => have == want
+        || Farming.IsPerishable(want.Id) && !Farming.IsStamped(want) && (have.Id, have.Count, have.Extra, have.Data & Farming.CountBits(have.Id)) == (want.Id, want.Count, want.Extra, want.Data);
 }
 
 public static class Program

@@ -1,0 +1,21 @@
+Name im Befehl
+	Name in the command
+Was sie tut
+	What it does
+Regeln der Welt
+	World rules
+Jede Welt hat ihre Regeln: wie schnell du hungrig wirst, was nach dem Tod geschieht, ob es Monster gibt. Du wählst sie beim Erschaffen der Welt.
+	Every world has its own rules: how fast you get hungry, what happens when you die, whether there are monsters. You choose them when you create the world.
+Später ändern
+	Changing them later
+Welche Regeln gelten, steht im Pausenmenü (Esc) unter „Welt“ oder im Chat mit /regel.
+	To see which rules apply, open the pause menu (Esc) and look under “World”, or type /rule in the chat.
+Ein Admin kann viele davon jederzeit ändern, im Pausenmenü oder mit dem Befehl. Das gilt sofort für alle.
+	An admin can change many of them at any time, in the pause menu or with the command. Changes take effect at once for everyone.
+/regel hunger zeigt, was bei dieser Regel gilt und was zur Wahl steht. /regel hunger 0,5 ändert sie.
+	/rule hunger shows the current setting for that rule and what you can choose. /rule hunger 0.5 changes it.
+Fest seit dem Erschaffen
+	Fixed at creation
+# {0} string.Join(", ", WorldRules.All.Where(r => !r.Live).Select(…
+Diese Regeln stecken in der Landschaft oder im Kalender und lassen sich nicht mehr ändern: {0}.
+	These rules are built into the landscape or the calendar and can no longer be changed: {0}.

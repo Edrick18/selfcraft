@@ -26,7 +26,7 @@ public static partial class Models
         ItemIds.Glass => Separate(GlassSheets()),
         ItemIds.GoldIngot => Separate(MfFit(MfIngot(GT(Glazing.TileGold), GT(Glazing.TileGoldEdge)), 11.5f)),
         ItemIds.GlassBatch => Separate(BatchHeap()),
-        ItemIds.RawPaneMold or ItemIds.PaneMold => Separate(MoldForm(id)),
+        ItemIds.RawPaneMold or ItemIds.PaneMold => Separate(WareInHand(id)!),
         ItemIds.GoldOre => Separate(GoldChunk()),
         _ => null,
     };

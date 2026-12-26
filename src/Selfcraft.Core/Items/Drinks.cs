@@ -72,7 +72,7 @@ public static class Drinks
     public static Drink? ByLiquid(ushort id) => Find(d => d.Liquid == id);
     public static Drink? ByBucket(ushort id) => Find(d => d.Bucket == id);
     public static Drink? ByCup(ushort id) => id == 0 ? null : Find(d => d.Cup == id);
-    public static Drink? ByFruit(ushort id) => id == 0 ? null : Find(d => d.Fruit == id); // leere Hand ist keine Frucht
+    public static Drink? ByFruit(ushort id) => id == 0 ? null : Find(d => d.Fruit == BerryItems.Canonical(id)); // leere Hand ist keine Frucht; jede Beere gibt Beerensaft
 
     /// <summary>Körner, aus denen man Keimkorn und damit Malz macht.</summary>
     public static readonly ushort[] Grains = [ItemIds.Wheat, ItemIds.Rye, ItemIds.Rice, ItemIds.Amaranth];

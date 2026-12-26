@@ -79,7 +79,7 @@ public static class MonsterKindsTests
         int id = h.Spawn(EntityKind.Spitter, 9, 0), dodged = 0;
         while (dodged < 3)
         {
-            h.Until(() => h.A.Entities.Values.Any(e => e.Kind == EntityKind.Projectile && System.Math.Abs(e.Position.X - h.At(0, 0).X) > 2), "ein Dorn fliegt");
+            h.Until(() => h.A.Entities.Values.Any(e => e.Kind == EntityKind.Projectile && e.Position.X - h.At(0, 0).X > 2), "ein Dorn fliegt"); // von Osten; die vorigen stecken im Westen
             double side = dodged % 2 == 0 ? 2.5 : 0;
             h.A.SendMove(h.At(0, side), 0, 0);
             h.Watch(1, () => { });
@@ -125,7 +125,9 @@ public static class MonsterKindsTests
             h.Watch(1.1, () => far = System.Math.Max(far, h.Distance(id)));
             Assert.True(far > 3, $"nach dem {bite}. Biss springt er zurück ({far:0.0})");
         }
-        Assert.True(Health(h) > 0.7, $"ein einzelner tut wenig (noch {Health(h) * 100:0} %)");
+        // drei Bisse zu 1,5 kosten ohne Rüstung drei Zehntel der 15 Leben, mehr nicht
+        double cost = 3 * Creatures.Get(EntityKind.Scurrier).Damage / 15;
+        Assert.True(System.Math.Abs(cost - 0.3) < 1e-6 && Health(h) > 1 - cost - 0.01, $"ein einzelner tötet niemanden (noch {Health(h) * 100:0} %)");
     });
 
     /// <summary>Sie kommen zu dritt. Fällt einer, stieben die anderen auseinander und kommen später wieder.</summary>

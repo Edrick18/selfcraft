@@ -1,0 +1,45 @@
+# {0} ContainerRules.CartSlots
+Rechtsklick auf ein Gleis setzt sie darauf, Rechtsklick auf die Lore öffnet ihre {0} Fächer. Ist sie leer, hebst du sie mit Linksklick wieder auf.
+	Right-click a track to put the mine cart on it, right-click the mine cart to open its {0} slots. When it is empty, you can pick it up again with left-click.
+Lauf dagegen, und sie rollt an. Bergab rollt sie von selbst, in der Ebene und bergauf bleibt sie bald stehen. Volle Loren kommen schwerer in Fahrt.
+	Walk into it and it starts rolling. Downhill it rolls by itself, on level ground and uphill it soon stops. Full mine carts are harder to get going.
+Umschalt und Rechtsklick auf eine leere Lore: hineinsetzen. Umschalt steigt wieder aus.
+	Shift and right-click on an empty mine cart: climb in. Shift gets you out again.
+Nimmst du ihr das Gleis weg, bleibt sie mit allem darin stehen. Liegt wieder eines unter ihr, rollt sie weiter.
+	If you take the track away from under it, it stays there with everything inside. Once there is a track under it again, it rolls on.
+Kuppeln
+	Coupling
+Schieb zwei Fahrzeuge aneinander und klicke rechts auf die Kupplung an ihrem Ende: Sie hängen zusammen. Noch ein Klick löst sie.
+	Push two vehicles together and right-click the coupling at their end: now they are connected. Another click releases them.
+# {0} Wagons.MaxCarts
+Ein Zug hat höchstens eine Lok und {0} Loren.
+	A train has at most one locomotive and {0} mine carts.
+Rechtsklick mit Brennstoff in der Hand legt nach, mit Fackel oder Feuerbohrer gehalten zündest du den Kessel an. Mit leerer Hand öffnest du sie.
+	Right-click with fuel in hand to add fuel. Hold right-click with a torch or fire drill to light the boiler. With an empty hand you open it.
+# {0} Wagons.TankLitres:0, {1} Wagons.BucketLitres:0
+Der Tank fasst {0} Liter, ein Wassereimer gibt {1}. Ein Wasserrohr direkt neben dem Gleis füllt ihn von selbst, solange sie dort steht. Ohne Wasser macht sie keinen Dampf.
+	The tank holds {0} liters, and a water bucket gives {1}. A water pipe right next to the track fills it by itself while the locomotive stands there. Without water it makes no steam.
+# {0} Wagons.RaiseSeconds:0, {1} Wagons.TopSpeed:0
+Nach rund {0} Sekunden ist der Kessel unter Druck. In der Ebene fährt sie {1} Blöcke je Sekunde, mit vollen Loren und bergauf langsamer.
+	After about {0} seconds the boiler is under pressure. On level ground the locomotive goes {1} blocks per second, slower with full mine carts and uphill.
+Umschalt und Rechtsklick: aufsteigen. W und S fahren vor und zurück, R öffnet die Feuerung, Umschalt steigt ab.
+	Shift and right-click: climb on. W and S drive forward and backward, R opens the firebox, Shift gets you off.
+Rechtsklick auf den Fahrhebel rechts im Führerstand: Sie fährt allein los. Noch ein Klick hält sie an, mit Umschalt geht es in die andere Richtung.
+	Right-click the throttle lever on the right in the cab, and it sets off alone. Another click stops it. With Shift it goes in the other direction.
+Allein pendeln
+	Shuttling alone
+# {0} Wagons.HaltSeconds:0
+Am Haltegleis bleibt jedes Fahrzeug des Zugs einmal stehen, bei mehreren hintereinander auf dem letzten in Fahrtrichtung. Kommt {0} Sekunden lang nichts mehr hinein oder heraus, geht es weiter.
+	At the stop track, every vehicle of the train stops once; if there are several in a row, on the last one in the direction of travel. When nothing has gone in or out for {0} seconds, the train moves on.
+Am Prellbock und am Gleisende kehrt der Zug um. Mit einem Haltegleis an der Grube und einem im Hof fährt er so den ganzen Tag hin und her.
+	At the buffer stop and at the end of the track, the train turns back. With one stop track at the mine and one in the yard, it goes back and forth like this all day.
+Steht ein anderer Zug im Weg, wartet er. Lose Loren schiebt er vor sich her.
+	If another train is in the way, it waits. It pushes loose mine carts ahead of it.
+Be- und entladen
+	Loading and unloading
+Ein Trichter über dem Gleis füllt das Fahrzeug darunter, ein Trichter unter dem Gleis leert es.
+	A hopper above the track fills the vehicle below it, a hopper below the track empties it.
+Ein Greifer neben dem Gleis kann beides. Rutschen und Bänder, die auf das Gleis zeigen, werfen hinein.
+	A grabber next to the track can do both. Chutes and belts that point at the track drop items in.
+Eine Lok nimmt so nur Brennstoff an, und sie gibt ihn nicht wieder her.
+	A locomotive only accepts fuel this way, and it does not give it back.

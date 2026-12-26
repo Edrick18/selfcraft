@@ -82,19 +82,19 @@ public static class HealingHerbs
     public static IEnumerable<ItemDef> Defs() =>
     [
         // Vorläufig, von Claude gesetzt. Kräuter sind nur Zutat; erst der Umschlag heilt.
-        new(ItemIds.HerbYarrow, "herb_yarrow", "Schafgarbe", BlockRegistry.TileHeal0, Stack: 32),
-        new(ItemIds.HerbLavender, "herb_lavender", "Lavendel", BlockRegistry.TileHeal0 + 1, Stack: 32),
+        new(ItemIds.HerbYarrow, "herb_yarrow", "Schafgarbe", BlockRegistry.TileHeal0),
+        new(ItemIds.HerbLavender, "herb_lavender", "Lavendel", BlockRegistry.TileHeal0 + 1),
         // Steinzeit: 2 gleich, 3 über 20 Sekunden, 2,5 Sekunden anlegen. Abgeglichen (docs/Heilmittel-Zahlen.md): die billige Notlösung, ein Drittel des
         // Grundlebens (Fallschaden von zehn Blöcken, ein Wolfsbiss), langsamster Verband, und der Maßstab, den jede spätere Zeit um 1,5 übertrifft
-        new(ItemIds.Poultice, "poultice", "Kräuterumschlag", BlockRegistry.TileHeal0 + 2, Stack: 8,
+        new(ItemIds.Poultice, "poultice", "Kräuterumschlag", BlockRegistry.TileHeal0 + 2,
             Heal: new HealInfo(Instant: 2, Over: 3, Seconds: 20, UseSeconds: 2.5f, Epoch: Epoch.Stone)),
         // Kupferzeit: Tee heilt nicht gleich, sondern 5 über 30 Sekunden, wärmt um 1,5 °C, in 1,5 Sekunden getrunken; der Becher bleibt.
         // Abgeglichen: vorher 6 über 40 s, mehr als der Leinenverband der Zeit (5); der Tee darf mit seiner Wärme schwächer sein als der Verband
         // (5 von 6,5), kostet aber kaum etwas (2 Kräuter und ein Eimer Wasser je Becher) und ist nur zum Ausruhen gut: kein Sofortteil
-        new(ItemIds.HerbTea, "herb_tea", "Heilkräutertee", BlockRegistry.TileHeal0 + 3, Stack: 8,
+        new(ItemIds.HerbTea, "herb_tea", "Heilkräutertee", BlockRegistry.TileHeal0 + 3,
             Heal: new HealInfo(Instant: 0, Over: 5, Seconds: 30, UseSeconds: 1.5f, Warmth: 1.5f, Leftover: ItemIds.Cup, Epoch: Epoch.Copper)),
         // der Kochtopf, in dem er gezogen ist (Portionen in Data wie beim Eintopf, siehe Cooking.PackPot)
-        new(ItemIds.HerbTeaPot, "pot_herb_tea", "Kochtopf mit Heilkräutertee", BlockRegistry.TileHeal0 + 4, Stack: 1),
+        new(ItemIds.HerbTeaPot, "pot_herb_tea", "Kochtopf mit Heilkräutertee", BlockRegistry.TileHeal0 + 4),
     ];
 
     /// <summary>Rezeptnummern 1100–1119.</summary>

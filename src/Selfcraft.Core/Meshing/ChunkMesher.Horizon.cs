@@ -28,7 +28,7 @@ public static partial class ChunkMesher
     private static bool TooSmallForHorizon(ushort id, BlockDef def, ushort below)
     {
         if (id == BlockIds.SnowLayer) return BlockRegistry.IsOpaque(below);
-        if (def.Render == RenderKind.Plant) return IsGrassLike(def) || BlockIds.IsMushroom(id) || id is BlockIds.Shrub or BlockIds.Vine or BlockIds.BigLeaf or BlockIds.Bromeliad;
+        if (def.Render == RenderKind.Plant) return IsGrassLike(def) || BlockIds.IsMushroom(id) || id is BlockIds.Shrub or BlockIds.Vine or BlockIds.BigLeaf or BlockIds.Bromeliad || BerryBushes.Is(id);
         if (!BlockIds.IsWild(id) || def.Render != RenderKind.Model) return BlockIds.IsRubble(id) || WildStuffs.IsCutCattail(id);
         return !(id is >= BlockIds.CactusStem and <= BlockIds.OrganCactus or >= BlockIds.FallenLog0 and < BlockIds.Stump0 || BlockIds.IsRounded(id));
     }

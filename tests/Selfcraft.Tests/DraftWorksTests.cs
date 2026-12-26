@@ -70,7 +70,7 @@ public static class DraftWorksTests
         {
             Server.SetSlotForTest("Anna", 0, stack);
             Anna.SelectSlot(0);
-            Wait(() => Anna.Inventory[0] == stack && Anna.Inventory.Selected == 0, "in der Hand");
+            Wait(() => Assert.Placed(Anna.Inventory[0], stack) && Anna.Inventory.Selected == 0, "in der Hand");
         }
 
         /// <summary>Anna steht dort und schaut in diese Richtung (0 Norden, 1 Osten, 2 Süden, 3 Westen).</summary>
@@ -333,6 +333,7 @@ public static class DraftWorksTests
         // Arbeiten sie mit, bekommt jeder weniger, und die Zeile sagt es
         foreach (var p in mills) g.Server.PutInContainerForTest(p, In, S(ItemIds.Bone, 60));
         g.Wait(() => g.Server.PowerAt(hub).Ratio < 1 && Lifted() < Draft.ScoopFlow - 1 && Agrees(g.Anna), "volle Pochwerke bremsen");
+        g.Wait(() => mills.All(p => g.Anna.Displays.GetValueOrDefault(p) is { } trough && trough.Any(x => x.Id == ItemIds.Bone)), "Anna sieht die Knochen in beiden Trögen"); // der Inhalt kommt mit einer eigenen Nachricht
         Assert.True(Math.Abs(g.Anna.WorksRate(mills[0]) - g.Server.PowerAt(mills[0]).Ratio) < 0.001, "das Pochwerk arbeitet im selben Maß");
         // Schläge zählt die Zeile so, wie sie im Bild fallen
         Assert.True(Line(g.Anna, mills[0]) == $"{StampMotion.StrikesPerSecond(Speed(g.Anna, mills[0])):0.0} Schläge je Sekunde · braucht {Draft.StampDemand} Kraft", Line(g.Anna, mills[0]));
@@ -419,12 +420,13 @@ public static class DraftWorksTests
         g.Wait(() => g.Block(foot) == BlockIds.StampMill && g.Block(foot.Offset(0, 1, 0)) == BlockIds.StampMillTop, "beide Hälften stehen");
         g.Server.PutInContainerForTest(foot, In, S(ItemIds.Bone, 5));
         g.Anna.UseBlock(foot.Offset(0, 1, 0));
-        g.Wait(() => g.Anna.Container is { Kind: ContainerKind.StampMill } c && c.Slots[In].Count == 5, "Rechtsklick auf die obere Hälfte öffnet den Trog");
+        g.Wait(() => g.Anna.Inventory.CountOf(ItemIds.Bone) == 5 && g.Server.ContainerSlotsForTest(foot)[In].IsEmpty, "die leere Hand holt über die obere Hälfte heraus, was im Trog liegt");
+        g.Server.PutInContainerForTest(foot, In, S(ItemIds.Bone, 5));
         g.Anna.RequestBreak(foot.Offset(0, 1, 0));
         g.Wait(() => g.Block(foot) == BlockIds.Air && g.Block(foot.Offset(0, 1, 0)) == BlockIds.Air, "eine Hälfte nimmt die andere mit");
         int Have(ushort id) => g.Anna.Inventory.CountOf(id) + g.Server.LooseItemCount(id);
         g.Ticks(30);
-        Assert.True(Have(BlockIds.StampMill) == 1 && Have(ItemIds.Bone) == 5 && g.Anna.Container is null, $"ein Pochwerk, fünf Knochen ({Have(BlockIds.StampMill)}, {Have(ItemIds.Bone)})");
+        Assert.True(Have(BlockIds.StampMill) == 1 && Have(ItemIds.Bone) == 10 && g.Anna.Container is null, $"ein Pochwerk, zehn Knochen ({Have(BlockIds.StampMill)}, {Have(ItemIds.Bone)})");
         // Schöpfrad: die Achse liegt im Osten, eine Rinne steht im Westen schräg darüber
         g.Set((foot.Offset(-1, 1, 0), BlockIds.Flume));
         g.Hand(S(BlockIds.ScoopWheel));

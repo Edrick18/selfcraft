@@ -102,43 +102,6 @@ public static partial class Models
         return list;
     }
 
-    /// <summary>So viele verschiedene Pilzgruppen gibt es je Art; welche dasteht, hängt an der Stelle in der Welt.</summary>
-    public const int MushroomPatches = 8;
-
-    private static readonly IReadOnlyList<ModelBox>?[] PatchCache = new IReadOnlyList<ModelBox>?[BlockIds.MushroomKinds * MushroomPatches];
-
-    /// <summary>
-    /// Pilze, wie sie im Gras stehen: ein großer und ein oder zwei kleine, jeder mit Stiel und gestuftem Hut, der Fliegenpilz mit weißen Warzen und Ring. Weniger
-    /// Quader als der Pilz in der Hand (<see cref="PfMushroom"/>), denn davon stehen viele im Wald.
-    /// </summary>
-    public static IReadOnlyList<ModelBox> MushroomPatch(ushort id, int variant) =>
-        PatchCache[(id - BlockIds.Mushroom0) * MushroomPatches + variant] ??= BuildPatch(id != BlockIds.Mushroom0, variant);
-
-    private static IReadOnlyList<ModelBox> BuildPatch(bool red, int variant)
-    {
-        int cap = Pp(red ? PlantParts.CapRed : PlantParts.CapBrown), top = red ? Pp(PlantParts.CapRedDots) : cap, stalk = Pp(PlantParts.Stalk), gills = Pp(PlantParts.Gills);
-        var list = new List<ModelBox>();
-        float U(int part, int k) => (float)Gen.Hashing.Unit(5921 + variant, part, k, red ? 1 : 0);
-        int count = 2 + variant % 2;
-        float round = U(9, 0) * 360;
-        for (int i = 0; i < count; i++)
-        {
-            bool big = i == 0;
-            float s = big ? 0.9f + U(i, 0) * 0.3f : 0.45f + U(i, 0) * 0.2f, away = big ? 1.4f : 4.2f + U(i, 1);
-            float at = (round + i * 360f / count + (U(i, 2) - 0.5f) * 40) * MathF.PI / 180, x = 8 + MathF.Cos(at) * away, z = 8 + MathF.Sin(at) * away;
-            float h = (red ? 4.8f : 3.8f) * s * (0.9f + U(i, 3) * 0.25f), turn = U(i, 4) * 90, leanX = (U(i, 5) - 0.5f) * 14, leanZ = (U(i, 6) - 0.5f) * 14;
-            void Step(float half, float y0, float y1, int tile, int above = -1) =>
-                list.Add(new ModelBox(x - half * s, y0, z - half * s, x + half * s, y1, z + half * s, tile, -1, leanX, turn, leanZ, x, 0, z, TopTile: above));
-            Step(red ? 1.1f : 1.5f, 0, h, stalk);
-            if (big && red) Step(1.7f, h - 1.7f * s, h - 1.1f * s, stalk); // Ring
-            Step(3.1f, h - 0.5f, h, gills); // unter dem Hut, vom Rand etwas zurückgesetzt
-            Step(3.6f, h, h + 1.1f * s, cap, top);
-            Step(2.6f, h + 1.1f * s, h + 2.0f * s, cap, top);
-            if (big) Step(1.5f, h + 2.0f * s, h + 2.6f * s, cap, top);
-        }
-        return Separate(list);
-    }
-
     /// <summary>Rohrkolbenwurzel: ein dicker, gegliederter Wurzelstock mit feinen Fäden, an einem Ende der grüne Fuß des Triebs, am anderen der weiße Anschnitt.</summary>
     private static List<ModelBox> CattailRootForm()
     {

@@ -1,0 +1,237 @@
+Trocknen
+	Drying
+An der Luft wird Fleisch und Fisch haltbar, ganz ohne Feuer und Salz. Das geht schon in der Steinzeit: Häng es über ein Gestell und warte ein paar Tage.
+	Air alone preserves meat and fish, with no fire and no salt. You can do this as early as the Stone Age: hang them on a rack and wait a few days.
+gar nicht
+	not at all
+Fleisch (Std.)
+	Meat (hrs)
+Fisch (Std.)
+	Fish (hrs)
+Das Gestell
+	The rack
+# {0} Need(stick), {1} Need(cord), {2} NameOf(cord), {3} NameOf(rack)
+Aus {0} Stöcken und {1} {2} machst du im Raster ein {3}, ganz ohne Werkzeug. Flachs für den Zwirn wächst auch wild.
+	Make {3:a} in the crafting grid from {0} sticks and {1} {2}, no tools needed. The flax for the twine also grows wild.
+Es steht auf festem Boden. Mehrere nebeneinander werden zu einem langen Gestell mit gemeinsamen Pfosten.
+	It stands on solid ground. Several side by side join into one long rack with shared posts.
+Aufhängen und abnehmen
+	Hanging up and taking down
+Nimm rohes Fleisch, Geflügel, Fischfilet oder einen ganzen Fisch in die Hand und klick mit rechts auf das Gestell. Mit Umschalt hängst du so viele auf, wie passen.
+	Hold raw meat, poultry, fish fillet or a whole fish and right-click the rack. With Shift you hang up as many as fit.
+# {0} Larder.Hooks, {1} Larder.PerDryPlace
+Es hat {0} Plätze für je {1} Stücke. Ein ganzer Fisch braucht einen Platz für sich.
+	It has {0} places for {1} pieces each. A whole fish needs a place of its own.
+Mit leerer Hand nimmst du ab, was fertig ist, und danach auch, was noch roh ist. Mit Umschalt kommt alles Fertige auf einmal.
+	With an empty hand you take down what is finished, and after that whatever is still raw. With Shift you take down everything finished in one go.
+Schau das Gestell an: Dort steht, wie lange es noch dauert. Du siehst es auch an den Stücken, sie werden dunkler und dünner.
+	Look at the rack to see how much longer it will take. The pieces show it too: they turn darker and thinner.
+Was du zu früh abnimmst, fängt beim nächsten Mal von vorn an.
+	Anything you take down too early starts from the beginning next time.
+Auch geschnitzte Bogenstäbe und Kompositarme trocknen hier (siehe Bogenbau).
+	Carved bow staves and composite limbs dry here too (see Bow making).
+Luft, Wärme und Regen
+	Air, warmth and rain
+# {0} Larder.DryTemperature:0, {1} Larder.DryMeatHours:0, {2} Larder.DryFishHours:0
+Bei {0} °C hängt Fleisch {1} Stunden und Fisch {2}. In warmer Luft geht es schneller, in kalter langsamer:
+	At {0} °C, meat hangs for {1} hours and fish for {2}. It goes faster in warm air and slower in cold air:
+Dazu kommt es darauf an, wo das Gestell steht:
+	It also matters where the rack stands:
+Wo es steht
+	Where it stands
+bei Regen und Schnee
+	In rain and snow
+unter freiem Himmel
+	Under the open sky
+unter einem Dach, Seiten offen
+	Under a roof, sides open
+in einem geschlossenen Raum
+	In an enclosed room
+Solange es trocknet, verdirbt es nicht. Hängt es im Regen, steht das Trocknen still, und Rohes wird wieder schlecht.
+	Nothing spoils while it is drying. If it hangs in the rain, the drying stops and raw food starts to spoil again.
+Am besten steht das Gestell unter einem Dach ohne Wände.
+	The best spot for the rack is under a roof without walls.
+Es trocknet auch weiter, wenn niemand in der Nähe ist.
+	It keeps drying even when nobody is nearby.
+Was daraus wird
+	What you get
+hielt (Tage)
+	Kept before (days)
+# {0} NameOf(ItemIds.DriedFish)
+Ein ganzer Fisch gibt so viele Stücke {0}, wie er Filets hat.
+	A whole fish gives as many pieces of {0} as it has fillets.
+Getrocknetes isst du ohne Feuer. Es macht etwas weniger satt als frisch Gebratenes.
+	You can eat dried food without cooking it. It is a little less filling than freshly roasted food.
+# {0} Days(ItemIds.SmokedMeat), {1} Days(ItemIds.CuredMeat)
+Geräuchert hält Fleisch {0} Tage und gepökelt {1}. Dafür brauchst du mehr als Stöcke und Schnur.
+	Smoked meat keeps for {0} days, cured meat for {1}. For those you need more than sticks and cord.
+Fleisch (Tage)
+	Meat (days)
+Fisch (Tage)
+	Fish (days)
+Das brauchst du
+	What you need
+roh
+	Raw
+getrocknet
+	Dried
+# {0} NameOf(BlockIds.DryRack)
+{0}, trockenes Wetter
+	{0}, dry weather
+geräuchert
+	Smoked
+# {0} NameOf(BlockIds.SmokeRack), {1} NameOf(BlockIds.SmokePan)
+{0}, {1}, Holz
+	{0}, {1}, wood
+gepökelt
+	Cured
+gepökelt, dann geräuchert
+	Cured, then smoked
+alles für beides
+	Everything for both
+Räuchern
+	Smoking
+Im Rauch trocknen Fleisch, Fisch und Käse und halten danach viel länger, ganz ohne Salz.
+	Smoke dries meat, fish and cheese, and they keep much longer afterwards, with no salt at all.
+anderthalbmal
+	one and a half times
+doppelt
+	twice
+# {0} n:0.#
+{0}-mal
+	{0} times
+Kammer (Std.)
+	Smokehouse (hrs)
+im Freien (Std.)
+	Outdoors (hrs)
+Die Räucherkammer
+	The smokehouse
+# {0} NameOf(pan), {1} NameOf(rack)
+Stell eine {0} auf den Boden und häng ein {1} darüber. Mehr braucht es nicht.
+	Place {0:a} on the ground and hang {1:a} above it. That is all it takes.
+# {0} NameOf(rack)
+Das {0} hält unter einer Decke, zwischen zwei Wänden oder auf seinen eigenen Beinen, auch genau über der Pfanne.
+	The {0} can hang from a ceiling, sit between two walls or stand on its own legs, even directly above the pan.
+# {0} Larder.DenseCells
+Bau ringsum Wände und ein Dach, auch aus Holz: In einem geschlossenen Raum mit höchstens {0} freien Blöcken steht der Rauch dicht. Eine geschlossene Tür zählt als Wand.
+	Build walls all around and a roof on top, wood is fine: in an enclosed room with at most {0} empty blocks the smoke hangs thick. A closed door counts as a wall.
+# {0} Times(Larder.SpaceFactor(SmokeSpace.Roofed)), {1} Times(Larder.SpaceFactor(SmokeSpace.Open))
+Nur mit einem Dach oder in einem größeren Raum dauert es {0} so lang, unter freiem Himmel {1} so lang.
+	With only a roof, or in a larger room, it takes {0} as long, under the open sky {1} as long.
+# {0} Larder.SmokeRise
+In der Kammer räuchert eine Pfanne alle Gestelle, die nicht tiefer hängen als sie steht. Ohne Wände muss sie dicht darunter stehen, höchstens {0} Blöcke tiefer.
+	In the smokehouse, one pan smokes every rack that does not hang lower than the pan itself. Without walls, the pan must stand close below the rack, at most {0} blocks down.
+Bleib nicht lange in der Kammer: Im dichten Rauch geht dir die Luft aus.
+	Do not stay in the smokehouse for long: you run out of air in the thick smoke.
+Rauch machen
+	Making smoke
+# {0} NameOf(ItemIds.Firewood)
+Rechtsklick mit {0} oder einem Stamm legt Holz in die Pfanne, mit Umschalt so viel, wie passt. Mit leerer Hand nimmst du es wieder heraus.
+	Right-click with {0} or a log to put wood in the pan, with Shift as much as fits. With an empty hand you take it out again.
+# {0} NameOf(ItemIds.FireDrill), {1} NameOf(ItemIds.Firewood), {2} Larder.SmolderHours(ItemIds.Firewood):0, {3} Larder.SmolderHours(Trees.LogOf(TreeKind.Oak)):0, {4} Larder.PanHours:0
+Zünde sie mit {0} oder Fackel an. Das Holz schwelt nur: Ein {1} hält {2} Stunden, ein Stamm {3}, eine volle Pfanne {4}.
+	Light it with {0:a} or a torch. The wood only smolders: a piece of {1} lasts {2} hours, a log {3}, a full pan {4}.
+# {0} NameOf(ItemIds.PeatPiece), {1} Larder.SmolderHours(ItemIds.PeatPiece):0, {2} NameOf(ItemIds.Firewood)
+Auch Torf räuchert: Ein {0} schwelt {1} Stunden, und sein Rauch ist so gut wie der von {2}.
+	Peat works for smoking too: {0:a} smolders for {1} hours, and its smoke is as good as that of {2}.
+# {0} (Larder.SmokeQuality(Trees.LogOf(TreeKind.Oak)) - 1) * 100:0, {1} conifers, {2} (1 / Larder.SmokeQuality(Trees.LogOf(TreeKind.Pine)) - 1) * …
+Stämme von Laubbäumen geben den besten Rauch, damit geht es um {0} % schneller. Nadelholz ({1}) rußt, es braucht {2} % länger.
+	Logs of broad-leaved trees give the best smoke, which makes it go {0}% faster. Conifer wood ({1}) is sooty and takes {2}% longer.
+Eine Feuerstelle ist zu heiß und macht zu wenig Rauch. Regen löscht eine Pfanne, über der kein Dach ist.
+	A campfire is too hot and makes too little smoke. Rain puts out a pan that has no roof above it.
+# {0} Larder.Hooks, {1} Larder.PerHook
+Rechtsklick mit Fleisch, Fisch oder Käse hängt ein Stück auf, mit Umschalt so viele, wie passen. An jeden der {0} Haken passen {1} Stücke, ein ganzer Fisch braucht einen für sich.
+	Right-click with meat, fish or cheese to hang up one piece, with Shift as many as fit. Each of the {0} hooks holds {1} pieces; a whole fish needs a hook of its own.
+Was noch nicht fertig war, fängt beim nächsten Mal von vorn an.
+	Anything that was not finished yet starts from the beginning next time.
+Schau das Gestell an: Dort steht, wie lange es noch dauert. Du siehst es auch an den Stücken, sie werden immer dunkler.
+	Look at the rack to see how much longer it will take. The pieces show it too: they keep getting darker.
+Solange es raucht, verdirbt an den Haken nichts. Geht der Rauch aus, bleibt der Fortschritt stehen, und Rohes wird wieder schlecht.
+	While there is smoke, nothing on the hooks spoils. If the smoke goes out, progress stops and raw food starts to spoil again.
+Stunden und Tage im Spiel. Die Haltbarkeit gilt im Gepäck; kühl gelagert hält alles noch länger.
+	Hours and days are game time. The shelf life is for food in your inventory; stored in a cool place, everything keeps even longer.
+# {0} NameOf(ItemIds.SmokedHam), {1} Days(ItemIds.SmokedHam)
+{0} wird aus gepökeltem Fleisch. Er hält {1} Tage, länger als alles andere.
+	{0} is made from cured meat. It keeps for {1} days, longer than anything else.
+Vorrat für den Winter
+	Stocking up for winter
+Im Winter wächst nichts, und frisches Fleisch hält nur wenige Tage. Trocknen, Räuchern und Pökeln machen es haltbar, jedes länger als das davor:
+	Nothing grows in winter, and fresh meat keeps for only a few days. Drying, smoking and curing preserve it, each for longer than the one before:
+Trocknen und Räuchern haben eigene Artikel. Hier geht es um das Salz: Fleisch und Fisch pökelst du trocken, Gemüse legst du in Lake ein.
+	Drying and smoking have their own articles. This one is about salt: meat and fish are cured dry, vegetables are pickled in brine.
+# {0} Farming.ShelfLifeDays(Cooking.CrockMeal(MealKind.MeatStew, s…
+Fertig Gekochtes hebst du im Steintopf auf: Versiegelt hält ein Eintopf {0} Tage. Wie das geht, steht im Artikel über den Kochtopf.
+	Cooked meals go in a crock: sealed, a stew keeps for {0} days. The article on the cooking pot explains how.
+Salz finden
+	Finding salt
+# {0} NameOf(rock), {1} TerrainGenerator.SaltShallow, {2} TerrainGenerator.SaltDeep
+{0} liegt in flachen, rosa und weiß gebänderten Lagern im Schichtgestein, {1} bis {2} Blöcke tief.
+	{0} lies in flat deposits with pink and white bands in sedimentary rock, {1} to {2} blocks down.
+In Savanne und Wüste tritt es an manchen Stellen offen zutage. Dort siehst du es schon von weitem als helle Fläche.
+	In savanna and desert it comes to the surface in some places. There you can spot it from afar as a pale patch.
+Der Geologenhammer spürt es auf, der Handbohrer zeigt, wie tief es liegt.
+	The geologist's hammer detects it, the hand drill shows how deep it lies.
+# {0} Larder.LumpsPerBlock - Larder.LumpsSpread:0, {1} Larder.LumpsPerBlock + Larder.LumpsSpread:0, {2} NameOf(lump)
+Zum Abbauen brauchst du eine Spitzhacke aus Kupfer. Ein Block gibt {0} bis {1} {2}, ein ganzes Lager reicht für viele Winter.
+	You need a copper pickaxe to mine it. One block gives {0} to {1} {2}s, and a whole deposit lasts for many winters.
+# {0} Larder.SaltPerLump, {1} NameOf(salt)
+Mahle die Brocken in der Mühle, von Hand oder an der Welle: Aus jedem werden {0} {1}.
+	Grind the chunks in the mill, by hand or on a shaft: each one makes {0} {1}.
+Salz sieden
+	Boiling salt
+Am Meer kommst du ohne Bergbau zu Salz: Setz die Siedepfanne auf eine Feuerstelle.
+	By the sea you can get salt without mining: place the boiling pan on a campfire.
+# {0} Larder.CopperPanLiters, {1} Larder.BronzePanLiters
+Schöpf einen Eimer im Meer und gieß ihn mit Rechtsklick hinein. Aus Kupfer fasst sie {0} Liter, aus Bronze {1}.
+	Fill a bucket from the sea and right-click the pan to pour it in. A copper pan holds {0} liters, a bronze one {1}.
+Der Eimer heißt dann „Eimer mit Meerwasser“. Wasser aus Seen, Flüssen und Höhlen ist süß, davon bleibt nichts übrig.
+	The bucket is then called “Bucket of seawater”. Water from lakes, rivers and caves is fresh and leaves nothing behind.
+# {0} Larder.BoilSeconds:0, {1} bucket:0, {2} NameOf(salt)
+Solange das Feuer brennt, verkocht alle {0} Sekunden ein Liter. Ein voller Eimer hinterlässt {1} {2}.
+	While the fire burns, one liter boils away every {0} seconds. A full bucket leaves {1} {2}.
+# {0} Larder.PanSaltMost, {1} NameOf(salt)
+Mit leerer Hand nimmst du das Salz heraus. Liegen {0} {1} darin, wartet die Pfanne, bis du sie leerst.
+	Take the salt out with an empty hand. Once it holds {0} {1}, the pan waits until you empty it.
+Fleisch und Fisch pökeln
+	Curing meat and fish
+Das Fass muss trocken sein, also keine Flüssigkeit darin.
+	The barrel must be dry, with no liquid in it.
+# {0} meat.Salt, {1} NameOf(ItemIds.Salt), {2} Larder.CureLimit(meat)
+Leg rohes Fleisch, Geflügel oder Fischfilet ins Feld „Zutat“, dazu je Stück {0} {1} ins Feld „Salz“. Auf einmal gehen {2} Stück.
+	Put raw meat, poultry or fish fillet in the “Ingredient” slot and, for each piece, {0} {1} in the “Salt” slot. You can do {2} pieces at once.
+# {0} meat.Days:0, {1} NameOf(meat.Cured), {2} NameOf(ItemIds.CuredFish)
+Nach {0} Tagen ist es {1} oder {2}. Wie lange es noch dauert und was fehlt, steht im Fenster und oben in der Anzeige, wenn du das Fass anschaust.
+	After {0} days it is {1} or {2}. The window shows how much longer it takes and what is missing, and so does the display at the top when you look at the barrel.
+Gemüse einlegen
+	Pickling vegetables
+# {0} Larder.LitersPerSalt, {1} NameOf(ItemIds.Salt)
+Gieß Wasser ins Fass und leg je {0} Liter ein {1} dazu. Reicht es für alles, wird das Wasser sofort zu Lake. Auch Meerwasser braucht so viel Salz.
+	Pour water into the barrel and add one {1} for every {0} liters. If that is enough for all of it, the water turns to brine at once. Seawater needs just as much salt.
+# {0} NameOf(cabbage.Raw), {1} NameOf(cabbage.Cured), {2} vegetables, {3} NameOf(ItemIds.PickledVegetables)
+In die Lake kommt {0}, daraus wird {1}. Aus {2} wird {3}.
+	Put {0} in the brine and it becomes {1}. {2} become {3}.
+# {0} cabbage.Brine, {1} cabbage.Days:0, {2} Larder.CureLimit(cabbage)
+Jedes Stück braucht {0} Liter Lake und {1} Tage. Ein volles Fass nimmt {2} Stück auf.
+	Each piece needs {0} {0?liter|liters} of brine and {1} days. A full barrel takes {2} pieces.
+Was von der Lake übrig bleibt, nimmst du fürs nächste Mal oder schöpfst es mit dem Eimer heraus.
+	Keep leftover brine for the next time, or scoop it out with the bucket.
+Gut zu wissen
+	Good to know
+Im Salz und in der Lake verdirbt nichts mehr. Die Zeit läuft auch, wenn niemand in der Nähe ist.
+	Nothing spoils in salt or brine. Time passes even when nobody is nearby.
+Reicht das Salz oder die Lake nach dem Nachlegen nicht mehr für alles, steht es still, bis du nachfüllst. Was schon geschafft ist, bleibt, aber solange verdirbt das Rohe wie sonst auch.
+	If you add more food and there is no longer enough salt or brine for all of it, everything stops until you top it up. Progress so far is kept, but in the meantime raw food spoils as usual.
+Legst du später etwas dazu, dauert es für alles zusammen entsprechend länger. Nimmst du es zu früh heraus, ist es noch roh, und das Salz bleibt im Fass.
+	If you add something later, the whole batch takes longer accordingly. If you take it out too early, it is still raw, and the salt stays in the barrel.
+Gepökeltes und Eingelegtes isst du ohne Feuer. Es macht etwas weniger satt als frisch Gebratenes.
+	You can eat cured and pickled food without cooking it. It is a little less filling than freshly roasted food.
+Beides kommt auch in den Kochtopf oder aufs Brot.
+	Both also go in the cooking pot or on bread.
+Wie lange es hält
+	How long it keeps
+Tage im Gepäck, kühl gelagert noch länger:
+	Days in your inventory, even longer in a cool place:
+gebraten
+	Roasted
+gepökelt oder eingelegt
+	Cured or pickled

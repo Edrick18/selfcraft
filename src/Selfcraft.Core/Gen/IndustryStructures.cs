@@ -4,16 +4,16 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Gen;
 
 /// <summary>
-/// Bauwerke der Epoche Industrie: die Fabrikruine (Ziegelhalle mit Schornstein) und der Wasserturm. Alle Maschinen darin sind kalt:
-/// die Dampfmaschine brennt nicht, die Wellen haben Lücken, Rohre führen kein Wasser, und es gibt keine Pumpe, kein Hammerwerk, keinen
-/// Greifer und keine Bandrolle, die von selbst liefen. Zahlen vorläufig, von Claude gesetzt.
+/// Bauwerke der Epoche Industrie: die Fabrikruine (Ziegelhalle mit Schornstein) und der Wasserturm. Von den Maschinen darin
+/// sind nur Trümmer übrig (<see cref="Wrecks"/>): Man sieht, was hier einmal lief, aber es arbeitet nicht, gibt kein Metall und lässt sich nicht herrichten.
+/// Zahlen vorläufig, von Claude gesetzt.
 /// </summary>
 public static class IndustryStructures
 {
     public static IEnumerable<StructureDef> Defs() => [Factory, Tower];
 
     private const ushort Stone = BlockIds.Stone, Limestone = BlockIds.Limestone, Gravel = BlockIds.Gravel, Brick = BlockIds.BrickWall;
-    private const ushort FireBrick = BlockIds.FireBrickWall, Planks = BlockIds.Planks, Beam = BlockIds.LogPlaced, Air = BlockIds.Air;
+    private const ushort Planks = BlockIds.Planks, Beam = BlockIds.LogPlaced, Air = BlockIds.Air;
 
     private static readonly ushort[] Boards = [Planks, Planks, BlockIds.PinePlanks];
 
@@ -27,7 +27,7 @@ public static class IndustryStructures
         MaxSlope = 3,
         Up = 18,
         Down = 6,
-        About = "Eine verlassene Fabrikhalle aus Ziegeln mit hohem Schornstein: drinnen stehen eine kalte Dampfmaschine, ein Sägewerk, eine Drahtzieherei und ein Brennofen an gerissenen Wellen; auf der Galerie, im Kontor und im Heizraum liegen noch Kisten.",
+        About = "Eine verlassene Fabrikhalle aus Ziegeln mit hohem Schornstein: drinnen rosten und modern eine Dampfmaschine, ein Sägewerk, eine Drahtzieherei und ein Förderband vor sich hin, dazwischen ein kalter Brennofen; auf der Galerie, im Kontor und im Heizraum liegen noch Kisten.",
     };
 
     // Plan: die Halle liegt bei x −18 bis 6, z −8 bis 8 (Ladetor im Süden), der Schornstein bei x 8 bis 10, z −6 bis −4, das Kontor
@@ -103,7 +103,8 @@ public static class IndustryStructures
         c.Box(9, 1, -4, 9, 2, -4, Air);     // die Tür zum Heizraum
         c.Chest(9, 1, -5, rich: false);
         c.Marker(9, 1, -3, MarkerKind.Spawn);
-        LateRuin.Mound(c, 14, 1, 3, 3, BlockIds.CoalOre, Gravel); // ein Haufen Steinkohle
+        LateRuin.Mound(c, 14, 1, 3, 3, BlockIds.Basalt, Gravel); // die Schlackenhalde des Heizraums
+        foreach (var (x, z) in new[] { (11, 1), (14, 4), (16, 3) }) c.Set(x, 1, z, BlockIds.CoalOre); // am Rand ein Rest Steinkohle
     }
 
     private static void Gallery(StructureContext c)
@@ -111,7 +112,7 @@ public static class IndustryStructures
         // Laufsteg an der Nordwand auf Pfosten; an den Rändern liegen die Bretter immer, in der Mitte nur zum Teil
         foreach (int x in new[] { -12, -6, 0, 3 }) c.Box(x, 1, -3, x, 4, -3, Beam);
         LateRuin.Floor(c, -17, -7, 4, -3, 5, 2, 0.65, (_, _) => true, (x, z) => Board(c, x, 5, z), (x, z) => x == -17 && z == -3);
-        LateRuin.Ladder(c, -17, 1, 6, -3, 3, LadderKind.Iron);
+        LateRuin.Ladder(c, -17, 1, 6, -3, 3);
         c.Chest(-12, 6, -7, rich: false);
         c.Chest(-15, 1, -7, rich: false);
         c.Marker(-10, 6, -6, MarkerKind.Spawn);
@@ -136,24 +137,27 @@ public static class IndustryStructures
 
     private static void Machines(StructureContext c)
     {
-        // Dampfmaschine mit Fundament, die Welle nach Westen mit zwei Lücken, am Ende das Sägewerk
+        // die Dampfmaschine auf ihrem Fundament, die Welle nach Westen mit zwei Lücken und abgebrochenen Enden, am Schluss das Sägewerk
         c.Box(3, 0, -1, 5, 0, 1, Stone);
-        c.Set(4, 1, 0, Facings.Make(BlockIds.SteamEngine, c.WorldFacing(3)));
-        foreach (int x in new[] { 3, 2, 1, -1, -2, -4 }) c.Set(x, 1, 0, LateRuin.Axle(c, 0));
-        c.Set(-5, 1, 0, Facings.Make(BlockIds.Sawmill, c.WorldFacing(1)));
-        for (int z = -1; z >= -7; z--) c.Set(4, 1, z, BlockIds.WaterPipe); // Speisewasserrohr bis zur Nordwand (kein Wasser darin)
-        // Drahtzieherei mit Wellenstummel, ein großes Zahnrad und ein Förderband (alles ohne Antrieb)
-        c.Set(-10, 1, 4, Facings.Make(BlockIds.WireDrawer, c.WorldFacing(0)));
-        c.Set(-10, 1, 3, LateRuin.Axle(c, 1));
-        c.Set(-10, 1, 2, LateRuin.Axle(c, 1));
-        c.Set(-9, 1, -1, BlockIds.LargeGear);
-        for (int x = -8; x <= -3; x++) c.Set(x, 1, 3, Facings.Make(BlockIds.Conveyor, c.WorldFacing(1)));
-        // Brennofen aus Feuerziegeln mit offener Kammer nach Norden
-        c.Box(-3, 1, 5, -1, 3, 7, FireBrick);
+        c.Set(4, 1, 0, RuinWrecks.Faced(c, WreckKind.SteamEngine, 3));
+        foreach (int x in new[] { 3, 2 }) c.Set(x, 1, 0, RuinWrecks.Rod(c, WreckKind.Axle, 0, RuinWrecks.Look(c, x, 1, 0, 2)));
+        foreach (var (x, held) in new[] { (1, 1), (-1, 3), (-2, 1), (-4, 3) }) c.Set(x, 1, 0, RuinWrecks.Stump(c, held));
+        c.Set(-5, 1, 0, RuinWrecks.Faced(c, WreckKind.Sawmill, 1));
+        // Speisewasserrohr bis zur Nordwand, einmal gebrochen: Zwischen zwei Brüchen hinge ein Stück in der Luft
+        int leak = -2 - RuinWrecks.Look(c, 4, 1, -1, 5);
+        for (int z = -1; z >= -7; z--) c.Set(4, 1, z, RuinWrecks.Rod(c, WreckKind.Pipe, 1, z == leak ? 1 : 0));
+        // Drahtzieherei mit Wellenstummel, ein zerbrochenes Zahnrad und ein gerissenes Förderband
+        c.Set(-10, 1, 4, RuinWrecks.Faced(c, WreckKind.WireDrawer, 0));
+        c.Set(-10, 1, 3, RuinWrecks.Rod(c, WreckKind.Axle, 1));
+        c.Set(-10, 1, 2, RuinWrecks.Stump(c, 2));
+        c.Set(-9, 1, -1, Wrecks.Make(WreckKind.LargeGear));
+        for (int x = -8; x <= -3; x++) c.Set(x, 1, 3, RuinWrecks.Along(c, WreckKind.Conveyor, 0, RuinWrecks.Look(c, x, 1, 3, 4)));
+        // Brennofen aus gewöhnlichen Ziegeln (Feuerziegel gäben Schamotte) mit offener Kammer nach Norden
+        c.Box(-3, 1, 5, -1, 3, 7, Brick);
         c.Box(-2, 1, 5, -2, 2, 6, Air);
-        // Fässer und Gefäße
-        c.Set(5, 1, 3, BlockIds.Barrel);
-        c.Set(5, 1, 4, BlockIds.Barrel);
+        // morsche Fässer und ein Gefäß
+        c.Set(5, 1, 3, RuinWrecks.Barrel(c, 5, 1, 3));
+        c.Set(5, 1, 4, RuinWrecks.Barrel(c, 5, 1, 4));
         c.Set(1, 1, 5, BlockIds.Vessel);
         c.Chest(3, 1, 6, rich: false);
         c.Marker(-8, 1, 1, MarkerKind.Spawn);
@@ -162,8 +166,8 @@ public static class IndustryStructures
 
     private static void Yard(StructureContext c)
     {
-        c.Set(-8, 1, 10, BlockIds.Barrel);
-        c.Set(-7, 1, 10, BlockIds.Barrel);
+        c.Set(-8, 1, 10, RuinWrecks.Barrel(c, -8, 1, 10));
+        c.Set(-7, 1, 10, RuinWrecks.Barrel(c, -7, 1, 10));
         c.Box(-14, 1, 11, -11, 1, 11, Beam);
         LateRuin.Mound(c, -3, 12, 2, 2, Brick, Gravel);
         LateRuin.Mound(c, 10, 6, 2, 2, Stone, Gravel);
@@ -179,7 +183,7 @@ public static class IndustryStructures
         MaxSlope = 3,
         Up = 19,
         Down = 6,
-        About = "Ein Wasserturm: ein hölzerner Tank auf vier gemauerten Beinen, halb zerfallen; ein Rohr führt hinunter zu einer kalten Dampfmaschine, und eine Eisenleiter steigt zur Luke im Tank.",
+        About = "Ein Wasserturm: ein hölzerner Tank auf vier gemauerten Beinen, halb zerfallen; ein verrostetes Rohr führt hinunter zu den Trümmern einer Dampfmaschine, und eine Leiter steigt zur Luke im Tank.",
     };
 
     // Plan: vier Beine bei (±3 bis ±4, ±3 bis ±4), der Tank bei y = 12 bis 17, die Leiter im Süden bei x = 3.
@@ -215,16 +219,17 @@ public static class IndustryStructures
             for (int y = 13; y <= 12 + h; y++) c.Set(x, y, z, Board(c, x, y, z));
         }
         c.Box(2, 13, 4, 3, 14, 4, Air); // die Luke an der Leiter
-        LateRuin.Ladder(c, 3, 1, 13, 5, 0, LadderKind.Iron);
-        // Fallrohr vom Tank zu einer kalten Dampfmaschine
-        for (int y = 1; y <= 11; y++) c.Set(0, y, 0, BlockIds.WaterPipe);
-        c.Set(-1, 1, 0, BlockIds.WaterPipe);
-        c.Set(-2, 1, 0, BlockIds.WaterPipe);
-        c.Set(-3, 1, 0, Facings.Make(BlockIds.SteamEngine, c.WorldFacing(0)));
+        LateRuin.Ladder(c, 3, 1, 13, 5, 0);
+        // Fallrohr vom Tank zu dem, was von der Dampfmaschine übrig ist; das Brett darüber hält immer, daran hängt es
+        c.Set(0, 12, 0, Board(c, 0, 12, 0));
+        int leak = 3 + RuinWrecks.Look(c, 0, 1, 0, 7);
+        for (int y = 1; y <= 11; y++) c.Set(0, y, 0, RuinWrecks.Upright(WreckKind.Pipe, y == leak ? 1 : 0));
+        c.Set(-2, 1, 0, RuinWrecks.Rod(c, WreckKind.Pipe, 0)); // ein Stück sitzt noch an der Maschine, das bis zum Fallrohr fehlt
+        c.Set(-3, 1, 0, RuinWrecks.Faced(c, WreckKind.SteamEngine, 0));
         // Einrichtung
         c.Chest(-3, 13, -3, rich: false);
-        c.Set(-5, 1, 2, BlockIds.Barrel);
-        c.Set(-5, 1, 3, BlockIds.Barrel);
+        c.Set(-5, 1, 2, RuinWrecks.Barrel(c, -5, 1, 2));
+        c.Set(-5, 1, 3, RuinWrecks.Barrel(c, -5, 1, 3));
         c.Set(5, 1, -3, BlockIds.Vessel);
         c.Marker(-3, 13, 3, MarkerKind.Spawn);
         c.Marker(1, 1, 3, MarkerKind.Spawn);

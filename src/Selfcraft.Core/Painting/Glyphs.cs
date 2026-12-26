@@ -36,6 +36,14 @@ public static class Glyphs
         "....:9:....",
         "....:::....");
 
+    /// <summary>
+    /// Einer der vier Striche des Fadenkreuzes, <paramref name="upright"/> der obere und der untere, sonst der linke und der rechte: Beim Zielen mit Bogen,
+    /// Armbrust und Speer rücken sie auseinander, dazwischen landet der Schuss.
+    /// </summary>
+    public static Sheet CrossArm(bool upright) => upright
+        ? Stamp(Stuff.Chalk, ":::", ":a:", ":b:", ":a:", ":a:", ":9:", ":::")
+        : Stamp(Stuff.Chalk, ":::::::", ":9aaba:", ":::::::");
+
     /// <summary>Dickes Pluszeichen aus Kreide, wird beim Zeichnen gefärbt.</summary>
     public static Sheet Plus() => Stamp(Stuff.Chalk,
         "..::::..",

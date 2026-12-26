@@ -1,0 +1,55 @@
+nachts draußen, selten auch in Höhlen
+	Outdoors at night, rarely in caves too
+in Höhlen und dunklen Räumen, bei Tag und Nacht
+	In caves and dark rooms, by day and night
+# {0} MonsterNights.SpitterDays + 1
+nachts draußen, frühestens am {0}. Tag
+	Outdoors at night, day {0} at the earliest
+# {0} MonsterNights.ScurrierDays + 1
+nachts draußen, zu dritt, frühestens am {0}. Tag
+	Outdoors at night, in threes, day {0} at the earliest
+# {0} Ground - MonsterNights.HulkDepth
+in tiefen Höhlen, ab {0} Blöcken unter dem Meeresspiegel, bei Tag und Nacht
+	In deep caves, from {0} blocks below sea level, by day and night
+Monster
+	Monsters
+Wo und wann
+	Where and when
+Hilft am besten
+	Works best
+# {0} Darkness.MaxLight, {1} LightRegion.MaxLight
+Monster sind Wesen der Dunkelheit. Sie erscheinen nur, wo das Licht höchstens {0} von {1} beträgt, und betreten kein helleres. Wer im Licht steht, ist vor allen sicher: Sie lauern dann am dunklen Rand. Das gilt auch für die Fackel oder Lampe in der Hand.
+	Monsters are creatures of the dark. They only appear where the light level is at most {0} out of {1}, and they never enter brighter light. Anyone standing in the light is safe from all of them: they lurk at the dark edge. The torch or lamp in your hand counts too.
+# {0} Darkness.FurySeconds:0, {1} Darkness.BurnPerSecond * 100:0.#
+Nur wer eines trifft, macht es wütend: Dann geht es {0} Sekunden lang auf ihn los, auch mitten im Licht, und jeder weitere Treffer lässt diese Zeit neu beginnen. Das Licht verbrennt es dabei langsam, in hellem Licht um {1} % seines Lebens je Sekunde. Danach flieht es zurück ins Dunkle. Alle anderen Monster und Mitspieler betrifft das nicht.
+	Only hitting one makes it furious: it then goes after the attacker for {0} seconds, even right in the light, and every further hit starts that time over. Meanwhile the light slowly burns it, in bright light by {1}% of its health per second. After that it flees back into the dark. All other monsters and players are not affected.
+Schlickgänger und Klüftling
+	Mire walker and cragling
+Der Schlickgänger ist langsam und schlägt hart zu. Schneide oder stich ihn, ein Hammer versinkt im Schlamm.
+	The mire walker is slow and hits hard. Slash or stab it, a hammer just sinks into the mud.
+Der Klüftling ist flach und schnell. An seinen Steinplatten gleiten Klingen ab, ein Hammer zerbricht sie.
+	The cragling is flat and fast. Blades glance off its stone plates, a hammer shatters them.
+Er bleibt auf Abstand und schießt lange Dornen aus dem Dunkeln. Vorher bläht er sich auf: Dann hast du einen Augenblick Zeit.
+	It keeps its distance and shoots long thorns out of the dark. It puffs itself up first, which gives you a brief moment.
+Er zielt dorthin, wo du beim Schuss stehst. Ein paar Schritte zur Seite genügen. Auch ein Schild und jede Mauer halten den Dorn ab, und im Licht welkt er im Flug, außer du hast den Dornspucker gerade getroffen.
+	It aims at the spot where you are standing when it shoots. A few steps to the side are enough. A shield or any wall also stops the thorn, and in the light the thorn withers in flight, unless you have just hit the thorn spitter.
+Gehst du auf ihn zu, weicht er zurück, aber langsamer, als du läufst. Eine Klinge schneidet ihn schnell um.
+	If you walk toward it, it backs away, but more slowly than you walk. A blade cuts it down quickly.
+Dornen, die danebengehen, bleiben stecken. Sammle sie auf: Jeder Bogen schießt sie wie Pfeile.
+	Thorns that miss stay where they land. Pick them up: any bow shoots them like arrows.
+Sie kommen zu dritt, umkreisen dich, schnellen vor, beißen und springen gleich wieder weg. Ein Biss tut wenig, viele schon.
+	They come in threes, circle you, dart forward, bite and leap away again at once. One bite does little, but many add up.
+# {0} MonsterNights.PackSize.ToString()
+Sie kommen zu {0}, umkreisen dich, schnellen vor, beißen und springen gleich wieder weg. Ein Biss tut wenig, viele schon.
+	They come in groups of {0}, circle you, dart forward, bite and leap away again at once. One bite does little, but many add up.
+Ein Treffer genügt fast immer. Fällt einer, stieben die anderen auseinander. Nach einigen Sekunden kommen sie zurück, außer du stehst dann im Licht.
+	One hit is almost always enough. When one falls, the others scatter. After a few seconds they come back, unless you are standing in the light by then.
+Mit einer Wand im Rücken können sie dich nicht umkreisen.
+	With a wall at your back, they cannot circle you.
+Er wohnt tief unten beim Eisen und trägt Erz auf dem Rücken. Klingen und Pfeile richten wenig aus, ein Hammer oder Streitkolben bricht ihn auf. Treffer halten ihn nicht auf.
+	It lives deep down near the iron and carries ore on its back. Blades and arrows do little, a hammer or a mace cracks it open. Hits do not stop it.
+# {0} AnimalMotion.QuakeLead:0.0, {1} Creatures.Get(EntityKind.Hulk).AttackRange:0.#
+Er richtet sich auf und stampft: Nach {0} Sekunden bebt der Boden in {1} Blöcken Umkreis. Spring im rechten Augenblick oder geh vorher weg.
+	It rears up and stomps: after {0} seconds the ground quakes within {1} blocks. Jump at the right moment or get away first.
+Er ist langsam und passt in keinen Gang, der nur einen Block breit ist.
+	It is slow and does not fit into a passage that is only one block wide.

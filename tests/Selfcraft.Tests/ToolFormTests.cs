@@ -158,7 +158,7 @@ public static class ToolFormTests
         var sword = T(Metals.Tool(Metal.Iron, MetalTool.Sword));
         var longsword = T(ToolForms.Of(Metal.Iron, ToolForm.Longsword));
         Assert.True(longsword.Damage > sword.Damage && longsword.ExtraReach > sword.ExtraReach
-            && ToolForms.AttackSeconds(longsword) > ToolForms.AttackSeconds(sword), "Langschwert");
+            && longsword.Blow.Reach > sword.Blow.Reach && longsword.Blow.Seconds > sword.Blow.Seconds, "Langschwert");
 
         // Hackmesser: im Schnitt die Hälfte mehr; Sichel: mehr Ertrag
         var rng = new Random(1);

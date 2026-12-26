@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Godot;
 using Selfcraft.Core.Help;
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Painting;
 using Selfcraft.Core.Server;
 using Selfcraft.Core.World;
@@ -42,7 +43,8 @@ public partial class LexiconScreen : CanvasLayer
     private int _scrollTo, _scrollFrames, _revealFrames;
     private float _width; // so breit ist eine Seite
     private IEnumerator<float>? _rest; // was von der Seite noch fehlt
-    private WorldSettings? _rules; // für diese Regeln sind die Seiten geschrieben
+    private LexiconPage? _page; // die gezeigte
+    private (WorldSettings Rules, ShroomLore Shrooms, int Tongue)? _written, _rendered; // für diese Regeln, dieses Wissen über Pilze und diese Sprache sind die Seiten geschrieben, und so steht die offene da
 
     public LexiconScreen()
     {
@@ -176,8 +178,8 @@ public partial class LexiconScreen : CanvasLayer
     /// <summary>Zu einer Seite blättern; die bisherige merkt sich „Zurück“. Unbekannte Kennungen tun nichts.</summary>
     public void ShowPage(string id)
     {
-        if (id == _current || Lexicon.Find(id) is not { } page) return;
-        if (_current is not null) _history.Push((_current, _pageScroll.ScrollVertical));
+        if (id == _current && IsNow(_rendered) || Lexicon.Find(id) is not { } page) return;
+        if (_current is not null && id != _current) _history.Push((_current, _pageScroll.ScrollVertical));
         Render(page, 0);
     }
 
@@ -214,7 +216,7 @@ public partial class LexiconScreen : CanvasLayer
             if (!open) continue;
             IEnumerable<LexiconPage> inside = groups[category];
             // Gegenstände nach dem Alphabet; Artikel und Suchtreffer in ihrer Reihenfolge
-            if (text.Length == 0 && category == Lexicon.Things) inside = inside.OrderBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase);
+            if (text.Length == 0 && category == Lexicon.Things) inside = inside.OrderBy(p => Lang.Say(p.Title), StringComparer.CurrentCultureIgnoreCase);
             rows.AddRange(inside.Select(p => new LexiconList.Row(p.Title, p.Id, false)));
         }
         _list.Fill(rows);
@@ -225,6 +227,8 @@ public partial class LexiconScreen : CanvasLayer
     private void Render(LexiconPage page, int scroll)
     {
         _list.Current = _current = page.Id;
+        _page = page;
+        _rendered = (Lexicon.Rules, ShroomLore.Shown, Lang.Version);
         _rest?.Dispose();
         foreach (var child in _body.GetChildren()) { _body.RemoveChild(child); child.QueueFree(); }
         _firstCard = null;
@@ -397,11 +401,17 @@ public partial class LexiconScreen : CanvasLayer
     /// <summary>
     /// Umbrochener Text mit fester Breite: Ohne sie legt Godot ihn erst Buchstabe für Buchstabe untereinander und rückt dann alles noch einmal zurecht.
     /// </summary>
-    private static Label Paragraph(string text, float width, int size = 16, Font? font = null)
+    private Label Paragraph(string text, float width, int size = 16, Font? font = null) => Laid(Said(text), width, size, font);
+
+    private string Said(string text) => _page is { } page ? Lexicon.Say(page, text) : Lang.Say(text);
+
+    /// <summary>Wie <see cref="Paragraph"/>, für Text, der schon in der gezeigten Sprache dasteht (die Zellen einer Tabelle: übersetzt wird die ganze Zeile).</summary>
+    private static Label Laid(string said, float width, int size, Font? font)
     {
         var l = new Label
         {
-            Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin,
+            Text = said, AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin,
             CustomMinimumSize = new Vector2(width, 0), Size = new Vector2(width, 0),
         };
         if (font is not null) l.AddThemeFontOverride("font", font);
@@ -439,7 +449,7 @@ public partial class LexiconScreen : CanvasLayer
     private Control Table(IReadOnlyList<string> rows)
     {
         const int apart = 12;
-        var cells = rows.Select(r => r.Split('|').Select(c => c.Trim()).ToArray()).ToList();
+        var cells = rows.Select(r => Said(r).Split('|').Select(c => c.Trim()).ToArray()).ToList();
         int columns = cells.Max(r => r.Length);
         var weight = Enumerable.Range(0, columns)
             .Select(i => (float)Math.Clamp(cells.Max(r => i < r.Length ? r[i].Length : 0) + 3, 8, 24)).ToArray(); // +3: der Abstand zwischen den Spalten frisst schmale Spalten sonst auf (Kopf „Dauer“ brach um); lange Texte dürfen ruhig umbrechen
@@ -453,7 +463,7 @@ public partial class LexiconScreen : CanvasLayer
             var line = new HBoxContainer();
             line.AddThemeConstantOverride("separation", apart);
             for (int i = 0; i < columns; i++)
-                line.AddChild(Paragraph(i < cells[row].Length ? cells[row][i] : "", MathF.Floor(room * weight[i] / all), 15, row == 0 ? UiFont.Heading : null));
+                line.AddChild(Laid(i < cells[row].Length ? cells[row][i] : "", MathF.Floor(room * weight[i] / all), 15, row == 0 ? UiFont.Heading : null));
             band.AddChild(line);
             table.AddChild(band);
         }
@@ -482,16 +492,23 @@ public partial class LexiconScreen : CanvasLayer
         _frame.Scale = new Vector2(scale, scale);
     }
 
+    private static bool IsNow((WorldSettings Rules, ShroomLore Shrooms, int Tongue)? state) => state is { } s && ReferenceEquals(s.Rules, Lexicon.Rules) && ReferenceEquals(s.Shrooms, ShroomLore.Shown) && s.Tongue == Lang.Version;
+
     public override void _Process(double delta)
     {
-        // Alle Seiten zu schreiben dauert gut eine Viertelsekunde: nebenbei beim Betreten der Welt und nach jeder neuen Regel, nicht erst beim Öffnen
-        if (!ReferenceEquals(_rules, Lexicon.Rules))
+        // Alle Seiten zu schreiben dauert gut eine Viertelsekunde: nebenbei beim Betreten der Welt, nach jeder neuen Regel und nach dem ersten Bissen eines Pilzes, nicht erst beim Öffnen
+        if (!IsNow(_written))
         {
-            _rules = Lexicon.Rules;
+            _written = (Lexicon.Rules, ShroomLore.Shown, Lang.Version);
             Task.Run(() => Lexicon.Search("a"));
         }
         if (!_root.Visible) return;
         Fit();
+        if (_current is not null && !IsNow(_rendered) && Lexicon.Find(_current) is { } stale)
+        {
+            FillList();
+            Render(stale, _pageScroll.ScrollVertical);
+        }
         for (long from = System.Diagnostics.Stopwatch.GetTimestamp(); System.Diagnostics.Stopwatch.GetElapsedTime(from).TotalMilliseconds < 3 && Next();) ;
         if (_scrollFrames > 0)
         {

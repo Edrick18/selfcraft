@@ -198,9 +198,9 @@ public sealed partial class GameServer
         s.ButcherTarget = -1;
 
         var loot = new BlockContainer(default, ContainerKind.Carcass);
-        if (Creatures.TryGet(e.Species) is { } def)
+        if (Creatures.TryGet(e.Species) is not null)
         {
-            var drops = Remains.Loot(def, e.Variant, e.Nutrition, _rng);
+            var drops = Remains.Loot(Breeds.Def(e.Species, e.Breed), e.Variant, e.Nutrition, _rng, e.Eaten);
             var knife = ItemRegistry.Tool(s.Inventory.SelectedStack.Id); // Werkzeug-Varianten: das Hackmesser holt mehr heraus
             for (int i = 0; i < drops.Count && i < loot.Slots.Length; i++)
                 loot.Slots[i] = drops[i].Id == ItemIds.Antler ? drops[i] : drops[i].WithCount(ToolForms.ButcherYield(drops[i].Count, knife, _rng));
@@ -227,7 +227,7 @@ public sealed partial class GameServer
             return new ContainerMsg(ContainerKind.BoatHold, default, (ItemStack[])e.Loot!.Slots.Clone(), false, 0, 0, boat.Def.Name);
         if (e.Wagon is { } wagon)
             return wagon.Def.Kind == WagonKind.Loco ? LocoState(e) : new ContainerMsg(ContainerKind.MineCart, default, (ItemStack[])e.Loot!.Slots.Clone(), false, 0, 0);
-        string animal = Creatures.TryGet(e.Species)?.Name ?? "Tier";
+        string animal = Creatures.TryGet(e.Species) is null ? "Tier" : Breeds.Def(e.Species, e.Breed).Name;
         return new ContainerMsg(ContainerKind.Carcass, default, (ItemStack[])e.Loot!.Slots.Clone(), false, 0, 0,
             $"{animal}, {Remains.NutritionName(e.Nutrition)}");
     }
@@ -236,12 +236,13 @@ public sealed partial class GameServer
     private void LootChanged(ServerEntity e)
     {
         if (e.Loot is not { } loot) return;
+        loot.TakeUpSpill();
         WeighWagon(e);
         if (loot.IsEmpty && e.Kind == EntityKind.Carcass)
         {
             CloseViewers(e.Id);
             _entities.Remove(e);
-            _entities.SpawnRemains(EntityKind.Bones, e.Species, e.Body.Position, e.Yaw, e.Nutrition);
+            _entities.SpawnRemains(EntityKind.Bones, e.Species, e.Body.Position, e.Yaw, e.Nutrition, breed: e.Breed);
             return;
         }
         ContainerMsg? msg = null;
@@ -568,9 +569,9 @@ public sealed partial class GameServer
         if (ContainerAt(pos) is { } c) c.Progress = days;
     });
 
-    /// <summary>Zahme Tiere sowie Kadaver und Knochen (animals.json). Wilde Tiere erscheinen immer neu.</summary>
+    /// <summary>Zahme und eingesperrte Tiere sowie Kadaver und Knochen (animals.json). Freie wilde Tiere erscheinen immer neu.</summary>
     private List<SavedAnimal> SaveAnimals() => _entities.All
-        .Where(e => !e.Removed && (e is { Def: not null, Brain.Tame: true } || Remains.Is(e.Kind) || e.Kind is EntityKind.Cart or EntityKind.Boat || e.Wagon is not null))
+        .Where(e => !e.Removed && (e is { Def: not null, Brain: { Tame: true } or { Beast.Penned: true } } || Remains.Is(e.Kind) || e.Kind is EntityKind.Cart or EntityKind.Boat || e.Wagon is not null))
         .Select(e => new SavedAnimal
         {
             Kind = (byte)e.Kind, X = e.Body.Position.X, Y = e.Body.Position.Y, Z = e.Body.Position.Z, Yaw = e.Yaw,
@@ -580,14 +581,23 @@ public sealed partial class GameServer
             HerdId = e.Brain?.HerdId ?? 0, PregnantUntil = e.Brain?.PregnantUntil ?? 0, BreedAt = e.Brain?.BreedAt ?? 0,
             LastBirth = e.Brain is { LastBirth: > -1e8 } lb ? lb.LastBirth : null,
             LastMilked = e.Brain is { LastMilked: > -1e8 } lm ? lm.LastMilked : null,
-            Loot = e.Loot?.Slots.Select(x => new SavedContainer.SavedStack { Id = x.IsEmpty ? (ushort)0 : x.Id, Count = x.Count, Data = x.Data, Extra = x.Extra }).ToList(),
+            Loot = e.Loot?.Slots.Concat(e.Loot.Spill ?? []).Select(x => new SavedContainer.SavedStack { Id = x.IsEmpty ? (ushort)0 : x.Id, Count = x.Count, Data = x.Data, Extra = x.Extra }).ToList(),
             Boat = SaveBoat(e),
             Wagon = SaveWagon(e),
             Harnessed = e.Harnessed, Work = (byte)e.Work, WorksAt = e.WorksAt is { } at ? [at.X, at.Y, at.Z] : null,
             Plow = e.Gear is { Plow: { IsEmpty: false } plow } ? new SavedContainer.SavedStack { Id = plow.Id, Count = plow.Count, Data = plow.Data, Extra = plow.Extra } : null,
             BehindAnimal = e.Kind == EntityKind.Cart && AnimalBefore(e) is not null,
+            Wild = e.Brain is { Tame: false }, Breed = e.Breed, Eaten = e.Eaten, Fed = e.Brain is { } mind && Hunger.Hunts(e.Kind, mind.Variant) ? mind.Beast.Fed : null,
         })
         .ToList();
+
+    /// <summary>Ladung von Karren, Lore und Boot aus dem Spielstand. Waren es dort mehr Felder, wartet der Rest darin (<see cref="BlockContainer.Overfill"/>).</summary>
+    private static void LoadHold(BlockContainer hold, List<SavedContainer.SavedStack>? saved)
+    {
+        var all = (saved ?? []).Select(x => x.Id != 0 && x.Count > 0 && ItemRegistry.Known(x.Id) ? new ItemStack(Stoves.UpgradeItem(x.Id), x.Count, x.Data, x.Extra) : ItemStack.Empty).ToList();
+        for (int i = 0; i < all.Count && i < hold.Slots.Length; i++) hold.Slots[i] = all[i];
+        hold.Overfill(all.Skip(hold.Slots.Length));
+    }
 
     private void LoadAnimals(WorldStorage storage)
     {
@@ -602,9 +612,7 @@ public sealed partial class GameServer
             {
                 var cart = _entities.SpawnCart(pos, a.Yaw);
                 cart.Loot = new BlockContainer(default, ContainerKind.Cart);
-                for (int i = 0; i < (a.Loot?.Count ?? 0) && i < cart.Loot.Slots.Length; i++)
-                    if (a.Loot![i].Id != 0 && a.Loot[i].Count > 0 && ItemRegistry.Known(a.Loot[i].Id))
-                        cart.Loot.Slots[i] = new ItemStack(Stoves.UpgradeItem(a.Loot[i].Id), a.Loot[i].Count, a.Loot[i].Data, a.Loot[i].Extra);
+                LoadHold(cart.Loot, a.Loot);
                 if (a.BehindAnimal) hitched.Add(cart);
                 continue;
             }
@@ -613,8 +621,9 @@ public sealed partial class GameServer
             if (Remains.Is(kind))
             {
                 if (!Remains.ValidSpecies((EntityKind)a.Species)) continue;
-                var r = _entities.SpawnRemains(kind, (EntityKind)a.Species, pos, a.Yaw, a.Nutrition ?? 0.6f, a.Variant);
+                var r = _entities.SpawnRemains(kind, (EntityKind)a.Species, pos, a.Yaw, a.Nutrition ?? 0.6f, a.Variant, a.Breed);
                 r.Age = a.Age;
+                r.Eaten = a.Eaten;
                 if (kind == EntityKind.Carcass && a.Loot is { } saved)
                 {
                     r.Loot = new BlockContainer(default, ContainerKind.Carcass);
@@ -625,10 +634,12 @@ public sealed partial class GameServer
                 continue;
             }
             var def = Creatures.Get(kind);
-            var e = _entities.SpawnCreature(def, pos, a.Yaw, a.Nutrition ?? 0.6f);
-            e.Health = a.Health > 0 ? a.Health : def.Health;
+            var e = _entities.SpawnCreature(def, pos, a.Yaw, a.Nutrition ?? 0.6f, a.Breed);
+            e.Health = a.Health > 0 ? System.Math.Min(a.Health, e.Def!.Health) : e.Def!.Health; // Schwein, Schaf und Ziege hatten in alten Welten mehr
             var b = e.Brain!;
-            b.Tame = true;
+            if (a.Fed is { } fed) b.Beast.Fed = System.Math.Clamp(fed, 0, 1);
+            if (a.Wild) b.Beast.Penned = true; // eingesperrt, bis jemand nachsieht (GameServer.Pens.cs)
+            else b.Tame = true;
             b.ManureTimer = a.ManureTimer > 0 ? a.ManureTimer : ManureInterval();
             b.Generation = a.Generation;
             b.Variant = a.Variant;
@@ -738,6 +749,7 @@ public sealed partial class GameServer
         _lastSpoilMinutes = now;
         ChillFreezers(elapsed); // Moderne: wie kalt es in den Gefriertruhen ist, danach richtet sich alles Weitere (GameServer.Stainless.cs)
         RipenCheese(elapsed);
+        GrowSpawn(elapsed); // Pilzbrut im versiegelten Steintopf (GameServer.ShroomFarm.cs)
         CoolGelPads(elapsed); // Strom: Gelkompressen werden im Kühlschrank kalt (GameServer.Outfit.cs)
         TickMelting(elapsed); // Speiseeis, Eis und Schnee (GameServer.Icebox.cs)
         StartBagSpoilage(elapsed); // in manchen Taschen hält Essen länger (GameServer.Bags.cs)
@@ -795,7 +807,7 @@ public sealed partial class GameServer
         var shifts = new Dictionary<int, int>();
         foreach (var c in _containers.Values)
         {
-            if (c.IsEmpty || c.Kind is ContainerKind.DryRack or ContainerKind.FlowerPot or ContainerKind.Planter) continue; // das Trockengestell zählt selbst (GameServer.Larder.Drying.cs), im Topf wächst es weiter
+            if (c.IsEmpty || c.Kind is ContainerKind.DryRack or ContainerKind.FlowerPot or ContainerKind.Planter || ShroomFarm.IsHost(c.Kind)) continue; // das Trockengestell zählt selbst (GameServer.Larder.Drying.cs), im Topf wächst es weiter
             // Warm hält nur, was auch brennt: ohne geladenen Block steht die Temperatur still und kostet keinen Brennstoff
             bool hot = c.Temperature > 75 && _world.IsLoaded(c.Pos.X, c.Pos.Y, c.Pos.Z);
             double rate = c.Kind is ContainerKind.Henbox or ContainerKind.FishTrap or ContainerKind.Tank || hot || c is { Kind: ContainerKind.SmokeRack, Lit: true } ? 0 : Icebox.Is(c.Kind) ? IceboxRate(c) : c.Kind == ContainerKind.Freezer ? Stainless.FreezerRate(c.Temperature) : c is { Kind: ContainerKind.Fridge, Lit: true } ? Farming.FridgeRate

@@ -44,7 +44,8 @@ public sealed partial class TerrainGenerator
             columns.Enter(x, z, h);
             if (Rocks.HoldsFlint(columns.At(h - UnderSoil, out _))) return BlockIds.LooseFlint;
         }
-        return ClimatePlant(x, z, h, top) ?? (grass ? PlantAt(x, z, h) : BlockIds.Air);
+        ushort plant = ClimatePlant(x, z, h, top) ?? (grass ? PlantAt(x, z, h) : BlockIds.Air);
+        return plant is BlockIds.Air or BlockIds.TallGrass && Soil.CanPlant(top) && BerryBushAt(x, z, h + 1) is var bush && bush != BlockIds.Air && !RedClayAt(x, z) ? bush : plant; // auf rotem Ton wurzelt keiner
     }
 
     // ---------------- Vintage-Treue 2: Feuersteinadern, wilde Feldfrüchte, lose Stöcke ----------------
@@ -115,7 +116,7 @@ public sealed partial class TerrainGenerator
         return System.Math.Clamp(litter * (IsSteppe(x, z) ? 0.2 : 1), 0, 1);
     }
 
-    /// <summary>Unter Riesen: Laubstreu, und so viel mehr Farn und Pilze je Säule (vorläufig von Claude).</summary>
+    /// <summary>Unter Riesen: Laubstreu, und so viel mehr Farn und freie Stellen (früher Pilze) je Säule (vorläufig von Claude).</summary>
     public const double GiantLitter = 1, GiantFern = 0.22, GiantMushrooms = 0.035;
 
     /// <summary>In einer Sonnenlücke im Wald (<see cref="SunAt"/>): so viel mehr Farn und so viele Blumen je Säule (vorläufig von Claude).</summary>
@@ -165,13 +166,13 @@ public sealed partial class TerrainGenerator
         return BlockIds.Air;
     }
 
-    /// <summary>Pflanze auf Grasboden: hohes Gras auf Wiesen (in Steppe und Sumpf mehr), ab und zu ein Beerenstrauch am Waldrand.</summary>
+    /// <summary>Pflanze auf Grasboden: hohes Gras auf Wiesen (in Steppe und Sumpf mehr). Beerensträucher stehen in eigenen Flecken (<see cref="BerryBushAt"/>).</summary>
     private ushort PlantAt(int x, int z, int h)
     {
         double forest = ForestNoise(x, z);
         double r = Hashing.Unit(Seed, x, 13, z);
         double bush = forest > -0.1 && forest < 0.35 ? 0.006 : 0.0015;
-        if (r < bush) return r < bush * 0.5 ? BlockIds.BerryBushRipe : BlockIds.BerryBush;
+        if (r < bush) return BlockIds.TallGrass; // hier standen bis Fassung 0.3 die alten Beerensträucher; alles andere bleibt, wo es war
         // Vintage Story: lose Stöcke liegen unter Bäumen (blockpatches/other.json), im Wald viele, am Waldrand wenige (Mengen vorläufig)
         double sticks = forest > 0.15 ? 0.045 : forest > -0.2 ? 0.01 : 0;
         if (Hashing.Unit(Seed, x, 17, z) < sticks) return BlockIds.LooseSticks;
@@ -224,10 +225,10 @@ public sealed partial class TerrainGenerator
             double fern = (wood * (0.04 + 0.16 * wet) + giant * GiantFern + sun * SunFern) * (cold ? 0.25 : 1);
             if (u < shrub) return BlockIds.Shrub;
             if (u < shrub + fern) return BlockIds.Fern;
-            // Grafik-Plan, Teil 29: Pilze im Wald, mehr wo es feucht ist; jeder dritte ein Fliegenpilz
+            // Grafik-Plan, Teil 29: Hier standen einmal Pilze. Sie kommen jetzt aus ihrem Myzel (TerrainGenerator.Mushrooms.cs); der Platz bleibt frei für Gras, sonst wüchse etwas anderes nach
             double shroom = (wood * ForestMushrooms + giant * GiantMushrooms) * (0.5 + wet) * (cold ? 0.3 : 1);
             if (u < shrub + fern + shroom)
-                return Hashing.Unit(Seed, x, 41, z) < 0.33 ? (ushort)(BlockIds.Mushroom0 + 1) : BlockIds.Mushroom0;
+                return BlockIds.Air;
             // Grafik-Plan, Teil 31: in warmen, feuchten Gegenden Großblatt und Bromelien (im Wald mehr)
             if (tropic > 0)
             {
@@ -269,7 +270,7 @@ public sealed partial class TerrainGenerator
     /// <summary>Teil 31: Großblatt und Bromelien je Säule, außerhalb und zusätzlich im dichten Wald; Lianen je Laubblock an der Kronenunterseite (vorläufig von Claude).</summary>
     public const double TropicBigLeaf = 0.02, TropicBigLeafWood = 0.09, TropicBromeliad = 0.012, TropicBromeliadWood = 0.03, TropicVines = 0.3;
 
-    /// <summary>Teil 29: Pilze je Säule im dichten Wald bei mittlerem Regen (vorläufig von Claude).</summary>
+    /// <summary>Teil 29: Säulen im dichten Wald bei mittlerem Regen, die früher einen Pilz trugen und jetzt frei bleiben.</summary>
     public const double ForestMushrooms = 0.012;
 
     /// <summary>Anteil der Säulen mit einer Blume auf einer Lichtung (vorläufig von Claude).</summary>

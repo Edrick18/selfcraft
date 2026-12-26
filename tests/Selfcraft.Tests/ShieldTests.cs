@@ -29,7 +29,7 @@ public static class ShieldTests
             Assert.True(info.Metal == metal && info.Size == size && def.MaxStack == 1 && def.Durability == info.Durability, def.Name);
             Assert.True(ItemCatalog.Listed.Any(d => d.Id == id), $"{def.Name} im Nachschlagewerk");
             string uses = ItemCatalog.OtherUses(id);
-            Assert.True(uses.Contains($"Blockt {info.Block * 100:0} % von vorn (Umschalt halten)") && uses.Contains($"hält {info.Durability}"), uses);
+            Assert.True(uses.Contains($"Fängt von vorn {info.Flat:0.#} Schaden je Schlag ab (Umschalt halten), von einem Geschoss {info.FlatShot:0.#}") && uses.Contains($"hält {info.Durability}"), uses);
             Assert.True(ItemRegistry.Describe(new ItemStack(id, 1, 3)).Contains($"{info.Durability - 3}/{info.Durability}"), "Zustand mit Haltbarkeit");
             Assert.True(Models.Shield(id) is { Count: > 10 } && !Models.Item(id).IsEmpty, $"{def.Name} hat einen Körper");
         }
@@ -38,7 +38,7 @@ public static class ShieldTests
         foreach (var metal in Shields.Stuffs)
         {
             var sizes = Shields.Sizes.Select(s => ItemRegistry.Shield(Shields.Of(metal, s))!).ToList();
-            Assert.True(sizes[0].Block < sizes[1].Block && sizes[1].Block < sizes[2].Block, "Block je Größe");
+            Assert.True(sizes[0].Flat < sizes[1].Flat && sizes[1].Flat < sizes[2].Flat && sizes[0].FlatShot < sizes[2].FlatShot, "fängt je Größe mehr ab");
             Assert.True(sizes[0].Durability < sizes[1].Durability && sizes[1].Durability < sizes[2].Durability, "Haltbarkeit je Größe");
             Assert.True(sizes[0].Walk > sizes[1].Walk && sizes[1].Walk > sizes[2].Walk, "Tempo je Größe");
             var high = Shields.Sizes.Select(s => Models.Shield(Shields.Of(metal, s))!)
@@ -111,6 +111,26 @@ public static class ShieldTests
             "Bogen und Armbrust auch");
     }
 
+    /// <summary>Winkel, Zufall und Werte wie in Vintage Story (WearableStats.applyShieldProtection; shield.json).</summary>
+    [Test]
+    public static void ShieldsCoverAConeInFront()
+    {
+        // Blick nach −Z; Angreifer im Winkel daneben, Höhe in Grad
+        static bool Covers(double aside, double above = 0, double look = 0)
+        {
+            double a = aside * System.Math.PI / 180, h = above * System.Math.PI / 180;
+            return Shields.Covers(0, look * System.Math.PI / 180, new Vec3d(System.Math.Sin(a) * System.Math.Cos(h), System.Math.Sin(h), -System.Math.Cos(a) * System.Math.Cos(h)));
+        }
+        Assert.True(Covers(0) && Covers(59) && Covers(-59) && !Covers(61) && !Covers(180), "60° zu jeder Seite");
+        Assert.True(Covers(30, above: 60) && !Covers(0, above: 80) && Covers(0, above: 80, look: 60) && Covers(180, above: 80, look: 85), "von steil oben nur, wer hinaufsieht");
+
+        var iron = ItemRegistry.Shield(Shields.Of(Metal.Iron, ShieldSize.Round))!;
+        Assert.True(iron.Flat == 5 && iron.FlatShot == 10, "runder Eisenschild: 5 Schaden je Schlag, 10 vom Geschoss");
+        float Average(bool raised, bool shot) => (float)Enumerable.Range(0, 1000).Average(i => Shields.Catches(iron, raised, shot, i / 1000.0));
+        Assert.True(System.Math.Abs(Average(true, false) - 4.5) < 0.01 && System.Math.Abs(Average(false, false) - 1) < 0.01 && System.Math.Abs(Average(true, true) - 10) < 0.01
+                    && System.Math.Abs(Average(false, true) - 2) < 0.01, "erhoben 9 von 10 Schlägen und jedes Geschoss, hängend jeden fünften Angriff");
+    }
+
     [Test]
     public static void MessagesCarrySneakAndBlocking()
     {
@@ -142,7 +162,7 @@ public static class ShieldTests
             using var server = new GameServer(new ServerOptions
             {
                 WorldDirectory = dir, WorldName = "Testwelt", Seed = 4711, Port = 0, BindAddress = IPAddress.Loopback,
-                ViewDistance = 2, SpawnCreatures = false,
+                ViewDistance = 2, SpawnCreatures = false, Admins = ["Anna"],
             });
             server.Start();
             using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
@@ -157,7 +177,9 @@ public static class ShieldTests
 
             ushort shield = Shields.Of(Metal.Bronze, ShieldSize.Round), sword = Metals.Tool(Metal.Iron, MetalTool.Sword),
                 halberd = ToolForms.Of(Metal.Iron, ToolForm.Halberd);
-            float share = ItemRegistry.Shield(shield)!.Block;
+            const float Blow = 6;
+            float caught = ItemRegistry.Shield(shield)!.Flat, flat = Blow - caught;
+            Assert.True(caught == 4.5f && ItemRegistry.Shield(shield)!.FlatShot == 7, "runder Bronzeschild");
             server.SetSlotForTest("Anna", 0, new ItemStack(sword, 1));
             server.SetSlotForTest("Anna", 1, new ItemStack(shield, 1));
             server.SetSlotForTest("Anna", 2, new ItemStack(halberd, 1));
@@ -175,35 +197,58 @@ public static class ShieldTests
                 a.SendMove(at, 0, 0, sneak);
                 Assert.Eventually(() => b.OthersBlocking.Contains(a.PlayerId) == blocks, Pump, blocks ? "blockt" : "blockt nicht");
             }
-            // Angriff mit 1 Schaden aus einer Richtung (Grad von vorn), gibt zurück, was ankam (klein, damit Anna es überlebt)
-            float Hit(double degrees)
+            // Angriff aus einer Richtung (Grad von vorn), gibt zurück, was ankam; vorher wieder heil und nicht mehr unverwundbar
+            float Hit(double degrees, bool shot = false)
             {
+                a.SendChat("/heilen");
+                Assert.Eventually(() => a.Stats!.Health >= a.Stats.MaxHealth - 0.01f, Pump, "geheilt");
+                Wait(0.6);
                 float before = a.Stats!.Health;
                 double r = degrees * System.Math.PI / 180;
-                server.AttackPlayerForTest("Anna", 1, at + new Vec3d(3 * System.Math.Sin(r), 0, -3 * System.Math.Cos(r)));
-                Assert.Eventually(() => a.Stats!.Health < before - 0.05f, Pump, "Angriff kommt an");
+                server.AttackPlayerForTest("Anna", Blow, at + new Vec3d(3 * System.Math.Sin(r), 0, -3 * System.Math.Cos(r)), shot: shot);
+                Wait(0.3);
                 return before - a.Stats!.Health;
             }
-            void Expect(float expected, float got, string what) => Assert.True(System.Math.Abs(expected - got) < 0.15f, $"{what}: {got:0.00} statt {expected:0.00}");
+            void Wait(double seconds)
+            {
+                var until = DateTime.UtcNow.AddSeconds(seconds);
+                while (DateTime.UtcNow < until) { Pump(); Thread.Sleep(10); }
+            }
+            void Expect(float expected, float got, string what) => Assert.True(System.Math.Abs(expected - got) < 0.1f, $"{what}: {got:0.00} statt {expected:0.00}");
+            void Worn(int points, string what) => Assert.Eventually(() => a.OffHand.Data == points, Pump, what);
 
-            Expect(1, Hit(0), "ohne Umschalt");
-            Assert.Equal(0, a.OffHand.Data, "ohne Blocken nutzt sich nichts ab");
+            Sneak(false, blocks: false);
+            server.LuckForTest = 0.5; // erhoben erwischt er den Schlag, hängend nicht
+            Expect(Blow, Hit(0), "ohne Umschalt");
+            Worn(1, "auch am hängenden Arm streift ihn jeder Schlag von vorn");
+            server.LuckForTest = 0.1;
+            Expect(flat, Hit(0), "manchmal fängt er auch hängend");
+            Worn(2, "abgenutzt");
 
+            server.LuckForTest = 0.5;
             Sneak(true, blocks: true);
-            Expect(1 - share, Hit(0), "von vorn");
-            Assert.Eventually(() => a.OffHand.Data == 1, Pump, "der Schild nutzt sich ab");
-            Expect(1 - share, Hit(95), "schräg von der Seite");
-            Expect(1, Hit(110), "zu weit seitlich");
-            Expect(1, Hit(180), "von hinten");
-            Assert.Eventually(() => a.OffHand.Data == 2, Pump, "nur Geblocktes nutzt ab");
+            Expect(flat, Hit(0), "von vorn");
+            Expect(flat, Hit(55), "schräg von der Seite");
+            Worn(4, "je Schlag einmal");
+            Expect(Blow, Hit(65), "zu weit seitlich");
+            Expect(Blow, Hit(180), "von hinten");
+            Worn(4, "was er nicht deckt, nutzt ihn nicht ab");
+            Expect(0, Hit(0, shot: true), "ein Geschoss fängt er ganz");
+            server.LuckForTest = 0.95;
+            Expect(Blow, Hit(0), "jeder zehnte Schlag geht daran vorbei");
+            Worn(6, "beide haben ihn gestreift");
+            server.LuckForTest = 0.5;
 
             a.SelectSlot(2);
             Assert.Eventually(() => !b.OthersBlocking.Contains(a.PlayerId), Pump, "mit der Hellebarde nicht");
-            Expect(1, Hit(0), "Hellebarde");
+            server.LuckForTest = 0.1;
+            Expect(Blow, Hit(0), "beide Hände an der Hellebarde: auch kein hängender Schild");
+            Worn(6, "und er bekommt nichts ab");
+            server.LuckForTest = 0.5;
             a.SelectSlot(0);
             Assert.Eventually(() => b.OthersBlocking.Contains(a.PlayerId), Pump, "wieder mit dem Schwert");
             Sneak(false, blocks: false);
-            Expect(1, Hit(0), "Umschalt losgelassen");
+            Expect(Blow, Hit(0), "Umschalt losgelassen");
 
             // fast verbraucht: der nächste geblockte Schlag zerbricht ihn
             a.SwapHands();
@@ -213,7 +258,7 @@ public static class ShieldTests
             a.SwapHands();
             Assert.Eventually(() => a.OffHand.Id == shield && a.Inventory[0].Id == sword, Pump, "wieder in der Nebenhand");
             Sneak(true, blocks: true);
-            Expect(1 - share, Hit(0), "der letzte Schlag zählt noch");
+            Expect(flat, Hit(0), "der letzte Schlag zählt noch");
             Assert.Eventually(() => a.OffHand.IsEmpty && chat.Any(t => t == $"{ItemRegistry.Get(shield).Name} ist zerbrochen."), Pump, "zerbrochen");
             Assert.Eventually(() => !b.OthersBlocking.Contains(a.PlayerId), Pump, "ohne Schild kein Blocken");
         }

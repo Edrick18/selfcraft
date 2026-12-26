@@ -1,0 +1,173 @@
+# {0} gin
+Am {0} läuft ein Tier im Kreis und dreht mit dem Zugbaum eine Welle. Das gibt Kraft, wo kein Bach fließt und kein Wind weht. Dafür will das Tier Futter.
+	At the {0}, an animal walks in a circle and turns a shaft with the draw beam. That gives you shaft power where no stream flows and no wind blows. In return, the animal wants feed.
+# {0} gin, {1} Draft.GinSize, {2} Draft.GinSize
+Der {0} ist zwei Blöcke hoch und steht in der Mitte eines Platzes von {1} × {2} Blöcken. Der Boden muss eben und fest sein, darüber bleiben zwei Blöcke frei.
+	The {0} is two blocks high and stands in the middle of an area of {1} × {2} blocks. The ground must be level and solid, with two free blocks above it.
+# {0} trough
+Direkt neben der Säule darf ein {0} stehen, aber nichts Höheres.
+	Right next to the post there may be {0:a}, but nothing taller.
+Die Welle geht oben und unten hinaus. Setz ein Winkelgetriebe oder eine stehende Achse darauf: So läuft die Achse über dem Rücken des Tiers davon.
+	The shaft comes out at the top and the bottom. Place an angled gear or an upright axle on top: that way the axle leads off above the animal's back.
+Oder führ die Achse unter dem Boden weiter. Dann bleibt der ganze Platz frei.
+	Or lead the axle away under the ground. Then the whole area stays clear.
+# {0} gin
+Passt etwas nicht, steht am {0}, welcher Block stört.
+	If something does not fit, the {0} shows which block is in the way.
+Anspannen
+	Hitching up
+# {0} gin
+Führ ein Tier im Halfter heran und klick den {0} mit der rechten Maustaste an. Es geht von selbst zum Zugbaum.
+	Lead up an animal in a halter and right-click the {0}. The animal walks to the draw beam by itself.
+# {0} gin
+Rechtsklick auf das Tier oder den {0} spannt es ab, dann hängt es wieder an deinem Seil.
+	Right-click the animal or the {0} to unhitch it; it is then back on your rope.
+An jedem zieht nur ein Tier.
+	Only one animal can pull at each one.
+gibt Kraft
+	Gives shaft power
+Ziege, Schaf, Schwein
+	Goat, sheep, pig
+Das Tier läuft nur, wenn eine Maschine im Netz etwas zu tun hat, auch nachts.
+	The animal walks only when a machine in the network has work to do, at night too.
+Wollen die Maschinen mehr Kraft, als es hat, geht es langsamer.
+	If the machines want more shaft power than it has, it walks more slowly.
+Ist eine Bremse angezogen, wartet es.
+	If a brake is applied, it waits.
+Futter
+	Feed
+# {0} 1 / Draft.GinAppetite:0
+Bei der Arbeit frisst es alle {0} Stunden im Spiel eine Portion mehr als sonst.
+	While working, it eats one portion more than usual every {0} game hours.
+# {0} trough, {1} grain, {2} days:0
+Stell einen {0} neben die Säule oder außen an den Platz. Im Vorbeigehen nimmt es sich, was es braucht. {1} Getreide reichen {2} Tage.
+	Put {0:a} next to the post or at the edge of the area. The animal takes what it needs as it walks past. {1} grain last {2} days.
+# {0} gin, {1} Draft.GinHungry, {2} trough
+Hat es nichts mehr im Bauch, bleibt es stehen, auch wenn es gut genährt ist. Am Tier und am {0} steht dann „{1}“. Liegt wieder etwas im {2}, läuft es weiter.
+	When its stomach is empty it stops, even if it is otherwise well fed. The animal and the {0} then show “{1}”. As soon as there is something in the {2} again, it walks on.
+Pflügen und Ziehen
+	Plowing and pulling
+# {0} NameOf(plow)
+Der {0} macht aus Wiese Acker, Bahn für Bahn. Ein Tier im Halfter zieht ihn, du gehst hinterher und hältst ihn am Griff.
+	The {0} turns meadow into farmland, strip by strip. An animal in a halter pulls it, and you walk behind and hold it by the handle.
+# {0} NameOf(plow)
+Nimm den {0} in die Hand und klick rechts auf das Tier: Er hängt dran, und du führst es.
+	Hold the {0} and right-click the animal: the plow is hitched up, and you guide the animal.
+Geh vorwärts: Das Tier geht voraus, dorthin, wohin du blickst. Bleibst du stehen, steht es auch.
+	Walk forward: the animal goes ahead, wherever you look. When you stop, it stops too.
+Blick gerade in eine Himmelsrichtung, dann bleibt die Bahn schnurgerade. Am Ende drehst du dich um: Das Tier geht im Bogen um dich herum, und die nächste Bahn liegt neben der letzten.
+	Look straight in one compass direction to keep the strip perfectly straight. At the end, turn around: the animal walks around you in an arc, and the next strip lies beside the last one.
+Mit Umschalt hebst du die Schar aus dem Boden. So kommst du zum Feld, ohne den Weg aufzureißen.
+	With Shift you lift the plowshare out of the ground. That way you get to the field without tearing up the path.
+# {0} NameOf(plow)
+Rechtsklick auf das Tier oder auf den {0} selbst nimmt ihn wieder ab. Hast du es losgelassen, nimmt der erste Klick nur das Seil wieder auf.
+	Right-click the animal or the {0} itself to unhitch it again. If you have let go of the animal, the first click only picks the rope up again.
+Bahn
+	Strip
+Felder je Minute
+	Blocks plowed per minute
+Schaf und Schwein pflügen wie die Ziege.
+	Sheep and pigs plow like goats.
+Die Schar greift, wo auch die Hacke greift: Erde und Gras, darüber Luft oder Gras. Wege, Stein und alles, worauf etwas steht, bleiben, wie sie sind. Über Zäune kommt sie nicht.
+	The plowshare works wherever the hoe works: soil and grass, with air or grass above. Paths, stone and anything with something standing on it stay as they are. It cannot get over fences.
+# {0} NameOf(plow), {1} Draft.PlowUses
+Der {0} hält {1} Felder.
+	The {0} lasts for {1} blocks.
+# {0} Nutrients.Names[0], {1} Draft.Turf.N, {2} Nutrients.Names[1], {3} Draft.Turf.P, {4} Nutrients.Names[2], {5} Draft.Turf.K, {6} Draft.Weeds.N, {7} Draft.Weeds.P, {8} Draft.Weeds.K
+Untergepflügtes Gras düngt: {0} {1}, {2} {3}, {4} {5} wandern nach und nach in den Boden. Stand hohes Gras darauf, kommen {6}, {7} und {8} dazu. Die Hacke wirft das Gras nur weg.
+	Grass that is plowed under is fertilizer: {0} {1}, {2} {3} and {4} {5} gradually go into the soil. If tall grass grew on it, {6}, {7} and {8} are added. The hoe just throws the grass away.
+Karren hinter dem Tier
+	Cart behind the animal
+# {0} NameOf(cart)
+Führ das Tier zum {0} und klick ihn mit Umschalt rechts an: Er hängt hinter dem Tier statt an dir, deine Hände bleiben frei, und du läufst so schnell wie sonst.
+	Lead the animal to the {0} and Shift+right-click the {0}: it is hitched to the animal instead of you, your hands stay free, and you walk as fast as usual.
+Noch einmal mit Umschalt auf Karren oder Tier: Er ist wieder los.
+	Shift+right-click the cart or the animal again to unhitch it.
+Rechtsklick ohne Umschalt öffnet ihn wie immer, auch unterwegs.
+	Right-click without Shift opens it as always, even on the move.
+Ein Tier zieht entweder den Pflug, den Karren oder am Göpel.
+	An animal pulls either the plow, the cart or the horse mill.
+# {0} least, {1} most, {2} N(CrystalOres.Nugget(kind))
+{0} bis {1} × {2}
+	{0} to {1} × {2}
+Hinein
+	In
+heraus
+	Out
+Erzklumpen, jede Sorte
+	Ore lump, any kind
+so viele Brocken wie der Hammer
+	as many chunks as the hammer
+Schöpfrad und Holzrinne
+	Scoop wheel and wooden flume
+Das Schöpfrad hebt Wasser ohne ein Stück Eisen. Tontöpfe am Kranz tauchen unten ein und kippen oben in eine Holzrinne aus.
+	The scoop wheel lifts water without a single piece of iron. Clay pots on the rim dip in at the bottom and tip out into a wooden flume at the top.
+Es ist 3 × 3 groß und steht wie ein Wasserrad: Beim Setzen schaust du an der Achse entlang auf das Rad. Unter der Nabe muss Wasser sein, fließend oder still.
+	It is 3 × 3 and stands like a water wheel: when you place it, you look straight along the axle. There must be water below the hub, flowing or still.
+Es gießt zu dir hin aus. Dort steht die Holzrinne: vor dem Rad, einen Block höher als die Nabe. Liegt schon eine Achse oder eine Rinne da, dreht es sich passend.
+	It pours out toward you. That is where the wooden flume goes: in front of the wheel, one block higher than the hub. If there is already an axle or a flume, the wheel turns to match.
+Die Achse kommt von hinten oder von vorn; mehrere Räder können hintereinander an einer Achse sitzen.
+	The axle comes from behind or from the front; several wheels can sit one behind the other on the same axle.
+# {0} Draft.ScoopFlow:0, {1} Draft.ScoopLift, {2} Draft.ScoopDemand
+Bei voller Kraft hebt es {0} Liter je Minute {1} Blöcke hoch und braucht {2} Kraft. Mehrere Räder an einer Rinne zählen zusammen.
+	At full shaft power it lifts {0} liters per minute {1} blocks high and needs {2} shaft power. Several wheels on one flume add up.
+Es drückt nicht wie eine Pumpe: Das Wasser läuft waagerecht weiter und fällt in eine Rinne darunter, aber es steigt nirgends.
+	It does not push like a pump: the water runs on along the level and drops into a flume below, but it never rises.
+# {0} Draft.FlumeRadius, {1} Draft.FlumeUse:0.#, {2} Draft.ScoopFlow / Draft.FlumeUse:0
+Eine Rinne mit Wasser hält Äcker im Umkreis von {0} Blöcken feucht, auf gleicher Höhe oder einen Block tiefer. In jeder versickern {1} Liter je Minute, ein Rad reicht also für {2} Rinnen.
+	A flume with water keeps farmland within {0} blocks moist, at the same height or one block lower. {1} liters per minute seep away in each one, so one wheel is enough for {2} flumes.
+Am Ende kann die Rinne auch in ein Wasserrohr laufen.
+	At its end, the flume can also run into a water pipe.
+# {0} StampMotion.Stamps
+Die Nocken der Welle heben {0} schwere Stempel an, einen nach dem anderen fallen sie in den Steintrog und zerstoßen, was darin liegt.
+	The cams on the shaft lift {0} heavy stamps. One after another they drop into the stone trough and crush whatever is in it.
+Es ist zwei Blöcke hoch, der Trog zeigt beim Setzen zu dir. Die Achse läuft quer hindurch; beide Enden gehen.
+	It is two blocks high, and the trough faces you when you place it. The axle runs crosswise through it; either end works.
+# {0} HandFed.Many
+Rechtsklick legt ein Stück in den Trog, mit Strg {0}. Die leere Hand nimmt zuerst heraus, was fertig ist, danach den Rest. Trichter, Rutsche und Greifer füllen und leeren ihn auch.
+	Right-click puts one piece in the trough, with Ctrl {0}. Your empty hand first takes out what is done, then the rest. Hoppers, chutes and grabbers can fill and empty it too.
+# {0} Draft.StampDemand, {1} StampMotion.Strikes
+Es braucht {0} Kraft, aber nur, solange etwas im Trog liegt. {1}-mal je Umdrehung fällt ein Stempel.
+	It needs {0} shaft power, but only while there is something in the trough. A stamp drops {1} times per turn.
+Erzklumpen zerstößt es so gut wie der Hammer, nur von allein und ohne Verschleiß.
+	It crushes ore lumps as well as the hammer does, only by itself and without wear.
+# {0} share
+Aus Erzkristallen holt es {0} % mehr Brocken als der Hammer, aufgerundet: Auch der Grus bleibt im Trog.
+	From ore crystals it gets {0}% more chunks than the hammer, rounded up: the grit stays in the trough too.
+Knochen und Kalkstein geben so viel wie in der Mühle. Was Mehl werden soll, gehört in die Mühle.
+	Bones and limestone give as much as in the mill. Anything you want as flour belongs in the mill.
+Zugtiere
+	Draft animals
+Ein zahmes Tier arbeitet für dich: Es folgt dir am Seil und zieht. Am stärksten ist das Rind.
+	A tame animal works for you: it follows you on a rope and pulls. Cattle are the strongest.
+Auerochsen finden
+	Finding aurochs
+Kleine Herden grasen auf Wiesen und in der Savanne, mit einem Stier, ein paar Kühen und Kälbern. In der Heide triffst du sie nur einzeln.
+	Small herds graze on meadows and in the savanna, with one bull, a few cows and calves. On heathland you only meet them alone.
+Den Stier erkennst du am schwarzbraunen Fell mit dem hellen Strich auf dem Rücken. Kühe sind rotbraun, Kälber hell und ohne Hörner.
+	You can tell the bull by its black-brown coat with the pale stripe along its back. Cows are reddish brown, calves are pale and have no horns.
+Ein Stier wehrt sich fast immer, wenn du ihn triffst, eine Kuh manchmal. Er nimmt dich auf die Hörner.
+	A bull almost always fights back when you hit it, a cow sometimes. It gores you with its horns.
+Zahm machen
+	Taming
+Zäun das Tier ein und füttere es, vom Boden oder aus dem Futtertrog. Hat es bei dir gefressen, ist es zahm.
+	Fence the animal in and feed it, from the ground or from a feeding trough. Once it has eaten at your place, it is tame.
+Was auf deinem Hof geboren wird, ist von Anfang an zahm.
+	Any animal born on your farm is tame from the start.
+# {0} halter, {1} halter
+{0} in die Hand, Rechtsklick auf ein zahmes, ausgewachsenes Tier: Es trägt das {1} und folgt dir am Seil.
+	{0} in hand, right-click a tame, fully grown animal: it wears the {1} and follows you on the rope.
+Rechtsklick mit leerer Hand lässt es stehen. Noch ein Rechtsklick, und es kommt wieder mit.
+	Right-click with an empty hand to leave it standing. Right-click again and it comes along.
+# {0} halter
+Umschalt und Rechtsklick nimmt das {0} ab, du bekommst es zurück. Erlegst du das Tier, fällt es zu Boden.
+	Shift+right-click takes the {0} off, and you get it back. If you kill the animal, the {0} drops to the ground.
+# {0} Draft.LeadBreakAway:0
+Bleibt das Tier hinter einem Hindernis hängen, rutscht dir das Seil ab {0} Blöcken aus der Hand.
+	If the animal gets stuck behind an obstacle, the rope slips out of your hand at a distance of {0} blocks.
+Auch im Halfter lässt sich eine Kuh melken.
+	You can milk a cow even while it wears a halter.
+Wer wie stark zieht
+	How strongly each one pulls
+Die Kraft zählt wie bei Wasserrad und Windrotor. Jungtiere, Rehe und Wölfe ziehen nicht.
+	The strength counts like the shaft power of the water wheel and the wind rotor. Young animals, roe deer and wolves do not pull.

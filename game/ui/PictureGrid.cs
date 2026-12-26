@@ -38,8 +38,8 @@ public partial class PictureGrid : VBoxContainer
         Say("", "");
     }
 
-    /// <summary>Ein Stück; was fehlt, liegt blass im Loch und lässt sich nicht wählen.</summary>
-    public Button Add(string name, string cost, ushort output, int id, Action pressed, bool enough = true)
+    /// <summary>Ein Stück; was fehlt, liegt blass im Loch und lässt sich nicht wählen. Kommen mehrere heraus, steht die Zahl in der Ecke wie im Gepäck.</summary>
+    public Button Add(string name, string cost, ushort output, int id, Action pressed, bool enough = true, int count = 1)
     {
         var b = new Button { CustomMinimumSize = new Vector2(Hole, Hole), Name = $"recipe_{id}", Disabled = !enough };
         b.AddThemeStyleboxOverride("normal", UiTheme.Slot);
@@ -55,6 +55,12 @@ public partial class PictureGrid : VBoxContainer
         };
         picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, margin: 8);
         b.AddChild(picture);
+        if (count > 1)
+        {
+            var many = InventoryScreen.OutlinedLabel();
+            (many.Text, many.HorizontalAlignment, many.Position, many.Size) = (count.ToString(), HorizontalAlignment.Right, new Vector2(2, Hole - 26), new Vector2(Hole - 9, 22));
+            b.AddChild(many);
+        }
         b.MouseEntered += () => Say(name, cost);
         b.FocusEntered += () => Say(name, cost);
         b.Pressed += pressed;

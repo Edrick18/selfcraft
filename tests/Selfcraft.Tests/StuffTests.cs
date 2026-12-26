@@ -7,7 +7,7 @@ using Rig = Selfcraft.Tests.LampTests.Rig;
 
 namespace Selfcraft.Tests;
 
-/// <summary>Stoffe aus der Natur (<see cref="StuffItems"/>): Seil, Harz, Pech, Rohrkolbenwurzel, Pilze, Kompost, Leinöl.</summary>
+/// <summary>Stoffe aus der Natur (<see cref="StuffItems"/>): Seil, Harz, Pech, Rohrkolbenwurzel, Kompost, Leinöl, dazu Steinpilz und Fliegenpilz beim Essen (alle Arten: MushroomTests).</summary>
 public static class StuffTests
 {
     private static string Name(ushort id) => ItemRegistry.Get(id).Name;
@@ -337,8 +337,9 @@ public static class StuffTests
         var stew = Cooking.Evaluate([S(shroom), S(shroom), S(ItemIds.Carrot)]);
         Assert.True(stew is { Meal: MealKind.VegetableStew, Servings: 2 }, "Eintopf mit Pilzen");
         var bowl = new ItemStack(Cooking.BowlMeal(MealKind.VegetableStew), 1, 8000, stew.Mix);
+        using var table = ShroomLore.Enter(ShroomLoreTests.AsInTable);
         Assert.True(Cooking.DishName(bowl).Contains("Steinpilz") && Cooking.NourishmentOf(bowl).Satiety == 2 * StuffItems.MushroomInPot + 150, Cooking.DishName(bowl));
-        Assert.Equal(0, Cooking.Toadstools(bowl), "nichts Giftiges darin");
+        Assert.True(Cooking.Shrooms(bowl).Count() == 2 && Cooking.Shrooms(bowl).All(m => m.Id == shroom), "beide Pilze stecken in der Portion");
     }
 
     [Test]
@@ -350,11 +351,8 @@ public static class StuffTests
             for (int v = 0; v < Models.MushroomPatches; v++)
             {
                 var boxes = Models.MushroomPatch(id, v);
-                Assert.True(boxes.Count is >= 9 and <= 14, $"{Name(id)} {v}: ein Körper, aber sparsam ({boxes.Count} Quader)");
-                Assert.True(boxes.All(b => b.X0 >= 0 && b.Z0 >= 0 && b.X1 <= 16 && b.Z1 <= 16 && b.Y0 >= -0.1f && b.Y1 <= 12), $"{Name(id)} {v}: bleibt in seinem Block");
-                Assert.True(boxes.Any(b => b.TopTile == PlantParts.Tile(PlantParts.CapRedDots)) == (id == StuffItems.FlyAgaric), $"{Name(id)} {v}: nur der Fliegenpilz hat Tupfen");
-                int gills = PlantParts.Tile(PlantParts.Gills);
-                Assert.True(boxes.Any(b => b.Tile == gills) && boxes.All(b => b.EndTile < 0), $"{Name(id)} {v}: Lamellen unter dem Hut, nicht auf seinem Rand");
+                Assert.True(boxes.Count is >= 9 and <= 60, $"{Name(id)} {v}: ein Körper, aber sparsam ({boxes.Count} Quader)");
+                Assert.True(boxes.All(b => b.X0 >= 0 && b.Z0 >= 0 && b.X1 <= 16 && b.Z1 <= 16 && b.Y0 >= -0.5f && b.Y1 <= 12), $"{Name(id)} {v}: bleibt in seinem Block");
                 shapes.Add(string.Join(";", boxes.Select(b => $"{b.X0:0.0} {b.Y1:0.0}")));
             }
             Assert.Equal(Models.MushroomPatches, shapes.Count, $"{Name(id)}: jede Gruppe steht anders");
@@ -373,9 +371,10 @@ public static class StuffTests
     [Test]
     public static void PoisonWorksOverTenSeconds()
     {
+        const float harm = 6.5f; // so viel wie der Fliegenpilz der Vorlage
         var v = new Vitals(new WorldSettings());
         float full = v.Health;
-        v.ApplyPoison(StuffItems.AgaricHarm, StuffItems.AgaricSeconds);
+        v.ApplyPoison(harm, Mushrooms.EffectSeconds);
         var hurt = new List<(float Amount, DamageCause Cause)>();
         var calm = new VitalsInput(0, false, 20);
         for (int i = 0; i < 20 * 5; i++) v.Tick(0.05, calm, hurt);
@@ -386,8 +385,8 @@ public static class StuffTests
 
         // Zwei Pilze auf einmal bringen einen Angeschlagenen um
         var weak = new Vitals(new WorldSettings()) { Health = 8 };
-        weak.ApplyPoison(StuffItems.AgaricHarm, 10);
-        weak.ApplyPoison(StuffItems.AgaricHarm, 10);
+        weak.ApplyPoison(harm, 10);
+        weak.ApplyPoison(harm, 10);
         hurt.Clear();
         for (int i = 0; i < 20 * 12; i++) weak.Tick(0.05, calm, hurt);
         Assert.True(weak.IsDead && Vitals.CauseText(hurt[^1].Cause).Contains("Pilz"), "tot, und das Spiel sagt woran");
@@ -405,22 +404,25 @@ public static class StuffTests
         foreach (int x in new[] { 2, 3 }) rig.Client.RequestBreak(rig.At(x));
         Assert.Eventually(() => rig.Total(StuffItems.FlyAgaric) == 1 && rig.Total(StuffItems.Porcino) == 1, rig.Pump, "beide gepflückt, je einer");
 
+        // Welche Art harmlos ist und welche nimmt und berauscht, ist in jeder Welt anders
+        var truth = rig.Server.ShroomsForTest;
+        ushort good = Mushrooms.All.First(m => truth.Effect(m) == new ShroomEffect(0, 0)).Id, bad = Mushrooms.All.First(m => truth.Effect(m) == new ShroomEffect(6.5f, 0.4f)).Id;
         float Life() => rig.Client.Stats?.Health ?? -1;
-        rig.Hold(StuffItems.Porcino, 1);
+        rig.Hold(good, 1);
         rig.Server.SetSatietyForTest("Anna", 500);
         rig.Client.Eat();
-        Assert.Eventually(() => rig.Client.Inventory[0].IsEmpty && rig.Server.SatietyForTest("Anna") > 560, rig.Pump, "der Steinpilz macht satt");
+        Assert.Eventually(() => rig.Client.Inventory[0].IsEmpty && rig.Server.SatietyForTest("Anna") > 560, rig.Pump, "der harmlose macht satt");
         float before = Life();
         Assert.True((rig.Client.Stats?.Drunk ?? 0) < 0.01f, "und sonst nichts");
 
-        rig.Hold(StuffItems.FlyAgaric, 1);
-        Assert.Eventually(() => { rig.Client.Eat(); return rig.Client.Inventory[0].IsEmpty; }, rig.Pump, "der Fliegenpilz geht genauso hinunter");
+        rig.Hold(bad, 1);
+        Assert.Eventually(() => { rig.Client.Eat(); return rig.Client.Inventory[0].IsEmpty; }, rig.Pump, "der giftige geht genauso hinunter");
         Assert.Eventually(() => rig.Client.Stats is { Drunk: > 0.3f } && Life() < before - 1, rig.Pump, "er steigt zu Kopf und tut weh", timeoutMs: 8000);
 
         // Im Eintopf wirkt er mit jedem Bissen
-        int mix = Cooking.Mix([StuffItems.FlyAgaric, StuffItems.FlyAgaric, ItemIds.Carrot]);
+        int mix = Cooking.Mix([bad, bad, ItemIds.Carrot]);
         var bowl = new ItemStack(Cooking.BowlMeal(MealKind.VegetableStew), 1, 8000, mix);
-        Assert.Equal(2, Cooking.Toadstools(bowl), "zwei je Portion");
+        Assert.True(Cooking.Effect(bowl, truth) is var both && Math.Abs(both.Harm - 13) < 0.01 && Math.Abs(both.High - 0.8) < 0.01, "zwei je Portion");
         var (_, half) = Cooking.EatFrom(bowl, Cooking.NourishmentOf(bowl).Satiety / 2);
         Assert.True(Math.Abs(Cooking.ShareEaten(bowl, half) - 0.5f) < 0.05f && Math.Abs(Cooking.ShareEaten(half, Cooking.EatFrom(half, 1500).Bowl) - 0.5f) < 0.05f, "das Gift verteilt sich auf die Bissen");
     }

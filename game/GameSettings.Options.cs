@@ -1,5 +1,6 @@
 using System;
 using Selfcraft.Core.Client;
+using Selfcraft.Core.Language;
 
 namespace Selfcraft.Game;
 
@@ -15,8 +16,18 @@ public static partial class GameSettings
     private static double _optionsUnsaved;
 
     /// <summary>Was gerade eingestellt ist; ändern nur über <see cref="Set"/>.</summary>
-    public static OptionValues Options => _options ??= OptionValues.Read((section, key) =>
-        !File.HasSectionKey(section, key) ? null : File.GetValue(section, key) is var v && v.VariantType == Godot.Variant.Type.Bool ? (bool)v ? 1 : 0 : v.AsDouble());
+    public static OptionValues Options
+    {
+        get
+        {
+            if (_options is not null) return _options;
+            _options = OptionValues.Read((section, key) =>
+                !File.HasSectionKey(section, key) ? null : File.GetValue(section, key) is var v && v.VariantType == Godot.Variant.Type.Bool ? (bool)v ? 1 : 0 : v.AsDouble());
+            // Beim allerersten Start die Sprache des Rechners; wer schon Einstellungen hat, liest deutsch weiter
+            if (_new && !ReadOnly && Godot.OS.GetLocaleLanguage() != "de") Set(GameOptions.Language, (int)GameLanguage.English);
+            return _options;
+        }
+    }
 
     /// <summary>Steigt mit jeder Änderung.</summary>
     public static int Version { get; private set; } = 1;
@@ -37,7 +48,7 @@ public static partial class GameSettings
     public static void Reset(OptionTab tab)
     {
         foreach (var option in GameOptions.All)
-            if (option.Tab == tab) Set(option, option.Default);
+            if (option.Tab == tab && option != GameOptions.Language) Set(option, option.Default);
     }
 
     /// <summary>Eine Qualitätsstufe auf einmal einstellen.</summary>
@@ -65,6 +76,8 @@ public static partial class GameSettings
 
     // ---------------- Was oft gebraucht wird ----------------
 
+    public static GameLanguage Language => (GameLanguage)Options.Int(GameOptions.Language);
+
     public static float MouseSensitivity => Options.Float(GameOptions.MouseSpeed);
 
     /// <summary>So viele Chunks weit will der Spieler sehen; wie weit er sieht, sagt der Server (<see cref="GameClient.ViewDistance"/>).</summary>
@@ -83,11 +96,17 @@ public static partial class GameSettings
     public static float HandlingVolume => Options.Float(GameOptions.HandlingVolume);
     public static float MusicVolume => Options.Float(GameOptions.MusicVolume);
 
-    /// <summary>Klopfen und Schmieden von selbst: Taste halten statt Würfel für Würfel (auch F am Werkstück und am Amboss).</summary>
+    /// <summary>Klopfen, Formen und Schmieden von selbst: Taste halten statt Würfel für Würfel (auch F am Werkstück und am Amboss).</summary>
     public static bool AutoKnap
     {
         get => Options.On(GameOptions.AutoKnap);
         set => Set(GameOptions.AutoKnap, value ? 1 : 0);
+    }
+
+    public static bool AutoClay
+    {
+        get => Options.On(GameOptions.AutoClay);
+        set => Set(GameOptions.AutoClay, value ? 1 : 0);
     }
 
     public static bool AutoSmith

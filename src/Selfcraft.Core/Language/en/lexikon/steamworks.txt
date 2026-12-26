@@ -1,0 +1,116 @@
+Kesselhaus
+	Boiler house
+Ein Dampfkessel versorgt viele Abnehmer über Leitungen: Dampfmaschinen, Dampfhammer, Dampfherd und Heizkörper. Ein Feuer reicht für alle.
+	One boiler supplies many consumers through pipes: steam engines, a steam hammer, a steam stove and radiators. A single fire is enough for all of them.
+Er ist zwei Blöcke lang. Die Feuertür zeigt zu dir, hinter ihr braucht er noch einen freien Block.
+	It is two blocks long. The fire door faces you, and behind it the boiler needs one more free block.
+Rechtsklick öffnet ihn: Brennstoff einlegen und anzünden wie die Dampfmaschine.
+	Right-click opens it: put in fuel and light it just like the steam engine.
+# {0} Steam.BoilerWater:0
+Er braucht {0} Liter Wasser je Minute. Das Wasser steht direkt neben ihm oder kommt durch ein Wasserrohr an das hintere Ende.
+	It needs {0} liters of water per minute. The water stands right next to it or comes through a water pipe to the rear end.
+# {0} Steam.FlowsFrom * 100:0, {1} Steam.FlowsFullyFrom * 100:0
+Das Manometer über der Feuertür zeigt den Druck. Unter {0} % strömt noch kein Dampf in die Leitung, ab {1} % die ganze Menge.
+	The gauge above the fire door shows the pressure. Below {0}% no steam flows into the pipe yet, from {1}% on you get the full amount.
+# {0} Steam.BoilerStore / Steam.BoilerSteam:0, {1} Steam.BoilerStore / Steam.BoilerCooling / 60:0
+Bei vollem Feuer ist er nach {0} Sekunden voll. Ohne Feuer oder Wasser sinkt der Druck wieder; braucht niemand Dampf, dauert das {1} Minuten.
+	With the fire at full strength, it is full after {0} seconds. Without fire or water the pressure drops again; if nobody uses any steam, that takes {1} minutes.
+# {0} Steam.LowFire * 100:0
+Bei vollem Druck bläst das Sicherheitsventil ab, das hört man weit. Das Feuer glimmt dann nur und braucht noch {0} % des Brennstoffs. Platzen kann er nicht.
+	At full pressure the safety valve blows off, and you can hear it from far away. The fire then only smolders and uses just {0}% of the fuel. The boiler cannot burst.
+Sein Rohr sitzt auf der hinteren Hälfte. In einem geschlossenen Kesselhaus gehört darüber ein Schornstein, sonst steht der Raum schnell voller Rauch.
+	Its flue sits on the rear half. In a closed boiler house there should be a chimney above it, or the room quickly fills with smoke.
+Sie verbindet sich nach allen Seiten, aber nie mit einem Wasserrohr.
+	It connects on all sides, but never to a water pipe.
+Am Kessel sitzt sie oben auf dem Dom oder hinten an beiden Seiten. Der Dampfhammer hat Anschlüsse oben und hinten, der Heizkörper oben, unten und an beiden Enden. Dampfmaschine und Dampfherd nehmen den Dampf dort, wo sonst ihr Wasserrohr sitzt.
+	On the boiler it attaches to the top of the dome or to either side at the back. The steam hammer has connections at the top and the back, the radiator at the top, the bottom and both ends. The steam engine and the steam stove take in steam where their water pipe would otherwise go.
+# {0} Steam.PipeLoss:0.#
+In jedem Stück gehen {0} Dampf verloren. Kurze Wege lohnen sich.
+	Every piece loses {0} steam. Short runs pay off.
+Durch eine Wand gelegt, hält sie den Raum trotzdem dicht.
+	Laid through a wall, it still keeps the room sealed.
+Wer wie viel braucht
+	Who needs how much
+Abnehmer
+	Consumer
+wann
+	when
+immer, wenn sie kein eigenes Feuer hat
+	always, if it has no fire of its own
+nur, während er schlägt
+	only while it is striking
+immer
+	always
+# {0} Steam.RadiatorTarget:0
+wenn der Raum sonst kälter wäre als {0} °C
+	if the room would otherwise be colder than {0} °C
+Leitung
+	Pipe
+je Stück
+	per piece
+# {0} Steam.BoilerSteam:0
+Ein Kessel gibt {0} Dampf. Mehrere Kessel an einer Leitung zählen zusammen.
+	One boiler makes {0} steam. Several boilers on the same pipe add up.
+Wer dem Kessel am nächsten ist, bekommt zuerst. Reicht der Rest für einen Abnehmer nicht, bekommt er nichts.
+	Whatever is closest to the boiler is served first. If what is left is not enough for a consumer, it gets nothing.
+Dampfmaschine ohne Feuer
+	Steam engine without a fire
+# {0} Mechanics.SteamEnginePower
+An der Leitung läuft sie ohne Brennstoff und Wasser und gibt dieselbe Kraft ({0}). Brennt in ihr selbst ein Feuer, arbeitet sie damit und braucht wie immer eigenes Wasser. Der Dampfherd wird an der Leitung ebenfalls heiß, solange Dampf da ist.
+	On the steam pipe it runs without fuel or water and gives the same shaft power ({0}). If a fire is burning inside it, it runs on that and needs its own water as always. The steam stove also gets hot on the pipe as long as there is steam.
+# {0} Steam.RadiatorTarget:0
+Er hängt an der Wand oder steht davor und macht einen geschlossenen Raum {0} °C warm. Was ein Raum ist, steht bei „Klimagerät und Räume“.
+	It hangs on the wall or stands in front of it and heats a closed room to {0} °C. What counts as a room is explained under “Air conditioner and rooms”.
+# {0} Steam.RadiatorCells, {1} Steam.RadiatorCells / 12
+Einer reicht für {0} Blöcke Raumluft, zum Beispiel {1} × 3 × 4. Einen größeren Raum macht einer allein nur ein wenig wärmer. Häng dann mehrere auf.
+	One is enough for {0} blocks of room air, for example {1} × 3 × 4. In a larger room, one on its own only makes it a little warmer. In that case, put up several.
+Spieler, Pflanzen und Vorräte spüren die Wärme. Kühlen kann er nicht.
+	Players, plants and supplies feel the warmth. It cannot cool.
+Das Klimagerät kann mehr: Es kühlt auch und hält genau die Temperatur, die du einstellst. Arbeitet eins im Raum, bleiben die Heizkörper kalt.
+	The air conditioner can do more: it also cools and holds exactly the temperature you set. If one is running in the room, the radiators stay cold.
+Wann es sich lohnt
+	When it pays off
+# {0} Steam.BoilerFuel:0.#, {1} engines:0.#
+Unter Volllast verbrennt ein Kessel {0}-mal so viel wie eine Dampfmaschine und versorgt {1} davon. Für eine einzige Dampfmaschine ist ihr eigenes Feuer billiger. Ab der zweiten sparst du Brennstoff und musst nur noch an einer Stelle nachlegen. Wird wenig gebraucht, verbrennt der Kessel auch wenig.
+	At full load a boiler burns {0} times as much as one steam engine and supplies {1} of them. For a single steam engine, its own fire is cheaper. From the second one on you save fuel and only have to stoke in one place. When little steam is needed, the boiler burns little, too.
+# {0} faster:0
+Er steht über einem Amboss und schmiedet dort jede Vorlage von allein: Werkzeugköpfe, Klingen, Rüstungsplatten und Bleche. Er braucht keine Welle, nur Dampf, und ist {0}-mal so schnell wie das Hammerwerk.
+	It stands over an anvil and forges any pattern there by itself: tool heads, blades, armor plates and sheets. It needs no shaft, only steam, and is {0} times as fast as the trip hammer.
+Stell zuerst den Amboss hin und setz den Dampfhammer obenauf. Über dem Amboss müssen zwei Blöcke frei sein.
+	Put down the anvil first and set the steam hammer on top. Two blocks above the anvil must be free.
+Die Dampfleitung kommt oben oder hinten an den Zylinder.
+	The steam pipe connects to the cylinder at the top or the back.
+# {0} Steam.HammerSteam:0
+Er braucht {0} Dampf, aber nur, während er schlägt. Ohne Dampf bleibt der Hammer oben stehen.
+	It needs {0} steam, but only while it is striking. Without steam the hammer stays up.
+Wähl die Vorlage einmal von Hand am Amboss. Er merkt sie sich, und das Fenster des Dampfhammers nennt sie.
+	Choose the pattern once by hand at the anvil. The steam hammer remembers it and shows its name in its window.
+Danach wird jeder glühende Barren zu diesem Stück. Braucht es mehrere Barren, wartet er auf den nächsten.
+	From then on, every glowing ingot becomes this piece. If it takes several ingots, the hammer waits for the next one.
+Luppen und Blasenstahl schlägt er ohne Vorlage aus.
+	It hammers out blooms and blister steel without a pattern.
+Der Amboss muss das Metall aushalten, wie beim Schmieden von Hand.
+	The anvil must be able to take the metal, just as when you forge by hand.
+# {0} Steam.HammerKeeps:0
+Die schweren Schläge halten das Stück bei etwa {0} °C. Fällt der Dampf aus und es wird zu kalt, erhitz es wieder in der Esse.
+	The heavy blows keep the piece at about {0} °C. If the steam fails and the piece gets too cold, heat it again in the forge.
+Ganz ohne Handgriff
+	Without lifting a finger
+Truhe mit Barren, Greifer, Esse, Greifer, Amboss mit Dampfhammer, Greifer, Truhe: So entstehen fertige Köpfe und Platten.
+	Chest with ingots, grabber, forge, grabber, anvil with steam hammer, grabber, chest: this line turns out finished heads and plates.
+Förderband, Rutsche und Trichter legen ebenfalls auf den Amboss. Er nimmt immer nur ein Stück und nur, was heiß genug ist.
+	Conveyor belts, chutes and hoppers also put things on the anvil. It only ever takes one piece, and only what is hot enough.
+Eine Dampfmaschine an derselben Leitung treibt die Greifer.
+	A steam engine on the same pipe drives the grabbers.
+Hammerwerk oder Dampfhammer
+	Trip hammer or steam hammer
+# {0} Steam.HammerSteam:0
+{0} Dampf
+	{0} steam
+Vorlagen
+	Patterns
+Barren, Blech, Kettenringe, Metallplättchen
+	Ingots, sheet, mail rings, metal platelets
+# {0} faster:0
+{0}-mal so schnell
+	{0} times as fast

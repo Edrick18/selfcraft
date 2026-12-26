@@ -41,7 +41,7 @@ public sealed partial class GameServer
     }
 
     private bool UseModern(PlayerSession s, BlockPos pos, ushort id, bool sneak) =>
-        UseWorks(s, pos, id)
+        UseHandFed(s, pos, id)
         || UseGlazing(s, pos, id, sneak)
         || UseChips(s, pos, id, sneak)
         || UseControls(s, pos, id, sneak)

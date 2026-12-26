@@ -121,22 +121,30 @@ public partial class Probe
     private void CheckWindow(string name, Node screen)
     {
         var view = GetViewport().GetVisibleRect().Grow(1);
+        int faults = 0;
         foreach (var c in Below(screen).OfType<Control>().Where(c => c.IsVisibleInTree() && c.Size.X > 0 && c.Size.Y > 0))
         {
             // ohne eigenes Bild: Schleier, leere Bilder und Texte; der Behälter fürs Fenster rechnet mit dessen unverkleinerter Größe, was darin zu sehen ist, wird geprüft
             if (c is ColorRect or CenterContainer or TextureRect { Texture: null } or Label { Text: "" }) continue;
             bool scrolled = Above(c).Any(p => p is ScrollContainer);
             var rect = c.GetGlobalRect();
-            if (!scrolled && !view.Encloses(rect)) Fail($"{name}: {Describe(c)} ragt aus dem Bild ({rect})");
+            if (!scrolled && !view.Encloses(rect)) Wrong($"{name}: {Describe(c)} ragt aus dem Bild ({rect})");
             if (c is Label { Text.Length: > 0 } l)
             {
                 bool trims = l.TextOverrunBehavior != TextServer.OverrunBehavior.NoTrimming || l.ClipText;
                 var font = l.GetThemeFont("font");
-                float wide = l.Text.Split('\n').Max(line => font.GetStringSize(line, HorizontalAlignment.Left, -1, l.GetThemeFontSize("font_size")).X);
-                if (trims && wide > l.Size.X + 1) Note($"  gekürzt in {name}: „{l.Text}“ braucht {wide:0}, hat {l.Size.X:0}");
-                else if (!trims && l.AutowrapMode == TextServer.AutowrapMode.Off && wide > l.Size.X + 2) Fail($"{name}: „{l.Text}“ braucht {wide:0}, hat {l.Size.X:0}");
+                float wide = l.Atr(l.Text).Split('\n').Max(line => font.GetStringSize(line, HorizontalAlignment.Left, -1, l.GetThemeFontSize("font_size")).X);
+                if (trims && wide > l.Size.X + 1) Note($"  gekürzt in {name}: „{l.Atr(l.Text)}“ braucht {wide:0}, hat {l.Size.X:0}");
+                else if (!trims && l.AutowrapMode == TextServer.AutowrapMode.Off && wide > l.Size.X + 2) Wrong($"{name}: „{l.Atr(l.Text)}“ braucht {wide:0}, hat {l.Size.X:0}");
             }
-            if (c.GetParent() is Container box and not ScrollContainer && !scrolled && !box.GetGlobalRect().Grow(1.5f).Encloses(rect)) Fail($"{name}: {Describe(c)} ragt aus {box.GetType().Name} ({rect} in {box.GetGlobalRect()})");
+            if (c.GetParent() is Container box and not ScrollContainer && !scrolled && !box.GetGlobalRect().Grow(1.5f).Encloses(rect)) Wrong($"{name}: {Describe(c)} ragt aus {box.GetType().Name} ({rect} in {box.GetGlobalRect()})");
+        }
+
+        // ein Bild je Fenster genügt, die übrigen Meldungen kommen ohne
+        void Wrong(string text)
+        {
+            if (faults++ == 0) Fail(text);
+            else Note("FEHLER " + text);
         }
 
         static IEnumerable<Node> Below(Node n) => n.GetChildren().SelectMany(k => Below(k).Prepend(k));
@@ -289,23 +297,18 @@ public partial class Probe
         await At("ofen_03_feuerstelle_tiegel", ContainerKind.Campfire, Laid(ContainerKind.Campfire, (0, firewood), (1, crucible), (4, copper), (5, tin)), true, 0.35f, 0, "Im Tiegel: 90 Einheiten Bronze, 612 °C, schmilzt bei 950 °C, geschmolzen 30 % · Dieses Feuer wird dafür nicht heiß genug", new(HeatState.Burning, 612, 700, Melted: 0.3f));
         await At("ofen_04_feuerstelle_glut", ContainerKind.Campfire, Laid(ContainerKind.Campfire, (1, new(ItemIds.RawMeat, 6)), (2, new(ItemIds.CookedMeat, 3))), false, 0, 0.8f, "", new(HeatState.Embers, 160));
         await At("ofen_05_schmelzofen", ContainerKind.Smelter, Laid(ContainerKind.Smelter, (0, charcoal), (1, ore), (2, tin), (5, Some("Gussform (Barren)")), (6, Some("Bronzebarren"))), true, 0.8f, 0.6f, "Schmelze: 14 Kupfer – zu wenig Zinn für Bronze · Blasebalg: doppelt so schnell", new(MeltCopper: 14, MeltTin: 2, MeltCapacity: 24, MeltCost: 20));
-        await At("ofen_06_rennofen", ContainerKind.Bloomery, Laid(ContainerKind.Bloomery, (0, charcoal), (1, ironOre)), true, 1, 0.42f, "Brennt: 2 Luppen, noch 5,8 Spielstunden.", new(HeatState.Burning, 1180, 1300));
-        await At("ofen_07_rennofen_ohne", ContainerKind.Bloomery, Laid(ContainerKind.Bloomery), info: "Kein Kamin auf dem Ofen.", g: new(HeatState.Out, 20, Incomplete: true));
         await At("ofen_08_esse", ContainerKind.Forge, Laid(ContainerKind.Forge, (0, charcoal), (8, Heat.With(iron with { Count = 1 }, 860)), (3, crucible), (4, copper)), true, 0.55f, 0, "Im Tiegel: 80 Einheiten Kupfer, 860 °C, schmilzt bei 1084 °C · Erhitzen: Eisenbarren 860 °C, schmiedbar", new(HeatState.Burning, 860, 1300));
         await At("ofen_09_zementation", ContainerKind.Cementation, Laid(ContainerKind.Cementation, (0, charcoal), (1, charcoal), (2, iron), (3, iron), (4, iron)), true, 0.9f, 0.63f, "9 Eisen wird zu Blasenstahl: 63 %, noch etwa 27 Spielstunden bei voller Glut.", new(HeatState.Burning, 1040, 1100));
         await At("ofen_10_koksofen", ContainerKind.CokeOven, Laid(ContainerKind.CokeOven, (0, Some("Steinkohle", 48)), (1, Some("Koks", 12))), true, 0, 0.27f, "24 Steinkohle verkoken: 27 %, noch etwa 9 Spielstunden bei voller Glut. · Danach brennen 24 Steinkohle weiter.", new(HeatState.Burning, 910, 1000));
         await At("ofen_11_hochofen", ContainerKind.BlastFurnace, Laid(ContainerKind.BlastFurnace, (0, Some("Koks", 20)), (1, ironOre), (3, Some("Kalkstein", 8)), (2, new(ItemIds.PigIron, 4)), (4, new(ItemIds.Slag, 7))), true, 0.66f, 0.5f, "Gebläse: Kraft: 40 von 40", new(HeatState.Burning, 1540, 1700), setting2: 6);
         await At("ofen_12_frischherd", ContainerKind.Finery, Laid(ContainerKind.Finery, (0, charcoal), (1, new(ItemIds.PigIron, 6)), (2, iron)), true, 0.5f, 0.3f, "Gebläse: Kraft: 25 von 20\nZiel Stahl: je Roheisen 40 s bei voller Kraft.", new(HeatState.Burning, 1250, 1300), 1);
-        await At("ofen_13_backofen", ContainerKind.Oven, Laid(ContainerKind.Oven, (0, firewood), (1, new(ItemIds.Dough, 1, 0, Baking.Done / 100 * 64)), (2, new(ItemIds.Dough, 1, 0, Baking.Done / 100 * 21)), (3, new(ItemIds.Loaf, 1))), false, 0, 0.5f, "noch 1,4 Spielstunden zum Backen · Backt: 64 %, 21 %", new(HeatState.Afterheat, 236));
         await At("ofen_14_dampfmaschine", ContainerKind.SteamEngine, Laid(ContainerKind.SteamEngine, (0, Some("Steinkohle", 30))), true, 0.8f, 0, "Gibt 80 Kraft · Wasser: 2,0 l/s über Rohre · Kraft: 60 von 80", new(HeatState.Burning, 600, 1000));
         await At("ofen_15_dampfmaschine_aus", ContainerKind.SteamEngine, Laid(ContainerKind.SteamEngine), info: "Wasser fehlt", g: new(HeatState.Out, 20));
         await At("ofen_16_brenngrube", ContainerKind.PitKiln, Laid(ContainerKind.PitKiln), true, 0.5f, 0.35f);
 
         await At("masch_01_muehle", ContainerKind.Mill, Laid(ContainerKind.Mill, (0, new(ItemIds.Wheat, 20)), (1, new(ItemIds.Flour, 7))), progress: 0.55f, info: "Kraft: 12 von 10");
         await At("masch_02_saegewerk", ContainerKind.Sawmill, Laid(ContainerKind.Sawmill), info: "Kraft fehlt");
-        await At("masch_03_pochwerk", ContainerKind.StampMill, Laid(ContainerKind.StampMill), info: "Kraft: 0 von 10");
         await At("masch_04_drahtzieherei", ContainerKind.WireDrawer, Laid(ContainerKind.WireDrawer, (0, Some("Kupferbarren", 5))), progress: 0.2f, info: "Kraft: 30 von 20");
-        await At("masch_05_hammerwerk", ContainerKind.TripHammer, Laid(ContainerKind.TripHammer), progress: 0.4f, info: "Kein Stück auf dem Amboss\nKraft: 20 von 20\nGebrachte Barren werden: Eisenplatte");
         await At("masch_06_elektroofen", ContainerKind.ElectricFurnace, Laid(ContainerKind.ElectricFurnace, (0, Some("Quarz", 6)), (2, Some("Koks", 6))), progress: 0.72f, info: "Strom: 400 von 400 W");
         await At("masch_07_loetautomat", ContainerKind.SolderRobot, Laid(ContainerKind.SolderRobot), info: "Kein Strom");
 
@@ -317,6 +320,7 @@ public partial class Probe
             if (fire) slots[Stoves.FuelSlot] = firewood;
             if (kind.Pots > 1) (slots[Stoves.PotInputB], slots[Stoves.PotOutputB]) = (new(ItemIds.RawMeat, 4), new(ItemIds.CookedMeat, 2));
             await At($"herd_{n + 1}_{kind.Key}_an", ContainerKind.Stove, slots, true, 0.6f, 0.4f, fire ? "Das Feuer brennt · Kochtopf: 2 Portionen Eintopf" : kind.Steam ? "unter Dampf · Topf A: 2 Portionen Eintopf" : "heizt mit 1200 W · Topf A: 2 Portionen Eintopf", new(HeatState.Burning, 150, fire ? 700 : 150, Progress2: 0.85f), pos: pos);
+            if (kind.Electric) await At($"herd_{n + 1}_{kind.Key}_leer", ContainerKind.Stove, Laid(ContainerKind.Stove), info: "wartet: Möhre fehlt in den Vorräten, kein Platz in den Vorräten", g: new(HeatState.Out, 20), pos: pos);
             if (n is 1 or 4 or 5) await At($"herd_{n + 1}_{kind.Key}_aus", ContainerKind.Stove, Laid(ContainerKind.Stove), info: kind.Steam ? "kein Dampf" : kind.Electric ? "kein Strom" : "", g: new(HeatState.Out, 20, Incomplete: kind.Electric), pos: pos);
         }
         await At("herd_7_glut", ContainerKind.Stove, Laid(ContainerKind.Stove, (Stoves.PotOutputA, new(ItemIds.CookedMeat, 2))), g: new(HeatState.Embers, 90), pos: stoves[2].Pos);
@@ -342,8 +346,6 @@ public partial class Probe
         await At("truhe_08_fass", ContainerKind.Barrel, Full(ContainerKind.Barrel, 0));
         await At("truhe_09_trichter", ContainerKind.Hopper, Full(ContainerKind.Hopper, 3));
         await At("truhe_10_wagen", ContainerKind.Cart, Full(ContainerKind.Cart, 7));
-        await At("truhe_11_nest", ContainerKind.Henbox, Laid(ContainerKind.Henbox, (0, new(ItemIds.Egg, 3))));
-        await At("truhe_12_trog", ContainerKind.Trough, Laid(ContainerKind.Trough, (0, new(ItemIds.Wheat, 12))));
         await At("truhe_13_klimageraet", ContainerKind.Climate, Full(ContainerKind.Climate, 0), "Kühlt mit 180 W, im Raum 9 °C", -4);
         await At("truhe_14_akku", ContainerKind.Battery, Full(ContainerKind.Battery, 0), "Lädt mit 120 W", progress: 0.72f);
         await At("truhe_15_ladestation", ContainerKind.Charger, Full(ContainerKind.Charger, 0), "Kein Strom", progress: 0.1f);
@@ -453,11 +455,14 @@ public partial class Probe
             s.AnvilPicker.Close();
         }
         Pretend(s.Client, nameof(GameClient.Smith), null);
-        s.SmithModeMenu.Open(SmithMode.Upset);
-        await Seconds(0.15);
-        CheckWindow("hammer" + end, s.SmithModeMenu);
-        Shot("hammer" + end);
-        s.SmithModeMenu.Close();
+        foreach (var (name, kind, modes, chosen) in new[] { ("ton", WorkKind.Clay, WorkModes.Clay, WorkMode.ClayTwo), ("stein", WorkKind.Knapping, WorkModes.Knapping, WorkMode.KnapAuto), ("amboss", WorkKind.None, WorkModes.Smithing, WorkMode.SmithUpset) })
+        {
+            s.WorkModeMenu.Open(kind == WorkKind.None ? "Schmieden" : Workpieces.Title(kind), kind, modes, chosen);
+            await Seconds(0.15);
+            CheckWindow($"modus_{name}{end}", s.WorkModeMenu);
+            Shot($"modus_{name}{end}");
+            s.WorkModeMenu.Close();
+        }
 
         var pieces = Hidden<Dictionary<BlockPos, Workpiece>>(s.Client, "_workpieces");
         foreach (var kind in new[] { WorkKind.Knapping, WorkKind.Clay })

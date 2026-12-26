@@ -1,5 +1,6 @@
 using Selfcraft.Core.Items;
 using Selfcraft.Core.World;
+using MfMetal = Selfcraft.Core.Items.Metal;
 
 namespace Selfcraft.Core.Meshing;
 
@@ -68,32 +69,26 @@ public static partial class Models
         int iron = Gt(WeaponBench.TileRaw), bright = Gt(WeaponBench.TileBright), wood = Gt(WeaponBench.TileWood0 + (int)TreeKind.Larch), edge = BlockRegistry.TileToolEdge0 + 4;
         switch (item)
         {
-            case ItemIds.SpoonBit:
+            case ItemIds.SpoonBit: // Eisen 14 lang wie auf dem Amboss, quer durchs Auge der Knebel
                 return
                 [
-                    Block(-3.6f, -7.9f, -0.75f, 3.6f, -6.3f, 0.75f, wood),
-                    Block(-4.2f, -8.05f, -0.9f, -3.2f, -6.15f, 0.9f, wood),
-                    Block(3.2f, -8.05f, -0.9f, 4.2f, -6.15f, 0.9f, wood),
-                    Block(-0.8f, -8.5f, -0.95f, 0.8f, -5.5f, 0.95f, iron),
-                    Block(-0.45f, -5.5f, -0.45f, 0.45f, 5.6f, 0.45f, iron),
-                    Block(-0.65f, 4.6f, -0.6f, 0.65f, 5.8f, 0.6f, iron),
+                    Block(-4.2f, -5.9f, -0.75f, -1.5f, -4.3f, 0.75f, wood), Block(1.5f, -5.9f, -0.75f, 4.2f, -4.3f, 0.75f, wood),
+                    Block(-4.8f, -6.05f, -0.9f, -3.8f, -4.15f, 0.9f, wood), Block(3.8f, -6.05f, -0.9f, 4.8f, -4.15f, 0.9f, wood),
+                    Block(-1.5f, -7, -1, 1.5f, -3, 1, iron),
+                    Block(-0.5f, -3, -0.5f, 0.5f, 3, 0.5f, iron), Block(-0.65f, 2.8f, -0.65f, 0.65f, 4, 0.65f, iron),
                     // Löffel: Rücken und zwei Wangen, vorn die Schneide
-                    Block(-0.8f, 5.6f, -0.6f, 0.8f, 10, -0.25f, bright),
-                    Block(-0.95f, 5.8f, -0.4f, -0.65f, 9.6f, 0.5f, bright),
-                    Block(0.65f, 5.8f, -0.4f, 0.95f, 9.6f, 0.5f, bright),
-                    Block(-0.6f, 10, -0.55f, 0.6f, 10.7f, 0, edge),
-                    Block(0.55f, 9.3f, -0.35f, 0.92f, 10.3f, 0.45f, edge),
+                    Block(-1, 3.8f, -0.8f, 1, 6.2f, -0.3f, bright),
+                    Block(-1.5f, 4, -0.6f, -1, 6, 1, bright), Block(1, 4, -0.6f, 1.5f, 6.5f, 1, bright),
+                    Block(-0.9f, 6.2f, -0.75f, 0.9f, 7, -0.1f, edge),
                 ];
-            case ItemIds.GunFile:
+            case ItemIds.GunFile: // Blatt neun lang und vier breit, die Angel steckt im Heft
                 return
                 [
-                    Block(-0.95f, -10.6f, -0.85f, 0.95f, -9.6f, 0.85f, wood),
-                    Block(-0.75f, -9.7f, -0.7f, 0.75f, -5, 0.7f, wood),
-                    Block(-0.9f, -5.2f, -0.8f, 0.9f, -4.2f, 0.8f, Gt(WeaponBench.TileBrass)),
-                    Block(-0.4f, -4.2f, -0.3f, 0.4f, -2.8f, 0.3f, iron),
-                    Block(-0.95f, -2.9f, -0.42f, 0.95f, 6.6f, 0.42f, Gt(WeaponBench.TileTeeth)),
-                    Block(-0.75f, 6.6f, -0.36f, 0.75f, 7.6f, 0.36f, Gt(WeaponBench.TileTeeth)),
-                    Block(-1.05f, -2.6f, -0.24f, 1.05f, 6.4f, 0.24f, edge),
+                    Block(-1.05f, -10.6f, -0.95f, 1.05f, -9.6f, 0.95f, wood), Block(-0.85f, -9.7f, -0.8f, 0.85f, -5, 0.8f, wood),
+                    Block(-1.2f, -5.2f, -0.9f, 1.2f, -4.2f, 0.9f, Gt(WeaponBench.TileBrass)),
+                    Block(-1, -4.2f, -0.35f, 1, -2.8f, 0.35f, iron),
+                    Block(-1.75f, -2.8f, -0.5f, 1.75f, 6.2f, 0.5f, Gt(WeaponBench.TileTeeth)),
+                    Block(-2, -2.7f, -0.28f, 2, 6.1f, 0.28f, edge),
                 ];
             default:
                 return null;
@@ -202,7 +197,7 @@ public static partial class Models
                 return MfFit(l, 11);
             }
             case ItemIds.RawBallMold or ItemIds.BallMold:
-                return MoldForm(id);
+                return WareInHand(id)!;
             case ItemIds.LeadBall:
                 return GunFit(BallPile(1.5f, 4), 8.5f);
             case ItemIds.SmallBall:
@@ -235,36 +230,10 @@ public static partial class Models
                 l.Add(new(11.7f, 7.9f, 10.2f, 12.5f, 8.7f, 11, Gt(WeaponBench.TileEmber), RotY: 24, Ox: 12, Oy: 8, Oz: 8));
                 return MfFit(l, 11);
             }
-            case ItemIds.BarrelBlank or ItemIds.ShortBarrelBlank:
-            {
-                float length = id == ItemIds.BarrelBlank ? 15 : 9;
-                int raw = Gt(WeaponBench.TileRaw);
-                g.Octagon(0, length, 1.0f, raw);
-                g.Octagon(0, 2.4f, 1.3f, raw);
-                return GunFit([.. g.Boxes.Select(b => b.Spun(-70))], id == ItemIds.BarrelBlank ? 14 : 9.5f);
-            }
-            case ItemIds.LockParts: // Platte, Hahn und Batterie lose nebeneinander
-            {
-                int raw = Gt(WeaponBench.TileRaw);
-                g.B(-3.4f, -1, -0.25f, 3, 0.8f, 0.25f, raw);
-                g.B(-4.6f, -0.7f, -0.22f, -3.3f, 0.5f, 0.22f, raw);
-                g.B(-3, 1.8f, -0.3f, -2.2f, 4.4f, 0.3f, raw);
-                g.B(-3.3f, 4.1f, -0.35f, -1.4f, 4.7f, 0.35f, raw);
-                g.B(1.2f, 1.8f, -0.5f, 1.7f, 4.4f, 0.5f, raw);
-                g.B(1.2f, 1.6f, -0.5f, 2.8f, 2.1f, 0.5f, raw);
-                return GunFit(g.Boxes, 10);
-            }
-            case ItemIds.LockSpring: // blau angelassene Blattfedern
-            {
-                int blue = Gt(WeaponBench.TileSpring);
-                foreach (float x in (float[])[-1.4f, 1.4f])
-                {
-                    g.Strip(x - 0.6f, x + 0.6f, -3.4f, 0, 3.4f, 0.9f, 0.34f, blue);
-                    g.Strip(x - 0.6f, x + 0.6f, 3.3f, 0.9f, -2, 2.4f, 0.34f, blue);
-                    g.B(x - 0.62f, 3.1f, 0.7f, x + 0.62f, 3.6f, 1.2f, blue);
-                }
-                return GunFit([.. g.Boxes.Select(b => b.Spun(-40))], 9);
-            }
+            case ItemIds.BarrelBlank or ItemIds.ShortBarrelBlank or ItemIds.LockParts: // wie vom Amboss, noch roh
+                return GunFit(StruckMetal(id, Gt(WeaponBench.TileRaw), ToolMaterials.EdgeTile(MfMetal.Iron)), id == ItemIds.BarrelBlank ? 14 : 10);
+            case ItemIds.LockSpring: // blau angelassen
+                return GunFit(StruckMetal(id, Gt(WeaponBench.TileSpring), Gt(WeaponBench.TileSpring)), 10);
             case ItemIds.Flintlock:
                 FlintlockParts(g, true, Gt(WeaponBench.TileBrass), 0);
                 return GunFit(LyingLock(g.Boxes), 11.5f);

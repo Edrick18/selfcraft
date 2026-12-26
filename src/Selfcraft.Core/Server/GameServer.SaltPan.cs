@@ -23,7 +23,7 @@ public sealed partial class GameServer
         if (Barrels.LiquidIn(held.Id) != 0)
         {
             if (!Larder.IsSeaWater(held)) return Reply(s, "In die Siedepfanne gehört Meerwasser, anderes lässt kein Salz zurück.");
-            int pour = System.Math.Min(Barrels.LitersIn(held), most - water.Count);
+            int pour = System.Math.Min(System.Math.Min(LitersPerClick(s), Barrels.LitersIn(held)), most - water.Count);
             if (pour <= 0) return Reply(s, "Die Siedepfanne ist voll.");
             c.Slots[Larder.PanWaterSlot] = new ItemStack(ItemIds.WaterLiquid, water.Count + pour);
             s.Inventory.SetSlot(s.Inventory.Selected, Larder.SeaBucket(Barrels.LitersIn(held) - pour));
@@ -31,7 +31,7 @@ public sealed partial class GameServer
         }
         else if (held.Id == ItemIds.Bucket && !water.IsEmpty)
         {
-            int take = System.Math.Min(Barrels.BucketLiters, water.Count);
+            int take = System.Math.Min(LitersPerClick(s), water.Count);
             c.Slots[Larder.PanWaterSlot] = water.WithCount(water.Count - take);
             SwapOneHeld(s, Larder.SeaBucket(take));
             EmitSound(Sound.Pour, pos.Center);

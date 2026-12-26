@@ -130,7 +130,7 @@ public sealed partial class GameServer
     private static double FuelShare(ServerEntity e, WagonRide ride)
     {
         var st = e.Loot?.Slots[0] ?? ItemStack.Empty;
-        double lying = st.IsEmpty ? 0 : (double)st.Count / ItemRegistry.MaxStack(st.Id);
+        double lying = st.IsEmpty ? 0 : System.Math.Min(1, (double)st.Count / ItemRegistry.MaxStack(st.Id));
         return System.Math.Max(ride.BurnLeft > 0 ? 0.03 : 0, lying);
     }
 

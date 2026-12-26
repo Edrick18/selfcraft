@@ -51,7 +51,7 @@ public static partial class Lexicon
                     Row("Kühlschrank im Winter aus", new ControlRule(ControlCondition.Temperature, Number: 2, ThenOff: true))),
                 LexiconPart.Heading("Türen, Tore und Kupplungen"),
                 LexiconPart.List(
-                    "Direkt daneben wirkt der Kasten wie ein Hebel: Schaltet er ein, gehen Türen, Falltüren, Gatter und Hubtore auf und Kupplungen greifen. Schaltet er aus, ist es umgekehrt.",
+                    "Direkt daneben wirkt der Kasten wie ein Hebel: Schaltet er ein, gehen Türen, Falltüren, Zauntore und Hubtore auf und Kupplungen greifen. Schaltet er aus, ist es umgekehrt.",
                     "Er tut das nur im Augenblick des Umschaltens. Was du danach von Hand stellst, bleibt so bis zum nächsten Mal.",
                     "Steht jemand im Weg, schließt er, sobald der Weg frei ist."),
                 LexiconPart.Heading("Herstellen"),
@@ -76,6 +76,10 @@ public static partial class Lexicon
                     "Der Strahl kommt über alles, was nicht höher ist als er selbst: Zäune, Pflanzen, andere Beregner. Hinter einer Mauer oder einem Haus bleibt der Acker trocken.",
                     $"Bei {Controls.SprinklerFrost:0} °C und darunter bleibt er aus, dann liegt Reif auf ihm.",
                     $"Warst du weit weg, gilt ein Feld als gegossen, wenn der Beregner dort in den letzten {Controls.KeptDays:0} Tagen lief."),
+                LexiconPart.Heading("Pilze"),
+                LexiconPart.List(
+                    "Er gießt auch Strohbeete, Pilzkästen und Stämme mit Kerben, dazu Zuchtsäcke im Regal. Dort läuft das Wasser durch alle Bretter nach unten.",
+                    "Unter einem Dach geht das auch, nur direkt über seinem Kopf muss ein Block frei bleiben."),
                 LexiconPart.Heading("Ein Feld ohne Handarbeit"),
                 LexiconPart.List(
                     $"Häng einen Steuerkasten an das Kabel zum Beregner, höchstens {Controls.SoilRadius} Blöcke neben den Acker.",
@@ -84,7 +88,7 @@ public static partial class Lexicon
                 LexiconPart.Text($"Für ein einzelnes Beet genügt ein Rieselrohr: Es braucht keinen Strom, reicht aber nur {Farming.IrrigatorRadius} Blöcke weit."),
                 LexiconPart.Heading("Herstellen"),
                 LexiconPart.Recipes(BlockIds.Sprinkler),
-                LexiconPart.See("guide:steuerkasten", "guide:ackerbau", "guide:dampf", "guide:strom"),
+                LexiconPart.See("guide:steuerkasten", "guide:ackerbau", "guide:pilzzucht", "guide:dampf", "guide:strom"),
             ],
             [BlockIds.Sprinkler]);
     }

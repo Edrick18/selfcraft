@@ -20,7 +20,7 @@ public static class IceItems
     public static readonly ushort[] Ids = [ItemIds.IceLump, ItemIds.Snow, ItemIds.IceBucket];
 
     /// <summary>So viele Stück passen in einen Stapel.</summary>
-    public const int Stack = 32;
+    public static int Stack => ItemRegistry.MaxStack(ItemIds.IceLump);
 
     /// <summary>Eisklumpen aus einem Block Eis und aus einer Eisscholle (von, bis).</summary>
     public const int LumpsPerBlock = 4, LumpsPerFloe = 1, LumpsPerFloeMost = 2;
@@ -36,9 +36,9 @@ public static class IceItems
 
     public static IEnumerable<ItemDef> Defs() =>
     [
-        new(ItemIds.IceLump, "ice_lump", "Eisklumpen", Modern.IconTile(ItemIds.IceLump), Stack: Stack),
-        new(ItemIds.Snow, "snow", "Schnee", Modern.IconTile(ItemIds.Snow), Stack: Stack),
-        new(ItemIds.IceBucket, "ice_bucket", "Eimer mit Eis", Modern.IconTile(ItemIds.IceBucket), Stack: 1),
+        new(ItemIds.IceLump, "ice_lump", "Eisklumpen", Modern.IconTile(ItemIds.IceLump)),
+        new(ItemIds.Snow, "snow", "Schnee", Modern.IconTile(ItemIds.Snow)),
+        new(ItemIds.IceBucket, "ice_bucket", "Eimer mit Eis", Modern.IconTile(ItemIds.IceBucket)),
     ];
 
     public static IEnumerable<Recipe> Recipes()

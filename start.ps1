@@ -84,7 +84,7 @@ if ($Exe) {
     }
     foreach ($file in 'project.godot', 'icon.png', 'icon.ico', 'game\Main.tscn') { Copy-Item "$root\$file" "$out\spiel\$file" -Force }
     foreach ($file in 'LICENSE.txt', 'ThirdPartyNotices.txt') { Copy-Item "$net\$file" "$out\laufzeit\dotnet\$file" -Force }
-    Copy-Item "$root\start\Lies mich.txt", "$root\start\Lizenzen.txt" $out -Force
+    Copy-Item "$root\start\Lies mich.txt", "$root\start\Read me.txt", "$root\start\Lizenzen.txt" $out -Force
     if (-not (Test-Path $engine) -or (Get-Item $engine).Length -ne (Get-Item $godot).Length) { Copy-Item $godot $engine -Force }
     # Der Editor von Godot soll die Kopie im Projektordner nicht mit einlesen
     Set-Content -Path (Join-Path $out '.gdignore') -Value '' -Encoding ascii

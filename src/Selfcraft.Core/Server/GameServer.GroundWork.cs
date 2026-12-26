@@ -125,7 +125,7 @@ public sealed partial class GameServer
     private static bool LayResult(BlockContainer c, int slot, ItemStack product)
     {
         if (product.IsEmpty) return true;
-        if (!GroundPiles.IsGoods(product.Id)) return false;
+        if (!GroundPiles.IsGoods(product.Id) || GroundPiles.PileSize(product.Id) is > 0 and var size && product.Count > size) return false;
         if (GroundPiles.IsHeap(c.Slots))
         {
             if (!c.Slots[0].SameKind(product) || c.Slots[0].Count + product.Count > GroundPiles.PileSize(product.Id)) return false;

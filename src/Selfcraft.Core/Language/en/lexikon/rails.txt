@@ -1,0 +1,30 @@
+Lorenbahn
+	Mine railway
+Auf Gleisen rollen Loren mit Erz und Kohle aus der Grube nach Hause. Die Schienen kommen aus dem Walzwerk, die Schwellen aus Brettern oder Stöcken.
+	Mine carts roll along tracks and bring ore and coal home from the mine. The rails come from the rolling mill, the ties from planks or sticks.
+Gleise legen
+	Laying track
+Ein Gleis braucht festen Boden. Es richtet sich nach seinen Nachbarn und wird gerade, ein Bogen oder eine Steigung. Ein Nachbar mit einem freien Ende dreht sich mit.
+	A track needs solid ground. It adjusts to its neighbors and becomes straight, a curve or a slope. A neighbor with a free end turns to meet it.
+Allein liegt es in Blickrichtung.
+	On its own, it lies in the direction you are facing.
+Mit Gleisen in der Hand auf ein liegendes klicken: Das nächste kommt an sein freies Ende. Halte die Taste, und die Strecke wächst weiter, auch Stufen hinauf und hinunter.
+	Click a track on the ground with tracks in hand: the next one is added to its free end. Hold the button and the line keeps growing, up and down steps too.
+Mit Umschalt und Rechtsklick setzt du ein Gleis daneben, ohne die Strecke zu verlängern.
+	With Shift and right-click you place a track beside it without extending the line.
+Steigung
+	Slope
+Liegt das nächste Gleis einen Block höher, führt eine Steigung hinauf. Für zwei Blöcke Höhe brauchst du zwei Steigungen hintereinander. Ein Bogen kann nicht steigen.
+	If the next track is one block higher, a slope leads up to it. To climb two blocks, you need two slopes in a row. A curve cannot climb.
+Die Spitze zeigt zu dir, der Abzweig zu der Seite, auf der schon ein Gleis liegt oder auf die du zielst.
+	The single end faces you, and the branch goes to the side where there is already a track or to the side you are aiming at.
+Rechtsklick auf den Hebel stellt sie um. Die Laterne zeigt zur Spitze Weiß, wenn es geradeaus geht, und Rot auf Abzweig.
+	Right-click the lever to set the switch. Toward the single end, the lantern shows white when the way is straight and red when it is set to the branch.
+Wer vom Abzweig oder von hinten kommt, fährt immer zur Spitze durch.
+	Anything coming from the branch or from behind always runs through to the single end.
+Haltegleis und Prellbock
+	Stop track and buffer stop
+Am Haltegleis mit der Tafel halten Züge zum Laden und Entladen.
+	At the stop track with the sign board, trains stop to load and unload.
+Der Prellbock beendet eine Strecke. Er ist fest, Fahrzeuge stoßen an seinen Balken.
+	The buffer stop ends a line. It is solid, and vehicles bump against its beam.

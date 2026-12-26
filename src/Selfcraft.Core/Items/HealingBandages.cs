@@ -28,17 +28,17 @@ public static class HealingBandages
         // gut 1,5 mehr), davon höchstens die Hälfte sofort (die Wirkzeit gibt dem Gegner Raum); der Sofortteil wächst um 0,5, die Anwendung wird kürzer,
         // aber nie so, dass einer in Dauerfolge schneller heilt als der Bär ohne Rüstung zuschlägt (4,2 Leben/s). Nichts heilt das Grundleben (15) voll.
         // Kupferzeit: ein Leinenstreifen, gewickelt: 3 gleich, 3,5 über 16 Sekunden (vorher 3 + 2 in 10 s, nicht besser als der Umschlag)
-        new(ItemIds.LinenBandage, "linen_bandage", "Leinenverband", Tile(TileLinenBandage), Stack: 16,
+        new(ItemIds.LinenBandage, "linen_bandage", "Leinenverband", Tile(TileLinenBandage),
             Heal: new HealInfo(Instant: 3, Over: 3.5f, Seconds: 16, UseSeconds: 2.3f, Epoch: Epoch.Copper)),
         // Bronzezeit: die Salbe wirkt langsam, aber lange; die Schüssel bleibt. Vorher 2 + 8 in 30 s (10 gesamt, so viel wie der Gewachste der Eisenzeit);
         // jetzt 2 + 6: am meisten der Zeit, dafür am wenigsten sofort und am längsten anzulegen. Billig (kein Leinen), also gut zum Ausruhen
-        new(ItemIds.WoundSalve, "wound_salve", "Wundsalbe", Tile(TileWoundSalve), Stack: 8,
+        new(ItemIds.WoundSalve, "wound_salve", "Wundsalbe", Tile(TileWoundSalve),
             Heal: new HealInfo(Instant: 2, Over: 6, Seconds: 30, UseSeconds: 3, Leftover: ItemIds.Bowl, Epoch: Epoch.Bronze)),
         // Bronzezeit: Honig hält die Wunde rein und wirkt gleich: 3,5 + 4 in 15 s (vorher 4 + 4 in 20 s)
-        new(ItemIds.HoneyBandage, "honey_bandage", "Honigverband", Tile(TileHoneyBandage), Stack: 16,
+        new(ItemIds.HoneyBandage, "honey_bandage", "Honigverband", Tile(TileHoneyBandage),
             Heal: new HealInfo(Instant: 3.5f, Over: 4, Seconds: 15, UseSeconds: 2.1f, Epoch: Epoch.Bronze)),
         // Eisenzeit: in Wachs getränkt und vernäht, hält fest und sitzt schnell: 4 + 5,5 in 14 s (vorher 5 + 5 in 20 s)
-        new(ItemIds.WaxedBandage, "waxed_bandage", "Gewachster Verband", Tile(TileWaxedBandage), Stack: 16,
+        new(ItemIds.WaxedBandage, "waxed_bandage", "Gewachster Verband", Tile(TileWaxedBandage),
             Heal: new HealInfo(Instant: 4, Over: 5.5f, Seconds: 14, UseSeconds: 1.9f, Epoch: Epoch.Iron)),
         // Mechanik: ein Blechkasten mit acht Verbänden; nutzt sich ab (die Leiste zeigt den Rest) und ist nach der achten Anwendung leer.
         // 4,5 + 6,5 in 14 s je Anwendung (vorher 6 + 6 in 20 s, weniger als der Heiltrank der Eisenzeit)
@@ -46,7 +46,7 @@ public static class HealingBandages
             Heal: new HealInfo(Instant: 4.5f, Over: 6.5f, Seconds: 14, UseSeconds: 1.8f, Uses: KitUses, Epoch: Epoch.Mechanics)),
         // Industrie: keimfrei verpackt, mit Branntwein ausgewaschen: 5 + 7,5 in 14 s (vorher 8 + 8 in 20 s, mit 16 mehr als das Grundleben und
         // 5,3 Leben/s in Dauerfolge, mehr als der Bär austeilt)
-        new(ItemIds.SterileBandage, "sterile_bandage", "Steriler Verband", Tile(TileSterileBandage), Stack: 8,
+        new(ItemIds.SterileBandage, "sterile_bandage", "Steriler Verband", Tile(TileSterileBandage),
             Heal: new HealInfo(Instant: 5, Over: 7.5f, Seconds: 14, UseSeconds: 1.7f, Epoch: Epoch.Industry)),
     ];
 

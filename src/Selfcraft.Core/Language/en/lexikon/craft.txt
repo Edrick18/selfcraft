@@ -1,0 +1,591 @@
+Herstellen im Raster und Werkzeuge
+	Crafting grid and tools
+Im Raster herstellen
+	Crafting in the grid
+E öffnet das Inventar mit dem Raster aus 3 × 3 Feldern.
+	E opens the inventory with its grid of 3 × 3 slots.
+Leg die Zutaten in der Form des Rezepts hinein. Die Form darf im Raster verschoben und gespiegelt liegen.
+	Put the ingredients in, in the shape of the recipe. The shape may sit anywhere in the grid and may be mirrored.
+Manche Felder brauchen mehr als ein Stück; das Rezept zeigt die Zahl.
+	Some slots need more than one item; the recipe shows the number.
+Klick auf das Ergebnis: einmal herstellen. Umschalt + Klick: so oft, wie es geht (höchstens 64).
+	Click the result: craft once. Shift + click: craft as many times as possible (at most 64).
+Werkzeuge im Raster (etwa Messer oder Beil) werden nicht verbraucht, nutzen sich aber je Herstellung um einen Punkt ab.
+	Tools in the grid (such as a knife or an axe) are not used up, but lose one point of durability each time you craft.
+# {0} Boards.PerBlock
+Eine Säge zerlegt Bretterblöcke, Treppen und Halbblöcke wieder in Bretter. {0} gleiche Bretter im Quadrat sind ein Bretterblock.
+	A saw turns plank blocks, stairs and slabs back into planks. {0} matching planks in a square make a plank block.
+Schließt du das Inventar, kommt alles aus dem Raster ins Gepäck zurück.
+	When you close the inventory, everything in the grid goes back into your inventory.
+Rezepte nachschlagen
+	Looking up recipes
+Rechts im Inventar steht die Liste aller Gegenstände mit Suchfeld.
+	On the right of the inventory is a list of all items, with a search box.
+Linksklick zeigt, wie man etwas herstellt. Rechtsklick zeigt, wofür man es braucht. Mit dem Mausrad blätterst du.
+	Left-click shows how something is made. Right-click shows what it is needed for. Turn pages with the mouse wheel.
+„Ins Raster legen“ holt die Zutaten hinein. Was fehlt, ist rot. An einem Lagerbrett nimmt der Knopf aus dem Lager. Solange ein Block geöffnet ist, geht er nicht.
+	“Fill grid” brings in the ingredients. Anything missing is red. At a storage board, the button takes them from storage. It does not work while a block is open.
+Stämme hinlegen, spalten, sägen und schälen
+	Laying down, splitting, sawing and peeling logs
+Rechtsklick auf den Boden stellt einen Stamm aufrecht hin. Mit Umschalt legst du ihn hin, längs zu deiner Blickrichtung. An eine Wand gesetzt ragt er waagerecht heraus.
+	Right-click the ground to stand a log upright. With Shift you lay it down, along the direction you are facing. Placed against a wall, it sticks out sideways.
+Feuerholz: Beil in die Hand, auf den Stamm sehen und die rechte Taste halten. Jeder Hieb gibt ein Scheit, der Stamm wird dabei kleiner.
+	Firewood: hold an axe, look at the log and hold the right mouse button. Every blow gives one piece, and the log gets smaller as you go.
+# {0} LogWork.Firewood(BlockIds.Log), {1} LogWork.Firewood(BlockIds.KapokLog)
+Ein Stamm gibt {0} Scheite; Kapok, Purpurherz und Ebenholz geben {1}. Das kostet das Beil einen Punkt Haltbarkeit je Stamm. Besseres Werkzeug spaltet schneller.
+	One log gives {0} pieces; kapok, purpleheart and ebony give {1}. This costs the axe one point of durability per log. Better tools split faster.
+# {0} Boards.PerLog
+Bretter: genauso mit einer Säge. Sie schneidet ein Brett nach dem anderen ab, {0} aus jedem Stamm, in der Farbe seines Holzes. Eine Handsäge gibt es ab der Kupferzeit.
+	Planks: the same way, with a saw. It cuts off one plank after another, {0} from every log, in the color of its wood. Handsaws are available from the Copper Age on.
+# {0} LogWork.PeelSeconds:0, {1} Tanning.BarkPerLog
+Rinde: mit einem Messer, nur bei Eiche und Akazie. Nach {0} Sekunden liegen {1} Stück Rinde da, und der Stamm bleibt geschält liegen. Er gibt danach noch genauso viel Feuerholz oder Bretter.
+	Bark: with a knife, only from oak and acacia. After {0} seconds, {1} pieces of bark lie there and the log stays behind, peeled. It still gives just as much firewood or as many planks.
+Halte die Taste und schwenk zum nächsten Stamm. Hörst du mittendrin auf, bleibt der Rest liegen. Baust du ihn ab, bekommst du, was noch in ihm steckt.
+	Keep the button down and turn to the next log. If you stop halfway, the rest stays where it is. If you break it, you get whatever is still in it.
+Über dem Stamm muss frei sein. Ein aufrechter Stamm, der auf oder neben einem anderen steht, gehört zu einem Bau und bleibt heil.
+	The space above the log must be free. An upright log standing on or next to another one counts as part of a building and is left alone.
+Umgestürzte Stämme im Wald lassen sich genauso bearbeiten, wo sie liegen. Einen gewachsenen Baum musst du erst fällen.
+	Fallen logs in the forest can be worked in the same way, right where they lie. A living tree has to be felled first.
+Am Boden bearbeiten
+	Working on the ground
+Manches machst du nicht im Raster, sondern dort, wo es liegt. Leg das Stück mit Umschalt und Rechtsklick auf den Boden oder einen Tisch, nimm das Werkzeug und halte die rechte Maustaste.
+	Some things are not made in the grid but right where they lie. Put the item on the ground or on a table with Shift and right-click, take the tool and hold the right mouse button.
+Am Stück selbst siehst du, wie weit es ist. Das Ergebnis liegt an derselben Stelle, Brocken springen daneben. Liegt noch etwas da, geht es von selbst damit weiter.
+	You can see on the item itself how far along it is. The result lies in the same place, and chunks land beside it. If there is more on the pile, the work goes on by itself.
+# {0} CombPress.Combs
+Waben presst du über einem Holzeimer aus: Eimer auf den Boden stellen, mindestens {0} Waben in die Hand und die rechte Taste halten. Sie geben einen Liter Honig, das Wachs bleibt dir.
+	Combs are pressed out over a wooden bucket: put the bucket on the ground, take at least {0} combs in your hand and hold the right mouse button. They give one liter of honey, and you keep the wax.
+Was
+	Item
+in der Hand
+	in your hand
+Ergebnis
+	Result
+Erzklumpen, Erzkristall (auf Stein, Mauerwerk oder Metall)
+	Ore lump, ore crystal (on stone, masonry or metal)
+Hammer, Klöpfel oder Schlägel
+	Hammer, beater or mallet
+Brocken
+	Chunks
+Filets und Gräten
+	Fillets and fish bones
+# {0} Baking.SlicesPerLoaf
+{0} Scheiben
+	{0} {0?slice|slices}
+# {0} GroundWork.For(ItemIds.Linen)!.HeldCount, {1} GroundWork.For(ItemIds.Linen)!.AddedCount
+{0} Quark, dazu {1} Salz im Gepäck
+	{0} curd, plus {1} salt in your inventory
+# {0} GroundWork.For(ItemIds.Linen)!.Output.Count
+{0} Laibe frischer Käse, das Leinen bleibt
+	{0} {0?wheel|wheels} of fresh cheese; you keep the linen
+Einige Grundrezepte
+	Some basic recipes
+Abbauen mit dem richtigen Werkzeug
+	Breaking things with the right tool
+Material
+	=
+Stein, Erz
+	Stone, ore
+Erde, Sand, Kies, Ton
+	Soil, sand, gravel, clay
+Laub, Pflanzen
+	Leaves, plants
+Mit dem passenden Werkzeug geht es viel schneller. Steht beim Anschauen „Mindestens …“, geht es nur damit: Alles Schwächere prallt ab, und der Block bleibt stehen.
+	The right tool is much faster. If looking at a block says “At least …”, nothing less will do: anything weaker bounces off and the block stays put.
+Gestein braucht mindestens eine Spitzhacke aus Kupfer, Eisenerze und Steinkohle eine aus Bronze.
+	Rock needs at least a copper pickaxe, iron ores and hard coal a bronze one.
+Ohne Spitzhacke gräbst du dich nicht durch Fels. Nimm in Höhlen etwas Erde mit, dann baust du dir jederzeit eine Treppe hinaus.
+	Without a pickaxe you cannot dig through rock. Take some soil with you into caves, and you can always build yourself steps to get out.
+Ein Werkzeug hält nur eine bestimmte Zahl von Schlägen; die Zahl steht beim Namen. Ist sie aufgebraucht, zerbricht es.
+	A tool only lasts for a certain number of blows; the number is shown next to its name. When it is used up, the tool breaks.
+Bäume fällen
+	Felling trees
+Ab dem Stamm, den du abbaust, fällt der Baum ganz: Triff ihn unten, dann bleibt nichts stehen. Triffst du einen Ast, fällt nur der Ast.
+	The tree comes down from the log you cut: hit it at the bottom and nothing is left standing. If you hit a branch, only the branch falls.
+Mit dem Beil gibt jeder Stamm sein Holz und kostet einen Punkt Haltbarkeit. Ohne Beil dauert es viel länger, und es gibt kein Holz.
+	With an axe, every log gives its wood and costs one point of durability. Without an axe it takes much longer and you get no wood.
+Je größer der Baum, desto länger dauert es. Nachbarbäume bleiben stehen.
+	The bigger the tree, the longer it takes. Neighboring trees stay standing.
+Das Laub verschwindet gleich danach und gibt Stöcke und Samen, als hättest du es abgebaut.
+	The leaves disappear right afterward and give sticks and seeds, just as if you had broken them yourself.
+Das Handbeil schlägt einen einzelnen Stamm heraus, der Baum bleibt stehen. Selbst gesetzte Stämme fallen nie mit.
+	The hatchet cuts out a single log and the tree stays standing. Logs you placed yourself never fall along with it.
+Werkstoff
+	Material
+Spitzhacke hält
+	Pickaxe lasts
+Schaden Schwert
+	Sword damage
+Zweite Form
+	Second form
+statt
+	instead of
+Handbeil
+	Hatchet
+Keilhaue
+	Mattock
+Breitschaufel
+	Broad shovel
+Karst
+	Pronged hoe
+Hackmesser
+	Cleaver
+Langschwert
+	Longsword
+Vorschlaghammer
+	Sledgehammer
+Sichel
+	Sickle
+Sense
+	Scythe
+Werkzeugformen und Werkstoffe
+	Tool forms and materials
+Werkzeuge gibt es aus Feuerstein, Stein, Knochen und Holz und später aus Metall. Fast jedes hat eine zweite Form, die etwas anderes kann.
+	Tools are made of flint, stone, bone and wood, and later of metal. Almost every one has a second form that can do something else.
+Messer, Beil, Schaufel, Hacke und Speer: Kopf klopfen und im Raster über einen Stock legen.
+	Knife, axe, shovel, hoe and spear: knap the head and put it above a stick in the grid.
+Messer und Beil gehen auch mit einem Knochen als Stiel und halten dann länger.
+	Knives and axes also work with a bone as the handle, and then last longer.
+Feuerstein hält besser als Stein. Eine Spitzhacke und einen Meißel aus Stein gibt es nicht, beide beginnen mit Kupfer.
+	Flint lasts longer than stone. There is no stone pickaxe and no stone chisel; both begin with copper.
+Keulen, Klöpfel und Sicheln
+	Clubs, beaters and sickles
+Keulen sind billige Schlagwaffen.
+	Clubs are cheap striking weapons.
+Klöpfel und Schlägel taugen zum Meißeln. Schmieden kann man nur mit einem Hammer aus Metall.
+	Beaters and mallets are good for chiseling. Forging takes a metal hammer.
+Die Sichel aus Stein bringt beim Ernten ein Viertel mehr Ertrag, die aus Metall die Hälfte mehr, und aus hohem Gras zwei Trockengras statt eins.
+	A stone sickle brings in a quarter more when harvesting, a metal one half as much again, and two dry grass instead of one from tall grass.
+Metall
+	Metal
+Kupfer, Bronze, Eisen und Stahl schmiedet man am Amboss (oder gießt sie). Je besser das Metall, desto schneller und haltbarer:
+	Copper, bronze, iron and steel are forged at the anvil (or cast). The better the metal, the faster and more durable the tool:
+Zweite Formen aus Metall
+	Second forms in metal
+Sie stehen in der Vorlagenwahl am Amboss und lassen sich nur schmieden, nicht gießen:
+	You find them in the pattern list at the anvil. They can only be forged, not cast:
+Schwere Zange: hält dreimal so lange. Schwerer Meißel: hält doppelt so lange und schont den Hammer. Beide kosten zwei Barren.
+	Heavy tongs: last three times as long. Heavy chisel: lasts twice as long and is easier on the hammer. Both cost two ingots.
+Maschinenzeit
+	Machine Age
+Bohrhammer und Kettensäge arbeiten mit Strom (siehe Elektrische Lampen und Geräte).
+	The hammer drill and the chainsaw run on power (see Electric lamps and devices).
+Vorlage
+	Pattern
+kostet
+	costs
+Ton (Klumpen)
+	Clay (lumps)
+# {0} ItemRegistry.Get(r.Output.Id).Name
+{0} (aus Feuerton)
+	{0} (from fire clay)
+Klopfen und Formen
+	Knapping and shaping
+Steine klopfen und Ton formen geschieht nicht im Raster, sondern auf dem Boden, Würfel für Würfel.
+	Stone is knapped and clay is shaped on the ground, cube by cube, not in the crafting grid.
+Ein Werkstück hinlegen
+	Laying down a workpiece
+Nimm Feuerstein, einen Steinbrocken oder einen Tonklumpen in die Hand und klicke rechts oben auf einen festen, ganzen Block. Darüber muss Platz sein.
+	Hold flint, a stone chunk or a clay lump and right-click on top of a solid, full block. There must be space above it.
+Wähle die Vorlage. Hast du noch keine gewählt, öffnet ein weiterer Rechtsklick auf das Stück die Auswahl erneut.
+	Choose the pattern. If you have not chosen one yet, another right-click on the piece opens the selection again.
+Umschalt halten und mit der linken Taste gedrückt halten hebt das Werkstück wieder auf.
+	Hold Shift and the left mouse button to pick the workpiece up again.
+Das Werkstück bleibt liegen, bis du weitermachst. Fertiges landet im Gepäck.
+	The workpiece stays there until you carry on. Finished items go into your inventory.
+Feuerstein und Stein klopfen
+	Knapping flint and stone
+Du brauchst zwei Steine: Einer liegt am Boden und wird beim Wählen verbraucht, mit dem zweiten in der Hand schlägst du. Er bleibt ganz.
+	You need two stones: one lies on the ground and is used up when you choose the pattern, and you strike with the second one in your hand. That one stays whole.
+Welcher Stein in der Hand liegt, ist egal: Feuerstein und Steinbrocken schlagen beide.
+	It does not matter which stone you hold: flint and stone chunks both work.
+Halte die linke Taste gedrückt, das schlägt Würfel für Würfel ab. Ist unter dem Fadenkreuz nichts mehr zu tun, trifft der Schlag von selbst die nächste Stelle.
+	Hold down the left mouse button to knock off cube after cube. When there is nothing left to do under the crosshair, the next blow finds the next spot by itself.
+Orange heißt: muss weg. Der helle Umriss zeigt die Form, die übrig bleibt. Ihr geschieht nichts, verhauen kannst du nichts.
+	Orange means: has to go. The bright outline shows the shape that will remain. Nothing can happen to it, so you cannot spoil your work.
+Schlag am Umriss entlang. Was nicht mehr an der Form hängt, fällt von selbst ab, so sparst du viele Schläge.
+	Strike along the outline. Anything no longer attached to the shape falls off by itself, which saves you many blows.
+F am Stein öffnet die Wahl zwischen „Von Hand“ und „Von selbst“ (auch mit 1 und 2). Von selbst sitzt jeder Schlag, gleich wohin du am Stein schaust, es geht aber ruhig voran. Selbst zielen ist schneller.
+	F on the stone opens the choice between “By hand” and “Automatic” (also with 1 and 2). On automatic every blow lands, no matter where on the stone you look, but the work goes at a steady pace. Aiming yourself is faster.
+Das Spiel merkt sich die Wahl.
+	The game remembers your choice.
+# {0} Workpieces.VoxelsPerClay
+Die Vorlage kostet beim Wählen nichts. Der Ton kommt beim Setzen aus der Hand: ein Klumpen gibt {0} Würfel.
+	Choosing a pattern costs nothing. The clay comes out of your hand as you place it: one lump gives {0} cubes.
+Rechtsklick setzt Ton, Linksklick nimmt ihn weg. Beides geht nur in der markierten Schicht: der untersten, die noch nicht stimmt. Stimmt sie, geht es eine höher weiter.
+	Right-click adds clay, left-click removes it. Both only work in the marked layer: the lowest one that is not right yet. Once it is right, you move on to the next one up.
+Was in der Schicht noch fehlt, schimmert gelb; was zu viel ist, rot. Der Rahmen zeigt, was der Klick trifft.
+	Whatever the layer still lacks glows yellow; whatever is too much glows red. The outline shows what your click will hit.
+Setzen kannst du nur im Rechteck um die Form der Schicht, nicht weit daneben.
+	You can only add clay within the rectangle around the shape of the layer, not far beside it.
+F am Ton öffnet die Wahl, wie du formst (dort auch mit 1 bis 5).
+	F on the clay opens the choice of how to shape it (there also with 1 to 5).
+Ist der Ton in der Hand aus, nimm neuen in die Hand und mach weiter.
+	When the clay in your hand runs out, take more in your hand and carry on.
+Schüsseln, Töpfe, Steintöpfe, Tiegel und Blumentöpfe formst du auch zu viert auf einmal, Barrenformen zu zweit. Der Ton ist je Stück derselbe.
+	You can also shape bowls, pots, crocks, crucibles and flower pots four at a time, and ingot molds two at a time. The clay per piece stays the same.
+Was fertig ist, steht am Boden so da, wie du es geformt hast: gleich groß, roh und gebrannt.
+	What you have finished stands on the ground just as you shaped it: the same size, raw and fired.
+Hebst du das Stück auf, bekommst du den Ton in ganzen Klumpen zurück.
+	If you pick the piece up, you get the clay back in whole lumps.
+Modus
+	Mode
+so breit setzt und nimmt der Pinsel
+	that is how wide the brush adds and removes
+Rechtsklick wiederholt die Schicht darunter, soweit sie in das Rechteck passt
+	right-click repeats the layer below, as far as it fits into the rectangle
+eine Maustaste gedrückt halten: Was falsch liegt, kommt weg, was fehlt, kommt dazu
+	hold down a mouse button: whatever is in the wrong place goes, whatever is missing gets added
+Von selbst kostet es genauso viel Ton, geht aber ruhig voran: Selbst zu setzen und Schichten zu übernehmen ist schneller. Das Spiel merkt sich „Von selbst“.
+	Automatic uses just as much clay but goes at a steady pace: placing it yourself and copying layers is faster. The game remembers “Automatic”.
+Woher der Ton kommt
+	Where clay comes from
+Blauer Ton liegt am Ufer und unter dem Meeresspiegel, roter Ton in Flecken unter der Grasnarbe (nicht in Wüste und Kälte). Ein Block gibt 4 bis 5 Klumpen, beide formt man gleich.
+	Blue clay lies along the shore and below sea level, red clay in patches under the turf (not in deserts or cold regions). One block gives 4 to 5 lumps, and both are shaped the same way.
+Feuerton braucht man für Feuerziegel und den Backofen. Er entsteht aus Tonklumpen und Feuersteinmehl.
+	Fire clay is needed for firebricks and the clay oven. It is made from clay lumps and ground flint.
+Bogenholz schnitzt du auf dieselbe Weise, aber mit einem Messer in der Hand (siehe Bogenbau).
+	Bow wood is carved in the same way, but with a knife in your hand (see Bow making).
+Geformtes ist noch roh: Es muss in der Brenngrube gebrannt werden. Geklopfte Köpfe legst du im Raster über einen Stock.
+	Shaped pieces are still unfired: they have to be fired in the pit kiln. Knapped heads go above a stick in the crafting grid.
+# {0} string.Join(", ", Chiseled.Materials.Except(Masonry.Pairs).E…
+{0}, Quadermauern, polierter Stein und Kalkputz jeder Art
+	{0}, ashlar walls, polished stone and lime plaster of every kind
+Meißeln
+	Chiseling
+Mit Meißel und Hammer nimmst du kleine Würfel aus einem Block heraus: für Stufen, Ornamente und Figuren.
+	With a chisel and hammer you take small cubes out of a block, to make steps, ornaments and figures.
+So geht es
+	How it works
+Meißel in die Hand, Hammer (oder Klöpfel oder Schlägel) in die Nebenhand. Die Taste X tauscht das gewählte Feld mit der Nebenhand.
+	Hold the chisel in your hand and a hammer (or beater or mallet) in your off hand. The X key swaps the selected slot with the off hand.
+# {0} string.Join(", ", Chiseled.Widths), {1} Chiseled.Size
+Blicke auf den Block und klicke links. F wählt die Breite des Würfels: {0} (von {1} je Block).
+	Look at the block and left-click. F chooses the width of the cube: {0} (of {1} per block).
+Jeder Schlag nutzt den Meißel um einen Punkt ab, jeder dritte auch den Hammer (beim schweren Meißel jeder sechste).
+	Every blow wears the chisel by one point, and every third one wears the hammer too (with the heavy chisel, every sixth).
+Ist der letzte Würfel weg, ist der Block weg. Was darauf keinen Halt mehr hat, fällt herunter.
+	When the last cube is gone, the block is gone. Anything on it that has lost its support falls down.
+Herausgeschlagene Würfel geben nichts. Baust du den gemeißelten Block ab, bekommst du einen ganzen Block seines Materials.
+	Cubes you knock out give nothing. If you break the chiseled block, you get a whole block of its material.
+Halbe Stufen kann man ohne Sprung hinaufgehen.
+	You can walk up half steps without jumping.
+Eine gemeißelte Wand schließt Raum und Keller weiter ab, solange kein Loch ganz hindurchgeht.
+	A chiseled wall still seals a room or cellar as long as no hole goes all the way through.
+Was sich meißeln lässt
+	What can be chiseled
+# {0} chiselStuff
+{0}. Dazu der offene Konstruktionsblock: Was man danach einsetzt, nimmt seine Form an.
+	{0}. Also the open construction block: whatever you fill it with afterward takes on its shape.
+Meißel gibt es ab Kupfer, man schmiedet sie am Amboss aus einem Barren (schwere aus zwei).
+	Chisels start with copper. They are forged at the anvil from one ingot (heavy ones from two).
+Lehm, Mauern und Türen
+	Clay, walls and doors
+Blöcke setzen
+	Placing blocks
+Rechtsklick setzt den Block aus der Hand an die anvisierte Seite. Er braucht einen Nachbarblock.
+	Right-click places the block you are holding on the side you are aiming at. It needs a neighboring block.
+An Truhen, Türen und Stationen baust du mit gehaltener Umschalt-Taste; sonst öffnet der Klick sie.
+	To build against chests, doors and stations, hold Shift; otherwise the click opens them.
+Zäune und Zauntore
+	Fences and fence gates
+Ein Zaun hält Tiere und Menschen auf: Niemand springt darüber, auch du nicht. Wer von oben auf ihn fällt, rutscht herunter.
+	A fence holds back animals and people: nobody jumps over it, not even you. If you land on it from above, you slide off.
+Alle Zäune und Zauntore verbinden sich untereinander, mit Türen und mit Wänden.
+	All fences and fence gates connect to each other, to doors and to walls.
+Den Flechtzaun flichtst du aus Stöcken. Für den groben Zaun genügen Stämme und ein Beil, für den Bretterzaun brauchst du eine Säge, für den Eisenzaun einen Amboss.
+	You weave the wattle fence from sticks. Logs and an axe are enough for the rough fence, the plank fence needs a saw, and the iron fence an anvil.
+Setzt du Steinzäune übereinander, wird daraus eine schmale Mauer; die Decksteine liegen nur obenauf.
+	If you stack stone fences, they become a narrow wall; the capstones lie only on top.
+Zu jedem Zaun außer dem Steinzaun gibt es ein Tor. Es richtet sich nach dem Zaun daneben und geht von dir weg auf. Rechtsklick öffnet und schließt es.
+	Every fence except the stone fence has a gate. It lines itself up with the fence beside it and opens away from you. Right-click to open and close it.
+Setzt du zwei gleiche Tore nebeneinander, wird daraus ein Doppeltor: Die Angeln sitzen außen, und beide Flügel gehen zusammen.
+	If you place two of the same gate side by side, they become a double gate: the hinges are on the outside, and both wings move together.
+Nimm Lehmputz in die Hand und klick rechts auf einen Flechtzaun: beim ersten Mal 6 Stück, dann zweimal je 1.
+	Hold clay plaster and right-click a wattle fence: the first time it takes 6, then 1 each for two more clicks.
+Du musst die nötige Zahl in der Hand haben.
+	You must have the required number in your hand.
+Lehm und Steine
+	Clay and stone
+Lehmziegel bröckeln beim Abbauen: im Mittel kommen nur etwa 85 von 100 zurück. Am billigsten baust du mit festgedrückter Erde (siehe Bauen mit Erde).
+	Mudbricks crumble when you break them: on average only about 85 out of 100 come back. The cheapest thing to build with is packed earth (see Building with earth).
+Mörtel und Ziegelmauern
+	Mortar and brick walls
+# {0} Mechanics.LimePerBlock
+Kalkstein, Kreide oder Marmor in der Mühle zu Kalk mahlen (von Hand oder mit Kraft): {0} je Block.
+	Grind limestone, chalk or marble into lime in a mill (by hand or with shaft power): {0} per block.
+Kalk in der Feuerstelle brennen: 2 Kalk geben 1 Branntkalk. Dafür braucht es 825 °C, also Torf, Holzkohle, Koks oder eine Kohle aus dem Berg.
+	Burn lime in the campfire: 2 lime give 1 quicklime. This takes 825 °C, so it needs peat, charcoal, coke or one of the mined coals.
+Branntkalk in das Feld „Zutat“ eines Fasses mit Wasser: 1 je Liter gibt 1 Liter Löschkalk.
+	Put quicklime in the “Ingredient” slot of a barrel of water: 1 per liter gives 1 liter of slaked lime.
+Dann Sand hinein: 1 Sand je Liter Löschkalk gibt 4 Mörtel.
+	Then add sand: 1 sand per liter of slaked lime gives 4 mortar.
+Ziegel und Feuerziegel formst du aus Ton und brennst sie in der Brenngrube.
+	Shape bricks and firebricks from clay and fire them in the pit kiln.
+Schlackenstein gießt du aus der Schlacke des Hochofens; er mauert sich wie Ziegel und lässt sich meißeln.
+	Slag brick is cast from the slag of the blast furnace; it is laid like brick and can be chiseled.
+Türen
+	Doors
+Eine Tür braucht zwei freie Blöcke übereinander und festen Boden. Rechtsklick öffnet und schließt sie.
+	A door needs two free blocks, one above the other, and solid ground. Right-click opens and closes it.
+# {0} Doors.CrudeFallChance * 100:0
+Die einfache Tür fällt bei jedem Öffnen oder Schließen mit {0} % aus den Angeln und liegt dann als Gegenstand da.
+	Each time you open or close the simple door, there is a chance of {0}% that it falls off its hinges and ends up lying there as an item.
+Ein Hebel öffnet und schließt alle Türen und Tore direkt um sich herum.
+	A lever opens and closes all doors and gates directly around it.
+Mit Strom öffnet ein Türantrieb sie von allein (siehe Elektrische Lampen und Geräte).
+	With power, a door drive opens them by itself (see Electric lamps and devices).
+Falltüren und Tore
+	Trapdoors and gates
+Rechtsklick öffnet und schließt sie, ein Hebel daneben und ein Türantrieb auch. Zu gehen sie nur, wenn niemand im Weg steht.
+	Right-click opens and closes them, and so do a lever next to them and a door drive. They only close when no one is in the way.
+Eine Falltür braucht keinen Halt. An eine Wand gesetzt liegt sie oben im Block, bündig mit dem Fußboden darüber, und klappt nach unten an diese Wand. Auf einen Block gesetzt liegt sie unten.
+	A trapdoor needs no support. Placed against a wall, it sits at the top of the block, flush with the floor above, and swings down against that wall. Placed on a block, it sits at the bottom.
+Über einer Leiter kletterst du durch die offene Falltür hinauf und hinab. Von oben mit Schleichen über den Rand, dann hältst du dich an der Leiter fest.
+	Above a ladder, you climb up and down through the open trapdoor. From above, sneak over the edge and you will hold on to the ladder.
+# {0} Gates.MaxWidth, {1} Gates.MaxHeight
+Fallgatter und Rolltor baust du aus einzelnen Blöcken. Was in einer Ebene zusammenhängt, ist ein Tor, höchstens {0} Blöcke breit und {1} hoch.
+	Portcullises and roller gates are built from single blocks. Everything connected in one plane is one gate, at most {0} blocks wide and {1} high.
+Setz zuerst die unterste Reihe auf den Boden. Rechtsklick mit weiteren Torblöcken auf das Tor setzt sie oben darauf.
+	Place the bottom row on the ground first. Right-click the gate with more gate blocks to add them on top.
+Ein Hubtor hebt sich Reihe für Reihe von unten nach oben und senkt sich von oben nach unten. Kommt jemand dazwischen, geht es wieder auf.
+	A lifting gate rises row by row from the bottom up and comes down from the top. If someone gets in the way, it opens again.
+Ein offenes Tor schließt du an seinen Schienen am Rand oder oben am Kasten.
+	To close an open gate, click its rails at the edge or the box at the top.
+Falltür und Rolltor schließen einen Raum oder Keller ab wie eine Tür. Durch Fallgatter und Zauntore zieht es hindurch.
+	Trapdoors and roller gates seal a room or cellar the way a door does. Portcullises and fence gates let the draft through.
+Schritt
+	Step
+Je Haut
+	Per hide
+Dauer
+	Duration
+Einweichen (Fass)
+	Soaking (barrel)
+Schaben (Boden)
+	Scraping (ground)
+# {0} Tanning.ScrapeSeconds:0
+{0} Sekunden
+	{0} {0?second|seconds}
+Angerben (Fass)
+	First tanning (barrel)
+Ausgerben (Fass)
+	Final tanning (barrel)
+Leder gerben
+	Tanning leather
+# {0} hideDays:0
+Rohfell ist noch kein Leder. Erst müssen die Haare herunter, dann zieht der Gerbstoff aus Eichenrinde in die Haut. Das dauert gut {0} Spieltage. Die Fässer arbeiten auch, wenn du weg bist oder schläfst.
+	Raw hide is not leather yet. First the hair has to come off, then the tannin from oak bark soaks into the hide. This takes a good {0} game days. The barrels keep working while you are away or asleep.
+Schritt 1: Einweichen
+	Step 1: Soaking
+# {0} Barrels.BucketLiters
+Kalkwasser: Löschkalk und gleich viel Wasser. Gieß einen Eimer Löschkalk in ein Fass mit höchstens {0} Litern Wasser, oder umgekehrt. Es muss für alles im Fass reichen. Für ein volles Fass mischst du ein paarmal und gießt um.
+	Limewater: slaked lime and the same amount of water. Pour a bucket of slaked lime into a barrel with at most {0} liters of water, or the other way around. There must be enough for everything in the barrel. For a full barrel, mix a few times and pour it together.
+# {0} Tanning.LitersPerHide
+Leg Rohfell hinein, {0} Liter je Stück. Der Kalk löst die Haare.
+	Put in raw hide, {0} liters for each. The lime loosens the hair.
+Rohfell gibt es beim Ausnehmen von Kadavern.
+	You get raw hides when you butcher carcasses.
+Schritt 2: Schaben
+	Step 2: Scraping
+Leg die eingeweichte Haut auf den Boden, nimm ein Messer und halte die rechte Maustaste. Haare und Fett gehen ab.
+	Lay the soaked hide on the ground, take a knife and hold the right mouse button. Hair and fat come off.
+Schritt 3: Gerbbrühe ansetzen
+	Step 3: Making tanning liquor
+# {0} Barrels.BucketLiters, {1} Barrels.Liters
+Ein Fass aufstellen und mit dem Holzeimer Wasser hineingießen (ein Eimer fasst {0} Liter, das Fass {1}).
+	Set up a barrel and pour in water with the wooden bucket (a bucket holds {0} liters, the barrel {1}).
+# {0} Tanning.LitersPerBark, {1} Tanning.BarkPerLog, {2} Tanning.AcornsPerLiter
+Eichenrinde ins Feld „Zutat“: ein Stück je {0} Liter. Leg einen Eichen- oder Akazienstamm hin, nimm ein Messer und halte die rechte Maustaste: Er gibt {1} Stück und bleibt geschält liegen. Eichensamen (Eicheln) gehen auch, {2} je Liter; sie fallen selten aus dem Laub.
+	Put oak bark in the “Ingredient” slot: one piece per {0} liters. Lay down an oak or acacia log, take a knife and hold the right mouse button: it gives {1} pieces and stays there, peeled. Acorns work too, {2} per liter; they rarely drop from the leaves.
+# {0} Lasts(Tanning.BrewHours)
+Es muss für das ganze Wasser reichen. Nach {0} ist es schwache Gerbbrühe.
+	There must be enough for all the water. After {0} it is weak tanning liquor.
+# {0} Lasts(Tanning.BrewHours)
+Starke Brühe: in die schwache noch einmal so viel Rinde oder Eicheln, wieder {0}.
+	Strong liquor: add the same amount of bark or acorns to the weak liquor again, and wait another {0}.
+Setz die Brühe an, solange die Häute im Kalk liegen, dann wartest du nur einmal.
+	Start the liquor while the hides are still in the lime, and you only have to wait once.
+Schritt 4: Gerben
+	Step 4: Tanning
+# {0} Tanning.LitersPerHide
+Geschabte Häute zuerst in die schwache Brühe, danach in die starke, je {0} Liter. Käme die Haut gleich in die starke, ginge sie außen zu und bliebe innen roh.
+	Scraped hides go into the weak liquor first, then into the strong one, {0} liters for each hide. If a hide went straight into the strong liquor, it would close up on the outside and stay raw inside.
+Übrige Brühe schöpfst du mit dem leeren Holzeimer heraus und gießt sie in ein anderes Fass.
+	Scoop out leftover liquor with the empty wooden bucket and pour it into another barrel.
+# {0} Barrels.Liters / Tanning.LitersPerHide
+Ein Fass nimmt {0} Häute auf einmal.
+	A barrel takes {0} hides at a time.
+# {0} setLeather, {1} setLeather, {2} setLiters, {3} 3 * ((setLiters + Tanning.LitersPerBark - 1) / Tanning.Liter…, {4} 3 * setLiters * Tanning.AcornsPerLiter
+Ein voller Satz Lederrüstung ({0} Leder) braucht {1} Rohfelle, {2} Liter von jedem Bad, zusammen {3} Stück Rinde oder {4} Eicheln, dazu Zwirn.
+	A full set of leather armor ({0} leather) needs {1} raw hides, {2} liters of each bath and a total of {3} pieces of bark or {4} acorns, plus twine.
+Was man mit Leder macht
+	What leather is for
+Lederteile: die einfachste äußere Bauart der Rüstung, ganz ohne Metall (siehe Rüstung bauen).
+	Leather parts: the simplest outer armor type, with no metal at all (see Making armor).
+Lederteile flickt man am Rüstungsständer mit Leder.
+	Leather parts are repaired at the armor stand with leather.
+Auch Kette, Brigantine, Platten- und Schuppenhelm sowie die besseren Taschen brauchen Leder.
+	Mail, brigandine, plate and scale helmets and the better bags also need leather.
+Stelle
+	Spot
+Zone
+	=
+Anteil an der Zone
+	Share of the zone
+Schutzstufe
+	Protection tier
+Treffer je Teil
+	Hits per part
+Polster und Kette (Schultern, Knie: Polster)
+	padding and mail (shoulders, knees: padding)
+Bauart
+	Type
+# {0} string.Join(" / ", ArmorParts.Metals_.Select(MetalData.Name)…
+Schutz ({0})
+	Protection ({0})
+Abzug
+	Flat reduction
+bremst
+	slows you
+Haltbarkeit (Platte 100 %)
+	Durability (plate 100%)
+braucht darunter
+	needs underneath
+Voller Satz
+	Full set
+langsamer
+	slower
+beste Genauigkeit
+	best accuracy
+# {0} bandage.Name
+{0} anwenden
+	applying {0:a}
+Polster: Leinen
+	Padding: linen
+Kette: Bund Ringe
+	Mail: bundles of rings
+Platte: Bleche
+	Plate: sheets
+Schuppen: Plättchen
+	Scale: platelets
+Lamellen: Plättchen
+	Lamellar: platelets
+Brigantine: Bleche
+	Brigandine: sheets
+Zwirn
+	Twine
+Bauart hält gegen
+	Type holds up against
+Rüstung bauen
+	Making armor
+Rüstung wird Stück für Stück am Rüstungsständer zusammengesteckt: acht Stellen, an jeder bis zu drei Schichten, am Helm dazu Visier und Helmzier, jedes Teil aus seinem eigenen Material. Die Teile einer Zone (Kopf, Körper, Beine) verbindet man mit Nähzeug zu einem Stück, das man anzieht.
+	Armor is put together piece by piece at the armor stand: eight spots, each with up to three layers, plus a visor and crest on the helmet, and every part made of its own material. With a sewing kit you join the parts of a zone (head, body, legs) into one piece that you put on.
+Stellen
+	Spots
+# {0} MetalData.PieceShare(ArmorPiece.Helmet) * 100:0, {1} MetalData.PieceShare(ArmorPiece.Chest) * 100:0, {2} MetalData.PieceShare(ArmorPiece.Legs) * 100:0
+Man muss nicht alles belegen, aber jeder Treffer geht auf eine Stelle, und nur was dort sitzt, hält ihn auf. Den Kopf treffen {0} %, den Körper {1} % und die Beine {2} % aller Schläge.
+	You do not have to fill every spot, but each hit lands on one spot, and only what sits there stops it. {0}% of all blows hit the head, {1}% the body and {2}% the legs.
+Schichten
+	Layers
+Polster (Leinen oder Fell) liegt innen. Es wärmt, bremst nicht und schützt wenig.
+	Padding (linen or fur) goes on the inside. It keeps you warm, does not slow you down and protects only a little.
+# {0} chainLoad:0
+Kette (Kupfer, Bronze, Eisen oder Stahl) braucht das Polster darunter. Rundum bremst sie um {0} %.
+	Mail (copper, bronze, iron or steel) needs the padding underneath. Worn all over, it slows you by {0}%.
+Außen liegt eine Bauart nach Wahl: Platte, Schuppen, Lamellen oder Brigantine, jede aus allen vier Metallen, oder Leder aus gegerbten Fellen ganz ohne Metall. Form und Material sind unabhängig.
+	On the outside goes an armor type of your choice: plate, scale, lamellar or brigandine, each in all four metals, or leather from tanned hides with no metal at all. Shape and material are independent of each other.
+Die Bauart bestimmt vor allem, wie viel die Rüstung abhält und wie sehr sie bremst, das Metall die Schutzstufe und die Haltbarkeit. Jedes Teil darf aus einem anderen sein.
+	The type mainly decides how much the armor stops and how much it slows you down, the metal decides the protection tier and the durability. Each part may be made of a different one.
+# {0} ArmorParts.SecondLayer * 100:0
+Die Prozente gelten für einen Treffer auf dieses Teil. Es zählt immer die beste heile Schicht an der Stelle. Unter Platte und Schuppen steckt die Kette schon in deren Zahl, unter Lamellen, Brigantine und Leder hält sie noch {0} % vom Rest ab.
+	The percentages are for a hit on that part. Only the best intact layer in the spot counts. The numbers for plate and scale already include the mail underneath; under lamellar, brigandine and leather, mail stops another {0}% of the rest.
+Was ein Treffer kostet
+	What a hit costs you
+Zuerst geht der Abzug der Rüstung vom Schaden ab, vom Rest hält sie ihren Anteil ab. Kleine Bisse kommen an gutem Metall gar nicht durch.
+	First the armor's flat reduction comes off the damage, then the armor stops its share of the rest. Small bites do not get through good metal at all.
+# {0} Combat.FlatWithin:0.#, {1} Combat.ShareWithin * 100:0, {2} Combat.FlatBeyond:0.#, {3} Combat.ShareBeyond * 100:0
+Jede Waffe und jedes Tier hat eine Schadensstufe. Je Stufe verliert die Rüstung {0} vom Abzug und {1} % ihres Anteils, für jede Stufe über ihrer Schutzstufe aber {2} und {3} %. Platte verliert darüber nur halb so viel, Leder immer.
+	Every weapon and every animal has a damage tier. For each tier the armor loses {0} of its flat reduction and {1}% of its share, but for each tier above its protection tier it loses {2} and {3}%. Plate loses only half as much above that tier, leather loses only half as much at every tier.
+Äußere Bauarten
+	Outer armor types
+Platte schützt am meisten und bremst am meisten. Außer an Schultern und Knien braucht sie die Kette darunter.
+	Plate protects the most and slows you the most. Except on shoulders and knees, it needs mail underneath.
+Schuppen brauchen selbst das wenigste Metall und halten am längsten, wiegen aber viel. Sie liegen wie die Platte über der Kette.
+	Scale itself takes the least metal and lasts the longest, but weighs a lot. Like plate, it goes over mail.
+Lamellen sind Plättchen, mit Riemen aus Rohfell verschnürt: die leichteste äußere Bauart aus Metall, sie hält aber am wenigsten ab.
+	Lamellar is platelets laced together with strips of raw hide: the lightest outer type made of metal, but it stops the least.
+Brigantine ist Blech zwischen zwei Lagen Leder: Sie hält Stiche am besten aus, nutzt sich aber am schnellsten ab.
+	Brigandine is sheet metal between two layers of leather: it stands up best to pierce damage, but it wears out the fastest.
+Was Rüstung kostet
+	What armor costs you
+Wer nur einen Teil trägt, spürt auch nur einen Teil davon. Schwere Rüstung lässt dich außerdem langsamer zur Ruhe kommen, wenn du mit Bogen, Armbrust oder Speer zielst. Ein Verband heilt in Rüstung so viel wie ohne, er dauert nur länger.
+	If you wear only part of a set, you feel only part of this. In heavy armor it also takes you longer to steady your aim with a bow, crossbow or spear. A bandage heals as much in armor as without it, it just takes longer.
+# {0} ArmorParts.Protection(ArmorForm.Leather, ArmorStuff.Leather)…, {1} ArmorParts.LoadOf(ArmorForm.Leather) * 100:0, {2} WearRules.Lasts(ArmorParts.Durability(ArmorForm.Leather, Arm…, {3} leatherWeak
+Leder ist die einfachste äußere Bauart: kein Metall, nur gegerbtes Leder (siehe Leder gerben) und Zwirn. Es liegt wie Lamellen und Brigantine auf dem Polster und braucht keine Kette. Es hält {0} % ab (weniger als jedes Metall), bremst nur {1} % (am wenigsten aller Bauarten) und hält {2} Treffer. Am schwächsten ist es gegen {3}.
+	Leather is the simplest outer type: no metal, just tanned leather (see Tanning leather) and twine. Like lamellar and brigandine, it goes over the padding and needs no mail. It stops {0}% (less than any metal), slows you by only {1}% (the least of all types) and lasts {2} hits. It is weakest against {3}.
+Wogegen eine Bauart hält
+	What each type holds up against
+Jede Bauart hält Hieb, Stich und Wucht verschieden gut aus (siehe Schadensarten). Über 100 % kommt von dem, was sie durchlässt, entsprechend weniger an, darunter mehr: bei 120 % ein Fünftel weniger, bei 80 % ein Fünftel mehr. Der Durchschnitt der drei ist immer genau 100 %, der Schutz aus den Tabellen oben gilt also im Mittel.
+	Each type stands up differently to slash, pierce and blunt damage (see Damage types). Above 100%, you take that much less of what it lets through, below 100% that much more: a fifth less at 120%, a fifth more at 80%. The average of the three is always exactly 100%, so the protection in the tables above holds on average.
+Visier und Helmzier
+	Visor and crest
+Beide brauchen einen Helm am Ständer (jede äußere Bauart) und haben je ein eigenes Feld.
+	Both need a helmet on the stand (any outer type), and each has a slot of its own.
+# {0} ArmorParts.VisorHolds * 100:0, {1} visorLoad:0.#, {2} visorDurability
+Visier (Kupfer, Bronze, Eisen oder Stahl): deckt das Gesicht. Von jedem Treffer am Kopf kommt {0} % weniger durch. Es bremst um {1} % und hält {2} Treffer. Ohne Visier trifft ein Schlag aufs Gesicht den Helm.
+	Visor (copper, bronze, iron or steel): covers the face. {0}% less gets through from every hit to the head. It slows you by {1}% and lasts {2} hits. Without a visor, a blow to the face hits the helmet.
+Helmzier (Leinen, Fell oder Knochen): reiner Schmuck, schützt nicht, wiegt nichts und nutzt sich nicht ab.
+	Crest (linen, fur or bone): pure decoration, does not protect, weighs nothing and does not wear out.
+Teile herstellen
+	Making the parts
+Rüstung ist teuer. Fang mit einem Teil an, statt auf den ganzen Satz zu sparen: Jede Stelle schützt für sich.
+	Armor is expensive. Start with one part instead of saving up for the whole set: every spot protects on its own.
+Polster und Platten: im Raster zwei Felder Flachszwirn (Bänder und Riemen) und ein Feld mit Leinen, Rohfell oder Blechen. Wie die drei Felder liegen, sagt die Stelle, bei Polster und Platte gleich. Der Plattenhelm hat statt des einen Zwirns ein Lederfutter.
+	Padding and plates: in the grid, two slots of flax twine (ties and straps) and one slot of linen, raw hide or sheets. How the three slots are arranged depends on the spot, and is the same for padding and plate. The plate helmet has a leather lining in place of one of the twine slots.
+Kettenteile: Kettenringe, in jedes Feld ein Bund, in der Form des Teils. In ein Feld kommt Leder als Unterlage, nur die Kettenhaube braucht keines.
+	Mail parts: mail rings, one bundle in each slot, in the shape of the part. One slot takes leather as backing; only the mail coif needs none.
+Schuppen, Lamellen und Brigantine liegen im Raster wie Polster und Platte der Stelle, nur mit anderem Inhalt. Schuppen: ins einzelne Feld (dort, wo sonst Stoff oder Blech liegt) Leinen, am Helm Leder, in die beiden anderen Plättchen. Lamellen: ins einzelne Feld Rohfell, in die beiden anderen Plättchen. Brigantine: ins einzelne Feld Bleche, in die beiden anderen Leder.
+	Scale, lamellar and brigandine are laid out in the grid like the padding and plate for that spot, only with different contents. Scale: linen in the single slot (where the cloth or sheet would go), leather for the helmet, platelets in the other two. Lamellar: raw hide in the single slot, platelets in the other two. Brigandine: sheets in the single slot, leather in the other two.
+Leder: wie Polster und Platte der Stelle, ins einzelne Feld das Leder (die Menge steht in der Tabelle bei Leder), in die beiden anderen je ein Zwirn.
+	Leather: like the padding and plate for that spot, with the leather in the single slot (the amount is in the leather table) and one twine in each of the other two.
+Visier: ein Blech über Flachszwirn. Helmzier: zwei Leinen, Rohfell oder Knochen in einem Feld, darunter zwei Felder Flachszwirn.
+	Visor: one sheet above flax twine. Crest: two linen, raw hide or bone in one slot, with two slots of flax twine below.
+# {0} Forging.IngotsPerChainRings, {1} Forging.PlateletsPerIngot
+Kettenringe und Metallplättchen schmiedet man am Amboss, ein Bund Ringe und ein Blech brauchen je {0} Barren, ein Barren gibt {1} Bund Plättchen. Alle drei schlägt auch das Hammerwerk.
+	Mail rings and metal platelets are forged at the anvil. A bundle of rings and a sheet take {0} ingots each, and one ingot gives {1} bundles of platelets. The trip hammer makes all three as well.
+# {0} Recipes.PeltsPerLinen
+Die Zahlen sind die Mengen für das ganze Rezept, auf die Felder verteilt wie oben beschrieben, ohne den Zwirn. Ein Rohfell ist nur eine kleine Haut: Aus Rohfell braucht ein Polster {0}-mal so viele Stücke wie aus Leinen.
+	The numbers are the amounts for the whole recipe, spread across the slots as described above, not counting the twine. A raw hide is only a small skin: padding takes {0} times as many pieces of raw hide as of linen.
+Die Rezepte, hier mit Leinen und Kupfer; Fell und die anderen Metalle gehen genauso.
+	The recipes, shown here with linen and copper; fur and the other metals work the same way.
+Am Rüstungsständer
+	At the armor stand
+Den Ständer auf festen Boden setzen, er ist zwei Blöcke hoch.
+	Place the stand on solid ground; it is two blocks high.
+Rechtsklick mit einem Teil in der Hand steckt es auf. Ohne Teil öffnet der Rechtsklick das Fenster: je Stelle ein Feld für Polster, Kette und außen, am Kopf dazu Visier und Zier.
+	Right-click with a part in your hand to put it on the stand. Without a part, right-click opens the window: for each spot a slot for padding, mail and outer armor, and on the head also for visor and crest.
+Aufgebaut wird von innen nach außen, abgenommen von außen nach innen: Was etwas über sich hat, lässt sich nicht herausziehen. Vor dem Helm kommen Visier und Zier herunter.
+	You build up from the inside out and take off from the outside in: anything with something over it cannot be pulled out. The visor and crest come off before the helmet.
+Mit Nähzeug verbindet man die Teile einer Zone zu einem Stück (Kopfrüstung, Körperrüstung, Beinrüstung). Dabei nutzt sich das Nähzeug ab.
+	With a sewing kit you join the parts of a zone into one piece (head armor, body armor, leg armor). This wears down the sewing kit.
+Anziehen: Umschalt + Klick oder ins Rüstungsfeld.
+	To put it on: Shift + click, or place it in the armor slot.
+Zerlegen: das Stück am Ständer ins Feld „Zerlegen“ legen oder mit ihm in der Hand auf den Ständer rechtsklicken, dann stecken die Teile wieder einzeln darauf. Die Felder dieser Stellen müssen dafür frei sein.
+	To take it apart: put the piece in the “Take apart” slot at the stand, or right-click the stand with it in your hand, and the parts are back on the stand one by one. The slots for those spots must be free.
+Der Knopf „Flicken“ im Fenster des Ständers bessert die abgenutzten Teile aus, die darauf stecken. Dafür braucht man Nähzeug und im Inventar das Material des Teils.
+	The “Repair” button in the stand's window mends the worn parts that are on it. For this you need a sewing kit and the part's material in your inventory.
+Polster: Leinen oder Rohfell. Kette: Kettenringe. Platte, Brigantine und Visier: Bleche. Schuppen und Lamellen: Plättchen. Leder: Leder. Bei Metallteilen immer vom selben Metall.
+	Padding: linen or raw hide. Mail: mail rings. Plate, brigandine and visor: sheets. Scale and lamellar: platelets. Leather: leather. For metal parts, always the same metal.
+Jedes Stück Material gibt die halbe Haltbarkeit des Teils zurück; auch kaputte Teile werden so wieder ganz.
+	Each piece of material restores half of the part's durability; even broken parts are made whole again this way.
+Schutz und Verschleiß
+	Protection and wear
+Rüstung schützt nur gegen Tiere und Monster.
+	Armor only protects against animals and monsters.
+Ein Treffer geht auf Kopf (20 %), Körper (50 %) oder Beine (30 %) und dort auf eine Stelle. Nur deren Teile nutzen sich ab: das äußerste um 4, das darunter um 2, das innerste um 1.
+	A hit goes to the head (20%), body (50%) or legs (30%), and there to one spot. Only the parts on that spot wear down: the outermost by 4, the one beneath by 2, the innermost by 1.
+Ein kaputtes Teil bleibt im Stück und bremst weiter, schützt und wärmt aber nicht mehr. Zum Flicken oder Austauschen das Stück am Ständer zerlegen.
+	A broken part stays in the piece and keeps slowing you down, but no longer protects or keeps you warm. To repair or replace it, take the piece apart at the stand.
+Helme, Brustpanzer und Beinschienen aus alten Spielständen zählen als voller Satz aus Leinenpolster, Kette und Platte ihres Metalls. Herstellen kann man sie nicht mehr.
+	Helmets, cuirasses and greaves from old saves count as a full set of linen padding, mail and plate in their metal. They can no longer be made.

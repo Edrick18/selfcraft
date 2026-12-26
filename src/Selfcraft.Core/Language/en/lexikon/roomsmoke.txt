@@ -1,0 +1,42 @@
+# {0} seconds / 60:0.#
+{0} Minuten
+	{0} {0?minute|minutes}
+Rauch im Raum
+	Smoke indoors
+Jedes Feuer raucht. Im Freien und bei offener Tür zieht der Rauch ab. In einem geschlossenen Raum sammelt er sich unter der Decke und sinkt immer tiefer.
+	Every fire smokes. Outdoors or with the door open, the smoke drifts away. In a closed room it collects under the ceiling and sinks lower and lower.
+Was er anrichtet
+	What it does
+Steckt dein Kopf im Rauch, geht dir die Luft aus wie beim Tauchen. Ist sie weg, verlierst du jede Sekunde Leben.
+	When your head is in the smoke, you run out of air as if you were diving. Once your air is gone, you lose health every second.
+Weiter unten ist die Luft noch gut. Im Bett liegst du tiefer, aber wenn der Rauch dort ankommt, wachst du hustend auf.
+	Lower down the air is still good. In bed you lie lower, but when the smoke gets there, you wake up coughing.
+Tür auf, und der Rauch ist weg. Die Wärme leider auch.
+	Open the door and the smoke is gone. Unfortunately, so is the heat.
+Tieren macht er nichts aus.
+	It does not harm animals.
+Wann er auf Kopfhöhe hängt
+	When it hangs at head height
+Feuerstelle, Herd, Räucherpfanne
+	Campfire, stove, smoking pan
+dieselben mit Torf
+	The same with peat
+Dampfkessel, Dampfmaschine, Hochofen
+	Boiler, steam engine, blast furnace
+6 Fackeln
+	6 torches
+# {0} torches
+Fackeln rauchen nur schwach. {0} davon schaden auch im kleinsten Raum nie, viele in einer engen Kammer schon.
+	Torches only smoke a little. {0} of them never do any harm, even in the smallest room. Many of them in a cramped chamber do.
+Kerzen, Öllampen, Dampf und Strom rauchen nicht.
+	Candles, oil lamps, steam and electric power do not smoke.
+# {0} Peat.SmokeTimes:0.#
+Torf raucht {0}-mal so stark wie Holz und Kohle.
+	Peat smokes {0} times as much as wood and coal.
+# {0} RoomSmoke.EmberShare * 100:0
+Glut raucht noch mit {0} %. Ist das Feuer aus, verzieht sich der Rauch in ein paar Minuten durch die Ritzen.
+	Embers still smoke at {0}%. Once the fire is out, the smoke escapes through the cracks within a few minutes.
+Wohin damit
+	Getting rid of it
+Ein Schornstein führt den Rauch durchs Dach, und die Wärme bleibt im Raum. Steht er genau über dem Feuer, nimmt er allen Rauch mit, gleich wie groß das Feuer ist. An einer anderen Stelle im Raum schafft einer so viel, wie eine Feuerstelle macht.
+	A chimney carries the smoke out through the roof, and the heat stays in the room. If it stands right above the fire, it takes all the smoke with it, no matter how big the fire is. Anywhere else in the room, one chimney handles as much smoke as one campfire makes.

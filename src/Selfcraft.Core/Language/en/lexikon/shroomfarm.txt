@@ -1,0 +1,101 @@
+# {0} r.Flushes, {1} r.Least, {2} r.Most
+{0} zu {1} bis {2}
+	{0} of {1} to {2}
+# {0} r.Compost
+{0} Kompost
+	{0} compost
+Pilze anbauen
+	Growing mushrooms
+Gepflanzt wird nicht der Pilz, sondern seine Brut: ein Stück lebendes Geflecht. Worauf du eine Art gefunden hast, darauf wächst sie auch bei dir.
+	You do not plant the mushroom but its spawn: a piece of living mycelium. Whatever you found a kind growing on, it also grows on at your place.
+Brut ziehen
+	Raising spawn
+# {0} NameOf(ItemIds.Crock), {1} ShroomFarm.GrassPerCrock, {2} NameOf(ItemIds.DryGrass)
+Stell einen {0} auf den Boden und gib hinein: einen Pilz, {1} {2} und einen Liter Wasser aus dem Eimer. Dann versiegle ihn mit Bienenwachs oder Fett.
+	Set a {0} on the ground and put in: a mushroom, {1} {2} and a liter of water from the bucket. Then seal it with beeswax or fat.
+# {0} After(ShroomFarm.CrockDays), {1} Mycelium.WarmDay:0, {2} ShroomFarm.SpawnPerCrock
+Nach {0} über {1} °C ist er durchwachsen. Mit leerer Hand nimmst du {2} Portionen Brut heraus, der Topf bleibt.
+	After {0} above {1} °C it is colonized. With an empty hand you take out {2} portions of spawn; the crock stays.
+Statt des Pilzes geht auch eine Portion Brut. So wird aus einer immer wieder mehr.
+	A portion of spawn works instead of the mushroom too. That way one keeps turning into more.
+# {0} Days(ShroomFarm.SpawnDays)
+Brut hält {0}, in einem kühlen Keller länger. Im versiegelten Topf verdirbt sie nicht.
+	Spawn keeps for {0}, longer in a cool cellar. In the sealed crock it does not spoil.
+Wo sie wächst
+	Where it grows
+# {0} ShroomLogs.Notches.Length
+Liegender Stamm: Schneide mit dem Messer Kerben hinein, halte dafür die rechte Maustaste. In die {0} Kerben kommt eine Portion Brut, darüber Bienenwachs oder Fett. Bei Eiche und Akazie schält das Messer sonst die Rinde ab, halte dort für die erste Kerbe Umschalt.
+	Fallen log: cut notches into it with the knife by holding the right mouse button. A portion of spawn goes into the {0} notches, with beeswax or fat on top. With oak and acacia the knife would strip the bark instead, so hold Shift there for the first notch.
+# {0} ShroomFarm.GrassPerBed, {1} NameOf(ItemIds.DryGrass)
+Strohbeet: Leg {0} {1} auf Erde aus, darauf eine Portion Brut.
+	Straw bed: lay out {0} {1} on soil, with a portion of spawn on top.
+# {0} NameOf(BlockIds.ShroomBox), {1} ShroomFarm.CompostPerBox, {2} NameOf(ItemIds.Compost), {3} ShroomFarm.ManurePerBox, {4} NameOf(ItemIds.Manure)
+{0}: Füll {1} {2} und {3} {4} ein, darauf eine Portion Brut, darüber eine Erde. Solange keine Erde darauf liegt, holst du mit leerer Hand alles wieder heraus.
+	{0}: put in {1} {2} and {3} {4}, a portion of spawn on that, and one soil on top. As long as there is no soil on it, you can take everything out again with an empty hand.
+# {0} ShroomFarm.TreeReach
+Neben einem Baum: Drück die Brut in die Erde, höchstens {0} Blöcke neben den Stamm eines lebenden Baums, bei dem die Art auch wild steht. Es darf ein selbst gepflanzter sein. Wird er gefällt, ist die Stelle verloren.
+	Next to a tree: press the spawn into the soil, at most {0} blocks from the trunk of a living tree that the kind also grows by in the wild. It may be one you planted yourself. If it is felled, the spot is lost.
+Auf der Wiese: Drück die Brut in Grasboden, über dem nur der Himmel ist.
+	In the meadow: press the spawn into grassy soil with nothing but the sky above it.
+# {0} ShroomFarm.Apart
+In der Erde lebt im Umkreis von {0} Blöcken nur eine Stelle derselben Art. Passt ein Boden nicht, nimmt er die Brut nicht an.
+	In the soil, only one spot of the same kind lives within {0} blocks. If a soil does not suit the spawn, it will not take it.
+Erste Pilze nach
+	First mushrooms after
+Schübe
+	Flushes
+Ruhe dazwischen
+	Rest in between
+Am Ende
+	In the end
+Liegender Stamm
+	Fallen log
+Zuchtsack im Regal
+	Grow bag on the shelf
+Erde und Wiese
+	Soil and meadow
+ohne Ende
+	without end
+lebt weiter
+	lives on
+Die Ruhe beginnt, sobald alles gepflückt ist. Wer nicht pflückt, verliert den Schub: Die Pilze vergehen irgendwann von selbst. Der Stamm und das Strohbeet zerfallen am Ende, der Kasten bleibt stehen.
+	The rest begins as soon as everything has been picked. If you do not pick, you lose the flush: the mushrooms perish on their own at some point. The log and the straw bed fall apart in the end, the box stays.
+Was sie brauchen
+	What they need
+# {0} Mycelium.WarmDay:0, {1} NameOf(BlockIds.ShroomBox), {2} Mycelium.WarmDay:0
+Wärme: Es zählen nur Tage über {0} °C. Dem {1} genügen genau {2} °C, so kühl ist ein guter Keller. Bei Frost vergehen die Pilze, das Geflecht überlebt den Winter.
+	Warmth: only days above {0} °C count. For the {1}, exactly {2} °C is enough, which is as cool as a good cellar. Mushrooms perish in frost, the mycelium survives the winter.
+Feuchte: Regen, Wasser in der Nähe, ein Beregner oder ein Eimer Wasser. Ein voller Eimer macht eine ganz trockene Stelle ganz nass. Ohne Blätter oder Dach darüber trocknet sie doppelt so schnell.
+	Moisture: rain, water nearby, a sprinkler or a bucket of water. A full bucket makes a completely dry spot completely wet. Without leaves or a roof above, it dries twice as fast.
+Platz: Am Stamm und in der Erde kommt ein Pilz nur dort, wo nichts steht. Auch hohes Gras ist ihm im Weg.
+	Space: on the log and in the soil, a mushroom only comes up where nothing stands. Tall grass is in its way too.
+Ist es zu trocken, zu kalt oder zu hell, steht alles still. Danach geht es weiter, verloren ist nichts.
+	If it is too dry, too cold or too bright, everything stands still. Afterwards it goes on; nothing is lost.
+# {0} NameOf(BlockIds.ShroomBox), {1} ShroomFarm.MostLight
+Dunkelheit braucht nur der {0}: kein Tageslicht und höchstens Licht der Stärke {1}. Am Stamm und im Stroh stört Licht nicht.
+	Only the {0} needs darkness: no daylight, and light of strength {1} at most. Light does not bother the log or the straw.
+Ernten im Winter
+	Harvesting in winter
+Ein Keller schützt vor Frost, aber im tiefen Winter ist er zu kalt. Heiz ihn, dann tragen Kasten, Stroh und Stamm weiter.
+	A cellar protects against frost, but in the depths of winter it is too cold. Heat it, and box, straw and log keep bearing.
+# {0} NameOf(BlockIds.ShroomBox)
+Feuer macht den {0} zu hell: Stell eine Bretterwand dazwischen oder halte Abstand.
+	Fire makes it too bright for the {0}: put a plank wall in between or keep your distance.
+# {0} NameOf(ItemIds.SyntheticFiber)
+Ein Zuchtsack besteht aus {0} und einer Füllung: Feuerholz für alles, was auf Stämmen wächst, Trockengras für alles aus dem Strohbeet. Andere Arten wachsen darin nicht.
+	A grow bag consists of {0} and a filling: firewood for everything that grows on logs, dry grass for everything from the straw bed. Other kinds do not grow in it.
+# {0} Stoves.ByKey("kitchen_range").Name
+Mach ihn auf dem {0} keimfrei. Danach stell ihn in ein Regal und gib eine Portion Brut hinein.
+	Make it sterile on the {0}. Then put it on a shelf and add a portion of spawn.
+# {0} ShroomFarm.BagColdest:0, {1} ShroomFarm.BagWarmest:0
+Er wächst nur zwischen {0} und {1} °C. Das hält ein Klimagerät in einem geschlossenen Raum das ganze Jahr.
+	It only grows between {0} and {1} °C. An air conditioner in a closed room keeps it there all year round.
+# {0} Days(ShroomFarm.BagWetDays), {1} Controls.SprinklerRadius, {2} Controls.SprinklerBelow, {3} Controls.SprinklerAbove
+Das Wasser bringt ein Beregner, es reicht {0}. Er erreicht Regale im Umkreis von {1} Blöcken, bis zu {2} Blöcke tiefer oder {3} Block höher, und das Wasser läuft durch alle Bretter nach unten. Über seinem Kopf muss ein Block frei bleiben.
+	A sprinkler brings the water; it lasts {0}. It reaches shelves within {1} blocks, up to {2} blocks lower or {3} block higher, and the water runs down through all the boards. One block above its head must stay clear.
+Pflück mit leerer Hand, der Sack bleibt dabei stehen. Nach dem letzten Schub ist nur noch Kompost übrig.
+	Pick with an empty hand; the bag stays where it is. After the last flush, only compost is left.
+Welche Art wohin
+	Which kind goes where
+Wächst
+	Grows

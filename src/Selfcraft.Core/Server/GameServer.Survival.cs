@@ -15,8 +15,15 @@ public sealed partial class GameServer
     private const double EntityViewDistance = 64;
     private const double PickupDistance = 1.5;
 
+    /// <summary>So viele Takte liegen mindestens zwischen zwei Klängen beim Aufsammeln: Wer durch einen Haufen läuft, hört einzelne Griffe und kein Rattern.</summary>
+    private const int PickupSoundTicks = 3;
+
     private readonly EntityManager _entities = new();
-    private readonly Random _rng = new();
+    private Random _rng = new();
+
+    /// <summary>Für Tests: derselbe Zufall in jedem Lauf.</summary>
+    public void SeedForTest(int seed) => RunOnTick(() => _rng = new Random(seed));
+
     private Climate _climate = null!;
 
     /// <summary>Temperatur nach Ort und Zeit (auch für Probeläufe, die eine Gegend nach Klima suchen).</summary>
@@ -53,6 +60,8 @@ public sealed partial class GameServer
             s.LastTickPosition = s.Position;
             double speed = s.Boat is not null ? RowingPace(s) : s.Wagon is not null ? 0 : System.Math.Sqrt(d.X * d.X + d.Z * d.Z) / Dt; // im Boot zehrt nur das Rudern
             s.Speed = s.Speed * 0.8 + System.Math.Min(speed, 20) * 0.2;
+            var burden = BurdenOf(s);
+            s.Aim.Tick(Dt, !s.Carried && Aiming.Moves(s.Speed), Aiming.Runs(s.Speed, WorldRules.WalkPace(_info.Settings) * (1 - burden.Walk)));
 
             s.TemperatureTimer -= Dt;
             if (s.TemperatureTimer <= 0)
@@ -73,7 +82,7 @@ public sealed partial class GameServer
 
             // Im Schlaf läuft der Lebenstakt je Schritt der Zeit im Zeitraffer; der Schlafplatz bestimmt, wie wenig man zehrt
             double pace = !s.Carried ? s.Speed / WorldRules.WalkPace(_info.Settings) : s.Speed; // wer in einer flinken Welt geht, zehrt nicht wie im Rennen
-            var vitalsInput = new VitalsInput(pace, headInWater, s.Temperature, s.Felt, s.NearHeat, s.SleepSpot?.Hunger ?? (s.Chair is null ? 1 : Furniture.SitHunger), s.SleepSpot?.Recovery ?? SeatOf(s)?.Recovery ?? 1, buried, s.InSmoke);
+            var vitalsInput = new VitalsInput(pace, headInWater, s.Temperature, s.Felt, s.NearHeat, (s.SleepSpot?.Hunger ?? (s.Chair is null ? 1 : Furniture.SitHunger)) * (1 + burden.Hunger), s.SleepSpot?.Recovery ?? SeatOf(s)?.Recovery ?? 1, buried, s.InSmoke);
             bool asleep = s.SleepPos is not null;
             for (int step = LifeSteps(s); step > 0 && !s.Dead; step--)
             {
@@ -105,6 +114,8 @@ public sealed partial class GameServer
         EntityCount = _entities.Count;
     }
 
+    private Burden BurdenOf(PlayerSession s) => s.ArmorCost.Of(s.Armor, _armorBook);
+
     // ---------------- Leben und Tod ----------------
 
     private void ApplyDamage(PlayerSession s, List<(float Amount, DamageCause Cause)> damage)
@@ -117,25 +128,40 @@ public sealed partial class GameServer
         if (s.Vitals.IsDead) Die(s, damage[^1].Cause);
     }
 
-    /// <summary><paramref name="from"/>: von wo ein Angriff kommt; nur dann kann ein Schild ihn abfangen.</summary>
-    private void HurtPlayer(PlayerSession s, float amount, DamageCause cause, Vec3d? from = null, DamageType type = DamageType.Slash)
+    /// <summary>
+    /// Verletzt einen Spieler. Ein Angriff (<see cref="DamageCause.Creature"/>) von <paramref name="from"/> trifft erst auf den Schild, dann auf die
+    /// Rüstung an der getroffenen Stelle, je nach Schadensart und Schadensstufe (<paramref name="level"/>); <paramref name="shot"/>: Er kommt geflogen.
+    /// Danach ist man kurz unverwundbar gegen Angriffe. In Vintage Story löst jeder Schaden das aus, auch Hunger und Feuer. Hier nicht: Gift, Ertrinken
+    /// und Rauch kommen im Sekundentakt und höben sich sonst gegenseitig auf oder schützten vor dem nächsten Biss. Der Fall geht wie dort hindurch.
+    /// Falsch: Der Angriff kam zu früh nach dem letzten und zählt nicht, auch nicht als Rückstoß.
+    /// </summary>
+    private bool HurtPlayer(PlayerSession s, float amount, DamageCause cause, Vec3d? from = null, DamageType type = DamageType.Slash, int level = 0, bool shot = false)
     {
-        // Erst der Schild, was durchkommt, trifft noch auf die Rüstung.
-        if (cause == DamageCause.Creature && from is { } attacker) amount = BlockWithShield(s, amount, attacker);
-        // Rüstung hält einen Teil der Bisse und Schläge ab und nutzt sich dabei ab.
-        if (cause == DamageCause.Creature && s.Armor.Any(a => !a.IsEmpty))
+        if (cause == DamageCause.Creature)
         {
-            amount *= 1 - ArmorRules.Protection(s.Armor, _armorBook, type);
-            WearArmor(s);
+            if (HurtClock - s.HurtAt < Combat.GraceSeconds) return false;
+            if (from is { } attacker) amount = BlockWithShield(s, amount, attacker, shot);
+            if (amount <= 0) return true; // ganz abgefangen: Die Rüstung bekommt nichts ab
+            if (s.Armor.Any(a => !a.IsEmpty)) amount = Combat.Through(amount, level, StrikeArmor(s, type));
+            if (amount > Combat.GraceFrom) s.HurtAt = HurtClock;
         }
         var damage = new List<(float Amount, DamageCause Cause)>();
         s.Vitals.Hurt(amount, cause, damage);
         ApplyDamage(s, damage);
+        return true;
     }
 
-    private void WearArmor(PlayerSession s)
+    /// <summary>Für Tests: Statt zu würfeln, ob ein Schild den Angriff erwischt und welche Stelle er trifft, gilt überall diese Zahl (0 bis 1).</summary>
+    public double? LuckForTest { get; set; }
+
+    private double Luck() => LuckForTest ?? _rng.NextDouble();
+
+    /// <summary>Ein Treffer geht auf eine Stelle: Gibt zurück, was die Rüstung dort aufhält, und nutzt sie ab.</summary>
+    private Guard StrikeArmor(PlayerSession s, DamageType type)
     {
-        WearParts(s); // Rüstung aus Teilen: nur an der getroffenen Stelle (GameServer.ArmorStand.cs)
+        var spot = ArmorParts.HitSpot(ArmorParts.HitZone(Luck()), Luck());
+        var guard = ArmorRules.GuardAt(s.Armor, _armorBook, spot, type);
+        WearParts(s, spot); // Rüstung aus Teilen: nur an der getroffenen Stelle (GameServer.ArmorStand.cs)
         for (int i = 0; i < s.Armor.Length; i++)
         {
             var a = s.Armor[i];
@@ -143,10 +169,8 @@ public sealed partial class GameServer
             s.Armor[i] = WornBy(s, a);
         }
         SendInventory(s);
+        return guard;
     }
-
-    /// <summary>So weit zur Seite deckt ein Schild: Kosinus von 100° zur Blickrichtung.</summary>
-    private const double GuardCosine = -0.1736;
 
     /// <summary>Der Schild, mit dem der Spieler gerade blockt, sonst null.</summary>
     private static ShieldInfo? BlockingShield(PlayerSession s) =>
@@ -154,25 +178,26 @@ public sealed partial class GameServer
         : Shields.Blocking(s.Sneaking, s.OffHand.IsEmpty ? (ushort)0 : s.OffHand.Id,
             s.Inventory.SelectedStack.IsEmpty ? (ushort)0 : s.Inventory.SelectedStack.Id);
 
-    /// <summary>Wer blockt, fängt Angriffe von vorn zum Teil mit dem Schild ab; der nutzt sich dabei ab. Gibt zurück, was durchkommt.</summary>
-    private float BlockWithShield(PlayerSession s, float amount, Vec3d attacker)
+    /// <summary>
+    /// Der Schild am Arm fängt Angriffe von vorn ab, erhoben fast immer, hängend selten (<see cref="Shields.Catches"/>). Jeder Angriff, den er
+    /// deckt, nutzt ihn ab. Gibt zurück, was durchkommt.
+    /// </summary>
+    private float BlockWithShield(PlayerSession s, float amount, Vec3d attacker, bool shot)
     {
-        if (amount <= 0 || BlockingShield(s) is not { } shield) return amount;
-        double dx = attacker.X - s.Position.X, dz = attacker.Z - s.Position.Z, far = System.Math.Sqrt(dx * dx + dz * dz);
-        // Blickrichtung wie im Spiel: (−sin, −cos)
-        if (far > 0.01 && (-System.Math.Sin(s.Yaw) * dx - System.Math.Cos(s.Yaw) * dz) / far < GuardCosine) return amount;
-
-        var at = s.Position + new Vec3d(0, 1.2, 0);
+        if (amount <= 0 || s.Dead || s.SleepPos is not null
+            || Shields.Carried(s.OffHand.IsEmpty ? (ushort)0 : s.OffHand.Id, s.Inventory.SelectedStack.IsEmpty ? (ushort)0 : s.Inventory.SelectedStack.Id) is not { } shield
+            || !Shields.Covers(s.Yaw, s.Pitch, attacker - s.Position)) return amount;
+        float caught = Shields.Catches(shield, BlockingShield(s) is not null, shot, Luck());
         s.OffHand = WornBy(s, s.OffHand);
-        EmitSound(Sounds.Parried(shield), at);
+        if (caught > 0) EmitSound(Sounds.Parried(shield), s.Position + new Vec3d(0, 1.2, 0));
         SendInventory(s);
-        return amount * (1 - shield.Block);
+        return System.Math.Max(0, amount - caught);
     }
 
     /// <summary>Für Tests und den Probelauf: ein Angriff wie von einem Tier, das an dieser Stelle steht.</summary>
-    public void AttackPlayerForTest(string name, float amount, Vec3d from, DamageType type = DamageType.Slash) => RunOnTick(() =>
+    public void AttackPlayerForTest(string name, float amount, Vec3d from, DamageType type = DamageType.Slash, int level = 0, bool shot = false) => RunOnTick(() =>
     {
-        if (_players.Values.FirstOrDefault(p => p.Name == name) is { } s) HurtPlayer(s, amount, DamageCause.Creature, from, type);
+        if (_players.Values.FirstOrDefault(p => p.Name == name) is { } s) HurtPlayer(s, amount, DamageCause.Creature, from, type, level, shot);
     });
 
     private void Die(PlayerSession s, DamageCause cause)
@@ -299,7 +324,7 @@ public sealed partial class GameServer
         var groups = drink is { NoNutrition: true } ? new float[meal.Groups.Length] : meal.Groups; // Gebranntes und Met nähren nicht
         if (!s.Vitals.Eat(meal.Satiety, groups) && drink is not { Alcohol: > 0 }) return; // satt: die Leiste zeigt es
         if (stack.Id == ItemIds.Honeycomb) TasteHoney(s.Vitals, Honey.SortOf(stack)); // GameServer.Honey.cs
-        TastePoison(s, Cooking.Toadstools(stack)); // GameServer.Stuffs.cs
+        TasteShrooms(s, stack); // GameServer.ShroomLore.cs
         s.EatCooldown = 0.8;
         s.Inventory.Take(slot, 1);
         EmitSound(drink is null ? Sound.Eat : Sound.Drink, s.Position + new Vec3d(0, 1.4, 0));
@@ -318,7 +343,7 @@ public sealed partial class GameServer
         if (!Wrapping.CanEat(wrapped)) return;
         var meal = Cooking.NourishmentOf(Wrapping.Inside(wrapped).WithCount(1));
         if (!s.Vitals.Eat(meal.Satiety, meal.Groups)) return; // satt: die Leiste zeigt es
-        TastePoison(s, Cooking.Toadstools(Wrapping.Inside(wrapped)));
+        TasteShrooms(s, Wrapping.Inside(wrapped));
         s.EatCooldown = 0.8;
         s.Inventory.SetSlot(slot, Wrapping.Less(wrapped));
         EmitSound(Sound.Eat, s.Position + new Vec3d(0, 1.4, 0));
@@ -332,7 +357,7 @@ public sealed partial class GameServer
         var (eaten, left) = Cooking.EatFrom(bowl, Vitals.MaxSatiety - s.Vitals.Satiety);
         if (!s.Vitals.Eat(eaten.Satiety, eaten.Groups)) return; // satt: die Leiste zeigt es
         if (Cooking.MealOf(bowl.Id) == MealKind.Jam && Cooking.EatenOf(bowl) == 0) TasteHoney(s.Vitals, Cooking.HoneyIn(bowl));
-        TastePoison(s, Cooking.Toadstools(bowl) * Cooking.ShareEaten(bowl, left));
+        TasteShrooms(s, bowl, Cooking.ShareEaten(bowl, left));
         s.EatCooldown = 0.8;
         s.Inventory.Take(slot, 1);
         // Ein Rest bleibt in der Hand; eine leere Schüssel legt sich zu den anderen
@@ -366,6 +391,7 @@ public sealed partial class GameServer
         else if (UseSaltPan(s, pos, id)) { } // Vorrat: Siedepfanne (vor dem Eimer: er gießt Meerwasser hinein)
         else if (UseCup(s, pos, id)) { } // Getränke: Becher am Fass füllen
         else if (UseWaterOnBlaze(s, pos)) { } // übergreifendes Feuer löschen
+        else if (UseShroomFarm(s, pos, id, sneak)) { } // Pilzzucht (GameServer.ShroomFarm.cs), vor dem Eimer: Er wässert
         else if (UseBucket(s, pos, id)) { } // Vintage-Treue 7, Teil 4b
         else if (UseTongs(s, pos, id)) { } // Amboss-Umbau, Teil B
         else if (UsePlanting(s, pos, id, sneak)) { }
@@ -410,7 +436,7 @@ public sealed partial class GameServer
     {
         if (s.Dead || m.Slot >= s.Inventory.Size) return;
         if (IsStale(s, m.Slot, m.Layout)) { SendInventory(s); return; }
-        var stack = s.Inventory.Take(m.Slot, m.WholeStack ? ItemStack.MaxStack : 1);
+        var stack = s.Inventory.Take(m.Slot, m.WholeStack ? int.MaxValue : 1);
         if (stack.IsEmpty) return;
         Toss(s, stack); // GameServer.Mouse.cs
         SendInventory(s);
@@ -445,7 +471,7 @@ public sealed partial class GameServer
     private void DropFromBlock(BlockPos pos, ItemStack stack)
     {
         var vel = new Vec3d((_rng.NextDouble() - 0.5) * 1.2, 2.5, (_rng.NextDouble() - 0.5) * 1.2);
-        SpawnDroppedItem(pos.Center - new Vec3d(0, 0.25, 0), stack, vel, 0.3);
+        SpawnDroppedItem(pos.Center - new Vec3d(0, 0.25, 0), WithTraits(pos, stack), vel, 0.3);
     }
 
     private void SpawnDroppedItem(Vec3d at, ItemStack stack, Vec3d velocity, double pickupDelay)
@@ -476,7 +502,11 @@ public sealed partial class GameServer
                 if (d.X * d.X + d.Z * d.Z > PickupDistance * PickupDistance || d.Y < -0.7 || d.Y > 2.3) continue;
                 int rest = Bags.IsFilled(e.Item) && s.Inventory.TryEquip(e.Item) ? 0 : s.Inventory.Add(e.Item); // eine volle Tasche nur in einen freien Taschenplatz
                 if (rest == e.Item.Count) continue;
-                if (!changed) EmitSound(Sound.Pickup, s.Position + new Vec3d(0, 0.8, 0), only: s);
+                if (!changed && _tickCount - s.PickupHeard >= PickupSoundTicks)
+                {
+                    s.PickupHeard = _tickCount;
+                    EmitSound(Sound.Pickup, s.Position + new Vec3d(0, 0.8, 0), only: s);
+                }
                 changed = true;
                 if (rest == 0) _entities.Remove(e);
                 else e.Item = e.Item with { Count = rest };
@@ -591,7 +621,7 @@ public sealed partial class GameServer
 
     /// <summary>
     /// Wie ein Ding den Spielen gemeldet wird. Gegenstände: Kennung und Anzahl. Kadaver und Knochen: Tierart im
-    /// Gegenstandsfeld. Tiere, Kadaver und Knochen: Ernährungszustand (und „ausgenommen“) im Anzahlfeld.
+    /// Gegenstandsfeld. Tiere, Kadaver und Knochen: Ernährungszustand (und „ausgenommen“) im Anzahlfeld, Rasse und Stimmung im Feld für das Aussehen.
     /// </summary>
     private static EntitySpawnMsg SpawnMsgOf(ServerEntity e)
     {
@@ -602,7 +632,8 @@ public sealed partial class GameServer
         if (e.Bobber is { } bobber) return new(e.Id, e.Kind, e.Body.Position, e.Yaw, bobber.Rod.Item, bobber.Look);
         if (e.Fall is { } fall) return new(e.Id, e.Kind, e.Body.Position, e.Yaw, fall.Block, (ushort)(fall.Body.Moving ? 0 : 2 + fall.Body.Side)); // 0: fällt schon, 1: gerade hinunter, ab 2: seine Seite
         ushort species = Remains.Is(e.Kind) ? (ushort)e.Species : Figures.AnimalFigures.Variants(e.Kind) > 1 ? e.Brain?.Variant ?? 0 : (ushort)0;
-        return new(e.Id, e.Kind, e.Body.Position, e.Yaw, species, Remains.Pack(e.Nutrition, e.Loot is not null, Remains.Is(e.Kind) ? e.Variant : (byte)0));
+        return new(e.Id, e.Kind, e.Body.Position, e.Yaw, species, Remains.Pack(e.Nutrition, e.Loot is not null, Remains.Is(e.Kind) ? e.Variant : (byte)0),
+            BeastLook.Pack(e.Breed, e.Brain?.Beast.Mood ?? Mood.Calm));
     }
 
     /// <summary>Ein Ding neu melden, wenn sich etwas Sichtbares geändert hat (ausgenommen, Ernährungszustand).</summary>

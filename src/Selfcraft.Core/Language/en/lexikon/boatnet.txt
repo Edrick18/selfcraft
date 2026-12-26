@@ -1,0 +1,29 @@
+# {0} boat.Name
+Der {0} zieht ein Netz hinter sich her. Damit fängst du viel mehr als mit der Angel, brauchst aber weites, tiefes Wasser.
+	The {0} tows a net behind it. It catches far more than a fishing rod, but it needs wide, deep water.
+F legt das Netz aus, von jedem Platz an Bord. Noch einmal F holt es ein; je voller es ist, desto länger dreht die Winde.
+	F puts out the net, from any seat on board. Press F again to haul it in. The fuller it is, the longer the winch turns.
+Gefangen wird nach der Strecke, nicht nach der Zeit. Im Stand bleibt das Netz leer, und rückwärts fällt es zusammen.
+	What counts is the distance you travel, not the time. While the boat stands still the net stays empty, and in reverse it collapses.
+# {0} BoatNet.LeastDepth
+Unter dem Netz müssen {0} Blöcke Wasser stehen. Wo es flacher ist, schleift es über den Grund: Es fängt nichts und bremst noch mehr.
+	There must be {0} blocks of water under the net. Where it is shallower, the net drags along the bottom: it catches nothing and slows you down even more.
+Hinein geht, was dort lebt. Im Meer ziehen Heringe in Schwärmen, da ist das Netz nach rund 150 Blöcken voll. Im See dauert es länger. Auch Fische, die du schwimmen siehst, geraten hinein, und manchmal ein paar Krebse.
+	Whatever lives there ends up in the net. In the sea, herring travel in schools, and the net is full after about 150 blocks. In a lake it takes longer. Fish you can see swimming get caught too, and sometimes a few crabs.
+# {0} boat.Speed:0.#, {1} BoatNet.Pace(boat, 0):0.#, {2} BoatNet.Pace(boat, 1):0.#
+Das Netz ist schwer. Statt {0} schafft der Kutter leer noch {1} und voll noch {2} Blöcke je Sekunde.
+	The net is heavy. Instead of {0} blocks per second, the trawler only makes {1} with an empty net and {2} with a full one.
+Beim Einholen kommt der Fang in den Laderaum. Was keinen Platz hat, bleibt im Netz am Galgen hängen. Räum aus und drück noch einmal F, vorher geht das Netz nicht wieder hinaus.
+	When you haul in the net, the catch goes into the hold. Whatever does not fit stays in the net, hanging from the gantry. Clear some space and press F again. Until then the net will not go back out.
+Im Laderaum hält Fisch so lange wie in einer Truhe an derselben Stelle. Im Wasser bleibt der Fang frisch, am Galgen verdirbt er.
+	In the hold, fish keeps as long as it would in a chest in the same place. The catch stays fresh in the water, but on the gantry it spoils.
+Leer gefischt
+	Fished out
+# {0} FishStock.Size, {1} FishStock.Size
+Das Meer ist nicht unerschöpflich. Jede Gegend von {0} × {1} Blöcken hat so viele Fische, wie ihr Wasser ernährt, und jeder Fang nimmt davon. Wer nur angelt, merkt das kaum.
+	The sea can run out of fish. Every area of {0} × {1} blocks has as many fish as its water can feed, and every catch takes some of them. If you only use a rod, you will hardly notice.
+Füllt sich das Netz immer langsamer und schwimmen dort kaum noch Fische, ist die Bucht leer gefischt.
+	When the net fills more and more slowly and you see hardly any fish, the bay is fished out.
+# {0} FishStock.RecoverDays:0
+Fahr dann woanders hin. Nach {0} Tagen Ruhe ist alles wieder da, nach der Hälfte schon halb so viel.
+	Go somewhere else then. After {0} days of rest everything is back, and after half that time already half of it.

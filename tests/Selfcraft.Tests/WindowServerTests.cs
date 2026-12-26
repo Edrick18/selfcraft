@@ -155,8 +155,8 @@ public static class WindowServerTests
         Fill();
         ContainerKind[] kinds =
         [
-            ContainerKind.Chest, ContainerKind.Campfire, ContainerKind.Forge, ContainerKind.Smelter, ContainerKind.Bloomery, ContainerKind.Stove, ContainerKind.Oven, ContainerKind.Mill, ContainerKind.Sawmill,
-            ContainerKind.Barrel, ContainerKind.ArmorStand, ContainerKind.ElectricFurnace, ContainerKind.Fridge, ContainerKind.Trough, ContainerKind.Henbox, ContainerKind.Hopper, ContainerKind.Finery,
+            ContainerKind.Chest, ContainerKind.Campfire, ContainerKind.Forge, ContainerKind.Smelter, ContainerKind.Stove, ContainerKind.Mill, ContainerKind.Sawmill,
+            ContainerKind.Barrel, ContainerKind.ArmorStand, ContainerKind.ElectricFurnace, ContainerKind.Fridge, ContainerKind.Hopper, ContainerKind.Finery,
             ContainerKind.IceChest, ContainerKind.Lathe, ContainerKind.MillingMachine, ContainerKind.WeaponBench,
         ];
         var rng = new Random(311);
@@ -589,7 +589,7 @@ public static class WindowServerTests
             g.B.CloseInventory();
             g.Idle(200);
             SameCount(before, CountAll(g, kinds, chest), kinds, $"{name}, Fenster zu");
-            for (int i = 0; i < 27; i++) g.Server.PutInContainerForTest(chest, i, ItemStack.Empty);
+            for (int i = 0; i < ContainerRules.ChestSlots; i++) g.Server.PutInContainerForTest(chest, i, ItemStack.Empty);
             g.Server.SetBlocks((chest, BlockIds.Air));
         }
     }

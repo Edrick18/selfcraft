@@ -1,0 +1,23 @@
+# {0} HealingOthers.Reach:0.#
+Nimm das Heilmittel in die Hand, ziele mit dem Fadenkreuz auf den Mitspieler (höchstens {0} Blöcke weit, ohne Wand oder Tier davor) und halte die rechte Maustaste, so lange wie bei dir selbst (Spalte „Dauer“). Dann wirkt es bei ihm, nicht bei dir: erst die Sofortheilung, dann die Heilung über Zeit.
+	Take the remedy in hand, aim the crosshair at the other player (at most {0} blocks away, with no wall or animal in between) and hold the right mouse button for as long as you would for yourself (“Duration” column). It then works on them, not on you: first the instant healing, then the healing over time.
+Der Mitspieler muss verletzt sein. Bei vollem Leben bleibt das Heilmittel bei dir, und es geschieht nichts. Läufst du weg, verlierst du ihn aus dem Fadenkreuz oder lässt du die Taste los, beginnt die Anwendung von vorn.
+	The other player must be injured. If they are at full health, you keep the remedy and nothing happens. If you walk away, lose them from the crosshair or let go of the button, the treatment starts over.
+Einen Mitspieler mit vollem Leben nimmt das Fadenkreuz gar nicht erst als Ziel: deine Hand streckt sich nicht zu ihm, und was hinter ihm liegt, bleibt erreichbar. Durch eine Wand wirkt kein Heilmittel, auch nicht, wenn der Mitspieler dicht dahinter steht; Gras, Wasser und Luft stören nicht.
+	The crosshair does not even target a player at full health: your hand does not reach out to them, and you can still reach what is behind them. No remedy works through a wall, even if the other player is standing right behind it. Grass, water and air do not get in the way.
+# {0} LeftoverText(others), {1} Healing.Pause:0.#
+Verbraucht wird bei dir: ein Stück aus dem Stapel, beim Verbandskasten eine Anwendung. Was übrig bleibt, behältst du{0}. Auch die Pause von {1} Sekunden zwischen zwei Anwendungen gilt für dich. Der Klang ist beim Verletzten zu hören.
+	What gets used up is yours: one item from the stack, or one use of the first aid kit. You keep whatever is left over{0}. The pause of {1} seconds between two uses also applies to you. The sound comes from the injured player.
+Zielst du auf niemanden, verarztest du dich wie sonst. Hältst du Umschalt, verarztest du immer dich selbst, auch wenn ein Mitspieler vor dir steht.
+	If you aim at nobody, you treat yourself as usual. If you hold Shift, you always treat yourself, even if another player is standing in front of you.
+# {0} Healing.PoolCap:0
+Mehrere Helfer häufen sich beim Verletzten wie mehrere Anwendungen bei dir selbst: Was noch aussteht, zählt zusammen, höchstens {0} Lebenspunkte.
+	Several helpers add up on an injured player just like several uses on yourself: whatever is still to come is added together, up to {0} health points.
+Andere verarzten
+	Treating others
+# {0} Names(others)
+Im Mehrspielerspiel kannst du einen verletzten Mitspieler verarzten, mit allem, was man anlegt oder aufträgt: {0}.
+	In multiplayer you can treat an injured player with anything that is put on or rubbed in: {0}.
+# {0} Names(onlyYou)
+Was man trinkt oder kaut, wirkt nur bei dir selbst: {0}.
+	Anything you drink or chew only works on yourself: {0}.

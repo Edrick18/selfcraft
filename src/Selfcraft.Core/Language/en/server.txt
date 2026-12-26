@@ -1,0 +1,2274 @@
+10 Grad
+	10 degrees
+10 Grad kälter
+	10 degrees colder
+10 Grad wärmer
+	10 degrees warmer
+10 Minuten
+	10 minutes
+10 Tage
+	10 days
+1000 Blöcke
+	1000 blocks
+2 Minuten
+	2 minutes
+20 Grad
+	20 degrees
+20 Minuten
+	20 minutes
+20 Sekunden
+	20 seconds
+24 Minuten
+	24 minutes
+250 Blöcke
+	250 blocks
+3 Tage
+	3 days
+30 Minuten
+	30 minutes
+40 Sekunden
+	40 seconds
+48 Minuten
+	48 minutes
+5 Grad
+	5 degrees
+5 Grad kälter
+	5 degrees colder
+5 Grad wärmer
+	5 degrees warmer
+5 Minuten
+	5 minutes
+5 Tage
+	5 days
+50 Blöcke
+	50 blocks
+60 Minuten
+	60 minutes
+60 Sekunden
+	60 seconds
+72 Minuten
+	72 minutes
+96 Minuten
+	96 minutes
+Abbautempo
+	Mining speed
+# {0} r.Reason
+Abgelehnt: {0}
+	Rejected: {0}
+Abstand zwischen Hell und Dunkel.
+	Difference between light and dark.
+# {0} value * 100:0
+Acker: {0} % feucht
+	Farmland: {0}% moist
+Alle Plätze sind besetzt.
+	All slots are taken.
+Alle Regeln dieser Welt sind gewöhnlich.
+	All rules of this world are normal.
+alles fällt
+	drop everything
+Alles geladen
+	Everything charged
+Am Amboss braucht es einen Hammer aus Metall.
+	The anvil needs a metal hammer.
+Am Amboss hältst du nur die Taste, jeder Schlag sitzt. F am Amboss stellt es ebenso um.
+	At the anvil you just hold the button and every blow lands. F at the anvil switches this too.
+Am Ständer ist nichts zu flicken.
+	There is nothing on the stand to repair.
+An dem Strauch hing nichts Brauchbares.
+	There was nothing usable on that bush.
+An den großen Rotor passen nur große Segel.
+	The large rotor only takes large sails.
+An den Holzrotor passen nur Segel, keine großen Segel.
+	The wooden rotor only takes sails, not large sails.
+# {0} Overheads.MaxWires
+An einem Ende hängen schon {0} Drähte.
+	One end already has {0} wires attached.
+an einem giftigen Pilz gestorben
+	died from a poisonous mushroom
+an glühendem Metall verbrannt
+	burned to death on glowing metal
+an keiner Seite ein Gebläse mit der Düse zum Herd
+	no blower on any side with its nozzle facing the hearth
+# {0} string.Join(" · ", changed)
+Anders als gewöhnlich: {0}
+	Different from normal: {0}
+Anmeldung dauerte zu lange
+	Login took too long
+# {0} conn.RemoteAddress, {1} error
+Anmeldung von {0} abgelehnt: {1}
+	Login from {0!} rejected: {1}
+Ansicht
+	View
+Anzeige
+	Display
+Arbeitet
+	Working
+# {0} Watts(g.Got), {1} Watts(g.Want)
+Arbeitet langsam: zu wenig Strom, {0} von {1}
+	Working slowly: not enough power, {0} of {1}
+# {0} Watts(g.Want)
+Arbeitet, braucht {0}
+	Working, needs {0}
+# {0} string.Join(", ", Creatures.All.Select(c => c.Name))
+Arten: {0}, Hahn, Küken, Keiler, Bache, Frischling, Widder, Lamm, Hirsch, Kitz, Bock, Zicklein, Wölfin, Welpe, Bärin, Jungbär, Schwarzbär, Schwarzbärin, Eisbär, Eisbärin. Mit „familie“ dahinter kommt eine Bärin mit Jungen
+	Kinds: {0}, Rooster, Chick, Boar, Sow, Piglet, Ram, Lamb, Stag, Fawn, Billy, Kid, She-wolf, Pup, She-bear, Cub, Black-bear, Black-she-bear, Polar-bear, Polar-she-bear. Add “family” for a she-bear with cubs
+Atemluft
+	Breath
+Au! Du wachst auf.
+	Ouch! You wake up.
+audio
+	=
+Auf dem Amboss liegt nichts.
+	There is nothing on the anvil.
+Auf dem Amboss liegt schon etwas.
+	There is already something on the anvil.
+# {0} Anvils.Name(tier), {1} Metals.Name(metalHeld), {2} Anvils.NeededFor(metalHeld)
+Auf dem {0} lässt sich {1} nicht schmieden, dafür braucht es {2}.
+	{1} cannot be forged on the {0}. For that you need {2}.
+Auf der Mitte ist kein Platz mehr.
+	There is no room left in the middle.
+Auf der Weiche steht ein Zug.
+	A train is standing on the switch.
+Auf welchem Bildschirm das Spiel steht.
+	Which screen the game is shown on.
+Auflösung
+	Resolution
+Aus dieser Schüssel wurde schon gegessen.
+	Someone has already eaten from this bowl.
+Auswahl aufgehoben.
+	Selection cleared.
+# {0} pos.X, {1} pos.Y, {2} pos.Z
+Bandrolle bei {0}, {1}, {2} gemerkt.
+	Belt roller at {0}, {1}, {2} marked.
+# {0} text
+Bandverbinder: {0}
+	Belt connector: {0}
+Bedienung
+	Interface
+Beendet
+	Ended
+Befehle: /wer, /zeit, /temperatur, /regel [Name], /leben, /karte, /feuer, /rezepte
+	Commands: /list, /time, /temp, /rule [name], /lives, /map, /fire, /recipes
+Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>
+	Commands: /list, /time, /time <hour> or /time day|noon|evening|night, /give <item> [amount] [player], /heal [player], /feed [value] [player], /damage <amount> [player], /spawn <kind> [amount], /tp <x> <y> <z> [player], /rule [name] [setting], /lives [number] [player], /map on|off or /map color|parchment, /fire on|off, /say <text>
+Befehle: list, save, status, stop, help, außerdem zeit, gib, sag
+	Commands: list, save, status, stop, help, plus time, give, say
+Beim Formen von Ton hältst du nur die Taste, jeder Würfel sitzt. F am Werkstück stellt es ebenso um.
+	When shaping clay you just hold the button and every cube lands in place. F at the workpiece switches it as well.
+Beim Klopfen von Stein hältst du nur die Taste, jeder Schlag sitzt. F am Werkstück stellt es ebenso um.
+	When knapping stone you just hold the button and every blow lands. F at the workpiece switches this too.
+Beim Tod
+	On death
+# {0} power
+Bereit, {0}
+	Ready, {0}
+Bild
+	Image
+Bildschirm
+	Screen
+# {0} i
+Bildschirm {0}
+	Screen {0}
+# {0} config.BindAddress
+BindAddress „{0}“ ist keine gültige Adresse.
+	BindAddress “{0!}” is not a valid address.
+Blasebalg: doppelt so schnell
+	Bellows: twice as fast
+# {0} Watts(g.Want)
+Braucht {0}
+	Needs {0}
+# {0} Watts(g.Want)
+braucht {0}
+	needs {0}
+# {0} Steam.HammerSteam:0
+Braucht {0} Dampf
+	Needs {0} steam
+# {0} FireRules.KilnHours(fuel.Id):0
+Brenngrube bereit, brennt {0} Spielstunden.
+	Pit kiln ready, burns for {0} game hours.
+Brenngrube und undichter Meiler stecken Gras, Laub und Holz in der Nähe an.
+	Pit kilns and leaky charcoal mounds set fire to grass, leaves and wood nearby.
+# {0} open
+Brenngrube: {0} Seite(n) offen oder brennbar.
+	Pit kiln: {0} {0?side|sides} open or flammable.
+# {0} fuel.Count, {1} need
+Brenngrube: {0} von {1} Brennstoff.
+	Pit kiln: {0} of {1} fuel.
+# {0} sticks, {1} FireRules.KilnSticks
+Brenngrube: {0} von {1} Stöcken.
+	Pit kiln: {0} of {1} sticks.
+# {0} grass, {1} FireRules.KilnGrass
+Brenngrube: {0} von {1} Trockengras.
+	Pit kiln: {0} of {1} dry grass.
+Brennstoff fehlt in der Kiste
+	Fuel is missing from the chest
+Chunk zu groß
+	Chunk too large
+# {0} pos, {1} e.Message
+Chunk {0} konnte nicht geladen werden ({1}), wird neu erzeugt.
+	Chunk {0} could not be loaded ({1!}) and will be generated again.
+# {0} value:0, {1} HiveUnitBeside(c.Pos, rule.Item) ?? "Stück"
+Da: {0} {1}
+	Here: {0} {1}
+# {0} ItemRegistry.Get(ingot).Name, {1} need:0
+Dafür brauchst du einen glühenden {0} (ab {1} °C).
+	For this you need a glowing {0} (from {1} °C).
+Dafür brauchst du einen leeren Bienenkorb.
+	For this you need an empty skep.
+# {0} need
+Dafür brauchst du {0} Lehmputz.
+	For this you need {0} clay plaster.
+# {0} need, {1} ItemRegistry.Get(held.Id).Name
+Dafür brauchst du {0} {1}.
+	For this you need {0} {1}.
+# {0} r.Cost, {1} ItemRegistry.Get(material).Name
+Dafür brauchst du {0} × {1} aus einer Holzart.
+	For this you need {0} × {1} of a single wood type.
+# {0} r.Cost, {1} ItemRegistry.Get(material).Name
+Dafür brauchst du {0} × {1}.
+	For this you need {0} × {1}.
+Dafür braucht es die Waffenbank.
+	This needs the gunsmith's bench.
+Dafür braucht es ein Messer.
+	This needs a knife.
+Dafür ist kein Platz.
+	There is no room for that.
+Dafür müssen die Plätze am Ständer frei sein.
+	The slots on the stand must be free for that.
+# {0} ToolArticle(tool)
+Damit fängt {0} nichts an.
+	That is no use to {0}.
+# {0} n.Supply:0, {1} n.Wanted + n.Loss:0.#
+Dampf: {0} da, {1} gebraucht
+	Steam: {0} available, {1} needed
+# {0} n.Supply:0, {1} n.Wanted + n.Loss:0.#, {2} n.Loss:0.#
+Dampf: {0} da, {1} gebraucht (davon {2} Verlust der Leitung)
+	Steam: {0} available, {1} needed ({2} of it lost in the pipes)
+# {0} next * Smithing.CokeCoalPerBatch, {1} name
+Danach brennen {0} {1} weiter.
+	After that, another {0} {1} will burn.
+Danach geht er aus.
+	After that it goes out.
+Darin ist etwas anderes als Honig.
+	There is something other than honey in it.
+Darunter fehlt: ein Helm.
+	Missing underneath: a helmet.
+# {0} ArmorParts.PartName(part.Spot, form)
+Darunter fehlt: {0}.
+	Missing underneath: {0}.
+Darunter ist kein Platz.
+	There is no room below.
+Darunter liegt noch keine Schicht.
+	There is no layer below yet.
+Darüber ist kein Platz.
+	There is no room above.
+Das braucht zwei freie Blöcke hintereinander auf festem Grund.
+	This needs two free blocks in a row on solid ground.
+Das Fass ist voll.
+	The barrel is full.
+# {0} Barrels.LiquidName(liquid), {1} Barrels.CapacityOf(liquid)
+Das Fass ist voll: {0} wird beim Ansetzen mehr, es fasst davon nur {1} l.
+	The barrel is full: it holds only {1} l of {0}, which becomes more as it steeps.
+Das Feld „Fertig“ ist voll
+	The “Done” slot is full
+Das Feld „Koks“ ist voll.
+	The “Coke” slot is full.
+Das gehört nicht in den Rührkuchen.
+	That does not belong in the cake.
+Das gehört nicht zu diesem Bauplan.
+	That is not part of this plan.
+das Gemerkte gibt keine Mahlzeit
+	the remembered recipe does not make a meal
+# {0} b.X, {1} b.Y, {2} b.Z
+Das große Rad braucht 5 × 5 Platz: bei {0} {1} {2} ist etwas im Weg.
+	The large wheel needs a space of 5 × 5: something is in the way at {0} {1} {2}.
+Das große Wasserrad ist fertig.
+	The large water wheel is finished.
+Das ist kein Strommast und kein Isolator.
+	That is neither a power pole nor an insulator.
+Das ist keine Bandrolle.
+	That is not a belt roller.
+Das ist noch nicht fertig: es fehlt eine Zutat.
+	This is not finished yet: an ingredient is missing.
+Das Kabel braucht Halt: Boden, Wand oder Decke.
+	The cable needs support: floor, wall or ceiling.
+Das kann man noch nicht trinken.
+	You cannot drink that yet.
+Das kann man so nicht trinken.
+	You cannot drink that like this.
+Das kommt nicht in die Presse.
+	That does not go in the press.
+Das Kühlfass ist voll.
+	The cooling barrel is full.
+# {0} Litres(w.Supply), {1} Litres(w.Demand)
+Das Netz fördert {0}, die Abnehmer brauchen {1}
+	The network delivers {0}, the consumers need {1}
+# {0} Litres(w.Supply), {1} Litres(w.Demand)
+Das Netz fördert {0}, die Abnehmer brauchen {1} (zu wenig)
+	The network delivers {0}, the consumers need {1} (not enough)
+Das passt nicht an diese Waffe.
+	That does not fit this weapon.
+Das passt nicht aufs Brett.
+	That does not go on the board.
+Das Räuchergestell braucht eine Decke, zwei Wände oder Boden, der höchstens einen Block tiefer liegt.
+	The smoking rack needs a ceiling, two walls, or ground at most one block below.
+Das Rührei füllt das Brot allein.
+	Scrambled eggs fill the bread on their own.
+Das Sandwich ist fertig.
+	The sandwich is finished.
+# {0} Draft.GinSize, {1} Draft.GinSize, {2} Draft.GinTrouble(trouble)
+Das Tier braucht rings um die Säule {0} × {1} Blöcke ebenen, freien Boden: {2}.
+	The animal needs {0} × {1} blocks of level, clear ground around the post: {2}.
+Das unterste Magazin bleibt.
+	The bottom box stays.
+# {0} c.Progress * 100:0
+Das Volk sammelt Honig: der Korb ist zu {0} % voll.
+	The colony is gathering honey: the skep is {0}% full.
+Das Wetter folgt wieder dem Klima.
+	The weather follows the climate again.
+Das Wetter ist jetzt klar.
+	The weather is clear now.
+Das Zündpulver ist nass.
+	The priming powder is wet.
+# {0} Machining.Info(tool).Name
+das {0}
+	the {0}
+# {0} Machining.Info(tool).Name
+Das {0} braucht zwei freie Blöcke in Breite und Höhe.
+	The {0} needs two free blocks in width and height.
+# {0} Machining.Info(tool).Name
+Das {0} braucht zwei freie Blöcke nebeneinander.
+	The {0} needs two free blocks side by side.
+# {0} BlockRegistry.Get(BlockIds.StampMill).Name
+Das {0} braucht zwei freie Blöcke übereinander.
+	The {0} needs two free blocks, one above the other.
+# {0} Metals.Name(m), {1} t:0, {2} Heat.MeltPoint(m):0
+Das {0} im Tiegel ist erstarrt ({1} °C, flüssig ab {2} °C).
+	The {0} in the crucible has set ({1} °C, liquid from {2} °C).
+# {0} Metals.Name(mm), {1} c.Temperature:0, {2} Heat.MeltPoint(mm):0
+Das {0} ist noch flüssig ({1} °C, fest unter {2} °C).
+	The {0} is still liquid ({1} °C, solid below {2} °C).
+Davon hat der Acker schon genug.
+	The farmland already has enough of that.
+Davon hat der Boden schon genug.
+	The soil already has enough of that.
+Dazu fehlen dir die Rechte.
+	You do not have permission for that.
+# {0} lacks, {1} ItemRegistry.Get(task.Added).Name
+Dazu fehlen {0} {1}.
+	You are missing {0} {1} for that.
+# {0} lacks, {1} ItemRegistry.Get(task.Added).Name
+Dazu fehlt {0} {1}.
+	You are missing {0} {1} for that.
+Dein Bett ist nicht mehr da. Du stehst am Anfang der Welt auf.
+	Your bed is gone. You wake up at the start of the world.
+Dein Bett wurde abgebaut. Nach einem Tod stehst du wieder am Anfang der Welt auf.
+	Your bed was removed. After a death you will wake up at the start of the world again.
+Dein Magen knurrt, du wachst hungrig auf.
+	Your stomach growls and you wake up hungry.
+Dein Schlafplatz ist weg.
+	Your sleeping place is gone.
+Dem Rennofen fehlt der Kamin.
+	The bloomery is missing its chimney.
+Den Meiler zündet eine Feuerstelle oben auf einem vollen Stapel an.
+	To light the charcoal mound, set a campfire on top of a full stack.
+Der Amboss ist leer.
+	The anvil is empty.
+Der Boden ist zu weich.
+	The ground is too soft.
+Der Dampfhammer braucht über dem Amboss zwei freie Blöcke.
+	The steam hammer needs two free blocks above the anvil.
+Der Dampfhammer steht über einem Amboss.
+	The steam hammer goes above an anvil.
+Der Dampfkessel braucht zwei freie Blöcke hintereinander.
+	The boiler needs two free blocks in a row.
+Der Deckel liegt schon drauf.
+	The lid is already on.
+Der Edelstahltank braucht zwei freie Blöcke übereinander.
+	The stainless steel tank needs two free blocks, one above the other.
+# {0} tank.Count, {1} need, {2} Barrels.LiquidName(carried)
+Der Eimer reicht nicht: für die {0} l im Fass braucht es {1} l {2}.
+	The bucket is not enough: the {0} l in the barrel need {1} l of {2}.
+Der Eisschrank braucht zwei freie Blöcke übereinander.
+	The ice cabinet needs two free blocks, one above the other.
+# {0} string.Join(", ", parts)
+Der Hochofen ist nicht fertig: {0}.
+	The blast furnace is not finished: {0}.
+Der Isolator braucht Halt: Wand, Decke oder Boden.
+	The insulator needs support: wall, ceiling or floor.
+Der Karren hat sich losgerissen.
+	The cart has broken loose.
+Der Karren ist nicht leer.
+	The cart is not empty.
+Der Kessel ist voll.
+	The kettle is full.
+# {0} missing
+Der Koksofen ist nicht geschlossen: Es fehlen {0} Feuerziegelmauern.
+	The coke oven is not closed: {0} firebrick walls are missing.
+Der Koksofen ist nicht geschlossen: Es fehlt eine Feuerziegelmauer.
+	The coke oven is not closed: one firebrick wall is missing.
+Der Korb ist voll.
+	The basket is full.
+Der Laderaum ist nicht leer.
+	The hold is not empty.
+Der Lötkolben ist kalt: kein Strom.
+	The soldering iron is cold: no power.
+# {0} FireRules.CoverSeconds:0
+Der Meiler brennt: noch {0} Sekunden zum Abdecken.
+	The charcoal mound is burning: {0} seconds left to cover it.
+Der Meiler glimmt.
+	The charcoal mound is smoldering.
+# {0} string.Join(", ", parts)
+Der Ofen ist nicht geschlossen: Es fehlen Feuerziegelmauern ({0}).
+	The furnace is not closed: firebrick walls are missing ({0}).
+Der Platz ist schon voll.
+	That space is already full.
+Der Presskorb ist voll.
+	The press basket is full.
+Der Rennofen braucht Holzkohle.
+	The bloomery needs charcoal.
+Der Rüstungsständer braucht zwei freie Blöcke übereinander.
+	The armor stand needs two free blocks, one above the other.
+der Schacht über dem Herd ist nicht frei
+	the shaft above the hearth is not clear
+Der Server hat den Test nicht zu Ende gerechnet.
+	The server did not finish calculating the test.
+Der Server hat nicht rechtzeitig geantwortet.
+	The server did not answer in time.
+Der Server hat zwei Minuten lang keinen Takt gerechnet.
+	The server has not calculated a tick for two minutes.
+Der Stapel ist voll.
+	The stack is full.
+Der Steckling hat noch keine Wurzeln.
+	The cutting has no roots yet.
+Der Strauch ist noch zu jung für einen Steckling.
+	The bush is still too young for a cutting.
+# {0} Overheads.PoleHeight
+Der Strommast braucht {0} freie Blöcke übereinander auf festem Boden.
+	The power pole needs {0} free blocks, one above the other, on solid ground.
+Der Tank ist leer.
+	The tank is empty.
+Der Tank ist voll.
+	The tank is full.
+Der Teig ist fertig.
+	The dough is finished.
+Der Winter ist viel kälter, und Frost mindert die Ernte.
+	Winter is much colder, and frost reduces the harvest.
+Der Zug hat schon eine Lok.
+	The train already has a locomotive.
+# {0} c.Setting2
+Der Zuschlag reicht noch für {0} Roheisen.
+	The flux is enough for {0} more pig iron.
+# {0} BlockRegistry.Get(BlockIds.CoreDrill).Name
+Der {0} braucht zwei freie Blöcke übereinander.
+	The {0} needs two free blocks, one above the other.
+# {0} spot.Name
+Der {0} ist nach der Nacht zerfallen.
+	The {0} fell apart after the night.
+# {0} kettle.Count
+Destille: Kessel {0} l Bier
+	Still: kettle {0} l of beer
+Deutsch
+	=
+Die aufgebrachten Bienen stechen dich.
+	The angry bees sting you.
+# {0} c.Progress * 100:0
+Die Brenngrube brennt: {0} %.
+	The pit kiln is burning: {0}%.
+Die Destille ist leer.
+	The still is empty.
+Die einfache Tür ist aus den Angeln gefallen.
+	The simple door has fallen off its hinges.
+Die Eisenleiter braucht eine Wand dahinter oder Halt von oben oder unten.
+	The iron ladder needs a wall behind it, or support from above or below.
+Die Esse kohlt nicht mehr auf: Stahl entsteht jetzt im Zementationsofen. Du hast den Inhalt zurück.
+	The forge no longer carburizes: steel is now made in the cementation furnace. You have been given back the contents.
+Die Fackel ist im Wasser ausgegangen.
+	The torch went out in the water.
+# {0} pile.Slots[0].Count, {1} FireRules.PileMax
+Die Feuerstelle braucht einen vollen Stapel: {0} von {1}.
+	The campfire needs a full stack: {0} of {1}.
+Die Form ist voll.
+	The mold is full.
+Die Gefriertruhe braucht zwei freie Blöcke nebeneinander.
+	The freezer needs two free blocks side by side.
+# {0} WearRules.Points(Metals.MoldUses, 1 / _info.Settings.ToolDur…
+Die Gussform ist nach {0} Güssen zerbrochen.
+	The mold broke after {0} castings.
+Die Höhe muss zwischen -64 und 512 liegen.
+	The height must be between -64 and 512.
+Die Karte ist an, gezeichnet in den Farben der Welt.
+	The map is on, drawn in the colors of the world.
+Die Karte ist an, gezeichnet wie auf Pergament.
+	The map is on, drawn as if on parchment.
+Die Karte ist aus, gezeichnet in den Farben der Welt.
+	The map is off, drawn in the colors of the world.
+Die Karte ist aus, gezeichnet wie auf Pergament.
+	The map is off, drawn as if on parchment.
+Die Karte zeigt die Farben der Welt. Ohne: gezeichnet wie auf Pergament.
+	The map shows the colors of the world. Off: drawn as if on parchment.
+Die Leiter braucht eine Wand dahinter oder muss unten aufstehen.
+	The ladder needs a wall behind it or must stand on the ground.
+Die Lore ist nicht leer.
+	The mine cart is not empty.
+Die Pastete ist voll.
+	The pie is full.
+Die Presse ist leer.
+	The press is empty.
+# {0} parts[1], {1} string.Join(", ", WorldRules.All.Select(r => r.Key))
+Die Regel „{0}“ gibt es nicht. Es gibt: {1}
+	There is no rule “{0!}”. The rules are: {1!}
+Die Reuse gehört ins Wasser.
+	The fish trap belongs in the water.
+Die Seilleiter braucht eine Wand dahinter, eine Decke oder eine Sprosse darüber.
+	The rope ladder needs a wall behind it, a ceiling, or a rung above it.
+Die Siedepfanne ist voll.
+	The boiling pan is full.
+Die Sonne glitzert auf Wasser und Glas.
+	The sun glitters on water and glass.
+# {0} Machining.Info(tool).Name
+die {0}
+	the {0}
+# {0} Machining.Info(tool).Name
+Die {0} braucht zwei freie Blöcke in Breite und Höhe.
+	The {0} needs two free blocks in width and height.
+# {0} Machining.Info(tool).Name
+Die {0} braucht zwei freie Blöcke nebeneinander.
+	The {0} needs two free blocks side by side.
+# {0} Machining.Info(tool).Name
+Die {0} braucht zwei freie Blöcke übereinander.
+	The {0} needs two free blocks, one above the other.
+# {0} ContainerRules.Title(ContainerRules.KindOf(stack.Id))
+Die {0} gehört auf eine Feuerstelle.
+	The {0} belongs on a campfire.
+# {0} name
+Die {0} gibt keine Milch.
+	The {0} gives no milk.
+# {0} name
+Die {0} wehrt sich.
+	The {0} fights back.
+# {0} name
+Die {0} wurde heute schon gemolken.
+	The {0} has already been milked today.
+Diese Wabe ist noch nicht voll.
+	This comb is not full yet.
+Dieses Feuer wird dafür nicht heiß genug
+	This fire does not get hot enough for that
+Dir ist zu kalt zum Einschlafen.
+	You are too cold to fall asleep.
+display
+	=
+Dort liegt schon etwas anderes.
+	There is already something else there.
+# {0} ItemRegistry.Get(At(part.Layer).Id).Name
+Dort steckt schon: {0}.
+	Already in place: {0}.
+Du bist nicht müde.
+	You are not tired.
+Du frierst und wachst auf.
+	You are freezing and wake up.
+# {0} danger
+Du kannst nicht schlafen, {0} ist in der Nähe.
+	You cannot sleep: {0} is nearby.
+Dunkelt Winkel, Fugen und den Boden dicht an Dingen ab (SSAO). Hohe Stufe: feiner und weiter.
+	Darkens corners, gaps and the ground close to things (SSAO). High level: finer and farther.
+Dünner Dunst in der Nähe, in dem die Sonne Lichtfahnen durch Laub und Fenster zeichnet. Höhere Stufen zeichnen sie feiner.
+	Thin haze nearby in which the sun draws shafts of light through leaves and windows. Higher levels draw them more finely.
+Edelstahl ist für den Amboss zu zäh, er gehört ins Walzwerk.
+	Stainless steel is too tough for the anvil. It belongs in the rolling mill.
+Eigene
+	Custom
+# {0} Barrels.LitersIn(bucket), {1} Honey.LiquidName(bucket)
+Eimer mit {0} l {1}
+	Bucket with {0} l of {1}
+Ein breites Bild braucht zwei freie Blöcke nebeneinander an einer festen Wand.
+	A wide picture needs two free blocks side by side on a solid wall.
+Ein Ei reicht.
+	One egg is enough.
+# {0} Gates.MaxWidth, {1} Gates.MaxHeight
+Ein Hubtor wird höchstens {0} Blöcke breit und {1} hoch.
+	A lifting gate can be at most {0} blocks wide and {1} high.
+ein Liter Wasser
+	a liter of water
+ein Messer
+	a knife
+ein Pilz oder Pilzbrut
+	a mushroom or mushroom spawn
+# {0} Rotors.SailsPerSet
+Ein Segelsatz braucht {0} Segel.
+	A sail set needs {0} sails.
+Ein Spieler mit diesem Namen ist schon da
+	A player with this name is already here
+Ein Stockbett braucht zwei freie Blöcke hintereinander auf festem Grund, und darüber auch.
+	A bunk bed needs two free blocks in a row on solid ground, and the same above.
+Ein wilder Strauch lebt nicht vom Dünger, nur ein gepflanzter.
+	A wild bush does not live on fertilizer, only a planted one does.
+eine Feile
+	a file
+Eine Gussform braucht festen, ebenen Boden mit Platz darüber.
+	A mold needs solid, level ground with room above it.
+Eine Hängematte braucht zwei freie Blöcke zwischen zwei festen Wänden, höchstens drei Blöcke über Boden oder Wasser.
+	A hammock needs two free blocks between two solid walls, at most three blocks above ground or water.
+# {0} Pies.PerLayer
+Eine Schicht braucht {0} Stück.
+	One layer needs {0} pieces.
+Eine Wachsplatte passt nur in ein leeres Rähmchen.
+	A wax sheet only fits in an empty frame.
+einem Tier oder Monster erlegen
+	was killed by an animal or monster
+einen Hammer
+	a hammer
+einen Löffelbohrer
+	a spoon auger
+English
+	=
+erfroren
+	froze to death
+# {0} Hardening.Status(heat)
+Erhitzen: {0}
+	Heating: {0}
+# {0} ItemRegistry.Get(heat.Id).Name, {1} Heat.Of(heat):0, {2} Forging.WorkWord(hm)
+Erhitzen: {0} {1} °C, {2}
+	Heating: {0} {1} °C, {2}
+# {0} ItemRegistry.Get(heat.Id).Name, {1} Heat.Of(heat):0, {2} Forging.WorkWord(hm), {3} Forging.WorkableFrom(hm):0
+Erhitzen: {0} {1} °C, {2} ab {3} °C
+	Heating: {0} {1} °C, {2} from {3} °C
+Ernte voll
+	Harvest full
+Ernte-Portal: auf diesen Schienen steht schon eines.
+	Harvest gantry: there is already one on these rails.
+Ernte-Portal: gehört auf eine Feldschiene.
+	Harvest gantry: belongs on a field rail.
+Erst abkühlen lassen.
+	Let it cool first.
+# {0} ItemRegistry.Get(outsideIn.Select(i => slots[i]).First(x => …
+Erst abnehmen: {0}.
+	First take off: {0}.
+Erst abräumen.
+	Clear it first.
+Erst Brot, Teig oder Mehl aufs Brett.
+	First put bread, dough or flour on the board.
+Erst das Stück zwischen den Walzen herausnehmen.
+	First take out the piece between the rollers.
+Erst die fertigen Luppen herausnehmen.
+	First take out the finished blooms.
+Erst die Rähmchen herausnehmen.
+	First take out the frames.
+Erst ein Ei und zweimal Obst.
+	First add one egg and fruit twice.
+Erst eine Sorte an den Mauszeiger nehmen.
+	First pick up an item with the cursor.
+Erst etwas drauflegen.
+	Put something on it first.
+Erst herausnehmen, was eingelegt ist.
+	First take out what is already in it.
+# {0} Pies.Layers
+Erst {0} Schichten Füllung, dann der Deckel.
+	First {0} layers of filling, then the lid.
+ertrunken
+	drowned
+# {0} In(b.GrowHours - now)
+erwachsen in {0}
+	grown in {0}
+Erwartet Anmeldung
+	Login expected
+# {0} FireRules.KilnSticksStep
+Es braucht {0} Stöcke auf einmal.
+	It takes {0} sticks at once.
+# {0} FireRules.KilnGrassStep
+Es braucht {0} Trockengras auf einmal.
+	It takes {0} dry grass at once.
+Es brennt! Du schreckst hoch.
+	Fire! You wake with a start.
+Es fehlen noch Chips.
+	Chips are still missing.
+# {0} Watts(n.Wanted - n.Used)
+es fehlen {0}
+	{0} missing
+# {0} walls
+es fehlen {0} Feuerziegelmauern
+	{0} firebrick walls are missing
+es fehlt eine Feuerziegelmauer
+	one firebrick wall is missing
+# {0} Missing(open)
+Es fehlt noch etwas: {0}.
+	Something is still missing: {0}.
+# {0} plan.PartName(part)
+Es fehlt: {0}.
+	Missing: {0}.
+Es gewittert jetzt.
+	There is a thunderstorm now.
+Es hat nur geraucht.
+	It only smoked.
+Es hängt kein Rähmchen darin.
+	There is no frame in it.
+# {0} _calendar.DayOfMonth, {1} _calendar.MonthName
+Es ist jetzt der {0}. {1}.
+	It is now {1} {0}.
+# {0} _calendar.ClockText
+Es ist jetzt {0} Uhr.
+	It is now {0}.
+Es liegt kein Brennstoff darin.
+	There is no fuel in it.
+Es regnet jetzt (bei Frost schneit es).
+	It is raining now (in frost it snows).
+Essen verdirbt
+	Food spoils
+Farbe des Rahmens
+	Outline color
+Farbe dieser Linien.
+	Color of these lines.
+Farben der Welt
+	World colors
+Farbkraft
+	Saturation
+Fass: leer.
+	Barrel: empty.
+# {0} brew
+Fass: {0}
+	Barrel: {0}
+# {0} tank.Count, {1} Barrels.LiquidName(tank.Id), {2} Barrels.CapacityOf(tank.Id)
+Fass: {0} l {1}. Zu viel zum Ansetzen: höchstens {2} l, der Rest muss heraus.
+	Barrel: {0} l of {1}. Too much to steep: at most {2} l, the rest has to come out.
+# {0} tank.Count, {1} Honey.LiquidName(tank), {2} curd + wine
+Fass: {0} l {1}.{2}
+	Barrel: {0} l of {1}.{2}
+# {0} tank.Count, {1} Honey.LiquidName(tank), {2} curd + wine, {3} cure
+Fass: {0} l {1}.{2} {3}
+	Barrel: {0} l of {1}.{2} {3}
+# {0} tank.Count, {1} Honey.LiquidName(tank), {2} curd + wine, {3} cure, {4} brew
+Fass: {0} l {1}.{2} {3} {4}
+	Barrel: {0} l of {1}.{2} {3} {4}
+# {0} IceVessels.ContentLine(c.Slots[Barrels.IceSlot], c.Slots[Bar…
+Fass: {0}.
+	Barrel: {0}.
+# {0} e
+Fehler im Server-Takt: {0}
+	Server tick error: {0!}
+# {0} e.Message
+Fehlerhafte Daten: {0}
+	Faulty data: {0!}
+Feinheit der Ferne
+	Detail in the distance
+Felder unter der Erde
+	Underground farming
+Feldfrüchte wachsen auch ohne Himmel über sich.
+	Crops grow even without the sky above them.
+Fenster, Knöpfe und Gegenstände im Inventar.
+	Windows, buttons and items in the inventory.
+Fenstergröße
+	Window size
+Fenstermodus
+	Window mode
+Ferne Tiere
+	Distant animals
+# {0} work.Key, {1} e.Message
+Fernland {0} konnte nicht erzeugt werden: {1}
+	Distant land {0} could not be generated: {1!}
+# {0} x, {1} z, {2} e.Message
+Fernland: Bauten der Gegend {0}, {1} sind nicht lesbar ({2}). Sie kommen zurück, wenn dort wieder jemand vorbeikommt.
+	Distant land: buildings in the area {0}, {1} cannot be read ({2!}). They come back when someone passes by there again.
+# {0} scan.X, {1} scan.Z, {2} e.Message
+Fernland: Chunk-Säule {0}, {1} konnte nicht verglichen werden: {2}
+	Distant land: chunk column {0}, {1} could not be compared: {2!}
+Fernland: zu viele Kacheln auf einmal
+	Distant land: too many tiles at once
+Fernsicht
+	Distant view
+Fertiger ohne Strom
+	Crafter without power
+Feuchte Welten sind grüner, trockene karger.
+	Wet worlds are greener, dry ones more barren.
+Feuer greift auf Brennbares über.
+	Fire spreads to anything flammable.
+Feuer greift nicht über.
+	Fire does not spread.
+Feuer greift über
+	Fire spreads
+Feuer, Glut und glühendes Metall strahlen über ihren Rand hinaus.
+	Fire, embers and glowing metal shine beyond their edges.
+# {0} c.Slots[0].Count, {1} FireRules.PileMax
+Feuerholzstapel: {0} von {1}.
+	Firewood stack: {0} of {1}.
+# {0} c.Slots[1].Count, {1} FireRules.FirepitWood
+Feuerstelle im Bau: {0} von {1} Feuerholz.
+	Unfinished campfire: {0} of {1} firewood.
+# {0} n
+Form mit {0} Bytes
+	Shape with {0} bytes
+# {0} formA, {1} formB
+Freileitung zwischen {0} und {1}
+	Overhead line between {0} and {1}
+# {0} text
+Freileitung: {0}
+	Overhead line: {0}
+Friedlich: Sie greifen nur an, wenn du sie reizt. Keine Monster: Dann gibt es nur friedliche Tiere.
+	Peaceful: they only attack if you provoke them. No monsters: then there are only peaceful animals.
+FSR 1
+	=
+FSR 2
+	=
+FXAA
+	=
+Führ ein Tier im Halfter an den Göpel, dann spannst du es hier an.
+	Lead an animal in a halter to the horse mill, then you can hitch it up here.
+# {0} ArmorParts.ZoneName(zone)
+Für die {0} steckt nichts am Ständer.
+	There is no {0} on the stand.
+# {0} Smithing.OrePerBloom
+Für eine Luppe braucht der Rennofen {0} Eisenerzbrocken.
+	The bloomery needs {0} iron ore chunks for one bloom.
+# {0} Rotors.StageNames[stage - 1], {1} stage, {2} Rotors.LargeWheelStages, {3} planks
+Für {0} (Stufe {1} von {2}) braucht es {3} Bretter.
+	{0} (stage {1} of {2}): needs {3} planks.
+# {0} wire.Length:0, {1} need, {2} have
+Für {0} Blöcke braucht es {1} Stück, du hast {2}.
+	{0} blocks take {1} pieces, you have {2}.
+# {0} s.Position, {1} s.Dead, {2} s.Inventory.Selected, {3} s.Inventory.SelectedStack, {4} ticks
+Füße {0}, tot {1}, Fach {2} mit {3}, {4}
+	Feet {0}, dead {1}, slot {2} with {3}, {4}
+Gamma
+	=
+ganzer Bildschirm
+	borderless fullscreen
+Ganzer Bildschirm: Du wechselst schnell zu anderen Programmen. Vollbild: Das Spiel hat den Bildschirm für sich, das kann die Verzögerung etwas senken.
+	Borderless fullscreen: you can switch to other programs quickly. Fullscreen: the game has the screen to itself, which can lower the delay a little.
+# {0} PowerText(BlowerAt(c.Pos)!.Value)
+Gebläse: {0}
+	Blower: {0}
+gebremst
+	braked
+Gefahren
+	Dangers
+gelb
+	yellow
+gemäßigt
+	temperate
+Gemütlich
+	Cozy
+# {0} c.MeltProgress * 100:0
+geschmolzen {0} %
+	{0}% melted
+# {0} n
+Gespeichert ({0} Chunks).
+	Saved ({0} chunks).
+Gespeichert.
+	Saved.
+gestorben
+	died
+Gewächshaus
+	Greenhouse
+gewöhnlich
+	normal
+gibt Milch
+	gives milk
+# {0} own
+Gibt {0} Kraft (halbiert durch einen anderen Rotor).
+	Gives {0} shaft power (halved by another rotor).
+# {0} m, {1} Watts(g.Got)
+Gibt {0} Kraft und braucht {1}
+	Gives {0} shaft power and needs {1}
+# {0} own
+Gibt {0} Kraft.
+	Gives {0} shaft power.
+# {0} Watts(-flow), {1} Span(charge / -flow)
+gibt {0}, reicht noch {1}
+	gives {0}, lasts {1} more
+Grafik
+	Graphics
+graphics
+	=
+Gras, Blumen und Laub bewegen sich im Wind.
+	Grass, flowers and leaves move in the wind.
+Größe der Oberfläche
+	Interface size
+Haltbarkeit
+	Durability
+Handterminal: kein Funkbrett in Reichweite.
+	Handheld terminal: no radio board in range.
+Handterminal: leer.
+	Handheld terminal: empty.
+Harte Winter
+	Harsh winters
+Hebt oder senkt vor allem die dunklen Stellen; Weiß bleibt Weiß.
+	Raises or lowers mainly the dark areas; white stays white.
+Heilung
+	Healing
+Heizkörper: braucht eine feste Wand oder festen Boden.
+	Radiator: needs a solid wall or solid ground.
+heiß
+	hot
+Heiß! Du brauchst eine Zange.
+	Hot! You need tongs.
+Helligkeit
+	Brightness
+heute schon gemolken
+	already milked today
+Hier ist kein Platz mehr.
+	There is no room left here.
+Hier ist kein Platz zum Aufstehen.
+	There is no room to stand up here.
+Hier ist kein Platz zum Sitzen.
+	There is no room to sit here.
+Hier kann die Leiter nicht weiter.
+	The ladder cannot go any further here.
+Hier liegt keine Platine.
+	There is no circuit board here.
+Hier liegt noch etwas anderes.
+	There is still something else here.
+Hier liegt schon so ein Teppich.
+	There is already a rug like that here.
+# {0} name, {1} Draft.GinSize, {2} Draft.GinSize
+Hier läuft schon ein Tier an einem anderen {0}: Jeder braucht {1} × {2} Blöcke für sich.
+	An animal is already walking at another {0} here: each one needs {1} × {2} blocks to itself.
+Hier schläft schon jemand.
+	Someone is already sleeping here.
+Hier sitzt schon jemand.
+	Someone is already sitting here.
+Hier stehst du nach einem Tod wieder auf.
+	You will wake up here again after a death.
+Hier steht nichts zum Ankuppeln.
+	There is nothing to couple here.
+Hier wohnt kein Volk.
+	No colony lives here.
+Hier wohnt schon ein Volk.
+	A colony already lives here.
+# {0} value:0.0
+Hier: {0} °C
+	Here: {0} °C
+Hinter der Koksofentür ist kein hohler Raum.
+	There is no hollow space behind the coke oven door.
+Hinter der Sichtweite siehst du das Land noch bis hierhin, je weiter weg, desto gröber: Berge, Wälder, Küsten und was andere dort gebaut haben. Kostet weniger als mehr Sichtweite, nur 8192 Blöcke kosten viel Bildrate. Auf einem fremden Server gilt höchstens, was er erlaubt.
+	Beyond the view distance you still see the land up to here, coarser with distance: mountains, forests, coasts and what others built there. Costs less than more view distance, only 8192 blocks cost a lot of frame rate. Other servers may allow less.
+Hoch
+	High
+Hochrechnen
+	Upscaling
+Hunger
+	=
+hungrig
+	hungry
+# {0} c.Setting2, {1} ItemRegistry.Get((ushort)c.Setting).Name
+Hält in Behältern daneben {0} × {1} vorrätig
+	Keeps {0} × {1} in stock in the containers next to it
+Hält nichts vorrätig
+	Keeps nothing in stock
+# {0} c.Setting2, {1} ItemRegistry.Get((ushort)c.Setting).Name
+Hält {0} × {1} vorrätig
+	Keeps {0} × {1} in stock
+Härter: Tiere schlagen fester zu, Wunden heilen langsam, Vorräte halten kürzer.
+	Harder: animals hit harder, wounds heal slowly, and supplies spoil sooner.
+Höchste Bildrate
+	Maximum frame rate
+Im Backofen liegt kein Feuerholz.
+	There is no firewood in the clay oven.
+# {0} Rotors.StageNames[st.Level], {1} Rotors.StagePlanks[st.Level]
+Im Bau: als Nächstes {0} mit {1} Brettern.
+	Under construction: next {0} with {1} planks.
+Im Dampfkessel liegt kein Brennstoff.
+	There is no fuel in the boiler.
+Im Eimer
+	In the bucket
+Im Fass
+	In the barrel
+# {0} Barrels.LiquidName(tank.Id)
+Im Fass ist schon {0}.
+	There is already {0} in the barrel.
+Im Fass liegt Eis.
+	There is ice in the barrel.
+Im Frischherd liegt kein Brennstoff.
+	There is no fuel in the finery hearth.
+Im Handbohrer steckt kein Bohrkopf.
+	There is no drill head in the hand drill.
+Im Herd liegt kein Brennstoff.
+	There is no fuel in the stove.
+Im Hochofen-Herd liegt weder Koks noch Anthrazit.
+	There is neither coke nor anthracite in the blast furnace hearth.
+Im Koksofen liegt keine Steinkohle.
+	There is no hard coal in the coke oven.
+im Rauch erstickt
+	suffocated in smoke
+# {0} Barrels.LiquidName(inside.Id)
+Im Tank ist schon {0}.
+	There is already {0} in the tank.
+# {0} charge.Units, {1} Metals.Name(charge.Metal!.Value), {2} System.Math.Max(c.ChargeTemperature, Heat.Ambient):0, {3} charge.MeltTemperature:0
+Im Tiegel: {0} Einheiten {1}, {2} °C, schmilzt bei {3} °C
+	In the crucible: {0} {0?unit|units} of {1}, {2} °C, melts at {3} °C
+# {0} sulfur * Casting.PyritePerSulfur, {1} sulfur, {2} c.MeltProgress * 100:0
+Im Tiegel: {0} Pyritbrocken geben {1} Schwefel, {2} %
+	In the crucible: {0} pyrite chunks give {1} sulfur, {2}%
+# {0} sulfur * Casting.PyritePerSulfur, {1} sulfur, {2} System.Math.Max(c.ChargeTemperature, Heat.Ambient):0, {3} Casting.SulfurFrom:0
+Im Tiegel: {0} Pyritbrocken geben {1} Schwefel, {2} °C, ab {3} °C
+	In the crucible: {0} pyrite chunks give {1} sulfur, {2} °C, from {3} °C
+Im Wasser spiegeln sich Ufer, Bäume und Berge. Aus: Es spiegelt nur den Himmel.
+	Shores, trees and mountains are reflected in the water. Off: it only reflects the sky.
+# {0} ride.Def.Name
+Im {0} sitzt noch jemand.
+	Someone is still sitting in the {0}.
+immer dieselbe Stelle
+	always the same place
+in den Flammen umgekommen
+	died in the flames
+In den Kessel kommt nur Bier, ins Kühlfass Wasser.
+	Only beer goes in the kettle, water goes in the cooling barrel.
+In den Waben ist kein Platz.
+	There is no room in the combs.
+In der Dampfmaschine liegt kein Brennstoff.
+	There is no fuel in the steam engine.
+In der Feuerstelle liegt kein Brennstoff.
+	There is no fuel in the campfire.
+In der Feuerung liegt noch Brennstoff.
+	There is still fuel in the firebox.
+# {0} shapeName, {1} filled, {2} need, {3} Metals.Name(mm), {4} Heat.Text(c.Temperature)
+In der Form ({0}): {1} von {2} Einheiten {3}, {4}.
+	In the mold ({0}): {1} of {2} units of {3}, {4}.
+# {0} shapeName, {1} c.Setting2, {2} need, {3} Metals.Name(m)
+In der Form ({0}): {1} von {2} Einheiten {3}.
+	In the mold ({0}): {1} of {2} units of {3}.
+# {0} Metals.Name(inside)
+In der Form ist schon {0}.
+	There is already {0} in the mold.
+In der Lore sitzt jemand.
+	Someone is sitting in the mine cart.
+# {0} ItemRegistry.Get(fruit.Id).Name
+In der Presse liegen schon {0}.
+	There is already {0} in the press.
+In der Räucherpfanne liegt kein Holz.
+	There is no wood in the smoking pan.
+In der Vorlage ist noch kein Wodka.
+	There is no vodka in the receiver yet.
+In der Zementierkiste liegt kein Brennstoff.
+	There is no fuel in the cementation chest.
+# {0} ride.Def.Name
+In der {0} sitzt jemand.
+	Someone is sitting in the {0}.
+# {0} ride.Def.Name
+In der {0} sitzt schon jemand.
+	Someone is already sitting in the {0}.
+In die Siedepfanne gehört Meerwasser, anderes lässt kein Salz zurück.
+	The boiling pan needs seawater, other water leaves no salt behind.
+In diesem Rähmchen ist kein Honig.
+	There is no honey in this frame.
+In diesem Rähmchen ist noch nichts zu holen.
+	There is nothing to take from this frame yet.
+In dieser Schüssel liegt schon Brot.
+	There is already bread in this bowl.
+In dieser Sprache schreibt das Spiel, sofort und überall. Im Mehrspieler liest jeder seine eigene. Schilder und Namen bleiben, wie die Spieler sie geschrieben haben.
+	The language the game uses for its texts, right away and everywhere. In multiplayer everyone reads their own. Signs and names stay as the players wrote them.
+In dieser Welt gibt es schon zu viele verschiedene Umbauten.
+	This world already has too many different weapon builds.
+In dieser Welt hat jeder unbegrenzt viele Leben.
+	In this world, everyone has unlimited lives.
+# {0} most
+In eine Brenngrube passen höchstens {0} Stück davon.
+	A pit kiln holds at most {0} of these.
+In Ruhe bauen: Niemand greift an, und beim Tod geht nichts verloren.
+	Build in peace: nobody attacks, and nothing is lost on death.
+In welcher Gegend der Welt du aufwachst.
+	In which region of the world you wake up.
+Ins Walzwerk kommen nur glühende Barren.
+	Only glowing ingots go in the rolling mill.
+Jahreszeiten
+	Seasons
+# {0} Casting.PyritePerSulfur
+Je Schwefel braucht es {0} Pyritbrocken
+	Each sulfur takes {0} pyrite chunks
+Jemand ist da
+	Someone is there
+Kantenglättung
+	Anti-aliasing
+Karren abgespannt.
+	Cart unhitched.
+# {0} Livestock.Name(animal.Kind, horse.Variant)
+Karren angespannt, {0} zieht.
+	Cart hitched up, {0} is pulling.
+Karren angespannt.
+	Cart hitched up.
+Karte erlaubt
+	Map allowed
+Karte in Farbe
+	Map in color
+kein Abstich in der Wand
+	no taphole in the wall
+Kein Acker in der Nähe
+	No farmland nearby
+kein Dampf
+	no steam
+kein Eimer darunter
+	no bucket below
+kein Ende
+	no end
+kein Gebläse mit der Düse zum Herd
+	no blower with its nozzle facing the hearth
+Kein Gegenstand gewählt
+	No item selected
+Kein geschlossener Raum
+	No closed room
+Kein Kühlwasser.
+	No cooling water.
+# {0} power
+Kein Lager angeschlossen, {0}
+	No storage connected, {0}
+# {0} block.X, {1} block.Y, {2} block.Z
+Kein Platz für längere Segel: bei {0} {1} {2} ist etwas im Weg.
+	No room for longer sails: something is in the way at {0} {1} {2}.
+kein Platz in der Kiste
+	no room in the chest
+# {0} Farming.PlantedBy(g.Lacks)!.Name
+Kein Saatgut für {0}
+	No seeds for {0}
+Kein Strom.
+	No power.
+Kein Taschenplatz frei.
+	No free bag slot.
+Kein Wasser daneben
+	No water next to it
+Kein Würfel im Visier.
+	No cube in your sights.
+Kein Zinn mehr.
+	No tin left.
+# {0} ItemRegistry.Get(material).Name
+Kein {0} mehr in der Hand.
+	No {0} left in your hand.
+# {0} host, {1} port
+Keine Antwort von {0}:{1}
+	No answer from {0!}:{1!}
+keine Kiste daneben
+	no chest next to it
+keine Monster
+	no monsters
+Keine Sorte gewählt
+	No item type selected
+Keine Truhe und kein Lager daneben
+	No chest or storage next to it
+Keine Verbindung zu einem Kraftnetz.
+	Not connected to a shaft network.
+keine Vorräte in der Nähe
+	no supplies nearby
+# {0} Degrees(t), {1} Farming.PerishRate(t) * 100:0
+Keller, {0}: Essen verdirbt mit {1} %
+	Cellar, {0}: food spoils at {1}% speed
+Kleidung und Rüstung bleiben
+	keep clothes and armor
+Klima am Start
+	Starting climate
+Klimagerät: braucht eine feste Wand oder festen Boden.
+	Air conditioner: needs a solid wall or solid ground.
+Klopfen von selbst
+	Automatic knapping
+Kohle oder Holzkohle fehlt in der Kiste
+	Coal or charcoal is missing from the chest
+Kohle, Holzkohle oder Torf fehlt in der Kiste
+	Coal, charcoal or peat is missing from the chest
+# {0} value
+Konstruktionsblock mit Eintrag {0}
+	Construction block with entry {0}
+Kontrast
+	Contrast
+Koordinaten erlaubt
+	Coordinates allowed
+Korb leer
+	Basket empty
+Korb mit Volk
+	Skep with colony
+# {0} v.Supply, {1} v.Demand:0.##
+Kraft: {0} erzeugt, {1} gebraucht
+	Shaft power: {0} produced, {1} needed
+Kupfer an der Oberfläche
+	Copper on the surface
+Kurze Monate bringen den Winter früher.
+	Short months bring winter sooner.
+Kälte ertragen
+	Cold resistance
+kühl
+	cool
+# {0} cool.Count
+Kühlfass {0} l Wasser
+	Cooling barrel {0} l of water
+# {0} Farming.FridgeTemperature:0, {1} power
+Kühlt auf {0} °C, {1}
+	Cools to {0} °C, {1}
+Kühlt nicht: kein Strom
+	Not cooling: no power
+# {0} Watts(g.Got), {1} Watts(g.Want)
+Kühlt nicht: zu wenig Strom, {0} von {1}
+	Not cooling: not enough power, {0} of {1}
+# {0} power
+Kühlt nicht: {0}
+	Not cooling: {0}
+# {0} Watts(g.Want)
+Kühlt, braucht {0}
+	Cooling, needs {0}
+# {0} share * 100:0
+Ladung: {0} %
+	Charge: {0}%
+# {0} net.Chests.Count - net.Cells.Count
+Lagerhaus: {0} Truhen im Lager
+	Warehouse: {0} {0?chest|chests} in storage
+# {0} net.Chests.Count - net.Cells.Count, {1} net.Cells.Count
+Lagerhaus: {0} Truhen und {1} Speicherzellen im Lager
+	Warehouse: {0} {0?chest|chests} and {1} storage {1?cell|cells} in storage
+# {0} have, {1} ItemRegistry.Get((ushort)c.Setting).Name, {2} c.Setting2
+Lagermelder: nur noch {0} × {1} im Lager (Grenze {2}).
+	Storage sensor: only {0} × {1} left in storage (limit {2}).
+Land und Bodenschätze
+	Land and resources
+langsam
+	slow
+Lauftempo
+	Walking speed
+Lautstärke
+	Volume
+Lautstärke aller Klänge. Ganz links ist es still.
+	Volume of all sounds. Far left is silent.
+Leben
+	Life
+Leben und Tod
+	Life and death
+Lebenspunkte
+	Health points
+# {0} power
+Leer, {0}
+	Empty, {0}
+# {0} shapeName, {1} need
+Leere Gussform ({0}, braucht {1} Einheiten).
+	Empty mold ({0}, needs {1} units).
+leerer Eimer
+	empty bucket
+leerer Kochtopf fehlt in der Kiste
+	no empty cooking pot in the chest
+Leerer Korb
+	Empty skep
+# {0} flowers, {1} BerryBushes.DaysText(days)
+Leerer Korb: Bienen haben ihn entdeckt ({0} Blumen), in etwa {1} ziehen sie ein.
+	Empty skep: bees have found it ({0} {0?flower|flowers}) and will move in after about {1}.
+Leerer Korb: kein Bienenvolk in der Nähe.
+	Empty skep: no bee colony nearby.
+legt aus den Vorräten nach
+	refills from the supplies
+legt aus der Kiste nach
+	refills from the chest
+# {0} Facings.Name(Facings.Of(id))
+Legt nach {0} ab
+	Places items to the {0}
+Leuchten
+	Glow
+Licht im Dunst
+	Light in the haze
+Licht und Schatten
+	Light and shadow
+Liegengelassenes bleibt
+	Dropped items stay
+list = Spieler anzeigen, save = speichern, status = Auslastung, stop = speichern und beenden
+	list = show players, save = save, status = server load, stop = save and quit
+Lädt ab
+	Unloading
+# {0} Watts(flow), {1} Span((Electrics.BatteryCapacity - charge) / flow)
+lädt mit {0}, voll in {1}
+	charging at {0}, full in {1}
+# {0} power
+Lädt nicht: {0}
+	Not charging: {0}
+# {0} ItemRegistry.Get(tool.Id).Name, {1} Span(tool.Data / (ElectricItems.ChargePerSecond * g.Ratio))
+Lädt {0}, voll in {1}
+	Charging {0}, full in {1}
+Länge eines Tages
+	Length of a day
+Läuft leer
+	Running idle
+# {0} v.Ratio * 100:0
+läuft mit {0} %
+	running at {0}%
+# {0} Watts(g.Got), {1} Watts(g.Want)
+Lötet langsam: zu wenig Strom, {0} von {1}
+	Soldering slowly: not enough power, {0} of {1}
+Lötet nicht: kein Strom
+	Not soldering: no power
+# {0} Watts(g.Want)
+Lötet, braucht {0}
+	Soldering, needs {0}
+Macht die Welt heller oder dunkler. Fenster und Schrift bleiben, wie sie sind.
+	Makes the world brighter or darker. Windows and text stay as they are.
+# {0} Watts(GeneratorWatts(p, id))
+Macht {0}
+	Makes {0}
+# {0} Watts(GeneratorWatts(p, id)), {1} f:0.#
+Macht {0} aus {1} Kraft
+	Makes {0} from {1} shaft power
+Maus
+	Mouse
+Maximum
+	=
+Meerwasser ist zu salzig.
+	Seawater is too salty.
+mehr
+	more
+Mehr als drei Beläge passen nicht drauf.
+	It cannot hold more than three toppings.
+# {0} Wagons.MaxCarts
+Mehr als {0} Loren hängen nicht aneinander.
+	No more than {0} mine carts can be coupled together.
+# {0} Hives.MaxMagazines
+Mehr als {0} Magazine trägt sie nicht.
+	It cannot carry more than {0} boxes.
+# {0} Prospecting.MaxRods
+Mehr als {0} Verlängerungsstangen passen nicht daran.
+	No more than {0} extension rods fit on it.
+Mehr Bilder je Sekunde zeichnet das Spiel nicht. Ein Deckel hält den Rechner kühl und leise.
+	The game draws no more frames per second than this. A limit keeps the computer cool and quiet.
+Mehr passt nicht hinein.
+	No more fits in.
+Mehr Segelsätze passen nicht an diesen Rotor.
+	No more sail sets fit on this rotor.
+# {0} c.Setting2, {1} ItemRegistry.Get((ushort)c.Setting).Name
+Meldet, wenn weniger als {0} × {1} im Lager sind
+	Signals when there are fewer than {0} × {1} in storage
+Messing reißt unter dem Hammer, es gehört ins Walzwerk.
+	Brass cracks under the hammer. It belongs in the rolling mill.
+Minimum
+	=
+Mit diesem Schmiedestück lässt sich nichts mehr anfangen.
+	Nothing more can be made from this workpiece.
+Mit leerem Magen kommst du nicht zur Ruhe.
+	You cannot rest on an empty stomach.
+Mit leerer Hand nehmen.
+	Take it with an empty hand.
+Mit M geht die Karte auf, mit F6 die kleine am Bildschirmrand. Ohne: Zurechtfinden nur mit den Augen.
+	M opens the map, F6 the small one at the edge of the screen. Off: find your way with your eyes alone.
+Mit wie vielen Bildpunkten die Welt gezeichnet wird, gemessen am Fenster. Weniger ist schneller und unschärfer. Mehr als 100 % glättet jede Kante, kostet aber viel. Schrift und Fenster bleiben immer scharf.
+	How many pixels the world is drawn with, compared to the window. Fewer is faster and blurrier. More than 100% smooths every edge but costs a lot. Text and windows always stay sharp.
+Mittel
+	Medium
+MSAA 2×
+	=
+MSAA 4×
+	=
+Musik
+	Music
+# {0} type
+Nachricht {0} hat überzählige Bytes
+	Message {0} has extra bytes
+Nachschärfen
+	Sharpening
+Name ungültig: 1 bis 16 Zeichen, nur Buchstaben, Ziffern, _ und -
+	Invalid name: 1 to 16 characters, only letters, digits, _ and -
+Natur
+	Nature
+Neben dem Abstich ist kein Hochofen-Herd.
+	There is no blast furnace hearth next to the taphole.
+Neben der Ofenklappe ist keine Zementierkiste.
+	There is no cementation chest next to the furnace hatch.
+# {0} Watts(n.Made), {1} Watts(n.Used)
+Netz: {0} erzeugt, {1} verbraucht
+	Grid: {0} produced, {1} used
+# {0} Watts(n.Made), {1} Watts(n.Used), {2} Watts(n.FromBattery)
+Netz: {0} erzeugt, {1} verbraucht, {2} aus Akkus
+	Grid: {0} produced, {1} used, {2} from batteries
+# {0} Watts(n.Made), {1} Watts(n.Used), {2} Watts(n.FromBattery), {3} Watts(n.Lost)
+Netz: {0} erzeugt, {1} verbraucht, {2} aus Akkus, {3} verloren
+	Grid: {0} produced, {1} used, {2} from batteries, {3} lost
+# {0} Watts(n.Made), {1} Watts(n.Used), {2} Watts(n.Charging)
+Netz: {0} erzeugt, {1} verbraucht, {2} in Akkus
+	Grid: {0} produced, {1} used, {2} into batteries
+# {0} Watts(n.Made), {1} Watts(n.Used), {2} Watts(n.Charging), {3} Watts(n.Lost)
+Netz: {0} erzeugt, {1} verbraucht, {2} in Akkus, {3} verloren
+	Grid: {0} produced, {1} used, {2} into batteries, {3} lost
+# {0} Watts(n.Made), {1} Watts(n.Used), {2} Watts(n.Lost)
+Netz: {0} erzeugt, {1} verbraucht, {2} verloren
+	Grid: {0} produced, {1} used, {2} lost
+# {0} configPath
+Neue Einstellungsdatei angelegt: {0}
+	New settings file created: {0!}
+# {0} info.Name, {1} seed
+Neue Welt „{0}“ erstellt (Startzahl {1}).
+	New world “{0!}” created (seed {1!}).
+Nichts gefunden.
+	Nothing found.
+nichts geht verloren
+	lose nothing
+nie
+	never
+Niedrig
+	Low
+niedrig
+	low
+Niemand da
+	Nobody there
+Niemand ist da.
+	Nobody is there.
+Nimm einen zweiten Stein in die Hand und schlag damit.
+	Take a second stone in your hand and strike with it.
+Nimmt alles
+	Takes everything
+Nimmt schrägen Kanten die Treppen. FXAA kostet fast nichts und macht das Bild etwas weich, SMAA bleibt schärfer. MSAA glättet nur Kanten von Blöcken, nicht die Lücken im Laub. TAA beruhigt auch flirrendes Laub, dafür kann Bewegtes nachziehen.
+	Takes the steps out of slanted edges. FXAA costs almost nothing and makes the picture a little soft, SMAA stays sharper. MSAA only smooths the edges of blocks, not the gaps in leaves. TAA also calms shimmering leaves, but moving things can leave trails.
+Noch keine Vorlage gewählt.
+	No pattern selected yet.
+Noch zu wenig Druck für die Leitung
+	Not enough pressure for the pipe yet
+# {0} c.Timer / SecondsPerGameHour:0.0
+noch {0} Spielstunden Glut
+	embers for {0} more game hours
+# {0} string.Join(", ", _players.Values.Select(p => $"{p.Name} {Li…
+Noch übrige Leben: {0}
+	Lives left: {0!}
+# {0} ItemRegistry.Get(fuel.Id).Name
+Nur eine Sorte Brennstoff: hier liegt schon {0}.
+	Only one type of fuel: there is already {0} here.
+Nur im Fenster. Was nicht auf den Bildschirm passt, wird kleiner. Du kannst das Fenster auch am Rand ziehen.
+	Only in a window. Anything that does not fit on the screen is made smaller. You can also drag the edge of the window.
+Nur im Spiel.
+	Only in the game.
+Nur Weibchen geben Milch.
+	Only females give milk.
+# {0} ItemRegistry.Get((ushort)c.Setting).Name
+Nur: {0}
+	Only: {0}
+Oben auf dem Block muss Platz sein.
+	There must be room on top of the block.
+Oben auf dem Stapel muss Platz sein.
+	There must be room on top of the stack.
+ohne Kraft von Hand
+	by hand without shaft power
+ohne Rahmen
+	borderless
+Ohne Tiegel schmilzt nichts
+	Nothing melts without a crucible
+# {0} GunParts.SlotName(m.Slot)
+Ohne {0} geht es nicht.
+	It does not work without the {0@Waffe}.
+Ohne: Das ganze Jahr bleibt grün, und es wird nie Winter.
+	Off: it stays green all year, and winter never comes.
+# {0} For(b.BreedAt - now)
+Pause noch {0}
+	still resting for {0}
+# {0} basket, {1} below
+Presse: {0}, {1}.
+	Press: {0}, {1}.
+pumpt nicht
+	not pumping
+Quark wartet: 2 l und Platz nötig.
+	Curd is waiting: 2 l and room needed.
+Rahmen am Block
+	Block outline
+Rauch! Du wachst hustend auf.
+	Smoke! You wake up coughing.
+Raum
+	Room
+# {0} Degrees(KeptClimate(room, air, store: true) ?? NaturalClimat…
+Raum: {0}
+	Room: {0}
+Raumschatten
+	Ambient shadows
+Rechenlast
+	Processing load
+# {0} ItemRegistry.Get((ushort)c.Setting2).Name
+Regel: nur {0}
+	Rule: only {0}
+# {0} ItemCategories.Name((ItemCategory)c.Setting)
+Regel: {0}
+	Rule: {0}
+Regen
+	Rain
+# {0} string.Join("; ", Recipes.All.Select(r => $"{(r.Output.Count…
+Rezepte: {0}
+	Recipes: {0}
+Ruhige Stücke, die ab und zu erklingen, passend zu Tageszeit und Wetter. Ganz links ist sie aus.
+	Calm pieces that play now and then to suit the time of day and the weather. Far left turns it off.
+Sand und Kies fallen
+	Sand and gravel fall
+satt genug zum Legen
+	full enough to lay
+# {0} Degrees(goal)
+Schafft hier höchstens {0}
+	Can reach at most {0} here
+Schatten
+	Shadows
+Schatten der Sonne: wie weit sie reichen, wie scharf und wie weich sie sind. Für die Schatten wird die Welt aus Sicht der Sonne noch einmal gezeichnet.
+	Shadows cast by the sun: how far they reach, how sharp and how soft they are. For the shadows, the world is drawn once more from the sun's point of view.
+Scheinwerfer
+	Headlights
+Schmieden von selbst
+	Automatic smithing
+# {0} power
+Schmilzt langsam: {0}
+	Melting slowly: {0}
+# {0} power
+Schmilzt nicht: {0}
+	Not melting: {0}
+# {0} power
+Schmilzt, {0}
+	Melting, {0}
+Schnellleiste bleibt
+	keep hotbar
+Schonfrist
+	Grace period
+Schrift, Fenster und Schnellleiste. Größer als das Bild werden sie nie: In einem kleinen Fenster gilt, was gerade noch passt.
+	Text, windows and hotbar. They never get larger than the picture: in a small window, the largest size that still fits is used.
+Schwanken im Rausch
+	Drunken sway
+sehr fein
+	very fine
+sehr flink
+	very fast
+Sehr hoch
+	Very high
+sehr hoch
+	very high
+Sehr niedrig
+	Very low
+sehr niedrig
+	very low
+sehr oft
+	very often
+# {0} e.Message
+Senden fehlgeschlagen: {0}
+	Sending failed: {0!}
+Sepia
+	=
+Server beendet
+	Server stopped
+Server beendet, Welt gespeichert.
+	Server stopped, world saved.
+Server ist voll
+	Server is full
+# {0} e.Message
+Server konnte nicht starten: {0}
+	Server could not start: {0!}
+Server läuft nicht.
+	Server is not running.
+Setzlinge wachsen
+	Saplings grow
+Sichtfeld
+	Field of view
+Sichtweite
+	View distance
+Siedepfanne: leer.
+	Boiling pan: empty.
+# {0} water, {1} salt
+Siedepfanne: {0} l Meerwasser, {1} Salz.
+	Boiling pan: {0} l of seawater, {1} salt.
+# {0} water
+Siedepfanne: {0} l Meerwasser.
+	Boiling pan: {0} l of seawater.
+# {0} salt
+Siedepfanne: {0} Salz.
+	Boiling pan: {0} salt.
+SMAA
+	=
+So geht es: /feuer an|aus
+	Usage: /fire on|off
+So geht es: /gib <Ding> [Anzahl] [Spieler]
+	Usage: /give <item> [amount] [player]
+So geht es: /karte an|aus oder /karte farbig|pergament
+	Usage: /map on|off or /map color|parchment
+So geht es: /leben <Zahl> [Spieler]
+	Usage: /lives <number> [player]
+So geht es: /monat 1 bis 12
+	Usage: /month 1 to 12
+So geht es: /schaden <Menge> [Spieler]
+	Usage: /damage <amount> [player]
+So geht es: /tp <x> <y> <z> [Spieler]
+	Usage: /tp <x> <y> <z> [player]
+So geht es: /wetter klar, regen, gewitter oder natur (unter 1 °C fällt statt Regen Schnee)
+	Usage: /weather clear, rain, storm or auto (below 1 °C the rain falls as snow)
+So ist das Spiel gedacht: Hunger, harte Winter und wilde Tiere.
+	The game as intended: hunger, harsh winters and wild animals.
+So lange gibt das Spiel in jedem Bild neues Land an die Grafikkarte. Kurz: ruhigeres Bild beim Laufen, das Land erscheint aber später.
+	How long the game spends in each frame handing new land to the graphics card. Short: a steadier picture while walking, but the land appears later.
+So lange hältst du ohne Luft durch.
+	How long you last without air.
+So lange liegen Dinge am Boden, bevor sie verschwinden.
+	How long things lie on the ground before they disappear.
+So viele Lampen von Booten und Grubenloks beleuchten zugleich Wasser und Land, die nächsten zuerst.
+	How many lamps on boats and mine locomotives light up water and land at the same time, the nearest first.
+So viele Leben hat jeder. Nach dem letzten stehst du nicht mehr auf.
+	How many lives everyone has. After the last one you do not get up again.
+So viele Tage kommen am Anfang keine Monster.
+	For this many days at the start, no monsters come.
+So weit siehst du das Land, dahinter verschwindet es im Dunst. Mehr Sicht heißt viel mehr zu zeichnen und mehr zu laden. Auf einem fremden Server gilt höchstens, was er erlaubt.
+	This is how far you see the land; beyond that it disappears in haze. A longer view means much more to draw and more to load. On someone else's server, you get at most what it allows.
+So weit verstreut wachst du auf, solange du kein Bett hast.
+	How far apart you wake up as long as you have no bed.
+Sonnenglanz
+	Sun glitter
+Sonnenstrahlen
+	Sun rays
+# {0} e.Message
+Speichern fehlgeschlagen: {0}
+	Saving failed: {0!}
+Spiel beendet
+	Game closed
+# {0} ticks
+Spieler unbekannt, {0}
+	Unknown player, {0}
+# {0} s.Name, {1} e.Message
+Spieler {0} konnte nicht gespeichert werden: {1}
+	Player {0!} could not be saved: {1!}
+Sprache / Language
+	=
+Startkreis
+	Starting area
+Steht am Wasser
+	By the water
+steht still
+	stopped
+Steht still: an der Welle ist keine Kraft übrig
+	Stopped: there is no shaft power left on the shaft
+# {0} b.X, {1} b.Y, {2} b.Z
+Steht still: bei {0} {1} {2} ist etwas im Weg.
+	Stopped: something is in the way at {0} {1} {2}.
+Steht still: braucht direkt daneben eine Dampfmaschine mit Feuer und Wasser
+	Stopped: needs a steam engine with fire and water right next to it
+Steht still: kein freier Himmel.
+	Stopped: no open sky.
+Steht still: keine Schaufel in fließendem Wasser.
+	Stopped: no paddle in flowing water.
+Steht: die Welle dreht sich nicht
+	Stopped: the shaft is not turning
+Steht: kein Strom
+	Stopped: no power
+# {0} ItemRegistry.Get(job.Recipe.Output).Name, {1} power
+Steht: {0}, {1}
+	Stopped: {0}, {1}
+Stellung des Ernte-Portals
+	Position of the harvest gantry
+Strahlen, die um die Sonne aus Wolken, Laub und Bergen brechen, vor allem morgens und abends.
+	Rays that break out from behind clouds, leaves and mountains around the sun, mostly in the morning and evening.
+Stärke der Angriffe
+	Attack strength
+# {0} e.Message
+Suche nach Startstellen abgebrochen: {0}
+	Search for starting places aborted: {0!}
+# {0} target.Name, {1} value:0
+Sättigung von {0}: {1}.
+	Satiety of {0!}: {1}.
+Tag und Nacht zusammen in echten Minuten.
+	Day and night together, in real minutes.
+Tage je Monat
+	Days per month
+# {0} value:0, {1} LightRegion.MaxLight
+Tageslicht: {0} von {1}
+	Daylight: {0} of {1}
+# {0} _tickCount, {1} slowest:0
+Takt {0}, längster {1} ms
+	Tick {0}, longest {1} ms
+# {0} server.AverageTickMs:0.0, {1} server.OnlinePlayers.Length
+Takt: {0} ms, Spieler: {1}
+	Tick: {0} ms, players: {1}
+# {0} Stainless.TankLine(c.Slots)
+Tank: {0}.
+	=
+Teilchen
+	Particles
+Tempo der Maus
+	Mouse speed
+# {0} Prospecting.MaxDrillReach
+Tiefer als {0} Blöcke kommt kein Handbohrer.
+	No hand drill goes deeper than {0} blocks.
+Tiefer geht es nicht, unten ist Grundfels.
+	It goes no deeper, there is bedrock below.
+# {0} ItemRegistry.Get(ItemIds.DrillRod).Name
+Tiefer geht es nur mit einer {0}.
+	You can only go deeper with {0:a}.
+# {0} ItemRegistry.Get(ItemIds.SteelDrillBit).Name
+Tiefer kommt dieser Bohrkopf nicht. Das schafft nur der {0}.
+	This drill head goes no deeper. Only the {0} can do that.
+Tiere und Monster
+	Animals and monsters
+Tonformen von selbst
+	Automatic clay forming
+Topf A
+	Pot A
+Topf B
+	Pot B
+# {0} In(b.PregnantUntil - now)
+trächtig (wirft in {0})
+	pregnant (gives birth in {0})
+Tönt die Welt braun wie ein altes Foto.
+	Tints the world brown like an old photo.
+# {0} _calendar.ClockText
+Uhr: {0}
+	Clock: {0}
+Uhrzeit 0 bis 23 oder tag, mittag, abend, nacht.
+	Time 0 to 23 or day, noon, evening, night.
+Um so viel Grad später frierst du.
+	You freeze this many degrees later.
+Unbekannte Art von Auftrag
+	Unknown kind of order
+# {0} (byte)type
+Unbekannte Nachricht {0}
+	Unknown message {0}
+# {0} cmd
+Unbekannter Befehl /{0}. /hilfe zeigt alle.
+	Unknown command /{0!}. /help shows all of them.
+Unerwartete Antwort
+	Unexpected answer
+# {0} msg.Type
+Unerwartete Antwort vom Server: {0}
+	Unexpected answer from the server: {0!}
+# {0} e.Message
+Unerwarteter Fehler beim Empfangen: {0}
+	Unexpected error while receiving: {0!}
+# {0} len
+Ungültige Nachrichtenlänge {0}
+	Invalid message length {0}
+Ungültige Zahl
+	Invalid number
+unter Dampf
+	under steam
+Unter der Presse steht noch nichts zu trinken.
+	There is nothing to drink under the press yet.
+Unter der Presse steht schon ein Eimer.
+	There is already a bucket under the press.
+Unter die Presse kommt ein leerer Eimer oder einer mit Saft.
+	An empty bucket or one with juice goes under the press.
+unter Sand oder Kies erstickt
+	suffocated under sand or gravel
+Unter Wasser zündet nichts.
+	Nothing lights under water.
+# {0} Protocol.Version, {1} hello.ProtocolVersion
+Unterschiedliche Spielversion (Server {0}, Spiel {1})
+	Different game versions (server {0}, game {1})
+Verbindung beendet
+	Connection closed
+Verbindung getrennt
+	Connection lost
+# {0} host, {1} port, {2} e.InnerException.Message
+Verbindung zu {0}:{1} fehlgeschlagen: {2}
+	Connection to {0!}:{1!} failed: {2!}
+verhungert
+	starved to death
+Vintage
+	=
+Voll Wasser, erst leeren.
+	Full of water, empty it first.
+Voll.
+	Full.
+Voll: Fertiges und Späne herausnehmen
+	Full: take out finished pieces and shavings
+Vollbild
+	Fullscreen
+von Bienen zerstochen
+	was stung to death by bees
+# {0} BerryBushes.MonthsText(months)
+Von diesem Strauch geht der nächste Steckling erst in {0}.
+	You can take the next cutting from this bush in {0}.
+von herabfallendem Sand oder Kies erschlagen
+	was crushed by falling sand or gravel
+von Kakteen zerstochen
+	was pricked to death by cacti
+Vor der Wand ist kein Boden.
+	There is no ground in front of the wall.
+Vor der Wand ist kein Platz.
+	There is no room in front of the wall.
+# {0} spirit.Count
+Vorlage {0} l Wodka.
+	Receiver {0} l of vodka.
+# {0} string.Join(", ", names.Take(3))
+Vorsicht, Funken: Zu nah an der Grube steht {0} und mehr.
+	Careful, sparks: these are too close to the pit: {0} and more.
+# {0} string.Join(", ", names.Take(3))
+Vorsicht, Funken: Zu nah an der Grube steht {0}.
+	Careful, sparks: too close to the pit: {0}.
+Vögel, Wind, Regen und Wasser.
+	Birds, wind, rain and water.
+Wald
+	Forest
+Wartet auf den Bildschirm, damit das Bild nicht reißt; die Bildrate steigt dann nicht über seine. Anpassend: wartet nur, solange das Spiel mitkommt.
+	Waits for the screen so that the picture does not tear; the frame rate then never goes above the screen's. Adaptive: waits only as long as the game keeps up.
+Wartet: kein Eisen eingelegt.
+	Waiting: no iron in it.
+Wartet: kein Lagerhaus im Lager
+	Waiting: no warehouse in the storage
+Wartet: kein Platz für das Fertige
+	Waiting: no room for the finished pieces
+Wartet: keine Platine
+	Waiting: no circuit board
+Wartet: Koksfeld voll
+	Waiting: coke slot full
+# {0} power
+Wartet: Lager voll, {0}
+	Waiting: storage full, {0}
+wartet: noch nichts gemerkt
+	waiting: nothing remembered yet
+Wartet: zu wenig Kohle
+	Waiting: not enough coal
+Wartet: zu wenig Zinn
+	Waiting: not enough tin
+# {0} c.Waiting
+wartet: {0}
+	waiting: {0}
+# {0} chips.Count, {1} Soldering.ChipsPerBoard
+Wartet: {0} von {1} Chips
+	Waiting: {0} of {1} chips
+# {0} c.InputOf(input.Id), {1} r.InputCount, {2} c.InputOf(input.Id) > input.Count && Ores.IsSharedChunk(inpu…
+Wartet: {0} von {1} {2}
+	Waiting: {0} of {1} {2}
+Was liegen bleibt, wenn du stirbst.
+	What stays behind when you die.
+Was lose ist, rutscht nach, wenn du darunter gräbst.
+	Loose ground slides down when you dig beneath it.
+Wasser fehlt
+	Water is missing
+# {0} Litres(w.Supply), {1} Litres(w.Demand)
+Wasser fehlt: das Netz gibt {0}, alle bräuchten {1}
+	Not enough water: the network gives {0}, {1} is needed in all
+Wasser, Himmel und Natur
+	Water, sky and nature
+Wasser: daneben
+	Water: right next to it
+# {0} Litres(w.Got)
+Wasser: {0} über Rohre
+	Water: {0} through pipes
+Wasser: über Rohre bereit
+	Water: ready through pipes
+Wasserspiegelung
+	Water reflections
+# {0} water
+Wasserstufe {0}
+	Water level {0}
+Wehendes Laub
+	Swaying leaves
+# {0} p
+Welt für andere geöffnet auf Anschluss {0}.
+	World opened to others on port {0}.
+# {0} _info.Name, {1} Port
+Welt „{0}“ läuft auf Anschluss {1}.
+	World “{0!}” is running on port {1}.
+Wem? An der Konsole so: gib <Ding> <Anzahl> <Spieler>
+	To whom? On the console like this: give <item> <amount> <player>
+Wem? So geht es: /leben <Zahl> <Spieler>
+	Whose? Usage: /lives <number> <player>
+Wen?
+	Whom?
+wie der Wind
+	like the wind
+Wie dicht die Welt bewaldet ist.
+	How densely the world is forested.
+Wie dick die Linien um den Block sind, den du anschaust.
+	How thick the lines are around the block you are looking at.
+Wie ein Bild unter 100 % Auflösung auf die Größe des Fensters kommt. Einfach wird weich. FSR 1 hält Kanten schärfer. FSR 2 nimmt frühere Bilder dazu und ist am schärfsten, kostet aber mehr, und Bewegtes kann nachziehen.
+	How a picture below 100% resolution is brought up to the size of the window. Simple turns out soft. FSR 1 keeps edges sharper. FSR 2 also uses earlier frames and is the sharpest, but it costs more, and moving things can leave trails.
+Wie fein das Land hinter der Sichtweite gezeichnet wird. Fein zeigt Bäume, Stufen und Bauten auch weit draußen einzeln. Kostet Bildrate und viel Speicher der Grafikkarte, und die Ferne füllt sich langsamer.
+	How finely the land beyond the view distance is drawn. Fine shows single trees, steps and buildings even far out. Costs frame rate and a lot of graphics memory, and the distance fills in more slowly.
+Wie flüssig Tiere in der Ferne laufen. Nahe Tiere laufen immer flüssig.
+	How smoothly animals move in the distance. Nearby animals always move smoothly.
+Wie hart Tiere und Monster zuschlagen.
+	How hard animals and monsters hit.
+wie immer
+	as usual
+Wie kräftig die Farben sind. 0 % ist schwarz-weiß.
+	How strong the colors are. 0% is black and white.
+Wie lange Werkzeug, Waffen, Kleidung und Rüstung halten.
+	How long tools, weapons, clothes and armor last.
+Wie oft Kupferstücke im Gras liegen.
+	How often pieces of copper lie in the grass.
+Wie oft Zinnstücke offen herumliegen.
+	How often pieces of tin lie out in the open.
+Wie schnell aus Setzlingen Bäume werden.
+	How fast saplings grow into trees.
+Wie schnell du gräbst, hackst und schürfst.
+	How fast you dig, chop and mine.
+Wie schnell du hungrig wirst.
+	How fast you get hungry.
+Wie schnell du zu Fuß bist.
+	How fast you are on foot.
+Wie schnell sich der Blick mit der Maus dreht.
+	How fast the view turns with the mouse.
+Wie schnell Vorräte schlecht werden.
+	How fast supplies go bad.
+Wie schnell Wunden von selbst heilen.
+	How fast wounds heal by themselves.
+Wie stark das Bild schwankt, wenn du zu viel getrunken hast.
+	How much the picture sways when you have had too much to drink.
+Wie stark FSR das hochgerechnete Bild schärft.
+	How strongly FSR sharpens the upscaled picture.
+Wie viele Lagerstätten im Boden stecken.
+	How many deposits there are in the ground.
+Wie viele Regentropfen, Flocken, Splitter, Funken, Blätter und Rauchwolken zu sehen sind.
+	How many raindrops, snowflakes, splinters, sparks, leaves and puffs of smoke you see.
+Wie weit du nach oben und unten siehst. Ein weites Sichtfeld zeigt mehr und wirkt schneller, am Rand verzerrt es.
+	How far up and down you can see. A wide field of view shows more and feels faster, but distorts at the edges.
+wie Windows
+	same as Windows
+Wildnis
+	Wilderness
+Wolken
+	Clouds
+Wolken am Himmel. Einfach: ohne feine Ränder. Wetter und Licht bleiben gleich.
+	Clouds in the sky. Simple: without fine edges. Weather and light stay the same.
+Womit du startest. Gute Ernährung gibt mehr dazu.
+	What you start with. Good nutrition adds more.
+Wärme der Welt
+	World temperature
+Zeigt auf Wunsch, wo du stehst.
+	Shows your position if you want.
+# {0} _calendar.ClockText
+Zeit auf {0} Uhr gestellt.
+	Time set to {0}.
+Zeit für neues Land
+	Time for new land
+Zeit und Jahreszeiten
+	Time and seasons
+zeit [Stunde|tag|nacht] = Uhrzeit zeigen oder stellen, gib <Ding> <Anzahl> <Spieler>, sag <Text> = an alle
+	time [hour|day|night] = show or set the time, give <item> <amount> <player>, say <text> = to everyone
+Zeitüberschreitung
+	Timed out
+# {0} Mechanics.FineryIronSeconds:0
+Ziel Schmiedeeisen: je Roheisen {0} s bei voller Kraft.
+	Target wrought iron: {0} s per pig iron at full shaft power.
+# {0} Mechanics.FinerySteelSeconds:0
+Ziel Stahl: je Roheisen {0} s bei voller Kraft.
+	Target steel: {0} s per pig iron at full shaft power.
+Zinn an der Oberfläche
+	Tin on the surface
+Zinn ist zu weich für Werkzeuge.
+	Tin is too soft for tools.
+Zu Eintopf und Suppe gehört eine Scheibe ohne Belag.
+	Stew and soup go with a slice without topping.
+# {0} Heat.Of(item):0, {1} Metals.Name(metal), {2} need:0
+Zu kalt ({0} °C): {1} erst ab {2} °C.
+	Too cold ({0} °C): {1} only from {2} °C.
+# {0} Metals.Name(Metals.IngotMetal(held.Id)!.Value), {1} Forging.WorkableFrom(Metals.IngotMetal(held.Id)!.Value):0
+Zu kalt zum Walzen: {0} braucht {1} °C.
+	Too cold for rolling: {0} needs {1} °C.
+zu tief gefallen
+	fell too far
+Zu viele Aufträge
+	Too many orders
+Zu viele Einträge
+	Too many entries
+# {0} wire.Length:0, {1} Overheads.MaxSpan
+Zu weit: {0} Blöcke, höchstens {1}. Dazwischen gehört noch ein Mast.
+	Too far: {0} blocks, at most {1}. You need another pole in between.
+# {0} Smithing.CokeCoalPerBatch
+Zu wenig Steinkohle oder Braunkohle (mindestens {0}).
+	Not enough hard coal or lignite (at least {0}).
+# {0} Watts(g.Got), {1} Watts(g.Want)
+Zu wenig Strom: {0} von {1}
+	Not enough power: {0} of {1}
+# {0} Watts(g.Got), {1} Watts(g.Want)
+zu wenig Strom: {0} von {1}
+	not enough power: {0} of {1}
+Zum Anschneiden fehlt ein Messer.
+	You need a knife to cut it.
+Zum Ausnehmen brauchst du ein Messer.
+	You need a knife to butcher it.
+Zum Auswaschen musst du im Wasser stehen.
+	You must stand in the water to wash it out.
+# {0} need, {1} iron
+Zum Einpacken fehlt Holzkohle oder Koks: {0} für {1} Eisenbarren.
+	Charcoal or coke is missing for packing: {0} for {1} iron ingots.
+Zum Flicken brauchst du Nähzeug.
+	You need a sewing kit to repair it.
+# {0} string.Join(", ", missing.Select(m => $"{m.Value} × {ItemReg…
+Zum Flicken fehlt: {0}.
+	Missing for the repair: {0}.
+Zum Meißeln fehlt ein Hammer in der Nebenhand.
+	You need a hammer in your off hand to chisel.
+Zum Melken brauchst du einen leeren Holzeimer.
+	You need an empty wooden bucket for milking.
+Zum Räuchern fehlt Trockengras.
+	Dry grass is missing for smoking.
+Zum Schmieden brauchst du einen Hammer aus Metall.
+	You need a metal hammer for forging.
+Zum Verbinden brauchst du Nähzeug.
+	You need a sewing kit to join them.
+Zwei Portionen Obst reichen.
+	Two portions of fruit are enough.
+Zwischen den Walzen liegt schon etwas.
+	There is already something between the rollers.
+# {0} BlockRegistry.Get(_world.GetBlock(wall)).Name, {1} wall.X, {2} wall.Y, {3} wall.Z
+{0} bei {1}, {2}, {3} ist im Weg.
+	{0} at {1}, {2}, {3} is in the way.
+# {0} target.Name, {1} count - rest, {2} def.Name
+{0} bekommt {1} × {2}, mehr passt nicht.
+	{0!} gets {1} × {2}, there is no room for more.
+# {0} target.Name, {1} count - rest, {2} def.Name
+{0} bekommt {1} × {2}.
+	{0!} gets {1} × {2}.
+# {0} Steam.EngineSteam:0
+{0} Dampf aus der Leitung
+	{0} steam from the pipe
+# {0} roof
+{0} darüber
+	{0} above
+# {0} state
+{0} Die Feuerstelle darunter brennt nicht.
+	{0} The campfire below is not burning.
+# {0} state, {1} water
+{0} Die Feuerstelle darunter brennt nicht.{1}
+	{0} The campfire below is not burning.{1}
+# {0} state
+{0} Die Vorlage ist voll.
+	{0} The receiver is full.
+# {0} state, {1} seconds / 60, {2} seconds % 60:00
+{0} Eingekocht in {1}:{2} Minuten.
+	{0} Boiled down in {1}:{2} minutes.
+# {0} iron, {1} c.Progress * 100:0, {2} hours:0
+{0} Eisen wird zu Blasenstahl: {1} %, noch etwa {2} Spielstunden bei voller Glut.
+	{0} iron is turning into blister steel: {1}%, about {2} game hours left at full heat.
+# {0} Barrels.LiquidName(juice.Ferments), {1} juice.Per
+{0} erst ab {1} l.
+	{0} only from {1} l.
+# {0} ItemRegistry.Get(roast).Name
+{0} fehlt in der Kiste
+	{0} is missing from the chest
+# {0} state, {1} need - kettle.Count, {2} water
+{0} Für den nächsten Liter Wodka fehlen {1} l Bier.{2}
+	{0} The next liter of vodka needs {1} l more beer.{2}
+# {0} Rolling.Name(program), {1} Metals.Name(Metals.IngotMetal(held.Id)!.Value)
+{0} gibt es nicht aus {1}.
+	{0} is not available in {1}.
+# {0} s.Name, {1} reason
+{0} hat die Welt verlassen ({1}).
+	{0!} has left the world ({1}).
+# {0} s.Name
+{0} hat die Welt verlassen.
+	{0!} has left the world.
+# {0} name, {1} lives
+{0} hat jetzt {1} Leben.
+	{0!} now has {1} {1?life|lives}.
+# {0} fruit.Count
+{0} Honigwaben
+	{0} {0?honeycomb|honeycombs}
+# {0} Barrels.LiquidName(juice.Ferments), {1} (1 - c.Progress) * juice.Hours / 24:0.0, {2} tank.Count / juice.Per
+{0} in {1} Spieltagen ({2} l).
+	{0} in {1} game days ({2} l).
+# {0} s.Name, {1} conn.RemoteAddress
+{0} ist beigetreten ({1}).
+	{0!} has joined ({1!}).
+# {0} s.Name
+{0} ist beigetreten.
+	{0!} has joined.
+# {0} target.Name
+{0} ist geheilt.
+	{0!} is healed.
+# {0} part.Name
+{0} ist hin.
+	{0} is broken.
+# {0} target.Name, {1} x:0, {2} y:0, {3} z:0
+{0} ist jetzt bei {1} {2} {3}.
+	{0!} is now at {1} {2} {3}.
+# {0} parts[3]
+{0} ist nicht da.
+	{0!} is not here.
+# {0} where, {1} Barrels.LiquidName(liquid.Id)
+{0} ist schon {1}.
+	{0} there is already {1}.
+# {0} s.Name
+{0} ist tot.
+	{0!} is dead.
+# {0} ItemRegistry.Get(id).Name
+{0} ist zerbrochen.
+	{0} has broken.
+# {0} s.Name, {1} Vitals.CauseText(cause)
+{0} ist {1}.
+	{0!} {1}.
+# {0} BlockRegistry.Get(stack.Id).Name
+{0} kommt an die Seite einer Lagerleitung.
+	{0} goes on the side of a storage line.
+# {0} danger
+{0} kommt näher, du schreckst hoch!
+	{0} is coming closer, you wake with a start!
+# {0} l:0.#
+{0} l/min
+	=
+# {0} where
+{0} liegt schon etwas anderes.
+	{0} there is already something else.
+# {0} BlockRegistry.Get(stack.Id).Name
+{0} lässt sich nicht meißeln und passt nur in einen ganzen Konstruktionsblock.
+	{0} cannot be chiseled and only fits in a whole construction block.
+# {0} BlockRegistry.Get(current).Name
+{0} lässt sich nicht meißeln.
+	{0} cannot be chiseled.
+# {0} Metals.Name(m)
+{0} lässt sich so nicht gießen.
+	{0} cannot be cast like this.
+# {0} seconds / 60:0
+{0} min
+	=
+# {0} Breeds.Name(EntityKind.Bear, breed, Livestock.Female)
+{0} mit zwei Jungen.
+	{0} with two cubs.
+# {0} state, {1} seconds / 60, {2} seconds % 60:00, {3} water
+{0} Nächster Liter Wodka in {1}:{2} Minuten.{3}
+	{0} Next liter of vodka in {1}:{2} minutes.{3}
+# {0} ring
+{0} rundherum
+	{0} all around
+# {0} Rotors.FlowingPaddles(_world, p, st), {1} own
+{0} Schaufelfelder in fließendem Wasser: gibt {1} Kraft.
+	{0} paddle {0?block|blocks} in flowing water: gives {1} shaft power.
+# {0} _players.Count, {1} string.Join(", ", _players.Values.Select(p => p.Name))
+{0} Spieler: {1}
+	{0} {0?player|players}: {1!}
+# {0} cells.Sum(Cells.PiecesOf), {1} cells.Length * Cells.CellPieces, {2} power
+{0} von {1} Stück in einer Zelle, {2}
+	{0} of {1} pieces in one cell, {2}
+# {0} cells.Sum(Cells.PiecesOf), {1} cells.Length * Cells.CellPieces, {2} cells.Length, {3} power
+{0} von {1} Stück in {2} Zellen, {3}
+	{0} of {1} pieces in {2} cells, {3}
+# {0} w:0
+{0} W
+	=
+# {0} name
+{0} war noch nie hier.
+	{0!} has never been here.
+# {0} state
+{0} Wartet: Das Salz muss heraus.
+	{0} Waiting: the salt must come out.
+# {0} state
+{0} Wartet: kein Bier.
+	{0} Waiting: no beer.
+# {0} GunParts.SlotName(m.Slot)
+{0} wechselt man an der Waffenbank.
+	{0@Waffe}: change it at the gunsmith's bench.
+# {0} batches * Smithing.CokeCoalPerBatch, {1} name, {2} batches * Smithing.CokePerBatch(coal)
+{0} {1} geben {2} Koks.
+	{0} {1} make {2} coke.
+# {0} burning * Smithing.CokeCoalPerBatch, {1} name, {2} c.Progress * 100:0, {3} hours:0
+{0} {1} verkoken: {2} %, noch etwa {3} Spielstunden bei voller Glut.
+	{0} {1} coking: {2}%, about {3} game hours left at full heat.
+# {0} sender.Temperature:0.0, {1} _climate.MeanTemperature(b.X, b.Z):0
+{0} °C hier (Jahresmittel {1} °C).
+	{0} °C here (yearly average {1} °C).
+# {0} r.Output.Count, {1} ItemRegistry.Get(r.Output.Id).Name, {2} r.InputText
+{0} × {1} aus {2}
+	{0} × {1} from {2}
+# {0} f.Width, {1} f.Rows
+{0} × {1} Felder, dahinter steht etwas im Weg
+	{0} × {1} plots, something is in the way beyond that
+# {0} Chickens.Name(b.Variant), {1} b.Generation, {2} Remains.NutritionName(e.Nutrition)
+{0}, Generation {1}, {2}
+	{0}, generation {1}, {2}
+# {0} Steam.PressureText(c.Timer)
+{0}, Ventil offen
+	{0}, valve open
+# {0} kind, {1} room.Info.Cells, {2} Degrees(room.Temperature), {3} Degrees(air)
+{0}, {1} Blöcke: {2}, draußen {3}
+	{0}, {1} blocks: {2}, outside {3}
+# {0} text
+{0}. Der Brennstoff reicht für alle
+	{0}. There is enough fuel for all of them
+# {0} text
+{0}. Der Brennstoff reicht nicht mehr
+	{0}. There is not enough fuel left
+# {0} text, {1} pieces
+{0}. Der Brennstoff reicht noch für {1}
+	{0}. There is enough fuel for {1} more
+# {0} _calendar.DayOfMonth, {1} _calendar.MonthName, {2} _calendar.Year, {3} _calendar.ClockText, {4} GameCalendar.SeasonName(_calendar.Season)
+{0}. {1}, Jahr {2}, {3} Uhr ({4})
+	{1} {0}, year {2}, {3} ({4})
+# {0} b.Portions:0, {1} def.PortionsToMultiply:0
+{0}/{1} Portionen
+	{0}/{1} portions
+# {0} ItemRegistry.Get(held.Id).Name
+{0}: Akku leer.
+	{0}: battery empty.
+# {0} BlockRegistry.Get(item).Name
+{0}: braucht eine feste Wand oder festen Boden.
+	{0}: needs a solid wall or solid ground.
+# {0} BlockRegistry.Get(item).Name
+{0}: braucht eine feste Wand.
+	{0}: needs a solid wall.
+# {0} name
+{0}: braucht festen Grund, höchstens einen Block unter Wasser.
+	{0}: needs solid ground, at most one block under water.
+# {0} name
+{0}: braucht festen Grund.
+	{0}: needs solid ground.
+# {0} step.Name, {1} ToolArticle(step.Tool)
+{0}: Dafür braucht es {1}.
+	{0}: this needs {1}.
+# {0} job.Name
+{0}: dafür passt das nicht.
+	{0}: that does not fit here.
+# {0} what
+{0}: den Bienen ist es zu kalt.
+	{0}: it is too cold for the bees.
+# {0} Degrees(t), {1} Farming.PerishRate(t) * 100:0
+{0}: Essen verdirbt mit {1} %
+	{0}: food spoils at {1}% speed
+# {0} ItemRegistry.Get(made).Name
+{0}: Für den Stiel fehlt ein Stock. Das Stück bleibt liegen, bis du einen dabeihast.
+	{0}: a stick for the handle is missing. The piece stays here until you have one with you.
+# {0} name, {1} single.MeltPoint:0
+{0}: gart ab {1} °C
+	{0}: cooks from {1} °C
+# {0} ItemRegistry.Get(held.Id).Name
+{0}: gehört hier nicht hin.
+	{0}: does not belong here.
+# {0} name
+{0}: gehört ins Wasser.
+	{0}: belongs in the water.
+# {0} ItemRegistry.Get(item).Name
+{0}: hier ist kein Platz.
+	{0}: there is no room here.
+# {0} name
+{0}: hier zieht die Strömung zu stark.
+	{0}: the current is too strong here.
+# {0} ContainerRules.Title(c.Kind)
+{0}: keine Holzkohle.
+	{0}: no charcoal.
+# {0} Livestock.Name(def.Kind, b.Variant)
+{0}: kommt nicht an den Zugbaum heran.
+	{0}: cannot get to the draw beam.
+# {0} name
+{0}: noch wild. Erst muss das Tier bei dir gefressen haben.
+	{0}: still wild. The animal must first have eaten near you.
+# {0} name
+{0}: noch zu klein für das Halfter.
+	{0}: still too small for the halter.
+# {0} name
+{0}: schwimmt nur auf ruhigem Wasser.
+	{0}: only floats on calm water.
+# {0} name
+{0}: trägt kein Halfter.
+	{0}: is not wearing a halter.
+# {0} s.Name, {1} msg.Type
+{0}: unerwartete Nachricht {1}
+	{0!}: unexpected message {1!}
+# {0} Livestock.Name(e.Kind, e.Brain!.Variant)
+{0}: zieht schon den Karren.
+	{0}: is already pulling the cart.
+# {0} Livestock.Name(e.Kind, e.Brain!.Variant)
+{0}: zieht schon den Pflug.
+	{0}: is already pulling the plow.
+# {0} what, {1} flowers, {2} need
+{0}: zu wenige Blumen ({1} von {2}).
+	{0}: too few flowers ({1} of {2}).
+# {0} name, {1} progress * 100:0, {2} left
+{0}: {1} %, danach noch {2}
+	{0}: {1}%, then {2} more
+# {0} potName, {1} r.Servings, {2} Cooking.DishName(Cooking.PackPot(meal, r.Servings, 0, r.Mix)…, {3} Cooking.PotMinTemperature:0
+{0}: {1} × {2}, kocht ab {3} °C
+	{0}: {1} × {2}, cooks from {3} °C
+# {0} rule.Name, {1} rule.Chosen(settings).Text, {2} choices
+{0}: {1}. Steht fest, seit es die Welt gibt. Zur Wahl beim Erschaffen: {2}
+	{0}: {1}. Fixed since the world was made. Options when creating a world: {2}
+# {0} rule.Name, {1} rule.Chosen(settings).Text, {2} choices
+{0}: {1}. Zur Wahl: {2}
+	{0}: {1}. Options: {2}
+# {0} owner.X, {1} owner.Y, {2} owner.Z, {3} rows
+Über dem Förderband bei {0}, {1}, {2} müssen {3} Blöcke frei bleiben.
+	{3} blocks above the conveyor belt at {0}, {1}, {2} must stay clear.
+Über der Brenngrube muss Luft sein.
+	There must be air above the pit kiln.
+überall
+	everywhere
+Überall wärmer oder kälter.
+	Warmer or colder everywhere.
+Überleben und Werkzeug
+	Survival and tools
+# {0} wish, {1} rule.Name, {2} choices
+„{0}“ geht bei „{1}“ nicht. Zur Wahl: {2}
+	“{0!}” does not work for “{1}”. Options: {2}
+# {0} parts[1]
+„{0}“ kenne ich nicht.
+	I do not know “{0!}”.
+# {0} rule.Name
+„{0}“ steht fest, seit es die Welt gibt.
+	“{0}” has been fixed since the world was made.

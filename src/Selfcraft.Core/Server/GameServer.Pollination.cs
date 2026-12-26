@@ -18,6 +18,7 @@ public sealed partial class GameServer
     private List<ItemStack> RollHarvest(BlockPos pos, ushort id, ToolInfo? tool, double extra = 1)
     {
         if (Farming.CropOf(id) is not null) return RollCropDrops(pos, id, extra: extra);
+        if (BerryBushes.Is(id)) return BushDrops(pos, id); // GameServer.Berries.cs
         var drops = BlockDrops.Roll(id, tool, _rng);
         if (id is Pumpkins.FruitRipe or BlockIds.PricklyPear)
             for (int i = 0; i < drops.Count; i++) drops[i] = drops[i].WithCount(Picked(pos, drops[i].Count));

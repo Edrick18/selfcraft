@@ -19,7 +19,9 @@ public sealed partial class GameServer
             return true;
         }
         if (Shelves.PlacesOf(ContainerRules.KindOf(id)) == 0) return false; // der Schrank öffnet sein Fenster wie die Truhe
-        if (ContainerAt(pos) is { } c) UsePlace(s, c, Shelves.PlaceAt(id, s.UseSpot, c.Slots, s.Inventory.SelectedStack.Id), sneak);
+        if (ContainerAt(pos) is not { } c) return true;
+        int place = Shelves.PlaceAt(id, s.UseSpot, c.Slots, s.Inventory.SelectedStack.Id);
+        if (!UseGrowBag(s, c, place)) UsePlace(s, c, place, sneak); // Zuchtsack: beimpfen, pflücken (GameServer.ShroomFarm.Bags.cs)
         return true;
     }
 

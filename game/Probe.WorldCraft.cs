@@ -435,7 +435,7 @@ public partial class Probe
             Shot($"haufen_{name}_danach");
         }
         await HandTo(s, 0, new ItemStack(ItemIds.WoodMallet, 1));
-        await Work(big, "02_voll", () => On(big).Take(ContainerRules.GroundSlots).Sum(x => x.Count) < full, 0.9);
+        await Work(big, "02_voll", () => On(big).Take(ContainerRules.GroundSlots).Sum(x => x.Count) < full, 0.15);
         await Work(small, "03_klein", () => On(small).Take(ContainerRules.GroundSlots).Sum(x => x.Count) < 5, 0.15);
         server.SetSatietyForTest("Probe", 300);
         await HandTo(s, 0, new ItemStack(ItemIds.Quark, 8));

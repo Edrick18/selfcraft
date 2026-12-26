@@ -44,7 +44,7 @@ public sealed record Recipe(int Id, ItemStack Output, ushort[] Inputs, ToolKind 
         int n = Inputs.Length + (Tool == ToolKind.None ? 0 : 1);
         if (Shape is null)
         {
-            if (Amounts is not null || Inputs.Any(i => Recipes.IsGroup(i) && i is not (Recipes.AnyLog or Recipes.AnyGear or Recipes.AnyPlanks or Recipes.AnyBoard or Recipes.AnyClay or Recipes.AnyNails) && !Ores.IsSharedChunk(i)))
+            if (Amounts is not null || Inputs.Any(i => Recipes.IsGroup(i) && i is not (Recipes.AnyLog or Recipes.AnyGear or Recipes.AnyPlanks or Recipes.AnyBoard or Recipes.AnyClay or Recipes.AnyNails or Recipes.AnyBerry) && !Ores.IsSharedChunk(i)))
                 throw new InvalidOperationException($"Rezept {Id}: Mengen und Erdsorten nur mit Form");
             return Enumerable.Range(0, n).ToArray();
         }
@@ -93,6 +93,7 @@ public static class Recipes
         .. ArmorRecipes(),
         .. ElectricItems.Recipes(), // Strom: Rezeptnummern 1200–1229
         .. GateItems.Recipes(), // Falltüren und Tore: Rezeptnummern 1230–1239
+        .. FenceItems.Recipes(), // Zäune und Zauntore: Rezeptnummern 3930–3999
         .. GlazingItems.Recipes(), // Glas und Gold: Rezeptnummern 1300–1339
         .. ChipsItems.Recipes(), // Chips und Sonne: Rezeptnummern 1340–1379
         .. ControlsItems.Recipes(), // Steuerungen: Rezeptnummern 1380–1419
@@ -130,6 +131,7 @@ public static class Recipes
         .. Boards.Recipes(), // Bretter und Handsägen: Rezeptnummern 3600–3651
         .. ReedBaskets.Recipes(), // Standkorb: 3652 und 3653
         .. StuffItems.Recipes(), // Stoffe aus der Natur: Rezeptnummern 3750–3799
+        .. SpawnItems.Recipes(), // Pilzzucht: Rezeptnummern 3900–3929
         .. Healing.Recipes(), // Heilmittel: Rezeptnummern 1100–1199 (Kräuter 1100–1119, Verbände 1120–1149, Tinkturen 1150–1169)
     ];
 
@@ -180,14 +182,16 @@ public static class Recipes
         foreach (var m in ArmorParts.Metals_)
         {
             ushort platelets = ArmorParts.Platelets(m);
-            Recipe Outer(ArmorForm form, (ushort Item, int Count) one, (ushort Item, int Count) two)
+            Recipe Outer(ArmorForm form, (ushort Item, int Count) one, (ushort Item, int Count) two, string? lay = null)
             {
                 ushort part = ArmorParts.Id(s.Spot, form, ArmorParts.StuffOf(m));
-                return Laid(900 + part - ItemIds.ArmorPart1, part, s.Tied, ('M', one.Item, one.Count), ('z', two.Item, two.Count));
+                return Laid(900 + part - ItemIds.ArmorPart1, part, lay ?? s.Tied, ('M', one.Item, one.Count), ('z', two.Item, two.Count));
             }
             // Schuppen: am Helm auf Leder genietet, sonst auf Leinen genäht
             yield return Outer(ArmorForm.Scale, s.Spot == ArmorSpot.Helm ? (ItemIds.Leather, 2) : (ItemIds.Linen, 1), (platelets, s.Scales / 2));
-            yield return Outer(ArmorForm.Lamellar, (ItemIds.Hide, s.Pelts), (platelets, s.Lamellae / 2)); // mit Riemen aus Rohhaut geschnürt
+            // mit Riemen aus Rohhaut geschnürt; die Plättchen des Brustpanzers brauchen vier Felder, in zweien wären es mehr als ein Stapel
+            string laced = s.Spot == ArmorSpot.Chest ? "z_z/zMz" : s.Tied;
+            yield return Outer(ArmorForm.Lamellar, (ItemIds.Hide, s.Pelts), (platelets, s.Lamellae / laced.Count(c => c == 'z')), laced);
             yield return Outer(ArmorForm.Brigandine, (Forging.Plate(m), s.Sheets), (ItemIds.Leather, s.Lining / 2)); // Bleche zwischen zwei Lagen Leder
         }
 
@@ -805,7 +809,7 @@ public static class Recipes
 
     /// <summary>Ohne Form zählt jeder Stamm als <see cref="AnyLog"/> (Erdsorten brauchen eine Form).</summary>
     private static ushort Canonical(ushort id) => Trees.IsLog(id) || LaidLogs.IsPeeled(id) ? AnyLog : Trees.IsPlanks(id) ? AnyPlanks : Boards.Is(id) ? AnyBoard : Nails.Is(id) ? AnyNails : id == ItemIds.CastIronGear ? AnyGear
-        : id == ItemIds.RedClayBall ? AnyClay : Ores.MainChunk(id);
+        : id == ItemIds.RedClayBall ? AnyClay : BerryItems.IsBerry(id) ? AnyBerry : Ores.MainChunk(id);
 
     /// <summary>Vintage-Treue 8, Teil 5: Platzhalter „Ton“, der blaue Tonklumpen steht auch für den roten.</summary>
     public const ushort AnyClay = ItemIds.ClayBall;
@@ -819,6 +823,9 @@ public static class Recipes
     /// <summary>Platzhalter „Nägel und Bänder“: der Satz aus Kupfer steht für jedes Metall (<see cref="Nails"/>).</summary>
     public const ushort AnyNails = ItemIds.Nails0;
 
+    /// <summary>Platzhalter „Beeren“: die Heidelbeere, die Nummer der alten Beere, steht für jede (<see cref="BerryItems"/>).</summary>
+    public const ushort AnyBerry = ItemIds.Berries;
+
     /// <summary>Hochofen-Weg B, Teil 3: Das hölzerne Zahnrad steht für jedes Zahnrad, auch das gegossene aus Gusseisen.</summary>
     public const ushort AnyGear = ItemIds.Gear;
 
@@ -826,7 +833,7 @@ public static class Recipes
     public static string CostOf(ushort output) => All_.First(r => r.Output.Id == output).InputText;
 
     /// <summary>Steht die Zutat für eine Auswahl?</summary>
-    public static bool IsGroup(ushort want) => want == AnySoil || want == PoorSoil || want == AnyLog || want == AnyGear || want == AnyPlanks || want == AnyBoard || want == AnyClay || want == AnyNails || Ores.IsSharedChunk(want) || Bowyer.IsGroup(want);
+    public static bool IsGroup(ushort want) => want == AnySoil || want == PoorSoil || want == AnyLog || want == AnyGear || want == AnyPlanks || want == AnyBoard || want == AnyClay || want == AnyNails || want == AnyBerry || Ores.IsSharedChunk(want) || Bowyer.IsGroup(want);
 
     /// <summary>Passt der Gegenstand zur Zutat?</summary>
     public static bool Accepts(ushort want, ushort have) =>
@@ -839,6 +846,7 @@ public static class Recipes
         || want == AnyBoard && Boards.Is(have)
         || want == AnyNails && Nails.Is(have)
         || want == AnyClay && have == ItemIds.RedClayBall
+        || want == AnyBerry && BerryItems.IsBerry(have)
         || Bowyer.Accepts(want, have)
         || Ores.IsSharedChunk(want) && Ores.MainChunk(want) == Ores.MainChunk(have); // jedes Erz desselben Metalls
 
@@ -851,12 +859,13 @@ public static class Recipes
         : want == AnyBoard ? Boards.All
         : want == AnyNails ? Nails.All
         : want == AnyClay ? [ItemIds.ClayBall, ItemIds.RedClayBall]
+        : want == AnyBerry ? BerryItems.Berries
         : Ores.IsSharedChunk(want) ? Ores.ChunksLike(want)
         : Bowyer.IsGroup(want) ? [want, Bowyer.Other(want)]
         : IsGroup(want) ? Enumerable.Range(0, Soil.Tiers).Select(Soil.Dirt).Where(d => Accepts(want, d)) : [want];
 
     public static string IngredientName(ushort want) =>
-        want == AnySoil ? "Erde (beliebig)" : want == PoorSoil ? "Erde (karg oder mittel)" : want == AnyLog ? "Stamm (beliebig)" : want == AnyGear ? "Zahnrad (Holz oder Gusseisen)" : want == AnyPlanks ? "Bretterblock (beliebig)" : want == AnyBoard ? "Brett (beliebig)" : want == AnyNails ? "Nägel und Bänder (beliebig)" : want == AnyClay ? "Ton (blau oder rot)" : Ores.IsSharedChunk(want) ? $"{Ores.ChunkWord(want)} (beliebig)" : Bowyer.IsGroup(want) ? Bowyer.GroupName(want) : ItemRegistry.Get(want).Name;
+        want == AnySoil ? "Erde (beliebig)" : want == PoorSoil ? "Erde (karg oder mittel)" : want == AnyLog ? "Stamm (beliebig)" : want == AnyGear ? "Zahnrad (Holz oder Gusseisen)" : want == AnyPlanks ? "Bretterblock (beliebig)" : want == AnyBoard ? "Brett (beliebig)" : want == AnyNails ? "Nägel und Bänder (beliebig)" : want == AnyClay ? "Ton (blau oder rot)" : want == AnyBerry ? "Beeren (beliebig)" : Ores.IsSharedChunk(want) ? $"{Ores.ChunkWord(want)} (beliebig)" : Bowyer.IsGroup(want) ? Bowyer.GroupName(want) : ItemRegistry.Get(want).Name;
 
     /// <summary>Wie viel von der Zutat im Inventar liegt (alle passenden Sorten).</summary>
     public static int CountFor(Inventory inv, ushort want, bool exact = false) => Variants(want, exact).Sum(inv.CountOf);
@@ -892,6 +901,7 @@ public static class Recipes
         ToolKind.Saw => "Säge",
         ToolKind.Shovel => "Schaufel",
         ToolKind.Chisel => "Meißel",
+        ToolKind.Needle => "Nähzeug",
         _ => k.ToString(),
     };
 

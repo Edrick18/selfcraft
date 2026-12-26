@@ -29,7 +29,7 @@ public static class VesselForms
 public static partial class TextureAtlas
 {
     /// <summary>Ob die Zelle (x, y) der 16er-Zeichnung der Gussform (<paramref name="shape"/>) Hohlraum ist: der Körper der Form (<c>Models.FormsVessel.cs</c>) schneidet ihn aus der Platte.</summary>
-    public static bool MoldCell(MoldShape shape, int x, int y) => MoldCavity(shape, x, y);
+    public static bool MoldCell(MoldShape shape, int x, int y) => Items.Workpieces.MoldCavity(shape, x, y);
 
     /// <summary>Bildpunkt (x, y) der Kachel; <c>null</c>, wenn die Kachel nicht in diesem Bereich liegt oder noch keiner sie malt.</summary>
     private static Texel? VesselFormTexel(int tile, int x, int y)

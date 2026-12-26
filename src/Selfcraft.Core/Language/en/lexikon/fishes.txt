@@ -1,0 +1,87 @@
+Fische
+	Fish
+In Seen, Flüssen und im Meer leben Fische, und sogar in den stillen Seen tief in den Höhlen. Jede Art hat ihr Gewässer, ihre Temperatur und ihre Stunde.
+	Fish live in lakes, rivers and the sea, and even in the still lakes deep inside caves. Every species has its own waters, its own temperature and its own time of day.
+Gewässer
+	Waters
+Temperatur
+	Temperature
+Lieblingsköder
+	Favorite bait
+Filets
+	Fillets
+Fische finden
+	Finding fish
+Fische leben in jeder Tiefe: Forelle, Hering und Makrele weiter oben, Karpfen weiter unten. Wels, Kabeljau, Aal und Flunder bleiben am Grund. Nachts stehen alle tiefer.
+	Fish live at every depth: trout, herring and mackerel higher up, carp lower down. Catfish, cod, eel and flounder stay on the bottom. At night they all stay deeper.
+Wer taucht, sieht am meisten. Vom Ufer, vom Steg und vom Boot aus erkennst du, was flach unter der Oberfläche schwimmt.
+	You see the most when you dive. From the shore, the jetty or a boat you can make out what swims just below the surface.
+Ringe auf dem Wasser und springende Fische verraten, wo welche stehen, am häufigsten in der Dämmerung.
+	Rings on the water and jumping fish give away where they are, most often at twilight.
+Barsche, Rotaugen, Elritzen, Heringe, Makrelen und Kabeljaue ziehen in Schwärmen. Hecht, Wels, Aal und Flunder sind allein unterwegs.
+	Perch, roach, minnows, herring, mackerel and cod travel in schools. Pike, catfish, eel and flounder are on their own.
+Raubfische jagen: Schießt ein Hecht oder ein Thunfisch los, stiebt der Schwarm auseinander und findet sich danach wieder.
+	Predatory fish hunt: when a pike or a tuna shoots forward, the school scatters and gathers again afterward.
+In Seen und im Meer ziehen außerdem große Schwärme winziger Fische. Sie blitzen in der Sonne und weichen dir aus; fangen kann man sie nicht.
+	Lakes and the sea also have large schools of tiny fish. They flash in the sun and dodge you. You cannot catch them.
+Wer ins Wasser springt, vertreibt sie. Tauchst du geduckt heran, lassen sie dich näher. Auch ein fahrendes Boot verscheucht sie, ein treibendes nicht.
+	Jumping into the water drives them away. If you sneak up on them while diving, they let you get closer. A moving boat scares them off too, a drifting one does not.
+Unter Eis leben sie weiter.
+	They live on under the ice.
+Mit Speer, Bogen und Messer
+	With spear, bow and knife
+Jede Waffe trifft Fische: Stich zu, wirf den Speer oder schieß. Ins Wasser hinein verliert ein Geschoss schnell an Schwung, geh also nah heran.
+	Any weapon can hit fish: stab, throw the spear or shoot. In water, a projectile quickly loses momentum, so get close.
+Kleine Fische sterben am ersten Treffer. Ein Hecht hält mehr aus, ein Wels oder Thunfisch am meisten.
+	Small fish die at the first hit. A pike can take more, a catfish or a tuna the most.
+Wer überlebt, flieht und nimmt den Schwarm mit.
+	A fish that survives flees and takes the school with it.
+Der erlegte Fisch treibt nach oben. In der Strömung schwimmt er davon, hol ihn also gleich. Mit der Harpune kommt er an der Leine zurück.
+	A killed fish floats to the surface. In a current it drifts away, so fetch it quickly. With the harpoon it comes back on the line.
+Wer wie lebt
+	How they live
+Die Flunder liegt flach auf dem Sand und hat seine Farbe. Such nach den Augen.
+	The flounder lies flat on the sand and has the same color. Look for its eyes.
+Der Aal ruht bei Tag am Grund und schlängelt sich nachts durch den See.
+	The eel rests on the bottom by day and winds its way through the lake at night.
+Makrelen und Thunfische stehen nie still. Der Thunfisch braucht tiefes Wasser und ist einer der stärksten Fische an der Angel.
+	Mackerel and tuna never stand still. The tuna needs deep water and is one of the strongest fish on the line.
+Am warmen Riff leben die bunten: Falterfische zu zweit, Doktorfische in Scharen, und der Papageifisch schabt mit dem Schnabel an den Korallen.
+	The colorful ones live on the warm reef: butterflyfish in pairs, surgeonfish in droves, and the parrotfish scrapes at the corals with its beak.
+Der Anemonenfisch bleibt bei seiner Seeanemone. Erschreckst du ihn, verschwindet er zwischen ihren Fangarmen.
+	The anemonefish stays with its sea anemone. If you startle it, it disappears among the tentacles.
+Ein eigener Teich
+	A pond of your own
+# {0} FishHabitat.SmallestArea
+Auch in einem selbst angelegten Teich leben Fische. Er braucht wenigstens {0} Wasserflächen, die zwei Blöcke tief sind. Karpfen, Hechte und Welse wollen mehr Platz, die langen Arten drei Blöcke Tiefe.
+	Fish also live in a pond you have dug yourself. It needs at least {0} blocks of water surface that are two blocks deep. Carp, pike and catfish want more room, the long species three blocks of depth.
+In flachen Bächen und Tümpeln stehen nur Elritzen. Sie beißen dort selten.
+	In shallow streams and pools there are only minnows. They rarely bite there.
+Je größer der Teich, desto mehr Fische. Sie kommen, wenn niemand hinsieht.
+	The larger the pond, the more fish. They come when nobody is looking.
+Zubereiten
+	Preparing fish
+Leg den Fisch mit Umschalt und Rechtsklick auf den Boden oder einen Tisch, nimm ein Messer und halte die rechte Maustaste. Auf dem Brotbrett geht es auch. Er gibt Filets und Gräten, sie liegen danach an seiner Stelle.
+	Put the fish on the ground or on a table with Shift and right-click, take a knife and hold the right mouse button. It also works on the breadboard. You get fillets and fish bones, which then lie in its place.
+Je größer der Fisch, desto mehr Filets. Ein kapitaler gibt fast doppelt so viele wie ein gewöhnlicher.
+	The larger the fish, the more fillets. A trophy fish gives almost twice as many as an ordinary one.
+# {0} Baking.FilletsPerSpot
+Filets braten an der Feuerstelle, auf dem Herd und im Lehmbackofen (bis zu {0} je Backplatz). Roh machen sie kaum satt.
+	You can fry fillets at the campfire, on the stove and in the clay oven (up to {0} per baking spot). Raw, they hardly fill you up.
+Im Kochtopf zählt Filet als Fleisch: Zwei davon ergeben einen Fischeintopf. Es passt auch in die Pastete, gebraten aufs Brot.
+	In the cooking pot, fillet counts as meat: two of them make a fish stew. It also goes into a pie or, once fried, on bread.
+# {0} Farming.ShelfLifeDays(ItemIds.RawFillet):0.#, {1} Farming.ShelfLifeDays(ItemIds.FriedFillet):0.#
+Roher Fisch hält nur {0} Tage, kürzer als Fleisch; gebraten {1}. Kühl gelagert bleibt er länger frisch.
+	Raw fish keeps for only {0} days, less than meat; fried fish keeps for {1}. Stored cool, it stays fresh longer.
+Gräten mahlt die Mühle zu Knochenmehl für den Acker.
+	The mill grinds fish bones into bone meal for the field.
+immer gleich
+	always the same
+Dämmerung
+	at twilight
+Wurm
+	Worm
+kleiner Fisch
+	Small fish
+blanker Haken
+	Bare hook

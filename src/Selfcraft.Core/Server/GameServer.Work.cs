@@ -166,23 +166,20 @@ public sealed partial class GameServer
             case WorkActionKind.Remove:
             case WorkActionKind.Add:
             {
-                bool add = m.Action == WorkActionKind.Add, clay = Workpieces.IsClay(w.Kind);
-                int brush = System.Math.Clamp(m.D, 1, Workpieces.MaxBrush);
-                if (add && clay && !TakeClayVoxels(s, w, brush * brush))
+                bool add = m.Action == WorkActionKind.Add;
+                if (!Workpieces.IsClay(w.Kind)) result = w.Apply(add, m.A, m.B, m.C, m.D);
+                else if (StrokeClay(s, w, new(add, m.A, m.B, m.C, m.D)) is { } stroke) result = stroke;
+                else
                 {
                     s.Conn.Send(WorkMsg(at, w));
                     return;
                 }
-                int before = w.FilledCount;
-                // Ton: nur bezahlte Würfel lassen sich setzen, reicht er nicht für den ganzen Pinsel, bleibt der Rest offen
-                result = w.Apply(add, m.A, m.B, m.C, brush, clay ? w.ClayVoxels : int.MaxValue);
-                if (clay) w.ClayVoxels -= w.FilledCount - before;
                 break;
             }
             case WorkActionKind.CopyLayer:
             {
-                int need = w.Template is null ? 0 : CountMissingFromBelow(w, m.C);
-                if (need > 0 && !TakeClayVoxels(s, w, need))
+                if (m.C == 0 && w.CurrentLayer() == 0 && Workpieces.IsClay(w.Kind) && w.Recipe >= 0) SmithHint(s, "Darunter liegt noch keine Schicht.");
+                if (w.CountToCopy(m.C) is > 0 and var need && !TakeClayVoxels(s, w, need))
                 {
                     s.Conn.Send(WorkMsg(at, w));
                     return;
@@ -194,8 +191,12 @@ public sealed partial class GameServer
             }
             case WorkActionKind.Auto:
             {
-                if (!Workpieces.IsKnapping(w.Kind) || w.Recipe < 0 || !AutoBeat(s, AutoWork.KnapSeconds)) return;
-                result = AutoWork.NextChip(w) is var (x, y) ? w.Apply(add: false, x, y, 0, 1) : WorkResult.Nothing;
+                bool clay = Workpieces.IsClay(w.Kind);
+                if (w.Recipe < 0 || !clay && !Workpieces.IsKnapping(w.Kind) || !AutoBeat(s, clay ? AutoWork.ClaySeconds : AutoWork.KnapSeconds)) return;
+                if (!clay) result = AutoWork.NextChip(w) is var (x, y) ? w.Apply(add: false, x, y, 0, 1) : WorkResult.Nothing;
+                else if (AutoWork.NextStroke(w) is not { } next) result = WorkResult.Nothing;
+                else if (StrokeClay(s, w, next) is { } stroke) result = stroke;
+                else return; // kein Ton mehr in der Hand
                 break;
             }
             default:
@@ -245,12 +246,24 @@ public sealed partial class GameServer
         return true;
     }
 
-    /// <summary>Klopfen und Schmieden von selbst: Ist der nächste Schlag dieses Spielers fällig? Zu frühe zählen nicht.</summary>
+    /// <summary>
+    /// Ein Pinselstrich am Ton. Er kostet nur, was er setzt: Reicht der Ton in der Hand nicht für alles, bleibt der Rest offen. Null, wenn gar keiner da ist.
+    /// </summary>
+    private WorkResult? StrokeClay(PlayerSession s, Workpiece w, ClayStroke stroke)
+    {
+        if (stroke.Add && w.CountToSet(stroke.X, stroke.Y, stroke.Layer, stroke.Brush) is > 0 and var need && !TakeClayVoxels(s, w, need)) return null;
+        int before = w.FilledCount;
+        var result = w.Apply(stroke.Add, stroke.X, stroke.Y, stroke.Layer, stroke.Brush, w.ClayVoxels);
+        w.ClayVoxels -= w.FilledCount - before;
+        return result;
+    }
+
+    /// <summary>Klopfen, Formen und Schmieden von selbst: Ist der nächste Schlag dieses Spielers fällig? Zu frühe zählen nicht.</summary>
     private bool AutoBeat(PlayerSession s, double seconds) => AutoWork.Beat(ref s.AutoWorkAt, (double)_tickCount / TicksPerSecond, seconds);
 
     /// <summary>
     /// Ton aus der Hand nehmen, bis mindestens <paramref name="need"/> Würfel bereitliegen (oder kein Ton mehr in der Hand ist).
-    /// Falsch, wenn gar kein Würfel mehr übrig ist.
+    /// Falsch, wenn gar kein Würfel mehr übrig ist; das sagt der Server einmal, solange die Taste gehalten bleibt.
     /// </summary>
     private bool TakeClayVoxels(PlayerSession s, Workpiece w, int need)
     {
@@ -264,20 +277,10 @@ public sealed partial class GameServer
         }
         if (took) SendInventory(s);
         if (w.ClayVoxels > 0) return true;
-        string name = ItemRegistry.Get(material).Name;
-        s.Conn.Send(new ChatMsg(ChatKind.Reply, $"Kein {name} mehr in der Hand."));
+        double now = (double)_tickCount / TicksPerSecond;
+        if (now - s.NoClayAt > 1) s.Conn.Send(new ChatMsg(ChatKind.Reply, $"Kein {ItemRegistry.Get(material).Name} mehr in der Hand."));
+        s.NoClayAt = now;
         return false;
-    }
-
-    /// <summary>Wie viele Würfel das Übertragen der Schicht darunter neu setzen würde.</summary>
-    private static int CountMissingFromBelow(Workpiece w, int layer)
-    {
-        if (layer <= 0 || layer >= w.Layers) return 0;
-        int n = 0;
-        for (int y = 0; y < Workpieces.Size; y++)
-        for (int x = 0; x < Workpieces.Size; x++)
-            if (w.At(x, y, layer - 1) && !w.At(x, y, layer)) n++;
-        return n;
     }
 
     /// <summary>Beim Beitreten: alle Werkstücke am Boden.</summary>
@@ -301,8 +304,14 @@ public sealed partial class GameServer
             // Vor Vintage-Treue 1 war der Ton beim Wählen schon bezahlt: der noch nicht gesetzte Teil liegt bereit. Solchen Ständen
             // fehlt das Feld ganz; eine gespeicherte 0 heißt, dass noch nichts bezahlt ist
             w.ClayVoxels = p.ClayVoxels ?? (Workpieces.Base(kind) == WorkKind.Clay && w.Template is { } r && w.FilledCount == 0 ? r.Cost * Workpieces.VoxelsPerClay : 0);
-            // Ist die Vorlage inzwischen niedriger, liegt der Ton der weggefallenen Schichten zum Setzen bereit
-            if (Workpieces.IsClay(kind) && w.Template is not null) w.ClayVoxels += p.Cells.Sum(b => BitOperations.PopCount(b)) - w.FilledCount;
+            // Hat die Vorlage inzwischen mehr oder weniger Schichten, passt das Angefangene nicht mehr zu ihr: Es beginnt leer, und der gesetzte Ton liegt
+            // zum Setzen bereit
+            if (Workpieces.IsClay(kind) && w.Template is { } now && p.Cells.Length != w.Pack().Length)
+            {
+                int paid = w.ClayVoxels + p.Cells.Sum(b => BitOperations.PopCount(b));
+                w.Begin(now);
+                w.ClayVoxels = paid;
+            }
             _workpieces[new BlockPos(p.X, p.Y, p.Z)] = w;
         }
     }

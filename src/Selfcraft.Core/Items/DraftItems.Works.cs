@@ -45,7 +45,7 @@ public static partial class DraftItems
         BlockIds.Flume => $"Führt Wasser vom Schöpfrad weiter, waagerecht und nach unten, auch in Rohre. Mit Wasser hält sie Äcker im Umkreis von {Draft.FlumeRadius} Blöcken "
                           + $"feucht; je Rinne versickern {Draft.FlumeUse:0.#} Liter je Minute",
         BlockIds.StampMill => "Zwei Blöcke hoch, die Welle läuft quer hindurch. Zerstößt Erzklumpen, Erzkristalle (ein Viertel mehr Brocken als mit dem Hammer), Knochen, Kalkstein, "
-                              + "gebrannten Feuerstein und Schlacke. Rechtsklick öffnet den Trog",
+                              + "gebrannten Feuerstein und Schlacke. Rechtsklick legt es in den Trog, die leere Hand nimmt es heraus",
         _ => null,
     };
 }

@@ -508,7 +508,7 @@ public static partial class Models
                 int per = Shelves.PerPlace(ContainerKind.Shelf, items[i].Id);
                 var body = GoodsBody(items[i], guns);
                 Pile(m, per > 1 ? Laid(body, GoodsBody(SizedLike(items[i].Id))) : body, System.Math.Clamp(items[i].Count, 1, per), per, i * 7 + items[i].Id, facing, at,
-                    shelf ? (GoodsWide, GoodsHigh, GoodsDeep) : (4, 4.9f, 6.4f), GoodsScale, sky, light, SizeOf(items[i].Id, per > 1));
+                    shelf ? (GoodsWide, GoodsHigh, GoodsDeep) : (4, 4.9f, 6.4f), GoodsScale, sky, light, SizeOf(items[i].Id, per > 1), stays: GrowBags.IsLive(items[i].Id));
             }
         }
     }
@@ -573,7 +573,12 @@ public static partial class Models
     {
         if (body.IsEmpty) return body;
         var (low, high) = BoundsOf(like ?? body);
-        if (high.Z - low.Z > 0.5f * MathF.Min(high.X - low.X, high.Y - low.Y)) return body;
+        return high.Z - low.Z > 0.5f * MathF.Min(high.X - low.X, high.Y - low.Y) ? body : OnItsBack(body);
+    }
+
+    /// <summary>Aufrecht Gebautes auf den Rücken gelegt: was vorn war, liegt oben, was oben war, hinten.</summary>
+    private static MeshData OnItsBack(MeshData body)
+    {
         var flat = new MeshData();
         for (int i = 0; i < body.VertexCount; i++)
             Vertex(flat, body.Positions[i * 3], body.Positions[i * 3 + 2], -body.Positions[i * 3 + 1], (body.Normals[i * 3], body.Normals[i * 3 + 2], -body.Normals[i * 3 + 1]),
@@ -585,10 +590,11 @@ public static partial class Models
     /// <summary>
     /// Ein Ding oder ein kleiner Stapel davon: <paramref name="count"/> von höchstens <paramref name="per"/> Stück. Die Größe gilt für den vollen
     /// Platz, sonst schrumpfte das erste Brot, wenn ein zweites dazukommt. Flaches liegt aufeinander, Hohes steht nebeneinander.
-    /// <paramref name="like"/> gibt Maßstab und Anordnung vor, wenn Verwandtes in einer Größe zueinander stehen soll.
+    /// <paramref name="like"/> gibt Maßstab und Anordnung vor, wenn Verwandtes in einer Größe zueinander stehen soll; mit <paramref name="stays"/> auch, wo der Fuß steht: Was daran wächst,
+    /// verschiebt es nicht.
     /// </summary>
     private static void Pile(MeshData m, MeshData body, int count, int per, int seed, int facing, (float X, float Y, float Z) at, (float X, float Y, float Z) room, float most, float sky, float light,
-        MeshData? like = null, bool lit = false)
+        MeshData? like = null, bool lit = false, bool stays = false)
     {
         if (body.IsEmpty) return;
         var (low, high) = BoundsOf(like ?? body);
@@ -601,7 +607,7 @@ public static partial class Models
             float worth = g.Y == 1 ? s * 1.3f : s; // lieber etwas kleiner nebeneinander als gestapelt: Eier und Beeren türmt niemand auf
             if (worth > best * 1.02f) (grid, scale, best) = (g, s, worth);
         }
-        if (like is not null)
+        if (like is not null && !stays)
         {
             (low, high) = BoundsOf(body);
             (w, h, d) = ((high.X - low.X) * 16, (high.Y - low.Y) * 16, (high.Z - low.Z) * 16);

@@ -1,5 +1,6 @@
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Help;
@@ -61,7 +62,13 @@ public static partial class Lexicon
                 if (Drinks.ByCup(d.Id) is not { NoNutrition: true }) Row("Nährstoffgruppe", ItemRegistry.FoodGroupNames[(int)food.Group]);
             }
         }
-        if (Cooking.Toadstools(new ItemStack(d.Id, 1)) > 0) Row("Gift", $"nimmt {StuffItems.AgaricHarm:0.#} Leben in {StuffItems.AgaricSeconds:0} s");
+        if (Mushrooms.Of(d.Id) is { } shroom)
+        {
+            var effect = ShroomLore.Here.Effect(shroom);
+            if (effect is null) Row("Wirkung", "unbekannt");
+            if (effect is { Toxic: true } toxic) Row("Gift", $"nimmt {toxic.Harm:0.#} Leben in {Mushrooms.EffectSeconds:0} s");
+            if (effect is { Heady: true } heady) Row("Rausch", $"{System.Math.Min(1, heady.High) * 100:0} %");
+        }
         if (Farming.ShelfLifeDays(d.Id) is var days and > 0 && !Wrapping.Is(d.Id)) Row("Hält sich", $"{days:0.#} Spieltage (kühl gelagert länger)");
         else if (d.Heal is not null) Row("Hält sich", "verdirbt nicht"); // Heilmittel, das sich hält: der Grund steht unter „Beschreibung“ (HealKeeps)
         if (d.Tool is { Kind: not (ToolKind.Mold or ToolKind.Pan) } tool)
@@ -72,9 +79,12 @@ public static partial class Lexicon
             if (tool.Damage > ItemRegistry.FistDamage) Row("Schaden", $"{tool.Damage:0.##}");
             if (tool.Damage > ItemRegistry.FistDamage && tool.Kind is not (ToolKind.Bow or ToolKind.Crossbow))
                 Row("Schadensart", DamageTypes.Name(DamageTypes.Of(tool)));
-            if (tool.Penetration > 0) Row("Durchdringung", $"{tool.Penetration * 100:0} %");
-            if (tool.ExtraReach > 0) Row("Reichweite", $"+{tool.ExtraReach:0.##} Blöcke");
-            if (ToolForms.AttackSeconds(tool) is var pause and > 0.4) Row("Zeit zwischen Schlägen", $"{pause:0.##} s");
+            if (tool.Damage > ItemRegistry.FistDamage && tool.Kind is not (ToolKind.Bow or ToolKind.Crossbow))
+            {
+                Row("Schadensstufe", $"{tool.Blow.Level}");
+                Row("Reichweite im Kampf", $"{tool.Blow.Reach:0.##} Blöcke");
+                Row("Ein Schwung", $"{tool.Blow.Seconds:0.##} s, trifft nach {tool.Blow.Hit:0.##} s");
+            }
             if (Shields.NeedsBothHands(d.Id)) Row("Hände", "braucht beide");
         }
         if (d.Heal is { } heal)
@@ -89,7 +99,17 @@ public static partial class Lexicon
             if (heal.Leftover != 0 && ItemRegistry.Exists(heal.Leftover)) Row("Bleibt übrig", ItemRegistry.Get(heal.Leftover).Name);
             Row("Epoche", RuinChests.EpochName(heal.Epoch));
         }
-        if (Hunting.ProjectileOf(d.Id) is { } shot && d.Tool is null) Row("Schadensart", DamageTypes.Name(DamageTypes.Of(shot.Kind)));
+        if (Hunting.LauncherOf(d.Id) is { Gun: null, Powered: false } bow)
+        {
+            Row("Schaden", $"{bow.Power:0.##}, dazu der Zuschlag des Geschosses");
+            Row("Beste Genauigkeit", $"{Aiming.Best(bow.Accuracy) * 100:0.#} %");
+        }
+        if (Hunting.ProjectileOf(d.Id) is { } shot && d.Tool is null)
+        {
+            Row("Schaden", Hunting.AddsToBow(shot.Kind) ? $"{Hunting.Signed(shot.Shot.Damage)} zum Bogen oder zur Armbrust" : $"{shot.Shot.Damage:0.##}");
+            Row("Schadensstufe", $"{shot.Shot.Level}");
+            Row("Schadensart", DamageTypes.Name(DamageTypes.Of(shot.Kind)));
+        }
         if (d.Armor is { } armor)
         {
             if (armor.Protection > 0) Row("Schutz", $"{armor.Protection * 100:0} %");
@@ -98,7 +118,7 @@ public static partial class Lexicon
         }
         if (d.Part is { } part)
         {
-            // Rüstungs-Baukasten: was dieses eine Teil am ganzen Körper ausmacht
+            // Rüstungs-Baukasten: was dieses eine Teil an seiner Stelle abhält und was es seinen Träger kostet
             ItemStack[] alone = [new(d.Id, 1)];
             var zone = ArmorParts.Zone(part.Spot);
             Row("Stelle", $"{ArmorParts.SpotName(part.Spot)} ({ArmorRules.SlotName((int)zone)})");
@@ -109,17 +129,24 @@ public static partial class Lexicon
             if (ArmorParts.OnHelm(part.Spot)) Row("Braucht darunter", "einen Helm");
             else if (ArmorParts.OverMail(part.Form, part.Spot)) Row("Braucht darunter", "Polster und Kette");
             else if (part.Form != ArmorForm.Padding) Row("Braucht darunter", "Polster");
-            if (ArmorParts.PieceProtection(alone, zone) is var guard and > 0) Row("Schutz am ganzen Körper", $"{guard * 100:0.#} %");
-            if (part.Form != ArmorForm.Crest) // dasselbe nach Schadensart: jede Bauart hält die drei verschieden aus
-                foreach (var type in DamageTypes.All)
-                    Row($"Schutz gegen {DamageTypes.Name(type)}", $"{ArmorParts.PieceProtection(alone, zone, type) * 100:0.#} %");
+            if (part.Form == ArmorForm.Visor) Row("Schutz", ArmorText.VisorText);
+            else if (part.Form != ArmorForm.Crest)
+            {
+                var guard = ArmorParts.GuardOf(part.Form, part.Stuff);
+                Row("Schutz an dieser Stelle", $"{guard.Share * 100:0.#} %");
+                foreach (var type in DamageTypes.All) // jede Bauart hält die drei Arten verschieden aus
+                    Row($"Schutz gegen {DamageTypes.Name(type)}", $"{ArmorText.OfPart(part)[type] * 100:0.#} %");
+                Row("Abzug", $"{guard.Flat:0.##} Schaden je Treffer");
+                Row("Schutzstufe", $"{guard.Level}");
+            }
             if (ArmorParts.PieceWarmth(alone, zone) is var warm and > 0) Row("Wärme", $"+{warm:0.#} °C");
             if (ArmorParts.PieceLoad(alone, zone) is var load and > 0) Row("Bremst um", $"{load * 100:0.#} %");
             if (ArmorParts.RepairItem(part) is var mend and > 0) Row("Flicken mit", ItemRegistry.Get(mend).Name);
         }
         if (d.Shield is { } shield)
         {
-            Row("Blockt", $"{shield.Block * 100:0} %");
+            Row("Fängt ab", $"{shield.Flat:0.#} Schaden je Schlag");
+            Row("Fängt vom Geschoss ab", $"{shield.FlatShot:0.#} Schaden");
             if (shield.Walk < 1) Row("Tempo beim Blocken", $"{shield.Walk * 100:0} %");
         }
         if (ElectricItems.IsPowered(d.Id)) // zerbricht nicht, wird leer
@@ -166,7 +193,7 @@ public static partial class Lexicon
         if (!ItemRegistry.Exists(block)) return 0;
         if (Listed.Contains(block)) return block;
         ushort known = Canonical(block);
-        if (Listed.Contains(known) || known is BlockIds.Campfire or BlockIds.PitKiln or BlockIds.FirewoodPile) return known;
+        if (Listed.Contains(known) || known is BlockIds.Campfire or BlockIds.PitKiln or BlockIds.FirewoodPile || Wrecks.Is(known)) return known;
         ushort drop = ItemRegistry.IsBlockId(block) ? BlockRegistry.Get(block).Drop : (ushort)0; // sonst: was er beim Abbauen gibt
         return Listed.Contains(drop) ? drop : (ushort)0;
     }
@@ -181,6 +208,7 @@ public static partial class Lexicon
         }
         id = StorageParts.Base(id);
         if (RuinChests.Is(id)) return RuinChests.PageItem; // alle zwölf alten Truhen: eine Seite
+        if (Wrecks.Is(id)) return Wrecks.First(id); // Trümmer: je Art ein Stück, sie stehen alle auf einer Seite (Guides.Wrecks.cs)
         if (Chiseled.Is(id)) id = Chiseled.MaterialOf(id);
 
         // Baustellen und Zustände der Feuer am Boden
@@ -193,6 +221,7 @@ public static partial class Lexicon
         if (Soil.IsGrass(id) || Soil.IsFarmland(id)) return Soil.Dirt(Soil.Tier(id));
         if (Anvils.Is(id)) return Anvils.Base(id);
         if (Doors.IsDoor(id)) return Doors.Base(id);
+        if (Fences.IsPart(id)) return ItemCatalog.EntryOf(id);
         if (Gates.Is(id)) return Gates.ItemOf(id);
         if (Minerals.VariantOf(id) is not OreVariant.Common and var variant) return Minerals.Block(variant, OreGrade.Medium); // Malachit, Limonit, Magnetit: eine Seite je Gestalt
         if (Rocks.IsWorldOnly(id)) return BlockRegistry.Get(id).Drop; // Findling: sein Gestein; Geröll und lose Steine: Steinbrocken
@@ -214,6 +243,7 @@ public static partial class Lexicon
 
         // Pflanzen, Loses, Bäume, Erze
         if (id is BlockIds.BerryBush or BlockIds.BerryBushRipe) return ItemIds.Berries;
+        if (BerryBushes.KindOf(id) is { } bush) return BerryItems.BerryOf(bush);
         if (Pumpkins.IsVine(id) || Pumpkins.IsFruit(id)) return ItemIds.Pumpkin;
         if (Farming.CropOf(id) is { } crop)
             return crop == Farming.Wheat ? ItemIds.Wheat : crop == Farming.Flax ? ItemIds.FlaxFibers
@@ -295,13 +325,15 @@ public static partial class Lexicon
         var words = Fold(query, "ae", "oe", "ue").Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (words.Length == 0) return [];
         string whole = string.Join(' ', words);
-        var book = _book;
-        var index = book.Written(ref book.Index, () => [.. Pages.Select(p => new SearchEntry(p, Forms(p.Title), Forms(p.Title + " " + SearchText(p))))]);
+        var book = Open();
+        var index = Lang.Current == GameLanguage.English ? book.Written(ref book.EnglishIndex, Listed) : book.Written(ref book.Index, Listed);
         return index.Select(e => (e.Page, Rank: e.Title.Contains(whole) ? 0
                 : e.Title.Any(t => t.StartsWith(whole, StringComparison.Ordinal)) ? 1
                 : words.All(w => e.Title.Any(t => t.Contains(w, StringComparison.Ordinal))) ? 2
                 : words.All(w => e.Text.Any(t => t.Contains(w, StringComparison.Ordinal))) ? 3 : 4))
             .Where(x => x.Rank < 4).OrderBy(x => x.Rank).Select(x => x.Page).ToList();
+
+        static SearchEntry[] Listed() => [.. Pages.Select(p => new SearchEntry(p, Forms(Say(p, p.Title)), Forms(Say(p, p.Title) + " " + SearchText(p))))];
     }
 
     private static string[] Forms(string text) => [Fold(text, "ae", "oe", "ue"), Fold(text, "a", "o", "u")];
@@ -311,7 +343,7 @@ public static partial class Lexicon
 
     /// <summary>Was auf der Seite zu lesen ist: die Zeilen und die Namen der gezeigten Gegenstände, ohne die Verweise; dazu alle, für die eine Gegenstandsseite steht.</summary>
     private static string SearchText(LexiconPage page) => string.Join(' ', page.Parts.Where(x => x.Kind != PartKind.See)
-        .SelectMany(x => x.Lines.Concat(Names(x.Ids))).Concat(page.Category == Things ? Names(page.About) : []));
+        .SelectMany(x => x.Lines.Concat(Names(x.Ids))).Concat(page.Category == Things ? Names(page.About) : []).Select(t => Say(page, t)));
 
     private static IEnumerable<string> Names(IEnumerable<ushort> ids) => ids.Where(ItemRegistry.Exists).Select(id => ItemRegistry.Get(id).Name);
 }

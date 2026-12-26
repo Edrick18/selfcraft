@@ -109,13 +109,14 @@ public static class MarkRules
         if (Pumpkins.IsFruit(id) || Pumpkins.IsVine(id)) return Look(Farming.Pumpkin.Name, MarkIcon.Field);
         if (Soil.IsFarmland(id)) return Look("Acker", MarkIcon.Field);
         if (id is BlockIds.BerryBush or BlockIds.BerryBushRipe) return Own(BlockIds.BerryBush, MarkIcon.Berry);
+        if (BerryBushes.KindOf(id) is { } bush) return new MarkLook(bush.Bush, MarkIcon.Berry, Colors.First(c => c.Name == bush.Mark).Rgb); // so heißt und leuchtet er wie seine Beeren
         if (id is BlockIds.GrapeVine or BlockIds.GrapeVineRipe) return Own(BlockIds.GrapeVine, MarkIcon.Berry, "Violett");
         if (id == BlockIds.PricklyPear) return Own(id, MarkIcon.Berry, "Orange"); // seine Früchte sind das Obst der Wüste
         if (Facings.Base(id) is BlockIds.WildHive) return Own(BlockIds.WildHive, MarkIcon.Hive);
         if (Bees.IsSkep(id)) return Own(BlockIds.Skep, MarkIcon.Hive, "Orange");
         if (Hives.Is(id) || AutoHives.Is(id)) return Own(Modern.ItemOf(id), MarkIcon.Hive, "Orange");
         if (id == BlockIds.BeeSwarm) return Own(id, MarkIcon.Hive);
-        if (BlockIds.IsMushroom(id)) return Own(id, MarkIcon.Mushroom, id == BlockIds.Mushroom0 ? "Braun" : "Rot"); // Rot warnt: Fliegenpilz
+        if (Mushrooms.Of(id) is { } shroom) return Own(shroom.Id, MarkIcon.Mushroom, ShroomLore.Here.Effect(shroom) is { } e && (e.Toxic || e.Heady) ? "Rot" : "Braun"); // Rot warnt vor dem, was man als giftig oder berauschend kennt
         if (id == BlockIds.GlowShroom) return Own(id, MarkIcon.Mushroom, "Türkis");
         if (FlowerColor(id) is { } color) return Own(id == BlockIds.WaterLilyBloom ? BlockIds.WaterLily : id, MarkIcon.Flower, color);
         if (WildStuffs.IsCutCattail(id)) id = BlockIds.Cattail;
@@ -161,6 +162,15 @@ public static class MarkRules
         if (!Creatures.IsCreature(kind) || Creatures.TryGet(kind) is not { } def) return null;
         return Look(def.Name, def.Category == CreatureCategory.Passive ? MarkIcon.Animal : MarkIcon.Danger);
     }
+
+    private static readonly Lazy<HashSet<string>> Given = new(() =>
+    [
+        DeathName, HomeName, CaveName, .. BlockRegistry.All.Where(b => b is not null).Select(b => OfBlock(b.Id)?.Name).OfType<string>(),
+        .. Enum.GetValues<EntityKind>().SelectMany(k => Enumerable.Range(0, k == EntityKind.Boat ? Boats.All.Length : 1).Select(i => OfEntity(k, (ushort)i)?.Name)).OfType<string>(),
+    ]);
+
+    /// <summary>Vergibt das Spiel diesen Namen selbst („Hier gestorben“, „Kupferkies“, „Marker 7“)?</summary>
+    public static bool IsGiven(string name) => Given.Value.Contains(name) || name.StartsWith(PlainName + " ", StringComparison.Ordinal) && int.TryParse(name.AsSpan(PlainName.Length + 1), out _);
 
     /// <summary>„Marker 7“: eins mehr als die höchste Nummer, die es unter <paramref name="marks"/> schon gibt.</summary>
     public static MarkLook Plain(IEnumerable<MapMark> marks)

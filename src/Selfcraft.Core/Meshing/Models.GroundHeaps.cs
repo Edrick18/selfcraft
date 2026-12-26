@@ -6,7 +6,7 @@ namespace Selfcraft.Core.Meshing;
 
 /// <summary>
 /// Die Haufen am Boden (<see cref="GroundHeaps"/>): Barren, Bretter und Stangen kreuzweise geschichtet, Leder und Bleche gestapelt, Brocken
-/// geschüttet, Mehl und Körner als Kegel. Ein Haufen aus 64 Stück hätte Tausende Flächen; was im Inneren liegt und niemand sieht, fällt darum weg
+/// geschüttet, Erz und Pulver lose verstreut. Ein Haufen aus 64 Stück hätte Tausende Flächen; was im Inneren liegt und niemand sieht, fällt darum weg
 /// (<see cref="Heap.Finish"/>), und jeder Haufen wird nur einmal gebaut (<see cref="HeapMesh"/>).
 /// </summary>
 public static partial class Models
@@ -26,24 +26,26 @@ public static partial class Models
     }
 
     /// <summary>Einen Haufen neu bauen, ohne den Speicher. Mit <paramref name="from"/> nur die Stücke ab diesem (geschüttet und gestapelt, für die Arbeit am obersten).</summary>
-    public static MeshData BuildHeap(ushort item, int count, int from = 0)
+    /// <param name="kind">Die Art, wenn es nicht die ist, die zu dieser Menge gehört.</param>
+    public static MeshData BuildHeap(ushort item, int count, int from = 0, PileKind? kind = null)
     {
-        if (GroundPiles.HeapOf(item) is not { } kind) return new MeshData();
-        count = System.Math.Clamp(count, 1, kind.Size);
+        kind ??= GroundHeaps.Of(item, count);
+        if (kind is null) return new MeshData();
+        count = System.Math.Clamp(count, 1, kind.Size); // ein alter, größerer Haufen sieht voll aus
+        from = System.Math.Min(from, count - 1);
         var heap = new Heap();
         switch (kind.Shape)
         {
-            case PileShape.Bars: Crossed(heap, item, count, kind.Size, 2, 4); break;
-            case PileShape.Tiles: Crossed(heap, item, count, kind.Size, 2, 4, turned: false); break;
-            case PileShape.Poles: Crossed(heap, item, count, kind.Size, 1, 8); break;
-            case PileShape.Pipes: Crossed(heap, item, count, kind.Size, 1, 4); break;
+            case PileShape.Bars: Crossed(heap, item, count, kind, 2, 4); break;
+            case PileShape.Bricks: Crossed(heap, item, count, kind, 2, 3); break;
+            case PileShape.Tiles: Crossed(heap, item, count, kind, 2, 4, turned: false); break;
+            case PileShape.Poles or PileShape.Pipes: Crossed(heap, item, count, kind, 1, kind.Row); break;
             case PileShape.Boards: BoardHeap(heap, item, count, kind.Size); break;
-            case PileShape.Sheets: SheetHeap(heap, item, count, kind.Size, from); break;
-            case PileShape.Coils: CoilHeap(heap, item, count, kind.Size); break;
-            case PileShape.Coals: Poured(heap, item, count, 4, 8.4f, 5.5f, from); break;
-            case PileShape.Lumps: Poured(heap, item, count, 8, 6.6f, 5, from); break;
-            case PileShape.Trinkets: Strewn(heap, item, count, kind.Size); break;
-            case PileShape.Grit: Cone(heap, GritTile(item), count, kind.Size); break;
+            case PileShape.Sheets: SheetHeap(heap, item, count, kind, from); break;
+            case PileShape.Coils: CoilHeap(heap, item, count, kind); break;
+            case PileShape.Coals: Poured(heap, item, count * 2, 4, 8.4f, 5.5f, from * 2, kind.Tall * 4f / kind.Size); break; // zwei Brocken je Stück
+            case PileShape.Lumps: Poured(heap, item, count, 8, 6.6f, 5, from, kind.Tall * 16f / kind.Size); break;
+            case PileShape.Loose: Strewn(heap, item, count, from); break;
         }
         return heap.Finish();
     }
@@ -57,6 +59,7 @@ public static partial class Models
         if (id == ItemIds.ReedStalk) return Boxes(ReedPiece(MainTile(id)));
         if (GroundPiles.IsStave(id)) return Straight(Boxes(StavePiece(MainTile(id))));
         if (id is ItemIds.PlantFiber or ItemIds.FlaxFibers) return Boxes([.. ReedPiece(MainTile(id)), new(-0.9f, 0, -0.95f, 0.9f, 1.8f, 0.9f, BlockRegistry.TileToolCord)]); // Büschel, mit Zwirn umwickelt
+        if (ArmorParts.IsChainRings(id)) return Boxes(RingPiece(MainTile(id)));
         if (id == ItemIds.SteelTube) return Boxes(PipePiece(Rolling.Tile(Rolling.TileTube), Rolling.Tile(Rolling.TileBore), flanged: false));
         if (id == ItemIds.CastIronPipe) return Boxes(PipePiece(MfTile(MaterialFormParts.CastIron), Rolling.Tile(Rolling.TileBore), flanged: true));
         if (id is ItemIds.ClayBall or ItemIds.RedClayBall or ItemIds.FireClay) return Boxes(BallPiece(MainTile(id)));
@@ -67,9 +70,8 @@ public static partial class Models
         }
         var shape = GroundPiles.HeapOf(id)?.Shape ?? PileShape.None;
         var body = GoodsBody(id);
-        if (shape is PileShape.Poles or PileShape.Pipes) body = Straight(body);
-        if (shape == PileShape.Trinkets) body = Straight(body);
-        return Laid(Coarse(body, shape switch { PileShape.Bars or PileShape.Poles => 3, PileShape.Tiles => 4, PileShape.Sheets => 6, PileShape.Coils => 9, _ => 5 }));
+        if (shape is PileShape.Poles or PileShape.Pipes || id is ItemIds.RawRoofTile or ItemIds.RoofTile or ItemIds.Feather) body = Straight(body);
+        return Laid(Coarse(body, shape switch { PileShape.Bars or PileShape.Bricks or PileShape.Poles => 3, PileShape.Tiles => 4, PileShape.Sheets => 6, PileShape.Coils or PileShape.Loose => 9, _ => 5 }));
     });
 
     /// <summary>Nur die größten Quader eines Körpers: In einem Haufen aus 64 Stück sieht man die kleinen Kanten nicht, sie kosten aber jedes Mal Flächen.</summary>
@@ -144,13 +146,6 @@ public static partial class Models
         return area.Count == 0 ? ItemRegistry.Get(item).Tile : area.MaxBy(a => a.Value).Key;
     }
 
-    /// <summary>Woraus ein Kegel ist: Mehl aus dem Sack, sonst die Kachel, aus der auch das Häufchen in der Hand besteht.</summary>
-    private static int GritTile(ushort item) => item switch
-    {
-        ItemIds.Flour => BlockRegistry.TileQuernFlour,
-        _ => MainTile(item),
-    };
-
     // ---------------- Stücke, die gestapelt anders aussehen als in der Hand ----------------
 
     /// <summary>Stehend gebaut, damit die Rinde der Länge nach läuft; <see cref="Straight"/> legt ihn hin.</summary>
@@ -206,6 +201,13 @@ public static partial class Models
         return l;
     }
 
+    /// <summary>Ein Bund Kettenringe im Haufen, zusammengefallen: zwei Ringe, die ineinander hängen.</summary>
+    private static List<ModelBox> RingPiece(int tile) =>
+    [
+        new(-2.7f, 0, -1.6f, 1.1f, 0.7f, -0.8f, tile), new(-2.7f, 0, 0.8f, 1.1f, 0.7f, 1.6f, tile), new(-2.7f, 0.05f, -0.8f, -1.9f, 0.65f, 0.8f, tile), new(0.3f, 0.05f, -0.8f, 1.1f, 0.65f, 0.8f, tile),
+        new(-0.7f, 0.6f, -0.45f, 2.7f, 1.3f, 0.45f, tile),
+    ];
+
     private static List<ModelBox> BallPiece(int tile) =>
     [
         new(-3, 0.8f, -2, 3, 4.6f, 2, tile),
@@ -223,14 +225,17 @@ public static partial class Models
     // ---------------- Anordnungen ----------------
 
     /// <summary><paramref name="ends"/> Stücke hintereinander, <paramref name="rows"/> nebeneinander, die nächste Lage quer darüber.</summary>
-    private static void Crossed(Heap heap, ushort item, int count, int size, int ends, int rows, bool turned = true)
+    private static void Crossed(Heap heap, ushort item, int count, PileKind kind, int ends, int rows, bool turned = true)
     {
         var body = HeapBody(item);
         if (body.IsEmpty) return;
         var (low, high) = BoundsOf(body);
-        int per = ends * rows, layers = size / per;
-        float tall = 16f / layers, along = 16f / ends, wide = 16f / rows;
-        float sx = (along - 0.35f) / ((high.X - low.X) * 16), sz = (wide - 0.15f) / ((high.Z - low.Z) * 16), sy = tall / ((high.Y - low.Y) * 16);
+        int per = ends * rows, layers = (kind.Size / kind.Each + per - 1) / per;
+        count = (count + kind.Each - 1) / kind.Each;
+        float tall = kind.Tall * 2f / layers, along = 16f / ends, wide = 16f / rows;
+        var (length, width, thick) = TrueBar(item) ?? (along - 0.35f, wide - 0.15f, tall);
+        if (count > 1 || kind.Shape != PileShape.Bricks) thick = tall; // ein Ziegel allein ist so flach, wie er geformt wurde; im Haufen füllen 24 den Block
+        float sx = length / ((high.X - low.X) * 16), sz = width / ((high.Z - low.Z) * 16), sy = thick / ((high.Y - low.Y) * 16);
         for (int n = 0; n < count; n++)
         {
             int layer = n / per, row = n % per / ends, end = n % ends;
@@ -238,6 +243,19 @@ public static partial class Models
             heap.Add(body, (sx, sy, sz), Off(1) * (ends == 1 ? 1.2f : 2.4f), turned ? layer % 2 : 0, ((end + 0.5f) * along + Off(2) * 0.3f, layer * tall, (row + 0.5f) * wide), ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2));
         }
         heap.Core(turned ? 1.6f : 2.2f, (count / per - (turned ? 0.4f : 1.7f)) * tall, MainTile(item));
+    }
+
+    /// <summary>Länge, Breite und Höhe eines Barrens oder Ziegels, wie er vom Amboss oder vom Tonformen kommt; null, wenn er so groß ist, wie sein Platz im Haufen.</summary>
+    private static (float Length, float Width, float Height)? TrueBar(ushort item)
+    {
+        if (GroundPiles.HeapOf(item) is not { Shape: PileShape.Bars or PileShape.Bricks or PileShape.Tiles } || item == ItemIds.PeatPiece) return null;
+        ushort raw = item switch { ItemIds.Brick => ItemIds.RawBrick, ItemIds.FireBrick => ItemIds.RawFireBrick, ItemIds.RoofTile => ItemIds.RawRoofTile, _ => item };
+        if (Workpieces.Making(raw).FirstOrDefault() is { } shaped)
+        {
+            var (wide, deep, high, _) = Workpieces.Single(shaped);
+            return (System.Math.Max(wide, deep), System.Math.Min(wide, deep), high);
+        }
+        return item is ItemIds.WoodShingle or ItemIds.SlatePlate ? null : (Forging.IngotX1 - Forging.IngotX0 + 1, Forging.IngotY1 - Forging.IngotY0 + 1, Forging.IngotHeight);
     }
 
     /// <summary>Vier Bretter je Lage, jedes mit einem anderen Stück der Maserung und eine Spur vor oder zurück.</summary>
@@ -258,19 +276,20 @@ public static partial class Models
     }
 
     /// <summary>Flaches übereinander, jedes ein wenig verdreht; Leder und Tuch als Lappen mit unregelmäßigem Rand.</summary>
-    private static void SheetHeap(Heap heap, ushort item, int count, int size, int from)
+    private static void SheetHeap(Heap heap, ushort item, int count, PileKind kind, int from)
     {
-        float tall = 16f / size;
-        bool cloth = item is ItemIds.Leather or ItemIds.Hide or ItemIds.Linen or ItemIds.Sailcloth || DyeItems.KindOf(item) == DyeItemKind.Linen;
+        float tall = kind.Tall * 2f / kind.Size, wideX = 7.3f, wideZ = 6.9f;
+        if (StruckPiece(item) is { } plate) wideX = wideZ = plate.Longest / 2f; // so groß wie auf dem Amboss; gewalzte Bleche sind größer
+        bool cloth = item is ItemIds.Leather or ItemIds.Linen or ItemIds.MordantLinen or ItemIds.Sailcloth || DyeItems.KindOf(item) == DyeItemKind.Linen;
         var body = item is ItemIds.Glass or ItemIds.Sail or ItemIds.LargeSail ? HeapBody(item) : null; // Bleche und Tücher sind einfache Platten
-        int tile = item == ItemIds.Hide ? MfTile(MaterialFormParts.HideFur) : MainTile(item), under = item == ItemIds.Hide ? MfTile(MaterialFormParts.HideFlesh) : -1;
+        int tile = MainTile(item);
         var (low, high) = body is null ? default : BoundsOf(body);
         for (int n = from; n < count; n++)
         {
             float Off(int salt) => (float)Gen.Hashing.Unit(5119, item, n, salt) - 0.5f;
             var at = (8 + Off(1) * 0.7f, n * tall, 8 + Off(2) * 0.7f);
             if (body is null)
-                heap.Add(Boxes(cloth ? Lappet(tile, under, tall, n) : [new(-7.3f, 0, -6.9f, 7.3f, tall - 0.04f, 6.9f, tile, Du: Off(4) * 0.4f, Dv: Off(5) * 0.4f)]), (1, 1, 1), Off(3) * 5, cloth ? n % 4 : 0, at, (0, 0, 0));
+                heap.Add(Boxes(cloth ? Lappet(tile, tall, n) : [new(-wideX, 0, -wideZ, wideX, tall - 0.04f, wideZ, tile, Du: Off(4) * 0.4f, Dv: Off(5) * 0.4f)]), (1, 1, 1), Off(3) * 5, cloth ? n % 4 : 0, at, (0, 0, 0));
             else
             {
                 float wide = (high.X - low.X) * 16, deep = (high.Z - low.Z) * 16, scale = MathF.Min(14.6f / wide, 14.6f / deep);
@@ -282,7 +301,7 @@ public static partial class Models
         if (from > 0) return;
         if (item != ItemIds.Glass)
         {
-            heap.Core(cloth ? 3 : 2, (count - 1) * tall, tile);
+            heap.Core(cloth ? 3 : 9.1f - wideZ, (count - 1) * tall, tile);
             return;
         }
         // Glas auf Glas ist trüb und grün, erst die oberste Scheibe ist durchsichtig
@@ -290,38 +309,42 @@ public static partial class Models
         heap.Add(Boxes([new(-6.4f, 0, -6.4f, 6.4f, tall * 0.4f, 6.4f, GT(Glazing.TileGlass))]), (1, 1, 1), 0, 0, (8, (count - 0.7f) * tall, 8), (0, 0, 0), -1);
     }
 
-    /// <summary>Ein zusammengelegtes Stück Tuch oder Leder: die Mitte und Ränder, die verschieden weit reichen; Felle haben unten die Haut.</summary>
-    private static List<ModelBox> Lappet(int tile, int under, float tall, int n)
+    /// <summary>Ein zusammengelegtes Stück Tuch oder Leder: die Mitte und Ränder, die verschieden weit reichen.</summary>
+    private static List<ModelBox> Lappet(int tile, float tall, int n)
     {
         float R(int salt) => (float)Gen.Hashing.Unit(5121, n, salt, 3);
-        float skin = under < 0 ? 0 : tall * 0.35f, t = tall - 0.03f, a = 5.6f + R(1) * 0.5f, b = 5.5f + R(2) * 0.5f;
-        var l = new List<ModelBox>
-        {
-            new(-a, skin, -b, a, t, b, tile, Du: R(3), Dv: R(4)),
-            new(-a + 0.6f, skin, -b - 0.8f - R(5), a - 1.2f, t, -b, tile, Du: R(6)),
-            new(-a + 1.4f, skin, b, a - 0.5f, t, b + 0.7f + R(7), tile, Du: R(8)),
-            new(-a - 0.8f - R(9), skin, -b + 0.8f, -a, t, b - 1.1f, tile, Dv: R(10)),
-            new(a, skin, -b + 1.3f, a + 0.7f + R(11), t, b - 0.4f, tile, Dv: R(12)),
-        };
-        if (skin > 0) l.Add(new(-a - 0.5f, 0, -b - 0.5f, a + 0.5f, skin, b + 0.5f, under, Du: R(13)));
-        return l;
+        float t = tall - 0.03f, a = 5.6f + R(1) * 0.5f, b = 5.5f + R(2) * 0.5f;
+        return
+        [
+            new(-a, 0, -b, a, t, b, tile, Du: R(3), Dv: R(4)),
+            new(-a + 0.6f, 0, -b - 0.8f - R(5), a - 1.2f, t, -b, tile, Du: R(6)),
+            new(-a + 1.4f, 0, b, a - 0.5f, t, b + 0.7f + R(7), tile, Du: R(8)),
+            new(-a - 0.8f - R(9), 0, -b + 0.8f, -a, t, b - 1.1f, tile, Dv: R(10)),
+            new(a, 0, -b + 1.3f, a + 0.7f + R(11), t, b - 0.4f, tile, Dv: R(12)),
+        ];
     }
 
-    /// <summary>Vier Rollen, Stränge oder Klumpen je Lage.</summary>
-    private static void CoilHeap(Heap heap, ushort item, int count, int size)
+    /// <summary>Vier oder sechs Rollen, Stränge oder Klumpen je Lage, bei sechs drei nebeneinander und die nächste Lage quer.</summary>
+    private static void CoilHeap(Heap heap, ushort item, int count, PileKind kind)
     {
         var body = HeapBody(item);
         if (body.IsEmpty) return;
         var (low, high) = BoundsOf(body);
-        float tall = 16f / (size / 4), w = (high.X - low.X) * 16, d = (high.Z - low.Z) * 16, scale = MathF.Min(8.4f / w, 8.4f / d);
+        int row = kind.Row, layers = (kind.Size + row - 1) / row;
+        float tall = kind.Tall * 2f / layers, w = (high.X - low.X) * 16, d = (high.Z - low.Z) * 16, scale = (row == 4 ? 7.7f : 5.4f) / MathF.Max(w, d);
         for (int n = 0; n < count; n++)
         {
-            int layer = n / 4, k = (n + layer) % 4;
+            int layer = n / row, k = (n + layer) % row;
             float Off(int salt) => (float)Gen.Hashing.Unit(5123, layer, k, salt) - 0.5f;
-            heap.Add(body, (scale, MathF.Min(scale * 1.2f, tall * 1.2f / ((high.Y - low.Y) * 16)), scale), Off(1) * 40, (int)(Gen.Hashing.Unit(5123, layer, k, 9) * 4),
-                ((k % 2 == 0 ? 4.3f : 11.7f) + Off(2) * 0.5f, layer * tall, (k < 2 ? 4.3f : 11.7f) + Off(3) * 0.5f), ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2));
+            int turns = (int)(Gen.Hashing.Unit(5123, layer, k, 9) * 4);
+            var (x, z) = row == 4 ? (k % 2 == 0 ? 4.2f : 11.8f, k < 2 ? 4.2f : 11.8f) : (3 + k % 3 * 5, k < 3 ? 4.6f : 11.4f);
+            (x, z) = (x + Off(2) * 0.4f, z + Off(3) * 0.4f);
+            if (row != 4 && layer % 2 == 1) (x, z) = (z, x);
+            for (int t = 0; t < turns; t++) (x, z) = (z, 16 - x); // die Vierteldrehung gilt dem Stück, sein Platz bleibt
+            heap.Add(body, (scale, MathF.Min(scale * 1.2f, tall * 1.2f / ((high.Y - low.Y) * 16)), scale), Off(1) * 40, turns,
+                (x, layer * tall + k * 0.03f, z), ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2));
         }
-        heap.Core(4.6f, (count / 4 - 1) * tall, MainTile(item));
+        heap.Core(4.6f, (count / row - 1) * tall, MainTile(item));
     }
 
     /// <summary>Wie viel von seinem Umriss ein Körper ausfüllt (0–1, grob): die Quader zusammen gegen den Kasten ringsum.</summary>
@@ -339,14 +362,14 @@ public static partial class Models
     /// <summary>Acht Stellen je Lage, die mittleren zuerst; die nächste Lage liegt quer und damit in den Lücken.</summary>
     private static readonly (float X, float Z)[] EightSpots = [(5, 8), (11, 8), (8, 3), (8, 13), (3, 3.2f), (13, 12.8f), (13, 3.2f), (3, 12.8f)];
 
-    /// <summary>Durcheinander geschüttet: Die Lagen greifen ineinander, damit es ein Haufen ist und kein Turm.</summary>
-    private static void Poured(Heap heap, ushort item, int count, int per, float widest, float tallest, int from)
+    /// <summary>Durcheinander geschüttet: Die Lagen, jede um <paramref name="step"/> höher, greifen ineinander, damit es ein Haufen ist und kein Turm.</summary>
+    private static void Poured(Heap heap, ushort item, int count, int per, float widest, float tallest, int from, float step)
     {
         var body = HeapBody(item);
         if (body.IsEmpty) return;
         var (low, high) = BoundsOf(body);
         float wide = MathF.Max(high.X - low.X, high.Z - low.Z) * 16, tall = (high.Y - low.Y) * 16, scale = MathF.Min(widest / wide, tallest / tall);
-        float step = 16f * per / GroundPiles.PileSize(item), shrink = Filled(body) > 0.3f ? 0.6f : -1; // Kristalle verdecken nicht, was hinter ihnen liegt
+        float shrink = Filled(body) > 0.3f ? 0.6f : -1; // Kristalle verdecken nicht, was hinter ihnen liegt
         for (int n = from; n < count; n++)
         {
             int layer = n / per, k = n % per;
@@ -360,66 +383,19 @@ public static partial class Models
         if (from == 0) heap.Core(3.4f, (count / per - 1.4f) * step, MainTile(item));
     }
 
-    /// <summary>So rund wird ein Kegel nach oben: 1 wäre eine gerade Flanke.</summary>
-    private const float Slope = 0.75f;
-
-    private static (float Radius, float Peak) ConeOf(int count, int size)
+    /// <summary>Lose auf dem Boden: jedes Stück für sich an seiner Stelle (<see cref="GroundHeaps.Place"/>), keins genau so groß wie das andere.</summary>
+    private static void Strewn(Heap heap, ushort item, int count, int from)
     {
-        float full = (float)count / size;
-        return (2.6f + 5.2f * MathF.Pow(full, 0.45f), 1.2f + 11 * MathF.Pow(full, 0.8f));
-    }
-
-    /// <summary>Ein Kegel aus flachen Lagen, jede aus drei Quadern, die zusammen ein Achteck ergeben und von Lage zu Lage verdreht sind; am Fuß ein paar Krümel.</summary>
-    private static void Cone(Heap heap, int tile, int count, int size)
-    {
-        float full = (float)count / size;
-        var (radius, peak) = ConeOf(count, size);
-        int steps = System.Math.Max(3, (int)MathF.Ceiling(peak / 1.1f));
-        var l = new List<ModelBox>();
-        for (int k = 0; k < steps; k++)
-        {
-            float R(int salt) => (float)Gen.Hashing.Unit(5125, k, salt, 7) - 0.5f;
-            float up = (float)k / steps, r = MathF.Max(0.9f, radius * MathF.Pow(1 - up, Slope) + R(1) * 0.35f), y0 = up * peak, y1 = (k + 1f) / steps * peak, turn = k * 26 + R(2) * 14;
-            float wander = 0.7f * (1 - full), x = 8 + R(3) * wander, z = 8 + R(4) * wander;
-            void Ring(float a, float b, float lower, int salt) => l.Add(new(x - a, y0, z - b, x + a, y1 - lower, z + b, tile, RotY: turn, Ox: x, Oz: z, Du: R(salt), Dv: R(salt + 1)));
-            Ring(r * 0.96f, r * 0.42f, 0, 5);
-            Ring(r * 0.42f, r * 0.96f, 0.03f, 7);
-            Ring(r * 0.72f, r * 0.72f, 0.06f, 9);
-        }
-        for (int k = 0; k < 7; k++)
-        {
-            float R(int salt) => (float)Gen.Hashing.Unit(5127, k, salt, 7);
-            var (s, c) = SinCos(R(1) * 360);
-            float r = MathF.Min(7.6f, radius + 0.2f + R(2) * 1.1f), half = 0.2f + R(3) * 0.35f;
-            float x = 8 + System.Math.Clamp(s * r * 1.05f, -7.8f + half, 7.8f - half), z = 8 + System.Math.Clamp(c * r * 1.05f, -7.8f + half, 7.8f - half);
-            l.Add(new(x - half, 0, z - half, x + half, half * 1.4f, z + half, tile, Du: R(4), Dv: R(5)));
-        }
-        foreach (var b in l) heap.Add(Boxes([b]), (1, 1, 1), 0, 0, (0, 0, 0), (0, 0, 0), b.RotY == 0 ? 0.02f : -1);
-        for (int k = 0; k < steps; k++) // was sicher im Inneren jeder Lage steckt
-        {
-            float half = radius * MathF.Pow(1 - (float)k / steps, Slope) * 0.66f;
-            heap.Fill(8 - half, 8 + half, (float)k / steps * peak, (k + 1f) / steps * peak);
-        }
-    }
-
-    /// <summary>Kleinteile und Federn: ein flacher Berg, auf dem die obersten Stücke einzeln liegen; bis acht liegen sie am Boden.</summary>
-    private static void Strewn(Heap heap, ushort item, int count, int size)
-    {
-        var body = HeapBody(item);
+        bool whole = count == 1 && TrueLength(item) > 0; // allein so groß, wie es vom Amboss kam (Nägel und Bänder)
+        var body = whole ? OnItsBack(GoodsBody(item)) : HeapBody(item);
         if (body.IsEmpty) return;
         var (low, high) = BoundsOf(body);
-        float scale = 5.4f / (MathF.Max(high.X - low.X, high.Z - low.Z) * 16);
-        bool mound = count > 8;
-        if (mound) Cone(heap, MainTile(item), count, size);
-        var (radius, peak) = ConeOf(count, size);
-        int shown = mound ? 26 : count;
-        for (int n = 0; n < shown; n++)
+        float wide = MathF.Max(high.X - low.X, high.Z - low.Z) * 16, fit = whole ? TrueLength(item) / wide : MathF.Min(4.6f / wide, 3.4f / ((high.Y - low.Y) * 16)), reach = 7.9f - wide * fit / 2;
+        for (int n = from; n < count; n++)
         {
-            float Off(int salt) => (float)Gen.Hashing.Unit(5129, item, n, salt) - 0.5f;
-            var (s, c) = SinCos(n * 137.5f + Off(1) * 30); // im goldenen Winkel, so bleibt keine Seite leer
-            float far = mound ? MathF.Sqrt((n + 0.3f) / shown) : 0.25f + 0.55f * MathF.Sqrt((n + 0.3f) / 8), r = MathF.Min(far * (mound ? radius : 7), 5.6f);
-            float y = mound ? peak * (1 - MathF.Pow(MathF.Min(1, r / radius), 1 / Slope)) - 0.3f : 0;
-            heap.Add(body, (scale, scale, scale), Off(2) * 360, 0, (8 + s * r, MathF.Max(0, y), 8 + c * r), ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2), -1);
+            var (x, z, turn) = GroundHeaps.Place(item, n);
+            float scale = whole ? fit : fit * (0.84f + 0.16f * (float)Gen.Hashing.Unit(5131, item, n, 9));
+            heap.Add(body, (scale, scale, scale), whole ? turn / 30 : turn, 0, (8 + System.Math.Clamp(x - 8, -reach, reach), 0, 8 + System.Math.Clamp(z - 8, -reach, reach)), ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2), -1);
         }
     }
 
@@ -432,9 +408,6 @@ public static partial class Models
         private readonly List<(float X0, float Y0, float Z0, float X1, float Y1, float Z1, int Piece)> _solid = [];
         private readonly List<int> _pieceOf = []; // je Fläche das Stück, zu dem sie gehört
         private int _pieces;
-
-        /// <summary>Hier ist nichts zu sehen: der Raum zwischen den Höhen, in der Mitte des Blocks.</summary>
-        public void Fill(float from, float to, float low, float high) => _solid.Add((from, low - 0.05f, from, to, high - 0.05f, to, -1));
 
         /// <param name="shrink">So viel kleiner ist das, was ein Stück sicher verdeckt, als sein Umriss; unter 0 verdeckt es nichts.</param>
         /// <summary>Ein Stück dazu: gestreckt, um die Hochachse gedreht, in Vierteldrehungen um die Mitte des Blocks, mit dem Punkt <paramref name="foot"/> bei <paramref name="at"/> (Pixel).</summary>

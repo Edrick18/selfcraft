@@ -106,17 +106,13 @@ public partial class Probe
         s.SetInventoryOpen(false);
         await Seconds(0.5);
 
-        // die anderen Maschinenfenster: Sägewerk, Drahtzieherei, Hammerwerk (mit Luppe auf dem Amboss davor)
+        // die anderen Maschinenfenster: Sägewerk und Drahtzieherei
         server.SetBlocks((mill, BlockIds.Air));
         var saw = feet.Offset(-2, 0, -2);
         var wire = feet.Offset(-2, 0, 0);
-        var hammer = feet.Offset(-2, 0, 2);
-        var anvil = hammer.Offset(0, 0, -1);
-        server.SetBlocks((saw, BlockIds.Sawmill), (wire, BlockIds.WireDrawer), (anvil, BlockIds.BronzeAnvil),
-            (hammer, MachineFacings.Make(BlockIds.TripHammer, 0)));
-        await Until(() => s.Client.World.GetBlock(saw) == BlockIds.Sawmill && s.Client.World.GetBlock(anvil) == BlockIds.BronzeAnvil, 3, "Maschinen stehen");
+        server.SetBlocks((saw, BlockIds.Sawmill), (wire, BlockIds.WireDrawer));
+        await Until(() => s.Client.World.GetBlock(saw) == BlockIds.Sawmill && s.Client.World.GetBlock(wire) == BlockIds.WireDrawer, 3, "Maschinen stehen");
         server.PutInContainerForTest(saw, ContainerRules.MachineInSlot, new ItemStack(BlockIds.Log, 8));
-        server.PutInContainerForTest(anvil, ContainerRules.AnvilInputSlot, Heat.With(new ItemStack(ItemIds.Bloom, 1), 1200));
         Look(0, 0, MathF.PI / 2, -0.3);
         s.Player.Body.Position = new Vec3d(feet.X + 0.5, feet.Y, feet.Z + 0.5);
         await Seconds(0.5);
@@ -124,7 +120,6 @@ public partial class Probe
         foreach (var (pos, kind, name) in new[]
                  {
                      (saw, ContainerKind.Sawmill, "saegewerk"), (wire, ContainerKind.WireDrawer, "drahtzieherei"),
-                     (hammer, ContainerKind.TripHammer, "hammerwerk"),
                  })
         {
             s.Client.UseBlock(pos);
@@ -135,7 +130,7 @@ public partial class Probe
             s.SetInventoryOpen(false);
             await Seconds(0.4);
         }
-        server.SetBlocks((saw, BlockIds.Air), (wire, BlockIds.Air), (anvil, BlockIds.Air), (hammer, BlockIds.Air));
+        server.SetBlocks((saw, BlockIds.Air), (wire, BlockIds.Air));
 
         s.Player.Body.Position = new Vec3d(feet.X + 0.5, feet.Y, feet.Z + 0.5);
         s.Player.Body.Pitch = 0;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Selfcraft.Core.Items;
@@ -55,16 +56,19 @@ public partial class Probe
         s.Player.Body.Pitch = -0.25;
 
         // Rennofen: Erz und Holzkohle hinein, anzünden – mit Kamin zieht er
-        s.Client.UseBlock(bloomery);
-        await Until(() => s.Client.Container?.Kind == ContainerKind.Bloomery, 3, "Rennofen offen");
-        s.Client.ClickSlot(SlotArea.Inventory, Slot(ItemIds.IronOreChunk), 2);
-        await Until(() => Count(ItemIds.IronOreChunk) == before[ItemIds.IronOreChunk], 3, "Erz im Rennofen");
-        s.Client.ClickSlot(SlotArea.Inventory, Slot(ItemIds.Charcoal), 1); // die Hälfte an den Mauszeiger
-        await Seconds(0.1);
-        s.Client.ClickSlot(SlotArea.Container, ContainerRules.FuelSlot, 0);
-        await Until(() => s.Client.Container!.Slots[ContainerRules.FuelSlot].Id == ItemIds.Charcoal, 3, "Holzkohle im Rennofen");
-        Note($"Rennofen: {s.Client.Container!.Info}");
-        s.SetInventoryOpen(false);
+        s.Client.SelectSlot(Slot(ItemIds.IronOreChunk));
+        await Seconds(0.2);
+        for (int i = 0; i < 30 && Slot(ItemIds.IronOreChunk) >= 0; i++)
+        {
+            s.Client.UseBlock(bloomery, many: true);
+            await Seconds(0.08);
+        }
+        s.Client.SelectSlot(Slot(ItemIds.Charcoal));
+        await Seconds(0.2);
+        for (int i = 0; i < HearthView.FullCoal; i++) s.Client.UseBlock(bloomery);
+        await Until(() => server.ContainerSlotsForTest(bloomery) is { } laid && laid[ContainerRules.FuelSlot].Count == HearthView.FullCoal && !laid[ContainerRules.InputSlot].IsEmpty, 3, "Erz und Holzkohle im Rennofen");
+        await Seconds(0.4);
+        Note("Rennofen: " + HearthView.BloomeryText(s.Client.Displays.GetValueOrDefault(bloomery)).Replace("\n", " / "));
         await HoldIgnite(s, bloomery);
         await Until(() => s.Client.World.GetBlock(bloomery) == BlockIds.BloomeryLit, 3, "Rennofen brennt mit Kamin");
 
@@ -103,6 +107,8 @@ public partial class Probe
         Shot("110_blasenstahl_fertig");
 
         // Vintage-Treue 7, Teil 4c: glühenden Blasenstahl herausnehmen und am Amboss zu Stahl ausschmieden
+        server.SetOffHandForTest("Probe", new ItemStack(ItemIds.SteelTongs, 1)); // Glühendes hält nur, wer eine Zange hat
+        await Until(() => s.Client.OffHand.Id == ItemIds.SteelTongs, 3, "Zange in der Nebenhand");
         s.Client.ClickSlot(SlotArea.Container, ContainerRules.CementIronFirst, 2);
         await Until(() => Count(ItemIds.BlisterSteel) == 2, 3, "Blasenstahl im Inventar");
         s.SetInventoryOpen(false);

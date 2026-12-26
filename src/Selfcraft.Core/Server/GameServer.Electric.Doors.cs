@@ -6,7 +6,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Server;
 
 /// <summary>
-/// Strom: der Türantrieb. Er öffnet Türen, Falltüren, Gatter und Hubtore im Würfel 3 × 3 × 3 um sich, sobald ein Spieler herankommt, und
+/// Strom: der Türantrieb. Er öffnet Türen, Falltüren, Zauntore und Hubtore im Würfel 3 × 3 × 3 um sich, sobald ein Spieler herankommt, und
 /// schließt sie hinter ihm. Alles zusammen heißt hier Durchgang (<see cref="Portal"/>); vom Hubtor genügt es, wenn irgendein Block im
 /// Würfel liegt.
 ///
@@ -53,10 +53,11 @@ public sealed partial class GameServer
     private enum PortalKind : byte { Door, Hatch, FenceGate, Lift }
 
     /// <summary>
-    /// Ein Durchgang. <paramref name="At"/> steht für ihn: bei der Tür die untere Hälfte, bei Falltür und Gatter der Block selbst, beim
-    /// Hubtor sein <see cref="LiftGroup.Anchor"/>.
+    /// Ein Durchgang. <paramref name="At"/> steht für ihn: bei der Tür die untere Hälfte, bei Falltür und Zauntor der Block selbst, beim
+    /// Hubtor sein <see cref="LiftGroup.Anchor"/>. Zwei Zauntore, die zusammengehören, sind ein Durchgang: At ist dann immer derselbe Flügel,
+    /// <paramref name="Second"/> der andere (<see cref="Gates.PartnerOf"/>).
     /// </summary>
-    private readonly record struct Portal(BlockPos At, PortalKind Kind, LiftGroup? Gate = null);
+    private readonly record struct Portal(BlockPos At, PortalKind Kind, LiftGroup? Gate = null, BlockPos? Second = null);
 
     /// <summary>Durchgänge an einem Antrieb, nach <see cref="Portal.At"/>.</summary>
     private readonly Dictionary<BlockPos, AutoDoor> _autoDoors = new();
@@ -77,7 +78,7 @@ public sealed partial class GameServer
         foreach (var p in _doorDrives.Keys.Where(p => !Loaded(p) || Electrics.PartOf(_world.GetBlock(p)) != ElectricPart.DoorDrive).ToList())
             _doorDrives.Remove(p);
 
-        // Ein Antrieb öffnet alle Türen um sich zugleich (Doppeltür), ebenso alle Gatter und Hubtore; jede Falltür geht für sich.
+        // Ein Antrieb öffnet alle Türen um sich zugleich (Doppeltür), ebenso alle Zauntore und Hubtore; jede Falltür geht für sich.
         // Ein Durchgang an mehreren Antrieben hört auf jeden von ihnen
         var portals = new Dictionary<BlockPos, (Portal Portal, bool Someone, bool Powered)>();
         foreach (var (drive, powered) in _doorDrives)
@@ -155,7 +156,11 @@ public sealed partial class GameServer
             return Loaded(lower) && Doors.IsDoor(_world.GetBlock(lower)) ? new Portal(lower, PortalKind.Door) : null;
         }
         if (Gates.IsHatch(id)) return new Portal(pos, PortalKind.Hatch);
-        if (Gates.IsFenceGate(id)) return new Portal(pos, PortalKind.FenceGate);
+        if (Gates.IsFenceGate(id))
+        {
+            if (Gates.PartnerOf(_world, pos, id) is not { } other || !Loaded(other)) return new Portal(pos, PortalKind.FenceGate);
+            return pos.X + pos.Z < other.X + other.Z ? new Portal(pos, PortalKind.FenceGate, Second: other) : new Portal(other, PortalKind.FenceGate, Second: pos);
+        }
         return Gates.GroupAt(_world, pos) is { } gate ? new Portal(gate.Anchor, PortalKind.Lift, gate) : null;
     }
 
@@ -178,7 +183,7 @@ public sealed partial class GameServer
     {
         PortalKind.Door => Doors.IsOpen(_world.GetBlock(p.At)),
         PortalKind.Lift => LiftOpen(p.Gate!),
-        _ => Gates.IsOpen(_world.GetBlock(p.At)),
+        _ => Gates.IsOpen(_world.GetBlock(p.At)) || p.Second is { } other && Gates.IsOpen(_world.GetBlock(other)),
     };
 
     /// <summary>Den Durchgang öffnen oder schließen; steht jemand darin, bleibt er offen.</summary>
@@ -188,13 +193,13 @@ public sealed partial class GameServer
         ushort id = _world.GetBlock(p.At);
         if (p.Kind == PortalKind.Door) ToggleDoor(p.At, id);
         else if (p.Kind == PortalKind.Lift) MoveLift(p.Gate!, open);
-        else ToggleGate(p.At, id);
+        else ToggleGate(p.At, id, open, p.Second);
     }
 
     /// <summary>Hält ein umgelegter Hebel den Durchgang offen? Er wirkt so weit wie sonst auch: 3 × 3 × 3 um sich, auf jeden Block davon.</summary>
     private bool LeverHolds(Portal p)
     {
-        BlockPos lo = p.Gate?.Min ?? p.At, hi = p.Gate?.Max ?? (p.Kind == PortalKind.Door ? p.At.Offset(0, 1, 0) : p.At);
+        BlockPos lo = p.Gate?.Min ?? p.At, hi = p.Gate?.Max ?? p.Second ?? (p.Kind == PortalKind.Door ? p.At.Offset(0, 1, 0) : p.At);
         for (int y = lo.Y - 1; y <= hi.Y + 1; y++)
         for (int z = lo.Z - 1; z <= hi.Z + 1; z++)
         for (int x = lo.X - 1; x <= hi.X + 1; x++)
@@ -217,6 +222,7 @@ public sealed partial class GameServer
             if (gate.Axis == 0) (x0, x1) = (gate.Min.X, gate.Max.X + 1);
             else (z0, z1) = (gate.Min.Z, gate.Max.Z + 1);
         }
+        else if (p.Second is { } other) (x1, z1) = (other.X + 0.5, other.Z + 0.5); // Doppeltor: von Flügel zu Flügel
         foreach (var s in _players.Values)
         {
             if (s.Dead || s.SleepPos is not null) continue;
@@ -258,7 +264,7 @@ public sealed partial class GameServer
     {
         PortalKind.Door => InDoorway(p.At),
         PortalKind.Lift => InGate(p.Gate!.Item, p.Gate.Cells),
-        _ => InGate(_world.GetBlock(p.At), [p.At]),
+        _ => InGate(_world.GetBlock(p.At), p.Second is { } other ? [p.At, other] : [p.At]),
     };
 
     private bool InDoorway(BlockPos door)

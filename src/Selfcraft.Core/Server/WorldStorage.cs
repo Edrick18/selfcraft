@@ -72,15 +72,18 @@ public sealed class PlayerData
     public List<MapMark>? Marks { get; set; }
     public List<OreSample>? Samples { get; set; }
 
+    /// <summary>Pilzarten, die er schon gegessen hat (<see cref="World.Mushroom.Key"/>): Von ihnen weiß er, was sie anrichten. Fehlt in Spielständen davor.</summary>
+    public string[]? Tasted { get; set; }
+
     /// <summary>Tode, die nach der Regel „Leben“ zählen (fehlen in Spielständen davor: keine).</summary>
     public int Deaths { get; set; }
 
     /// <summary>Saß beim Abmelden in einem Boot (fehlt in Spielständen vor den Booten): Er sitzt danach wieder darin, wenn es noch da ist.</summary>
     public bool? Aboard { get; set; }
 
-    public ItemStack LoadOffHand() =>
+    public ItemStack LoadOffHand() => // auch mehr, als heute zusammenpasst
         OffHand is { } o && ItemRegistry.Known(o.Id) && o.Count > 0 && World.Stoves.UpgradeItem(o.Id) is var id
-            ? new ItemStack(id, System.Math.Min(o.Count, ItemRegistry.MaxStack(id)), o.Data, o.Extra) : ItemStack.Empty;
+            ? new ItemStack(id, o.Count, o.Data, o.Extra) : ItemStack.Empty;
 
     /// <summary>
     /// Zieht die gespeicherte Rüstung und Kleidung an. Spielstände vor Vintage-Treue 8, Teil 5 hatten vier gemeinsame Felder: jedes Teil
@@ -155,9 +158,8 @@ public sealed class PlayerData
             bool known = Layout > 0 || s.Slot < OldHotbar;
             if (known && s.Slot >= 0 && s.Slot < inv.Size && (!inv.IsBagSlot(s.Slot) || Bags.Is(stack.Id)) && inv[s.Slot].IsEmpty)
             {
-                int fits = System.Math.Min(stack.Count, ItemRegistry.MaxStack(stack.Id));
-                inv.SetSlot(s.Slot, stack.WithCount(fits));
-                stack = stack.WithCount(stack.Count - fits);
+                inv.SetSlot(s.Slot, stack); // auch mehr, als heute zusammenpasst: Er bleibt liegen und wächst nur nicht mehr
+                stack = ItemStack.Empty;
             }
             if (!stack.IsEmpty) later.Add(stack);
         }
@@ -216,8 +218,16 @@ public sealed class SavedAnimal
     public double? LastBirth { get; set; }
     public double? LastMilked { get; set; }
 
+    /// <summary>Ein wildes Tier, das hinter einem Zaun steht. Ältere Spielstände haben nur zahme.</summary>
+    public bool Wild { get; set; }
+
     /// <summary>Bei Kadavern und Knochen: von welchem Tier.</summary>
     public byte Species { get; set; }
+
+    /// <summary>Rasse (<see cref="Entities.Breeds"/>) und bei Raubtieren der Hunger; fehlen in älteren Spielständen. Kadaver: welcher Teil schon gefressen ist.</summary>
+    public byte Breed { get; set; }
+    public double? Fed { get; set; }
+    public double Eaten { get; set; }
 
     /// <summary>Bei Kadavern und Knochen: wie lange sie schon liegen (Sekunden).</summary>
     public double Age { get; set; }
@@ -280,6 +290,25 @@ public sealed class SavedSoil
     public bool Stunted { get; set; }
     public bool RipeCold { get; set; }
     public double Sprinkled { get; set; } // Beregner: wann zuletzt gegossen
+    public double LastBush { get; set; } // wann zuletzt ein gepflanzter Beerenstrauch darauf stand
+}
+
+/// <summary>Ein Beerenstrauch, an dem jemand etwas getan hat (berrybushes.json).</summary>
+public sealed class SavedBush
+{
+    public int X { get; set; }
+    public int Y { get; set; }
+    public int Z { get; set; }
+    public string Kind { get; set; } = "";
+    public World.BushStage Stage { get; set; }
+    public double Left { get; set; }
+    public World.BushHealth Health { get; set; }
+    public World.BushTraits Traits { get; set; }
+    public int Round { get; set; }
+    public int Step { get; set; }
+    public bool Planted { get; set; }
+    public double PlantedAt { get; set; }
+    public double CutFrom { get; set; }
 }
 
 public sealed class SavedContainer
@@ -377,6 +406,9 @@ public sealed class SavedContainer
             Temperature = Temperature, ChargeTemperature = ChargeTemperature, MeltProgress = MeltProgress, BurningFuel = BurningFuel, Timer = Timer,
         };
         for (int i = 0; i < c.Slots.Length && i < Slots.Count; i++) c.Slots[i] = Load(Slots[i]);
+        // Eistruhe und Eisschrank hatten weniger Felder: Das Eisfach ist immer das letzte
+        if (Icebox.IceSlot(kind) is > 0 and var ice && Slots.Count is > 0 and var had && had <= ice) (c.Slots[ice], c.Slots[had - 1]) = (c.Slots[had - 1], ItemStack.Empty);
+        if (ContainerRules.KeepsSurplus(kind)) c.Overfill(Slots.Skip(c.Slots.Length).Concat(Spill ?? []).Select(Load));
         if (Solder is not null) c.Solder = SolderJob.Unpack(Solder);
         if (Smoke is not null) c.Smoke = SmokeState.Unpack(Smoke);
         c.Text = Signs.Clean(Text);
@@ -553,6 +585,7 @@ public sealed class WorldStorage
     private string ContainersPath => Path.Combine(Directory, "containers.json");
     private string AnimalsPath => Path.Combine(Directory, "animals.json");
     private string SoilPath => Path.Combine(Directory, "farmland.json");
+    private string BushPath => Path.Combine(Directory, "berrybushes.json");
     private string StoragePath => Path.Combine(Directory, "storage.json");
     private string SmithingPath => Path.Combine(Directory, "smithing.json");
     private string WorkpiecesPath => Path.Combine(Directory, "workpieces.json");
@@ -741,6 +774,18 @@ public sealed class WorldStorage
 
     public void SaveFishStock(List<SavedFishStock> list) => WriteAtomic(FishStockPath, JsonSerializer.SerializeToUtf8Bytes(list));
 
+    private string MyceliaPath => Path.Combine(Directory, "mycelia.json");
+
+    /// <summary>Stellen mit Myzel, die nicht mehr sind wie zu Beginn der Welt (<c>GameServer.Mushrooms.cs</c>).</summary>
+    public List<SavedMycelium> LoadMycelia()
+    {
+        if (!File.Exists(MyceliaPath)) return new();
+        try { return JsonSerializer.Deserialize<List<SavedMycelium>>(File.ReadAllText(MyceliaPath)) ?? new(); }
+        catch (JsonException) { return new(); }
+    }
+
+    public void SaveMycelia(List<SavedMycelium> list) => WriteAtomic(MyceliaPath, JsonSerializer.SerializeToUtf8Bytes(list));
+
     private string FarDir => Path.Combine(Directory, "far");
 
     /// <summary>
@@ -785,6 +830,16 @@ public sealed class WorldStorage
     }
 
     public void SaveSoil(List<SavedSoil> list) => WriteAtomic(SoilPath, JsonSerializer.SerializeToUtf8Bytes(list));
+
+    /// <summary>Beerensträucher, an denen jemand etwas getan hat.</summary>
+    public List<SavedBush> LoadBushes()
+    {
+        if (!File.Exists(BushPath)) return new();
+        try { return JsonSerializer.Deserialize<List<SavedBush>>(File.ReadAllText(BushPath)) ?? new(); }
+        catch (JsonException) { return new(); }
+    }
+
+    public void SaveBushes(List<SavedBush> list) => WriteAtomic(BushPath, JsonSerializer.SerializeToUtf8Bytes(list));
 
     /// <summary>Lager: angeheftete Sorten je Lagerbrett und wann jede Sorte zuletzt eingelagert wurde.</summary>
     public SavedStorage LoadStorage()

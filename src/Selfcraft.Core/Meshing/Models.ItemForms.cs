@@ -20,7 +20,7 @@ public static partial class Models
         lock (Lock)
         {
             if (ItemFormCache.TryGetValue(itemId, out var cached)) return cached;
-            var raw = BuildFood(itemId) ?? BuildVessel(itemId) ?? BuildMaterial(itemId) ?? BuildArmor(itemId) ?? BuildPlant(itemId) ?? BuildCoil(itemId) ?? BuildWireDrum(itemId) ?? BuildBoards(itemId) ?? BuildNails(itemId);
+            var raw = BuildFood(itemId) ?? BuildVessel(itemId) ?? BuildMaterial(itemId) ?? BuildArmor(itemId) ?? BuildPlant(itemId) ?? BuildCoil(itemId) ?? BuildWireDrum(itemId) ?? BuildBoards(itemId) ?? BuildNails(itemId) ?? BuildCutting(itemId) ?? BuildShroomFarm(itemId);
             return ItemFormCache[itemId] = raw is { Count: > 0 } ? Separate(raw) : null;
         }
     }

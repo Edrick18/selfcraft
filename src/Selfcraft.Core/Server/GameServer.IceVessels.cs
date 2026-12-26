@@ -83,7 +83,7 @@ public sealed partial class GameServer
     private static ItemStack PackBucket(BlockContainer c) => IceVessels.Pack(c.Slots, ThirdsIn(c));
 
     /// <summary>
-    /// Eimer in der Hand, Rechtsklick oben auf festen Boden oder einen Tisch, wenn nichts anderes galt: mit Umschalt hinstellen, sonst das Wasser auskippen. Ist
+    /// Eimer in der Hand, Rechtsklick oben auf festen Boden oder einen Tisch, wenn nichts anderes galt: mit Umschalt hinstellen, sonst das Wasser auskippen (mit Strg einen Liter). Ist
     /// kein Wasser im Eimer, fällt das Eis heraus. Milch, Saft und alles andere kippt man nicht aus Versehen weg.
     /// </summary>
     private bool UseBucketOnGround(PlayerSession s, BlockPos pos, ushort id, bool sneak)
@@ -100,7 +100,7 @@ public sealed partial class GameServer
             if (!free || water.IsEmpty && held.Id != ItemIds.IceBucket || !water.IsEmpty && water.Id != ItemIds.WaterLiquid) return false;
             if (!water.IsEmpty)
             {
-                slots[IceVessels.Bucket.Liquid] = ItemStack.Empty;
+                slots[IceVessels.Bucket.Liquid] = water.WithCount(System.Math.Max(0, water.Count - LitersPerClick(s)));
                 EmitSound(Sound.Pour, above.Center);
             }
             else

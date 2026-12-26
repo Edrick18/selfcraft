@@ -38,25 +38,15 @@ public static class Nails
         Id = Of(m), Metal = m, Output = new ItemStack(Of(m), PerIngot), Heights = parse(Shape),
     });
 
-    /// <summary>Oben und unten ein Band, dazwischen vier Nägel: 36 Würfel.</summary>
+    /// <summary>Oben ein schmales, unten ein breites Band, dazwischen vier Nägel: 36 Würfel.</summary>
     private static readonly string[] Shape =
     [
-        "................",
-        "................",
-        "................",
-        "................",
-        "..111111111111..",
-        "................",
-        "...1..1..1..1...",
-        "...1..1..1..1...",
-        "...1..1..1..1...",
-        "................",
-        "..111111111111..",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
+        "11111111",
+        "1.1.1.1.",
+        "1.1.1.1.",
+        "1.1.1.1.",
+        "11111111",
+        "11111111",
     ];
 
     /// <summary>Kurztext im Nachschlagewerk, null für alles andere.</summary>

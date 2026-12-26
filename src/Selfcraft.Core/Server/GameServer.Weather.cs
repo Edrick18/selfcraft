@@ -174,7 +174,7 @@ public sealed partial class GameServer
             "natur" or "aus" or "off" or "auto" => WeatherForce.None,
             _ => null,
         };
-        if (force is not { } f) return "So geht es: /wetter klar, regen, gewitter oder natur (Schnee fällt als Regen unter 1 °C)";
+        if (force is not { } f) return "So geht es: /wetter klar, regen, gewitter oder natur (unter 1 °C fällt statt Regen Schnee)";
         _weatherForce = f;
         return f switch
         {

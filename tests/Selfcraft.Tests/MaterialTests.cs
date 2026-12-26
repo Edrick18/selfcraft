@@ -17,12 +17,12 @@ public static class MaterialTests
             MeltPoint = 1000, AnvilTier = 2, Protection = 0.5f, ArmorDurability = 100, Epoch = Epoch.Industry,
         };
         ToolInfo T(MaterialPart p) => ToolMaterials.ToolOf(m, p)!;
-        Assert.True(T(MaterialPart.Pickaxe) is { Kind: ToolKind.Pickaxe, Speed: 10, Damage: 11, Durability: 600, Tier: 6 }, "Spitzhacke");
-        Assert.True(T(MaterialPart.Mattock) is { Kind: ToolKind.Pickaxe, Speed: 7.5f, Damage: 13, Durability: 900 }, "Keilhaue: langsamer, haltbarer");
-        Assert.True(T(MaterialPart.Longsword) is { Damage: 26, ExtraReach: 0.75f, Durability: 450 }, "Langschwert");
-        Assert.True(T(MaterialPart.HeavyTongs) is { Durability: 3000, Damage: 1, Tier: 1 }, "Zangen hängen nur mit der Haltbarkeit am Material");
+        Assert.True(T(MaterialPart.Pickaxe) is { Kind: ToolKind.Pickaxe, Speed: 10, Damage: 9, Durability: 600, Tier: 6, Blow.Level: 7 }, "Spitzhacke");
+        Assert.True(T(MaterialPart.Mattock) is { Kind: ToolKind.Pickaxe, Speed: 7.5f, Damage: 10.65f, Durability: 900 }, "Keilhaue: langsamer, haltbarer");
+        Assert.True(T(MaterialPart.Longsword) is { Damage: 26, ExtraReach: 0.75f, Durability: 450, Blow: { Level: 6, Reach: 3.25 } }, "Langschwert");
+        Assert.True(T(MaterialPart.HeavyTongs) is { Durability: 3000, Damage: ItemRegistry.FistDamage, Tier: 1, Blow.Level: 0 }, "Zangen hängen nur mit der Haltbarkeit am Material");
         Assert.True(ToolMaterials.ToolOf(m, MaterialPart.Ingot) is null, "ein Barren ist kein Werkzeug");
-        Assert.True(m.ArrowShot == 15 && m.SpearShot == 25, "Geschosse ohne eigenen Wert folgen dem Schaden");
+        Assert.True(m.ArrowShot == 8 && m.SpearShot == 27, "Geschosse ohne eigenen Wert folgen dem Schaden");
     }
 
     [Test]
@@ -94,12 +94,12 @@ public static class MaterialTests
         // ein Werkstoff, den es nicht gibt: ohne feste Werte gelten die Faktoren auf die Grundwerte
         var m = new StoneAgeMaterial { Stuff = (StoneAgeStuff)63, Key = "test", Name = "Test", Speed = 1.5f, Damage = 2, Durability = 2 };
         ToolInfo T(StoneAgeForm f, bool bone = false) => StoneAgeMaterials.ToolOf(m, f, bone);
-        Assert.True(T(StoneAgeForm.Knife) is { Kind: ToolKind.Knife, Speed: 1.8f, Damage: 4, Durability: 260, Tier: 1 }, "Messer");
+        Assert.True(T(StoneAgeForm.Knife) is { Kind: ToolKind.Knife, Speed: 1.8f, Damage: 2, Durability: 260, Tier: 1 }, "Messer");
         Assert.True(T(StoneAgeForm.Knife, true).Durability == 280 && T(StoneAgeForm.Axe, true).Durability == 130, "Knochengriff: +20 und +10");
-        Assert.True(T(StoneAgeForm.Axe) is { Speed: 4.2f, Damage: 6, Durability: 120 }, "Beil");
+        Assert.True(T(StoneAgeForm.Axe) is { Speed: 4.2f, Damage: 2.5f, Durability: 120 }, "Beil");
         Assert.True(T(StoneAgeForm.Hoe) is { Speed: 1, Durability: 80 }, "Hacke: Tempo wie immer");
         Assert.True(T(StoneAgeForm.Mallet) is { Tier: 1, Form: ToolForm.Mallet } mallet && !ToolForms.CanForge(mallet), "kein Schmiedehammer");
-        Assert.True(m.ArrowShot == 8 && m.SpearShot == 12, "Geschosse folgen dem Schaden");
+        Assert.True(m.ArrowShot == 0.5f && m.SpearShot == 8, "Geschosse folgen dem Schaden");
     }
 
     [Test]

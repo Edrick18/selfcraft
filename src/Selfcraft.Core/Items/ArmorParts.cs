@@ -1,12 +1,23 @@
+using Selfcraft.Core.Entities;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
 
 /// <summary>
+/// Was Rüstung kostet, je als Anteil: langsamer gehen, schlechter zielen (Abzug vom Zuschlag der Waffe, <see cref="Aiming.Best"/>), langsamer zur
+/// Ruhe kommen beim Zielen, länger am Verband (0 = wie ohne Rüstung, 1 = <see cref="Healing.SlowestUse"/>) und mehr Hunger.
+/// </summary>
+public readonly record struct Burden(double Walk, double Aim, double AimPace, double Heal, double Hunger)
+{
+    public static Burden operator +(Burden a, Burden b) => new(a.Walk + b.Walk, a.Aim + b.Aim, a.AimPace + b.AimPace, a.Heal + b.Heal, a.Hunger + b.Hunger);
+    public static Burden operator *(Burden a, double f) => new(a.Walk * f, a.Aim * f, a.AimPace * f, a.Heal * f, a.Hunger * f);
+}
+
+/// <summary>
 /// Rüstungs-Baukasten: Rüstung wird wie im geplanten Baukasten von Vintage Story Stück für Stück am Rüstungsständer
 /// zusammengesteckt. Jede <see cref="ArmorSpot">Stelle</see> hat bis zu drei <see cref="ArmorLayer">Schichten</see>; welche
-/// <see cref="ArmorForm">Bauart</see> außen sitzt, wählt der Spieler. Jedes Teil hat sein eigenes Material. Alle Zahlen sind selbst
-/// gewählt (die Werte von Vintage Story sind nicht öffentlich).
+/// <see cref="ArmorForm">Bauart</see> außen sitzt, wählt der Spieler. Jedes Teil hat sein eigenes Material. Schutz und Nachteile sind die
+/// Zahlen aus Vintage Story, Haltbarkeit, Preise und die Faktoren für Hieb, Stich und Wucht sind eigene.
 /// </summary>
 public enum ArmorSpot : byte
 {
@@ -311,22 +322,67 @@ public static class ArmorParts
     // ---------------- Werte ----------------
 
     /// <summary>
-    /// Schutz, den diese Bauart an einer voll bedeckten Zone brächte. Polster + Kette + Platte ≈ Schutz des Metalls; die anderen
-    /// äußeren Bauarten schützen weniger als Platte, bremsen aber auch weniger.
+    /// Was eine Bauart dort abhält, wo sie sitzt: Anteil, Abzug und Schutzstufe wie in Vintage Story (armor.json), je Metall in der Reihenfolge
+    /// von <see cref="Metals_"/>. Platte und Schuppen liegen über der Kette, sie steckt in ihren Zahlen schon mit drin. Polster ist nur die
+    /// Unterschicht und zählt, wo nichts darüber liegt.
     /// </summary>
-    public static float Protection(ArmorForm form, ArmorStuff stuff) => form switch
+    public static Guard GuardOf(ArmorForm form, ArmorStuff stuff)
     {
-        ArmorForm.Padding => stuff == ArmorStuff.Fur ? 0.06f : 0.04f,
-        ArmorForm.Crest => 0f,
-        ArmorForm.Leather => LeatherProtection,
-        _ => Factor(form) * Metals.SetProtection(MetalOf(stuff)!.Value),
-    };
+        int m = MetalOf(stuff) is { } metal ? Array.IndexOf(Metals_, metal) : 0;
+        return form switch
+        {
+            ArmorForm.Padding => stuff == ArmorStuff.Fur ? new(0.5, 0.4, 1) : new(0.4, 0.25, 1),
+            ArmorForm.Leather => new(0.6, 0.6, 1, 0.5, 0.5),
+            ArmorForm.Chain => new(0.8 + 0.02 * m, 1.1 + 0.1 * m, 1 + m),
+            ArmorForm.Lamellar => new(0.75 + 0.02 * m, 0.5 + 0.1 * m, 1 + m),
+            ArmorForm.Brigandine => new(0.78 + 0.02 * m, 1 + 0.1 * m, 1 + m),
+            ArmorForm.Scale => new(0.84 + 0.02 * m, ScaleFlat[m], 1 + m),
+            ArmorForm.Crest => default,
+            _ => new(Metals.SetProtection(Metals_[m]), 1.5 + 0.1 * m, 1 + m, Beyond: 0.5), // Platte; das Visier rechnet GuardAt
+        };
+    }
 
-    /// <summary>Schutz des gehärteten Leders an einer voll bedeckten Zone: etwas weniger als eine Kupferbauart, dafür ohne Metall.</summary>
-    public const float LeatherProtection = 0.08f;
+    private static readonly double[] ScaleFlat = [1.3, 1.35, 1.5, 1.6];
 
     /// <summary>
-    /// Wie gut eine Bauart gegen eine Schadensart hält, als Faktor auf ihren <see cref="Protection">Schutz</see>. Je Bauart ist der
+    /// Zwei Schichten übereinander, die nicht zusammengehören (Kette unter Lamellen, Brigantine oder Leder): Von dem, was durch die bessere
+    /// kommt, hält die andere noch so viel ab. Ein heiles Visier nimmt von jedem Treffer am Kopf so viel weg.
+    /// </summary>
+    public const double SecondLayer = 0.1, VisorHolds = 0.2;
+
+    /// <summary>
+    /// Was einen Treffer an dieser Stelle aufhält. Es zählt nur, was dort heil sitzt: die beste Schicht, dazu ein Zehntel, wenn noch eine andere
+    /// darunter oder darüber liegt. Eine leere Stelle schützt nicht.
+    /// </summary>
+    public static Guard GuardAt(IReadOnlyList<ItemStack> parts, ArmorSpot spot, DamageType type)
+    {
+        if (spot == ArmorSpot.Visor) spot = ArmorSpot.Helm; // das Gesicht deckt der Helm mit
+        ArmorPartInfo? best = null;
+        Guard held = default;
+        int layers = 0;
+        bool visor = false;
+        foreach (var p in parts)
+        {
+            if (Info(p.Id) is not { } i || p.Data >= i.Durability) continue;
+            visor |= i.Spot == ArmorSpot.Visor;
+            if (i.Spot != spot) continue;
+            if (i.Form != ArmorForm.Padding) layers++;
+            var guard = GuardOf(i.Form, i.Stuff);
+            if (best is not null && guard.Share < held.Share) continue;
+            (best, held) = (i, guard);
+        }
+        if (best is null) return new Guard(0);
+        double rest = 2 - Resist(best.Form, type);
+        if (layers > 1 && best.Form is not (ArmorForm.Plate or ArmorForm.Scale)) rest *= 1 - SecondLayer;
+        if (visor && spot == ArmorSpot.Helm) rest *= 1 - VisorHolds;
+        return held with { Rest = rest };
+    }
+
+    /// <summary>So viel vom Schaden hält diese Bauart an ihrer Stelle ab, ohne Abzug und Schadensstufe: die Zahl für die Anzeige.</summary>
+    public static float Protection(ArmorForm form, ArmorStuff stuff) => (float)GuardOf(form, stuff).Share;
+
+    /// <summary>
+    /// Wie gut eine Bauart gegen eine Schadensart hält: Vom Rest, der durchkommt, bleibt 2 minus dieser Faktor (<see cref="GuardAt"/>). Je Bauart ist der
     /// Durchschnitt der drei Arten genau 1: die Gesamtwerte bleiben, es verschiebt sich nur, wogegen eine Bauart gut ist. Polster
     /// fängt Wucht, Kette schneidet sich schlecht und sticht sich leicht, Platte hält Hieb und Stich, gibt aber Wucht weiter,
     /// Brigantine hält Stiche, Leder fängt Hieb und Wucht.
@@ -349,15 +405,6 @@ public static class ArmorParts
         _ => (1.2f, 1.15f, 0.65f), // Platte und Visier
     };
 
-    private static float Factor(ArmorForm form) => form switch
-    {
-        ArmorForm.Chain => 0.4f,
-        ArmorForm.Brigandine => 0.45f,
-        ArmorForm.Scale => 0.48f,
-        ArmorForm.Lamellar => 0.52f,
-        _ => 0.6f,
-    };
-
     public static int Durability(ArmorForm form, ArmorStuff stuff)
     {
         if (form == ArmorForm.Padding) return stuff == ArmorStuff.Fur ? 180 : 120;
@@ -373,17 +420,24 @@ public static class ArmorParts
         };
     }
 
-    /// <summary>So viel langsamer macht diese Bauart an einem rundum gerüsteten Körper. Hängt an der Bauart, nicht am Material.</summary>
-    public static float LoadOf(ArmorForm form) => form switch
+    /// <summary>
+    /// Was diese Bauart an einem rundum gerüsteten Körper kostet, wie in Vintage Story (armor.json, „statModifiersByType“, drei Stücke
+    /// zusammengezählt). Hängt an der Bauart, nicht am Material. Bei Platte und Schuppen ist die Kette darunter schon dabei.
+    /// </summary>
+    public static Burden BurdenOf(ArmorForm form) => form switch
     {
-        ArmorForm.Leather => 0.04f,
-        ArmorForm.Chain => 0.05f,
-        ArmorForm.Brigandine => 0.06f,
-        ArmorForm.Lamellar => 0.08f,
-        ArmorForm.Scale => 0.10f,
-        ArmorForm.Plate or ArmorForm.Visor => 0.12f,
-        _ => 0f,
+        ArmorForm.Leather => new(0.04, 0, 0, 0, 0),
+        ArmorForm.Chain => new(0.09, 0.09, 0.18, 0.3, 0.225),
+        ArmorForm.Lamellar => new(0.09, 0.09, 0.21, 0.3, 0.24),
+        ArmorForm.Brigandine => new(0.15, 0.21, 0.42, 0.51, 0.36),
+        ArmorForm.Scale => new(0.21, 0.3, 0.6, 0.51, 0.36),
+        ArmorForm.Plate => new(0.42, 0.3, 0.6, 1, 0.72),
+        ArmorForm.Visor => new(0.12, 0, 0, 0, 0),
+        _ => default,
     };
+
+    /// <summary>So viel langsamer macht diese Bauart an einem rundum gerüsteten Körper.</summary>
+    public static float LoadOf(ArmorForm form) => (float)BurdenOf(form).Walk;
 
     private static float WarmthOf(ArmorPiece zone, ArmorStuff stuff) => (zone, stuff == ArmorStuff.Fur) switch
     {
@@ -458,17 +512,43 @@ public static class ArmorParts
         }.Select(l => new ItemStack(Id(spot, l.Form, l.Stuff), 1, (int)(worn * Durability(l.Form, l.Stuff)))))];
     }
 
-    /// <summary>Anteil des Schadens, den dieses Stück abhält (schon mit dem Anteil seiner Zone am Körper).</summary>
-    public static float PieceProtection(IReadOnlyList<ItemStack> parts, ArmorPiece zone) =>
-        Metals.PieceShare(zone) * Sum(parts, i => Protection(i.Form, i.Stuff));
+    /// <summary>
+    /// Was dieses Stück im Mittel von allen Treffern am ganzen Körper abhält: jede Stelle so oft, wie sie getroffen wird
+    /// (<see cref="Metals.PieceShare"/>, dann nach Fläche). Für die Anzeige; ein wirklicher Treffer fragt <see cref="GuardAt"/>.
+    /// </summary>
+    public static float PieceProtection(IReadOnlyList<ItemStack> parts, ArmorPiece zone) => DamageTypes.All.Average(t => PieceProtection(parts, zone, t));
 
     /// <summary>Wie <see cref="PieceProtection(IReadOnlyList{ItemStack}, ArmorPiece)"/>, aber gegen eine Schadensart (Bauarten halten die Arten verschieden aus).</summary>
     public static float PieceProtection(IReadOnlyList<ItemStack> parts, ArmorPiece zone, DamageType type) =>
-        Metals.PieceShare(zone) * Sum(parts, i => Protection(i.Form, i.Stuff) * Resist(i.Form, type));
+        Metals.PieceShare(zone) * ZoneProtection(parts, zone, type);
+
+    /// <summary>Was dieses Stück im Mittel von den Treffern an seiner Zone abhält; eine leere Stelle zählt mit 0.</summary>
+    public static float ZoneProtection(IReadOnlyList<ItemStack> parts, ArmorPiece zone, DamageType type) =>
+        parts.Count == 0 ? 0 : (float)SpotsOf(zone).Where(s => !OnHelm(s)).Sum(s => Coverage(s) * GuardAt(parts, s, type).Holds);
 
     /// <summary>So viel langsamer macht dieses Stück (0–1). Auch kaputte Teile wiegen.</summary>
-    public static float PieceLoad(IReadOnlyList<ItemStack> parts, ArmorPiece zone) =>
-        Metals.PieceShare(zone) * Sum(parts, i => LoadOf(i.Form), alsoBroken: true);
+    public static float PieceLoad(IReadOnlyList<ItemStack> parts, ArmorPiece zone) => (float)PieceBurden(parts).Walk;
+
+    /// <summary>So viel zählt eine Schicht unter einer schwereren an derselben Stelle (Kette unter Lamellen), siehe <see cref="PieceBurden"/>.</summary>
+    public const double SecondBurden = 1 / 3.0;
+
+    /// <summary>
+    /// Was dieses Stück seinen Träger kostet: jede Zone ein Drittel des ganzen Satzes, jede Stelle nach ihrer Fläche. An einer Stelle zählt die
+    /// schwerste Schicht ganz und eine zweite zu einem Drittel; unter Platte und Schuppen zählt die Kette nicht noch einmal. Auch kaputte Teile
+    /// wiegen.
+    /// </summary>
+    public static Burden PieceBurden(IReadOnlyList<ItemStack> parts)
+    {
+        var sum = default(Burden);
+        foreach (var at in parts.Select(p => Info(p.Id)).OfType<ArmorPartInfo>().GroupBy(i => i.Spot))
+        {
+            var forms = at.Select(i => i.Form).Where(f => f != ArmorForm.Padding).OrderByDescending(LoadOf).ToArray();
+            for (int i = 0; i < forms.Length; i++)
+                if (i == 0 || forms[0] is not (ArmorForm.Plate or ArmorForm.Scale))
+                    sum += BurdenOf(forms[i]) * (Coverage(at.Key) / 3 * (i == 0 ? 1 : SecondBurden));
+        }
+        return sum;
+    }
 
     /// <summary>Wärme des Polsters in °C.</summary>
     public static float PieceWarmth(IReadOnlyList<ItemStack> parts, ArmorPiece zone) =>
@@ -594,7 +674,7 @@ public static class ArmorParts
             var info = Info(id)!;
             yield return new ItemDef(id, $"armor_{info.Spot.ToString().ToLowerInvariant()}_{info.Form.ToString().ToLowerInvariant()}_{info.Stuff.ToString().ToLowerInvariant()}",
                 info.Form == ArmorForm.Leather ? PartName(info.Spot, info.Form) : $"{PartName(info.Spot, info.Form)} aus {StuffName(info.Stuff)}",
-                BlockRegistry.TileArmorPart0 + i, Stack: 1, Part: info);
+                BlockRegistry.TileArmorPart0 + i, Part: info);
         }
         foreach (var zone in new[] { ArmorPiece.Helmet, ArmorPiece.Chest, ArmorPiece.Legs })
             yield return new ItemDef(AssembledId(zone), "armor_" + zone.ToString().ToLowerInvariant(), ZoneName(zone),
@@ -605,7 +685,7 @@ public static class ArmorParts
         for (int i = 0; i < Metals_.Length; i++)
             yield return new ItemDef(Platelets(Metals_[i]), Metals.Key(Metals_[i]) + "_platelets", $"Metallplättchen aus {Metals.Name(Metals_[i])}",
                 BlockRegistry.TilePlatelets0 + i);
-        yield return new ItemDef(ItemIds.SewingKit, "sewing_kit", "Nähzeug", BlockRegistry.TileSewingKit, Tool: new ToolInfo(ToolKind.Needle, 1f, 60, 1));
+        yield return new ItemDef(ItemIds.SewingKit, "sewing_kit", "Nähzeug", BlockRegistry.TileSewingKit, Tool: new ToolInfo(ToolKind.Needle, 1f, 60, ItemRegistry.FistDamage));
     }
 }
 
@@ -635,4 +715,28 @@ public sealed class ArmorBook
     }
 
     public IEnumerable<KeyValuePair<int, ItemStack[]>> All => _builds;
+}
+
+/// <summary>
+/// Merkt sich, was die getragene Rüstung ihren Träger kostet (<see cref="ArmorRules.BurdenOf"/>). Der Server fragt in jedem Takt; neu gerechnet wird
+/// nur, wenn sich an der Rüstung etwas geändert hat, auch an den Teilen eines zusammengebauten Stücks.
+/// </summary>
+public sealed class BurdenMemo
+{
+    private readonly (ItemStack Stack, ItemStack[]? Parts)[] _seen = new (ItemStack, ItemStack[]?)[ArmorRules.Slots];
+    private Burden _burden;
+
+    public Burden Of(IReadOnlyList<ItemStack> armor, ArmorBook book)
+    {
+        bool same = true;
+        for (int i = 0; i < _seen.Length && i < armor.Count; i++)
+        {
+            var parts = ArmorParts.IsAssembled(armor[i].Id) ? book.Get(armor[i].Extra) : null;
+            if (_seen[i].Stack == armor[i] && ReferenceEquals(_seen[i].Parts, parts)) continue;
+            _seen[i] = (armor[i], parts);
+            same = false;
+        }
+        if (!same) _burden = ArmorRules.BurdenOf(armor, book);
+        return _burden;
+    }
 }

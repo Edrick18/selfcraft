@@ -102,10 +102,10 @@ public static class IceCream
     {
         for (int i = 0; i < SortCount; i++)
             yield return new((ushort)(ItemIds.IceMix0 + i), $"ice_mix_{Sorts[i].Key}", $"Eismasse mit {Sorts[i].Name}", Modern.IconTile((ushort)(ItemIds.IceMix0 + i)),
-                new FoodInfo(MilkSatiety, FoodGroup.Dairy), Stack: 1);
+                new FoodInfo(MilkSatiety, FoodGroup.Dairy));
         for (int i = 0; i < SortCount; i++)
             yield return new((ushort)(ItemIds.IceCream0 + i), $"ice_cream_{Sorts[i].Key}", $"{IceName(i)}", Modern.IconTile((ushort)(ItemIds.IceCream0 + i)),
-                new FoodInfo(MilkSatiety, FoodGroup.Dairy), Stack: 1);
+                new FoodInfo(MilkSatiety, FoodGroup.Dairy));
     }
 
     private static string IceName(int sort) => Sorts[sort].Name switch { "Beeren" => "Beereneis", "Trauben" => "Traubeneis", "Ananas" => "Ananaseis", var n => $"{n}eis" };

@@ -12,7 +12,7 @@ public static partial class Models
     /// <summary>Form eines Blocks der Gruppe; null nimmt den Notbehelf.</summary>
     private static IReadOnlyList<ModelBox>? DecorBlock(ushort id) => Decor.IsPicture(id)
         ? Swing(Modern.FacingOf(id), PictureShape(Decor.MotifOf(id), 1, Modern.IsOn(id) ? -16 : 0))
-        : id switch { Decor.FlowerPot => PotShape(DT(Decor.TilePot), DT(Decor.TilePotPlain)), Decor.FlowerBowl => BowlShape(DT(Decor.TileBowl), DT(Decor.TileBowlPlain)),
+        : id switch { Decor.FlowerPot or Decor.FlowerBowl => WareInBlock(id), // Models.Clayware.cs
             _ when Modern.ItemOf(id) == Decor.Antlers => TurnFront(Modern.FacingOf(id), MountedAntlers()),
             _ when Modern.ItemOf(id) == Decor.Wreath => TurnFront(Modern.FacingOf(id), WreathShape()),
             _ => null };
@@ -29,9 +29,7 @@ public static partial class Models
         _ when Decor.IsHanging(id) => HangingShape(Decor.HangingDye(id), 0, 7),
         Decor.Planter => TubForm(0),
         ItemIds.Antler => AntlerShape(5.5f),
-        ItemIds.RawFlowerPot => PotShape(BlockRegistry.TileClay, BlockRegistry.TileClay),
-        ItemIds.RawFlowerBowl => BowlShape(BlockRegistry.TileClay, BlockRegistry.TileClay),
-        _ => null,
+        _ => WareInHand(id), // Blumentopf und Blumenschale
     };
 
     // ---------------- Bilder ----------------
@@ -205,50 +203,6 @@ public static partial class Models
 
     // ---------------- Töpfe und Pflanzen ----------------
 
-    /// <summary>Achteckige Scheibe um die Blockmitte: vier gedrehte Balken, jeder eine Spur niedriger als der vorige.</summary>
-    private static void OctoDisc(List<ModelBox> l, float r, float y0, float y1, int tile, int top = -1)
-    {
-        for (int k = 0; k < 4; k++) l.Add(new(8 - r * 0.4142f, y0, 8 - r, 8 + r * 0.4142f, y1 - k * 0.02f, 8 + r, tile, RotY: k * 45, Ox: 8, Oz: 8, TopTile: top));
-    }
-
-    /// <summary>
-    /// Achteckiger Ring, außen <paramref name="r"/> weit und <paramref name="thick"/> dick: außen auf jeder Seite dasselbe Stück der bemalten
-    /// Kachel, innen ein Futter aus blankem Ton. Ringe übereinander stecken ein Stück ineinander, damit nirgends ein Spalt klafft.
-    /// </summary>
-    private static void OctoRing(List<ModelBox> l, float r, float thick, float y0, float y1, int tile, int plain)
-    {
-        float mid = r - thick * 0.5f;
-        for (int k = 0; k < 8; k++)
-        {
-            float down = (k & 1) * 0.09f; // Nachbarn sind verschieden hoch: Wo sie sich an den Ecken überdecken, flimmert nichts
-            l.Add(new(8 - r * 0.4142f, y0 + down, 8 + mid, 8 + r * 0.4142f, y1 - down, 8 + r, tile, RotY: k * 45, Ox: 8, Oz: 8, TopTile: plain));
-            l.Add(new(8 - mid * 0.4142f, y0 + 0.18f + down, 8 + r - thick, 8 + mid * 0.4142f, y1 - 0.18f - down, 8 + mid, plain, RotY: k * 45, Ox: 8, Oz: 8));
-        }
-    }
-
-    /// <summary>Blumentopf: nach oben weiter, mit breitem Rand; innen hohl.</summary>
-    private static List<ModelBox> PotShape(int clay, int plain)
-    {
-        var l = new List<ModelBox>();
-        OctoDisc(l, 2.5f, 0, 0.7f, clay, plain);
-        OctoDisc(l, 2.9f, 0.6f, 2.2f, clay, plain);
-        OctoRing(l, 3.3f, 0.9f, 1.8f, 4.3f, clay, plain);
-        OctoRing(l, 3.65f, 0.9f, 3.8f, 5.9f, clay, plain);
-        OctoRing(l, 4.1f, 1.2f, 5.45f, 7, clay, plain);
-        return l;
-    }
-
-    /// <summary>Blumenschale: breit und flach.</summary>
-    private static List<ModelBox> BowlShape(int clay, int plain)
-    {
-        var l = new List<ModelBox>();
-        OctoDisc(l, 3.8f, 0, 0.7f, clay, plain);
-        OctoDisc(l, 4.8f, 0.6f, 1.9f, clay, plain);
-        OctoRing(l, 5.5f, 1.0f, 1.6f, 4.1f, clay, plain);
-        OctoRing(l, 5.95f, 1.2f, 3.65f, 5, clay, plain);
-        return l;
-    }
-
     /// <summary>
     /// Pflanzkübel: Bretter an den freien Seiten, darauf eine Leiste, Pfosten an den freien Ecken und dort, wo zwei Ränder nach innen
     /// aufeinandertreffen. Die Erde läuft in den nächsten Kübel weiter.
@@ -286,31 +240,19 @@ public static partial class Models
         return l;
     }
 
-    /// <summary>Ein Topf für ein Viertel des Bodens oder der Brenngrube, null für alles andere.</summary>
-    private static List<ModelBox>? PotPiece(ushort id)
-    {
-        bool pot = id is ItemIds.RawFlowerPot or Decor.FlowerPot;
-        if (!pot && id is not (ItemIds.RawFlowerBowl or Decor.FlowerBowl)) return null;
-        var list = new List<ModelBox>();
-        float s = pot ? 0.8f : 0.58f;
-        Place(list, DecorItem(id) ?? DecorBlock(id)!, -8 * s, 0, -8 * s, s);
-        return list;
-    }
-
     /// <summary>Was in Topf, Schale oder Kübel steht: Erde und die Pflanzen, mehrere locker verteilt.</summary>
     private static void PotContents(List<ModelBox> list, ushort block, IReadOnlyList<ItemStack> items)
     {
         var plants = items.Where(i => !i.IsEmpty).Select(i => i.Id).ToList();
         if (plants.Count == 0) return;
         int soil = DT(Decor.TileSoil);
-        float ground = block switch { Decor.FlowerPot => 6.2f, Decor.FlowerBowl => 4.3f, _ => 8 };
-        if (block == Decor.FlowerPot) OctoDisc(list, 3.1f, 4, ground, soil);
-        else if (block == Decor.FlowerBowl) OctoDisc(list, 5, 2, ground, soil);
+        float ground = block switch { Decor.FlowerPot => 6.2f, Decor.FlowerBowl => 3.3f, _ => 8 };
+        if (block != Decor.Planter) Place(list, Filling(block, soil, ground), 8, 0, 8, 1);
         bool alone = plants.Count == 1, tub = block == Decor.Planter;
         float wide = alone ? tub ? 13 : 10 : tub ? 8 : 6.6f, high = tub ? alone ? 13 : 11 : alone ? 9.6f : 7.6f, apart = tub ? 1.3f : 1;
         ReadOnlySpan<(float X, float Z)> spots = alone ? [(0, 0)] : plants.Count == 2 ? [(-2.6f, -1.1f), (2.6f, 1.1f)] : [(-2.7f, 1.5f), (2.8f, 1.1f), (0.1f, -2.6f)];
         for (int i = 0; i < plants.Count; i++)
-            if (PlantShape(plants[i]) is { } shape) Stand(list, shape, 8 + spots[i].X * apart, ground, 8 + spots[i].Z * apart, wide * Spread(plants[i]), high);
+            if (PlantShape(plants[i]) is { } shape) Stand(list, shape, 8 + spots[i].X * apart, ground, 8 + spots[i].Z * apart, wide * Spread(plants[i]), high, BlockIds.IsMushroom(plants[i]) ? 3.4f : 0);
     }
 
     /// <summary>Wedel hängen über den Rand, Pilze und Kugelkaktus bleiben darin.</summary>
@@ -325,18 +267,18 @@ public static partial class Models
         BlockIds.BigLeaf => PfBigLeafPlant(),
         BlockIds.Bromeliad => PfBromeliad(),
         >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds => PfFlower(item - BlockIds.Flower0),
-        _ when BlockIds.IsMushroom(item) => PfMushroom(item != BlockIds.Mushroom0),
+        _ when BlockIds.IsMushroom(item) => ShroomBunch(item),
         _ => Wild(item, 0),
     };
 
     /// <summary>
-    /// Stellt eine Form mit der Mitte auf (x, y, z), höchstens so breit und so hoch. Die Kacheln wandern mit: Blätter mit durchsichtigem Rand
-    /// sehen verkleinert genauso aus wie groß.
+    /// Stellt eine Form mit der Mitte auf (x, y, z), höchstens so breit und so hoch, aber mindestens <paramref name="least"/> hoch (flache Pilze ragen dafür über den Rand). Die Kacheln
+    /// wandern mit: Blätter mit durchsichtigem Rand sehen verkleinert genauso aus wie groß.
     /// </summary>
-    private static void Stand(List<ModelBox> into, IReadOnlyList<ModelBox> parts, float x, float y, float z, float wide, float high)
+    private static void Stand(List<ModelBox> into, IReadOnlyList<ModelBox> parts, float x, float y, float z, float wide, float high, float least = 0)
     {
         var (x0, y0, z0, x1, y1, z1) = Bounds(parts);
-        float w = 16 * System.MathF.Max(x1 - x0, z1 - z0), s = System.MathF.Min(1.15f, System.MathF.Min(wide / w, high / (16 * (y1 - y0))));
+        float w = 16 * System.MathF.Max(x1 - x0, z1 - z0), h = 16 * (y1 - y0), s = System.MathF.Min(1.15f, System.MathF.Max(System.MathF.Min(wide / w, high / h), least / h));
         var moved = new List<ModelBox>();
         Place(moved, parts, x - (x0 + x1) * 8 * s, y - 0.2f - y0 * 16 * s, z - (z0 + z1) * 8 * s, s);
         for (int i = 0; i < parts.Count; i++)

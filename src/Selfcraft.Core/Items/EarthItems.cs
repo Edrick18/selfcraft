@@ -25,7 +25,7 @@ public static class EarthItems
 
     public static IEnumerable<ItemDef> Defs() =>
     [
-        new(ItemIds.WoodRammer, "wood_rammer", "Holzstampfer", Modern.IconTile(ItemIds.WoodRammer), Tool: new ToolInfo(ToolKind.Rammer, 1f, Earthen.RammerBlows, 2)),
+        new(ItemIds.WoodRammer, "wood_rammer", "Holzstampfer", Modern.IconTile(ItemIds.WoodRammer), Tool: new ToolInfo(ToolKind.Rammer, 1f, Earthen.RammerBlows, 1)),
     ];
 
     public static IEnumerable<Recipe> Recipes()

@@ -1,0 +1,98 @@
+einen halben Monat
+	half a month
+etwa einen Monat
+	about a month
+# {0} BerryBushes.Months(stage).Mid:0
+etwa {0} Monate
+	about {0} months
+Jahresmittel (°C)
+	Yearly average (°C)
+wild
+	=
+Strauch
+	Bush
+je Ernte
+	per harvest
+groß
+	large
+Eigenschaft
+	Property
+Wirkung
+	Effect
+Beerensträucher
+	Berry bushes
+# {0} kinds.Length
+{0} Arten wachsen wild, jede in ihrem Klima. Sie blühen, tragen und ruhen im Lauf des Jahres, und du kannst sie im eigenen Garten ziehen.
+	{0} kinds grow wild, each in its own climate. They bloom, bear fruit and rest over the course of the year, and you can grow them in your own garden.
+Pflücken
+	Picking
+Sind die Beeren reif, halte die rechte Maustaste auf den Strauch. Danach ist er leer und trägt bald wieder, solange es warm genug ist.
+	When the berries are ripe, hold the right mouse button on the bush. After that it is empty and soon bears again, as long as it is warm enough.
+# {0} Months(BushStage.Ripe)
+Reife Beeren hängen {0}, dann fallen sie ab.
+	Ripe berries stay on for {0}, then they fall off.
+An Blüten und Früchten siehst du, wie viel er trägt: ein karger Strauch gar nichts, ein üppiger am meisten.
+	The blossoms and fruit show you how much it bears: a barren bush nothing at all, a lush one the most.
+Bienen in der Nähe bringen mehr Beeren.
+	Bees nearby bring more berries.
+Schlägst du einen Strauch ab, fallen nur seine reifen Beeren heraus. Den Strauch selbst bekommst du nie.
+	If you chop down a bush, only its ripe berries drop. You never get the bush itself.
+# {0} Names(kinds.Where(k => k.Pace < 1))
+Durch {0} kommst du nur langsam hindurch.
+	{0} slow you down when you push through them.
+Hungrige Tiere, die Früchte mögen, fressen reife Beeren ab. Ein Zaun hält sie fern.
+	Hungry animals that like fruit eat ripe berries off the bush. A fence keeps them away.
+Ein Jahr am Strauch
+	A year in the life of a bush
+# {0} Months(BushStage.Empty), {1} Months(BushStage.Blossom), {2} Months(BushStage.Ripening)
+Leer ist er {0}, dann blüht er {1}, und die Früchte brauchen {2}, bis sie reif sind.
+	It is empty for {0}, then it blooms for {1}, and the fruit takes {2} to ripen.
+# {0} D(BerryBushes.GrowFrom), {1} D(BerryBushes.GrowTo), {2} D(BerryBushes.LoseBelow), {3} D(BerryBushes.LoseAbove)
+Unter {0} °C und über {1} °C steht alles still. Unter {2} °C und über {3} °C verliert er Blüten und Früchte.
+	Below {0} °C and above {1} °C everything stands still. Below {2} °C and above {3} °C it loses its blossoms and fruit.
+# {0} D(usual.RestBelow), {1} D(usual.WakeAbove), {2} D(currant.RestBelow), {3} D(currant.WakeAbove)
+Unter {0} °C geht er in die Winterruhe und treibt erst über {1} °C wieder aus; Johannisbeeren ruhen schon unter {2} °C und treiben ab {3} °C aus.
+	Below {0} °C it goes dormant for the winter and only sprouts again above {1} °C; currants already rest below {2} °C and sprout from {3} °C.
+Das Infofeld sagt dir, in welcher Stufe er steht und wie lange noch. Im Gewächshaus zählt die Wärme dort.
+	The info box tells you which stage it is in and for how long. In a greenhouse, the warmth in there counts.
+# {0} Cooking.ShelfLifeDays(MealKind.Jam):0, {1} Farming.ShelfLifeDays(Cooking.CrockMeal(MealKind.Jam, seal: …
+Im Winter und bis in den Frühling gibt es draußen fast nirgends frische Beeren. Koch dir vorher einen Vorrat: Marmelade hält {0} Tage, im versiegelten Steintopf {1}. Sie braucht Honig und mindestens zwei Felder Beeren.
+	In winter and well into spring there are hardly any fresh berries outside. Cook yourself a supply beforehand: jam keeps for {0} days, in a sealed crock for {1}. It needs honey and at least two slots of berries.
+Stecklinge
+	Cuttings
+# {0} BerryBushes.CutSeconds:0
+Nimm ein Messer in die Hand und halte die rechte Maustaste {0} Sekunden auf einen ausgewachsenen Strauch: Das gibt einen Steckling, von jedem Strauch einmal im Jahr.
+	Take a knife in your hand and hold the right mouse button on a fully grown bush for {0} {0?second|seconds}: this gives a cutting, once a year from each bush.
+# {0} BerryItems.CuttingHours / 24:0
+Rechtsklick auf Erde, Gras oder Acker setzt ihn ein. Er hält {0} Tage, danach ist er nur noch ein Stock.
+	Right-click soil, grass or farmland to plant it. It keeps for {0} days, after that it is just a stick.
+Nach zwei bis vier Monaten ist er ein junger Strauch, nach weiteren zwei bis vier trägt er wie ein großer.
+	After two to four months it is a young bush, and after another two to four it bears like a big one.
+Gräbst du ihn vorher wieder aus, bekommst du ihn heil zurück.
+	If you dig it up again before that, you get it back unharmed.
+Manche Sträucher haben Eigenschaften. Der Steckling erbt sie: Such dir die besten aus.
+	Some bushes have traits. The cutting inherits them: pick out the best ones.
+Boden und Dünger
+	Soil and fertilizer
+Wilde Sträucher brauchen nichts von dir. Ein gepflanzter lebt vom Boden unter ihm, auf Erde und Gras genauso wie auf dem Acker.
+	Wild bushes need nothing from you. A planted one lives on the soil beneath it, on soil and grass just as on farmland.
+# {0} Nutrients.Names[0], {1} Nutrients.Names[1], {2} Nutrients.Names[2]
+Was zählt, ist das Mittel aus {0}, {1} und {2}: unter 10 ist der Strauch karg, unter 30 kümmerlich, unter 80 gesund, darüber üppig. Ein üppiger trägt das Anderthalbfache, ein kümmerlicher die Hälfte.
+	What counts is the average of {0}, {1} and {2}: below 10 the bush is barren, below 30 stunted, below 80 healthy, above that lush. A lush one bears one and a half times as much, a stunted one half.
+# {0} Names(kinds.Where(k => k.Frugal))
+Jedes Mal, wenn Beeren reif werden, zehrt er an allen dreien, bei {0} nur halb so viel, bei alten Sträuchern von Jahr zu Jahr weniger.
+	Each time berries ripen, it uses up some of all three, only half as much for {0}, and less from year to year for old bushes.
+Von selbst erholt sich der Boden unter einem Strauch nicht. Dünger in die Hand und Rechtsklick auf den Strauch.
+	The soil under a bush does not recover by itself. Take fertilizer in your hand and right-click the bush.
+Welche wo wachsen
+	Which ones grow where
+Die Zahl der Beeren gilt für einen gesunden Strauch, im Mittel.
+	The number of berries is for a healthy bush, on average.
+Wofür
+	What for
+Wo Beeren verlangt werden, geht jede: im Kochtopf und Kuchen, auf dem Brot, in der Presse, im Speiseeis, für Farbe und Kranz. Auch die Kaktusfeige zählt dazu.
+	Where berries are called for, any kind will do: in the cooking pot and in cake, on bread, in the press, in ice cream, for paint and wreaths. Prickly pear fruit counts too.
+Moosbeeren halten doppelt so lange wie die anderen, machen aber weniger satt.
+	Cranberries keep twice as long as the others, but are less filling.
+Saft und Wein schmecken aus allen gleich.
+	Juice and wine taste the same from all of them.

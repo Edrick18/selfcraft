@@ -29,14 +29,6 @@ public sealed partial class GameServer
         return true;
     }
 
-    /// <summary>Wer Fliegenpilze isst, spürt es gleich, ob roh oder im Eintopf. <paramref name="toadstools"/>: wie viele, auch ein Bruchteil.</summary>
-    private static void TastePoison(PlayerSession s, float toadstools)
-    {
-        if (toadstools <= 0) return;
-        s.Vitals.ApplyPoison(StuffItems.AgaricHarm * toadstools, StuffItems.AgaricSeconds);
-        s.Vitals.Drunk = System.Math.Min(1, s.Vitals.Drunk + StuffItems.AgaricHigh * toadstools);
-    }
-
     /// <summary>
     /// Leere Öllampe in der Hand, Leinöl vor sich, im Fass oder im Eimer unter der Presse: Ein Liter füllt eine Lampe. Ist dort etwas anderes, geschieht, was
     /// sonst beim Anklicken geschieht.

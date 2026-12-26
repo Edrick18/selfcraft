@@ -1,3 +1,5 @@
+using Selfcraft.Core.Entities;
+
 namespace Selfcraft.Core.Items;
 
 /// <summary>Schutz je Schadensart als Anteil (0–1): wie viel eines Hiebs, Stichs und einer Wucht die Rüstung abhält.</summary>
@@ -26,18 +28,24 @@ public static class ArmorText
 
     // ---------------- Rechnung ----------------
 
-    /// <summary>Schutz der angezogenen Rüstung je Schadensart, höchstens <see cref="ArmorRules.MaxProtection"/> (wie beim Treffer).</summary>
+    /// <summary>Schutz der angezogenen Rüstung je Schadensart, im Mittel über alle Stellen.</summary>
     public static TypeShares Worn(IReadOnlyList<ItemStack> armor, ArmorBook? book) =>
         TypeShares.Of(type => ArmorRules.Protection(armor, book, type));
 
-    /// <summary>Anteil, den die Teile eines Stücks (oder ein einzelnes Teil) vom Schutz des ganzen Körpers beitragen, je Schadensart.</summary>
+    /// <summary>Schutz eines Stücks an seiner Zone (Kopf, Körper oder Beine), je Schadensart; leere Stellen zählen mit 0.</summary>
     public static TypeShares OfPiece(IReadOnlyList<ItemStack> parts, ArmorPiece zone) =>
-        TypeShares.Of(type => ArmorParts.PieceProtection(parts, zone, type));
+        TypeShares.Of(type => ArmorParts.ZoneProtection(parts, zone, type));
+
+    /// <summary>Schutz eines einzelnen Teils an seiner Stelle, je Schadensart.</summary>
+    public static TypeShares OfPart(ArmorPartInfo part) =>
+        TypeShares.Of(type => (float)(ArmorParts.GuardOf(part.Form, part.Stuff) with { Rest = 2 - ArmorParts.Resist(part.Form, type) }).Holds);
+
+    /// <summary>„Abzug 1,3 · Schutzstufe 3“: Um den Abzug wird jeder Treffer zuerst kleiner; die Stufe steht gegen die Schadensstufe des Angreifers.</summary>
+    public static string GuardText(Guard guard) => $"Abzug {guard.Flat:0.##} · Schutzstufe {guard.Level}";
 
     /// <summary>Was alles zusammen schützte, wenn man die Teile auf dem Ständer (alle drei Zonen) trüge.</summary>
     public static TypeShares OnStand(IReadOnlyList<ItemStack> slots) =>
-        TypeShares.Of(type => System.Math.Min(ArmorRules.MaxProtection,
-            Zones.Sum(zone => ArmorParts.PieceProtection(ArmorParts.PartsOfZone(slots, zone), zone, type))));
+        TypeShares.Of(type => Zones.Sum(zone => ArmorParts.PieceProtection(ArmorParts.PartsOfZone(slots, zone), zone, type)));
 
     // ---------------- Zahlen und Zeilen ----------------
 
@@ -58,9 +66,11 @@ public static class ArmorText
     {
         var lines = new List<string> { $"Schutz {Percent(ArmorRules.Protection(armor, book))} %" };
         lines.AddRange(Lines(Worn(armor, book)));
-        float warmth = ArmorRules.Warmth(armor, book), load = ArmorRules.Load(armor, book);
+        float warmth = ArmorRules.Warmth(armor, book);
+        var burden = ArmorRules.BurdenOf(armor, book);
         if (warmth > 0) lines.Add($"wärmt um {warmth:0.#} °C");
-        if (load > 0) lines.Add($"langsamer {load * 100:0.#} %");
+        if (burden.Walk > 0) lines.Add($"langsamer {burden.Walk * 100:0.#} %");
+        if (burden.Hunger > 0) lines.Add($"Hunger +{burden.Hunger * 100:0.#} %");
         return string.Join("\n", lines);
     }
 
@@ -108,7 +118,12 @@ public static class ArmorText
             if (part.Form != ArmorForm.Crest) // die Zier nutzt sich nicht ab und schützt nicht
             {
                 lines.Add(ArmorParts.Broken(s) ? "Zerbrochen" : $"Haltbarkeit {WearRules.Text(part.Durability, s.Data)}");
-                lines.Add("Schutz: " + Compact(OfPiece(alone, zone), "0.#", "+"));
+                if (part.Form == ArmorForm.Visor && !ArmorParts.Broken(s)) lines.Add(VisorText);
+                else if (!ArmorParts.Broken(s))
+                {
+                    lines.Add("Schutz hier: " + Compact(OfPart(part), "0.#"));
+                    lines.Add(GuardText(ArmorParts.GuardOf(part.Form, part.Stuff)));
+                }
             }
             AddLoadAndWarmth(lines, ArmorParts.PieceLoad(alone, zone), ArmorParts.PieceWarmth(alone, zone));
             return string.Join("\n", lines);
@@ -136,6 +151,9 @@ public static class ArmorText
         return ItemRegistry.Describe(s, nowMinutes);
     }
 
+    /// <summary>Was ein Visier bringt.</summary>
+    public static readonly string VisorText = $"Am Kopf kommt {ArmorParts.VisorHolds * 100:0} % weniger durch";
+
     private static void AddLoadAndWarmth(List<string> lines, float load, float warmth)
     {
         if (load > 0) lines.Add($"langsamer {load * 100:0.#} %");
@@ -148,12 +166,13 @@ public static class TooltipText
 {
     /// <summary>
     /// Bricht jede Zeile, die länger ist als <paramref name="max"/> Zeichen, nach dem letzten „, “ oder „; “ davor um (sonst am letzten
-    /// Leerzeichen); die Folgezeile rückt zwei Zeichen weiter ein. Kürzere Zeilen und Zeilen ohne Umbruchstelle bleiben, wie sie sind.
+    /// Leerzeichen); die Folgezeile rückt zwei Zeichen weiter ein. Kürzere Zeilen und Zeilen ohne Umbruchstelle bleiben, wie sie sind. Was herauskommt, ist
+    /// schon in der eingestellten Sprache, denn übersetzen lässt sich nur eine ganze Zeile.
     /// </summary>
     public static string Wrap(string text, int max)
     {
         var result = new List<string>();
-        foreach (var line in text.Split('\n'))
+        foreach (var line in Language.Lang.Say(text).Split('\n'))
         {
             var rest = line;
             string indent = new(' ', rest.Length - rest.TrimStart().Length);

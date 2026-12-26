@@ -1,0 +1,92 @@
+Gestein, Erz, Mineralien, Metall
+	Rock, ore, minerals, metal
+Pfeile und Bolzen
+	Arrows and bolts
+Werkzeug und Waffen
+	Tools and weapons
+Saatgut, Setzlinge, Heilkräuter
+	Seeds, saplings, medicinal herbs
+alles
+	everything
+# {0} Percent(b.Spoil)
+Essen verdirbt mit {0}
+	Food spoils at {0}
+# {0} Percent(b.Melt)
+Eis schmilzt mit {0}
+	Ice melts at {0}
+# {0} Percent(b.Cool)
+Glühendes kühlt mit {0}
+	Glowing metal cools at {0}
+viele Plätze für eine Sorte
+	many slots for one kind
+Taschen und Rucksäcke
+	Bags and backpacks
+# {0} Inventory.HotbarSize, {1} Inventory.BagSlots
+Von allein trägst du nur, was in die {0} Felder der Schnellleiste passt. Mehr Platz bringen Taschen: Rechts neben der Schnellleiste sind {1} Taschenplätze, und jede Tasche darin bringt ihre eigenen Felder mit.
+	On your own, you only carry what fits into the {0} slots of the hotbar. Bags give you more room: to the right of the hotbar are {1} bag slots, and each bag in them brings slots of its own.
+Die erste Tasche
+	The first bag
+Einen Handkorb flichtst du am ersten Tag aus zehn Schilfhalmen. Sie wachsen am Ufer; mit dem Messer gibt eine Pflanze mehr als mit der Hand.
+	You can weave a hand basket on the first day from ten reed stalks. Reed grows on the shore; with a knife, one plant gives more than by hand.
+Kein Schilf zu sehen? Folge einem Bach oder geh um einen See: Rohrkolben und Schilf stehen dort, wo das Wasser flach und süß ist. Loses Gras hält keinen Korb zusammen.
+	No reed in sight? Follow a stream or walk around a lake: cattails and reed stand where the water is shallow and fresh. Loose grass does not hold a basket together.
+Danach lohnt sich die Jagd: Drei Rohfelle in einem Gestell aus 15 Schilfhalmen sind ein Fellbeutel.
+	After that, hunting pays off: three raw hides in a frame of 15 reed stalks make a fur pouch.
+Tragen
+	Carrying
+Öffne das Inventar (E), nimm die Tasche mit einem Linksklick und lege sie in einen Taschenplatz. Im Inventar stehen dann ihre Felder.
+	Open the inventory (E), pick up the bag with a left-click and place it in a bag slot. Its slots then show up in the inventory.
+Nimmst du sie wieder heraus, bleibt alles darin. Du kannst sie umstecken, wegwerfen, abstellen oder jemandem geben.
+	If you take it out again, everything stays inside. You can move it to another slot, throw it away, put it down or give it to someone.
+Eine gefüllte Tasche am Mauszeiger tauschst du mit einem Klick gegen die im Taschenplatz. Jede behält ihren Inhalt.
+	With a filled bag on the mouse pointer, click a bag slot to swap it for the bag in there. Each one keeps its contents.
+Der helle Strich unter einer Tasche zeigt, wie voll sie ist.
+	The light line under a bag shows how full it is.
+Strg+1 bis 4 nimmt die Tasche aus dem Taschenplatz in die Hand, eine Zifferntaste oder das Mausrad führt zurück in die Schnellleiste.
+	Ctrl+1 to 4 takes the bag from the bag slot into your hand; a number key or the mouse wheel takes you back to the hotbar.
+Von allein steckt sich keine leere Tasche an. Eine gefüllte vom Boden geht in einen freien Taschenplatz; ist keiner frei, bleibt sie liegen.
+	An empty bag never puts itself on. A filled one from the ground goes into a free bag slot; if none is free, it stays where it is.
+Was wohin kommt
+	What goes where
+Aufgesammeltes legt sich zuerst auf passende Stapel, dann in eine Tasche nur für diese Sorte, dann in die Schnellleiste, zuletzt in die übrigen Taschen.
+	Things you pick up go to matching stacks first, then into a bag for just that kind, then into the hotbar, and last into the other bags.
+Felder, in die nur eine Sorte passt, haben eine eigene Farbe: grau für Erz, ocker für Pfeile, blau für Werkzeug, grün für Saatgut und Kräuter.
+	Slots that only take one kind have their own color: gray for ore, ocher for arrows, blue for tools, green for seeds and herbs.
+Gefüllte Taschen passen nur in Taschenplätze, an den Mauszeiger und auf den Boden. In Truhen, andere Taschen und Maschinen kommen nur leere.
+	Filled bags only fit into bag slots, on the mouse pointer and on the ground. Only empty ones go into chests, other bags and machines.
+Alle Taschen
+	All bags
+Felder
+	Slots
+Passt hinein
+	What fits in
+Kann sie besonders gut
+	What it does best
+Die Prozente gelten im Vergleich zur Schnellleiste. Sie wirken auch, wenn die Tasche am Boden steht oder liegt.
+	The percentages are compared to the hotbar. They also apply while the bag stands or lies on the ground.
+Abstellen
+	Putting it down
+Umschalt + Rechtsklick oben auf einen festen Block stellt die Tasche aus der Hand hin.
+	Shift + right-click on top of a solid block puts down the bag in your hand.
+Rechtsklick öffnet sie wie eine Truhe, auch für andere. Ist das Inventar schon offen, klickst du im Bild daneben darauf: So packst du zwischen mehreren Taschen und Truhen um.
+	Right-click opens it like a chest, for others too. If the inventory is already open, click the bag in the view next to it: this way you can move things between several bags and chests.
+Mit leerer Hand und Umschalt + Rechtsklick nimmst du sie samt Inhalt wieder auf. Ist sie voll, brauchst du einen freien Taschenplatz.
+	Shift + right-click with an empty hand picks it up again with everything in it. If it is filled, you need a free bag slot.
+Schlägst du sie ab oder verschwindet der Boden darunter, fällt sie als ein Stück mit allem, was darin ist.
+	If you knock it off or the ground beneath it disappears, it drops as one piece with everything in it.
+Trichter, Bänder und Greifer lassen gefüllte Taschen in Ruhe.
+	Hoppers, belts and grabbers leave filled bags alone.
+Verlieren und wiederfinden
+	Losing and finding
+Eine gefüllte Tasche am Boden verschwindet nie, auch wenn anderes längst weg ist. Leere Taschen verschwinden wie alles andere.
+	A filled bag on the ground never disappears, even when other things are long gone. Empty bags disappear like everything else.
+Feuer verbrennt Taschen nicht, weder stehende noch liegende.
+	Fire does not burn bags, whether they are standing or lying.
+Stirbst du, fallen deine Taschen mit Inhalt an der Stelle zu Boden. Du musst sie nur aufheben. Bei „Schnellleiste bleibt“ behältst du, was in der Schnellleiste war, bei „nichts geht verloren“ alles.
+	If you die, your bags drop on the spot with everything in them. You only have to pick them up. With “keep hotbar” you keep what was in the hotbar, with “lose nothing” you keep everything.
+Passt beim Betreten einer Welt etwas nicht mehr ins Gepäck, liegt es vor deinen Füßen.
+	If something no longer fits in your bags when you enter a world, it lies at your feet.
+Am Körper
+	On your body
+Andere sehen, was du trägst: den Rucksack auf dem Rücken, den Köcher über der Schulter, Korb und Umhängetasche an der Seite, den Gürtel um die Hüfte. An jeder Stelle zeigt sich nur eine Tasche, auch wenn du zwei davon hast.
+	Others can see what you carry: the backpack on your back, the quiver over your shoulder, basket and shoulder bag at your side, the belt around your hips. Only one bag shows in each place, even if you have two of them.

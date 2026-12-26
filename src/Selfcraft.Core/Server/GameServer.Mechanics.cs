@@ -55,6 +55,7 @@ public sealed partial class GameServer
         {
             ushort id = chunk.Get(x, y, z);
             if (TickedIds[id]) _active.Add(new BlockPos(o.X + x, o.Y + y, o.Z + z));
+            if (BerryBushes.Is(id)) BushArrived(chunk, new BlockPos(o.X + x, o.Y + y, o.Z + z), id); // GameServer.Berries.cs
             if (Gates.IsLift(id)) _liftChecks.Add(new BlockPos(o.X + x, o.Y + y, o.Z + z)); // stand es beim Speichern halb offen?
             // Ein Herd, der brennt, aber keinen Zustand hat (Welt von vor dem Neunummerieren), bekommt einen und geht damit aus
             if (Stoves.IsLit(id))
@@ -109,11 +110,7 @@ public sealed partial class GameServer
             switch (ContainerRules.KindOf(id))
             {
                 case ContainerKind.TripHammer: // Amboss-Umbau, Teil E; Alles bewegt sich, Teil 4: so oft, wie die Nocken den Stiel heben
-                    if (ContainerAt(p) is { } th)
-                    {
-                        TickTripHammer(th, dt * HelveMotion.StrikesPerSecond(_spin.GetValueOrDefault(p)));
-                        if (_workTick % TicksPerSecond == 0) UpdateViewers(th); // der Stand im Fenster ändert sich mit dem Stück
-                    }
+                    if (ContainerAt(p) is { } th) TickTripHammer(th, dt * HelveMotion.StrikesPerSecond(_spin.GetValueOrDefault(p)));
                     break;
                 case ContainerKind.SteamHammer: // Industrie: unter Dampf statt an der Welle
                     if (ContainerAt(p) is { } sh)
@@ -490,7 +487,7 @@ public sealed partial class GameServer
 
     // ---------------- Hebel ----------------
 
-    /// <summary>Hebel umlegen: öffnet oder schließt alle Türen, Falltüren, Gatter und Hubtore im Würfel 3 × 3 × 3 um ihn.</summary>
+    /// <summary>Hebel umlegen: öffnet oder schließt alle Türen, Falltüren, Zauntore und Hubtore im Würfel 3 × 3 × 3 um ihn.</summary>
     private void UseLever(BlockPos pos, ushort id)
     {
         bool on = id == BlockIds.Lever;
@@ -534,12 +531,8 @@ public sealed partial class GameServer
                 return IceboxInfo(c);
             case ContainerKind.Barrel:
                 return VesselInfo(c);
-            case ContainerKind.Mill or ContainerKind.Sawmill or ContainerKind.WireDrawer or ContainerKind.StampMill:
+            case ContainerKind.Mill or ContainerKind.Sawmill or ContainerKind.WireDrawer:
                 return PowerText(c.Pos); // was die Maschine macht, zeigt das Fenster als Bilder
-            case ContainerKind.TripHammer:
-                return TripHammers.Short(TripHammerState(c.Pos)) + "\n" + PowerText(c.Pos)
-                       + (ContainerAt(PowerNet.HammerAnvil(c.Pos, id)) is { Kind: ContainerKind.Anvil } anvil && RememberedRecipe(anvil) is { } wish
-                           ? $"\nGebrachte Barren werden: {wish.Name}" : "");
             case ContainerKind.SteamHammer:
                 return SteamHammerInfo(c);
             case ContainerKind.SteamBoiler:

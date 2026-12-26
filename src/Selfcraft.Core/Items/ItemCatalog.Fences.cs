@@ -1,0 +1,54 @@
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Core.Items;
+
+/// <summary>Zäune und Zauntore (<see cref="Fences"/>) in Liste, Suche und Lexikon: Alle Hölzer einer Bauart teilen sich einen Eintrag.</summary>
+public static partial class ItemCatalog
+{
+    private static ushort FenceEntry(ushort id) => (Fences.KindOf(id), Gates.IsFenceGate(id)) switch
+    {
+        (FenceKind.Board, false) => BlockIds.BoardFence,
+        (FenceKind.Board, true) => BlockIds.BoardGate,
+        (FenceKind.Rough, false) => BlockIds.RoughFence,
+        (FenceKind.Rough, true) => BlockIds.RoughGate,
+        _ => Gates.ItemOf(id),
+    };
+
+    private static IEnumerable<ushort> FenceFamily(ushort id)
+    {
+        ushort first = FenceEntry(id);
+        int woods = Fences.KindOf(id) switch { FenceKind.Board => Fences.BoardWoods, FenceKind.Rough => Fences.RoughWoods, _ => 0 }, step = Gates.IsFenceGate(id) ? Gates.FenceGateStates : 1;
+        return Enumerable.Range(0, woods).Select(w => (ushort)(first + w * step));
+    }
+
+    private static string FenceEntryName(ushort id) => (Fences.KindOf(id), Gates.IsFenceGate(id)) switch
+    {
+        (FenceKind.Board, false) => "Bretterzaun",
+        (FenceKind.Board, true) => "Zauntor",
+        (FenceKind.Rough, false) => "Grober Zaun",
+        (FenceKind.Rough, true) => "Grobes Zauntor",
+        _ => ItemRegistry.Get(id).Name,
+    };
+
+    /// <summary>Andere Wörter, unter denen man ein Zauntor, einen Steinzaun oder ein Hubtor sucht.</summary>
+    private static string FenceWords(ushort id) => Gates.IsFenceGate(id) ? "Gatter Gartentor" : Gates.IsLift(id) ? "Tor" : id == BlockIds.StoneFence ? "Trockenmauer Steinmauer" : "";
+
+    private static string FenceHelp(ushort id) => Gates.IsFenceGate(id)
+        ? (Fences.KindOf(id) switch
+        {
+            FenceKind.Board => "Gatter zum Bretterzaun, aus jedem Holz",
+            FenceKind.Rough => "Gatter zum groben Zaun, aus zehn Hölzern",
+            FenceKind.Bamboo => "Gatter zum Bambuszaun",
+            FenceKind.Iron => "Gatter zum Eisenzaun",
+            _ => "Gatter zum Flechtzaun",
+        }) + ": Geschlossen hält es Tiere so sicher auf wie der Zaun. Rechtsklick öffnet und schließt es. Zwei gleiche nebeneinander sind ein Doppeltor, beide Flügel gehen zusammen"
+        : (Fences.KindOf(id) switch
+        {
+            FenceKind.Board => "Zaun aus gesägten Brettern, aus jedem Holz",
+            FenceKind.Rough => "Zaun aus gespaltenen Stangen, dafür brauchst du keine Säge",
+            FenceKind.Bamboo => "Zaun aus Bambusrohren, mit Seil gebunden",
+            FenceKind.Stone => "Schmale Trockenmauer, die wie ein Zaun steht; setzt du sie übereinander, liegen die Decksteine nur obenauf",
+            FenceKind.Iron => "Zaun aus geschmiedeten Stäben, er brennt nicht",
+            _ => "Zaun aus geflochtenen Ruten; mit Lehmputz wird daraus eine Wand",
+        }) + ". Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden";
+}

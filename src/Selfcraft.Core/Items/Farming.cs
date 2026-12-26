@@ -186,7 +186,7 @@ public static class Farming
         ItemIds.FriedFillet => (96, 24, 1),
         _ when World.Fishes.OfItem(id) is not null => Perish(ItemIds.RawFillet),
         _ when WaterlifeItems.Perish(id) is { } kept => kept,
-        ItemIds.Berries => (48, 12, 0.25),
+        _ when BerryItems.Perish(id) is { } kept => kept, // Beeren und Stecklinge
         ItemIds.Grapes => (48, 12, 0.25), // wie Beeren (vorläufig)
         ItemIds.SoakedGrain => (72, 24, 0.25), // Keimkorn will bald gedarrt werden (vorläufig)
         ItemIds.Malt => (2160, 224, 0.25), // hält wie Korn
@@ -224,7 +224,7 @@ public static class Farming
         ItemIds.BucketMilk => (96, 96, 0), // der Eimer bleibt (LeftWhenSpoiled)
         ItemIds.Tallow => (72, 48, 0.55),
         ItemIds.CookedCattailRoot => (48, 18, 0.5), // roh hält sie sich
-        StuffItems.Porcino or StuffItems.FlyAgaric => (432, 72, 1),
+        _ when BlockIds.IsMushroom(id) => (432, 72, 1),
         // Heilmittel (vorläufig, von Claude gesetzt): Was pflanzlich oder feucht ist, verdirbt; Verbände (Leinen, Honig, Wachs, Blech) und alles auf
         // Branntwein (Tinktur, Heiltrank, auch ihre Flüssigkeiten im Fass und im Eimer) halten sich. Wo ein Gefäß dazugehört (Becher, Schüssel,
         // Topf), bleibt es beim Verderben zurück (siehe LeftWhenSpoiled), darum dort 0 Verdorbenes.
@@ -239,6 +239,7 @@ public static class Farming
         ItemIds.Dough => (48, 24, 1),
         _ when World.Larder.Keeps(id) is { } kept => kept, // Gepökeltes und Geräuchertes
         _ when IceCream.IsMix(id) => (24, 12, 0), // rohe Milch mit Obst; gefroren verdirbt nichts, das Eis schmilzt nur
+        _ when SpawnItems.Perish(id) is { } spawn => spawn, // Pilzbrut
         _ when Wrapping.Is(id) => (24, 0, 1), // nur dass es verdirbt; wie lange, sagt der Inhalt (ShelfLifeDays des Stapels)
         _ when Cooking.IsMeal(id) => (Cooking.ShelfLifeDays(Cooking.MealOf(id)) * 24 * (Cooking.IsSealed(id) ? Cooking.SealedKeeps : 1), 0, 1),
         _ => (0, 0, 0),
@@ -263,15 +264,16 @@ public static class Farming
     public static bool Blends(ushort id) => Melting.Is(id) || IsPerishable(id);
 
     /// <summary>
-    /// Was von einem Stück bleibt, wenn es verdirbt, statt Verdorbenem: bei Mahlzeiten Kochtopf, Steintopf oder Schüssel, bei Saft der Becher, bei Milch der Eimer, bei einem
+    /// Was von einem Stück bleibt, wenn es verdirbt, statt Verdorbenem: bei Mahlzeiten Kochtopf, Steintopf oder Schüssel, bei Saft der Becher, bei Milch der Eimer, beim Steckling ein Stock, bei einem
     /// Heilmittel sein Hinterlassenes (<see cref="HealInfo.Leftover"/>: Becher beim Tee, Schüssel bei der Salbe). 0 = es wird zu Verdorbenem.
     /// </summary>
     public static ushort LeftWhenSpoiled(ushort id) =>
         Cooking.IsPotMeal(id) ? ItemIds.CookingPot
-        : Cooking.IsCrockMeal(id) ? ItemIds.Crock
+        : Cooking.IsCrockMeal(id) || id == ItemIds.SpawnCrockGrown ? ItemIds.Crock
         : Cooking.IsBowlMeal(id) || IceCream.Is(id) ? ItemIds.Bowl
         : Drinks.ByCup(id) is not null ? ItemIds.Cup
         : id == ItemIds.BucketMilk ? ItemIds.Bucket
+        : BerryItems.CuttingKind(id) is not null ? ItemIds.Stick
         : Healing.Of(id)?.Leftover ?? (ushort)0;
 
     /// <summary>Was aus einem Stapel wird, dessen Frist um ist: das Hinterlassene (<see cref="LeftWhenSpoiled"/>), sonst Verdorbenes (<see cref="RotCount"/>).</summary>

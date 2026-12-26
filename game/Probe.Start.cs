@@ -17,9 +17,9 @@ public partial class Probe
         var server = s.Server!;
         await ClearHotbar(s);
         s.Client.SendChat("/gib feuerstein 3");
-        s.Client.SendChat("/gib clay_ball 20");
+        s.Client.SendChat("/gib clay_ball 40");
         s.Client.SendChat("/gib wash_pan 1");
-        await Until(() => s.Client.Inventory.CountOf(ItemIds.WashPan) == 1 && s.Client.Inventory.CountOf(ItemIds.ClayBall) == 20, 3, "Feuerstein, Ton und Pfanne bekommen");
+        await Until(() => s.Client.Inventory.CountOf(ItemIds.WashPan) == 1 && s.Client.Inventory.CountOf(ItemIds.ClayBall) == 40, 3, "Feuerstein, Ton und Pfanne bekommen");
         int Slot(ushort id) => Array.FindIndex(s.Client.Inventory.Snapshot(), x => x.Id == id);
 
         // Unterlage aus Granit vor dem Spieler
@@ -81,13 +81,13 @@ public partial class Probe
             if (vessel.At(x, y, 2)) s.Client.WorkAction(spot, WorkActionKind.Add, x, y, 2, 1);
         s.Client.WorkAction(spot, WorkActionKind.Add, 7, 7, 2, 1); // ein Würfel zu viel: rot
         await Until(() => Piece() is { } p && p.At(7, 7, 2) && p.CurrentLayer() == 2, 3, "zwei Schichten geformt");
-        // ein echter Klick: Ton oben auf einen Würfel der zweiten Schicht setzen, wo die dritte ihn will
+        // ein echter Klick: auf einen Würfel schauen, der in der dritten Schicht noch fehlt
         var (ax, ay) = Enumerable.Range(0, 256).Select(i => (X: i % 16, Y: i / 16)).First(c => c.Y % 2 == 1 && vessel.At(c.X, c.Y, 2) && vessel.At(c.X, c.Y, 1));
-        s.Player.ClayMode = 1;
-        await AimAt(s, spot, ax + 0.5, 2, ay + 0.5);
+        s.Player.ClayMode = WorkMode.ClayOne;
+        await AimAt(s, spot, ax + 0.5, 3, ay + 0.5);
         Note($"Ziel am Ton: {s.Player.WorkTarget}");
         s.Player.WorkClick(right: true);
-        await Until(() => Piece() is { } p && p.At(ax, ay, 2), 3, "Rechtsklick setzt Ton auf die anvisierte Seite");
+        await Until(() => Piece() is { } p && p.At(ax, ay, 2), 3, "Rechtsklick setzt Ton, wohin man schaut");
         await AimAt(s, spot, 8, 2, 8);
         await Seconds(0.4);
         Note($"Formen: noch {Piece()?.Wrong()} Würfel falsch, Schicht {Piece()!.CurrentLayer() + 1}");

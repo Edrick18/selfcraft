@@ -177,15 +177,15 @@ public static class HiveItems
     /// <summary>Alle Gegenstände der Gruppe. Neues nur hinten anfügen.</summary>
     public static readonly ushort[] Ids = [ItemIds.HiveMagazine, ItemIds.HiveFrame, ItemIds.WaxSheet];
 
-    public const int FrameStack = 8, FramesPerCraft = 4, SheetsPerWax = 2;
+    public const int FramesPerCraft = 4, SheetsPerWax = 2;
 
     /// <summary>Die Rezepte, bei denen es auf das Rähmchen im Raster ankommt.</summary>
     private const int FoundRecipe = 3285, CutRecipe = 3286;
 
     public static IEnumerable<ItemDef> Defs() =>
     [
-        new(ItemIds.HiveMagazine, "hive_magazine", "Magazin", Modern.IconTile(ItemIds.HiveMagazine), Stack: 8),
-        new(ItemIds.HiveFrame, "hive_frame", "Rähmchen", Modern.IconTile(ItemIds.HiveFrame), Stack: FrameStack),
+        new(ItemIds.HiveMagazine, "hive_magazine", "Magazin", Modern.IconTile(ItemIds.HiveMagazine)),
+        new(ItemIds.HiveFrame, "hive_frame", "Rähmchen", Modern.IconTile(ItemIds.HiveFrame)),
         new(ItemIds.WaxSheet, "wax_sheet", "Wachsplatte", Modern.IconTile(ItemIds.WaxSheet)),
     ];
 

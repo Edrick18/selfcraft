@@ -36,6 +36,16 @@ public static class Healing
     /// </summary>
     public const double Pause = 0.8;
 
+    /// <summary>So lange dauert eine Anwendung in voller Plattenrüstung, die am meisten im Weg ist.</summary>
+    public const double SlowestUse = 10;
+
+    /// <summary>
+    /// So lange hält man die Taste für dieses Heilmittel. Rüstung am Körper dessen, der es anlegt, macht nur das Anlegen länger
+    /// (<see cref="Burden.Heal"/>), die Heilung bleibt ganz. So in Vintage Story (CollectibleBehaviorHealingItem).
+    /// </summary>
+    public static double UseSeconds(HealInfo heal, double burden = 0) =>
+        heal.UseSeconds + System.Math.Max(0, SlowestUse - heal.UseSeconds) * System.Math.Clamp(burden, 0, 1);
+
     /// <summary>Die Wirkung dieses Gegenstands, oder null, wenn er kein Heilmittel ist.</summary>
     public static HealInfo? Of(ushort id) => ItemRegistry.Exists(id) ? ItemRegistry.Get(id).Heal : null;
 

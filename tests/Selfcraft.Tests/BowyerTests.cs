@@ -441,11 +441,8 @@ public static class BowyerTests
         public void Slot(int slot, ItemStack stack)
         {
             Server.SetSlotForTest("Anna", slot, stack);
-            Until(() => Same(Anna.Inventory[slot], stack), $"{(stack.IsEmpty ? "leer" : Name(stack.Id))} im Feld");
+            Until(() => Assert.Placed(Anna.Inventory[slot], stack), $"{(stack.IsEmpty ? "leer" : Name(stack.Id))} im Feld");
         }
-
-        /// <summary>Derselbe Stapel; Fett altert schon, während er zum Spieler unterwegs ist.</summary>
-        private static bool Same(ItemStack a, ItemStack b) => a == b || Farming.IsPerishable(b.Id) && (a.Id, a.Count, a.Extra) == (b.Id, b.Count, b.Extra);
 
         public void Hold(ItemStack stack)
         {

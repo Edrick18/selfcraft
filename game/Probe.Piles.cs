@@ -5,23 +5,131 @@ using System.Threading.Tasks;
 using Godot;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
+using Selfcraft.Core.Net;
 using Selfcraft.Core.World;
 using Selfcraft.Game.Player;
 
 namespace Selfcraft.Game;
 
-/// <summary>Dinge am Boden: Haufen aller Formen, Angelehntes, Lampen, Türme; mit Tasten und Maus gelegt und genommen; und was ein volles Lager kostet.</summary>
+/// <summary>Volle Felder in Truhe und Gepäck; Dinge am Boden: Haufen aller Formen, Angelehntes, Lampen, Türme; mit Tasten und Maus gelegt und genommen; und was ein volles Lager kostet.</summary>
 public partial class Probe
 {
     private async Task PilesLook(GameSession s)
     {
         var server = s.Server!;
         var feet = await CleanGround(s);
+        await FullStacks(s, feet);
         await PileKinds(s, feet);
         await PilesByHand(s, feet);
         await PileStore(s, feet);
         server.ClearInventoryForTest("Probe");
         WearPacks(s);
+    }
+
+    /// <summary>
+    /// Barren, Bleche, Ziegel, Kettenringe und Plättchen in wahrer Größe: einzeln, zu mehreren und so viele, wie auf eine Stelle gehen, bei Ringen und Plättchen dazu
+    /// der Haufen aus einer älteren Welt. Danach eine alte Truhe mit reicher Beute, aufgefüllt bis ins letzte Feld und auf einmal ausgeräumt.
+    /// </summary>
+    private async Task PileSizes(GameSession s)
+    {
+        var server = s.Server!;
+        var feet = await CleanGround(s);
+        ItemStack[] Heap(ushort id, int count) => [new(id, count)];
+        ItemStack[] Each(ushort id, int slots) => [.. Enumerable.Repeat(new ItemStack(id, 1), slots)];
+        ushort bar = Metals.Ingot(Metal.Copper), rings = ArmorParts.ChainRings(Metal.Iron), plates = ArmorParts.Platelets(Metal.Steel);
+        (string Name, ItemStack[][] Row)[] rows =
+        [
+            ("barren", [Heap(bar, 1), Heap(bar, 12), Heap(bar, GroundPiles.PileSize(bar))]),
+            ("bleche", [Heap(ItemIds.CopperPlate, 1), Heap(ItemIds.CopperPlate, 6), Heap(ItemIds.CopperPlate, GroundPiles.PileSize(ItemIds.CopperPlate))]),
+            ("ziegel", [Heap(ItemIds.Brick, 1), Heap(ItemIds.Brick, 10), Heap(ItemIds.Brick, GroundPiles.PileSize(ItemIds.Brick))]),
+            ("ringe", [Each(rings, 1), Each(rings, 4), Heap(rings, 64)]),
+            ("plaettchen", [Each(plates, 1), Each(plates, 4), Heap(plates, 64)]),
+        ];
+        var places = rows.SelectMany((r, i) => r.Row.Select((items, k) => (At: feet.Offset(-6 + 4 * (i % 3) + k, 0, -3 - 3 * (i / 3)), (ushort)0, items))).ToArray();
+        await Lay(s, places);
+        s.Hud.Visible = false;
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var at = places[i * 3 + 1].At.Center;
+            await Closeup(s, () => (s.Renderer.ToLocal(at + new Vec3d(0.2, 1.6, 2.4)), s.Renderer.ToLocal(at + new Vec3d(0, -0.2, 0))), $"groesse_{i + 1}_{rows[i].Name}", 52, 0.3);
+        }
+        s.Hud.Visible = true;
+        server.SetBlocks([.. places.Select(p => (p.At, BlockIds.Air))]);
+
+        var chest = feet.Offset(0, 0, -3);
+        var found = Loot.ItemsOf(Epoch.Industry, true);
+        server.ClearInventoryForTest("Probe");
+        WearPacks(s);
+        server.SetBlocks([(chest, RuinChests.Id(Epoch.Industry, true))]);
+        await Until(() => RuinChests.Is(s.Client.World.GetBlock(chest)), 5, "die alte Truhe steht");
+        LookFrom(s, Spot(feet, 0, 0, -0.6), Spot(feet, 0, 0.4, -3));
+        s.Client.UseBlock(chest);
+        await Until(() => s.InventoryScreen.IsOpen && s.Client.Container is { Kind: ContainerKind.Chest } c && c.Slots.Any(x => !x.IsEmpty), 5, "die alte Truhe ist offen");
+        await Seconds(0.8);
+        Shot("beute_1_gefunden");
+        if (s.Client.Container!.Slots.Any(x => !x.IsEmpty && x.Count > ItemRegistry.MaxStack(x.Id))) Fail("In der alten Truhe liegt mehr in einem Feld, als hineinpasst");
+        var slots = s.Client.Container.Slots.ToArray();
+        s.SetInventoryOpen(false); // aufgefüllt wird sie geschlossen: Was der Server so hineinlegt, zeigt ein offenes Fenster nicht
+        await Until(() => s.Client.Container is null, 3, "die alte Truhe ist zu");
+        int next = 0;
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (!slots[i].IsEmpty) continue;
+            ushort id = found[next++ % found.Count];
+            server.PutInContainerForTest(chest, i, new ItemStack(id, ItemRegistry.MaxStack(id)));
+        }
+        s.Client.UseBlock(chest);
+        await Until(() => s.InventoryScreen.IsOpen && s.Client.Container is { } c && c.Slots.All(x => !x.IsEmpty), 5, "jedes Feld ist voll");
+        await Seconds(0.8);
+        Shot("beute_2_voll");
+        int all = s.Client.Container.Slots.Sum(x => x.Count);
+        for (int i = 0; i < s.Client.Container.Slots.Length; i++) s.Client.ClickSlot(SlotArea.Container, i, 2);
+        await Until(() => s.Client.Container is { } c && c.Slots.Sum(x => x.Count) + s.Client.Inventory.Snapshot().Where(x => found.Contains(x.Id)).Sum(x => x.Count) == all && c.Slots.Any(x => x.IsEmpty), 5, "ausgeräumt, nichts fehlt");
+        await Seconds(0.4);
+        Shot("beute_3_ausgeraeumt");
+        s.SetInventoryOpen(false);
+        server.SetBlocks([(chest, BlockIds.Air)]);
+        server.ClearInventoryForTest("Probe");
+        WearPacks(s);
+        await Seconds(0.5);
+    }
+
+    /// <summary>
+    /// Truhe und Gepäck mit vollen Feldern verschiedener Dinge. Ein Stapel aus einer älteren Welt, größer als heute erlaubt, geht mit der Maus ganz an den Zeiger und ganz
+    /// in ein anderes Feld.
+    /// </summary>
+    private async Task FullStacks(GameSession s, BlockPos feet)
+    {
+        var server = s.Server!;
+        var ui = s.InventoryScreen;
+        WearPacks(s);
+        ItemStack Full(ushort id) => new(id, ItemRegistry.MaxStack(id));
+        ushort[] carried = [ItemIds.Firewood, BlockIds.Log, BlockIds.Planks, ItemIds.Board0, ItemIds.Stick, Metals.Ingot(Metal.Copper), ItemIds.CopperPlate, ItemIds.Gear, ItemIds.Brick];
+        ushort[] stored = [ItemIds.Hide, ItemIds.Leather, ItemIds.Linen, ItemIds.PeatPiece, ItemIds.Bowl, ItemIds.CookingPot, ItemIds.Bucket, ItemIds.Honeycomb, BlockIds.Barrel, BlockIds.Stone, ItemIds.Flour, ItemIds.Bread];
+        for (int i = 0; i < carried.Length; i++) server.SetSlotForTest("Probe", i, Full(carried[i]));
+        var chest = feet.Offset(0, 0, -3);
+        server.SetBlocks([(chest, BlockIds.Chest)]);
+        await Until(() => s.Client.World.GetBlock(chest) == BlockIds.Chest, 5, "die Truhe steht");
+        for (int i = 0; i < stored.Length; i++) server.PutInContainerForTest(chest, i, Full(stored[i]));
+        var old = new ItemStack(ItemIds.Firewood, 64);
+        server.PutInContainerForTest(chest, 12, old);
+        LookFrom(s, Spot(feet, 0, 0, -0.6), Spot(feet, 0, 0.4, -3));
+        s.Client.UseBlock(chest);
+        await Until(() => ui.IsOpen && s.Client.Container is { Kind: ContainerKind.Chest } c && c.Slots[12] == old, 5, "die Truhe ist offen");
+        await Seconds(0.8);
+        Shot("stapel_01_voll");
+        s.Client.ClickSlot(SlotArea.Container, 12, 0);
+        await Until(() => s.Client.Cursor == old, 3, "der alte Stapel hängt ganz am Mauszeiger");
+        await Seconds(0.4);
+        Shot("stapel_02_genommen");
+        s.Client.ClickSlot(SlotArea.Container, 14, 0);
+        await Until(() => s.Client.Cursor.IsEmpty && s.Client.Container!.Slots[14] == old, 3, "und liegt ganz im anderen Feld");
+        await Seconds(0.4);
+        Shot("stapel_03_abgelegt");
+        s.SetInventoryOpen(false);
+        server.SetBlocks([(chest, BlockIds.Air)]);
+        server.ClearInventoryForTest("Probe");
+        await Seconds(0.5);
     }
 
     /// <summary>Alles auf einmal hinstellen: je Stelle der Block (0 = der, der zum Inhalt gehört) und was darin liegt.</summary>
@@ -44,39 +152,41 @@ public partial class Probe
         var server = s.Server!;
         ushort copper = Metals.Ingot(Metal.Copper);
         ItemStack Tool(Metal metal, int kind) => new((ushort)(ItemIds.MetalTool0 + 7 * (int)metal + kind), 1);
-        ItemStack[] rows =
-        [
-            new(copper, 5), new(copper, 37), new(Metals.Ingot(Metal.Bronze), 64), new(ItemIds.Brick, 64), new(ItemIds.RoofTile, 40), new(ItemIds.SlatePlate, 64),
-            new(ItemIds.Stick, 30), new(ItemIds.Bone, 40), new(ItemIds.BambooStakes, 64), new(ItemIds.ReedStalk, 64), new(ItemIds.BowStave, 13), new(ItemIds.CastIronPipe, 16),
-            new(ItemIds.Leather, 20), new(ItemIds.Hide, 12), new(ItemIds.Linen, 32), new(ItemIds.CopperPlate, 24), new(ItemIds.Glass, 32), new(ItemIds.Cordage, 22),
-            new(ItemIds.Charcoal, 20), new(ItemIds.StoneChunk, 64), new(ItemIds.CopperNugget, 40), new(ItemIds.ClayBall, 36), new(ItemIds.Flour, 64), new(ItemIds.Screws, 40),
-        ];
-        var heaps = rows.Select((x, i) => (feet.Offset(-5 + 2 * (i % 6), 0, -3 - 2 * (i / 6)), (ushort)0, new[] { x })).ToArray();
-        await Lay(s, heaps);
+        // Jede Zeile der Tabelle, voll und daneben angebrochen; hinten das Feuerholz
+        (ushort Id, int Size)[] rows = [.. GroundHeaps.All.Select(h => (Id: h.Items[^1], h.Size)), (ItemIds.Firewood, FireRules.PileMax)];
+        var pairs = rows.SelectMany((r, i) => new[] { r.Size, System.Math.Max(1, r.Size * 3 / 8) }.Select((n, k) => (At: feet.Offset(-9 + 3 * (i % 7) + k, 0, -3 - 2 * (i / 7)), Stack: new ItemStack(r.Id, n)))).ToArray();
+        var wood = pairs.Where(p => p.Stack.Id == ItemIds.Firewood).ToArray();
+        server.SetBlocks([.. wood.Select(p => (p.At, Piles.Block(p.Stack.Count)))]);
+        foreach (var p in wood) server.PutInContainerForTest(p.At, 0, p.Stack);
+        await Lay(s, [.. pairs.Except(wood).Select(p => (p.At, (ushort)0, new[] { p.Stack }))]);
         s.Hud.Visible = false;
-        LookFrom(s, Spot(feet, 0, 1.2, 2), Spot(feet, 0, 0.2, -5));
+        LookFrom(s, Spot(feet, 0, 2.6, 2.5), Spot(feet, 0, 0, -5.4));
         await Seconds(0.7);
         Shot("boden_01_alle");
-        for (int row = 0; row < 4; row++)
-            for (int half = 0; half < 2; half++)
-            {
-                var at = heaps[row * 6 + half * 3 + 1].Item1.Center;
-                await Closeup(s, () => (s.Renderer.ToLocal(at + new Vec3d(0.3, 1.9, 3.1)), s.Renderer.ToLocal(at + new Vec3d(0, -0.15, 0))), $"boden_02_reihe_{row + 1}_{half + 1}", 48, 0.3);
-            }
-        server.SetBlocks([.. heaps.Select(h => (h.Item1, BlockIds.Air))]);
+        for (int i = 0; i < rows.Length; i += 2)
+        {
+            var at = pairs[i * 2].At.Center + new Vec3d(i % 7 == 6 ? 0.5 : 2, 0, 0);
+            await Closeup(s, () => (s.Renderer.ToLocal(at + new Vec3d(0.3, 2, 2.9)), s.Renderer.ToLocal(at + new Vec3d(0, -0.2, 0))), $"boden_02_paar_{i / 2 + 1:00}", 52, 0.3);
+        }
+        server.SetBlocks([.. pairs.Select(p => (p.At, BlockIds.Air))]);
         await Seconds(0.5);
 
-        // halb und voll nebeneinander; Bretter und Torf, sobald es sie gibt
-        ushort[] pairs = [.. new ushort[] { ItemIds.Brick, ItemIds.Board0, ItemIds.Bone, ItemIds.ReedStalk, ItemIds.PeatPiece, ItemIds.Flour, ItemIds.Wheat, ItemIds.Stick }.Where(ItemRegistry.Exists)];
-        var both = pairs.SelectMany((id, i) => new[] { 1, 2 }.Select(k =>
-            (feet.Offset(-5 + 3 * (i % 4) + (k - 1), 0, -3 - 3 * (i / 4)), (ushort)0, new[] { new ItemStack(id, GroundPiles.PileSize(id) * k / 2) }))).ToArray();
-        await Lay(s, both);
-        for (int i = 0; i < pairs.Length; i++)
+        // Was je Viertel oder allein liegt, und Haufen aus älteren Welten, die größer sind als heute
+        ushort lump = OreLumps.All.First();
+        ItemStack[] Four(ushort id) => [.. Enumerable.Repeat(new ItemStack(id, 1), 4)];
+        ItemStack[][] others =
+        [
+            Four(ItemIds.Flour), Four(ItemIds.Wheat), [new(ItemIds.Hide, 1)], [new(ItemIds.ShapedStave, 1)], [new(ItemIds.Compost, 1)], [new(lump, 4)],
+            [new(lump, 64)], [new(ItemIds.Flour, 64)], [new(ItemIds.Brick, 64)], [new(ItemIds.Hide, 16)], [new(ItemIds.Charcoal, 32)], [new(ItemIds.StoneChunk, 7)],
+        ];
+        var single = others.Select((x, i) => (At: feet.Offset(-5 + 2 * (i % 6), 0, -3 - 2 * (i / 6)), (ushort)0, x)).ToArray();
+        await Lay(s, single);
+        for (int i = 0; i < single.Length; i += 3)
         {
-            var mid = both[i * 2].Item1.Center + new Vec3d(0.5, 0, 0);
-            await Closeup(s, () => (s.Renderer.ToLocal(mid + new Vec3d(0.4, 1.3, 2.3)), s.Renderer.ToLocal(mid + new Vec3d(0, -0.1, 0))), $"boden_02_halb_voll_{ItemRegistry.Get(pairs[i]).Key}", 48, 0.3);
+            var at = single[i + 1].At.Center;
+            await Closeup(s, () => (s.Renderer.ToLocal(at + new Vec3d(0.3, 1.9, 3.1)), s.Renderer.ToLocal(at + new Vec3d(0, -0.15, 0))), $"boden_02_{(i < 6 ? "einzeln" : "aus_alten_welten")}_{i / 3 % 2 + 1}", 50, 0.3);
         }
-        server.SetBlocks([.. both.Select(h => (h.Item1, BlockIds.Air))]);
+        server.SetBlocks([.. single.Select(h => (h.At, BlockIds.Air))]);
         await Seconds(0.5);
 
         // eine Mauer im Norden: Angelehntes davor; daneben zu zweit und zu viert Liegendes, Lampen, ein Turm, ein Haufen auf dem Tisch
@@ -98,7 +208,7 @@ public partial class Probe
         var things = leaning.Select((x, i) => (feet.Offset(-5 + 2 * i, 0, -7), GroundPiles.Leaning, x))
             .Concat(flat.Select((x, i) => (feet.Offset(-5 + 2 * i, 0, -4), (ushort)0, x)))
             .Append((table.Offset(0, 1, 0), (ushort)0, [new(ItemIds.Stick, 24)]))
-            .Append((feet.Offset(6, 0, -4), (ushort)0, [new(ItemIds.Brick, 64)])).Append((feet.Offset(6, 1, -4), (ushort)0, [new(copper, 64)])).Append((feet.Offset(6, 2, -4), (ushort)0, [new(ItemIds.Bread, 2), new(lamp, 1)])).ToArray();
+            .Append((feet.Offset(6, 0, -4), (ushort)0, [new(ItemIds.Brick, 24)])).Append((feet.Offset(6, 1, -4), (ushort)0, [new(copper, 64)])).Append((feet.Offset(6, 2, -4), (ushort)0, [new(ItemIds.Bread, 2), new(lamp, 1)])).ToArray();
         await Lay(s, things);
         LookFrom(s, Spot(feet, 0, 0.6, 1), Spot(feet, 0, 0.5, -7));
         await Seconds(0.7);
@@ -150,11 +260,11 @@ public partial class Probe
         for (int i = 0; i < 3; i++) await Click(sneak: true);
         await Until(() => s.Client.Inventory[0].Count == 11 && s.Client.World.GetBlock(spot) == GroundPiles.From, 3, "drei Barren liegen");
         await Click(sneak: true, many: true);
-        await Until(() => s.Client.Inventory[0].Count == 3 && s.Client.World.GetBlock(spot) == GroundPiles.From + 1, 3, "mit Strg acht auf einmal");
+        await Until(() => s.Client.Inventory[0].Count == 7 && s.Client.World.GetBlock(spot) == GroundPiles.From, 3, "mit Strg vier auf einmal");
         await Seconds(0.3);
         Shot("boden_07_hingelegt");
         await Click(sneak: false);
-        await Until(() => s.Client.Inventory[0].Count == 4, 3, "einen genommen");
+        await Until(() => s.Client.Inventory[0].Count == 8, 3, "einen genommen");
         s.Client.SelectSlot(5);
         await Click(sneak: true);
         await Until(() => s.Client.World.GetBlock(spot) == BlockIds.Air && s.Client.Inventory.CountOf(copper) == 14, 3, "der Rest auf einmal");
@@ -180,7 +290,8 @@ public partial class Probe
     /// <summary>Ein Lager aus 384 Haufen auf einem halben Chunk: wie lange es dauert, bis es zu sehen ist, und was ein Bild dann kostet.</summary>
     private async Task PileStore(GameSession s, BlockPos feet)
     {
-        ushort[] goods = [Metals.Ingot(Metal.Copper), ItemIds.Brick, ItemIds.Stick, ItemIds.Bone, ItemIds.Leather, ItemIds.StoneChunk, ItemIds.Flour, ItemIds.RoofTile, ItemIds.ReedStalk, ItemIds.CopperPlate, ItemIds.ClayBall, ItemIds.Charcoal];
+        ushort[] goods = [Metals.Ingot(Metal.Copper), ItemIds.Brick, ItemIds.Stick, ItemIds.Bone, ItemIds.Leather, ItemIds.StoneChunk, ItemIds.Lime, ItemIds.RoofTile, ItemIds.ReedStalk, ItemIds.CopperPlate, ItemIds.ClayBall, ItemIds.Charcoal];
+        ushort[] even = [.. goods.Where(g => GroundPiles.CarriesMore([new(g, GroundPiles.PileSize(g))]))]; // nur darauf liegt noch etwas
         s.Hud.Visible = false;
         var viewport = GetViewport().GetViewportRid();
         RenderingServer.ViewportSetMeasureRenderTime(viewport, true);
@@ -193,7 +304,7 @@ public partial class Probe
         var places = new List<(BlockPos, ushort, ItemStack[])>();
         for (int i = 0; i < 384; i++)
         {
-            ushort id = goods[i % 16 * 3 / 4 % goods.Length];
+            ushort id = i < 192 ? even[i % 16 % even.Length] : goods[i % 16 * 3 / 4];
             places.Add((feet.Offset(-8 + i % 16, i / 192, -3 - i / 16 % 12), 0, [new(id, GroundPiles.PileSize(id))]));
         }
         ulong from = Time.GetTicksMsec();

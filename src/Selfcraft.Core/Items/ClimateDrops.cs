@@ -11,7 +11,7 @@ public static class ClimateDrops
     /// <summary>Mittlere Zahl der Stöcke: verholztes Kaktusgerippe, dürrer Strauch und Ginster, kleine Zwergsträucher.</summary>
     public const double CactusSticks = 1, ShrubSticks = 1.4, DwarfSticks = 0.4;
 
-    /// <summary>Wie oft steiniger Sand einen Stein und ein Zwergstrauch der Tundra Beeren hergibt.</summary>
+    /// <summary>Wie oft steiniger Sand einen Stein und ein Zwergstrauch der Tundra Moosbeeren hergibt.</summary>
     public const double StoneChance = 0.2, DwarfBerryChance = 0.3;
 
     /// <summary>Früchte eines Feigenkaktus im Mittel (sie zählen als Beeren).</summary>
@@ -45,14 +45,14 @@ public static class ClimateDrops
                 Add(ItemIds.DryGrass, 1.5, 0.5);
                 break;
             case BlockIds.PricklyPear:
-                Add(ItemIds.Berries, PearBerries, 1);
+                Add(ItemIds.CactusFig, PearBerries, 1);
                 break;
             case BlockIds.DryShrub or BlockIds.Broom:
                 Add(ItemIds.Stick, ShrubSticks, 0.4);
                 break;
             case BlockIds.DwarfShrub:
                 Add(ItemIds.Stick, DwarfSticks);
-                Add(ItemIds.Berries, DwarfBerryChance);
+                Add(ItemIds.Cranberries, DwarfBerryChance);
                 break;
             case BlockIds.SavannaGrass: // wie hohes Gras: nur geschnitten
                 if (cuts) Add(ItemIds.DryGrass, ToolForms.DryGrass(tool));

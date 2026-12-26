@@ -113,6 +113,7 @@ public static class RotorTests
             Hold(ItemIds.Sail);
             a.UseBlock(wind);
             Assert.Eventually(() => a.World.GetBlock(wind) == Rotors.Make(RotorKind.WindSmall, 0, 1), Pump, "erster Segelsatz");
+            Hold(ItemIds.Sail); // ein Satz ist ein ganzes Feld, der zweite liegt im nächsten
             a.UseBlock(wind);
             ushort full = Rotors.Make(RotorKind.WindSmall, 0, 2);
             Assert.Eventually(() => a.World.GetBlock(wind) == full && a.Inventory.CountOf(ItemIds.Sail) == 0, Pump, "zweiter Satz, alle Segel verbraucht");

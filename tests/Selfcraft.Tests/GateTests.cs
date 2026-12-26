@@ -64,7 +64,7 @@ public static class GateTests
     public static void IdsGoThereAndBack()
     {
         Assert.Equal(BlockIds.OverheadEnd, BlockIds.GatesFrom, "gleich hinter der Freileitung");
-        Assert.Equal(56, BlockIds.GatesEnd - BlockIds.GatesFrom, "zwei Falltüren, ein Gatter, zwei Hubtore");
+        Assert.Equal(56, BlockIds.GatesEnd - BlockIds.GatesFrom, "zwei Falltüren, das Flechtzauntor mit der Angel links, zwei Hubtore");
         var seen = new HashSet<ushort>();
         foreach (ushort hatch in Hatches)
             for (int facing = 0; facing < 4; facing++)
@@ -295,16 +295,16 @@ public static class GateTests
                     Assert.True(open == at < 0, $"{def.Name}, Gatter {(open ? "offen" : "zu")}: {at:0.00}");
                 }
             }
-        // Spieler springen über ein geschlossenes Gatter wie über den Zaun
+        // Auch Spieler springen über keins von beiden (mehr dazu in FenceTests)
         foreach (ushort id in new[] { BlockIds.WattleFence, Gates.FenceGate(0, false) })
         {
             var w = Ground();
             for (int x = -8; x <= 8; x++) w.Set(x, 0, 0, id);
             var body = new PlayerBody { Position = new Vec3d(0.5, 0, 3) };
             Run(w, body, Forward, 1.5);
-            Assert.True(body.Position.Z > 1, "hält im Gehen auf");
+            Assert.True(body.Position.Z > 0.8, "hält im Gehen auf");
             Run(w, body, new MoveInput(1, 0, true, false, false), 2);
-            Assert.True(body.Position.Z < 0, "im Sprung kommt der Spieler hinüber");
+            Assert.True(body.Position.Z > 0.8, "im Sprung kommt der Spieler nicht hinüber");
         }
     }
 
@@ -361,7 +361,7 @@ public static class GateTests
             string name = BlockRegistry.Get(item).Name;
             Assert.True(ItemCatalog.Listed.Any(d => d.Id == item) && ItemCatalog.Source(item).Length > 20 && ItemCatalog.Explains(item), $"{name}: im Katalog, mit Text");
             var recipe = Recipes.All.Single(r => r.Output.Id == item);
-            Assert.True(recipe.Id is >= 1230 and <= 1239 && recipe.Cells.Length == recipe.Inputs.Length, $"{name}: Rezept {recipe.Id}");
+            Assert.True(recipe.Id is >= 1230 and <= 1239 && recipe.Cells.Length == recipe.Inputs.Length + (recipe.Tool == ToolKind.None ? 0 : 1), $"{name}: Rezept {recipe.Id}");
             Assert.True(!Models.Item(item).IsEmpty, $"{name}: Form in der Hand");
             var icon = TextureAtlas.BuildGridRgba(BlockRegistry.Get(item).ItemTile);
             Assert.True(Enumerable.Range(0, icon.Length / 4).Count(i => icon[i * 4 + 3] >= 128) is > 60 and < 250, $"{name}: Symbol aus dem Modell");

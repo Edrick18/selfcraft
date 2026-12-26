@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Godot;
+using Selfcraft.Core.Client;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.Server;
 
@@ -31,7 +33,8 @@ public partial class MainMenu : Control
     private Control _content = null!;
     private bool _built;
     private VBoxContainer _page = null!;
-    private PanelContainer _slip = null!, _nameBoard = null!;
+    private PanelContainer _slip = null!, _nameBoard = null!, _tongues = null!;
+    private int _tongue; // Stand von Lang.Version, den die Tafel zeigt
     private Label _message = null!;
     private LineEdit _name = null!;
     private CharacterScreen? _character;
@@ -85,6 +88,7 @@ public partial class MainMenu : Control
     public override void _Process(double delta)
     {
         if (!_built && UiFont.Prepare().IsCompleted) Build();
+        if (_built && _tongue != Lang.Version) ShowTongue();
     }
 
     /// <summary>Die Bretter aufhängen, sobald die Schrift gezeichnet ist; vorher steht nur der Abend da. Wer schon eher eine Seite aufruft, wartet auf die Schrift.</summary>
@@ -113,10 +117,44 @@ public partial class MainMenu : Control
         _page = new VBoxContainer { Theme = UiTheme.Planks, Modulate = Dusk };
         _page.MinimumSizeChanged += Settle;
         _content.AddChild(_page);
+        _content.AddChild(_tongues = Tongues());
+        _tongues.MinimumSizeChanged += HangTongues;
         Resized += Arrange;
         ShowStart();
         if (_pendingMessage is not null) ShowMessage(_pendingMessage);
     }
+
+    /// <summary>Die Wahl der Sprache, oben rechts und in beiden Sprachen beschriftet: Auch wer kein Deutsch kann, sieht sie sofort.</summary>
+    private PanelContainer Tongues()
+    {
+        var board = new PanelContainer { Theme = UiTheme.Planks, Modulate = Dusk };
+        board.AddThemeStyleboxOverride("panel", UiTheme.Plank);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 8);
+        board.AddChild(row);
+        row.AddChild(Written(new Label { Text = GameOptions.Language.Name }, 17));
+        var together = new ButtonGroup();
+        foreach (var step in GameOptions.Language.Steps)
+        {
+            var button = new Button { Text = step.Text, ToggleMode = true, ButtonGroup = together };
+            button.Pressed += () => GameSettings.Set(GameOptions.Language, step.Value);
+            row.AddChild(Written(button, 17));
+        }
+        return board;
+    }
+
+    /// <summary>Den Knopf der eingestellten Sprache drücken; die Bretter sind mit anderen Wörtern anders breit.</summary>
+    private void ShowTongue()
+    {
+        _tongue = Lang.Version;
+        int at = GameOptions.Language.Nearest(GameSettings.Options[GameOptions.Language]);
+        _tongues.GetChild(0).GetChild<Button>(1 + at).SetPressedNoSignal(true);
+        if (!GameSettings.IsNamed && _name.Text is "Spieler" or "Player") _name.Text = GameSettings.PlayerName;
+        Arrange();
+    }
+
+    /// <summary>Die Tafel mit der Sprache (für den Probelauf).</summary>
+    public Control LanguageBoard => _tongues;
 
     public override void _ExitTree()
     {
@@ -174,7 +212,15 @@ public partial class MainMenu : Control
             }
         foreach (var node in _content.FindChildren("*", "", true, false))
             if (node is Control text && text.HasMeta(Grows)) text.AddThemeFontSizeOverride("font_size", Math.Max((int)text.GetMeta(Least), Text((int)text.GetMeta(Grows))));
+        HangTongues();
         Settle();
+    }
+
+    /// <summary>Die Tafel mit der Sprache hängt immer ganz im Bild: Wie breit sie mit einer anderen Schriftgröße ist, steht erst ein Bild später fest.</summary>
+    private void HangTongues()
+    {
+        _tongues.Size = _tongues.GetCombinedMinimumSize();
+        _tongues.Position = new Vector2(Size.X - _tongues.Size.X - 16, 16);
     }
 
     private Vector2 _beam; // Mitte der Balkenoberkante im Bild
@@ -381,7 +427,7 @@ public partial class MainMenu : Control
             foreach (var (dir, info) in worlds)
             {
                 string folder = Path.GetFileName(dir);
-                var row = WorldRow(info!.Name, info.LastPlayed.ToLocalTime().ToString("dd.MM.yyyy HH:mm"));
+                var row = WorldRow(info!.Name, info.LastPlayed.ToLocalTime().ToString(Lang.Current == GameLanguage.English ? "yyyy-MM-dd HH:mm" : "dd.MM.yyyy HH:mm"));
                 row.Pressed += () =>
                 {
                     if (TakeName(out var player)) _main.StartLocal(folder, info.Name, null, player);
@@ -400,13 +446,13 @@ public partial class MainMenu : Control
     /// <summary>Ein Brett der Liste: links der Name der Welt, rechts, wann sie zuletzt gespielt wurde.</summary>
     private static Button WorldRow(string name, string when)
     {
-        var row = new Button { TooltipText = name };
+        var row = Speech.Own(new Button { TooltipText = name });
         var lines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
         lines.AddThemeConstantOverride("separation", -4);
         lines.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 0);
         (lines.OffsetLeft, lines.OffsetRight) = (12, -12);
-        var title = new Label { Text = name, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
-        var date = new Label { Text = when };
+        var title = Speech.Own(new Label { Text = name, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis });
+        var date = Speech.Own(new Label { Text = when });
         date.AddThemeColorOverride("font_color", UiTheme.LightSoft);
         lines.AddChild(Written(title, 18));
         lines.AddChild(Written(date, 16));

@@ -579,13 +579,13 @@ public static class GraphicsTests
 
     /// <summary>
     /// Grafik-Plan, Teil 29: Im Wald liegt Laubstreu (der Server schickt sie mit dem Klima der Säulen, Boden trägt sie statt der
-    /// Wiesenfläche in der Kennung, Laub nicht), auf der Wiese keine. Im Wald wachsen Pilze, wenig hohes Gras und liegen mehr Steine.
+    /// Wiesenfläche in der Kennung, Laub nicht), auf der Wiese keine. Wo Pilze wachsen, sagt ihr Myzel (MushroomTests).
     /// </summary>
     [Test]
     public static void ForestFloorLitterAndMushrooms()
     {
         var g = new TerrainGenerator(4711) { MeanTemperature = (_, _) => 12 };
-        int forestCols = 0, meadowCols = 0, shrooms = 0;
+        int forestCols = 0, meadowCols = 0;
         double litterWood = 0, litterMeadow = 0;
         for (int x = 0; x < 4096; x += 3)
         for (int z = 0; z < 4096; z += 3)
@@ -595,24 +595,21 @@ public static class GraphicsTests
             if (!wood && !open) continue;
             int h = g.SurfaceHeight(x, z);
             if (h < WorldConstants.SeaLevel + 3) continue;
-            ushort id = g.Undergrowth(x, z, h, f - 0.5);
+            Assert.True(!BlockIds.IsMushroom(g.Undergrowth(x, z, h, f - 0.5)), "der Bewuchs setzt keine Pilze mehr");
             if (wood)
             {
                 forestCols++;
                 litterWood += g.ForestFloor(x, z);
-                if (BlockIds.IsMushroom(id)) shrooms++;
             }
             else
             {
                 meadowCols++;
                 litterMeadow += g.ForestFloor(x, z);
-                Assert.True(!BlockIds.IsMushroom(id), "keine Pilze auf der Wiese");
             }
         }
         Assert.True(forestCols > 500 && meadowCols > 500, $"genug Säulen ({forestCols} Wald, {meadowCols} Wiese)");
         Assert.True(litterWood / forestCols > 0.6, $"Wald: Laubstreu im Mittel {litterWood / forestCols:0.00}");
         Assert.True(litterMeadow / meadowCols < 0.05, $"Wiese: Laubstreu im Mittel {litterMeadow / meadowCols:0.00}");
-        Assert.True(shrooms > forestCols * 0.003, $"Wald: {shrooms} Pilze auf {forestCols} Säulen");
 
         // Kennung: Boden mit Streu ab Stufe 32, Laub behält die Wiesenfläche; das Klima mit Streu kommt heil durchs Netz
         var climate = ColumnClimate.Build(0, 0, (_, _) => 12, (_, _) => 120, (x, _) => x < 8 ? 0 : 1);
@@ -626,17 +623,6 @@ public static class GraphicsTests
         var back = (ChunkDataMsg)Protocol.Decode(Protocol.Encode(new ChunkDataMsg(chunk)).AsSpan(4));
         Assert.True(back.Chunk.Climate is { } c && c.AsSpan().SequenceEqual(climate), "Klima mit Streu im Netz unverändert");
 
-        // Pilze: Pflanzen ohne Wind, mit eigener Zeichnung
-        for (int i = 0; i < BlockIds.MushroomKinds; i++)
-        {
-            var def = BlockRegistry.Get((ushort)(BlockIds.Mushroom0 + i));
-            Assert.True(def.Render == RenderKind.Plant && def.NeedsSupport && !def.Solid, $"{def.Name}: Pflanze am Boden");
-            int seen = 0;
-            for (int y = 0; y < TextureAtlas.TileSize; y++)
-            for (int x = 0; x < TextureAtlas.TileSize; x++)
-                if (TextureAtlas.PixelHi(BlockRegistry.TileMushroom0 + i, x, y).A > 0) seen++;
-            Assert.True(seen > 60, $"{def.Name}: Zeichnung ({seen} Punkte)");
-        }
         var map = Floor();
         map.SetBlock(new BlockPos(5, 101, 5), BlockIds.Mushroom0);
         var m = ChunkMesher.Build(map, new ChunkPos(0, 3, 0)).Opaque;

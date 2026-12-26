@@ -89,7 +89,7 @@ public sealed partial class GameServer
         if (ContainerAt(m.Pos) is not { } c) return;
         if (ReferenceEquals(Opened(s), c)) CloseContainer(s);
         else if (Array.FindIndex(s.Sides, w => w.Block == c.Pos) is >= 0 and var side) CloseSide(s, side);
-        else Beside(s, () => { if (ContainerRules.IsPlain(c.Kind)) UseContainer(s, c.Pos); else HandleUse(s, m.Pos); });
+        else Beside(s, () => { s.UseMany = false; if (ContainerRules.IsPlain(c.Kind)) UseContainer(s, c.Pos); else HandleUse(s, m.Pos); });
     }
 
     /// <summary>Der gewöhnliche Weg hinein: Karren, Ausbeute und Lore öffnen sich, ein Boot zeigt seinen Laderaum.</summary>

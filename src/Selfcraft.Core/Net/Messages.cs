@@ -165,12 +165,16 @@ public enum MessageType : byte
     OpenBeside = 211, CloseSide = 212, SideWindow = 213, // mehrere Behälter zugleich offen (Net/WindowMessages.cs)
     FarWish = 214, FarTile = 215, FarStale = 216, FarRefuse = 217, // Fernland (Net/FarMessages.cs)
     Handwork = 218, // ein Schlag mit dem Werkzeug auf etwas, das in der Welt liegt
+    TendBush = 219, BushInfo = 220, // Beerensträucher: pflücken und schneiden, Auskunft (Net/BerryMessages.cs)
+    Shrooms = 223, // wie die Pilze hier heißen, und was der Spieler von ihnen weiß (Net/ShroomMessages.cs)
+    InspectShrooms = 225, ShroomInfo = 226, // Pilzzucht: was in diesem Block wächst
+    EntityMood = 230, // Stimmung eines Tiers: aufmerksam, drohend, schleichend, fressend, ruhend (Net/BeastMessages.cs)
 }
 
 public static class Protocol
 {
     /// <summary>Bei jeder inkompatiblen Änderung erhöhen.</summary>
-    public const int Version = 93; // 93: Körper für Gefäße, Geräte, Betten und Haufen, das Türblatt steht auf der Seite des Betrachters; 92: Fernland kennt die Unterkante der Kronen, die Stämme, die Laubstreu und die Schichten der Wände (FarTile.Under, Wood, Stem, Litter, LayersAt); 91: Fernland (FarWishMsg, FarTileMsg, FarStaleMsg, FarRefuseMsg; WelcomeMsg nennt, wie weit); 90: Nebenfenster und weitere Klicks im Inventar, Haufen am Boden; 89: Leben im Wasser (Fischarten 9 bis 18, Wesen 37 bis 45); 87: Sichtweite im laufenden Spiel (ViewDistanceMsg; WelcomeMsg nennt die Obergrenze des Servers); 86: Taschen und Rucksäcke (Inventar mit wechselnder Länge und Standnummer); 85: Waffen mit Patronen, Magazine, leere Hülsen; 84: Bienenstöcke, Honigschleuder und Imkerei; 83: Härten (Glut und Zustand in Hand, Nebenhand und am Boden); 80: Bogenbau (Bogenteile, Schnitzbock, Schnitzen am Boden, Holzart an Bögen); 77: Werkzeugmaschinen, Messing, Stahlstange; 76: Fernwaffen; 75: Klangzahlen mit zwei Byte (Platz für mehr als 255 Klänge); 73: Wasserwelt (Blockgruppe 34, Wesen 32 bis 36); 72: Rauch im Raum; 71: Eis und Schnee (Eistruhe, Eisschrank, Fass und Eimer mit Eis); 70: Edelstahl (Gefriertruhe, Speiseeis); 69: Gestein, Erze und Flüsse; 68: Klopfen und Schmieden von selbst; 67: Industrie (Walzwerk, Dampf, Lorenbahn); 66: fallender Sand und Kies, Weltregeln; 65: Bauteile und Möbel (Setzen mit genauem Punkt); 64: Dornspucker, Huscher, Erzrücken; 63: übergreifendes Feuer; 62: Meiler (Feuerstelle obenauf, Holzkohle in Lagen); 61: Mahlzeiten (Suppe, Marmelade, Rest in der Schüssel, Steintopf); 60: Bronzezeit (Rind, Halfter, Göpel, Pflug, Schöpfrad, Pochwerk, Salz, Pökeln, Räuchern) und Trockengestell; 59: Karte mit Markern, Erzsuche (Geologenhammer, Handbohrer); 58: Fabrikbau (Schlackenstein, Thomasmehl); 57: Kessel, Akku, Schleppnetz, Eisbrecher und Echolot der Boote, bessere Angeln; 56: Boote, Angeln, Fische; 55: Moderne (neue Blöcke, Gegenstände, Fenster und Nachrichten); 54: Freileitung (WiresMsg, WireStartMsg), Falltüren und Tore (neue Blöcke); 53: Strom (neue Blöcke, Fenster und Gegenstände), Konstruktionsblock (InlayMsg, Chunk-Format 5); 52: Angriffe der Tiere (EntityStrikeMsg); 51: Landschaften, Höhlen und Klimazonen (neue Blöcke ab 4084); 50: Leben der Mitspieler (PlayerHealthMsg, beim Verarzten anderer); 49: Andere Spieler verarzten (HealOtherMsg); 48: Heilmittel (Regen im Spielerwert, Gegenstände 2241–2299); 47: Strukturen in der Welt (alte Truhen 4072–4083, Bauwerke aus der Startzahl); 46: Rüstungs-Baukasten Schritt 3 (Schadensarten, Lederteile, Leder und Gerben); 45: Rüstungs-Baukasten Schritt 2 (neue Teile und Plättchen, Visier und Helmzier, Flicken); 44: Rüstungs-Baukasten (neue Gegenstände und Blöcke, ArmorBuildMsg, PlayerWornMsg mit Stücknummern); 43: Mitspieler sehen getragene Rüstung und Kleidung (PlayerWornMsg); 42: Aussehen der Spielerfigur (HelloMsg und PlayerJoinedMsg); 41: Fackelhalter (zweite Reihe der Blockkennungen ab 4000); 40: fünf Kochherde ohne Backplätze (Kennungen, 14 Felder, ContainerGauges ohne Backbalken); 39: Kochherde je Epoche (neue Blöcke, Behälter, zweiter Topf und Backbalken); 38: Lampen und Wandfackel(neue Blöcke und Gegenstände; PlaceBlockMsg meldet die angeklickte Seite); 37: Bandverbinder(neuer Gegenstand, BandLinkMsg meldet die gemerkte Rolle); 36: ContainerMsg trägt die Zahlen der Fenster (Temperatur, Schmelze) als Felder statt im Text; 35: Schilde und Kriegswaffen (neue Gegenstände; MoveMsg meldet Umschalt, PlayerHeldMsg das Blocken); 34: Werkzeug-Varianten (neue Gegenstände); 33: Fernwaffen für jede Epoche (Bögen, Armbrüste, Metallpfeile und -speere); 32: Bogen, Pfeile und Speerwurf; 31: Schlafsäcke zwei Blöcke lang, Mitspieler liegen, Schlafklänge; 30: Schlafen (Schlafsäcke, Zeitraffer); 29: Klänge; 28: Bienen (neue Blöcke und Gegenstände); 27: der Rausch steht in den Lebenswerten
+    public const int Version = 94; // 94: Pilze und Pilzzucht (ShroomsMsg, InspectShroomsMsg, ShroomInfoMsg), Beerensträucher (TendBushMsg, BushInfoMsg), Zäune, Felderzahl der Behälter, Vorlagennummern ab 32768; 93: Körper für Gefäße, Geräte, Betten und Haufen, das Türblatt steht auf der Seite des Betrachters; 92: Fernland kennt die Unterkante der Kronen, die Stämme, die Laubstreu und die Schichten der Wände (FarTile.Under, Wood, Stem, Litter, LayersAt); 91: Fernland (FarWishMsg, FarTileMsg, FarStaleMsg, FarRefuseMsg; WelcomeMsg nennt, wie weit); 90: Nebenfenster und weitere Klicks im Inventar, Haufen am Boden; 89: Leben im Wasser (Fischarten 9 bis 18, Wesen 37 bis 45); 87: Sichtweite im laufenden Spiel (ViewDistanceMsg; WelcomeMsg nennt die Obergrenze des Servers); 86: Taschen und Rucksäcke (Inventar mit wechselnder Länge und Standnummer); 85: Waffen mit Patronen, Magazine, leere Hülsen; 84: Bienenstöcke, Honigschleuder und Imkerei; 83: Härten (Glut und Zustand in Hand, Nebenhand und am Boden); 80: Bogenbau (Bogenteile, Schnitzbock, Schnitzen am Boden, Holzart an Bögen); 77: Werkzeugmaschinen, Messing, Stahlstange; 76: Fernwaffen; 75: Klangzahlen mit zwei Byte (Platz für mehr als 255 Klänge); 73: Wasserwelt (Blockgruppe 34, Wesen 32 bis 36); 72: Rauch im Raum; 71: Eis und Schnee (Eistruhe, Eisschrank, Fass und Eimer mit Eis); 70: Edelstahl (Gefriertruhe, Speiseeis); 69: Gestein, Erze und Flüsse; 68: Klopfen und Schmieden von selbst; 67: Industrie (Walzwerk, Dampf, Lorenbahn); 66: fallender Sand und Kies, Weltregeln; 65: Bauteile und Möbel (Setzen mit genauem Punkt); 64: Dornspucker, Huscher, Erzrücken; 63: übergreifendes Feuer; 62: Meiler (Feuerstelle obenauf, Holzkohle in Lagen); 61: Mahlzeiten (Suppe, Marmelade, Rest in der Schüssel, Steintopf); 60: Bronzezeit (Rind, Halfter, Göpel, Pflug, Schöpfrad, Pochwerk, Salz, Pökeln, Räuchern) und Trockengestell; 59: Karte mit Markern, Erzsuche (Geologenhammer, Handbohrer); 58: Fabrikbau (Schlackenstein, Thomasmehl); 57: Kessel, Akku, Schleppnetz, Eisbrecher und Echolot der Boote, bessere Angeln; 56: Boote, Angeln, Fische; 55: Moderne (neue Blöcke, Gegenstände, Fenster und Nachrichten); 54: Freileitung (WiresMsg, WireStartMsg), Falltüren und Tore (neue Blöcke); 53: Strom (neue Blöcke, Fenster und Gegenstände), Konstruktionsblock (InlayMsg, Chunk-Format 5); 52: Angriffe der Tiere (EntityStrikeMsg); 51: Landschaften, Höhlen und Klimazonen (neue Blöcke ab 4084); 50: Leben der Mitspieler (PlayerHealthMsg, beim Verarzten anderer); 49: Andere Spieler verarzten (HealOtherMsg); 48: Heilmittel (Regen im Spielerwert, Gegenstände 2241–2299); 47: Strukturen in der Welt (alte Truhen 4072–4083, Bauwerke aus der Startzahl); 46: Rüstungs-Baukasten Schritt 3 (Schadensarten, Lederteile, Leder und Gerben); 45: Rüstungs-Baukasten Schritt 2 (neue Teile und Plättchen, Visier und Helmzier, Flicken); 44: Rüstungs-Baukasten (neue Gegenstände und Blöcke, ArmorBuildMsg, PlayerWornMsg mit Stücknummern); 43: Mitspieler sehen getragene Rüstung und Kleidung (PlayerWornMsg); 42: Aussehen der Spielerfigur (HelloMsg und PlayerJoinedMsg); 41: Fackelhalter (zweite Reihe der Blockkennungen ab 4000); 40: fünf Kochherde ohne Backplätze (Kennungen, 14 Felder, ContainerGauges ohne Backbalken); 39: Kochherde je Epoche (neue Blöcke, Behälter, zweiter Topf und Backbalken); 38: Lampen und Wandfackel(neue Blöcke und Gegenstände; PlaceBlockMsg meldet die angeklickte Seite); 37: Bandverbinder(neuer Gegenstand, BandLinkMsg meldet die gemerkte Rolle); 36: ContainerMsg trägt die Zahlen der Fenster (Temperatur, Schmelze) als Felder statt im Text; 35: Schilde und Kriegswaffen (neue Gegenstände; MoveMsg meldet Umschalt, PlayerHeldMsg das Blocken); 34: Werkzeug-Varianten (neue Gegenstände); 33: Fernwaffen für jede Epoche (Bögen, Armbrüste, Metallpfeile und -speere); 32: Bogen, Pfeile und Speerwurf; 31: Schlafsäcke zwei Blöcke lang, Mitspieler liegen, Schlafklänge; 30: Schlafen (Schlafsäcke, Zeitraffer); 29: Klänge; 28: Bienen (neue Blöcke und Gegenstände); 27: der Rausch steht in den Lebenswerten
     public const int DefaultPort = 42424;
     public const int MaxFrameSize = 4 * 1024 * 1024;
 
@@ -210,6 +214,8 @@ public static class Protocol
         MessageType.CloseInventory => CloseInventoryMsg.Read(r),
         MessageType.UseEntity => UseEntityMsg.Read(r),
         MessageType.InspectSoil => InspectSoilMsg.Read(r),
+        MessageType.InspectShrooms => InspectShroomsMsg.Read(r),
+        MessageType.ShroomInfo => ShroomInfoMsg.Read(r),
         MessageType.Butcher => ButcherMsg.Read(r),
         MessageType.Shoot => ShootMsg.Read(r),
         MessageType.ContainerSetting => ContainerSettingMsg.Read(r),
@@ -235,6 +241,8 @@ public static class Protocol
         MessageType.SmithAction => SmithActionMsg.Read(r),
         MessageType.SmithState => SmithStateMsg.Read(r),
         MessageType.SoilInfo => SoilInfoMsg.Read(r),
+        MessageType.TendBush => TendBushMsg.Read(r),
+        MessageType.BushInfo => BushInfoMsg.Read(r),
         MessageType.Welcome => WelcomeMsg.Read(r),
         MessageType.Reject => RejectMsg.Read(r),
         MessageType.ChunkData => ChunkDataMsg.Read(r),
@@ -269,6 +277,7 @@ public static class Protocol
         MessageType.EntityRemove => EntityRemoveMsg.Read(r),
         MessageType.EntityHurt => EntityHurtMsg.Read(r),
         MessageType.EntityStrike => EntityStrikeMsg.Read(r),
+        MessageType.EntityMood => EntityMoodMsg.Read(r),
         MessageType.Scan => ScanMsg.Read(r),
         MessageType.Headlamp => HeadlampMsg.Read(r),
         MessageType.OreScan => OreScanMsg.Read(r),
@@ -316,6 +325,7 @@ public static class Protocol
         MessageType.CloseSide => CloseSideMsg.Read(r),
         MessageType.SideWindow => SideWindowMsg.Read(r),
         MessageType.Handwork => HandworkMsg.Read(r),
+        MessageType.Shrooms => ShroomsMsg.Read(r),
         _ => throw new InvalidDataException($"Unbekannte Nachricht {(byte)type}"),
     };
 
@@ -752,8 +762,6 @@ public enum HeatState : byte
     /// <summary>Feuerstelle ohne Flamme, die noch Glut hat und neuen Brennstoff selbst entzündet.</summary>
     Embers = 2,
     Out = 3,
-    /// <summary>Backofen ohne Feuer, aber noch heiß genug zum Backen.</summary>
-    Afterheat = 4,
 }
 
 /// <summary>
@@ -763,7 +771,7 @@ public enum HeatState : byte
 /// <param name="Heat">Feuerzustand; <see cref="HeatState.None"/>, wenn der Block keine Temperatur zeigt.</param>
 /// <param name="Temperature">Temperatur des Ofens in °C.</param>
 /// <param name="FireMax">Bis zu welcher Temperatur das brennende Feuer heiß wird (0, wenn unbekannt oder aus).</param>
-/// <param name="Incomplete">Am Bauwerk fehlt etwas (Mauer, Kamin, Abstich, Gebläse …); das Fenster sagt dann „noch nicht betriebsbereit“. Beim Elektroherd: kein Strom.</param>
+/// <param name="Incomplete">Am Bauwerk fehlt etwas (Mauer, Abstich, Gebläse …); das Fenster sagt dann „noch nicht betriebsbereit“. Beim Elektroherd: kein Strom.</param>
 /// <param name="Melted">Wie weit das Metall im Tiegel geschmolzen ist, 0..1 (1: flüssig).</param>
 /// <param name="MeltCopper">Einheiten Kupfer im Schmelzofen.</param>
 /// <param name="MeltTin">Einheiten Zinn im Schmelzofen.</param>
@@ -990,7 +998,7 @@ public enum WorkActionKind : byte
     Remove = 1,     // A = x, B = y, C = Schicht, D = Pinsel
     Add = 2,        // wie Remove
     CopyLayer = 3,  // C = Schicht: Schicht darunter übertragen
-    Auto = 4,       // Klopfen von selbst: ein Schlag im Takt, der Server wählt die Würfel (AutoWork)
+    Auto = 4,       // Klopfen, Schnitzen und Formen von selbst: ein Schlag oder Pinselstrich im Takt, der Server wählt die Würfel (AutoWork)
 }
 
 /// <summary>Am Werkstück am Boden arbeiten (Feuerstein klopfen, Ton formen).</summary>
@@ -998,7 +1006,13 @@ public sealed record WorkActionMsg(WorkActionKind Action, BlockPos Pos, int A = 
 {
     public MessageType Type => MessageType.WorkAction;
     public void Write(BinaryWriter w) { w.Write((byte)Action); w.Write(Pos); w.Write((short)A); w.Write((byte)B); w.Write((byte)C); w.Write((byte)D); }
-    public static WorkActionMsg Read(BinaryReader r) => new((WorkActionKind)r.ReadByte(), r.ReadBlockPos(), r.ReadInt16(), r.ReadByte(), r.ReadByte(), r.ReadByte());
+    public static WorkActionMsg Read(BinaryReader r)
+    {
+        var action = (WorkActionKind)r.ReadByte();
+        var pos = r.ReadBlockPos();
+        int a = r.ReadInt16();
+        return new(action, pos, action == WorkActionKind.Select ? WorkpieceMsg.Number(a) : a, r.ReadByte(), r.ReadByte(), r.ReadByte());
+    }
 }
 
 /// <summary>
@@ -1014,11 +1028,14 @@ public sealed record WorkpieceMsg(BlockPos Pos, WorkKind Kind, int Recipe, byte[
     {
         var pos = r.ReadBlockPos();
         var kind = (WorkKind)r.ReadByte();
-        int recipe = r.ReadInt16();
+        int recipe = Number(r.ReadInt16());
         int n = r.ReadUInt16();
         var cells = r.ReadBytes(n);
         return new WorkpieceMsg(pos, kind, recipe, cells, r.ReadBoolean());
     }
+
+    /// <summary>Nummer einer Vorlage aus zwei Bytes: Die ab 32768 kommen negativ an, −1 heißt „keine“.</summary>
+    internal static int Number(int read) => read < -1 ? (ushort)read : read;
 }
 
 /// <summary>
@@ -1150,6 +1167,31 @@ public sealed record SoilInfoMsg(BlockPos Pos, byte N, byte P, byte K, byte Natu
     public MessageType Type => MessageType.SoilInfo;
     public void Write(BinaryWriter w) { w.Write(Pos); w.Write(N); w.Write(P); w.Write(K); w.Write(Natural); w.Write(Moisture); }
     public static SoilInfoMsg Read(BinaryReader r) => new(r.ReadBlockPos(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte());
+}
+
+/// <summary>Pilzzucht: Was wächst in diesem Block (für das Infofeld)?</summary>
+public sealed record InspectShroomsMsg(BlockPos Pos) : IMessage
+{
+    public MessageType Type => MessageType.InspectShrooms;
+    public void Write(BinaryWriter w) => w.Write(Pos);
+    public static InspectShroomsMsg Read(BinaryReader r) => new(r.ReadBlockPos());
+}
+
+/// <summary>Antwort darauf; Art 0: nichts.</summary>
+public sealed record ShroomInfoMsg(BlockPos Pos, ShroomInfo Info) : IMessage
+{
+    public MessageType Type => MessageType.ShroomInfo;
+    public void Write(BinaryWriter w)
+    {
+        w.Write(Pos);
+        w.Write(Info.Kind);
+        w.Write((byte)Info.Stage);
+        w.Write(Info.Days);
+        w.Write((byte)Info.Stops);
+        w.Write(Info.Left);
+        w.Write(Info.Fruits);
+    }
+    public static ShroomInfoMsg Read(BinaryReader r) => new(r.ReadBlockPos(), new(r.ReadUInt16(), (ShroomStage)r.ReadByte(), r.ReadSingle(), (ShroomStop)r.ReadByte(), r.ReadSByte(), r.ReadByte()));
 }
 
 /// <summary>Rechtsklick auf ein Tier (füttern), einen Kadaver (ausnehmen) oder Knochen (aufsammeln).</summary>
@@ -1512,7 +1554,7 @@ public sealed record DeathMsg(string Text, int Lives = -1) : IMessage
     public static DeathMsg Read(BinaryReader r) => new(r.ReadString(), r.ReadInt32());
 }
 
-/// <param name="Look">Gegenstand am Boden oder im Flug: was man ihm darüber hinaus ansieht (<see cref="Items.HeldLook"/>).</param>
+/// <param name="Look">Gegenstand am Boden oder im Flug: was man ihm darüber hinaus ansieht (<see cref="Items.HeldLook"/>). Tier, Kadaver und Knochen: Rasse und Stimmung (<see cref="BeastLook"/>).</param>
 public sealed record EntitySpawnMsg(int Id, EntityKind Kind, Vec3d Position, float Yaw, ushort ItemId, ushort Count, int Look = 0) : IMessage
 {
     public MessageType Type => MessageType.EntitySpawn;
@@ -1574,6 +1616,9 @@ public sealed record EntityStrikeMsg(int Id) : IMessage
 public sealed record HandworkMsg(BlockPos Pos, byte Slot) : IMessage
 {
     public const byte Block = 255;
+
+    /// <summary>Der Block selbst, aber nicht spalten, sägen oder schälen, sondern eine Kerbe für Pilzbrut schneiden (<see cref="ShroomLogs"/>).</summary>
+    public const byte Notch = 254;
 
     public MessageType Type => MessageType.Handwork;
     public void Write(BinaryWriter w) { w.Write(Pos); w.Write(Slot); }

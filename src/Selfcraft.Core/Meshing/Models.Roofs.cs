@@ -435,11 +435,10 @@ public static partial class Models
             case ItemIds.RawRoofTile or ItemIds.RoofTile: // gewölbt, hinten oben die Nase, mit der er an der Latte hängt
             {
                 int clay = id == ItemIds.RawRoofTile ? BlockRegistry.TileClay : T(27), edge = id == ItemIds.RawRoofTile ? BlockRegistry.TileClay : T(16);
-                return Separate([
-                    new(5.9f, 1.5f, 8.7f, 10.1f, 14.5f, 9.8f, clay, edge),
-                    new(3.4f, 1.5f, 8.7f, 6.1f, 14.5f, 9.75f, clay, edge, RotY: -48, Ox: 6, Oy: 8, Oz: 9.2f), new(9.9f, 1.5f, 8.7f, 12.6f, 14.5f, 9.75f, clay, edge, RotY: 48, Ox: 10, Oy: 8, Oz: 9.2f),
-                    new(2, 1.5f, 6.5f, 4.5f, 14.5f, 7.5f, clay, edge), new(11.5f, 1.5f, 6.5f, 14, 14.5f, 7.5f, clay, edge),
-                    new(7, 12.6f, 7.6f, 9, 13.9f, 8.7f, clay, edge),
+                return Separate([ // je Würfel der Vorlage 2,3 Pixel: drei breit, fünf lang und die Nase
+                    new(6.4f, 1.1f, 7.9f, 9.6f, 12.6f, 9.9f, clay, edge),
+                    new(4.55f, 1.1f, 7.1f, 6.4f, 12.6f, 9.2f, clay, edge), new(9.6f, 1.1f, 7.1f, 11.45f, 12.6f, 9.2f, clay, edge),
+                    new(6.85f, 12.6f, 7.3f, 9.15f, 14.9f, 9.2f, clay, edge),
                 ]);
             }
             case ItemIds.SlatePlate: // unten gestutzte Ecken, zwei Nagellöcher, vorn ein abgeplatztes Stück
@@ -454,19 +453,18 @@ public static partial class Models
         }
     }
 
-    /// <summary>Dachziegel zum Brennen hochkant gestapelt: zwei Stapel nebeneinander, je zwei Lagen zu acht.</summary>
+    /// <summary>Dachziegel zum Brennen hochkant gestapelt: vier Reihen nebeneinander, je acht hintereinander, in voller Größe (3 × 6 Pixel).</summary>
     private static IEnumerable<ModelBox> RoofTileStack(int count, int tile)
     {
         for (int i = 0; i < count; i++)
         {
-            int k = i % 8, column = i / 8 % 2, layer = i / 16;
-            float x = (column == 0 ? -7 : 0.4f) + (k * 5 + column * 3) % 4 * 0.12f, y = layer * 5.2f, z = -7 + k * 1.76f, u = 0.13f * k, v = 0.21f * column;
+            int k = i % 8, column = i / 8 % 4, layer = i / 32;
+            float x = -6.6f + column * 3.4f + (k * 5 + column * 3) % 4 * 0.06f, y = layer * 6.1f, z = -7 + k * 1.76f, u = 0.13f * k, v = 0.21f * column;
             // gewölbt: in der Mitte vorn, an den Rändern zurück; so liegt Ziegel in Ziegel
-            yield return new(x + 1.9f, y, z + 0.66f, x + 4.5f, y + 5.1f, z + 1.6f, tile, Du: u, Dv: v);
-            yield return new(x + 0.7f, y, z + 0.33f, x + 1.9f, y + 5.1f, z + 1.27f, tile, Du: u, Dv: v);
-            yield return new(x + 4.5f, y, z + 0.33f, x + 5.7f, y + 5.1f, z + 1.27f, tile, Du: u, Dv: v);
-            yield return new(x, y, z, x + 0.7f, y + 5.1f, z + 0.94f, tile, Du: u, Dv: v);
-            yield return new(x + 5.7f, y, z, x + 6.4f, y + 5.1f, z + 0.94f, tile, Du: u, Dv: v);
+            yield return new(x + 0.8f, y, z + 0.4f, x + 2.2f, y + 5, z + 1.4f, tile, Du: u, Dv: v);
+            yield return new(x, y, z, x + 0.8f, y + 5, z + 1, tile, Du: u, Dv: v);
+            yield return new(x + 2.2f, y, z, x + 3, y + 5, z + 1, tile, Du: u, Dv: v);
+            yield return new(x + 1, y + 5, z + 0.1f, x + 2, y + 6, z + 1.1f, tile, Du: u, Dv: v);
         }
     }
 }

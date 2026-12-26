@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Net;
@@ -93,10 +94,12 @@ public partial class Probe
                 client.SendChat("/heilen");
                 await Until(() => client.Stats is { } st && st.Health >= st.MaxHealth - 0.01f, 3, "geheilt");
             }
-            await Seconds(0.4);
+            await Seconds(Combat.GraceSeconds + 0.1); // nach dem vorigen Angriff ist man kurz unverwundbar
             float before = client.Stats!.Health;
+            server.LuckForTest = 0.3; // jeder Schlag geht auf die Brust: Die Beine sind bei diesen Sätzen nackt
             server.AttackPlayerForTest("Probe", strike, attacker, type);
             await Until(() => client.Stats!.Health < before - 0.01f, 3, $"Angriff mit {DamageTypes.Name(type)} kam an");
+            server.LuckForTest = null;
             return before - client.Stats!.Health;
         }
 
@@ -164,7 +167,7 @@ public partial class Probe
             int mainSlot = ArmorParts.Slot(ArmorSpot.Chest, ArmorParts.Info(MainOf(ArmorSpot.Chest))!.Layer); // die Kette sitzt nicht außen
             await Hover(window.ContainerSlotCenterForProbe(mainSlot), partName, partName);
             HasTypes($"{set.Key}: Text zu {partName}", window.TooltipForProbe);
-            if (!window.TooltipForProbe.Contains("Schutz:")) Fail($"{set.Key}: Text zu {partName} ohne „Schutz:“: {window.TooltipForProbe}");
+            if (!window.TooltipForProbe.Contains("Schutz hier:")) Fail($"{set.Key}: Text zu {partName} ohne „Schutz hier:“: {window.TooltipForProbe}");
             if (window.TooltipForProbe.Contains("aus Leder")) Fail($"Lederteil heißt „aus Leder“: {window.TooltipForProbe}");
             Shot(shot + "_text_teil");
             window.ProbeMouse = null;
@@ -216,7 +219,7 @@ public partial class Probe
             var damage = new float[DamageTypes.Count];
             foreach (var type in DamageTypes.All)
             {
-                float expected = strike * (1 - ArmorRules.Protection(client.Armor, client.Builds, type));
+                float expected = Combat.Through(strike, 0, ArmorRules.GuardAt(client.Armor, client.Builds, ArmorSpot.Chest, type));
                 damage[(int)type] = await Hurt(type);
                 if (MathF.Abs(damage[(int)type] - expected) > 0.06f)
                     Fail($"{set.Key}: {DamageTypes.Name(type)} richtete {damage[(int)type]:0.00} an statt {expected:0.00}");

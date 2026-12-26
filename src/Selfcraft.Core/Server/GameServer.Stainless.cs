@@ -81,7 +81,7 @@ public sealed partial class GameServer
         var inside = c.Slots[Stainless.TankSlot];
         if (Barrels.IsBucket(held.Id))
         {
-            if (Stainless.UseBucket(c.Slots, held) is not { } bucket)
+            if (Stainless.UseBucket(c.Slots, held, LitersPerClick(s)) is not { } bucket)
             {
                 Reply(s, held.Id == ItemIds.Bucket ? "Der Tank ist leer." : inside.Id == Barrels.LiquidIn(held.Id) ? "Der Tank ist voll." : $"Im Tank ist schon {Barrels.LiquidName(inside.Id)}.");
                 return;

@@ -627,7 +627,7 @@ public static class WorldRulesTests
                 f.A.RequestBreak(p);
                 f.Until(() => f.A.World.GetBlock(p) == BlockIds.Air, "abgebaut");
                 f.Server.SetHealthForTest("Anna", 15);
-                f.Server.AttackPlayerForTest("Anna", 0.1f, f.Feet.Offset(3, 0, 0).Center, DamageType.Blunt);
+                f.Server.AttackPlayerForTest("Anna", Combat.GraceFrom / 2, f.Feet.Offset(3, 0, 0).Center, DamageType.Blunt); // zu wenig, um kurz unverwundbar zu machen: jeder zählt
             }
             f.Steps(0.5);
             f.Pump();

@@ -1,4 +1,6 @@
+using Selfcraft.Core.World;
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Server;
 
 namespace Selfcraft.Core.Help;
@@ -57,7 +59,7 @@ public static partial class Lexicon
         {
             if (value == _rules) return;
             _rules = value;
-            _book = new Book(); // erst danach: Was in ein neues Buch geschrieben wird, folgt den neuen Regeln
+            _books = new(); // erst danach: Was in ein neues Buch geschrieben wird, folgt den neuen Regeln
         }
     }
 
@@ -65,31 +67,38 @@ public static partial class Lexicon
     /// Alle Seiten zu einem Satz Regeln, jeder Teil geschrieben, sobald ihn jemand braucht. Das Spiel lässt das nebenbei tun; wer solange selbst eine Seite will, wartet
     /// darauf, statt alles ein zweites Mal zu schreiben. Neue Regeln legen ein neues Buch an, das alte fällt weg, auch wenn noch daran geschrieben wird.
     /// </summary>
-    private sealed class Book
+    private sealed class Book(ShroomLore shrooms)
     {
         public IReadOnlyList<LexiconPage>? Guides, Pages;
         public Dictionary<string, LexiconPage>? ById;
-        public SearchEntry[]? Index;
+        public SearchEntry[]? Index, EnglishIndex; // gesucht wird in dem, was auf den Seiten zu lesen ist
 
         public T Written<T>(ref T? part, Func<T> write) where T : class
         {
             if (Volatile.Read(ref part) is { } done) return done;
             lock (this)
             {
-                if (part is null) Volatile.Write(ref part, write());
+                if (part is null)
+                    using (ShroomLore.Enter(shrooms)) Volatile.Write(ref part, write()); // auch wenn im Spiel inzwischen eine andere Welt gilt
                 return part!;
             }
         }
     }
 
-    private static volatile Book _book = new();
+    // Je Zuordnung der Pilze ein Buch: Jede Welt nennt sie anders, und nach dem ersten Bissen steht mehr darin. Braucht niemand mehr die Zuordnung, geht ihr Buch mit
+    private static volatile System.Runtime.CompilerServices.ConditionalWeakTable<ShroomLore, Book> _books = new();
+
+    private static Book Open() => _books.GetValue(ShroomLore.Here, lore => new Book(lore));
+
+    /// <summary>Ein Text dieser Seite in der eingestellten Sprache. Was ein Wort mit mehreren Bedeutungen hier heißt, sagt die Seite: „Visier“ im Artikel zu Waffen ist nicht das am Helm.</summary>
+    public static string Say(LexiconPage page, string text) => Lang.Say(text, page.Category == Things ? "Gegenstand" : page.Id);
 
     /// <summary>Die Artikel zu Themen, in der Reihenfolge der Kategorien.</summary>
     public static IReadOnlyList<LexiconPage> Guides
     {
         get
         {
-            var book = _book;
+            var book = Open();
             return book.Written(ref book.Guides, WriteGuides);
         }
     }
@@ -104,14 +113,14 @@ public static partial class Lexicon
     {
         get
         {
-            var book = _book;
+            var book = Open();
             return book.Written(ref book.Pages, () => [.. Guides, .. ItemPages()]);
         }
     }
 
     public static LexiconPage? Find(string id)
     {
-        var book = _book;
+        var book = Open();
         return book.Written(ref book.ById, () => Pages.ToDictionary(p => p.Id)).GetValueOrDefault(id);
     }
 

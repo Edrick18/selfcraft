@@ -49,7 +49,7 @@ public static partial class ProspectItems
     ];
 
     /// <summary>
-    /// Vorlagen am Amboss, je aus einem Barren: links die Schlagfläche, rechts die flache Schneide. Ihre Nummern sind die Kennungen der Gegenstände:
+    /// Vorlagen am Amboss, je aus einem Barren: links die lange Spitze, rechts die Schlagfläche. Ihre Nummern sind die Kennungen der Gegenstände:
     /// Angefangene Stücke merken sie sich, und so kommen sie keiner anderen Vorlage in die Quere.
     /// </summary>
     public static IEnumerable<SmithRecipe> HammerForgings(Func<string[], byte[]> parse) => HammerMetals.Select(m => new SmithRecipe
@@ -59,22 +59,9 @@ public static partial class ProspectItems
 
     private static readonly string[] HammerShape =
     [
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "..2222......11..",
-        "..222222111111..",
-        "..2222......11..",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
+        "......111",
+        ".11111111",
+        "11....111",
     ];
 
     private static string? HammerHelp(ushort id)

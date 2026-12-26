@@ -1,0 +1,40 @@
+Ein Schornstein führt den Rauch eines Feuers aus dem Haus. Die Wärme bleibt dabei im Raum.
+	A chimney carries the smoke of a fire out of the house. The heat stays in the room.
+Drei Bauarten
+	Three ways to build one
+# {0} ShapeItems.BlocksPerChimneys, {1} ShapeItems.ChimneysMade
+Schornsteinblöcke: Aus {0} Blöcken fester Erde, Mauerwerk oder Stein werden {1} Schornsteinblöcke. Setz sie übereinander.
+	Chimney blocks: {0} blocks of solid earth, masonry or stone make {1} chimney blocks. Stack them on top of each other.
+Gemeißelt: Meißle ein Loch von unten nach oben durch einen Block. Seine vier Seiten müssen zu bleiben.
+	Chiseled: Chisel a hole through a block from bottom to top. Its four sides must stay closed.
+# {0} Flues.ShaftHeight
+Gemauert: Lass eine Säule frei und zieh ringsum Wände hoch, mindestens {0} Blöcke. Aufrechte Halbblöcke reichen als Wand.
+	Walled: Leave a column empty and build walls all around it, at least {0} blocks high. Upright slabs are enough for the walls.
+Alle drei passen aufeinander, in jeder Reihenfolge.
+	All three fit on top of each other, in any order.
+Leg die Blöcke in zwei Säulen, die Mitte bleibt frei. Aus verdichteter Erde geht es am ersten Tag und ohne Werkzeug. Für Ziegel und Schlackenstein brauchst du einen Hammer, für Quader und polierten Stein einen Meißel.
+	Lay the blocks in two columns and leave the middle empty. With packed earth you can do this on the first day and without tools. For brick and slag brick you need a hammer, for ashlar and polished stone a chisel.
+Aus einem Schornsteinblock wird im Herstellraster wieder ein Block. Aus Holz gibt es keinen.
+	In the crafting grid, a chimney block turns back into a normal block. There is no wooden one.
+Damit er zieht
+	Making it draw
+Er gehört über das Feuer: in die Decke darüber oder gleich auf Ofen, Herd oder Esse.
+	It belongs above the fire: in the ceiling over it, or directly on top of the oven, stove or forge.
+Er geht gerade nach oben. Ein Knick unterbricht ihn.
+	It goes straight up. A bend interrupts it.
+Er muss bis ins Freie reichen. Über der Mündung darf kein Dach und kein Block sein.
+	It must reach the open air. There must be no roof and no block above its opening.
+Zieht er, steigt der Rauch oben sichtbar heraus.
+	When it draws, you can see the smoke rising from the top.
+Der Raum bleibt dicht
+	The room stays sealed
+Ein Schornstein, der zieht, ist für den Raum wie eine Decke. Die Wärme bleibt drin, ein Keller bleibt ein Keller.
+	To the room, a chimney that draws is as good as a ceiling. The heat stays in, and a cellar stays a cellar.
+Ein bloßes Loch im Dach ist kein Schornstein. Dort geht auch die Wärme hinaus.
+	A mere hole in the roof is not a chimney. The heat escapes through it too.
+Am Haus
+	On the house
+Auf dem obersten Schornsteinblock sitzt von selbst ein Kranz.
+	The topmost chimney block gets a crown by itself.
+Fackeln, Lampen und Leitern halten an seinen Seiten.
+	Torches, lamps and ladders can be attached to its sides.

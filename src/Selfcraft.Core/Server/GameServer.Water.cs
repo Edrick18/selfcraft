@@ -181,6 +181,7 @@ public sealed partial class GameServer
                     CloseViewers(pos);
                     if (old.Kind == ContainerKind.Anvil) CloseSmithAt(pos);
                 }
+                if (id != BlockIds.WorkSpot && _workpieces.Remove(pos)) BroadcastWorkGone(pos); // ebenso ein Werkstück, das dort lag
                 SetPlant(pos, id);
             }
         }, done));

@@ -141,7 +141,7 @@ public partial class Probe
     /// <summary>
     /// Jagd, Teil 2: alles Neue im Inventar, jeder Bogen voll gespannt, jede Armbrust (auch Druckluftharpune und Betäubungsgewehr) beim
     /// Laden und geladen; die Repetierarmbrust schießt bei gehaltener Taste weiter. Jede Waffe bekommt das jüngste Geschoss, das nach
-    /// <see cref="Hunting.Fits"/> zu ihr passt, elektrische dazu volle Ladung.
+    /// <see cref="Hunting.Fits"/> zu ihr passt, elektrische dazu volle Ladung. Schusswaffen laden anders und haben eigene Schritte (Probe.Guns).
     /// </summary>
     private async Task Arsenal(GameSession s)
     {
@@ -183,7 +183,8 @@ public partial class Probe
         foreach (int i in room) server.SetSlotForTest("Probe", i, ItemStack.Empty);
 
         int photo = 237;
-        foreach (var l in Hunting.Launchers)
+        var launchers = Hunting.Launchers.Where(l => l.Gun is null).ToArray();
+        foreach (var l in launchers)
         {
             string key = ItemRegistry.Get(l.Item).Key;
             ushort ammo = Hunting.Projectiles.Where(p => p.Epoch <= l.Epoch && Hunting.Fits(l, p.Item)).OrderBy(p => p.Epoch).Last().Item;
@@ -229,7 +230,7 @@ public partial class Probe
             }
             await Seconds(0.7);
         }
-        Note($"Arsenal: {Hunting.Launchers.Count} Waffen geschossen, die letzte war {ItemRegistry.Get(Hunting.Launchers[^1].Item).Name}");
+        Note($"Arsenal: {launchers.Length} Waffen geschossen, die letzte war {ItemRegistry.Get(launchers[^1].Item).Name}");
         // an die Wand stellen und die Geschosse einsammeln, sonst liegen sie nachher auf der Wiese
         s.Player.Body.Position = new Vec3d(feet.X + 8.2, feet.Y, feet.Z + 0.5);
         await Seconds(1.0);
@@ -280,13 +281,18 @@ public partial class Probe
 
         var foes = new[] { (Kind: EntityKind.Mudwalker, At: stand + new Vec3d(3, 0, -1.3)), (Kind: EntityKind.Crawler, At: stand + new Vec3d(3, 0, 1.3)),
             (Kind: EntityKind.Spitter, At: stand + new Vec3d(3, 0, -3.9)), (Kind: EntityKind.Hulk, At: stand + new Vec3d(3, 0, 3.9)) };
+        // Hier geht es um die Beute, nicht um den Kampf: Die Monster kommen angeschlagen, und der erste Schlag tötet. Sonst vergeht am hellen Tag
+        // mancher Schlickgänger ohne Beute, ehe die Axt zum zweiten Mal trifft, und der Erzrücken erschlägt den Spieler ohne Rüstung
+        double pause = ItemRegistry.Tool(axe)!.Blow.Seconds;
         foreach (var (kind, at) in foes)
         {
             var def = Creatures.Get(kind);
             for (int n = 0; n < 3; n++)
             {
-                Look(stand, at + new Vec3d(0, def.Height * 0.6, 0));
+                Look(at - new Vec3d(3, 0, 0), at + new Vec3d(0, def.Height * 0.6, 0)); // so weit reicht die Axt, und Liegendes sammelt man von dort nicht auf
+                await Seconds(pause); // bis man wieder ausholen kann
                 int foe = server.SpawnWildForTest(kind, at);
+                server.MonsterMoodForTest(foe, health: 1);
                 await Until(() => s.Client.Entities.ContainsKey(foe), 3, $"{def.Name} ist da");
                 await Until(() =>
                 {

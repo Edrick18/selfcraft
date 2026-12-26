@@ -1,0 +1,146 @@
+Programm
+	Program
+gibt
+	Makes
+Güte
+	Grade
+womit
+	Done with
+kann
+	Can do
+Handarbeit an Werkbank und Waffenbank
+	Handwork at the workbench and the gunsmith's bench
+feilen, zusammensetzen
+	file, assemble
+genauer als nötig um
+	More precise than needed by
+vom Rohling bleibt übrig
+	Left over from the blank
+Späne je Stück
+	Shavings per piece
+wie angegeben
+	as listed
+# {0} b
+{0} weniger
+	{0} fewer
+eine Stufe
+	one grade
+# {0} b
+{0} Stufen
+	{0} grades
+# {0} N(BlockIds.ElectricFurnace)
+{0} oder gebündelt am Amboss
+	{0} or bundled at the anvil
+geben wieder
+	Turn back into
+# {0} W(MachineTools.Watts(t.Tool, true))
+{0} Strom
+	{0} of power
+breit und hoch
+	wide and high
+breit
+	wide
+# {0} MachineTools.Demand(MachineTools.Block(t.Tool))
+{0} Kraft an der Welle
+	{0} shaft power
+Maschine
+	Machine
+Antrieb
+	Drive
+zwei Blöcke
+	Two blocks
+Genau arbeiten
+	Precision work
+Was man bauen kann, hängt davon ab, wie genau die Maschine arbeitet. Jedes Teil verlangt eine Güte; jede Maschine, die mindestens so genau ist und die Arbeit beherrscht, macht es.
+	What you can build depends on how precisely the machine works. Every part calls for a grade; any machine that is at least that precise and can do that kind of work will make it.
+Bessere Maschinen
+	Better machines
+Eine genauere Maschine macht auch die gröbere Arbeit, schneller und mit weniger Abfall. Was vom Rohling übrig bleibt, sammelt sich in ihr: Ist ein ganzer beisammen, kostet das nächste Stück einen weniger.
+	A more precise machine does the coarser work too, faster and with less waste. What is left of the blanks collects inside it: once there is enough for a whole one, the next piece costs one blank less.
+Heißes nimmt keine von ihnen an. Was glühend aus dem Walzwerk kommt, muss erst abkühlen; Greifer, Band und Trichter warten von allein darauf.
+	None of them accepts anything hot. Whatever comes glowing out of the rolling mill has to cool down first; grabbers, belts and hoppers wait for that on their own.
+Bauteile
+	Parts
+# {0} N(ItemIds.SteelRod), {1} Rolling.RodsPerIngot, {2} Machining.Job(1)!.Count
+{0}: im Walzwerk {1} aus einem Stahlbarren, an der Drehbank {2}.
+	{0}: {1} from one steel ingot in the rolling mill, {2} on the lathe.
+# {0} N(ItemIds.Screws), {1} Machining.Job(2)!.Count
+{0}: an der Drehbank {1} aus einer Stahlstange.
+	{0}: {1} from one steel rod on the lathe.
+# {0} N(ItemIds.PrecisionPart), {1} I(MachineTool.MachiningCenter).Name, {2} N(Cells.Crafter)
+{0}: nur das {1}. Damit geht zum Beispiel der {2} einfacher.
+	{0}: only the {1} makes it. With it, the {2} is easier to build, for example.
+# {0} MachiningItems.BrassNote, {1} I(MachineTool.CasePress).Name
+{0} Glühend wird der Barren im Walzwerk zu Blech, und das ist weich genug für die {1}.
+	{0} In the rolling mill, the glowing ingot becomes a sheet, and that is soft enough for the {1}.
+# {0} MachiningItems.SwarfPerIngot
+Beim Drehen, Fräsen und Pressen fallen Späne. Sie sammeln sich in der Maschine und kommen mit den fertigen Teilen heraus; {0} geben wieder einen Barren. Holz gibt keine.
+	Turning, milling and pressing produce shavings. They collect in the machine and come out with the finished parts; {0} of them make an ingot again. Wood gives none.
+Sie spannt eine Stange, einen Barren oder einen Stamm ein und dreht ihn. Der Meißel fährt daran entlang und nimmt Schicht um Schicht ab.
+	It clamps a rod, an ingot or a log and spins it. The cutting tool moves along it and takes off layer after layer.
+Sie ist zwei Blöcke breit. Beim Setzen steht man vorn; der Spindelstock mit der Welle ist links.
+	It is two blocks wide. When you place it, you are standing at the front; the headstock with the shaft is on the left.
+Die Welle passt links oder hinten an den Spindelstock.
+	The shaft connects to the headstock on the left or at the back.
+# {0} MachineTools.LatheDemand, {1} Mechanics.SteamEnginePower
+Bei der Arbeit braucht sie {0} Kraft, eine Dampfmaschine gibt {1}. Mit weniger dreht sie langsamer, leer läuft sie ohne Bedarf mit.
+	While working it needs {0} shaft power; a steam engine gives {1}. With less it turns more slowly, and when empty it runs along without needing any.
+Rechtsklick mit dem Rohling spannt ein, was ein Stück braucht; mit Umschalt den ganzen Stapel. Ist sie leer, stellt sie sich gleich auf ein Programm dafür ein.
+	Right-click with the blank to clamp in what one piece needs, with Shift the whole stack. If the lathe is empty, it switches to a matching program right away.
+Rechtsklick mit leerer Hand links am Spindelstock öffnet das Fenster mit den Programmen, mit Umschalt kommt gleich das nächste. Die Tafel zeigt das Teil.
+	Right-click the headstock on the left with an empty hand to open the window with the programs; with Shift you go straight to the next one. The panel shows the part.
+Rechtsklick mit leerer Hand rechts nimmt heraus: erst Fertiges, dann Späne, dann den Rohling.
+	Right-click the right side with an empty hand to take things out: first finished parts, then shavings, then the blank.
+Ein Stempel drückt Blech in eine Matrize, mit jedem Hub tiefer, bis ein Becher oder eine Hülse daraus geworden ist.
+	A punch presses sheet metal into a die, deeper with every stroke, until it has become a cup or a case.
+Sie ist zwei Blöcke hoch. Die Welle geht unten quer hindurch, links und rechts passt eine Achse; liegt dort schon eine, dreht sich die Presse zu ihr.
+	It is two blocks high. The shaft runs crosswise through the bottom, and an axle fits on the left and on the right; if there is already one, the press turns toward it.
+# {0} MachineTools.PressDemand, {1} Mechanics.SteamEnginePower
+Bei der Arbeit braucht sie {0} Kraft, eine Dampfmaschine gibt {1}.
+	While working it needs {0} shaft power; a steam engine gives {1}.
+Rechtsklick mit Blech oder Zutat legt sie ein, mit Umschalt den ganzen Stapel.
+	Right-click with a sheet or an ingredient to put it in, with Shift the whole stack.
+Rechtsklick mit leerer Hand oben am Kopf öffnet das Fenster mit den Programmen, mit Umschalt kommt gleich das nächste.
+	Right-click the head at the top with an empty hand to open the window with the programs; with Shift you go straight to the next one.
+Rechtsklick mit leerer Hand unten nimmt heraus: erst Fertiges, dann Späne, dann was eingelegt ist.
+	Right-click the bottom with an empty hand to take things out: first finished parts, then shavings, then whatever was put in.
+Ein drehender Fräser fährt über den Block im Schraubstock und gibt ihm Kanten, Nuten und Zähne.
+	A rotating cutter moves over the block in the vise and gives it edges, grooves and teeth.
+Sie ist zwei Blöcke hoch. Ein Kabel an einem der beiden Teile genügt.
+	It is two blocks high. One cable on either of the two parts is enough.
+# {0} W(MachineTools.MillWatts)
+Bei der Arbeit zieht sie {0}, sonst nichts. Mit weniger Strom wird sie langsamer. Die Lampe auf der Säule brennt, solange sie arbeitet.
+	It draws {0} while working, otherwise nothing. With less power it gets slower. The lamp on the column is lit while it works.
+Rechtsklick öffnet ihr Fenster: oben ein Reiter je Rohling, darunter alles, was daraus wird, dann Rohling, Zutaten, Fertiges und Späne.
+	Right-click to open its window: at the top a tab for each blank, below that everything you can make from it, then the blank, ingredients, finished parts and shavings.
+Aufgeschlagen ist, was eingelegt ist oder was du in der Hand hältst. Blasse Rohlinge hast du nicht dabei.
+	The open tab is the one for what is in the machine or in your hand. Faded blanks are ones you do not have with you.
+Ein anderes Programm gibt zurück, was es nicht brauchen kann.
+	Switching to another program gives back whatever it cannot use.
+# {0} N(ItemIds.PrecisionPart)
+Es dreht und fräst in einem geschlossenen Gehäuse, ganz von allein. Nichts arbeitet genauer: Nur hier entsteht das {0}.
+	It turns and mills in a closed housing, all by itself. Nothing works more precisely: the {0} is made only here.
+Es ist zwei Blöcke breit und zwei hoch. Ein Kabel an einem der vier Teile genügt.
+	It is two blocks wide and two high. One cable on any of the four parts is enough.
+# {0} W(MachineTools.CenterWatts), {1} W(MachineTools.CenterIdleWatts)
+Bei der Arbeit zieht es {0}, für Lampe und Steuerung {1}.
+	It draws {0} while working, and {1} for the lamp and controls.
+Rechtsklick öffnet sein Fenster mit allen Programmen. Der Schirm am Gehäuse zeigt das Teil.
+	Right-click to open its window with all the programs. The screen on the housing shows the part.
+Es kann alles, was Drehbank und Fräsmaschine können, schneller und mit weniger Abfall.
+	It can do everything the lathe and the milling machine can, faster and with less waste.
+# {0} what, {1} (int)I(tool).Grade
+{0} Güte {1}.
+	{0} Grade {1}.
+Bedienen
+	How to use it
+Programme
+	Programs
+Von allein
+	Automation
+Greifer, Band, Rutsche, Trichter und Lagerzugang legen ein, was das gewählte Programm braucht, von jeder Seite.
+	Grabbers, belts, chutes, hoppers and storage accesses put in what the selected program needs, from any side.
+Rechts kommen Fertiges und Späne heraus: auf Band oder Rutsche, in Trichter, Truhe oder Lagerzugang. Steht dort nichts davon, bleibt beides in der Maschine, bis nichts mehr hineinpasst.
+	Finished parts and shavings come out on the right: onto a belt or chute, into a hopper, chest or storage access. If none of these is there, both stay in the machine until nothing more fits.
+Hinten kommen Fertiges und Späne heraus: auf Band oder Rutsche, in Trichter, Truhe oder Lagerzugang. Steht dort nichts davon, bleibt beides in der Maschine, bis nichts mehr hineinpasst.
+	Finished parts and shavings come out at the back: onto a belt or chute, into a hopper, chest or storage access. If none of these is there, both stay in the machine until nothing more fits.

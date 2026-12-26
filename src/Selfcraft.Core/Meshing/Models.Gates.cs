@@ -3,7 +3,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Meshing;
 
 /// <summary>
-/// Modelle der Falltüren, Gatter und Hubtore (Regeln in <see cref="Gates"/>). Jedes wird aus <see cref="GatePart"/> in einer Grundlage
+/// Modelle der Falltüren und Hubtore (Regeln in <see cref="Gates"/>), die Zauntore stehen in Models.Fences.cs. Jedes wird aus <see cref="GatePart"/> in einer Grundlage
 /// gebaut und dann gedreht; die Kacheln kommen erst danach dazu, damit die Maserung immer längs der Bretter läuft.
 ///
 /// <para>Das Hubtor richtet sich nach seinen Nachbarn (<see cref="Connected"/>): Schienen nur an den Rändern, Spitzen oder Gummileiste
@@ -11,13 +11,17 @@ namespace Selfcraft.Core.Meshing;
 /// </summary>
 public static partial class Models
 {
-    private enum GateStuff : byte { Board, Beam, Rail, Log, Iron, Plate, Slat, Case, Track, Rubber }
+    /// <summary>Stoffe; ab <see cref="Split"/> die der Zäune (<see cref="FenceBox"/>), ab <see cref="Weave"/> ohne Maserung.</summary>
+    private enum GateStuff : byte { Board, Beam, Rail, Log, Iron, Plate, Slat, Case, Track, Rubber, Split, Bark, Cane, GreenCane, Cord, Weave, DryStone, Rock, Pale }
 
-    /// <summary>Ein Quader vor dem Drehen; schräge Teile liegen um (Ox, Oy, Oz) gedreht.</summary>
+    /// <summary>
+    /// Ein Quader vor dem Drehen; schräge Teile liegen um (Ox, Oy, Oz) gedreht (<paramref name="RotY"/> nur an stehenden runden Hölzern).
+    /// <paramref name="Wood"/> und <paramref name="Seed"/> gelten für die Stoffe der Zäune: Holzart und welche Stelle der Kachel das Stück zeigt.
+    /// </summary>
     private readonly record struct GatePart(GateStuff Stuff, float X0, float Y0, float Z0, float X1, float Y1, float Z1, float RotX = 0, float RotZ = 0,
-        float Ox = 0, float Oy = 0, float Oz = 0);
+        float Ox = 0, float Oy = 0, float Oz = 0, float RotY = 0, int Wood = 0, int Seed = 0);
 
-    private static IReadOnlyList<ModelBox> Gate(ushort id) => Gates.IsHatch(id) ? HatchModel(id) : FenceGateModel(id);
+    private static IReadOnlyList<ModelBox> Gate(ushort id) => Gates.IsHatch(id) ? HatchModel(id) : FenceGateForm(id, pair: false);
 
     /// <summary>Wie ein Gegenstand in der Hand und am Boden: die Falltür liegt flach in der Mitte, vom Hubtor ein Stück mit Kasten und Schienen.</summary>
     internal static IReadOnlyList<ModelBox> GateItem(ushort id)
@@ -42,7 +46,8 @@ public static partial class Models
     /// <summary>Kachel und Maserung: Holz läuft längs der längsten Seite, an den Enden Stirnholz.</summary>
     private static ModelBox Finish(GatePart p)
     {
-        var box = new ModelBox(p.X0, p.Y0, p.Z0, p.X1, p.Y1, p.Z1, 0, RotX: p.RotX, RotZ: p.RotZ, Ox: p.Ox, Oy: p.Oy, Oz: p.Oz);
+        var box = new ModelBox(p.X0, p.Y0, p.Z0, p.X1, p.Y1, p.Z1, 0, RotX: p.RotX, RotY: p.RotY, RotZ: p.RotZ, Ox: p.Ox, Oy: p.Oy, Oz: p.Oz);
+        if (p.Stuff >= GateStuff.Split) return FenceBox(p, box);
         (int across, int up, int end) = p.Stuff switch
         {
             GateStuff.Board => (BlockRegistry.TileGateBoard, BlockRegistry.TileGateBoardUp, BlockRegistry.TileGateBoardEnd),
@@ -140,38 +145,6 @@ public static partial class Models
             parts.Add(new(GateStuff.Iron, 14.95f, 2.62f, a - 0.3f, 15.55f, 2.86f, a + 0.3f));
         }
         return parts;
-    }
-
-    // ---------------- Gatter ----------------
-
-    /// <summary>
-    /// Zwei Pfosten wie die des Flechtzauns, dazwischen ein Flügel aus vier Latten mit Strebe. Offen schwingt er um seinen linken Pfosten
-    /// herum; am Ende ragt er ein kleines Stück über den Block hinaus.
-    /// </summary>
-    private static ModelBox[] FenceGateModel(ushort id)
-    {
-        const float pivot = 2.7f;
-        GatePart[] posts =
-        [
-            new(GateStuff.Log, 0, 0, 6.6f, 2.6f, 16, 9.4f), new(GateStuff.Log, 13.4f, 0, 6.6f, 16, 16, 9.4f),
-            new(GateStuff.Iron, 13.1f, 7.9f, 6.1f, 14.7f, 9.5f, 6.6f), // Schließblech am Pfosten
-        ];
-        GatePart[] leaf =
-        [
-            new(GateStuff.Rail, 2.9f, 1.4f, 7.3f, 4.5f, 14.8f, 8.7f), new(GateStuff.Rail, 11.5f, 1.6f, 7.3f, 13.1f, 14.5f, 8.7f), // Rahmen
-            new(GateStuff.Rail, 4.5f, 2.3f, 7.5f, 11.5f, 4, 8.5f), new(GateStuff.Rail, 4.5f, 5.7f, 7.55f, 11.5f, 7.2f, 8.45f), // Latten
-            new(GateStuff.Rail, 4.5f, 8.9f, 7.55f, 11.5f, 10.4f, 8.45f), new(GateStuff.Rail, 4.5f, 12.1f, 7.5f, 11.5f, 13.7f, 8.5f),
-            new(GateStuff.Rail, 2, 7.4f, 8.5f, 14, 8.6f, 9.1f, RotZ: 54, Ox: 8, Oy: 8, Oz: 8.8f), // Strebe
-            new(GateStuff.Iron, 1.7f, 2.7f, 6.9f, 6.8f, 3.6f, 7.3f), new(GateStuff.Iron, 1.7f, 12.5f, 6.9f, 6.8f, 13.4f, 7.3f), // Bänder
-            new(GateStuff.Iron, 11.8f, 8.3f, 6.7f, 13.9f, 9.1f, 7.3f), // Riegel
-        ];
-        if (Gates.IsOpen(id))
-            leaf = [.. leaf.Select(p => p with
-            {
-                X0 = pivot + p.Z0 - 8, X1 = pivot + p.Z1 - 8, Z0 = 8 - (p.X1 - pivot), Z1 = 8 - (p.X0 - pivot),
-                RotX = p.RotZ, RotZ = 0, Ox = pivot + p.Oz - 8, Oz = 8 - (p.Ox - pivot),
-            })];
-        return [.. posts.Concat(leaf).Select(p => Finish(Turn(Gates.Facing(id), p)))];
     }
 
     // ---------------- Hubtore ----------------

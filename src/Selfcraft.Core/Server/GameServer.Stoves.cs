@@ -169,6 +169,7 @@ public sealed partial class GameServer
     private bool FeedStove(PlayerSession s, BlockContainer c, ItemStack held)
     {
         if (held.IsEmpty || StationOf(c) is not { } station) return false;
+        if (GrowBags.IsRaw(held.Id) && !GrowBags.Steams(station)) return false;
         int slot;
         if (FireRules.FuelSeconds(held.Id) > 0 && station.HasFire) slot = FreeFor(c, held, Stoves.FuelSlot);
         else if (FireRules.Cooked(held.Id) != 0 && !Baking.IsRaw(held.Id) || Hardening.WantsTemper(held))

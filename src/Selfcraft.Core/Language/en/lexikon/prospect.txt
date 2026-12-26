@@ -1,0 +1,83 @@
+Ein Lager liegt genau darunter.
+	There is a deposit right below.
+# {0} OreTraces.Reach[OreTraces.MaxLevel - l]
+Ein Lager ist höchstens {0} Blöcke entfernt.
+	A deposit is at most {0} blocks away.
+Du stehst im Erzfeld oder dicht daneben.
+	You are in the ore field or right next to it.
+# {0} OreTraces.FieldReach[^1]
+Ein Erzfeld ist höchstens {0} Blöcke entfernt.
+	An ore field is at most {0} blocks away.
+Kästchen
+	Squares
+heißt
+	reads
+das bedeutet es
+	what it means
+Schläge
+	Blows
+hört beim Abklopfen
+	hears when tapping
+Mit dem Geologenhammer findest du Erz, bevor du gräbst. Drei Gesteinsproben sagen, was in der Gegend liegt, und beim Abklopfen hörst du, ob gleich hinter dem Fels etwas steckt. Der Block bleibt dabei immer stehen.
+	With the geologist's hammer you find ore before you dig. Three rock samples tell you what lies in the area, and by tapping you can hear whether something is hidden just behind the rock. The block always stays in place.
+Drei Proben schlagen
+	Taking three samples
+Rechtsklick auf Fels oder Erz schlägt eine Probe ab. Es muss gewachsener Fels sein: An gesetztem Stein prallt der Hammer ab.
+	Right-click rock or ore to knock off a sample. It has to be natural rock: the hammer bounces off stone that has been placed.
+# {0} Prospecting.HammerSamples, {1} Prospecting.SampleGap, {2} Prospecting.SampleSpread
+Für ein Ergebnis brauchst du {0} Proben. Sie müssen waagrecht mindestens {1} Blöcke auseinander liegen und höchstens {2} Blöcke von der ersten entfernt.
+	You need {0} samples for a result. They must be at least {1} blocks apart horizontally and at most {2} blocks away from the first.
+Die Punkte auf dem Zettel am linken Rand zählen mit. Wackeln sie, lag die Stelle zu nah an einer früheren; dieser Schlag kostet nichts.
+	The dots on the note at the left edge keep count. If they wobble, the spot was too close to an earlier one; that blow costs nothing.
+# {0} Prospecting.SampleWait / 60:0
+Zwischen zwei Proben hast du {0} Minuten Zeit. Die Punkte verblassen mit der Zeit und wenn du zu weit weg bist. Eine Probe außerhalb der Gegend beginnt eine neue Reihe.
+	You have {0} minutes between two samples. The dots fade over time and when you are too far away. A sample outside the area starts a new series.
+Der Zettel ist nur zu sehen, solange du den Hammer hältst. Auf deiner Karte bleibt das Ergebnis stehen.
+	You only see the note while you are holding the hammer. The result stays on your map.
+Den Zettel lesen
+	Reading the note
+Das Ergebnis gilt für die Mitte zwischen deinen drei Stellen. Je Erz sind fünf Kästchen da: Ein oder zwei zeigen dir ein Erzfeld, in dem viele Lager beieinander liegen; ab drei bist du nah an einem Lager, waagrecht gemessen. Wie tief es liegt, sagt der Hammer nicht. Leergeräumte Lager zählen nicht mehr.
+	The result applies to the middle between your three spots. There are five squares for each ore: one or two point to an ore field, where many deposits lie close together; from three on you are close to a deposit, measured horizontally. The hammer does not tell you how deep it lies. Deposits that have been cleared out no longer count.
+# {0} OreTraces.NestReach[^1]
+Die kleinen Nester unter dem Gras melden sich nur aus der Nähe, höchstens {0} Blöcke weit. Über ihnen liegen Brocken, die siehst du meist zuerst.
+	The small pockets under the grass only show up from close by, at most {0} blocks away. Chunks lie above them, and you usually see those first.
+# {0} OreTraces.Reach[^2], {1} OreTraces.Reach[^1]
+Gold, Salz, Salpeter, Schwefelkrusten und Phosphorit haben keine Felder. Bei ihnen heißen zwei Kästchen höchstens {0} Blöcke bis zum nächsten Lager, eines höchstens {1}.
+	Gold, salt, saltpeter, sulfur crusts and phosphate have no fields. For them, two squares mean at most {0} blocks to the nearest deposit, one square at most {1}.
+# {0} TerrainGenerator.DeepTop, {1} char.ToUpper(OreTraces.LevelNames[0][0]) + OreTraces.LevelNa…
+Die vielen kleinen Lager tiefer als {0} Blöcke spürt die Probe nicht. „{1}“ heißt also nicht, dass unter dir gar nichts liegt. Unten im Stollen hörst du sie beim Abklopfen.
+	The sample does not pick up the many small deposits deeper than {0} blocks. So “{1}” does not mean that there is nothing at all below you. Down in the tunnel you can hear them by tapping.
+Der höheren Stufe nachgehen
+	Following the higher level
+Schlag drei Proben und merk dir, wie viele Kästchen das gesuchte Erz hat.
+	Take three samples and remember how many squares the ore you want has.
+# {0} OreTraces.FieldReach[^1] / 2, {1} OreTraces.Reach[2]
+Bei einem Kästchen geh etwa {0} Blöcke in eine Richtung und schlag wieder drei. Bei zweien bist du im Feld: Dort genügen {1} Blöcke.
+	With one square, walk about {0} blocks in one direction and take three more. With two you are in the field: there, {1} blocks are enough.
+Sind es mehr Kästchen, geh weiter in diese Richtung. Sind es weniger, kehr um oder bieg ab.
+	If there are more squares, keep going in that direction. If there are fewer, turn around or change course.
+# {0} OreTraces.MaxLevel - 1, {1} OreTraces.MaxLevel
+Bei {0} Kästchen bist du dicht dran: Leg die nächsten Proben enger. Bei {1} grab nach unten.
+	At {0} squares you are very close: take the next samples closer together. At {1}, dig down.
+Unten im Schacht hilft das Abklopfen weiter.
+	Down in the shaft, tapping takes you further.
+Den Fels abklopfen
+	Tapping the rock
+Umschalt + Rechtsklick klopft nur gegen den Fels. Hältst du die Taste, klopfst du weiter und kannst eine Wand abgehen.
+	Shift + right-click only taps the rock. Hold the button to keep tapping and check a whole wall as you walk along it.
+Dumpf und kurz: Hier ist kein Erz in Reichweite.
+	Dull and short: there is no ore within reach here.
+Ein leiser, tiefer Nachhall: Irgendwo in Reichweite liegt etwas.
+	A soft, deep echo: there is something somewhere within reach.
+# {0} Prospecting.RingRange
+Ein klarer Klang: Das Erz ist höchstens {0} Blöcke entfernt.
+	A clear ring: the ore is at most {0} blocks away.
+# {0} Prospecting.SingRange
+Ein heller, langer Ton: Es sind höchstens {0} Blöcke.
+	A bright, long tone: it is at most {0} blocks away.
+Welches Erz es ist, hörst du nicht.
+	You cannot hear which ore it is.
+Vier Metalle
+	Four metals
+Den ersten Hammer aus Kupfer treibst du im Herstellraster mit einem Hammer in Form, ein Schlägel aus Stein genügt. Am Amboss schmiedest du ihn aus jedem der vier Metalle, je aus einem Barren. Besseres Metall hält länger und hört weiter. Zum Graben taugt keiner, dafür ist die Spitzhacke da.
+	You beat the first hammer, made of copper, into shape in the crafting grid with a hammer; a stone mallet will do. At the anvil you forge it from any of the four metals, one ingot each. Better metal lasts longer and hears farther. None of them is any good for digging; that is what the pickaxe is for.

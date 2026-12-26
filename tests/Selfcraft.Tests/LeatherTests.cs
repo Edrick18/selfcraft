@@ -149,7 +149,7 @@ public static class LeatherTests
                 server.ClearInventoryForTest("Anna");
                 server.SetSlotForTest("Anna", 0, stack);
                 a.SelectSlot(0);
-                Assert.Eventually(() => a.Inventory[0].Id == stack.Id && a.Inventory[0].Count == stack.Count && a.Inventory[0].Data == stack.Data, Pump, "in der Hand");
+                Assert.Eventually(() => Assert.Placed(a.Inventory[0], stack), Pump, "in der Hand");
             }
             (ItemStack Input, ItemStack Output, ItemStack Liquid) Barrel() => server.BarrelForTest(barrel)!.Value;
 
@@ -311,10 +311,8 @@ public static class LeatherTests
             var spot = (ArmorSpot)s;
             ushort part = ArmorParts.Id(spot, ArmorForm.Leather, ArmorStuff.Leather);
             var rows = Rows(part);
-            ItemStack[] alone = [S(part)];
-            var zone = ArmorParts.Zone(spot);
             foreach (var type in DamageTypes.All)
-                Assert.True(rows.Contains($"Schutz gegen {DamageTypes.Name(type)}|{ArmorParts.PieceProtection(alone, zone, type) * 100:0.#} %"),
+                Assert.True(rows.Contains($"Schutz gegen {DamageTypes.Name(type)}|{ArmorText.OfPart(ArmorParts.Info(part)!)[type] * 100:0.#} %"),
                     $"{Name(part)}: Schutz gegen {DamageTypes.Name(type)} ({string.Join(", ", rows)})");
             Assert.True(rows.Contains("Material|Leder") && rows.Contains("Bauart|Leder") && rows.Contains("Braucht darunter|Polster")
                         && rows.Contains($"Flicken mit|{Name(ItemIds.Leather)}"), $"{Name(part)}: {string.Join(", ", rows)}");

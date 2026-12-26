@@ -46,7 +46,7 @@ public static partial class Models
         if (id == ItemIds.FirstAidKit) return KitBody();
         if (id == ItemIds.WoundSalve) return SalveDish();
         if (id is ItemIds.HerbTea or ItemIds.Tincture or ItemIds.HealingDraught) return HealCup(id);
-        if (id == ItemIds.HerbTeaPot) return PotForm(id); // derselbe Topf wie beim Eintopf
+        if (id == ItemIds.HerbTeaPot) return WareInHand(id); // derselbe Topf wie beim Eintopf
         return null;
     }
 
@@ -229,21 +229,18 @@ public static partial class Models
     // ---------------- Becher, Topf, Schüssel ----------------
 
     /// <summary>
-    /// Becher Tee, Tinktur oder Trank: der Tonbecher der Gefäße (<see cref="OpenCup"/>, achteckig mit Henkel, 7,2 Pixel breit und 8 hoch); dazu was den Inhalt verrät (Tee dampft,
-    /// die Tinktur trägt ein Blatt, der Trank Goldfunken). Der Spiegel steht fast am Rand und hat eine eigene, leuchtende Kachel.
+    /// Becher Tee, Tinktur oder Trank: der Tonbecher (<c>Models.Clayware.cs</c>) mit seinem Spiegel; dazu was den Inhalt verrät (Tee dampft, die Tinktur trägt ein Blatt,
+    /// der Trank Goldfunken).
     /// </summary>
     private static List<ModelBox> HealCup(ushort id)
     {
-        // der Spiegel hat eine eigene, leuchtende Kachel (Tee grünbraun, Tinktur bernstein, Trank golden): die des Symbols ist zu dunkel, um in der Hand zu leuchten
-        int surfaceTile = HealingParts.Tile(id == ItemIds.HerbTea ? HealingParts.TeaSurface : id == ItemIds.Tincture ? HealingParts.TinctureSurface : HealingParts.DraughtSurface);
-        var list = new List<ModelBox>();
-        OpenCup(list, surfaceTile, BlockRegistry.TileFiredClay, CupFull);
-        float surface = CupFull; // Oberkante des Spiegels
+        var list = WareInHand(id)!;
+        float surface = HandCupFull; // Oberkante des Spiegels
         if (id == ItemIds.HerbTea) // zwei Fäden Dampf, im Zickzack nach oben
         {
             foreach (float x in new[] { 6.5f, 8.9f })
                 for (int i = 0; i < 3; i++)
-                    list.Add(HB(x + (i % 2) * 0.6f, CupTop + 0.3f + i * 0.7f, 5.3f, x + 0.8f + (i % 2) * 0.6f, CupTop + 0.9f + i * 0.7f, 6.1f, HealingParts.Foil)); // über dem hinteren Rand, nicht vor dem Spiegel
+                    list.Add(HB(x + (i % 2) * 0.6f, HandCupTop + 0.3f + i * 0.7f, 5.3f, x + 0.8f + (i % 2) * 0.6f, HandCupTop + 0.9f + i * 0.7f, 6.1f, HealingParts.Foil)); // über dem hinteren Rand, nicht vor dem Spiegel
         }
         if (id == ItemIds.Tincture) // ein Kräuterblatt schwimmt darin
             list.Add(HR(7.1f, surface - 0.05f, 7.4f, 8.9f, surface + 0.25f, 8.4f, HealingParts.Leaf, 0, 30, 0, 8, surface, 7.9f));

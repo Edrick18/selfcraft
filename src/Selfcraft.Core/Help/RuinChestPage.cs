@@ -25,7 +25,7 @@ public static partial class Lexicon
                 "Eine verwitterte Truhe aus einem Bauwerk der Welt: Lager, Ruinen, Türme und Burgen. Je weiter vom Startpunkt, desto jünger ist die Zeit des Bauwerks.",
                 "Jede Zeit baut aus ihrem Stoff: gespaltene Stämme mit Fellbändern und Bastknoten (Steinzeit), Bohlen mit grünspanigen Kupfer- oder Bronzebändern, "
                 + "dunkles Holz mit rostigen Eisenbändern (Eisenzeit), genietetes Eisen mit Fassscharnieren (Mechanik), ein Kasten aus rostigem Stahlblech (Industrie).",
-                "Die reiche Truhe trägt einen blanken Beschlag (Knochenplatte mit Ochsersonne, Messing, Gold, rotes Wachssiegel, Zahnrad, gestanzter Stern). "
+                "Die reiche Truhe trägt einen blanken Beschlag (Knochenplatte mit Ockersonne, Messing, Gold, rotes Wachssiegel, Zahnrad, gestanzter Stern). "
                 + "Sie enthält mehr und besser Erhaltenes.",
                 "Rechtsklick öffnet sie. Erst dann wird sie gefüllt und zur gewöhnlichen Truhe, die man weiter benutzen kann. Was darin liegt, hängt nur von der Welt, "
                 + "dem Ort und der Truhe ab: dieselbe Truhe enthält in derselben Welt immer dasselbe, für jeden Mitspieler.",

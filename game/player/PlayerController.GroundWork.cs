@@ -70,13 +70,20 @@ public partial class PlayerController
     /// <summary>Läuft gerade eine Arbeit, bei der das Werkzeug angesetzt bleibt?</summary>
     private bool PressingOn => _working && _workStyle == SwingStyle.Power && _strokeRest > -0.2;
 
-    /// <summary>Zeigt das Fadenkreuz auf etwas, das sich mit dem Stück in der Hand hier bearbeiten lässt? Mit Umschalt nicht: Dann legt man das Werkzeug hin.</summary>
+    /// <summary>Zeigt das Fadenkreuz auf etwas, das sich mit dem Stück in der Hand hier bearbeiten lässt? Mit Umschalt nicht: Dann legt man das Werkzeug hin (nur Eiche und Akazie kerbt das Messer damit).</summary>
     private bool AimingAtJob(out Job job)
     {
         job = default;
-        if (Target is not { } hit || TargetCreature is not null || Input.IsPhysicalKeyPressed(Key.Shift)) return false;
+        if (Target is not { } hit || TargetCreature is not null) return false;
         var held = _client.Inventory.SelectedStack;
         var tool = ItemRegistry.Tool(held);
+        bool shift = Input.IsPhysicalKeyPressed(Key.Shift);
+        if (tool is not null && ShroomLogs.Cuts(held, _client.World.GetBlock(hit.Block), _client.World.ShapeAt(hit.Block), shift) && LogWork.LogAt(_client.World, hit.Block) != 0)
+        {
+            job = new Job(hit.Block, HandworkMsg.Notch, ShroomLogs.Pause, SwingStyle.Drill); // Kerben für Pilzbrut
+            return true;
+        }
+        if (shift) return false;
         if (tool is not null && LogWork.LogAt(_client.World, hit.Block) is > 0 and var log && LogWork.Of(held, log) is not null)
         {
             job = new Job(hit.Block, HandworkMsg.Block, LogWork.Pause(tool), Motion.StyleFor(tool));

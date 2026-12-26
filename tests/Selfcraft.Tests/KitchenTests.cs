@@ -180,7 +180,7 @@ public static class KitchenTests
         const int end = 90000 & ~Barrels.MilkLiterBits;
         ItemStack Milk(int liters, int until) => Barrels.Bucket(ItemIds.MilkLiquid, liters) with { Data = until | liters };
         foreach (var (slots, at, use) in new (ItemStack[], int, Func<ItemStack[], ItemStack, ItemStack?>)[]
-                 { (new ItemStack[Barrels.Slots], Barrels.LiquidSlot, Barrels.UseBucket), (new ItemStack[1], Stainless.TankSlot, Stainless.UseBucket) })
+                 { (new ItemStack[Barrels.Slots], Barrels.LiquidSlot, (slots, b) => Barrels.UseBucket(slots, b)), (new ItemStack[1], Stainless.TankSlot, (slots, b) => Stainless.UseBucket(slots, b)) })
         {
             Assert.True(use(slots, Milk(10, end)) == S(ItemIds.Bucket) && slots[at] == S(ItemIds.MilkLiquid, 10, end), "die Frist geht mit hinein");
             Assert.Equal(Milk(10, end), use(slots, S(ItemIds.Bucket))!.Value, "und mit heraus");

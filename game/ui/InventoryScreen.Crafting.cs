@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.World;
 using Selfcraft.Game.World;
@@ -131,9 +132,9 @@ public partial class InventoryScreen
         var byName = StringComparer.CurrentCulture;
         list = _terminalSort switch
         {
-            1 => list.OrderByDescending(id => stock.GetValueOrDefault(id)).ThenBy(id => ItemRegistry.Get(id).Name, byName),
-            2 => list.OrderBy(id => ItemCategories.Of(id)).ThenBy(id => ItemRegistry.Get(id).Name, byName),
-            _ => list.OrderBy(id => ItemRegistry.Get(id).Name, byName),
+            1 => list.OrderByDescending(id => stock.GetValueOrDefault(id)).ThenBy(id => Lang.Say(ItemRegistry.Get(id).Name), byName),
+            2 => list.OrderBy(id => ItemCategories.Of(id)).ThenBy(id => Lang.Say(ItemRegistry.Get(id).Name), byName),
+            _ => list.OrderBy(id => Lang.Say(ItemRegistry.Get(id).Name), byName),
         };
         var shown = list.OrderBy(id => now.Contains(id) ? 0 : 1).ToList();
         TerminalShown = shown.Count;

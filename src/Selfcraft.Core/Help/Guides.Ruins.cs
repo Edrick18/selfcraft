@@ -15,6 +15,7 @@ public static partial class Lexicon
     private static IEnumerable<LexiconPage> RuinPages()
     {
         yield return RuinsPage(StructureRegistry.All);
+        yield return WrecksPage();
     }
 
     /// <summary>
@@ -86,6 +87,7 @@ public static partial class Lexicon
             defs.Count > 0
                 ? P.Table([.. RuinRows(defs)])
                 : P.Text("In dieser Welt gibt es noch keine Bauwerke."),
+            P.Text("Maschinen, Öfen, Ambosse und Fässer sind dort nur noch Trümmer. Was von ihnen zu holen ist, steht im Artikel „Trümmer“."),
             P.Heading("Alte Truhen"),
             P.List(
                 "Eine alte Truhe sieht verwittert aus. Rechtsklick öffnet sie wie jede Truhe.",
@@ -106,7 +108,7 @@ public static partial class Lexicon
             $"Es erscheint nur etwas an Stellen, die {StructureLife.MinDistance:0} bis {StructureLife.MaxDistance:0} Blöcke von dir entfernt liegen und nicht direkt vor dir: Du siehst nichts aus dem Nichts auftauchen.",
             $"Um jede dieser Stellen stehen im Umkreis von {StructureLife.CrowdRadius:0} Blöcken höchstens {StructureLife.MaxResidents} Bewohner auf einmal. Dazu gelten die gewöhnlichen Grenzen für Monster und Tiere um den Spieler.",
             "Sie bleiben nicht für immer: Wer sich weit entfernt, dem verschwinden sie wieder, und Schlickgänger zerfallen im Tageslicht.",
-            "Wo Monster ausgeschaltet sind (Weltoption) und in den Gnadentagen am Anfang erscheint niemand."));
+            "Wo Monster ausgeschaltet sind (Weltoption) und in der Schonfrist am Anfang erscheint niemand."));
         parts.Add(P.Table([.. residentRows]));
         if (graves.Length > 0) parts.Add(P.Text($"{string.Join(" und ", graves)}: Hier wohnen nur Klüftlinge, im Freien erscheint nichts."));
         parts.Add(P.Heading("Licht mitbringen"));
@@ -120,7 +122,7 @@ public static partial class Lexicon
             "Weit draußen liegt nichts, was dir eine Epoche erspart. Der Weg lohnt sich für Vorräte, Saat, Leder, Kerzen und die alten Fackelhalter; ohne Rüstung und Proviant ist er gefährlich.",
             $"Zieh Rüstung an, die zum Bewohner passt: {attacks}. Der Artikel „Schadensarten“ sagt, was dagegen hilft.",
             "Nimm Fackeln und etwas zu essen mit. Leuchte zuerst den Raum aus, dann öffne die Truhe."));
-        parts.Add(P.See([.. new[] { "guide:ruestung", "guide:schaden", "guide:kampf", "guide:heilen", "guide:licht", "guide:jagd" }, .. chests.Select(ItemPageId)]));
+        parts.Add(P.See([.. new[] { "guide:truemmer", "guide:ruestung", "guide:schaden", "guide:kampf", "guide:heilen", "guide:licht", "guide:jagd" }, .. chests.Select(ItemPageId)]));
         return new LexiconPage("guide:ruinen", Craft, "Ruinen und Bauwerke", parts, []);
     }
 }

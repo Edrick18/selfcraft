@@ -8,7 +8,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Server;
 
 /// <summary>
-/// Falltüren, Gatter und Hubtore: setzen, von Hand bedienen und das Hubtor Reihe für Reihe bewegen (Regeln in <see cref="Gates"/>).
+/// Falltüren, Zauntore und Hubtore: setzen, von Hand bedienen und das Hubtor Reihe für Reihe bewegen (Regeln in <see cref="Gates"/>).
 ///
 /// <para><b>Hubtor:</b> Eine laufende Bewegung (<see cref="LiftMove"/>) merkt sich nur einen Block des Tors und die Richtung. Was offen ist,
 /// steht in den Blöcken selbst; so stimmt es auch, wenn jemand unterwegs etwas anbaut oder abbaut. Bleibt ein Tor halb offen stehen (die
@@ -46,7 +46,7 @@ public sealed partial class GameServer
 
     // ---------------- Setzen ----------------
 
-    /// <summary>Falltür, Gatter oder Torblock setzen. Zurück kommt, warum es nicht geht, oder null.</summary>
+    /// <summary>Falltür, Zauntor oder Torblock setzen. Zurück kommt, warum es nicht geht, oder null.</summary>
     private string? PlaceGate(PlayerSession s, BlockPos pos, byte slot, int face)
     {
         ushort id = Gates.Place(_world, pos, s.Inventory[slot].Id, Doors.FacingFromYaw(s.Yaw), face);
@@ -54,6 +54,7 @@ public sealed partial class GameServer
             return $"Ein Hubtor wird höchstens {Gates.MaxWidth} Blöcke breit und {Gates.MaxHeight} hoch.";
         s.Inventory.TakeOne(slot);
         SetGate(pos, id);
+        if (Gates.Rehung(_world, pos, id) is { } beside) SetGate(beside.At, beside.Id); // Doppeltor: Das vorhandene hängt jetzt außen
         EmitPlaced(pos, id);
         return null;
     }
@@ -80,7 +81,7 @@ public sealed partial class GameServer
 
     // ---------------- Bedienen ----------------
 
-    /// <summary>Rechtsklick auf Falltür, Gatter oder Hubtor.</summary>
+    /// <summary>Rechtsklick auf Falltür, Zauntor oder Hubtor.</summary>
     private void UseGate(PlayerSession s, BlockPos pos, ushort id)
     {
         if (Gates.IsLift(id) && ExtendLift(s, pos, id)) return;
@@ -90,23 +91,27 @@ public sealed partial class GameServer
         DoorByHand(pos, open); // der Türantrieb lässt sie vorerst so
     }
 
-    /// <summary>Falltür oder Gatter auf oder zu; zu geht es nur, wenn niemand im Weg steht.</summary>
-    private void ToggleGate(BlockPos pos, ushort id)
+    /// <summary>
+    /// Falltür oder Zauntor auf oder zu, beim Doppeltor (<paramref name="second"/>) beide Flügel zusammen; zu geht es nur, wenn in keinem jemand im Weg steht.
+    /// </summary>
+    private void ToggleGate(BlockPos pos, ushort id, bool open, BlockPos? second = null)
     {
-        bool open = !Gates.IsOpen(id);
-        if (!open && InGate(id, [pos])) return;
-        SetGate(pos, Gates.With(id, open));
-        EmitSound(open ? Sound.DoorOpen : Sound.DoorClose, pos.Center, pitch: Gates.IsMetal(id) ? 0.8f : Gates.IsHatch(id) ? 0.95f : 1.2f);
+        BlockPos[] cells = second is { } other ? [pos, other] : [pos];
+        if (!open && InGate(id, cells)) return;
+        foreach (var p in cells)
+            if (_world.GetBlock(p) is var leaf && Gates.IsOpen(leaf) != open) SetGate(p, Gates.With(leaf, open));
+        var at = second is null ? pos.Center : (pos.Center + second.Value.Center) * 0.5;
+        EmitSound(open ? Sound.DoorOpen : Sound.DoorClose, at, pitch: Gates.IsMetal(id) ? 0.8f : Gates.IsHatch(id) ? 0.95f : 1.2f);
     }
 
     /// <summary>Steht jemand (Spieler, Tier, Monster oder Karren) dort, wo diese Blöcke geschlossen wären?</summary>
     private bool InGate(ushort id, IReadOnlyCollection<BlockPos> cells)
     {
-        bool Touches(Vec3d feet, double half, double height) => cells.Any(c => Gates.WouldTouch(id, c, feet, half, height));
+        bool Touches(Vec3d feet, double half, double height, bool animal = false) => cells.Any(c => Gates.WouldTouch(id, c, feet, half, height, animal: animal));
         if (_players.Values.Any(p => !p.Dead && Touches(p.Position, PlayerBody.HalfWidth, PlayerBody.Height))) return true;
         var near = cells.First().Center;
         return _entities.All.Any(e => !e.Removed && (e.Def is not null || e.Kind == EntityKind.Cart || e.Wagon is not null)
-            && (e.Body.Position - near).Length < 16 && Touches(e.Body.Position, e.Body.HalfWidth, e.Body.Height));
+            && (e.Body.Position - near).Length < 16 && Touches(e.Body.Position, e.Body.HalfWidth, e.Body.Height, e.Body.TallFences));
     }
 
     // ---------------- Hubtor ----------------

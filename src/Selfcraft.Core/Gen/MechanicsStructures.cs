@@ -4,9 +4,9 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Gen;
 
 /// <summary>
-/// Bauwerke der Epoche Mechanik: die Mühlenruine (Wasserrad) und die Windmühlen-Ruine. Beide zeigen die Kraftteile der Epoche, aber
-/// ohne Kraft: das Wasserrad hat nur Speichen und Kranz (kein Rad im Bau gibt Kraft), dem Windrotor fehlen die Segel, und die
-/// Achsen haben Lücken. Es gibt keine Quelle, also steht alles still, bis jemand es herrichtet. Zahlen vorläufig, von Claude gesetzt.
+/// Bauwerke der Epoche Mechanik: die Mühlenruine (Wasserrad) und die Windmühlen-Ruine. Beide zeigen, wie eine
+/// Mühle gebaut war, aber nur noch als Trümmer (<see cref="Wrecks"/>): morsches Rad, morsche Wellen, zersprungener Mahlstein. Nichts davon lässt sich
+/// herrichten oder mitnehmen. Zahlen vorläufig, von Claude gesetzt.
 /// </summary>
 public static class MechanicsStructures
 {
@@ -27,7 +27,7 @@ public static class MechanicsStructures
         MaxSlope = 3,
         Up = 10,
         Down = 6,
-        About = "Eine verfallene Wassermühle: ein Mühlhaus aus Stein mit morschem Obergeschoss, daneben ein trockener Mühlgraben mit einem Wasserrad ohne Schaufeln; drinnen sitzt der Mahlstein auf seinem Getriebe, die Welle dorthin hat eine Lücke.",
+        About = "Eine verfallene Wassermühle: ein Mühlhaus aus Stein mit morschem Obergeschoss, daneben ein trockener Mühlgraben mit dem, was vom Wasserrad übrig ist; drinnen liegt ein zersprungener Mahlstein neben seinem morschen Getriebe.",
     };
 
     // Plan: das Mühlhaus liegt bei x −8 bis 3, z −5 bis 5 (Tür im Süden), der Graben bei x 4 bis 6, das Rad bei x = 5.
@@ -91,22 +91,22 @@ public static class MechanicsStructures
 
     private static void MillWorks(StructureContext c)
     {
-        // das Rad: Nabe an der Achse; nur Speichen und Kranz (Stufe 2 von 3), also ohne Schaufeln und ohne Kraft
-        c.Set(5, 1, 0, Rotors.Make(RotorKind.WaterLarge, LateRuin.WorldAxis(c, 0), 2));
-        // die Welle vom Rad durch die Wand zum Getriebe; ein Stück (x = 1) fehlt
-        c.Set(4, 1, 0, LateRuin.Axle(c, 0));
-        c.Set(3, 1, 0, LateRuin.Axle(c, 0));
-        c.Set(2, 1, 0, LateRuin.Axle(c, 0));
-        c.Set(0, 1, 0, LateRuin.Gear(c, 1, up: true));
-        c.Set(0, 2, 0, BlockIds.Millstone);
+        // der Rest des Rades an seiner Welle
+        c.Set(5, 1, 0, RuinWrecks.Along(c, WreckKind.WaterWheel, 0));
+        // die Welle vom Rad durch die Wand zum Getriebe; ein Stück (x = 1) fehlt, das davor ist abgebrochen
+        c.Set(4, 1, 0, RuinWrecks.Rod(c, WreckKind.Axle, 0));
+        c.Set(3, 1, 0, RuinWrecks.Rod(c, WreckKind.Axle, 0));
+        c.Set(2, 1, 0, RuinWrecks.Stump(c, 1));
+        c.Set(0, 1, 0, RuinWrecks.Gear(c, 1, up: true));
+        c.Set(-1, 1, 0, RuinWrecks.Faced(c, WreckKind.Millstone, 0)); // saß einmal auf dem Getriebe und ist heruntergefallen
     }
 
     private static void MillFurnish(StructureContext c)
     {
         c.Chest(-7, 1, -3, rich: false);
         c.Chest(-7, 6, 1, rich: false);
-        c.Set(-7, 1, 3, BlockIds.Barrel);
-        c.Set(-6, 1, 3, BlockIds.Barrel);
+        c.Set(-7, 1, 3, RuinWrecks.Barrel(c, -7, 1, 3));
+        c.Set(-6, 1, 3, RuinWrecks.Barrel(c, -6, 1, 3));
         c.Set(-7, 1, 2, BlockIds.Vessel);
         c.Set(-3, 1, -4, BlockIds.Trough);
         c.Marker(-3, 1, 2, MarkerKind.Spawn);
@@ -125,7 +125,7 @@ public static class MechanicsStructures
         MaxSlope = 3,
         Up = 16,
         Down = 6,
-        About = "Ein runder Mühlenturm aus Ziegeln: die Segel sind abgefallen und liegen im Gras, nur die Nabe sitzt noch oben; die Welle läuft durch drei Böden zum Mahlstein im Erdgeschoss und kommt ohne Wind nicht in Gang.",
+        About = "Ein runder Mühlenturm aus Ziegeln: die Segel sind abgefallen und liegen im Gras, nur die morsche Nabe sitzt noch oben; die alte Welle reicht durch drei Böden hinab bis zum zersprungenen Mahlstein im Erdgeschoss.",
     };
 
     private static bool Inner(int x, int z) => x * x + z * z <= 10;
@@ -169,19 +169,19 @@ public static class MechanicsStructures
         LateRuin.Ladder(c, -3, 1, 6, 0, 3);
         LateRuin.Ladder(c, 3, 6, 10, 0, 1);
 
-        // Kraftweg: Nabe, Welle durch die Südwand, Winkelgetriebe, senkrechte Welle zum Mahlstein im Erdgeschoss
-        c.Set(0, 12, 5, Rotors.Make(RotorKind.WindSmall, LateRuin.WorldAxis(c, 1), 0)); // ohne Segel
-        for (int z = 1; z <= 4; z++) c.Set(0, 12, z, LateRuin.Axle(c, 1));
-        c.Set(0, 12, 0, LateRuin.Gear(c, 2, up: false));
-        for (int y = 2; y <= 11; y++) c.Set(0, y, 0, BlockIds.AxleY);
-        c.Set(0, 1, 0, BlockIds.Millstone);
+        // Der alte Kraftweg: Nabe, Welle durch die Südwand, Winkelgetriebe, senkrechte Welle zum Mahlstein im Erdgeschoss
+        c.Set(0, 12, 5, RuinWrecks.Faced(c, WreckKind.WindHub, 0));
+        for (int z = 1; z <= 4; z++) c.Set(0, 12, z, RuinWrecks.Rod(c, WreckKind.Axle, 1, RuinWrecks.Look(c, 0, 12, z, 2)));
+        c.Set(0, 12, 0, RuinWrecks.Gear(c, 2, up: false));
+        for (int y = 2; y <= 11; y++) c.Set(0, y, 0, RuinWrecks.Upright(WreckKind.Axle, RuinWrecks.Look(c, 0, y, 0, 2)));
+        c.Set(0, 1, 0, RuinWrecks.Faced(c, WreckKind.Millstone, 2)); // der Tür zugewandt
 
         // Einrichtung
         c.Chest(2, 1, 2, rich: false);
         c.Chest(-2, 6, 2, rich: true);
         c.Chest(-2, 10, 2, rich: false);
-        c.Set(2, 1, -2, BlockIds.Barrel);
-        c.Set(-2, 1, -2, BlockIds.Barrel);
+        c.Set(2, 1, -2, RuinWrecks.Barrel(c, 2, 1, -2));
+        c.Set(-2, 1, -2, RuinWrecks.Barrel(c, -2, 1, -2));
         c.Set(-2, 1, 2, BlockIds.Vessel);
         c.Holder(0, 3, -3, 0, lit: true);
         c.Holder(0, 7, 3, 2, lit: false);

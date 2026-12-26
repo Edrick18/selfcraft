@@ -1,3 +1,4 @@
+using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.World;
 using MetalData = Selfcraft.Core.Items.Metals;
@@ -160,17 +161,26 @@ public static partial class Lexicon
                 "Halte die linke Taste gedrückt, das schlägt Würfel für Würfel ab. Ist unter dem Fadenkreuz nichts mehr zu tun, trifft der Schlag von selbst die nächste Stelle.",
                 "Orange heißt: muss weg. Der helle Umriss zeigt die Form, die übrig bleibt. Ihr geschieht nichts, verhauen kannst du nichts.",
                 "Schlag am Umriss entlang. Was nicht mehr an der Form hängt, fällt von selbst ab, so sparst du viele Schläge.",
-                "F am Stein wechselt zwischen „von Hand“ und „von selbst“. Von selbst sitzt jeder Schlag, gleich wohin du am Stein schaust, es geht aber ruhig voran. Selbst zielen ist schneller.",
-                "Welche Art gewählt ist, steht oben beim Anschauen. Das Spiel merkt sie sich."),
+                "F am Stein öffnet die Wahl zwischen „Von Hand“ und „Von selbst“ (auch mit 1 und 2). Von selbst sitzt jeder Schlag, gleich wohin du am Stein schaust, es geht aber ruhig voran. Selbst zielen ist schneller.",
+                "Das Spiel merkt sich die Wahl."),
             P.Table([.. knapRows]),
             P.Heading("Ton formen"),
             P.List(
                 $"Die Vorlage kostet beim Wählen nichts. Der Ton kommt beim Setzen aus der Hand: ein Klumpen gibt {Workpieces.VoxelsPerClay} Würfel.",
-                "Schicht für Schicht: Rechtsklick setzt einen Würfel an die anvisierte Seite, Linksklick nimmt ihn weg.",
-                "Was in der Schicht noch fehlt, schimmert gelb; was zu viel ist, rot.",
-                "F wechselt den Pinsel: 1 × 1, 2 × 2, 3 × 3 und „Schicht darunter übernehmen“.",
+                "Rechtsklick setzt Ton, Linksklick nimmt ihn weg. Beides geht nur in der markierten Schicht: der untersten, die noch nicht stimmt. Stimmt sie, geht es eine höher weiter.",
+                "Was in der Schicht noch fehlt, schimmert gelb; was zu viel ist, rot. Der Rahmen zeigt, was der Klick trifft.",
+                "Setzen kannst du nur im Rechteck um die Form der Schicht, nicht weit daneben.",
+                "F am Ton öffnet die Wahl, wie du formst (dort auch mit 1 bis 5).",
                 "Ist der Ton in der Hand aus, nimm neuen in die Hand und mach weiter.",
+                "Schüsseln, Töpfe, Steintöpfe, Tiegel und Blumentöpfe formst du auch zu viert auf einmal, Barrenformen zu zweit. Der Ton ist je Stück derselbe.",
+                "Was fertig ist, steht am Boden so da, wie du es geformt hast: gleich groß, roh und gebrannt.",
                 "Hebst du das Stück auf, bekommst du den Ton in ganzen Klumpen zurück."),
+            P.Table(
+                "Modus|Wirkung",
+                "1×1, 2×2, 3×3|so breit setzt und nimmt der Pinsel",
+                "Schicht übernehmen|Rechtsklick wiederholt die Schicht darunter, soweit sie in das Rechteck passt",
+                "Von selbst|eine Maustaste gedrückt halten: Was falsch liegt, kommt weg, was fehlt, kommt dazu"),
+            P.Text("Von selbst kostet es genauso viel Ton, geht aber ruhig voran: Selbst zu setzen und Schichten zu übernehmen ist schneller. Das Spiel merkt sich „Von selbst“."),
             P.Table([.. clayRows]),
             P.Heading("Woher der Ton kommt"),
             P.List(
@@ -220,13 +230,23 @@ public static partial class Lexicon
             P.List(
                 "Rechtsklick setzt den Block aus der Hand an die anvisierte Seite. Er braucht einen Nachbarblock.",
                 "An Truhen, Türen und Stationen baust du mit gehaltener Umschalt-Taste; sonst öffnet der Klick sie."),
-            P.Heading("Flechtzaun und Lehmflechtwerk"),
+            P.Heading("Zäune und Zauntore"),
             P.List(
-                "Ein Flechtzaun hält Tiere auf: Sie springen nicht darüber.",
-                "Für eine Wand aus Lehmflechtwerk Lehmputz in die Hand nehmen und rechts auf den Zaun klicken: beim ersten Mal 6 Stück, dann zweimal je 1.",
+                "Ein Zaun hält Tiere und Menschen auf: Niemand springt darüber, auch du nicht. Wer von oben auf ihn fällt, rutscht herunter.",
+                "Alle Zäune und Zauntore verbinden sich untereinander, mit Türen und mit Wänden.",
+                "Den Flechtzaun flichtst du aus Stöcken. Für den groben Zaun genügen Stämme und ein Beil, für den Bretterzaun brauchst du eine Säge, für den Eisenzaun einen Amboss.",
+                "Setzt du Steinzäune übereinander, wird daraus eine schmale Mauer; die Decksteine liegen nur obenauf.",
+                "Zu jedem Zaun außer dem Steinzaun gibt es ein Tor. Es richtet sich nach dem Zaun daneben und geht von dir weg auf. Rechtsklick öffnet und schließt es.",
+                "Setzt du zwei gleiche Tore nebeneinander, wird daraus ein Doppeltor: Die Angeln sitzen außen, und beide Flügel gehen zusammen."),
+            P.Recipes(BlockIds.WattleFence, BlockIds.FenceGate, BlockIds.RoughFence, BlockIds.RoughGate, BlockIds.BoardFence, BlockIds.BoardGate, BlockIds.BambooFence, BlockIds.BambooGate,
+                BlockIds.StoneFence, BlockIds.IronFence, BlockIds.IronGate),
+            P.Show(BlockIds.WattleFence, BlockIds.RoughFence, BlockIds.BoardFence, BlockIds.BambooFence, BlockIds.StoneFence, BlockIds.IronFence),
+            P.Heading("Lehmflechtwerk"),
+            P.List(
+                "Nimm Lehmputz in die Hand und klick rechts auf einen Flechtzaun: beim ersten Mal 6 Stück, dann zweimal je 1.",
                 "Du musst die nötige Zahl in der Hand haben."),
-            P.Recipes(BlockIds.WattleFence, ItemIds.Daub),
-            P.Show(BlockIds.WattleFence, BlockIds.WattleDaub),
+            P.Recipes(ItemIds.Daub),
+            P.Show(BlockIds.WattleDaub),
             P.Heading("Lehm und Steine"),
             P.Recipes(BlockIds.MudBrick, BlockIds.MudBrickDark, BlockIds.Cob, BlockIds.DryStoneWall),
             P.Text("Lehmziegel bröckeln beim Abbauen: im Mittel kommen nur etwa 85 von 100 zurück. Am billigsten baust du mit festgedrückter Erde (siehe Bauen mit Erde)."),
@@ -242,7 +262,7 @@ public static partial class Lexicon
             P.Heading("Türen"),
             P.List(
                 "Eine Tür braucht zwei freie Blöcke übereinander und festen Boden. Rechtsklick öffnet und schließt sie.",
-                $"Die einfache Brettertür fällt bei jedem Öffnen oder Schließen mit {Doors.CrudeFallChance * 100:0} % aus den Angeln und liegt dann als Gegenstand da.",
+                $"Die einfache Tür fällt bei jedem Öffnen oder Schließen mit {Doors.CrudeFallChance * 100:0} % aus den Angeln und liegt dann als Gegenstand da.",
                 "Ein Hebel öffnet und schließt alle Türen und Tore direkt um sich herum.",
                 "Mit Strom öffnet ein Türantrieb sie von allein (siehe Elektrische Lampen und Geräte)."),
             P.Recipes(BlockIds.CrudeDoor, BlockIds.WoodDoor, BlockIds.IronDoor),
@@ -251,14 +271,13 @@ public static partial class Lexicon
             P.List(
                 "Eine Falltür braucht keinen Halt. An eine Wand gesetzt liegt sie oben im Block, bündig mit dem Fußboden darüber, und klappt nach unten an diese Wand. Auf einen Block gesetzt liegt sie unten.",
                 "Über einer Leiter kletterst du durch die offene Falltür hinauf und hinab. Von oben mit Schleichen über den Rand, dann hältst du dich an der Leiter fest.",
-                "Das Gatter gehört in den Flechtzaun: Es richtet sich nach ihm und hält Tiere geschlossen genauso auf. Wer hineingeht, sollte es hinter sich schließen.",
                 $"Fallgatter und Rolltor baust du aus einzelnen Blöcken. Was in einer Ebene zusammenhängt, ist ein Tor, höchstens {Gates.MaxWidth} Blöcke breit und {Gates.MaxHeight} hoch.",
                 "Setz zuerst die unterste Reihe auf den Boden. Rechtsklick mit weiteren Torblöcken auf das Tor setzt sie oben darauf.",
                 "Ein Hubtor hebt sich Reihe für Reihe von unten nach oben und senkt sich von oben nach unten. Kommt jemand dazwischen, geht es wieder auf.",
                 "Ein offenes Tor schließt du an seinen Schienen am Rand oder oben am Kasten.",
-                "Falltür und Rolltor schließen einen Raum oder Keller ab wie eine Tür. Durch Fallgatter und Gatter zieht es hindurch."),
-            P.Recipes(BlockIds.WoodHatch, BlockIds.IronHatch, BlockIds.FenceGate, BlockIds.Portcullis, BlockIds.RollGate),
-            P.Show(BlockIds.WoodHatch, BlockIds.FenceGate, BlockIds.Portcullis, BlockIds.RollGate),
+                "Falltür und Rolltor schließen einen Raum oder Keller ab wie eine Tür. Durch Fallgatter und Zauntore zieht es hindurch."),
+            P.Recipes(BlockIds.WoodHatch, BlockIds.IronHatch, BlockIds.Portcullis, BlockIds.RollGate),
+            P.Show(BlockIds.WoodHatch, BlockIds.Portcullis, BlockIds.RollGate),
             P.See("guide:erdbau", "guide:meisseln", "guide:brenngrube", "guide:getraenke", "guide:maschinen", "guide:leitern", "guide:licht"),
         ],
         [
@@ -267,6 +286,7 @@ public static partial class Lexicon
             BlockIds.BrickWall, BlockIds.FireBrickWall, BlockIds.SlagBrick,
             .. Variants(BlockIds.CrudeDoor, Doors.States), .. Variants(BlockIds.WoodDoor, Doors.States), .. Variants(BlockIds.IronDoor, Doors.States),
             .. Variants(BlockIds.GatesFrom, BlockIds.GatesEnd - BlockIds.GatesFrom),
+            .. Variants(BlockIds.FencesFrom, BlockIds.FencesEnd - BlockIds.FencesFrom), .. Variants(BlockIds.FenceGateRight, BlockIds.FenceGatesEnd - BlockIds.FenceGateRight),
         ]);
 
         // ---------------- Leder gerben ----------------
@@ -343,18 +363,27 @@ public static partial class Lexicon
         {
             string At(ArmorForm form) => ArmorParts.Exists(ArmorSpot.Chest, form, stuff) ? $"{ArmorParts.Protection(form, stuff) * 100:0} %" : "–";
             var any = ArmorParts.Exists(ArmorSpot.Chest, ArmorForm.Padding, stuff) ? ArmorForm.Padding : ArmorForm.Plate;
-            return $"{ArmorParts.StuffName(stuff)}|{At(ArmorForm.Padding)}|{At(ArmorForm.Chain)}|{At(ArmorForm.Plate)}|{WearRules.Lasts(ArmorParts.Durability(any, stuff))}";
-        }).Prepend("Material|Polster|Kette|Platte|Treffer je Teil").ToArray();
+            return $"{ArmorParts.StuffName(stuff)}|{At(ArmorForm.Padding)}|{At(ArmorForm.Chain)}|{At(ArmorForm.Plate)}|{ArmorParts.GuardOf(any, stuff).Level}|{WearRules.Lasts(ArmorParts.Durability(any, stuff))}";
+        }).Prepend("Material|Polster|Kette|Platte|Schutzstufe|Treffer je Teil").ToArray();
 
         // die äußeren Bauarten; die Haltbarkeit hängt am Metall, das Verhältnis zur Platte ist für jedes gleich
         var iron = ArmorStuff.Iron;
         var outerRows = ArmorParts.OuterForms.Select(form =>
         {
             string guard = string.Join(" / ", ArmorParts.Metals_.Select(m => $"{ArmorParts.Protection(form, ArmorParts.StuffOf(m)) * 100:0}"));
+            string flat = string.Join(" / ", ArmorParts.Metals_.Select(m => $"{ArmorParts.GuardOf(form, ArmorParts.StuffOf(m)).Flat:0.##}"));
             string under = ArmorParts.OverMail(form, ArmorSpot.Chest) ? "Polster und Kette (Schultern, Knie: Polster)" : "Polster";
-            return $"{ArmorParts.FormName(form)}|{guard} %|{ArmorParts.LoadOf(form) * 100:0} %|"
+            return $"{ArmorParts.FormName(form)}|{guard} %|{flat}|{ArmorParts.LoadOf(form) * 100:0} %|"
                 + $"{ArmorParts.Durability(form, iron) * 100 / ArmorParts.Durability(ArmorForm.Plate, iron)} %|{under}";
-        }).Prepend($"Bauart|Schutz ({string.Join(" / ", ArmorParts.Metals_.Select(MetalData.Name))})|bremst|Haltbarkeit (Platte 100 %)|braucht darunter").ToArray();
+        }).Prepend($"Bauart|Schutz ({string.Join(" / ", ArmorParts.Metals_.Select(MetalData.Name))})|Abzug|bremst|Haltbarkeit (Platte 100 %)|braucht darunter").ToArray();
+
+        // was ein voller Satz seinen Träger kostet
+        var bandage = ItemRegistry.All.Where(d => d.Heal is not null).OrderBy(d => d.Heal!.UseSeconds).ElementAt(ItemRegistry.All.Count(d => d.Heal is not null) / 2);
+        var burdenRows = new[] { ArmorForm.Leather, ArmorForm.Chain }.Concat(ArmorParts.OuterForms.OrderBy(ArmorParts.LoadOf)).Select(form =>
+        {
+            var b = ArmorParts.BurdenOf(form);
+            return $"{ArmorParts.FormName(form)}|{b.Walk * 100:0} %|{(b.Hunger > 0 ? $"+{b.Hunger * 100:0.#} %" : "–")}|{Aiming.Best(-b.Aim) * 100:0.#} %|{Healing.UseSeconds(bandage.Heal!, b.Heal):0.#} s";
+        }).Prepend($"Voller Satz|langsamer|Hunger|beste Genauigkeit|{bandage.Name} anwenden").ToArray();
 
         // Kosten je Stelle und für den ganzen Satz, mit Kupfer; die letzte Zeile rechnet in Barren
         ushort ring = ArmorParts.ChainRings(Metal.Copper), sheet = Forging.Plate(Metal.Copper), platelet = ArmorParts.Platelets(Metal.Copper);
@@ -388,8 +417,6 @@ public static partial class Lexicon
         ushort[] visors = [.. ArmorParts.Metals_.Select(m => ArmorParts.Id(ArmorSpot.Visor, ArmorForm.Visor, ArmorParts.StuffOf(m)))];
         ushort[] crests = [.. new[] { ArmorStuff.Linen, ArmorStuff.Fur, ArmorStuff.Bone }.Select(x => ArmorParts.Id(ArmorSpot.Crest, ArmorForm.Crest, x))];
         string visorDurability = string.Join(" / ", visors.Select(v => $"{WearRules.Lasts(ArmorParts.Info(v)!.Durability)}"));
-        // was ein Visier am ganzen Körper ausmacht (es deckt nur einen Teil des Kopfes)
-        string visorGuard = string.Join(" / ", visors.Select(v => $"{ArmorParts.PieceProtection([new ItemStack(v, 1)], ArmorPiece.Helmet) * 100:0.#}"));
         float visorLoad = ArmorParts.PieceLoad([new ItemStack(visors[0], 1)], ArmorPiece.Helmet) * 100;
 
         yield return new LexiconPage("guide:ruestung", Craft, "Rüstung bauen",
@@ -397,39 +424,45 @@ public static partial class Lexicon
             P.Text("Rüstung wird Stück für Stück am Rüstungsständer zusammengesteckt: acht Stellen, an jeder bis zu drei Schichten, am Helm dazu Visier und Helmzier, jedes Teil aus seinem eigenen Material. Die Teile einer Zone (Kopf, Körper, Beine) verbindet man mit Nähzeug zu einem Stück, das man anzieht."),
             P.Heading("Stellen"),
             P.Table(spotRows),
-            P.Text($"Man muss nicht alles belegen, jede leere Stelle fehlt aber dem Schutz. Am ganzen Körper zählt der Kopf {MetalData.PieceShare(ArmorPiece.Helmet) * 100:0} %, der Körper {MetalData.PieceShare(ArmorPiece.Chest) * 100:0} % und die Beine {MetalData.PieceShare(ArmorPiece.Legs) * 100:0} %."),
+            P.Text($"Man muss nicht alles belegen, aber jeder Treffer geht auf eine Stelle, und nur was dort sitzt, hält ihn auf. Den Kopf treffen {MetalData.PieceShare(ArmorPiece.Helmet) * 100:0} %, den Körper {MetalData.PieceShare(ArmorPiece.Chest) * 100:0} % und die Beine {MetalData.PieceShare(ArmorPiece.Legs) * 100:0} % aller Schläge."),
             P.Heading("Schichten"),
             P.List(
                 "Polster (Leinen oder Fell) liegt innen. Es wärmt, bremst nicht und schützt wenig.",
                 $"Kette (Kupfer, Bronze, Eisen oder Stahl) braucht das Polster darunter. Rundum bremst sie um {chainLoad:0} %.",
                 "Außen liegt eine Bauart nach Wahl: Platte, Schuppen, Lamellen oder Brigantine, jede aus allen vier Metallen, oder Leder aus gegerbten Fellen ganz ohne Metall. Form und Material sind unabhängig.",
-                "Die Bauart bestimmt, wie sehr die Rüstung bremst, das Material Schutz und Haltbarkeit. Jedes Teil darf aus einem anderen sein."),
+                "Die Bauart bestimmt vor allem, wie viel die Rüstung abhält und wie sehr sie bremst, das Metall die Schutzstufe und die Haltbarkeit. Jedes Teil darf aus einem anderen sein."),
             P.Table(stuffRows),
-            P.Text("Die Prozente gelten für eine Schicht, die den ganzen Körper bedeckt; die Schichten zählen zusammen."),
+            P.Text($"Die Prozente gelten für einen Treffer auf dieses Teil. Es zählt immer die beste heile Schicht an der Stelle. Unter Platte und Schuppen steckt die Kette schon in deren Zahl, unter Lamellen, Brigantine und Leder hält sie noch {ArmorParts.SecondLayer * 100:0} % vom Rest ab."),
+            P.Heading("Was ein Treffer kostet"),
+            P.List(
+                "Zuerst geht der Abzug der Rüstung vom Schaden ab, vom Rest hält sie ihren Anteil ab. Kleine Bisse kommen an gutem Metall gar nicht durch.",
+                $"Jede Waffe und jedes Tier hat eine Schadensstufe. Je Stufe verliert die Rüstung {Combat.FlatWithin:0.#} vom Abzug und {Combat.ShareWithin * 100:0} % ihres Anteils, für jede Stufe über ihrer Schutzstufe aber {Combat.FlatBeyond:0.#} und {Combat.ShareBeyond * 100:0} %. Platte verliert darüber nur halb so viel, Leder immer."),
             P.Heading("Äußere Bauarten"),
             P.Table(outerRows),
             P.List(
                 "Platte schützt am meisten und bremst am meisten. Außer an Schultern und Knien braucht sie die Kette darunter.",
                 "Schuppen brauchen selbst das wenigste Metall und halten am längsten, wiegen aber viel. Sie liegen wie die Platte über der Kette.",
-                "Lamellen liegen in der Mitte: Plättchen, mit Riemen aus Rohfell verschnürt, nach der Platte der beste Schutz bei mittlerem Gewicht.",
-                "Brigantine ist Blech zwischen zwei Lagen Leder: am leichtesten, schützt und hält aber am wenigsten."),
+                "Lamellen sind Plättchen, mit Riemen aus Rohfell verschnürt: die leichteste äußere Bauart aus Metall, sie hält aber am wenigsten ab.",
+                "Brigantine ist Blech zwischen zwei Lagen Leder: Sie hält Stiche am besten aus, nutzt sich aber am schnellsten ab."),
+            P.Heading("Was Rüstung kostet"),
+            P.Table(burdenRows),
+            P.Text("Wer nur einen Teil trägt, spürt auch nur einen Teil davon. Schwere Rüstung lässt dich außerdem langsamer zur Ruhe kommen, wenn du mit Bogen, Armbrust oder Speer zielst. Ein Verband heilt in Rüstung so viel wie ohne, er dauert nur länger."),
             P.Heading("Leder"),
-            P.Text($"Leder ist die einfachste äußere Bauart: kein Metall, nur gegerbtes Leder (siehe Leder gerben) und Zwirn. Es liegt wie Lamellen und Brigantine auf dem Polster und braucht keine Kette. Ein voller Satz schützt {ArmorParts.Protection(ArmorForm.Leather, ArmorStuff.Leather) * 100:0} % (weniger als jedes Metall), bremst nur {ArmorParts.LoadOf(ArmorForm.Leather) * 100:0} % (am wenigsten aller Bauarten) und hält {WearRules.Lasts(ArmorParts.Durability(ArmorForm.Leather, ArmorStuff.Leather))} Treffer. Am schwächsten ist es gegen {leatherWeak}."),
+            P.Text($"Leder ist die einfachste äußere Bauart: kein Metall, nur gegerbtes Leder (siehe Leder gerben) und Zwirn. Es liegt wie Lamellen und Brigantine auf dem Polster und braucht keine Kette. Es hält {ArmorParts.Protection(ArmorForm.Leather, ArmorStuff.Leather) * 100:0} % ab (weniger als jedes Metall), bremst nur {ArmorParts.LoadOf(ArmorForm.Leather) * 100:0} % (am wenigsten aller Bauarten) und hält {WearRules.Lasts(ArmorParts.Durability(ArmorForm.Leather, ArmorStuff.Leather))} Treffer. Am schwächsten ist es gegen {leatherWeak}."),
             P.Table(leatherRows),
             P.Heading("Wogegen eine Bauart hält"),
-            P.Text("Jede Bauart hält Hieb, Stich und Wucht verschieden gut aus (siehe Schadensarten). Die Zahlen sind Prozent des Durchschnitts der Bauart: über 100 % hält sie die Art besser aus, darunter schlechter. Der Durchschnitt der drei ist immer genau 100 %, der Schutz aus den Tabellen oben gilt also im Mittel; es verschiebt sich nur, wogegen er gilt."),
+            P.Text("Jede Bauart hält Hieb, Stich und Wucht verschieden gut aus (siehe Schadensarten). Über 100 % kommt von dem, was sie durchlässt, entsprechend weniger an, darunter mehr: bei 120 % ein Fünftel weniger, bei 80 % ein Fünftel mehr. Der Durchschnitt der drei ist immer genau 100 %, der Schutz aus den Tabellen oben gilt also im Mittel."),
             P.Table(resistRows),
-            P.Text("Das Visier hält wie die Platte, die Helmzier schützt nicht. Die Schichten eines Stücks zählen zusammen, jede mit ihrem eigenen Faktor: Polster unter der Kette fängt zum Beispiel Wucht ab, gegen die Kette schwach ist."),
             P.Heading("Visier und Helmzier"),
             P.List(
                 "Beide brauchen einen Helm am Ständer (jede äußere Bauart) und haben je ein eigenes Feld.",
-                $"Visier (Kupfer, Bronze, Eisen oder Stahl): deckt das Gesicht und zählt {ArmorParts.Coverage(ArmorSpot.Visor) * 100:0} % der Kopfzone obendrauf. Am ganzen Körper schützt es {visorGuard} % und bremst um {visorLoad:0.#} %, es hält {visorDurability} Treffer. Ohne Visier trifft ein Schlag aufs Gesicht den Helm.",
+                $"Visier (Kupfer, Bronze, Eisen oder Stahl): deckt das Gesicht. Von jedem Treffer am Kopf kommt {ArmorParts.VisorHolds * 100:0} % weniger durch. Es bremst um {visorLoad:0.#} % und hält {visorDurability} Treffer. Ohne Visier trifft ein Schlag aufs Gesicht den Helm.",
                 "Helmzier (Leinen, Fell oder Knochen): reiner Schmuck, schützt nicht, wiegt nichts und nutzt sich nicht ab."),
             P.Heading("Teile herstellen"),
             P.List(
                 "Rüstung ist teuer. Fang mit einem Teil an, statt auf den ganzen Satz zu sparen: Jede Stelle schützt für sich.",
                 "Polster und Platten: im Raster zwei Felder Flachszwirn (Bänder und Riemen) und ein Feld mit Leinen, Rohfell oder Blechen. Wie die drei Felder liegen, sagt die Stelle, bei Polster und Platte gleich. Der Plattenhelm hat statt des einen Zwirns ein Lederfutter.",
-                "Kettenteile: Kettenringe, in jedes Feld ein Bund, in der Form des Teils. In ein Feld kommt Leder als Unterlage, nur der Kettenhelm braucht keines.",
+                "Kettenteile: Kettenringe, in jedes Feld ein Bund, in der Form des Teils. In ein Feld kommt Leder als Unterlage, nur die Kettenhaube braucht keines.",
                 "Schuppen, Lamellen und Brigantine liegen im Raster wie Polster und Platte der Stelle, nur mit anderem Inhalt. Schuppen: ins einzelne Feld (dort, wo sonst Stoff oder Blech liegt) Leinen, am Helm Leder, in die beiden anderen Plättchen. Lamellen: ins einzelne Feld Rohfell, in die beiden anderen Plättchen. Brigantine: ins einzelne Feld Bleche, in die beiden anderen Leder.",
                 "Leder: wie Polster und Platte der Stelle, ins einzelne Feld das Leder (die Menge steht in der Tabelle bei Leder), in die beiden anderen je ein Zwirn.",
                 "Visier: ein Blech über Flachszwirn. Helmzier: zwei Leinen, Rohfell oder Knochen in einem Feld, darunter zwei Felder Flachszwirn.",
@@ -463,7 +496,7 @@ public static partial class Lexicon
                 "Jedes Stück Material gibt die halbe Haltbarkeit des Teils zurück; auch kaputte Teile werden so wieder ganz."),
             P.Heading("Schutz und Verschleiß"),
             P.List(
-                $"Rüstung schützt nur gegen Tiere und Monster, höchstens {ArmorRules.MaxProtection * 100:0} %.",
+                "Rüstung schützt nur gegen Tiere und Monster.",
                 "Ein Treffer geht auf Kopf (20 %), Körper (50 %) oder Beine (30 %) und dort auf eine Stelle. Nur deren Teile nutzen sich ab: das äußerste um 4, das darunter um 2, das innerste um 1.",
                 "Ein kaputtes Teil bleibt im Stück und bremst weiter, schützt und wärmt aber nicht mehr. Zum Flicken oder Austauschen das Stück am Ständer zerlegen.",
                 "Helme, Brustpanzer und Beinschienen aus alten Spielständen zählen als voller Satz aus Leinenpolster, Kette und Platte ihres Metalls. Herstellen kann man sie nicht mehr."),

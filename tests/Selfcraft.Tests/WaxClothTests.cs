@@ -39,7 +39,7 @@ public static class WaxClothTests
         foreach (int extra in new[] { 0x3FFFF, 1 << 30 | 0xABCDEF, 1 << 24 | 0x123456 })
             foreach (ushort id in new[] { ItemIds.Sandwich, ItemIds.Pie })
                 Assert.Equal(S(id, 1, 77, extra), Wrapping.Inside(Wrapping.Wrap(S(id, 1, 77, extra), Cloth with { Data = 11 })), $"Belag {extra:X}");
-        Assert.True(Wrapping.Seen.Length < 32 && Wrapping.Seen.Distinct().Count() == Wrapping.Seen.Length && Wrapping.Seen.All(ItemRegistry.Exists), "höchstens 31 Bilder");
+        Assert.True(Wrapping.Seen.Length < 64 && Wrapping.Seen.Distinct().Count() == Wrapping.Seen.Length && Wrapping.Seen.All(ItemRegistry.Exists), "höchstens 63 Bilder");
     }
 
     [Test]

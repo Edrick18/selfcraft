@@ -85,7 +85,7 @@ public static partial class Models
                 // Bremse, Übertragung, Verteiler: mit Welle und Zahnrädern; Dynamo, Dampfgenerator und Motor: mit Läufer
                 if (PowerSpin(itemId) is not null || World.Electrics.HasShaft(itemId))
                     foreach (var part in Spinning(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
-                if (itemId == BlockIds.TripHammer || Shelves.Is(itemId) || World.Rails.IsSlope(itemId) || World.Shapes.IsChimney(itemId) || Waterlife.Is(itemId) || Waterlife.IsAfloat(itemId)) FitInBlock(m); // Wasserpflanzen neigen sich weit hinaus, der Hammer schlägt vor dem Block auf den Amboss, Ablagen hängen an der Wand statt in der Mitte, eine Steigung führt über den Block hinaus, ein Kranz steht vor
+                if (itemId == BlockIds.TripHammer || Shelves.Is(itemId) || World.Rails.IsSlope(itemId) || World.Shapes.IsChimney(itemId) || Waterlife.Is(itemId) || Waterlife.IsAfloat(itemId) || Wrecks.Is(itemId)) FitInBlock(m); // Wasserpflanzen neigen sich weit hinaus, der Hammer schlägt vor dem Block auf den Amboss, Ablagen hängen an der Wand statt in der Mitte, eine Steigung führt über den Block hinaus, ein Kranz steht vor
                 if (itemId is BlockIds.SkepBees or BlockIds.SkepFull) Emit(m, SkepBeesItem, -0.5f, -0.5f, -0.5f, 1, 0);
                 break;
             case ItemLook.Cube:
@@ -119,9 +119,13 @@ public static partial class Models
         for (int i = 0; i < at.Count; i++) at[i] = (at[i] - (low[i % 3] + high[i % 3]) / 2) * scale;
     }
 
-    /// <summary>Die gefüllte Öllampe: die leere mit Docht und Flamme an der Schnauze.</summary>
-    private static readonly IReadOnlyList<ModelBox> OilLampItem = Separate([.. LampForm(ItemIds.OilLampEmpty), new(7.6f, 9, 12.8f, 8.4f, 10.2f, 13.6f, BlockRegistry.TileCharred),
-        new(7.1f, 10.2f, 12.3f, 8.9f, 12, 14.1f, BlockRegistry.TileLampFlame), new(7.6f, 12, 12.8f, 8.4f, 13.4f, 13.6f, BlockRegistry.TileLampFlame)]);
+    /// <summary>Die gefüllte Öllampe, wie sie am Boden steht, mit einer Flamme am Docht.</summary>
+    private static IReadOnlyList<ModelBox> OilLampItem => field ??= Separate([.. WareInHand(BlockIds.OilLamp)!,
+        new(7.1f, LampTip, LampFront - 0.9f, 8.9f, LampTip + 1.8f, LampFront + 0.9f, BlockRegistry.TileLampFlame),
+        new(7.6f, LampTip + 1.8f, LampFront - 0.4f, 8.4f, LampTip + 3.2f, LampFront + 0.4f, BlockRegistry.TileLampFlame)]);
+
+    /// <summary>Wo in der Hand der Docht endet (Pixel).</summary>
+    private const float LampTip = 8 + (LampWick - 1.5f) * HandWare, LampFront = 8 + LampNose * HandWare;
 
     /// <summary>Drei Bienen um den bewohnten Korb, der sonst aussähe wie der leere: über dem Korb und frei neben seinem Umriss.</summary>
     private static readonly IReadOnlyList<ModelBox> SkepBeesItem = [.. new (float X, float Y, float Z)[] { (0, 14, 13), (13, 15.5f, 0), (14.5f, 9.5f, 1.5f) }

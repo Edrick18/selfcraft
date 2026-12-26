@@ -1,0 +1,309 @@
+Landschaften und Klima
+	Landscapes and climate
+Das meiste Land besteht aus Wiesen, Wäldern und sanften Hügeln. Dazwischen liegen Gegenden mit eigenem Gesicht. Sie sind Hunderte Blöcke groß und gehen allmählich ineinander über.
+	Most of the land is made up of meadows, forests and gentle hills. In between lie regions with a character of their own. They are hundreds of blocks across and blend gradually into one another.
+Landformen
+	Landforms
+Landschaft
+	Landscape
+Wofür sie taugt
+	What it is good for
+Tafelberge
+	Mesas
+flache Kuppen mit Wänden in Stufen, meist Sandstein
+	flat tops with stepped walls, mostly sandstone
+weite Sicht, sicherer Bauplatz oben
+	wide views, a safe place to build on top
+Schluchten
+	Canyons
+tiefe Einschnitte im hohen Land, oft mit Wasser am Grund
+	deep cuts in high land, often with water at the bottom
+Erz und Gestein liegen in den Wänden offen
+	ore and rock lie exposed in the walls
+Ebenen
+	Plains
+weites, fast flaches Land
+	wide, almost flat land
+bestes Land für Haus, Felder und Bänder
+	the best land for a house, fields and conveyor belts
+Karstland
+	Karst
+heller Kalkstein mit Kegeln und Mulden
+	pale limestone with cones and hollows
+viel Kalk, viele Tropfsteine darunter
+	plenty of lime, many dripstones below
+Hochgebirge
+	High mountains
+steile Grate, oben Firn
+	steep ridges, firn at the top
+Fels aller Art; der Aufstieg braucht Zeit und Vorräte
+	rock of every kind; the climb takes time and supplies
+Hügelland
+	Hill country
+runde Kuppen dicht an dicht
+	rounded hilltops close together
+gute Stellen für Höhleneingänge am Hang
+	good spots for cave entrances on the slopes
+Schichten im Fels liegen selten waagrecht. Folge einer Schicht mit Erz schräg nach unten oder oben.
+	Layers in the rock are rarely level. If a layer holds ore, follow it at a slant, down or up.
+Ein schmales, steil stehendes Band aus Basalt, Andesit oder Granit in anderem Gestein ist ein Gang. Er reicht weit in die Tiefe.
+	A narrow, steep band of basalt, andesite or granite in other rock is a dike. It reaches far down.
+Klimazonen
+	Climate zones
+Welche Zone wo liegt, hängt von Wärme und Regen ab. Nach Süden wird es wärmer, nach Norden kälter, und auf Bergen ist es kälter als im Tal.
+	Which zone lies where depends on heat and rain. It gets warmer to the south and colder to the north, and mountains are colder than valleys.
+Was du dort findest
+	What you find there
+Heide
+	Heath
+lila Heidekraut, Ginster, heller Sand
+	purple heather, broom, pale sand
+Stöcke vom Ginster, Schafe; der Boden ist karg
+	sticks from broom, sheep; the soil is poor
+Savanne
+	Savanna
+hohes gelbes Gras, rissige Erde, einzelne Akazien
+	tall yellow grass, cracked earth, scattered acacias
+viel Trockengras, wenig Holz
+	plenty of dry grass, little wood
+Wüste
+	Desert
+Sanddünen, dazwischen Kies und Fels
+	sand dunes with gravel and rock in between
+Sand, Steine, Kakteen; kaum Holz und kein Gras
+	sand, stones, cacti; hardly any wood and no grass
+Tundra
+	=
+Moos, Flechten, Zwergsträucher, Ringe aus Steinen
+	moss, lichen, dwarf shrubs, rings of stones
+manchmal Moosbeeren; Bäume nur in kleinen Gehölzen
+	sometimes cranberries; trees only in small groves
+Eis und Firn
+	Ice and firn
+gefrorene Gewässer, Schnee auch im Sommer
+	frozen waters, snow even in summer
+nichts Essbares; warm anziehen
+	nothing to eat; dress warmly
+In der Wüste geben Säulenkakteen und dürre Sträucher Stöcke, Feigenkakteen Kaktusfeigen und Kugelkakteen Trockengras.
+	In the desert, column cacti and dry shrubs give sticks, prickly pears give their fruit and barrel cacti give dry grass.
+Kakteen stechen, wenn du sie berührst. Hackst du einen Säulenkaktus unten ab, fällt die ganze Säule.
+	Cacti prick you if you touch them. If you chop a column cactus at the bottom, the whole column falls.
+Grüne Streifen in Wüste und Savanne zeigen einen Fluss. Dort wachsen Gras und Bäume, und der Boden ist besser.
+	Green strips in desert and savanna mark a river. Grass and trees grow there, and the soil is better.
+In der Savanne und im gemäßigten Land triffst du viele Tiere, in der Heide vor allem Schafe und Hasen, in der Tundra nur noch einzelne Herden.
+	In the savanna and in temperate land you meet many animals, on the heath mostly sheep and hares, in the tundra only a few scattered herds.
+Wüste und Firn sind fast leer. In der Wüste suchst du am besten an grünen Flussufern nach Hasen und Ziegen.
+	Desert and firn are almost empty. In the desert, green riverbanks are the best place to look for hares and goats.
+Heideboden, Flechtenboden und rissige Erde lassen sich hacken, sind aber sehr karg (5 %). Moosboden und dürrer Grasboden sind etwas besser (25 %). Ohne Dünger wächst dort alles langsam.
+	Heath soil, lichen ground and cracked earth can be tilled but are very poor (5%). Moss ground and dry turf are a little better (25%). Without fertilizer everything grows slowly there.
+Sand und Firn tragen keinen Acker.
+	You cannot make farmland on sand or firn.
+Hohes Savannengras gibt mit Messer oder Sense Trockengras wie gewöhnliches hohes Gras.
+	Tall savanna grass gives dry grass when cut with a knife or scythe, just like ordinary tall grass.
+# {0} TerrainGenerator.PeatMinTemperature:0, {1} TerrainGenerator.PeatMaxTemperature:0
+Wo es feucht und nicht zu warm ist ({0} bis {1} °C im Jahresmittel), liegt in flachen Senken Torf, am häufigsten im Sumpf. Du erkennst ihn an dunkelbraunem Boden mit schütterem, gelbgrünem Gras.
+	Where it is damp and not too warm ({0} to {1} °C yearly average), there is peat in shallow hollows, most often in swamps. You can recognize it by dark brown ground with sparse, yellow-green grass.
+# {0} Peat.PiecesPerBlock - Peat.PiecesSpread:0, {1} Peat.PiecesPerBlock + Peat.PiecesSpread:0
+Ein Lager ist meist 15 bis 35 Blöcke breit und höchstens drei Blöcke dick. Stich ihn mit der Schaufel: Jeder Block gibt {0} bis {1} Torfstücke.
+	A deposit is usually 15 to 35 blocks wide and no more than three blocks thick. Dig it with a shovel: each block gives {0} to {1} pieces of peat.
+# {0} Peat.BurnTemperature:0, {1} Items.Heat.FuelTemperature(ItemIds.Firewood):0
+Torfstücke brennen heißer als Feuerholz ({0} statt {1} °C), auch in Brenngrube, Herd und Dampfkessel. Für Kupfer reicht es nicht.
+	Pieces of peat burn hotter than firewood ({0} instead of {1} °C), also in the pit kiln, stove and boiler. It is not enough for copper.
+Setzlinge und Blumen wachsen auf Torf, Acker wird nicht daraus.
+	Saplings and flowers grow on peat, but it cannot be turned into farmland.
+Eis und Schnee im Jahr
+	Ice and snow through the year
+In kühlen Gegenden frieren Seen im Winter vom Ufer her zu und brechen im Frühling in Schollen wieder auf. Nur im hohen Norden bleibt das Eis das ganze Jahr.
+	In cool regions, lakes freeze over from the shore in winter and break up into floes again in spring. Only in the far north does the ice last all year.
+Im Sommer taut an den Bergen der untere Rand des Firns und gibt den Boden frei, im Winter kehrt er zurück.
+	In summer the lower edge of the firn in the mountains melts and uncovers the ground, in winter it returns.
+# {0} Server.GameServer.CurrentKeepsOpen
+Rund um ein Wasserrad oder eine Pumpe ({0} Blöcke weit) hält die Strömung das Wasser offen.
+	Around a water wheel or a pump (within {0} blocks) the current keeps the water open.
+Unter einem Dach friert und taut nichts.
+	Nothing freezes or thaws under a roof.
+Der Startpunkt
+	The starting point
+Eine neue Welt beginnt möglichst auf Gras mit Bäumen in der Nähe, auf Land, das man ohne Klettern erreicht. Das Startklima wählst du beim Anlegen der Welt. In einer eisigen Welt gibt es nicht überall gutes Land: Dort beginnst du in der Tundra.
+	Whenever possible, a new world starts on grass with trees nearby, on land you can reach without climbing. You choose the starting climate when you create the world. In an icy world there is not always good land: there you start in the tundra.
+Höhlen
+	Caves
+Unter dem Land liegt ein Netz aus Gängen. Man muss es nicht auf gut Glück ergraben: An vielen Stellen führt ein Eingang hinein.
+	Beneath the land lies a network of passages. You do not have to dig for it and hope to get lucky: in many places there is an entrance.
+Eingänge
+	Entrances
+Am Hang erkennst du einen Eingang als dunkles Tor in nacktem Fels mitten im Grün.
+	On a slope, you can spot an entrance as a dark gateway in bare rock in the middle of the green.
+Im flachen Land bricht der Boden manchmal zu einem Trichter ein. Über seine flache Seite kommst du hinunter und wieder hinauf.
+	In flat land the ground sometimes caves in and forms a sinkhole. You can get down and back up again on its shallow side.
+# {0} TerrainGenerator.EntranceCell, {1} TerrainGenerator.EntranceCell
+Je Feld von {0} × {1} Blöcken gibt es höchstens einen. In hügeligem Land hat fast jedes Feld einen, in flachem Land weniger als die Hälfte.
+	Each area of {0} × {1} blocks has one entrance at most. In hilly land almost every area has one, in flat land fewer than half.
+# {0} TerrainGenerator.EntranceSpawnGap
+Nahe der Weltmitte (im Umkreis von {0} Blöcken) gibt es keinen.
+	There are none near the center of the world (within {0} blocks).
+Was dich unten erwartet
+	What awaits you below
+Manche Gänge öffnen sich zu Hallen mit Geröll und Felspfeilern. In einigen steht ein stiller See.
+	Some passages open out into halls with rubble and pillars of rock. In some of them there is a still lake.
+Schächte und steile Gänge haben Felsabsätze, über die du dich Stück für Stück hinunterlassen kannst. Jeder Sprung kostet etwas Gesundheit, und manche gehen tief: Leuchte, bevor du springst.
+	Shafts and steep passages have rock ledges that let you drop down bit by bit. Every jump costs some health, and some go deep: shine a light before you jump.
+Hinauf kommst du dort nur mit Leitern oder eigenen Blöcken. Nimm welche mit, bevor du absteigst.
+	The only way back up is with ladders or blocks of your own. Take some with you before you climb down.
+Durch Kriechgänge kommst du von einer Halle in die nächste.
+	Crawlways take you from one hall to the next.
+Tropfsteine wachsen am dichtesten in Kalkstein, Kreide, Marmor und Sandstein. Abgebaut geben sie Steinbrocken.
+	Dripstones grow most densely in limestone, chalk, marble and sandstone. They give stone chunks when broken.
+An den Seeufern liegen Sand und oft auch Ton.
+	There is sand on the lake shores, and often clay too.
+Licht unter der Erde
+	Light underground
+Blau leuchtende Pilze stehen gern am Rand von Schächten. Wo es am Boden schimmert, sieh nach, wohin du trittst.
+	Mushrooms that glow blue like to grow at the edge of shafts. Where the ground shimmers, look where you are stepping.
+Leuchtende Fäden hängen von der Decke, oft über Wasser.
+	Glowing threads hang from the ceiling, often above water.
+Beide sind zu schwach, um Klüftlinge fernzuhalten. Nimm Fackeln oder die Stirnlampe mit.
+	Both are too weak to keep craglings away. Bring torches or the headlamp.
+Sand und Kies
+	Sand and gravel
+Sand, steiniger Sand und Kies sind lose. Sie halten nur, solange etwas unter ihnen liegt. Alles andere bleibt stehen, auch Erde, Lehm und Fels.
+	Sand, stony sand and gravel are loose. They only hold as long as there is something under them. Everything else stays where it is, including soil, clay and rock.
+Wann sie fallen
+	When they fall
+Nimmst du den Block darunter weg, fallen sie, und alles Lose darüber kommt hinterher.
+	If you take away the block underneath, they fall, and everything loose above follows.
+An einer Wand rutschen sie auch zur Seite, je höher sie ist, desto eher. Eine einzelne Stufe bleibt stehen. Kies hält besser als Sand.
+	At a wall they also slide to the side, and the higher it is, the sooner this happens. A single step stays in place. Gravel holds better than sand.
+Von allein fällt nichts. Loses über einer Höhle liegt still, bis daneben etwas abgebaut oder gebaut wird.
+	Nothing falls by itself. Loose material above a cave lies still until something next to it is broken or built.
+Im Wasser sinken sie langsam und bleiben auf dem Grund liegen.
+	In water they sink slowly and come to rest on the bottom.
+Was sie mitnehmen
+	What they take with them
+Gras, Schnee, Setzlinge und Fackeln unter ihnen werden umgerissen. Was sie hergeben, liegt danach am Boden.
+	Grass, snow, saplings and torches under them are knocked over. Whatever they yield is left on the ground.
+Was auf ihnen stand, fällt mit herunter.
+	Whatever stood on top of them falls down as well.
+Truhen, Betten und feste Blöcke tragen sie.
+	Chests, beds and solid blocks can bear their weight.
+Wenn du darunter stehst
+	If you are standing underneath
+Kies aus großer Höhe schlägt hart auf, Sand tut weniger weh. Ein Helm hilft nicht dagegen.
+	Gravel falling from a great height hits hard, sand hurts less. A helmet does not help against it.
+Reicht dir der Sand nur bis an die Beine, kommst du von selbst obenauf.
+	If the sand only comes up to your legs, you end up on top by yourself.
+Steckt dein Kopf darin, wird es dunkel und die Luft geht dir aus wie unter Wasser. Grab dich nach oben frei: Mit der Schaufel geht es schnell.
+	If your head is buried, it gets dark and you run out of air as if you were under water. Dig yourself free upward: with a shovel it goes quickly.
+So gräbst du sicher
+	How to dig safely
+Trage Sand von oben ab, statt ihn von unten auszuhöhlen.
+	Remove sand from the top instead of hollowing it out from below.
+In der Wüste und am Strand stützt du einen Gang mit Brettern oder Stein, bevor du weitergräbst.
+	In the desert and on the beach, shore up a tunnel with planks or stone before you dig on.
+Eine hohe Säule kommt von selbst herunter: Nimm immer wieder den untersten Block und bleib daneben stehen.
+	A tall column comes down by itself: keep taking the lowest block and stay standing next to it.
+Flüsse und Strömung
+	Rivers and currents
+Das Land liegt in großen Kontinenten, zwischen ihnen weite Meere: Rund zwei Fünftel der Welt sind Wasser. Flüsse entspringen in den Bergen, nehmen unterwegs Bäche auf, werden breiter und enden im Meer oder in einem See.
+	The land lies in large continents with wide seas between them: about two fifths of the world are water. Rivers rise in the mountains, take in streams on the way, grow wider and end in the sea or in a lake.
+Wohin er führt
+	Where a river leads
+Folge dem Wasser, und du kommst ans Meer oder an einen See. Gegen die Strömung geht es ins Hochland.
+	Follow the water and you will reach the sea or a lake. Against the current you get to the highlands.
+Wo das Wasser hinzieht, siehst du an den hellen Fäden auf der Fläche. In der Mitte zieht es am stärksten, am Ufer kaum.
+	The pale streaks on the surface show you which way the water flows. The current is strongest in the middle and barely there at the bank.
+Oben und unten
+	Upstream and downstream
+Oben ist er ein schmaler Bach, der in Stufen von einem Block fällt. Vor und hinter einer Stufe zieht das Wasser schnell. Mit Booten kommst du dort nicht weiter.
+	Upstream a river is a narrow stream that drops in steps of one block. The water runs fast just before and after a step. Boats can't get any further there.
+Unten im Tal ist er breit und ruhig und liegt so hoch wie das Meer: Von dort fährst du ohne Hindernis bis zur Küste.
+	Down in the valley it is wide and calm and lies as high as the sea: from there you can sail all the way to the coast with nothing in your way.
+Hinüberkommen
+	Getting across
+In breiten Flüssen gibt es alle paar Hundert Blöcke eine Furt. Dort ist das Wasser nur einen Block tief und hell vom Kies.
+	Wide rivers have a ford every few hundred blocks. There the water is only one block deep and pale from the gravel.
+Durch einen Bach watest du überall. Wo das Wasser ruhig zieht, stehst du fest. Schnelles Wasser schiebt dich auch dann weiter, wenn du stehst.
+	You can wade through a stream anywhere. Where the water flows gently, you stand firm. Fast water pushes you along even when you are standing.
+Was die Strömung mitnimmt
+	What the current carries along
+Wer schwimmt, treibt mit, so schnell wie das Wasser zieht. Dagegen kommst du an, wenn du zügig schwimmst.
+	If you swim, you drift along as fast as the water flows. You can make headway against it if you swim briskly.
+Landtiere und Monster treiben genauso und halten dann auf das nächste Ufer zu. Fische und alles, was im Wasser zu Hause ist, hält die Strömung aus.
+	Land animals and monsters drift the same way and then make for the nearest bank. Fish and everything else at home in the water can hold their own against the current.
+Treibende Dinge, der Schwimmer der Angel und Boote ziehen ebenfalls mit.
+	Floating things, the float of a fishing rod and boats are carried along too.
+Was am Grund liegt, schiebt die Strömung halb so schnell vor sich her. Eine Wasserrinne trägt also auch Erz und Barren fort.
+	Whatever lies on the bottom is pushed along by the current at half its speed. A water channel can therefore carry away ore and ingots as well.
+Ein leeres Boot treibt ab, wenn du es mitten im Fluss verlässt. Am Ufer bleibt es liegen.
+	An empty boat drifts off if you leave it in the middle of the river. At the bank it stays put.
+Ein Wasserrad dreht sich im Fluss von allein: im ruhigen Unterlauf mit halber Kraft, in einem schnellen Bach mit voller.
+	A water wheel turns by itself in a river: with half its shaft power in the calm lower reaches, with full shaft power in a fast stream.
+Im Winter
+	In winter
+Ein Fluss friert vom Ufer her zu, in der Mitte zuletzt. An den Stufen eines Bachs bleibt er offen. Taut das Eis, fließt er weiter wie zuvor.
+	A river freezes from the bank inward, the middle last of all. At the steps of a stream it stays open. When the ice thaws, it flows on as before.
+Seen, Ufer und kleine Funde
+	Lakes, shores and small finds
+Seen und Teiche
+	Lakes and ponds
+Süßwasser gibt es auch weit weg von Meer und Fluss: Seen und kleine Teiche liegen in Mulden, in feuchtem Land mehr als in trockenem.
+	There is fresh water far from seas and rivers too: lakes and small ponds lie in hollows, more of them in wet land than in dry land.
+Hoch oben liegen Bergseen mit Ufern aus Kies und Fels.
+	High up there are mountain lakes with shores of gravel and rock.
+Ein See taugt wie jedes Wasser: Er füllt Eimer und Gefäße und bewässert Felder an seinem Ufer.
+	A lake is as good as any other water: it fills buckets and vessels and waters fields on its shore.
+Gräbst du das Ufer auf, läuft ein Bach heraus. Der See selbst bleibt voll.
+	If you dig into the shore, a stream runs out. The lake itself stays full.
+Im flachen Wasser liegt in regenreichem Land oft roter Ton.
+	In rainy land there is often red clay in the shallows.
+Was schwimmt und was untergeht
+	What floats and what sinks
+Holz, Pflanzen, Tuch, Leder, Körbe, Eis, Fett und Wachs schwimmen. Metall, Stein, Erz, Ton, Glas und Knochen gehen unter. Fleisch und Fisch sinken langsam. Bei jedem Gegenstand steht es unter „Im Wasser“.
+	Wood, plants, cloth, leather, baskets, ice, fat and wax float. Metal, stone, ore, clay, glass and bones sink. Meat and fish sink slowly. For every item you can find this under “In water”.
+# {0} Rules.DroppedItemsSeconds / 60
+Was am Grund liegt, bleibt {0} Minuten dort wie an Land, gefüllte Taschen länger. Wer gleich hinterhertaucht, holt es noch im Sinken ein.
+	Whatever lies on the bottom stays there for {0} minutes, just like on land; filled bags stay longer. If you dive after something right away, you can still catch it as it sinks.
+Pflanzen am Wasser
+	Plants by the water
+Rohrkolben und Schilf zeigen dir Süßwasser schon von Weitem. Geschnitten geben sie Schilfhalme für Körbe, Matten und Seile, dazu Trockengras; die Sense mäht mehrere auf einmal.
+	Cattails and reeds show you fresh water from far away. When cut they give reed stalks for baskets, mats and ropes, plus dry grass; the scythe mows several at once.
+Seggen und Froschlöffel wachsen am Rand, mit den Füßen im Wasser. Auch Seggen geben Trockengras.
+	Sedges and water plantain grow at the edge with their feet in the water. Sedges give dry grass too.
+Seerosen und Teichrosen wachsen nur auf stillem Wasser, das nicht zu kalt ist.
+	Water lilies and yellow water lilies only grow on still water that is not too cold.
+Auf Teichen schwimmen Wasserlinsen und Krebsscheren. Sie düngen den Acker mit Stickstoff.
+	Duckweed and water soldiers float on ponds. They fertilize farmland with nitrogen.
+In dauernder Kälte sind Gewässer gefroren. Das Eis trägt dich. Hackst du es auf, hast du wieder Wasser.
+	Where it is always cold, the waters are frozen. The ice bears your weight. If you chop it open, you have water again.
+Am Boden liegt etwas
+	Things lying on the ground
+Fund
+	Find
+Wo
+	Where
+Was er gibt
+	What it gives
+am Meeresstrand
+	on sea beaches
+Kiesel und Geröll
+	Pebbles and rubble
+am Ufer und unter Felswänden
+	on shores and below cliffs
+Reisighaufen, Äste, Treibholz
+	Brushwood piles, branches, driftwood
+im Wald, am Strand
+	in forests, on beaches
+umgestürzte Stämme
+	fallen logs
+Stämme ihrer Holzart, mit der Axt oder dem Beil
+	logs of their kind of wood, with an axe
+Baumstümpfe
+	Tree stumps
+Feuerholz, morsche nur Stöcke
+	firewood, rotten ones only sticks
+Findlinge
+	Boulders
+überall verstreut
+	scattered everywhere
+Gestein; du brauchst eine Spitzhacke ab Kupfer
+	rock; you need a copper pickaxe or better

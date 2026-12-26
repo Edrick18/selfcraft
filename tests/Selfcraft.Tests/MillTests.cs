@@ -77,13 +77,14 @@ public static class MillTests
             var feet = a.StartPosition.ToBlockPos();
             Assert.Eventually(() => a.World.HasChunk(feet.Chunk), Pump, "Chunk");
 
-            // Hammerwerk in allen vier Ausrichtungen, Sägewerk, Drahtzieherei und Mühle in Reichweite
+            // Sägewerk, Drahtzieherei und Mühle in Reichweite, dazu das Hammerwerk in allen vier Ausrichtungen: Es hat kein Fenster
+            var hammers = new List<(BlockPos Pos, ushort Id)>();
             var placed = new List<(BlockPos Pos, ushort Id, ContainerKind Kind)>();
-            for (int f = 0; f < 4; f++) placed.Add((feet.Offset(2, 1, f - 2), MachineFacings.Make(BlockIds.TripHammer, f), ContainerKind.TripHammer));
+            for (int f = 0; f < 4; f++) hammers.Add((feet.Offset(2, 1, f - 2), MachineFacings.Make(BlockIds.TripHammer, f)));
             placed.Add((feet.Offset(-2, 1, -1), BlockIds.Sawmill, ContainerKind.Sawmill));
             placed.Add((feet.Offset(-2, 1, 0), BlockIds.WireDrawer, ContainerKind.WireDrawer));
             placed.Add((feet.Offset(-2, 1, 1), BlockIds.Millstone, ContainerKind.Mill));
-            server.SetBlocks([.. placed.Select(p => (p.Pos, p.Id))]);
+            server.SetBlocks([.. placed.Select(p => (p.Pos, p.Id)), .. hammers]);
             Assert.Eventually(() => placed.All(p => a.World.GetBlock(p.Pos) == p.Id), Pump, "Maschinen stehen");
 
             foreach (var (pos, id, kind) in placed)
@@ -93,9 +94,12 @@ public static class MillTests
                 string info = a.Container!.Info;
                 Assert.True(!info.Contains('→'), $"{kind}: Rezepte stehen nicht mehr als Text da ({info})");
                 Assert.True(info.Contains("Kraft"), $"{kind}: die Kraftzeile bleibt ({info})");
-                if (kind == ContainerKind.TripHammer) Assert.True(info.Contains("Amboss"), $"Hammerwerk sagt, was es tut ({info})");
                 a.CloseInventory();
             }
+            Assert.Eventually(() => hammers.All(h => a.World.GetBlock(h.Pos) == h.Id), Pump, "Hammerwerke stehen");
+            foreach (var (pos, _) in hammers) a.UseBlock(pos);
+            for (int i = 0; i < 30; i++) { Pump(); Thread.Sleep(10); }
+            Assert.True(a.Container is null, "das Hammerwerk hat kein Fenster");
 
             Assert.True(ContainerRules.SlotHidden(ContainerKind.TripHammer, ContainerRules.MachineInSlot)
                         && ContainerRules.SlotHidden(ContainerKind.TripHammer, ContainerRules.MachineOutSlot), "keine toten Felder am Hammerwerk");

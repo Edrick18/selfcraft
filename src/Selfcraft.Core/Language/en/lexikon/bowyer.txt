@@ -1,0 +1,136 @@
+Kraft
+	Strength
+taugt für
+	good for
+starke Schüsse
+	strong shots
+lange Dienste
+	long service
+höchstens den Anfang
+	a first try at best
+Vorher
+	Before
+Danach
+	After
+Spielstunden
+	Game hours
+Bogenbau
+	Bow making
+Ein Bogen beginnt mit einem Stamm. Den einfachen Bogen baust du in ein paar Minuten ohne jede Werkbank. Alle besseren brauchen einen trockenen Stab, eine Sehne und einen festen Platz zum Arbeiten.
+	A bow starts with a log. You can make the simple bow in a few minutes without any workbench. All better ones need a dry stave, a bowstring and a fixed place to work.
+Der einfache Bogen
+	The simple bow
+# {0} NameOf(ItemIds.BowStave)
+Spalte zwei Stämme mit dem Beil zu {0}.
+	Split two logs with an axe into {0}.
+# {0} NameOf(ItemIds.BowStave), {1} NameOf(ItemIds.ShapedStave)
+Nimm das {0} in die Hand, klick mit rechts oben auf festen Boden und wähle „{1}“.
+	Take the {0} in your hand, right-click the top of solid ground and choose “{1}”.
+Nimm ein Messer in die Hand und schnitze mit der linken Taste weg, was dunkel ist. F öffnet wie beim Klopfen die Wahl zwischen „Von Hand“ und „Von selbst“.
+	Take a knife in your hand and carve away everything dark with the left mouse button. As with knapping, F opens the choice between “By hand” and “Automatic”.
+Wer in den hellen Stab schneidet, zerbricht ihn.
+	If you cut into the light-colored stave, it breaks.
+# {0} NameOf(ItemIds.Cordage)
+Drehe aus zwei {0} eine Sehne und lege sie im Raster rechts neben den Stab. Trocknen muss er dafür nicht.
+	Twist two pieces of {0} into a bowstring and place it in the grid to the right of the stave. The stave does not have to dry for this.
+Stäbe trocknen
+	Drying staves
+# {0} NameOf(BlockIds.DryRack)
+Für alle anderen Bögen hängst du den geschnitzten Stab an ein {0}. Bei gutem Wetter dauert es so lange:
+	For all other bows, hang the carved stave on {0:a}. In good weather it takes this long:
+Schnitzbock und Waffenbank
+	Shaving horse and gunsmith's bench
+# {0} NameOf(BlockIds.CarvingHorse), {1} string.Join(", ", bows.Where(Early).Select(NameOf))
+Der {0} ist die Bank der Steinzeit. An ihm entstehen {1}.
+	The {0} is the workbench of the Stone Age. On it you make {1}.
+# {0} NameOf(BlockIds.WeaponBench)
+Für alles Spätere brauchst du die {0}. Sie kann auch, was der Schnitzbock kann.
+	For everything later you need the {0}. It can also do what the shaving horse does.
+Rechtsklick wählt den Bauplan, weitere Rechtsklicks legen die Teile auf. Dann nimmst du das Werkzeug in die Hand und hältst die linke Taste.
+	Right-click to choose the plan, then right-click again to add the parts. After that, take the tool in your hand and hold the left mouse button.
+Mit leerer Hand nimmst du das letzte Teil zurück, mit Umschalt alles.
+	With an empty hand you take back the last part, with Shift all of them.
+Die Bögen
+	The bows
+Teile
+	Parts
+Arbeit (s)
+	Work (s)
+Leim, Horn und Kompositarme
+	Glue, horn and composite limbs
+# {0} NameOf(ItemIds.HideGlue), {1} NameOf(ItemIds.Hide), {2} Bowyer.GluePerHide
+{0}: {1} und einen Eimer Wasser in den Kochtopf, je Fell ein Liter. Ein Fell gibt {2}.
+	{0}: put {1} and a bucket of water into the cooking pot, one liter per hide. One hide gives {2}.
+# {0} NameOf(ItemIds.HornPlates), {1} Bowyer.PlatesPerAntler
+{0} gibt es von Auerochse, Ziegenbock und Widder. Aus einem Geweih schneidest du mit dem Messer {1}.
+	You get {0} from aurochs, billy goats and rams. With the knife you cut {1} from an antler.
+# {0} NameOf(ItemIds.CuredLimbs), {1} NameOf(ItemIds.CompositeBow), {2} NameOf(ItemIds.RiderBow), {3} NameOf(ItemIds.CompoundBow)
+{0} klebst du auf der Waffenbank aus Holz, Horn und Sehnen und lässt sie dann am Trockengestell ruhen. {1}, {2} und {3} beginnen damit.
+	You glue {0} from wood, horn and sinew on the gunsmith's bench and then let them rest on the drying rack. The {1}, {2} and {3} start with them.
+# {0} NameOf(ItemIds.BowCam)
+Die {0} schmiedest du am Amboss aus Stahl.
+	You forge the {0} from steel at the anvil.
+Zutaten
+	Ingredients
+Welches Holz
+	Which wood
+Bogen und Armbrust behalten die Holzart ihres Stabs. Du siehst sie am Namen, am Bild und in der Hand. Biegsames Holz schießt stärker, hartes hält länger, weiches taugt kaum.
+	A bow or crossbow keeps the wood type of its stave. You can tell by its name, by its picture and by how it looks in your hand. Springy wood shoots harder, hard wood lasts longer, soft wood is hardly any good.
+# {0} NameOf(ItemIds.LongBow), {1} (Bowyer.WoodShare(BowKind.Long) - 1) * 100:0, {2} NameOf(ItemIds.CompoundBow), {3} Bowyer.MostTrait * 100:0
+Beim {0} wirkt die Kraft des Holzes um {1} % stärker, beim {2} nur halb so stark. Mehr als {3} % macht das Holz nie aus.
+	With the {0}, the strength of the wood counts {1}% more, with the {2} only half as much. The wood never makes more than {3}% difference.
+Der Langstab braucht zwei Stück Bogenholz aus derselben Holzart.
+	The long stave takes two pieces of bow wood of the same wood type.
+Welche Sehne
+	Which bowstring
+Sehne
+	Bowstring
+bei trockenem Wetter
+	in dry weather
+im Regen
+	in the rain
+# {0} (Bowyer.SinewSpeed - 1) * 100:0
+{0} % schneller
+	{0}% faster
+# {0} (1 - Bowyer.SinewWetSpeed) * 100:0
+{0} % langsamer
+	{0}% slower
+# {0} NameOf(ItemIds.RawSinew)
+{0} bekommst du, wenn du großes Wild und Vieh mit dem Messer ausnimmst. Nass wird die Sehne nur unter freiem Himmel.
+	You get {0} when you butcher large game and livestock with the knife. The bowstring only gets wet under the open sky.
+Ein abgenutzter Bogen wird mit einer frischen Sehne wieder ganz. Nimm ihn in die Hand, klick auf die Bank und wähle ihn zum Ausbessern. Holzart und Ladung bleiben.
+	A fresh bowstring makes a worn bow whole again. Take the bow in your hand, click the bench and choose it for repair. It keeps its wood type and whatever is loaded.
+Armbrust bauen
+	Making a crossbow
+# {0} NameOf(BlockIds.WeaponBench)
+Eine Armbrust setzt du auf der {0} zusammen. Wie das geht und wie du Stäbe trocknest, steht unter Bogenbau.
+	You assemble a crossbow on the {0}. How to do that and how to dry staves is explained under Bow making.
+Die Teile
+	The parts
+# {0} NameOf(ItemIds.CrossbowTiller)
+{0}: auf der Waffenbank aus einem Stamm geschnitzt. Sie behält ihre Holzart.
+	{0}: carved from a log on the gunsmith's bench. It keeps its wood type.
+# {0} NameOf(ItemIds.SeasonedStave), {1} NameOf(ItemIds.IronProd), {2} NameOf(ItemIds.SteelProd)
+Bogen: ein {0} aus Holz, sonst ein {1} oder {2} vom Amboss.
+	Bow: a wooden {0}, or else {1} or {2} from the anvil.
+# {0} NameOf(ItemIds.BoneNut), {1} NameOf(ItemIds.BronzeNut)
+Nuss: Sie hält die Sehne, bis du abdrückst. {0} schnitzt du mit dem Messer, {1} schmiedest du aus Bronze.
+	Nut: it holds the bowstring until you pull the trigger. Carve the {0} with the knife, or forge the {1} from bronze.
+Abzug, Winde und Ladehebel entstehen beim Zusammenbau aus Blech und Zahnrädern.
+	The trigger, windlass and loading lever are made from sheet and gears during assembly.
+Teil
+	Part
+Zusammenbauen
+	Assembly
+Hat die Armbrust einen hölzernen Bogen, zählt die Holzart seines Stabs, sonst die der Säule.
+	If the crossbow has a wooden bow, the wood type of its stave counts, otherwise that of the stock.
+Ein Bogen aus Eisen oder Stahl schießt mit jedem Holz gleich stark. Dort ändert das Holz nur, wie lange die Waffe hält.
+	A bow of iron or steel shoots equally hard with any wood. There the wood only changes how long the weapon lasts.
+Auch eine Armbrust wird mit einer frischen Sehne wieder ganz. Ein eingelegter Bolzen bleibt dabei liegen.
+	A crossbow, too, is made whole again with a fresh bowstring. A loaded bolt stays in place.
+Harpune und Betäubungsgewehr
+	Harpoon gun and tranquilizer rifle
+Beide baust du ebenfalls auf der Waffenbank, aus Rohr, Blech und elektrischen Teilen. Sie haben einen Akku statt einer Sehne und nutzen sich nicht ab.
+	You build both on the gunsmith's bench as well, from pipe, sheet and electrical parts. They have a battery instead of a bowstring and do not wear out.
+Gerät
+	Device

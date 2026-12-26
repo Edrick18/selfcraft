@@ -108,7 +108,7 @@ public static partial class Lexicon
             P.Table([.. firedRows]),
             P.Heading("Meiler: Holzkohle"),
             P.List(
-                $"Umschalt + Rechtsklick mit Feuerholz legt je ein Scheit auf den Boden, bis zu {FireRules.PileMax} in einen Stapel. Ist er voll, stapelst du darüber. Mit leerer Hand nimmst du ein Scheit zurück.",
+                $"Umschalt + Rechtsklick mit Feuerholz legt je {Piles.PerClick(false)} Scheite auf den Boden, mit Strg {Piles.PerClick(true)}, bis zu {FireRules.PileMax} in einen Stapel. Ist er voll, stapelst du darüber. Rechtsklick nimmt sie genauso zurück.",
                 $"Am besten in einer Grube: Ist sie einen Block tiefer als das Holz, fehlt am Ende nur noch der Deckel. Stapel, die sich berühren, gehören zusammen, bis zu {FireRules.PitSize} Blöcke in jede Richtung. Lass zwischen ihnen keine Lücke.",
                 $"Bau oben auf einen vollen Stapel eine Feuerstelle: Umschalt + Rechtsklick mit Trockengras, dann {FireRules.FirepitWood} Feuerholz.",
                 $"Zünde sie an (rechte Taste {FireRules.IgniteSecondsFire:0} Sekunden mit Feuerbohrer oder Fackel). Dann hast du {FireRules.CoverSeconds:0} Sekunden, um jede freie Seite und auch die Feuerstelle mit Erde oder Stein abzudecken.",
@@ -160,7 +160,7 @@ public static partial class Lexicon
                 "Gemüseeintopf|2 Felder Gemüse|Ei, Getreide, Milch",
                 "Suppe|1 Eimer Wasser, 1 Feld Gemüse|Fleisch, Fisch oder Ei; Gemüse beliebig",
                 "Marmelade|1 Eimer Honig, 2 Felder Obst|ein drittes Feld Obst"),
-            P.Text("Zwei Felder dürfen dasselbe enthalten. Passt mehreres, gilt die obere Zeile. Suppe streckt wenig Gemüse mit Wasser, macht aber weniger satt als ein Eintopf aus vier Feldern. Meerwasser ist zu salzig. Milch allein wird keine Mahlzeit. Sojabohnen und Erdnüsse zählen beim Kochen als Gemüse, für die Ernährung als Eiweiß. Steinpilze sind Gemüse; Fliegenpilze bleiben auch gekocht giftig."),
+            P.Text("Zwei Felder dürfen dasselbe enthalten. Passt mehreres, gilt die obere Zeile. Suppe streckt wenig Gemüse mit Wasser, macht aber weniger satt als ein Eintopf aus vier Feldern. Meerwasser ist zu salzig. Milch allein wird keine Mahlzeit. Sojabohnen und Erdnüsse zählen beim Kochen als Gemüse, für die Ernährung als Eiweiß. Pilze sind Gemüse; ein giftiger bleibt auch gekocht giftig."),
             P.Table([.. potRows]),
             P.Heading("Essen"),
             P.List(
@@ -249,11 +249,13 @@ public static partial class Lexicon
             P.Text($"Er wird am Boden aus Feuerton geformt wie ein Topf ({Workpieces.Making(BlockIds.ClayOven).Single().Cost} Klumpen), danach stellst du ihn auf. Brennen musst du ihn nicht vorher."),
             P.Recipes(BlockIds.ClayOven),
             P.List(
-                $"Nur Feuerholz als Brennstoff, 2 bis {Baking.MaxWood} Scheite (auch mit Umschalt + Rechtsklick von außen). Ein Scheit reicht nicht.",
+                $"Rechtsklick legt hinein, was du in der Hand hast: ein Scheit, einen Teig, eine rohe Pastete, einen Kuchen oder bis zu {Baking.GrainPerSpot} Keimkörner, mit Strg fünfmal so viel. Die leere Hand nimmt je Klick einen Backplatz heraus, zuerst Fertiges, zuletzt das Holz.",
+                $"Nur Feuerholz als Brennstoff, 2 bis {Baking.MaxWood} Scheite. Ein Scheit reicht nicht.",
                 $"Anzünden: Feuerbohrer oder Fackel, rechte Taste {FireRules.IgniteSecondsFire:0} Sekunden.",
                 $"Er heizt bis {Baking.MaxTemperature:0} °C. Gebacken wird erst, wenn das Feuer aus ist, in der Nachhitze ab {Baking.BakeTemperature:0} °C.",
                 $"Jedes Scheit gibt {Baking.HoldHoursPerWood:0.#} Spielstunden Nachhitze, höchstens {Baking.MaxWood * Baking.HoldHoursPerWood:0.#}.",
-                $"{Baking.Slots} Backplätze, ein Teig braucht {Baking.BakeSeconds:0} Sekunden. Teig, rohe Pasteten, Kuchen und Keimkorn hineinlegen (Fenster oder Umschalt + Rechtsklick)."),
+                $"{Baking.Slots} Backplätze, ein Teig braucht {Baking.BakeSeconds:0} Sekunden.",
+                "Schau den Ofen an: Dann stehen Hitze, Restzeit, Backstand und Holz da."),
             P.Heading("Brot"),
             P.List(
                 "Körner, Sonnenblumenkerne oder geschälten Maniok in der Mühle zu Mehl mahlen: an der Handmühle oben auf dem Läuferstein die rechte Taste halten.",
@@ -293,7 +295,7 @@ public static partial class Lexicon
         foreach (ushort id in new[]
                  {
                      ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.CookedPoultry, ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.CookedEgg, ItemIds.Egg, ItemIds.Quark, ItemIds.Cheese,
-                     ItemIds.Tallow, ItemIds.Berries, ItemIds.Grapes, ItemIds.Carrot, ItemIds.Onion, ItemIds.Turnip, ItemIds.Cabbage,
+                     ItemIds.Tallow, ItemIds.Berries, ItemIds.Cranberries, ItemIds.Grapes, ItemIds.Carrot, ItemIds.Onion, ItemIds.Turnip, ItemIds.Cabbage,
                      ItemIds.Parsnip, ItemIds.Fennel, ItemIds.CassavaRaw, ItemIds.Cassava, ItemIds.Pineapple, ItemIds.PineappleSlice,
                      ItemIds.Pumpkin, ItemIds.PumpkinSlice, ItemIds.Wheat, ItemIds.Soybean, ItemIds.Malt, ItemIds.Dough, ItemIds.Loaf,
                      ItemIds.BreadSlice, ItemIds.Bread, ItemIds.Sandwich, ItemIds.RawPie, ItemIds.Pie, ItemIds.PieSlice, ItemIds.RoastedGrain,
@@ -377,6 +379,7 @@ public static partial class Lexicon
                 "Umschalt + Rechtsklick stellt den Eimer mit allem, was darin ist, auf den Boden. Mit leerer Hand hebst du ihn auf.",
                 "Wasser kippst du mit Rechtsklick auf den Boden aus. Andere Flüssigkeiten bleiben im Eimer.",
                 $"Ein Fass fasst {Barrels.Liters} Liter einer Flüssigkeit. Eimer rechts darauf: hineingießen, leerer Eimer: herausschöpfen.",
+                "Mit Strg schöpft und gießt der Eimer nur einen Liter: am Wasser, am Fass, an Tank, Siedepfanne und Destille und beim Auskippen.",
                 "Fass und Eimer nehmen auch Eis und kühlen damit den Raum (Artikel Eis und Schnee).",
                 "Tonbecher rechts auf ein Fass nimmt 1 Liter. Trinken: rechte Taste halten; der Becher bleibt dir."),
             P.Recipes(BlockIds.Barrel, ItemIds.Bucket),
@@ -432,7 +435,7 @@ public static partial class Lexicon
             P.Heading("Honig und Wachs"),
             P.List(
                 $"{Drinks.CombsPerLiter} Waben geben 1 Liter Honig und je Wabe 1 Bienenwachs: mit der Hand über einem Eimer am Boden ausgepresst ({CombPress.Seconds:0} Sekunden halten) oder in der Obstpresse.",
-                "Honig gärt im Fass zu Met. Wachs füllt die Tonlampe, wird im Kochtopf zu Kerzen und im Raster zu Wachsplatten für die Rähmchen."),
+                "Honig gärt im Fass zu Met. Wachs füllt die Öllampe, wird im Kochtopf zu Kerzen und im Raster zu Wachsplatten für die Rähmchen."),
             P.See("guide:beuten", "guide:getraenke", "guide:licht", "guide:ackerbau"),
         ],
         [

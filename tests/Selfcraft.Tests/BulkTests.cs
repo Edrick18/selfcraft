@@ -44,7 +44,7 @@ public static class BulkTests
             Assert.True(g.Body is not null || g.Why.Length > 0, $"{g.Name}: ohne Körper braucht es einen Grund");
         foreach (var d in BlockRegistry.All)
             Assert.Equal(Bulk.GroupOf(d.Id) is { Body: not null }, Bulk.Has(d.Id), $"{d.Key}: Tabelle");
-        foreach (ushort id in new[] { BlockIds.Vessel, BlockIds.ReedBasket, BlockIds.Trough, BlockIds.FruitPress, BlockIds.Axle, BlockIds.StoragePipe, BlockIds.OilLamp, GroundPiles.From })
+        foreach (ushort id in new[] { BlockIds.Vessel, BlockIds.ReedBasket, BlockIds.Trough, BlockIds.FruitPress, BlockIds.Axle, BlockIds.StoragePipe, BlockIds.OilLamp, GroundPiles.From + 1 })
             Assert.True(Bulk.Has(id), $"{BlockRegistry.Get(id).Name} hält auf");
         foreach (ushort id in new[] { BlockIds.Air, BlockIds.Water, BlockIds.TallGrass, BlockIds.BerryBushRipe, BlockIds.Torch, BlockIds.SnowLayer, BlockIds.Lever, BlockIds.LooseSticks, BlockIds.GroundStorage })
             Assert.True(!Bulk.Has(id), $"{BlockRegistry.Get(id).Name} hält nicht auf");
@@ -207,16 +207,17 @@ public static class BulkTests
         map.SetBlock(At, BlockIds.Vessel);
         var body = new PlayerBody { Position = new Vec3d(At.X - 1, At.Y, At.Z + 0.5) };
         body.Yaw = -System.Math.PI / 2;
-        for (int i = 0; i < 120 && body.Position.X < At.X + 0.4; i++) body.Step(map, new MoveInput(1, 0, true, false, false), 1.0 / 60);
+        // Es ist so hoch wie ein Block: Man springt und lenkt in der Luft, sonst trägt einen der Schwung darüber hinweg
+        for (int i = 0; i < 180; i++) body.Step(map, new MoveInput(body.Position.X < At.X + 0.4 ? 1 : body.Position.X > At.X + 0.6 ? -1 : 0, 0, i < 30, false, false), 1.0 / 60);
         for (int i = 0; i < 60; i++) body.Step(map, new MoveInput(0, 0, false, false, false), 1.0 / 60);
-        Assert.True(System.Math.Abs(body.Position.Y - At.Y - 13 / 16.0) < 0.01 && body.OnGround, $"steht nicht auf dem Gefäß ({body.Position})");
+        Assert.True(System.Math.Abs(body.Position.Y - At.Y - 1) < 0.01 && body.OnGround, $"steht nicht auf dem Gefäß ({body.Position})"); // 16 Schichten hoch, wie geformt
 
-        // Barrenhaufen: so hoch, wie er liegt; wer darauf steht, wird mit ihm höher
+        // Barrenhaufen: so hoch, wie er liegt; wer darauf steht, wird mit ihm höher. Zwei Pixel sind noch kein Haufen, gegen den man stößt
         for (int stage = 0; stage < GroundPiles.Stages; stage++)
         {
             map.SetBlock(At, (ushort)(GroundPiles.From + stage));
             for (int i = 0; i < 30; i++) body.Step(map, new MoveInput(0, 0, false, false, false), 1.0 / 60);
-            Assert.True(System.Math.Abs(body.Position.Y - At.Y - 2 * (stage + 1) / 16.0) < 0.01, $"Haufen Stufe {stage + 1}: Füße bei {body.Position.Y - At.Y:0.000}");
+            Assert.True(System.Math.Abs(body.Position.Y - At.Y - (stage == 0 ? 0 : 2 * (stage + 1) / 16.0)) < 0.01, $"Haufen Stufe {stage + 1}: Füße bei {body.Position.Y - At.Y:0.000}");
         }
 
         var farmer = new PlayerBody { Position = new Vec3d(At.X + 0.5, At.Y, At.Z + 0.5) };

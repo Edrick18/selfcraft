@@ -78,7 +78,7 @@ public sealed partial class GameServer
         WakeRuinChest(pos); // eine alte Truhe wird beim ersten Öffnen gefüllt und zur gewöhnlichen Truhe
         if (ContainerAt(pos) is not { } c || c.Kind == ContainerKind.CastingMold) return;
         if (c.Kind is ContainerKind.PitKiln or ContainerKind.GroundStorage or ContainerKind.FirepitBuild or ContainerKind.FirewoodPile
-            or ContainerKind.CharcoalPile) return; // ohne Fenster, siehe UseFire
+            or ContainerKind.CharcoalPile || HandFed.Is(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
         CloseTerminal(s);
         ReturnOldForgeSlots(s, c);
         s.OpenContainer = pos;
@@ -167,6 +167,11 @@ public sealed partial class GameServer
         if (c.Kind is ContainerKind.LogHive or ContainerKind.MagazineHive)
         {
             DropHive(pos, c); // GameServer.Hives.cs
+            return;
+        }
+        if (ShroomFarm.IsHost(c.Kind))
+        {
+            DropShroomFarm(pos, c); // GameServer.ShroomFarm.cs
             return;
         }
         if (c.Kind == ContainerKind.AutoHive)
@@ -279,6 +284,7 @@ public sealed partial class GameServer
     private void UpdateViewers(BlockContainer c)
     {
         if (CellsTouched(c)) return;
+        c.TakeUpSpill();
         if (_timeRate > 1) { _lateViewers.Add(c.Pos); return; } // im Zeitraffer gebündelt (SendLate)
         ContainerMsg? msg = null;
         foreach (var s in _players.Values)

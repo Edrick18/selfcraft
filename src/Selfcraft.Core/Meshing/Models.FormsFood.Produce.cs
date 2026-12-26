@@ -12,20 +12,6 @@ public static partial class Models
     private static ModelBox FdBerry(float cx, float y, float cz, float s, float yaw, int part) =>
         FdR(cx - s / 2, y, cz - s / 2, cx + s / 2, y + s, cz + s / 2, part, 0, yaw, 0, cx, y + s / 2, cz);
 
-    /// <summary>Ein Häufchen roter Beeren mit Stiel und Blatt: fünf unten, drei darüber, eine oben, verschieden groß und locker gelegt.</summary>
-    private static List<ModelBox> FoodBerries()
-    {
-        var l = new List<ModelBox>();
-        (float X, float Z, float S, float A)[] low = [(4.8f, 5.8f, 2.9f, 14), (7.9f, 4.9f, 2.6f, 38), (11.2f, 6.2f, 3.0f, 8), (6.2f, 8.9f, 2.7f, 30), (9.7f, 8.4f, 2.8f, 22), (12.4f, 9.8f, 2.2f, 44)];
-        foreach (var (x, z, s, a) in low) l.Add(FdBerry(x, 0, z, s, a, FoodParts.Berry));
-        (float X, float Z, float S, float A)[] mid = [(6.5f, 6.6f, 2.7f, 20), (9.8f, 6.3f, 2.5f, 34), (8.2f, 8.9f, 2.6f, 12)];
-        foreach (var (x, z, s, a) in mid) l.Add(FdBerry(x, 2.4f, z, s, a, FoodParts.Berry));
-        l.Add(FdBerry(8.1f, 4.7f, 7.4f, 2.6f, 28, FoodParts.Berry));
-        l.Add(FdB(7.8f, 7.1f, 7.0f, 8.4f, 8.9f, 7.6f, FoodParts.LeafGreen)); // der Stiel
-        l.Add(FdR(8.3f, 7.2f, 6.4f, 11.8f, 7.7f, 8.6f, FoodParts.LeafGreen, 0, 16, -12, 8.3f, 7.4f, 7.5f)); // ein Blatt
-        return l;
-    }
-
     /// <summary>Eine Traube: zehn Beeren in vier Lagen, nach unten spitz, oben am braunen Stiel mit einem Blatt.</summary>
     private static List<ModelBox> FoodGrapes()
     {

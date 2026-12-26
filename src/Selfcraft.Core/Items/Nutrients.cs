@@ -59,8 +59,8 @@ public static class Nutrients
     public static readonly string[] Letters = ["N", "P", "K"];
     public static IReadOnlyList<Nutrient> All { get; } = [Nutrient.Nitrogen, Nutrient.Phosphorus, Nutrient.Potassium];
 
-    /// <summary>Natürliches Niveau eines Ackers: seine Fruchtbarkeit in Prozent (5, 25, 50, 65 oder 80, Pflanzerde 150).</summary>
-    public static double Natural(ushort farmlandId) => Soil.Fertility(farmlandId) * 100;
+    /// <summary>Natürliches Niveau eines Ackers: seine Fruchtbarkeit in Prozent (5, 25, 50, 65 oder 80, Pflanzerde 150). Unter Beerensträuchern gilt es für jeden Boden, in dem etwas wurzelt.</summary>
+    public static double Natural(ushort farmlandId) => Soil.GroundTier(farmlandId) is var tier and >= 0 ? Soil.Percent(tier) : Soil.Fertility(farmlandId) * 100;
 
     /// <summary>Frisch gehackter Acker: alle drei auf dem natürlichen Niveau.</summary>
     public static SoilNutrients Fresh(ushort farmlandId)

@@ -1,0 +1,187 @@
+Wert
+	Value
+Beschreibung
+	Description
+Fundort und Gewinnung
+	Where to find it
+Reihenfolge der Fertigung
+	Order of work
+# {0} d.Name
+{0} (im Gestein)
+	{0} (in rock)
+Stapel
+	Stack
+# {0} d.MaxStack
+bis {0}
+	up to {0}
+nicht stapelbar
+	not stackable
+Im Wasser
+	In water
+schwimmt
+	floats
+geht unter
+	sinks
+sinkt langsam
+	sinks slowly
+je nach Zutaten
+	depends on the ingredients
+roh nicht essbar
+	not edible raw
+Nährstoffgruppe
+	Food group
+Gift
+	Poison
+# {0} toxic.Harm:0.#, {1} Mushrooms.EffectSeconds:0
+nimmt {0} Leben in {1} s
+	takes {0} health over {1} s
+Rausch
+	Intoxication
+Hält sich
+	Keeps
+# {0} days:0.#
+{0} Spieltage (kühl gelagert länger)
+	{0} game {0?day|days} (longer in a cool place)
+Schadensart
+	Damage type
+Reichweite im Kampf
+	Reach in combat
+Ein Schwung
+	One swing
+# {0} tool.Blow.Seconds:0.##, {1} tool.Blow.Hit:0.##
+{0} s, trifft nach {1} s
+	{0} s, hits after {1} s
+Hände
+	Hands
+braucht beide
+	needs both
+Heilt sofort
+	Heals at once
+# {0} heal.Instant:0.#
+{0} Leben
+	{0} health
+Heilt über Zeit
+	Heals over time
+# {0} heal.Over:0.#, {1} heal.Seconds:0
+{0} Leben in {1} s
+	{0} health over {1} s
+Dauer der Anwendung
+	Time to apply
+Wärmt um
+	Warms by
+# {0} heal.Alcohol * 100:0, {1} Drinks.FermentedAlcohol * 100:0, {2} Drinks.DistilledAlcohol * 100:0
+{0} von 100 (Wein {1}, Wodka {2})
+	{0} out of 100 (wine {1}, vodka {2})
+Anwendungen
+	Uses
+Bleibt übrig
+	Leaves behind
+# {0} bow.Power:0.##
+{0}, dazu der Zuschlag des Geschosses
+	{0}, plus the bonus of the projectile
+Beste Genauigkeit
+	Best accuracy
+# {0} Hunting.Signed(shot.Shot.Damage)
+{0} zum Bogen oder zur Armbrust
+	{0} to the bow or crossbow
+Schutz
+	Protection
+Schicht
+	Layer
+Braucht darunter
+	Needs underneath
+einen Helm
+	a helmet
+Polster und Kette
+	padding and mail
+Schutz an dieser Stelle
+	Protection in this spot
+# {0} DamageTypes.Name(type)
+Schutz gegen {0}
+	Protection against {0}
+# {0} guard.Flat:0.##
+{0} Schaden je Treffer
+	{0} damage per hit
+Bremst um
+	Slows you by
+Flicken mit
+	Repair with
+Fängt ab
+	Stops
+# {0} shield.Flat:0.#
+{0} Schaden je Schlag
+	{0} damage per blow
+Fängt vom Geschoss ab
+	Stops from a projectile
+# {0} shield.FlatShot:0.#
+{0} Schaden
+	{0} damage
+Tempo beim Blocken
+	Speed while blocking
+# {0} (d.Durability - 1) / 60
+{0} min in Betrieb
+	{0} min of use
+# {0} d.Durability
+{0} Schläge
+	{0} {0?strike|strikes}
+Leer aufladen
+	Recharge from empty
+# {0} d.Durability / ElectricItems.ChargePerSecond:0
+{0} s bei vollem Strom
+	{0} s at full power
+# {0} WearRules.Lasts(d.Durability)
+{0} Güsse
+	{0} {0?pour|pours}
+Gehärtet
+	Hardened
+# {0} WearRules.Lasts(Hardening.ToolIn(hardens, metal, HardState.H…, {1} Hardening.Gain(metal) * 100:0
+hält {0}, {1} % schärfer
+	lasts {0}, {1}% sharper
+Erste Schritte
+	First steps
+Die Welt
+	The world
+Handwerk und Bauen
+	Crafting and building
+Feuer und Küche
+	Fire and cooking
+Acker und Tiere
+	Farming and animals
+Kraft und Maschinen
+	Power and machines
+Lager und Transport
+	Storage and transport
+Gegenstände und Blöcke
+	Items and blocks
+# {0} Loot.Slots
+{0} Felder, wie eine Truhe
+	{0} slots, like a chest
+Funde
+	Loot
+# {0} Loot.Rolls(Epoch.Stone, false).Min, {1} Loot.Rolls(Epoch.Stone, false).Max, {2} Loot.Rolls(Epoch.Stone, true).Min, {3} Loot.Rolls(Epoch.Stone, true).Max
+gewöhnlich {0} bis {1} Würfe, reich {2} bis {3}
+	ordinary {0} to {1} rolls, rich {2} to {3}
+gibt eine gewöhnliche Truhe
+	gives an ordinary chest
+Eine verwitterte Truhe aus einem Bauwerk der Welt: Lager, Ruinen, Türme und Burgen. Je weiter vom Startpunkt, desto jünger ist die Zeit des Bauwerks.
+	A weathered chest from one of the structures in the world: camps, ruins, towers and castles. The farther from the starting point, the later the age the structure dates from.
+Jede Zeit baut aus ihrem Stoff: gespaltene Stämme mit Fellbändern und Bastknoten (Steinzeit), Bohlen mit grünspanigen Kupfer- oder Bronzebändern, dunkles Holz mit rostigen Eisenbändern (Eisenzeit), genietetes Eisen mit Fassscharnieren (Mechanik), ein Kasten aus rostigem Stahlblech (Industrie).
+	Every age builds with its own materials: split logs with fur straps and knotted bast (Stone Age), planks with copper or bronze bands gone green, dark wood with rusty iron bands (Iron Age), riveted iron with barrel hinges (Machine Age), a box of rusty steel sheet (Industrial Age).
+Die reiche Truhe trägt einen blanken Beschlag (Knochenplatte mit Ockersonne, Messing, Gold, rotes Wachssiegel, Zahnrad, gestanzter Stern). Sie enthält mehr und besser Erhaltenes.
+	The rich chest has a bright fitting (a bone plate with an ocher sun, brass, gold, a red wax seal, a gear, a stamped star). It holds more, and in better condition.
+Rechtsklick öffnet sie. Erst dann wird sie gefüllt und zur gewöhnlichen Truhe, die man weiter benutzen kann. Was darin liegt, hängt nur von der Welt, dem Ort und der Truhe ab: dieselbe Truhe enthält in derselben Welt immer dasselbe, für jeden Mitspieler.
+	Right-click opens it. Only then is it filled, and it becomes an ordinary chest that you can go on using. What it holds depends only on the world, the place and the chest: in the same world, the same chest always holds the same things, for every player.
+Wer sie zerschlägt, ohne sie geöffnet zu haben, bekommt eine gewöhnliche Truhe, und die Beute fällt heraus.
+	If you smash it without opening it first, you get an ordinary chest and the loot drops out.
+Solange sie nicht geöffnet ist, zapfen Greifer, Trichter, Lagerleitungen und Herde sie nicht an.
+	Until it has been opened, grabbers, hoppers, storage lines and stoves cannot draw from it.
+Werkzeuge, Waffen, Schilde und Rüstungsteile sind angeschlagen, in der reichen Truhe weniger; Rüstungsteile lassen sich am Rüstungsständer flicken.
+	Tools, weapons, shields and armor parts are worn, less so in the rich chest. Armor parts can be repaired at the armor stand.
+Was darin liegen kann
+	What it can hold
+Je nach Zeit des Bauwerks, vor allem Vorräte, Saat und altes Steinwerkzeug. Werkzeug aus Kupfer ist selten und abgewetzt, Bronze noch viel seltener. Eisen, Stahl und Maschinenteile sind längst verrostet: Auch die Truhen der Fabrik ersparen dir keine Epoche.
+	Depends on the age of the structure: mostly provisions, seeds and old stone tools. Copper tools are rare and worn down, bronze ones far rarer still. Iron, steel and machine parts rusted away long ago: even the chests in the factory will not let you skip an age.
+Gewöhnliche Truhe:
+	Ordinary chest:
+Zusätzlich in der reichen Truhe:
+	Also in the rich chest:

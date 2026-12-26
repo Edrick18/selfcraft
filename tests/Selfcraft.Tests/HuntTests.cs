@@ -70,7 +70,7 @@ public static class HuntTests
                 Admins = ["Anna"], SpawnCreatures = false,
             });
             server.Start();
-            server.NoShotBreakForTest = true;
+            server.NoShotBreakForTest = server.NoSpreadForTest = true;
             using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
             var events = new List<ClientEvent>();
             void Pump() => a.Poll(events.Add);
@@ -118,7 +118,9 @@ public static class HuntTests
         foreach (var id in new[] { ItemIds.FlintArrow, ItemIds.StoneArrow, ItemIds.FlintSpear, ItemIds.StoneSpear })
         {
             Assert.True(!Models.Projectile(id).IsEmpty, "Geschoss im Flug");
-            Assert.True(Hunting.Of(id) is { Speed: > 0, Damage: > 0 }, "Werte");
+            // Pfeile bringen nur einen Zuschlag zum Bogen mit, bei Stein und Feuerstein einen Abzug; aus dem schwächsten Bogen bleibt Schaden übrig
+            var shot = Hunting.ProjectileOf(id)!;
+            Assert.True(shot.Shot.Speed > 0 && Hunting.Damage(shot.Shot, Hunting.AddsToBow(shot.Kind) ? Hunting.LauncherOf(ItemIds.SimpleBow) : null) >= 2, $"Werte: {ItemRegistry.Get(id).Name}");
         }
         Assert.True(Hunting.IsRanged(ItemIds.SimpleBow) && Hunting.IsRanged(ItemIds.FlintSpear) && !Hunting.IsRanged(ItemIds.FlintKnife), "nur Bogen und Speer");
         Assert.True(Hunting.IsRanged(ItemIds.Crossbow) && Hunting.IsRanged(ItemIds.SteelJavelin), "auch Armbrust und Wurfspieß");
@@ -174,7 +176,7 @@ public static class HuntTests
         var arrow = Hunting.Of(ItemIds.FlintArrow)!;
         var simple = Hunting.LauncherOf(ItemIds.SimpleBow);
         var longbow = Hunting.LauncherOf(ItemIds.LongBow);
-        Assert.True(Hunting.Damage(arrow, 1, longbow) > Hunting.Damage(arrow, 1, simple), "Langbogen trifft härter");
+        Assert.True(Hunting.Damage(arrow, longbow) > Hunting.Damage(arrow, simple), "Langbogen trifft härter");
         Assert.True(Hunting.Speed(arrow, 1, longbow) > Hunting.Speed(arrow, 1, simple), "und schießt weiter");
         Assert.True(longbow!.Draw > simple!.Draw, "dafür spannt er länger");
         Assert.True(Hunting.LauncherOf(ItemIds.WinchCrossbow)!.Power > Hunting.LauncherOf(ItemIds.Crossbow)!.Power, "Winde schlägt härter");
@@ -302,11 +304,37 @@ public static class HuntTests
         f.A.Shoot(true, System.Math.Atan2(-d.X, -d.Z), System.Math.Atan2(d.Y + 0.12, flat));
         Assert.Eventually(() => f.Server.AnimalForTest(sheep) is { } now && now.Health < before, f.Pump, "getroffen");
         float after = f.Server.AnimalForTest(sheep)!.Value.Health;
-        // voll gespannt 4 Schaden; der Pfeil sticht, und die Wolle (15 %) hält Stiche schlecht ab (Faktor 0,7, also 10,5 %): bei 15 % Durchdringung
-        // des Feuersteinpfeils bleiben davon noch 8,9 % übrig, es kommen 3,64 Schaden an (vor den Schadensarten 3,49)
-        Assert.True(System.Math.Abs(before - after - 3.643) < 0.01, $"voll gespannt 3,64 Schaden durch die Wolle, waren {before - after}");
+        // einfacher Bogen 3, Feuersteinpfeil −0,5; der Pfeil sticht, und die Wolle (15 %) hält Stiche schlecht ab (Faktor 0,7, also 10,5 %). Seine
+        // Schadensstufe 1 nimmt ihr davon noch 3 %, es kommen 2,5 × (1 − 0,105 × 0,97) Schaden an
+        Assert.True(System.Math.Abs(before - after - 2.245) < 0.01, $"2,25 Schaden durch die Wolle, waren {before - after}");
         Assert.Eventually(() => f.A.Entities.Values.Any(e => e.Kind == EntityKind.Item && e.ItemId == ItemIds.FlintArrow) || f.Count(ItemIds.FlintArrow) == 2, f.Pump,
             "der Pfeil liegt beim Tier");
+    });
+
+    /// <summary>Wer kaum gespannt hat, trifft irgendwohin, wer steht und zielt, dorthin, wohin er schaut. Die Zahlen prüfen die MeleeTests.</summary>
+    [Test]
+    public static void AimingDecidesWhereTheArrowGoes() => Run(f =>
+    {
+        f.Server.NoSpreadForTest = false;
+        f.Give(0, ItemIds.LongBow);
+        f.Give(1, ItemIds.FlintArrow, 24);
+        f.A.SelectSlot(0);
+        f.Wall(10, BlockIds.Planks);
+        double Widest(double hold, int shots)
+        {
+            double most = 0;
+            for (int i = 0; i < shots; i++)
+            {
+                f.Shoot(East, 0.1, hold);
+                f.Wait(0.55);
+                foreach (var s in f.Shots()) most = System.Math.Max(most, System.Math.Abs(s.Position.Z - (f.Feet.Z + 0.5)));
+                foreach (var s in f.Shots()) f.Server.RemoveCreatureForTest(s.Id);
+            }
+            return most;
+        }
+        // Langbogen: 94,2 % genau, höchstens 0,022 Rad daneben, auf 9,5 Blöcken also 0,21; Pfeile stecken etwas verstreut in der Wand
+        double aimed = Widest(1.0, 8);
+        Assert.True(aimed < 0.3, $"gezielt höchstens 0,2 Blöcke daneben, waren {aimed:0.00}");
     });
 
     [Test]
@@ -333,5 +361,97 @@ public static class HuntTests
         f.Shoot(East, 0, hold: 0.05);
         f.Wait(0.5);
         Assert.True(f.Shots().Length == 0 && f.Count(ItemIds.FlintArrow) == 2, "zu kurz gespannt: nichts");
+    });
+
+    // ---------------- Fadenkreuz: blass, bis etwas losfliegt ----------------
+
+    private static void ReadyExactlyFrom(ItemStack held, double from)
+    {
+        string name = ItemRegistry.Get(held.Id).Name;
+        Assert.True(!Hunting.Ready(held, from - 0.01, 0) && Hunting.Ready(held, from, 0), $"{name}: blass bis {from:0.00} s, dann voll");
+        Assert.True(!Hunting.Ready(held, from + 1, 0.01), $"{name}: blass in der Pause nach dem Schuss");
+    }
+
+    /// <summary>Kurz vor der Grenze ist das Fadenkreuz blass und nichts fliegt, kurz danach ist es voll und der Schuss geht los.</summary>
+    private static void FliesOnlyWhenReady(Field f, ushort item, ushort ammo)
+    {
+        string name = ItemRegistry.Get(item).Name;
+        double from = Hunting.MinDraw(item), early = from - 0.2, late = from + 0.05; // der Server rechnet zwei Schritte für die Leitung dazu
+        f.Wait(0.7); // die Pause nach dem letzten Schuss
+        int had = f.Count(ammo);
+        Assert.True(!Hunting.Ready(f.A.Inventory[0], early, 0), $"{name}: nach {early:0.00} s blass");
+        f.Shoot(East, 0.03, early);
+        f.Wait(0.3);
+        Assert.True(f.Count(ammo) == had, $"{name}: nach {early:0.00} s fliegt nichts");
+        Assert.True(Hunting.Ready(f.A.Inventory[0], late, 0), $"{name}: nach {late:0.00} s voll");
+        f.Shoot(East, 0.03, late);
+        Assert.Eventually(() => f.Count(ammo) == had - 1, f.Pump, $"{name}: nach {late:0.00} s fliegt er");
+    }
+
+    [Test]
+    public static void EveryBowShootsOnceTheCrosshairIsFull() => Run(f =>
+    {
+        var bows = Hunting.Launchers.Where(l => !l.Crossbow).ToList();
+        Assert.True(bows.Count == 8, $"alle Bögen: {bows.Count}");
+        f.A.SelectSlot(0);
+        f.Wall(8, BlockIds.Planks);
+        f.Give(1, ItemIds.FlintArrow, 20);
+        foreach (var bow in bows)
+        {
+            ReadyExactlyFrom(new ItemStack(bow.Item, 1), bow.Draw * Hunting.BowMinShare);
+            Assert.True(Bowyer.Tuned(Bowyer.Strung(new ItemStack(bow.Item, 1), sinew: true), wet: true)!.MinDraw == bow.MinDraw, "Holz, Sehne und Regen ändern daran nichts");
+            f.Give(0, bow.Item);
+            FliesOnlyWhenReady(f, bow.Item, ItemIds.FlintArrow);
+        }
+    });
+
+    [Test]
+    public static void ASpearFliesOnceTheCrosshairIsFull() => Run(f =>
+    {
+        f.A.SelectSlot(0);
+        f.Wall(8, BlockIds.Planks);
+        ReadyExactlyFrom(new ItemStack(ItemIds.FlintSpear, 1), Hunting.SpearMinDraw);
+        f.Give(0, ItemIds.FlintSpear);
+        FliesOnlyWhenReady(f, ItemIds.FlintSpear, ItemIds.FlintSpear);
+        ReadyExactlyFrom(new ItemStack(ItemIds.SteelJavelin, 1), Hunting.JavelinMinDraw);
+        f.Give(0, ItemIds.SteelJavelin);
+        FliesOnlyWhenReady(f, ItemIds.SteelJavelin, ItemIds.SteelJavelin);
+
+        // gleich den nächsten: Der Wurfspieß ist schneller ausgeholt, als die Pause dauert
+        f.Give(0, ItemIds.SteelJavelin);
+        f.Give(2, ItemIds.SteelJavelin);
+        f.Wait(0.7);
+        f.Shoot(East, 0.03, 0.4);
+        f.A.SelectSlot(2);
+        f.Shoot(East, 0.03, Hunting.JavelinMinDraw);
+        Assert.True(!Hunting.Ready(f.A.Inventory[0], Hunting.JavelinMinDraw, 0.1), "in der Pause blass");
+        f.Wait(0.3);
+        Assert.True(f.A.Inventory[0].IsEmpty && f.Count(ItemIds.SteelJavelin) == 1, "der erste ist weg, der zweite noch da");
+    });
+
+    [Test]
+    public static void ALoadedCrossbowIsReadyAfterItsPause() => Run(f =>
+    {
+        foreach (var bow in Hunting.Launchers.Where(l => l.Crossbow && l.Gun is null))
+        {
+            var empty = new ItemStack(bow.Item, 1);
+            var loaded = Hunting.WithLoad(empty, ItemIds.IronBolt, bow.Magazine);
+            string name = ItemRegistry.Get(bow.Item).Name;
+            Assert.True(!Hunting.Ready(empty, 9, 0), $"{name}: ungeladen schießt sie nicht");
+            Assert.True(Hunting.Ready(loaded, 0, 0) && !Hunting.Ready(loaded, 0, 0.01), $"{name}: geladen sofort, außer in der Pause");
+            if (bow.Powered) Assert.True(!Hunting.Ready(loaded with { Data = bow.Durability }, 0, 0), $"{name}: nicht mit leerem Akku");
+        }
+        f.Server.SetSlotForTest("Anna", 0, Hunting.WithLoad(new ItemStack(ItemIds.RepeatingCrossbow, 1), ItemIds.IronBolt, 5));
+        Assert.Eventually(() => Hunting.Loaded(f.A.Inventory[0]).Count == 5, f.Pump, "geladen in der Hand");
+        f.A.SelectSlot(0);
+        f.Wait(0.3);
+        f.Shoot(East, 0.05, hold: 0);
+        Assert.Eventually(() => Hunting.Loaded(f.A.Inventory[0]).Count == 4, f.Pump, "der erste");
+        f.Shoot(East, 0.05, hold: 0);
+        f.Wait(0.3);
+        Assert.True(Hunting.Loaded(f.A.Inventory[0]).Count == 4, "gleich danach, noch blass, fliegt keiner");
+        f.Wait(0.4);
+        f.Shoot(East, 0.05, hold: 0);
+        Assert.Eventually(() => Hunting.Loaded(f.A.Inventory[0]).Count == 3, f.Pump, "nach der Pause der zweite");
     });
 }

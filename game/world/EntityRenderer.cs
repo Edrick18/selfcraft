@@ -52,12 +52,12 @@ public partial class EntityRenderer : Node3D
         {
             EntityKind.Item => Visual.ForItem(e, _client.Guns),
             EntityKind.Projectile => Visual.ForShot(e),
-            EntityKind.Carcass => CreatureModels.BuildCarcass((EntityKind)e.ItemId, Remains.UnpackVariant(e.Count), Remains.UnpackButchered(e.Count)),
-            EntityKind.Bones => CreatureModels.BuildBones((EntityKind)e.ItemId),
+            EntityKind.Carcass => CreatureModels.BuildCarcass((EntityKind)e.ItemId, Remains.UnpackVariant(e.Count), Remains.UnpackButchered(e.Count), e.Breed),
+            EntityKind.Bones => CreatureModels.BuildBones((EntityKind)e.ItemId, e.Breed),
             EntityKind.Boat => ForBoat(e), // EntityRenderer.Boats.cs
             EntityKind.MineCart or EntityKind.MineLoco => ForWagon(e), // EntityRenderer.Wagons.cs
             EntityKind.Fish => FishVisual(e), // EntityRenderer.Fishes.cs
-            _ => CreatureModels.Build(e.Kind, (byte)e.ItemId),
+            _ => CreatureModels.Build(e.Kind, (byte)e.ItemId, e.Breed),
         };
         v.Current = e.Position;
         v.Yaw = e.Yaw;
@@ -269,6 +269,7 @@ public partial class EntityRenderer : Node3D
                 else if (v.Animal is { } animal && !Remains.Is(e.Kind))
                 {
                     float distance = (v.Node.GlobalPosition - eye).Length();
+                    animal.Mood = e.Mood;
                     animal.Animate(speed, (v.Current.Y - before.Y) / Math.Max(delta, 1e-4), delta, _time, id, distance, v.IsMonster ? TickMonster(id, v, delta, distance) : 0, WaterCreatures.Is(e.Kind) ? WetOf(v, e, distance) : 0,
                         WaterCreatures.Is(e.Kind) ? (float)(Math.IEEERemainder(v.Yaw - facing, Math.Tau) / Math.Max(delta, 1e-4)) : 0);
                     if (animal.Footfalls > 0 && e.Harness?.Work != DraftWork.Gin) Stepped?.Invoke(id, e.Kind, (byte)e.ItemId, v.Current, animal.Running); // am Göpel klingt der Huftritt schon (GinRenderer)
@@ -516,9 +517,9 @@ public partial class EntityRenderer : Node3D
 /// <summary>Figuren der Tiere und Monster (<see cref="AnimalRig"/>), der Karren und die Knochen aus Klötzchen. Vorne ist −Z.</summary>
 internal static partial class CreatureModels
 {
-    public static EntityRenderer.Visual Build(EntityKind kind, byte variant = 0)
+    public static EntityRenderer.Visual Build(EntityKind kind, byte variant = 0, byte breed = 0)
     {
-        if (AnimalRig.Create(kind, variant) is { } animal) return new EntityRenderer.Visual(animal.Node, false) { Animal = animal };
+        if (AnimalRig.Create(kind, variant, breed) is { } animal) return new EntityRenderer.Visual(animal.Node, false) { Animal = animal };
         var root = new Node3D();
         return new EntityRenderer.Visual(root, false) { Cart = kind == EntityKind.Cart ? new EntityRenderer.CartRig(root) : null };
     }
@@ -526,10 +527,10 @@ internal static partial class CreatureModels
     /// <summary>
     /// Kadaver: die Figur des Tiers auf der Seite liegend, Beine starr, Farben dunkler und matter. Ausgenommen ist er dunkelrot.
     /// </summary>
-    public static EntityRenderer.Visual BuildCarcass(EntityKind species, byte variant, bool butchered)
+    public static EntityRenderer.Visual BuildCarcass(EntityKind species, byte variant, bool butchered, byte breed = 0)
     {
         var lying = new Node3D();
-        if (AnimalRig.Create(species, variant) is not { } rig) return new EntityRenderer.Visual(lying, false); // nur Tiere hinterlassen Kadaver
+        if (AnimalRig.Create(species, variant, breed) is not { } rig) return new EntityRenderer.Visual(lying, false); // nur Tiere hinterlassen Kadaver
         rig.Lie(butchered);
         var side = LyingAt(species, rig);
         rig.Node.Rotation = new Vector3(0, 0, MathF.PI / 2);
@@ -542,12 +543,12 @@ internal static partial class CreatureModels
     public static Vector2 LyingAt(EntityKind species, AnimalRig rig) => new((float)(Creatures.TryGet(species)?.Height ?? 0.6) * 0.45f * rig.Scale, rig.HalfWidth);
 
     /// <summary>Knochen: Schädel, Wirbelsäule und ein paar Rippen, nach der Größe des Tiers.</summary>
-    public static EntityRenderer.Visual BuildBones(EntityKind species)
+    public static EntityRenderer.Visual BuildBones(EntityKind species, byte breed = 0)
     {
         var root = new Node3D();
         var v = new EntityRenderer.Visual(root, false);
-        var def = Creatures.TryGet(species);
-        float s = Math.Clamp((float)(def?.Height ?? 0.6) * 0.9f, 0.45f, 1.3f);
+        double height = Creatures.TryGet(species) is null ? 0.6 : Breeds.Def(species, breed).Height;
+        float s = Math.Clamp((float)height * 0.9f, 0.45f, 1.3f);
         var bone = new Color(0.88f, 0.85f, 0.76f);
         Box(v, root, new Vector3(0.07f, 0.06f, 0.75f) * s, new Vector3(0, 0.04f * s, 0.05f * s), bone);
         Box(v, root, new Vector3(0.2f, 0.16f, 0.24f) * s, new Vector3(0.02f * s, 0.08f * s, -0.42f * s), bone.Lightened(0.05f));

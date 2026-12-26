@@ -33,27 +33,27 @@ public static partial class Bowyer
 
     internal static IEnumerable<ItemDef> Defs()
     {
-        static ItemDef Plain(ushort id, string key, string name, int stack = 0) => new(id, key, name, Modern.IconTile(id), Stack: stack);
-        yield return Plain(ItemIds.BowStave, "bow_stave", "Bogenholz", 16);
-        yield return Plain(ItemIds.ShapedStave, "shaped_stave", "Frischer Bogenstab", 16);
-        yield return Plain(ItemIds.SeasonedStave, "seasoned_stave", "Bogenstab", 16);
+        static ItemDef Plain(ushort id, string key, string name) => new(id, key, name, Modern.IconTile(id));
+        yield return Plain(ItemIds.BowStave, "bow_stave", "Bogenholz");
+        yield return Plain(ItemIds.ShapedStave, "shaped_stave", "Frischer Bogenstab");
+        yield return Plain(ItemIds.SeasonedStave, "seasoned_stave", "Bogenstab");
         yield return Plain(ItemIds.FlaxString, "flax_string", "Bogensehne (Flachs)");
         yield return Plain(ItemIds.SinewString, "sinew_string", "Bogensehne (Tiersehne)");
         yield return Plain(ItemIds.HideGlue, "hide_glue", "Hautleim");
         yield return Plain(ItemIds.HornPlates, "horn_plates", "Hornplatten");
-        yield return Plain(ItemIds.IronProd, "iron_prod", "Armbrustbogen (Eisen)", 16);
-        yield return Plain(ItemIds.SteelProd, "steel_prod", "Armbrustbogen (Stahl)", 16);
+        yield return Plain(ItemIds.IronProd, "iron_prod", "Armbrustbogen (Eisen)");
+        yield return Plain(ItemIds.SteelProd, "steel_prod", "Armbrustbogen (Stahl)");
         yield return Plain(ItemIds.BoneNut, "bone_nut", "Armbrustnuss (Knochen)");
         yield return Plain(ItemIds.BronzeNut, "bronze_nut", "Armbrustnuss (Bronze)");
-        yield return Plain(ItemIds.CrossbowTiller, "crossbow_tiller", "Armbrustsäule", 16);
+        yield return Plain(ItemIds.CrossbowTiller, "crossbow_tiller", "Armbrustsäule");
         yield return Plain(ItemIds.RawSinew, "raw_sinew", "Rohsehne");
-        yield return Plain(ItemIds.GreenFlatStave, "green_flat_stave", "Frischer Breitstab", 16);
-        yield return Plain(ItemIds.FlatStave, "flat_stave", "Breitstab", 16);
-        yield return Plain(ItemIds.GreenLongStave, "green_long_stave", "Frischer Langstab", 16);
-        yield return Plain(ItemIds.LongStave, "long_stave", "Langstab", 16);
-        yield return Plain(ItemIds.GluedLimbs, "glued_limbs", "Frische Kompositarme", 16);
-        yield return Plain(ItemIds.CuredLimbs, "cured_limbs", "Kompositarme", 16);
-        yield return Plain(ItemIds.BowCam, "bow_cam", "Bogenrolle", 16);
+        yield return Plain(ItemIds.GreenFlatStave, "green_flat_stave", "Frischer Breitstab");
+        yield return Plain(ItemIds.FlatStave, "flat_stave", "Breitstab");
+        yield return Plain(ItemIds.GreenLongStave, "green_long_stave", "Frischer Langstab");
+        yield return Plain(ItemIds.LongStave, "long_stave", "Langstab");
+        yield return Plain(ItemIds.GluedLimbs, "glued_limbs", "Frische Kompositarme");
+        yield return Plain(ItemIds.CuredLimbs, "cured_limbs", "Kompositarme");
+        yield return Plain(ItemIds.BowCam, "bow_cam", "Bogenrolle");
     }
 
     /// <summary>Kacheln in der Gruppe <see cref="ModernGroup.Guns"/>: Horn, Tiersehne, Flachssehne, Leim, behauenes Holz.</summary>
@@ -252,17 +252,14 @@ public static partial class Bowyer
         yield return Of(ItemIds.BowCam, Metal.Steel, CamShape, 2);
     }
 
-    private static string[] Rows(int above, params string[] rows) =>
-        [.. Enumerable.Repeat(new string('.', Forging.Size), above), .. rows, .. Enumerable.Repeat(new string('.', Forging.Size), Forging.Size - above - rows.Length)];
-
     // flacher Bügel, zu den Enden schmaler und zurückgebogen
-    private static readonly string[] ProdShape = Rows(5, "......2222......", "...2222222222...", ".2222......2222.", "222..........222", "11............11");
+    private static readonly string[] ProdShape = ["......2222......", "...2222222222...", ".2222......2222.", "222..........222", "11............11"];
 
     // zwei kleine Walzen, jede mit der Kerbe für die Sehne
-    private static readonly string[] NutShape = Rows(6, "..33.33..33.33..", "..33333..33333..", "..33333..33333..", "...333....333...");
+    private static readonly string[] NutShape = ["33.33..33.33", "33333..33333", "33333..33333", ".333....333."];
 
     // zwei Scheiben, das Loch sitzt neben der Mitte
-    private static readonly string[] CamShape = Rows(5, "...111....111...", "..11111..11111..", "..1.111..1.111..", "..11111..11111..", "...111....111...");
+    private static readonly string[] CamShape = [".111....111.", "11111..11111", "1.111..1.111", "11111..11111", ".111....111."];
 
     // ---------------- Bank ----------------
 

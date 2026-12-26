@@ -128,15 +128,19 @@ public static class GroundWork
         return best;
     }
 
-    /// <summary>Mitte des Felds im Block: Haufen und was den Platz allein füllt, liegen in der Mitte, sonst hat jedes sein Viertel (<c>Models.EmitGoods</c>).</summary>
+    /// <summary>
+    /// Mitte des Felds im Block: Haufen und was den Platz allein füllt, liegen in der Mitte, von lose Verstreutem das oberste an seiner Stelle, sonst hat jedes sein Viertel
+    /// (<c>Models.EmitGoods</c>).
+    /// </summary>
     private static (double X, double Z) Center(IReadOnlyList<ItemStack> lying, int slot) =>
-        GroundPiles.IsHeap(lying) || GroundPiles.Layout(lying[slot].Id).Spots == 1 && GroundPiles.HeapOf(lying[slot].Id) is null ? (0.5, 0.5) : (slot % 2 == 0 ? 0.25 : 0.75, slot < 2 ? 0.25 : 0.75);
+        GroundPiles.HeapAt(lying) is { Shape: PileShape.Loose } && GroundHeaps.Place(lying[0].Id, lying[0].Count - 1) is var top ? (top.X / 16, top.Z / 16)
+        : GroundPiles.IsHeap(lying) || GroundPiles.FillsBlock(lying, slot) ? (0.5, 0.5) : (slot % 2 == 0 ? 0.25 : 0.75, slot < 2 ? 0.25 : 0.75);
 
     /// <summary>Wo das Stück in diesem Feld liegt: Von dort kommen Klang und Splitter.</summary>
     public static Math.Vec3d Spot(Math.BlockPos pos, IReadOnlyList<ItemStack> lying, int slot)
     {
         var (x, z) = Center(lying, slot);
-        double below = GroundPiles.IsHeap(lying) ? 0.9 * (lying[0].Count - 1) / GroundPiles.PileSize(lying[0].Id) : 0; // auf einem Haufen trifft man das oberste
+        double below = GroundPiles.HeapAt(lying) is { Shape: not PileShape.Loose } heap ? 0.9 * heap.Tall / GroundPiles.Stages * System.Math.Min(1, (lying[0].Count - 1.0) / heap.Size) : 0; // auf einem Haufen trifft man das oberste
         return new Math.Vec3d(pos.X + x, pos.Y + 0.12 + below, pos.Z + z);
     }
 

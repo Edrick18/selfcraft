@@ -1,0 +1,27 @@
+Heilkräutertee kochen
+	Making healing herb tea
+# {0} Cooking.TeaHerbsPerCup, {1} Cooking.MaxServings
+In den Kochtopf gehören je Becher {0} Heilkräuter und 1 Liter Wasser aus dem Eimer, höchstens {1} Becher auf einmal.
+	For each cup, put {0} healing herbs and 1 liter of water from the bucket into the cooking pot, at most {1} cups at a time.
+# {0} herbs
+Heilkräuter sind: {0}. Du kannst sie beliebig mischen, der Tee wird gleich gut.
+	Healing herbs are: {0}. Mix them any way you like, the tea is equally good.
+Den fertigen Tee schöpfst du mit dem leeren Tonbecher.
+	Scoop out the finished tea with the empty clay cup.
+Süßholz taugt nur für den Tee, nicht für Umschlag, Salbe, Tinktur oder Trank. Es wächst auf dem Acker und hält sich lange (Artikel Ackerbau).
+	Licorice is only good for the tea, not for a poultice, salve, tincture or potion. It grows on farmland and keeps for a long time (article Farming and nutrients).
+Kraut
+	Herb
+Tinktur und Heiltrank herstellen
+	Making tincture and healing potion
+Beide entstehen im Fass aus Wodka und werden mit dem Tonbecher geschöpft: ein Liter ist ein Becher.
+	Both are made in a barrel from vodka and scooped out with the clay cup: one liter is one cup.
+# {0} Name(ItemIds.Tincture), {1} Barrels.CapacityOf(ItemIds.VodkaLiquid), {2} HealingTinctures.HerbsPerLiter, {3} Name(ItemIds.HerbYarrow), {4} Name(ItemIds.HerbLavender), {5} Barrels.After(HealingTinctures.SteepHours), {6} yield, {7} yield
+{0}: Wodka mit dem Eimer ins Fass gießen (höchstens {1} Liter) und {2} {3} oder {4} je Liter Wodka ins Feld „Zutat“ legen. Fertig {5}. Aus 1 Liter Wodka werden {6} Liter, also {7} Becher.
+	{0}: Pour vodka into the barrel with the bucket (at most {1} liters) and put {2} {3} or {4} per liter of vodka into the “Ingredient” slot. Ready {5}. 1 liter of vodka makes {6} liters, that is {7} cups.
+# {0} Name(ItemIds.HealingDraught), {1} HealingTinctures.CombsPerLiter, {2} Barrels.BucketLiters, {3} HealingTinctures.LavenderPerLiter, {4} Name(ItemIds.HerbLavender), {5} Barrels.After(HealingTinctures.SteepHours), {6} yield
+{0}: die Tinktur zuerst mit {1} Honigwaben je Liter ansetzen (oder mit 1 Liter Honig je Liter aus dem Eimer, es muss für alles reichen: höchstens {2} Liter), dann mit {3} {4} je Liter, fertig {5}. Wieder ist ein Liter ein Becher; aus 1 Liter Wodka werden {6} Becher Heiltrank.
+	{0}: First steep the tincture with {1} honeycombs per liter (or with 1 liter of honey per liter from the bucket, which must be enough for all of it: at most {2} liters), then with {3} {4} per liter, ready {5}. Again, one liter is one cup. 1 liter of vodka makes {6} cups of healing potion.
+# {0} Distilling.BeerPerSpirit, {1} spiritSeconds:0, {2} yield
+Der Wodka ist das Teure: 1 Liter braucht {0} Liter Bier und {1} Sekunden an der Destille (Artikel Getränke). Er reicht für {2} Becher; der Heiltrank kostet je Becher mehr als die Tinktur, weil Honig und Lavendel dazukommen.
+	Vodka is the costly part: 1 liter takes {0} liters of beer and {1} seconds at the still (article Drinks). It is enough for {2} cups. The healing potion costs more per cup than the tincture because honey and lavender are added.

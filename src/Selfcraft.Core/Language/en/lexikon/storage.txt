@@ -1,0 +1,137 @@
+Truhen, Lagerbrett und Lagerhaus
+	Chests, storage board and warehouse
+# {0} ReedBaskets.Slots, {1} ContainerRules.SlotCount(ContainerKind.Vessel), {2} ContainerRules.ChestSlots
+Ein Standkorb aus Schilf hat {0} Felder, ein Vorratsgefäß aus Ton {1}, eine Truhe aus Brettern {2}. Verbindet man sie über Lagerleitungen mit einem Lagerbrett, sieht und nutzt man alles an einer Stelle: das Lager.
+	A standing basket made of reeds has {0} slots, a clay storage jar {1}, a chest made of planks {2}. Connect them to a storage board with storage lines, and you can see and use everything in one place: your storage.
+Truhen, Vorratsgefäße, Standkörbe, Annahme- und Ausgabetruhen und Lagerleitungen verbinden sich, wenn sie Seite an Seite stehen.
+	Chests, storage jars, standing baskets, input and output chests and storage lines connect when they stand side by side.
+Lagerbrett, Lagerbuch, Lagerkontor, Lagerhaus, Lagerzugang und Lagermelder sind keine eigenen Blöcke: mit Rechtsklick an eine Seite einer Lagerleitung setzen. Abbauen gibt das Teil zurück.
+	The storage board, storage ledger, storage office, warehouse, storage access and storage sensor are not blocks of their own: right-click one side of a storage line to place them there. Breaking gives you the part back.
+Rechtsklick auf das Lagerbrett öffnet das große Raster. Wer mehr als 8 Blöcke weggeht, schließt es.
+	Right-click the storage board to open the large grid. It closes when you walk more than 8 blocks away.
+Klick auf einen Eintrag
+	Click an entry
+ein Stapel an den Mauszeiger
+	one stack to the cursor
+ein halber Stapel
+	half a stack
+Umschalt+Klick
+	Shift+click
+direkt ins Inventar
+	straight to your inventory
+Mit Gegenstand am Mauszeiger ins Raster klicken
+	Click the grid with an item on the cursor
+einlagern (Rechtsklick: nur eines)
+	store it (right-click: only one)
+Umschalt+Klick im eigenen Gepäck
+	Shift+click in your own inventory
+diesen Stapel einlagern
+	store this stack
+Knopf „Taschen einlagern“
+	“Store bags” button
+alles aus den Taschen (nicht aus der Schnellleiste)
+	everything from your bags (not from the hotbar)
+Strg+Klick (ab Lagerbuch)
+	Ctrl+click (storage ledger and up)
+oben anheften
+	pin to the top
+Oben sucht man im Feld „Im Lager suchen“ und sortiert nach Name oder Menge (ab dem Lagerbuch auch nach Sorte und zuletzt genutzt). Am Lagerbrett lässt sich auch herstellen: Fehlende Zutaten holt das Rezept aus dem Lager, Werkzeuge aus dem Inventar; leere Rasterfelder füllen sich danach nach.
+	At the top, you search in the “Search storage” field and sort by name or amount (from the storage ledger on, also by type and last used). You can also craft at the storage board: the recipe takes missing ingredients from storage and tools from your inventory; empty grid slots are refilled afterwards.
+Die vier Stufen
+	The four stages
+neu dazu
+	What is new
+Suche, Sortieren nach Name und Menge
+	Search, sorting by name and amount
+Reiter nach Sorten, Anheften, Raster größer oder kleiner, Sortieren auch nach Sorte und zuletzt genutzt
+	Tabs by type, pinning, larger or smaller grid, sorting also by type and last used
+Annahme- und Ausgabetruhen arbeiten
+	Input and output chests work
+Lagerzugänge nehmen von Trichtern, Rutschen, Bändern und Greifern an, Lagermelder warnen
+	Storage accesses take items from hoppers, chutes, belts and grabbers, storage sensors warn you
+# {0} Electrics.RadioRange
+Mit Strom kommt das Funkbrett dazu. Es kann so viel wie das Lagerhaus und findet Truhen bis {0} Blöcke weit ohne Leitung (siehe Elektrische Lampen und Geräte).
+	With electricity you also get the radio board. It can do as much as the warehouse and finds chests up to {0} blocks away without a line (see Electric lamps and devices).
+Truhen und Regeln
+	Chests and rules
+Rechtsklick auf eine Truhe öffnet sie. Umschalt+Klick legt Dinge schnell hinein oder heraus.
+	Right-click a chest to open it. Shift+click moves things in or out quickly.
+Jede Truhe hat eine Regel: Alles, Rohstoffe, Essen, Bauen, Werkzeug, Acker oder „Nur Sorte am Mauszeiger“ (dafür den Gegenstand zuerst aufnehmen, dann den Knopf drücken).
+	Every chest has a rule: Everything, Raw materials, Food, Building, Tool, Farmland or “Only item on cursor” (for that one, pick up the item first, then press the button).
+Beim Einlagern bekommen zuerst die Truhen mit passender Regel die Dinge, dann eine „Alles“-Truhe, die die Sorte schon enthält, dann irgendeine „Alles“-Truhe. Truhen mit unpassender Regel bekommen nichts.
+	When you store things, chests with a matching rule get them first, then an “Everything” chest that already holds that type, then any “Everything” chest. Chests with a rule that does not match get nothing.
+Annahme- und Ausgabetruhe (ab Lagerkontor)
+	Input and output chest (storage office and up)
+Annahmetruhe: Was hineinkommt und zu ihrer Regel passt, wandert jede Sekunde ins Lager.
+	Input chest: whatever goes in and matches its rule moves into storage every second.
+Ausgabetruhe: Sorte am Mauszeiger halten und „Sorte vom Mauszeiger“ drücken (mit leerem Zeiger: keine), Menge mit den Knöpfen für 1, 8 oder 64 einstellen. Sie hält diesen Vorrat bereit, aus Truhen und Gefäßen.
+	Output chest: hold the item on the cursor and press “Item from cursor” (empty cursor: none), then set the amount with the buttons for 1, 8 or 64. The chest keeps that supply ready, from chests and jars.
+Lagerzugang und Lagermelder (ab Lagerhaus)
+	Storage access and storage sensor (warehouse and up)
+Lagerzugang: Was Trichter, Rutschen, Bänder und Greifer bringen, geht ins Lager. Mit gewählter Sorte und Vorrat füllt er Behälter direkt daneben bis dahin auf. Sitzt er an einer Leitung, nur den Behälter vor seiner Front. Greifer holen aus ihm nur die gewählte Sorte.
+	Storage access: whatever hoppers, chutes, belts and grabbers bring goes into storage. With an item type and a stock amount chosen, it fills containers right next to it up to that amount. If it sits on a line, it fills only the container in front of it. Grabbers take only the chosen type from it.
+Lagermelder: Sorte und Grenze wählen (mit leerem Mauszeiger: keine Sorte). Sinkt der Vorrat darunter, leuchtet er und meldet es im Chat.
+	Storage sensor: choose an item type and a limit (empty cursor: no type). If the stock falls below it, the sensor lights up and reports it in the chat.
+Beide arbeiten erst mit einem Lagerhaus im selben Lager oder mit einem Funkbrett im Umkreis.
+	Both work only with a warehouse in the same storage or with a radio board in range.
+Förderband, Rutschen und Greifer
+	Conveyor belt, chutes and grabbers
+Diese Teile bewegen Gegenstände von selbst, von Kisten zu Maschinen und ins Lager. Alle Dinge, die auf dem Boden oder auf einem Band liegen, lassen sich so weiterreichen.
+	These parts move items by themselves, from crates to machines and into storage. Anything lying on the ground or on a belt can be passed along this way.
+Braucht keine Kraft. Jede halbe Sekunde nimmt er ein Stück aus den Ergebnisfeldern des Behälters über ihm oder liest liegende Dinge oben auf.
+	Needs no shaft power. Every half second it takes one piece from the output slots of the container above it, or picks up things lying on top of it.
+Er gibt eines nach unten weiter: in einen Behälter, Lagerzugang, ein Band oder eine Rutsche.
+	It passes one on downward: into a container, a storage access, onto a belt or into a chute.
+# {0} ContainerRules.HopperSlots
+Er hat {0} Felder.
+	It has {0} slots.
+Braucht keine Kraft und speichert nichts. Was oben darauf fällt, rutscht hinab. Das untere Ende zeigt in deine Blickrichtung beim Setzen.
+	Needs no shaft power and stores nothing. Whatever falls on top slides down. The lower end points the way you are looking when you place it.
+Am Ende gehen die Dinge in einen Behälter oder Lagerzugang davor oder eine Stufe tiefer, oder in die nächste, tiefer gesetzte Rutsche, sonst fallen sie heraus. Vor einer Wand bleiben sie liegen.
+	At the end, things go into a container or storage access in front of it or one step lower, or into the next chute placed lower down; otherwise they fall out. In front of a wall they stay put.
+Das Band wird von der Holzrolle angetrieben. Die Kraft kommt an der Rolle von der Seite, quer zur Bahn.
+	The belt is driven by the wooden roller. The shaft power enters the roller from the side, across the run.
+# {0} Belt.MaxLane
+Eine Bahn ist eine gerade Reihe in gleicher Richtung. Sie läuft mit der schnellsten angetriebenen Rolle darin, höchstens {0} Blöcke weit von ihr.
+	A run is a straight row in the same direction. It moves at the speed of the fastest driven roller in it, up to {0} blocks away from that roller.
+# {0} Mechanics.Demand(BlockIds.BeltRoller), {1} Belt.Speed(PowerNet.SteamSpin):0.0
+Eine Rolle braucht {0} Kraft. Mit Dampfantrieb läuft das Band etwa {1} Blöcke je Sekunde. Dinge und Spieler fahren mit.
+	A roller needs {0} shaft power. Driven by steam, the belt moves about {1} blocks per second. Things and players ride along.
+Am Ende fallen die Dinge in Behälter oder Lagerzugang davor (gleiche Höhe oder eins höher) oder in eine Rutsche davor. Vor niedrigen Blöcken bleiben sie am Bandende liegen.
+	At the end, things drop into a container or storage access in front of it (same height or one higher) or into a chute in front of it. In front of low blocks they stay at the end of the belt.
+Band mit dem Bandverbinder ziehen
+	Laying a belt with the belt connector
+Zwei Holzrollen in gerader Linie setzen (nach Norden-Süden oder Osten-Westen), auf gleicher Höhe oder in einer Schräge von 45 Grad (Höhenunterschied so groß wie der Abstand, mindestens 2).
+	Place two wooden rollers in a straight line (north-south or east-west), at the same height or on a 45-degree slope (height difference as large as the distance, at least 2).
+Mit dem Bandverbinder in der Hand Rechtsklick auf die erste, dann auf die zweite Rolle. Die fehlenden Förderbänder kommen aus dem Inventar. Die Bahn läuft von der ersten zur zweiten.
+	With the belt connector in hand, right-click the first roller, then the second. The missing conveyor belts come from your inventory. The run goes from the first to the second.
+Noch ein Rechtsklick auf die erste Rolle bricht ab.
+	Right-click the first roller again to cancel.
+# {0} Belt.MaxLinkLength
+Höchstens {0} Blöcke mit beiden Rollen. Über Schrägen müssen 3 Blöcke frei bleiben. Schrägen baut nur der Bandverbinder.
+	At most {0} blocks, including both rollers. Above slopes, 3 blocks must stay free. Only the belt connector can build slopes.
+# {0} Mechanics.Demand(BlockIds.Grabber)
+Braucht Kraft von oben ({0}). Er greift hinter sich und legt vor sich ab; beim Setzen zeigt er von dir weg.
+	Needs shaft power from above ({0}). It grabs from behind and sets things down in front; when you place it, it faces away from you.
+Bei voller Kraft ein Stück je halbe Sekunde.
+	At full shaft power, one piece every half second.
+Er nimmt aus Truhen, Maschinen und anderen Behältern (bei Maschinen nur aus den Ergebnisfeldern, aus der Esse nur Durchgeglühtes, vom Amboss nur Fertiges vor einem Hammerwerk), aus einem Lagerzugang (nur mit gewählter Sorte) oder lose Dinge am Boden und auf einem Band.
+	It takes from chests, machines and other containers (from machines only out of the output slots, from the forge only what has heated through, from the anvil only finished pieces in front of a trip hammer), from a storage access (only with a type chosen), or loose things on the ground and on a belt.
+Im Fenster: „Nur Sorte vom Mauszeiger“. Mit leerem Mauszeiger nimmt er wieder alles.
+	In its window: “Only item from cursor”. With an empty cursor it takes everything again.
+# {0} ContainerRules.CartSlots
+Der Karren trägt {0} Felder Ladung und folgt dir, wenn du ihn anspannst. Er bremst dich nicht.
+	The cart carries {0} slots of cargo and follows you when you hitch yourself to it. It does not slow you down.
+# {0} N(ItemIds.Cart)
+Mit {0} in der Hand Rechtsklick auf festen Boden: abstellen.
+	With the {0} in hand, right-click solid ground to set it down.
+Rechtsklick auf den Karren: Ladung öffnen.
+	Right-click the cart to open its cargo.
+Umschalt+Rechtsklick: anspannen oder abspannen. Führst du gerade ein Tier, kommt er hinter das Tier.
+	Shift+right-click to hitch or unhitch it. If you are leading an animal, the cart goes behind the animal.
+Linksklick auf einen leeren Karren: wieder aufheben. Einen beladenen muss man erst ausräumen.
+	Left-click an empty cart to pick it up again. A loaded one has to be emptied first.
+Angespannt folgt er dir, sobald du ein paar Schritte weg bist, und nimmt Stufen von einem Block.
+	Once hitched, it follows you as soon as you are a few steps away, and it climbs steps of one block.
+Weiter als 12 Blöcke, oder wenn du stirbst, reißt er sich los.
+	If you get more than 12 blocks away, or if you die, it breaks loose.

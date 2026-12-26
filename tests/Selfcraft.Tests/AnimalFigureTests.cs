@@ -1,6 +1,7 @@
 using System.Numerics;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Figures;
+using Selfcraft.Core.World;
 
 namespace Selfcraft.Tests;
 
@@ -13,18 +14,49 @@ public static class AnimalFigureTests
     private static IEnumerable<(string Name, EntityKind Kind, byte Variant, Figure Figure)> All()
     {
         foreach (var kind in Kinds)
-            for (byte v = 0; v < AnimalFigures.Variants(kind); v++)
-            {
-                var f = AnimalFigures.Of(kind, v);
-                Assert.True(f is not null, $"{kind} {v}: Figur vorhanden");
-                yield return ($"{kind} {v}", kind, v, f!);
-            }
+            for (byte breed = 0; breed < Breeds.Count(kind); breed++)
+                for (byte v = 0; v < AnimalFigures.Variants(kind); v++)
+                {
+                    var f = AnimalFigures.Of(kind, v, breed);
+                    string name = Breeds.Count(kind) > 1 ? $"{Breeds.Name(kind, breed, v)} {v}" : $"{kind} {v}";
+                    Assert.True(f is not null, $"{name}: Figur vorhanden");
+                    yield return (name, kind, v, f!);
+                }
     }
 
     /// <summary>Tiere, Wassertiere und Monster.</summary>
     private static IEnumerable<(string Name, Figure Figure)> Everyone() =>
         All().Select(a => (a.Name, a.Figure)).Concat(Creatures.All.Where(c => c.Category == CreatureCategory.Monster || WaterCreatures.Is(c.Kind))
             .SelectMany(c => Enumerable.Range(0, AnimalFigures.Variants(c.Kind)).Select(v => ($"{c.Name} {v}", AnimalFigures.Of(c.Kind, (byte)v)!))));
+
+    /// <summary>
+    /// Die Bilder aller Figuren passen in das eine Sammelbild (<c>AnimalMeshes</c>: 512 × 4096, reihenweise gefüllt), gleich wer zuerst erscheint.
+    /// Läuft es über, fehlt im Spiel das Tier, das als letztes dazukommt.
+    /// </summary>
+    [Test]
+    public static void SheetHoldsEveryoneInAnyOrder()
+    {
+        const int width = 512, height = 4096;
+        var sizes = Everyone().Select(e => e.Figure).Concat(Enum.GetValues<FishKind>().Select(FishFigures.Of))
+            .Concat(Kinds.SelectMany(k => Enumerable.Range(0, AnimalFigures.Variants(k)).Select(v => AnimalFigures.HalterFor(k, (byte)v)?.Figure)).OfType<Figure>())
+            .Distinct().Select(f => (W: f.TextureWidth, H: f.TextureHeight)).ToArray();
+        var rng = new Random(1);
+        int worst = 0;
+        for (int round = 0; round < 500; round++)
+        {
+            rng.Shuffle(sizes);
+            int x = 0, y = 0, row = 0;
+            foreach (var (w, h) in sizes)
+            {
+                if (x + w > width) (x, y, row) = (0, y + row, 0);
+                x += w;
+                row = Math.Max(row, h);
+            }
+            worst = Math.Max(worst, y + row);
+        }
+        Console.WriteLine($"  Sammelbild: {sizes.Length} Figuren, höchstens {worst} von {height} Zeilen");
+        Assert.True(sizes.All(s => s.W <= width) && worst <= height * 0.95, $"{worst} von {height} Zeilen belegt");
+    }
 
     private static int[] VerticesOf(Figure f, params Joint[] joints) =>
         [.. Enumerable.Range(0, f.Positions.Length).Where(i => joints.Contains(f.Parts[i]))];
@@ -179,9 +211,9 @@ public static class AnimalFigureTests
     [Test]
     public static void VariantsLookDifferent()
     {
-        foreach (var kind in Kinds.Where(Livestock.Is))
+        foreach (var (kind, breed) in Kinds.Where(Livestock.Is).SelectMany(k => Enumerable.Range(0, Breeds.Count(k)).Select(b => (k, (byte)b))))
         {
-            Figure F(byte v) => AnimalFigures.Of(kind, v)!;
+            Figure F(byte v) => AnimalFigures.Of(kind, v, breed)!;
             float Head(Figure f)
             {
                 var head = VerticesOf(f, Joint.Head).Select(i => f.Positions[i]).ToList();
@@ -192,6 +224,7 @@ public static class AnimalFigureTests
             }
             var (cow, bull, calf) = (F(Livestock.Female), F(Livestock.Male), F(Livestock.Baby));
             Assert.True(!cow.Pixels.SequenceEqual(bull.Pixels), $"{kind}: Männchen und Weibchen unterscheiden sich");
+            if (breed > 0) Assert.True(!bull.Pixels.SequenceEqual(AnimalFigures.Of(kind, Livestock.Male)!.Pixels), $"{Breeds.Name(kind, breed, Livestock.Male)}: sieht anders aus als die erste Rasse");
             Assert.True(calf.Scale < 0.7f && Head(calf) > Head(cow) * 1.08f, $"{kind}: Jungtier klein mit großem Kopf ({Head(calf):0.000} zu {Head(cow):0.000})");
         }
         Assert.True(AnimalFigures.Of(EntityKind.Cart) is null, "der Karren hat seine eigene Darstellung");

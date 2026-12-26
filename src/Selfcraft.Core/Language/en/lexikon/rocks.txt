@@ -1,0 +1,81 @@
+Gestein und Untergrund
+	Rock and underground
+Das Land besteht aus fünf Arten von Großräumen, jeder ein bis zwei Kilometer weit. Jeder hat eigene Gesteine und eigene Erze. Schau zuerst, wo du stehst, und grab erst dann.
+	The land is made up of five kinds of regions, each one to two kilometers across. Every region has its own rocks and its own ores. First look at where you are, and only then dig.
+Woran du sie erkennst
+	How to tell them apart
+Lose Steine im Gras und Geröll am Hang sind aus dem Fels gleich darunter. Felswände und Höhlen zeigen ihn offen.
+	Loose stones in the grass and rubble on slopes come from the rock just below. Cliffs and caves show it in the open.
+Großraum
+	Region
+Steine im Gras
+	Stones in the grass
+Was darunter liegt
+	What lies below
+Tafel
+	Platform
+Sandstein, Kalkstein, Kreide, Schiefer bunt gemischt
+	Sandstone, limestone, chalk and slate, all mixed
+# {0} Deep(GeoProvince.Platform)
+dünne Schichten, unten Konglomerat; nach etwa {0} Blöcken Gneis und Granit
+	Thin layers, conglomerate at the bottom; gneiss and granite after about {0} blocks
+Granit und Gneis
+	Granite and gneiss
+Granit und Gneis bis zum Grund, mit Linsen aus Marmor
+	Granite and gneiss all the way down, with lenses of marble
+Becken
+	Basin
+Tonstein, Sandstein, Kreide
+	Claystone, sandstone, chalk
+# {0} Deep(GeoProvince.Basin)
+dicke Schichten: Ton, Kalk und Kreide, Schiefer; erst nach etwa {0} Blöcken Gneis und Granit
+	Thick layers: clay, limestone and chalk, slate; gneiss and granite only after about {0} blocks
+Faltengürtel
+	Fold belt
+Schiefer und Marmor
+	Slate and marble
+schräge, gefaltete Bänder; nach unten mehr Gneis, im Kern Granit
+	Slanted, folded bands; more gneiss further down, granite at the core
+Vulkanland
+	Volcanic land
+# {0} Deep(GeoProvince.Volcanic)
+Lavaströme aus Basalt, dazwischen roter Tonstein; darunter Andesit, nach etwa {0} Blöcken Granit
+	Lava flows of basalt with red claystone in between; andesite below, granite after about {0} blocks
+Welche Erze du dort suchst
+	Which ores to look for there
+Erze
+	Ores
+Malachit, Zink, Blei, Limonit, etwas Braunkohle und Steinkohle, Salz
+	Malachite, zinc, lead, limonite, some lignite and hard coal, salt
+Zinn, Kupferkies, Wismut, Hämatit, Gold in Quarzgängen, tief unten Chromerz
+	Tin, chalcopyrite, bismuth, hematite, gold in quartz veins, chromium ore deep down
+Kohle aller Sorten mit Pyrit, Blei, Salz, Phosphorit, Limonit
+	Coal of all kinds with pyrite, lead, salt, phosphate, limonite
+Kupfer, Zinn, Zink, Blei, Magnetit, Anthrazit, tief unten Chromerz
+	Copper, tin, zinc, lead, magnetite, anthracite, chromium ore deep down
+Kupfer, Wismut, Magnetit, Schwefel in den Höhlen, tief unten Chromerz
+	Copper, bismuth, magnetite, sulfur in the caves, chromium ore deep down
+Beim Graben
+	When digging
+Tief unten liegt überall das Grundgebirge aus Gneis und Granit. Was es im Schild oben gibt, steckt anderswo in der Tiefe.
+	Deep down, there is basement rock of gneiss and granite everywhere. What a shield has near the surface lies at depth elsewhere.
+Konglomerat aus runden Kieseln heißt oft: Darunter beginnt bald das Grundgebirge.
+	Conglomerate made of round pebbles often means that the basement rock starts soon below.
+Hohe Gebirge haben fast überall einen Kern aus Gneis und Granit.
+	High mountains almost always have a core of gneiss and granite.
+Tafelberge, Schluchten und Karst bestehen immer aus Schichten, auch mitten im Schild.
+	Mesas, canyons and karst always consist of layers, even in the middle of a shield.
+An der Grenze greifen die Gesteine zweier Großräume ineinander. Dort findest du auf kurzem Weg beides.
+	At the border, the rocks of two regions interlock. There you find both within a short distance.
+Die Gesteine
+	The rocks
+Alle Gesteine brauchen eine Spitzhacke ab Kupfer. Aus jedem kannst du Quader mauern, Platten schleifen und mit dem Meißel Formen schlagen. Granit, Gneis, Andesit und Basalt sind hart, Kreide und Tonstein weich.
+	All rocks need a pickaxe of copper or better. You can make ashlar from any of them, polish plates and cut shapes with the chisel. Granite, gneiss, andesite and basalt are hard, chalk and claystone soft.
+Kalkstein, Kreide und Marmor werden in der Mühle zu Kalk und dienen dem Hochofen als Zuschlag.
+	Limestone, chalk and marble are ground into lime in the mill and serve the blast furnace as flux.
+Aus Schiefer spaltest du Dachplatten.
+	Slate can be split into slate tiles for roofs.
+Feuerstein steckt gleich unter der Erde in Sandstein, Kalkstein, Kreide und Schiefer.
+	Flint is found just below the soil in sandstone, limestone, chalk and slate.
+Tropfsteine wachsen am dichtesten unter Kalkstein, Kreide, Marmor und Sandstein.
+	Dripstones grow most densely below limestone, chalk, marble and sandstone.

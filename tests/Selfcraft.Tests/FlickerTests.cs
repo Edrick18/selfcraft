@@ -51,8 +51,8 @@ public static class FlickerTests
                 var labels = Enumerable.Range(0, tool.Count * 6).Select(q => $"#{q / 6}").ToList();
                 foreach (var hit in Pairs(m, labels)) found.Add($"{item.Name} als Werkzeug: {hit}");
             }
-        foreach (ushort id in (ushort[])[BlockIds.WaterPipe, BlockIds.StoragePipe, BlockIds.WattleFence, .. BlockRegistry.All.Where(d => Gates.IsLift(d.Id) || Furniture.IsJoining(d.Id) || Steam.IsJoining(d.Id)).Select(d => d.Id)])
-            for (int mask = 0; mask < 64; mask++)
+        foreach (ushort id in (ushort[])[BlockIds.WaterPipe, BlockIds.StoragePipe, .. BlockRegistry.All.Where(d => Fences.IsPart(d.Id) || Gates.IsLift(d.Id) || Furniture.IsJoining(d.Id) || Steam.IsJoining(d.Id)).Select(d => d.Id)])
+            for (int mask = 0; mask < (Fences.Is(id) ? 64 * Fences.Looks : 64); mask++) // über den sechs Seiten die Spielart eines Zauns
             {
                 var m = new MeshData();
                 var boxes = Models.Connected(id, mask);

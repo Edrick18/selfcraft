@@ -129,7 +129,7 @@ public static class BronzeAgeStructures
         // Vorräte
         v.Set(-7, 1, -4, B.Vessel);
         v.Set(-4, 1, -7, B.Vessel);
-        v.Set(-3, 1, -7, B.Barrel);
+        v.Set(-3, 1, -7, RuinWrecks.Barrel(c, -3, 1, -7));
         v.Chest(2, 1, -7, rich: true);
         v.Marker(-4, 1, -5, MarkerKind.Spawn);
 
@@ -183,7 +183,7 @@ public static class BronzeAgeStructures
         }
         v.Fill(8, 1, 6, 9, 1, 7, log);
         v.Fill(8, 2, 6, 9, 2, 6, log);
-        v.Set(7, 1, 7, B.Barrel);
+        v.Set(7, 1, 7, RuinWrecks.Barrel(c, 7, 1, 7));
 
         v.Marker(0, 1, 0, MarkerKind.Center);
         v.GrowArea(-10, -9, 10, 9, 0.12, 51);
@@ -213,7 +213,7 @@ public static class BronzeAgeStructures
         for (int x = -2; x <= 2; x++)
             if (K.OnRing(x, z, 2)) v.Set(x, y, z, v.Pick(x, y, z, 8, B.DryStoneWall, B.DryStoneWall, B.Stone));
         foreach (var (px, pz) in plus) v.Clear(px, -5, pz, px, 0, pz);
-        v.Ladder(0, -8, 1, -1, 0, LadderKind.Wood);
+        v.Ladder(0, -8, 1, -1, 0, LadderKind.Stick);
 
         // Kranz über der Erde: niedrig und zerfallen, im Norden ganz flach (hier steigt man zur Leiter)
         for (int z = -2; z <= 2; z++)
@@ -237,7 +237,7 @@ public static class BronzeAgeStructures
         v.Chest(3, -8, 1, rich: true);
         v.Chest(-3, -8, 3);
         v.Set(3, -8, 3, B.Vessel);
-        v.Set(-3, -8, -1, B.Barrel);
+        v.Set(-3, -8, -1, RuinWrecks.Barrel(c, -3, -8, -1));
         v.Set(-2, -8, 3, B.LooseStones);
         v.Marker(1, -8, 2, MarkerKind.Spawn);
         v.Marker(0, 1, 0, MarkerKind.Center);
@@ -291,7 +291,7 @@ public static class BronzeAgeStructures
             if (!(x == 5 && z == 11) && !(x == 4 && z == 11)) v.SetChance(0.65, x, 8, z, log);
         v.Chest(5, 8, 11);
         int lb = v.TopY(3, 11) + 1;
-        v.Ladder(3, lb, 7, 11, 1, LadderKind.Wood);
+        v.Ladder(3, lb, 7, 11, 1, LadderKind.Stick);
         v.Reserve(3, 10, 4, 12);
 
         // Mitte: Pflaster, Feuerring, Pfosten
@@ -333,7 +333,7 @@ public static class BronzeAgeStructures
                 else if (K.InDisc(x, z, 1)) v.SetChance(0.8, wx, 0, wz, i % 2 == 0 ? planks : B.Cob);
             }
             v.Set(hx, 1, hz + 1 - (i % 2), B.LooseStones);
-            if (i != 0) v.Set(hx - 1, 1, hz - 1, i == 2 ? B.Barrel : B.Vessel);
+            if (i != 0) v.Set(hx - 1, 1, hz - 1, i == 2 ? RuinWrecks.Barrel(c, hx - 1, 1, hz - 1) : B.Vessel);
         }
         v.Marker(-8, 1, 2, MarkerKind.Spawn);
 
@@ -352,7 +352,7 @@ public static class BronzeAgeStructures
             if (v.Wear(x, z, 42) < 0.75) v.Set(x, 0, z, planks);
         v.Chest(3, 1, -9, rich: true);
         v.Set(-3, 1, -9, B.Vessel);
-        v.Set(-3, 1, -8, B.Barrel);
+        v.Set(-3, 1, -8, RuinWrecks.Barrel(c, -3, 1, -8));
         for (int x = -2; x <= 0; x++) v.Set(x, 1, -8, B.Stone);
         v.Reserve(2, -9, 3, -6);
         v.Marker(0, 1, -7, MarkerKind.Spawn);

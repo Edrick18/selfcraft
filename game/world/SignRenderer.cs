@@ -5,6 +5,7 @@ using Godot;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.World;
+using Selfcraft.Game.Ui;
 
 namespace Selfcraft.Game.World;
 
@@ -59,7 +60,7 @@ public partial class SignRenderer : Node3D
             AddChild(l);
             _labels[pos] = l;
         }
-        l.Text = text;
+        Speech.Own(l).Text = text;
         string[] lines = text.Split('\n');
         float wide = lines.Max(t => _font.GetStringSize(t, HorizontalAlignment.Left, -1, Pixels).X), high = lines.Length * (_font.GetHeight(Pixels) - 6);
         // höchstens so groß, dass zwei Zeilen Platz hätten: Ein kurzes Wort soll nicht über das ganze Brett brüllen

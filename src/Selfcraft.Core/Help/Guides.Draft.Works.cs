@@ -39,7 +39,7 @@ public static partial class Lexicon
             LexiconPart.Text($"Die Nocken der Welle heben {StampMotion.Stamps} schwere Stempel an, einen nach dem anderen fallen sie in den Steintrog und zerstoßen, was darin liegt."),
             LexiconPart.List(
                 "Es ist zwei Blöcke hoch, der Trog zeigt beim Setzen zu dir. Die Achse läuft quer hindurch; beide Enden gehen.",
-                "Rechtsklick öffnet den Trog. Trichter, Rutsche und Greifer füllen und leeren ihn auch.",
+                $"Rechtsklick legt ein Stück in den Trog, mit Strg {HandFed.Many}. Die leere Hand nimmt zuerst heraus, was fertig ist, danach den Rest. Trichter, Rutsche und Greifer füllen und leeren ihn auch.",
                 $"Es braucht {Draft.StampDemand} Kraft, aber nur, solange etwas im Trog liegt. {StampMotion.Strikes}-mal je Umdrehung fällt ein Stempel.",
                 "Erzklumpen zerstößt es so gut wie der Hammer, nur von allein und ohne Verschleiß.",
                 $"Aus Erzkristallen holt es {share} % mehr Brocken als der Hammer, aufgerundet: Auch der Grus bleibt im Trog.",

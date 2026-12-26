@@ -30,7 +30,7 @@ noch nicht gebaut; dafür sind hier keine Werkstoffe erfunden. Die Zuordnung der
 | Schmelzen | Brenngrube | Schmelzofen | – | Rennofen | – | Hochofen, Frischherd, Zementierkiste |
 | Amboss | – | 1 | 1 | 1 | – | – |
 | Lagern | Truhe, Fass, Gefäße | – | – | – | Lagersystem | – |
-| Türen und Zäune | Holztür, Flechtzaun | – | – | Eisentür | – | – |
+| Türen und Zäune | Holztür, Flechtzaun, grober Zaun, Bambus- und Steinzaun | Bretterzaun | – | Eisentür, Eisenzaun | – | – |
 | Mühlen und Antrieb | Handmühle | – | – | – | Wasser- und Windräder in mehreren Größen | – |
 
 ## Lücken mit Vorschlag

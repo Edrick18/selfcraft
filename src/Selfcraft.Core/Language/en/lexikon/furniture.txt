@@ -1,0 +1,60 @@
+am besten
+	best
+sehr gut
+	very well
+gut
+	well
+etwas besser
+	somewhat better
+ein wenig
+	a little
+Sitzen und Tische
+	Seats and tables
+Auf Hockern, Bänken, Stühlen und Sesseln kannst du dich hinsetzen. Im Sitzen heilen Wunden schneller, und du wirst langsamer hungrig.
+	You can sit down on stools, benches, chairs and armchairs. While you sit, wounds heal faster and you get hungry more slowly.
+Hinsetzen und aufstehen
+	Sitting down and getting up
+Rechtsklick auf das Möbel setzt dich hin. Umsehen und mit den Händen arbeiten geht weiter.
+	Right-click a piece of furniture to sit down. You can still look around and work with your hands.
+Loslaufen, Springen oder Umschalt: Du stehst auf und stehst neben dem Möbel, am liebsten in der Richtung, in die du laufen wolltest.
+	Walk, jump or press Shift: you get up and stand next to the furniture, if possible on the side you wanted to walk to.
+Auf jedem Möbel ist Platz für einen. Über dem Sitz muss Platz für Brust und Kopf sein.
+	Every piece of furniture seats one. There must be room above the seat for your chest and head.
+Wirst du getroffen oder baut jemand das Möbel ab, stehst du sofort.
+	If you are hit or someone breaks the furniture, you are on your feet at once.
+Möbel
+	Furniture
+du erholst dich
+	You recover
+Stahl und Dampf
+	Steel and steam
+# {0} (1 - Furniture.SitHunger) * 100:0
+Der Hunger sinkt auf jedem Sitz um {0} von 100 Teilen langsamer als im Stehen. Ein gutes Bett heilt noch schneller als der beste Sessel.
+	On any seat, you get hungry {0}% more slowly than standing up. A good bed heals even faster than the best armchair.
+Ein Stuhl schaut beim Setzen zu dir. Steht ein Tisch daneben, schaut er zum Tisch.
+	A chair faces you when you place it. If there is a table next to it, it faces the table.
+Bänke hintereinander wachsen zu einer langen Bank zusammen. Neben einem Tisch stellt sich die Bank längs davor.
+	Benches in a row join into one long bench. Next to a table, a bench lines up along its side.
+Holztische und Stahltische wachsen nebeneinander zu einer langen Tafel zusammen. Beine stehen nur an den Ecken der ganzen Tafel.
+	Wooden tables and steel tables join side by side into one long table. There are legs only at the corners of the whole table.
+Alle Möbel brauchen festen Boden. Fehlt er, fallen sie herunter.
+	All furniture needs solid ground. Without it, it falls down.
+Farbe und Fell
+	Color and fur
+Rechtsklick mit gefärbtem Leinen auf einen Stuhl bezieht das Kissen neu. Den alten Bezug bekommst du zurück.
+	Right-click a chair with dyed linen to put a new cover on the cushion. You get the old cover back.
+Rechtsklick mit Rohfell auf einen Baumstumpf legt das Fell darüber. Das sitzt sich weicher.
+	Right-click a tree stump stool with a raw hide to lay the hide over it. That makes for a softer seat.
+Beim Abbauen bekommst du das Möbel und den Bezug zurück.
+	When you break the furniture, you get it back along with the cover.
+Auf dem Tisch
+	On the table
+Auf jeder Tischplatte stehen Kerzen, Lampen und andere Blöcke wie auf festem Boden.
+	Candles, lamps and other blocks stand on any tabletop as they do on solid ground.
+Umschalt und Rechtsklick oben auf die Platte stellt Töpfe, Krüge und andere kleine Dinge ab, bis zu vier auf einen Tisch.
+	Shift and right-click on the tabletop puts down pots, jugs and other small things, up to four on one table.
+# {0} Furniture.DeskSlots
+Der Schreibtisch hat Schubladen mit {0} Fächern. Rechtsklick öffnet sie.
+	The desk has drawers with {0} slots. Right-click opens them.
+Brennt ein Tisch oder wird er abgebaut, fällt herunter, was darauf stand.
+	If a table burns or is broken, everything on it falls down.

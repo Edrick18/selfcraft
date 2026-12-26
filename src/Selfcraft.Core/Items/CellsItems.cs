@@ -15,9 +15,9 @@ public static class CellsItems
 
     public static IEnumerable<ItemDef> Defs() =>
     [
-        new(ItemIds.StorageCell, "storage_cell", "Speicherzelle", Modern.IconTile(ItemIds.StorageCell), Stack: 1),
+        new(ItemIds.StorageCell, "storage_cell", "Speicherzelle", Modern.IconTile(ItemIds.StorageCell)),
         // Eine Sekunde offenes Fenster kostet einen Punkt Ladung; der letzte bleibt stehen wie bei den Elektrowerkzeugen
-        new(ItemIds.HandTerminal, "hand_terminal", "Handterminal", Modern.IconTile(ItemIds.HandTerminal), Stack: 1, Charge: Cells.TerminalSeconds + 1),
+        new(ItemIds.HandTerminal, "hand_terminal", "Handterminal", Modern.IconTile(ItemIds.HandTerminal), Charge: Cells.TerminalSeconds + 1),
     ];
 
     public static IEnumerable<Recipe> Recipes()

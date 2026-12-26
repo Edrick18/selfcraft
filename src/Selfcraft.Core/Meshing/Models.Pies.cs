@@ -27,13 +27,13 @@ public static partial class Models
         parts.Add(new(cx + a, y0, cz - a, cx + r, y1, cz + a, tile));
     }
 
-    /// <summary>Pastete oder Kuchen im Ofen: flach und hell, gebacken goldbraun und höher.</summary>
+    /// <summary>Pastete oder Kuchen im Ofen: flach und hell (der Kuchen in seiner Tonform), gebacken braun und höher.</summary>
     private static void OvenPie(List<ModelBox> parts, ushort id, float cx, float cz)
     {
         bool raw = Pies.IsRaw(id);
         if (Pies.IsCake(id))
         {
-            Disc(parts, cx, cz, 1.6f, OvenFloor, OvenFloor + (raw ? 0.8f : 1.2f), raw ? BlockRegistry.TileBatter : BlockRegistry.TileCakeCrumb);
+            Disc(parts, cx, cz, 1.6f, OvenFloor, OvenFloor + (raw ? 0.8f : 1.2f), raw ? BlockRegistry.TileFiredClay : BlockRegistry.TileLoafCrust);
             Disc(parts, cx, cz, 1.1f, OvenFloor + (raw ? 0.8f : 1.2f), OvenFloor + (raw ? 1 : 1.9f), raw ? BlockRegistry.TileBatter : BlockRegistry.TileLoafCrust);
         }
         else
@@ -73,7 +73,7 @@ public static partial class Models
             Disc(parts, 8, 8, 3.8f - i * 0.6f, y, y + 0.55f, FillingTile(layer.Id));
             y += 0.55f;
         }
-        if (items[Pies.BaseSlot].Count > Pies.BaseDough) Disc(parts, 8, 8, 4.6f, rim, rim + 0.6f, BlockRegistry.TilePieTop);
+        if (items[Pies.BaseSlot].Count > Pies.BaseDough) Disc(parts, 8, 8, 4.6f, rim, rim + 0.6f, FoodParts.Tile(FoodParts.PieRaw)); // noch blass wie der übrige Teig
     }
 
     /// <summary>Mehlhaufen, darauf das Ei und das Obst.</summary>
@@ -106,6 +106,8 @@ public static partial class Models
         parts.Add(new(5.7f, BoardTop + 0.5f, 11.6f, 10.3f, rim, 12.2f, clay));
         parts.Add(new(3.8f, BoardTop + 0.5f, 5.7f, 4.4f, rim, 10.3f, clay));
         parts.Add(new(11.6f, BoardTop + 0.5f, 5.7f, 12.2f, rim, 10.3f, clay));
+        foreach (var (x, z) in new[] { (4.4f, 4.4f), (10.31f, 4.4f), (4.4f, 10.31f), (10.31f, 10.31f) }) // die Ecken, sonst liefe der Teig heraus
+            parts.Add(new(x, BoardTop, z, x + 1.29f, rim, z + 1.29f, clay));
         Disc(parts, 8, 8, 3.6f, BoardTop + 0.5f, BoardTop + 1.8f, BlockRegistry.TileBatter);
         FruitBits(parts, batter, BoardTop + 1.8f);
     }
@@ -151,10 +153,11 @@ public static partial class Models
                 y += 2;
             }
             else
-                foreach (ushort id in layers)
+                for (int i = 0, same; i < layers.Count; i += same) // gleiche Schichten übereinander sind ein Quader
                 {
-                    Inside(y, y + 0.55f, FillingTile(id));
-                    y += 0.55f;
+                    same = layers.Skip(i).TakeWhile(id => id == layers[i]).Count();
+                    Inside(y, y + 0.55f * same, FillingTile(layers[i]));
+                    y += 0.55f * same;
                 }
             if (cake || lid) Inside(y, y + 0.5f, cake ? crust : BlockRegistry.TilePieTop);
             // Rand außen herum, etwas höher als die Füllung

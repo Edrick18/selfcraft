@@ -133,6 +133,14 @@ public sealed partial class TerrainGenerator
     /// <summary>Anteil der Säulen über Erz mit einem losen Brocken: gleich unter der Erde und in <see cref="HintDepth"/> Blöcken Tiefe.</summary>
     private const double HintsShallow = 0.16, HintsDeep = 0.03;
 
+    /// <summary>
+    /// So viel mal so viele lose Brocken, wie der Plan oben ergibt: Kupfer liegt in Fundstellen von etwa zehn Stück (Entscheidung des Nutzers vom
+    /// 26.12.2026, etwa das Dreifache). Den Zuschlag legt <see cref="EnrichHints"/>; 1 heißt nichts dazu.
+    /// </summary>
+    private static double Richness(ushort hint) => hint is BlockIds.LooseCopper or World.Minerals.LooseMalachite ? CopperRichness : 1;
+
+    private const double CopperRichness = 4.8;
+
     /// <summary>Boden, auf dem Brocken liegen bleiben.</summary>
     private static bool KeepsHints(ushort top) => Soil.IsGrass(top) || top == BlockIds.Sand || BlockIds.IsClimateGround(top);
 
@@ -147,11 +155,14 @@ public sealed partial class TerrainGenerator
         return BlockIds.Air;
     }
 
-    /// <summary>Legt dieses Lager nach Plan einen Brocken auf diese Säule?</summary>
-    private bool HintsAt(in Deposit d, int x, int z, int h)
+    /// <summary>
+    /// Legt dieses Lager nach Plan einen Brocken auf diese Säule? <paramref name="rich"/> nimmt die Anteile mal: dieselben Würfel, also kommen zu
+    /// den Säulen ohne Zuschlag nur welche dazu.
+    /// </summary>
+    private bool HintsAt(in Deposit d, int x, int z, int h, double rich = 1)
     {
         if (d.Hint == BlockIds.Air || d.Y + d.RadiusV < h - HintDepth || !d.Overlaps(x, z, x, z)) return false;
-        double much = Options.Loose(d.Hint), roll = Hashing.Unit(Seed + d.Salt, x, 29, z);
+        double much = Options.Loose(d.Hint) * rich, roll = Hashing.Unit(Seed + d.Salt, x, 29, z);
         bool middle = d.Nest && x == d.X && z == d.Z;
         if (roll >= (middle ? 1 : HintsShallow) * much) return false;
         var slice = SliceOf(d, x, z);

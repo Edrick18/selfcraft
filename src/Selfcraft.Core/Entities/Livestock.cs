@@ -86,6 +86,11 @@ public static class Livestock
         new(EntityKind.Deer, "Reh", "Hirsch", "Kitz", 0, 0, 0, 0, 0, 0, 672, 6,
             [FoodGroup.Grain, FoodGroup.Vegetable], -100, 100,
             [new(ItemIds.RawMeat, 2, 1), new(ItemIds.Hide, 1.3)], Breeds: false, MaleFightChance: 0.5, FemaleFightChance: 0),
+        // Bär (in Vintage Story ohne Junge, Zahlen vorläufig von Claude): vermehrt sich nicht in der Hand des Menschen; Junge wachsen in 1344 h heran.
+        // Namen und Maße der Rassen stehen in Entities.Breeds, wann er kämpft, in Temper
+        new(EntityKind.Bear, "Bärin", "Bär", "Jungbär", 0, 0, 0, 0, 0, 0, 1344, 10,
+            [FoodGroup.Protein], -100, 100,
+            [new(ItemIds.RawMeat, 4, 1), new(ItemIds.Hide, 1.5, 0.5)], Breeds: false, UsesTrough: false),
     ];
 
     /// <summary>
@@ -101,7 +106,7 @@ public static class Livestock
         ("Schneeziege", -19, 1, 0.8, 0, 1.5, 1.99),
         ("Nubische Ziege", 19, 30, 0.3, 0, 1.0, 1.4),
         ("Sirohi", 20, 30, 0.6, 0.3, 0.9, 1.3),
-        ("Turdag", 4, 18, 0.9, 0, 1.4, 1.9),
+        ("Dagestan-Tur", 4, 18, 0.9, 0, 1.4, 1.9),
         ("Walliser Schwarzhals", -5, 10, 0.5, 0, 1.1, 1.5),
     ];
 
@@ -175,10 +180,14 @@ public static class Livestock
     /// <summary>Jungtier einer Art mit Nachwuchs (Welpen jagen nicht und fliehen wie scheue Tiere).</summary>
     public static bool IsYoungOf(EntityKind kind, byte variant) => Is(kind) && IsYoung(variant);
 
+    /// <summary>So oft erscheint ein Bär als Mutter mit Jungen (vorläufig, von Claude).</summary>
+    private const double BearFamilies = 0.45;
+
     /// <summary>
     /// Wie sich eine Herde zusammensetzt (Vintage Story: Gruppengröße und Begleiter). Rotte: Keiler, 1–2 Bachen, 0–3 Frischlinge;
     /// Schafe: Widder, 1–3 Mutterschafe, 0–3 Lämmer; Rehe: Hirsch, 1–3 Rehe, 0–2 Kitze; Ziegen: Bock, 1–2 Ziegen, 0–2 Zicklein;
-    /// Hühner: Hahn, 2–4 Hennen, 0–2 Küken; Wölfe: Rüde, 1–2 Wölfinnen, 0–2 Welpen; Hasen 1–2, Bär allein. Liefert die Varianten.
+    /// Hühner: Hahn, 2–4 Hennen, 0–2 Küken; Wölfe: Rüde, 1–2 Wölfinnen, 0–2 Welpen; Hasen 1–2; Bären allein oder eine Bärin
+    /// mit 1–2 Jungen, der Vater ist nie dabei. Liefert die Varianten.
     /// </summary>
     public static List<byte> Herd(EntityKind kind, Random rng)
     {
@@ -214,6 +223,12 @@ public static class Livestock
                 // Vintage-Treue 8, Teil 2: Rüde, Wölfinnen und Welpen (companions in wolf-adult.json)
                 Add(Male, 1); Add(Female, rng.Next(1, 3));
                 for (int i = rng.Next(0, 3); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
+                break;
+            case EntityKind.Bear:
+                double roll = rng.NextDouble();
+                Add(roll < BearFamilies || roll > 1 - (1 - BearFamilies) * 0.45 ? Female : Male, 1);
+                if (roll < BearFamilies)
+                    for (int i = rng.Next(1, 3); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
                 break;
             case EntityKind.Hare:
                 Add(0, rng.Next(1, 3));

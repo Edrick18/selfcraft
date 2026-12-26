@@ -92,6 +92,18 @@ public static partial class Barrels
 
     public static bool IsIngredient(ushort item) => item != 0 && All.Any(r => r.Item == item);
 
+    /// <summary>
+    /// So viele Stück dieser Zutat fasst das Fass: einen Stapel. Reichte der nicht einmal für einen Eimer voll (Honigwaben in der Honigtinktur), so viele, wie ein volles
+    /// Fass braucht, höchstens <see cref="ItemStack.MaxStack"/>. Denn eine Flüssigkeit wird nur ganz verwandelt.
+    /// </summary>
+    public static int InputRoom(ushort item)
+    {
+        int stack = ItemRegistry.MaxStack(item), room = stack;
+        foreach (var r in All)
+            if (r.Item == item && r.OutLiquid != 0 && r.Need(BucketLiters) > stack) room = System.Math.Max(room, System.Math.Min(ItemStack.MaxStack, r.Need(Liters)));
+        return room;
+    }
+
     public static bool IsLiquid(ushort id) => id is ItemIds.WaterLiquid or ItemIds.SlakedLime or ItemIds.MilkLiquid or ItemIds.TanLiquid or ItemIds.BrineLiquid
                                               or ItemIds.LimeWater or ItemIds.WeakTan
                                               || Drinks.ByLiquid(id) is not null || HealingTinctures.ByLiquid(id) is not null || DyeItems.KindOf(id) == DyeItemKind.Bath;
@@ -187,9 +199,10 @@ public static partial class Barrels
 
     /// <summary>
     /// Eimer am Fass: ein voller Eimer gießt hinein (gleiche Flüssigkeit oder leeres Fass, bis 50 Liter), ein leerer schöpft
-    /// bis zu 10 Liter heraus. Liegt Eis darin, geht nur Wasser hinein, so viel, wie daneben Platz hat. Gibt den neuen Eimer zurück, oder null, wenn nichts geht.
+    /// bis zu 10 Liter heraus, beides höchstens <paramref name="most"/> Liter (mit Strg einen). Liegt Eis darin, geht nur Wasser hinein, so viel, wie daneben
+    /// Platz hat. Gibt den neuen Eimer zurück, oder null, wenn nichts geht.
     /// </summary>
-    public static ItemStack? UseBucket(ItemStack[] slots, ItemStack bucket)
+    public static ItemStack? UseBucket(ItemStack[] slots, ItemStack bucket, int most = BucketLiters)
     {
         var tank = slots[LiquidSlot];
         ushort carried = LiquidIn(bucket.Id);
@@ -198,14 +211,14 @@ public static partial class Barrels
             int ice = IceVessels.Pieces(slots, IceVessels.Barrel);
             if (ice > 0 && carried != ItemIds.WaterLiquid) return null;
             if (!tank.IsEmpty && tank.Id != carried) return Blended(slots, tank, bucket, carried);
-            int pour = System.Math.Min(LitersIn(bucket), CapacityOf(carried) - tank.Count - ice);
+            int pour = System.Math.Min(System.Math.Min(most, LitersIn(bucket)), CapacityOf(carried) - tank.Count - ice);
             if (pour <= 0) return null;
             slots[LiquidSlot] = Filled(tank, bucket, pour);
             var rest = Left(bucket, LitersIn(bucket) - pour);
             return LitersIn(rest) > 0 ? rest with { Extra = bucket.Extra } : rest; // ein Rest Meerwasser bleibt Meerwasser
         }
         if (bucket.Id != ItemIds.Bucket || tank.IsEmpty) return null;
-        int take = System.Math.Min(BucketLiters, tank.Count);
+        int take = System.Math.Min(most, tank.Count);
         slots[LiquidSlot] = tank.Count > take ? tank.WithCount(tank.Count - take) : ItemStack.Empty;
         return Honey.With(Drawn(tank, take), Honey.SortOf(tank));
     }

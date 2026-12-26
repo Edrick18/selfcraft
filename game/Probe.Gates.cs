@@ -11,7 +11,7 @@ using GateRules = Selfcraft.Core.World.Gates;
 namespace Selfcraft.Game;
 
 /// <summary>
-/// Falltüren und Tore: Luke über einer Kellerleiter, Gatter im Flechtzaun mit Schwein, Fallgatter und Rolltor zu, halb offen und offen,
+/// Falltüren und Tore: Luke über einer Kellerleiter, Tor im Flechtzaun mit Schwein, Fallgatter und Rolltor zu, halb offen und offen,
 /// zuletzt öffnet der Türantrieb das Rolltor, wenn der Spieler kommt.
 /// </summary>
 public partial class Probe
@@ -110,16 +110,16 @@ public partial class Probe
         await Expect(() => Open(iron), 2, "eiserne Falltür geht nicht auf");
         await Picture("tor_06_eisenluke_offen", V(-7, 0, 5.8), V(-8, 0.4, 4));
 
-        // ---------------- 2. Gatter mit Schwein ----------------
+        // ---------------- 2. Zauntor mit Schwein ----------------
         int pig = server.SpawnAnimalForTest(EntityKind.Pig, 0, V(11.5, 0, 0.5));
         await Picture("tor_07_gatter_zu", V(10, 0, 6), V(11.3, 0.4, 2), 1.5);
         await Picture("tor_08_gatter_nah", V(11.4, 0, 5), V(11, 0.5, 3));
         s.Client.UseBlock(gate);
-        await Expect(() => Open(gate), 2, "Gatter geht nicht auf");
+        await Expect(() => Open(gate), 2, "Zauntor geht nicht auf");
         await Picture("tor_09_gatter_offen", V(10, 0, 6), V(11.3, 0.4, 2));
         server.RemoveCreatureForTest(pig);
         s.Client.UseBlock(gate);
-        await Expect(() => !Open(gate), 2, "Gatter geht nicht zu");
+        await Expect(() => !Open(gate), 2, "Zauntor geht nicht zu");
 
         // ---------------- 3. Fallgatter und Rolltor von Hand ----------------
         async Task Lift(string name, BlockPos[] cells, double x)

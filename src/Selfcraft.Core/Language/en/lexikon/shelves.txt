@@ -1,0 +1,42 @@
+Regale, Schrank, Vitrine und Schild
+	Shelves, cabinet, display case and sign
+Im Regal steht der Vorrat im Raum statt in einer Kiste: Jeder Topf, jedes Brot und jeder Barren ist zu sehen.
+	On a shelf, your supplies are out in the room instead of in a crate: you can see every pot, every loaf of bread and every ingot.
+An eine Wand geklickt hängt das Regal dort, auf den Boden gesetzt steht es frei.
+	Click a wall and the shelf hangs there, place it on the ground and it stands free.
+Mit einem Regal in der Hand auf ein gleiches klicken: Es wächst nach links, rechts oder oben weiter, je nachdem, welchem Rand du am nächsten bist. Nebeneinander und übereinander sehen sie aus wie ein großes.
+	Click a shelf with another of the same kind in hand: it grows to the left, to the right or upward, depending on which edge you are closest to. Side by side and on top of each other, they look like one large shelf.
+Fällt die Wand weg, fällt ein hängendes Regal herunter, mit allem, was darauf steht.
+	If the wall goes away, a hanging shelf falls down, along with everything on it.
+Einräumen
+	Filling a shelf
+# {0} Shelves.PlacesPerBoard
+Ein Regal hat zwei Böden mit je {0} Plätzen. Rechtsklick stellt ein Stück genau dorthin, wo du hinschaust.
+	A shelf has two boards with {0} spots each. Right-click puts an item exactly where you are looking.
+# {0} Shelves.SmallGoods
+Töpfe, Geschirr, Werkzeug und Blöcke stehen einzeln. Kleines wie Brot, Käse oder Barren passt bis zu {0}-mal auf einen Platz; mit Umschalt und Rechtsklick stellst du gleich so viele hin, wie passen.
+	Pots, dishes, tools and blocks stand on their own. Small things such as bread, cheese or ingots fit up to {0} to a spot. With Shift and right-click you put down as many as will fit at once.
+Mit leerer Hand nimmst du, was auf dem Platz steht.
+	With an empty hand you take what is on the spot.
+Essen verdirbt im Regal wie in einer Truhe. In einem kühlen Keller hält es länger.
+	Food spoils on a shelf as it does in a chest. In a cool cellar it keeps longer.
+# {0} Shelves.ToolPlaces
+An der Wand hängen {0} Werkzeuge, Waffen, Angeln oder Schilde griffbereit. Rechtsklick hängt auf, leere Hand nimmt ab. Mit einem Werkzeug in der Hand auf ein anderes geklickt: Sie tauschen den Platz.
+	{0} tools, weapons, fishing rods or shields hang on the wall within easy reach. Right-click hangs one up, an empty hand takes it down. Click one tool with another in hand, and they trade places.
+# {0} Shelves.CupboardSlots
+Der Schrank hat {0} Fächer, so viele wie die Truhe. Rechtsklick öffnet ihn; solange jemand hineinschaut, stehen die Türen offen.
+	The cabinet has {0} slots, as many as the chest. Right-click opens it. As long as someone is looking inside, its doors stay open.
+Auf einen Schrank gesetzt wird der zweite mit ihm zu einem hohen Schrank. Jeder hat seine eigenen Fächer.
+	Place a second cabinet on top of the first, and they become one tall cabinet. Each keeps its own slots.
+Lagerleitung, Rutschen und Greifer benutzen ihn wie eine Truhe, auch die Regel für den Inhalt gibt es.
+	Storage lines, chutes and grabbers use it like a chest, and you can set the rule for its contents too.
+# {0} Shelves.ShowPlaces
+Bis zu {0} Stücke liegen unter Glas auf rotem Stoff. Ein einzelnes Stück steht groß in der Mitte.
+	Up to {0} items lie on red cloth under glass. A single item stands large in the middle.
+An eine Wand geklickt hängt das Schild dort, auf den Boden gesetzt steht es auf einem Pfosten und schaut dich an.
+	Click a wall and the sign hangs there, place it on the ground and it stands on a post, facing you.
+# {0} Signs.Lines, {1} Signs.PerLine
+Beim Aufstellen schreibst du bis zu {0} Zeilen mit je {1} Zeichen. Rechtsklick auf das Schild ändert den Text.
+	When you set it up, you write up to {0} lines of {1} characters each. Right-click the sign to change the text.
+Wenige Zeichen stehen groß auf dem Brett, viele kleiner. Alle Mitspieler lesen dasselbe.
+	A few characters appear large on the board, many appear smaller. All players read the same text.

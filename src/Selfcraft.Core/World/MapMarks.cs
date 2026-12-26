@@ -1,3 +1,6 @@
+using System.Text.Json.Serialization;
+using Selfcraft.Core.Language;
+
 namespace Selfcraft.Core.World;
 
 /// <summary>Zeichen eines Markers auf der Karte (steht in Spielständen: neue nur hinten anfügen).</summary>
@@ -31,4 +34,8 @@ public enum MarkIcon : byte
 public sealed record MapMark(int Id, int X, int Y, int Z, string Name, int Rgb, MarkIcon Icon, bool Pinned)
 {
     public const int MaxName = 40, MaxPerPlayer = 500;
+
+    /// <summary>Der Name, wie er auf der Karte steht: Was das Spiel selbst so genannt hat, liest jeder in seiner Sprache, was ein Spieler getippt hat, bleibt. Nur zum Zeigen, im Spielstand steht allein der Name.</summary>
+    [JsonIgnore]
+    public string Shown => Lang.Current == GameLanguage.German || !MarkRules.IsGiven(Name) ? Name : Lang.Say(Name);
 }

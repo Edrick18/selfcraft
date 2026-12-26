@@ -34,9 +34,9 @@ public enum Caliber : byte
 
 /// <summary>
 /// Eine Sorte Munition mit den Werten ihres Geschosses, ohne die Faktoren der Waffe (<see cref="GunStats.Shot"/>): Tempo und Fall in Blöcken je Sekunde
-/// (je Sekunde²), <paramref name="Pierce"/> wie bei den Pfeilen (<see cref="Hunting.ShotInfo"/>). Alle Zahlen sind vorläufig (Entwurf von Claude).
+/// (je Sekunde²), <paramref name="Level"/> ist die Schadensstufe wie bei den Pfeilen (<see cref="Hunting.ShotInfo"/>). Alle Zahlen sind vorläufig (Entwurf von Claude).
 /// </summary>
-public sealed record Ammo(ushort Item, string Key, string Name, Caliber Caliber, Epoch Epoch, float Damage, double Speed, double Gravity, float Pierce)
+public sealed record Ammo(ushort Item, string Key, string Name, Caliber Caliber, Epoch Epoch, float Damage, double Speed, double Gravity, int Level)
 {
     /// <summary>So viele fliegen aus einer Ladung, und so weit (Grad) streuen sie zusätzlich zur Waffe.</summary>
     public int Pellets { get; init; } = 1;
@@ -65,31 +65,32 @@ public static class Calibers
 {
     public static readonly IReadOnlyList<Ammo> All =
     [
-        new(ItemIds.LeadBall, "lead_ball", "Große Bleikugel", Caliber.LargeBall, Epoch.Iron, 10, 90, 10, 0.5f),
-        new(ItemIds.PaperCartridge, "paper_cartridge", "Große Papierpatrone", Caliber.LargeBall, Epoch.Mechanics, 10, 90, 10, 0.5f) { Holds = ItemIds.LeadBall },
-        new(ItemIds.LeadShot, "lead_shot", "Loser Schrot", Caliber.LooseShot, Epoch.Mechanics, 1.6f, 72, 14, 0.15f) { Pellets = 8, Scatter = 4 },
-        new(ItemIds.SmallBall, "small_ball", "Kleine Bleikugel", Caliber.SmallBall, Epoch.Mechanics, 7, 90, 10, 0.4f),
-        new(ItemIds.SmallCartridge, "small_cartridge", "Kleine Papierpatrone", Caliber.SmallBall, Epoch.Mechanics, 7, 90, 10, 0.4f) { Holds = ItemIds.SmallBall },
+        new(ItemIds.LeadBall, "lead_ball", "Große Bleikugel", Caliber.LargeBall, Epoch.Iron, 6, 90, 10, 6),
+        new(ItemIds.PaperCartridge, "paper_cartridge", "Große Papierpatrone", Caliber.LargeBall, Epoch.Mechanics, 6, 90, 10, 6) { Holds = ItemIds.LeadBall },
+        new(ItemIds.LeadShot, "lead_shot", "Loser Schrot", Caliber.LooseShot, Epoch.Mechanics, 0.96f, 72, 14, 2) { Pellets = 8, Scatter = 4 },
+        new(ItemIds.SmallBall, "small_ball", "Kleine Bleikugel", Caliber.SmallBall, Epoch.Mechanics, 4.2f, 90, 10, 5),
+        new(ItemIds.SmallCartridge, "small_cartridge", "Kleine Papierpatrone", Caliber.SmallBall, Epoch.Mechanics, 4.2f, 90, 10, 5) { Holds = ItemIds.SmallBall },
         // Industrie
-        .. Pair(Caliber.Revolver, ItemIds.RevolverCase, "revolver", "Revolverpatrone", "Harte Revolverpatrone", Epoch.Industry, 13, 130, 9, 0.35f),
-        .. Pair(Caliber.HeavyRevolver, ItemIds.HeavyCase, "heavy_revolver", "Schwere Revolverpatrone", "Harte schwere Revolverpatrone", Epoch.Industry, 23, 135, 9, 0.45f),
-        .. Pair(Caliber.Lever, ItemIds.LeverCase, "lever", "Büchsenpatrone", "Harte Büchsenpatrone", Epoch.Industry, 20, 160, 9, 0.45f),
-        new(ItemIds.ShotShell, "shot_shell", "Flintenpatrone mit Schrot", Caliber.Shell, Epoch.Industry, 3.2f, 110, 13, 0.15f) { Pellets = 10, Scatter = 3.4, Case = ItemIds.ShellCase },
-        new(ItemIds.SlugShell, "slug_shell", "Flintenpatrone mit Kugel", Caliber.Shell, Epoch.Industry, 26, 115, 11, 0.4f) { Case = ItemIds.ShellCase },
+        .. Pair(Caliber.Revolver, ItemIds.RevolverCase, "revolver", "Revolverpatrone", "Harte Revolverpatrone", Epoch.Industry, 7.8f, 130, 9, 5),
+        .. Pair(Caliber.HeavyRevolver, ItemIds.HeavyCase, "heavy_revolver", "Schwere Revolverpatrone", "Harte schwere Revolverpatrone", Epoch.Industry, 13.8f, 135, 9, 6),
+        .. Pair(Caliber.Lever, ItemIds.LeverCase, "lever", "Büchsenpatrone", "Harte Büchsenpatrone", Epoch.Industry, 12, 160, 9, 6),
+        new(ItemIds.ShotShell, "shot_shell", "Flintenpatrone mit Schrot", Caliber.Shell, Epoch.Industry, 1.92f, 110, 13, 3) { Pellets = 10, Scatter = 3.4, Case = ItemIds.ShellCase },
+        new(ItemIds.SlugShell, "slug_shell", "Flintenpatrone mit Kugel", Caliber.Shell, Epoch.Industry, 15.6f, 115, 11, 5) { Case = ItemIds.ShellCase },
         // Strom und Moderne
-        .. Pair(Caliber.Pistol, ItemIds.PistolCase, "pistol", "Pistolenpatrone", "Harte Pistolenpatrone", Epoch.Electric, 11, 150, 9, 0.35f),
-        .. Pair(Caliber.Rifle, ItemIds.RifleCase, "rifle", "Gewehrpatrone", "Harte Gewehrpatrone", Epoch.Electric, 34, 230, 8, 0.55f),
-        .. Pair(Caliber.ShortRifle, ItemIds.ShortCase, "short_rifle", "Kurze Gewehrpatrone", "Harte kurze Gewehrpatrone", Epoch.Modern, 14, 200, 8, 0.5f),
+        .. Pair(Caliber.Pistol, ItemIds.PistolCase, "pistol", "Pistolenpatrone", "Harte Pistolenpatrone", Epoch.Electric, 6.6f, 150, 9, 5),
+        .. Pair(Caliber.Rifle, ItemIds.RifleCase, "rifle", "Gewehrpatrone", "Harte Gewehrpatrone", Epoch.Electric, 20.4f, 230, 8, 7),
+        .. Pair(Caliber.ShortRifle, ItemIds.ShortCase, "short_rifle", "Kurze Gewehrpatrone", "Harte kurze Gewehrpatrone", Epoch.Modern, 8.4f, 200, 8, 6),
     ];
 
-    /// <summary>Um so viel schwächer schlägt eine harte Patrone, und so viel mehr von einer Rüstung übergeht sie.</summary>
-    public const float HardDamage = 0.78f, HardPierce = 0.38f, MaxPierce = 0.9f; // ein Zehntel hält jede Rüstung noch
+    /// <summary>Um so viel schwächer schlägt eine harte Patrone, und um so viele Schadensstufen besser geht sie durch Rüstung.</summary>
+    public const float HardDamage = 0.78f;
+    public const int HardLevel = 5;
 
     /// <summary>Die gewöhnliche und die harte Patrone eines Kalibers; ihre Kennungen folgen der leeren Hülse.</summary>
-    private static Ammo[] Pair(Caliber c, ushort brass, string key, string name, string hard, Epoch epoch, float damage, double speed, double gravity, float pierce) =>
+    private static Ammo[] Pair(Caliber c, ushort brass, string key, string name, string hard, Epoch epoch, float damage, double speed, double gravity, int level) =>
     [
-        new((ushort)(brass + 1), key + "_round", name, c, epoch, damage, speed, gravity, pierce) { Case = brass },
-        new((ushort)(brass + 2), key + "_hard_round", hard, c, epoch, damage * HardDamage, speed, gravity, System.Math.Min(pierce + HardPierce, MaxPierce)) { Case = brass, Hard = true },
+        new((ushort)(brass + 1), key + "_round", name, c, epoch, damage, speed, gravity, level) { Case = brass },
+        new((ushort)(brass + 2), key + "_hard_round", hard, c, epoch, damage * HardDamage, speed, gravity, level + HardLevel) { Case = brass, Hard = true },
     ];
 
     /// <summary>Alle leeren Hülsen, je Kaliber eine.</summary>

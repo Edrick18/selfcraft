@@ -81,7 +81,7 @@ public static partial class Lexicon
         BoatKind.SailBoat => "schnell über weites Wasser, ohne dass es hungrig macht. Braucht Wind und Platz zum Wenden.",
         BoatKind.Trawler => "zieht ein Schleppnetz hinter sich her und fängt in Fahrt. Mehr Laderaum als das Segelboot, dafür etwas langsamer.",
         BoatKind.Steamer => "fährt unabhängig vom Wind, solange jemand heizt, und nimmt fünf Leute und viel Ladung mit. Auf schmalen Flüssen ist es zu groß.",
-        BoatKind.Electric => "schnell und wendig, für vier. Es ist so leise, dass die Fische nicht vor ihm fliehen: das Boot für Angler. Braucht eine Ladesäule.",
+        BoatKind.Electric => "schnell und wendig, für vier. Es ist so leise, dass die Fische nicht vor ihm fliehen, also das Boot für Angler. Braucht eine Ladesäule.",
         BoatKind.Foil => "das schnellste. In voller Fahrt hebt es sich aus dem Wasser; es braucht viel Platz zum Wenden und eine Ladesäule.",
         _ => "",
     };

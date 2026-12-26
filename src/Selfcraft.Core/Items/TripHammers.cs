@@ -65,7 +65,7 @@ public static class TripHammers
     /// <summary>Liegt Fertiges auf dem Amboss, das ein Greifer oder Trichter abnehmen darf (kein angefangenes Stück, keine Luppe, kein Blasenstahl)?</summary>
     public static bool Done(ItemStack on) => !on.IsEmpty && !Forging.IsPiece(on.Id) && on.Id is not (ItemIds.Bloom or ItemIds.BlisterSteel);
 
-    /// <summary>Die Zustandszeile, beim Anschauen und im Fenster.</summary>
+    /// <summary>Die Zustandszeile, beim Anschauen und im Fenster des Dampfhammers.</summary>
     public static string Short(TripState state, bool steam = false) => state switch
     {
         TripState.NoAnvil when steam => "Kein Amboss unter dem Hammer",

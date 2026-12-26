@@ -20,15 +20,15 @@ public static class WindowTests
             void Pump() => a.Poll(_ => { });
             var feet = a.StartPosition.ToBlockPos();
             Assert.Eventually(() => a.World.HasChunk(feet.Chunk), Pump, "Chunk");
-            var oven = feet.Offset(2, 0, 0);
-            server.SetBlocks((oven.Offset(0, -1, 0), BlockIds.Stone), (oven, BlockIds.ClayOven));
-            Assert.Eventually(() => a.World.GetBlock(oven) == BlockIds.ClayOven, Pump, "aufgestellt");
-            server.PutInContainerForTest(oven, Baking.FuelSlot, new ItemStack(ItemIds.Firewood, 6));
-            server.LightForTest(oven);
-            a.UseBlock(oven);
-            Assert.Eventually(() => a.Container?.Kind == ContainerKind.Oven, Pump, "Fenster offen");
+            var forge = feet.Offset(2, 0, 0);
+            server.SetBlocks((forge.Offset(0, -1, 0), BlockIds.Stone), (forge, BlockIds.Forge));
+            Assert.Eventually(() => a.World.GetBlock(forge) == BlockIds.Forge, Pump, "aufgestellt");
+            server.PutInContainerForTest(forge, ContainerRules.FuelSlot, new ItemStack(ItemIds.Charcoal, 6));
+            server.LightForTest(forge);
+            a.UseBlock(forge);
+            Assert.Eventually(() => a.Container?.Kind == ContainerKind.Forge, Pump, "Fenster offen");
 
-            // nichts abholen: der brennende Ofen schickt weiter Meldungen, die beim Schließen noch unterwegs sind
+            // nichts abholen: die brennende Esse schickt weiter Meldungen, die beim Schließen noch unterwegs sind
             Thread.Sleep(700);
             a.CloseInventory();
             for (int i = 0; i < 100; i++)
@@ -40,8 +40,8 @@ public static class WindowTests
 
             // und lässt sich sofort wieder öffnen, auch direkt hinter dem Schließen
             a.CloseInventory();
-            a.UseBlock(oven);
-            Assert.Eventually(() => a.Container?.Kind == ContainerKind.Oven, Pump, "wieder geöffnet");
+            a.UseBlock(forge);
+            Assert.Eventually(() => a.Container?.Kind == ContainerKind.Forge, Pump, "wieder geöffnet");
         }
         finally { Directory.Delete(dir, true); }
     }

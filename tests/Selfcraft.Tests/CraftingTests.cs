@@ -1,5 +1,6 @@
 using System.Net;
 using Selfcraft.Core.Client;
+using Selfcraft.Core.Help;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Net;
@@ -43,6 +44,67 @@ public static class CraftingTests
         Assert.True(ItemCatalog.Missing(torch, inv)[Array.IndexOf(torch.Inputs, ItemIds.DryGrass)], "ein Trockengras reicht nicht");
 
         // Anzeige oben: siehe BlockInfoTests
+    }
+
+    /// <summary>
+    /// „Auch zu finden“ steht im Gepäck nur bei dem, was man herstellen und auch fertig aus der Welt holen kann, „Fundort“ nur bei dem, was es ohne Rezept in der
+    /// Welt gibt (<see cref="Reach.InWorld"/> rechnet das aus). Vor einer Erklärung oder der Herstellung in Worten steht kein Vorwort.
+    /// </summary>
+    [Test]
+    public static void OnlyWhatTheWorldGivesIsAlsoFound()
+    {
+        const string also = "Auch zu finden: ", place = "Fundort: ";
+        // in der Welt, aber nicht als Beute eines Blocks oder Tiers: in alten Bauwerken, in der Waschpfanne, am Stamm und vom wilden Strauch
+        ushort[] elsewhere = [TorchHolders.Old.First, RuinChests.PageItem, ItemIds.GoldNugget, ItemIds.Resin, .. BerryItems.Cuttings];
+        var wrong = new List<string>();
+        int found = 0;
+        foreach (var d in ItemCatalog.Listed)
+        {
+            string text = ItemCatalog.Source(d.Id), note = ItemCatalog.SourceNote(d.Id), world = Reach.InWorld(d.Id);
+            bool made = ItemCatalog.RecipesFor(d.Id).Any() || ItemCatalog.ProcessesFor(d.Id).Any();
+            string right = text.Length == 0 ? "" : made ? (world.Length > 0 ? also : "") + text
+                : (ItemCatalog.Explains(d.Id) || world.Length == 0 && !elsewhere.Contains(d.Id) ? "" : place) + text;
+            if (text.Length == 0 && world.Length > 0) wrong.Add($"{d.Name} ({world}): kein Text dazu");
+            if (note != right) wrong.Add($"{d.Name} ({(world.Length > 0 ? world : "nicht in der Welt")}): „{note[..Math.Min(note.Length, 60)]}“");
+            if (note.StartsWith(also, StringComparison.Ordinal)) found++;
+        }
+        Assert.True(wrong.Count == 0, $"{wrong.Count} Dinge mit falschem Vorwort: {string.Join("; ", wrong.Take(12))}");
+        Assert.True(found >= 10, $"nur {found} Dinge sind auch zu finden");
+
+        foreach (ushort id in new[] { BlockIds.Trough, BlockIds.Henbox, ItemIds.Loaf, ItemIds.Leather, ItemIds.Sandwich, ItemIds.RawCake, BlockIds.BoardFence, BlockIds.FenceGate, ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Chain, ArmorStuff.Iron) })
+            Assert.Equal(ItemCatalog.Source(id), ItemCatalog.SourceNote(id), $"{ItemRegistry.Get(id).Name}: ohne Vorwort");
+        foreach (ushort id in new[] { ItemIds.Stick, ItemIds.CopperNugget, ItemIds.MalachiteChunk, ItemIds.ReedStalk, ItemIds.RawFillet, ItemIds.Firewood, ItemIds.Lime })
+            Assert.True(ItemCatalog.SourceNote(id).StartsWith(also, StringComparison.Ordinal), $"{ItemRegistry.Get(id).Name}: liegt auch in der Welt");
+        Assert.True(ItemCatalog.SourceNote(BlockIds.Sand).StartsWith(place, StringComparison.Ordinal), "ohne Rezept heißt es Fundort");
+    }
+
+    /// <summary>
+    /// Texte aus zwei Stücken passen zusammen: Hinter „… erlegen; auch“ geht der Satz weiter, dort fängt kein neuer groß an, und auf einen Punkt folgt kein
+    /// weiteres Satzzeichen.
+    /// </summary>
+    [Test]
+    public static void ComposedTextsHaveCleanSeams()
+    {
+        var seam = new System.Text.RegularExpressions.Regex(@"\.[;,:]|(?<!\.)\.\.(?!\.)");
+        var also = new System.Text.RegularExpressions.Regex(@"erlegen; auch (?!Kadaver )\p{Lu}"); // hier setzt ItemCatalog.Source zusammen, „Kadaver“ ist ein Hauptwort
+        var wrong = new List<string>();
+        void Check(string where, string text, bool source = false)
+        {
+            var m = seam.Match(text);
+            if (!m.Success && source) m = also.Match(text);
+            if (m.Success) wrong.Add($"{where}: „{text[Math.Max(0, m.Index - 25)..Math.Min(text.Length, m.Index + 25)]}“");
+        }
+        foreach (var d in ItemCatalog.Listed)
+        {
+            Check(d.Name, ItemCatalog.Source(d.Id), true);
+            Check($"{d.Name}, Verwendung", ItemCatalog.OtherUses(d.Id));
+        }
+        foreach (var p in ItemCatalog.Processes()) Check($"{ItemRegistry.Get(p.Output).Name}, Verfahren", p.Note);
+        foreach (var page in Lexicon.Guides)
+            foreach (string line in page.Parts.SelectMany(p => p.Lines)) Check(page.Title, line);
+        Assert.True(wrong.Count == 0, $"{wrong.Count} Texte mit falscher Naht: {string.Join("; ", wrong.Take(12))}");
+        Assert.True(ItemCatalog.Source(ItemIds.RawFillet).Contains("erlegen. Auch aus einem ganzen Fisch"), ItemCatalog.Source(ItemIds.RawFillet));
+        Assert.True(ItemCatalog.Source(ItemIds.Thorn).Contains(". Auch Beute von Monstern"), ItemCatalog.Source(ItemIds.Thorn));
     }
 
     [Test]

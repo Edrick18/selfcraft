@@ -210,9 +210,9 @@ public static class GroundWorkTests
         Assert.True(g.Within(20, () => g.Anna.Inventory[0].IsEmpty) && On(last)[0] == S(ItemIds.ZincLump) && On(last)[1].IsEmpty, "der Klöpfel zerbricht, der zweite Klumpen liegt noch da");
         Assert.True(GroundWork.OnFirmGround(g.Anna.World, hard) && !GroundWork.OnFirmGround(g.Anna.World, soft), "Stein ist hart, Erde nicht");
 
-        // Vom Haufen kommt immer das oberste Stück dran, vom Turm der oberste Haufen
+        // Vom Haufen kommt immer das oberste Stück dran, vom Turm der oberste Haufen (so hoch liegt Erz nur noch in älteren Welten)
         g.Hold(ItemIds.WoodMallet, 1);
-        int before = Loose(ItemIds.Sphalerite), full = GroundPiles.PileSize(ItemIds.ZincLump);
+        int before = Loose(ItemIds.Sphalerite), full = 64;
         var foot = Lay(-1, 3, S(ItemIds.ZincLump, full));
         g.Server.SetBlocks([(foot, (ushort)(GroundPiles.From + GroundPiles.Stages - 1)), (foot.Offset(0, 1, 0), BlockIds.GroundStorage)]);
         g.Server.PutInContainerForTest(foot, 0, S(ItemIds.ZincLump, full));
@@ -238,7 +238,7 @@ public static class GroundWorkTests
     [Test]
     public static void OnAHeapOnlyTheTopPieceIsWorkedOn()
     {
-        foreach (var (item, count) in new[] { (ItemIds.ZincLump, 4), (ItemIds.ZincLump, 37), (ItemIds.Linen, 9) })
+        foreach (var (item, count, size) in new[] { (ItemIds.ZincLump, 4, 0), (ItemIds.ZincLump, 37, 64), (ItemIds.Linen, 9, 18) }) // lose am Boden, geschüttet wie früher, gestapelt
         {
             MeshData Draw(params ItemStack[] items)
             {
@@ -251,7 +251,7 @@ public static class GroundWorkTests
             var now = Draw([.. Heap(count), new GroundWork.Progress(0, item, 1, 2).Pack()]);
             Assert.True(now.Positions.Take(rest.Positions.Count).SequenceEqual(rest.Positions) && now.VertexCount > rest.VertexCount, $"{Name(item)}: der Rest liegt da, darauf das Stück in Arbeit");
             float floor = Enumerable.Range(rest.VertexCount, now.VertexCount - rest.VertexCount).Min(i => now.Positions[i * 3 + 1]), top = now.Positions.Where((_, i) => i % 3 == 1).Max();
-            Assert.True(floor > (count - 1) / (float)GroundPiles.PileSize(item) - 0.2f && top < 1.25f, $"{Name(item)}: es liegt oben auf, bei {floor:0.00} bis {top:0.00}");
+            Assert.True(floor > (size == 0 ? 0 : (count - 1f) / size) - 0.2f && top < 1.25f, $"{Name(item)}: es liegt oben auf, bei {floor:0.00} bis {top:0.00}");
         }
     }
 
@@ -276,7 +276,7 @@ public static class GroundWorkTests
         var pail = g.At.Offset(0, 0, -2);
         g.Hold(ItemIds.Honeycomb, 1);
         g.Server.SetSlotForTest("Anna", 0, combs);
-        Assert.True(g.Within(60, () => g.Anna.Inventory[0] == combs), "Heidewaben in der Hand");
+        Assert.True(g.Within(60, () => Assert.Placed(g.Anna.Inventory[0], combs)), "Heidewaben in der Hand");
         void Press(int times)
         {
             for (int i = 0; i < times; i++)
@@ -314,9 +314,9 @@ public static class GroundWorkTests
     public static void TheClayOvenIsShapedFromFireClay()
     {
         var oven = Workpieces.Making(BlockIds.ClayOven).Single();
-        Assert.True(oven.Kind == WorkKind.FireClay && oven.Cost == 28 && Workpieces.Get(oven.Id) == oven && Workpieces.All.Count(r => r.Id == oven.Id) == 1, $"aus {oven.Cost} Feuerton");
+        Assert.True(oven.Kind == WorkKind.FireClay && oven.Cost == 70 && Workpieces.Get(oven.Id) == oven && Workpieces.All.Count(r => r.Id == oven.Id) == 1, $"aus {oven.Cost} Feuerton");
         Assert.True(Recipes.Get(153) is null && !Recipes.All.Any(r => r.Output.Id == BlockIds.ClayOven), "nicht im Raster");
-        Assert.True(!oven.At(7, 14, 2) && !oven.At(8, 13, 2) && oven.At(7, 1, 2) && !oven.At(7, 7, 3) && oven.At(7, 7, 0) && oven.At(7, 7, 9), "vorn offen, innen hohl, Boden und Kuppel zu");
+        Assert.True(!oven.At(7, 14, 2) && !oven.At(8, 13, 2) && oven.At(7, 1, 2) && !oven.At(7, 7, 3) && oven.At(7, 7, 0) && oven.At(5, 7, 13) && !oven.At(7, 3, 13), "vorn offen, innen hohl, Boden und Kuppel zu bis auf den Kamin");
         for (int l = 1; l < oven.Layers; l++)
             Assert.True(Enumerable.Range(0, 256).Any(i => oven.At(i % 16, i / 16, l) && oven.At(i % 16, i / 16, l - 1)), $"Schicht {l} liegt auf der darunter");
     }

@@ -57,6 +57,7 @@ public static class Honey
         HealingHerbs.LavenderBlock => Lavender,
         DyeItems.Cornflower => Cornflower,
         BlockIds.BerryBush or BlockIds.BerryBushRipe or BlockIds.GrapeVine or BlockIds.GrapeVineRipe or BlockIds.PricklyPear => Blossom,
+        _ when BerryBushes.Is(plant) => Blossom,
         _ => Bees.IsFlower(plant) ? Meadow : -1,
     };
 

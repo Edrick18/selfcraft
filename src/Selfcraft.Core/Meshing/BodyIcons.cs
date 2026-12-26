@@ -32,11 +32,11 @@ public static class BodyIcons
 
     /// <summary>
     /// Steht dieser Block oder Gegenstand im Fach als Körper? Die Weinrebe nicht: Ihr gemaltes Bild zeigt die Trauben, über Eck wäre sie nur
-    /// ein Busch. Lose Funde zeigen den Haufen, der am Boden liegt, sonst sähen die Steine jedes Gesteins gleich aus. Kettenringe nicht: Als Körper stecken sie hochkant ineinander, gemalt sieht man die Ringe.
+    /// ein Busch. Pilze schon: Ihre Kachel ist nur die Haut des Huts. Lose Funde zeigen den Haufen, der am Boden liegt, sonst sähen die Steine jedes Gesteins gleich aus. Die Gussform für Scheiben auch, obwohl ihre Gruppe gemalte Bilder hat: Sie steht neben den anderen Formen.
     /// </summary>
     public static bool Is(ushort itemId) => BlockRegistry.Exists(itemId)
-        ? itemId is not (BlockIds.GrapeVine or BlockIds.GrapeVineRipe) && (BlockRegistry.IsLoose(itemId) || BlockIds.IsCrystal(itemId) || Models.LookOf(itemId) != ItemLook.Flat || BlockRegistry.Get(itemId).Render == RenderKind.Rotor)
-        : ItemRegistry.Exists(itemId) && !ArmorParts.IsChainRings(itemId) && (Modern.GroupOf(itemId) is null or ModernGroup.Meals ? Models.Tool(itemId) is null : Modern.ShowsBodies(Modern.GroupOf(itemId)!.Value)) && Models.HasForm(itemId);
+        ? itemId is not (BlockIds.GrapeVine or BlockIds.GrapeVineRipe) && (BlockRegistry.IsLoose(itemId) || BlockIds.IsCrystal(itemId) || Mushrooms.Is(itemId) || Models.LookOf(itemId) != ItemLook.Flat || BlockRegistry.Get(itemId).Render == RenderKind.Rotor)
+        : ItemRegistry.Exists(itemId) && (Modern.GroupOf(itemId) is null or ModernGroup.Meals || itemId is ItemIds.RawPaneMold or ItemIds.PaneMold ? Models.Tool(itemId) is null : Modern.ShowsBodies(Modern.GroupOf(itemId)!.Value)) && Models.HasForm(itemId);
 
     /// <summary>
     /// Welcher Block im Bild steht, auch für einen angeschauten Block in der Welt: Gedrehtes, Offenes und Angebautes in der Fassung aus dem
@@ -50,20 +50,21 @@ public static class BodyIcons
         if (LaidLogs.Is(id) || LaidLogs.IsPeeled(id)) return LaidLogs.ItemOf(id); // liegender Stamm: derselbe Gegenstand
         if (Blazes.Is(id)) return BlockIds.Blaze; // an welcher Seite es brennt, sieht man in der Welt
         if (Hives.IsTop(id)) return BlockIds.MagazineHive; // die obere Hälfte hat keine eigene Form
+        if (BerryBushes.KindOf(id) is { } kind) return BerryBushes.StageOf(id) == BushStage.Cutting ? BerryItems.CuttingOf(kind, BushTraits.None).Id : BerryItems.BerryOf(kind); // am Strauch zählt die Beere
         if (!Is(id)) return 0;
         if (!BlockRegistry.Exists(id) || Models.LookOf(id) == ItemLook.Cube || BlockRegistry.IsLoose(id)) return id;
         var def = BlockRegistry.Get(id);
         ushort item = Built.Is(id) ? Built.ItemOf(id) : Help.Lexicon.ItemFor(id);
         bool fits = Is(item) && BlockRegistry.Get(item).ItemTile == def.ItemTile;
-        if (fits && (BlockRegistry.Get(item).Name == def.Name || def.Render == RenderKind.Rotor || PowerNet.IsGear(id))) return item;
+        if (fits && (BlockRegistry.Get(item).TableName == def.TableName || def.Render == RenderKind.Rotor || PowerNet.IsGear(id))) return item;
         ushort turned = Facings.Base(id);
-        if (turned != id && Is(turned) && BlockRegistry.Get(turned).ItemTile == def.ItemTile && BlockRegistry.Get(turned).Name == def.Name) return Subject(turned);
-        return fits && FirstOf[(def.Name, def.ItemTile)] is var first && Is(first) ? first : id; // sonst eine eigene Form: Tropfsteine, Kakteen, junge Kürbisse
+        if (turned != id && Is(turned) && BlockRegistry.Get(turned).ItemTile == def.ItemTile && BlockRegistry.Get(turned).TableName == def.TableName) return Subject(turned);
+        return fits && FirstOf[(def.TableName, def.ItemTile)] is var first && Is(first) ? first : id; // sonst eine eigene Form: Tropfsteine, Kakteen, junge Kürbisse
     }
 
     /// <summary>Der erste Block mit diesem Namen und Symbol: dieselbe Sache in der Richtung, in der sie im Rucksack steht.</summary>
     private static readonly Dictionary<(string Name, int Tile), ushort> FirstOf = BlockRegistry.All.Where(b => b is not null)
-        .GroupBy(b => (b!.Name, b.ItemTile)).ToDictionary(g => g.Key, g => g.Min(b => b!.Id));
+        .GroupBy(b => (b!.TableName, b.ItemTile)).ToDictionary(g => g.Key, g => g.Min(b => b!.Id));
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<ushort, System.Lazy<byte[]>> Images = new();
 

@@ -16,7 +16,7 @@ public static partial class Lexicon
                 "Grafik: wie weit und wie fein das Spiel zeichnet.",
                 "Anzeige: Fenster, Bildrate, Sichtfeld, Größe der Oberfläche und Farben.",
                 "Ton: vier Lautstärken.",
-                "Steuerung: Tempo der Maus, Klopfen und Schmieden von selbst."),
+                "Steuerung: Tempo der Maus, Klopfen, Tonformen und Schmieden von selbst."),
             P.Text("Fährst du über eine Zeile, steht rechts, was sie bewirkt und wie viel Bildrate sie kostet. Oben rechts läuft die Bildrate mit. „Bild ansehen“ nimmt das Fenster kurz weg. Ein roter Strich vor der Zeile heißt: nicht wie vorgegeben. Der runde Pfeil daneben stellt sie zurück."),
             P.Heading("Wenn es ruckelt"),
             P.List(

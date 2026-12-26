@@ -50,7 +50,7 @@ public partial class MarkWindow : PanelContainer
         box.AddChild(top);
         _preview = new TextureRect { CustomMinimumSize = new Vector2(38, 38), StretchMode = TextureRect.StretchModeEnum.KeepCentered };
         top.AddChild(_preview);
-        _name = new LineEdit { Text = Draft.Name, MaxLength = MapMark.MaxName, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, CaretBlink = true };
+        _name = new LineEdit { Text = Draft.Shown, MaxLength = MapMark.MaxName, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, CaretBlink = true };
         _name.TextChanged += t => Set(Draft with { Name = t });
         _name.TextSubmitted += _ => Finish();
         top.AddChild(_name);

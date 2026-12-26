@@ -27,7 +27,7 @@ public static class BagGunTests
     private static void Put(HuntTests.Field f, int slot, ItemStack stack)
     {
         f.Server.SetSlotForTest("Anna", slot, stack);
-        Assert.Eventually(() => f.A.Inventory[slot] == stack, f.Pump, "im Feld");
+        Assert.Eventually(() => Assert.Placed(f.A.Inventory[slot], stack), f.Pump, "im Feld");
     }
 
     private static void Wear(HuntTests.Field f, int place, ushort bag, params ItemStack[] inside)

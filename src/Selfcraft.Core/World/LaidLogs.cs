@@ -131,7 +131,10 @@ public static class LaidLogs
     }
 
     /// <summary>Kachel des frisch gespaltenen Holzes zu einem angefangenen Stamm.</summary>
-    public static int SplitTile(ushort worked) => BlockRegistry.TileSplit0 + Index(LogOf(worked));
+    public static int SplitTile(ushort worked) => SplitTileOf(LogOf(worked));
+
+    /// <summary>Dieselbe Kachel zu einem gewöhnlichen Stamm.</summary>
+    public static int SplitTileOf(ushort log) => BlockRegistry.TileSplit0 + Index(log);
 
     /// <summary>Kacheln der geschälten Stämme hinter dem gespaltenen Holz: Mantel und Hirnholz je Holz.</summary>
     public const int PeeledTiles = BarkedCount * 2;

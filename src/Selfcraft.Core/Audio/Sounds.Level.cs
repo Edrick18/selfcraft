@@ -24,6 +24,7 @@ public static partial class Sounds
         (-32, [StickTake]),
         (-26, [BreakLeaves, BreakSnow]),
         (-28, [SnowScoop]),
+        (-28, [Pickup]), // beim Drüberlaufen: Man soll es über den eigenen Schritten hören
 
         // Wetter und Landschaft bei voller Stärke. Wind und Regen waren dem Nutzer viel zu laut: Sie liegen unter jedem eigenen Schritt
         // (NatureNoiseTests.WeatherStaysInTheBackground hält die Grenze fest)
@@ -167,7 +168,7 @@ public static partial class Sounds
         (-33, [PowderPour, CylinderTurn, CaseFall, GunSelect]),
 
         // Bedienung
-        (-34, [WoodTap, BagOpen, BagClose, PageTurn, ItemSoft, ItemWood, ItemStone, ItemMetal, ItemClay, Pickup, MarkSet, MapScribble]),
+        (-34, [WoodTap, BagOpen, BagClose, PageTurn, ItemSoft, ItemWood, ItemStone, ItemMetal, ItemClay, MarkSet, MapScribble]),
     ];
 
     private static readonly float[] LevelOf = Sorted();
@@ -219,6 +220,7 @@ public static partial class Sounds
         Sound.CallWolf or Sound.CallBear or Sound.CallMud or Sound.CallCrawler or Sound.CallSpitter or Sound.CallScurrier or Sound.CallHulk or Sound.CallWhale
             or Sound.WhaleBlow => 8, // Gefahr hört man, ehe sie da ist
         Sound.AnvilHit or Sound.HammerStrike or Sound.SteamStrike or Sound.IceCrack => 7,
+        Sound.WolfGrowl or Sound.BearGrowl => 6, // auf 15 Blöcke knapp unter den eigenen Schritten: so weit weg fängt eine Verfolgung an
         _ => 4,
     };
 

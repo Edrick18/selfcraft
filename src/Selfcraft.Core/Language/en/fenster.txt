@@ -1,0 +1,820 @@
+# {0} rule.Key, {1} choice.Text
+/regel {0} {1}
+	/rule {0} {1}
+1 Block
+	1 block
+1 Einstellung geändert.
+	1 setting changed.
+1 Regel geändert.
+	1 rule changed.
+Abbrechen
+	Cancel
+abschrecken ab
+	quench from
+Adresse, z. B. 192.168.1.20
+	Address, e.g. 192.168.1.20
+Alle
+	All
+Alles wie vorgegeben.
+	Everything at default.
+Am Boden ja
+	On ground yes
+Am Boden ja, im Wasser
+	On ground yes, in water
+Am Boden nein
+	On ground no
+Am Boden nein, im Wasser
+	On ground no, in water
+Am Rand der kleinen Karte zeigen
+	Show at the edge of the minimap
+Amboss
+	Anvil
+# {0} ItemRegistry.Get(v.Item.Id).Name
+Amboss: {0}
+	Anvil: {0}
+An
+	On
+an
+	on
+an, sonst aus
+	on, otherwise off
+# {0} _others.Count, {1} _entities.Count
+Andere Spieler {0}, Dinge {1}
+	Other players {0}, things {1}
+angeheitert
+	merry
+Auftrag abbrechen
+	Cancel order
+Aufträge
+	Orders
+Aus
+	Off
+aus
+	off
+Aus – Brennstoff fehlt
+	Off – no fuel
+aus, sonst an
+	off, otherwise on
+Ausbessern
+	Repair
+Ausgenommen
+	Butchered
+Bank abräumen
+	Clear bench
+Beenden
+	Quit
+Beitreten
+	Join
+# {0} e.Message
+Beitreten fehlgeschlagen: {0}
+	Could not join: {0}
+Bereit
+	Ready
+# {0} wish
+Bereit, aber die Welle steht{0}
+	Ready, but the shaft is not turning{0}
+beschwipst
+	tipsy
+bestäubt
+	pollinated
+betrunken
+	drunk
+Bild ansehen
+	See the view
+Bitte eine Adresse eingeben.
+	Please enter an address.
+Blasenstahl ab
+	blister steel from
+Bock abräumen
+	Clear bench
+Bohrkern
+	Drill core
+Braucht einen Hammer in der Nebenhand
+	Needs a hammer in the off hand
+Braucht:
+	Needs:
+# {0} _player.ChiselWidth
+Breite {0}
+	Width {0}
+Brennen
+	Firing
+Bronze
+	=
+Charakter
+	Character
+# {0} p.ToBlockPos().Chunk
+Chunk {0}
+	=
+# {0} _client.World.Count, {1} _renderer.MeshCount, {2} _renderer.DirtyCount
+Chunks geladen {0}, sichtbar {1}, wartend {2}
+	Chunks loaded {0}, visible {1}, waiting {2}
+Dafür wird er nicht heiß genug
+	It does not get hot enough for this
+Dampf
+	Steam
+# {0} wagon.Steam * 100:0
+Dampf {0} %
+	Steam {0}%
+dann
+	then
+Das Fass ist leer.
+	The barrel is empty.
+# {0} window.X, {1} window.Y
+Das Fenster ist jetzt {0} × {1} groß.
+	The window is now {0} × {1}.
+Das Feuer brennt
+	The fire is burning
+Das war dein letztes Leben.
+	That was your last life.
+de-DE
+	=
+Deine Taschen liegen am Ort deines Todes.
+	Your bags are where you died.
+Der Dampf wird dafür nicht heiß genug
+	The steam does not get hot enough for this
+Der Rahmen ist gerade aus.
+	The outline is switched off.
+Die eigene Stelle in die Mitte holen
+	Center the map on yourself
+Die Glut hält warm
+	The embers keep it warm
+Die Welt braucht einen Namen.
+	The world needs a name.
+# {0} Mathf.RoundToInt(window.X * values.Float(option)), {1} Mathf.RoundToInt(window.Y * values.Float(option))
+Die Welt wird mit {0} × {1} Bildpunkten gezeichnet.
+	The world is drawn at {0} × {1} pixels.
+# {0} refresh
+Dieser Bildschirm zeigt {0} Bilder je Sekunde.
+	This screen shows {0} frames per second.
+Dieser Kern ist zerbröselt.
+	This core has crumbled.
+# {0} limit * Core.World.WorldConstants.ChunkSize
+Dieser Server erlaubt höchstens {0} Blöcke.
+	This server allows at most {0} blocks.
+Dieser Server schickt kein Fernland.
+	This server does not send distant land.
+Dieses Feuer wird nicht heiß genug
+	This fire does not get hot enough
+Drehen
+	Turning
+Drehen ▶
+	Turn ▶
+Du bist gestorben
+	You died
+# {0} _client.Inventory.CountOf(item)
+du hast {0}
+	you have {0}
+# {0} _client.Calendar.ClockText
+Du schläfst … {0} Uhr
+	You are sleeping … {0}
+Eigene Regeln
+	Custom rules
+Einstellungen
+	Settings
+erfriert
+	freezing
+erfrischt
+	refreshed
+Erst den geöffneten Block schließen
+	Close the open block first
+Erzproben
+	Ore samples
+# {0} cost, {1} r.CellCount
+etwa {0}, {1} Würfel
+	about {0}, {1} {1?cube|cubes}
+Fahrhebel: Halt
+	Throttle: stop
+Fahrhebel: vor
+	Throttle: forward
+Fahrhebel: zurück
+	Throttle: reverse
+Fenster
+	Window
+# {0} rect.Size.X:0, {1} rect.Size.Y:0, {2} view.Size.X:0, {3} view.Size.Y:0
+Fenster {0} × {1} ragt aus dem Bild {2} × {3}
+	Window {0} × {1} does not fit in the picture {2} × {3}
+Fertig
+	Done
+# {0} moisture:0
+Feuchte {0} %
+	Moisture {0}%
+# {0} moisture:0
+Feuchte {0} %: zu trocken
+	Moisture {0}%: too dry
+Feuer
+	Fire
+Flicken
+	Repair
+# {0} g.MeltCost
+Form braucht {0}
+	Mold needs {0}
+Frischen
+	Refining
+frischt ab
+	refines from
+Fräsen
+	Milling
+FSR 2 glättet schon selbst, TAA ruht so lange.
+	FSR 2 already smooths edges, so TAA is paused.
+Funkbrett
+	Radio board
+Für andere öffnen
+	Open to others
+Garen
+	Cook
+gart ab
+	cooks from
+# {0} Selfcraft.Core.Items.ItemRegistry.Get(memo[0].Id).Name
+Gebrachte Barren werden: {0}
+	Ingots brought here become: {0}
+Geologenhammer
+	Geologist's hammer
+gering
+	low
+Gesicht
+	Face
+Glut
+	Embers
+Grenze:
+	Limit:
+Große Karte: Fenster
+	Large map: window
+Große Karte: Zoom
+	Large map: zoom
+Größe
+	Size
+Größer
+	Larger
+Größere kleine Karte
+	Larger minimap
+Größeres Fenster
+	Larger window
+Heizt
+	Heating
+Heizt mit Strom
+	Heating with power
+Heizt noch auf
+	Still heating up
+Heiß genug
+	Hot enough
+Herstellbar
+	Craftable
+# {0} state.Most.ToString()
+Herstellbar {0}
+	Craftable {0}
+Herstellbar …
+	Craftable …
+Herstellen
+	Craft
+Herstellen im Raster
+	Craft in the grid
+Herstellung
+	Crafting
+hoch
+	high
+# {0} y
+Höhe {0}
+	Height {0}
+# {0} liquid.Count, {1} Barrels.CapacityOf(liquid.Id), {2} Honey.LiquidName(liquid)
+Im Fass: {0} von {1} l {2}.
+	In the barrel: {0} of {1} l of {2}.
+Im Gefäß
+	In the pot
+Im Lager suchen …
+	Search storage …
+# {0} ItemRegistry.Get(r.Output.Id).Name
+Im Raster: {0}
+	In the grid: {0}
+# {0} Math.Floor(OptionApply.UiScale * 100)
+In diesem Fenster gehen höchstens {0} %.
+	This window allows at most {0}%.
+In dieser Welt gibt es keine Karte. Ein Admin kann sie mit /karte an erlauben.
+	This world has no map. An admin can allow it with /map on.
+# {0} size.X:0, {1} size.Y:0, {2} planned.X:0, {3} planned.Y:0
+Inhalt drückt das Fenster auf {0} × {1} statt {2} × {3}
+	Content forces the window to {0} × {1} instead of {2} × {3}
+Ins Raster legen
+	Fill grid
+Inventar
+	Inventory
+Jede Regel selbst einstellen.
+	Set every rule yourself.
+Kalt
+	Cold
+Karren
+	Cart
+Karte
+	Map
+# {0} _originX, {1} _originZ, {2} _cover[MapSize / 2 * MapSize + MapSize / 2]:0.0, {3} unknown, {4} _lastCam.X:0.0, {5} _lastCam.Y:0.0, {6} _lastCam.Z:0.0, {7} _scanRow
+Karte ab {0} {1}, Mitte {2}, unbekannt {3}, Kamera {4} {5} {6}, Zeile {7}
+	Map from {0} {1}, center {2}, unknown {3}, camera {4} {5} {6}, row {7}
+Kein Dampf
+	No steam
+Kein Rezept.
+	No recipe.
+Kein Strom
+	No power
+Kein Wasser
+	No water
+keine
+	none
+Klang
+	Sound
+Kleidung
+	Clothing
+Kleine Karte
+	Minimap
+Kleine Karte (F6)
+	Minimap (F6)
+Kleine Karte ein oder aus (F6)
+	Minimap on or off (F6)
+Kleine Karte: Größe
+	Minimap: size
+Kleine Karte: näher heran
+	Minimap: zoom in
+Kleine Karte: weiter weg
+	Minimap: zoom out
+Kleine Karte: Zoom
+	Minimap: zoom
+Kleiner
+	Smaller
+Kleinere kleine Karte
+	Smaller minimap
+Kleineres Fenster
+	Smaller window
+Klick oder Taste: zurück
+	Click or press a key: back
+Kochen
+	Cooking
+kocht ab
+	cooks from
+Koks ab
+	coke from
+Kupfer
+	Copper
+Kupplung
+	Coupling
+# {0} st.BodyTemperature:0.0, {1} state, {2} st.Felt:0
+Körper {0} °C ({1}, gefühlt {2} °C)
+	Body {0} °C ({1}, feels like {2} °C)
+Kühlt ab
+	Cooling down
+kühlt aus
+	getting cold
+Ladung
+	Charge
+Lagerbrett
+	Storage board
+Lagerbuch
+	Storage ledger
+Lagerhaus
+	Warehouse
+Lagerkontor
+	Storage office
+# {0} _slowest * 1000:0.0
+langsamstes Bild {0} ms
+	slowest frame {0} ms
+# {0} s.Health:0.0, {1} s.MaxHealth:0.0
+Leben {0} / {1}
+	Health {0} / {1}
+Leistung
+	Power
+Lexikon
+	Lexicon
+läuft an ab
+	tempers from
+Läuft mit Dampf aus der Leitung
+	Runs on steam from the pipe
+Löschen
+	Delete
+Löten
+	Soldering
+Mahlen
+	Grinding
+Marker
+	=
+Mehrspieler
+	Multiplayer
+Menge
+	Amount
+Mitnehmen
+	Take
+mittel
+	medium
+# {0} ItemRegistry.Get(ammo.Item).Name
+Munition: {0}
+	Ammo: {0}
+Name
+	=
+Name der Welt
+	World name
+Name: 1 bis 16 Zeichen, nur Buchstaben ohne Umlaute, Ziffern, _ und -
+	Name: 1 to 16 characters, only plain letters, digits, _ and -
+Neben dem Gleis
+	Off the track
+Nebenhand
+	Off hand
+Neue Welt
+	New world
+# {0} ItemRegistry.Get(_client.Inventory[_tried].Id).Name
+Neues Teil: {0}
+	New part: {0}
+Nichts abgenutzt
+	Nothing is worn
+Nichts gefunden
+	Nothing found
+Noch keine Welten.
+	No worlds yet.
+Noch nicht betriebsbereit
+	Not ready for use yet
+# {0} lives
+Noch {0} Leben
+	{0} {0?life|lives} left
+# {0} Chiseled.Count(shape), {1} Chiseled.Cells
+noch {0} von {1} Würfeln
+	{0} of {1} cubes left
+# {0} w.Wrong()
+noch {0} Würfel falsch
+	{0} {0?cube|cubes} still wrong
+# {0} piece.Wrong(), {1} wish
+noch {0} Würfel falsch{1}
+	{0} {0?cube|cubes} still wrong{1}
+normal
+	=
+Nur Sorte am Mauszeiger
+	Only item on cursor
+Nur Sorte vom Mauszeiger
+	Only item from cursor
+Näher heran
+	Zoom in
+Nähzeug fehlt
+	Sewing kit missing
+oder
+	or
+# {0} port
+Offen auf Anschluss {0}.
+	Open on port {0}.
+# {0} string.Join(" oder ", addresses.Select(a => $"{a}:{port}"))
+Offen: {0}
+	Open: {0}
+Ohne Bohrkopf
+	No drill head
+Pause
+	Paused
+# {0} Selfcraft.Core.Items.WorkModes.Name(_player.ClayMode)
+Pinsel {0}
+	Brush {0}
+# {0} p
+Position {0}
+	=
+Pressen
+	Pressing
+Qualitätsstufe
+	Quality level
+Raster größer
+	Larger grid
+Raster kleiner
+	Smaller grid
+Regel
+	Rule
+Regel:
+	Rule:
+Reifen
+	Aging
+reißt ab
+	cracks from
+Roheisen ab
+	pig iron from
+Rüstung
+	Armor
+# {0} w.CurrentLayer() + 1, {1} w.Layers
+Schicht {0} von {1}
+	Layer {0} of {1}
+Schlacke abschlagen
+	Knock off slag
+Schließen
+	Close
+Schläft
+	Asleep
+# {0} beats:0.0
+Schlägt {0}-mal je Sekunde
+	Strikes {0} times per second
+# {0} beats:0.0, {1} wish
+Schlägt {0}-mal je Sekunde{1}
+	Strikes {0} times per second{1}
+Schmelze leer
+	No molten metal
+# {0} string.Join(", ", metals.Select(m => $"{m.Units} {m.Name}"))
+Schmelze: {0}
+	Molten metal: {0}
+Schmelzen
+	Melting
+# {0} Forging.WorkableFrom(m):0
+schmiedbar (ab {0} °C)
+	workable (from {0} °C)
+Schmieden
+	Smithing
+schmilzt bei
+	melts at
+Schnellleiste
+	Hotbar
+Schwefel ab
+	sulfur from
+# {0} _page + 1, {1} pages
+Seite {0} von {1}
+	Page {0} of {1}
+Selfcraft
+	=
+# {0} _client.WorldName
+Selfcraft – {0}
+	Selfcraft – {0!}
+# {0} _server.AverageTickMs:0.0
+Server-Takt {0} ms
+	Server tick {0} ms
+Siehe auch
+	See also
+snow
+	=
+So weit reicht schon die Sichtweite.
+	The view distance already reaches this far.
+sonst an.
+	otherwise on.
+sonst aus.
+	otherwise off.
+Sorte
+	Type
+Sorte vom Mauszeiger
+	Item from cursor
+Sortieren:
+	Sort:
+Speichern und zum Hauptmenü
+	Save and exit to main menu
+Startzahl
+	Seed
+Stellt die ganze Grafik auf einmal um. „Hoch“ ist die Vorgabe. Verstellst du danach etwas einzeln, steht hier „Eigene“.
+	Changes all graphics settings at once. “High” is the default. If you then change a single setting, this shows “Custom”.
+Strom
+	Power
+# {0} g.Key, {1} g.Count(), {2} g.Sum(n => n.Value.Triangles) / 1e6:0.00
+Stufe {0}: {1} mit {2} Mio.
+	Level {0}: {1} with {2} mil.
+Suchen
+	Search
+Suchen …
+	Search …
+Sägen
+	Sawing
+# {0} s.Satiety:0
+Sättigung {0} / 1500
+	Satiety {0} / 1500
+# {0} _sky.Daylight:0.00, {1} Selfcraft.Core.Time.GameCalendar.SeasonName(_client.Calendar…
+Tageslicht {0}, {1}
+	Daylight {0}, {1}
+Taschen
+	Bags
+Taschen\neinlagern
+	Store\nbags
+und
+	and
+Unter Dampf
+	Under steam
+Verbinde …
+	Connecting …
+# {0} _disconnectReason
+Verbindung zum Server verloren: {0}
+	Lost connection to the server: {0}
+Verhütten
+	Smelting
+Verkoken
+	Coking
+Verwendet für
+	Used for
+voller Block
+	full block
+Vom Amboss nehmen
+	Take off anvil
+# {0} rule.Default.Text
+Vorgabe: {0}
+	Default: {0}
+Vorrat aufheben
+	Stop keeping in stock
+Vorrat halten
+	Keep in stock
+Vorrat:
+	Stock:
+Vorrätig
+	In stock
+# {0} stock
+Vorrätig {0}
+	In stock {0}
+# {0} refresh
+VSync hält das Spiel schon bei {0} Bildern je Sekunde.
+	VSync already holds the game at {0} frames per second.
+Waffe
+	Weapon
+Was du bei dir hattest, liegt am Ort deines Todes.
+	What you were carrying is where you died.
+Was du verloren hast, liegt am Ort deines Todes.
+	What you lost is where you died.
+Waschpfanne
+	Panning dish
+# {0} c.Setting2, {1} Wagons.TankLitres:0
+Wasser: {0} von {1} Litern
+	Water: {0} of {1} liters
+Wechseln nur an der Waffenbank
+	Can only be swapped at the gunsmith's bench
+Weiter weg
+	Zoom out
+Weiterspielen
+	Resume
+Welt
+	World
+Welt erstellen
+	Create world
+# {0} e.Message
+Welt konnte nicht gestartet werden: {0}
+	Could not start the world: {0}
+Welt laden
+	Load world
+Welt verlassen
+	Leave world
+Welt wird geladen …
+	Loading world …
+# {0} WorldName
+Welt „{0}“
+	World “{0!}”
+Wenn
+	If
+wieder weich ab
+	soft again from
+Wiederbeleben
+	Respawn
+Wird bisher für nichts gebraucht.
+	Not used for anything yet.
+Wirkt nur bei einer Auflösung unter 100 %.
+	Only works at a resolution below 100%.
+Wirkt nur im Fenster.
+	Only works in windowed mode.
+Wirkt nur mit Fernsicht.
+	Only works with distant view on.
+Wirkt nur mit FSR und einer Auflösung unter 100 %.
+	Only works with FSR and a resolution below 100%.
+# {0} cost
+Wirkung auf die Bildrate: {0}
+	Effect on frame rate: {0}
+wärmt sich
+	warming up
+# {0} bx, {1} bz + height
+X {0}   Z {1}
+	=
+Zementieren
+	Cementing
+Ziehen
+	Drawing
+# {0} target
+Ziel {0}
+	Target {0}
+Ziel: Schmiedeeisen
+	Target: wrought iron
+Ziel: Stahl
+	Target: steel
+Zinn
+	Tin
+Zoom
+	=
+# {0} Forging.WorkableFrom(m):0
+zu kalt, schmiedbar ab {0} °C
+	too cold, workable from {0} °C
+Zu mir
+	Find me
+Zufall
+	Random
+zufällig
+	random
+Zuletzt
+	Recent
+Zurück
+	Back
+Zurücksetzen
+	Reset
+# {0} fluxLeft
+Zuschlag reicht noch für {0} Roheisen.
+	Flux left for {0} pig iron.
+# {0} Forging.WorkWord(metal)
+{0} ab
+	{0} from
+# {0} ItemRegistry.Get(plan.Output).Name
+{0} ausbessern
+	Repair {0}
+# {0} Engine.GetFramesPerSecond()
+{0} Bilder/s
+	{0} FPS
+# {0} run.From, {1} run.From + run.Count - 1
+{0} bis {1}
+	{0} to {1}
+# {0} source, {1} fireMax:0
+{0} bis {1} °C
+	{0} to {1} °C
+# {0} blocks
+{0} Blöcke
+	{0} {0?block|blocks}
+# {0} n
+{0} Blöcke tief
+	{0} {0?block|blocks} deep
+# {0} n
+{0} Blöcke, unten ist Grundfels
+	{0} {0?block|blocks}, bedrock below
+# {0} changed
+{0} Einstellungen geändert.
+	{0} settings changed.
+# {0} changed
+{0} Regeln geändert.
+	{0} rules changed.
+# {0} Machining.Seconds(t, job):0.#
+{0} s
+	=
+# {0} t.Entries.Length
+{0} Sorten
+	{0} {0?type|types}
+# {0} t.Chests, {1} cells
+{0} Truhen{1} verbunden
+	{0} chests{1} connected
+# {0} t.Chests, {1} cells
+{0} Truhe{1} verbunden
+	{0} chest{1} connected
+# {0} ArmorRules.SlotName(value)
+{0} verbinden
+	Combine {0}
+# {0} Math.Min(o.Have, o.Wanted), {1} o.Wanted
+{0} von {1}
+	{0} of {1}
+# {0} n, {1} d.Reach
+{0} von {1} Blöcken
+	{0} of {1} blocks
+# {0} units, {1} full:0
+{0} von {1} Einheiten
+	{0} of {1} units
+# {0} state
+{0} Wartet: Ergebnisfeld voll.
+	{0} Waiting: output slot full.
+# {0} state
+{0} Wartet: zu wenig Milch.
+	{0} Waiting: not enough milk.
+# {0} r.Volume, {1} r.Ingots
+{0} Würfel, {1} Barren
+	{0} {0?cube|cubes}, {1} {1?ingot|ingots}
+# {0} r.Volume, {1} r.Ingots
+{0} Würfel, {1} Barren, 1 Stock
+	{0} {0?cube|cubes}, {1} {1?ingot|ingots}, 1 stick
+# {0} c1
+{0} Zelle
+	{0} cell
+# {0} c1
+{0} Zellen
+	{0} cells
+# {0} text, {1} at:0
+{0} {1} °C
+	=
+# {0} rule.Number
+{0} °C
+	=
+# {0} st.Temperature:0, {1} BodyText(st, _client.Rules) + DrunkText(st)
+{0} °C{1}
+	=
+# {0} tail
+{0}, dann
+	{0}, then
+# {0} o.Have, {1} o.Wanted
+{0}, mindestens {1}
+	{0}, at least {1}
+# {0} Selfcraft.Core.Items.Heat.Text(t)
+{0}, schmiedbar
+	{0}, workable
+# {0} Selfcraft.Core.Items.Heat.Text(t), {1} Selfcraft.Core.Items.Forging.WorkableFrom(mm):0
+{0}, zu kalt (ab {1} °C)
+	{0}, too cold (from {1} °C)
+# {0} cal.DayOfMonth, {1} cal.MonthName, {2} cal.Year
+{0}. {1}, Jahr {2}
+	{1} {0}, Year {2}
+# {0} SpawnItems.NameOf(kind)
+{0}: Hier lebt schon Pilzgeflecht
+	{0}: mycelium already lives here
+# {0} def.Name
+{0}: Verwendung
+	{0}: uses
+# {0} OreScan.Kinds[k].Name, {1} OreTraces.LevelNames[s.Levels[k]], {2} d[k]
+{0}: {1}, {2} Block tief
+	{0}: {1}, {2} block deep
+# {0} OreScan.Kinds[k].Name, {1} OreTraces.LevelNames[s.Levels[k]], {2} d[k]
+{0}: {1}, {2} Blöcke tief
+	{0}: {1}, {2} blocks deep
+# {0} n / 1_000_000.0:0.#
+{0}M
+	=
+# {0} e.Message
+Öffnen fehlgeschlagen: {0}
+	Could not open: {0}
+… und …
+	… and …
+◀ Drehen
+	◀ Turn

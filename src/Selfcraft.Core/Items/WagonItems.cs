@@ -16,8 +16,8 @@ public static class WagonItems
 
     public static IEnumerable<ItemDef> Defs() =>
     [
-        new(ItemIds.MineCart, "mine_cart", "Lore", Modern.IconTile(ItemIds.MineCart), Stack: 1),
-        new(ItemIds.MineLoco, "mine_loco", "Grubenlok", Modern.IconTile(ItemIds.MineLoco), Stack: 1),
+        new(ItemIds.MineCart, "mine_cart", "Lore", Modern.IconTile(ItemIds.MineCart)),
+        new(ItemIds.MineLoco, "mine_loco", "Grubenlok", Modern.IconTile(ItemIds.MineLoco)),
     ];
 
     public static IEnumerable<Recipe> WagonRecipes()

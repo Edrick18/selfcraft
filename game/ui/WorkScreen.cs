@@ -79,7 +79,7 @@ public partial class WorkScreen : CanvasLayer
             bool enough = Workpieces.IsClay(w.Kind) || _client.Inventory.CountOf(material) >= r.Cost;
             string cost = $"{r.Cost} {ItemRegistry.Get(material).Name}";
             int id = r.Id;
-            _recipeList.Add(r.Name, Workpieces.IsClay(w.Kind) ? $"etwa {cost}, {r.CellCount} Würfel" : cost, r.Output.Id, id, () => Choose(id), enough);
+            _recipeList.Add(r.Name, Workpieces.IsClay(w.Kind) ? $"etwa {cost}, {r.CellCount} Würfel" : cost, r.Output.Id, id, () => Choose(id), enough, r.Output.Count);
         }
         _root.Visible = true;
     }

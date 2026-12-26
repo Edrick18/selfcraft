@@ -3,17 +3,17 @@ using Selfcraft.Core.Math;
 
 namespace Selfcraft.Game.Player;
 
-/// <summary>Klopfen und Schmieden „von selbst“ (<see cref="AutoWork"/>): Taste halten, der Server wählt jeden Schlag.</summary>
+/// <summary>Klopfen und Schmieden „von selbst“ (<see cref="AutoWork"/>): Taste halten, der Server wählt jeden Schlag. Ton: PlayerController.WorkModes.cs.</summary>
 public partial class PlayerController
 {
-    /// <summary>Klopft man von selbst statt Würfel für Würfel? F am Werkstück wechselt.</summary>
+    /// <summary>Klopft man von selbst statt Würfel für Würfel? F am Werkstück öffnet die Wahl.</summary>
     public bool KnapAuto
     {
         get => GameSettings.AutoKnap;
         set => GameSettings.AutoKnap = value;
     }
 
-    /// <summary>Die gehaltene Taste hat schon von selbst geklopft: Bis man sie loslässt, gräbt sie nichts weg.</summary>
+    /// <summary>Die gehaltene linke Taste hat schon am Werkstück gearbeitet: Bis man sie loslässt, gräbt sie nichts weg.</summary>
     private bool _aloneHeld;
 
     // Der nächste Schlag wird nur neu gerechnet, wenn der Server einen neuen Stand geschickt hat
@@ -23,13 +23,7 @@ public partial class PlayerController
     private StrikeMark? _mark;
 
     /// <summary>Blick auf einen Stein am Boden, dessen Vorlage schon gewählt ist.</summary>
-    private bool AimingAtKnapping(out BlockPos pos, out Workpiece piece)
-    {
-        piece = null!;
-        if (!AimingAtWork(out pos) || !_client.Workpieces.TryGetValue(pos, out var w) || w.Recipe < 0 || !Workpieces.IsKnapping(w.Kind)) return false;
-        piece = w;
-        return true;
-    }
+    private bool AimingAtKnapping(out BlockPos pos, out Workpiece piece) => AimingAtPiece(out pos, out piece) && Workpieces.IsKnapping(piece.Kind);
 
     /// <summary>
     /// Wählt der Server den nächsten Schlag? „Von selbst“ immer, von Hand dann, wenn unter dem Fadenkreuz nichts mehr weg muss
