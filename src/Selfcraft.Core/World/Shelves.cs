@@ -120,7 +120,10 @@ public static class Shelves
     private static GateBox PostBox(int way) => way % 2 == 1 ? new(2, 5, 2, 14, 16, 14) : Gates.Turn(way / 2, new(0, 5, 7, 16, 16, 10));
 
     /// <summary>Kästen für Körper und Blick (<see cref="Bodies.Boxes"/>).</summary>
-    public static IReadOnlyList<GateBox> Boxes(IBlockAccess world, BlockPos p, ushort id) => Shapes[id - BlockIds.ShelvesFrom];
+    public static IReadOnlyList<GateBox> Boxes(IBlockAccess world, BlockPos p, ushort id) => BoxesOf(id);
+
+    /// <summary>Dieselben Kästen ohne Welt: Sie hängen nur vom Block ab.</summary>
+    public static IReadOnlyList<GateBox> BoxesOf(ushort id) => Shapes[id - BlockIds.ShelvesFrom];
 
     // ---------------- Plätze ----------------
 

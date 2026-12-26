@@ -404,24 +404,34 @@ public static partial class BlockMaterials
         """;
 
     /// <summary>Was Chunks und Fernland beim Festen gemeinsam haben, damit man ihre Grenze nicht sieht: gemaltes Gras, Nässe und das Licht der Sonne.</summary>
-    private static readonly string Ground = System.FormattableString.Invariant($"const float GROWTH_FROM = {ChunkMesher.GrowthFrom}.0, GROWTH_STEPS = {ChunkMesher.GrowthSteps}.0, GROWTH_HIDES = {ChunkMesher.GrowthHides:0.000}, GROWTH_TONE = {ChunkMesher.GrowthTone:0.000}, GROWTH_TEXELS = {TextureAtlas.TileSize / ChunkMesher.GrowthWide:0.0};\n") + """
-        uniform vec4 growth_look[6]; // hohes Gras je Bildstufe: mittlere Farbe und wie viel der Kachel es deckt (GrowthLook)
+    private static readonly string Ground = System.FormattableString.Invariant($"const float GROWTH_FROM = {ChunkMesher.GrowthFrom}.0, GROWTH_STEPS = {ChunkMesher.GrowthSteps}.0, GROWTH_HIDES = {ChunkMesher.GrowthHides:0.000}, TUFT_GREENEST = {TextureAtlas.TuftGreenest}.0, TUFT_RIPENS = {TextureAtlas.TuftRipens:0.000};\n") + """
+        uniform vec4 growth_look; // hohes Gras: mittlere Farbe der Halme und welchen Teil eines Blocks eine Fläche des Büschels füllt (GrowthLook)
+        uniform float growth_ripe; // welcher Teil davon mitten im Herbst strohig ist
+        const float TUFT_VIVID = 0.055; // so viel mehr Farbkraft als der Rasen (green_keep) haben die Spitzen hohen Grases
         varying float leaf_l; // Teil 20: Laub-Merker für light()
         varying float plant_l; // Teil 24: Pflanzen-Merker für light()
         varying float bounce_l; // Gegenstände am Boden: wie weit die Fläche nach unten zeigt, für light()
         const float GROUND_BOUNCE = 0.25; // Anteil des Sonnenlichts, den der Boden zurückwirft
 
+        // Herbst: welcher Anteil der Halme hohen Grases hier strohig ist, nicht in den Tropen (wie das Laub in tinted_as)
+        float ripening(float tint) {
+            float temp = tint > 1.5 ? (mod(tint - 1.0, 256.0) - 1.0) / 254.0 * 62.0 - 28.0 : 10.0;
+            return TUFT_RIPENS * autumn * smoothstep(24.0, 14.0, temp);
+        }
+
+        vec3 strawy(vec3 albedo, float share) {
+            return mix(albedo, dot(albedo, vec3(0.3, 0.59, 0.11)) * vec3(1.42, 1.27, 0.86), share);
+        }
+
         // Am Horizont stehen keine Halme mehr, der Boden malt sie mit (ChunkMesher.Horizon.cs): je flacher der Blick, desto mehr verdecken sie.
-        // Farbe und Deckung sind die der Bildstufe, in der die Halme selbst dort zu sehen wären; ein Bildpunkt zeigt Halm oder Boden, wie bei ihnen.
+        // Farbe und Deckung sind die der Halme, in jeder Bildstufe dieselben (TextureAtlas.TuftLevels); ein Bildpunkt zeigt Halm oder Boden, wie bei ihnen.
         // Weich gemischt wäre es im Vorbeiflug ruhiger, hebt sich aber glatt von den echten Halmen davor ab (Probe HorizonFlight); erst wo ein Halm
         // kleiner als ein Bildpunkt ist (coarse), zählt das Mittel
-        vec3 growth_on(vec3 albedo, float dense, float tint, float blocks, float coarse, vec3 look_at, out float grown) {
+        vec3 growth_on(vec3 albedo, float dense, float tint, float coarse, vec3 look_at, out float grown) {
             float rise = clamp(abs(look_at.y), 0.03, 0.999);
-            float level = clamp(log2(blocks * GROWTH_TEXELS), 0.0, 5.0);
-            vec4 look = mix(growth_look[int(level)], growth_look[min(int(level) + 1, 5)], fract(level));
-            float seen = 1.0 - exp(-dense * GROWTH_HIDES * look.a * sqrt(1.0 - rise * rise) / rise);
+            float seen = 1.0 - exp(-dense * GROWTH_HIDES * growth_look.a * sqrt(1.0 - rise * rise) / rise);
             grown = mix(step(block_hash(vec3(floor(world_pos.xz * 2.0), 61.0)), seen), seen, coarse);
-            return mix(albedo, tinted_as(look.rgb * GROWTH_TONE, tint, 1.0, coarse) * 0.9, grown); // 0,9: der Seitenschatten der Halme (AddPlant)
+            return mix(albedo, strawy(tinted_as(growth_look.rgb, tint, TUFT_VIVID * 0.5, coarse), growth_ripe * ripening(tint) / TUFT_RIPENS), grown);
         }
 
         // Teil 9: nass unter freiem Himmel: dunkler und satter, Oberseiten stärker
@@ -452,7 +462,8 @@ public static partial class BlockMaterials
         """;
 
     private static readonly string OpaqueShader = "shader_type spatial;\nrender_mode cull_back, diffuse_lambert, specular_disabled, ambient_light_disabled;\n" + Common + HullCut + CartCut
-        + $"\nconst float GLOW_TILE = {Models.GlowTile(1)}.0; // glühendes Metall: fünf Kacheln von Dunkelrot bis Weißgelb\n" + Ground + """
+        + $"\nconst float GLOW_TILE = {Models.GlowTile(1)}.0; // glühendes Metall: fünf Kacheln von Dunkelrot bis Weißgelb\n"
+        + $"const float TUFT_FROM = {BlockRegistry.TileTuft0}.0, TUFT_END = {BlockRegistry.TileTuft0 + GrassTufts.TileCount}.0;\n" + Ground + """
         // Teil 7: Gegenstände (am Boden, in der Hand) tragen ihr Licht nicht im Netz, sondern je Stück in item_light (Himmel, Fackel)
         instance uniform vec2 item_light = vec2(-1.0);
         // Fallender Sand und Kies: Licht (Himmel, Fackel) je Seite wie beim liegenden Block; xy und zw: +X und −X, +Z und −Z, oben und unten
@@ -492,7 +503,10 @@ public static partial class BlockMaterials
             if (leaf_v > 0.5) col.r = mix(face_shade(world_normal), col.r, 0.35);
             float blocks = -VERTEX.z * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y); // so viele Blöcke breit ist ein Bildpunkt
             float coarse = far_sight > 0.0 ? smoothstep(0.35, 1.0, blocks) : 0.0;
-            vec3 albedo = tinted_as(c.rgb, UV2.y, plant_v, coarse);
+            // Hohes Gras ist gemalt wie der Rasen, aus dem es wächst, und bekommt am Fuß auch dessen Farbkraft, zur Spitze hin kaum mehr
+            bool tuft = UV2.x > TUFT_FROM - 0.5 && UV2.x < TUFT_END - 0.5;
+            vec3 albedo = tinted_as(c.rgb, UV2.y, tuft ? TUFT_VIVID * plant_v : plant_v, coarse);
+            if (tuft && autumn > 0.0) albedo = strawy(albedo, step(1.0 - ripening(UV2.y), (c.a * 255.0 - TUFT_GREENEST) / (255.0 - TUFT_GREENEST)));
             // Erz liegt durchsichtig auf dem Gestein, in dem es steckt (ChunkMesher.Minerals.cs)
             if (block_tone.z > 0.5 && block_tone.z < GROWTH_FROM - 0.5) {
                 vec4 ore = tile_color(UV, block_tone.z);
@@ -503,7 +517,7 @@ public static partial class BlockMaterials
             if (lit > 0.0 && leaf_v < 0.5 && plant_v < 0.001 && world_normal.y > 0.9 && abs(fract(world_pos.y + 0.5) - 0.5) < 0.02)
                 albedo = litter_on(albedo, c.rgb, lit, coarse);
             float grown = 0.0;
-            if (block_tone.z > GROWTH_FROM - 0.5) albedo = growth_on(albedo, (block_tone.z - GROWTH_FROM) / GROWTH_STEPS, UV2.y, blocks, coarse, normalize(world_pos - CAMERA_POSITION_WORLD), grown);
+            if (block_tone.z > GROWTH_FROM - 0.5) albedo = growth_on(albedo, (block_tone.z - GROWTH_FROM) / GROWTH_STEPS, UV2.y, coarse, normalize(world_pos - CAMERA_POSITION_WORLD), grown);
             albedo = wet_on(albedo, col.g);
             // Umgebung: Himmel ohne den Sonnenanteil, Fackel; beides mit Seiten- und Eckenschatten wie bisher
             vec3 sky = shade_sky(col.g);
@@ -809,33 +823,33 @@ public static partial class BlockMaterials
     private static ShaderMaterial WithGrowth(string code)
     {
         var m = Make(code);
-        m.SetShaderParameter("growth_look", GrowthLook());
+        var (look, ripe) = GrowthLook();
+        m.SetShaderParameter("growth_look", look);
+        m.SetShaderParameter("growth_ripe", ripe);
         return m;
     }
 
     /// <summary>
-    /// Hohes Gras, wie es die Bildstufen seiner Kachel zeigen (32 bis 1 Punkt breit): mittlere Farbe (linear, noch ohne Klima) und Anteil, den es deckt. In den
-    /// kleineren sind die Lücken schon als Dunkel eingerechnet: Am Horizont ist Gras nur noch halb so hell und kaum noch grün.
+    /// Hohes Gras im Mittel aller Zeichnungen (<see cref="GrassTufts"/>): Farbe der Halme (linear, noch ohne Klima), welchen Teil eines Blocks eine Fläche des Büschels
+    /// füllt, und wie viel davon mitten im Herbst strohig ist.
     /// </summary>
-    private static Vector4[] GrowthLook()
+    private static (Vector4 Look, float Ripe) GrowthLook()
     {
-        var img = TileImage(BlockRegistry.Get(BlockIds.TallGrass).TileSide, mipmaps: true);
-        var data = img.GetData();
-        var looks = new Vector4[6];
-        for (int level = 0; level < looks.Length; level++)
+        var sum = new Vector4();
+        int ripe = 0;
+        for (int k = 0; k < GrassTufts.TileCount - GrassTufts.Feet; k++)
         {
-            int size = TextureAtlas.TileSize >> level, from = (int)img.GetMipmapOffset(level), n = 0;
-            var sum = new Vector4();
-            for (int i = from; i < from + size * size * 4; i += 4)
+            var data = TextureAtlas.TuftLevels(BlockRegistry.TileTuft0 + k);
+            for (int i = 0; i < TextureAtlas.TileSize * TextureAtlas.TileSize * 4; i += 4)
             {
                 if (data[i + 3] < 128) continue;
                 var c = Color.Color8(data[i], data[i + 1], data[i + 2]).SrgbToLinear();
-                sum += new Vector4(c.R, c.G, c.B, 0);
-                n++;
+                sum += new Vector4(c.R, c.G, c.B, 1);
+                if (data[i + 3] - TextureAtlas.TuftGreenest >= (1 - TextureAtlas.TuftRipens) * (255 - TextureAtlas.TuftGreenest)) ripe++;
             }
-            looks[level] = sum / Mathf.Max(1, n) + new Vector4(0, 0, 0, n / (float)(size * size));
         }
-        return looks;
+        float sheets = GrassTufts.Drawings * GrassTufts.Heights.Length;
+        return (new Vector4(sum.X / sum.W, sum.Y / sum.W, sum.Z / sum.W, sum.W / (sheets * TextureAtlas.TileSize * TextureAtlas.TileSize)), ripe / sum.W);
     }
 
     /// <summary>Wie <see cref="Opaque"/>, für Flächen, die nur einmal da sind und von beiden Seiten zu sehen (<see cref="Selfcraft.Core.Meshing.MeshParts.Both"/>).</summary>
@@ -1135,6 +1149,7 @@ public static partial class BlockMaterials
         for (int i = 3; i < rgba.Length; i += 4) covers &= rgba[i] > 127;
         Covering[tile] = covers;
         var img = Image.CreateFromData(TextureAtlas.TileSize, TextureAtlas.TileSize, false, Image.Format.Rgba8, rgba);
+        if (mipmaps && GrassTufts.IsTile(tile)) return Image.CreateFromData(TextureAtlas.TileSize, TextureAtlas.TileSize, true, Image.Format.Rgba8, TextureAtlas.TuftLevels(tile));
         if (mipmaps)
         {
             img.GenerateMipmaps();

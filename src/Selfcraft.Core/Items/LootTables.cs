@@ -4,21 +4,19 @@ namespace Selfcraft.Core.Items;
 
 /// <summary>
 /// Die Beutetabellen der alten Truhen (siehe <see cref="Loot"/>): je Epoche eine für die gewöhnliche und eine für die reiche Truhe.
-/// Gewichte, Mengen und Abnutzung sind vorläufig, von Claude gesetzt. Wer hier etwas einträgt, muss es als Gegenstand geben; der Test
-/// (LootTests) prüft alle Tabellen. Abnutzung wird als Anteil der Haltbarkeit angegeben und gilt nur für Dinge, die sich abnutzen.
-/// Die Heilmittel-Zeilen sind abgeglichen (docs/Heilmittel-Zahlen.md, HealingBalanceTests): das sofort anwendbare Leben, das eine Truhe im Mittel
-/// hergibt, wächst von Epoche zu Epoche (gewöhnlich etwa 2, 4, 6, 7, 8, 11, reich 5, 11, 14, 18, 22, 33; der Verbandskasten zählt mit seinen übrigen
-/// Anwendungen), und die reiche Truhe gibt mehr als das Doppelte der gewöhnlichen.
+/// Maßstab sind die Tonkrüge und Ruinen aus Vintage Story (Entscheidung des Nutzers: nützlich, aber kein Sprung aus der Steinzeit ins
+/// Spätspiel): überall Vorräte, Saat, Ton, Schnur und Steinwerkzeug, Kupferwerkzeug selten und abgewetzt, Bronze nur ausnahmsweise in
+/// reichen Truhen ab der Bronzezeit. Eisen, Stahl, Barren daraus, Gussformen und Maschinenteile liegen in keiner Truhe, auch nicht in
+/// der Fabrik. Der Test (LootTests) hält das fest. Gewichte, Mengen und Abnutzung sind vorläufig, von Claude gesetzt; Abnutzung ist ein
+/// Anteil der Haltbarkeit und gilt nur für Dinge, die sich abnutzen.
 /// </summary>
 internal static class LootTables
 {
     // Wie abgenutzt ein Fund sein kann (Anteil der Haltbarkeit, von bis)
-    private static readonly (double Min, double Max) Ruined = (0.45, 0.9);   // gewöhnliche Werkzeuge der frühen Epochen: fast hin
-    private static readonly (double Min, double Max) Worn = (0.3, 0.8);      // Bronzerüstung, Eisen- und Stahlwerkzeug
-    private static readonly (double Min, double Max) Aged = (0.25, 0.75);    // Eisen- und Stahlrüstung
-    private static readonly (double Min, double Max) Fair = (0.12, 0.45);    // reiche Truhe: noch brauchbar
-    private static readonly (double Min, double Max) Good = (0.03, 0.3);     // reiche Truhe: kaum benutzt
-    private static readonly (double Min, double Max) Mold = (0.1, 0.6);      // Gussformen: Anteil der 25 Güsse
+    private static readonly (double Min, double Max) Ruined = (0.6, 0.95); // gewöhnliche Truhe: fast hin
+    private static readonly (double Min, double Max) Worn = (0.4, 0.8);    // reiche Truhe: Metall und Rüstung, noch eine Weile brauchbar
+    private static readonly (double Min, double Max) Fair = (0.12, 0.45);  // reiche Truhe: Kleidung und Steinzeug
+    private static readonly (double Min, double Max) Good = (0.03, 0.3);   // reiche Steinzeit: kaum benutzt
 
     private static LootEntry E(ushort item, int min, int max, double weight, (double Min, double Max) wear = default, params ushort[] also) =>
         new(item, min, max, weight, wear.Min, wear.Max, also.Length == 0 ? null : also);
@@ -29,28 +27,40 @@ internal static class LootTables
 
     private static ushort Tool(Metal m, MetalTool tool) => Metals.Tool(m, tool);
 
-    private static ushort Ingot(Metal m) => Metals.Ingot(m);
-
-    private static ushort Plate(Metal m) => Part(m, MaterialPart.Plate);
-
-    /// <summary>Ein Bund sind zwei Barren, darum liegen nie mehr als zwei in einer Truhe.</summary>
-    private static ushort Rings(Metal m) => ArmorParts.ChainRings(m);
-
-    private static ushort Platelets(Metal m) => ArmorParts.Platelets(m);
-
     private static ushort Armor(ArmorSpot spot, ArmorForm form, ArmorStuff stuff) => ArmorParts.Id(spot, form, stuff);
 
     private static ushort Pad(ArmorSpot spot, ArmorStuff stuff = ArmorStuff.Linen) => Armor(spot, ArmorForm.Padding, stuff);
 
-    private static ushort Chain(ArmorSpot spot, ArmorStuff metal) => Armor(spot, ArmorForm.Chain, metal);
+    private static ushort CopperChain(ArmorSpot spot) => Armor(spot, ArmorForm.Chain, ArmorStuff.Copper);
 
-    private static ushort Outer(ArmorSpot spot, ArmorForm form, ArmorStuff metal) => Armor(spot, form, metal);
+    private static ushort WoodShield(ShieldSize size) => Shields.Of(null, size);
 
-    private static ushort Shield(Metal? m, ShieldSize size) => Shields.Of(m, size);
+    private static ushort Candle => World.Lamps.ByKey("candle").First;
 
-    private static ushort Flint(StoneAgePart part) => StoneAgeMaterials.Id(StoneAgeStuff.Flint, part);
+    // ---------------- was in jeder Zeit liegen blieb ----------------
 
-    private static ushort Rock(StoneAgePart part) => StoneAgeMaterials.Id(StoneAgeStuff.Stone, part);
+    /// <summary>Steinwerkzeug, das noch ein paar Schläge aushält: der häufigste Werkzeugfund, wie in Vintage Story.</summary>
+    private static LootEntry[] OldStoneTools(double weight) =>
+    [
+        E(ItemIds.FlintAxe, 1, 1, weight, Ruined), E(ItemIds.FlintKnife, 1, 1, weight, Ruined), E(ItemIds.FlintShovel, 1, 1, weight, Ruined),
+        E(ItemIds.FlintSpear, 1, 1, weight, Ruined),
+    ];
+
+    /// <summary>Das Kupferwerkzeug der Truhen, je Sorte mit diesem Gewicht; Spitzhacke und Hammer öffnen am meisten und sind darum am seltensten.</summary>
+    private static LootEntry[] CopperTools(double weight, (double Min, double Max) wear) =>
+    [
+        E(Tool(Metal.Copper, MetalTool.Shovel), 1, 1, weight * 1.4, wear), E(Tool(Metal.Copper, MetalTool.Axe), 1, 1, weight, wear),
+        E(Tool(Metal.Copper, MetalTool.Knife), 1, 1, weight, wear), E(Tool(Metal.Copper, MetalTool.Hoe), 1, 1, weight, wear),
+        E(Part(Metal.Copper, MaterialPart.Spear), 1, 1, weight, wear), E(Tool(Metal.Copper, MetalTool.Hammer), 1, 1, weight * 0.5, wear),
+        E(Tool(Metal.Copper, MetalTool.Pickaxe), 1, 1, weight * 0.5, wear),
+    ];
+
+    /// <summary>Bronze: nur in reichen Truhen, selten, ohne Spitzhacke und Hammer (die Bronzespitzhacke öffnet das Eisenerz).</summary>
+    private static LootEntry[] BronzeTools(double weight) =>
+    [
+        E(Tool(Metal.Bronze, MetalTool.Knife), 1, 1, weight, Worn), E(Tool(Metal.Bronze, MetalTool.Shovel), 1, 1, weight, Worn),
+        E(Tool(Metal.Bronze, MetalTool.Sword), 1, 1, weight, Worn), E(Part(Metal.Bronze, MaterialPart.Spear), 1, 1, weight, Worn),
+    ];
 
     // ---------------- Tabellen ----------------
 
@@ -65,286 +75,141 @@ internal static class LootTables
     /// <summary>Steinzeit: was ein Lager hinterlässt. Feuerstein, Fell, Knochen, Pfeile, ein abgewetzter Speer; Vorrat, der sich hält.</summary>
     private static IReadOnlyList<LootEntry> StonePlain() =>
     [
-        E(ItemIds.Poultice, 1, 3, 7), E(ItemIds.HerbYarrow, 2, 5, 5),
-        E(ItemIds.Flint, 2, 5, 14), E(ItemIds.Stick, 2, 6, 11), E(ItemIds.Cordage, 1, 3, 10), E(ItemIds.Bone, 1, 4, 9),
-        E(ItemIds.Hide, 1, 2, 8), E(ItemIds.Feather, 2, 6, 8),
-        E(ItemIds.FlintArrow, 2, 6, 7), E(ItemIds.StoneArrow, 2, 5, 5),
-        E(ItemRegistry.Head(FlintHead.Blade), 1, 2, 4), E(ItemRegistry.Head(FlintHead.Axe), 1, 2, 4), E(ItemRegistry.Head(FlintHead.Spear), 1, 2, 3),
-        E(ItemRegistry.StoneHead(FlintHead.Axe), 1, 2, 3), E(ItemRegistry.StoneHead(FlintHead.Spear), 1, 2, 2),
-        E(ItemIds.Berries, 2, 5, 6), E(ItemIds.RoastedGrain, 2, 4, 5), E(ItemIds.CookedMeat, 1, 2, 3),
-        E(ItemIds.FlintSpear, 1, 1, 4, Ruined), E(ItemIds.StoneSpear, 1, 1, 3, Ruined), E(ItemIds.FlintKnife, 1, 1, 3, Ruined),
-        E(ItemIds.StoneAxe, 1, 1, 3, Ruined), E(ItemIds.FlintAxe, 1, 1, 3, Ruined), E(ItemIds.WoodClub, 1, 1, 2, Ruined),
-        E(ItemIds.FireDrill, 1, 1, 2, Ruined),
+        E(ItemIds.Poultice, 1, 2, 6), E(ItemIds.HerbYarrow, 2, 4, 5),
+        E(ItemIds.Flint, 2, 5, 14), E(ItemIds.Stick, 3, 8, 12), E(ItemIds.DryGrass, 3, 10, 8), E(ItemIds.StoneChunk, 3, 9, 7), E(ItemIds.Cordage, 1, 3, 9),
+        E(ItemIds.Bone, 1, 4, 8), E(ItemIds.Hide, 1, 1, 5), E(ItemIds.Feather, 2, 6, 7), E(ItemIds.ClayBall, 3, 8, 6),
+        E(ItemIds.FlintArrow, 1, 4, 5), E(ItemIds.StoneArrow, 1, 4, 4),
+        E(ItemRegistry.Head(FlintHead.Blade), 1, 2, 3), E(ItemRegistry.Head(FlintHead.Axe), 1, 1, 3), E(ItemRegistry.StoneHead(FlintHead.Spear), 1, 2, 3),
+        E(ItemIds.Berries, 2, 5, 5), E(ItemIds.RoastedGrain, 2, 4, 5), E(ItemIds.WheatSeeds, 2, 5, 4), E(ItemIds.CarrotSeeds, 2, 4, 4),
+        .. OldStoneTools(2.5), E(ItemIds.WoodClub, 1, 1, 2, Ruined), E(ItemIds.FireDrill, 1, 1, 2, Ruined),
     ];
 
-    /// <summary>Reiche Steinzeit: gute Werkzeuge mit Knochengriff, ein Bogen mit Pfeilen, Fell zum Anziehen, Polster aus Fell, eine Zier aus Knochen.</summary>
+    /// <summary>Reiche Steinzeit: gutes Werkzeug mit Knochengriff, ein Bogen, Fell zum Anziehen, eine Zier aus Knochen. Alles davon macht man zu dieser Zeit selbst.</summary>
     private static IReadOnlyList<LootEntry> StoneRich() =>
     [
-        E(ItemIds.Poultice, 2, 5, 6), E(ItemIds.HerbYarrow, 3, 6, 3), E(ItemIds.HerbLavender, 2, 4, 2),
-        E(ItemIds.Flint, 3, 6, 5), E(ItemIds.Cordage, 2, 5, 6), E(ItemIds.Bone, 3, 6, 5), E(ItemIds.Hide, 2, 4, 6), E(ItemIds.Feather, 4, 9, 5),
-        E(ItemIds.FlintArrow, 4, 9, 6), E(ItemIds.StoneArrow, 3, 7, 4), E(ItemIds.SimpleBow, 1, 1, 4, Good),
-        E(ItemRegistry.Head(FlintHead.Spear), 2, 3, 3), E(ItemRegistry.Head(FlintHead.Axe), 2, 3, 3),
-        E(ItemIds.FlintAxe, 1, 1, 6, Good), E(ItemIds.StoneAxe, 1, 1, 5, Good), E(ItemIds.FlintSpear, 1, 1, 6, Good), E(ItemIds.StoneSpear, 1, 1, 4, Good),
-        E(ItemIds.FlintKnifeBone, 1, 1, 4, Good), E(ItemIds.StoneKnifeBone, 1, 1, 3, Good), E(ItemIds.FlintAxeBone, 1, 1, 3, Good),
-        E(ItemIds.StoneAxeBone, 1, 1, 3, Good), E(ItemIds.FlintSickle, 1, 1, 2, Good), E(ItemIds.BoneSickle, 1, 1, 2, Good),
-        E(ItemIds.StoneClub, 1, 1, 2, Good), E(ItemIds.StoneMallet, 1, 1, 2, Good),
-        E(ItemIds.FurVest, 1, 1, 3, Fair), E(ItemIds.FurHat, 1, 1, 3, Fair), E(ItemIds.FurCoat, 1, 1, 3, Fair), E(ItemIds.FurLeggings, 1, 1, 2, Fair),
-        E(ItemIds.FurBoots, 1, 1, 2, Fair),
-        E(Pad(ArmorSpot.Chest, ArmorStuff.Fur), 1, 1, 3, Fair), E(Pad(ArmorSpot.Helm, ArmorStuff.Fur), 1, 1, 3, Fair),
-        E(Pad(ArmorSpot.Thighs, ArmorStuff.Fur), 1, 1, 2, Fair),
+        E(ItemIds.Poultice, 2, 4, 6), E(ItemIds.HerbYarrow, 3, 6, 3), E(ItemIds.HerbLavender, 2, 4, 2),
+        E(ItemIds.Flint, 3, 8, 6), E(ItemIds.Cordage, 2, 5, 6), E(ItemIds.Bone, 3, 6, 5), E(ItemIds.Hide, 1, 3, 5), E(ItemIds.Feather, 4, 9, 5),
+        E(ItemIds.ClayBall, 6, 14, 5), E(ItemIds.WheatSeeds, 4, 8, 4), E(ItemIds.CarrotSeeds, 4, 7, 4), E(ItemIds.FlaxSeeds, 3, 6, 4),
+        E(ItemIds.FlintArrow, 3, 8, 5), E(ItemIds.StoneArrow, 3, 7, 4), E(ItemIds.SimpleBow, 1, 1, 3, Good),
+        E(ItemIds.FlintAxe, 1, 1, 4, Good), E(ItemIds.StoneAxe, 1, 1, 3, Good), E(ItemIds.FlintSpear, 1, 1, 4, Good), E(ItemIds.StoneSpear, 1, 1, 3, Good),
+        E(ItemIds.FlintKnifeBone, 1, 1, 3, Good), E(ItemIds.FlintAxeBone, 1, 1, 2, Good), E(ItemIds.StoneAxeBone, 1, 1, 2, Good),
+        E(ItemIds.FlintSickle, 1, 1, 2, Good), E(ItemIds.BoneSickle, 1, 1, 2, Good), E(ItemIds.StoneClub, 1, 1, 2, Good), E(ItemIds.StoneMallet, 1, 1, 2, Good),
+        E(ItemIds.FurVest, 1, 1, 2, Fair), E(ItemIds.FurHat, 1, 1, 2, Fair), E(ItemIds.FurCoat, 1, 1, 1.5, Fair), E(ItemIds.FurLeggings, 1, 1, 1.5, Fair),
+        E(ItemIds.FurBoots, 1, 1, 2, Fair), E(Pad(ArmorSpot.Helm, ArmorStuff.Fur), 1, 1, 1.5, Fair),
         E(Armor(ArmorSpot.Crest, ArmorForm.Crest, ArmorStuff.Bone), 1, 1, 1),
-        E(ItemIds.Berries, 3, 7, 5), E(ItemIds.RoastedGrain, 3, 6, 4), E(ItemIds.CookedMeat, 2, 4, 4),
+        E(ItemIds.RoastedGrain, 3, 6, 4), E(ItemIds.CookedMeat, 1, 3, 3),
     ];
 
-    /// <summary>Kupferzeit: Barren und Erz, Tonware, Kettenringe und Plättchen, Leinen, ein abgewetztes Kupferwerkzeug.</summary>
-    private static IReadOnlyList<LootEntry> CopperPlain()
-    {
-        var cu = Metal.Copper;
-        return
-        [
-            E(ItemIds.LinenBandage, 1, 3, 7), E(ItemIds.Poultice, 1, 2, 4), E(ItemIds.HerbTea, 1, 2, 3),
-            E(Ingot(cu), 1, 2, 10), E(ItemIds.CopperNugget, 2, 5, 12), E(ItemIds.Charcoal, 2, 6, 7), E(ItemIds.Flint, 2, 4, 4),
-            E(ItemIds.Cordage, 2, 4, 5), E(ItemIds.Linen, 2, 6, 6),
-            E(Tool(cu, MetalTool.Pickaxe), 1, 1, 3.5, Ruined), E(Tool(cu, MetalTool.Axe), 1, 1, 3.5, Ruined), E(Tool(cu, MetalTool.Shovel), 1, 1, 3, Ruined),
-            E(Tool(cu, MetalTool.Knife), 1, 1, 3.5, Ruined), E(Tool(cu, MetalTool.Hoe), 1, 1, 2, Ruined),
-            E(Part(cu, MaterialPart.Spear), 1, 1, 3, Ruined), E(Part(cu, MaterialPart.Javelin), 1, 1, 2, Ruined),
-            E(ItemIds.Bowl, 1, 2, 5), E(ItemIds.CookingPot, 1, 1, 3), E(ItemIds.Cup, 1, 2, 4), E(BlockIds.Vessel, 1, 1, 3), E(ItemIds.Crucible, 1, 1, 3),
-            E(ItemIds.Brick, 2, 6, 4),
-            E(Rings(cu), 1, 1, 7), E(Platelets(cu), 4, 12, 7), E(Plate(cu), 1, 2, 4),
-            E(Part(cu, MaterialPart.Arrow), 3, 8, 6), E(Part(cu, MaterialPart.Arrowhead), 3, 8, 4), E(ItemIds.FlintArrow, 3, 8, 3),
-            E(Pad(ArmorSpot.Chest), 1, 1, 2.5, Worn), E(Pad(ArmorSpot.Helm), 1, 1, 2, Worn), E(Pad(ArmorSpot.Thighs), 1, 1, 1.5, Worn),
-        ];
-    }
+    /// <summary>Kupferzeit: Vorräte, Saat, Ton und Tonware, ein paar Kupferbrocken; Kupferwerkzeug in etwa jeder zwanzigsten Truhe.</summary>
+    private static IReadOnlyList<LootEntry> CopperPlain() =>
+    [
+        E(ItemIds.Poultice, 1, 2, 5), E(ItemIds.LinenBandage, 1, 2, 3),
+        E(ItemIds.Flint, 2, 5, 9), E(ItemIds.Stick, 3, 9, 9), E(ItemIds.DryGrass, 4, 12, 6), E(ItemIds.Cordage, 1, 3, 7), E(ItemIds.Charcoal, 2, 6, 6),
+        E(ItemIds.Firewood, 3, 8, 6), E(ItemIds.ClayBall, 4, 12, 8), E(ItemIds.Bone, 1, 4, 4), E(ItemIds.FlaxFibers, 2, 8, 5), E(ItemIds.Linen, 1, 2, 3),
+        E(ItemIds.WheatSeeds, 3, 6, 4), E(ItemIds.CarrotSeeds, 2, 5, 4), E(ItemIds.OnionSeeds, 2, 5, 4), E(ItemIds.FlaxSeeds, 2, 5, 3), E(ItemIds.Wheat, 4, 10, 4),
+        E(ItemIds.Bowl, 1, 2, 4), E(ItemIds.Cup, 1, 2, 3), E(ItemIds.CookingPot, 1, 1, 2), E(ItemIds.Brick, 2, 5, 2),
+        E(ItemIds.CopperNugget, 1, 4, 6), E(ItemIds.FlintArrow, 2, 6, 4), E(Part(Metal.Copper, MaterialPart.Arrow), 1, 3, 1),
+        .. OldStoneTools(2.5), .. CopperTools(0.35, Ruined),
+    ];
 
-    /// <summary>Reiche Kupferzeit: gutes Kupferwerkzeug und ein Schwert, ein Kupferbogen, ein Schild, Kette mit Polster darunter.</summary>
-    private static IReadOnlyList<LootEntry> CopperRich()
-    {
-        var cu = Metal.Copper;
-        return
-        [
-            E(ItemIds.LinenBandage, 2, 5, 6), E(ItemIds.HerbTea, 2, 3, 4),
-            E(Ingot(cu), 2, 5, 9), E(ItemIds.CopperNugget, 3, 7, 5), E(ItemIds.Linen, 4, 9, 5), E(Plate(cu), 2, 4, 5),
-            E(Rings(cu), 1, 2, 6), E(Platelets(cu), 6, 16, 6),
-            E(Tool(cu, MetalTool.Pickaxe), 1, 1, 5, Good), E(Tool(cu, MetalTool.Axe), 1, 1, 5, Good), E(Tool(cu, MetalTool.Shovel), 1, 1, 4, Good),
-            E(Tool(cu, MetalTool.Knife), 1, 1, 4, Good), E(Tool(cu, MetalTool.Hoe), 1, 1, 2, Good), E(Tool(cu, MetalTool.Sword), 1, 1, 5, Good),
-            E(Tool(cu, MetalTool.Hammer), 1, 1, 3, Good), E(Part(cu, MaterialPart.Spear), 1, 1, 4, Good), E(Part(cu, MaterialPart.Javelin), 1, 1, 3, Good),
-            E(Part(cu, MaterialPart.Sickle), 1, 1, 2, Good),
-            E(ItemIds.CopperBow, 1, 1, 4, Good), E(Part(cu, MaterialPart.Arrow), 4, 10, 6),
-            E(Shield(cu, ShieldSize.Buckler), 1, 1, 3, Fair), E(Shield(cu, ShieldSize.Round), 1, 1, 2, Fair),
-            E(Pad(ArmorSpot.Helm), 1, 1, 3, Fair, Chain(ArmorSpot.Helm, ArmorStuff.Copper)),
-            E(Pad(ArmorSpot.Chest), 1, 1, 3, Fair, Chain(ArmorSpot.Chest, ArmorStuff.Copper)),
-            E(Armor(ArmorSpot.Visor, ArmorForm.Visor, ArmorStuff.Copper), 1, 1, 1.5, Fair),
-            E(ItemIds.CookingPot, 1, 1, 2), E(BlockIds.Vessel, 1, 2, 3),
-        ];
-    }
+    /// <summary>Reiche Kupferzeit: mehr Brocken, manchmal ein Barren oder ein Kupferwerkzeug, das noch eine Weile hält.</summary>
+    private static IReadOnlyList<LootEntry> CopperRich() =>
+    [
+        E(ItemIds.LinenBandage, 1, 3, 6), E(ItemIds.Poultice, 2, 3, 3),
+        E(ItemIds.CopperNugget, 3, 8, 8), E(Metals.Ingot(Metal.Copper), 1, 2, 3), E(ItemIds.Charcoal, 4, 10, 6), E(ItemIds.ClayBall, 8, 18, 6),
+        E(ItemIds.Cordage, 2, 5, 6), E(ItemIds.Linen, 2, 5, 5), E(ItemIds.FlaxFibers, 4, 12, 5), E(ItemIds.Hide, 1, 3, 4), E(ItemIds.Feather, 4, 9, 4),
+        E(ItemIds.WheatSeeds, 5, 9, 4), E(ItemIds.OnionSeeds, 4, 7, 4), E(ItemIds.FlaxSeeds, 4, 7, 4), E(ItemIds.TurnipSeeds, 4, 7, 4),
+        E(ItemIds.CookingPot, 1, 1, 3), E(ItemIds.Bowl, 1, 3, 3), E(ItemIds.Crucible, 1, 1, 2), E(BlockIds.Vessel, 1, 1, 3), E(ItemIds.Brick, 3, 8, 3),
+        E(ItemIds.FlintArrow, 4, 9, 4), E(Part(Metal.Copper, MaterialPart.Arrow), 2, 6, 2), E(ItemIds.SimpleBow, 1, 1, 2, Fair),
+        E(ItemIds.FurVest, 1, 1, 1.5, Fair), E(ItemIds.FurBoots, 1, 1, 1.5, Fair), .. CopperTools(0.8, Worn),
+    ];
 
-    /// <summary>Bronzezeit: Bronze, Zinn und Zinnerz, Leder und Nähzeug, abgenutzte Rüstungsteile aus Kupfer und Bronze, Bronzewaffen.</summary>
-    private static IReadOnlyList<LootEntry> BronzePlain()
-    {
-        var cu = Metal.Copper;
-        var bz = Metal.Bronze;
-        var stuffBz = ArmorStuff.Bronze;
-        var stuffCu = ArmorStuff.Copper;
-        return
-        [
-            E(ItemIds.LinenBandage, 1, 3, 6), E(ItemIds.HoneyBandage, 1, 2, 5), E(ItemIds.WoundSalve, 1, 2, 5),
-            E(Ingot(bz), 1, 3, 10), E(Ingot(Metal.Tin), 1, 2, 6), E(ItemIds.Cassiterite, 2, 5, 6), E(Ingot(cu), 1, 2, 4), E(ItemIds.Charcoal, 2, 6, 5),
-            E(Tool(bz, MetalTool.Pickaxe), 1, 1, 3, Ruined), E(Tool(bz, MetalTool.Axe), 1, 1, 3, Ruined), E(Tool(bz, MetalTool.Shovel), 1, 1, 2.5, Ruined),
-            E(Tool(bz, MetalTool.Knife), 1, 1, 3, Ruined), E(Tool(bz, MetalTool.Hoe), 1, 1, 2, Ruined), E(Tool(bz, MetalTool.Sword), 1, 1, 3, Ruined),
-            E(Part(bz, MaterialPart.Spear), 1, 1, 3, Ruined), E(Part(bz, MaterialPart.Javelin), 1, 1, 2, Ruined),
-            E(Rings(bz), 1, 1, 7), E(Rings(cu), 1, 1, 3), E(Platelets(bz), 4, 12, 7), E(Platelets(cu), 3, 8, 3),
-            E(Pad(ArmorSpot.Chest), 1, 1, 2, Worn), E(Pad(ArmorSpot.Helm), 1, 1, 2, Worn),
-            E(Chain(ArmorSpot.Chest, stuffCu), 1, 1, 2, Worn), E(Chain(ArmorSpot.Helm, stuffCu), 1, 1, 1.5, Worn),
-            E(Chain(ArmorSpot.Chest, stuffBz), 1, 1, 2, Worn), E(Chain(ArmorSpot.Helm, stuffBz), 1, 1, 2, Worn), E(Chain(ArmorSpot.Thighs, stuffBz), 1, 1, 1.5, Worn),
-            E(Outer(ArmorSpot.Chest, ArmorForm.Scale, stuffBz), 1, 1, 1.5, Worn), E(Outer(ArmorSpot.Chest, ArmorForm.Lamellar, stuffBz), 1, 1, 1.5, Worn),
-            E(Outer(ArmorSpot.Chest, ArmorForm.Scale, stuffCu), 1, 1, 1, Worn), E(Outer(ArmorSpot.Helm, ArmorForm.Lamellar, stuffCu), 1, 1, 1, Worn),
-            E(ItemIds.SewingKit, 1, 1, 4, (0.2, 0.7)), E(ItemIds.Leather, 2, 5, 7), E(ItemIds.Linen, 2, 6, 5), E(ItemIds.Cordage, 2, 5, 4),
-            E(Part(bz, MaterialPart.Arrow), 3, 8, 5), E(Plate(bz), 1, 2, 3),
-        ];
-    }
+    /// <summary>Bronzezeit: Vorräte eines Hofs, Leder und Leinen, etwas Kupfer- und Zinnerz.</summary>
+    private static IReadOnlyList<LootEntry> BronzePlain() =>
+    [
+        E(ItemIds.Poultice, 1, 2, 4), E(ItemIds.LinenBandage, 1, 2, 4),
+        E(ItemIds.Flint, 2, 5, 6), E(ItemIds.Stick, 3, 9, 7), E(ItemIds.Cordage, 1, 4, 7), E(ItemIds.Charcoal, 2, 7, 7), E(ItemIds.Firewood, 3, 9, 6),
+        E(ItemIds.ClayBall, 4, 12, 6), E(ItemIds.Bone, 2, 6, 5), E(ItemIds.Feather, 3, 9, 5), E(ItemIds.FlaxFibers, 2, 9, 5), E(ItemIds.Linen, 1, 3, 4),
+        E(ItemIds.Leather, 1, 2, 2), E(ItemIds.Tallow, 1, 3, 4), E(ItemIds.Beeswax, 1, 2, 2),
+        E(ItemIds.RyeSeeds, 3, 7, 4), E(ItemIds.TurnipSeeds, 2, 5, 4), E(ItemIds.CabbageSeeds, 2, 4, 4), E(ItemIds.FlaxSeeds, 2, 5, 3), E(ItemIds.Rye, 5, 12, 5),
+        E(ItemIds.Bowl, 1, 2, 3), E(ItemIds.Cup, 1, 2, 3), E(ItemIds.CopperNugget, 1, 4, 5), E(ItemIds.Cassiterite, 1, 3, 3),
+        E(ItemIds.FlintArrow, 2, 6, 3), E(Part(Metal.Copper, MaterialPart.Arrow), 1, 4, 1.5), .. OldStoneTools(1.8), .. CopperTools(0.4, Ruined),
+    ];
 
-    /// <summary>Reiche Bronzezeit: gute Bronzewaffen und -werkzeuge, ein Schild, ein ganzer Satz für eine Stelle (Polster, Kette, Schuppen oder Lamellen).</summary>
-    private static IReadOnlyList<LootEntry> BronzeRich()
-    {
-        var bz = Metal.Bronze;
-        var stuff = ArmorStuff.Bronze;
-        return
-        [
-            E(ItemIds.HoneyBandage, 2, 4, 5), E(ItemIds.WoundSalve, 2, 3, 5), E(ItemIds.Tincture, 1, 2, 4),
-            E(Ingot(bz), 2, 5, 9), E(Ingot(Metal.Tin), 2, 4, 5), E(ItemIds.Cassiterite, 3, 7, 4), E(ItemIds.Leather, 4, 8, 5),
-            E(ItemIds.SewingKit, 1, 1, 3, Fair), E(Rings(bz), 1, 2, 5), E(Platelets(bz), 6, 16, 5), E(Plate(bz), 2, 4, 4),
-            E(Tool(bz, MetalTool.Pickaxe), 1, 1, 5, Good), E(Tool(bz, MetalTool.Axe), 1, 1, 5, Good), E(Tool(bz, MetalTool.Shovel), 1, 1, 3, Good),
-            E(Tool(bz, MetalTool.Knife), 1, 1, 4, Good), E(Tool(bz, MetalTool.Sword), 1, 1, 5, Good), E(Tool(bz, MetalTool.Hammer), 1, 1, 3, Good),
-            E(Tool(bz, MetalTool.Hoe), 1, 1, 2, Good), E(Part(bz, MaterialPart.Spear), 1, 1, 4, Good), E(Part(bz, MaterialPart.Javelin), 1, 1, 3, Good),
-            E(Part(bz, MaterialPart.Longsword), 1, 1, 3, Good), E(Part(bz, MaterialPart.Mace), 1, 1, 3, Good), E(Part(bz, MaterialPart.BattleAxe), 1, 1, 3, Good),
-            E(Shield(bz, ShieldSize.Round), 1, 1, 3, Fair), E(Shield(bz, ShieldSize.Buckler), 1, 1, 2.5, Fair),
-            E(Pad(ArmorSpot.Chest), 1, 1, 3, Fair, Chain(ArmorSpot.Chest, stuff), Outer(ArmorSpot.Chest, ArmorForm.Scale, stuff)),
-            E(Pad(ArmorSpot.Helm), 1, 1, 2.5, Fair, Chain(ArmorSpot.Helm, stuff), Outer(ArmorSpot.Helm, ArmorForm.Lamellar, stuff)),
-            E(Pad(ArmorSpot.Thighs), 1, 1, 2, Fair, Chain(ArmorSpot.Thighs, stuff), Outer(ArmorSpot.Thighs, ArmorForm.Lamellar, stuff)),
-            E(Pad(ArmorSpot.Shoulders), 1, 1, 2, Fair, Chain(ArmorSpot.Shoulders, stuff), Outer(ArmorSpot.Shoulders, ArmorForm.Scale, stuff)),
-            E(Armor(ArmorSpot.Visor, ArmorForm.Visor, stuff), 1, 1, 2, Good),
-            E(Part(bz, MaterialPart.Arrow), 4, 10, 5),
-        ];
-    }
+    /// <summary>Reiche Bronzezeit: Nähzeug, Leder, einzelne Barren aus Kupfer und Zinn, abgenutzte Kupferrüstung; sehr selten ein Stück aus Bronze.</summary>
+    private static IReadOnlyList<LootEntry> BronzeRich() =>
+    [
+        E(ItemIds.LinenBandage, 2, 3, 5), E(ItemIds.HoneyBandage, 1, 2, 3),
+        E(Metals.Ingot(Metal.Copper), 1, 2, 3), E(Metals.Ingot(Metal.Tin), 1, 1, 2), E(ItemIds.CopperNugget, 3, 8, 6), E(ItemIds.Cassiterite, 2, 5, 4),
+        E(ItemIds.Charcoal, 5, 12, 5), E(ItemIds.Leather, 1, 4, 4), E(ItemIds.Linen, 2, 6, 5), E(ItemIds.Cordage, 3, 6, 5), E(ItemIds.Beeswax, 1, 4, 4),
+        E(ItemIds.SewingKit, 1, 1, 2, Worn), E(ItemIds.RyeSeeds, 5, 9, 4), E(ItemIds.CabbageSeeds, 3, 6, 4), E(ItemIds.TurnipSeeds, 4, 8, 4), E(ItemIds.Rye, 8, 18, 4),
+        E(ItemIds.CookingPot, 1, 1, 2), E(BlockIds.Vessel, 1, 1, 3), E(Part(Metal.Copper, MaterialPart.Arrow), 3, 8, 3),
+        E(ItemIds.FurCoat, 1, 1, 1.5, Fair), E(ItemIds.FurLeggings, 1, 1, 1.5, Fair), E(Pad(ArmorSpot.Chest), 1, 1, 1.2, Worn), E(WoodShield(ShieldSize.Buckler), 1, 1, 1.5, Worn),
+        E(Pad(ArmorSpot.Helm), 1, 1, 0.8, Worn, CopperChain(ArmorSpot.Helm)), .. CopperTools(0.6, Worn), .. BronzeTools(0.3),
+    ];
 
-    /// <summary>Eisenzeit: Eisen und Erz, Waffen und Rüstungsteile aus Eisen (abgenutzt), Schilde, alte Fackelhalter, Eisenpfeile.</summary>
-    private static IReadOnlyList<LootEntry> IronPlain()
-    {
-        var fe = Metal.Iron;
-        var stuff = ArmorStuff.Iron;
-        return
-        [
-            E(ItemIds.WaxedBandage, 2, 3, 7), E(ItemIds.Tincture, 1, 2, 4),
-            E(Ingot(fe), 1, 3, 10), E(ItemIds.IronOreChunk, 2, 5, 6), E(ItemIds.Coal, 2, 5, 4), E(ItemIds.Charcoal, 3, 6, 3),
-            E(Tool(fe, MetalTool.Pickaxe), 1, 1, 3, Worn), E(Tool(fe, MetalTool.Axe), 1, 1, 3, Worn), E(Tool(fe, MetalTool.Shovel), 1, 1, 2.5, Worn),
-            E(Tool(fe, MetalTool.Knife), 1, 1, 3, Worn), E(Tool(fe, MetalTool.Hoe), 1, 1, 2, Worn), E(Tool(fe, MetalTool.Hammer), 1, 1, 2, Worn),
-            E(Tool(fe, MetalTool.Sword), 1, 1, 3, Worn),
-            E(Part(fe, MaterialPart.Spear), 1, 1, 2.5, Worn), E(Part(fe, MaterialPart.Javelin), 1, 1, 2, Worn), E(Part(fe, MaterialPart.Mace), 1, 1, 2, Worn),
-            E(Part(fe, MaterialPart.BattleAxe), 1, 1, 2, Worn), E(Part(fe, MaterialPart.WarPick), 1, 1, 2, Worn), E(Part(fe, MaterialPart.Halberd), 1, 1, 1.5, Worn),
-            E(Rings(fe), 1, 1, 6), E(Platelets(fe), 4, 12, 6), E(Plate(fe), 1, 2, 4),
-            E(Chain(ArmorSpot.Helm, stuff), 1, 1, 2, Aged), E(Chain(ArmorSpot.Chest, stuff), 1, 1, 2, Aged), E(Chain(ArmorSpot.Thighs, stuff), 1, 1, 1.5, Aged),
-            E(Chain(ArmorSpot.Shins, stuff), 1, 1, 1.5, Aged),
-            E(Outer(ArmorSpot.Helm, ArmorForm.Plate, stuff), 1, 1, 1.5, Aged), E(Outer(ArmorSpot.Chest, ArmorForm.Plate, stuff), 1, 1, 1.5, Aged),
-            E(Outer(ArmorSpot.Shins, ArmorForm.Plate, stuff), 1, 1, 1.5, Aged), E(Outer(ArmorSpot.Chest, ArmorForm.Brigandine, stuff), 1, 1, 1.5, Aged),
-            E(Outer(ArmorSpot.Chest, ArmorForm.Scale, stuff), 1, 1, 1, Aged), E(Outer(ArmorSpot.Helm, ArmorForm.Lamellar, stuff), 1, 1, 1, Aged),
-            E(Armor(ArmorSpot.Visor, ArmorForm.Visor, stuff), 1, 1, 1.5, Aged),
-            E(Pad(ArmorSpot.Chest), 1, 1, 2, Aged), E(Pad(ArmorSpot.Helm, ArmorStuff.Fur), 1, 1, 1.5, Aged),
-            E(Shield(null, ShieldSize.Round), 1, 1, 2.5, Worn), E(Shield(null, ShieldSize.Buckler), 1, 1, 2, Worn),
-            E(Shield(fe, ShieldSize.Buckler), 1, 1, 2, Worn), E(Shield(fe, ShieldSize.Round), 1, 1, 1.5, Worn),
-            E(TorchHolders.Old.First, 1, 2, 5),
-            E(Part(fe, MaterialPart.Arrow), 3, 8, 5), E(ItemIds.IronBolt, 3, 6, 2),
-            E(ItemIds.Leather, 2, 5, 4), E(ItemIds.SewingKit, 1, 1, 3, (0.2, 0.7)),
-        ];
-    }
+    /// <summary>Eisenzeit: Kerzen, alte Fackelhalter, Kohle, Holzschilde und Vorräte. Das Eisen selbst ist längst verrostet.</summary>
+    private static IReadOnlyList<LootEntry> IronPlain() =>
+    [
+        E(ItemIds.LinenBandage, 1, 2, 6), E(ItemIds.Poultice, 1, 2, 3),
+        E(TorchHolders.Old.First, 1, 2, 5), E(Candle, 1, 3, 5), E(ItemIds.Coal, 1, 4, 4), E(ItemIds.Charcoal, 3, 8, 6), E(ItemIds.Firewood, 4, 10, 5),
+        E(ItemIds.Stick, 4, 10, 5), E(ItemIds.Cordage, 2, 4, 7), E(ItemIds.Bone, 2, 7, 6), E(ItemIds.Linen, 1, 3, 5), E(ItemIds.FlaxFibers, 3, 9, 4),
+        E(ItemIds.Leather, 1, 2, 2.5), E(ItemIds.Tallow, 1, 4, 4), E(ItemIds.Feather, 3, 9, 4), E(ItemIds.StoneChunk, 5, 14, 5),
+        E(ItemIds.WheatSeeds, 3, 7, 4), E(ItemIds.ParsnipSeeds, 2, 5, 4), E(ItemIds.CabbageSeeds, 2, 5, 3), E(ItemIds.Wheat, 5, 12, 5),
+        E(ItemIds.Bowl, 1, 2, 3), E(ItemIds.Cup, 1, 3, 3), E(ItemIds.CopperNugget, 1, 4, 3), E(Part(Metal.Copper, MaterialPart.Arrow), 1, 5, 3),
+        E(WoodShield(ShieldSize.Buckler), 1, 1, 1.2, Ruined), E(WoodShield(ShieldSize.Round), 1, 1, 1, Ruined), .. OldStoneTools(1.5), .. CopperTools(0.4, Ruined),
+    ];
 
-    /// <summary>Reiche Eisenzeit: gute Waffen aller Arten, volle Rüstungssätze (Polster, Kette, Platte) für eine Stelle, ein Turmschild, mehr alte Fackelhalter.</summary>
-    private static IReadOnlyList<LootEntry> IronRich()
-    {
-        var fe = Metal.Iron;
-        var stuff = ArmorStuff.Iron;
-        return
-        [
-            E(ItemIds.WaxedBandage, 3, 4, 6), E(ItemIds.HealingDraught, 1, 2, 5), E(ItemIds.Tincture, 2, 3, 3),
-            E(Ingot(fe), 2, 5, 8), E(Plate(fe), 2, 4, 4), E(Rings(fe), 1, 2, 4), E(Platelets(fe), 6, 16, 4), E(ItemIds.Leather, 4, 8, 3),
-            E(Tool(fe, MetalTool.Pickaxe), 1, 1, 4, Good), E(Tool(fe, MetalTool.Axe), 1, 1, 4, Good), E(Tool(fe, MetalTool.Shovel), 1, 1, 3, Good),
-            E(Tool(fe, MetalTool.Knife), 1, 1, 3, Good), E(Tool(fe, MetalTool.Hammer), 1, 1, 3, Good), E(Tool(fe, MetalTool.Sword), 1, 1, 5, Good),
-            E(Part(fe, MaterialPart.Longsword), 1, 1, 4, Good), E(Part(fe, MaterialPart.Spear), 1, 1, 3, Good),
-            E(Part(fe, MaterialPart.Mace), 1, 1, 3, Good), E(Part(fe, MaterialPart.BattleAxe), 1, 1, 3, Good), E(Part(fe, MaterialPart.WarPick), 1, 1, 3, Good),
-            E(Part(fe, MaterialPart.Halberd), 1, 1, 2.5, Good), E(Part(fe, MaterialPart.GreatAxe), 1, 1, 2.5, Good), E(Part(fe, MaterialPart.Pike), 1, 1, 2, Good),
-            E(Pad(ArmorSpot.Chest), 1, 1, 3, Fair, Chain(ArmorSpot.Chest, stuff), Outer(ArmorSpot.Chest, ArmorForm.Plate, stuff)),
-            E(Pad(ArmorSpot.Helm), 1, 1, 3, Fair, Chain(ArmorSpot.Helm, stuff), Outer(ArmorSpot.Helm, ArmorForm.Plate, stuff)),
-            E(Pad(ArmorSpot.Helm), 1, 1, 2, Fair, Chain(ArmorSpot.Helm, stuff), Outer(ArmorSpot.Helm, ArmorForm.Plate, stuff),
-                Armor(ArmorSpot.Visor, ArmorForm.Visor, stuff)),
-            E(Pad(ArmorSpot.Thighs), 1, 1, 2, Fair, Chain(ArmorSpot.Thighs, stuff), Outer(ArmorSpot.Thighs, ArmorForm.Plate, stuff)),
-            E(Pad(ArmorSpot.Chest), 1, 1, 2, Fair, Chain(ArmorSpot.Chest, stuff), Outer(ArmorSpot.Chest, ArmorForm.Brigandine, stuff)),
-            E(Pad(ArmorSpot.Shins), 1, 1, 1.5, Fair, Chain(ArmorSpot.Shins, stuff), Outer(ArmorSpot.Shins, ArmorForm.Plate, stuff)),
-            E(Shield(fe, ShieldSize.Tower), 1, 1, 2, Fair), E(Shield(fe, ShieldSize.Round), 1, 1, 3, Fair), E(Shield(fe, ShieldSize.Buckler), 1, 1, 2, Fair),
-            E(TorchHolders.Old.First, 2, 4, 7),
-            E(Part(fe, MaterialPart.Arrow), 4, 10, 4), E(ItemIds.IronBolt, 4, 8, 3),
-        ];
-    }
+    /// <summary>Reiche Eisenzeit: mehr Fackelhalter und Kerzen, Leder und Nähzeug, abgenutzte Kupferrüstung, selten eine Waffe aus Bronze.</summary>
+    private static IReadOnlyList<LootEntry> IronRich() =>
+    [
+        E(ItemIds.LinenBandage, 2, 3, 4), E(ItemIds.HoneyBandage, 1, 2, 3), E(ItemIds.WoundSalve, 1, 1, 1.5),
+        E(TorchHolders.Old.First, 1, 3, 6), E(Candle, 2, 6, 5), E(ItemIds.Coal, 3, 8, 5), E(ItemIds.Leather, 2, 4, 5), E(ItemIds.SewingKit, 1, 1, 2, Worn),
+        E(ItemIds.Linen, 3, 7, 5), E(ItemIds.Cordage, 3, 7, 5), E(ItemIds.Beeswax, 2, 5, 4), E(Metals.Ingot(Metal.Copper), 1, 2, 3), E(Metals.Ingot(Metal.Tin), 1, 1, 2),
+        E(ItemIds.ParsnipSeeds, 4, 8, 4), E(ItemIds.WheatSeeds, 6, 10, 3), E(ItemIds.Wheat, 8, 18, 4), E(Part(Metal.Copper, MaterialPart.Arrow), 4, 10, 4),
+        E(WoodShield(ShieldSize.Round), 1, 1, 2, Worn), E(WoodShield(ShieldSize.Buckler), 1, 1, 1.5, Worn), E(Pad(ArmorSpot.Thighs), 1, 1, 1.2, Worn),
+        E(Pad(ArmorSpot.Helm), 1, 1, 0.8, Worn, CopperChain(ArmorSpot.Helm)), E(Pad(ArmorSpot.Chest), 1, 1, 0.6, Worn, CopperChain(ArmorSpot.Chest)),
+        E(ItemIds.FurCoat, 1, 1, 1.5, Fair), .. CopperTools(0.55, Worn), .. BronzeTools(0.4),
+    ];
 
-    /// <summary>Mechanik: Zahnräder, Achsen, Rohre, Gusseisen und erster Stahl, Gussformen, Kohle, Werkzeug aus Eisen und Stahl.</summary>
-    private static IReadOnlyList<LootEntry> MechanicsPlain()
-    {
-        var fe = Metal.Iron;
-        var st = Metal.Steel;
-        return
-        [
-            E(ItemIds.WaxedBandage, 3, 4, 6), E(ItemIds.HealingDraught, 1, 2, 4),
-            E(Ingot(fe), 2, 4, 8), E(ItemIds.PigIron, 1, 3, 5), E(ItemIds.BlisterSteel, 1, 2, 4), E(Ingot(st), 1, 2, 3), E(ItemIds.Coal, 3, 8, 8),
-            E(ItemIds.CopperWire, 3, 8, 5), E(Plate(fe), 1, 3, 4),
-            E(ItemIds.CastIronGear, 1, 2, 6), E(ItemIds.CastIronPipe, 2, 5, 6), E(ItemIds.Gear, 1, 3, 5), E(BlockIds.Axle, 2, 5, 6),
-            E(BlockIds.AngledGear, 1, 2, 3), E(BlockIds.LargeGear, 1, 1, 2), E(BlockIds.Lever, 1, 2, 2), E(BlockIds.Hopper, 1, 1, 2), E(BlockIds.Chute, 2, 4, 2),
-            E(Metals.Mold(MoldShape.Ingot), 1, 1, 2, Mold), E(Metals.Mold(MoldShape.Pickaxe), 1, 1, 1.5, Mold), E(Metals.Mold(MoldShape.Axe), 1, 1, 1.5, Mold),
-            E(Metals.Mold(MoldShape.Sword), 1, 1, 1.5, Mold), E(Metals.Mold(MoldShape.Hammer), 1, 1, 1.5, Mold),
-            E(Metals.Mold(MoldShape.Gear), 1, 1, 1.5, Mold), E(Metals.Mold(MoldShape.Pipe), 1, 1, 1.5, Mold), E(Metals.Mold(MoldShape.Pot), 1, 1, 1, Mold),
-            E(Tool(fe, MetalTool.Pickaxe), 1, 1, 3, Worn), E(Tool(fe, MetalTool.Axe), 1, 1, 3, Worn), E(Tool(fe, MetalTool.Shovel), 1, 1, 2, Worn),
-            E(Tool(fe, MetalTool.Hammer), 1, 1, 3, Worn), E(Tool(fe, MetalTool.Sword), 1, 1, 3, Worn),
-            E(Tool(st, MetalTool.Pickaxe), 1, 1, 2.5, Worn), E(Tool(st, MetalTool.Axe), 1, 1, 2.5, Worn), E(Tool(st, MetalTool.Shovel), 1, 1, 2, Worn),
-            E(Tool(st, MetalTool.Knife), 1, 1, 2, Worn), E(Tool(st, MetalTool.Hammer), 1, 1, 2.5, Worn), E(Tool(st, MetalTool.Sword), 1, 1, 2, Worn),
-            E(Chain(ArmorSpot.Chest, ArmorStuff.Iron), 1, 1, 1.5, Aged), E(Outer(ArmorSpot.Helm, ArmorForm.Plate, ArmorStuff.Iron), 1, 1, 1.5, Aged),
-            E(Outer(ArmorSpot.Chest, ArmorForm.Brigandine, ArmorStuff.Iron), 1, 1, 1, Aged),
-            E(Rings(st), 1, 1, 3),
-        ];
-    }
+    /// <summary>Mechanik: was in einer Mühle liegen bleibt. Korn, Mehl, Säcke, Schmierfett, Kerzen und ein Satz Kupfernägel.</summary>
+    private static IReadOnlyList<LootEntry> MechanicsPlain() =>
+    [
+        E(ItemIds.LinenBandage, 1, 2, 7),
+        E(ItemIds.Wheat, 6, 16, 8), E(ItemIds.Rye, 6, 16, 6), E(ItemIds.Flour, 3, 9, 6), E(ItemIds.Linen, 1, 4, 6), E(ItemIds.Cordage, 2, 5, 7), E(ItemIds.Tallow, 1, 4, 5),
+        E(Candle, 1, 4, 5), E(ItemIds.Coal, 2, 5, 5), E(ItemIds.Charcoal, 3, 8, 5), E(ItemIds.Firewood, 4, 10, 5), E(ItemIds.StoneChunk, 5, 14, 5),
+        E(ItemIds.Lime, 3, 8, 3), E(ItemIds.Leather, 1, 2, 2.5), E(ItemIds.Feather, 3, 9, 3), E(ItemIds.WheatSeeds, 4, 8, 5), E(ItemIds.RyeSeeds, 4, 8, 4),
+        E(ItemIds.SunflowerSeeds, 2, 5, 3), E(ItemIds.Bowl, 1, 3, 3), E(ItemIds.Cup, 1, 3, 3), E(BlockIds.Vessel, 1, 1, 3), E(Nails.Of(Metal.Copper), 1, 1, 2),
+        E(ItemIds.CopperNugget, 1, 5, 4), .. OldStoneTools(1.4), .. CopperTools(0.45, Ruined),
+    ];
 
-    /// <summary>Reiche Mechanik: Stahl, gute Stahlwerkzeuge, Kupplung, Bremse, Übertragung, große Zahnräder, Greifer und Pumpe, ein Eisensatz Rüstung.</summary>
-    private static IReadOnlyList<LootEntry> MechanicsRich()
-    {
-        var fe = Metal.Iron;
-        var st = Metal.Steel;
-        var stuff = ArmorStuff.Iron;
-        return
-        [
-            E(ItemIds.FirstAidKit, 1, 1, 4, Good), E(ItemIds.HealingDraught, 1, 3, 4),
-            E(Ingot(st), 2, 4, 6), E(ItemIds.BlisterSteel, 2, 4, 4), E(Ingot(fe), 3, 6, 6), E(ItemIds.Coal, 4, 10, 5), E(Plate(st), 2, 4, 3),
-            E(Rings(st), 1, 2, 3), E(Platelets(st), 6, 16, 3),
-            E(BlockIds.Transmission, 1, 2, 3), E(BlockIds.Clutch, 1, 2, 3), E(BlockIds.Brake, 1, 2, 3), E(BlockIds.LargeGear, 1, 2, 3),
-            E(BlockIds.AngledGear, 2, 4, 3), E(BlockIds.Axle, 3, 8, 4), E(ItemIds.CastIronGear, 2, 4, 4), E(ItemIds.CastIronPipe, 3, 8, 4),
-            E(BlockIds.Hopper, 1, 2, 2), E(BlockIds.Grabber, 1, 2, 2), E(BlockIds.Pump, 1, 1, 2),
-            E(Tool(st, MetalTool.Pickaxe), 1, 1, 4, Good), E(Tool(st, MetalTool.Axe), 1, 1, 4, Good), E(Tool(st, MetalTool.Shovel), 1, 1, 3, Good),
-            E(Tool(st, MetalTool.Knife), 1, 1, 3, Good), E(Tool(st, MetalTool.Hammer), 1, 1, 4, Good), E(Tool(st, MetalTool.Sword), 1, 1, 4, Good),
-            E(Part(st, MaterialPart.Longsword), 1, 1, 2.5, Good), E(Part(fe, MaterialPart.Halberd), 1, 1, 2, Good), E(Part(fe, MaterialPart.GreatAxe), 1, 1, 2, Good),
-            E(Metals.Mold(MoldShape.Ingot), 1, 1, 2, Good), E(Metals.Mold(MoldShape.Gear), 1, 1, 2, Good), E(Metals.Mold(MoldShape.Pipe), 1, 1, 2, Good),
-            E(Pad(ArmorSpot.Chest), 1, 1, 3, Fair, Chain(ArmorSpot.Chest, stuff), Outer(ArmorSpot.Chest, ArmorForm.Plate, stuff)),
-            E(Pad(ArmorSpot.Helm), 1, 1, 2, Fair, Chain(ArmorSpot.Helm, stuff), Outer(ArmorSpot.Helm, ArmorForm.Plate, stuff), Armor(ArmorSpot.Visor, ArmorForm.Visor, stuff)),
-        ];
-    }
+    /// <summary>Reiche Mechanik: mehr davon, dazu eine Öllampe, Nähzeug, einzelne Barren aus Kupfer und Zinn, selten ein Werkzeug aus Bronze.</summary>
+    private static IReadOnlyList<LootEntry> MechanicsRich() =>
+    [
+        E(ItemIds.LinenBandage, 2, 4, 4), E(ItemIds.HoneyBandage, 1, 2, 4), E(ItemIds.WoundSalve, 1, 1, 1.5),
+        E(ItemIds.Flour, 8, 18, 5), E(ItemIds.Linen, 3, 8, 6), E(ItemIds.Cordage, 4, 8, 5), E(ItemIds.Tallow, 3, 7, 5), E(ItemIds.Beeswax, 2, 5, 4), E(Candle, 3, 8, 4),
+        E(ItemIds.OilLampEmpty, 1, 1, 3), E(ItemIds.Coal, 4, 10, 5), E(ItemIds.Leather, 2, 4, 4), E(ItemIds.SewingKit, 1, 1, 2, Worn), E(Nails.Of(Metal.Copper), 1, 2, 3),
+        E(Metals.Ingot(Metal.Copper), 1, 2, 3.5), E(Metals.Ingot(Metal.Tin), 1, 1, 2), E(ItemIds.SunflowerSeeds, 4, 8, 4), E(ItemIds.SoybeanSeeds, 4, 8, 4),
+        E(ItemIds.Crucible, 1, 1, 2), E(ItemIds.CookingPot, 1, 1, 2), .. CopperTools(0.75, Worn), .. BronzeTools(0.4),
+    ];
 
-    /// <summary>Industrie: Stahlbarren und -bleche, Koks, Rohre, Stahlwerkzeug, Stahlwaffen und -rüstungsteile, Bolzen und Maschinenteile.</summary>
-    private static IReadOnlyList<LootEntry> IndustryPlain()
-    {
-        var st = Metal.Steel;
-        var stuff = ArmorStuff.Steel;
-        return
-        [
-            E(ItemIds.SterileBandage, 1, 3, 6), E(ItemIds.FirstAidKit, 1, 1, 3, Fair),
-            E(Ingot(st), 1, 3, 8), E(Plate(st), 1, 3, 6), E(ItemIds.Coke, 3, 8, 8), E(ItemIds.Coal, 3, 6, 4), E(ItemIds.CopperWire, 3, 10, 4),
-            E(ItemIds.CastIronPipe, 2, 6, 5), E(ItemIds.CastIronGear, 1, 3, 4), E(BlockIds.Axle, 2, 5, 4), E(BlockIds.AngledGear, 1, 2, 2),
-            E(BlockIds.Brake, 1, 2, 2), E(BlockIds.Clutch, 1, 2, 2), E(BlockIds.Transmission, 1, 2, 2), E(BlockIds.Hopper, 1, 2, 2),
-            E(BlockIds.Grabber, 1, 2, 2), E(BlockIds.Conveyor, 2, 4, 2),
-            E(Tool(st, MetalTool.Pickaxe), 1, 1, 3, Worn), E(Tool(st, MetalTool.Axe), 1, 1, 3, Worn), E(Tool(st, MetalTool.Shovel), 1, 1, 2.5, Worn),
-            E(Tool(st, MetalTool.Knife), 1, 1, 2.5, Worn), E(Tool(st, MetalTool.Hoe), 1, 1, 2, Worn), E(Tool(st, MetalTool.Hammer), 1, 1, 3, Worn),
-            E(Tool(st, MetalTool.Sword), 1, 1, 3, Worn),
-            E(Part(st, MaterialPart.Spear), 1, 1, 2, Worn), E(Part(st, MaterialPart.Mace), 1, 1, 2, Worn), E(Part(st, MaterialPart.BattleAxe), 1, 1, 2, Worn),
-            E(Part(st, MaterialPart.Halberd), 1, 1, 1.5, Worn), E(Part(st, MaterialPart.Longsword), 1, 1, 2, Worn),
-            E(Part(st, MaterialPart.Arrow), 3, 8, 4), E(ItemIds.SteelBolt, 3, 6, 3),
-            E(Chain(ArmorSpot.Helm, stuff), 1, 1, 2, Aged), E(Chain(ArmorSpot.Chest, stuff), 1, 1, 2, Aged), E(Chain(ArmorSpot.Thighs, stuff), 1, 1, 1.5, Aged),
-            E(Outer(ArmorSpot.Helm, ArmorForm.Plate, stuff), 1, 1, 1.5, Aged), E(Outer(ArmorSpot.Chest, ArmorForm.Plate, stuff), 1, 1, 1.5, Aged),
-            E(Outer(ArmorSpot.Shins, ArmorForm.Plate, stuff), 1, 1, 1.5, Aged), E(Outer(ArmorSpot.Chest, ArmorForm.Brigandine, stuff), 1, 1, 1.5, Aged),
-            E(Outer(ArmorSpot.Chest, ArmorForm.Scale, stuff), 1, 1, 1, Aged), E(Outer(ArmorSpot.Helm, ArmorForm.Lamellar, stuff), 1, 1, 1, Aged),
-            E(Armor(ArmorSpot.Visor, ArmorForm.Visor, stuff), 1, 1, 1.5, Aged), E(Pad(ArmorSpot.Chest), 1, 1, 1.5, Aged),
-            E(Rings(st), 1, 1, 5), E(Platelets(st), 4, 12, 5),
-            E(Shield(st, ShieldSize.Buckler), 1, 1, 2, Worn), E(Shield(st, ShieldSize.Round), 1, 1, 1.5, Worn),
-            E(ItemIds.Leather, 2, 5, 3),
-        ];
-    }
+    /// <summary>Industrie: Kohle, Ziegel, Kalk, Salpeter und Kerzenstummel. Werkzeug und Maschinen sind durchgerostet.</summary>
+    private static IReadOnlyList<LootEntry> IndustryPlain() =>
+    [
+        E(ItemIds.LinenBandage, 1, 2, 7),
+        E(ItemIds.Coal, 2, 7, 9), E(ItemIds.Charcoal, 3, 8, 5), E(ItemIds.Brick, 3, 9, 7), E(ItemIds.Lime, 3, 9, 5), E(ItemIds.Saltpeter, 2, 6, 4), E(ItemIds.Sulfur, 1, 2, 1.5),
+        E(Candle, 1, 4, 6), E(ItemIds.StoneChunk, 5, 14, 5), E(ItemIds.Stick, 4, 10, 4), E(ItemIds.Linen, 1, 4, 5), E(ItemIds.Cordage, 2, 5, 6), E(ItemIds.Leather, 1, 2, 3),
+        E(ItemIds.Tallow, 1, 4, 4), E(ItemIds.Cup, 1, 3, 4), E(ItemIds.Bowl, 1, 2, 3), E(ItemIds.Bone, 1, 5, 3), E(ItemIds.Wheat, 4, 10, 3),
+        E(ItemIds.CopperNugget, 2, 5, 5), E(ItemIds.Cassiterite, 1, 3, 3), E(Nails.Of(Metal.Copper), 1, 1, 3), .. OldStoneTools(1.3), .. CopperTools(0.5, Ruined),
+    ];
 
-    /// <summary>Reiche Industrie: gute Stahlwaffen, eine Stahlarmbrust mit Bolzen, volle Stahlsätze, eine Pumpe, Maschinenteile.</summary>
-    private static IReadOnlyList<LootEntry> IndustryRich()
-    {
-        var st = Metal.Steel;
-        var stuff = ArmorStuff.Steel;
-        return
-        [
-            E(ItemIds.SterileBandage, 2, 5, 6), E(ItemIds.FirstAidKit, 1, 1, 5, Good),
-            E(Ingot(st), 2, 5, 7), E(Plate(st), 2, 4, 5), E(ItemIds.Coke, 4, 10, 5), E(Rings(st), 1, 2, 4), E(Platelets(st), 6, 16, 4),
-            E(Tool(st, MetalTool.Pickaxe), 1, 1, 4, Good), E(Tool(st, MetalTool.Axe), 1, 1, 4, Good), E(Tool(st, MetalTool.Shovel), 1, 1, 3, Good),
-            E(Tool(st, MetalTool.Knife), 1, 1, 3, Good), E(Tool(st, MetalTool.Hammer), 1, 1, 4, Good), E(Tool(st, MetalTool.Sword), 1, 1, 5, Good),
-            E(Part(st, MaterialPart.Longsword), 1, 1, 4, Good), E(Part(st, MaterialPart.Mace), 1, 1, 3, Good), E(Part(st, MaterialPart.BattleAxe), 1, 1, 3, Good),
-            E(Part(st, MaterialPart.WarPick), 1, 1, 3, Good), E(Part(st, MaterialPart.Halberd), 1, 1, 3, Good), E(Part(st, MaterialPart.GreatAxe), 1, 1, 3, Good),
-            E(Part(st, MaterialPart.Pike), 1, 1, 2.5, Good), E(Part(st, MaterialPart.Spear), 1, 1, 3, Good),
-            E(ItemIds.SteelCrossbow, 1, 1, 3, Good), E(ItemIds.SteelBolt, 4, 10, 4), E(Part(st, MaterialPart.Arrow), 4, 10, 3),
-            E(Shield(st, ShieldSize.Tower), 1, 1, 2, Fair), E(Shield(st, ShieldSize.Round), 1, 1, 2.5, Fair),
-            E(Pad(ArmorSpot.Chest), 1, 1, 3, Fair, Chain(ArmorSpot.Chest, stuff), Outer(ArmorSpot.Chest, ArmorForm.Plate, stuff)),
-            E(Pad(ArmorSpot.Helm), 1, 1, 3, Fair, Chain(ArmorSpot.Helm, stuff), Outer(ArmorSpot.Helm, ArmorForm.Plate, stuff)),
-            E(Pad(ArmorSpot.Helm), 1, 1, 2, Fair, Chain(ArmorSpot.Helm, stuff), Outer(ArmorSpot.Helm, ArmorForm.Plate, stuff), Armor(ArmorSpot.Visor, ArmorForm.Visor, stuff)),
-            E(Pad(ArmorSpot.Thighs), 1, 1, 2, Fair, Chain(ArmorSpot.Thighs, stuff), Outer(ArmorSpot.Thighs, ArmorForm.Plate, stuff)),
-            E(Pad(ArmorSpot.Chest), 1, 1, 2, Fair, Chain(ArmorSpot.Chest, stuff), Outer(ArmorSpot.Chest, ArmorForm.Brigandine, stuff)),
-            E(Pad(ArmorSpot.Shoulders), 1, 1, 1.5, Fair, Chain(ArmorSpot.Shoulders, stuff), Outer(ArmorSpot.Shoulders, ArmorForm.Plate, stuff)),
-            E(BlockIds.Pump, 1, 1, 2), E(BlockIds.Transmission, 1, 3, 2), E(BlockIds.Clutch, 1, 3, 2), E(BlockIds.Brake, 1, 3, 2),
-            E(BlockIds.Grabber, 1, 3, 2), E(BlockIds.Conveyor, 3, 8, 2), E(ItemIds.CastIronPipe, 3, 8, 3),
-        ];
-    }
+    /// <summary>Reiche Industrie: mehr Brennstoff, Barren aus Kupfer und Zinn, Leder, selten ein Werkzeug aus Bronze. Auch hier kein Eisen und kein Stahl.</summary>
+    private static IReadOnlyList<LootEntry> IndustryRich() =>
+    [
+        E(ItemIds.LinenBandage, 2, 4, 4), E(ItemIds.HoneyBandage, 1, 2, 4), E(ItemIds.WoundSalve, 1, 2, 1.5),
+        E(ItemIds.Coal, 5, 14, 7), E(ItemIds.Brick, 6, 16, 5), E(ItemIds.Lime, 6, 14, 4), E(ItemIds.Saltpeter, 4, 10, 4), E(ItemIds.Sulfur, 1, 4, 2), E(Candle, 3, 8, 5),
+        E(ItemIds.OilLampEmpty, 1, 1, 3), E(Metals.Ingot(Metal.Copper), 1, 3, 4), E(Metals.Ingot(Metal.Tin), 1, 2, 2), E(Nails.Of(Metal.Copper), 1, 2, 4),
+        E(ItemIds.Leather, 2, 5, 4), E(ItemIds.Linen, 3, 8, 5), E(ItemIds.Cordage, 4, 8, 4), E(ItemIds.SewingKit, 1, 1, 2, Worn), E(ItemIds.Cup, 2, 4, 2),
+        E(ItemIds.Crucible, 1, 1, 3), .. CopperTools(0.7, Worn), .. BronzeTools(0.4),
+    ];
 }

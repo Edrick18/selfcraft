@@ -3,6 +3,7 @@ using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Meshing;
 using Selfcraft.Core.Net;
+using Selfcraft.Core.Physics;
 using Selfcraft.Core.Server;
 using Selfcraft.Core.World;
 
@@ -156,7 +157,9 @@ public static class BedEpochTests
         Assert.True(server.SpawnBedForTest("Bert") is null && server.SpawnBedForTest("Anna") is null, "vergessen");
         Assert.Eventually(() => server.LooseItemCount(bunk.First) + a.Inventory.CountOf(bunk.First) + b.Inventory.CountOf(bunk.First) == 1, pump, "genau ein Stockbett");
 
-        // der Boden unter dem Fußende weg: wieder fällt alles
+        // der Boden unter dem Fußende weg: wieder fällt alles (Bert geht vorher weg, denn ein Bett hält auf und lässt sich nicht auf jemanden stellen)
+        b.SendMove(Stand(feet), 0, 0);
+        Assert.Eventually(() => (server.PositionForTest("Bert")!.Value - Stand(feet)).Length < 0.1, pump, "Bert steht daneben");
         Place(server, a, "bunk_bed", Stand(feet), 0, foot, pump);
         Assert.Eventually(() => a.World.GetBlock(aboveHead) == Facings.Make(upperSpot.HeadFirst, facing), pump, "steht wieder");
         Grip.Pickaxe(server, a, pump);
@@ -194,6 +197,72 @@ public static class BedEpochTests
         a.Respawn();
         Assert.Eventually(() => risen is not null && !a.IsDead, Pump, "wieder auf");
         Assert.True((risen!.Value - Stand(foot)).Length < 3 && System.Math.Abs(risen.Value.Y - foot.Y) < 0.1, $"am Stockbett auf dem Boden ({risen})");
+    });
+
+    /// <summary>
+    /// Nach dem Tod steht man am Bett frei und steckt in nichts: auf der Liegefläche, in einer zwei Blöcke hohen Kammer daneben, vor einer Nische eine Stufe
+    /// tiefer. Füllt das Bett die ganze Kammer, gibt es keinen freien Platz; dann steht man darin und geht hinaus, sobald ein Weg offen ist.
+    /// </summary>
+    [Test]
+    public static void AfterDeathOneStandsFreeEvenInANarrowChamber() => SleepTests.Run(false, (server, a, _, feet, _) =>
+    {
+        Vec3d? risen = null;
+        void Pump() { a.Poll(e => { if (e is ClientEvent.Teleported t) risen = t.Position; }); }
+        var foot = feet.Offset(6, 0, 0);
+        var (dx, dz) = Facings.Dir(Doors.FacingFromYaw(0));
+        var head = foot.Offset(dx, 0, dz);
+        var spot = Sleeping.Spots.First(x => x.SetsSpawn && x.Epoch == 0);
+        Place(server, a, spot.Key, Stand(feet.Offset(3, 0, 0)), 0, foot, Pump);
+        Assert.Eventually(() => Sleeping.Is(a.World.GetBlock(head)), Pump, "Bett steht");
+        SleepTests.Sleep(server, a, "Anna", foot, Pump);
+        SleepTests.Wake(server, a, "Anna", Pump);
+
+        Vec3d Rise()
+        {
+            server.HurtPlayerForTest("Anna", 500);
+            Assert.Eventually(() => a.IsDead, Pump, "tot");
+            risen = null;
+            a.Respawn();
+            Assert.Eventually(() => risen is not null && !a.IsDead, Pump, "wieder auf");
+            return risen!.Value;
+        }
+        void Build(params (BlockPos At, ushort Id)[] parts)
+        {
+            server.SetBlocks(parts);
+            Assert.Eventually(() => parts.All(p => a.World.GetBlock(p.At) == p.Id), Pump, "gebaut");
+        }
+        void Free(string what, double height)
+        {
+            var at = Rise();
+            Assert.True(!PlayerBody.Collides(a.World, at) && PlayerBody.Collides(a.World, at with { Y = at.Y - 0.05 }) && System.Math.Abs(at.Y - foot.Y - height) < 0.01
+                && (at - Stand(foot)).Length < 3, $"{what}: steht frei auf {height:0.00} über dem Boden ({at - Stand(foot)})");
+        }
+
+        Free("im Freien auf der Liegefläche", Bulk.TopAt(a.World, head));
+
+        // Kammer, zwei Blöcke hoch: das Bett und ein Platz neben dem Fußende
+        var beside = foot.Offset(1, 0, 0);
+        var walls = new List<(BlockPos, ushort)>();
+        for (int x = -2; x <= 2; x++)
+        for (int z = -3; z <= 2; z++)
+        for (int y = 0; y <= 2; y++)
+            if (foot.Offset(x, y, z) is var p && (y == 2 || p != foot.Offset(0, y, 0) && p != head.Offset(0, y, 0) && p != beside.Offset(0, y, 0))) walls.Add((p, BlockIds.Stone));
+        Build([.. walls]);
+        Free("enge Kammer", 0);
+
+        // Nische: der Boden daneben liegt eine Stufe tiefer
+        Build((beside.Offset(0, 1, 0), BlockIds.Stone), (beside.Offset(0, -2, 0), BlockIds.Stone), (beside.Offset(0, -1, 0), BlockIds.Air));
+        Free("vor der Nische", -1);
+
+        // nur das Bett in der Kammer: im Bett, und durch die erste Öffnung hinaus
+        Build((beside, BlockIds.Stone));
+        var inBed = Rise();
+        Assert.True((inBed - Stand(head)).Length < 1.1, $"in der zugebauten Kammer im Bett ({inBed - Stand(head)})");
+        var way = inBed.ToBlockPos();
+        Build((way.Offset(1, 0, 0), BlockIds.Air), (way.Offset(1, 1, 0), BlockIds.Air));
+        var body = new PlayerBody { Position = inBed, Yaw = -System.Math.PI / 2 };
+        for (int i = 0; i < 60 && body.Position.X < way.X + 1.4; i++) body.Step(a.World, new MoveInput(1, 0, false, false, false), 1.0 / 60);
+        Assert.True(body.Position.X > way.X + 1.3 && !PlayerBody.Collides(a.World, body.Position), $"kommt nicht hinaus ({body.Position - inBed})");
     });
 
     [Test]

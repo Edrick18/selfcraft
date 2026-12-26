@@ -133,10 +133,12 @@ public static partial class Lexicon
             P.Heading("Hinüberkommen"),
             P.List(
                 "In breiten Flüssen gibt es alle paar Hundert Blöcke eine Furt. Dort ist das Wasser nur einen Block tief und hell vom Kies.",
-                "Durch einen Bach watest du überall. Solange du Boden unter den Füßen hast und stehst, trägt dich nichts fort."),
+                "Durch einen Bach watest du überall. Wo das Wasser ruhig zieht, stehst du fest. Schnelles Wasser schiebt dich auch dann weiter, wenn du stehst."),
             P.Heading("Was die Strömung mitnimmt"),
             P.List(
-                "Schwimmer, treibende Dinge, der Schwimmer der Angel und Boote treiben langsam mit. Dagegen kommst du immer an.",
+                "Wer schwimmt, treibt mit, so schnell wie das Wasser zieht. Dagegen kommst du an, wenn du zügig schwimmst.",
+                "Landtiere und Monster treiben genauso und halten dann auf das nächste Ufer zu. Fische und alles, was im Wasser zu Hause ist, hält die Strömung aus.",
+                "Treibende Dinge, der Schwimmer der Angel und Boote ziehen ebenfalls mit.",
                 "Was am Grund liegt, schiebt die Strömung halb so schnell vor sich her. Eine Wasserrinne trägt also auch Erz und Barren fort.",
                 "Ein leeres Boot treibt ab, wenn du es mitten im Fluss verlässt. Am Ufer bleibt es liegen.",
                 "Ein Wasserrad dreht sich im Fluss von allein: im ruhigen Unterlauf mit halber Kraft, in einem schnellen Bach mit voller."),

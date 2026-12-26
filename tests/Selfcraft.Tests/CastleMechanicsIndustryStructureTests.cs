@@ -51,7 +51,7 @@ public static class CastleMechanicsIndustryStructureTests
 
         public ushort At(BlockPos p) => GetBlock(p.X, p.Y, p.Z);
         public bool Solid(int x, int y, int z) => BlockRegistry.IsSolid(GetBlock(x, y, z));
-        public bool Free(int x, int y, int z) => !Solid(x, y, z) && !BlockRegistry.IsLiquid(GetBlock(x, y, z));
+        public bool Free(int x, int y, int z) => !Solid(x, y, z) && !Bulk.InWay(GetBlock(x, y, z)) && !BlockRegistry.IsLiquid(GetBlock(x, y, z));
         public bool Climbs(int x, int y, int z) => Ladders.Is(GetBlock(x, y, z));
 
         /// <summary>Kann ein Mensch hier stehen (Füße in dieser Zelle): zwei Zellen frei, darunter fest oder die Zelle ist eine Leiter.</summary>

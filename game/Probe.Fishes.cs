@@ -52,6 +52,7 @@ public partial class Probe
         if (Part("sprung")) await FishRises(s, feet);
         if (Part("land")) await FishAshore(s, feet);
         if (Part("dinge")) await FishThings(s, feet);
+        if (Part("speer")) await FishSpear(s, feet); // Probe.FishSpear.cs
         server.RemoveFishesForTest();
         server.ClearInventoryForTest("Probe");
         s.Player.Body.Position = Spot(feet, 0, 0, 0);
@@ -120,7 +121,7 @@ public partial class Probe
                 rig.Node.Position = s.Renderer.ToLocal(at);
                 rig.Node.Rotation = new Vector3((float)pitch, (float)yaw, 0);
                 rig.Animate(0.8, 0, 0, 1, delta, time, i, 1);
-                rig.SetLight(1, 0, 1);
+                rig.SetLight(1, 0, false, 1);
             }
         }
         var eye = Spot(feet, -0.45, 0.85, 4.1);

@@ -435,9 +435,9 @@ public static class PlowTests
         m.Until(() => m.Anna.World.GetBlock(m.At(8, 0, 1)) == BlockIds.WattleFence && m.Anna.Entities[cow].Position.X > m.Spot(9.5, 0).X, "der Zaun steht dazwischen");
         m.Stand(5.9, 1, Meadow.East);
         m.Walk(5.9, 1, 7.4, 1, 1.2, Meadow.East);
+        m.Until(() => m.Server.PlowForTest(cow)!.Value.Share.X > m.Spot(7.9, 0).X, "die Schar ist bis an den Zaun gekommen");
         Thread.Sleep(300);
         m.Pump();
-        Assert.True(m.Server.PlowForTest(cow)!.Value.Share.X > m.Spot(7.9, 0).X, "die Schar ist bis an den Zaun gekommen");
         Assert.True(!m.Acre(7, 0) && !m.Acre(7, 1), "vor dem Zaun bleibt Gras");
         // Auf der anderen Seite geht es weiter
         m.Stand(9, 1, Meadow.East);

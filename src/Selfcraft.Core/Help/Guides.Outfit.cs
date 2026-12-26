@@ -29,7 +29,7 @@ public static partial class Lexicon
                 LexiconPart.List(
                     "Ein heller Punkt ist nah, ein schwacher weit weg oder tief unter dir. Ob das Erz über oder unter dir liegt, sagt er nicht: Schau steiler nach unten oder oben und schick noch einen Ping.",
                     "Zwei Pings von verschiedenen Stellen aus verraten mehr als einer: Wo sich die Richtungen kreuzen, lohnt der Schacht.",
-                    "Lose Erzbrocken, Raseneisenerz und alles, was kein Erz ist, zeigt er nicht."),
+                    "Lose Erzbrocken und alles, was kein Erz ist, zeigt er nicht."),
                 LexiconPart.Heading("Akku"),
                 LexiconPart.List(
                     $"Eine Ladung reicht für {Outfit.ScannerCharge - 1} Pings. Wie voll er ist, steht unten rechts auf dem Schirm. Blinkt es dort rot, ist er leer.",

@@ -65,6 +65,7 @@ public static class MechanicsTests
         // Neue Kacheln sind gezeichnet (kein Magenta).
         for (int t = BlockRegistry.TileAxle; t < BlockRegistry.TileCount; t++)
         {
+            if (t == BlockRegistry.TileFree263) continue; // frei, seit es kein Raseneisenerz mehr gibt
             var (r, g, b, _) = TextureAtlas.Pixel(t, 7, 9);
             var (r2, g2, b2, _) = TextureAtlas.Pixel(t, 3, 3);
             Assert.True(!(r == 255 && g == 0 && b == 255) && !(r2 == 255 && g2 == 0 && b2 == 255), $"Kachel {t} ist gezeichnet");

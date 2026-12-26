@@ -918,18 +918,17 @@ public sealed partial class GameServer : IDisposable
         BroadcastBlock(other, BlockIds.Air);
     }
 
-    /// <summary>Tür setzen: braucht zwei freie Blöcke übereinander, das Türblatt richtet sich nach der Blickrichtung.</summary>
+    /// <summary>Tür setzen: braucht zwei freie Blöcke übereinander, das Türblatt kommt auf die Seite, von der man schaut (<see cref="Doors.Box"/>).</summary>
     private bool PlaceDoor(PlayerSession s, BlockPos pos, byte slot)
     {
         ushort id = s.Inventory[slot].Id;
         var top = pos.Offset(0, 1, 0);
-        if (!WorldConstants.IsInsideHeight(top.Y) || !BlockRegistry.Get(_world.GetBlock(top)).Replaceable
-            || !Chiseled.Supports(_world, pos.Offset(0, -1, 0))
-            || _players.Values.Any(p => PlayerBody.Intersects(p.Position, pos) || PlayerBody.Intersects(p.Position, top)))
-            return false;
         int facing = Doors.FacingFromYaw(s.Yaw);
-        s.Inventory.TakeOne(slot);
         ushort lower = Doors.Make(id, facing, false, false), upper = Doors.Make(id, facing, false, true);
+        if (!WorldConstants.IsInsideHeight(top.Y) || !BlockRegistry.Get(_world.GetBlock(top)).Replaceable
+            || !Chiseled.Supports(_world, pos.Offset(0, -1, 0)) || InLeaf(pos, lower) || InLeaf(top, upper))
+            return false;
+        s.Inventory.TakeOne(slot);
         _world.SetByPlayer(pos, lower);
         BroadcastBlock(pos, lower);
         _world.SetByPlayer(top, upper);
@@ -954,6 +953,9 @@ public sealed partial class GameServer : IDisposable
         s.Conn.Send(new ChatMsg(ChatKind.Reply, "Die einfache Tür ist aus den Angeln gefallen."));
     }
 
+    /// <summary>Stünde ein Spieler im Blatt dieser Türhälfte?</summary>
+    private bool InLeaf(BlockPos pos, ushort door) => _players.Values.Any(p => Doors.LeafTouches(door, pos, p.Position));
+
     private double _crudeFallChance = Doors.CrudeFallChance;
 
     /// <summary>Für Tests: wie oft die einfache Tür aus den Angeln fällt (0 = nie, 1 = immer).</summary>
@@ -963,10 +965,10 @@ public sealed partial class GameServer : IDisposable
     private void ToggleDoor(BlockPos pos, ushort id)
     {
         bool open = !Doors.IsOpen(id);
-        if (!open && _players.Values.Any(p => PlayerBody.Intersects(p.Position, pos))) return; // niemanden einklemmen
         var other = pos.Offset(0, Doors.PartnerOffset(id), 0);
         ushort otherId = _world.GetBlock(other);
         ushort now = Doors.Make(Doors.Base(id), Doors.Facing(id), open, Doors.IsUpper(id));
+        if (!open && (InLeaf(pos, now) || InLeaf(other, now))) return; // niemanden einklemmen; wer hinter dem Blatt steht, ist nicht im Weg
         _world.SetByPlayer(pos, now);
         BroadcastBlock(pos, now);
         bool iron = Doors.Base(id) == BlockIds.IronDoor;
@@ -1021,7 +1023,7 @@ public sealed partial class GameServer : IDisposable
 
         var stack = ok ? s.Inventory[slot] : ItemStack.Empty;
         ok = ok && !stack.IsEmpty && BlockRegistry.Exists(stack.Id) && BlockRegistry.Get(stack.Id).Render != RenderKind.Invisible;
-        ok = ok && (!BlockRegistry.IsSolid(stack.Id) || Shapes.Is(stack.Id) || !_players.Values.Any(p => PlayerBody.Intersects(p.Position, pos))); // Treppe, Halbblock: PlaceShape
+        ok = ok && (Shapes.Is(stack.Id) || Bulk.FindsPlace(stack.Id) || !SomeoneIn(pos, stack.Id)); // Treppe, Halbblock: PlaceShape; Lampen suchen erst ihren Platz
         // Die Destille steht auf der Feuerstelle (die kein voller Block ist) und nur dort
         bool still = ok && (stack.Id == BlockIds.Still || Larder.IsSaltPan(stack.Id)); // ebenso die Siedepfanne
         bool light = ok && (stack.Id is BlockIds.Torch or BlockIds.TorchUnlit || Lamps.Is(stack.Id) || TorchHolders.Is(stack.Id)); // sucht sich Boden, Wand oder Decke
@@ -1144,6 +1146,12 @@ public sealed partial class GameServer : IDisposable
                 return;
             }
         }
+        if (lit is { } stands && !Shapes.Is(stands) && SomeoneIn(pos, stands)) // eine stehende Lampe oder ein Schild auf dem Pfosten hält auf, an der Wand nicht
+        {
+            s.Conn.Send(new BlockChangedMsg(pos, current));
+            SendInventory(s);
+            return;
+        }
         ushort id = s.Inventory.TakeOne(slot);
         _placingWood = stack.Extra; // Beuten merken sich ihre Holzart (GameServer.Hives.cs)
         if (lit is { } placed) id = placed;
@@ -1172,6 +1180,9 @@ public sealed partial class GameServer : IDisposable
         if (TimerHours(id) is var hours and > 0) StartBlockTimer(pos, id, hours); // Fackel brennt 48 Spielstunden, Setzling wächst in 14 ± 4 Tagen
         SendInventory(s);
     }
+
+    /// <summary>Steht jemand dort, wo dieser Block hinsoll, und hielte er ihn auf?</summary>
+    private bool SomeoneIn(BlockPos pos, ushort id) => _players.Values.Any(p => PlayerBody.InWayOf(p.Position, pos, id));
 
     /// <summary>Blöcke können nur an andere Blöcke angesetzt werden (auch an Leitungen, Truhen, Öfen), nicht frei in die Luft.</summary>
     private bool HasNeighbor(BlockPos p)

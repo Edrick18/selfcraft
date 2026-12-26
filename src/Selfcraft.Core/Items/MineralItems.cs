@@ -49,7 +49,7 @@ public static class MineralItems
         ItemIds.Bismuthinite => "Losen Wismutglanz am Boden aufheben oder Wismutglanz abbauen (silbrige Nadeln mit buntem Anlauf; Kupferspitzhacke) " + Smash,
         ItemIds.MalachiteChunk => $"Lose Malachitbrocken am Boden aufheben oder Malachit abbauen (Kupferspitzhacke) {Smash}. "
             + $"Gibt so viel Kupfer wie {Name(ItemIds.CopperNugget)} und lässt sich damit mischen",
-        ItemIds.LimoniteChunk => $"Lose Limonitbrocken am Boden aufheben, Raseneisenerz im Sumpf mit der Schaufel graben oder Limonit abbauen (Bronzespitzhacke) {Smash}. " + SameIron,
+        ItemIds.LimoniteChunk => $"Lose Limonitbrocken am Boden aufheben oder Limonit abbauen (Bronzespitzhacke) {Smash}. " + SameIron,
         ItemIds.MagnetiteChunk => $"Lose Magnetitbrocken am Boden aufheben oder Magnetit abbauen (Bronzespitzhacke) {Smash}. " + SameIron,
         ItemIds.Lignite => "Lose Braunkohle am Boden aufheben oder Braunkohle abbauen: flache Flöze dicht unter dem Gras; braucht eine Kupferspitzhacke",
         ItemIds.Anthracite => "Anthrazit abbauen: tiefschwarze, glänzende Flöze tief im Berg; braucht eine Bronzespitzhacke",

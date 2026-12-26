@@ -42,6 +42,13 @@ public partial class PaintedBox : StyleBox
         return this;
     }
 
+    /// <summary>Derselbe Rahmen mit schmalem Rand links und rechts. <c>Duplicate</c> geht bei dieser Klasse nicht, der Engine fehlt dazu ein leerer Konstruktor.</summary>
+    public PaintedBox Slim(float side)
+    {
+        var copy = new PaintedBox(_paint, 0, _over.Y, _looks, _fine, _over.X);
+        return copy.Inset(side, ContentMarginTop, ContentMarginBottom);
+    }
+
     public override Rect2 _GetDrawRect(Rect2 rect) => rect.GrowIndividual(_over.X * Pixel + 1, _over.Y * Pixel + 1, _over.X * Pixel + 1, _over.Y * Pixel + 1);
 
     public override void _Draw(Rid toCanvasItem, Rect2 rect)

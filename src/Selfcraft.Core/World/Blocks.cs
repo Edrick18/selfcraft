@@ -1,4 +1,5 @@
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Math;
 
 namespace Selfcraft.Core.World;
 
@@ -115,7 +116,7 @@ public static partial class BlockIds
     public const ushort StorageAlarm = 141;   // Lagermelder
     public const ushort StorageAlarmOn = 142;
 
-    // Umbau Schritt 1: Gestein, lose Steine und Erzbrocken, Raseneisenerz
+    // Umbau Schritt 1: Gestein, lose Steine und Erzbrocken
     public const ushort Granite = 143;        // Granit
     public const ushort Sandstone = 144;      // Sandstein
     public const ushort Slate = 145;          // Schiefer
@@ -124,7 +125,7 @@ public static partial class BlockIds
     public const ushort LooseCopper = 148;    // loser Kupferbrocken über einer Kupferlagerstätte
     public const ushort LooseTin = 149;       // loser Zinnstein
     public const ushort LooseIron = 150;      // loser Eisenerzbrocken
-    public const ushort BogIron = 151;        // Raseneisenerz im Sumpf
+    public const ushort OldBogIron = 151;     // früher Raseneisenerz (entfernt, Vintage Story hat keines); nur noch Erde in alten Welten
     public const ushort DryStoneWall = 152;   // Trockenmauer aus Steinbrocken
 
     // Umbau Schritt 2: Gießen
@@ -567,18 +568,35 @@ public static class Doors
         return quarter switch { 0 => 0, 1 => 3, 2 => 2, _ => 1 };
     }
 
-    /// <summary>Maße des Türblatts in Pixeln.</summary>
-    public static (byte, byte, byte, byte, byte, byte) Box(int facing, bool open) => (facing, open) switch
+    /// <summary>
+    /// Maße des Türblatts in Pixeln. Wie in Vintage Story steht es zu auf der Seite, von der man beim Setzen schaute, hängt links und schwingt
+    /// von einem weg in den Block hinein. Ein Pixel Abstand zum Blockrand lässt auf beiden Seiten Platz für die Beschläge.
+    /// </summary>
+    public static (byte X0, byte Y0, byte Z0, byte X1, byte Y1, byte Z1) Box(int facing, bool open) => (facing, open) switch
     {
-        (0, false) => (0, 0, 0, 16, 16, 3),
-        (1, false) => (13, 0, 0, 16, 16, 16),
-        (2, false) => (0, 0, 13, 16, 16, 16),
-        (3, false) => (0, 0, 0, 3, 16, 16),
-        (0, true) => (0, 0, 0, 3, 16, 16),
-        (1, true) => (0, 0, 0, 16, 16, 3),
-        (2, true) => (13, 0, 0, 16, 16, 16),
-        _ => (0, 0, 13, 16, 16, 16),
+        (0, false) or (3, true) => (0, 0, 12, 16, 16, 15),
+        (1, false) or (0, true) => (1, 0, 0, 4, 16, 16),
+        (2, false) or (1, true) => (0, 0, 1, 16, 16, 4),
+        _ => (12, 0, 0, 15, 16, 16),
     };
+
+    /// <summary>An welcher Ecke (Pixel) das Blatt hängt: vom Setzenden aus links, zu und offen dieselbe.</summary>
+    public static (int X, int Z) Hinge(int facing) => facing switch { 0 => (0, 16), 1 => (0, 0), 2 => (16, 0), _ => (16, 16) };
+
+    /// <summary>Das Türblatt: Nur daran stößt man, und nur wer es ansieht, meint die Tür, ob sie zu ist oder offen steht.</summary>
+    public static GateBox Leaf(ushort id)
+    {
+        var b = Box(Facing(id), IsOpen(id));
+        return new(b.X0, b.Y0, b.Z0, b.X1, b.Y1, b.Z1);
+    }
+
+    /// <summary>Trifft ein Strahl (Ursprung im Block gemessen) das Türblatt? Wie <see cref="Gates.Hit"/>.</summary>
+    public static (int Nx, int Ny, int Nz, double T)? Hit(ushort id, Vec3d origin, Vec3d dir) => Gates.Enter(Leaf(id), origin, dir);
+
+    /// <summary>Stünde ein Spieler mit den Füßen an <paramref name="feet"/> im Blatt dieser Türhälfte?</summary>
+    public static bool LeafTouches(ushort id, BlockPos p, Vec3d feet) => Gates.Touches(Leaf(id), p.X, p.Y, p.Z,
+        feet.X - Physics.PlayerBody.HalfWidth, feet.Y, feet.Z - Physics.PlayerBody.HalfWidth,
+        feet.X + Physics.PlayerBody.HalfWidth, feet.Y + Physics.PlayerBody.Height, feet.Z + Physics.PlayerBody.HalfWidth);
 }
 
 /// <summary>
@@ -786,7 +804,7 @@ public static partial class BlockRegistry
 
     // Umbau Schritt 1: Gestein, lose Brocken, Feuerstein-Klingen, Waschpfanne
     public const int TileGranite = 255, TileSandstone = 256, TileSlate = 257, TileBasalt = 258, TileLooseStones = 259, TileLooseCopper = 260,
-        TileLooseTin = 261, TileLooseIron = 262, TileBogIron = 263, TileDryStoneWall = 264, TileStoneChunk = 265, TileFlintHead0 = 266,
+        TileLooseTin = 261, TileLooseIron = 262, TileFree263 = 263, TileDryStoneWall = 264, TileStoneChunk = 265, TileFlintHead0 = 266,
         TileRawWashPan = 271, TileWashPan = 272, TileWashPanSand = 273, TileWashPanGravel = 274;
 
     // Umbau Schritt 2: Gussform am Boden, Tiegel
@@ -1107,7 +1125,9 @@ public static partial class BlockRegistry
     public static readonly int TilePeat0 = TileSplit0 + SplitTiles;
     // Samen und Setzlinge der Baumarten (TextureAtlas.TreeSeeds.cs, World/TreeSeeds.cs)
     public static readonly int TileTreeSprout0 = TilePeat0 + Peat.TileCount;
-    public static readonly int TileCount = TileTreeSprout0 + TreeSeeds.TileCount;
+    // Büschel hohen Grases (TextureAtlas.Tufts.cs, World/GrassTufts.cs)
+    public static readonly int TileTuft0 = TileTreeSprout0 + TreeSeeds.TileCount;
+    public static readonly int TileCount = TileTuft0 + GrassTufts.TileCount;
 
     /// <summary>Grafik-Plan, Teil 33: Gesteine mit fleckiger, verwitterter und bemooster Kachel (<see cref="StainTile"/>). Nur hinten anfügen.</summary>
     public static readonly ushort[] StainedRocks = [BlockIds.Stone, BlockIds.Granite, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt, BlockIds.Limestone,
@@ -1488,7 +1508,7 @@ public static partial class BlockRegistry
                 yield return new BlockDef((ushort)(first + f), f == 0 ? key : $"{key}_{f}", name, RenderKind.Model, false, 0.8f,
                     first, TileSkepStraw, TileSkepStraw, TileSkepStraw)
                     { NeedsSupport = true, Interactable = true, Material = BlockMaterial.Wood, ItemTile = item, Box = (2, 0, 2, 14, 13, 14) };
-        // Schlafsäcke und Betten sind nicht fest (wie der Bienenkorb): man geht hindurch, der Rechtsklick legt einen hin
+        // Schlafsäcke und Betten sind nicht fest (wie der Bienenkorb), halten aber auf (Bulk); der Rechtsklick legt einen hin
         for (int i = 0; i < SteinzeitSleep; i++)
             for (int f = 0; f < 4; f++)
                 yield return SleepDef(i, f, false);
@@ -1649,8 +1669,7 @@ public static partial class BlockRegistry
         yield return Loose(BlockIds.LooseCopper, "loose_copper", "Loser Kupferkiesbrocken", TileLooseCopper, ItemIds.CopperNugget, TileCopperNugget);
         yield return Loose(BlockIds.LooseTin, "loose_tin", "Loser Zinnstein", TileLooseTin, ItemIds.Cassiterite, TileCassiterite);
         yield return Loose(BlockIds.LooseIron, "loose_iron", "Loser Hämatitbrocken", TileLooseIron, ItemIds.IronOreChunk, TileIronOreChunk);
-        yield return new(BlockIds.BogIron, "bog_iron", "Raseneisenerz", RenderKind.Opaque, true, 1.0f, BlockIds.Air, TileBogIron, TileBogIron, TileBogIron)
-            { Material = BlockMaterial.Soil, NeedsTool = true };
+        yield return DirtDef(BlockIds.OldBogIron, Soil.DefaultTier) with { Key = "bog_iron", Drop = BlockIds.Dirt };
         yield return new(BlockIds.DryStoneWall, "dry_stone_wall", "Trockenmauer", RenderKind.Opaque, true, 2.0f, BlockIds.DryStoneWall,
             TileDryStoneWall, TileDryStoneWall, TileDryStoneWall) { Material = BlockMaterial.Stone };
 

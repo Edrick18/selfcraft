@@ -294,7 +294,7 @@ public static class HealingBalanceTests
         Assert.True(sterile.Output.Count == 2 && sterile.Amount(Array.IndexOf(sterile.Inputs, ItemIds.CupVodka)) == 1, "ein Becher Wodka wäscht zwei Verbände aus");
     }
 
-    // ---------------- Maßstab 5: die Beute wächst mit den Epochen ----------------
+    // ---------------- Maßstab 5: die Beute hilft, ersetzt aber keine Heilkunst ----------------
 
     /// <summary>Wie viel sofort anwendbares Leben eine Truhe dieser Epoche im Mittel an Heilmitteln hergibt (ein Verbandskasten zählt mit seinen übrigen Anwendungen).</summary>
     private static double ChestLife(Epoch epoch, bool rich)
@@ -312,22 +312,19 @@ public static class HealingBalanceTests
     }
 
     [Test]
-    public static void TheLifeInOldChestsGrowsWithEveryEpoch()
+    public static void OldChestsHealALittleButNeverMuch()
     {
-        foreach (bool rich in new[] { false, true })
-        {
-            double last = 0;
-            foreach (var epoch in RuinChests.Epochs)
-            {
-                double life = ChestLife(epoch, rich);
-                string kind = rich ? "reiche" : "gewöhnliche";
-                Assert.True(life > 0 && life <= 40, $"{epoch}, {kind} Truhe: {life:0.0} Leben in Heilmitteln: etwas, aber nicht mehr als gut zwei Grundleben");
-                if (epoch > Epoch.Stone) Assert.True(life >= last * 1.1, $"{epoch}, {kind} Truhe: {life:0.0} gegen {last:0.0} der Zeit davor: wächst um mindestens 10 %");
-                last = life;
-            }
-        }
+        // wie in Vintage Story: Umschläge und Verbände, egal aus welcher Zeit; was mehr kann, stellt man selbst her
+        ushort[] simple = [ItemIds.Poultice, ItemIds.LinenBandage, ItemIds.HoneyBandage, ItemIds.WoundSalve];
         foreach (var epoch in RuinChests.Epochs)
-            Assert.True(ChestLife(epoch, true) >= 2 * ChestLife(epoch, false), $"{epoch}: die reiche Truhe gibt mindestens das Doppelte der gewöhnlichen");
+        {
+            double plain = ChestLife(epoch, false), rich = ChestLife(epoch, true);
+            Console.WriteLine($"    {epoch}: gewöhnlich {plain:0.0}, reich {rich:0.0} Leben je Truhe");
+            Assert.True(plain is > 0.4 and <= 4, $"{epoch}, gewöhnliche Truhe: {plain:0.0} Leben in Heilmitteln");
+            Assert.True(rich > plain * 1.5 && rich <= 10, $"{epoch}, reiche Truhe: {rich:0.0} Leben in Heilmitteln, höchstens zwei Drittel des Grundlebens");
+            foreach (ushort item in Loot.ItemsOf(epoch, true).Concat(Loot.ItemsOf(epoch, false)))
+                Assert.True(ItemRegistry.Get(item).Heal is null || simple.Contains(item), $"{epoch}: {ItemRegistry.Get(item).Name} macht man selbst");
+        }
     }
 
     // ---------------- Die Tabelle in docs/Heilmittel-Zahlen.md stimmt mit dem Spiel überein ----------------

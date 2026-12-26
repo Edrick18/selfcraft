@@ -105,6 +105,7 @@ public static class MapMarkTests
         ("gewöhnlicher Boden, auch der mit 65 %: er bedeckt ein Drittel des Landes", [.. Enumerable.Range(0, MarkRules.RichTier).SelectMany(t => (ushort[])[Soil.Dirt(t), Soil.Grass(t)]),
             BlockIds.Sand, BlockIds.Gravel, .. Run(BlockIds.StonySand, 6), BlockIds.Molehill]),
         ("Schnee und Eis kommen und gehen", [BlockIds.SnowLayer, BlockIds.Firn, BlockIds.Ice, BlockIds.SnowyIce]),
+        ("früher Raseneisenerz, jetzt nur noch Erde", [BlockIds.OldBogIron]),
         ("ganze Schichten und Berge, kein Fundort", [.. Rocks.All]),
         ("lose Steine, Stöcke und Muscheln liegen überall", [BlockIds.LooseFlint, BlockIds.LooseStones, BlockIds.LooseSticks, .. Run(BlockIds.Rubble0, BlockIds.WildRocks), .. Run(Rocks.Rubble0, Rocks.Count - Rocks.Old), .. Run(Rocks.Loose0 + 1, Rocks.Count - 1), .. Run(BlockIds.BrushPile, 5)]),
         ("Findlinge und Totholz schmücken die Landschaft und geben, was der Fels und der Baum daneben auch geben", [.. Run(BlockIds.Erratic0, 2 * BlockIds.WildRocks), .. Run(Rocks.Erratic0, Rocks.Rubble0 - Rocks.Erratic0), .. Run(BlockIds.FallenLog0, BlockIds.BrushPile - BlockIds.FallenLog0)]),

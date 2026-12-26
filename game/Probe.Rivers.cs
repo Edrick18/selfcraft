@@ -46,6 +46,7 @@ public partial class Probe
             await Seconds(1.3);
             Shot("fluss_ufer_spaeter");
             await RiverDrift(s, low, r, raft: true);
+            await RiverSwim(s, low, r, "ruhig");
         }
 
         // ---------------- Zusammenfluss und Mündung ----------------
@@ -78,6 +79,7 @@ public partial class Probe
             await Seconds(0.7);
             Shot("fluss_bach_stufe_spaeter");
             await RiverDrift(s, brook, r, raft: false);
+            await RiverSwim(s, brook, r, "bach");
 
             var spring = gen.Upstream(brook.X, brook.Z, 3000).Where(p => gen.IsRiver(p.X, p.Z)).MaxBy(p => p.Way);
             var q = gen.RiverAt(spring.X, spring.Z);
@@ -215,6 +217,29 @@ public partial class Probe
         bool Near() => Enumerable.Range(-far, 2 * far + 1).All(i => Enumerable.Range(-far, 2 * far + 1).All(j => i * i + j * j > far * far || s.Client.World.HasChunk(new ChunkPos(cx + i, 3, cz + j))));
         for (double waited = 0; waited < 40 && !Near(); waited += 0.5) await Seconds(0.5);
         await TravelTo(s, new Viewpoint(feet, Math.Atan2(-x, -z), Math.Atan2(y, Math.Sqrt(x * x + z * z)), true), what, "fluss_" + shot);
+    }
+
+    /// <summary>Der Spieler lässt sich ein paar Sekunden treiben: Wie weit trägt ihn das Wasser, und ist es so schnell, wie es zieht?</summary>
+    private async Task RiverSwim(GameSession s, BlockPos at, RiverSpot river, string name)
+    {
+        const double seconds = 4;
+        LookFrom(s, new Vec3d(at.X + 0.5, river.Level - 0.6, at.Z + 0.5), new Vec3d(at.X + 0.5 + river.DirX * 9, river.Level + 0.6, at.Z + 0.5 + river.DirZ * 9));
+        s.Player.Body.Velocity = Vec3d.Zero;
+        await Seconds(0.3);
+        Shot($"fluss_treiben_{name}_vorher");
+        var from = s.Player.WorldPosition;
+        double pace = 0;
+        int n = 0;
+        for (double t = 0; t < seconds; t += GetProcessDeltaTime(), n++)
+        {
+            pace += Waters.CurrentAt(s.Client.World, s.Player.WorldPosition + new Vec3d(0, 0.4, 0)).Length;
+            await Frame();
+        }
+        var way = s.Player.WorldPosition - from;
+        double along = way.X * river.DirX + way.Z * river.DirZ, water = pace / Math.Max(1, n);
+        Note($"Flüsse: der Spieler treibt im {name} in {seconds:0} s {along:0.0} Blöcke mit, das Wasser zieht dort mit {water:0.00} je Sekunde{(s.Player.Body.OnGround ? ", er steht am Grund" : "")}");
+        Shot($"fluss_treiben_{name}_nachher");
+        if (!s.Player.Body.OnGround && along < seconds * water * 0.6) Fail($"Flüsse: der Spieler treibt im {name} nicht mit");
     }
 
     /// <summary>Holz und auf Wunsch ein Floß ins Wasser setzen und nachmessen, wie weit die Strömung sie trägt.</summary>

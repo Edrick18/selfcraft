@@ -90,7 +90,7 @@ public static partial class BlockRegistry
                 : names[(int)tone] + (pillar ? "Tropfstein" : hangs ? "Stalaktit" : "Stalagmit");
             var (wide, high) = part switch { DripPart.Cluster => (6, 9), DripPart.Tip => (3, 14), DripPart.Middle => (4, 16), DripPart.Thick => (6, 16), _ => (5, 16) };
             byte x0 = (byte)(8 - wide), x1 = (byte)(8 + wide), y0 = (byte)(hangs ? 16 - high : 0), y1 = (byte)(hangs ? 16 : high);
-            // Dünne Stücke sind durchlässig wie Kristalle, dicke halten auf. Mit der Hand zu brechen: es gibt einen Steinbrocken wie von
+            // Dünne Stücke geben keinen Halt wie Kristalle und halten nur so breit auf, wie sie sind (Bulk), dicke sind fest. Mit der Hand zu brechen: es gibt einen Steinbrocken wie von
             // losen Steinen, für den ersten Stein muss man also nicht wieder an die Oberfläche
             yield return new BlockDef(id, $"dripstone_{keys[(int)tone]}_{key}", name, RenderKind.Model, part is DripPart.Thick or DripPart.Pillar,
                 part is DripPart.Thick or DripPart.Pillar ? 1.6f : 0.7f, Items.ItemIds.StoneChunk, tile, tile, tile)

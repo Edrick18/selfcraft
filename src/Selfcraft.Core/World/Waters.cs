@@ -47,6 +47,24 @@ public static class Waters
     }
 
     /// <summary>
+    /// So viel Strömung (Blöcke je Sekunde) hält aus, wer im Wasser Grund unter den Füßen hat. Der ruhige Unterlauf schiebt ihn also nicht fort, ein
+    /// Bach, eine Schnelle und Wasser aus einer Quelle schon.
+    /// </summary>
+    public const double Foothold = 0.5;
+
+    /// <summary>
+    /// Wie die Strömung Spieler, Landtiere und Monster schiebt (Blöcke je Sekunde): Wer schwimmt, treibt mit dem Wasser; wer steht oder watet, den
+    /// schiebt nur, was über seinen Halt hinausgeht (<see cref="Foothold"/>).
+    /// </summary>
+    public static Vec3d PushAt(IBlockAccess world, Vec3d p, bool standing)
+    {
+        var flow = CurrentAt(world, p);
+        if (!standing || flow == Vec3d.Zero) return flow;
+        double pace = flow.Length;
+        return pace <= Foothold ? Vec3d.Zero : flow * ((pace - Foothold) / pace);
+    }
+
+    /// <summary>
     /// Strömung in einem Feld (Blöcke je Sekunde): Flusswasser sagt sie selbst, sonst fließt es von der höheren zur niedrigeren Fläche.
     /// </summary>
     public static Vec3d CurrentIn(IBlockAccess world, BlockPos at)

@@ -4,7 +4,7 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Meshing;
 
-/// <summary>Bilder aus dem Umbau, Schritt 1: Gesteinsarten, lose Brocken, Raseneisenerz, Trockenmauer, Feuerstein-Teile, Waschpfanne.</summary>
+/// <summary>Bilder aus dem Umbau, Schritt 1: Gesteinsarten, lose Brocken, Trockenmauer, Feuerstein-Teile, Waschpfanne.</summary>
 public static partial class TextureAtlas
 {
     private static (byte R, byte G, byte B, byte A) RealismPixel(int tile, int x, int y, double n, double n2)
@@ -36,12 +36,6 @@ public static partial class TextureAtlas
                 return Shade(70, 52, 42, n * 14 + (Hashing.Unit(303, x, y, 52) < 0.2 ? 70 : 0));
             case BlockRegistry.TileLooseIron:
                 return Shade(140, 70, 46, n * 14 + n2 * 8);
-            case BlockRegistry.TileBogIron:
-            {
-                // Erde mit rostbraunen Knollen
-                double k = Hashing.Unit(304, x / 2, y / 2, 53);
-                return k < 0.35 ? Shade(150, 82, 40, n * 12) : Shade(92, 70, 50, n * 10 + n2 * 6);
-            }
             case BlockRegistry.TileDryStoneWall:
             {
                 // unregelmäßig gesetzte Feldsteine ohne Mörtel, mit dunklen Fugen

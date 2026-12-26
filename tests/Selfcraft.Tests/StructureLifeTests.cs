@@ -372,7 +372,7 @@ public static class StructureLifeTests
         var chance = TableOf(page, "Abstand vom Start|Wahrscheinlichkeit");
         Assert.Equal("70 Blöcke|0 %", chance[1], "nahe am Start nichts");
         Assert.True(chance[^1].EndsWith($"|{StructureGrid.MaxChance * 100:0} %", StringComparison.Ordinal), "ganz außen die größte Wahrscheinlichkeit");
-        foreach (string needle in new[] { "Alte Truhen", "Alte Fackelhalter", "Wer dort wohnt", "Licht mitbringen", "Kommt man in der Steinzeit zum Wachturm, kommt man zu früh" })
+        foreach (string needle in new[] { "Alte Truhen", "Alte Fackelhalter", "Wer dort wohnt", "Licht mitbringen", "Weit draußen liegt nichts, was dir eine Epoche erspart" })
             Assert.True(text.Contains(needle), $"„{needle}“ steht im Artikel");
         // die Bewohner mit ihren Werten aus den Tieren
         var residents = TableOf(page, "Bewohner|Er erscheint");

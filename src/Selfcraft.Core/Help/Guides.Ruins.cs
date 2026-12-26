@@ -71,7 +71,7 @@ public static partial class Lexicon
 
         var parts = new List<LexiconPart>
         {
-            P.Text("Die Welt ist nicht leer. Wer weit genug vom Start wandert, findet Bauwerke, die schon da waren: Lager, Ruinen, Türme und Burgen. In ihnen stehen alte Truhen mit Beute und alte Fackelhalter, und in ihnen wohnen Monster. Je weiter vom Start, desto jünger ist die Epoche des Bauwerks, und zu ihr gehört auch, was in seinen Truhen liegt."),
+            P.Text("Die Welt ist nicht leer. Wer weit genug vom Start wandert, findet Bauwerke, die schon da waren: Lager, Ruinen, Türme und Burgen. In ihnen stehen alte Truhen mit Beute und alte Fackelhalter, und in ihnen wohnen Monster. Je weiter vom Start, desto jünger ist die Epoche des Bauwerks. Was in den Truhen blieb, sind Vorräte und altes Werkzeug: nützlich, aber keine Abkürzung."),
             P.Heading("Wo sie liegen"),
             P.List(
                 $"Die Welt ist in Felder von {StructureGrid.CellSize} × {StructureGrid.CellSize} Blöcken geteilt. Jedes Feld trägt höchstens ein Bauwerk, und es bleibt ganz in seinem Feld.",
@@ -89,7 +89,7 @@ public static partial class Lexicon
             P.Heading("Alte Truhen"),
             P.List(
                 "Eine alte Truhe sieht verwittert aus. Rechtsklick öffnet sie wie jede Truhe.",
-                "Beim ersten Öffnen füllt sie sich mit Beute, die zur Epoche ihres Bauwerks passt; reiche Truhen geben mehr. Danach ist sie eine gewöhnliche Truhe: Was darin bleibt, gehört dir, und du kannst selbst etwas hineinlegen.",
+                "Beim ersten Öffnen füllt sie sich mit Vorräten, Saat und altem Werkzeug; reiche Truhen geben mehr. Metall ist selten: ab und zu Kupfer oder Zinn, fast nie Bronze, nie Eisen oder Stahl. Danach ist sie eine gewöhnliche Truhe: Was darin bleibt, gehört dir, und du kannst selbst etwas hineinlegen.",
                 "Die Beute gibt es nur einmal. Eine leere Truhe füllt sich nicht wieder. Wer eine ungeöffnete Truhe zerschlägt, bekommt die Beute auch.",
                 "Was in einer Truhe liegt, folgt aus der Startzahl und dem Ort: Dieselbe Truhe ist in jeder Kopie der Welt gleich gefüllt."),
         };
@@ -117,7 +117,7 @@ public static partial class Lexicon
             "Draußen kommen nachts die Schlickgänger. Bei Tageslicht lassen sie dich in Ruhe."));
         parts.Add(P.Heading("Rat"));
         parts.Add(P.List(
-            "Kommt man in der Steinzeit zum Wachturm, kommt man zu früh: Seine Truhen bergen, was in eine spätere Epoche gehört, und der weite Weg dorthin ist ohne Rüstung und Vorräte gefährlich. Geh die Epochen der Reihe nach.",
+            "Weit draußen liegt nichts, was dir eine Epoche erspart. Der Weg lohnt sich für Vorräte, Saat, Leder, Kerzen und die alten Fackelhalter; ohne Rüstung und Proviant ist er gefährlich.",
             $"Zieh Rüstung an, die zum Bewohner passt: {attacks}. Der Artikel „Schadensarten“ sagt, was dagegen hilft.",
             "Nimm Fackeln und etwas zu essen mit. Leuchte zuerst den Raum aus, dann öffne die Truhe."));
         parts.Add(P.See([.. new[] { "guide:ruestung", "guide:schaden", "guide:kampf", "guide:heilen", "guide:licht", "guide:jagd" }, .. chests.Select(ItemPageId)]));

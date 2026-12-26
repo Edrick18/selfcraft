@@ -272,7 +272,7 @@ public static class CombatTests
         }
         foreach (var (kind, item, avg, least, most, block) in new[]
                  {
-                     (EntityKind.Mudwalker, ItemIds.ClayBall, 2.5, 2, 3, BlockIds.Clay), (EntityKind.Mudwalker, ItemIds.LimoniteChunk, 0.1, 0, 1, BlockIds.BogIron),
+                     (EntityKind.Mudwalker, ItemIds.ClayBall, 2.5, 2, 3, BlockIds.Clay), (EntityKind.Mudwalker, ItemIds.LimoniteChunk, 0.1, 0, 1, Minerals.Block(OreVariant.Limonite, OreGrade.Medium)),
                      (EntityKind.Crawler, ItemIds.Flint, 1.5, 1, 2, BlockIds.FlintVein), (EntityKind.Crawler, ItemIds.Quartz, 0.2, 0, 1, Glazing.QuartzVein),
                      (EntityKind.Spitter, ItemIds.Thorn, 3, 2, 4, BlockIds.Air), // Dornen und Knochen gibt kein Block her
                      (EntityKind.Scurrier, ItemIds.Bone, 0.5, 0, 1, BlockIds.Air), (EntityKind.Scurrier, ItemIds.Saltpeter, 0.3, 0, 1, BlockIds.SaltpeterOre),

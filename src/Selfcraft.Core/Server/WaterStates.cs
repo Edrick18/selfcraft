@@ -105,6 +105,9 @@ internal sealed class FishState(FishDef def, double size)
 
     /// <summary>Größe, 1 ist mittel (etwa 0,7 bis 1,5); davon hängen Bild, Zug und Filets ab.</summary>
     public double Size { get; } = size;
+
+    /// <summary>Was ihn noch vom Tod trennt, wenn ihn Speer, Pfeil oder Klinge treffen (<see cref="FishDef.Health"/>).</summary>
+    public float Health { get; set; } = def.Health;
     public FishMood Mood { get; set; }
 
     /// <summary>Wohin er will und wie schnell (Blöcke je Sekunde).</summary>

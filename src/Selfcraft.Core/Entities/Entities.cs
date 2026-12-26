@@ -166,7 +166,7 @@ public static class Creatures
         new(EntityKind.Cattle, "Auerochse", CreatureCategory.Passive, 0.55, 1.6, 30, 1.4, 5.8, 5f, 1.6, [new(ItemIds.RawMeat, 22, 4), new(ItemIds.Hide, 6), new(ItemIds.Tallow, 4, 1)], Armor: 0.2f,
             Attack: DamageType.Pierce, ResistSlash: 1.3f, ResistPierce: 0.8f, ResistBlunt: 0.9f),
         // Schlickgänger: er schlägt mit schweren Schlammarmen (Wucht); Schlamm lässt sich schneiden und durchstechen, schluckt aber Wucht wie ein Kissen.
-        // Beute: der Ton, aus dem er ist, selten ein Brocken Raseneisenerz aus dem Sumpf (Mengen vorläufig, von Claude; ein kleiner Lohn, keine Mine)
+        // Beute: der Ton, aus dem er ist, selten ein Limonitbrocken (Mengen vorläufig, von Claude; ein kleiner Lohn, keine Mine)
         new(EntityKind.Mudwalker, "Schlickgänger", CreatureCategory.Monster, 0.32, 1.95, 14, 1.4, 3.7, 3f, 1.5,
             [new(ItemIds.ClayBall, 2.5, 0.5), new(ItemIds.LimoniteChunk, 0.1)], Armor: 0.25f,
             Attack: DamageType.Blunt, ResistSlash: 0.6f, ResistPierce: 0.7f, ResistBlunt: 1.7f) { Fades = true },
@@ -229,6 +229,12 @@ public sealed class EntityBody(double halfWidth, double height)
     /// <summary>Beim letzten Schritt waagerecht gegen etwas gelaufen.</summary>
     public bool Blocked { get; private set; }
 
+    /// <summary>Am Göpel angeschirrt: Dinge, die kein fester Block sind (<see cref="Bulk"/>), halten es nicht auf, sonst bliebe es an der eigenen Welle stehen.</summary>
+    public bool Tethered { get; set; }
+
+    /// <summary>Steckt in einem solchen Ding und kommt nach oben nicht heraus: Dann geht es hindurch, bis es frei ist.</summary>
+    private bool _through;
+
     /// <summary>Höhe eines Flechtzauns für Tiere in Blöcken (1 bis 2): ihr Sprung trägt sie bis etwa 1,55, so hält der Zaun sie.</summary>
     public const double FenceHeight = 2.0;
 
@@ -246,6 +252,18 @@ public sealed class EntityBody(double halfWidth, double height)
 
     /// <summary>Welchen Teil der Strömung (<see cref="Waters.CurrentAt"/>) der Körper im Wasser mitmacht; 0: er hält ihr stand.</summary>
     public double Drift { get; init; }
+
+    /// <summary>Hat der Körper Beine, mit denen er am Grund Halt findet (<see cref="Waters.PushAt"/>) und sich ans Ufer zieht? Lose Dinge haben keine.</summary>
+    public bool Stands { get; init; }
+
+    /// <summary>Ist gleich unter den Füßen Wasser? Dann kommt er noch ans Ufer hinauf, wie der Spieler (<see cref="Physics.PlayerBody.ClimbOutSpeed"/>).</summary>
+    public bool AtWater { get; private set; }
+
+    /// <summary>Schiebt ihn die Strömung gerade?</summary>
+    public bool Swept => _swept != Vec3d.Zero;
+
+    // Womit die Strömung einen Schwimmer gerade schiebt: Wippt er an der Fläche, behält er den Schub
+    private Vec3d _swept;
 
     /// <summary>
     /// Ein Schritt. <paramref name="wishX"/>/<paramref name="wishZ"/> ist die gewünschte Richtung (Länge ≤ 1),
@@ -273,6 +291,8 @@ public sealed class EntityBody(double halfWidth, double height)
             if (jump && OnGround) vy = 8.6;
             vy = System.Math.Max(vy, -60);
         }
+        AtWater = Stands && (InWater || BlockRegistry.IsLiquid(world.GetBlock(p.X, (int)System.Math.Floor(Position.Y - ClimbsAbove), p.Z)));
+        if (jump && Blocked && AtWater) vy = System.Math.Max(vy, Physics.PlayerBody.ClimbOutSpeed); // am Ufer hinauf
 
         MoveAxis(world, 1, vy * dt, out bool hitY);
         OnGround = hitY && vy < 0;
@@ -308,13 +328,21 @@ public sealed class EntityBody(double halfWidth, double height)
         DriftAlong(world, dt);
     }
 
+    /// <summary>So weit über dem Wasser zieht er sich noch hinauf: Es reicht für ein Ufer, das einen Block über dem Wasser liegt.</summary>
+    private const double ClimbsAbove = 0.75;
+
     private void DriftAlong(IBlockAccess world, double dt)
     {
-        if (!InWater || Drift <= 0) return;
-        var flow = Waters.CurrentAt(world, Position with { Y = Position.Y + Height * 0.4 }) * (Drift * dt);
+        if (InWater && Drift > 0) _swept = Waters.PushAt(world, Position with { Y = Position.Y + Height * 0.4 }, Stands && Wades(world));
+        else if (!Stands || OnGround) _swept = Vec3d.Zero;
+        if (_swept == Vec3d.Zero) return;
+        var flow = _swept * (Drift * dt);
         MoveAxis(world, 0, flow.X, out _);
         MoveAxis(world, 2, flow.Z, out _);
     }
+
+    /// <summary>Reichen die Beine bis zum Grund? Der Auftrieb hebt ein Tier auch in einer Furt an; bis zum Rücken im Wasser steht es trotzdem noch.</summary>
+    private bool Wades(IBlockAccess world) => OnGround || Collides(world, Shift(Position, 1, -Height * 0.5));
 
     /// <summary>
     /// Steckt der Körper in einem Block (etwa an einer Stufe erschienen), nach oben frei schieben, höchstens 1,5 Blöcke.
@@ -322,12 +350,14 @@ public sealed class EntityBody(double halfWidth, double height)
     /// </summary>
     private void Unstick(IBlockAccess world)
     {
+        _through = false;
         if (!Collides(world, Position)) return;
         for (double up = 0.125; up <= 1.5; up += 0.125)
         {
             var free = Position with { Y = Position.Y + up };
             if (!Collides(world, free)) { Position = free; Velocity = Velocity with { Y = 0 }; return; }
         }
+        _through = true; // im Legenest unter niedrigem Dach: hinausgehen statt feststecken
     }
 
     public bool Collides(IBlockAccess world, Vec3d pos)
@@ -347,7 +377,7 @@ public sealed class EntityBody(double halfWidth, double height)
         {
             if (y < 0) return true;
             // Umbau Schritt 7, Teil 2: gemeißelte Blöcke nur mit ihren stehenden Würfeln
-            if (Chiseled.SolidIn(world, x, y, z, pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth))
+            if (Chiseled.SolidIn(world, x, y, z, pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth, bulk: !Tethered && !_through))
                 return true;
         }
         // Stufe 2: der Überstand einer Förderband-Schräge liegt im Block darüber, also in der Reihe unter den Füßen nachsehen

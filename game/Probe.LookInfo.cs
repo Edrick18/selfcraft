@@ -38,7 +38,7 @@ public partial class Probe
             (BlockIds.IronOre, 2, Bronze, "eisen_kupfer"), (BlockIds.IronOre, 3, Bronze, "eisen_bronze"),
             (Glazing.GoldVein, 3, "Mindestens Eisenspitzhacke (Stufe 4)", null), (Glazing.GoldVein, 4, "Mindestens Eisenspitzhacke (Stufe 4)", null),
             (BlockIds.Log, 0, Axe, "stamm_hand"), (BlockIds.Log, 1, Axe, null),
-            (BlockIds.BogIron, 0, "Mindestens Steinschaufel (Stufe 1)", null), (BlockIds.Dirt, 0, "Von Hand · schneller mit Schaufel", "erde_hand"),
+            (BlockIds.Dirt, 0, "Von Hand · schneller mit Schaufel", "erde_hand"),
             (BlockIds.TallGrass, 0, "Von Hand · Trockengras nur mit Messer", "gras"), (BlockIds.LooseStones, 0, "Von Hand", null),
             (BlockIds.Bedrock, 4, "Nicht abbaubar", null), (Minerals.Block(OreVariant.Malachite, OreGrade.Rich), 2, Copper, null),
             (BlockIds.CampfireLit, 0, "Von Hand · schneller mit Beil", "feuerstelle"), (BlockIds.BloomeryLit, 0, "Von Hand · schneller mit Spitzhacke", null),

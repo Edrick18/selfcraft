@@ -60,11 +60,8 @@ public sealed class PlayerBody
     /// </summary>
     private const double ClimbReach = 15.0 / Chiseled.Size;
 
-    /// <summary>
-    /// Diesen Teil der Strömung (<see cref="Waters.CurrentAt"/>) macht ein Schwimmer mit; wer im Wasser Grund unter den Füßen hat, beim Waten nur
-    /// die Hälfte davon und im Stehen nichts. So kommt man gegen jede Strömung an, auch beim Schleichen.
-    /// </summary>
-    public const double Drift = 0.6, WadeDrift = 0.3;
+    // Womit ihn die Strömung gerade schiebt (Blöcke je Sekunde, Waters.PushAt)
+    private Vec3d _swept;
 
     // Stufe 4: der Körper klettert gerade an der Trommel eines Förderbands hinauf: im nächsten Takt zählt er als stehend, damit er weiter steigt
     private bool _climbing;
@@ -158,6 +155,7 @@ public sealed class PlayerBody
         }
 
         if (WorkFree(world, dt)) return;
+        StepOut(world);
 
         InWater = IsInLiquid(world);
         double speed = input.Sneak ? SneakSpeed * (input.Guard > 0 ? input.Guard : 1) : input.Sprint ? SprintSpeed : WalkSpeed;
@@ -237,12 +235,11 @@ public sealed class PlayerBody
             dx += gx * dt;
             dz += gz * dt;
         }
-        if (InWater && (OnGround ? wx != 0 || wz != 0 ? WadeDrift : 0 : Drift) is > 0 and var share)
-        {
-            var flow = Waters.CurrentAt(world, Position with { Y = Position.Y + 0.4 });
-            dx += flow.X * share * dt;
-            dz += flow.Z * share * dt;
-        }
+        // Die Strömung nimmt mit; die eigene Geschwindigkeit gilt gegenüber dem Wasser. Wer an der Fläche wippt und kurz auftaucht, behält den Schub
+        if (InWater) _swept = Waters.PushAt(world, Position with { Y = Position.Y + 0.4 }, OnGround);
+        else if (OnGround || ladder is not null) _swept = Vec3d.Zero;
+        dx += _swept.X * dt;
+        dz += _swept.Z * dt;
         // wie an einer Wand stehen bleiben, auch wenn hinter der Leiter keine ist; über der obersten Sprosse geht es weiter (auf die Kante)
         if (push && ladder is { } toward && Position.Y < toward.Pos.Y + 1)
         {
@@ -299,6 +296,28 @@ public sealed class PlayerBody
         return true;
     }
 
+    /// <summary>Steht er in einem Ding, das kein fester Block ist (<see cref="Bulk"/>), geht er hindurch, bis er frei ist.</summary>
+    private bool _through;
+
+    /// <summary>
+    /// Steckt der Körper in einem Kürbis, der dort wuchs, in einem Haufen, auf den jemand legte, oder nach dem Schlafen im Bett? Dann stellt er sich darauf;
+    /// ist darüber kein Platz, geht er einfach hinaus.
+    /// </summary>
+    private void StepOut(IBlockAccess world)
+    {
+        _through = false;
+        if (!Collides(world, Position) || Touches(world, Position, false)) return;
+        for (int k = 1; k <= Chiseled.Size; k++)
+        {
+            double h = (double)k / Chiseled.Size + 1e-6;
+            if (Collides(world, Position with { Y = Position.Y + h })) continue;
+            Position = Position with { Y = Position.Y + h };
+            Stepped(h);
+            return;
+        }
+        _through = true;
+    }
+
     private static double Toward(double from, double to, double most) => from + System.Math.Clamp(to - from, -most, most);
 
     /// <summary>Überschneidet der Körper hier einen Block Sand oder Kies?</summary>
@@ -328,15 +347,15 @@ public sealed class PlayerBody
     private double Lower(IBlockAccess world, double reach)
     {
         // schon aufgesetzt (bis auf eine Haaresbreite): nichts zu tun. Ein größerer Abstand als der Fall eines Taktes (0,12 Pixel) würde sonst als Luft gelten und zum Fallen führen
-        if (Collides(world, Position with { Y = Position.Y - 0.001 })) return 0;
+        if (Hits(world, Position with { Y = Position.Y - 0.001 })) return 0;
         for (int k = 1; (k - 1) / 16.0 < reach - 1e-9; k++)
         {
-            if (!Collides(world, Position with { Y = Position.Y - k / 16.0 })) continue;
+            if (!Hits(world, Position with { Y = Position.Y - k / 16.0 })) continue;
             double lo = (k - 1) / 16.0, hi = k / 16.0;
             for (int i = 0; i < 8; i++)
             {
                 double mid = (lo + hi) / 2;
-                if (Collides(world, Position with { Y = Position.Y - mid })) hi = mid; else lo = mid;
+                if (Hits(world, Position with { Y = Position.Y - mid })) hi = mid; else lo = mid;
             }
             if (lo > reach + 1e-9) return 0;
             Position = Position with { Y = Position.Y - lo };
@@ -346,7 +365,11 @@ public sealed class PlayerBody
     }
 
     /// <summary>Würde der Körper an dieser Stelle einen festen Block berühren?</summary>
-    public static bool Collides(IBlockAccess world, Vec3d pos)
+    public static bool Collides(IBlockAccess world, Vec3d pos) => Touches(world, pos, true);
+
+    private bool Hits(IBlockAccess world, Vec3d pos) => Touches(world, pos, !_through);
+
+    private static bool Touches(IBlockAccess world, Vec3d pos, bool bulk)
     {
         int x0 = (int)System.Math.Floor(pos.X - HalfWidth), x1 = (int)System.Math.Floor(pos.X + HalfWidth - 1e-9);
         int y0 = (int)System.Math.Floor(pos.Y), y1 = (int)System.Math.Floor(pos.Y + Height - 1e-9);
@@ -357,7 +380,7 @@ public sealed class PlayerBody
         {
             if (y < 0) return true;
             // Umbau Schritt 7, Teil 2: gemeißelte Blöcke nur mit ihren stehenden Würfeln
-            if (Chiseled.SolidIn(world, x, y, z, pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth))
+            if (Chiseled.SolidIn(world, x, y, z, pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth, bulk))
                 return true;
         }
         // Stufe 2: der Überstand einer Förderband-Schräge liegt im Block darüber, also in der Reihe unter den Füßen nachsehen
@@ -373,6 +396,9 @@ public sealed class PlayerBody
         pos.X + HalfWidth > block.X && pos.X - HalfWidth < block.X + 1 &&
         pos.Y + Height > block.Y && pos.Y < block.Y + 1 &&
         pos.Z + HalfWidth > block.Z && pos.Z - HalfWidth < block.Z + 1;
+
+    /// <summary>Nimmt dieser Block dem Körper an <paramref name="pos"/> den Platz, wenn er nach <paramref name="block"/> kommt? Alles, was aufhält, setzt man nicht auf jemanden.</summary>
+    public static bool InWayOf(Vec3d pos, BlockPos block, ushort id) => (BlockRegistry.IsSolid(id) || Bulk.Has(id)) && Intersects(pos, block);
 
     /// <summary>Stünde der Körper an <paramref name="pos"/> in dieser Treppe oder diesem Halbblock (noch ohne Ecke), wenn sie nach <paramref name="block"/> kämen?</summary>
     public static bool IntersectsShape(Vec3d pos, BlockPos block, ushort shape)
@@ -397,7 +423,7 @@ public sealed class PlayerBody
                 1 => Position with { Y = Position.Y + part },
                 _ => Position with { Z = Position.Z + part },
             };
-            if (Collides(world, next))
+            if (Hits(world, next))
             {
                 // Teil 2: auf dem Boden waagerecht gegen eine niedrige Kante: in Würfelschritten bis zu einem halben Block hinauf
                 if (step && axis != 1 && StepUp(world, next, axis) is { } lifted)
@@ -429,9 +455,9 @@ public sealed class PlayerBody
         for (int k = 1; k <= (int)System.Math.Round(ClimbReach * Chiseled.Size); k++)
         {
             double h = (double)k / Chiseled.Size + 1e-6;
-            if (Collides(world, Position with { Y = Position.Y + h })) return null; // darüber ist kein Platz
+            if (Hits(world, Position with { Y = Position.Y + h })) return null; // darüber ist kein Platz
             var up = next with { Y = next.Y + h };
-            if (Collides(world, up)) continue;
+            if (Hits(world, up)) continue;
             var lane = Items.Belt.CellUnder(world, new BlockPos((int)System.Math.Floor(up.X), (int)System.Math.Floor(up.Y - 0.05), (int)System.Math.Floor(up.Z)));
             bool round = lane is { } cell && Items.Belt.OnIncline(world, cell);
             if (!round) return k > whole ? null : (up, false);
@@ -442,12 +468,12 @@ public sealed class PlayerBody
             for (int i = 0; i < 12; i++)
             {
                 double mid = (lo + hi) / 2;
-                if (Collides(world, next with { Y = next.Y + mid })) lo = mid; else hi = mid;
+                if (Hits(world, next with { Y = next.Y + mid })) lo = mid; else hi = mid;
             }
             if (hi <= FollowReach(world, lane!.Value, next, System.Math.Sqrt((next.X - Position.X) * (next.X - Position.X) + (next.Z - Position.Z) * (next.Z - Position.Z))) + 1e-6) return (next with { Y = next.Y + hi }, false);
             // zu hoch für einen Takt: zwei Pixel hinauf, an Ort und Stelle; der Rest in den nächsten Takten
             var rise = Position with { Y = Position.Y + ClimbPerTick };
-            return Collides(world, rise) ? null : (rise, true);
+            return Hits(world, rise) ? null : (rise, true);
         }
         return null;
     }
@@ -465,7 +491,7 @@ public sealed class PlayerBody
                 1 => Position with { Y = Position.Y + mid },
                 _ => Position with { Z = Position.Z + mid },
             };
-            if (Collides(world, p)) hi = mid; else lo = mid;
+            if (Hits(world, p)) hi = mid; else lo = mid;
         }
         return axis switch
         {
@@ -476,7 +502,7 @@ public sealed class PlayerBody
     }
 
     /// <summary>Boden unter den Füßen oder höchstens eine Stufe tiefer: Weiter geht es beim Schleichen nicht über eine Kante.</summary>
-    private bool HasGroundBelow(IBlockAccess world) => Collides(world, Position with { Y = Position.Y - StepHeight - StepSlack });
+    private bool HasGroundBelow(IBlockAccess world) => Hits(world, Position with { Y = Position.Y - StepHeight - StepSlack });
 
     private bool IsInLiquid(IBlockAccess world)
     {

@@ -159,10 +159,6 @@ public static class BlockDrops
             case BlockIds.SparsePeat:
                 Add(list, ItemIds.PeatPiece, Amount(rng, Peat.PiecesPerBlock, Peat.PiecesSpread));
                 break;
-            case BlockIds.BogIron: // Raseneisen ist Limonit, im Sumpf gewachsen
-                list.Add(new ItemStack(ItemIds.LimoniteChunk, rng.Next(2, 5)));
-                if (rng.NextDouble() < 0.5) list.Add(new ItemStack(Soil.Dirt(Soil.DefaultTier), 1));
-                break;
             case BlockIds.LooseStones or > Rocks.Loose0 and < Rocks.Loose0 + Rocks.Count:
                 list.Add(new ItemStack(ItemIds.StoneChunk, rng.Next(1, 3)));
                 break;

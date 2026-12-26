@@ -173,7 +173,7 @@ public static class BronzeIronStructureTests
 
         private bool Solid(int x, int y, int z) => BlockRegistry.IsSolid(At(x, y, z));
 
-        public bool Free(int x, int y, int z) => !Solid(x, y, z);
+        public bool Free(int x, int y, int z) => !Solid(x, y, z) && !Bulk.InWay(At(x, y, z));
 
         private bool LadderAt(int x, int y, int z) => Ladders.Is(At(x, y, z)) || Ladders.Is(At(x, y + 1, z));
 

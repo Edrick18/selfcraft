@@ -36,7 +36,7 @@ public static class GameOptions
         Range(ViewRange.Min, ViewRange.Max, 1, v => $"{v * WorldConstants.ChunkSize:0} Blöcke"), ViewRange.Start, FrameCost.High);
 
     public static readonly GameOption FarLand = Graphic("far_land", View, "Fernsicht",
-        "Hinter der Sichtweite siehst du das Land noch bis hierhin, je weiter weg, desto gröber: Berge, Wälder, Küsten und was andere dort gebaut haben. Kostet weniger als mehr Sichtweite, 8192 Blöcke aber viel Bildrate, vor allem an Küsten und auf Bergen. Auf einem fremden Server gilt höchstens, was er erlaubt.",
+        "Hinter der Sichtweite siehst du das Land noch bis hierhin, je weiter weg, desto gröber: Berge, Wälder, Küsten und was andere dort gebaut haben. Kostet weniger als mehr Sichtweite, nur 8192 Blöcke kosten viel Bildrate. Auf einem fremden Server gilt höchstens, was er erlaubt.",
         [new("aus", 0), .. new[] { 1024, 2048, 4096, 8192 }.Select(v => new OptionStep($"{v} Blöcke", v))], 4096, FrameCost.Medium);
 
     /// <summary>Eine Zelle des Fernlands ist höchstens so groß wie ihr Abstand geteilt durch diese Zahl (<see cref="FarLand.Around"/>).</summary>

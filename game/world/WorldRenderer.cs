@@ -44,7 +44,7 @@ public partial class WorldRenderer : Node3D
     private int _jobs;
 
     /// <summary>Ein fertiges Netz; <see cref="Result"/> ist null, wenn der Bau scheiterte.</summary>
-    private sealed record Job(ChunkPos Pos, int Version, bool Built, LightRegion? Light, ArrayMesh? Mesh, ArrayMesh? Thin)
+    private sealed record Job(ChunkPos Pos, int Version, bool Built, LightRegion? Light, ArrayMesh? Mesh, ArrayMesh? Thin, ArrayMesh? Tufts)
     {
         /// <summary>Kam zu spät: gibt alles gleich wieder frei.</summary>
         public void Drop()
@@ -52,6 +52,7 @@ public partial class WorldRenderer : Node3D
             Light?.Recycle();
             Mesh?.Dispose();
             Thin?.Dispose();
+            Tufts?.Dispose();
         }
 
         public ulong Since { get; init; }
@@ -299,7 +300,7 @@ public partial class WorldRenderer : Node3D
         if (job.Light is { } fresh) Lit?.Invoke(pos, fresh);
         if (LitChunks.Contains(pos) && job.Light is { } light) _light[pos] = light;
         else job.Light?.Recycle();
-        Apply(job.Pos, job.Mesh, job.Thin);
+        Apply(job.Pos, job.Mesh, job.Thin, job.Tufts);
     }
 
     /// <summary>Stand der Netze gerade jetzt; damit fragt man später <see cref="Shows"/>.</summary>
@@ -343,16 +344,16 @@ public partial class WorldRenderer : Node3D
                 var region = ChunkMesher.Region(set, pos);
                 run.Copied = true;
                 var r = ChunkMesher.Build(pos, region, set, stage);
-                var parts = MeshParts.Of(r.Opaque, firm);
-                var (mesh, thin) = Upload(ToArrays(r.Opaque, parts.Firm), ToArrays(r.Opaque, parts.Both), ToArrays(r.Opaque, parts.Loose), ToArrays(r.Liquid), ToArrays(r.Glass), stuff);
-                _done.Enqueue(new Job(pos, version, true, r.Light, mesh, thin));
+                var parts = MeshParts.Of(r.Opaque, firm, stage == ChunkMesher.StageNear); // einfache Netze stehen weiter weg, als Gras Schatten wirft
+                var (mesh, thin, tufts) = Upload(ToArrays(r.Opaque, parts.Firm), ToArrays(r.Opaque, parts.Both), ToArrays(r.Opaque, parts.Tufts), ToArrays(r.Opaque, parts.Loose), ToArrays(r.Liquid), ToArrays(r.Glass), stuff);
+                _done.Enqueue(new Job(pos, version, true, r.Light, mesh, thin, tufts));
                 r.Opaque.Recycle();
                 r.Liquid.Recycle();
             }
             catch (Exception e)
             {
                 GD.PushError($"Chunk {pos} konnte nicht gebaut werden: {e.Message}");
-                _done.Enqueue(new Job(pos, version, false, null, null, null));
+                _done.Enqueue(new Job(pos, version, false, null, null, null, null));
             }
             finally
             {
@@ -370,21 +371,25 @@ public partial class WorldRenderer : Node3D
     }
 
     /// <summary>Hängt ein fertiges Netz ein. Seine Ecken liegen da schon auf der Grafikkarte oder sind unterwegs (<see cref="Upload"/>).</summary>
-    private void Apply(ChunkPos pos, ArrayMesh? mesh, ArrayMesh? thin)
+    private void Apply(ChunkPos pos, ArrayMesh? mesh, ArrayMesh? thin, ArrayMesh? tufts)
     {
         _built.Add(pos);
         BuiltRound++;
         if (_meshes.Remove(pos, out var old)) old.Node.QueueFree();
-        if (mesh is null && thin is null) return;
-        // Halme und Büschel als eigenes Stück, damit sie weiter weg keinen Schatten werfen
-        var piece = new Piece(new MeshInstance3D { Mesh = mesh, Position = ToLocal(pos.Origin) }, thin is null ? null : new MeshInstance3D { Mesh = thin });
-        if (piece.Thin is not null) piece.Node.AddChild(piece.Thin);
+        if (mesh is null && thin is null && tufts is null) return;
+        // Blätter und hohes Gras als eigene Stücke, damit sie weiter weg keinen Schatten werfen
+        var piece = new Piece(new MeshInstance3D { Mesh = mesh, Position = ToLocal(pos.Origin) }, Part(thin), Part(tufts));
+        if (piece.Leaves is { } leaves) piece.Node.AddChild(leaves.Node);
+        if (piece.Tufts is { } grass) piece.Node.AddChild(grass.Node);
         Place(pos, piece);
         AddChild(piece.Node);
         _meshes[pos] = piece;
         // Die Knoten halten ihre Netze selbst; so muss die Speicherbereinigung sie nicht erst finden
         mesh?.Dispose();
         thin?.Dispose();
+        tufts?.Dispose();
+
+        static Thin? Part(ArrayMesh? mesh) => mesh is null ? null : new Thin(new MeshInstance3D { Mesh = mesh });
     }
 
     /// <summary>Die Stoffe der Netze; der Haupt-Thread legt sie an.</summary>
@@ -394,9 +399,9 @@ public partial class WorldRenderer : Node3D
     /// Baut auf dem Hintergrund-Thread aus den Flächen das Netz der Grafikkarte. Das Umrechnen großer Netze dauerte auf dem Haupt-Thread bis zu
     /// 20 ms, das Spiel blieb so lange stehen. Netze darf Godot von jedem Thread aus anlegen, nur Knoten nicht.
     /// </summary>
-    private static (ArrayMesh? Mesh, ArrayMesh? Thin) Upload(Arrays firm, Arrays both, Arrays opaque, Arrays liquid, Arrays glass, Stuff stuff)
+    private static (ArrayMesh? Mesh, ArrayMesh? Thin, ArrayMesh? Tufts) Upload(Arrays firm, Arrays both, Arrays grass, Arrays opaque, Arrays liquid, Arrays glass, Stuff stuff)
     {
-        ArrayMesh? mesh = null, thin = null;
+        ArrayMesh? mesh = null, thin = null, tufts = null;
         void Add(ref ArrayMesh? to, Arrays part, Material material)
         {
             if (part.Empty) return;
@@ -422,7 +427,8 @@ public partial class WorldRenderer : Node3D
         Add(ref mesh, liquid, stuff.Liquid);
         Add(ref mesh, glass, stuff.Glass);
         Add(ref thin, both, stuff.Both);
-        return (mesh, thin);
+        Add(ref tufts, grass, stuff.Both);
+        return (mesh, thin, tufts);
     }
 
     /// <summary>Flächendaten als Godot-Felder; wird auf dem Hintergrund-Thread erzeugt.</summary>

@@ -47,7 +47,7 @@ public static class GraphicsTests
                 block++;
                 Assert.True(MathF.Abs(m.Shades[v] - Expected(nx, ny, nz)) < 1e-4f, $"Seitenschatten ({nx}, {ny}, {nz}): {m.Shades[v]}");
             }
-            else if (x is >= 13.7f and <= 15.3f && y > 5.5f && y <= 5 + ChunkMesher.TallGrassMaxHeight + 1e-3f && z is >= 13.7f and <= 15.3f) // obere Ecken: nur das Gras, nicht der Boden (seit Teil 23 breiter und höher als sein Block)
+            else if (x is >= 13.7f and <= 15.3f && y is > 5.4f and < 6.5f && z is >= 13.7f and <= 15.3f) // obere Ecken: nur das Gras, nicht der Boden; es ist breiter und höher als sein Block
             {
                 plant++;
                 Assert.True(nx == 0 && ny == 1 && nz == 0, $"Gras zeigt nach oben ({nx}, {ny}, {nz})");
@@ -210,9 +210,9 @@ public static class GraphicsTests
                 Assert.Equal(ColumnClimate.Code(climate, 3, 3, false, 3, 3), m.Tints[v], "Gras trägt das Klima seiner Säule (und seine Wiesenfläche)");
                 Assert.Equal(0f, m.Wind[v], "Grasblock steht still");
             }
-            else if (x is > 13.7f and < 15.3f && z is > 13.7f and < 15.3f && (x != MathF.Floor(x) || z != MathF.Floor(z))) // Teil 23: hohes Gras reicht über seinen Block (Ecken der Böden daneben liegen ganzzahlig)
+            else if (x is > 13f and < 16f && z is > 13f and < 16f && (x != MathF.Floor(x) || z != MathF.Floor(z))) // Teil 23: hohes Gras reicht über seinen Block (Ecken der Böden daneben liegen ganzzahlig)
             {
-                // Teil 24: Halme mit Knick; der Knick schwingt nach seiner Höhe, die höchste Spitze voll
+                // Jede Fläche schwingt nach ihrer Höhe, nur die höchste oben voll
                 if (y > 5.001f) { Assert.True(m.Wind[v] is > 0 and <= ChunkMesher.PlantWind, "Halm schwingt nach der Höhe"); if (m.Wind[v] == ChunkMesher.PlantWind) plantTop++; }
                 else { plantFoot++; Assert.Equal(0f, m.Wind[v], "Fuß des Grases steht"); }
                 Assert.Equal(ColumnClimate.Code(climate, 14, 14, false, 14, 14), m.Tints[v], "hohes Gras nach Klima");
@@ -231,7 +231,7 @@ public static class GraphicsTests
             }
         }
         Assert.Equal(4, grassTop, "Deckel des Grasblocks");
-        Assert.True(plantTop >= 4 && plantFoot >= 4, $"Gras oben {plantTop}, unten {plantFoot}");
+        Assert.True(plantTop >= 2 && plantFoot >= 6, $"Gras oben {plantTop}, unten {plantFoot}");
         Assert.Equal(24, leaves, "sechs Flächen des Laubs");
         Assert.Equal(24, planks, "sechs Flächen der Bretter");
     }
@@ -338,9 +338,9 @@ public static class GraphicsTests
             if (cubeFace && cx is >= 10 and <= 12 && cy is >= 10 and <= 11 && cz is >= 10 and <= 11) leafFaces++;
             if (cx == 21 && cy is > 10 and < 11 && cz is > 20 and < 21 && m.Normals[v * 3] > 0.5f) stoneTowardLeaf++;
         }
-        // Teil 24: Büschel aus Halmen mit Knick: alles über dem Fuß schwingt, die höchste Spitze jedes Büschels voll
+        // Hohes Gras: alles über dem Fuß schwingt, die höchste Spitze jedes Büschels voll
         for (int v = 0; v < m.VertexCount; v++)
-            if (m.Positions[v * 3 + 1] > 5.01f && m.Positions[v * 3 + 1] <= 5 + ChunkMesher.TallGrassMaxHeight + 1e-3f
+            if (m.Positions[v * 3 + 1] > 5.01f && m.Positions[v * 3 + 1] < 6.5f
                 && m.Positions[v * 3] < 8.4f && m.Positions[v * 3 + 2] < 8.4f)
             {
                 Assert.True(m.Wind[v] is > 0 and <= ChunkMesher.PlantWind, "Halm schwingt nach der Höhe");
@@ -348,7 +348,7 @@ public static class GraphicsTests
             }
         Assert.Equal(12, leafFaces, "zwei Laubblöcke: alle zwölf Flächen, auch die zwischen ihnen");
         Assert.Equal(1, stoneTowardLeaf, "Stein zeigt seine Seite zum Laub");
-        Assert.True(tops.Count >= 10 && tops.All(t => t >= 5 + ChunkMesher.GrassMinHeight - 1e-3f), $"Gras verschieden hoch ({tops.Count} Höhen)");
+        Assert.True(tops.Count >= 10 && tops.All(t => t >= 5.5f), $"Gras verschieden hoch ({tops.Count} Höhen)");
 
         // Kronen aus Lagen (seit Teil 17 an der Birke, die Eiche hat Ballen): mit Zufall aus der Welt Lücken und Ausbuchtungen, im Rand
         // der Welterzeugung; ohne Zufall (0,9) wie vorher

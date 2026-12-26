@@ -278,9 +278,11 @@ public partial class Probe
         for (int i = 0; i < lying.Length; i++) server.DropItemForTest(Spot(feet, -0.9 + i * 0.6, 0.3, 5.4), new ItemStack(lying[i], 1));
         await Look(Spot(feet, 0, 0, 3), Spot(feet, 0, 0.1, 5.4), 1.2);
         Shot("dorr_14_am_boden");
+        WearPacks(s); // die Taschenplätze bleiben frei, ein früherer Tod hat die Rucksäcke gekostet
+        await Until(() => Room(s).Length >= 20, 4, "zwanzig Felder frei");
         int slot = 0;
         foreach (ushort id in (ushort[])[BlockIds.DryRack, ItemIds.RawMeat, ItemIds.DriedMeat, ItemIds.SmokedMeat, ItemIds.CuredMeat, ItemIds.RawFillet, ItemIds.DriedFish, ItemIds.SmokedFish])
-            server.SetSlotForTest("Probe", slot++, new ItemStack(id, 2));
+            server.SetSlotForTest("Probe", Room(s)[slot++], new ItemStack(id, 2));
         await Seconds(0.4);
         s.SetInventoryOpen(true);
         await Seconds(0.8);

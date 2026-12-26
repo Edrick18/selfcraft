@@ -25,7 +25,6 @@ public static partial class TextureAtlas
                 return OreRock(i / 3, (i % 3) switch { 0 => OreGrade.Poor, 1 => OreGrade.Rich, _ => OreGrade.Bountiful }, x, y);
             }
             case BlockRegistry.TileCoalOre: return OreRock(5, OreGrade.Medium, x, y);
-            case BlockRegistry.TileBogIron: return BogIron(x, y);
             case BlockRegistry.TileFarmland: return Tilled(tile, x, y, SoilColor(Soil.DefaultTier), Soil.DefaultTier);
             case >= BlockRegistry.TileSoil0 and < BlockRegistry.TileSoil0 + 12 when (tile - BlockRegistry.TileSoil0) % 3 == 2:
             {
@@ -52,7 +51,7 @@ public static partial class TextureAtlas
         BlockRegistry.TileSlate or BlockRegistry.TileStain0 + SlateStain or BlockRegistry.TileWeathered0 + SlateStain => 1, // liegende Schuppen; gedreht sähe die Wand geflochten aus
         BlockRegistry.TileStone or BlockRegistry.TileGranite or BlockRegistry.TileSandstone or BlockRegistry.TileBasalt or BlockRegistry.TileGravel or BlockRegistry.TileClay or BlockRegistry.TileRedClay
             or >= BlockRegistry.TileStain0 and < BlockRegistry.TileStain0 + 6 or >= BlockRegistry.TileWeathered0 and < BlockRegistry.TileWeathered0 + 6
-            or BlockRegistry.TileBedrock or BlockRegistry.TileLimestone or BlockRegistry.TileCoalOre or BlockRegistry.TileBogIron or >= BlockRegistry.TileOre0 and < BlockRegistry.TileOre0 + 5
+            or BlockRegistry.TileBedrock or BlockRegistry.TileLimestone or BlockRegistry.TileCoalOre or >= BlockRegistry.TileOre0 and < BlockRegistry.TileOre0 + 5
             or >= BlockRegistry.TileGradedOre0 and < BlockRegistry.TileGradedOre0 + 9 or BlockRegistry.TileFlintVein => 5,
         _ when Glazing.IsVeinTile(tile) || Minerals.IsOreTile(tile) => 5,
         _ => null,
@@ -326,29 +325,6 @@ public static partial class TextureAtlas
                 if (face > 0.62 && tilt is > 2 and < 8) return Rgb(146 + light, 150 + light, 159 + light); // hell genug, um auch in dunklem Schiefer zu blinken
                 return Rgb(46 + light, 44 + light, 46 + light);
         }
-    }
-
-    /// <summary>Raseneisenerz: rostige, löchrige Knollen in nasser Erde.</summary>
-    private static Texel BogIron(int px, int py)
-    {
-        const int seed = 8950;
-        double x = px + 0.5, y = py + 0.5;
-        double Depth(double a, double b)
-        {
-            var (d1, _, id, _, _) = Cells(seed, a, b, 8);
-            return 1.8 + Hashing.Unit(seed, id, 0, 1) * 2.8 - d1 + Value(seed + 4, a, b, 4) * 0.9;
-        }
-        double depth = Depth(x, y);
-        if (depth <= 0)
-        {
-            var soil = SoilHi(seed + 6, x, y, (88, 74, 62), Soil.DefaultTier);
-            double near = System.Math.Clamp(1 + depth / 1.4, 0, 1), dim = 1 - near * 0.24;
-            return Rgb((soil.Item1 + 14 * near) * dim, soil.Item2 * dim, soil.Item3 * dim);
-        }
-        double light = System.Math.Clamp(Depth(x + 0.6, y + 0.6) - Depth(x - 0.6, y - 0.6), -1.2, 1.2) * 14 + (Hashing.Unit(seed, px, py, 2) - 0.5) * 14 + Fbm(seed + 7, x, y, 8) * 12;
-        if (Hashing.Unit(seed, px, py, 3) < 0.08) return Rgb(62 + light * 0.4, 42 + light * 0.3, 32 + light * 0.3); // Poren
-        if (depth < 0.7) return Rgb(82 + light, 60 + light * 0.8, 47 + light * 0.7);
-        return Fbm(seed + 8, x, y, 8) > 0.26 ? Rgb(132 + light, 108 + light * 0.9, 80 + light * 0.75) : Rgb(108 + light, 80 + light * 0.85, 64 + light * 0.75);
     }
 
     // ---------------- Boden ----------------

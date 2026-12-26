@@ -45,7 +45,7 @@ internal sealed class Reach
         BlockIds.IsWild(id) || IceFloes.Is(id) || Rocks.All.Contains(id) || Rocks.IsWorldOnly(id) || BlockRegistry.IsLoose(id) || Minerals.IsLoose(id)
         || Minerals.IsOre(id) || Ores.Of(id) is not null || Soil.IsDirt(id) || Soil.IsGrass(id) || Trees.IsLog(id) || Trees.IsLeaves(id) || Farming.CropOf(id) is not null || Modern.GroupOf(id) == ModernGroup.Waterlife
         || BlockIds.IsMushroom(id) || BlockIds.IsPeat(id) || BlockIds.IsCrystal(id) || Pumpkins.IsFruit(id) || WildStuffs.IsCutCattail(id) // die Stoppeln bleiben nach dem ersten Schnitt stehen
-        || id is Glazing.QuartzVein or Glazing.GoldVein or Larder.RockSalt or BlockIds.FlintVein or BlockIds.BogIron or BlockIds.Sand or BlockIds.Gravel or BlockIds.Clay or BlockIds.RedClay
+        || id is Glazing.QuartzVein or Glazing.GoldVein or Larder.RockSalt or BlockIds.FlintVein or BlockIds.Sand or BlockIds.Gravel or BlockIds.Clay or BlockIds.RedClay
             or BlockIds.TallGrass or BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe or BlockIds.Vine or BlockIds.SnowLayer or BlockIds.BigLeaf or BlockIds.Bromeliad
             or >= BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds or >= BlockIds.WildHive and < BlockIds.WildHive + 4;
 

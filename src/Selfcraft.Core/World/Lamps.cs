@@ -25,7 +25,7 @@ public sealed record LampKind(string Key, string Name, int Epoch, byte Light, bo
 
 /// <summary>
 /// Lampen je Epoche (Vorbild Vintage Story: Kerzen, Lampen und Laternen brennen ohne Nachfüllen; Fackeln brennen ab) und die Wandfackel.
-/// Keine Lampe ist fest, man geht hindurch. Stehend braucht sie festen Boden, an der Wand eine feste Wand, hängend eine feste Decke; fehlt
+/// Keine Lampe ist fest; stehend hält sie trotzdem auf (<see cref="Bulk"/>), an Wand und Decke geht man hindurch. Stehend braucht sie festen Boden, an der Wand eine feste Wand, hängend eine feste Decke; fehlt
 /// der Halt, fällt sie als Gegenstand herunter. Die Richtung zeigt zur Wand (0 = Norden −Z, 1 = Osten +X, 2 = Süden +Z, 3 = Westen −X).
 /// </summary>
 public static class Lamps

@@ -135,12 +135,11 @@ public sealed partial class TerrainGenerator
             int x = x0 + lx, z = z0 + lz;
             var g = ground[lx, lz];
             int h = g.Height, water = g.Water;
-            bool nearTop = y0 + S - 1 >= h - MaxDeep; // Oberfläche (Boden, Ton, Raseneisenerz) liegt in diesem Chunk
+            bool nearTop = y0 + S - 1 >= h - MaxDeep; // Oberfläche (Boden, Ton) liegt in diesem Chunk
             // am See und am Bach keine Höhlen, sonst stünde das Wasser an Luft
             int caveTop = CaveTopAt(x, z, water);
             int spill = streams && g.Flooded ? SpillOver(ground, lx, lz) : 0; // eine Stufe im Bach: so hoch steht das Wasser gleich daneben
             var (kind, top, under, deep) = nearTop ? SurfaceOf(x, z, g, ground.Drop(lx, lz)) : new Surface(SurfaceKind.Land, BlockIds.Stone, BlockIds.Stone, 3);
-            bool bog = kind == SurfaceKind.Swamp && _swamp.Noise(x / 12.0, 9.9, z / 12.0) > 0.15;
             // Blauer Ton: in Flecken an der Wasserlinie und im flachen Wasser (Vintage Story: 0,9 bis 1,0 der Meereshöhe), unter der
             // obersten Schicht (unter Wasser auch ganz oben). Die Wasserlinie (Meereshöhe + 1) zählt mit, sonst gäbe es an vielen Ufern keinen.
             bool clay = nearTop && kind != SurfaceKind.River && h >= Sea - 6 && h <= Sea + 1 && ClayAt(x, z);
@@ -178,7 +177,6 @@ public sealed partial class TerrainGenerator
                 {
                     int depth = h - y;
                     id = depth == 0 ? top : depth <= deep ? under : BlockIds.Stone;
-                    if (bog && depth is 1 or 2) id = BlockIds.BogIron;
                     if (clay && depth <= 2 && (depth > 0 || h < Sea)) id = BlockIds.Clay;
                     if (redClay && depth <= 2) id = BlockIds.RedClay;
                     if (caves is not null && y > 5 && y <= caveTop && CaveAt(caves, lx, ly, lz) is { } hollow) id = hollow;
@@ -252,7 +250,7 @@ public sealed partial class TerrainGenerator
     private readonly record struct Surface(SurfaceKind Kind, ushort Top, ushort Under, int Deep);
 
     /// <summary>
-    /// Boden einer Säule, noch ohne Ton und Raseneisenerz. <paramref name="drop"/> ist der größte Höhenunterschied zu tieferen Nachbarn.
+    /// Boden einer Säule, noch ohne Ton. <paramref name="drop"/> ist der größte Höhenunterschied zu tieferen Nachbarn.
     /// Hängt nur von der Stelle ab: Formen über mehrere Säulen fragen hier (<see cref="TopAt"/>), statt in fremde Chunks zu schauen. Ohne
     /// <paramref name="firn"/> kommt der Boden heraus, den der Sommer freigibt.
     /// </summary>

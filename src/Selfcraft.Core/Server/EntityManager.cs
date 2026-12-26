@@ -117,9 +117,6 @@ public sealed class SavedItem
 /// <summary>Verwaltet alle Dinge in der Welt. Läuft nur auf dem Server-Thread.</summary>
 internal sealed class EntityManager
 {
-    /// <summary>Wesen halten sich im Wasser halbwegs gegen die Strömung; Gegenstände: <see cref="WaterWeight.AfloatDrift"/>.</summary>
-    private const double CreatureDrift = 0.35;
-
     public const double ItemHalf = 0.125;
 
     /// <summary>
@@ -162,7 +159,8 @@ internal sealed class EntityManager
     public ServerEntity SpawnCreature(CreatureDef def, Vec3d pos, float yaw, float nutrition = 0.6f)
     {
         var body = new EntityBody(def.HalfWidth, def.Height) { Position = pos, TallFences = true, StepHeight = WaterCreatures.Is(def.Kind) ? WaterCreatures.Climbs(def.Kind) : Physics.PlayerBody.StepHeight, Buoyancy = WaterCreatures.Buoyancy(def.Kind),
-            Drift = WaterCreatures.Is(def.Kind) ? def.Kind == EntityKind.Jellyfish ? 1 : 0 : CreatureDrift };
+            // Landtiere und Monster treiben mit wie der Spieler; was im Wasser zu Hause ist, hält die Strömung aus, nur Quallen nicht
+            Drift = WaterCreatures.Is(def.Kind) && def.Kind != EntityKind.Jellyfish ? 0 : 1, Stands = !WaterCreatures.Is(def.Kind) };
         var e = new ServerEntity(_nextId++, def.Kind, body)
         {
             Def = def, Health = def.Health, Yaw = yaw, Brain = new CreatureBrain(), Nutrition = nutrition,

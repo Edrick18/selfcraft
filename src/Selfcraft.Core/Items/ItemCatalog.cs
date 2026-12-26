@@ -187,7 +187,7 @@ public static partial class ItemCatalog
         if (TorchHolders.Of(id) is { } holder) return id != holder.First; // mit Fackel und in andere Richtungen nur in der Welt
         if (Electrics.Is(id)) return id != Electrics.ItemOf(id); // Strom: Richtungen, Befestigung, an und Ladestand nur in der Welt
         if (RuinChests.Is(id)) return id != RuinChests.PageItem; // zwölf alte Truhen, eine Seite im Nachschlagewerk
-        if (BlockRegistry.IsLoose(id) || id == BlockIds.BogIron) return true;
+        if (BlockRegistry.IsLoose(id) || id == BlockIds.OldBogIron) return true;
         if (Waterlife.Is(id)) return id != Modern.ItemOf(id); // steht im Wasser und zählt selbst als solches
         if (BlockRegistry.IsLiquid(id) || Farming.CropOf(id) is not null || Soil.IsFarmland(id) || Soil.IsGrass(id)) return true;
         if (Doors.IsDoor(id)) return id != Doors.Base(id);

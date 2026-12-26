@@ -181,8 +181,10 @@ public partial class Probe
         // ---------------- Symbole im Inventar mit Rezept ----------------
         await SetHour(12);
         server.ClearInventoryForTest("Probe");
+        WearPacks(s); // die Taschenplätze bleiben frei, ein früherer Tod hat die Rucksäcke gekostet
+        await Until(() => Room(s).Length >= 20, 4, "zwanzig Felder frei");
         int slot = 0;
-        foreach (var kind in Lamps.Kinds) server.SetSlotForTest("Probe", slot++, new ItemStack(kind.First, 1));
+        foreach (var kind in Lamps.Kinds) server.SetSlotForTest("Probe", Room(s)[slot++], new ItemStack(kind.First, 1));
         await Until(() => s.Client.Inventory.CountOf(Kind("street_lamp").First) == 1, 4, "alle Lampen im Gepäck");
         s.SetInventoryOpen(true);
         await Seconds(0.3);

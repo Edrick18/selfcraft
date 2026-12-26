@@ -211,7 +211,7 @@ public static class RuinChestTests
             var pos = Spot(feet, dx);
             ushort id = RuinChests.Id(epoch, rich);
             var want = Loot.Fill(epoch, rich, Seed, pos);
-            Assert.True(want.Count(s => !s.IsEmpty) >= 3, "die Beute ist nicht leer");
+            Assert.True(want.Any(s => !s.IsEmpty), "die Beute ist nicht leer");
             server.SetBlocks((pos, id));
             Assert.Eventually(() => a.World.GetBlock(pos) == id && b!.World.GetBlock(pos) == id, pump, "alte Truhe steht");
             // ungeöffnet: kein Behälter, nichts darin

@@ -692,9 +692,9 @@ public sealed partial class GameClient : IDisposable
 
     /// <summary>
     /// Nächstes Tier, Monster, Kadaver oder Knochen auf dem Blickstrahl innerhalb von <paramref name="reach"/>
-    /// (liegende Gegenstände zählen nicht).
+    /// (liegende Gegenstände zählen nicht). Fische nur mit <paramref name="fish"/>: Man sticht nach ihnen, sonst schwimmen sie nur im Weg.
     /// </summary>
-    public (int Id, double Distance)? PickCreature(Vec3d eye, Vec3d dir, double reach)
+    public (int Id, double Distance)? PickCreature(Vec3d eye, Vec3d dir, double reach, bool fish = false)
     {
         (int Id, double Distance)? best = null;
         foreach (var e in Entities.Values)
@@ -710,6 +710,12 @@ public sealed partial class GameClient : IDisposable
                 if (HitWagon(wagon, eye, dir) is { } far && far <= reach && (best is null || far < best.Value.Distance)) best = (e.Id, far);
                 continue;
             }
+            if (e.Kind == EntityKind.Fish)
+            {
+                if (fish && FishOf(e) is var (kind, size) && Fishes.Hit(kind, size, e.Position, eye, dir) is { } bite && bite <= reach && (best is null || bite < best.Value.Distance))
+                    best = (e.Id, bite);
+                continue;
+            }
             if (Remains.Is(e.Kind)) (half, height) = Remains.Size(e.Kind, (EntityKind)e.ItemId);
             else if (Creatures.IsCreature(e.Kind) && Creatures.TryGet(e.Kind) is { } def) (half, height) = (def.HalfWidth, def.Height);
             else if (e.Kind == EntityKind.Cart) (half, height) = (CartShape.HalfWidth, CartShape.Height);
@@ -721,6 +727,10 @@ public sealed partial class GameClient : IDisposable
         }
         return best;
     }
+
+    /// <summary>Art und Größe eines gemeldeten Fischs: Sie stehen in den Feldern für Gegenstand und Anzahl (Hundertstel).</summary>
+    public static (FishDef Kind, double Size) FishOf(ClientEntity e) =>
+        (Fishes.All[System.Math.Min((int)e.ItemId, Fishes.All.Length - 1)], System.Math.Clamp(e.Count, 20, 300) / 100.0);
 
     /// <summary>Abstand bis zum Eintritt in einen achsenparallelen Quader, oder null.</summary>
     public static double? RayBox(Vec3d o, Vec3d d, Vec3d lo, Vec3d hi)

@@ -44,7 +44,7 @@ public static partial class BlockMaterials
             vec3 albedo = tinted_as(c.rgb, UV2.y, 0.0, coarse);
             float lit = litter_of(UV2.y), grown = 0.0;
             if (lit > 0.0 && leaf < 0.5 && world_normal.y > 0.9) albedo = litter_on(albedo, c.rgb, lit, coarse);
-            if (COLOR.b > 0.001) albedo = growth_on(albedo, COLOR.b, UV2.y, blocks, coarse, normalize(world_pos - CAMERA_POSITION_WORLD), grown);
+            if (COLOR.b > 0.001) albedo = growth_on(albedo, COLOR.b, UV2.y, coarse, normalize(world_pos - CAMERA_POSITION_WORLD), grown);
             albedo = wet_on(albedo, open);
             EMISSION = albedo * shaded * max(shade_sky(open), torch_color * torch_light(0.0));
             float ao = clamp(shaded / face_shade(world_normal), 0.0, 1.0);

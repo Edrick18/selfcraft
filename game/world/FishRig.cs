@@ -130,12 +130,13 @@ internal sealed class FishRig
 
     /// <summary>
     /// Licht an der Stelle (Himmel, Fackel 0..1), gleitet von Block zu Block über. Unter Wasser fällt das Tageslicht schnell ab; Fische schimmern
-    /// dort heller als der Grund, sonst wären sie nur Schatten.
+    /// dort heller als der Grund, sonst wären sie nur Schatten. <paramref name="hurt"/>: Treffer.
     /// </summary>
-    public void SetLight(float sky, float block, double delta)
+    public void SetLight(float sky, float block, bool hurt, double delta)
     {
         var target = new Vector2(_wet && sky > 0 ? Mathf.Lerp(sky, 1, Shimmer) : sky, block);
         _light = _light.X < 0 ? target : _light.Lerp(target, (float)Math.Min(1, delta * 6));
         _mesh.Put("item_light", _light);
+        _mesh.Put("hurt", hurt ? 0.6f : 0f);
     }
 }

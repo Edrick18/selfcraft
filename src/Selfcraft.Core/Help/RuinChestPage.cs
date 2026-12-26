@@ -22,18 +22,18 @@ public static partial class Lexicon
                 "Abbauen|gibt eine gewöhnliche Truhe"),
             LexiconPart.Heading("Beschreibung"),
             LexiconPart.List(
-                "Eine verwitterte Truhe aus einem Bauwerk der Welt: Lager, Ruinen, Türme und Burgen. Je weiter vom Startpunkt, desto jünger ist die Zeit des Bauwerks und damit das, was in seinen Truhen liegt.",
+                "Eine verwitterte Truhe aus einem Bauwerk der Welt: Lager, Ruinen, Türme und Burgen. Je weiter vom Startpunkt, desto jünger ist die Zeit des Bauwerks.",
                 "Jede Zeit baut aus ihrem Stoff: gespaltene Stämme mit Fellbändern und Bastknoten (Steinzeit), Bohlen mit grünspanigen Kupfer- oder Bronzebändern, "
                 + "dunkles Holz mit rostigen Eisenbändern (Eisenzeit), genietetes Eisen mit Fassscharnieren (Mechanik), ein Kasten aus rostigem Stahlblech (Industrie).",
                 "Die reiche Truhe trägt einen blanken Beschlag (Knochenplatte mit Ochsersonne, Messing, Gold, rotes Wachssiegel, Zahnrad, gestanzter Stern). "
-                + "Sie enthält mehr, Besseres und manchmal einen ganzen Satz Rüstungsteile für eine Stelle.",
+                + "Sie enthält mehr und besser Erhaltenes.",
                 "Rechtsklick öffnet sie. Erst dann wird sie gefüllt und zur gewöhnlichen Truhe, die man weiter benutzen kann. Was darin liegt, hängt nur von der Welt, "
                 + "dem Ort und der Truhe ab: dieselbe Truhe enthält in derselben Welt immer dasselbe, für jeden Mitspieler.",
                 "Wer sie zerschlägt, ohne sie geöffnet zu haben, bekommt eine gewöhnliche Truhe, und die Beute fällt heraus.",
                 "Solange sie nicht geöffnet ist, zapfen Greifer, Trichter, Lagerleitungen und Herde sie nicht an.",
                 "Werkzeuge, Waffen, Schilde und Rüstungsteile sind angeschlagen, in der reichen Truhe weniger; Rüstungsteile lassen sich am Rüstungsständer flicken."),
             LexiconPart.Heading("Was darin liegen kann"),
-            LexiconPart.Text("Je nach Zeit des Bauwerks. Eine gewöhnliche Truhe gibt etwas Nützliches aus ihrer Zeit, aber keinen Sprung in die nächste."),
+            LexiconPart.Text("Je nach Zeit des Bauwerks, vor allem Vorräte, Saat und altes Steinwerkzeug. Werkzeug aus Kupfer ist selten und abgewetzt, Bronze noch viel seltener. Eisen, Stahl und Maschinenteile sind längst verrostet: Auch die Truhen der Fabrik ersparen dir keine Epoche."),
         };
         foreach (var epoch in RuinChests.Epochs)
         {

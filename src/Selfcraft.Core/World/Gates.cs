@@ -134,10 +134,10 @@ public static class Gates
     public static bool ClosesRoom(ushort id) => (IsHatch(id) || ItemOf(id) == BlockIds.RollGate) && !IsOpen(id);
 
     /// <summary>Steht der Block einem Wesen im Weg, das einfach geradeaus geht? Unter dem Kasten eines offenen Tors kommt es durch.</summary>
-    public static bool Blocks(ushort id) => BlockRegistry.IsSolid(id) && !(IsLift(id) && IsOpen(id));
+    public static bool Blocks(ushort id) => BlockRegistry.IsSolid(id) && !(IsLift(id) && IsOpen(id)) || Bulk.InWay(id);
 
     /// <summary>Kann ein Wesen auf den Block steigen wie auf eine Stufe? Auf Zaun, Gatter und Hubtor nicht.</summary>
-    public static bool IsStep(ushort id) => BlockRegistry.IsSolid(id) && id != BlockIds.WattleFence && !IsFenceGate(id) && !IsLift(id);
+    public static bool IsStep(ushort id) => BlockRegistry.IsSolid(id) && id != BlockIds.WattleFence && !IsFenceGate(id) && !IsLift(id) || Bulk.InWay(id);
 
     /// <summary>Verbindet sich der Flechtzaun in Richtung <paramref name="dir"/> (<see cref="PowerNet.Dirs"/>) mit diesem Gatter? Nur an seinen Pfosten.</summary>
     public static bool JoinsFence(ushort id, int dir) => IsFenceGate(id) && (dir < 0 || dir / 2 == ((Facing(id) & 1) == 0 ? 0 : 2));

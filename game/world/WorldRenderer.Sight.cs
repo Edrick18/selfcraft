@@ -18,13 +18,19 @@ public partial class WorldRenderer
     /// <summary>So nah (Chunks) wird immer gebaut und gezeichnet: Wer dort gräbt, blickt sofort in den nächsten Hohlraum.</summary>
     private const int AlwaysBuilt = 2, AlwaysShown = 1;
 
-    /// <summary>So weit (Chunks) werfen Halme und Blattbüschel Schatten.</summary>
-    private const int ThinShadows = 1;
+    /// <summary>
+    /// So weit (Chunks) wirft hohes Gras Schatten. Mit 1 endete er rund 40 Blöcke vor dem Auge in einer geraden Linie quer über die Wiese; mit 3 liegt das Ende
+    /// dort, wo die Schatten der Vorgabe (128 Blöcke) ohnehin verblassen.
+    /// </summary>
+    public static int TuftShadows { get; set; } = 3;
+
+    /// <summary>So weit (Chunks) werfen Blattbüschel, Kräuter und Blumen Schatten. Weiter reicht nicht: Im Wald kostet es, und zu sehen ist davon nichts.</summary>
+    private const int LeafShadows = 1;
 
     /// <summary>So weit (Chunks) wirft auch Verdecktes Schatten ins Blickfeld: der Hang im Rücken des Hügels, die Krone über dem Laubdach.</summary>
     public static int ShadowChunks { get; set; } = 5;
 
-    private int _shadowChunks = ShadowChunks;
+    private int _shadowChunks = ShadowChunks, _tuftShadows = TuftShadows;
 
     /// <summary>Solange Chunks hereinkommen, höchstens so oft (ms) neu nachsehen.</summary>
     private const ulong LookEvery = 120;
@@ -163,19 +169,18 @@ public partial class WorldRenderer
     private bool Settled(ChunkPos pos) => _eye is not null && _mapped.Contains(pos) && !Wanted(pos);
 
     /// <summary>
-    /// Grafik-Plan, Teil 1: Blöcke werfen Sonnenschatten. Was ganz unter der Erde liegt, steht ohnehin im Schatten des Bodens darüber; Halme und
-    /// Blattbüschel weiter weg sind schmaler als ein Punkt des Schattenbilds.
+    /// Grafik-Plan, Teil 1: Blöcke werfen Sonnenschatten. Was ganz unter der Erde liegt, steht ohnehin im Schatten des Bodens darüber; hohes Gras
+    /// und Blätter werfen ihn nur bis <see cref="TuftShadows"/> und <see cref="LeafShadows"/>.
     /// </summary>
     private void Place(ChunkPos pos, Piece piece)
     {
         // Am Horizont wirft nichts Schatten: So weit reicht das Schattenbild nicht
-        bool held = HeldBack is { } far && far((pos.X, pos.Z)), seen = !held && InSight(pos), casts = !held && (seen ? !IsBuried(pos) && _stages.GetValueOrDefault(pos) < ChunkMesher.StageHorizon : Shades(pos)), thin = Near(pos, ThinShadows);
+        bool held = HeldBack is { } far && far((pos.X, pos.Z)), seen = !held && InSight(pos), casts = !held && (seen ? !IsBuried(pos) && _stages.GetValueOrDefault(pos) < ChunkMesher.StageHorizon : Shades(pos));
         if (piece.Visible != (seen || casts)) piece.Node.Visible = piece.Visible = seen || casts;
         var shadow = !casts ? GeometryInstance3D.ShadowCastingSetting.Off : seen ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
         if (piece.Shadow != shadow) piece.Node.CastShadow = piece.Shadow = shadow;
-        if (piece.Thin is null) return;
-        if (piece.ThinVisible != seen) piece.Thin.Visible = piece.ThinVisible = seen;
-        if (piece.ThinCasts != thin) piece.Thin.CastShadow = (piece.ThinCasts = thin) ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
+        piece.Leaves?.Set(seen, Near(pos, LeafShadows));
+        piece.Tufts?.Set(seen, Near(pos, TuftShadows));
     }
 
     /// <summary>Liegt ganz unter der Erde, also im Schatten dessen, was darüber ist.</summary>
@@ -186,12 +191,25 @@ public partial class WorldRenderer
         _eye is { } eye && Math.Abs(pos.X - eye.X) <= ShadowChunks && Math.Abs(pos.Z - eye.Z) <= ShadowChunks && !IsBuried(pos);
 
     /// <summary>Ein gezeichnetes Netz, dazu sein letzter Zustand: Jede Frage an Godot kostet Zeit, und hier sind es Tausende.</summary>
-    private sealed class Piece(MeshInstance3D node, MeshInstance3D? thin)
+    private sealed class Piece(MeshInstance3D node, Thin? leaves, Thin? tufts)
     {
         public readonly MeshInstance3D Node = node;
-        public readonly MeshInstance3D? Thin = thin;
-        public bool Visible = true, ThinVisible = true, ThinCasts = true; // so legt Godot sie an
+        public readonly Thin? Leaves = leaves, Tufts = tufts;
+        public bool Visible = true; // so legt Godot sie an
         public GeometryInstance3D.ShadowCastingSetting Shadow = GeometryInstance3D.ShadowCastingSetting.On;
+    }
+
+    /// <summary>Blätter oder hohes Gras eines Netzes, dazu der letzte Zustand.</summary>
+    private sealed class Thin(MeshInstance3D node)
+    {
+        public readonly MeshInstance3D Node = node;
+        private bool _visible = true, _casts = true;
+
+        public void Set(bool visible, bool casts)
+        {
+            if (_visible != visible) Node.Visible = _visible = visible;
+            if (_casts != casts) Node.CastShadow = (_casts = casts) ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
+        }
     }
 
     /// <summary>Was die letzte Nachschau den Haupt-Thread gekostet hat (ms), wie viele Netze danach zu sehen und wie viele Chunks bekannt sind.</summary>
@@ -213,9 +231,9 @@ public partial class WorldRenderer
         bool moved = eye != _eye, looked = _looking is { IsCompleted: true };
         _eye = eye;
         if (looked) Take(_looking!);
-        if (moved || looked || _shadowChunks != ShadowChunks)
+        if (moved || looked || _shadowChunks != ShadowChunks || _tuftShadows != TuftShadows)
         {
-            _shadowChunks = ShadowChunks;
+            (_shadowChunks, _tuftShadows) = (ShadowChunks, TuftShadows);
             Refresh();
             SightForTest = ((Time.GetTicksUsec() - from) / 1000.0, _seen.Count, _mapped.Count);
         }

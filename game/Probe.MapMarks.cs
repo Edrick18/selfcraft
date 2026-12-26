@@ -166,6 +166,7 @@ public partial class Probe
         var map = s.MapScreen;
         await Tap(Key.M);
         await Until(() => map.IsOpen, 3, "M öffnet die Karte");
+        map.SetZoom(MapRules.StartZoom); // sonst gilt der zuletzt eingestellte, und die Klicks unten gehen neben die Karte
         await Seconds(0.8);
         Shot("marker_3_grosse_karte");
         if (map.MarkListForTest.Rows.Count != s.Client.Marks.Count) Fail("die Liste zeigt nicht alle Marker");
@@ -232,8 +233,8 @@ public partial class Probe
     {
         var server = s.Server!;
         LookFrom(s, Spot(feet, 0, 0, 1), Spot(feet, 0, 1.2, -9));
-        server.ClearInventoryForTest("Probe"); // was eine frühere Stufe liegen ließ, ist inzwischen aufgesammelt
-        await Until(() => s.Client.OffHand is not { IsEmpty: false } && Enumerable.Range(0, s.Client.Inventory.Size).All(i => s.Client.Inventory[i].IsEmpty), 3, "für die Proben sind die Taschen leer");
+        server.ClearInventoryForTest("Probe"); // was eine frühere Stufe liegen ließ, ist inzwischen aufgesammelt; die umgehängten Taschen bleiben
+        await Until(() => s.Client.OffHand is not { IsEmpty: false } && Enumerable.Range(0, s.Client.Inventory.Size).All(i => s.Client.Inventory[i].IsEmpty || s.Client.Inventory.IsBagSlot(i)), 3, "für die Proben sind die Taschen leer");
 
         // Proben um ein Kupferlager im Nordosten und ein Zinnlager im Süden, zwei davon mit Bohrkern
         (double X, double Z, int Kind)[] lodes = [(95, -60, 0), (-40, 75, 1), (-120, -50, 3)];

@@ -288,14 +288,14 @@ public static class FarMeshTests
         Assert.True(near.Glass.Positions.SequenceEqual(far.Glass.Positions), "Glas gleich");
     }
 
-    /// <summary>Hohes Gras steht weiter da, nur ohne einzelne Halme; lose Steine fallen weg.</summary>
+    /// <summary>Hohes Gras steht weiter da, nur ohne die Halme am Boden; lose Steine fallen weg.</summary>
     [Test]
     public static void GrassStaysAndPebblesGo()
     {
         var grass = Both(Flat(m => m.SetBlock(new BlockPos(8, 96, 8), BlockIds.TallGrass)), new ChunkPos(0, 3, 0));
         var bare = Both(Flat(_ => { }), new ChunkPos(0, 3, 0));
         int near = (grass.Near.Opaque.Indices.Count - bare.Near.Opaque.Indices.Count) / 3, far = (grass.Far.Opaque.Indices.Count - bare.Far.Opaque.Indices.Count) / 3;
-        Assert.True(far is >= 4 and <= 16 && near >= far * 8, $"Halme {near} Dreiecke, aus der Ferne {far}");
+        Assert.True(far is >= 12 and <= 24 && near == far + 4, $"Büschel {near} Dreiecke, aus der Ferne {far}"); // drei Flächen aus einer oder zwei Kacheln, zweiseitig
         var stone = Both(Flat(m => m.SetBlock(new BlockPos(8, 96, 8), BlockIds.QuartzHanging)), new ChunkPos(0, 3, 0));
         Assert.True(stone.Near.Opaque.VertexCount > stone.Far.Opaque.VertexCount && stone.Far.Opaque.VertexCount == bare.Far.Opaque.VertexCount, "Kleinkram fällt weg");
     }
@@ -376,7 +376,7 @@ public static class FarMeshTests
             var parts = MeshParts.Of(mesh.Opaque, firm);
             foreach (var (now, then) in new[] { (mesh.Opaque, fresh[y].Mesh.Opaque), (mesh.Liquid, fresh[y].Mesh.Liquid), (mesh.Glass, fresh[y].Mesh.Glass) })
                 Assert.True(now.Indices.SequenceEqual(then.Indices) && Lists(now).Zip(Lists(then)).All(l => l.First.SequenceEqual(l.Second)), $"{pos}, Runde {round}: Reste des Vorgängers");
-            foreach (var (now, then) in new[] { (parts.Firm, fresh[y].Parts.Firm), (parts.Both, fresh[y].Parts.Both), (parts.Loose, fresh[y].Parts.Loose) })
+            foreach (var (now, then) in new[] { (parts.Firm, fresh[y].Parts.Firm), (parts.Both, fresh[y].Parts.Both), (parts.Tufts, fresh[y].Parts.Tufts), (parts.Loose, fresh[y].Parts.Loose) })
                 Assert.True(now.Vertices.SequenceEqual(then.Vertices) && now.Indices.SequenceEqual(then.Indices), $"{pos}, Runde {round}: anders sortiert");
             mesh.Opaque.Recycle();
             mesh.Liquid.Recycle();
@@ -384,7 +384,7 @@ public static class FarMeshTests
         }
     }
 
-    /// <summary>In echtem Gelände fällt über die Hälfte der Dreiecke weg, der Umriss bleibt.</summary>
+    /// <summary>In echtem Gelände fällt über die Hälfte der Dreiecke weg, der Umriss bleibt. Hohes Gras zählt für sich: Es steht fern fast wie nah, sonst sähe man die Grenze.</summary>
     [Test]
     public static void RealLandGetsMuchLighter()
     {
@@ -396,17 +396,22 @@ public static class FarMeshTests
         var made = new Chunk[all.Count];
         Parallel.For(0, all.Count, i => made[i] = gen.Generate(all[i]));
         foreach (var c in made) map.PutChunk(c);
-        long near = 0, far = 0, least = 0;
+        long near = 0, far = 0, least = 0, nearGrass = 0, farGrass = 0;
+        static int Tufts(MeshData m) => m.Indices.Count(i => GrassTufts.IsTile((int)m.Layers[i])) / 3;
         Parallel.ForEach(all.Where(p => Math.Abs(p.X - cx) <= 2 && Math.Abs(p.Z - cz) <= 2), pos =>
         {
             var (n, f) = Both(map, pos);
-            Interlocked.Add(ref near, n.Opaque.Indices.Count / 3);
-            Interlocked.Add(ref far, f.Opaque.Indices.Count / 3);
+            int tufts = Tufts(n.Opaque), away = Tufts(f.Opaque);
+            Interlocked.Add(ref nearGrass, tufts);
+            Interlocked.Add(ref farGrass, away);
+            Interlocked.Add(ref near, n.Opaque.Indices.Count / 3 - tufts);
+            Interlocked.Add(ref far, f.Opaque.Indices.Count / 3 - away);
             Interlocked.Add(ref least, Horizon(map, pos).Opaque.Indices.Count / 3);
             if (f.Opaque.VertexCount == 0) return;
             if (n.Opaque.VertexCount == 0) throw new Exception($"{pos}: Fernnetz ohne Nahnetz");
         });
         Assert.True(far > 10000 && far * 2 < near, $"nah {near}, fern {far} Dreiecke");
+        Assert.True(farGrass > 10000 && farGrass < nearGrass && farGrass * 8 < far, $"hohes Gras: nah {nearGrass}, fern {farGrass} Dreiecke");
         Assert.True(least > 1000 && least * 3 < far, $"fern {far}, am Horizont {least} Dreiecke");
     }
 
@@ -422,7 +427,7 @@ public static class FarMeshTests
             var all = Horizon(map, new ChunkPos(home.X, y, home.Z)).Opaque;
             var parts = MeshParts.Of(all, firm);
             solid += parts.Firm.Indices.Length;
-            rest += parts.Both.Indices.Length + parts.Loose.Indices.Length;
+            rest += parts.Both.Indices.Length + parts.Tufts.Indices.Length + parts.Loose.Indices.Length;
             leaves += parts.Firm.Vertices.Count(v => ChunkMesher.LeafTiles[(int)all.Layers[v]]);
         }
         Assert.True(solid > 3000 && leaves > 500 && rest * 10 < solid, $"{solid / 3} fest, {rest / 3} nicht, {leaves} Ecken Laub");
@@ -440,16 +445,18 @@ public static class FarMeshTests
         for (int dx = -1; dx <= 1; dx++)
         for (int y = 0; y < WorldConstants.ChunkColumnHeight; y++) map.PutChunk(gen.Generate(new ChunkPos(home.X + dx, y, home.Z + dz)));
         var firm = Enumerable.Range(0, BlockRegistry.TileCount).Select(t => TextureAtlas.BuildTileRgba(t).Where((_, i) => i % 4 == 3).All(a => a > 127)).ToArray();
-        long solid = 0, rest = 0, sided = 0;
+        long solid = 0, rest = 0, sided = 0, tufts = 0;
         for (int y = 2; y <= home.Y + 1; y++)
         {
             var all = ChunkMesher.Build(map, new ChunkPos(home.X, y, home.Z)).Opaque;
             var parts = MeshParts.Of(all, firm);
-            var (a, both, one) = (parts.Firm, parts.Both, parts.Loose);
-            Assert.Equal(all.Indices.Count, a.Indices.Length + 2 * both.Indices.Length + one.Indices.Length, "keine Fläche verloren, zweiseitige zählen einmal");
-            Assert.Equal(all.VertexCount, a.Vertices.Length + both.Vertices.Length + one.Vertices.Length, "keine Ecke verloren");
+            var (a, both, grass, one) = (parts.Firm, parts.Both, parts.Tufts, parts.Loose);
+            Assert.Equal(all.Indices.Count, a.Indices.Length + 2 * (both.Indices.Length + grass.Indices.Length) + one.Indices.Length, "keine Fläche verloren, zweiseitige zählen einmal");
+            Assert.Equal(all.VertexCount, a.Vertices.Length + both.Vertices.Length + grass.Vertices.Length + one.Vertices.Length, "keine Ecke verloren");
             Assert.True(a.Vertices.All(v => (v >= all.Wind.Count || all.Wind[v] == 0) && all.Tints[v] >= 0 && firm[(int)all.Layers[v]]), "nur Festes");
-            Assert.True(!one.Vertices.Concat(a.Vertices).Any(v => (int)all.Layers[v] == BlockRegistry.TileGrassBlade), "alle Halme sind zweiseitig");
+            Assert.True(grass.Vertices.All(v => GrassTufts.IsTile((int)all.Layers[v])) && !one.Vertices.Concat(a.Vertices).Concat(both.Vertices).Any(v => GrassTufts.IsTile((int)all.Layers[v])), "hohes Gras steht vollständig und allein in seinem Teil");
+            var joined = MeshParts.Of(all, firm, false);
+            Assert.True(joined.Tufts.Indices.Length == 0 && joined.Both.Indices.Length == both.Indices.Length + grass.Indices.Length && joined.Both.Vertices.Length == both.Vertices.Length + grass.Vertices.Length, "auf Wunsch beides in einem Stück");
             // Jede Ecke mit allem, was sie trägt; die Summe der Prüfzahlen hängt nicht von der Reihenfolge ab
             static ulong Corners(MeshData m, MeshParts.Part? part)
             {
@@ -464,11 +471,12 @@ public static class FarMeshTests
                 }
                 return sum;
             }
-            Assert.Equal(Corners(all, null), Corners(all, a) + 2 * Corners(all, both) + Corners(all, one), "jede Ecke behält alles, was sie trägt");
+            Assert.Equal(Corners(all, null), Corners(all, a) + 2 * (Corners(all, both) + Corners(all, grass)) + Corners(all, one), "jede Ecke behält alles, was sie trägt");
             solid += a.Indices.Length / 3;
             sided += both.Indices.Length / 3;
+            tufts += grass.Indices.Length / 3;
             rest += one.Indices.Length / 3;
         }
-        Assert.True(solid > 5000 && rest > 5000 && sided > 1000, $"beides kommt vor: {solid} fest, {rest} nicht");
+        Assert.True(solid > 5000 && rest > 5000 && sided > 1000 && tufts > 100, $"alles kommt vor: {solid} fest, {rest} nicht, {sided} zweiseitig, {tufts} hohes Gras");
     }
 }

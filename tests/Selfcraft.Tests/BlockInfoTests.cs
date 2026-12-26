@@ -27,7 +27,7 @@ public static class BlockInfoTests
         Same(BlockIds.IronOre, Pick(Metal.Steel), "Mindestens Bronzespitzhacke (Stufe 3)", Pick(Metal.Bronze), ToolFit.Ready);
         Same(Glazing.GoldVein, Pick(Metal.Bronze), "Mindestens Eisenspitzhacke (Stufe 4)", Pick(Metal.Iron), ToolFit.Missing);
         Same(BlockIds.Log, 0, "Mindestens Steinbeil (Stufe 1)", ItemIds.StoneAxe, ToolFit.Missing);
-        Same(BlockIds.BogIron, ItemIds.FlintShovel, "Mindestens Steinschaufel (Stufe 1)", ItemIds.StoneShovel, ToolFit.Ready); // Feuerstein ist dieselbe Stufe
+        Same(BlockIds.Log, ItemIds.FlintAxe, "Mindestens Steinbeil (Stufe 1)", ItemIds.StoneAxe, ToolFit.Ready); // Feuerstein ist dieselbe Stufe
         Same(BlockIds.Dirt, 0, "Von Hand · schneller mit Schaufel", ItemIds.StoneShovel, ToolFit.Free);
         Same(BlockIds.LooseStones, 0, "Von Hand", 0, ToolFit.Free);
         Same(BlockRegistry.All.First(b => b is not null && b.Name == "Kupferner Fackelhalter mit Fackel")!.Id, 0, "Von Hand", 0, ToolFit.Free); // für Metall und Glas gibt es kein Werkzeug
@@ -86,7 +86,7 @@ public static class BlockInfoTests
                 Assert.True(row.Split('|')[2].Split(", ").Any(name => def!.Name.Contains(name)), $"{def!.Name} (Stufe {tier}) fehlt: {row}");
         }
         Assert.True(BlockRegistry.All.Where(b => b is { NeedsTool: true, MinTier: >= 5 }).Select(b => b.Id).SequenceEqual([Minerals.ChromiteOre]), "Stahl schaltet das Chromerz frei");
-        foreach (ushort log in (ushort[])[BlockIds.Log, BlockIds.BogIron]) Assert.Equal(1, BlockRegistry.Get(log).MinTier, BlockRegistry.Get(log).Name);
+        Assert.Equal(1, BlockRegistry.Get(BlockIds.Log).MinTier, "Stamm");
         Assert.Equal(2, BlockRegistry.Get(BlockIds.Stone).MinTier, "Stein");
     }
 

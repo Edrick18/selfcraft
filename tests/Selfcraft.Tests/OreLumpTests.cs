@@ -55,12 +55,11 @@ public static class OreLumpTests
         Assert.True(crystals > lumps * 24 / Blocks.Length * CrystalOres.Chance * 0.6 && crystals < lumps * 24 / Blocks.Length * CrystalOres.Chance * 1.5, $"Kristallerz weiter bei 1 % ({crystals} von {lumps})");
 
         // Was keine Klumpen hat
-        foreach (ushort id in new[] { BlockIds.CoalOre, Minerals.LigniteOre, Minerals.AnthraciteOre, BlockIds.SaltpeterOre, BlockIds.PhosphoriteOre, Glazing.QuartzVein, Larder.RockSalt, BlockIds.BogIron, BlockIds.Stone, Minerals.SulfurCrust })
+        foreach (ushort id in new[] { BlockIds.CoalOre, Minerals.LigniteOre, Minerals.AnthraciteOre, BlockIds.SaltpeterOre, BlockIds.PhosphoriteOre, Glazing.QuartzVein, Larder.RockSalt, BlockIds.Stone, Minerals.SulfurCrust })
             Assert.True(OreLumps.Of(id) == 0 && BlockDrops.Roll(id, Pick(Metal.Steel), rng).All(d => !OreLumps.Is(d.Id)), $"{BlockRegistry.Get(id).Name}: kein Klumpen");
-        // Lose Brocken und Raseneisenerz bleiben Brocken
+        // Lose Brocken bleiben Brocken
         foreach (var (loose, chunk) in new[] { (BlockIds.LooseCopper, ItemIds.CopperNugget), (BlockIds.LooseTin, ItemIds.Cassiterite), (BlockIds.LooseIron, ItemIds.IronOreChunk), (Minerals.LooseMalachite, ItemIds.MalachiteChunk), (Minerals.LoosePyrite, ItemIds.Pyrite), (Minerals.LooseCerussite, ItemIds.Cerussite) })
             Assert.True(BlockDrops.Roll(loose, null, rng) is [{ Count: 1 } one] && one.Id == chunk, $"{BlockRegistry.Get(loose).Name}: ein Brocken von Hand");
-        Assert.Equal(ItemIds.LimoniteChunk, BlockDrops.Roll(BlockIds.BogIron, ItemRegistry.Get(ItemIds.FlintShovel).Tool, rng)[0].Id, "Raseneisenerz");
         Assert.True(Panning.Table.All(t => !OreLumps.Is(t.Item)), "Waschpfanne");
     }
 

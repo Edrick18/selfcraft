@@ -56,6 +56,12 @@ public sealed record FishDef(FishKind Kind, string Name, FishWater Water, double
 
     /// <summary>Der Fisch als Gegenstand.</summary>
     public ushort Item => Fishes.ItemOf(Kind);
+
+    /// <summary>
+    /// Lebenspunkte gegen Speer, Pfeil und Klinge, gestuft wie in Vintage Story: kleine 2, mittlere wie der Karpfen 4, Hecht und Aal 6, Wels und
+    /// Thunfisch 12.
+    /// </summary>
+    public float Health => Length < 0.5 ? 2 : Length < 0.82 ? 4 : Length < 1 ? 6 : 12;
 }
 
 /// <summary>Fische: Arten und wo sie leben. Gegenstände in <see cref="FishItems"/>, das Leben im Wasser in <c>GameServer.Fishes.cs</c>.</summary>
@@ -94,6 +100,20 @@ public static class Fishes
 
     /// <summary>Die Art zum Gegenstand (der ganze Fisch), oder null.</summary>
     public static FishDef? OfItem(ushort item) => item >= ItemIds.FishItemsFrom && item < ItemIds.FishItemsFrom + All.Length ? All[item - ItemIds.FishItemsFrom] : null;
+
+    /// <summary>
+    /// Der Quader um die Mitte eines Fischs, in dem Waffen ihn treffen (halbe Breite, halbe Höhe). Auch ein kleiner ist wie in Vintage Story einen
+    /// halben Block breit, sonst träfe man ihn nie; ein großer zählt nicht bis in die Flossenspitzen.
+    /// </summary>
+    public static (double Half, double High) HitBox(FishDef def, double size) =>
+        (System.Math.Clamp(def.Length * size / 2, 0.25, 0.5), System.Math.Max(0.13, def.Length * size * def.Thick));
+
+    /// <summary>Wo der Strahl den Fisch trifft, der seine Mitte bei <paramref name="at"/> hat, oder null.</summary>
+    public static double? Hit(FishDef def, double size, Vec3d at, Vec3d from, Vec3d dir)
+    {
+        var (half, high) = HitBox(def, size);
+        return Client.GameClient.RayBox(from, dir, at - new Vec3d(half, high, half), at + new Vec3d(half, high, half));
+    }
 
     // ---------------- Haken der Gruppe (Modern) ----------------
 

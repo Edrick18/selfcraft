@@ -12,7 +12,7 @@ public static partial class Lexicon
     public static readonly string[] ToolTiers =
     [
         "Stufe|Material|Neu damit",
-        "1|Stein, Feuerstein|Stämme (Beil), Raseneisenerz (Schaufel)",
+        "1|Stein, Feuerstein|Stämme (Beil)",
         "2|Kupfer|alle Gesteine und die Erze darin (Spitzhacke)",
         "3|Bronze|Hämatit, Limonit, Magnetit, Steinkohle, Anthrazit, Bleierze, Pyrit",
         "4|Eisen|Golderz",

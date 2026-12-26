@@ -4,7 +4,7 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Tests;
 
-/// <summary>Die Beute der alten Truhen: gültige Tabellen je Epoche, nichts aus einer jüngeren Zeit, deterministische und sinnvoll verteilte Füllung.</summary>
+/// <summary>Die Beute der alten Truhen: gültige Tabellen je Epoche, nützlich, aber keine Abkürzung, deterministische und sinnvoll verteilte Füllung.</summary>
 public static class LootTests
 {
     private static readonly Epoch[] Epochs = [.. RuinChests.Epochs];
@@ -71,6 +71,7 @@ public static class LootTests
         if (Ores.IsIronChunk(id)) return Metal.Iron;
         if (id is ItemIds.PigIron or ItemIds.CastIronGear or ItemIds.CastIronPipe or ItemIds.BlisterSteel) return Metal.CastIron; // ab der Mechanik
         if (ToolMaterials.Of(id) is { } made) return made.Metal;
+        if (Nails.MetalOf(id) is { } nail) return nail;
         if (Metals.IngotMetal(id) is { } ingot) return ingot;
         if (Metals.MoldOf(id) is not null) return Metal.CastIron;
         if (ArmorParts.Info(id) is { } part) return ArmorParts.MetalOf(part.Stuff);
@@ -83,41 +84,70 @@ public static class LootTests
         return null;
     }
 
-    /// <summary>Ab welcher Epoche gibt es diesen Stoff: Zinn und Bronze ab der Bronzezeit, Stahl und Gusseisen ab der Mechanik.</summary>
-    private static Epoch EpochOfMetal(Metal m) => m switch
+    /// <summary>Wie viele Stücke, auf die <paramref name="counts"/> passt, eine Truhe im Mittel hergibt.</summary>
+    private static double PerChest(Epoch epoch, bool rich, Func<ushort, bool> counts)
     {
-        Metal.Copper => Epoch.Copper,
-        Metal.Tin or Metal.Bronze => Epoch.Bronze,
-        Metal.Iron => Epoch.Iron,
-        _ => Epoch.Mechanics,
-    };
+        var table = Loot.Table(epoch, rich);
+        var (min, max) = Loot.Rolls(epoch, rich);
+        double total = table.Sum(e => e.Weight);
+        return (min + max) / 2.0 * table.Sum(e => e.Weight / total * e.Items.Count(counts));
+    }
+
+    private static bool IsMetalGear(ushort id, Metal metal) => MetalOf(id) == metal && ItemRegistry.Get(id).Durability > 0;
 
     [Test]
-    public static void NoChestReachesIntoALaterEpoch()
+    public static void NoChestSavesYouAnEpoch()
     {
+        // Entscheidung des Nutzers: nützliche Sachen wie in Vintage Story, aber kein Sprung aus der Steinzeit ins Spätspiel
         foreach (var epoch in Epochs)
         foreach (bool rich in new[] { false, true })
+        {
+            string which = $"{epoch} {(rich ? "reich" : "gewöhnlich")}";
             foreach (ushort item in Loot.ItemsOf(epoch, rich))
-                if (MetalOf(item) is { } m)
-                    Assert.True(EpochOfMetal(m) <= epoch, $"{epoch} {(rich ? "reich" : "gewöhnlich")}: {Name(item)} ({m}) gehört in eine spätere Epoche");
-        // die Steinzeit kennt kein Metall, ihre Truhen auch nicht
-        foreach (bool rich in new[] { false, true })
-            Assert.True(Loot.ItemsOf(Epoch.Stone, rich).All(i => MetalOf(i) is null), $"Steinzeit {(rich ? "reich" : "gewöhnlich")}: Metall in der Tabelle");
+            {
+                var metal = MetalOf(item);
+                Assert.True(metal is null or Metal.Copper or Metal.Tin or Metal.Bronze, $"{which}: {Name(item)} ({metal}) erspart eine Epoche");
+                if (metal is Metal.Bronze) Assert.True(rich && epoch >= Epoch.Bronze && item != Metals.Ingot(Metal.Bronze), $"{which}: {Name(item)}: Bronze nur als Einzelstück in reichen Truhen ab der Bronzezeit");
+                Assert.True(item != Metals.Tool(Metal.Bronze, MetalTool.Pickaxe), $"{which}: die Bronzespitzhacke öffnet das Eisenerz");
+            }
+            double copper = PerChest(epoch, rich, i => IsMetalGear(i, Metal.Copper)), bronze = PerChest(epoch, rich, i => IsMetalGear(i, Metal.Bronze)),
+                pick = PerChest(epoch, rich, i => i == Metals.Tool(Metal.Copper, MetalTool.Pickaxe)),
+                ingots = Loot.Table(epoch, rich).Where(e => Metals.IngotMetal(e.Item) is not null).Select(e => e.Max).DefaultIfEmpty(0).Max();
+            Console.WriteLine($"    {which}: Kupferzeug {copper:0.000}, davon Spitzhacke {pick:0.000}, Bronze {bronze:0.000} je Truhe");
+            Assert.True(copper <= (rich ? 0.33 : 0.1), $"{which}: {copper:0.00} Kupferzeug je Truhe");
+            Assert.True(pick <= (rich ? 0.03 : 0.01), $"{which}: {pick:0.000} Kupferspitzhacken je Truhe");
+            Assert.True(bronze <= 0.13, $"{which}: {bronze:0.00} Bronzezeug je Truhe");
+            Assert.True(ingots <= 3, $"{which}: {ingots} Barren auf einmal");
+            if (epoch == Epoch.Stone) Assert.True(copper + bronze == 0 && Loot.ItemsOf(epoch, rich).All(i => MetalOf(i) is null), $"{which}: Metall in der Tabelle");
+        }
         // jede Epoche zeigt ihr Merkmal
-        Assert.True(Loot.ItemsOf(Epoch.Stone, false).Contains(ItemIds.Flint) && Loot.ItemsOf(Epoch.Stone, false).Contains(ItemIds.Hide), "Steinzeit: Feuerstein und Fell");
-        Assert.True(Loot.ItemsOf(Epoch.Copper, false).Contains(Metals.Ingot(Metal.Copper)) && Loot.ItemsOf(Epoch.Copper, false).Contains(ArmorParts.ChainRings(Metal.Copper)),
-            "Kupferzeit: Barren und Kettenringe");
-        Assert.True(Loot.ItemsOf(Epoch.Bronze, false).Contains(Metals.Ingot(Metal.Tin)) && Loot.ItemsOf(Epoch.Bronze, false).Contains(ItemIds.Leather), "Bronzezeit: Zinn und Leder");
-        Assert.True(Loot.ItemsOf(Epoch.Iron, false).Contains(TorchHolders.Old.First) && Loot.ItemsOf(Epoch.Iron, true).Contains(TorchHolders.Old.First),
-            "Eisenzeit: alte Fackelhalter in beiden Truhen");
-        Assert.True(Loot.ItemsOf(Epoch.Mechanics, false).Contains(ItemIds.CastIronGear) && Loot.ItemsOf(Epoch.Mechanics, false).Contains(BlockIds.Axle), "Mechanik: Zahnräder und Achsen");
-        Assert.True(Loot.ItemsOf(Epoch.Industry, false).Contains(ItemIds.Coke) && Loot.ItemsOf(Epoch.Industry, false).Contains(Metals.Ingot(Metal.Steel)), "Industrie: Koks und Stahl");
-        // ein Bund Ringe sind zwei Barren: nie mehr als zwei auf einmal
-        foreach (var epoch in Epochs)
-            Assert.True(Loot.Table(epoch, true).Concat(Loot.Table(epoch, false)).Where(e => ArmorParts.IsChainRings(e.Item)).All(e => e.Max <= 2), $"{epoch}: höchstens zwei Bund Ringe");
-        // nur die Eisenzeit hat die alten Fackelhalter
+        void Shows(Epoch epoch, params ushort[] items)
+        {
+            foreach (ushort item in items) Assert.True(Loot.ItemsOf(epoch, false).Contains(item), $"{epoch}: {Name(item)} gehört in die gewöhnliche Truhe");
+        }
+        Shows(Epoch.Stone, ItemIds.Flint, ItemIds.Hide);
+        Shows(Epoch.Copper, ItemIds.ClayBall, ItemIds.CopperNugget);
+        Shows(Epoch.Bronze, ItemIds.Leather, ItemIds.Cassiterite);
+        Shows(Epoch.Iron, TorchHolders.Old.First, ItemIds.Coal);
+        Shows(Epoch.Mechanics, ItemIds.Flour, ItemIds.Tallow);
+        Shows(Epoch.Industry, ItemIds.Coal, ItemIds.Brick);
+        Assert.True(Loot.ItemsOf(Epoch.Iron, true).Contains(TorchHolders.Old.First), "alte Fackelhalter auch in der reichen Truhe");
         foreach (var epoch in Epochs.Where(e => e != Epoch.Iron))
             Assert.True(!Loot.ItemsOf(epoch, true).Contains(TorchHolders.Old.First), $"{epoch}: Fackelhalter nur aus der Eisenzeit");
+    }
+
+    [Test]
+    public static void EveryChestHoldsSomethingUseful()
+    {
+        // Vorrat und Rohstoff für jeden Tag: Das ist der größte Teil jeder Truhe, in jeder Epoche
+        foreach (var epoch in Epochs)
+        foreach (bool rich in new[] { false, true })
+        {
+            var (min, max) = Loot.Rolls(epoch, rich);
+            double plain = PerChest(epoch, rich, i => MetalOf(i) is null) / ((min + max) / 2.0);
+            Assert.True(plain >= (rich ? 0.7 : 0.85), $"{epoch} {(rich ? "reich" : "gewöhnlich")}: nur {plain * 100:0} % Alltag");
+            Assert.True(Loot.ItemsOf(epoch, rich).Any(i => ItemRegistry.Get(i).Heal is not null), $"{epoch}: nichts zum Verbinden");
+        }
     }
 
     [Test]
@@ -201,7 +231,7 @@ public static class LootTests
     {
         // ein Satz bringt alle seine Teile mit; die Felder bleiben unverwechselt, auch wenn mehrere Sätze fallen
         var richIron = Loot.Table(Epoch.Iron, true).Where(e => e.Also is not null).ToList();
-        Assert.True(richIron.Count >= 4, "die reiche Eisenzeit hat ganze Sätze");
+        Assert.True(richIron.Count >= 1, "die reiche Eisenzeit hat ganze Sätze");
         int checkedSets = 0;
         foreach (var epoch in Epochs)
         foreach (bool rich in new[] { false, true })

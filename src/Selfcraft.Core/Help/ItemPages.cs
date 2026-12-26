@@ -240,7 +240,6 @@ public static partial class Lexicon
             BlockIds.LooseCopper => ItemIds.CopperNugget,
             BlockIds.LooseTin => ItemIds.Cassiterite,
             BlockIds.LooseIron => ItemIds.IronOreChunk,
-            BlockIds.BogIron => ItemIds.LimoniteChunk,
             BlockIds.Clay => ItemIds.ClayBall,
             BlockIds.RedClay => ItemIds.RedClayBall,
             BlockIds.Peat or BlockIds.SparsePeat => ItemIds.PeatPiece,

@@ -71,6 +71,8 @@ public sealed partial class BoatBody(BoatDef def)
         if (dt < 1e-9) return;
         var at = Position.ToBlockPos();
         if (!world.IsLoaded(at.X, at.Y, at.Z)) { Speed = Slide = Rise = Spin = 0; return; }
+        _through = false;
+        _through = Collides(world, Position, Yaw); // liegt es schon an oder in etwas, das nur einen eigenen Körper hat, kommt es davon los
 
         Feel(world, input, dt);
         double? water = Float(world);
@@ -344,6 +346,10 @@ public sealed partial class BoatBody(BoatDef def)
         }
     }
 
+    /// <summary>Halber Abstand der Punkte des Netzes, und ob das Boot gerade aus einem Ding ohne festen Block herausfährt (<see cref="Bulk"/>).</summary>
+    private const double NetHalf = 0.2;
+    private bool _through;
+
     private bool Hits(IBlockAccess world, (double X, double Z) at, double bottom)
     {
         int bx = (int)System.Math.Floor(at.X), bz = (int)System.Math.Floor(at.Z);
@@ -352,7 +358,11 @@ public sealed partial class BoatBody(BoatDef def)
         {
             if (y < 0) return true;
             ushort id = world.GetBlock(bx, y, bz);
-            if (id != BlockIds.Air && new BlockPos(bx, y, bz) is var pos && Blocks(pos, id) && !Yields(world, pos, id)) return true;
+            if (id == BlockIds.Air) continue;
+            if (new BlockPos(bx, y, bz) is var pos && Blocks(pos, id) && !Yields(world, pos, id)) return true;
+            // Achsen, Rohre, Lampen am Steg: so breit, wie sie sind, das Netz ist aber weiter als eine Achse
+            if (!_through && !BlockRegistry.IsSolid(id) && Bulk.Has(id)
+                && Bulk.SolidIn(world, id, bx, y, bz, at.X - NetHalf, bottom + 0.02, at.Z - NetHalf, at.X + NetHalf, bottom + Def.Height - 0.02, at.Z + NetHalf)) return true;
         }
         return false;
     }

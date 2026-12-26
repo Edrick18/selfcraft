@@ -498,7 +498,7 @@ public partial class EntityRenderer : Node3D
             }
             if (Fish is not null)
             {
-                Fish.SetLight(SkyLight / 15f, BlockLight / 15f, delta);
+                Fish.SetLight(SkyLight / 15f, BlockLight / 15f, HurtTime > 0, delta);
                 return;
             }
             float hurt = HurtTime > 0 ? 0.6f : 0;

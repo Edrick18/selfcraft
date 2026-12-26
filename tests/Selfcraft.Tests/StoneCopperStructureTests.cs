@@ -230,7 +230,7 @@ public static class StoneCopperStructureTests
     /// <summary>Alle Stellen (Füße), die man von außen zu Fuß erreicht: Schritthöhe 1, Kopffreiheit 2, Abstieg bis 3, Leitern rauf und runter.</summary>
     private static HashSet<(int X, int Y, int Z)> Reachable(StructurePlan p, StructureBuild b)
     {
-        bool Free(int x, int y, int z) => !BlockRegistry.IsSolid(World(p, b, x, y, z));
+        bool Free(int x, int y, int z) => World(p, b, x, y, z) is var id && !BlockRegistry.IsSolid(id) && !Bulk.InWay(id);
         bool Ladder(int x, int y, int z) => Ladders.Is(World(p, b, x, y, z));
         bool Standable(int x, int y, int z) =>
             Free(x, y, z) && Free(x, y + 1, z) && (!Free(x, y - 1, z) || Ladder(x, y, z) || Ladder(x, y + 1, z));

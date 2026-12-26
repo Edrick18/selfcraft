@@ -39,7 +39,6 @@ public static partial class Lexicon
                     $"{N(BlockIds.IronOre)}|rostrot|{Rock(BlockIds.Granite, Rocks.Gneiss)}|Eisen",
                     $"Limonit|ocker, erdig|{Rock(BlockIds.Sandstone, BlockIds.Limestone, BlockIds.Slate)}|Eisen",
                     $"Magnetit|schwarze, glänzende Körner|{Rock(BlockIds.Basalt, Rocks.Andesite, Rocks.Marble)}|Eisen",
-                    $"{N(BlockIds.BogIron)}|rostbrauner Boden|Sümpfen|Eisen",
                     $"{N(BlockIds.TinOre)}|dunkle Körner|{Rock(BlockIds.Granite, Rocks.Gneiss)}|Zinn",
                     $"{N(ItemIds.Sphalerite)}|honigbraun, glänzend|{Rock(BlockIds.Limestone, BlockIds.Slate, Rocks.Marble)}|Zink",
                     $"{N(ItemIds.Bismuthinite)}|silbrige Nadeln, bunt angelaufen|{Rock(BlockIds.Granite, BlockIds.Basalt)}|Wismut",
@@ -63,7 +62,6 @@ public static partial class Lexicon
                     $"Blei: Dicht unter dem Gras, bis etwa {TerrainGenerator.LeadWeathered} Blöcke tief, ist es zu Weißbleierz verwittert. Darunter ist es Bleiglanz, und davon liegt viel mehr beieinander.",
                     "Schwefel: Schau in Höhlen nach gelben Krusten an Wand und Decke. In Vulkanland sitzen sie überall im Basalt, anderswo in dunklen Schloten, die der Gang anschneidet.",
                     "Pyrit begleitet die Kohle. Neben jedem kleinen Kohlennest liegen auch Pyritbrocken im Gras, und zu jedem Flöz gehört eine Linse im Schiefer wenige Blöcke darüber oder darunter. Mit Gold hat er nichts zu tun, auch wenn er glänzt.",
-                    "Raseneisenerz liegt in Sümpfen knapp unter der Oberfläche und wird mit der Schaufel gegraben.",
                     $"In Erzfeldern liegen viele Lager eines Erzes beieinander, auch große in der Tiefe. Sie verraten sich dem, der danach sucht, bis zu {OreTraces.FieldReach[^1]} Blöcke weit: in der Steinzeit in der Waschpfanne (weiter unten), ab der Kupferzeit unter dem Geologenhammer. "
                     + "In der Moderne zeigt der Erzscanner, in welcher Richtung es liegt."),
                 LexiconPart.Heading("Abbauen"),
@@ -81,8 +79,7 @@ public static partial class Lexicon
                     "Steinkohle, Anthrazit|Bronzespitzhacke|2 bis 3",
                     $"Bleiglanz, Weißbleierz|Bronzespitzhacke|1 Klumpen für {Yield(Ores.Lead)} Brocken",
                     $"Pyrit|Bronzespitzhacke|1 Klumpen für {Yield(Ores.Pyrite)} Brocken",
-                    "Salpeter, Phosphorit, Schwefelkruste|Kupferspitzhacke|1 bis 2",
-                    $"Raseneisenerz|Schaufel|2 bis 4 {N(ItemIds.LimoniteChunk)}"),
+                    "Salpeter, Phosphorit, Schwefelkruste|Kupferspitzhacke|1 bis 2"),
                 LexiconPart.Text($"Selten (1 von {1 / CrystalOres.Chance:0} Blöcken Kupfer-, Zinn- oder Eisenerz) liegt ein Erzkristall dabei. Er enthält viel mehr Metall als ein Klumpen."),
                 LexiconPart.Heading("Klumpen zerschlagen"),
                 LexiconPart.List(
@@ -129,7 +126,7 @@ public static partial class Lexicon
             ],
             [
                 ItemIds.CopperNugget, ItemIds.Cassiterite, ItemIds.IronOreChunk, ItemIds.Coal, .. MineralItems.Ids, ItemIds.WashPan, ItemIds.WashPanSand, ItemIds.WashPanGravel,
-                ItemIds.RawWashPan, .. oreBlocks, BlockIds.CoalOre, BlockIds.BogIron, BlockIds.LooseCopper, BlockIds.LooseTin, BlockIds.LooseIron,
+                ItemIds.RawWashPan, .. oreBlocks, BlockIds.CoalOre, BlockIds.LooseCopper, BlockIds.LooseTin, BlockIds.LooseIron,
             ]);
 
         foreach (var page in CoreDrillPages()) yield return page; // Guides.CoreDrill.cs

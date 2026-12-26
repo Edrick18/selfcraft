@@ -46,6 +46,7 @@ public static class WaterWeight
     {
         var def = ItemRegistry.Get(item);
         if (GunParts.Of(item) is { } part) return part.Stuff == PartStuff.Wood ? WaterBehavior.Floats : WaterBehavior.Sinks;
+        if (Fishes.OfItem(item) is not null) return WaterBehavior.Floats; // ein ganzer Fisch treibt mit dem Bauch nach oben
         if (Has(def, Light) || Bags.Is(item) || Angling.RodOf(item) is not null) return WaterBehavior.Floats;
         if (Has(def, Heavy) || FireRules.Fired(item) != 0) return WaterBehavior.Sinks; // auch roher Ton, der weich klingt
         var sound = HandlingNoise.Of(item);

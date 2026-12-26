@@ -163,7 +163,13 @@ public sealed partial class GameServer
     private double Wander(ServerEntity e, CreatureDef def, CreatureBrain b, ref double wishX, ref double wishZ)
     {
         var pos = e.Body.Position;
-        if (b.Timer <= 0)
+        if (e.Body.Swept && b.Timer > ShoreSeconds) b.Timer = ShoreSeconds; // gerade erfasst: nicht erst zu Ende trödeln
+        if (b.Timer <= 0 && ToShore(e) is { } shore)
+        {
+            b.Timer = ShoreSeconds;
+            b.WanderTarget = shore;
+        }
+        else if (b.Timer <= 0)
         {
             b.Timer = 3 + _rng.NextDouble() * 6;
             b.WanderTarget = HerdPull(e, b) ?? (_rng.NextDouble() < 0.6
@@ -186,9 +192,9 @@ public sealed partial class GameServer
     /// <summary>Ein Schritt in die gewünschte Richtung, über eine Stufe mit einem Sprung.</summary>
     private void Move(ServerEntity e, CreatureBrain b, double wishX, double wishZ, double speed)
     {
-        bool jump = e.Body.Blocked && speed > 0 && (e.Body.OnGround || e.Body.InWater);
+        bool jump = e.Body.Blocked && speed > 0 && (e.Body.OnGround || e.Body.InWater || e.Body.AtWater);
         e.Body.Step(_world, wishX, wishZ, speed, jump, Dt, b.Stun > 0 ? 2 : 10);
-        if (b.WanderTarget is not null && e.Body.Blocked && !jump) b.WanderTarget = null;
+        if (b.WanderTarget is not null && e.Body.Blocked && !jump && !e.Body.AtWater) b.WanderTarget = null; // am Ufer zieht es sich gleich hinauf
     }
 
     /// <summary>
@@ -247,6 +253,11 @@ public sealed partial class GameServer
         if (e is { Wagon: not null, Removed: false })
         {
             PickUpWagon(s, e);
+            return;
+        }
+        if (e is { Fish: not null, Removed: false })
+        {
+            StrikeFish(s, e); // GameServer.Fishes.Spear.cs
             return;
         }
         if (e?.Def is not { } def || e.Brain is not { } b || e.Removed) return;

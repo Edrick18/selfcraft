@@ -25,6 +25,12 @@ public static partial class Lexicon
                     "In Seen und im Meer ziehen außerdem große Schwärme winziger Fische. Sie blitzen in der Sonne und weichen dir aus; fangen kann man sie nicht.",
                     "Wer ins Wasser springt, vertreibt sie. Tauchst du geduckt heran, lassen sie dich näher. Auch ein fahrendes Boot verscheucht sie, ein treibendes nicht.",
                     "Unter Eis leben sie weiter."),
+                LexiconPart.Heading("Mit Speer, Bogen und Messer"),
+                LexiconPart.List(
+                    "Jede Waffe trifft Fische: Stich zu, wirf den Speer oder schieß. Ins Wasser hinein verliert ein Geschoss schnell an Schwung, geh also nah heran.",
+                    "Kleine Fische sterben am ersten Treffer. Ein Hecht hält mehr aus, ein Wels oder Thunfisch am meisten.",
+                    "Wer überlebt, flieht und nimmt den Schwarm mit.",
+                    "Der erlegte Fisch treibt nach oben. In der Strömung schwimmt er davon, hol ihn also gleich. Mit der Harpune kommt er an der Leine zurück."),
                 LexiconPart.Heading("Wer wie lebt"),
                 LexiconPart.List(
                     "Die Flunder liegt flach auf dem Sand und hat seine Farbe. Such nach den Augen.",

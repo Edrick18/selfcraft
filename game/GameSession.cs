@@ -903,6 +903,7 @@ public partial class GameSession : Node3D
                     _hud.SetLookAt(boat.Name, BlockMaterials.Icon(boat.Item),
                         state: _client.Boats.TryGetValue(cid, out var hull) ? Selfcraft.Core.Items.BoatItems.Missing(boat, hull.Step, hull.Added) : "");
                 }
+                else if (e.Kind == Selfcraft.Core.Entities.EntityKind.Fish) _hud.SetLookAt(GameClient.FishOf(e).Kind.Name);
                 else if (_client.Wagons.TryGetValue(cid, out var wagon))
                     _hud.SetLookAt(wagon.Def.Name, BlockMaterials.Icon(wagon.Def.Item), state: _player.WagonState(wagon)); // PlayerController.Wagon.cs
                 else if (Selfcraft.Core.Entities.Remains.Is(e.Kind))

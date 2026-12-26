@@ -181,10 +181,13 @@ public partial class Probe
         server.SetBlocks([.. Stage()]);
         s.Player.Body.Position = stand;
         server.ClearInventoryForTest("Probe");
+        WearPacks(s); // ein Tod in einem früheren Schritt hat sie gekostet
+        await Until(() => Room(s).Length >= 20, 4, "zwanzig Felder frei");
+        var room = Room(s);
         int slot = 0;
         foreach (var age in ages)
             foreach (var key in age)
-                server.SetSlotForTest("Probe", slot++, new ItemStack(Sleeping.ByKey(key).First, 1));
+                server.SetSlotForTest("Probe", room[slot++], new ItemStack(Sleeping.ByKey(key).First, 1));
         await Until(() => s.Client.Inventory.CountOf(Sleeping.ByKey("spring_bed").First) == 1, 4, "alle zwanzig im Gepäck");
         s.SetInventoryOpen(true);
         await Seconds(0.3);

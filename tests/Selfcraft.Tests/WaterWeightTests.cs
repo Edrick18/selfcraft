@@ -25,7 +25,7 @@ public static class WaterWeightTests
             BlockIds.Log, BlockIds.Planks, BlockIds.Leaves, BlockIds.Chest, BlockIds.Ice, BlockIds.Torch, BlockIds.Barrel);
         All(WaterBehavior.SinksSlowly, ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.RawPoultry, ItemIds.RawFillet, ItemIds.CuredFish);
         Assert.Equal(WaterBehavior.Sinks, WaterWeight.Of(ItemRegistry.All.Single(d => d.Key == "pot_meat_stew").Id), "ein voller Kochtopf sinkt mit dem Topf");
-        foreach (var fish in Fishes.All) Assert.Equal(WaterBehavior.SinksSlowly, WaterWeight.Of(Fishes.ItemOf(fish.Kind)), fish.Name);
+        foreach (var fish in Fishes.All) Assert.Equal(WaterBehavior.Floats, WaterWeight.Of(Fishes.ItemOf(fish.Kind)), fish.Name);
         foreach (var part in GunParts.All) Assert.Equal(part.Stuff == PartStuff.Wood ? WaterBehavior.Floats : WaterBehavior.Sinks, WaterWeight.Of(part.Item), part.Name);
         // Nach dem Stoff, nicht nach Zufall: Jedes Metall sinkt in jeder Form, jedes Holz schwimmt
         foreach (var metal in Metals.ToolMetals)

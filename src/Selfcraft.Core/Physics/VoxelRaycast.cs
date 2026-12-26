@@ -34,11 +34,11 @@ public static class VoxelRaycast
         while (t <= maxDistance)
         {
             ushort id = world.GetBlock(x, y, z);
-            if ((Gates.Is(id) || Glazing.IsThin(id) || Bodies.Is(id)) && isTarget(id))
+            if ((Gates.Is(id) || Glazing.IsThin(id) || Bodies.Is(id) || Doors.IsDoor(id)) && isTarget(id))
             {
-                // Falltüren, Tore und Scheiben sind dünn: Der Strahl geht an der Platte vorbei und durch ein offenes Tor hindurch
+                // Türen, Falltüren, Tore und Scheiben sind dünn: Der Strahl geht an der Platte vorbei und durch eine offene Tür hindurch
                 var from = new Vec3d(origin.X - x, origin.Y - y, origin.Z - z);
-                if ((Gates.Is(id) ? Gates.Hit(world, new BlockPos(x, y, z), id, from, dir) : Bodies.Is(id) ? Bodies.Hit(world, new BlockPos(x, y, z), id, from, dir) : Glazing.Hit(world, new BlockPos(x, y, z), id, from, dir)) is { } g)
+                if ((Doors.IsDoor(id) ? Doors.Hit(id, from, dir) : Gates.Is(id) ? Gates.Hit(world, new BlockPos(x, y, z), id, from, dir) : Bodies.Is(id) ? Bodies.Hit(world, new BlockPos(x, y, z), id, from, dir) : Glazing.Hit(world, new BlockPos(x, y, z), id, from, dir)) is { } g)
                 {
                     if (g.T > maxDistance) return null;
                     return g is (0, 0, 0, _) ? new RayHit(new BlockPos(x, y, z), nx, ny, nz, g.T) : new RayHit(new BlockPos(x, y, z), g.Nx, g.Ny, g.Nz, g.T);

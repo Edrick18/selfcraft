@@ -58,7 +58,7 @@ public static partial class Models
     }
 
     /// <summary>
-    /// Türblatt nach <see cref="Doors.Box"/>, dazu Beschläge: zwei Bänder an der Angelseite, unten der Griff an der anderen Seite.
+    /// Türblatt nach <see cref="Doors.Box"/>, dazu Beschläge auf beiden Flächen: zwei Bänder an der Angelseite, unten der Griff an der anderen Seite.
     /// Die einfache Tür hat statt Eisen zwei Querstangen.
     /// </summary>
     private static IReadOnlyList<ModelBox> Door(ushort id)
@@ -69,23 +69,23 @@ public static partial class Models
         var (x0, y0, z0, x1, y1, z1) = Doors.Box(facing, open);
         var leaf = new ModelBox(x0, y0, z0, x1, y1, z1, def.TileSide);
         // Angel an der Ecke, um die das Blatt schwenkt (zu und offen haben sie gemeinsam)
-        (float hx, float hz) = facing switch { 0 => (0f, 0f), 1 => (16f, 0f), 2 => (16f, 16f), _ => (0f, 16f) };
+        var (hx, hz) = Doors.Hinge(facing);
         bool alongX = x1 - x0 > z1 - z0;
         float t0 = alongX ? z0 : x0, t1 = alongX ? z1 : x1;
         float hinge = alongX ? hx : hz;
-        // Stück längs des Blatts von a bis b (ab der Angel gemessen), um d über die Innenseite des Blatts hinaus (das Blatt liegt am Blockrand)
-        ModelBox Along(float a, float b, float ya, float yb, float d, int tile, int topTile = -1)
+        var boxes = new List<ModelBox> { leaf };
+        // Stück längs des Blatts von a bis b (ab der Angel gemessen), auf beiden Flächen um d vorstehend (höchstens der Pixel bis zum Blockrand)
+        void Along(float a, float b, float ya, float yb, float d, int tile, int topTile = -1)
         {
             float l0 = hinge == 0 ? a : 16 - b, l1 = hinge == 0 ? b : 16 - a;
-            float m0 = t0 == 0 ? t1 : t0 - d, m1 = t0 == 0 ? t1 + d : t0; // nur auf der Fläche, sonst flimmert es mit dem Blatt
-            return alongX ? new(l0, ya, m0, l1, yb, m1, tile, TopTile: topTile) : new(m0, ya, l0, m1, yb, l1, tile, TopTile: topTile);
+            foreach (var (m0, m1) in new[] { (t0 - d, t0), (t1, t1 + d) }) // nur auf der Fläche, sonst flimmert es mit dem Blatt
+                boxes.Add(alongX ? new(l0, ya, m0, l1, yb, m1, tile, TopTile: topTile) : new(m0, ya, l0, m1, yb, l1, tile, TopTile: topTile));
         }
         int iron = BlockRegistry.TileAnvilSide, ironTop = BlockRegistry.TileAnvilTop, wood = BlockRegistry.TileLogSide;
-        var boxes = new List<ModelBox> { leaf };
-        if (crude) boxes.Add(Along(0.5f, 15.5f, upper ? 11 : 3, upper ? 12.5f : 4.5f, 0.6f, wood));
-        else boxes.Add(Along(0, 7, upper ? 11 : 3, upper ? 12.2f : 4.2f, 0.5f, iron, ironTop));
-        if (!upper) boxes.Add(crude ? Along(12.5f, 13.5f, DoorHandleY - 1.5f, DoorHandleY + 1, 1, wood)
-            : Along(12.5f, 13.5f, DoorHandleY - 1.5f, DoorHandleY + 1.5f, 1.2f, iron, ironTop));
+        if (crude) Along(0.5f, 15.5f, upper ? 11 : 3, upper ? 12.5f : 4.5f, 0.6f, wood);
+        else Along(0, 7, upper ? 11 : 3, upper ? 12.2f : 4.2f, 0.5f, iron, ironTop);
+        if (!upper && crude) Along(12.5f, 13.5f, DoorHandleY - 1.5f, DoorHandleY + 1, 0.9f, wood);
+        else if (!upper) Along(12.5f, 13.5f, DoorHandleY - 1.5f, DoorHandleY + 1.5f, 0.9f, iron, ironTop);
         return boxes;
     }
 

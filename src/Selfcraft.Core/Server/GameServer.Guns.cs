@@ -413,7 +413,7 @@ public sealed partial class GameServer
             {
                 // mehrere Körner in einem Takt sind ein Treffer, sonst stieße jedes einzelne das Tier zurück
                 var sum = hurt.GetValueOrDefault(struck);
-                hurt[struck] = (sum.Damage + Combat.ThroughArmor(b.Damage, struck.Def!.ArmorAgainst(DamageType.Pierce), b.Pierce), dir, b.Shooter);
+                hurt[struck] = (sum.Damage + (struck.Def is { } hide ? Combat.ThroughArmor(b.Damage, hide.ArmorAgainst(DamageType.Pierce), b.Pierce) : b.Damage), dir, b.Shooter); // Fische haben keinen Panzer
                 hits.Add((b.Position + dir * best, 0));
             }
             else if (wall is { } hit) hits.Add((b.Position + dir * hit.Distance, _world.GetBlock(hit.Block)));
@@ -428,7 +428,8 @@ public sealed partial class GameServer
         EmitSound(Sound.BulletHit, hits[0].Item1, hits[0].Item2 == 0 ? 0.8f : 1, hits[0].Item2 == 0 ? 0.85f : 1);
         SendToAll(new BulletHitsMsg([.. hits]));
         foreach (var (e, h) in hurt)
-            if (_players.TryGetValue(h.Shooter, out var shooter) && e is { Removed: false, Def: { } def, Brain: { } brain })
+            if (e.Fish is not null) DropFish(HurtFish(e, e.Body.Position - h.Dir, h.Damage), e.Body.Position);
+            else if (_players.TryGetValue(h.Shooter, out var shooter) && e is { Removed: false, Def: { } def, Brain: { } brain })
                 HurtCreature(e, def, brain, shooter, h.Damage, 1, DamageType.Pierce, h.Dir); // die Rüstung ist schon abgezogen
     }
 

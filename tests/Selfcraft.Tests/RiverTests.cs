@@ -520,7 +520,10 @@ public static class RiverTests
         Assert.True(Streams.CalmPace < Streams.FastPace && Waters.FlowPace <= Waters.FastestCurrent && Streams.FastPace <= Waters.FastestCurrent, "nichts zieht schneller als angegeben");
     }
 
-    /// <summary>Treibende Dinge ziehen mit; gegen die Strömung kommt ein Schwimmer immer an, auch langsam; wer steht, bleibt stehen.</summary>
+    /// <summary>
+    /// Die Strömung nimmt mit: Dinge und Schwimmer treiben so schnell, wie das Wasser zieht; wer zügig schwimmt, kommt dagegen an, wer schleicht, nicht.
+    /// Wer Grund unter den Füßen hat, den schiebt nur schnelles Wasser.
+    /// </summary>
     [Test]
     public static void ThingsDriftAndSwimmersPrevail()
     {
@@ -529,20 +532,47 @@ public static class RiverTests
         for (int i = 0; i < 100; i++) item.Step(w, 0, 0, 0, false, 0.05);
         Assert.True(item.Position.Z is > 3 and < 0.5 + 5 * Streams.FastPace + 0.1, $"in fünf Sekunden {item.Position.Z - 0.5:0.0} Blöcke");
 
-        double Swim(MoveInput input)
+        double Swim(MoveInput input, bool fast = true)
         {
+            var river = fast ? w : new River(fast: false);
             var body = new PlayerBody { Position = new Vec3d(0.5, 9.4, 0.5) }; // Blick nach −Z, gegen die Strömung
-            for (int i = 0; i < 240; i++) body.Step(w, input, 1 / 60.0);
+            for (int i = 0; i < 240; i++) body.Step(river, input, 1 / 60.0);
             return body.Position.Z - 0.5;
         }
         double drift = Swim(new MoveInput(0, 0, true, false, false)), against = Swim(new MoveInput(1, 0, true, false, false)), slow = Swim(new MoveInput(1, 0, true, false, true));
-        Assert.True(drift is > 1.5 and < 6, $"wer sich treiben lässt, treibt ({drift:0.0} Blöcke in vier Sekunden)");
-        Assert.True(against < -4 && slow < -0.2, $"gegen den Strom schwimmen geht ({against:0.0}), sogar langsam ({slow:0.0})");
+        Assert.True(System.Math.Abs(drift - 4 * Streams.FastPace) < 0.6, $"wer sich treiben lässt, treibt mit dem Wasser ({drift:0.0} Blöcke in vier Sekunden)");
+        Assert.True(against < -3 && slow > 0.5, $"gegen den Strom kommt man zügig an ({against:0.0}), schleichend nicht ({slow:0.0})");
+        double calm = Swim(new MoveInput(0, 0, true, false, false), fast: false);
+        Assert.True(System.Math.Abs(calm - 4 * Streams.CalmPace) < 0.3, $"im ruhigen Fluss treibt man gemächlich ({calm:0.0})");
 
-        var shallow = new River(fast: true, deep: 1);
-        var wader = new PlayerBody { Position = new Vec3d(0.5, 10.001, 0.5) };
-        for (int i = 0; i < 240; i++) wader.Step(shallow, default, 1 / 60.0);
-        Assert.True(System.Math.Abs(wader.Position.Z - 0.5) < 0.1, $"wer in der Furt steht, bleibt stehen ({wader.Position.Z - 0.5:0.00})");
+        double Stand(bool fast, MoveInput input)
+        {
+            var shallow = new River(fast, deep: 1);
+            var wader = new PlayerBody { Position = new Vec3d(0.5, 10.001, 0.5) };
+            for (int i = 0; i < 240; i++) wader.Step(shallow, input, 1 / 60.0);
+            return wader.Position.Z - 0.5;
+        }
+        double held = Stand(false, default), pushed = Stand(true, default), upstream = Stand(true, new MoveInput(1, 0, false, false, true));
+        Assert.True(System.Math.Abs(held) < 0.05, $"wer in der ruhigen Furt steht, bleibt stehen ({held:0.00})");
+        Assert.True(System.Math.Abs(pushed - 4 * (Streams.FastPace - Waters.Foothold)) < 0.4, $"schnelles Wasser schiebt ihn ({pushed:0.0})");
+        Assert.True(upstream < 0, $"dagegen watet man auch schleichend an ({upstream:0.0})");
+    }
+
+    /// <summary>Landtiere treiben mit wie der Spieler und stehen im ruhigen Wasser fest; was im Wasser lebt, hält die Strömung aus.</summary>
+    [Test]
+    public static void AnimalsDriftLikeThePlayer()
+    {
+        double Drift(double drift, bool fast, int deep = 4)
+        {
+            var w = new River(fast, deep);
+            var body = new EntityBody(0.45, 1.3) { Position = new Vec3d(0.5, deep == 1 ? 10.001 : 10.2, 0.5), Drift = drift, Stands = true };
+            for (int i = 0; i < 80; i++) body.Step(w, 0, 0, 0, false, 0.05);
+            return body.Position.Z - 0.5;
+        }
+        double sheep = Drift(1, true), calm = Drift(1, false), stands = Drift(1, true, 1), ford = Drift(1, false, 1);
+        Assert.True(System.Math.Abs(sheep - 4 * Streams.FastPace) < 0.6 && System.Math.Abs(calm - 4 * Streams.CalmPace) < 0.4, $"es treibt mit: {sheep:0.0} und {calm:0.0} Blöcke in vier Sekunden");
+        Assert.True(stands > 2 && stands < sheep && System.Math.Abs(ford) < 0.05, $"am Grund findet es Halt: {stands:0.0} im schnellen, {ford:0.00} im ruhigen Wasser");
+        Assert.Equal(0.0, Drift(0, true), "was der Strömung standhält, bleibt");
     }
 
     /// <summary>Boote treiben mitten im Fluss mit und kommen gegen die Strömung voran; wer am Ufer liegt, bleibt liegen.</summary>

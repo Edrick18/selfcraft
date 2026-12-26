@@ -178,9 +178,7 @@ public partial class MapScreen
         {
             b.RemoveThemeStyleboxOverride(state);
             if (edge < 0) continue;
-            var box = (StyleBox)b.GetThemeStylebox(state).Duplicate();
-            (box.ContentMarginLeft, box.ContentMarginRight) = (edge, edge);
-            b.AddThemeStyleboxOverride(state, box);
+            if (b.GetThemeStylebox(state) is PaintedBox painted) b.AddThemeStyleboxOverride(state, painted.Slim(edge));
         }
     }
 

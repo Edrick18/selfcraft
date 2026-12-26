@@ -201,13 +201,19 @@ public sealed partial class GameServer
         }
     }
 
-    /// <summary>Das nächste Tier oder Monster auf dem Weg eines Geschosses, höchstens <paramref name="within"/> Blöcke weit.</summary>
+    /// <summary>Das nächste Tier, Monster oder der nächste Fisch auf dem Weg eines Geschosses, höchstens <paramref name="within"/> Blöcke weit.</summary>
     private ServerEntity? StruckCreature(Vec3d from, Vec3d dir, ref double within)
     {
         ServerEntity? struck = null;
         foreach (var c in _entities.All)
         {
-            if (c.Def is not { } def || c.Removed) continue;
+            if (c.Removed) continue;
+            if (c.Fish is { } fish)
+            {
+                if (Fishes.Hit(fish.Def, fish.Size, c.Body.Position, from, dir) is { } bite && bite <= within) { within = bite; struck = c; }
+                continue;
+            }
+            if (c.Def is not { } def) continue;
             double w = def.HalfWidth + 0.1;
             var lo = new Vec3d(c.Body.Position.X - w, c.Body.Position.Y - 0.05, c.Body.Position.Z - w);
             var hi = new Vec3d(c.Body.Position.X + w, c.Body.Position.Y + def.Height + 0.1, c.Body.Position.Z + w);
@@ -222,7 +228,20 @@ public sealed partial class GameServer
         _entities.Remove(e);
         EmitSound(Sound.ArrowThud, at);
         _players.TryGetValue(shot.Shooter, out var shooter);
-        if (shooter is not null && target is { Def: { } def, Brain: { } brain })
+        if (target.Fish is not null)
+        {
+            // An der Harpune hängt ein erlegter Fisch und kommt mit ihr zurück
+            var catchOf = HurtFish(target, shooter?.Position ?? target.Body.Position - dir, shot.Damage);
+            if (shot.Info.Line > 0)
+            {
+                if (!catchOf.IsEmpty && shooter is { Dead: false }) GiveOrDrop(shooter, catchOf, at);
+                else DropFish(catchOf, at);
+                ReturnHarpoon(e.Body.Position, e.Yaw, e.Item, shot);
+                return;
+            }
+            DropFish(catchOf, at);
+        }
+        else if (shooter is not null && target is { Def: { } def, Brain: { } brain })
         {
             if (shot.Info.Sleep > 0 && def.Category != CreatureCategory.Monster) DartCreature(target, def, brain, shooter, shot.Damage, shot.Info.Sleep);
             else HurtCreature(target, def, brain, shooter, shot.Damage, shot.Info.Penetration, shot.Type, dir);

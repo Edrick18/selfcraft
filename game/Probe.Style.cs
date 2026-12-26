@@ -35,7 +35,7 @@ public partial class Probe
     private static readonly string[] StyleOreNames =
     [
         "Stein", "Granit", "Kalkstein", "Sandstein", "Schiefer", "Basalt", "Kupferkies", "Zinnerz", "Hämatit", "Salpetergestein",
-        "Phosphoritgestein", "Steinkohle", "Golderz", "Quarzgang", "Steinsalz", "Raseneisenerz", "Blauer Ton", "Kies", "Sand",
+        "Phosphoritgestein", "Steinkohle", "Golderz", "Quarzgang", "Steinsalz", "Blauer Ton", "Kies", "Sand",
         "Roter Ton", "Feuersteinader", "Verkohlte Reste", "Eichenbretter", "Ziegelmauer", "Erde (50 %)",
         "Armer Kupferkies", "Ergiebiger Kupferkies", "Armes Zinnerz", "Ergiebiges Zinnerz", "Armer Hämatit", "Ergiebiger Hämatit",
         "Lose Steine", "Loser Kupferkiesbrocken", "Loser Zinnstein", "Loser Hämatitbrocken",

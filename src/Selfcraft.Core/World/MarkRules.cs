@@ -92,7 +92,6 @@ public static class MarkRules
         ushort vein = Minerals.OreOfLoose(id) is var from and not 0 ? from : id; // lose Brocken stehen für das Lager darunter
         int ore = OreScan.KindOf(vein);
         if (ore >= 0) return new MarkLook(OreName(ore, vein), MarkIcon.Ore, OreScan.Kinds[ore].Rgb);
-        if (id == BlockIds.BogIron) return new MarkLook(BlockRegistry.Get(id).Name, MarkIcon.Ore, OreScan.Kinds[2].Rgb);
         if (id == Glazing.QuartzVein) return Own(id, MarkIcon.Ore, "Weiß"); // darin steckt manchmal Gold
         if (BlockIds.IsCrystal(id)) return Own(id, MarkIcon.Ore, id is BlockIds.Quartz or BlockIds.QuartzHanging ? "Weiß" : "Violett");
         if (id == BlockIds.FlintVein) return Own(id, MarkIcon.Ore, "Grau");

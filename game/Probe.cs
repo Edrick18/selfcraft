@@ -212,6 +212,7 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(StorageBoardOnPipe))) await StorageBoardOnPipe(s);
             if (s.Server is not null && Want(nameof(Chiseling))) await Chiseling(s);
             if (s.Server is not null && Want(nameof(WalkThroughChiseled))) await WalkThroughChiseled(s);
+            if (s.Server is not null && Want(nameof(WalkIntoThings))) await WalkIntoThings(s);
             if (s.Server is not null && Want(nameof(LightThroughChiseled))) await LightThroughChiseled(s);
             if (s.Server is not null && Want(nameof(WaterInChiseled))) await WaterInChiseled(s);
             if (s.Server is not null && Want(nameof(NewTreeKinds))) await NewTreeKinds(s);
@@ -352,6 +353,9 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(SettingsLevels))) await SettingsLevels(s);
             if (s.Server is not null && Only is not null && Want(nameof(SettingsLevelsFar))) await SettingsLevelsFar(s);
             if (s.Server is not null && Only is not null && Want(nameof(SightLook))) await SightLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(GrassLook))) await GrassLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(GrassKin))) await GrassKin(s);
+            if (s.Server is not null && Only is not null && Want(nameof(GrassShade))) await GrassShade(s);
             if (s.Server is not null && Only is not null && Want(nameof(HorizonLook))) await HorizonLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(HorizonSeasons))) await HorizonSeasons(s);
             if (s.Server is not null && Only is not null && Want(nameof(HorizonFlight))) await HorizonFlight(s);
@@ -413,6 +417,8 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(IceboxLook))) await IceboxLook(s);
             if (s.Server is not null && Want(nameof(RailTrack))) await RailTrack(s);
             if (s.Server is not null && Want(nameof(RailWagons))) await RailWagons(s);
+            if (s.Server is not null && Want(nameof(DoorsLook))) await DoorsLook(s);
+            if (s.Server is not null && Want(nameof(StrikeThroughGrass))) await StrikeThroughGrass(s);
             if (s.Server is not null && Want(nameof(HouseLook))) await HouseLook(s);
             if (s.Server is not null && Want(nameof(MineralsLook))) await MineralsLook(s);
             if (s.Server is not null && Want(nameof(MineralsLumps))) await MineralsLumps(s);

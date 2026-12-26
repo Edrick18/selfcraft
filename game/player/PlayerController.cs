@@ -384,7 +384,7 @@ public partial class PlayerController : Node3D
         input = BehindPlow(input); // PlayerController.Plow.cs
 
         bool aboard = SitOnChair(input, delta) | RideWagon(delta) | SitInBoat(delta); // im Boot und auf einem Möbel bestimmt der Platz, wo man ist
-        if (aboard) dt = 0;
+        if (aboard || _client.Sleeping is not null) dt = 0; // wer schläft, liegt still: Der Körper hebt sich erst beim Aufstehen auf die Liegefläche
         var before = _body.Position;
 
         // In Schritten von höchstens 1/60 s rechnen, damit Zusammenstöße bei wenigen Bildern genau bleiben.
@@ -828,6 +828,25 @@ public partial class PlayerController : Node3D
                && !BlockRegistry.IsLiquid(_client.World.GetBlock((int)Math.Floor(_body.Eye.X), (int)Math.Floor(_body.Eye.Y), (int)Math.Floor(_body.Eye.Z)));
     }
 
+    /// <summary>
+    /// Meint man mit dem, was man in der Hand hat, auch Fische? Mit leerer Hand, Werkzeug und Waffe, nicht mit Angel, Eimer oder Block, und nicht,
+    /// während man unter Wasser etwas abbaut: Da schwämmen sie nur dazwischen.
+    /// </summary>
+    private bool HuntsFish()
+    {
+        ushort held = _client.Inventory.SelectedStack.Id;
+        return _breaking is null && Angling.RodOf(held) is null && (_client.Inventory.SelectedStack.IsEmpty || ItemRegistry.Tool(held) is not null || GunItems.Of(held) is not null);
+    }
+
+    /// <summary>Die Pflanze, durch die der nächste Schlag hindurchgeht, weil dahinter ein Tier steht. Ein Rechtsklick meint weiter sie.</summary>
+    private RayHit? _passed;
+
+    /// <summary>Steht zwischen dem Auge und diesem Tier nur, was einen Schlag nicht aufhält (<see cref="Blows"/>)? Karren und Boote zählen nicht, die schlägt man nicht.</summary>
+    private bool StrikesThrough(int id, double distance) =>
+        Blows.Pass(_client.Inventory.SelectedStack.Id) && _client.Entities.TryGetValue(id, out var e)
+        && (e.Kind == Selfcraft.Core.Entities.EntityKind.Fish || Selfcraft.Core.Entities.Creatures.TryGet(e.Kind) is not null)
+        && VoxelRaycast.Cast(_client.World, _body.Eye, _body.LookDirection, distance, Blows.Stops) is null;
+
     private void UpdateTarget()
     {
         bool floes = PicksIce(); // Eisschollen schwimmen im Wasser: anvisieren lassen sie sich nur, um Eis daraus zu holen
@@ -836,11 +855,13 @@ public partial class PlayerController : Node3D
             id => VoxelRaycast.IsSelectable(id) || floes && IceFloes.Is(id) || hot && BlockRegistry.IsLiquid(id));
         Target = KeepOnLog(Target); // PlayerController.GroundWork.cs
         TargetCreature = null;
+        _passed = null;
         // lange Waffen (Speer, Langschwert) reichen weiter, wie der Server es rechnet
-        if (_client.PickCreature(_body.Eye, _body.LookDirection, AttackReach + (ItemRegistry.Tool(_client.Inventory.SelectedStack.Id)?.ExtraReach ?? 0)) is { } c)
+        if (_client.PickCreature(_body.Eye, _body.LookDirection, AttackReach + (ItemRegistry.Tool(_client.Inventory.SelectedStack.Id)?.ExtraReach ?? 0), HuntsFish()) is { } c)
         {
             // Loren stehen mitten im Block ihres Gleises: Da zählt, was der Blick wirklich zuerst trifft
             double blockDist = Target is not { } t ? double.MaxValue : _client.Wagons.ContainsKey(c.Id) ? t.Distance : (t.Block.Center - _body.Eye).Length - 0.5;
+            if (c.Distance >= blockDist && StrikesThrough(c.Id, c.Distance)) (_passed, blockDist) = (Target, double.MaxValue);
             if (c.Distance < blockDist) { TargetCreature = c.Id; Target = null; }
         }
         WorkTarget = null;
@@ -984,7 +1005,7 @@ public partial class PlayerController : Node3D
     /// <summary>Der Schlag durch die Luft: nach einem Wesen oder ins Leere. Wer auf einen Block, einen Karren oder ein Boot zeigt, holt nicht aus.</summary>
     private void Swish()
     {
-        if (TargetCreature is { } id ? _attackTimer > 0 || !_client.Entities.TryGetValue(id, out var e) || Selfcraft.Core.Entities.Creatures.TryGet(e.Kind) is null : Target is not null) return;
+        if (TargetCreature is { } id ? _attackTimer > 0 || !_client.Entities.TryGetValue(id, out var e) || e.Kind != Selfcraft.Core.Entities.EntityKind.Fish && Selfcraft.Core.Entities.Creatures.TryGet(e.Kind) is null : Target is not null) return;
         ulong now = Time.GetTicksMsec();
         if (now - _swished < SwishGap * 1000) return;
         _swished = now;
@@ -1029,6 +1050,7 @@ public partial class PlayerController : Node3D
     {
         var held = _client.Inventory.SelectedStack;
         if (_working) return; // mitten in der Arbeit an einem Stamm: erst loslassen, dann öffnet, setzt und bedient die Taste wieder etwas
+        if (_passed is { } plant && BlockRegistry.Get(_client.World.GetBlock(plant.Block)).Interactable) (TargetCreature, Target) = (null, plant); // Beeren pflücken, auch wenn dahinter ein Tier steht
         if (RodTakesClick()) return; // Angel: auswerfen, einholen, anschlagen (HandleAngling)
         // Jeder Ausgang hier heißt, dass der Klick in der Welt etwas tut: Bis zum Loslassen wird dann nichts gegessen. Am Ende wird die Taste wieder frei.
         bool free = !_press.Taken;
@@ -1643,7 +1665,7 @@ public partial class PlayerController : Node3D
         bool alone = Shapes.Is(stack.Id) && !Shapes.Completes(_client.World.GetBlock(pos), stack.Id); // sonst wird es ein voller Block
         bool sneak = Input.IsPhysicalKeyPressed(Key.Shift);
         if (alone ? PlayerBody.IntersectsShape(_body.Position, pos, Shapes.PlacedAt(_client.World, pos, stack.Id, Doors.FacingFromYaw(_body.Yaw), face < 0 ? 255 : face, spot, sneak))
-            : BlockRegistry.IsSolid(stack.Id) && PlayerBody.Intersects(_body.Position, pos)) return;
+            : !Bulk.FindsPlace(stack.Id) && PlayerBody.InWayOf(_body.Position, pos, stack.Id)) return; // Lampen: an der Wand stören sie nicht, das weiß der Server
         // Aufrecht oder nicht (Halbblock, Stamm), entscheidet der Server danach, ob man schleicht. Er muss es vor dem Setzen wissen, auch wenn man Umschalt eben erst drückt
         if ((Shapes.IsSlab(stack.Id) || LaidLogs.CanLay(stack.Id)) && sneak != _lastSentSneak)
         {
@@ -1761,6 +1783,14 @@ public partial class PlayerController : Node3D
                 var g = Gates.Is(slim) ? Gates.Frame(_client.World, hit.Block, slim) : Bodies.Is(slim) ? Bodies.Frame(_client.World, hit.Block, slim) : Glazing.Frame(_client.World, hit.Block, slim);
                 _selection.Position += new Vector3(g.X0, g.Y0, g.Z0) / 16;
                 _selection.Scale = new Vector3(g.X1 - g.X0, g.Y1 - g.Y0, g.Z1 - g.Z0) / 16;
+            }
+            else if (Doors.IsDoor(_client.World.GetBlock(hit.Block)))
+            {
+                ushort door = _client.World.GetBlock(hit.Block); // Tür: Rahmen um das ganze Blatt, beide Hälften
+                var g = Doors.Leaf(door);
+                bool whole = Doors.IsDoor(_client.World.GetBlock(hit.Block.Offset(0, Doors.PartnerOffset(door), 0)));
+                _selection.Position += new Vector3(g.X0, whole && Doors.IsUpper(door) ? -16 : 0, g.Z0) / 16;
+                _selection.Scale = new Vector3(g.X1 - g.X0, whole ? 32 : 16, g.Z1 - g.Z0) / 16;
             }
             else if (_client.World.ShapeAt(hit.Block) is { } shape)
             {

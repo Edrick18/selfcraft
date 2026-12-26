@@ -301,8 +301,10 @@ public partial class Probe
             await Seconds(0.5);
             Shot("rauch_17_hand_" + ItemRegistry.Get(id).Key);
         }
+        WearPacks(s); // die Taschenplätze bleiben frei, ein früherer Tod hat die Rucksäcke gekostet
+        await Until(() => Room(s).Length >= 20, 4, "zwanzig Felder frei");
         int slot = 0;
-        foreach (ushort id in LarderItems.Ids.Where(i => i >= ItemIds.SmokedMeat).Append(BlockIds.SmokeRack).Append(BlockIds.SmokePan)) server.SetSlotForTest("Probe", slot++, new ItemStack(id, 2));
+        foreach (ushort id in LarderItems.Ids.Where(i => i >= ItemIds.SmokedMeat).Append(BlockIds.SmokeRack).Append(BlockIds.SmokePan)) server.SetSlotForTest("Probe", Room(s)[slot++], new ItemStack(id, 2));
         await Seconds(0.4);
         s.SetInventoryOpen(true);
         await Seconds(0.8);

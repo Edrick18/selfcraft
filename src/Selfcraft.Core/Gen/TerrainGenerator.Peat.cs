@@ -82,7 +82,7 @@ public sealed partial class TerrainGenerator
 
     /// <summary>
     /// Kann in dieser Säule Torf liegen? Auf fast ebenem Boden über Wasser, unter Gras (nicht unter den seltenen reichen Flecken), wo es feucht und mild genug ist, unterhalb
-    /// von Firn und Schneeflecken; nicht an Stelle von Ton und Raseneisenerz.
+    /// von Firn und Schneeflecken; nicht an Stelle von Ton.
     /// </summary>
     private bool HoldsPeat(int x, int z, in Ground g, int drop)
     {
@@ -91,7 +91,7 @@ public sealed partial class TerrainGenerator
         if (Zone(x, z).Mean is var mean && (mean < PeatMinTemperature || mean > PeatMaxTemperature || h > Sea + SnowLine(mean) - SnowFray - SnowPatches - 4)) return false;
         var (kind, top, _, _) = SurfaceOf(x, z, g, drop);
         if (kind is not (SurfaceKind.Land or SurfaceKind.Swamp) || !Soil.IsGrass(top) || Soil.Tier(top) > 3) return false;
-        if (kind == SurfaceKind.Swamp && _swamp.Noise(x / 12.0, 9.9, z / 12.0) > 0.15 || h <= Sea + 1 && ClayAt(x, z)) return false;
+        if (h <= Sea + 1 && ClayAt(x, z)) return false;
         return !IsRedClay(x, z, g, kind, top);
     }
 

@@ -40,17 +40,14 @@ public static partial class ChunkMesher
     /// </summary>
     public const int GrowthFrom = 60000, GrowthSteps = 63;
 
-    /// <summary>So breit (Blöcke) sieht man eine der beiden gekreuzten Flächen hohen Grases im Mittel aller Richtungen.</summary>
-    public const float GrowthWide = 2 / MathF.PI * 2 * TallGrassReach;
+    /// <summary>Halme stehen in Büscheln und verdecken einander, darum bleibt mehr Boden frei, als wären sie gleichmäßig verteilt. Am Bild eingestellt.</summary>
+    public const float GrowthClumps = 0.6f;
 
     /// <summary>
-    /// Halme stehen in Büscheln und verdecken einander, darum bleibt mehr Boden frei, als wären sie gleichmäßig verteilt; und in den kleinen Bildstufen schwankt
-    /// ihre Helligkeit. Beides am Bild eingestellt (Hochland, Mai und Januar): So ist zwischen Halmen und gemaltem Boden keine Kante mehr zu sehen.
+    /// Was ein Blick quer durch einen dicht bewachsenen Block trifft, wären die Flächen eines Büschels voll und einen Block hoch: Im Mittel aller Richtungen sieht man
+    /// sie 2/π so breit, wie sie sind. Wie viel davon Halme füllen, sagt der Shaderwert <c>growth_look</c>.
     /// </summary>
-    public const float GrowthClumps = 0.6f, GrowthTone = 0.8f;
-
-    /// <summary>Fläche, die ein Blick quer durch einen dicht bewachsenen Block trifft, wäre die Kachel ohne Lücken: beide Flächen in mittlerer Höhe.</summary>
-    public const float GrowthHides = GrowthClumps * 2 * GrowthWide * (GrassMinHeight + TallGrassMaxHeight) / 2;
+    public const float GrowthHides = GrowthClumps * TuftSheets * 2 / MathF.PI;
 
     /// <summary>Wie viel so ein Gewächs verdeckt, hohes Gras ist 1. Schilf und Rohrkolben am Ufer zählen mit; im Wasser fehlen sie, die Wasserfläche malt nichts.</summary>
     private static float Thickness(ushort id) => id switch

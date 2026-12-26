@@ -129,9 +129,7 @@ public static class CraftingTests
         Assert.True(BlockDrops.Roll(BlockIds.LooseStones, null, rng).All(d => d.Id == ItemIds.StoneChunk), "lose Steine geben Steinbrocken");
         Assert.Equal(ItemIds.CopperNugget, BlockDrops.Roll(BlockIds.LooseCopper, null, rng)[0].Id, "loser Kupferbrocken mit der Hand");
         Assert.Equal(ItemIds.Cassiterite, BlockDrops.Roll(BlockIds.LooseTin, null, rng)[0].Id, "loser Zinnstein mit der Hand");
-        Assert.True(BlockDrops.Roll(BlockIds.BogIron, null, rng).Count == 0, "Raseneisenerz nicht mit der Hand");
-        Assert.True(BlockDrops.Roll(BlockIds.BogIron, ItemRegistry.Tool(ItemIds.FlintShovel), rng).Any(d => d.Id == ItemIds.LimoniteChunk),
-            "Raseneisenerz mit der Schaufel gibt Limonitbrocken");
+        Assert.True(BlockDrops.Roll(BlockIds.OldBogIron, null, rng) is [{ Id: BlockIds.Dirt, Count: 1 }], "wo früher Raseneisenerz lag, ist nur noch Erde");
     }
 
     [Test]

@@ -366,11 +366,8 @@ public static partial class ChunkMesher
     /// <summary>Teil 6: niedrigstes Gras (Anteil eines Blocks).</summary>
     public const float GrassMinHeight = 0.55f;
 
-    /// <summary>
-    /// Grafik-Plan, Teil 23 (dritter Vergleich mit Vintage Story: Gras dort hoch und dicht): hohes Gras bis gut einen Block hoch und
-    /// breiter als sein Block, Farne breit und bis über einen Block (vorläufig von Claude).
-    /// </summary>
-    public const float TallGrassMaxHeight = 1.3f, TallGrassReach = 0.62f, FernMinHeight = 0.75f, FernMaxHeight = 1.15f, FernReach = 0.7f;
+    /// <summary>Grafik-Plan, Teil 23: Farne breit und bis über einen Block (vorläufig von Claude); hohes Gras steht in <see cref="GrassTufts"/>.</summary>
+    public const float FernMinHeight = 0.75f, FernMaxHeight = 1.15f, FernReach = 0.7f;
 
     /// <summary>Teil 15: Halme über der Kante eines Grasblocks: wie weit sie herabhängen und hinausragen (Anteil eines Blocks), Wind am freien Rand.</summary>
     public const float FringeMinLength = 0.2f, FringeMaxLength = 0.34f, FringeOut = 0.1f, FringeWind = 0.3f;
@@ -934,9 +931,9 @@ public static partial class ChunkMesher
     private static void AddPlant(MeshData m, LightRegion region, int x, int y, int z, BlockDef def, ChunkPos pos = default, bool far = false)
     {
         var (sky, block) = OwnLight(region, x, y, z);
-        if (def.Id == BlockIds.TallGrass && !far)
+        if (def.Id == BlockIds.TallGrass)
         {
-            AddGrassBlades(m, x, y, z, def, pos, sky, block);
+            AddTuft(m, x, y, z, def, pos, far, sky, block);
             return;
         }
         if (IsGrassLike(def))
@@ -945,8 +942,7 @@ public static partial class ChunkMesher
             ulong hash = Gen.Hashing.Hash(0x6a55, pos.X * S + x, pos.Y * S + y, pos.Z * S + z);
             float u1 = (hash & 0xffff) / 65535f, u2 = ((hash >> 16) & 0xffff) / 65535f, u3 = ((hash >> 32) & 0xffff) / 65535f, u4 = ((hash >> 48) & 0xffff) / 65535f;
             float height = GrassMinHeight + (1 - GrassMinHeight) * u1, r = 0.48f;
-            if (def.Id == BlockIds.TallGrass) { height = GrassMinHeight + (TallGrassMaxHeight - GrassMinHeight) * u1; r = TallGrassReach; }
-            else if (def.Id == BlockIds.Fern) { height = FernMinHeight + (FernMaxHeight - FernMinHeight) * u1; r = FernReach; }
+            if (def.Id == BlockIds.Fern) { height = FernMinHeight + (FernMaxHeight - FernMinHeight) * u1; r = FernReach; }
             float cx = x + 0.5f + (u2 - 0.5f) * 0.24f, cz = z + 0.5f + (u3 - 0.5f) * 0.24f;
             float angle = u4 * MathF.PI / 2;
             float dx = MathF.Cos(angle) * r, dz = MathF.Sin(angle) * r;
@@ -978,54 +974,6 @@ public static partial class ChunkMesher
             0, 1, 0, def.TileSide, def.SeasonTinted, 0.9f, sky, block, twoSided: true); // Grafik-Plan, Teil 1: nach oben wie Gras, für die Sonne
         AddQuad(m, [x + a, y, z + b, x + a, y + h, z + b, x + b, y + h, z + a, x + b, y, z + a], uv,
             0, 1, 0, def.TileSide, def.SeasonTinted, 0.9f, sky, block, twoSided: true);
-    }
-
-    /// <summary>Teil 24: Halme je Büschel hohen Grases.</summary>
-    public const int GrassBlades = 16;
-
-    /// <summary>
-    /// Grafik-Plan, Teil 24 (vierter Vergleich mit Vintage Story: hohes Gras wirkte aus der Nähe wie breite, grob gepixelte
-    /// Papierstreifen): ein Büschel aus <see cref="GrassBlades"/> einzelnen, spitz zulaufenden Halmen in zwei Stücken, die sich nach
-    /// außen neigen und biegen. Jeder Halm nimmt eine Spalte der Halm-Kachel (Farbverlauf zur Spitze), die Breite kommt aus der Form,
-    /// nicht aus Pixeln. Höhe und Stand des Büschels wie seit Teil 23.
-    /// </summary>
-    private static void AddGrassBlades(MeshData m, int x, int y, int z, BlockDef def, ChunkPos pos, float sky, float block)
-    {
-        int wx = pos.X * S + x, wy = pos.Y * S + y, wz = pos.Z * S + z;
-        ulong hash = Gen.Hashing.Hash(0x6a55, wx, wy, wz);
-        float u1 = (hash & 0xffff) / 65535f, u2 = ((hash >> 16) & 0xffff) / 65535f, u3 = ((hash >> 32) & 0xffff) / 65535f;
-        float height = GrassMinHeight + (TallGrassMaxHeight - GrassMinHeight) * u1;
-        float cx = x + 0.5f + (u2 - 0.5f) * 0.24f, cz = z + 0.5f + (u3 - 0.5f) * 0.24f;
-        Span<float> c = stackalloc float[12];
-        Span<float> uv = stackalloc float[8];
-        for (int k = 0; k < GrassBlades; k++)
-        {
-            float R(int j) => (float)Gen.Hashing.Unit(0x6a56, wx * 16 + k, wy * 8 + j, wz);
-            float ang = R(0) * MathF.Tau, dist = MathF.Sqrt(R(1)) * 0.46f;
-            float bx = cx + MathF.Cos(ang) * dist, bz = cz + MathF.Sin(ang) * dist;
-            float h = height * (0.55f + 0.45f * R(2));
-            // nach außen geneigt (Halme in der Mitte steiler), dazu etwas Zufall
-            float leanAng = ang + (R(3) - 0.5f) * 1.6f, lean = (0.12f + 0.34f * R(4)) * h * (0.4f + dist / 0.46f * 0.6f);
-            float lx = MathF.Cos(leanAng) * lean, lz = MathF.Sin(leanAng) * lean;
-            float face = R(5) * MathF.PI, fx = MathF.Cos(face), fz = MathF.Sin(face);
-            float w0 = 0.07f + 0.05f * R(6);
-            float u = ((int)(R(7) * 31.99f) + 0.5f) / TextureAtlas.TileSize;
-            // Fuß, Knick bei 45 % und Spitze; Biegung quadratisch zur Spitze
-            ReadOnlySpan<float> ts = [0f, 0.45f, 1f];
-            for (int s = 0; s < 2; s++)
-            {
-                float ta = ts[s], tb = ts[s + 1];
-                float wa = w0 * (1 - 0.92f * ta) * 0.5f, wb = w0 * (1 - 0.92f * tb) * 0.5f;
-                float ax = bx + lx * ta * ta, az = bz + lz * ta * ta, ay = y + h * ta;
-                float qx = bx + lx * tb * tb, qz = bz + lz * tb * tb, qy = y + h * tb;
-                c[0] = ax - fx * wa; c[1] = ay; c[2] = az - fz * wa;
-                c[3] = qx - fx * wb; c[4] = qy; c[5] = qz - fz * wb;
-                c[6] = qx + fx * wb; c[7] = qy; c[8] = qz + fz * wb;
-                c[9] = ax + fx * wa; c[10] = ay; c[11] = az + fz * wa;
-                uv[0] = u; uv[1] = 1 - ta; uv[2] = u; uv[3] = 1 - tb; uv[4] = u; uv[5] = 1 - tb; uv[6] = u; uv[7] = 1 - ta;
-                AddQuad(m, c, uv, 0, 1, 0, BlockRegistry.TileGrassBlade, def.SeasonTinted, 0.9f, sky, block, twoSided: true);
-            }
-        }
     }
 
     /// <summary>Flacher Stein am Boden, 8 × 2 × 6 Pixel.</summary>

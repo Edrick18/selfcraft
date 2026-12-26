@@ -97,8 +97,9 @@ public static partial class Draft
         return null;
     }
 
-    private static bool InWay(IBlockAccess w, BlockPos p) => BlockRegistry.IsLiquid(w.GetBlock(p.X, p.Y, p.Z))
-        || Chiseled.SolidIn(w, p.X, p.Y, p.Z, p.X, p.Y, p.Z, p.X + 1, p.Y + 1, p.Z + 1);
+    /// <summary>Achsen, Rohre und Lampen stören nicht: Über sie steigt das Tier hinweg (<see cref="Entities.EntityBody.Tethered"/>), sonst stünden alte Göpel still.</summary>
+    private static bool InWay(IBlockAccess w, BlockPos p) => w.GetBlock(p.X, p.Y, p.Z) is var id && (BlockRegistry.IsLiquid(id)
+        || BlockRegistry.IsSolid(id) && Chiseled.SolidIn(w, p.X, p.Y, p.Z, p.X, p.Y, p.Z, p.X + 1, p.Y + 1, p.Z + 1));
 
     private static bool Holds(IBlockAccess w, BlockPos p) => Chiseled.SolidIn(w, p.X, p.Y, p.Z, p.X + 0.1, p.Y + 0.9, p.Z + 0.1, p.X + 0.9, p.Y + 1, p.Z + 0.9);
 

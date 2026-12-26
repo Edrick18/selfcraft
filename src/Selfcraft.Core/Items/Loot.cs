@@ -16,11 +16,10 @@ public sealed record LootEntry(ushort Item, int Min, int Max, double Weight, dou
 
 /// <summary>
 /// Die Beute der alten Truhen (<see cref="World.RuinChests"/>): je Epoche eine Tabelle für die gewöhnliche und eine für die reiche
-/// Truhe (<see cref="LootTables"/>). Ein Fund fühlt sich nach der Epoche an, aus der die Truhe stammt: Steinzeit Feuerstein, Fell und
-/// Pfeile, Kupferzeit Barren, Kettenringe und Tonware, Bronzezeit Zinn, Leder und abgenutzte Rüstungsteile, Eisenzeit Waffen, Rüstung
-/// und alte Fackelhalter, Mechanik Zahnräder, Achsen und Stahl, Industrie Stahlteile und Koks. Eine gewöhnliche Truhe gibt etwas
-/// Nützliches, aber keinen Sprung in die nächste Epoche; die reiche hat mehr Würfe, bessere und ganze Sätze. Alle Zahlen sind
-/// vorläufig, von Claude gesetzt.
+/// Truhe (<see cref="LootTables"/>). Was darin liegt, sind Reste des Alltags wie in Vintage Story: Vorräte, Saat, Ton, Schnur, Leinen und
+/// altes Steinwerkzeug, gefärbt nach der Epoche (Steinzeit Fell und Pfeile, Eisenzeit Kerzen und alte Fackelhalter, Mühle Korn und Mehl,
+/// Fabrik Kohle und Ziegel). Metall gibt es nur in kleinen Mengen aus Kupfer und Zinn, Bronze ausnahmsweise. Keine Truhe erspart eine
+/// Epoche, egal wie weit weg sie steht; die reiche hat mehr Würfe und besser Erhaltenes. Alle Zahlen sind vorläufig, von Claude gesetzt.
 /// </summary>
 public static class Loot
 {
@@ -29,8 +28,8 @@ public static class Loot
     /// <summary>Die Tabelle dieser Epoche; <paramref name="rich"/> für die reiche Truhe. Wie viele Würfe: <see cref="Rolls"/>.</summary>
     public static IReadOnlyList<LootEntry> Table(Epoch epoch, bool rich) => LootTables.Of(epoch, rich);
 
-    /// <summary>Wie viele Würfe die Truhe tut, von bis (beides eingeschlossen). Vorläufig: gewöhnlich 3–5, reich 5–8.</summary>
-    public static (int Min, int Max) Rolls(Epoch epoch, bool rich) => rich ? (5, 8) : (3, 5);
+    /// <summary>Wie viele Würfe die Truhe tut, von bis (beides eingeschlossen). Vorläufig: gewöhnlich 2–4, reich 4–6 (vorher 3–5 und 5–8).</summary>
+    public static (int Min, int Max) Rolls(Epoch epoch, bool rich) => rich ? (4, 6) : (2, 4);
 
     /// <summary>Alle Gegenstände, die in dieser Truhe vorkommen können, einmal je Sorte, in der Reihenfolge der Tabelle.</summary>
     public static IReadOnlyList<ushort> ItemsOf(Epoch epoch, bool rich) => Table(epoch, rich).SelectMany(e => e.Items).Distinct().ToList();

@@ -187,7 +187,7 @@ public sealed partial class GameServer
     {
         if (!WorldConstants.IsInsideHeight(p.Y) || !_world.HasChunk(p.Chunk)) return false;
         ushort there = _world.GetBlock(p);
-        return BlockRegistry.Get(there).Replaceable && BandHeadroomRefusal(p) is null;
+        return BlockRegistry.Get(there).Replaceable && BandHeadroomRefusal(p) is null && !_players.Values.Any(o => Physics.PlayerBody.Intersects(o.Position, p)); // ein Bett hält auf, also nicht auf jemanden
     }
 
     /// <summary>
@@ -321,14 +321,20 @@ public sealed partial class GameServer
         var (fx, fz) = Facings.Dir(Sleeping.Facing(_world.GetBlock(bed)));
         if (Sleeping.Of(_world.GetBlock(bed)) is { Upper: true }) bed = bed.Offset(0, -1, 0);
         (int X, int Y, int Z)[] around = [(0, 0, 0), (-fx, 0, -fz), (fz, 0, -fx), (-fz, 0, fx), (-fx + fz, 0, -fz - fx), (-fx - fz, 0, -fz + fx), (fx, 0, fz), (-2 * fx, 0, -2 * fz)];
+        Vec3d? tight = null;
+        foreach (int step in (int[])[0, -1, 1]) // steht das Bett in einer Nische, liegt der Boden davor oft eine Stufe tiefer oder höher
         foreach (var (dx, dy, dz) in around)
         {
-            var feet = bed.Offset(dx, dy, dz);
+            var feet = bed.Offset(dx, dy + step, dz);
             _world.LoadNow(feet.Chunk);
             if (BlockRegistry.IsSolid(_world.GetBlock(feet)) || BlockRegistry.IsSolid(_world.GetBlock(feet.Offset(0, 1, 0)))) continue;
-            if (!BlockRegistry.IsSolid(_world.GetBlock(feet.Offset(0, -1, 0)))) continue;
-            return new Vec3d(feet.X + 0.5, feet.Y, feet.Z + 0.5);
+            if (!BlockRegistry.IsSolid(_world.GetBlock(feet.Offset(0, -1, 0))) || step != 0 && BlockRegistry.IsLiquid(_world.GetBlock(feet))) continue;
+            // auf der Liegefläche; unter niedriger Decke daneben, und wo das Bett die ganze Kammer füllt, eben im Bett, daraus kommt man heraus (PlayerBody)
+            var spot = new Vec3d(feet.X + 0.5, feet.Y + Bulk.TopAt(_world, feet), feet.Z + 0.5);
+            if (!Physics.PlayerBody.Collides(_world, spot)) return spot;
+            tight ??= new Vec3d(feet.X + 0.5, feet.Y, feet.Z + 0.5);
         }
+        if (tight is { } inBed) return inBed;
         return SpawnPoint; // eingebaut, kein Platz: lieber sicher am Anfang
     }
 

@@ -285,7 +285,9 @@ public sealed partial class GameServer
         e.Yaw = (float)System.Math.Atan2(System.Math.Sin(run.Angle) * ahead, -System.Math.Cos(run.Angle) * ahead);
         if (run.Turn != 0) b.Portions = System.Math.Max(0, b.Portions - Draft.GinAppetite * Dt * _calendar.DaysPerSecond * _worked * 24);
         double speed = System.Math.Min(dist / Dt, def.WalkSpeed * 1.5);
+        e.Body.Tethered = true; // die Welle des Göpels läuft oft quer über den Laufkreis
         e.Body.Step(_world, dist > 1e-6 ? dx / dist : 0, dist > 1e-6 ? dz / dist : 0, speed, false, Dt, 1 / Dt);
+        e.Body.Tethered = false;
 
         var (angle, radius) = Draft.GinPolar(foot, e.Body.Position);
         if (System.Math.Abs(radius - Draft.GinRadius) > 1 || System.Math.Abs(e.Body.Position.Y - foot.Y) > 1)

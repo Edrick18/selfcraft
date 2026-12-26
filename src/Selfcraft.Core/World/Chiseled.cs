@@ -318,16 +318,18 @@ public static class Chiseled
     /// Teil 2: Berührt der Quader (Weltkoordinaten, Grenzen ausschließlich) einen festen Block an (x, y, z)? Volle Blöcke ganz, gemeißelte
     /// nur mit ihren stehenden Würfeln (wenn die Welt Formen kennt, <see cref="IShapeAccess"/>), Förderband und Bandrolle nur bis zur Oberfläche
     /// ihres Riemens (<see cref="Items.Belt.SurfaceAt"/>), Holzkohle und Feuerholz bis zur obersten Lage; unter dem Riemen ist die Schlaufe zwar offen, aber niedriger als jede Gestalt, die hineinpasste.
+    /// Gefäße, Geräte, Achsen und Haufen haben ihren eigenen Körper (<see cref="Bulk"/>), auch wenn sie nicht als fest gelten; ohne <paramref name="bulk"/> zählen sie nicht.
     /// </summary>
-    public static bool SolidIn(IBlockAccess world, int x, int y, int z, double minX, double minY, double minZ, double maxX, double maxY, double maxZ)
+    public static bool SolidIn(IBlockAccess world, int x, int y, int z, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, bool bulk = true)
     {
         ushort id = world.GetBlock(x, y, z);
+        if (Bulk.Has(id)) return bulk && Bulk.SolidIn(world, id, x, y, z, minX, minY, minZ, maxX, maxY, maxZ);
         if (!BlockRegistry.IsSolid(id)) return false;
         if (Items.Belt.IsLane(id)) return Items.Belt.SolidIn(world, id, x, y, z, minX, minY, minZ, maxX, maxY, maxZ); // Band und Rolle: fest bis zur Oberfläche des Riemens, darüber frei
         if (Glazing.IsThin(id)) return Glazing.SolidIn(world, id, x, y, z, minX, minY, minZ, maxX, maxY, maxZ); // Scheibe, Fenster, Glasdach
         if (Bodies.Is(id)) return Bodies.SolidIn(world, id, x, y, z, minX, minY, minZ, maxX, maxY, maxZ); // Bauteile, Möbel, Ablagen, Schmuck
         if (Gates.Is(id)) return Gates.SolidIn(id, x, y, z, minX, minY, minZ, maxX, maxY, maxZ); // Falltür und Hubtor: nur die dünne Platte
-        if (Charring.HeightOf(id) is var top and > 0) return minY < y + top / 16.0; // Holzkohle und Feuerholz in Lagen: so hoch, wie sie liegen
+        if (Doors.IsDoor(id)) return Gates.Touches(Doors.Leaf(id), x, y, z, minX, minY, minZ, maxX, maxY, maxZ); // geschlossene Tür: nur das Blatt
         if (!Is(id) || world is not IShapeAccess shapes || shapes.ShapeAt(new BlockPos(x, y, z)) is not { } bits) return true;
         const double e = 1e-7;
         int x0 = System.Math.Max(0, (int)System.Math.Floor((minX - x) * Size + e)), x1 = System.Math.Min(Size - 1, (int)System.Math.Ceiling((maxX - x) * Size - e) - 1);

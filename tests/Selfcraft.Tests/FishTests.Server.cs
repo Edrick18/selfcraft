@@ -495,6 +495,118 @@ public static partial class FishTests
         Assert.True(g.Server.CatchFishForTest(perch).IsEmpty, "nur einmal");
     }
 
+    /// <summary>
+    /// Mit Speer, Messer und Faust trifft man Fische wie in Vintage Story: kleine sterben am ersten Stich, ein Wels hält mehrere aus und flieht. Der
+    /// Fang treibt nach oben, und der Platz wird dadurch leerer wie beim Angeln.
+    /// </summary>
+    [Test]
+    public static void WeaponsKillFish()
+    {
+        using var g = new Waterside();
+        var at = g.Pool(3, 3, 3);
+        g.Server.SetSlotForTest("Anna", 0, new ItemStack(ItemIds.FlintSpear, 1));
+        g.Until(() => g.Anna.Inventory[0].Id == ItemIds.FlintSpear, "Speer");
+        g.Anna.SelectSlot(0);
+        g.Go(at.Center + new Vec3d(1, 3, 1));
+        g.Until(() => g.Server.PositionForTest("Anna") is { } p && (p - at.Center).Length < 6, "am Becken");
+        int Spawn(FishKind kind, double size = 1)
+        {
+            int id = g.Server.SpawnFishForTest(kind, new Vec3d(at.X + 1.5, at.Y + 1.5, at.Z + 1.5), size);
+            g.Until(() => g.Anna.Entities.ContainsKey(id), kind.ToString());
+            return id;
+        }
+        void Stab(int id)
+        {
+            Assert.Eventually(() => { g.Anna.Attack(id); return g.Events.OfType<ClientEvent.EntityHurt>().Any(h => h.Id == id); }, () => { g.Pump(); Thread.Sleep(150); }, "getroffen", 8000);
+            g.Events.Clear();
+        }
+
+        int roach = Spawn(FishKind.Roach);
+        Stab(roach);
+        Assert.True(g.Server.FishHealthForTest(roach) is null, "das Rotauge ist nach einem Stich tot");
+        g.Until(() => g.Server.LooseItemCount(Fishes.ItemOf(FishKind.Roach)) + g.Anna.Inventory.CountOf(Fishes.ItemOf(FishKind.Roach)) == 1, "es liegt als Gegenstand da");
+        g.Until(() => g.Anna.Inventory[0] is { Id: ItemIds.FlintSpear, Data: 1 }, "der Speer nutzt sich ab wie bei jedem Treffer");
+
+        int wels = Spawn(FishKind.Catfish);
+        Assert.Equal(12f, g.Server.FishHealthForTest(wels), "ein Wels hat so viel Leben wie in Vintage Story");
+        Stab(wels);
+        Assert.True(g.Server.FishHealthForTest(wels) is > 0 and < 12, "ein Stich reicht für den Wels nicht");
+        Assert.Equal("Flee", g.Server.FishesForTest().Single(f => f.Id == wels).Mood, "er flieht");
+        Assert.Eventually(() => { g.Anna.Attack(wels); return g.Server.FishHealthForTest(wels) is null; }, () => { g.Pump(); Thread.Sleep(150); }, "nach ein paar Stichen ist er tot", 30000);
+        g.Until(() => g.Server.LooseItemCount(Fishes.ItemOf(FishKind.Catfish)) + g.Anna.Inventory.CountOf(Fishes.ItemOf(FishKind.Catfish)) == 1, "genau ein Wels");
+
+        // Außer Reichweite geschieht nichts
+        g.Go(at.Center + new Vec3d(1, 14, 1));
+        g.Until(() => g.Server.PositionForTest("Anna") is { } p && p.Y > at.Y + 10, "weit oben");
+        int far = Spawn(FishKind.Roach);
+        g.Anna.Attack(far);
+        g.Server.TickFishesForTest(5);
+        Assert.Equal(2f, g.Server.FishHealthForTest(far), "zu weit weg");
+    }
+
+    /// <summary>Speer, Pfeil und Kugel treffen Fische im Flug; daneben geht der Schuss durchs Wasser.</summary>
+    [Test]
+    public static void ShotsHitFish()
+    {
+        using var g = new Waterside();
+        var at = g.Pool(1, 1, 1);
+        g.Go(at.Center + new Vec3d(0, 2.5, 0));
+        g.Until(() => g.Server.PositionForTest("Anna") is { } p && (p - at.Center).Length < 4, "über dem Becken");
+        int Spawn(FishKind kind)
+        {
+            int id = g.Server.SpawnFishForTest(kind, new Vec3d(at.X + 0.5, at.Y + 0.4, at.Z + 0.5));
+            g.Until(() => g.Anna.Entities.ContainsKey(id), kind.ToString());
+            return id;
+        }
+        void Shoot(ushort weapon, ushort ammo)
+        {
+            g.Server.ClearInventoryForTest("Anna");
+            g.Server.SetSlotForTest("Anna", 0, new ItemStack(weapon, 1));
+            if (ammo != 0) g.Server.SetSlotForTest("Anna", 1, new ItemStack(ammo, 4));
+            g.Until(() => g.Anna.Inventory[0].Id == weapon && (ammo == 0 || g.Anna.Inventory[1].Id == ammo), "Waffe");
+            g.Anna.SelectSlot(0);
+            g.Anna.Shoot(false, 0, -1.55);
+            var until = DateTime.UtcNow.AddSeconds(1.3);
+            while (DateTime.UtcNow < until) { g.Pump(); Thread.Sleep(5); }
+            g.Anna.Shoot(true, 0, -1.55);
+        }
+        foreach (var (weapon, ammo) in ((ushort, ushort)[])[(ItemIds.FlintSpear, 0), (ItemIds.SimpleBow, ItemIds.FlintArrow)])
+        {
+            int id = Spawn(FishKind.Roach);
+            Shoot(weapon, ammo);
+            g.Until(() => g.Server.FishHealthForTest(id) is null, $"{ItemRegistry.Get(weapon).Name} trifft das Rotauge");
+        }
+        g.Until(() => g.Server.LooseItemCount(Fishes.ItemOf(FishKind.Roach)) + g.Anna.Inventory.CountOf(Fishes.ItemOf(FishKind.Roach)) >= 1, "der Fang bleibt");
+    }
+
+    [Test]
+    public static void FishHealthAndHitBoxes()
+    {
+        foreach (var (kind, health) in ((FishKind, float)[])[(FishKind.Minnow, 2), (FishKind.Roach, 2), (FishKind.Carp, 4), (FishKind.Pike, 6), (FishKind.Catfish, 12), (FishKind.Tuna, 12)])
+            Assert.Equal(health, Fishes.Get(kind).Health, Fishes.Get(kind).Name);
+        foreach (var def in Fishes.All)
+        {
+            var (half, high) = Fishes.HitBox(def, 1);
+            Assert.True(half is >= 0.25 and <= 0.5 && high is >= 0.13 and <= 0.5, $"{def.Name}: {half:0.00} × {high:0.00}");
+            Assert.True(Fishes.Hit(def, 1, new Vec3d(0, 0, 3), Vec3d.Zero, new Vec3d(0, 0, 1)) is > 2 and < 3, $"{def.Name}: getroffen");
+            Assert.True(Fishes.Hit(def, 1, new Vec3d(0, 0, 3), new Vec3d(0, 1.2, 0), new Vec3d(0, 0, 1)) is null, $"{def.Name}: drüber weg");
+        }
+    }
+
+    /// <summary>Ein Schaf in der Strömung treibt mit und rettet sich ans Ufer.</summary>
+    [Test]
+    public static void AnimalsSwimAshore()
+    {
+        using var g = new Waterside();
+        var at = g.Pool(5, 3, 30);
+        g.Server.SetBlocks([.. from x in Enumerable.Range(0, 5) from y in Enumerable.Range(0, 3) from z in Enumerable.Range(0, 30) select (at.Offset(x, y, z), Streams.Make(0, 1, true))]);
+        g.Until(() => Streams.Is(g.Anna.World.GetBlock(at.Offset(4, 2, 29))), "der Bach zieht");
+        g.Go(at.Center + new Vec3d(-1, 14, 14));
+        int sheep = g.Server.SpawnAnimalForTest(EntityKind.Sheep, Livestock.Male, at.Center + new Vec3d(2, 2, 3));
+        g.Until(() => g.Anna.Entities.TryGetValue(sheep, out var e) && e.Position.Z > at.Z + 5, "es treibt mit");
+        g.Until(() => g.Anna.Entities.TryGetValue(sheep, out var e) && (e.Position.X < at.X || e.Position.X > at.X + 5) && e.Position.Y > at.Y + 2.9, "es steht am Ufer");
+    }
+
     /// <summary>Wo mehr Fische schwimmen, beißt es nicht öfter: Um einen Köder sucht nur ein Teil von ihnen gerade nach Futter.</summary>
     [Test]
     public static void MoreFishDoNotBiteMoreOften()
