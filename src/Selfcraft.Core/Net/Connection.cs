@@ -17,12 +17,24 @@ public sealed class Connection : IDisposable
     private readonly Thread _receiveThread;
     private int _closed;
 
-    public Connection(TcpClient client)
+    // Was der Empfang annimmt. Nur der Server engt es ein (Expect, Trust); er steht vielleicht im Internet.
+    private const int Anything = -1, Nothing = -2;
+    private volatile int _expected = Anything, _maxFrame = Protocol.MaxFrameSize, _maxQueued = int.MaxValue;
+    private readonly bool _serverSide;
+
+    /// <param name="stranger">Vom Server angenommen, noch nicht angemeldet: Er nimmt nur die eine Anmeldung an, und die klein.</param>
+    public Connection(TcpClient client, bool stranger = false)
     {
         _client = client;
         _client.NoDelay = true;
         _stream = client.GetStream();
         RemoteAddress = client.Client.RemoteEndPoint?.ToString() ?? "?";
+        if (stranger)
+        {
+            _serverSide = true;
+            _client.SendTimeout = 60_000; // wer so lange nichts abnimmt, ist weg; sonst wüchse die Warteschlange ohne Ende
+            Expect(MessageType.Hello);
+        }
         _sendThread = new Thread(SendLoop) { IsBackground = true, Name = "Selfcraft Senden" };
         _receiveThread = new Thread(ReceiveLoop) { IsBackground = true, Name = "Selfcraft Empfangen" };
         _sendThread.Start();
@@ -51,6 +63,29 @@ public sealed class Connection : IDisposable
     }
 
     public string RemoteAddress { get; }
+
+    /// <summary>Als Nächstes kommt genau eine Nachricht dieser Art, höchstens <see cref="Protocol.MaxHandshakeFrame"/> groß; alles andere beendet die Verbindung.</summary>
+    public void Expect(MessageType type)
+    {
+        _maxFrame = Protocol.MaxHandshakeFrame;
+        _expected = (int)type;
+    }
+
+    /// <summary>Angemeldet: jede Nachricht eines Spiels, aber keine riesige, und nicht unbegrenzt viele, die noch niemand gelesen hat.</summary>
+    public void Trust(int maxQueued = 20_000)
+    {
+        _maxFrame = Protocol.MaxClientFrame;
+        _maxQueued = maxQueued;
+        _expected = Anything;
+    }
+
+    /// <summary>Schließt wie <see cref="Close"/>, wartet aber nicht darauf: Ein Fremder, der nichts abnimmt, hält so den Server-Takt nicht an.</summary>
+    public void Drop(string reason)
+    {
+        if (Interlocked.Exchange(ref _closed, 1) != 0) return;
+        CloseReason ??= reason;
+        _outgoing.CompleteAdding(); // der Sende-Thread schickt den Rest und schließt den Socket
+    }
 
     public bool IsClosed => Volatile.Read(ref _closed) != 0;
 
@@ -117,9 +152,21 @@ public sealed class Connection : IDisposable
             {
                 _stream.ReadExactly(header);
                 int len = BitConverter.ToInt32(header);
-                if (len <= 0 || len > Protocol.MaxFrameSize) throw new InvalidDataException($"Ungültige Nachrichtenlänge {len}");
+                // erst jetzt nachsehen: Was erwartet wird, kann sich ändern, während wir auf den Kopf warten
+                int expected = _expected;
+                if (expected == Nothing) throw new InvalidDataException("Nachricht vor der Antwort des Servers");
+                if (len <= 0 || len > _maxFrame) throw new InvalidDataException($"Ungültige Nachrichtenlänge {len}");
                 var frame = new byte[len];
                 _stream.ReadExactly(frame);
+                if (expected != Anything)
+                {
+                    // vor dem Entschlüsseln: Ein Unbekannter darf nichts anderes auspacken lassen
+                    if (frame[0] != expected) throw new InvalidDataException("Unerwartete Nachricht vor der Anmeldung");
+                    Interlocked.CompareExchange(ref _expected, Nothing, expected);
+                }
+                // Chunks schickt nur der Server, und sie werden beim Lesen ausgepackt: Von einem Spiel nimmt er keine an
+                if (_serverSide && frame[0] == (byte)MessageType.ChunkData) throw new InvalidDataException("Unerwartete Nachricht vom Spiel");
+                if (_incoming.Count >= _maxQueued) throw new InvalidDataException("Zu viele Nachrichten auf einmal");
                 _incoming.Enqueue(Protocol.Decode(frame));
             }
         }

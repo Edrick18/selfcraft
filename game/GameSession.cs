@@ -299,7 +299,7 @@ public partial class GameSession : Node3D
         };
         _pause.Resume += () => SetPaused(false);
         _pause.Quit += () => LeaveWorld(null);
-        _pause.OpenToOthers += () => _server!.OpenToNetwork(Protocol.DefaultPort);
+        ConnectOpening(); // GameSession.Open.cs
         _pause.Command += _client.SendChat;
         _pause.MapAllowed = () => _client.MapAllowed;
         _pause.MapPageShown += on => _mini.KeepInFront = on;
@@ -1151,6 +1151,7 @@ public partial class GameSession : Node3D
         Lexicon.Rules = new WorldSettings();
         ShroomLore.Shown = ShroomLore.None;
         _client.Dispose();
+        CloseOpening(); // die Portfreigabe geht weg, solange der Server noch steht
         _server?.Stop();
         while (_serverLog.TryDequeue(out var line)) GD.Print("[Server] " + line);
     }

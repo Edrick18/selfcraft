@@ -254,16 +254,28 @@ public static partial class Lexicon
         [
             P.Heading("Die eigene Welt öffnen"),
             P.List(
-                "Welt starten, Esc drücken und „Für andere öffnen“ wählen. Die angezeigte Adresse gibst du weiter.",
-                "Im selben Netz reicht die Adresse. Über das Internet braucht dein Router eine Portweiterleitung (TCP, Anschluss 42424).",
+                "Welt starten, Esc drücken und „Fürs Heimnetz öffnen“ oder „Fürs Internet öffnen“ wählen. Das Spiel fragt nach und bietet an, ein Passwort zu setzen.",
+                "Heimnetz: Wer im selben Netz ist, gibt die angezeigte Adresse ein.",
+                "Internet: Das Spiel richtet im Router selbst eine Portfreigabe ein (UPnP, TCP, Anschluss 42424) und zeigt die Adresse, die du weitergibst. Beim Schließen der Welt und beim Beenden nimmt es die Freigabe wieder weg.",
                 "Fragt Windows, ob das Spiel ins Netz darf, erlaube es."),
+            P.Heading("Wenn aus dem Internet niemand hereinkommt"),
+            P.List(
+                "Kein UPnP-Gerät oder Freigabe abgelehnt: Schalte UPnP im Router ein oder lege dort selbst eine Portfreigabe auf deinen Rechner an (TCP, Anschluss 42424).",
+                "Der Router hat selbst nur eine private Adresse: Er hängt hinter einem weiteren Router, oder dein Anbieter gibt mehreren Kunden dieselbe Adresse. Im ersten Fall muss auch der äußere Router freigeben, im zweiten hilft nur eine eigene öffentliche Adresse vom Anbieter.",
+                "Stürzt das Spiel ab oder geht der Rechner aus, bleibt die Freigabe im Router stehen. Dort kann man sie löschen."),
+            P.Heading("Passwort"),
+            P.List(
+                "Ohne Passwort kann jeder beitreten, der die Adresse kennt. Setze eins, wenn die Welt im Internet steht.",
+                "Das Spiel speichert es nicht, und es geht nie selbst über das Netz. Sonst ist die Verbindung nicht verschlüsselt.",
+                "Nach fünf falschen Versuchen muss eine Adresse warten, mit jedem weiteren länger."),
             P.Heading("Beitreten"),
             P.List(
-                "Im Hauptmenü „Mehrspieler“ wählen, die Adresse eingeben (etwa 192.168.1.20 oder 192.168.1.20:42424) und „Beitreten“.",
+                "Im Hauptmenü „Mehrspieler“ wählen, die Adresse eingeben (etwa 192.168.1.20 oder 192.168.1.20:42424) und „Beitreten“. Verlangt die Welt ein Passwort, fragt das Spiel danach.",
                 "Der Name hat 1 bis 16 Zeichen: Buchstaben ohne Umlaute, Ziffern, _ und -.",
                 "Bis zu 8 Spieler in einer Welt. Spiel und Server brauchen dieselbe Version."),
             P.Heading("Eigener Server"),
-            P.Text("Das Serverprogramm läuft ohne Spielfenster. Beim ersten Start legt es server-data\\serverconfig.json an (Weltname, Startzahl, Anschluss, Spielerzahl, größte Sichtweite, Speicherabstand, Admins). In seiner Konsole gehen list, save, status, stop, help sowie zeit, gib und sag."),
+            P.Text("Das Serverprogramm läuft ohne Spielfenster. Beim ersten Start legt es server-data\\serverconfig.json an (Weltname, Startzahl, Anschluss, Spielerzahl, größte Sichtweite, Speicherabstand, Admins). „Password“ setzt ein Passwort zum Beitreten (leer: keins); in der Datei steht es im Klartext. In seiner Konsole gehen list, save, status, stop, help sowie zeit, gib und sag."),
+            P.Text("Für Spieler aus dem Internet braucht auch er eine Portfreigabe im Router. Die legt er nicht selbst an."),
             P.Heading("Chat"),
             P.Text("T oder Enter öffnet den Chat, „/“ gleich für einen Befehl."),
             P.Heading("Befehle für alle"),

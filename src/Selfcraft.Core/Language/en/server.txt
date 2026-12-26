@@ -102,9 +102,11 @@ angeheitert
 	merry
 Anmeldung dauerte zu lange
 	Login took too long
-# {0} conn.RemoteAddress, {1} error
+# {0} conn.RemoteAddress, {1} reason
 Anmeldung von {0} abgelehnt: {1}
 	Login from {0!} rejected: {1}
+Anmeldung: Daten zu kurz
+	Login: data too short
 Ansicht
 	View
 Anzeige
@@ -145,6 +147,9 @@ Auf welchem Bildschirm das Spiel steht.
 	Which screen the game is shown on.
 Auflösung
 	Resolution
+# {0} Address(outside, Port)
+Aus dem Internet: {0}
+	From the internet: {0!}
 Aus dieser Schüssel wurde schon gegessen.
 	Someone has already eaten from this bowl.
 Auswahl aufgehoben.
@@ -480,6 +485,8 @@ Der Server hat nicht rechtzeitig geantwortet.
 	The server did not answer in time.
 Der Server hat zwei Minuten lang keinen Takt gerechnet.
 	The server has not calculated a tick for two minutes.
+Der Server verlangt ein Passwort.
+	The server asks for a password.
 Der Stapel ist voll.
 	The stack is full.
 Der Steckling hat noch keine Wurzeln.
@@ -733,6 +740,8 @@ erwachsen in {0}
 	grown in {0}
 Erwartet Anmeldung
 	Login expected
+Erwartet Passwort
+	Password expected
 # {0} FireRules.KilnSticksStep
 Es braucht {0} Stöcke auf einmal.
 	It takes {0} sticks at once.
@@ -777,6 +786,8 @@ Essen verdirbt
 	Food spoils
 etwas nass
 	slightly wet
+Falsches Passwort
+	Wrong password
 Farbe des Rahmens
 	Outline color
 Farbe dieser Linien.
@@ -1157,6 +1168,22 @@ Innen {0} °C
 	Inside {0} °C
 Ins Walzwerk kommen nur glühende Barren.
 	Only glowing ingots go in the rolling mill.
+# {0} why, {1} Port
+Internet: Der Router lehnt die Freigabe ab ({0}). Lege sie selbst an (TCP, Anschluss {1}).
+	Internet: the router refuses the forwarding ({0!}). Set it up yourself (TCP, port {1}).
+# {0} why
+Internet: Die Freigabe ist gescheitert ({0}).
+	Internet: port forwarding failed ({0!}).
+# {0} outside
+Internet: Freigabe steht, aber der Router hat selbst nur eine private Adresse ({0}). Von außen kommt meist niemand herein.
+	Internet: forwarding is set, but the router itself only has a private address ({0!}). Usually nobody gets in from outside.
+Internet: Freigabe steht, aber der Router nennt seine äußere Adresse nicht. Sie steht in seiner Oberfläche.
+	Internet: forwarding is set, but the router does not give its external address. You find it in the router’s settings.
+# {0} Port
+Internet: Kein UPnP-Gerät gefunden. Schalte UPnP im Router ein oder lege die Freigabe selbst an (TCP, Anschluss {0}).
+	Internet: no UPnP device found. Switch on UPnP in the router or set up forwarding yourself (TCP, port {0}).
+Internet: Suche den Router …
+	Internet: looking for the router …
 Inventar und Leiste
 	Inventory and hotbar
 Jahreszeiten
@@ -1480,6 +1507,8 @@ Musik
 	Music
 mäßiger Wind
 	moderate wind
+Nachricht vor der Antwort des Servers
+	Message before the server’s answer
 # {0} type
 Nachricht {0} hat überzählige Bytes
 	Message {0} has extra bytes
@@ -1549,6 +1578,8 @@ Nimmt schrägen Kanten die Treppen. FXAA kostet fast nichts und macht das Bild e
 	Takes the steps out of slanted edges. FXAA costs almost nothing and makes the picture a little soft, SMAA stays sharper. MSAA only smooths the edges of blocks, not the gaps in leaves. TAA also calms shimmering leaves, but moving things can leave trails.
 Noch keine Vorlage gewählt.
 	No pattern selected yet.
+Noch mehr Anmeldungen abgelehnt; in dieser Minute steht keine weitere hier.
+	More logins rejected; no others are listed for this minute.
 Noch zu wenig Druck für die Leitung
 	Not enough pressure for the pipe yet
 # {0} c.Timer / SecondsPerGameHour:0.0
@@ -1581,6 +1612,8 @@ oben rechts
 	top right
 ohne Kraft von Hand
 	by hand without shaft power
+Ohne Passwort kann jeder beitreten, der den Server erreicht. „Password“ in serverconfig.json setzt eins.
+	Without a password, anyone who can reach the server can join. “Password” in serverconfig.json sets one.
 ohne Rahmen
 	borderless
 Ohne Tiegel schmilzt nichts
@@ -1593,6 +1626,8 @@ Ohne: Das ganze Jahr bleibt grün, und es wird nie Winter.
 # {0} pack.Key, {1} hook, {2} e.Message
 Paket {0}: {1} ist gescheitert: {2}
 	Pack {0}: {1} failed: {2}
+Passwort fehlt
+	Password missing
 # {0} For(b.BreedAt - now)
 Pause noch {0}
 	still resting for {0}
@@ -1606,6 +1641,13 @@ Pfeil runter
 	Down arrow
 Platz wechseln
 	Change seat
+Portfreigabe entfernt.
+	Port forwarding removed.
+# {0} why
+Portfreigabe nicht entfernt ({0}).
+	Port forwarding not removed ({0!}).
+Portfreigabe nicht entfernt: Der Router antwortet nicht.
+	Port forwarding not removed: the router does not answer.
 Pos1
 	Home
 # {0} basket, {1} below
@@ -1924,6 +1966,10 @@ Unerwartete Antwort
 # {0} msg.Type
 Unerwartete Antwort vom Server: {0}
 	Unexpected answer from the server: {0!}
+Unerwartete Nachricht vom Spiel
+	Unexpected message from the game
+Unerwartete Nachricht vor der Anmeldung
+	Unexpected message before the login
 # {0} e.Message
 Unerwarteter Fehler beim Empfangen: {0}
 	Unexpected error while receiving: {0!}
@@ -2065,7 +2111,7 @@ Wegwerfen
 	Throw away
 Wehendes Laub
 	Swaying leaves
-# {0} p
+# {0} NetworkPort
 Welt für andere geöffnet auf Anschluss {0}.
 	World opened to others on port {0}.
 # {0} _info.Name, {1} Port
@@ -2201,6 +2247,11 @@ Zu viele Aufträge
 	Too many orders
 Zu viele Einträge
 	Too many entries
+# {0} System.Math.Ceiling(wait.TotalSeconds):0
+Zu viele Fehlversuche. Bitte in {0} Sekunden noch einmal.
+	Too many wrong passwords. Try again in {0} seconds.
+Zu viele Nachrichten auf einmal
+	Too many messages at once
 # {0} wire.Length:0, {1} Overheads.MaxSpan
 Zu weit: {0} Blöcke, höchstens {1}. Dazwischen gehört noch ein Mast.
 	Too far: {0} blocks, at most {1}. You need another pole in between.
@@ -2219,6 +2270,8 @@ Zum Ausnehmen brauchst du ein Messer.
 	You need a knife to butcher it.
 Zum Auswaschen musst du im Wasser stehen.
 	You must stand in the water to wash it out.
+Zum Beitreten braucht es das Passwort aus serverconfig.json.
+	Joining needs the password from serverconfig.json.
 # {0} need, {1} iron
 Zum Einpacken fehlt Holzkohle oder Koks: {0} für {1} Eisenbarren.
 	Charcoal or coke is missing for packing: {0} for {1} iron ingots.

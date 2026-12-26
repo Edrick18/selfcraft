@@ -10,7 +10,6 @@ public partial class PauseMenu : CanvasLayer
     private readonly bool _canOpen;
     private Control _veil = null!;
     private Label _info = null!;
-    private Button? _openButton;
 
     public PauseMenu(bool canOpenToOthers)
     {
@@ -21,7 +20,6 @@ public partial class PauseMenu : CanvasLayer
     public event Action? Resume;
     public event Action? Quit;
     public event Action? LexiconRequested;
-    public event Func<int>? OpenToOthers;
 
     public override void _Ready()
     {
@@ -34,43 +32,18 @@ public partial class PauseMenu : CanvasLayer
         var (page, col) = MakePage(center, "Pause", PageWidth);
         BuildMapPage(center, page); // PauseMenu.Map.cs
         BuildWorldPage(center); // PauseMenu.World.cs
+        BuildOpenPage(center); // PauseMenu.Open.cs
 
         col.AddChild(MakeButton("Weiterspielen", () => Resume?.Invoke()));
         col.AddChild(MakeButton("Lexikon", () => LexiconRequested?.Invoke()));
         col.AddChild(MakeButton("Karte", ShowMapPage));
         col.AddChild(MakeButton("Welt", ShowWorldPage));
-        if (_canOpen)
-        {
-            _openButton = MakeButton("Für andere öffnen", () =>
-            {
-                try
-                {
-                    int port = OpenToOthers?.Invoke() ?? 0;
-                    var addresses = IP.GetLocalAddresses()
-                        .Where(a => a.Contains('.') && !a.StartsWith("127.") && !a.StartsWith("169.254."))
-                        .ToArray();
-                    ShowInfo(addresses.Length == 0 ? $"Offen auf Anschluss {port}." : $"Offen: {string.Join(" oder ", addresses.Select(a => $"{a}:{port}"))}");
-                    if (_openButton is not null) _openButton.Disabled = true;
-                }
-                catch (Exception e)
-                {
-                    ShowInfo("Öffnen fehlgeschlagen: " + e.Message);
-                }
-            });
-            col.AddChild(_openButton);
-        }
+        if (_canOpen) AddOpenButtons(col); // PauseMenu.Open.cs
         col.AddChild(MakeButton("Einstellungen", () => OpenSettings()));
         col.AddChild(MakeButton("Speichern und zum Hauptmenü", () => Quit?.Invoke()));
 
         _info = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(PageWidth, 0), Visible = false };
         col.AddChild(_info);
-    }
-
-    /// <summary>Der Knopf gibt sich nach dem Öffnen nicht wieder frei; beim nächsten Öffnen des Menüs bleibt die Adresse stehen.</summary>
-    public void MarkAlreadyOpen(string text)
-    {
-        if (_openButton is not null) _openButton.Disabled = true;
-        ShowInfo(text);
     }
 
     private void ShowInfo(string text)

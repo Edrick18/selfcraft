@@ -36,6 +36,18 @@ public sealed class ServerOptions
     /// <summary>Loopback = nur dieser Rechner, Any = auch andere Rechner.</summary>
     public IPAddress BindAddress { get; init; } = IPAddress.Any;
 
+    /// <summary>Auf welcher Adresse <see cref="GameServer.OpenToNetwork"/> lauscht; Tests und Probelauf bleiben auf diesem Rechner.</summary>
+    public IPAddress NetworkAddress { get; init; } = IPAddress.Any;
+
+    /// <summary>Passwort zum Beitreten; leer = keins.</summary>
+    public string? Password { get; init; }
+
+    /// <summary>So lange darf eine Anmeldung samt Passwort dauern.</summary>
+    public TimeSpan HandshakeTimeout { get; init; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>So lange wartet die Absage nach einem falschen Passwort.</summary>
+    public TimeSpan FailDelay { get; init; } = TimeSpan.FromSeconds(1);
+
     /// <summary>So weit darf ein Spieler höchstens sehen, in Chunks (waagerecht, Radius); jeder wählt selbst, wie viel er davon nimmt.</summary>
     public int ViewDistance { get; init; } = 6;
 
@@ -89,9 +101,7 @@ public sealed partial class GameServer : IDisposable
 
     private readonly ServerOptions _options;
     private readonly List<TcpListener> _listeners = new();
-    private readonly ConcurrentQueue<Connection> _newConnections = new();
     private readonly ConcurrentQueue<(Action Action, ManualResetEventSlim? Done)> _commands = new();
-    private readonly List<(Connection Conn, DateTime Since)> _handshakes = new();
     private readonly Dictionary<int, PlayerSession> _players = new();
     private Thread? _tickThread;
     private volatile bool _running;
@@ -143,20 +153,13 @@ public sealed partial class GameServer : IDisposable
         LoadOrCreateWorld();
         MixShrooms(); // GameServer.ShroomLore.cs
 
+        SetPassword(_options.Password);
         Port = AddListener(_options.BindAddress, _options.Port);
         _running = true;
         _lastAutosave = _lastUnload = _lastTimeSync = DateTime.UtcNow;
         _tickThread = new Thread(TickLoop) { IsBackground = true, Name = "Selfcraft Server" };
         _tickThread.Start();
         Write($"Welt „{_info.Name}“ läuft auf Anschluss {Port}.");
-    }
-
-    /// <summary>Öffnet die Welt zusätzlich für andere Rechner (LAN oder Internet).</summary>
-    public int OpenToNetwork(int port = Protocol.DefaultPort)
-    {
-        int p = AddListener(IPAddress.Any, port);
-        Write($"Welt für andere geöffnet auf Anschluss {p}.");
-        return p;
     }
 
     /// <summary>Speichert alles. Wartet, bis der Server-Thread fertig ist.</summary>
@@ -199,7 +202,7 @@ public sealed partial class GameServer : IDisposable
             s.Conn.Close("Server beendet");
         }
         _players.Clear();
-        foreach (var (conn, _) in _handshakes) conn.Close("Server beendet");
+        DropArrivals(); // GameServer.Access.cs
         FinishFarBuilt();
         LookIntoAllPens(); // GameServer.Pens.cs
         SaveNow();
@@ -273,22 +276,6 @@ public sealed partial class GameServer : IDisposable
         var thread = new Thread(() => AcceptLoop(listener)) { IsBackground = true, Name = "Selfcraft Annehmen" };
         thread.Start();
         return ((IPEndPoint)listener.LocalEndpoint).Port;
-    }
-
-    private void AcceptLoop(TcpListener listener)
-    {
-        while (true)
-        {
-            try
-            {
-                var client = listener.AcceptTcpClient();
-                _newConnections.Enqueue(new Connection(client));
-            }
-            catch (Exception e) when (e is SocketException or ObjectDisposedException or InvalidOperationException)
-            {
-                return; // Zugang geschlossen
-            }
-        }
     }
 
     // ---------------- Takt ----------------
@@ -408,51 +395,21 @@ public sealed partial class GameServer : IDisposable
         OnlinePlayers = _players.Values.Select(p => p.Name).ToArray();
     }
 
-    private void AcceptNewConnections()
-    {
-        while (_newConnections.TryDequeue(out var conn))
-            _handshakes.Add((conn, DateTime.UtcNow));
-    }
-
-    private void HandleHandshakes()
-    {
-        for (int i = _handshakes.Count - 1; i >= 0; i--)
-        {
-            var (conn, since) = _handshakes[i];
-            if (conn.IsClosed) { _handshakes.RemoveAt(i); continue; }
-            if (conn.TryReceive(out var msg))
-            {
-                _handshakes.RemoveAt(i);
-                if (msg is HelloMsg hello) Join(conn, hello);
-                else conn.Close("Erwartet Anmeldung");
-            }
-            else if (DateTime.UtcNow - since > TimeSpan.FromSeconds(10))
-            {
-                _handshakes.RemoveAt(i);
-                conn.Close("Anmeldung dauerte zu lange");
-            }
-        }
-    }
-
+    /// <summary>Version, Name und Passwort sind geprüft (GameServer.Access.cs).</summary>
     private void Join(Connection conn, HelloMsg hello)
     {
         string? error = null;
-        if (hello.ProtocolVersion != Protocol.Version)
-            error = $"Unterschiedliche Spielversion (Server {Protocol.Version}, Spiel {hello.ProtocolVersion})";
-        else if (!NamePattern.IsMatch(hello.PlayerName))
-            error = "Name ungültig: 1 bis 16 Zeichen, nur Buchstaben, Ziffern, _ und -";
-        else if (_players.Values.Any(p => p.Name.Equals(hello.PlayerName, StringComparison.OrdinalIgnoreCase)))
+        if (_players.Values.Any(p => p.Name.Equals(hello.PlayerName, StringComparison.OrdinalIgnoreCase)))
             error = "Ein Spieler mit diesem Namen ist schon da";
         else if (_players.Count >= _options.MaxPlayers)
             error = "Server ist voll";
 
         if (error is not null)
         {
-            conn.Send(new RejectMsg(error));
-            conn.Close(error);
-            Write($"Anmeldung von {conn.RemoteAddress} abgelehnt: {error}");
+            Refuse(conn, error);
             return;
         }
+        conn.Trust(); // ab jetzt darf das Spiel alles schicken, was ein Spiel schickt
 
         bool admin = _options.Admins.Any(a => a.Equals(hello.PlayerName, StringComparison.OrdinalIgnoreCase));
         var s = new PlayerSession(_nextPlayerId++, hello.PlayerName, conn, _info.Settings) { IsAdmin = admin, Look = hello.Look, View = ViewRange.Grant(ViewRange.Start, _options.ViewDistance) };

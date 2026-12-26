@@ -4,6 +4,7 @@ using System.IO;
 using System.Net;
 using Godot;
 using Selfcraft.Core.Client;
+using Selfcraft.Core.Net;
 using Selfcraft.Core.Server;
 using Selfcraft.Core.World;
 using Selfcraft.Game.Ui;
@@ -23,6 +24,14 @@ public partial class Main : Node
 
     /// <summary>Ordner der Karten, je Welt einer. Der Probelauf hat auch dafür einen eigenen.</summary>
     public static string MapsDirectory => _savesOverride is { } saves ? Path.Combine(Path.GetDirectoryName(saves)!, "maps") : ProjectSettings.GlobalizePath("user://maps");
+
+    /// <summary>Wer die Portfreigabe im Router anlegt. Der Probelauf setzt eine Attrappe: Er fasst nie einen echten Router an.</summary>
+    public static Func<IRouter> Router { get; private set; } = () => new UpnpRouter();
+
+    /// <summary>Wo eine geöffnete Welt lauscht. Der Probelauf bleibt auf diesem Rechner, auf einem freien Anschluss.</summary>
+    public static IPAddress NetworkAddress { get; private set; } = IPAddress.Any;
+
+    public static int NetworkPort { get; private set; } = Protocol.DefaultPort;
 
     public GameSession? Session => _session;
 
@@ -51,6 +60,8 @@ public partial class Main : Node
             // Der Probelauf nimmt dem Spieler am Rechner weder Maus noch Tastatur weg: kein Fokus, keine eingefangene Maus,
             // und das Fenster steht auf einem anderen als dem Hauptbildschirm (sofern es einen gibt)
             MouseCapture.Virtual = true;
+            // und er öffnet nichts nach außen: Router-Attrappe (Probe.Together.cs), nur 127.0.0.1
+            (Router, NetworkAddress, NetworkPort) = (() => new Probe.PretendRouter(), IPAddress.Loopback, 0);
             DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, true);
             MoveToSecondScreen();
             _savesOverride = Path.Combine(probeDir, "saves");
@@ -119,6 +130,7 @@ public partial class Main : Node
                 Seed = seed,
                 Port = 0,
                 BindAddress = IPAddress.Loopback,
+                NetworkAddress = NetworkAddress,
                 ViewDistance = ViewRange.Max, // jeder wählt selbst, wie weit er sieht
                 Admins = [playerName],
                 NaturalWeather = !probe,
@@ -136,13 +148,17 @@ public partial class Main : Node
         }
     }
 
-    /// <summary>Tritt der Welt eines anderen bei.</summary>
-    public void Join(string host, int port, string playerName)
+    /// <summary>Tritt der Welt eines anderen bei. Verlangt sie ein Passwort, fragt das Menü danach.</summary>
+    public void Join(string host, int port, string playerName, string? password = null)
     {
         try
         {
-            var client = GameClient.Connect(host, port, playerName, TimeSpan.FromSeconds(10), GameSettings.Look);
+            var client = GameClient.Connect(host, port, playerName, TimeSpan.FromSeconds(10), GameSettings.Look, password);
             EnterWorld(client, null);
+        }
+        catch (JoinPasswordException e)
+        {
+            _menu?.ShowPassword(host, port, playerName, e.Missing ? "" : "Beitreten fehlgeschlagen: " + e.Message);
         }
         catch (Exception e)
         {

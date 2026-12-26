@@ -236,7 +236,7 @@ public static partial class TextScan
                     return (Deaf.Contains(call) ? PlaceKind.Nothing : PlaceKind.Text, call);
                 case ArgumentSyntax { Parent.Parent: ObjectCreationExpressionSyntax o }:
                     string made = o.Type.ToString();
-                    return (made is "Color" or "NodePath" or "StringName" || made.EndsWith("Exception", StringComparison.Ordinal) && !made.Contains("InvalidData") && made is not "TimeoutException" and not "IOException" ? PlaceKind.Nothing : PlaceKind.Text, made);
+                    return (made is "Color" or "NodePath" or "StringName" || made.EndsWith("Exception", StringComparison.Ordinal) && !made.Contains("InvalidData") && made is not "TimeoutException" and not "IOException" and not "JoinPasswordException" ? PlaceKind.Nothing : PlaceKind.Text, made);
                 case AttributeSyntax or ConstantPatternSyntax or CaseSwitchLabelSyntax or CasePatternSwitchLabelSyntax or IsPatternExpressionSyntax: return (PlaceKind.Nothing, "");
                 case BinaryExpressionSyntax b when b.IsKind(SyntaxKind.EqualsExpression) || b.IsKind(SyntaxKind.NotEqualsExpression): return (PlaceKind.Nothing, "");
                 case AssignmentExpressionSyntax a: return (a.Left.ToString() is "Name" or "Code" || a.Left is ImplicitElementAccessSyntax or ElementAccessExpressionSyntax ? PlaceKind.Nothing : PlaceKind.Word, "");

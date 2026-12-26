@@ -1040,10 +1040,10 @@ yield return new LexiconPage("guide:kurz", Craft, "Titel",
 
 ## Zusammen spielen
 
-- **Vom eigenen Rechner:** Welt starten, Esc, „Für andere öffnen“. Die anderen wählen „Mehrspieler“ und geben die angezeigte Adresse ein. Über das Internet braucht es eine Portweiterleitung (TCP 42424) am Router. Beim ersten Öffnen fragt Windows eventuell, ob das Spiel ins Netz darf.
+- **Vom eigenen Rechner:** Welt starten, Esc, „Fürs Heimnetz öffnen“ oder „Fürs Internet öffnen“, beides mit Rückfrage und auf Wunsch mit Passwort. Die anderen wählen „Mehrspieler“ und geben die angezeigte Adresse ein. Fürs Internet richtet das Spiel die Portfreigabe (TCP 42424) per UPnP selbst im Router ein und nimmt sie beim Schließen der Welt wieder weg; kann der Router das nicht, sagt das Menü es, und man legt sie selbst an. Beim ersten Öffnen fragt Windows eventuell, ob das Spiel ins Netz darf.
 - **Deine Figur:** Im Hauptmenü unter „Charakter“ stellt man Name, Statur, Haut, Frisur, Haar- und Augenfarbe, Bart und die Farbe der Unterwäsche ein. Die Vorschau lässt sich drehen und ans Gesicht heranholen. Gespeichert wird auf dem eigenen Rechner; Mitspieler sehen die Figur. Sie trägt von Haus aus nur Unterwäsche: Kleidung und Rüstung stellt man im Spiel her und legt sie an, und man sieht sie an der Figur, im Inventar, bei Mitspielern und am eigenen Arm.
 - **Was die anderen halten:** Mitspieler haben Arme und zeigen, was sie in der Hand halten: Werkzeuge mit dem Stiel in der Hand und dem Kopf nach vorn, Blöcke als kleinen Würfel, in der linken Hand die Nebenhand (etwa Zange oder Fackel) aufrecht. Wer etwas hält, hebt den Arm. Nachts werden die Figuren dunkler wie Tiere; eine Fackel in der Hand leuchtet noch nicht.
-- **Eigener Server:** `.\start.ps1 -Server`. Beim ersten Start entsteht `server-data\serverconfig.json` (Name, Startzahl, Anschluss, größte Sichtweite, Spielerzahl). Befehle in der Konsole: `list`, `save`, `status`, `stop` und alle Chat-Befehle ohne Schrägstrich (etwa `zeit 12`).
+- **Eigener Server:** `.\start.ps1 -Server`. Beim ersten Start entsteht `server-data\serverconfig.json` (Name, Startzahl, Anschluss, größte Sichtweite, Spielerzahl; `Password` setzt ein Passwort zum Beitreten, für das Internet braucht es eine Portfreigabe im Router). Befehle in der Konsole: `list`, `save`, `status`, `stop` und alle Chat-Befehle ohne Schrägstrich (etwa `zeit 12`).
 
 ## Jagd: Bögen, Armbrüste und Speere
 

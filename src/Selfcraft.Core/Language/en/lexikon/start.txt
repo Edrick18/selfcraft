@@ -447,22 +447,40 @@ Zusammen spielen und Befehle
 	Playing together and commands
 Die eigene Welt öffnen
 	Opening your own world
-Welt starten, Esc drücken und „Für andere öffnen“ wählen. Die angezeigte Adresse gibst du weiter.
-	Start the world, press Esc and choose “Open to others”. Pass on the address it shows.
-Im selben Netz reicht die Adresse. Über das Internet braucht dein Router eine Portweiterleitung (TCP, Anschluss 42424).
-	On the same network the address is enough. Over the internet, your router needs port forwarding (TCP, port 42424).
+Welt starten, Esc drücken und „Fürs Heimnetz öffnen“ oder „Fürs Internet öffnen“ wählen. Das Spiel fragt nach und bietet an, ein Passwort zu setzen.
+	Start the world, press Esc and choose “Open to home network” or “Open to the internet”. The game asks you to confirm and offers to set a password.
+Heimnetz: Wer im selben Netz ist, gibt die angezeigte Adresse ein.
+	Home network: anyone on the same network enters the address shown.
+Internet: Das Spiel richtet im Router selbst eine Portfreigabe ein (UPnP, TCP, Anschluss 42424) und zeigt die Adresse, die du weitergibst. Beim Schließen der Welt und beim Beenden nimmt es die Freigabe wieder weg.
+	Internet: the game sets up port forwarding in the router itself (UPnP, TCP, port 42424) and shows the address for you to pass on. When the world is closed or you quit, it removes the forwarding again.
 Fragt Windows, ob das Spiel ins Netz darf, erlaube es.
 	If Windows asks whether the game may use the network, allow it.
-Im Hauptmenü „Mehrspieler“ wählen, die Adresse eingeben (etwa 192.168.1.20 oder 192.168.1.20:42424) und „Beitreten“.
-	Choose “Multiplayer” in the main menu, enter the address (such as 192.168.1.20 or 192.168.1.20:42424) and press “Join”.
+Wenn aus dem Internet niemand hereinkommt
+	If nobody can get in from the internet
+Kein UPnP-Gerät oder Freigabe abgelehnt: Schalte UPnP im Router ein oder lege dort selbst eine Portfreigabe auf deinen Rechner an (TCP, Anschluss 42424).
+	No UPnP device, or forwarding refused: switch on UPnP in the router, or set up forwarding to your computer there yourself (TCP, port 42424).
+Der Router hat selbst nur eine private Adresse: Er hängt hinter einem weiteren Router, oder dein Anbieter gibt mehreren Kunden dieselbe Adresse. Im ersten Fall muss auch der äußere Router freigeben, im zweiten hilft nur eine eigene öffentliche Adresse vom Anbieter.
+	The router itself only has a private address: it sits behind another router, or your provider gives several customers the same address. In the first case the outer router has to forward the port as well; in the second only a public address of your own from the provider helps.
+Stürzt das Spiel ab oder geht der Rechner aus, bleibt die Freigabe im Router stehen. Dort kann man sie löschen.
+	If the game crashes or the computer goes off, the forwarding stays in the router. You can delete it there.
+Ohne Passwort kann jeder beitreten, der die Adresse kennt. Setze eins, wenn die Welt im Internet steht.
+	Without a password, anyone who knows the address can join. Set one if the world is open to the internet.
+Das Spiel speichert es nicht, und es geht nie selbst über das Netz. Sonst ist die Verbindung nicht verschlüsselt.
+	The game does not save it, and the password itself never travels over the network. Apart from that the connection is not encrypted.
+Nach fünf falschen Versuchen muss eine Adresse warten, mit jedem weiteren länger.
+	After five wrong attempts an address has to wait, longer with every further one.
+Im Hauptmenü „Mehrspieler“ wählen, die Adresse eingeben (etwa 192.168.1.20 oder 192.168.1.20:42424) und „Beitreten“. Verlangt die Welt ein Passwort, fragt das Spiel danach.
+	Choose “Multiplayer” in the main menu, enter the address (such as 192.168.1.20 or 192.168.1.20:42424) and press “Join”. If the world asks for a password, the game asks you for it.
 Der Name hat 1 bis 16 Zeichen: Buchstaben ohne Umlaute, Ziffern, _ und -.
 	Your name has 1 to 16 characters: letters without accents, digits, _ and -.
 Bis zu 8 Spieler in einer Welt. Spiel und Server brauchen dieselbe Version.
 	Up to 8 players in one world. The game and the server need the same version.
 Eigener Server
 	Your own server
-Das Serverprogramm läuft ohne Spielfenster. Beim ersten Start legt es server-data\serverconfig.json an (Weltname, Startzahl, Anschluss, Spielerzahl, größte Sichtweite, Speicherabstand, Admins). In seiner Konsole gehen list, save, status, stop, help sowie zeit, gib und sag.
-	The server program runs without a game window. The first time you start it, it creates server-data\serverconfig.json (world name, seed, port, number of players, maximum view distance, save interval, admins). Its console accepts list, save, status, stop and help, as well as time, give and say.
+Das Serverprogramm läuft ohne Spielfenster. Beim ersten Start legt es server-data\serverconfig.json an (Weltname, Startzahl, Anschluss, Spielerzahl, größte Sichtweite, Speicherabstand, Admins). „Password“ setzt ein Passwort zum Beitreten (leer: keins); in der Datei steht es im Klartext. In seiner Konsole gehen list, save, status, stop, help sowie zeit, gib und sag.
+	The server program runs without a game window. The first time you start it, it creates server-data\serverconfig.json (world name, seed, port, number of players, maximum view distance, save interval, admins). “Password” sets a password for joining (empty: none); the file holds it in plain text. Its console accepts list, save, status, stop and help, as well as time, give and say.
+Für Spieler aus dem Internet braucht auch er eine Portfreigabe im Router. Die legt er nicht selbst an.
+	For players from the internet it needs port forwarding in the router as well. It does not set that up itself.
 T oder Enter öffnet den Chat, „/“ gleich für einen Befehl.
 	T or Enter opens the chat, “/” opens it ready for a command.
 Befehle für alle

@@ -259,7 +259,7 @@ public partial class Probe
         var column = Box(true, 10, UiTheme.TitlePlate("Pause"));
         column.CustomMinimumSize = new Vector2(420, 0);
         frame.AddChild(column);
-        foreach (string text in new[] { "Weiterspielen", "Lexikon", "Karte", "Welt", "Für andere öffnen" })
+        foreach (string text in new[] { "Weiterspielen", "Lexikon", "Karte", "Welt", "Fürs Heimnetz öffnen", "Fürs Internet öffnen" })
         {
             var b = new Button { Text = text, CustomMinimumSize = new Vector2(0, 44) };
             if (text == "Weiterspielen") b.AddThemeStyleboxOverride("normal", UiTheme.Button(Press.Hover)); // als läge die Maus darauf

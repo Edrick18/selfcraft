@@ -68,6 +68,7 @@ public partial class PauseMenu
     public override void _Process(double delta)
     {
         if (Visible && _worldPage.Visible) RefreshRules();
+        if (Visible) RefreshOpen(); // PauseMenu.Open.cs
     }
 
     private void RefreshRules()

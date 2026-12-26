@@ -149,6 +149,14 @@ public sealed class ClientEntity(int id, EntityKind kind, Vec3d position, float 
 }
 
 /// <summary>
+/// Der Server verlangt ein Passwort: Es fehlt (<paramref name="missing"/>), oder die Anmeldung mit ihm wurde abgelehnt, mit dem Grund als Text.
+/// </summary>
+public sealed class JoinPasswordException(string message, bool missing) : IOException(message)
+{
+    public bool Missing { get; } = missing;
+}
+
+/// <summary>
 /// Die Seite des Spiels, die mit dem Server spricht. Ohne Godot, damit sie sich testen lässt.
 /// Alle Methoden außer <see cref="Connect"/> nur vom Spiel-Thread aufrufen.
 /// </summary>
@@ -309,9 +317,13 @@ public sealed partial class GameClient : IDisposable
     /// <summary>Was das Raster gerade ergibt (null = nichts).</summary>
     public Recipe? GridRecipe => Recipes.Match(Grid);
 
-    /// <summary>Verbindet und meldet an. Wirft eine Ausnahme mit verständlichem Text, wenn es nicht klappt.</summary>
-    public static GameClient Connect(string host, int port, string playerName, TimeSpan timeout, Players.Appearance look = default)
+    /// <summary>
+    /// Verbindet und meldet an. Wirft eine Ausnahme mit verständlichem Text, wenn es nicht klappt; <see cref="JoinPasswordException"/>, wenn es am Passwort
+    /// liegt. <paramref name="password"/> geht nie über das Netz (<see cref="JoinPassword"/>).
+    /// </summary>
+    public static GameClient Connect(string host, int port, string playerName, TimeSpan timeout, Players.Appearance look = default, string? password = null)
     {
+        bool asked = false;
         var conn = Connection.ConnectTo(host, port, timeout);
         conn.Send(new HelloMsg(Protocol.Version, playerName, look.Code));
 
@@ -328,9 +340,19 @@ public sealed partial class GameClient : IDisposable
                         continue;
                     case ShroomsMsg names when welcome is not null: // gleich danach: Ohne sie stünde in den ersten Bildern überall nur „Pilz“
                         return new GameClient(conn, welcome, ShroomLore.Told(names.Names, names.Known));
+                    case PasswordChallengeMsg question when welcome is null && !asked:
+                        asked = true;
+                        if (JoinPassword.Clean(password).Length == 0)
+                        {
+                            conn.Close("Passwort fehlt");
+                            throw new JoinPasswordException("Der Server verlangt ein Passwort.", true);
+                        }
+                        conn.Send(new PasswordAnswerMsg(JoinPassword.Proof(JoinPassword.Key(password!, question.Salt), question.Nonce, playerName)));
+                        deadline = DateTime.UtcNow + timeout;
+                        continue;
                     case RejectMsg r:
                         conn.Close(r.Reason);
-                        throw new IOException("Abgelehnt: " + r.Reason);
+                        throw asked ? new JoinPasswordException("Abgelehnt: " + r.Reason, false) : new IOException("Abgelehnt: " + r.Reason);
                     default:
                         conn.Close("Unerwartete Antwort");
                         throw new IOException("Unerwartete Antwort vom Server: " + msg.Type);

@@ -17,6 +17,9 @@ public sealed class ServerConfig
     public string BindAddress { get; set; } = "0.0.0.0";
     public int MaxPlayers { get; set; } = 8;
 
+    /// <summary>Passwort zum Beitreten; leer = keins. Es steht hier im Klartext, über das Netz geht es nie.</summary>
+    public string Password { get; set; } = "";
+
     /// <summary>So viele Chunks weit darf ein Spieler höchstens sehen.</summary>
     public int ViewDistance { get; set; } = 12;
     public int AutosaveSeconds { get; set; } = 60;
@@ -67,6 +70,7 @@ public static class Program
             Port = config.Port,
             BindAddress = bind,
             MaxPlayers = config.MaxPlayers,
+            Password = config.Password,
             ViewDistance = config.ViewDistance,
             AutosaveInterval = TimeSpan.FromSeconds(System.Math.Max(10, config.AutosaveSeconds)),
             Admins = config.Admins,
@@ -84,6 +88,8 @@ public static class Program
             Say("Server konnte nicht starten: " + e.Message);
             return 1;
         }
+        if (server.HasPassword) Say("Zum Beitreten braucht es das Passwort aus serverconfig.json.");
+        else if (!IPAddress.IsLoopback(bind)) Say("Ohne Passwort kann jeder beitreten, der den Server erreicht. „Password“ in serverconfig.json setzt eins.");
 
         var stopped = new ManualResetEventSlim();
         Console.CancelKeyPress += (_, e) =>

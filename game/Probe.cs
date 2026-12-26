@@ -60,6 +60,7 @@ public partial class Probe : Node
             if (_join is null && Want(nameof(Settings))) await SettingsMenu();
             if (_join is null && Want(nameof(KeyBinding))) await KeyBindingMenu();
             if (_join is null && Want(nameof(WorldMemory))) await WorldMemory();
+            if (_join is null && Only is not null && Want(nameof(Together))) await Together(); // Probe.Together.cs
             if (_join is null && Only is not null && Want(nameof(MusicLook))) await MusicWorlds();
 
             var start = DateTime.UtcNow;

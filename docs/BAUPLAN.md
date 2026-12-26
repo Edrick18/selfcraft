@@ -6,7 +6,7 @@ Wie das Spiel aufgebaut ist und warum. Stand: Meilenstein 5 (2026-12-02).
 
 - **Godot 4.7 mit C#** (.NET 10). Godot liefert Fenster, Grafik, Ton und Eingabe. Alles andere ist reines C# ohne Godot und lässt sich deshalb automatisch testen.
 - **Der Server entscheidet alles.** Auch allein läuft ein Server, unsichtbar im Spiel. Das Spiel zeigt nur an und schickt Wünsche („Block abbauen“). Dadurch gibt es nur einen Weg für Einzel- und Mehrspieler.
-- **Ein Server-Programm für alles:** unsichtbar im Spiel (allein), mit „Für andere öffnen“ (vom eigenen Rechner) oder als eigenes Konsolenprogramm `SelfcraftServer` (richtiger Server).
+- **Ein Server-Programm für alles:** unsichtbar im Spiel (allein), mit „Fürs Heimnetz öffnen“ oder „Fürs Internet öffnen“ (vom eigenen Rechner) oder als eigenes Konsolenprogramm `SelfcraftServer` (richtiger Server).
 
 ## 2. Ordner
 

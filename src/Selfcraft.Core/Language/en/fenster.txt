@@ -46,6 +46,8 @@ an
 	on
 an, sonst aus
 	on, otherwise off
+Andere Rechner in deinem Netz können dann beitreten. Die Adresse dafür steht danach hier im Menü.
+	Other computers on your network can then join. The address for them will appear here in the menu.
 # {0} _others.Count, {1} _entities.Count
 Andere Spieler {0}, Dinge {1}
 	Other players {0}, things {1}
@@ -76,6 +78,10 @@ Beitreten
 # {0} e.Message
 Beitreten fehlgeschlagen: {0}
 	Could not join: {0}
+Beitreten nur mit Passwort.
+	A password is needed to join.
+Beitreten ohne Passwort.
+	Anyone can join without a password.
 Bereit
 	Ready
 # {0} wish
@@ -85,6 +91,8 @@ bestäubt
 	pollinated
 Bild ansehen
 	See the view
+Bitte das Passwort eingeben.
+	Please enter the password.
 Bitte eine Adresse eingeben.
 	Please enter an address.
 Blasenstahl ab
@@ -147,6 +155,8 @@ Die Welt braucht einen Namen.
 # {0} Mathf.RoundToInt(window.X * values.Float(option)), {1} Mathf.RoundToInt(window.Y * values.Float(option))
 Die Welt wird mit {0} × {1} Bildpunkten gezeichnet.
 	The world is drawn at {0} × {1} pixels.
+Diese Welt verlangt ein Passwort.
+	This world asks for a password.
 # {0} refresh
 Dieser Bildschirm zeigt {0} Bilder je Sekunde.
 	This screen shows {0} frames per second.
@@ -222,8 +232,10 @@ FSR 2 glättet schon selbst, TAA ruht so lange.
 	FSR 2 already smooths edges, so TAA is paused.
 Funkbrett
 	Radio board
-Für andere öffnen
-	Open to others
+Fürs Heimnetz öffnen
+	Open to home network
+Fürs Internet öffnen
+	Open to the internet
 Garen
 	Cook
 gart ab
@@ -475,11 +487,19 @@ oder
 # {0} port
 Offen auf Anschluss {0}.
 	Open on port {0}.
-# {0} string.Join(" oder ", addresses.Select(a => $"{a}:{port}"))
+# {0} string.Join(" oder ", _homeAddresses.Select(a => InternetSha…
 Offen: {0}
 	Open: {0}
 Ohne Bohrkopf
 	No drill head
+Ohne Passwort kann jeder beitreten, der die Adresse kennt.
+	Without a password, anyone who knows the address can join.
+Passwort
+	Password
+Passwort (leer: bleibt wie bisher)
+	Password (empty: stays as it is)
+Passwort (leer: keins)
+	Password (empty: none)
 Pause
 	Paused
 # {0} Selfcraft.Core.Items.WorkModes.Name(_player.ClayMode)
@@ -572,6 +592,9 @@ Sortieren:
 	Sort:
 Speichern und zum Hauptmenü
 	Save and exit to main menu
+# {0} Protocol.DefaultPort
+Spieler von überall können dann beitreten. Dafür richtet das Spiel in deinem Router eine Portfreigabe ein (TCP, Anschluss {0}) und nimmt sie beim Schließen der Welt wieder weg. Gib die Adresse nur Leuten, denen du traust.
+	Players from anywhere can then join. For this the game sets up port forwarding in your router (TCP, port {0}) and removes it again when the world is closed. Only give the address to people you trust.
 Startzahl
 	Seed
 Stellt die ganze Grafik auf einmal um. „Hoch“ ist die Vorgabe. Verstellst du danach etwas einzeln, steht hier „Eigene“.
@@ -599,6 +622,8 @@ Taschen\neinlagern
 	Store\nbags
 Taste drücken …
 	Press a key …
+TCP
+	=
 und
 	and
 Unter Dampf
@@ -836,6 +861,8 @@ Zuschlag reicht noch für {0} Roheisen.
 # {0} n / 1_000_000.0:0.#
 {0}M
 	=
+Öffnen
+	Open
 # {0} e.Message
 Öffnen fehlgeschlagen: {0}
 	Could not open: {0}

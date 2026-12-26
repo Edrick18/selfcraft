@@ -473,6 +473,27 @@ public partial class MainMenu : Control
         Hang(address);
     }
 
+    /// <summary>Die Welt verlangt ein Passwort. Gespeichert wird es nirgends.</summary>
+    public void ShowPassword(string host, int port, string player, string message)
+    {
+        Turn(ShowJoin);
+        var column = AddPanel("Passwort");
+        column.AddChild(Written(new Label { Text = "Diese Welt verlangt ein Passwort.", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart }, 17));
+        var field = new LineEdit { PlaceholderText = "Passwort", Secret = true, MaxLength = JoinPassword.MaxLength, CustomMinimumSize = new Vector2(0, 40) };
+        void Send()
+        {
+            if (JoinPassword.Clean(field.Text).Length == 0) { ShowMessage("Bitte das Passwort eingeben."); return; }
+            ShowMessage("Verbinde …");
+            _main.Join(host, port, player, field.Text);
+        }
+        field.TextSubmitted += _ => Send();
+        column.AddChild(Written(field, 17));
+        AddButton("Beitreten", Send);
+        AddButton("Zurück", ShowJoin);
+        Hang(field);
+        ShowMessage(message);
+    }
+
     private void Join(string text)
     {
         if (!TakeName(out var player)) return;

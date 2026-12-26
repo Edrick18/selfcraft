@@ -1,6 +1,6 @@
 # Bereiche für die Inhaltspakete
 
-Stand: Protokoll 96. Jedes Paket hat eine Nummer n (`ContentId`, nie umnummerieren) und eine eigene Heimat. Die Bereiche rechnet `ContentPack` aus n; wer ein Paket baut, nimmt `FirstItem`, `FirstBlock` und so fort statt fester Zahlen.
+Stand: Protokoll 97. Jedes Paket hat eine Nummer n (`ContentId`, nie umnummerieren) und eine eigene Heimat. Die Bereiche rechnet `ContentPack` aus n; wer ein Paket baut, nimmt `FirstItem`, `FirstBlock` und so fort statt fester Zahlen.
 Die Baulisten sind `items.md` und `mechaniken.md` in `E:\selfcraft_tmp\vergleich\` (außerhalb des Repos).
 
 ## Vergabetabelle
