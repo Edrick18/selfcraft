@@ -38,7 +38,7 @@ public static class StainlessTests
         // Ein mittleres Lager (60 bis 150 Blöcke) reicht für Truhe, Tank und ein paar Wände
         int Sheets(ushort block) => Recipes.All.Single(r => r.Output.Id == block).Total(ItemIds.StainlessSheet);
         int set = Sheets(BlockIds.Freezer) + Sheets(BlockIds.Tank);
-        int least = 60 * Minerals.LumpsPerBlock / StainlessItems.ChromitePerFerrochrome * StainlessItems.SteelPerFerrochrome;
+        int least = 60 * Minerals.ChromiteLumps / StainlessItems.ChromitePerFerrochrome * StainlessItems.SteelPerFerrochrome;
         Assert.True(set is > 12 and < 40 && least >= set + 8 * StainlessItems.SheetsPerWalls, $"60 Erzblöcke geben {least} Bleche, Truhe und Tank brauchen {set}");
     }
 

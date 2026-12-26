@@ -209,7 +209,7 @@ public partial class CrafterRenderer : Node3D
     {
         r.Root.Visible = _client.World.IsLoaded(pos.X, pos.Y, pos.Z);
         if (!r.Root.Visible) return;
-        var light = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        var light = LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z);
         if (light == r.Light) return;
         r.Light = light;
         foreach (var part in r.Pieces.Append(r.Gantry).Append(r.Carriage).Append(r.Head)) ItemMeshes.SetLight(part, light.Sky, light.Block);

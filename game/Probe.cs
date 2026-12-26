@@ -479,6 +479,7 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(MushroomsLook))) await MushroomsLook(s);
             if (s.Server is not null && Want(nameof(KeyBinding))) await KeyBinding(s);
             if (s.Server is not null && Only is not null && Want(nameof(ShroomSecrets))) s = await ShroomSecrets(s); // wechselt zweimal die Welt
+            if (s.Server is not null && Only is not null && Want(nameof(PerfBaseline))) s = await PerfBaseline(s); // nur auf Wunsch (Probe.PerfBaseline.cs), wechselt zweimal die Welt
 
             Note("Klänge: " + string.Join(", ", s.Audio.Played.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}")));
             s.SetPaused(true);

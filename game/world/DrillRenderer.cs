@@ -111,7 +111,7 @@ public partial class DrillRenderer : Node3D
     private void Build(BlockPos pos, Rig r, DrillView v)
     {
         int facing = Modern.FacingOf(_client.World.GetBlock(pos));
-        var (sky, block) = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        var (sky, block) = LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z);
         var form = (v.Bit, v.Layers.Length == 0, facing, SparesOf(v), sky, block);
         if (form != r.Form)
         {

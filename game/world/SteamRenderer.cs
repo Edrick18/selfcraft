@@ -189,7 +189,7 @@ public partial class SteamRenderer : Node3D
     private void Build(BlockPos pos, Boiler b)
     {
         var before = PowerNet.Step(pos, PowerNet.Opposite(Models.SteamWorksDir(b.Id))); // das Licht vor der Feuertür
-        var light = LightRegion.At(_client.World, before.X, before.Y, before.Z);
+        var light = LightSpots.Of(_client.World).At(before.X, before.Y, before.Z);
         if (light == b.Light) return;
         b.Light = light;
         b.Needle.Mesh = Mesh(Models.BoilerNeedle, b.Id, light);
@@ -197,7 +197,7 @@ public partial class SteamRenderer : Node3D
 
     private void Build(BlockPos pos, Hammer h)
     {
-        var light = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        var light = LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z);
         if (light == h.Light) return;
         h.Light = light;
         h.Ram.Mesh = Mesh(Models.HammerRam, h.Id, light);

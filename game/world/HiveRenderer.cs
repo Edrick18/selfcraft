@@ -104,7 +104,7 @@ public partial class HiveRenderer : Node3D
         }
         ushort id = _client.World.GetBlock(pos);
         var view = Extracting.View(_client.Displays.GetValueOrDefault(pos));
-        var (sky, block) = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        var (sky, block) = LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z);
         var now = (view.Looks, sky, block, id);
         if (now != s.Built)
         {

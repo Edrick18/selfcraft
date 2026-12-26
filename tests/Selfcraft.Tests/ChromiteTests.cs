@@ -107,7 +107,7 @@ public static class ChromiteTests
             Assert.True(BlockDrops.Roll(def.Id, steel, new Random(def.Id)).All(d => !chrome.Contains(d.Id)), $"{def.Name} gibt Chrom");
         Assert.True(!Recipes.All.Any(r => chrome.Contains(r.Output.Id)), "nicht im Raster");
         var ways = GroundWork.All.Where(t => chrome.Contains(t.Output.Id)).ToArray();
-        Assert.True(ways is [{ Input: ItemIds.ChromiteLump, Output: { Id: ItemIds.Chromite, Count: Minerals.LumpsPerBlock } }], "Brocken gibt nur der Klumpen unter dem Hammer");
+        Assert.True(ways is [{ Input: ItemIds.ChromiteLump, Output: { Id: ItemIds.Chromite, Count: Minerals.ChromiteLumps } }], "Brocken gibt nur der Klumpen unter dem Hammer");
         Assert.True(Mechanics.Recipes.Where(r => chrome.Contains(r.Output)).All(r => r.Input == ItemIds.ChromiteLump), "auch im Pochwerk");
         foreach (long seed in Seeds.Take(2))
             Assert.True(new TerrainGenerator(seed).DepositsNear(C, C, 1500).Where(d => d.Kind == DepositKind.Chromite).All(d => d.Hint == 0 && !d.Nest), "kein Brocken im Gras");

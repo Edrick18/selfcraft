@@ -24,6 +24,7 @@ public partial class RotorRenderer : Node3D
     private readonly Dictionary<BlockPos, Spinner> _spinners = new();
     private HashSet<BeltLane> _lanes = new();
     private double _recheck;
+    private int _lit; // Stand von LightSpots.Version, mit dem zuletzt gezeichnet wurde
 
     public RotorRenderer(ChunkMap world, WorldRenderer renderer)
     {
@@ -259,6 +260,10 @@ public partial class RotorRenderer : Node3D
             UpdateSpeeds();
             foreach (var (pos, r) in _spinners) Rebuild(pos, r);
         }
+        // nebenher ist anderes Licht herausgekommen (eine Fackel daneben, ein neues Dach): gleich zeigen, nicht erst bei der nächsten Runde
+        else if (_lit != LightSpots.Of(_world).Version)
+            foreach (var (pos, r) in _spinners) Rebuild(pos, r);
+        _lit = LightSpots.Of(_world).Version;
         // Förderband als Bahn: jede Bahn einmal weiterdrehen, alle ihre Stücke zeichnen denselben Winkel
         foreach (var lane in _lanes) lane.Angle = (lane.Angle + lane.Speed * (float)delta) % (MathF.PI * 4);
         foreach (var (pos, r) in _spinners)
@@ -382,7 +387,7 @@ public partial class RotorRenderer : Node3D
     /// <summary>Netze der Teile neu bauen, wenn sich das Licht am Block geändert hat.</summary>
     private void Rebuild(BlockPos pos, Spinner r)
     {
-        var light = LightRegion.At(_world, pos.X, pos.Y, pos.Z);
+        var light = LightSpots.Of(_world).At(pos.X, pos.Y, pos.Z);
         BuildFrame(pos, r, light);
         if (r.Id == BlockIds.Millstone && r.Parts.Count > 1)
             r.Parts[1].Node.Visible = PowerNet.Links(_world.GetBlock(pos.Offset(0, 1, 0)), 3, r.Id);
@@ -391,23 +396,22 @@ public partial class RotorRenderer : Node3D
         if (light == r.Light && mirrored == r.Mirrored) return;
         r.Light = light;
         r.Mirrored = mirrored;
-        foreach (var (node, part) in r.Parts)
-        {
-            var m = new MeshData();
-            Models.Emit(m, mirrored ? Models.Mirrored(part.Boxes) : part.Boxes, 0, 0, 0, light.Sky / 15f, light.Block / 15f, part.Dir);
-            var mesh = new ArrayMesh();
-            BlockMaterials.AddSurfaces(mesh, m);
-            node.Mesh = mesh;
-        }
-        foreach (var (node, part) in r.Driven)
-        {
-            var m = new MeshData();
-            Models.Emit(m, part.Boxes, 0, 0, 0, light.Sky / 15f, light.Block / 15f, part.Dir);
-            var mesh = new ArrayMesh();
-            BlockMaterials.AddSurfaces(mesh, m);
-            node.Mesh = mesh;
-        }
+        foreach (var (node, part) in r.Parts) node.Mesh = PartMesh(part.Boxes, part.Dir, mirrored, light);
+        foreach (var (node, part) in r.Driven) node.Mesh = PartMesh(part.Boxes, part.Dir, false, light);
         Place(pos, r);
+    }
+
+    // Gleiche Teile bei gleichem Licht teilen sich ein Netz: Wird es daneben heller oder dunkler, baut nicht jedes Teil sein eigenes.
+    private readonly Dictionary<(IReadOnlyList<ModelBox> Boxes, int Dir, bool Mirrored, (int Sky, int Block) Light), ArrayMesh> _meshes = new();
+
+    private ArrayMesh PartMesh(IReadOnlyList<ModelBox> boxes, int dir, bool mirrored, (int Sky, int Block) light)
+    {
+        if (_meshes.TryGetValue((boxes, dir, mirrored, light), out var mesh)) return mesh;
+        var m = new MeshData();
+        Models.Emit(m, mirrored ? Models.Mirrored(boxes) : boxes, 0, 0, 0, light.Sky / 15f, light.Block / 15f, dir);
+        mesh = new ArrayMesh();
+        BlockMaterials.AddSurfaces(mesh, m);
+        return _meshes[(boxes, dir, mirrored, light)] = mesh;
     }
 
     /// <summary>Lagerböcke eines Wasserrads: neu bauen, wenn sich Licht oder Grund geändert haben.</summary>

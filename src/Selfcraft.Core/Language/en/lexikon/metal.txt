@@ -70,13 +70,13 @@ Erz finden
 	Finding ore
 Lose Brocken auf Gras oder Sand kann man einfach aufheben. Dicht darunter liegt das Vorkommen, aus dem sie stammen.
 	You can simply pick up loose chunks lying on grass or sand. The deposit they come from is right below them.
-Kleine, flache Vorkommen gibt es von jedem Metall außer Chrom und von Braunkohle. Für Werkzeug und Rüstung reichen sie aus.
-	There are small, shallow deposits of lignite and of every metal except chromium. They are enough for tools and armor.
+Flache Vorkommen dicht unter dem Gras gibt es von jedem Metall außer Chrom und von Braunkohle. Für Werkzeug und Rüstung reichen sie aus.
+	There are shallow deposits just below the grass of lignite and of every metal except chromium. They are enough for tools and armor.
 In den Erzfeldern liegt tief im Berg mehr auf einmal: Dort sind die Lager groß. Man muss sie nicht suchen, aber es lohnt sich.
 	In ore fields there is more in one place, deep inside the mountain: the deposits there are large. You don't have to look for them, but it pays off.
 # {0} TerrainGenerator.DeepTop
-Auch anderswo lohnt sich die Tiefe. Mehr als {0} Blöcke unter dem Gras stecken viele kleine Lager von Kupfer, Zinn, Zink, Wismut und Kohle: dünne Linsen, Flöze und schmale Gänge. Von oben verrät sie nichts, weder Brocken noch Waschpfanne noch Hammerprobe. Ein tiefer Schacht oder Stollen trifft sie; der Handbohrer, das Abklopfen und der Erzscanner finden sie.
-	Going deep pays off elsewhere too. More than {0} blocks below the grass there are many small deposits of copper, tin, zinc, bismuth and coal: thin lenses, seams and narrow veins. Nothing gives them away from above, neither loose chunks nor the panning dish nor hammer samples. A deep shaft or tunnel will run into them; the hand drill, tapping the rock and the ore scanner find them.
+Auch anderswo lohnt sich die Tiefe. Mehr als {0} Blöcke unter dem Gras stecken viele kleine Lager von Kupfer, Zinn, Zink, Wismut und Kohle: Linsen, Flöze und Gänge, kleiner als die in den Erzfeldern. Von oben verrät sie nichts, weder Brocken noch Waschpfanne noch Hammerprobe. Ein tiefer Schacht oder Stollen trifft sie; der Handbohrer, das Abklopfen und der Erzscanner finden sie.
+	Going deep pays off elsewhere too. More than {0} blocks below the grass there are many small deposits of copper, tin, zinc, bismuth and coal: lenses, seams and veins, smaller than those in the ore fields. Nothing gives them away from above, neither loose chunks nor the panning dish nor hammer samples. A deep shaft or tunnel will run into them; the hand drill, tapping the rock and the ore scanner find them.
 Manche Gegenden sind reich an diesen kleinen Lagern, andere leer. Hast du eines gefunden, liegen in der Nähe oft noch mehr davon.
 	Some areas are rich in these small deposits, others are empty. Once you have found one, there are often more nearby.
 Je tiefer ein Lager liegt, desto reicher ist sein Erz oft.
@@ -84,8 +84,8 @@ Je tiefer ein Lager liegt, desto reicher ist sein Erz oft.
 Kohle liegt in flachen Flözen: Braunkohle oben, Steinkohle darunter, Anthrazit am tiefsten.
 	Coal lies in flat seams: lignite at the top, hard coal below it, anthracite deepest of all.
 # {0} TerrainGenerator.ChromiteShallow, {1} TerrainGenerator.ChromiteDeep
-Chromerz liegt nur tief, meist {0} bis {1} Blöcke unter dem Gras: wenige Blöcke dünne Lagen, oft zwei oder drei nah beieinander. Lose Brocken gibt es davon nicht.
-	Chromium ore is only found deep down, usually {0} to {1} blocks below the grass: layers a few blocks thin, often two or three close together. There are no loose chunks of it.
+Chromerz liegt nur tief, meist {0} bis {1} Blöcke unter dem Gras: flache Lagen, wenige Blöcke dick, oft zwei oder drei nah beieinander. Lose Brocken gibt es davon nicht.
+	Chromium ore is only found deep down, usually {0} to {1} blocks below the grass: flat layers a few blocks thick, often two or three close together. There are no loose chunks of it.
 # {0} TerrainGenerator.LeadWeathered
 Blei: Dicht unter dem Gras, bis etwa {0} Blöcke tief, ist es zu Weißbleierz verwittert. Darunter ist es Bleiglanz, und davon liegt viel mehr beieinander.
 	Lead: Just below the grass, down to about {0} blocks, it has weathered into cerussite. Below that it is galena, and there is much more of that in one place.
@@ -187,8 +187,8 @@ schwarz mit grünem Schimmer
 Wenige Körner: Ein Erzfeld ist höchstens {0} Blöcke entfernt, oder du stehst schon darin. Viele Körner: Ein Lager ist höchstens {1} Blöcke entfernt.
 	A few grains: an ore field is no more than {0} blocks away, or you are already standing in it. Many grains: a deposit is no more than {1} blocks away.
 # {0} OreTraces.NestReach[^1], {1} OreTraces.Reach[^1]
-Ein kleines Nest unter dem Gras zeigt sich erst ab {0} Blöcken, Gold ab {1}.
-	A small pocket below the grass only shows up within {0} blocks, gold within {1}.
+Ein Nest unter dem Gras zeigt sich erst ab {0} Blöcken, Gold ab {1}.
+	A pocket below the grass only shows up within {0} blocks, gold within {1}.
 # {0} Panning.MaxGrainKinds
 Mehr als {0} Sorten zeigt die Pfanne nicht, die schwächsten gehen unter, zuallererst Chrom, dann Blei. Salpeter, Schwefel und Phosphorit schwimmen fort.
 	The dish never shows more than {0} kinds. The weakest are lost, first of all chromium, then lead. Saltpeter, sulfur and phosphate wash away.

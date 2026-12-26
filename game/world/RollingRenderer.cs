@@ -224,7 +224,7 @@ public partial class RollingRenderer : Node3D
             }
             s.Root.Basis = new Basis(Axis(1, 0, 0), Axis(0, 1, 0), Axis(0, 0, 1));
         }
-        var light = (LightRegion.At(_client.World, pos.X, pos.Y, pos.Z), LightRegion.At(_client.World, pos.X, pos.Y + 1, pos.Z));
+        var light = (LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z), LightSpots.Of(_client.World).At(pos.X, pos.Y + 1, pos.Z));
         if (light == s.Light) return;
         s.Light = light;
         for (int i = 0; i < s.Parts.Length; i++)

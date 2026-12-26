@@ -92,9 +92,9 @@ public static class OreLumps
     /// <summary>Welcher Brocken daraus wird, und wie viele: gleich viel, ob Hammer oder Pochwerk.</summary>
     public static ItemStack Chunks(ushort id) => id switch
     {
-        ItemIds.ZincLump => new(ItemIds.Sphalerite, Minerals.LumpsPerBlock),
-        ItemIds.BismuthLump => new(ItemIds.Bismuthinite, Minerals.LumpsPerBlock),
-        ItemIds.ChromiteLump => new(ItemIds.Chromite, Minerals.LumpsPerBlock),
+        ItemIds.ZincLump => new(ItemIds.Sphalerite, Minerals.ZincLumps),
+        ItemIds.BismuthLump => new(ItemIds.Bismuthinite, Minerals.BismuthLumps),
+        ItemIds.ChromiteLump => new(ItemIds.Chromite, Minerals.ChromiteLumps),
         _ => new(Ores.Chunk(BlockOf(id)), Ores.Nuggets(BlockOf(id))),
     };
 

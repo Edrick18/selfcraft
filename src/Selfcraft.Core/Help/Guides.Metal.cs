@@ -51,14 +51,14 @@ public static partial class Lexicon
                 LexiconPart.Heading("Erz finden"),
                 LexiconPart.List(
                     "Lose Brocken auf Gras oder Sand kann man einfach aufheben. Dicht darunter liegt das Vorkommen, aus dem sie stammen.",
-                    "Kleine, flache Vorkommen gibt es von jedem Metall außer Chrom und von Braunkohle. Für Werkzeug und Rüstung reichen sie aus.",
+                    "Flache Vorkommen dicht unter dem Gras gibt es von jedem Metall außer Chrom und von Braunkohle. Für Werkzeug und Rüstung reichen sie aus.",
                     "In den Erzfeldern liegt tief im Berg mehr auf einmal: Dort sind die Lager groß. Man muss sie nicht suchen, aber es lohnt sich.",
-                    $"Auch anderswo lohnt sich die Tiefe. Mehr als {TerrainGenerator.DeepTop} Blöcke unter dem Gras stecken viele kleine Lager von Kupfer, Zinn, Zink, Wismut und Kohle: dünne Linsen, Flöze und schmale Gänge. "
+                    $"Auch anderswo lohnt sich die Tiefe. Mehr als {TerrainGenerator.DeepTop} Blöcke unter dem Gras stecken viele kleine Lager von Kupfer, Zinn, Zink, Wismut und Kohle: Linsen, Flöze und Gänge, kleiner als die in den Erzfeldern. "
                     + "Von oben verrät sie nichts, weder Brocken noch Waschpfanne noch Hammerprobe. Ein tiefer Schacht oder Stollen trifft sie; der Handbohrer, das Abklopfen und der Erzscanner finden sie.",
                     "Manche Gegenden sind reich an diesen kleinen Lagern, andere leer. Hast du eines gefunden, liegen in der Nähe oft noch mehr davon.",
                     "Je tiefer ein Lager liegt, desto reicher ist sein Erz oft.",
                     "Kohle liegt in flachen Flözen: Braunkohle oben, Steinkohle darunter, Anthrazit am tiefsten.",
-                    $"Chromerz liegt nur tief, meist {TerrainGenerator.ChromiteShallow} bis {TerrainGenerator.ChromiteDeep} Blöcke unter dem Gras: wenige Blöcke dünne Lagen, oft zwei oder drei nah beieinander. Lose Brocken gibt es davon nicht.",
+                    $"Chromerz liegt nur tief, meist {TerrainGenerator.ChromiteShallow} bis {TerrainGenerator.ChromiteDeep} Blöcke unter dem Gras: flache Lagen, wenige Blöcke dick, oft zwei oder drei nah beieinander. Lose Brocken gibt es davon nicht.",
                     $"Blei: Dicht unter dem Gras, bis etwa {TerrainGenerator.LeadWeathered} Blöcke tief, ist es zu Weißbleierz verwittert. Darunter ist es Bleiglanz, und davon liegt viel mehr beieinander.",
                     "Schwefel: Schau in Höhlen nach gelben Krusten an Wand und Decke. In Vulkanland sitzen sie überall im Basalt, anderswo in dunklen Schloten, die der Gang anschneidet.",
                     "Pyrit begleitet die Kohle. Neben jedem kleinen Kohlennest liegen auch Pyritbrocken im Gras, und zu jedem Flöz gehört eine Linse im Schiefer wenige Blöcke darüber oder darunter. Mit Gold hat er nichts zu tun, auch wenn er glänzt.",
@@ -73,8 +73,9 @@ public static partial class Lexicon
                     $"Limonit|Bronzespitzhacke|1 Klumpen für {Yield(2, OreVariant.Limonite)} Brocken",
                     $"{N(BlockIds.IronOre)}|Bronzespitzhacke|1 Klumpen für {Yield(2)} Brocken",
                     $"Magnetit|Bronzespitzhacke|1 Klumpen für {Yield(2, OreVariant.Magnetite)} Brocken",
-                    $"{N(ItemIds.Sphalerite)}, {N(ItemIds.Bismuthinite)}|Kupferspitzhacke|1 Klumpen für {Minerals.LumpsPerBlock} Brocken",
-                    $"{N(Minerals.ChromiteOre)}|Stahlspitzhacke|1 Klumpen für {Minerals.LumpsPerBlock} Brocken",
+                    $"{N(ItemIds.Sphalerite)}|Kupferspitzhacke|1 Klumpen für {Minerals.ZincLumps} Brocken",
+                    $"{N(ItemIds.Bismuthinite)}|Kupferspitzhacke|1 Klumpen für {Minerals.BismuthLumps} Brocken",
+                    $"{N(Minerals.ChromiteOre)}|Stahlspitzhacke|1 Klumpen für {Minerals.ChromiteLumps} Brocken",
                     "Braunkohle|Kupferspitzhacke|2 bis 3",
                     "Steinkohle, Anthrazit|Bronzespitzhacke|2 bis 3",
                     $"Bleiglanz, Weißbleierz|Bronzespitzhacke|1 Klumpen für {Yield(Ores.Lead)} Brocken",
@@ -114,7 +115,7 @@ public static partial class Lexicon
                     "blaugrau|Blei", "schwarz mit grünem Schimmer|Chrom"),
                 LexiconPart.List(
                     $"Wenige Körner: Ein Erzfeld ist höchstens {OreTraces.FieldReach[^1]} Blöcke entfernt, oder du stehst schon darin. Viele Körner: Ein Lager ist höchstens {OreTraces.Reach[OreTraces.MaxLevel - Panning.MuchFrom]} Blöcke entfernt.",
-                    $"Ein kleines Nest unter dem Gras zeigt sich erst ab {OreTraces.NestReach[^1]} Blöcken, Gold ab {OreTraces.Reach[^1]}.",
+                    $"Ein Nest unter dem Gras zeigt sich erst ab {OreTraces.NestReach[^1]} Blöcken, Gold ab {OreTraces.Reach[^1]}.",
                     $"Mehr als {Panning.MaxGrainKinds} Sorten zeigt die Pfanne nicht, die schwächsten gehen unter, zuallererst Chrom, dann Blei. Salpeter, Schwefel und Phosphorit schwimmen fort.",
                     "Von Blei und Chrom siehst du nur die Körner. Brocken wäschst du nie aus, die gibt es nur aus dem Boden.",
                     "Wasch Sand von mehreren Stellen und geh dorthin, wo die Körner mehr werden.",

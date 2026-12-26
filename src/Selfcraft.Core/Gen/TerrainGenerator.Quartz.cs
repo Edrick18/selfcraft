@@ -67,13 +67,8 @@ public sealed partial class TerrainGenerator
     /// <summary>Quarz oder Golderz des Gangs an dieser Stelle, 0 außerhalb. Welches Gestein dort liegt, prüft der Aufrufer.</summary>
     public ushort SeamAt(in QuartzSeam s, int x, int y, int z)
     {
-        double dx = x - s.X, dy = y - s.Y, dz = z - s.Z, along = dz * s.Nx - dx * s.Nz;
-        double r = along * along / (s.HalfLength * s.HalfLength) + dy * dy / (s.HalfHeight * s.HalfHeight);
-        if (r >= 1) return BlockIds.Air;
-        double phase = s.Salt % 628 / 100.0;
-        double bend = System.Math.Sin(along * 0.23 + phase) * 1.1 + System.Math.Sin(dy * 0.31 + phase * 2) * 0.7; // der Gang schlängelt sich
-        double off = System.Math.Abs(dx * s.Nx + dz * s.Nz - s.Lean * dy - bend);
-        if (off > s.HalfWidth * (1.15 - 0.6 * r)) return BlockIds.Air;
+        if (!InSeam(s, x, y, z, out double along)) return BlockIds.Air;
+        double dy = y - s.Y;
         if (Hashing.Unit(Seed + s.Salt, x, y, z) >= NestShare) return Glazing.QuartzVein;
         int nests = NestsMin + (s.Salt >> 4) % (NestsMax - NestsMin + 1);
         for (int k = 0; k < nests; k++)
@@ -82,6 +77,18 @@ public sealed partial class TerrainGenerator
             if (a * a + h * h < NestRadius * NestRadius) return Glazing.GoldVein;
         }
         return Glazing.QuartzVein;
+    }
+
+    /// <summary>Liegt diese Stelle im Gang? <paramref name="along"/>: wie weit längs von seiner Mitte.</summary>
+    private static bool InSeam(in QuartzSeam s, int x, int y, int z, out double along)
+    {
+        double dx = x - s.X, dy = y - s.Y, dz = z - s.Z;
+        along = dz * s.Nx - dx * s.Nz;
+        double r = along * along / (s.HalfLength * s.HalfLength) + dy * dy / (s.HalfHeight * s.HalfHeight);
+        if (r >= 1) return false;
+        double phase = s.Salt % 628 / 100.0;
+        double bend = System.Math.Sin(along * 0.23 + phase) * 1.1 + System.Math.Sin(dy * 0.31 + phase * 2) * 0.7; // der Gang schlängelt sich
+        return System.Math.Abs(dx * s.Nx + dz * s.Nz - s.Lean * dy - bend) <= s.HalfWidth * (1.15 - 0.6 * r);
     }
 
     /// <summary>Weiter reicht kein Gang zur Seite (<see cref="QuartzSeam.Reach"/>).</summary>

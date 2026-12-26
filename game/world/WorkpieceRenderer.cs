@@ -123,7 +123,7 @@ public partial class WorkpieceRenderer : Node3D
     private bool UpdateLight(BlockPos pos, Piece p)
     {
         if (!_client.World.IsLoaded(pos.X, pos.Y, pos.Z)) return false;
-        var light = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        var light = LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z);
         if (light == (p.Sky, p.Block)) return false;
         (p.Sky, p.Block) = light;
         return true;

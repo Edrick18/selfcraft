@@ -211,7 +211,7 @@ public partial class GinRenderer : Node3D
 
     private void Build(BlockPos foot, Rig r)
     {
-        var light = LightRegion.At(_client.World, foot.X, foot.Y + 1, foot.Z);
+        var light = LightSpots.Of(_client.World).At(foot.X, foot.Y + 1, foot.Z);
         if (light == r.Light) return;
         r.Light = light;
         r.Beam.Mesh = Mesh(Models.GinBeam, light);

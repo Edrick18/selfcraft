@@ -42,8 +42,8 @@ public static class Minerals
     public const ushort Pyrite0 = BlockIds.MineralsFrom + 24, Galena0 = BlockIds.MineralsFrom + 28, Cerussite0 = BlockIds.MineralsFrom + 32,
         LoosePyrite = BlockIds.MineralsFrom + 36, LooseCerussite = BlockIds.MineralsFrom + 37;
 
-    /// <summary>So viele Brocken gibt ein Block Zinkblende, Wismutglanz oder Chromerz (vorläufig, Claude; sie haben keine Güten).</summary>
-    public const int LumpsPerBlock = 3;
+    /// <summary>So viele Brocken gibt ein Block Zinkblende, Wismutglanz oder Chromerz: die Mittel aus Vintage Story (sie haben keine Güten).</summary>
+    public const int ZincLumps = 5, BismuthLumps = 6, ChromiteLumps = 5;
 
     /// <summary>Magnetit gibt je Block so viele Brocken mehr als Hämatit derselben Güte, Limonit so viele weniger (vorläufig, Claude).</summary>
     public const int VariantNuggets = 1;

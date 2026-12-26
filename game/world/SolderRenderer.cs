@@ -150,7 +150,7 @@ public partial class SolderRenderer : Node3D
         ushort block = _client.World.GetBlock(pos);
         b.Pivot.Visible = loaded && (Chips.IsTable(block) || Chips.IsRobot(block));
         if (!b.Pivot.Visible || b.View is not { } view) return;
-        var light = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        var light = LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z);
         if (!b.Dirty && block == b.Block && light == b.Light) return;
         bool other = block != b.Block || light != b.Light;
         b.Dirty = false;

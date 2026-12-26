@@ -47,6 +47,9 @@ public sealed class Chunk
     /// <summary>Seit dem letzten Speichern verändert.</summary>
     public bool Dirty { get; set; }
 
+    /// <summary>Zählt jede Änderung an Blöcken und Formen: Wer etwas aus ihnen gerechnet hat (<see cref="LightSpots"/>), sieht daran, ob es noch gilt.</summary>
+    public int Changes { get; private set; }
+
     public bool IsUniform => _blocks is null;
 
     public ushort UniformBlock => _uniform;
@@ -70,6 +73,7 @@ public sealed class Chunk
             _blocks = blocks;
         }
         _blocks[Index(x, y, z)] = id;
+        Changes++;
         if (_shapes is not null && !Chiseled.Is(id) && _shapes.ContainsKey(Index(x, y, z))) SetShape(x, y, z, null);
         if (_wet is not null && !Chiseled.Is(id) && _wet.ContainsKey(Index(x, y, z))) SetWater(x, y, z, -1);
         if (_inlays is not null && _inlays.ContainsKey(Index(x, y, z)) && !Constructs.Keeps(id)) SetInlay(x, y, z, 0);
@@ -102,6 +106,7 @@ public sealed class Chunk
         if (bits is null) shapes.Remove(Index(x, y, z));
         else shapes[Index(x, y, z)] = bits;
         _shapes = shapes.Count == 0 ? null : shapes;
+        Changes++;
         if (bits is null && _wet is not null && _wet.ContainsKey(Index(x, y, z))) SetWater(x, y, z, -1);
     }
 

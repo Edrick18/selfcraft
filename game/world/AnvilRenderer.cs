@@ -200,7 +200,7 @@ public partial class AnvilRenderer : Node3D
 
     private void UpdateLight(BlockPos pos, Piece p)
     {
-        if (_client.World.IsLoaded(pos.X, pos.Y, pos.Z)) (p.Sky, p.Block) = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        if (_client.World.IsLoaded(pos.X, pos.Y, pos.Z)) (p.Sky, p.Block) = LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z);
     }
 
     private void ApplyLight(Piece p)

@@ -432,6 +432,7 @@ public partial class GameSession : Node3D
 
         MoveBoats(delta);
         _renderer.Update(_player.WorldPosition);
+        LightSpots.Of(_client.World).Step(delta); // Licht an Rädern, Zeigern und Schildern
         _far.Update(_player.WorldPosition, delta);
         StepFalling(delta);
         StepMap(delta);

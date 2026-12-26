@@ -12,9 +12,9 @@ public static class SaltTests
     private const int C = WorldConstants.WorldCenter;
 
     /// <summary>Gemäßigtes Land ohne Klima und heißes, in dem es Savanne und Wüste gibt.</summary>
-    private static TerrainGenerator Mild(bool salt = true) => new(4711) { SaltBeds = salt };
+    private static TerrainGenerator Mild(bool salt = true, bool rich = true) => new(4711) { SaltBeds = salt, RichLodes = rich };
 
-    private static TerrainGenerator Hot(bool salt = true) => new(4711) { MeanTemperature = (_, _) => 26, SaltBeds = salt };
+    private static TerrainGenerator Hot(bool salt = true, bool rich = true) => new(4711) { MeanTemperature = (_, _) => 26, SaltBeds = salt, RichLodes = rich };
 
     private static void EachBlock(TerrainGenerator gen, SaltBed bed, Action<BlockPos, ushort> look)
     {
@@ -102,7 +102,8 @@ public static class SaltTests
     {
         foreach (bool hot in new[] { false, true })
         {
-            TerrainGenerator gen = hot ? Hot() : Mild(), plain = hot ? Hot(salt: false) : Mild(salt: false);
+            // ohne Zuwachs: Der kommt danach, und ohne Salz nähmen sich die Lager das Gestein, das hier das Salz hat (RichLodeTests)
+            TerrainGenerator gen = hot ? Hot(rich: false) : Mild(rich: false), plain = hot ? Hot(salt: false, rich: false) : Mild(salt: false, rich: false);
             var beds = gen.SaltBedsNear(C, C, 2500).Where(b => b.Open == hot).Take(3).ToList();
             Assert.Equal(3, beds.Count, "drei Lager");
             int salt = 0, grass = 0, same = 0;

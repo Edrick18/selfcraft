@@ -41,8 +41,8 @@ Bohrkopf
 ohne Stange
 	Without rod
 # {0} plain
-Kleine Nester, Limonit und Braunkohle liegen in den ersten {0} Blöcken. Die meisten Lager der Erzfelder liegen tiefer, dafür lohnen sich Stangen.
-	Small pockets, limonite and lignite lie within the first {0} blocks. Most deposits of the ore fields lie deeper, and that is where rods pay off.
+Nester, Limonit und Braunkohle liegen in den ersten {0} Blöcken. Die meisten Lager der Erzfelder liegen tiefer, dafür lohnen sich Stangen.
+	Pockets, limonite and lignite lie within the first {0} blocks. Most deposits of the ore fields lie deeper, and that is where rods pay off.
 # {0} plain
 In einem Stollen aufgestellt kommt der Bohrer von dort aus noch einmal {0} Blöcke tiefer. So erreichst du auch die großen Eisenlager und den Anthrazit ganz unten.
 	Set up in a tunnel, the drill reaches another {0} blocks down from there. That way you also get to the large iron deposits and the anthracite at the very bottom.

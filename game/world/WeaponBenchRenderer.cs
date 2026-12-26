@@ -105,7 +105,7 @@ public partial class WeaponBenchRenderer : Node3D
         ushort block = _client.World.GetBlock(pos);
         b.Pivot.Visible = loaded && WeaponBench.Is(block);
         if (!b.Pivot.Visible || b.View is not { } view) return;
-        var light = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        var light = LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z);
         if (!b.Dirty && block == b.Block && light == b.Light) return;
         b.Dirty = false;
         (b.Block, b.Light) = (block, light);

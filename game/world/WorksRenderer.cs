@@ -136,7 +136,7 @@ public partial class WorksRenderer : Node3D
         {
             s.LookedAt = _time;
             s.Trouble = Draft.ScoopCheck(_client.World, pos, id, out _);
-            var light = LightRegion.At(_client.World, pos.X, pos.Y + 1, pos.Z);
+            var light = LightSpots.Of(_client.World).At(pos.X, pos.Y + 1, pos.Z);
             if (light != s.Light || facing != s.Facing)
             {
                 (s.Light, s.Facing) = (light, facing);
@@ -262,7 +262,7 @@ public partial class WorksRenderer : Node3D
         if (_time - m.LookedAt >= LookEvery || !trough.IsEmpty && trough.Id != m.Shows)
         {
             m.LookedAt = _time;
-            var light = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+            var light = LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z);
             if (!trough.IsEmpty && (trough.Id != m.Shows || light != m.Light))
             {
                 (m.Shows, m.Light) = (trough.Id, light);

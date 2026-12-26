@@ -45,12 +45,13 @@ public static class Ores
     }
 
     /// <summary>
-    /// Brocken je Erzblock wie in Vintage Story: Kupfer und Eisen 3/4/5/7, ebenso Blei. Zinnstein vorläufig 1/2/3/4 (Vintage Story: 1–4), Pyrit 2/4/6/8,
-    /// geröstet also 1/2/3/4 Schwefel (<see cref="Items.Cooking.InputPer"/>).
+    /// Brocken je Erzblock wie in Vintage Story: Kupfer 3/4/5/7, ebenso Blei, Eisen (Hämatit) 4/5/6/8. Zinnstein vorläufig 1/2/3/4 (Vintage Story: 1–4), Pyrit
+    /// 2/4/6/8, geröstet also 1/2/3/4 Schwefel (<see cref="Items.Cooking.InputPer"/>).
     /// </summary>
     public static int Nuggets(int kind, OreGrade grade) => kind == 1
         ? (int)grade + 1
         : kind == Pyrite ? 2 * ((int)grade + 1)
+        : kind == 2 ? grade switch { OreGrade.Poor => 4, OreGrade.Medium => 5, OreGrade.Rich => 6, _ => 8 }
         : grade switch { OreGrade.Poor => 3, OreGrade.Medium => 4, OreGrade.Rich => 5, _ => 7 };
 
     /// <summary>

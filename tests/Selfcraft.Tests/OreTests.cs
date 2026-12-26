@@ -22,18 +22,18 @@ public static class OreTests
         Assert.Equal("Ergiebiger Hämatit", BlockRegistry.Get(BlockIds.BountifulIronOre).Name, "Name zeigt die Güte");
         Assert.True(Ores.Of(BlockIds.Stone) is null && Ores.Of(BlockIds.CoalOre) is null, "Stein und Kohle haben keine Güte");
 
-        // Vintage Story: Kupfer und Eisen 3/4/5/7 Brocken, fest; Zinn (vorläufig) 1/2/3/4
+        // Vintage Story: Kupfer 3/4/5/7 Brocken, Eisen (Hämatit) 4/5/6/8 (20/25/30/40 Einheiten), fest; Zinn (vorläufig) 1/2/3/4
         var rng = new Random(3);
         var bronze = ItemRegistry.Get(Metals.Tool(Metal.Bronze, MetalTool.Pickaxe)).Tool;
         var copper = ItemRegistry.Get(Metals.Tool(Metal.Copper, MetalTool.Pickaxe)).Tool;
         // Der Block gibt sie als Klumpen, der Hammer macht Brocken daraus
         int Count(ushort block, ushort item, ToolInfo? tool) =>
             BlockDrops.Roll(block, tool, rng).Where(s => OreLumps.Is(s.Id) && OreLumps.Chunks(s.Id).Id == item).Sum(s => s.Count * OreLumps.Chunks(s.Id).Count);
-        int[] want = [3, 4, 5, 7];
+        int[] want = [3, 4, 5, 7], iron = [4, 5, 6, 8];
         foreach (OreGrade g in Enum.GetValues<OreGrade>())
         {
             Assert.Equal(want[(int)g], Count(Ores.Block(0, g), ItemIds.CopperNugget, copper), $"Kupfer {g}");
-            Assert.Equal(want[(int)g], Count(Ores.Block(2, g), ItemIds.IronOreChunk, bronze), $"Eisen {g}");
+            Assert.Equal(iron[(int)g], Count(Ores.Block(2, g), ItemIds.IronOreChunk, bronze), $"Eisen {g}");
             Assert.Equal((int)g + 1, Count(Ores.Block(1, g), ItemIds.Cassiterite, copper), $"Zinn {g}");
             Assert.Equal(0, Count(Ores.Block(2, g), ItemIds.IronOreChunk, copper), $"Eisen {g} nicht mit Kupfer");
         }

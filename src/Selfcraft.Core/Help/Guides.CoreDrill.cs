@@ -37,7 +37,7 @@ public static partial class Lexicon
                 LexiconPart.Table(["Bohrkopf|hält|ohne Stange|mit " + string.Join("|mit ", Enumerable.Range(1, Prospecting.MaxRods)),
                     .. Prospecting.DrillBits.Select(b => $"{NameOf(b.Item)}|{b.Uses}|{string.Join("|", Enumerable.Range(0, Prospecting.MaxRods + 1).Select(n => Prospecting.ReachWith(b.Item, n)))}")]),
                 LexiconPart.List(
-                    $"Kleine Nester, Limonit und Braunkohle liegen in den ersten {plain} Blöcken. Die meisten Lager der Erzfelder liegen tiefer, dafür lohnen sich Stangen.",
+                    $"Nester, Limonit und Braunkohle liegen in den ersten {plain} Blöcken. Die meisten Lager der Erzfelder liegen tiefer, dafür lohnen sich Stangen.",
                     $"In einem Stollen aufgestellt kommt der Bohrer von dort aus noch einmal {plain} Blöcke tiefer. So erreichst du auch die großen Eisenlager und den Anthrazit ganz unten.",
                     $"Tiefer als {TerrainGenerator.DeepTop} Blöcke triffst du auch kleine Lager, von denen Waschpfanne und Geologenhammer nichts wissen. In manchen Gegenden sind es viele, in anderen gibt es keine."),
                 LexiconPart.Heading("Der Kern"),

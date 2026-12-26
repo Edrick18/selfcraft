@@ -91,7 +91,7 @@ public partial class SignRenderer : Node3D
         float y = post ? (Signs.PostLow + Signs.PostHigh) / 2 : (Signs.WallLow + Signs.WallHigh) / 2, z = (post ? Signs.PostFront : Signs.WallFront) + 0.16f;
         var turn = new Basis(Vector3.Up, Mathf.DegToRad(Signs.Yaw(block)));
         l.Transform = new Transform3D(turn, _renderer.ToLocal(pos) + new Vector3(0.5f, y / 16, 0.5f) + turn * new Vector3(0, 0, z / 16 - 0.5f));
-        var (sky, lamp) = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        var (sky, lamp) = LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z);
         static float Curve(float v) => 0.025f + 0.975f * MathF.Pow(Math.Clamp(v, 0, 1), 1.35f);
         float light = MathF.Max(Curve(sky / 15f * Daylight), Curve(lamp / 15f) * 0.95f);
         l.Modulate = new Color(Ink.R * light, Ink.G * light, Ink.B * light);

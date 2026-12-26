@@ -39,11 +39,13 @@ Den Zettel lesen
 Das Ergebnis gilt für die Mitte zwischen deinen drei Stellen. Je Erz sind fünf Kästchen da: Ein oder zwei zeigen dir ein Erzfeld, in dem viele Lager beieinander liegen; ab drei bist du nah an einem Lager, waagrecht gemessen. Wie tief es liegt, sagt der Hammer nicht. Leergeräumte Lager zählen nicht mehr.
 	The result applies to the middle between your three spots. There are five squares for each ore: one or two point to an ore field, where many deposits lie close together; from three on you are close to a deposit, measured horizontally. The hammer does not tell you how deep it lies. Deposits that have been cleared out no longer count.
 # {0} OreTraces.NestReach[^1]
-Die kleinen Nester unter dem Gras melden sich nur aus der Nähe, höchstens {0} Blöcke weit. Über ihnen liegen Brocken, die siehst du meist zuerst.
-	The small pockets under the grass only show up from close by, at most {0} blocks away. Chunks lie above them, and you usually see those first.
+Die Nester unter dem Gras melden sich nur aus der Nähe, höchstens {0} Blöcke weit. Über ihnen liegen Brocken, die siehst du meist zuerst.
+	The pockets under the grass only show up from close by, at most {0} blocks away. Chunks lie above them, and you usually see those first.
 # {0} OreTraces.NestReach[^3]
-Auch kleine Linsen mit nur ein paar Dutzend Blöcken Erz melden sich erst aus der Nähe, höchstens {0} Blöcke weit.
-	Small lenses holding only a few dozen blocks of ore also show up only from close by, at most {0} blocks away.
+Auch die kleinen Linsen zwischen den Erzfeldern melden sich erst aus der Nähe, höchstens {0} Blöcke weit.
+	The small lenses between the ore fields also show up only from close by, at most {0} blocks away.
+Die Kästchen messen bis zum Kern eines Lagers. Rundherum reicht sein Erz oft noch ein gutes Stück weiter, auch in Nebenlinsen.
+	The squares measure to the core of a deposit. Its ore often reaches a good way further around it, also in side lenses.
 # {0} OreTraces.Reach[^2], {1} OreTraces.Reach[^1]
 Gold, Salz, Salpeter, Schwefelkrusten und Phosphorit haben keine Felder. Bei ihnen heißen zwei Kästchen höchstens {0} Blöcke bis zum nächsten Lager, eines höchstens {1}.
 	Gold, salt, saltpeter, sulfur crusts and phosphate have no fields. For them, two squares mean at most {0} blocks to the nearest deposit, one square at most {1}.

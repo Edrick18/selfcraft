@@ -424,7 +424,7 @@ public static class GlazingTests
     {
         // dieselbe Welt mit und ohne Quarzgänge (Erzmenge 0 hieße auch andere Lagerstätten, darum wird der Gang aus der Regel zurückgerechnet)
         int c = WorldConstants.WorldCenter;
-        var gen = new TerrainGenerator(4711);
+        var gen = new TerrainGenerator(4711) { RichLodes = false }; // hier geht es um den Kern der Gänge und sein Gold; der Zuwachs ist reiner Quarz (RichLodeTests)
         var seams = gen.SeamsNear(c, c, 1500).ToList();
         double per = seams.Count / 9.0; // je Quadratkilometer
         Assert.True(per is > 15 and < 45, $"Quarzgänge je km²: {per:0}");
@@ -473,8 +473,8 @@ public static class GlazingTests
     public static void RestOfTheLandIsUnchanged()
     {
         int c = WorldConstants.WorldCenter, changed = 0;
-        var gen = new TerrainGenerator(4711);
-        var plain = new TerrainGenerator(4711) { Seams = false };
+        var gen = new TerrainGenerator(4711) { RichLodes = false }; // der Zuwachs der Lager kommt danach und nimmt, was die Gänge frei lassen (RichLodeTests)
+        var plain = new TerrainGenerator(4711) { Seams = false, RichLodes = false };
         var seams = gen.SeamsNear(c, c, 600).ToList();
         Assert.True(seams.Count > 3, "Gänge in der Nähe der Weltmitte");
         var columns = seams.Take(4).Select(s => new BlockPos(s.X, 0, s.Z).Chunk).Append(new BlockPos(c, 0, c).Chunk);

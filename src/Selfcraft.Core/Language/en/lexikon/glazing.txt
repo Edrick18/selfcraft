@@ -54,8 +54,8 @@ Gold ist selten und zu weich für Werkzeuge. Es rostet nicht und leitet den Stro
 Wo es liegt
 	Where to find it
 # {0} WorldConstants.SeaLevel - TerrainGenerator.SeamHighest, {1} WorldConstants.SeaLevel - TerrainGenerator.SeamLowest
-Im Quarzgang: weiße, steile Platten im Gestein, ein bis drei Blöcke dick und bis zu fünfzig lang. Ihre Mitte liegt {0} bis {1} Blöcke unter dem Meeresspiegel. In jedem stecken ein paar Nester Golderz.
-	In quartz veins: white, steep slabs in the rock, one to three blocks thick and up to fifty long. Their center lies {0} to {1} blocks below sea level. Each one holds a few pockets of gold ore.
+Im Quarzgang: weiße, steile Platten im Gestein, in der Mitte etwa sechs bis zehn Blöcke dick, zum Rand hin dünner, und bis zu hundert lang. Ihre Mitte liegt {0} bis {1} Blöcke unter dem Meeresspiegel. In jedem stecken ein paar Nester Golderz.
+	In quartz veins: white, steep slabs in the rock, about six to ten blocks thick in the middle, thinner towards the edges, and up to a hundred long. Their center lies {0} to {1} blocks below sea level. Each one holds a few pockets of gold ore.
 In Höhlen siehst du einen Gang schon von Weitem. Wer keinen findet, gräbt in der Tiefe einen langen Stollen.
 	In caves you can spot a vein from far away. If you cannot find one, dig a long tunnel deep down.
 Hast du Quarz gefunden, folge ihm in beide Richtungen und nach oben und unten: Das Gold steckt mitten im Gang.

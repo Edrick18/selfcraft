@@ -197,9 +197,9 @@ public static class GroundWorkTests
         g.Ticks(12);
         Assert.True(On(hard)[0].Id == ItemIds.ZincLump, "drei Schläge auf einmal zählen einmal");
         Strike(hard, 0, ItemIds.ZincLump, 1);
-        Assert.True(g.Within(20, () => Loose(ItemIds.Sphalerite) == Minerals.LumpsPerBlock) && On(hard)[0] == S(ItemIds.ZincLump) && On(hard)[1].IsEmpty, $"{Loose(ItemIds.Sphalerite)} Brocken springen daneben");
+        Assert.True(g.Within(20, () => Loose(ItemIds.Sphalerite) == Minerals.ZincLumps) && On(hard)[0] == S(ItemIds.ZincLump) && On(hard)[1].IsEmpty, $"{Loose(ItemIds.Sphalerite)} Brocken springen daneben");
         Strike(hard, 0, ItemIds.ZincLump, 2); // der zweite ist als Haufen in die Mitte gerückt
-        Assert.True(g.Within(20, () => Loose(ItemIds.Sphalerite) == 2 * Minerals.LumpsPerBlock && g.Block(hard) == BlockIds.Air), "danach ist der Platz frei");
+        Assert.True(g.Within(20, () => Loose(ItemIds.Sphalerite) == 2 * Minerals.ZincLumps && g.Block(hard) == BlockIds.Air), "danach ist der Platz frei");
         Assert.Equal(2, g.Anna.Inventory[0].Data, "je Klumpen ein Punkt");
 
         // Zerbricht der Klöpfel mittendrin, bleibt der Rest liegen, wie er ist
@@ -221,7 +221,7 @@ public static class GroundWorkTests
         Strike(foot, 0, ItemIds.ZincLump, 1);
         Assert.True(GroundWork.Progress.Read(g.Anna.Displays[foot.Offset(0, 1, 0)]) is { Done: 1 } && GroundWork.Progress.Read(g.Anna.Displays[foot]) is null, "der Schlag trifft den obersten Haufen");
         Strike(foot, 0, ItemIds.ZincLump, 3);
-        Assert.True(g.Within(20, () => g.Block(foot.Offset(0, 1, 0)) == BlockIds.Air && Loose(ItemIds.Sphalerite) == before + 2 * Minerals.LumpsPerBlock) && On(foot)[0].Count == full, "der obere ist weg, der untere noch ganz");
+        Assert.True(g.Within(20, () => g.Block(foot.Offset(0, 1, 0)) == BlockIds.Air && Loose(ItemIds.Sphalerite) == before + 2 * Minerals.ZincLumps) && On(foot)[0].Count == full, "der obere ist weg, der untere noch ganz");
         Strike(foot, 0, ItemIds.ZincLump, 2);
         Assert.True(On(foot)[0] == S(ItemIds.ZincLump, full - 1), $"dann ist der untere dran: {On(foot)[0]}");
 

@@ -17,10 +17,10 @@ public static class OreLumpTests
     /// <summary>Jeder Erzblock mit Klumpen: sein Brocken und wie viele er vor den Klumpen gab. Der Ertrag je Block darf sich nicht ändern.</summary>
     private static readonly (ushort Block, ushort Chunk, int Count)[] Blocks =
     [
-        .. Rows(g => Ores.Block(0, g), ItemIds.CopperNugget, 3, 4, 5, 7), .. Rows(g => Ores.Block(1, g), ItemIds.Cassiterite, 1, 2, 3, 4), .. Rows(g => Ores.Block(2, g), ItemIds.IronOreChunk, 3, 4, 5, 7),
-        .. Rows(g => Minerals.Block(OreVariant.Malachite, g), ItemIds.MalachiteChunk, 3, 4, 5, 7), .. Rows(g => Minerals.Block(OreVariant.Limonite, g), ItemIds.LimoniteChunk, 2, 3, 4, 6),
-        .. Rows(g => Minerals.Block(OreVariant.Magnetite, g), ItemIds.MagnetiteChunk, 4, 5, 6, 8),
-        (Minerals.ZincOre, ItemIds.Sphalerite, 3), (Minerals.BismuthOre, ItemIds.Bismuthinite, 3), (Minerals.ChromiteOre, ItemIds.Chromite, 3),
+        .. Rows(g => Ores.Block(0, g), ItemIds.CopperNugget, 3, 4, 5, 7), .. Rows(g => Ores.Block(1, g), ItemIds.Cassiterite, 1, 2, 3, 4), .. Rows(g => Ores.Block(2, g), ItemIds.IronOreChunk, 4, 5, 6, 8),
+        .. Rows(g => Minerals.Block(OreVariant.Malachite, g), ItemIds.MalachiteChunk, 3, 4, 5, 7), .. Rows(g => Minerals.Block(OreVariant.Limonite, g), ItemIds.LimoniteChunk, 3, 4, 5, 7),
+        .. Rows(g => Minerals.Block(OreVariant.Magnetite, g), ItemIds.MagnetiteChunk, 5, 6, 7, 9),
+        (Minerals.ZincOre, ItemIds.Sphalerite, 5), (Minerals.BismuthOre, ItemIds.Bismuthinite, 6), (Minerals.ChromiteOre, ItemIds.Chromite, 5),
         .. Rows(g => Ores.Block(Ores.Pyrite, g), ItemIds.Pyrite, 2, 4, 6, 8), .. Rows(g => Ores.Block(Ores.Lead, g), ItemIds.Galena, 3, 4, 5, 7),
         .. Rows(g => Minerals.Block(OreVariant.Cerussite, g), ItemIds.Cerussite, 3, 4, 5, 7),
     ];

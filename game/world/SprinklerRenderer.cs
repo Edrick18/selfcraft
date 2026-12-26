@@ -164,7 +164,7 @@ public partial class SprinklerRenderer : Node3D
             }
             r.Lands[i] = (reach, ground);
         }
-        var light = LightRegion.At(_world, pos.X, pos.Y, pos.Z);
+        var light = LightSpots.Of(_world).At(pos.X, pos.Y, pos.Z);
         if (light == r.Light) return;
         r.Light = light;
         var m = new MeshData();

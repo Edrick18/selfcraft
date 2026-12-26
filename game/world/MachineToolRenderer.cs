@@ -193,7 +193,7 @@ public partial class MachineToolRenderer : Node3D
         for (int k = 0; k < light.Length; k++)
         {
             var p = MachineTools.PartPos(s.Tool, pos, facing, k);
-            light[k] = LightRegion.At(_client.World, p.X, p.Y, p.Z);
+            light[k] = LightSpots.Of(_client.World).At(p.X, p.Y, p.Z);
             if (lamp) light[k].Block = Math.Max(light[k].Block, LampLight);
         }
         if (light.SequenceEqual(s.Light)) return;

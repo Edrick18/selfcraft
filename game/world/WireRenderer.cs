@@ -103,7 +103,7 @@ public partial class WireRenderer : Node3D
     {
         var b = p.ToBlockPos();
         if (!_client.World.IsLoaded(b.X, b.Y, b.Z)) return (1, 0);
-        var (sky, block) = LightRegion.At(_client.World, b.X, b.Y, b.Z);
+        var (sky, block) = LightSpots.Of(_client.World).At(b.X, b.Y, b.Z);
         return (sky / 15f, block / 15f);
     }
 

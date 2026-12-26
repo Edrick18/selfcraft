@@ -48,7 +48,7 @@ public static partial class Lexicon
                 LexiconPart.Text("Gold ist selten und zu weich für Werkzeuge. Es rostet nicht und leitet den Strom sehr gut, darum brauchst du es für feine Elektrik."),
                 LexiconPart.Heading("Wo es liegt"),
                 LexiconPart.List(
-                    $"Im Quarzgang: weiße, steile Platten im Gestein, ein bis drei Blöcke dick und bis zu fünfzig lang. Ihre Mitte liegt {WorldConstants.SeaLevel - TerrainGenerator.SeamHighest} bis {WorldConstants.SeaLevel - TerrainGenerator.SeamLowest} Blöcke unter dem Meeresspiegel. In jedem stecken ein paar Nester Golderz.",
+                    $"Im Quarzgang: weiße, steile Platten im Gestein, in der Mitte etwa sechs bis zehn Blöcke dick, zum Rand hin dünner, und bis zu hundert lang. Ihre Mitte liegt {WorldConstants.SeaLevel - TerrainGenerator.SeamHighest} bis {WorldConstants.SeaLevel - TerrainGenerator.SeamLowest} Blöcke unter dem Meeresspiegel. In jedem stecken ein paar Nester Golderz.",
                     "In Höhlen siehst du einen Gang schon von Weitem. Wer keinen findet, gräbt in der Tiefe einen langen Stollen.",
                     "Hast du Quarz gefunden, folge ihm in beide Richtungen und nach oben und unten: Das Gold steckt mitten im Gang.",
                     "In der Waschpfanne: Aus Kies und Sand kommt hin und wieder ein Goldnugget."),

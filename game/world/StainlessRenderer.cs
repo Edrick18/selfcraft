@@ -135,7 +135,7 @@ public partial class StainlessRenderer : Node3D
 
     private void Build(BlockPos pos, Freezer f)
     {
-        var light = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        var light = LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z);
         bool relit = light != f.Light;
         f.Light = light;
         if (relit)

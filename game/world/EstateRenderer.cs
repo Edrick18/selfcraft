@@ -136,7 +136,7 @@ public partial class EstateRenderer : Node3D
 
     private void BuildFan(BlockPos pos, Fan f)
     {
-        var light = LightRegion.At(_client.World, pos.X, pos.Y, pos.Z);
+        var light = LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z);
         if (light == f.Light) return;
         f.Light = light;
         f.Node.Mesh = Build(Models.ClimateFan(f.Id), Modern.FacingOf(f.Id), light);
@@ -169,7 +169,7 @@ public partial class EstateRenderer : Node3D
         var form = (state.Facing, state.Width, On: Modern.IsOn(_client.World.GetBlock(core)));
         // Licht auf halber Breite in Höhe des Querträgers: das Portal ist zu groß für das Licht eines einzelnen Blocks am Boden
         var at = Estate.At(core, state.Facing, (int)System.Math.Round(p.View.Shown.Along), state.Width / 2);
-        var light = LightRegion.At(_client.World, at.X, at.Y + Estate.ClearHeight, at.Z);
+        var light = LightSpots.Of(_client.World).At(at.X, at.Y + Estate.ClearHeight, at.Z);
         if (form == p.Form && light == p.Light) return;
         (p.Form, p.Light) = (form, light);
         p.Bridge.Mesh = Build(Models.GantryBridge(state.Width, form.On), state.Facing, light);

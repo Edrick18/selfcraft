@@ -239,6 +239,7 @@ public sealed partial class TerrainGenerator
         PlaceMushrooms(chunk, x0, y0, z0, ground); // Pilze zuallerletzt: nur in Luft und an Stelle von Gras
         EnrichHints(chunk, ground, deposits, ref rocks); // mehr lose Kupferbrocken: nur dazu, in Luft und an Stelle von hohem Gras
         ExtraHints(chunk, ground, all, ref rocks); // Brocken über den zusätzlichen Nestern, ebenso
+        PlaceRich(chunk, x0, y0, z0, ground, ref rocks); // ganz zum Schluss wachsen die Lager: nur an Stelle von Gestein
         chunk.Compact();
         return chunk;
     }

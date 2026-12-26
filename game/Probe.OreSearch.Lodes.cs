@@ -98,7 +98,8 @@ public partial class Probe
         int top = server.Generator.SurfaceHeight(d.X, d.Z);
         // Blick entlang der Achse, die am ehesten längs (quer: am ehesten quer) zum Lager liegt
         bool alongX = Math.Abs(d.Ux) >= Math.Abs(d.Uz) == across;
-        int half = Math.Clamp((alongX ? d.HalfZ : d.HalfX) + 5, 10, 22), room = 15, low = Math.Max(4, d.Y - d.RadiusV - 3), high = Math.Min(WorldConstants.WorldHeight - 2, top + 26);
+        var big = server.Generator.Grown(d); // so groß steckt es im Boden
+        int half = Math.Clamp((alongX ? big.HalfZ : big.HalfX) + 3, 10, 22), room = 15, low = Math.Max(4, d.Y - big.RadiusV - 3), high = Math.Min(WorldConstants.WorldHeight - 2, top + 26);
         BlockPos At(int side, int y, int front) => alongX ? new BlockPos(d.X + front, y, d.Z + side) : new BlockPos(d.X + side, y, d.Z + front);
         if (chamber) // die Kammer umfasst genau das Erz in der Wand, dann reicht das Fackellicht bis dorthin
         {
@@ -135,7 +136,7 @@ public partial class Probe
                 ore++;
                 if (OreScan.KindOf(s.Client.World.GetBlock(At(side, y, 0))) == OreTraces.KindOf(d.Kind)) seen++;
             }
-        Note($"Anschnitt {name}: {BlockRegistry.Get(d.Ore).Name}, Form {d.Form}, {top - d.Y} Blöcke tief, {d.Long:0.0} × {d.Wide:0.0} × {d.Thick:0.0}, rund {d.Volume:0} Blöcke; in der Wand {seen} von {ore} Erzblöcken");
+        Note($"Anschnitt {name}: {BlockRegistry.Get(d.Ore).Name}, Form {d.Form}, {top - d.Y} Blöcke tief, {d.Long:0.0} × {d.Wide:0.0} × {d.Thick:0.0}, Kern rund {d.Volume:0}, gewachsen rund {big.Volume:0} Blöcke; in der Wand {seen} von {ore} Erzblöcken");
         if (seen < ore * 0.7) Fail($"im Anschnitt {name} fehlt Erz ({seen} von {ore})");
     }
 
