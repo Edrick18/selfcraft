@@ -1037,6 +1037,7 @@ public partial class PlayerController : Node3D
         // Jeder Ausgang hier heißt, dass der Klick in der Welt etwas tut: Bis zum Loslassen wird dann nichts gegessen. Am Ende wird die Taste wieder frei.
         bool free = !_press.Taken;
         _press.Take();
+        if (ContentClick(held, TargetCreature, Target)) return; // Inhaltspakete (game/content/), vor allem, was die Taste sonst täte
         // Karren: öffnen, mit Umschalt anspannen oder abspannen; Boot: bauen, einsteigen, mit Umschalt der Laderaum
         if (TargetCreature is { } kid && _client.Entities.TryGetValue(kid, out var cart) && cart.Kind is Selfcraft.Core.Entities.EntityKind.Cart or Selfcraft.Core.Entities.EntityKind.Boat)
         {

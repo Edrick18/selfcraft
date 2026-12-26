@@ -89,6 +89,7 @@ public sealed partial class GameServer
         }
         if (e.Harnessed && TickDraft(e, def, b)) return; // am Seil, am Göpel oder vor dem Pflug (GameServer.Draft.cs)
         if (def.Category == CreatureCategory.Monster) { ThinkMonster(e, def, b, hostility); return; } // sie meiden Licht (GameServer.Darkness.cs)
+        lure ??= NibbleCrop(e, b); // junge Feldfrüchte (GameServer.Nibbling.cs)
         if (ThinkBeast(e, def, b, lure)) return; // Bären nach ihrem Wesen, Junge bei der Mutter (GameServer.Temper.cs, GameServer.Beasts.cs)
         // Vintage-Treue 8, Teil 2: Welpen jagen nicht, sie fliehen wie scheue Tiere
         bool passive = def.Category == CreatureCategory.Passive || Livestock.IsYoungOf(def.Kind, b.Variant);
@@ -112,8 +113,8 @@ public sealed partial class GameServer
         if (target is null) b.TargetDistance = double.PositiveInfinity;
         else EmitGrowl(e, def, b); // GameServer.CreatureNoise.cs
 
-        // Scheue Tiere fliehen vor Spielern, die heranrennen; nur hingelegtem Futter trauen sie, einem Beerenstrauch nicht.
-        if (passive && b.FleeTime <= 0 && b.Generation < Chickens.TameGeneration && (lure is null || lure == b.Bush?.Center))
+        // Scheue Tiere fliehen vor Spielern, die heranrennen; nur hingelegtem Futter trauen sie, einem Beerenstrauch oder Beet nicht.
+        if (passive && b.FleeTime <= 0 && b.Generation < Chickens.TameGeneration && !Trusted(lure, b))
         {
             var near = NearestPlayer(pos, 4);
             if (near is not null && near.Speed > 3) { b.FleeTime = 3; b.FleeFrom = near.Position; }

@@ -5,7 +5,7 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Tests;
 
-/// <summary>Mit Strg schöpft und gießt der Eimer einen einzigen Liter: am Wasser, am Fass, an Tank, Siedepfanne und Destille und beim Auskippen.</summary>
+/// <summary>Mit Strg schöpft und gießt der Eimer einen einzigen Liter: am Wasser, am Fass, an Tank, Siedepfanne und Destille. Auf den Boden gießt er nur mit Strg, dann alles.</summary>
 public static class BucketLiterTests
 {
     private static ItemStack Water(int liters) => Barrels.Bucket(ItemIds.WaterLiquid, liters);
@@ -88,8 +88,10 @@ public static class BucketLiterTests
             Click(still, true, () => InHand() == 1 && Inside(still, Distilling.CoolSlot) == 0, "und wieder heraus");
             // auskippen
             Hold(Water(4));
-            Click(floor, true, () => InHand() == 3, "ein Liter auf den Boden");
-            Click(floor, false, () => g.A.Inventory[0].Id == ItemIds.Bucket, "der Rest auf den Boden");
+            g.A.UseBlock(floor);
+            g.Idle();
+            Assert.Equal(4, InHand(), "ohne Strg bleibt das Wasser im Eimer");
+            Click(floor, true, () => g.A.Inventory[0].Id == ItemIds.Bucket, "mit Strg alles auf den Boden");
         }
         finally { MechanicsTests.Cleanup(dir); }
     }

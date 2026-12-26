@@ -69,12 +69,14 @@ public sealed partial class GameServer
                 s.TemperatureTimer = 1;
                 var bp = s.Position.ToBlockPos();
                 s.Temperature = (float)_climate.Temperature(bp.X, bp.Y, bp.Z, _calendar);
+                UpdateWet(s); // GameServer.Wetness.cs
                 UpdateFelt(s, bp);
                 UpdateSmoke(s);
                 PrickPlayer(s);
                 if (s.Dead) continue;
             }
 
+            Soak(s);
             var head = (s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0)).ToBlockPos();
             bool headInWater = BlockRegistry.IsLiquid(_world.GetBlock(head));
             if (headInWater) DouseHeldTorch(s);
@@ -215,6 +217,7 @@ public sealed partial class GameServer
         QuitSeat(s);
         CloseContainer(s);
         CloseTerminal(s);
+        DieContent(s); // Inhaltspakete: was sie jetzt zurückgeben, fällt nach derselben Regel wie alles andere
         MarkDeath(s); // GameServer.Marks.cs
         string text = $"{s.Name} ist {Vitals.CauseText(cause)}.";
         Write(text);
@@ -310,7 +313,7 @@ public sealed partial class GameServer
         var now = new VitalsInput(0, false, s.Temperature, HungerFactor: HungerFactorOf(s), Recovery: RecoveryOf(s));
         var msg = new PlayerStatsMsg(v.Health, v.MaxHealth, v.Satiety, (float[])v.Nutrients.Clone(), v.Air, v.MaxAir, s.Temperature,
             v.BodyTemperature, (float)s.Felt, v.Drunk, v.RegenPool, v.Refreshed, (float)s.SmokeBottom, s.Outside, s.Inside, s.Place,
-            (float)v.HealingModifier(now), (float)v.HungerModifier(now));
+            (float)v.HealingModifier(now), (float)v.HungerModifier(now), v.Wetness);
         s.Conn.Send(msg);
     }
 
@@ -381,6 +384,7 @@ public sealed partial class GameServer
         if (s.Dead || !InReach(s, pos)) return;
         ushort id = _world.GetBlock(pos);
         if (UseBag(s, pos, id, sneak)) { } // Tasche hinstellen, öffnen, aufnehmen (GameServer.Bags.cs)
+        else if (UseContent(s, pos, id, sneak)) { } // Inhaltspakete (GameServer.Content.cs)
         else if (ArmorStands.Is(id)) UseArmorStand(s, pos, id); // Rüstungs-Baukasten: vor allem, was mit dem Ding in der Hand sonst geschähe
         else if (UseLadder(s, pos, id)) { } // Leiter mit Leiter verlängern
         else if (UseConstruct(s, pos, id)) { } // Konstruktionsblock: das Kabel mit leerer Hand herausnehmen

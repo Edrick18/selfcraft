@@ -55,19 +55,80 @@ public static partial class Models
         }
     }
 
-    /// <summary>Kleines in seinem Viertel (Filets, Scheiben und Käse auch zu mehreren), Großes allein in der Mitte.</summary>
+    /// <summary>Kleines in seinem Viertel, Großes allein in der Mitte. Liegen in einem Feld mehrere (nach einem Handgriff am Boden), sieht man jedes.</summary>
     private static void LaySmall(MeshData m, ItemStack it, int slot, GunBook? guns, float sky, float light, bool alone, bool single = false)
     {
         var body = GoodsBody(it, guns);
         if (body.IsEmpty) return;
-        int shown = alone ? 1 : System.Math.Min(it.Count, 4);
-        if (shown == 1 && TrueLength(it.Id) is > 0 and var length)
+        if (it.Count > 1)
+        {
+            bool wide = alone || single; // solange sonst nichts im Block liegt, haben sie den ganzen
+            int count = System.Math.Min(it.Count, MostInAField);
+            var (x, _, z) = QuarterAt(slot);
+            LaySeveral(m, OneOfMany(Laid(body, GoodsBody(SizedLike(it.Id))), count), count, slot * 7 + it.Id, wide ? (8, 8) : (x, z), wide ? 15 : 7.4f, sky, light);
+            return;
+        }
+        if (TrueLength(it.Id) is > 0 and var length)
         {
             LayStruck(m, OnItsBack(IsArrowhead(it.Id) ? Straight(body) : body), length, alone ? (8, 0, 8) : QuarterAt(slot), alone || single, it.Id * 7 + slot, sky, light);
             return;
         }
-        Pile(m, Laid(body, GoodsBody(SizedLike(it.Id))), shown, shown > 1 ? 4 : 1, slot * 7 + it.Id, 0, alone ? (8, 0, 8) : QuarterAt(slot), alone ? (15, 14, 15) : (7.4f, 9, 7.4f), alone ? 1 : 0.75f, sky, light,
+        Pile(m, Laid(body, GoodsBody(SizedLike(it.Id))), 1, 1, slot * 7 + it.Id, 0, alone ? (8, 0, 8) : QuarterAt(slot), alone ? (15, 14, 15) : (7.4f, 9, 7.4f), alone ? 1 : 0.75f, sky, light,
             SizeOf(it.Id, true));
+    }
+
+    /// <summary>Mehr Stücke zeigt ein Feld nie. Die größte Menge aus einem Handgriff ist kleiner: 13 Filets aus einem riesigen Thunfisch.</summary>
+    private const int MostInAField = 16;
+
+    /// <summary>
+    /// Mehrere Stücke in einem Feld (Brotscheiben, Filets, junger Käse), jedes für sich zu sehen: in Reihen mit Luft dazwischen. Erst wenn sie dabei zu klein
+    /// würden, liegen die Reihen wie Dachziegel übereinander. <paramref name="room"/> ist die Breite, die sie haben (Pixel): das Viertel oder der ganze Block.
+    /// </summary>
+    private static void LaySeveral(MeshData m, MeshData flat, int count, int seed, (float X, float Z) at, float room, float sky, float light)
+    {
+        const float Apart = 1.1f, Over = 0.65f, Least = 0.25f; // Abstand in Stückbreiten; so klein darf eins werden, ehe sie übereinander rücken
+        var (low, high) = BoundsOf(flat);
+        float w = (high.X - low.X) * 16, d = (high.Z - low.Z) * 16;
+        (int Cols, float Scale) Fit(float pitch)
+        {
+            (int Cols, float Scale) best = (1, 0);
+            for (int c = 1; c <= count; c++) // so viele nebeneinander, dass jedes möglichst groß bleibt
+            {
+                int r = (count + c - 1) / c;
+                float s = MathF.Min(0.75f, MathF.Min(room / (w * (1 + (c - 1) * Apart)), room / (d * (1 + (r - 1) * pitch))));
+                if (s > best.Scale) best = (c, s);
+            }
+            return best;
+        }
+        float pitch = Apart;
+        var (cols, scale) = Fit(pitch);
+        if (scale < Least) (cols, scale) = Fit(pitch = Over);
+        int rows = (count + cols - 1) / cols;
+        if (pitch > 1 && rows > 1) pitch = MathF.Min(1.35f, (room / (d * scale) - 1) / (rows - 1)); // was an Platz übrig ist, trennt die Reihen
+        for (int n = 0; n < count; n++)
+        {
+            int row = n / cols, col = n % cols, inRow = System.Math.Min(cols, count - row * cols);
+            float yaw = ((float)Gen.Hashing.Unit(5137, seed, n, 1) - 0.5f) * 6 + (w > 1.5f * d && (row + col) % 2 == 1 ? 180 : 0); // Längliches liegt Kopf an Schwanz
+            float x = at.X + (col - (inRow - 1) / 2f) * w * scale * Apart, z = at.Z + (row - (rows - 1) / 2f) * d * scale * pitch;
+            Put(m, flat, scale, yaw, 0, (x, pitch < 1 ? row * 0.2f : 0, z), ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2), sky, light);
+        }
+    }
+
+    /// <summary>Ein Stück für viele: ohne die Unterseite, die niemand sieht, und ab sieben ohne seine kleinsten Kanten.</summary>
+    private static MeshData OneOfMany(MeshData body, int count)
+    {
+        if (count > 6) body = Coarse(body, 5);
+        var m = new MeshData();
+        for (int i = 0; i + 3 < body.VertexCount; i += 4) // je Fläche vier Ecken und sechs Verweise
+        {
+            if (body.Normals[i * 3 + 1] < -0.9f) continue;
+            int shift = m.VertexCount - i;
+            for (int v = i; v < i + 4; v++)
+                Vertex(m, body.Positions[v * 3], body.Positions[v * 3 + 1], body.Positions[v * 3 + 2], (body.Normals[v * 3], body.Normals[v * 3 + 1], body.Normals[v * 3 + 2]),
+                    body.Uvs[v * 2], body.Uvs[v * 2 + 1], (int)body.Layers[v], 1, 1, 0);
+            for (int k = i / 4 * 6; k < i / 4 * 6 + 6; k++) m.Indices.Add(body.Indices[k] + shift);
+        }
+        return m;
     }
 
     /// <summary>

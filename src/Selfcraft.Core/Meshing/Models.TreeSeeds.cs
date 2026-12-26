@@ -157,52 +157,39 @@ public static partial class Models
         var l = new List<ModelBox>();
         switch (kind)
         {
-            case TreeKind.Birch: // zwei Kätzchen an einem Zweig
-                l.Add(PR(3.2f, 10.6f, 7.5f, 12.4f, 11.4f, 8.3f, bark, 0, 0, 8, 8, 11, 8));
-                TsCone(l, 5.8f, 6.8f, 8.0f, 7.0f, 2.8f, 8, 90, skin);
-                TsCone(l, 10.2f, 7.4f, 8.4f, 6.4f, 2.6f, 10, 250, skin);
+            case TreeKind.Birch: // ein Kätzchen am Zweig
+                l.Add(PR(4.6f, 12.4f, 7.5f, 11.4f, 13.2f, 8.3f, bark, 0, 0, 8, 8, 12.8f, 8));
+                TsCone(l, 8, 7.6f, 8, 10.4f, 4.0f, 8, 90, skin);
                 break;
-            case TreeKind.Pine: // ein großer Zapfen, ein kleiner daneben
-                TsCone(l, 7.0f, 7.0f, 7.4f, 9.8f, 6.8f, 14, 40, skin);
-                TsCone(l, 11.4f, 4.4f, 10.8f, 6.2f, 4.4f, 82, 120, skin);
+            case TreeKind.Pine: // ein großer Zapfen
+                TsCone(l, 8, 8, 8, 11.6f, 7.8f, 18, 40, skin);
                 break;
             case TreeKind.Larch:
-                TsCone(l, 6.0f, 5.4f, 7.4f, 5.8f, 4.0f, 12, 20, skin);
-                TsCone(l, 10.6f, 4.4f, 6.4f, 5.2f, 3.7f, 78, 60, skin);
-                TsCone(l, 9.4f, 4.4f, 11.0f, 5.0f, 3.6f, 74, 205, skin);
+                TsCone(l, 8, 8, 8, 9.4f, 6.4f, 22, 20, skin);
                 break;
             case TreeKind.Redwood:
-                TsCone(l, 6.2f, 4.4f, 6.8f, 4.8f, 4.2f, 76, 110, skin);
-                TsCone(l, 10.8f, 4.4f, 7.6f, 4.6f, 4.0f, 82, 15, skin);
-                TsCone(l, 8.0f, 7.4f, 9.2f, 4.6f, 4.0f, 30, 250, skin);
+                TsCone(l, 8, 8, 8, 8.8f, 7.6f, 32, 110, skin);
                 break;
-            case TreeKind.BaldCypress:
-                TsBall(l, 6.0f, 4.6f, 7.0f, 2.5f, 12, skin);
-                TsBall(l, 10.6f, 4.4f, 8.0f, 2.3f, 40, skin);
-                TsBall(l, 7.8f, 4.3f, 11.2f, 2.2f, 65, skin);
-                l.Add(PR(5.7f, 6.6f, 6.7f, 6.3f, 8.8f, 7.3f, bark, 18, 60, 0, 6, 6.6f, 7));
+            case TreeKind.BaldCypress: // ein Kugelzapfen mit Stiel
+                TsBall(l, 8, 7.6f, 8, 4.2f, 12, skin);
+                l.Add(PR(7.6f, 11.4f, 7.6f, 8.4f, 14.2f, 8.4f, bark, 0, 60, 16, 8, 11.4f, 8));
                 break;
             case TreeKind.MedCypress:
-                TsBall(l, 6.6f, 5.0f, 7.4f, 3.0f, 25, skin);
-                TsBall(l, 11.2f, 4.6f, 9.8f, 2.6f, 58, skin);
-                l.Add(PR(6.3f, 7.4f, 7.1f, 6.9f, 9.8f, 7.7f, bark, 22, 200, 0, 6.6f, 7.4f, 7.4f));
+                TsBall(l, 8, 7.6f, 8, 4.4f, 25, skin);
+                l.Add(PR(7.6f, 11.6f, 7.6f, 8.4f, 14.0f, 8.4f, bark, 0, 200, 22, 8, 11.6f, 8));
                 break;
             case TreeKind.Walnut:
-                TsNut(l, 6.0f, 4.8f, 7.0f, 20, skin);
-                TsNut(l, 10.8f, 4.8f, 7.8f, 75, skin);
-                TsNut(l, 8.0f, 4.8f, 11.6f, 130, skin);
+                TsNut(l, 8, 8, 8, 20, skin, 1.7f);
                 break;
             case TreeKind.Ebony: // zwei Früchte mit Kelch
                 TsFruit(l, 6.2f, 5.2f, 7.4f, 2.9f, 10, skin, cap);
                 TsFruit(l, 11.0f, 4.8f, 9.2f, 2.5f, 40, skin, cap);
                 break;
-            case TreeKind.Acacia: // zwei krumme Schoten nebeneinander
-                TsPod(l, 8, 3.7f, 5.6f, 13.5f, 2.4f, 2.0f, 100, 12, skin);
-                TsPod(l, 8.2f, 4.8f, 11.0f, 12.5f, 2.3f, 2.0f, -85, -14, skin);
+            case TreeKind.Acacia: // eine krumme Schote
+                TsPod(l, 8, 8, 8, 14.0f, 3.2f, 2.8f, 100, 12, skin);
                 break;
-            case TreeKind.Purpleheart: // zwei breite, flache Schoten
-                TsPod(l, 7.6f, 3.6f, 5.2f, 12.0f, 4.4f, 1.9f, 24, 8, skin);
-                TsPod(l, 8.6f, 4.8f, 10.8f, 11.0f, 4.0f, 1.8f, -20, -22, skin);
+            case TreeKind.Purpleheart: // eine breite, flache Schote
+                TsPod(l, 8, 8, 8, 13.6f, 5.6f, 2.8f, 24, 14, skin);
                 break;
             case TreeKind.Kapok: // eine aufgesprungene Schote, aus der die Wolle quillt
             {
@@ -211,10 +198,8 @@ public static partial class Models
                 foreach (var (x, y, z, size, turn) in ((float, float, float, float, float)[])[(7.0f, 8.2f, 6.0f, 2.8f, 20), (8.4f, 8.8f, 8.8f, 3.2f, 48), (9.6f, 8.0f, 10.8f, 2.4f, 10), (6.2f, 7.4f, 8.6f, 2.2f, 66)]) l.Add(PfCube(x, y, z, size, turn, wool, 12, 8));
                 break;
             }
-            default: // Ahorn: drei Paare Flügelfrüchte
-                TsWings(l, 6.8f, 3.2f, 7.4f, 15, 24, skin);
-                TsWings(l, 9.6f, 4.6f, 8.6f, 78, 30, skin);
-                TsWings(l, 7.6f, 6.0f, 9.6f, 142, 26, skin);
+            default: // Ahorn: ein Paar Flügelfrüchte
+                TsWings(l, 8, 7, 8, 24, 30, skin, 1.2f);
                 break;
         }
         return l;
@@ -246,12 +231,12 @@ public static partial class Models
         TsRound(into, cx, cy, cz, 2 * r, 2 * r, tilt, yaw, skin, TsBallRings);
 
     /// <summary>Walnuss: rund, mit umlaufender Naht und kleiner Spitze.</summary>
-    private static void TsNut(List<ModelBox> into, float cx, float cy, float cz, float yaw, int skin)
+    private static void TsNut(List<ModelBox> into, float cx, float cy, float cz, float yaw, int skin, float k)
     {
-        TsRound(into, cx, cy, cz, 5.2f, 5.2f, 14, yaw, skin, TsNutRings);
-        into.Add(PC(cx, cy, cz, 2.8f, 1.6f, 0.48f, skin, 14, yaw, 0, top: skin));
-        into.Add(PC(cx, cy, cz, 1.6f, 2.85f, 0.56f, skin, 14, yaw, 0, top: skin));
-        into.Add(PR(cx - 0.45f, cy + 2.4f, cz - 0.45f, cx + 0.45f, cy + 3.3f, cz + 0.45f, skin, 14, yaw, 0, cx, cy, cz, top: skin));
+        TsRound(into, cx, cy, cz, 5.2f * k, 5.2f * k, 14, yaw, skin, TsNutRings);
+        into.Add(PC(cx, cy, cz, 2.8f * k, 1.6f * k, 0.48f * k, skin, 14, yaw, 0, top: skin));
+        into.Add(PC(cx, cy, cz, 1.6f * k, 2.85f * k, 0.56f * k, skin, 14, yaw, 0, top: skin));
+        into.Add(PR(cx - 0.45f * k, cy + 2.4f * k, cz - 0.45f * k, cx + 0.45f * k, cy + 3.3f * k, cz + 0.45f * k, skin, 14, yaw, 0, cx, cy, cz, top: skin));
     }
 
     /// <summary>Frucht des Ebenholzbaums: eine kleine Kaki mit vier Kelchblättern.</summary>
@@ -288,15 +273,15 @@ public static partial class Models
     }
 
     /// <summary>Flügelfrucht des Ahorns: zwei Nüsschen, von denen zwei schmale Flügel schräg abstehen.</summary>
-    private static void TsWings(List<ModelBox> into, float cx, float cy, float cz, float yaw, float up, int skin)
+    private static void TsWings(List<ModelBox> into, float cx, float cy, float cz, float yaw, float up, int skin, float k)
     {
         foreach (int side in (int[])[-1, 1])
         {
             var wing = new List<ModelBox>();
             void Part(float from, float to, float half, float high)
             {
-                float a = cx + side * from, b = cx + side * to;
-                wing.Add(PR(MathF.Min(a, b), cy - high, cz - half, MathF.Max(a, b), cy + high, cz + half, skin, 0, yaw, side * up, cx, cy, cz, top: skin));
+                float a = cx + side * from * k, b = cx + side * to * k;
+                wing.Add(PR(MathF.Min(a, b), cy - high * k, cz - half * k, MathF.Max(a, b), cy + high * k, cz + half * k, skin, 0, yaw, side * up, cx, cy, cz, top: skin));
             }
             Part(0.2f, 1.9f, 0.95f, 0.85f);
             Part(1.9f, 3.9f, 0.9f, 0.3f);

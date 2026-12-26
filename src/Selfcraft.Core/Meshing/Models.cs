@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Meshing;
@@ -116,6 +117,7 @@ public static partial class Models
 
     private static IReadOnlyList<ModelBox>? BuildBlock(ushort id)
     {
+        if (ContentPacks.Owner(id)?.BlockModel(id) is { } own) return own; // Inhaltspakete
         int stage = Firepits.BuildStage(id);
         if (stage >= 0) return [GrassMat, .. Logs(stage, BlockRegistry.TileLogSide)];
         return id switch

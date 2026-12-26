@@ -295,9 +295,9 @@ public static class ItemFormsMaterialTests
             foreach (int t in TilesOf(id))
             {
                 used.Add(t);
-                // eigene Kacheln nur im eigenen Bereich; sonst die des Spiels (vor den Bereichen der Formen oder die der Heilmittel)
+                // eigene Kacheln nur im eigenen Bereich; sonst die des Spiels (vor den Bereichen der Formen oder die der Heilmittel) und das Spaltholz der Welt
                 bool mine = t >= BlockRegistry.TileFormMaterial0 && t < BlockRegistry.TileFormMaterial0 + BlockRegistry.FormMaterialTiles;
-                Assert.True(mine || t < BlockRegistry.TileForm0, $"{Name(id)}: Kachel {t} liegt im Bereich einer anderen Gruppe");
+                Assert.True(mine || t < BlockRegistry.TileForm0 || t == BlockRegistry.TileSplit0, $"{Name(id)}: Kachel {t} liegt im Bereich einer anderen Gruppe");
                 Assert.True(t >= 0 && t < BlockRegistry.TileCount, $"{Name(id)}: Kachel {t} gibt es nicht");
             }
         var seen = new HashSet<string>();
@@ -649,7 +649,8 @@ public static class ItemFormsMaterialTests
         var stick = Extent(ItemIds.Stick).Size;
         Assert.True(stick.W > 10 && stick.H > 6 && stick.D < 2.2f && TilesOf(ItemIds.Stick).Contains(Part(MaterialFormParts.Bark)) && TilesOf(ItemIds.Stick).Contains(BlockRegistry.TileWoodEnd), $"Stock: schräger Ast mit Rinde und Holz an den Enden: {stick}");
         var wood = Models.ItemForm(ItemIds.Firewood)!;
-        Assert.True(wood.Count(b => b.Tile == BlockRegistry.TileLogSide && b.EndTile == BlockRegistry.TileLogTop) == 3 && TilesOf(ItemIds.Firewood).Contains(BlockRegistry.TileToolCord), "Feuerholz: drei Scheite mit Rinde und Jahresringen, gebunden");
+        Assert.True(TilesOf(ItemIds.Firewood).SetEquals([BlockRegistry.TileLogSide, BlockRegistry.TileSplit0, BlockRegistry.TileLogTop]) && wood.All(b => b.EndTile == BlockRegistry.TileLogTop || b.Y1 - b.Y0 < 1),
+            "Feuerholz: ein gespaltenes Scheit mit Rinde, Spaltflächen und Jahresringen, nicht gebunden");
         var grass = Models.ItemForm(ItemIds.DryGrass)!;
         Assert.True(grass.Count(b => b.Tile == Part(MaterialFormParts.Straw) && b.RotZ != 0) >= 10 && grass.Select(b => MathF.Round(b.RotZ / 4)).Distinct().Count() >= 5, "Trockengras: gefächerte Halme");
         Assert.True(TilesOf(ItemIds.PlantFiber).Contains(Part(MaterialFormParts.FiberGreen)) && Models.ItemForm(ItemIds.PlantFiber)!.Count(b => b.RotZ != 0) >= 10, "Pflanzenfaser: geknickte Fäden");

@@ -180,3 +180,18 @@ Unter {0} °C fällt Schnee. Er bleibt auf festen Blöcken und Laub liegen, deck
 # {0} Weather.ThunderAbove:0
 Bei starkem Regen über {0} °C gewittert es.
 	Heavy rain above {0} °C brings thunderstorms.
+Nässe
+	Wetness
+Regen unter freiem Himmel macht dich nass, starker schneller. Schnee und Nieselregen machen nicht nass, denn du trocknest schneller, als sie nässen. Wer schwimmt, ist gleich ganz nass; durch flaches Wasser zu waten macht nichts.
+	Rain under the open sky makes you wet, heavy rain faster. Snow and drizzle do not make you wet, as you dry faster than they soak you. Swimming soaks you at once; wading through shallow water does nothing.
+# {0} WetRules.Chill(1):0.#
+Nass frierst du eher: Durchnässt fühlt es sich bis zu {0} °C kälter an, beim Trocknen immer weniger.
+	Being wet makes you cold sooner: soaking wet, it feels up to {0} °C colder, less and less as you dry.
+# {0} WetRules.DryHours:0
+Du trocknest auch, während es regnet. Ohne neue Nässe bist du nach etwa {0} Spielstunde trocken, am Feuer doppelt so schnell.
+	You dry even while it is raining. With nothing new soaking you, you are dry after about {0} game hour, twice as fast by a fire.
+# {0} N(ItemIds.StrawHat), {1} N(ItemIds.BeeHat), {2} N(ItemIds.FurHat)
+Ein {0} oder ein {1} hält den Regen fast ganz ab, eine {2} zur Hälfte.
+	A {0} or a {1} keeps off almost all of the rain, a {2} half of it.
+Wie nass du bist, steht im Charakterfenster (~character~).
+	The character window (~character~) shows how wet you are.

@@ -1,4 +1,5 @@
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Meshing;
@@ -96,7 +97,8 @@ public static partial class Models
                 break;
             }
             default:
-                if (Tool(itemId) is { } tool) Emit(m, tool, 0, 0, 0, 1, 0); // Werkzeug mit Stiel und Kopf
+                if (ContentPacks.Owner(itemId) is not null && ItemForm(itemId) is { } packed) Emit(m, packed, -0.5f, -0.5f, -0.5f, 1, 0); // Inhaltspakete
+                else if (Tool(itemId) is { } tool) Emit(m, tool, 0, 0, 0, 1, 0); // Werkzeug mit Stiel und Kopf
                 else if (Shield(itemId) is { } shield) Emit(m, shield, 0, 0, 0, 1, 0);
                 else if (Modern.GroupOf(itemId) is not null && !Chiseled.Is(itemId)) Emit(m, ModernItem(itemId), -0.5f, -0.5f, -0.5f, 1, 0); // Moderne
                 else if (HealingForm(itemId) is { } healing) Emit(m, healing, -0.5f, -0.5f, -0.5f, 1, 0); // Heilmittel: Quader aus ihrem Stoff (Models.Healing.cs)

@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
@@ -66,6 +67,7 @@ public static class StackSizes
             ItemIds.Beeswax, ItemIds.WaxSheet, ItemIds.Hide, ItemIds.SoakedHide, ItemIds.ScrapedHide, ItemIds.TannedHide]),
         (32, [ItemIds.Egg, ItemIds.FertileEgg, ItemIds.CookedEgg, ItemIds.Dough, ItemIds.Bread, ItemIds.Quark, ItemIds.Grapes, ItemIds.Soybean, ItemIds.Peanut, ItemIds.HerbYarrow, ItemIds.HerbLavender,
             ItemIds.IceLump, ItemIds.Snow]),
+        .. ContentPacks.All.SelectMany(p => p.StackRows()), // Inhaltspakete
     ];
 
     /// <summary>Dinge, die absichtlich bei <see cref="ItemStack.MaxStack"/> bleiben. Bei Blöcken gilt das ohne Eintrag, außer sie arbeiten oder fassen etwas.</summary>
@@ -108,6 +110,7 @@ public static class StackSizes
         Shelves.Cupboard, Shelves.Sign, Furniture.Desk, RuinChests.PageItem, .. Cables.Kinds.Select(k => k.First), .. ElectricLamps.Kinds.Select(k => k.First),
         // Zäune und ihre Tore
         .. Fences.All, .. Fences.AllGates,
+        .. ContentPacks.All.SelectMany(p => p.WholeStacks()), // Inhaltspakete
     ];
 
     /// <summary>Alle Gegenstände, auf die das zutrifft.</summary>

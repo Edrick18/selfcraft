@@ -518,10 +518,16 @@ public sealed class PlayerBody
     /// <summary>Boden unter den Füßen oder höchstens eine Stufe tiefer: Weiter geht es beim Schleichen nicht über eine Kante.</summary>
     private bool HasGroundBelow(IBlockAccess world) => Hits(world, Position with { Y = Position.Y - StepHeight - StepSlack });
 
-    private bool IsInLiquid(IBlockAccess world)
+    private bool IsInLiquid(IBlockAccess world) => InLiquid(world, Position);
+
+    /// <summary>Ab so viel Wasser über den Füßen schwimmt man (zwei Drittel der Körpergröße); darunter watet man.</summary>
+    public const double SwimDepth = Height * 0.66;
+
+    /// <summary>Steht oder schwimmt jemand, dessen Füße hier sind, im Wasser? Mit <paramref name="depth"/>: Reicht es so hoch?</summary>
+    public static bool InLiquid(IBlockAccess world, Vec3d feet, double depth = 0.4)
     {
-        double y = Position.Y + 0.4;
-        var p = new Vec3d(Position.X, y, Position.Z).ToBlockPos();
+        double y = feet.Y + depth;
+        var p = new Vec3d(feet.X, y, feet.Z).ToBlockPos();
         ushort id = world.GetBlock(p.X, p.Y, p.Z);
         if (!BlockRegistry.IsLiquid(id)) return false;
         // Flaches, fließendes Wasser trägt nur, wenn man unter seiner Oberfläche ist.

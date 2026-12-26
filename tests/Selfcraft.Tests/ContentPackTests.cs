@@ -1,0 +1,352 @@
+using System.Collections.Concurrent;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Selfcraft.Core.Client;
+using Selfcraft.Core.Content;
+using Selfcraft.Core.Items;
+using Selfcraft.Core.Math;
+using Selfcraft.Core.Meshing;
+using Selfcraft.Core.Net;
+using Selfcraft.Core.Server;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Tests;
+
+/// <summary>Die Heimat der Inhaltspakete (docs/BEREICHE.md): die Bereiche, die zweite Gegenstandsreihe ab 20000, Nachrichten und Spielstand.</summary>
+public static class ContentPackTests
+{
+    private const ushort Bar = ItemIds.SecondRowFrom, Coin = ItemIds.SecondRowFrom + 1;
+
+    private static ItemStack S(ushort id, int count = 1) => new(id, count);
+
+    /// <summary>Probepaket an der Stelle von Paket 0: zwei Gegenstände, absichtlich nicht nach Kennung geordnet.</summary>
+    private sealed class ProbePack(params ItemDef[] extra) : ContentPack
+    {
+        public override ContentId Id => ContentId.Trade;
+
+        public override IEnumerable<ItemDef> Items() =>
+        [
+            new(Coin, "probe_coin", "Probemünze", BlockRegistry.TileStick),
+            new(Bar, "probe_bar", "Probebarren", BlockRegistry.TileStone),
+            .. extra,
+        ];
+    }
+
+    private sealed record ProbeMsg(int Number) : ContentMsg
+    {
+        public override ContentId Pack => ContentId.Trade;
+        public override byte Kind => 7;
+        protected override void WriteBody(BinaryWriter w) => w.Write(Number);
+    }
+
+    /// <summary>Probepaket an der Stelle von Paket 0, das jeden Haken mitschreibt.</summary>
+    private sealed class HookPack : ContentPack
+    {
+        public override ContentId Id => ContentId.Trade;
+
+        public int Ticks, Clicks, Saves, Coins = 12;
+        public int? Received, Applied, LoadedWorld, LoadedPlayer;
+        public bool FailWorld, FailPlayer, FailLeave, ListedWhenLeaving;
+        public string Watch = "Anna";
+        private readonly ConcurrentQueue<string> _news = new();
+        private readonly ConcurrentDictionary<int, bool> _gone = new();
+
+        public int Count(string what) => _news.Count(n => n == what);
+
+        public override void PlayerJoined(GameServer server, int player) => _news.Enqueue("join");
+
+        public override void PlayerDied(GameServer server, int player) => _news.Enqueue("died");
+
+        public override void PlayerLeaves(GameServer server, int player)
+        {
+            ListedWhenLeaving = server.PositionForTest(Watch) is not null;
+            _gone[player] = true;
+            _news.Enqueue("leave");
+            if (FailLeave) throw new InvalidOperationException("Absicht");
+        }
+
+        public override void Tick(GameServer server) => Ticks++;
+
+        public override bool UseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak)
+        {
+            if (block != BlockIds.Planks) return false;
+            Clicks++;
+            return true;
+        }
+
+        public override ContentMsg? ReadMessage(byte kind, BinaryReader r) => kind == 7 ? new ProbeMsg(r.ReadInt32()) : null;
+
+        public override void Receive(GameServer server, int player, ContentMsg msg)
+        {
+            Received = ((ProbeMsg)msg).Number;
+            server.SendContent(player, new ProbeMsg(Received.Value + 1));
+        }
+
+        public override void Apply(GameClient client, ContentMsg msg) => Applied = ((ProbeMsg)msg).Number;
+
+        public override JsonNode? SaveWorld(GameServer server) => FailWorld ? throw new InvalidOperationException("Absicht") : new JsonObject { ["uses"] = Clicks };
+
+        public override void LoadWorld(GameServer server, JsonElement data) => LoadedWorld = data.GetProperty("uses").GetInt32();
+
+        public override JsonNode? SavePlayer(GameServer server, int player)
+        {
+            Saves++;
+            return FailPlayer ? throw new InvalidOperationException("Absicht") : new JsonObject { ["coins"] = Coins, ["gone"] = _gone.ContainsKey(player) };
+        }
+
+        public override void LoadPlayer(GameServer server, int player, JsonElement data) => LoadedPlayer = data.GetProperty("coins").GetInt32();
+    }
+
+    [Test]
+    public static void EveryHookOfAPackIsCalledOnARunningServer()
+    {
+        var pack = new HookPack();
+        using var swapped = ContentPacks.UseForTest(pack);
+        string dir = MechanicsTests.TempDir();
+        try
+        {
+            using (var game = new BagServerTests.Game(dir))
+            {
+                game.Wait(() => pack.Ticks > 0, "Takt");
+                game.A.UseBlock(game.Feet.Offset(0, -1, 0));
+                game.Wait(() => pack.Clicks == 1, "Rechtsklick");
+                game.A.SendContent(new ProbeMsg(41));
+                game.Wait(() => pack.Applied == 42, "Nachricht hin und zurück");
+                Assert.Equal(41, pack.Received, "am Server angekommen");
+                Assert.True(game.Events.OfType<ClientEvent.ContentNews>().Any(e => e.Msg is ProbeMsg { Number: 42 }), "die Oberfläche erfährt davon");
+            }
+            Assert.True(pack.Saves > 0, "beim Abmelden gespeichert");
+            using (var again = new BagServerTests.Game(dir))
+                again.Wait(() => pack.LoadedWorld == 1 && pack.LoadedPlayer == 12, "Welt und Spieler geladen");
+        }
+        finally { MechanicsTests.Cleanup(dir); }
+    }
+
+    private static JsonElement? Kept(string dir, string name) =>
+        new WorldStorage(dir).LoadPlayer(name)?.Content is { } all && all.TryGetValue("trade", out var own) ? own : null;
+
+    [Test]
+    public static void PlayersComingDyingAndLeavingReachThePacks()
+    {
+        var pack = new HookPack();
+        using var swapped = ContentPacks.UseForTest(pack);
+        string dir = MechanicsTests.TempDir();
+        try
+        {
+            using (var game = new BagServerTests.Game(dir))
+            {
+                game.Wait(() => pack.Count("join") == 1, "gekommen, auch ohne Spielstand");
+                Assert.True(pack.LoadedPlayer is null, "zu laden gab es nichts");
+                game.Wait(() =>
+                {
+                    game.Server.AttackPlayerForTest("Anna", 1000, game.A.StartPosition + new Vec3d(2, 0, 0)); // wiederholt: kurz nach dem Start gilt noch die Schonfrist
+                    return pack.Count("died") == 1;
+                }, "gestorben");
+
+                pack.Watch = "Bert";
+                game.B = game.Join("Bert");
+                game.Wait(() => pack.Count("join") == 2, "Bert ist da");
+                pack.FailLeave = true; // wirft ein Paket beim Gehen, wird trotzdem gespeichert
+                game.B.Dispose();
+                game.B = null;
+                game.Wait(() => Kept(dir, "Bert")?.GetProperty("gone").GetBoolean() == true, "erst der Haken, dann gespeichert");
+                Assert.True(pack.Count("leave") == 1 && pack.ListedWhenLeaving, "er stand noch in der Liste");
+
+                (pack.FailLeave, pack.Watch) = (false, "Anna");
+                game.Server.Stop(); // Anna ist noch verbunden
+                Assert.True(pack.Count("leave") == 2 && pack.ListedWhenLeaving, "auch beim Herunterfahren");
+                Assert.True(Kept(dir, "Anna")?.GetProperty("gone").GetBoolean() == true, "und vor dem Speichern");
+            }
+        }
+        finally { MechanicsTests.Cleanup(dir); }
+    }
+
+    [Test]
+    public static void AThrowingPackKeepsItsOldStateAndStopsNothing()
+    {
+        var pack = new HookPack();
+        using var swapped = ContentPacks.UseForTest(pack);
+        string dir = MechanicsTests.TempDir();
+        try
+        {
+            using var game = new BagServerTests.Game(dir);
+            var log = new ConcurrentQueue<string>();
+            game.Server.Log += log.Enqueue;
+            var storage = new WorldStorage(dir);
+            int World() => storage.LoadContent()["trade"].GetProperty("uses").GetInt32();
+            int Player() => Kept(dir, "Anna")!.Value.GetProperty("coins").GetInt32();
+
+            (pack.Clicks, pack.Coins) = (5, 30);
+            game.Server.Save();
+            Assert.Equal(5, World(), "Welt");
+            Assert.Equal(30, Player(), "Spieler");
+
+            (pack.Clicks, pack.Coins, pack.FailWorld) = (9, 40, true);
+            game.Server.Save();
+            Assert.Equal(5, World(), "die Welt behält den alten Stand des Pakets");
+            Assert.Equal(40, Player(), "die Spieler werden trotzdem gespeichert");
+            Assert.True(log.Any(l => l.Contains("trade") && l.Contains("SaveWorld")), "gemeldet");
+
+            (pack.FailWorld, pack.FailPlayer, pack.Coins) = (false, true, 50);
+            game.Set(0, S(ItemIds.Stick, 3));
+            game.Server.Save();
+            Assert.Equal(9, World(), "die Welt ist wieder neu");
+            Assert.Equal(40, Player(), "der Spieler behält den alten Stand des Pakets");
+            Assert.True(storage.LoadPlayer("Anna")!.Slots.Any(x => x.Id == ItemIds.Stick && x.Count == 3), "alles andere von ihm ist gespeichert");
+            Assert.True(log.Any(l => l.Contains("SavePlayer")), "gemeldet");
+        }
+        finally { MechanicsTests.Cleanup(dir); }
+    }
+
+    private sealed class BlockPack(params BlockDef[] blocks) : ContentPack
+    {
+        public override ContentId Id => ContentId.Trade;
+        public override IEnumerable<BlockDef> Blocks() => blocks;
+    }
+
+    [Test]
+    public static void DoubleBlockKeysAreRefused()
+    {
+        const int first = BlockIds.ContentFrom;
+        static BlockDef B(int id, string key) => new((ushort)id, key, "Probeblock", RenderKind.Opaque, true, 1, BlockIds.Air, BlockRegistry.TileStone, BlockRegistry.TileStone, BlockRegistry.TileStone);
+        var taken = BlockRegistry.All.Select(d => d.Key).ToList();
+        Assert.Equal(2, ContentPacks.BlocksOf([new BlockPack(B(first, "probe_a"), B(first + 1, "probe_a_1"))], taken).Length, "Zustände mit Nummer gehen");
+        Refused(() => ContentPacks.BlocksOf([new BlockPack(B(first, "probe_a"), B(first + 1, "probe_a"))], taken), "zweimal im Paket");
+        Refused(() => ContentPacks.BlocksOf([new BlockPack(B(first, "stone"))], taken), "ein Kennwort aus dem Bestand");
+        Refused(() => ContentPacks.BlocksOf([new BlockPack(B(first, "probe_a"), B(first, "probe_b"))], taken), "Kennung doppelt");
+    }
+
+    private static void Refused(Action act, string what)
+    {
+        try { act(); }
+        catch (Exception e) when (e is InvalidOperationException or InvalidDataException or ArgumentOutOfRangeException) { return; }
+        Assert.True(false, $"{what}: sollte abgewiesen werden");
+    }
+
+    [Test]
+    public static void EveryPackHasItsOwnRanges()
+    {
+        Assert.Equal(Enum.GetValues<ContentId>().Length, ContentPacks.All.Count, "je Nummer ein Paket");
+        for (int i = 0; i < ContentPacks.All.Count; i++)
+        {
+            var p = ContentPacks.All[i];
+            Assert.Equal((ContentId)i, p.Id, "Reihenfolge");
+            Assert.Equal(20000 + i * 200, p.FirstItem, $"{p.Key}: Gegenstände");
+            Assert.Equal(15000 + i * 200, p.FirstBlock, $"{p.Key}: Blöcke");
+            Assert.Equal(10000 + i * 200, p.FirstRecipe, $"{p.Key}: Rezepte");
+            Assert.Equal(5000 + i * 100, p.FirstProbe, $"{p.Key}: Proben");
+            Assert.True(p.FirstItem + ContentPacks.ItemsPerPack <= ItemIds.SecondRowEnd && p.FirstBlock + ContentPacks.BlocksPerPack <= BlockIds.ContentEnd, $"{p.Key}: passt in die Reihen");
+            Assert.True(p.FirstRecipe + ContentPacks.RecipesPerPack <= short.MaxValue, $"{p.Key}: Rezeptnummern gehen als zwei Byte über das Netz");
+            Assert.True(p.FirstEntity + ContentPacks.EntitiesPerPack - 1 <= byte.MaxValue && p.FirstContainer + ContentPacks.ContainersPerPack - 1 <= byte.MaxValue
+                && p.FirstToolKind + ContentPacks.ToolKindsPerPack - 1 <= byte.MaxValue && p.FirstSound + ContentPacks.SoundsPerPack - 1 <= ushort.MaxValue, $"{p.Key}: Zahlen der Aufzählungen passen in ihren Typ");
+            Assert.True(ContentPacks.Owner(p.FirstItem) == p && ContentPacks.Owner((ushort)(p.FirstBlock + ContentPacks.BlocksPerPack - 1)) == p, $"{p.Key}: Besitzer");
+        }
+        // Was nicht aus einem Paket kommt, steht in keinem Paketbereich
+        var made = ContentPacks.Recipes().Select(r => r.Id).ToHashSet();
+        foreach (var r in Recipes.All) Assert.True(r.Id < ContentPacks.RecipesFrom || r.Id >= ContentPacks.RecipesFrom + ContentPacks.All.Count * ContentPacks.RecipesPerPack || made.Contains(r.Id), $"Rezept {r.Id} liegt in einem Paketbereich");
+        foreach (var d in ItemRegistry.All.Where(d => ItemRegistry.IsSecondRow(d.Id)))
+            Assert.True(ContentPacks.Owner(d.Id)!.Items().Any(x => x.Id == d.Id), $"{d.Key} ({d.Id}) gehört keinem Paket");
+        var twice = ItemRegistry.All.GroupBy(d => d.Key).Where(g => g.Count() > 1 && g.Any(d => ContentPacks.Owner(d.Id) is not null)).Select(g => g.Key);
+        Assert.Equal("", string.Join(", ", twice), "kein Kennwort eines Pakets gibt es zweimal, auch nicht Block und Gegenstand");
+        for (int id = BlockIds.ContentFrom; id < BlockIds.ContentEnd; id++)
+            if (BlockRegistry.Exists((ushort)id)) Assert.True(ContentPacks.Owner((ushort)id)!.Blocks().Any(b => b.Id == id), $"Block {id} gehört keinem Paket");
+    }
+
+    [Test]
+    public static void TheSecondRowIsAnItemRow()
+    {
+        Assert.True(!ItemRegistry.Exists(Bar), "vorher leer");
+        using (ItemRegistry.UseContentItemsForTest(new ProbePack()))
+        {
+            Assert.True(ItemRegistry.IsSecondRow(Bar) && !ItemRegistry.IsBlockId(Bar), "ein Gegenstand, kein Block");
+            Assert.True(ItemRegistry.Exists(Bar) && ItemRegistry.Exists(Coin) && ItemRegistry.Known(Coin), "bekannt");
+            Assert.Equal("probe_bar", ItemRegistry.Get(Bar).Key, "nach Kennung");
+            Assert.True(!ItemRegistry.Get(Bar).IsBlock, "kein Block");
+            Assert.Equal(64, ItemRegistry.MaxStack(Bar), "ohne Zeile volle Stapel");
+            Assert.True(ItemRegistry.All.Count(d => d.Id is Bar or Coin) == 2, "in der Liste");
+            Assert.Equal(Coin, ItemRegistry.Find("probe_coin")!.Id, "nach dem Kennwort");
+            Assert.True(!ItemRegistry.Exists(Bar + 2), "die Lücke dahinter ist leer");
+            Refused(() => ItemRegistry.Get(Bar + 2), "leere Kennung");
+            // Die Nachbarn bleiben Blöcke: davor der Bereich der Paketblöcke, dahinter alles Weitere
+            Assert.True(ItemRegistry.IsBlockId(ItemIds.SecondRowFrom - 1) && ItemRegistry.IsBlockId(ItemIds.SecondRowEnd) && ItemRegistry.IsBlockId(BlockIds.ExtraFrom), "Blockkennungen");
+            Assert.True(!ItemRegistry.IsBlockId(ItemIds.FirstItem) && !ItemRegistry.Exists(ItemIds.SecondRowEnd), "die erste Reihe wie bisher");
+        }
+        Assert.True(!ItemRegistry.Exists(Bar), "nachher wieder leer");
+    }
+
+    [Test]
+    public static void WrongItemsAreRefused()
+    {
+        Refused(() => ContentPacks.ItemsOf([new ProbePack(new ItemDef(Bar + 200, "probe_far", "Probeding", BlockRegistry.TileStick))], []), "außerhalb des Bereichs");
+        Refused(() => ContentPacks.ItemsOf([new ProbePack(new ItemDef(Bar, "probe_twice", "Probeding", BlockRegistry.TileStick))], []), "Kennung doppelt");
+        Refused(() => ItemRegistry.UseContentItemsForTest(new ProbePack(new ItemDef(Bar + 2, "stick", "Probeding", BlockRegistry.TileStick))), "Kennwort eines alten Gegenstands");
+    }
+
+    [Test]
+    public static void TheSecondRowGoesOverTheNet()
+    {
+        using var row = ItemRegistry.UseContentItemsForTest(new ProbePack());
+        var sent = new InventoryUpdateMsg([S(Bar, 5), ItemStack.Empty], 0, S(Coin, 2), [S(Coin, 64)], [], S(Bar)) { Layout = 3 };
+        var back = (InventoryUpdateMsg)Protocol.Decode(Protocol.Encode(sent).AsSpan(4));
+        Assert.True(back.Equals(sent), "Inventar hin und zurück");
+    }
+
+    [Test]
+    public static void TheSecondRowIsSavedAndLoaded()
+    {
+        using var row = ItemRegistry.UseContentItemsForTest(new ProbePack());
+        string dir = MechanicsTests.TempDir();
+        try
+        {
+            using (var game = new BagServerTests.Game(dir))
+            {
+                game.Set(0, S(Bar, 5));
+                game.Set(1, S(Coin, 33));
+            }
+            using (var again = new BagServerTests.Game(dir))
+                again.Wait(() => again.A.Inventory[0] == S(Bar, 5) && again.A.Inventory[1] == S(Coin, 33), "nach dem Neustart noch im Inventar");
+        }
+        finally { MechanicsTests.Cleanup(dir); }
+    }
+
+    [Test]
+    public static void TheSecondRowHasAnIcon()
+    {
+        using var row = ItemRegistry.UseContentItemsForTest(new ProbePack());
+        Assert.Equal(ItemLook.Flat, Models.LookOf(Bar), "kein Block, also aus der Kachel");
+        Assert.True(Models.Item(Bar).Positions.Count > 0, "Form in der Hand");
+        Assert.Equal((ushort)0, BodyIcons.Subject(Bar), "im Fach das gemalte Bild");
+        var tile = TextureAtlas.BuildTileRgba(ItemRegistry.Get(Bar).Tile);
+        Assert.True(Enumerable.Range(0, tile.Length / 4).Any(i => tile[i * 4 + 3] > 0), "und das ist nicht leer");
+    }
+
+    [Test]
+    public static void PackMessagesTravelInOneEnvelope()
+    {
+        Assert.Equal((byte)248, (byte)MessageType.Content, "vereinbarte Nummer");
+        var frame = Protocol.Encode(new ProbeMsg(42));
+        Assert.True(frame.Length == 11 && frame[4] == 248 && frame[5] == (byte)ContentId.Trade && frame[6] == 7 && BitConverter.ToInt32(frame, 7) == 42, "Paket, Unterart, Inhalt");
+        Refused(() => Protocol.Decode(frame.AsSpan(4)), "eine Unterart, die das Paket nicht kennt");
+        Refused(() => Protocol.Decode([248, 200, 0]), "ein Paket, das es nicht gibt");
+    }
+
+    [Test]
+    public static void PackStateIsSaved()
+    {
+        string dir = MechanicsTests.TempDir();
+        try
+        {
+            var storage = new WorldStorage(dir);
+            storage.SaveContent(new());
+            Assert.True(!File.Exists(Path.Combine(dir, "content.json")), "ohne Inhalt keine Datei");
+            var state = new Dictionary<string, JsonElement> { ["trade"] = JsonSerializer.SerializeToElement(new { coins = 3 }) };
+            storage.SaveContent(state);
+            Assert.Equal(3, storage.LoadContent()["trade"].GetProperty("coins").GetInt32(), "Welt");
+            storage.SavePlayer("Anna", new PlayerData { Content = state });
+            Assert.Equal(3, storage.LoadPlayer("Anna")!.Content!["trade"].GetProperty("coins").GetInt32(), "Spieler");
+            storage.SaveContent(new());
+            Assert.Equal(0, storage.LoadContent().Count, "geleert");
+        }
+        finally { MechanicsTests.Cleanup(dir); }
+    }
+}

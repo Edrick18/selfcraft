@@ -48,6 +48,7 @@ public static class CharacterSheet
         new("Leben", st is null ? Unknown : $"{st.Health:0.0} / {st.MaxHealth:0.0}"),
         new("Sättigung", st is null ? Unknown : $"{st.Satiety:0} / {Vitals.MaxSatiety:0}"),
         new("Körpertemperatur", st is null ? Unknown : $"{st.BodyTemperature:0.0} °C"),
+        new("Nässe", st is null ? Unknown : WetRules.Word(st.Wetness)),
         new("Lauftempo", Percent(WalkFactor(armor))),
         new("Wundheilung", st is null ? Unknown : Percent(st.Healing)),
         new("Verbandsdauer", Percent(BandageFactor(armor))),

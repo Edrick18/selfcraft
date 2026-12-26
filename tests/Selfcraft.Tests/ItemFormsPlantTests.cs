@@ -465,8 +465,7 @@ public static class ItemFormsPlantTests
         }
         // Eicheln und Stecklinge haben ihre eigenen Stoffe
         Assert.True(Has(ItemIds.OakSeed, PlantParts.Acorn) && Has(ItemIds.OakSeed, PlantParts.AcornCap), "Eichensamen: Nuss und Hütchen");
-        Assert.True(Form(ItemIds.OakSeed).Count(b => b.Tile == PlantParts.Tile(PlantParts.Acorn)) >= 9, "Eichensamen: drei Eicheln");
-        Assert.True(Form(ItemIds.OakSeed).Any(b => b.RotX > 60), "Eichensamen: einige liegen");
+        Assert.True(Form(ItemIds.OakSeed).Select(b => (b.Ox, b.Oy, b.Oz)).Distinct().Count() == 1, "Eichensamen: eine einzelne Eichel, alles um dieselbe Mitte");
         Assert.True(Has(ItemIds.CassavaSeeds, PlantParts.Cassava) && TilesOf(ItemIds.CassavaSeeds).Contains(HealingParts.Tile(HealingParts.Twine)), "Maniokstecklinge: Holz, mit Zwirn gebunden");
         Assert.True(Form(ItemIds.CassavaSeeds).Count(b => b.Tile == PlantParts.Tile(PlantParts.Cassava)) == 4, "Maniokstecklinge: vier Stücke");
     }

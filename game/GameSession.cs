@@ -538,6 +538,9 @@ public partial class GameSession : Node3D
         _tunes.Hear(e);
         switch (e)
         {
+            case ClientEvent.ContentNews news:
+                ContentNews(news.Msg); // game/content/
+                break;
             case ClientEvent.RulesChanged:
                 Lexicon.Rules = _client.Rules;
                 break;

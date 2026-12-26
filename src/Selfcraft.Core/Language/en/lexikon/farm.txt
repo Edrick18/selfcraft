@@ -47,6 +47,14 @@ Mit der Sense mähst du bis zu 6 Felder auf einmal; jedes Feld nutzt sie einen P
 	With the scythe you mow up to 6 blocks at once; each block costs it one point of durability. The sickle brings in a bigger harvest.
 Wilde Pflanzen wachsen nur langsam und geben ein Viertel der Ernte (aber ganz normal Samen). An ihnen findest du die ersten Samen.
 	Wild plants grow slowly and give a quarter of the harvest (but the normal amount of seeds). They are where you find your first seeds.
+Wild auf dem Acker
+	Animals in your fields
+Hasen, Hirsche (auch Rehe, Elche und Rentiere), Ziegen, Wildschweine und Wildschafe fressen junge Feldfrüchte. Die angefressene Pflanze ist weg.
+	Hares, deer (including roe deer, moose and reindeer), goats, wild boar and wild sheep eat young crops. A plant they have eaten is gone.
+Jung sind die ersten Stufen: bei Sorten mit vier Stufen die ersten zwei, bei Reis, Fenchel und Süßholz die ersten drei, beim Maniok die ersten vier. Zwiebeln, Ananas und Kürbis lassen sie stehen.
+	Young means the first stages: the first two for crops with four stages, the first three for rice, fennel and licorice, the first four for cassava. They leave onions, pineapples and pumpkins alone.
+Ein Zaun oder ein geschlossenes Zauntor um das Feld hält sie ab.
+	A fence or a closed fence gate around the field keeps them out.
 Nährstoffe und Dünger
 	Nutrients and fertilizer
 # {0} string.Join(", ", Nutrients.Names)

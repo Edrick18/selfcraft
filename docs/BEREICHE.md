@@ -1,0 +1,123 @@
+# Bereiche für die Inhaltspakete
+
+Stand: Protokoll 96. Jedes Paket hat eine Nummer n (`ContentId`, nie umnummerieren) und eine eigene Heimat. Die Bereiche rechnet `ContentPack` aus n; wer ein Paket baut, nimmt `FirstItem`, `FirstBlock` und so fort statt fester Zahlen.
+Die Baulisten sind `items.md` und `mechaniken.md` in `E:\selfcraft_tmp\vergleich\` (außerhalb des Repos).
+
+## Vergabetabelle
+
+| n | Paket | Gegenstände | Blöcke | Kacheln | Nachrichten | Rezepte | Proben | Dateien |
+|---|---|---|---|---|---|---|---|---|
+| 0 | Handel (`Trade`) | 20000–20199 | 15000–15199 | `TileCount` | 248 / 0 | 10000–10199 | 5000–5099 | `Content/Trade/`, `game/content/Trade*.cs`, `en/pakete/trade.txt` |
+| 1 | Reiten und Fallen (`Riding`) | 20200–20399 | 15200–15399 | `TileCount` | 248 / 1 | 10200–10399 | 5100–5199 | `Content/Riding/`, `game/content/Riding*.cs`, `en/pakete/riding.txt` |
+| 2 | Tierarten (`Wildlife`) | 20400–20599 | 15400–15599 | `TileCount` | 248 / 2 | 10400–10599 | 5200–5299 | `Content/Wildlife/`, `game/content/Wildlife*.cs`, `en/pakete/wildlife.txt` |
+| 3 | Werkzeuge (`Tools`) | 20600–20799 | 15600–15799 | `TileCount` | 248 / 3 | 10600–10799 | 5300–5399 | `Content/Tools/`, `game/content/Tools*.cs`, `en/pakete/tools.txt` |
+| 4 | Wasser und Acker (`Water`) | 20800–20999 | 15800–15999 | `TileCount` | 248 / 4 | 10800–10999 | 5400–5499 | `Content/Water/`, `game/content/Water*.cs`, `en/pakete/water.txt` |
+| 5 | Obstgarten (`Orchard`) | 21000–21199 | 16000–16199 | `TileCount` | 248 / 5 | 11000–11199 | 5500–5599 | `Content/Orchard/`, `game/content/Orchard*.cs`, `en/pakete/orchard.txt` |
+| 6 | Erze, Metalle, Gestein (`Ores`) | 21200–21399 | 16200–16399 | `TileCount` | 248 / 6 | 11200–11399 | 5600–5699 | `Content/Ores/`, `game/content/Ores*.cs`, `en/pakete/ores.txt` |
+| 7 | Chromleder und Chemie (`Chemistry`) | 21400–21599 | 16400–16599 | `TileCount` | 248 / 7 | 11400–11599 | 5700–5799 | `Content/Chemistry/`, `game/content/Chemistry*.cs`, `en/pakete/chemistry.txt` |
+| 8 | Sprengen (`Blasting`) | 21600–21799 | 16600–16799 | `TileCount` | 248 / 8 | 11600–11799 | 5800–5899 | `Content/Blasting/`, `game/content/Blasting*.cs`, `en/pakete/blasting.txt` |
+| 9 | Kleidung und Rüstung, auch Abnutzung der Kleidung (`Clothing`) | 21800–21999 | 16800–16999 | `TileCount` | 248 / 9 | 11800–11999 | 5900–5999 | `Content/Clothing/`, `game/content/Clothing*.cs`, `en/pakete/clothing.txt` |
+| 10 | Wetter und Wege (`Weather`) | 22000–22199 | 17000–17199 | `TileCount` | 248 / 10 | 12000–12199 | 6000–6099 | `Content/Weather/`, `game/content/Weather*.cs`, `en/pakete/weather.txt` |
+| 11 | Lager (`Chests`) | 22200–22399 | 17200–17399 | `TileCount` | 248 / 11 | 12200–12399 | 6100–6199 | `Content/Chests/`, `game/content/Chests*.cs`, `en/pakete/chests.txt` |
+| 12 | Käse, Insekten, Bambus (`Forage`) | 22400–22599 | 17400–17599 | `TileCount` | 248 / 12 | 12400–12599 | 6200–6299 | `Content/Forage/`, `game/content/Forage*.cs`, `en/pakete/forage.txt` |
+| 13 | Schreiben (`Writing`) | 22600–22799 | 17600–17799 | `TileCount` | 248 / 13 | 12600–12799 | 6300–6399 | `Content/Writing/`, `game/content/Writing*.cs`, `en/pakete/writing.txt` |
+| 14 | Wurfwaffen und Fahrt (`Thrown`) | 22800–22999 | 17800–17999 | `TileCount` | 248 / 14 | 12800–12999 | 6400–6499 | `Content/Thrown/`, `game/content/Thrown*.cs`, `en/pakete/thrown.txt` |
+| 15 | Schutz und Mehrspieler (`Protection`) | 23000–23199 | 18000–18199 | `TileCount` | 248 / 15 | 13000–13199 | 6500–6599 | `Content/Protection/`, `game/content/Protection*.cs`, `en/pakete/protection.txt` |
+| 16 | Entdecken (`Explore`) | 23200–23399 | 18200–18399 | `TileCount` | 248 / 16 | 13200–13399 | 6600–6699 | `Content/Explore/`, `game/content/Explore*.cs`, `en/pakete/explore.txt` |
+| 17 | Klassen (`Classes`) | 23400–23599 | 18400–18599 | `TileCount` | 248 / 17 | 13400–13599 | 6700–6799 | `Content/Classes/`, `game/content/Classes*.cs`, `en/pakete/classes.txt` |
+| 18 | Welt und Modi (`Modes`) | 23600–23799 | 18600–18799 | `TileCount` | 248 / 18 | 13600–13799 | 6800–6899 | `Content/Modes/`, `game/content/Modes*.cs`, `en/pakete/modes.txt` |
+
+Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrücklicher Zahl eintragen):
+
+| n | Paket | EntityKind | ContainerKind | ToolKind | Sound |
+|---|---|---|---|---|---|
+| 0 | `Trade` | 50–59 | 199–201 | 60–63 | 1000–1019 |
+| 1 | `Riding` | 60–69 | 202–204 | 64–67 | 1020–1039 |
+| 2 | `Wildlife` | 70–79 | 205–207 | 68–71 | 1040–1059 |
+| 3 | `Tools` | 80–89 | 208–210 | 72–75 | 1060–1079 |
+| 4 | `Water` | 90–99 | 211–213 | 76–79 | 1080–1099 |
+| 5 | `Orchard` | 100–109 | 214–216 | 80–83 | 1100–1119 |
+| 6 | `Ores` | 110–119 | 217–219 | 84–87 | 1120–1139 |
+| 7 | `Chemistry` | 120–129 | 220–222 | 88–91 | 1140–1159 |
+| 8 | `Blasting` | 130–139 | 223–225 | 92–95 | 1160–1179 |
+| 9 | `Clothing` | 140–149 | 226–228 | 96–99 | 1180–1199 |
+| 10 | `Weather` | 150–159 | 229–231 | 100–103 | 1200–1219 |
+| 11 | `Chests` | 160–169 | 232–234 | 104–107 | 1220–1239 |
+| 12 | `Forage` | 170–179 | 235–237 | 108–111 | 1240–1259 |
+| 13 | `Writing` | 180–189 | 238–240 | 112–115 | 1260–1279 |
+| 14 | `Thrown` | 190–199 | 241–243 | 116–119 | 1280–1299 |
+| 15 | `Protection` | 200–209 | 244–246 | 120–123 | 1300–1319 |
+| 16 | `Explore` | 210–219 | 247–249 | 124–127 | 1320–1339 |
+| 17 | `Classes` | 220–229 | 250–252 | 128–131 | 1340–1359 |
+| 18 | `Modes` | 230–239 | 253–255 | 132–135 | 1360–1379 |
+
+## Inhalt je Paket
+
+| Paket | Inhalt | Bauliste |
+|---|---|---|
+| `Trade` | Handel: Händler, Münzen, Auktionshaus, Schatzkarten | mechaniken A, items 14.1 |
+| `Riding` | Reiten und Fallen | mechaniken B, items 7.1–7.9 |
+| `Wildlife` | Tierarten: Fuchs, Waschbär, Hyäne, Gazelle, Wapiti | mechaniken L |
+| `Tools` | Werkzeuge: Schere, Schraubenschlüssel, Schleifstein, Brecheisen, Wurmgrunzstock | items 1.2–1.4, 1.8; mechaniken 1.22 |
+| `Water` | Wasser und Acker: Wasser versetzen, Gießkanne, Wild frisst die Felder | mechaniken C, items 1.1 |
+| `Orchard` | Obstgarten: Obstbäume, Stecklinge, Veredeln, Oliven | mechaniken D, items 5.1, 5.2, 6.1 |
+| `Ores` | Erze, Metalle, Gestein: Silber, Legierungen, Meteoreisen, Schamotte, Nahsuche | mechaniken G, items 8.1, 8.4–8.7, 8.11–8.13, 8.16–8.21 |
+| `Chemistry` | Chromleder und Chemie: Schwefelsäure, robustes Leder, Borax, Alaun, Häute salzen | items 8.2, 8.3, 8.14, 8.15; mechaniken 2.9 |
+| `Blasting` | Sprengen: Sprengpulver und Bomben | items 2.1, 2.2; mechaniken 1.11 |
+| `Clothing` | Kleidung und Rüstung, auch Abnutzung der Kleidung | items 3.1, 3.2, 4.1–4.4; mechaniken 2.4 |
+| `Weather` | Wetter und Wege: Nässe, Schneeschichten, Schneeschaufel, Wege | mechaniken E, items 1.9 |
+| `Chests` | Lager: große Truhe, Kiste, Krug, Formenständer | items 9.1–9.4 |
+| `Forage` | Käse, Insekten, Bambus | items 5.3–5.6 |
+| `Writing` | Schreiben: Sieb, Pergament, Tinte, Buch, Wegweiser | items 1.5, 8.8–8.10, 14.2; mechaniken 1.20 |
+| `Thrown` | Wurfwaffen und Fahrt: Schleuder, Bienengranate, Schneeball, Strohpuppe, Steinanker, Webleinen | items 2.3–2.5, 12.2, 12.3, 14.3; mechaniken 1.18 |
+| `Protection` | Schutz und Mehrspieler: Verstärken, Schloss, Land, Verwaltung | mechaniken H, items 1.6, 1.7 |
+| `Explore` | Entdecken: unterirdische Anlagen, Translokatoren, Gleiter, Beutekrüge | mechaniken I, items 12.1 |
+| `Classes` | Klassen | mechaniken F |
+| `Modes` | Welt und Modi: Kreativ, Zuschauen, Welteinstellungen, Lava, Blitzableiter | mechaniken K, items 13.1 |
+
+## Die Bereiche
+
+- **Gegenstände:** Die zweite Reihe liegt in 20000–29999 (`ItemIds.SecondRowFrom`). Die erste (1000–3999) ist fast voll und bleibt, wie sie ist. Unter 32768, weil manche Stellen Kennungen in Bits packen.
+- **Blöcke:** 15000–19999 (`BlockIds.ContentFrom`), hinter den Zäunen. Karte und Fernland packen ein Bit neben die Kennung, deshalb auch hier unter 32768.
+- **Kacheln:** ohne feste Nummern. Ein Paket nennt `TileCount`, `FirstTile` vergibt der Start hinter den Trümmern. Kachelnummern stehen in keinem Spielstand und gehen nicht über das Netz, also kostet ein leeres Paket nichts und zwei Pakete können sich nicht überschneiden.
+- **Nachrichten:** alle über `MessageType.Content` (248): Paketbyte, Unterart (0–255, je Paket ab 0), Inhalt. Ein Paket leitet von `ContentMsg` ab und liest in `ContentPack.ReadMessage`; `MessageType`, `Protocol.Read` und die Protokollversion bleiben unberührt.
+- **Rezepte:** 10000–13799; über das Netz gehen sie als zwei Byte.
+- **Proben:** Nummern der Probelauf-Fotos („5000_…“). Schritte meldet das Paket in `<Name>Steps` an.
+
+## So baut man ein Paket
+
+Nur eigene Dateien anfassen:
+
+1. `src/Selfcraft.Core/Content/<Name>/<Name>Pack.cs`: überschreiben, was gebraucht wird: `Items`, `Blocks`, `Recipes`, `StackRows`/`WholeStacks` (ohne Zeile meckert `StackSizeTests`), `Perish`, `Source`/`Explains`/`Uses`, `Pages`, `TileCount`/`Texel`, `ItemForm`/`BlockModel`, `ReadMessage`/`Receive`/`Apply`, `Tick`, `UseBlock`, `PlayerJoined`/`PlayerLeaves`/`PlayerDied`, `SaveWorld`/`LoadWorld`, `SavePlayer`/`LoadPlayer`.
+2. Ausführliches als `partial class GameServer`, `Lexicon`, `Models` … in weiteren Dateien desselben Ordners; die Paketklasse reicht durch.
+3. Spielseite in `game/content/<Name>.cs`: `partial void <Name>News` (Nachricht angekommen), `<Name>Click` (rechte Taste), `<Name>Steps` (Probelauf). Angemeldet sind sie in `game/content/ContentHooks.cs`.
+4. Übersetzungen erzeugt `Selfcraft.Texts schreiben`; alles aus dem Paketordner landet in `Language/en/pakete/<name>.txt`.
+5. Tests in eigene Dateien `tests/Selfcraft.Tests/<Name>Tests.cs`.
+
+`Blocks()` läuft, während die Blockliste entsteht: darin weder `ItemRegistry` noch `BlockRegistry.Get` benutzen.
+
+## Regeln für Haken und Kennwörter
+
+- **Kennwörter** (Gegenstände und Blöcke) sind einmalig im ganzen Spiel. Lagen und Zustände eines Blocks heißen `name_1`, `name_2`. Doppelte Block-Kennwörter brechen den Start ab.
+- **`PlayerJoined`** kommt bei jedem Beitritt, auch ohne Spielstand, nach `LoadPlayer`.
+- **`PlayerLeaves`** kommt beim Verlassen und beim Herunterfahren, bevor Raster und Mauszeiger zurückgelegt und gespeichert wird: Hier gibt ein Paket zurück, was es dem Spieler abgenommen hat.
+- **`PlayerDied`** kommt, bevor etwas fallen gelassen wird; was das Paket hier ins Inventar legt, folgt der Todesregel der Welt.
+- **Wirft** `SaveWorld`, `SavePlayer` oder einer der drei Spieler-Haken, wird das gemeldet; alles andere läuft weiter, und das Paket behält seinen letzten gespeicherten Stand. `LoadWorld`, `LoadPlayer`, `Tick`, `UseBlock` und `Receive` sind nicht so abgesichert.
+
+## Was trotzdem gemeinsam bleibt
+
+Diese Stellen haben keinen Haken. Wer sie braucht, ändert nur die eigene Zeile:
+
+- neue Werte in `EntityKind`, `ContainerKind`, `ToolKind`, `Sound` (Zahlen oben) und die Tabellen dazu (`Creatures`, `ContainerRules`, Klänge)
+- Weltentstehung (`Gen/`): `Trade`, `Orchard`, `Ores`, `Explore` und `Modes` greifen dort ein; ihre Zweige nacheinander zusammenführen
+- Anbau (`Farming.PlantedBy` und die Feldfrüchte), Kochen (`Cooking`, `Pies`), Rüstungsteile (`ArmorParts`), Metalle (`Metals`)
+- Welteinstellungen (`WorldSettings`, `WorldRules`) und Befehle
+
+## Abhängigkeiten zwischen Paketen
+
+- `Riding`: die Kastenfalle fängt auch den Fuchs, den Wapiti liefert `Wildlife`; Satteltaschen „fest“ brauchen das robuste Leder aus `Chemistry`; der Kauf beim Händler braucht `Trade`.
+- `Trade`: Silbermünzen brauchen das Silber aus `Ores`.
+- `Writing`: Pergament braucht Schere (`Tools`) oder Sieb (eigenes).
+- `Protection`: zwei Verstärkungsstufen brauchen Silber und Schwarzbronze aus `Ores`.
+- `Classes`: einzelne Werte brauchen Münzen (`Trade`), Krüge (`Explore`) und die Schleuder (`Thrown`).
+- Die Gießkanne baut `Water`, nicht `Tools`; die Schneeschaufel `Weather`; der Gleiter `Explore`; der Blitzableiter `Modes`.

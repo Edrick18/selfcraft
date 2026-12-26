@@ -619,6 +619,8 @@ Dunkelt Winkel, Fugen und den Boden dicht an Dingen ab (SSAO). Hohe Stufe: feine
 	Darkens corners, gaps and the ground close to things (SSAO). High level: finer and farther.
 Dünner Dunst in der Nähe, in dem die Sonne Lichtfahnen durch Laub und Fenster zeichnet. Höhere Stufen zeichnen sie feiner.
 	Thin haze nearby in which the sun draws shafts of light through leaves and windows. Higher levels draw them more finely.
+durchnässt
+	soaking wet
 Ecke der Tafel
 	Board corner
 Edelstahl ist für den Amboss zu zäh, er gehört ins Walzwerk.
@@ -773,6 +775,8 @@ Es regnet jetzt (bei Frost schneit es).
 	It is raining now (in frost it snows).
 Essen verdirbt
 	Food spoils
+etwas nass
+	slightly wet
 Farbe des Rahmens
 	Outline color
 Farbe dieser Linien.
@@ -1485,6 +1489,10 @@ Nachschärfen
 	Sharpening
 Name ungültig: 1 bis 16 Zeichen, nur Buchstaben, Ziffern, _ und -
 	Invalid name: 1 to 16 characters, only letters, digits, _ and -
+nass
+	wet
+Nässe
+	Wetness
 Natur
 	Nature
 Neben dem Abstich ist kein Hochofen-Herd.
@@ -1582,6 +1590,9 @@ Ohne {0} geht es nicht.
 	It does not work without the {0@Waffe}.
 Ohne: Das ganze Jahr bleibt grün, und es wird nie Winter.
 	Off: it stays green all year, and winter never comes.
+# {0} pack.Key, {1} hook, {2} e.Message
+Paket {0}: {1} ist gescheitert: {2}
+	Pack {0}: {1} failed: {2}
 # {0} For(b.BreedAt - now)
 Pause noch {0}
 	still resting for {0}
@@ -1889,6 +1900,8 @@ trächtig (wirft in {0})
 	pregnant (gives birth in {0})
 Tönt die Welt braun wie ein altes Foto.
 	Tints the world brown like an old photo.
+trocken
+	dry
 # {0} _calendar.ClockText
 Uhr: {0}
 	Clock: {0}

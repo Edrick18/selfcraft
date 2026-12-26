@@ -18,7 +18,7 @@ public static partial class Models
         if (id == ItemIds.Leather) return (MfLeather(), 10);
         if (id == ItemIds.Feather) return (MfFeather(), 12);
         if (id == ItemIds.Stick) return (MfStick(), 12);
-        if (id == ItemIds.Firewood) return (MfFirewood(), 10);
+        if (id == ItemIds.Firewood) return (MfFirewood(), MfFirewoodLong);
         if (id == ItemIds.PeatPiece) return (MfPeat(), 10.5f);
         if (id == ItemIds.DryGrass) return (MfDryGrass(), 11);
         if (id == ItemIds.PlantFiber) return (MfPlantFiber(), 10);
@@ -125,19 +125,37 @@ public static partial class Models
         return list;
     }
 
-    /// <summary>Feuerholz: drei gespaltene Scheite, zwei unten nebeneinander und eines obenauf, mit Zwirn zum Bündel gebunden; außen die Rinde, an den Enden die Jahresringe.</summary>
+    /// <summary>
+    /// Feuerholz: ein einzelnes gespaltenes Scheit, ein Viertel des Stamms, liegend: oben die frische Spaltfläche, vorn die gewölbte Rinde, an den Enden
+    /// ein Viertel der Jahresringe. Die Wölbung besteht aus sechs Stufen, jede aus Spaltholz und außen einer Schale Rinde. Gut doppelt so lang wie dick,
+    /// so liegt es im Fach quer (<see cref="BodyIcons.ViewOf"/>).
+    /// </summary>
     private static List<ModelBox> MfFirewood()
     {
-        int bark = BlockRegistry.TileLogSide, rings = BlockRegistry.TileLogTop, cord = BlockRegistry.TileToolCord;
-        return
+        int bark = BlockRegistry.TileLogSide, split = BlockRegistry.TileSplit0, rings = BlockRegistry.TileLogTop;
+        var list = new List<ModelBox>();
+        // je Stufe von oben: bis wohin nach vorn Spaltholz und Rinde reichen, und wo die etwas ausgerissenen Enden liegen
+        (float Wood, float Bark, float Near, float Far)[] steps =
         [
-            MfR(0, 0, 0, 9, 3, 3, bark, 0, 3, 0, 4.5f, 0, 1.5f, rings),
-            MfR(0.4f, 0, 3.1f, 9.4f, 3, 6.1f, bark, 0, -4, 0, 4.9f, 0, 4.6f, rings),
-            MfR(-0.2f, 3, 1.5f, 8.8f, 5.8f, 4.5f, bark, 0, 5, 0, 4.3f, 3, 3, rings),
-            MfB(3.8f, 5.8f, -0.1f, 4.8f, 6.2f, 6.2f, cord), MfB(3.8f, -0.4f, -0.1f, 4.8f, 0, 6.2f, cord),
-            MfB(3.8f, -0.4f, 6.1f, 4.8f, 6.2f, 6.5f, cord), MfB(3.8f, -0.4f, -0.5f, 4.8f, 6.2f, -0.1f, cord),
+            (5.0f, 6.0f, 0, 14), (4.8f, 5.8f, 0.1f, 14.15f), (4.3f, 5.4f, 0, 13.85f), (3.5f, 4.8f, 0.12f, 14), (2.2f, 4.0f, 0, 13.9f), (0, 2.6f, 0.15f, 13.75f),
         ];
+        for (int i = 0; i < steps.Length; i++)
+        {
+            var (wood, outer, x0, x1) = steps[i];
+            float top = steps.Length - i;
+            if (wood > 0) list.Add(new ModelBox(x0, top - 1, 0, x1, top, wood, split, rings, Grain: ModelBox.TurnedX));
+            list.Add(new ModelBox(x0, top - 1, wood, x1, top, outer, bark, rings, Grain: ModelBox.TurnedX));
+        }
+        // schon hier auf die Endgröße: die Mitte der Jahresringe gehört an die Spaltecke (oben hinten), der Rand ihrer Kachel außen an die Wölbung
+        var fitted = MfFit(list, MfFirewoodLong);
+        var core = fitted[0];
+        float zoom = 8 / (steps.Length * (core.Y1 - core.Y0));
+        float du = 0.5f - (1 - core.Y1 / 16) * zoom, dv = 0.5f - core.Z0 / 16 * zoom; // die gedrehte Maserung tauscht auch an den Enden die Achsen
+        return fitted.Select(b => b with { Zoom = zoom, Du = du, Dv = dv }).ToList();
     }
+
+    /// <summary>Längste Kante des Scheits in Pixeln.</summary>
+    private const float MfFirewoodLong = 12.5f;
 
     // ---------------- Gras, Fasern, Garn, Leinen ----------------
 

@@ -85,7 +85,7 @@ public static partial class Lexicon
                 "~use~ halten|reife Beeren pflücken, mit dem Messer Stecklinge schneiden, essen und trinken, sich oder andere Spieler verarzten, anzünden, Kadaver ausnehmen, melken, Waschpfanne auswaschen, Handmühle drehen, Obst pressen, Bogen spannen, Schusswaffe laden und anlegen",
                 "~wheel~|Feld der Schnellleiste wählen"),
             P.Text("Abbauen und Bauen reichen etwa 5 Blöcke weit."),
-            P.Text("Hältst du beim Benutzen zugleich die Taste zum Rennen (~sprint~), legst oder nimmst du mehr auf einmal; der Eimer schöpft und gießt dann nur einen Liter."),
+            P.Text("Hältst du beim Benutzen zugleich die Taste zum Rennen (~sprint~), legst oder nimmst du mehr auf einmal; der Eimer schöpft und füllt dann nur einen Liter. Auf den Boden gießt er nur mit dieser Taste, und dann alles."),
             P.Heading("Schleichen und Rechtsklick"),
             P.Text("Beim Schleichen (~sneak~ halten) wirkt Benutzen (~use~) anders:"),
             P.List(
@@ -176,6 +176,7 @@ public static partial class Lexicon
                 "Leben|jetzt und höchstens; abwechslungsreiches Essen hebt den Höchstwert",
                 $"Sättigung|bis {Vitals.MaxSatiety:0}; ist sie leer, verlierst du Leben",
                 $"Körpertemperatur|gesund sind {Vitals.NormalBodyTemperature:0} °C; unter {Vitals.FreezingBodyTemperature:0.#} °C frierst du und verlierst Leben",
+                "Nässe|von trocken bis durchnässt; Regen und Schwimmen machen nass, und wer nass ist, friert",
                 "Lauftempo|100 % ohne Last; schwere Rüstung macht langsamer",
                 "Wundheilung|wie schnell Wunden von selbst heilen: 100 % im Stehen, mehr im Sitzen und im Bett, 0 % mit leerem Magen",
                 "Verbandsdauer|wie lange du beim Verbinden hältst: 100 % ohne Rüstung, mit Rüstung länger",

@@ -476,13 +476,20 @@ Eimer: {0}. Er fasst {1} Liter. Mit dem leeren Eimer rechts auf Wasser füllt ih
 	Bucket: {0}. It holds {1} liters. Right-click water with the empty bucket to fill it.
 Umschalt + Rechtsklick stellt den Eimer mit allem, was darin ist, auf den Boden. Mit leerer Hand hebst du ihn auf.
 	Shift + right-click sets the bucket on the ground with everything in it. Pick it up with an empty hand.
-Wasser kippst du mit Rechtsklick auf den Boden aus. Andere Flüssigkeiten bleiben im Eimer.
-	Right-click the ground to pour out water. Other liquids stay in the bucket.
+Wasser kippst du mit Strg + Rechtsklick auf den Boden aus, immer den ganzen Eimer. Ohne Strg bleibt es drin, andere Flüssigkeiten immer.
+	Ctrl + right-click the ground to pour out water, always the whole bucket. Without Ctrl it stays in, other liquids always do.
+# {0} BlockIds.WaterFlowLevels
+Ein voller Eimer Süßwasser wird dabei zu einer Quelle. Sie fließt bis zu {0} Blöcke weit, und zwischen zwei Quellen entsteht eine neue: So füllst du Gräben und bewässerst Felder.
+	A full bucket of fresh water turns into a source. It flows up to {0} blocks, and a new source forms between two sources: this is how you fill ditches and water your fields.
+Mit dem leeren Eimer nimmst du die Quelle wieder mit. Flüsse bleiben, wie sie sind, und Seen und Meer füllen sich nach.
+	The empty bucket takes the source back. Rivers stay as they are, and lakes and the sea refill.
+Ein angebrochener Eimer und Meerwasser versickern nur. Mit Strg schöpfst du einen Liter, die Quelle bleibt.
+	A part-filled bucket and sea water just soak away. With Ctrl you scoop one liter and the source stays.
 # {0} Barrels.Liters
 Ein Fass fasst {0} Liter einer Flüssigkeit. Eimer rechts darauf: hineingießen, leerer Eimer: herausschöpfen.
 	A barrel holds {0} liters of one liquid. Right-click it with a full bucket to pour in, with an empty bucket to scoop out.
-Mit Strg schöpft und gießt der Eimer nur einen Liter: am Wasser, am Fass, an Tank, Siedepfanne und Destille und beim Auskippen.
-	With Ctrl the bucket scoops and pours only one liter: from water, at the barrel, the tank, the boiling pan and the still, and when you empty it.
+Mit Strg schöpft und gießt der Eimer nur einen Liter: am Wasser, am Fass, an Tank, Siedepfanne und Destille.
+	With Ctrl the bucket scoops and pours only one liter: from water, at the barrel, the tank, the boiling pan and the still.
 Fass und Eimer nehmen auch Eis und kühlen damit den Raum (Artikel Eis und Schnee).
 	Barrels and buckets also take ice, which cools the room (see Ice and snow).
 Tonbecher rechts auf ein Fass nimmt 1 Liter. Trinken: rechte Taste halten; der Becher bleibt dir.

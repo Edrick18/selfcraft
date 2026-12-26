@@ -153,6 +153,21 @@ public sealed partial class GameServer
         return best <= BlockIds.WaterFlowLevels ? best : -1;
     }
 
+    /// <summary>
+    /// Schöpfen nimmt die Quelle mit (Vintage Story), damit man Wasser versetzen kann: die angeklickte oder die darüber, sonst die an den Füßen, und davon
+    /// das oberste Wasser. Flusswasser, Wasserpflanzen und Reusen bleiben. Füllt sich die Stelle aus ihren Nachbarquellen sofort wieder (Meer, See), bleibt
+    /// sie, wie sie ist, und der Chunk gilt nicht als verändert.
+    /// </summary>
+    private void ScoopSource(BlockPos clicked, BlockPos feet)
+    {
+        var at = BlockRegistry.IsStillWater(_world.GetBlock(clicked)) ? clicked
+            : BlockRegistry.IsStillWater(_world.GetBlock(clicked.Offset(0, 1, 0))) ? clicked.Offset(0, 1, 0)
+            : BlockRegistry.IsStillWater(_world.GetBlock(feet)) ? feet : feet.Offset(0, -1, 0);
+        while (_world.GetBlock(at.Offset(0, 1, 0)) == BlockIds.Water) at = at.Offset(0, 1, 0);
+        if (_world.GetBlock(at) != BlockIds.Water || WantedWaterLevel(at, AllFaces) == 0) return;
+        SetPlant(at, BlockIds.Air);
+    }
+
     /// <summary>Kann Wasser in diesen Block laufen (Luft, hohes Gras)?</summary>
     private static bool CanWaterEnter(ushort id)
     {

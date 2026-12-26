@@ -59,10 +59,20 @@ public sealed partial class PhraseTable
     public static string AreaOf(string file)
     {
         string name = Path.GetFileNameWithoutExtension(file);
+        // Inhaltspakete (docs/BEREICHE.md): je eines eine eigene Datei, damit die Bauhelfer sich beim Übersetzen nicht in die Quere kommen
+        if (ContentPackOf(file) is { } pack) return "pakete/" + pack.ToLowerInvariant();
         if (file.Contains("Selfcraft.Core/Help/")) return "lexikon/" + (name.StartsWith("Guides.", StringComparison.Ordinal) ? name.Split('.')[1] : "Seiten").ToLowerInvariant();
         if (file.StartsWith("game/", StringComparison.Ordinal)) return "fenster";
         if (file.Contains("Selfcraft.Core/Items/")) return "gegenstaende";
         return file.Contains("Selfcraft.Core/Server/") || file.Contains("Selfcraft.Core/Net/") || file.Contains("Selfcraft.Core/Client/") || file.StartsWith("src/Selfcraft.Server/", StringComparison.Ordinal) ? "server" : "welt";
+    }
+
+    /// <summary>Aus welchem Paket ist die Datei? Src/Selfcraft.Core/Content/&lt;Name&gt;/… und game/content/&lt;Name&gt;….cs; sonst null.</summary>
+    private static string? ContentPackOf(string file)
+    {
+        const string core = "Selfcraft.Core/Content/", game = "game/content/";
+        if (file.IndexOf(core, StringComparison.Ordinal) is >= 0 and var at && file.IndexOf('/', at + core.Length) is > 0 and var slash) return file[(at + core.Length)..slash];
+        return file.StartsWith(game, StringComparison.Ordinal) && Path.GetFileNameWithoutExtension(file) is var own && own != "ContentHooks" ? own.Split('.')[0] : null;
     }
 
     /// <summary>Schreibt die Dateien neu: alphabetisch, das Lexikon in der Reihenfolge des Quelltexts, weil dort ein Satz auf den nächsten folgt.</summary>

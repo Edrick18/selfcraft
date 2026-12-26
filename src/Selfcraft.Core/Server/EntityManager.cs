@@ -473,6 +473,14 @@ internal sealed class CreatureBrain
     public double BushSeen { get; set; }
     public double NoBushUntil { get; set; }
 
+    // Und für die junge Feldfrucht (GameServer.Nibbling.cs); CropAt (Spielstunden): bis dahin geht es an kein Beet
+    public Selfcraft.Core.Math.BlockPos? Crop { get; set; }
+    public double CropNear { get; set; }
+    public double CropSince { get; set; }
+    public double CropSeen { get; set; }
+    public double NoCropUntil { get; set; }
+    public double CropAt { get; set; }
+
     // Monster und Licht (GameServer.Darkness), Zeiten in Sekunden
     public double Wary { get; set; }              // sucht so lange kein neues Ziel
     public Queue<Vec3d>? Path { get; set; }       // Weg ins Dunkle

@@ -1,4 +1,5 @@
 using Selfcraft.Core.Entities;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
@@ -503,6 +504,7 @@ public static partial class ItemCatalog
 
     private static string Found(ushort id)
     {
+        if (ContentPacks.Owner(id)?.Source(id) is { } own) return own; // Inhaltspakete
         if (Healing.Source(id) is { } healing) return healing;
         if (IceItems.Source(id) is { } frozen) return frozen;
         if (GunItems.Source(id) is { } powder) return powder;
@@ -694,7 +696,8 @@ public static partial class ItemCatalog
                                               || ArmorParts.IsPart(id) || ArmorParts.IsAssembled(id) || ArmorParts.IsChainRings(id)
                                               || ArmorParts.IsPlatelets(id) || ElectricHelp(id).Length > 0
                                               || Gates.Is(id) || Fences.Is(id) || Modern.Help(id).Length > 0 || Built.Help(id).Length > 0
-                                              || id is BlockIds.Henbox or BlockIds.Trough or ItemIds.SewingKit or BlockIds.ArmorStand;
+                                              || id is BlockIds.Henbox or BlockIds.Trough or ItemIds.SewingKit or BlockIds.ArmorStand
+                                              || ContentPacks.Owner(id)?.Explains(id) == true;
 
     /// <summary>
     /// Gibt es das Ding, das man auch herstellen kann, fertig in der Welt (auflesen, abbauen, ernten, erbeuten), und nennt <see cref="Source"/> die Stelle?
@@ -840,6 +843,7 @@ public static partial class ItemCatalog
         if (StuffItems.Use(id) is { } stuff) parts.Add(stuff);
         if (BerryItems.Use(id) is { } berry) parts.Add(berry);
         if (SpawnItems.Use(id) is { } spawn) parts.Add(spawn);
+        foreach (var pack in ContentPacks.All) if (pack.Uses(id) is { } use) parts.Add(use); // Inhaltspakete, auch für fremde Dinge
         if (Sandwiches.Value(id) is { } onBread)
             parts.Add($"Belag auf dem Brotbrett: +{onBread.Satiety:0} Sättigung ({ItemRegistry.FoodGroupNames[(int)onBread.Group]})");
         if (Pies.Value(id) is { } inPie)

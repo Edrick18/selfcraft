@@ -73,7 +73,7 @@ Umschalt + Rechtsklick stellt den Eimer auf den Boden oder einen Tisch, leer ode
 # {0} Barrels.Liters, {1} Barrels.BucketLiters, {2} IceVessels.SnowPerLiter
 Jedes Stück braucht 1 Liter Platz: Ein Fass fasst {0}, ein Eimer {1}. Ein Eisklumpen schmilzt zu 1 Liter Wasser, {2} Schnee geben zusammen einen.
 	Each piece takes up 1 liter of space: a barrel holds {0}, a bucket {1}. One ice lump melts into 1 liter of water, {2} snow together make one.
-Voll Wasser nimmt ein Gefäß kein Eis mehr. Schöpf das Fass mit einem Eimer leer. Rechtsklick auf den Boden kippt den Eimer aus.
+Voll Wasser nimmt ein Gefäß kein Eis mehr. Schöpf das Fass mit einem Eimer leer. Strg + Rechtsklick auf den Boden kippt den Eimer aus.
 	A barrel or bucket full of water takes no more ice. Empty the barrel with a bucket. Right-click the ground to pour out the bucket.
 Eis passt nur in ein leeres Fass oder in klares Wasser. Solange es darin liegt, ruht alles andere im Fass.
 	Ice only goes into an empty barrel or into clear water. While it is in there, everything else in the barrel is on hold.

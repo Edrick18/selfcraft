@@ -27,13 +27,8 @@ public static partial class Models
             MfLump(l, 32, -3.6f, -1.2f, 1.2f, 1.4f, 1.2f, 1.3f, 2, T(MaterialFormParts.IronOre));
             return (l, 8.5f);
         }
-        if (id == ItemIds.StoneChunk) // lose Steine: ein größerer und zwei kleine
-        {
-            MfLump(l, 41, 0, 0, 0, 3.3f, 2.7f, 2.9f, 3, BlockRegistry.TileStone);
-            MfLump(l, 42, 4.0f, -1.5f, 1.2f, 1.6f, 1.2f, 1.5f, 2, BlockRegistry.TileStone);
-            MfLump(l, 43, -3.2f, -1.8f, -2.4f, 1.3f, 1.0f, 1.2f, 2, BlockRegistry.TileStone);
-            return (l, 9.5f);
-        }
+        // ein einzelner Stein, unregelmäßig und etwas flach
+        if (id == ItemIds.StoneChunk) { MfLump(l, 41, 0, 0, 0, 3.5f, 2.3f, 2.9f, 4, BlockRegistry.TileStone); return (l, 8.5f); }
         if (id == ItemIds.Flint) // Knolle: außen die helle Rinde, dazwischen die dunklen, frisch gebrochenen Flächen
         {
             MfLump(l, 51, 0, 0, 0, 3.8f, 2.3f, 3.2f, 5, BlockRegistry.TileCortex, tile2: BlockRegistry.TileToolFlint);

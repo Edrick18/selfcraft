@@ -1,4 +1,5 @@
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Meshing;
@@ -20,7 +21,7 @@ public static partial class Models
         lock (Lock)
         {
             if (ItemFormCache.TryGetValue(itemId, out var cached)) return cached;
-            var raw = BuildFood(itemId) ?? BuildVessel(itemId) ?? BuildMaterial(itemId) ?? BuildArmor(itemId) ?? BuildPlant(itemId) ?? BuildCoil(itemId) ?? BuildWireDrum(itemId) ?? BuildBoards(itemId) ?? BuildNails(itemId) ?? BuildCutting(itemId) ?? BuildShroomFarm(itemId);
+            var raw = ContentPacks.Owner(itemId)?.ItemForm(itemId) ?? BuildFood(itemId) ?? BuildVessel(itemId) ?? BuildMaterial(itemId) ?? BuildArmor(itemId) ?? BuildPlant(itemId) ?? BuildCoil(itemId) ?? BuildWireDrum(itemId) ?? BuildBoards(itemId) ?? BuildNails(itemId) ?? BuildCutting(itemId) ?? BuildShroomFarm(itemId);
             return ItemFormCache[itemId] = raw is { Count: > 0 } ? Separate(raw) : null;
         }
     }

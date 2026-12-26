@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
@@ -802,18 +803,48 @@ public static class ItemRegistry
         .Select(b => b is null ? null : new ItemDef(b.Id, b.Key, b.Name, b.ItemTile, StuffItems.FoodOf(b.Id)))
         .ToArray();
 
-    /// <summary>Ist die Kennung die eines Blocks (erste oder zweite Reihe) und keine eines Gegenstands?</summary>
-    public static bool IsBlockId(ushort id) => id < ItemIds.FirstItem || id >= BlockIds.ExtraFrom;
+    // Zweite Gegenstandsreihe (ItemIds.SecondRowFrom): die Gegenstände der Inhaltspakete, nach Kennung; Lücken sind überall erlaubt
+    private static ItemDef[] ContentItems = ContentPacks.ItemsOf(ContentPacks.All, TakenKeys());
+    private static ItemDef?[] ContentByNumber = NumberContent(ContentItems);
+
+    private static IEnumerable<string> TakenKeys() => BlockItems.OfType<ItemDef>().Concat(Items).Select(d => d.Key);
+
+    private static ItemDef?[] NumberContent(ItemDef[] items)
+    {
+        var table = new ItemDef?[ItemIds.SecondRowEnd - ItemIds.SecondRowFrom];
+        foreach (var d in items) table[d.Id - ItemIds.SecondRowFrom] = d;
+        return table;
+    }
+
+    /// <summary>
+    /// Nur für Tests: setzt in die zweite Reihe vorübergehend die Gegenstände dieser Pakete. Was schon gesammelt ist (Katalog, Stapelgrößen, Lexikon), kennt sie nicht.
+    /// </summary>
+    public static IDisposable UseContentItemsForTest(params ContentPack[] packs)
+    {
+        var (items, numbers) = (ContentItems, ContentByNumber);
+        ContentItems = ContentPacks.ItemsOf(packs, TakenKeys());
+        ContentByNumber = NumberContent(ContentItems);
+        return new ContentPacks.Undo(() => (ContentItems, ContentByNumber) = (items, numbers));
+    }
+
+    /// <summary>Liegt die Kennung in der zweiten Gegenstandsreihe (Inhaltspakete)?</summary>
+    public static bool IsSecondRow(ushort id) => id is >= ItemIds.SecondRowFrom and < ItemIds.SecondRowEnd;
+
+    /// <summary>Ist die Kennung die eines Blocks und keine eines Gegenstands? Gegenstände liegen in 1000–3999 und in der zweiten Reihe.</summary>
+    public static bool IsBlockId(ushort id) => id < ItemIds.FirstItem || id >= BlockIds.ExtraFrom && !IsSecondRow(id);
 
     /// <summary>Lässt sich ein gespeicherter Stapel dieser Kennung laden: gibt es sie, oder macht <see cref="Upgrade"/> daraus eine?</summary>
     public static bool Known(ushort id) => Exists(id) || World.Stoves.UpgradeItem(id) != id;
 
     public static bool Exists(ushort id) =>
-        IsBlockId(id) ? BlockRegistry.Exists(id) && id != BlockIds.Air : id - ItemIds.FirstItem < ByNumber.Length && ByNumber[id - ItemIds.FirstItem] is not null;
+        IsBlockId(id) ? BlockRegistry.Exists(id) && id != BlockIds.Air
+        : IsSecondRow(id) ? ContentByNumber[id - ItemIds.SecondRowFrom] is not null
+        : id - ItemIds.FirstItem < ByNumber.Length && ByNumber[id - ItemIds.FirstItem] is not null;
 
     public static ItemDef Get(ushort id) =>
         IsBlockId(id) ? BlockItems[BlockRegistry.Exists(id) ? id : BlockIds.Stone]!
-        : ByNumber[id - ItemIds.FirstItem] ?? throw new ArgumentOutOfRangeException(nameof(id), id, "kein Gegenstand mit dieser Kennung");
+        : (IsSecondRow(id) ? ContentByNumber[id - ItemIds.SecondRowFrom] : ByNumber[id - ItemIds.FirstItem])
+          ?? throw new ArgumentOutOfRangeException(nameof(id), id, "kein Gegenstand mit dieser Kennung");
 
     public static int MaxStack(ushort id) => Exists(id) ? Get(id).MaxStack : ItemStack.MaxStack;
 
@@ -837,7 +868,7 @@ public static class ItemRegistry
 
     /// <summary>Alles, was man im Inventar haben kann.</summary>
     public static IEnumerable<ItemDef> All =>
-        BlockItems.OfType<ItemDef>().Where(d => d.Id != BlockIds.Air && BlockRegistry.Get(d.Id).Render != RenderKind.Invisible).Concat(Items);
+        BlockItems.OfType<ItemDef>().Where(d => d.Id != BlockIds.Air && BlockRegistry.Get(d.Id).Render != RenderKind.Invisible).Concat(Items).Concat(ContentItems);
 
     /// <summary>Sucht nach Kennwort oder Name (auch Anfang des Namens), etwa „fackel“ oder „beeren“, zuletzt nach dem englischen („copper_pickaxe“).</summary>
     public static ItemDef? Find(string name, bool english = false)

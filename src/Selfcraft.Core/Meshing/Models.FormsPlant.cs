@@ -74,7 +74,7 @@ public static partial class Models
             case BlockIds.Sapling: list = PfSapling(); break;
             case BlockIds.TreeSeedling: list = PfSeedling(); break;
             case >= BlockIds.PumpkinVine0 and <= BlockIds.PumpkinVine0 + 4: list = PfPumpkinVine(id - BlockIds.PumpkinVine0); centering = id == BlockIds.PumpkinVine0 ? 0 : 1; break;
-            case ItemIds.OakSeed: list = PfAcorns(); break;
+            case ItemIds.OakSeed: list = PfAcornSeed(); break;
             case ItemIds.CassavaSeeds: list = PfCuttings(); break;
             case BlockIds.LooseStones: list = PfLooseStones(); break;
             case BlockIds.LooseCopper: list = PfLump(PlantParts.NuggetCopper); break;

@@ -54,6 +54,7 @@ public sealed partial class GameServer
                      || Panning.InWater(_world.GetBlock(feet), _world.GetBlock(feet.Offset(0, -1, 0)));
         if (!water) return false;
         SwapOneHeld(s, IsSeaAt(pos, feet) ? Larder.SeaBucket(LitersPerClick(s)) : Barrels.Bucket(ItemIds.WaterLiquid, LitersPerClick(s)));
+        if (LitersPerClick(s) == Barrels.BucketLiters) ScoopSource(pos, feet); // GameServer.Water.cs; ein einzelner Liter lässt die Quelle stehen
         EmitSound(Sound.BucketFill, pos.Center);
         SendInventory(s);
         return true;

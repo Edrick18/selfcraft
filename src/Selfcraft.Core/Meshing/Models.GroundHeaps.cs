@@ -27,10 +27,21 @@ public static partial class Models
 
     /// <summary>Einen Haufen neu bauen, ohne den Speicher. Mit <paramref name="from"/> nur die Stücke ab diesem (geschüttet und gestapelt, für die Arbeit am obersten).</summary>
     /// <param name="kind">Die Art, wenn es nicht die ist, die zu dieser Menge gehört.</param>
-    public static MeshData BuildHeap(ushort item, int count, int from = 0, PileKind? kind = null)
+    public static MeshData BuildHeap(ushort item, int count, int from = 0, PileKind? kind = null) => Stacked(item, count, from, kind)?.Finish() ?? new MeshData();
+
+    /// <summary>Für die Tests: aus wie vielen Stücken der Haufen gebaut ist und wie viele davon wenigstens eine Fläche zeigen.</summary>
+    public static (int Built, int Seen) HeapPieces(ushort item, int count)
+    {
+        var heap = Stacked(item, count, 0, null);
+        if (heap is null) return (0, 0);
+        heap.Finish();
+        return (heap.Built, heap.Seen);
+    }
+
+    private static Heap? Stacked(ushort item, int count, int from, PileKind? kind)
     {
         kind ??= GroundHeaps.Of(item, count);
-        if (kind is null) return new MeshData();
+        if (kind is null) return null;
         count = System.Math.Clamp(count, 1, kind.Size); // ein alter, größerer Haufen sieht voll aus
         from = System.Math.Min(from, count - 1);
         var heap = new Heap();
@@ -47,7 +58,7 @@ public static partial class Models
             case PileShape.Lumps: Poured(heap, item, count, 8, 6.6f, 5, from, kind.Tall * 16f / kind.Size); break;
             case PileShape.Loose: Strewn(heap, item, count, from); break;
         }
-        return heap.Finish();
+        return heap;
     }
 
     /// <summary>Der Körper eines Stücks im Haufen, flach hingelegt und die längste Seite nach X.</summary>
@@ -63,10 +74,11 @@ public static partial class Models
         if (id == ItemIds.SteelTube) return Boxes(PipePiece(Rolling.Tile(Rolling.TileTube), Rolling.Tile(Rolling.TileBore), flanged: false));
         if (id == ItemIds.CastIronPipe) return Boxes(PipePiece(MfTile(MaterialFormParts.CastIron), Rolling.Tile(Rolling.TileBore), flanged: true));
         if (id is ItemIds.ClayBall or ItemIds.RedClayBall or ItemIds.FireClay) return Boxes(BallPiece(MainTile(id)));
-        if (id == ItemIds.Glass) // nur der Rand, die Scheibe selbst ist durchsichtig
+        if (id == ItemIds.Glass) // nur der Rand, die Scheibe selbst ist durchsichtig; die Schnittkanten decken, sonst zählt niemand die Scheiben im Stapel
         {
-            int rim = GT(Glazing.TileRim);
-            return Boxes([new(-7.2f, 0, -7.2f, 7.2f, 1, -6.3f, rim), new(-7.2f, 0, 6.3f, 7.2f, 1, 7.2f, rim), new(-7.2f, 0, -6.3f, -6.3f, 1, 6.3f, rim), new(6.3f, 0, -6.3f, 7.2f, 1, 6.3f, rim)]);
+            int rim = GT(Glazing.TileRim), edge = Stainless.Tile(Stainless.TileGlass);
+            ModelBox Side(float x0, float z0, float x1, float z1) => new(x0, 0, z0, x1, 1, z1, edge, TopTile: rim);
+            return Boxes([Side(-7.2f, -7.2f, 7.2f, -6.3f), Side(-7.2f, 6.3f, 7.2f, 7.2f), Side(-7.2f, -6.3f, -6.3f, 6.3f), Side(6.3f, -6.3f, 7.2f, 6.3f)]);
         }
         var shape = GroundPiles.HeapOf(id)?.Shape ?? PileShape.None;
         var body = GoodsBody(id);
@@ -275,10 +287,11 @@ public static partial class Models
         heap.Core(1.2f, (count / 4 - 0.4f) * tall, tile);
     }
 
-    /// <summary>Flaches übereinander, jedes ein wenig verdreht; Leder und Tuch als Lappen mit unregelmäßigem Rand.</summary>
+    /// <summary>Flaches übereinander, jedes ein wenig verdreht; Leder und Tuch als Lappen mit unregelmäßigem Rand. Damit man die Lagen zählen kann, trennt sie eine Fuge,
+    /// jede steht gegen die darunter ein wenig vor, und jede zweite ist etwas dunkler.</summary>
     private static void SheetHeap(Heap heap, ushort item, int count, PileKind kind, int from)
     {
-        float tall = kind.Tall * 2f / kind.Size, wideX = 7.3f, wideZ = 6.9f;
+        float tall = kind.Tall * 2f / kind.Size, seam = MathF.Min(0.35f, tall * 0.35f), wideX = 7.1f, wideZ = 6.7f;
         if (StruckPiece(item) is { } plate) wideX = wideZ = plate.Longest / 2f; // so groß wie auf dem Amboss; gewalzte Bleche sind größer
         bool cloth = item is ItemIds.Leather or ItemIds.Linen or ItemIds.MordantLinen or ItemIds.Sailcloth || DyeItems.KindOf(item) == DyeItemKind.Linen;
         var body = item is ItemIds.Glass or ItemIds.Sail or ItemIds.LargeSail ? HeapBody(item) : null; // Bleche und Tücher sind einfache Platten
@@ -287,15 +300,17 @@ public static partial class Models
         for (int n = from; n < count; n++)
         {
             float Off(int salt) => (float)Gen.Hashing.Unit(5119, item, n, salt) - 0.5f;
-            var at = (8 + Off(1) * 0.7f, n * tall, 8 + Off(2) * 0.7f);
+            float gap = n > 0 ? seam : 0, thick = tall - gap; // die Fuge liegt unten: Oben endet der Haufen, wo sein Block endet
+            var at = (8 + (n % 2 == 0 ? -0.45f : 0.45f) + Off(1) * 0.2f, n * tall + gap, 8 + (n / 2 % 2 == 0 ? -0.45f : 0.45f) + Off(2) * 0.2f);
+            float dim = n % 2 == 0 ? 1 : 0.8f; // nach der Lage, damit sich beim Dazulegen nichts umfärbt
             if (body is null)
-                heap.Add(Boxes(cloth ? Lappet(tile, tall, n) : [new(-wideX, 0, -wideZ, wideX, tall - 0.04f, wideZ, tile, Du: Off(4) * 0.4f, Dv: Off(5) * 0.4f)]), (1, 1, 1), Off(3) * 5, cloth ? n % 4 : 0, at, (0, 0, 0));
+                heap.Add(Boxes(cloth ? Lappet(tile, thick, n) : [new(-wideX, 0, -wideZ, wideX, thick - 0.04f, wideZ, tile, Du: Off(4) * 0.4f, Dv: Off(5) * 0.4f)]), (1, 1, 1), Off(3) * 5, cloth ? n % 4 : 0, at, (0, 0, 0), dim: dim);
             else
             {
                 float wide = (high.X - low.X) * 16, deep = (high.Z - low.Z) * 16, scale = MathF.Min(14.6f / wide, 14.6f / deep);
                 float stretch = MathF.Min(1.35f, 13.6f / (deep * scale)); // Bleche sind breiter als tief: etwas strecken, damit der Stapel den Platz füllt
-                heap.Add(body, (scale, tall / ((high.Y - low.Y) * 16), scale * stretch), Off(3) * 5, n % 2 * 2, at, ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2),
-                    item == ItemIds.Glass ? -1 : 0.3f); // ein Rahmen verdeckt nicht, was in seiner Mitte liegt
+                heap.Add(body, (scale, thick / ((high.Y - low.Y) * 16), scale * stretch), Off(3) * 5, n % 2 * 2, at, ((low.X + high.X) / 2, low.Y, (low.Z + high.Z) / 2),
+                    item == ItemIds.Glass ? -1 : 0.3f, dim); // ein Rahmen verdeckt nicht, was in seiner Mitte liegt
             }
         }
         if (from > 0) return;
@@ -407,11 +422,18 @@ public static partial class Models
         private readonly MeshData _all = new();
         private readonly List<(float X0, float Y0, float Z0, float X1, float Y1, float Z1, int Piece)> _solid = [];
         private readonly List<int> _pieceOf = []; // je Fläche das Stück, zu dem sie gehört
-        private int _pieces;
+        private int _pieces, _cores;
+
+        /// <summary>Stücke im Haufen (ohne den dunklen Kern) und, nach <see cref="Finish"/>, wie viele davon zu sehen sind.</summary>
+        public int Built => _pieces - _cores;
+
+        public int Seen { get; private set; }
+
+        private readonly HashSet<int> _core = [];
 
         /// <param name="shrink">So viel kleiner ist das, was ein Stück sicher verdeckt, als sein Umriss; unter 0 verdeckt es nichts.</param>
         /// <summary>Ein Stück dazu: gestreckt, um die Hochachse gedreht, in Vierteldrehungen um die Mitte des Blocks, mit dem Punkt <paramref name="foot"/> bei <paramref name="at"/> (Pixel).</summary>
-        public void Add(MeshData body, (float X, float Y, float Z) scale, float yaw, int turns, (float X, float Y, float Z) at, (float X, float Y, float Z) foot, float shrink = 0.3f)
+        public void Add(MeshData body, (float X, float Y, float Z) scale, float yaw, int turns, (float X, float Y, float Z) at, (float X, float Y, float Z) foot, float shrink = 0.3f, float dim = 1)
         {
             var (s, c) = SinCos(yaw);
             int start = _all.VertexCount;
@@ -430,7 +452,7 @@ public static partial class Models
                 float x = 0.5f + bx + px, y = at.Y / 16 + (body.Positions[i * 3 + 1] - foot.Y) * scale.Y, z = 0.5f + bz + pz;
                 var (nx, nz) = Turn(body.Normals[i * 3], body.Normals[i * 3 + 2]);
                 float ny = body.Normals[i * 3 + 1];
-                Vertex(_all, x, y, z, (nx, ny, nz), body.Uvs[i * 2], body.Uvs[i * 2 + 1], (int)body.Layers[i], Shade(nx, ny, nz), 1, 0);
+                Vertex(_all, x, y, z, (nx, ny, nz), body.Uvs[i * 2], body.Uvs[i * 2 + 1], (int)body.Layers[i], Shade(nx, ny, nz) * dim, 1, 0);
                 low = (MathF.Min(low.X, x * 16), MathF.Min(low.Y, y * 16), MathF.Min(low.Z, z * 16));
                 high = (MathF.Max(high.X, x * 16), MathF.Max(high.Y, y * 16), MathF.Max(high.Z, z * 16));
             }
@@ -449,12 +471,15 @@ public static partial class Models
             Emit(_all, [new(inset, 0, inset, 16 - inset, top, 16 - inset, tile)], 0, 0, 0, 1, 0);
             for (int i = start; i < _all.VertexCount; i++) _all.Shades[i] *= 0.5f;
             for (int i = start; i < _all.VertexCount; i += 4) _pieceOf.Add(_pieces);
+            _core.Add(_pieces);
+            _cores++;
             _solid.Add((inset, -1, inset, 16 - inset, top, 16 - inset, _pieces++));
         }
 
         public MeshData Finish()
         {
             var m = new MeshData();
+            var shown = new HashSet<int>();
             Span<(float X, float Y, float Z)> p = stackalloc (float, float, float)[5];
             for (int f = 0; f < _pieceOf.Count; f++)
             {
@@ -479,11 +504,13 @@ public static partial class Models
                     seen = !covered;
                 }
                 if (!seen) continue;
+                if (!_core.Contains(_pieceOf[f])) shown.Add(_pieceOf[f]);
                 int at = m.VertexCount;
                 for (int v = from; v < from + 4; v++)
                     Vertex(m, _all.Positions[v * 3], _all.Positions[v * 3 + 1], _all.Positions[v * 3 + 2], n, _all.Uvs[v * 2], _all.Uvs[v * 2 + 1], (int)_all.Layers[v], _all.Shades[v], 1, 0);
                 for (int k = 0; k < 6; k++) m.Indices.Add(at + _all.Indices[f * 6 + k] - from);
             }
+            Seen = shown.Count;
             return m;
         }
     }

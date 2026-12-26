@@ -157,6 +157,13 @@ public static partial class Lexicon
                     "Regen gießt Äcker unter freiem Himmel.",
                     $"Unter {Weather.SnowBelow:0} °C fällt Schnee. Er bleibt auf festen Blöcken und Laub liegen, deckt Gras und Blumen zu und taut über {Weather.MeltAbove:0} °C wieder.",
                     $"Bei starkem Regen über {Weather.ThunderAbove:0} °C gewittert es."),
+                LexiconPart.Heading("Nässe"),
+                LexiconPart.List(
+                    "Regen unter freiem Himmel macht dich nass, starker schneller. Schnee und Nieselregen machen nicht nass, denn du trocknest schneller, als sie nässen. Wer schwimmt, ist gleich ganz nass; durch flaches Wasser zu waten macht nichts.",
+                    $"Nass frierst du eher: Durchnässt fühlt es sich bis zu {WetRules.Chill(1):0.#} °C kälter an, beim Trocknen immer weniger.",
+                    $"Du trocknest auch, während es regnet. Ohne neue Nässe bist du nach etwa {WetRules.DryHours:0} Spielstunde trocken, am Feuer doppelt so schnell.",
+                    $"Ein {N(ItemIds.StrawHat)} oder ein {N(ItemIds.BeeHat)} hält den Regen fast ganz ab, eine {N(ItemIds.FurHat)} zur Hälfte.",
+                    "Wie nass du bist, steht im Charakterfenster (~character~)."),
                 LexiconPart.See("guide:schlafen", "guide:heilen", "guide:ackerbau", "guide:kochherde", "guide:feuerstelle"),
             ],
             clothes);

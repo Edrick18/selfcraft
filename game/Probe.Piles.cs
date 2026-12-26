@@ -95,6 +95,55 @@ public partial class Probe
     }
 
     /// <summary>
+    /// So viele Stück an einer Stelle liegen, so viele sieht man: ein Laib, mit dem Messer geschnitten, dann Scheiben, Filets und Käse zu mehreren in einem Feld und
+    /// die Haufen mit wenigen und vielen Stück. Nur auf Wunsch (Schritt „AblageLook“).
+    /// </summary>
+    private async Task AblageLook(GameSession s)
+    {
+        var feet = await CleanGround(s);
+        WearPacks(s);
+        var loaf = feet.Offset(0, 0, -3);
+        await Lay(s, (loaf, BlockIds.GroundStorage, [new(ItemIds.Loaf, 1)]));
+        await HandTo(s, 0, new ItemStack(ItemIds.FlintKnife, 1));
+        s.Client.SelectSlot(0);
+        LookFrom(s, Spot(feet, 0, 0, -1.6), Spot(feet, -0.25, 0.1, -3.25));
+        await Seconds(0.4);
+        RightMouse(true);
+        await Until(() => s.Client.Displays.TryGetValue(loaf, out var there) && there.Take(ContainerRules.GroundSlots).Any(x => x.Id == ItemIds.BreadSlice && x.Count == 4), 8, "der Laib ist geschnitten");
+        RightMouse(false);
+        s.Hud.Visible = false;
+        await Closeup(s, () => (s.Renderer.ToLocal(loaf.Center + new Vec3d(0, 1.1, 1.0)), s.Renderer.ToLocal(loaf.Center + new Vec3d(-0.1, -0.45, -0.15))), "ablage_0_laib_geschnitten", 45, 0.4);
+        s.Server!.SetBlocks([(loaf, BlockIds.Air)]);
+
+        ItemStack[] Of(ushort id, int count) => [new(id, count)];
+        (string Name, ItemStack[][] Row)[] rows =
+        [
+            ("scheiben", [[.. Enumerable.Repeat(new ItemStack(ItemIds.BreadSlice, 1), 4)], Of(ItemIds.BreadSlice, 4), [new(ItemIds.BreadSlice, 4), new(ItemIds.Bread, 1)]]),
+            ("filets", [Of(ItemIds.RawFillet, 3), Of(ItemIds.RawFillet, 7), Of(ItemIds.RawFillet, 13)]),
+            ("kaese", [Of(ItemIds.CheeseYoung, 4), [new(ItemIds.CheeseYoung, 4), new(ItemIds.Linen, 1)], [new(ItemIds.RawFillet, 13), new(ItemIds.Bread, 1), new(ItemIds.RawFillet, 5)]]),
+            ("glas", [Of(ItemIds.Glass, 1), Of(ItemIds.Glass, 4), Of(ItemIds.Glass, 16)]),
+            ("flaches", [Of(ItemIds.CopperPlate, 3), Of(ItemIds.Leather, 5), Of(ItemIds.Linen, 18)]),
+            ("kohle", [Of(ItemIds.Charcoal, 1), Of(ItemIds.Charcoal, 4), Of(ItemIds.Charcoal, 16)]),
+            ("brocken", [Of(ItemIds.StoneChunk, 3), Of(ItemIds.StoneChunk, 12), Of(ItemIds.ClayBall, 12)]),
+            ("stangen", [Of(ItemIds.ReedStalk, 5), Of(ItemIds.BambooStakes, 6), Of(ItemIds.Stick, 5)]),
+            ("ziegel", [Of(ItemIds.Brick, 5), Of(ItemIds.RoofTile, 11), Of(ItemIds.WoodShingle, 7)]),
+            ("barren", [Of(Metals.Ingot(Metal.Copper), 11), Of(ItemIds.PeatPiece, 7), Of(ItemIds.CastIronPipe, 6)]),
+            ("rollen", [Of(ItemIds.Cordage, 8), Of(ItemIds.Beeswax, 5), Of(ItemIds.Honeycomb, 3)]),
+            ("bretter", [Of(ItemIds.Board0, 7), Of(ItemIds.Gear, 9), Of(ItemIds.CopperNugget, 11)]),
+        ];
+        var places = rows.SelectMany((r, i) => r.Row.Select((items, k) => (At: feet.Offset((i % 2 == 0 ? -4 : 4) + 2 * (k - 1), 0, -2 - 2 * (i / 2)), (ushort)0, items))).ToArray();
+        await Lay(s, places);
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var at = places[i * 3 + 1].At.Center;
+            await Closeup(s, () => (s.Renderer.ToLocal(at + new Vec3d(0, 2.1, 1.6)), s.Renderer.ToLocal(at + new Vec3d(0, -0.35, 0))), $"ablage_{i + 1}_{rows[i].Name}", 52, 0.3);
+        }
+        s.Hud.Visible = true;
+        s.Server.SetBlocks([.. places.Select(p => (p.At, BlockIds.Air))]);
+        await Seconds(0.5);
+    }
+
+    /// <summary>
     /// Truhe und Gepäck mit vollen Feldern verschiedener Dinge. Ein Stapel aus einer älteren Welt, größer als heute erlaubt, geht mit der Maus ganz an den Zeiger und ganz
     /// in ein anderes Feld.
     /// </summary>

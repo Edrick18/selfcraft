@@ -1,5 +1,6 @@
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Math;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
@@ -242,6 +243,7 @@ public static class Farming
         _ when SpawnItems.Perish(id) is { } spawn => spawn, // Pilzbrut
         _ when Wrapping.Is(id) => (24, 0, 1), // nur dass es verdirbt; wie lange, sagt der Inhalt (ShelfLifeDays des Stapels)
         _ when Cooking.IsMeal(id) => (Cooking.ShelfLifeDays(Cooking.MealOf(id)) * 24 * (Cooking.IsSealed(id) ? Cooking.SealedKeeps : 1), 0, 1),
+        _ when ContentPacks.Perish(id) is { } own => own, // Inhaltspakete
         _ => (0, 0, 0),
     };
 

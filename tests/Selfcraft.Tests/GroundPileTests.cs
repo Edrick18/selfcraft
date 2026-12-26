@@ -830,7 +830,8 @@ public static class GroundPileTests
             {
                 g.Wait(() => at.All(p => g.A.Displays.ContainsKey(p)), "nach dem Laden zu sehen");
                 g.Wait(() => g.Block(at[5]) == BlockIds.GroundStorage, "neun Klümpchen liegen jetzt lose");
-                for (int i = 0; i < old.Length; i++) Assert.Equal(old[i], On(g, at[i])[0], "liegt wie vorher");
+                // ohne Data: der Verderb (alle 40 Takte) gibt dem Mehl irgendwann nach dem Laden seine Haltbarkeit
+                for (int i = 0; i < old.Length; i++) Assert.Equal(old[i], On(g, at[i])[0] with { Data = 0 }, "liegt wie vorher");
                 Assert.True(at.Take(3).All(p => g.Block(p) == GroundPiles.From + 7), "so hoch wie vorher");
                 g.Fresh();
                 foreach (var (i, more, clicks, left) in ((int, int, int, int)[])[(0, 5, 7, 8), (1, 3, 7, 8), (2, 5, 11, 20), (3, 1, 1, 8), (4, 5, 9, 14)])
@@ -891,6 +892,71 @@ public static class GroundPileTests
             }
             int last = Models.BuildHeap(item, 5, 4).VertexCount, four = Models.BuildHeap(item, 4).VertexCount, all = Models.BuildHeap(item, 5).VertexCount;
             Assert.True(last > 0 && four + last == all, $"{ItemRegistry.Get(item).Name}: das fünfte Stück für sich");
+        }
+    }
+
+    /// <summary>
+    /// Nach einem Handgriff liegen mehrere in einem Feld (Brotscheiben, Filets, junger Käse): Jedes ist gezeichnet, keins liegt auf der Stelle eines anderen,
+    /// und neben anderem bleiben sie in ihrem Viertel.
+    /// </summary>
+    [Test]
+    public static void SeveralInOneFieldAreAllToBeSeen()
+    {
+        foreach (var (item, most) in new[] { (ItemIds.BreadSlice, Baking.SlicesPerLoaf), (ItemIds.CheeseYoung, 4), (ItemIds.RawFillet, 13) })
+        for (int count = 2; count <= most; count++)
+        foreach (bool beside in (bool[])[false, true])
+        for (int slot = 0; slot < ContainerRules.GroundSlots; slot++)
+        {
+            MeshData Draw(int n, int other)
+            {
+                var m = new MeshData();
+                var lying = Enumerable.Repeat(ItemStack.Empty, ContainerRules.GroundSlots).ToArray();
+                lying[slot] = S(item, n);
+                if (beside) lying[other] = S(ItemIds.Bread);
+                Models.EmitGoods(m, lying, 1, 0);
+                return m;
+            }
+            int neighbor = (slot + 1) % ContainerRules.GroundSlots;
+            var all = Draw(count, neighbor);
+            int bread = 0;
+            if (beside)
+            {
+                var m = new MeshData();
+                Models.EmitGoods(m, [.. Enumerable.Range(0, ContainerRules.GroundSlots).Select(i => i == neighbor ? S(ItemIds.Bread) : ItemStack.Empty)], 1, 0);
+                bread = m.VertexCount;
+            }
+            string what = $"{count} × {ItemRegistry.Get(item).Name} im Feld {slot}{(beside ? " neben Brot" : "")}";
+            // die Stücke stehen nacheinander im Netz, das Brot davor oder dahinter
+            int start = beside && neighbor < slot ? bread : 0, mine = all.VertexCount - bread, each = mine / count;
+            Assert.True(each > 0 && mine % count == 0, $"{what}: {mine} Ecken für {count} gleiche Stücke");
+            var middles = new List<(float X, float Z)>();
+            for (int n = 0; n < count; n++)
+            {
+                var at = Enumerable.Range(start + n * each, each).Select(i => (X: all.Positions[i * 3] * 16, Y: all.Positions[i * 3 + 1] * 16, Z: all.Positions[i * 3 + 2] * 16)).ToArray();
+                var middle = ((at.Min(c => c.X) + at.Max(c => c.X)) / 2, (at.Min(c => c.Z) + at.Max(c => c.Z)) / 2);
+                Assert.True(middles.All(o => MathF.Abs(o.X - middle.Item1) > 0.8f || MathF.Abs(o.Z - middle.Item2) > 0.8f), $"{what}: das {n + 1}. liegt für sich");
+                middles.Add(middle);
+                Assert.True(at.Min(c => c.Y) is >= -0.01f and < 1.5f, $"{what}: das {n + 1}. liegt unten, kein Turm");
+                foreach (var (x, _, z) in at)
+                    if (beside) Assert.True((slot % 2 == 0 ? x <= 8.1f : x >= 7.9f) && (slot < 2 ? z <= 8.1f : z >= 7.9f) && x is >= -0.1f and <= 16.1f && z is >= -0.1f and <= 16.1f, $"{what}: Ecke bei {x:0.0}, {z:0.0}");
+                    else Assert.True(x is >= 0 and <= 16 && z is >= 0 and <= 16, $"{what}: Ecke bei {x:0.0}, {z:0.0}");
+            }
+        }
+    }
+
+    /// <summary>
+    /// So viele Stück in einem Haufen liegen, so viele sieht man, bei jeder Menge. Nur tief in einer großen Schüttung aus Steinen verschwinden ein paar ganz.
+    /// </summary>
+    [Test]
+    public static void EveryPieceOfAHeapShows()
+    {
+        foreach (var heap in GroundHeaps.All)
+        foreach (ushort item in heap.Items.Where(ItemRegistry.Exists))
+        for (int count = 1; count <= heap.Size; count++)
+        {
+            var (built, seen) = Models.HeapPieces(item, count);
+            int hidden = heap.Shape == PileShape.Lumps && count >= 48 ? 4 : 0;
+            Assert.True(built >= (count + heap.Each - 1) / heap.Each && seen >= built - hidden, $"{count} × {ItemRegistry.Get(item).Name}: {seen} von {built} Stücken zu sehen");
         }
     }
 }

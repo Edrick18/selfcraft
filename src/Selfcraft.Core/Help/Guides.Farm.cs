@@ -44,6 +44,11 @@ public static partial class Lexicon
                 "Mit der Sense mähst du bis zu 6 Felder auf einmal; jedes Feld nutzt sie einen Punkt ab. Die Sichel bringt mehr Ertrag.",
                 "Wilde Pflanzen wachsen nur langsam und geben ein Viertel der Ernte (aber ganz normal Samen). An ihnen findest du die ersten Samen."),
             P.Table([.. cropRows]),
+            P.Heading("Wild auf dem Acker"),
+            P.List(
+                "Hasen, Hirsche (auch Rehe, Elche und Rentiere), Ziegen, Wildschweine und Wildschafe fressen junge Feldfrüchte. Die angefressene Pflanze ist weg.",
+                "Jung sind die ersten Stufen: bei Sorten mit vier Stufen die ersten zwei, bei Reis, Fenchel und Süßholz die ersten drei, beim Maniok die ersten vier. Zwiebeln, Ananas und Kürbis lassen sie stehen.",
+                "Ein Zaun oder ein geschlossenes Zauntor um das Feld hält sie ab."),
             P.Heading("Nährstoffe und Dünger"),
             P.List(
                 $"Jede Feldfrucht zehrt vor allem von einem der drei Nährstoffe: {string.Join(", ", Nutrients.Names)}. Je weniger davon da ist, desto langsamer wächst sie.",

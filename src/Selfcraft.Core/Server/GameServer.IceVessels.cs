@@ -83,8 +83,10 @@ public sealed partial class GameServer
     private static ItemStack PackBucket(BlockContainer c) => IceVessels.Pack(c.Slots, ThirdsIn(c));
 
     /// <summary>
-    /// Eimer in der Hand, Rechtsklick oben auf festen Boden oder einen Tisch, wenn nichts anderes galt: mit Umschalt hinstellen, sonst das Wasser auskippen (mit Strg einen Liter). Ist
-    /// kein Wasser im Eimer, fällt das Eis heraus. Milch, Saft und alles andere kippt man nicht aus Versehen weg.
+    /// Eimer in der Hand, Rechtsklick oben auf festen Boden oder einen Tisch, wenn nichts anderes galt: mit Umschalt hinstellen, mit Strg das ganze Wasser auskippen (Vintage Story;
+    /// ohne Strg bleibt es im Eimer, so flutet kein Fehlklick das Haus). Ist kein Wasser im Eimer, fällt das Eis heraus. Milch, Saft und alles andere kippt man nie aus.
+    /// <para>Ein voller Eimer Süßwasser setzt dabei eine Quelle (Vintage Story: ein voller 10-l-Eimer gießt stehendes Wasser aus), auch in fließendes Wasser.
+    /// Ein angebrochener versickert, und Meerwasser auch: Salzwasser als eigene Quelle gibt es nicht.</para>
     /// </summary>
     private bool UseBucketOnGround(PlayerSession s, BlockPos pos, ushort id, bool sneak)
     {
@@ -97,11 +99,14 @@ public sealed partial class GameServer
         if (!sneak)
         {
             var water = slots[IceVessels.Bucket.Liquid];
-            if (!free || water.IsEmpty && held.Id != ItemIds.IceBucket || !water.IsEmpty && water.Id != ItemIds.WaterLiquid) return false;
+            bool pourable = free || BlockRegistry.IsFlowingWater(there) && _world.HasChunk(above.Chunk);
+            if (water.IsEmpty ? !free || held.Id != ItemIds.IceBucket : !s.UseMany || !pourable || water.Id != ItemIds.WaterLiquid) return false;
             if (!water.IsEmpty)
             {
-                slots[IceVessels.Bucket.Liquid] = water.WithCount(System.Math.Max(0, water.Count - LitersPerClick(s)));
+                bool spring = water.Extra == 0 && water.Count >= Barrels.BucketLiters;
+                slots[IceVessels.Bucket.Liquid] = water.WithCount(0);
                 EmitSound(Sound.Pour, above.Center);
+                if (spring) SetPlant(above, BlockIds.Water);
             }
             else
                 foreach (int i in new[] { IceVessels.Bucket.Ice, IceVessels.Bucket.Snow })

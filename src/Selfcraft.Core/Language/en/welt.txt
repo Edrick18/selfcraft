@@ -1994,6 +1994,9 @@ Osten
 	East
 Packkohle
 	Packing charcoal
+# {0} pack, {1} kind, {2} (int)msg.Pack, {3} msg.Kind
+Paketnachricht {0}/{1} wurde als {2}/{3} gelesen
+	Pack message {0}/{1} was read as {2}/{3}
 Papageifisch
 	Parrotfish
 Pastinake
@@ -2761,6 +2764,9 @@ Unangezündete Fackel
 	Unlit torch
 unbekannt
 	unknown
+# {0} pack, {1} kind
+Unbekannte Paketnachricht {0}/{1}
+	Unknown pack message {0}/{1}
 # {0} data[0]
 Unbekanntes Chunk-Format {0}
 	Unknown chunk format {0}

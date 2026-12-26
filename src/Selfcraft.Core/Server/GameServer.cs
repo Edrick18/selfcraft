@@ -1,4 +1,5 @@
 using Selfcraft.Core.Audio;
+using Selfcraft.Core.Content;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
@@ -183,6 +184,8 @@ public sealed partial class GameServer : IDisposable
         FinishLifts();
         FinishAllFalls();
 
+        // Erst alle Pakete, dann gespeichert: ein Paket gibt vielleicht beiden Seiten eines Handels etwas zurück
+        foreach (var s in _players.Values.ToList()) LeaveContent(s);
         foreach (var s in _players.Values.ToList())
         {
             // Wie beim Verlassen (RemovePlayer): Raster und Mauszeiger stehen nicht im Spielstand. Beim Beenden hört der Takt meist auf,
@@ -249,6 +252,7 @@ public sealed partial class GameServer : IDisposable
         LoadWorkpieces(storage);
         LoadBlockTimers(storage);
         LoadWires(storage);
+        LoadContentWorld(storage.LoadContent()); // Inhaltspakete
         LoadOrders(storage);
         LoadAnimals(storage);
         LoadSoil(storage);
@@ -369,6 +373,7 @@ public sealed partial class GameServer : IDisposable
         TickFalling();
         TickLifts();
         TickModern();
+        TickContent(); // Inhaltspakete (GameServer.Content.cs)
         TickDisplays();
         if (_tickCount % 40 == 0) TickSpoilage();
         TickMarks();
@@ -511,6 +516,7 @@ public sealed partial class GameServer : IDisposable
             other.Conn.Send(new PlayerJoinedMsg(s.Id, s.Name, s.Position, s.Yaw, s.Pitch, s.Look));
         }
         _players.Add(s.Id, s);
+        JoinContent(s, saved?.Content); // erst jetzt findet ein Paket den Spieler
         FillStarts(); // für den nächsten, der neu dazukommt oder ohne Bett stirbt (GameServer.StartPlaces.cs)
         if (saved?.Aboard == true) ReturnAboard(s);
         Write($"{s.Name} ist beigetreten ({conn.RemoteAddress}).");
@@ -553,6 +559,7 @@ public sealed partial class GameServer : IDisposable
 
     private void RemovePlayer(PlayerSession s, string reason)
     {
+        LeaveContent(s); // Inhaltspakete: vor allem anderen, was zurückgelegt und gespeichert wird
         _players.Remove(s.Id);
         if (s.Far is { } far) _far!.Leave(far);
         StopAngling(s);
@@ -745,6 +752,9 @@ public sealed partial class GameServer : IDisposable
                 break;
             case SortMsg sort:
                 HandleSort(s, sort);
+                break;
+            case ContentMsg own:
+                HandleContent(s, own); // GameServer.Content.cs
                 break;
             case CloseInventoryMsg:
                 HandleCloseInventory(s);
@@ -1646,6 +1656,7 @@ public sealed partial class GameServer : IDisposable
             _world.Storage.SaveMycelia(SaveMycelia());
             _world.Storage.SaveGantries(SaveGantries());
             _world.Storage.SaveFishStock(_fishStock.Save(_calendar.TotalDays));
+            _world.Storage.SaveContent(SaveContentWorld());
             SaveFarBuilt();
             foreach (var s in _players.Values) SavePlayer(s);
             _bags.Changed = false;
@@ -1672,6 +1683,7 @@ public sealed partial class GameServer : IDisposable
             (data.Marks, data.Samples) = ([.. s.Marks.Marks], [.. s.Marks.Samples]);
             data.Deaths = s.Deaths;
             data.Tasted = SaveTasted(s);
+            data.Content = SaveContentPlayer(s);
             data.Aboard = s.Boat is not null || s.Aboard ? true : null;
             data.Loose = [.. s.Grid.Append(s.Cursor).Where(x => !x.IsEmpty).Select(x => PlayerData.SlotData.From(0, x, _bags))];
             data.OffHand = s.OffHand.IsEmpty ? null : new PlayerData.SlotData { Id = s.OffHand.Id, Count = s.OffHand.Count, Data = s.OffHand.Data, Extra = s.OffHand.Extra };
@@ -1696,6 +1708,9 @@ public sealed partial class GameServer : IDisposable
         // Überleben
         public Vitals Vitals { get; } = new(settings);
         public bool Dead { get; set; }
+
+        /// <summary>Der letzte gute Stand jedes Inhaltspakets zu ihm, nach Kurzname (GameServer.Content.cs).</summary>
+        public Dictionary<string, System.Text.Json.JsonElement> PackData { get; set; } = new(StringComparer.Ordinal);
 
         /// <summary>Tode, die nach der Regel „Leben“ zählen (weniger als null: ein Admin hat Leben dazugegeben), und woran er zuletzt starb.</summary>
         public int Deaths { get; set; }

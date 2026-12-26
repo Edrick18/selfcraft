@@ -47,7 +47,7 @@ public sealed partial class GameServer
         var m = b.Beast;
         m.Since += Dt;
         if (m.Act == Act.Attack && b.TargetPlayer is { } hunted && _players.TryGetValue(hunted, out var runner) && Tires(e, b, runner)) SetAct(e, b, Act.Flee, null); // GameServer.Pursuit.cs
-        if (DecidesNow(e)) Decide(e, def, b, t, lure is not null && lure != b.Bush?.Center);
+        if (DecidesNow(e)) Decide(e, def, b, t, Trusted(lure, b));
         var person = m.Person is { } id && _players.TryGetValue(id, out var p) && !p.Dead ? p : null;
         double wishX = 0, wishZ = 0, speed = 0;
         if (Swims(e, m)) speed = Wander(e, def, b, ref wishX, ref wishZ);

@@ -67,13 +67,29 @@ public static partial class Models
         }
     }
 
-    /// <summary>Eichensamen: drei Eicheln, eine steht auf der Spitze, zwei liegen.</summary>
-    private static List<ModelBox> PfAcorns()
+    /// <summary>Eichensamen: eine Eichel, halb auf der Seite liegend: ein länglicher, runder Kern mit Spitze, darauf das gewölbte Hütchen mit Stiel.</summary>
+    private static List<ModelBox> PfAcornSeed()
     {
+        int nut = Pp(PlantParts.Acorn), cap = Pp(PlantParts.AcornCap);
         var list = new List<ModelBox>();
-        PfAcorn(list, 6.2f, 5.2f, 8.2f, 1.15f, 0, 0);
-        PfAcorn(list, 10.4f, 3.9f, 6.8f, 1.15f, 80, 35);
-        PfAcorn(list, 9.0f, 3.9f, 11.4f, 1.1f, 78, 200);
+        const float lean = -55; // alles um dieselbe Mitte zur Seite gelegt
+        // ein Ring aus zwei gekreuzten Quadern und, wo er dick genug ist, einem dritten über Eck, so ist er rund
+        void Ring(float y0, float y1, float half, int tile)
+        {
+            float slim = half * 0.6f, corner = half * 0.78f;
+            list.Add(PR(8 - half, y0, 8 - slim, 8 + half, y1, 8 + slim, tile, 0, 0, lean, 8, 8, 8, top: tile));
+            list.Add(PR(8 - slim, y0 + 0.12f, 8 - half, 8 + slim, y1 - 0.12f, 8 + half, tile, 0, 0, lean, 8, 8, 8, top: tile));
+            if (y1 - y0 > 0.95f) list.Add(PR(8 - corner, y0 + 0.06f, 8 - corner, 8 + corner, y1 - 0.06f, 8 + corner, tile, 0, 45, lean, 8, 8, 8, top: tile));
+        }
+        Ring(2.4f, 3.3f, 0.5f, nut); // Spitze
+        Ring(3.3f, 4.3f, 1.5f, nut);
+        Ring(4.3f, 5.8f, 2.2f, nut);
+        Ring(5.8f, 8.4f, 2.5f, nut);
+        Ring(8.4f, 9.4f, 2.3f, nut);
+        Ring(9.4f, 11.0f, 2.9f, cap); // das Hütchen ist etwas weiter als der Kern
+        Ring(11.0f, 12.1f, 2.3f, cap);
+        Ring(12.1f, 12.9f, 1.3f, cap);
+        list.Add(PR(7.6f, 12.9f, 7.6f, 8.4f, 14.5f, 8.4f, cap, 0, 0, lean, 8, 8, 8, top: cap));
         return list;
     }
 

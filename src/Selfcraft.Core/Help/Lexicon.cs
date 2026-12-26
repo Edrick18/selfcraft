@@ -3,6 +3,7 @@ using Selfcraft.Core.Items;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Language;
 using Selfcraft.Core.Server;
+using Selfcraft.Core.Content;
 
 namespace Selfcraft.Core.Help;
 
@@ -108,6 +109,7 @@ public static partial class Lexicon
     private static IReadOnlyList<LexiconPage> WriteGuides() =>
     [
         .. StartPages(), RulePage(), SettingsPage(), SoundPage(), .. WorldPages(), .. MapPages(), .. MarkPages(), .. CraftPages(), .. BowyerPages(), .. DecorPages(), .. FirePages(), .. FarmPages(), .. DraftPages(), .. MetalPages(), .. PowerPages(), .. ElectricPages(), .. ModernPages(), .. StoragePages(), .. LifePages(), .. HealPages(),
+        .. ContentPacks.All.SelectMany(p => p.Pages()), // Inhaltspakete
     ];
 
     /// <summary>Alle Seiten: erst die Artikel, dann eine je Gegenstand.</summary>

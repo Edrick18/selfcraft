@@ -1,4 +1,5 @@
 using Selfcraft.Core.Audio;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
@@ -13,6 +14,8 @@ namespace Selfcraft.Core.Client;
 public abstract record ClientEvent
 {
     public sealed record ChunkLoaded(ChunkPos Pos) : ClientEvent;
+    /// <summary>Nachricht eines Inhaltspakets, für die Oberfläche (game/content/).</summary>
+    public sealed record ContentNews(ContentMsg Msg) : ClientEvent;
     public sealed record ChunkUnloaded(ChunkPos Pos) : ClientEvent;
     public sealed record BlockChanged(BlockPos Pos, ushort OldBlock, ushort NewBlock) : ClientEvent;
     public sealed record PlayerJoined(int Id, string Name, Vec3d Position, float Yaw, float Pitch, Players.Appearance Look = default) : ClientEvent;
@@ -424,6 +427,10 @@ public sealed partial class GameClient : IDisposable
                     if (h.Blocking) _othersBlocking.Add(h.PlayerId); else _othersBlocking.Remove(h.PlayerId);
                     onEvent(new ClientEvent.PlayerHeld(h.PlayerId, h.Main, h.Off, h.Blocking, h.Look, h.OffLook));
                     break;
+                case ContentMsg own:
+                    ContentPacks.Of(own.Pack).Apply(this, own);
+                    onEvent(new ClientEvent.ContentNews(own));
+                    break;
                 case PlayerHealthMsg ph:
                     _othersHealth[ph.PlayerId] = ph.Fraction;
                     onEvent(new ClientEvent.PlayerHealth(ph.PlayerId, ph.Fraction));
@@ -687,6 +694,9 @@ public sealed partial class GameClient : IDisposable
     }
 
     public void SendMove(Vec3d position, float yaw, float pitch, bool sneak = false) => _conn.Send(new MoveMsg(position, yaw, pitch, sneak));
+
+    /// <summary>Eine Nachricht eines Inhaltspakets an den Server.</summary>
+    public void SendContent(ContentMsg msg) => _conn.Send(msg);
 
     /// <summary>Lässt die Uhr zwischen den Abgleichen des Servers weiterlaufen.</summary>
     public void AdvanceTime(double seconds) => Calendar.TotalDays += seconds * Calendar.DaysPerSecond * TimeRate;

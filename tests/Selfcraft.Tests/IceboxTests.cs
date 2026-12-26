@@ -501,6 +501,7 @@ public static class IceboxTests
                 tub = g.Feet.Offset(0, 0, -2);
                 pail = g.Feet.Offset(2, 0, -2);
                 floor = pail.Offset(0, -1, 0);
+                var side = g.Feet.Offset(-2, 0, -2);
                 g.Set((tub, BlockIds.Barrel));
                 string Line(BlockPos at) => Larder.ContentText(g.Block(at), g.Anna.Displays.GetValueOrDefault(at))!;
                 ItemStack Held() => g.Anna.Inventory[0];
@@ -542,8 +543,12 @@ public static class IceboxTests
                 g.Hold(S(ItemIds.Bucket));
                 g.Anna.UseBlock(tub);
                 g.Wait(() => Held() is { Id: ItemIds.BucketWater, Data: 10 } && Has(tub, 0, 28, 0), "der Eimer schöpft das Wasser, das Eis bleibt");
-                g.Anna.UseBlock(floor);
-                g.Wait(() => Held().Id == ItemIds.Bucket, "ausgekippt");
+                g.Anna.UseBlock(floor, many: true);
+                // der volle Eimer gießt mit Strg eine Quelle (Vintage Story); wieder geschöpft, trocknet der Boden ab, und der Platz ist frei für den Eimer unten
+                g.Wait(() => Held().Id == ItemIds.Bucket && g.Block(pail) == BlockIds.Water, "ausgekippt");
+                g.Anna.UseBlock(pail);
+                g.Wait(() => Held() is { Id: ItemIds.BucketWater, Data: 10 } && g.Block(pail) != BlockIds.Water, "zurückgeschöpft");
+                g.Wait(() => g.Block(pail) == BlockIds.Air && g.Block(side) == BlockIds.Air, "der Boden ist wieder trocken");
                 g.Hold(ItemStack.Empty);
                 g.Anna.UseBlock(tub, sneak: true);
                 g.Wait(() => g.Anna.Container is { Kind: ContainerKind.Barrel } c && c.Info.StartsWith("28 Eis"), "Umschalt und leere Hand: das Fenster");
@@ -590,7 +595,6 @@ public static class IceboxTests
                 Assert.True(g.Server.IceVesselForTest(pail) is { Liters: 5, Lumps: 4, Snow: 0, Thirds: 1 }, $"ein Drittel Liter vom Schnee: {g.Server.IceVesselForTest(pail)}");
 
                 // Milch bleibt Milch und nimmt kein Eis; ausgekippt wird sie nicht
-                var side = g.Feet.Offset(-2, 0, -2);
                 g.Hold(Barrels.Bucket(ItemIds.MilkLiquid, 6));
                 g.Anna.UseBlock(side.Offset(0, -1, 0));
                 g.Idle(300);

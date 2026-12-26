@@ -1,4 +1,5 @@
 using Selfcraft.Core.Audio;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
@@ -170,12 +171,13 @@ public enum MessageType : byte
     InspectShrooms = 225, ShroomInfo = 226, // Pilzzucht: was in diesem Block wächst
     EntityMood = 230, // Stimmung eines Tiers: aufmerksam, drohend, schleichend, fressend, ruhend (Net/BeastMessages.cs)
     PickBlock = 243, ContainerAction = 244, Sort = 245, ComfortSettings = 246, RepeatRecipe = 247, // Komfort im Inventar (Net/ComfortMessages.cs)
+    Content = 248, // Inhaltspakete: Paketnummer, Unterart, Inhalt (Net/ContentMessages.cs, docs/BEREICHE.md)
 }
 
 public static class Protocol
 {
     /// <summary>Bei jeder inkompatiblen Änderung erhöhen.</summary>
-    public const int Version = 95; // 95: Komfort im Inventar (PickBlockMsg, ContainerActionMsg, SortMsg, ComfortSettingsMsg, RepeatRecipeMsg, FillRecipeMsg mit „so viele wie möglich“, weitere Klicks), Info-Tafel (PlayerStatsMsg trägt Außen- und Innenluft und die Raumart); 94: Pilze und Pilzzucht (ShroomsMsg, InspectShroomsMsg, ShroomInfoMsg), Beerensträucher (TendBushMsg, BushInfoMsg), Zäune, Felderzahl der Behälter, Vorlagennummern ab 32768; 93: Körper für Gefäße, Geräte, Betten und Haufen, das Türblatt steht auf der Seite des Betrachters; 92: Fernland kennt die Unterkante der Kronen, die Stämme, die Laubstreu und die Schichten der Wände (FarTile.Under, Wood, Stem, Litter, LayersAt); 91: Fernland (FarWishMsg, FarTileMsg, FarStaleMsg, FarRefuseMsg; WelcomeMsg nennt, wie weit); 90: Nebenfenster und weitere Klicks im Inventar, Haufen am Boden; 89: Leben im Wasser (Fischarten 9 bis 18, Wesen 37 bis 45); 87: Sichtweite im laufenden Spiel (ViewDistanceMsg; WelcomeMsg nennt die Obergrenze des Servers); 86: Taschen und Rucksäcke (Inventar mit wechselnder Länge und Standnummer); 85: Waffen mit Patronen, Magazine, leere Hülsen; 84: Bienenstöcke, Honigschleuder und Imkerei; 83: Härten (Glut und Zustand in Hand, Nebenhand und am Boden); 80: Bogenbau (Bogenteile, Schnitzbock, Schnitzen am Boden, Holzart an Bögen); 77: Werkzeugmaschinen, Messing, Stahlstange; 76: Fernwaffen; 75: Klangzahlen mit zwei Byte (Platz für mehr als 255 Klänge); 73: Wasserwelt (Blockgruppe 34, Wesen 32 bis 36); 72: Rauch im Raum; 71: Eis und Schnee (Eistruhe, Eisschrank, Fass und Eimer mit Eis); 70: Edelstahl (Gefriertruhe, Speiseeis); 69: Gestein, Erze und Flüsse; 68: Klopfen und Schmieden von selbst; 67: Industrie (Walzwerk, Dampf, Lorenbahn); 66: fallender Sand und Kies, Weltregeln; 65: Bauteile und Möbel (Setzen mit genauem Punkt); 64: Dornspucker, Huscher, Erzrücken; 63: übergreifendes Feuer; 62: Meiler (Feuerstelle obenauf, Holzkohle in Lagen); 61: Mahlzeiten (Suppe, Marmelade, Rest in der Schüssel, Steintopf); 60: Bronzezeit (Rind, Halfter, Göpel, Pflug, Schöpfrad, Pochwerk, Salz, Pökeln, Räuchern) und Trockengestell; 59: Karte mit Markern, Erzsuche (Geologenhammer, Handbohrer); 58: Fabrikbau (Schlackenstein, Thomasmehl); 57: Kessel, Akku, Schleppnetz, Eisbrecher und Echolot der Boote, bessere Angeln; 56: Boote, Angeln, Fische; 55: Moderne (neue Blöcke, Gegenstände, Fenster und Nachrichten); 54: Freileitung (WiresMsg, WireStartMsg), Falltüren und Tore (neue Blöcke); 53: Strom (neue Blöcke, Fenster und Gegenstände), Konstruktionsblock (InlayMsg, Chunk-Format 5); 52: Angriffe der Tiere (EntityStrikeMsg); 51: Landschaften, Höhlen und Klimazonen (neue Blöcke ab 4084); 50: Leben der Mitspieler (PlayerHealthMsg, beim Verarzten anderer); 49: Andere Spieler verarzten (HealOtherMsg); 48: Heilmittel (Regen im Spielerwert, Gegenstände 2241–2299); 47: Strukturen in der Welt (alte Truhen 4072–4083, Bauwerke aus der Startzahl); 46: Rüstungs-Baukasten Schritt 3 (Schadensarten, Lederteile, Leder und Gerben); 45: Rüstungs-Baukasten Schritt 2 (neue Teile und Plättchen, Visier und Helmzier, Flicken); 44: Rüstungs-Baukasten (neue Gegenstände und Blöcke, ArmorBuildMsg, PlayerWornMsg mit Stücknummern); 43: Mitspieler sehen getragene Rüstung und Kleidung (PlayerWornMsg); 42: Aussehen der Spielerfigur (HelloMsg und PlayerJoinedMsg); 41: Fackelhalter (zweite Reihe der Blockkennungen ab 4000); 40: fünf Kochherde ohne Backplätze (Kennungen, 14 Felder, ContainerGauges ohne Backbalken); 39: Kochherde je Epoche (neue Blöcke, Behälter, zweiter Topf und Backbalken); 38: Lampen und Wandfackel(neue Blöcke und Gegenstände; PlaceBlockMsg meldet die angeklickte Seite); 37: Bandverbinder(neuer Gegenstand, BandLinkMsg meldet die gemerkte Rolle); 36: ContainerMsg trägt die Zahlen der Fenster (Temperatur, Schmelze) als Felder statt im Text; 35: Schilde und Kriegswaffen (neue Gegenstände; MoveMsg meldet Umschalt, PlayerHeldMsg das Blocken); 34: Werkzeug-Varianten (neue Gegenstände); 33: Fernwaffen für jede Epoche (Bögen, Armbrüste, Metallpfeile und -speere); 32: Bogen, Pfeile und Speerwurf; 31: Schlafsäcke zwei Blöcke lang, Mitspieler liegen, Schlafklänge; 30: Schlafen (Schlafsäcke, Zeitraffer); 29: Klänge; 28: Bienen (neue Blöcke und Gegenstände); 27: der Rausch steht in den Lebenswerten
+    public const int Version = 96; // 96: Grundlage für die Inhaltspakete (MessageType.Content, zweite Gegenstandsreihe ab 20000, Blöcke ab 15000); 95: Komfort im Inventar (PickBlockMsg, ContainerActionMsg, SortMsg, ComfortSettingsMsg, RepeatRecipeMsg, FillRecipeMsg mit „so viele wie möglich“, weitere Klicks), Info-Tafel (PlayerStatsMsg trägt Außen- und Innenluft und die Raumart); 94: Pilze und Pilzzucht (ShroomsMsg, InspectShroomsMsg, ShroomInfoMsg), Beerensträucher (TendBushMsg, BushInfoMsg), Zäune, Felderzahl der Behälter, Vorlagennummern ab 32768; 93: Körper für Gefäße, Geräte, Betten und Haufen, das Türblatt steht auf der Seite des Betrachters; 92: Fernland kennt die Unterkante der Kronen, die Stämme, die Laubstreu und die Schichten der Wände (FarTile.Under, Wood, Stem, Litter, LayersAt); 91: Fernland (FarWishMsg, FarTileMsg, FarStaleMsg, FarRefuseMsg; WelcomeMsg nennt, wie weit); 90: Nebenfenster und weitere Klicks im Inventar, Haufen am Boden; 89: Leben im Wasser (Fischarten 9 bis 18, Wesen 37 bis 45); 87: Sichtweite im laufenden Spiel (ViewDistanceMsg; WelcomeMsg nennt die Obergrenze des Servers); 86: Taschen und Rucksäcke (Inventar mit wechselnder Länge und Standnummer); 85: Waffen mit Patronen, Magazine, leere Hülsen; 84: Bienenstöcke, Honigschleuder und Imkerei; 83: Härten (Glut und Zustand in Hand, Nebenhand und am Boden); 80: Bogenbau (Bogenteile, Schnitzbock, Schnitzen am Boden, Holzart an Bögen); 77: Werkzeugmaschinen, Messing, Stahlstange; 76: Fernwaffen; 75: Klangzahlen mit zwei Byte (Platz für mehr als 255 Klänge); 73: Wasserwelt (Blockgruppe 34, Wesen 32 bis 36); 72: Rauch im Raum; 71: Eis und Schnee (Eistruhe, Eisschrank, Fass und Eimer mit Eis); 70: Edelstahl (Gefriertruhe, Speiseeis); 69: Gestein, Erze und Flüsse; 68: Klopfen und Schmieden von selbst; 67: Industrie (Walzwerk, Dampf, Lorenbahn); 66: fallender Sand und Kies, Weltregeln; 65: Bauteile und Möbel (Setzen mit genauem Punkt); 64: Dornspucker, Huscher, Erzrücken; 63: übergreifendes Feuer; 62: Meiler (Feuerstelle obenauf, Holzkohle in Lagen); 61: Mahlzeiten (Suppe, Marmelade, Rest in der Schüssel, Steintopf); 60: Bronzezeit (Rind, Halfter, Göpel, Pflug, Schöpfrad, Pochwerk, Salz, Pökeln, Räuchern) und Trockengestell; 59: Karte mit Markern, Erzsuche (Geologenhammer, Handbohrer); 58: Fabrikbau (Schlackenstein, Thomasmehl); 57: Kessel, Akku, Schleppnetz, Eisbrecher und Echolot der Boote, bessere Angeln; 56: Boote, Angeln, Fische; 55: Moderne (neue Blöcke, Gegenstände, Fenster und Nachrichten); 54: Freileitung (WiresMsg, WireStartMsg), Falltüren und Tore (neue Blöcke); 53: Strom (neue Blöcke, Fenster und Gegenstände), Konstruktionsblock (InlayMsg, Chunk-Format 5); 52: Angriffe der Tiere (EntityStrikeMsg); 51: Landschaften, Höhlen und Klimazonen (neue Blöcke ab 4084); 50: Leben der Mitspieler (PlayerHealthMsg, beim Verarzten anderer); 49: Andere Spieler verarzten (HealOtherMsg); 48: Heilmittel (Regen im Spielerwert, Gegenstände 2241–2299); 47: Strukturen in der Welt (alte Truhen 4072–4083, Bauwerke aus der Startzahl); 46: Rüstungs-Baukasten Schritt 3 (Schadensarten, Lederteile, Leder und Gerben); 45: Rüstungs-Baukasten Schritt 2 (neue Teile und Plättchen, Visier und Helmzier, Flicken); 44: Rüstungs-Baukasten (neue Gegenstände und Blöcke, ArmorBuildMsg, PlayerWornMsg mit Stücknummern); 43: Mitspieler sehen getragene Rüstung und Kleidung (PlayerWornMsg); 42: Aussehen der Spielerfigur (HelloMsg und PlayerJoinedMsg); 41: Fackelhalter (zweite Reihe der Blockkennungen ab 4000); 40: fünf Kochherde ohne Backplätze (Kennungen, 14 Felder, ContainerGauges ohne Backbalken); 39: Kochherde je Epoche (neue Blöcke, Behälter, zweiter Topf und Backbalken); 38: Lampen und Wandfackel(neue Blöcke und Gegenstände; PlaceBlockMsg meldet die angeklickte Seite); 37: Bandverbinder(neuer Gegenstand, BandLinkMsg meldet die gemerkte Rolle); 36: ContainerMsg trägt die Zahlen der Fenster (Temperatur, Schmelze) als Felder statt im Text; 35: Schilde und Kriegswaffen (neue Gegenstände; MoveMsg meldet Umschalt, PlayerHeldMsg das Blocken); 34: Werkzeug-Varianten (neue Gegenstände); 33: Fernwaffen für jede Epoche (Bögen, Armbrüste, Metallpfeile und -speere); 32: Bogen, Pfeile und Speerwurf; 31: Schlafsäcke zwei Blöcke lang, Mitspieler liegen, Schlafklänge; 30: Schlafen (Schlafsäcke, Zeitraffer); 29: Klänge; 28: Bienen (neue Blöcke und Gegenstände); 27: der Rausch steht in den Lebenswerten
     public const int DefaultPort = 42424;
     public const int MaxFrameSize = 4 * 1024 * 1024;
 
@@ -332,6 +334,7 @@ public static class Protocol
         MessageType.SideWindow => SideWindowMsg.Read(r),
         MessageType.Handwork => HandworkMsg.Read(r),
         MessageType.Shrooms => ShroomsMsg.Read(r),
+        MessageType.Content => ContentPacks.ReadMessage(r),
         _ => throw new InvalidDataException($"Unbekannte Nachricht {(byte)type}"),
     };
 
@@ -1519,9 +1522,12 @@ public sealed record AttackMsg(int EntityId) : IMessage
 /// <param name="HungerRate">Womit der Hunger gerade malgenommen wird (Rüstung, Sitzen, Schlafen, Eis, harter Winter), ohne die Bewegung; 1 = gewöhnlich.</param>
 public sealed record PlayerStatsMsg(float Health, float MaxHealth, float Satiety, float[] Nutrients, float Air, float MaxAir, float Temperature,
     float BodyTemperature = Server.Vitals.NormalBodyTemperature, float Felt = 0, float Drunk = 0, float Regen = 0, float Refreshed = 0, float Smoke = 0,
-    float Outside = 0, float Inside = 0, World.RoomKind Place = World.RoomKind.Outdoors, float Healing = 1, float HungerRate = 1) : IMessage
+    float Outside = 0, float Inside = 0, World.RoomKind Place = World.RoomKind.Outdoors, float Healing = 1, float HungerRate = 1, float Wetness = 0) : IMessage
 {
     public MessageType Type => MessageType.PlayerStats;
+
+    // Die vier Raumarten brauchen zwei Bit, in den sechs darüber steht die Nässe: So bleibt die Nachricht so lang wie zuvor
+    private const int WetSteps = 63, PlaceBits = 2;
 
     public void Write(BinaryWriter w)
     {
@@ -1529,7 +1535,8 @@ public sealed record PlayerStatsMsg(float Health, float MaxHealth, float Satiety
         w.Write((byte)Nutrients.Length);
         foreach (float n in Nutrients) w.Write(n);
         w.Write(Air); w.Write(MaxAir); w.Write(Temperature); w.Write(BodyTemperature); w.Write(Felt); w.Write(Drunk); w.Write(Regen); w.Write(Refreshed); w.Write(Smoke);
-        w.Write(Outside); w.Write(Inside); w.Write((byte)Place); w.Write(Healing); w.Write(HungerRate);
+        w.Write(Outside); w.Write(Inside); w.Write((byte)((int)Place | (int)System.Math.Round(System.Math.Clamp(Wetness, 0, 1) * WetSteps) << PlaceBits));
+        w.Write(Healing); w.Write(HungerRate);
     }
 
     public static PlayerStatsMsg Read(BinaryReader r)
@@ -1537,8 +1544,11 @@ public sealed record PlayerStatsMsg(float Health, float MaxHealth, float Satiety
         float health = r.ReadFiniteSingle(), max = r.ReadFiniteSingle(), satiety = r.ReadFiniteSingle();
         var nutrients = new float[r.ReadByte()];
         for (int i = 0; i < nutrients.Length; i++) nutrients[i] = r.ReadFiniteSingle();
-        return new(health, max, satiety, nutrients, r.ReadFiniteSingle(), r.ReadFiniteSingle(), r.ReadFiniteSingle(), r.ReadFiniteSingle(), r.ReadFiniteSingle(), r.ReadFiniteSingle(), r.ReadFiniteSingle(),
-            r.ReadFiniteSingle(), r.ReadFiniteSingle(), r.ReadFiniteSingle(), r.ReadFiniteSingle(), (World.RoomKind)r.ReadByte(), r.ReadFiniteSingle(), r.ReadFiniteSingle());
+        float air = r.ReadFiniteSingle(), maxAir = r.ReadFiniteSingle(), temperature = r.ReadFiniteSingle(), body = r.ReadFiniteSingle(), felt = r.ReadFiniteSingle(), drunk = r.ReadFiniteSingle(),
+            regen = r.ReadFiniteSingle(), refreshed = r.ReadFiniteSingle(), smoke = r.ReadFiniteSingle(), outside = r.ReadFiniteSingle(), inside = r.ReadFiniteSingle();
+        int place = r.ReadByte();
+        return new(health, max, satiety, nutrients, air, maxAir, temperature, body, felt, drunk, regen, refreshed, smoke, outside, inside,
+            (World.RoomKind)(place & (1 << PlaceBits) - 1), r.ReadFiniteSingle(), r.ReadFiniteSingle(), (place >> PlaceBits) / (float)WetSteps);
     }
 
     // Felder vergleichen statt Verweise, damit Tests gleiche Inhalte als gleich sehen.
@@ -1546,7 +1556,7 @@ public sealed record PlayerStatsMsg(float Health, float MaxHealth, float Satiety
         other is not null && Health == other.Health && MaxHealth == other.MaxHealth && Satiety == other.Satiety &&
         Nutrients.SequenceEqual(other.Nutrients) && Air == other.Air && MaxAir == other.MaxAir && Temperature == other.Temperature &&
         BodyTemperature == other.BodyTemperature && Felt == other.Felt && Regen == other.Regen && Refreshed == other.Refreshed && Smoke == other.Smoke &&
-        Outside == other.Outside && Inside == other.Inside && Place == other.Place && Healing == other.Healing && HungerRate == other.HungerRate;
+        Outside == other.Outside && Inside == other.Inside && Place == other.Place && Healing == other.Healing && HungerRate == other.HungerRate && Wetness == other.Wetness;
 
     public override int GetHashCode() => HashCode.Combine(Health, Satiety, Temperature);
 }

@@ -1,4 +1,5 @@
 using Selfcraft.Core.Gen;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Meshing;
@@ -44,6 +45,7 @@ public static partial class TextureAtlas
     public static (byte R, byte G, byte B, byte A) Pixel(int tile, int x, int y)
     {
         tile = BaseTile(tile); // Abwandlungen (Teil 5) haben die Grundzeichnung ihres Grundbilds
+        if (ContentPacks.Texel(tile, x * 2, y * 2) is { } own) return own; // Inhaltspakete
         double n = Hashing.Unit(tile * 7919, x, y, 1) * 2 - 1;      // -1..1 pro Pixel
         double n2 = Hashing.Unit(tile * 7919, x / 2, y / 2, 2) * 2 - 1; // gröber
         if (ArmorCoarse(tile, x, y) is { } armor) return armor; // Rüstungs-Baukasten (TextureAtlas.ArmorParts.cs), hinter allen anderen Kacheln

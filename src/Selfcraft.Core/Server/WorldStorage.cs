@@ -53,6 +53,8 @@ public sealed class PlayerData
     public float? BodyTemperature { get; set; }
     public float? Drunk { get; set; }
     public float? Refreshed { get; set; } // Speiseeis
+    public float? Wetness { get; set; }
+    public double? WetDay { get; set; }
     public float? RegenPool { get; set; }
     public float? RegenSeconds { get; set; }
     public float? PoisonPool { get; set; } // giftige Pilze
@@ -114,6 +116,9 @@ public sealed class PlayerData
     /// <summary>Was beim Speichern am Mauszeiger hing oder im Raster lag; nach einem Absturz kommt es so zurück.</summary>
     public List<SlotData>? Loose { get; set; }
 
+    /// <summary>Stand der Inhaltspakete an diesem Spieler, je Paket unter seinem Kurznamen (ContentPack.SavePlayer).</summary>
+    public Dictionary<string, JsonElement>? Content { get; set; }
+
     public sealed class SlotData
     {
         public int Slot { get; set; }
@@ -136,7 +141,7 @@ public sealed class PlayerData
             Layout = 1,
             X = pos.X, Y = pos.Y, Z = pos.Z, Yaw = yaw, Pitch = pitch, Selected = inv.Selected,
             Health = vitals.Health, Satiety = vitals.Satiety, Nutrients = (float[])vitals.Nutrients.Clone(), BodyTemperature = vitals.BodyTemperature, Drunk = vitals.Drunk, Refreshed = vitals.Refreshed, RegenPool = vitals.RegenPool, RegenSeconds = vitals.RegenSeconds,
-            PoisonPool = vitals.PoisonPool, PoisonSeconds = vitals.PoisonSeconds,
+            PoisonPool = vitals.PoisonPool, PoisonSeconds = vitals.PoisonSeconds, Wetness = vitals.Wetness, WetDay = vitals.WetDay,
         };
         for (int i = 0; i < inv.Size; i++)
         {
@@ -175,6 +180,7 @@ public sealed class PlayerData
         if (Health is { } h) vitals.Health = System.Math.Clamp(h, 0, vitals.MaxHealth);
         if (BodyTemperature is { } bt) vitals.BodyTemperature = System.Math.Clamp(bt, Vitals.MinBodyTemperature, Vitals.NormalBodyTemperature);
         if (Drunk is { } d) vitals.Drunk = System.Math.Clamp(d, 0, 1);
+        if (Wetness is { } wet && WetDay is { } day) (vitals.Wetness, vitals.WetDay) = (System.Math.Clamp(wet, 0, 1), day);
         if (Refreshed is { } cool) vitals.Refreshed = System.Math.Clamp(cool, 0, (float)IceCream.RefreshSeconds);
         if (RegenPool is { } rp && RegenSeconds is { } rs && rp > 0 && rs > 0) { vitals.RegenPool = System.Math.Clamp(rp, 0, Healing.PoolCap); vitals.RegenSeconds = System.Math.Clamp(rs, 0, 600); }
         if (PoisonPool is { } pp && PoisonSeconds is { } ps) vitals.ApplyPoison(pp, System.Math.Min(ps, 60));
@@ -715,6 +721,22 @@ public sealed class WorldStorage
     }
 
     public void SaveWires(SavedWires data) => WriteAtomic(WiresPath, JsonSerializer.SerializeToUtf8Bytes(data));
+
+    private string ContentPath => Path.Combine(Directory, "content.json");
+
+    /// <summary>Zustand der Inhaltspakete in der Welt, je Paket unter seinem Kurznamen (ContentPack.SaveWorld).</summary>
+    public Dictionary<string, JsonElement> LoadContent()
+    {
+        if (!File.Exists(ContentPath)) return new();
+        try { return JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(File.ReadAllText(ContentPath)) ?? new(); }
+        catch (JsonException) { return new(); }
+    }
+
+    /// <summary>Ohne Inhalt und ohne alte Datei schreibt es nichts.</summary>
+    public void SaveContent(Dictionary<string, JsonElement> data)
+    {
+        if (data.Count > 0 || File.Exists(ContentPath)) WriteAtomic(ContentPath, JsonSerializer.SerializeToUtf8Bytes(data));
+    }
 
     private string OrdersPath => Path.Combine(Directory, "orders.json");
 

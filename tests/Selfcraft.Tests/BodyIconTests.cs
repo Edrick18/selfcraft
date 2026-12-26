@@ -99,6 +99,24 @@ public static class BodyIconTests
             }
     }
 
+    /// <summary>Schmales und Flaches liegt schräg im Fach: geschlagene Klingen und Köpfe sind kein Strich von der Kante, ein Brett kein waagrechter Streifen.</summary>
+    [Test]
+    public static void NarrowThingsLieAcrossTheSlot()
+    {
+        static (int W, int H) Box(ushort id)
+        {
+            var d = BodyIcons.Image(id);
+            var at = Enumerable.Range(0, N * N).Where(i => d[i * 4 + 3] >= 128).ToList();
+            return (at.Max(i => i % N) - at.Min(i => i % N) + 1, at.Max(i => i / N) - at.Min(i => i / N) + 1);
+        }
+        var heads = Enumerable.Range(0, 5).SelectMany(k => new[] { (ushort)(ItemIds.FlintHead0 + k), (ushort)(ItemIds.StoneHead0 + k) });
+        foreach (ushort id in heads.Append(ItemIds.Board0))
+        {
+            var (w, h) = Box(id);
+            Assert.True(w >= N / 2 && h >= N / 2, $"{ItemRegistry.Get(id).Name}: nur {w} × {h} Bildpunkte");
+        }
+    }
+
     /// <summary>In der Hand dieselbe Form wie im Fach: Hammer im Hammerwerk, Flamme an der Öllampe, Bienen am Korb, Kabel in der Durchführung.</summary>
     [Test]
     public static void HandShowsWhatTheSlotShows()

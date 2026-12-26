@@ -138,6 +138,12 @@ public sealed class Vitals
 
     public float BodyTemperature { get; set; } = NormalBodyTemperature;
 
+    /// <summary>Wie nass (0 trocken bis 1 durchnässt), siehe <see cref="Items.WetRules"/>.</summary>
+    public float Wetness { get; set; }
+
+    /// <summary>Spieltag, bis zu dem <see cref="Wetness"/> gerechnet ist.</summary>
+    public double WetDay { get; set; }
+
     // ---------------- Heilmittel ----------------
 
     /// <summary>Lebenspunkte, die ein Heilmittel noch über die nächsten <see cref="RegenSeconds"/> Sekunden gibt.</summary>
@@ -370,7 +376,7 @@ public sealed class Vitals
         Health = MaxHealth;
         Satiety = System.Math.Max(Satiety, RespawnSatiety);
         Air = MaxAir;
-        Drunk = Refreshed = 0;
+        Drunk = Refreshed = Wetness = 0;
         RegenPool = RegenSeconds = PoisonPool = PoisonSeconds = 0;
         _starveTimer = _drownTimer = 0;
     }

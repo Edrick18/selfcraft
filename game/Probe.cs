@@ -380,6 +380,7 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(FormsMaterial))) await FormsMaterial(s);
             if (s.Server is not null && Want(nameof(FormsArmor))) await FormsArmor(s);
             if (s.Server is not null && Want(nameof(FormsPlant))) await FormsPlant(s);
+            if (s.Server is not null && Only is not null && Want(nameof(SymbolSheets))) await SymbolSheets(s); // nur auf Wunsch
             if (s.Server is not null && Want(nameof(LandscapeLook))) await LandscapeLook(s);
             if (s.Server is not null && Want(nameof(RiversLook))) await RiversLook(s);
             if (s.Server is not null && Want(nameof(CoastLook))) await CoastLook(s);
@@ -470,8 +471,12 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(RefitLook))) await RefitLook(s);
             if (s.Server is not null && Want(nameof(WindowsLook))) await WindowsLook(s);
             if (s.Server is not null && Want(nameof(CharacterWindowLook))) await CharacterWindowLook(s);
+            if (s.Server is not null && Want(nameof(BucketTrench))) await BucketTrench(s); // Probe.VintageThree.cs
+            if (s.Server is not null && Want(nameof(FieldRaiders))) await FieldRaiders(s);
+            if (s.Server is not null && Want(nameof(WetAndDry))) await WetAndDry(s);
             if (s.Server is not null && Want(nameof(PilesLook))) await PilesLook(s);
             if (s.Server is not null && Want(nameof(PileSizes))) await PileSizes(s);
+            if (s.Server is not null && Only is not null && Want(nameof(AblageLook))) await AblageLook(s); // nur auf Wunsch
             if (s.Server is not null && Want(nameof(TemplatesLook))) await TemplatesLook(s);
             if (s.Server is not null && Want(nameof(TemplatesCost))) await TemplatesCost(s);
             if (s.Server is not null && Want(nameof(SunkItemsLook))) await SunkItemsLook(s);
@@ -480,6 +485,9 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(KeyBinding))) await KeyBinding(s);
             if (s.Server is not null && Only is not null && Want(nameof(ShroomSecrets))) s = await ShroomSecrets(s); // wechselt zweimal die Welt
             if (s.Server is not null && Only is not null && Want(nameof(PerfBaseline))) s = await PerfBaseline(s); // nur auf Wunsch (Probe.PerfBaseline.cs), wechselt zweimal die Welt
+
+            foreach (var (step, run) in ContentSteps()) // Inhaltspakete (game/content/)
+                if (s.Server is not null && Want(step)) await run(s);
 
             Note("Klänge: " + string.Join(", ", s.Audio.Played.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}")));
             s.SetPaused(true);

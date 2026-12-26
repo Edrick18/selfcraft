@@ -94,8 +94,8 @@ Feld der Schnellleiste wählen
 	choose a hotbar slot
 Abbauen und Bauen reichen etwa 5 Blöcke weit.
 	You can break and build up to about 5 blocks away.
-Hältst du beim Benutzen zugleich die Taste zum Rennen (~sprint~), legst oder nimmst du mehr auf einmal; der Eimer schöpft und gießt dann nur einen Liter.
-	Hold the sprint key (~sprint~) while you use something to put down or pick up more at once; the bucket then scoops and pours just one liter.
+Hältst du beim Benutzen zugleich die Taste zum Rennen (~sprint~), legst oder nimmst du mehr auf einmal; der Eimer schöpft und füllt dann nur einen Liter. Auf den Boden gießt er nur mit dieser Taste, und dann alles.
+	Hold the sprint key (~sprint~) while you use something to put down or pick up more at once; the bucket then scoops and fills just one liter. It only pours onto the ground with this key, and then everything.
 Schleichen und Rechtsklick
 	Sneaking and right-clicking
 Beim Schleichen (~sneak~ halten) wirkt Benutzen (~use~) anders:
@@ -330,6 +330,10 @@ bis {0}; ist sie leer, verlierst du Leben
 # {0} Vitals.NormalBodyTemperature:0, {1} Vitals.FreezingBodyTemperature:0.#
 gesund sind {0} °C; unter {1} °C frierst du und verlierst Leben
 	{0} °C is healthy; below {1} °C you freeze and lose health
+Nässe
+	Wetness
+von trocken bis durchnässt; Regen und Schwimmen machen nass, und wer nass ist, friert
+	from dry to soaking wet; rain and swimming make you wet, and being wet makes you cold
 100 % ohne Last; schwere Rüstung macht langsamer
 	100 % with no load; heavy armor slows you down
 wie schnell Wunden von selbst heilen: 100 % im Stehen, mehr im Sitzen und im Bett, 0 % mit leerem Magen

@@ -60,7 +60,7 @@ public static partial class Lexicon
                     "Umschalt + Rechtsklick mit leerer Hand öffnet das Fenster des Fasses, auch wenn Eis darin liegt.",
                     "Umschalt + Rechtsklick stellt den Eimer auf den Boden oder einen Tisch, leer oder voll. Mit leerer Hand hebst du ihn auf, der Inhalt bleibt darin.",
                     $"Jedes Stück braucht 1 Liter Platz: Ein Fass fasst {Barrels.Liters}, ein Eimer {Barrels.BucketLiters}. Ein Eisklumpen schmilzt zu 1 Liter Wasser, {IceVessels.SnowPerLiter} Schnee geben zusammen einen.",
-                    "Voll Wasser nimmt ein Gefäß kein Eis mehr. Schöpf das Fass mit einem Eimer leer. Rechtsklick auf den Boden kippt den Eimer aus.",
+                    "Voll Wasser nimmt ein Gefäß kein Eis mehr. Schöpf das Fass mit einem Eimer leer. Strg + Rechtsklick auf den Boden kippt den Eimer aus.",
                     "Eis passt nur in ein leeres Fass oder in klares Wasser. Solange es darin liegt, ruht alles andere im Fass.",
                     "Trichter und Greifer dürfen Eis nachfüllen."),
                 LexiconPart.Table([

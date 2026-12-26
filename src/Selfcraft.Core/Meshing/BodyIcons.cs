@@ -86,8 +86,12 @@ public static class BodyIcons
     /// <summary>Dasselbe Bild für ein glühendes Stück (<see cref="Hardening.Look"/>), nicht gemerkt.</summary>
     public static byte[] Render(ushort itemId, byte look) => Render(itemId, ViewOf(itemId), Models.Item(itemId, look));
 
-    /// <summary>Wie weit das Ding vor dem Zeichnen um die Hochachse gedreht wird (45°: die Vorderseite genau zum Auge) und wie steil der Blick von oben kommt (Grad).</summary>
-    internal readonly record struct View(float Turn, float Pitch);
+    /// <summary>
+    /// Wie weit das Ding vor dem Zeichnen um die Hochachse gedreht wird (45°: die Vorderseite genau zum Auge) und wie steil der Blick von oben kommt (Grad).
+    /// <paramref name="Tip"/> kippt es vorher nach hinten (90: flach hingelegt, die Vorderseite oben), <paramref name="Roll"/> dreht das fertige Bild (negativ:
+    /// im Uhrzeigersinn, Aufrechtes zeigt dann nach oben rechts).
+    /// </summary>
+    internal readonly record struct View(float Turn, float Pitch, float Roll = 0, float Tip = 0);
 
     /// <summary>
     /// Der Blick auf ein Ding: Blöcke und Klumpiges über Eck. Kleidung und Rüstung fast von vorn, sonst sähe man vor allem in den Halsausschnitt.
@@ -102,6 +106,13 @@ public static class BodyIcons
         if (BlockRegistry.Exists(itemId)) return new(0, 30);
         if (ArmorParts.Info(itemId) is { Form: ArmorForm.Crest, Stuff: not ArmorStuff.Bone }) return new(-45, 25); // der Kamm steht längs auf dem Helm
         if (ArmorParts.Info(itemId) is not null || ArmorParts.IsAssembled(itemId) || ItemRegistry.Armor(itemId) is not null) return new(25, 22);
+        // Geschlagene Klingen und Köpfe aus Stein: die Fläche zum Auge und schräg wie ein Werkzeugbild, aufrecht und fast von der Kante wären die schmalen nur Striche
+        if (itemId >= ItemIds.FlintHead0 && itemId < ItemIds.FlintHead0 + 5 || itemId >= ItemIds.StoneHead0 && itemId < ItemIds.StoneHead0 + 5) return new(30, 15, Roll: -45);
+        if (Boards.BlockOf(itemId) != 0) return new(90, 35, Tip: 90); // ein Brett liegt da, von links unten nach rechts oben
+        if (ToolMaterials.Of(itemId) is { Part: MaterialPart.Plate } || itemId is ItemIds.StainlessSheet or ItemIds.BrassSheet) return new(0, 35, Tip: 90); // Bleche liegen flach
+        if (Nails.Is(itemId)) return new(30, 20, Roll: -40); // Nägel und Bänder schräg, sonst stünden sie wie ein Gitter
+        if (itemId == ItemIds.Firewood) return new(108, 28); // das Scheit mit dem Ende voran: Jahresringe unten links, Spaltfläche oben
+        if (itemId == ItemIds.OakSeed) return new(45, 15); // die liegende Eichel von der Seite
         var at = Models.IconBody(itemId).Positions;
         float Span(int axis)
         {
@@ -126,8 +137,8 @@ public static class BodyIcons
     private static byte[] Render(ushort itemId, View view, MeshData mesh)
     {
         const int n = Size * Samples;
-        var (turnSin, turnCos) = MathF.SinCos(view.Turn * MathF.PI / 180);
-        var (sin, cos) = MathF.SinCos(view.Pitch * MathF.PI / 180);
+        var angles = Angles(view);
+        var (sin, cos) = angles.Pitch;
         int count = mesh.VertexCount;
         var px = new float[count];
         var py = new float[count];
@@ -135,10 +146,8 @@ public static class BodyIcons
         float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue;
         for (int i = 0; i < count; i++)
         {
-            float x = mesh.Positions[i * 3], y = mesh.Positions[i * 3 + 1], z = mesh.Positions[i * 3 + 2];
-            (x, z) = (x * turnCos + z * turnSin, z * turnCos - x * turnSin);
-            px[i] = (x - z) * Cos45;
-            py[i] = y * cos - (x + z) * Cos45 * sin;
+            var (x, y, z) = Turned(mesh.Positions[i * 3], mesh.Positions[i * 3 + 1], mesh.Positions[i * 3 + 2], angles);
+            (px[i], py[i]) = Projected(x, y, z, angles);
             depth[i] = (x + z) * Cos45 * cos + y * sin; // größer ist näher am Auge
             (x0, x1, y0, y1) = (MathF.Min(x0, px[i]), MathF.Max(x1, px[i]), MathF.Min(y0, py[i]), MathF.Max(y1, py[i]));
         }
@@ -161,8 +170,8 @@ public static class BodyIcons
                 float area = (px[b] - px[a]) * (py[c] - py[a]) - (px[c] - px[a]) * (py[b] - py[a]);
                 if (MathF.Abs(area) < 1e-4f) continue; // von der Kante gesehen
                 if (!tiles.TryGetValue(tile, out var rgba)) tiles[tile] = rgba = TextureAtlas.BuildTileRgba(tile);
-                float light = Models.TileGlows(tile) || tile == BlockRegistry.TileLampFlame ? 1.15f : LightOn(mesh.Normals[a * 3] * turnCos + mesh.Normals[a * 3 + 2] * turnSin, mesh.Normals[a * 3 + 1],
-                    mesh.Normals[a * 3 + 2] * turnCos - mesh.Normals[a * 3] * turnSin);
+                var (nx, ny, nz) = Turned(mesh.Normals[a * 3], mesh.Normals[a * 3 + 1], mesh.Normals[a * 3 + 2], angles);
+                float light = Models.TileGlows(tile) || tile == BlockRegistry.TileLampFlame ? 1.15f : LightOn(nx, ny, nz);
                 int fromX = System.Math.Max(0, (int)MathF.Min(px[a], MathF.Min(px[b], px[c]))), toX = System.Math.Min(n - 1, (int)MathF.Max(px[a], MathF.Max(px[b], px[c])));
                 int fromY = System.Math.Max(0, (int)MathF.Min(py[a], MathF.Min(py[b], py[c]))), toY = System.Math.Min(n - 1, (int)MathF.Max(py[a], MathF.Max(py[b], py[c])));
                 for (int y = fromY; y <= toY; y++)
@@ -207,17 +216,33 @@ public static class BodyIcons
     /// <summary>Breite oder Höhe eines Körpers im Bild (Blöcke), was größer ist.</summary>
     private static float Spread(MeshData mesh, View view)
     {
-        var (turnSin, turnCos) = MathF.SinCos(view.Turn * MathF.PI / 180);
-        var (sin, cos) = MathF.SinCos(view.Pitch * MathF.PI / 180);
+        var angles = Angles(view);
         float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue;
         for (int i = 0; i < mesh.VertexCount; i++)
         {
-            float x = mesh.Positions[i * 3], z = mesh.Positions[i * 3 + 2];
-            (x, z) = (x * turnCos + z * turnSin, z * turnCos - x * turnSin);
-            float px = (x - z) * Cos45, py = mesh.Positions[i * 3 + 1] * cos - (x + z) * Cos45 * sin;
+            var (x, y, z) = Turned(mesh.Positions[i * 3], mesh.Positions[i * 3 + 1], mesh.Positions[i * 3 + 2], angles);
+            var (px, py) = Projected(x, y, z, angles);
             (x0, x1, y0, y1) = (MathF.Min(x0, px), MathF.Max(x1, px), MathF.Min(y0, py), MathF.Max(y1, py));
         }
         return MathF.Max(x1 - x0, y1 - y0);
+    }
+
+    /// <summary>Sinus und Kosinus der Winkel eines Blicks.</summary>
+    private static ((float Sin, float Cos) Turn, (float Sin, float Cos) Pitch, (float Sin, float Cos) Roll, (float Sin, float Cos) Tip) Angles(View v) =>
+        (MathF.SinCos(v.Turn * MathF.PI / 180), MathF.SinCos(v.Pitch * MathF.PI / 180), MathF.SinCos(v.Roll * MathF.PI / 180), MathF.SinCos(v.Tip * MathF.PI / 180));
+
+    /// <summary>Wohin ein Punkt oder eine Richtung des Körpers für diesen Blick rückt: erst gekippt, dann um die Hochachse gedreht.</summary>
+    private static (float X, float Y, float Z) Turned(float x, float y, float z, ((float Sin, float Cos) Turn, (float Sin, float Cos) Pitch, (float Sin, float Cos) Roll, (float Sin, float Cos) Tip) a)
+    {
+        (y, z) = (y * a.Tip.Cos + z * a.Tip.Sin, z * a.Tip.Cos - y * a.Tip.Sin);
+        return (x * a.Turn.Cos + z * a.Turn.Sin, y, z * a.Turn.Cos - x * a.Turn.Sin);
+    }
+
+    /// <summary>Wo ein gedrehter Punkt im Bild liegt (y nach oben).</summary>
+    private static (float X, float Y) Projected(float x, float y, float z, ((float Sin, float Cos) Turn, (float Sin, float Cos) Pitch, (float Sin, float Cos) Roll, (float Sin, float Cos) Tip) a)
+    {
+        float right = (x - z) * Cos45, up = y * a.Pitch.Cos - (x + z) * Cos45 * a.Pitch.Sin;
+        return (right * a.Roll.Cos - up * a.Roll.Sin, right * a.Roll.Sin + up * a.Roll.Cos);
     }
 
     private static int Texel(float at) => (int)MathF.Floor((at - MathF.Floor(at)) * TextureAtlas.TileSize) % TextureAtlas.TileSize;

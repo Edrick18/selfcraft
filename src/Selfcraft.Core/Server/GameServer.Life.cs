@@ -86,7 +86,7 @@ public sealed partial class GameServer
             near = IsHeatSource(id) || Stoves.Is(id) && EmbersAt(at); // Glut wärmt auch im Herd
         }
         s.NearHeat = near;
-        double felt = Vitals.FeltTemperature(s.Temperature, ArmorRules.Warmth(s.Armor, _armorBook), s.InRoom && !freezer, near);
+        double felt = Vitals.FeltTemperature(s.Temperature, ArmorRules.Warmth(s.Armor, _armorBook), s.InRoom && !freezer, near) - WetRules.Chill(s.Vitals.Wetness);
         if (house) felt = System.Math.Max(felt, Vitals.HeatedHouseMinimum);
         s.Felt = felt + (s.SleepPos is { } bed && Outfit.Heats(_world.GetBlock(bed)) ? Outfit.HeatedWarmth : s.SleepSpot?.Warmth ?? 0);
     }

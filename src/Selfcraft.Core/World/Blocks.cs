@@ -1,5 +1,6 @@
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
+using Selfcraft.Core.Content;
 
 namespace Selfcraft.Core.World;
 
@@ -1142,7 +1143,8 @@ public static partial class BlockRegistry
     public static readonly int TileTuft0 = TileShroomFarm0 + ShroomTiles.Count;
     // Trümmer in den Ruinen (TextureAtlas.Wrecks.cs, World/Wrecks.cs)
     public static readonly int TileWreck0 = TileTuft0 + GrassTufts.TileCount;
-    public static readonly int TileCount = TileWreck0 + Wrecks.TileCount;
+    public static readonly int TileContent0 = TileWreck0 + Wrecks.TileCount; // Inhaltspakete: je so viele, wie sie nennen (ContentPacks)
+    public static readonly int TileCount = TileContent0 + ContentPacks.TileCount;
 
     /// <summary>Grafik-Plan, Teil 33: Gesteine mit fleckiger, verwitterter und bemooster Kachel (<see cref="StainTile"/>). Nur hinten anfügen.</summary>
     public static readonly ushort[] StainedRocks = [BlockIds.Stone, BlockIds.Granite, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt, BlockIds.Limestone,
@@ -1312,6 +1314,9 @@ public static partial class BlockRegistry
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.BerryBushFrom - all.Length), .. BerryBushBlocks()]; // Beerensträucher (14100–14299, World/BerryBushes.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.WreckFrom - all.Length), .. WreckBlocks(gap)]; // Trümmer in den Ruinen (14300–14399, World/Wrecks.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.FencesFrom - all.Length), .. FenceBlocks(all, gap)]; // Zäune und Zauntore (14400–14823, Blocks.Fences.cs)
+        if (all.Length > BlockIds.ContentFrom) throw new InvalidOperationException("Blöcke reichen in den Bereich der Inhaltspakete");
+        foreach (var own in ContentPacks.BlocksOf(ContentPacks.All, all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
+            all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         for (int i = BlockIds.ExtraFrom; i < all.Length; i++)
             if (all[i].Id != i && !ReferenceEquals(all[i], gap)) throw new InvalidOperationException($"Block {all[i].Key} hat Kennung {all[i].Id}, erwartet {i}");
         return all;

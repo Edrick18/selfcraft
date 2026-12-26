@@ -19,7 +19,7 @@ public static class CharacterSheetTests
     public static void WithoutArmorEverythingIsAHundredPercent()
     {
         var body = CharacterSheet.Body(Stats(), default);
-        Assert.Equal("Leben, Sättigung, Körpertemperatur, Lauftempo, Wundheilung, Verbandsdauer, Hungerrate", string.Join(", ", body.Select(r => r.Name)), "die Zeilen");
+        Assert.Equal("Leben, Sättigung, Körpertemperatur, Nässe, Lauftempo, Wundheilung, Verbandsdauer, Hungerrate", string.Join(", ", body.Select(r => r.Name)), "die Zeilen");
         Assert.Equal($"{12.5:0.0} / {17.5:0.0}", Value(body, "Leben"), "Leben");
         Assert.Equal("900 / 1500", Value(body, "Sättigung"), "Sättigung");
         Assert.Equal($"{36.9:0.0} °C", Value(body, "Körpertemperatur"), "Körpertemperatur");
