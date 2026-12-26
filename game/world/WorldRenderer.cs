@@ -339,13 +339,14 @@ public partial class WorldRenderer : Node3D
         System.Threading.Interlocked.Increment(ref _jobs);
         Task.Run(() =>
         {
+            var buffers = Buffers.Rent();
             try
             {
                 var region = ChunkMesher.Region(set, pos);
                 run.Copied = true;
                 var r = ChunkMesher.Build(pos, region, set, stage);
-                var parts = MeshParts.Of(r.Opaque, firm, stage == ChunkMesher.StageNear); // einfache Netze stehen weiter weg, als Gras Schatten wirft
-                var (mesh, thin, tufts) = Upload(ToArrays(r.Opaque, parts.Firm), ToArrays(r.Opaque, parts.Both), ToArrays(r.Opaque, parts.Tufts), ToArrays(r.Opaque, parts.Loose), ToArrays(r.Liquid), ToArrays(r.Glass), stuff);
+                buffers.Parts.Sort(r.Opaque, firm, stage == ChunkMesher.StageNear); // einfache Netze stehen weiter weg, als Gras Schatten wirft
+                var (mesh, thin, tufts) = Upload(buffers, r, stuff);
                 _done.Enqueue(new Job(pos, version, true, r.Light, mesh, thin, tufts));
                 r.Opaque.Recycle();
                 r.Liquid.Recycle();
@@ -357,6 +358,7 @@ public partial class WorldRenderer : Node3D
             }
             finally
             {
+                buffers.Return();
                 System.Threading.Interlocked.Decrement(ref _jobs);
             }
         });
@@ -394,42 +396,6 @@ public partial class WorldRenderer : Node3D
 
     /// <summary>Die Stoffe der Netze; der Haupt-Thread legt sie an.</summary>
     private sealed record Stuff(Material Firm, Material Both, Material Opaque, Material Liquid, Material Glass);
-
-    /// <summary>
-    /// Baut auf dem Hintergrund-Thread aus den Flächen das Netz der Grafikkarte. Das Umrechnen großer Netze dauerte auf dem Haupt-Thread bis zu
-    /// 20 ms, das Spiel blieb so lange stehen. Netze darf Godot von jedem Thread aus anlegen, nur Knoten nicht.
-    /// </summary>
-    private static (ArrayMesh? Mesh, ArrayMesh? Thin, ArrayMesh? Tufts) Upload(Arrays firm, Arrays both, Arrays grass, Arrays opaque, Arrays liquid, Arrays glass, Stuff stuff)
-    {
-        ArrayMesh? mesh = null, thin = null, tufts = null;
-        void Add(ref ArrayMesh? to, Arrays part, Material material)
-        {
-            if (part.Empty) return;
-            to ??= new ArrayMesh();
-            int surface = to.GetSurfaceCount();
-            using var a = part.ToGodot();
-            to.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a);
-            to.SurfaceSetMaterial(surface, material);
-        }
-        Add(ref mesh, firm, stuff.Firm);
-        // Für Schatten und Tiefe genügt die Lage der Ecken; gemeinsame zählen einmal. Festes steht darum an erster Stelle, Godot nimmt gleiche Nummern
-        if (mesh is not null && Outline(firm) is { } o)
-        {
-            using var a = new Godot.Collections.Array();
-            a.Resize((int)Mesh.ArrayType.Max);
-            Arrays.Put(a, Mesh.ArrayType.Vertex, o.At);
-            Arrays.Put(a, Mesh.ArrayType.Index, o.Indices);
-            using var shadow = new ArrayMesh();
-            shadow.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a);
-            mesh.ShadowMesh = shadow;
-        }
-        Add(ref mesh, opaque, stuff.Opaque);
-        Add(ref mesh, liquid, stuff.Liquid);
-        Add(ref mesh, glass, stuff.Glass);
-        Add(ref thin, both, stuff.Both);
-        Add(ref tufts, grass, stuff.Both);
-        return (mesh, thin, tufts);
-    }
 
     /// <summary>Flächendaten als Godot-Felder; wird auf dem Hintergrund-Thread erzeugt.</summary>
     internal sealed record Arrays(Vector3[] Vertices, Vector3[] Normals, Vector2[] Uvs, Vector2[] Uv2, Color[] Colors, int[] Indices, byte[]? Custom0)
@@ -471,51 +437,6 @@ public partial class WorldRenderer : Node3D
         for (int i = 0; i < m.Steady.Count; i++) data[i * 4 + 1] = (byte)MathF.Round(m.Steady[i] * 255);
         for (int i = 0; i < m.Covers.Count; i++) (data[i * 4 + 2], data[i * 4 + 3]) = ((byte)((int)m.Covers[i] & 255), (byte)((int)m.Covers[i] >> 8));
         return data;
-    }
-
-    /// <summary>Nur die Lage der Ecken, jede einmal; dieselben Dreiecke in derselben Reihenfolge.</summary>
-    private static (Vector3[] At, int[] Indices)? Outline(Arrays m)
-    {
-        if (m.Empty) return null;
-        var known = _known ??= new Dictionary<Vector3, int>(20000);
-        known.Clear();
-        var map = new int[m.Vertices.Length];
-        for (int i = 0; i < map.Length; i++)
-            if (!known.TryGetValue(m.Vertices[i], out map[i])) known[m.Vertices[i]] = map[i] = known.Count;
-        var at = new Vector3[known.Count];
-        for (int i = 0; i < map.Length; i++) at[map[i]] = m.Vertices[i];
-        var indices = new int[m.Indices.Length];
-        for (int i = 0; i < indices.Length; i++) indices[i] = map[m.Indices[i]];
-        return (at, indices);
-    }
-
-    [ThreadStatic] private static Dictionary<Vector3, int>? _known;
-
-    /// <summary>Ein Teil eines Netzes (<see cref="MeshParts"/>) als Godot-Felder.</summary>
-    private static Arrays ToArrays(MeshData m, MeshParts.Part part)
-    {
-        int n = part.Vertices.Length;
-        var v = new Vector3[n];
-        var normals = new Vector3[n];
-        var uv = new Vector2[n];
-        var uv2 = new Vector2[n];
-        var colors = new Color[n];
-        byte[]? tones = null;
-        for (int k = 0; k < n; k++)
-        {
-            int i = part.Vertices[k];
-            v[k] = new Vector3(m.Positions[i * 3], m.Positions[i * 3 + 1], m.Positions[i * 3 + 2]);
-            normals[k] = new Vector3(m.Normals[i * 3], m.Normals[i * 3 + 1], m.Normals[i * 3 + 2]);
-            uv[k] = new Vector2(m.Uvs[i * 2], m.Uvs[i * 2 + 1]);
-            uv2[k] = new Vector2(m.Layers[i], m.Tints[i]);
-            colors[k] = new Color(m.Shades[i], m.SkyLight[i], m.BlockLight[i], i < m.Wind.Count ? 1 - m.Wind[i] : 1);
-            float cool = i < m.Cool.Count ? m.Cool[i] : 0, steady = i < m.Steady.Count ? m.Steady[i] : 0;
-            int cover = i < m.Covers.Count ? (int)m.Covers[i] : 0;
-            if (cool == 0 && steady == 0 && cover == 0) continue;
-            tones ??= new byte[n * 4];
-            (tones[k * 4], tones[k * 4 + 1], tones[k * 4 + 2], tones[k * 4 + 3]) = ((byte)MathF.Round(cool * 255), (byte)MathF.Round(steady * 255), (byte)(cover & 255), (byte)(cover >> 8));
-        }
-        return new Arrays(v, normals, uv, uv2, colors, part.Indices, tones);
     }
 
     internal static Arrays ToArrays(MeshData m)

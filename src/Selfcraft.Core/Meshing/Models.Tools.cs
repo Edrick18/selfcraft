@@ -83,7 +83,6 @@ public static partial class Models
 
         var list = new List<ModelBox>();
         void B(float x0, float y0, float z0, float x1, float y1, float z1, int tile) => list.Add(new ModelBox(x0, y0, z0, x1, y1, z1, tile));
-        void Binding(float y0, float y1) => B(-1.1f, y0, -1.1f, 1.1f, y1, 1.1f, cord);
 
         // Geschmiedetes formt jedes Material in seinem eigenen Stil (Models.Smithed)
         if (made is { } metal && SmithedBody(tool, ToolMaterials.Get(metal.Metal).Style, head, edge, grip,
@@ -169,19 +168,24 @@ public static partial class Models
                 }
                 B(-1.7f, -1, -0.9f, 1.7f, 0.5f, 0.9f, cord); // zusammengebunden
                 break;
-            case ToolKind.FireStarter: // Bohrstab auf seinem Brett, daneben der Bogen, dessen Schnur um den Stab läuft
-                B(-0.7f, -8.25f, -0.7f, 0.7f, 8.5f, 0.7f, grip);
-                B(-1, 8.5f, -1, 1, 10, 1, leather);                 // Handschutz oben
-                B(-3.5f, -10, -1.4f, 3.5f, -8.25f, 1.4f, grip);     // Zunderbrett
-                B(-0.9f, -8.5f, -1.5f, 0.9f, -7.9f, 1.5f, leather); // verkohltes Loch
-                B(3.5f, -4.5f, -0.45f, 4.5f, 4.5f, 0.45f, grip);    // Bogen
-                B(2.25f, 4.5f, -0.45f, 3.5f, 6, 0.45f, grip);
-                B(2.25f, -6, -0.45f, 3.5f, -4.5f, 0.45f, grip);
-                Binding(-1, 1.5f);
-                B(0.7f, 0.5f, -0.3f, 2.25f, 1.25f, 0.3f, cord);
-                B(1.6f, 1.25f, -0.3f, 2.4f, 5.5f, 0.3f, cord);
-                B(1.6f, -5.5f, -0.3f, 2.4f, 0.5f, 0.3f, cord);
+            case ToolKind.FireStarter: // Bohrstab auf seinem Brettchen, daneben ein Büschel trockenes Gras
+            {
+                int straw = MfTile(MaterialFormParts.Straw);
+                B(-0.75f, -7.6f, -0.75f, 0.75f, 10.5f, 0.75f, grip);   // Bohrstab
+                B(-0.5f, -8.1f, -0.5f, 0.5f, -7.6f, 0.5f, leather);    // die dunkle Spitze
+                B(-6, -9.8f, -1.2f, 6, -8, 1.2f, grip);                // der zweite Stock, flach gespalten
+                B(-0.95f, -8.3f, -1.3f, 0.95f, -7.9f, 1.3f, leather);  // verkohlte Mulde
+                // ein Büschel dürres Gras neben der Mulde. Werkzeugkörper drehen jeden Quader um den Ursprung: darum erst den Ansatz zurückdrehen
+                (float Length, float Turn)[] blades = [(5.6f, -52), (6.4f, -64), (6.8f, -76), (6.2f, -88), (5.0f, -100), (5.4f, -70), (4.8f, -82)];
+                for (int i = 0; i < blades.Length; i++) // jeder Halm eine Spur weiter vorn, sonst flimmerten sie, wo sie sich kreuzen
+                {
+                    var (length, turn) = blades[i];
+                    float cos = MathF.Cos(turn * MathF.PI / 180), sin = MathF.Sin(turn * MathF.PI / 180);
+                    float x = 0.9f * cos - 7.9f * sin, y = -0.9f * sin - 7.9f * cos; // der Ansatz (0,9 | -7,9), um -turn gedreht
+                    list.Add(new ModelBox(x - 0.36f, y, 1.25f + i * 0.14f, x + 0.36f, y + length, 1.65f + i * 0.14f, straw, RotZ: turn));
+                }
                 break;
+            }
             case ToolKind.Needle: // Knochennadel mit Öhr, am Griff das Knäuel Zwirn
                 B(-0.4f, -10.25f, -0.4f, 0.4f, 6, 0.4f, head);
                 B(-0.9f, 6, -0.4f, -0.4f, 9, 0.4f, head);

@@ -235,7 +235,6 @@ public partial class EntityRenderer : Node3D
     {
         AnimalMeshes.Tend();
         _time += delta;
-        double t = Math.Min(1, delta * 12);
         var eye = GetViewport().GetCamera3D()?.GlobalPosition ?? Vector3.Zero;
         foreach (var (id, v) in _visuals)
         {
@@ -247,9 +246,13 @@ public partial class EntityRenderer : Node3D
             }
             var before = v.Current;
             bool rides = v.Boat is not null || v.Wagon is not null;
-            if (!rides) v.Current = before + (e.Position - before) * t;
             float facing = v.Yaw;
-            if (!rides) v.Yaw = LerpAngle(v.Yaw, e.Yaw, (float)t);
+            if (!rides)
+            {
+                double share = v.Gliding.Step(e.Position, e.Yaw, delta);
+                v.Current = before + (e.Position - before) * share;
+                v.Yaw = LerpAngle(v.Yaw, e.Yaw, (float)share);
+            }
 
             if (rides) { } // steht schon (ShowBoats, ShowWagons)
             else if (v.IsItem)
@@ -264,7 +267,7 @@ public partial class EntityRenderer : Node3D
                 v.Node.Rotation = new Vector3(0, v.Yaw, 0);
                 double dx = v.Current.X - before.X, dz = v.Current.Z - before.Z;
                 double speed = Math.Sqrt(dx * dx + dz * dz) / Math.Max(delta, 1e-4);
-                if (v.Fish is not null) SwimFish(id, v, e, before, delta, (v.Node.GlobalPosition - eye).Length()); // EntityRenderer.Fishes.cs
+                if (v.Fish is not null) SwimFish(id, v, before, facing, delta, (v.Node.GlobalPosition - eye).Length()); // EntityRenderer.Fishes.cs
                 else if (Doze(v, e, delta, _time)) { } // betäubt: liegt und atmet (EntityRenderer.Leash.cs)
                 else if (v.Animal is { } animal && !Remains.Is(e.Kind))
                 {
@@ -374,6 +377,8 @@ public partial class EntityRenderer : Node3D
         public double Since { get; set; }
         public Vec3d Current { get; set; }
         public float Yaw { get; set; }
+        /// <summary>Führt <see cref="Current"/> und <see cref="Yaw"/> den Meldungen des Servers nach.</summary>
+        public Gliding Gliding { get; } = new(0.1);
         public BlockPos LightPos { get; set; } = new(int.MinValue, 0, 0);
         public bool LightKnown { get; set; }
         public int SkyLight { get; set; } = 15;

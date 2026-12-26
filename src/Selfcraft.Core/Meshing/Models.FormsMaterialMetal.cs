@@ -132,39 +132,40 @@ public static partial class Models
     // ---------------- Pfeilspitzen ----------------
 
     /// <summary>
-    /// Pfeilspitze aus Metall in der Art ihres Metalls (wie am Pfeil, nur größer): Kupfer ein flaches Blatt, Bronze gegossen mit Tülle, Mittelrippe und
-    /// Flügeln, Eisen ein vierkantiger Dorn, Stahl ein schmales Blatt mit langen Widerhaken. Die Spitze zeigt schräg nach rechts oben.
+    /// Pfeilspitze aus Metall in der Art ihres Metalls, jede mit breitem Blatt: Kupfer flach und rund, Bronze gegossen mit Tülle und Flügeln, Eisen ein
+    /// kräftiges Blatt mit dicker Rippe, Stahl ein Dreieck mit langen Widerhaken. Die Spitze zeigt schräg nach rechts oben.
     /// </summary>
     private static List<ModelBox> MfMetalArrowhead(ToolStyle style, int s, int e)
     {
         var list = new List<ModelBox>();
+        // ein Blatt aus Querstreifen: je Streifen von wo bis wo und wie breit nach jeder Seite
+        void Blade(float thick, params (float Y0, float Y1, float Half)[] rows)
+        {
+            foreach (var r in rows) list.Add(MfB(-r.Half, r.Y0, -thick, r.Half, r.Y1, thick, e));
+        }
+        void Barbs(float inner, float outer, float y0, float y1)
+        {
+            list.Add(MfB(-outer, y0, -0.2f, -inner, y1, 0.2f, e));
+            list.Add(MfB(inner, y0, -0.2f, outer, y1, 0.2f, e));
+        }
         switch (style)
         {
             case ToolStyle.Cast:
-                list.Add(MfB(-0.9f, 0, -0.9f, 0.9f, 2.6f, 0.9f, s));
-                list.Add(MfB(-1.1f, 1.8f, -1.1f, 1.1f, 2.3f, 1.1f, s));
-                list.Add(MfB(-0.6f, 2.6f, -0.6f, 0.6f, 8.4f, 0.6f, s));
-                list.Add(MfB(-2.7f, 3.0f, -0.22f, -0.6f, 5.6f, 0.22f, e));
-                list.Add(MfB(0.6f, 3.0f, -0.22f, 2.7f, 5.6f, 0.22f, e));
-                list.Add(MfB(-1.9f, 5.6f, -0.22f, -0.6f, 7.0f, 0.22f, e));
-                list.Add(MfB(0.6f, 5.6f, -0.22f, 1.9f, 7.0f, 0.22f, e));
-                list.Add(MfB(-0.3f, 8.4f, -0.3f, 0.3f, 9.6f, 0.3f, e));
+                list.Add(MfB(-1.1f, 0, -0.95f, 1.1f, 2.6f, 0.95f, s));
+                list.Add(MfB(-1.3f, 1.8f, -1.1f, 1.3f, 2.4f, 1.1f, s));
+                list.Add(MfB(-0.55f, 2.6f, -0.55f, 0.55f, 8.6f, 0.55f, s));
+                Blade(0.25f, (2.6f, 3.8f, 3.0f), (3.8f, 5.0f, 2.5f), (5.0f, 6.2f, 2.0f), (6.2f, 7.4f, 1.5f), (7.4f, 8.6f, 1.0f), (8.6f, 9.8f, 0.45f));
+                Barbs(2.1f, 3.0f, 1.2f, 2.6f);
                 break;
             case ToolStyle.Forged:
-                list.Add(MfB(-0.7f, 0, -0.7f, 0.7f, 2.0f, 0.7f, s));
-                list.Add(MfB(-1.0f, 2.0f, -1.0f, 1.0f, 3.2f, 1.0f, s));
-                list.Add(MfB(-0.75f, 3.2f, -0.75f, 0.75f, 6.0f, 0.75f, s));
-                list.Add(MfB(-0.55f, 6.0f, -0.55f, 0.55f, 8.0f, 0.55f, e));
-                list.Add(MfB(-0.35f, 8.0f, -0.35f, 0.35f, 9.4f, 0.35f, e));
-                list.Add(MfB(-0.2f, 9.4f, -0.2f, 0.2f, 10.2f, 0.2f, e));
+                list.Add(MfB(-0.65f, 0, -0.65f, 0.65f, 2.6f, 0.65f, s));
+                list.Add(MfB(-0.8f, 2.6f, -0.8f, 0.8f, 7.4f, 0.8f, s));
+                Blade(0.45f, (2.6f, 3.8f, 1.8f), (3.8f, 5.2f, 2.5f), (5.2f, 6.6f, 2.2f), (6.6f, 7.8f, 1.7f), (7.8f, 8.8f, 1.1f), (8.8f, 9.6f, 0.6f), (9.6f, 10.2f, 0.3f));
                 break;
             case ToolStyle.Refined:
-                list.Add(MfB(-0.6f, 0, -0.6f, 0.6f, 2.0f, 0.6f, s));
-                list.Add(MfB(-0.4f, 2.0f, -0.4f, 0.4f, 8.6f, 0.4f, s));
-                (float Y0, float Y1, float Hw, float Ht)[] rows = [(2.0f, 3.5f, 0.9f, 0.25f), (3.5f, 5.5f, 1.3f, 0.28f), (5.5f, 7.0f, 1.0f, 0.25f), (7.0f, 8.4f, 0.6f, 0.22f), (8.4f, 9.2f, 0.25f, 0.2f)];
-                foreach (var r in rows) list.Add(MfB(-r.Hw, r.Y0, -r.Ht, r.Hw, r.Y1, r.Ht, e));
-                list.Add(MfB(-2.0f, 2.6f, -0.2f, -1.1f, 4.2f, 0.2f, e));
-                list.Add(MfB(1.1f, 2.6f, -0.2f, 2.0f, 4.2f, 0.2f, e));
+                list.Add(MfB(-0.55f, 0, -0.55f, 0.55f, 3.0f, 0.55f, s));
+                Blade(0.3f, (3.0f, 4.2f, 2.4f), (4.2f, 5.4f, 2.0f), (5.4f, 6.6f, 1.55f), (6.6f, 7.8f, 1.1f), (7.8f, 9.0f, 0.65f), (9.0f, 10.2f, 0.28f));
+                Barbs(1.6f, 2.7f, 0.9f, 3.4f);
                 break;
             default: // Kupfer: flach, ein Blatt mit kurzer Angel
                 list.Add(MfB(-0.45f, 0, -0.45f, 0.45f, 2.2f, 0.45f, s));

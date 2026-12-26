@@ -138,6 +138,7 @@ public partial class Probe
         GameSettings.Set(GameOptions.MovingLights, 2);
         GameSettings.Set(GameOptions.MasterVolume, 0.2);
         GameSettings.MiniMapShown = true;
+        GameSettings.Set(GameOptions.FpsShown, 1);
         // Gegenversuch: wie lange je Bild Netze hochgeladen werden dürfen (seine Vorgabe 2,5 ms)
         if (PerfEnv("SELFCRAFT_PERF_UPLOAD", "") is { Length: > 0 } upload) GameSettings.Set(GameOptions.Uploads, double.Parse(upload, System.Globalization.CultureInfo.InvariantCulture));
         if (PerfEnv("SELFCRAFT_PERF_SCHIRM", "") == "haupt") GetWindow().CurrentScreen = DisplayServer.GetPrimaryScreen();
@@ -227,6 +228,7 @@ public partial class Probe
     private async Task PerfBoth(GameSession s, Rid viewport, string key, double seconds, Action<double, double> move)
     {
         await PerfMeasure(s, viewport, key, false, seconds, move);
+        Shot("fps_" + key); // noch ohne Begrenzung: die Anzeige zeigt die freie Bildrate
         await PerfMeasure(s, viewport, key, true, seconds, move);
     }
 

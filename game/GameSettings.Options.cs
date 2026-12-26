@@ -88,6 +88,7 @@ public static partial class GameSettings
 
     /// <summary>Info-Tafel zeigen, und in welcher Ecke (<see cref="GameOptions.TopRight"/> und die anderen).</summary>
     public static bool InfoBoardShown => Options.On(GameOptions.InfoBoard);
+    public static bool FpsShown => Options.On(GameOptions.FpsShown);
     public static int InfoBoardCorner => Options.Int(GameOptions.InfoCorner);
 
     /// <summary>Schattenstufe von 0 (aus) bis 5; <see cref="GameOptions.HighShadows"/> ist die Vorgabe.</summary>

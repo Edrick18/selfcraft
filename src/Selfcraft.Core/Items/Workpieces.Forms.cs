@@ -176,14 +176,17 @@ public static partial class Workpieces
     /// <summary>Gezeichnete Umrisse; die Zeilen beginnen oben links im eigenen Feld. Eine Klasse für sich: Die Liste der Vorlagen entsteht, bevor diese Datei an der Reihe ist.</summary>
     private static class Outlines
     {
-        /// <summary>Feuerstein-Teile in der Reihenfolge von <see cref="FlintHead"/>: Klinge, Beilkopf, Schaufelblatt, Hackenblatt, Speerspitze.</summary>
+        /// <summary>
+        /// Feuerstein-Teile in der Reihenfolge von <see cref="FlintHead"/>: Klinge mit Angel, Beilkopf mit herabgezogenem Bart, Spatenblatt mit
+        /// Schultern, Hackenblatt als Winkel, schlanke Speerspitze mit Tülle. Jedes hat so viele Würfel wie bisher, das Klopfen dauert gleich lang.
+        /// </summary>
         internal static readonly string[][] Heads =
         [
-            [".#.", ".##", ".##", ".##", "###", "###", "###", "###", ".##", ".##"],
-            [".####.", ".####.", ".####.", "######", "######", "######", "######", "######", "######", ".####."],
-            ["..####..", ".######.", "########", "########", "########", "########", "########", "########", "########", ".######."],
-            ["##", "##", "##", "##", "##", "##"],
-            [".##.", ".##.", "####", "####", "####", "####", "####", "####", "####", ".##."],
+            ["..#", ".##", "###", "###", "###", "###", "###", "###", ".#.", ".#."],
+            [".....###.", "....#####", "#########", "#########", "#########", "....#####", "....#####", ".....####", "......###"],
+            ["....##....", "...####...", "##########", "##########", "##########", "##########", ".########.", ".########.", "..######..", "...####..."],
+            ["##...", "##...", "###..", "#####"],
+            ["..#..", ".###.", ".###.", "#####", "#####", "#####", "#####", ".###.", "..#..", ".###."],
         ];
 
         /// <summary>Pfeilspitze (Jagd): Spitze, Widerhaken, Dorn.</summary>

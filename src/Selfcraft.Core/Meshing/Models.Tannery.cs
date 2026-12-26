@@ -10,24 +10,34 @@ public static partial class Models
         ItemIds.SoakedHide => (MfHide(TanneryParts.Tile(TanneryParts.WetHair), TanneryParts.Tile(TanneryParts.WetFlesh)), 11.5f),
         ItemIds.ScrapedHide => (MfHide(TanneryParts.Tile(TanneryParts.Bare), TanneryParts.Tile(TanneryParts.Bare)), 11.5f),
         ItemIds.TannedHide => (MfHide(TanneryParts.Tile(TanneryParts.HalfTanned), TanneryParts.Tile(TanneryParts.HalfTanned)), 11.5f),
-        ItemIds.OakBark => (BarkCurl(), 12),
+        ItemIds.OakBark => (BarkPieces(), 12),
         _ => null,
     };
 
-    /// <summary>Eichenrinde: ein langes Stück, der Länge nach eingerollt; außen die rissige Borke, innen glatt und rotbraun. Davor liegt ein kleiner Span.</summary>
-    private static List<ModelBox> BarkCurl()
+    /// <summary>Eichenrinde: drei leicht gewölbte Stücke übereinander; außen die rissige Borke, innen glatt und rotbraun. Das oberste liegt mit der Innenseite nach oben.</summary>
+    private static List<ModelBox> BarkPieces()
     {
         int bark = MfTile(MaterialFormParts.Bark), inside = TanneryParts.Tile(TanneryParts.BarkInside);
         var list = new List<ModelBox>();
-        // fünf Bretter im Halbrund, jedes aus Borke (außen) und Bast (innen)
-        for (int k = -2; k <= 2; k++)
+        void Piece(float cx, float y, float cz, float yaw, float half, bool insideUp)
         {
-            float turn = k * 34f, long_ = 6 - System.Math.Abs(k) * 0.5f;
-            list.Add(MfR(-1.15f, -long_, -2.9f, 1.15f, long_, -2.1f, bark, 0, turn, 0, 0, 0, 0));
-            list.Add(MfR(-1.0f, -long_ + 0.2f, -2.1f, 1.0f, long_ - 0.2f, -1.7f, inside, 0, turn, 0, 0, 0, 0));
+            const float radius = 3.4f;
+            // die Wölbung liegt auf einem Kreis um eine Achse unter dem Stück (Borke oben) oder darüber (Innenseite oben)
+            float axis = insideUp ? y + radius + 0.55f : y - radius + 0.85f, side = insideUp ? -1 : 1;
+            for (int k = -1; k <= 1; k++)
+            {
+                void Board(float from, float to, int tile)
+                {
+                    float a = axis + side * from, b = axis + side * to, end = half - System.MathF.Abs(k) * 0.35f;
+                    list.Add(MfR(cx - end, System.MathF.Min(a, b), cz - 1.0f, cx + end, System.MathF.Max(a, b), cz + 1.0f, tile, k * 29, yaw, 0, cx, axis, cz));
+                }
+                Board(radius, radius + 0.55f, bark);
+                Board(radius - 0.45f, radius, inside);
+            }
         }
-        list.Add(MfR(2.6f, -5.4f, 0.6f, 4.4f, 1.8f, 1.2f, bark, 0, -20, 0, 3.5f, 0, 1));
-        list.Add(MfR(2.75f, -5.2f, 1.2f, 4.25f, 1.6f, 1.5f, inside, 0, -20, 0, 3.5f, 0, 1));
+        Piece(0, 0, -2.2f, 8, 5.0f, false);
+        Piece(0.4f, 0, 2.2f, -16, 4.5f, false);
+        Piece(-0.2f, 1.9f, 0.2f, 58, 4.0f, true);
         return list;
     }
 }

@@ -1,4 +1,5 @@
 using Selfcraft.Core.Audio;
+using Selfcraft.Core.Client;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -230,14 +231,13 @@ public partial class RemotePlayers : Node3D
 
     public override void _Process(double delta)
     {
-        double t = System.Math.Min(1, delta * 15);
         foreach (var (id, f) in _figures)
         {
             var before = f.Current;
             bool aboard = PlaceInBoat(id, f, delta) || PlaceInWagon(id, f, delta) || PlaceOnChair(id, f, delta); // RemotePlayers.Boat.cs, RemotePlayers.Wagon.cs, RemotePlayers.Chair.cs
             if (!aboard)
             {
-                f.Current = f.Current + (f.Target - f.Current) * t;
+                f.Current = f.Current + (f.Target - f.Current) * f.Gliding.Step(f.Target, f.Yaw, delta);
                 Place(f);
             }
             // Teil 8: Beine im Gang, freie Arme schwingen gegengleich; wer liegt, rührt sich nicht
@@ -507,6 +507,8 @@ public partial class RemotePlayers : Node3D
 
         public Vec3d Target { get; set; }
         public Vec3d Current { get; set; }
+        /// <summary>Führt <see cref="Current"/> den Meldungen über <see cref="Target"/> nach.</summary>
+        public Gliding Gliding { get; } = new(0.05);
         public float Yaw { get; set; }
         public double LightTimer { get; set; }
         public int Sky { get; set; } = 15;

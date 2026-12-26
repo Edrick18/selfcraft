@@ -367,6 +367,7 @@ public static class FarMeshTests
             fresh.Add((mesh, MeshParts.Of(mesh.Opaque, firm)));
         }
         Assert.True(fresh.Any(f => !f.Mesh.Glass.IsEmpty) && fresh.Any(f => f.Mesh.Opaque.IsEmpty) && fresh.Sum(f => f.Mesh.Opaque.VertexCount) > 10000, "volle, leere und verglaste Netze sind dabei");
+        var reused = new MeshParts.Reused(); // wie im Spiel: dieselben Listen für ein Netz nach dem anderen
         for (int round = 0; round < 3; round++)
         for (int i = 0; i < fresh.Count; i++)
         {
@@ -379,6 +380,11 @@ public static class FarMeshTests
                 Assert.True(now.Indices.SequenceEqual(then.Indices) && Lists(now).Zip(Lists(then)).All(l => l.First.SequenceEqual(l.Second)), $"{pos}, Runde {round}: Reste des Vorgängers");
             foreach (var (now, then) in new[] { (parts.Firm, fresh[y].Parts.Firm), (parts.Both, fresh[y].Parts.Both), (parts.Tufts, fresh[y].Parts.Tufts), (parts.Loose, fresh[y].Parts.Loose) })
                 Assert.True(now.Vertices.SequenceEqual(then.Vertices) && now.Indices.SequenceEqual(then.Indices), $"{pos}, Runde {round}: anders sortiert");
+            reused.Sort(mesh.Opaque, firm);
+            Assert.True(reused.FirmVertices.SequenceEqual(parts.Firm.Vertices) && reused.FirmIndices.SequenceEqual(parts.Firm.Indices)
+                && reused.BothVertices.SequenceEqual(parts.Both.Vertices) && reused.BothIndices.SequenceEqual(parts.Both.Indices)
+                && reused.TuftVertices.SequenceEqual(parts.Tufts.Vertices) && reused.TuftIndices.SequenceEqual(parts.Tufts.Indices)
+                && reused.LooseVertices.SequenceEqual(parts.Loose.Vertices) && reused.LooseIndices.SequenceEqual(parts.Loose.Indices), $"{pos}, Runde {round}: in alten Listen anders");
             mesh.Opaque.Recycle();
             mesh.Liquid.Recycle();
             region.Recycle();

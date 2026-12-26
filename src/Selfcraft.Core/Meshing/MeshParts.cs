@@ -32,70 +32,104 @@ public sealed class MeshParts
     /// <param name="apart">Hohes Gras für sich? Wo ohnehin nichts davon Schatten wirft, spart ein gemeinsames Stück einen Aufruf je Netz.</param>
     public static MeshParts Of(MeshData m, bool[] firm, bool apart = true)
     {
-        int n = m.VertexCount;
-        if (_kinds is null || _kinds.Length < n) (_kinds, _places) = (new byte[n * 3 / 2], new int[n * 3 / 2]);
-        var kinds = _kinds.AsSpan(0, n);
-        var places = _places.AsSpan(0, n);
-        kinds.Clear();
-        var indices = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m.Indices);
-        var layers = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m.Layers);
-        var tints = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m.Tints);
-        var wind = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m.Wind);
+        var sorted = new Reused();
+        sorted.Sort(m, firm, apart);
+        return new MeshParts { Firm = Copy(IsFirm), Both = Copy(IsBoth), Tufts = Copy(IsTuft), Loose = Copy(IsLoose) };
 
-        Span<int> triangles = stackalloc int[Kinds];
-        for (int i = 0; i < indices.Length; i += 3)
+        Part Copy(byte kind) => new(sorted.Vertices(kind).ToArray(), sorted.Indices(kind).ToArray());
+    }
+
+    /// <summary>
+    /// Dasselbe wie <see cref="Of"/> in Listen, die beim nächsten Netz wieder dienen: Für jedes neue anzulegen, kostete beim Fliegen viele Megabyte je Sekunde.
+    /// Was die Teile nennen, gilt bis zum nächsten <see cref="Sort"/>.
+    /// </summary>
+    public sealed class Reused
+    {
+        private readonly int[][] _vertices = [[], [], [], [], []], _indices = [[], [], [], [], []];
+        private readonly int[] _corners = new int[Kinds], _entries = new int[Kinds];
+
+        internal Span<int> Vertices(byte kind) => _vertices[kind].AsSpan(0, _corners[kind]);
+        internal Span<int> Indices(byte kind) => _indices[kind].AsSpan(0, _entries[kind]);
+
+        public Span<int> FirmVertices => Vertices(IsFirm);
+        public Span<int> FirmIndices => Indices(IsFirm);
+        public Span<int> BothVertices => Vertices(IsBoth);
+        public Span<int> BothIndices => Indices(IsBoth);
+        public Span<int> TuftVertices => Vertices(IsTuft);
+        public Span<int> TuftIndices => Indices(IsTuft);
+        public Span<int> LooseVertices => Vertices(IsLoose);
+        public Span<int> LooseIndices => Indices(IsLoose);
+
+        public void Sort(MeshData m, bool[] firm, bool apart = true)
         {
-            byte kind;
-            int length = 3;
-            if (i + 12 <= indices.Length && Sided(indices.Slice(i, 12))) (kind, length) = (apart && World.GrassTufts.IsTile((int)layers[indices[i]]) ? IsTuft : IsBoth, 12);
-            else kind = Still(indices[i], layers, tints, wind) && Still(indices[i + 1], layers, tints, wind) && Still(indices[i + 2], layers, tints, wind) ? IsFirm : IsLoose;
-            for (int k = 0; k < length; k++)
-            {
-                ref byte known = ref kinds[indices[i + k]];
-                if (known < kind) known = kind;
-            }
-            i += length - 3;
-        }
-        // Schwankt eine Ecke, gehört die ganze Fläche zum Rest, auch ihr zweites Dreieck
-        for (bool changed = true; changed;)
-        {
-            changed = false;
+            int n = m.VertexCount;
+            if (_kinds is null || _kinds.Length < n) (_kinds, _places) = (new byte[n * 3 / 2], new int[n * 3 / 2]);
+            var kinds = _kinds.AsSpan(0, n);
+            var places = _places.AsSpan(0, n);
+            kinds.Clear();
+            var indices = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m.Indices);
+            var layers = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m.Layers);
+            var tints = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m.Tints);
+            var wind = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m.Wind);
+
+            Span<int> triangles = stackalloc int[Kinds];
             for (int i = 0; i < indices.Length; i += 3)
             {
-                byte kind = Kind(kinds, indices, i);
-                for (int k = 0; k < 3; k++)
+                byte kind;
+                int length = 3;
+                if (i + 12 <= indices.Length && Sided(indices.Slice(i, 12))) (kind, length) = (apart && World.GrassTufts.IsTile((int)layers[indices[i]]) ? IsTuft : IsBoth, 12);
+                else kind = Still(indices[i], layers, tints, wind) && Still(indices[i + 1], layers, tints, wind) && Still(indices[i + 2], layers, tints, wind) ? IsFirm : IsLoose;
+                for (int k = 0; k < length; k++)
                 {
                     ref byte known = ref kinds[indices[i + k]];
-                    if (known == kind) continue;
-                    known = kind;
-                    changed = true;
+                    if (known < kind) known = kind;
+                }
+                i += length - 3;
+            }
+            // Schwankt eine Ecke, gehört die ganze Fläche zum Rest, auch ihr zweites Dreieck
+            for (bool changed = true; changed;)
+            {
+                changed = false;
+                for (int i = 0; i < indices.Length; i += 3)
+                {
+                    byte kind = Kind(kinds, indices, i);
+                    for (int k = 0; k < 3; k++)
+                    {
+                        ref byte known = ref kinds[indices[i + k]];
+                        if (known == kind) continue;
+                        known = kind;
+                        changed = true;
+                    }
                 }
             }
-        }
-        for (int i = 0; i < indices.Length; i += 3) triangles[Kind(kinds, indices, i)]++;
+            for (int i = 0; i < indices.Length; i += 3) triangles[Kind(kinds, indices, i)]++;
 
-        bool Still(int v, ReadOnlySpan<float> layer, ReadOnlySpan<float> tint, ReadOnlySpan<float> sway) => firm[(int)layer[v]] && tint[v] >= 0 && (v >= sway.Length || sway[v] == 0);
+            bool Still(int v, ReadOnlySpan<float> layer, ReadOnlySpan<float> tint, ReadOnlySpan<float> sway) => firm[(int)layer[v]] && tint[v] >= 0 && (v >= sway.Length || sway[v] == 0);
 
-        Span<int> vertices = stackalloc int[Kinds];
-        foreach (byte k in kinds) vertices[k]++;
-        var lists = new int[Kinds][];
-        var into = new int[Kinds][];
-        for (int k = 1; k < Kinds; k++) (lists[k], into[k]) = (new int[vertices[k]], new int[(k is IsBoth or IsTuft ? triangles[k] / 2 : triangles[k]) * 3]);
-        vertices.Clear();
-        for (int v = 0; v < n; v++)
-            if (kinds[v] is var k and not Unused) lists[k][places[v] = vertices[k]++] = v;
-        triangles.Clear();
-        for (int i = 0; i < indices.Length; i += 3)
-        {
-            int k = Kind(kinds, indices, i), at = triangles[k];
-            for (int c = 0; c < 3; c++) into[k][at + c] = places[indices[i + c]];
-            triangles[k] += 3;
-            if (k is not (IsBoth or IsTuft)) continue;
-            for (int c = 3; c < 6; c++) into[k][at + c] = places[indices[i + c]];
-            triangles[k] += 3;
-            i += 9; // die Rückseite
+            Span<int> vertices = stackalloc int[Kinds];
+            foreach (byte k in kinds) vertices[k]++;
+            for (int k = 1; k < Kinds; k++)
+            {
+                (_corners[k], _entries[k]) = (vertices[k], (k is IsBoth or IsTuft ? triangles[k] / 2 : triangles[k]) * 3);
+                if (_vertices[k].Length < _corners[k]) _vertices[k] = new int[_corners[k] * 3 / 2];
+                if (_indices[k].Length < _entries[k]) _indices[k] = new int[_entries[k] * 3 / 2];
+            }
+            var (lists, into) = (_vertices, _indices);
+            vertices.Clear();
+            for (int v = 0; v < n; v++)
+                if (kinds[v] is var k and not Unused) lists[k][places[v] = vertices[k]++] = v;
+            triangles.Clear();
+            for (int i = 0; i < indices.Length; i += 3)
+            {
+                int k = Kind(kinds, indices, i), at = triangles[k];
+                for (int c = 0; c < 3; c++) into[k][at + c] = places[indices[i + c]];
+                triangles[k] += 3;
+                if (k is not (IsBoth or IsTuft)) continue;
+                for (int c = 3; c < 6; c++) into[k][at + c] = places[indices[i + c]];
+                triangles[k] += 3;
+                i += 9; // die Rückseite
+            }
         }
-        return new MeshParts { Firm = new Part(lists[IsFirm], into[IsFirm]), Both = new Part(lists[IsBoth], into[IsBoth]), Tufts = new Part(lists[IsTuft], into[IsTuft]), Loose = new Part(lists[IsLoose], into[IsLoose]) };
     }
 
     private static byte Kind(ReadOnlySpan<byte> kinds, ReadOnlySpan<int> indices, int i) => System.Math.Max(kinds[indices[i]], System.Math.Max(kinds[indices[i + 1]], kinds[indices[i + 2]]));

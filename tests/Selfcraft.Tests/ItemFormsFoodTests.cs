@@ -162,13 +162,13 @@ public static class ItemFormsFoodTests
         var pie = Extent(ItemIds.Pie).Size;
         Assert.True(pie.W >= 10f && pie.H <= 5f && MathF.Abs(pie.W - pie.D) < 1f, $"die Pastete ist rund und flach: {pie}");
         var ring = Extent(ItemIds.PineappleSlice).Size;
-        Assert.True(ring.W >= 7.5f && ring.H <= 3f && MathF.Abs(ring.W - ring.D) < 1f, $"die Ananasscheibe liegt als Ring: {ring}");
+        Assert.True(ring.W >= 11f && ring.H <= 5f && ring.D >= 9f, $"drei Ananasscheiben, gefächert und flach: {ring}");
         var pineapple = Extent(ItemIds.Pineapple).Size;
         Assert.True(pineapple.H > pineapple.W + 2.5f, $"die Ananas ist höher als breit (Krone): {pineapple}");
         foreach (ushort bird in new[] { ItemIds.RawPoultry, ItemIds.CookedPoultry })
         {
             var b = Extent(bird).Size;
-            Assert.True(b.W >= 10.5f && b.D >= 8.5f && b.H >= 5.5f, $"{NameOf(bird)}: ein ganzer Vogel, keine flache Platte: {b}");
+            Assert.True(b.W >= 10.5f && b.D >= 8.5f && b.H >= 5f, $"{NameOf(bird)}: Stücke übereinander, keine flache Platte: {b}");
         }
         Assert.True(Extent(ItemIds.Pumpkin).Size.W > Extent(ItemIds.Pineapple).Size.W + 2f, "der Kürbis ist der breiteste Gegenstand dieser Art");
     }
@@ -266,49 +266,21 @@ public static class ItemFormsFoodTests
     }
 
     [Test]
-    public static void PoultryIsAWholeBirdWithLegsWingsAndABreast()
+    public static void PoultryIsBonelessPiecesOfMeat()
     {
         foreach (ushort id in new[] { ItemIds.RawPoultry, ItemIds.CookedPoultry })
         {
             string name = NameOf(id);
             bool cooked = id == ItemIds.CookedPoultry;
-            int skin = FoodParts.Tile(cooked ? FoodParts.CookedPoultry : FoodParts.RawPoultry), edge = FoodParts.Tile(cooked ? FoodParts.PoultryCrisp : FoodParts.PoultryDeep), bone = FoodParts.Tile(FoodParts.Bone);
+            int skin = FoodParts.Tile(cooked ? FoodParts.CookedPoultry : FoodParts.RawPoultry), edge = FoodParts.Tile(cooked ? FoodParts.PoultryCrisp : FoodParts.PoultryDeep);
             var boxes = Models.ItemForm(id)!;
-            Assert.True(boxes.Count >= 18, $"{name}: Rumpf, Keulen und Flügel sind mehrere Quader ({boxes.Count})");
-            // zwei Keulen: auf jeder Seite des Rumpfs (Mitte 8) ein Knochenschaft und ein Gelenkknopf, hell
-            var bones = boxes.Where(b => b.Tile == bone).ToList();
-            Assert.Equal(4, bones.Count, $"{name}: zwei Keulen mit Knochenschaft und Knopf");
-            Assert.Equal(2, bones.Count(b => (b.Z0 + b.Z1) / 2 < 8), $"{name}: eine Keule links");
-            Assert.Equal(2, bones.Count(b => (b.Z0 + b.Z1) / 2 > 8), $"{name}: eine Keule rechts");
-            float cz = (boxes.Min(b => b.Z0) + boxes.Max(b => b.Z1)) / 2;
-            foreach (var b in bones.Where(b => (b.Z0 + b.Z1) / 2 < cz)) Assert.True(bones.Any(o => MathF.Abs(o.X0 - b.X0) < 0.01f && MathF.Abs((o.Z0 + o.Z1) / 2 - (2 * cz - (b.Z0 + b.Z1) / 2)) < 0.01f), $"{name}: die Keulen liegen spiegelbildlich");
-            // Knochenenden ragen aus dem Rumpf heraus: der Knopf liegt hinter (kleineres X als) allem anderen
-            float rear = bones.Min(b => b.X0), bodyRear = boxes.Where(b => b.Tile == skin).Min(b => b.X0);
-            Assert.True(rear < bodyRear - 1.5f, $"{name}: die Knochenenden ragen hinten heraus ({rear:0.0} gegen {bodyRear:0.0})");
-            // Flügel: je Seite ein Quader in der Hautfarbe, hoch am Rumpf, dazu die dunkle Spitze; außerdem Hals und Bürzel in der Kantenfarbe
-            var edges = boxes.Where(b => b.Tile == edge).ToList();
-            Assert.True(edges.Count >= 5, $"{name}: Flügelspitzen, Hals, Bürzel und Unterseite in der Kantenfarbe ({edges.Count})");
-            Assert.True(edges.Count(b => b.Y0 > 4f) >= 2, $"{name}: beide Flügelspitzen sitzen hoch am Rumpf");
-            // der Rumpf wölbt sich: oben schmaler als in der Mitte, die Brust vorn (größeres X) ist der höchste Punkt
-            var body = boxes.Where(b => b.Tile == skin && b.Z1 - b.Z0 > 2.6f && b.X1 - b.X0 > 3f).OrderBy(b => b.Y0).ToList();
-            Assert.True(body.Count >= 4, $"{name}: Rumpf in mindestens vier Lagen");
-            Assert.True(body[^1].Z1 - body[^1].Z0 < body[body.Count / 2].Z1 - body[body.Count / 2].Z0 - 1.5f && body[^1].X1 - body[^1].X0 < body[0].X1 - body[0].X0 - 3f, $"{name}: oben schmaler (Brustwölbung)");
-            Assert.True((body[^1].X0 + body[^1].X1) / 2 > (body[0].X0 + body[0].X1) / 2 + 1.5f, $"{name}: die Brust liegt vorn");
-            var top = boxes.MaxBy(b => b.Y1)!;
-            Assert.True(top.Tile == skin && top.Y1 - boxes.Min(b => b.Y0) >= 5.5f, $"{name}: höchste Stelle ist die Brust");
-            // aus fünf Richtungen gesehen (auch klein, etwa 40 Bildpunkte): eine Gestalt mit Umriss, keine flache Platte
-            foreach (var (yaw, pitch) in new[] { (0f, 0f), (90f, 0f), (-35f, 25f), (35f, 25f), (180f, 25f), (0f, 80f) })
-            {
-                var (area, w, h) = Silhouette(id, yaw, pitch, 56);
-                Assert.True(area >= 420, $"{name} bei {yaw}/{pitch}: zu klein ({area})");
-                Assert.True(w >= 26 && h >= 22, $"{name} bei {yaw}/{pitch}: {w} × {h} Bildpunkte, nur ein Streifen");
-                // der Umriss hat Einbuchtungen (Keulen, Flügel, Hals): er füllt sein Rechteck nicht ganz aus
-                Assert.True(area <= 0.92f * w * h, $"{name} bei {yaw}/{pitch}: Umriss ist ein Rechteck ({area} von {w * h})");
-            }
-            var (_, sw, sh) = Silhouette(id, 90f, 0f, 56);
-            Assert.True(sh * 1.0f >= 0.45f * sw, $"{name}: von vorn so hoch wie breit genug ({sw} × {sh})");
+            Assert.True(boxes.All(b => b.Tile == skin || b.Tile == edge), $"{name}: nur Fleisch und Unterseite, keine Knochen");
+            // drei Stücke, jedes um seine eigene Mitte gedreht; das dritte liegt auf den beiden anderen
+            var pieces = boxes.GroupBy(b => (b.Ox, b.Oy, b.Oz)).OrderBy(g => g.Key.Oy).ToList();
+            Assert.Equal(3, pieces.Count, $"{name}: drei Stücke");
+            Assert.True(pieces[2].Key.Oy > pieces[1].Key.Oy + 2 && pieces[2].Count() == pieces[0].Count(), $"{name}: das dritte liegt obenauf");
         }
-        // roher und gebratener Vogel haben dieselbe Gestalt, aber andere Haut
+        // rohes und gebratenes Geflügel haben dieselbe Gestalt, aber andere Farbe
         Assert.Equal(Models.ItemForm(ItemIds.RawPoultry)!.Count, Models.ItemForm(ItemIds.CookedPoultry)!.Count, "dieselbe Gestalt");
         Assert.True(FormColour(ItemIds.RawPoultry).R > FormColour(ItemIds.CookedPoultry).R - 5 && FormColour(ItemIds.RawPoultry).B > FormColour(ItemIds.CookedPoultry).B + 60, "roh blassrosa, gebraten goldbraun");
     }
@@ -374,6 +346,9 @@ public static class ItemFormsFoodTests
         Assert.True(BlockRegistry.TileFormFood0 + BlockRegistry.FormFoodTiles <= BlockRegistry.TileFormVessel0, "der Bereich der Nahrung überschneidet keinen anderen");
         Assert.Equal(BlockRegistry.TileFormFood0 + 5, FoodParts.Tile(5), "Kachel k liegt k hinter dem Anfang des Bereichs");
 
+        // Knochen tragen nur noch die Räucherschinken und der Vogel am Räuchergestell (Models.Larder), keine Form aus dieser Gruppe; Sackleinen und Schnur sind frei,
+        // seit das Mehl als Häufchen daliegt
+        static bool Elsewhere(int k) => k is FoodParts.Bone or FoodParts.Sackcloth or FoodParts.Twine;
         var seen = new HashSet<string>();
         var used = new HashSet<int>();
         foreach (ushort id in Ids) used.UnionWith(TilesOf(id).Where(tile => !Pies.IsBake(id) || tile >= BlockRegistry.TileFormFood0)); // Pasteten und Kuchen tragen sonst die Kacheln vom Brett (PieTests)
@@ -394,12 +369,12 @@ public static class ItemFormsFoodTests
             double mean = sum / (32 * 32), sd = Math.Sqrt(Math.Max(0, sum2 / (32 * 32) - mean * mean));
             Assert.True(sd >= 3, $"Kachel {k}: zu glatt, ohne Muster (Streuung {sd:0.0})");
             Assert.True(seen.Add(Convert.ToBase64String(rgba)), $"Kachel {k}: zwei gleiche Bilder");
-            Assert.True(used.Contains(tile), $"Kachel {k}: wird von keiner Form benutzt");
+            Assert.True(used.Contains(tile) || Elsewhere(k), $"Kachel {k}: wird von keiner Form benutzt");
         }
         foreach (int tile in used.Where(t => t != BerryTiles.Shared(BerryTiles.Skins))) // die Beeren teilen sich eine eigene Farbkachel (BerryBushTests)
             Assert.True(tile >= BlockRegistry.TileFormFood0 && tile < BlockRegistry.TileFormFood0 + FoodParts.Count, $"Kachel {tile}: liegt nicht im gemalten Bereich der Nahrung");
         // der Rest des Bereichs ist frei (magenta bei den anderen Kacheln ist hier nicht Sache der Nahrung)
-        Assert.True(Enumerable.Range(0, FoodParts.Count).All(k => used.Contains(FoodParts.Tile(k))), "keine Kachel ist überflüssig");
+        Assert.True(Enumerable.Range(0, FoodParts.Count).All(k => used.Contains(FoodParts.Tile(k)) || Elsewhere(k)), "keine Kachel ist überflüssig");
     }
 
     [Test]
@@ -511,10 +486,10 @@ public static class ItemFormsFoodTests
     public static void EveryItemIsMadeOfItsOwnMaterial()
     {
         bool Has(ushort id, int part) => TilesOf(id).Contains(FoodParts.Tile(part));
-        Assert.True(Has(ItemIds.RawMeat, FoodParts.RawMeat) && Has(ItemIds.RawMeat, FoodParts.Bone) && Has(ItemIds.RawMeat, FoodParts.RawFat), "rohes Fleisch: rot, mit Knochen und Fett");
-        Assert.True(Has(ItemIds.CookedMeat, FoodParts.CookedMeat) && Has(ItemIds.CookedMeat, FoodParts.Bone) && !Has(ItemIds.CookedMeat, FoodParts.RawMeat), "gebratenes Fleisch: braun mit Knochen");
-        Assert.True(Has(ItemIds.RawPoultry, FoodParts.RawPoultry) && Has(ItemIds.RawPoultry, FoodParts.Bone) && Has(ItemIds.RawPoultry, FoodParts.PoultryDeep) && !Has(ItemIds.RawPoultry, FoodParts.PoultryCrisp), "roher Vogel: Haut, tiefere Flügelspitzen, Knochenenden");
-        Assert.True(Has(ItemIds.CookedPoultry, FoodParts.CookedPoultry) && Has(ItemIds.CookedPoultry, FoodParts.Bone) && Has(ItemIds.CookedPoultry, FoodParts.PoultryCrisp) && !Has(ItemIds.CookedPoultry, FoodParts.PoultryDeep), "gebratener Vogel: goldbraune Haut, dunkle Kanten, Knochenenden");
+        Assert.True(Has(ItemIds.RawMeat, FoodParts.RawMeat) && !Has(ItemIds.RawMeat, FoodParts.Bone) && Has(ItemIds.RawMeat, FoodParts.RawFat), "rohes Fleisch: rot, mit Fett, ohne Knochen");
+        Assert.True(Has(ItemIds.CookedMeat, FoodParts.CookedMeat) && !Has(ItemIds.CookedMeat, FoodParts.Bone) && !Has(ItemIds.CookedMeat, FoodParts.RawMeat), "gebratenes Fleisch: braun, ohne Knochen");
+        Assert.True(Has(ItemIds.RawPoultry, FoodParts.RawPoultry) && !Has(ItemIds.RawPoultry, FoodParts.Bone) && Has(ItemIds.RawPoultry, FoodParts.PoultryDeep) && !Has(ItemIds.RawPoultry, FoodParts.PoultryCrisp), "rohes Geflügelfleisch: helle Stücke mit tieferer Unterseite, ohne Knochen");
+        Assert.True(Has(ItemIds.CookedPoultry, FoodParts.CookedPoultry) && !Has(ItemIds.CookedPoultry, FoodParts.Bone) && Has(ItemIds.CookedPoultry, FoodParts.PoultryCrisp) && !Has(ItemIds.CookedPoultry, FoodParts.PoultryDeep), "gebratenes Geflügelfleisch: goldbraun, dunkle Unterseite, ohne Knochen");
         Assert.True(Has(ItemIds.Egg, FoodParts.EggShell) && Has(ItemIds.FertileEgg, FoodParts.EggFertile), "Eier: Schale");
         Assert.True(Has(ItemIds.CookedEgg, FoodParts.FriedWhite) && Has(ItemIds.CookedEgg, FoodParts.EggYolk) && Has(ItemIds.CookedEgg, FoodParts.FriedEdge), "Spiegelei: Weiß, Dotter, Rand");
         Assert.True(Has(ItemIds.Carrot, FoodParts.Carrot) && Has(ItemIds.Carrot, FoodParts.LeafGreen) && Has(ItemIds.Parsnip, FoodParts.Parsnip) && Has(ItemIds.Parsnip, FoodParts.LeafGreen), "Wurzeln mit Grün");
@@ -535,7 +510,7 @@ public static class ItemFormsFoodTests
         Assert.True(Has(ItemIds.Soybean, FoodParts.Bean) && Has(ItemIds.Soybean, FoodParts.PodGreen) && Has(ItemIds.Peanut, FoodParts.PeanutShell) && Has(ItemIds.Peanut, FoodParts.PeanutKernel) && Has(ItemIds.Peanut, FoodParts.PeanutInner), "Bohnen mit Hülse, Erdnüsse in der Schale mit sichtbarem Kern");
         Assert.True(Has(ItemIds.Fennel, FoodParts.FennelBulb) && Has(ItemIds.Fennel, FoodParts.LeafGreen) && Has(ItemIds.Licorice, FoodParts.Licorice) && Has(ItemIds.Licorice, FoodParts.LicoriceCut), "Fenchel mit Wedeln, Süßholz mit Schnittenden");
         Assert.True(Has(ItemIds.SoakedGrain, FoodParts.Sprout) && !Has(ItemIds.Wheat, FoodParts.Sprout), "Keimkorn hat Keimlinge, Dinkel nicht");
-        Assert.True(Has(ItemIds.Flour, FoodParts.Flour) && Has(ItemIds.Flour, FoodParts.Sackcloth) && Has(ItemIds.Flour, FoodParts.Twine), "Mehl im gebundenen Sack");
+        Assert.True(Has(ItemIds.Flour, FoodParts.Flour) && !Has(ItemIds.Flour, FoodParts.Sackcloth), "Mehl: ein Häufchen, kein Sack");
         Assert.True(Has(ItemIds.Dough, FoodParts.Dough), "Teig");
         Assert.True(Has(ItemIds.Bread, FoodParts.CrustFlat) && Has(ItemIds.Loaf, FoodParts.CrustLoaf) && Has(ItemIds.BreadSlice, FoodParts.CrumbBread) && Has(ItemIds.BreadSlice, FoodParts.CrustSide), "Brote: Kruste, geritzter Laib, Scheibe mit Krume");
         Assert.True(Has(ItemIds.Sandwich, FoodParts.Lettuce) && Has(ItemIds.Sandwich, FoodParts.Ham) && Has(ItemIds.Sandwich, FoodParts.CheeseCut) && Has(ItemIds.Sandwich, FoodParts.CrustSide), "Sandwich: Brot, Salat, Schinken, Käse");

@@ -27,6 +27,8 @@ public partial class Hud : CanvasLayer
     private const int SlotSize = 52;
     private PaintedBar _breakBar = null!;
     private Label _debug = null!;
+    private Label _fps = null!;
+    private int _fpsValue = -1;
     private Control _loading = null!;
     private Control _root = null!;
     private VBoxContainer _barColumn = null!; // Name, Lebenswerte und Leisten unten in der Mitte
@@ -133,6 +135,10 @@ public partial class Hud : CanvasLayer
         _debug.Position = new Vector2(12, 10);
         _debug.Visible = false;
         root.AddChild(_debug);
+
+        _fps = Over();
+        _fps.Visible = false;
+        root.AddChild(_fps);
 
         BuildLoading(root);
 
@@ -715,10 +721,21 @@ public partial class Hud : CanvasLayer
         if (_debug.Visible) _debug.Text = text;
     }
 
+    /// <summary>Die Bildrate oben links, wenn sie in den Einstellungen an ist; mit F3 steht sie ohnehin im Text.</summary>
+    private void ShowFps()
+    {
+        _fps.Visible = GameSettings.FpsShown && !_debug.Visible;
+        if (!_fps.Visible) return;
+        int fps = (int)Engine.GetFramesPerSecond();
+        if (fps != _fpsValue) _fps.Text = $"{_fpsValue = fps} FPS";
+        _fps.Position = new Vector2(12, BoardAt(GameOptions.TopLeft) ? _boardPlace.End.Y + 6 : 10);
+    }
+
     public override void _Process(double delta)
     {
         _clock += delta;
         PlaceBoard(); // Fenstergröße, F3 und die Leisten unten ändern sich jederzeit
+        ShowFps();
         if (_keysShown != (KeyTexts.Version, Lang.Version)) ShowKeys();
         // Ein langer Verlauf reicht im kleinen Fenster bis an den Zettel zum Geologenhammer: Zeilen, die auf ihm lägen, bleiben so lange weg
         float free = _note is { Visible: true } ? _note.Position.Y + _note.Size.Y : 0;

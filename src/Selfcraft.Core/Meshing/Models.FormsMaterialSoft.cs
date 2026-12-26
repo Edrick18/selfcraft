@@ -80,16 +80,18 @@ public static partial class Models
         return list;
     }
 
-    /// <summary>Leder: zwei aufeinander liegende, leicht gegeneinander verdrehte Häute, oben die Kante zu einer dicken Rolle umgeschlagen.</summary>
+    /// <summary>Leder: eine flache, unregelmäßig zugeschnittene Haut, an zwei Stellen eine Ecke umgeschlagen.</summary>
     private static List<ModelBox> MfLeather()
     {
         int t = MfTile(MaterialFormParts.Leather);
-        var list = new List<ModelBox>
-        {
-            MfR(0, 0, 0, 9, 9, 0.9f, t, 0, 0, 4, 4.5f, 4.5f, 0.45f, t, t),
-            MfR(0.5f, 0.3f, 0.9f, 9.4f, 9.1f, 1.8f, t, 0, 0, -3, 5, 4.7f, 1.3f, t, t),
-        };
-        MfRoll(list, 0.3f, 9.3f, 8.9f, 2.5f, 1.2f, t, t);
+        var list = new List<ModelBox>();
+        // Streifen übereinander, jeder anders weit: so wird der Rand krumm
+        foreach (var (y0, y1, x0, x1) in new[] { (-4.6f, -3.4f, -3.0f, 2.0f), (-3.4f, -1.8f, -4.8f, 4.0f), (-1.8f, 0.6f, -4.2f, 5.4f), (0.6f, 2.4f, -5.4f, 4.4f), (2.4f, 3.8f, -3.8f, 4.8f) })
+            list.Add(MfB(x0, y0, 0, x1, y1, 0.9f, t));
+        list.Add(MfB(-4.4f, 3.8f, 0, -1.6f, 5.0f, 0.9f, t));
+        list.Add(MfB(1.4f, 3.8f, 0, 3.4f, 4.8f, 0.9f, t));
+        list.Add(MfR(1.6f, 1.4f, 0.9f, 4.8f, 3.8f, 1.5f, t, 16, 0, 0, 3.2f, 3.8f, 0.9f));
+        list.Add(MfR(-4.2f, -3.4f, 0.9f, -1.2f, -1.2f, 1.5f, t, -18, 0, 0, -2.7f, -3.4f, 0.9f));
         return list;
     }
 
@@ -159,19 +161,21 @@ public static partial class Models
 
     // ---------------- Gras, Fasern, Garn, Leinen ----------------
 
-    /// <summary>Trockengras: sieben schmale, gelbe Halme mit Ähren, unten mit einer Schnur gebunden und nach oben gefächert.</summary>
+    /// <summary>Trockengras: ein dichtes Heubündel, in der Mitte mit Zwirn gebunden, unten und oben aufgefächert.</summary>
     private static List<ModelBox> MfDryGrass()
     {
         int straw = MfTile(MaterialFormParts.Straw), cord = BlockRegistry.TileToolCord;
         var list = new List<ModelBox>();
-        float[] turn = [-24, -15, -6, 4, 13, 22, -1], lean = [6, -8, 10, -5, 8, -10, 0], height = [9.5f, 10.5f, 9.0f, 10.0f, 9.5f, 10.5f, 11];
-        for (int i = 0; i < 7; i++)
+        const float waist = 4;
+        for (int i = 0; i < 17; i++)
         {
-            float h = height[i];
-            list.Add(MfR(-0.45f, 0, -0.25f, 0.45f, h, 0.25f, straw, lean[i], 0, turn[i], 0, 0, 0));
-            list.Add(MfR(-0.55f, h - 0.4f, -0.4f, 0.55f, h + 1.9f, 0.4f, straw, lean[i], 0, turn[i], 0, 0, 0)); // die Ähre
+            float turn = -19 + i * 38f / 16 + (i % 3 - 1) * 1.6f, lean = (i * 7 % 5 - 2) * 6;
+            float x = (i % 5 - 2) * 0.3f, z = (i % 4 - 1.5f) * 0.5f, up = 5.4f + i * 5 % 7 * 0.35f, down = 3.4f + i * 3 % 5 * 0.3f;
+            list.Add(MfR(x - 0.34f, waist - down, z - 0.26f, x + 0.34f, waist + up, z + 0.26f, straw, lean, 0, turn, x, waist, z));
+            if (i % 3 == 1) list.Add(MfR(x - 0.55f, waist + up - 0.3f, z - 0.4f, x + 0.55f, waist + up + 1.3f, z + 0.4f, straw, lean, 0, turn, x, waist, z)); // die Ähre
         }
-        list.Add(MfB(-1.7f, 2.2f, -1.6f, 1.7f, 3.2f, 1.6f, cord));
+        list.Add(MfB(-1.6f, waist - 0.8f, -1.5f, 1.6f, waist + 0.6f, 1.5f, cord));
+        list.Add(MfR(0.9f, waist - 2.6f, 1.5f, 1.5f, waist - 0.6f, 1.95f, cord, 0, 0, 24, 1.2f, waist - 0.6f, 1.7f));
         return list;
     }
 
@@ -192,15 +196,23 @@ public static partial class Models
         return list;
     }
 
-    /// <summary>Flachszwirn: ein aufgewickeltes Knäuel, zwei Lagen Windungen als Achteck, das lose Ende hängt rechts heraus.</summary>
+    /// <summary>Flachszwirn: auf ein Stöckchen gewickelt, in der Mitte am dicksten, ein loses Ende hängt herunter.</summary>
     private static List<ModelBox> MfCordage()
     {
-        int cord = BlockRegistry.TileToolCord;
-        var list = new List<ModelBox>();
-        MfRing(list, 0, 0, 0, 2.0f, 1.3f, 3.8f, cord);
-        MfRing(list, 0, 0, 2.0f, 4.0f, 1.3f, 3.6f, cord, 22.5f);
-        list.Add(MfB(3.4f, -1.0f, 2.2f, 6.8f, -0.2f, 3.0f, cord));
-        list.Add(MfB(6.0f, -3.6f, 2.2f, 6.8f, -0.2f, 3.0f, cord));
+        int cord = BlockRegistry.TileToolCord, wood = BlockRegistry.TileToolWood;
+        var list = new List<ModelBox> { MfB(-0.65f, -6.6f, -0.65f, 0.65f, 6.6f, 0.65f, wood) };
+        float[] half = [1.5f, 2.2f, 2.6f, 2.7f, 2.6f, 2.2f, 1.5f];
+        for (int i = 0; i < half.Length; i++)
+        {
+            float h = half[i], slim = h * 0.62f, core = h * 0.7f, y = -3.9f + i * 1.12f;
+            // je Windung ein Achteck aus zwei gekreuzten Quadern, dazwischen eine Kerbe: so liest man den Faden
+            list.Add(MfB(-h, y, -slim, h, y + 0.82f, slim, cord));
+            list.Add(MfB(-slim, y + 0.05f, -h, slim, y + 0.77f, h, cord));
+            list.Add(MfB(-core, y + 0.82f, -core, core, y + 1.12f, core, cord));
+        }
+        MfTurnZ(list, -38, 0, 0);
+        list.Add(MfB(1.7f, -5.4f, -0.3f, 2.3f, -1.4f, 0.3f, cord));
+        list.Add(MfB(2.3f, -5.4f, -0.3f, 4.4f, -4.8f, 0.3f, cord));
         return list;
     }
 
@@ -304,14 +316,19 @@ public static partial class Models
         return list;
     }
 
-    /// <summary>Bienenwachs: ein runder Kuchen (Achteck, flach) mit Wabenmuster auf dem Deckel, darauf ein kleinerer, daneben ein Tropfen, der zur Seite gelaufen ist.</summary>
+    /// <summary>Bienenwachs: ein unregelmäßiger Brocken mit Wabenmuster obenauf, daneben Krümel.</summary>
     private static List<ModelBox> MfWaxCake()
     {
         int cake = MfTile(MaterialFormParts.WaxCake), top = MfTile(MaterialFormParts.WaxTop);
         var list = new List<ModelBox>();
-        MfDiscFlat(list, 0, 0, 0, 2.6f, 4.4f, cake, top);
-        MfDiscFlat(list, 0.3f, 0.2f, 2.6f, 3.8f, 3.0f, cake, top);
-        list.Add(MfB(4.3f, 0.4f, -0.5f, 5.3f, 1.9f, 0.5f, cake));
+        // je Stück: Ecke zu Ecke und wie weit es um die eigene Mitte gedreht ist
+        foreach (var (x0, y0, z0, x1, y1, z1, yaw) in new[]
+        {
+            (-3.6f, 0f, -2.8f, 2.6f, 2.8f, 2.6f, 10f), (0.6f, 0f, -1.8f, 4.3f, 2.1f, 2.3f, -18f), (-2.7f, 2.8f, -1.8f, 1.2f, 3.9f, 1.8f, 28f),
+            (-1.5f, 3.9f, -0.9f, 0.4f, 4.5f, 0.9f, 5f), (-4.7f, 0f, -0.6f, -3.0f, 1.6f, 1.8f, 22f),
+            (4.3f, 0f, 2.3f, 5.6f, 0.9f, 3.5f, 30f), (-2.0f, 0f, 3.5f, -0.8f, 0.8f, 4.6f, -20f), (2.2f, 0f, -4.3f, 3.2f, 0.7f, -3.3f, 45f), (1.0f, 0f, 3.8f, 1.7f, 0.5f, 4.5f, 12f),
+        })
+            list.Add(MfR(x0, y0, z0, x1, y1, z1, cake, 0, yaw, 0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, cake, top));
         return list;
     }
 }

@@ -1163,6 +1163,10 @@ In welcher Gegend der Welt du aufwachst.
 	In which region of the world you wake up.
 Info-Tafel
 	Info board
+Bildrate anzeigen
+	Show frame rate
+Zeigt oben links, wie viele Bilder je Sekunde das Spiel gerade zeichnet.
+	Shows in the top left how many frames per second the game is drawing.
 # {0} Whole(st.Inside)
 Innen {0} °C
 	Inside {0} °C
@@ -2403,6 +2407,8 @@ Zwischen den Walzen liegt schon etwas.
 {0} lässt sich so nicht gießen.
 	{0} cannot be cast like this.
 # {0} seconds / 60:0
+{0} FPS
+	=
 {0} min
 	=
 # {0} Breeds.Name(EntityKind.Bear, breed, Livestock.Female)

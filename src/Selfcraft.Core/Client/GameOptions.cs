@@ -161,6 +161,9 @@ public static class GameOptions
         "Mehr Bilder je Sekunde zeichnet das Spiel nicht. Ein Deckel hält den Rechner kühl und leise.",
         [.. new[] { 30, 60, 75, 90, 120, 144, 165, 180, 200, 240, 300, 360 }.Select(n => new OptionStep(n.ToString(), n)), new("unbegrenzt", 1000)], 1000);
 
+    public static readonly GameOption FpsShown = Show("show_fps", Window, "Bildrate anzeigen",
+        "Zeigt oben links, wie viele Bilder je Sekunde das Spiel gerade zeichnet.", OnOff, 0);
+
     public static readonly GameOption Fov = Show("fov", Eye, "Sichtfeld",
         "Wie weit du nach oben und unten siehst. Ein weites Sichtfeld zeigt mehr und wirkt schneller, am Rand verzerrt es.",
         Range(50, 110, 1, v => $"{v:0}°"), 75, FrameCost.Low);
@@ -240,7 +243,7 @@ public static class GameOptions
         Reflection, Glint, Sway, Particles, Clouds,
         Uploads, FarAnimals,
         Language,
-        WindowMode, WindowSize, Screen, VSync, MaxFps,
+        WindowMode, WindowSize, Screen, VSync, MaxFps, FpsShown,
         Fov, UiScale, OutlineWidth, OutlineColor, Dizziness,
         InfoBoard, InfoCorner,
         Brightness, Gamma, Contrast, Saturation, Sepia,

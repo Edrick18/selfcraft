@@ -53,7 +53,7 @@ public static partial class Models
             ItemIds.CassavaSoaked => FoodCassava(FoodParts.CassavaSoaked, 1f),
             ItemIds.Cassava => FoodCassava(FoodParts.CassavaWhite, 0.82f),
             ItemIds.Pineapple => FoodPineapple(),
-            ItemIds.PineappleSlice => FoodPineappleRing(),
+            ItemIds.PineappleSlice => FoodPineappleRings(),
             ItemIds.PineappleSeeds => FoodPineappleCrown(),
             ItemIds.Pumpkin => FoodPumpkin(),
             ItemIds.PumpkinSlice => FoodPumpkinPiece(),
@@ -66,7 +66,7 @@ public static partial class Models
             ItemIds.FlaxGrain => FoodHeap(FoodParts.GrainFlax, 0),
             ItemIds.SoakedGrain => FoodHeap(FoodParts.GrainSoaked, 1),
             ItemIds.Malt => FoodHeap(FoodParts.GrainMalt, 0),
-            ItemIds.Flour => FoodFlourSack(),
+            ItemIds.Flour => FoodFlourHeap(),
             ItemIds.Dough => FoodDough(),
             ItemIds.Bread => FoodFlatbread(),
             ItemIds.Loaf => FoodLoaf(),
@@ -148,65 +148,52 @@ public static partial class Models
     // ---------------- Fleisch ----------------
 
     /// <summary>
-    /// Ein Stück Fleisch mit Knochen (Rippe): breit gewölbt, rechts ragt der Knochen mit seinem Gelenk heraus. Roh rot mit weißen Fettadern und einem Fettrand vorn,
+    /// Ein Stück Fleisch ohne Knochen: eine unregelmäßige Scheibe mit einem Fettrand an der Rückseite. Roh rot mit weißen Fettadern,
     /// gebraten braun mit dunklen Röststreifen.
     /// </summary>
     private static List<ModelBox> FoodMeat(bool cooked)
     {
-        int skin = cooked ? FoodParts.CookedMeat : FoodParts.RawMeat;
-        var l = new List<ModelBox>
-        {
-            FdB(3f, 0, 5.4f, 11f, 3.8f, 10.6f, skin),
-            FdB(4f, 0, 4.4f, 10f, 3.8f, 11.6f, skin),
-            FdB(4f, 3.8f, 5.2f, 10f, 4.7f, 10.8f, skin),
-            FdB(5f, 4.7f, 6.2f, 9f, 5.2f, 9.8f, skin),
-            // der Knochen: Schaft und zwei Höcker am Gelenk
-            FdB(10.8f, 1.1f, 7.1f, 12.8f, 2.7f, 8.9f, FoodParts.Bone),
-            FdB(12.6f, 0.4f, 6.6f, 14f, 3.4f, 8f, FoodParts.Bone),
-            FdB(12.6f, 0.4f, 8f, 14f, 3.4f, 9.4f, FoodParts.Bone),
-        };
-        if (!cooked) l.Add(FdB(4.2f, 2.0f, 11.6f, 9.8f, 3.8f, 12.3f, FoodParts.RawFat)); // der weiße Fettrand oben vorn
-        else l.Add(FdB(4.2f, 2.0f, 11.6f, 9.8f, 3.8f, 12.1f, FoodParts.CookedInside)); // ausgelassener Fettrand, gebräunt
-        return l;
+        int skin = cooked ? FoodParts.CookedMeat : FoodParts.RawMeat, fat = cooked ? FoodParts.CookedInside : FoodParts.RawFat;
+        return
+        [
+            // eine Scheibe aus Streifen: links schmal, rechts breit gerundet
+            FdB(2.4f, 0, 6.6f, 3.8f, 2.4f, 9.4f, skin),
+            FdB(3.8f, 0, 5.4f, 5.8f, 2.7f, 10.6f, skin),
+            FdB(5.8f, 0, 4.6f, 8.6f, 3.0f, 11.4f, skin),
+            FdB(8.6f, 0, 4.2f, 11.4f, 3.1f, 11.8f, skin),
+            FdB(11.4f, 0, 4.8f, 13.0f, 2.8f, 11.0f, skin),
+            FdB(13.0f, 0, 6.0f, 13.9f, 2.4f, 9.8f, skin),
+            // der Fettrand läuft hinten herum
+            FdB(3.9f, 0.2f, 4.7f, 5.8f, 2.6f, 5.4f, fat),
+            FdB(5.8f, 0.2f, 3.9f, 8.6f, 2.9f, 4.6f, fat),
+            FdB(8.6f, 0.2f, 3.4f, 11.4f, 3.0f, 4.2f, fat),
+            FdB(11.4f, 0.2f, 4.1f, 13.0f, 2.7f, 4.8f, fat),
+            FdB(13.0f, 0.2f, 5.0f, 13.9f, 2.3f, 6.0f, fat),
+        ];
     }
 
     /// <summary>
-    /// Ein ganzer Vogel, auf dem Rücken gelegt wie ein Brathähnchen: rundlicher Rumpf mit hoher Brust vorn (+X), zwei angelegte Keulen mit hellen Knochenenden, die nach hinten zeigen,
-    /// kleine Flügel an den Seiten und ein Bürzel. Roh blassrosa, gebraten goldbraun mit dunklen Kanten (Flügelspitzen, Bürzel, Hals, Unterseite).
+    /// Geflügelfleisch ohne Knochen: zwei Bruststücke nebeneinander, am einen Ende dick, zum anderen spitz, und ein kleineres quer darauf. Roh blassrosa,
+    /// gebraten goldbraun, die Unterseite dunkler.
     /// </summary>
     private static List<ModelBox> FoodBird(bool cooked)
     {
         int skin = cooked ? FoodParts.CookedPoultry : FoodParts.RawPoultry, edge = cooked ? FoodParts.PoultryCrisp : FoodParts.PoultryDeep;
-        var l = new List<ModelBox>
+        var l = new List<ModelBox>();
+        // ein Bruststück, liegend: Scheiben vom dicken Ende zur Spitze, um die eigene Mitte gedreht
+        void Fillet(float cx, float y, float cz, float yaw, float k)
         {
-            // der Rumpf: unten schmal und dunkel, in der Mitte am breitesten, vorn zur Brust gewölbt
-            FdB(4.6f, 1.2f, 5.4f, 12.0f, 2.6f, 10.6f, edge),
-            FdB(4.0f, 2.6f, 4.6f, 12.6f, 4.2f, 11.4f, skin),
-            FdB(4.4f, 4.2f, 5.0f, 12.4f, 5.6f, 11.0f, skin),
-            FdB(6.6f, 5.6f, 5.8f, 12.2f, 6.6f, 10.2f, skin),
-            FdB(8.4f, 6.6f, 6.6f, 12.0f, 7.2f, 9.4f, skin),
-            // Hals (abgeschnitten) vorn, Bürzel hinten
-            FdB(12.6f, 3.0f, 7.2f, 13.4f, 4.6f, 8.8f, edge),
-            FdB(3.0f, 2.4f, 7.2f, 4.2f, 4.2f, 8.8f, edge),
-        };
-        foreach (bool far in new[] { false, true })
-        {
-            float Z(float z0, float z1, out float hi) { hi = far ? 16 - z0 : z1; return far ? 16 - z1 : z0; }
-            // die Keule: Oberschenkel am Rumpf, Unterschenkel schmaler nach hinten, dann der helle Knochen mit Gelenkknopf
-            float zl = Z(3.0f, 5.4f, out float zh);
-            l.Add(FdB(5.6f, 0.8f, zl, 10.0f, 4.0f, zh, skin));
-            zl = Z(3.8f, 5.0f, out zh);
-            l.Add(FdB(3.2f, 1.2f, zl, 5.6f, 3.4f, zh, skin));
-            zl = Z(4.1f, 4.7f, out zh);
-            l.Add(FdB(1.6f, 1.9f, zl, 3.2f, 2.7f, zh, FoodParts.Bone));
-            zl = Z(3.8f, 5.0f, out zh);
-            l.Add(FdB(1.2f, 1.5f, zl, 2.0f, 3.1f, zh, FoodParts.Bone));
-            // der Flügel: an die Seite gelegt, die Spitze dunkel
-            zl = Z(3.2f, 5.0f, out zh);
-            l.Add(FdB(6.4f, 4.4f, zl, 10.4f, 6.0f, zh, skin));
-            zl = Z(3.6f, 4.6f, out zh);
-            l.Add(FdB(5.2f, 4.6f, zl, 6.4f, 5.6f, zh, edge));
+            (float X0, float X1, float Half, float High)[] rows =
+                [(-5.0f, -3.6f, 1.5f, 2.1f), (-3.6f, -0.8f, 2.4f, 3.3f), (-0.8f, 1.6f, 2.15f, 3.05f), (1.6f, 3.4f, 1.55f, 2.45f), (3.4f, 4.8f, 0.85f, 1.75f)];
+            foreach (var r in rows)
+            {
+                l.Add(FdR(cx + r.X0 * k, y, cz - r.Half * k, cx + r.X1 * k, y + 0.9f * k, cz + r.Half * k, edge, 0, yaw, 0, cx, y, cz));
+                l.Add(FdR(cx + r.X0 * k, y + 0.9f * k, cz - (r.Half - 0.3f) * k, cx + r.X1 * k, y + r.High * k, cz + (r.Half - 0.3f) * k, skin, 0, yaw, 0, cx, y, cz));
+            }
         }
+        Fillet(7.8f, 0, 5.4f, 12, 1.08f);
+        Fillet(8.4f, 0, 10.8f, -168, 1.02f);
+        Fillet(8.2f, 3.1f, 8.2f, 58, 0.75f);
         return l;
     }
 
@@ -248,31 +235,25 @@ public static partial class Models
 
     // ---------------- Mehl und Teig ----------------
 
-    /// <summary>Ein Säckchen aus Sackleinen mit offener, umgeschlagener Öffnung, gebunden, darin ein Hügel weißes Mehl; vorn ist etwas verschüttet.</summary>
-    private static List<ModelBox> FoodFlourSack() =>
-    [
-        FdB(4.2f, 0, 5.6f, 11.8f, 3f, 10.4f, FoodParts.Sackcloth),
-        FdB(3.6f, 3f, 5.2f, 12.4f, 6.2f, 10.8f, FoodParts.Sackcloth),
-        FdB(4.4f, 6.2f, 5.8f, 11.6f, 8f, 10.2f, FoodParts.Sackcloth),
-        // der umgeschlagene Rand mit der Schnur
-        FdB(4.8f, 8f, 6.4f, 11.2f, 9.4f, 9.6f, FoodParts.Sackcloth),
-        FdB(4.5f, 7.4f, 6.1f, 11.5f, 8.2f, 9.9f, FoodParts.Twine),
-        // das Mehl, das oben herausschaut
-        FdB(5.4f, 9.4f, 6.8f, 10.6f, 10.2f, 9.2f, FoodParts.Flour),
-        FdB(6.4f, 10.2f, 7.4f, 9.6f, 10.9f, 8.6f, FoodParts.Flour),
-        // verschüttet am Boden
-        FdB(5.6f, 0, 10.4f, 11.2f, 0.7f, 12.6f, FoodParts.Flour),
-        FdB(7.2f, 0.7f, 10.8f, 9.6f, 1.2f, 12.0f, FoodParts.Flour),
-    ];
+    /// <summary>Ein Häufchen Mehl.</summary>
+    private static List<ModelBox> FoodFlourHeap()
+    {
+        var l = new List<ModelBox>();
+        MfHeap(l, 311, 8, 8, 0, 5.2f, 5, FoodParts.Tile(FoodParts.Flour));
+        return l;
+    }
 
-    /// <summary>Ein Teigklumpen: weich, rund, mit einem Wulst an der Seite und Mehl obenauf.</summary>
-    private static List<ModelBox> FoodDough() =>
-    [
-        FdB(3.6f, 0, 4.8f, 12.4f, 2.8f, 11.2f, FoodParts.Dough),
-        FdB(4.4f, 2.8f, 5.4f, 11.6f, 5.2f, 10.6f, FoodParts.Dough),
-        FdB(5.6f, 5.2f, 6.4f, 10.4f, 6.4f, 9.6f, FoodParts.Dough),
-        FdB(11.4f, 0, 6f, 13.4f, 2f, 9f, FoodParts.Dough),
-        FdB(6.4f, 6.4f, 7f, 9.6f, 6.9f, 9f, FoodParts.Flour),
-        FdB(4.8f, 5.2f, 5.6f, 7f, 5.8f, 8f, FoodParts.Flour),
-    ];
+    /// <summary>Ein runder Teigling, unten etwas breitgelaufen, obenauf ein Hauch Mehl.</summary>
+    private static List<ModelBox> FoodDough()
+    {
+        var l = new List<ModelBox>();
+        float y = 0;
+        foreach (var (high, r) in new[] { (1.3f, 4.5f), (2.0f, 5.0f), (1.5f, 4.2f), (1.0f, 2.9f), (0.9f, 1.6f) })
+        {
+            FdDisc(l, r, y, y + high, FoodParts.Dough, -1, -1);
+            y += high;
+        }
+        l.Add(FdB(6.8f, y, 7.2f, 8.8f, y + 0.45f, 8.8f, FoodParts.Flour));
+        return l;
+    }
 }

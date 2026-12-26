@@ -118,6 +118,12 @@ public sealed class LightSpots
     /// <summary>Für Tests: wartet, bis fertig gerechnet ist; der nächste <see cref="Step"/> übernimmt.</summary>
     public void Wait() => _job?.Wait();
 
+    /// <summary>
+    /// Breite des Ausschnitts um Stellen, die so weit (Blöcke) auseinanderliegen, in wenigen Stufen: Der Vorrat in <see cref="LightRegion"/> hebt Felder je Größe
+    /// auf, mit jeder Größe eine eigene, wüchse er immer weiter. Breiter zu rechnen ändert an den Werten nichts.
+    /// </summary>
+    private static int Wide(int apart) => 2 * Reach + 1 + (apart == 0 ? 0 : apart < WorldConstants.ChunkSize / 2 ? WorldConstants.ChunkSize / 2 - 1 : WorldConstants.ChunkSize - 1);
+
     /// <summary>Läuft nebenher und liest nur die eingesammelten Chunks.</summary>
     private static List<Work> Compute(List<Work> all)
     {
@@ -126,7 +132,7 @@ public sealed class LightSpots
             int x0 = work.Places.Min(p => p.Pos.X), x1 = work.Places.Max(p => p.Pos.X);
             int z0 = work.Places.Min(p => p.Pos.Z), z1 = work.Places.Max(p => p.Pos.Z), y = work.Places[0].Pos.Y;
             // alle auf einer Höhe: oben und unten endet der Ausschnitt wie bei einer einzelnen Stelle
-            var light = LightRegion.Compute(work.Chunks, x0 - Reach, y - Reach, z0 - Reach, x1 - x0 + 2 * Reach + 1, 2 * Reach + 1, z1 - z0 + 2 * Reach + 1);
+            var light = LightRegion.Compute(work.Chunks, x0 - Reach, y - Reach, z0 - Reach, Wide(x1 - x0), 2 * Reach + 1, Wide(z1 - z0));
             for (int i = 0; i < work.Places.Length; i++)
             {
                 var p = work.Places[i].Pos;

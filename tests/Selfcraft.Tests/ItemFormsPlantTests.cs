@@ -458,9 +458,10 @@ public static class ItemFormsPlantTests
             Assert.True(TilesOf(id).Contains(sack), $"{Name(id)}: ein Säckchen aus Sackleinen");
             int grains = PlantParts.Tile(PlantParts.Seed0 + kind);
             Assert.True(boxes.Count(b => b.Tile == grains) >= 8, $"{Name(id)}: Körnerhaufen und lose Körner");
-            // die Körner liegen oben über dem Rand des Säckchens, ein paar daneben auf dem Boden
-            float rim = boxes.Where(b => b.Tile == sack).Max(b => b.Y1);
-            Assert.True(boxes.Any(b => b.Tile == grains && b.Y1 > rim + 1), $"{Name(id)}: der Haufen ragt über den Rand");
+            // das Säckchen ist zugebunden, die Körner liegen davor am Boden
+            Assert.True(TilesOf(id).Contains(BlockRegistry.TileToolLeather), $"{Name(id)}: zugebunden");
+            float front = boxes.Where(b => b.Tile == sack).Max(b => b.Z1);
+            Assert.True(boxes.Count(b => b.Tile == grains && b.Z1 > front + 1) >= 6, $"{Name(id)}: Körner vor dem Säckchen");
             Assert.True(boxes.Count(b => b.Tile == grains && b.Y1 - b.Y0 < 1) >= 5, $"{Name(id)}: ein paar Körner liegen daneben");
         }
         // Eicheln und Stecklinge haben ihre eigenen Stoffe

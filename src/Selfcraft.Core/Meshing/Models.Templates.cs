@@ -130,31 +130,54 @@ public static partial class Models
         int head = ground ? BlockRegistry.TileToolStone : BlockRegistry.TileToolFlint, edge = ground ? BlockRegistry.TileToolEdge0 + 1 : BlockRegistry.TileToolEdge0;
         var s = StruckPiece(item)!;
         float thick = ground ? 1.25f : 1, middle = thick / 2;
-        bool Butt(int y) => !ground && kind is (0 or 1 or 4) && y == s.Deep - 1;
+        // der Nacken: bei Klinge und Speer unten, beim Beil links
+        bool Butt(int x, int y) => !ground && (kind is (0 or 4) && y == s.Deep - 1 || kind == 1 && x == 0);
         // Bei 0,3 wäre ein Streifen, der nur einen Würfel breit ist, dünner als MfMinThick: Er würde verdickt, und neben ihm bliebe eine Naht
-        return Beveled(s, 0.28f, (_, y) => (Butt(y) ? BlockRegistry.TileCortex : head, 0, thick), (_, _) => (edge, middle - 0.25f, middle + 0.25f));
+        return Beveled(s, 0.28f, (x, y) => (Butt(x, y) ? BlockRegistry.TileCortex : head, 0, thick), (_, _) => (edge, middle - 0.25f, middle + 0.25f));
     }
 
-    /// <summary>Kettenringe: das Geflecht der Vorlage, die Ringe abwechselnd eine Spur höher und tiefer.</summary>
+    /// <summary>Kettenringe auf der Grundfläche der Vorlage: vier Ringe in den Ecken und in der Mitte einer, der in allen vieren hängt.</summary>
     private static List<ModelBox> StruckRings(ushort item, int face, int edge)
     {
         var s = StruckPiece(item)!;
-        return StruckBody(s, (x, y) => y % 2 == 0 ? (face, 0.2f, 1) : (edge, 0, 0.75f));
+        var list = new List<ModelBox>();
+        const float outer = 2.7f, inner = 1.55f, apart = 5.6f; // Halbmaße eines Rings (achteckig) und der Abstand der Eckringe
+        float unit = s.Wide / (apart + 2 * outer), half = outer * 0.4142f * unit;
+        void Ring(float x, float y, float z, int tile)
+        {
+            float cx = x * unit, cy = y * unit;
+            for (int i = 0; i < 8; i++) // jede zweite Seite eine Spur versetzt, sonst flimmerten sie an den Ecken
+            {
+                float lift = z + i % 2 * 0.1f;
+                list.Add(new ModelBox(cx - half, cy + inner * unit, lift, cx + half, cy + outer * unit, lift + 0.45f, tile, RotZ: i * 45, Ox: cx, Oy: cy, Oz: lift));
+            }
+        }
+        foreach (float y in (float[])[outer, outer + apart])
+        foreach (float x in (float[])[outer, outer + apart])
+            Ring(x, y, 0, face);
+        Ring(outer + apart / 2, outer + apart / 2, 0.4f, edge);
+        return list;
     }
 
-    /// <summary>Ein Plättchen: eine kleine Platte mit gebrochener Kante, oben zwei Löcher für die Schnur.</summary>
+    /// <summary>Ein Bund Plättchen auf der Grundfläche der Vorlage: drei kleine Platten, übereinandergeschoben, die oberste mit zwei Löchern für die Schnur.</summary>
     private static List<ModelBox> StruckPlatelet(ushort item, int face, int edge)
     {
         var s = StruckPiece(item)!;
         int hole = MfTile(MaterialFormParts.DarkHole);
-        float w = s.Wide, h = s.Deep;
-        return
-        [
-            MfB(0.25f, 0.25f, 0, w - 0.25f, h - 0.25f, 1, face),
-            MfB(0, 0, 0.15f, w, 0.25f, 0.85f, edge), MfB(0, h - 0.25f, 0.15f, w, h, 0.85f, edge),
-            MfB(0, 0.25f, 0.15f, 0.25f, h - 0.25f, 0.85f, edge), MfB(w - 0.25f, 0.25f, 0.15f, w, h - 0.25f, 0.85f, edge),
-            MfB(0.7f, h - 0.95f, 0.9f, 1.05f, h - 0.6f, 1.05f, hole), MfB(w - 1.05f, h - 0.95f, 0.9f, w - 0.7f, h - 0.6f, 1.05f, hole),
-        ];
+        float side = s.Wide * 0.64f, far = s.Wide - side;
+        var list = new List<ModelBox>();
+        (float X, float Y)[] at = [(0, 0), (far, far * 0.25f), (far * 0.42f, far)];
+        for (int i = 0; i < at.Length; i++)
+        {
+            var (x, y) = at[i];
+            float z = i * 0.45f;
+            list.Add(MfB(x, y, z, x + side, y + side, z + 0.33f, edge));
+            list.Add(MfB(x + 0.2f, y + 0.2f, z + 0.33f, x + side - 0.2f, y + side - 0.2f, z + 0.45f, face));
+        }
+        var top = at[^1];
+        foreach (float x in (float[])[top.X + 0.4f, top.X + side - 0.7f])
+            list.Add(MfB(x, top.Y + side - 0.75f, 1.35f, x + 0.3f, top.Y + side - 0.45f, 1.45f, hole));
+        return list;
     }
 
     /// <summary>

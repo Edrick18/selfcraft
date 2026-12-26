@@ -41,7 +41,7 @@ public static class TemplateTests
     private static readonly (ushort Item, int Cells)[] OwnShape = [(ItemIds.RawVessel, 924), (BlockIds.ClayOven, 1748), (ItemIds.RawAnvilMold, 750)];
 
     private static readonly (FlintHead Head, int Wide, int Deep, int Cells)[] Heads =
-        [(FlintHead.Blade, 3, 10, 23), (FlintHead.Axe, 6, 10, 52), (FlintHead.Shovel, 8, 10, 72), (FlintHead.Hoe, 2, 6, 12), (FlintHead.Spear, 4, 10, 34)];
+        [(FlintHead.Blade, 3, 10, 23), (FlintHead.Axe, 9, 9, 52), (FlintHead.Shovel, 10, 10, 72), (FlintHead.Hoe, 5, 4, 12), (FlintHead.Spear, 5, 10, 34)];
 
     /// <summary>Eigene Stücke ohne Vorbild: So viel Ton kosteten sie vorher, und dabei bleibt es (ein Zehntel hin oder her, auf ganze Klumpen).</summary>
     private static readonly (ushort Item, int Cells)[] Own =
@@ -90,7 +90,7 @@ public static class TemplateTests
     }
 
     [Test]
-    public static void StoneHeadsHaveTheMeasuresOfVintageStory()
+    public static void StoneHeadsHaveTheirOwnShapesAndTheCellCountOfVintageStory()
     {
         foreach (var kind in Workpieces.All.Select(r => r.Kind).Distinct().Where(k => Workpieces.IsKnapping(k) && !Workpieces.IsCarving(k)))
         foreach (var r in Workpieces.For(kind))

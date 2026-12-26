@@ -514,7 +514,7 @@ public static class ItemFormsMaterialTests
         }
         Assert.True(outline[0].H > outline[0].W * 3, $"Klinge lang und schmal: {outline[0]}");
         Assert.True(outline[2].W >= outline.Max(o => o.W) - 0.01f && outline[2].D < 2.4f, $"Schaufelblatt am breitesten und flach: {outline[2]}");
-        Assert.True(outline[3].H > outline[3].W * 2.5f, $"Hackenblatt schmal: {outline[3]}");
+        Assert.True(outline[3].W > outline[3].H, $"Hackenblatt als Winkel, die Schneide breiter als der Nacken hoch: {outline[3]}");
         Assert.True(outline[4].H >= outline.Max(o => o.H) - 0.01f && outline[4].H > outline[4].W * 1.4f, $"Speerspitze am längsten: {outline[4]}");
         for (int k = 0; k < 5; k++)
         {
@@ -634,13 +634,13 @@ public static class ItemFormsMaterialTests
         Assert.True(Models.ItemForm(ItemIds.RawBrick)!.Count(b => b.Tile == Part(MaterialFormParts.Straw)) >= 3, "roher Ziegel: Strohhalme darauf");
         Assert.True(TilesOf(ItemIds.RawBrick).Contains(BlockRegistry.TileClay) && TilesOf(ItemIds.RawFireBrick).Contains(BlockRegistry.TileFireClayFace) && TilesOf(ItemIds.FireBrick).Contains(BlockRegistry.TileFireBrickFace), "Ziegel aus ihrem Ton");
 
-        // Fell: vorn braun, hinten rosa, mit Läufen; Leder: Lagen mit umgeschlagener Rolle
+        // Fell: vorn braun, hinten rosa, mit Läufen; Leder: eine flache Haut
         var hide = Models.ItemForm(ItemIds.Hide)!;
         Assert.True(TilesOf(ItemIds.Hide).Contains(Part(MaterialFormParts.HideFur)) && TilesOf(ItemIds.Hide).Contains(Part(MaterialFormParts.HideFlesh)), "Fell hat zwei Seiten");
         Assert.True(hide.Where(b => b.Tile == Part(MaterialFormParts.HideFur)).Min(b => b.Z0) > hide.Where(b => b.Tile == Part(MaterialFormParts.HideFlesh)).Max(b => b.Z0) - 0.01f, "das Fell liegt vorn, das Fleisch hinten");
         Assert.True(hide.Count(b => b.Tile == Part(MaterialFormParts.HideFur) && b.RotZ != 0) >= 4, "vier schiefe Läufe");
         var leather = Models.ItemForm(ItemIds.Leather)!;
-        Assert.True(TilesOf(ItemIds.Leather).Contains(Part(MaterialFormParts.Leather)) && leather.Count(b => b.RotX != 0) >= 2, "Leder: Häute und eine Rolle");
+        Assert.True(TilesOf(ItemIds.Leather).Contains(Part(MaterialFormParts.Leather)) && leather.Count(b => b.RotX != 0) >= 2 && Extent(ItemIds.Leather).Size.D < 2.5f, "Leder: eine flache Haut mit umgeschlagenen Ecken");
 
         // Feder, Stock, Feuerholz, Gras, Fasern, Garn
         var feather = Models.ItemForm(ItemIds.Feather)!;
@@ -665,7 +665,7 @@ public static class ItemFormsMaterialTests
         Assert.True(flax.W > Extent(ItemIds.DryGrass).Size.W + 1.5f && flax.W > flax.H * 2 && Extent(ItemIds.DryGrass).Size.H > Extent(ItemIds.DryGrass).Size.W, "Flachs liegt breit, Gras steht hoch");
         // am Boden (Maßstab 0,4) ist das Bündel von vorn gut zu sehen
         Assert.True(Covered(Models.Item(ItemIds.FlaxFibers), 0) * 256f / (96 * 96) >= 28, "Flachsfasern: von vorn mindestens 28 Pixel² zu sehen");
-        Assert.True(TilesOf(ItemIds.Cordage).SetEquals([BlockRegistry.TileToolCord]) && Models.ItemForm(ItemIds.Cordage)!.Count >= 16, "Flachszwirn: Knäuel aus Schnur");
+        Assert.True(TilesOf(ItemIds.Cordage).SetEquals([BlockRegistry.TileToolCord, BlockRegistry.TileToolWood]) && Models.ItemForm(ItemIds.Cordage)!.Count >= 16, "Flachszwirn: auf ein Stöckchen gewickelt");
     }
 
     [Test]

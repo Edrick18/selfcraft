@@ -13,7 +13,7 @@ namespace Selfcraft.Game.World;
 
 /// <summary>
 /// Zeichnet das Land hinter den geladenen Chunks aus groben Kacheln (<see cref="FarTile"/>), je weiter weg, desto gröber. Was wann zu sehen ist, führt
-/// <see cref="FarView{T}"/>; hier entstehen die Netze auf Hintergrund-Threads und hängen sich im selben Bild ein, in dem die alten gehen.
+/// <see cref="FarView{T}"/>; hier entstehen die Netze auf Hintergrund-Threads, hängen sich nach und nach unsichtbar ein und lösen die alten im selben Bild ab.
 /// </summary>
 public partial class FarRenderer : Node3D
 {
@@ -24,6 +24,9 @@ public partial class FarRenderer : Node3D
     public static int Sharpness => GameSettings.Options.Int(GameOptions.FarDetail);
 
     private static readonly int MaxJobs = Math.Clamp(System.Environment.ProcessorCount / 6, 1, 3);
+
+    /// <summary>So lange (ms) je Bild hängt das Fernland fertige Kacheln ein, mindestens eine geht immer; der Rest wartet, die alten stehen so lange.</summary>
+    private const double HangTime = 1;
 
     private readonly GameClient _client;
     private readonly WorldRenderer _world;
@@ -124,11 +127,7 @@ public partial class FarRenderer : Node3D
             _round = _world.BuiltRound;
             LookForWhole();
         }
-        while (_done.TryDequeue(out var job))
-        {
-            _jobs--;
-            _view.Finish(job.Order, job.Land);
-        }
+        HangFinished();
         while (_jobs < MaxJobs && _view.Next() is { } order) Start(order);
         _view.Settle();
         Apply(at);
@@ -144,6 +143,28 @@ public partial class FarRenderer : Node3D
         foreach (var column in _view.Coming)
             if (_world.IsWhole(column) && (_realOnly is not { } only || Near(only, column))) _finished.Add(column);
         foreach (var column in _finished) _view.ColumnDone(column);
+    }
+
+    /// <summary>
+    /// Hängt fertige Kacheln ein, noch unsichtbar, und meldet sie erst dann der Buchführung. Das Einhängen kostet; so fällt es nicht mit dem Ablösen zusammen,
+    /// bei dem eine ganze Gruppe im selben Bild erscheinen muss.
+    /// </summary>
+    private void HangFinished()
+    {
+        ulong from = Time.GetTicksUsec();
+        while (_done.TryDequeue(out var job))
+        {
+            _jobs--;
+            if (job.Land is { Mesh: { } mesh } land)
+            {
+                land.Node = new MeshInstance3D { Mesh = mesh, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+                AddChild(land.Node);
+                mesh.Dispose(); // der Knoten hält es selbst
+                land.Mesh = null;
+            }
+            _view.Finish(job.Order, job.Land);
+            if (Time.GetTicksUsec() - from >= HangTime * 1000) break;
+        }
     }
 
     private void Start(FarView<Land>.Order order)
@@ -203,19 +224,17 @@ public partial class FarRenderer : Node3D
         foreach (var (key, land) in _view.Show)
         {
             BuiltForTest++;
-            if (land.Mesh is not { } mesh) continue;
-            land.Node = new MeshInstance3D { Mesh = mesh, Position = Place(key), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-            AddChild(land.Node);
+            if (land.Node is not { } node) continue; // dort steht überall echtes Land
+            node.Position = Place(key); // erst jetzt: Der Ursprung kann sich beim Warten verschoben haben
+            node.Visible = true;
             _nodes[key] = land;
             TrianglesForTest += land.Triangles;
-            mesh.Dispose(); // der Knoten hält es selbst
-            land.Mesh = null;
             // Eine neu gebaute Kachel steht sofort ganz da, die alte vergeht über ihr: Wo echtes Land ging, wäre sonst ein Loch
             bool anew = false;
             foreach (var (other, _) in _view.Hide) anew |= other == key;
             if (!anew && key.Away(at.X, at.Z) >= TurnFrom) Begin(key, land, leaving: false);
         }
-        foreach (var land in _view.Wasted) land.Mesh?.Dispose();
+        foreach (var land in _view.Wasted) land.Node?.QueueFree();
         foreach (var column in _view.Turned) _world.Turn(column);
         foreach (var column in _view.Gone) _world.Clear(column);
         _view.Hide.Clear();

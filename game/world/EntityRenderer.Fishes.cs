@@ -18,10 +18,10 @@ public partial class EntityRenderer
         return new Visual(rig.Node, false) { Fish = rig };
     }
 
-    private void SwimFish(int id, Visual v, ClientEntity e, Vec3d before, double delta, float distance)
+    private void SwimFish(int id, Visual v, Vec3d before, float facing, double delta, float distance)
     {
         double dt = Math.Max(delta, 1e-4), dx = v.Current.X - before.X, dz = v.Current.Z - before.Z;
-        double turn = Math.IEEERemainder(e.Yaw - v.Yaw, Math.Tau) * 12; // um so viel hinkt das Bild der Drehung nach (_Process)
+        double turn = Math.IEEERemainder(v.Yaw - facing, Math.Tau) / dt;
         double? depth = Waters.SurfaceAt(_client.World, v.Current.X, v.Current.Y, v.Current.Z, 0, 0) is { } top ? Math.Max(0.02, top - v.Current.Y) : null;
         float splash = v.Fish!.Animate(Math.Sqrt(dx * dx + dz * dz) / dt, (v.Current.Y - before.Y) / dt, turn, depth, delta, _time, id, distance);
         if (splash > 0) FishSplashed?.Invoke(v.Current with { Y = v.Current.Y + depth ?? 0 }, splash);

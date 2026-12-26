@@ -49,6 +49,17 @@ public sealed class FarView<T> where T : class
     private readonly Dictionary<(int X, int Z), int> _chunks = new();
     private readonly HashSet<(int X, int Z)> _whole = new(), _coming = new(), _leaving = new(), _held = new();
 
+    /// <summary>Rechteck um alle fertigen Säulen: Nur darin lohnt es, die Säulen einer Kachel einzeln anzusehen. Gilt, solange <see cref="_boxStale"/> falsch ist.</summary>
+    private (int X0, int Z0, int X1, int Z1) _box;
+    private bool _boxStale = true;
+
+    // Nach einer neuen Auswahl: was noch daraufhin anzusehen ist, ob sein Netz passt, und wie weit das gediehen ist
+    private readonly List<FarKey> _check = new();
+    private int _checked;
+
+    /// <summary>So viel Arbeit (angesehene Säulen, je Kachel mindestens <see cref="CheckLeast"/>) tut ein Bild nach einer neuen Auswahl.</summary>
+    private const int CheckBudget = 4096, CheckLeast = 32;
+
     /// <summary>Alles, was sein soll, fehlt oder veraltet ist, das Nächste zuerst. Dieselbe Liste bei jedem Aufruf.</summary>
     public IReadOnlyList<FarKey> Missing
     {
@@ -73,7 +84,7 @@ public sealed class FarView<T> where T : class
     public int WantedCount => _wanted.Count;
 
     /// <summary>Alles da und auf dem neuesten Stand?</summary>
-    public bool Settled => Missing.Count == 0 && _building.Count == 0 && _ready.Count == 0 && _dirty.Count == 0 && _wanted.SetEquals(_shown.Keys);
+    public bool Settled => Missing.Count == 0 && _building.Count == 0 && _ready.Count == 0 && _dirty.Count == 0 && _checked >= _check.Count && _wanted.SetEquals(_shown.Keys);
 
     // Was sich im letzten Settle geändert hat; der Zeichner übernimmt es im selben Bild
     public List<(FarKey Key, T Mesh)> Show { get; } = new();
@@ -102,23 +113,44 @@ public sealed class FarView<T> where T : class
         client.WishFarLand(Missing);
     }
 
-    /// <summary>Sagt, wo der Spieler steht und wie weit er sieht. Entfernung 0 schaltet das Fernland aus.</summary>
+    /// <summary>
+    /// Sagt, wo der Spieler steht und wie weit er sieht. Entfernung 0 schaltet das Fernland aus. Einmal je Bild: Was nach einer neuen Auswahl neu zu bauen ist,
+    /// stellt sich erst über die folgenden Bilder heraus, alles auf einmal hielte das Spiel an.
+    /// </summary>
     public void Aim(int x, int z, int distance, int sharpness)
     {
-        if (distance == _aim.Distance && sharpness == _aim.Sharpness && (distance == 0 || System.Math.Abs(x - _aim.X) < Step && System.Math.Abs(z - _aim.Z) < Step)) return;
+        if (distance == _aim.Distance && sharpness == _aim.Sharpness && (distance == 0 || System.Math.Abs(x - _aim.X) < Step && System.Math.Abs(z - _aim.Z) < Step))
+        {
+            Check();
+            return;
+        }
         _aim = (x, z, distance, sharpness);
         _order = FarLand.Around(x, z, distance, sharpness);
         _wanted.Clear();
         _wanted.UnionWith(_order);
         foreach (var (key, piece) in _ready.ToList())
             if (!_wanted.Contains(key)) Waste(key, piece);
-        _dirty.Clear();
-        foreach (var key in _order)
-            if (Outdated(key)) _dirty.Add(key);
+        _dirty.RemoveWhere(key => !_wanted.Contains(key) && !_shown.ContainsKey(key));
+        _check.Clear();
+        _checked = 0;
+        _check.AddRange(_order);
         foreach (var key in _shown.Keys)
-            if (Outdated(key)) _dirty.Add(key);
+            if (!_wanted.Contains(key)) _check.Add(key);
         Trim();
         (_missingChanged, _settle) = (true, true);
+    }
+
+    /// <summary>Sieht sich ein Stück der Kacheln daraufhin an, ob ihr Netz noch passt, das Nächste zuerst.</summary>
+    private void Check()
+    {
+        for (int budget = CheckBudget; _checked < _check.Count && budget > 0; _checked++)
+        {
+            var key = _check[_checked];
+            // Ist sie inzwischen abgelöst, braucht sie nichts mehr
+            if ((_wanted.Contains(key) || _shown.ContainsKey(key)) && Outdated(key)) _dirty.Add(key);
+            var (x0, z0, x1, z1) = Within(key);
+            budget -= CheckLeast + System.Math.Max(0, x1 - x0 + 1) * System.Math.Max(0, z1 - z0 + 1);
+        }
     }
 
     private void Waste(FarKey key, Piece piece)
@@ -223,6 +255,7 @@ public sealed class FarView<T> where T : class
     {
         if (!_coming.Remove(column)) return;
         _whole.Add(column);
+        _boxStale = true;
         if (_leaving.Remove(column)) Gone.Add(column); // stand noch von vorhin da
         Touch(column);
         Judge(column);
@@ -237,6 +270,7 @@ public sealed class FarView<T> where T : class
         else _chunks.Remove(column);
         if (_whole.Remove(column))
         {
+            _boxStale = true;
             if (Over(column) is { } over && Leaves(over.Key, over.Piece, column)) _leaving.Add(column);
             if (here > 0) _coming.Add(column);
             Touch(column);
@@ -250,6 +284,7 @@ public sealed class FarView<T> where T : class
     public void Reopen((int X, int Z) column)
     {
         if (!_whole.Remove(column)) return;
+        _boxStale = true;
         _coming.Add(column);
         Touch(column);
         Judge(column);
@@ -288,14 +323,30 @@ public sealed class FarView<T> where T : class
         return _building[key] = new Order(key, _tiles[key], RealIn(key), _coat, FarMesher.SidesSeen(key, _aim.X, _aim.Z, SideReach));
     }
 
+    /// <summary>Die Säulen der Kachel, die im Rechteck der fertigen liegen; leer (erste hinter der letzten), wenn keine oder die Kachel zu grob ist.</summary>
+    private (int X0, int Z0, int X1, int Z1) Within(FarKey key)
+    {
+        if (key.Level >= Finest || _whole.Count == 0) return (0, 0, -1, -1);
+        if (_boxStale)
+        {
+            _boxStale = false;
+            _box = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
+            foreach (var (x, z) in _whole)
+                _box = (System.Math.Min(_box.X0, x), System.Math.Min(_box.Z0, z), System.Math.Max(_box.X1, x), System.Math.Max(_box.Z1, z));
+        }
+        int columns = key.Span / WorldConstants.ChunkSize, left = key.X * columns, top = key.Z * columns;
+        return (System.Math.Max(left, _box.X0), System.Math.Max(top, _box.Z0), System.Math.Min(left + columns - 1, _box.X1), System.Math.Min(top + columns - 1, _box.Z1));
+    }
+
     private bool[]? RealIn(FarKey key)
     {
-        if (key.Level >= Finest || _whole.Count == 0) return null;
-        int columns = key.Span / WorldConstants.ChunkSize, x0 = key.X * columns, z0 = key.Z * columns;
+        var (x0, z0, x1, z1) = Within(key);
+        if (x0 > x1 || z0 > z1) return null;
+        int columns = key.Span / WorldConstants.ChunkSize, left = key.X * columns, top = key.Z * columns;
         bool[]? real = null;
-        for (int z = 0; z < columns; z++)
-        for (int x = 0; x < columns; x++)
-            if (_whole.Contains((x0 + x, z0 + z))) (real ??= new bool[columns * columns])[z * columns + x] = true;
+        for (int z = z0; z <= z1; z++)
+        for (int x = x0; x <= x1; x++)
+            if (_whole.Contains((x, z))) (real ??= new bool[columns * columns])[(z - top) * columns + x - left] = true;
         return real;
     }
 
@@ -331,12 +382,21 @@ public sealed class FarView<T> where T : class
     private bool Fits(FarKey key, Piece piece)
     {
         if (key.Level >= Finest) return true;
+        if (piece.Real is not { } real)
+        {
+            // Ohne Lücke für echtes Land stört nur eine fertige Säule, die sich selbst zeigt; außerhalb ihres Rechtecks gibt es keine
+            var (left, top, right, bottom) = Within(key);
+            for (int z = top; z <= bottom; z++)
+            for (int x = left; x <= right; x++)
+                if (_whole.Contains((x, z)) && !_held.Contains((x, z))) return false;
+            return true;
+        }
         int columns = key.Span / WorldConstants.ChunkSize, x0 = key.X * columns, z0 = key.Z * columns;
         for (int z = 0; z < columns; z++)
         for (int x = 0; x < columns; x++)
         {
             var column = (x0 + x, z0 + z);
-            if (piece.Real is { } real && real[z * columns + x] ? !_whole.Contains(column) && !_leaving.Contains(column) : _whole.Contains(column) && !_held.Contains(column)) return false;
+            if (real[z * columns + x] ? !_whole.Contains(column) && !_leaving.Contains(column) : _whole.Contains(column) && !_held.Contains(column)) return false;
         }
         return true;
     }

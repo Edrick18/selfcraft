@@ -15,30 +15,35 @@ public static partial class Models
     // ---------------- Samen ----------------
 
     /// <summary>
-    /// Säckchen aus Sackleinen mit aufgefaltetem Rand, bis oben voll Körner (Farbe der Sorte), die oben einen Haufen bilden; um das Säckchen liegen ein paar Körner am Boden.
+    /// Bauchiger Beutel aus Sackleinen, oben mit einem Lederband zugebunden, davor ein paar Körner: Nur an ihnen erkennt man die Sorte, darum liegen sie groß und vorn.
     /// </summary>
     private static List<ModelBox> PfSeedSack(int kind)
     {
-        int sack = Pp(PlantParts.Sack), seeds = Pp(PlantParts.Seed0 + kind), twine = HealingParts.Tile(HealingParts.Twine);
-        var list = new List<ModelBox>
+        int sack = Pp(PlantParts.Sack), seeds = Pp(PlantParts.Seed0 + kind);
+        int tie = BlockRegistry.TileToolLeather;
+        var list = new List<ModelBox>();
+        // ein hoher runder Bauch, die Schulter, der enge Hals: achteckig aus drei Quadern je Lage
+        void Layer(float y0, float y1, float r, int tile)
         {
-            PB(4.2f, 2.0f, 5.2f, 11.8f, 4.4f, 10.8f, sack),
-            PB(4.7f, 4.4f, 5.5f, 11.3f, 6.4f, 10.5f, sack),
-            PB(4.6f, 5.6f, 5.4f, 11.4f, 6.2f, 10.6f, twine),
-            // aufgefalteter Rand
-            PB(4.5f, 6.4f, 9.9f, 11.5f, 7.6f, 10.7f, sack),
-            PB(4.5f, 6.4f, 5.3f, 11.5f, 7.6f, 6.1f, sack),
-            PB(4.5f, 6.4f, 6.1f, 5.3f, 7.6f, 9.9f, sack),
-            PB(10.7f, 6.4f, 6.1f, 11.5f, 7.6f, 9.9f, sack),
-            // die Körner im Sack und der Haufen darüber
-            PB(5.3f, 6.2f, 6.1f, 10.7f, 8.2f, 9.9f, seeds),
-            PB(5.8f, 8.2f, 6.6f, 10.2f, 9.4f, 9.4f, seeds),
-            PB(6.8f, 9.4f, 7.4f, 9.2f, 10.4f, 8.6f, seeds),
-            PB(7.5f, 10.4f, 7.8f, 8.5f, 11.0f, 8.2f, seeds),
-        };
-        // Körner, die danebengefallen sind
-        (float X, float Z)[] loose = [(3.4f, 10.6f), (5.2f, 12.3f), (10.2f, 12.1f), (12.2f, 10.4f), (7.8f, 13.1f), (12.6f, 7.2f)];
-        foreach (var (x, z) in loose) list.Add(PB(x, 2.0f, z, x + 1.0f, 2.7f, z + 1.0f, seeds));
+            list.Add(PB(8 - r, y0, 7.6f - r * 0.5f, 8 + r, y1, 7.6f + r * 0.5f, tile));
+            list.Add(PB(8 - r * 0.5f, y0 + 0.06f, 7.6f - r, 8 + r * 0.5f, y1 - 0.06f, 7.6f + r, tile));
+            list.Add(PR(8 - r * 0.76f, y0 + 0.12f, 7.6f - r * 0.76f, 8 + r * 0.76f, y1 - 0.12f, 7.6f + r * 0.76f, tile, 0, 45, 0, 8, y0, 7.6f));
+        }
+        Layer(2.0f, 3.3f, 3.0f, sack);
+        Layer(3.3f, 6.6f, 4.0f, sack);
+        Layer(6.6f, 7.8f, 2.8f, sack);
+        Layer(7.8f, 10.4f, 1.1f, sack);
+        // das dunkle Band um den Hals, darüber der kleine aufspringende Kragen
+        Layer(8.5f, 9.8f, 1.85f, tie);
+        list.Add(PR(5.9f, 10.4f, 6.9f, 7.7f, 12.2f, 8.3f, sack, 0, 0, 36, 7.7f, 10.4f, 7.6f));
+        list.Add(PR(8.3f, 10.4f, 6.9f, 10.1f, 12.2f, 8.3f, sack, 0, 0, -36, 8.3f, 10.4f, 7.6f));
+        list.Add(PB(7.4f, 10.4f, 7.0f, 8.6f, 11.4f, 8.2f, sack));
+        (float X, float Y, float Z)[] loose =
+        [
+            (4.2f, 2.0f, 10.9f), (5.8f, 2.0f, 11.4f), (7.5f, 2.0f, 11.0f), (9.2f, 2.0f, 11.6f), (10.9f, 2.0f, 10.9f), (6.6f, 2.0f, 12.9f), (8.5f, 2.0f, 13.1f),
+            (3.0f, 2.0f, 12.0f), (10.6f, 2.0f, 12.8f), (12.4f, 2.0f, 9.6f), (6.2f, 2.9f, 11.6f), (8.6f, 2.9f, 11.7f),
+        ];
+        foreach (var (x, y, z) in loose) list.Add(PB(x, y, z, x + 1.3f, y + 0.9f, z + 1.3f, seeds));
         return list;
     }
 

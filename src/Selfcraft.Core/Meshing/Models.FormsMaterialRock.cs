@@ -34,7 +34,15 @@ public static partial class Models
             MfLump(l, 51, 0, 0, 0, 3.8f, 2.3f, 3.2f, 5, BlockRegistry.TileCortex, tile2: BlockRegistry.TileToolFlint);
             return (l, 8);
         }
-        if (id == ItemIds.GoldNugget) { MfLump(l, 61, 0, 0, 0, 2.7f, 2.2f, 2.4f, 4, T(MaterialFormParts.Gold)); return (l, 6.5f); }
+        if (id == ItemIds.GoldNugget) // ein paar runde Goldkörner
+        {
+            int gold = T(MaterialFormParts.Gold);
+            MfBall(l, 0, 0, 0, 2.2f, 1.7f, 2.0f, gold);
+            MfBall(l, 3.0f, -0.6f, 0.8f, 1.35f, 1.1f, 1.25f, gold);
+            MfBall(l, -2.6f, -0.8f, 1.2f, 1.1f, 0.9f, 1.05f, gold, simple: true);
+            MfBall(l, 0.4f, -1.0f, 2.9f, 0.85f, 0.7f, 0.8f, gold, simple: true);
+            return (l, 7f);
+        }
         if (id == ItemIds.Phosphorite)
         {
             MfLump(l, 71, 0, 0, 0, 3.4f, 2.6f, 3.0f, 4, T(MaterialFormParts.Phosphorite));
@@ -65,19 +73,8 @@ public static partial class Models
             MfLump(l, 112, -4.0f, -1.6f, 1.6f, 1.6f, 1.3f, 1.5f, 2, T(MaterialFormParts.Bloom));
             return (l, 11.5f);
         }
-        if (id == ItemIds.CalcinedFlint)
-        {
-            MfLump(l, 121, 0, 0, 0, 3.2f, 2.6f, 2.8f, 4, T(MaterialFormParts.CalcinedFlint));
-            MfLump(l, 122, 3.4f, -1.2f, 0.4f, 1.3f, 1.0f, 1.2f, 2, T(MaterialFormParts.CalcinedFlint));
-            return (l, 8);
-        }
-        if (id == ItemIds.Quicklime)
-        {
-            MfLump(l, 131, 0, 0, 0, 3.2f, 2.5f, 2.8f, 4, T(MaterialFormParts.Quicklime));
-            MfLump(l, 132, 3.4f, -1.2f, 0.6f, 1.4f, 1.1f, 1.2f, 2, T(MaterialFormParts.Quicklime));
-            MfLump(l, 133, -3.0f, -1.5f, -1.6f, 1.1f, 0.9f, 1.0f, 2, T(MaterialFormParts.Quicklime));
-            return (l, 9);
-        }
+        if (id == ItemIds.CalcinedFlint) { MfRubble(l, 121, T(MaterialFormParts.CalcinedFlint)); return (l, 9); }
+        if (id == ItemIds.Quicklime) { MfRubble(l, 131, T(MaterialFormParts.Quicklime)); return (l, 9); }
         if (id == ItemIds.Charcoal) { MfCharcoal(l); return (l, 9.5f); }
         if (id == ItemIds.Quartz) return (MfQuartz(), 10.5f);
 
@@ -100,12 +97,7 @@ public static partial class Models
             l.Add(MfR(1.6f, 1.8f, -1.6f, 3.1f, 2.5f, -0.5f, coal, 10, -20, 5, 2.3f, 1.8f, -1));
             return (l, 9.5f);
         }
-        if (id == ItemIds.Potash)
-        {
-            MfLump(l, 171, 0, 0, 0, 4.2f, 1.9f, 3.6f, 5, T(MaterialFormParts.Potash), spread: 1.2f);
-            MfLump(l, 172, 3.6f, -0.6f, 1.6f, 1.4f, 1.1f, 1.3f, 2, T(MaterialFormParts.Potash));
-            return (l, 9);
-        }
+        if (id == ItemIds.Potash) { MfRubble(l, 171, T(MaterialFormParts.Potash)); return (l, 9); }
         if (id == ItemIds.Fertilizer)
         {
             MfHeap(l, 181, 0, 0, 0, 4.6f, 5, T(MaterialFormParts.Fertilizer));
@@ -129,13 +121,17 @@ public static partial class Models
             MfBall(l, 3.6f, 0.9f, 1.8f, 1.4f, 1.0f, 1.3f, T(MaterialFormParts.Mortar), simple: true);
             return (l, 9);
         }
-        if (id == ItemIds.Daub)
+        if (id == ItemIds.Daub) // ein feuchter Haufen Lehm, darin und darauf Stroh
         {
-            MfLump(l, 211, 0, 0, 0, 3.8f, 2.4f, 3.2f, 4, T(MaterialFormParts.Daub), spread: 0.8f);
-            int straw = T(MaterialFormParts.Straw);
-            foreach (var (x, y, z, rx, rz) in new[] { (-1.8f, 2.0f, 0.4f, 12f, 28f), (0.6f, 2.2f, -1.0f, -14f, -20f), (2.0f, 1.6f, 1.2f, 8f, -34f), (-3.2f, 0.4f, -0.6f, -6f, 62f), (3.4f, 0.2f, -1.4f, 10f, -60f) })
-                l.Add(MfR(x - 0.35f, y, z - 0.35f, x + 0.35f, y + 3.4f, z + 0.35f, straw, rx, 0, rz, x, y, z));
-            return (l, 8.5f);
+            int daub = T(MaterialFormParts.Daub), straw = T(MaterialFormParts.Straw);
+            MfBall(l, -0.2f, 0, -0.2f, 3.4f, 1.9f, 3.0f, daub);
+            MfBall(l, -3.5f, -0.5f, 0.9f, 2.3f, 1.4f, 2.0f, daub, simple: true);
+            MfBall(l, 3.4f, -0.5f, 0.1f, 2.4f, 1.4f, 2.2f, daub, simple: true);
+            MfBall(l, 0.8f, -0.6f, 2.9f, 2.2f, 1.3f, 1.8f, daub, simple: true);
+            MfBall(l, -0.6f, 1.6f, -0.3f, 2.0f, 1.3f, 1.9f, daub, simple: true);
+            foreach (var (x, y, z, rx, rz) in new[] { (-3.8f, 1.0f, 1.6f, 12f, -68f), (-0.6f, 3.0f, 0.6f, -14f, -58f), (1.4f, 1.6f, 2.6f, 8f, 66f), (2.6f, 1.2f, -0.8f, -6f, -44f), (-2.0f, 1.4f, -1.6f, 10f, 34f) })
+                l.Add(MfR(x - 0.2f, y - 0.4f, z - 0.2f, x + 0.2f, y + 2.8f, z + 0.2f, straw, rx, 0, rz, x, y, z));
+            return (l, 9f);
         }
         if (id == ItemIds.FlintPowder) { MfHeap(l, 221, 0, 0, 0, 4.6f, 5, T(MaterialFormParts.FlintPowder)); return (l, 9); }
         if (id == ItemIds.Manure)
@@ -190,6 +186,23 @@ public static partial class Models
             float ay = (u(5) - 0.5f) * 80 * spread, ax = (u(6) - 0.5f) * 40 * spread, az = (u(7) - 0.5f) * 40 * spread;
             float x = cx + ox, y = cy + oy, z = cz + oz;
             list.Add(MfR(x - hx, y - hy, z - hz, x + hx, y + hy, z + hz, tile2 >= 0 && i % 2 == 1 ? tile2 : tile, ax, ay, az, x, y, z, top: top));
+        }
+    }
+
+    /// <summary>Ein Häufchen Bruchstücke: unten ein Kranz, darauf wenige, jedes anders groß und anders gedreht.</summary>
+    private static void MfRubble(List<ModelBox> list, int seed, int tile)
+    {
+        (float X, float Y, float Z, float Half)[] at =
+        [
+            (0, 0, 0, 1.3f), (-2.7f, 0, 0.5f, 1.05f), (2.6f, 0, 0.8f, 1.1f), (0.5f, 0, -2.5f, 1.0f), (-0.9f, 0, 2.6f, 0.95f), (2.0f, 0, -1.8f, 0.8f), (-2.2f, 0, -1.7f, 0.9f),
+            (-1.0f, 1.9f, 0.1f, 1.05f), (1.2f, 1.8f, 0.4f, 0.95f), (0.1f, 3.5f, 0, 0.8f),
+        ];
+        for (int i = 0; i < at.Length; i++)
+        {
+            var (x, y, z, half) = at[i];
+            float u(int k) => MfRand(seed, i, k);
+            float hx = half * (0.85f + 0.3f * u(0)), hy = half * (0.6f + 0.35f * u(1)), hz = half * (0.85f + 0.3f * u(2));
+            list.Add(MfR(x - hx, y, z - hz, x + hx, y + 2 * hy, z + hz, tile, (u(3) - 0.5f) * 36, u(4) * 90, (u(5) - 0.5f) * 36, x, y + hy, z, top: tile));
         }
     }
 

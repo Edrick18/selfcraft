@@ -106,13 +106,22 @@ public static class BodyIcons
         if (BlockRegistry.Exists(itemId)) return new(0, 30);
         if (ArmorParts.Info(itemId) is { Form: ArmorForm.Crest, Stuff: not ArmorStuff.Bone }) return new(-45, 25); // der Kamm steht längs auf dem Helm
         if (ArmorParts.Info(itemId) is not null || ArmorParts.IsAssembled(itemId) || ItemRegistry.Armor(itemId) is not null) return new(25, 22);
-        // Geschlagene Klingen und Köpfe aus Stein: die Fläche zum Auge und schräg wie ein Werkzeugbild, aufrecht und fast von der Kante wären die schmalen nur Striche
-        if (itemId >= ItemIds.FlintHead0 && itemId < ItemIds.FlintHead0 + 5 || itemId >= ItemIds.StoneHead0 && itemId < ItemIds.StoneHead0 + 5) return new(30, 15, Roll: -45);
+        // Klingen und Köpfe aus Stein mit der Fläche zum Auge: Klinge, Spaten und Speer schräg wie die Werkzeugbilder, Beil und Hacke aufrecht
+        int knapped = itemId >= ItemIds.FlintHead0 && itemId < ItemIds.FlintHead0 + 5 ? itemId - ItemIds.FlintHead0
+            : itemId >= ItemIds.StoneHead0 && itemId < ItemIds.StoneHead0 + 5 ? itemId - ItemIds.StoneHead0 : -1;
+        if (knapped >= 0) return (FlintHead)knapped is FlintHead.Axe or FlintHead.Hoe ? new(20, 15) : new(30, 15, Roll: -45);
         if (Boards.BlockOf(itemId) != 0) return new(90, 35, Tip: 90); // ein Brett liegt da, von links unten nach rechts oben
         if (ToolMaterials.Of(itemId) is { Part: MaterialPart.Plate } || itemId is ItemIds.StainlessSheet or ItemIds.BrassSheet) return new(0, 35, Tip: 90); // Bleche liegen flach
         if (Nails.Is(itemId)) return new(30, 20, Roll: -40); // Nägel und Bänder schräg, sonst stünden sie wie ein Gitter
         if (itemId == ItemIds.Firewood) return new(108, 28); // das Scheit mit dem Ende voran: Jahresringe unten links, Spaltfläche oben
         if (itemId == ItemIds.OakSeed) return new(45, 15); // die liegende Eichel von der Seite
+        if (itemId is ItemIds.RawMeat or ItemIds.CookedMeat) return new(20, 45); // die Scheibe von schräg oben, mit ihrem Fettrand
+        if (itemId == ItemIds.PineappleSlice) return new(20, 55); // von oben: alle drei Löcher
+        if (Boards.BladeMetal(itemId) is not null) return new(45, 10, Roll: 40); // das lange Sägeblatt schräg, so ist es am größten
+        // Schindeln, Dachziegel und Schieferplatten liegen, sie stehen nicht
+        if (itemId is ItemIds.WoodShingle or ItemIds.RawRoofTile or ItemIds.RoofTile or ItemIds.SlatePlate) return new(25, 40, Tip: 90);
+        // Pfeilspitzen mit dem Blatt zum Auge, sonst wären sie nur Stäbchen
+        if (ToolMaterials.Of(itemId) is { Part: MaterialPart.Arrowhead } || itemId is ItemIds.FlintArrowhead or ItemIds.StoneArrowhead) return new(40, 12);
         var at = Models.IconBody(itemId).Positions;
         float Span(int axis)
         {

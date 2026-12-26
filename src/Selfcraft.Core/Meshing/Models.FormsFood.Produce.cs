@@ -213,20 +213,26 @@ public static partial class Models
         return l;
     }
 
-    /// <summary>Eine Ananasscheibe: ein liegender Ring mit gelbem Fruchtfleisch, goldener Schale und rundem Loch in der Mitte (vier Stege und vier schräge Eckstücke).</summary>
-    private static List<ModelBox> FoodPineappleRing()
+    /// <summary>Drei Ananasscheiben, gefächert: jede liegt ein Stück weiter vorn auf der vorigen.</summary>
+    private static List<ModelBox> FoodPineappleRings()
     {
         const int skin = FoodParts.PineappleSkin, flesh = FoodParts.PineappleFlesh;
-        var l = new List<ModelBox>
+        const float k = 0.72f;
+        var l = new List<ModelBox>();
+        foreach (var (cx, y, cz) in new[] { (4.9f, 0f, 5.4f), (8.0f, 2.2f * k, 8.0f), (11.1f, 4.4f * k, 10.6f) })
         {
-            FdB(5.4f, 6.9f, 3.8f, 10.6f, 9.1f, 5.8f, skin, top: flesh),
-            FdB(5.4f, 6.9f, 10.2f, 10.6f, 9.1f, 12.2f, skin, top: flesh),
-            FdB(3.8f, 6.9f, 5.4f, 5.8f, 9.1f, 10.6f, skin, top: flesh),
-            FdB(10.2f, 6.9f, 5.4f, 12.2f, 9.1f, 10.6f, skin, top: flesh),
-        };
-        // die Ecken: um 45 Grad gedrehte Quader füllen sie rund aus
-        foreach (var (cx, cz) in new[] { (5.5f, 5.5f), (10.5f, 5.5f), (5.5f, 10.5f), (10.5f, 10.5f) })
-            l.Add(FdR(cx - 1.25f, 6.95f, cz - 1.25f, cx + 1.25f, 9.05f, cz + 1.25f, skin, 0, 45, 0, cx, 8, cz, top: flesh));
+            ModelBox Side(float x0, float z0, float x1, float z1) => FdB(cx + x0 * k, y, cz + z0 * k, cx + x1 * k, y + 2.2f * k, cz + z1 * k, skin, top: flesh);
+            l.Add(Side(-2.6f, -4.2f, 2.6f, -2.2f));
+            l.Add(Side(-2.6f, 2.2f, 2.6f, 4.2f));
+            l.Add(Side(-4.2f, -2.6f, -2.2f, 2.6f));
+            l.Add(Side(2.2f, -2.6f, 4.2f, 2.6f));
+            // die Ecken: um 45 Grad gedrehte Quader füllen sie rund aus
+            foreach (var (dx, dz) in new[] { (-2.5f, -2.5f), (2.5f, -2.5f), (-2.5f, 2.5f), (2.5f, 2.5f) })
+            {
+                float x = cx + dx * k, z = cz + dz * k;
+                l.Add(FdR(x - 1.25f * k, y + 0.04f, z - 1.25f * k, x + 1.25f * k, y + 2.2f * k - 0.04f, z + 1.25f * k, skin, 0, 45, 0, x, y, z, top: flesh));
+            }
+        }
         return l;
     }
 
