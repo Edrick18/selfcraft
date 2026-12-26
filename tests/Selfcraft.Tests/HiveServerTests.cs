@@ -259,7 +259,7 @@ public static class HiveServerTests
             g.Wait(() => Hives.Magazines(g.Block(at)) == left && g.Have(ItemIds.HiveMagazine) == 1, $"noch {left}");
             Assert.Equal(2, g.Bag.First(s => s.Id == ItemIds.HiveMagazine).Extra, "mit seinem Holz");
         }
-        Assert.True(g.Block(top) == BlockIds.Air && Hives.IsInhabited(g.Block(at)), "oben ist wieder Luft, das Volk lebt noch");
+        g.Wait(() => g.Block(top) == BlockIds.Air && Hives.IsInhabited(g.Block(at)), "oben ist wieder Luft, das Volk lebt noch"); // die obere Hälfte kommt mit eigener Nachricht
         g.Hold(default);
         g.Anna.UseBlock(at, true, Inside);
         Thread.Sleep(200);

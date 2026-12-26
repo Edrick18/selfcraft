@@ -4,23 +4,31 @@ using System.Linq;
 using Godot;
 using Selfcraft.Core.Audio;
 using Selfcraft.Core.Client;
+using Selfcraft.Core.Language;
 
 namespace Selfcraft.Game.Ui;
 
 /// <summary>
 /// Das Einstellungsfenster, im Hauptmenü und im Pausenmenü dasselbe. Je Reiter eine Liste aus <see cref="GameOptions.All"/>, eine neue Einstellung erscheint
 /// hier von allein; rechts steht, was die gerade überfahrene bewirkt und was sie kostet. Alles gilt sofort, deshalb gibt es kein „Übernehmen“. „Bild ansehen“
-/// nimmt das Fenster kurz weg, damit man sieht, was man gerade verstellt hat.
+/// nimmt das Fenster kurz weg, damit man sieht, was man gerade verstellt hat. Der Reiter „Tasten“ kommt aus <see cref="KeyActions"/>: Zeile anklicken, dann die
+/// neue Taste oder Maustaste drücken (Esc bricht ab).
 /// </summary>
 public partial class SettingsScreen : Control
 {
     private const int Width = 1180, Height = 740, NoteWidth = 300;
+    private const int TabWidth = 112; // fünf Reiter und die Bildzeit müssen auch bei 1024 Punkten Breite nebeneinander passen
 
     /// <summary>Luft bis zum Bildrand: Die Hülle steht zwölf Bildpunkte über, das Schild mit der Überschrift links und rechts zwanzig.</summary>
     private const int EdgeX = 22, EdgeY = 14;
 
     private readonly Dictionary<OptionTab, (Button Button, Control Page)> _tabs = new();
     private readonly Dictionary<GameOption, SettingRow> _rows = new();
+    private readonly Dictionary<GameAction, KeyRow> _keys = new();
+    private KeyRow? _waiting; // die Zeile, deren neue Taste gedrückt werden soll
+    private int _modifier; // Strg, Umschalt oder Alt, seit dem Warten gedrückt: allein belegt, wenn sie wieder losgelassen wird
+    private GameAction _lookedKey;
+    private Label _keyDefault = null!, _clash = null!;
     private readonly bool _ownBackdrop;
 
     private ColorRect _backdrop = null!;
@@ -72,10 +80,18 @@ public partial class SettingsScreen : Control
 
     public Button ResetButton => _reset;
 
+    public KeyRow KeyRowOf(GameAction action) => _keys[action];
+
+    /// <summary>Wartet das Fenster auf eine neue Taste?</summary>
+    public bool Waiting => _waiting is not null;
+
+    /// <summary>Was unten über die Änderungen steht.</summary>
+    public string Count => _count.Text;
+
     public bool Peeking => _peek.Visible;
 
     /// <summary>Was rechts steht: Erklärung, Wirkung auf die Bildrate und Hinweis.</summary>
-    public string Explanation => $"{_title.Text}: {_hint.Text} {_cost.Text} {_note.Text}";
+    public string Explanation => $"{_title.Text}: {_hint.Text} {_cost.Text} {(Tab == OptionTab.Keys ? $"{_note.Text} {_keyDefault.Text} {_clash.Text}" : _note.Text)}";
 
     public FrameMeter Meter { get; private set; } = null!;
 
@@ -83,6 +99,7 @@ public partial class SettingsScreen : Control
 
     public void ShowTab(OptionTab tab)
     {
+        EndWaiting();
         Tab = tab;
         foreach (var (key, (button, page)) in _tabs)
         {
@@ -91,13 +108,15 @@ public partial class SettingsScreen : Control
         }
         _qualityBox.Visible = tab == OptionTab.Graphics;
         _scroll.ScrollVertical = 0;
-        Explain(tab == OptionTab.Graphics ? null : _rows.Keys.First(o => o.Tab == tab && o != GameOptions.Language));
+        if (tab == OptionTab.Keys) _lookedKey = KeyActions.All[0].Action;
+        else _looked = tab == OptionTab.Graphics ? null : _rows.Keys.First(o => o.Tab == tab && o != GameOptions.Language);
         Refresh();
     }
 
     public void Peek(bool on)
     {
         if (on == Peeking) return;
+        EndWaiting();
         _peek.Visible = on;
         _center.Visible = !on;
         _backdrop.Visible = !on && _ownBackdrop;
@@ -115,9 +134,60 @@ public partial class SettingsScreen : Control
 
     public override void _Input(InputEvent e)
     {
-        if (!Peeking || !MouseCapture.Accepts(e) || e is not (InputEventKey { Pressed: true, Echo: false } or InputEventMouseButton { Pressed: true })) return;
+        if (!MouseCapture.Accepts(e)) return;
+        if (_waiting is not null)
+        {
+            Take(e);
+            return;
+        }
+        if (!Peeking || e is not (InputEventKey { Pressed: true, Echo: false } or InputEventMouseButton { Pressed: true })) return;
         GetViewport().SetInputAsHandled();
         Peek(false);
+    }
+
+    // ---------------- Tasten umlegen ----------------
+
+    private void Wait(KeyRow row)
+    {
+        if (_waiting == row) return;
+        EndWaiting();
+        _waiting = row;
+        _lookedKey = row.Action;
+        Refresh();
+    }
+
+    private void EndWaiting()
+    {
+        _modifier = 0;
+        if (_waiting is null) return;
+        _waiting = null;
+        Refresh();
+    }
+
+    /// <summary>Die nächste Taste oder Maustaste für die wartende Zeile; Esc bricht ab. Alles Gedrückte gehört solange dem Umlegen.</summary>
+    private void Take(InputEvent e)
+    {
+        bool held = KeyActions.Of(_waiting!.Action).Held; // was man hält, liegt auf einer Taste allein
+        if (e is InputEventMouseButton mouse)
+        {
+            GetViewport().SetInputAsHandled();
+            if (mouse.Pressed) Assign(KeyBind.Button((int)mouse.ButtonIndex, held ? BindMods.None : KeyMap.Down(mouse)));
+        }
+        else if (e is InputEventKey key)
+        {
+            GetViewport().SetInputAsHandled();
+            if (key.Echo) return;
+            int code = (int)key.PhysicalKeycode;
+            var own = KeyCodes.ModOf(code);
+            if (key.Pressed && code == KeyCodes.Escape) EndWaiting();
+            else if (key.Pressed && own != BindMods.None && !held) _modifier = code; // vielleicht erst der Anfang von „Strg+Q“
+            else if (key.Pressed || code == _modifier) Assign(KeyBind.Key(code, held ? BindMods.None : KeyMap.Down(key) & ~own));
+        }
+    }
+
+    private void Assign(KeyBind bind)
+    {
+        if (GameSettings.Bind(_waiting!.Action, bind)) EndWaiting();
     }
 
     public override void _UnhandledKeyInput(InputEvent e)
@@ -207,18 +277,37 @@ public partial class SettingsScreen : Control
         var together = new ButtonGroup();
         foreach (var options in GameOptions.All.Where(o => o != GameOptions.Language).GroupBy(o => o.Tab).OrderBy(g => g.Key))
         {
-            var button = Speech.Sense(new Button { Text = OptionTabs.NameOf(options.Key), ToggleMode = true, ButtonGroup = together, CustomMinimumSize = new Vector2(136, 38) }, "Klang");
-            button.Pressed += () => ShowTab(options.Key);
-            top.AddChild(button);
-            var page = new VBoxContainer { Visible = false };
-            page.AddThemeConstantOverride("separation", 0);
-            pages.AddChild(page);
-            _tabs[options.Key] = (button, page);
+            var page = AddTab(options.Key);
             foreach (var part in options.GroupBy(o => o.Heading))
             {
                 page.AddChild(Heading(part.Key, first: page.GetChildCount() == 0));
                 foreach (var option in part) page.AddChild(MakeRow(option));
             }
+        }
+
+        var keys = AddTab(OptionTab.Keys);
+        foreach (var group in KeyActions.All.GroupBy(a => a.Group))
+        {
+            keys.AddChild(Heading(group.Key, first: keys.GetChildCount() == 0));
+            foreach (var action in group)
+            {
+                var row = _keys[action.Action] = new KeyRow(action.Action);
+                row.Picked += Wait;
+                row.Looked += r => { _lookedKey = r.Action; ExplainKey(); };
+                keys.AddChild(row);
+            }
+        }
+
+        VBoxContainer AddTab(OptionTab tab)
+        {
+            var button = Speech.Sense(new Button { Text = OptionTabs.NameOf(tab), ToggleMode = true, ButtonGroup = together, CustomMinimumSize = new Vector2(TabWidth, 38) }, "Klang");
+            button.Pressed += () => ShowTab(tab);
+            top.AddChild(button);
+            var page = new VBoxContainer { Visible = false };
+            page.AddThemeConstantOverride("separation", 0);
+            pages.AddChild(page);
+            _tabs[tab] = (button, page);
+            return page;
         }
     }
 
@@ -264,6 +353,8 @@ public partial class SettingsScreen : Control
         column.AddChild(_cost = Words(UiTheme.Ink));
         column.AddChild(_normal = Words(UiTheme.InkSoft));
         column.AddChild(_note = Words(UiTheme.Amber));
+        column.AddChild(_keyDefault = Speech.Own(Words(UiTheme.InkSoft))); // Tastennamen, schon übersetzt
+        column.AddChild(_clash = Speech.Own(Words(UiTheme.Warn)));
 
         static Label Words(Color color)
         {
@@ -280,8 +371,8 @@ public partial class SettingsScreen : Control
         parent.AddChild(bottom);
         bottom.AddChild(MakeButton("Zurück", Close, 130));
         bottom.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        bottom.AddChild(_count = new Label { VerticalAlignment = VerticalAlignment.Center });
-        bottom.AddChild(_reset = MakeButton("Zurücksetzen", () => GameSettings.Reset(Tab), 150));
+        bottom.AddChild(_count = Speech.Own(new Label { VerticalAlignment = VerticalAlignment.Center }));
+        bottom.AddChild(_reset = MakeButton("Zurücksetzen", () => GameSettings.Reset(Tab), 190));
         bottom.AddChild(PeekButton = MakeButton("Bild ansehen", () => Peek(true), 170));
 
         static Button MakeButton(string text, Action onPressed, int width)
@@ -315,15 +406,53 @@ public partial class SettingsScreen : Control
         foreach (var (option, row) in _rows)
             row.Show(option.Nearest(values[option]), option.Applies(values), option == GameOptions.Screen ? Math.Min(DisplayServer.GetScreenCount(), GameOptions.Screens) : null);
         _quality.Show(QualityPresets.Match(values) ?? -1, other: QualityPresets.Own);
+        foreach (var row in _keys.Values) row.Show(row == _waiting);
+        if (Tab == OptionTab.Keys)
+        {
+            int moved = GameSettings.Binds.Changed, doubled = _keys.Values.Count(r => r.Doubled);
+            _count.Text = Lang.Say(moved switch { 0 => "Alle Tasten wie vorgegeben.", 1 => "1 Taste geändert.", _ => $"{moved} Tasten geändert." })
+                + (doubled == 0 ? "" : " " + Lang.Say($"{doubled} doppelt belegt."));
+            _reset.Text = "Alles zurücksetzen";
+            _reset.Disabled = moved == 0;
+            ExplainKey();
+            return;
+        }
         int changed = _rows.Keys.Count(o => o.Tab == Tab && o != GameOptions.Language && !values.IsDefault(o));
-        _count.Text = changed switch { 0 => "Alles wie vorgegeben.", 1 => "1 Einstellung geändert.", _ => $"{changed} Einstellungen geändert." };
+        _count.Text = Lang.Say(changed switch { 0 => "Alles wie vorgegeben.", 1 => "1 Einstellung geändert.", _ => $"{changed} Einstellungen geändert." });
+        _reset.Text = "Zurücksetzen";
         _reset.Disabled = changed == 0;
         Explain(_looked);
+    }
+
+    /// <summary>Rechts: was die überfahrene Taste tut, wo sie gilt, ihre Vorgabe und wer sie noch hat.</summary>
+    private void ExplainKey()
+    {
+        var info = KeyActions.Of(_lookedKey);
+        _title.Text = info.Name;
+        _hint.Text = info.Held
+            ? "Klick auf die Belegung, dann die neue Taste oder Maustaste drücken. Esc bricht ab."
+            : "Klick auf die Belegung, dann die neue Taste oder Maustaste drücken; Strg, Umschalt oder Alt dabei halten, um sie mitzubelegen. Esc bricht ab.";
+        _cost.Text = info.Where switch
+        {
+            BindWhere.Foot => "Gilt zu Fuß.",
+            BindWhere.Boat => "Gilt im Boot.",
+            BindWhere.Boat | BindWhere.Wagon => "Gilt im Boot und im Wagen.",
+            BindWhere.Window => "Gilt in offenen Fenstern.",
+            BindWhere.Moving => "Gilt zu Fuß, im Boot und im Wagen.",
+            _ => "Gilt überall, auch in Fenstern.",
+        };
+        _cost.AddThemeColorOverride("font_color", UiTheme.Ink);
+        _note.Text = info.Note ?? "";
+        (_normal.Visible, _note.Visible, _keyDefault.Visible, _clash.Visible) = (false, info.Note is not null, true, true);
+        _keyDefault.Text = Lang.Say("Vorgabe:") + " " + KeyTexts.Of(info.Default);
+        string[] others = [.. GameSettings.Binds.Clashes(_lookedKey).Select(a => Lang.Say(KeyActions.Of(a).Name))];
+        _clash.Text = others.Length == 0 ? "" : Lang.Say("Auch belegt von:") + " " + string.Join(", ", others);
     }
 
     private void Explain(GameOption? option)
     {
         _looked = option;
+        (_normal.Visible, _note.Visible, _keyDefault.Visible, _clash.Visible) = (true, true, false, false);
         _title.Text = option?.Name ?? "Qualitätsstufe";
         _hint.Text = option?.Hint ?? "Stellt die ganze Grafik auf einmal um. „Hoch“ ist die Vorgabe. Verstellst du danach etwas einzeln, steht hier „Eigene“.";
         var (cost, color) = (option?.Cost ?? FrameCost.High) switch

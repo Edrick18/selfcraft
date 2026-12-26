@@ -203,15 +203,7 @@ public sealed class Inventory
         if (stack.IsEmpty) return 0;
         if (Bags.IsFilled(stack)) return stack.Count;
         int max = ItemRegistry.MaxStack(stack.Id);
-        int count = stack.Count;
-        for (int i = from; i < to && count > 0; i++)
-        {
-            var s = _slots[i];
-            if (i == skip || IsBagSlot(i) || !s.SameKind(stack) || s.Count >= max) continue;
-            int put = System.Math.Min(count, max - s.Count);
-            _slots[i] = s with { Count = s.Count + put, Data = Farming.MergedData(s, stack.WithCount(put)) };
-            count -= put;
-        }
+        int count = TopUp(stack, from, to, skip);
         for (int pass = 0; pass < 2; pass++) // erst, wofür die Tasche da ist
         for (int i = from; i < to && count > 0; i++)
         {
@@ -224,6 +216,82 @@ public sealed class Inventory
     }
 
     private bool IsRestricted(int slot) => BagAt(slot) is { Use: not BagUse.Any };
+
+    /// <summary>Füllt nur Stapel derselben Sorte auf, nie einen Taschenplatz. Gibt die Zahl zurück, die nicht passte.</summary>
+    private int TopUp(ItemStack stack, int from, int to, int skip)
+    {
+        int max = ItemRegistry.MaxStack(stack.Id), count = stack.Count;
+        for (int i = from; i < to && count > 0; i++)
+        {
+            var s = _slots[i];
+            if (i == skip || IsBagSlot(i) || !s.SameKind(stack) || s.Count >= max) continue;
+            int put = System.Math.Min(count, max - s.Count);
+            _slots[i] = s with { Count = s.Count + put, Data = Farming.MergedData(s, stack.WithCount(put)) };
+            count -= put;
+        }
+        return count;
+    }
+
+    /// <summary>Aus einem Behälter geholt: erst vorhandene Stapel, dann die Taschen, dann die Schnellleiste. Gibt die Zahl zurück, die nicht passte.</summary>
+    public int AddFromStore(ItemStack stack)
+    {
+        if (stack.IsEmpty) return 0;
+        if (Bags.IsFilled(stack)) return stack.Count;
+        int rest = TopUp(stack, 0, _slots.Length, -1);
+        if (rest > 0 && _hasBags) rest = Add(stack.WithCount(rest), FirstContent, _slots.Length);
+        if (rest > 0) rest = Add(stack.WithCount(rest), 0, System.Math.Min(HotbarSize, _slots.Length));
+        return rest;
+    }
+
+    /// <summary>
+    /// Bringt den Stapel aus <paramref name="from"/> auf <paramref name="to"/>, was dort lag, kommt an seine Stelle oder, wenn die Tasche dort es nicht
+    /// nimmt, irgendwo in die Taschen. Falsch, wenn dafür kein Platz ist; dann bleibt alles, wie es war.
+    /// </summary>
+    public bool Move(int from, int to)
+    {
+        if (from == to || IsBagSlot(from) || IsBagSlot(to) || _slots[from].IsEmpty) return false;
+        var item = _slots[from];
+        var there = _slots[to];
+        if (there.IsEmpty || Accepts(from, there))
+        {
+            (_slots[from], _slots[to]) = (there, item);
+            return true;
+        }
+        var before = (ItemStack[])_slots.Clone();
+        _slots[from] = ItemStack.Empty;
+        _slots[to] = ItemStack.Empty;
+        if (_hasBags && Add(there, FirstContent, _slots.Length) == 0)
+        {
+            _slots[to] = item;
+            return true;
+        }
+        _slots = before;
+        return false;
+    }
+
+    /// <summary>
+    /// Sortiert den Inhalt der Taschen (<see cref="Tidy"/>); die Schnellleiste bleibt, wie sie ist, gefüllte Taschen liegen weiter, wo sie lagen. Falsch,
+    /// wenn die eingeschränkten Taschen das nicht zulassen; dann bleibt alles.
+    /// </summary>
+    public bool SortBags()
+    {
+        if (!_hasBags) return false;
+        var before = (ItemStack[])_slots.Clone();
+        var list = new List<ItemStack>();
+        for (int i = FirstContent; i < _slots.Length; i++)
+        {
+            if (_slots[i].IsEmpty || Bags.IsFilled(_slots[i])) continue;
+            list.Add(_slots[i]);
+            _slots[i] = ItemStack.Empty;
+        }
+        foreach (var stack in Tidy.Arrange(list))
+            if (Add(stack, FirstContent, _slots.Length) > 0)
+            {
+                _slots = before;
+                return false;
+            }
+        return true;
+    }
 
     /// <summary>
     /// Nimmt einen Gegenstand aus einem Feld. Gibt die Kennung zurück oder 0, wenn das Feld leer war. Eine Tasche verlässt ihren Platz so nicht, ihr

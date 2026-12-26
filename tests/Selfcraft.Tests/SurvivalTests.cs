@@ -38,7 +38,7 @@ public static class SurvivalTests
         var v = new Vitals(new WorldSettings());
         var damage = new List<(float Amount, DamageCause Cause)>();
         for (int i = 0; i < 100; i++) v.Tick(1, new VitalsInput(0, false, 20), damage);
-        Assert.True(System.Math.Abs(v.Satiety - 1400) < 1, $"100 s in Ruhe kosten 100 Sättigung ({v.Satiety:0})");
+        Assert.True(System.Math.Abs(v.Satiety - 1476) < 1, $"100 s in Ruhe kosten 24 Sättigung ({v.Satiety:0})");
         Assert.Equal(15f, v.Health, "volles Leben");
 
         // Laufen und Kälte zehren mehr.
@@ -49,7 +49,7 @@ public static class SurvivalTests
         // Verhungern
         v.Satiety = 0;
         for (int i = 0; i < 21; i++) v.Tick(1, new VitalsInput(0, false, 20), damage);
-        Assert.True(damage.Count(d => d.Cause == DamageCause.Hunger) == 2, "zweimal Hungerschaden in 21 s");
+        Assert.True(damage.Count(d => d.Cause == DamageCause.Hunger) == 3, "dreimal Hungerschaden in 21 s");
 
         // Fallen
         damage.Clear();

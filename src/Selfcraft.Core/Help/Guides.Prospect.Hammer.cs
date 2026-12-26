@@ -35,8 +35,9 @@ public static partial class Lexicon
                 LexiconPart.Table(levels),
                 LexiconPart.List(
                     $"Die kleinen Nester unter dem Gras melden sich nur aus der Nähe, höchstens {OreTraces.NestReach[^1]} Blöcke weit. Über ihnen liegen Brocken, die siehst du meist zuerst.",
+                    $"Auch kleine Linsen mit nur ein paar Dutzend Blöcken Erz melden sich erst aus der Nähe, höchstens {OreTraces.NestReach[^3]} Blöcke weit.",
                     $"Gold, Salz, Salpeter, Schwefelkrusten und Phosphorit haben keine Felder. Bei ihnen heißen zwei Kästchen höchstens {OreTraces.Reach[^2]} Blöcke bis zum nächsten Lager, eines höchstens {OreTraces.Reach[^1]}.",
-                    $"Die vielen kleinen Lager tiefer als {TerrainGenerator.DeepTop} Blöcke spürt die Probe nicht. „{char.ToUpper(OreTraces.LevelNames[0][0])}{OreTraces.LevelNames[0][1..]}“ heißt also nicht, dass unter dir gar nichts liegt. Unten im Stollen hörst du sie beim Abklopfen."),
+                    $"Viele kleine Lager tiefer als {TerrainGenerator.DeepTop} Blöcke spürt die Probe nicht. „{char.ToUpper(OreTraces.LevelNames[0][0])}{OreTraces.LevelNames[0][1..]}“ heißt also nicht, dass unter dir gar nichts liegt. Unten im Stollen hörst du sie beim Abklopfen."),
                 LexiconPart.Heading("Der höheren Stufe nachgehen"),
                 LexiconPart.List(
                     "Schlag drei Proben und merk dir, wie viele Kästchen das gesuchte Erz hat.",

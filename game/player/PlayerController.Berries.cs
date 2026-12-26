@@ -1,5 +1,6 @@
 using Godot;
 using Selfcraft.Core.Audio;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Physics;
@@ -31,7 +32,7 @@ public partial class PlayerController
     /// <summary>Beim Drücken und nach der Haltezeit geht je eine Nachricht an den Server, der Zeit und Strauch nachprüft. Loslassen oder Wegschauen bricht ab.</summary>
     private void HandleTend(double delta)
     {
-        if (!Input.IsMouseButtonPressed(MouseButton.Right) || !AimingAtBush(out var pos, out bool cut))
+        if (!KeyMap.Held(GameAction.Use) || !AimingAtBush(out var pos, out bool cut))
         {
             StopTend();
             return;

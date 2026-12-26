@@ -105,7 +105,7 @@ public partial class Probe
         screen.Size = usual;
         await Seconds(0.7);
         FrameStays("Inventar mit vier Fenstern nach kleinem Bild", among, ui);
-        foreach (var size in RuleScreens) // von selbst liegt in keiner Bildgröße etwas auf Gepäck, Rüstung oder Figur
+        foreach (var size in RuleScreens) // von selbst liegt in keiner Bildgröße etwas auf Gepäck oder Charakterfenster
         {
             screen.Size = size;
             await Seconds(0.7);
@@ -221,13 +221,13 @@ public partial class Probe
     private void WindowsApart(string name, Ui.InventoryScreen ui)
     {
         var (frame, scale) = ui.FrameForProbe;
-        var (pack, gear) = ui.DearForProbe;
+        var (pack, character) = ui.DearForProbe;
         var rects = ui.SidesForProbe;
         Note($"  {name}: Maßstab {scale:0.00}, Inventar {frame}, " + string.Join(", ", rects.Select(r => $"{r.Kind} {r.Rect}")));
         for (int i = 0; i < rects.Count; i++)
         {
             if (rects[i].Rect.Grow(-1).Intersects(pack)) Fail($"{name}: Fenster {i} liegt auf dem Gepäck");
-            if (rects[i].Rect.Grow(-1).Intersects(gear)) Fail($"{name}: Fenster {i} liegt auf Rüstung und Figur");
+            if (rects[i].Rect.Grow(-1).Intersects(character)) Fail($"{name}: Fenster {i} liegt auf dem Charakterfenster");
             if (rects[i].Rect.Grow(-1).Intersects(frame)) Fail($"{name}: Fenster {i} liegt auf dem Inventar");
             for (int j = i + 1; j < rects.Count; j++)
                 if (rects[i].Rect.Grow(-1).Intersects(rects[j].Rect)) Fail($"{name}: Fenster {i} und {j} liegen übereinander");

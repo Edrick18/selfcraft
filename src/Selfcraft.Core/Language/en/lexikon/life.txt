@@ -120,8 +120,8 @@ Verliert eine Sprosse den Halt, fällt sie als Gegenstand ab.
 	{0}: {1} °C in total.
 Wetter, Kälte und Kleidung
 	Weather, cold and clothing
-Oben am Bildschirm stehen Datum, Uhrzeit und Lufttemperatur. Nach Süden wird es wärmer, nach Norden kälter. Nachts ist es kühler (am kältesten gegen 5 Uhr), im Winter kälter als im Sommer, hoch im Gebirge kälter.
-	The top of the screen shows the date, the time and the air temperature. It gets warmer toward the south and colder toward the north. Nights are cooler (coldest around 5:00), winter is colder than summer, and high mountains are colder.
+Die Info-Tafel am Bildschirmrand zeigt Datum, Uhrzeit, Jahreszeit, Wetter, ob du in einem Raum bist, und die Temperaturen. In den Einstellungen, Reiter „Anzeige“, blendest du sie aus oder hängst sie in eine andere Ecke. Nach Süden wird es wärmer, nach Norden kälter. Nachts ist es kühler (am kältesten gegen 5 Uhr), im Winter kälter als im Sommer, hoch im Gebirge kälter.
+	The info board at the edge of the screen shows the date, the time, the season, the weather, whether you are in a room, and the temperatures. In the settings, on the “Display” tab, you can turn it off or move it to another corner. It gets warmer toward the south and colder toward the north. Nights are cooler (coldest around 5:00), winter is colder than summer, and high mountains are colder.
 Gefühlte Temperatur
 	Feels-like temperature
 Draußen zählt die Lufttemperatur plus die Wärme der Kleidung und des Rüstungspolsters.
@@ -147,13 +147,13 @@ Unter {0} °C Körpertemperatur frierst du und verlierst alle 10 Sekunden {1} Le
 	Below a body temperature of {0} °C you are freezing and lose {1} health every 10 seconds.
 Über der Schwelle wärmt man sich wieder auf, am Feuer doppelt so schnell.
 	Above the threshold you warm up again, twice as fast by a fire.
-# {0} Vitals.ColdFrom(Rules) + Vitals.ChillyAbove:0;−0
-Unter {0} °C gefühlt wird man schneller hungrig.
-	When it feels colder than {0} °C, you get hungry faster.
+# {0} Vitals.HungryBelow:0
+In harten Wintern wird man unter {0} °C Lufttemperatur schneller hungrig, höchstens um ein Viertel.
+	In harsh winters you get hungry faster when the air is below {0} °C, by a quarter at most.
 Man beginnt in Unterwäsche, alle vier Kleidungsfelder sind leer. Kleidung stellt man selbst her.
 	You start in your underwear, with all four clothing slots empty. You make your own clothing.
-Kleidung gehört in die Kleidungsfelder unter der Rüstung (Umschalt+Klick legt sie an): Kopf, Oberkörper, Beine, Füße. Von der Rüstung wärmt nur das Polster. Bei Angriffen von Tieren und Monstern nutzt sich Kleidung ab.
-	Clothing goes in the clothing slots below the armor (Shift+click puts it on): head, torso, legs, feet. Of your armor, only the padding keeps you warm. Clothing wears out when animals and monsters attack you.
+Kleidung gehört in die Kleidungsfelder des Charakterfensters (~character~): Kopf, Oberkörper, Beine, Füße; im Inventar legt Umschalt + Klick sie an. Von der Rüstung wärmt nur das Polster. Bei Angriffen von Tieren und Monstern nutzt sich Kleidung ab.
+	Clothing goes in the clothing slots of the character window (~character~): head, torso, legs, feet; Shift + click in the inventory puts it on. Of your armor, only the padding keeps you warm. Clothing wears out when animals and monsters attack you.
 # {0} Outfit(ItemIds.StrawHat, ItemIds.GrassCape, ItemIds.GrassSki…
 Gras, für den ersten Tag: nur Trockengras (hohes Gras mit dem Messer schneiden), im Raster zwei je Feld, ohne Flachs. {0}
 	Grass, for the first day: only dry grass (cut tall grass with a knife), two per slot in the crafting grid, no flax. {0}

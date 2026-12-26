@@ -204,8 +204,9 @@ public static class PursuitTests
         var heard = new List<Sound>();
         void Hear() => f.A.Poll(e => { if (e is ClientEvent.SoundPlayed { Sound: Sound.BearGrowl or Sound.BearSwipe } s) heard.Add(s.Sound); });
 
-        // satt; Anna steht vier Blöcke vor ihm, geht langsam zurück oder läuft auf ihn zu
-        foreach (var (what, pace, bites) in new[] { ("bleibt stehen", 0.0, false), ("schleicht zurück", -1.6, false), ("geht zurück", -4.3, false), ("schleicht auf ihn zu", 1.6, true) })
+        // satt; Anna steht vier Blöcke vor ihm, geht langsam zurück oder auf ihn zu. Mit 1,6 Blöcken je Sekunde stünde sie genau dann vor ihm still, wenn er
+        // beißen darf, und ein Takt entschied; mit 1,2 geht sie da noch
+        foreach (var (what, pace, bites) in new[] { ("bleibt stehen", 0.0, false), ("schleicht zurück", -1.6, false), ("geht zurück", -4.3, false), ("schleicht auf ihn zu", 1.2, true) })
         {
             f.Clear();
             int bear = f.Put(EntityKind.Bear, Livestock.Male, 4, 0, Breeds.Polar, fed: 0.95);

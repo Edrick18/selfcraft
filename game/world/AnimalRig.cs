@@ -25,10 +25,10 @@ internal sealed partial class AnimalRig
     private double _fall = 1;
     private Vector2 _light = new(-1, -1);
 
-    private AnimalRig(AnimalMeshes.Entry entry, EntityKind kind, byte variant)
+    private AnimalRig(AnimalMeshes.Entry entry, EntityKind kind, byte variant, byte breed)
     {
         _entry = entry;
-        _who = (kind, variant);
+        _who = (kind, variant, breed);
         _lead = Creatures.TryGet(kind)?.StrikeLead ?? AnimalMotion.StrikeLead;
         _skeleton = new Skeleton3D();
         var joints = entry.Figure.Joints;
@@ -70,7 +70,7 @@ internal sealed partial class AnimalRig
     /// <summary>Halbe Breite des Rumpfs: so hoch liegt ein Kadaver auf der Seite.</summary>
     public float HalfWidth => _entry.HalfWidth;
 
-    public static AnimalRig? Create(EntityKind kind, byte variant, byte breed = 0) => AnimalMeshes.Get(kind, variant, breed) is { } entry ? new AnimalRig(entry, kind, variant) : null;
+    public static AnimalRig? Create(EntityKind kind, byte variant, byte breed = 0) => AnimalMeshes.Get(kind, variant, breed) is { } entry ? new AnimalRig(entry, kind, variant, breed) : null;
 
     /// <summary>
     /// Einen Augenblick weiter. <paramref name="speed"/> waagerecht und <paramref name="air"/> senkrecht in Blöcken je Sekunde,

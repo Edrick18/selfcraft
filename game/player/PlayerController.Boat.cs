@@ -49,11 +49,11 @@ public partial class PlayerController
 
     private MoveInput ReadKeys(bool active) => ProbeInput ?? (active || WalksBehindWindow
         ? new MoveInput(
-            Axis(Key.W, Key.S),
-            Axis(Key.D, Key.A),
-            Input.IsPhysicalKeyPressed(Key.Space),
-            Input.IsPhysicalKeyPressed(Key.Ctrl),
-            active && Input.IsPhysicalKeyPressed(Key.Shift))
+            KeyMap.Axis(GameAction.Forward, GameAction.Back),
+            KeyMap.Axis(GameAction.Right, GameAction.Left),
+            KeyMap.Held(GameAction.Jump),
+            KeyMap.Held(GameAction.Sprint),
+            active && KeyMap.Held(GameAction.Sneak))
         : new MoveInput(0, 0, false, false, false));
 
     /// <summary>Vor allem anderen im Bild: das eigene Boot rechnen, die übrigen gleiten lassen.</summary>
@@ -83,13 +83,13 @@ public partial class PlayerController
     }
 
     /// <summary>Tasten, die nur im Boot etwas tun; <c>true</c>, wenn die Taste verbraucht ist.</summary>
-    private bool BoatKey(Key key)
+    private bool BoatKey(InputEvent e)
     {
         if (!InBoat || _client.Aboard is not { } on) return false;
-        if (key == Key.R) _client.BoatAction(BoatAct.Hold);
-        else if (key == Key.C) _client.BoatAction(BoatAct.NextSeat);
-        else if (key == Key.F && on.Boat.Def.Trawls) _client.BoatAction(BoatAct.Net);
-        else if (key == Key.L && on.Boat.Def.Lamp) _client.BoatAction(BoatAct.Lamp);
+        if (KeyMap.Pressed(GameAction.Hold, e)) _client.BoatAction(BoatAct.Hold);
+        else if (KeyMap.Pressed(GameAction.Seat, e)) _client.BoatAction(BoatAct.NextSeat);
+        else if (KeyMap.Pressed(GameAction.Net, e) && on.Boat.Def.Trawls) _client.BoatAction(BoatAct.Net);
+        else if (KeyMap.Pressed(GameAction.BoatLamp, e) && on.Boat.Def.Lamp) _client.BoatAction(BoatAct.Lamp);
         else return false;
         return true;
     }
@@ -216,7 +216,7 @@ public partial class PlayerController
     /// </summary>
     private void HandleBoiler(double delta)
     {
-        bool down = Input.IsMouseButtonPressed(MouseButton.Right), fresh = down && !_boilerPressed;
+        bool down = KeyMap.Held(GameAction.Use), fresh = down && !_boilerPressed;
         _boilerPressed = down;
         if (!down || BoilerInReach() is not { } boiler)
         {

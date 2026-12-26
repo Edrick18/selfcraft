@@ -41,12 +41,15 @@ Das Ergebnis gilt für die Mitte zwischen deinen drei Stellen. Je Erz sind fünf
 # {0} OreTraces.NestReach[^1]
 Die kleinen Nester unter dem Gras melden sich nur aus der Nähe, höchstens {0} Blöcke weit. Über ihnen liegen Brocken, die siehst du meist zuerst.
 	The small pockets under the grass only show up from close by, at most {0} blocks away. Chunks lie above them, and you usually see those first.
+# {0} OreTraces.NestReach[^3]
+Auch kleine Linsen mit nur ein paar Dutzend Blöcken Erz melden sich erst aus der Nähe, höchstens {0} Blöcke weit.
+	Small lenses holding only a few dozen blocks of ore also show up only from close by, at most {0} blocks away.
 # {0} OreTraces.Reach[^2], {1} OreTraces.Reach[^1]
 Gold, Salz, Salpeter, Schwefelkrusten und Phosphorit haben keine Felder. Bei ihnen heißen zwei Kästchen höchstens {0} Blöcke bis zum nächsten Lager, eines höchstens {1}.
 	Gold, salt, saltpeter, sulfur crusts and phosphate have no fields. For them, two squares mean at most {0} blocks to the nearest deposit, one square at most {1}.
 # {0} TerrainGenerator.DeepTop, {1} char.ToUpper(OreTraces.LevelNames[0][0]) + OreTraces.LevelNa…
-Die vielen kleinen Lager tiefer als {0} Blöcke spürt die Probe nicht. „{1}“ heißt also nicht, dass unter dir gar nichts liegt. Unten im Stollen hörst du sie beim Abklopfen.
-	The sample does not pick up the many small deposits deeper than {0} blocks. So “{1}” does not mean that there is nothing at all below you. Down in the tunnel you can hear them by tapping.
+Viele kleine Lager tiefer als {0} Blöcke spürt die Probe nicht. „{1}“ heißt also nicht, dass unter dir gar nichts liegt. Unten im Stollen hörst du sie beim Abklopfen.
+	The sample misses many small deposits deeper than {0} blocks. So “{1}” does not mean that there is nothing at all below you. Down in the tunnel you can hear them by tapping.
 Der höheren Stufe nachgehen
 	Following the higher level
 Schlag drei Proben und merk dir, wie viele Kästchen das gesuchte Erz hat.

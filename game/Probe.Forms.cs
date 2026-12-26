@@ -157,6 +157,7 @@ public partial class Probe
             s.SetInventoryOpen(false);
             await Seconds(0.3);
             s.SetInventoryOpen(true);
+            s.SetCharacterOpen(true);
             foreach (var zone in zones)
             {
                 ushort id = ArmorParts.AssembledId(zone);

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.World;
@@ -40,17 +42,70 @@ public partial class InventoryScreen
         else if (right && _client.Terminal is null) UseBehind?.Invoke(mb.Position);
     }
 
-    /// <summary>Tasten bei offenem Fenster: Ziffern und Q wirken auf das Feld unter der Maus. Ohne Feld wählt eine Ziffer den Platz der Schnellleiste.</summary>
-    public void PressKey(InputEventKey key)
+    /// <summary>
+    /// Tasten bei offenem Fenster: Die Tasten der Schnellleiste (Ziffern) und zum Wegwerfen (Q) wirken auf das Feld unter der Maus. Ohne Feld wählt eine Ziffer
+    /// den Platz der Schnellleiste. Im Suchfeld gehören die Tasten dem Feld, die Maustasten wirken weiter. Wahr, wenn der Druck damit verbraucht ist.
+    /// </summary>
+    public bool PressKey(InputEvent e)
     {
-        if (Typing || _dragButton >= 0) return;
-        int slot = key.PhysicalKeycode is >= Key.Key1 and <= Key.Key9 ? (int)(key.PhysicalKeycode - Key.Key1) : key.PhysicalKeycode == Key.Key0 ? Inventory.HotbarSize - 1 : -1;
-        if (slot >= 0 && !key.CtrlPressed)
+        if (_dragButton >= 0 || Typing && e is not InputEventMouseButton) return false;
+        bool ctrl = e is InputEventWithModifiers { CtrlPressed: true };
+        int slot = KeyMap.Slot(e, BindWhere.Window);
+        // Mit Strg nur, wenn Strg zur Belegung gehört: Strg+1 ist ein Taschenplatz, kein Leistenplatz
+        if (slot >= 0 && (!ctrl || GameSettings.Binds[GameAction.Slot1 + slot].Mods.HasFlag(BindMods.Ctrl)))
         {
             if (_hovered is null) _client.SelectSlot(slot);
             else if (_hovered.Area != SlotArea.Inventory || !_client.Inventory.IsBagSlot(_hovered.Index)) _client.ClickSlot(_hovered.Area, _hovered.Index, SlotButton.Number + slot);
+            return true;
         }
-        else if (key.PhysicalKeycode == Key.Q && _hovered is not null && !StackOf(_hovered).IsEmpty)
-            _client.ClickSlot(_hovered.Area, _hovered.Index, key.CtrlPressed ? SlotButton.DropAll : SlotButton.DropOne);
+        bool all = KeyMap.Pressed(GameAction.DropStack, e);
+        // Gehalten wirft die Taste Stück für Stück weiter
+        if ((all || KeyMap.Pressed(GameAction.Drop, e) || KeyMap.Repeated(GameAction.Drop, e)) && _hovered is not null && !StackOf(_hovered).IsEmpty)
+        {
+            _client.ClickSlot(_hovered.Area, _hovered.Index, all ? SlotButton.DropAll : SlotButton.DropOne);
+            return true;
+        }
+        if (_hovered is not null && KeyMap.Pressed(GameAction.SwapHands, e, BindWhere.Window))
+        {
+            _client.ClickSlot(_hovered.Area, _hovered.Index, SlotButton.SwapOffhand);
+            return true;
+        }
+        if (_hovered is not null && KeyMap.Pressed(GameAction.Sort, e, BindWhere.Window))
+        {
+            SortAt(_hovered); // InventoryScreen.Tidying.cs
+            return true;
+        }
+        if (_mainOpen && _client.Container is null && KeyMap.Pressed(GameAction.RepeatRecipe, e, BindWhere.Window))
+        {
+            _client.RepeatRecipe(e is InputEventWithModifiers held && KeyMap.Down(held).HasFlag(BindMods.Shift)); // mit Umschalt so viele wie möglich
+            return true;
+        }
+        return false;
+    }
+
+    // ---------------- Umschalt halten und ziehen ----------------
+
+    private bool _shiftDrag;
+    private readonly HashSet<SlotView> _shiftSeen = new();
+
+    /// <summary>Mit Umschalt und gehaltener linker Taste überfahrene Felder wandern wie beim Umschalt-Klick, jedes einmal.</summary>
+    private void TrackShiftDrag()
+    {
+        if (!_shiftDrag) return;
+        if (!Input.IsMouseButtonPressed(MouseButton.Left) || !KeyMap.ShiftDown)
+        {
+            _shiftDrag = false;
+            return;
+        }
+        var global = ProbeMouse ?? _root.GetGlobalMousePosition();
+        foreach (var v in AllSlots())
+        {
+            if (v.Area == SlotArea.Output || _shiftSeen.Contains(v) || !v.Panel.IsVisibleInTree() || !v.Panel.GetGlobalRect().HasPoint(global) || !OnTop(v, global)) continue;
+            _shiftSeen.Add(v);
+            var stack = StackOf(v);
+            if (stack.IsEmpty) continue;
+            (_quick, _quickStack, _quickUntil) = (v, stack, Time.GetTicksMsec() + 600);
+            _client.ClickSlot(v.Area, v.Index, SlotButton.Quick);
+        }
     }
 }

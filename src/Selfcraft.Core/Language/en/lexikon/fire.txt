@@ -221,6 +221,8 @@ Sind in einer Speise {0} oder mehr Gruppen, zählt sie für die Ernährung {1} %
 	If a dish contains {0} or more groups, it counts {1}% more toward nutrition.
 Rennen und Kälte lassen dich schneller hungern, im Schlaf zehrst du weniger.
 	Sprinting and cold make you hungry faster; asleep you use up less.
+Wie voll die Gruppen sind, zeigt das Charakterfenster (~character~).
+	The character window (~character~) shows how full the groups are.
 Mechanik
 	Machines
 Industrie
@@ -408,8 +410,6 @@ Ein Tuch hält {0}-mal, danach bleibt das Leinen. Verdirbt der Inhalt, bleibt es
 	A cloth lasts {0} times, after which the linen is left. If the contents spoil, the cloth stays intact.
 Was in Schüssel, Topf oder Becher steckt, lässt sich nicht einwickeln.
 	Anything in a bowl, pot or cup cannot be wrapped.
-Keller
-	Cellar
 # {0} Rooms.CellarSize, {1} Rooms.CellarLongSide, {2} Rooms.CellarMaxCells
 Ein kleiner, ganz geschlossener Raum: innen höchstens {0} Blöcke in jede Richtung (oder eine Seite bis {1} bei höchstens {2} freien Blöcken). Eine geschlossene Tür zählt als Wand.
 	A small, fully closed room: inside at most {0} blocks in each direction (or one side up to {1} with at most {2} free blocks). A closed door counts as a wall.

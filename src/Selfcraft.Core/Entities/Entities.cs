@@ -150,6 +150,15 @@ public sealed record CreatureDef(
 
     /// <summary>Vergeht im Tageslicht.</summary>
     public bool Fades { get; init; }
+
+    /// <summary>So schnell läuft es hinter einem Menschen her (Blöcke je Sekunde); null: so schnell wie immer.</summary>
+    public double? ChaseSpeed { get; init; }
+
+    /// <summary>So viel vom Schaden des Männchens macht ein Weibchen.</summary>
+    public float FemaleDamage { get; init; } = 1;
+
+    /// <summary>Trägt auch das Weibchen ein Geweih?</summary>
+    public bool FemaleAntlers { get; init; }
 }
 
 public static class Creatures
@@ -163,13 +172,13 @@ public static class Creatures
         new(EntityKind.Chicken, "Huhn", CreatureCategory.Passive, 0.2, 0.6, 2.5f, 1.3, 4.0, 0, 0, [new(ItemIds.RawPoultry, 1.75, 0.25), new(ItemIds.Feather, 12, 4)]),
         // Leben, Schaden, Ausholen und Pause der Tiere stammen aus Vintage Story. Dort haben sie keine Rüstung, hier schon: Ihr Leben ist das von dort mal
         // dem Anteil, den ihr Fell durchlässt, damit sie gleich viele Treffer aushalten.
-        // Vintage-Treue 8, Teil 2: der Hirsch wehrt sich (Pampashirsch: Leben 10, Schaden 4)
+        // Die Werte des Rehs (Pampashirsch: Leben 10, Schaden 4); Rothirsch, Elch und Rentier rechnen dagegen (Breeds)
         // Reh: das Geweih sticht; das dünne Fell hält Hiebe leidlich, Stiche dringen leicht ein, Stöße verteilen sich auf den Muskel
-        new(EntityKind.Deer, "Reh", CreatureCategory.Passive, 0.35, 1.3, 10, 1.8, 7.5, 4f, 1.3, [new(ItemIds.RawMeat, 5, 2), new(ItemIds.Hide, 3.4, 2)], Armor: 0.05f,
-            Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.7f, ResistBlunt: 1.1f) { StrikesRunning = true, StrikeLead = 0.5, StrikePause = 3.2 },
+        new(EntityKind.Deer, "Reh", CreatureCategory.Passive, 0.29, 0.97, 10, 1.8, 7.5, 4f, 1.3, [new(ItemIds.RawMeat, 5, 2), new(ItemIds.Hide, 3.4, 2)], Armor: 0.05f,
+            Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.7f, ResistBlunt: 1.1f) { StrikesRunning = true, StrikeLead = 0.5, StrikePause = 3.2, FemaleDamage = 0.75f },
         // Wolf: der Biss sticht; das zähe Fell fängt Hiebe, eine Spitze findet zwischen den Haaren Lücken, Stöße gehen ungedämpft durch
         new(EntityKind.Wolf, "Wolf", CreatureCategory.Predator, 0.3, 0.85, 13, 2.0, 6.2, 8f, 1.3, [new(ItemIds.RawMeat, 7, 1), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 1.25)], Armor: 0.1f,
-            Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.8f, ResistBlunt: 1.0f) { StrikesRunning = true, StrikeLead = 0.5, StrikePause = 2.3 },
+            Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.8f, ResistBlunt: 1.0f) { StrikesRunning = true, StrikeLead = 0.5, StrikePause = 2.3, ChaseSpeed = 5.6 },
         // Bär: die Pranken hauen; dichtes Fell mit Speck hält Hiebe gut, Stiche mittel, und Wucht gibt der weiche Speck an die Knochen weiter.
         // Am Bären ist deshalb der Dornpfeil (sticht) etwas besser als der Jagdpfeil (haut), der sonst härter trifft
         new(EntityKind.Bear, "Bär", CreatureCategory.Predator, 0.6, 1.4, 38, 1.8, 5.4, 12f, 1.9, [new(ItemIds.RawMeat, 16, 2), new(ItemIds.Hide, 5), new(ItemIds.Tallow, 3, 1)], Armor: 0.4f,
@@ -178,10 +187,10 @@ public static class Creatures
         // Ausbeute Fleisch 9 ± 1,5, mittleres Fell 1,5, Fett 2 bzw. Fleisch 13 ± 3, großes Fell 1,2 ± 0,2, Fett 1 ± 0,3
         // Wildschwein: die Hauer stechen; die dicke Schwarte hält Hiebe gut ab, unter einer Spitze gibt sie aber nach, Stöße nimmt sie so hin
         new(EntityKind.Pig, "Wildschwein", CreatureCategory.Passive, 0.45, 0.8, 11, 1.5, 6.0, 5f, 1.3, [new(ItemIds.RawMeat, 9, 1.5), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 2)], Armor: 0.3f,
-            Attack: DamageType.Pierce, ResistSlash: 1.4f, ResistPierce: 0.6f, ResistBlunt: 1.0f) { Level = 1, StrikeLead = 0.3, StrikePause = 2.9 },
+            Attack: DamageType.Pierce, ResistSlash: 1.4f, ResistPierce: 0.6f, ResistBlunt: 1.0f) { Level = 1, StrikeLead = 0.3, StrikePause = 2.9, FemaleDamage = 0.8f }, // Bache dort 4 zu 5
         // Wildschaf: es rammt mit dem Kopf (Wucht); Wolle fängt Hiebe, dämpft Wucht ein wenig und lässt Stiche zwischen den Fasern durch
         new(EntityKind.Sheep, "Wildschaf", CreatureCategory.Passive, 0.45, 1.3, 16, 1.5, 6.2, 7.5f, 1.3, [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 3.6, 0.6), new(ItemIds.Tallow, 1, 0.3)], Armor: 0.15f,
-            Attack: DamageType.Blunt, ResistSlash: 1.3f, ResistPierce: 0.7f, ResistBlunt: 1.0f) { StrikesRunning = true, StrikeLead = 0.8, StrikePause = 3.2 },
+            Attack: DamageType.Blunt, ResistSlash: 1.3f, ResistPierce: 0.7f, ResistBlunt: 1.0f) { StrikesRunning = true, StrikeLead = 0.8, StrikePause = 3.2, FemaleDamage = 0.8f }, // dort 6 zu 7,5
         // Vintage-Treue 8, Teil 2 (goat-adult.json, Standardwerte): Leben 19 (hier 17), Schaden 7,5, Fleisch 12 ± 3, mittleres Fell 1,7, Fett 1,7
         // Ziege: sie stößt mit den Hörnern (Wucht); das grobe Fell hält Hiebe etwas ab, der sehnige Leib hat wenig Polster gegen Stöße
         new(EntityKind.Goat, "Ziege", CreatureCategory.Passive, 0.4, 0.8, 17, 1.5, 6.2, 7.5f, 1.3, [new(ItemIds.RawMeat, 12, 3), new(ItemIds.Hide, 3.4), new(ItemIds.Tallow, 1.7)], Armor: 0.1f,

@@ -126,7 +126,7 @@ public static partial class Lexicon
 
         yield return new LexiconPage("guide:wetter", Life, "Wetter, Kälte und Kleidung",
             [
-                LexiconPart.Text("Oben am Bildschirm stehen Datum, Uhrzeit und Lufttemperatur. Nach Süden wird es wärmer, nach Norden kälter. Nachts ist es kühler (am kältesten gegen 5 Uhr), im Winter kälter als im Sommer, hoch im Gebirge kälter."),
+                LexiconPart.Text("Die Info-Tafel am Bildschirmrand zeigt Datum, Uhrzeit, Jahreszeit, Wetter, ob du in einem Raum bist, und die Temperaturen. In den Einstellungen, Reiter „Anzeige“, blendest du sie aus oder hängst sie in eine andere Ecke. Nach Süden wird es wärmer, nach Norden kälter. Nachts ist es kühler (am kältesten gegen 5 Uhr), im Winter kälter als im Sommer, hoch im Gebirge kälter."),
                 LexiconPart.Heading("Gefühlte Temperatur"),
                 LexiconPart.List(
                     "Draußen zählt die Lufttemperatur plus die Wärme der Kleidung und des Rüstungspolsters.",
@@ -139,10 +139,10 @@ public static partial class Lexicon
                     $"Unter {Vitals.ColdFrom(Rules):0;−0} °C gefühlt sinkt die Körpertemperatur (von {Vitals.NormalBodyTemperature:0} °C). Zehn Grad darunter ist man nach etwa {(Vitals.NormalBodyTemperature - Vitals.FreezingBodyTemperature) / (10 * Vitals.CoolPerDegreeSecond * 60):0} Minuten durchgefroren.",
                     $"Unter {Vitals.FreezingBodyTemperature:0.0} °C Körpertemperatur frierst du und verlierst alle 10 Sekunden {Vitals.ColdDamage:0.0} Leben.",
                     "Über der Schwelle wärmt man sich wieder auf, am Feuer doppelt so schnell.",
-                    $"Unter {Vitals.ColdFrom(Rules) + Vitals.ChillyAbove:0;−0} °C gefühlt wird man schneller hungrig."),
+                    $"In harten Wintern wird man unter {Vitals.HungryBelow:0} °C Lufttemperatur schneller hungrig, höchstens um ein Viertel."),
                 LexiconPart.Heading("Kleidung"),
                 LexiconPart.Text("Man beginnt in Unterwäsche, alle vier Kleidungsfelder sind leer. Kleidung stellt man selbst her."),
-                LexiconPart.Text("Kleidung gehört in die Kleidungsfelder unter der Rüstung (Umschalt+Klick legt sie an): Kopf, Oberkörper, Beine, Füße. Von der Rüstung wärmt nur das Polster. Bei Angriffen von Tieren und Monstern nutzt sich Kleidung ab."),
+                LexiconPart.Text("Kleidung gehört in die Kleidungsfelder des Charakterfensters (~character~): Kopf, Oberkörper, Beine, Füße; im Inventar legt Umschalt + Klick sie an. Von der Rüstung wärmt nur das Polster. Bei Angriffen von Tieren und Monstern nutzt sich Kleidung ab."),
                 LexiconPart.List(
                     "Gras, für den ersten Tag: nur Trockengras (hohes Gras mit dem Messer schneiden), im Raster zwei je Feld, ohne Flachs. " + Outfit(ItemIds.StrawHat, ItemIds.GrassCape, ItemIds.GrassSkirt, ItemIds.GrassSandals),
                     "Leinen, sobald Flachs wächst: aus Leinen und Flachszwirn. " + Outfit(ItemIds.LinenHood, ItemIds.LinenShirt, ItemIds.LinenTrousers, ItemIds.LinenShoes),

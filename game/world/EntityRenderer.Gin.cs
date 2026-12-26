@@ -15,10 +15,10 @@ public partial class EntityRenderer
 {
     private readonly Dictionary<int, (MeshInstance3D Mesh, Skeleton3D Of, int Bone, Vector3 Ring, float Wide)> _collars = new();
 
-    private static readonly Dictionary<(EntityKind, byte), AnimalMeshes.Entry> CollarMeshes = new();
+    private static readonly Dictionary<(EntityKind, byte, byte), AnimalMeshes.Entry> CollarMeshes = new();
 
     /// <summary>Das Geschirr einer Art zu nähen dauert länger als ein Bild, deshalb geschieht es nebenher.</summary>
-    private static readonly Dictionary<(EntityKind, byte), Task<CollarFit?>> CollarWork = new();
+    private static readonly Dictionary<(EntityKind, byte, byte), Task<CollarFit?>> CollarWork = new();
 
     /// <summary>Wo ein lebendes Tier in diesem Bild gezeichnet steht, in welche Richtung es schaut und in welchem Licht; null, wenn es nicht zu sehen ist.</summary>
     public (Vec3d At, float Yaw, int Sky, int Block)? DrawnAt(int id) =>
@@ -33,7 +33,7 @@ public partial class EntityRenderer
         if (!_visuals.TryGetValue(id, out var v) || v.Species is not { } who || v.Animal?.Node is not Skeleton3D bones) return null;
         if (!_collars.TryGetValue(id, out var c) || c.Of != bones)
         {
-            if (!CollarWork.TryGetValue(who, out var work)) CollarWork[who] = work = Task.Run(() => AnimalFigures.CollarFor(who.Kind, who.Variant));
+            if (!CollarWork.TryGetValue(who, out var work)) CollarWork[who] = work = Task.Run(() => AnimalFigures.CollarFor(who.Kind, who.Variant, who.Breed));
             if (!work.IsCompleted || work.Result is not { } fit) return null;
             if (!CollarMeshes.TryGetValue(who, out var entry)) CollarMeshes[who] = entry = AnimalMeshes.Build(fit.Figure);
             var mesh = new MeshInstance3D { Mesh = entry.Mesh, Skin = entry.Skin, Skeleton = new NodePath("..") };

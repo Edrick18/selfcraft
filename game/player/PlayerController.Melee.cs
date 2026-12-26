@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Physics;
@@ -55,7 +56,7 @@ public partial class PlayerController
         var held = _client.Inventory.SelectedStack;
         var blow = Combat.StrikeOf(held, HeldGun).Blow;
         bool aims = AimsAtCreature;
-        var (starts, strikes) = _swing.Tick(delta, Input.IsMouseButtonPressed(MouseButton.Left) && !_gunHeld, aims || TargetCreature is null && Target is null, held.Id, blow);
+        var (starts, strikes) = _swing.Tick(delta, KeyMap.Held(GameAction.Attack) && !_gunHeld, aims || TargetCreature is null && Target is null, held.Id, blow);
         if (starts)
         {
             SwingHand();

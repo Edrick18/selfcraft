@@ -6,7 +6,8 @@ namespace Selfcraft.Core.World;
 /// Wie stark sich ein Erz an einer Stelle der Welt verrät, in Stufen von 0 (keine Spur) bis <see cref="MaxLevel"/> (das Lager liegt genau
 /// darunter). Es zählt nur der waagrechte Abstand, nicht die Tiefe: Wer der höheren Stufe nachgeht, kommt also hin, weiß dann aber noch nicht,
 /// wie tief er graben muss. Das geht in zwei Schritten: Die schwachen Stufen 1 und 2 zeigen von weitem ein Erzfeld, ab Stufe 3 ist es ein Lager.
-/// Die kleinen Nester unter dem Gras verraten sich nur aus der Nähe, sonst käme vor lauter Nestern niemand auf die Spur eines Felds.
+/// Die kleinen Nester unter dem Gras und die kleinen zusätzlichen Linsen verraten sich nur aus der Nähe, sonst käme vor lauter kleinen Lagern niemand
+/// auf die Spur eines Felds.
 /// </summary>
 public static class OreTraces
 {
@@ -44,7 +45,7 @@ public static class OreTraces
     }
 
     /// <summary>Stufe, mit der sich dieses Lager in diesem Abstand zu seinem Rand verrät.</summary>
-    public static byte LevelOf(in Deposit d, double edge) => LevelAt(edge, d.Nest ? NestReach : Reach, MaxLevel) is var level
+    public static byte LevelOf(in Deposit d, double edge) => LevelAt(edge, d.Nest || d.Faint ? NestReach : Reach, MaxLevel) is var level
         && (d.Nest || d.Kind == DepositKind.Phosphorite || level >= NearLevel) ? level : (byte)0;
 
     /// <summary>
@@ -56,7 +57,8 @@ public static class OreTraces
         var levels = new byte[OreScan.Kinds.Length];
         void Raise(int kind, double edge) => levels[kind] = System.Math.Max(levels[kind], LevelAt(edge));
 
-        foreach (var d in gen.DepositsNear(x, z, Reach[^1]))
+        var extra = gen.ExtraOresIn(x - Reach[^1], z - Reach[^1], x + Reach[^1], z + Reach[^1]); // die zusätzlichen Lager nach denselben Stufen wie die alten
+        foreach (var d in gen.DepositsNear(x, z, Reach[^1]).Concat(extra))
         {
             byte level = LevelOf(d, d.EdgeDistance(x, z));
             ref byte best = ref levels[KindOf(d.Kind)];
@@ -80,7 +82,7 @@ public static class OreTraces
             Raise(OreScan.Sulfur, System.Math.Sqrt(dx * dx + dz * dz) - p.Radius);
         }
         if (gen.Seams)
-            foreach (var s in gen.SeamsNear(x, z, Reach[^1] + 24)) // ein Gang ist höchstens 24 Blöcke halb so lang (SeamIn)
+            foreach (var s in gen.SeamsNear(x, z, Reach[^1] + 24).Concat(gen.ExtraSeamsNear(x, z, Reach[^1] + 24))) // ein Gang ist höchstens 24 Blöcke halb so lang (SeamIn)
             {
                 double dx = x - s.X, dz = z - s.Z, along = System.Math.Clamp(dz * s.Nx - dx * s.Nz, -s.HalfLength, s.HalfLength);
                 double ax = dx + along * s.Nz, az = dz - along * s.Nx;

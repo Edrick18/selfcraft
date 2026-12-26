@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Net;
@@ -32,17 +33,14 @@ public partial class PlayerController
     private bool HoldsGun => GunState.Has(_client.Inventory.SelectedStack.Id);
 
     /// <summary>Eine Taste an der Waffe (oder dem Magazin) in der Hand: entladen, Dauerfeuer, Lampe. Falsch, wenn sie dafür nichts hat.</summary>
-    private bool GunKey(Key key)
+    private bool GunKey(InputEvent e)
     {
         var held = _client.Inventory.SelectedStack;
         if (!HoldsGun && !Magazines.Is(held.Id)) return false;
-        GunAct? act = key switch
-        {
-            Key.R when Input.IsPhysicalKeyPressed(Key.Shift) => GunAct.Unload,
-            Key.B when GunItems.Of(held.Id) is { Automatic: true } => GunAct.Mode,
-            Key.V when GunStats.Of(held, _client.Guns) is { Lamp: true } => GunAct.Lamp,
-            _ => null,
-        };
+        GunAct? act = KeyMap.Pressed(GameAction.Unload, e) ? GunAct.Unload
+            : KeyMap.Pressed(GameAction.FireMode, e) && GunItems.Of(held.Id) is { Automatic: true } ? GunAct.Mode
+            : KeyMap.Pressed(GameAction.GunLamp, e) && GunStats.Of(held, _client.Guns) is { Lamp: true } ? GunAct.Lamp
+            : null;
         if (act is null) return false;
         if (act == GunAct.Unload && _gunLoading) StopLoading();
         _client.Gun(act.Value);
@@ -80,9 +78,9 @@ public partial class PlayerController
     private bool HandleGun(double delta)
     {
         var held = _client.Inventory.SelectedStack;
-        bool right = Input.IsMouseButtonPressed(MouseButton.Right);
-        bool reload = Input.IsPhysicalKeyPressed(Key.R) && !Input.IsPhysicalKeyPressed(Key.Shift) && _client.Aboard is null && _client.Riding is null;
-        if (!Input.IsMouseButtonPressed(MouseButton.Left)) _gunHeld = false;
+        bool right = KeyMap.Held(GameAction.Use);
+        bool reload = KeyMap.Held(GameAction.Reload) && !KeyMap.Held(GameAction.Unload) && _client.Aboard is null && _client.Riding is null;
+        if (!KeyMap.Held(GameAction.Attack)) _gunHeld = false;
         if (_gunAuto && (!_gunHeld || !GunState.Has(held.Id)))
         {
             _gunAuto = false;
@@ -175,7 +173,7 @@ public partial class PlayerController
     private bool AimingAtBench(out BlockPos pos)
     {
         pos = default;
-        if (TargetCreature is not null || Target is not { } hit || !WeaponBench.Is(_client.World.GetBlock(hit.Block)) || Input.IsPhysicalKeyPressed(Key.Shift)) return false;
+        if (TargetCreature is not null || Target is not { } hit || !WeaponBench.Is(_client.World.GetBlock(hit.Block)) || KeyMap.Held(GameAction.Sneak)) return false;
         pos = hit.Block;
         return _client.Benches.ContainsKey(pos) && WeaponBench.IsTool(_client.Inventory.SelectedStack);
     }
@@ -183,7 +181,7 @@ public partial class PlayerController
     /// <summary>Taste gedrückt halten: arbeiten; loslassen, wegsehen oder das Werkzeug wechseln: aufhören.</summary>
     private void HandleBench()
     {
-        bool works = Input.IsMouseButtonPressed(MouseButton.Left) && AimingAtBench(out _);
+        bool works = KeyMap.Held(GameAction.Attack) && AimingAtBench(out _);
         if (_benchAt is { } old && (!works || !AimingAtBench(out var now) || now != old))
         {
             _benchAt = null;

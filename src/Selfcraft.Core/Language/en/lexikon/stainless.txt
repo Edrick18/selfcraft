@@ -50,8 +50,6 @@ Unter {0} fröstelt man davon. Die Schüssel bleibt dir.
 	Below {0} it gives you a chill. You keep the bowl.
 Zutaten außer Milch
 	Ingredients besides milk
-Sättigung
-	Satiety
 # {0} Stainless.TankLiters, {1} Stainless.TankLiters / Barrels.Liters
 Er ist zwei Blöcke hoch und fasst {0} Liter einer Flüssigkeit, so viel wie {1} Fässer.
 	It is two blocks tall and holds {0} liters of one liquid, as much as {1} barrels.

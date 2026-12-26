@@ -22,9 +22,10 @@ public static class Falls
     public const double PatienceDays = 0.5;
 
     /// <summary>Welcher Teil des Schadens ankommt.</summary>
-    public static double Factor(EntityKind kind) => kind switch
+    public static double Factor(EntityKind kind, byte breed = 0) => kind switch
     {
         EntityKind.Goat => 0.4,
+        EntityKind.Deer when breed == Breeds.Moose => 0.65,
         EntityKind.Sheep or EntityKind.Deer => 0.5,
         EntityKind.Chicken => 0.75, // flattert
         EntityKind.Crawler or EntityKind.Scurrier => 0,
@@ -33,16 +34,16 @@ public static class Falls
     };
 
     /// <summary>Schaden nach einem Fall über so viele Blöcke.</summary>
-    public static float Damage(EntityKind kind, double distance) => distance <= Safe ? 0 : (float)((distance - Safe) * PerBlock * Factor(kind));
+    public static float Damage(EntityKind kind, double distance, byte breed = 0) => distance <= Safe ? 0 : (float)((distance - Safe) * PerBlock * Factor(kind, breed));
 
     /// <summary>
     /// So tief springt es höchstens, wenn ihm der Verfolger auf den Fersen ist. In den Tod springt keines: Mehr als die Hälfte des Lebens, das es noch hat,
     /// setzt es nie aufs Spiel.
     /// </summary>
-    public static int MaxDrop(EntityKind kind, double health)
+    public static int MaxDrop(EntityKind kind, double health, byte breed = 0)
     {
         int drop = kind is EntityKind.Goat or EntityKind.Sheep ? ClimberDrop : HurriedDrop;
-        while (drop > Safe && Damage(kind, drop + Hop) > health / 2) drop--;
+        while (drop > Safe && Damage(kind, drop + Hop, breed) > health / 2) drop--;
         return drop;
     }
 

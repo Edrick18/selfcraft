@@ -92,14 +92,14 @@ public static partial class Lexicon
         yield return new LexiconPage("guide:herden", Farm, "Herden, Milch und Hühner",
         [
             P.Text("Wildschweine, Schafe, Ziegen, Auerochsen, Rehe und Wölfe leben in Herden. Manche Tiere kannst du halten, füttern und vermehren."),
-            P.Text("Männchen erkennst du von Weitem: den Hirsch am Geweih, den Widder an den Schneckenhörnern, den Bock an langen Hörnern und Bart, den Keiler am dunklen Fell mit Hauern und Kamm, den Stier am schwarzbraunen Fell mit hellem Rückenstrich, den Hahn am bunten Gefieder. Frischlinge sind gestreift, Kitze getupft."),
+            P.Text("Männchen erkennst du von Weitem: den Hirsch am Geweih (beim Rentier trägt auch die Kuh eines), den Widder an den Schneckenhörnern, den Bock an langen Hörnern und Bart, den Keiler am dunklen Fell mit Hauern und Kamm, den Stier am schwarzbraunen Fell mit hellem Rückenstrich, den Hahn am bunten Gefieder. Frischlinge sind gestreift, Kitze getupft."),
             P.Heading("Halten"),
             P.List(
-                "Ein Zaun hält sie zurück, gleich aus welchem Holz oder Stein: Sie springen nicht darüber. Ein Zauntor hält sie genauso auf, solange es zu ist.",
+                "Ein Zaun hält sie zurück, gleich aus welchem Holz oder Stein: Sie springen nicht darüber, auch nicht von einem Block daneben. Ein Zauntor hält sie genauso auf, solange es zu ist.",
                 "Eine Mauer oder ein Graben von nur einem Block hält kein Tier: Es steigt darüber. Ohne Zaun müssen es zwei Blöcke sein, und daneben darf keiner liegen, sonst steigt es von dort hinüber.",
                 $"Was so eingesperrt ist, bleibt dort, auch wenn du weit weg gehst und es noch nie gefüttert hast. Der Pferch darf dafür bis {Server.GameServer.PenReach} mal {Server.GameServer.PenReach} Blöcke groß sein.",
                 $"Freie wilde Weidetiere ziehen weiter, wenn du sie {Server.GameServer.ForgetSeconds / 60:0} Minuten nicht siehst. Hast du eins angeschossen, findest du es nach jedem Treffer so lange wieder.",
-                "Ein wilder Keiler geht von selbst auf Spieler los, die ihm zu nahe kommen (bis zur dritten Generation). Scheue Tiere fliehen, wenn du rennst.",
+                "Wilde Tiere halten Abstand oder drohen, jede Rasse auf ihre Art (siehe „Wilde Tiere“). Ein Keiler geht bis zur dritten Generation auf jeden los, der ihm zu nahe kommt, auch wenn du ihn fütterst.",
                 "Triffst du eins, hört es die ganze Herde. Manche wehren sich, verletzte Tiere fliehen.",
                 $"Jede Generation in deiner Obhut wird zahmer. Zahme Tiere lassen ab und zu {NameOf(ItemIds.Manure)} fallen."),
             P.Heading("Füttern und vermehren"),
@@ -144,6 +144,8 @@ public static partial class Lexicon
         var yieldRows = new List<string> { "Tier|Ausbeute (im Schnitt)|Knochen" };
         yieldRows.AddRange(Creatures.All.Where(c => Remains.LeavesCarcass(c)).Select(c =>
             $"{c.Name}|{string.Join(", ", c.Drops.Select(d => $"{d.Avg:0.#} {NameOf(d.Item)}"))}|{Remains.BoneCount(c.Kind)}"));
+
+        foreach (var page in BeastPages()) yield return page; // Guides.Beasts.cs
 
         yield return new LexiconPage("guide:kadaver", Farm, "Kadaver ausnehmen",
         [
@@ -200,7 +202,7 @@ public static partial class Lexicon
                 "Pfeil: Spitze, Stock und Feder. Jagdpfeil: 2 Spitzen, Stock und Feder (mehr Schaden, bricht leichter).",
                 "Wurfspieß: Spitze und 2 Stöcke. 2 Bolzen: Spitze, Stock und Rohfell.",
                 $"Feuerstein- und Steinspitzen klopft man; Metallspitzen schmiedet man ({Forging.ArrowheadsPerIngot} je Barren)."),
-            P.See("guide:bogenbau", "guide:armbrustbau", "guide:kadaver", "guide:kampf", "guide:ruinen", "guide:klopfen", "guide:amboss", "guide:herden", "guide:vorderlader"),
+            P.See("guide:bogenbau", "guide:armbrustbau", "guide:kadaver", "guide:kampf", "guide:ruinen", "guide:klopfen", "guide:amboss", "guide:tiere", "guide:herden", "guide:vorderlader"),
         ],
         [
             .. Hunting.Launchers.Select(l => l.Item)
@@ -252,7 +254,7 @@ public static partial class Lexicon
             P.List([.. ToolForms.WarForms.Select(f => ToolForms.Note(ToolForms.Of(Metal.Iron, f)))]),
             P.Heading("Rüstung"),
             P.List(
-                "Rüstung hat drei Felder im Inventar (Kopf, Körper, Beine); Umschalt + Klick legt sie an. Kleidung hat eigene Felder darunter und wärmt nur.",
+                "Rüstung hat drei Felder im Charakterfenster (~character~): Kopf, Körper, Beine; Umschalt + Klick im Inventar legt sie an. Kleidung hat eigene Felder daneben und wärmt nur.",
                 "Rüstung baut man aus einzelnen Teilen am Rüstungsständer: an acht Stellen Polster, Kette und außen Platte, Schuppen, Lamellen oder Brigantine, am Helm dazu Visier und Zier, mit Nähzeug zu einem Stück je Zone verbunden. Metallstiefel gibt es nicht.",
                 "Rüstung schützt nur gegen Tiere und Monster. Jeder Treffer geht auf eine Stelle: Nur was dort sitzt, hält ihn auf und nutzt sich ab. Leere Stellen und kaputte Teile schützen nicht.",
                 "Je schwerer die Rüstung, desto langsamer gehst und zielst du, desto länger dauert ein Verband und desto schneller wirst du hungrig (siehe Rüstung bauen)."),
@@ -267,7 +269,7 @@ public static partial class Lexicon
                 "Den hölzernen Buckler spaltest du mit dem Beil aus einem Stamm, ohne Säge. Die größeren brauchen Bretter, die aus Metall Blech auf einem Kern aus Brettern.",
                 .. Shields.Sizes.Select(size => $"{ItemRegistry.Get(Shields.Of(null, size)).Name}: {Recipes.CostOf(Shields.Of(null, size))}. Aus Kupfer: {Recipes.CostOf(Shields.Of(Metal.Copper, size))}.")]),
             P.Table([.. shieldRows]),
-            P.See("guide:monster", "guide:ruestung", "guide:jagd", "guide:heilen", "guide:ruinen", "guide:amboss", "guide:werkzeuge", "guide:wetter", "guide:licht", "guide:schlafen"),
+            P.See("guide:monster", "guide:tiere", "guide:ruestung", "guide:jagd", "guide:heilen", "guide:ruinen", "guide:amboss", "guide:werkzeuge", "guide:wetter", "guide:licht", "guide:schlafen"),
         ],
         [
             .. ItemRegistry.All.Where(d => d.Shield is not null).Select(d => d.Id),

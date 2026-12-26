@@ -25,13 +25,18 @@ public static class Hunger
     /// <summary>Jagt diese Art? Junge fressen mit, jagen aber nicht.</summary>
     public static bool Hunts(EntityKind kind, byte variant) => kind is EntityKind.Wolf or EntityKind.Bear && Livestock.IsAdult(variant);
 
-    /// <summary>Beute von Wolf und Bär: Hase, Huhn, Schaf, Ziege, Reh, dazu Frischling und Kalb. Keiler, Bache und Rind sind zu wehrhaft.</summary>
-    public static bool IsPrey(EntityKind kind, byte variant) => kind switch
+    /// <summary>Beute von Wolf und Bär: Hase, Huhn, Schaf, Ziege, Hirsch, dazu Frischling und Kalb. Keiler, Bache, Rind und Elch sind zu wehrhaft.</summary>
+    public static bool IsPrey(EntityKind kind, byte variant, byte breed = 0) => kind switch
     {
-        EntityKind.Hare or EntityKind.Chicken or EntityKind.Sheep or EntityKind.Goat or EntityKind.Deer => true,
+        EntityKind.Hare or EntityKind.Chicken or EntityKind.Sheep or EntityKind.Goat => true,
+        EntityKind.Deer => breed != Breeds.Moose || Livestock.IsYoung(variant),
         EntityKind.Pig or EntityKind.Cattle => Livestock.IsYoung(variant),
         _ => false,
     };
+
+    /// <summary>Jagt dieses Raubtier diese Beute? Der kleine Steppenwolf nimmt nur Hasen, Hühner und Junge.</summary>
+    public static bool Takes(EntityKind hunter, byte itsBreed, EntityKind prey, byte variant, byte breed) =>
+        IsPrey(prey, variant, breed) && (hunter != EntityKind.Wolf || itsBreed != Breeds.Steppe || prey is EntityKind.Hare or EntityKind.Chicken || Livestock.IsYoung(variant));
 
     /// <summary>So viele Stück Fleisch braucht die Art, um von leer auf satt zu kommen.</summary>
     public static double Need(EntityKind kind) => kind == EntityKind.Bear ? 6 : 3;
@@ -98,7 +103,7 @@ public static class Hunger
     /// So schnell läuft es hinter einem Menschen her: Der Wolf hat dort <c>movespeed</c> 0,045 je Schritt, ein rennender Spieler 0,05, also neun Zehntel seines
     /// Tempos. Hinter Beute rennt er so schnell wie immer.
     /// </summary>
-    public static double AfterPeople(CreatureDef def) => def.Kind == EntityKind.Wolf ? 5.6 : def.RunSpeed;
+    public static double AfterPeople(CreatureDef def) => def.ChaseSpeed ?? def.RunSpeed;
 
     // ---------------- Beute ----------------
 

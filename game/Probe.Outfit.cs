@@ -174,6 +174,7 @@ public partial class Probe
         await Tap(Key.F);
         await Until(() => OutfitRules.HeadLight(s.Client.Armor) > 0, 3, "Taste F schaltet die Stirnlampe ein");
         s.SetInventoryOpen(true);
+        s.SetCharacterOpen(true);
         await Seconds(0.8);
         Shot("ausr_stirnlampe_2_inventar");
         s.SetInventoryOpen(false);

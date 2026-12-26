@@ -19,8 +19,8 @@ public static class BeastStockTests
     private sealed record Stock(int First, double Last, int FirstPrey, double Prey, double Hunters, int Hunts, int Torn, int Fallen, double Outside);
 
     /// <summary>
-    /// Eine Welt mit ihren eigenen Tieren; der Spieler steht still. Mit Raubtieren wartet ein hungriges Rudel schon am Anfang, denn von selbst kommt in
-    /// manchen Welten keines. <paramref name="daily"/> bekommt am Ende jedes Tags eine Zeile mit den Werten des Tags.
+    /// Eine Welt mit ihren eigenen Tieren; der Spieler steht still. Mit Raubtieren steht jeden Morgen, an dem keines mehr da ist, ein hungriges Rudel
+    /// vor der Tür, denn von selbst kommt in manchen Welten keines. <paramref name="daily"/> bekommt am Ende jedes Tags eine Zeile mit den Werten des Tags.
     /// </summary>
     private static Stock Live(StartingClimate climate, long seed, int days, bool hunters, Action<string>? daily = null)
     {
@@ -50,14 +50,15 @@ public static class BeastStockTests
                     if (day == 1)
                     {
                         // Das Land füllt sich, dann kommt das Rudel dorthin, wo schon ein Tier steht
-                        var found = server.SpawnAnimalsForTest(900);
+                        server.SpawnAnimalsForTest(900);
                         (firstPrey, first, _, _, _, _, _) = server.CensusForTest();
-                        if (hunters)
-                        {
-                            server.KeepPredatorsAwayForTest = false;
-                            var spot = found.Length > 0 ? found[0].At + new Vec3d(3, 1, 0) : a.StartPosition + new Vec3d(30, 2, 0);
-                            foreach (int id in server.SpawnHerdForTest(EntityKind.Wolf, spot, [Livestock.Male, Livestock.Female, Livestock.Female])) server.SetFedForTest(id, 0.1);
-                        }
+                    }
+                    // Hungrig zieht ein Rudel weiter, und dann kommt manchmal tagelang keines: Wie viele Räuber eine Welt sah, war Glückssache
+                    if (hunters && server.CensusForTest().Hunters == 0)
+                    {
+                        server.KeepPredatorsAwayForTest = false;
+                        var spot = Land(server, a.StartPosition) is [var grazer, ..] ? grazer + new Vec3d(3, 1, 0) : a.StartPosition + new Vec3d(30, 2, 0);
+                        foreach (int id in server.SpawnHerdForTest(EntityKind.Wolf, spot, [Livestock.Male, Livestock.Female, Livestock.Female])) server.SetFedForTest(id, 0.1);
                     }
                     int ticks = (int)(server.SecondsPerDayForTest * GameServer.TicksPerSecond);
                     for (int i = 0; i < ticks; i++)
@@ -109,7 +110,7 @@ public static class BeastStockTests
         double prey = stock.Sum(w => w.Prey) / stock.Sum(w => w.FirstPrey), all = stock.Sum(w => w.Last) / stock.Sum(w => w.First);
         Console.WriteLine($"  Bestand {climate}: Beute {prey:P0}, alle Weidetiere {all:P0}");
         // Ein Rudel oder eine Herde auf der Flucht verlässt manchmal das Land um den Spieler: Geprüft wird über alle drei Welten
-        // Räuber zählen über alle Tage: Hungrige Rudel ziehen weiter, und das nächste lässt sich Zeit
+        // Räuber zählen über alle Tage und Welten: im Mittel mindestens einer
         Assert.True(stock.Sum(w => w.First) >= 12 && stock.Sum(w => w.Hunters) >= 3 && stock.Sum(w => w.Hunts) >= 3,
             $"genug Weidetiere ({stock.Sum(w => w.First)}), Räuber ({stock.Sum(w => w.Hunters):0.0}) und Jagden ({stock.Sum(w => w.Hunts)})");
         Assert.True(prey >= 0.7 && all >= 0.7, $"nach {Days} Tagen leben noch {prey:P0} der Beute und {all:P0} aller Weidetiere");

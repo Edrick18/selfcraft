@@ -31,6 +31,16 @@ public sealed record BreedDef(EntityKind Kind, byte Id, string Female, string Ma
     /// <summary>So schnell stößt ein Treffer es zurück; null: wie die Art.</summary>
     public double? Knock { get; init; }
 
+    /// <summary>So schnell ist es hinter Menschen her, und so weit reicht sein Stoß oder Biss (Blöcke); null: wie die Art, die Reichweite nach der Größe.</summary>
+    public double? ChaseSpeed { get; init; }
+    public double? Reach { get; init; }
+
+    /// <summary>Trägt auch das Weibchen ein Geweih?</summary>
+    public bool FemaleAntlers { get; init; }
+
+    /// <summary>Ist es nachts unterwegs und ruht am Tag?</summary>
+    public bool Nocturnal { get; init; }
+
     /// <summary>Eigene Ausbeute; null: die der Art.</summary>
     public CreatureDrop[]? Drops { get; init; }
 
@@ -41,7 +51,7 @@ public sealed record BreedDef(EntityKind Kind, byte Id, string Female, string Ma
     public Func<Place, double> Lives { get; init; } = _ => 1;
 
     /// <summary>Name der Rasse, wie im Lexikon und am Kadaver.</summary>
-    public string Name => Male;
+    public string Name { get => field ?? Male; init; }
 }
 
 /// <summary>
@@ -52,6 +62,24 @@ public static class Breeds
 {
     /// <summary>Bären.</summary>
     public const byte Brown = 0, Black = 1, Polar = 2;
+
+    /// <summary>Wölfe.</summary>
+    public const byte Grey = 0, White = 1, Steppe = 2;
+
+    /// <summary>Hirsche (Art „Reh“).</summary>
+    public const byte Roe = 0, RedDeer = 1, Moose = 2, Reindeer = 3;
+
+    /// <summary>Wildschweine und Wildschafe.</summary>
+    public const byte Boar = 0, Warthog = 1, Mouflon = 0, Bighorn = 1;
+
+    /// <summary>Ziegen: 0 steht für alle Rassen aus <see cref="Livestock.GoatClimates"/>, die keine eigene Figur haben.</summary>
+    public const byte PlainGoat = 0, AlpineIbex = 1, NubianIbex = 2, Markhor = 3, SnowGoat = 4;
+
+    /// <summary>Rinder.</summary>
+    public const byte Aurochs = 0, Wisent = 1, Bison = 2;
+
+    /// <summary>Hasen. Der Schneehase trägt im Winter die Variante <see cref="WinterCoat"/>.</summary>
+    public const byte FieldHare = 0, SnowHare = 1, Rabbit = 2, WinterCoat = 1;
 
     private static readonly BreedDef[] Defs =
     [
@@ -78,14 +106,125 @@ public static class Breeds
             Drops = [new(ItemIds.RawMeat, 22, 2), new(ItemIds.Hide, 6), new(ItemIds.Tallow, 4, 1)],
             Lives = p => p.Mean <= -5 && (p.Zone == ClimateZone.Firn || p.Zone == ClimateZone.Tundra && p.Coast) ? 1 : 0,
         },
+        // Grauwolf: überall, wo keiner der beiden anderen lebt
+        new(EntityKind.Wolf, Grey, "Grauwölfin", "Grauwolf", "Grauwolfwelpe") { Lives = p => p.Zone is ClimateZone.Heath or ClimateZone.Savanna || IsArctic(p) ? 0 : 1 },
+        // Polarwolf: Firn und Tundra im kalten Norden
+        new(EntityKind.Wolf, White, "Polarwölfin", "Polarwolf", "Polarwolfwelpe") { Lives = p => IsArctic(p) ? 1 : 0 },
+        // Steppenwolf: klein, im trockenen offenen Land
+        new(EntityKind.Wolf, Steppe, "Steppenwölfin", "Steppenwolf", "Steppenwolfwelpe")
+        {
+            Size = 0.86, Health = 0.8, Damage = 0.75, Knock = 6, Nocturnal = true,
+            Drops = [new(ItemIds.RawMeat, 5, 1), new(ItemIds.Hide, 2), new(ItemIds.Tallow, 1)],
+            Lives = p => p.Zone is ClimateZone.Heath or ClimateZone.Savanna ? 1 : 0,
+        },
+        // Reh: Waldrand und Wiese, auch im Trockenen; nicht in der Kälte und nicht oben im Gebirge
+        new(EntityKind.Deer, Roe, "Reh", "Rehbock", "Kitz") { Name = "Reh", Lives = p => p.Zone is ClimateZone.Tundra or ClimateZone.Firn || p.Temperature < 3 ? 0 : p.AboveSea >= 60 ? 0.3 : 1 },
+        // Rothirsch (dort Wapiti: Leben 30, Schaden 12 und 9): kühler und gemäßigter Wald und Gebirge
+        new(EntityKind.Deer, RedDeer, "Hirschkuh", "Rothirsch", "Hirschkalb")
+        {
+            Size = 1.51, Health = 2.85, Damage = 3, Speed = 1.1, ChaseSpeed = 6.2, Reach = 1.7, Knock = 2.5,
+            Drops = [new(ItemIds.RawMeat, 20, 5), new(ItemIds.Hide, 6, 1.5)],
+            Lives = p => p.Zone != ClimateZone.Temperate || p.Temperature is < -4 or > 15 || p.Rain < 0.3 ? 0 : p.Temperature < 3 || p.AboveSea >= 45 ? 1 : 0.7,
+        },
+        // Elch (dort Leben 21, Schaden 12 und 9): Taiga und nasse Tundra; schwer und nicht schnell
+        new(EntityKind.Deer, Moose, "Elchkuh", "Elch", "Elchkalb")
+        {
+            Size = 2.01, Health = 2, Damage = 3, Speed = 0.83, ChaseSpeed = 4.5, Reach = 2.1, Knock = 0.6,
+            Drops = [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 5), new(ItemIds.Tallow, 2, 0.3)],
+            Lives = p => p.Rain < 0.35 || p.AboveSea >= 60 ? 0 : p.Zone == ClimateZone.Temperate && p.Temperature <= 5 ? 1 : p.Zone == ClimateZone.Tundra && p.Rain >= 0.45 ? 0.3 : 0,
+        },
+        // Rentier (dort Karibu: Leben 21, Schaden 10): Tundra, im kalten Wald seltener, in kalter Heide allein
+        new(EntityKind.Deer, Reindeer, "Rentierkuh", "Rentierbulle", "Rentierkalb")
+        {
+            Name = "Rentier", Size = 1.29, Health = 2, Damage = 2.5, Speed = 1.1, ChaseSpeed = 6.2, Reach = 1.5, Knock = 3, FemaleAntlers = true,
+            Drops = [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 6, 1)],
+            Lives = p => p.Zone is ClimateZone.Tundra or ClimateZone.Firn ? 1 : p.Zone is ClimateZone.Temperate or ClimateZone.Heath && p.Temperature < 3 ? 0.4 : 0,
+        },
+        // Wildschwein: überall, wo es nicht heiß ist
+        new(EntityKind.Pig, Boar, "Bache", "Keiler", "Frischling") { Name = "Wildschwein", Nocturnal = true, Lives = p => p.Mean <= 20 ? 1 : 0 },
+        // Warzenschwein (dort gleiche Werte wie das Wildschwein): heiße Steppe
+        new(EntityKind.Pig, Warthog, "Warzenbache", "Warzenkeiler", "Junges Warzenschwein") { Name = "Warzenschwein", Speed = 1.1, Lives = p => p.Zone == ClimateZone.Savanna && p.Mean >= 18 ? 1 : 0 },
+        // Mufflon: Hügel und Bergwald; oben im kahlen Gebirge und in der Kälte steht das Dickhornschaf
+        new(EntityKind.Sheep, Mouflon, "Mutterschaf", "Widder", "Lamm") { Name = "Wildschaf", Lives = p => IsBare(p) ? 0.2 : 1 },
+        // Dickhornschaf (dort gleiche Werte)
+        new(EntityKind.Sheep, Bighorn, "Dickhornschaf", "Dickhornwidder", "Dickhornlamm") { Name = "Dickhornschaf", Size = 1.08, Knock = 2, Lives = p => IsBare(p) ? 1 : 0 },
+        // Ziegen erscheinen, wo ihre Zeile in Livestock.GoatClimates gilt
+        new(EntityKind.Goat, PlainGoat, "Ziege", "Bock", "Zicklein") { Name = "Ziege", Lives = p => Livestock.GoatClimates.Any(c => !Own(c.Breed) && GoatRow(c.Breed, p)) ? 1 : 0 },
+        new(EntityKind.Goat, AlpineIbex, "Steingeiß", "Alpensteinbock", "Steinkitz") { Size = 1.05, Lives = p => GoatRow("Alpensteinbock", p) ? 1 : 0 },
+        new(EntityKind.Goat, NubianIbex, "Nubische Steingeiß", "Nubischer Steinbock", "Nubisches Steinkitz") { Size = 0.9, Lives = p => GoatRow("Nubischer Steinbock", p) ? 1 : 0 },
+        // Schraubenziege (dort Leben 20 gegen 19, Schaden 8 gegen 7,5)
+        new(EntityKind.Goat, Markhor, "Schraubengeiß", "Schraubenbock", "Schraubenkitz") { Name = "Schraubenziege", Size = 1.12, Health = 1.05, Damage = 1.07, Lives = p => GoatRow("Schraubenziege", p) ? 1 : 0 },
+        new(EntityKind.Goat, SnowGoat, "Schneeziege", "Schneebock", "Schneekitz") { Name = "Schneeziege", Size = 1.1, Lives = p => GoatRow("Schneeziege", p) ? 1 : 0 },
+        // Auerochse: Wiese, Savanne und einzeln in der Heide
+        new(EntityKind.Cattle, Aurochs, "Kuh", "Stier", "Kalb") { Name = "Auerochse", Lives = p => IsWisentWood(p) || IsPrairie(p) ? 0.5 : 1 },
+        // Wisent (kein Rind in Vintage Story, alles vorläufig): feuchter, kühler Wald
+        new(EntityKind.Cattle, Wisent, "Wisentkuh", "Wisentbulle", "Wisentkalb") { Name = "Wisent", Size = 1.04, Health = 1.05, Knock = 1, Lives = p => IsWisentWood(p) ? 1 : 0 },
+        // Bison: trockenes Grasland, seltener auch die Heide, in großer Herde
+        new(EntityKind.Cattle, Bison, "Bisonkuh", "Bisonbulle", "Bisonkalb")
+        {
+            Name = "Bison", Size = 1.08, Health = 1.2, Damage = 1.1, Speed = 1.1, Knock = 0.6,
+            Drops = [new(ItemIds.RawMeat, 26, 4), new(ItemIds.Hide, 7), new(ItemIds.Tallow, 4, 1)],
+            Lives = p => IsPrairie(p) ? 1 : p.Zone == ClimateZone.Heath ? 0.35 : 0,
+        },
+        // Feldhase: offenes Land, nicht in der Kälte
+        new(EntityKind.Hare, FieldHare, "Feldhase", "Feldhase", "Feldhase") { Lives = p => IsSnowy(p) ? 0 : 1 },
+        // Schneehase: Tundra, Firn und kaltes Gebirge
+        new(EntityKind.Hare, SnowHare, "Schneehase", "Schneehase", "Schneehase") { Size = 1.04, Lives = p => IsSnowy(p) ? 1 : 0 },
+        // Wildkaninchen: milde Wiesen und Heiden, zu mehreren
+        new(EntityKind.Hare, Rabbit, "Wildkaninchen", "Wildkaninchen", "Wildkaninchen")
+        {
+            Size = 0.78, Health = 0.8, Drops = [new(ItemIds.RawMeat, 1.3, 0.3), new(ItemIds.Hide, 1)],
+            Lives = p => p.Zone is ClimateZone.Temperate or ClimateZone.Heath && p.Temperature >= 5 && p.AboveSea < 45 ? 0.5 : 0,
+        },
     ];
+
+    /// <summary>Kahles Gebirge und kaltes offenes Land.</summary>
+    private static bool IsBare(Place p) => p.Zone == ClimateZone.Tundra || p.AboveSea >= 45 && p.Rain <= 0.6;
+
+    private static bool IsSnowy(Place p) => p.Zone is ClimateZone.Tundra or ClimateZone.Firn || p.Temperature < 0;
+
+    private static bool IsWisentWood(Place p) => p.Zone == ClimateZone.Temperate && p.Temperature is >= -6 and <= 11 && p.Rain >= 0.45 && p.AboveSea < 60;
+
+    private static bool IsPrairie(Place p) => p.Zone == ClimateZone.Temperate && p.Rain < 0.42 && p.Temperature <= 18 && p.AboveSea < 45;
+
+    /// <summary>Hat diese Ziegenrasse der Klimatabelle eine eigene Figur?</summary>
+    private static bool Own(string goat) => goat is "Alpensteinbock" or "Nubischer Steinbock" or "Schraubenziege" or "Schneeziege";
+
+    private static bool GoatRow(string goat, Place p) => Livestock.GoatFits(p.Mean, p.Rain, p.Y, goat);
+
+    /// <summary>
+    /// Fell eines Hasen: Der Schneehase ist von November bis März weiß, im ewigen Eis das ganze Jahr. <paramref name="mean"/>: Jahresmittel in °C.
+    /// </summary>
+    public static byte CoatOf(byte breed, double? yearFraction, double mean) =>
+        breed == SnowHare && (mean <= -12 || yearFraction is < 0.25 or > 0.84) ? WinterCoat : (byte)0;
+
+    private static bool IsArctic(Place p) => p.Mean <= -5 && (p.Zone is ClimateZone.Firn or ClimateZone.Tundra);
+
+    private static readonly Dictionary<(EntityKind, byte), BreedDef> ById = Defs.ToDictionary(d => (d.Kind, d.Id));
 
     public static IReadOnlyList<BreedDef> All => Defs;
 
     /// <summary>Die Rassen einer Art; leer, wenn es nur die eine Form gibt.</summary>
     public static IEnumerable<BreedDef> Of(EntityKind kind) => Defs.Where(d => d.Kind == kind);
 
-    public static BreedDef? Of(EntityKind kind, byte breed) => Defs.FirstOrDefault(d => d.Kind == kind && d.Id == breed);
+    public static BreedDef? Of(EntityKind kind, byte breed) => ById.GetValueOrDefault((kind, breed));
+
+    /// <summary>
+    /// Ein Tier nach dem Namen seiner Rasse in Kleinbuchstaben (Befehl /tier): deutsch ohne Leerzeichen, etwa „bisonkuh“ oder „nubischersteinbock“, englisch mit
+    /// Bindestrichen, etwa „bison-cow“.
+    /// </summary>
+    public static (EntityKind Kind, byte Breed, byte Variant)? Find(string name)
+    {
+        return By(text => text.Replace(" ", "")) ?? By(text => Language.Phrasebook.English.Say(text).Replace(' ', '-'));
+
+        (EntityKind, byte, byte)? By(Func<string, string> spell)
+        {
+            foreach (var b in Defs)
+                foreach (var (text, variant) in new[] { (b.Female, Livestock.Female), (b.Male, Livestock.Male), (b.Young, Livestock.BabyFemale), (b.Name, Livestock.Female) })
+                    if (spell(text).Equals(name, StringComparison.OrdinalIgnoreCase)) return (b.Kind, b.Id, variant);
+            return null;
+        }
+    }
 
     /// <summary>Wie viele Rassen die Art hat, mindestens eine.</summary>
     public static int Count(EntityKind kind) => System.Math.Max(1, Defs.Count(d => d.Kind == kind));
@@ -104,8 +243,8 @@ public static class Breeds
         return def with
         {
             Name = b.Name, HalfWidth = def.HalfWidth * b.Size, Height = def.Height * b.Size, Health = (float)(def.Health * b.Health), Damage = (float)(def.Damage * b.Damage),
-            WalkSpeed = def.WalkSpeed * b.Speed, RunSpeed = def.RunSpeed * b.Speed, AttackRange = def.AttackRange * b.Size, Drops = b.Drops ?? def.Drops,
-            Knock = b.Knock ?? def.Knock,
+            WalkSpeed = def.WalkSpeed * b.Speed, RunSpeed = def.RunSpeed * b.Speed, AttackRange = b.Reach ?? def.AttackRange * b.Size, Drops = b.Drops ?? def.Drops,
+            Knock = b.Knock ?? def.Knock, ChaseSpeed = b.ChaseSpeed ?? def.ChaseSpeed, FemaleAntlers = b.FemaleAntlers,
         };
     }
 
@@ -132,4 +271,10 @@ public static class Breeds
     /// oder schon wieder unterwegs, dann aber hungrig.
     /// </summary>
     public static bool DeepWinter(double yearFraction) => yearFraction is < 0.14 or > 0.96;
+
+    /// <summary>Brunft der Rothirsche: von Mitte September bis gegen Ende Oktober.</summary>
+    public static bool Rut(double yearFraction) => yearFraction is > 0.7 and < 0.81;
+
+    /// <summary>Brunft dieser Art; die Wildschafe messen sich von Mitte September bis Ende November.</summary>
+    public static bool Rut(EntityKind kind, double yearFraction) => kind == EntityKind.Sheep ? yearFraction is > 0.71 and < 0.92 : Rut(yearFraction);
 }

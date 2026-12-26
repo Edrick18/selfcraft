@@ -34,24 +34,26 @@ Hämatit (Spitzhacke)
 	Hematite (pickaxe)
 Alle Tasten auf einen Blick. Was ein Klick tut, hängt davon ab, was du in der Hand hast und worauf du blickst.
 	All keys at a glance. What a click does depends on what you are holding and what you are looking at.
+In den Einstellungen unter „Tasten“ legst du sie um. Hier steht, was gerade gilt.
+	You can change them in the settings under “Keys”. This page shows what applies right now.
 Laufen
 	Moving
-W A S D
+~forward~ ~left~ ~back~ ~right~
 	=
 laufen
 	walk
 umschauen
 	look around
-Leertaste
-	Space
+~jump~
+	=
 springen; im Wasser aufsteigen
 	jump; swim upward in water
-Strg halten
-	Hold Ctrl
+~sprint~ halten
+	~sprint~ (hold)
 rennen
 	sprint
-Umschalt halten
-	Hold Shift
+~sneak~ halten
+	~sneak~ (hold)
 schleichen (man fällt nicht von Kanten); mit einem Schild in der Nebenhand: blocken
 	sneak (you will not fall off edges); with a shield in the off hand: block
 # {0} PlayerBody.WalkSpeed * pace:0.#, {1} PlayerBody.SprintSpeed * pace:0.#, {2} PlayerBody.SneakSpeed * pace:0.#
@@ -59,41 +61,45 @@ Gehen {0}, Rennen {1}, Schleichen {2} Blöcke je Sekunde. Im Wasser bist du nur 
 	Walking {0}, sprinting {1}, sneaking {2} blocks per second. In water you are only a little over half as fast.
 Halbe Stufen steigst du ohne Sprung. Auf ganze Blöcke musst du springen.
 	You walk up half steps without jumping. For full blocks you have to jump.
-Aus dem Wasser ans Ufer: Leertaste halten und gegen die Kante laufen.
-	To get out of the water: hold Space and move against the edge.
+Aus dem Wasser ans Ufer: ~jump~ halten und gegen die Kante laufen.
+	To get out of the water: hold ~jump~ and move against the edge.
 # {0} Vitals.SafeFallDistance:0.#, {1} Vitals.FallDamagePerBlock:0.#
 Ein Sturz tiefer als {0} Blöcke tut weh: Jeder Block darüber kostet {1} Leben, und Rüstung hilft nicht. Wasser und Leitern fangen dich ab.
 	Falling farther than {0} blocks hurts: every block beyond that costs {1} health, and armor does not help. Water and ladders break your fall.
-Leitern: dagegenlaufen oder Leertaste zum Klettern, Umschalt zum Hinabsteigen.
-	Ladders: walk into them or press Space to climb, Shift to go down.
-Linke Taste halten
-	Hold left button
+Leitern: dagegenlaufen oder ~jump~ zum Klettern, ~sneak~ zum Hinabsteigen.
+	Ladders: walk into them or press ~jump~ to climb, ~sneak~ to go down.
+~attack~ halten
+	~attack~ (hold)
 Block abbauen; was herausfällt, sammelst du beim Darüberlaufen ein
 	break a block; walk over whatever drops to pick it up
-Linksklick auf Tier oder Monster
-	Left-click an animal or monster
+~attack~ auf Tier oder Monster
+	~attack~ on an animal or monster
 schlagen
 	strike
-Linke Taste am Werkstück, am Amboss, mit Meißel
-	Left button on a workpiece, at the anvil, with a chisel
+~attack~ am Werkstück, am Amboss, mit Meißel
+	~attack~ on a workpiece, at the anvil, with a chisel
 klopfen, formen, schmieden, meißeln
 	knap, shape, forge, chisel
-Rechtsklick
-	Right-click
+~use~
+	=
 Block setzen; Tür, Truhe oder Station öffnen; Gegenstand benutzen; Trauben pflücken
 	place a block; open a door, chest or station; use an item; pick grapes
-Rechte Taste halten
-	Hold right button
+~use~ halten
+	~use~ (hold)
 reife Beeren pflücken, mit dem Messer Stecklinge schneiden, essen und trinken, sich oder andere Spieler verarzten, anzünden, Kadaver ausnehmen, melken, Waschpfanne auswaschen, Handmühle drehen, Obst pressen, Bogen spannen, Schusswaffe laden und anlegen
 	pick ripe berries, take cuttings with the knife, eat and drink, treat your own or another player's wounds, light fires, butcher carcasses, milk, wash out a panning dish, turn a hand mill, press fruit, draw a bow, load and aim a firearm
+~wheel~
+	=
 Feld der Schnellleiste wählen
 	choose a hotbar slot
 Abbauen und Bauen reichen etwa 5 Blöcke weit.
 	You can break and build up to about 5 blocks away.
+Hältst du beim Benutzen zugleich die Taste zum Rennen (~sprint~), legst oder nimmst du mehr auf einmal; der Eimer schöpft und gießt dann nur einen Liter.
+	Hold the sprint key (~sprint~) while you use something to put down or pick up more at once; the bucket then scoops and pours just one liter.
 Schleichen und Rechtsklick
 	Sneaking and right-clicking
-Mit gehaltener Umschalt-Taste tut der Rechtsklick etwas anderes:
-	While you hold Shift, right-click does something else:
+Beim Schleichen (~sneak~ halten) wirkt Benutzen (~use~) anders:
+	While sneaking (hold ~sneak~), using (~use~) does something else:
 Eichensamen auf Erde: pflanzen.
 	Acorns on soil: plant them.
 Trockengras oben auf festen Boden: eine Feuerstelle beginnen.
@@ -102,8 +108,8 @@ Feuerholz oben auf festen Boden: einen Holzstapel anlegen.
 	Firewood on top of solid ground: start a woodpile.
 Töpferware, Kochtopf und fast alles andere, was kein Block ist, auf den Boden: abstellen, bis zu vier je Block, dort, wohin du zeigst. Rechtsklick nimmt es wieder auf.
 	Pottery, a cooking pot and almost anything else that is not a block, on the ground: set it down where you point, up to four per block. Right-click picks it up again.
-Was sich stapeln lässt (Barren, Ziegel, Stöcke, Leder, Steine, Kohle, Erz …), auf den Boden: einen Haufen beginnen. Mit Strg legst und nimmst du mehr auf einmal, siehe Haufen und Ablagen am Boden.
-	Anything stackable (ingots, bricks, sticks, leather, stones, coal, ore …) on the ground: start a pile. With Ctrl you add or take more at once, see Piles and items on the ground.
+Was sich stapeln lässt (Barren, Ziegel, Stöcke, Leder, Steine, Kohle, Erz …), auf den Boden: einen Haufen beginnen. Mit ~sprint~ legst und nimmst du mehr auf einmal, siehe Haufen und Ablagen am Boden.
+	Anything stackable (ingots, bricks, sticks, leather, stones, coal, ore …) on the ground: start a pile. With ~sprint~ you add or take more at once, see Piles and items on the ground.
 Werkzeug, Waffe, Schild oder Angel an die Seite eines Blocks: anlehnen.
 	A tool, weapon, shield or fishing rod against the side of a block: lean it there.
 Tasche oder Rucksack auf den Boden: abstellen. An einer stehenden Tasche mit leerer Hand: samt Inhalt aufnehmen.
@@ -118,80 +124,140 @@ Sonst an Truhen, Türen und Stationen: den Block aus der Hand daneben setzen, st
 	On any other chest, door or station: place the block you are holding next to it instead of opening it.
 Auf einen Karren: anspannen oder abspannen.
 	On a cart: hitch or unhitch it.
-Tasten
-	Keys
-1 bis 9 und 0, Mausrad
-	1 to 9 and 0, mouse wheel
-Feld der Schnellleiste wählen (0 ist das zehnte)
-	choose a hotbar slot (0 is the tenth)
-Strg+1 bis 4
-	Ctrl+1 to 4
+~slots~, ~wheel~
+	=
+Feld der Schnellleiste wählen (~slot10~ ist das zehnte)
+	choose a hotbar slot (~slot10~ is the tenth)
+~bags~
+	=
 einen Taschenplatz wählen, um die Tasche hinzustellen oder wegzuwerfen
 	choose a bag slot, to set the bag down or throw it away
-E
+~inventory~
 	=
-Inventar und Herstellen; E oder Esc schließt
-	inventory and crafting; E or Esc closes it
-Q
+Inventar und Herstellen; ~inventory~ oder Esc schließt
+	inventory and crafting; ~inventory~ or Esc closes it
+~character~
 	=
-einen Gegenstand wegwerfen; Strg+Q den ganzen Stapel
-	throw away one item; Ctrl+Q throws the whole stack
+Charakterfenster; ~character~ oder Esc schließt
+	Character window; ~character~ or Esc closes it
+~drop~
+	=
+einen Gegenstand wegwerfen; ~dropstack~ den ganzen Stapel
+	throw away one item; ~dropstack~ throws the whole stack
+~swaphands~
+	=
 gewähltes Feld der Schnellleiste mit der Nebenhand tauschen
 	swap the selected hotbar slot with the off hand
-F
+~toolmode~
 	=
-am Werkstück (Ton, Stein, Bogenholz) und mit dem Hammer am Amboss: wählen, wie du arbeitest; mit Meißel: Würfelbreite; mit einer Schusswaffe: umbauen; sonst: Stirnlampe an oder aus
-	at a workpiece (clay, stone, bow wood) and with the hammer at the anvil: choose how you work; with a chisel: cube width; with a firearm: change its parts; otherwise: headlamp on or off
-R halten
-	Hold R
-Schusswaffe laden; mit Umschalt: entladen
-	load a firearm; with Shift: unload it
-B
+am Werkstück (Ton, Stein, Bogenholz) und mit dem Hammer am Amboss: wählen, wie du arbeitest; mit Meißel: Würfelbreite; mit einer Schusswaffe: umbauen
+	at a workpiece (clay, stone, bow wood) and with the hammer at the anvil: choose how you work; with a chisel: cube width; with a firearm: change its parts
+~headlamp~
+	=
+Stirnlampe an oder aus
+	headlamp on or off
+~reload~ halten
+	~reload~ (hold)
+Schusswaffe laden
+	load a firearm
+~unload~
+	=
+Schusswaffe entladen
+	unload a firearm
+~firemode~
 	=
 Schusswaffe: Einzelschuss oder Dauerfeuer, wenn sie beides kann
 	firearm: single shot or automatic fire, if it can do both
+~gunlamp~
+	=
 Waffenlampe an oder aus
 	weapon light on or off
+~mark~
+	=
 einen Marker auf die Karte setzen: auf das, was du anschaust, sonst dort, wo du stehst
 	put a marker on the map: on whatever you are looking at, otherwise where you stand
-H
+~lexicon~
 	=
 dieses Lexikon
 	this Lexicon
-große Karte; M oder Esc schließt
-	large map; M or Esc closes it
+~map~
+	=
+große Karte; ~map~ oder Esc schließt
+	large map; ~map~ or Esc closes it
+~minimap~
+	=
 kleine Karte oben rechts an oder aus
 	minimap at the top right, on or off
-T oder Enter
-	T or Enter
-Chat
+~infoboard~
 	=
+Info-Tafel an oder aus
+	info board on or off
+~chat~ oder ~chatalt~
+	~chat~ or ~chatalt~
 Chat gleich für einen Befehl öffnen
 	open the chat ready for a command
 Esc
 	=
 Pause; schließt offene Fenster
 	pause; closes open windows
-F3
+~debug~
 	=
 Angaben wie Bildrate und Position
 	details such as frame rate and position
 Das Lexikon
 	The Lexicon
-H öffnet es. Zeigt die Maus im Inventar auf einen Gegenstand oder blickst du auf einen Block, kommt gleich die passende Seite, sonst die zuletzt gelesene. H oder Esc schließt es. Es gibt auch den Knopf „Lexikon“ im Pausenmenü und ein „?“ in den Fenstern der Stationen.
-	H opens it. If the mouse is on an item in the inventory, or you are looking at a block, the matching page comes up right away; otherwise it is the page you read last. H or Esc closes it. There is also a “Lexicon” button in the pause menu and a “?” in the windows of the stations.
+~lexicon~ öffnet es. Zeigt die Maus im Inventar auf einen Gegenstand oder blickst du auf einen Block, kommt gleich die passende Seite, sonst die zuletzt gelesene. ~lexicon~ oder Esc schließt es. Es gibt auch den Knopf „Lexikon“ im Pausenmenü und ein „?“ in den Fenstern der Stationen.
+	~lexicon~ opens it. If the mouse is on an item in the inventory, or you are looking at a block, the matching page comes up right away; otherwise it is the page you read last. ~lexicon~ or Esc closes it. There is also a “Lexicon” button in the pause menu and a “?” in the windows of the stations.
 Im Inventar
 	In the inventory
 Linksklick
 	Left-click
 Stapel nehmen oder ablegen
 	pick up or put down a stack
+Rechtsklick
+	Right-click
 halben Stapel nehmen; einzeln ablegen
 	pick up half a stack; put down one at a time
 Umschalt + Linksklick
 	Shift + left-click
-schnell verschieben: Rüstung anlegen, zwischen Schnellleiste und Taschen, in Truhen und Stationen
-	move quickly: put on armor, between hotbar and bags, into chests and stations
+schnell verschieben: Rüstung anlegen, Schild in die Nebenhand, zwischen Schnellleiste und Taschen, in Truhen und Stationen
+	move quickly: put on armor, shield into the off hand, between hotbar and bags, into chests and stations
+Umschalt halten und ziehen
+	Hold Shift and drag
+jedes überfahrene Feld schnell verschieben
+	move every slot you pass over quickly
+Doppelklick
+	Double-click
+alles Gleiche aus Gepäck und offenem Behälter an den Mauszeiger sammeln, bis der Stapel voll ist
+	gather all of that kind from your pack and the open container onto the cursor until the stack is full
+Umschalt + Doppelklick
+	Shift + double-click
+alles Gleiche auf die andere Seite: zwischen Behälter und Gepäck, ohne Behälter zwischen Schnellleiste und Taschen
+	send all of that kind to the other side: between container and pack, or without a container between hotbar and bags
+~sort~ über einem Feld, Knopf „Sortieren“
+	~sort~ over a slot, button “Sort”
+Taschen oder Behälter ordnen; die Schnellleiste bleibt, wie sie ist
+	tidy your bags or the container; the hotbar stays as it is
+Knopf „Alles nehmen“
+	Button “Take all”
+den offenen Behälter ins Gepäck leeren, soweit es passt
+	empty the open container into your pack, as far as it fits
+Knopf „Gleiches einlagern“
+	Button “Store matching”
+aus den Taschen hineinlegen, wovon schon etwas darin liegt
+	put in from your bags what is already in there
+~swaphands~ über einem Feld
+	~swaphands~ over a slot
+mit der Nebenhand tauschen
+	swap with the off hand
+~repeatrecipe~
+	=
+das zuletzt benutzte Rezept wieder ins Raster legen; mit Umschalt so viele Portionen wie möglich
+	put the last recipe you used back into the grid; with Shift as many portions as possible
+Umschalt + „Ins Raster legen“
+	Shift + “Fill grid”
+so viele Portionen wie möglich einlegen
+	put in as many portions as possible
 Klick auf einen Taschenplatz
 	Click on a bag slot
 Tasche einstecken, tauschen oder samt Inhalt herausnehmen
@@ -204,14 +270,14 @@ Mausrad über einem Feld
 	Mouse wheel over a slot
 ein Stück hinüber (nach oben) oder herüber (nach unten): zwischen Gepäck und offenem Behälter; hängt etwas am Mauszeiger, eins aufnehmen oder ablegen
 	move one item over (up) or back (down) between your inventory and the open container; if the cursor is holding something, pick up or put down one
-1 bis 9 und 0 über einem Feld
-	1 to 9 and 0 over a slot
+~slots~ über einem Feld
+	~slots~ over a slot
 mit diesem Platz der Schnellleiste tauschen
 	swap with that hotbar slot
-Q über einem Feld
-	Q over a slot
-ein Stück wegwerfen; Strg+Q den Stapel
-	throw away one item; Ctrl+Q throws the stack
+~drop~ über einem Feld
+	~drop~ over a slot
+ein Stück wegwerfen; ~dropstack~ den Stapel
+	throw away one item; ~dropstack~ throws the stack
 Klick neben die Fenster
 	Click outside the windows
 wegwerfen, was am Mauszeiger hängt; Rechtsklick wirft ein Stück
@@ -226,14 +292,63 @@ das Fenster verschieben; es merkt sich seinen Platz
 	move the window; it remembers its place
 Gegenstandsliste rechts
 	Item list on the right
-Linksklick: Rezept; Rechtsklick: Verwendung; Mausrad: blättern
-	left-click: recipe; right-click: uses; mouse wheel: turn pages
+Linksklick: Rezept; Rechtsklick: Verwendung; Mausrad: blättern; „Nur Herstellbares“ zeigt, wofür du alles hast
+	left-click: recipe; right-click: uses; mouse wheel: turn pages; “Craftable only” shows what you have everything for
+Nachrücken und Block holen
+	Restocking and picking blocks
+Geht durch Bauen, Essen, Säen oder Schießen aus, was du in der Hand hast, oder zerbricht das Werkzeug, rückt Ersatz aus den Taschen nach. Werfen, Ablegen und Umräumen holt nichts nach. Abschalten lässt es sich in den Einstellungen unter „Steuerung“.
+	When what you hold runs out from building, eating, sowing or shooting, or your tool breaks, a replacement moves up from your bags. Throwing, putting down and rearranging bring nothing back. You can turn this off in the settings under “Controls”.
+~pickblock~ auf einen Block: Du nimmst ihn in die Hand, wenn du so einen in der Schnellleiste oder in den Taschen hast.
+	~pickblock~ on a block: you take it into your hand if you have one in your hotbar or bags.
+Wer ~drop~ gedrückt hält, wirft weiter, Stück für Stück.
+	Holding ~drop~ keeps throwing, one piece at a time.
 Bei offenem Inventar kannst du weitergehen. Behälter, von denen du dich entfernst, schließen sich. Solange Behälter daneben offen sind, macht ihnen die Gegenstandsliste Platz.
 	You can keep walking with the inventory open. Containers close when you move away from them. While containers are open beside it, the item list makes room for them.
 Im Schlaf
 	While sleeping
 Jede Bewegungstaste und jeder Mausklick weckt dich.
 	Any movement key and any mouse click wakes you up.
+~character~ öffnet das Charakterfenster: deine Figur mit dem, was sie trägt, und daneben, wie es dir geht. Es steht für sich oder neben dem Inventar (~inventory~); sind beide offen, ziehst du Stücke von einem ins andere. Im Boot öffnet die Taste es nur, solange schon ein Fenster offen ist.
+	~character~ opens the character window: your figure with what it wears and, next to it, how you are doing. It stands alone or next to the inventory (~inventory~); with both open, you drag pieces from one to the other. In a boat the key only opens it while a window is already open.
+Ausrüstung
+	Equipment
+Links der Figur liegen Rüstung (Kopf, Körper, Beine) und Nebenhand, rechts Stirnlampe und Kleidung. Mit gehaltener linker Taste drehst du die Figur.
+	Armor (head, body, legs) and the off hand are to the left of the figure, the headlamp and clothing to the right. Hold the left mouse button to turn the figure.
+Anziehen: das Stück in sein Feld legen oder im Inventar mit Umschalt + Klick. Ausziehen: herausnehmen oder Umschalt + Klick.
+	To put something on: place the piece in its slot, or Shift + click it in the inventory. To take it off: lift it out, or Shift + click it.
+Unter der Figur steht, was die Rüstung abhält und wie sie wärmt. Was sie kostet, siehst du rechts an Lauftempo, Verbandsdauer, Hungerrate und Treffsicherheit.
+	Below the figure you see what your armor keeps off and how it warms you. What it costs you shows on the right, under walking speed, bandaging time, hunger rate and accuracy.
+Körperwerte
+	Body values
+Wert
+	Value
+jetzt und höchstens; abwechslungsreiches Essen hebt den Höchstwert
+	now and at most; a varied diet raises the maximum
+# {0} Vitals.MaxSatiety:0
+bis {0}; ist sie leer, verlierst du Leben
+	up to {0}; when it is empty you lose health
+# {0} Vitals.NormalBodyTemperature:0, {1} Vitals.FreezingBodyTemperature:0.#
+gesund sind {0} °C; unter {1} °C frierst du und verlierst Leben
+	{0} °C is healthy; below {1} °C you freeze and lose health
+100 % ohne Last; schwere Rüstung macht langsamer
+	100 % with no load; heavy armor slows you down
+wie schnell Wunden von selbst heilen: 100 % im Stehen, mehr im Sitzen und im Bett, 0 % mit leerem Magen
+	how fast wounds heal by themselves: 100 % standing, more sitting or in bed, 0 % on an empty stomach
+wie lange du beim Verbinden hältst: 100 % ohne Rüstung, mit Rüstung länger
+	how long you hold while bandaging: 100 % without armor, longer in armor
+wie stark du gerade zehrst: Rüstung, Sitzen, Schlafen, Eis und harter Winter; Laufen und Rennen kommen dazu
+	how hard you are burning food right now: armor, sitting, sleeping, ice cream and harsh winter; walking and sprinting come on top
+mit Bogen, Armbrust und Wurfspeer; Rüstung nimmt davon
+	with bow, crossbow and throwing spear; armor takes some away
+wie schnell das Fadenkreuz beim Spannen zusammengeht
+	how fast the crosshair closes in while you draw
+# {0} string.Join(", ", CharacterSheet.Groups.Select(g => ItemRegi…, {1} Vitals.HealthPerNutrient:0.#
+Fünf Balken für {0}. Jeder volle Balken gibt {1} Leben dazu.
+	Five bars for {0}. Each full bar adds {1} health.
+Unten
+	At the bottom
+Datum, Lufttemperatur draußen und wie oft es in dieser Gegend regnet oder schneit, von „sehr selten“ bis „sehr häufig“.
+	Date, air temperature outside, and how often it rains or snows in this area, from “very rarely” to “very often”.
 Die ersten Tage
 	The first days
 Vom leeren Gepäck zu Werkzeug, Feuer und Essen. Die Reihenfolge ist ein Vorschlag.

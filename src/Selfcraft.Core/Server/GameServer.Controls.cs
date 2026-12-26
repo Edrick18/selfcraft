@@ -248,13 +248,19 @@ public sealed partial class GameServer
         }
         var cells = new HashSet<BlockPos>();
         var room = Rooms.Find(_world, p, cells);
-        if (room.IsRoom)
-        {
-            if (room.IsCellar) t = System.Math.Min(t, t + (Farming.CellarTemperature - t) * room.SoilWeight);
-            t = System.Math.Max(t, cells.Any(HeatsRoom) ? Vitals.HeatedHouseMinimum : Vitals.RoomMinimum);
-        }
+        if (room.IsRoom) t = UnkeptRoomAir(t, room, cells);
         _placeClimate[p] = (_workTick, t);
         return t;
+    }
+
+    /// <summary>
+    /// Luft in einem Raum, den weder Klimagerät, Heizkörper, Feuer, Eis noch Glasdach anders halten (<see cref="KeptClimate"/>), bei
+    /// <paramref name="air"/> draußen: Fühler am Steuerkasten und Info-Tafel rechnen damit.
+    /// </summary>
+    private double UnkeptRoomAir(double air, RoomInfo room, HashSet<BlockPos> cells)
+    {
+        if (room.IsCellar) air = System.Math.Min(air, air + (Farming.CellarTemperature - air) * room.SoilWeight);
+        return System.Math.Max(air, cells.Any(HeatsRoom) ? Vitals.HeatedHouseMinimum : Vitals.RoomMinimum);
     }
 
     /// <summary>

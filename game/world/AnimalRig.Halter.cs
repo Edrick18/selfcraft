@@ -7,7 +7,7 @@ namespace Selfcraft.Game.World;
 // Halfter am Kopf: ein zweites Netz am selben Gerüst, es macht jede Bewegung des Kopfes mit
 internal sealed partial class AnimalRig
 {
-    private readonly (EntityKind Kind, byte Variant) _who;
+    private readonly (EntityKind Kind, byte Variant, byte Breed) _who;
     private MeshInstance3D? _halter;
     private Vector3 _ring; // Ring unter dem Kinn, gemessen ab dem Kopfgelenk
     private int _headBone;
@@ -19,7 +19,7 @@ internal sealed partial class AnimalRig
     public void Harness(bool on)
     {
         if (_halter is not null) _halter.Visible = on;
-        if (!on || _halter is not null || AnimalMeshes.Halter(_who.Kind, _who.Variant) is not { } entry || AnimalFigures.HalterFor(_who.Kind, _who.Variant) is not { } fit) return;
+        if (!on || _halter is not null || AnimalMeshes.Halter(_who.Kind, _who.Variant, _who.Breed) is not { } entry || AnimalFigures.HalterFor(_who.Kind, _who.Variant, _who.Breed) is not { } fit) return;
         _halter = new MeshInstance3D { Mesh = entry.Mesh, Skin = entry.Skin, Skeleton = new NodePath("..") };
         _skeleton.AddChild(_halter);
         _halter.Put("item_light", _light);

@@ -2,8 +2,8 @@ using System.Numerics;
 
 namespace Selfcraft.Core.Figures;
 
-/// <summary>Womit ein Wesen zuschlägt: Biss, Kopfstoß, Geweih, Hauer, Hörner nach dem Aufbäumen, Pranke; Schlammarm, Steinkrallen; Hörner von unten (Rind); Dorn, Sprung mit Biss, Stampfen.</summary>
-public enum StrikeKind : byte { None, Bite, Butt, Gore, Hook, Rear, Paw, Slam, Hack, Toss, Spit, Pounce, Quake, Snap, Stab }
+/// <summary>Womit ein Wesen zuschlägt: Biss, Kopfstoß, Geweih, Hauer, Hörner nach dem Aufbäumen, Pranke; Schlammarm, Steinkrallen; Hörner von unten (Rind); Dorn, Sprung mit Biss, Stampfen; Tritt mit dem Vorderlauf (Hirsche ohne Geweih).</summary>
+public enum StrikeKind : byte { None, Bite, Butt, Gore, Hook, Rear, Paw, Slam, Hack, Toss, Spit, Pounce, Quake, Snap, Stab, Kick }
 
 /// <summary>Angriff, Zucken bei Treffern und Umfallen beim Tod. Längen in Beinlängen des Tiers.</summary>
 public static partial class AnimalMotion
@@ -136,6 +136,13 @@ public static partial class AnimalMotion
                 Turn(Joint.Neck, new(-0.35f, 0, 0), new(-0.72f, 0, 0));
                 Turn(Joint.Head, new(-0.55f, 0, 0), new(-0.7f, 0, 0));
                 break;
+            case StrikeKind.Kick: // Kopf hoch, vorn anheben und mit einem Vorderlauf zuschlagen
+                var hoof = side < 0 ? Joint.FrontLeft : Joint.FrontRight;
+                float back = Coat.Step(Hit + 0.05f, Hit + 0.25f, t); // danach setzt er den Lauf wieder auf
+                Stand(0.3f, 0.06f, 0.05f, -0.05f, -0.12f, 0.32f, (hoof, new Vector2(0.75f, -0.7f) * wind + new Vector2(0.5f, -1.15f) * hit * (1 - back)), wind);
+                Turn(Joint.Neck, new(0.05f, 0, 0), new(0.1f, 0, 0));
+                Turn(Joint.Head, new(-0.12f, 0, 0), new(0.05f, 0, 0));
+                break;
             case StrikeKind.Paw: // halb aufrichten, eine Pranke hoch, quer herunter
                 var leg = side < 0 ? Joint.FrontLeft : Joint.FrontRight;
                 float down = Coat.Step(Hit, Hit + 0.16f, t); // die Pranke fegt weiter bis zum Boden
@@ -199,7 +206,7 @@ public static partial class AnimalMotion
         GaitKind.Hulk => CollapseSeconds,
         GaitKind.Crab or GaitKind.Frog or GaitKind.Jelly => WaterFallSeconds,
         >= GaitKind.Fluke => 0.9f,
-        _ => 0.55f + 0.42f * gait.LegLength * scale,
+        _ => MathF.Min(1.08f, 0.55f + 0.42f * gait.LegLength * scale), // auch ein Elch liegt nach gut einer Sekunde
     };
 
     /// <summary>

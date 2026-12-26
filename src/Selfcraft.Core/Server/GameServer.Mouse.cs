@@ -23,6 +23,15 @@ public sealed partial class GameServer
             case SlotButton.DropOne or SlotButton.DropAll:
                 ThrowFrom(s, area, slot, button == SlotButton.DropAll);
                 return false;
+            case SlotButton.SwapOffhand:
+                SwapWithOffHand(s, area, slot);
+                return false;
+            case SlotButton.Collect:
+                Collect(s, area, slot); // GameServer.Tidying.cs
+                return false;
+            case SlotButton.MoveAll:
+                MoveAll(s, area, slot);
+                return false;
             case >= SlotButton.Number and < SlotButton.Number + Inventory.HotbarSize: return SwapWithHotbar(s, area, slot, button - SlotButton.Number);
             default: return false;
         }
@@ -192,6 +201,34 @@ public sealed partial class GameServer
         if (s.Inventory[hotbar].IsEmpty && !Bags.IsFilled(back)) s.Inventory.SetSlot(hotbar, back);
         else GiveOrDrop(s, back, s.Position + new Vec3d(0, 1, 0), send: false); // beim Herstellen kam ein Rest dazwischen
         return made;
+    }
+
+    // ---------------- Nebenhand ----------------
+
+    /// <summary>Taste X über einem Feld: mit der Nebenhand tauschen. Am Behälter wie ein Linksklick mit dem aus der Nebenhand, damit alle Regeln des Felds gelten.</summary>
+    private void SwapWithOffHand(PlayerSession s, SlotArea area, int slot)
+    {
+        if (area is SlotArea.Armor or SlotArea.Output or SlotArea.OffHand or SlotArea.Outside) return;
+        if (area == SlotArea.Inventory && s.Inventory.IsBagSlot(slot)) return; // eine Tasche trägt man nicht in der Nebenhand (dort zeigt das Feld nur ihr Abbild)
+        var there = StackAt(s, area, slot);
+        var off = s.OffHand;
+        if (there.IsEmpty && off.IsEmpty) return;
+        if (area == SlotArea.Inventory)
+        {
+            if (!off.IsEmpty && !s.Inventory.Accepts(slot, off)) return;
+            s.Inventory.SetSlot(slot, off);
+            s.OffHand = there;
+        }
+        else if (area == SlotArea.Grid && slot < Recipes.GridSize)
+        {
+            if (Bags.IsFilled(off)) return;
+            (s.Grid[slot], s.OffHand) = (off, there);
+        }
+        else if (!there.SameKind(off) && WindowOf(s, area) is { Kind: not ContainerKind.ArmorStand })
+        {
+            s.OffHand = ItemStack.Empty; // sonst gäbe es das während des Klicks zweimal
+            s.OffHand = ClickWith(s, off, area, slot, right: false, out _);
+        }
     }
 
     // ---------------- Wegwerfen ----------------

@@ -6,39 +6,85 @@ namespace Selfcraft.Core.Figures;
 public static partial class AnimalFigures
 {
     /// <summary>
-    /// Rotwild: Hirschkuh graubraun mit hellem Spiegel, Hirsch kräftiger mit dunkler Mähne und Geweih, Kitz mit großem Kopf, langen Läufen
-    /// und hellen Tupfen. Läufe und Bauch sind dunkel.
+    /// Körperbau einer Hirschrasse gegen den gemeinsamen Bauplan: Größe, Länge der Läufe, Tiefe, Breite und Länge des Rumpfs, wo der Kopf sitzt, Länge
+    /// der Schnauze, Größe des Kopfs, Dicke von Hals und Läufen, Breite der Hufe, Größe der Ohren.
     /// </summary>
-    private static Figure Deer(byte variant)
+    private sealed record DeerShape(float Size, float Legs, float Deep, float Wide, float Far, Vector3 Poll, float Snout, float Head, float Neck, float Leg, float Hoof, float Ear);
+
+    // Größen nach dem Leben und den Körpern in Vintage Story (Schulter etwa 0,85, 1,3, 2,0 und 1,1 Blöcke), alles vorläufig von Claude
+    private static readonly DeerShape[] DeerShapes =
+    [
+        new(0.82f, 1, 0.92f, 0.94f, 0.94f, new(0, 1.29f, -0.5f), 0.84f, 1, 0.84f, 0.88f, 0.92f, 1.2f),
+        new(1.24f, 1, 1, 1, 1, new(0, 1.3f, -0.56f), 1.08f, 1, 1.02f, 1, 1, 1),
+        new(1.65f, 1.17f, 1.08f, 1.06f, 0.95f, new(0, 1.24f, -0.63f), 1.62f, 1.08f, 1.3f, 0.93f, 1.12f, 1.2f),
+        new(1.06f, 0.88f, 1.1f, 1.13f, 1, new(0, 1.09f, -0.64f), 1.02f, 1.06f, 1.18f, 1.1f, 1.5f, 0.72f),
+    ];
+
+    /// <summary>
+    /// Hirsche, alle nach einem Bauplan mit eigenem Körperbau je Rasse. Das Reh ist klein, fuchsrot und hinten höher als vorn, mit grauem Gesicht, großen Ohren
+    /// und weißem Spiegel; der Bock trägt kurze Spieße. Der Rothirsch hat dunkle Läufe, eine Halsmähne und ein Geweih mit vielen Enden. Der Elch steht
+    /// schwarzbraun auf hohen hellen Läufen, mit Buckel, langer überhängender Schnauze, Kinnbart und Schaufeln. Das Rentier trägt den Kopf tief, hat eine helle
+    /// Mähne und breite Hufe, und auch die Kuh hat ein Geweih. Kitz und Rotwildkalb sind getupft, die Kälber von Elch und Rentier einfarbig.
+    /// </summary>
+    private static Figure Deer(byte variant, byte breed)
     {
-        bool stag = variant == Livestock.Male, fawn = Livestock.IsYoung(variant);
-        var b = new FigureBuilder();
-        var back = Coat.Rgb(fawn ? 0x86654A : stag ? 0x6E5640 : 0x7A6049);
-        var dark = Coat.Rgb(stag ? 0x33271F : 0x453528);
-        var pale = Coat.Rgb(0xB39C7C);
-        var white = Coat.Rgb(0xDDD2BE);
-        float w = stag ? 1.1f : fawn ? 0.84f : 1;
+        bool stag = variant == Livestock.Male, fawn = Livestock.IsYoung(variant), roe = breed == 0, red = breed == Breeds.RedDeer, moose = breed == Breeds.Moose, rein = breed == Breeds.Reindeer;
+        var shape = DeerShapes[breed < DeerShapes.Length ? breed : 0];
+        Vector3 Hue(int young, int bull, int cow) => Coat.Rgb(fawn ? young : stag ? bull : cow);
+        var back = moose ? Hue(0x7C5338, 0x43342A, 0x54402F) : rein ? Hue(0x4A3A2E, 0x6A5A4B, 0x76675A) : red ? Hue(0x8E6243, 0x87593A, 0x8C674A) : Hue(0x87603F, 0x8C5F3E, 0x936848);
+        var dark = moose ? Hue(0x523626, 0x211A16, 0x2C221B) : rein ? Hue(0x2E2520, 0x3B312A, 0x443931) : red ? Hue(0x453528, 0x33271F, 0x453528) : Hue(0x5E432E, 0x5B4431, 0x634B37);
+        var pale = moose ? Hue(0x9A7252, 0x9C8E7C, 0xA59785) : rein ? Hue(0x7A6654, 0xCFC5B4, 0xCBC0AE) : Coat.Rgb(red ? 0xB39C7C : 0xCDB08A);
+        var white = Coat.Rgb(red ? 0xDDCDB0 : 0xE9E3D6);
+        var grey = Coat.Rgb(0x7E7468); // Gesicht des Rehs
 
-        Spine(b, body: new(0, 0.86f, 0), neck: new(0, 0.94f, -0.34f), head: new(0, 1.29f, -0.55f), jaw: new(0, 1.26f, -0.62f), eyes: new(0, 1.35f, -0.625f),
-            ear: new(0.07f, 1.39f, -0.55f), tail: new(0, 0.97f, 0.47f), tailTip: new(0, 0.87f, 0.51f));
-        LegPivots(b, Joint.FrontLeft, new(0.105f, 0.8f, -0.28f), new(0.105f, 0.42f, -0.29f), new(0.105f, 0.1f, -0.28f));
-        LegPivots(b, Joint.BackLeft, new(0.105f, 0.82f, 0.3f), new(0.11f, 0.43f, 0.43f), new(0.11f, 0.1f, 0.39f));
+        // Pelz und Bildpunkte so fein wie bei den Blöcken, auch an den Großen
+        float grain = MathF.Max(1, shape.Size);
+        var b = new FigureBuilder { Texels = (int)MathF.Round(32 * grain) };
+        Vector3 Pelt(Vector3 c, Vector3 p, Vector3 n, Vector3 flow, float strength = 1) => Coat.Pelt(c, p * grain, n, flow, strength);
+        Vector3 Horn(Vector3 c, Vector3 p, float strength = 0.12f) => Coat.Grain(c, p * grain, strength);
 
-        // Rumpf: Rücken graubraun, nach unten dunkler, am Hinterteil der helle Spiegel mit dunklem Rand
-        Vector3 Body(Vector3 p, Vector3 n)
+        // Bauplan → Rasse: unter dem Bauch zählt die Länge der Läufe, darüber die Tiefe des Rumpfs
+        const float Belly = 0.7f;
+        float w = shape.Wide * (stag ? 1.09f : fawn ? 0.88f : 1), deep = shape.Deep * (fawn ? 0.93f : 1), legs = shape.Legs;
+        float Y(float y) => y < Belly ? y * legs : Belly * legs + (y - Belly) * deep;
+        Vector3 M(float x, float y, float z) => new(x * w, Y(y), z * shape.Far);
+        Vector3 Plan(Vector3 p) => new(p.X / w, p.Y < Belly * legs ? p.Y / legs : Belly + (p.Y - Belly * legs) / deep, p.Z / shape.Far); // zurück: Farben messen am Bauplan
+        void Trunk(Joint joint, Vector3 from, Vector3 to, float width, float up, float down, Paint paint) =>
+            b.Beam(joint, M(from.X, from.Y, from.Z), M(to.X, to.Y, to.Z), width * w, up * deep, down * deep, paint);
+
+        var poll = shape.Poll;
+        var neck = M(0, 0.94f, -0.34f);
+        float grow = shape.Head * (fawn ? 1.26f : stag ? 1.06f : 1), snout = shape.Snout * (fawn ? 0.7f : 1);
+        var middle = new Vector3(0, 1.29f, -0.55f);
+        Vector3 H(float x, float y, float z) => poll + new Vector3(x, y, z) - middle;
+        Vector3 Grown(Vector3 p) => poll + (p - poll) * grow;
+        Spine(b, body: M(0, 0.86f, 0), neck, head: poll, jaw: Grown(H(0, 1.26f, -0.62f)), eyes: Grown(H(0, 1.35f, -0.625f)),
+            ear: Grown(H(0.07f, 1.39f, -0.55f)), tail: M(0, 0.97f, 0.47f), tailTip: M(0, 0.87f, 0.51f));
+        LegPivots(b, Joint.FrontLeft, M(0.105f, 0.8f, -0.28f), M(0.105f, 0.42f, -0.29f), M(0.105f, 0.1f, -0.28f));
+        LegPivots(b, Joint.BackLeft, M(0.105f, 0.82f, 0.3f), M(0.11f, 0.43f, 0.43f), M(0.11f, 0.1f, 0.39f));
+
+        // Rumpf: Farben gemessen am Bauplan
+        Vector3 Body(Vector3 at, Vector3 n)
         {
+            var p = Plan(at);
+            float y = p.Y + 0.05f * Coat.Noise(p, 12);
             var c = Coat.Mix(back, back * 1.18f, Coat.Step(0.6f, 1f, n.Y));
-            c = Coat.Mix(c, dark, Coat.Step(0.82f, 0.64f, p.Y + 0.05f * Coat.Noise(p, 12)) * 0.85f);
-            c = Coat.Mix(c, dark, Coat.Step(0.6f, 1f, n.Y) * Coat.Step(0.05f, 0.02f, MathF.Abs(p.X)) * 0.6f); // Aalstrich
-            if (stag) c = Coat.Mix(c, dark, Coat.Step(-0.26f, -0.42f, p.Z + 0.06f * Coat.Noise(p, 10, 1)) * 0.8f); // Übergang zur Mähne
-            if (fawn && n.Y > -0.2f && Spot(p)) c = Coat.Mix(white, back, 0.2f);
-            if (p.Z > 0.3f)
+            if (roe) c = Coat.Mix(c, pale, Coat.Step(0.76f, 0.66f, y) * 0.6f); // heller Bauch
+            else if (rein) c = Coat.Mix(Coat.Mix(c, pale, Coat.Step(0.88f, 0.84f, y) * Coat.Step(0.74f, 0.79f, y) * 0.5f), dark, Coat.Step(0.79f, 0.72f, y) * 0.75f); // heller Streif an der Flanke
+            else c = Coat.Mix(c, dark, Coat.Step(0.82f, 0.64f, y) * 0.85f);
+            if (moose) c = Coat.Mix(c, back * 1.5f, Coat.Step(1.0f, 1.1f, y) * Coat.Noise(p with { Z = p.Z * 0.4f }, 16, 2) * 0.5f); // graue Haarspitzen auf dem Buckel
+            if (!roe) c = Coat.Mix(c, dark, Coat.Step(0.6f, 1f, n.Y) * Coat.Step(0.05f, 0.02f, MathF.Abs(p.X)) * 0.6f); // Aalstrich
+            if (red && stag) c = Coat.Mix(c, dark, Coat.Step(-0.26f, -0.42f, p.Z + 0.06f * Coat.Noise(p, 10, 1)) * 0.8f); // Übergang zur Mähne
+            if (rein && !fawn) c = Coat.Mix(c, pale, Coat.Step(-0.2f, -0.4f, p.Z + 0.08f * Coat.Noise(p, 9, 1)) * Coat.Step(0.74f, 0.8f, y) * 0.8f);
+            if (fawn && (roe || red) && n.Y > -0.2f && Spot(p)) c = Coat.Mix(white, back, 0.2f);
+            if (p.Z > 0.3f && !moose)
             {
-                float edge = MathF.Abs(p.X) - (0.05f + 0.5f * MathF.Max(0, p.Y - 0.76f)); // nach unten schmaler
-                if (n.Z > 0.5f && p.Y > 0.72f) c = edge < 0 ? white : edge < 0.032f ? dark : c;
-                else if (n.Y > 0.5f && p.Z > 0.4f) c = Coat.Mix(c, white, 0.7f);
+                // Spiegel: beim Reh ein großer weißer Fleck, beim Rothirsch gelblich mit dunklem Rand, nach unten schmaler
+                float edge = MathF.Abs(p.X) - ((roe ? 0.08f : 0.05f) + 0.5f * MathF.Max(0, p.Y - 0.76f));
+                if (n.Z > 0.5f && p.Y > 0.72f) c = edge < 0 ? white : edge < 0.032f && red ? dark : c;
+                else if (n.Y > 0.5f && p.Z > (roe ? 0.46f : 0.4f)) c = Coat.Mix(c, white, 0.7f);
             }
-            return Coat.Pelt(c, p, n, new Vector3(0, -0.6f, 1));
+            return Pelt(c, at, n, new Vector3(0, -0.6f, 1), moose || rein ? 1.3f : 1);
         }
         static bool Spot(Vector3 p)
         {
@@ -46,103 +92,256 @@ public static partial class AnimalFigures
             float v = p.Y * 12, u = p.Z * 9 + (MathF.Floor(v) % 2) * 0.5f;
             return p.Y > 0.8f && new Vector2(u - MathF.Floor(u) - 0.5f, (v - MathF.Floor(v) - 0.5f) * 0.75f).Length() < 0.22f && Coat.Hash((int)MathF.Floor(u), (int)MathF.Floor(v), p.X > 0 ? 1 : 2) > 0.2f;
         }
-        b.Beam(Joint.Body, new(0, 0.9f, 0.5f), new(0, 0.93f, 0.17f), 0.31f * w, 0.115f, 0.225f, Body); // Kruppe
-        b.Beam(Joint.Body, new(0, 0.9f, 0.26f), new(0, 0.885f, -0.1f), 0.335f * w, 0.115f, 0.215f, Body); // Bauch
-        b.Beam(Joint.Body, new(0, 0.875f, -0.03f), new(0, 0.91f, -0.42f), 0.35f * w, 0.135f, 0.25f, Body); // Brust
-        b.Beam(Joint.Body, new(0, 0.98f, -0.04f), new(0, 1.03f, -0.37f), 0.17f * w, 0.05f, 0.03f, Body); // Widerrist
-        b.Beam(Joint.Body, new(0, 0.8f, -0.37f), new(0, 0.86f, -0.47f), 0.22f * w, 0.12f, 0.1f, Body); // Vorderbrust
+        float rump = roe ? 0.035f : moose ? -0.03f : 0; // das Reh ist hinten überbaut, der Elch fällt nach hinten ab
+        Trunk(Joint.Body, new(0, 0.9f + rump, 0.5f), new(0, 0.93f + rump * 0.6f, 0.17f), 0.31f, 0.115f, 0.225f, Body); // Kruppe
+        Trunk(Joint.Body, new(0, 0.9f, 0.26f), new(0, 0.885f, -0.1f), 0.335f, 0.115f, 0.215f, Body); // Bauch
+        Trunk(Joint.Body, new(0, 0.875f, -0.03f), new(0, 0.91f, -0.42f), 0.35f, 0.135f, 0.25f, Body); // Brust
+        if (roe) Trunk(Joint.Body, new(0, 0.97f, -0.04f), new(0, 1.01f, -0.37f), 0.17f, 0.045f, 0.03f, Body); // Widerrist
+        else Trunk(Joint.Body, new(0, 0.98f, -0.04f), new(0, 1.03f, -0.37f), 0.17f, 0.05f, 0.03f, Body);
+        if (moose)
+        {
+            // Buckel: steigt vom Rücken her sanft an und fällt zum Hals ab
+            float hump = fawn ? 0.5f : 1;
+            Trunk(Joint.Body, new(0, 1.0f, 0.14f), new(0, 1.07f + 0.02f * hump, -0.17f), 0.215f, 0.045f * hump, 0.06f, Body);
+            Trunk(Joint.Body, new(0, 1.075f + 0.02f * hump, -0.13f), new(0, 1.04f + 0.02f * hump, -0.41f), 0.205f, 0.06f * hump, 0.09f, Body);
+        }
+        if (roe) Trunk(Joint.Body, new(0, 0.82f, -0.37f), new(0, 0.88f, -0.44f), 0.2f, 0.1f, 0.09f, Body);
+        else Trunk(Joint.Body, new(0, 0.8f, -0.37f), new(0, 0.86f, -0.47f), 0.22f, 0.12f, 0.1f, Body); // Vorderbrust
 
-        // Hals: beim Hirsch mit dichter dunkler Mähne an der Kehle
+        // Hals: von der Brust zum Hinterkopf; Stellen darauf nach Anteil und Abstand (positiv: Nacken)
+        Vector3 root = M(0, 0.86f, -0.28f), crown = poll + new Vector3(0, 0.02f, -0.01f), rise = Vector3.Normalize(crown - root), nape = new(0, -rise.Z, rise.Y);
+        Vector3 N(float along, float off, float x = 0) => Vector3.Lerp(root, crown, along) + nape * off + new Vector3(x, 0, 0);
         Vector3 Neck(Vector3 p, Vector3 n)
         {
-            var c = stag ? Coat.Mix(dark, back, Coat.Step(1.12f, 1.36f, p.Y + 0.05f * Coat.Noise(p, 12)) * 0.8f) : Coat.Mix(back, pale, Coat.Step(0.2f, -0.8f, n.Y) * 0.5f);
-            return Coat.Pelt(c, p, n, new Vector3(0, -1, 0.3f), stag ? 1.2f : 0.8f);
+            float along = Vector3.Dot(p - root, rise) / (crown - root).Length() + 0.12f * Coat.Noise(p, 12), off = Vector3.Dot(p - root, nape);
+            var c = red && stag ? Coat.Mix(dark, back, Coat.Step(0.65f, 1.1f, along) * 0.8f)
+                : rein && !fawn ? Coat.Mix(pale, back, Coat.Step(0.0f, 0.1f, off) * 0.45f)
+                : moose ? Coat.Mix(back, dark, 0.35f)
+                : Coat.Mix(back, pale, Coat.Step(0.2f, -0.8f, n.Y) * 0.5f);
+            return Pelt(c, p, n, new Vector3(0, -1, 0.3f), red && stag || rein ? 1.2f : 0.8f);
         }
-        float thick = stag ? 1.3f : fawn ? 0.9f : 1;
-        b.Beam(Joint.Neck, new(0, 0.86f, -0.28f), new(0, 1.09f, -0.46f), 0.2f * thick, 0.1f, 0.13f * thick, Neck);
-        b.Beam(Joint.Neck, new(0, 1.03f, -0.42f), new(0, 1.31f, -0.56f), 0.155f * thick, 0.085f, 0.095f * thick, Neck);
-        if (stag)
+        float thick = shape.Neck * (fawn ? 0.9f : stag ? red ? 1.27f : 1.12f : 1);
+        b.Beam(Joint.Neck, root, N(0.55f, 0), 0.2f * thick, 0.1f * MathF.Max(1, thick * 0.9f), 0.13f * thick, Neck);
+        b.Beam(Joint.Neck, N(0.42f, 0), crown, 0.155f * thick, 0.085f, 0.095f * thick, Neck);
+        if (red && stag)
         {
-            b.Beam(Joint.Neck, new(0, 0.93f, -0.47f), new(0, 1.17f, -0.6f), 0.17f, 0.05f, 0.06f, Neck); // Kehlmähne
-            FigureBuilder.Both(s => b.Fringe(Joint.Neck, new(s * 0.08f, 0.88f, -0.46f), new(s * 0.075f, 1.12f, -0.605f), new(0, -1, -0.35f), 0.13f, Neck, 0.85f));
-            FigureBuilder.Both(s => b.Fringe(Joint.Body, new(s * 0.1f, 0.66f, -0.44f), new(s * 0.13f, 0.62f, -0.12f), new(0, -1, 0), 0.07f, Body, 0.6f));
+            b.Beam(Joint.Neck, N(0.33f, -0.125f), N(0.82f, -0.105f), 0.17f, 0.05f, 0.065f, Neck); // Kehlmähne
+            FigureBuilder.Both(s => b.Fringe(Joint.Neck, N(0.24f, -0.14f, s * 0.093f), N(0.78f, -0.13f, s * 0.091f), new(0, -1, -0.35f), 0.15f, Neck, 0.85f));
+            FigureBuilder.Both(s => b.Fringe(Joint.Body, M(s * 0.1f, 0.66f, -0.44f), M(s * 0.13f, 0.62f, -0.12f), new(0, -1, 0), 0.07f, Body, 0.6f));
+        }
+        if (rein && !fawn)
+        {
+            // helle Mähne: hängt am ganzen Hals bis unter die Brust
+            float mane = stag ? 0.22f : 0.15f;
+            b.Beam(Joint.Neck, N(0.12f, -0.12f), N(0.84f, -0.1f), 0.135f * thick, 0.05f, 0.055f, Neck);
+            FigureBuilder.Both(s =>
+            {
+                b.Fringe(Joint.Neck, N(0.02f, -0.12f, s * 0.077f * thick), N(0.86f, -0.125f, s * 0.075f * thick), new(0, -1, -0.12f), mane, Neck, 0.95f);
+                b.Fringe(Joint.Neck, N(0.06f, -0.15f, s * 0.03f), N(0.8f, -0.15f, s * 0.03f), new(0, -1, -0.12f), mane * 1.1f, Neck, 0.95f);
+            });
         }
 
         // Kopf: Schädel und schräg abfallende Schnauze, eigener Kiefer
+        float drop = moose ? 0.1f : rein ? 0.1f : 0.115f, broad = moose ? 1.12f : rein ? 1.22f : roe ? 0.92f : 1; // die lange Schnauze des Elchs fällt flacher ab, die des Rentiers ist breit
+        var nose = new Vector3(0, 1.345f - drop * snout, -0.65f - 0.2f * snout);
         void Head()
         {
-            float snout = fawn ? 0.7f : 1; // Kitze haben kurze Schnauzen
+            Vector3 At(Vector3 p) => middle + (p - poll) / grow; // Farben am Bauplan messen
             Vector3 Face(Vector3 p, Vector3 n)
             {
+                var a = At(p);
                 var c = Coat.Mix(back * 0.98f, dark, Coat.Step(0.4f, 0.9f, n.Y) * 0.35f);
-                c = Coat.Mix(c, pale, Coat.Step(0.062f, 0.03f, new Vector2(p.Z + 0.625f, p.Y - 1.35f).Length()) * 0.75f); // heller Augenring
-                c = Coat.Mix(c, pale, Coat.Step(1.3f, 1.25f, p.Y) * 0.55f);
-                return Coat.Pelt(c, p, n, new Vector3(0, 0.3f, 1), 0.6f);
+                if (roe && !fawn) c = Coat.Mix(c, grey, Coat.Step(-0.6f, -0.68f, a.Z) * 0.75f);
+                if (rein && !fawn) c = Coat.Mix(c, dark, 0.35f);
+                c = Coat.Mix(c, pale, Coat.Step(0.062f, 0.03f, new Vector2(a.Z + 0.625f, a.Y - 1.35f).Length()) * (moose ? 0.35f : 0.75f)); // heller Augenring
+                c = Coat.Mix(c, pale, Coat.Step(1.3f, 1.25f, a.Y) * (moose ? 0 : 0.55f));
+                return Pelt(c, p, n, new Vector3(0, 0.3f, 1), 0.6f);
             }
-            var nose = new Vector3(0, 1.345f - 0.115f * snout, -0.65f - 0.2f * snout);
-            b.Beam(Joint.Head, new(0, 1.35f, -0.5f), new(0, 1.325f, -0.68f), 0.165f, 0.075f, 0.085f, Face); // Schädel
-            b.Beam(Joint.Head, new(0, 1.36f, -0.625f), nose, 0.105f, 0.05f, 0.05f, (p, n) => p.Z < nose.Z + 0.034f * snout ? Coat.Mix(white, pale, 0.6f) : Face(p, n)); // Schnauze
-            b.Beam(Joint.Head, nose + new Vector3(0, 0.028f, 0.03f), nose + new Vector3(0, 0.014f, -0.016f), 0.085f, 0.03f, 0.042f, (p, _) => Coat.Grain(Coat.Rgb(0x1E1916), p)); // Nase
-            b.Beam(Joint.Jaw, new(0, 1.275f, -0.58f), nose + new Vector3(0, -0.052f, 0.03f), 0.085f, 0.03f, 0.028f, (p, n) => Coat.Pelt(p.Z < nose.Z + 0.07f ? Coat.Mix(white, pale, 0.4f) : pale, p, n, Vector3.UnitZ, 0.5f));
-            SquareEyes(b, new Vector3(0.083f, 1.35f, -0.625f), new Vector2(0.05f, 0.042f));
+            Vector3 Muzzle(Vector3 p, Vector3 n)
+            {
+                float left = At(p).Z - nose.Z; // bis zur Nasenspitze
+                if (roe) return left < 0.075f && left > 0.034f ? Horn(Coat.Rgb(0x2A2320), p) : left <= 0.034f ? Coat.Mix(white, pale, 0.2f) : Face(p, n); // schwarzes Nasenband, weiße Lippe
+                if (moose) return Pelt(Coat.Mix(Coat.Mix(back, dark, 0.3f), pale, Coat.Step(0.16f, 0.02f, left) * 0.45f), p, n, Vector3.UnitZ, 0.6f);
+                if (rein) return Pelt(Coat.Mix(Coat.Mix(back, dark, 0.5f), white, Coat.Step(0.075f, 0.03f, left) * (fawn ? 0.45f : 0.8f)), p, n, Vector3.UnitZ, 0.6f); // behaarte helle Nase
+                return left < 0.034f * snout ? Coat.Mix(white, pale, 0.6f) : Face(p, n);
+            }
+            Vector3 J(Vector3 p) => H(p.X, p.Y, p.Z);
+            b.Beam(Joint.Head, H(0, 1.35f, -0.5f), H(0, 1.325f, -0.68f), 0.165f, 0.075f, 0.085f, Face); // Schädel
+            b.Beam(Joint.Head, H(0, 1.36f, -0.625f), J(nose), 0.105f * broad, moose ? 0.058f : 0.05f, moose ? 0.064f : 0.05f, Muzzle); // Schnauze
+            if (moose)
+            {
+                // wulstige Nase, die Oberlippe hängt über
+                b.Beam(Joint.Head, J(nose + new Vector3(0, 0.05f, 0.12f)), J(nose + new Vector3(0, -0.028f, -0.024f)), 0.134f, 0.05f, 0.078f, Muzzle);
+                FigureBuilder.Both(s => b.Box(Joint.Head, J(nose + new Vector3(s * 0.052f, 0.0f, -0.022f)), new(0.02f, 0.032f, 0.03f), (p, _) => Horn(Coat.Rgb(0x15110F), p))); // Nüstern
+            }
+            else b.Beam(Joint.Head, J(nose + new Vector3(0, 0.028f, 0.03f)), J(nose + new Vector3(0, 0.014f, -0.016f)), rein ? 0.06f : 0.085f * broad, 0.03f, 0.042f, (p, _) => Horn(Coat.Rgb(rein ? 0x3A302B : 0x1E1916), p)); // Nase
+            b.Beam(Joint.Jaw, H(0, 1.275f, -0.58f), J(nose + new Vector3(0, moose ? -0.082f : -0.052f, moose ? 0.06f : 0.03f)), 0.085f * broad, 0.03f, 0.028f,
+                (p, n) => Pelt(moose ? Coat.Mix(back, pale, 0.25f) : At(p).Z < nose.Z + 0.07f ? Coat.Mix(white, pale, 0.4f) : rein ? Coat.Mix(back, pale, 0.4f) : pale, p, n, Vector3.UnitZ, 0.5f));
+            SquareEyes(b, H(0.083f, 1.35f, -0.625f), moose ? new Vector2(0.044f, 0.038f) : new Vector2(0.05f, 0.042f));
 
             // Ohren: schräge Platten, innen hell
             FigureBuilder.Both(s =>
             {
-                var root = new Vector3(s * 0.06f, 1.4f, -0.55f);
-                Vector3 Ear(Vector3 p, Vector3 n) => Coat.Pelt(n.Z < -0.5f ? Coat.Mix(pale, white, 0.3f) : Coat.Mix(back, dark, 0.4f), p, n, Vector3.UnitY, 0.6f);
-                b.Beam(Of(s, Joint.EarLeft), root, root + new Vector3(s * 0.085f, 0.055f, 0.015f), 0.022f, 0.036f, 0.036f, Ear);
-                b.Beam(Of(s, Joint.EarLeft), root + new Vector3(s * 0.07f, 0.045f, 0.012f), root + new Vector3(s * 0.15f, 0.105f, 0.026f), 0.018f, 0.025f, 0.025f, Ear);
+                float e = shape.Ear;
+                var at = H(s * 0.06f, 1.4f, -0.55f);
+                var tip = roe ? new Vector3(s * 0.062f, 0.09f, 0.012f) : new Vector3(s * 0.085f, 0.055f, 0.015f); // beim Reh hoch aufgestellt
+                Vector3 Ear(Vector3 p, Vector3 n) => Pelt(n.Z < -0.5f ? Coat.Mix(pale, white, moose ? 0 : 0.3f) : Coat.Mix(back, dark, 0.4f), p, n, Vector3.UnitY, 0.6f);
+                b.Beam(Of(s, Joint.EarLeft), at, at + tip * e, 0.022f, 0.036f * e, 0.036f * e, Ear);
+                b.Beam(Of(s, Joint.EarLeft), at + tip * 0.82f * e, at + tip * 1.8f * e, 0.014f, 0.025f * e, 0.025f * e, Ear);
             });
+            if (moose && !fawn)
+            {
+                // Kinnbart: ein Hautlappen mit langen Haaren, hängt frei
+                float bell = stag ? 1 : 0.6f;
+                Vector3 Beard(Vector3 p, Vector3 n) => Pelt(Coat.Mix(back, dark, 0.7f), p, n, -Vector3.UnitY, 1.2f);
+                var hang = H(0, 1.24f, -0.63f);
+                b.Pivot(Joint.Beard, Joint.Head, hang.X, hang.Y, hang.Z);
+                b.Beam(Joint.Beard, hang + new Vector3(0, 0.02f, 0), hang + new Vector3(0, -0.13f * bell, 0.012f), 0.05f, 0.052f, 0.048f, Beard);
+                b.Beam(Joint.Beard, hang + new Vector3(0, -0.1f * bell, 0.009f), hang + new Vector3(0, -0.21f * bell, 0.018f), 0.036f, 0.03f, 0.028f, Beard);
+                FigureBuilder.Both(s => b.Fringe(Joint.Beard, hang + new Vector3(s * 0.029f, -0.09f * bell, -0.04f), hang + new Vector3(s * 0.0285f, -0.09f * bell, 0.05f), new(0, -1, 0), 0.19f * bell, Beard, 0.95f));
+            }
         }
-        b.Scaled(new Vector3(0, 1.29f, -0.55f), fawn ? 1.26f : stag ? 1.1f : 1, Head);
+        b.Scaled(poll, grow, Head);
 
-        // Schwanz: kurzer Wedel, oben braun, unten weiß
-        Vector3 Tail(Vector3 p, Vector3 n) => Coat.Pelt(n.Z > 0.3f ? Coat.Mix(back, dark, 0.4f) : white, p, n, -Vector3.UnitY, 0.8f);
-        b.Beam(Joint.Tail, new(0, 1.0f, 0.475f), new(0, 0.885f, 0.525f), 0.07f, 0.022f, 0.02f, Tail);
-        b.Beam(Joint.TailTip, new(0, 0.9f, 0.52f), new(0, 0.81f, 0.54f), 0.052f, 0.017f, 0.016f, Tail);
+        // Schwanz: kurzer Wedel, oben braun, unten hell; beim Reh nur ein Stummel im Spiegel
+        Vector3 Tail(Vector3 p, Vector3 n) => Pelt(roe ? white : n.Z > 0.3f ? Coat.Mix(back, dark, 0.4f) : moose ? back : white, p, n, -Vector3.UnitY, 0.8f);
+        float tail = roe ? 0.45f : moose ? 0.6f : 1;
+        b.Beam(Joint.Tail, M(0, 1.0f, 0.475f), M(0, 1.0f - 0.115f * tail, 0.525f), 0.07f, 0.022f, 0.02f, Tail);
+        b.Beam(Joint.TailTip, M(0, 1.0f - 0.1f * tail, 0.52f), M(0, 1.0f - 0.19f * tail, 0.54f), 0.052f, 0.017f, 0.016f, Tail);
 
-        // Beine: Schulter und Keule als Platten außen am Rumpf, darunter dünne dunkle Läufe und schwarze Hufe
-        Vector3 LegCoat(Vector3 p, Vector3 n)
+        // Beine: Schulter und Keule als Platten außen am Rumpf, darunter dünne Läufe und schwarze Hufe
+        float hoof = 0.056f / legs;
+        Vector3 LegCoat(Vector3 at, Vector3 n)
         {
-            if (p.Y < 0.056f) return Coat.Grain(Coat.Rgb(0x1D1815), p);
-            var c = Coat.Mix(dark * 0.92f, Coat.Mix(back, dark, 0.35f), Coat.Step(0.5f, 0.72f, p.Y + 0.05f * Coat.Noise(p, 12)));
+            if (at.Y < 0.056f) return Horn(Coat.Rgb(0x1D1815), at);
+            var p = Plan(at);
+            float y = p.Y + 0.05f * Coat.Noise(p, 12);
+            Vector3 low = moose ? pale : roe ? Coat.Mix(back, dark, 0.15f) : dark * 0.92f, high = moose ? Coat.Mix(back, dark, 0.7f) : roe ? back : Coat.Mix(back, dark, 0.35f);
+            var c = Coat.Mix(low, high, Coat.Step(0.5f, 0.72f, y));
             if (p.Y > 0.62f) c = Coat.Mix(c, back, Coat.Step(0.66f, 0.82f, p.Y));
-            if (stag && p.Z < 0) c = Coat.Mix(c, dark, 0.35f);
-            if (fawn && Spot(p)) c = Coat.Mix(white, back, 0.2f);
-            return Coat.Pelt(c, p, n, -Vector3.UnitY, 0.8f);
+            if (rein && !fawn) c = Coat.Mix(c, white, Coat.Step(hoof + 0.05f, hoof + 0.03f, p.Y) * 0.8f); // heller Ring über dem Huf
+            if (stag && p.Z < 0 && !roe && p.Y > 0.5f) c = Coat.Mix(c, dark, 0.35f);
+            if (fawn && (roe || red) && Spot(p)) c = Coat.Mix(white, back, 0.2f);
+            return Pelt(c, at, n, -Vector3.UnitY, 0.8f);
         }
-        float leg = stag ? 1.1f : fawn ? 1.05f : 1;
+        float leg = shape.Leg * (stag ? 1.1f : fawn ? 1.05f : 1);
         FigureBuilder.Both(s =>
         {
-            Vector3 V(float x, float y, float z) => new(s * x * (0.6f + 0.4f * w), y, z);
+            Vector3 V(float x, float y, float z) => new(s * x * (0.6f + 0.4f * w), Y(y), z * shape.Far);
             void Leg(Joint joint, Vector3 from, Vector3 to, float width, float front, float behind) => b.Beam(joint, from, to, width * leg, front * leg, behind * leg, LegCoat);
+            void Hoof(Joint joint, float x, float z) =>
+                b.Beam(joint, V(x, 0, z) with { Y = 0.055f }, V(x, 0, z - 0.004f) with { Y = 0.002f }, 0.085f * leg * shape.Hoof, 0.056f * leg * MathF.Min(shape.Hoof, 1.2f), 0.04f * leg * MathF.Min(shape.Hoof, 1.2f), LegCoat);
             var (up, low, foot) = (Of(s, Joint.FrontLeft), Of(s, Joint.FrontLeftLower), Of(s, Joint.FrontLeftFoot));
             Leg(up, V(0.155f, 1.0f, -0.2f), V(0.148f, 0.68f, -0.31f), 0.09f, 0.085f, 0.105f);
             Leg(up, V(0.115f, 0.76f, -0.29f), V(0.108f, 0.41f, -0.292f), 0.092f, 0.052f, 0.052f);
             Leg(low, V(0.107f, 0.46f, -0.29f), V(0.106f, 0.09f, -0.28f), 0.066f, 0.034f, 0.034f);
             Leg(foot, V(0.106f, 0.125f, -0.272f), V(0.106f, 0.04f, -0.31f), 0.074f, 0.034f, 0.034f);
-            Leg(foot, V(0.107f, 0.055f, -0.316f), V(0.107f, 0.002f, -0.32f), 0.084f, 0.056f, 0.04f);
+            Hoof(foot, 0.107f, -0.316f);
             (up, low, foot) = (Of(s, Joint.BackLeft), Of(s, Joint.BackLeftLower), Of(s, Joint.BackLeftFoot));
-            Leg(up, V(0.142f, 0.99f, 0.36f), V(0.136f, 0.64f, 0.29f), 0.095f, 0.13f, 0.115f);
+            Leg(up, V(0.142f, 0.99f + rump, 0.36f), V(0.136f, 0.64f, 0.29f), 0.095f, 0.13f, 0.115f);
             Leg(up, V(0.12f, 0.73f, 0.3f), V(0.112f, 0.41f, 0.435f), 0.094f, 0.06f, 0.06f);
             Leg(low, V(0.111f, 0.47f, 0.436f), V(0.11f, 0.09f, 0.388f), 0.068f, 0.035f, 0.036f);
             Leg(foot, V(0.11f, 0.125f, 0.398f), V(0.11f, 0.04f, 0.362f), 0.076f, 0.034f, 0.034f);
-            Leg(foot, V(0.111f, 0.055f, 0.354f), V(0.111f, 0.002f, 0.35f), 0.086f, 0.056f, 0.04f);
+            Hoof(foot, 0.111f, 0.354f);
         });
 
-        if (stag)
-            FigureBuilder.Both(s =>
-            {
-                Vector3 V(float x, float y, float z) => new(s * x, y, z);
-                Vector3 Antler(Vector3 p, Vector3 n) => Coat.Grain(Coat.Mix(Coat.Rgb(0x57462F), Coat.Rgb(0xB8A683), Coat.Step(1.5f, 2.0f, p.Y + MathF.Max(0, -0.62f - p.Z))), p, 0.2f);
-                b.Chain(Joint.Head, [V(0.045f, 1.42f, -0.575f), V(0.09f, 1.52f, -0.53f), V(0.175f, 1.63f, -0.485f), V(0.235f, 1.77f, -0.5f), V(0.235f, 1.89f, -0.57f), V(0.2f, 1.985f, -0.63f)],
-                    [0.05f, 0.044f, 0.04f, 0.034f, 0.026f], Antler);
-                b.Chain(Joint.Head, [V(0.065f, 1.47f, -0.555f), V(0.09f, 1.49f, -0.665f), V(0.095f, 1.57f, -0.74f)], [0.034f, 0.026f], Antler); // Augspross
-                b.Chain(Joint.Head, [V(0.165f, 1.62f, -0.49f), V(0.2f, 1.66f, -0.59f), V(0.2f, 1.74f, -0.66f)], [0.032f, 0.024f], Antler); // Mittelspross
-                b.Chain(Joint.Head, [V(0.236f, 1.85f, -0.545f), V(0.285f, 1.93f, -0.51f), V(0.3f, 2.01f, -0.52f)], [0.028f, 0.022f], Antler); // Krone
-            });
+        if (stag || rein && !fawn) Antlers(b, breed, stag, H, Horn);
 
-        return b.Build(new Gait(GaitKind.Walker) { LegLength = 0.8f, Stride = 1.15f, Graze = (-2.1f, 0.95f), GrazeDrop = 0.1f, RunNeck = -0.35f, TailSwing = 0.3f, TailRun = 0.9f, Flex = 0.1f, Strike = StrikeKind.Gore }, Livestock.Scale(variant));
+        float bend = fawn ? 0.75f : moose ? 1.3f : 1.05f, sag = moose ? 0.16f : 0.1f;
+        return b.Build(new Gait(GaitKind.Walker)
+        {
+            LegLength = 0.8f * legs, Stride = 1.15f * legs, Graze = (Lowered(neck, poll, Grown(H(nose.X, nose.Y - 0.05f, nose.Z)), bend, sag), bend), GrazeDrop = sag,
+            RunNeck = moose ? -0.2f : -0.35f, TailSwing = moose || roe ? 0.12f : 0.3f, TailRun = roe ? 0.3f : 0.9f, Flex = moose ? 0.06f : 0.1f,
+            Strike = stag ? StrikeKind.Gore : StrikeKind.Kick, // ohne Geweih schlagen Hirsche mit den Vorderläufen
+        }, shape.Size * (fawn ? Livestock.Scale(variant) : stag ? 1 : 0.94f));
     }
+
+    /// <summary>
+    /// So weit muss sich der Hals senken, damit das Maul dicht über den Boden kommt, wenn sich der Kopf um <paramref name="bend"/> hebt und der Halsansatz um
+    /// <paramref name="sag"/> sinkt.
+    /// </summary>
+    private static float Lowered(Vector3 neck, Vector3 head, Vector3 mouth, float bend, float sag)
+    {
+        const float Over = 0.07f; // so hoch bleibt es
+        var m = mouth - head;
+        m = new Vector3(0, m.Y * MathF.Cos(bend) - m.Z * MathF.Sin(bend), m.Y * MathF.Sin(bend) + m.Z * MathF.Cos(bend)) + head - neck;
+        return MathF.Asin(System.Math.Clamp((Over - neck.Y + sag) / MathF.Sqrt(m.Y * m.Y + m.Z * m.Z), -0.995f, 0.995f)) - MathF.Atan2(m.Y, -m.Z);
+    }
+
+    /// <summary>Geweih je Rasse; <paramref name="h"/> setzt Stellen am Kopf des Bauplans um. Die Rentierkuh trägt ein kleines.</summary>
+    private static void Antlers(FigureBuilder b, byte breed, bool stag, Func<float, float, float, Vector3> h, Func<Vector3, Vector3, float, Vector3> horn) => FigureBuilder.Both(s =>
+    {
+        float low = h(0, 1.42f, 0).Y;
+        var (brown, bone) = breed switch
+        {
+            Breeds.Moose => (Coat.Rgb(0x6A5335), Coat.Rgb(0xB59B6C)),
+            Breeds.Reindeer => (Coat.Rgb(0x6E5B45), Coat.Rgb(0xBFAE90)),
+            Breeds.RedDeer => (Coat.Rgb(0x57462F), Coat.Rgb(0xC4B390)),
+            _ => (Coat.Rgb(0x4A3A29), Coat.Rgb(0xA8977A)),
+        };
+        float full = breed switch { Breeds.Moose => 0.3f, Breeds.Reindeer => 0.6f, Breeds.RedDeer => 0.6f, _ => 0.24f }; // ab dieser Höhe hell
+        Vector3 Paint(Vector3 p, Vector3 n) => horn(Coat.Mix(brown, bone, (p.Y - low) / full), p, 0.2f);
+        Vector3 V(float x, float y, float z) => h(s * x, y, z);
+        void Tine(float thick, params Vector3[] at) => b.Chain(Joint.Head, at, [.. Enumerable.Range(0, at.Length - 1).Select(i => thick * (1 - 0.22f * i))], Paint);
+
+        switch (breed)
+        {
+            case Breeds.Moose:
+                // Stange waagrecht zur Seite, daran die große Schaufel: vorn eine kleine, hinten die hohe, am Außenrand die Enden
+                b.Chain(Joint.Head, [V(0.05f, 1.42f, -0.56f), V(0.15f, 1.435f, -0.55f), V(0.25f, 1.47f, -0.54f)], [0.06f, 0.054f], Paint);
+                // Platte vom Fuß an nach outward, along ist ihr Außenrand; daran die Enden
+                void Palm(Vector3 at, Vector3 outward, Vector3 along, float reach, float length, float thick, int tines, float tine)
+                {
+                    outward = Vector3.Normalize(outward);
+                    along = Vector3.Normalize(along - outward * Vector3.Dot(along, outward));
+                    b.Cuboid(Joint.Head, at + outward * reach / 2, outward * reach / 2, Vector3.Normalize(Vector3.Cross(along, outward)) * thick / 2, along * length / 2, Paint);
+                    for (int i = 0; i < tines; i++)
+                    {
+                        float t = i / (tines - 1f) - 0.5f;
+                        var edge = at + outward * (reach - 0.02f) + along * t * (length - 0.05f);
+                        Tine(0.043f - 0.003f * (i % 2), edge, edge + outward * tine * (0.8f + 0.4f * (i % 2)) + along * t * 0.12f + new Vector3(0, tine * 0.25f, 0));
+                    }
+                }
+                Palm(V(0.225f, 1.45f, -0.4f), new(s * 0.66f, 0.74f, 0.1f), new(s * -0.1f, 0.22f, 1), 0.26f, 0.36f, 0.036f, 5, 0.11f);
+                Palm(V(0.21f, 1.45f, -0.61f), new(s * 0.72f, 0.5f, -0.5f), new(s * -0.5f, 0.1f, -0.8f), 0.17f, 0.17f, 0.032f, 3, 0.09f);
+                break;
+
+            case Breeds.Reindeer:
+                // Stange im Bogen nach hinten und wieder vor, oben mehrere Enden; unten ragt eine Schaufel über das Gesicht
+                float k = stag ? 1.12f : 0.6f;
+                var foot = V(0.05f, 1.42f, -0.56f);
+                Vector3 R(float x, float y, float z) => foot + new Vector3(s * x, y, z) * k;
+                b.Chain(Joint.Head, [foot, R(0.05f, 0.1f, 0.12f), R(0.13f, 0.26f, 0.24f), R(0.2f, 0.45f, 0.26f), R(0.2f, 0.62f, 0.14f), R(0.15f, 0.74f, -0.04f)],
+                    [0.046f * MathF.Sqrt(k), 0.042f * MathF.Sqrt(k), 0.038f * MathF.Sqrt(k), 0.034f * MathF.Sqrt(k), 0.028f * MathF.Sqrt(k)], Paint);
+                float t0 = 0.033f * MathF.Sqrt(k);
+                Tine(t0, R(0.02f, 0.05f, 0.04f), R(0.06f, 0.13f, -0.12f), R(0.09f, 0.24f, -0.22f)); // Eisspross mit zwei Enden
+                Tine(t0 * 0.85f, R(0.055f, 0.12f, -0.1f), R(0.12f, 0.17f, -0.2f));
+                Tine(t0 * 0.9f, R(0.2f, 0.44f, 0.25f), R(0.22f, 0.53f, 0.36f)); // Hinterspross
+                Tine(t0 * 0.9f, R(0.2f, 0.58f, 0.17f), R(0.23f, 0.74f, 0.2f)); // Enden oben
+                Tine(t0 * 0.85f, R(0.18f, 0.67f, 0.07f), R(0.2f, 0.84f, 0.05f));
+                if (stag && s < 0) // die Augsprosse ist nur auf einer Seite eine Schaufel
+                {
+                    Tine(0.034f, V(0.035f, 1.43f, -0.57f), V(0.012f, 1.475f, -0.74f));
+                    b.Cuboid(Joint.Head, V(0.01f, 1.495f, -0.78f), new(0.011f, 0, 0), new(0, 0.07f, 0.02f), new(0, -0.016f, 0.056f), Paint);
+                }
+                else Tine(t0 * 0.8f, V(0.04f, 1.43f, -0.58f), V(0.05f, 1.47f, -0.68f));
+                break;
+
+            case Breeds.RedDeer:
+                b.Chain(Joint.Head, [V(0.045f, 1.42f, -0.575f), V(0.1f, 1.53f, -0.52f), V(0.2f, 1.66f, -0.46f), V(0.27f, 1.82f, -0.465f), V(0.28f, 1.97f, -0.53f), V(0.245f, 2.1f, -0.61f)],
+                    [0.054f, 0.047f, 0.043f, 0.038f, 0.03f], Paint);
+                Tine(0.036f, V(0.065f, 1.47f, -0.555f), V(0.095f, 1.5f, -0.68f), V(0.105f, 1.6f, -0.78f)); // Augspross
+                Tine(0.033f, V(0.1f, 1.535f, -0.52f), V(0.15f, 1.58f, -0.63f), V(0.165f, 1.68f, -0.7f)); // Eisspross
+                Tine(0.034f, V(0.205f, 1.68f, -0.46f), V(0.255f, 1.73f, -0.57f), V(0.265f, 1.83f, -0.65f)); // Mittelspross
+                Tine(0.032f, V(0.278f, 1.92f, -0.51f), V(0.345f, 2.01f, -0.46f), V(0.37f, 2.11f, -0.47f)); // Krone
+                Tine(0.029f, V(0.275f, 1.97f, -0.53f), V(0.29f, 2.08f, -0.47f), V(0.285f, 2.18f, -0.46f));
+                break;
+
+            default:
+                // Spieße, höchstens mit zwei kurzen Enden, unten dick und geperlt
+                b.Chain(Joint.Head, [V(0.04f, 1.42f, -0.575f), V(0.052f, 1.54f, -0.57f), V(0.066f, 1.68f, -0.545f)], [0.044f, 0.032f], Paint);
+                Tine(0.024f, V(0.052f, 1.545f, -0.57f), V(0.062f, 1.61f, -0.635f));
+                break;
+        }
+    });
 }

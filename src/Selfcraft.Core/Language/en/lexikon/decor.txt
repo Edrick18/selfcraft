@@ -72,6 +72,8 @@ Zeichen
 	Symbol
 Stern
 	Star
+Hirsch
+	Stag
 Anker
 	Anchor
 Baum mit Früchten
@@ -92,8 +94,8 @@ Gleiche nebeneinander, die gleich lang sind, werden zu einem breiten Tuch. Versc
 	Identical hangings of the same length become one wide cloth when they hang side by side. Different ones share the rod.
 Schon in der Steinzeit
 	Possible even in the Stone Age
-Ein Hirsch gibt beim Ausnehmen sein Geweih. Auf ein Brett gesetzt, hängt es an der Wand.
-	A stag gives you its antlers when you butcher it. Mounted on a board, they hang on the wall.
+Rehbock, Hirsch, Elch und Rentier geben beim Ausnehmen ihr Geweih. Auf ein Brett gesetzt, hängt es an der Wand.
+	Roebucks, stags, moose, and reindeer give you their antlers when you butcher them. Mounted on a board, they hang on the wall.
 Aus Trockengras und Beeren wird ein Strohkranz.
 	Dry grass and berries make a straw wreath.
 Bilder

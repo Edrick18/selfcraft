@@ -233,9 +233,12 @@ public sealed partial class TerrainGenerator
         if (caves is not null) PlaceSulfur(chunk, x0, y0, z0, ground, caves);
         if (all.Count > deposits.Count) LateHints(chunk, ground, all, ref rocks);
         PlaceDeep(chunk, x0, y0, z0, ground, ref rocks); // die kleinen Lager der Tiefe: nur unter allem, was man von oben finden kann
+        PlaceExtras(chunk, x0, y0, z0, ground, ref rocks); // zusätzliche Fundstellen: nur an Stelle von Gestein
+        PlaceExtraSeams(chunk, x0, y0, z0); // zusätzliche Quarzgänge, ebenso
         PlacePeat(chunk, x0, y0, z0, ground); // Torf: nur an Stelle von Gras und Erde
         PlaceMushrooms(chunk, x0, y0, z0, ground); // Pilze zuallerletzt: nur in Luft und an Stelle von Gras
         EnrichHints(chunk, ground, deposits, ref rocks); // mehr lose Kupferbrocken: nur dazu, in Luft und an Stelle von hohem Gras
+        ExtraHints(chunk, ground, all, ref rocks); // Brocken über den zusätzlichen Nestern, ebenso
         chunk.Compact();
         return chunk;
     }

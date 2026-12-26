@@ -86,10 +86,15 @@ public sealed partial class GameServer
     // ---------------- Für Tests ----------------
 
     /// <summary>Gibt es dieses Tier noch, und gilt es als eingesperrt? Null: Es ist fort.</summary>
-    public (bool? Penned, bool Tame)? PenOfForTest(int id)
+    public (bool? Penned, bool Tame)? PenOfForTest(int id, bool look = false)
     {
         (bool?, bool)? result = null;
-        RunOnTick(() => { if (_entities.Get(id) is { Removed: false, Brain: { } b }) result = (b.Beast.Penned, b.Tame); });
+        RunOnTick(() =>
+        {
+            if (_entities.Get(id) is not { Removed: false, Brain: { } b } e) return;
+            if (look) LookIntoPen(e);
+            result = (b.Beast.Penned, b.Tame);
+        });
         return result;
     }
 

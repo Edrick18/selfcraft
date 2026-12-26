@@ -11,7 +11,7 @@ namespace Selfcraft.Game;
 /// <summary>Bedienung hörbar: Fenster auf und zu, Blättern, Gegenstände nehmen und hinlegen, Schnellleiste wechseln. Verglichen wird, was sich seit dem letzten Bild geändert hat.</summary>
 public partial class GameSession
 {
-    private bool _bagWasOpen, _boardWasOpen, _paperWasOpen, _mapWasOpen, _pauseWasOpen, _hadLid;
+    private bool _bagWasOpen, _windowsWereOpen, _boardWasOpen, _paperWasOpen, _mapWasOpen, _pauseWasOpen, _hadLid;
     private string? _pageShown;
     private int _listShown, _heldSlot = -1;
     private ushort _heldItem;
@@ -23,11 +23,12 @@ public partial class GameSession
     private void StepTouch(double delta)
     {
         if (_loaded && _client.Stats is { } stats && _ownBody.Step(delta, stats, EyeUnderwater()) is var (voice, gain, pitch)) _audio.PlayOwn(voice, gain, pitch);
-        bool bag = _inventory.IsOpen, board = _work.IsOpen || _smith.IsOpen || _workModes.IsOpen || _core.IsOpen || _signWindow.IsOpen;
+        // die Tasche klingt beim großen Fenster; was man anfasst, auch im Charakterfenster
+        bool bag = _inventory.MainOpen, open = _inventory.IsOpen, board = _work.IsOpen || _smith.IsOpen || _workModes.IsOpen || _core.IsOpen || _signWindow.IsOpen;
         // Gehört das Fenster zu einer Truhe oder einem Ofen, klingt der Deckel (vom Server), nicht die eigene Tasche
         bool lid = _client.Container is { } c && Sounds.Opens(c.Kind, _client.World.GetBlock(c.Pos));
         if (bag != _bagWasOpen && !lid && !_hadLid) Touch.Play(bag ? Sound.BagOpen : Sound.BagClose);
-        if (bag != _bagWasOpen || !bag) (_onCursor, _listShown) = (bag ? _client.Cursor : ItemStack.Empty, _inventory.ListPage);
+        if (open != _windowsWereOpen || !open) (_onCursor, _listShown) = (open ? _client.Cursor : ItemStack.Empty, _inventory.ListPage);
         else TouchItems();
         if (board != _boardWasOpen) Touch.Play(Sound.WoodTap, 1, board ? 1 : 0.88f);
         if (_pause.Visible != _pauseWasOpen) Touch.Play(Sound.WoodTap, 1, _pause.Visible ? 0.92f : 0.82f);
@@ -35,12 +36,13 @@ public partial class GameSession
         if (_lexicon.IsOpen != _paperWasOpen) Touch.Play(Sound.PageTurn, 1, _lexicon.IsOpen ? 0.95f : 0.82f);
         else if (_lexicon.IsOpen && _lexicon.PageId != _pageShown) Touch.Play(Sound.PageTurn);
         (_bagWasOpen, _boardWasOpen, _paperWasOpen, _mapWasOpen, _pauseWasOpen, _hadLid) = (bag, board, _lexicon.IsOpen, _map.IsOpen, _pause.Visible, lid && bag);
+        _windowsWereOpen = open;
         _pageShown = _lexicon.PageId;
 
         // Schnellleiste: Was in die Hand kommt, streift kurz die Tasche
         int slot = _client.Inventory.Selected;
         var held = _client.Inventory[slot];
-        if (_heldSlot >= 0 && slot != _heldSlot && !bag && _loaded && Sounds.Grabbed(_heldItem, held) is { Sound: not Sound.None } grab)
+        if (_heldSlot >= 0 && slot != _heldSlot && !open && _loaded && Sounds.Grabbed(_heldItem, held) is { Sound: not Sound.None } grab)
         {
             if (grab.Sound is Sound.TorchTake or Sound.TorchAway) _audio.PlayOwn(grab.Sound, grab.Gain, grab.Pitch);
             else Touch.Play(grab.Sound, grab.Gain, grab.Pitch);

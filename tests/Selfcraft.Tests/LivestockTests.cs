@@ -41,13 +41,13 @@ public static class LivestockTests
             var s = Livestock.Herd(EntityKind.Sheep, rng);
             Assert.True(s.Count(v => v == Livestock.Male) == 1 && s.Count(v => v == Livestock.Female) is >= 1 and <= 3 && s.Count(Livestock.IsYoung) <= 3, "Schafherde");
             var d = Livestock.Herd(EntityKind.Deer, rng);
-            Assert.True(d.Count(v => v == Livestock.Male) == 1 && d.Count(v => v == Livestock.Female) is >= 1 and <= 3 && d.Count(Livestock.IsYoung) <= 2, "Rudel mit Hirsch und Kitzen");
+            Assert.True(d.Count(v => v == Livestock.Male) == 1 && d.Count(v => v == Livestock.Female) is >= 1 and <= 3 && d.Count(Livestock.IsYoung) <= 2, "Rudel mit Bock und Kitzen");
             var c = Livestock.Herd(EntityKind.Chicken, rng);
             Assert.True(c.Count(v => v == Chickens.Rooster) == 1 && c.Count(v => v == Chickens.Hen) is >= 2 and <= 4, "Hühnerschar mit Hahn");
         }
         Assert.Equal("Keiler", Livestock.Name(EntityKind.Pig, Livestock.Male), "Name");
         Assert.Equal("Lamm", Livestock.Name(EntityKind.Sheep, Livestock.BabyFemale), "Name");
-        Assert.Equal("Hirsch", Livestock.Name(EntityKind.Deer, Livestock.Male), "Name");
+        Assert.Equal("Rehbock", Livestock.Name(EntityKind.Deer, Livestock.Male), "Name");
     }
 
     [Test]
@@ -194,7 +194,7 @@ public static class LivestockTests
             {
                 WorldDirectory = dir, Port = 0, BindAddress = IPAddress.Loopback, Seed = 4711, ViewDistance = 2,
                 Admins = ["Anna"], SpawnCreatures = false,
-                // Hirsch, Widder und Mutterschafe greifen gemeinsam an. Stirbt der Spieler, hat keines mehr ein Ziel,
+                // Widder und Mutterschafe greifen gemeinsam an. Stirbt der Spieler, hat keines mehr ein Ziel,
                 // und die Prüfung unten hängt. Geprüft wird nur, wer wen angreift oder flieht, also ohne Schaden.
                 Settings = new WorldSettings { CreatureStrength = 0 },
             });
@@ -221,7 +221,7 @@ public static class LivestockTests
             Assert.True(sheepHerd.Select(h => h.Herd).Distinct().Count() == 1 && sheepHerd[0].Herd > 0, "eine Schafherde");
             Assert.True(deerHerd.Select(h => h.Herd).Distinct().Count() == 1 && deerHerd[0].Herd != sheepHerd[0].Herd, "eigene Rehherde");
             Assert.True(sheepHerd.Count(h => h.Variant == Livestock.Male) == 1 && sheepHerd.Any(h => h.Variant == Livestock.Female), "Widder und Mutterschafe");
-            Assert.True(deerHerd.Count(h => h.Variant == Livestock.Male) == 1, "ein Hirsch im Rudel");
+            Assert.True(deerHerd.Count(h => h.Variant == Livestock.Male) == 1, "ein Bock im Rudel");
             Thread.Sleep(300);
 
             // Ein Reh getroffen: das ganze Rudel flieht, die Schafe merken nichts
@@ -242,10 +242,8 @@ public static class LivestockTests
             Pump();
             var doePos = a.Entities[doe].Position;
             var herd = deer.Where(id => a.Entities.TryGetValue(id, out var o) && (o.Position - doePos).Length < Livestock.AlarmRange - 1).ToList();
-            // Vintage-Treue 8, Teil 2: Rehe und Kitze fliehen, der Hirsch wehrt sich mit 50 % (deer-adult.json)
-            bool Stag(int id) => server.AnimalForTest(id) is { Variant: Livestock.Male };
-            Assert.Eventually(() => herd.All(id => server.AnimalMoodForTest(id) is { Target: null, Fleeing: true }
-                                                   || Stag(id) && server.AnimalMoodForTest(id)?.Target == a.PlayerId), Pump, "das Rudel flieht");
+            // Rehe fliehen alle, auch der Bock; wehrhaft sind nur die großen Hirsche (DeerAndWolfTests)
+            Assert.Eventually(() => herd.All(id => server.AnimalMoodForTest(id) is { Target: null, Fleeing: true }), Pump, "das Rudel flieht");
             Assert.True(sheep.All(id => server.AnimalMoodForTest(id) is { Target: null }), "die Schafherde bleibt ruhig");
 
             // Den Widder schlagen: die erwachsenen Schafe der Herde greifen an, Lämmer fliehen
@@ -258,6 +256,7 @@ public static class LivestockTests
                 if (server.AnimalMoodForTest(ram)?.Target == a.PlayerId) return true;
                 if (DateTime.Now - lastHit > TimeSpan.FromSeconds(1))
                 {
+                    for (int i = 0; i < sheep.Length; i++) server.MoveAnimalForTest(sheep[i], feet.Center + new Vec3d(5, 0, i * 1.5 - 3)); // wilde Schafe halten Abstand: die Herde zurückholen
                     server.MoveAnimalForTest(ram, feet.Center + new Vec3d(1.5, 0, 0)); // in Reichweite stellen, ein Treffer genügt
                     a.Attack(ram);
                     lastHit = DateTime.Now;

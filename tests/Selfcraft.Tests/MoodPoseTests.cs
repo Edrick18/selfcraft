@@ -9,8 +9,7 @@ public static class MoodPoseTests
 {
     private static readonly (string Name, Figure Figure)[] Walkers =
     [
-        .. Breeds.Of(EntityKind.Bear).SelectMany(b => new byte[] { 0, 1, 2 }.Select(v => (Breeds.Name(b.Kind, b.Id, v), AnimalFigures.Of(b.Kind, v, b.Id)!))),
-        .. new byte[] { 0, 1, 2 }.Select(v => (Livestock.Name(EntityKind.Wolf, v), AnimalFigures.Of(EntityKind.Wolf, v)!)),
+        .. Breeds.All.SelectMany(b => new byte[] { 0, 1, 2 }.Select(v => (Breeds.Name(b.Kind, b.Id, v), AnimalFigures.Of(b.Kind, v, b.Id)!))).Where(w => w.Item2.Gait.Kind == GaitKind.Walker),
     ];
 
     private static Vector3[] Posed(Figure f, Mood mood, double time, double speed = 0, double phase = 0)
@@ -36,7 +35,9 @@ public static class MoodPoseTests
                     foreach (var foot in new[] { Joint.BackLeftFoot, Joint.BackRightFoot })
                         Assert.True(Low(f, at, foot) is > -0.05f and < 0.05f, $"{name}, {mood}: {foot} bei {Low(f, at, foot):0.000}");
                     if (mood == Mood.Threat && f.Gait.Strike == StrikeKind.Paw) continue;
-                    foreach (var foot in new[] { Joint.FrontLeftFoot, Joint.FrontRightFoot })
+                    bool scrapes = mood == Mood.Threat && f.Gait.Graze is not null; // links scharrt es und hebt den Huf dabei
+                    if (scrapes) Assert.True(Low(f, at, Joint.FrontLeftFoot) is > -0.05f and < 0.35f, $"{name}, {mood}: der scharrende Huf bei {Low(f, at, Joint.FrontLeftFoot):0.000}");
+                    foreach (var foot in scrapes ? [Joint.FrontRightFoot] : new[] { Joint.FrontLeftFoot, Joint.FrontRightFoot })
                         Assert.True(Low(f, at, foot) is > -0.05f and < 0.05f, $"{name}, {mood}: {foot} bei {Low(f, at, foot):0.000}");
                     // Haare am Bauch und an der Kehle legen sich im Liegen um, sonst taucht nichts ein
                     if (mood != Mood.Rest) Assert.True(Low(f, at) > -0.05f, $"{name}, {mood}: {Low(f, at):0.000} im Boden");
@@ -49,15 +50,35 @@ public static class MoodPoseTests
     {
         foreach (var (name, f) in Walkers)
         {
-            float stand = High(f, Posed(f, Mood.Calm, 0), Joint.Head), body = High(f, f.Positions, Joint.Body);
-            float alert = High(f, Posed(f, Mood.Alert, 0), Joint.Head), stalk = High(f, Posed(f, Mood.Stalk, 0), Joint.Head), threat = High(f, Posed(f, Mood.Threat, 0), Joint.Head);
+            // an den Augen gemessen: Lange Hörner kippen nach hinten, wenn der Kopf hochkommt
+            float stand = High(f, Posed(f, Mood.Calm, 0), Joint.Eyes), body = High(f, f.Positions, Joint.Body);
+            float alert = High(f, Posed(f, Mood.Alert, 0), Joint.Eyes), stalk = High(f, Posed(f, Mood.Stalk, 0), Joint.Eyes), threat = High(f, Posed(f, Mood.Threat, 0), Joint.Eyes);
             Assert.True(alert > stand + 0.05f, $"{name}: aufmerksam mit hohem Kopf ({alert:0.00} statt {stand:0.00})");
-            Assert.True(stalk < stand - 0.05f && High(f, Posed(f, Mood.Stalk, 0), Joint.Body) < body - 0.04f, $"{name}: duckt sich beim Anpirschen ({stalk:0.00} statt {stand:0.00})");
-            if (f.Gait.Strike == StrikeKind.Paw) Assert.True(threat > 1.45f * body, $"{name}: richtet sich auf ({threat:0.00}, Rücken im Stehen {body:0.00})");
+            Assert.True(stalk < stand - 0.05f && High(f, Posed(f, Mood.Stalk, 0), Joint.Body) < body - 0.08f * f.Gait.LegLength, $"{name}: duckt sich beim Anpirschen ({stalk:0.00} statt {stand:0.00})");
+            if (f.Gait.Strike == StrikeKind.Paw) Assert.True(High(f, Posed(f, Mood.Threat, 0), Joint.Head) > 1.45f * body, $"{name}: richtet sich auf ({threat:0.00}, Rücken im Stehen {body:0.00})");
             else Assert.True(threat < stand - 0.03f, $"{name}: droht mit tiefem Kopf ({threat:0.00} statt {stand:0.00})");
             // Wer losrennt, steht wieder auf allen vieren
             Assert.True(High(f, Posed(f, Mood.Threat, 0, speed: 5), Joint.Body) < body * 1.25f, $"{name}: rennt auf vier Beinen");
             Assert.True(High(f, Posed(f, Mood.Rest, 0), Joint.Body) < body - 0.3f * f.Gait.LegLength, $"{name}: liegt auf dem Bauch");
+        }
+    }
+
+    /// <summary>Der Hase drückt sich flach an den Boden und legt die Löffel an; aufmerksam macht er sich lang.</summary>
+    [Test]
+    public static void HaresPressThemselvesFlat()
+    {
+        foreach (var b in Breeds.All.Where(b => b.Kind == EntityKind.Hare))
+        {
+            var f = AnimalFigures.Of(b.Kind, 0, b.Id)!;
+            for (double t = 0; t < 12; t += 0.31)
+            {
+                Vector3[] calm = Posed(f, Mood.Calm, 0), flat = Posed(f, Mood.Stalk, t), alert = Posed(f, Mood.Alert, t);
+                float size = (float)b.Size;
+                Assert.True(High(f, flat, Joint.EarLeft, Joint.EarRight, Joint.Head) < High(f, calm, Joint.EarLeft) - 0.12f * size, $"{b.Female}: Löffel angelegt ({High(f, flat, Joint.EarLeft):0.00} statt {High(f, calm, Joint.EarLeft):0.00})");
+                Assert.True(High(f, flat, Joint.Body) < High(f, calm, Joint.Body) - 0.04f * size, $"{b.Female}: Rücken tiefer ({High(f, flat, Joint.Body):0.00} statt {High(f, calm, Joint.Body):0.00})");
+                Assert.True(High(f, alert, Joint.Eyes) >= High(f, calm, Joint.Eyes) + 0.01f * size, $"{b.Female}: macht sich lang ({High(f, alert, Joint.Eyes):0.00} statt {High(f, calm, Joint.Eyes):0.00})");
+                Assert.True(Low(f, flat) > -0.03f && Low(f, alert) > -0.03f, $"{b.Female}: nichts steckt im Boden ({Low(f, flat):0.00}, {Low(f, alert):0.00})");
+            }
         }
     }
 
@@ -68,7 +89,21 @@ public static class MoodPoseTests
         {
             var mouth = Enumerable.Range(0, 200).Select(i => Low(f, Posed(f, Mood.Graze, i * 0.11), Joint.Head, Joint.Jaw)).ToList();
             Assert.True(mouth.Min() is > -0.04f and < 0.14f, $"{name}: Maul {mouth.Min():0.00} über dem Boden");
-            Assert.True(mouth.Max() > mouth.Min() + 0.25f, $"{name}: sieht zwischendurch auf ({mouth.Max():0.00})");
+            // Pflanzenfresser grasen ruhig weiter; aufsehen lässt sie die Stimmung
+            Assert.True(f.Gait.Graze is not null || mouth.Max() > mouth.Min() + 0.25f, $"{name}: sieht zwischendurch auf ({mouth.Max():0.00})");
+        }
+    }
+
+    /// <summary>Hirsche und Elche scharren, solange sie drohen: Der linke Vorderhuf fährt am Boden hin und her und hebt sich dazwischen.</summary>
+    [Test]
+    public static void ThreateningDeerPawTheGround()
+    {
+        foreach (var (name, f) in Walkers.Where(w => w.Figure.Gait.Graze is not null))
+        {
+            var foot = Enumerable.Range(0, f.Parts.Length).Where(i => f.Parts[i] == Joint.FrontLeftFoot).ToList();
+            var at = Enumerable.Range(0, 120).Select(i => Posed(f, Mood.Threat, i * 0.05)).ToList();
+            float way = at.Max(p => foot.Average(i => p[i].Z)) - at.Min(p => foot.Average(i => p[i].Z)), up = at.Max(p => foot.Min(i => p[i].Y));
+            Assert.True(way > 0.3f * f.Gait.LegLength && up > 0.05f * f.Gait.LegLength, $"{name}: Huf {way:0.00} weit und {up:0.00} hoch, Beinlänge {f.Gait.LegLength:0.00}");
         }
     }
 

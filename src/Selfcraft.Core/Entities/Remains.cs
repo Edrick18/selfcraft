@@ -71,12 +71,12 @@ public static class Remains
         return result;
     }
 
-    /// <summary>Dasselbe für ein bestimmtes Tier: Nur der Hirsch trägt ein Geweih, die Hirschkuh nicht; große Tiere geben Sehnen und Horn (<see cref="Bowyer.Loot"/>).</summary>
+    /// <summary>Dasselbe für ein bestimmtes Tier: Ein Geweih tragen Hirsch, Rehbock und Elchbulle, beim Rentier auch die Kuh; große Tiere geben Sehnen und Horn (<see cref="Bowyer.Loot"/>).</summary>
     public static List<ItemStack> Loot(CreatureDef def, byte variant, double nutrition, Random rng, double eaten = 0)
     {
         var result = RollDrops(def, nutrition, rng, variant, eaten);
         if (Livestock.IsYoungOf(def.Kind, variant)) return result; // ohne Geweih und Horn, die Sehnen sind noch zu dünn
-        if (def.Kind == EntityKind.Deer && variant == Livestock.Male) result.Add(new ItemStack(ItemIds.Antler, 1));
+        if (def.Kind == EntityKind.Deer && (variant == Livestock.Male || def.FemaleAntlers)) result.Add(new ItemStack(ItemIds.Antler, 1));
         result.AddRange(Bowyer.Loot(def.Kind, variant));
         return result;
     }

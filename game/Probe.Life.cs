@@ -21,6 +21,8 @@ public partial class Probe
         var feet = s.Player.WorldPosition.ToBlockPos();
         BlockPos At(int ahead, int side, int up = 0) => feet.Offset(ahead, up, side);
         int Slot(ushort id) => Array.FindIndex(s.Client.Inventory.Snapshot(), x => x.Id == id);
+        // die Taschenplätze zählen nicht mit: Jeder Probelauf behält die angezogenen Taschen (WearPacks)
+        bool Bare() => s.Client.Inventory.Snapshot().Where((_, i) => !s.Client.Inventory.IsBagSlot(i)).All(x => x.IsEmpty);
 
         var stage = new System.Collections.Generic.List<(BlockPos, ushort)>();
         for (int a = -22; a <= -9; a++)
@@ -59,7 +61,7 @@ public partial class Probe
         server.SetBlocks([.. stage]);
         // nach den vielen Schritten ist das Inventar voll und die Bronzerüstung belegt die Felder
         server.ClearInventoryForTest("Probe");
-        await Until(() => s.Client.Inventory.Snapshot().All(x => x.IsEmpty) && s.Client.Armor.All(x => x.IsEmpty), 3, "Inventar und Rüstung leer");
+        await Until(() => Bare() && s.Client.Armor.All(x => x.IsEmpty), 3, "Inventar und Rüstung leer");
         ushort scythe = Metals.Scythe(Metal.Bronze);
         s.Client.SendChat($"/gib {ItemRegistry.Get(scythe).Key} 1");
         await Until(() => s.Client.World.GetBlock(hit.Offset(1, 0, -2)) == Farming.Rye.RipeStage && s.Client.Inventory.CountOf(scythe) == 1, 3,
@@ -99,7 +101,7 @@ public partial class Probe
         // Kälte: −15 °C, Fellkleidung an
         server.AirTemperatureForTest = -15;
         server.ClearInventoryForTest("Probe");
-        await Until(() => s.Client.Inventory.Snapshot().All(x => x.IsEmpty), 3, "Inventar leer");
+        await Until(Bare, 3, "Inventar leer");
         foreach (var id in new[] { ItemIds.FurHat, ItemIds.FurCoat, ItemIds.FurLeggings, ItemIds.FurBoots })
             s.Client.SendChat($"/gib {ItemRegistry.Get(id).Key} 1");
         await Until(() => s.Client.Inventory.CountOf(ItemIds.FurBoots) == 1, 3, "Fellkleidung bekommen");
@@ -111,6 +113,7 @@ public partial class Probe
         await Until(() => s.Client.Stats is { Felt: < -6.5f and > -7.5f, BodyTemperature: < 36.95f }, 5, "gefühlt −7 °C, der Körper kühlt aus");
         Note($"Kälte: Luft −15 °C, Kleidung {ArmorRules.Warmth(s.Client.Armor):0} °C, gefühlt {s.Client.Stats!.Felt:0} °C, Körper {s.Client.Stats.BodyTemperature:0.00} °C");
         s.SetInventoryOpen(true);
+        s.SetCharacterOpen(true);
         await Seconds(0.8);
         Shot("96_kaelte_fellkleidung");
         s.SetInventoryOpen(false);

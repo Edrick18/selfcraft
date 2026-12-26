@@ -25,7 +25,8 @@ public sealed partial class GameServer
         {
             e = _entities.SpawnCreature(Creatures.Get(kind), at, (float)(_rng.NextDouble() * System.Math.Tau), nutrition, breed);
             var b = e.Brain!;
-            b.Variant = variant;
+            b.Variant = kind == EntityKind.Hare
+                ? Breeds.CoatOf(breed, _calendar.Seasons ? _calendar.YearFraction : null, _climate.MeanTemperature((int)System.Math.Floor(at.X), (int)System.Math.Floor(at.Z))) : variant;
             b.Generation = generation;
             if (Livestock.Of(kind) is { } def)
             {
@@ -52,7 +53,7 @@ public sealed partial class GameServer
         var def = Breeds.Def(kind, breed);
         int herd = _nextHerd++;
         var list = new List<ServerEntity>();
-        foreach (byte v in members ?? Livestock.Herd(kind, _rng))
+        foreach (byte v in members ?? Livestock.Herd(kind, _rng, breed))
         {
             var spot = new Vec3d(at.X + (_rng.NextDouble() - 0.5) * 4, at.Y, at.Z + (_rng.NextDouble() - 0.5) * 4);
             if (new EntityBody(def.HalfWidth, def.Height).Collides(_world, spot) || fits?.Invoke(spot) == false) spot = at;
@@ -147,10 +148,10 @@ public sealed partial class GameServer
             }
         }
 
-        // Trächtig werden: genug gefressen, Pause vorbei, ein erwachsenes Männchen der Art in der Nähe
+        // Trächtig werden: genug gefressen, Pause vorbei, ein erwachsenes Männchen derselben Rasse in der Nähe (so verlangt es auch Vintage Story)
         if (!def.Breeds) return null; // Rehe vermehren sich nicht (Vintage Story)
         if (b.Variant == Livestock.Female && b.PregnantUntil <= 0 && now >= b.BreedAt && b.Portions >= def.PortionsToMultiply
-            && _entities.All.Any(o => !o.Removed && o.Kind == def.Kind && o.Brain?.Variant == Livestock.Male
+            && _entities.All.Any(o => !o.Removed && o.Kind == def.Kind && o.Breed == e.Breed && o.Brain?.Variant == Livestock.Male
                                       && (o.Body.Position - pos).Length <= Livestock.MaleRange))
         {
             b.PregnantUntil = now + def.PregnancyDays * 24;
@@ -333,7 +334,7 @@ public sealed partial class GameServer
         (int?, bool)? result = null;
         RunOnTick(() =>
         {
-            if (_entities.Get(entityId) is { Brain: { } b }) result = (b.TargetPlayer, b.FleeTime > 0);
+            if (_entities.Get(entityId) is { Brain: { } b }) result = (b.TargetPlayer, b.FleeTime > 0 || b.Beast.Act == Act.Flee);
         });
         return result;
     }

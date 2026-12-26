@@ -16,6 +16,8 @@ namespace Selfcraft.Game.Ui;
 /// <summary>
 /// Inventarfenster (Taste E): Rucksack, Schnellleiste, 3×3-Herstellraster mit Ergebnis, daneben die Rezeptanzeige
 /// und am rechten Bildschirmrand die Liste aller Gegenstände mit Suche und Seiten (Linksklick: Rezept, Rechtsklick: Verwendung).
+/// Figur, Rüstung, Kleidung und die Körperwerte stehen im Charakterfenster daneben (Taste C, InventoryScreen.Character); beide teilen sich
+/// Mauszeiger, Namen unter der Maus und Ziehen, deshalb ist es eine Fläche.
 /// Beim Öffnen eines Blocks mit Inhalt (Feuerstelle, Brenngrube, Gefäß) steht dessen Inhalt an Stelle des Rasters.
 /// Öfen und Maschinen zeigen den Vorgang als Bilderreihe (InventoryScreen.Furnace), Kochherde je Kochstelle eine Reihe und
 /// darunter Feuer oder Dampf (InventoryScreen.Stove), das Lager ein großes Raster mit Reitern (InventoryScreen.Storage), der
@@ -172,6 +174,8 @@ public partial class InventoryScreen : CanvasLayer
         _containerSlotsBox.AddThemeConstantOverride("h_separation", 14);
         _containerSlotsBox.AddThemeConstantOverride("v_separation", 6);
         _containerSection.AddChild(_containerSlotsBox);
+        _storeRow = BuildStoreRow(SlotArea.Container, narrow: false); // InventoryScreen.Tidying.cs
+        _containerSection.AddChild(_storeRow.Box);
         BuildStand(_containerSection);
         BuildCrafter(_containerSection);
         BuildIcebox(_containerSection); // InventoryScreen.Icebox.cs
@@ -204,10 +208,6 @@ public partial class InventoryScreen : CanvasLayer
         left.AddChild(hotbar);
         for (int i = 0; i < Inventory.HotbarSize; i++) _inv.Insert(i, MakeSlot(hotbar, SlotArea.Inventory, i)); // die Liste zählt wie das Inventar
 
-        // Rüstung und Kleidung: schmal neben dem Rucksack; am Lager quer unter der rechten Spalte
-        _gearColumn = new VBoxContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkEnd };
-        columns.AddChild(_gearColumn);
-
         // Rechts im Fenster: Rezeptanzeige, sobald ein Gegenstand in der Liste angeklickt wurde; sonst fällt die Spalte weg
         var right = new VBoxContainer { CustomMinimumSize = new Vector2(408, 0) }; // Blatt mit Rand; jeder Punkt mehr macht bei 1280 Breite alles kleiner
         right.AddThemeConstantOverride("separation", 8);
@@ -216,7 +216,6 @@ public partial class InventoryScreen : CanvasLayer
         _sideTop = new VBoxContainer(); // am Lager steht hier das Herstellraster
         right.AddChild(_sideTop);
         BuildOrderSection(_sideTop);
-        // hält den Platz, solange die Anzeige weg ist: die Rüstung bleibt unten stehen
         var viewHost = new VBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         right.AddChild(viewHost);
         _viewPanel = new PanelContainer { Theme = UiTheme.Paper, SizeFlagsVertical = Control.SizeFlags.ExpandFill, Visible = false };
@@ -252,9 +251,6 @@ public partial class InventoryScreen : CanvasLayer
         _viewBody = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _viewBody.AddThemeConstantOverride("separation", 12);
         viewScroll.AddChild(_viewBody);
-        _gearBelow = new VBoxContainer();
-        right.AddChild(_gearBelow);
-        BuildGear();
 
         BuildItemList();
         BuildSides(); // InventoryScreen.Side.cs
@@ -281,18 +277,48 @@ public partial class InventoryScreen : CanvasLayer
         _root.AddChild(_tooltip);
     }
 
+    /// <summary>Das große Fenster öffnen; ein offenes Charakterfenster bleibt.</summary>
     public void Open()
     {
         _root.Visible = true;
         MouseCapture.Release();
+        (_mainOpen, _rearrange) = (true, true);
+        _center.Visible = true;
         RebuildListCells();
         Refresh();
     }
 
+    /// <summary>Nur das große Fenster zu, das Charakterfenster bleibt; ist es das nicht, ist damit alles zu.</summary>
+    public void CloseMain()
+    {
+        if (!MainOpen) return;
+        if (!_characterOpen)
+        {
+            Close();
+            return;
+        }
+        (_mainOpen, _rearrange) = (false, true);
+        _center.Visible = false;
+        _listPanel.Visible = false;
+        LetGo();
+        _client.CloseInventory();
+        Refresh(); // die Nebenfenster sind mit zu
+    }
+
+    /// <summary>Alle Fenster zu.</summary>
     public void Close()
     {
         if (!_root.Visible) return;
         _root.Visible = false;
+        (_mainOpen, _characterOpen) = (false, false);
+        _character.Visible = false;
+        LetGo();
+        _client.CloseInventory();
+    }
+
+    /// <summary>Was an der Maus und am großen Fenster hängt, loslassen.</summary>
+    private void LetGo()
+    {
         _tooltip.Visible = false;
         HoveredItem = 0;
         _search.ReleaseFocus();
@@ -300,7 +326,6 @@ public partial class InventoryScreen : CanvasLayer
         _drag.Clear();
         _dragButton = -1;
         (_crafts, _craftItem) = (false, 0); // das nächste Lager zeigt wieder zuerst, was da ist
-        _client.CloseInventory();
     }
 
     /// <summary>Nach jeder Inventar-Nachricht des Servers neu zeichnen.</summary>
@@ -325,6 +350,7 @@ public partial class InventoryScreen : CanvasLayer
 
         // Fehlende Zutaten in der Rezeptanzeige hängen vom Inventar ab.
         ShowView();
+        RefreshCraftable();
     }
 
     /// <summary>Block-Inhalt zeigen oder ausblenden; die Felder werden beim Wechsel der Art neu gebaut.</summary>
@@ -341,6 +367,7 @@ public partial class InventoryScreen : CanvasLayer
         RefreshPrograms(c);
         _craftSection.Visible = kind == ContainerKind.None;
         _containerSection.Visible = kind != ContainerKind.None;
+        ShowStoreRow(_storeRow, kind);
         if (kind != _shownKind || station != _shownStation)
         {
             _shownKind = kind;
@@ -524,9 +551,14 @@ public partial class InventoryScreen : CanvasLayer
     {
         if (!_root.Visible) return;
         PlaceSides();
-        FitFrame();
-        PlaceMain();
+        if (_mainOpen)
+        {
+            FitFrame();
+            PlaceMain();
+        }
+        if (_characterOpen && (_sheetWait -= delta) <= 0) RefreshSheet(); // InventoryScreen.Character.cs
         TrackDrag();
+        TrackShiftDrag(); // InventoryScreen.Mouse.cs
         var mouse = ProbeMouse ?? _root.GetLocalMousePosition();
         _cursorIcon.Position = mouse - new Vector2(18, 18);
 
@@ -537,7 +569,7 @@ public partial class InventoryScreen : CanvasLayer
             if (v.Panel.IsVisibleInTree() && v.Panel.GetGlobalRect().HasPoint(mouse) && OnTop(v, mouse)) { hover = v; break; }
         _hovered = hover;
         var stack = hover is null ? ItemStack.Empty : StackOf(hover);
-        if (hover is null && SideAt(mouse) < 0)
+        if (hover is null && FloatAt(mouse) is null)
         {
             var global = mouse;
             foreach (var (c, id) in _listHover)
@@ -673,6 +705,12 @@ public partial class InventoryScreen : CanvasLayer
         panel.GuiInput += e =>
         {
             if (e is not InputEventMouseButton { Pressed: true } mb || WheelOver(view, mb)) return;
+            if (mb is { DoubleClick: true, ButtonIndex: MouseButton.Left } && _dragButton < 0 && DoubleClickOn(view, mb.ShiftPressed))
+            {
+                _search.ReleaseFocus();
+                panel.AcceptEvent();
+                return;
+            }
             int button = mb.ButtonIndex switch
             {
                 MouseButton.Left => mb.ShiftPressed ? 2 : 0,
@@ -691,7 +729,13 @@ public partial class InventoryScreen : CanvasLayer
                 panel.AddThemeStyleboxOverride("panel", DragStyle);
                 return;
             }
-            if (button == 2) (_quick, _quickStack, _quickUntil) = (view, StackOf(view), Time.GetTicksMsec() + 600);
+            if (button == 2)
+            {
+                (_quick, _quickStack, _quickUntil) = (view, StackOf(view), Time.GetTicksMsec() + 600);
+                _shiftDrag = true;
+                _shiftSeen.Clear();
+                _shiftSeen.Add(view);
+            }
             _client.ClickSlot(area, index, button);
         };
         return view;
@@ -749,7 +793,12 @@ public partial class InventoryScreen : CanvasLayer
         _search = new LineEdit { PlaceholderText = "Suchen …", ClearButtonEnabled = true, CustomMinimumSize = new Vector2(0, 34) };
         _search.TextChanged += _ => { _page = 0; Filter(); };
         _search.TextSubmitted += _ => _search.ReleaseFocus();
-        box.AddChild(_search);
+        _search.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        var find = new HBoxContainer();
+        find.AddThemeConstantOverride("separation", 6);
+        find.AddChild(_search);
+        find.AddChild(BuildCraftableToggle()); // InventoryScreen.Craftable.cs
+        box.AddChild(find);
 
         _pickRing = new Panel { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
         _pickRing.AddThemeStyleboxOverride("panel", UiTheme.PickRing);
@@ -812,7 +861,7 @@ public partial class InventoryScreen : CanvasLayer
 
     private void Filter()
     {
-        _filtered = ItemCatalog.Find(_search.Text).ToList();
+        _filtered = OnlyCraftable(ItemCatalog.Find(_search.Text)).ToList();
         ShowListPage();
     }
 
@@ -944,7 +993,7 @@ public partial class InventoryScreen : CanvasLayer
         fill.Pressed += () =>
         {
             if (_crafts) ShowCraftable(false); // das Raster liegt unter „Vorrätig“
-            _client.FillRecipe(recipeId);
+            _client.FillRecipe(recipeId, KeyMap.ShiftDown); // mit Umschalt so viele Portionen wie möglich
         };
         card.AddChild(fill);
         return frame;

@@ -7,6 +7,7 @@ public enum OptionTab : byte
     Display,  // Anzeige
     Sound,    // Ton
     Controls, // Steuerung
+    Keys,     // Tasten (KeyActions, nicht GameOptions)
 }
 
 public static class OptionTabs
@@ -17,6 +18,7 @@ public static class OptionTabs
         OptionTab.Display => "Anzeige",
         OptionTab.Sound => "Ton",
         OptionTab.Controls => "Steuerung",
+        OptionTab.Keys => "Tasten",
         _ => tab.ToString(),
     };
 }

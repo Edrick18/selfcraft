@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.World;
@@ -35,7 +36,7 @@ public partial class PlayerController
     /// <summary>Rechte Taste gedrückt; false, wenn der Blick auf keinem Bohrer liegt oder mit Umschalt daran gebaut wird.</summary>
     private bool PressDrill(ushort held)
     {
-        if (Input.IsPhysicalKeyPressed(Key.Shift) || !AimingAtDrill(out var foot)) return false;
+        if (KeyMap.Held(GameAction.Sneak) || !AimingAtDrill(out var foot)) return false;
         if (Prospecting.BitOf(held) is not null || held == ItemIds.DrillRod) _client.UseBlock(Target!.Value.Block);
         else (_drillPressed, _drillHeld) = (foot, 0);
         return true;
@@ -44,7 +45,7 @@ public partial class PlayerController
     private void HandleDrill(double delta)
     {
         if (_drillPressed is not { } foot) return;
-        bool down = Input.IsMouseButtonPressed(MouseButton.Right), core = _client.CoreAt(foot) is not null;
+        bool down = KeyMap.Held(GameAction.Use), core = _client.CoreAt(foot) is not null;
         if (!down)
         {
             bool click = _drillHeld < DrillClick && DrillingAt is null && core;

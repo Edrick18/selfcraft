@@ -85,7 +85,7 @@ public sealed class FigureBuilder
     }
 
     /// <summary>
-    /// Fransen: Haarsträhnen von einem Bildpunkt Breite, die an der Linie von <paramref name="from"/> nach <paramref name="to"/> hängen und in
+    /// Fransen: Haarsträhnen von einem Bildpunkt (<see cref="Texels"/>) Breite, die an der Linie von <paramref name="from"/> nach <paramref name="to"/> hängen und in
     /// Richtung <paramref name="hang"/> verschieden weit reichen, höchstens <paramref name="length"/>. <paramref name="share"/>: Anteil der Plätze mit Strähne.
     /// </summary>
     public void Fringe(Joint joint, Vector3 from, Vector3 to, Vector3 hang, float length, Paint paint, float share = 0.75f)
@@ -93,7 +93,7 @@ public sealed class FigureBuilder
         var along = Vector3.Normalize(to - from);
         hang = Vector3.Normalize(hang - along * Vector3.Dot(hang, along));
         var side = Vector3.Cross(along, hang);
-        int n = (int)MathF.Round((to - from).Length() * 32);
+        int n = (int)MathF.Round((to - from).Length() * Texels);
         for (int i = 0; i < n; i++)
         {
             float roll = Coat.Hash(i, (int)MathF.Round(from.X * 100), (int)MathF.Round((from.Y + from.Z) * 100));
@@ -103,7 +103,7 @@ public sealed class FigureBuilder
             var tip = root + Vector3.Normalize(hang + along * lean * 0.3f + side * lean * 0.16f) * reach;
             var d = (tip - root) / 2;
             var wide = Vector3.Normalize(along - Vector3.Normalize(d) * Vector3.Dot(along, Vector3.Normalize(d)));
-            Cuboid(joint, (root + tip) / 2, wide / 64, Vector3.Normalize(Vector3.Cross(wide, d)) * 0.004f, d, paint);
+            Cuboid(joint, (root + tip) / 2, wide / (Texels * 2), Vector3.Normalize(Vector3.Cross(wide, d)) * 0.004f, d, paint);
         }
     }
 

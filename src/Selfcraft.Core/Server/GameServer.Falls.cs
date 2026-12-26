@@ -25,7 +25,7 @@ public sealed partial class GameServer
         if (!e.Body.OnGround) { m.FallTop = System.Math.Max(m.FallTop ?? y, y); return; }
         if (m.FallTop is not { } top) return;
         m.FallTop = null;
-        float hurt = Falls.Damage(def.Kind, top - y);
+        float hurt = Falls.Damage(def.Kind, top - y, e.Breed);
         if (hurt <= 0) return;
         e.Health -= hurt;
         TellHurt(e);
@@ -45,14 +45,14 @@ public sealed partial class GameServer
         if (speed <= 0 || !e.Body.OnGround || e.Body.InWater) return;
         if (!hurried && RushingWater(e, wishX, wishZ)) { speed = 0; Balk(b); return; }
         int lands = LandsAt(e, wishX, wishZ, speed);
-        if (lands <= (hurried || e.Body.OverFence(_world) ? Falls.Painless : CalmDrop(b))) return; // oben auf einem Zaun bleibt keines
+        if (lands <= (hurried || e.Body.OverFence(_world) ? Falls.Painless : CalmDrop(e, b))) return; // oben auf einem Zaun bleibt keines
         if (hurried)
         {
             foreach (double slower in Brakes)
                 if (LandsAt(e, wishX, wishZ, speed * slower) <= Falls.Painless) { b.Beast.EdgeSpeed = speed *= slower; return; }
             // Nur der Schwung trägt es zu weit: Dann bremst es, so stark es geht
             if (LandsAt(e, wishX, wishZ, speed * Brakes[^1], swing: false) <= Falls.Painless) { b.Beast.EdgeSpeed = speed *= Brakes[^1]; return; }
-            int drop = Pressed(e) ? Falls.MaxDrop(e.Kind, e.Health) : Falls.Painless;
+            int drop = Pressed(e) ? Falls.MaxDrop(e.Kind, e.Health, e.Breed) : Falls.Painless;
             if (lands <= drop) return;
             foreach (double turn in EdgeTurns)
             {
@@ -73,6 +73,19 @@ public sealed partial class GameServer
         double ahead = e.Body.HalfWidth + 0.4;
         var at = (e.Body.Position + new Vec3d(dirX * ahead, -0.1, dirZ * ahead)).ToBlockPos();
         return BlockRegistry.IsLiquid(_world.GetBlock(at.X, at.Y, at.Z)) && Waters.CurrentIn(_world, at).Length > Waters.Foothold;
+    }
+
+    /// <summary>Geht es so weit ohne Abhang weiter? Nur dann springt ein fliehendes Reh ab, denn in der Luft kann es vor keiner Kante bremsen.</summary>
+    private bool LevelAhead(ServerEntity e, double dirX, double dirZ, double far)
+    {
+        var pos = e.Body.Position;
+        int y = (int)System.Math.Floor(pos.Y + 0.01) - 1;
+        for (double d = 0.5; d <= far; d += 0.5)
+        {
+            int x = (int)System.Math.Floor(pos.X + dirX * d), z = (int)System.Math.Floor(pos.Z + dirZ * d);
+            if (!BlockRegistry.IsSolid(_world.GetBlock(x, y, z)) && !BlockRegistry.IsSolid(_world.GetBlock(x, y + 1, z))) return false;
+        }
+        return true;
     }
 
     /// <summary>

@@ -51,6 +51,15 @@ gezogener
 	rifled
 schwerer
 	heavy
+# Tierrassen, wo der Name der Rasse und nicht der des Tiers steht
+Bison
+	=
+Rentier
+	Reindeer
+Warzenschwein
+	Warthog
+Wisent
+	=
 # Kennwörter der Regeln: So heißen sie in /rule, WorldRules.Find nimmt beide
 tod
 	death

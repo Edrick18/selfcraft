@@ -1,5 +1,6 @@
 using Selfcraft.Core.World;
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Language;
 using Selfcraft.Core.Server;
 
@@ -72,6 +73,7 @@ public static partial class Lexicon
         public IReadOnlyList<LexiconPage>? Guides, Pages;
         public Dictionary<string, LexiconPage>? ById;
         public SearchEntry[]? Index, EnglishIndex; // gesucht wird in dem, was auf den Seiten zu lesen ist
+        public int Keys; // mit diesen Belegungen geschrieben (KeyTexts.Version)
 
         public T Written<T>(ref T? part, Func<T> write) where T : class
         {
@@ -91,7 +93,7 @@ public static partial class Lexicon
     private static Book Open() => _books.GetValue(ShroomLore.Here, lore => new Book(lore));
 
     /// <summary>Ein Text dieser Seite in der eingestellten Sprache. Was ein Wort mit mehreren Bedeutungen hier heißt, sagt die Seite: „Visier“ im Artikel zu Waffen ist nicht das am Helm.</summary>
-    public static string Say(LexiconPage page, string text) => Lang.Say(text, page.Category == Things ? "Gegenstand" : page.Id);
+    public static string Say(LexiconPage page, string text) => KeyTexts.Fill(Lang.Say(text, page.Category == Things ? "Gegenstand" : page.Id));
 
     /// <summary>Die Artikel zu Themen, in der Reihenfolge der Kategorien.</summary>
     public static IReadOnlyList<LexiconPage> Guides

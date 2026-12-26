@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Help;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Language;
@@ -44,7 +45,7 @@ public partial class LexiconScreen : CanvasLayer
     private float _width; // so breit ist eine Seite
     private IEnumerator<float>? _rest; // was von der Seite noch fehlt
     private LexiconPage? _page; // die gezeigte
-    private (WorldSettings Rules, ShroomLore Shrooms, int Tongue)? _written, _rendered; // für diese Regeln, dieses Wissen über Pilze und diese Sprache sind die Seiten geschrieben, und so steht die offene da
+    private (WorldSettings Rules, ShroomLore Shrooms, int Tongue, int Keys)? _written, _rendered; // für diese Regeln, dieses Wissen über Pilze, diese Sprache und diese Tasten sind die Seiten geschrieben, und so steht die offene da
 
     public LexiconScreen()
     {
@@ -228,7 +229,7 @@ public partial class LexiconScreen : CanvasLayer
     {
         _list.Current = _current = page.Id;
         _page = page;
-        _rendered = (Lexicon.Rules, ShroomLore.Shown, Lang.Version);
+        _rendered = (Lexicon.Rules, ShroomLore.Shown, Lang.Version, KeyTexts.Version);
         _rest?.Dispose();
         foreach (var child in _body.GetChildren()) { _body.RemoveChild(child); child.QueueFree(); }
         _firstCard = null;
@@ -492,14 +493,15 @@ public partial class LexiconScreen : CanvasLayer
         _frame.Scale = new Vector2(scale, scale);
     }
 
-    private static bool IsNow((WorldSettings Rules, ShroomLore Shrooms, int Tongue)? state) => state is { } s && ReferenceEquals(s.Rules, Lexicon.Rules) && ReferenceEquals(s.Shrooms, ShroomLore.Shown) && s.Tongue == Lang.Version;
+    private static bool IsNow((WorldSettings Rules, ShroomLore Shrooms, int Tongue, int Keys)? state) =>
+        state is { } s && ReferenceEquals(s.Rules, Lexicon.Rules) && ReferenceEquals(s.Shrooms, ShroomLore.Shown) && s.Tongue == Lang.Version && s.Keys == KeyTexts.Version;
 
     public override void _Process(double delta)
     {
         // Alle Seiten zu schreiben dauert gut eine Viertelsekunde: nebenbei beim Betreten der Welt, nach jeder neuen Regel und nach dem ersten Bissen eines Pilzes, nicht erst beim Öffnen
         if (!IsNow(_written))
         {
-            _written = (Lexicon.Rules, ShroomLore.Shown, Lang.Version);
+            _written = (Lexicon.Rules, ShroomLore.Shown, Lang.Version, KeyTexts.Version);
             Task.Run(() => Lexicon.Search("a"));
         }
         if (!_root.Visible) return;

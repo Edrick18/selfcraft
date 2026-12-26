@@ -267,6 +267,12 @@ Birne einsetzen
 # {0} Overheads.HighWatts:0
 bis {0} W, ohne Verlust
 	up to {0} W, no loss
+Bisonbulle
+	Bison bull
+Bisonkalb
+	Bison calf
+Bisonkuh
+	Bison cow
 Biwaksack
 	Bivouac bag
 Blasebalg
@@ -479,6 +485,12 @@ Destille
 	Still
 Dezember
 	December
+Dickhornlamm
+	Bighorn lamb
+Dickhornschaf
+	Bighorn sheep
+Dickhornwidder
+	Bighorn ram
 Die Fackel braucht festen Boden oder eine feste Wand.
 	The torch needs solid ground or a solid wall.
 # {0} v.Degrees, {1} v.Hours
@@ -667,6 +679,12 @@ Eisschrank
 	Ice cabinet
 Eistruhe
 	Ice chest
+Elch
+	Moose
+Elchkalb
+	Moose calf
+Elchkuh
+	Moose cow
 Elektroboot
 	Electric boat
 Elektroherd
@@ -767,6 +785,8 @@ Feile
 	File
 Feld
 	Field
+Feldhase
+	Brown hare
 Feldschiene
 	Field rail
 Fellschlafsack
@@ -1075,6 +1095,12 @@ grau
 	gray
 Grauer
 	Gray
+Grauwolf
+	Gray wolf
+Grauwolfwelpe
+	Gray wolf pup
+Grauwölfin
+	Gray she-wolf
 Greifer
 	Grabber
 # {0} DamageTypes.Name(creature.Attack)
@@ -1240,8 +1266,10 @@ Hirnkoralle, oliv
 	Brain coral, olive
 Hirnkoralle, sandfarben
 	Brain coral, sand
-Hirsch
-	Stag
+Hirschkalb
+	Red deer calf
+Hirschkuh
+	Red deer hind
 Hirschohr
 	Deer ear
 Hochofen
@@ -1359,6 +1387,8 @@ Junger Kürbis
 	Young pumpkin
 Junger Schwarzbär
 	Black bear cub
+Junges Warzenschwein
+	Young warthog
 Junghahn
 	Young rooster
 Junghenne
@@ -1918,10 +1948,14 @@ Nord–Süd
 	North–south
 November
 	=
+Nubische Steingeiß
+	Nubian ibex doe
 Nubische Ziege
 	Nubian goat
 Nubischer Steinbock
 	Nubian ibex
+Nubisches Steinkitz
+	Nubian ibex kid
 # {0} MonthsText(info.CuttingMonths)
 nächster Steckling in {0}
 	next cutting in {0}
@@ -1997,6 +2031,12 @@ Platine
 	Circuit board
 Pochwerk
 	Stamp mill
+Polarwolf
+	Arctic wolf
+Polarwolfwelpe
+	Arctic wolf pup
+Polarwölfin
+	Arctic she-wolf
 poliertem Andesit
 	Polished andesite
 poliertem Basalt
@@ -2068,6 +2108,8 @@ Regal
 	Shelf
 Reh
 	Roe deer
+Rehbock
+	Roebuck
 Reich
 	Rich
 reich
@@ -2105,8 +2147,14 @@ Rennofen
 	Bloomery
 Rennofen-Kamin
 	Bloomery chimney
+Rentierbulle
+	Reindeer bull
 Rentierflechte
 	Reindeer lichen
+Rentierkalb
+	Reindeer calf
+Rentierkuh
+	Reindeer cow
 Reuse
 	Fish trap
 Riemen
@@ -2175,6 +2223,8 @@ Roter Johannisbeerstrauch
 	Red currant bush
 Roter Ton
 	Red clay
+Rothirsch
+	Red deer stag
 Ruderboot
 	Rowboat
 ruhig
@@ -2291,8 +2341,14 @@ schmilzt nicht
 # {0} LastsText(v.Hours)
 Schnee {0}
 	Snow {0}
+Schneebock
+	Mountain goat billy
 Schneedecke
 	Snow cover
+Schneehase
+	Mountain hare
+Schneekitz
+	Mountain goat kid
 Schneeziege
 	Mountain goat
 Schnitzbock
@@ -2308,6 +2364,12 @@ Schrank
 	Cabinet
 Schraube
 	Propeller
+Schraubenbock
+	Markhor buck
+Schraubengeiß
+	Markhor doe
+Schraubenkitz
+	Markhor kid
 Schraubenziege
 	Markhor
 Schreibtisch
@@ -2492,8 +2554,12 @@ Steht still: {0}
 	Stopped: {0}
 Stein
 	Stone
+Steingeiß
+	Alpine ibex doe
 Steiniger Sand
 	Stony sand
+Steinkitz
+	Alpine ibex kid
 Steinkohle
 	Hard coal
 Steinkreis
@@ -2512,6 +2578,12 @@ Steinzaun
 	Stone fence
 Steinzeit
 	Stone Age
+Steppenwolf
+	Steppe wolf
+Steppenwolfwelpe
+	Steppe wolf pup
+Steppenwölfin
+	Steppe she-wolf
 Steuerkasten
 	Control box
 Steuerplatine fertig
@@ -2805,6 +2877,10 @@ Warmer Schlot
 	Warm vent
 Wartet: Ergebnisfeld voll.
 	Waiting: output slot full.
+Warzenbache
+	Warthog sow
+Warzenkeiler
+	Warthog boar
 Wasser
 	Water
 Wasserlinsen
@@ -2874,6 +2950,8 @@ wild, {0}
 	=
 Wilder Bienenstock
 	Wild beehive
+Wildkaninchen
+	Wild rabbit
 Wildschaf
 	Wild sheep
 Wildschwein
@@ -2910,6 +2988,12 @@ Winterruhe, treibt ab {0} °C aus
 # {0} Facings.Name(Facings.Of(id))
 Wirft nach {0} aus
 	Ejects to the {0}
+Wisentbulle
+	Wisent bull
+Wisentkalb
+	Wisent calf
+Wisentkuh
+	Wisent cow
 Wismut
 	Bismuth
 Wismutglanz (im Gestein)

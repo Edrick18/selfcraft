@@ -19,14 +19,14 @@ public sealed record CollarFit(Figure Figure, Vector3 Ring, int Straps, float Wi
 // Ziege, Schaf und Schwein und steht nirgends ab.
 public static partial class AnimalFigures
 {
-    private static readonly ConcurrentDictionary<(EntityKind, byte), CollarFit?> Collars = new();
+    private static readonly ConcurrentDictionary<(EntityKind, byte, byte), CollarFit?> Collars = new();
 
     /// <summary>Das Geschirr zu diesem Tier; null, wenn es nicht zieht (<see cref="Draft.Strength"/>).</summary>
-    public static CollarFit? CollarFor(EntityKind kind, byte variant) => Collars.GetOrAdd((kind, variant), k => MakeCollar(k.Item1, k.Item2));
+    public static CollarFit? CollarFor(EntityKind kind, byte variant, byte breed = 0) => Collars.GetOrAdd((kind, variant, breed), k => MakeCollar(k.Item1, k.Item2, k.Item3));
 
-    private static CollarFit? MakeCollar(EntityKind kind, byte variant)
+    private static CollarFit? MakeCollar(EntityKind kind, byte variant, byte breed)
     {
-        if (Draft.Strength(kind, variant) <= 0 || Of(kind, variant) is not { } animal) return null;
+        if (Draft.Strength(kind, variant) <= 0 || Of(kind, variant, breed) is not { } animal) return null;
         var b = new FigureBuilder { Texels = 64 };
         foreach (var (joint, parent, pivot) in animal.Joints) b.Pivot(joint, parent, pivot.X, pivot.Y, pivot.Z);
         var gait = animal.Gait;

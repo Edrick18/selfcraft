@@ -53,7 +53,7 @@ public partial class PlayerController
     /// <summary>Rechtsklick auf ein Nutztier: mit Umschalt, wenn sie gedrückt ist. Halfter und Pflug wechseln nur einmal je Klick.</summary>
     private void UseAnimal(ClientEntity animal)
     {
-        _client.UseEntity(animal.Id, Input.IsPhysicalKeyPressed(Key.Shift));
+        _client.UseEntity(animal.Id, KeyMap.Held(GameAction.Sneak));
         _placeTimer = animal.Harness is not null || _client.Inventory.SelectedStack.Id is ItemIds.Halter or ItemIds.Plow ? 1e9 : 0.5;
     }
 

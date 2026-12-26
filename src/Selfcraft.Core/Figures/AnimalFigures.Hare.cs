@@ -1,4 +1,5 @@
 using System.Numerics;
+using Selfcraft.Core.Entities;
 
 namespace Selfcraft.Core.Figures;
 
@@ -8,14 +9,17 @@ public static partial class AnimalFigures
     /// Feldhase: kompakt, mit großem Kopf, hochgewölbtem Rücken und kräftiger Keule. Graubraun mit heller Unterseite, lange Löffel mit schwarzen
     /// Spitzen, weiße Blume. Die Hinterläufe sind im Sitzen gefaltet: Das Sprunggelenk liegt an der Ferse, von dort zeigt der Fuß flach nach
     /// vorn. Beim Hoppeln strecken sie sich nach hinten.
+    /// Der Schneehase hat kürzere Löffel und breite Pfoten, im Sommer ist er graubraun, im Winterkleid (<see cref="Breeds.WinterCoat"/>) weiß bis auf die schwarzen Ohrspitzen;
+    /// das Wildkaninchen ist grau, klein und rund, mit kurzen Ohren ohne schwarze Spitzen.
     /// </summary>
-    private static Figure Hare()
+    private static Figure Hare(byte variant, byte breed)
     {
+        bool snow = breed == Breeds.SnowHare, white1 = snow && variant == Breeds.WinterCoat, rabbit = breed == Breeds.Rabbit;
         var b = new FigureBuilder();
-        var back = Coat.Rgb(0x64533E);
-        var flank = Coat.Rgb(0x8C785D);
-        var dark = Coat.Rgb(0x3F3426);
-        var belly = Coat.Rgb(0xCDC2AA);
+        var back = Coat.Rgb(white1 ? 0xE9E7E0 : snow ? 0x6A6055 : rabbit ? 0x6E675C : 0x64533E);
+        var flank = Coat.Rgb(white1 ? 0xF1EFE9 : snow ? 0x8D8275 : rabbit ? 0x8E8575 : 0x8C785D);
+        var dark = Coat.Rgb(white1 ? 0xCBC8BF : snow ? 0x443C34 : rabbit ? 0x47423A : 0x3F3426);
+        var belly = Coat.Rgb(white1 ? 0xF7F6F2 : snow ? 0xD3CCC0 : rabbit ? 0xD0CABD : 0xCDC2AA);
         var white = Coat.Rgb(0xE2DCCD);
         var black = Coat.Rgb(0x211C18);
 
@@ -66,12 +70,12 @@ public static partial class AnimalFigures
         FigureBuilder.Both(s =>
         {
             var root = new Vector3(s * 0.036f, 0.4f, -0.148f);
-            var lean = new Vector3(s * 0.05f, 0.2f, 0.07f);
+            var lean = new Vector3(s * 0.05f, 0.2f, 0.07f) * (rabbit ? 0.62f : snow ? 0.78f : 1);
             Vector3 Ear(Vector3 p, Vector3 n)
             {
                 float along = (p.Y - root.Y) / lean.Y;
-                if (along > 0.8f) return Coat.Grain(black, p, 0.2f);
-                return Agouti(n.Z < -0.5f ? Coat.Mix(Coat.Rgb(0xA98A74), belly, Coat.Step(0.2f, 0.6f, along)) : Coat.Mix(back, dark, 0.15f), p, n, Vector3.UnitY, 0.7f);
+                if (along > 0.8f && !rabbit) return Coat.Grain(black, p, 0.2f);
+                return Agouti(n.Z < -0.5f ? Coat.Mix(Coat.Rgb(white1 ? 0xD9C3B8 : 0xA98A74), belly, Coat.Step(0.2f, 0.6f, along)) : Coat.Mix(back, dark, 0.15f), p, n, Vector3.UnitY, 0.7f);
             }
             var ear = Of(s, Joint.EarLeft);
             b.Beam(ear, root, root + lean * 0.62f, 0.056f, 0.01f, 0.01f, Ear, s * 0.45f);
@@ -79,7 +83,7 @@ public static partial class AnimalFigures
         });
 
         // Blume: weiß, oben schwarz
-        b.Box(Joint.Tail, new(0, 0.16f, 0.225f), new(0.064f, 0.06f, 0.056f), (p, n) => Coat.Pelt(n.Y > 0.5f && n.Z < 0.1f && MathF.Abs(p.X) < 0.02f ? black : white, p, n, Vector3.UnitY, 0.6f), 0.5f);
+        b.Box(Joint.Tail, new(0, 0.16f, 0.225f), new(0.064f, 0.06f, 0.056f), (p, n) => Coat.Pelt(!snow && n.Y > 0.5f && n.Z < 0.1f && MathF.Abs(p.X) < 0.02f ? black : white, p, n, Vector3.UnitY, 0.6f), 0.5f);
 
         FigureBuilder.Both(s =>
         {
@@ -91,19 +95,20 @@ public static partial class AnimalFigures
             }
             void Leg(Joint joint, Vector3 top, Vector3 end, float width, float front, float behind) => b.Beam(joint, top with { X = s * top.X }, end with { X = s * end.X }, width, front, behind, LegCoat);
             // Vorderläufe: Schulterplatte, schmaler Lauf, Pfote
+            float paw = snow ? 1.3f : 1; // Schneeschuhe
             var (up, low, foot) = (Of(s, Joint.FrontLeft), Of(s, Joint.FrontLeftLower), Of(s, Joint.FrontLeftFoot));
             Leg(up, new(0.083f, 0.245f, -0.065f), new(0.08f, 0.115f, -0.105f), 0.038f, 0.036f, 0.046f);
             Leg(up, new(0.056f, 0.17f, -0.1f), new(0.05f, 0.08f, -0.115f), 0.048f, 0.022f, 0.026f);
             Leg(low, new(0.049f, 0.112f, -0.114f), new(0.048f, 0.01f, -0.12f), 0.04f, 0.018f, 0.021f);
-            Leg(foot, new(0.048f, 0.032f, -0.13f), new(0.048f, 0.001f, -0.13f), 0.046f, 0.032f, 0.03f);
+            Leg(foot, new(0.048f, 0.032f, -0.13f), new(0.048f, 0.001f, -0.13f), 0.046f * paw, 0.032f * paw, 0.03f);
             // Hinterläufe: die Keule als Platte, sie endet hinten am Sprunggelenk; der lange Fuß liegt flach nach vorn
             (up, low, foot) = (Of(s, Joint.BackLeft), Of(s, Joint.BackLeftLower), Of(s, Joint.BackLeftFoot));
             Leg(up, new(0.1f, 0.238f, 0.04f), new(0.106f, 0.07f, 0.115f), 0.06f, 0.066f, 0.074f);
             Leg(up, new(0.1f, 0.11f, 0.085f), new(0.097f, 0.032f, 0.165f), 0.052f, 0.028f, 0.034f);
-            b.Beam(low, new(s * 0.096f, 0.026f, 0.198f), new(s * 0.094f, 0.0245f, 0.0f), 0.048f, 0.022f, 0.019f, LegCoat);
-            b.Beam(foot, new(s * 0.093f, 0.018f, 0.02f), new(s * 0.093f, 0.017f, -0.045f), 0.054f, 0.016f, 0.016f, LegCoat);
+            b.Beam(low, new(s * 0.096f, 0.026f, 0.198f), new(s * 0.094f, 0.0245f, 0.0f), 0.048f * paw, 0.022f, 0.019f, LegCoat);
+            b.Beam(foot, new(s * 0.093f, 0.018f, 0.02f), new(s * 0.093f, 0.017f, -0.045f), 0.054f * paw, 0.016f, 0.016f, LegCoat);
         });
 
-        return b.Build(new Gait(GaitKind.Hopper) { LegLength = leg, Stride = 0.75f, Graze = (-1.07f, 0.45f), TailSwing = 0.12f });
+        return b.Build(new Gait(GaitKind.Hopper) { LegLength = leg, Stride = 0.75f, Graze = (-1.07f, 0.45f), TailSwing = 0.12f }, (float)Breeds.Of(EntityKind.Hare, breed)!.Size);
     }
 }

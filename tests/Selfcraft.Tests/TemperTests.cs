@@ -287,7 +287,7 @@ public static class TemperTests
         Assert.True(At(12, 0.6, 5, ClimateZone.Temperate, winter: true) is [null] && At(-5, 0.5, 5, ClimateZone.Tundra, winter: true) is [null], "im tiefen Winter ruhen Braun- und Schwarzbär");
         Assert.True(At(-14, 0.4, 20, ClimateZone.Firn, winter: true) is [Breeds.Polar], "der Eisbär nicht");
         Assert.True(Breeds.DeepWinter(0.05) && Breeds.DeepWinter(0.98) && !Breeds.DeepWinter(0.2) && !Breeds.DeepWinter(0.9), "Januar und Februar");
-        Assert.True(Breeds.PickAt(EntityKind.Hare, new Place(10, 0.5, Sea, ClimateZone.Temperate), true, 0.5) == 0, "eine Art ohne Rassen ist überall die bisherige");
+        Assert.True(Breeds.PickAt(EntityKind.Chicken, new Place(10, 0.5, Sea, ClimateZone.Temperate), true, 0.5) == 0, "eine Art ohne Rassen ist überall die bisherige");
     }
 
     [Test]
@@ -298,7 +298,7 @@ public static class TemperTests
         Assert.True(System.Math.Abs(black.Health - brown.Health * 0.69) < 0.01 && System.Math.Abs(black.Damage - brown.Damage * 0.83) < 0.01, "Schwarzbär, in Vintage Story 44 zu 64 Leben und 10 zu 12 Schaden");
         Assert.True(System.Math.Abs(polar.Health - brown.Health * 1.03) < 0.01 && System.Math.Abs(polar.Damage - brown.Damage * 1.33) < 0.01, "Eisbär, dort 66 und 16");
         Assert.True(black.Height < brown.Height && brown.Height < polar.Height, "Größe");
-        Assert.True(Breeds.All.All(b => Temper.Of(b.Kind, b.Id) is not null), "jede Rasse hat ihr Wesen");
+        Assert.True(Breeds.All.All(b => Temper.Of(b.Kind, b.Id) is not null == (b.Kind != EntityKind.Wolf || b.Id != Breeds.Grey)), "jede Rasse hat ihr Wesen; nur der Grauwolf jagt weiter nach GameServer.Pursuit.cs");
         Assert.True(ReferenceEquals(Breeds.Def(EntityKind.Bear, 77), brown) && Breeds.Known(EntityKind.Bear, 77) == 0, "eine unbekannte Nummer ist die bisherige Form");
         Assert.Equal("Schwarzbärin", Breeds.Name(EntityKind.Bear, Breeds.Black, Livestock.Female), "Name");
         Assert.Equal("Junger Eisbär", Breeds.Name(EntityKind.Bear, Breeds.Polar, Livestock.BabyFemale), "Name");

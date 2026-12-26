@@ -71,7 +71,7 @@ public partial class EntityRenderer : Node3D
             v.Animal?.StartFall(last.Animal);
             v.Tip(0);
         }
-        else if (v.Animal is not null && !Remains.Is(e.Kind)) v.Species = (e.Kind, (byte)e.ItemId);
+        else if (v.Animal is not null && !Remains.Is(e.Kind)) v.Species = (e.Kind, (byte)e.ItemId, e.Breed);
         if (v.IsShot && _time - _impactTime < 0.3 && (e.Position - _impactAt).Length < 3) v.Wobble = 0.6;
         AddChild(v.Node);
         _visuals[e.Id] = v;
@@ -160,7 +160,7 @@ public partial class EntityRenderer : Node3D
     /// <summary>Das Tier, das hier eben gestorben ist und zu dessen Kadaver wird; null, wenn der Kadaver schon länger liegt.</summary>
     private Visual? TakeDying(EntityKind kind, byte variant, Vec3d at)
     {
-        bool Same(Visual v) => v.Species == (kind, variant) && (v.Current - at).Length < 3;
+        bool Same(Visual v) => v.Species is { } was && (was.Kind, was.Variant) == (kind, variant) && (v.Current - at).Length < 3;
         var gone = _dying.Find(v => v.Rest < 0.3 && Same(v));
         if (gone is not null)
         {
@@ -398,7 +398,7 @@ public partial class EntityRenderer : Node3D
         public CartRig? Cart { get; init; }
 
         /// <summary>Lebendes Tier: Art und Variante, daran findet der Kadaver das eben gestorbene Tier.</summary>
-        public (EntityKind Kind, byte Variant)? Species { get; set; }
+        public (EntityKind Kind, byte Variant, byte Breed)? Species { get; set; }
 
         public bool IsMonster => Species is { } s && Creatures.Get(s.Kind).Category == CreatureCategory.Monster;
 

@@ -1746,6 +1746,37 @@ Vom Strohdach bis zum Schild an der Kammertür: Bauteile, Farben und Möbel für
 - **Kerzen** kocht man im Topf, den **Lehmbackofen** formt man aus Feuerton, **Knochenmehl** gibt es aus Knochen und Gräten nur noch in der Mühle (oder im Pochwerk).
 - Im Raster gibt es all das nicht mehr. Fertiger machen es weiterhin, wenn das passende Werkzeug im Lager liegt.
 
+## Wilde Tiere
+
+Innerhalb einer Tierart gibt es Rassen, die anders aussehen, woanders leben und sich anders benehmen, wie im echten Leben. Im Lexikon hat jede Art eine Seite, mit „Wilde Tiere“ als Einstieg. Die meisten Zahlen sind vorläufig von Claude; wo Vintage Story dieselbe Rasse hat, gelten dessen Werte.
+
+| Art | Rassen | Was sie tun |
+|---|---|---|
+| Bär | Braunbär | weicht aus, droht aus der Nähe, rennt meist nur zum Schein los; hungrig greift er an |
+| | Schwarzbär | flieht, droht nur, wenn er nicht wegkommt |
+| | Eisbär | schleicht sich an, droht und greift an |
+| Wolf | Grauwolf | jagt hungrig im Rudel, lässt satt in Ruhe |
+| | Polarwolf | kommt aus Neugier nah heran, greift nur hungrig an |
+| | Steppenwolf | klein, zu zweit, nachts unterwegs, flieht immer |
+| Hirsche | Reh, Rothirsch, Rentier | fliehen; der Rothirsch hält in der Brunft stand, Rentiere laufen hinter einer Leitkuh |
+| | Elch | flieht nicht, droht und stößt |
+| Wildschwein | Wildschwein, Warzenschwein | traben oder rennen davon; Keiler und Bache mit Frischlingen wehren sich |
+| Wildschaf | Wildschaf (Mufflon), Dickhornschaf | fliehen bergauf; im Herbst stoßen die Dickhornwidder gegeneinander |
+| Ziege | Alpensteinbock, Nubischer Steinbock, Schraubenziege, Schneeziege und die gewöhnliche Ziege | die vier ersten springen drei Blöcke hohe Felsstufen hinauf; die Schneeziege weicht nur langsam |
+| Rind | Auerochse, Wisent, Bison | Auerochsen stellen sich um ihre Kälber, der Wisent droht lange, Bisons rennen als ganze Herde |
+| Hase | Feldhase, Schneehase, Wildkaninchen | die beiden Hasen drücken sich flach und schlagen Haken, Kaninchen fliehen früh |
+
+- **Grund und Warnung:** Kein Tier greift grundlos an, und man sieht es kommen: Kopf hoch, Drohen, oft ein Scheinangriff. Wer beim Drohen langsam zurückgeht, dem passiert meist nichts; wer vor einem Raubtier wegrennt, wird verfolgt.
+- **Schleichen und rennen:** Schleichend bemerken dich Tiere erst auf die halbe Weite, rennend auf die anderthalbfache.
+- **Mütter** verteidigen ihre Jungen und warnen nur kurz. Bärinnen haben oft ein oder zwei Junge dabei.
+- **Hunger:** Wölfe und Bären sind nach zwei Tagen wieder hungrig, im Winter früher. Dann reißen sie Hasen, Hühner, Schafe, Ziegen, Hirsche, Frischlinge und Kälber, auch dein Vieh, wenn kein Zaun da ist.
+- **Schonzeit:** In einer neuen Welt kommen Raubtiere erst nach einem halben Tag.
+- **Winterruhe:** Von Mitte Dezember bis gegen Ende Februar kommen keine neuen Braun- und Schwarzbären.
+- **Stürze:** Tiere verletzen sich beim Fallen wie du, Ziegen, Schafe und Hirsche weniger. Freiwillig gehen sie nicht über tiefe Kanten.
+- **Pferch und Zucht:** Eingesperrte wilde Tiere lassen dich doppelt so nah heran. Gefüttert werden sie zahm und benehmen sich dann alle gleich, ihre Rasse geben sie an die Jungen weiter.
+- **Alte Welten:** Gespeicherte Tiere bleiben, was sie waren. Aus dem bisherigen „Reh“ ist ein kleineres Reh geworden, der große Hirsch ist jetzt der Rothirsch.
+- **Befehle:** `/tier elch`, `bisonkuh`, `alpensteinbock`, `schneehase` und so fort, ohne Leerzeichen; auf Englisch mit Bindestrich (`moose-cow`). `/tier` allein zählt alle auf.
+
 ## Zugtiere
 
 Ab der Bronzezeit arbeiten Tiere mit (im Lexikon unter „Zugtiere“ und „Göpel“; alle Zahlen vorläufig).

@@ -7,6 +7,8 @@
 	1 setting changed.
 1 Regel geändert.
 	1 rule changed.
+1 Taste geändert.
+	1 key changed.
 Abbrechen
 	Cancel
 abschrecken ab
@@ -15,8 +17,14 @@ Adresse, z. B. 192.168.1.20
 	Address, e.g. 192.168.1.20
 Alle
 	All
+Alle Tasten wie vorgegeben.
+	All keys at default.
+Alles nehmen
+	Take all
 Alles wie vorgegeben.
 	Everything at default.
+Alles zurücksetzen
+	Reset all
 Am Boden ja
 	On ground yes
 Am Boden ja, im Wasser
@@ -41,8 +49,8 @@ an, sonst aus
 # {0} _others.Count, {1} _entities.Count
 Andere Spieler {0}, Dinge {1}
 	Other players {0}, things {1}
-angeheitert
-	merry
+Auch belegt von:
+	Also used by:
 Auftrag abbrechen
 	Cancel order
 Aufträge
@@ -73,12 +81,8 @@ Bereit
 # {0} wish
 Bereit, aber die Welle steht{0}
 	Ready, but the shaft is not turning{0}
-beschwipst
-	tipsy
 bestäubt
 	pollinated
-betrunken
-	drunk
 Bild ansehen
 	See the view
 Bitte eine Adresse eingeben.
@@ -171,10 +175,8 @@ Eigene Regeln
 	Custom rules
 Einstellungen
 	Settings
-erfriert
-	freezing
-erfrischt
-	refreshed
+Ernährung
+	Nutrition
 Erst den geöffneten Block schließen
 	Close the open block first
 Erzproben
@@ -193,6 +195,8 @@ Fenster
 # {0} rect.Size.X:0, {1} rect.Size.Y:0, {2} view.Size.X:0, {3} view.Size.Y:0
 Fenster {0} × {1} ragt aus dem Bild {2} × {3}
 	Window {0} × {1} does not fit in the picture {2} × {3}
+Fernkampf
+	Ranged combat
 Fertig
 	Done
 # {0} moisture:0
@@ -233,6 +237,20 @@ gering
 	low
 Gesicht
 	Face
+Gilt im Boot und im Wagen.
+	Applies in a boat and in a wagon.
+Gilt im Boot.
+	Applies in a boat.
+Gilt in offenen Fenstern.
+	Applies in open windows.
+Gilt zu Fuß, im Boot und im Wagen.
+	Applies on foot, in a boat and in a wagon.
+Gilt zu Fuß.
+	Applies on foot.
+Gilt überall, auch in Fenstern.
+	Applies everywhere, also in windows.
+Gleiches einlagern
+	Store matching
 Glut
 	Embers
 Grenze:
@@ -342,6 +360,10 @@ Kleinere kleine Karte
 	Smaller minimap
 Kleineres Fenster
 	Smaller window
+Klick auf die Belegung, dann die neue Taste oder Maustaste drücken. Esc bricht ab.
+	Click the binding, then press the new key or mouse button. Esc cancels.
+Klick auf die Belegung, dann die neue Taste oder Maustaste drücken; Strg, Umschalt oder Alt dabei halten, um sie mitzubelegen. Esc bricht ab.
+	Click the binding, then press the new key or mouse button; hold Ctrl, Shift or Alt to include it. Esc cancels.
 Klick oder Taste: zurück
 	Click or press a key: back
 Kochen
@@ -354,13 +376,10 @@ Kupfer
 	Copper
 Kupplung
 	Coupling
-# {0} st.BodyTemperature:0.0, {1} state, {2} st.Felt:0
-Körper {0} °C ({1}, gefühlt {2} °C)
-	Body {0} °C ({1}, feels like {2} °C)
+Körper
+	Body
 Kühlt ab
 	Cooling down
-kühlt aus
-	getting cold
 Ladung
 	Charge
 Lagerbrett
@@ -441,6 +460,8 @@ noch {0} Würfel falsch{1}
 	{0} {0?cube|cubes} still wrong{1}
 normal
 	=
+Nur Herstellbares
+	Craftable only
 Nur Sorte am Mauszeiger
 	Only item on cursor
 Nur Sorte vom Mauszeiger
@@ -545,6 +566,8 @@ Sorte
 	Type
 Sorte vom Mauszeiger
 	Item from cursor
+Sortieren
+	Sort
 Sortieren:
 	Sort:
 Speichern und zum Hauptmenü
@@ -574,6 +597,8 @@ Taschen
 	Bags
 Taschen\neinlagern
 	Store\nbags
+Taste drücken …
+	Press a key …
 und
 	and
 Unter Dampf
@@ -593,6 +618,8 @@ voller Block
 	full block
 Vom Amboss nehmen
 	Take off anvil
+Vorgabe:
+	Default:
 # {0} rule.Default.Text
 Vorgabe: {0}
 	Default: {0}
@@ -662,8 +689,6 @@ Wirkt nur mit FSR und einer Auflösung unter 100 %.
 # {0} cost
 Wirkung auf die Bildrate: {0}
 	Effect on frame rate: {0}
-wärmt sich
-	warming up
 # {0} bx, {1} bz + height
 X {0}   Z {1}
 	=
@@ -724,6 +749,9 @@ Zuschlag reicht noch für {0} Roheisen.
 # {0} n
 {0} Blöcke, unten ist Grundfels
 	{0} {0?block|blocks}, bedrock below
+# {0} doubled
+{0} doppelt belegt.
+	{0} assigned twice.
 # {0} changed
 {0} Einstellungen geändert.
 	{0} settings changed.
@@ -736,6 +764,9 @@ Zuschlag reicht noch für {0} Roheisen.
 # {0} t.Entries.Length
 {0} Sorten
 	{0} {0?type|types}
+# {0} moved
+{0} Tasten geändert.
+	{0} {0?key|keys} changed.
 # {0} t.Chests, {1} cells
 {0} Truhen{1} verbunden
 	{0} chests{1} connected
@@ -778,9 +809,6 @@ Zuschlag reicht noch für {0} Roheisen.
 # {0} rule.Number
 {0} °C
 	=
-# {0} st.Temperature:0, {1} BodyText(st, _client.Rules) + DrunkText(st)
-{0} °C{1}
-	=
 # {0} tail
 {0}, dann
 	{0}, then
@@ -793,9 +821,6 @@ Zuschlag reicht noch für {0} Roheisen.
 # {0} Selfcraft.Core.Items.Heat.Text(t), {1} Selfcraft.Core.Items.Forging.WorkableFrom(mm):0
 {0}, zu kalt (ab {1} °C)
 	{0}, too cold (from {1} °C)
-# {0} cal.DayOfMonth, {1} cal.MonthName, {2} cal.Year
-{0}. {1}, Jahr {2}
-	{1} {0}, Year {2}
 # {0} SpawnItems.NameOf(kind)
 {0}: Hier lebt schon Pilzgeflecht
 	{0}: mycelium already lives here

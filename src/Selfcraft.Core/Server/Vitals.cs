@@ -37,8 +37,22 @@ public sealed class Vitals
     public const float MaxNutrient = 1500;
     public const float RespawnSatiety = 750;
 
-    /// <summary>Sättigung je Sekunde in Ruhe (Vintage Story: etwa 1).</summary>
-    public const double BaseHungerPerSecond = 1.0;
+    /// <summary>
+    /// Sättigung je Sekunde wie in Vintage Story (EntityBehaviorHunger): in Ruhe 0,24; Gehen, Schwimmen und ruhiges Rudern kosten 0,72
+    /// dazu, Rennen und kräftiges Rudern 2,22. Ein voller Balken reicht damit im Stehen 104, im Gehen 26 und im Rennen 10 Minuten.
+    /// </summary>
+    public const double BaseHungerPerSecond = 0.24, WalkHungerPerSecond = 0.72, SprintHungerPerSecond = 2.22;
+
+    /// <summary>So viel Sättigung kostet jeder eigene Treffer im Nahkampf (Vintage Story).</summary>
+    public const float AttackSatiety = 3;
+
+    /// <summary>So viel Hunger verpufft nach jeder Mahlzeit, bevor die Sättigung wieder sinkt (Vintage Story: saturationLossDelay).</summary>
+    public const float MealPause = 10;
+
+    /// <summary>Nur in harten Wintern zehrt auch die Kälte: unter dieser Temperatur, bis zu einem Viertel mehr (Vintage Story).</summary>
+    public const double HungryBelow = 2;
+
+    private double _pause;
 
     /// <summary>Ab dieser Fallhöhe tut es weh (Blöcke).</summary>
     public const double SafeFallDistance = 3.5;
@@ -90,9 +104,6 @@ public sealed class Vitals
 
     /// <summary>Ohne Schutz hält man bis zu dieser gefühlten Temperatur aus, ohne auszukühlen (Vintage Story: 0 °C).</summary>
     public const double ColdThreshold = 0;
-
-    /// <summary>Schon so viel °C über der Schwelle macht die Kälte schneller hungrig.</summary>
-    public const double ChillyAbove = 5;
 
     /// <summary>Ab dieser gefühlten Temperatur kühlt man in einer Welt mit diesen Regeln aus („Kälte ertragen“).</summary>
     public static double ColdFrom(WorldSettings rules) => ColdThreshold - rules.BodyTemperatureResistance;
@@ -214,6 +225,21 @@ public sealed class Vitals
 
     public bool IsDead => Health <= 0;
 
+    /// <summary>
+    /// Womit der Hunger unter diesen Umständen malgenommen wird, ohne Bewegung und Weltregel: Rüstung und Schlafplatz oder Stuhl
+    /// (<see cref="VitalsInput.HungerFactor"/>), harter Winter und ein Eis, das noch kühlt. Im Charakterfenster steht es als „Hungerrate“.
+    /// </summary>
+    public double HungerModifier(in VitalsInput input)
+    {
+        double factor = input.HungerFactor; // im Schlaf zehrt man weniger (Schlafsack, Bett)
+        if (_settings.HarshWinters) factor *= 1 + System.Math.Clamp(HungryBelow - input.Temperature, 0, 10) / 40;
+        if (Refreshed > 0) factor *= IceCream.RefreshedHunger;
+        return factor;
+    }
+
+    /// <summary>So schnell heilen Wunden von selbst, 1 = wie im Stehen; 0 mit leerem Magen oder in einer Welt ohne Heilung.</summary>
+    public double HealingModifier(in VitalsInput input) => Satiety > 0 && _settings.HealthRegenSpeed > 0 ? input.Recovery : 0;
+
     /// <summary>Ein Takt. Schaden wird in <paramref name="damage"/> gemeldet und gleich abgezogen.</summary>
     public void Tick(double dt, VitalsInput input, List<(float Amount, DamageCause Cause)> damage)
     {
@@ -222,15 +248,12 @@ public sealed class Vitals
         TickRegen(dt);
         Refreshed = (float)System.Math.Max(0, Refreshed - dt);
 
-        // Hunger: Bewegung und Kälte zehren mehr.
+        // Hunger wie in Vintage Story: ein Grundwert, Bewegung kommt dazu; in harten Wintern zehrt auch die kalte Luft.
         double felt = input.Felt ?? input.Temperature;
-        double rate = BaseHungerPerSecond * _settings.HungerSpeed;
-        if (input.Speed > 5.0) rate *= 1.6;
-        else if (input.Speed > 1.0) rate *= 1.15;
-        double cold = ColdFrom(_settings), chilly = cold + ChillyAbove;
-        if (felt < chilly) rate *= 1 + System.Math.Clamp((chilly - felt) / 20, 0, 0.5);
-        rate *= input.HungerFactor; // im Schlaf zehrt man weniger (Schlafsack, Bett)
-        if (Refreshed > 0) rate *= IceCream.RefreshedHunger;
+        double rate = BaseHungerPerSecond + (input.Speed > 5.0 ? SprintHungerPerSecond : input.Speed > 1.0 ? WalkHungerPerSecond : 0);
+        rate *= _settings.HungerSpeed;
+        rate *= HungerModifier(input);
+        double cold = ColdFrom(_settings);
 
         // Körpertemperatur: unter der Schwelle kühlt man aus, sonst wärmt man sich wieder auf; zu kalt tut es weh.
         if (felt < cold)
@@ -247,17 +270,15 @@ public sealed class Vitals
             }
         }
         else _coldTimer = 0;
-        float loss = (float)(rate * dt);
-        Satiety = System.Math.Max(0, Satiety - loss);
-        for (int i = 0; i < Nutrients.Length; i++) Nutrients[i] = System.Math.Max(0, Nutrients[i] - loss * 0.5f);
+        Spend((float)(rate * dt));
 
         if (Satiety <= 0)
         {
             _starveTimer += dt;
-            if (_starveTimer >= 10)
+            if (_starveTimer >= 6)
             {
                 _starveTimer = 0;
-                Hurt(0.3f, DamageCause.Hunger, damage);
+                Hurt(0.125f, DamageCause.Hunger, damage);
             }
         }
         else
@@ -297,6 +318,21 @@ public sealed class Vitals
         TickPoison(dt, damage);
     }
 
+    /// <summary>Anstrengung außerhalb des Takts, etwa ein Schlag: zehrt wie der Hunger selbst.</summary>
+    public void Exert(float satiety) => Spend(satiety * _settings.HungerSpeed);
+
+    private void Spend(double hunger)
+    {
+        if (_pause > 0)
+        {
+            _pause -= hunger;
+            return;
+        }
+        float loss = (float)hunger;
+        Satiety = System.Math.Max(0, Satiety - loss);
+        for (int i = 0; i < Nutrients.Length; i++) Nutrients[i] = System.Math.Max(0, Nutrients[i] - loss * 0.5f);
+    }
+
     /// <summary>Aufgekommen nach einem Fall. Ins Wasser fallen tut nicht weh, und Rüstung hilft nicht.</summary>
     public void Landed(double fallDistance, bool intoWater, List<(float Amount, DamageCause Cause)> damage)
     {
@@ -324,6 +360,7 @@ public sealed class Vitals
     {
         if (Satiety >= MaxSatiety - 1) return false;
         Satiety = System.Math.Min(MaxSatiety, Satiety + satiety);
+        _pause = MealPause;
         for (int g = 0; g < Nutrients.Length && g < groups.Count; g++) Nutrients[g] = System.Math.Min(MaxNutrient, Nutrients[g] + groups[g]);
         return true;
     }

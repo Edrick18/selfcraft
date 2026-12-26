@@ -232,6 +232,7 @@ public partial class Probe
         s.SetInventoryOpen(false);
         await Seconds(0.3);
         s.SetInventoryOpen(true);
+        s.SetCharacterOpen(true);
         foreach (var zone in zones)
         {
             ushort id = ArmorParts.AssembledId(zone);
@@ -247,9 +248,12 @@ public partial class Probe
         if (MathF.Abs(shownProtection - protection) > 0.001f) Fail($"Schutz {shownProtection} statt {protection}");
         if (MathF.Abs(load - 0.42f) > 0.001f) Fail($"Langsamer {load} statt 0,42");
         if (MathF.Abs(warmth - 3.5f) > 0.01f) Fail($"Wärme {warmth} statt 3,5");
-        foreach (var line in new[] { $"Schutz {shownProtection * 100:0} %", $"wärmt um {warmth:0.#} °C", $"langsamer {load * 100:0.#} %" })
-            if (!window.ArmorTextForProbe.Contains(line)) Fail($"Neben der Figur fehlt „{line}“: {window.ArmorTextForProbe}");
-        if (window.Figure is null) Fail("Inventar: die Figur fehlt");
+        foreach (var line in new[] { $"Schutz {shownProtection * 100:0} %", $"wärmt um {warmth:0.#} °C" })
+            if (!window.ArmorTextForProbe.Contains(line)) Fail($"Unter der Figur fehlt „{line}“: {window.ArmorTextForProbe}");
+        // was die Rüstung kostet, steht in den Körperwerten daneben
+        string walk = $"Lauftempo {Selfcraft.Core.Client.CharacterSheet.Percent(Selfcraft.Core.Client.CharacterSheet.WalkFactor(ArmorRules.BurdenOf(client.Armor, client.Builds)))}";
+        await Until(() => window.SheetTextForProbe.Contains(walk), 2, $"Körperwerte mit „{walk}“");
+        if (window.Figure is null) Fail("Charakterfenster: die Figur fehlt");
         await Seconds(0.8);
         Shot("staender_7_inventar_figur");
 

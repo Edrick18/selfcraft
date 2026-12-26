@@ -1,0 +1,42 @@
+using Selfcraft.Core.Help;
+using Selfcraft.Core.World;
+
+namespace Selfcraft.Core.Items;
+
+/// <summary>
+/// Den angesehenen Block in die Hand holen (mittlere Maustaste): nur, was man besitzt. Spiel und Server rechnen damit dasselbe aus.
+/// </summary>
+public static class PickBlock
+{
+    /// <summary>Welche Gegenstände für diesen Block in die Hand sollen, der passendste zuerst: er selbst, bei Feldfrüchten die Saat, sonst was man dafür in der Hand hat.</summary>
+    public static IEnumerable<ushort> Items(ushort block)
+    {
+        if (block == BlockIds.Air) yield break;
+        if (ItemRegistry.Exists(block)) yield return block;
+        if (Farming.CropOf(block) is { } crop) yield return crop.Seed;
+        ushort known = Lexicon.ItemFor(block);
+        if (known != 0 && known != block) yield return known;
+    }
+
+    /// <summary>Das Feld mit dem Block: der gewählte Platz, sonst die Schnellleiste, sonst die Taschen; −1, wenn man keinen hat.</summary>
+    public static int Find(Inventory inv, ushort block)
+    {
+        foreach (ushort id in Items(block))
+        {
+            if (!inv.SelectedStack.IsEmpty && inv.SelectedStack.Id == id && !inv.IsBagSlot(inv.Selected)) return inv.Selected;
+            for (int i = 0; i < inv.Size; i++)
+                if (!inv.IsBagSlot(i) && !inv[i].IsEmpty && inv[i].Id == id) return i;
+        }
+        return -1;
+    }
+
+    /// <summary>Wohin etwas aus den Taschen kommt: auf den gewählten Platz, wenn er frei ist, sonst auf einen freien der Schnellleiste, sonst doch auf den gewählten.</summary>
+    public static int Target(Inventory inv)
+    {
+        int selected = System.Math.Min(inv.Selected, Inventory.HotbarSize - 1);
+        if (inv[selected].IsEmpty) return selected;
+        for (int i = 0; i < Inventory.HotbarSize; i++)
+            if (inv[i].IsEmpty) return i;
+        return selected;
+    }
+}

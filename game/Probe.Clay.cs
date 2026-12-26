@@ -91,6 +91,7 @@ public partial class Probe
         for (int i = 0; i < wear.Length; i++) server.SetSlotForTest("Probe", i, new ItemStack(wear[i], 1));
         await Until(() => Enumerable.Range(0, wear.Length).All(i => s.Client.Inventory[i].Id == wear[i]), 3, "Rüstung und Kleidung bekommen");
         s.SetInventoryOpen(true);
+        s.SetCharacterOpen(true);
         foreach (var id in wear)
         {
             s.Client.ClickSlot(SlotArea.Inventory, Slot(id), 2);

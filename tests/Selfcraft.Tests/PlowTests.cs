@@ -179,14 +179,15 @@ public static class PlowTests
     public static void HarnessFitsEveryAnimalThatPulls()
     {
         foreach (var kind in new[] { EntityKind.Cattle, EntityKind.Goat, EntityKind.Sheep, EntityKind.Pig })
+        for (byte breed = 0; breed < Breeds.Count(kind); breed++)
         foreach (byte v in new[] { Livestock.Female, Livestock.Male })
         {
-            var f = AnimalFigures.Of(kind, v)!;
+            var f = AnimalFigures.Of(kind, v, breed)!;
             var h = Models.DraftHarness(f, yoke: kind == EntityKind.Cattle);
             var body = f.Positions.Where((_, i) => f.Parts[i] == Joint.Body).Select(p => p * f.Scale).ToList();
             float wide = body.Max(p => p.X), top = body.Max(p => p.Y), front = body.Min(p => p.Z), back = body.Max(p => p.Z);
-            Assert.True(h.Ring.X > 0.1f && h.Ring.X < wide + 0.25f && h.Ring.Y > 0.2f && h.Ring.Y < top && h.Ring.Z > front && h.Ring.Z < front + (back - front) * 0.6f, $"{kind} {v}: Ring gleich hinter der Schulter {h.Ring}");
-            Assert.True(h.Boxes.All(b => float.IsFinite(b.X0 + b.Y1 + b.Z0) && b.X1 > b.X0 && b.Y1 > b.Y0 && b.Z1 > b.Z0), $"{kind} {v}: heile Quader");
+            Assert.True(h.Ring.X > 0.1f && h.Ring.X < wide + 0.25f && h.Ring.Y > 0.2f && h.Ring.Y < top && h.Ring.Z > front && h.Ring.Z < front + (back - front) * 0.6f, $"{kind} {v} Rasse {breed}: Ring gleich hinter der Schulter {h.Ring}");
+            Assert.True(h.Boxes.All(b => float.IsFinite(b.X0 + b.Y1 + b.Z0) && b.X1 > b.X0 && b.Y1 > b.Y0 && b.Z1 > b.Z0), $"{kind} {v} Rasse {breed}: heile Quader");
         }
     }
 
@@ -202,9 +203,10 @@ public static class PlowTests
         var pose = new AnimalPose();
         var wrong = new List<string>();
         foreach (var kind in new[] { EntityKind.Cattle, EntityKind.Goat, EntityKind.Sheep, EntityKind.Pig })
+        for (byte breed = 0; breed < Breeds.Count(kind); breed++)
         foreach (byte v in new[] { Livestock.Female, Livestock.Male })
         {
-            var f = AnimalFigures.Of(kind, v)!;
+            var f = AnimalFigures.Of(kind, v, breed)!;
             var h = Models.DraftHarness(f, yoke: kind == EntityKind.Cattle);
             var mesh = new MeshData();
             Models.Emit(mesh, h.Boxes, 0, 0, 0, 1, 0);
@@ -229,7 +231,7 @@ public static class PlowTests
                     var up = Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitY, body));
                     int n = 0;
                     while (n < 200 && !coat.Any(c => Away(c, from + up * (n * 0.001f)) == 0)) n++;
-                    if (n * 0.001f > hang) wrong.Add($"{kind} {v} {name}: der Gurt hängt {n * 0.001f * f.Scale * 16:0.00} Bildpunkte unter dem Bauch");
+                    if (n * 0.001f > hang) wrong.Add($"{kind} {v} Rasse {breed} {name}: der Gurt hängt {n * 0.001f * f.Scale * 16:0.00} Bildpunkte unter dem Bauch");
                 }
                 var straps = Enumerable.Range(0, h.Straps).Select(b => Enumerable.Range(0, 24).Select(i => Vector3.Transform(Corner(b * 24 + i), body)).ToArray()).ToArray();
                 for (int b = 0; b < h.Straps; b++)
@@ -253,9 +255,9 @@ public static class PlowTests
                         }
                         best = System.Math.Min(best, far);
                     }
-                    Assert.True(best < 1, $"{kind} {v} {name}: Riemen {b} ist gemessen");
-                    if (best > Loose) wrong.Add($"{kind} {v} {name}: Riemen {b} steht {best * 16:0.00} Bildpunkte ab bei {middle * 16}");
-                    if (seen < 0.004f && name == "im Stehen") wrong.Add($"{kind} {v} {name}: Riemen {b} steckt im Fell bei {middle * 16}");
+                    Assert.True(best < 1, $"{kind} {v} Rasse {breed} {name}: Riemen {b} ist gemessen");
+                    if (best > Loose) wrong.Add($"{kind} {v} Rasse {breed} {name}: Riemen {b} steht {best * 16:0.00} Bildpunkte ab bei {middle * 16}");
+                    if (seen < 0.004f && name == "im Stehen") wrong.Add($"{kind} {v} Rasse {breed} {name}: Riemen {b} steckt im Fell bei {middle * 16}");
                 }
             }
         }

@@ -36,7 +36,7 @@ public struct MoodMix
 
 /// <summary>
 /// Haltung nach der Stimmung (<see cref="Mood"/>), über Stand und Gang gelegt: Kopf hoch und herschauen, der Bär richtet sich drohend auf, geducktes
-/// Anpirschen, Fressen am Kadaver, Ruhen auf dem Bauch. Bisher nur Vierbeiner.
+/// Anpirschen, Fressen am Kadaver, Ruhen auf dem Bauch. Der Hase kennt davon nur zwei: Er macht sich lang oder drückt sich flach an den Boden.
 /// </summary>
 public static partial class AnimalMotion
 {
@@ -52,7 +52,9 @@ public static partial class AnimalMotion
     /// </summary>
     public static void Moods(AnimalPose pose, Gait gait, in MoodMix mix, double speed, double time, int seed)
     {
-        if (mix.None || gait.Kind != GaitKind.Walker || gait.FrontLimb is null) return;
+        if (mix.None) return;
+        if (gait.Kind == GaitKind.Hopper) Press(pose, gait, mix, speed);
+        if (gait.Kind != GaitKind.Walker || gait.FrontLimb is null) return;
         float still = 1 - Coat.Step(0.05f, 0.7f, (float)speed);
         float alert = Ease(mix.Alert), stalk = Ease(mix.Stalk), threat = Ease(mix.Threat), eat = Ease(mix.Graze) * still, rest = Ease(mix.Rest) * still;
         void Ears(float back)
@@ -65,6 +67,15 @@ public static partial class AnimalMotion
         float gaze = 1 - MathF.Max(MathF.Max(alert, stalk), MathF.Max(threat, MathF.Max(eat, rest)));
         pose[Joint.Neck] *= new Vector3(1, gaze, 1);
         pose[Joint.Head] *= new Vector3(1, gaze, gaze);
+        if (gait.Graze is { } g)
+        {
+            // Wer aufmerkt, droht oder ruht, grast nicht: Der Kopf kommt hoch. Pflanzenfresser fressen in ihrer Haltung, nicht wie am Kadaver
+            float busy = MathF.Max(MathF.Max(alert, stalk), MathF.Max(threat, rest)), bend = float.Lerp(pose.Grazing * (1 - busy), 1, eat) - pose.Grazing;
+            pose[Joint.Neck] += new Vector3(g.Neck * bend, 0, 0);
+            pose[Joint.Head] += new Vector3(g.Head * bend, 0, 0);
+            pose.Shift(Joint.Neck, pose.ShiftOf(Joint.Neck) + new Vector3(0, 0.05f * gait.LegLength * alert - gait.GrazeDrop * bend, 0)); // beim Aufmerken macht es den Hals lang
+            eat = 0;
+        }
 
         if (alert > 0)
         {
@@ -90,6 +101,23 @@ public static partial class AnimalMotion
         static float Ease(float t) => t * t * (3 - 2 * t);
     }
 
+    /// <summary>Hase: Aufmerksam macht er sich lang; drückt er sich, liegt der Bauch am Boden, der Hals ist gestreckt und die Löffel liegen auf dem Rücken.</summary>
+    private static void Press(AnimalPose pose, Gait gait, in MoodMix mix, double speed)
+    {
+        float still = 1 - Coat.Step(0.05f, 0.7f, (float)speed), flat = Smooth(mix.Stalk) * still, alert = Smooth(mix.Alert) * still, busy = MathF.Max(flat, alert), low = 0.36f * gait.LegLength * flat;
+        pose[Joint.Neck] = pose[Joint.Neck] * new Vector3(1 - busy, 1 - busy, 1) + new Vector3(0.45f * alert - 0.55f * flat, 0, 0);
+        pose[Joint.Head] = pose[Joint.Head] * new Vector3(1 - busy, 1 - busy, 1 - busy) + new Vector3(-0.3f * alert + 0.5f * flat, 0, 0);
+        pose[Joint.Body] *= new Vector3(1 - busy, 1, 1); // wer frisst, richtet sich dafür auf
+        pose.Offset = new Vector3(pose.Offset.X, pose.Offset.Y * (1 - busy) - low, pose.Offset.Z);
+        foreach (var (upper, _) in Legs) pose.Shift(upper, pose.ShiftOf(upper) + new Vector3(0, low, 0));
+        pose.Shift(Joint.Neck, pose.ShiftOf(Joint.Neck) + new Vector3(0, 0.08f * gait.LegLength * alert, 0));
+        var fold = new Vector3(1.3f * flat - 0.12f * alert, 0, 0);
+        pose[Joint.EarLeft] = pose[Joint.EarLeft] * (1 - busy) + fold;
+        pose[Joint.EarRight] = pose[Joint.EarRight] * (1 - busy) + fold;
+
+        static float Smooth(float t) => t * t * (3 - 2 * t);
+    }
+
     /// <summary>Die Beine folgen dem Rumpf von Anfang an ganz, sonst rutschen oder versinken die Füße auf halbem Weg.</summary>
     private static float Firm(float share) => Coat.Step(0, 0.12f, share);
 
@@ -100,10 +128,14 @@ public static partial class AnimalMotion
         pose.Blink *= 1 - threat;
         // Maul halb offen, es brummt und schnaubt in Stößen
         float huff = 0.5f + 0.5f * (float)System.Math.Sin(time * 5.5 + seed);
-        pose[Joint.Jaw] += new Vector3(-(0.2f + 0.18f * huff) * threat, 0, 0);
+        pose[Joint.Jaw] += new Vector3(-(0.2f + 0.18f * huff) * threat * (gait.Graze is null ? 1 : 0.2f), 0, 0); // Pflanzenfresser schnauben nur
         if (gait.Strike != StrikeKind.Paw)
         {
-            pose[Joint.Neck] += new Vector3(-0.25f * threat, 0, 0); // Kopf tief
+            // Kopf tief, Geweih und Hörner zeigen nach vorn
+            var (neck, head) = gait.Strike switch { StrikeKind.Gore => (-0.6f, -0.5f), StrikeKind.Toss => (-0.45f, -0.35f), StrikeKind.Butt or StrikeKind.Rear => (-0.4f, -0.4f), _ => (-0.25f, 0) };
+            pose[Joint.Neck] += new Vector3(neck * threat, 0, 0);
+            pose[Joint.Head] += new Vector3(head * threat, 0, 0);
+            if (gait.Graze is not null) Scrape(pose, gait, threat * still, time, seed);
             return;
         }
         float up = threat * still;
@@ -116,6 +148,20 @@ public static partial class AnimalMotion
         pose[Joint.Body] += new Vector3(0, 0.05f * sway * up, UprightSway * sway * up);
         foreach (var (upper, side) in ((Joint, int)[])[(Joint.FrontLeft, -1), (Joint.FrontRight, 1)])
             pose[upper] += new Vector3(0.06f * sway * side * up, 0, 0.1f * side * up);
+    }
+
+    /// <summary>Pflanzenfresser scharren beim Drohen: Alle paar Sekunden zieht ein Vorderlauf dreimal über den Boden nach hinten.</summary>
+    private static void Scrape(AnimalPose pose, Gait gait, float share, double time, int seed)
+    {
+        const double Every = 4.2, Stroke = 0.7;
+        share *= MathF.Min(1, 2.5f * Pulse(time, Every, 3 * Stroke, seed * 1.1));
+        if (share <= 0) return;
+        float round = (float)((time + seed * 1.1) % Every / Stroke) * MathF.Tau, swing = 0.34f * MathF.Cos(round) * share, fold = MathF.Max(0, -MathF.Sin(round)) * share;
+        float sink = (1 - MathF.Cos(swing)) * (1 - fold); // zurück bleibt der Huf am Boden, vor hebt ihn die Schulter
+        pose.Shift(Joint.FrontLeft, pose.ShiftOf(Joint.FrontLeft) + new Vector3(0, gait.FrontLeg * (0.08f * fold - sink), 0));
+        pose[Joint.FrontLeft] += new Vector3(swing + 0.25f * fold, 0, 0);
+        pose[Joint.FrontLeftLower] += new Vector3(-0.95f * fold, 0, 0);
+        pose[Joint.FrontLeftFoot] += new Vector3(-swing * (1 - fold) - 0.3f * fold, 0, 0);
     }
 
     /// <summary>Frisst am Kadaver: Schultern tief, das Maul am Boden, es reißt und kaut; ab und zu hebt es den Kopf und sieht sich um.</summary>
@@ -143,7 +189,9 @@ public static partial class AnimalMotion
     private static void LieDown(AnimalPose pose, Gait gait, float rest, double time, int seed)
     {
         Plant(pose, gait, 0, -Belly * rest, 0, Firm(rest));
-        pose[Joint.Neck] += new Vector3(-0.2f * rest, 0.12f * (float)System.Math.Sin(time * 0.17 + seed) * rest, 0);
+        // Wer den Kopf schon im Stehen tief trägt wie Schwein und Bison, senkt ihn im Liegen nicht noch weiter
+        float carried = System.Math.Clamp((gait.At(Joint.Head).Y - gait.At(Joint.Neck).Y) / (0.2f * gait.LegLength) - 0.5f, -0.6f, 1);
+        pose[Joint.Neck] += new Vector3(-0.2f * carried * rest, 0.12f * (float)System.Math.Sin(time * 0.17 + seed) * rest, 0);
         pose[Joint.Head] += new Vector3(-0.05f * rest, 0, 0);
         if (rest > 0.9f && Pulse(time, 11, 3, seed * 1.7) <= 0) pose.Blink = 1;
         pose.Squash = new Vector3(1 + 0.014f * (float)System.Math.Sin(time * 1.5 + seed) * rest, 1, 1);

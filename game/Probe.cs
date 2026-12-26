@@ -58,6 +58,7 @@ public partial class Probe : Node
             if (_join is null && Want("WorldRules")) await WorldRulesMenu();
             if (_join is null && Want("UiFont")) await UiFontPages();
             if (_join is null && Want(nameof(Settings))) await SettingsMenu();
+            if (_join is null && Want(nameof(KeyBinding))) await KeyBindingMenu();
             if (_join is null && Want(nameof(WorldMemory))) await WorldMemory();
             if (_join is null && Only is not null && Want(nameof(MusicLook))) await MusicWorlds();
 
@@ -186,6 +187,15 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(AnimalActs))) await AnimalActs(s);
             if (s.Server is not null && Want(nameof(BeastLooks))) await BeastLooks(s);
             if (s.Server is not null && Want(nameof(BeastLife))) await BeastLife(s);
+            if (s.Server is not null && Want(nameof(WolfLooks))) await WolfLooks(s);
+            if (s.Server is not null && Want(nameof(DeerLooks))) await DeerLooks(s);
+            if (s.Server is not null && Want(nameof(PigLooks))) await PigLooks(s);
+            if (s.Server is not null && Want(nameof(SheepLooks))) await SheepLooks(s);
+            if (s.Server is not null && Want(nameof(GoatLooks))) await GoatLooks(s);
+            if (s.Server is not null && Want(nameof(CattleLooks))) await CattleLooks(s);
+            if (s.Server is not null && Want(nameof(HareLooks))) await HareLooks(s);
+            if (s.Server is not null && Want(nameof(DeerLife))) await DeerLife(s);
+            if (s.Server is not null && Want(nameof(GrazerLife))) await GrazerLife(s);
             if (s.Server is not null && Want(nameof(MonsterActs))) await MonsterActs(s);
             if (s.Server is not null && Want(nameof(MonsterLight))) await MonsterLight(s);
             if (s.Server is not null && Want(nameof(NewMonsters))) await NewMonsters(s);
@@ -427,6 +437,8 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(UiAnzeige))) await UiAnzeige(s);
             if (s.Server is not null && Want(nameof(UiBooks))) await UiBooks(s);
             if (s.Server is not null && Want(nameof(UiInventar))) await UiInventar(s);
+            if (s.Server is not null && Only is not null && Want(nameof(ComfortLook))) await ComfortLook(s); // nur auf Wunsch (Probe.Comfort.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(InfoBoardLook))) await InfoBoardLook(s); // nur auf Wunsch (Probe.InfoBoard.cs)
             if (s.Server is not null && Want(nameof(DecorLook))) await DecorLook(s);
             if (s.Server is not null && Want(nameof(RecipeLook))) await RecipeLook(s);
             if (s.Server is not null && Want(nameof(FurnitureLook))) await FurnitureLook(s);
@@ -457,6 +469,7 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(BagsLook))) await BagsLook(s);
             if (s.Server is not null && Want(nameof(RefitLook))) await RefitLook(s);
             if (s.Server is not null && Want(nameof(WindowsLook))) await WindowsLook(s);
+            if (s.Server is not null && Want(nameof(CharacterWindowLook))) await CharacterWindowLook(s);
             if (s.Server is not null && Want(nameof(PilesLook))) await PilesLook(s);
             if (s.Server is not null && Want(nameof(PileSizes))) await PileSizes(s);
             if (s.Server is not null && Want(nameof(TemplatesLook))) await TemplatesLook(s);
@@ -464,6 +477,7 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(SunkItemsLook))) await SunkItemsLook(s);
             if (s.Server is not null && Want(nameof(StuffsLook))) await StuffsLook(s);
             if (s.Server is not null && Want(nameof(MushroomsLook))) await MushroomsLook(s);
+            if (s.Server is not null && Want(nameof(KeyBinding))) await KeyBinding(s);
             if (s.Server is not null && Only is not null && Want(nameof(ShroomSecrets))) s = await ShroomSecrets(s); // wechselt zweimal die Welt
 
             Note("Klänge: " + string.Join(", ", s.Audio.Played.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}")));

@@ -11,20 +11,20 @@ public static class GinCollarTests
     /// <summary>Größter Abstand der Unterseite eines Riemens zum Fell in Blöcken, so wie beim Halfter; darüber stünde er sichtbar ab.</summary>
     private const float Loose = 0.021f;
 
-    private static IEnumerable<(EntityKind Kind, byte Variant)> Pullers =>
-        Enum.GetValues<EntityKind>().SelectMany(k => Enumerable.Range(0, 4).Select(v => (k, (byte)v))).Where(a => Draft.Strength(a.k, a.Item2) > 0);
+    private static IEnumerable<(EntityKind Kind, byte Variant, byte Breed)> Pullers =>
+        Enum.GetValues<EntityKind>().SelectMany(k => Enumerable.Range(0, Breeds.Count(k)).SelectMany(r => Enumerable.Range(0, 4).Select(v => (k, (byte)v, (byte)r)))).Where(a => Draft.Strength(a.k, a.Item2) > 0);
 
     [Test]
     public static void EveryDraftAnimalHasACollar()
     {
         Assert.True(Pullers.Count() >= 8, $"nur {Pullers.Count()} Zugtiere");
-        foreach (var (kind, variant) in Pullers)
+        foreach (var (kind, variant, breed) in Pullers)
         {
-            var (animal, fit) = (AnimalFigures.Of(kind, variant)!, AnimalFigures.CollarFor(kind, variant)!);
-            Assert.True(animal.Joints.SequenceEqual(fit.Figure.Joints) && animal.Scale == fit.Figure.Scale, $"{kind} {variant}: Geschirr und Tier brauchen dieselben Gelenke");
-            Assert.True(fit.Figure.Parts.All(p => p == Joint.Body), $"{kind} {variant}: das Geschirr hängt am Rumpf");
-            Assert.True(fit.Figure.Indices.Length / 3 < 900, $"{kind} {variant}: {fit.Figure.Indices.Length / 3} Dreiecke");
-            Assert.True(fit.Ring.X > 0.1f && fit.Ring.Z < 0 && fit.Ring.Y > animal.Gait.At(Joint.FrontLeftLower).Y, $"{kind} {variant}: Ring bei {fit.Ring}");
+            var (animal, fit) = (AnimalFigures.Of(kind, variant, breed)!, AnimalFigures.CollarFor(kind, variant, breed)!);
+            Assert.True(animal.Joints.SequenceEqual(fit.Figure.Joints) && animal.Scale == fit.Figure.Scale, $"{kind} {variant} Rasse {breed}: Geschirr und Tier brauchen dieselben Gelenke");
+            Assert.True(fit.Figure.Parts.All(p => p == Joint.Body), $"{kind} {variant} Rasse {breed}: das Geschirr hängt am Rumpf");
+            Assert.True(fit.Figure.Indices.Length / 3 < 900, $"{kind} {variant} Rasse {breed}: {fit.Figure.Indices.Length / 3} Dreiecke");
+            Assert.True(fit.Ring.X > 0.1f && fit.Ring.Z < 0 && fit.Ring.Y > animal.Gait.At(Joint.FrontLeftLower).Y, $"{kind} {variant} Rasse {breed}: Ring bei {fit.Ring}");
         }
         Assert.True(AnimalFigures.CollarFor(EntityKind.Goat, 2) is null, "Zicklein ziehen nicht");
     }
@@ -38,9 +38,9 @@ public static class GinCollarTests
     {
         var pose = new AnimalPose();
         var wrong = new List<string>();
-        foreach (var (kind, variant) in Pullers)
+        foreach (var (kind, variant, breed) in Pullers)
         {
-            var (animal, fit) = (AnimalFigures.Of(kind, variant)!, AnimalFigures.CollarFor(kind, variant)!);
+            var (animal, fit) = (AnimalFigures.Of(kind, variant, breed)!, AnimalFigures.CollarFor(kind, variant, breed)!);
             var (loosest, loose, hidden) = (0f, "", "");
             foreach (var (name, set) in Poses(pose, animal.Gait))
             {
@@ -78,8 +78,8 @@ public static class GinCollarTests
                 if (worst > loosest) (loosest, loose) = (worst, $"{name}: ein Riemen steht {worst:0.000} ab bei {where.X:0.00} {where.Y:0.00} {where.Z:0.00}");
                 if (seen < faces * 0.6) hidden = $"{name}: nur {seen} von {faces} Riemenflächen sind zu sehen";
             }
-            if (loosest > Loose) wrong.Add($"{kind} {variant} {loose}");
-            if (hidden != "") wrong.Add($"{kind} {variant} {hidden}");
+            if (loosest > Loose) wrong.Add($"{kind} {variant} Rasse {breed} {loose}");
+            if (hidden != "") wrong.Add($"{kind} {variant} Rasse {breed} {hidden}");
         }
         Assert.True(wrong.Count == 0, string.Join("; ", wrong));
     }

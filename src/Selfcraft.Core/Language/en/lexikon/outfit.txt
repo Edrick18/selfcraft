@@ -29,8 +29,8 @@ Eine elektrische Lampe am Kopf: Beide Hände bleiben frei, und das Licht fällt 
 	An electric lamp on your head: both hands stay free, and the light falls wherever you look.
 Tragen und schalten
 	Wearing and switching
-Im Inventar hat sie ein eigenes Feld, „Stirn“, oben bei der Kleidung. Umschalt+Klick setzt sie auf. Mütze, Hut, Kapuze oder Helm trägst du dazu wie immer.
-	It has its own slot in the inventory, “Forehead”, at the top by the clothing. Shift+click puts it on. You can wear a cap, hat, hood or helmet with it as usual.
+Im Charakterfenster (~character~) hat sie ein eigenes Feld, „Stirn“, oben bei der Kleidung. Umschalt+Klick im Inventar setzt sie auf. Mütze, Hut, Kapuze oder Helm trägst du dazu wie immer.
+	It has its own slot in the character window (~character~), “Forehead”, at the top by the clothing. Shift+click in the inventory puts it on. You can wear a cap, hat, hood or helmet with it as usual.
 F schaltet sie ein und aus. Am Amboss, beim Meißeln und beim Tonformen gehört F dem Werkzeug; dort hilft ein Rechtsklick auf das Feld „Stirn“.
 	F switches it on and off. At the anvil, while chiseling and while shaping clay, F belongs to the tool; there, right-click the “Forehead” slot instead.
 # {0} Outfit.HeadlampLight, {1} LightRegion.MaxLight, {2} Outfit.BeamRange:0

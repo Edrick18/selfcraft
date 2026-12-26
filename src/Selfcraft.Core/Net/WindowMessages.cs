@@ -15,6 +15,12 @@ public static class SlotButton
     /// <summary>Q über einem Feld: ein Stück oder (Strg) alles wegwerfen.</summary>
     public const int DropOne = 5, DropAll = 6;
 
+    /// <summary>Taste X über einem Feld: mit der Nebenhand tauschen.</summary>
+    public const int SwapOffhand = 7;
+
+    /// <summary>Doppelklick: alles Gleiche auf den Mauszeiger sammeln; Umschalt und Doppelklick: alles Gleiche dieser Seite auf die andere.</summary>
+    public const int Collect = 8, MoveAll = 9;
+
     /// <summary>Zahlentaste über einem Feld: mit diesem Feld der Schnellleiste tauschen (10 bis 19).</summary>
     public const int Number = 10;
 }

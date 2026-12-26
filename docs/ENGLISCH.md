@@ -207,6 +207,12 @@ Einfach deutsch schreiben. Beschriftungen, Knöpfe und Hinweise von Godot übers
 | Widder, Mutterschaf, Lamm | ram, ewe, lamb |
 | Bock, Ziege, Zicklein | billy goat, goat, kid |
 | Hirsch, Reh, Kitz | stag, roe deer, fawn |
+| Rothirsch, Hirschkuh, Elch, Rentier | red deer stag, red deer hind, moose, reindeer |
+| Dickhornschaf, Mufflon | bighorn sheep, mouflon |
+| Steinbock, Schraubenziege, Schneeziege | ibex, markhor, mountain goat |
+| Wisent, Bison, Warzenschwein | wisent, bison, warthog |
+| Feldhase, Schneehase, Wildkaninchen | brown hare, mountain hare, wild rabbit |
+| Grauwolf, Polarwolf, Steppenwolf | gray wolf, arctic wolf, steppe wolf |
 | Hahn, Henne, Küken | rooster, hen, chick |
 | Rotauge, Barsch, Hecht, Elritze, Forelle | roach, perch, pike, minnow, trout |
 | Huscher, Dornspucker, Klüftling, Schlickgänger | Skitterer, Thorn spitter, Cragling, Mire walker |

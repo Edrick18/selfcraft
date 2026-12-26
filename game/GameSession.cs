@@ -62,7 +62,7 @@ public partial class GameSession : Node3D
     private AnglingRenderer _angling = null!;
     public AnglingRenderer AnglingShown => _angling;
     private WeatherRenderer _weather = null!;
-    private double _statusTimer;
+    private double _boardTimer;
     private bool _loaded;
     private bool _shutDown;
     private string? _disconnectReason;
@@ -311,6 +311,8 @@ public partial class GameSession : Node3D
         _lexicon.CloseRequested += () => CloseLexicon();
         _inventory.OpenLexicon = OpenLexicon;
         _inventory.UseBehind = _player.OpenBeside;
+        _inventory.Where = () => _player.WorldPosition;
+        _inventory.Dismissed = RecaptureAfterWindows;
         _pause.LexiconRequested += () => OpenLexicon(null);
 
         MouseCapture.Capture();
@@ -320,66 +322,96 @@ public partial class GameSession : Node3D
     public override void _UnhandledInput(InputEvent e)
     {
         if (!MouseCapture.Accepts(e)) return;
-        if (e is InputEventKey { Pressed: true, Echo: false } key)
+        if (KeyMap.IsPress(e)) Press(e);
+        else if (KeyMap.Repeated(GameAction.Drop, e) && _inventory.IsOpen && !_lexicon.IsOpen && !_hud.ChatOpen) _inventory.PressKey(e); // gehalten: weiter wegwerfen
+    }
+
+    /// <summary>Über einem offenen Fenster nimmt die Oberfläche die Maustasten an sich; die mittlere und die seitlichen kommen deshalb schon hier dran.</summary>
+    public override void _Input(InputEvent e)
+    {
+        if (MouseCapture.Accepts(e) && e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Middle or MouseButton.Xbutton1 or MouseButton.Xbutton2 }
+            && (_inventory.IsOpen || _lexicon.IsOpen) && !_pause.Visible) Press(e);
+    }
+
+    /// <summary>Eine gedrückte Taste oder Maustaste (Belegungen: <see cref="KeyMap"/>). Tasten gehören oft ganz dem, was offen ist; Maustasten nur, wenn sie etwas tun.</summary>
+    private void Press(InputEvent e)
+    {
+        var key = e as InputEventKey;
+        var code = key?.PhysicalKeycode ?? Key.None;
+        if (_hud.ChatOpen)
         {
-            if (_hud.ChatOpen)
-            {
-                if (key.PhysicalKeycode == Key.Escape) _hud.CloseChat();
-                GetViewport().SetInputAsHandled();
-                return;
-            }
-            // Nach dem letzten Leben gehen noch Pausenmenü und Chat: Dort bekommt man wieder welche
-            bool last = _hud.LivesOver && (key.PhysicalKeycode is Key.Escape or Key.T or Key.Enter or Key.KpEnter || key.Unicode == '/');
-            if (_hud.DeathVisible && !_pause.Visible && !last)
-            {
-                GetViewport().SetInputAsHandled();
-                return;
-            }
-            if (_signWindow.IsOpen && !_lexicon.IsOpen) return; // dort wird geschrieben
-            if (_lexicon.IsOpen)
-            {
-                if (key.PhysicalKeycode == Key.H) CloseLexicon(); // Esc nimmt das Lexikon selbst an
-                GetViewport().SetInputAsHandled();
-                return;
-            }
-            if (key.PhysicalKeycode == Key.H && _loaded)
-            {
-                OpenLexicon(HelpTarget());
-                GetViewport().SetInputAsHandled();
-                return;
-            }
-            if (_inventory.IsOpen)
-            {
-                if (key.PhysicalKeycode is Key.E or Key.Escape) SetInventoryOpen(false);
-                else _inventory.PressKey(key); // InventoryScreen.Mouse.cs
-                GetViewport().SetInputAsHandled();
-                return;
-            }
-            if (!_pause.Visible && MapKey(key.PhysicalKeycode) || _map.IsOpen)
-            {
-                GetViewport().SetInputAsHandled();
-                return;
-            }
-            if (key.PhysicalKeycode == Key.E && !_pause.Visible && _loaded)
-            {
-                SetInventoryOpen(true);
-                GetViewport().SetInputAsHandled();
-                return;
-            }
-            if (key.PhysicalKeycode == Key.Escape)
-            {
-                if (!_pause.Back()) SetPaused(!_pause.Visible);
-                GetViewport().SetInputAsHandled();
-            }
-            else if (!_pause.Visible && _loaded && (key.PhysicalKeycode is Key.T or Key.Enter or Key.KpEnter || key.Unicode == '/'))
-            {
-                _hud.OpenChat(key.Unicode == '/' ? "/" : "");
-                GetViewport().SetInputAsHandled();
-            }
-            else if (key.PhysicalKeycode == Key.F3)
-            {
-                _hud.DebugVisible = !_hud.DebugVisible;
-            }
+            if (key is null) return;
+            if (code == Key.Escape) _hud.CloseChat();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        bool chat = KeyMap.Pressed(GameAction.Chat, e) || KeyMap.Pressed(GameAction.ChatAlt, e) || key?.Unicode == '/';
+        // Nach dem letzten Leben gehen noch Pausenmenü und Chat: Dort bekommt man wieder welche
+        bool last = _hud.LivesOver && (code == Key.Escape || chat);
+        if (_hud.DeathVisible && !_pause.Visible && !last)
+        {
+            if (key is not null) GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (_signWindow.IsOpen && !_lexicon.IsOpen) return; // dort wird geschrieben
+        bool help = KeyMap.Pressed(GameAction.Lexicon, e);
+        if (_lexicon.IsOpen)
+        {
+            if (help) CloseLexicon(); // Esc nimmt das Lexikon selbst an
+            if (help || key is not null) GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (help && _loaded)
+        {
+            OpenLexicon(HelpTarget());
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (_inventory.IsOpen)
+        {
+            if (code == Key.Escape) SetInventoryOpen(false);
+            else if (KeyMap.Pressed(GameAction.Inventory, e)) SetMainOpen(!_inventory.MainOpen);
+            else if (KeyMap.Pressed(GameAction.Character, e, BindWhere.Window)) SetCharacterOpen(!_inventory.CharacterOpen);
+            else if (!_inventory.PressKey(e) && key is null) return; // InventoryScreen.Mouse.cs
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (!_pause.Visible && MapKey(e) || _map.IsOpen && key is not null)
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (KeyMap.Pressed(GameAction.Inventory, e) && !_pause.Visible && _loaded)
+        {
+            SetInventoryOpen(true);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        // Im Boot wechselt dieselbe Taste den Platz (PlayerController.Boat.cs)
+        if (!_player.InBoat && KeyMap.Pressed(GameAction.Character, e) && !_pause.Visible && _loaded)
+        {
+            SetCharacterOpen(true);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (code == Key.Escape)
+        {
+            if (!_pause.Back()) SetPaused(!_pause.Visible);
+            GetViewport().SetInputAsHandled();
+        }
+        else if (!_pause.Visible && _loaded && chat)
+        {
+            _hud.OpenChat(key?.Unicode == '/' ? "/" : "");
+            GetViewport().SetInputAsHandled();
+        }
+        else if (!_pause.Visible && _loaded && KeyMap.Pressed(GameAction.InfoBoard, e))
+        {
+            GameSettings.Set(GameOptions.InfoBoard, GameSettings.InfoBoardShown ? 0 : 1);
+            _boardTimer = 0; // gleich zeigen
+        }
+        else if (KeyMap.Pressed(GameAction.Debug, e))
+        {
+            _hud.DebugVisible = !_hud.DebugVisible;
         }
     }
 
@@ -456,13 +488,11 @@ public partial class GameSession : Node3D
         if (_loaded) _particles.Step(delta, _player);
         StepOreNote(delta);
         UpdateSeasonTint();
-        _statusTimer -= delta;
-        if (_statusTimer <= 0)
+        _boardTimer -= delta;
+        if (_boardTimer <= 0)
         {
-            _statusTimer = 0.5;
-            var cal = _client.Calendar;
-            string temp = _client.Stats is { } st ? $"  ·  {st.Temperature:0} °C" + BodyText(st, _client.Rules) + DrunkText(st) + (st.Refreshed > 0 ? "  ·  erfrischt" : "") : "";
-            _hud.SetStatus($"{cal.DayOfMonth}. {cal.MonthName}, Jahr {cal.Year}  ·  {cal.ClockText}{temp}");
+            _boardTimer = 0.5;
+            UpdateBoard(); // GameSession.Board.cs
         }
         _hud.SetBreakProgress(Math.Max(Math.Max(Math.Max(_player.BreakProgress, _player.EatProgress), Math.Max(_player.ButcherProgress, _player.TendProgress)), Math.Max(Math.Max(_player.PanProgress, _player.IgniteProgress), _player.DrawProgress)));
 
@@ -565,7 +595,7 @@ public partial class GameSession : Node3D
                 break;
             case ClientEvent.ArmorBuildChanged ab:
                 _others.RefreshBuild(ab.Handle);
-                _inventory.Refresh(); // die Figur im Inventar zeigt die Teile
+                _inventory.Refresh(); // die Figur im Charakterfenster zeigt die Teile
                 break;
             case ClientEvent.PlayerHeld h:
                 _others.SetHeld(h.Id, _client.HeldOf(h.Id), _client.HeldOf(h.Id, off: true), h.Blocking);
@@ -637,8 +667,8 @@ public partial class GameSession : Node3D
             case ClientEvent.ContainerChanged or ClientEvent.TerminalChanged:
             {
                 bool open = _client.Container is not null || _client.Terminal is not null || HasSideWindows;
-                if (open && !_inventory.IsOpen) SetInventoryOpen(true);
-                else if (!open && _inventory.IsOpen) SetInventoryOpen(false);
+                if (open && !_inventory.MainOpen) SetInventoryOpen(true);
+                else if (!open && _inventory.MainOpen) SetMainOpen(false); // das Charakterfenster bleibt
                 else _inventory.Refresh();
                 break;
             }
@@ -732,15 +762,43 @@ public partial class GameSession : Node3D
         }
     }
 
-    /// <summary>Inventarfenster öffnen oder schließen; beim Schließen kommt das Herstellraster zurück ins Inventar.</summary>
+    /// <summary>Inventarfenster öffnen, oder alle Fenster davon schließen (auch das Charakterfenster); beim Schließen kommt das Herstellraster zurück ins Inventar.</summary>
     public void SetInventoryOpen(bool open)
     {
         if (open) _inventory.Open();
         else
         {
             _inventory.Close();
-            if (!_pause.Visible && !_hud.DeathVisible && !_lexicon.IsOpen) MouseCapture.Capture();
+            RecaptureAfterWindows();
         }
+    }
+
+    /// <summary>Die Taste E: nur das große Fenster; ein offenes Charakterfenster bleibt.</summary>
+    public void SetMainOpen(bool open)
+    {
+        if (open) _inventory.Open();
+        else
+        {
+            _inventory.CloseMain();
+            RecaptureAfterWindows();
+        }
+    }
+
+    /// <summary>Die Taste C: das Charakterfenster mit Figur, Rüstung, Kleidung und Körperwerten.</summary>
+    public void SetCharacterOpen(bool open)
+    {
+        if (open) _inventory.OpenCharacter();
+        else
+        {
+            _inventory.CloseCharacter();
+            RecaptureAfterWindows();
+        }
+    }
+
+    /// <summary>Ist kein Fenster mehr offen, gehört die Maus wieder der Welt.</summary>
+    private void RecaptureAfterWindows()
+    {
+        if (!_inventory.IsOpen && !_pause.Visible && !_hud.DeathVisible && !_lexicon.IsOpen) MouseCapture.Capture();
     }
 
     /// <summary>Lexikon auf dieser Seite öffnen (ohne Angabe: die zuletzt gelesene); es liegt über dem, was offen ist.</summary>
@@ -878,20 +936,6 @@ public partial class GameSession : Node3D
     }
 
     /// <summary>Oben in der Mitte: angeschauter Block (in Reichweite) mit Name und Zustand, und was fehlt, um ihn abzubauen.</summary>
-    /// <summary>
-    /// Körpertemperatur in der Statuszeile, sobald sie unter 37 °C sinkt oder die gefühlte Temperatur unter null liegt (Vintage-Treue 6, Teil 4).
-    /// </summary>
-    public static string BodyText(PlayerStatsMsg st, WorldSettings rules)
-    {
-        bool cooling = st.Felt < Vitals.ColdFrom(rules);
-        if (st.BodyTemperature >= Vitals.NormalBodyTemperature - 0.05f && !cooling) return "";
-        string state = st.BodyTemperature < Vitals.FreezingBodyTemperature ? "erfriert" : cooling ? "kühlt aus" : "wärmt sich";
-        return $"  ·  Körper {st.BodyTemperature:0.0} °C ({state}, gefühlt {st.Felt:0} °C)";
-    }
-
-    /// <summary>Rausch in der Statuszeile (Getränke, Teil 2).</summary>
-    public static string DrunkText(PlayerStatsMsg st) =>
-        st.Drunk < 0.01f ? "" : st.Drunk < 0.3f ? "  ·  angeheitert" : st.Drunk < 0.65f ? "  ·  beschwipst" : "  ·  betrunken";
 
     private void UpdateLookAt()
     {
@@ -930,7 +974,7 @@ public partial class GameSession : Node3D
                     var creature = Selfcraft.Core.Entities.Creatures.Get(e.Kind);
                     _hud.SetLookAt(creature.Category == Selfcraft.Core.Entities.CreatureCategory.Monster || Selfcraft.Core.Entities.WaterCreatures.DropsWhole(e.Kind)
                         ? creature.Name
-                        : $"{(Selfcraft.Core.Entities.Livestock.HasVariants(e.Kind) ? Selfcraft.Core.Entities.Breeds.Name(e.Kind, e.Breed, (byte)e.ItemId) : creature.Name)} ({Selfcraft.Core.Entities.Remains.NutritionName(Selfcraft.Core.Entities.Remains.UnpackNutrition(e.Count))})",
+                        : $"{(Selfcraft.Core.Entities.Livestock.HasVariants(e.Kind) || Selfcraft.Core.Entities.Breeds.Count(e.Kind) > 1 ? Selfcraft.Core.Entities.Breeds.Name(e.Kind, e.Breed, (byte)e.ItemId) : creature.Name)} ({Selfcraft.Core.Entities.Remains.NutritionName(Selfcraft.Core.Entities.Remains.UnpackNutrition(e.Count))})",
                         null, Selfcraft.Core.Entities.Combat.ArmorText(creature.Armor), state: e.Mark is EntityMark.Asleep or EntityMark.Rope ? "Schläft" : GinStateOf(e) is { Length: > 0 } pull ? pull : Draft.HarnessText(e.Harness, _client.PlayerId));
                 }
                 return;

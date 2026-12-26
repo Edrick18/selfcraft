@@ -12,7 +12,7 @@ public static class GameOptions
     public static readonly OptionStep[] OnOff = [new("aus", 0), new("an", 1)];
 
     private const string View = "Bild", Light = "Licht und Schatten", Nature = "Wasser, Himmel und Natur", Load = "Rechenlast",
-        Window = "Fenster", Eye = "Ansicht", Colors = "Farben der Welt", Volume = "Lautstärke", Mouse = "Maus", Work = "Von selbst";
+        Window = "Fenster", Eye = "Ansicht", Board = "Info-Tafel", Colors = "Farben der Welt", Volume = "Lautstärke", Mouse = "Maus", Work = "Von selbst";
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 
@@ -181,6 +181,15 @@ public static class GameOptions
         "Wie stark das Bild schwankt, wenn du zu viel getrunken hast.",
         Percents(0, 0.25, 0.5, 0.75, 1), 1);
 
+    public const int TopRight = 0, TopLeft = 1, BottomRight = 2, BottomLeft = 3;
+
+    public static readonly GameOption InfoBoard = Show("info_board", Board, "Info-Tafel",
+        "Holztafel mit Datum, Uhrzeit, Wetter, Raum und Temperaturen. Ist sie aus, erscheint nur noch die Warnung, wenn du auskühlst.", OnOff, 1);
+
+    public static readonly GameOption InfoCorner = Show("info_corner", Board, "Ecke der Tafel",
+        "Wo die Tafel hängt. Die kleine Karte und die Leisten unten lassen ihr Platz.",
+        Levels("oben rechts", "oben links", "unten rechts", "unten links"), TopRight).When(v => v.On(InfoBoard!));
+
     public static readonly GameOption Brightness = Show("brightness", Colors, "Helligkeit",
         "Macht die Welt heller oder dunkler. Fenster und Schrift bleiben, wie sie sind.", Range(0.5, 1.5, 0.05, Percent), 1);
 
@@ -220,6 +229,9 @@ public static class GameOptions
     public static readonly GameOption AutoSmith = new("controls", "auto_smith", OptionTab.Controls, Work, "Schmieden von selbst",
         "Am Amboss hältst du nur die Taste, jeder Schlag sitzt. F am Amboss stellt es ebenso um.", OnOff, 0, FrameCost.None);
 
+    public static readonly GameOption AutoRefill = new("controls", "auto_refill", OptionTab.Controls, Work, "Nachrücken",
+        "Geht in der Hand etwas aus oder zerbricht das Werkzeug, rückt Ersatz aus den Taschen nach.", OnOff, 1, FrameCost.None);
+
     /// <summary>Alle, in der Reihenfolge des Fensters.</summary>
     public static readonly GameOption[] All =
     [
@@ -230,9 +242,10 @@ public static class GameOptions
         Language,
         WindowMode, WindowSize, Screen, VSync, MaxFps,
         Fov, UiScale, OutlineWidth, OutlineColor, Dizziness,
+        InfoBoard, InfoCorner,
         Brightness, Gamma, Contrast, Saturation, Sepia,
         MasterVolume, NatureVolume, HandlingVolume, MusicVolume,
-        MouseSpeed, AutoKnap, AutoClay, AutoSmith,
+        MouseSpeed, AutoKnap, AutoClay, AutoSmith, AutoRefill,
     ];
 
     /// <summary>Höchstens so groß wird die Oberfläche in einem Fenster dieser Größe, damit jedes Fenster des Spiels noch hineinpasst (sie sind für 1280 × 720 gebaut).</summary>

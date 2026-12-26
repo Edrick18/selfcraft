@@ -49,6 +49,7 @@ public static partial class GameSettings
     {
         foreach (var option in GameOptions.All)
             if (option.Tab == tab && option != GameOptions.Language) Set(option, option.Default);
+        if (tab == OptionTab.Keys) ResetBindings();
     }
 
     /// <summary>Eine Qualitätsstufe auf einmal einstellen.</summary>
@@ -61,6 +62,8 @@ public static partial class GameSettings
     public static void UseDefaults()
     {
         _options = new OptionValues();
+        _binds = new KeyBindings();
+        KeyTexts.Use(_binds);
         Version++;
     }
 
@@ -82,6 +85,10 @@ public static partial class GameSettings
 
     /// <summary>So viele Chunks weit will der Spieler sehen; wie weit er sieht, sagt der Server (<see cref="GameClient.ViewDistance"/>).</summary>
     public static int ViewDistance => Options.Int(GameOptions.ViewDistance);
+
+    /// <summary>Info-Tafel zeigen, und in welcher Ecke (<see cref="GameOptions.TopRight"/> und die anderen).</summary>
+    public static bool InfoBoardShown => Options.On(GameOptions.InfoBoard);
+    public static int InfoBoardCorner => Options.Int(GameOptions.InfoCorner);
 
     /// <summary>Schattenstufe von 0 (aus) bis 5; <see cref="GameOptions.HighShadows"/> ist die Vorgabe.</summary>
     public static int Shadows
@@ -113,5 +120,12 @@ public static partial class GameSettings
     {
         get => Options.On(GameOptions.AutoSmith);
         set => Set(GameOptions.AutoSmith, value ? 1 : 0);
+    }
+
+    /// <summary>Geht in der Hand etwas aus, rückt Ersatz aus den Taschen nach (GameServer.Comfort.cs).</summary>
+    public static bool AutoRefill
+    {
+        get => Options.On(GameOptions.AutoRefill);
+        set => Set(GameOptions.AutoRefill, value ? 1 : 0);
     }
 }

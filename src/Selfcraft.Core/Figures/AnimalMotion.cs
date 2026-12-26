@@ -13,6 +13,9 @@ public sealed class AnimalPose
     /// <summary>0: Augen offen, 1: zu.</summary>
     public float Blink { get; set; }
 
+    /// <summary>Wie weit es gerade von selbst zum Grasen gebeugt ist, 0 bis 1; eine Stimmung holt den Kopf wieder hoch (<see cref="AnimalMotion.Moods"/>).</summary>
+    public float Grazing { get; set; }
+
     /// <summary>Stauchung der ganzen Figur über dem Boden: Der Schlickgänger zerfließt.</summary>
     public Vector3 Squash { get; set; } = Vector3.One;
 
@@ -56,7 +59,7 @@ public sealed class AnimalPose
     {
         Array.Clear(_turn);
         Array.Clear(_shift);
-        (Offset, Squash, Blink) = (Vector3.Zero, Vector3.One, 0);
+        (Offset, Squash, Blink, Grazing) = (Vector3.Zero, Vector3.One, 0, 0);
     }
 }
 
@@ -153,6 +156,7 @@ public static partial class AnimalMotion
         float nod = (float)System.Math.Sin(t * 0.7 + 2) * 0.07f * rest, breath = (float)System.Math.Sin(time * 1.7 + seed) * 0.012f;
         float graze = gait.Graze is null ? 0 : GrazeAt(time, seed) * rest;
         look *= 1 - graze;
+        pose.Grazing = graze;
         var (down, tilt) = gait.Graze ?? (0, 0);
         bool peck = gait.Kind is GaitKind.Bird or GaitKind.Duck; // Hühner picken in schnellen Stößen, andere rupfen langsam
         float bite = graze * (peck ? 0.5f * MathF.Max(0, (float)System.Math.Sin(time * 7 + seed)) : 0.05f * (float)System.Math.Sin(time * 2.2 + seed));

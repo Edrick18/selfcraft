@@ -22,8 +22,8 @@ public sealed partial class GameServer
     /// <summary>Alle ausgewachsenen Raubtiere, in jedem Takt neu: Danach sehen sich ihre Beutetiere um.</summary>
     private readonly List<ServerEntity> _hunters = [];
 
-    /// <summary>Begonnene Jagden, gerissene und zu Tode gestürzte Tiere, seit der Server läuft.</summary>
-    private (int Hunts, int Torn, int Fallen, int Packs) _toll;
+    /// <summary>Begonnene Jagden, gerissene und zu Tode gestürzte Tiere, neue Rudel und Stöße der Widder, seit der Server läuft.</summary>
+    private (int Hunts, int Torn, int Fallen, int Packs, int Clashes) _toll;
 
     private void NoteHunters()
     {
@@ -45,7 +45,12 @@ public sealed partial class GameServer
             if (b.Portions > m.Portions) m.Fed = System.Math.Min(1, m.Fed + Hunger.Meal(e.Kind, 1)); // Fleisch, das man ihm hingelegt hat (AteLivestock)
             m.Portions = b.Portions;
         }
-        if (TemperOf(e) is { } temper) { ThinkTempered(e, def, b, temper); return true; }
+        if (TemperOf(e) is { } temper)
+        {
+            if (temper.Grazer) FearHunters(e, b);
+            ThinkTempered(e, def, b, temper, e.Kind == EntityKind.Bear ? null : lure);
+            return true;
+        }
         if (def.Category != CreatureCategory.Predator || Livestock.IsYoung(b.Variant)) FearHunters(e, b);
         if (b.Stun > 0 || b.FightTime > 0 || e.Body.Swept || !Livestock.IsYoungOf(e.Kind, b.Variant)) return false; // im Fluss erst ans Ufer
         double wishX = 0, wishZ = 0;
@@ -60,19 +65,37 @@ public sealed partial class GameServer
     /// <summary>Sieht ein Beutetier ein Raubtier kommen, flieht es, und die Herde mit ihm. Tiere im Halfter und zahme bleiben, bis eines wirklich jagt.</summary>
     private void FearHunters(ServerEntity e, CreatureBrain b)
     {
-        if (_hunters.Count == 0 || b.FleeTime > 1 || e.Harnessed || !DecidesNow(e) || !Hunger.IsPrey(e.Kind, b.Variant)) return;
+        if (_hunters.Count == 0 || b.FleeTime > 1 || e.Harnessed || !DecidesNow(e) || !Hunger.IsPrey(e.Kind, b.Variant, e.Breed)) return;
         bool calm = b.Tame || b.Generation >= Chickens.TameGeneration;
         foreach (var h in _hunters)
         {
             var m = h.Brain!.Beast;
             double fear = m.RushSince > 0 ? Hunger.FearRunning : calm ? 0 : m.Prey < 0 ? Hunger.FearCalm : _rng.NextDouble() < Hunger.WaryChance(e.Kind) ? Hunger.Wary : Hunger.FearStalking;
-            if (HorizontalDistance(h.Body.Position, e.Body.Position) >= fear || !ClearBetween(e.Body.Position, h.Body.Position)) continue;
+            if (HorizontalDistance(h.Body.Position, e.Body.Position) >= fear || !Hunger.Takes(h.Kind, h.Breed, e.Kind, b.Variant, e.Breed) || !ClearBetween(e.Body.Position, h.Body.Position)) continue;
             b.FleeTime = 3.5;
             b.FleeFrom = h.Body.Position;
-            foreach (var o in _entities.All)
-                if (o != e && b.HerdId > 0 && o.Kind == e.Kind && o.Brain is { } ob && ob.HerdId == b.HerdId && ob.FleeTime <= 0 && !o.Harnessed
-                    && HorizontalDistance(o.Body.Position, e.Body.Position) <= Livestock.AlarmRange) (ob.FleeTime, ob.FleeFrom) = (3, h.Body.Position);
+            AlarmOthers(e, b, h.Body.Position, 3, hunter: true);
             return;
+        }
+    }
+
+    /// <summary>
+    /// Eines aus der Herde flieht: Die anderen in der Nähe laufen so lange (Sekunden) mit. Wer Menschen standhält wie der Elch, bleibt, außer
+    /// <paramref name="hunter"/> jagt auch ihn. Bisons rennen alle, und Auerochsen stellen sich um ihre Kälber.
+    /// </summary>
+    private void AlarmOthers(ServerEntity e, CreatureBrain b, Vec3d from, double seconds, bool hunter = false)
+    {
+        if (b.HerdId == 0) return;
+        var kind = Temper.Of(e.Kind, e.Breed);
+        bool all = kind is { Stampedes: true };
+        bool? calves = kind is { Rings: true } ? null : false;
+        foreach (var o in _entities.All)
+        {
+            if (o == e || o.Kind != e.Kind || o.Brain is not { } ob || ob.HerdId != b.HerdId || ob.FleeTime > 0.5 || o.Harnessed
+                || HorizontalDistance(o.Body.Position, e.Body.Position) > (all ? StampedeRange : Livestock.AlarmRange)) continue;
+            var t = TemperOf(o);
+            if (t is { Rings: true } && (calves ??= Livestock.IsYoung(b.Variant) || YoungOf(e, b) is not null)) Guards(ob, from, seconds);
+            else if (all || t is not { ChargesAt: > 0 } || hunter && Hunger.IsPrey(o.Kind, ob.Variant, o.Breed)) (ob.FleeTime, ob.FleeFrom) = (all ? System.Math.Max(seconds, StampedeSeconds) : seconds, from);
         }
     }
 
@@ -116,9 +139,18 @@ public sealed partial class GameServer
         if (far > 32) { m.Mother = -1; return null; }
         var mm = mother.Brain!.Beast;
         if (b.FleeTime <= 0 && NearestPlayer(pos, 6) is { Speed: > 3 } runner) (b.FleeTime, b.FleeFrom) = (3, runner.Position);
-        Vec3d? danger = b.FleeTime > 0 ? b.FleeFrom : mother.Brain.FleeTime > 0 ? mother.Brain.FleeFrom : mm.Act is not (Act.Ignore or Act.Watch) ? mm.PersonAt : null;
+        Vec3d? danger = b.FleeTime > 0 ? b.FleeFrom : mother.Brain.FleeTime > 0 ? mother.Brain.FleeFrom : mm.Act is not (Act.Ignore or Act.Watch or Act.Approach) ? mm.PersonAt : null;
+        // Haben die Großen einen Ring geschlossen, drängen sich die Kälber darin
+        bool ringed = mm.Act == Act.Guard && mm.Post is not null;
+        if (ringed) danger = mm.GuardUntil > Clock ? mm.GuardFrom : mm.PersonAt;
         SetMood(e, m, danger is not null || mm.Act == Act.Watch ? Mood.Alert : Mood.Calm);
-        if (danger is { } from)
+        if (ringed)
+        {
+            home = mm.Ring;
+            far = HorizontalDistance(home, pos);
+            if (far < 1.2) far = 0;
+        }
+        else if (danger is { } from)
         {
             bool sentOff = Temper.Of(mother.Kind, mother.Breed) is { Shy: true } && mm.Act is Act.Threaten or Act.Bluff or Act.Attack;
             double ax = home.X - from.X, az = home.Z - from.Z, away = System.Math.Max(0.01, System.Math.Sqrt(ax * ax + az * az)), behind = sentOff ? 10 : mm.Act is Act.Attack or Act.Bluff ? 6 : 2 + 0.6 * (e.Id % 3); // beim Angriff läuft es ihr nicht nach
@@ -139,7 +171,8 @@ public sealed partial class GameServer
     // ---------------- Jagd und Fressen ----------------
 
     /// <summary>
-    /// Was ein Raubtier tut, wenn kein Mensch es kümmert: satt ruhen, fressen, jagen, sonst umherstreifen. Gibt das Tempo zurück.
+    /// Was ein Tier mit eigenem Wesen oder ein Raubtier tut, wenn kein Mensch es kümmert: satt ruhen, fressen, jagen, sonst umherstreifen. Pflanzenfresser
+    /// streifen nur umher und grasen. Gibt das Tempo zurück.
     /// </summary>
     private double Forage(ServerEntity e, CreatureDef def, CreatureBrain b, ref double wishX, ref double wishZ)
     {
@@ -151,9 +184,17 @@ public sealed partial class GameServer
             SetMood(e, m, Mood.Calm);
             return Wander(e, def, b, ref wishX, ref wishZ);
         }
+        if (!Hunger.Hunts(e.Kind, b.Variant))
+        {
+            if (Naps(e, b)) { SetMood(e, m, Mood.Rest); b.WanderTarget = null; return 0; }
+            SetMood(e, m, Mood.Calm);
+            return Wander(e, def, b, ref wishX, ref wishZ);
+        }
         if (Clock < m.RestUntil) { SetMood(e, m, Mood.Rest); b.WanderTarget = null; return 0; }
         if (m.Prey >= 0) return Hunt(e, def, b, ref wishX, ref wishZ);
         if (m.Fed < (m.Food >= 0 ? Hunger.Sated : Hunger.Hungry) && FoodFor(e, m) is { } food) return Feed(e, def, b, food, ref wishX, ref wishZ);
+        // Der Steppenwolf ruht am Tag, außer er ist halb verhungert
+        if (m.Fed >= Hunger.Starving && _calendar.Daylight > 0.5 && Breeds.Of(e.Kind, e.Breed) is { Nocturnal: true }) { SetMood(e, m, Mood.Rest); b.WanderTarget = null; return 0; }
         if (m.Fed < Hunger.Hungry && Clock >= m.NoHuntUntil && DecidesNow(e) && Clock >= m.NextLook)
         {
             m.NextLook = Clock + 1.5;
@@ -250,9 +291,9 @@ public sealed partial class GameServer
         double near = Hunger.Sight;
         foreach (var o in _entities.All)
         {
-            if (o.Removed || o.Harnessed || o.Brain is not { } ob || !Hunger.IsPrey(o.Kind, ob.Variant)) continue;
+            if (o.Removed || o.Harnessed || o.Brain is not { } ob || !Hunger.Takes(e.Kind, e.Breed, o.Kind, ob.Variant, o.Breed)) continue;
             double d = HorizontalDistance(o.Body.Position, pos);
-            if (d < near && System.Math.Abs(o.Body.Position.Y - pos.Y) < 6 && ClearBetween(pos, o.Body.Position)) (near, best) = (d, o);
+            if (d < near && System.Math.Abs(o.Body.Position.Y - pos.Y) < 6 && !IsGuarded(o) && ClearBetween(pos, o.Body.Position)) (near, best) = (d, o);
         }
         return best;
     }
@@ -265,7 +306,7 @@ public sealed partial class GameServer
         if (_entities.Get(m.Prey) is not { Removed: false, Def: { } preyDef, Brain: { } pb } prey) { GiveUp(1); return 0; } // ein anderer war schneller
         double dx = prey.Body.Position.X - pos.X, dz = prey.Body.Position.Z - pos.Z, dist = System.Math.Max(0.01, System.Math.Sqrt(dx * dx + dz * dz));
         bool tired = m.RushSince > 0 && Clock - m.RushSince > m.Breath;
-        if (tired || Clock - m.HuntSince > Hunger.HuntSeconds || dist > Hunger.Sight * 1.5) { GiveUp(Hunger.HuntRest); return 0; }
+        if (tired || DecidesNow(e) && IsGuarded(prey) || Clock - m.HuntSince > Hunger.HuntSeconds || dist > Hunger.Sight * 1.5) { GiveUp(Hunger.HuntRest); return 0; }
 
         Face(e, dx, dz);
         (wishX, wishZ) = (dx / dist, dz / dist);
@@ -310,7 +351,8 @@ public sealed partial class GameServer
         pb.FleeFrom = hunter.Body.Position;
         foreach (var o in _entities.All)
             if (o != prey && pb.HerdId > 0 && o.Kind == prey.Kind && o.Brain is { } ob && ob.HerdId == pb.HerdId && !o.Harnessed && HorizontalDistance(o.Body.Position, prey.Body.Position) <= Livestock.AlarmRange)
-                (ob.FleeTime, ob.FleeFrom) = (6, hunter.Body.Position);
+                if (TemperOf(o) is { Rings: true } && Livestock.IsYoung(pb.Variant)) Guards(ob, hunter.Body.Position, 6);
+                else (ob.FleeTime, ob.FleeFrom) = (6, hunter.Body.Position);
         if (prey.Health > 0) return;
         _toll.Torn++;
         CreatureDies(prey, preyDef, torn: true);

@@ -63,7 +63,7 @@ public static partial class Lexicon
                 LexiconPart.Recipes([.. Dyes.All.Select(Decor.HangingOf)]),
                 LexiconPart.Heading("Schon in der Steinzeit"),
                 LexiconPart.List(
-                    "Ein Hirsch gibt beim Ausnehmen sein Geweih. Auf ein Brett gesetzt, hängt es an der Wand.",
+                    "Rehbock, Hirsch, Elch und Rentier geben beim Ausnehmen ihr Geweih. Auf ein Brett gesetzt, hängt es an der Wand.",
                     "Aus Trockengras und Beeren wird ein Strohkranz."),
                 LexiconPart.Recipes(Decor.Antlers, Decor.Wreath),
             ],

@@ -116,8 +116,7 @@ public partial class AnvilPicker : CanvasLayer
     public override void _Input(InputEvent e)
     {
         if (!MouseCapture.Accepts(e)) return;
-        if (!IsOpen || Covered || e is not InputEventKey { Pressed: true, Echo: false } key) return;
-        if (key.PhysicalKeycode is not (Key.E or Key.Escape)) return;
+        if (!IsOpen || Covered || !KeyMap.Closes(e)) return;
         RequestClose();
         GetViewport().SetInputAsHandled();
     }

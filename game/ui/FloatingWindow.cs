@@ -14,9 +14,14 @@ public sealed partial class FloatingWindow : PanelContainer
     private const float Edge = 8;
     private readonly TextureRect _icon;
     private readonly Label _title;
+    private readonly HBoxContainer _row;
+    private readonly Button _close;
 
     /// <summary>Hier hinein kommt der Inhalt.</summary>
     public VBoxContainer Body { get; }
+
+    /// <summary>Der Knopf „?“, wenn das Fenster einen hat (<see cref="OfferHelp"/>).</summary>
+    public Button? HelpButton { get; private set; }
 
     /// <summary>Der Spieler hat es verschoben; die neue Lage als Anteil des freien Platzes.</summary>
     public Action<Vector2>? Moved { get; set; }
@@ -34,7 +39,7 @@ public sealed partial class FloatingWindow : PanelContainer
         var plate = new PanelContainer { MouseFilter = MouseFilterEnum.Stop };
         plate.AddThemeStyleboxOverride("panel", UiTheme.Board(6));
         Body.AddChild(plate);
-        var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, 26) };
+        var row = _row = new HBoxContainer { CustomMinimumSize = new Vector2(0, 26) };
         row.AddThemeConstantOverride("separation", 8);
         plate.AddChild(row);
         row.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0), MouseFilter = MouseFilterEnum.Ignore });
@@ -50,11 +55,20 @@ public sealed partial class FloatingWindow : PanelContainer
         _title = new Label { VerticalAlignment = VerticalAlignment.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         UiTheme.Burn(_title, 18);
         row.AddChild(_title);
-        var close = new Button { Text = "×", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(30, 26) };
+        var close = _close = new Button { Text = "×", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(30, 26) };
         close.Pressed += () => Closed?.Invoke();
         row.AddChild(close);
         row.AddChild(new Control { CustomMinimumSize = new Vector2(4, 0), MouseFilter = MouseFilterEnum.Ignore });
         Drag(plate, () => Position, at => { Position = at; KeepInView(); }, () => Moved?.Invoke(Share));
+    }
+
+    /// <summary>Knopf „?“ vor dem Schließen; ohne Aufruf hat das Fenster keinen.</summary>
+    public void OfferHelp(Action help)
+    {
+        var button = HelpButton = new Button { Text = "?", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(30, 26) };
+        button.Pressed += help;
+        _row.AddChild(button);
+        _row.MoveChild(button, _close.GetIndex());
     }
 
     public void SetTitle(string title, Texture2D? icon)

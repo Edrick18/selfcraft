@@ -29,6 +29,9 @@ public partial class InventoryScreen
         _packHeading.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         _packHeading.SizeFlagsVertical = Control.SizeFlags.ShrinkEnd;
         _bagRow.AddChild(_packHeading);
+        var sort = SmallButton("Sortieren", () => _client.Sort(SlotArea.Inventory));
+        sort.SizeFlagsVertical = Control.SizeFlags.ShrinkEnd;
+        _bagRow.AddChild(sort);
         _bagSlots = new GridContainer { Columns = Inventory.BagSlots };
         _bagSlots.AddThemeConstantOverride("h_separation", 4);
         _bagSlots.AddThemeConstantOverride("v_separation", 4);

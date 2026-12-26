@@ -18,8 +18,6 @@ Mit gehaltener linker Taste ziehen
 	Drag with the left button held
 Karte verschieben
 	Move the map
-Mausrad
-	Mouse wheel
 näher heran oder weiter weg, dorthin, wo die Maus steht
 	Closer in or farther out, at the spot where the mouse is
 holt dich wieder in die Mitte

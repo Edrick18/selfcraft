@@ -821,7 +821,30 @@ public sealed partial class GameClient : IDisposable
 
     public void CloseSide(int window) => _conn.Send(new CloseSideMsg((byte)window));
 
-    public void FillRecipe(int recipeId) => _conn.Send(new FillRecipeMsg((ushort)recipeId));
+    /// <summary>Das Rezept ins Raster legen, mit <paramref name="many"/> so viele Portionen wie möglich.</summary>
+    public void FillRecipe(int recipeId, bool many = false) => _conn.Send(new FillRecipeMsg((ushort)recipeId, many));
+
+    /// <summary>Das zuletzt benutzte Rezept noch einmal (Taste R im Fenster).</summary>
+    public void RepeatRecipe(bool many) => _conn.Send(new RepeatRecipeMsg(many));
+
+    /// <summary>„Alles nehmen“ oder „Gleiches einlagern“ am Behälter dieses Bereichs.</summary>
+    public void ContainerAction(SlotArea area, ContainerAction action) => _conn.Send(new ContainerActionMsg(area, action));
+
+    /// <summary>Die Taschen (<see cref="SlotArea.Inventory"/>) oder den Behälter dieses Bereichs sortieren.</summary>
+    public void Sort(SlotArea area) => _conn.Send(new SortMsg(area));
+
+    /// <summary>Den angesehenen Block aus den Taschen auf diesen Leistenplatz holen (<see cref="Items.PickBlock"/>).</summary>
+    public void PickBlock(BlockPos pos, int slot) => _conn.Send(new PickBlockMsg(pos, (byte)slot));
+
+    private bool _refill = true; // so fängt auch der Server an
+
+    /// <summary>Ob aus den Taschen nachgerückt werden soll; nur eine Änderung geht an den Server.</summary>
+    public void WishRefill(bool on)
+    {
+        if (on == _refill) return;
+        _refill = on;
+        _conn.Send(new ComfortSettingsMsg(on));
+    }
 
     /// <summary>Stapel am Mauszeiger auf mehrere Felder verteilen (links gleichmäßig, rechts je eines).</summary>
     public void SpreadSlots(bool oneEach, IReadOnlyList<(SlotArea Area, int Slot)> slots) =>

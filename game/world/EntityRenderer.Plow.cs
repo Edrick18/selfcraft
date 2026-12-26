@@ -53,7 +53,7 @@ public partial class EntityRenderer
     private readonly Dictionary<int, Team> _teams = new();
     private readonly Dictionary<int, int> _carts = new(); // Tier → Karren
     private readonly List<int> _unhitched = new();
-    private static readonly Dictionary<(EntityKind, byte), (ArrayMesh Mesh, Vector3 Ring, Vector3 Back)> HarnessMeshes = new();
+    private static readonly Dictionary<(EntityKind, byte, byte), (ArrayMesh Mesh, Vector3 Ring, Vector3 Back)> HarnessMeshes = new();
     private static ArrayMesh? _plowMesh, _barMesh;
 
     /// <summary>Die Schar reißt an dieser Stelle Erde auf und wirft sie zur Seite (Ort, Richtung, Boden darunter).</summary>
@@ -100,7 +100,7 @@ public partial class EntityRenderer
         return best?.Id;
     }
 
-    private double HalfOf(int id) => _visuals.TryGetValue(id, out var v) && v.Species is { } s ? Creatures.Get(s.Kind).HalfWidth : 0.5;
+    private double HalfOf(int id) => _visuals.TryGetValue(id, out var v) && v.Species is { } s ? Breeds.Def(s.Kind, s.Breed).HalfWidth : 0.5;
 
     private void ShowTeams(double delta, Vector3 eye)
     {
@@ -128,7 +128,7 @@ public partial class EntityRenderer
         t.Ropes?.QueueFree();
     }
 
-    private void ShowTeam(int id, Visual v, AnimalRig rig, (EntityKind Kind, byte Variant) species, double delta, Vector3 eye)
+    private void ShowTeam(int id, Visual v, AnimalRig rig, (EntityKind Kind, byte Variant, byte Breed) species, double delta, Vector3 eye)
     {
         if (!_teams.TryGetValue(id, out var t)) _teams[id] = t = Hitch(v, rig, species);
         ItemMeshes.SetLight(t.Leather, v.SkyLight, v.BlockLight);
@@ -188,11 +188,11 @@ public partial class EntityRenderer
 
     private static void Drop(Node? node) => node?.QueueFree();
 
-    private Team Hitch(Visual v, AnimalRig rig, (EntityKind Kind, byte Variant) species)
+    private Team Hitch(Visual v, AnimalRig rig, (EntityKind Kind, byte Variant, byte Breed) species)
     {
         if (!HarnessMeshes.TryGetValue(species, out var shape))
         {
-            var figure = AnimalFigures.Of(species.Kind, species.Variant)!;
+            var figure = AnimalFigures.Of(species.Kind, species.Variant, species.Breed)!;
             var h = Models.DraftHarness(figure, yoke: species.Kind == EntityKind.Cattle);
             HarnessMeshes[species] = shape = (MeshOf(h.Boxes), AnimalMeshes.ToGodot(h.Ring), AnimalMeshes.ToGodot(h.Back));
         }

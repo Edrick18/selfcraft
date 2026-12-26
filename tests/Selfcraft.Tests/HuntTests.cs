@@ -291,7 +291,7 @@ public static class HuntTests
         f.Give(1, ItemIds.FlintArrow, 2);
         f.A.SelectSlot(0);
         var at = f.Feet.Offset(5, 0, 0);
-        int sheep = f.Server.SpawnWildForTest(EntityKind.Sheep, new Vec3d(at.X + 0.5, at.Y, at.Z + 0.5));
+        int sheep = f.Server.SpawnAnimalForTest(EntityKind.Sheep, Livestock.Male, new Vec3d(at.X + 0.5, at.Y, at.Z + 0.5), generation: 5); // zahm: Ein wildes liefe schon beim Spannen weg
         Assert.Eventually(() => f.A.Entities.ContainsKey(sheep), f.Pump, "Schaf zu sehen");
         float before = f.Server.AnimalForTest(sheep)!.Value.Health;
         f.A.Shoot(false, East, 0);

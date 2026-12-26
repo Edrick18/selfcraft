@@ -76,10 +76,13 @@ public partial class Probe
 
         // Die nächsten flachen Kupferfundstellen der Probewelt: so viele Brocken liegen dort wirklich
         var at = home.ToBlockPos();
-        var nests = gen.DepositsNear(at.X, at.Z, 900)
+        // Je die drei nächsten bisherigen und zusätzlichen Nester
+        List<Deposit> Near(IEnumerable<Deposit> from) => from
             .Where(d => d is { Kind: DepositKind.Copper, Nest: true } && gen.SurfaceHeight(d.X, d.Z) > WorldConstants.SeaLevel
                 && gen.SurfaceHeight(d.X, d.Z) - d.Y <= TerrainGenerator.HintDepth)
-            .OrderBy(d => Math.Pow(d.X - at.X, 2) + Math.Pow(d.Z - at.Z, 2)).Take(5).ToList();
+            .OrderBy(d => Math.Pow(d.X - at.X, 2) + Math.Pow(d.Z - at.Z, 2)).Take(3).ToList();
+        var fresh = Near(gen.ExtraOresIn(at.X - 1500, at.Z - 1500, at.X + 1500, at.Z + 1500));
+        var nests = Near(gen.DepositsNear(at.X, at.Z, 900)).Concat(fresh).ToList();
         if (nests.Count == 0) { Fail("Keine flache Kupferfundstelle in der Nähe"); return; }
         int all = 0, n = 0;
         foreach (var d in nests)
@@ -96,7 +99,7 @@ public partial class Probe
             }
             all += found;
             n++;
-            Note($"Kupferfundstelle {n}: {d.X - at.X:+0;-0}, {d.Z - at.Z:+0;-0} vom Start, {gen.SurfaceHeight(d.X, d.Z) - d.Y} Blöcke tief, {found} lose Brocken");
+            Note($"Kupferfundstelle {n}{(fresh.Contains(d) ? " (zusätzlich)" : "")}: {d.X - at.X:+0;-0}, {d.Z - at.Z:+0;-0} vom Start, {gen.SurfaceHeight(d.X, d.Z) - d.Y} Blöcke tief, {found} lose Brocken");
             s.Client.SendChat("/zeit 11");
             await HighShot(s, $"erze_fundstelle_{n}", spot + new Vec3d(0, 6, 9), spot, 1.2);
         }

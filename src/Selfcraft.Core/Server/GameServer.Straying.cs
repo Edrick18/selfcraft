@@ -32,7 +32,19 @@ public sealed partial class GameServer
             return pos + new Vec3d(System.Math.Cos(m.Heading.Value), 0, System.Math.Sin(m.Heading.Value)) * 14;
         }
         else if (HerdPull(e, b) is { } herd) return herd;
-        return _rng.NextDouble() < 0.6 ? pos + new Vec3d((_rng.NextDouble() - 0.5) * 16, 0, (_rng.NextDouble() - 0.5) * 16) : null;
+        else if (Leads(e, b))
+        {
+            m.Trek = (m.Trek ?? _rng.NextDouble() * System.Math.Tau) + (_rng.NextDouble() - 0.5) * 0.4;
+            return pos + new Vec3d(System.Math.Cos(m.Trek.Value), 0, System.Math.Sin(m.Trek.Value)) * 10;
+        }
+        if (_rng.NextDouble() >= 0.6) return null;
+        var goal = Somewhere();
+        // Wildschafe und Ziegen stehen gern oben: Jedes zweite Mal nehmen sie die höhere von zwei Stellen
+        if (Temper.Of(e.Kind, e.Breed) is { Uphill: true } && _rng.NextDouble() < 0.5 && Somewhere() is var other && HeightAt(other) > HeightAt(goal)) goal = other;
+        return goal;
+
+        Vec3d Somewhere() => pos + new Vec3d((_rng.NextDouble() - 0.5) * 16, 0, (_rng.NextDouble() - 0.5) * 16);
+        int HeightAt(Vec3d at) => Surface((int)System.Math.Floor(at.X), (int)System.Math.Floor(at.Z), (int)pos.Y) ?? 0;
     }
 
     /// <summary>
@@ -46,6 +58,10 @@ public sealed partial class GameServer
         return far < 3 && LandsAt(e, x, z, 1) <= Falls.Painless ? e.Body.Position + new Vec3d(x, 0, z) * (far + 1) : null;
     }
 
+    /// <summary>Rentiere ziehen langsam weiter: Mit jedem fünften Ziel führt das Leittier seine Herde ein Stück in eine Richtung.</summary>
+    private bool Leads(ServerEntity e, CreatureBrain b) =>
+        b.HerdId > 0 && Livestock.IsAdult(b.Variant) && Temper.Of(e.Kind, e.Breed) is { Follows: true } && _rng.NextDouble() < 0.2 && HerdLeader(e, b) is null;
+
     /// <summary>Hier geht es nicht weiter: eine Weile nicht wieder dorthin, auch wenn die Herde hinter der Wand steht.</summary>
     private void Balk(CreatureBrain b)
     {
@@ -55,7 +71,8 @@ public sealed partial class GameServer
         m.Pushing = 0;
         m.Balks++;
         m.Detours = Detours;
-        if (m.Heading is { } way) m.Heading = way + (_rng.NextDouble() < 0.5 ? 1 : -1) * (0.8 + _rng.NextDouble() * 1.6);
+        double turn = (_rng.NextDouble() < 0.5 ? 1 : -1) * (0.8 + _rng.NextDouble() * 1.6);
+        (m.Heading, m.Trek) = (m.Heading + turn, m.Trek + turn);
     }
 
     /// <summary>Beim Umherstreifen angestoßen: Kommt es mit einem Sprung hinauf?</summary>
@@ -65,7 +82,7 @@ public sealed partial class GameServer
         if (!e.Body.Blocked) { if (e.Body.OnGround) m.Pushing = 0; return true; }
         if ((m.Pushing += Dt) > ClimbSeconds) return false;
         if (!e.Body.OnGround) return true; // mitten im Sprung
-        return e.Body.Climbs(_world, wishX, wishZ);
+        return e.Body.Climbs(_world, wishX, wishZ) || LeapsOnto(e, wishX, wishZ) > 1; // GameServer.Grazers.cs
     }
 
     /// <summary>Käme ein Tier, das hier erscheint, ruhig wieder weg? Sonst säße es in einer Grube oder auf einer Felsnadel.</summary>
@@ -113,11 +130,11 @@ public sealed partial class GameServer
     /// Wie tief darf ein ruhiges Tier hinunter? So tief, wie es wieder hinaufkommt. Sitzt ein wildes einen halben Tag auf einem Absatz, wo es fast nirgends
     /// weitergeht, springt es so tief, wie es nicht wehtut; zahme bleiben, wo ihr Mensch sie hält.
     /// </summary>
-    private int CalmDrop(CreatureBrain b)
+    private int CalmDrop(ServerEntity e, CreatureBrain b)
     {
         var m = b.Beast;
         bool sits = m.HauntFor > Falls.PatienceDays / _calendar.DaysPerSecond && m.Balks * 2 > m.Tries && !b.Tame && b.Generation < Chickens.TameGeneration;
-        return sits ? Falls.Painless : Falls.CalmDrop;
+        return sits ? Falls.Painless : m.Penned == false && TemperOf(e) is { Climbs: > 1 } t ? t.Climbs : Falls.CalmDrop;
     }
 
     /// <summary>Ist ihm sein Verfolger auf den Fersen? Nur dann springt es tiefer, als es schmerzlos geht.</summary>

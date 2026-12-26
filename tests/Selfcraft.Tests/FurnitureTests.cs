@@ -535,18 +535,20 @@ public static class FurnitureTests
     public static void RestingHeals()
     {
         // dieselbe Rechnung wie auf dem Server: Erholung und Hunger gehen in den Lebenstakt ein
-        (float Health, float Satiety) After(double hunger, double recovery)
+        (float Health, float Satiety) After(double hunger, double recovery, bool hurt = true)
         {
             var v = new Vitals(new WorldSettings());
             var hits = new List<(float, DamageCause)>();
-            v.Hurt(8, DamageCause.Creature, hits);
+            if (hurt) v.Hurt(8, DamageCause.Creature, hits);
             for (int i = 0; i < 20 * 60; i++) v.Tick(0.05, new VitalsInput(0, false, 18, 37, false, hunger, recovery), hits);
             return (v.Health, v.Satiety);
         }
         var stands = After(1, 1);
         var sits = After(Furniture.SitHunger, Furniture.SeatOf(Furniture.Armchair)!.Recovery);
         Assert.True(sits.Health > stands.Health, $"im Sessel heilt man schneller: {sits.Health} gegen {stands.Health}");
-        Assert.True(sits.Satiety > stands.Satiety, $"und zehrt weniger: {sits.Satiety} gegen {stands.Satiety}");
+        // Heilen kostet selbst Sättigung, deshalb zählt der Hunger ohne Wunde
+        float rested = After(Furniture.SitHunger, 1, hurt: false).Satiety, stood = After(1, 1, hurt: false).Satiety;
+        Assert.True(rested > stood, $"und zehrt weniger: {rested} gegen {stood}");
     }
 
     // ---------------- Tische ----------------

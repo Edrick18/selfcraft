@@ -239,7 +239,7 @@ public static class SleepTests
             asleep.Tick(0.05, new VitalsInput(0, false, 15, 15, false, 0.4), list);
         }
         double lostAwake = start - awake.Satiety, lostAsleep = start - asleep.Satiety;
-        Assert.True(lostAwake > 90 && System.Math.Abs(lostAsleep / lostAwake - 0.4) < 0.02, $"im Schlaf zehrt man nur zu 40 % (wach {lostAwake:0.0}, schlafend {lostAsleep:0.0})");
+        Assert.True(lostAwake > 20 && System.Math.Abs(lostAsleep / lostAwake - 0.4) < 0.02, $"im Schlaf zehrt man nur zu 40 % (wach {lostAwake:0.0}, schlafend {lostAsleep:0.0})");
     }
 
     [Test]

@@ -366,6 +366,13 @@ public sealed partial class GameServer
 
     public float SatietyForTest(string name) => _players.Values.FirstOrDefault(p => p.Name == name)?.Vitals.Satiety ?? -1;
 
+    /// <summary>Für Tests: die Ernährung setzen, je Gruppe in der Reihenfolge von <see cref="FoodGroup"/>.</summary>
+    public void SetNutrientsForTest(string name, params float[] values) => RunOnTick(() =>
+    {
+        if (_players.Values.FirstOrDefault(p => p.Name == name) is { } s)
+            for (int i = 0; i < values.Length && i < s.Vitals.Nutrients.Length; i++) s.Vitals.Nutrients[i] = values[i];
+    });
+
     /// <summary>Für Tests: dem Spieler Schaden zufügen (Sturz).</summary>
     public void HurtPlayerForTest(string name, float amount) => RunOnTick(() =>
     {

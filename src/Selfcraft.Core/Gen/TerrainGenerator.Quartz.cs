@@ -42,13 +42,26 @@ public sealed partial class TerrainGenerator
         static int FloorDiv(int v) => (int)System.Math.Floor(v / (double)SeamCell);
     }
 
-    private QuartzSeam? SeamIn(int cx, int cz)
+    /// <summary>Ein zweites, eigenes Gitter von Gängen (Auftrag „mehr Fundstellen“): in so vielen seiner Felder liegt einer, im ersten ändert sich nichts.</summary>
+    private const double ExtraSeamShare = 0.3;
+
+    /// <summary>Die zusätzlichen Gänge, deren Mitte höchstens <paramref name="radius"/> Blöcke (je Achse) entfernt ist.</summary>
+    public IEnumerable<QuartzSeam> ExtraSeamsNear(int x, int z, int radius)
     {
-        double Roll(int k) => Hashing.Unit(Seed + 9101, cx, k, cz);
-        if (Roll(0) >= SeamShare * Options.OreRate) return null;
+        for (int cz = FloorDiv(z - radius); cz <= FloorDiv(z + radius); cz++)
+        for (int cx = FloorDiv(x - radius); cx <= FloorDiv(x + radius); cx++)
+            if (ExtraOres && SeamIn(cx, cz, 10, ExtraSeamShare) is { } s && System.Math.Abs(s.X - x) <= radius && System.Math.Abs(s.Z - z) <= radius) yield return s;
+
+        static int FloorDiv(int v) => (int)System.Math.Floor(v / (double)SeamCell);
+    }
+
+    private QuartzSeam? SeamIn(int cx, int cz, int grid = 0, double share = SeamShare)
+    {
+        double Roll(int k) => Hashing.Unit(Seed + 9101 + grid, cx, k, cz);
+        if (Roll(0) >= share * Options.OreRate) return null;
         double turn = Roll(4) * System.Math.PI;
         return new QuartzSeam(cx * SeamCell + (int)(Roll(1) * SeamCell), SeamLowest + (int)(Roll(2) * (SeamHighest - SeamLowest)), cz * SeamCell + (int)(Roll(3) * SeamCell),
-            System.Math.Cos(turn), System.Math.Sin(turn), (Roll(5) - 0.5) * 0.7, 12 + Roll(6) * 12, 8 + Roll(7) * 6, 0.75 + Roll(8) * 0.6, (int)(Hashing.Hash(Seed + 9102, cx, 0, cz) & 0xFFFFFF));
+            System.Math.Cos(turn), System.Math.Sin(turn), (Roll(5) - 0.5) * 0.7, 12 + Roll(6) * 12, 8 + Roll(7) * 6, 0.75 + Roll(8) * 0.6, (int)(Hashing.Hash(Seed + 9102 + grid, cx, 0, cz) & 0xFFFFFF));
     }
 
     /// <summary>Quarz oder Golderz des Gangs an dieser Stelle, 0 außerhalb. Welches Gestein dort liegt, prüft der Aufrufer.</summary>
@@ -71,11 +84,24 @@ public sealed partial class TerrainGenerator
         return Glazing.QuartzVein;
     }
 
+    /// <summary>Weiter reicht kein Gang zur Seite (<see cref="QuartzSeam.Reach"/>).</summary>
+    private const int MostSeamReach = 40;
+
     private void PlaceQuartz(Chunk chunk, int x0, int y0, int z0)
     {
         if (!Seams || y0 > SeamHighest + 14) return; // höher reicht kein Gang
-        const int most = 40;               // weiter reicht keiner zur Seite (QuartzSeam.Reach)
-        foreach (var s in SeamsNear(x0 + S / 2, z0 + S / 2, S / 2 + most))
+        PlaceSeams(chunk, x0, y0, z0, SeamsNear(x0 + S / 2, z0 + S / 2, S / 2 + MostSeamReach));
+    }
+
+    private void PlaceExtraSeams(Chunk chunk, int x0, int y0, int z0)
+    {
+        if (!Seams || !ExtraOres || y0 > SeamHighest + 14) return;
+        PlaceSeams(chunk, x0, y0, z0, ExtraSeamsNear(x0 + S / 2, z0 + S / 2, S / 2 + MostSeamReach));
+    }
+
+    private void PlaceSeams(Chunk chunk, int x0, int y0, int z0, IEnumerable<QuartzSeam> seams)
+    {
+        foreach (var s in seams)
         {
             int reach = s.Reach, high = (int)s.HalfHeight + 1;
             for (int y = System.Math.Max(y0, s.Y - high); y <= System.Math.Min(y0 + S - 1, s.Y + high); y++)

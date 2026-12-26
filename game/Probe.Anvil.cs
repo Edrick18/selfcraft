@@ -86,6 +86,7 @@ public partial class Probe
         if ((s.Client.Stats?.Health ?? 0) < health - 0.4f) throw new Exception("mit Zange verbrannt");
         Shot("114_zange_nebenhand_gluehender_barren");
         s.SetInventoryOpen(true);
+        s.SetCharacterOpen(true);
         await Seconds(0.6);
         Shot("115_inventar_nebenhand");
         s.SetInventoryOpen(false);

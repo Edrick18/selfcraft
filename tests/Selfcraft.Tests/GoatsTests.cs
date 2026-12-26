@@ -34,7 +34,9 @@ public static class GoatsTests
         // Wehren nach Vintage Story
         Assert.True(Livestock.FightChance(EntityKind.Goat, Livestock.Male) == 0.5 && Livestock.FightChance(EntityKind.Goat, Livestock.Female) == 0, "Bock 50 %, Ziege nie");
         Assert.True(Livestock.FightChance(EntityKind.Pig, Livestock.Male) == 0.9 && Livestock.FightChance(EntityKind.Sheep, Livestock.Female) == 0.75, "Keiler 90 %, Mutterschaf 75 %");
-        Assert.True(Livestock.FightChance(EntityKind.Deer, Livestock.Male) == 0.5 && Livestock.FightChance(EntityKind.Deer, Livestock.Baby) == 0, "Hirsch 50 %, Kitz nie");
+        // Wer von den Hirschen sich wehrt, steht seit den Rassen in Temper: der Rothirsch zu 50 %, das Reh nie
+        Assert.True(Livestock.FightChance(EntityKind.Deer, Livestock.Male) == 0 && Livestock.FightChance(EntityKind.Deer, Livestock.Baby) == 0, "Reh und Kitz nie");
+        Assert.True(Temper.Of(EntityKind.Deer, Breeds.RedDeer, Livestock.Male, false) is { FleesWhenHit: 0.5 } && Temper.Of(EntityKind.Deer, Breeds.Roe, Livestock.Male, false) is { FleesWhenHit: 1 }, "Rothirsch 50 %, Rehbock nie");
 
         // Melken
         Assert.True(Livestock.MilkAggroChance(0) == 0.95 && System.Math.Abs(Livestock.MilkAggroChance(1) - 2 / 3.0) < 1e-9 && Livestock.MilkAggroChance(3) == 0,

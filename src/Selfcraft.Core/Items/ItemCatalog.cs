@@ -531,7 +531,7 @@ public static partial class ItemCatalog
         if (fromAnimals.Length > 0) return $"Kadaver mit dem Messer ausnehmen: {fromAnimals}";
         return id switch
         {
-            ItemIds.Antler => "Einen Hirsch erlegen und den Kadaver mit dem Messer ausnehmen (Rehe und Kitze haben keines)",
+            ItemIds.Antler => "Rehbock, Hirsch, Elch oder Rentier erlegen und den Kadaver mit dem Messer ausnehmen (nur Männchen tragen eines, beim Rentier auch die Kuh)",
             ItemIds.Quark => $"Ziegenmilch ins Fass gießen und stehen lassen: nach {Dairy.CurdHours:0} Spielstunden je {Dairy.LitersPerQuark} l ein Quark",
             ItemIds.Cheese => $"Frischen Käse im Keller reifen lassen ({Dairy.RipenMinutes / 1440} Tage)",
             ItemIds.Slag => $"Fällt im Hochofen mit dem Roheisen an: je {Mechanics.OrePerBlastIngot} Erzbrocken eine Schlacke (Feld „Schlacke“ am Abstich). Ist das Feld voll, läuft sie ab und ist weg",

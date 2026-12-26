@@ -198,7 +198,7 @@ public sealed partial class GameServer
         if (!_players.TryGetValue(b.SwingAt, out var s) || s.Dead || !InBiteReach(e, def, s)) return;
         double dx = s.Position.X - e.Body.Position.X, dz = s.Position.Z - e.Body.Position.Z, dist = System.Math.Sqrt(dx * dx + dz * dz);
         if (dist > def.HalfWidth && -System.Math.Sin(e.Yaw) * dx - System.Math.Cos(e.Yaw) * dz < dist * StrikeCone) return;
-        float damage = def.Damage * _info.Settings.CreatureStrength;
+        float damage = def.Damage * (b.Variant == Livestock.Female ? def.FemaleDamage : 1) * _info.Settings.CreatureStrength;
         if (!HurtPlayer(s, damage, DamageCause.Creature, e.Body.Position, def.Attack, def.Level)) return;
         NoteBite(b, s); // GameServer.Pursuit.cs
         double push = Combat.Shove(damage);
@@ -251,6 +251,7 @@ public sealed partial class GameServer
     {
         if (b.Swing > 0 && !Creatures.Get(e.Kind).StrikesRunning) speed = 0; // holt gerade aus
         bool jump = e.Body.Blocked && speed > 0 && (e.Body.InWater || e.Body.AtWater || e.Body.OnGround);
+        if (jump && !e.Body.InWater && LeapsOnto(e, wishX, wishZ) is > 1 and var high) (jump, e.Body.Velocity) = (false, e.Body.Velocity with { Y = LeapSpeed(high) }); // GameServer.Grazers.cs
         e.Body.Step(_world, wishX, wishZ, speed, jump, Dt, b.Stun > 0 ? 2 : 10);
     }
 
@@ -347,6 +348,7 @@ public sealed partial class GameServer
         double damage = strike.Damage;
         if (Afloat(s, out bool grounded)) damage *= Combat.Afloat(strike.Type, grounded);
         HurtCreature(e, def, b, s, Combat.Through(damage, strike.Blow.Level, def, strike.Type), e.Body.Position - s.Position);
+        s.Vitals.Exert(Vitals.AttackSatiety);
     }
 
     /// <summary>
@@ -372,11 +374,11 @@ public sealed partial class GameServer
         b.Stun = def.Stagger;
         b.Provoked = true;
         // Vintage-Treue 7, Teil 3: Schweine und Schafe wehren sich; angeschlagen (unter 40 % Leben) fliehen sie meist.
-        // Vintage-Treue 8, Teil 2: mit der Wahrscheinlichkeit aus Vintage Story (Bock und Hirsch 50 %, Ziege und Reh nie); Welpen fliehen
+        // Vintage-Treue 8, Teil 2: mit der Wahrscheinlichkeit aus Vintage Story (Bock 50 %, Ziege nie); Welpen fliehen
         bool pup = Livestock.IsYoungOf(def.Kind, b.Variant);
         bool fighter = def.Category != CreatureCategory.Passive && !pup || b.FightTime > 0
                        || _rng.NextDouble() < Livestock.FightChance(def.Kind, b.Variant);
-        if (TemperOf(e) is { } temper) fighter = Stands(e, temper, s, forYoung: false); // Bären (GameServer.Temper.cs)
+        if (TemperOf(e) is { } temper) fighter = Stands(e, temper, s, forYoung: false); // alle mit eigenem Wesen (GameServer.Temper.cs)
         // Der Riffhai wehrt sich, bis er schwer verletzt ist
         if (WaterCreatures.FightSeconds(def.Kind) > 0) fighter = _info.Settings.CreatureHostility != CreatureHostility.Off && e.Health > def.Health * 0.35;
         if (fighter && def.Category == CreatureCategory.Passive && Livestock.Is(def.Kind) && e.Health > 0 && e.Health < def.Health * Livestock.FleeHealth && _rng.NextDouble() < 0.8)
@@ -552,7 +554,7 @@ public sealed partial class GameServer
         if (onlyHunters) weights.RemoveAll(w => !Hunger.Hunts(w.Kind, Livestock.Male));
         else if (!HuntersFill(s)) weights.RemoveAll(w => Hunger.Hunts(w.Kind, Livestock.Male));
         if (PickBreed(weights, zone, x, y, z) is not var (kind, breed)) return;
-        var members = Wildlife.HerdOf(kind, zone, _rng);
+        var members = Wildlife.HerdOf(kind, zone, _rng, breed);
         bool hunts = InstinctsForTest && Hunger.Hunts(kind, Livestock.Male);
         if (!GetsAway(x, y, z)) return; // GameServer.Straying.cs
         if (hunts)
@@ -640,9 +642,9 @@ public sealed partial class GameServer
     /// Für Tests: so viele Sekunden Erscheinen und Verschwinden auf einmal, ohne dass die Tiere dazwischen laufen. Gibt alle Tiere (keine
     /// Monster) mit Art, Ort und dem Boden unter ihnen zurück.
     /// </summary>
-    public (EntityKind Kind, Vec3d At, ushort Ground)[] SpawnAnimalsForTest(int seconds)
+    public (EntityKind Kind, Vec3d At, ushort Ground, byte Breed)[] SpawnAnimalsForTest(int seconds)
     {
-        (EntityKind, Vec3d, ushort)[] found = [];
+        (EntityKind, Vec3d, ushort, byte)[] found = [];
         RunOnTick(() =>
         {
             for (int i = 0; i < seconds; i++)
@@ -651,7 +653,7 @@ public sealed partial class GameServer
                 for (int t = 0; t < TicksPerSecond; t++) LookIntoAPen();
             }
             found = [.. _entities.All.Where(e => !e.Removed && e.Def is { Category: not CreatureCategory.Monster })
-                .Select(e => (e.Kind, e.Body.Position, GroundUnder(e.Body.Position)))];
+                .Select(e => (e.Kind, e.Body.Position, GroundUnder(e.Body.Position), e.Breed))];
         });
         return found;
     }

@@ -87,13 +87,18 @@ public static class OreTracesTests
             foreach (var kind in TerrainGenerator.FieldKinds)
             {
                 int ore = OreTraces.KindOf(kind);
-                double deposit = gen.DepositsNear(x, z, 100).Where(d => d.Kind == kind && !d.Nest).Select(d => d.EdgeDistance(x, z)).DefaultIfEmpty(9999).Min();
-                double nest = gen.DepositsNear(x, z, 100).Where(d => d.Kind == kind && d.Nest).Select(d => d.EdgeDistance(x, z)).DefaultIfEmpty(9999).Min();
+                // Alle Lager, die die Welt an dieser Stelle hat: die bisherigen und die zusätzlichen Fundstellen
+                var lodes = gen.DepositsNear(x, z, 100).Concat(gen.ExtraOresIn(x - 100, z - 100, x + 100, z + 100)).Where(d => d.Kind == kind).ToList();
+                double deposit = lodes.Where(d => !d.Nest && !d.Faint).Select(d => d.EdgeDistance(x, z)).DefaultIfEmpty(9999).Min();
+                // Die kleinen zusätzlichen Linsen: so nah wie ein Nest, und erst als Lager (ab Stufe 3)
+                double faint = lodes.Where(d => d.Faint).Select(d => d.EdgeDistance(x, z)).DefaultIfEmpty(9999).Min();
+                double nest = lodes.Where(d => d.Nest).Select(d => d.EdgeDistance(x, z)).DefaultIfEmpty(9999).Min();
                 double field = gen.FieldsNear(x, z, 400).Where(f => f.Kind == kind && f.Deposits.Length > 0)
                     .Select(f => Math.Sqrt(Math.Pow(x - f.X, 2) + Math.Pow(z - f.Z, 2)) - f.Radius).DefaultIfEmpty(9999).Min();
                 string at = $"{kind} bei {x} {z}: Stufe {levels[ore]}, Lager {deposit:0}, Nest {nest:0}, Feld {field:0}";
                 int want = Math.Max(field <= OreTraces.FieldReach[0] ? 2 : field <= OreTraces.FieldReach[1] ? 1 : 0,
-                    Math.Max(deposit <= 0 ? 5 : deposit <= OreTraces.Reach[1] ? 4 : deposit <= OreTraces.Reach[2] ? 3 : 0,
+                    Math.Max(Math.Max(deposit <= 0 ? 5 : deposit <= OreTraces.Reach[1] ? 4 : deposit <= OreTraces.Reach[2] ? 3 : 0,
+                        faint <= 0 ? 5 : faint <= OreTraces.NestReach[1] ? 4 : faint <= OreTraces.NestReach[2] ? 3 : 0),
                         nest <= 0 ? 5 : nest <= OreTraces.NestReach[1] ? 4 : nest <= OreTraces.NestReach[2] ? 3 : nest <= OreTraces.NestReach[3] ? 2 : nest <= OreTraces.NestReach[4] ? 1 : 0));
                 // Schwefel kommt aus Pyrit und aus den Krusten in Höhlen; die zählen wie Salpeter immer
                 int crust = kind != DepositKind.Pyrite ? 0 : gen.SulfurNear(x, z, OreTraces.Reach[^1]).Select(p => (int)OreTraces.LevelAt(Math.Sqrt(Math.Pow(x - p.X, 2) + Math.Pow(z - p.Z, 2)) - p.Radius)).DefaultIfEmpty(0).Max();

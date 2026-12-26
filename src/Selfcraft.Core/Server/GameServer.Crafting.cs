@@ -16,6 +16,7 @@ public sealed partial class GameServer
         var worn = System.Array.ConvertAll(s.Armor, a => a.Id);
         if (m.Area == SlotArea.Inventory && IsStale(s, m.Slot, m.Layout)) { SendInventory(s); return; } // GameServer.Bags.cs
         if (m.Area == SlotArea.Container || SideWindows.Of(m.Area) >= 0) s.LastWindow = m.Area;
+        if (m.Button == SlotButton.Quick) s.LastQuick = (m.Area, m.Slot, StackAt(s, m.Area, m.Slot)); // für Umschalt und Doppelklick
         bool made = m.Button > SlotButton.Quick ? ExtraClick(s, m.Area, m.Slot, m.Button) : ClickArea(s, m.Area, m.Slot, m.Button); // GameServer.Mouse.cs
         // Handwerken und Anziehen hören auch die anderen; ein ganzer Stapel klingt einmal
         var chest = s.Position + new Vec3d(0, 1.1, 0);
@@ -167,6 +168,12 @@ public sealed partial class GameServer
             s.Inventory.SetSlot(slot, ItemStack.Empty);
             return;
         }
+        if (ItemRegistry.Shield(stack.Id) is not null && s.OffHand.IsEmpty) // ein Schild in die freie Nebenhand
+        {
+            s.OffHand = stack;
+            s.Inventory.SetSlot(slot, ItemStack.Empty);
+            return;
+        }
         bool fromHotbar = slot < Inventory.HotbarSize;
         int rest = fromHotbar
             ? s.Inventory.Add(stack, Inventory.FirstContent, s.Inventory.Size, skip: slot)
@@ -189,6 +196,7 @@ public sealed partial class GameServer
         else if (s.Cursor.SameKind(output) && s.Cursor.Count + output.Count <= ItemRegistry.MaxStack(output.Id))
             s.Cursor = s.Cursor.WithCount(s.Cursor.Count + output.Count);
         else return false;
+        if (Recipes.Get((ushort)recipe.Id) is not null) s.LastRecipe = (ushort)recipe.Id; // für die Taste R
 
         var before = s.Grid.Select(g => g.Id).ToArray();
         for (int i = 0; i < s.Grid.Length; i++)
@@ -224,11 +232,12 @@ public sealed partial class GameServer
         foreach (var load in Muzzle.Unloaded(used)) GiveOrDrop(s, load, s.Position + new Vec3d(0, 1, 0), send: false);
     }
 
-    private void HandleFillRecipe(PlayerSession s, ushort recipeId)
+    private void HandleFillRecipe(PlayerSession s, ushort recipeId, bool many = false)
     {
         if (s.Dead || Recipes.Get(recipeId) is not { } recipe) return;
         ReturnGrid(s);
-        if (FillRecipeFromStorage(s, recipe)) { }
+        if (many && FillMany(s, recipe)) { } // GameServer.Comfort.cs
+        else if (FillRecipeFromStorage(s, recipe)) { }
         else if (Recipes.CanMake(recipe, s.Inventory))
         {
             for (int i = 0; i < recipe.Inputs.Length; i++)
@@ -239,6 +248,7 @@ public sealed partial class GameServer
                 if (t >= 0) s.Grid[recipe.ToolCell] = s.Inventory.Take(t, 1);
             }
         }
+        if (s.Grid.Any(x => !x.IsEmpty)) s.LastRecipe = recipeId;
         SendInventory(s);
     }
 

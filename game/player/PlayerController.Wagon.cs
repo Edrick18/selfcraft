@@ -57,10 +57,10 @@ public partial class PlayerController
         _client.GlideWagons(Math.Min(delta, LongestFrame));
     }
 
-    /// <summary>R öffnet das eigene Fahrzeug; <c>true</c>, wenn die Taste verbraucht ist.</summary>
-    private bool WagonKey(Key key)
+    /// <summary>Die Taste für Laderaum und Feuerung öffnet das eigene Fahrzeug; <c>true</c>, wenn die Taste verbraucht ist.</summary>
+    private bool WagonKey(InputEvent e)
     {
-        if (key != Key.R || _client.Riding is not { } on) return false;
+        if (!KeyMap.Pressed(GameAction.Hold, e) || _client.Riding is not { } on) return false;
         _client.UseEntity(on.Id);
         return true;
     }
@@ -132,7 +132,7 @@ public partial class PlayerController
     /// </summary>
     private bool ClickWagon()
     {
-        bool shift = Input.IsPhysicalKeyPressed(Key.Shift);
+        bool shift = KeyMap.Held(GameAction.Sneak);
         if (TargetCreature is { } id && _client.Wagons.TryGetValue(id, out var wagon))
         {
             switch (PartOf(wagon))

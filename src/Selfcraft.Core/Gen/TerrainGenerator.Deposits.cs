@@ -17,7 +17,7 @@ public sealed partial class TerrainGenerator
     {
         var rocks = new RockColumns(this, x, z, x, z);
         rocks.Enter(x, z, surface);
-        return WithDeepOre(x, y, z, surface, RockAt(x, y, z, rocks, DepositsNear(x, z, 0)));
+        return WithExtraOre(x, y, z, surface, WithDeepOre(x, y, z, surface, RockAt(x, y, z, rocks, DepositsNear(x, z, 0))));
     }
 
     private ushort RockAt(int x, int y, int z, RockColumns rocks, IReadOnlyList<Deposit> deposits)

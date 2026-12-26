@@ -77,7 +77,7 @@ public partial class PlayerController
     /// <summary><c>true</c>, solange die Angel beide Hände braucht.</summary>
     private bool HandleAngling(double delta)
     {
-        bool pressed = Input.IsMouseButtonPressed(MouseButton.Right);
+        bool pressed = KeyMap.Held(GameAction.Use);
         if (!pressed) _rodBlocked = false;
         _castWait = Math.Max(0, _castWait - delta);
         if (!HoldsRod)

@@ -231,7 +231,7 @@ public sealed partial class GameServer
         if (button == 2)
         {
             if (c.VesselLocked(slot)) return; // wie beim Klick: ein Gefäß mit Inhalt bleibt im Feuer
-            int rest = s.Inventory.Add(c.Slots[slot]);
+            int rest = s.Inventory.AddFromStore(c.Slots[slot]);
             c.Slots[slot] = c.Slots[slot].WithCount(rest);
         }
         else if (!RefusesHot(s, c, s.Cursor)) c.Click(slot, ref s.Cursor, button == 1); // GameServer.MachineTools.cs

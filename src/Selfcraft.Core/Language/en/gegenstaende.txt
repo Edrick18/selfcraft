@@ -1139,8 +1139,6 @@ Einen Brotlaib auf den Boden oder einen Tisch legen und mit dem Messer schneiden
 # {0} BarkPerLog
 Einen Eichen- oder Akazienstamm am Boden mit dem Messer schälen: {0} Stück je Stamm, der Stamm bleibt liegen
 	Peel an oak or acacia log on the ground with the knife: {0} pieces per log, the log stays where it is
-Einen Hirsch erlegen und den Kadaver mit dem Messer ausnehmen (Rehe und Kitze haben keines)
-	Hunt a stag and butcher the carcass with the knife (roe deer and fawns have none)
 # {0} Combs
 Einen Holzeimer mit Umschalt und Rechtsklick auf den Boden stellen, mindestens {0} Waben in die Hand nehmen, auf den Eimer sehen und die rechte Maustaste halten.
 	Set a wooden bucket on the ground with Shift and right-click, take at least {0} combs in your hand, look at the bucket and hold the right mouse button.
@@ -2043,9 +2041,6 @@ Hornplatten
 # {0} Apiary.Guard(id) * 100:0
 Hose aus hellem Leinen. Hält {0} % der Bienenstiche ab
 	Pants of light-colored linen. Keep off {0}% of bee stings
-# {0} burden.Hunger * 100:0.#
-Hunger +{0} %
-	Hunger +{0}%
 Hält alle drei Schadensarten (Hieb, Stich, Wucht) ähnlich gut aus
 	Withstands all three types of damage (slash, pierce, blunt) about equally well
 Hält am Boden, an der Wand und an der Decke
@@ -2618,8 +2613,6 @@ Körner (Dinkel, Roggen, Reis, Amaranth) ins Feld „Zutat“ eines Fasses mit W
 	Put grain (spelt, rye, rice, amaranth) in the “Ingredient” slot of a barrel of water: 1 l for 4 grain
 Körniges Pulver für Vorderlader und Papierpatronen, eines je Schuss
 	Grainy powder for muzzleloaders and paper cartridges, one per shot
-Körper
-	Body
 Körperrüstung
 	Body armor
 Kübel aus Brettern für drei Pflanzen. Mehrere nebeneinander bilden einen Kasten
@@ -2689,7 +2682,7 @@ Langes Präzisionsmagazin
 # {0} noun, {1} faster
 langsamer als {0} aus {1}
 	slower than {0} made of {1}
-# {0} burden.Walk * 100:0.#
+# {0} load * 100:0.#
 langsamer {0} %
 	{0}% slower
 langschwert
@@ -3459,6 +3452,8 @@ Rechtsklick schickt einen Ping in Blickrichtung. Der Schirm zeigt ungefähr, wo 
 	Right-click to send a ping in the direction you are looking. The screen shows roughly where ore lies within {0} blocks. It does not say how far up or down. Charges in the charging station.
 Regenwurm
 	Earthworm
+Rehbock, Hirsch, Elch oder Rentier erlegen und den Kadaver mit dem Messer ausnehmen (nur Männchen tragen eines, beim Rentier auch die Kuh)
+	Hunt a roebuck, stag, moose, or reindeer and butcher the carcass with the knife (only males have antlers, but reindeer cows do too)
 # {0} StaveHours:0
 Reicht frisch für den einfachen Bogen. Für alle anderen trocknet er auf dem Trockengestell, bei gutem Wetter {0} Spielstunden
 	Good enough fresh for the simple bow. For all others it dries on the drying rack, {0} game hours in good weather

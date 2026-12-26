@@ -2,12 +2,14 @@ Im Hauptmenü und im Pausenmenü (Esc) gibt es den Knopf „Einstellungen“. Al
 	The main menu and the pause menu (Esc) have a “Settings” button. Everything takes effect at once and is saved for all your worlds.
 Grafik: wie weit und wie fein das Spiel zeichnet.
 	Graphics: how far and how finely the game draws.
-Anzeige: Fenster, Bildrate, Sichtfeld, Größe der Oberfläche und Farben.
-	Display: window, frame rate, field of view, interface size and colors.
+Anzeige: Fenster, Bildrate, Sichtfeld, Größe der Oberfläche, die Info-Tafel und Farben.
+	Display: window, frame rate, field of view, interface size, the info board and colors.
 Ton: vier Lautstärken.
 	Sound: four volume levels.
-Steuerung: Tempo der Maus, Klopfen, Tonformen und Schmieden von selbst.
-	Controls: mouse speed, automatic knapping, clay forming and smithing.
+Steuerung: Tempo der Maus, Klopfen, Tonformen und Schmieden von selbst, Nachrücken.
+	Controls: mouse speed, automatic knapping, clay forming and smithing, restocking.
+Tasten: welche Taste oder Maustaste was tut; Zeile anklicken, dann die neue drücken.
+	Keys: which key or mouse button does what; click a row, then press the new one.
 Fährst du über eine Zeile, steht rechts, was sie bewirkt und wie viel Bildrate sie kostet. Oben rechts läuft die Bildrate mit. „Bild ansehen“ nimmt das Fenster kurz weg. Ein roter Strich vor der Zeile heißt: nicht wie vorgegeben. Der runde Pfeil daneben stellt sie zurück.
 	When you hover over a row, the right side shows what it does and how much frame rate it costs. The frame rate is shown live at the top right. “See the view” briefly hides the window. A red bar in front of a row means that it is not at its default. The round arrow next to it resets it.
 Wenn es ruckelt

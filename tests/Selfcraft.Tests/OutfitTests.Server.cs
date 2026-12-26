@@ -331,7 +331,7 @@ public static partial class OutfitTests
         g.Until(() => g.A.Inventory.CountOf(ItemIds.Harpoon) == 1, "Fehlschuss: sie kommt zurück");
         Assert.Equal(Outfit.HarpoonShotCharge, g.A.Inventory[0].Data, "ein Schuss kostet Ladung");
 
-        int sheep = g.Server.SpawnAnimalForTest(EntityKind.Sheep, Livestock.Male, g.At(9, 0));
+        int sheep = g.Server.SpawnAnimalForTest(EntityKind.Sheep, Livestock.Male, g.At(9, 0), generation: 5); // zahm: Ein wildes liefe weg, ehe die Harpune da ist
         g.Until(() => g.A.Entities.ContainsKey(sheep), "Schaf");
         Load(g);
         g.Server.MoveAnimalForTest(sheep, g.At(9, 0));
@@ -357,6 +357,8 @@ public static partial class OutfitTests
         g.Server.ClearInventoryForTest("Anna");
         g.Hold(new ItemStack(ItemIds.DartRifle, 1));
         g.Hold(new ItemStack(ItemIds.SleepDart, 6), 5);
+        // Ein wildes Schaf liefe aus der Schusslinie: Es steht zwischen drei Wänden, offen ist nur die Seite zu Anna
+        g.Set([.. from side in new[] { (X: 6, Z: 1), (X: 6, Z: -1), (X: 7, Z: 0) } from y in new[] { 0, 1 } select (g.Feet.Offset(side.X, y, side.Z), BlockIds.Stone)]);
         int sheep = g.Server.SpawnAnimalForTest(EntityKind.Sheep, Livestock.Male, g.At(6, 0));
         g.Until(() => g.A.Entities.ContainsKey(sheep), "Schaf");
         float full = g.Server.CreatureStateForTest(sheep)!.Value.Health;

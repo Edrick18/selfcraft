@@ -264,18 +264,18 @@ public partial class Probe
         MapKeyPress(Key.Escape);
         await Until(() => !s.MapScreen.IsOpen, 2, "Esc schließt die Karte");
 
-        // Die kleine Karte gehört in die Ecke, Datum und Uhrzeit darunter, und das Angeschaute oben in der Mitte bleibt frei
+        // Die kleine Karte gehört in die Ecke, die Info-Tafel darunter, und das Angeschaute oben in der Mitte bleibt frei
         void Corner(string what, bool on)
         {
             var place = s.MiniMap.Place;
             var screen = s.GetViewport().GetVisibleRect();
-            var (status, looked) = s.Hud.PlacesForTest();
+            var (board, looked) = s.Hud.PlacesForTest();
             if (on != place.HasArea()) Fail($"{what}: kleine Karte {(on ? "fehlt" : "ist noch da")}");
             if (on && (place.Position.Y > 10 || screen.End.X - place.End.X > 10)) Fail($"{what}: Die kleine Karte liegt nicht in der Ecke ({place})");
-            if (!on && status.Position.Y != 10) Fail($"{what}: Datum und Uhrzeit stehen nicht wieder oben ({status})");
-            if (!screen.Encloses(status) || on && status.Position.Y < place.End.Y) Fail($"{what}: Datum und Uhrzeit ({status}) stehen nicht frei unter der kleinen Karte ({place})");
-            if (looked.HasArea() && (looked.Intersects(place) || looked.Intersects(status) || !screen.Encloses(looked))) Fail($"{what}: Das Angeschaute ({looked}) steht nicht frei (kleine Karte {place}, Zeile {status})");
-            Note($"{what}: kleine Karte {place}, Zeile {status}, Angeschautes {looked}, Bildschirm {screen.Size}");
+            if (!on && board.Position.Y != 10) Fail($"{what}: Die Info-Tafel hängt nicht wieder oben ({board})");
+            if (!screen.Encloses(board) || on && board.Position.Y < place.End.Y) Fail($"{what}: Die Info-Tafel ({board}) hängt nicht frei unter der kleinen Karte ({place})");
+            if (looked.HasArea() && (looked.Intersects(place) || looked.Intersects(board) || !screen.Encloses(looked))) Fail($"{what}: Das Angeschaute ({looked}) steht nicht frei (kleine Karte {place}, Tafel {board})");
+            Note($"{what}: kleine Karte {place}, Tafel {board}, Angeschautes {looked}, Bildschirm {screen.Size}");
         }
         GameSettings.MiniMapShown = false;
         s.Player.Body.Pitch = -0.7;

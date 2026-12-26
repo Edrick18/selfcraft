@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Game.World;
 
@@ -89,10 +90,10 @@ public partial class WorkModeMenu : CanvasLayer
     public override void _Input(InputEvent e)
     {
         if (!MouseCapture.Accepts(e)) return;
-        if (!IsOpen || Covered || e is not InputEventKey { Pressed: true, Echo: false } key) return;
-        int number = (int)(key.PhysicalKeycode - Key.Key0);
-        if (number >= 1 && number <= _shown.Count) Choose(_shown[number - 1]);
-        else if (key.PhysicalKeycode is Key.F or Key.E or Key.Escape) Close();
+        if (!IsOpen || Covered || !KeyMap.IsPress(e)) return;
+        int number = KeyMap.Slot(e, BindWhere.Window) + 1; // die Tasten der Schnellleiste, ohne die zehnte
+        if (number is >= 1 and <= 9 && number <= _shown.Count) Choose(_shown[number - 1]);
+        else if (KeyMap.Closes(e, tool: true)) Close();
         else return;
         GetViewport().SetInputAsHandled();
     }
@@ -116,7 +117,7 @@ public partial class WorkModeMenu : CanvasLayer
             };
             picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, margin: 9);
             hole.AddChild(picture);
-            var key = new Label { Text = number.ToString(), Theme = UiTheme.OverWorld, MouseFilter = MouseFilterEnum.Ignore, Position = new Vector2(9, 5) };
+            var key = Speech.Own(new Label { Text = number <= 9 ? KeyTexts.Short(GameAction.Slot1 + number - 1) : number.ToString(), Theme = UiTheme.OverWorld, MouseFilter = MouseFilterEnum.Ignore, Position = new Vector2(9, 5) });
             key.AddThemeFontSizeOverride("font_size", 13);
             key.AddThemeColorOverride("font_color", UiTheme.LightSoft);
             hole.AddChild(key);

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Effects;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Language;
@@ -20,13 +21,15 @@ public partial class Hud : CanvasLayer
     private readonly Panel[] _slots = new Panel[Inventory.HotbarSize + 1];
     private readonly TextureRect[] _icons = new TextureRect[Inventory.HotbarSize + 1];
     private readonly Label[] _counts = new Label[Inventory.HotbarSize + 1];
+    private readonly Label[] _keys = new Label[Inventory.HotbarSize + 1]; // die Taste in der Ecke jedes Felds
+    private (int Keys, int Tongue) _keysShown;
     private readonly PaintedBar[] _wear = new PaintedBar[Inventory.HotbarSize + 1];
     private const int SlotSize = 52;
     private PaintedBar _breakBar = null!;
     private Label _debug = null!;
     private Control _loading = null!;
     private Control _root = null!;
-    private Label _status = null!;
+    private VBoxContainer _barColumn = null!; // Name, Lebenswerte und Leisten unten in der Mitte
     private VBoxContainer _chatLog = null!;
     private LineEdit _chatInput = null!;
     private readonly List<(Label Line, double Born)> _chatLines = new();
@@ -110,6 +113,7 @@ public partial class Hud : CanvasLayer
         root.AddChild(_cross);
         BuildArms(root); // Hud.Scope.cs
         BuildBars(root);
+        root.AddChild(_board = new InfoPanel()); // Hud.Board.cs; hinter allen Schleiern
 
         _hurtFlash = UiTheme.Veil(new Color("8f1d10", 0), 0.6f, 2.2f);
         root.AddChild(_hurtFlash);
@@ -131,12 +135,6 @@ public partial class Hud : CanvasLayer
         root.AddChild(_debug);
 
         BuildLoading(root);
-        _status = Over();
-        _status.HorizontalAlignment = HorizontalAlignment.Right;
-        _status.SetAnchorsPreset(Control.LayoutPreset.TopRight);
-        _status.GrowHorizontal = Control.GrowDirection.Begin;
-        _status.Position += new Vector2(-14, StatusTop);
-        root.AddChild(_status);
 
         BuildLookAt(root);
         BuildDeath(root);
@@ -166,7 +164,7 @@ public partial class Hud : CanvasLayer
         _breakBar.Position += new Vector2(-60, 26);
         root.AddChild(_breakBar);
 
-        var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var column = _barColumn = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End, MouseFilter = Control.MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 6);
         column.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
         column.GrowHorizontal = Control.GrowDirection.Both;
@@ -207,11 +205,23 @@ public partial class Hud : CanvasLayer
         bar.AddThemeConstantOverride("separation", 14);
         column.AddChild(bar);
         var hand = Shelf(bar);
-        hand.AddChild(MakeSlot(OffHandIndex, "X"));
+        hand.AddChild(MakeSlot(OffHandIndex));
         _slots[OffHandIndex].TooltipText = "Nebenhand";
         var row = Shelf(bar);
-        for (int i = 0; i < Inventory.HotbarSize; i++) row.AddChild(MakeSlot(i, ((i + 1) % 10).ToString()));
+        for (int i = 0; i < Inventory.HotbarSize; i++) row.AddChild(MakeSlot(i));
         _bagBar = new BagBar(Shelf(bar));
+        ShowKeys();
+    }
+
+    /// <summary>Die Beschriftung in der Ecke eines Felds, zehn ist die Nebenhand (für die Probe).</summary>
+    public Label KeyLabelForProbe(int slot) => _keys[slot];
+
+    /// <summary>Die Tasten an der Schnellleiste und an der Nebenhand, wie sie gerade belegt sind.</summary>
+    private void ShowKeys()
+    {
+        _keysShown = (KeyTexts.Version, Lang.Version);
+        _keys[OffHandIndex].Text = KeyTexts.Short(GameAction.SwapHands);
+        for (int i = 0; i < Inventory.HotbarSize; i++) _keys[i].Text = KeyTexts.Short(GameAction.Slot1 + i);
     }
 
     /// <summary>Brett mit einer Reihe Felder darauf.</summary>
@@ -226,7 +236,7 @@ public partial class Hud : CanvasLayer
         return row;
     }
 
-    private Panel MakeSlot(int i, string key)
+    private Panel MakeSlot(int i)
     {
         var slot = _slots[i] = new Panel { CustomMinimumSize = new Vector2(SlotSize, SlotSize) };
         slot.AddThemeStyleboxOverride("panel", UiTheme.Slot);
@@ -239,8 +249,7 @@ public partial class Hud : CanvasLayer
             Size = new Vector2(36, 36),
             MouseFilter = Control.MouseFilterEnum.Ignore,
         });
-        var number = Over(11);
-        number.Text = key;
+        var number = _keys[i] = Speech.Own(Over(11)); // schon übersetzt (KeyTexts)
         number.Position = new Vector2(6, 2);
         number.AddThemeColorOverride("font_color", UiTheme.LightSoft);
         slot.AddChild(number);
@@ -427,6 +436,7 @@ public partial class Hud : CanvasLayer
     private void PlaceChat()
     {
         float under = _air.Visible ? -128 : -104;
+        if (BoardAt(GameOptions.BottomLeft)) under = Math.Min(under, _boardPlace.Position.Y - _root.Size.Y - 6); // die Tafel unten links bleibt darunter frei
         (_chatInput.OffsetLeft, _chatInput.OffsetRight, _chatInput.OffsetTop, _chatInput.OffsetBottom) = (ChatLeft, ChatLeft + ChatWidth, under - 34, under);
         _chatWide = ChatWidth;
         // Das Schild der Überschrift steht noch einmal zwanzig Punkte über den Rahmen hinaus
@@ -439,6 +449,7 @@ public partial class Hud : CanvasLayer
     public void AddNote(Control note)
     {
         _root.AddChild(_note = note);
+        _noteTop = note.Position.Y;
         _root.MoveChild(note, _hurtFlash.GetIndex());
     }
 
@@ -583,23 +594,21 @@ public partial class Hud : CanvasLayer
         CenterLookAt();
     }
 
-    private const int StatusTop = 10;
-
     private Rect2 _corner; // hier liegt die kleine Karte, leer: sie ist aus
 
     /// <summary>
-    /// Die kleine Karte gehört oben rechts in die Ecke: Solange sie zu sehen ist, stehen Datum und Uhrzeit darunter, und das Angeschaute macht ihr
-    /// Platz, falls es sonst an sie stieße. Leer: Sie ist aus. Zurück kommt, wie weit die Zeile reicht; darunter ist wieder frei.
+    /// Die kleine Karte gehört oben rechts in die Ecke: Solange sie zu sehen ist, hängt die Info-Tafel dort darunter, und das Angeschaute macht beiden
+    /// Platz, falls es sonst an sie stieße. Leer: Sie ist aus. Zurück kommt, wie weit die Ecke belegt ist; darunter ist wieder frei.
     /// </summary>
     public float MakeRoomFor(Rect2 map)
     {
         if (map != _corner)
         {
             _corner = map;
-            _status.OffsetTop = _status.OffsetBottom = map.HasArea() ? map.End.Y + 6 : StatusTop; // wächst von dort nach unten
+            PlaceBoard();
             CenterLookAt();
         }
-        return _status.GetGlobalRect().End.Y;
+        return BoardAt(GameOptions.TopRight) ? _boardPlace.End.Y : map.End.Y;
     }
 
     /// <summary>Mittig halten, auch wenn sich die Größe ändert.</summary>
@@ -609,11 +618,16 @@ public partial class Hud : CanvasLayer
         // Auf runde Maße aufgehen lassen: Sonst hätte jeder Name seinen eigenen Lederfleck, und bei laufenden Zahlen zappelte der Rand
         _lookAt.Size = new Vector2(Mathf.Ceil(_lookAt.Size.X / 16) * 16, Mathf.Ceil(_lookAt.Size.Y / 4) * 4);
         var at = new Vector2(Mathf.Floor((_lookAt.GetParentAreaSize().X - _lookAt.Size.X) / 2), 10);
-        if (_corner.HasArea() && at.X + _lookAt.Size.X > _corner.Position.X - 8)
+        // So weit reicht der freie Streifen oben zwischen kleiner Karte und Info-Tafel
+        float left = 10, right = _lookAt.GetParentAreaSize().X - 10, below = 0;
+        if (_corner.HasArea()) (right, below) = (Math.Min(right, _corner.Position.X - 8), _corner.End.Y);
+        if (BoardAt(GameOptions.TopRight)) (right, below) = (Math.Min(right, _boardPlace.Position.X - 8), Math.Max(below, _boardPlace.End.Y));
+        if (BoardAt(GameOptions.TopLeft)) (left, below) = (_boardPlace.End.X + 8, Math.Max(below, _boardPlace.End.Y));
+        if (at.X < left || at.X + _lookAt.Size.X > right)
         {
-            // Schmales Spielfenster: neben die kleine Karte rücken, und reicht auch das nicht, unter die Zeile darunter
-            float beside = _corner.Position.X - 8 - _lookAt.Size.X;
-            at = beside >= 10 ? new Vector2(beside, 10) : new Vector2(at.X, _status.GetGlobalRect().End.Y + 6);
+            // Schmales Spielfenster: zur Seite rücken, und reicht auch das nicht, unter die Tafel
+            float beside = Math.Max(left, Math.Min(at.X, right - _lookAt.Size.X));
+            at = beside + _lookAt.Size.X <= right ? new Vector2(beside, 10) : new Vector2(at.X, below + 6);
         }
         _lookAt.Position = at;
     }
@@ -655,11 +669,8 @@ public partial class Hud : CanvasLayer
     /// <summary>Für den Probelauf: liegt in der angezeigten Nebenhand dieser Gegenstand?</summary>
     public bool OffHandShows(ushort id) => _icons[OffHandIndex].Texture is not null && _icons[OffHandIndex].Texture == BlockMaterials.Icon(id);
 
-    /// <summary>Statuszeile oben rechts (Datum, Uhrzeit, später Temperatur).</summary>
-    public void SetStatus(string text) => _status.Text = text;
-
-    /// <summary>Wo Datum und Uhrzeit und das Angeschaute stehen (für den Probelauf der kleinen Karte).</summary>
-    public (Rect2 Status, Rect2 LookAt) PlacesForTest() => (_status.GetGlobalRect(), _lookAt.Visible ? _lookAt.GetGlobalRect() : default);
+    /// <summary>Wo die Info-Tafel und das Angeschaute stehen (für den Probelauf).</summary>
+    public (Rect2 Board, Rect2 LookAt) PlacesForTest() => (_board.Visible ? _board.GetGlobalRect() : default, _lookAt.Visible ? _lookAt.GetGlobalRect() : default);
 
     public void AddChat(ChatKind kind, string text)
     {
@@ -707,8 +718,14 @@ public partial class Hud : CanvasLayer
     public override void _Process(double delta)
     {
         _clock += delta;
+        PlaceBoard(); // Fenstergröße, F3 und die Leisten unten ändern sich jederzeit
+        if (_keysShown != (KeyTexts.Version, Lang.Version)) ShowKeys();
         // Ein langer Verlauf reicht im kleinen Fenster bis an den Zettel zum Geologenhammer: Zeilen, die auf ihm lägen, bleiben so lange weg
         float free = _note is { Visible: true } ? _note.Position.Y + _note.Size.Y : 0;
+        // Oben hängt die Tafel links oder, neben einer großen Karte, so weit herein, dass der Verlauf an sie stieße
+        if ((BoardAt(GameOptions.TopLeft) || BoardAt(GameOptions.TopRight)) && _boardPlace.Position.X < ChatLeft + _chatWide) free = Math.Max(free, _boardPlace.End.Y);
+        // Unten links schiebt die Tafel den Verlauf hoch: Er bricht dann unter den Zahlen von F3 ab
+        if (BoardAt(GameOptions.BottomLeft) && _debug.Visible) free = Math.Max(free, _debug.Position.Y + _debug.GetCombinedMinimumSize().Y);
         foreach (var (line, born) in _chatLines)
         {
             double age = _clock - born;

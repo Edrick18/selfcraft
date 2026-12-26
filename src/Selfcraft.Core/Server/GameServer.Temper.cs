@@ -8,8 +8,8 @@ namespace Selfcraft.Core.Server;
 
 /// <summary>
 /// Führt aus, was <see cref="Temper"/> entscheidet: aufmerken, weggehen, fliehen, anpirschen, drohen, Scheinangriff, Angriff. Entschieden wird alle
-/// <see cref="DecideTicks"/> Takte, jedes Tier in einem anderen; dazwischen tut es, was es vorhatte. Bisher haben die Bären ein Wesen, alle anderen
-/// Tiere laufen über den alten Weg (<c>Think</c>).
+/// <see cref="DecideTicks"/> Takte, jedes Tier in einem anderen; dazwischen tut es, was es vorhatte. Ein Wesen haben alle wilden Tiere an Land außer
+/// Huhn und Grauwolf; diese beiden, Junge und zahme laufen über den alten Weg (<c>Think</c>).
 /// </summary>
 public sealed partial class GameServer
 {
@@ -30,21 +30,49 @@ public sealed partial class GameServer
 
     private double Clock => (double)_tickCount / TicksPerSecond;
 
-    /// <summary>Wesen eines ausgewachsenen Tiers mit eigener Regel, sonst null. Junge halten sich an die Mutter.</summary>
-    private static TemperDef? TemperOf(ServerEntity e) => e.Brain is { } b && !Livestock.IsYoung(b.Variant) ? Temper.Of(e.Kind, e.Breed) : null;
+    /// <summary>Wesen eines ausgewachsenen Tiers mit eigener Regel, sonst null. Junge halten sich an die Mutter, zahme Tiere sind Menschen gewohnt.</summary>
+    private TemperDef? TemperOf(ServerEntity e) =>
+        e.Brain is not { } b || Livestock.IsYoung(b.Variant) || e.Harnessed || e.Kind != EntityKind.Bear && (b.Tame || b.Generation >= Chickens.TameGeneration) ? null
+        : Temper.Of(e.Kind, e.Breed, b.Variant, _calendar.Seasons && Breeds.Rut(e.Kind, _calendar.YearFraction));
 
-    private void ThinkTempered(ServerEntity e, CreatureDef def, CreatureBrain b, TemperDef t)
+    /// <summary>
+    /// So hoch springt ein fliehendes Reh ab (Blöcke je Sekunde: einen halben Block), so lange läuft es dazwischen (Sekunden), und so weit muss der Boden vor
+    /// ihm eben sein.
+    /// </summary>
+    private const double BoundSpeed = 5.2, BoundPause = 0.45, BoundRoom = 5;
+
+    /// <param name="lure">Futter oder ein Partner, zu dem es will, solange sich kein Mensch darum kümmert.</param>
+    private void ThinkTempered(ServerEntity e, CreatureDef def, CreatureBrain b, TemperDef t, Vec3d? lure)
     {
         var m = b.Beast;
         m.Since += Dt;
         if (m.Act == Act.Attack && b.TargetPlayer is { } hunted && _players.TryGetValue(hunted, out var runner) && Tires(e, b, runner)) SetAct(e, b, Act.Flee, null); // GameServer.Pursuit.cs
-        if (DecidesNow(e)) Decide(e, def, b, t);
+        if (DecidesNow(e)) Decide(e, def, b, t, lure is not null && lure != b.Bush?.Center);
         var person = m.Person is { } id && _players.TryGetValue(id, out var p) && !p.Dead ? p : null;
         double wishX = 0, wishZ = 0, speed = 0;
         if (Swims(e, m)) speed = Wander(e, def, b, ref wishX, ref wishZ);
-        else if (b.Stun <= 0) speed = person is null && m.Act != Act.Flee ? Forage(e, def, b, ref wishX, ref wishZ) : Behave(e, def, b, t, person, ref wishX, ref wishZ);
+        else if (t.Spars && lure is null && b.Stun <= 0 && Rams(m) && Spar(e, def, b, ref wishX, ref wishZ) is { } sparring) speed = sparring; // GameServer.Sparring.cs
+        else if (lure is { } goal && b.Stun <= 0 && m.Prey < 0 && m.Act is Act.Ignore or Act.Watch or Act.Approach)
+        {
+            if (m.Act == Act.Ignore) SetMood(e, m, Mood.Calm);
+            double dx = goal.X - e.Body.Position.X, dz = goal.Z - e.Body.Position.Z, far = System.Math.Sqrt(dx * dx + dz * dz);
+            if (far > 1)
+            {
+                (wishX, wishZ, speed) = (dx / far, dz / far, def.WalkSpeed * 1.3);
+                Face(e, dx, dz);
+            }
+        }
+        else if (b.Stun <= 0) speed = person is null && m.Act is not (Act.Flee or Act.Guard) ? Forage(e, def, b, ref wishX, ref wishZ) : Behave(e, def, b, t, person, ref wishX, ref wishZ);
+        if (t.Stampedes && m.Act == Act.Flee) Trample(e, def, b);
         MindEdges(e, b, m.Act is Act.Flee or Act.Attack or Act.Bluff || m.RushSince > 0, ref wishX, ref wishZ, ref speed);
         NoteStuck(e, m, m.Act is Act.Avoid or Act.Flee ? speed : 0);
+        if (!e.Body.OnGround)
+        {
+            m.Landed = Clock;
+            // Im Sprung lenkt es nicht: Vor ihm ist es eben, daneben vielleicht nicht
+            if (t.Bounds && m.Act == Act.Flee && e.Body.Velocity is var v && System.Math.Sqrt(v.X * v.X + v.Z * v.Z) is > 1 and var pace) (wishX, wishZ) = (v.X / pace, v.Z / pace);
+        }
+        else if (t.Bounds && m.Act == Act.Flee && speed > def.WalkSpeed && !e.Body.Blocked && Clock - m.Landed > BoundPause && LevelAhead(e, wishX, wishZ, BoundRoom)) e.Body.Velocity = e.Body.Velocity with { Y = BoundSpeed };
         Move(e, b, wishX, wishZ, speed);
     }
 
@@ -57,7 +85,7 @@ public sealed partial class GameServer
 
     private bool DecidesNow(ServerEntity e) => (_tickCount + e.Id) % DecideTicks == 0;
 
-    private void Decide(ServerEntity e, CreatureDef def, CreatureBrain b, TemperDef t)
+    private void Decide(ServerEntity e, CreatureDef def, CreatureBrain b, TemperDef t, bool tempted)
     {
         var m = b.Beast;
         if (b.FightTime > 0 && b.TargetPlayer is { } hitter) m.Foe = hitter;
@@ -65,16 +93,20 @@ public sealed partial class GameServer
 
         var person = m.Foe is { } foe && _players.TryGetValue(foe, out var angryAt) && !angryAt.Dead ? angryAt : null;
         bool hit = person is not null;
-        var young = b.Variant == Livestock.Female && b.HerdId > 0 ? YoungOf(e, b) : null;
-        person ??= MostPressing(e, m, young);
+        var pos = e.Body.Position;
+        bool guards = Clock < m.GuardUntil && t.Rings;
+        // Pflanzenfresser: Ist niemand so nah, dass sie ihn auch nur rennen hören, spart das den Blick und die Suche nach den Jungen
+        var near = person is null && t.Grazer ? MostPressing(e, m, null) : person;
+        bool alone = t.Grazer && !hit && (near is null || b.FleeTime <= 0 && m.Act == Act.Ignore && (near.Position - pos).Length > t.Notice * Temper.Loudest);
+        var young = !alone && (b.Variant == Livestock.Female || t.Rings) && b.HerdId > 0 ? YoungOf(e, b) : null;
+        person = alone ? null : t.Grazer ? near : person ?? MostPressing(e, m, young);
         if (person is null)
         {
-            m.Person = null;
-            SetAct(e, b, b.FleeTime > 0 ? Act.Flee : Act.Ignore, null);
+            (m.Person, m.Spooked) = (null, false);
+            SetAct(e, b, b.FleeTime > 0 ? Act.Flee : guards ? Act.Guard : Act.Ignore, null);
             return;
         }
 
-        var pos = e.Body.Position;
         var way = person.Position - pos;
         double far = way.Length;
         // Wie schnell der Mensch von sich aus näher kommt; was das Tier dazu tut, zählt nicht
@@ -87,17 +119,27 @@ public sealed partial class GameServer
         foreach (var y in young ?? [])
             if ((y.Body.Position - person.Position).Length is var d && d < youngFar) (youngFar, m.Young) = (d, y.Id);
 
-        double fed = Leaves(m, person) ? 1 : m.Fed; // hat gerade aufgegeben: Er ist eine Weile keine Beute
+        bool left = Leaves(m, person);
+        double fed = left ? 1 : m.Fed; // hat gerade aufgegeben: Er ist eine Weile keine Beute
         bool hungry = fed < Hunger.Hungry;
         var s = new Situation
         {
-            Distance = far, YoungDistance = youngFar, Range = Hunger.PersonRange(e.Kind, AirAt(pos)), Fed = fed, Health = e.Health / def.Health, Pace = PaceOf(person, System.Math.Sqrt(step.X * step.X + step.Z * step.Z) / (DecideTicks * Dt)), Closing = closing,
+            Distance = far, YoungDistance = youngFar, Range = Hunger.PersonRange(e.Kind, AirAt(pos)), Fed = fed, Left = left, Pack = !left && PackHunts(e, b, person), Health = e.Health / def.Health, Pace = PaceOf(person, System.Math.Sqrt(step.X * step.X + step.Z * step.Z) / (DecideTicks * Dt)), Closing = closing,
             Seen = far < PersonRange && SeesTarget(pos + new Vec3d(0, def.Height * 0.85, 0), person),
             Meat = hungry && (Hunger.Smells(person.Inventory.SelectedStack.Id) || Hunger.Smells(person.OffHand.Id)),
             Food = (hungry || m.Food >= 0 && m.Fed < Hunger.Sated) && FoodFor(e, m) is { } food && (food.Body.Position - pos).Length <= far,
-            Cornered = Clock < m.CorneredUntil, Night = _calendar.Daylight < 0.3, Hit = hit, Rule = _info.Settings.CreatureHostility, Since = m.Since, Bluffed = Clock < m.BluffedUntil,
+            Cornered = Clock < m.CorneredUntil, Night = _calendar.Daylight < 0.3, Hit = hit, Rule = t.Grazer ? RuleFor(hit) : _info.Settings.CreatureHostility,
+            Penned = m.Penned == true, Dozes = m.Mood == Mood.Rest, Tempted = tempted, Since = m.Since, Bluffed = Clock < m.BluffedUntil,
         };
-        var act = b.FleeTime > 0 && !hit ? Act.Flee : Temper.Next(t, s, m.Act, _rng.NextDouble());
+        bool spooked = b.FleeTime > 0 && !hit; // vor einem Raubtier, oder die Herde läuft
+        // War es ein Raubtier, ist die Flucht danach vorbei; vor dem Menschen flieht es zu Ende und sieht dann zurück
+        bool calms = t.Grazer && m.Spooked && b.FleeFrom is { } from && HorizontalDistance(from, person.Position) > 8;
+        var act = spooked ? Act.Flee : Temper.Next(t, s, calms ? Act.Ignore : m.Act, _rng.NextDouble());
+        m.Spooked = spooked;
+        if (guards && act is Act.Ignore or Act.Watch or Act.Avoid) act = Act.Guard;
+        if (m.Duel is not null && act == Act.Watch) act = Act.Ignore; // Widder, die sich messen, stört nur, wer ihnen zu nahe kommt
+        if (t.Grazer && act == Act.Flee && !spooked) AlarmOthers(e, b, person.Position, 1.5); // eines flieht vor ihm, und solange laufen alle
+        if (t.ComesTo > 0 && act == Act.Avoid && m.Act == Act.Watch && far > t.Near) (m.Left, m.LeaveUntil) = (person.Id, Clock + Hunger.HuntRest); // genug gesehen
         if (hit && act == Act.Flee)
         {
             // Zu schwer verletzt: Es gibt auf und kommt nicht gleich wieder
@@ -126,7 +168,7 @@ public sealed partial class GameServer
         // Nur wer auf jemanden losgeht, hat ein Ziel: Daran hängen Musik, Schlaf und Schläge
         b.TargetPlayer = act is Act.Attack or Act.Bluff ? person?.Id : null;
         if (b.TargetPlayer is null) b.TargetDistance = double.PositiveInfinity;
-        if (act != Act.Ignore) SetMood(e, m, Temper.MoodOf(act));
+        if (act != Act.Ignore) SetMood(e, m, act == Act.Watch && Temper.Of(e.Kind, e.Breed) is { Hides: true } ? Mood.Stalk : Temper.MoodOf(act)); // der Hase drückt sich
     }
 
     /// <summary>Was es gerade tut, für einen Takt. Gibt das Tempo zurück.</summary>
@@ -134,22 +176,31 @@ public sealed partial class GameServer
     {
         var m = b.Beast;
         var pos = e.Body.Position;
-        var at = person?.Position ?? b.FleeFrom ?? pos;
+        var at = t.Grazer && m.Spooked && b.FleeFrom is { } danger ? danger : person?.Position ?? b.FleeFrom ?? pos;
         double dx = at.X - pos.X, dz = at.Z - pos.Z, dist = System.Math.Max(0.01, System.Math.Sqrt(dx * dx + dz * dz));
         switch (m.Act)
         {
             case Act.Watch:
-                Face(e, dx, dz);
+                if (!t.Hides) Face(e, dx, dz); // wer sich drückt, rührt sich nicht
                 return 0;
+            case Act.Guard:
+                return Guard(e, def, b, Clock < m.GuardUntil ? m.GuardFrom : at, ref wishX, ref wishZ); // GameServer.Grazers.cs
             case Act.Avoid or Act.Flee:
-                (wishX, wishZ) = Veered(m, -dx / dist, -dz / dist);
+                (wishX, wishZ) = (-dx / dist, -dz / dist);
+                (wishX, wishZ) = WayOff(e, b, t, wishX, wishZ, dist); // GameServer.Grazers.cs
+                if (t.Follows && m.Act == Act.Flee) (wishX, wishZ) = BehindTheLeader(e, b, wishX, wishZ);
+                (wishX, wishZ) = Veered(m, wishX, wishZ);
                 Face(e, wishX, wishZ);
-                return m.Act == Act.Flee ? def.RunSpeed : def.WalkSpeed * 1.15;
+                return m.Act == Act.Flee ? def.RunSpeed : t.AvoidsAt > 0 ? def.RunSpeed * Temper.Trot : def.WalkSpeed * 1.15;
             case Act.Stalk:
                 Face(e, dx, dz);
                 if (dist < 2.5) return 0;
                 (wishX, wishZ) = (dx / dist, dz / dist);
                 return def.WalkSpeed * 1.5;
+            case Act.Approach:
+                Face(e, dx, dz);
+                (wishX, wishZ) = (dx / dist, dz / dist);
+                return def.WalkSpeed * 1.2;
             case Act.Threaten:
                 EmitGrowl(e, def, b);
                 Face(e, dx, dz);
@@ -176,6 +227,36 @@ public sealed partial class GameServer
             default:
                 return Forage(e, def, b, ref wishX, ref wishZ);
         }
+    }
+
+    /// <summary>Ist einer aus seinem Rudel schon hinter diesem Menschen her?</summary>
+    private bool PackHunts(ServerEntity e, CreatureBrain b, PlayerSession person) =>
+        b.HerdId > 0 && e.Kind == EntityKind.Wolf && _hunters.Any(o => o != e && !o.Removed && o.Kind == e.Kind && o.Brain is { } ob && ob.HerdId == b.HerdId && ob.Beast.Act == Act.Attack && ob.TargetPlayer == person.Id);
+
+    /// <summary>Das Leittier einer Herde: die älteste Kuh in der Nähe, ohne Kühe der älteste Bulle. Null: Es führt selbst oder ist allein.</summary>
+    private ServerEntity? HerdLeader(ServerEntity e, CreatureBrain b)
+    {
+        if (b.HerdId == 0) return null;
+        var lead = e;
+        foreach (var o in _entities.All)
+        {
+            if (o == e || o.Removed || o.Kind != e.Kind || o.Brain is not { } ob || ob.HerdId != b.HerdId || !Livestock.IsAdult(ob.Variant) || HorizontalDistance(o.Body.Position, e.Body.Position) > 48) continue;
+            bool cow = ob.Variant == Livestock.Female, now = lead.Brain!.Variant == Livestock.Female;
+            if (cow != now ? cow : o.Id < lead.Id) lead = o;
+        }
+        return lead == e ? null : lead;
+    }
+
+    /// <summary>Auf der Flucht hält sich die Herde an das Leittier: weg von der Gefahr, aber dorthin, wo es läuft.</summary>
+    private (double X, double Z) BehindTheLeader(ServerEntity e, CreatureBrain b, double awayX, double awayZ)
+    {
+        if (DecidesNow(e)) b.Beast.Lead = HerdLeader(e, b)?.Id ?? -1;
+        if (_entities.Get(b.Beast.Lead) is not { Removed: false } lead) return (awayX, awayZ);
+        var spot = lead.Body.Position + lead.Body.Velocity * 0.6;
+        double dx = spot.X - e.Body.Position.X, dz = spot.Z - e.Body.Position.Z, far = System.Math.Sqrt(dx * dx + dz * dz);
+        if (far < 2) return (awayX, awayZ); // nicht in es hinein
+        double pull = System.Math.Min(1.2, far / 6), x = awayX * 0.6 + dx / far * pull, z = awayZ * 0.6 + dz / far * pull, all = System.Math.Sqrt(x * x + z * z);
+        return all < 0.2 ? (awayX, awayZ) : (x / all, z / all);
     }
 
     private static void Face(ServerEntity e, double dx, double dz)
@@ -301,7 +382,7 @@ public sealed partial class GameServer
                 if (def.Category == CreatureCategory.Predator) c.Hunters++;
                 if (def.Category != CreatureCategory.Passive) continue;
                 c.Grazers++;
-                if (Hunger.IsPrey(e.Kind, b.Variant)) c.Prey++;
+                if (Hunger.IsPrey(e.Kind, b.Variant, e.Breed)) c.Prey++;
             }
         });
         return c;

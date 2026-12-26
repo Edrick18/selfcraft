@@ -107,7 +107,7 @@ public partial class WorkScreen : CanvasLayer
     {
         if (!MouseCapture.Accepts(e)) return;
         if (!IsOpen || Covered) return;
-        if (e is InputEventKey { Pressed: true, Echo: false } key && key.PhysicalKeycode is Key.E or Key.Escape)
+        if (KeyMap.Closes(e))
         {
             RequestClose();
             GetViewport().SetInputAsHandled();

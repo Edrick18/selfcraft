@@ -15,7 +15,7 @@ internal sealed class BeastMind
 
     // Verhalten gegenüber Menschen (Entities.Temper)
     public Act Act { get; set; }
-    public double Since { get; set; }             // tut das schon so lange
+    public double Since { get; set; } = 60;        // tut das schon so lange; ein neues Tier ist längst zur Ruhe gekommen
     public Mood Mood { get; set; }
     public int? Person { get; set; }              // um diesen Spieler geht es
     public Vec3d PersonAt { get; set; }           // dort war er bei der letzten Entscheidung
@@ -30,7 +30,20 @@ internal sealed class BeastMind
     public int Circled { get; set; }              // so oft lief es deshalb um ihn herum
     public Vec3d? CircleTo { get; set; }          // gerade dorthin, höchstens noch so lange:
     public double CircleFor { get; set; }
+    public bool Spooked { get; set; }             // läuft gerade vor einem Raubtier oder mit der Herde, nicht vor diesem Menschen
+    public int Lead { get; set; } = -1;           // Leittier auf der Flucht
+    public double Landed { get; set; }            // da kam es zuletzt auf
     public double StoodAt { get; set; } = double.PositiveInfinity; // in dieser Höhe hatte es zuletzt Boden oder Wasser unter sich
+
+    // Pflanzenfresser (GameServer.Grazers.cs, GameServer.Sparring.cs)
+    public (double X, double Z)? Way { get; set; } // dort geht es bergauf
+    public double GuardUntil { get; set; }        // so lange steht es bei den Kälbern,
+    public Vec3d GuardFrom { get; set; }          // mit den Hörnern dorthin,
+    public Vec3d? Post { get; set; }              // an dieser Stelle im Ring
+    public Vec3d Ring { get; set; }               // und in seiner Mitte die Kälber
+    public Duel? Duel { get; set; }
+    public double NextDuel { get; set; }          // bis dahin mag es sich nicht messen,
+    public double SeeksRival { get; set; }        // und erst dann sieht es sich wieder um
 
     // Wegkommen: drückt es gegen eine Wand, versucht es eine Seite
     public double Stuck { get; set; }
@@ -47,6 +60,7 @@ internal sealed class BeastMind
     public int Balks { get; set; }                // und so viele scheiterten an Wand oder Kante
     public double? HungrySince { get; set; }      // hungrig und ohne Beute
     public double? Heading { get; set; }          // in diese Richtung zieht es weiter (Bogenmaß)
+    public double? Trek { get; set; }             // in diese führt es seine Herde (Bogenmaß)
 
     // Bleiben oder verschwinden (GameServer.Pens.cs)
     public double? SeenAt { get; set; }           // da war zuletzt ein Spieler in Sichtweite

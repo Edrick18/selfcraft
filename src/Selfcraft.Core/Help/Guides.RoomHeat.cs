@@ -18,7 +18,7 @@ public static partial class Lexicon
         var stoves = Stoves.Kinds.Where(s => s is { HasFire: true, HeatsHouse: false }).Select(s => Row(s.Name, RoomHeat.StoveWatts(s)));
         return new LexiconPage("guide:raumwaerme", Fire, "Räume heizen und kühlen",
         [
-            LexiconPart.Text($"In einem geschlossenen Raum wärmt jedes Feuer die ganze Luft, höchstens auf {RoomHeat.FireTarget:0} °C. Oben am Bildschirm steht dann die Temperatur im Raum. Der Rauch muss aber hinaus: Bau einen Schornstein."),
+            LexiconPart.Text($"In einem geschlossenen Raum wärmt jedes Feuer die ganze Luft, höchstens auf {RoomHeat.FireTarget:0} °C. Die Info-Tafel zeigt die Temperatur im Raum hinter „Innen“. Der Rauch muss aber hinaus: Bau einen Schornstein."),
             LexiconPart.Heading("Was ein Feuer schafft"),
             LexiconPart.Table([$"Feuer|{string.Join("|", rooms.Select(r => r.Name))}", Row(NameOf(BlockIds.Campfire), RoomHeat.CampfireWatts), Row(NameOf(BlockIds.ClayOven), RoomHeat.OvenWatts), .. stoves,
                 Row("Schmelzofen, Rennofen, Esse", RoomHeat.KilnWatts)]),

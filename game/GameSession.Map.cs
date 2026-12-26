@@ -72,15 +72,15 @@ public partial class GameSession
         if (!_pause.Visible && !_hud.DeathVisible && !_lexicon.IsOpen) MouseCapture.Capture();
     }
 
-    /// <summary>M und F6; wahr, wenn die Taste der Karte galt.</summary>
-    private bool MapKey(Key key)
+    /// <summary>Große und kleine Karte (M, F6); wahr, wenn die Taste der Karte galt.</summary>
+    private bool MapKey(InputEvent e)
     {
-        if (key == Key.M && _loaded && (_map.IsOpen || _client.MapAllowed))
+        if (KeyMap.Pressed(GameAction.Map, e) && _loaded && (_map.IsOpen || _client.MapAllowed))
         {
             SetMapOpen(!_map.IsOpen);
             return true;
         }
-        if (key == Key.F6 && _client.MapAllowed)
+        if (KeyMap.Pressed(GameAction.Minimap, e) && _client.MapAllowed)
         {
             _mini.Shown = !_mini.Shown;
             return true;

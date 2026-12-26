@@ -147,6 +147,7 @@ public partial class Probe
         foreach (var p in pieces) Give(Metals.Armor(Metal.Bronze, p), 1);
         await Until(() => pieces.All(p => s.Client.Inventory.CountOf(Metals.Armor(Metal.Bronze, p)) == 1), 3, "Rüstung bekommen");
         s.SetInventoryOpen(true);
+        s.SetCharacterOpen(true);
         foreach (var p in pieces)
         {
             ushort id = Metals.Armor(Metal.Bronze, p);

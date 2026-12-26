@@ -569,8 +569,8 @@ Aufgebaut wird von innen nach außen, abgenommen von außen nach innen: Was etwa
 	You build up from the inside out and take off from the outside in: anything with something over it cannot be pulled out. The visor and crest come off before the helmet.
 Mit Nähzeug verbindet man die Teile einer Zone zu einem Stück (Kopfrüstung, Körperrüstung, Beinrüstung). Dabei nutzt sich das Nähzeug ab.
 	With a sewing kit you join the parts of a zone into one piece (head armor, body armor, leg armor). This wears down the sewing kit.
-Anziehen: Umschalt + Klick oder ins Rüstungsfeld.
-	To put it on: Shift + click, or place it in the armor slot.
+Anziehen: im Inventar Umschalt + Klick, oder im Charakterfenster (~character~) ins Rüstungsfeld legen.
+	To put it on: Shift + click in the inventory, or place it in the armor slot in the character window (~character~).
 Zerlegen: das Stück am Ständer ins Feld „Zerlegen“ legen oder mit ihm in der Hand auf den Ständer rechtsklicken, dann stecken die Teile wieder einzeln darauf. Die Felder dieser Stellen müssen dafür frei sein.
 	To take it apart: put the piece in the “Take apart” slot at the stand, or right-click the stand with it in your hand, and the parts are back on the stand one by one. The slots for those spots must be free.
 Der Knopf „Flicken“ im Fenster des Ständers bessert die abgenutzten Teile aus, die darauf stecken. Dafür braucht man Nähzeug und im Inventar das Material des Teils.

@@ -2,6 +2,9 @@ using Selfcraft.Core.Math;
 
 namespace Selfcraft.Core.World;
 
+/// <summary>Wo ein Spieler gerade steht, für die Info-Tafel: draußen oder in was für einem Raum.</summary>
+public enum RoomKind : byte { Outdoors, Room, Cellar, Greenhouse }
+
 /// <summary>Was die Raumsuche über die Umgebung eines Blocks weiß.</summary>
 public readonly record struct RoomInfo(bool IsRoom, bool IsCellar, int Cells, double SkylightShare, int CoolingWalls, int OtherWalls)
 {

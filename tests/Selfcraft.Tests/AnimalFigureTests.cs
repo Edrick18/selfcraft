@@ -11,7 +11,7 @@ public static class AnimalFigureTests
     private static readonly EntityKind[] Kinds =
         [EntityKind.Hare, EntityKind.Chicken, EntityKind.Deer, EntityKind.Wolf, EntityKind.Bear, EntityKind.Pig, EntityKind.Sheep, EntityKind.Goat, EntityKind.Cattle];
 
-    private static IEnumerable<(string Name, EntityKind Kind, byte Variant, Figure Figure)> All()
+    private static IEnumerable<(string Name, EntityKind Kind, byte Variant, Figure Figure, byte Breed)> All()
     {
         foreach (var kind in Kinds)
             for (byte breed = 0; breed < Breeds.Count(kind); breed++)
@@ -20,7 +20,7 @@ public static class AnimalFigureTests
                     var f = AnimalFigures.Of(kind, v, breed);
                     string name = Breeds.Count(kind) > 1 ? $"{Breeds.Name(kind, breed, v)} {v}" : $"{kind} {v}";
                     Assert.True(f is not null, $"{name}: Figur vorhanden");
-                    yield return (name, kind, v, f!);
+                    yield return (name, kind, v, f!, breed);
                 }
     }
 
@@ -30,15 +30,15 @@ public static class AnimalFigureTests
             .SelectMany(c => Enumerable.Range(0, AnimalFigures.Variants(c.Kind)).Select(v => ($"{c.Name} {v}", AnimalFigures.Of(c.Kind, (byte)v)!))));
 
     /// <summary>
-    /// Die Bilder aller Figuren passen in das eine Sammelbild (<c>AnimalMeshes</c>: 512 × 4096, reihenweise gefüllt), gleich wer zuerst erscheint.
+    /// Die Bilder aller Figuren passen in das eine Sammelbild (<c>AnimalMeshes</c>: 1024 × 3072, reihenweise gefüllt), gleich wer zuerst erscheint.
     /// Läuft es über, fehlt im Spiel das Tier, das als letztes dazukommt.
     /// </summary>
     [Test]
     public static void SheetHoldsEveryoneInAnyOrder()
     {
-        const int width = 512, height = 4096;
+        const int width = 1024, height = 3072;
         var sizes = Everyone().Select(e => e.Figure).Concat(Enum.GetValues<FishKind>().Select(FishFigures.Of))
-            .Concat(Kinds.SelectMany(k => Enumerable.Range(0, AnimalFigures.Variants(k)).Select(v => AnimalFigures.HalterFor(k, (byte)v)?.Figure)).OfType<Figure>())
+            .Concat(All().Select(a => AnimalFigures.HalterFor(a.Kind, a.Variant, a.Breed)?.Figure).OfType<Figure>())
             .Distinct().Select(f => (W: f.TextureWidth, H: f.TextureHeight)).ToArray();
         var rng = new Random(1);
         int worst = 0;
@@ -185,9 +185,10 @@ public static class AnimalFigureTests
     [Test]
     public static void AnimalsStandOnTheGroundAndMatchTheirBodies()
     {
-        foreach (var (name, kind, _, f) in All())
+        foreach (var (name, kind, _, f, breed) in All())
         {
-            var def = Creatures.Get(kind);
+            var def = Breeds.Def(kind, breed);
+            float size = AnimalFigures.Of(kind, Livestock.Male, breed)!.Scale; // so groß zeichnet das Spiel die Rasse; Junge haben auf dem Server denselben Körper
             float low = f.Positions.Min(p => p.Y);
             Assert.True(low is > -0.015f and < 0.015f, $"{name}: tiefster Punkt {low:0.000}");
             Joint[] feet = f.IndexOf(Joint.FrontLeftFoot) >= 0
@@ -198,7 +199,7 @@ public static class AnimalFigureTests
                 Assert.True(at is > -0.02f and < 0.02f, $"{name}: {foot} steht auf {at:0.000}");
             }
             var body = VerticesOf(f, Joint.Body).Select(i => f.Positions[i]).ToList();
-            float wide = body.Max(p => MathF.Abs(p.X)), top = body.Max(p => p.Y);
+            float wide = body.Max(p => MathF.Abs(p.X)) * size, top = body.Max(p => p.Y) * size;
             Assert.True(wide <= def.HalfWidth * 1.15 && wide >= def.HalfWidth * 0.4, $"{name}: Rumpf {wide:0.00} breit, Körper auf dem Server {def.HalfWidth:0.00}");
             Assert.True(top >= def.Height * 0.55 && top <= def.Height * 1.25, $"{name}: Rücken {top:0.00} hoch, Körper auf dem Server {def.Height:0.00}");
             Assert.True(f.Parts.Distinct().All(j => f.IndexOf(j) >= 0), $"{name}: jedes benutzte Gelenk gibt es");
@@ -225,7 +226,7 @@ public static class AnimalFigureTests
             var (cow, bull, calf) = (F(Livestock.Female), F(Livestock.Male), F(Livestock.Baby));
             Assert.True(!cow.Pixels.SequenceEqual(bull.Pixels), $"{kind}: Männchen und Weibchen unterscheiden sich");
             if (breed > 0) Assert.True(!bull.Pixels.SequenceEqual(AnimalFigures.Of(kind, Livestock.Male)!.Pixels), $"{Breeds.Name(kind, breed, Livestock.Male)}: sieht anders aus als die erste Rasse");
-            Assert.True(calf.Scale < 0.7f && Head(calf) > Head(cow) * 1.08f, $"{kind}: Jungtier klein mit großem Kopf ({Head(calf):0.000} zu {Head(cow):0.000})");
+            Assert.True(calf.Scale < 0.7f * bull.Scale && Head(calf) > Head(cow) * 1.08f, $"{kind}: Jungtier klein mit großem Kopf ({Head(calf):0.000} zu {Head(cow):0.000})");
         }
         Assert.True(AnimalFigures.Of(EntityKind.Cart) is null, "der Karren hat seine eigene Darstellung");
         Assert.True(ReferenceEquals(AnimalFigures.Of(EntityKind.Deer), AnimalFigures.Of(EntityKind.Deer)), "jede Figur wird nur einmal gebaut");
@@ -239,7 +240,7 @@ public static class AnimalFigureTests
     public static void FeetDoNotSlideAndStayOnTheGround()
     {
         (Joint, bool)[] feet = [(Joint.FrontLeftFoot, true), (Joint.BackLeftFoot, false), (Joint.FrontRightFoot, true), (Joint.BackRightFoot, false)];
-        foreach (var (name, _, _, f) in All().Where(a => a.Figure.Gait.Kind == GaitKind.Walker))
+        foreach (var (name, _, _, f, _) in All().Where(a => a.Figure.Gait.Kind == GaitKind.Walker))
         {
             var pose = new AnimalPose();
             foreach (double speed in new[] { 1.6, 6.0 })
@@ -295,7 +296,7 @@ public static class AnimalFigureTests
     public static void HoppersAndBirdsKeepTheirFeetOnTheGround()
     {
         const int Steps = 100;
-        foreach (var (name, kind, _, f) in All().Where(a => a.Figure.Gait.Kind != GaitKind.Walker))
+        foreach (var (name, kind, _, f, _) in All().Where(a => a.Figure.Gait.Kind != GaitKind.Walker))
         {
             bool hopper = f.Gait.Kind == GaitKind.Hopper;
             Joint[] feet = hopper ? [Joint.BackLeftFoot, Joint.BackRightFoot, Joint.FrontLeftFoot, Joint.FrontRightFoot] : [Joint.BackLeftFoot, Joint.BackRightFoot];
@@ -346,7 +347,7 @@ public static class AnimalFigureTests
     [Test]
     public static void GrazingReachesTheGround()
     {
-        foreach (var (name, kind, _, f) in All())
+        foreach (var (name, kind, _, f, _) in All())
         {
             if (kind is EntityKind.Wolf or EntityKind.Bear)
             {
@@ -404,7 +405,7 @@ public static class AnimalFigureTests
     {
         var pose = new AnimalPose();
         var wrong = new List<string>();
-        foreach (var (name, kind, _, f) in All())
+        foreach (var (name, kind, _, f, _) in All())
         {
             Assert.True(f.Gait.Strike != StrikeKind.None == Creatures.Get(kind).Damage > 0, $"{name}: Angriff genau dann, wenn die Art Schaden macht");
             if (f.Gait.Strike == StrikeKind.None) continue;
@@ -446,7 +447,7 @@ public static class AnimalFigureTests
     {
         var pose = new AnimalPose();
         var wrong = new List<string>();
-        foreach (var (name, kind, _, f) in All())
+        foreach (var (name, kind, _, f, _) in All())
         {
             var body = VerticesOf(f, Joint.Body);
             float half = body.Max(i => MathF.Abs(f.Positions[i].X));
@@ -485,7 +486,7 @@ public static class AnimalFigureTests
     public static void HitAnimalsFlinch()
     {
         var pose = new AnimalPose();
-        foreach (var (name, _, _, f) in All())
+        foreach (var (name, _, _, f, _) in All())
         {
             Vector3 Head(float t)
             {

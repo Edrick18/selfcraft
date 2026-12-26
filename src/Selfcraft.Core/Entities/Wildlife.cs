@@ -30,7 +30,7 @@ public static class Wildlife
         (EntityKind.Wolf, 4), (EntityKind.Bear, 3), (EntityKind.Cattle, 5),
     ]);
 
-    // Grasland voller Rudel; die Hirsche stehen für Antilopen, die Wölfe für Hyänen
+    // Grasland voller Rudel; die Rehe stehen für Antilopen, die Steppenwölfe für Hyänen
     private static readonly Fauna Savanna = new(GameServer.AnimalsPerPlayer, 1,
     [
         (EntityKind.Hare, 20), (EntityKind.Deer, 30), (EntityKind.Chicken, 5), (EntityKind.Pig, 4), (EntityKind.Sheep, 12), (EntityKind.Goat, 14),
@@ -44,7 +44,7 @@ public static class Wildlife
         (EntityKind.Wolf, 3), (EntityKind.Cattle, 3),
     ]);
 
-    // Hirsche statt Rentiere; Ziegen nur, wo eine Bergrasse passt
+    // Rentiere, am nassen Rand Elche; Ziegen nur, wo eine Bergrasse passt
     private static readonly Fauna Tundra = new(6, 0.3,
     [
         (EntityKind.Hare, 24), (EntityKind.Deer, 26), (EntityKind.Sheep, 14), (EntityKind.Goat, 4), (EntityKind.Wolf, 5), (EntityKind.Bear, 6),
@@ -107,16 +107,17 @@ public static class Wildlife
     {
         var list = new List<(EntityKind, double)>();
         foreach (var (kind, weight) in fauna.Kinds)
-            if (Fits(kind, mean, rain, y)) list.Add((kind, kind == EntityKind.Wolf && mean < WolfCold ? weight * WolfColdFactor : weight));
+            if (Fits(kind, fauna, mean, rain, y)) list.Add((kind, kind == EntityKind.Wolf && mean < WolfCold ? weight * WolfColdFactor : weight));
         return list;
     }
 
     /// <summary>
-    /// Hühner nicht in der Kälte, Wildschwein 0 bis 20 °C, Wildschaf −10 bis 20 °C, Ziegen nach den Rassen aus Vintage Story (Temperatur, Regen,
+    /// Hühner nicht in der Kälte, Wildschwein 0 bis 20 °C, in der Savanne auch heißer, Wildschaf −10 bis 20 °C, Ziegen nach den Rassen aus Vintage Story (Temperatur, Regen,
     /// Höhe), Auerochse −10 bis 30 °C. Wölfe haben dort auch eine Grenze (−15 bis 15 °C); hier werden sie in der Wärme nur seltener.
     /// </summary>
-    private static bool Fits(EntityKind kind, double mean, double rain, int y) => kind switch
+    private static bool Fits(EntityKind kind, Fauna fauna, double mean, double rain, int y) => kind switch
     {
+        EntityKind.Pig when ReferenceEquals(fauna, Savanna) => mean is >= 0 and <= 40, // in der heißen Steppe lebt das Warzenschwein (dort 20 bis 40 °C)
         EntityKind.Chicken => mean > ChickenAbove,
         EntityKind.Goat => Livestock.GoatFits(mean, rain, y),
         EntityKind.Pig or EntityKind.Sheep or EntityKind.Cattle => Livestock.Of(kind) is { } l && mean >= l.MinTemperature && mean <= l.MaxTemperature,
@@ -125,10 +126,10 @@ public static class Wildlife
 
     /// <summary>
     /// Welche Tiere miteinander erscheinen: eine Herde nach <see cref="Livestock.Herd"/>, in der kargen Heide aber nur ein einzelner Auerochse,
-    /// Stier oder Kuh.
+    /// Stier oder Kuh; Bisons ziehen auch dort in der Herde.
     /// </summary>
-    public static List<byte> HerdOf(EntityKind kind, ClimateZone zone, Random rng) =>
-        kind == EntityKind.Cattle && zone == ClimateZone.Heath ? [rng.Next(2) == 0 ? Livestock.Male : Livestock.Female] : Livestock.Herd(kind, rng);
+    public static List<byte> HerdOf(EntityKind kind, ClimateZone zone, Random rng, byte breed = 0) =>
+        kind == EntityKind.Cattle && breed == Breeds.Aurochs && zone == ClimateZone.Heath ? [rng.Next(2) == 0 ? Livestock.Male : Livestock.Female] : Livestock.Herd(kind, rng, breed);
 
     /// <summary>Wählt nach Gewicht, <paramref name="roll"/> von 0 bis 1; null, wenn hier nichts lebt.</summary>
     public static EntityKind? Pick(List<(EntityKind Kind, double Weight)> weights, double roll)

@@ -16,7 +16,7 @@ internal static class AnimalMeshes
     /// <summary>Netz, Gelenke und die Bindung dazwischen, schon in der Größe des Spiels.</summary>
     public sealed record Entry(Figure Figure, ArrayMesh Mesh, Skin Skin, float HalfWidth);
 
-    private const int Width = 512, Height = 4096; // in jeder Reihenfolge Platz für alle Arten und Varianten, dazu die Fische
+    private const int Width = 1024, Height = 3072; // in jeder Reihenfolge Platz für alle Arten und Varianten, dazu die Fische
     private static readonly Dictionary<(EntityKind, byte, byte), Entry?> Cache = new();
     private static Image? _sheet;
     private static ImageTexture? _texture;
@@ -118,13 +118,13 @@ internal static class AnimalMeshes
         else _texture.Update(_sheet!);
     }
 
-    private static readonly Dictionary<(EntityKind, byte), Entry?> Halters = new();
+    private static readonly Dictionary<(EntityKind, byte, byte), Entry?> Halters = new();
 
     /// <summary>Netz des Halfters zu diesem Tier, an denselben Gelenken; null, wenn es keines trägt.</summary>
-    public static Entry? Halter(EntityKind kind, byte variant)
+    public static Entry? Halter(EntityKind kind, byte variant, byte breed)
     {
-        if (!Halters.TryGetValue((kind, variant), out var entry))
-            Halters[(kind, variant)] = entry = AnimalFigures.HalterFor(kind, variant) is { } fit ? Build(fit.Figure) : null; // auf dem Haupt-Thread
+        if (!Halters.TryGetValue((kind, variant, breed), out var entry))
+            Halters[(kind, variant, breed)] = entry = AnimalFigures.HalterFor(kind, variant, breed) is { } fit ? Build(fit.Figure) : null; // auf dem Haupt-Thread
         return entry;
     }
 

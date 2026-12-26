@@ -1,4 +1,5 @@
 using Selfcraft.Core.Entities;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Language;
 using Selfcraft.Core.World;
@@ -326,6 +327,7 @@ public static partial class Lexicon
         if (words.Length == 0) return [];
         string whole = string.Join(' ', words);
         var book = Open();
+        if (book.Keys != KeyTexts.Version) (book.Keys, book.Index, book.EnglishIndex) = (KeyTexts.Version, null, null); // Tasten umgelegt: andere Wörter auf den Seiten
         var index = Lang.Current == GameLanguage.English ? book.Written(ref book.EnglishIndex, Listed) : book.Written(ref book.Index, Listed);
         return index.Select(e => (e.Page, Rank: e.Title.Contains(whole) ? 0
                 : e.Title.Any(t => t.StartsWith(whole, StringComparison.Ordinal)) ? 1

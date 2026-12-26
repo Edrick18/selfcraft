@@ -219,7 +219,7 @@ public sealed partial class GameServer
                     // Nur so viel nehmen, wie ins Inventar passt: einen Rest nähme vielleicht keine Truhe mehr zurück
                     var kind = new ItemStack(m.ItemId, 1, m.Data, m.Extra);
                     int room = s.Inventory.RoomFor(kind, max);
-                    s.Inventory.Add(TakeFrom(net, m.ItemId, m.Data, System.Math.Min(max, room), m.Extra));
+                    s.Inventory.AddFromStore(TakeFrom(net, m.ItemId, m.Data, System.Math.Min(max, room), m.Extra));
                     break;
                 }
                 case 1: // halber Stapel

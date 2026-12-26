@@ -77,7 +77,7 @@ public static class ServerTests
             new DropItemMsg(4, true),
             new DropItemMsg(14, false, 77),
             new AttackMsg(77),
-            new PlayerStatsMsg(12.5f, 15.2f, 900, [1, 2, 3, 4, 5], 30, 40, -3.5f),
+            new PlayerStatsMsg(12.5f, 15.2f, 900, [1, 2, 3, 4, 5], 30, 40, -3.5f, Healing: 1.3f, HungerRate: 1.47f),
             new PlayerHurtMsg(2.5f, 1),
             new DeathMsg("Anna ist verhungert.", 2),
             new EntitySpawnMsg(9, Selfcraft.Core.Entities.EntityKind.Item, new Vec3d(1, 2, 3), 0.5f, ItemIds.Berries, 3),

@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Physics;
 using Selfcraft.Core.World;
@@ -37,7 +38,7 @@ public partial class PlayerController
         }
         if (aim != _treatAim) _eatProgress = 0; // der Fortschritt gehört dem, den man gerade verarztet
         _treatAim = aim;
-        TreatTarget = aim >= 0 && Input.IsMouseButtonPressed(MouseButton.Right) ? aim : -1;
+        TreatTarget = aim >= 0 && KeyMap.Held(GameAction.Use) ? aim : -1;
     }
 
     /// <summary>Die Anwendung ist fertig: an den anderen Spieler, den man verarztet, sonst an einen selbst.</summary>
@@ -62,7 +63,7 @@ public partial class PlayerController
     private int AimedTreatable()
     {
         var held = _client.Inventory.SelectedStack;
-        if (held.IsEmpty || !HealingOthers.CanTreat(held.Id) || Input.IsPhysicalKeyPressed(Key.Shift)) return -1;
+        if (held.IsEmpty || !HealingOthers.CanTreat(held.Id) || KeyMap.Held(GameAction.Sneak)) return -1;
         if (_client.IsDead || _client.Sleeping is not null) return -1;
         if (_treatables is null || !IsInstanceValid(_treatables))
             _treatables = GetParent()?.GetChildren().OfType<RemotePlayers>().FirstOrDefault();

@@ -98,12 +98,12 @@ Herden, Milch und Hühner
 	Herds, milk and chickens
 Wildschweine, Schafe, Ziegen, Auerochsen, Rehe und Wölfe leben in Herden. Manche Tiere kannst du halten, füttern und vermehren.
 	Wild boar, sheep, goats, aurochs, roe deer and wolves live in herds. Some animals can be kept, fed and bred.
-Männchen erkennst du von Weitem: den Hirsch am Geweih, den Widder an den Schneckenhörnern, den Bock an langen Hörnern und Bart, den Keiler am dunklen Fell mit Hauern und Kamm, den Stier am schwarzbraunen Fell mit hellem Rückenstrich, den Hahn am bunten Gefieder. Frischlinge sind gestreift, Kitze getupft.
-	You can tell the males from afar: the stag by its antlers, the ram by its curled horns, the billy goat by its long horns and beard, the boar by its dark coat with tusks and crest, the bull by its black-brown coat with a pale stripe down the back, the rooster by its colorful plumage. Piglets are striped, fawns are spotted.
+Männchen erkennst du von Weitem: den Hirsch am Geweih (beim Rentier trägt auch die Kuh eines), den Widder an den Schneckenhörnern, den Bock an langen Hörnern und Bart, den Keiler am dunklen Fell mit Hauern und Kamm, den Stier am schwarzbraunen Fell mit hellem Rückenstrich, den Hahn am bunten Gefieder. Frischlinge sind gestreift, Kitze getupft.
+	You can tell the males from afar: the stag by its antlers (among reindeer the cow has them too), the ram by its curled horns, the billy goat by its long horns and beard, the boar by its dark coat with tusks and crest, the bull by its black-brown coat with a pale stripe down the back, the rooster by its colorful plumage. Piglets are striped, fawns are spotted.
 Halten
 	Keeping them
-Ein Zaun hält sie zurück, gleich aus welchem Holz oder Stein: Sie springen nicht darüber. Ein Zauntor hält sie genauso auf, solange es zu ist.
-	A fence holds them back, whatever wood or stone it is made of: they do not jump over it. A fence gate holds them just as well, as long as it is closed.
+Ein Zaun hält sie zurück, gleich aus welchem Holz oder Stein: Sie springen nicht darüber, auch nicht von einem Block daneben. Ein Zauntor hält sie genauso auf, solange es zu ist.
+	A fence holds them back, whatever wood or stone it is made of: they do not jump over it, not even from a block next to it. A fence gate holds them just as well, as long as it is closed.
 Eine Mauer oder ein Graben von nur einem Block hält kein Tier: Es steigt darüber. Ohne Zaun müssen es zwei Blöcke sein, und daneben darf keiner liegen, sonst steigt es von dort hinüber.
 	A wall or ditch of just one block does not hold any animal: it climbs over. Without a fence you need two blocks, with no block next to them, or the animal climbs over from there.
 # {0} Server.GameServer.PenReach, {1} Server.GameServer.PenReach
@@ -112,8 +112,8 @@ Was so eingesperrt ist, bleibt dort, auch wenn du weit weg gehst und es noch nie
 # {0} Server.GameServer.ForgetSeconds / 60:0
 Freie wilde Weidetiere ziehen weiter, wenn du sie {0} Minuten nicht siehst. Hast du eins angeschossen, findest du es nach jedem Treffer so lange wieder.
 	Free wild grazing animals move on if you do not see them for {0} {0?minute|minutes}. If you have wounded one, you can still find it for that long after each hit.
-Ein wilder Keiler geht von selbst auf Spieler los, die ihm zu nahe kommen (bis zur dritten Generation). Scheue Tiere fliehen, wenn du rennst.
-	A wild boar attacks unprovoked if players come too close to it (up to the third generation). Shy animals flee when you run.
+Wilde Tiere halten Abstand oder drohen, jede Rasse auf ihre Art (siehe „Wilde Tiere“). Ein Keiler geht bis zur dritten Generation auf jeden los, der ihm zu nahe kommt, auch wenn du ihn fütterst.
+	Wild animals keep their distance or threaten, each breed in its own way (see “Wild animals”). Up to the third generation, a boar attacks anyone who comes too close, even if you feed it.
 Triffst du eins, hört es die ganze Herde. Manche wehren sich, verletzte Tiere fliehen.
 	If you hit one, the whole herd hears it. Some fight back, injured animals flee.
 # {0} NameOf(ItemIds.Manure)
@@ -297,8 +297,8 @@ Kriegswaffen
 	Weapons of war
 Schmiedbar sind Streitkolben, Streitaxt, Rabenschnabel (einhändig) sowie Hellebarde, Zweihandaxt und Pike (zweihändig).
 	You can forge the mace, battle axe and war pick (one-handed) as well as the halberd, great axe and pike (two-handed).
-Rüstung hat drei Felder im Inventar (Kopf, Körper, Beine); Umschalt + Klick legt sie an. Kleidung hat eigene Felder darunter und wärmt nur.
-	Armor has three slots in the inventory (head, body, legs); Shift + click puts it on. Clothing has its own slots underneath and only keeps you warm.
+Rüstung hat drei Felder im Charakterfenster (~character~): Kopf, Körper, Beine; Umschalt + Klick im Inventar legt sie an. Kleidung hat eigene Felder daneben und wärmt nur.
+	Armor has three slots in the character window (~character~): head, body, legs; Shift + click in the inventory puts it on. Clothing has slots of its own next to them and only keeps you warm.
 Rüstung baut man aus einzelnen Teilen am Rüstungsständer: an acht Stellen Polster, Kette und außen Platte, Schuppen, Lamellen oder Brigantine, am Helm dazu Visier und Zier, mit Nähzeug zu einem Stück je Zone verbunden. Metallstiefel gibt es nicht.
 	Armor is built from separate parts on the armor stand: padding, mail and on the outside plate, scale, lamellar or brigandine in eight spots, plus a visor and crest on the helmet, joined with a sewing kit into one piece per zone. There are no metal boots.
 Rüstung schützt nur gegen Tiere und Monster. Jeder Treffer geht auf eine Stelle: Nur was dort sitzt, hält ihn auf und nutzt sich ab. Leere Stellen und kaputte Teile schützen nicht.

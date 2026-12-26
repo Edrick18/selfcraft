@@ -50,6 +50,9 @@ public readonly record struct Deposit(DepositKind Kind, DepositForm Form, bool N
     /// <summary>Folgt der Körper den Schichten des Gesteins?</summary>
     public bool Layered => !float.IsNaN(Layer);
 
+    /// <summary>Eine der kleinen zusätzlichen Linsen: Sie verrät sich der Erzsuche wie ein Nest erst aus der Nähe (<see cref="World.OreTraces"/>).</summary>
+    public bool Faint { get; init; }
+
     /// <summary>Gestalt, die das Wirtsgestein dem Erz gegeben hat (Malachit, Limonit, Magnetit), bei Blei die Tiefe (Weißbleierz).</summary>
     public OreVariant Variant => Minerals.VariantOf(Ore);
 

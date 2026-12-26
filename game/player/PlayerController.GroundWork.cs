@@ -1,4 +1,5 @@
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Effects;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
@@ -32,7 +33,7 @@ public partial class PlayerController
     private void HandleWork(double delta)
     {
         _strokeRest -= delta;
-        if (!Input.IsMouseButtonPressed(MouseButton.Right)) (_working, _stroke, _workAt) = (false, null, null);
+        if (!KeyMap.Held(GameAction.Use)) (_working, _stroke, _workAt) = (false, null, null);
         if (!_working) return;
         var held = _client.Inventory.SelectedStack;
         if (_stroke is { } blow)
@@ -77,7 +78,7 @@ public partial class PlayerController
         if (Target is not { } hit || TargetCreature is not null) return false;
         var held = _client.Inventory.SelectedStack;
         var tool = ItemRegistry.Tool(held);
-        bool shift = Input.IsPhysicalKeyPressed(Key.Shift);
+        bool shift = KeyMap.Held(GameAction.Sneak);
         if (tool is not null && ShroomLogs.Cuts(held, _client.World.GetBlock(hit.Block), _client.World.ShapeAt(hit.Block), shift) && LogWork.LogAt(_client.World, hit.Block) != 0)
         {
             job = new Job(hit.Block, HandworkMsg.Notch, ShroomLogs.Pause, SwingStyle.Drill); // Kerben für Pilzbrut

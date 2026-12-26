@@ -182,8 +182,9 @@ public static partial class Lexicon
                 $"Die Sättigung geht bis {Vitals.MaxSatiety:0}. Bist du satt, kannst du nichts mehr essen (Alkohol geht noch).",
                 $"Jede Nährgruppe füllt sich für sich bis {Vitals.MaxNutrient:0} und gibt dann bis zu {Vitals.HealthPerNutrient:0.#} Leben mehr. Sie leert sich halb so schnell wie die Sättigung.",
                 $"Sind in einer Speise {Cooking.BalancedGroups} oder mehr Gruppen, zählt sie für die Ernährung {(Cooking.BalancedBonus - 1) * 100:0} % mehr.",
-                "Rennen und Kälte lassen dich schneller hungern, im Schlaf zehrst du weniger."),
-            P.See("guide:feuerstelle", "guide:kochherde", "guide:backofen", "guide:vorraete", "guide:klopfen", "guide:brenngrube"),
+                "Rennen und Kälte lassen dich schneller hungern, im Schlaf zehrst du weniger.",
+                "Wie voll die Gruppen sind, zeigt das Charakterfenster (~character~)."),
+            P.See("guide:charakter", "guide:feuerstelle", "guide:kochherde", "guide:backofen", "guide:vorraete", "guide:klopfen", "guide:brenngrube"),
         ],
         [
             ItemIds.CookingPot, ItemIds.Bowl, ItemIds.Crock,

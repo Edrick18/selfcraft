@@ -347,7 +347,7 @@ public sealed partial class GameServer : IDisposable
             int handled = 0;
             while (handled++ < 200 && s.Conn.TryReceive(out var msg))
             {
-                Handle(s, msg);
+                HandleWithRefill(s, msg); // GameServer.Comfort.cs
                 if (msg is not MoveMsg) Scorch(s); // was er dabei Heißes genommen hat (GameServer.Tongs.cs)
             }
             StreamChunks(s);
@@ -374,6 +374,7 @@ public sealed partial class GameServer : IDisposable
         TickMarks();
         if (_workTick % TicksPerSecond == 0) { TickHeat(); DouseFires(); TickBlazes(); }
         TickScorch(); // Heißes ohne Zange (GameServer.Tongs.cs)
+        foreach (var s in _players.Values) RefillBroken(s); // im Takt zerbrochenes Werkzeug (GameServer.Comfort.cs)
         if (_tickCount % TicksPerSecond == 0) { TickBlockTimers(); TickBushes(); TickFarmland(); TickPumpkins(); TickWeather(); }
         TickMycelia(); // GameServer.Mushrooms.cs
         CatchUpWork(); // schlafen alle: Öfen und Maschinen holen den Zeitraffer nach (GameServer.SleepWork.cs)
@@ -480,7 +481,7 @@ public sealed partial class GameServer : IDisposable
         s.LastTickPosition = s.Position;
         foreach (var stack in homeless) SpawnDroppedItem(s.Position + new Vec3d(0, 0.5, 0), stack, Vec3d.Zero, 2);
         var feet = s.Position.ToBlockPos();
-        s.Temperature = (float)_climate.Temperature(feet.X, feet.Y, feet.Z, _calendar);
+        s.Temperature = s.Outside = s.Inside = (float)_climate.Temperature(feet.X, feet.Y, feet.Z, _calendar);
 
         conn.Send(new WelcomeMsg(s.Id, _info.Name, s.Position, s.Yaw, s.Pitch, _options.ViewDistance,
             _calendar.TotalDays, admin, MapKey(), _info.Settings with { }, _options.FarDistance));
@@ -728,7 +729,22 @@ public sealed partial class GameServer : IDisposable
                 HandleSpread(s, spread);
                 break;
             case FillRecipeMsg fill:
-                HandleFillRecipe(s, fill.RecipeId);
+                HandleFillRecipe(s, fill.RecipeId, fill.Many);
+                break;
+            case RepeatRecipeMsg again:
+                HandleRepeatRecipe(s, again); // GameServer.Comfort.cs
+                break;
+            case PickBlockMsg pick:
+                HandlePickBlock(s, pick);
+                break;
+            case ComfortSettingsMsg comfort:
+                s.Refill = comfort.Refill;
+                break;
+            case ContainerActionMsg tidy:
+                HandleContainerAction(s, tidy); // GameServer.Tidying.cs
+                break;
+            case SortMsg sort:
+                HandleSort(s, sort);
                 break;
             case CloseInventoryMsg:
                 HandleCloseInventory(s);
@@ -1423,7 +1439,7 @@ public sealed partial class GameServer : IDisposable
             {
                 if (!admin) return "Dazu fehlen dir die Rechte.";
                 if (sender is null) return "Nur im Spiel.";
-                // Hühner: „huhn“ oder „henne“, „hahn“, „küken“; Vintage-Treue 7: Keiler, Bache, Frischling, Widder, Mutterschaf, Lamm, Hirsch
+                // Hühner: „huhn“ oder „henne“, „hahn“, „küken“; Vintage-Treue 7: Keiler, Bache, Frischling, Widder, Mutterschaf, Lamm; Rassen (Breeds)
                 byte breed = 0;
                 (EntityKind Kind, byte Variant)? named = parts.Length > 1 ? parts[1].ToLowerInvariant() switch
                 {
@@ -1443,9 +1459,18 @@ public sealed partial class GameServer : IDisposable
                     "widder" or "ram" => (EntityKind.Sheep, Livestock.Male),
                     "mutterschaf" or "schaf" or "wildschaf" or "sheep" or "ewe" => (EntityKind.Sheep, Livestock.Female),
                     "lamm" or "lamb" => (EntityKind.Sheep, Livestock.BabyFemale),
-                    "hirsch" or "stag" => (EntityKind.Deer, Livestock.Male),
+                    "hirsch" or "stag" or "rothirsch" => Deer(Breeds.RedDeer, Livestock.Male),
+                    "hirschkuh" or "hind" => Deer(Breeds.RedDeer, Livestock.Female),
+                    "hirschkalb" => Deer(Breeds.RedDeer, Livestock.BabyFemale),
+                    "elch" or "moose" => Deer(Breeds.Moose, Livestock.Male),
+                    "elchkuh" => Deer(Breeds.Moose, Livestock.Female),
+                    "elchkalb" => Deer(Breeds.Moose, Livestock.BabyFemale),
+                    "rentier" or "reindeer" => Deer(Breeds.Reindeer, Livestock.Female),
+                    "rentierbulle" => Deer(Breeds.Reindeer, Livestock.Male),
+                    "rentierkalb" => Deer(Breeds.Reindeer, Livestock.BabyFemale),
+                    "rehbock" or "roebuck" => (EntityKind.Deer, Livestock.Male),
                     // Vintage-Treue 8, Teil 2
-                    "reh" or "deer" or "hirschkuh" => (EntityKind.Deer, Livestock.Female),
+                    "reh" or "deer" => (EntityKind.Deer, Livestock.Female),
                     "kitz" or "fawn" => (EntityKind.Deer, Livestock.BabyFemale),
                     "ziege" or "goat" or "geiß" or "geiss" => (EntityKind.Goat, Livestock.Female),
                     "bock" or "billy" => (EntityKind.Goat, Livestock.Male),
@@ -1453,14 +1478,26 @@ public sealed partial class GameServer : IDisposable
                     "kuh" or "rind" or "auerochse" or "cow" => (EntityKind.Cattle, Livestock.Female),
                     "stier" or "bulle" or "bull" => (EntityKind.Cattle, Livestock.Male),
                     "kalb" or "calf" => (EntityKind.Cattle, Livestock.BabyFemale),
-                    "wolf" => (EntityKind.Wolf, Livestock.Male),
+                    "wolf" or "grauwolf" => (EntityKind.Wolf, Livestock.Male),
+                    "polarwolf" => Wolf(Breeds.White, Livestock.Male),
+                    "polarwölfin" or "polarwoelfin" => Wolf(Breeds.White, Livestock.Female),
+                    "steppenwolf" => Wolf(Breeds.Steppe, Livestock.Male),
+                    "steppenwölfin" or "steppenwoelfin" => Wolf(Breeds.Steppe, Livestock.Female),
                     "wölfin" or "woelfin" or "she-wolf" => (EntityKind.Wolf, Livestock.Female),
                     "welpe" or "pup" => (EntityKind.Wolf, Livestock.BabyFemale),
-                    _ => null,
+                    var other => ByName(other), // die übrigen Rassen nach ihrem Namen
                 } : null;
+                (EntityKind, byte)? ByName(string name)
+                {
+                    if (Breeds.Find(name) is not { } found) return null;
+                    breed = found.Breed;
+                    return (found.Kind, found.Variant);
+                }
                 (EntityKind, byte) Of(byte bear, byte variant) { breed = bear; return (EntityKind.Bear, variant); }
+                (EntityKind, byte) Deer(byte which, byte variant) { breed = which; return (EntityKind.Deer, variant); }
+                (EntityKind, byte) Wolf(byte which, byte variant) { breed = which; return (EntityKind.Wolf, variant); }
                 var kind = named is { } nk ? Creatures.Get(nk.Kind) : parts.Length > 1 ? Creatures.Find(parts[1]) : null;
-                if (kind is null) return "Arten: " + string.Join(", ", Creatures.All.Select(c => c.Name)) + ", Hahn, Küken, Keiler, Bache, Frischling, Widder, Lamm, Hirsch, Kitz, Bock, Zicklein, Wölfin, Welpe, Bärin, Jungbär, Schwarzbär, Schwarzbärin, Eisbär, Eisbärin. Mit „familie“ dahinter kommt eine Bärin mit Jungen";
+                if (kind is null) return "Arten: " + string.Join(", ", Creatures.All.Select(c => c.Name)) + ", Hahn, Küken, Keiler, Bache, Frischling, Widder, Lamm, Rehbock, Kitz, Rothirsch, Hirschkuh, Elch, Elchkuh, Rentier, Bock, Zicklein, Wölfin, Welpe, Polarwolf, Steppenwolf, Bärin, Jungbär, Schwarzbär, Schwarzbärin, Eisbär, Eisbärin, Warzenschwein, Dickhornwidder, Dickhornschaf, Alpensteinbock, Steingeiß, Schraubenbock, Schraubengeiß, Schneeziege, Wisent, Wisentbulle, Bison, Bisonbulle, Schneehase, Wildkaninchen. Mit „familie“ dahinter kommt eine Bärin mit Jungen";
                 int count = parts.Length > 2 && int.TryParse(parts[2], out int n) ? System.Math.Clamp(n, 1, 20) : 1;
                 bool family = kind.Kind == EntityKind.Bear && parts.Length > 2 && parts[2].ToLowerInvariant() is "familie" or "family";
                 double yaw = sender.Yaw, ahead = kind.Kind == EntityKind.Bear ? 16 : 4; // ein Bär erscheint nicht vor der Nase
@@ -1688,6 +1725,11 @@ public sealed partial class GameServer : IDisposable
         public double TemperatureTimer { get; set; }
         public double Felt { get; set; } = 20;
 
+        /// <summary>Für die Info-Tafel: Luft draußen, Luft in seinem Raum und was für einer (GameServer.Life.cs).</summary>
+        public float Outside { get; set; }
+        public float Inside { get; set; }
+        public RoomKind Place { get; set; }
+
         /// <summary>Steckt der Kopf im Rauch? Dazu die Unterseite des Rauchs im Raum als Höhe in der Welt (0: keiner) und die Zeit bis zum nächsten Husten.</summary>
         public bool InSmoke { get; set; }
         public double SmokeBottom { get; set; }
@@ -1752,6 +1794,12 @@ public sealed partial class GameServer : IDisposable
         public readonly SideWindow[] Sides = new SideWindow[SideWindows.Max];
         public SlotArea LastWindow = SlotArea.Container;
         public bool OpensBeside;
+
+        /// <summary>Komfort (GameServer.Comfort.cs): ob nachgerückt wird, das im Takt zerbrochene Werkzeug, das letzte Rezept und der letzte Umschalt-Klick.</summary>
+        public bool Refill = true;
+        public (int Slot, ItemStack Stack)? Broken;
+        public ushort? LastRecipe;
+        public (SlotArea Area, int Slot, ItemStack Stack) LastQuick;
 
         /// <summary>Offenes Lagerbrett und was zuletzt davon geschickt wurde.</summary>
         public BlockPos? OpenTerminal;

@@ -14,10 +14,10 @@ public sealed record HalterFit(Figure Figure, Vector3 Ring, int Straps);
 // Halfter: Nasenriemen um Schnauze und Kiefer, Genickriemen hinter Hörnern und Ohren rings um den Halsansatz, Backenriemen dazwischen, Ringe aus Bronze
 public static partial class AnimalFigures
 {
-    private static readonly ConcurrentDictionary<(EntityKind, byte), HalterFit?> Halters = new();
+    private static readonly ConcurrentDictionary<(EntityKind, byte, byte), HalterFit?> Halters = new();
 
     /// <summary>Das Halfter zu diesem Tier; null, wenn es keines trägt (<see cref="Draft.Strength"/>).</summary>
-    public static HalterFit? HalterFor(EntityKind kind, byte variant) => Halters.GetOrAdd((kind, variant), k => MakeHalter(k.Item1, k.Item2));
+    public static HalterFit? HalterFor(EntityKind kind, byte variant, byte breed = 0) => Halters.GetOrAdd((kind, variant, breed), k => MakeHalter(k.Item1, k.Item2, k.Item3));
 
     /// <summary>
     /// Wo die Riemen sitzen: je ein Punkt oben und unten als (Z, Y) ab dem Kopfgelenk, gemessen in Augenabständen (Kopfgelenk bis Auge). Was weiter
@@ -34,9 +34,9 @@ public static partial class AnimalFigures
         _ => new(new(-2.6f, -0.5f), new(-1.85f, -1.63f), 0.56f, new(0.08f, 1.35f), new(0.18f, -1.5f), 0f), // Schwein
     };
 
-    private static HalterFit? MakeHalter(EntityKind kind, byte variant)
+    private static HalterFit? MakeHalter(EntityKind kind, byte variant, byte breed)
     {
-        if (Draft.Strength(kind, variant) <= 0 || Of(kind, variant) is not { } animal) return null;
+        if (Draft.Strength(kind, variant) <= 0 || Of(kind, variant, breed) is not { } animal) return null;
         var b = new FigureBuilder { Texels = 64 };
         foreach (var (joint, parent, pivot) in animal.Joints) b.Pivot(joint, parent, pivot.X, pivot.Y, pivot.Z);
         var head = animal.Gait.At(Joint.Head);

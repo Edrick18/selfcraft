@@ -633,13 +633,14 @@ public static class BeastTests
         f.Server.FillForTest(spot.Offset(0, -1, 0), spot.Offset(0, -1, 0), Soil.Dirt(1));
         f.Server.FillForTest(spot, spot, BerryBushes.BlockOf(kind, BushStage.Ripe, BushHealth.Healthy));
         f.Server.SetBushForTest(spot, BushStage.Ripe, BushHealth.Healthy, BushTraits.None, true);
+        f.Walk(f.At(-14, 0)); // so weit weg, dass die Sau noch hingeht
         int sow = f.Put(EntityKind.Pig, Livestock.Female, 10, 0);
-        double came = f.Run(20, _ => f.Far(sow) < 6);
+        double came = f.Run(20, _ => f.Far(sow) < 22);
         Assert.True(came < 20 && f.Server.BushGoalForTest(sow).Goal == spot, $"sie will an den Strauch ({f.Far(sow):0.0} Blöcke)");
         double start = f.Beast(sow).At.X, x = f.Person.X;
-        f.Run(2.5, _ =>
+        f.Run(4.5, _ =>
         {
-            if (f.Far(sow) > 1.5) f.Walk(new Vec3d(x += 5.0 / GameServer.TicksPerSecond, f.Person.Y, f.Person.Z));
+            if (f.Far(sow) > 1.5) f.Walk(new Vec3d(x += 6.0 / GameServer.TicksPerSecond, f.Person.Y, f.Person.Z));
             return false;
         });
         Assert.True(f.Beast(sow).At.X > start + 3, $"sie läuft fort ({f.Beast(sow).At.X - start:0.0} Blöcke)");

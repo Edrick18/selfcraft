@@ -159,7 +159,7 @@ public partial class Probe
         RightButton(false);
         await Seconds(3);
         float drunk = s.Client.Stats?.Drunk ?? 0;
-        Note($"Rausch nach vier Bechern: {drunk:0.00}{GameSession.DrunkText(s.Client.Stats!)}");
+        Note($"Rausch nach vier Bechern: {drunk:0.00} {Selfcraft.Core.Client.InfoBoard.DrunkWord(drunk)}");
         if (drunk < 0.8f) Fail($"Vier Becher Wein steigen nicht zu Kopf: {drunk:0.00}");
         Shot("125_rausch_1");
         await Seconds(2.4);

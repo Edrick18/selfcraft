@@ -82,7 +82,7 @@ public sealed partial class GameServer
 
             // Im Schlaf läuft der Lebenstakt je Schritt der Zeit im Zeitraffer; der Schlafplatz bestimmt, wie wenig man zehrt
             double pace = !s.Carried ? s.Speed / WorldRules.WalkPace(_info.Settings) : s.Speed; // wer in einer flinken Welt geht, zehrt nicht wie im Rennen
-            var vitalsInput = new VitalsInput(pace, headInWater, s.Temperature, s.Felt, s.NearHeat, (s.SleepSpot?.Hunger ?? (s.Chair is null ? 1 : Furniture.SitHunger)) * (1 + burden.Hunger), s.SleepSpot?.Recovery ?? SeatOf(s)?.Recovery ?? 1, buried, s.InSmoke);
+            var vitalsInput = new VitalsInput(pace, headInWater, s.Temperature, s.Felt, s.NearHeat, HungerFactorOf(s), RecoveryOf(s), buried, s.InSmoke);
             bool asleep = s.SleepPos is not null;
             for (int step = LifeSteps(s); step > 0 && !s.Dead; step--)
             {
@@ -115,6 +115,12 @@ public sealed partial class GameServer
     }
 
     private Burden BurdenOf(PlayerSession s) => s.ArmorCost.Of(s.Armor, _armorBook);
+
+    /// <summary>Wie viel man hier und so gerüstet zehrt: im Bett und auf dem Stuhl weniger, in schwerer Rüstung mehr.</summary>
+    private double HungerFactorOf(PlayerSession s) => (s.SleepSpot?.Hunger ?? (s.Chair is null ? 1 : Furniture.SitHunger)) * (1 + BurdenOf(s).Hunger);
+
+    /// <summary>Wie viel schneller Wunden hier heilen: Bett und Stuhl helfen.</summary>
+    private double RecoveryOf(PlayerSession s) => s.SleepSpot?.Recovery ?? SeatOf(s)?.Recovery ?? 1;
 
     // ---------------- Leben und Tod ----------------
 
@@ -301,8 +307,10 @@ public sealed partial class GameServer
     {
         s.StatsTimer = 0.5;
         var v = s.Vitals;
+        var now = new VitalsInput(0, false, s.Temperature, HungerFactor: HungerFactorOf(s), Recovery: RecoveryOf(s));
         var msg = new PlayerStatsMsg(v.Health, v.MaxHealth, v.Satiety, (float[])v.Nutrients.Clone(), v.Air, v.MaxAir, s.Temperature,
-            v.BodyTemperature, (float)s.Felt, v.Drunk, v.RegenPool, v.Refreshed, (float)s.SmokeBottom);
+            v.BodyTemperature, (float)s.Felt, v.Drunk, v.RegenPool, v.Refreshed, (float)s.SmokeBottom, s.Outside, s.Inside, s.Place,
+            (float)v.HealingModifier(now), (float)v.HungerModifier(now));
         s.Conn.Send(msg);
     }
 
@@ -500,7 +508,8 @@ public sealed partial class GameServer
                 // Aufsammeln in einem Bereich um den Körper: etwas breiter als der Spieler, von knapp unter den Füßen bis über den Kopf.
                 var d = e.Body.Position - s.Position;
                 if (d.X * d.X + d.Z * d.Z > PickupDistance * PickupDistance || d.Y < -0.7 || d.Y > 2.3) continue;
-                int rest = Bags.IsFilled(e.Item) && s.Inventory.TryEquip(e.Item) ? 0 : s.Inventory.Add(e.Item); // eine volle Tasche nur in einen freien Taschenplatz
+                var left = TopUpOffHand(s, e.Item);
+                int rest = left.IsEmpty || Bags.IsFilled(left) && s.Inventory.TryEquip(left) ? 0 : s.Inventory.Add(left); // eine volle Tasche nur in einen freien Taschenplatz
                 if (rest == e.Item.Count) continue;
                 if (!changed && _tickCount - s.PickupHeard >= PickupSoundTicks)
                 {
@@ -513,6 +522,16 @@ public sealed partial class GameServer
             }
             if (changed) SendInventory(s);
         }
+    }
+
+    /// <summary>Was zum Stapel in der Nebenhand passt, füllt ihn zuerst; zurück kommt der Rest für das Gepäck.</summary>
+    private static ItemStack TopUpOffHand(PlayerSession s, ItemStack item)
+    {
+        if (s.OffHand.IsEmpty || !s.OffHand.SameKind(item)) return item;
+        int n = System.Math.Min(item.Count, ItemRegistry.MaxStack(item.Id) - s.OffHand.Count);
+        if (n <= 0) return item;
+        s.OffHand = s.OffHand.WithCount(s.OffHand.Count + n) with { Data = Farming.MergedData(s.OffHand, item.WithCount(n)) };
+        return item.WithCount(item.Count - n);
     }
 
     // ---------------- Pflanzen ----------------

@@ -221,7 +221,11 @@ public sealed partial class GameServer
         {
             case FightEnd.Snapped:
                 EmitSound(Sound.LineSnap, tip);
-                if (s.Inventory.SelectedStack.Id == l.Rod.Item) s.Inventory.SetSlot(s.Inventory.Selected, Worn(s.Inventory.SelectedStack, SnapWear));
+                if (s.Inventory.SelectedStack is var rod && rod.Id == l.Rod.Item)
+                {
+                    s.Inventory.SetSlot(s.Inventory.Selected, Worn(rod, SnapWear));
+                    if (s.Inventory.SelectedStack.IsEmpty) s.Broken = (s.Inventory.Selected, rod); // Nachrücken
+                }
                 SendInventory(s);
                 LoseFish(l, scared: true);
                 TakeBait(l); // auch ein Blinker ist weg

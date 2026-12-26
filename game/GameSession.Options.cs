@@ -14,6 +14,7 @@ public partial class GameSession
         {
             _optionsSeen = GameSettings.Version;
             _client.WishViewDistance(GameSettings.ViewDistance);
+            _client.WishRefill(GameSettings.AutoRefill);
             if (_smithsAlone != GameSettings.AutoSmith)
             {
                 _smithsAlone = GameSettings.AutoSmith;

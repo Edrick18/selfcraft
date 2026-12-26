@@ -1,0 +1,207 @@
+Rasse
+	Breed
+lebt
+	lives in
+bemerkt dich ab
+	notices you from
+zu nah ab
+	too close from
+Abstände in Blöcken, wenn du gehst; zu nah heißt, dass es geht, flieht oder droht. Schleichst du, sind sie halb so groß, rennst du, anderthalbmal so groß.
+	Distances in blocks when you walk; too close means that it moves off, flees or threatens. If you sneak, they are half as long, if you run, one and a half times as long.
+Wilde Tiere
+	Wild animals
+Jede Rasse benimmt sich anders. Grundlos greift aber keine an: Du bist zu nah, das Tier hat Junge oder Hunger, es ist Brunft, es kommt nicht weg, oder du hast es getroffen. Für den Eisbären und für hungrige Wölfe und Braunbären bist du Beute.
+	Every breed behaves differently. But none attacks without a reason: you are too close, the animal has young or is hungry, it is rutting season, it cannot get away, or you hit it. To the polar bear and to hungry wolves and brown bears you are prey.
+Abstand halten
+	Keep your distance
+Schleichst du, bemerken dich Tiere erst auf die halbe Entfernung. Rennst du, hören sie dich anderthalbmal so weit. Hinter Hügeln und Mauern fällst du weniger auf.
+	If you sneak, animals notice you only at half the distance. If you run, they hear you from one and a half times as far. Behind hills and walls you stand out less.
+Hebt ein Tier den Kopf und sieht her, hat es dich bemerkt. Bleib stehen oder geh langsam zurück.
+	If an animal raises its head and looks at you, it has noticed you. Stand still or back away slowly.
+Drohen erkennst du: Der Bär richtet sich auf und brummt, der Wolf senkt den Kopf und knurrt, Hirsche und Rinder scharren mit dem Huf. Geh langsam zurück, dann passiert meist nichts. Wer vor einem drohenden Raubtier wegrennt, wird verfolgt.
+	You can tell a threat: the bear rears up and growls, the wolf lowers its head and snarls, deer and cattle paw the ground. Back away slowly, then usually nothing happens. If you run from a threatening predator, it chases you.
+Eine Mutter mit Jungen warnt nur kurz. Halte dich von Jungtieren fern.
+	A mother with young gives only a short warning. Stay away from young animals.
+Rohes Fleisch oder roher Fisch in der Hand lockt hungrige Raubtiere an.
+	Raw meat or raw fish in your hand attracts hungry predators.
+Hunger und Jagd
+	Hunger and hunting
+# {0} (1 - Hunger.Hungry) / Hunger.PerDay:0
+Wölfe und Bären sind {0} Tage nach dem Fressen wieder hungrig, im Winter früher. Von Dezember bis März sind die meisten mager und gefährlicher.
+	Wolves and bears are hungry again {0} days after eating, sooner in winter. From December to March most of them are lean and more dangerous.
+Hungrig jagen sie Hasen, Hühner, Schafe, Ziegen und Hirsche, dazu Frischlinge und Kälber. Danach fressen und ruhen sie.
+	When hungry they hunt hares, chickens, sheep, goats and deer, as well as piglets and calves. After that they eat and rest.
+Auch dein Vieh ist Beute. Durch einen Zaun kommt kein Raubtier, und es beißt auch nicht hindurch.
+	Your livestock is prey too. No predator gets through a fence, and it cannot bite through one either.
+In einer neuen Welt kommen Raubtiere erst nach einem halben Tag.
+	In a new world, predators do not come until half a day has passed.
+Bei einem tiefen Sturz verletzen sich Tiere wie du, Ziegen, Schafe und Hirsche weniger.
+	Animals get hurt in a deep fall just like you, goats, sheep and deer less so.
+Im Pferch
+	In a pen
+Eingesperrte wilde Tiere gewöhnen sich an dich und lassen dich doppelt so nah heran. An Futter und Trog stört sie nur, wer rennt.
+	Penned wild animals get used to you and let you come twice as close. At food and trough only running bothers them.
+Gefüttert werden Tiere zahm. Dann benehmen sich alle Rassen gleich und laufen höchstens weg, wenn du auf sie zurennst. Rasse und Aussehen geben sie an die Jungen weiter.
+	Animals you feed become tame. Then all breeds behave alike and at most move away if you run at them. They pass their breed and looks on to their young.
+Bären
+	Bears
+kühler Wald, Taiga, Tundra und Gebirge
+	cool forest, taiga, tundra and mountains
+milder, feuchter Wald
+	mild, damp forest
+ewiges Eis und kalte Küste
+	eternal ice and cold coast
+Er geht Menschen aus dem Weg. Kommst du ihm zu nahe, richtet er sich auf und brummt. Danach rennt er meist nur zum Schein auf dich zu und bleibt kurz vor dir stehen.
+	It avoids people. If you get too close, it rears up and growls. After that it usually only makes a mock charge and stops just short of you.
+Bleib dann stehen oder geh langsam zurück: Er lässt dich in Ruhe. Wer rennt oder näher kommt, wird angegriffen.
+	Then stand still or back away slowly: it leaves you alone. If you run or come closer, it attacks.
+# {0} brown.HungryRange:0
+Hungrig ist er anders: Er kommt näher, droht nur kurz und greift ab {0} Blöcken an.
+	When hungry it is different: it comes closer, threatens only briefly and attacks from {0} blocks.
+Er flieht lieber. Er droht nur, wenn er nicht wegkommt, und rennt dann fast immer nur zum Schein auf dich zu.
+	It prefers to flee. It threatens only if it cannot get away, and then almost always makes just a mock charge.
+Hungrig schleicht er nachts zu Fleisch und Fisch am Boden. Geh auf ihn zu, dann läuft er weg.
+	When hungry it sneaks up to meat and fish on the ground at night. Walk toward it and it runs away.
+Er schleicht sich an, hungrig schon von Weitem. Ohne Rüstung tötet dich sein erster Biss.
+	It creeps up on you, from far away when hungry. Without armor its first bite kills you.
+# {0} polar.ThreatSeconds:0
+Vor dem Angriff droht er {0} Sekunden. Renn dann sofort weg. Ist er satt, bleib stehen oder geh langsam zurück: Er beißt nur den, der ihm noch näher kommt.
+	Before it attacks it threatens for {0} seconds. Run away at once. If it has eaten its fill, stand still or back away slowly: it only bites if you come even closer.
+Mütter und Winter
+	Mothers and winter
+# {0} brown.YoungRange:0, {1} polar.YoungRange:0, {2} Temper.YoungClear:0
+Oft hat eine Bärin ein oder zwei Junge dabei. Braunbärin und Eisbärin greifen fast sofort an, wer ihnen näher als {0} oder {1} Blöcke kommt, und lassen erst ab, wenn du {2} Blöcke weg bist. Die Schwarzbärin droht viel und greift selten an.
+	A she-bear often has one or two cubs with her. Brown and polar she-bears attack almost at once if you get closer to the cubs than {0} or {1} blocks, and only let go when you are {2} blocks away. The black she-bear threatens a lot and rarely attacks.
+Braunbär und Schwarzbär halten Winterruhe: Von Mitte Dezember bis gegen Ende Februar, gut neun Wochen, kommen keine neuen. Davor und danach sind sie unterwegs und meist hungrig. Der Eisbär ist immer da.
+	Brown and black bears hibernate: from mid-December until late February, a good nine weeks, no new ones appear. Before and after that they are about and usually hungry. The polar bear is always there.
+Wölfe
+	Wolves
+Wald, Wiese und Taiga
+	forest, meadow and taiga
+ewiges Eis und Tundra im hohen Norden
+	eternal ice and tundra in the far north
+Heide und Savanne
+	heath and savanna
+Er lebt im Rudel und jagt hungrig auch Menschen. Er knurrt, bevor er losläuft. Satt lässt er dich in Ruhe.
+	It lives in a pack and hunts people too when hungry. It growls before it charges. When it has eaten its fill, it leaves you alone.
+Wie weit er dir folgt und wie du ihn loswirst, steht auf der Seite „Kampf, Rüstung und Schilde“.
+	How far it follows you and how to shake it off is on the page “Combat, armor and shields”.
+# {0} white.ComesTo:0
+Er kennt kaum Menschen. Satt kommt er aus Neugier bis auf {0} Blöcke heran, sieht eine Weile zu und geht wieder. Gehst du auf ihn zu, weicht er zurück.
+	It hardly knows people. When full, it comes within {0} blocks out of curiosity, watches for a while and leaves. If you walk toward it, it backs off.
+# {0} white.HungryRange:0
+Hungrig droht er ab {0} Blöcken kurz und greift dann an, das ganze Rudel mit ihm.
+	When hungry it threatens briefly from {0} blocks and then attacks, with the whole pack.
+# {0} white.YoungRange:0
+Die Wölfin greift jeden an, der ihren Welpen näher als {0} Blöcke kommt.
+	The she-wolf attacks anyone who comes closer to her pups than {0} blocks.
+Er ist kleiner, lebt zu zweit und ist sehr scheu. Auch hungrig flieht er vor dir.
+	It is smaller, lives in pairs and is very shy. It flees from you even when hungry.
+Am Tag ruht er, nachts jagt er Hasen, Hühner und Jungtiere.
+	It rests by day and hunts hares, chickens and young animals at night.
+Rehe, Hirsche und Elche
+	Deer and moose
+Waldrand, Wiese, Heide und Savanne
+	forest edge, meadow, heath and savanna
+kühler Wald und Gebirge
+	cool forest and mountains
+Taiga und nasse Tundra
+	taiga and wet tundra
+Tundra und kalter Wald
+	tundra and cold forest
+Das Reh steht erst still, flieht spät und in Sprüngen und bleibt bald stehen, um zurückzusehen. Wer schleicht, kommt nah heran.
+	The roe deer stands still at first, flees late and in leaps, and soon stops to look back. If you sneak, you can get close.
+# {0} stag.Near:0, {1} stag.ChargesAt:0
+Rothirsche fliehen früh und als ganzes Rudel. In der Brunft, von Mitte September bis Ende Oktober, bleibt der Hirsch stehen: Er droht ab {0} Blöcken und greift ab {1} an.
+	Red deer flee early and as a whole herd. In rutting season, from mid-September to the end of October, the stag stands its ground: it threatens from {0} blocks and attacks from {1}.
+# {0} moose.Near:0, {1} moose.ChargesAt:0
+Der Elch flieht nicht. Er grast weiter, droht ab {0} Blöcken und stößt den, der näher als {1} bleibt. Am gefährlichsten ist die Kuh mit Kalb.
+	The moose does not flee. It keeps grazing, threatens from {0} blocks and charges anyone who stays closer than {1}. The cow with a calf is the most dangerous.
+Rentiere ziehen in Herden und fliehen geschlossen hinter der ältesten Kuh.
+	Reindeer roam in herds and flee together behind the oldest cow.
+Ein Geweih tragen Rehbock, Hirsch und Elchbulle, beim Rentier auch die Kuh.
+	Roebuck, stag and moose bull have antlers, and among reindeer the cow does too.
+Wildschweine
+	Wild boars
+überall, wo es nicht heiß ist
+	anywhere that is not hot
+heiße Savanne
+	hot savanna
+# {0} boar.Near:0, {1} boar.ChargesAt:0
+Wildschweine traben davon, sobald sie dich bemerken. Der Keiler bleibt: Er droht ab {0} Blöcken und stößt ab {1}.
+	Wild boars trot away as soon as they notice you. The male stays: it threatens from {0} blocks and charges from {1}.
+# {0} sow.YoungRange:0
+Die Bache greift jeden an, der den Frischlingen näher als {0} Blöcke kommt.
+	The sow attacks anyone who comes closer to the piglets than {0} blocks.
+Am Tag liegt die Rotte viel und bemerkt dich später, nachts ist sie auf den Beinen.
+	By day the group rests a lot and notices you later, at night it is up and about.
+# {0} warthog.FleesAt:0
+Das Warzenschwein rennt schon ab {0} Blöcken weit davon. In die Enge getrieben kämpft es fast sofort.
+	The warthog runs far away from as much as {0} blocks. When cornered it fights almost at once.
+Wildschafe
+	Wild sheep
+Wiese, Hügel und Bergwald
+	meadow, hills and mountain forest
+kahles Gebirge und Tundra
+	bare mountains and tundra
+Wildschafe traben aus dem Weg. Kommst du trotzdem näher, fliehen sie bergauf.
+	Wild sheep trot out of your way. If you still come closer, they flee uphill.
+Das Dickhornschaf steht gern auf Felsbändern und springt zwei Blöcke hohe Felsstufen hinauf.
+	The bighorn sheep likes to stand on rock ledges and jumps up rock steps two blocks high.
+# {0} ram.Near:0, {1} ram.ChargesAt:0
+Von Mitte September bis Ende November messen sich die Dickhornwidder: Sie nehmen Anlauf und stoßen die Hörner gegeneinander. Dann dulden sie auch dich nicht, drohen ab {0} Blöcken und stoßen ab {1}.
+	From mid-September to the end of November the bighorn rams test each other: they take a run-up and clash horns. During that time they do not tolerate you either, threaten from {0} blocks and charge from {1}.
+Ziegen und Steinböcke
+	Goats and ibex
+trockenes Bergland, je nach Gegend
+	dry mountain country, depending on the region
+kaltes Hochgebirge
+	cold high mountains
+heißes, trockenes Bergland
+	hot, dry mountain country
+mildes Hochgebirge
+	mild high mountains
+kalte Gipfel
+	cold peaks
+# {0} snow.Climbs
+Steinböcke, Schraubenziegen und Schneeziegen fliehen bergauf und springen {0} Blöcke hohe Felsstufen hinauf. Ein Wolf kommt dort nicht nach.
+	Ibex, markhor and mountain goats flee uphill and jump up rock steps {0} blocks high. A wolf cannot follow them there.
+Mauern und Zäune halten sie auf wie andere Ziegen. Eingesperrte klettern auch nicht aus einer Grube.
+	Walls and fences stop them like other goats. Penned ones do not climb out of a pit either.
+# {0} snow.Near:0, {1} snow.ChargesAt:0
+Die Schneeziege rennt nicht weg. Sie geht langsam beiseite, droht ab {0} Blöcken und stößt ab {1}.
+	The mountain goat does not run away. It walks aside slowly, threatens from {0} blocks and charges from {1}.
+Wildrinder
+	Wild cattle
+Wiese und Savanne, einzeln in der Heide
+	meadow and savanna, single ones on the heath
+feuchter, kühler Wald
+	damp, cool forest
+trockenes Grasland, seltener Heide
+	dry grassland, more rarely heath
+# {0} bull.Near:0, {1} bull.ChargesAt:0
+Auerochsen gehen dir aus dem Weg, nur der Stier bleibt: Er droht ab {0} Blöcken und greift ab {1} an.
+	Aurochs move out of your way, only the bull stays: it threatens from {0} blocks and attacks from {1}.
+# {0} Temper.RingAt:0
+Haben sie Kälber, stellen sich alle Großen im Ring um sie, sobald du näher als {0} Blöcke kommst oder ein Wolf jagt. Ein Kalb im Ring holt kein Wolf.
+	If they have calves, all the grown ones form a ring around them as soon as you come closer than {0} blocks or a wolf is hunting. No wolf takes a calf from inside the ring.
+# {0} wisent.ChargesAt:0
+Der Wisent ist ruhig. Er weicht aus, droht lange und stößt erst den, der näher als {0} Blöcke stehen bleibt.
+	The wisent is calm. It moves away, threatens for a long time and only charges if you stay closer than {0} blocks.
+# {0} bison.FleesAt:0
+Erschrickt ein Bison, ab {0} Blöcken oder nach einem Treffer, rennt die ganze Herde. Geh ihr aus dem Weg: Sie stößt um, was vor ihr steht.
+	If a bison takes fright, from {0} blocks or after a hit, the whole herd runs. Get out of its way: it knocks over whatever stands in front of it.
+Hasen und Kaninchen
+	Hares and rabbits
+offenes Land
+	open country
+Tundra, Eis und kaltes Gebirge
+	tundra, ice and cold mountains
+milde Wiesen und Heiden
+	mild meadows and heaths
+Feldhase und Schneehase drücken sich flach an den Boden und warten, bis du fast auf sie trittst. Dann rennen sie los und schlagen Haken.
+	Brown hare and mountain hare press themselves flat to the ground and wait until you almost step on them. Then they dash off, zigzagging.
+Der Schneehase ist im Winter weiß, im ewigen Eis das ganze Jahr.
+	The mountain hare is white in winter, and all year round in the eternal ice.
+Wildkaninchen leben zu mehreren. Sie fliehen früh, aber nicht weit.
+	Wild rabbits live in groups. They flee early, but not far.

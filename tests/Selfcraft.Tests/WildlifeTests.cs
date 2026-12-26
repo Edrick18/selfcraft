@@ -144,9 +144,9 @@ public static class WildlifeTests
         }
 
         /// <summary>Runde für Runde neu besiedelt: alle Tiere nach <paramref name="seconds"/> Sekunden, von leerem Land aus.</summary>
-        public List<(EntityKind Kind, Vec3d At, ushort Ground)[]> Rounds(int rounds, int seconds)
+        public List<(EntityKind Kind, Vec3d At, ushort Ground, byte Breed)[]> Rounds(int rounds, int seconds)
         {
-            var all = new List<(EntityKind, Vec3d, ushort)[]>();
+            var all = new List<(EntityKind, Vec3d, ushort, byte)[]>();
             for (int i = 0; i < rounds; i++)
             {
                 Server.RemoveCreaturesNearForTest(default, double.MaxValue);
@@ -185,7 +185,7 @@ public static class WildlifeTests
         return true;
     }
 
-    private static string Text(IEnumerable<(EntityKind Kind, Vec3d At, ushort Ground)> animals) =>
+    private static string Text(IEnumerable<(EntityKind Kind, Vec3d At, ushort Ground, byte Breed)> animals) =>
         string.Join(", ", animals.GroupBy(a => (a.Kind, a.Ground)).Select(g => $"{g.Count()} {g.Key.Kind} auf {BlockRegistry.Get(g.Key.Ground).Name}"));
 
     /// <summary>Lebt die Art in einer Zone gleich nebenan? An ausgefransten Grenzen wechselt die Zone von Block zu Block, und Herden stehen darüber hinweg.</summary>
@@ -239,9 +239,11 @@ public static class WildlifeTests
         land.Go(Find(gen, "Heide", (x, z) => Within(gen, ClimateZone.Heath, x, z)));
         var rounds = land.Rounds(80, 60);
         var all = rounds.SelectMany(r => r).ToList();
-        int cattle = all.Count(a => a.Kind == EntityKind.Cattle), sheep = all.Count(a => a.Kind == EntityKind.Sheep);
+        // Bisons ziehen auch hier als Herde; allein steht nur der Auerochse
+        bool Aurochs((EntityKind Kind, Vec3d At, ushort Ground, byte Breed) a) => a.Kind == EntityKind.Cattle && a.Breed == Breeds.Aurochs;
+        int cattle = all.Count(Aurochs), sheep = all.Count(a => a.Kind == EntityKind.Sheep);
         Assert.True(cattle > 0 && sheep > cattle * 3, $"Auerochsen, aber viel mehr Schafe ({Text(all)})");
-        int groups = rounds.Count(r => r.Count(a => a.Kind == EntityKind.Cattle) > 1), lone = rounds.Count(r => r.Count(a => a.Kind == EntityKind.Cattle) == 1);
+        int groups = rounds.Count(r => r.Count(Aurochs) > 1), lone = rounds.Count(r => r.Count(Aurochs) == 1);
         Assert.True(lone > groups, $"{lone} Runden mit einem einzelnen Tier, {groups} mit mehreren");
     }
 
@@ -253,7 +255,7 @@ public static class WildlifeTests
         var bank = Find(gen, "grünes Flussufer in der Wüste", (x, z) => Soil.IsGrass(gen.TopAt(x, z)) && Wildlife.IsOasis(gen, x, z));
         var open = Find(gen, "offene Wüste", (x, z) => Within(gen, ClimateZone.Desert, x, z));
         Assert.True(!Wildlife.IsOasis(gen, open.X, open.Z), "offene Wüste ist kein Ufer");
-        List<(EntityKind Kind, Vec3d At, ushort Ground)[]> Met(BlockPos at)
+        List<(EntityKind Kind, Vec3d At, ushort Ground, byte Breed)[]> Met(BlockPos at)
         {
             land.Go(at);
             return land.Rounds(40, 120);

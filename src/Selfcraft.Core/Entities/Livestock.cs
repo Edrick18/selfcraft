@@ -81,11 +81,11 @@ public static class Livestock
         new(EntityKind.Wolf, "Wölfin", "Wolf", "Welpe", 3, 6, 12, 3, 1, 2, 336, 5,
             [FoodGroup.Protein], -15, 15,
             [new(ItemIds.RawMeat, 2, 1), new(ItemIds.Hide, 1)], UsesTrough: false),
-        // Reh (deer-adult.json, deer-baby.json): vermehrt sich nicht; Kitze wachsen in 672 h heran, 6 Leben; ein Hirsch wehrt sich
-        // mit 50 %; kein Klima (vorher auch nicht)
-        new(EntityKind.Deer, "Reh", "Hirsch", "Kitz", 0, 0, 0, 0, 0, 0, 672, 6,
+        // Reh und die übrigen Hirsche (deer-adult.json, deer-baby.json): vermehren sich nicht; Kitze wachsen in 672 h heran, 6 Leben; kein Klima (vorher
+        // auch nicht). Namen und Maße der Rassen stehen in Entities.Breeds, wer sich wehrt, in Temper
+        new(EntityKind.Deer, "Reh", "Rehbock", "Kitz", 0, 0, 0, 0, 0, 0, 672, 6,
             [FoodGroup.Grain, FoodGroup.Vegetable], -100, 100,
-            [new(ItemIds.RawMeat, 2, 1), new(ItemIds.Hide, 1.3)], Breeds: false, MaleFightChance: 0.5, FemaleFightChance: 0),
+            [new(ItemIds.RawMeat, 2, 1), new(ItemIds.Hide, 1.3)], Breeds: false, MaleFightChance: 0, FemaleFightChance: 0),
         // Bär (in Vintage Story ohne Junge, Zahlen vorläufig von Claude): vermehrt sich nicht in der Hand des Menschen; Junge wachsen in 1344 h heran.
         // Namen und Maße der Rassen stehen in Entities.Breeds, wann er kämpft, in Temper
         new(EntityKind.Bear, "Bärin", "Bär", "Jungbär", 0, 0, 0, 0, 0, 0, 1344, 10,
@@ -115,11 +115,11 @@ public static class Livestock
         ? (double)y / World.WorldConstants.SeaLevel
         : 1 + (double)(y - World.WorldConstants.SeaLevel) / (World.WorldConstants.WorldHeight - World.WorldConstants.SeaLevel);
 
-    /// <summary>Passt hier eine Ziegenrasse? Regen 0–1.</summary>
-    public static bool GoatFits(double temperature, double rain, int y)
+    /// <summary>Passt hier eine Ziegenrasse, oder genau diese (<paramref name="breed"/>)? Regen 0–1.</summary>
+    public static bool GoatFits(double temperature, double rain, int y, string? breed = null)
     {
         double rel = RelativeHeight(y);
-        return GoatClimates.Any(c => temperature >= c.MinTemp && temperature <= c.MaxTemp && rain >= c.MinRain && rain <= c.MaxRain
+        return GoatClimates.Any(c => (breed is null || c.Breed == breed) && temperature >= c.MinTemp && temperature <= c.MaxTemp && rain >= c.MinRain && rain <= c.MaxRain
                                      && rel >= c.MinY && rel <= c.MaxY);
     }
 
@@ -156,7 +156,7 @@ public static class Livestock
         || Of(kind) is { } def && itemId != ItemIds.Parsnip && ItemRegistry.Exists(itemId)
         && ItemRegistry.Get(itemId).Food is { } food && def.Diet.Contains(food.Group);
 
-    /// <summary>Name nach Art und Variante, etwa „Keiler“, „Lamm“, „Hirsch“, „Hahn“.</summary>
+    /// <summary>Name nach Art und Variante, etwa „Keiler“, „Lamm“, „Rehbock“, „Hahn“.</summary>
     public static string Name(EntityKind kind, byte variant)
     {
         if (kind == EntityKind.Chicken) return Chickens.Name(variant);
@@ -169,7 +169,7 @@ public static class Livestock
 
     /// <summary>
     /// Wie wahrscheinlich sich das Tier wehrt, wenn es oder seine Herde angegriffen wird (Vintage Story aggressiveondamage):
-    /// Keiler 90 %, Bache 60 %, Widder 95 %, Mutterschaf 75 %, Bock und Hirsch 50 %, Ziege und Reh nie, Jungtiere nie.
+    /// Keiler 90 %, Bache 60 %, Widder 95 %, Mutterschaf 75 %, Bock 50 %, Ziege und Reh nie, Jungtiere nie. Bei Tieren mit eigenem Wesen gilt <see cref="Temper"/>.
     /// </summary>
     public static double FightChance(EntityKind kind, byte variant) => Of(kind) is not { } def || !IsAdult(variant) ? 0
         : variant == Male ? def.MaleFightChance : def.FemaleFightChance;
@@ -183,18 +183,37 @@ public static class Livestock
     /// <summary>So oft erscheint ein Bär als Mutter mit Jungen (vorläufig, von Claude).</summary>
     private const double BearFamilies = 0.45;
 
+    /// <summary>So oft erscheint ein Elch als Kuh mit Kalb (vorläufig, von Claude).</summary>
+    private const double MooseFamilies = 0.4;
+
     /// <summary>
     /// Wie sich eine Herde zusammensetzt (Vintage Story: Gruppengröße und Begleiter). Rotte: Keiler, 1–2 Bachen, 0–3 Frischlinge;
-    /// Schafe: Widder, 1–3 Mutterschafe, 0–3 Lämmer; Rehe: Hirsch, 1–3 Rehe, 0–2 Kitze; Ziegen: Bock, 1–2 Ziegen, 0–2 Zicklein;
-    /// Hühner: Hahn, 2–4 Hennen, 0–2 Küken; Wölfe: Rüde, 1–2 Wölfinnen, 0–2 Welpen; Hasen 1–2; Bären allein oder eine Bärin
+    /// Schafe: Widder, 1–3 Mutterschafe, 0–3 Lämmer; Rehe: Bock, 1–3 Rehe, 0–2 Kitze; Rothirsche: Hirsch, 2–3 Kühe, 0–2 Kälber; Elche allein oder eine Kuh mit
+    /// 1–2 Kälbern; Rentiere: 4–6 (Vintage Story: höchstens 5), davon höchstens ein Kalb; Ziegen: Bock, 1–2 Ziegen, 0–2 Zicklein;
+    /// Rinder: Stier, 1–3 Kühe, 0–2 Kälber, Bisons: Bulle, 3–4 Kühe, 1–2 Kälber; Hühner: Hahn, 2–4 Hennen, 0–2 Küken; Wölfe: Rüde, 1–2 Wölfinnen, 0–2 Welpen, Steppenwölfe zu zweit, selten mit einem Welpen; Hasen 1–2, Wildkaninchen 2–4; Bären allein oder eine Bärin
     /// mit 1–2 Jungen, der Vater ist nie dabei. Liefert die Varianten.
     /// </summary>
-    public static List<byte> Herd(EntityKind kind, Random rng)
+    public static List<byte> Herd(EntityKind kind, Random rng, byte breed = 0)
     {
         var list = new List<byte>();
         void Add(byte v, int n) { for (int i = 0; i < n; i++) list.Add(v); }
+        void Young(int n) { for (int i = 0; i < n; i++) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale); }
         switch (kind)
         {
+            case EntityKind.Deer when breed == Entities.Breeds.RedDeer:
+                Add(Male, 1); Add(Female, rng.Next(2, 4)); Young(rng.Next(0, 3));
+                break;
+            case EntityKind.Deer when breed == Entities.Breeds.Moose:
+                bool family = rng.NextDouble() < MooseFamilies;
+                Add(family || rng.NextDouble() < 0.4 ? Female : Male, 1);
+                if (family) Young(rng.Next(1, 3));
+                break;
+            case EntityKind.Deer when breed == Entities.Breeds.Reindeer:
+                Add(Male, 1); Add(Female, rng.Next(3, 5)); Young(rng.Next(0, 2));
+                break;
+            case EntityKind.Wolf when breed == Entities.Breeds.Steppe:
+                Add(Male, 1); Add(Female, 1); Young(rng.NextDouble() < 0.2 ? 1 : 0);
+                break;
             case EntityKind.Pig:
                 Add(Male, 1); Add(Female, rng.Next(1, 3));
                 for (int i = rng.Next(0, 4); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
@@ -211,6 +230,9 @@ public static class Livestock
             case EntityKind.Goat:
                 Add(Male, 1); Add(Female, rng.Next(1, 3));
                 for (int i = rng.Next(0, 3); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
+                break;
+            case EntityKind.Cattle when breed == Entities.Breeds.Bison:
+                Add(Male, 1); Add(Female, rng.Next(3, 5)); Young(rng.Next(1, 3));
                 break;
             case EntityKind.Cattle:
                 Add(Male, 1); Add(Female, rng.Next(1, 4));
@@ -231,7 +253,7 @@ public static class Livestock
                     for (int i = rng.Next(1, 3); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
                 break;
             case EntityKind.Hare:
-                Add(0, rng.Next(1, 3));
+                Add(0, breed == Entities.Breeds.Rabbit ? rng.Next(2, 5) : rng.Next(1, 3));
                 break;
             default:
                 Add(0, 1);

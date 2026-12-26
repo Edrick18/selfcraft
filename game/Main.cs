@@ -36,6 +36,8 @@ public partial class Main : Node
         GetWindow().Title = "Selfcraft"; // sonst hängt Godot „(DEBUG)“ an
         AddChild(new Touch()); // Bedienklänge, vor allen Fenstern: So hört sie jeden Knopf kommen
         _ = UiFont.Prepare(); // dauert etwa 0,1 s und läuft neben dem Start her
+        Selfcraft.Core.Client.KeyTexts.Layout = KeyMap.Label; // Tastennamen wie auf der Tastatur des Spielers
+        _ = GameSettings.Binds; // und die Belegungen, die auch das Lexikon nennt
         // Probelauf: Godot ... -- --probe=<Ordner für Fotos und Testwelt> [--join=host:port]
         string? probeDir = null, join = null, only = null;
         foreach (var arg in OS.GetCmdlineUserArgs())

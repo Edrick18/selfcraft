@@ -45,15 +45,16 @@ public static class ArmorTextTests
     }
 
     [Test]
-    public static void WornTextShowsMeanThenOneLinePerTypeThenWarmthAndLoad()
+    public static void WornTextShowsMeanThenOneLinePerTypeThenWarmth()
     {
         var (armor, book) = Wear(ArmorForm.Chain, ArmorStuff.Iron);
         var lines = ArmorText.WornText(armor, book).Split('\n');
-        Assert.True(lines.Length >= 6, $"Zeilen: {string.Join(" | ", lines)}");
+        Assert.True(lines.Length == 5, $"Zeilen: {string.Join(" | ", lines)}");
         Assert.Equal($"Schutz {ArmorText.Percent(ArmorRules.Protection(armor, book))} %", lines[0], "erste Zeile: Schutz im Mittel");
         Assert.True(lines[1].StartsWith("Hieb ") && lines[2].StartsWith("Stich ") && lines[3].StartsWith("Wucht "), "dann Hieb, Stich, Wucht");
         Assert.True(lines.Any(l => l.StartsWith("wärmt um ")), "das Polster wärmt");
-        Assert.True(lines.Any(l => l.StartsWith("langsamer ")), "Kette bremst");
+        Assert.True(!lines.Any(l => l.StartsWith("langsamer ") || l.StartsWith("Hunger ")), "Tempo und Hunger stehen nur in den Körperwerten");
+        Assert.True(ArmorRules.BurdenOf(armor, book) is { Walk: > 0, Hunger: > 0 }, "obwohl die Kette bremst und zehrt");
         Assert.True(lines.Max(l => l.Length) <= 16, "schmal genug für die Spalte neben den Rüstungsfeldern: " + lines.OrderByDescending(l => l.Length).First());
         // ohne Rüstung: Nullen, keine Wärme, kein Gewicht
         var none = ArmorText.WornText(new ItemStack[ArmorRules.Slots], book).Split('\n');

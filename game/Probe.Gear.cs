@@ -103,7 +103,7 @@ public partial class Probe
         Shot("kleid_5_reihe_hinten");
         foreach (var figure in row) figure.QueueFree();
 
-        // ---------------- die eigene Hand und die Figur im Inventar ----------------
+        // ---------------- die eigene Hand und die Figur im Charakterfenster ----------------
         var front = new Vec3d(feet.X + 0.5, feet.Y + 1.3, feet.Z - 3.0);
         async Task Wear(string who, ushort[] worn)
         {
@@ -119,9 +119,12 @@ public partial class Probe
             await Seconds(0.8);
             Shot("kleid_6_hand_" + name);
             s.SetInventoryOpen(true);
+            await Seconds(0.3);
+            if (s.InventoryScreen.Figure is not null) Fail("Inventar: die Figur steht noch darin");
+            s.SetCharacterOpen(true);
             await Seconds(0.8);
-            if (s.InventoryScreen.Figure is null) Fail("Inventar: die Figur fehlt");
-            Shot("kleid_7_inventar_" + name);
+            if (s.InventoryScreen.Figure is null) Fail("Charakterfenster: die Figur fehlt");
+            Shot("kleid_7_charakter_" + name);
             s.SetInventoryOpen(false);
         }
         await Wear("Probe", sets[0]);

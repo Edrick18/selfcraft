@@ -60,17 +60,15 @@ public static class ArmorText
     public static string Compact(TypeShares shares, string format = "0", string sign = "") => string.Join(", ", Lines(shares, format, sign));
 
     /// <summary>
-    /// Die Zeilen neben der Figur im Inventar: der Schutz im Mittel, darunter einer je Schadensart, dann Wärme und Gewicht, wo es welche gibt.
+    /// Die Zeilen unter der Figur im Charakterfenster: der Schutz im Mittel, darunter einer je Schadensart, dann die Wärme, wo es welche gibt. Was die
+    /// Rüstung kostet, steht daneben in den Körperwerten (<see cref="Client.CharacterSheet"/>: Lauftempo, Hungerrate, Treffsicherheit).
     /// </summary>
     public static string WornText(IReadOnlyList<ItemStack> armor, ArmorBook? book)
     {
         var lines = new List<string> { $"Schutz {Percent(ArmorRules.Protection(armor, book))} %" };
         lines.AddRange(Lines(Worn(armor, book)));
         float warmth = ArmorRules.Warmth(armor, book);
-        var burden = ArmorRules.BurdenOf(armor, book);
         if (warmth > 0) lines.Add($"wärmt um {warmth:0.#} °C");
-        if (burden.Walk > 0) lines.Add($"langsamer {burden.Walk * 100:0.#} %");
-        if (burden.Hunger > 0) lines.Add($"Hunger +{burden.Hunger * 100:0.#} %");
         return string.Join("\n", lines);
     }
 

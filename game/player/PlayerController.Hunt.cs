@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.World;
 
@@ -39,7 +40,7 @@ public partial class PlayerController
             && (e.Kind is Selfcraft.Core.Entities.EntityKind.Cart or Selfcraft.Core.Entities.EntityKind.Boat || Selfcraft.Core.Entities.Creatures.IsWagon(e.Kind) || Selfcraft.Core.Entities.Remains.Is(e.Kind) || AimingAtSleeper(out _))
         || Target is { } hit && _client.World.GetBlock(hit.Block) is var id
         && (BerryBushes.IsRipe(id) || id == BlockIds.GrapeVineRipe || BlockRegistry.Get(id).Interactable
-            || Input.IsPhysicalKeyPressed(Key.Shift) && SneakUse(id, _client.Inventory.SelectedStack.Id, FaceOf(hit)));
+            || KeyMap.Held(GameAction.Sneak) && SneakUse(id, _client.Inventory.SelectedStack.Id, FaceOf(hit)));
 
     private ushort FirstAmmo(Hunting.Launcher launcher)
     {
@@ -56,7 +57,7 @@ public partial class PlayerController
         if (HandleGun(delta)) { _drawing = 0; return; } // PlayerController.Guns.cs
         var stack = _client.Inventory.SelectedStack;
         ushort held = stack.Id;
-        bool pressed = Input.IsMouseButtonPressed(MouseButton.Right);
+        bool pressed = KeyMap.Held(GameAction.Use);
         if (!pressed) { _drawBlocked = false; _repeating = false; }
         if (_drawing != 0 && held != _drawing) _drawing = 0; // Feld gewechselt: abgesetzt
         var launcher = Hunting.LauncherOf(held);

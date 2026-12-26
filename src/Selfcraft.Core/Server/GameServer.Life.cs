@@ -60,11 +60,18 @@ public sealed partial class GameServer
     private void UpdateFelt(PlayerSession s, BlockPos feet)
     {
         if (AirTemperatureForTest is { } t) s.Temperature = (float)t;
+        s.Outside = s.Temperature;
         var room = new HashSet<BlockPos>();
-        s.InRoom = Rooms.Find(_world, feet, room).IsRoom;
+        var found = Rooms.Find(_world, feet, room);
+        s.InRoom = found.IsRoom;
         // Moderne: Klimagerät und Gewächshaus geben dem Raum seine eigene Luft; ein Kühlraum ist auch drinnen so kalt, wie er eingestellt ist
         var kept = s.InRoom ? RoomWith(feet) : null;
-        if (KeptClimate(kept, s.Temperature) is { } inside) s.Temperature = (float)inside;
+        double? keptAir = KeptClimate(kept, s.Temperature);
+        if (keptAir is { } inside) s.Temperature = (float)inside;
+        // Info-Tafel: was ein Fühler hier mäße. Der Körper rechnet im ungeheizten Keller weiter mit der Luft draußen
+        // „Keller“ heißt er erst, wenn er überwiegend aus Erde und Stein ist, wie an der Truhe: Sonst wäre jede kleine Holzhütte einer
+        s.Place = !s.InRoom ? RoomKind.Outdoors : kept is { Greenhouse: true } ? RoomKind.Greenhouse : found is { IsCellar: true, SoilWeight: > 0.5 } ? RoomKind.Cellar : RoomKind.Room;
+        s.Inside = s.InRoom ? (float)(keptAir ?? UnkeptRoomAir(s.Outside, found, room)) : s.Outside;
         bool freezer = kept is { Units.Count: > 0 } && s.Temperature < Vitals.RoomMinimum;
         // Ab der Eisenzeit wärmt der Herd das ganze Haus, egal wie weit man von ihm weg ist
         bool house = s.InRoom && room.Any(HeatsRoom);

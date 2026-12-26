@@ -44,7 +44,7 @@ public static partial class Lexicon
                 LexiconPart.Text("Eine elektrische Lampe am Kopf: Beide Hände bleiben frei, und das Licht fällt dorthin, wohin du schaust."),
                 LexiconPart.Heading("Tragen und schalten"),
                 LexiconPart.List(
-                    "Im Inventar hat sie ein eigenes Feld, „Stirn“, oben bei der Kleidung. Umschalt+Klick setzt sie auf. Mütze, Hut, Kapuze oder Helm trägst du dazu wie immer.",
+                    "Im Charakterfenster (~character~) hat sie ein eigenes Feld, „Stirn“, oben bei der Kleidung. Umschalt+Klick im Inventar setzt sie auf. Mütze, Hut, Kapuze oder Helm trägst du dazu wie immer.",
                     "F schaltet sie ein und aus. Am Amboss, beim Meißeln und beim Tonformen gehört F dem Werkzeug; dort hilft ein Rechtsklick auf das Feld „Stirn“."),
                 LexiconPart.Heading("Licht"),
                 LexiconPart.List(

@@ -1,4 +1,5 @@
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Effects;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
@@ -36,7 +37,7 @@ public partial class PlayerController
     private bool HammerClick(ushort held, in RayHit hit, ushort block)
     {
         if (ProspectItems.HammerMetal(held) is null || !Prospecting.IsHammerRock(block)) return false;
-        bool tap = Input.IsPhysicalKeyPressed(Key.Shift);
+        bool tap = KeyMap.Held(GameAction.Sneak);
         _placeTimer = tap ? 0.05 : 1e9;
         if (_hammerRest > 0) return true;
         _hammerRest = tap ? Prospecting.TapPause : Prospecting.StrikePause;

@@ -487,7 +487,7 @@ public static partial class Lexicon
                 "Rechtsklick mit einem Teil in der Hand steckt es auf. Ohne Teil öffnet der Rechtsklick das Fenster: je Stelle ein Feld für Polster, Kette und außen, am Kopf dazu Visier und Zier.",
                 "Aufgebaut wird von innen nach außen, abgenommen von außen nach innen: Was etwas über sich hat, lässt sich nicht herausziehen. Vor dem Helm kommen Visier und Zier herunter.",
                 "Mit Nähzeug verbindet man die Teile einer Zone zu einem Stück (Kopfrüstung, Körperrüstung, Beinrüstung). Dabei nutzt sich das Nähzeug ab.",
-                "Anziehen: Umschalt + Klick oder ins Rüstungsfeld.",
+                "Anziehen: im Inventar Umschalt + Klick, oder im Charakterfenster (~character~) ins Rüstungsfeld legen.",
                 "Zerlegen: das Stück am Ständer ins Feld „Zerlegen“ legen oder mit ihm in der Hand auf den Ständer rechtsklicken, dann stecken die Teile wieder einzeln darauf. Die Felder dieser Stellen müssen dafür frei sein."),
             P.Heading("Flicken"),
             P.List(

@@ -154,12 +154,17 @@ public partial class Probe
             await Until(() => window.StandTextForProbe == ArmorText.StandText(server.ContainerSlotsForTest(post)), 3, "Schutz am Ständer im Fenster");
             HasTypes($"{set.Key}: Schutz am Ständer", window.StandTextForProbe);
             Inside($"{set.Key}: Schutz am Ständer", window.StandTextRectForProbe);
-            // und neben den Rüstungsfeldern: was der Spieler gerade trägt (beim ersten Satz noch nichts)
+            // und im Charakterfenster daneben: was der Spieler gerade trägt (beim ersten Satz noch nichts)
+            s.SetCharacterOpen(true);
+            await Seconds(0.3);
             var wornNow = ArmorText.Worn(client.Armor, client.Builds);
             foreach (var line in ArmorText.Lines(wornNow))
-                if (!window.ArmorTextForProbe.Contains(line)) Fail($"{set.Key}: neben den Rüstungsfeldern fehlt „{line}“: {window.ArmorTextForProbe}");
-            Inside($"{set.Key}: Zeilen neben den Rüstungsfeldern", window.ArmorTextRectForProbe);
-            Fits("Ständer-Fenster", 0.85f); // auch mit dem Satz am Leib: die Zeilen neben den Rüstungsfeldern machen das Fenster nicht größer
+                if (!window.ArmorTextForProbe.Contains(line)) Fail($"{set.Key}: unter der Figur fehlt „{line}“: {window.ArmorTextForProbe}");
+            Inside($"{set.Key}: Zeilen unter der Figur", window.ArmorTextRectForProbe);
+            Shot(shot + "_charakter_am_staender");
+            window.CloseCharacter();
+            await Seconds(0.3);
+            Fits("Ständer-Fenster", 0.85f);
             Shot(shot + "_fenster");
 
             // Hovertext über dem Körperteil: Hieb, Stich, Wucht
@@ -179,11 +184,15 @@ public partial class Probe
                 DisplayServer.WindowSetSize(new Vector2I(1024, 600));
                 await Seconds(0.8);
                 Fits("Ständer-Fenster, klein", 0.55f);
-                if (!window.ArmorTextForProbe.Contains("Hieb") || !window.ArmorTextForProbe.Contains("Wucht"))
-                    Fail($"Ständer-Fenster, klein: Zeilen neben den Rüstungsfeldern ohne Hieb/Wucht: {window.ArmorTextForProbe}");
-                Inside("Ständer-Fenster, klein: Zeilen neben den Rüstungsfeldern", window.ArmorTextRectForProbe);
                 Inside("Ständer-Fenster, klein: Schutz am Ständer", window.StandTextRectForProbe);
                 Shot("typen_fenster_klein");
+                s.SetCharacterOpen(true);
+                await Seconds(0.3);
+                if (!window.ArmorTextForProbe.Contains("Hieb") || !window.ArmorTextForProbe.Contains("Wucht"))
+                    Fail($"Charakterfenster, klein: Zeilen ohne Hieb/Wucht: {window.ArmorTextForProbe}");
+                Inside("Charakterfenster, klein: Zeilen unter der Figur", window.ArmorTextRectForProbe);
+                Shot("typen_charakter_klein");
+                window.CloseCharacter();
                 DisplayServer.WindowSetSize(size);
                 await Seconds(0.8);
             }
@@ -228,8 +237,9 @@ public partial class Probe
             if (!set.Holds(damage)) Fail($"{set.Key}: {set.Rule} ({string.Join(", ", DamageTypes.All.Select(t => $"{DamageTypes.Name(t)} {damage[(int)t]:0.00}"))})");
             client.SendChat("/heilen");
 
-            // ---------------- das Inventar: Zeilen neben der Figur und Text zum Stück ----------------
+            // ---------------- Inventar und Charakterfenster: Zeilen unter der Figur und Text zum Stück ----------------
             s.SetInventoryOpen(true);
+            s.SetCharacterOpen(true);
             await Seconds(0.6);
             window.ShowRecipeOf(0);
             await Seconds(0.3);
@@ -255,8 +265,8 @@ public partial class Probe
             DisplayServer.WindowSetSize(new Vector2I(1024, 600));
             await Seconds(0.8);
             Fits("Inventar, klein", 0.1f);
-            if (!window.ArmorTextForProbe.Contains("Wucht")) Fail($"Inventar, klein: Zeilen neben der Figur ohne Wucht: {window.ArmorTextForProbe}");
-            Inside("Inventar, klein: Zeilen neben der Figur", window.ArmorTextRectForProbe);
+            if (!window.ArmorTextForProbe.Contains("Wucht")) Fail($"Inventar, klein: Zeilen unter der Figur ohne Wucht: {window.ArmorTextForProbe}");
+            Inside("Inventar, klein: Zeilen unter der Figur", window.ArmorTextRectForProbe);
             Shot("typen_inventar_klein");
             DisplayServer.WindowSetSize(size);
             await Seconds(0.8);

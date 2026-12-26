@@ -8,8 +8,8 @@ namespace Selfcraft.Tests;
 /// <summary>Das Halfter am Kopf: Es passt zu jeder Art, die eines trägt, sitzt außen auf dem Fell und bewegt sich mit dem Kopf.</summary>
 public static class HalterFigureTests
 {
-    private static IEnumerable<(EntityKind Kind, byte Variant)> All =>
-        Enum.GetValues<EntityKind>().SelectMany(k => Enumerable.Range(0, 4).Select(v => (k, (byte)v)));
+    private static IEnumerable<(EntityKind Kind, byte Variant, byte Breed)> All =>
+        Enum.GetValues<EntityKind>().SelectMany(k => Enumerable.Range(0, Breeds.Count(k)).SelectMany(r => Enumerable.Range(0, 4).Select(v => (k, (byte)v, (byte)r))));
 
     /// <summary>Größter Abstand eines Riemens zum Fell in Blöcken, samt seiner Dicke; darüber stünde er sichtbar ab.</summary>
     private const float Loose = 0.021f;
@@ -17,19 +17,19 @@ public static class HalterFigureTests
     [Test]
     public static void EveryDraftAnimalHasAHalterAtItsHead()
     {
-        foreach (var (kind, variant) in All)
+        foreach (var (kind, variant, breed) in All)
         {
-            var fit = AnimalFigures.HalterFor(kind, variant);
-            Assert.Equal(Draft.Strength(kind, variant) > 0, fit is not null, $"Halfter für {kind} {variant}");
+            var fit = AnimalFigures.HalterFor(kind, variant, breed);
+            Assert.Equal(Draft.Strength(kind, variant) > 0, fit is not null, $"Halfter für {kind} {variant} Rasse {breed}");
             if (fit is null) continue;
-            var (animal, halter) = (AnimalFigures.Of(kind, variant)!, fit.Figure);
-            Assert.True(animal.Joints.SequenceEqual(halter.Joints) && animal.Scale == halter.Scale, $"{kind} {variant}: Halfter und Tier brauchen dieselben Gelenke");
-            Assert.True(halter.Indices.Length / 3 < 600, $"{kind} {variant}: {halter.Indices.Length / 3} Dreiecke");
+            var (animal, halter) = (AnimalFigures.Of(kind, variant, breed)!, fit.Figure);
+            Assert.True(animal.Joints.SequenceEqual(halter.Joints) && animal.Scale == halter.Scale, $"{kind} {variant} Rasse {breed}: Halfter und Tier brauchen dieselben Gelenke");
+            Assert.True(halter.Indices.Length / 3 < 600, $"{kind} {variant} Rasse {breed}: {halter.Indices.Length / 3} Dreiecke");
 
             // der Ring fürs Seil hängt vorn unter dem Kiefer
             float head = animal.Gait.At(Joint.Head).Z - animal.Gait.At(Joint.Eyes).Z;
-            Assert.True(fit.Ring.X == 0 && fit.Ring.Z < animal.Gait.At(Joint.Eyes).Z + 0.1f * head, $"{kind} {variant}: Ring bei {fit.Ring}");
-            Assert.True(fit.Ring.Y < animal.Gait.At(Joint.Jaw).Y - 0.3f * head, $"{kind} {variant}: Ring bei {fit.Ring}, Kiefer bei {animal.Gait.At(Joint.Jaw)}");
+            Assert.True(fit.Ring.X == 0 && fit.Ring.Z < animal.Gait.At(Joint.Eyes).Z + 0.1f * head, $"{kind} {variant} Rasse {breed}: Ring bei {fit.Ring}");
+            Assert.True(fit.Ring.Y < animal.Gait.At(Joint.Jaw).Y - 0.3f * head, $"{kind} {variant} Rasse {breed}: Ring bei {fit.Ring}, Kiefer bei {animal.Gait.At(Joint.Jaw)}");
         }
     }
 
@@ -42,10 +42,10 @@ public static class HalterFigureTests
     {
         var pose = new AnimalPose();
         var wrong = new List<string>();
-        foreach (var (kind, variant) in All)
+        foreach (var (kind, variant, breed) in All)
         {
-            if (AnimalFigures.HalterFor(kind, variant) is not { } fit) continue;
-            var animal = AnimalFigures.Of(kind, variant)!;
+            if (AnimalFigures.HalterFor(kind, variant, breed) is not { } fit) continue;
+            var animal = AnimalFigures.Of(kind, variant, breed)!;
             var gait = animal.Gait;
             foreach (var (name, set) in Poses(pose, gait))
             {
@@ -78,8 +78,8 @@ public static class HalterFigureTests
                         if (coat.All(b => Distance(b, face.Middle) > 0.001f)) seen++;
                     }
                 }
-                if (worst > Loose) wrong.Add($"{kind} {variant} {name}: ein Riemen steht {worst:0.000} ab bei {where.X:0.00} {where.Y:0.00} {where.Z:0.00}");
-                if (seen < faces * 0.4) wrong.Add($"{kind} {variant} {name}: nur {seen} von {faces} Riemenflächen sind zu sehen");
+                if (worst > Loose) wrong.Add($"{kind} {variant} Rasse {breed} {name}: ein Riemen steht {worst:0.000} ab bei {where.X:0.00} {where.Y:0.00} {where.Z:0.00}");
+                if (seen < faces * 0.4) wrong.Add($"{kind} {variant} Rasse {breed} {name}: nur {seen} von {faces} Riemenflächen sind zu sehen");
             }
         }
         Assert.True(wrong.Count == 0, string.Join("; ", wrong));

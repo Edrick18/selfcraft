@@ -24,6 +24,7 @@ public sealed partial class GameServer
         var worn = Worn(stack, uses);
         if (worn.IsEmpty && s is not null)
         {
+            if (s.Inventory.SelectedStack == stack) s.Broken = (s.Inventory.Selected, stack); // Nachrücken (GameServer.Comfort.cs)
             s.Conn.Send(new ChatMsg(ChatKind.Reply, $"{ItemRegistry.Get(stack.Id).Name} ist zerbrochen."));
             EmitSound(Sound.ToolBreak, s.Position + new Vec3d(0, 1.2, 0), 1, HandlingNoise.Of(stack.Id) == Sound.ItemMetal ? 0.92f : 1.1f);
         }

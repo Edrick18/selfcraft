@@ -10,8 +10,8 @@ Saal 8 × 4 × 8
 Räume heizen und kühlen
 	Heating and cooling rooms
 # {0} RoomHeat.FireTarget:0
-In einem geschlossenen Raum wärmt jedes Feuer die ganze Luft, höchstens auf {0} °C. Oben am Bildschirm steht dann die Temperatur im Raum. Der Rauch muss aber hinaus: Bau einen Schornstein.
-	In a closed room, any fire warms all the air, up to {0} °C at most. The temperature in the room is then shown at the top of the screen. But the smoke has to get out: build a chimney.
+In einem geschlossenen Raum wärmt jedes Feuer die ganze Luft, höchstens auf {0} °C. Die Info-Tafel zeigt die Temperatur im Raum hinter „Innen“. Der Rauch muss aber hinaus: Bau einen Schornstein.
+	In a closed room, any fire warms all the air, up to {0} °C at most. The info board shows the temperature in the room after “Inside”. But the smoke has to get out: build a chimney.
 Was ein Feuer schafft
 	What a fire can do
 Schmelzofen, Rennofen, Esse
