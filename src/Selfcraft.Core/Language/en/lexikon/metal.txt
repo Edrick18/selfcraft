@@ -448,8 +448,8 @@ Zu kaltes Metall nimmt keinen Schlag an: zurück in die Esse.
 	Metal that is too cold does not respond to blows: back into the forge with it.
 Luppen und Blasenstahl haben Schlacke. Sie geht nur durch Trennen ab.
 	Blooms and blister steel contain slag. Only splitting gets rid of it.
-An Werkzeug und Waffen kommt beim Abnehmen ein Stock als Stiel, auch bei gegossenen. Ohne Stock im Gepäck bleibt das Stück liegen. Zange und Meißel brauchen keinen.
-	When you take off a tool or weapon, a stick is added as its handle. This also goes for cast ones. Without a stick in your inventory the piece stays where it is. Tongs and chisels don't need one.
+Von Werkzeug und Waffen entsteht am Amboss und in der Gussform nur der Kopf. Im Raster setzt du ihn auf einen Stock. Zange und Meißel sind gleich fertig.
+	Tools and weapons come off the anvil and out of the mold as heads only. In the crafting grid you set the head on a stick. Tongs and chisels are finished right away.
 Jeder Schlag auf einen Würfel kostet den Hammer 1 Haltbarkeit, auch wenn sich nichts bewegt. Schlägst du das letzte Metall weg, ist das Stück verloren.
 	Every strike on a cube costs the hammer 1 durability, even if nothing moves. If you knock away the last of the metal, the piece is lost.
 das Metall rund um den getroffenen Würfel sinkt in Lücken daneben oder spritzt auseinander. In der untersten Schicht bewirkt er nichts

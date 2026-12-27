@@ -34,8 +34,6 @@ Angeboten.
 # {0} a.CutPercent
 Anteil am Verkauf: {0} %
 	Cut of the sale: {0} %
-Auktionshaus
-	Auction house
 # {0} waiting
 Auktionshaus ({0} abzuholen)
 	Auction house ({0} to collect)

@@ -75,7 +75,7 @@ public static class MarkRules
     /// </summary>
     public static BlockPos? Aim(IBlockAccess world, Vec3d eye, Vec3d look)
     {
-        var hit = VoxelRaycast.Cast(world, eye, look, Reach, VoxelRaycast.IsSelectable);
+        var hit = VoxelRaycast.Cast(world, eye, look, Reach, VoxelRaycast.IsSelectable, fit: true);
         if (hit is { } h && OfBlock(world.GetBlock(h.Block.X, h.Block.Y, h.Block.Z)) is not null) return h.Block;
         var water = VoxelRaycast.Cast(world, eye, look, Reach, BlockRegistry.IsLiquid);
         return water is { } w && (hit is null || w.Distance < hit.Value.Distance) ? w.Block : hit?.Block;

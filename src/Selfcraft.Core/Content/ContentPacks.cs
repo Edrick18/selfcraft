@@ -19,6 +19,7 @@ public static class ContentPacks
         new TradePack(), new RidingPack(), new WildlifePack(), new ToolsPack(), new WaterPack(), new OrchardPack(), new OresPack(), new ChemistryPack(), new BlastingPack(),
         new ClothingPack(), new WeatherPack(), new ChestsPack(), new ForagePack(), new WritingPack(), new ThrownPack(), new ProtectionPack(), new ExplorePack(), new ClassesPack(),
         new ModesPack(),
+        new HeadsPack(),
     ];
 
     /// <summary>Alle Pakete, in der Reihenfolge von <see cref="ContentId"/>.</summary>

@@ -75,6 +75,7 @@ public static class Hardening
         foreach (var m in Boards.SawMetals) sorts[Boards.SawOf(m)] = Of(m, true); // gehärtet wird die fertige Säge, nicht das Blatt allein
         foreach (var (id, m) in MoreParts) sorts[id] = Of(m, true);
         foreach (var m in Content.ToolItems.Metals4) sorts[Content.ToolItems.ShearsOf(m)] = sorts[Content.ToolItems.WrenchOf(m)] = Of(m, true); // Paket Tools
+        foreach (var (head, tool, _, _) in Content.ToolHeads.All) sorts[head] = sorts[tool]; // der Kopf hält Hitze und Härtung
         return sorts;
     });
 

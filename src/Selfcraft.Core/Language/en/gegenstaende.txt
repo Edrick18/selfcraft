@@ -166,9 +166,6 @@ Antrieb: {0}
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
 Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C
 	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C
-# {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
-Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
-	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C. It gets threadbare as you wear it and can be mended with the sewing kit
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#, {2} armor.Cooling:0.#
 Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C, gegen Hitze {2} °C
 	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C, {2} °C against heat
@@ -176,17 +173,20 @@ Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärm
 Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C, gegen Hitze {2} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
 	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C, {2} °C against heat. It gets threadbare as you wear it and can be mended with the sewing kit
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
+Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
+	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C. It gets threadbare as you wear it and can be mended with the sewing kit
+# {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
 Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C
 	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C
-# {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
-Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
-	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C. It gets threadbare as you wear it and can be mended with the sewing kit
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#, {2} armor.Cooling:0.#
 Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C, gegen Hitze {2} °C
 	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C, {2} °C against heat
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#, {2} armor.Cooling:0.#
 Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C, gegen Hitze {2} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
 	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C, {2} °C against heat. It gets threadbare as you wear it and can be mended with the sewing kit
+# {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
+Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
+	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C. It gets threadbare as you wear it and can be mended with the sewing kit
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Protection * 100:0
 Anziehen: Umschalt+Klick oder ins Rüstungsfeld ({0}), schützt {1} %
 	To wear: Shift+click or put it in the armor slot ({0}), protects {1}%
@@ -460,8 +460,6 @@ Beilkopf aus {0}
 	{0} axe head
 Beim Auspressen von Honigwaben, mit der Hand über einem Eimer oder in der Obstpresse; füllt die Öllampe wie Talg, wird zu Kerzen und Wachsplatten und versiegelt den Steintopf
 	From pressing honeycombs, by hand over a bucket or in the fruit press; fills the oil lamp like tallow, becomes candles and wax sheets, and seals the crock
-Beim Herausnehmen kommt ein Stock als Stiel daran.
-	When you take it out, a stick is added as the handle.
 # {0} with
 Beimpfter Zuchtsack mit {0}
 	Inoculated grow bag with {0}
@@ -848,8 +846,8 @@ den Behelfspanzer
 Den Blasenstahl in der Esse (Feld „Erhitzen“) glühend machen, auf den Amboss legen und die Schlacke abschlagen, bis ein Barren bleibt. Schmiedbar ab {0} °C.
 	Heat the blister steel in the forge (“Heat” slot) until it glows, lay it on the anvil and knock off the slag until an ingot is left. Can be forged from {0} °C.
 # {0} Forging.WorkableFrom(r.Metal):0
-Den Blasenstahl in der Esse (Feld „Erhitzen“) glühend machen, auf den Amboss legen und die Schlacke abschlagen, bis ein Barren bleibt. Schmiedbar ab {0} °C. Beim Abnehmen kommt ein Stock als Stiel daran.
-	Heat the blister steel in the forge (“Heat” slot) until it glows, lay it on the anvil and knock off the slag until an ingot is left. Can be forged from {0} °C. When you take it off, a stick is added as the handle.
+Den Blasenstahl in der Esse (Feld „Erhitzen“) glühend machen, auf den Amboss legen und die Schlacke abschlagen, bis ein Barren bleibt. Schmiedbar ab {0} °C. Am Amboss entsteht nur der Kopf; den Stock als Stiel setzt du im Raster an.
+	Heat the blister steel in the forge (“Heat” slot) until it glows, lay it on the anvil and knock off the slag until an ingot is left. Can be forged from {0} °C. The anvil yields only the head; add the stick in the crafting grid.
 Den Fisch mit Umschalt und Rechtsklick auf den Boden oder einen Tisch legen, das Messer in die Hand nehmen und die rechte Maustaste halten. Große geben mehr. Auch auf dem Brotbrett.
 	Lay the fish on the ground or a table with Shift and right-click, take the knife in your hand and hold the right mouse button. Large ones give more. Also works on the breadboard.
 # {0} Cooking.SealedKeeps
@@ -927,8 +925,8 @@ Die Haut mit Umschalt und Rechtsklick auf den Boden legen, das Messer in die Han
 Die Luppe in der Esse (Feld „Erhitzen“) glühend machen, auf den Amboss legen und die Schlacke abschlagen, bis ein Barren bleibt. Schmiedbar ab {0} °C.
 	Heat the bloom in the forge (“Heat” slot) until it glows, lay it on the anvil and knock off the slag until an ingot is left. Can be forged from {0} °C.
 # {0} Forging.WorkableFrom(r.Metal):0
-Die Luppe in der Esse (Feld „Erhitzen“) glühend machen, auf den Amboss legen und die Schlacke abschlagen, bis ein Barren bleibt. Schmiedbar ab {0} °C. Beim Abnehmen kommt ein Stock als Stiel daran.
-	Heat the bloom in the forge (“Heat” slot) until it glows, lay it on the anvil and knock off the slag until an ingot is left. Can be forged from {0} °C. When you take it off, a stick is added as the handle.
+Die Luppe in der Esse (Feld „Erhitzen“) glühend machen, auf den Amboss legen und die Schlacke abschlagen, bis ein Barren bleibt. Schmiedbar ab {0} °C. Am Amboss entsteht nur der Kopf; den Stock als Stiel setzt du im Raster an.
+	Heat the bloom in the forge (“Heat” slot) until it glows, lay it on the anvil and knock off the slag until an ingot is left. Can be forged from {0} °C. The anvil yields only the head; add the stick in the crafting grid.
 # {0} Wild
 Die Schafgarbe (weiße Dolden an grünem Stiel) {0}
 	Yarrow (white flower clusters on a green stem) {0}
@@ -4435,6 +4433,8 @@ Trockengras
 	Dry grass
 Trockengras, das ein Pilz durchwachsen hat: Damit zieht man neue Pilze derselben Art, und eine Portion reicht für den nächsten Steintopf
 	Dry grass that a mushroom has grown through: use it to grow new mushrooms of the same kind; one portion is enough for the next crock
+Trockenmauer oder Fels
+	dry stone wall or rock
 Trockenmauer Steinmauer
 	Dry stone wall
 trocknen
@@ -5194,7 +5194,7 @@ Zündhütchen
 # {0} Casting.UnitsPerIngot, {1} Casting.UnitsPerNugget, {2} GunItems.LeadMelts:0
 {0} Einheiten Blei (ein Brocken {1}), beide Erze gemischt, wie es kommt. Blei schmilzt schon ab {2} °C, Feuerholz genügt; nicht mit anderen Metallen mischen. Der Tiegel steht in der Feuerstelle, gegossen wird mit Rechtsklick auf die Barrenform am Boden.
 	{0} units of lead (one chunk is {1}), both ores mixed in any amounts. Lead melts at just {2} °C, so firewood is enough; do not mix it with other metals. The crucible sits in the campfire, and you pour by right-clicking the ingot mold on the ground.
-# {0} cost, {1} Casting.UnitsPerIngot, {2} how + handle
+# {0} cost, {1} Casting.UnitsPerIngot, {2} how
 {0} Einheiten Bronze (ein Barren {1}). {2}
 	{0} units of bronze (one ingot is {1}). {2}
 # {0} CrystalOres.Units(kind, grade)
@@ -5203,7 +5203,7 @@ Zündhütchen
 # {0} CrystalOres.Units(kind, grade)
 {0} Einheiten Kupfer
 	{0} units of copper
-# {0} cost, {1} Casting.UnitsPerNugget, {2} Casting.UnitsPerIngot, {3} how + handle
+# {0} cost, {1} Casting.UnitsPerNugget, {2} Casting.UnitsPerIngot, {3} how
 {0} Einheiten Kupfer (ein Brocken {1}, ein Barren {2}). {3}
 	{0} units of copper (one chunk is {1}, one ingot is {2}). {3}
 # {0} CrystalOres.Units(kind, grade)
@@ -5215,7 +5215,7 @@ Zündhütchen
 # {0} Chunks(id).Count * Casting.UnitsPerNugget, {1} MetalOf(SortOf(id))
 {0} Einheiten {1}
 	{0} units of {1}
-# {0} cost, {1} m.Name, {2} Casting.UnitsPerIngot, {3} how + handle
+# {0} cost, {1} m.Name, {2} Casting.UnitsPerIngot, {3} how
 {0} Einheiten {1} (ein Barren {2}), nicht mit anderen Metallen mischen. {3}
 	{0} units of {1} (one ingot is {2}), do not mix with other metals. {3}
 # {0} small
@@ -5408,8 +5408,8 @@ Zündhütchen
 {0} Würfel ({1} Barren). Den Barren in der Esse (Feld „Erhitzen“) glühend machen, mit Rechtsklick auf den Amboss legen, Vorlage wählen und mit dem Hammer formen. Schmiedbar ab {2} °C.
 	{0} cubes ({1} {1?ingot|ingots}). Heat the ingot in the forge (“Heat” slot) until it glows, right-click the anvil to lay it on, choose a pattern and shape it with the hammer. Can be forged from {2} °C.
 # {0} r.Volume, {1} r.Ingots, {2} Forging.WorkableFrom(r.Metal):0
-{0} Würfel ({1} Barren). Den Barren in der Esse (Feld „Erhitzen“) glühend machen, mit Rechtsklick auf den Amboss legen, Vorlage wählen und mit dem Hammer formen. Schmiedbar ab {2} °C. Beim Abnehmen kommt ein Stock als Stiel daran.
-	{0} cubes ({1} {1?ingot|ingots}). Heat the ingot in the forge (“Heat” slot) until it glows, right-click the anvil to lay it on, choose a pattern and shape it with the hammer. Can be forged from {2} °C. When you take it off, a stick is added as the handle.
+{0} Würfel ({1} Barren). Den Barren in der Esse (Feld „Erhitzen“) glühend machen, mit Rechtsklick auf den Amboss legen, Vorlage wählen und mit dem Hammer formen. Schmiedbar ab {2} °C. Am Amboss entsteht nur der Kopf; den Stock als Stiel setzt du im Raster an.
+	{0} cubes ({1} {1?ingot|ingots}). Heat the ingot in the forge (“Heat” slot) until it glows, right-click the anvil to lay it on, choose a pattern and shape it with the hammer. Can be forged from {2} °C. The anvil yields only the head; add the stick in the crafting grid.
 # {0} tin
 {0} Zinn
 	{0} tin
@@ -5642,5 +5642,3 @@ Zündhütchen
 	– too much tin for bronze
 – zu wenig Zinn für Bronze
 	– too little tin for bronze
-Trockenmauer oder Fels
-	dry stone wall or rock

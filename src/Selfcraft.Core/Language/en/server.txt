@@ -185,6 +185,8 @@ Auf welchem Bildschirm das Spiel steht.
 	Which screen the game is shown on.
 Auflösung
 	Resolution
+Auktionshaus
+	Auction house
 # {0} Address(outside, Port)
 Aus dem Internet: {0}
 	From the internet: {0!}
@@ -663,8 +665,12 @@ Die {0} wurde heute schon gemolken.
 	The {0} has already been milked today.
 Diese Wabe ist noch nicht voll.
 	This comb is not full yet.
+Dieser Block ist verschlossen.
+	This block is locked.
 Dieses Feuer wird dafür nicht heiß genug
 	This fire does not get hot enough for that
+Dir ist zu heiß, du wachst auf.
+	You are too hot and wake up.
 Dir ist zu kalt zum Einschlafen.
 	You are too cold to fall asleep.
 display
@@ -680,8 +686,6 @@ Du bist nicht müde.
 	You are not tired.
 Du frierst und wachst auf.
 	You are freezing and wake up.
-Dir ist zu heiß, du wachst auf.
-	You are too hot and wake up.
 # {0} danger
 Du kannst nicht schlafen, {0} ist in der Nähe.
 	You cannot sleep: {0} is nearby.
@@ -1261,28 +1265,6 @@ In welcher Gegend der Welt du aufwachst.
 	In which region of the world you wake up.
 Info-Tafel
 	Info board
-Bildrate anzeigen
-	Show frame rate
-Kreativ: etwas langsamer
-	Creative: a little slower
-Kreativ: etwas schneller
-	Creative: a little faster
-Kreativ: langsamer
-	Creative: slower
-Kreativ: schneller
-	Creative: faster
-Länge der Welt
-	World length
-Von Nord nach Süd. Die Welt liegt um ihre Mitte; dahinter ist nichts.
-	From north to south. The world lies around its centre; beyond it there is nothing.
-Von West nach Ost. Die Welt liegt um ihre Mitte; dahinter ist nichts.
-	From west to east. The world lies around its centre; beyond it there is nothing.
-Zeigt oben links, wie viele Bilder je Sekunde das Spiel gerade zeichnet.
-	Shows in the top left how many frames per second the game is drawing.
-Zeigt oben rechts, wo du stehst und in welche Himmelsrichtung du schaust, wenn die Welt das erlaubt.
-	Shows at the top right where you stand and which direction you face, if the world allows it.
-Zeigt unter dem Fadenkreuz, was die Tasten an dieser Stelle tun.
-	Shows below the crosshair what the keys do at this spot.
 # {0} Whole(st.Inside)
 Innen {0} °C
 	Inside {0} °C
@@ -1440,6 +1422,14 @@ Kraft: {0} erzeugt, {1} gebraucht
 	Shaft power: {0} produced, {1} needed
 Kreativ
 	Creative
+Kreativ: etwas langsamer
+	Creative: a little slower
+Kreativ: etwas schneller
+	Creative: a little faster
+Kreativ: langsamer
+	Creative: slower
+Kreativ: schneller
+	Creative: faster
 Kupfer an der Oberfläche
 	Copper on the surface
 Kurze Monate bringen den Winter früher.
@@ -1564,6 +1554,8 @@ Lädt nicht: {0}
 # {0} ItemRegistry.Get(tool.Id).Name, {1} Span(tool.Data / (ElectricItems.ChargePerSecond * g.Ratio))
 Lädt {0}, voll in {1}
 	Charging {0}, full in {1}
+Länge der Welt
+	World length
 Länge eines Tages
 	Length of a day
 Läuft leer
@@ -1630,6 +1622,8 @@ Mehr passt nicht hinein.
 	No more fits in.
 Mehr Segelsätze passen nicht an diesen Rotor.
 	No more sail sets fit on this rotor.
+Meißeln
+	Chiseling
 # {0} c.Setting2, {1} ItemRegistry.Get((ushort)c.Setting).Name
 Meldet, wenn weniger als {0} × {1} im Lager sind
 	Signals when there are fewer than {0} × {1} in storage
@@ -1776,6 +1770,8 @@ Oberfläche ausblenden
 	Hide interface
 Offen: Man kann über den Rand ins Leere fallen. Gesperrt: Niemand kommt hinüber.
 	Open: you can fall off the edge into nothing. Blocked: nobody gets across.
+Ohne Jahreszeiten bleibt es das ganze Jahr bei dieser.
+	With seasons off, this one lasts the whole year.
 ohne Kraft von Hand
 	by hand without shaft power
 Ohne Passwort kann jeder beitreten, der den Server erreicht. „Password“ in serverconfig.json setzt eins.
@@ -1787,8 +1783,6 @@ Ohne Tiegel schmilzt nichts
 # {0} GunParts.SlotName(m.Slot)
 Ohne {0} geht es nicht.
 	It does not work without the {0@Waffe}.
-Ohne Jahreszeiten bleibt es das ganze Jahr bei dieser.
-	With seasons off, this one lasts the whole year.
 Ohne: Es bleibt das ganze Jahr bei einer Jahreszeit.
 	Off: one season lasts the whole year.
 # {0} pack.Key, {1} hook, {2} e.Message
@@ -2231,6 +2225,10 @@ von herabfallendem Sand oder Kies erschlagen
 	was crushed by falling sand or gravel
 von Kakteen zerstochen
 	was pricked to death by cacti
+Von Nord nach Süd. Die Welt liegt um ihre Mitte; dahinter ist nichts.
+	From north to south. The world lies around its centre; beyond it there is nothing.
+Von West nach Ost. Die Welt liegt um ihre Mitte; dahinter ist nichts.
+	From west to east. The world lies around its centre; beyond it there is nothing.
 Vor der Wand ist kein Boden.
 	There is no ground in front of the wall.
 Vor der Wand ist kein Platz.
@@ -2752,9 +2750,6 @@ Zwischen den Walzen liegt schon etwas.
 # {0} Degrees(t), {1} rate * 100:0
 {0}: Essen verdirbt mit {1} %
 	{0}: food spoils at {1}% speed
-# {0} ItemRegistry.Get(made).Name
-{0}: Für den Stiel fehlt ein Stock. Das Stück bleibt liegen, bis du einen dabeihast.
-	{0}: a stick for the handle is missing. The piece stays here until you have one with you.
 # {0} name, {1} single.MeltPoint:0
 {0}: gart ab {1} °C
 	{0}: cooks from {1} °C
@@ -2830,10 +2825,10 @@ Zwischen den Walzen liegt schon etwas.
 	everywhere
 Überall wärmer oder kälter.
 	Warmer or colder everywhere.
-Überleben
-	Survival
 überhitzt
 	overheated
+Überleben
+	Survival
 Überleben und Werkzeug
 	Survival and tools
 # {0} wish, {1} rule.Name, {2} choices

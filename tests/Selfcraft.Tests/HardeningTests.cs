@@ -41,7 +41,7 @@ public static class HardeningTests
             Assert.True(!Hardening.Hardenable(id) && !Hardening.HoldsHeat(id), ItemRegistry.Get(id).Name);
         // Wer Hitze in Extra trägt, darf es für nichts anderes brauchen, und liegt einzeln im Feld
         foreach (var d in ItemRegistry.All.Where(d => Hardening.HoldsHeat(d.Id)))
-            Assert.True(d.Tool is not null && ItemRegistry.MaxStack(d.Id) == 1 && !ElectricItems.IsPowered(d.Id) && Heat.CarriesHeat(d.Id), d.Name);
+            Assert.True((d.Tool is not null || Selfcraft.Core.Content.ToolHeads.ToolOf(d.Id) != 0) && ItemRegistry.MaxStack(d.Id) == 1 && !ElectricItems.IsPowered(d.Id) && Heat.CarriesHeat(d.Id), d.Name);
     }
 
     [Test]
@@ -194,7 +194,7 @@ public static class HardeningTests
             float Front(IEnumerable<ModelBox> of) => of.Sum(b => (b.X1 - b.X0) * (b.Y1 - b.Y0));
             float share = Front(tinted) / Front(boxes.Where(b => IsNew(b.Tile) || b.Tile == ToolMaterials.SurfaceTile(metal) || b.Tile == ToolMaterials.EdgeTile(metal)));
             Assert.True(share < 0.45f, $"{d.Name}: {share:P0} des Metalls sind angelaufen, das ist kein Saum mehr");
-            Assert.True(tinted.All(b => b.Y0 > -3.6f), d.Name + ": Griff, Knauf und Parierstange bleiben blank");
+            Assert.True(Selfcraft.Core.Content.ToolHeads.ToolOf(d.Id) != 0 || tinted.All(b => b.Y0 > -3.6f), d.Name + ": Griff, Knauf und Parierstange bleiben blank");
             // Das Bild im Fach: derselbe Umriss, andere Farben
             byte[] normal = TextureAtlas.ToolIconRgba(d.Id, 0), other = TextureAtlas.ToolIconRgba(d.Id, brittle), third = TextureAtlas.ToolIconRgba(d.Id, done);
             Assert.True(!normal.SequenceEqual(other) && !normal.SequenceEqual(third) && !other.SequenceEqual(third), d.Name + ": das Bild zeigt es");
@@ -533,7 +533,7 @@ public static class HardeningTests
             () => g.Anna.ClickSlot(SlotArea.Container, vessel, 2), ItemIds.CrucibleMolten, 1, () => g.Slot(fire, vessel).IsEmpty);
 
         // Gussform: der Guss kommt so heiß heraus wie die Form
-        ushort cast = Metals.Tool(Metal.Copper, MetalTool.Pickaxe);
+        ushort cast = Metals.CastResult(MoldShape.Pickaxe, Metal.Copper);
         g.Grab("Gussform", () =>
         {
             Handle();
@@ -881,14 +881,14 @@ public static class HardeningTests
                 g.Tongs(false);
                 g.Server.PutInContainerForTest(anvil, ContainerRules.AnvilInputSlot, Heat.With(g.Anna.Anvils[anvil].Item, 1200));
                 g.Anna.SmithMove(anvil, plan[^1]);
-                g.Wait(() => g.Slot(anvil, ContainerRules.AnvilInputSlot).Id == SteelSword, "fertig, es liegt heiß auf dem Amboss");
-                Assert.True(g.Have(SteelSword) == 0 && Heat.Of(g.Slot(anvil, ContainerRules.AnvilInputSlot)) > 900 && g.Server.SmithPieceCount == 0, "niemand hat es angefasst");
-                g.Server.SetSlotForTest("Anna", 5, new ItemStack(ItemIds.Stick, 1)); // für den Stiel
+                ushort blade = Selfcraft.Core.Content.ToolHeads.HeadOf(SteelSword); // vom Amboss kommt nur die Klinge
+                g.Wait(() => g.Slot(anvil, ContainerRules.AnvilInputSlot).Id == blade, "fertig, es liegt heiß auf dem Amboss");
+                Assert.True(g.Have(blade) == 0 && Heat.Of(g.Slot(anvil, ContainerRules.AnvilInputSlot)) > 900 && g.Server.SmithPieceCount == 0, "niemand hat es angefasst");
                 g.Tongs(true);
                 g.Hold(ItemStack.Empty);
                 g.Anna.UseBlock(anvil);
-                g.Wait(() => g.Have(SteelSword) == 1 && !g.Anna.Anvils.ContainsKey(anvil), "mit der Zange heruntergenommen");
-                Assert.Equal(HardState.Plain, Hardening.StateOf(g.Anna.Inventory.Snapshot().First(x => x.Id == SteelSword)), "ungehärtet");
+                g.Wait(() => g.Have(blade) == 1 && !g.Anna.Anvils.ContainsKey(anvil), "mit der Zange heruntergenommen");
+                Assert.Equal(HardState.Plain, Hardening.StateOf(g.Anna.Inventory.Snapshot().First(x => x.Id == blade)), "ungehärtet");
 
                 // Wieder erhitzen: im Fenster der Esse hinein; mit der Zange heraus, wenn es orange glüht
                 g.Server.ClearInventoryForTest("Anna");

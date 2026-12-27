@@ -52,24 +52,6 @@
 	/land list shows your claims, /land info whose land you are standing on.
 /pvp an|Spieler können einander mit Hand, Klinge, Pfeil, Speer, Schleuder, Schusswaffen und Sprengungen verletzen (/pvp aus: nicht; Bienen und Feuer treffen trotzdem)
 	/pvp on|players can hurt each other with hands, blades, arrows, spears, slings, firearms and explosions (/pvp off: they cannot; bees and fire still hit)
-Maschinen, Türen und Fahrzeuge
-	Machines, doors and vehicles
-Trichter, Greifarme, Lagerleitungen, Elektroherde und Fertiger nehmen aus verschlossenen Behältern nur, wenn sie jemandem gehören, der öffnen darf: Verstärke sie oder stelle sie auf sein beanspruchtes Land.
-	Hoppers, grabbers, storage pipes, electric stoves and crafters only take from locked containers if they belong to someone who may open them: reinforce them or place them on that person's claimed land.
-Aus beanspruchtem Land holt nur eine Maschine etwas, die selbst auf Land desselben Besitzers steht.
-	Only a machine standing on land of the same owner takes anything out of claimed land.
-Ein verschlossenes Tor stellen Türantrieb und Hebel nur für die, die öffnen dürfen.
-	A door drive or a lever only moves a locked gate for those who may open it.
-Karren, Boote, Loren und Tiere auf fremdem Land nutzt nur, wer dort benutzen darf; aufheben darf sie nur, wer dort bauen darf.
-	Carts, boats, mine carts and animals on someone else's land can only be used by those allowed to use things there; only those allowed to build there may pick them up.
-Ein Bett, eine große Truhe oder eine Maschine aus mehreren Teilen zählt ganz: Ragt ein Teil auf fremdes Land, geht weder Setzen noch Abbauen.
-	A bed, a large chest or a machine of several parts counts as a whole: if one part reaches onto someone else's land, it can neither be placed nor broken.
-Das ragt auf fremdes Land.
-	That would reach onto someone else's land.
-Mehr als 10 Gruppen legt niemand an.
-	Nobody creates more than 10 groups.
-Die Gruppe hat schon 100 offene Einladungen.
-	The group already has 100 pending invitations.
 /unban <Spieler>|hebt die Sperre auf
 	/unban <player>|lifts the ban
 /whitelist add <Spieler>|setzt ihn auf die Liste (remove nimmt ihn herunter)
@@ -96,13 +78,13 @@ Am Amboss aus einem Barren. Verstärkt Blöcke.
 	From an ingot at the anvil. Reinforces blocks.
 Auf einen verstärkten Block, den du verstärkt hast: geduckt Rechtsklick mit dem Schloss. Türen, Truhen, Öfen, Fässer und alles andere mit Inhalt öffnet dann nur noch, wer freigegeben ist. Aufbrechen kann man ihn weiterhin, Schlag für Schlag. Fällt die Stärke auf null, ist auch das Schloss hin. Einen Schlüssel als Ding gibt es nicht: Wer öffnen darf, steht beim Server.
 	On a reinforced block that you reinforced: sneak and right-click with the padlock. Doors, chests, furnaces, barrels and everything else that holds things can then only be opened by those who have access. It can still be broken open, blow by blow. When the strength reaches zero, the lock is gone too. There is no key item: the server keeps track of who may open it.
+Aus beanspruchtem Land holt nur eine Maschine etwas, die selbst auf Land desselben Besitzers steht.
+	Only a machine standing on land of the same owner takes anything out of claimed land.
 # {0} s.Width, {1} s.Height, {2} s.Depth
 Auswahl: {0} × {1} × {2} Blöcke.
 	Selection: {0} × {1} × {2} blocks.
 Befehl|Wirkung
 	Command|Effect
-Dein Spiel hat einen geheimen Schlüssel (identity.key im Spielordner), der nie verschickt wird. Beim ersten Beitritt merkt sich der Server zu deinem Namen das passende Gegenstück. Danach kommt unter diesem Namen nur herein, wer den Schlüssel hat. Gehst du auf einen anderen Rechner, nimm die Datei mit, oder ein Verwalter gibt den Namen mit /name frei <Spieler> wieder frei.
-	Your game has a secret key (identity.key in the game folder) that is never sent. On your first join the server remembers its counterpart for your name. From then on only someone with that key gets in under this name. If you move to another computer, take the file with you, or an admin frees the name with /name release <player>.
 Besucher
 	visitor
 besucher|sich umsehen und schreiben, sonst nichts
@@ -123,6 +105,10 @@ Das Land ist beansprucht.
 	The land is claimed.
 Das lässt sich nicht verstärken.
 	That cannot be reinforced.
+Das ragt auf fremdes Land.
+	That would reach onto someone else's land.
+Dein Spiel hat einen geheimen Schlüssel (identity.key im Spielordner), der nie verschickt wird. Beim ersten Beitritt merkt sich der Server zu deinem Namen das passende Gegenstück. Danach kommt unter diesem Namen nur herein, wer den Schlüssel hat. Gehst du auf einen anderen Rechner, nimm die Datei mit, oder ein Verwalter gibt den Namen mit /name frei <Spieler> wieder frei.
+	Your game has a secret key (identity.key in the game folder) that is never sent. On your first join the server remembers its counterpart for your name. From then on only someone with that key gets in under this name. If you move to another computer, take the file with you, or an admin frees the name with /name release <player>.
 # {0} string.Join(", ", mine)
 Deine Gruppen: {0}
 	Your groups: {0}
@@ -152,6 +138,8 @@ Der Name {0} ist wieder frei.
 	The name {0} is free again.
 Die Gruppe gibt es schon.
 	That group already exists.
+Die Gruppe hat schon 100 offene Einladungen.
+	The group already has 100 pending invitations.
 # {0} parts[3]
 Die Gruppe heißt jetzt {0}.
 	The group is now called {0}.
@@ -174,8 +162,6 @@ Die Gästeliste gilt nicht mehr.
 	The whitelist is off.
 Die Gästeliste gilt: Herein kommt nur, wer darauf steht.
 	The whitelist is on: only players on it get in.
-Dieser Block ist verschlossen.
-	This block is locked.
 Dieser Name gehört auf diesem Server einem anderen Spieler. Nimm einen anderen Namen; wer den Server verwaltet, kann ihn mit /name frei freigeben.
 	This name belongs to another player on this server. Choose another name; whoever runs the server can free it with /name release.
 # {0} claim.OwnerName, {1} claim.Name, {2} RightName(sender.IsAdmin ? ClaimRight.All : claim.RightOf(me…
@@ -221,6 +207,10 @@ Ecke gesetzt. Jetzt die andere.
 	Corner set. Now the other one.
 Ein Barren wirkt wie die Nägel und Bänder desselben Metalls und kostet viermal so viel; Gold und Silber wirken als Barren nicht. Nicht verstärken lassen sich Pflanzen, Laub, Wasser, Schnee, Sand und Kies. Sprengungen nehmen zwei Punkte, Feuer fängt Verstärktes nicht.
 	An ingot works like the nails and strips of the same metal and costs four times as much; gold and silver do not work as ingots. Plants, leaves, water, snow, sand and gravel cannot be reinforced. Explosions take two points, fire does not catch on reinforced blocks.
+Ein Bett, eine große Truhe oder eine Maschine aus mehreren Teilen zählt ganz: Ragt ein Teil auf fremdes Land, geht weder Setzen noch Abbauen.
+	A bed, a large chest or a machine of several parts counts as a whole: if one part reaches onto someone else's land, it can neither be placed nor broken.
+Ein verschlossenes Tor stellen Türantrieb und Hebel nur für die, die öffnen dürfen.
+	A door drive or a lever only moves a locked gate for those who may open it.
 Ein weiteres Gebiet muss an eines deiner Gebiete angrenzen.
 	A further area has to touch one of your areas.
 eingeschränkter Spieler
@@ -285,6 +275,8 @@ In beanspruchtem Land baut, gräbt und benutzt nur, wer darf; Verwalter dürfen 
 # {0} RightName(claim.Everyone)
 Jeder darf hier jetzt: {0}.
 	Everyone may now: {0} here.
+Karren, Boote, Loren und Tiere auf fremdem Land nutzt nur, wer dort benutzen darf; aufheben darf sie nur, wer dort bauen darf.
+	Carts, boats, mine carts and animals on someone else's land can only be used by those allowed to use things there; only those allowed to build there may pick them up.
 Konsole
 	console
 Kupfer|150
@@ -295,8 +287,12 @@ Land beanspruchen ist in dieser Welt abgeschaltet.
 	Claiming land is turned off in this world.
 Land beanspruchen: /land claim new, start, end, grow <Richtung> [Blöcke], shrink, add, save [Name], load <Nr>, cancel; /land claim grant <Spieler> traverse|use|all, revoke <Spieler>, grantgroup <Gruppe> <Recht>, allowuseeveryone true|false; /land list, /land info, /land free <Nr> confirm
 	Claiming land: /land claim new, start, end, grow <direction> [blocks], shrink, add, save [name], load <no>, cancel; /land claim grant <player> traverse|use|all, revoke <player>, grantgroup <group> <right>, allowuseeveryone true|false; /land list, /land info, /land free <no> confirm
+Maschinen, Türen und Fahrzeuge
+	Machines, doors and vehicles
 Material|Stärke
 	Material|Strength
+Mehr als 10 Gruppen legt niemand an.
+	Nobody creates more than 10 groups.
 Meteoreisen|1000
 	Meteoric iron|1000
 Mit deiner Rolle kannst du kein Land beanspruchen.
@@ -403,6 +399,8 @@ Stell dich in dein Land oder lade es mit /land claim load <Nr>.
 # {0} r.Strength
 Stärke {0}
 	Strength {0}
+Trichter, Greifarme, Lagerleitungen, Elektroherde und Fertiger nehmen aus verschlossenen Behältern nur, wenn sie jemandem gehören, der öffnen darf: Verstärke sie oder stelle sie auf sein beanspruchtes Land.
+	Hoppers, grabbers, storage pipes, electric stoves and crafters only take from locked containers if they belong to someone who may open them: reinforce them or place them on that person's claimed land.
 # {0} by
 Verschlossen und verstärkt von {0}
 	Locked and reinforced by {0}

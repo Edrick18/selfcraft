@@ -88,7 +88,7 @@ public static class MetalTests
         Assert.True(BlockDrops.Roll(BlockIds.CopperOre, Pick(Metal.Copper), rng).Any(s => s.Id == OreLumps.Of(BlockIds.CopperOre)), "Kupfererz mit Kupfer");
         Assert.True(BlockDrops.Roll(BlockIds.Granite, Pick(null), rng).Count == 0 && BlockDrops.Roll(BlockIds.Granite, null, rng).Count == 0,
             "Gestein nicht ohne Kupferspitzhacke");
-        Assert.Equal(BlockIds.Granite, BlockDrops.Roll(BlockIds.Granite, Pick(Metal.Copper), rng).Single().Id, "Granit mit Kupfer");
+        Assert.Equal(ItemIds.StoneChunk, BlockDrops.Roll(BlockIds.Granite, Pick(Metal.Copper), rng).Single().Id, "Granit mit Kupfer gibt Brocken");
         Assert.True(BlockDrops.Roll(BlockIds.TinOre, Pick(null), rng).Count == 0, "Zinn nicht mit Feuerstein");
         Assert.True(BlockDrops.Roll(BlockIds.TinOre, Pick(Metal.Copper), rng).Any(s => s.Id == OreLumps.Of(BlockIds.TinOre)), "Zinn mit Kupfer");
         Assert.True(BlockDrops.Roll(BlockIds.IronOre, Pick(Metal.Copper), rng).Count == 0, "Eisen nicht mit Kupfer");
@@ -161,7 +161,7 @@ public static class MetalTests
             a.ClickSlot(SlotArea.Inventory, SlotOf(Metals.Mold(MoldShape.Pickaxe)), 2);
             Pump();
             a.ClickSlot(SlotArea.Inventory, SlotOf(bronze), 2);
-            ushort pick = Metals.Tool(Metal.Bronze, MetalTool.Pickaxe);
+            ushort pick = Metals.CastResult(MoldShape.Pickaxe, Metal.Bronze);
             Assert.Eventually(() => a.Container is { } c && c.Slots[ContainerRules.SmelterOutputSlot].Id == pick, Pump, "Bronzespitzhacke gegossen");
             Assert.Eventually(() => server.MeltAt(spot).Bronze == 5 && a.Container!.Info.Contains("5 Bronze"), Pump,
                 "acht Einheiten geschmolzen, drei vergossen: fünf bleiben flüssig, die Anzeige nennt sie");

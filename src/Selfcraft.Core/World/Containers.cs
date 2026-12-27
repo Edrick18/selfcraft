@@ -288,7 +288,7 @@ public static class ContainerRules
         ContainerKind.Desk => Furniture.DeskSlots,
         ContainerKind.Bloomery => 5,
         ContainerKind.Forge => FireSlots + 1,
-        ContainerKind.CastingMold => 1,
+        ContainerKind.CastingMold => 3, // zwei Formen und der Inhalt der zweiten
         ContainerKind.Anvil => 2,
         ContainerKind.Cart or ContainerKind.MineCart => CartSlots,
         ContainerKind.MineLoco => 1,

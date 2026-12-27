@@ -13,7 +13,7 @@ public readonly record struct RayHit(BlockPos Block, int NormalX, int NormalY, i
 /// <summary>Sucht den ersten Block entlang eines Strahls (Verfahren nach Amanatides und Woo).</summary>
 public static class VoxelRaycast
 {
-    public static RayHit? Cast(IBlockAccess world, Vec3d origin, Vec3d direction, double maxDistance, Func<ushort, bool> isTarget)
+    public static RayHit? Cast(IBlockAccess world, Vec3d origin, Vec3d direction, double maxDistance, Func<ushort, bool> isTarget, bool fit = false)
     {
         var dir = direction.Normalized();
         if (dir == Vec3d.Zero) return null;
@@ -42,6 +42,17 @@ public static class VoxelRaycast
                 {
                     if (g.T > maxDistance) return null;
                     return g is (0, 0, 0, _) ? new RayHit(new BlockPos(x, y, z), nx, ny, nz, g.T) : new RayHit(new BlockPos(x, y, z), g.Nx, g.Ny, g.Nz, g.T);
+                }
+            }
+            // Gezielt wird auf den Kasten des Dings (SelectionBoxes); daran vorbei geht der Blick weiter
+            else if (fit && !Chiseled.Is(id) && isTarget(id) && !(SnowLayers.Is(id) && Roofs.Is(world.GetBlock(x, y - 1, z)))
+                     && SelectionBoxes.Of(world, new BlockPos(x, y, z), id) is { } boxes)
+            {
+                if (SelectionBoxes.Hit(boxes, new Vec3d(origin.X - x, origin.Y - y, origin.Z - z), dir) is { } on)
+                {
+                    if (on.T > maxDistance) return null;
+                    return (on.Nx, on.Ny, on.Nz) == (0, 0, 0) ? new RayHit(new BlockPos(x, y, z), nx, ny, nz, on.T)
+                        : new RayHit(new BlockPos(x, y, z), on.Nx, on.Ny, on.Nz, on.T);
                 }
             }
             else if (isTarget(id) && !(SnowLayers.Is(id) && Roofs.Is(world.GetBlock(x, y - 1, z)))) // Schnee auf dem Dach liegt schräg, der Blick trifft das Dach

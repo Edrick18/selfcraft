@@ -1223,6 +1223,8 @@ Heizdeckenbett
 	Heated blanket bed
 Heizkörper
 	Radiator
+Heiße Quelle
+	Hot spring
 Heißer Lehmbackofen
 	Hot clay oven
 hell

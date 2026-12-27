@@ -357,7 +357,7 @@ public static class Metals
         if (s == MoldShape.Ingot) return m == Metal.Tin || Castable(m) ? Ingot(m) : (ushort)0;
         if (s == MoldShape.Anvil) return m switch { Metal.Copper => BlockIds.CopperAnvil, Metal.Bronze => BlockIds.BronzeAnvil, _ => (ushort)0 };
         if (!Castable(m)) return 0;
-        return Tool(m, (MetalTool)((int)s - 1));
+        return Content.ToolHeads.HeadOf(Tool(m, (MetalTool)((int)s - 1))); // nur der Kopf
     }
 
     /// <summary>Kleinster und größter Anteil Zinn an der Schmelze, damit Kupfer und Zinn zu Bronze werden.</summary>

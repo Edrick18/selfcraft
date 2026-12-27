@@ -128,9 +128,10 @@ public static class GeoHammerTests
         }
         Assert.Equal(All.Length, looks.Distinct().Count(), "vier Metalle, vier Bauarten");
 
-        var first = Recipes.All.Single(r => r.Output.Id == ItemIds.CopperGeoHammer);
+        var own = Recipes.All.Where(r => r.Id < Selfcraft.Core.Content.ToolHeads.FirstRecipe).ToList(); // ohne „Kopf auf Stiel“
+        var first = own.Single(r => r.Output.Id == ItemIds.CopperGeoHammer);
         Assert.True(first.Tool == ToolKind.Hammer && first.Inputs.Contains(Metals.Ingot(Metal.Copper)), "der erste geht mit dem Steinschlägel, vor dem Amboss");
-        Assert.True(!Recipes.All.Any(r => r.Output.Id > ItemIds.CopperGeoHammer && ProspectItems.HammerMetal(r.Output.Id) is not null), "die besseren schmiedet man");
+        Assert.True(!own.Any(r => r.Output.Id > ItemIds.CopperGeoHammer && ProspectItems.HammerMetal(r.Output.Id) is not null), "die besseren schmiedet man");
     }
 
     [Test]

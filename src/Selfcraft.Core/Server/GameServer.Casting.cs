@@ -168,7 +168,7 @@ public sealed partial class GameServer
     {
         if (block is BlockIds.CastingMold or BlockIds.CastingMoldHot)
         {
-            if (ContainerAt(pos) is { } mold) UseMold(s, mold);
+            if (ContainerAt(pos) is { } mold && !AddMold(s, mold)) UseMold(s, mold);
             return true;
         }
         var held = s.Inventory.SelectedStack;
@@ -194,7 +194,64 @@ public sealed partial class GameServer
 
     private static Metal? MoldMetal(BlockContainer c) => c.Setting > 0 ? (Metal)(c.Setting - 1) : null;
 
+    // Zwei Barrenformen stehen in einem Block (Vintage Story). Die erste liegt in Slots[0] mit Setting, Setting2 und Temperature,
+    // die zweite in Slots[1]; ihr Inhalt steckt wie in einem Tiegel in Slots[2].
+
+    private bool AddMold(PlayerSession s, BlockContainer c)
+    {
+        var held = s.Inventory.SelectedStack;
+        if (Metals.MoldOf(held.Id) != MoldShape.Ingot || Metals.MoldOf(c.Slots[0].Id) != MoldShape.Ingot || !c.Slots[1].IsEmpty) return false;
+        c.Slots[1] = held.WithCount(1);
+        EmitPut(held.Id, c.Pos.Center);
+        s.Inventory.SetSlot(s.Inventory.Selected, held.WithCount(held.Count - 1));
+        SendInventory(s);
+        return true;
+    }
+
+    private static (Metal Metal, int Units, double Temperature)? SecondCast(BlockContainer c) =>
+        c.Slots[2].IsEmpty ? null : Casting.Unpack(c.Slots[2].Data);
+
+    /// <summary>Tauscht die beiden Formen samt Inhalt, damit alles Weitere nur die erste kennen muss.</summary>
+    private void SwapMolds(BlockContainer c)
+    {
+        var other = c.Slots[1];
+        var content = SecondCast(c);
+        c.Slots[1] = c.Slots[0];
+        c.Slots[2] = MoldMetal(c) is { } m && c.Setting2 > 0 ? Casting.Molten(m, c.Setting2, c.Temperature) : ItemStack.Empty;
+        c.Slots[0] = other;
+        c.Setting = content is { } x ? (int)x.Metal + 1 : 0;
+        c.Setting2 = content?.Units ?? 0;
+        c.Temperature = content?.Temperature ?? Heat.Ambient;
+    }
+
+    /// <summary>Gegossen und geleert wird die Form, bei der es gerade geht; sonst die erste.</summary>
+    private bool SecondTurn(PlayerSession s, BlockContainer c)
+    {
+        var held = s.Inventory.SelectedStack;
+        var second = SecondCast(c);
+        if (held.Id == ItemIds.CrucibleMolten)
+        {
+            var (m, _, _) = Casting.Unpack(held.Data);
+            bool Takes(ItemStack mold, Metal? inside, int units) => Metals.MoldOf(mold.Id) is { } shape
+                && units < Casting.CastUnits(shape) && (inside is null || inside == m) && Casting.Result(shape, m) != 0;
+            return !Takes(c.Slots[0], MoldMetal(c), c.Setting2) && Takes(c.Slots[1], second?.Metal, second?.Units ?? 0);
+        }
+        bool Ready(ItemStack mold, Metal metal, int units, double t) => Metals.MoldOf(mold.Id) is { } shape
+            && units >= Casting.CastUnits(shape) && !Casting.IsLiquid(metal, t);
+        return !(MoldMetal(c) is { } a && Ready(c.Slots[0], a, c.Setting2, c.Temperature))
+            && second is { } b && Ready(c.Slots[1], b.Metal, b.Units, b.Temperature);
+    }
+
     private void UseMold(PlayerSession s, BlockContainer c)
+    {
+        bool second = !c.Slots[1].IsEmpty && SecondTurn(s, c);
+        if (second) SwapMolds(c);
+        UseOneMold(s, c);
+        if (second && !c.Slots[1].IsEmpty) SwapMolds(c); // leer, wenn die benutzte Form zerbrochen ist
+        if (!c.Slots[1].IsEmpty) UpdateMoldBlock(c);
+    }
+
+    private void UseOneMold(PlayerSession s, BlockContainer c)
     {
         var mold = c.Slots[0];
         if (Metals.MoldOf(mold.Id) is not { } shape) return;
@@ -249,15 +306,23 @@ public sealed partial class GameServer
         }
         // Herausnehmen: Der Guss ist so heiß wie die Form
         ushort result = Casting.Result(shape, mm);
-        if (!FitHandle(s, result)) return;
         var stack = Heat.With(new ItemStack(result, 1), c.Temperature);
         c.Setting = c.Setting2 = 0;
         c.Temperature = Heat.Ambient;
         var worn = Worn(mold);
         if (worn.IsEmpty)
         {
-            _containers.Remove(c.Pos);
-            SetContainerBlock(c, BlockIds.Air);
+            if (!c.Slots[1].IsEmpty)
+            {
+                c.Slots[0] = ItemStack.Empty;
+                SwapMolds(c); // die andere Form bleibt stehen
+                UpdateMoldBlock(c);
+            }
+            else
+            {
+                _containers.Remove(c.Pos);
+                SetContainerBlock(c, BlockIds.Air);
+            }
             Say($"Die Gussform ist nach {WearRules.Points(Metals.MoldUses, 1 / _info.Settings.ToolDurability, 0.5)} Güssen zerbrochen.");
         }
         else
@@ -269,25 +334,39 @@ public sealed partial class GameServer
     }
 
     /// <summary>Das Metall in der Form für die Anzeige: das Stück, das daraus wird, so heiß wie die Form, als Menge wie voll sie ist (<see cref="Casting.FullForm"/> = ganz).</summary>
-    private static ItemStack? CastShown(BlockContainer c)
+    private static ItemStack? CastShown(BlockContainer c) => Shown(c.Slots[0], MoldMetal(c), c.Setting2, c.Temperature);
+
+    private static ItemStack? SecondShown(BlockContainer c) =>
+        SecondCast(c) is { } x ? Shown(c.Slots[1], x.Metal, x.Units, x.Temperature) : null;
+
+    private static ItemStack? Shown(ItemStack mold, Metal? metal, int units, double temperature)
     {
-        if (MoldMetal(c) is not { } m || c.Setting2 <= 0 || Metals.MoldOf(c.Slots[0].Id) is not { } shape || Casting.Result(shape, m) is not (> 0 and var result)) return null;
-        return Heat.With(new ItemStack(result, System.Math.Clamp(c.Setting2 * Casting.FullForm / Casting.CastUnits(shape), 1, Casting.FullForm)), c.Temperature);
+        if (metal is not { } m || units <= 0 || Metals.MoldOf(mold.Id) is not { } shape || Casting.Result(shape, m) is not (> 0 and var result)) return null;
+        return Heat.With(new ItemStack(result, System.Math.Clamp(units * Casting.FullForm / Casting.CastUnits(shape), 1, Casting.FullForm)), temperature);
     }
 
     /// <summary>Glüht das Metall in der Form, leuchtet sie.</summary>
     private void UpdateMoldBlock(BlockContainer c)
     {
-        ushort want = c.Setting > 0 && c.Temperature >= Heat.GlowFrom ? BlockIds.CastingMoldHot : BlockIds.CastingMold;
+        bool hot = c.Setting > 0 && c.Temperature >= Heat.GlowFrom || SecondCast(c) is { } x && x.Temperature >= Heat.GlowFrom;
+        ushort want = hot ? BlockIds.CastingMoldHot : BlockIds.CastingMold;
         if (_world.GetBlock(c.Pos) != want) SetContainerBlock(c, want);
     }
 
     /// <summary>Wird eine Form mit fertigem, erstarrtem Guss abgebaut, fällt das Stück mit heraus; halb gefülltes oder flüssiges Metall ist verloren.</summary>
     private void DropCast(BlockContainer c)
     {
-        if (MoldMetal(c) is not { } m || Metals.MoldOf(c.Slots[0].Id) is not { } shape) return;
-        if (c.Setting2 >= Casting.CastUnits(shape) && !Casting.IsLiquid(m, c.Temperature))
-            DropFromBlock(c.Pos, Heat.With(new ItemStack(Casting.Result(shape, m), 1), c.Temperature));
+        DropOneCast(c.Pos, c.Slots[0], MoldMetal(c), c.Setting2, c.Temperature);
+        if (SecondCast(c) is not { } x) return;
+        DropOneCast(c.Pos, c.Slots[1], x.Metal, x.Units, x.Temperature);
+        c.Slots[2] = ItemStack.Empty; // der Inhalt ist kein Gegenstand, der herausfällt
+    }
+
+    private void DropOneCast(BlockPos pos, ItemStack mold, Metal? metal, int units, double temperature)
+    {
+        if (metal is not { } m || Metals.MoldOf(mold.Id) is not { } shape) return;
+        if (units >= Casting.CastUnits(shape) && !Casting.IsLiquid(m, temperature))
+            DropFromBlock(pos, Heat.With(new ItemStack(Casting.Result(shape, m), 1), temperature));
     }
 
     // ---------------- Abkühlen ----------------
@@ -296,6 +375,15 @@ public sealed partial class GameServer
     /// Einmal je Sekunde Arbeitszeit: heiße Barren und Tiegel im Inventar, in Truhen und am Boden kühlen ab, ebenso das Metall in Gussformen.
     /// (Den Tiegel auf dem Feuer rechnet <see cref="TickCrucible"/>.)
     /// </summary>
+    private bool CoolSecond(BlockContainer c, double dt)
+    {
+        if (SecondCast(c) is not { } x || x.Temperature <= Heat.Ambient + 0.5) return false;
+        double next = Heat.Approach(x.Temperature, Heat.Ambient, dt * CoolingAt(c.Pos), Heat.MoldTau);
+        int whole = (int)next + (_rng.NextDouble() < next - (int)next ? 1 : 0); // die Packung kennt nur ganze Grad
+        c.Slots[2] = Casting.Molten(x.Metal, x.Units, whole);
+        return true;
+    }
+
     private void TickHeat()
     {
         double dt = _options.FireSpeed;
@@ -317,6 +405,7 @@ public sealed partial class GameServer
         {
             if (c.Kind == ContainerKind.CastingMold)
             {
+                if (CoolSecond(c, dt) && _world.IsLoaded(c.Pos.X, c.Pos.Y, c.Pos.Z)) UpdateMoldBlock(c);
                 if (c.Setting > 0 && c.Temperature > Heat.Ambient + 0.5)
                 {
                     c.Temperature = Heat.Approach(c.Temperature, Heat.Ambient, dt * CoolingAt(c.Pos), Heat.MoldTau);

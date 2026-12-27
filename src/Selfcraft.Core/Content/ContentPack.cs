@@ -36,6 +36,7 @@ public enum ContentId : byte
     Explore,    // Entdecken
     Classes,    // gesperrt: Figurenklassen, ausgebaut; die Nummer bleibt
     Modes,      // Welt und Modi
+    Heads,      // Werkzeugköpfe
 }
 
 /// <summary>

@@ -246,7 +246,7 @@ public static partial class SteamNetTests
             g.Server.SetContainerSettingForTest(anvil, recipe.Id + 1, 0);
             Assert.True(g.Info(hammer).Contains(recipe.Name), $"der Hammer nennt die Vorlage: {g.Info(hammer)}");
             g.Server.PutInContainerForTest(from, 0, new ItemStack(Iron, recipe.Ingots));
-            g.Wait(() => g.Count(to, recipe.Output.Id) == recipe.Output.Count,
+            g.Wait(() => g.Count(to, Selfcraft.Core.Content.ToolHeads.HeadOf(recipe.Output.Id)) == recipe.Output.Count,
                 () => $"{recipe.Name} in der Truhe: {g.Info(hammer)} / {g.Info(forge)} / {g.Info(boiler)}", 240);
         }
         Assert.True(g.Count(from, Iron) == 0 && g.Count(forge, Iron) == 0 && g.Count(to, Iron) == 0 && g.Server.LooseItemCount(Iron) == 0, "kein Barren übrig");

@@ -928,7 +928,7 @@ public partial class PlayerController : Node3D
         bool hot = HoldsHot(); // PlayerController.Quench.cs
         bool away = OverUi || _client.Spectator; // der Zeiger liegt auf der Oberfläche oder man schaut nur zu: die Welt ist nicht gemeint
         Target = away ? null : VoxelRaycast.Cast(_client.World, AimEye, AimLook, Reach,
-            id => VoxelRaycast.IsSelectable(id) || floes && IceFloes.Is(id) || hot && BlockRegistry.IsLiquid(id));
+            id => VoxelRaycast.IsSelectable(id) || floes && IceFloes.Is(id) || hot && BlockRegistry.IsLiquid(id), fit: true);
         Target = KeepOnLog(Target); // PlayerController.GroundWork.cs
         TargetCreature = null;
         _passed = null;
@@ -1882,6 +1882,12 @@ public partial class PlayerController : Node3D
                 bool whole = Doors.IsDoor(_client.World.GetBlock(hit.Block.Offset(0, Doors.PartnerOffset(door), 0)));
                 _selection.Position += new Vector3(g.X0, whole && Doors.IsUpper(door) ? -16 : 0, g.Z0) / 16;
                 _selection.Scale = new Vector3(g.X1 - g.X0, whole ? 32 : 16, g.Z1 - g.Z0) / 16;
+            }
+            else if (Selfcraft.Core.Physics.SelectionBoxes.Of(_client.World, hit.Block, _client.World.GetBlock(hit.Block)) is { } boxes)
+            {
+                var g = Selfcraft.Core.Physics.SelectionBoxes.Around(boxes); // wie in Vintage Story so groß wie das Ding
+                _selection.Position += new Vector3(g.X0, g.Y0, g.Z0) / 16;
+                _selection.Scale = new Vector3(g.X1 - g.X0, g.Y1 - g.Y0, g.Z1 - g.Z0) / 16;
             }
             else if (_client.World.ShapeAt(hit.Block) is { } shape)
             {

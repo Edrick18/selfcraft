@@ -222,7 +222,10 @@ public static partial class Models
         }
         if (ContainerRules.KindOf(block) == ContainerKind.CastingMold)
         {
-            if (items.Count > 0 && Metals.MoldOf(items[0].Id) is not null) Place(list, MoldContents(items), 8, 0, 8, 1); // Models.Clayware.cs
+            if (items.Count == 4) // zwei Barrenformen nebeneinander, je mit ihrem Inhalt
+                for (int i = 0; i < 4; i += 2)
+                    Place(list, MoldContents([items[i], items[i + 1]]), 8, 0, i == 0 ? 4.5f : 11.5f, 1);
+            else if (items.Count > 0 && Metals.MoldOf(items[0].Id) is not null) Place(list, MoldContents(items), 8, 0, 8, 1); // Models.Clayware.cs
             return list;
         }
         if (ContainerRules.KindOf(block) == ContainerKind.Forge)

@@ -28,7 +28,9 @@ public sealed partial class GameServer
                 if (c.Work is { } work && work.Fits(ground)) return [.. ground, work.Pack()]; // dahinter, wie weit das Stück ist, an dem jemand arbeitet
                 return ground.Any(s => !s.IsEmpty) ? ground : [];
             case ContainerKind.CastingMold: // die Form selbst, dahinter, was darin steht (GameServer.Casting.cs)
-                return c.Slots[0].IsEmpty ? [] : CastShown(c) is { } cast ? [c.Slots[0].WithCount(1), cast] : [c.Slots[0].WithCount(1)];
+                if (c.Slots[0].IsEmpty) return [];
+                if (!c.Slots[1].IsEmpty) return [c.Slots[0].WithCount(1), CastShown(c) ?? ItemStack.Empty, c.Slots[1].WithCount(1), SecondShown(c) ?? ItemStack.Empty];
+                return CastShown(c) is { } cast ? [c.Slots[0].WithCount(1), cast] : [c.Slots[0].WithCount(1)];
             case ContainerKind.Forge: // zu sehen ist das Stück auf den Kohlen: an seiner Farbe sieht man, wie heiß es ist
                 return ForgeDisplay(c);
             case ContainerKind.Campfire:

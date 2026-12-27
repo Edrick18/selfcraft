@@ -22,7 +22,7 @@ public sealed partial class GameServer
         var eye = s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0);
         // Der Blick kann hier ein wenig älter sein als der Abbau; trifft er den Block nicht (mehr), gilt die Linie zu seiner Mitte
         foreach (var look in (Vec3d[])[Hunting.Direction(s.Yaw, s.Pitch), pos.Center - eye])
-            if (VoxelRaycast.Cast(_world, eye, look, ReachDistance + 1, VoxelRaycast.IsSelectable) is { } hit && hit.Block == pos
+            if (VoxelRaycast.Cast(_world, eye, look, ReachDistance + 1, VoxelRaycast.IsSelectable, fit: true) is { } hit && hit.Block == pos
                 && (hit.NormalX, hit.NormalY, hit.NormalZ) != (0, 0, 0))
                 return (-hit.NormalX, -hit.NormalY, -hit.NormalZ);
         return null;

@@ -63,7 +63,7 @@ public static class ForgingTests
         Assert.True(Metals.CastResult(MoldShape.Anvil, Metal.Copper) == BlockIds.CopperAnvil, "Kupferamboss aus der Ambossform");
         Assert.True(!Mechanics.Recipes.Any(r => r.Machine == ContainerKind.TripHammer), "das Hammerwerk ist kein Behälter mehr (Teil E)");
         Assert.True(Forging.For(cu).Single(r => r.Output.Id == ItemIds.CopperPlate).Ingots == 2, "Blech aus zwei Barren wie in Vintage Story");
-        Assert.True(ItemCatalog.ProcessesFor(Metals.Tool(Metal.Iron, MetalTool.Pickaxe)).Any(p => p.Station == ContainerKind.Anvil), "die Liste erklärt das Schmieden");
+        Assert.True(ItemCatalog.ProcessesFor(Selfcraft.Core.Content.ToolHeads.HeadOf(Metals.Tool(Metal.Iron, MetalTool.Pickaxe))).Any(p => p.Station == ContainerKind.Anvil), "die Liste erklärt das Schmieden");
         // Die üblichen Werkzeuge brauchen einen Barren; einen Stiel bekommt alles außer Zange und Meißel
         foreach (var m in new[] { Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel })
         foreach (var t in Enum.GetValues<MetalTool>())
@@ -325,17 +325,11 @@ public static class ForgingTests
                 a.SelectSlot(SlotOf(hammer));
                 Pump();
                 foreach (var m in rest) a.SmithMove(anvil, m);
-                // Ohne Stock für den Stiel bleibt das fertige Stück auf dem Amboss, auch wenn man danach greift; mit Stock kommt es herunter
-                Assert.Eventually(() => a.Anvils.TryGetValue(anvil, out var v) && v.Item.Id == mattock, Pump, "Kupferkeilhaue geschmiedet, ohne Stiel liegt sie noch da");
-                a.UseBlock(anvil);
-                Thread.Sleep(300);
-                Pump();
-                Assert.True(a.Inventory.CountOf(mattock) == 0 && server.LooseItemCount(mattock) == 0 && a.Anvils[anvil].Item.Id == mattock, "ohne Stock geht nichts verloren");
-                Give(a, ItemIds.Stick, 2);
-                Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Stick) == 2, Pump, "zwei Stöcke");
-                a.UseBlock(anvil);
-                Assert.Eventually(() => a.Inventory.CountOf(mattock) == 1 && a.Inventory.CountOf(ItemIds.Stick) == 1 && !a.Anvils.ContainsKey(anvil) && a.Smith is null, Pump,
-                    "mit Stiel im Gepäck, ein Stock verbraucht");
+                // Vom Amboss kommt nur der Kopf; den Stiel setzt man im Raster an
+                ushort head = Selfcraft.Core.Content.ToolHeads.HeadOf(mattock);
+                Assert.Eventually(() => a.Inventory.CountOf(head) == 1 || a.Anvils.TryGetValue(anvil, out var v) && v.Item.Id == head, Pump, "Kopf der Kupferkeilhaue geschmiedet");
+                Assert.True(a.Inventory.CountOf(mattock) == 0 && server.LooseItemCount(mattock) == 0, "nur der Kopf, noch kein Werkzeug");
+
                 Assert.True(!a.Inventory.Snapshot().Any(s => Forging.IsPiece(s.Id)) && server.SmithPieceCount == 0, "das Stück ist aufgebraucht");
             }
         }

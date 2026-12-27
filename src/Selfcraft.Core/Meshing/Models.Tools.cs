@@ -42,9 +42,20 @@ public static partial class Models
         return m;
     }
 
+    /// <summary>Der Kopf allein: das Werkzeug ohne Stiel und Bindung, um die Mitte.</summary>
+    private static List<ModelBox>? HeadOnly(List<ModelBox>? tool)
+    {
+        var head = tool?.Where(b => b.Tile != BlockRegistry.TileToolWood && b.Tile != BlockRegistry.TileToolBone && b.Tile != BlockRegistry.TileToolCord
+            && b.Tile != BlockRegistry.TileToolLeather).ToList();
+        if (head is not { Count: > 0 }) return tool;
+        float x = (head.Min(b => b.X0) + head.Max(b => b.X1)) / 2, y = (head.Min(b => b.Y0) + head.Max(b => b.Y1)) / 2;
+        return [.. head.Select(b => b with { X0 = b.X0 - x, X1 = b.X1 - x, Y0 = b.Y0 - y, Y1 = b.Y1 - y, Ox = b.Ox - x, Oy = b.Oy - y })];
+    }
+
     /// <param name="tempered">Angelassen: Schneide, Spitze oder Bahn strohgelb mit blassblauem Saum (Models.Quench.cs).</param>
     private static List<ModelBox>? BuildTool(ushort itemId, bool tempered = false)
     {
+        if (Content.ToolHeads.ToolOf(itemId) is var whole and not 0) return HeadOnly(BuildTool(whole, tempered)); // Werkzeugkopf
         if (PackTool(itemId, tempered) is { } packed) return packed; // Paket Tools: Schere, Schraubenschlüssel, Grunzstock
         if (WritingTool(itemId) is { } sieve) return sieve; // Paket Writing: Sieb
         if (Content.OreIds.PickMetal(itemId) is { } own) return OrePickTool(own); // Paket Ores (Content/Ores/Models.Ores.cs)

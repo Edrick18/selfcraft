@@ -223,11 +223,9 @@ public static class AutoWorkTests
            
             Thread.Sleep(300); // der letzte Schlag ist noch unterwegs
             Pump();
-            server.SetSlotForTest("Anna", 3, new ItemStack(ItemIds.Stick, 1)); // der Stiel
             var plan = SmithSolver.Plan(a.PieceOn(anvil)!);
             foreach (var m in plan.Take(plan.Count - 8)) a.SmithMove(anvil, m);
-            Until(() => a.Inventory.CountOf(pick.Output.Id) == 1, Strike, 15000, "Keilhaue fertig");
-            Assert.Equal(0, a.Inventory.CountOf(ItemIds.Stick), "der Stock ist jetzt der Stiel");
+            Until(() => a.Inventory.CountOf(Selfcraft.Core.Content.ToolHeads.HeadOf(pick.Output.Id)) == 1, Strike, 15000, "Kopf der Keilhaue fertig");
             Assert.True(!a.Anvils.ContainsKey(anvil), "der Amboss ist frei");
             Assert.True(a.Inventory[2].Data > 0, "der Hammer nutzt sich dabei ab");
 

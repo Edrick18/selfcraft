@@ -762,7 +762,8 @@ public static class Recipes
     }
 
     /// <summary>Bogenholz, der einfache Bogen und Beuten behalten die Holzart dessen, was im Raster liegt.</summary>
-    private static Recipe? OfWood(Recipe r, ReadOnlySpan<ItemStack> grid) => Bowyer.OfParts(r, grid) ?? HiveItems.OfHive(r, grid);
+    private static Recipe? OfWood(Recipe r, ReadOnlySpan<ItemStack> grid) =>
+        Content.ToolHeads.OfHead(r, grid) ?? Bowyer.OfParts(r, grid) ?? HiveItems.OfHive(r, grid);
 
     /// <summary>
     /// Passt das Raster zur Form des Rezepts? Die Form darf verschoben liegen und (wie in Vintage Story) gespiegelt sein.

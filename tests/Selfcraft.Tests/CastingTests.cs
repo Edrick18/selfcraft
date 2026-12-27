@@ -66,7 +66,7 @@ public static class CastingTests
         // Herstellen: Tiegel aus Ton geformt und gebrannt; der Schmelzofen ist ersetzt
         Assert.True(Workpieces.Making(ItemIds.RawCrucible).Any() && FireRules.Fired(ItemIds.RawCrucible) == ItemIds.Crucible, "Tiegel formen und brennen");
         Assert.True(!ItemCatalog.RecipesFor(BlockIds.Smelter).Any() && !ItemCatalog.Listed.Any(d => d.Id == BlockIds.Smelter), "kein Schmelzofen mehr");
-        Assert.True(ItemCatalog.ProcessesFor(Metals.Tool(Metal.Copper, MetalTool.Pickaxe)).Any(p => p.Station == ContainerKind.Casting && p.Verb == "schmelzen und gießen"),
+        Assert.True(ItemCatalog.ProcessesFor(Metals.CastResult(MoldShape.Pickaxe, Metal.Copper)).Any(p => p.Station == ContainerKind.Casting && p.Verb == "schmelzen und gießen"),
             "die Liste erklärt das Gießen");
         Assert.True(ContainerRules.Accepts(ContainerKind.Campfire, ContainerRules.VesselSlot(ContainerKind.Campfire), ItemIds.Crucible)
                     && ContainerRules.Accepts(ContainerKind.Forge, Casting.ContentFirst, ItemIds.CopperNugget)
@@ -192,6 +192,56 @@ public static class CastingTests
         finally { Cleanup(dir); }
     }
 
+    /// <summary>Zwei Barrenformen in einem Block (Vintage Story): nacheinander gefüllt und geleert, beim Abbauen kommen beide zurück.</summary>
+    [Test]
+    public static void TwoIngotMoldsShareABlock()
+    {
+        string dir = TempDir();
+        try
+        {
+            using var server = new GameServer(Options(dir));
+            server.Start();
+            using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
+            void Pump() => a.Poll(_ => { });
+            var feet = a.StartPosition.ToBlockPos();
+            Assert.Eventually(() => a.World.HasChunk(feet.Chunk), Pump, "Chunk");
+            server.SetOffHandForTest("Anna", new ItemStack(ItemIds.SteelTongs, 1));
+            var spot = FreeSpots(a.World, feet).First();
+            ushort mold = Metals.Mold(MoldShape.Ingot), ingot = Casting.Result(MoldShape.Ingot, Metal.Copper);
+            server.SetSlotForTest("Anna", 0, new ItemStack(mold, 2));
+            server.SetSlotForTest("Anna", 1, Casting.Molten(Metal.Copper, 200, 1200));
+            Assert.Eventually(() => a.Inventory[0].Count == 2 && a.Inventory[1].Id == ItemIds.CrucibleMolten, Pump, "Formen und Tiegel");
+
+            a.SelectSlot(0);
+            a.UseBlock(spot.Offset(0, -1, 0));
+            Assert.Eventually(() => a.World.GetBlock(spot) == BlockIds.CastingMold, Pump, "die erste Form steht");
+            a.UseBlock(spot);
+            Assert.Eventually(() => a.Inventory.CountOf(mold) == 0, Pump, "die zweite Form steht dabei");
+
+            a.SelectSlot(1);
+            a.UseBlock(spot);
+            Assert.Eventually(() => a.Inventory[1].Id == ItemIds.CrucibleMolten && Casting.Unpack(a.Inventory[1].Data).Units == 100, Pump, "erste Form voll");
+            a.UseBlock(spot);
+            Assert.Eventually(() => a.Inventory[1].Id == ItemIds.Crucible, Pump, "zweite Form voll");
+
+            a.SelectSlot(2);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            while (a.Inventory.CountOf(ingot) < 2 && sw.Elapsed.TotalSeconds < 40)
+            {
+                a.UseBlock(spot);
+                var wait = System.Diagnostics.Stopwatch.StartNew();
+                while (wait.Elapsed.TotalSeconds < 0.5) { Pump(); Thread.Sleep(10); }
+            }
+            Assert.True(a.Inventory.CountOf(ingot) == 2, "zwei Barren: " + a.Inventory.CountOf(ingot));
+            Assert.True(a.World.GetBlock(spot) == BlockIds.CastingMold, "die Formen bleiben stehen");
+
+            a.RequestBreak(spot);
+            Assert.Eventually(() => a.World.GetBlock(spot) == BlockIds.Air && server.LooseItemCount(mold) + a.Inventory.CountOf(mold) == 2, Pump, "beide Formen zurück");
+            Assert.True(server.LooseItemCount(ItemIds.CrucibleMolten) == 0, "kein Tiegel fällt heraus");
+        }
+        finally { Cleanup(dir); }
+    }
+
     [Test]
     public static void MeltPourTakeOutAndRemelt()
     {
@@ -260,19 +310,15 @@ public static class CastingTests
                 "gegossen, der Tiegel ist leer");
             Assert.Eventually(() => a.World.GetBlock(moldSpot) == BlockIds.CastingMoldHot, Pump, "die Form glüht");
 
-            // Noch flüssig: nichts herausnehmen; erstarrt: Kupferspitzhacke
-            ushort pick = Metals.Tool(Metal.Copper, MetalTool.Pickaxe);
+            // Noch flüssig: nichts herausnehmen; erstarrt: der Kopf einer Kupferspitzhacke
+            ushort pick = Metals.CastResult(MoldShape.Pickaxe, Metal.Copper);
             a.SelectSlot(SlotOf(ItemIds.FireDrill));
             Pump();
             Assert.Eventually(() => server.MoldAt(moldSpot).Temperature < Heat.MeltPoint(Metal.Copper), Pump, "das Kupfer erstarrt", timeoutMs: 20000);
             a.UseBlock(moldSpot);
             Thread.Sleep(300);
             Pump();
-            Assert.True(a.Inventory.CountOf(pick) == 0 && server.MoldAt(moldSpot).Units == 100, "ohne Stock für den Stiel bleibt der Guss in der Form");
-            a.SendChat("/gib stick 1");
-            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Stick) == 1, Pump, "ein Stock");
-            a.UseBlock(moldSpot);
-            Assert.Eventually(() => a.Inventory.CountOf(pick) == 1 && a.Inventory.CountOf(ItemIds.Stick) == 0, Pump, "Kupferspitzhacke mit Stiel aus der Form genommen");
+            Assert.Eventually(() => a.Inventory.CountOf(pick) == 1, Pump, "Kopf der Kupferspitzhacke aus der Form genommen, ganz ohne Stock");
             Assert.True(server.MoldAt(moldSpot) is { Metal: null, Units: 0 }, "Form wieder leer");
 
             // Einschmelzen: die neue Spitzhacke zurück in den Tiegel, daraus einen Barren gießen

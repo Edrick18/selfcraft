@@ -64,7 +64,7 @@ public static class OresTests
         Assert.True(!Casting.CanMelt(OreIds.MeteorChunk), "Meteoreisenbrocken gehen in den Rennofen, nicht in den Tiegel");
         Assert.Equal(Metals.Ingot(Metal.MeteoricIron), Metals.CastResult(MoldShape.Ingot, Metal.MeteoricIron), "nur Barren aus der Form");
         Assert.Equal((ushort)0, Metals.CastResult(MoldShape.Pickaxe, Metal.MeteoricIron), "keine Spitzhacke aus der Form");
-        Assert.Equal(ToolMaterials.Id(Metal.BlackBronze, MaterialPart.Pickaxe), Metals.CastResult(MoldShape.Pickaxe, Metal.BlackBronze), "Schwarzbronze gießt man");
+        Assert.Equal(Selfcraft.Core.Content.ToolHeads.HeadOf(ToolMaterials.Id(Metal.BlackBronze, MaterialPart.Pickaxe)), Metals.CastResult(MoldShape.Pickaxe, Metal.BlackBronze), "Schwarzbronze gießt man");
         Assert.Equal(OreIds.ElectrumIngot, Metals.CastResult(MoldShape.Ingot, Metal.Electrum), "Elektrumbarren");
         var (metal, units, temperature) = Casting.Unpack(Casting.Pack(Metal.MeteoricIron, 300, 1500));
         Assert.True(metal == Metal.MeteoricIron && units == 300 && temperature == 1500, "im Tiegel behalten");
@@ -124,9 +124,9 @@ public static class OresTests
             var galena = Drop(OreIds.SilverGalena);
             Assert.True(galena.Any(s => s.Id == OreIds.SilverNugget) && galena.Any(s => s.Id == ItemIds.Galena), "Silber und Blei");
             Assert.True(Drop(OreIds.Meteorite) is [var m] && m.Id == OreIds.MeteorChunk && m.Count is >= 2 and <= 6, "Meteorit");
-            Assert.True(Drop(OreIds.Chert).Any(s => s.Id == OreIds.Chert), "Hornstein gibt sich selbst");
+            Assert.True(Drop(OreIds.Chert).Any(s => s.Id == ItemIds.StoneChunk), "Hornstein zerfällt in Brocken");
         }
-        Assert.True(Drop(OreIds.Phyllite) is [var p] && p.Id == OreIds.Phyllite, "Gestein gibt sich selbst");
+        Assert.True(Drop(OreIds.Phyllite) is [var p] && p.Id == ItemIds.StoneChunk, "Gestein zerfällt in Brocken");
         Assert.True(Drop(OreIds.ObsidianRock).All(s => s.Id == OreIds.ObsidianChunk), "Obsidianbrocken");
     }
 

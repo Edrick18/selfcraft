@@ -280,7 +280,7 @@ public static partial class Lexicon
                     "Die grünen Marken zeigen, wo Metall fehlt, die lila, wo zu viel ist. Stimmt jeder Würfel in allen Schichten, bekommst du das fertige Stück. Ohne Zange bleibt es heiß auf dem Amboss liegen.",
                     "Zu kaltes Metall nimmt keinen Schlag an: zurück in die Esse.",
                     "Luppen und Blasenstahl haben Schlacke. Sie geht nur durch Trennen ab.",
-                    "An Werkzeug und Waffen kommt beim Abnehmen ein Stock als Stiel, auch bei gegossenen. Ohne Stock im Gepäck bleibt das Stück liegen. Zange und Meißel brauchen keinen.",
+                    "Von Werkzeug und Waffen entsteht am Amboss und in der Gussform nur der Kopf. Im Raster setzt du ihn auf einen Stock. Zange und Meißel sind gleich fertig.",
                     "Jeder Schlag auf einen Würfel kostet den Hammer 1 Haltbarkeit, auch wenn sich nichts bewegt. Schlägst du das letzte Metall weg, ist das Stück verloren."),
                 LexiconPart.Table(
                     "Modus|Wirkung",

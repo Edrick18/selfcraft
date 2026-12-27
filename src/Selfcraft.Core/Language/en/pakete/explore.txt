@@ -16,12 +16,12 @@ Bauplan Gleitschirm
 	Glider blueprint
 Bei mäßigem Sinken gibt es keinen Fallschaden; wer im Sturzflug aufschlägt, verletzt sich trotzdem. Den Bauplan gibt es in den Krügen und beim Schatzsucher.
 	A gentle descent causes no fall damage; hit the ground in a dive and you still get hurt. The blueprint turns up in jars and at the treasure hunter.
+Das Gegenstück ist zugebaut.
+	The other end is built over.
 Der Gleitschirm wird auf der Schulter getragen. Wer fällt und die Sprungtaste drückt, breitet ihn aus. Er fliegt in Blickrichtung: nach unten sehen macht schneller und sinkt, nach oben sehen bremst und trägt kurz. Zu langsam sackt er durch. Noch einmal die Sprungtaste, der Boden, Wasser oder eine Leiter schließen ihn.
 	The glider is worn on the shoulder. Press jump while falling to unfold it. It flies where you look: looking down speeds you up and drops you, looking up slows you and holds you for a moment. Too slow and it stalls. Jump again, the ground, water or a ladder close it.
 Der Versetzer
 	The relocator
-Das Gegenstück ist zugebaut.
-	The other end is built over.
 Der Versetzer hat kein Gegenstück.
 	This relocator has no counterpart.
 Der Versetzer ist zerschlagen. Zum Reparieren braucht er 2 Metallbleche.
@@ -37,10 +37,6 @@ Eine alte Schatzkarte nennt die nächste Anlage, die noch keine Karte genannt ha
 	An old treasure map names the nearest buried site no map has named yet and marks it on your map.
 Erzkrug
 	Ore jar
-Zum Reparieren braucht er jetzt 2 Kupferspulen.
-	To repair it, you now need 2 copper coils.
-Zum Reparieren braucht er nur noch den Resonanzkern.
-	To repair it, you only need the resonance core now.
 Fallen
 	Traps
 Geladen
@@ -107,5 +103,9 @@ Zerstörter Versetzer
 	Ruined relocator
 Zum Bauen eines Gleitschirms; der Plan bleibt erhalten
 	For building a glider; the plan is kept
+Zum Reparieren braucht er jetzt 2 Kupferspulen.
+	To repair it, you now need 2 copper coils.
+Zum Reparieren braucht er nur noch den Resonanzkern.
+	To repair it, you only need the resonance core now.
 Zwei Spulen reparieren einen Versetzer
 	Two coils repair a relocator

@@ -44,6 +44,7 @@ public static class Casting
     {
         metal = Metal.Copper;
         if (s.IsEmpty) return 0;
+        if (Content.ToolHeads.ToolOf(s.Id) is var whole and not 0) return Units(new ItemStack(whole, 1), out metal); // ein Kopf wie das neue Werkzeug
         if (Ores.IsCopperChunk(s.Id)) return UnitsPerNugget; // jede Sorte gleich viel
         switch (s.Id)
         {

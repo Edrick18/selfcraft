@@ -251,8 +251,6 @@ Geformtes ist noch roh: Es muss in der Brenngrube gebrannt werden. Geklopfte Kö
 # {0} string.Join(", ", Chiseled.Materials.Except(Masonry.Pairs).E…
 {0}, Quadermauern, polierter Stein und Kalkputz jeder Art
 	{0}, ashlar walls, polished stone and lime plaster of every kind
-Meißeln
-	Chiseling
 Mit Meißel und Hammer nimmst du kleine Würfel aus einem Block heraus: für Stufen, Ornamente und Figuren.
 	With a chisel and hammer you take small cubes out of a block, to make steps, ornaments and figures.
 So geht es

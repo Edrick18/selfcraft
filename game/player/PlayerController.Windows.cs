@@ -16,7 +16,7 @@ public sealed partial class PlayerController
     public void OpenBeside(Vector2 screen)
     {
         var (eye, look, _) = AimThrough(screen); // PlayerController.View.cs
-        var block = VoxelRaycast.Cast(_client.World, eye, look, Reach, VoxelRaycast.IsSelectable);
+        var block = VoxelRaycast.Cast(_client.World, eye, look, Reach, VoxelRaycast.IsSelectable, fit: true);
         if (_client.PickCreature(eye, look, AttackReach) is { } thing && (block is not { } wall || thing.Distance < wall.Distance)) _client.OpenBeside(default, thing.Id);
         else if (block is { } hit) _client.OpenBeside(hit.Block);
     }

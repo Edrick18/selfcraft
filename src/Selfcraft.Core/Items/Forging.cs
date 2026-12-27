@@ -113,7 +113,8 @@ public static partial class Forging
     /// Das fertige Stück, so heiß wie das Schmiedestück zuletzt war. Kleinteile, Rüstung und dünnes Blech kühlen gleich aus, alles andere trägt seine
     /// Hitze weiter (<see cref="Heat.CarriesHeat"/>).
     /// </summary>
-    public static ItemStack Finished(SmithRecipe r, double temperature) => RollingItems.IsRolled(r.Output.Id) ? r.Output : Heat.With(r.Output, temperature);
+    public static ItemStack Finished(SmithRecipe r, double temperature) => RollingItems.IsRolled(r.Output.Id) ? r.Output
+        : Heat.With(r.Output with { Id = Content.ToolHeads.HeadOf(r.Output.Id) }, temperature); // Werkzeuge: nur der Kopf
 
     /// <summary>
     /// Kommt an dieses Stück noch ein Stiel? Wer Werkzeug oder eine Waffe vom Amboss oder aus der Gussform nimmt, braucht dafür einen Stock.

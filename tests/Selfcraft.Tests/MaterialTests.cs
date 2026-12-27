@@ -70,7 +70,7 @@ public static class MaterialTests
             Assert.True(Enumerable.Range(0, 3).Any(t => Anvils.CanWork(t, m.Metal)), $"{m.Name}: auf einem Amboss");
             // gießbar oder nicht: die sieben Werkzeugformen
             ushort cast = Metals.CastResult(MoldShape.Pickaxe, m.Metal);
-            Assert.Equal(m.Castable ? Metals.Tool(m.Metal, MetalTool.Pickaxe) : (ushort)0, cast, $"{m.Name}: Spitzhacke gießen");
+            Assert.Equal(m.Castable ? Selfcraft.Core.Content.ToolHeads.HeadOf(Metals.Tool(m.Metal, MetalTool.Pickaxe)) : (ushort)0, cast, $"{m.Name}: Spitzhacke gießen");
         }
 
         // was man gießen kann, schmilzt auch im Tiegel; neue Metalle nur rein

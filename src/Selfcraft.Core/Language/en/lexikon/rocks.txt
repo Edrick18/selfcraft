@@ -75,9 +75,9 @@ Kalkstein, Kreide und Marmor werden in der Mühle zu Kalk und dienen dem Hochofe
 	Limestone, chalk and marble are ground into lime in the mill and serve the blast furnace as flux.
 Aus Schiefer spaltest du Dachplatten.
 	Slate can be split into slate tiles for roofs.
+Beim Abbauen zerfällt Fels in 2 bis 3 Steinbrocken. Wer dabei schleicht, bricht den Block ganz heraus.
+	Mined rock crumbles into 2 to 3 stone chunks. Sneak while mining to break the block out whole.
 Feuerstein steckt gleich unter der Erde in Sandstein, Kalkstein, Kreide und Schiefer.
 	Flint is found just below the soil in sandstone, limestone, chalk and slate.
 Tropfsteine wachsen am dichtesten unter Kalkstein, Kreide, Marmor und Sandstein.
 	Dripstones grow most densely below limestone, chalk, marble and sandstone.
-Beim Abbauen zerfällt Fels in 2 bis 3 Steinbrocken. Wer dabei schleicht, bricht den Block ganz heraus.
-	Mined rock crumbles into 2 to 3 stone chunks. Sneak while mining to break the block out whole.

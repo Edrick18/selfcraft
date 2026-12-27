@@ -6,7 +6,7 @@ namespace Selfcraft.Tests;
 /// <summary>Fels zerfällt beim Abbauen in Brocken (Vintage Story), im Schleichen bleibt der Block ganz; Esse und Bruchstein.</summary>
 public static class QuarryTests
 {
-    private static ushort Pickaxe => Metals.CastResult(MoldShape.Pickaxe, Metal.Copper);
+    private static ushort Pickaxe => Metals.Tool(Metal.Copper, MetalTool.Pickaxe);
 
     [Test]
     public static void RockCrumblesIntoTwoOrThreeChunks()

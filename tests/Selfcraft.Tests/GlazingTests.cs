@@ -339,7 +339,7 @@ public static class GlazingTests
             Assert.Equal(shape == MoldShape.Pane ? ItemIds.Glass : (ushort)0, Metals.CastResult(shape, Metal.Glass), $"Glas in der Form {Metals.ShapeName(shape)}");
             // seit dem Paket Ores gießt man aus Gold auch Werkzeug (wie in Vintage Story)
             if (shape is MoldShape.Ingot or MoldShape.Pickaxe or MoldShape.Pane)
-                Assert.Equal(shape == MoldShape.Ingot ? ItemIds.GoldIngot : shape == MoldShape.Pickaxe ? ToolMaterials.Id(Metal.Gold, MaterialPart.Pickaxe) : (ushort)0,
+                Assert.Equal(shape == MoldShape.Ingot ? ItemIds.GoldIngot : shape == MoldShape.Pickaxe ? Selfcraft.Core.Content.ToolHeads.HeadOf(ToolMaterials.Id(Metal.Gold, MaterialPart.Pickaxe)) : (ushort)0,
                     Metals.CastResult(shape, Metal.Gold), $"Gold in der Form {Metals.ShapeName(shape)}");
         }
         Assert.True(Metals.CastResult(MoldShape.Pane, Metal.Copper) == 0 && Metals.CastResult(MoldShape.Pane, Metal.CastIron) == 0, "die Scheibenform ist nur für Glas");

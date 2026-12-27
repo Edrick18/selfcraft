@@ -58,6 +58,8 @@ Schreiben
 	Writing
 Schreiben und signieren
 	Writing and signing
+Schriftstücke: Ein Spielstand ist nicht lesbar, es wird nichts freigegeben.
+	Writings: a save file cannot be read, so nothing is freed.
 # {0} at + 1, {1} _pages.Count
 Seite {0} / {1}
 	Page {0} / {1}
@@ -83,11 +85,9 @@ Zum Abschreiben braucht es Tinte und Feder in der Nebenhand.
 	Copying needs ink and quill in the off hand.
 Zwei Leder und acht Pergament, mit Farbpulver im Einband gefärbt; mit Schreibzeug in der Nebenhand bis 90 Seiten beschreibbar
 	Two leather and eight parchment, cover dyed with dye powder; with ink and quill in the off hand up to 90 pages
+# {0} freed
+{0} Schriftstücke ohne Gegenstand freigegeben.
+	Freed {0} writings that no item refers to.
 # {0} Dyes.Adjective(dye)
 {0}es Buch
 	{0} book
-# Server
-Schriftstücke: Ein Spielstand ist nicht lesbar, es wird nichts freigegeben.
-	Writings: a save file cannot be read, so nothing is freed.
-{0} Schriftstücke ohne Gegenstand freigegeben.
-	Freed {0} writings that no item refers to.

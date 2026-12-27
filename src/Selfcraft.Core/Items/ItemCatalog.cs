@@ -352,10 +352,9 @@ public static partial class ItemCatalog
             int cost = Casting.CastUnits(shape);
             int nuggets = (cost + Casting.UnitsPerNugget - 1) / Casting.UnitsPerNugget;
             ushort mold = Metals.Mold(shape);
-            string handle = Forging.NeedsHandle(Metals.CastResult(shape, Metal.Copper)) ? " Beim Herausnehmen kommt ein Stock als Stiel daran." : "";
             if (Metals.CastResult(shape, Metal.Copper) is var cu and not 0)
                 yield return new ProcessRecipe(ContainerKind.Casting, ItemIds.CopperNugget, cu, nuggets, 1, mold,
-                    $"{cost} Einheiten Kupfer (ein Brocken {Casting.UnitsPerNugget}, ein Barren {Casting.UnitsPerIngot}). " + how + handle);
+                    $"{cost} Einheiten Kupfer (ein Brocken {Casting.UnitsPerNugget}, ein Barren {Casting.UnitsPerIngot}). " + how);
             if (Metals.CastResult(shape, Metal.Tin) is var sn and not 0)
                 yield return new ProcessRecipe(ContainerKind.Casting, ItemIds.Cassiterite, sn, nuggets, 1, mold,
                     $"{cost} Einheiten Zinn (ein Zinnstein {Casting.UnitsPerNugget}); Zinn schmilzt schon bei 232 °C. " + how);
@@ -364,14 +363,14 @@ public static partial class ItemCatalog
                     ? new ProcessRecipe(ContainerKind.Casting, ItemIds.CopperNugget, bz, 18, 1, mold,
                         "Bronze: Kupfer und Zinn zusammen in den Tiegel, 18 Kupferbrocken auf 2 Zinnsteine (8 bis 12 % Zinn). " + how)
                     : new ProcessRecipe(ContainerKind.Casting, Metals.Ingot(Metal.Bronze), bz, (cost + Casting.UnitsPerIngot - 1) / Casting.UnitsPerIngot, 1, mold,
-                        $"{cost} Einheiten Bronze (ein Barren {Casting.UnitsPerIngot}). " + how + handle);
+                        $"{cost} Einheiten Bronze (ein Barren {Casting.UnitsPerIngot}). " + how);
             if (shape == MoldShape.Ingot) // der zweite Weg zu Bronze; steht bei allen drei Zutaten
                 foreach (var (part, count) in new[] { (ItemIds.CopperNugget, Casting.BismuthBronzeCopper), (ItemIds.Sphalerite, Casting.BismuthBronzeZinc), (ItemIds.Bismuthinite, Casting.BismuthBronzeBismuth) })
                     yield return new ProcessRecipe(ContainerKind.Casting, part, Metals.Ingot(Metal.Bronze), count, 1, mold, MineralItems.BronzeNote + how);
             foreach (var m in ToolMaterials.Added) // Barren aus Brocken stehen beim Paket Erze (Processes), nicht Barren aus Barren
                 if (m.Castable && shape != MoldShape.Ingot && Metals.CastResult(shape, m.Metal) is var own and not 0)
                     yield return new ProcessRecipe(ContainerKind.Casting, Metals.Ingot(m.Metal), own, (cost + Casting.UnitsPerIngot - 1) / Casting.UnitsPerIngot,
-                        1, mold, $"{cost} Einheiten {m.Name} (ein Barren {Casting.UnitsPerIngot}), nicht mit anderen Metallen mischen. " + how + handle);
+                        1, mold, $"{cost} Einheiten {m.Name} (ein Barren {Casting.UnitsPerIngot}), nicht mit anderen Metallen mischen. " + how);
             if (Metals.CastResult(shape, Metal.CastIron) is var ci and not 0)
                 yield return new ProcessRecipe(ContainerKind.Casting, ItemIds.PigIron, ci, (cost + Casting.UnitsPerIngot - 1) / Casting.UnitsPerIngot, 1, mold,
                     $"Gusseisen: Roheisen in den Tiegel ({Casting.UnitsPerIngot} Einheiten je Stück, nicht mit anderen Metallen mischen), "
@@ -444,12 +443,12 @@ public static partial class ItemCatalog
             finery + $"Ziel Stahl: ab {Mechanics.FineryWorkTemperature:0} °C je Roheisen {Mechanics.FinerySteelSeconds:0} s bei voller Kraft, heraus kommt Blasenstahl "
             + "(am Amboss zum Stahlbarren ausschmieden).");
         foreach (var r in Forging.All)
-            yield return new ProcessRecipe(ContainerKind.Anvil, r.Input, r.Output.Id, System.Math.Max(1, r.Ingots), r.Output.Count, Metals.Tool(Metal.Copper, MetalTool.Hammer),
+            yield return new ProcessRecipe(ContainerKind.Anvil, r.Input, Content.ToolHeads.HeadOf(r.Output.Id), System.Math.Max(1, r.Ingots), r.Output.Count, Metals.Tool(Metal.Copper, MetalTool.Hammer),
                 (r.FromBloom || r.FromBlister
                     ? $"{(r.FromBloom ? "Die Luppe" : "Den Blasenstahl")} in der Esse (Feld „Erhitzen“) glühend machen, auf den Amboss legen und die Schlacke abschlagen, bis ein Barren bleibt. "
                     : $"{r.Volume} Würfel ({r.Ingots} Barren). Den Barren in der Esse (Feld „Erhitzen“) glühend machen, mit Rechtsklick auf den Amboss legen, Vorlage wählen und mit dem Hammer formen. ")
                 + $"Schmiedbar ab {Forging.WorkableFrom(r.Metal):0} °C."
-                + (Forging.NeedsHandle(r.Output.Id) ? " Beim Abnehmen kommt ein Stock als Stiel daran." : ""));
+                + (Forging.NeedsHandle(r.Output.Id) ? " Am Amboss entsteht nur der Kopf; den Stock als Stiel setzt du im Raster an." : ""));
 
         // Meilenstein 5: Maschinen mit Kraft aus Wasserrad, Windrad oder Dampfmaschine
         foreach (var m in Mechanics.Recipes)

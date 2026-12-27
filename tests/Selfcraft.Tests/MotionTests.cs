@@ -583,7 +583,9 @@ public static class MotionTests
 
         // Geschmiedete Köpfe sind so lang wie ihre Vorlage und sitzen am Stiel, der durch die Mitte geht: Hacke und Beil ragen nach einer Seite weiter
         // hinaus, am weitesten das 15 Würfel lange Sensenblatt
-        static float Most(ushort id) => GunState.Has(id) ? 0.75f : ItemRegistry.Get(id).Tool?.Kind switch
+        static float Most(ushort id) => GunState.Has(id) ? 0.75f
+            : Selfcraft.Core.Content.ToolHeads.ToolOf(id) is var of and not 0 ? System.MathF.Max(0.8f, Most(of)) // ein Kopf allein: im Maß seines Werkzeugs, um die Mitte
+            : ItemRegistry.Get(id).Tool?.Kind switch
         {
             ToolKind.Scythe => 0.95f,
             ToolKind.Hoe or ToolKind.Axe or ToolKind.Pickaxe or Selfcraft.Core.Content.OreIds.ProspectingPick => 0.75f,

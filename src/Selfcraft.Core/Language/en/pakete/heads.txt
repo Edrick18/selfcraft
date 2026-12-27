@@ -1,0 +1,13 @@
+Am Amboss schmieden oder in einer Gussform gießen. Mit einem Stock darunter wird im Raster das Werkzeug daraus
+	Forge it on the anvil or cast it in a mold. With a stick below it in the crafting grid it becomes the tool
+Klinge
+	blade
+# {0} Word(slot), {1} metal.Name
+{0} für Geologenhammer aus {1}
+	{1} geologist’s hammer {0}
+# {0} Word(slot), {1} metal.Name
+{0} für Prospektierhacke aus {1}
+	{1} prospecting pick {0}
+# {0} Word(slot), {1} ToolMaterials.NameOf(metal, Parts[slot])
+{0} für {1}
+	{1} {0}

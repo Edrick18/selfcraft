@@ -464,7 +464,7 @@ public static class ChiselTests
         var pick = ItemRegistry.Tool(Metals.Tool(Metal.Copper, MetalTool.Pickaxe));
         Assert.True(BlockDrops.Roll(Chiseled.Of(BlockIds.Stone), null, rng).Count == 0, "gemeißelter Stein mit der Hand: nichts");
         var stoneDrop = BlockDrops.Roll(Chiseled.Of(BlockIds.Stone), pick, rng);
-        Assert.True(stoneDrop.Count == 1 && stoneDrop[0].Id == BlockIds.Stone && stoneDrop[0].Count == 1, "gemeißelter Stein gibt einen Stein");
+        Assert.True(stoneDrop.Count == 1 && stoneDrop[0].Id == ItemIds.StoneChunk, "gemeißelter Stein zerfällt in Brocken");
         var plank = BlockDrops.Roll(Chiseled.Of(BlockIds.Planks), null, rng);
         Assert.True(plank.Count == 1 && plank[0].Id == BlockIds.Planks, "gemeißelte Bretter geben Bretter");
         int bricks = 0;

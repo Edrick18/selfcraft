@@ -220,7 +220,7 @@ public partial class PlayerController
         var to = eye - origin;
         // der Strahl beginnt erst neben den Augen: was zwischen Kamera und Kopf steht, ist nicht gemeint
         var from = origin + dir * Math.Max(0, to.X * dir.X + to.Y * dir.Y + to.Z * dir.Z);
-        double far = VoxelRaycast.Cast(_client.World, from, dir, AimFar, VoxelRaycast.IsSelectable)?.Distance ?? AimFar;
+        double far = VoxelRaycast.Cast(_client.World, from, dir, AimFar, VoxelRaycast.IsSelectable, fit: true)?.Distance ?? AimFar;
         if (_client.PickCreature(from, dir, far) is { } thing) far = Math.Min(far, thing.Distance);
         // der Strahl beginnt schon in etwas (eine Wand gleich neben dem Kopf, das eigene Boot): die Augen zielen in seine Richtung
         if (far <= 0) return (eye, dir, dir);
@@ -237,7 +237,7 @@ public partial class PlayerController
         double far = way.Length;
         double reach = Math.Max(Reach, AttackReach + (ItemRegistry.Tool(_client.Inventory.SelectedStack.Id)?.ExtraReach ?? 0));
         if (far > reach + 0.1) return false;
-        return VoxelRaycast.Cast(_client.World, eye, way, far, VoxelRaycast.IsSelectable) is not { } before || before.Distance > far - 0.03;
+        return VoxelRaycast.Cast(_client.World, eye, way, far, VoxelRaycast.IsSelectable, fit: true) is not { } before || before.Distance > far - 0.03;
     }
 
     private AimScope TakeAim() => new(this);

@@ -26,6 +26,7 @@ Die Baulisten sind `items.md` und `mechaniken.md` in `E:\selfcraft_tmp\vergleich
 | 16 | Entdecken (`Explore`) | 23200–23399 | 18200–18399 | `TileCount` | 248 / 16 | 13200–13399 | 6600–6699 | `Content/Explore/`, `game/content/Explore*.cs`, `en/pakete/explore.txt` |
 | 17 | **gesperrt** (früher Klassen, `Classes`) | 23400–23599 | 18400–18599 | keine | 248 / 17 | 13400–13599 | 6700–6799 | `Content/Classes/` (leere Hülle) |
 | 18 | Welt und Modi (`Modes`) | 23600–23799 | 18600–18799 | `TileCount` | 248 / 18 | 13600–13799 | 6800–6899 | `Content/Modes/`, `game/content/Modes*.cs`, `en/pakete/modes.txt` |
+| 19 | Werkzeugköpfe (`Heads`) | 23800–23999 | 18800–18999 (ungenutzt) | keine | 248 / 19 | 13800–13999 | 6900–6999 | `Content/Heads/`, `en/pakete/heads.txt` |
 
 Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrücklicher Zahl eintragen):
 
@@ -74,6 +75,7 @@ Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrüc
 | `Explore` | Entdecken: unterirdische Anlagen, Translokatoren, Gleiter, Beutekrüge | mechaniken I, items 12.1 |
 | `Classes` | leer, gesperrt (siehe unten) | keine |
 | `Modes` | Welt und Modi: Kreativ, Zuschauen, Welteinstellungen, Lava, Blitzableiter | mechaniken K, items 13.1 |
+| `Heads` | Werkzeugköpfe aus Gussform und Amboss, im Raster mit Stock zum Werkzeug | keine |
 
 ## Gesperrt
 
@@ -85,7 +87,7 @@ Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrüc
 - **Blöcke:** 15000–19999 (`BlockIds.ContentFrom`), hinter den Zäunen. Karte und Fernland packen ein Bit neben die Kennung, deshalb auch hier unter 32768.
 - **Kacheln:** ohne feste Nummern. Ein Paket nennt `TileCount`, `FirstTile` vergibt der Start hinter den Trümmern. Kachelnummern stehen in keinem Spielstand und gehen nicht über das Netz, also kostet ein leeres Paket nichts und zwei Pakete können sich nicht überschneiden.
 - **Nachrichten:** alle über `MessageType.Content` (248): Paketbyte, Unterart (0–255, je Paket ab 0), Inhalt. Ein Paket leitet von `ContentMsg` ab und liest in `ContentPack.ReadMessage`; `MessageType`, `Protocol.Read` und die Protokollversion bleiben unberührt.
-- **Rezepte:** 10000–13799; über das Netz gehen sie als zwei Byte.
+- **Rezepte:** 10000–13999; über das Netz gehen sie als zwei Byte.
 - **Proben:** Nummern der Probelauf-Fotos („5000_…“). Schritte meldet das Paket in `<Name>Steps` an.
 
 ## So baut man ein Paket
