@@ -107,25 +107,43 @@ public static class LifeTests
         Assert.True(BlockDrops.Roll(BlockIds.TallGrass, scythe, rng).Any(s => s.Id == ItemIds.DryGrass), "Sense schneidet Trockengras");
         Assert.True(GameServer.Mowable(BlockIds.TallGrass) && GameServer.Mowable(Farming.Onion.FirstStage) && !GameServer.Mowable(BlockIds.BerryBush), "was die Sense mäht");
 
-        // Kleidung: wärmt, schützt nicht; gefühlte Temperatur wie in Vintage Story
+        // Kleidung: wärmt, schützt nicht; gefühlte Temperatur und Körper wie in RimWorld
         ItemStack[] fur = [new(ItemIds.FurHat, 1), new(ItemIds.FurCoat, 1), new(ItemIds.FurLeggings, 1), new(ItemIds.FurBoots, 1)];
-        Assert.True(ArmorRules.Warmth(fur) == 8 && ArmorRules.Protection(fur) == 0, "Fellkleidung wärmt um 8 °C, schützt nicht");
-        Assert.True(ArmorRules.Fits(ArmorRules.ClothingFirst + (int)ArmorPiece.Chest, ItemIds.LinenShirt) && !ArmorRules.Fits((int)ArmorPiece.Chest, ItemIds.LinenShirt) && ItemRegistry.Armor(ItemIds.LinenShirt)!.Warmth == 2, "Leinenhemd 2 °C am Leib");
+        Assert.True(ArmorRules.Warmth(fur) == 34 && ArmorRules.Protection(fur) == 0, "Fellkleidung wärmt um 34 °C, schützt nicht");
+        Assert.True(ArmorRules.Fits(ArmorRules.ClothingFirst + (int)ArmorPiece.Chest, ItemIds.LinenShirt) && !ArmorRules.Fits((int)ArmorPiece.Chest, ItemIds.LinenShirt) && ItemRegistry.Armor(ItemIds.LinenShirt)! is { Warmth: 4, Cooling: 2 }, "Leinenhemd 4 °C gegen Kälte, 2 °C gegen Hitze");
         foreach (var id in new[] { ItemIds.FurHat, ItemIds.FurCoat, ItemIds.FurLeggings, ItemIds.FurBoots, ItemIds.LinenShirt })
             Assert.True(Recipes.All.Any(r => r.Output.Id == id), $"{ItemRegistry.Get(id).Name}: Rezept");
-        Assert.True(Vitals.FeltTemperature(-10, 8, false, false) == -2, "draußen: Luft plus Kleidung");
-        Assert.True(Vitals.FeltTemperature(-10, 8, true, false) == Vitals.RoomMinimum, "im Raum hilft die Kleidung nicht, kälter als 1 °C wird es nicht");
-        Assert.True(Vitals.FeltTemperature(-10, 0, false, true) == 5, "am Feuer 15 °C wärmer");
+        Assert.True(Vitals.FeltTemperature(-10, 8) == -2, "Kleidung gegen Kälte hebt die Luft");
+        Assert.True(Vitals.FeltTemperature(10, 40) == Vitals.ComfortMin && Vitals.FeltTemperature(35, 0, 20) == Vitals.ComfortMax && Vitals.FeltTemperature(20, 40, 40) == 20, "aber nie über den Wohlfühlbereich hinaus");
+        Assert.True(Vitals.FeltTemperature(-10, 0, nearFire: true) == 5 && Vitals.FeltTemperature(14, 0, nearFire: true) == Vitals.FireComfort, "am Feuer 15 °C wärmer, höchstens angenehm");
+        Assert.True(Vitals.FeltTemperature(10, 0, wetChill: 5) == 5, "nass ist kälter");
 
-        // Auskühlen: bei −10 °C sinkt der Körper in drei Minuten unter 33,4 °C, dann alle zehn Sekunden 0,2 Schaden
+        // Unterkühlung: erst mehr als 10 °C unter dem Wohlfühlbereich, dann in Stufen bis zum Tod
         var v = new Vitals(new WorldSettings());
         var damage = new List<(float Amount, DamageCause Cause)>();
-        for (int i = 0; i < 1700; i++) v.Tick(0.1, new VitalsInput(0, false, -10), damage);
-        Assert.True(v.BodyTemperature is > 33.4f and < 33.8f && damage.Count == 0, $"nach 170 s {v.BodyTemperature:0.00} °C, noch kein Schaden");
-        for (int i = 0; i < 300; i++) v.Tick(0.1, new VitalsInput(0, false, -10), damage);
-        Assert.True(v.Freezing && damage.Count >= 1 && damage.All(d => d.Cause == DamageCause.Cold && d.Amount == Vitals.ColdDamage), "erfriert: Kälteschaden");
-        for (int i = 0; i < 300; i++) v.Tick(0.1, new VitalsInput(0, false, -10, Felt: 5, NearHeat: true), damage);
-        Assert.True(v.BodyTemperature > 35.5f && !v.Freezing, $"am Feuer schnell wieder warm ({v.BodyTemperature:0.0} °C)");
+        void Stay(double felt, double hours) { for (int i = 0; i < hours * 100; i++) v.Tick(1.2, new VitalsInput(0, false, felt), damage); }
+        Stay(7, 5);
+        Assert.Equal(Vitals.NormalBodyTemperature, v.BodyTemperature, "kühl, aber harmlos");
+        Stay(-10, 0.8);
+        Assert.True(Vitals.ColdStage(v.BodyTemperature) == 0 && v.BodyTemperature < 37, $"nach einer knappen Stunde noch nichts ({v.BodyTemperature:0.00} °C)");
+        Stay(-10, 9);
+        Assert.True(v.Freezing && Vitals.ColdStage(v.BodyTemperature) == 3 && Vitals.TemperatureSlowdown(v.BodyTemperature) is { Walk: > 0, Work: > 0 } && damage.Count == 0, $"durchgefroren und langsam ({v.BodyTemperature:0.00} °C)");
+        float chilled = v.BodyTemperature;
+        Stay(10, 2);
+        Assert.Equal(chilled, v.BodyTemperature, "erholen kann man sich erst im Wohlfühlbereich");
+        Stay(21, 2);
+        Assert.True(v.BodyTemperature > 36 && !v.Freezing, $"im Warmen wieder gesund ({v.BodyTemperature:0.0} °C)");
+        Stay(-40, 9);
+        Assert.True(v.IsDead && damage.Count > 0 && damage.All(d => d.Cause == DamageCause.Cold), "erfroren");
+
+        // Hitzschlag: ebenso, mehr als 10 °C über dem Wohlfühlbereich
+        (v, damage) = (new Vitals(new WorldSettings()), []);
+        Stay(35, 3);
+        Assert.Equal(Vitals.NormalBodyTemperature, v.BodyTemperature, "heiß, aber harmlos");
+        Stay(50, 8);
+        Assert.True(Vitals.HeatStage(v.BodyTemperature) >= 2 && Vitals.TemperatureSlowdown(v.BodyTemperature).Walk > 0, $"überhitzt ({v.BodyTemperature:0.0} °C)");
+        Stay(90, 24);
+        Assert.True(v.IsDead && damage.All(d => d.Cause == DamageCause.Heatstroke), "am Hitzschlag gestorben");
         Assert.Equal("erfroren", Vitals.CauseText(DamageCause.Cold), "Todesursache");
 
         // Alles in der Liste, mit Weg dorthin
@@ -214,7 +232,7 @@ public static class LifeTests
             // Kälte: −20 °C draußen, der Körper kühlt aus; Fellkleidung und ein Feuer helfen
             server.AirTemperatureForTest = -20;
             Assert.Eventually(() => server.BodyForTest("Anna") is { Felt: -20, InRoom: false, NearHeat: false }, Pump, "gefühlt −20 °C");
-            Assert.Eventually(() => a.Stats is { BodyTemperature: < 36.95f, Felt: -20 }, Pump, "der Körper kühlt aus und der Client sieht es");
+            Assert.Eventually(() => a.Stats is { BodyTemperature: < 36.98f, Felt: -20 }, Pump, "der Körper kühlt aus und der Client sieht es");
             foreach (var id in new[] { ItemIds.FurHat, ItemIds.FurCoat, ItemIds.FurLeggings, ItemIds.FurBoots })
             {
                 a.SendChat($"/gib {ItemRegistry.Get(id).Key} 1");
@@ -222,13 +240,13 @@ public static class LifeTests
                 a.ClickSlot(SlotArea.Inventory, SlotOf(id), 2);
                 Assert.Eventually(() => a.Armor.Any(s => s.Id == id), Pump, $"{ItemRegistry.Get(id).Name} angezogen");
             }
-            Assert.Eventually(() => server.BodyForTest("Anna") is { Felt: -12 }, Pump, "mit Fellkleidung gefühlt −12 °C");
+            Assert.Eventually(() => server.BodyForTest("Anna") is { Felt: 14 }, Pump, "mit Fellkleidung gefühlt 14 °C");
             var fire = trunk.Offset(2, 0, -1); // neben dem Spieler (steht bei der Birke)
             server.SetBlocks((fire, BlockIds.Campfire));
             Assert.Eventually(() => a.World.GetBlock(fire) == BlockIds.Campfire, Pump, "Feuerstelle");
             server.PutInContainerForTest(fire, ContainerRules.FuelSlot, new ItemStack(ItemIds.Firewood, 4));
             server.LightForTest(fire);
-            Assert.Eventually(() => server.BodyForTest("Anna") is { NearHeat: true, Felt: 3 }, Pump, "am Feuer gefühlt 3 °C");
+            Assert.Eventually(() => server.BodyForTest("Anna") is { NearHeat: true, Felt: Vitals.FireComfort }, Pump, "am Feuer angenehm");
             server.SetBodyTemperatureForTest("Anna", 34);
             Assert.Eventually(() => server.BodyForTest("Anna") is { Body: > 34.1f }, Pump, "am Feuer wärmt man sich auf");
         }

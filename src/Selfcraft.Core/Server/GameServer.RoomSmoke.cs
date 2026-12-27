@@ -27,6 +27,11 @@ public sealed partial class GameServer
         if (!room.IsRoom || room.Smoked == _tickCount) return;
         double seconds = room.Smoked < 0 ? 0 : (_tickCount - room.Smoked) * _options.FireSpeed / TicksPerSecond;
         room.Smoked = _tickCount;
+        if (room.Open) // eine offene Tür, ein offenes Fenster oder ein Loch im Dach: Der Rauch zieht hinaus
+        {
+            room.Smoke = 0;
+            return;
+        }
         double rate = 0;
         foreach (var p in room.Smokers)
         {

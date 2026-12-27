@@ -27,7 +27,7 @@ public static partial class Lexicon
                 LexiconPart.Heading("Gefriertruhe"),
                 LexiconPart.List(
                     $"Sie ist zwei Blöcke breit, hat {Stainless.FreezerSlots} Felder und braucht {Stainless.FreezerWatts:0} W. Ein Kabel an einer der beiden Hälften genügt.",
-                    $"Mit Strom kühlt sie auf {D(Stainless.FreezerTemperature)}. Unter {D(Stainless.FrozenBelow)} verdirbt Essen nur noch mit {Stainless.FrozenRate * 100:0} % der Geschwindigkeit wie im Gepäck.",
+                    $"Mit Strom kühlt sie auf {D(Stainless.FreezerTemperature)}. Bei 0 °C und darunter ist Essen gefroren und verdirbt gar nicht.",
                     "Gefrorenes isst du einfach so, auftauen musst du nichts.",
                     $"Fällt der Strom aus, wird es darin langsam warm: nach einem Tag sind es {After(1)}, nach zwei Tagen {After(2)}, wenn es draußen {D(Heat.Ambient)} hat. Im Winter hält sie länger.",
                     "Das Thermometer vorn zeigt, wie kalt es ist. Das grüne Lämpchen leuchtet mit Strom, das rote ohne.",

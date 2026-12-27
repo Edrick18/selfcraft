@@ -115,11 +115,11 @@ public static class IceVessels
     public static double OpenAirHours(Vessel v, double temperature) => Melting.HoursAt(Melting.IceHours * RoomHeat.IceWatts / v.Watts, temperature);
 
     /// <summary>
-    /// So lange hält ein Klumpen in einem geschlossenen Raum mit so vielen freien Blöcken, der ohne Eis <paramref name="without"/> Grad hätte: je mehr das Gefäß
-    /// kühlen muss, desto kürzer, und höchstens so lange wie an der freien Luft. <paramref name="all"/> ist die Leistung aller Gefäße mit Eis darin.
+    /// So lange hält ein Klumpen in einem geschlossenen Raum mit <paramref name="temperature"/> Grad, wenn das Gefäß den Anteil <paramref name="share"/>
+    /// seiner Leistung bringen muss, um den Raum kalt zu halten: je mehr, desto kürzer, und höchstens so lange wie in Luft dieser Wärme.
     /// </summary>
-    public static double RoomHours(Vessel v, double without, int cells, double all) =>
-        System.Math.Min(OpenAirHours(v, without), RoomHeat.MeltHours(RoomHeat.ChillGoal(without, all, cells), cells, v.Watts / all));
+    public static double RoomHours(Vessel v, double temperature, double share) =>
+        System.Math.Min(OpenAirHours(v, temperature), share > 0 ? RoomHeat.IceHours * RoomHeat.IceWatts / (v.Watts * share) : double.PositiveInfinity);
 
     // ---------------- Der Eimer als Gegenstand ----------------
 

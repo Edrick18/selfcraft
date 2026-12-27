@@ -17,6 +17,22 @@ public readonly record struct RoomInfo(bool IsRoom, bool IsCellar, int Cells, do
 }
 
 /// <summary>
+/// Raumsuche für die Wärme (<see cref="Thermal"/>): Türen, Tore, Fenster und Klappen grenzen den Raum auch offen ab, und das Dach darf Löcher
+/// haben, solange es weniger als ein Viertel ist (wie in RimWorld). Dazu meldet sie, was offen steht.
+/// </summary>
+public sealed class RoomOpenings
+{
+    /// <summary>Flächen, an denen etwas offen steht.</summary>
+    public int Openings;
+
+    /// <summary>Säulen ohne Dach und alle Säulen.</summary>
+    public int Holes, Columns;
+
+    /// <summary>Ein Viertel oder mehr ohne Dach: Der umschlossene Platz gilt als draußen.</summary>
+    public bool TooOpen;
+}
+
+/// <summary>
 /// Räume wie in Vintage Story (RoomRegistry): Vom Block aus werden die freien Blöcke gefüllt, bis feste Wände sie umschließen.
 /// Läuft die Füllung weiter als 14 Blöcke in eine Richtung, ist es kein Raum (es gibt einen Ausgang). Ein kleiner Raum
 /// (innen höchstens 7 × 7 × 7, oder eine Seite bis 9 bei höchstens 150 Blöcken) ist ein Keller. Wände aus Stein, Erde, Erz und
@@ -36,9 +52,14 @@ public static class Rooms
     /// Auf Wunsch die unterste Zelle jedes ziehenden Rauchabzugs, der von unten in den Raum mündet (<see cref="Flues"/>); nur gültig, wenn es ein
     /// Raum ist. Abgeschlossen ist der Raum dort auch ohne diese Liste, und die Zellen des Zugs gehören nie zu ihm.
     /// </param>
-    public static RoomInfo Find(IBlockAccess world, BlockPos start, HashSet<BlockPos>? cells = null, List<BlockPos>? flues = null)
+    /// <param name="scan">Für die Wärme (siehe <see cref="RoomOpenings"/>).</param>
+    public static RoomInfo Find(IBlockAccess world, BlockPos start, HashSet<BlockPos>? cells = null, List<BlockPos>? flues = null, RoomOpenings? scan = null)
     {
         flues?.Clear();
+        var columns = scan is null ? null : new HashSet<(int, int)>();
+        var holes = scan is null ? null : new HashSet<(int, int)>();
+        var chimneys = scan is null ? null : new HashSet<(int, int)>();
+        var tops = scan is null ? null : new Dictionary<(int, int), int>();
         var seen = cells ?? new HashSet<BlockPos>();
         seen.Clear();
         seen.Add(start);
@@ -65,8 +86,10 @@ public static class Rooms
                 if (seen.Contains(n)) continue;
                 ushort id = world.GetBlock(n.X, n.Y, n.Z);
                 int gap = part ? Shapes.GapTo(world, p, own, k) : 15;
-                if (gap == 0 || id != BlockIds.Air && (Shapes.Is(id) ? (gap & Shapes.GapTo(world, n, id, k ^ 1)) == 0 : Closes(world, n, id, d)))
+                bool shut = scan is not null && Thermal.Shuts(id);
+                if (gap == 0 || shut || id != BlockIds.Air && (Shapes.Is(id) ? (gap & Shapes.GapTo(world, n, id, k ^ 1)) == 0 : Closes(world, n, id, d)))
                 {
+                    if (shut) scan!.Openings++;
                     if (IsCooling(gap == 0 ? own : id)) cool++;
                     else warm++;
                     continue;
@@ -85,6 +108,7 @@ public static class Rooms
                     // Die Öffnung ist zu wie eine Decke: Der Zug gehört nicht zum Raum
                     seen.Remove(p);
                     flues?.Add(p);
+                    chimneys?.Add((p.X, p.Z));
                     shaft = true;
                     other++;
                     continue;
@@ -94,6 +118,17 @@ public static class Rooms
             }
             cooling += cool;
             other += warm;
+            bool bare = false;
+            if (scan is not null)
+            {
+                if (!tops!.TryGetValue((p.X, p.Z), out int top)) tops[(p.X, p.Z)] = top = Thermal.RoofTop(world, p.X, p.Z);
+                bare = p.Y >= top;
+            }
+            if (scan is not null)
+            {
+                columns!.Add((p.X, p.Z));
+                if (bare) holes!.Add((p.X, p.Z));
+            }
             if (!part)
             {
                 count++;
@@ -110,13 +145,21 @@ public static class Rooms
                 if (!WorldConstants.IsInsideHeight(n.Y)) return default;
                 ushort id = world.GetBlock(n.X, n.Y, n.Z);
                 int gap = part ? Shapes.GapTo(world, p, own, k) : 15;
-                if (gap == 0 || id != BlockIds.Air && (Shapes.Is(id) ? (gap & Shapes.GapTo(world, n, id, k ^ 1)) == 0 : Closes(world, n, id, d)))
+                bool shut = scan is not null && Thermal.Shuts(id);
+                if (gap == 0 || shut || id != BlockIds.Air && (Shapes.Is(id) ? (gap & Shapes.GapTo(world, n, id, k ^ 1)) == 0 : Closes(world, n, id, d)))
                 {
+                    if (shut) scan!.Openings++;
                     if (IsCooling(gap == 0 ? own : id)) cooling++;
                     else other++;
-                    if (k == 2 && flues is not null && gap != 0 && Flues.IsBlock(world, n, id) && Flues.MouthAbove(world, n) is not null) flues.Add(n);
+                    if (k == 2 && flues is not null && gap != 0 && Flues.IsBlock(world, n, id) && Flues.MouthAbove(world, n) is not null)
+                    {
+                        flues.Add(n);
+                        chimneys?.Add((n.X, n.Z));
+                    }
                     continue;
                 }
+                // Durch ein Loch im Dach geht es nicht weiter nach oben, sonst liefe die Suche ins Freie; in einen Schacht schon
+                if (k == 2 && bare && !(Flues.CanBeShaft(id) && Walled(world, n, id) && Flues.MouthAbove(world, n) is not null)) continue;
                 seen.Add(n);
                 // Nur was aus einem Raum aufsteigt, ist ein Zug: Eine schmale Grube steht auf ihrem eigenen Boden
                 var entry = k == 2 && (wide || by == Entry.Risen || !Walled(world, p, own)) ? Entry.Risen : Entry.Upright;
@@ -130,6 +173,13 @@ public static class Rooms
         }
         if (count == 0) return default; // nur halb gefüllte Blöcke: kein Raum
         if (shaft && count < PitCells) return default;
+        if (scan is not null)
+        {
+            holes!.ExceptWith(chimneys!);
+            (scan.Holes, scan.Columns) = (holes.Count, columns!.Count);
+            scan.TooOpen = holes.Count >= columns.Count * Thermal.OpenShare;
+            if (scan.TooOpen) return default;
+        }
         int sx = x1 - x0 + 1, sy = y1 - y0 + 1, sz = z1 - z0 + 1;
         int longSides = (sx > CellarSize ? 1 : 0) + (sy > CellarSize ? 1 : 0) + (sz > CellarSize ? 1 : 0);
         bool small = longSides == 0 || longSides == 1 && System.Math.Max(sx, System.Math.Max(sy, sz)) <= CellarLongSide && count <= CellarMaxCells;
@@ -171,7 +221,7 @@ public static class Rooms
     public static bool IsWall(ushort id) =>
         Steam.IsMain(id) // ihre Dämmung füllt das Loch in der Wand, durch das sie geht
         || BlockRegistry.IsSolid(id) && (BlockRegistry.IsOpaque(id) || Doors.IsDoor(id) || Fences.Is(id)
-            || BlockRegistry.Get(id).Render == RenderKind.Box || Gates.ClosesRoom(id) || Glazing.IsGlass(id) || Built.ClosesRoom(id))
+            || BlockRegistry.Get(id).Render == RenderKind.Box || Gates.ClosesRoom(id) || Glazing.IsGlass(id) || Glazing.IsVent(id) && !Glazing.IsOpenVent(id) || Built.ClosesRoom(id))
         && !BlockRegistry.IsLiquid(id);
 
     /// <summary>

@@ -24,6 +24,9 @@ public sealed partial class GameClient
     public bool NaturalWeather { get; private set; }
     public WeatherForce ForcedWeather { get; private set; }
 
+    /// <summary>Wie stark gerade eine Hitzewelle (bis 1) oder ein Kälteeinbruch (bis −1) ist.</summary>
+    public double WeatherSpell { get; private set; }
+
     /// <summary>So viele Wünsche nach Klimakarten gingen hinaus (für Tests).</summary>
     public int ClimateMapWishes { get; private set; }
 

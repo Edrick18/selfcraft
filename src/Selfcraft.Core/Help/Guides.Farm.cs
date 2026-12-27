@@ -17,7 +17,7 @@ public static partial class Lexicon
         // ---------------- Ackerbau ----------------
         var cropRows = new List<string> { "Feldfrucht|zehrt von|Tage (bestes Wetter)|Schaden unter / über (°C)" };
         cropRows.AddRange(Farming.Crops.Select(c =>
-            $"{c.Name}|{Nutrients.Names[(int)c.Main]}|{c.GrowthMonths * Rules.DaysPerMonth:0}|{c.ColdDamageBelow:0} / {c.HeatDamageAbove:0}"));
+            $"{c.Name}|{Nutrients.Names[(int)c.Main]}|{c.GrowthMonths * Rules.DaysPerMonth:0}|{Farming.ColdLimit(c):0} / {Farming.HeatLimit(c):0}"));
         var fertilizerRows = new List<string> { "Dünger|füllt auf" };
         fertilizerRows.AddRange(ItemRegistry.All.Where(d => Nutrients.IsFertilizer(d.Id)).Select(d => $"{d.Name}|{Nutrients.EffectText(d.Id)}"));
 

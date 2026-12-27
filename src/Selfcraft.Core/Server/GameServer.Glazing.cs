@@ -14,8 +14,8 @@ public sealed partial class GameServer
     /// <summary>Rechtsklick auf einen Block; <c>true</c>, wenn hier etwas geschah. Kommt für jeden Block dran, also zuerst prüfen, ob er oder das Ding in der Hand gemeint ist.</summary>
     private bool UseGlazing(PlayerSession s, BlockPos pos, ushort id, bool sneak)
     {
-        if (!Glazing.IsCasement(id)) return false;
-        bool open = !Glazing.IsOpen(id);
+        if (!Glazing.IsCasement(id) && !Glazing.IsVent(id)) return false;
+        bool open = !Glazing.IsOpen(id) && !Glazing.IsOpenVent(id);
         ushort next = Modern.With(id, open);
         if (InWindow(pos, next)) return true; // niemanden einklemmen
         _world.SetByPlayer(pos, next);
@@ -37,7 +37,7 @@ public sealed partial class GameServer
     /// <summary>Setzen: <c>true</c>, wenn die Gruppe selbst entscheidet (dann gilt <paramref name="id"/>, null mit <paramref name="refusal"/>).</summary>
     private bool PlaceGlazing(PlayerSession s, BlockPos pos, ushort item, int look, byte face, ref ushort? id, ref string refusal)
     {
-        if (!Glazing.IsGlazed(item)) return false;
+        if (!Glazing.IsGlazed(item) && !Glazing.IsVent(item)) return false;
         id = Glazing.Place(_world, pos, item, look, face, s.Position);
         return true;
     }

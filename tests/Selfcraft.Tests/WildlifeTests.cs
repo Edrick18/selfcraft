@@ -53,6 +53,9 @@ public static class WildlifeTests
             before.Add((EntityKind.Wolf, mean < 8 ? 9 : 4));
             before.Add((EntityKind.Bear, 3));
             if (mean is >= -10 and <= 30) before.Add((EntityKind.Cattle, 5)); // seit der Bronzezeit, die übrigen Gewichte sind geblieben
+            // dazugekommen (Paket Wildlife)
+            foreach (var (kind, weight) in new[] { (EntityKind.Fox, 4.0), (EntityKind.Raccoon, 3.0), (EntityKind.Wapiti, 4.0) })
+                if (Selfcraft.Core.Content.NewAnimals.Fits(kind, mean, rain, y)) before.Add((kind, weight));
             Assert.True(Wildlife.Weights(fauna, mean, rain, y).SequenceEqual(before), $"gemäßigt bei {mean} °C, Regen {rain:0.0}, Höhe {y}: Gewichte wie bisher");
         }
     }

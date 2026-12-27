@@ -306,13 +306,14 @@ public static partial class SteamNetTests
     [Test]
     public static void RadiatorsOnlyHeat()
     {
-        Assert.Equal(Steam.RadiatorTarget, Steam.RadiatorGoal(-10, Steam.RadiatorCells, 1), "ein Raum, für den einer reicht");
-        Assert.True(Steam.RadiatorGoal(0, Steam.RadiatorCells * 2, 1) is > 9.9 and < 10.1, "doppelt so groß: halb so warm");
-        Assert.Equal(Steam.RadiatorTarget, Steam.RadiatorGoal(0, Steam.RadiatorCells * 2, 2), "zwei zählen zusammen");
-        Assert.Equal(Steam.RadiatorTarget, Steam.RadiatorGoal(0, 5, 9), "nie über das Ziel");
-        Assert.Equal(27.0, Steam.RadiatorGoal(27, 5, 9), "im Sommer kühlt er nicht");
-        Assert.Equal(-10.0, Steam.RadiatorGoal(-10, 5, 0), "ohne Dampf nichts");
-        Assert.True(Steam.RadiatorsFor(Steam.RadiatorCells) == 1 && Steam.RadiatorsFor(Steam.RadiatorCells + 1) == 2, "Bedarf");
+        // wie ein Heizer in RimWorld: begrenzte Leistung, regelt sich selbst ab
+        double Warmed(double outdoor, double faces, int radiators) =>
+            Thermal.Step(outdoor, 240, 75, [new(faces, outdoor)], [new(radiators * Thermal.HeaterPower, Steam.RadiatorTarget)]);
+        Assert.Equal(Steam.RadiatorTarget, Warmed(-10, 93, 1), "eine kleine Stube");
+        Assert.True(Warmed(-20, 400, 1) < 0 && Warmed(-20, 400, 2) > Warmed(-20, 400, 1) + 10, "große, dünne Räume brauchen mehrere");
+        Assert.Equal(Steam.RadiatorTarget, Warmed(-20, 93, 9), "nie über das Ziel");
+        Assert.Equal(27.0, Warmed(27, 93, 9), "im Sommer kühlt er nicht");
+        Assert.Equal(-10.0, Warmed(-10, 93, 0), "ohne Dampf nichts");
         Assert.True(Estate.MaxTarget > Steam.RadiatorTarget && Estate.MinTarget < 0, "das Klimagerät kann mehr");
     }
 }

@@ -9,8 +9,8 @@ namespace Selfcraft.Core.Content.Riding;
 public enum Tack : byte { None = 0, Saddle = 1, Bridle = 2, Bags = 4, Tamed = 8 }
 
 /// <summary>
-/// Reittiere (Vintage Story: Wapiti, bei uns der Rothirsch): Ein Kalb, das zwölf Portionen gefressen hat, wird halb zahm; gesattelt und gezäumt wirft es den
-/// Reiter noch ab, bis er es oft genug eingeritten hat.
+/// Reittiere (wie in Vintage Story der Wapiti): Ein Kalb, das zwölf Portionen gefressen hat, wird halb zahm; gesattelt und gezäumt wirft es den
+/// Reiter noch ab, bis er es oft genug eingeritten hat. Rothirsche, die früher gezähmt wurden, bleiben Reittiere.
 /// </summary>
 public static class Mounts
 {
@@ -28,7 +28,10 @@ public static class Mounts
     /// <summary>So weit reicht man an ein Reittier heran.</summary>
     public const double Reach = 5;
 
-    public static bool IsMountKind(EntityKind kind, byte breed) => kind == EntityKind.Deer && breed == Breeds.RedDeer;
+    public static bool IsMountKind(EntityKind kind, byte breed) => kind == EntityKind.Wapiti;
+
+    /// <summary>Vor dem Wapiti war der Rothirsch das Reittier: Was schon gezähmt ist (oder als Kalb schon gefüttert wurde), bleibt es.</summary>
+    public static bool WasMountKind(EntityKind kind, byte breed) => kind == EntityKind.Deer && breed == Breeds.RedDeer;
 
     public static bool Rideable(EntityKind kind, byte breed, byte variant) => IsMountKind(kind, breed) && Livestock.IsAdult(variant);
 
@@ -38,26 +41,30 @@ public static class Mounts
     /// <summary>Höhe der Hüfte der Spielerfigur über ihren Füßen.</summary>
     public const double Hips = 0.76;
 
-    private static readonly Dictionary<byte, (double Top, double Along)> Backs = new();
+    private static readonly Dictionary<(EntityKind, byte), (double Top, double Along)> Backs = new();
+
+    /// <summary>Die Figur eines Reittiers: der Wapiti, oder ein früher gezähmter Rothirsch.</summary>
+    public static Figure FigureOf(EntityKind kind, byte variant) =>
+        kind == EntityKind.Wapiti ? AnimalFigures.Of(EntityKind.Wapiti, variant)! : AnimalFigures.Of(EntityKind.Deer, variant, Breeds.RedDeer)!;
 
     /// <summary>Höhe des Rückens am Sattel und wie weit er vor der Mitte des Tiers liegt (Blöcke).</summary>
-    public static (double Top, double Along) Back(byte variant)
+    public static (double Top, double Along) Back(EntityKind kind, byte variant)
     {
         lock (Backs)
         {
-            if (Backs.TryGetValue(variant, out var found)) return found;
-            var figure = AnimalFigures.Of(EntityKind.Deer, variant, Breeds.RedDeer)!;
+            if (Backs.TryGetValue((kind, variant), out var found)) return found;
+            var figure = FigureOf(kind, variant);
             float top = 0;
             for (int i = 0; i < figure.Positions.Length; i++)
                 if (figure.Parts[i] == Joint.Body && System.MathF.Abs(figure.Positions[i].Z - SaddleZ) < 0.16f) top = System.MathF.Max(top, figure.Positions[i].Y);
-            return Backs[variant] = (top * figure.Scale, -SaddleZ * figure.Scale);
+            return Backs[(kind, variant)] = (top * figure.Scale, -SaddleZ * figure.Scale);
         }
     }
 
     /// <summary>Wo die Füße der Figur des Reiters sind: unter dem Sattel, die Hüfte darauf.</summary>
-    public static Vec3d RiderFeet(Vec3d mount, double yaw, byte variant)
+    public static Vec3d RiderFeet(Vec3d mount, double yaw, EntityKind kind, byte variant)
     {
-        var (top, along) = Back(variant);
+        var (top, along) = Back(kind, variant);
         return mount + new Vec3d(-System.Math.Sin(yaw) * along, top + 0.05 - Hips, -System.Math.Cos(yaw) * along);
     }
 }

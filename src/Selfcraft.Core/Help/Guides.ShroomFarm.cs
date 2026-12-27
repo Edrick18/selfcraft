@@ -46,7 +46,7 @@ public static partial class Lexicon
                 $"Dunkelheit braucht nur der {NameOf(BlockIds.ShroomBox)}: kein Tageslicht und höchstens Licht der Stärke {ShroomFarm.MostLight}. Am Stamm und im Stroh stört Licht nicht."),
             P.Heading("Ernten im Winter"),
             P.List(
-                "Ein Keller schützt vor Frost, aber im tiefen Winter ist er zu kalt. Heiz ihn, dann tragen Kasten, Stroh und Stamm weiter.",
+                "Im Winter ist ein Keller so kalt wie draußen. Heiz ihn, dann tragen Kasten, Stroh und Stamm weiter.",
                 $"Feuer macht den {NameOf(BlockIds.ShroomBox)} zu hell: Stell eine Bretterwand dazwischen oder halte Abstand."),
             P.Heading("Zuchtsack im Regal"),
             P.List(

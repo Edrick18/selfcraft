@@ -47,10 +47,11 @@ public sealed partial class GameServer
     /// <summary>Einmal je Sekunde: Wetter an die Spieler, Schnee liegt oder taut.</summary>
     private void TickWeather()
     {
+        double spell = _info.Settings.Seasons ? _climate.SpellStrength(_calendar) : 0;
         foreach (var s in _players.Values)
         {
             var bp = s.Position.ToBlockPos();
-            var msg = WeatherMsg.From(WeatherAt(bp.X, bp.Y, bp.Z), NaturalNow, _weatherForce);
+            var msg = WeatherMsg.From(WeatherAt(bp.X, bp.Y, bp.Z), NaturalNow, _weatherForce, spell);
             if (msg != s.SentWeather)
             {
                 s.SentWeather = msg;

@@ -29,6 +29,9 @@ public static class Glazing
     /// <summary>Glasdach-Schräge: steigt in ihre Richtung an.</summary>
     public const ushort Slope = BlockIds.GlassFrom + 32;
 
+    /// <summary>Lüftungsklappe in der Wand: vier Richtungen zu, vier offen (RimWorld: Vent, siehe <see cref="Thermal"/>).</summary>
+    public const ushort Vent = BlockIds.GlassFrom + 40;
+
     // ---------------- Kacheln (0–39) ----------------
 
     public const int TileVein = 0, TileGoldVein = 1, TileGlass = 2, TileRim = 3, TileClear = 9, TileGlassLast = 9; // TileClear: dünnes Glas ohne Glanzstreifen (Vitrine)
@@ -73,6 +76,7 @@ public static class Glazing
         new(Casement, "casement_window", "Flügelfenster") { Faced = true, HasOn = true, Hardness = 0.8f, Material = BlockMaterial.Wood, Tile = TileFrame },
         Glass(Skylight, "glass_roof", "Glasdach", 2, 0.6f, BlockMaterial.Wood),
         Glass(Slope, "glass_slope", "Glasdach-Schräge", 0, 0.6f, BlockMaterial.Wood),
+        new(Vent, "vent_flap", "Lüftungsklappe") { Faced = true, HasOn = true, Hardness = 0.8f, Material = BlockMaterial.Wood, Tile = TileFrame },
     ];
 
     private static ModernKind Glass(ushort first, string key, string name, int states, float hardness, BlockMaterial material) => new(first, key, name)
@@ -91,8 +95,11 @@ public static class Glazing
     /// <summary>Scheibe, Fenster, Dach oder Glasblock: schließt einen Raum ab wie eine Wand, lässt aber das Tageslicht durch (Gewächshaus). Ein offener Fensterflügel nicht.</summary>
     public static bool IsGlass(ushort id) => IsGlazed(id) && !IsOpen(id);
 
-    /// <summary>Dünnes Glas: Körper und Blick gehen daran vorbei.</summary>
-    public static bool IsThin(ushort id) => id != Block && IsGlazed(id);
+    /// <summary>Dünnes Glas und die Klappe: Körper und Blick gehen daran vorbei.</summary>
+    public static bool IsThin(ushort id) => id != Block && IsGlazed(id) || IsVent(id);
+
+    public static bool IsVent(ushort id) => id is >= Vent and < Vent + 8;
+    public static bool IsOpenVent(ushort id) => id is >= Vent + 4 and < Vent + 8;
 
     public static bool IsPane(ushort id) => id is >= Pane and < Pane + 2;
     public static bool IsLattice(ushort id) => id is >= Lattice and < Lattice + 2;
@@ -107,10 +114,10 @@ public static class Glazing
     public static bool IsHigh(ushort id) => id == Skylight + 1;
 
     /// <summary>In welcher Ebene ein Fenster steht: 0 längs X, 1 längs Z, −1 für alles andere.</summary>
-    public static int AxisOf(ushort id) => IsPane(id) ? id - Pane : IsLattice(id) ? id - Lattice : IsCasement(id) ? id - Casement & 1 : -1;
+    public static int AxisOf(ushort id) => IsPane(id) ? id - Pane : IsLattice(id) ? id - Lattice : IsCasement(id) ? id - Casement & 1 : IsVent(id) ? id - Vent & 1 : -1;
 
     /// <summary>Richtung (0 = Norden, 1 = Osten …), in die ein Flügelfenster aufschlägt und eine Schräge ansteigt.</summary>
-    public static int Facing(ushort id) => IsCasement(id) ? id - Casement & 3 : IsSlope(id) ? id - Slope : 0;
+    public static int Facing(ushort id) => IsCasement(id) ? id - Casement & 3 : IsVent(id) ? id - Vent & 3 : IsSlope(id) ? id - Slope : 0;
 
     // ---------------- Nachbarn ----------------
 
@@ -252,6 +259,7 @@ public static class Glazing
             return x && z ? [new(x0, 0, 7, x1, 16, 9), new(7, 0, z0, 9, 16, z1)] : x ? [new(x0, 0, 7, x1, 16, 9)] : [new(7, 0, z0, 9, 16, z1)];
         }
         if (IsLattice(id)) return AxisOf(id) == 0 ? WindowX : WindowZ;
+        if (IsVent(id)) return AxisOf(id) == 0 ? WindowX : WindowZ; // die Lamellen drehen sich nur
         if (IsCasement(id)) return IsOpen(id) ? OpenCasement[Facing(id)] : AxisOf(id) == 0 ? WindowX : WindowZ;
         if (IsSkylight(id)) return IsHigh(id) ? RoofHigh : RoofLow;
         return IsSlope(id) ? Steps[Facing(id)] : [Whole];
@@ -314,6 +322,7 @@ public static class Glazing
                 if (WindowAxis(At, look) == (look & 1)) return (ushort)(Casement + look);
                 return (ushort)(Casement + ((look & 1) == 0 ? eye.X < pos.X + 0.5 ? 1 : 3 : eye.Z < pos.Z + 0.5 ? 2 : 0));
             }
+            case Vent: return (ushort)(Vent + (WindowAxis(At, look) == (look & 1) ? look & 3 : look + 1 & 3));
             case Skylight:
             {
                 foreach (int s in (int[])[0, 1, 4, 5])
@@ -335,5 +344,5 @@ public static class Glazing
     }
 
     /// <summary>Zustand beim Anschauen, leer, wenn es nichts zu sagen gibt.</summary>
-    public static string Info(IBlockAccess world, BlockPos pos, ushort id) => IsCasement(id) ? IsOpen(id) ? "Offen" : "Zu" : "";
+    public static string Info(IBlockAccess world, BlockPos pos, ushort id) => IsCasement(id) || IsVent(id) ? IsOpen(id) || IsOpenVent(id) ? "Offen" : "Zu" : "";
 }

@@ -149,6 +149,7 @@ public sealed partial class GameServer
         }
 
         // Trächtig werden: genug gefressen, Pause vorbei, ein erwachsenes Männchen derselben Rasse in der Nähe (so verlangt es auch Vintage Story)
+        if (def.Kind == EntityKind.Raccoon) return RaidBushes(e, b); // Content/Wildlife
         if (!def.Breeds) return null; // Rehe vermehren sich nicht (Vintage Story)
         if (b.Variant == Livestock.Female && b.PregnantUntil <= 0 && now >= b.BreedAt && b.Portions >= def.PortionsToMultiply
             && _entities.All.Any(o => !o.Removed && o.Kind == def.Kind && o.Breed == e.Breed && o.Brain?.Variant == Livestock.Male

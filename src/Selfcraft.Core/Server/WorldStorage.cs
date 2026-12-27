@@ -185,7 +185,7 @@ public sealed class PlayerData
         if (Nutrients is { } n)
             for (int i = 0; i < System.Math.Min(n.Length, vitals.Nutrients.Length); i++) vitals.Nutrients[i] = System.Math.Clamp(n[i], 0, Vitals.MaxNutrient);
         if (Health is { } h) vitals.Health = System.Math.Clamp(h, 0, vitals.MaxHealth);
-        if (BodyTemperature is { } bt) vitals.BodyTemperature = System.Math.Clamp(bt, Vitals.MinBodyTemperature, Vitals.NormalBodyTemperature);
+        if (BodyTemperature is { } bt) vitals.BodyTemperature = System.Math.Clamp(bt, Vitals.MinBodyTemperature, Vitals.MaxBodyTemperature);
         if (Drunk is { } d) vitals.Drunk = System.Math.Clamp(d, 0, 1);
         if (Wetness is { } wet && WetDay is { } day) (vitals.Wetness, vitals.WetDay) = (System.Math.Clamp(wet, 0, 1), day);
         if (Refreshed is { } cool) vitals.Refreshed = System.Math.Clamp(cool, 0, (float)IceCream.RefreshSeconds);
@@ -769,6 +769,18 @@ public sealed class WorldStorage
     }
 
     public void SavePumpkins(SavedPumpkins data) => WriteAtomic(PumpkinsPath, JsonSerializer.SerializeToUtf8Bytes(data));
+
+    private string RoomsPath => Path.Combine(Directory, "rooms.json");
+
+    /// <summary>Temperaturen der Räume: je Raum x, y, z, Grad und Spieltag.</summary>
+    public List<double[]> LoadRooms()
+    {
+        if (!File.Exists(RoomsPath)) return [];
+        try { return JsonSerializer.Deserialize<List<double[]>>(File.ReadAllText(RoomsPath)) ?? []; }
+        catch (JsonException) { return []; }
+    }
+
+    public void SaveRooms(List<double[]> data) => WriteAtomic(RoomsPath, JsonSerializer.SerializeToUtf8Bytes(data));
 
     private string GantriesPath => Path.Combine(Directory, "gantries.json");
 

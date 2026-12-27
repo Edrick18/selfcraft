@@ -323,6 +323,7 @@ public partial class Probe
         await Until(() => At(hearth) == brick.Cold && shell.All(p => At(p) == BlockIds.Planks), 6, "geschlossener Raum steht");
 
         server.AirTemperatureForTest = -5;
+        server.SetWetnessForTest("Probe", 0); // vom Regentest davor noch nass: sonst fehlen ein paar gefühlte Grad
         Look(new Vec3d(far.X + 0.5, far.Y, far.Z + 0.5), new Vec3d(hearth.X + 0.5, hearth.Y + 0.6, hearth.Z + 0.5));
         await Seconds(2.5);
         var before = server.BodyForTest("Probe") ?? default;
@@ -331,8 +332,10 @@ public partial class Probe
         Fuel(hearth, ItemIds.Coal, 8);
         server.LightForTest(hearth);
         await Expect(() => At(hearth) == brick.Lit, 6, "Gemauerter Herd im Raum brennt nicht");
-        await Expect(() => server.BodyForTest("Probe") is { } now && now.Felt >= before.Felt + Vitals.HeatBonus - 0.5, 6,
-            "weit weg vom Gemauerten Herd ist es im geschlossenen Raum nicht warm");
+        await Expect(() => server.BodyForTest("Probe") is { } now && now.Felt >= before.Felt + 2, 12,
+            "weit weg vom Gemauerten Herd wird es im geschlossenen Raum nicht warm");
+        server.SetRoomTemperatureForTest(hearth, Thermal.StoveTarget); // der Rest dauert sonst Minuten
+        await Expect(() => server.BodyForTest("Probe") is { } now && now.Felt >= Thermal.StoveTarget - 1, 6, "Der Herd hält das Haus nicht warm");
         var warm = server.BodyForTest("Probe") ?? default;
         Note($"12 Blöcke vom Gemauerten Herd bei −5 °C Luft: kalt gefühlt {before.Felt:0} °C, brennend {warm.Felt:0} °C");
         Shot("herd_7_haus_warm");

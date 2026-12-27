@@ -91,6 +91,7 @@ public static class Livestock
         new(EntityKind.Bear, "Bärin", "Bär", "Jungbär", 0, 0, 0, 0, 0, 0, 1344, 10,
             [FoodGroup.Protein], -100, 100,
             [new(ItemIds.RawMeat, 4, 1), new(ItemIds.Hide, 1.5, 0.5)], Breeds: false, UsesTrough: false),
+        .. Content.NewAnimals.Stock,
     ];
 
     /// <summary>
@@ -162,7 +163,7 @@ public static class Livestock
 
     /// <summary>Frisst diese Art das? Nach Nahrungsgruppe wie in Vintage Story, Pastinake nie (skipFoodTags).</summary>
     public static bool Eats(EntityKind kind, ushort itemId) =>
-        kind == EntityKind.Wolf && itemId is ItemIds.Egg or ItemIds.FertileEgg // Vintage-Treue 8, Teil 2: Wölfe fressen auch Eier
+        kind is EntityKind.Wolf or EntityKind.Fox or EntityKind.Raccoon or EntityKind.Hyena && itemId is ItemIds.Egg or ItemIds.FertileEgg // Vintage-Treue 8, Teil 2: Wölfe fressen auch Eier
         || Of(kind) is { } def && itemId != ItemIds.Parsnip && ItemRegistry.Exists(itemId)
         && ItemRegistry.Get(itemId).Food is { } food && def.Diet.Contains(food.Group);
 
@@ -264,6 +265,9 @@ public static class Livestock
                 break;
             case EntityKind.Hare:
                 Add(0, breed == Entities.Breeds.Rabbit ? rng.Next(2, 5) : rng.Next(1, 3));
+                break;
+            case var k when Content.NewAnimals.Is(k):
+                Content.NewAnimals.Herd(k, rng, list);
                 break;
             default:
                 Add(0, 1);

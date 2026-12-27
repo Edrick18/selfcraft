@@ -69,12 +69,17 @@ public static class InfoBoard
     /// <summary>Ganze Grad, mit richtigem Minuszeichen und ohne „−0“.</summary>
     private static string Whole(double t) => $"{System.Math.Round(t) + 0.0:0}".Replace('-', '−');
 
-    /// <summary>Was der Körper von der Kälte merkt, leer, solange nichts: ab gefühlten 0 °C oder unter 37 °C Körperwärme.</summary>
+    /// <summary>Was der Körper von Kälte oder Hitze merkt, leer, solange nichts: je nach Stufe der Unterkühlung oder des Hitzschlags.</summary>
     public static string BodyState(PlayerStatsMsg st, WorldSettings rules)
     {
-        bool cooling = st.Felt < Vitals.ColdFrom(rules);
-        if (st.BodyTemperature >= Vitals.NormalBodyTemperature - 0.05f && !cooling) return "";
-        return st.BodyTemperature < Vitals.FreezingBodyTemperature ? "erfriert" : cooling ? "kühlt aus" : "wärmt sich";
+        float body = st.BodyTemperature;
+        double comfort = Vitals.ComfortMinFor(rules);
+        bool cooling = st.Felt < comfort - Vitals.HarmBeyond, heating = st.Felt > Vitals.ComfortMax + Vitals.HarmBeyond;
+        if (body < Vitals.NormalBodyTemperature - 0.05f)
+            return st.Felt >= comfort ? "wärmt sich" : Vitals.ColdStage(body) switch { 0 => "kühlt aus", 1 => "friert", 2 => "unterkühlt", 3 => "stark unterkühlt", _ => "lebensgefährlich unterkühlt" };
+        if (body > Vitals.NormalBodyTemperature + 0.05f)
+            return st.Felt <= Vitals.ComfortMax ? "kühlt ab" : Vitals.HeatStage(body) switch { 0 => "wird heiß", 1 => "schwitzt", 2 => "überhitzt", 3 => "stark überhitzt", _ => "Hitzschlag" };
+        return cooling ? "kühlt aus" : heating ? "wird heiß" : "";
     }
 
     /// <summary>Wie berauscht man ist (Getränke, Teil 2), leer, wenn nüchtern.</summary>

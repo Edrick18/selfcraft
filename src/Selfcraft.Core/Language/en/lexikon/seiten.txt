@@ -82,6 +82,9 @@ Beste Genauigkeit
 	{0} to the bow or crossbow
 Schutz
 	Protection
+# {0} armor.Warmth:0.#
++{0} °C
+	=
 Schicht
 	Layer
 Braucht darunter

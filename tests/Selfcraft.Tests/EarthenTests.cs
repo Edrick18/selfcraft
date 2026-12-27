@@ -364,7 +364,7 @@ public static class EarthenTests
         g.Put(fire, ContainerRules.FuelSlot, ItemIds.Charcoal, 64);
         g.Server.LightForTest(fire);
         Assert.True(g.Within(60, () => g.Block(fire) == BlockIds.CampfireLit), "das Feuer brennt");
-        double want = -10 + RoomHeat.HeatGoal(-10, RoomHeat.CampfireWatts, cells, false);
+        double want = Thermal.FireMax; // das kleine Haus heizt das Feuer bis an seine Grenze
         Assert.True(want > 10 && g.Within(20 * 40, () => System.Math.Abs(Air() - want) < 0.3), $"es wird warm: von {cold:0.0} auf {Air():0.0}, erwartet {want:0.0} °C");
         g.Ticks(20 * 15); // zweieinhalb Minuten Feuer
         Assert.True(Room() is { Smoke: 0, Flues: 1 }, $"der Schornstein zieht den Rauch ab: {Room()}");

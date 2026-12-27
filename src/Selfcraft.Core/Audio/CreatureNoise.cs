@@ -10,7 +10,7 @@ public static class CreatureNoise
     /// <summary>So droht es, wenn es jemanden bemerkt oder gereizt wird.</summary>
     public static Sound Growl(EntityKind kind) => kind switch
     {
-        EntityKind.Wolf => Sound.WolfGrowl,
+        EntityKind.Wolf or EntityKind.Hyena => Sound.WolfGrowl,
         EntityKind.Bear => Sound.BearGrowl,
         _ => Sound.None,
     };
@@ -22,6 +22,9 @@ public static class CreatureNoise
     public static (Sound Sound, float Pitch) Strike(EntityKind kind) => kind switch
     {
         EntityKind.Wolf => (Sound.WolfBite, 1),
+        EntityKind.Hyena => (Sound.WolfBite, 0.9f),
+        EntityKind.Fox => (Sound.WolfBite, 1.15f),
+        EntityKind.Raccoon => (Sound.WolfBite, 1.18f),
         EntityKind.Bear => (Sound.BearSwipe, 1),
         EntityKind.Mudwalker => (Sound.MonsterStrike, 0.85f),
         EntityKind.Crawler => (Sound.MonsterStrike, 1.05f),
@@ -43,6 +46,7 @@ public static class CreatureNoise
     public static (Sound Sound, float Pitch) Dying(EntityKind kind, byte variant) => kind switch
     {
         EntityKind.Wolf => (Sound.WolfDie, Sounds.CallPitch(kind, variant)),
+        EntityKind.Hyena => (Sound.WolfDie, 1.15f),
         EntityKind.Bear => (Sound.BearDie, 1),
         _ => Creatures.TryGet(kind)?.Category == CreatureCategory.Monster ? (Sound.MonsterDie, DyingPitch(kind)) : (Sound.None, 1),
     };
@@ -54,6 +58,11 @@ public static class CreatureNoise
         var (sound, gain, pitch) = kind switch
         {
             EntityKind.Wolf => (Sound.PawStep, 0.9f, 1f),
+            EntityKind.Hyena => (Sound.PawStep, 0.9f, 0.95f),
+            EntityKind.Fox => (Sound.PawStep, 0.5f, 1.07f),
+            EntityKind.Raccoon => (Sound.PawStep, 0.4f, 1.07f),
+            EntityKind.Gazelle => (Sound.HoofStep, 0.5f, 1.07f),
+            EntityKind.Wapiti => (Sound.HoofStep, 0.75f, 0.95f),
             EntityKind.Deer => (Sound.HoofStep, 0.6f, 1.05f),
             EntityKind.Goat => (Sound.HoofStep, 0.6f, 1.07f),
             EntityKind.Sheep => (Sound.HoofStep, 0.55f, 1f),
@@ -80,6 +89,7 @@ public static class CreatureNoise
         EntityKind.Chicken when variant == Chickens.Chick => Sound.ChickPeep,
         EntityKind.Chicken when variant == Chickens.Rooster && chance < (Morning(hour) ? 0.8 : night ? 0 : 0.04) => Sound.RoosterCrow,
         EntityKind.Wolf when night && chance < 0.5 => Sound.Howl,
+        EntityKind.Wapiti when variant == Livestock.Male && chance < 0.5 => Sound.WapitiBugle,
         _ => Sounds.Call(kind),
     };
 
@@ -95,7 +105,7 @@ public static class CreatureNoise
     {
         var own = kind switch
         {
-            EntityKind.Wolf => Sound.WolfHurt,
+            EntityKind.Wolf or EntityKind.Hyena => Sound.WolfHurt,
             EntityKind.Pig => Sound.PigHurt,
             EntityKind.Sheep => Sound.SheepHurt,
             EntityKind.Chicken when variant != Chickens.Chick => Sound.ChickenHurt,
@@ -103,6 +113,7 @@ public static class CreatureNoise
         };
         if (own != Sound.None) return (own, Sounds.CallPitch(kind, variant));
         if (kind == EntityKind.Bear) return (Sound.BearGrowl, 1.1f);
+        if (kind == EntityKind.Fox) return (Sound.FoxBark, 1.15f);
         if (kind == EntityKind.Hare) return (Sound.Squeak, 1);
         var voice = kind == EntityKind.Chicken ? Sound.ChickPeep : Sounds.Call(kind);
         return (voice, Sounds.Natural(voice, Pitch(voice, kind, variant) * 1.08f));

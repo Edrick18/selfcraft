@@ -18,6 +18,7 @@ public static partial class Models
     /// <summary>Form in der Welt; null zeichnet den Kasten des Blocks. Was sich nach seinen Nachbarn richtet, steht hier für sich allein.</summary>
     private static IReadOnlyList<ModelBox>? GlazingBlock(ushort id) =>
         Glazing.IsCasement(id) ? CasementForm(Glazing.Facing(id), Glazing.IsOpen(id))
+        : Glazing.IsVent(id) ? VentForm(Glazing.Facing(id), Glazing.IsOpenVent(id))
         : Glazing.IsGlazed(id) ? GlassForm(id, Glazing.Mask(id, (_, _, _) => BlockIds.Air)) : null;
 
     /// <summary>Form in der Hand und im Symbol; null nimmt bei Blöcken die Form in der Welt, bei Gegenständen ein Klötzchen.</summary>
@@ -179,6 +180,25 @@ public static partial class Models
             if (open) Part(leaf - 2.4f, 7.7f, deep + 0.4f, leaf - 0.2f, 8.3f, deep + 0.9f, brass, -1);
             else Part(leaf - 0.85f, 6.2f, deep + 0.4f, leaf - 0.25f, 8.4f, deep + 0.9f, brass, -1);
         }
+        return Swing(facing, list);
+    }
+
+    /// <summary>Lüftungsklappe: Rahmen und vier Lamellen, zu stehen sie senkrecht und dicht, offen liegen sie waagerecht.</summary>
+    private static IReadOnlyList<ModelBox> VentForm(int facing, bool open)
+    {
+        int post = GT(Glazing.TileFrame), rail = GT(Glazing.TileFrameLong), end = GT(Glazing.TileFrameEnd), iron = GT(Glazing.TileHinge), slat = GT(Glazing.TileBattenLong);
+        const float w = 2;
+        var list = new List<ModelBox>
+        {
+            new(0, 0, 6.5f, w, 16, 9.5f, post, end), new(16 - w, 0, 6.5f, 16, 16, 9.5f, post, end),
+            new(w, 16 - w, 6.5f, 16 - w, 16, 9.5f, rail, end), new(w, 0, 6.5f, 16 - w, w, 9.5f, rail, end),
+        };
+        for (int k = 0; k < 4; k++)
+        {
+            float y = w + 1.5f + k * 3;
+            list.Add(open ? new(w, y - 0.4f, 6.2f, 16 - w, y + 0.4f, 9.8f, slat, end) : new(w, y - 1.5f, 7.6f, 16 - w, y + 1.5f, 8.4f, slat, end));
+        }
+        list.Add(new(13.1f, 6.5f, open ? 9.8f : 8.4f, 13.9f, 9.5f, open ? 10.6f : 9.4f, iron, -1)); // Griff
         return Swing(facing, list);
     }
 

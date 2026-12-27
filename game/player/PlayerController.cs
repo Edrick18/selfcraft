@@ -422,7 +422,8 @@ public partial class PlayerController : Node3D
 
         var input = ReadKeys(active); // PlayerController.Boat.cs
         input = input with { Sprint = Sprinting(input) };
-        _body.Pace = WorldRules.WalkPace(_client.Rules);
+        var cramped = Vitals.TemperatureSlowdown(_client.Stats?.BodyTemperature ?? Vitals.NormalBodyTemperature); // Unterkühlung und Hitzschlag machen langsam
+        _body.Pace = WorldRules.WalkPace(_client.Rules) * (1 - cramped.Walk);
         FollowWorn(); // vor der Bewegung: die Rüstung bremst, und die Ärmel folgen ihr
         input = input with { Load = _burden.Walk };
         // Blocken mit dem Schild: dieselbe Regel wie auf dem Server; dabei geht man langsamer
@@ -1707,7 +1708,8 @@ public partial class PlayerController : Node3D
                     else Bounce(hit, def);
                     if (Sounds.Tool(_client.Inventory.SelectedStack) is var power and not Sound.None) Audio?.Play(power, hit.Block.Center); // Bohrhammer, Kettensäge
                 }
-                _breakProgress += delta / (BlockDrops.BreakSeconds(def, breakTool, _client.Rules.ToolMiningSpeed) * _breakFactor);
+                double work = 1 - Vitals.TemperatureSlowdown(_client.Stats?.BodyTemperature ?? Vitals.NormalBodyTemperature).Work;
+                _breakProgress += delta * work / (BlockDrops.BreakSeconds(def, breakTool, _client.Rules.ToolMiningSpeed) * _breakFactor);
                 if (_breakProgress >= 1)
                 {
                     _client.RequestBreak(hit.Block);

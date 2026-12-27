@@ -29,6 +29,8 @@ public static class DamageTypeCombatTests
         (EntityKind.Dolphin, null), (EntityKind.Seal, null), (EntityKind.SeaTurtle, null), (EntityKind.Ray, null), (EntityKind.Octopus, null),
         (EntityKind.ReefShark, DamageType.Pierce), // Biss
         (EntityKind.Whale, null), (EntityKind.Gull, null), (EntityKind.Heron, null),
+        (EntityKind.Fox, DamageType.Pierce), (EntityKind.Raccoon, DamageType.Pierce), (EntityKind.Hyena, DamageType.Pierce), // Biss
+        (EntityKind.Gazelle, null), (EntityKind.Wapiti, DamageType.Pierce), // Geweih
     ];
 
     /// <summary>Was ein Treffer dieser Waffe an diesem Tier übrig lässt (Schadensart nach Bauform und Art der Waffe).</summary>

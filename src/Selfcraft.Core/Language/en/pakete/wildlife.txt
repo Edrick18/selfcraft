@@ -1,0 +1,80 @@
+Den Hirsch hörst du weit röhren.
+	You can hear the stag bugle from far away.
+Der Fuchs lebt in Wiese, Heide und Tundra, wo es kühl bis mild ist. Er ist nachts unterwegs und ruht am Tag.
+	The fox lives in meadow, heath and tundra, where it is cool to mild. It is out at night and rests by day.
+Der Wapiti ist der große Hirsch des Nordens und der Hügel und dein Reittier. Er lebt, wo es regnet und kühl ist: in der Heide, der Tundra und im kühlen Wald, im milden Land erst hoch in den Hügeln.
+	The wapiti is the great deer of the north and the hills, and your mount. It lives where it is rainy and cool: on the heath, in the tundra and in cool forest, and in mild country only high in the hills.
+Der Waschbär lebt in feuchtem, mildem Land. Er ist nachts unterwegs.
+	The raccoon lives in damp, mild country. It is out at night.
+Die Kastenfalle fängt ihn auch ausgewachsen, die Welpen gehen in die Korbfalle.
+	The crate trap catches grown ones too; the pups go into the basket trap.
+Er flieht vor dir, wehrt sich aber, wenn du ihn triffst.
+	It flees from you but fights back when you hit it.
+Er flieht vor dir. Der Hirsch wehrt sich jedes zweite Mal, wenn du ihn triffst, und hält in der Brunft stand.
+	It flees from you. The stag fights back every other time you hit it, and stands its ground in the rut.
+Er flieht vor dir. In die Enge getrieben, getroffen oder bei seinen Welpen beißt er zu.
+	It flees from you. Cornered, hit or near its pups, it bites.
+Er gibt Fleisch, Fell und etwas Talg.
+	It gives meat, hide and a little tallow.
+Er gibt Fleisch, Fell, Talg und Sehnen, der Hirsch auch sein Geweih.
+	It gives meat, hide, tallow and sinew, and the stag its antlers as well.
+Er jagt Hühner und Hasen. Ein Zaun hält ihn ab.
+	It hunts chickens and hares. A fence keeps it out.
+Er vermehrt sich nicht. Ein Kalb fängst du mit der Kastenfalle und ziehst es groß.
+	It does not breed. You catch a calf with the crate trap and raise it.
+Er vermehrt sich nicht. Seine Jungen gehen in die Korbfalle und wachsen in zwei Wochen heran.
+	It does not breed. Its kits go into the basket trap and grow up in two weeks.
+Füchse
+	Foxes
+Füchsin
+	Vixen
+Gazelle
+	=
+Gazellen
+	Gazelles
+Gazellen leben in Herden in der trockenen Savanne.
+	Gazelles live in herds on the dry savanna.
+Gazellenbock
+	Gazelle buck
+Gefüttert vermehrt er sich: Er braucht zwei Stück Fleisch oder Ei vom Boden, nach fünf Tagen kommen ein bis vier Welpen.
+	Fed, it breeds: it needs two pieces of meat or egg from the ground, and five days later one to four pups arrive.
+Hyäne
+	Hyena
+Hyänen
+	Hyenas
+Hyänen leben in kleinen Rudeln in der heißen Savanne.
+	Hyenas live in small packs on the hot savanna.
+Hyänenrüde
+	Male hyena
+Nachts holt er sich reife Beeren vom Strauch.
+	At night it takes ripe berries from the bushes.
+Sie bemerken dich von Weitem, fliehen früh und schlagen dabei Haken. Schleich dich an oder jage sie aus der Deckung mit dem Bogen.
+	They notice you from far off, flee early and zigzag as they go. Sneak up, or hunt them with a bow from cover.
+Sie fressen junge Feldfrüchte.
+	They eat young crops.
+Sie geben Fleisch, Fell und Talg.
+	They give meat, hide and tallow.
+Sie geben viel Fleisch, ein Fell und Talg.
+	They give plenty of meat, a hide and tallow.
+Sie jagen Gazellen, Ziegen, Hasen und Jungtiere.
+	They hunt gazelles, goats, hares and young animals.
+Sie vermehren sich nicht. Kitze fängt die Kastenfalle.
+	They do not breed. The crate trap catches fawns.
+Wapiti
+	=
+Wapitihirsch
+	Wapiti stag
+Wapitikuh
+	Wapiti cow
+Wapitis
+	Wapiti
+Waschbär
+	Raccoon
+Waschbären
+	Raccoons
+Waschbärin
+	Female raccoon
+Welpen fängst du mit der Korbfalle. Gefüttert werden sie zahm und vermehren sich.
+	You catch pups with the basket trap. Fed, they become tame and breed.
+Wer ihnen näher als zehn Blöcke kommt, wird bedroht und dann angegriffen. Hungrig greifen sie schon ab 14 Blöcken an.
+	Anyone who comes closer than ten blocks is threatened and then attacked. Hungry, they attack from 14 blocks.

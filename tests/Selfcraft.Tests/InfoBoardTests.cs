@@ -50,7 +50,7 @@ public static class InfoBoardTests
         var clothed = Lines(Stats(10, 10, 10, RoomKind.Outdoors, felt: 16));
         Assert.True(clothed.Contains("Gefühlt 16 °C") && !clothed.Any(l => l.StartsWith("Körper")), string.Join('|', clothed));
         var cold = Lines(Stats(-9.6f, -9.6f, -9.6f, RoomKind.Outdoors, felt: -9.6f, body: 36.2f, drunk: 0.4f, refreshed: 30));
-        Assert.Equal("Gefühlt −10 °C|Körper 36,2 °C (kühlt aus)|beschwipst / erfrischt", string.Join('|', cold[^3..]), "kalt, mit Becher und erfrischt");
+        Assert.Equal("Gefühlt −10 °C|Körper 36,2 °C (friert)|beschwipst / erfrischt", string.Join('|', cold[^3..]), "kalt, mit Becher und erfrischt");
         var warming = Lines(Stats(22, -5, 22, RoomKind.Room, body: 35));
         Assert.True(warming.Contains("Körper 35,0 °C (wärmt sich)") && warming.Contains("Gefühlt 22 °C"), string.Join('|', warming));
     }
@@ -113,9 +113,12 @@ public static class InfoBoardTests
         g.Build([.. Room(o, BlockIds.Granite, BlockIds.Granite)]);
         g.Stand(feet);
         Assert.True(g.Within(60, () => Now() is { Place: RoomKind.Cellar }), $"Stein: {Now()?.Place}");
+        // Ein frisch gemauerter Keller ist erst so warm wie draußen und kühlt langsam aus
+        g.Server.SetRoomTemperatureForTest(feet, 6);
+        Assert.True(g.Within(60, () => Now() is { Outside: 24, Inside: < 10 }), $"der Keller ist kühl: {Now()?.Outside} / {Now()?.Inside}");
         var st = Now()!;
-        Assert.True(st.Outside == 24 && st.Inside < 10 && System.Math.Abs(st.Inside - g.Server.PlaceTemperatureForTest(feet)) < 0.5, $"Keller wie der Fühler: {st.Outside} / {st.Inside}");
-        Assert.Equal(24f, st.Temperature, "der Körper rechnet dort wie bisher mit der Luft draußen");
+        Assert.True(System.Math.Abs(st.Inside - g.Server.PlaceTemperatureForTest(feet)) < 0.5, $"Keller wie der Fühler: {st.Outside} / {st.Inside}");
+        Assert.Equal(st.Inside, st.Temperature, "der Körper spürt die Luft des Kellers");
 
         g.Build([.. Room(o, BlockIds.Planks, BlockIds.Planks)]);
         Assert.True(g.Within(60, () => Now() is { Place: RoomKind.Room }), $"Holz: {Now()?.Place}");
@@ -129,7 +132,7 @@ public static class InfoBoardTests
         Assert.True(st.Place == RoomKind.Room && st.Outside == -10 && st.Inside == st.Temperature, $"geheizt: {st.Outside} / {st.Inside} / {st.Temperature}");
 
         g.Build((o, BlockIds.Air));
-        g.Build([.. Room(o, BlockIds.Planks, BlockIds.WattleFence)]);
+        g.Build([.. Room(o, BlockIds.Planks, Glazing.Block)]);
         Assert.True(g.Within(20 * 20, () => Now() is { Place: RoomKind.Greenhouse }), $"Glasdach: {Now()?.Place}");
         Assert.True(g.Within(20 * 30, () => Now() is { } s && System.Math.Abs(s.Inside - (float)g.Server.ClimateAtForTest(feet).Plant) < 0.5 && s.Inside > s.Outside), $"Gewächshaus: {Now()?.Inside}, {g.Server.ClimateAtForTest(feet)}");
 

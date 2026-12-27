@@ -14,12 +14,12 @@ public static class TrapPages
         rows.AddRange(Traps.Prey.Select(p => $"{p.Name}|{Share(p.Basket)}|{Share(p.Crate)}"));
         yield return new LexiconPage("guide:fallen", Lexicon.Farm, "Fallen und gefangene Tiere",
         [
-            LexiconPart.Text("Mit einer Falle holst du ein Tier lebend heim. Die Korbfalle aus Schilf nimmt Hühner, Hasen und die kleinsten Jungtiere, die Kastenfalle aus Brettern Kitze, Kälber, Lämmer und Zicklein."),
+            LexiconPart.Text("Mit einer Falle holst du ein Tier lebend heim. Die Korbfalle aus Schilf nimmt Hühner, Hasen und die kleinsten Jungtiere, die Kastenfalle aus Brettern Füchse, Kitze, Kälber, Lämmer und Zicklein."),
             LexiconPart.Heading("Stellen und beködern"),
             LexiconPart.List(
                 "Auf festen Boden setzen und mit Rechtsklick Futter hineinlegen. In die Kastenfalle kommen keine Körner, die rutschen durch die Latten.",
                 "Dann weggehen: Solange du näher als 6 Blöcke stehst, traut sich kein Tier heran. Was frisst, was du hineingelegt hast, kommt aus bis zu 18 Blöcken.",
-                "Das Tier ist gefangen, oder es frisst nur den Köder, oder es zerlegt die Falle. Ausgewachsene Tiere außer Huhn und Hase fängst du nie, sie zerlegen sie nur.",
+                "Das Tier ist gefangen, oder es frisst nur den Köder, oder es zerlegt die Falle. Ausgewachsene Tiere außer Huhn, Hase und Fuchs fängst du nie, sie zerlegen sie nur.",
                 "Eine zerbrochene Korbfalle gibt beim Abbauen noch ein paar Schilfhalme."),
             LexiconPart.Heading("Tragen und freilassen"),
             LexiconPart.List(

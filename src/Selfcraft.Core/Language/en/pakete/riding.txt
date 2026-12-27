@@ -3,8 +3,8 @@ Abgeworfen. Es braucht noch {0} Tage Übung.
 	Thrown off. It needs {0} more days of practice.
 Abgeworfen. Heute lernt es nichts mehr dazu.
 	Thrown off. It will not learn any more today.
-Auf einem Rothirsch reist du schneller als zu Fuß und trägst viel mit. Zahm wird nur, wer als Kalb bei dir groß wird.
-	On a red deer you travel faster than on foot and carry a lot along. Only one that grows up with you from a fawn becomes tame.
+Auf einem Wapiti reist du schneller als zu Fuß und trägst viel mit. Zahm wird nur, wer als Kalb bei dir groß wird.
+	On a wapiti you travel faster than on foot and carry a lot along. Only one that grows up with you from a calf becomes tame.
 Auf festen Boden setzen und mit Rechtsklick Futter hineinlegen. In die Kastenfalle kommen keine Körner, die rutschen durch die Latten.
 	Put it on solid ground and right-click to lay food inside. The crate trap takes no grain; it slips through the slats.
 Aufstellen, mit Gemüse, Obst oder Fleisch beködern und weggehen: Jungtiere wie Kitze und Lämmer gehen hinein
@@ -23,8 +23,8 @@ Dann weggehen: Solange du näher als 6 Blöcke stehst, traut sich kein Tier hera
 	Then walk away: as long as you stand closer than 6 blocks, no animal dares to come near. Whatever eats what you put inside comes from up to 18 blocks away.
 Das lockt kein Tier an.
 	No animal is drawn to that.
-Das Tier ist gefangen, oder es frisst nur den Köder, oder es zerlegt die Falle. Ausgewachsene Tiere außer Huhn und Hase fängst du nie, sie zerlegen sie nur.
-	The animal is caught, or it just eats the bait, or it takes the trap apart. Grown animals other than chickens and hares are never caught; they only break the trap.
+Das Tier ist gefangen, oder es frisst nur den Köder, oder es zerlegt die Falle. Ausgewachsene Tiere außer Huhn, Hase und Fuchs fängst du nie, sie zerlegen sie nur.
+	The animal is caught, or it just eats the bait, or it takes the trap apart. Grown animals other than chickens, hares and foxes are never caught; they only break the trap.
 Das Tier ist in der Falle verendet.
 	The animal has died in the trap.
 Das trägt es schon.
@@ -45,15 +45,23 @@ Es hat sich an dich gewöhnt: Jetzt ist es zahm.
 	It has grown used to you: now it is tame.
 Fallen und gefangene Tiere
 	Traps and caught animals
-Fange ein Hirschkalb mit der Kastenfalle und bring es in einen Pferch.
-	Catch a red deer fawn with the crate trap and bring it into a pen.
+Fange ein Wapitikalb mit der Kastenfalle und bring es in einen Pferch.
+	Catch a wapiti calf with the crate trap and bring it into a pen.
+Fuchs
+	Fox
+Fuchswelpe
+	Fox pup
+Gazellenkitz
+	Gazelle fawn
 # {0} Mounts.TamePortions
 Gib ihm Körner oder Gemüse auf den Boden oder in einen Futtertrog. Nach {0} Portionen ist es ausgewachsen und halb zahm. Wird es ohne Futter groß, bleibt es wild.
 	Give it grain or vegetables on the ground or in a feeding trough. After {0} portions it is grown and half tame. If it grows up unfed, it stays wild.
 Hier ist kein Platz für das Tier.
 	There is no room for the animal here.
-Hängt man mit Rechtsklick an einen gesattelten Hirsch: 16 Stapel reisen mit
-	Right-click a saddled deer to hang them on: 16 stacks travel along
+Hyänenwelpe
+	Hyena pup
+Hängt man mit Rechtsklick an ein gesatteltes Reittier: 16 Stapel reisen mit
+	Right-click a saddled mount to hang them on: 16 stacks travel along
 # {0} Mounts.BreaksAverage
 Jeder Tag zählt nur einmal. Nach etwa {0} Tagen ist es zahm und gehorcht dir.
 	Each day counts only once. After about {0} days it is tame and obeys you.
@@ -73,15 +81,15 @@ Leg ihm Sattel und Zaumzeug an und sitz mit leerer Hand auf. Es geht mit dir dur
 	Put saddle and bridle on it and mount with an empty hand. It bolts with you and throws you off after a few seconds.
 Legt man mit Rechtsklick auf ein Reittier; ohne Zaumzeug kein Reiten
 	Right-click a mount to put it on; no riding without a bridle
-Legt man mit Rechtsklick auf einen halb zahmen oder zahmen Rothirsch; ohne Sattel kein Reiten
-	Right-click a half tame or tame red deer to put it on; no riding without a saddle
+Legt man mit Rechtsklick auf einen halb zahmen oder zahmen Wapiti; ohne Sattel kein Reiten
+	Right-click a half tame or tame wapiti to put it on; no riding without a saddle
 # {0} Traps.LiveHours:0
 Länger als {0} Stunden übersteht kein Tier die Falle: Danach liegt ein Kadaver drin. Wer es vorher freilässt und gleich wieder fängt, hat so viel weniger Zeit.
 	No animal lasts longer than {0} hours in a trap: after that there is only a carcass inside. Let it out sooner and catch it again right away, and it has that much less time.
 Mit der vollen Falle in der Hand lässt ein Rechtsklick auf den Boden das Tier frei, die leere Falle bleibt dir. Mit Umschalt stellst du sie stattdessen ab.
 	Holding the full trap, right-click the ground to let the animal out; you keep the empty trap. Hold Shift to set it down instead.
-Mit einer Falle holst du ein Tier lebend heim. Die Korbfalle aus Schilf nimmt Hühner, Hasen und die kleinsten Jungtiere, die Kastenfalle aus Brettern Kitze, Kälber, Lämmer und Zicklein.
-	A trap lets you bring an animal home alive. The reed basket trap takes chickens, hares and the smallest young; the plank crate trap takes fawns, calves, lambs and kids.
+Mit einer Falle holst du ein Tier lebend heim. Die Korbfalle aus Schilf nimmt Hühner, Hasen und die kleinsten Jungtiere, die Kastenfalle aus Brettern Füchse, Kitze, Kälber, Lämmer und Zicklein.
+	A trap lets you bring an animal home alive. The reed basket trap takes chickens, hares and the smallest young; the plank crate trap takes foxes, fawns, calves, lambs and kids.
 Mit leerer Hand nimmst du eine Falle wieder auf, die volle samt Tier.
 	An empty hand picks a trap up again, a full one with the animal in it.
 Mit Sattel, Zaumzeug oder Satteltaschen in der Hand legst du sie mit Rechtsklick an. Satteltaschen brauchen den Sattel.
@@ -92,6 +100,10 @@ Reiten
 	Riding
 Reiten und Sattelzeug
 	Riding and tack
+Rothirsche lassen sich nicht zähmen.
+	Red deer cannot be tamed.
+Rothirsche, die du früher gezähmt hast, bleiben Reittiere. Neue lassen sich nicht zähmen.
+	Red deer you tamed earlier remain mounts. New ones cannot be tamed.
 Satteltaschen
 	Saddlebags
 Stellen und beködern
@@ -100,6 +112,10 @@ Tier|Korbfalle|Kastenfalle
 	Animal|Basket trap|Crate trap
 Tragen und freilassen
 	Carrying and releasing
+Wapitikalb
+	Wapiti calf
+Waschbärjunges
+	Raccoon kit
 Zerbrochene Kastenfalle
 	Wrecked crate trap
 Zerbrochene Korbfalle
@@ -113,5 +129,5 @@ Zähmen
 # {0} Mounts.Load
 ~sneak~ + Rechtsklick mit leerer Hand öffnet das Sattelzeug: Hier nimmst du alles ab und packst bis zu {0} Stapel in die Taschen. Im Sattel geht es mit ~hold~.
 	~sneak~ + right-click with an empty hand opens the tack: here you take everything off and pack up to {0} stacks into the bags. In the saddle use ~hold~.
-~sneak~ steigt ab. Ein gesattelter Hirsch bleibt stehen, wo du ihn lässt.
-	~sneak~ dismounts. A saddled deer stays where you leave it.
+~sneak~ steigt ab. Ein gesatteltes Tier bleibt stehen, wo du es lässt.
+	~sneak~ dismounts. A saddled animal stays where you leave it.

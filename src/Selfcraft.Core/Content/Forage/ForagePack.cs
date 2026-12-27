@@ -32,9 +32,9 @@ public sealed class ForagePack : ContentPack
         yield return new(ForageIds.WaxedRawCheese, "forage_waxed_raw_cheese", "Gewachster Käselaib, roh", t + ForageArt.WaxedRawIcon);
         yield return new(ForageIds.WaxedCheese, "forage_waxed_cheese", "Gewachster Käselaib", t + ForageArt.WaxedIcon);
         yield return new(ForageIds.BlueCheese, "forage_blue_cheese", "Blauschimmelkäse", t + ForageArt.BlueIcon, Food: new FoodInfo(200, FoodGroup.Dairy));
-        yield return new(ForageIds.Conehat, "forage_conehat", "Bambushut", t + ForageArt.ConehatIcon, Armor: new ArmorInfo(ArmorPiece.Helmet, 0, 100, Warmth: 0.5f));
+        yield return new(ForageIds.Conehat, "forage_conehat", "Bambushut", t + ForageArt.ConehatIcon, Armor: new ArmorInfo(ArmorPiece.Helmet, 0, 100, Warmth: 1, Cooling: 8));
         yield return new(ForageIds.LargeConehat, "forage_large_conehat", "Großer Bambushut", t + ForageArt.LargeConehatIcon,
-            Armor: new ArmorInfo(ArmorPiece.Helmet, 0, 100, Warmth: 0.5f));
+            Armor: new ArmorInfo(ArmorPiece.Helmet, 0, 100, Warmth: 1, Cooling: 8));
     }
 
     public override IEnumerable<BlockDef> Blocks()

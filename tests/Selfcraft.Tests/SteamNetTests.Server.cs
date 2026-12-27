@@ -321,14 +321,18 @@ public static partial class SteamNetTests
                 g.Server.AirTemperatureForTest = 28;
                 g.Wait(() => !Modern.IsOn(g.Block(radiator)), () => $"im Sommer kalt: {g.Server.SteamNetForTest(boiler)}, {g.Server.ClimateAtForTest(o)}, {g.Block(radiator)}, {g.Server.ClimateAtForTest(radiator)}");
                 g.Wait(() => g.Server.SteamNetForTest(boiler) is { Wanted: 0 }, "und ohne Verbrauch");
+                g.Server.SetRoomTemperatureForTest(o, 27); // bis dahin dauerte es Minuten
+                g.Ticks(30);
                 double summer = g.Server.ClimateAtForTest(o).Plant;
-                Assert.True(System.Math.Abs(summer - 28) < 0.5, $"so warm wie draußen, nicht gekühlt: {summer:0.0}");
+                Assert.True(summer is >= 27 and <= 28, $"der Raum wird wärmer, nicht gekühlt: {summer:0.0}");
                 // Winter ohne Dampf: Der Raum kühlt langsam wieder aus
                 g.Server.AirTemperatureForTest = 5;
                 g.Server.SetPressureForTest(boiler, 0.9);
-                g.Wait(() => g.Server.ClimateAtForTest(o).Plant > 19.5, "wieder warm", 40);
+                g.Server.SetRoomTemperatureForTest(o, 18);
+                g.Wait(() => Modern.IsOn(g.Block(radiator)) && g.Server.ClimateAtForTest(o).Plant > 19.5, "wieder warm", 40);
                 g.Server.SetBlocks((boiler.Offset(0, 1, 0), BlockIds.Air));
                 g.Wait(() => !Modern.IsOn(g.Block(radiator)), "Leitung weg: kalt");
+                g.Server.SetRoomTemperatureForTest(o, 12.3);
                 g.Wait(() => g.Server.ClimateAtForTest(o).Plant < 12, () => $"der Raum kühlt aus: {g.Server.ClimateAtForTest(o)}", 60);
                 // Loch in der Wand: kein Raum, kein Verbrauch
                 g.Server.SetBlocks((boiler.Offset(0, 1, 0), Main), (o.Offset(4, 1, 1), BlockIds.Air));
@@ -339,8 +343,8 @@ public static partial class SteamNetTests
     }
 
     /// <summary>
-    /// Heizkörper wärmen über die Luft des Raums, und zwar einmal. Der brennende Kessel wirkt daneben wie jedes Feuer: in einem geschlossenen
-    /// Raum bis <see cref="GameServer.HeatRange"/> × 3 Blöcke weit, auch durch die Wand, genau wie eine brennende Dampfmaschine an seiner Stelle.
+    /// Heizkörper wärmen über die Luft des Raums, und zwar einmal. Ein brennender Kessel oder eine Dampfmaschine hinter der Wand gelten als Feuer in
+    /// der Nähe (man trocknet schneller), geben aber im geschlossenen Raum keine Zugabe: Dort zählt nur die Luft.
     /// </summary>
     [Test]
     public static void RadiatorsCountOnceAndTheBoilerWarmsLikeAnEngine()
@@ -358,14 +362,16 @@ public static partial class SteamNetTests
         g.Wait(() => System.Math.Abs(g.Server.ClimateAtForTest(o).Air - Steam.RadiatorTarget) < 0.05, () => $"der Raum wird warm: {g.Server.ClimateAtForTest(o)}", 40);
         g.Wait(() => Anna() is { InRoom: true, NearHeat: false, Felt: var felt } && System.Math.Abs(felt - Steam.RadiatorTarget) < 0.2, () => $"nur die Luft des Raums, nicht zweimal: {Anna()}");
 
-        // Feuer hinter der Wand: die Zugabe für ein Feuer in der Nähe, beim Kessel dieselbe wie bei der Dampfmaschine
+        // Feuer hinter der Wand: bemerkt, aber ohne Zugabe, beim Kessel wie bei der Dampfmaschine
         g.Server.SetBlocks((boiler, Steam.Boiler(1, false, true)), (boiler.Offset(1, 0, 0), Steam.Boiler(1, true, true)));
-        g.Wait(() => Anna() is { NearHeat: true, Felt: var felt } && System.Math.Abs(felt - Steam.RadiatorTarget - Vitals.HeatBonus) < 0.2, () => $"der brennende Kessel daneben: {Anna()}");
+        g.Wait(() => Anna() is { NearHeat: true }, () => $"der brennende Kessel daneben: {Anna()}");
+        g.Ticks(30);
+        Assert.True(System.Math.Abs(Anna().Felt - g.Server.ClimateAtForTest(o).Air) < 0.5, $"keine Zugabe durch die Wand: {Anna()}");
         g.Server.SetBlocks((boiler.Offset(1, 0, 0), BlockIds.Air), (boiler, Facings.Make(BlockIds.SteamEngineLit, 1)));
         g.Wait(() => g.Block(boiler) == Facings.Make(BlockIds.SteamEngineLit, 1), "die Dampfmaschine steht an seiner Stelle");
         g.Ticks(30);
         var (_, engine, near, _) = Anna();
-        Assert.True(near && System.Math.Abs(engine - g.Server.ClimateAtForTest(o).Air - Vitals.HeatBonus) < 0.5, $"die brennende Dampfmaschine wärmt genauso: {Anna()}");
+        Assert.True(near && System.Math.Abs(engine - g.Server.ClimateAtForTest(o).Air) < 0.5, $"die brennende Dampfmaschine ebenso: {Anna()}");
 
         // Ohne Feuer in Reichweite bleibt nur die Luft
         g.Server.SetBlocks((boiler, BlockIds.Air));

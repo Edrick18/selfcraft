@@ -9,7 +9,8 @@ namespace Selfcraft.Tests;
 public static class AnimalFigureTests
 {
     private static readonly EntityKind[] Kinds =
-        [EntityKind.Hare, EntityKind.Chicken, EntityKind.Deer, EntityKind.Wolf, EntityKind.Bear, EntityKind.Pig, EntityKind.Sheep, EntityKind.Goat, EntityKind.Cattle];
+        [EntityKind.Hare, EntityKind.Chicken, EntityKind.Deer, EntityKind.Wolf, EntityKind.Bear, EntityKind.Pig, EntityKind.Sheep, EntityKind.Goat, EntityKind.Cattle,
+         EntityKind.Fox, EntityKind.Raccoon, EntityKind.Hyena, EntityKind.Gazelle, EntityKind.Wapiti];
 
     private static IEnumerable<(string Name, EntityKind Kind, byte Variant, Figure Figure, byte Breed)> All()
     {
@@ -349,7 +350,7 @@ public static class AnimalFigureTests
     {
         foreach (var (name, kind, _, f, _) in All())
         {
-            if (kind is EntityKind.Wolf or EntityKind.Bear)
+            if (kind is EntityKind.Wolf or EntityKind.Bear or EntityKind.Fox or EntityKind.Hyena)
             {
                 Assert.True(f.Gait.Graze is null, $"{name} frisst nicht vom Boden");
                 continue;

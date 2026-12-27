@@ -43,7 +43,7 @@ public static partial class Lexicon
                 LexiconPart.Heading("Heizkörper"),
                 LexiconPart.List(
                     $"Er hängt an der Wand oder steht davor und macht einen geschlossenen Raum {Steam.RadiatorTarget:0} °C warm. Was ein Raum ist, steht bei „Klimagerät und Räume“.",
-                    $"Einer reicht für {Steam.RadiatorCells} Blöcke Raumluft, zum Beispiel {Steam.RadiatorCells / 12} × 3 × 4. Einen größeren Raum macht einer allein nur ein wenig wärmer. Häng dann mehrere auf.",
+                    "Er heizt so stark wie eine Feuerstelle und regelt sich selbst ab. Sehr große Räume und strenger Frost brauchen mehrere.",
                     "Spieler, Pflanzen und Vorräte spüren die Wärme. Kühlen kann er nicht.",
                     "Das Klimagerät kann mehr: Es kühlt auch und hält genau die Temperatur, die du einstellst. Arbeitet eins im Raum, bleiben die Heizkörper kalt."),
                 LexiconPart.Heading("Wann es sich lohnt"),

@@ -968,6 +968,7 @@ public static partial class ItemCatalog
         else if (ItemRegistry.Get(id).Armor is { } armor && ArmorRules.SlotOf(id) is var wearSlot && wearSlot >= 0)
             parts.Add(ArmorRules.IsClothing(armor)
                 ? $"Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({ArmorRules.SlotName(wearSlot)}){(wearSlot < ArmorRules.ClothingFirst + 4 ? ", unter der Rüstung" : "")}; wärmt um {armor.Warmth:0.#} °C"
+                    + (armor.Cooling > 0 ? $", gegen Hitze {armor.Cooling:0.#} °C" : "")
                   + (Garments.Is(id) ? ". Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken" : "")
                 : $"Anziehen: Umschalt+Klick oder ins Rüstungsfeld ({ArmorRules.SlotName(wearSlot)}), schützt {armor.Protection * 100:0} %");
         // Rehe fressen nichts (sie vermehren sich nicht); Getränke und Gerichte zählen hier nicht als Futter

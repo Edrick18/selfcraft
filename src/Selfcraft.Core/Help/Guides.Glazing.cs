@@ -32,16 +32,17 @@ public static partial class Lexicon
                     "Flügelfenster|Rechtsklick öffnet und schließt die Flügel; sie schlagen auf der Seite auf, die beim Setzen von dir abgewandt war",
                     "Glasblock|ein voller Block; zwei nebeneinander sehen aus wie einer",
                     "Glasdach|eine flache Platte: auf einem Block liegt sie unten, an einer Wand oder Decke oben im Block",
-                    "Glasdach-Schräge|steigt in Blickrichtung an; die Enden schließen mit einem Giebel aus Glas"),
-                LexiconPart.Recipes(Glazing.Pane, Glazing.Lattice, Glazing.Casement, Glazing.Block, Glazing.Skylight, Glazing.Slope),
+                    "Glasdach-Schräge|steigt in Blickrichtung an; die Enden schließen mit einem Giebel aus Glas",
+                    "Lüftungsklappe|aus Holz, ohne Glas; Rechtsklick öffnet und schließt die Lamellen. Offen tauscht sie die Wärme schnell aus"),
+                LexiconPart.Recipes(Glazing.Pane, Glazing.Lattice, Glazing.Casement, Glazing.Block, Glazing.Skylight, Glazing.Slope, Glazing.Vent),
                 LexiconPart.Heading("Licht und Räume"),
                 LexiconPart.List(
                     "Unter Glas ist es so hell wie unter freiem Himmel.",
-                    "Glas schließt einen Raum ab wie eine Wand. Ein offenes Flügelfenster tut das nicht: Dann zieht es.",
+                    "Glas schließt einen Raum ab wie eine Wand. Durch ein offenes Flügelfenster zieht es: Wärme und Kälte gehen schnell hindurch.",
                     "Glas kühlt nicht wie Stein oder Erde. Für einen Keller taugt es nicht.",
                     "Beim Abbauen bekommst du jedes Stück ganz zurück, auch mit der Hand."),
             ],
-            [ItemIds.Glass, ItemIds.GlassBatch, ItemIds.RawPaneMold, ItemIds.PaneMold, Glazing.Pane, Glazing.Lattice, Glazing.Casement, Glazing.Block, Glazing.Skylight, Glazing.Slope]);
+            [ItemIds.Glass, ItemIds.GlassBatch, ItemIds.RawPaneMold, ItemIds.PaneMold, Glazing.Pane, Glazing.Lattice, Glazing.Casement, Glazing.Block, Glazing.Skylight, Glazing.Slope, Glazing.Vent]);
 
         yield return new LexiconPage("guide:gold", Metals, "Gold",
             [

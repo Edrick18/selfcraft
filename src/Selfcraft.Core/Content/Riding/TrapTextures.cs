@@ -60,6 +60,12 @@ public static class TrapTextures
             8 => Shade(spot ? 0xEFE7D2 : 0xB3804E, fine),                  // Kitz: getupft
             9 => Shade(spot ? 0xF0E2C0 : 0xC07A42, fine),                  // Hirschkalb: getupft
             10 => Shade(patch < 0.2 ? 0xA89681 : 0x74634F, fine),          // Rentierkalb
+            12 => Shade(patch < 0.3 ? 0xE9E1D2 : 0xBE5E28, fine),          // Fuchs: rot mit weißen Stellen
+            13 => Shade(patch < 0.2 ? 0xC4BBAC : 0x7A5F4F, fine),          // Fuchswelpe
+            14 => Shade(x % 12 < 4 ? 0x1F1C1A : 0x7B776F, fine),           // Waschbär: geringelt
+            15 => Shade(patch < 0.3 ? 0x33271E : 0x5B4838, fine),          // Hyänenwelpe
+            16 => Shade(patch < 0.25 ? 0xF0EADB : 0xC69C69, fine),         // Gazellenkitz
+            17 => Shade(spot ? 0xF0E4C8 : 0xAD8057, fine),                 // Wapitikalb: getupft
             _ => Shade(patch < 0.22 ? 0xD6CDBB : 0x54382A, fine),          // Kalb
         };
     }

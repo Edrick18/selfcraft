@@ -66,10 +66,10 @@ public static partial class Sounds
         (-25, [RoosterCrow, WolfHurt, WolfDie, PigHurt]),
         (-30, [HoofStep]),
         (-26, [HeavyStep, SheepHurt]),
-        (-27, [CallPig, CallSheep, CallGoat, CallDeer, CallCattle, CallDolphin, CallSeal, CallGull, CallHeron]),
+        (-27, [CallPig, CallSheep, CallGoat, CallDeer, CallCattle, CallDolphin, CallSeal, CallGull, CallHeron, FoxBark]),
         (-31, [CallFrog, Halter, Hoof]),
         (-28, [CallDuck, ChickenHurt]),
-        (-23, [CallWolf, Howl, CallWhale, WhaleBlow, BearDie]),
+        (-23, [CallWolf, Howl, CallWhale, WhaleBlow, BearDie, HyenaLaugh, WapitiBugle]),
         (-33, [SeaBreath]),
         (-31, [InkPuff]),
         (-36, [LoopBees]),
@@ -218,7 +218,7 @@ public static partial class Sounds
         Sound.BirdLark or Sound.BirdCrow or Sound.CallGull or Sound.TreeFall or Sound.LoopSurf or Sound.LoopFall or Sound.GunShot or Sound.GunShotDeep or Sound.GunShotLight
             or Sound.ShotRevolver or Sound.ShotPistol or Sound.ShotRapid or Sound.ShotRifle or Sound.ShotShell => 10,
         Sound.CallWolf or Sound.CallBear or Sound.CallMud or Sound.CallCrawler or Sound.CallSpitter or Sound.CallScurrier or Sound.CallHulk or Sound.CallWhale
-            or Sound.WhaleBlow => 8, // Gefahr hört man, ehe sie da ist
+            or Sound.WhaleBlow or Sound.HyenaLaugh or Sound.WapitiBugle => 8, // Gefahr hört man, ehe sie da ist
         Sound.AnvilHit or Sound.HammerStrike or Sound.SteamStrike or Sound.IceCrack => 7,
         Sound.WolfGrowl or Sound.BearGrowl => 6, // auf 15 Blöcke knapp unter den eigenen Schritten: so weit weg fängt eine Verfolgung an
         _ => 4,

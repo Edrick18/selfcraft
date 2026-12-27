@@ -5,18 +5,18 @@ using Selfcraft.Core.Entities;
 
 namespace Selfcraft.Core.Figures;
 
-// Sattelzeug am Rothirsch (Content/Riding): Sattel mit Decke und Steigbügeln, Satteltaschen und Zaumzeug mit Zügeln, alles an seinen Gelenken. Die Maße
-// liest jedes Stück vom Körper des Tiers ab.
+// Sattelzeug am Reittier (Content/Riding): Sattel mit Decke und Steigbügeln, Satteltaschen und Zaumzeug mit Zügeln, alles an seinen Gelenken. Die Maße
+// liest jedes Stück vom Körper des Tiers ab (Wapiti, früher gezähmter Rothirsch).
 public static partial class AnimalFigures
 {
-    private static readonly ConcurrentDictionary<(byte Variant, Tack Part), Figure?> Tacks = new();
+    private static readonly ConcurrentDictionary<(EntityKind Kind, byte Variant, Tack Part), Figure?> Tacks = new();
 
     /// <summary>Ein Stück Sattelzeug für dieses Tier (<see cref="Tack.Saddle"/>, <see cref="Tack.Bridle"/> oder <see cref="Tack.Bags"/>).</summary>
-    public static Figure? TackFor(byte variant, Tack part) => Tacks.GetOrAdd((variant, part), k => k.Part switch
+    public static Figure? TackFor(EntityKind kind, byte variant, Tack part) => Tacks.GetOrAdd((kind, variant, part), k => k.Part switch
     {
-        Tack.Saddle => SaddleFigure(k.Variant),
-        Tack.Bags => BagsFigure(k.Variant),
-        Tack.Bridle => MakeHalter(EntityKind.Deer, k.Variant, Breeds.RedDeer, bridle: true)?.Figure,
+        Tack.Saddle => SaddleFigure(k.Kind, k.Variant),
+        Tack.Bags => BagsFigure(k.Kind, k.Variant),
+        Tack.Bridle => MakeHalter(k.Kind, k.Variant, k.Kind == EntityKind.Deer ? Breeds.RedDeer : (byte)0, bridle: true)?.Figure,
         _ => null,
     });
 
@@ -69,17 +69,17 @@ public static partial class AnimalFigures
             foreach (int s in (int[])[-1, 1]) Strip(At(Out(ring[i]), s), At(Out(ring[i + 1]), s));
     }
 
-    private static (Figure Deer, FigureBuilder Builder, float Top) OnDeer(byte variant)
+    private static (Figure Deer, FigureBuilder Builder, float Top) OnDeer(EntityKind kind, byte variant)
     {
-        var deer = Of(EntityKind.Deer, variant, Breeds.RedDeer)!;
+        var deer = Mounts.FigureOf(kind, variant);
         var b = new FigureBuilder { Texels = 48 };
         foreach (var (joint, parent, pivot) in deer.Joints) b.Pivot(joint, parent, pivot.X, pivot.Y, pivot.Z);
-        return (deer, b, (float)(Mounts.Back(variant).Top / deer.Scale));
+        return (deer, b, (float)(Mounts.Back(kind, variant).Top / deer.Scale));
     }
 
-    private static Figure SaddleFigure(byte variant)
+    private static Figure SaddleFigure(EntityKind kind, byte variant)
     {
-        var (deer, b, top) = OnDeer(variant);
+        var (deer, b, top) = OnDeer(kind, variant);
         const float Z = Mounts.SaddleZ;
         var hull = Girth(deer, Z, 0.14f);
         var (blanket, gold, leather, dark, iron) = (Cloth(0x8A3A2C, 0.14f), Cloth(0xC9A35A, 0.12f), Cloth(0x8E5A2E, 0.16f), Cloth(0x50321C, 0.14f), Cloth(0x8C8B86, 0.1f));
@@ -104,9 +104,9 @@ public static partial class AnimalFigures
         return b.Build(deer.Gait, deer.Scale);
     }
 
-    private static Figure BagsFigure(byte variant)
+    private static Figure BagsFigure(EntityKind kind, byte variant)
     {
-        var (deer, b, top) = OnDeer(variant);
+        var (deer, b, top) = OnDeer(kind, variant);
         const float Z = Mounts.SaddleZ + 0.27f;
         var hull = Girth(deer, Z, 0.07f);
         var (leather, dark, iron) = (Cloth(0x9A6235, 0.18f), Cloth(0x5A3820, 0.14f), Cloth(0xB9A36A, 0.1f));

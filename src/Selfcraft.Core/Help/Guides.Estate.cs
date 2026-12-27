@@ -10,12 +10,10 @@ public static partial class Lexicon
     {
         static string NameOf(ushort id) => ItemRegistry.Get(id).Name;
         static string W(double watts) => $"{watts:0} W";
-        static string Room(string name, int x, int y, int z)
-        {
-            int cells = x * y * z;
-            string reach = Estate.ClimateReach(cells) > Estate.MaxTarget - Estate.MinTarget ? "alles" : $"{Estate.ClimateReach(cells):0} °C";
-            return $"{name}|{x} × {z}, {y} hoch|{W(Estate.ClimateWatts(0, 10, cells, 1))}|{W(Estate.ClimateWatts(0, 25, cells, 1))}|{reach}";
-        }
+        // was ein Gerät in einem freistehenden Raum braucht, um die Wunschtemperatur bei diesem Wetter zu halten
+        static string Keeps(int target, int outdoor, int x, int y, int z) =>
+            W(Estate.ClimateWatts(System.Math.Abs(Thermal.Loss(target, Hut(x, y, z, outdoor))) / Estate.ClimatePower));
+        static string Room(string name, int x, int y, int z) => $"{name}|{x} × {z}, {y} hoch|{Keeps(20, -10, x, y, z)}|{Keeps(20, -30, x, y, z)}|{Keeps(-10, 25, x, y, z)}";
 
         // ---------------- Ernte-Portal ----------------
         yield return new LexiconPage("guide:portal", Farm, "Ernte-Portal",
@@ -54,20 +52,21 @@ public static partial class Lexicon
                 LexiconPart.Text($"Das Klimagerät hält einen Raum auf der Temperatur, die du einstellst: von −{-Estate.MinTarget} °C für Vorräte bis {Estate.MaxTarget} °C für den Winter. Es kühlt und heizt."),
                 LexiconPart.List(
                     "Es hängt an einer Wand oder steht am Boden und braucht ein Kabel. Rechtsklick öffnet das Fenster mit der Wunschtemperatur.",
-                    "Der Lüfter dreht sich, solange es arbeitet. Ein blaues Lämpchen heißt kühlen, ein orangefarbenes heizen."),
+                    "Der Lüfter dreht sich, solange es arbeitet. Ein blaues Lämpchen heißt kühlen, ein orangefarbenes heizen.",
+                    "Beim Kühlen gibt es die Wärme hinter der Wand ab, zu der es zeigt, auch wenn die zwei Blöcke dick ist. Ist dort ein Raum, wird er warm. Je heißer es dort ist, desto schwächer kühlt es. Ohne Wand in seinem Rücken verpufft die Wärme."),
                 LexiconPart.Heading("Was ein Raum ist"),
                 LexiconPart.List(
-                    $"Rundum dicht: feste Blöcke, Glas und geschlossene Türen. Eine offene Tür reicht, und die Luft ist wie draußen. Innen darf er höchstens {Rooms.MaxSize} Blöcke lang, breit und hoch sein.",
+                    $"Rundum feste Blöcke, Glas, Türen, Fenster und Lüftungsklappen. Offene lassen die Wärme schnell durch, im Dach darf weniger als ein Viertel offen sein. Innen darf er höchstens {Rooms.MaxSize} Blöcke lang, breit und hoch sein. Wie Wärme durch Wände geht, steht bei „Räume heizen und kühlen“.",
                     "Geräte, Zäune und Möbel darin stören nicht. Kabel kommen durch eine Kabeldurchführung oder einen Konstruktionsblock hinein."),
                 LexiconPart.Heading("Was es bringt"),
                 LexiconPart.List(
-                    $"Kühlraum: In Truhen und Gefäßen darin verdirbt Essen so langsam, wie es kalt ist. Bei 5 °C geht es mit {Farming.PerishRate(5) * 100:0} % der Geschwindigkeit bei großer Wärme im Gepäck, ab etwa −14 °C mit {Farming.PerishRate(-18) * 100:0} %.",
-                    "Warmes Haus: Im ganzen Raum ist es so warm wie eingestellt, auch ohne Feuer. In einem Kühlraum unter 1 °C brauchst du dagegen warme Kleidung.",
+                    $"Kühlraum: In Truhen und Gefäßen darin verdirbt Essen so langsam, wie es kalt ist. Bei 5 °C geht es mit {Farming.PerishRate(5) * 100:0} % der Geschwindigkeit bei Wärme, bei 0 °C und darunter ist es gefroren.",
+                    "Warmes Haus: Im ganzen Raum ist es so warm wie eingestellt, auch ohne Feuer. In einem Kühlraum brauchst du dagegen warme Kleidung.",
                     "Gewächshaus: Auf dem Acker darin wächst alles auch im Winter."),
                 LexiconPart.Heading("Verbrauch"),
-                LexiconPart.Text($"Je größer der Raum und je weiter die Temperatur von dem weg ist, was der Raum von selbst hätte, desto mehr Strom braucht es, höchstens {W(Estate.ClimateMaxWatts)}. Reicht ein Gerät nicht, stell ein zweites dazu: Sie teilen sich die Arbeit und haben dieselbe Wunschtemperatur."),
+                LexiconPart.Text($"Je mehr Wärme durch Wände, Dach und Öffnungen verloren geht, desto mehr Strom braucht es, höchstens {W(Estate.ClimateMaxWatts)}; beim Aufheizen läuft es voll. Reicht ein Gerät nicht, stell ein zweites dazu: Sie teilen sich die Arbeit und haben dieselbe Wunschtemperatur. In einem freistehenden Raum braucht ein Gerät:"),
                 LexiconPart.Table(
-                    "Raum|innen|10 °C Unterschied|25 °C Unterschied|ein Gerät schafft",
+                    "Raum|innen|20 °C bei −10 °C|20 °C bei −30 °C|−10 °C bei 25 °C",
                     Room("Kammer", 3, 3, 3),
                     Room("Stube", 5, 3, 5),
                     Room("Saal", 8, 4, 8),
@@ -83,7 +82,7 @@ public static partial class Lexicon
         // ---------------- Gewächshaus ----------------
         yield return new LexiconPage("guide:gewaechshaus", Farm, "Gewächshaus",
             [
-                LexiconPart.Text($"Ein geschlossener Raum, dessen Dach überwiegend aus Glas ist und über dem der Himmel frei bleibt. Darin ist es von selbst {Estate.GreenhouseWarmth:0} °C wärmer als draußen."),
+                LexiconPart.Text($"Ein geschlossener Raum, dessen Dach überwiegend aus Glas ist und über dem der Himmel frei bleibt. Die Sonne macht ihn {Estate.GreenhouseWarmth:0} °C wärmer als draußen; die Wärme von Öfen, Heizkörper oder Klimagerät kommt dazu."),
                 LexiconPart.List(
                     "Mehr als die Hälfte des Dachs muss Glas sein. Die Wände dürfen aus allem bestehen, was dicht ist.",
                     $"Innen höchstens {Rooms.MaxSize} Blöcke lang und breit, Tür zu.",

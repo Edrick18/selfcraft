@@ -50,24 +50,12 @@ public static partial class Steam
 
     // ---------------- Heizkörper ----------------
 
-    /// <summary>So warm macht ein Heizkörper seinen Raum (°C); für so viele Blöcke Raumluft reicht einer.</summary>
+    /// <summary>So warm macht ein Heizkörper seinen Raum (°C).</summary>
     public const double RadiatorTarget = 20;
-    public const int RadiatorCells = 60;
 
     public static bool IsRadiator(ushort id) => id >= BlockIds.Radiator && id < BlockIds.RadiatorEnd;
 
     public static ushort RadiatorBlock(int facing, bool standing, bool warm) => (ushort)(BlockIds.Radiator + (standing ? 8 : 0) + (warm ? 4 : 0) + (facing & 3));
-
-    /// <summary>
-    /// Auf welche Temperatur <paramref name="hot"/> Heizkörper unter Dampf einen Raum mit so vielen Blöcken Luft bringen, der ohne sie
-    /// <paramref name="natural"/> hätte. Reichen sie nicht für den ganzen Raum, wird er anteilig warm. Sie heizen nur, nie kühlen sie.
-    /// </summary>
-    public static double RadiatorGoal(double natural, int cells, int hot) =>
-        natural >= RadiatorTarget || hot <= 0 ? natural
-        : natural + (RadiatorTarget - natural) * System.Math.Min(1, hot * RadiatorCells / (double)System.Math.Max(1, cells));
-
-    /// <summary>Wie viele Heizkörper ein Raum dieser Größe braucht, um ganz warm zu werden.</summary>
-    public static int RadiatorsFor(int cells) => (System.Math.Max(1, cells) + RadiatorCells - 1) / RadiatorCells;
 }
 
 /// <summary>

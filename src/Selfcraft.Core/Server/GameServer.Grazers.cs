@@ -195,5 +195,7 @@ public sealed partial class GameServer
 
     /// <summary>Wildschweine sind nachts unterwegs: Am Tag liegt die ganze Rotte etwa die halbe Zeit.</summary>
     private bool Naps(ServerEntity e, CreatureBrain b) =>
-        _calendar.Daylight > 0.5 && Breeds.Of(e.Kind, e.Breed) is { Nocturnal: true } && ((long)(Clock / NapSeconds + (b.HerdId > 0 ? b.HerdId : e.Id) * 0.37) & 1) == 0;
+        _calendar.Daylight > 0.5 && NightAnimal(e) && ((long)(Clock / NapSeconds + (b.HerdId > 0 ? b.HerdId : e.Id) * 0.37) & 1) == 0;
+
+    private static bool NightAnimal(ServerEntity e) => Breeds.Of(e.Kind, e.Breed) is { Nocturnal: true } || Content.NewAnimals.RestsByDay(e.Kind);
 }

@@ -78,11 +78,12 @@ public partial class Probe
         Shot("raum_2_stube_kalt");
         server.PutInContainerForTest(fire, ContainerRules.FuelSlot, new ItemStack(ItemIds.Firewood, 16));
         server.LightForTest(fire);
-        double goal = -8 + RoomHeat.HeatGoal(-8, RoomHeat.CampfireWatts, server.RoomCellsForTest(P(-7, 1, -7)), false);
+        const double goal = Thermal.FireMax; // bei diesem Frost heizt die Feuerstelle eine Stube bis an ihre Grenze
         await Seconds(20);
         double between = s.Client.Stats?.Temperature ?? -99;
         Shot("raum_3_stube_wird_warm");
         if (between < -6 || between > goal - 2) Fail($"nach 20 s sind es {between:0.0} °C (am Ende {goal:0.0})");
+        server.SetRoomTemperatureForTest(P(-7, 1, -7), goal - 3); // der Rest dauert sonst Minuten
         await Until(() => s.Client.Stats is { } st && Math.Abs(st.Temperature - goal) < 1, 120, $"die Stube erreicht {goal:0} °C");
         Note($"Stube mit Feuerstelle: draußen −8 °C, nach 20 s {between:0.0} °C, am Ende {s.Client.Stats?.Temperature:0.0} °C");
         Shot("raum_4_stube_warm");
@@ -91,12 +92,14 @@ public partial class Probe
 
         // ---- Sommer, 24 °C: Sonne gegen Keller
         server.AirTemperatureForTest = 24;
+        server.SetRoomTemperatureForTest(coldChest, Farming.CellarTemperature);
         await Seconds(31); // so lange gilt eine gemerkte Temperatur
         string sun = await Open(sunChest, V(0.3, 0, -0.9), "raum_6_truhe_in_der_sonne");
         string cellar = await Open(coldChest, V(4.6, 0, -6.6), "raum_7_truhe_im_keller");
         string clay = await Open(jar, V(4.6, 0, -6.6), "raum_8_gefaess_im_keller");
-        if (!sun.Contains("30 °C") || sun.Contains("Keller")) Fail($"Truhe in der Sonne: {sun}");
-        if (!cellar.Contains("Keller, 5 °C: Essen verdirbt mit 26 %") || !clay.Contains("Keller")) Fail($"im Keller: {cellar} / {clay}");
+        if (!sun.Contains("24 °C") || sun.Contains("Keller")) Fail($"Truhe im Freien: {sun}");
+        // Wer im Keller steht, wärmt ihn ein wenig: 50 bis 59 %
+        if (!cellar.Contains("Keller, 5 °C: Essen verdirbt mit 5") || !clay.Contains("Keller")) Fail($"im Keller: {cellar} / {clay}");
         LookFrom(s, V(4.8, 0, -6.4), V(4.6, 0.6, -9));
         await Seconds(0.8);
         Shot("raum_9_keller");

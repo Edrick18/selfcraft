@@ -379,41 +379,20 @@ public static class Estate
     /// <summary>Wunschtemperatur: von, bis und beim Aufstellen (°C).</summary>
     public const int MinTarget = -18, MaxTarget = 28, StartTarget = 20;
 
-    /// <summary>Verbrauch: Grundbedarf, Höchstleistung und so viele Watt je Grad Unterschied und Einheit Raumgröße (<see cref="RoomSize"/>).</summary>
-    public const double ClimateIdleWatts = 5, ClimateMaxWatts = 400, WattsPerDegree = 0.25;
+    /// <summary>Verbrauch: Grundbedarf und Höchstleistung (der Kühler in RimWorld: 200 W). Ein Akku (240 W) trägt ein Gerät.</summary>
+    public const double ClimateIdleWatts = 5, ClimateMaxWatts = 200;
 
-    /// <summary>So viele Grad je Sekunde ändert sich die Luft, wenn das Gerät läuft, wenn der Raum zu bleibt und wenn er offen steht.</summary>
-    public const double RegulateRate = 0.25, DriftRate = 0.04, OpenRate = 1;
+    /// <summary>So viel Wärme schafft ein Gerät höchstens, heizend wie kühlend: zwei Heizer aus RimWorld (<see cref="Thermal"/>).</summary>
+    public const double ClimatePower = 2 * Thermal.HeaterPower;
 
-    /// <summary>Unter diesem Unterschied (Grad) hat das Gerät nichts zu tun.</summary>
+    /// <summary>So heiß wird es durch die warme Seite eines Geräts höchstens.</summary>
+    public const double HotSideLimit = 80;
+
+    /// <summary>Unter diesem Unterschied (Grad) zum Wunsch arbeitet es nicht voll.</summary>
     public const double ClimateSlack = 0.5;
 
-    /// <summary>
-    /// Raumgröße für den Verbrauch: Wärme geht durch die Wände verloren, und die wachsen langsamer als der Inhalt (Inhalt hoch zwei Drittel).
-    /// Eine Kammer 3 × 3 × 3 hat 9, eine Stube 5 × 5 × 3 knapp 18, der größte Raum fast 200.
-    /// </summary>
-    public static double RoomSize(int cells) => System.Math.Pow(System.Math.Max(1, cells), 2.0 / 3);
-
-    /// <summary>So viele Grad kommt ein einzelnes Gerät in einem Raum dieser Größe höchstens von der Temperatur weg, die er ohne Gerät hätte.</summary>
-    public static double ClimateReach(int cells) => (ClimateMaxWatts - ClimateIdleWatts) / (WattsPerDegree * RoomSize(cells));
-
-    /// <summary>
-    /// Temperatur, auf die so viele Geräte mit Strom den Raum bringen: die Wunschtemperatur, oder so nah daran, wie ihre Leistung reicht.
-    /// <paramref name="natural"/> ist die Temperatur ohne Gerät.
-    /// </summary>
-    public static double ClimateGoal(double natural, double target, int cells, int units) =>
-        units <= 0 ? natural : System.Math.Clamp(target, natural - ClimateReach(cells) * units, natural + ClimateReach(cells) * units);
-
-    /// <summary>Verbrauch eines von <paramref name="units"/> Geräten, die zusammen diesen Raum halten: je größer der Unterschied und der Raum, desto mehr.</summary>
-    public static double ClimateWatts(double natural, double target, int cells, int units)
-    {
-        double degrees = System.Math.Abs(ClimateGoal(natural, target, cells, System.Math.Max(1, units)) - natural);
-        return degrees < ClimateSlack ? ClimateIdleWatts
-            : System.Math.Min(ClimateMaxWatts, ClimateIdleWatts + WattsPerDegree * degrees * RoomSize(cells) / System.Math.Max(1, units));
-    }
-
-    /// <summary>Die Luft im Raum nach <paramref name="seconds"/> Sekunden auf dem Weg zu <paramref name="goal"/>.</summary>
-    public static double Regulate(double temperature, double goal, double rate, double seconds) => Approach(temperature, goal, rate * seconds);
+    /// <summary>Verbrauch eines Geräts, das diesen Teil seiner Leistung braucht (0 bis 1).</summary>
+    public static double ClimateWatts(double need) => ClimateIdleWatts + (ClimateMaxWatts - ClimateIdleWatts) * System.Math.Clamp(need, 0, 1);
 
     // ---------------- Gewächshaus ----------------
 

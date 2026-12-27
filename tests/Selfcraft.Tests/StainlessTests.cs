@@ -65,7 +65,7 @@ public static class StainlessTests
             Assert.True(rate >= last - 1e-9, $"bei {x} Grad verdirbt es langsamer als darunter");
             last = rate;
         }
-        Assert.Equal(Stainless.FrozenRate, Stainless.FreezerRate(Stainless.FreezerTemperature), "gefroren");
+        Assert.Equal(0.0, Stainless.FreezerRate(Stainless.FreezerTemperature), "gefroren");
         Assert.True(System.Math.Abs(Stainless.FreezerRate(Farming.FridgeTemperature) - Farming.FridgeRate) < 1e-9 && Stainless.FreezerRate(-18) < Farming.FridgeRate / 5, "bei 4 Grad wie der Kühlschrank");
         Assert.Equal(Farming.PerishRate(25), Stainless.FreezerRate(25), "warm nur eine Kiste");
         foreach (var v in new[] { new FreezerView(true, false, -18), new FreezerView(false, true, 23), new FreezerView(true, true, -40) })

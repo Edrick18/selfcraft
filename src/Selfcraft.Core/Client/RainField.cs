@@ -19,7 +19,7 @@ public sealed class RainField
     /// <summary>Fällt irgendwo auf der Karte etwas, oder ziehen Wolken dafür auf?</summary>
     public bool Any { get; }
 
-    public static RainField Of(ClimateMap map, GameCalendar calendar, bool seasons, bool harshWinters, bool natural, WeatherForce force)
+    public static RainField Of(ClimateMap map, GameCalendar calendar, bool seasons, bool harshWinters, bool natural, WeatherForce force, double spell = 0)
     {
         float front = natural ? Weather.Front(calendar.TotalDays) : 0;
         var raw = new float[map.Size * map.Size];
@@ -32,7 +32,9 @@ public sealed class RainField
             int i = gz * map.Size + gx;
             // Unbeschnitten gemerkt: Gemischt wird so wie das Regen-Klima selbst, beschnitten erst danach (Weather.At)
             raw[i] = (float)((front - Weather.Threshold(rain)) / 0.2);
-            temperature[i] = (float)Climate.Air(mean, height + 1, calendar, seasons, harshWinters);
+            double air = Climate.Air(mean, height + 1, calendar, seasons, harshWinters);
+            if (seasons && spell != 0) air += Climate.SpellShift(mean + SeasonFrost.Offset(mean, SeasonFrost.WaveAt(calendar.YearFraction), harshWinters), spell);
+            temperature[i] = (float)air;
             any |= force == WeatherForce.None && raw[i] > -0.25f;
         }
         return new RainField(map, raw, temperature, force, any);

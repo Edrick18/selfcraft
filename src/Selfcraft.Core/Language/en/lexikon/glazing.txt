@@ -39,12 +39,14 @@ eine flache Platte: auf einem Block liegt sie unten, an einer Wand oder Decke ob
 	A flat panel: on top of a block it lies at the bottom, against a wall or ceiling at the top of the block
 steigt in Blickrichtung an; die Enden schließen mit einem Giebel aus Glas
 	Rises in the direction you are facing; the ends close with a glass gable
+aus Holz, ohne Glas; Rechtsklick öffnet und schließt die Lamellen. Offen tauscht sie die Wärme schnell aus
+	made of wood, without glass; right-click opens and closes the slats. Open, it exchanges heat quickly
 Licht und Räume
 	Light and rooms
 Unter Glas ist es so hell wie unter freiem Himmel.
 	Under glass it is as bright as under the open sky.
-Glas schließt einen Raum ab wie eine Wand. Ein offenes Flügelfenster tut das nicht: Dann zieht es.
-	Glass closes off a room like a wall. An open casement window does not: it lets in a draft.
+Glas schließt einen Raum ab wie eine Wand. Durch ein offenes Flügelfenster zieht es: Wärme und Kälte gehen schnell hindurch.
+	Glass closes off a room like a wall. An open casement window makes a draught: heat and cold pass through quickly.
 Glas kühlt nicht wie Stein oder Erde. Für einen Keller taugt es nicht.
 	Glass does not cool a room the way stone or earth does. It is no good for a cellar.
 Beim Abbauen bekommst du jedes Stück ganz zurück, auch mit der Hand.

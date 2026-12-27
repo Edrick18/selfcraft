@@ -611,7 +611,7 @@ public sealed partial class GameClient : IDisposable
                     onEvent(new ClientEvent.SoundPlayed(sound.Sound, sound.Position, sound.Gain, sound.Pitch));
                     break;
                 case WeatherMsg weather: // Grafik-Plan, Teil 9
-                    (Weather, NaturalWeather, ForcedWeather) = (weather.State, weather.Natural, weather.Force);
+                    (Weather, NaturalWeather, ForcedWeather, WeatherSpell) = (weather.State, weather.Natural, weather.Force, weather.Spell / 100.0);
                     break;
                 case ClimateMapMsg climate:
                     TakeClimateMap(climate); // GameClient.ClimateMap.cs

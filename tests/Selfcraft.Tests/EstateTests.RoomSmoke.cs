@@ -161,7 +161,7 @@ public static partial class EstateTests
         }
 
         Burn(under);
-        double want = -10 + RoomHeat.HeatGoal(-10, RoomHeat.CampfireWatts, g.Server.RoomCellsForTest(middle), false);
+        double want = Thermal.FireMax; // eine kleine Hütte heizt das Feuer bis an seine Grenze
         Assert.True(g.Within(20 * 40, () => System.Math.Abs(Air() - want) < 0.2), $"es wird warm: {Air():0.0} von {want:0.0} °C");
         g.Ticks(20 * 20); // über drei Minuten Feuer
         Assert.True(Room() is { Smoke: 0, Flues: 1, Smokers: 0 }, $"der Rauch zieht genau nach oben ab: {Room()}");

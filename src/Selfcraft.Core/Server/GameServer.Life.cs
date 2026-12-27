@@ -61,22 +61,25 @@ public sealed partial class GameServer
     {
         if (AirTemperatureForTest is { } t) s.Temperature = (float)t;
         s.Outside = s.Temperature;
-        var room = new HashSet<BlockPos>();
-        var found = Rooms.Find(_world, feet, room);
-        s.InRoom = found.IsRoom;
-        // Moderne: Klimagerät und Gewächshaus geben dem Raum seine eigene Luft; ein Kühlraum ist auch drinnen so kalt, wie er eingestellt ist
-        var kept = s.InRoom ? RoomWith(feet) : null;
-        double? keptAir = KeptClimate(kept, s.Temperature);
-        if (keptAir is { } inside) s.Temperature = (float)inside;
-        // Info-Tafel: was ein Fühler hier mäße. Der Körper rechnet im ungeheizten Keller weiter mit der Luft draußen
-        // „Keller“ heißt er erst, wenn er überwiegend aus Erde und Stein ist, wie an der Truhe: Sonst wäre jede kleine Holzhütte einer
-        s.Place = !s.InRoom ? RoomKind.Outdoors : kept is { Greenhouse: true } ? RoomKind.Greenhouse : found is { IsCellar: true, SoilWeight: > 0.5 } ? RoomKind.Cellar : RoomKind.Room;
-        s.Inside = s.InRoom ? (float)(keptAir ?? UnkeptRoomAir(s.Outside, found, room)) : s.Outside;
-        bool freezer = kept is { Units.Count: > 0 } && s.Temperature < Vitals.RoomMinimum;
-        // Ab der Eisenzeit wärmt der Herd das ganze Haus, egal wie weit man von ihm weg ist
-        bool house = s.InRoom && room.Any(HeatsRoom);
+        var room = ClimateRoomAt(feet);
+        s.InRoom = room.IsRoom;
+        s.Place = RoomKind.Outdoors;
+        if (room.IsRoom)
+        {
+            AirRoom(room);
+            s.Temperature = (float)room.State.T;
+            s.Place = room.Greenhouse ? RoomKind.Greenhouse : CellarNow(room) > 0 ? RoomKind.Cellar : RoomKind.Room;
+        }
+        else if (AirTemperatureForTest is null) s.Temperature = (float)RockAir(feet, s.Temperature); // tief in Höhlen und Gängen
+        s.Inside = s.Temperature;
+        // Ein Keller ist für die Vorräte da: Jede kleine Steinhütte ohne Feuer zählt als einer. Ohne Kühlung macht er darum niemanden kränker,
+        // als er draußen (oder tief im Fels) würde; ist es draußen warm, ist er nur angenehm kühl
+        double air = s.Temperature;
+        if (s.Place == RoomKind.Cellar && room.Units.Count == 0 && IceWatts(room) <= 0)
+            air = System.Math.Max(air, System.Math.Min(RockAir(feet, s.Outside), Vitals.ComfortMinFor(_info.Settings)));
         int r = s.InRoom ? HeatRange * 3 : HeatRange;
-        bool near = house;
+        // Ab der Eisenzeit heizt der Herd das ganze Haus: Man trocknet überall darin so schnell wie am Feuer
+        bool near = room.IsRoom && room.Heaters.Any(HeatsRoom);
         for (int dy = -r; dy <= r && !near; dy++)
         for (int dz = -r; dz <= r && !near; dz++)
         for (int dx = -r; dx <= r && !near; dx++)
@@ -86,9 +89,9 @@ public sealed partial class GameServer
             near = IsHeatSource(id) || Stoves.Is(id) && EmbersAt(at); // Glut wärmt auch im Herd
         }
         s.NearHeat = near;
-        double felt = Vitals.FeltTemperature(s.Temperature, ArmorRules.Warmth(s.Armor, _armorBook), s.InRoom && !freezer, near) - WetRules.Chill(s.Vitals.Wetness);
-        if (house) felt = System.Math.Max(felt, Vitals.HeatedHouseMinimum);
-        s.Felt = felt + (s.SleepPos is { } bed && Outfit.Heats(_world.GetBlock(bed)) ? Outfit.HeatedWarmth : s.SleepSpot?.Warmth ?? 0);
+        // Im Raum wärmt das Feuer die Luft selbst (GameServer.Thermal.cs); nur im Freien zählt die Nähe extra. Das Bett wärmt wie Kleidung.
+        double bedding = s.SleepPos is { } bed && Outfit.Heats(_world.GetBlock(bed)) ? Outfit.HeatedWarmth : s.SleepSpot?.Warmth ?? 0;
+        s.Felt = Vitals.FeltTemperature(air, ArmorRules.Warmth(s.Armor, _armorBook) + bedding, ArmorRules.Shade(s.Armor), WetRules.Chill(s.Vitals.Wetness), near && !s.InRoom);
     }
 
     /// <summary>Steht hier ein Herd, der das Haus heizt, und brennt er, glimmt er oder steht er unter Dampf oder Strom?</summary>

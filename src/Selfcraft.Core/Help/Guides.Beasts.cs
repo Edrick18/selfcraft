@@ -46,7 +46,7 @@ public static partial class Lexicon
             P.List(
                 "Eingesperrte wilde Tiere gewöhnen sich an dich und lassen dich doppelt so nah heran. An Futter und Trog stört sie nur, wer rennt.",
                 "Gefüttert werden Tiere zahm. Dann benehmen sich alle Rassen gleich und laufen höchstens weg, wenn du auf sie zurennst. Rasse und Aussehen geben sie an die Jungen weiter."),
-            P.See("guide:baeren", "guide:woelfe", "guide:hirsche", "guide:wildschweine", "guide:schafe", "guide:ziegen", "guide:rinder", "guide:hasen", "guide:herden", "guide:jagd", "guide:kampf"),
+            P.See("guide:baeren", "guide:woelfe", "guide:hirsche", "guide:wildschweine", "guide:schafe", "guide:ziegen", "guide:rinder", "guide:hasen", "guide:fuechse", "guide:waschbaeren", "guide:hyaenen", "guide:gazellen", "guide:wapitis", "guide:herden", "guide:jagd", "guide:kampf"),
         ], []);
 
         var (brown, polar) = (Wild(EntityKind.Bear, Breeds.Brown), Wild(EntityKind.Bear, Breeds.Polar));

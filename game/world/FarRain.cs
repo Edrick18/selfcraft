@@ -35,7 +35,7 @@ public sealed partial class FarRain : MeshInstance3D
     private double _timer;
     private (double X, double Z) _builtAt, _shownAt;
     private object? _builtMap;
-    private (bool Natural, WeatherForce Force, double Far) _builtFor;
+    private (bool Natural, WeatherForce Force, double Far, double Spell) _builtFor;
     private bool _nothing = true;
     private Vector2 _drift;
 
@@ -102,7 +102,7 @@ public sealed partial class FarRain : MeshInstance3D
         if (_job is { IsCompleted: true }) Take();
         if (_job is null)
         {
-            var now = (_client.NaturalWeather, _client.ForcedWeather, far);
+            var now = (_client.NaturalWeather, _client.ForcedWeather, far, _client.WeatherSpell);
             double moved = Math.Max(Math.Abs(world.X - _builtAt.X), Math.Abs(world.Z - _builtAt.Z));
             if (_nothing || _timer <= 0 || moved > Moved || !ReferenceEquals(map, _builtMap) || now != _builtFor)
                 Start(map, world.X, world.Z, far, sky.SightEnd);
@@ -135,16 +135,17 @@ public sealed partial class FarRain : MeshInstance3D
         var calendar = new GameCalendar(now.DayLengthMinutes, now.DaysPerMonth) { TotalDays = now.TotalDays, Seasons = now.Seasons };
         bool seasons = _client.Rules.Seasons, harsh = _client.Rules.HarshWinters, natural = _client.NaturalWeather;
         var force = _client.ForcedWeather;
+        double spell = _client.WeatherSpell;
         var drift = _drift;
         // Nach einem Sprung oder beim ersten Mal sofort, sonst gleitend: Wetterlage und Standort ändern sich langsam
         // Auch bei anderer Weite: Dann liegen die Ringe der Tabelle anders, ineinander blenden ginge nicht
         bool jumped = _nothing || Math.Max(Math.Abs(x - _shownAt.X), Math.Abs(z - _shownAt.Z)) > 200 || Math.Abs(far - _far) > 1;
-        (_builtAt, _builtMap, _builtFor, _timer) = ((x, z), map, (natural, force, far), Every);
+        (_builtAt, _builtMap, _builtFor, _timer) = ((x, z), map, (natural, force, far, spell), Every);
         // Alles Rechnen im Hintergrund; das Spiel lädt danach nur noch hoch (die Tabelle wird so lange nicht gelesen, _job ist gesetzt)
         _job = Task.Run(() =>
         {
             ulong from = Time.GetTicksUsec();
-            var field = RainField.Of(map, calendar, seasons, harsh, natural, force);
+            var field = RainField.Of(map, calendar, seasons, harsh, natural, force, spell);
             _fresh.Build(field, x, z, far, sight, drift.X, drift.Y);
             _shown.Toward(_fresh, jumped ? 1 : 0.4f);
             var half = MemoryMarshal.Cast<byte, Half>(_bytes.AsSpan());

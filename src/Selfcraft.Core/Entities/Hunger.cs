@@ -23,23 +23,29 @@ public static class Hunger
     public static bool IsLean(int month) => month is 11 or 0 or 1 or 2;
 
     /// <summary>Jagt diese Art? Junge fressen mit, jagen aber nicht.</summary>
-    public static bool Hunts(EntityKind kind, byte variant) => kind is EntityKind.Wolf or EntityKind.Bear && Livestock.IsAdult(variant);
+    public static bool Hunts(EntityKind kind, byte variant) => kind is EntityKind.Wolf or EntityKind.Bear or EntityKind.Fox or EntityKind.Hyena && Livestock.IsAdult(variant);
 
     /// <summary>Beute von Wolf und Bär: Hase, Huhn, Schaf, Ziege, Hirsch, dazu Frischling und Kalb. Keiler, Bache, Rind und Elch sind zu wehrhaft.</summary>
     public static bool IsPrey(EntityKind kind, byte variant, byte breed = 0) => kind switch
     {
-        EntityKind.Hare or EntityKind.Chicken or EntityKind.Sheep or EntityKind.Goat => true,
+        EntityKind.Hare or EntityKind.Chicken or EntityKind.Sheep or EntityKind.Goat or EntityKind.Gazelle or EntityKind.Wapiti => true,
         EntityKind.Deer => breed != Breeds.Moose || Livestock.IsYoung(variant),
         EntityKind.Pig or EntityKind.Cattle => Livestock.IsYoung(variant),
         _ => false,
     };
 
-    /// <summary>Jagt dieses Raubtier diese Beute? Der kleine Steppenwolf nimmt nur Hasen, Hühner und Junge.</summary>
+    /// <summary>Jagt dieses Raubtier diese Beute? Der kleine Steppenwolf nimmt nur Hasen, Hühner und Junge, der Fuchs nur Hasen und Hühner, die Hyäne Gazellen, Ziegen, Hasen und Junge.</summary>
     public static bool Takes(EntityKind hunter, byte itsBreed, EntityKind prey, byte variant, byte breed) =>
-        IsPrey(prey, variant, breed) && (hunter != EntityKind.Wolf || itsBreed != Breeds.Steppe || prey is EntityKind.Hare or EntityKind.Chicken || Livestock.IsYoung(variant));
+        IsPrey(prey, variant, breed) && hunter switch
+        {
+            EntityKind.Fox => prey is EntityKind.Hare or EntityKind.Chicken,
+            EntityKind.Hyena => prey is EntityKind.Gazelle or EntityKind.Goat or EntityKind.Hare || Livestock.IsYoung(variant),
+            EntityKind.Wolf => itsBreed != Breeds.Steppe || prey is EntityKind.Hare or EntityKind.Chicken || Livestock.IsYoung(variant),
+            _ => true,
+        };
 
     /// <summary>So viele Stück Fleisch braucht die Art, um von leer auf satt zu kommen.</summary>
-    public static double Need(EntityKind kind) => kind == EntityKind.Bear ? 6 : 3;
+    public static double Need(EntityKind kind) => kind == EntityKind.Bear ? 6 : kind == EntityKind.Fox ? 2 : 3;
 
     /// <summary>So viel macht diese Menge Fleisch satt.</summary>
     public static double Meal(EntityKind kind, double pieces) => pieces / Need(kind);
@@ -112,7 +118,7 @@ public static class Hunger
 
     /// <summary>Von so weit (Blöcke) kann ein Beutetier ein schleichendes Raubtier bemerken, mit dieser Aussicht je Blick (alle 0,25 s); eine Herde hat mehr Augen.</summary>
     public const double Wary = 12;
-    public static double WaryChance(EntityKind kind) => kind is EntityKind.Deer or EntityKind.Hare ? 0.08 : 0.03;
+    public static double WaryChance(EntityKind kind) => kind is EntityKind.Deer or EntityKind.Hare or EntityKind.Gazelle or EntityKind.Wapiti ? 0.08 : 0.03;
 
     /// <summary>So lange frisst es an einem Stück Fleisch, am Kadaver und lose am Boden, und so lange ruht es satt (Sekunden).</summary>
     public const double CarcassSeconds = 4, BiteSeconds = 1.2, RestSeconds = 75;

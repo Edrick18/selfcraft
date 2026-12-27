@@ -89,7 +89,7 @@ public sealed partial class GameServer
     {
         double outside = ShroomAir(m.Pos, time);
         if (RoomWith(m.Host == MyceliumHost.Ground ? m.Pos.Offset(0, 1, 0) : m.Pos) is not { } room) return outside;
-        return KeptClimate(room, outside, past: _calendar.TotalDays - time > ClimatePastDays) ?? NaturalClimate(room, outside);
+        return KeptClimate(room, outside, past: _calendar.TotalDays - time > ClimatePastDays) ?? outside;
     }
 
     // ---------------- Pilze ----------------

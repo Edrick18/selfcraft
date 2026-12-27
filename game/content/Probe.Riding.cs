@@ -70,7 +70,7 @@ public partial class Probe
             server.BaitForTest(At(-1, ahead), ItemIds.Carrot);
             int animal = trap == TrapKind.Basket
                 ? server.SpawnChickenForTest(At(1, ahead).Center, Chickens.Chick)
-                : server.SpawnAnimalForTest(EntityKind.Deer, Livestock.Baby, At(1, ahead).Center, breed: Breeds.RedDeer);
+                : server.SpawnAnimalForTest(EntityKind.Wapiti, Livestock.Baby, At(1, ahead).Center);
             server.CatchForTest(At(1, ahead), animal);
             await Until(() => Traps.IsFull(s.Client.World.GetBlock(At(1, ahead))), 5, $"volle Falle {trap}");
         }
@@ -92,14 +92,14 @@ public partial class Probe
             Shot(name);
         }
 
-        // ein Hirschkalb kommt von selbst: Kiste mit Möhre, weit genug weg stehen
+        // ein Wapitikalb kommt von selbst: Kiste mit Möhre, weit genug weg stehen
         var crate = At(-5, 11);
         server.SetBlocks([(crate, Traps.Block(TrapKind.Crate, Traps.Baited))]);
         server.BaitForTest(crate, ItemIds.Carrot);
         Stand(-3.5, 4.3);
         await Seconds(0.3);
         LookAt(s, Spot(-4.3, 12, 0.4));
-        server.SpawnAnimalForTest(EntityKind.Deer, Livestock.Baby, At(1, 16).Center, breed: Breeds.RedDeer);
+        server.SpawnAnimalForTest(EntityKind.Wapiti, Livestock.Baby, At(1, 16).Center);
         var from = DateTime.UtcNow;
         bool seen = false;
         while (server.SnareForTest(crate) is not { Prisoner: > 0 })
@@ -142,10 +142,10 @@ public partial class Probe
         await Until(() => s.Client.Inventory.SelectedStack.Id == Traps.EmptyOf(TrapKind.Crate), 5, "leere Falle zurück");
         await Seconds(0.8);
         Shot("falle_7_freigelassen");
-        if (server.AnimalsOfKindForTest(EntityKind.Deer).Length == 0) Fail("Nach dem Freilassen ist kein Kalb da");
+        if (server.AnimalsOfKindForTest(EntityKind.Wapiti).Length == 0) Fail("Nach dem Freilassen ist kein Kalb da");
 
         // Sinnbilder im Inventar
-        ushort[] icons = [Traps.EmptyOf(TrapKind.Basket), Traps.EmptyOf(TrapKind.Crate), Traps.FullOf(TrapKind.Basket, 0), Traps.FullOf(TrapKind.Basket, 3), Traps.FullOf(TrapKind.Crate, 4), Traps.FullOf(TrapKind.Crate, Traps.FawnOfRed)];
+        ushort[] icons = [Traps.EmptyOf(TrapKind.Basket), Traps.EmptyOf(TrapKind.Crate), Traps.FullOf(TrapKind.Basket, 0), Traps.FullOf(TrapKind.Basket, 3), Traps.FullOf(TrapKind.Crate, 4), Traps.FullOf(TrapKind.Crate, 17)];
         for (int i = 0; i < icons.Length; i++) server.SetSlotForTest("Probe", i + 1, new ItemStack(icons[i], 1));
         await Until(() => s.Client.Inventory[icons.Length].Id == icons[^1], 5, "Fallen im Inventar");
         s.SetInventoryOpen(true);
@@ -186,10 +186,10 @@ public partial class Probe
             Shot(shot);
         }
 
-        // ein Hirschkalb wird mit Futter groß
+        // ein Wapitikalb wird mit Futter groß
         Stand(Spot(-1, 0, 0));
         await Seconds(0.3);
-        int deer = server.SpawnAnimalForTest(EntityKind.Deer, Livestock.Baby, Spot(1, -4, 0), breed: Breeds.RedDeer);
+        int deer = server.SpawnAnimalForTest(EntityKind.Wapiti, Livestock.Baby, Spot(1, -4, 0));
         server.FeedCalfForTest(deer, Mounts.TamePortions - 1);
         await Until(() => s.Client.Entities.ContainsKey(deer), 5, "das Kalb ist zu sehen");
         server.DropItemForTest(Beast(deer) + new Vec3d(0.7, 0.2, 0), new ItemStack(ItemIds.Carrot, 1));
@@ -261,7 +261,7 @@ public partial class Probe
         await Until(() => s.Client.MountId == 0, 5, "abgestiegen");
 
         // ein Mitspieler reitet
-        int second = server.SpawnAnimalForTest(EntityKind.Deer, Livestock.Male, Spot(-3, -8, 0), breed: Breeds.RedDeer);
+        int second = server.SpawnAnimalForTest(EntityKind.Wapiti, Livestock.Male, Spot(-3, -8, 0));
         server.MakeMountForTest(second, Tack.Saddle | Tack.Bridle | Tack.Tamed);
         var bernd = GameClient.Connect("127.0.0.1", server.Port, "Bernd", TimeSpan.FromSeconds(10));
         var drive = default(MountInput);
@@ -316,7 +316,7 @@ public partial class Probe
         server.RunCommand($"/tp {start.X} {start.Y} {start.Z + 2} Probe");
         await Until(() => s.Client.World.GetBlock(start.Offset(0, -1, 0)) == BlockIds.Planks && s.Player.Body.Position.Y > feet.Y + 25, 15, "oben auf der Bahn");
         await Seconds(2);
-        int racer = server.SpawnAnimalForTest(EntityKind.Deer, Livestock.Male, start.Center with { Y = start.Y }, breed: Breeds.RedDeer);
+        int racer = server.SpawnAnimalForTest(EntityKind.Wapiti, Livestock.Male, start.Center with { Y = start.Y });
         server.MakeMountForTest(racer, Tack.Saddle | Tack.Bridle | Tack.Bags | Tack.Tamed);
         await Until(() => s.Client.MountStates.ContainsKey(racer) && s.Client.Entities.ContainsKey(racer), 5, "das Reittier oben");
         await Seconds(0.5);

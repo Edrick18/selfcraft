@@ -76,8 +76,8 @@ Dunkelheit braucht nur der {0}: kein Tageslicht und höchstens Licht der Stärke
 	Only the {0} needs darkness: no daylight, and light of strength {1} at most. Light does not bother the log or the straw.
 Ernten im Winter
 	Harvesting in winter
-Ein Keller schützt vor Frost, aber im tiefen Winter ist er zu kalt. Heiz ihn, dann tragen Kasten, Stroh und Stamm weiter.
-	A cellar protects against frost, but in the depths of winter it is too cold. Heat it, and box, straw and log keep bearing.
+Im Winter ist ein Keller so kalt wie draußen. Heiz ihn, dann tragen Kasten, Stroh und Stamm weiter.
+	In winter a cellar is as cold as outside. Heat it, and box, straw and log keep bearing.
 # {0} NameOf(BlockIds.ShroomBox)
 Feuer macht den {0} zu hell: Stell eine Bretterwand dazwischen oder halte Abstand.
 	Fire makes it too bright for the {0}: put a plank wall in between or keep your distance.

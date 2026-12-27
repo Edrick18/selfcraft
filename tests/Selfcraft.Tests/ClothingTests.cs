@@ -120,7 +120,7 @@ public static class ClothingTests
             worn[ArmorRules.SlotOf(r.Output.Id)] = made!.Output;
         }
         Assert.Equal(0, inv.CountOf(ItemIds.DryGrass), "alles verbraucht");
-        Assert.True(ArmorRules.Warmth(worn) == 2.5f && ArmorRules.Protection(worn) == 0, "Grasset wärmt um 2,5 °C, schützt nicht");
+        Assert.True(ArmorRules.Warmth(worn) == 7 && ArmorRules.Protection(worn) == 0, "Grasset wärmt um 7 °C, schützt nicht");
     }
 
     [Test]
@@ -132,7 +132,7 @@ public static class ClothingTests
         foreach (ushort id in Slots.SelectMany(s => s.Items))
         {
             var row = page.Parts.Where(p => p.Kind == PartKind.Table).SelectMany(p => p.Lines).SingleOrDefault(l => l.StartsWith(Name(id) + "|", StringComparison.Ordinal));
-            Assert.True(row is not null && row.Split('|').Length == 5, $"{Name(id)}: Zeile in der Tabelle");
+            Assert.True(row is not null && row.Split('|').Length == 6, $"{Name(id)}: Zeile in der Tabelle");
             Assert.True(page.About.Contains(id) && page.Parts.Any(p => p.Kind == PartKind.Recipes && p.Ids.Contains(id)), $"{Name(id)}: Rezeptkarte");
         }
     }
@@ -157,16 +157,20 @@ public static class ClothingTests
     {
         var parka = new ItemStack(ItemIds.Parka, 1);
         int life = ItemRegistry.Armor(ItemIds.Parka)!.Durability;
-        Assert.Equal(4f, Garments.WarmthOf(parka), "neu");
-        Assert.Equal(4f, Garments.WarmthOf(parka with { Data = life / 2 }), "bis zur Hälfte voll");
-        Assert.Equal(2f, Garments.WarmthOf(parka with { Data = life * 3 / 4 }), "danach weniger");
+        Assert.Equal(18f, Garments.WarmthOf(parka), "neu");
+        Assert.True(Garments.WarmthOf(parka) >= ItemRegistry.Armor(ItemIds.FurCoat)!.Warmth, "der Parka ist mindestens so warm wie der Pelzmantel");
+        Assert.Equal(18f, Garments.WarmthOf(parka with { Data = life / 2 }), "bis zur Hälfte voll");
+        Assert.Equal(9f, Garments.WarmthOf(parka with { Data = life * 3 / 4 }), "danach weniger");
         var rag = Garments.Worn(parka, life * 10);
         Assert.True(!rag.IsEmpty && rag.Data == life - 1 && Garments.WarmthOf(rag) < 0.1f, "ein Fetzen, aber noch da");
         var mended = Garments.Mended(rag);
         Assert.Equal(life - 1 - (int)Math.Ceiling(life * Garments.MendShare), mended.Data, "drei Viertel zurück");
         var worn = Enumerable.Repeat(ItemStack.Empty, ArmorRules.Slots).ToArray();
         worn[Garments.CoatSlot] = parka with { Data = life * 3 / 4 };
-        Assert.Equal(2f, ArmorRules.Warmth(worn), "die Summe rechnet mit dem Zustand");
+        Assert.Equal(9f, ArmorRules.Warmth(worn), "die Summe rechnet mit dem Zustand");
+        var poncho = new ItemStack(ItemIds.Poncho, 1);
+        worn[Garments.ShoulderSlot] = poncho with { Data = ItemRegistry.Armor(ItemIds.Poncho)!.Durability * 3 / 4 };
+        Assert.Equal(2.5f, ArmorRules.Shade(worn), "auch der Hitzeschutz lässt nach");
         foreach (var (id, value) in Garments.Insulation)
         {
             Assert.Equal(value.Cold, ItemRegistry.Armor(id)!.Warmth, $"{Name(id)}: Kältewert");

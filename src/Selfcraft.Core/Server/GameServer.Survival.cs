@@ -84,7 +84,7 @@ public sealed partial class GameServer
 
             // Im Schlaf läuft der Lebenstakt je Schritt der Zeit im Zeitraffer; der Schlafplatz bestimmt, wie wenig man zehrt
             double pace = !s.Carried ? s.Speed / WorldRules.WalkPace(_info.Settings) : s.Speed; // wer in einer flinken Welt geht, zehrt nicht wie im Rennen
-            var vitalsInput = new VitalsInput(pace, headInWater, s.Temperature, s.Felt, s.NearHeat, HungerFactorOf(s), RecoveryOf(s), buried, s.InSmoke);
+            var vitalsInput = new VitalsInput(pace, headInWater, s.Temperature, s.Felt, s.NearHeat, HungerFactorOf(s), RecoveryOf(s), buried, s.InSmoke, _calendar.DaysPerSecond * 24);
             bool asleep = s.SleepPos is not null;
             for (int step = LifeSteps(s); step > 0 && !s.Dead; step--)
             {

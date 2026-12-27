@@ -1807,6 +1807,8 @@ Lötplatz
 # {0} v.Job.Done, {1} Soldering.Pads.Length + blobs
 Lötstellen: {0} von {1}
 	Solder points: {0} of {1}
+Lüftungsklappe
+	Vent flap
 # {0} watts:0
 Macht {0} W
 	Makes {0} W

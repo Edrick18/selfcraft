@@ -27,27 +27,28 @@ public static class Wildlife
     private static readonly Fauna Meadow = new(GameServer.AnimalsPerPlayer, 1,
     [
         (EntityKind.Hare, 30), (EntityKind.Deer, 16), (EntityKind.Chicken, 14), (EntityKind.Pig, 12), (EntityKind.Sheep, 10), (EntityKind.Goat, 10),
-        (EntityKind.Wolf, 4), (EntityKind.Bear, 3), (EntityKind.Cattle, 5),
+        (EntityKind.Wolf, 4), (EntityKind.Bear, 3), (EntityKind.Cattle, 5), (EntityKind.Fox, 4), (EntityKind.Raccoon, 3), (EntityKind.Wapiti, 4),
     ]);
 
-    // Grasland voller Rudel; die Rehe stehen für Antilopen, die Steppenwölfe für Hyänen
+    // Grasland voller Rudel: Gazellen und Hyänen, dazu Rehe und Steppenwölfe
     private static readonly Fauna Savanna = new(GameServer.AnimalsPerPlayer, 1,
     [
-        (EntityKind.Hare, 20), (EntityKind.Deer, 30), (EntityKind.Chicken, 5), (EntityKind.Pig, 4), (EntityKind.Sheep, 12), (EntityKind.Goat, 14),
-        (EntityKind.Wolf, 6), (EntityKind.Cattle, 8),
+        (EntityKind.Hare, 20), (EntityKind.Deer, 22), (EntityKind.Chicken, 5), (EntityKind.Pig, 4), (EntityKind.Sheep, 12), (EntityKind.Goat, 14),
+        (EntityKind.Wolf, 4), (EntityKind.Cattle, 8), (EntityKind.Gazelle, 16), (EntityKind.Hyena, 4),
     ]);
 
     // Schafe und Hasen; Hühner als Birkhühner, Schweine nur am Rand, Auerochsen einzeln (HerdOf)
     private static readonly Fauna Heath = new(11, 0.7,
     [
         (EntityKind.Hare, 26), (EntityKind.Deer, 14), (EntityKind.Chicken, 6), (EntityKind.Pig, 4), (EntityKind.Sheep, 26), (EntityKind.Goat, 14),
-        (EntityKind.Wolf, 3), (EntityKind.Cattle, 3),
+        (EntityKind.Wolf, 3), (EntityKind.Cattle, 3), (EntityKind.Fox, 3), (EntityKind.Wapiti, 3),
     ]);
 
     // Rentiere, am nassen Rand Elche; Ziegen nur, wo eine Bergrasse passt
     private static readonly Fauna Tundra = new(6, 0.3,
     [
         (EntityKind.Hare, 24), (EntityKind.Deer, 26), (EntityKind.Sheep, 14), (EntityKind.Goat, 4), (EntityKind.Wolf, 5), (EntityKind.Bear, 6),
+        (EntityKind.Fox, 2), (EntityKind.Wapiti, 3),
     ]);
 
     private static readonly (EntityKind, double)[] DesertKinds = [(EntityKind.Hare, 20), (EntityKind.Goat, 20)];
@@ -121,7 +122,7 @@ public static class Wildlife
         EntityKind.Chicken => mean > ChickenAbove,
         EntityKind.Goat => Livestock.GoatFits(mean, rain, y),
         EntityKind.Pig or EntityKind.Sheep or EntityKind.Cattle => Livestock.Of(kind) is { } l && mean >= l.MinTemperature && mean <= l.MaxTemperature,
-        _ => true,
+        _ => Content.NewAnimals.Fits(kind, mean, rain, y),
     };
 
     /// <summary>

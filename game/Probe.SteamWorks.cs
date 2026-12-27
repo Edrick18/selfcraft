@@ -169,21 +169,21 @@ public partial class Probe
         await Picture("dampf_18_maschinen", V(7.6, 0, 0.4), V(5, 0.6, -3));
 
         // ---------------- 6. Der geheizte Raum ----------------
-        // Der Raum hat gut 80 Blöcke Luft: Einer allein macht ihn nur ein Stück wärmer, zwei bringen ihn auf 20 °C
+        // Ein Heizkörper regelt den Raum auf 20 °C, ein zweiter hilft nur mit
         var middle = P(-11, 1, -6);
         var air = new HashSet<BlockPos>();
         int cells = Rooms.Find(s.Client.World, middle, air).Cells;
-        double outside = server.AirTemperatureForTest!.Value, alone = Steam.RadiatorGoal(outside, cells, 1);
-        if (Steam.RadiatorsFor(cells) != 2) Fail($"Der Raum hat {cells} Blöcke Luft, zwei Heizkörper sollten passen");
-        await Expect(() => Math.Abs(server.ClimateAtForTest(middle).Air - alone) < 0.3, 90, $"Ein Heizkörper bringt den Raum nicht auf {alone:0.0} °C: {server.ClimateAtForTest(middle)}");
+        double outside = server.AirTemperatureForTest!.Value;
+        await Expect(() => server.ClimateAtForTest(middle).Air > outside + 3, 90, $"Ein Heizkörper wärmt den Raum nicht: {server.ClimateAtForTest(middle)}");
         Note($"Raum mit {cells} Blöcken Luft, draußen {outside} °C: ein Heizkörper macht {server.ClimateAtForTest(middle).Air:0.0} °C");
         server.SetBlocks((hanging, Steam.RadiatorBlock(1, standing: false, warm: false)));
+        server.SetRoomTemperatureForTest(middle, Steam.RadiatorTarget - 2); // der Rest dauert sonst Minuten
         await Expect(() => Modern.IsOn(At(hanging)), 8, "Der zweite Heizkörper wird nicht warm");
         await Expect(() => server.ClimateAtForTest(middle).Air > Steam.RadiatorTarget - 0.1, 60, "Zwei Heizkörper bringen den Raum nicht auf 20 °C");
         Note($"zwei Heizkörper machen {server.ClimateAtForTest(middle).Air:0.0} °C");
         await Picture("dampf_20_raum", V(-12.4, 0, -4.6), V(-8, 0.8, -6.2), 1.4);
         var body = server.BodyForTest("Probe")!.Value;
-        Note($"Gefühlt drinnen: {body.Felt:0.0} °C, davon {(body.NearHeat ? Selfcraft.Core.Server.Vitals.HeatBonus : 0):0} °C, weil der brennende Kessel keine {3 * Selfcraft.Core.Server.GameServer.HeatRange} Blöcke entfernt ist");
+        Note($"Gefühlt drinnen: {body.Felt:0.0} °C");
         await Picture("dampf_21_heizkoerper_steht", V(-9.3, 0, -7.6), V(-8.1, 0.45, -6.9), 0.8);
         await Picture("dampf_22_heizkoerper_haengt", V(-9.4, 0, -5.6), V(-8, 1.5, -5), 0.8);
         await Picture("dampf_25_heizkoerper_beide", V(-10.9, 0, -6), V(-8, 1.0, -6), 0.6);

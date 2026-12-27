@@ -47,6 +47,12 @@ public enum EntityKind : byte
     Whale = 43,     // Wal
     Gull = 44,      // Möwe
     Heron = 45,     // Reiher
+    // Paket Wildlife (70 bis 79, Content/Wildlife/NewAnimals.cs)
+    Fox = 70,       // Fuchs
+    Raccoon = 71,   // Waschbär
+    Hyena = 72,     // Hyäne
+    Gazelle = 73,
+    Wapiti = 74,    // das Reittier
 }
 
 /// <summary>Maße des Karrens.</summary>
@@ -226,6 +232,7 @@ public static class Creatures
             [new(ItemIds.IronOreChunk, 2.5, 0.5), new(ItemIds.Coal, 0.9)], Armor: 0.57f,
             Attack: DamageType.Blunt, ResistSlash: 1.42f, ResistPierce: 1.26f, ResistBlunt: 0.32f) { Knock = 0.6, Stagger = 0, GuardLevel = 3, Level = 3, StrikeLead = Figures.AnimalMotion.QuakeLead, StrikePause = 3.4 },
         .. WaterCreatures.Defs,
+        .. Content.NewAnimals.Species,
     ];
 
     // Der Lebenstakt und das Zeichnen fragen das für jedes Wesen oft: eine Tabelle statt jedes Mal zu suchen

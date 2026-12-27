@@ -66,7 +66,7 @@ public static class RidingSafetyTests
         {
             server.RunCommand($"/tp {game.Feet.X} {game.Feet.Y} {game.Feet.Z} Anna");
             game.Idle(500);
-            int deer = server.SpawnAnimalForTest(EntityKind.Deer, Livestock.Female, game.Feet.Offset(0, 0, -2).Center, breed: Breeds.RedDeer);
+            int deer = server.SpawnAnimalForTest(EntityKind.Wapiti, Livestock.Female, game.Feet.Offset(0, 0, -2).Center);
             server.MakeMountForTest(deer, Tack.Saddle | Tack.Bridle | Tack.Tamed);
             Hold(game, 8, ItemStack.Empty);
             game.A.UseMount(deer, false);

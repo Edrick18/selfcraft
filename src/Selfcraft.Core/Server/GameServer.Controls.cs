@@ -232,35 +232,14 @@ public sealed partial class GameServer
     }
 
     /// <summary>
-    /// Temperatur an einer Stelle (°C): draußen die Luft; in einem Raum zieht der Keller sie gegen <see cref="Farming.CellarTemperature"/>,
-    /// ein Herd heizt auf <see cref="Vitals.HeatedHouseMinimum"/>, und kälter als <see cref="Vitals.RoomMinimum"/> wird es darin nie.
-    /// Gilt <see cref="PlaceClimateTicks"/> lang.
+    /// Temperatur an einer Stelle (°C): draußen die Luft, in einem Raum dessen Luft (GameServer.Thermal.cs). Gilt <see cref="PlaceClimateTicks"/> lang.
     /// </summary>
     private double PlaceTemperature(BlockPos p)
     {
         if (_placeClimate.TryGetValue(p, out var known) && _workTick - known.At < PlaceClimateTicks) return known.Temperature;
-        double t = AirTemperature(p.X, p.Y, p.Z);
-        // Klimagerät und Gewächshaus (GameServer.Estate.Climate.cs) gehen vor, auch unter den Mindestwert eines Raums
-        if (KeptClimate(RoomWith(p), t) is { } kept)
-        {
-            _placeClimate[p] = (_workTick, kept);
-            return kept;
-        }
-        var cells = new HashSet<BlockPos>();
-        var room = Rooms.Find(_world, p, cells);
-        if (room.IsRoom) t = UnkeptRoomAir(t, room, cells);
+        double air = AirTemperature(p.X, p.Y, p.Z), t = KeptClimate(RoomWith(p), air) ?? air;
         _placeClimate[p] = (_workTick, t);
         return t;
-    }
-
-    /// <summary>
-    /// Luft in einem Raum, den weder Klimagerät, Heizkörper, Feuer, Eis noch Glasdach anders halten (<see cref="KeptClimate"/>), bei
-    /// <paramref name="air"/> draußen: Fühler am Steuerkasten und Info-Tafel rechnen damit.
-    /// </summary>
-    private double UnkeptRoomAir(double air, RoomInfo room, HashSet<BlockPos> cells)
-    {
-        if (room.IsCellar) air = System.Math.Min(air, air + (Farming.CellarTemperature - air) * room.SoilWeight);
-        return System.Math.Max(air, cells.Any(HeatsRoom) ? Vitals.HeatedHouseMinimum : Vitals.RoomMinimum);
     }
 
     /// <summary>

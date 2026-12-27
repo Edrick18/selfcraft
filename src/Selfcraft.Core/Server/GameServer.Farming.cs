@@ -706,20 +706,17 @@ public sealed partial class GameServer
     private const double StoreClimateSeconds = 30;
 
     /// <summary>
-    /// Temperatur an einem Behälter wie in Vintage Story: die Lufttemperatur auf Meereshöhe, in der Sonne wärmer (<see cref="RoomHeat.SunWarmth"/>), im
-    /// Keller zu 5 °C gezogen (aber nie wärmer als draußen). Alle 30 Sekunden neu gerechnet, jeder Behälter zu seiner Zeit: Die Suche nach dem Raum ist teuer, und alle
-    /// zugleich hielten den Server für ein paar Takte an.
+    /// Temperatur an einem Behälter: die Luft dort, in einem Raum dessen Luft (GameServer.Thermal.cs); ein Keller, Eis oder ein Klimagerät wirken darüber.
+    /// Alle 30 Sekunden neu gerechnet, jeder Behälter zu seiner Zeit: So bleibt die Last auf viele Takte verteilt.
     /// </summary>
     private (double Temperature, RoomInfo Room) StoreClimate(BlockPos pos)
     {
         double nowSec = (double)_tickCount / TicksPerSecond;
         if (_storeClimate.TryGetValue(pos, out var c) && nowSec - c.At < StoreClimateSeconds) return (c.Temperature, c.Room);
-        double air = AirTemperatureForTest ?? _climate.Temperature(pos.X, WorldConstants.SeaLevel, pos.Z, _calendar);
-        var room = Rooms.Find(_world, pos);
-        air += RoomHeat.SunWarmth(RoomHeat.SunAt(_world, pos), room);
-        double w = room.SoilWeight;
-        double t = room.IsCellar ? System.Math.Min(air + (Farming.CellarTemperature - air) * w, air) : air;
-        if (room.IsRoom) t = KeptClimate(RoomWith(pos), air, store: true) ?? t; // Feuer, Eis, Heizkörper, Klimagerät oder Gewächshaus
+        double air = AirTemperature(pos.X, pos.Y, pos.Z);
+        var own = RoomWith(pos);
+        double t = KeptClimate(own, air) ?? air;
+        var room = own?.Info ?? default;
         double since = _storeClimate.ContainsKey(pos) ? nowSec : nowSec - (uint)(pos.X * 7 + pos.Y * 13 + pos.Z * 31) % 15 * 2;
         _storeClimate[pos] = (since, t, room);
         return (t, room);
@@ -800,10 +797,18 @@ public sealed partial class GameServer
 
         foreach (var p in _players.Values)
         {
+            // Auch im Gepäck hält Essen in der Kälte länger, gefroren unbegrenzt
+            double carry = p.ColdSpoilCarry + (p.TemperatureTimer > 0 ? elapsed * (1 - Farming.PerishRate(p.Temperature)) : 0);
+            int cold = (int)System.Math.Truncate(carry);
+            p.ColdSpoilCarry = carry - cold;
             bool aged = changed || _showBagSpoil && KeepsFresh(p.Inventory);
-            for (int i = 0; i < p.Inventory.Size; i++) aged |= Age(ref p.Inventory.SlotRef(i), BagShift(p.Inventory.BagAt(i)));
-            for (int i = 0; i < p.Grid.Length; i++) aged |= Age(ref p.Grid[i], 0);
-            aged |= Age(ref p.Cursor, 0);
+            for (int i = 0; i < p.Inventory.Size; i++)
+            {
+                var bag = p.Inventory.BagAt(i);
+                aged |= Age(ref p.Inventory.SlotRef(i), BagShift(bag) + (int)System.Math.Round(cold * (bag?.Spoil ?? 1)));
+            }
+            for (int i = 0; i < p.Grid.Length; i++) aged |= Age(ref p.Grid[i], cold);
+            aged |= Age(ref p.Cursor, cold);
             if (aged) SendInventory(p);
         }
         var shifts = new Dictionary<int, int>();

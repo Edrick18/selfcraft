@@ -60,8 +60,8 @@ public static class FarmingTests
         Assert.True(Farming.ShelfLifeDays(ItemIds.RawMeat) == 2.5 && Farming.ShelfLifeDays(ItemIds.Carrot) == 25 && Farming.ShelfLifeDays(ItemIds.Tallow) == 5,
             "rohes Fleisch 36 + 24 Stunden, Möhren 504 + 96, Fett 72 + 48");
         Assert.True(Farming.RotCount(ItemIds.Berries, 8) == 2 && Farming.RotCount(ItemIds.RawMeat, 3) == 3, "aus 8 Beeren werden 2 Verdorbene, aus Fleisch gleich viele");
-        Assert.True(Math.Abs(Farming.PerishRate(0) - 0.17) < 0.01 && Math.Abs(Farming.PerishRate(20) - 0.75) < 0.01 && Farming.PerishRate(-20) == 0.1
-            && Farming.PerishRate(45) == 2.4, "Verderben nach Temperatur: 0 °C 0,17, 20 °C 0,75, Grenzen 0,1 und 2,4");
+        Assert.True(Farming.PerishRate(-20) == 0 && Farming.PerishRate(0) == 0 && Math.Abs(Farming.PerishRate(5) - 0.5) < 1e-9 && Farming.PerishRate(10) == 1
+            && Farming.PerishRate(45) == 1, "Verderben nach Temperatur: gefroren gar nicht, bis 10 °C langsamer, darüber voll");
         Assert.True(Farming.VesselFactor(ItemIds.Carrot) == 0.75 && Farming.VesselFactor(ItemIds.Wheat) == 0.5 && Farming.VesselFactor(ItemIds.RawMeat) == 1,
             "Vorratsgefäß: Gemüse 0,75, Getreide 0,5, Fleisch wie sonst");
 

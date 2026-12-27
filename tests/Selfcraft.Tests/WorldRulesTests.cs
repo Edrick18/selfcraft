@@ -697,9 +697,9 @@ public static class WorldRulesTests
             Live(v, 60, new VitalsInput(0, false, felt));
             return v.BodyTemperature;
         }
-        Assert.True(Body(0, -5) < Vitals.NormalBodyTemperature, "bei −5 °C kühlt man gewöhnlich aus");
-        Assert.Equal(Vitals.NormalBodyTemperature, Body(10, -5), "mit 10 Grad mehr nicht");
-        Assert.True(Body(10, -15) == Body(0, -5), "dafür bei −15 °C genauso");
+        Assert.True(Body(0, -3) < Vitals.NormalBodyTemperature, "bei −3 °C kühlt man gewöhnlich aus");
+        Assert.Equal(Vitals.NormalBodyTemperature, Body(10, -3), "mit 10 Grad mehr nicht");
+        Assert.True(Body(10, -13) == Body(0, -3), "dafür bei −13 °C genauso");
     }
 
     [Test, Rule("kellerfelder")]

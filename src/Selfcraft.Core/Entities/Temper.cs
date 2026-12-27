@@ -290,6 +290,7 @@ public static class Temper
         new(EntityKind.Hare, Breeds.FieldHare) { Grazer = true, Notice = 14, Hides = true, FleesAt = 3, FleesTo = 26, StareSeconds = 20, Zigzags = true, FleesWhenHit = 1 },
         new(EntityKind.Hare, Breeds.SnowHare) { Grazer = true, Notice = 14, Hides = true, FleesAt = 3.5, FleesTo = 24, StareSeconds = 20, Zigzags = true, FleesWhenHit = 1 },
         new(EntityKind.Hare, Breeds.Rabbit) { Grazer = true, Notice = 14, FleesAt = 9, FleesTo = 18, StareSeconds = 3, Zigzags = true, FleesWhenHit = 1 },
+        .. Content.NewAnimals.Tempers,
     ];
 
     private static readonly Dictionary<(EntityKind, byte), TemperDef> ByBreed = Defs.ToDictionary(d => (d.Kind, d.Breed));

@@ -78,6 +78,8 @@ Am Amboss braucht es einen Hammer aus Metall.
 	The anvil needs a metal hammer.
 Am Amboss hältst du nur die Taste, jeder Schlag sitzt. F am Amboss stellt es ebenso um.
 	At the anvil you just hold the button and every blow lands. F at the anvil switches this too.
+am Hitzschlag gestorben
+	died of heatstroke
 Am Ständer ist nichts zu flicken.
 	There is nothing on the stand to repair.
 An dem Strauch hing nichts Brauchbares.
@@ -208,6 +210,8 @@ Bild ab
 	Page down
 Bild auf
 	Page up
+Bildrate anzeigen
+	Show frame rate
 Bildschirm
 	Screen
 # {0} i
@@ -636,6 +640,8 @@ Du bist nicht müde.
 	You are not tired.
 Du frierst und wachst auf.
 	You are freezing and wake up.
+Dir ist zu heiß, du wachst auf.
+	You are too hot and wake up.
 # {0} danger
 Du kannst nicht schlafen, {0} ist in der Nähe.
 	You cannot sleep: {0} is nearby.
@@ -705,8 +711,6 @@ Enter
 	=
 Entf
 	Delete
-erfriert
-	freezing
 erfrischt
 	refreshed
 erfroren
@@ -903,6 +907,8 @@ Freileitung: {0}
 	Overhead line: {0}
 Friedlich: Sie greifen nur an, wenn du sie reizt. Keine Monster: Dann gibt es nur friedliche Tiere.
 	Peaceful: they only attack if you provoke them. No monsters: then there are only peaceful animals.
+friert
+	cold
 FSR 1
 	=
 FSR 2
@@ -1055,6 +1061,8 @@ Hinter der Koksofentür ist kein hohler Raum.
 	There is no hollow space behind the coke oven door.
 Hinter der Sichtweite siehst du das Land noch bis hierhin, je weiter weg, desto gröber: Berge, Wälder, Küsten und was andere dort gebaut haben, dazu Regen und Schnee, die weit weg fallen. Kostet weniger als mehr Sichtweite, nur 8192 Blöcke kosten viel Bildrate. Auf einem fremden Server gilt höchstens, was er erlaubt.
 	Beyond the view distance you still see the land up to here, coarser with distance: mountains, forests, coasts and what others built there, plus rain and snow falling far away. Costs less than more view distance, only 8192 blocks cost a lot of frame rate. Other servers may allow less.
+Hitzschlag
+	heatstroke
 Hoch
 	High
 Hochrechnen
@@ -1313,9 +1321,12 @@ keine Vorräte in der Nähe
 	no supplies nearby
 Keller
 	Cellar
-# {0} Degrees(t), {1} Farming.PerishRate(t) * 100:0
+# {0} Degrees(t), {1} rate * 100:0
 Keller, {0}: Essen verdirbt mit {1} %
 	Cellar, {0}: food spoils at {1}% speed
+# {0} Degrees(t)
+Keller, {0}: gefroren
+	Cellar, {0}: frozen
 Klar
 	Clear
 Kleidung und Rüstung bleiben
@@ -1365,6 +1376,8 @@ kühl
 # {0} cool.Count
 Kühlfass {0} l Wasser
 	Cooling barrel {0} l of water
+kühlt ab
+	cooling off
 # {0} Farming.FridgeTemperature:0, {1} power
 Kühlt auf {0} °C, {1}
 	Cools to {0} °C, {1}
@@ -1409,6 +1422,8 @@ Leben
 	Life
 Leben und Tod
 	Life and death
+lebensgefährlich unterkühlt
+	life-threatening hypothermia
 Lebenspunkte
 	Health points
 # {0} power
@@ -1718,7 +1733,7 @@ Rauch! Du wachst hustend auf.
 	Smoke! You wake up coughing.
 Raum
 	Room
-# {0} Degrees(KeptClimate(room, air, store: true) ?? NaturalClimat…
+# {0} Degrees(room.State.T)
 Raum: {0}
 	Room: {0}
 Raumschatten
@@ -1757,7 +1772,7 @@ Sand und Kies fallen
 	Sand and gravel fall
 satt genug zum Legen
 	full enough to lay
-# {0} Degrees(goal)
+# {0} Degrees(reach)
 Schafft hier höchstens {0}
 	Can reach at most {0} here
 Schatten
@@ -1789,6 +1804,8 @@ Schrift, Fenster und Schnellleiste. Größer als das Bild werden sie nie: In ein
 	Text, windows and hotbar. They never get larger than the picture: in a small window, the largest size that still fits is used.
 Schwanken im Rausch
 	Drunken sway
+schwitzt
+	sweating
 sehr fein
 	very fine
 sehr flink
@@ -1899,6 +1916,10 @@ Springen, Segel
 	Jump, sail
 Stapel wegwerfen
 	Throw away stack
+stark unterkühlt
+	severely chilled
+stark überhitzt
+	badly overheated
 starker Wind
 	strong wind
 Startkreis
@@ -2053,6 +2074,8 @@ unter Sand oder Kies erstickt
 	suffocated under sand or gravel
 Unter Wasser zündet nichts.
 	Nothing lights under water.
+unterkühlt
+	chilled
 # {0} Protocol.Version, {1} hello.ProtocolVersion
 Unterschiedliche Spielversion (Server {0}, Spiel {1})
 	Different game versions (server {0}, game {1})
@@ -2240,8 +2263,12 @@ Windows-Taste
 	Windows key
 windstill
 	no wind
+wird heiß
+	getting hot
 Wo die Tafel hängt. Die kleine Karte und die Leisten unten lassen ihr Platz.
 	Where the board hangs. The minimap and the bars at the bottom leave room for it.
+Wohlfühlbereich
+	Comfort range
 Wolken
 	Clouds
 Wolken am Himmel. Einfach: ohne feine Ränder. Wetter und Licht bleiben gleich.
@@ -2529,7 +2556,7 @@ Zwischen den Walzen liegt schon etwas.
 # {0} Steam.PressureText(c.Timer)
 {0}, Ventil offen
 	{0}, valve open
-# {0} kind, {1} room.Info.Cells, {2} Degrees(room.Temperature), {3} Degrees(air)
+# {0} kind, {1} room.Info.Cells, {2} Degrees(room.State.T), {3} Degrees(air)
 {0}, {1} Blöcke: {2}, draußen {3}
 	{0}, {1} blocks: {2}, outside {3}
 # {0} text
@@ -2574,7 +2601,7 @@ Zwischen den Walzen liegt schon etwas.
 # {0} what
 {0}: den Bienen ist es zu kalt.
 	{0}: it is too cold for the bees.
-# {0} Degrees(t), {1} Farming.PerishRate(t) * 100:0
+# {0} Degrees(t), {1} rate * 100:0
 {0}: Essen verdirbt mit {1} %
 	{0}: food spoils at {1}% speed
 # {0} ItemRegistry.Get(made).Name
@@ -2583,6 +2610,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} name, {1} single.MeltPoint:0
 {0}: gart ab {1} °C
 	{0}: cooks from {1} °C
+# {0} Degrees(t)
+{0}: gefroren
+	{0}: frozen
 # {0} ItemRegistry.Get(held.Id).Name
 {0}: gehört hier nicht hin.
 	{0}: does not belong here.
@@ -2646,6 +2676,8 @@ Zwischen den Walzen liegt schon etwas.
 	everywhere
 Überall wärmer oder kälter.
 	Warmer or colder everywhere.
+überhitzt
+	overheated
 Überleben und Werkzeug
 	Survival and tools
 # {0} wish, {1} rule.Name, {2} choices

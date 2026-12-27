@@ -15,9 +15,11 @@ public sealed class Climate
     private readonly WorldSettings _settings;
     private readonly int _spawnZ;
     private readonly double _spawnMean;
+    private readonly long _seed;
 
     public Climate(long seed, WorldSettings settings, int spawnZ)
     {
+        _seed = seed;
         _noise = new PerlinNoise(seed + 77);
         _settings = settings;
         _spawnZ = spawnZ;
@@ -47,8 +49,13 @@ public sealed class Climate
     public static double SeasonalAmplitude(double mean) => 10 + System.Math.Clamp((10 - mean) * 0.3, -6, 8);
 
     /// <summary>Lufttemperatur in °C an einer Stelle zur Zeit des Kalenders.</summary>
-    public double Temperature(int x, int y, int z, GameCalendar calendar) =>
-        Air(MeanTemperature(x, z), y, calendar, _settings.Seasons, _settings.HarshWinters);
+    public double Temperature(int x, int y, int z, GameCalendar calendar)
+    {
+        double mean = MeanTemperature(x, z), air = Air(mean, y, calendar, _settings.Seasons, _settings.HarshWinters);
+        if (!_settings.Seasons) return air;
+        // Hitzewelle oder Kälteeinbruch: nach dem Tagesmittel ohne Tageszeit und Höhe
+        return air + SpellOffset(mean + SeasonFrost.Offset(mean, SeasonFrost.WaveAt(calendar.YearFraction), _settings.HarshWinters), calendar);
+    }
 
     /// <summary>
     /// Lufttemperatur aus dem Jahresmittel einer Stelle, ihrer Höhe und der Zeit. So rechnet auch das Spiel, wo in der Ferne Schnee fällt
@@ -68,6 +75,59 @@ public sealed class Climate
         t += DayWave(calendar.HourOfDay);
 
         return t - HeightCooling(y);
+    }
+
+    // ---------------- Hitzewellen und Kälteeinbrüche (wie in RimWorld) ----------------
+
+    /// <summary>So viel heißer macht eine Hitzewelle, so viel kälter ein Kälteeinbruch.</summary>
+    public const double HeatWave = 17, ColdSnap = 20;
+
+    /// <summary>So oft kommt in einem Vierteljahr eine Welle; so viele Spieltage braucht sie, um ganz da zu sein.</summary>
+    public const double SpellChance = 0.55, SpellRamp = 0.2;
+
+    /// <summary>
+    /// Die Welle dieses Vierteljahrs (ab Weltbeginn gezählt), falls eine kommt: Beginn und Dauer in Spieltagen, heiß (Juni bis August) oder kalt. Aus
+    /// dem Seed, also für alle Spieler und nach jedem Neustart dieselbe. Im ersten Vierteljahr einer Welt kommt keine.
+    /// </summary>
+    public (double Start, double Days, bool Hot)? SpellIn(long quarter, GameCalendar calendar)
+    {
+        double length = calendar.DaysPerYear / 4.0;
+        if (Chance(quarter, 0) >= SpellChance) return null;
+        double start = (quarter + 0.25 + 0.5 * Chance(quarter, 1)) * length;
+        if (start < calendar.StartTime + length) return null;
+        double days = System.Math.Min(1.5 + 2 * Chance(quarter, 2), length / 4);
+        int month = (int)(start % calendar.DaysPerYear) / calendar.DaysPerMonth;
+        return (start, days, month is >= 5 and <= 7);
+    }
+
+    /// <summary>Um so viel weicht es jetzt ab; <paramref name="base"/> ist die Temperatur des Tages ohne Tageszeit und Höhe.</summary>
+    private double SpellOffset(double @base, GameCalendar calendar) => SpellShift(@base, SpellStrength(calendar));
+
+    /// <summary>Wie stark gerade eine Welle ist: 1 eine volle Hitzewelle, −1 ein voller Kälteeinbruch, 0 keine.</summary>
+    public double SpellStrength(GameCalendar calendar)
+    {
+        double now = calendar.TotalDays;
+        if (SpellIn((long)System.Math.Floor(now / (calendar.DaysPerYear / 4.0)), calendar) is not { } spell) return 0;
+        double weight = System.Math.Clamp(System.Math.Min(now - spell.Start, spell.Start + spell.Days - now) / SpellRamp, 0, 1);
+        return spell.Hot ? weight : -weight;
+    }
+
+    /// <summary>
+    /// Was eine Welle dieser Stärke an einem Ort ausmacht, dessen Tag sonst <paramref name="base"/> Grad hat. Wie in RimWorld: Hitze trifft nur, wo es schon
+    /// warm ist, ein Kälteeinbruch nur, wo es um 0 bis 15 °C hat. So rechnet auch das Spiel den Schnee in der Ferne.
+    /// </summary>
+    public static double SpellShift(double @base, double strength) =>
+        strength > 0 ? HeatWave * strength * System.Math.Clamp((@base - 17) / 3, 0, 1)
+        : strength < 0 ? ColdSnap * strength * System.Math.Clamp(System.Math.Min((@base + 2) / 2, (17 - @base) / 2), 0, 1)
+        : 0;
+
+    /// <summary>Feste Zufallszahl 0 bis 1 für ein Vierteljahr.</summary>
+    private double Chance(long quarter, int which)
+    {
+        ulong x = unchecked((ulong)(_seed * 0x5851F42D4C957F2DL + quarter * 3 + which));
+        x = unchecked((x ^ (x >> 30)) * 0xBF58476D1CE4E5B9UL);
+        x = unchecked((x ^ (x >> 27)) * 0x94D049BB133111EBUL);
+        return ((x ^ (x >> 31)) >> 11) * (1.0 / (1UL << 53));
     }
 
     /// <summary>Abweichung vom Tagesmittel in °C zu dieser Stunde.</summary>

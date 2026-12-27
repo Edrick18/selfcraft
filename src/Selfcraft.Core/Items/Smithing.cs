@@ -120,6 +120,15 @@ public static class ArmorRules
         return sum;
     }
 
+    /// <summary>Wie viel Hitze die angezogenen Kleider zusammen abhalten (°C): Strohhut und Leichtes.</summary>
+    public static float Shade(IReadOnlyList<ItemStack> armor)
+    {
+        float sum = 0;
+        foreach (var s in armor)
+            if (!s.IsEmpty) sum += Garments.HeatOf(s); // auch hier: ab halb abgetragen weniger
+        return sum;
+    }
+
     /// <summary>Alle Teile der angezogenen Rüstung (Stelle, Schicht und Material stehen in ihrer Kennung), für die Figur.</summary>
     public static ItemStack[] Parts(IReadOnlyList<ItemStack> armor, ArmorBook? book) =>
         [.. armor.Take(ArmorSlots).SelectMany(s => ArmorParts.Of(s, book))];

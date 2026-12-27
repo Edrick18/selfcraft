@@ -61,9 +61,8 @@ An der Leitung läuft sie ohne Brennstoff und Wasser und gibt dieselbe Kraft ({0
 # {0} Steam.RadiatorTarget:0
 Er hängt an der Wand oder steht davor und macht einen geschlossenen Raum {0} °C warm. Was ein Raum ist, steht bei „Klimagerät und Räume“.
 	It hangs on the wall or stands in front of it and heats a closed room to {0} °C. What counts as a room is explained under “Air conditioner and rooms”.
-# {0} Steam.RadiatorCells, {1} Steam.RadiatorCells / 12
-Einer reicht für {0} Blöcke Raumluft, zum Beispiel {1} × 3 × 4. Einen größeren Raum macht einer allein nur ein wenig wärmer. Häng dann mehrere auf.
-	One is enough for {0} blocks of room air, for example {1} × 3 × 4. In a larger room, one on its own only makes it a little warmer. In that case, put up several.
+Er heizt so stark wie eine Feuerstelle und regelt sich selbst ab. Sehr große Räume und strenger Frost brauchen mehrere.
+	It heats as strongly as a campfire and throttles itself. Very large rooms and hard frost need several.
 Spieler, Pflanzen und Vorräte spüren die Wärme. Kühlen kann er nicht.
 	Players, plants and supplies feel the warmth. It cannot cool.
 Das Klimagerät kann mehr: Es kühlt auch und hält genau die Temperatur, die du einstellst. Arbeitet eins im Raum, bleiben die Heizkörper kalt.

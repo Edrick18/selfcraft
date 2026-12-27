@@ -359,7 +359,7 @@ public static class IceboxTests
     public static void TheLadderFromTheCellarToTheFreezer()
     {
         double cellar = Farming.PerishRate(Farming.CellarTemperature), chest = Icebox.Rate(ContainerKind.IceChest, 20, true), cabinet = Icebox.Rate(ContainerKind.IceCabinet, 20, true);
-        Assert.True(Near(cellar, 0.26, 0.01) && Near(chest, 0.155, 0.01) && Near(cabinet, 0.095, 0.01), $"Keller {cellar:0.000}, Eistruhe {chest:0.000}, Eisschrank {cabinet:0.000}");
+        Assert.True(Near(cellar, 0.5, 0.01) && Near(chest, 0.30, 0.01) && Near(cabinet, 0.16, 0.01), $"Keller {cellar:0.000}, Eistruhe {chest:0.000}, Eisschrank {cabinet:0.000}");
         Assert.True(Farming.FridgeRate < 0.7 * cabinet && Stainless.FreezerRate(Stainless.FreezerTemperature) < Farming.FridgeRate / 3, "Kühlschrank und Gefriertruhe bleiben klar besser");
         foreach (var kind in new[] { ContainerKind.IceChest, ContainerKind.IceCabinet })
         {
@@ -367,7 +367,7 @@ public static class IceboxTests
             {
                 Assert.Equal(Farming.PerishRate(t), Icebox.Rate(kind, t, false), "ohne Eis eine gewöhnliche Truhe");
                 Assert.Equal(t, Icebox.Inside(kind, t, false), "so warm wie ringsum");
-                Assert.True(Icebox.Inside(kind, t, true) <= t && Icebox.Rate(kind, t, true) < Farming.PerishRate(t), $"mit Eis nie schlechter ({t} Grad)");
+                Assert.True(Icebox.Inside(kind, t, true) <= t && Icebox.Rate(kind, t, true) <= Farming.PerishRate(t), $"mit Eis nie schlechter ({t} Grad)");
             }
             Assert.Equal(-12.0, Icebox.Inside(kind, -12, true), "im Winter gilt die Kälte draußen");
             Assert.Equal(double.PositiveInfinity, Icebox.IceHours(kind, ItemIds.IceLump, -2), "bei Frost schmilzt nichts");

@@ -35,7 +35,7 @@ public static class SteamItems
                                 + "Rechtsklick öffnet die Feuerung, das Manometer zeigt den Druck",
         BlockIds.SteamMain => $"Verbindet den Dampfkessel mit Dampfmaschine, Dampfhammer, Dampfherd und Heizkörper; in jedem Stück gehen {Steam.PipeLoss:0.#} Dampf verloren",
         BlockIds.SteamHammer => $"Steht über einem Amboss und schmiedet dort jede Vorlage von allein; braucht beim Schlagen {Steam.HammerSteam:0} Dampf",
-        BlockIds.Radiator => $"An der Wand oder am Boden; heizt einen geschlossenen Raum bis {Steam.RadiatorCells} Blöcke auf {Steam.RadiatorTarget:0} °C, braucht {Steam.RadiatorSteam:0} Dampf",
+        BlockIds.Radiator => $"An der Wand oder am Boden; heizt einen geschlossenen Raum auf {Steam.RadiatorTarget:0} °C, braucht {Steam.RadiatorSteam:0} Dampf",
         _ => "",
     };
 }

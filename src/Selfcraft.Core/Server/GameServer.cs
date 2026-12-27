@@ -263,6 +263,7 @@ public sealed partial class GameServer : IDisposable
         LoadPumpkins(storage);
         LoadMycelia(storage);
         LoadGantries(storage);
+        LoadRoomTemperatures(storage.LoadRooms());
         LoadDrills(storage);
         _fishStock.Load(storage.LoadFishStock());
         LoadFarBuilt(storage);
@@ -1493,7 +1494,7 @@ public sealed partial class GameServer : IDisposable
                     "steppenwölfin" or "steppenwoelfin" => Wolf(Breeds.Steppe, Livestock.Female),
                     "wölfin" or "woelfin" or "she-wolf" => (EntityKind.Wolf, Livestock.Female),
                     "welpe" or "pup" => (EntityKind.Wolf, Livestock.BabyFemale),
-                    var other => ByName(other), // die übrigen Rassen nach ihrem Namen
+                    var other => Content.NewAnimals.Named(other) ?? ByName(other), // neue Tiere und die übrigen Rassen nach ihrem Namen
                 } : null;
                 (EntityKind, byte)? ByName(string name)
                 {
@@ -1694,6 +1695,7 @@ public sealed partial class GameServer : IDisposable
             _world.Storage.SavePumpkins(SavePumpkins());
             _world.Storage.SaveMycelia(SaveMycelia());
             _world.Storage.SaveGantries(SaveGantries());
+            _world.Storage.SaveRooms(SaveRoomTemperatures());
             _world.Storage.SaveFishStock(_fishStock.Save(_calendar.TotalDays));
             _world.Storage.SaveContent(SaveContentWorld());
             SaveFarBuilt();
@@ -1795,6 +1797,9 @@ public sealed partial class GameServer : IDisposable
         public long ClimateMapWished { get; set; }
         public float Temperature { get; set; }
         public double TemperatureTimer { get; set; }
+
+        /// <summary>Angesammelte Minuten, die Essen im Gepäck bei Kälte länger hält (GameServer.Farming.cs).</summary>
+        public double ColdSpoilCarry { get; set; }
         public double Felt { get; set; } = 20;
 
         /// <summary>Für die Info-Tafel: Luft draußen, Luft in seinem Raum und was für einer (GameServer.Life.cs).</summary>

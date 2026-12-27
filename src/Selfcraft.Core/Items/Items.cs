@@ -403,7 +403,7 @@ public sealed record ShieldInfo(ShieldSize Size, Metal? Metal, float Flat, float
 /// Rüstungs- oder Kleidungsteil: welches Feld, welcher Anteil des Schadens abgehalten wird, wie viele Treffer es aushält und wie viel
 /// Kälte es abhält (<paramref name="Warmth"/> in °C, Vintage Story „warmth“; Rüstung 0).
 /// </summary>
-public sealed record ArmorInfo(ArmorPiece Piece, float Protection, int Durability, float Warmth = 0);
+public sealed record ArmorInfo(ArmorPiece Piece, float Protection, int Durability, float Warmth = 0, float Cooling = 0);
 
 /// <summary>Beschreibung eines Gegenstands. <c>Charge</c>: Gerät mit Akku, das kein Werkzeug ist (Handterminal, Erzscanner, Stirnlampe): Punkte
 /// Ladung, wovon der letzte immer bleibt (<see cref="ElectricItems.FullCharge"/>).</summary>
@@ -560,20 +560,20 @@ public static class ItemRegistry
         new(ItemIds.RyeSeeds, "rye_seeds", "Roggensamen", BlockRegistry.TileRyeSeeds),
         .. Metals.ScytheDefs(),
         // Kleidung (Vintage Story: Pelzmantel 3 °C, Fellstiefel 2 °C, Leinentunika 2 °C; Mütze und Hose vorläufig)
-        new(ItemIds.FurHat, "fur_hat", "Fellmütze", BlockRegistry.TileFurHat, Armor: new(ArmorPiece.Helmet, 0, 400, Warmth: 1)),
-        new(ItemIds.FurCoat, "fur_coat", "Pelzmantel", BlockRegistry.TileFurCoat, Armor: new(ArmorPiece.Chest, 0, 400, Warmth: 3)),
-        new(ItemIds.FurLeggings, "fur_leggings", "Fellhose", BlockRegistry.TileFurLeggings, Armor: new(ArmorPiece.Legs, 0, 400, Warmth: 2)),
-        new(ItemIds.FurBoots, "fur_boots", "Fellstiefel", BlockRegistry.TileFurBoots, Armor: new(ArmorPiece.Boots, 0, 400, Warmth: 2)),
-        new(ItemIds.LinenShirt, "linen_shirt", "Leinenhemd", BlockRegistry.TileLinenShirt, Armor: new(ArmorPiece.Chest, 0, 300, Warmth: 2)),
+        new(ItemIds.FurHat, "fur_hat", "Fellmütze", BlockRegistry.TileFurHat, Armor: new(ArmorPiece.Helmet, 0, 400, Warmth: 5)),
+        new(ItemIds.FurCoat, "fur_coat", "Pelzmantel", BlockRegistry.TileFurCoat, Armor: new(ArmorPiece.Chest, 0, 400, Warmth: 16)),
+        new(ItemIds.FurLeggings, "fur_leggings", "Fellhose", BlockRegistry.TileFurLeggings, Armor: new(ArmorPiece.Legs, 0, 400, Warmth: 8)),
+        new(ItemIds.FurBoots, "fur_boots", "Fellstiefel", BlockRegistry.TileFurBoots, Armor: new(ArmorPiece.Boots, 0, 400, Warmth: 5)),
+        new(ItemIds.LinenShirt, "linen_shirt", "Leinenhemd", BlockRegistry.TileLinenShirt, Armor: new(ArmorPiece.Chest, 0, 300, Warmth: 4, Cooling: 2)),
         // je Körperstelle: Gras ist am schwächsten und billigsten, Leinen liegt in der Mitte, Fell wärmt am meisten (vorläufig)
-        new(ItemIds.StrawHat, "straw_hat", "Strohhut", BlockRegistry.TileStrawHat, Armor: new(ArmorPiece.Helmet, 0, 100, Warmth: 0.5f)),
-        new(ItemIds.LinenHood, "linen_hood", "Leinenkapuze", BlockRegistry.TileLinenHood, Armor: new(ArmorPiece.Helmet, 0, 300, Warmth: 0.8f)),
-        new(ItemIds.GrassCape, "grass_cape", "Grasumhang", BlockRegistry.TileGrassCape, Armor: new(ArmorPiece.Chest, 0, 100, Warmth: 1)),
-        new(ItemIds.FurVest, "fur_vest", "Fellweste", BlockRegistry.TileFurVest, Armor: new(ArmorPiece.Chest, 0, 400, Warmth: 2.5f)),
-        new(ItemIds.GrassSkirt, "grass_skirt", "Grasrock", BlockRegistry.TileGrassSkirt, Armor: new(ArmorPiece.Legs, 0, 100, Warmth: 0.5f)),
-        new(ItemIds.LinenTrousers, "linen_trousers", "Leinenhose", BlockRegistry.TileLinenTrousers, Armor: new(ArmorPiece.Legs, 0, 300, Warmth: 1.5f)),
-        new(ItemIds.GrassSandals, "grass_sandals", "Bastsandalen", BlockRegistry.TileGrassSandals, Armor: new(ArmorPiece.Boots, 0, 100, Warmth: 0.5f)),
-        new(ItemIds.LinenShoes, "linen_shoes", "Leinenschuhe", BlockRegistry.TileLinenShoes, Armor: new(ArmorPiece.Boots, 0, 300, Warmth: 1)),
+        new(ItemIds.StrawHat, "straw_hat", "Strohhut", BlockRegistry.TileStrawHat, Armor: new(ArmorPiece.Helmet, 0, 100, Warmth: 1, Cooling: 8)),
+        new(ItemIds.LinenHood, "linen_hood", "Leinenkapuze", BlockRegistry.TileLinenHood, Armor: new(ArmorPiece.Helmet, 0, 300, Warmth: 2, Cooling: 3)),
+        new(ItemIds.GrassCape, "grass_cape", "Grasumhang", BlockRegistry.TileGrassCape, Armor: new(ArmorPiece.Chest, 0, 100, Warmth: 3, Cooling: 1)),
+        new(ItemIds.FurVest, "fur_vest", "Fellweste", BlockRegistry.TileFurVest, Armor: new(ArmorPiece.Chest, 0, 400, Warmth: 10)),
+        new(ItemIds.GrassSkirt, "grass_skirt", "Grasrock", BlockRegistry.TileGrassSkirt, Armor: new(ArmorPiece.Legs, 0, 100, Warmth: 2, Cooling: 2)),
+        new(ItemIds.LinenTrousers, "linen_trousers", "Leinenhose", BlockRegistry.TileLinenTrousers, Armor: new(ArmorPiece.Legs, 0, 300, Warmth: 4, Cooling: 1)),
+        new(ItemIds.GrassSandals, "grass_sandals", "Bastsandalen", BlockRegistry.TileGrassSandals, Armor: new(ArmorPiece.Boots, 0, 100, Warmth: 1, Cooling: 1)),
+        new(ItemIds.LinenShoes, "linen_shoes", "Leinenschuhe", BlockRegistry.TileLinenShoes, Armor: new(ArmorPiece.Boots, 0, 300, Warmth: 2)),
         // Vintage-Treue 7, Teil 1 (Vintage Story: Kohl 300 Gemüse, Pastinake 100, Sojabohne 150 Eiweiß nur gekocht, Erdnuss 160 Eiweiß,
         // Amaranth und Sonnenblume 60 Getreide)
         new(ItemIds.Cabbage, "cabbage", "Kohlkopf", BlockRegistry.TileCabbageItem, new FoodInfo(300, FoodGroup.Vegetable)),
@@ -922,6 +922,8 @@ public static class ItemRegistry
         if (def.Part is { } p) return $"{def.Name} ({WearRules.Text(p.Durability, s.Data)})";
         if (ArmorParts.IsAssembled(s.Id)) return def.Name;
         if (s.Id == ItemIds.GelPad && s.Data > 0) return $"{def.Name} (zu {System.Math.Min(99, s.Data * 100 / (int)(Outfit.GelHours * 60))} % durchgekühlt)";
+        if (def.Armor is { Protection: 0, Cooling: > 0 } k)
+            return $"{def.Name} ({Garments.ConditionName(s)} {WearRules.Text(k.Durability, s.Data)}, wärmt um {Garments.WarmthOf(s):0.#} °C, gegen Hitze {Garments.HeatOf(s):0.#} °C)";
         if (def.Armor is { Protection: 0, Warmth: > 0 } c)
             return $"{def.Name} ({Garments.ConditionName(s)} {WearRules.Text(c.Durability, s.Data)}, wärmt um {Garments.WarmthOf(s):0.#} °C)";
         if (def.Armor is { } a) return $"{def.Name} ({WearRules.Text(a.Durability, s.Data)}, Schutz {a.Protection * 100:0} %)";

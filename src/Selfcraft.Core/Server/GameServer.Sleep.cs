@@ -171,6 +171,7 @@ public sealed partial class GameServer
         if (Sleeping.IsMorning(_calendar.Daylight)) { WakePlayer(s, null, rested: true); return; }
         if (s.Vitals.Satiety < Sleeping.WakeHungry) { WakePlayer(s, "Dein Magen knurrt, du wachst hungrig auf."); return; }
         if (!Outfit.Heats(_world.GetBlock(pos)) && s.Vitals.BodyTemperature < Vitals.FreezingBodyTemperature + Sleeping.WakeColdMargin / 2) { WakePlayer(s, "Du frierst und wachst auf."); return; }
+        if (Vitals.HeatStage(s.Vitals.BodyTemperature) >= 3) { WakePlayer(s, "Dir ist zu heiß, du wachst auf."); return; } // sonst verschläft man den Hitzschlag
         if (_tickCount % TicksPerSecond == 0 && DangerNear(s.Position) is { } danger) WakePlayer(s, $"{danger} kommt näher, du schreckst hoch!");
     }
 

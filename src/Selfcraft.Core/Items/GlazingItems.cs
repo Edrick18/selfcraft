@@ -104,6 +104,7 @@ public static class GlazingItems
         yield return R(1304, Glazing.Casement, 2, "###", (boards, 2), (glass, 1), (Nails.Of(Metal.Iron), 1));
         yield return R(1305, Glazing.Skylight, 2, "##", (glass, 1), (stick, 2));
         yield return R(1306, Glazing.Slope, 2, "#/#", (glass, 1), (stick, 2));
+        yield return R(1307, Glazing.Vent, 1, "###", (stick, 2), (boards, 2), (stick, 2));
     }
 
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>
@@ -123,6 +124,7 @@ public static class GlazingItems
         Glazing.Casement => "Fenster mit zwei Flügeln: Rechtsklick öffnet und schließt sie, sie schlagen vom Betrachter weg auf. Geschlossen hält es den Raum dicht, offen nicht",
         Glazing.Skylight => "Flache Glasplatte fürs Dach, oben oder unten im Block. Lässt Tageslicht durch und schließt einen Raum ab",
         Glazing.Slope => "Schräges Glasdach, steigt vom Betrachter weg an; die Giebel an den Enden sind auch aus Glas. Lässt Tageslicht durch und schließt einen Raum ab",
+        Glazing.Vent => "Klappe aus Holzlamellen in der Wand: Rechtsklick öffnet und schließt sie. Offen lässt sie Wärme und Kälte schnell durch, auch in den Raum dahinter; geschlossen ist sie wie eine Wand",
         _ => "",
     };
 }

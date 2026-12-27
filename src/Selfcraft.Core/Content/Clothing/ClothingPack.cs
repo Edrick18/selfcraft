@@ -16,7 +16,7 @@ public sealed class ClothingPack : ContentPack
 
     /// <summary>Ein Kleidungsstück mit seiner Haltbarkeit (voll getragen 1296 Spielstunden); die Wärme steht in <see cref="Garments.Insulation"/>.</summary>
     private static ItemDef Garment(ushort id, string key, string name, ArmorPiece piece, int durability, int tile) =>
-        new(id, key, name, F.Tile(tile), Armor: new ArmorInfo(piece, 0, durability, Garments.Insulation[id].Cold));
+        new(id, key, name, F.Tile(tile), Armor: new ArmorInfo(piece, 0, durability, Garments.Insulation[id].Cold, Garments.Insulation[id].Heat));
 
     private static (ushort Pelt, ushort Piece, string Key, string Name, int Tile)[] Bears =>
     [

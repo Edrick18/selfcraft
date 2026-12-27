@@ -107,6 +107,7 @@ public enum Sound : ushort
     WolfHurt, PigHurt, SheepHurt, ChickenHurt, WolfDie, BearDie, // getroffen, stirbt
     BigSplash, // ein großer Fisch oder Wal schlägt aufs Wasser
     DartShot, BenchTap, // Betäubungsgewehr; der kleine Hammer an der Waffenbank
+    FoxBark = 1040, HyenaLaugh, WapitiBugle, // Paket Wildlife: Fuchs, Hyäne, Röhren des Wapitibullen (Content/Wildlife)
 }
 
 /// <summary>Woraus ein Block klingt.</summary>
@@ -287,6 +288,9 @@ public static partial class Sounds
         Sound.BigSplash => new(4, 40),
         Sound.DartShot => new(4, 14), // leise, damit die Herde stehen bleibt
         Sound.BenchTap => new(4, 18),
+        Sound.FoxBark => new(3, 30),
+        Sound.HyenaLaugh => new(3, 48),
+        Sound.WapitiBugle => new(3, 96),
         _ => new(1, 16),
     };
 
@@ -436,7 +440,11 @@ public static partial class Sounds
         EntityKind.Sheep => Sound.CallSheep,
         EntityKind.Goat => Sound.CallGoat,
         EntityKind.Cattle => Sound.CallCattle,
-        EntityKind.Deer => Sound.CallDeer,
+        EntityKind.Deer or EntityKind.Wapiti => Sound.CallDeer,
+        EntityKind.Fox => Sound.FoxBark,
+        EntityKind.Raccoon => Sound.Squeak,
+        EntityKind.Hyena => Sound.HyenaLaugh,
+        EntityKind.Gazelle => Sound.CallGoat,
         EntityKind.Wolf => Sound.CallWolf,
         EntityKind.Bear => Sound.CallBear,
         EntityKind.Mudwalker => Sound.CallMud,
@@ -458,7 +466,13 @@ public static partial class Sounds
     public static float CallPitch(EntityKind kind, byte variant) => Livestock.IsYoungOf(kind, variant) ? 1.14f
         : kind == EntityKind.Cattle && variant == Livestock.Male ? 0.9f
         : kind == EntityKind.Chicken && variant is Chickens.HenPoult or Chickens.RoosterPoult ? 1.08f
-        : kind == EntityKind.Duck && variant == WaterCreatures.Drake ? 0.9f : 1; // der Erpel ruft tiefer und leiser
+        : kind == EntityKind.Duck && variant == WaterCreatures.Drake ? 0.9f : kind switch // der Erpel ruft tiefer und leiser
+        {
+            EntityKind.Raccoon => 0.85f,
+            EntityKind.Gazelle => 1.15f,
+            EntityKind.Wapiti => 0.85f,
+            _ => 1,
+        };
 
     /// <summary>Alle wie viele Sekunden es sich im Mittel meldet.</summary>
     public static double CallEvery(EntityKind kind) => kind switch
@@ -470,6 +484,11 @@ public static partial class Sounds
         EntityKind.Bear => 20,
         EntityKind.Cattle => 22,
         EntityKind.Deer => 30,
+        EntityKind.Fox => 25,
+        EntityKind.Raccoon => 30,
+        EntityKind.Hyena => 28,
+        EntityKind.Gazelle => 35,
+        EntityKind.Wapiti => 40,
         EntityKind.Hulk => 13,
         EntityKind.Duck => 13,
         EntityKind.Frog => 5, // nur am Abend und nachts (Creatures im Spiel)

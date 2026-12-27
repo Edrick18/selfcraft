@@ -171,7 +171,7 @@ public sealed partial class GameServer
         bool seasons = _info.Settings.Seasons;
         if (ripe)
         {
-            if (seasons && temp < crop.ColdDamageBelow) st.RipeCold = true;
+            if (seasons && temp < Farming.ColdLimit(crop)) st.RipeCold = true;
             return;
         }
         if (seasons && Farming.Damaging(crop, temp))

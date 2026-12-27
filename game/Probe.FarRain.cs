@@ -144,7 +144,7 @@ public partial class Probe
     }
 
     private static RainField FieldNow(GameSession s) => RainField.Of(s.Client.ClimateMap!, s.Client.Calendar, s.Client.Rules.Seasons, s.Client.Rules.HarshWinters,
-        s.Client.NaturalWeather, s.Client.ForcedWeather);
+        s.Client.NaturalWeather, s.Client.ForcedWeather, s.Client.WeatherSpell);
 
     /// <summary>Ein Platz, an dem es nicht regnet (auch 250 Blöcke ringsum nicht), aber in einer Richtung viel.</summary>
     private const int CloudRoom = 260;

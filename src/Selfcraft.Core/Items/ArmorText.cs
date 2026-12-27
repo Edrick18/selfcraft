@@ -69,6 +69,8 @@ public static class ArmorText
         lines.AddRange(Lines(Worn(armor, book)));
         float warmth = ArmorRules.Warmth(armor, book);
         if (warmth > 0) lines.Add($"wärmt um {warmth:0.#} °C");
+        float shade = ArmorRules.Shade(armor);
+        if (shade > 0) lines.Add($"gegen Hitze {shade:0.#} °C");
         return string.Join("\n", lines);
     }
 

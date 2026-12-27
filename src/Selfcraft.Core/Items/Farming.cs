@@ -164,14 +164,29 @@ public static class Farming
     /// <summary>So viel schneller wächst es je Punkt über 100 (Pflanzerde).</summary>
     public const double RichFactor = 0.004;
 
-    /// <summary>Chance je Schritt, dass die Pflanze weiterkommt: 1 + (T − 10) × 0,1; ab 10 °C immer, bei 0 °C und darunter nie.</summary>
-    public static double TemperatureChance(double temperature) => System.Math.Clamp(1 + (temperature - 10) * 0.1, 0, 1);
+    /// <summary>
+    /// Die eine Stelle für die Pflanzengrenzen. Falsch (vorerst, Vorgabe des Nutzers): Jede Feldfrucht behält ihre eigenen Kälte- und Hitzegrenzen. Wahr:
+    /// gleiche Grenzen für alle wie in RimWorld (voll zwischen 6 und 42 °C, nichts unter 0 und über 58 °C, Tod unter −10 °C).
+    /// </summary>
+    public static readonly bool SameLimitsForAll = false;
+
+    public const double RimFullFrom = 6, RimFullTo = 42, RimNoneAbove = 58, RimDeadBelow = -10;
+
+    /// <summary>Chance je Schritt, dass die Pflanze weiterkommt: 1 + (T − 10) × 0,1; ab 10 °C immer, bei 0 °C und darunter nie (siehe <see cref="SameLimitsForAll"/>).</summary>
+    public static double TemperatureChance(double temperature) => System.Math.Clamp(SameLimitsForAll
+        ? System.Math.Min(temperature / RimFullFrom, (RimNoneAbove - temperature) / (RimNoneAbove - RimFullTo))
+        : 1 + (temperature - 10) * 0.1, 0, 1);
 
     /// <summary>Wächst die Pflanze bei dieser Temperatur überhaupt (über 0 °C)?</summary>
-    public static bool CanGrow(CropDef crop, double temperature) => temperature > 0;
+    public static bool CanGrow(CropDef crop, double temperature) => temperature > 0 && (!SameLimitsForAll || temperature < RimNoneAbove);
+
+    /// <summary>Unter dieser Temperatur schadet die Kälte, über der zweiten die Hitze.</summary>
+    public static double ColdLimit(CropDef crop) => SameLimitsForAll ? RimDeadBelow : crop.ColdDamageBelow;
+
+    public static double HeatLimit(CropDef crop) => SameLimitsForAll ? RimNoneAbove : crop.HeatDamageAbove;
 
     /// <summary>Nimmt die Pflanze bei dieser Temperatur Kälte- oder Hitzeschaden?</summary>
-    public static bool Damaging(CropDef crop, double temperature) => temperature < crop.ColdDamageBelow || temperature > crop.HeatDamageAbove;
+    public static bool Damaging(CropDef crop, double temperature) => temperature < ColdLimit(crop) || temperature > HeatLimit(crop);
 
     /// <summary>Welche Feldfrucht ein Block ist (irgendeine Stufe), oder null.</summary>
     public static CropDef? CropOf(ushort blockId) => blockId < CropByBlock.Length ? CropByBlock[blockId] : null;
@@ -310,12 +325,14 @@ public static class Farming
     /// <summary>Wie viel Verdorbenes aus so vielen Stück wird (mindestens eins).</summary>
     public static int RotCount(ushort id, int count) => System.Math.Max(1, (int)System.Math.Round(count * Perish(id).Rot));
 
+    /// <summary>Ab dieser Temperatur verdirbt Essen mit voller Geschwindigkeit.</summary>
+    public const double PerishFullFrom = 10;
+
     /// <summary>
-    /// Verderben nach Temperatur in Behältern (Vintage Story GetPerishRate): max(0,1; min(2,4; 3^(T/19 − 1,2) − 0,1)).
-    /// Bei 0 °C 0,17, bei 20 °C 0,75, bei 30 °C 1,42.
+    /// Verderben nach Temperatur wie in RimWorld: ab 10 °C voll (wärmer macht es nicht schneller), darunter anteilig, ab 0 °C ist es gefroren und hält
+    /// unbegrenzt.
     /// </summary>
-    public static double PerishRate(double temperature) =>
-        System.Math.Max(0.1, System.Math.Min(2.4, System.Math.Pow(3, temperature / 19 - 1.2) - 0.1));
+    public static double PerishRate(double temperature) => System.Math.Clamp(temperature / PerishFullFrom, 0, 1);
 
     /// <summary>Im Vorratsgefäß verdirbt Gemüse mit 0,75, Getreide mit 0,5 der Geschwindigkeit, alles andere wie sonst (Vintage Story).</summary>
     public static double VesselFactor(ushort id) => ItemRegistry.Get(id).Food?.Group switch
@@ -327,7 +344,7 @@ public static class Farming
 
     /// <summary>
     /// Kühlschrank mit Strom: immer diese Temperatur, egal wo er steht. Weil er dicht schließt und trocken ist, verdirbt darin dazu alles
-    /// nur mit diesem Anteil dessen, was die Temperatur ergäbe: zusammen gut viermal so lange frisch wie im Keller (vorläufig).
+    /// nur mit diesem Anteil dessen, was die Temperatur ergäbe: zusammen fünfmal so lange frisch wie im Keller (vorläufig).
     /// </summary>
     public const double FridgeTemperature = 4, FridgeFactor = 0.25;
 

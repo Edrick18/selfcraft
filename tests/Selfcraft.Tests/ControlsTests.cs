@@ -294,7 +294,7 @@ public static class ControlsTests
         rig.Server.AirTemperatureForTest = 12;
         Assert.Eventually(() => !On(rig, box) && !On(rig, lamp), rig.Pump, "12 °C: aus", 15000);
 
-        // Ein Zimmer: innen wird es nie so kalt wie draußen
+        // Ein Zimmer: Der Fühler misst die Luft darin
         rig.Server.AirTemperatureForTest = -20;
         var shell = new List<(BlockPos, ushort)>();
         for (int x = 0; x <= 4; x++)
@@ -303,7 +303,8 @@ public static class ControlsTests
             if (x is 0 or 4 || y is 0 or 3 || z is 0 or 4) shell.Add((rig.At(x, y + 4, z), BlockIds.Stone));
         rig.Build([.. shell]);
         Assert.Equal(-20, rig.Server.PlaceTemperatureForTest(rig.At(6, 5)), "draußen");
-        Assert.True(rig.Server.PlaceTemperatureForTest(rig.At(2, 5, 2)) >= Vitals.RoomMinimum, "drinnen");
+        rig.Server.SetRoomTemperatureForTest(rig.At(2, 5, 2), 5);
+        Assert.True(rig.Server.PlaceTemperatureForTest(rig.At(2, 5, 2)) > 0, "drinnen");
     }
 
     [Test]

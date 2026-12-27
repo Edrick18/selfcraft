@@ -4,39 +4,62 @@ Stube 5 × 3 × 5
 	Parlor 5 × 3 × 5
 Saal 8 × 4 × 8
 	Hall 8 × 4 × 8
-# {0} RoomHeat.Degrees(watts, r.Cells):0
-+{0} °C
-	=
+Halle 12 × 4 × 12
+	Great hall 12 × 4 × 12
 Räume heizen und kühlen
 	Heating and cooling rooms
-# {0} RoomHeat.FireTarget:0
-In einem geschlossenen Raum wärmt jedes Feuer die ganze Luft, höchstens auf {0} °C. Die Info-Tafel zeigt die Temperatur im Raum hinter „Innen“. Der Rauch muss aber hinaus: Bau einen Schornstein.
-	In a closed room, any fire warms all the air, up to {0} °C at most. The info board shows the temperature in the room after “Inside”. But the smoke has to get out: build a chimney.
+Jeder geschlossene Raum hat seine eigene Temperatur. Sie ändert sich allmählich: Durch Wände und Dach gleicht sie sich mit draußen und den Räumen daneben an, Feuer, Heizkörper, Klimagerät und Eis ziehen dagegen. Die Info-Tafel zeigt sie hinter „Innen“. Der Rauch muss aber hinaus: Bau einen Schornstein.
+	Every enclosed room has its own temperature. It changes gradually: through walls and roof it evens out with the outside and the neighboring rooms, while fire, radiators, air conditioners and ice pull against that. The info board shows it after “Inside”. The smoke has to get out, though: build a chimney.
+Wie schnell ein Raum auskühlt
+	How fast a room cools down
+Je größer der Raum, desto träger ist er und desto mehr Fläche hat er, durch die Wärme geht.
+	The larger the room, the more sluggish it is and the more surface it has for heat to pass through.
+Eine Wand aus zwei Blöcken hält die Wärme doppelt so gut wie eine einfache. Noch dicker bringt nichts.
+	A wall two blocks thick holds heat twice as well as a single one. Thicker than that does nothing.
+Eine geschlossene Tür lässt etwas durch. Offene Türen, offene Flügelfenster und vor allem offene Lüftungsklappen lassen Wärme und Kälte schnell durch, auch in den Raum dahinter. Zäune und Gatter halten keine Wärme.
+	A closed door lets a little through. Open doors, open casement windows and above all open vent flaps let heat and cold through quickly, also into the room behind. Fences and gates hold no heat.
+# {0} Rooms.MaxSize
+Löcher im Dach ziehen die Wärme hinaus. Ist ein Viertel der Fläche oder mehr offen, ist es drinnen wie draußen. In jede Richtung darf ein Raum höchstens {0} Blöcke lang sein.
+	Holes in the roof draw the heat out. If a quarter of the area or more is open, inside is like outside. In each direction a room may be at most {0} blocks long.
+# {0} Thermal.RockTemperature:0
+Tief unter Fels zieht es zu etwa {0} °C, im Sommer wie im Winter. Auch in tiefen Höhlen und Gängen frierst du deshalb nicht, Vorräte stehen dort aber in der Luft von draußen.
+	Deep under rock it settles at about {0} °C, in summer as in winter. So you do not freeze in deep caves and tunnels either, but stores there are still in the outside air.
+Räume nebeneinander und übereinander gleichen sich an. Menschen und Tiere wärmen ein wenig.
+	Rooms side by side and on top of each other even out. People and animals add a little warmth.
 Was ein Feuer schafft
 	What a fire can do
+# {0} winter
+So warm wird es in einem Raum am Boden mit einfachen Wänden, wenn draußen {0} °C sind:
+	This is how warm a room on the ground with single walls gets when it is {0} °C outside:
 Schmelzofen, Rennofen, Esse
 	Smelting furnace, bloomery, forge
-So viel wärmer als ohne Feuer wird es. Mehrere Feuer helfen zusammen.
-	This is how much warmer it gets than without a fire. Several fires add up.
+# {0} Thermal.FireMax:0, {1} Thermal.StoveTarget:0, {2} Steam.RadiatorTarget:0
+Ein offenes Feuer heizt höchstens auf {0} °C. Ein Herd fürs Haus (ab der Eisenzeit) regelt auf {1} °C, ein Heizkörper auf {2} °C.
+	An open fire heats to {0} °C at most. A stove for the house (from the Iron Age on) holds {1} °C, a radiator {2} °C.
 # {0} RoomHeat.EmberShare * 100:0
-Glut wärmt noch mit {0} % davon. Fackeln und Lampen wärmen nicht.
-	Embers still give {0}% of that heat. Torches and lamps give none.
-# {0} Vitals.HeatedHouseMinimum:0
-Ab der Eisenzeit bringt ein brennender Herd jeden Raum auf mindestens {0} °C.
-	From the Iron Age on, a burning stove brings any room to at least {0} °C.
-Der Raum wird allmählich warm und kühlt langsam wieder aus. Steht eine Tür offen, ist die Wärme weg.
-	The room warms up gradually and cools down slowly. If a door is open, the heat is gone.
-Im Winter friert im warmen Haus niemand, auch nicht weit weg vom Feuer.
-	In winter nobody gets cold in a warm house, not even far away from the fire.
-Pflanzen im Raum richten sich nach der Luft dort.
-	Plants in the room go by the air in there.
-Vorräte verderben im warmen Raum schneller. Sie gehören in einen eigenen Keller ohne Feuer.
-	Food spoils faster in a warm room. It belongs in a cellar of its own without a fire.
+Mehrere Feuer helfen zusammen. Glut wärmt noch mit {0} % davon. Fackeln und Lampen wärmen nicht.
+	Several fires add up. Embers still warm with {0}% of that. Torches and lamps do not warm.
+Draußen wärmt ein Feuer nur, wer nah dabei steht.
+	Outdoors a fire only warms those who stand close to it.
+Du und deine Tiere spüren die Luft des Raums (Artikel Wetter, Kälte und Kleidung).
+	You and your animals feel the air of the room (article Weather, cold and clothing).
+Pflanzen im Raum richten sich nach der Luft dort. Feldfrüchte brauchen trotzdem Himmelslicht, Lampen zählen nicht.
+	Plants in a room go by the air there. Crops still need light from the sky; lamps do not count.
+# {0} Farming.PerishFullFrom:0
+Essen verdirbt nach der Temperatur: ab {0} °C voll, darunter langsamer, bei 0 °C ist es gefroren. Vorräte gehören also in einen Keller ohne Feuer.
+	Food spoils by temperature: at full speed from {0} °C, slower below, frozen at 0 °C. So supplies belong in a cellar without a fire.
+# {0} Farming.CellarTemperature:0
+Ein Keller (klein, ringsum Stein oder Erde, ohne Himmelslicht) hält sich selbst bei etwa {0} °C, solange kein Feuer darin brennt. Wärmer als draußen wird er nie.
+	A cellar (small, stone or earth all around, no light from the sky) keeps itself at about {0} °C as long as no fire burns in it. It never gets warmer than outside.
+In die Erde gegraben friert er im Winter durch, auch unter einem geheizten Haus. Steht er nur auf dem Boden, wärmen ihn dann die Räume daneben.
+	Dug into the ground it freezes through in winter, even under a heated house. If it only stands on the ground, the rooms next to it warm it then.
+Ohne Eis oder Klimagerät frierst du in einem Keller nicht mehr als draußen: Jede kleine Steinhütte ohne Feuer ist ja einer.
+	Without ice or an air conditioner you are no colder in a cellar than outside: after all, every small stone hut without a fire counts as one.
 Mit Eis kühlen
 	Cooling with ice
 # {0} NameOf(BlockIds.Barrel), {1} NameOf(ItemIds.Bucket), {2} RoomHeat.IceTarget:0, {3} summer
-Leg Eis oder Schnee in ein {0} oder in einen {1}, der am Boden steht. Das kühlt den ganzen Raum, höchstens auf {2} °C. So kalt wird es, wenn der Raum sonst {3} °C hätte, und so lange reicht das Gefäß voll mit Eis:
-	Put ice or snow into {0:a} or into {1:a} standing on the ground. It cools the whole room, down to {2} °C at most. This is how cold it gets if the room would otherwise be at {3} °C, and how long the container lasts when full of ice:
+Leg Eis oder Schnee in ein {0} oder in einen {1}, der am Boden steht. Das kühlt den ganzen Raum, höchstens auf {2} °C. So kalt wird es, wenn draußen {3} °C sind, und so lange reicht das Gefäß voll mit Eis:
+	Put ice or snow into a {0} or into a {1} standing on the floor. This cools the whole room, down to {2} °C at most. This is how cold it gets when it is {3} °C outside, and how long a vessel full of ice lasts:
 mit Fass
 	With barrel
 reicht
@@ -56,5 +79,5 @@ Bei Frost schmilzt nichts. Im Winter lohnt es sich, Eis für den Sommer einzulag
 	Nothing melts in freezing weather. In winter it is worth storing ice for the summer.
 Später
 	Later on
-Mit Dampf heizt der Heizkörper, mit Strom heizt und kühlt das Klimagerät. Sie rechnen mit, was Feuer schon leisten.
-	The radiator heats with steam, the air conditioner heats and cools with electric power. Both take into account what fires already provide.
+Mit Dampf heizt der Heizkörper, mit Strom heizt und kühlt das Klimagerät.
+	With steam the radiator heats; with power the air conditioner heats and cools.

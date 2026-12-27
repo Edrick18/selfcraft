@@ -559,11 +559,11 @@ public sealed partial class GameServer
         var fauna = Wildlife.Of(zone, Wildlife.IsOasis(_world.Generator, x, z));
         if (!onlyHunters && wild >= fauna.Cap + Hunger.MorePrey(hunters, fauna.Cap) || fauna.Chance < 1 && _rng.NextDouble() >= fauna.Chance) return;
         var weights = Wildlife.Weights(fauna, _climate.MeanTemperature(x, z), _world.Generator.Rain(x, z, y - 1) / 255.0, y);
-        if (onlyHunters) weights.RemoveAll(w => !Hunger.Hunts(w.Kind, Livestock.Male));
-        else if (!HuntersFill(s)) weights.RemoveAll(w => Hunger.Hunts(w.Kind, Livestock.Male));
+        if (onlyHunters) weights.RemoveAll(w => !BigHunter(w.Kind));
+        else if (!HuntersFill(s)) weights.RemoveAll(w => BigHunter(w.Kind));
         if (PickBreed(weights, zone, x, y, z) is not var (kind, breed)) return;
         var members = Wildlife.HerdOf(kind, zone, _rng, breed);
-        bool hunts = InstinctsForTest && Hunger.Hunts(kind, Livestock.Male);
+        bool hunts = InstinctsForTest && BigHunter(kind);
         if (!GetsAway(x, y, z)) return; // GameServer.Straying.cs
         if (hunts)
         {
@@ -582,6 +582,9 @@ public sealed partial class GameServer
         foreach (var e in SpawnHerd(kind, at, spot => StandsOnLand(spot, zone) && spot.ToBlockPos() is var feet && GetsAway(feet.X, feet.Y, feet.Z) && (!hunts || HunterMayAppear(kind, breed, spot)), members, breed))
             e.Brain!.Beast.Fed = WildHunger();
     }
+
+    /// <summary>Raubtier mit eigenen Plätzen (<see cref="Hunger.MostHunters"/>). Der kleine Fuchs jagt Hühner, zählt aber wie ein gewöhnliches Tier.</summary>
+    private static bool BigHunter(EntityKind kind) => Hunger.Hunts(kind, Livestock.Male) && Creatures.Get(kind).Category == CreatureCategory.Predator;
 
     private static bool IsWildHunter(ServerEntity e) => e.Def is { Category: CreatureCategory.Predator } && e.Brain is not ({ Tame: true } or { Beast.Penned: true });
 

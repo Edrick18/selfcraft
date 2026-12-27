@@ -59,9 +59,9 @@ public sealed class RidingPack : ContentPack
 
     public override IEnumerable<ushort> WholeStacks() => [Traps.EmptyOf(TrapKind.Basket), Traps.EmptyOf(TrapKind.Crate)];
 
-    public override string? Source(ushort id) => id == Tacks.Saddle ? "Legt man mit Rechtsklick auf einen halb zahmen oder zahmen Rothirsch; ohne Sattel kein Reiten"
+    public override string? Source(ushort id) => id == Tacks.Saddle ? "Legt man mit Rechtsklick auf einen halb zahmen oder zahmen Wapiti; ohne Sattel kein Reiten"
         : id == Tacks.Bridle ? "Legt man mit Rechtsklick auf ein Reittier; ohne Zaumzeug kein Reiten"
-        : id == Tacks.Saddlebags ? "Hängt man mit Rechtsklick an einen gesattelten Hirsch: 16 Stapel reisen mit"
+        : id == Tacks.Saddlebags ? "Hängt man mit Rechtsklick an ein gesatteltes Reittier: 16 Stapel reisen mit"
         : Traps.Of(id) switch
     {
         { State: TrapState.Empty, Trap: TrapKind.Basket } => "Aufstellen, mit Körnern oder Gemüse beködern und weggehen: Kleine Tiere wie Hühner und Hasen gehen hinein",

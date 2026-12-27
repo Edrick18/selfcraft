@@ -119,27 +119,30 @@ public static partial class Lexicon
         var clothes = ItemRegistry.All.Where(d => d.Armor is not null && ArmorRules.SlotOf(d.Id) >= ArmorRules.ClothingFirst)
             .OrderBy(d => ArmorRules.SlotOf(d.Id)).ThenBy(d => d.Armor!.Warmth).Select(d => d.Id).ToArray();
         var clothRows = clothes
-            .Select(c => $"{N(c)}|{ArmorRules.SlotName(ArmorRules.SlotOf(c))}|{ItemRegistry.Armor(c)!.Warmth:0.#} °C|{WearRules.Lasts(ItemRegistry.Armor(c)!.Durability)}|{Recipes.All.First(r => r.Output.Id == c).InputText}")
-            .Prepend("Kleidung|Feld|wärmt|Haltbarkeit|aus").ToArray();
+            .Select(c => $"{N(c)}|{ArmorRules.SlotName(ArmorRules.SlotOf(c))}|{ItemRegistry.Armor(c)!.Warmth:0.#} °C|{ItemRegistry.Armor(c)!.Cooling:0.#} °C|{WearRules.Lasts(ItemRegistry.Armor(c)!.Durability)}|{Recipes.All.First(r => r.Output.Id == c).InputText}")
+            .Prepend("Kleidung|Feld|gegen Kälte|gegen Hitze|Haltbarkeit|aus").ToArray();
         static string Outfit(params ushort[] set) =>
-            $"{string.Join(", ", set.Select(N))}: zusammen {set.Sum(c => ItemRegistry.Armor(c)!.Warmth):0.#} °C.";
+            $"{string.Join(", ", set.Select(N))}: zusammen {set.Sum(c => ItemRegistry.Armor(c)!.Warmth):0.#} °C gegen Kälte.";
 
         yield return new LexiconPage("guide:wetter", Life, "Wetter, Kälte und Kleidung",
             [
                 LexiconPart.Text("Die Info-Tafel am Bildschirmrand zeigt Datum, Uhrzeit, Jahreszeit, Wetter, ob du in einem Raum bist, und die Temperaturen. In den Einstellungen, Reiter „Anzeige“, blendest du sie aus oder hängst sie in eine andere Ecke. Nach Süden wird es wärmer, nach Norden kälter. Nachts ist es kühler (am kältesten gegen 5 Uhr), im Winter kälter als im Sommer, hoch im Gebirge kälter."),
                 LexiconPart.Heading("Gefühlte Temperatur"),
                 LexiconPart.List(
-                    "Draußen zählt die Lufttemperatur plus die Wärme der Kleidung und des Rüstungspolsters.",
-                    $"In einem geschlossenen Raum ist es mindestens {Vitals.RoomMinimum:0} °C warm; dafür zählt die Kleidung dort nicht. Ein Raum ist ringsum mit festen Wänden, geschlossenen Türen oder Zäunen geschlossen und in keine Richtung länger als {Rooms.MaxSize} Blöcke.",
-                    $"Ein Feuer in der Nähe (draußen {GameServer.HeatRange} Blöcke, im Raum {GameServer.HeatRange * 3}) wärmt um {Vitals.HeatBonus:0} °C: Feuerstelle, Glut, Öfen, Essen und brennende Herde. Fackeln und Lampen wärmen nicht.",
-                    $"Ab den Herden der Eisenzeit heizt ein brennender oder noch glimmender Herd den ganzen Raum auf mindestens {Vitals.HeatedHouseMinimum:0} °C. Auch jedes andere Feuer wärmt die Luft im Raum.",
-                    "Der Schlafplatz wärmt zusätzlich."),
-                LexiconPart.Heading("Kälte"),
+                    $"Ohne Kleidung fühlst du dich zwischen {Vitals.ComfortMinFor(Rules):0;−0} und {Vitals.ComfortMax:0} °C wohl. Kleidung gegen Kälte senkt die untere Grenze, Kleidung gegen Hitze hebt die obere. Dein Wohlfühlbereich steht im Charakterfenster (~character~).",
+                    "Draußen zählt die Außenluft, in einem geschlossenen Raum die Luft des Raums (Artikel Räume heizen und kühlen). Kleidung und Rüstungspolster helfen überall.",
+                    $"Im Freien wärmt ein Feuer in der Nähe ({GameServer.HeatRange} Blöcke) um {Vitals.HeatBonus:0} °C, höchstens bis {Vitals.FireComfort:0} °C: Feuerstelle, Glut, Öfen, Essen und brennende Herde. Fackeln und Lampen wärmen nicht.",
+                    "Der Schlafplatz wärmt wie Kleidung."),
+                LexiconPart.Heading("Kälte und Hitze"),
                 LexiconPart.List(
-                    $"Unter {Vitals.ColdFrom(Rules):0;−0} °C gefühlt sinkt die Körpertemperatur (von {Vitals.NormalBodyTemperature:0} °C). Zehn Grad darunter ist man nach etwa {(Vitals.NormalBodyTemperature - Vitals.FreezingBodyTemperature) / (10 * Vitals.CoolPerDegreeSecond * 60):0} Minuten durchgefroren.",
-                    $"Unter {Vitals.FreezingBodyTemperature:0.0} °C Körpertemperatur frierst du und verlierst alle 10 Sekunden {Vitals.ColdDamage:0.0} Leben.",
-                    "Über der Schwelle wärmt man sich wieder auf, am Feuer doppelt so schnell.",
+                    $"Fühlt es sich mehr als {Vitals.HarmBeyond:0} °C kälter an, als dein Wohlfühlbereich reicht, kühlst du aus. Ebenso viel darüber droht ein Hitzschlag. Je weiter draußen, desto schneller.",
+                    "Beides kommt in Stufen. Erst zitterst oder schwitzt du, dann gehst und arbeitest du langsamer, immer mehr. Am Ende steht der Tod.",
+                    "Erholen kann sich der Körper erst wieder im Wohlfühlbereich.",
                     $"In harten Wintern wird man unter {Vitals.HungryBelow:0} °C Lufttemperatur schneller hungrig, höchstens um ein Viertel."),
+                LexiconPart.Heading("Hitzewellen und Kälteeinbrüche"),
+                LexiconPart.List(
+                    $"Manchmal wird es für ein bis vier Tage viel heißer oder kälter: im Sommer bis {Climate.HeatWave:0} °C mehr, sonst bis {Climate.ColdSnap:0} °C weniger.",
+                    "Eine Hitzewelle trifft nur Gegenden, in denen es ohnehin warm ist, ein Kälteeinbruch nur milde. Im ersten Vierteljahr einer Welt kommt keines von beiden."),
                 LexiconPart.Heading("Kleidung"),
                 LexiconPart.Text("Man beginnt in Unterwäsche, alle Kleidungsfelder sind leer. Kleidung stellt man selbst her."),
                 LexiconPart.Text("Kleidung gehört in die Kleidungsfelder des Charakterfensters (~character~): Kopf, Oberkörper, Beine, Füße, Hände, Mantel, Schulter, Gesicht; im Inventar legt Umschalt + Klick sie an. Von der Rüstung wärmt nur das Polster und das Bärenfell. Kleidung nutzt sich beim Tragen und bei Angriffen ab."),

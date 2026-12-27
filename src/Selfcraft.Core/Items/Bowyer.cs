@@ -229,8 +229,8 @@ public static partial class Bowyer
     public static int SinewOf(Entities.EntityKind animal) => animal switch
     {
         Entities.EntityKind.Cattle => 3,
-        Entities.EntityKind.Deer or Entities.EntityKind.Bear or Entities.EntityKind.Pig => 2,
-        Entities.EntityKind.Wolf or Entities.EntityKind.Sheep or Entities.EntityKind.Goat => 1,
+        Entities.EntityKind.Deer or Entities.EntityKind.Wapiti or Entities.EntityKind.Bear or Entities.EntityKind.Pig => 2,
+        Entities.EntityKind.Wolf or Entities.EntityKind.Sheep or Entities.EntityKind.Goat or Entities.EntityKind.Hyena or Entities.EntityKind.Gazelle => 1,
         _ => 0,
     };
 

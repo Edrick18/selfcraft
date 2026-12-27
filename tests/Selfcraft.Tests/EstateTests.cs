@@ -14,7 +14,7 @@ namespace Selfcraft.Tests;
 public static partial class EstateTests
 {
     /// <summary>Steht in den Tests für Glas: hält einen Raum dicht und lässt Licht durch.</summary>
-    private const ushort Pane = BlockIds.WattleFence;
+    private static readonly ushort Pane = Glazing.Block;
 
     private sealed class Blocks : IBlockAccess
     {
@@ -189,19 +189,10 @@ public static partial class EstateTests
     [Test]
     public static void ClimateNumbers()
     {
-        Assert.True(Estate.ClimateWatts(20, 20, 75, 1) == Estate.ClimateIdleWatts, "nichts zu tun");
-        double last = 0;
-        for (int target = 20; target >= Estate.MinTarget; target--)
-        {
-            double w = Estate.ClimateWatts(20, target, 75, 1);
-            Assert.True(w >= last && w <= Estate.ClimateMaxWatts, $"{target} °C braucht {w:0} W");
-            last = w;
-        }
-        Assert.True(Estate.ClimateWatts(15, 5, 27, 1) < Estate.ClimateWatts(15, 5, 200, 1), "große Räume brauchen mehr");
-        Assert.True(Estate.ClimateWatts(0, 28, 2744, 1) <= Estate.ClimateMaxWatts + 1e-9 && Estate.ClimateGoal(0, 28, 2744, 1) < 10, "der größte Raum ist einem Gerät zu viel");
-        Assert.True(Estate.ClimateGoal(0, 28, 2744, 4) > 25, "vier schaffen ihn");
-        Assert.True(Estate.ClimateWatts(-10, 20, 75, 2) < Estate.ClimateWatts(-10, 20, 75, 1), "zwei teilen sich die Arbeit");
-        Assert.Equal(-10.0, Estate.ClimateGoal(-10, 20, 75, 0), "ohne Strom wie von selbst");
+        Assert.True(Estate.ClimateWatts(0) == Estate.ClimateIdleWatts && Estate.ClimateWatts(1) == Estate.ClimateMaxWatts && Estate.ClimateWatts(7) == Estate.ClimateMaxWatts, "Verbrauch nach Bedarf");
+        double Reach(int side, int units) => Thermal.Step(0, 240, side * side * side, Bare(side, side, side, 0), [new(units * Estate.ClimatePower, 28)]);
+        Assert.True(Reach(3, 1) == 28 && Reach(14, 1) < 14, "der größte Raum ist einem Gerät zu viel");
+        Assert.Equal(28.0, Reach(14, 4), "vier schaffen ihn");
         for (int i = 0; i < 32; i++)
         {
             ushort id = (ushort)(BlockIds.ClimateUnit + i);
@@ -669,15 +660,15 @@ public static partial class EstateTests
         ushort on = g.Block(unit);
         Assert.True(Modern.IsOn(on) && !Estate.Heats(on), "Lüfter läuft, Lämpchen blau");
         Assert.True(g.Server.StoreClimateAt(chest) is { Rate: var rate, Temperature: < -4 } && rate < Farming.PerishRate(Farming.CellarTemperature), "in der Truhe hält es länger als im Keller");
+        g.Ticks(40); // bis der Verbrauch dem neuen Stand folgt
         double cold = g.Server.GridAt(unit)!.Value.Want;
         Assert.True(cold is > 30 and <= Estate.ClimateMaxWatts, $"Verbrauch {cold:0} W");
         Assert.True(g.Within(100, () => g.Server.BodyForTest("Anna") is { InRoom: true, Felt: < 0 }), "im Kühlraum friert man");
         Assert.True(g.Info(unit).Contains("−5 °C") && g.Info(unit).Contains("draußen 22 °C"), g.Info(unit));
 
-        // Offene Tür: Die Kälte geht verloren, das Gerät ruht
+        // Offene Tür: Die Kälte geht schneller verloren, das Gerät muss viel mehr arbeiten
         g.Build((door, Doors.Make(BlockIds.WoodDoor, 2, true, false)), (door.Offset(0, 1, 0), Doors.Make(BlockIds.WoodDoor, 2, true, true)));
-        Assert.True(g.Within(20 * 8, () => g.Info(unit).Contains("Kein geschlossener Raum") && !Modern.IsOn(g.Block(unit))), $"Tür offen: {g.Info(unit)}");
-        Assert.True(g.Within(20 * 8, () => g.Server.StoreClimateAt(chest)!.Value.Temperature is >= 22 and < 24), "wieder wie draußen, dazu das Licht durch die Tür");
+        Assert.True(g.Within(20 * 8, () => g.Server.GridAt(unit)!.Value.Want > 2 * cold), $"Tür offen: {g.Server.GridAt(unit)!.Value.Want:0} statt {cold:0} W");
         g.Build((door, Doors.Make(BlockIds.WoodDoor, 2, false, false)), (door.Offset(0, 1, 0), Doors.Make(BlockIds.WoodDoor, 2, false, true)));
 
         // Winter: dasselbe Gerät heizt
@@ -740,7 +731,7 @@ public static partial class EstateTests
         g.Build((inside.Offset(0, 1, 0), Farming.Wheat.FirstStage), (outside.Offset(0, 1, 0), Farming.Wheat.FirstStage));
 
         // Glas allein: fünf Grad wärmer
-        Assert.True(g.Within(100, () => g.Server.ClimateAtForTest(o) is { Greenhouse: true } r && System.Math.Abs(r.Plant - (winter + Estate.GreenhouseWarmth)) < 0.6), $"unter Glas {g.Server.ClimateAtForTest(o)}");
+        Assert.True(g.Within(20 * 60, () => g.Server.ClimateAtForTest(o) is { Greenhouse: true } r && System.Math.Abs(r.Plant - (winter + Estate.GreenhouseWarmth)) < 1), $"unter Glas {g.Server.ClimateAtForTest(o)}");
         Assert.True(System.Math.Abs(g.Server.ClimateAtForTest(outside.Offset(0, 1, 0)).Plant - winter) < 1e-6, "draußen wie das Wetter");
 
         // Mit Strom hält das Gerät 20 °C, und der Dinkel wächst, während er draußen erfriert

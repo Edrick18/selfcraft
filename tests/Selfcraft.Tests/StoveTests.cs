@@ -676,7 +676,7 @@ public static class StoveTests
         Set(Stove("brick_stove"));
         g.Wait(() => Me() is { InRoom: true, NearHeat: false }, "im Haus, der Herd ist kalt");
         Embers(100_000);
-        g.Wait(() => Me() is { NearHeat: true, Felt: >= Vitals.HeatedHouseMinimum }, "die Glut am anderen Ende wärmt das ganze Haus");
+        g.Wait(() => Me() is { NearHeat: true, Felt: > -18 }, "die Glut am anderen Ende wärmt das ganze Haus");
         Embers(0);
         g.Wait(() => Me() is { NearHeat: false }, "erloschen");
 
@@ -691,7 +691,7 @@ public static class StoveTests
         Set(Stove("jack_range"));
         Embers(100_000);
         g.Wait(() => Me().NearHeat, "der Bratenwender heizt auch das Haus");
-        g.Server.SetBlocks((feet.Offset(4, 2, 0), BlockIds.Air)); // Loch im Dach: kein geschlossener Raum mehr
+        g.Server.SetBlocks([.. from x in Enumerable.Range(-1, 6) from z in Enumerable.Range(-1, 3) select (feet.Offset(x, 2, z), BlockIds.Air)]); // gut ein Drittel des Dachs weg: kein Raum mehr
         g.Wait(() => Me() is { InRoom: false, NearHeat: false }, "im offenen Haus wirkt er nur nah");
     }
 

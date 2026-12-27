@@ -115,41 +115,48 @@ Mit einer Leiter in der Hand Rechtsklick auf eine Leiter: Sie wächst am Ende we
 	Right-click a ladder with a ladder in your hand to extend it at the end (stick, wooden and iron ladders upward, rope ladders downward; clicking the topmost or bottommost piece picks that end). With Shift you place it normally instead.
 Verliert eine Sprosse den Halt, fällt sie als Gegenstand ab.
 	If a rung loses its support, it drops as an item.
+gegen Kälte
+	against cold
+gegen Hitze
+	against heat
 # {0} string.Join(", ", set.Select(N)), {1} set.Sum(c => ItemRegistry.Armor(c)!.Warmth):0.#
-{0}: zusammen {1} °C.
-	{0}: {1} °C in total.
+{0}: zusammen {1} °C gegen Kälte.
+	{0}: {1} °C against cold in total.
 Wetter, Kälte und Kleidung
 	Weather, cold and clothing
 Die Info-Tafel am Bildschirmrand zeigt Datum, Uhrzeit, Jahreszeit, Wetter, ob du in einem Raum bist, und die Temperaturen. In den Einstellungen, Reiter „Anzeige“, blendest du sie aus oder hängst sie in eine andere Ecke. Nach Süden wird es wärmer, nach Norden kälter. Nachts ist es kühler (am kältesten gegen 5 Uhr), im Winter kälter als im Sommer, hoch im Gebirge kälter.
 	The info board at the edge of the screen shows the date, the time, the season, the weather, whether you are in a room, and the temperatures. In the settings, on the “Display” tab, you can turn it off or move it to another corner. It gets warmer toward the south and colder toward the north. Nights are cooler (coldest around 5:00), winter is colder than summer, and high mountains are colder.
 Gefühlte Temperatur
 	Feels-like temperature
-Draußen zählt die Lufttemperatur plus die Wärme der Kleidung und des Rüstungspolsters.
-	Outdoors, what counts is the air temperature plus the warmth of your clothing and armor padding.
-# {0} Vitals.RoomMinimum:0, {1} Rooms.MaxSize
-In einem geschlossenen Raum ist es mindestens {0} °C warm; dafür zählt die Kleidung dort nicht. Ein Raum ist ringsum mit festen Wänden, geschlossenen Türen oder Zäunen geschlossen und in keine Richtung länger als {1} Blöcke.
-	In an enclosed room it is at least {0} °C; in return, clothing does not count there. A room is closed on all sides by solid walls, closed doors or fences and is no longer than {1} blocks in any direction.
-# {0} GameServer.HeatRange, {1} GameServer.HeatRange * 3, {2} Vitals.HeatBonus:0
-Ein Feuer in der Nähe (draußen {0} Blöcke, im Raum {1}) wärmt um {2} °C: Feuerstelle, Glut, Öfen, Essen und brennende Herde. Fackeln und Lampen wärmen nicht.
-	A fire nearby (within {0} blocks outdoors, {1} in a room) adds {2} °C of warmth: campfires, embers, furnaces, forges and burning stoves. Torches and lamps do not warm you.
-# {0} Vitals.HeatedHouseMinimum:0
-Ab den Herden der Eisenzeit heizt ein brennender oder noch glimmender Herd den ganzen Raum auf mindestens {0} °C. Auch jedes andere Feuer wärmt die Luft im Raum.
-	From the stoves of the Iron Age on, a stove that is burning or still glowing heats the whole room to at least {0} °C. Any other fire warms the air in the room too.
-Der Schlafplatz wärmt zusätzlich.
-	The sleeping place adds warmth of its own.
-Kälte
-	Cold
-# {0} Vitals.ColdFrom(Rules):0;−0, {1} Vitals.NormalBodyTemperature:0, {2} (Vitals.NormalBodyTemperature - Vitals.FreezingBodyTemperatu…
-Unter {0} °C gefühlt sinkt die Körpertemperatur (von {1} °C). Zehn Grad darunter ist man nach etwa {2} Minuten durchgefroren.
-	When it feels colder than {0} °C, your body temperature drops (from {1} °C). At ten degrees below that, you are chilled through after about {2} minutes.
-# {0} Vitals.FreezingBodyTemperature:0.0, {1} Vitals.ColdDamage:0.0
-Unter {0} °C Körpertemperatur frierst du und verlierst alle 10 Sekunden {1} Leben.
-	Below a body temperature of {0} °C you are freezing and lose {1} health every 10 seconds.
-Über der Schwelle wärmt man sich wieder auf, am Feuer doppelt so schnell.
-	Above the threshold you warm up again, twice as fast by a fire.
+# {0} Vitals.ComfortMinFor(Rules):0;−0, {1} Vitals.ComfortMax:0
+Ohne Kleidung fühlst du dich zwischen {0} und {1} °C wohl. Kleidung gegen Kälte senkt die untere Grenze, Kleidung gegen Hitze hebt die obere. Dein Wohlfühlbereich steht im Charakterfenster (~character~).
+	Without clothes you are comfortable between {0} and {1} °C. Clothing against cold lowers the lower limit, clothing against heat raises the upper one. Your comfort range is shown in the character window (~character~).
+Draußen zählt die Außenluft, in einem geschlossenen Raum die Luft des Raums (Artikel Räume heizen und kühlen). Kleidung und Rüstungspolster helfen überall.
+	Outdoors the outside air counts, in an enclosed room the air of the room (article Heating and cooling rooms). Clothing and armor padding help everywhere.
+# {0} GameServer.HeatRange, {1} Vitals.HeatBonus:0, {2} Vitals.FireComfort:0
+Im Freien wärmt ein Feuer in der Nähe ({0} Blöcke) um {1} °C, höchstens bis {2} °C: Feuerstelle, Glut, Öfen, Essen und brennende Herde. Fackeln und Lampen wärmen nicht.
+	In the open a fire nearby ({0} blocks) warms you by {1} °C, up to {2} °C at most: campfire, embers, furnaces, forges and burning stoves. Torches and lamps do not warm.
+Der Schlafplatz wärmt wie Kleidung.
+	The sleeping spot warms like clothing.
+Kälte und Hitze
+	Cold and heat
+# {0} Vitals.HarmBeyond:0
+Fühlt es sich mehr als {0} °C kälter an, als dein Wohlfühlbereich reicht, kühlst du aus. Ebenso viel darüber droht ein Hitzschlag. Je weiter draußen, desto schneller.
+	If it feels more than {0} °C colder than your comfort range reaches, you get chilled. The same amount above it threatens heatstroke. The further outside, the faster.
+Beides kommt in Stufen. Erst zitterst oder schwitzt du, dann gehst und arbeitest du langsamer, immer mehr. Am Ende steht der Tod.
+	Both come in stages. First you shiver or sweat, then you walk and work more and more slowly. At the end comes death.
+Erholen kann sich der Körper erst wieder im Wohlfühlbereich.
+	The body can only recover within the comfort range.
 # {0} Vitals.HungryBelow:0
 In harten Wintern wird man unter {0} °C Lufttemperatur schneller hungrig, höchstens um ein Viertel.
 	In harsh winters you get hungry faster when the air is below {0} °C, by a quarter at most.
+Hitzewellen und Kälteeinbrüche
+	Heat waves and cold snaps
+# {0} Climate.HeatWave:0, {1} Climate.ColdSnap:0
+Manchmal wird es für ein bis vier Tage viel heißer oder kälter: im Sommer bis {0} °C mehr, sonst bis {1} °C weniger.
+	Sometimes it gets much hotter or colder for one to four days: in summer up to {0} °C more, otherwise up to {1} °C less.
+Eine Hitzewelle trifft nur Gegenden, in denen es ohnehin warm ist, ein Kälteeinbruch nur milde. Im ersten Vierteljahr einer Welt kommt keines von beiden.
+	A heat wave only strikes regions that are warm anyway, a cold snap only mild ones. In the first quarter year of a world neither of them comes.
 Man beginnt in Unterwäsche, alle Kleidungsfelder sind leer. Kleidung stellt man selbst her.
 	You start in your underwear, with all clothing slots empty. You make your own clothing.
 Kleidung gehört in die Kleidungsfelder des Charakterfensters (~character~): Kopf, Oberkörper, Beine, Füße, Hände, Mantel, Schulter, Gesicht; im Inventar legt Umschalt + Klick sie an. Von der Rüstung wärmt nur das Polster und das Bärenfell. Kleidung nutzt sich beim Tragen und bei Angriffen ab.

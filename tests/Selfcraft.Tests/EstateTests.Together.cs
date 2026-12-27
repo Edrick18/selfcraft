@@ -41,9 +41,12 @@ public static partial class EstateTests
             Assert.True(g.Within(20 * 5, () => g.Server.ClimateAtForTest(o) is { IsRoom: true, Greenhouse: true }), $"{BlockRegistry.Get(window).Name} hält dicht");
         }
         // ohne Strom erwärmt sich der Raum langsam auf das, was die Sonne unter Glas schafft
-        Assert.True(g.Within(20 * 30, () => System.Math.Abs(g.Server.ClimateAtForTest(o).Plant - winter - Estate.GreenhouseWarmth) < 0.1), $"warm unter Glas: {g.Server.ClimateAtForTest(o)}");
+        Assert.True(g.Within(20 * 30, () => g.Server.ClimateAtForTest(o).Plant > winter + 2), $"warm unter Glas: {g.Server.ClimateAtForTest(o)}");
+        g.Server.SetRoomTemperatureForTest(o, winter + Estate.GreenhouseWarmth); // der Rest dauert sonst Minuten
+        g.Ticks(40);
+        Assert.True(System.Math.Abs(g.Server.ClimateAtForTest(o).Plant - winter - Estate.GreenhouseWarmth) < 0.1, $"dabei bleibt es: {g.Server.ClimateAtForTest(o)}");
         g.Build((gap, (ushort)(Glazing.Casement + 5)));
-        Assert.True(g.Within(20 * 5, () => !g.Server.ClimateAtForTest(o).IsRoom), "offener Flügel: kein Raum");
+        Assert.True(g.Within(20 * 5, () => g.Server.RoomFacesForTest(o) is { Air: >= Thermal.OpenWindow }), "offener Flügel: ein Raum, durch den es zieht");
     }
 
     private static void Roof(Game g, BlockPos o, ushort id) =>

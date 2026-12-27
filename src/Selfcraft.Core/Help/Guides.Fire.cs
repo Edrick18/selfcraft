@@ -222,7 +222,7 @@ public static partial class Lexicon
                 "Mit der leeren Schüssel schöpfst du erst aus Topf A, dann aus Topf B.",
                 "Teig, rohe Pasteten, Kuchen und Keimkorn nimmt kein Herd an, Tiegel auch nicht."),
             P.Heading("Haus heizen"),
-            P.Text($"Ab dem gemauerten Herd (Eisenzeit): Steht der Herd in einem geschlossenen Raum (höchstens {Rooms.MaxSize} Blöcke in jede Richtung, Türen zu) und brennt, glimmt, steht unter Dampf oder heizt mit Strom, ist es überall darin mindestens {Vitals.HeatedHouseMinimum:0} °C warm."),
+            P.Text($"Ab dem gemauerten Herd (Eisenzeit): Steht der Herd in einem geschlossenen Raum (höchstens {Rooms.MaxSize} Blöcke in jede Richtung) und brennt, glimmt, steht unter Dampf oder heizt mit Strom, heizt er den ganzen Raum und regelt ihn auf {Thermal.StoveTarget:0} °C."),
             P.Heading("Anschließen"),
             P.List(
                 $"Bratenwender: die Welle an die Rückseite oder eine Seite (nicht vorn), er braucht {Mechanics.Demand(Stoves.Kinds[3].First)} Kraft. Ohne Kraft bedienst du ihn wie den gemauerten Herd.",
@@ -303,7 +303,7 @@ public static partial class Lexicon
                  })
             shelfRows.Add($"{NameOf(id)}|{Days(id)}");
         var tempRows = new List<string> { "Temperatur (°C)|Verderben läuft mit" };
-        foreach (int t in new[] { 0, 5, 10, 20, 30 })
+        foreach (int t in new[] { 0, 2, 5, 8, 10 })
             tempRows.Add($"{t}|{Farming.PerishRate(t) * 100:0} %");
 
         yield return new LexiconPage("guide:vorraete", Fire, "Vorräte und Verderben",
@@ -311,11 +311,10 @@ public static partial class Lexicon
             P.Text($"Essen verdirbt mit der Zeit. Beim Namen steht, wie lange es noch frisch ist. Ist die Frist um, wird daraus „{NameOf(ItemIds.Rot)}“; man braucht es für Dünger. Eine verdorbene Mahlzeit lässt Schüssel oder Topf zurück, ein Saft den Becher. Die Zahlen sind Spieltage. Auch manche Heilmittel verderben, andere nicht (Artikel Heilmittel und Verarzten)."),
             P.Table([.. shelfRows]),
             P.Heading("Kühl lagern"),
-            P.Text("Im Gepäck verdirbt alles mit voller Geschwindigkeit. In Truhen und Gefäßen hängt es von der Temperatur dort ab; das Fenster der Truhe zeigt sie an:"),
+            P.Text($"Wie schnell Essen verdirbt, hängt nur von der Temperatur ab, im Gepäck wie in Truhen und Gefäßen: ab {Farming.PerishFullFrom:0} °C voll, darunter langsamer, bei 0 °C und darunter ist es gefroren und hält ewig. Das Fenster der Truhe zeigt die Temperatur dort."),
             P.Table([.. tempRows]),
             P.Text($"Die Stufen vom Keller bis zur Gefriertruhe, wenn es ringsum {Stainless.Degrees(Heat.Ambient)} hat:"),
             P.Table(ColdLadder()), // Guides.Icebox.cs
-            P.Text($"Sonne wärmt Vorräte: Unter freiem Himmel ist es in der Truhe {RoomHeat.SunWarmth(15, default):0} °C wärmer als die Luft. Ein Dach und Schatten helfen."),
             P.Heading("Vorratsgefäß"),
             P.List(
                 $"Aus Ton formen und brennen. Gemüse verdirbt darin mit {Farming.VesselFactor(ItemIds.Carrot) * 100:0} %, Getreide mit {Farming.VesselFactor(ItemIds.Wheat) * 100:0} % der Geschwindigkeit.",
@@ -334,9 +333,9 @@ public static partial class Lexicon
             P.List(
                 $"Ein kleiner, ganz geschlossener Raum: innen höchstens {Rooms.CellarSize} Blöcke in jede Richtung (oder eine Seite bis {Rooms.CellarLongSide} bei höchstens {Rooms.CellarMaxCells} freien Blöcken). Eine geschlossene Tür zählt als Wand.",
                 $"Wände, Boden und Decke aus Stein, Erde, Ton oder Ziegeln kühlen; Holzwände und Fenster zum Himmel verschlechtern es.",
-                $"Er zieht die Temperatur zu {Farming.CellarTemperature:0} °C hin, wird aber nie wärmer als draußen. Dann verdirbt Essen mit {Farming.PerishRate(Farming.CellarTemperature) * 100:0} %.",
-                "Tief liegen muss er nicht. Es zählen nur Größe, Wände und Dunkelheit.",
-                "Ein Feuer im Keller wärmt auch die Vorräte.",
+                $"Ringsum Stein und Erde hält er sich bei etwa {Farming.CellarTemperature:0} °C, schlechter gebaut wärmer, nie wärmer als draußen. Dann verdirbt Essen mit {Farming.PerishRate(Farming.CellarTemperature) * 100:0} %.",
+                "Tief liegen muss er nicht, es zählen Größe, Wände und Dunkelheit. Im Winter friert aber nur ein in die Erde gegrabener Keller auch neben geheizten Räumen durch.",
+                "Eis oder ein Klimagerät kühlen ihn weiter. Ein Feuer darin macht ihn zum geheizten Raum.",
                 "Nur im Keller reift Käse."),
             P.Heading("Eistruhe und Eisschrank"),
             P.Text($"Beide haben ein Fach für Eis oder Schnee. Solange welches darin liegt, bleibt es innen kühl, ganz ohne Strom. Die Eistruhe baust du schon aus Brettern und Trockengras. Mehr dazu im Artikel über Eis und Schnee."),

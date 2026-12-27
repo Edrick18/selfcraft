@@ -16,9 +16,9 @@ Den Barren in der Esse glühen und mit der Zange ins Walzwerk legen, Programm �
 # {0} Stainless.FreezerSlots, {1} Stainless.FreezerWatts:0
 Sie ist zwei Blöcke breit, hat {0} Felder und braucht {1} W. Ein Kabel an einer der beiden Hälften genügt.
 	It is two blocks wide, has {0} slots and needs {1} W. One cable to either half is enough.
-# {0} D(Stainless.FreezerTemperature), {1} D(Stainless.FrozenBelow), {2} Stainless.FrozenRate * 100:0
-Mit Strom kühlt sie auf {0}. Unter {1} verdirbt Essen nur noch mit {2} % der Geschwindigkeit wie im Gepäck.
-	With power it cools down to {0}. Below {1}, food spoils at only {2}% of the speed in your inventory.
+# {0} D(Stainless.FreezerTemperature)
+Mit Strom kühlt sie auf {0}. Bei 0 °C und darunter ist Essen gefroren und verdirbt gar nicht.
+	With power it cools down to {0}. At 0 °C and below, food is frozen and does not spoil at all.
 Gefrorenes isst du einfach so, auftauen musst du nichts.
 	You eat frozen food just as it is, nothing needs to be thawed.
 # {0} After(1), {1} After(2), {2} D(Heat.Ambient)

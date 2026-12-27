@@ -15,7 +15,7 @@ public static class Nibbling
     /// <summary>So weit (Blöcke) findet es ein Beet, wie den Trog.</summary>
     public const double Range = Chickens.TroughRange;
 
-    public static bool Eats(EntityKind kind) => kind is EntityKind.Hare or EntityKind.Deer or EntityKind.Goat or EntityKind.Pig or EntityKind.Sheep;
+    public static bool Eats(EntityKind kind) => kind is EntityKind.Hare or EntityKind.Deer or EntityKind.Goat or EntityKind.Pig or EntityKind.Sheep or EntityKind.Gazelle or EntityKind.Wapiti;
 
     /// <summary>So viele Stufen vom Säen an sind Futter.</summary>
     public static int YoungStages(CropDef crop) =>

@@ -54,6 +54,7 @@ public static class CombatTests
             (EntityKind.Crayfish, 0.1f), (EntityKind.ShoreCrab, 0.1f), (EntityKind.Frog, 0), (EntityKind.Duck, 0), (EntityKind.Jellyfish, 0),
             (EntityKind.Dolphin, 0.1f), (EntityKind.Seal, 0.15f), (EntityKind.SeaTurtle, 0.4f), (EntityKind.Ray, 0), (EntityKind.Octopus, 0), (EntityKind.ReefShark, 0.15f), (EntityKind.Whale, 0.3f),
             (EntityKind.Gull, 0), (EntityKind.Heron, 0),
+            (EntityKind.Fox, 0), (EntityKind.Raccoon, 0), (EntityKind.Hyena, 0.1f), (EntityKind.Gazelle, 0), (EntityKind.Wapiti, 0.05f),
         };
         foreach (var (kind, value) in armor) Assert.Equal(value, Creatures.Get(kind).Armor, Creatures.Get(kind).Name);
         Assert.Equal(Creatures.All.Count, armor.Length, "jede Art ist geprüft");

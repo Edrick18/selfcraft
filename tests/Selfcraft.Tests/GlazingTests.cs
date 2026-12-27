@@ -400,7 +400,7 @@ public static class GlazingTests
         foreach (ushort id in Glazing.Kinds.Select(k => k.First).Concat(GlazingItems.Ids))
             Assert.True(pages.Any(p => p.About.Contains(id)), $"{ItemRegistry.Get(id).Name}: steht in einem Artikel");
         int from = Array.IndexOf(Recipes.All.Select(r => r.Id).ToArray(), 1300);
-        Assert.True(from >= 0 && Recipes.All.Count(r => r.Id is >= 1300 and < 1340) == 7, "sieben Rezepte im eigenen Bereich");
+        Assert.True(from >= 0 && Recipes.All.Count(r => r.Id is >= 1300 and < 1340) == 8, "acht Rezepte im eigenen Bereich");
     }
 
     // ---------------- Quarz und Gold ----------------

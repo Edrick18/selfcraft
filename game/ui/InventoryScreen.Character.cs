@@ -6,6 +6,7 @@ using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Net;
+using Selfcraft.Core.Server;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Game.Ui;
@@ -245,7 +246,8 @@ public partial class InventoryScreen
         _sheetWait = 0.25;
         var stats = _client.Stats;
         var burden = ArmorRules.BurdenOf(_client.Armor, _client.Builds);
-        SheetRow[] rows = [.. CharacterSheet.Body(stats, burden), .. CharacterSheet.Ranged(burden)];
+        var comfort = (Vitals.ComfortMinFor(_client.Rules) - ArmorRules.Warmth(_client.Armor, _client.Builds), Vitals.ComfortMax + ArmorRules.Shade(_client.Armor));
+        SheetRow[] rows = [.. CharacterSheet.Body(stats, burden, comfort), .. CharacterSheet.Ranged(burden)];
         for (int i = 0; i < rows.Length; i++) _sheetValues[i].Text = rows[i].Value;
         for (int i = 0; i < _foodBars.Count; i++) _foodBars[i].Set(CharacterSheet.Nutrient(stats, CharacterSheet.Groups[i]), "", FoodColors[i]);
 

@@ -107,9 +107,9 @@ An der Drehbank aus einer Stahlstange gedreht, für harte Patronen: weniger Scha
 	Turned from a steel rod on the lathe, for hard cartridges: less damage, but it goes through armor
 An der Drehbank aus einer Stahlstange. Halten Maschinen zusammen
 	Turned from a steel rod on the lathe. They hold machines together
-# {0} Steam.RadiatorCells, {1} Steam.RadiatorTarget:0, {2} Steam.RadiatorSteam:0
-An der Wand oder am Boden; heizt einen geschlossenen Raum bis {0} Blöcke auf {1} °C, braucht {2} Dampf
-	On the wall or on the floor; heats an enclosed room of up to {0} blocks to {1} °C, needs {2} steam
+# {0} Steam.RadiatorTarget:0, {1} Steam.RadiatorSteam:0
+An der Wand oder am Boden; heizt einen geschlossenen Raum auf {0} °C, braucht {1} Dampf
+	On the wall or on the floor; heats an enclosed room to {0} °C, needs {1} steam
 # {0} Estate.MinTarget, {1} Estate.MaxTarget, {2} Estate.ClimateMaxWatts:0
 An der Wand oder am Boden; hält einen geschlossenen Raum auf {0} bis {1} °C, braucht bis {2} W
 	On the wall or on the floor; keeps an enclosed room at {0} to {1} °C, needs up to {2} W
@@ -169,12 +169,24 @@ Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärm
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
 Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
 	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C. It gets threadbare as you wear it and can be mended with the sewing kit
+# {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#, {2} armor.Cooling:0.#
+Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C, gegen Hitze {2} °C
+	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C, {2} °C against heat
+# {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#, {2} armor.Cooling:0.#
+Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C, gegen Hitze {2} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
+	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C, {2} °C against heat. It gets threadbare as you wear it and can be mended with the sewing kit
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
 Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C
 	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
 Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
 	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C. It gets threadbare as you wear it and can be mended with the sewing kit
+# {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#, {2} armor.Cooling:0.#
+Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C, gegen Hitze {2} °C
+	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C, {2} °C against heat
+# {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#, {2} armor.Cooling:0.#
+Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C, gegen Hitze {2} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
+	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C, {2} °C against heat. It gets threadbare as you wear it and can be mended with the sewing kit
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Protection * 100:0
 Anziehen: Umschalt+Klick oder ins Rüstungsfeld ({0}), schützt {1} %
 	To wear: Shift+click or put it in the armor slot ({0}), protects {1}%
@@ -1685,6 +1697,9 @@ Gefütterte und gezüchtete Tiere lassen ihn ab und zu fallen
 	Fed and bred animals drop it now and then
 Gegarte Rohrkolbenwurzel
 	Cooked cattail root
+# {0} shade:0.#
+gegen Hitze {0} °C
+	{0} °C against heat
 gehärtet
 	hardened
 Gehäuse
@@ -2426,6 +2441,8 @@ Kippkasten auf Schienen mit {0} Fächern. Rechtsklick auf ein Gleis setzt sie da
 	Tipping box on rails with {0} slots. Right-click a track to put it on. It rolls downhill, can be pushed and carries you too
 Kippverschluss
 	Break action
+Klappe aus Holzlamellen in der Wand: Rechtsklick öffnet und schließt sie. Offen lässt sie Wärme und Kälte schnell durch, auch in den Raum dahinter; geschlossen ist sie wie eine Wand
+	A wooden louvre in the wall: right-click to open and close it. Open, it lets heat and cold through quickly, also into the room behind; closed, it is like a wall
 Klappschaft
 	Folding stock
 Klappvisier
@@ -5096,6 +5113,9 @@ Zündhütchen
 # {0} def.Name, {1} Garments.ConditionName(s), {2} WearRules.Text(c.Durability, s.Data), {3} Garments.WarmthOf(s):0.#
 {0} ({1} {2}, wärmt um {3} °C)
 	{0} ({1} {2}, warms by {3} °C)
+# {0} def.Name, {1} Garments.ConditionName(s), {2} WearRules.Text(k.Durability, s.Data), {3} Garments.WarmthOf(s):0.#, {4} Garments.HeatOf(s):0.#
+{0} ({1} {2}, wärmt um {3} °C, gegen Hitze {4} °C)
+	{0} ({1} {2}, warms by {3} °C, {4} °C against heat)
 # {0} ItemRegistry.Get(s.Id).Name, {1} Name(sort), {2} CombSatiety:0, {3} ItemRegistry.FoodGroupNames[(int)FoodGroup.Fruit], {4} Effect(sort)
 {0} ({1}, +{2} Sättigung, {3}, {4})
 	{0} ({1}, +{2} satiety, {3}, {4})

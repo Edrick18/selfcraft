@@ -24,7 +24,7 @@ public partial class EntityRenderer
     {
         foreach (var (id, state) in _client.MountStates)
             if (state.Rider == player && _visuals.TryGetValue(id, out var v) && _client.Entities.TryGetValue(id, out var e))
-                return (Mounts.RiderFeet(v.Current, v.Yaw, (byte)e.ItemId), v.Yaw);
+                return (Mounts.RiderFeet(v.Current, v.Yaw, e.Kind, (byte)e.ItemId), v.Yaw);
         return null;
     }
 
@@ -46,7 +46,7 @@ public partial class EntityRenderer
 // Sattel, Satteltaschen und Zaumzeug: eigene Netze am Gerüst des Tiers, sie machen jede Bewegung mit
 internal sealed partial class AnimalRig
 {
-    private static readonly Dictionary<(byte Variant, Tack Part), AnimalMeshes.Entry?> TackMeshes = new();
+    private static readonly Dictionary<(EntityKind Kind, byte Variant, Tack Part), AnimalMeshes.Entry?> TackMeshes = new();
 
     private readonly Dictionary<Tack, MeshInstance3D> _tack = new();
 
@@ -80,7 +80,7 @@ internal sealed partial class AnimalRig
         {
             bool on = (tack & part) != 0;
             if (_tack.TryGetValue(part, out var node)) node.Visible = on;
-            else if (on && TackMesh(_who.Variant, part) is { } entry)
+            else if (on && TackMesh(_who.Kind, _who.Variant, part) is { } entry)
             {
                 node = new MeshInstance3D { Mesh = entry.Mesh, Skin = entry.Skin, Skeleton = new NodePath("..") };
                 _skeleton.AddChild(node);
@@ -90,10 +90,10 @@ internal sealed partial class AnimalRig
         }
     }
 
-    private static AnimalMeshes.Entry? TackMesh(byte variant, Tack part)
+    private static AnimalMeshes.Entry? TackMesh(EntityKind kind, byte variant, Tack part)
     {
-        if (!TackMeshes.TryGetValue((variant, part), out var entry))
-            TackMeshes[(variant, part)] = entry = AnimalFigures.TackFor(variant, part) is { } figure ? AnimalMeshes.Build(figure) : null;
+        if (!TackMeshes.TryGetValue((kind, variant, part), out var entry))
+            TackMeshes[(kind, variant, part)] = entry = AnimalFigures.TackFor(kind, variant, part) is { } figure ? AnimalMeshes.Build(figure) : null;
         return entry;
     }
 }

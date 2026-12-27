@@ -276,9 +276,9 @@ Teig, rohe Pasteten, Kuchen und Keimkorn nimmt kein Herd an, Tiegel auch nicht.
 	No stove accepts dough, raw pies, cakes or sprouted grain, nor crucibles.
 Haus heizen
 	Heating the house
-# {0} Rooms.MaxSize, {1} Vitals.HeatedHouseMinimum:0
-Ab dem gemauerten Herd (Eisenzeit): Steht der Herd in einem geschlossenen Raum (höchstens {0} Blöcke in jede Richtung, Türen zu) und brennt, glimmt, steht unter Dampf oder heizt mit Strom, ist es überall darin mindestens {1} °C warm.
-	From the brick stove on (Iron Age): if the stove stands in a closed room (at most {0} blocks in each direction, doors shut) and is burning, glowing, under steam or heating with power, it is at least {1} °C everywhere in that room.
+# {0} Rooms.MaxSize, {1} Thermal.StoveTarget:0
+Ab dem gemauerten Herd (Eisenzeit): Steht der Herd in einem geschlossenen Raum (höchstens {0} Blöcke in jede Richtung) und brennt, glimmt, steht unter Dampf oder heizt mit Strom, heizt er den ganzen Raum und regelt ihn auf {1} °C.
+	From the masonry stove on (Iron Age): if the stove stands in an enclosed room (at most {0} blocks in each direction) and is burning, glowing, under steam or heating with power, it heats the whole room and holds it at {1} °C.
 # {0} Mechanics.Demand(Stoves.Kinds[3].First)
 Bratenwender: die Welle an die Rückseite oder eine Seite (nicht vorn), er braucht {0} Kraft. Ohne Kraft bedienst du ihn wie den gemauerten Herd.
 	Spit stove: connect the shaft to the back or a side (not the front); it needs {0} shaft power. Without shaft power you use it like the brick stove.
@@ -382,14 +382,12 @@ Essen verdirbt mit der Zeit. Beim Namen steht, wie lange es noch frisch ist. Ist
 	Food spoils over time. How long it will stay fresh is shown next to its name. When that time is up, it turns into “{0}”, which you need for fertilizer. A spoiled meal leaves the bowl or pot behind, a juice leaves the cup. The numbers are game days. Some remedies spoil too, others do not (see Remedies and treating wounds).
 Kühl lagern
 	Keeping food cool
-Im Gepäck verdirbt alles mit voller Geschwindigkeit. In Truhen und Gefäßen hängt es von der Temperatur dort ab; das Fenster der Truhe zeigt sie an:
-	In your inventory everything spoils at full speed. In chests and jars it depends on the temperature there; the chest's window shows it:
+# {0} Farming.PerishFullFrom:0
+Wie schnell Essen verdirbt, hängt nur von der Temperatur ab, im Gepäck wie in Truhen und Gefäßen: ab {0} °C voll, darunter langsamer, bei 0 °C und darunter ist es gefroren und hält ewig. Das Fenster der Truhe zeigt die Temperatur dort.
+	How fast food spoils depends only on the temperature, in your bags as in chests and vessels: at full speed from {0} °C, slower below that, and at 0 °C and below it is frozen and keeps forever. The chest window shows the temperature there.
 # {0} Stainless.Degrees(Heat.Ambient)
 Die Stufen vom Keller bis zur Gefriertruhe, wenn es ringsum {0} hat:
 	The steps from cellar to freezer when the surroundings are at {0}:
-# {0} RoomHeat.SunWarmth(15, default):0
-Sonne wärmt Vorräte: Unter freiem Himmel ist es in der Truhe {0} °C wärmer als die Luft. Ein Dach und Schatten helfen.
-	Sun warms your food: under the open sky, the inside of a chest is {0} °C warmer than the air. A roof and shade help.
 # {0} Farming.VesselFactor(ItemIds.Carrot) * 100:0, {1} Farming.VesselFactor(ItemIds.Wheat) * 100:0
 Aus Ton formen und brennen. Gemüse verdirbt darin mit {0} %, Getreide mit {1} % der Geschwindigkeit.
 	Shape it from clay and fire it. Inside, vegetables spoil at {0}% of the usual speed, grain at {1}%.
@@ -416,12 +414,12 @@ Ein kleiner, ganz geschlossener Raum: innen höchstens {0} Blöcke in jede Richt
 Wände, Boden und Decke aus Stein, Erde, Ton oder Ziegeln kühlen; Holzwände und Fenster zum Himmel verschlechtern es.
 	Walls, floor and ceiling made of stone, soil, clay or brick keep it cool; wooden walls and windows to the sky make it worse.
 # {0} Farming.CellarTemperature:0, {1} Farming.PerishRate(Farming.CellarTemperature) * 100:0
-Er zieht die Temperatur zu {0} °C hin, wird aber nie wärmer als draußen. Dann verdirbt Essen mit {1} %.
-	It pulls the temperature toward {0} °C but never gets warmer than outside. Food then spoils at {1}%.
-Tief liegen muss er nicht. Es zählen nur Größe, Wände und Dunkelheit.
+Ringsum Stein und Erde hält er sich bei etwa {0} °C, schlechter gebaut wärmer, nie wärmer als draußen. Dann verdirbt Essen mit {1} %.
+	With stone and earth all around it stays at about {0} °C, warmer if built worse, never warmer than outside. Food then spoils at {1}%.
+Tief liegen muss er nicht, es zählen Größe, Wände und Dunkelheit. Im Winter friert aber nur ein in die Erde gegrabener Keller auch neben geheizten Räumen durch.
 	It does not have to be deep underground. Only size, walls and darkness count.
-Ein Feuer im Keller wärmt auch die Vorräte.
-	A fire in the cellar also warms the food.
+Eis oder ein Klimagerät kühlen ihn weiter. Ein Feuer darin macht ihn zum geheizten Raum.
+	Ice or an air conditioner cool it further. A fire inside turns it into a heated room.
 Nur im Keller reift Käse.
 	Cheese only ripens in a cellar.
 Eistruhe und Eisschrank

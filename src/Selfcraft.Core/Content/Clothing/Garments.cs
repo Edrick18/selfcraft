@@ -34,23 +34,23 @@ namespace Selfcraft.Core.Items
         public const int MendUses = 20;
 
         /// <summary>
-        /// Kälte- und Hitzewert der neuen Stücke in °C: so viel Kälte hält ein Stück ab, so viel Hitze. Der Kältewert steht auch in
-        /// <see cref="ArmorInfo.Warmth"/> (daraus rechnet das Spiel), der Hitzewert ist die Vorgabe für die Temperaturregeln.
+        /// Kälte- und Hitzewert der neuen Stücke in °C: so viel Kälte hält ein Stück ab, so viel Hitze. Beide stehen auch in
+        /// <see cref="ArmorInfo.Warmth"/> und <see cref="ArmorInfo.Cooling"/>, daraus rechnet das Spiel.
         /// </summary>
         public static readonly IReadOnlyDictionary<ushort, (float Cold, float Heat)> Insulation = new Dictionary<ushort, (float, float)>
         {
-            [ItemIds.LeatherGloves] = (0.5f, 0),
-            [ItemIds.FurMittens] = (1.5f, 0),
-            [ItemIds.Parka] = (4, 0),
-            [ItemIds.LinenCape] = (1, 2),
-            [ItemIds.Poncho] = (1, 3),
-            [ItemIds.FurWrap] = (3, 0),
-            [ItemIds.FaceCloth] = (0.25f, 1),
-            [ItemIds.SnowMask] = (0.5f, 0),
+            [ItemIds.LeatherGloves] = (1.5f, 0),
+            [ItemIds.FurMittens] = (3, 0),
+            [ItemIds.Parka] = (18, 0),
+            [ItemIds.LinenCape] = (3, 3),
+            [ItemIds.Poncho] = (3, 5),
+            [ItemIds.FurWrap] = (7, 0),
+            [ItemIds.FaceCloth] = (1, 2),
+            [ItemIds.SnowMask] = (2, 0),
         };
 
         /// <summary>So viel Hitze dieses Stück noch abhält, mit seinem Zustand; 0 für alles ohne Hitzewert.</summary>
-        public static float HeatOf(ItemStack s) => Insulation.TryGetValue(s.Id, out var v) ? v.Heat * WarmthShare(s) : 0;
+        public static float HeatOf(ItemStack s) => ItemRegistry.Armor(s.Id) is { } a ? a.Cooling * WarmthShare(s) : 0;
 
         /// <summary>Das neue Feld eines Kleidungsstücks, oder null, wenn es in einem der vier alten liegt.</summary>
         public static int? NewSlot(ushort id) => id switch

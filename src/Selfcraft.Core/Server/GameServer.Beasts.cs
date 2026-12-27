@@ -194,7 +194,7 @@ public sealed partial class GameServer
         if (m.Prey >= 0) return Hunt(e, def, b, ref wishX, ref wishZ);
         if (m.Fed < (m.Food >= 0 ? Hunger.Sated : Hunger.Hungry) && FoodFor(e, m) is { } food) return Feed(e, def, b, food, ref wishX, ref wishZ);
         // Der Steppenwolf ruht am Tag, außer er ist halb verhungert
-        if (m.Fed >= Hunger.Starving && _calendar.Daylight > 0.5 && Breeds.Of(e.Kind, e.Breed) is { Nocturnal: true }) { SetMood(e, m, Mood.Rest); b.WanderTarget = null; return 0; }
+        if (m.Fed >= Hunger.Starving && _calendar.Daylight > 0.5 && NightAnimal(e)) { SetMood(e, m, Mood.Rest); b.WanderTarget = null; return 0; }
         if (m.Fed < Hunger.Hungry && Clock >= m.NoHuntUntil && DecidesNow(e) && Clock >= m.NextLook)
         {
             m.NextLook = Clock + 1.5;

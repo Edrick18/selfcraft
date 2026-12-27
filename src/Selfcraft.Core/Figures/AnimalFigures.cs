@@ -56,6 +56,11 @@ public static partial class AnimalFigures
         EntityKind.Whale => Whale(),
         EntityKind.Gull => Gull(), // AnimalFigures.ShoreBirds.cs
         EntityKind.Heron => Heron(),
+        EntityKind.Wapiti => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Deer(variant, Breeds.RedDeer, DeerLook.Elk),
+        EntityKind.Gazelle => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Deer(variant, 0, DeerLook.Gazelle),
+        EntityKind.Fox => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Fox(variant), // Content/Wildlife
+        EntityKind.Raccoon => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Raccoon(variant),
+        EntityKind.Hyena => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Hyena(variant),
         _ => null,
     };
 

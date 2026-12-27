@@ -168,7 +168,7 @@ public sealed partial class GameServer
         {
             ushort id = _world.GetBlock(p);
             if (Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit) RunOnPipedSteam(p, id);
-            else if (Steam.IsRadiator(id)) HeatRoom(p, id, dt);
+            else if (Steam.IsRadiator(id)) HeatRoom(p, id);
         }
         ShowSteam(active);
     }

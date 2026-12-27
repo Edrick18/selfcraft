@@ -143,10 +143,10 @@ public static class Stainless
     public const double WarmsHours = 48;
 
     /// <summary>
-    /// Bis hierher ist alles durchgefroren und verdirbt nur mit <see cref="FrozenRate"/>. Bis <see cref="Farming.FridgeTemperature"/> wird sie zum
-    /// Kühlschrank, bis <see cref="WarmFrom"/> zur gewöhnlichen Truhe.
+    /// Bis <see cref="FrozenBelow"/> ist alles durchgefroren. Bei 0 °C und darunter verdirbt nichts; bis <see cref="Farming.FridgeTemperature"/> wird die
+    /// Truhe zum Kühlschrank, bis <see cref="WarmFrom"/> zur gewöhnlichen Truhe.
     /// </summary>
-    public const double FrozenBelow = -12, WarmFrom = 12, FrozenRate = 0.01;
+    public const double FrozenBelow = -12, WarmFrom = 12;
 
     /// <summary>Temperatur in der Truhe nach so vielen Spielminuten; <paramref name="around"/> ist die Luft um sie herum.</summary>
     public static double Chill(double inside, double around, bool power, double minutes)
@@ -161,8 +161,8 @@ public static class Stainless
     public static double FreezerRate(double inside)
     {
         static double Between(double t, double t0, double v0, double t1, double v1) => v0 + (v1 - v0) * (t - t0) / (t1 - t0);
-        if (inside <= FrozenBelow) return FrozenRate;
-        if (inside <= Farming.FridgeTemperature) return Between(inside, FrozenBelow, FrozenRate, Farming.FridgeTemperature, Farming.FridgeRate);
+        if (inside <= 0) return 0;
+        if (inside <= Farming.FridgeTemperature) return Between(inside, 0, 0, Farming.FridgeTemperature, Farming.FridgeRate);
         double tight = inside >= WarmFrom ? 1 : Between(inside, Farming.FridgeTemperature, Farming.FridgeFactor, WarmFrom, 1);
         return Farming.PerishRate(inside) * tight;
     }

@@ -56,12 +56,15 @@ public sealed partial class GameServer
 
     // ---------------- Kälber ----------------
 
-    /// <summary>Ein Hirschkalb holt sich Futter (vom Boden oder aus dem Trog); nach genug Portionen ist es groß und halb zahm. True: Es ist damit beschäftigt.</summary>
+    /// <summary>Ein Wapitikalb holt sich Futter (vom Boden oder aus dem Trog); nach genug Portionen ist es groß und halb zahm. True: Es ist damit beschäftigt.</summary>
     private bool FeedCalf(ServerEntity e, CreatureDef def, CreatureBrain b)
     {
-        if (!Mounts.IsMountKind(e.Kind, e.Breed) || !Livestock.IsYoung(b.Variant) || GameHours < b.EatAt || b.FleeTime > 0 || b.Fleeing || b.Stun > 0 || e.Harnessed) return false;
+        // Ein Rothirschkalb, das schon vor dem Wapiti gefüttert wurde, darf noch groß werden
+        bool begun = Mounts.WasMountKind(e.Kind, e.Breed) && b.Tame && b.Portions > 0;
+        if (!(Mounts.IsMountKind(e.Kind, e.Breed) || begun) || !Livestock.IsYoung(b.Variant) || GameHours < b.EatAt || b.FleeTime > 0 || b.Fleeing || b.Stun > 0 || e.Harnessed) return false;
         var pos = e.Body.Position;
-        bool Eats(ushort id) => Livestock.Eats(EntityKind.Deer, id);
+        var kind = e.Kind;
+        bool Eats(ushort id) => Livestock.Eats(kind, id);
         Vec3d goal;
         if (LooseFood(b, pos, Eats, true) is { } food)
         {
@@ -158,7 +161,7 @@ public sealed partial class GameServer
 
     private void SeatRider(PlayerSession s, ServerEntity e)
     {
-        s.Position = Mounts.RiderFeet(e.Body.Position, e.Yaw, e.Brain!.Variant);
+        s.Position = Mounts.RiderFeet(e.Body.Position, e.Yaw, e.Kind, e.Brain!.Variant);
         s.LastTickPosition = s.Position;
         s.FallStartY = null;
         e.Brain.Beast.FallTop = null; // Stürze mit Reiter rechnet MountMoved
@@ -192,10 +195,11 @@ public sealed partial class GameServer
     /// <summary>Rechtsklick auf ein Reittier.</summary>
     internal void UseMount(int player, int entity, bool sneak)
     {
-        if (PlayerById(player) is not { Dead: false } s || _entities.Get(entity) is not { Removed: false, Brain: { } b } e || !Mounts.IsMountKind(e.Kind, e.Breed)) return;
+        if (PlayerById(player) is not { Dead: false } s || _entities.Get(entity) is not { Removed: false, Brain: { } b } e) return;
+        var m = MountOf(e);
+        if (m is null && !Mounts.IsMountKind(e.Kind, e.Breed) && !Mounts.WasMountKind(e.Kind, e.Breed)) return;
         if ((e.Body.Position + new Vec3d(0, 0.8, 0) - (s.Position + new Vec3d(0, 1.2, 0))).Length > Mounts.Reach + 1) return;
         var held = s.Inventory.SelectedStack;
-        var m = MountOf(e);
         if (Tacks.Is(held.Id))
         {
             Attach(s, e, b, m, held);
@@ -217,6 +221,11 @@ public sealed partial class GameServer
 
     private void Attach(PlayerSession s, ServerEntity e, CreatureBrain b, Steed? m, ItemStack held)
     {
+        if (m is null && Mounts.WasMountKind(e.Kind, e.Breed) && !(Livestock.IsYoung(b.Variant) && b.Tame && b.Portions > 0))
+        {
+            s.Conn.Send(new ChatMsg(ChatKind.Reply, "Rothirsche lassen sich nicht zähmen."));
+            return;
+        }
         if (m is null)
         {
             s.Conn.Send(new ChatMsg(ChatKind.Reply, Livestock.IsYoung(b.Variant)

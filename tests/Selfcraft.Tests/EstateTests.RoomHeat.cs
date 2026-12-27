@@ -5,18 +5,18 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Tests;
 
-/// <summary>Räume heizen mit Feuer, die Sonne auf dem Vorrat und der Keller (<see cref="RoomHeat"/>).</summary>
+/// <summary>Räume heizen mit Feuer und kühlen mit Eis (<see cref="Thermal"/>, <see cref="RoomHeat"/>).</summary>
 public static partial class EstateTests
 {
+    /// <summary>Freistehender Raum am Boden: einfache Wände und Dach gegen draußen.</summary>
+    private static HeatLink[] Bare(int x, int y, int z, double outdoor) => [new(2 * (x + z) * y * Thermal.Wall + x * z * Thermal.Roof, outdoor)];
+
     [Test]
     public static void FiresWarmSmallRoomsMoreThanBigOnes()
     {
-        double chamber = RoomHeat.HeatGoal(-10, RoomHeat.CampfireWatts, 27, false), parlour = RoomHeat.HeatGoal(-10, RoomHeat.CampfireWatts, 75, false),
-            hall = RoomHeat.HeatGoal(-10, RoomHeat.CampfireWatts, 256, false);
-        Assert.True(chamber > parlour && parlour > hall && hall > 3, $"Feuerstelle bei −10 °C: Kammer +{chamber:0}, Stube +{parlour:0}, Saal +{hall:0}");
-        Assert.True(-10 + chamber is > 14 and <= RoomHeat.FireTarget, "eine Kammer wird mit einer Feuerstelle behaglich");
-        Assert.True(RoomHeat.HeatGoal(30, 500, 27, false) == 0 && RoomHeat.HeatGoal(15, 5000, 27, false) == RoomHeat.FireTarget - 15, "im Sommer heizt es nicht, und nie über das Ziel");
-        Assert.True(RoomHeat.HeatGoal(-20, 200, 2744, true) == Vitals.HeatedHouseMinimum + 20, "der Herd der Eisenzeit wärmt auch den größten Raum");
+        double Warmed(int x, int y, int z) => Thermal.Step(-20, 240, x * y * z, Bare(x, y, z, -20), [new(RoomHeat.CampfireWatts * Thermal.PowerPerWatt, Thermal.FireMax)]);
+        double chamber = Warmed(3, 3, 3), hall = Warmed(8, 4, 8), barn = Warmed(12, 4, 12);
+        Assert.True(chamber == Thermal.FireMax && hall < chamber && barn < hall && barn > -10, $"Feuerstelle bei −20 °C: Kammer {chamber:0}, Saal {hall:0}, Halle {barn:0}");
         double last = 0;
         foreach (var stove in Stoves.Kinds.OrderBy(s => s.Epoch))
         {
@@ -28,46 +28,36 @@ public static partial class EstateTests
         for (int id = 1; id < BlockRegistry.Count; id++)
             if (GameServer.IsHeatSource((ushort)id) && !Steam.IsBoilerRear((ushort)id)) Assert.True(RoomHeat.Watts((ushort)id) > 0, $"{BlockRegistry.Get((ushort)id).Name} wärmt nur den Spieler");
 
-        Assert.Equal(RoomHeat.IceTarget, 25 - RoomHeat.ChillGoal(25, 100_000, 27), "viel Eis kühlt bis auf sein Ziel");
-        Assert.True(RoomHeat.ChillGoal(0, 100, 27) == 0 && RoomHeat.ChillGoal(25, 60, 27) > RoomHeat.ChillGoal(25, 60, 256), "Eis kühlt kleine Räume stärker, und nie unter sein Ziel");
-        Assert.True(RoomHeat.Air(5, 100, 0) == RoomHeat.FireTarget && RoomHeat.Air(30, 100, 0) == 30 && RoomHeat.Air(20, 0, 100) == RoomHeat.IceTarget && RoomHeat.Air(-9, 0, 5) == -9, "Luft im Raum");
+        // Eis kühlt kleine Räume stärker und nie unter sein Ziel
+        double Cooled(double outdoor, double watts, int side) =>
+            Thermal.Step(outdoor, 240, side * 3 * side, Bare(side, 3, side, outdoor), [new(-watts * Thermal.PowerPerWatt, RoomHeat.IceTarget)]);
+        Assert.Equal(RoomHeat.IceTarget, Cooled(25, 100_000, 5), "viel Eis kühlt bis auf sein Ziel");
+        Assert.True(Cooled(0, 100, 3) == 0 && Cooled(25, 25, 8) > Cooled(25, 25, 5), "Eis kühlt kleine Räume stärker, und nie unter sein Ziel");
     }
 
-    /// <summary>Tageslicht und Keller wie in Vintage Story: Die Zahlen kommen aus dessen Formeln (Raumtemperatur, Bodengewicht, Verderb-Kurve).</summary>
     [Test]
-    public static void SunSpoilsFoodAndCellarsKeepIt()
+    public static void ThinWallsLetHeatThroughAndThermostatsHold()
     {
+        double Cooled(double weight) => 20 - Thermal.Step(20, 0.25, 27, [new(weight, -10)], []);
+        Assert.True(Cooled(36 * Thermal.DoubleWall) < 0.6 * Cooled(36 * Thermal.Wall), "die doppelte Wand hält halb so viel durch");
+        Assert.True(Cooled(2 * Thermal.ShutDoor) < Cooled(2 * Thermal.OpenDoor) && Cooled(2 * Thermal.OpenDoor) < Cooled(Thermal.Vent * 2), "Tür zu, Tür offen, Klappe offen");
+        Assert.Equal(21.0, Thermal.Step(-10, 100, 27, [new(36, -10)], [new(Thermal.HeaterPower, 21)]), "der Heizer hält seine Wunschtemperatur");
+        Assert.Equal(35.0, Thermal.Step(35, 100, 27, [new(36, 35)], [new(Thermal.HeaterPower, 21)]), "im Sommer heizt er nicht");
+        Assert.True(Thermal.Step(30, 10, 27, [new(1, Thermal.RockTemperature)], []) < 29, "Fels kühlt");
+        Assert.True(Thermal.Step(-15, 10, 27, [new(1, Thermal.RockTemperature)], []) > -14, "Fels wärmt auch");
+    }
+
+    [Test]
+    public static void FoodSpoilsByTemperatureAlone()
+    {
+        Assert.True(Farming.PerishRate(20) == 1 && Farming.PerishRate(10) == 1 && Farming.PerishRate(5) == 0.5 && Farming.PerishRate(0) == 0 && Farming.PerishRate(-20) == 0, "ab 10 °C voll, gefroren gar nicht");
         var w = new Blocks();
-        for (int x = -6; x <= 6; x++)
-        for (int z = -6; z <= 6; z++) w.Map[Core.Offset(x, -1, z)] = BlockIds.Granite;
-        Assert.Equal(15, RoomHeat.SunAt(w, Core), "unter freiem Himmel");
-        for (int x = -3; x <= 3; x++)
-        for (int z = -3; z <= 3; z++) w.Map[Core.Offset(x, 3, z)] = BlockIds.Granite;
-        Assert.Equal(11, RoomHeat.SunAt(w, Core), "unter dem Vordach, vier Schritte bis ins Freie");
-        void Walls(ushort roof)
-        {
-            for (int x = -2; x <= 2; x++)
-            for (int y = 0; y <= 3; y++)
-            for (int z = -2; z <= 2; z++)
-                w.Map[Core.Offset(x, y, z)] = y == 3 ? roof : System.Math.Abs(x) == 2 || System.Math.Abs(z) == 2 ? BlockIds.Granite : BlockIds.Air;
-        }
-        Walls(BlockIds.Granite);
-        Assert.Equal(0, RoomHeat.SunAt(w, Core), "ringsum zu");
+        for (int x = -2; x <= 2; x++)
+        for (int y = -1; y <= 3; y++)
+        for (int z = -2; z <= 2; z++)
+            w.Map[Core.Offset(x, y, z)] = y is -1 or 3 || System.Math.Abs(x) == 2 || System.Math.Abs(z) == 2 ? BlockIds.Granite : BlockIds.Air;
         var dark = Rooms.Find(w, Core);
         Assert.True(dark is { IsCellar: true, SkylightShare: 0, OtherWalls: 0 } && dark.SoilWeight == 1, "dunkler Steinkeller");
-        Assert.Equal(0.0, RoomHeat.SunWarmth(0, dark), "im Dunkeln wärmt nichts");
-
-        // Freier Himmel: 0,6 je Lichtstufe über elf, höchstens zehn davon
-        Assert.True(System.Math.Abs(RoomHeat.SunWarmth(15, default) - 6) < 1e-9, "in der prallen Sonne sechs Grad wärmer");
-        Assert.True(RoomHeat.SunWarmth(11, default) is > 0 and < 1 && RoomHeat.SunWarmth(7, default) == 0, "im Schatten fast nichts, im Dunkeln nichts");
-        var open = new RoomInfo(true, true, 27, 1, 54, 0); // Keller mit Glasdach
-        Assert.True(System.Math.Abs(open.SoilWeight - 0.6) < 1e-9 && System.Math.Abs(RoomHeat.SunWarmth(15, open) - 15) < 1e-9, "unter Glas wird aus dem Keller ein Treibhaus");
-        var hall = new RoomInfo(true, false, 400, 0, 100, 0);
-        Assert.True(System.Math.Abs(RoomHeat.SunWarmth(15, hall) - 1) < 1e-9, "großer Raum ohne Himmel");
-
-        // Verderben: 5 °C → 26 %, 20 °C → 75 %, Grenzen 10 % und 240 %
-        Assert.True(System.Math.Abs(Farming.PerishRate(5) - 0.257) < 0.001 && System.Math.Abs(Farming.PerishRate(20) - 0.7505) < 0.001, $"{Farming.PerishRate(5):0.000} und {Farming.PerishRate(20):0.000}");
-        Assert.True(Farming.PerishRate(-20) == 0.1 && Farming.PerishRate(60) == 2.4, "Grenzen");
     }
 
     [Test]
@@ -85,113 +75,189 @@ public static partial class EstateTests
         double Air() => g.Server.ClimateAtForTest(o.Offset(2, 1, 2)).Plant;
         double Store() => g.Server.StoreClimateAt(chest)!.Value.Temperature;
         g.Ticks(30);
-        Assert.True(g.Server.ClimateAtForTest(o.Offset(2, 1, 2)).IsRoom && System.Math.Abs(Air() + 10) < 0.01 && System.Math.Abs(Store() + 10) < 0.01, $"ohne Feuer wie draußen: {Air():0.0}, Truhe {Store():0.0}");
+        // nur Annas Körperwärme macht es eine Spur wärmer als draußen
+        Assert.True(g.Server.ClimateAtForTest(o.Offset(2, 1, 2)).IsRoom && Air() is > -10.5 and < -8.5 && System.Math.Abs(Store() - Air()) < 0.5, $"ohne Feuer fast wie draußen: {Air():0.0}, Truhe {Store():0.0}");
 
         g.Put(fire, ContainerRules.FuelSlot, ItemIds.Charcoal, 64);
         g.Server.LightForTest(fire);
-        double want = -10 + RoomHeat.HeatGoal(-10, RoomHeat.CampfireWatts, g.Server.RoomCellsForTest(o.Offset(2, 1, 2)), false);
-        Assert.True(g.Within(60, () => Air() > -10), "es wird wärmer");
+        const double want = Thermal.FireMax;
+        Assert.True(g.Within(60, () => Air() > -8), "es wird wärmer");
         Assert.True(Air() < want - 3, "aber nicht auf einen Schlag");
-        Assert.True(g.Within(20 * 30, () => System.Math.Abs(Air() - want) < 0.1), $"am Ende {want:0.0} °C, hier {Air():0.0}");
-        Assert.True(System.Math.Abs(Store() - Air()) < 0.5, $"auch in der Truhe ({Store():0.0} °C)");
-        Assert.True(g.Within(100, () => g.Anna.Stats is { } s && System.Math.Abs(s.Temperature - want) < 0.5), $"der Spieler sieht die Luft im Raum: {g.Anna.Stats?.Temperature}");
-        Assert.True(System.Math.Abs(g.Server.PlaceTemperatureForTest(o.Offset(2, 1, 2)) - want) < 1, "der Fühler am Steuerkasten auch");
+        Assert.True(g.Within(20 * 30, () => System.Math.Abs(Air() - want) < 0.3), $"am Ende {want:0.0} °C, hier {Air():0.0}");
+        Assert.True(System.Math.Abs(Store() - Air()) < 1.5, $"auch in der Truhe ({Store():0.0} °C)");
+        Assert.True(g.Within(100, () => g.Anna.Stats is { } s && System.Math.Abs(s.Temperature - want) < 1), $"der Spieler sieht die Luft im Raum: {g.Anna.Stats?.Temperature}");
         g.Anna.UseBlock(chest);
         Assert.True(g.Within(60, () => g.Anna.Container is { Kind: ContainerKind.Chest } c && c.Info.Contains("Essen verdirbt mit")), $"die Truhe sagt es: {g.Anna.Container?.Info}");
 
-        // Tür auf: Es ist kein Raum mehr. Tür zu: Er wird neu warm, von vorn
+        // Tür auf: Die Wärme zieht schnell hinaus, der Raum bleibt ein Raum. Tür zu: Er wird wieder warm
         Door(true);
-        Assert.True(g.Within(20 * 12, () => System.Math.Abs(Air() + 10) < 0.01), $"Tür offen: {Air():0.0}");
+        Assert.True(g.Within(20 * 12, () => Air() < want - 10), $"Tür offen: {Air():0.0}");
+        Assert.True(g.Server.ClimateAtForTest(o.Offset(2, 1, 2)).IsRoom && g.Server.RoomFacesForTest(o.Offset(2, 1, 2))!.Value.Air > 100, "offene Tür zählt als Öffnung");
         Door(false);
-        Assert.True(g.Within(20 * 12, () => Air() > -9.9), "Tür zu");
-        Assert.True(Air() < want - 3, $"muss erst wieder warm werden ({Air():0.0} °C)");
-        Assert.True(g.Within(20 * 30, () => System.Math.Abs(Air() - want) < 0.1), "wieder warm");
+        Assert.True(g.Within(20 * 30, () => System.Math.Abs(Air() - want) < 0.3), $"wieder warm: {Air():0.0}");
 
         // Feuer aus: Es hält eine Weile
         g.Build((fire, BlockIds.Air));
         g.Ticks(20);
-        Assert.True(Air() > want - 3, $"kurz danach noch {Air():0.0} °C");
-        Assert.True(g.Within(20 * 30, () => Air() < want - 5), "dann kühlt er aus");
+        Assert.True(Air() > want - 4, $"kurz danach noch {Air():0.0} °C");
+        Assert.True(g.Within(20 * 30, () => Air() < want - 10), "dann kühlt er aus");
+    }
+
+    /// <summary>Kosten: Ein Raum wird gemerkt und höchstens alle zehn Sekunden neu gesucht; die Ausgabe sagt, was eine Suche kostet.</summary>
+    [Test]
+    public static void RoomsAreNotSearchedEveryTick()
+    {
+        using var g = new Game();
+        var huts = Enumerable.Range(0, 4).Select(i => g.At.Offset(i % 2 * 9, 1, 2 + i / 2 * 9)).ToList();
+        g.Build([.. huts.SelectMany(h => Hall(h, 5, 3, 5, BlockIds.Planks, BlockIds.Planks).Append((h, BlockIds.Campfire)))]);
+        var rooms = huts.Select(h => h.Offset(2, 1, 2)).ToList();
+        var big = g.At.Offset(-14, 1, 2);
+        g.Build([.. Hall(big, 11, 7, 11, BlockIds.Planks, BlockIds.Planks)]);
+        rooms.Add(big.Offset(5, 1, 5));
+        foreach (var m in rooms) Assert.True(g.Server.ClimateAtForTest(m).IsRoom, "Raum");
+
+        var before = g.Server.RoomCostForTest;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 20; i++)
+        {
+            foreach (var m in rooms) g.Server.ClimateAtForTest(m);
+            g.Ticks(5);
+        }
+        var after = g.Server.RoomCostForTest;
+        int searches = after.Searches - before.Searches;
+        Assert.True(searches <= rooms.Count * (watch.Elapsed.TotalSeconds / 10 + 2), $"{searches} Suchen in {watch.Elapsed.TotalSeconds:0} s");
+        Console.WriteLine($"Raumsuche: {after.Searches} Mal, im Mittel {after.Milliseconds / after.Searches:0.00} ms");
     }
 
     [Test]
     public static void IceMeltsAsFastAsItCools()
     {
-        double Hours(double natural, int cells, int barrels) => RoomHeat.MeltHours(RoomHeat.ChillGoal(natural, barrels * RoomHeat.IceWatts, cells), cells, 1.0 / barrels);
-        Assert.True(System.Math.Abs(Hours(25, 784, 1) - RoomHeat.IceHours) < 1e-9, "im großen Saal arbeitet das Eis mit voller Leistung");
-        Assert.True(Hours(25, 27, 1) is > 1 and < 1.5, $"eine warme Kammer braucht fast alles ({Hours(25, 27, 1):0.00} h)");
-        Assert.True(Hours(Farming.CellarTemperature, 27, 1) > 5 * Hours(25, 27, 1), "im Keller hält es viel länger");
-        Assert.True(System.Math.Abs(Hours(25, 27, 2) - 2 * Hours(25, 27, 1)) < 1e-9, "zwei Fässer teilen sich die Arbeit");
-        double all = RoomHeat.IceWatts + RoomHeat.BucketWatts;
-        double barrel = IceVessels.RoomHours(IceVessels.Barrel, 25, 27, all), bucket = IceVessels.RoomHours(IceVessels.Bucket, 25, 27, all);
-        Assert.True(System.Math.Abs(bucket / barrel - RoomHeat.IceWatts / RoomHeat.BucketWatts) < 1e-9, $"der Eimer trägt den kleineren Teil: {barrel:0.00} und {bucket:0.00} h");
-        double used = RoomHeat.IceHours * RoomHeat.IceWatts * (1 / barrel + 1 / bucket);
-        Assert.True(System.Math.Abs(used - RoomHeat.ChillGoal(25, all, 27) * Estate.WattsPerDegree * Estate.RoomSize(27)) < 1e-6, "zusammen schmilzt so viel, wie die beiden kühlen");
-        Assert.True(IceVessels.RoomHours(IceVessels.Bucket, 25, 784, RoomHeat.BucketWatts) is > 2.3 and < 2.5, "allein mit voller Leistung hält ein Klumpen im Eimer länger als im Fass");
-        Assert.True(double.IsPositiveInfinity(Hours(RoomHeat.IceTarget, 27, 1)) && double.IsPositiveInfinity(Hours(-5, 27, 1)), "wo nichts zu kühlen ist, schmilzt nichts weg");
+        var (barrel, bucket) = (IceVessels.Barrel, IceVessels.Bucket);
+        Assert.Equal(RoomHeat.IceHours, IceVessels.RoomHours(barrel, 25, 1), "warm läuft das Eis voll");
+        Assert.True(System.Math.Abs(IceVessels.RoomHours(barrel, 5, 0.2) - 5 * RoomHeat.IceHours) < 1e-9, "wo wenig zu kühlen ist, hält es länger");
+        Assert.True(System.Math.Abs(IceVessels.RoomHours(bucket, 25, 1) - RoomHeat.IceHours * RoomHeat.IceWatts / RoomHeat.BucketWatts) < 1e-9, "der Eimer trägt weniger");
+        Assert.True(double.IsPositiveInfinity(IceVessels.RoomHours(barrel, -5, 0)), "bei Frost schmilzt nichts");
     }
 
     [Test]
     public static void IceInBarrelAndBucketCoolsTheWholeRoom()
     {
-        using var g = new Game(fireSpeed: 10);
+        using var g = new Game(fireSpeed: 100);
         g.Server.AirTemperatureForTest = 24;
         var o = g.At.Offset(0, 1, 2);
         BlockPos tub = o, pail = o.Offset(1, 0, 0), chest = o.Offset(4, 0, 0), door = o.Offset(2, 0, 5), middle = o.Offset(2, 1, 2);
-        void Door(bool open) => g.Build((door, Doors.Make(BlockIds.WoodDoor, 2, open, false)), (door.Offset(0, 1, 0), Doors.Make(BlockIds.WoodDoor, 2, open, true)));
         // große Halle aus Holz: kein Keller, das Eis allein macht die Kälte
         g.Build([.. Hall(o, 8, 4, 5, BlockIds.Planks, BlockIds.Planks), (tub, BlockIds.Barrel), (pail, BlockIds.StandingBucket), (chest, BlockIds.Chest)]);
-        Door(false);
+        g.Build((door, Doors.Make(BlockIds.WoodDoor, 2, false, false)), (door.Offset(0, 1, 0), Doors.Make(BlockIds.WoodDoor, 2, false, true)));
         g.Stand(o.Offset(4, 0, 4));
         double Air() => g.Server.ClimateAtForTest(middle).Plant;
-        double Store() => g.Server.StoreClimateAt(chest)!.Value.Temperature;
         g.Ticks(30);
         g.Put(tub, Barrels.LiquidSlot, ItemIds.WaterLiquid, 50);
         g.Put(pail, 0, ItemIds.WaterLiquid, 10);
         g.Ticks(30);
-        Assert.True(System.Math.Abs(Air() - 24) < 0.01 && Store() > 23.5, $"Wasser allein kühlt nicht: {Air():0.0}, Truhe {Store():0.0}");
+        Assert.True(Air() is > 23.9 and < 25, $"Wasser allein kühlt nicht: {Air():0.0}");
 
-        int cells = g.Server.RoomCellsForTest(middle);
-        double want = 24 - RoomHeat.ChillGoal(24, RoomHeat.IceWatts, cells);
+        double loss = g.Server.RoomFacesForTest(middle)!.Value.Walls * Thermal.PerHour * Thermal.CellsPerTile; // Grad mal Blöcke je Stunde und Grad
+        double want = 24 - (RoomHeat.BucketWatts * Thermal.PowerPerWatt - Thermal.BodyHeat) / loss; // Anna steht mit drin
+        Assert.True(want is > 3 and < 20, $"mit dem Eimer erreichbar {want:0.0} °C");
         g.Server.PutInContainerForTest(tub, Barrels.LiquidSlot, ItemStack.Empty);
         g.Server.PutInContainerForTest(pail, 0, ItemStack.Empty);
-        g.Put(tub, Barrels.IceSlot, ItemIds.IceLump, 50);
-        Assert.True(want is > 10 and < 20, $"{cells} freie Blöcke, erreichbar {want:0.0} °C");
-        Assert.True(g.Within(20 * 30, () => System.Math.Abs(Air() - want) < 0.1), $"am Ende {want:0.0} °C, hier {Air():0.0}");
-        Assert.True(System.Math.Abs(Store() - want) < 0.5, $"auch in der Truhe ({Store():0.0} °C)");
-        Assert.True(g.Within(100, () => g.Anna.Stats is { } s && System.Math.Abs(s.Temperature - want) < 0.5), $"der Spieler merkt es: {g.Anna.Stats?.Temperature}");
-        Assert.True(g.Server.IceVesselForTest(tub) is { Lumps: > 0, Hours: var hours } && System.Math.Abs(hours - RoomHeat.IceHours) < 0.01, $"volle Leistung: {g.Server.IceVesselForTest(tub)}");
-        Assert.True(g.Info(tub).Contains(" Eis") && g.Info(tub).Contains("reicht noch") && g.Info(tub).Contains("Raum: "), g.Info(tub));
+        g.Put(pail, IceVessels.Bucket.Ice, ItemIds.IceLump, 40);
+        Assert.True(g.Within(20 * 30, () => System.Math.Abs(Air() - want) < 0.3), $"am Ende {want:0.0} °C, hier {Air():0.0}");
+        Assert.True(System.Math.Abs(g.Server.StoreClimateAt(chest)!.Value.Temperature - want) < 1.5, "auch in der Truhe");
 
-        // ein Feuer dagegen: beides zählt
-        var fire = o.Offset(7, 0, 0);
-        g.Build((fire, BlockIds.Campfire));
+        g.Put(tub, Barrels.IceSlot, ItemIds.IceLump, 50);
+        Assert.True(g.Within(100, () => g.Info(tub).Contains("Raum: ")), $"das Fass sagt, wie warm der Raum ist: {g.Info(tub)}");
+        Assert.True(g.Within(20 * 30, () => Air() < RoomHeat.IceTarget + 0.3), $"mit dem Fass dazu bis ans Ziel: {Air():0.0}");
+
+        // Eis weg: Es wird wieder warm
+        g.Server.PutInContainerForTest(tub, Barrels.IceSlot, ItemStack.Empty);
+        g.Server.PutInContainerForTest(pail, IceVessels.Bucket.Ice, ItemStack.Empty);
+        Assert.True(g.Within(20 * 30, () => Air() > 20), $"dann wird es warm: {Air():0.0}");
+    }
+
+    // ---------------- Zweitprüfung: Keller, Einbauten, tief im Fels ----------------
+
+    /// <summary>Ein Block Fels tief unter der Oberfläche, darin ausgehoben, was <paramref name="air"/> sagt.</summary>
+    private static (BlockPos, ushort)[] Dug(BlockPos o, Func<int, int, int, bool> air)
+    {
+        var parts = new List<(BlockPos, ushort)>();
+        for (int y = -2; y <= 9; y++)
+            for (int z = -2; z <= 11; z++)
+                for (int x = -2; x <= 11; x++) parts.Add((o.Offset(x, y, z), air(x, y, z) ? BlockIds.Air : BlockIds.Granite));
+        return [.. parts];
+    }
+
+    [Test]
+    public static void ACellarUnderAHeatedRoomStaysCold()
+    {
+        using var g = new Game(fireSpeed: 100);
+        var o = new BlockPos(g.At.X, 26, g.At.Z + 3);
+        BlockPos cellar = o.Offset(1, 0, 1), room = o.Offset(1, 4, 1), fire = o.Offset(0, 3, 0);
+        // unten 3 × 2 × 3, darüber eine Holzdecke als Boden der geheizten Stube
+        g.Build(Dug(o, (x, y, z) => x is >= 0 and < 3 && z is >= 0 and < 3 && y is 0 or 1 or 3 or 4 or 5));
+        g.Build([.. Enumerable.Range(0, 9).Select(i => (o.Offset(i % 3, 2, i / 3), BlockIds.Planks)), (fire, BlockIds.Campfire)]);
+        g.Stand(g.At);
+        double Cellar() => g.Server.ClimateAtForTest(cellar).Air;
         g.Put(fire, ContainerRules.FuelSlot, ItemIds.Charcoal, 64);
         g.Server.LightForTest(fire);
-        g.Ticks(40);
-        Assert.True(System.Math.Abs(Air() - want) < 0.5, $"bei 24 °C draußen heizt ein Feuer nicht zusätzlich ({Air():0.0} °C)");
-        g.Build((fire, BlockIds.Air));
+        foreach (var (outdoor, want) in new[] { (30.0, 5.0), (8.0, 5.0), (3.0, 3.0), (-15.0, -15.0) })
+        {
+            g.Server.AirTemperatureForTest = outdoor;
+            Assert.True(g.Within(20 * 20, () => System.Math.Abs(Cellar() - want) < 1.5), $"draußen {outdoor}: Keller {Cellar():0.0} °C statt {want}, Stube {g.Server.ClimateAtForTest(room).Air:0.0}");
+        }
+        Assert.True(g.Server.ClimateAtForTest(room).Air > 15, "die Stube darüber ist warm");
+    }
 
-        // offene Tür: Es ist kein Raum mehr, das Eis schmilzt wie im Freien
-        Door(true);
-        Assert.True(g.Within(20 * 12, () => System.Math.Abs(Air() - 24) < 0.01 && g.Info(tub).Contains("Kein geschlossener Raum")), $"Tür offen: {Air():0.0}, {g.Info(tub)}");
-        Door(false);
-        Assert.True(g.Within(20 * 40, () => System.Math.Abs(Air() - want) < 0.1), "wieder kühl");
+    [Test]
+    public static void ThingsInsideARoomDoNotCoolIt()
+    {
+        using var g = new Game();
+        var o = g.At.Offset(0, 1, 3);
+        g.Build([.. Hall(o, 5, 3, 5, BlockIds.Planks, BlockIds.Planks)]);
+        var mid = o.Offset(2, 2, 2);
+        var bare = g.Server.RoomFacesForTest(mid)!.Value;
+        g.Build((o.Offset(1, 0, 1), BlockIds.BoardFence), (o.Offset(3, 0, 0), BlockIds.BoardFence), (o.Offset(3, 0, 3), BlockIds.Planks), (o.Offset(3, 1, 3), BlockIds.Planks));
+        g.Ticks(5);
+        var full = g.Server.RoomFacesForTest(mid)!.Value;
+        Assert.True(full.Air == 0 && full.Walls <= bare.Walls + 0.01, $"Zaunpfosten und Pfeiler im Raum: leer {bare}, möbliert {full}");
+        // als Wand hält ein Zaun weiter keine Wärme
+        g.Build((o.Offset(5, 0, 2), BlockIds.BoardFence));
+        g.Ticks(5);
+        Assert.True(g.Server.RoomFacesForTest(mid)!.Value.Air >= Thermal.Fence, "Zaun in der Außenwand");
+    }
 
-        // ein Eimer dazu: Die beiden addieren sich; der Eimer allein kühlt schwächer
-        double both = 24 - RoomHeat.ChillGoal(24, RoomHeat.IceWatts + RoomHeat.BucketWatts, cells), alone = 24 - RoomHeat.ChillGoal(24, RoomHeat.BucketWatts, cells);
-        g.Put(pail, IceVessels.Bucket.Ice, ItemIds.IceLump, 10);
-        Assert.True(both < want - 1 && g.Within(20 * 30, () => System.Math.Abs(Air() - both) < 0.1), $"mit Fass und Eimer {both:0.0} °C, hier {Air():0.0}");
-        g.Server.PutInContainerForTest(tub, Barrels.IceSlot, ItemStack.Empty);
-        Assert.True(alone > want + 1 && g.Within(20 * 60, () => System.Math.Abs(Air() - alone) < 0.1), $"nur mit dem Eimer {alone:0.0} °C, hier {Air():0.0}");
-        g.Put(tub, Barrels.IceSlot, ItemIds.IceLump, 50);
-        g.Server.PutInContainerForTest(pail, IceVessels.Bucket.Ice, ItemStack.Empty);
-        Assert.True(g.Within(20 * 30, () => System.Math.Abs(Air() - want) < 0.1), "wieder das Fass allein");
+    [Test]
+    public static void DeepUnderRockNobodyFreezesOrBoils()
+    {
+        using var g = new Game(fireSpeed: 100);
+        g.Server.AirTemperatureForTest = -20;
+        var o = new BlockPos(g.At.X, 26, g.At.Z + 3);
+        BlockPos hall = o.Offset(4, 1, 4), hole = o.Offset(10, 0, 10);
+        g.Build(Dug(o, (x, y, z) => x is >= 0 and < 9 && z is >= 0 and < 9 && y is >= 0 and < 3 || x == 10 && z == 10 && y is 0 or 1));
+        g.Stand(hole);
+        Assert.True(g.Within(20 * 20, () => System.Math.Abs(g.Server.ClimateAtForTest(hall).Air - Thermal.RockTemperature) < 1), $"ein Saal tief im Fels: {g.Server.ClimateAtForTest(hall).Air:0.0}");
+        g.Ticks(100);
+        // das kleine Loch ist ein Keller: so kalt wie draußen, vom eigenen Körper nicht zum Backofen; der Körper spürt den Fels
+        Assert.True(g.Server.ClimateAtForTest(hole).Air < 10 && g.Server.BodyForTest("Anna") is { } b && b.Felt is > 10 and < 20, $"Loch {g.Server.ClimateAtForTest(hole).Air:0.0}, Körper {g.Server.BodyForTest("Anna")}");
 
-        // Eis weg: Es wird langsam wieder warm
-        g.Server.PutInContainerForTest(tub, Barrels.IceSlot, ItemStack.Empty);
-        g.Ticks(20);
-        Assert.True(Air() < want + 3, $"kurz danach noch {Air():0.0} °C");
-        Assert.True(g.Within(20 * 60, () => Air() > want + 6), "dann wird es warm");
+        // Höhlen und Gänge, die kein Raum sind: ebenfalls etwa 15 °C
+        g.Server.AirTemperatureForTest = null;
+        var tunnel = new BlockPos(g.At.X, 20, g.At.Z + 3);
+        g.Build([.. Enumerable.Range(-2, 24).SelectMany(x => new[] { (tunnel.Offset(x, -1, 0), BlockIds.Granite), (tunnel.Offset(x, 0, 0), BlockIds.Air), (tunnel.Offset(x, 1, 0), BlockIds.Air), (tunnel.Offset(x, 2, 0), BlockIds.Granite) })]);
+        g.Stand(tunnel.Offset(9, 0, 0));
+        Assert.True(g.Within(100, () => g.Server.BodyForTest("Anna") is { InRoom: false } b && System.Math.Abs(b.Felt - Thermal.RockTemperature) < 0.5), $"im Gang: {g.Server.BodyForTest("Anna")}");
+    }
+
+    [Test]
+    public static void AStoneHutInSummerDoesNotChillItsOwner()
+    {
+        using var g = new Game();
+        g.Server.AirTemperatureForTest = 22;
+        var o = g.At.Offset(0, 1, 3);
+        g.Build([.. Hall(o, 5, 3, 5, BlockIds.Granite, BlockIds.Granite)]);
+        g.Stand(o.Offset(2, 0, 2));
+        Assert.True(g.Within(100, () => g.Server.BodyForTest("Anna") is { InRoom: true } b && b.Felt >= Vitals.ComfortMin), $"Steinhütte: {g.Server.BodyForTest("Anna")}");
+        Assert.True(g.Server.ClimateAtForTest(o.Offset(2, 1, 2)).Air < 8, "für Vorräte bleibt sie ein Keller");
     }
 }

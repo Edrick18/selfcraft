@@ -491,12 +491,12 @@ public static class ArmorParts
 
     private static float WarmthOf(ArmorPiece zone, ArmorStuff stuff) => (zone, stuff == ArmorStuff.Fur) switch
     {
-        (ArmorPiece.Helmet, false) => 0.5f,
-        (ArmorPiece.Helmet, true) => 1f,
-        (ArmorPiece.Chest, false) => 1.5f,
-        (ArmorPiece.Chest, true) => 2.5f,
-        (_, false) => 1f,
-        _ => 2f,
+        (ArmorPiece.Helmet, false) => 1.5f,
+        (ArmorPiece.Helmet, true) => 3f,
+        (ArmorPiece.Chest, false) => 4.5f,
+        (ArmorPiece.Chest, true) => 7.5f,
+        (_, false) => 3f,
+        _ => 6f,
     };
 
     public static bool Broken(ItemStack part) => Info(part.Id) is { } i && part.Data >= i.Durability;
@@ -606,7 +606,7 @@ public static class ArmorParts
     /// <summary>Wärme des Polsters und des Bärenfells in °C.</summary>
     public static float PieceWarmth(IReadOnlyList<ItemStack> parts, ArmorPiece zone) =>
         Sum(parts, i => i.Form == ArmorForm.Padding ? WarmthOf(zone, i.Stuff)
-            : i.Form == ArmorForm.Pelt ? i.Stuff == ArmorStuff.PolarBear ? 1.5f : 1f : 0); // Bärenfell wärmt obendrauf (Vintage Story)
+            : i.Form == ArmorForm.Pelt ? i.Stuff == ArmorStuff.PolarBear ? 4.5f : 3f : 0); // Bärenfell wärmt obendrauf (Vintage Story)
 
     private static float Sum(IReadOnlyList<ItemStack> parts, Func<ArmorPartInfo, float> value, bool alsoBroken = false)
     {

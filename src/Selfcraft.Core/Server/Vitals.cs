@@ -19,14 +19,16 @@ public enum DamageCause : byte
     Smoke,  // Rauch im geschlossenen Raum
     Poison, // giftiger Pilz
     Explosion, // Bombe (Content/Blasting)
+    Heatstroke, // Hitzschlag
 }
 
 /// <summary>
 /// Was der Server für einen Takt über den Spieler weiß. <paramref name="Felt"/> ist die gefühlte Temperatur (mit Kleidung, Raum und
-/// Feuer, siehe <see cref="Vitals.FeltTemperature"/>); ohne Angabe die Lufttemperatur.
+/// Feuer, siehe <see cref="Vitals.FeltTemperature"/>); ohne Angabe die Lufttemperatur. <paramref name="HoursPerSecond"/> sind die Spielstunden je
+/// Sekunde: In ihnen rechnen Kälte und Hitze (voreingestellt bei 48 Minuten je Tag).
 /// </summary>
 public readonly record struct VitalsInput(double Speed, bool HeadInWater, double Temperature, double? Felt = null, bool NearHeat = false, double HungerFactor = 1, double Recovery = 1, bool Buried = false,
-    bool InSmoke = false);
+    bool InSmoke = false, double HoursPerSecond = 1.0 / 120);
 
 /// <summary>
 /// Lebenswerte eines Spielers nach dem Vorbild von Vintage Story: Sättigung bis 1500, fünf Nährstoffgruppen,
@@ -92,49 +94,92 @@ public sealed class Vitals
     /// <summary>So viele Sekunden wirkt ein Eis bei Hitze noch nach (<see cref="IceCream.RefreshSeconds"/>): Man zehrt weniger.</summary>
     public float Refreshed { get; set; }
 
-    // ---------------- Körpertemperatur (Vintage-Treue 6, Teil 4) ----------------
+    // ---------------- Körpertemperatur (wie in RimWorld: Unterkühlung und Hitzschlag in Stufen) ----------------
 
     /// <summary>Normale Körpertemperatur.</summary>
     public const float NormalBodyTemperature = 37;
 
-    /// <summary>Darunter friert der Spieler und nimmt Schaden (Vintage Story, „true winters“: 33,4 °C).</summary>
+    /// <summary>So kalt heißt durchgefroren (Stufe 3); nahe daran schläft man nicht ein.</summary>
     public const float FreezingBodyTemperature = 33.4f;
 
-    /// <summary>Tiefer sinkt sie nicht.</summary>
-    public const float MinBodyTemperature = 30;
+    /// <summary>Hier endet es tödlich: so kalt und so heiß.</summary>
+    public const float MinBodyTemperature = 27, MaxBodyTemperature = 43;
 
-    /// <summary>Ohne Schutz hält man bis zu dieser gefühlten Temperatur aus, ohne auszukühlen (Vintage Story: 0 °C).</summary>
-    public const double ColdThreshold = 0;
+    /// <summary>Ohne Kleidung fühlt man sich zwischen diesen Temperaturen wohl (RimWorld: 16 bis 26 °C).</summary>
+    public const double ComfortMin = 16, ComfortMax = 26;
 
-    /// <summary>Ab dieser gefühlten Temperatur kühlt man in einer Welt mit diesen Regeln aus („Kälte ertragen“).</summary>
-    public static double ColdFrom(WorldSettings rules) => ColdThreshold - rules.BodyTemperatureResistance;
+    /// <summary>So weit unter dem Wohlfühlbereich beginnt die Unterkühlung, so weit darüber der Hitzschlag.</summary>
+    public const double HarmBeyond = 10;
 
-    /// <summary>Auskühlen je Sekunde und Grad unter der Schwelle (bei −10 °C in drei Minuten von 37 auf 33,4 °C; vorläufig).</summary>
-    public const double CoolPerDegreeSecond = 0.002;
-
-    /// <summary>Aufwärmen je Sekunde, wenn es warm genug ist; am Feuer doppelt so schnell (vorläufig).</summary>
-    public const double WarmPerSecond = 0.05;
-
-    /// <summary>Kälteschaden: so viel alle zehn Sekunden (Vintage Story: 0,2).</summary>
-    public const float ColdDamage = 0.2f;
-
-    /// <summary>Ein geschlossener Raum hält mindestens so warm (Vintage Story: Räume liegen 1 °C über dem Gefrierpunkt).</summary>
-    public const double RoomMinimum = 1;
-
-    /// <summary>Neben einer Wärmequelle fühlt es sich um so viel wärmer an (vorläufig).</summary>
-    public const double HeatBonus = 15;
-
-    /// <summary>In einem vom Herd geheizten Haus fühlt es sich nie kälter an als so (angenehm, vorläufig).</summary>
-    public const double HeatedHouseMinimum = 20;
+    /// <summary>Untere Grenze des Wohlfühlbereichs in einer Welt mit diesen Regeln („Kälte ertragen“ senkt sie).</summary>
+    public static double ComfortMinFor(WorldSettings rules) => ComfortMin - rules.BodyTemperatureResistance;
 
     /// <summary>
-    /// Gefühlte Temperatur wie in Vintage Story: draußen Luft plus Wärme der Kleidung; in einem geschlossenen Raum hilft die Kleidung
-    /// nicht, aber es wird nicht kälter als <see cref="RoomMinimum"/>; neben einem Feuer <see cref="HeatBonus"/> mehr.
+    /// Gefühlte Temperatur: Kleidung gegen Kälte (<paramref name="cold"/> Grad) hebt bis an <see cref="ComfortMin"/>, Kleidung gegen Hitze
+    /// (<paramref name="shade"/>) senkt bis an <see cref="ComfortMax"/>; Nässe kühlt; neben einem Feuer im Freien <see cref="HeatBonus"/> mehr,
+    /// höchstens bis <see cref="FireComfort"/>.
     /// </summary>
-    public static double FeltTemperature(double air, double warmth, bool inRoom, bool nearHeat)
+    public static double FeltTemperature(double air, double cold, double shade = 0, double wetChill = 0, bool nearFire = false)
     {
-        double felt = inRoom ? System.Math.Max(air, RoomMinimum) : air + warmth;
-        return nearHeat ? felt + HeatBonus : felt;
+        double felt = air < ComfortMin ? System.Math.Min(ComfortMin, air + cold) : air > ComfortMax ? System.Math.Max(ComfortMax, air - shade) : air;
+        felt -= wetChill;
+        return nearFire && felt < FireComfort ? System.Math.Min(FireComfort, felt + HeatBonus) : felt;
+    }
+
+    /// <summary>Neben einer Wärmequelle im Freien fühlt es sich um so viel wärmer an, höchstens bis auf angenehme Wärme.</summary>
+    public const double HeatBonus = 15, FireComfort = 21;
+
+    /// <summary>Schwere der Unterkühlung bzw. des Hitzschlags, 0 bis 1 (tödlich).</summary>
+    public static double ColdSeverity(float body) => System.Math.Clamp((NormalBodyTemperature - body) / (NormalBodyTemperature - MinBodyTemperature), 0, 1);
+
+    public static double HeatSeverity(float body) => System.Math.Clamp((body - NormalBodyTemperature) / (MaxBodyTemperature - NormalBodyTemperature), 0, 1);
+
+    /// <summary>Ab diesen Schweren beginnen die Stufen 1 bis 4 (RimWorld).</summary>
+    private static readonly double[] Stages = [0.04, 0.2, 0.35, 0.62];
+
+    private static int StageOf(double severity) => Stages.Count(s => severity > s + 1e-6);
+
+    public static int ColdStage(float body) => StageOf(ColdSeverity(body));
+
+    public static int HeatStage(float body) => StageOf(HeatSeverity(body));
+
+    private static readonly double[] ColdWalk = [0, 0, 0.1, 0.3, 0.6], ColdWork = [0, 0.08, 0.2, 0.5, 0.8], HeatWalk = [0, 0, 0.1, 0.3, 0.6], HeatWork = [0, 0.05, 0.1, 0.2, 0.6];
+
+    /// <summary>So viel langsamer geht und arbeitet man mit diesem Körper (Anteile 0 bis 1).</summary>
+    public static (double Walk, double Work) TemperatureSlowdown(float body)
+    {
+        int cold = ColdStage(body), heat = HeatStage(body);
+        return (System.Math.Max(ColdWalk[cold], HeatWalk[heat]), System.Math.Max(ColdWork[cold], HeatWork[heat]));
+    }
+
+    /// <summary>
+    /// Schwere nach <paramref name="hours"/> Spielstunden bei gefühlten <paramref name="felt"/> Grad. Die Zahlen sind die von RimWorld je 60 Takte,
+    /// 41,67-mal je Spielstunde: Die Unterkühlung wächst jenseits der Grenze mit dem Abstand, der Hitzschlag ebenso; im Wohlfühlbereich heilt beides.
+    /// </summary>
+    private static double Cold(double severity, double felt, double comfortMin, double hours)
+    {
+        const double perHour = 2500.0 / 60;
+        double beyond = comfortMin - HarmBeyond - felt;
+        if (beyond > 0) return severity + System.Math.Max(0.00075, beyond * 0.0000645) * perHour * hours;
+        return felt >= comfortMin && severity > 0 ? System.Math.Max(0, severity - System.Math.Clamp(severity * 0.027, 0.0015, 0.015) * perHour * hours) : severity;
+    }
+
+    private static double Heat(double severity, double felt, double hours)
+    {
+        const double perHour = 2500.0 / 60;
+        double beyond = felt - (ComfortMax + HarmBeyond);
+        if (beyond > 0) return severity + System.Math.Max(0.000375, HeatCurve(beyond) * 0.0000645) * perHour * hours;
+        return felt <= ComfortMax && severity > 0 ? System.Math.Max(0, severity - System.Math.Clamp(severity * 0.027, 0.0015, 0.015) * perHour * hours) : severity;
+    }
+
+    /// <summary>Wie stark große Hitze zählt (RimWorld): erst gleich dem Abstand, dann immer flacher.</summary>
+    private static double HeatCurve(double degrees)
+    {
+        (double X, double Y)[] curve = [(0, 0), (25, 25), (50, 40), (100, 60), (200, 80), (400, 100), (1000, 140), (4000, 250)];
+        for (int i = 1; i < curve.Length; i++)
+            if (degrees <= curve[i].X)
+                return curve[i - 1].Y + (degrees - curve[i - 1].X) / (curve[i].X - curve[i - 1].X) * (curve[i].Y - curve[i - 1].Y);
+        return curve[^1].Y;
     }
 
     public float BodyTemperature { get; set; } = NormalBodyTemperature;
@@ -214,8 +259,6 @@ public sealed class Vitals
 
     public bool Freezing => BodyTemperature < FreezingBodyTemperature;
 
-    private double _coldTimer;
-
     /// <summary>Jede volle Nährstoffgruppe gibt so viele Lebenspunkte dazu (Vintage Story: 2,5, zusammen bis 12,5).</summary>
     public const float HealthPerNutrient = 2.5f;
 
@@ -260,23 +303,8 @@ public sealed class Vitals
         double rate = BaseHungerPerSecond + (input.Speed > 5.0 ? SprintHungerPerSecond : input.Speed > 1.0 ? WalkHungerPerSecond : 0);
         rate *= _settings.HungerSpeed;
         rate *= HungerModifier(input);
-        double cold = ColdFrom(_settings);
-
-        // Körpertemperatur: unter der Schwelle kühlt man aus, sonst wärmt man sich wieder auf; zu kalt tut es weh.
-        if (felt < cold)
-            BodyTemperature = (float)System.Math.Max(MinBodyTemperature, BodyTemperature - (cold - felt) * CoolPerDegreeSecond * dt);
-        else if (BodyTemperature < NormalBodyTemperature)
-            BodyTemperature = (float)System.Math.Min(NormalBodyTemperature, BodyTemperature + WarmPerSecond * (input.NearHeat ? 2 : 1) * dt);
-        if (Freezing)
-        {
-            _coldTimer += dt;
-            if (_coldTimer >= 10)
-            {
-                _coldTimer = 0;
-                Hurt(ColdDamage, DamageCause.Cold, damage);
-            }
-        }
-        else _coldTimer = 0;
+        TickBody(felt, dt * input.HoursPerSecond, damage);
+        if (IsDead) return;
         Spend((float)(rate * dt));
 
         if (Satiety <= 0)
@@ -323,6 +351,27 @@ public sealed class Vitals
             Air = (float)System.Math.Min(MaxAir, Air + dt * 4);
         }
         TickPoison(dt, damage);
+    }
+
+    /// <summary>Körpertemperatur: Unterkühlung oder Hitzschlag wachsen und heilen; am Ende der vierten Stufe ist man tot.</summary>
+    private void TickBody(double felt, double hours, List<(float Amount, DamageCause Cause)> damage)
+    {
+        double comfort = ComfortMinFor(_settings);
+        // es gibt immer nur eines von beiden: erst klingt das eine ab, dann beginnt das andere
+        if (BodyTemperature > NormalBodyTemperature || BodyTemperature == NormalBodyTemperature && felt > ComfortMax + HarmBeyond)
+        {
+            double sev = Heat(HeatSeverity(BodyTemperature), felt, hours);
+            if (felt < comfort - HarmBeyond) sev = 0;
+            BodyTemperature = (float)(NormalBodyTemperature + System.Math.Min(1, sev) * (MaxBodyTemperature - NormalBodyTemperature));
+            if (sev >= 1) Hurt(Health, DamageCause.Heatstroke, damage);
+        }
+        else
+        {
+            double sev = Cold(ColdSeverity(BodyTemperature), felt, comfort, hours);
+            if (felt > ComfortMax + HarmBeyond) sev = 0;
+            BodyTemperature = (float)(NormalBodyTemperature - System.Math.Min(1, sev) * (NormalBodyTemperature - MinBodyTemperature));
+            if (sev >= 1) Hurt(Health, DamageCause.Cold, damage);
+        }
     }
 
     /// <summary>Anstrengung außerhalb des Takts, etwa ein Schlag: zehrt wie der Hunger selbst.</summary>
@@ -378,6 +427,7 @@ public sealed class Vitals
         Satiety = System.Math.Max(Satiety, RespawnSatiety);
         Air = MaxAir;
         Drunk = Refreshed = Wetness = 0;
+        BodyTemperature = NormalBodyTemperature;
         RegenPool = RegenSeconds = PoisonPool = PoisonSeconds = 0;
         _starveTimer = _drownTimer = 0;
     }
@@ -398,6 +448,7 @@ public sealed class Vitals
         DamageCause.Poison => "an einem giftigen Pilz gestorben",
         DamageCause.Fire => "in den Flammen umgekommen",
         DamageCause.Explosion => "bei einer Sprengung umgekommen",
+        DamageCause.Heatstroke => "am Hitzschlag gestorben",
         _ => "gestorben",
     };
 }

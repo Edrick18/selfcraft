@@ -22,12 +22,12 @@ public static class ApiaryItems
 
     public static IEnumerable<ItemDef> Defs()
     {
-        static ItemDef Wear(ushort id, string key, string name, ArmorPiece piece, float warmth) =>
-            new(id, key, name, Modern.IconTile(id), Armor: new(piece, 0, ClothesDurability, Warmth: warmth));
+        static ItemDef Wear(ushort id, string key, string name, ArmorPiece piece, float warmth, float cooling = 0) =>
+            new(id, key, name, Modern.IconTile(id), Armor: new(piece, 0, ClothesDurability, Warmth: warmth, Cooling: cooling));
         yield return new(ItemIds.Smoker, "bee_smoker", "Rauchgerät", Modern.IconTile(ItemIds.Smoker), Tool: new(ToolKind.None, 1, Apiary.SmokerUses, ItemRegistry.FistDamage));
-        yield return Wear(ItemIds.BeeHat, "bee_hat", "Imkerhut", ArmorPiece.Helmet, 0.6f);
-        yield return Wear(ItemIds.BeeJacket, "bee_jacket", "Imkerjacke", ArmorPiece.Chest, 1.8f);
-        yield return Wear(ItemIds.BeeTrousers, "bee_trousers", "Imkerhose", ArmorPiece.Legs, 1.3f);
+        yield return Wear(ItemIds.BeeHat, "bee_hat", "Imkerhut", ArmorPiece.Helmet, 1, 5);
+        yield return Wear(ItemIds.BeeJacket, "bee_jacket", "Imkerjacke", ArmorPiece.Chest, 4);
+        yield return Wear(ItemIds.BeeTrousers, "bee_trousers", "Imkerhose", ArmorPiece.Legs, 4);
         yield return new(ItemIds.WaxCloth, "wax_cloth", "Wachstuch", Modern.IconTile(ItemIds.WaxCloth), Tool: new(ToolKind.None, 1, Wrapping.Uses, ItemRegistry.FistDamage));
         foreach (var (id, key, name) in new[]
                  {

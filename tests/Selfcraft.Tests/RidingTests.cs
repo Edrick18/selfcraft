@@ -248,7 +248,11 @@ public static class RidingTests
     // ---------------- Zähmen und Reiten ----------------
 
     private static int Deer(BagServerTests.Game game, int dx, int dz) =>
-        game.Server.SpawnAnimalForTest(EntityKind.Deer, Livestock.Female, game.Feet.Offset(dx, 0, dz).Center, breed: Breeds.RedDeer);
+        game.Server.SpawnAnimalForTest(EntityKind.Wapiti, Livestock.Female, game.Feet.Offset(dx, 0, dz).Center);
+
+    /// <summary>Das Kalb des Reittiers.</summary>
+    private static int WapitiCalf(BagServerTests.Game game, int dx, int dz) =>
+        game.Server.SpawnAnimalForTest(EntityKind.Wapiti, Livestock.Baby, game.Feet.Offset(dx, 0, dz).Center);
 
     /// <summary>Eine lange, freie Bahn nach Norden.</summary>
     private static void Track(BagServerTests.Game game, int length = 28)
@@ -316,7 +320,7 @@ public static class RidingTests
     {
         using var game = new BagServerTests.Game();
         var server = game.Server;
-        int calf = Calf(game, 3, 0);
+        int calf = WapitiCalf(game, 3, 0);
         server.FeedCalfForTest(calf, Mounts.TamePortions - 1);
         Assert.True(server.AnimalForTest(calf) is { Variant: Livestock.Baby, Tame: true }, "nach elf Portionen noch ein Kalb");
         Assert.True(server.MountForTest(calf) is null, "noch kein Reittier");
@@ -463,16 +467,19 @@ public static class RidingTests
                 int deer = Deer(game, 2, 0);
                 server.MakeMountForTest(deer, Tack.Saddle | Tack.Bridle | Tack.Tamed);
                 breaks = server.MountForTest(deer)!.Value.Needed;
+                // ein Rothirsch, gezähmt bevor der Wapiti kam
+                server.MakeMountForTest(server.SpawnAnimalForTest(EntityKind.Deer, Livestock.Female, game.Feet.Offset(-3, 0, 0).Center, breed: Breeds.RedDeer), Tack.Saddle | Tack.Tamed);
                 server.SaveForTest();
             }
             using (var game = new BagServerTests.Game(dir))
             {
                 var server = game.Server;
-                game.Wait(() => server.AnimalsOfKindForTest(EntityKind.Deer).Length == 1, "der Hirsch ist wieder da");
-                int deer = server.AnimalsOfKindForTest(EntityKind.Deer)[0];
+                game.Wait(() => server.AnimalsOfKindForTest(EntityKind.Wapiti).Length == 1 && server.AnimalsOfKindForTest(EntityKind.Deer).Length == 1, "beide sind wieder da");
+                Assert.True(server.MountForTest(server.AnimalsOfKindForTest(EntityKind.Deer)[0]) is { Tack: Tack.Saddle | Tack.Tamed }, "der alte Rothirsch bleibt Reittier");
+                int deer = server.AnimalsOfKindForTest(EntityKind.Wapiti)[0];
                 Assert.True(server.MountForTest(deer) is { Tack: Tack.Saddle | Tack.Bridle | Tack.Tamed } kept && kept.Needed == breaks, "mit Sattel, Zaum und zahm");
                 server.KillForTest(deer);
-                game.Wait(() => server.AnimalsOfKindForTest(EntityKind.Deer).Length == 0, "tot");
+                game.Wait(() => server.AnimalsOfKindForTest(EntityKind.Wapiti).Length == 0, "tot");
                 var lying = server.LooseStacksForTest();
                 Assert.True(lying.Any(x => x.Id == Tacks.Saddle) && lying.Any(x => x.Id == Tacks.Bridle), "Sattel und Zaum liegen da");
             }

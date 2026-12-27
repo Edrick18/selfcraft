@@ -48,9 +48,15 @@ public static class Traps
         new("Hirschkalb", (0, 0.2), (0.4, 0)),
         new("Rentierkalb", (0, 0.2), (0.4, 0)),
         new("Kalb", (0, 0.2), (0.4, 0)), // Rinder gibt es dort nicht: wie das Kitz
+        new("Fuchs", (0, 0.5), (0.7, 0)), // auch ausgewachsen (trappable)
+        new("Fuchswelpe", (0.5, 0.1), (0, 0)),
+        new("Waschbärjunges", (0.5, 0.05), (0, 0)),
+        new("Hyänenwelpe", (0.5, 0.1), (0, 0)),
+        new("Gazellenkitz", (0, 0.3), (0.5, 0)),
+        new("Wapitikalb", (0, 0.2), (0.4, 0)),
     ];
 
-    public const int FawnOfRed = 9; // „Hirschkalb“: aus ihm wird das Reittier
+    public const int FawnOfRed = 9; // „Hirschkalb“ (vor dem Wapiti das Kalb des Reittiers)
 
     public static ushort Block(TrapKind trap, int state) => (ushort)(BlockIds.ContentFrom + (int)ContentId.Riding * ContentPacks.BlocksPerPack + (int)trap * PerTrap + state);
 
@@ -88,6 +94,7 @@ public static class Traps
     {
         EntityKind.Chicken => variant switch { Chickens.Hen => 0, Chickens.Rooster => 1, _ => 2 },
         EntityKind.Hare => 3,
+        EntityKind.Fox when !Livestock.IsYoung(variant) => 12,
         _ when !Livestock.IsYoung(variant) => -1,
         EntityKind.Goat => 4,
         EntityKind.Sheep => 5,
@@ -95,6 +102,11 @@ public static class Traps
         EntityKind.Wolf => 7,
         EntityKind.Deer => breed switch { Breeds.Roe => 8, Breeds.RedDeer => FawnOfRed, Breeds.Reindeer => 10, _ => -1 }, // Elchkälber fängt man nicht
         EntityKind.Cattle => 11,
+        EntityKind.Fox => 13,
+        EntityKind.Raccoon => 14,
+        EntityKind.Hyena => 15,
+        EntityKind.Gazelle => 16,
+        EntityKind.Wapiti => 17,
         _ => -1,
     };
 
@@ -121,6 +133,10 @@ public static class Traps
             EntityKind.Wolf => (0, basket ? 0.7 : 0.05),
             EntityKind.Cattle => (0, basket ? 0.6 : 0.1),
             EntityKind.Bear => (0, basket ? 0.95 : 0.5),
+            EntityKind.Raccoon => (0, basket ? 0.5 : 0),
+            EntityKind.Hyena => (0, basket ? 0.7 : 0.1),
+            EntityKind.Gazelle => (0, basket ? 0.5 : 0),
+            EntityKind.Wapiti => (0, basket ? 0.6 : 0.15),
             _ => null,
         };
     }
@@ -130,12 +146,13 @@ public static class Traps
     {
         EntityKind.Chicken => Farming.IsFeedFor(kind, item),
         EntityKind.Hare => item != ItemIds.Parsnip && ItemRegistry.Exists(item) && ItemRegistry.Get(item).Food is { Group: FoodGroup.Vegetable },
-        EntityKind.Wolf => Hunger.Eats(item),
+        EntityKind.Wolf or EntityKind.Fox or EntityKind.Hyena => Hunger.Eats(item),
         _ => Livestock.Eats(kind, item),
     };
 
     private static readonly EntityKind[] Lured =
-        [EntityKind.Chicken, EntityKind.Hare, EntityKind.Goat, EntityKind.Sheep, EntityKind.Pig, EntityKind.Deer, EntityKind.Wolf, EntityKind.Cattle, EntityKind.Bear];
+        [EntityKind.Chicken, EntityKind.Hare, EntityKind.Goat, EntityKind.Sheep, EntityKind.Pig, EntityKind.Deer, EntityKind.Wolf, EntityKind.Cattle, EntityKind.Bear,
+         EntityKind.Fox, EntityKind.Raccoon, EntityKind.Hyena, EntityKind.Gazelle, EntityKind.Wapiti];
 
     /// <summary>
     /// Taugt das als Köder für diese Falle? Alles, was wenigstens eines der Tiere frisst. In der Kiste rutschen Körner durch die Latten
