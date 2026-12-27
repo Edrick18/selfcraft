@@ -72,7 +72,10 @@ public static class ShieldTests
         Recipes.CheckDistinct();
         foreach (var (metal, size, id) in All())
         {
-            var recipe = ItemCatalog.RecipesFor(id).Single();
+            // Der Holzbuckler hat als einziger zwei Wege: aus einem Stamm gespalten oder aus Bambus geflochten (Paket Forage)
+            var recipes = ItemCatalog.RecipesFor(id).ToList();
+            Assert.Equal(metal is null && size == ShieldSize.Buckler ? 2 : 1, recipes.Count, $"Rezepte für {ItemRegistry.Get(id).Name}");
+            var recipe = recipes[0];
             if (metal is null && size == ShieldSize.Buckler)
             {
                 // schon in der Steinzeit: mit dem Beil aus einem Stamm gespalten, ohne Bretter
@@ -91,7 +94,7 @@ public static class ShieldTests
         }
         foreach (var metal in Shields.Stuffs)
         {
-            var cost = Shields.Sizes.Select(s => ItemCatalog.RecipesFor(Shields.Of(metal, s)).Single().Inputs.Length).ToList();
+            var cost = Shields.Sizes.Select(s => ItemCatalog.RecipesFor(Shields.Of(metal, s)).First().Inputs.Length).ToList();
             Assert.True(cost[0] < cost[1] && cost[1] < cost[2], "größer kostet mehr");
         }
     }

@@ -37,7 +37,7 @@ public static class ClayArmorTests
         worn[ArmorRules.ClothingFirst + 2] = new ItemStack(ItemIds.FurLeggings, 1);
         worn[ArmorRules.ClothingFirst + 3] = new ItemStack(ItemIds.FurBoots, 1);
         Assert.True(System.Math.Abs(ArmorRules.Protection(worn) - Metals.SetProtection(Metal.Iron)) < 1e-4, "volle Eisenrüstung aus drei Teilen");
-        Assert.Equal(11f, (float)ArmorRules.Warmth(worn), "Fellkleidung (8 °C) und das Polster der Rüstung (3 °C) wärmen zusammen");
+        Assert.Equal(43f, (float)ArmorRules.Warmth(worn), "Fellkleidung (34 °C) und das Polster der Rüstung (9 °C) wärmen zusammen");
 
         // Alte Metallstiefel: aus dem Katalog verschwunden, im Raster in zwei Bleche zerlegt
         ushort boots = Metals.Armor(Metal.Bronze, ArmorPiece.Boots);

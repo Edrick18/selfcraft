@@ -169,7 +169,8 @@ public static partial class Models
             Emit(fire, [.. IconFlames(itemId)], -0.5f, -0.5f, -0.5f, 1, 0);
             return fire;
         }
-        bool electric = World.Electrics.Is(itemId) && !Modern.Is(itemId) && itemId != BlockIds.Construct;
+        bool electric = World.Electrics.Is(itemId) && !Modern.Is(itemId) && itemId != BlockIds.Construct
+            && !Content.Explore.ExploreIds.IsVersetzer(itemId); // hat ein eigenes Modell (Paket Erkunden); das Strom-Symbol wäre nur eine glatte Platte
         bool turning = LookOf(itemId) == ItemLook.Flat && !HasForm(itemId); // in der Hand nur ein ausgestanztes Bild
         if (!electric && !turning) return Item(itemId);
         var m = new MeshData();
