@@ -48,6 +48,9 @@ public static class Drinks
 
         /// <summary>Gibt nur Sättigung, keine Nährwerte (Gebranntes und Met).</summary>
         public bool NoNutrition => Distilled || Plain;
+
+        /// <summary>Getränke der Pakete: Kachel ihres Spiegels, gezählt ab der ersten Kachel des Pakets (Orchard); −1 sonst.</summary>
+        public int Surface { get; init; } = -1;
     }
 
     public static readonly Drink[] All =
@@ -67,12 +70,14 @@ public static class Drinks
         new("Met", ItemIds.MeadLiquid, ItemIds.BucketMead, ItemIds.CupMead, Alcohol: FermentedAlcohol, Plain: true),
         // Stoffe aus der Natur: zum Brennen, nicht zum Trinken; es kommt aber aus derselben Presse
         new("Leinöl", ItemIds.LinseedOil, ItemIds.BucketLinseedOil, 0, ItemIds.FlaxGrain, FruitCount: StuffItems.GrainPerLiter, FruitLiters: 1),
+        // Obstbäume: Säfte, Weine und Olivenöl (Content/Orchard)
+        .. Content.Orchard.OrchardItems.DrinkList(),
     ];
 
     public static Drink? ByLiquid(ushort id) => Find(d => d.Liquid == id);
     public static Drink? ByBucket(ushort id) => Find(d => d.Bucket == id);
     public static Drink? ByCup(ushort id) => id == 0 ? null : Find(d => d.Cup == id);
-    public static Drink? ByFruit(ushort id) => id == 0 ? null : Find(d => d.Fruit == BerryItems.Canonical(id)); // leere Hand ist keine Frucht; jede Beere gibt Beerensaft
+    public static Drink? ByFruit(ushort id) => id == 0 ? null : Find(d => d.Fruit == BerryItems.Canonical(Content.Orchard.OrchardItems.Canonical(id))); // leere Hand ist keine Frucht; jede Beere gibt Beerensaft
 
     /// <summary>Körner, aus denen man Keimkorn und damit Malz macht.</summary>
     public static readonly ushort[] Grains = [ItemIds.Wheat, ItemIds.Rye, ItemIds.Rice, ItemIds.Amaranth];

@@ -21,11 +21,11 @@ public sealed partial class GameServer
         for (int dz = -1; dz <= 1; dz++)
         for (int dx = -1; dx <= 1; dx++)
         {
-            if (_world.GetBlock(core.Offset(dx, 1, dz)) != BlockIds.FireBrickWall) roof++;
+            if (!Content.OreIds.IsFurnaceWall(_world.GetBlock(core.Offset(dx, 1, dz)))) roof++;
             if (dx == 0 && dz == 0) continue;
             ushort b = _world.GetBlock(core.Offset(dx, 0, dz));
             bool side = dx == 0 || dz == 0;
-            if (b != BlockIds.FireBrickWall && !(side && b == BlockIds.FurnaceHatch)) ring++;
+            if (!Content.OreIds.IsFurnaceWall(b) && !(side && b == BlockIds.FurnaceHatch)) ring++;
         }
         if (ring == 0 && roof == 0) return null;
         var parts = new List<string>();
@@ -85,7 +85,7 @@ public sealed partial class GameServer
             // Gut gedämmt: Brennstoff hält hier länger. Geht das Feuer aus, bleibt die Zeit stehen, aber nicht verloren.
             double progress = c.Progress;
             int phase = c.Phase;
-            if (!BurnFurnace(c, dt / Smithing.CementFuelFactor))
+            if (!BurnFurnace(c, dt / (Smithing.CementFuelFactor * RefractoryBonus(c.Pos, [1, 0]))))
             {
                 c.Progress = progress;
                 c.Phase = phase;
@@ -143,7 +143,7 @@ public sealed partial class GameServer
             {
                 var p = center.Offset(dx, dy, dz);
                 if (dx == 0 && dy == 0 && dz == 0 || p == door) continue;
-                if (_world.GetBlock(p) != BlockIds.FireBrickWall) missing++;
+                if (!Content.OreIds.IsFurnaceWall(_world.GetBlock(p))) missing++;
             }
             if (missing < best.Missing) best = (center, missing);
         }
@@ -293,7 +293,7 @@ public sealed partial class GameServer
             bool side = dx == 0 || dz == 0;
             if (side && p == blower) continue;
             if (side && b == BlockIds.TapHole && !tap) { tap = true; continue; }
-            if (b == BlockIds.FireBrickWall) continue;
+            if (Content.OreIds.IsFurnaceWall(b)) continue;
             if (side) freeSides++;
             else walls++;
         }
@@ -304,7 +304,7 @@ public sealed partial class GameServer
         {
             ushort b = _world.GetBlock(hearth.Offset(dx, dy, dz));
             if (dx == 0 && dz == 0) { if (b != BlockIds.Air) shaft++; }
-            else if (b != BlockIds.FireBrickWall) walls++;
+            else if (!Content.OreIds.IsFurnaceWall(b)) walls++;
         }
         if (blower is not null && tap && walls == 0 && shaft == 0) return null;
         var parts = new List<string>();
@@ -353,7 +353,7 @@ public sealed partial class GameServer
                 changed = true;
             }
         }
-        return BurnFurnace(c, dt) ? changed : true;
+        return BurnFurnace(c, dt / RefractoryBonus(c.Pos, [0, 1, 2])) ? changed : true;
     }
 
     private string BlastInfo(BlockContainer c)

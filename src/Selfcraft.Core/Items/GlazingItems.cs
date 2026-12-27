@@ -110,7 +110,7 @@ public static class GlazingItems
     public static string Help(ushort id) => id switch
     {
         ItemIds.Glass => $"Aus Glasgemenge (Sand und Holzasche): im Tiegel in der Esse schmelzen und in die Gussform (Scheibe) gießen, später im Elektroofen. Für Fenster, Dächer und Geräte",
-        ItemIds.GoldIngot => $"Aus {GoldOrePerIngot} Golderzbrocken oder {NuggetsPerIngot} Goldnuggets: im Tiegel schmelzen und in die Barrenform gießen, später im Elektroofen. Zu weich für Werkzeuge, leitet aber sehr gut",
+        ItemIds.GoldIngot => $"Aus {GoldOrePerIngot} Golderzbrocken oder {NuggetsPerIngot} Goldnuggets: im Tiegel schmelzen und in die Barrenform gießen, später im Elektroofen. Weich als Werkzeug, leitet aber sehr gut",
         ItemIds.GlassBatch => $"Drei Teile Sand, ein Teil Holzasche. {BatchesPerPane} geben im Tiegel eine Scheibe Glas",
         ItemIds.RawPaneMold => "Aus Ton geformt, in der Brenngrube wird daraus die Gussform (Scheibe)",
         ItemIds.PaneMold => "Eine breite, flache Wanne aus gebranntem Ton, nur für Glas",

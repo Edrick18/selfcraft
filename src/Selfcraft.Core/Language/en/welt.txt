@@ -376,7 +376,7 @@ Brenngrube mit Trockengras
 	Pit kiln with dry grass
 Brennstoff
 	Fuel
-# {0} Blooms(v.Blooms), {1} v.Hours
+# {0} v.Hot ? Ingots(v.Blooms) : Blooms(v.Blooms), {1} v.Hours
 Brennt: {0}, {1}.
 	Burning: {0}, {1}.
 # {0} woods[w].Name
@@ -814,10 +814,10 @@ fertig, dahinter ist kein Platz
 	done, no space behind it
 Fertig:
 	Done:
-# {0} Blooms(done.Count)
+# {0} done.Id == ItemIds.Bloom ? Blooms(done.Count) : Ingots(done.…
 Fertig: {0}
 	Done: {0}
-# {0} Blooms(done.Count)
+# {0} done.Id == ItemIds.Bloom ? Blooms(done.Count) : Ingots(done.…
 Fertig: {0}, glühend
 	Done: {0}, glowing
 Fertiger
@@ -1856,6 +1856,9 @@ mehr als
 	more than
 Messer
 	Knife
+# {0} Of(ore, FullMeteor)
+Meteoreisen: {0}
+	Meteoric iron: {0}
 Miesmuscheln
 	Blue mussels
 Mittelmeerzypresse
@@ -1935,6 +1938,8 @@ Nicht angeschlossen
 	Not connected
 nicht angeschlossen
 	not connected
+Nickel
+	=
 noch 1 Tag
 	1 day left
 noch ein Schub
@@ -2484,6 +2489,8 @@ Siedepfanne aus Bronze
 	Bronze boiling pan
 Siedepfanne aus Kupfer
 	Copper boiling pan
+Silber
+	Silver
 Silbergras
 	Silver grass
 Sirohi

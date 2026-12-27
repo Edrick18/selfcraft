@@ -71,7 +71,8 @@ public static class ArmorContentTests
         int[] scales = [8, 12, 4, 4, 4, 8, 4, 4], lamellae = [12, 20, 8, 8, 8, 12, 4, 4], pelts = [1, 1, 1, 1, 1, 2, 1, 1];
         int[] sheets = [2, 4, 1, 1, 1, 2, 1, 1], lining = [8, 8, 2, 2, 2, 4, 2, 2], hide = [7, 12, 4, 3, 3, 6, 2, 3];
         ushort cord = ItemIds.Cordage, linen = ItemIds.Linen, leather = ItemIds.Leather;
-        foreach (ushort id in Parts)
+        // Holz und Bärenfell (Paket Kleidung) prüft ClothingTests
+        foreach (ushort id in Parts.Where(i => ArmorParts.Info(i)! is not { Form: ArmorForm.Pelt or ArmorForm.Makeshift } and not { Stuff: ArmorStuff.Wood }))
         {
             var part = ArmorParts.Info(id)!;
             var r = Recipes.All.Single(x => x.Output.Id == id);

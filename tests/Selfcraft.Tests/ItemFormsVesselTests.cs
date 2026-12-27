@@ -62,11 +62,12 @@ public static class ItemFormsVesselTests
     public static void EveryVesselItemHasABodyNotAFlatPicture()
     {
         // 104 Gegenstände: 11 Becher, 6 Schüsseln, 6 Töpfe, 3 Tiegel, 4 Pfannen, 2 Lampen, das Vorratsgefäß, 28 Gussformen (seit den Waffen auch die für Kugeln), 22 Eimer, 21 Liter
-        Assert.Equal(104, Models.VesselFormIds.Count, "so viele Gegenstände der Gruppe");
-        Assert.Equal(104, Models.VesselFormIds.Distinct().Count(), "jeder nur einmal in der Liste");
-        Assert.Equal(11, Cups.Count(), "Becher");
-        Assert.Equal(22, Buckets.Count(), "Eimer");
-        Assert.Equal(21, Liters.Count(), "Liter");
+        // dazu seit den Obstbäumen neun Säfte und neun Weine (je Liter, Eimer, Becher) und Olivenöl (Liter, Eimer)
+        Assert.Equal(160, Models.VesselFormIds.Count, "so viele Gegenstände der Gruppe");
+        Assert.Equal(160, Models.VesselFormIds.Distinct().Count(), "jeder nur einmal in der Liste");
+        Assert.Equal(29, Cups.Count(), "Becher");
+        Assert.Equal(41, Buckets.Count(), "Eimer");
+        Assert.Equal(40, Liters.Count(), "Liter");
         Assert.Equal(28, Molds.Count(), "Gussformen");
 
         foreach (var d in Items)
@@ -183,7 +184,7 @@ public static class ItemFormsVesselTests
         // Becher: derselbe Körper, jeder zeigt sein Getränk (die Kachel des Spiegels); roh, leer und gefüllt sind verschieden
         var cups = Cups.ToList();
         Assert.True(cups.Select(Look).Distinct().Count() == cups.Count, "jeder Becher sieht anders aus");
-        Assert.True(cups.Where(id => id != ItemIds.RawCup).Select(id => TilesOf(id).Where(t => t >= BlockRegistry.TileFormVessel0 && t < BlockRegistry.TileFormVessel0 + BlockRegistry.FormVesselTiles).OrderBy(t => t).First()).Distinct().Count() >= 10,
+        Assert.True(cups.Where(id => id != ItemIds.RawCup).Select(id => TilesOf(id).Where(t => t >= BlockRegistry.TileFormVessel0 && t < BlockRegistry.TileFormVessel0 + BlockRegistry.FormVesselTiles || t >= BlockRegistry.TileContent0).OrderBy(t => t).First()).Distinct().Count() >= 10,
             "jeder Becher zeigt seine eigene Flüssigkeit (oder sein eigenes Inneres)");
         // Eimer und Liter: je Flüssigkeit eine eigene Kachel
         var buckets = Buckets.Where(id => id != ItemIds.Bucket).ToList();
@@ -359,7 +360,7 @@ public static class ItemFormsVesselTests
             // der Spiegel: eine eigene Kachel je Getränk, mit Höhe, knapp unter dem Rand, mehr als halb so breit wie der Becher
             int top = drink is null
                 ? VesselForms.Tile(raw ? VesselForms.InsideRaw : VesselForms.InsideFired)
-                : VesselForms.Tile(VesselForms.GrapeJuice + Array.IndexOf(Drinks.All, drink));
+                : VesselForms.DrinkSurface(drink);
             if (raw) continue; // ein rohes Stück ist genau das Werkstück, ohne dunklen Grund
             var liquidBoxes = Boxes(id).Where(b => b.Tile == top).ToList(); // eckig wie die Vorlage: ein Quader füllt die Öffnung
             Assert.Equal(1, liquidBoxes.Count, $"{name}: der Spiegel ist ein Quader");
@@ -374,7 +375,7 @@ public static class ItemFormsVesselTests
         }
         // Bier: Schaumkrone bis fast an den Rand; Wein, Saft, Wodka und Met stehen etwas tiefer
         float Gap(ushort id) => Boxes(id).Where(b => b.Tile == BlockRegistry.TileFiredClay).Max(b => b.Y1)
-            - Boxes(id).Where(b => b.Tile == VesselForms.Tile(VesselForms.GrapeJuice + Array.IndexOf(Drinks.All, Drinks.ByCup(id)!))).Max(b => b.Y1);
+            - Boxes(id).Where(b => b.Tile == VesselForms.DrinkSurface(Drinks.ByCup(id)!)).Max(b => b.Y1);
         Assert.True(Gap(ItemIds.CupBeer) < Gap(ItemIds.CupVodka) - 0.3f, "Bier hat Schaum bis zum Rand");
     }
 
@@ -582,7 +583,7 @@ public static class ItemFormsVesselTests
         foreach (var drink in Drinks.All.Where(d => d.Cup != 0))
         {
             ushort id = drink.Cup;
-            int tile = VesselForms.Tile(VesselForms.GrapeJuice + Array.IndexOf(Drinks.All, drink));
+            int tile = VesselForms.DrinkSurface(drink);
             foreach (bool onOther in new[] { false, true })
             for (int i = 0; i <= 10; i++)
             {

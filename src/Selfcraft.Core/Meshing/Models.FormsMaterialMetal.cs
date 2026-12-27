@@ -179,9 +179,9 @@ public static partial class Models
     }
 
     /// <summary>Pfeilspitze aus Feuerstein oder Stein: ein geklopftes Blatt mit Angel, an den Rändern gezackt, die Spitze zeigt schräg nach rechts oben.</summary>
-    private static List<ModelBox> MfKnappedArrowhead(bool ground)
+    private static List<ModelBox> MfKnappedArrowhead(bool ground, int? face = null, int? rim = null)
     {
-        int head = ground ? BlockRegistry.TileToolStone : BlockRegistry.TileToolFlint, edge = ground ? BlockRegistry.TileToolEdge0 + 1 : BlockRegistry.TileToolEdge0;
+        int head = face ?? (ground ? BlockRegistry.TileToolStone : BlockRegistry.TileToolFlint), edge = rim ?? (ground ? BlockRegistry.TileToolEdge0 + 1 : BlockRegistry.TileToolEdge0);
         var list = new List<ModelBox> { MfB(-0.6f, 0, -0.4f, 0.6f, 2.4f, 0.4f, head) };
         MfFlake(list, 2.4f, 3.6f, -1.5f, 1.3f, 0.55f, head, edge);
         MfFlake(list, 3.6f, 5.2f, -2.5f, 2.3f, 0.6f, head, edge);

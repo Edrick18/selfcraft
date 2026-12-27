@@ -419,6 +419,7 @@ public sealed partial class GameClient : IDisposable
                     _othersSleeping.Remove(l.PlayerId);
                     Fishing.Remove(l.PlayerId);
                     Seated.Remove(l.PlayerId);
+                    FloorSitters.Remove(l.PlayerId);
                     onEvent(new ClientEvent.PlayerLeft(l.PlayerId));
                     break;
                 case PlayerSleepMsg ps:
@@ -610,7 +611,10 @@ public sealed partial class GameClient : IDisposable
                     onEvent(new ClientEvent.SoundPlayed(sound.Sound, sound.Position, sound.Gain, sound.Pitch));
                     break;
                 case WeatherMsg weather: // Grafik-Plan, Teil 9
-                    Weather = weather.State;
+                    (Weather, NaturalWeather, ForcedWeather) = (weather.State, weather.Natural, weather.Force);
+                    break;
+                case ClimateMapMsg climate:
+                    TakeClimateMap(climate); // GameClient.ClimateMap.cs
                     break;
                 case PlayerStatsMsg stats:
                     Stats = stats;
@@ -781,6 +785,7 @@ public sealed partial class GameClient : IDisposable
             if (Remains.Is(e.Kind)) (half, height) = Remains.Size(e.Kind, (EntityKind)e.ItemId, e.Breed);
             else if (Creatures.IsCreature(e.Kind) && Creatures.TryGet(e.Kind) is not null && Breeds.Def(e.Kind, e.Breed) is var def) (half, height) = (def.HalfWidth, def.Height);
             else if (e.Kind == EntityKind.Cart) (half, height) = (CartShape.HalfWidth, CartShape.Height);
+            else if (Content.Thrown.ThrownKinds.Size(e.Kind) is { } size) (half, height) = size; // Strohpuppe, Bienenvolk
             else continue;
             double w = half + 0.1; // etwas großzügiger treffen
             var lo = new Vec3d(e.Position.X - w, e.Position.Y, e.Position.Z - w);

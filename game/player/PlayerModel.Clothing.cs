@@ -26,8 +26,8 @@ internal static partial class PlayerShapes
     private static readonly Color GloveLeather = new(0.68f, 0.51f, 0.32f);
 
     // wie weit das Kleidungsstück von der Haut absteht; was darüber kommt, rechnet damit
-    private static float TorsoThick(ushort id) => id switch { ItemIds.LinenShirt => 0.01f, ItemIds.BeeJacket => 0.013f, ItemIds.FurVest => 0.018f, ItemIds.FurCoat => 0.024f, _ => 0 };
-    private static float SleeveThick(ushort id) => id switch { ItemIds.LinenShirt => 0.004f, ItemIds.BeeJacket => 0.007f, ItemIds.FurCoat => 0.016f, _ => 0 };
+    private static float TorsoThick(ushort id) => id switch { ItemIds.LinenShirt => 0.01f, ItemIds.BeeJacket => 0.013f, ItemIds.FurVest => 0.018f, ItemIds.FurCoat => 0.024f, ItemIds.Parka => 0.026f, _ => 0 };
+    private static float SleeveThick(ushort id) => id switch { ItemIds.LinenShirt => 0.004f, ItemIds.BeeJacket => 0.007f, ItemIds.FurCoat => 0.016f, ItemIds.Parka => 0.017f, _ => 0 };
     private static float LegThick(ushort id) => id switch { ItemIds.LinenTrousers => 0.008f, ItemIds.BeeTrousers => 0.009f, ItemIds.FurLeggings => 0.015f, _ => 0 };
     private static float FootThick(ushort id) => id switch { ItemIds.FurBoots => 0.031f, ItemIds.LinenShoes => 0.014f, _ => 0 };
 
@@ -36,9 +36,12 @@ internal static partial class PlayerShapes
     {
         var chest = o.Armor[ArmorSpot.Chest];
         // Schuppen, Lamellen und Brigantine stehen mit ihren Plättchen noch etwas weiter vor
-        return !chest.Any ? TorsoThick(o.Shirt)
+        return !chest.Any ? MathF.Max(TorsoThick(o.Shirt), TorsoThick(o.Coat))
             : TorsoUnder(o) + (chest.HasOuter ? PlateOver + (chest.Form == ArmorForm.Plate ? 0 : 0.01f) : chest.Chain is not null ? ChainOver : PadOver);
     }
+
+    /// <summary>Wie weit Hemd oder Mantel am Arm auftragen.</summary>
+    private static float ArmThick(Outfit o) => MathF.Max(SleeveThick(o.Shirt), SleeveThick(o.Coat));
 
     /// <summary>Lange Ärmel aus der Dicke <paramref name="g"/> über Schulter, Ober- und Unterarm (im Rahmen der Schulter).</summary>
     private static void Sleeve(Builder b, Frame f, float g, Color color, float grain = 1, FigurePattern pattern = FigurePattern.None)
@@ -57,8 +60,9 @@ internal static partial class PlayerShapes
         if (o.Armor[ArmorSpot.Helm].Any) HeadArmor(b, f, o);
         else if (o.Hat == ItemIds.FurHat) FurHat(b);
         else if (o.Hat == ItemIds.StrawHat) StrawHat(b);
+        else if (Core.Content.Forage.ForageIds.IsConehat(o.Hat)) ConeHat(b, o.Hat == Core.Content.Forage.ForageIds.LargeConehat);
         else if (o.Hat == ItemIds.BeeHat) BeeHat(b);
-        else if (o.Hat == ItemIds.LinenHood) Hood(b, f, TorsoOver(o));
+        else if (o.Hat == ItemIds.LinenHood) Hood(b, f, o.Shoulder == 0 ? TorsoOver(o) : TorsoOver(o) + 0.03f); // der Kragen liegt auf dem Umhang
     }
 
     /// <summary>Dicke runde Mütze aus Fell mit hellem, wulstigem Rand, Ohrenklappen und Nackenschutz.</summary>
@@ -86,6 +90,17 @@ internal static partial class PlayerShapes
         b.Round(Straw, 0.6f, weave, Slice(crown, 1.805f, 1.944f));
         b.Round(Straw.Lightened(0.08f), 0.6f, weave, Slice(crown, 1.944f, 1.972f));
         b.Round(Leather.Lightened(0.06f), 0.4f, FigurePattern.None, Slice(crown, 1.815f).Grow(0.0045f), Slice(crown, 1.856f).Grow(0.0045f)); // Band
+    }
+
+    /// <summary>Bambushut: ein flacher Kegel aus Geflecht mit dunklem Saum, der große mit breiterem Rand.</summary>
+    private static void ConeHat(Builder b, bool large)
+    {
+        const FigurePattern weave = FigurePattern.Straw;
+        float r = large ? 0.47f : 0.36f;
+        var color = new Color(0.78f, 0.71f, 0.43f);
+        b.Round(color, 0.6f, weave, Circle(1.795f, r), Circle(1.86f, r * 0.66f), Circle(1.93f, r * 0.33f), Circle(1.99f, 0.02f));
+        var rim = Circle(0, r);
+        b.Round(color.Darkened(0.35f), 0.6f, weave, rim.Grow(-0.006f).AtHeight(1.779f), rim.AtHeight(1.784f), rim.AtHeight(1.796f), rim.Grow(-0.012f).AtHeight(1.8045f));
     }
 
     /// <summary>Imkerhut: der Strohhut, und von der Krempe hängt rundum ein Schleier, durch den man das Gesicht sieht, unten mit einem Zugband.</summary>
@@ -137,14 +152,34 @@ internal static partial class PlayerShapes
     private static void TorsoClothing(Builder b, Frame f, Outfit o)
     {
         b.On(Bone.Body, Vector3.Zero);
+        if (o.Coat == ItemIds.FurCoat) FurCoat(b, f, o);
+        else if (o.Coat == ItemIds.Parka) Parka(b, f, o);
+        if (o.Coat != 0) // der Mantel deckt das Hemd ganz; von der Imkerjacke bleiben die Handschuhe
+        {
+            if (o.Shirt == ItemIds.BeeJacket) BeeGloves(b, f, false);
+            return;
+        }
         switch (o.Shirt)
         {
             case ItemIds.LinenShirt: LinenShirt(b, f, o); break;
             case ItemIds.BeeJacket: BeeJacket(b, f, o); break;
             case ItemIds.FurVest: FurVest(b, f, o); break;
-            case ItemIds.FurCoat: FurCoat(b, f, o); break;
-            case ItemIds.GrassCape: GrassCape(b, f, o); break;
         }
+    }
+
+    /// <summary>Die Lederhandschuhe der Imkerjacke, <paramref name="cuff"/>: mit der langen Stulpe über dem Ärmel.</summary>
+    private static void BeeGloves(Builder b, Frame f, bool cuff)
+    {
+        for (int side = -1; side <= 1; side += 2)
+        {
+            OnArm(b, side);
+            Fist(b, f, side, GloveLeather, 0.005f, 0.5f);
+            b.Mid(f.Arm - 0.004f, -0.62f, -0.44f, -(f.Arm + 0.006f), f.Arm - 0.016f, GloveLeather, 0.5f); // Handgelenk
+            if (!cuff) continue;
+            b.Mid(f.Arm + 0.014f, -0.5f, -0.36f, -(f.Arm + 0.017f), f.Arm + 0.002f, GloveLeather, 0.5f);
+            b.Mid(f.Arm + 0.018f, -0.376f, -0.352f, -(f.Arm + 0.021f), f.Arm + 0.006f, GloveLeather.Darkened(0.25f), 0.5f);
+        }
+        b.On(Bone.Body, Vector3.Zero);
     }
 
     /// <summary>Rüstung, die den ganzen Rumpf umschließt (alles außer der bloßen Brustscheibe): darunter darf nichts vorstehen.</summary>
@@ -196,13 +231,8 @@ internal static partial class PlayerShapes
         {
             OnArm(b, side);
             Sleeve(b, f, SleeveThick(ItemIds.BeeJacket), Canvas.Darkened(0.03f));
-            Fist(b, f, side, GloveLeather, 0.005f, 0.5f);
-            b.Mid(f.Arm - 0.004f, -0.62f, -0.44f, -(f.Arm + 0.006f), f.Arm - 0.016f, GloveLeather, 0.5f); // Handgelenk
-            if (ArmoredSleeves(o)) continue;
-            b.Mid(f.Arm + 0.014f, -0.5f, -0.36f, -(f.Arm + 0.017f), f.Arm + 0.002f, GloveLeather, 0.5f);
-            b.Mid(f.Arm + 0.018f, -0.376f, -0.352f, -(f.Arm + 0.021f), f.Arm + 0.006f, GloveLeather.Darkened(0.25f), 0.5f);
         }
-        b.On(Bone.Body, Vector3.Zero);
+        BeeGloves(b, f, !ArmoredSleeves(o));
     }
 
     /// <summary>Ärmellose Fellweste, vorn offen, mit hellem Pelzrand und einer Lederschnur.</summary>
@@ -280,7 +310,7 @@ internal static partial class PlayerShapes
     {
         bool armored = o.Armor[ArmorSpot.Chest].Any || o.Armor[ArmorSpot.Shoulders].Any;
         float half = f.ShoulderX + f.Arm + 0.018f;
-        float deep = f.ChestDeep + 0.018f + (armored ? 0.028f : 0);
+        float deep = f.ChestDeep + MathF.Max(armored ? 0.046f : 0.018f, TorsoOver(o) + 0.006f); // über Mantel und Rüstung
         if (!armored)
         {
             b.Mid(half, 1.338f, 1.466f, -deep, deep, Grass, 0.7f, FigurePattern.Straw);

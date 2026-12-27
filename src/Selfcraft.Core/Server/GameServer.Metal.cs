@@ -253,20 +253,27 @@ public sealed partial class GameServer
     /// <summary>
     /// Rennofen anzünden (Vintage-Treue 6, Teil 3, wie in Vintage Story): Erz und Brennstoff für den ganzen Brand werden jetzt genommen
     /// (je Luppe 20 Brocken und ein Stück Holzkohle), dann brennt er 10 Spielstunden ohne Nachlegen. Null = brennt.
+    /// Paket Erze: Meteoreisen geht wie in Vintage Story ebenfalls hinein und kommt gleich als Barren heraus. Liegt genug davon darin, ist es zuerst dran.
     /// </summary>
     private string? StartBloomery(BlockContainer c)
     {
         var fuel = c.Slots[ContainerRules.FuelSlot];
         int ore = c.InputOf(ItemIds.IronOreChunk); // jede Sorte, auch gemischt
+        int meteors = c.InputOf(Content.OreIds.MeteorChunk);
+        bool meteor = meteors >= Content.OreMetals.MeteorPerIngot;
+        ushort chunk = meteor ? Content.OreIds.MeteorChunk : ItemIds.IronOreChunk;
+        int each = meteor ? Content.OreMetals.MeteorPerIngot : Smithing.OrePerBloom;
         if (fuel.IsEmpty || Heat.FuelTemperature(fuel.Id) < Smithing.BloomeryMinFuelTemperature)
             return "Der Rennofen braucht Holzkohle.";
-        if (ore < Smithing.OrePerBloom)
-            return $"Für eine Luppe braucht der Rennofen {Smithing.OrePerBloom} Eisenerzbrocken.";
-        int n = System.Math.Min(System.Math.Min(ore / Smithing.OrePerBloom, Smithing.MaxBlooms), fuel.Count);
-        if (!Fits(c.Slots[ContainerRules.OutputSlot], ItemIds.Bloom, n)) return "Erst die fertigen Luppen herausnehmen.";
+        if (!meteor && ore < Smithing.OrePerBloom)
+            return meteors > 0 ? $"Für einen Barren braucht der Rennofen {Content.OreMetals.MeteorPerIngot} Meteoreisenbrocken."
+                : $"Für eine Luppe braucht der Rennofen {Smithing.OrePerBloom} Eisenerzbrocken.";
+        int n = System.Math.Min(System.Math.Min((meteor ? meteors : ore) / each, Smithing.MaxBlooms), fuel.Count);
+        if (!Fits(c.Slots[ContainerRules.OutputSlot], BloomeryOutput(meteor), n)) return "Erst die fertigen Luppen herausnehmen.";
         c.Slots[ContainerRules.FuelSlot] = fuel.WithCount(fuel.Count - n);
-        c.TakeInput(ItemIds.IronOreChunk, n * Smithing.OrePerBloom);
+        c.TakeInput(chunk, n * each);
         c.Phase = n;
+        c.Setting = meteor ? 1 : 0; // was herauskommt, siehe BloomeryOutput
         c.Progress = 0;
         c.BurningFuel = fuel.Id;
         c.BurnLeft = c.BurnTotal = Smithing.BloomHours * SecondsPerGameHour;
@@ -288,12 +295,13 @@ public sealed partial class GameServer
         c.Progress += dt / (Smithing.BloomHours * SecondsPerGameHour);
         c.BurnLeft = System.Math.Max(0, (1 - c.Progress) * c.BurnTotal);
         if (c.Progress < 1) return false;
-        if (!Fits(c.Slots[ContainerRules.OutputSlot], ItemIds.Bloom, c.Phase))
+        ushort made = BloomeryOutput(c.Setting != 0);
+        if (!Fits(c.Slots[ContainerRules.OutputSlot], made, c.Phase))
         {
             c.Progress = 1; // wartet, bis Platz ist
             return false;
         }
-        PutOutput(c, ContainerRules.OutputSlot, ItemIds.Bloom, c.Phase);
+        PutOutput(c, ContainerRules.OutputSlot, made, c.Phase);
         c.Slots[ContainerRules.OutputSlot] = Heat.With(c.Slots[ContainerRules.OutputSlot], 900);
         c.Phase = 0;
         c.Progress = 0;
@@ -302,6 +310,9 @@ public sealed partial class GameServer
         SetContainerBlock(c, LitBlock(c, false));
         return true;
     }
+
+    /// <summary>Was der Rennofen ausgibt: Luppen aus Eisenerz, Barren aus Meteoreisen.</summary>
+    private static ushort BloomeryOutput(bool meteor) => meteor ? Metals.Ingot(Metal.MeteoricIron) : ItemIds.Bloom;
 
     /// <summary>Esse: nur die Glut (Temperatur rechnet <see cref="TickCrucible"/>); aufgekohlt wird seit Umbau Schritt 4 nicht mehr.</summary>
     private bool TickForge(BlockContainer c, double dt)

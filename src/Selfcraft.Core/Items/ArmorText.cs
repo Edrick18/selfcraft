@@ -87,7 +87,7 @@ public static class ArmorText
         if (ArmorParts.Info(s.Id) is { Form: ArmorForm.Crest }) return ItemRegistry.Get(s.Id).Name;
         if (ArmorParts.AssembledZone(s.Id) is not { } zone) return ItemRegistry.Describe(s, nowMinutes);
         if (MainPart(ArmorParts.Of(s, book)) is not { } main) return ArmorParts.ZoneName(zone);
-        string form = main.Form is ArmorForm.Padding or ArmorForm.Plate or ArmorForm.Leather ? "" : $", {ArmorParts.FormName(main.Form)}";
+        string form = main.Form is ArmorForm.Padding or ArmorForm.Plate or ArmorForm.Leather or ArmorForm.Pelt ? "" : $", {ArmorParts.FormName(main.Form)}";
         return $"{ArmorParts.ZoneName(zone)} ({ArmorParts.StuffName(main.Stuff)}{form})";
     }
 

@@ -34,6 +34,7 @@ public sealed partial class GameServer
     private bool ClickArea(PlayerSession s, SlotArea area, int slot, int button)
     {
         bool right = button == SlotButton.Half, quick = button == SlotButton.Quick, made = false;
+        if (button == SlotButton.Take && TryMend(s, area, slot)) return true; // Content/Clothing
         switch (area)
         {
             case SlotArea.Inventory when slot < s.Inventory.Size:
@@ -186,7 +187,7 @@ public sealed partial class GameServer
     {
         var recipe = Recipes.Match(s.Grid, out int toolSlot, out int[] take);
         if (recipe is null) return false;
-        var output = StowageCrafted(recipe, s.Grid); // Paket Chests: die Kiste behält ihr Schild
+        var output = ForageCrafted(StowageCrafted(recipe, s.Grid), s.Grid); // Paket Chests: die Kiste behält ihr Schild; Paket Forage: der Käse sein Alter
         if (toInventory)
         {
             if (!s.Inventory.CanFit(output)) return false;
@@ -194,7 +195,7 @@ public sealed partial class GameServer
         }
         else if (s.Cursor.IsEmpty) s.Cursor = output;
         else if (s.Cursor.SameKind(output) && s.Cursor.Count + output.Count <= ItemRegistry.MaxStack(output.Id))
-            s.Cursor = s.Cursor.WithCount(s.Cursor.Count + output.Count);
+            s.Cursor = s.Cursor.WithCount(s.Cursor.Count + output.Count) with { Data = output.Data == 0 ? s.Cursor.Data : Farming.MergedData(s.Cursor, output) };
         else return false;
         if (Recipes.Get((ushort)recipe.Id) is not null) s.LastRecipe = (ushort)recipe.Id; // für die Taste R
 

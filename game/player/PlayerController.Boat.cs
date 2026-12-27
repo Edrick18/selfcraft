@@ -61,7 +61,7 @@ public partial class PlayerController
     {
         if (_client.Aboard is { } on)
         {
-            var keys = KeysWithRod(on.Boat.Def.Drive, ReadKeys(ControlsActive && MouseCapture.Captured)); // PlayerController.Angling.cs
+            var keys = KeysWithRod(on.Boat.Def.Drive, ReadKeys(ControlsActive && MouseSteers)); // PlayerController.Angling.cs
             if (_boatId != on.Boat.Id)
             {
                 // eben eingestiegen: Was noch gedrückt ist, zählt erst nach dem Loslassen
@@ -152,7 +152,12 @@ public partial class PlayerController
     /// </summary>
     private void ShowOwnFigure()
     {
-        if (ShowOnChair() || ShowInWagon() || ShowOnMount()) return; // PlayerController.Sitting.cs, PlayerController.Wagon.cs, content/Riding.cs
+        if (View != CameraView.First) // von außen zeigt den Körper die ganze Figur (PlayerController.View.cs)
+        {
+            if (_own is not null) _own.Visible = false;
+            return;
+        }
+        if (ShowOnChair() || ShowOnFloor() || ShowInWagon() || ShowOnMount()) return; // PlayerController.Sitting.cs, PlayerController.Wagon.cs, content/Riding.cs
         if (!InBoat || SeatOf?.Invoke(_client.PlayerId) is not { } seat)
         {
             if (_own is not null) _own.Visible = false;
@@ -249,7 +254,7 @@ public partial class PlayerController
     /// <summary>Rechtsklick mit Floß oder Kiel in der Hand: aufs Wasser setzen. Der Blick geht sonst durch Wasser hindurch.</summary>
     private bool LaunchBoat(ushort held)
     {
-        if (Boats.OfItem(held) is null || _client.AimAtWater(_body.Eye, _body.LookDirection, Reach) is not { } water) return false;
+        if (Boats.OfItem(held) is null || _client.AimAtWater(AimEye, AimLook, Reach) is not { } water) return false;
         _client.UseBlock(water);
         return true;
     }

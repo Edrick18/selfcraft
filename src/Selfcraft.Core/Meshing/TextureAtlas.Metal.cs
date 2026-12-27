@@ -16,6 +16,7 @@ public static partial class TextureAtlas
         Metal.Stainless => StainlessLook.Body,
         Metal.Brass => (188, 148, 72),
         Metal.Glass => (176, 208, 200),
+        _ when Content.OreMetals.IsIngotOnly(m) => Content.OreTiles.IngotColor(m),
         _ => ToolMaterials.Get(m).Color,
     };
 

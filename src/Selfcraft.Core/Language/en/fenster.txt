@@ -1,3 +1,9 @@
+.hilfe zeigt diese Liste.
+	.help shows this list.
+.leeren leert den Chatverlauf.
+	.clear empties the chat history.
+.makro zeigt deine Makros, .makro mit einem Namen führt eines aus.
+	.macro lists your macros; .macro followed by a name runs one.
 # {0} rule.Key, {1} choice.Text
 /regel {0} {1}
 	/rule {0} {1}
@@ -9,8 +15,12 @@
 	1 rule changed.
 1 Taste geändert.
 	1 key changed.
+abbauen (halten)
+	break (hold)
 Abbrechen
 	Cancel
+abschlagen
+	chip off
 abschrecken ab
 	quench from
 Adresse, z. B. 192.168.1.20
@@ -51,8 +61,16 @@ Andere Rechner in deinem Netz können dann beitreten. Die Adresse dafür steht d
 # {0} _others.Count, {1} _entities.Count
 Andere Spieler {0}, Dinge {1}
 	Other players {0}, things {1}
+angreifen
+	attack
+Art des Schlags wählen
+	choose the kind of strike
 Auch belegt von:
 	Also used by:
+auf und zu
+	open and close
+Aufgebrachte Bienen
+	Angry bees
 Auftrag abbrechen
 	Cancel order
 Aufträge
@@ -67,12 +85,18 @@ aus, sonst an
 	off, otherwise on
 Ausbessern
 	Repair
+Ausführen
+	Run
 Ausgenommen
 	Butchered
+ausnehmen (halten)
+	butcher (hold)
 Bank abräumen
 	Clear bench
 Beenden
 	Quit
+Befehle, einer je Zeile
+	Commands, one per line
 Beitreten
 	Join
 # {0} e.Message
@@ -82,6 +106,8 @@ Beitreten nur mit Passwort.
 	A password is needed to join.
 Beitreten ohne Passwort.
 	Anyone can join without a password.
+benutzen
+	use
 Bereit
 	Ready
 # {0} wish
@@ -105,6 +131,8 @@ Braucht einen Hammer in der Nebenhand
 	Needs a hammer in the off hand
 Braucht:
 	Needs:
+Breite wählen
+	choose the width
 # {0} _player.ChiselWidth
 Breite {0}
 	Width {0}
@@ -142,6 +170,9 @@ de-DE
 	=
 Deine Taschen liegen am Ort deines Todes.
 	Your bags are where you died.
+# {0} name
+Den eigenen Befehl .{0} gibt es nicht. .hilfe zeigt alle.
+	There is no local command .{0}. .help lists them all.
 Der Dampf wird dafür nicht heiß genug
 	The steam does not get hot enough for this
 Der Rahmen ist gerade aus.
@@ -150,6 +181,12 @@ Die eigene Stelle in die Mitte holen
 	Center the map on yourself
 Die Glut hält warm
 	The embers keep it warm
+# {0} other.Name
+Die Taste liegt auch auf dem Makro „{0}“.
+	The key is also on the macro “{0}”.
+# {0} Core.Language.Lang.Say(clash.Name)
+Die Taste liegt auch auf „{0}“; das Makro geht vor.
+	The key is also on “{0}”; the macro takes precedence.
 Die Welt braucht einen Namen.
 	The world needs a name.
 # {0} Mathf.RoundToInt(window.X * values.Float(option)), {1} Mathf.RoundToInt(window.Y * values.Float(option))
@@ -157,6 +194,8 @@ Die Welt wird mit {0} × {1} Bildpunkten gezeichnet.
 	The world is drawn at {0} × {1} pixels.
 Diese Welt verlangt ein Passwort.
 	This world asks for a password.
+Diese Welt zeigt keine Koordinaten.
+	This world does not show coordinates.
 # {0} refresh
 Dieser Bildschirm zeigt {0} Bilder je Sekunde.
 	This screen shows {0} frames per second.
@@ -173,6 +212,8 @@ Drehen
 	Turning
 Drehen ▶
 	Turn ▶
+Drücke eine Taste …
+	Press a key …
 Du bist gestorben
 	You died
 # {0} _client.Inventory.CountOf(item)
@@ -181,8 +222,12 @@ du hast {0}
 # {0} _client.Calendar.ClockText
 Du schläfst … {0} Uhr
 	You are sleeping … {0}
+Eigene Befehle beginnen mit einem Punkt und bleiben auf deinem Rechner:
+	Local commands start with a dot and stay on your computer:
 Eigene Regeln
 	Custom rules
+Ein Makro kann kein anderes starten.
+	A macro cannot start another one.
 Einstellungen
 	Settings
 Ernährung
@@ -306,6 +351,8 @@ Herstellen im Raster
 	Craft in the grid
 Herstellung
 	Crafting
+hinsetzen
+	sit down
 hoch
 	high
 # {0} y
@@ -346,6 +393,9 @@ Karte ab {0} {1}, Mitte {2}, unbekannt {3}, Kamera {4} {5} {6}, Zeile {7}
 	Map from {0} {1}, center {2}, unknown {3}, camera {4} {5} {6}, row {7}
 Kein Dampf
 	No steam
+# {0} rest
+Kein Makro „{0}“.
+	No macro “{0}”.
 Kein Rezept.
 	No recipe.
 Kein Strom
@@ -354,6 +404,8 @@ Kein Wasser
 	No water
 keine
 	none
+Keine Taste
+	No key
 Klang
 	Sound
 Kleidung
@@ -428,10 +480,17 @@ Löten
 	Soldering
 Mahlen
 	Grinding
+Makros
+	Macros
+# {0} string.Join(", ", names)
+Makros: {0}
+	Macros: {0}
 Marker
 	=
 Mehrspieler
 	Multiplayer
+meißeln
+	chisel
 Menge
 	Amount
 Mitnehmen
@@ -453,6 +512,8 @@ Nebenhand
 	Off hand
 Neue Welt
 	New world
+Neues Makro
+	New macro
 # {0} ItemRegistry.Get(_client.Inventory[_tried].Id).Name
 Neues Teil: {0}
 	New part: {0}
@@ -460,6 +521,8 @@ Nichts abgenutzt
 	Nothing is worn
 Nichts gefunden
 	Nothing found
+Noch kein Makro.
+	No macro yet.
 Noch keine Welten.
 	No worlds yet.
 Noch nicht betriebsbereit
@@ -498,6 +561,8 @@ Offen: {0}
 	Open: {0}
 Ohne Bohrkopf
 	No drill head
+ohne Namen
+	unnamed
 Ohne Passwort kann jeder beitreten, der die Adresse kennt.
 	Without a password, anyone who knows the address can join.
 Passwort
@@ -578,6 +643,8 @@ Selfcraft – {0}
 # {0} _server.AverageTickMs:0.0
 Server-Takt {0} ms
 	Server tick {0} ms
+setzen
+	place
 Siehe auch
 	See also
 snow
@@ -605,6 +672,8 @@ Startzahl
 	Seed
 Stellt die ganze Grafik auf einmal um. „Hoch“ ist die Vorgabe. Verstellst du danach etwas einzeln, steht hier „Eigene“.
 	Changes all graphics settings at once. “High” is the default. If you then change a single setting, this shows “Custom”.
+Strohpuppe
+	Straw dummy
 Strom
 	Power
 # {0} g.Key, {1} g.Count(), {2} g.Sum(n => n.Value.Triangles) / 1e6:0.00
@@ -630,6 +699,10 @@ Taste drücken …
 	Press a key …
 TCP
 	=
+Ton setzen
+	add clay
+Ton wegnehmen
+	remove clay
 und
 	and
 Unter Dampf
@@ -654,6 +727,8 @@ Vorgabe:
 # {0} rule.Default.Text
 Vorgabe: {0}
 	Default: {0}
+Vorlage wählen
+	choose a pattern
 Vorrat aufheben
 	Stop keeping in stock
 Vorrat halten
@@ -720,8 +795,13 @@ Wirkt nur mit FSR und einer Auflösung unter 100 %.
 # {0} cost
 Wirkung auf die Bildrate: {0}
 	Effect on frame rate: {0}
+wood
+	=
 # {0} bx, {1} bz + height
 X {0}   Z {1}
+	=
+# {0} at.X, {1} at.Y, {2} at.Z
+X {0}  Y {1}  Z {2}
 	=
 Zementieren
 	Cementing
@@ -743,6 +823,8 @@ zu kalt, schmiedbar ab {0} °C
 	too cold, workable from {0} °C
 Zu mir
 	Find me
+Zubehör
+	Accessories
 Zufall
 	Random
 zufällig
@@ -786,6 +868,9 @@ Zuschlag reicht noch für {0} Roheisen.
 # {0} changed
 {0} Einstellungen geändert.
 	{0} settings changed.
+# {0} _fpsValue = fps
+{0} FPS
+	=
 # {0} changed
 {0} Regeln geändert.
 	{0} rules changed.
@@ -869,6 +954,8 @@ Zuschlag reicht noch für {0} Roheisen.
 	=
 Öffnen
 	Open
+öffnen
+	open
 # {0} e.Message
 Öffnen fehlgeschlagen: {0}
 	Could not open: {0}

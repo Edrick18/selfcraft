@@ -29,6 +29,7 @@ public partial class GameSession : Node3D
     private readonly ConcurrentQueue<string> _serverLog = new();
     private WorldRenderer _renderer = null!;
     private FarRenderer _far = null!;
+    private FarRain _farRain = null!; // Regen und Schnee in der Ferne
     private PlayerController _player = null!;
     private RemotePlayers _others = null!;
     private Hud _hud = null!;
@@ -73,6 +74,7 @@ public partial class GameSession : Node3D
     public PlayerController Player => _player;
     public WorldRenderer Renderer => _renderer;
     public FarRenderer FarLand => _far;
+    public FarRain FarRain => _farRain;
     public RemotePlayers Others => _others;
     public EntityRenderer Entities => _entities;
     public WorkpieceRenderer Workpieces => _workpieces;
@@ -123,6 +125,7 @@ public partial class GameSession : Node3D
         _renderer = new WorldRenderer(_client.World);
         AddChild(_renderer);
         AddChild(_far = new FarRenderer(_client, _renderer));
+        AddChild(_farRain = new FarRain(_client, _renderer));
         _others = new RemotePlayers(_renderer, _client.World, _client.Builds) { Guns = _client.Guns };
         AddChild(_others);
         AnimalMeshes.Prepare();
@@ -143,9 +146,10 @@ public partial class GameSession : Node3D
         AddChild(_fires);
         _roomSmoke = new RoomSmokeRenderer(_client.World, _renderer);
         AddChild(_roomSmoke);
-        _wires = new WireRenderer(_client, _renderer) { Hand = () => _player.WireHand };
-        _entities.HandOf = id => id == _client.PlayerId ? _player.LineHand : _others.HandAt(id);
-        _entities.LeadHandOf = id => id == _client.PlayerId ? _player.WireHand : _others.LeadHand(id);
+        // in der Außenansicht enden Draht, Leine und Schnur an der eigenen Figur
+        _wires = new WireRenderer(_client, _renderer) { Hand = () => (_player.SeenFromOutside ? _mirror.LeadHand(_client.PlayerId) : null) ?? _player.WireHand };
+        _entities.HandOf = id => id != _client.PlayerId ? _others.HandAt(id) : (_player.SeenFromOutside ? _mirror.HandAt(id) : null) ?? _player.LineHand;
+        _entities.LeadHandOf = id => id != _client.PlayerId ? _others.LeadHand(id) : (_player.SeenFromOutside ? _mirror.LeadHand(id) : null) ?? _player.WireHand;
         AddChild(_wires);
         _estate = new EstateRenderer(_client, _renderer);
         AddChild(_estate);
@@ -161,6 +165,10 @@ public partial class GameSession : Node3D
         ConnectGin(); // GameSession.Gin.cs
         _player = new PlayerController(_client, _renderer);
         AddChild(_player);
+        // nach dem Spieler: So folgt die eigene Figur in der Außenansicht im selben Bild (GameSession.Extras.cs)
+        _mirror = new RemotePlayers(_renderer, _client.World, _client.Builds) { Guns = _client.Guns, Lines = _client, Exact = true, ShowLabels = false, SwingOf = _ => _player.HeldSwing };
+        AddChild(_mirror);
+        _player.Mirror = _mirror;
         ConnectBoats(); // GameSession.Boats.cs
         _audio = new SoundPlayer(_renderer);
         AddChild(_audio);
@@ -204,7 +212,7 @@ public partial class GameSession : Node3D
         AddChild(_smallLife = new SmallLifeRenderer(_client, _renderer) { Eye = () => _player.Body.Eye }); // Jungfische, Wasserläufer, Libellen, Blasen
         AddChild(_shoals = new ShoalRenderer(_client, _renderer) { Eye = () => _player.Body.Eye, Look = () => _player.Body.LookDirection, Swims = () => _player.Body.InWater }); // große Schwärme
         ConnectFalling(); // GameSession.Falling.cs
-        AddChild(_angling = new AnglingRenderer(_client, _renderer, _particles, _audio) { TipOf = id => id == _client.PlayerId ? _player.RodTip : _others.RodTipAt(id), OwnRod = () => _player.Rod });
+        AddChild(_angling = new AnglingRenderer(_client, _renderer, _particles, _audio) { TipOf = id => id != _client.PlayerId ? _others.RodTipAt(id) : (_player.SeenFromOutside ? _mirror.RodTipAt(id) : null) ?? _player.RodTip, OwnRod = () => _player.Rod });
         _others.Lines = _client;
         _weather = new WeatherRenderer(_client, _renderer); // Grafik-Plan, Teil 9
         AddChild(_weather);
@@ -274,7 +282,7 @@ public partial class GameSession : Node3D
         AddChild(_hud);
         ConnectOreNote(); // GameSession.OreNote.cs
         _hud.UpdateHotbar(_client.Inventory, _client.OffHand);
-        _hud.ChatSubmitted += _client.SendChat;
+        _hud.ChatSubmitted += SubmitChat; // GameSession.Extras.cs
         _hud.RespawnPressed += _client.Respawn;
         _hud.LeavePressed += () => LeaveWorld(null);
 
@@ -315,6 +323,7 @@ public partial class GameSession : Node3D
         _inventory.Where = () => _player.WorldPosition;
         _inventory.Dismissed = RecaptureAfterWindows;
         _pause.LexiconRequested += () => OpenLexicon(null);
+        ConnectExtras(); // GameSession.Extras.cs
 
         MouseCapture.Capture();
         DisplayServer.WindowSetTitle($"Selfcraft – {_client.WorldName}");
@@ -330,8 +339,15 @@ public partial class GameSession : Node3D
     /// <summary>Über einem offenen Fenster nimmt die Oberfläche die Maustasten an sich; die mittlere und die seitlichen kommen deshalb schon hier dran.</summary>
     public override void _Input(InputEvent e)
     {
-        if (MouseCapture.Accepts(e) && e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Middle or MouseButton.Xbutton1 or MouseButton.Xbutton2 }
+        if (!MouseCapture.Accepts(e)) return;
+        if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Middle or MouseButton.Xbutton1 or MouseButton.Xbutton2 }
             && (_inventory.IsOpen || _lexicon.IsOpen) && !_pause.Visible) Press(e);
+        else if (_hud.ChatOpen && KeyMap.Pressed(GameAction.ChatWindow, e)) // Tab schluckt das Eingabefeld, darum schon hier
+        {
+            _hud.CloseChat();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (!_hud.ChatOpen && MacroKey(e)) GetViewport().SetInputAsHandled();
     }
 
     /// <summary>Eine gedrückte Taste oder Maustaste (Belegungen: <see cref="KeyMap"/>). Tasten gehören oft ganz dem, was offen ist; Maustasten nur, wenn sie etwas tun.</summary>
@@ -346,7 +362,8 @@ public partial class GameSession : Node3D
             GetViewport().SetInputAsHandled();
             return;
         }
-        bool chat = KeyMap.Pressed(GameAction.Chat, e) || KeyMap.Pressed(GameAction.ChatAlt, e) || key?.Unicode == '/';
+        string? typed = ChatStart(e); // GameSession.Extras.cs
+        bool chat = typed is not null;
         // Nach dem letzten Leben gehen noch Pausenmenü und Chat: Dort bekommt man wieder welche
         bool last = _hud.LivesOver && (code == Key.Escape || chat);
         if (_hud.DeathVisible && !_pause.Visible && !last)
@@ -357,6 +374,12 @@ public partial class GameSession : Node3D
         if (_signWindow.IsOpen && !_lexicon.IsOpen) return; // dort wird geschrieben
         if (TradeOpen && !_lexicon.IsOpen && !KeyMap.Pressed(GameAction.Lexicon, e)) return; // am Tresen: nur das Lexikon geht noch
         bool help = KeyMap.Pressed(GameAction.Lexicon, e);
+        if (_macros.IsOpen && !_lexicon.IsOpen) // dort wird geschrieben; die eigene Taste schließt es wieder
+        {
+            if (KeyMap.Pressed(GameAction.Macros, e)) _macros.RequestClose();
+            if (key is not null) GetViewport().SetInputAsHandled();
+            return;
+        }
         if (_lexicon.IsOpen)
         {
             if (help) CloseLexicon(); // Esc nimmt das Lexikon selbst an
@@ -403,9 +426,10 @@ public partial class GameSession : Node3D
         }
         else if (!_pause.Visible && _loaded && chat)
         {
-            _hud.OpenChat(key?.Unicode == '/' ? "/" : "");
+            _hud.OpenChat(typed!);
             GetViewport().SetInputAsHandled();
         }
+        else if (!_pause.Visible && _loaded && ViewKey(e)) GetViewport().SetInputAsHandled(); // GameSession.Extras.cs
         else if (!_pause.Visible && _loaded && KeyMap.Pressed(GameAction.InfoBoard, e))
         {
             GameSettings.Set(GameOptions.InfoBoard, GameSettings.InfoBoardShown ? 0 : 1);
@@ -449,14 +473,13 @@ public partial class GameSession : Node3D
             _hud.SetLoading(!_loaded);
         }
         FollowOptions(); // GameSession.Options.cs
-        _player.ControlsActive = _loaded && !_pause.Visible && !_hud.ChatOpen && !_hud.DeathVisible && !_inventory.IsOpen && !_work.IsOpen && !_smith.IsOpen && !_workModes.IsOpen && !_lexicon.IsOpen && !_map.IsOpen;
-        if (_core.IsOpen || _signWindow.IsOpen || TradeOpen || GunWindowsOpen) _player.ControlsActive = false;
+        _player.ControlsActive = _loaded && !_hud.ChatOpen && !WindowOpen;
         LetWalk(); // GameSession.Windows.cs
         bool under = EyeUnderwater();
-        if (under && WaterView.At(_client.World, _player.Body.Eye) is var water) _sky.Water = _sky.Underwater ? _sky.Water.Toward(water, (float)System.Math.Min(1, delta * 1.5)) : water;
+        if (under && WaterView.At(_client.World, ViewEye) is var water) _sky.Water = _sky.Underwater ? _sky.Water.Toward(water, (float)System.Math.Min(1, delta * 1.5)) : water;
         _sky.Underwater = under;
         // Im Trüben und tief in Höhlen, von wo kein Gang mehr auf ferne Täler hinausführt, kostet das Fernland nur
-        _far.Visible = !under && !_far.HiddenForTest && (_openAir > 0.02f || _player.Body.Eye.Y > WorldConstants.SeaLevel - 16);
+        _far.Visible = !under && !_far.HiddenForTest && (_openAir > 0.02f || ViewEye.Y > WorldConstants.SeaLevel - 16);
         _roomSmoke.Step(delta, _client.Stats?.Smoke ?? 0, _player.WorldPosition + new Vec3d(0, Selfcraft.Core.Physics.PlayerBody.EyeHeight, 0));
         _sky.ForestCover = ForestCover(delta);
         _sky.OpenAir = _openAir;
@@ -471,6 +494,8 @@ public partial class GameSession : Node3D
         _sky.Flash = _weather.Flash;
         _sky.Wind = _client.Wind;
         _sky.UpdateSky(_client.Calendar);
+        if (GetViewport().GetCamera3D() is { } rainCam)
+            _farRain.Step(delta, rainCam.GlobalPosition, _sky, _far.Visible ? _far.Distance : 0, _sky.Underwater, GameSettings.Options.On(GameOptions.Clouds));
         _entities.Daylight = _sky.Daylight;
         _entities.HandLights.Clear();
         if (_player.HandLightLevel() is > 0 and var held) _entities.HandLights.Add((_player.WorldPosition, held));
@@ -480,7 +505,7 @@ public partial class GameSession : Node3D
         _anvils.Daylight = _sky.Daylight;
         _displays.Daylight = _sky.Daylight;
         _signs.Daylight = _sky.Daylight;
-        _anvils.ShowAim(_player.StrikeAim);
+        _anvils.ShowAim(_player.Bare ? null : _player.StrikeAim);
         _solder.Aim = _player.SolderAim;
         StepGuns();
         _particles.Daylight = _sky.Daylight;
@@ -500,6 +525,7 @@ public partial class GameSession : Node3D
         _hud.SetBreakProgress(Math.Max(Math.Max(Math.Max(_player.BreakProgress, _player.EatProgress), Math.Max(_player.ButcherProgress, _player.TendProgress)), Math.Max(Math.Max(_player.PanProgress, _player.IgniteProgress), _player.DrawProgress)));
 
         UpdateLookAt();
+        StepExtras(); // GameSession.Extras.cs
         StepTouch(delta); // GameSession.Touch.cs
 
         // Auswahl in der Schnellleiste (Mausrad, 1–9) sofort zeigen; das ändert das Inventar nicht und kommt nicht vom Server.
@@ -601,6 +627,7 @@ public partial class GameSession : Node3D
                 break;
             case ClientEvent.ArmorBuildChanged ab:
                 _others.RefreshBuild(ab.Handle);
+                _mirror.RefreshBuild(ab.Handle);
                 _inventory.Refresh(); // die Figur im Charakterfenster zeigt die Teile
                 break;
             case ClientEvent.PlayerHeld h:
@@ -610,6 +637,7 @@ public partial class GameSession : Node3D
                 _angling.OnPhase(fishing.Before, fishing.Now);
                 if (fishing.Now.PlayerId == _client.PlayerId) _player.OnFishing(fishing.Before, fishing.Now.Phase);
                 else _others.OnFishing(fishing.Before, fishing.Now);
+                _mirror.OnFishing(fishing.Before, fishing.Now); // kennt nur die eigene Figur
                 break;
             case ClientEvent.OreScanned:
                 _player.ShowScan();
@@ -658,6 +686,7 @@ public partial class GameSession : Node3D
                 _smith.Close();
                 if (_workModes.IsOpen) _workModes.Close();
                 _map.Close();
+                _macros.Close();
                 _hud.ShowDeath(d.Text, d.Lives, _client.Rules.DeathPenalty);
                 MouseCapture.Release();
                 break;
@@ -805,7 +834,7 @@ public partial class GameSession : Node3D
     /// <summary>Ist kein Fenster mehr offen, gehört die Maus wieder der Welt.</summary>
     private void RecaptureAfterWindows()
     {
-        if (!_inventory.IsOpen && !_pause.Visible && !_hud.DeathVisible && !_lexicon.IsOpen) MouseCapture.Capture();
+        if (!_inventory.IsOpen && !_pause.Visible && !_hud.DeathVisible && !_lexicon.IsOpen && !_macros.IsOpen) MouseCapture.Capture();
     }
 
     /// <summary>Lexikon auf dieser Seite öffnen (ohne Angabe: die zuletzt gelesene); es liegt über dem, was offen ist.</summary>
@@ -813,7 +842,7 @@ public partial class GameSession : Node3D
     {
         if (_hud.DeathVisible) return;
         _lexicon.Open(page);
-        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = GunWindowsCovered = TradeCovered = true;
+        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = _macros.Covered = GunWindowsCovered = TradeCovered = true;
         MouseCapture.Release();
     }
 
@@ -822,8 +851,8 @@ public partial class GameSession : Node3D
     {
         if (!_lexicon.IsOpen) return;
         _lexicon.Close();
-        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = GunWindowsCovered = TradeCovered = false;
-        if (recapture && !_core.IsOpen && !GunWindowsOpen && !_signWindow.IsOpen && !TradeOpen && !_pause.Visible && !_hud.DeathVisible && !_inventory.IsOpen && !_work.IsOpen && !_smith.IsOpen && !_workModes.IsOpen && !_map.IsOpen) MouseCapture.Capture();
+        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = _macros.Covered = GunWindowsCovered = TradeCovered = false;
+        if (recapture && !WindowOpen) MouseCapture.Capture();
     }
 
     /// <summary>Welche Seite die Taste H meint: die zum Gegenstand unter der Maus oder zum angeschauten Block, sonst keine.</summary>
@@ -838,6 +867,7 @@ public partial class GameSession : Node3D
                 if (e.Kind == Selfcraft.Core.Entities.EntityKind.Cart) item = ItemIds.Cart;
                 else if (e.Kind == Selfcraft.Core.Entities.EntityKind.Boat) item = Boats.Get((BoatKind)e.ItemId).Item;
                 else if (_client.Wagons.TryGetValue(cid, out var wagon)) item = wagon.Def.Item;
+                else if (e.Kind == Selfcraft.Core.Content.Thrown.ThrownKinds.Dummy) item = Selfcraft.Core.Content.Thrown.ThrownItems.StrawDummy;
             }
             else if (_player.Target is { } hit)
             {
@@ -961,7 +991,7 @@ public partial class GameSession : Node3D
         BlockPos? field = null;
         try
         {
-            if (!_loaded || _hud.DeathVisible)
+            if (!_loaded || _hud.DeathVisible || !GameSettings.LookInfoShown)
             {
                 _hud.SetLookAt(null);
                 return;
@@ -977,6 +1007,8 @@ public partial class GameSession : Node3D
                         state: _client.Boats.TryGetValue(cid, out var hull) ? Selfcraft.Core.Items.BoatItems.Missing(boat, hull.Step, hull.Added) : "");
                 }
                 else if (e.Kind == Selfcraft.Core.Entities.EntityKind.Fish) _hud.SetLookAt(GameClient.FishOf(e).Kind.Name);
+                else if (e.Kind == Selfcraft.Core.Content.Thrown.ThrownKinds.Dummy) _hud.SetLookAt("Strohpuppe", BlockMaterials.Icon(Selfcraft.Core.Content.Thrown.ThrownItems.StrawDummy));
+                else if (e.Kind == Selfcraft.Core.Content.Thrown.ThrownKinds.BeeMob) _hud.SetLookAt("Aufgebrachte Bienen");
                 else if (_client.Wagons.TryGetValue(cid, out var wagon))
                     _hud.SetLookAt(wagon.Def.Name, BlockMaterials.Icon(wagon.Def.Item), state: _player.WagonState(wagon)); // PlayerController.Wagon.cs
                 else if (Selfcraft.Core.Entities.Remains.Is(e.Kind))
@@ -1053,6 +1085,7 @@ public partial class GameSession : Node3D
             if (BerryBushes.Is(id)) state = BerryBushes.InfoText(id, _client.Bush is { } bush && bush.Pos == hit.Block ? bush : null);
             if (IsPollinated(hit.Block, id)) state += (state.Length > 0 ? " · " : "") + "bestäubt"; // GameSession.Hives.cs
             if (ShroomLine(hit.Block, id) is { Length: > 0 } shrooms) state = shrooms + (state.Length > 0 ? "\n" + state : ""); // Pilzzucht (GameSession.Shrooms.cs)
+            if (OrchardLine(hit.Block, id) is { Length: > 0 } fruit) state = fruit; // Obstbaum (content/Orchard.cs)
             _hud.SetLookAt(def.Name, BlockMaterials.Icon(id), need, state);
 
             // Acker (oder Pflanze darauf): Nährstoffe beim Server nachfragen und als Balken zeigen
@@ -1109,9 +1142,12 @@ public partial class GameSession : Node3D
         return _forestCover;
     }
 
+    /// <summary>Von wo man sieht: die Augen, in der Außenansicht die Kamera. Danach richtet sich, was das ganze Bild färbt.</summary>
+    private Vec3d ViewEye => _player.SeenFromOutside ? _player.ViewPosition : _player.Body.Eye;
+
     private bool EyeUnderwater()
     {
-        var eye = _player.Body.Eye;
+        var eye = ViewEye;
         var pos = eye.ToBlockPos();
         ushort id = _client.World.GetBlock(pos);
         if (!BlockRegistry.IsLiquid(id)) return false;

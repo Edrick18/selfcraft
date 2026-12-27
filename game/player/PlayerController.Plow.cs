@@ -63,7 +63,7 @@ public partial class PlayerController
     /// <summary>Rechtsklick mit leerer Hand auf den Pflug: dasselbe wie auf das Tier davor, das vom Griff aus fast außer Reichweite steht.</summary>
     private bool UseHitchedPlow()
     {
-        if (!_client.Inventory.SelectedStack.IsEmpty || PlowOnRay?.Invoke(_body.Eye, _body.LookDirection, AttackReach) is not { } id || !_client.Entities.TryGetValue(id, out var animal)) return false;
+        if (!_client.Inventory.SelectedStack.IsEmpty || PlowOnRay?.Invoke(AimEye, AimLook, AttackReach) is not { } id || !_client.Entities.TryGetValue(id, out var animal)) return false;
         UseAnimal(animal);
         return true;
     }

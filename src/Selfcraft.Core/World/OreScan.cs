@@ -34,9 +34,10 @@ public static class OreScan
         new("Kupfer", 0xFF8A3C), new("Zinn", 0xD8E4EE), new("Eisen", 0xE0503C), new("Kohle", 0x9A8CFF), new("Salpeter", 0xF4F0A0),
         new("Phosphorit", 0x6EE06A), new("Gold", 0xFFD21E), new("Salz", 0xFF9EC8), new("Zink", 0xC89A5A), new("Wismut", 0x6FD8D0),
         new("Chrom", 0x4C9AFF), new("Schwefel", 0xC8E030), new("Blei", 0x7E8CA8),
+        new("Silber", 0xF2F6FF), new("Nickel", 0xD9B878), // Paket Erze
     ];
 
-    public const int Copper = 0, Tin = 1, Iron = 2, Coal = 3, Saltpeter = 4, Phosphorite = 5, Gold = 6, Salt = 7, Zinc = 8, Bismuth = 9, Chrome = 10, Sulfur = 11, Lead = 12;
+    public const int Copper = 0, Tin = 1, Iron = 2, Coal = 3, Saltpeter = 4, Phosphorite = 5, Gold = 6, Salt = 7, Zinc = 8, Bismuth = 9, Chrome = 10, Sulfur = 11, Lead = 12, Silver = 13, Nickel = 14;
 
     /// <summary>Welches Erz dieser Block ist, oder −1.</summary>
     public static int KindOf(ushort id)
@@ -54,6 +55,8 @@ public static class OreScan
             BlockIds.PhosphoriteOre => Phosphorite,
             Glazing.GoldVein => Gold, // der taube Quarzgang zählt nicht
             Larder.RockSalt => Salt,
+            Content.OreIds.SilverQuartz or Content.OreIds.SilverGalena => Silver, // Paket Erze
+            Content.OreIds.NickelOre => Nickel,
             _ => -1,
         };
     }

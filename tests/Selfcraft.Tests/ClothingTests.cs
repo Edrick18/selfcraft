@@ -1,6 +1,12 @@
+using System.Net;
+using Selfcraft.Core.Client;
+using Selfcraft.Core.Entities;
 using Selfcraft.Core.Help;
 using Selfcraft.Core.Items;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Meshing;
+using Selfcraft.Core.Net;
+using Selfcraft.Core.Server;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Tests;
@@ -12,13 +18,17 @@ public static class ClothingTests
     private static readonly ushort[] Linen = [ItemIds.LinenHood, ItemIds.LinenShirt, ItemIds.LinenTrousers, ItemIds.LinenShoes];
     private static readonly ushort[] Fur = [ItemIds.FurHat, ItemIds.FurCoat, ItemIds.FurLeggings, ItemIds.FurBoots];
 
-    /// <summary>Alle Teile je Körperstelle, in der Reihenfolge der Kleidungsfelder.</summary>
-    private static readonly (ArmorPiece Piece, ushort[] Items)[] Slots =
+    /// <summary>Alle Teile je Kleidungsfeld.</summary>
+    private static readonly (int Slot, ushort[] Items)[] Slots =
     [
-        (ArmorPiece.Helmet, [ItemIds.StrawHat, ItemIds.LinenHood, ItemIds.FurHat, ItemIds.BeeHat]),
-        (ArmorPiece.Chest, [ItemIds.GrassCape, ItemIds.LinenShirt, ItemIds.FurVest, ItemIds.FurCoat, ItemIds.BeeJacket]),
-        (ArmorPiece.Legs, [ItemIds.GrassSkirt, ItemIds.LinenTrousers, ItemIds.FurLeggings, ItemIds.BeeTrousers]),
-        (ArmorPiece.Boots, [ItemIds.GrassSandals, ItemIds.LinenShoes, ItemIds.FurBoots]),
+        (3, [ItemIds.StrawHat, ItemIds.LinenHood, ItemIds.FurHat, ItemIds.BeeHat, Core.Content.Forage.ForageIds.Conehat, Core.Content.Forage.ForageIds.LargeConehat]),
+        (4, [ItemIds.LinenShirt, ItemIds.FurVest, ItemIds.BeeJacket]),
+        (5, [ItemIds.GrassSkirt, ItemIds.LinenTrousers, ItemIds.FurLeggings, ItemIds.BeeTrousers]),
+        (6, [ItemIds.GrassSandals, ItemIds.LinenShoes, ItemIds.FurBoots]),
+        (Garments.HandsSlot, [ItemIds.LeatherGloves, ItemIds.FurMittens]),
+        (Garments.CoatSlot, [ItemIds.FurCoat, ItemIds.Parka]),
+        (Garments.ShoulderSlot, [ItemIds.GrassCape, ItemIds.LinenCape, ItemIds.Poncho, ItemIds.FurWrap]),
+        (Garments.FaceSlot, [ItemIds.FaceCloth, ItemIds.SnowMask]),
     ];
 
     private static string Name(ushort id) => ItemRegistry.Get(id).Name;
@@ -31,11 +41,10 @@ public static class ClothingTests
         Assert.True(known.SetEquals(all), "genau diese Teile gehören in die Kleidungsfelder");
 
         var icons = new HashSet<string>();
-        foreach (var (piece, items) in Slots)
+        foreach (var (slot, items) in Slots)
         foreach (ushort id in items)
         {
             var def = ItemRegistry.Get(id);
-            int slot = ArmorRules.ClothingFirst + (int)piece;
             Assert.Equal(slot, ArmorRules.SlotOf(id), $"{def.Name}: Feld");
             for (int other = 0; other < ArmorRules.Slots; other++)
                 Assert.Equal(other == slot, ArmorRules.Fits(other, id), $"{def.Name}: passt nur in sein Feld ({other})");
@@ -126,5 +135,129 @@ public static class ClothingTests
             Assert.True(row is not null && row.Split('|').Length == 5, $"{Name(id)}: Zeile in der Tabelle");
             Assert.True(page.About.Contains(id) && page.Parts.Any(p => p.Kind == PartKind.Recipes && p.Ids.Contains(id)), $"{Name(id)}: Rezeptkarte");
         }
+    }
+
+    // ---------------- Zustand, Flicken, Bärenfell ----------------
+
+    /// <summary>Im alten Stand lagen Mantel und Grasumhang im Oberkörperfeld: Beim Laden kommen sie an ihre neuen Plätze, mit Abnutzung.</summary>
+    [Test]
+    public static void OldSavesMoveCoatAndCapeToTheirNewSlots()
+    {
+        foreach (var (id, slot) in new[] { (ItemIds.FurCoat, Garments.CoatSlot), (ItemIds.GrassCape, Garments.ShoulderSlot) })
+        {
+            var saved = new PlayerData { Armor = [new() { Slot = 4, Id = id, Data = 7 }] };
+            var armor = Enumerable.Repeat(ItemStack.Empty, ArmorRules.Slots).ToArray();
+            Assert.Equal(0, saved.ApplyArmor(armor, new Inventory()).Count, "nichts bleibt übrig");
+            Assert.True(armor[slot].Id == id && armor[slot].Data == 7 && armor[4].IsEmpty, $"{Name(id)}: im neuen Feld");
+        }
+    }
+
+    [Test]
+    public static void WornClothingWarmsLessAndNeverFallsApart()
+    {
+        var parka = new ItemStack(ItemIds.Parka, 1);
+        int life = ItemRegistry.Armor(ItemIds.Parka)!.Durability;
+        Assert.Equal(4f, Garments.WarmthOf(parka), "neu");
+        Assert.Equal(4f, Garments.WarmthOf(parka with { Data = life / 2 }), "bis zur Hälfte voll");
+        Assert.Equal(2f, Garments.WarmthOf(parka with { Data = life * 3 / 4 }), "danach weniger");
+        var rag = Garments.Worn(parka, life * 10);
+        Assert.True(!rag.IsEmpty && rag.Data == life - 1 && Garments.WarmthOf(rag) < 0.1f, "ein Fetzen, aber noch da");
+        var mended = Garments.Mended(rag);
+        Assert.Equal(life - 1 - (int)Math.Ceiling(life * Garments.MendShare), mended.Data, "drei Viertel zurück");
+        var worn = Enumerable.Repeat(ItemStack.Empty, ArmorRules.Slots).ToArray();
+        worn[Garments.CoatSlot] = parka with { Data = life * 3 / 4 };
+        Assert.Equal(2f, ArmorRules.Warmth(worn), "die Summe rechnet mit dem Zustand");
+        foreach (var (id, value) in Garments.Insulation)
+        {
+            Assert.Equal(value.Cold, ItemRegistry.Armor(id)!.Warmth, $"{Name(id)}: Kältewert");
+            Assert.Equal(value.Heat, Garments.HeatOf(new ItemStack(id, 1)), $"{Name(id)}: Hitzewert");
+            Assert.True(Models.ItemForm(id) is { Count: > 3 }, $"{Name(id)}: eigene Form");
+        }
+    }
+
+    [Test]
+    public static void RaggedClothingReadsInEnglishAndStopsFewerStings()
+    {
+        var hat = new ItemStack(ItemIds.BeeHat, 1);
+        int life = ItemRegistry.Armor(ItemIds.BeeHat)!.Durability;
+        var worn = Enumerable.Repeat(ItemStack.Empty, ArmorRules.Slots).ToArray();
+        worn[3] = hat;
+        Assert.Equal(Apiary.Guard(ItemIds.BeeHat), Apiary.Guard(worn), "neu");
+        worn[3] = Garments.Worn(hat, life * 10);
+        Assert.True(Apiary.Guard(worn) < 0.01, "in Fetzen hält er nichts mehr ab");
+        var parka = new ItemStack(ItemIds.Parka, 1);
+        int lasts = ItemRegistry.Armor(ItemIds.Parka)!.Durability;
+        foreach (var (part, english) in new[] { (0.0, "in good shape"), (0.3, "worn"), (0.6, "shabby"), (0.9, "ragged"), (1.0, "in tatters") })
+        {
+            string said = Phrasebook.English.Say(ItemRegistry.Describe(Garments.Worn(parka, (int)(lasts * part)), 0));
+            Assert.True(said.Contains(english, StringComparison.OrdinalIgnoreCase), $"{said}: {english}");
+        }
+    }
+
+    [Test]
+    public static void WoodAndBearArmorAreCraftableAndBearsDropPelts()
+    {
+        var stand = Enumerable.Repeat(ItemStack.Empty, ArmorParts.StandSlots).ToArray(); // ein leerer Rüstungsständer
+        foreach (var (breed, pelt, stuff) in new[] { (Breeds.Brown, ItemIds.BrownBearPelt, ArmorStuff.BrownBear),
+                     (Breeds.Black, ItemIds.BlackBearPelt, ArmorStuff.BlackBear), (Breeds.Polar, ItemIds.PolarBearPelt, ArmorStuff.PolarBear) })
+        {
+            var loot = Remains.Loot(Breeds.Def(EntityKind.Bear, breed), Livestock.Male, 0.8, new Random(2));
+            Assert.Equal(1, loot.Where(s => s.Id == pelt).Sum(s => s.Count), $"{Name(pelt)}: ein Pelz je Bär");
+            var chest = ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Pelt, stuff);
+            Assert.Equal(ArmorFit.Ok, ArmorParts.CanPlace(stand, chest), "Fell braucht nichts darunter");
+            Assert.True(Recipes.All.Any(r => r.Output.Id == chest) && Models.ItemForm(chest) is { Count: > 3 }, "Rezept und Form");
+            Assert.True(ArmorParts.PieceWarmth([new ItemStack(chest, 1)], ArmorPiece.Chest) > 0, "Fellrüstung wärmt");
+        }
+        var makeshift = ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Makeshift, ArmorStuff.Wood);
+        Assert.Equal(ArmorFit.Ok, ArmorParts.CanPlace(stand, makeshift), "der Behelfspanzer braucht nichts darunter");
+        var slats = ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Lamellar, ArmorStuff.Wood);
+        Assert.True(ArmorParts.CanPlace(stand, slats) != ArmorFit.Ok, "Holzlamellen brauchen Polster");
+        foreach (ushort part in new[] { makeshift, slats })
+            Assert.True(Recipes.All.Any(r => r.Output.Id == part) && Models.ItemForm(part) is { Count: > 3 }, $"{Name(part)}: Rezept und Form");
+        Recipes.CheckDistinct();
+        foreach (var r in Recipes.All.Where(r => r.Id is >= 11800 and < 12000))
+            Assert.Equal(r.Id, Recipes.Match(Grid(r))?.Id ?? -1, $"Raster von {Name(r.Output.Id)} (Rezept {r.Id})");
+    }
+
+    /// <summary>Am laufenden Server: Der Mantel nutzt sich mit der Uhr ab, ein Klick mit dem Nähzeug flickt ihn.</summary>
+    [Test]
+    public static void WornCoatFadesWithTimeAndTheSewingKitMendsIt()
+    {
+        string dir = MechanicsTests.TempDir();
+        using (var server = new GameServer(new ServerOptions
+               {
+                   WorldDirectory = dir, WorldName = "Testwelt", Port = 0, BindAddress = IPAddress.Loopback, Seed = 4711, ViewDistance = 2, SpawnCreatures = false,
+               }))
+        {
+            server.Start();
+            using var anna = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
+            void Until(Func<bool> done, string what) => Assert.Eventually(done, () => anna.Poll(_ => { }), what, 20000);
+            void Ticks(int count)
+            {
+                long end = server.TickForTest + count;
+                Until(() => server.TickForTest >= end, $"{count} Takte");
+            }
+            Until(() => server.PositionForTest("Anna") is not null, "da");
+            server.SetArmorForTest("Anna", Garments.CoatSlot, ItemIds.FurCoat);
+            Until(() => anna.Armor[Garments.CoatSlot].Id == ItemIds.FurCoat, "der Mantel ist an");
+            server.SetTimeOfDayForTest(6);
+            Ticks(40);
+            for (int i = 1; i <= 8 && anna.Armor[Garments.CoatSlot].Data == 0; i++)
+            {
+                server.SetTimeOfDayForTest((6 + i * 6) % 24);
+                Ticks(40);
+            }
+            Assert.True(anna.Armor[Garments.CoatSlot].Data > 0, "nach Stunden fadenscheinig");
+
+            server.SetSlotForTest("Anna", 0, new ItemStack(ItemIds.SewingKit, 1));
+            Until(() => anna.Inventory[0].Id == ItemIds.SewingKit, "Nähzeug da");
+            anna.ClickSlot(SlotArea.Inventory, 0, SlotButton.Take);
+            Until(() => anna.Cursor.Id == ItemIds.SewingKit, "am Mauszeiger");
+            anna.ClickSlot(SlotArea.Armor, Garments.CoatSlot, SlotButton.Take);
+            Until(() => anna.Armor[Garments.CoatSlot].Data == 0, "geflickt");
+            Assert.Equal(ItemIds.FurCoat, anna.Armor[Garments.CoatSlot].Id, "der Mantel bleibt an");
+            Until(() => anna.Cursor.Id == ItemIds.SewingKit && anna.Cursor.Data > 0, "das Nähzeug nutzt sich ab");
+        }
+        try { Directory.Delete(dir, true); } catch (IOException) { }
     }
 }

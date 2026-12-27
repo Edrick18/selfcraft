@@ -1,0 +1,292 @@
+# {0} OreSearch.Radius
+Am Amboss aus einem Barren geschmiedet. Rechtsklick auf Fels oder Erz sagt, wie viel Erz höchstens {0} Blöcke ringsum steckt; die Hacke nutzt sich dabei ab.
+	Forged from an ingot on the anvil. Right-click rock or ore to learn how much ore lies within {0} blocks; this wears the pick.
+Aus 20 Pentlanditbrocken im Tiegel gegossen.
+	Cast in the crucible from 20 pieces of pentlandite.
+Aus Bauxitgestein, das dicht unter der Oberfläche in Kalkstein-, Tonstein- und Sandsteinland liegt. Für Schamottesteine.
+	From bauxite rock just below the surface in limestone, claystone and sandstone country. Used for refractory bricks.
+Aus Feuerton, Quarz und Bauxit (ab Stufe 2 Olivin, Stufe 3 auch Ilmenit) im Herstellraster; in der Brenngrube gebrannt.
+	Fire clay, quartz and bauxite (olivine from tier 2, ilmenite too for tier 3) in the crafting grid; fired in a pit kiln.
+Aus grünen Körnern in Peridotit. Für Schamottesteine der zweiten und dritten Stufe.
+	From green grains in peridotite. Used for tier 2 and tier 3 refractory bricks.
+Aus Meteoriten in seltenen Einschlagkratern; braucht den Eisenpickel. 2 Brocken geben im Rennofen einen Meteoreisenbarren.
+	From meteorites in rare impact craters; needs an iron pickaxe. In the bloomery 2 chunks make one meteoric iron ingot.
+Aus Nickelerz tief in Andesit, Granit, Basalt und Peridotit. 20 Brocken geben einen Nickelbarren.
+	From nickel ore deep in andesite, granite, basalt and peridotite. 20 pieces make one nickel ingot.
+Aus Obsidianfels oder lose an der Oberfläche über Basalt. Lässt sich wie Feuerstein klopfen und hält etwas länger.
+	From obsidian rock or loose on the surface above basalt. Knaps like flint and lasts a little longer.
+Aus Phyllit, Schiefer und Marmor. Bisher ohne Verwendung.
+	From phyllite, slate and marble. No use yet.
+Aus Quarz mit Silber und aus silberhaltigem Bleiglanz tief im Fels. 20 Brocken geben im Tiegel einen Silberbarren.
+	From silver-bearing quartz and silver-bearing galena deep in the rock. 20 nuggets make one silver ingot in the crucible.
+Bauxit
+	Bauxite
+Bauxitgestein
+	Bauxite Rock
+Blauer Stein in Kalkstein und Marmor. Gibt blauen Farbstoff.
+	Blue stone in limestone and marble. Makes blue dye.
+Blaugrünes Trümmergestein in seltenen, engen Schloten. Darin liegen Diamanten.
+	Blue-green breccia in rare, narrow pipes. Diamonds lie inside.
+Diamant
+	Diamond
+Diamantgestein
+	Diamond Rock
+Die Prospektierhacke
+	The Prospecting Pick
+Ein Brocken sind 5 Einheiten, ein Barren 100. Schwarzbronze ist das beste Werkzeug vor dem Eisen.
+	A nugget is 5 units, an ingot 100. Black bronze is the best tool metal before iron.
+# {0} OreSearch.Radius
+Ein Rechtsklick auf Fels oder Erz zählt alle Erzblöcke höchstens {0} Blöcke ringsum und nennt sie mit ihrer Menge: Spuren, wenig, einiges, viel, sehr viel oder riesige Mengen.
+	Right-clicking rock or ore counts every ore block within {0} blocks and names it with its amount: traces, little, some, much, very much or huge amounts.
+Elektrum
+	Electrum
+Elektrum: 10 Silber und 10 Gold.
+	Electrum: 10 silver and 10 gold.
+Elektrum|40–60 % Silber, 40–60 % Gold
+	Electrum|40–60 % silver, 40–60 % gold
+Farbiger Marmor in Schiefer- und Marmorland.
+	Colored marble in slate and marble country.
+Fels und Erz bricht sie auch, wie eine Spitzhacke aus demselben Metall, nur langsamer.
+	It also breaks rock and ore, like a pickaxe of the same metal, only slower.
+Flussspat
+	Fluorite
+Flussspatgestein
+	Fluorite Rock
+# {0} Metals.Name(blend.Result), {1} Metals.Name(blend.Parts.First(p => !units.ContainsKey(p.Meta…
+Für {0} fehlt noch {1}.
+	{0} still needs {1}.
+Ganz selten in Kimberlit, der in engen Schloten tief in die Erde führt; braucht den Eisenpickel. Bisher ohne Verwendung.
+	Very rare in kimberlite, which runs deep into the earth in narrow pipes; needs an iron pickaxe. No use yet.
+Gebrannt in der Brenngrube. Vier Steine und Mörtel geben zwei Schamottemauern.
+	Fired in a pit kiln. Four bricks and mortar make two refractory walls.
+# {0} 10 * tier
+Gilt wie eine Feuerziegelmauer; besteht ein Zementations- oder Hochofen ganz aus Schamotte, hält sein Brennstoff {0} % länger (die schwächste Stufe zählt).
+	Counts as fire brickwork; if a cementation or blast furnace is made of refractory throughout, its fuel lasts {0} % longer (the lowest tier counts).
+Graphit
+	Graphite
+Graphitgestein
+	Graphite Rock
+Grüner Marmor
+	Green Marble
+Harte Kristalle in Marmor, Peridotit, Phyllit und Schiefer. Bisher ohne Verwendung.
+	Hard crystals in marble, peridotite, phyllite and slate. No use yet.
+Hartes Kieselgestein in Kalkstein und Kreide. Beim Abbauen bricht manchmal Feuerstein heraus.
+	Hard silica rock in limestone and chalk. Breaking it sometimes yields flint.
+Hornstein
+	Chert
+Ilmenit
+	Ilmenite
+Ilmeniterz
+	Ilmenite Ore
+In Basalt nahe der Oberfläche liegt vulkanisches Glas. Man klopft es wie Feuerstein.
+	Volcanic glass lies in basalt near the surface. It is knapped like flint.
+# {0} name, {1} OreSearch.Amount(blocks)
+In der Nähe: {0}, {1}.
+	Nearby: {0}, {1}.
+Kalisalz in Kalkstein, Sandstein, Tonstein, Kreide und Konglomerat. Im Kochtopf mit Wasser wird Pottasche daraus.
+	Potash salt in limestone, sandstone, claystone, chalk and conglomerate. Boiled with water in a cooking pot it becomes potash.
+Keine Erzader in der Nähe.
+	No ore vein nearby.
+Kimberlit
+	Kimberlite
+Klare grüne Kristalle aus Peridotit. Bisher ohne Verwendung.
+	Clear green crystals from peridotite. No use yet.
+# {0} Cooking.AshPerPotash
+Kochtopf ins Feld „Garen“ stellen, Sylvin und einen Eimer Wasser dazu: {0} Sylvin und ein Liter geben eine Pottasche.
+	Put a cooking pot into the “Cooking” slot and add sylvite and a bucket of water: {0} sylvite and one liter make one potash.
+Korund
+	Corundum
+Korundgestein
+	Corundum Rock
+Kupfernickel
+	Cupronickel
+Kupfernickel: 14 Kupfer und 6 Nickel.
+	Cupronickel: 14 copper and 6 nickel.
+Kupfernickel|65–75 % Kupfer, 25–35 % Nickel
+	Cupronickel|65–75 % copper, 25–35 % nickel
+Lapislazuli
+	Lapis Lazuli
+Lapislazuligestein
+	Lapis Rock
+Legierung im Tiegel: 40 bis 50 % Silber und 50 bis 60 % Zinn. Bisher ohne Verwendung.
+	Crucible alloy: 40 to 50 % silver and 50 to 60 % tin. No use yet.
+Legierung im Tiegel: 65 bis 75 % Kupfer und 25 bis 35 % Nickel. Bisher ohne Verwendung.
+	Crucible alloy: 65 to 75 % copper and 25 to 35 % nickel. No use yet.
+Legierung im Tiegel: 8 bis 12 % Kupfer und 88 bis 92 % Blei. Bisher ohne Verwendung.
+	Crucible alloy: 8 to 12 % copper and 88 to 92 % lead. No use yet.
+Legierung im Tiegel: Blei und Zinn, je 45 bis 55 %. Bisher ohne Verwendung.
+	Crucible alloy: lead and tin, 45 to 55 % each. No use yet.
+Legierung im Tiegel: Silber und Gold, je 40 bis 60 %. Bisher ohne Verwendung.
+	Crucible alloy: silver and gold, 40 to 60 % each. No use yet.
+Legierungen im Tiegel
+	Crucible Alloys
+Legierung|Zutaten
+	Alloy|Ingredients
+Loser Obsidian
+	Loose Obsidian
+Mehrere Metalle im Tiegel werden nur dann zu etwas, wenn die Anteile stimmen. Geschmolzen wird erst, wenn das heißeste Metall darin flüssig ist.
+	Several metals in a crucible only become something when the shares are right. Nothing melts until the hottest metal in it is liquid.
+Meteoreisen
+	Meteoric Iron
+# {0} OreMetals.MeteorPerIngot, {1} Smithing.MaxBlooms
+Meteoreisen kommt nicht in den Tiegel, sondern in den Rennofen mit Kamin: je Barren {0} Brocken und ein Stück Holzkohle, höchstens {1} je Brand.
+	Meteoric iron does not go into the crucible but into a bloomery with a chimney: {0} chunks and one piece of charcoal per ingot, at most {1} per firing.
+Meteoreisenbrocken
+	Meteoric Iron Chunk
+Meteorit
+	Meteorite
+Minerale und Edelsteine
+	Minerals and Gems
+Mit Bauxit und dem anderen im Herstellraster: Schamottesteine.
+	With bauxite and the other one in the crafting grid: refractory bricks.
+Molybdochalkos
+	=
+Molybdochalkos: 2 Kupfer und 18 Blei.
+	Molybdochalkos: 2 copper and 18 lead.
+Molybdochalkos|8–12 % Kupfer, 88–92 % Blei
+	Molybdochalkos|8–12 % copper, 88–92 % lead
+# {0} Heat.MeltPoint(Metal.Nickel):0
+Nickel schmilzt erst ab {0} °C, also mit Holzkohle und Gebläse.
+	Nickel only melts at {0} °C, so use charcoal and a blower.
+Nickelerz
+	Nickel Ore
+Obsidian
+	=
+Obsidianfels
+	Obsidian Rock
+Olivin
+	Olivine
+Olivin, Ilmenit und Bauxit gehören in Schamottesteine.
+	Olivine, ilmenite and bauxite go into refractory bricks.
+Olivingestein
+	Olivine Rock
+Pentlandit
+	Pentlandite
+Peridot
+	=
+Peridotgestein
+	Peridot Rock
+Peridotit
+	Peridotite
+Phyllit
+	Phyllite
+# {0} metal.Name
+Prospektierhacke aus {0}
+	{0} Prospecting Pick
+Quarz mit Silber
+	Silver-Bearing Quartz
+Rhodochrosit
+	Rhodochrosite
+Rhodochrositgestein
+	Rhodochrosite Rock
+riesige Mengen
+	huge amounts
+# {0} tier
+Roher Schamottestein (Stufe {0})
+	Raw Refractory Brick (Tier {0})
+Rosa Manganerz in Tonstein, Sandstein, Kreide, Kalkstein, Konglomerat, Phyllit und Schiefer. Bisher ohne Verwendung.
+	Pink manganese ore in claystone, sandstone, chalk, limestone, conglomerate, phyllite and slate. No use yet.
+Rotbraunes Gestein dicht unter der Oberfläche in Kalkstein-, Tonstein- und Sandsteinland. Gibt Bauxit.
+	Red-brown rock just below the surface in limestone, claystone and sandstone country. Yields bauxite.
+Roter Marmor
+	Red Marble
+Rotes Quecksilbererz tief in Andesit, Granit, Basalt, Peridotit, Phyllit und Schiefer. Gibt roten Farbstoff.
+	Red mercury ore deep in andesite, granite, basalt, peridotite, phyllite and slate. Makes red dye.
+# {0} tier
+Schamottemauer (Stufe {0})
+	Refractory Brickwork (Tier {0})
+# {0} tier
+Schamottestein (Stufe {0})
+	Refractory Brick (Tier {0})
+Schamottesteine
+	Refractory Bricks
+Schamottesteine gibt es in drei Stufen. Sie bilden Mauern, die überall gelten, wo Feuerziegelmauern verlangt werden.
+	Refractory bricks come in three tiers. They form walls that count wherever fire brickwork is required.
+Schwarzbronze: 16 Kupfer, 2 Silber, 2 Gold (68 bis 84 % Kupfer, 8 bis 16 % Silber und Gold).
+	Black bronze: 16 copper, 2 silver, 2 gold (68 to 84 % copper, 8 to 16 % silver and gold).
+Schwarzbronze|68–84 % Kupfer, 8–16 % Silber, 8–16 % Gold
+	Black bronze|68–84 % copper, 8–16 % silver, 8–16 % gold
+Schwarzes Titaneisen aus Andesit, Granit, Basalt, Peridotit, Phyllit, Schiefer und Kimberlit; braucht den Stahlpickel. Für Schamottesteine der dritten Stufe.
+	Black titanium iron from andesite, granite, basalt, peridotite, phyllite, slate and kimberlite; needs a steel pickaxe. Used for tier 3 refractory bricks.
+Schweres grünes Gestein tief unter Basalt und Gneis. Hier liegen Olivin und Nickel.
+	Heavy green rock deep below basalt and gneiss. Olivine and nickel lie here.
+Seidig glänzender Schiefer in den Bergen von Schiefer und Gneis.
+	Silky shining slate in slate and gneiss mountains.
+Selten in Basalt, Peridotit, Tonstein, Kalkstein, Phyllit und Schiefer; braucht den Eisenpickel. Bisher ohne Verwendung.
+	Rare in basalt, peridotite, claystone, limestone, phyllite and slate; needs an iron pickaxe. No use yet.
+Selten liegt irgendwo ein Krater mit Trümmerstein und in der Mitte ein paar Meteoritenblöcke. Im Rennofen geben zwei Brocken einen Barren, der sich wie Eisen schmieden lässt und länger hält.
+	Here and there lies a rare crater with breccia and a few meteorite blocks in the middle. In the bloomery two chunks make an ingot that is forged like iron and lasts longer.
+# {0} Heat.MeltPoint(Metal.Silver):0
+Silber schmilzt ab {0} °C.
+	Silver melts at {0} °C.
+Silber steckt in Quarzadern und in silberhaltigem Bleiglanz. Daraus gießt man Werkzeug, Waffen und Münzsilber; mit Gold und Kupfer wird Schwarzbronze daraus.
+	Silver sits in quartz veins and in silver-bearing galena. Tools, weapons and coin silver are cast from it; with gold and copper it becomes black bronze.
+Silber und Gold
+	Silver and Gold
+Silber, Nickel und die seltenen Minerale
+	Silver, Nickel and the Rare Minerals
+Silberbrocken
+	Silver Nugget
+Silberhaltiger Bleiglanz
+	Silver-Bearing Galena
+Silberlot
+	Silver Solder
+Silberlot: 9 Silber und 11 Zinn.
+	Silver solder: 9 silver and 11 tin.
+Silberlot|40–50 % Silber, 50–60 % Zinn
+	Silver solder|40–50 % silver, 50–60 % tin
+Smaragd
+	Emerald
+Smaragdgestein
+	Emerald Rock
+So findet man die Ader neben dem Gang, ohne blind zu graben. Jede Suche nutzt die Hacke um eins ab.
+	This finds the vein beside your tunnel without blind digging. Each search wears the pick by one.
+Spuren
+	traces
+Steht ein Zementations- oder Hochofen ganz aus Schamotte, hält sein Brennstoff 10, 20 oder 30 % länger; die schwächste Wand zählt.
+	If a cementation or blast furnace is built of refractory throughout, its fuel lasts 10, 20 or 30 % longer; the weakest wall counts.
+Stufe 1: Feuerton, Quarz, Bauxit.
+	Tier 1: fire clay, quartz, bauxite.
+Stufe 2: dazu Olivin.
+	Tier 2: plus olivine.
+Stufe 3: dazu Olivin und Ilmenit.
+	Tier 3: plus olivine and ilmenite.
+Suevit
+	Suevite
+Sylvin
+	Sylvite
+Sylvin kocht man wie Holzasche zu Pottasche.
+	Sylvite is boiled into potash like wood ash.
+Sylvingestein
+	Sylvite Rock
+Tiefer im Fels und in besonderen Gesteinen liegt mehr als Kupfer, Zinn und Eisen. Jedes hat seine Lieblingsgesteine, und die besten brauchen einen harten Pickel.
+	Deeper in the rock and in special stones lies more than copper, tin and iron. Each has its favorite rocks, and the best need a hard pickaxe.
+# {0} Casting.UnitsPerIngot
+Tiegel in Feuerstelle oder Esse, {0} Einheiten in die Barrenform gießen.
+	Crucible in a fire pit or forge; pour {0} units into the ingot mold.
+Trümmerstein mit Glasfetzen; nur in Einschlagkratern.
+	Breccia with shreds of glass; only in impact craters.
+Vier Schamottesteine und Mörtel geben zwei Schamottemauern.
+	Four refractory bricks and mortar make two refractory walls.
+Violette Würfel in Sedimentgestein. Bisher ohne Verwendung.
+	Violet cubes in sedimentary rock. No use yet.
+Vulkanisches Glas in Basalt nahe der Oberfläche, oft liegt es lose obenauf.
+	Volcanic glass in basalt near the surface, often lying loose on top.
+Weichlot
+	Lead Solder
+Weichlot: 10 Blei und 10 Zinn.
+	Lead solder: 10 lead and 10 tin.
+Weichlot|45–55 % Blei, 45–55 % Zinn
+	Lead solder|45–55 % lead, 45–55 % tin
+Zinnober
+	Cinnabar
+Zinnober gibt roten, Lapislazuli blauen Farbstoff.
+	Cinnabar makes red dye, lapis lazuli blue.
+Zinnobererz
+	Cinnabar Ore
+# {0} Metals.Name(metal), {1} Metals.Name(blend.Result), {2} share * 100:0.#, {3} min * 100:0, {4} max * 100:0
+Zu viel {0} für {1} ({2} %, gebraucht {3} bis {4} %).
+	Too much {0} for {1} ({2} %, needs {3} to {4} %).
+# {0} Metals.Name(metal), {1} Metals.Name(blend.Result), {2} share * 100:0.#, {3} min * 100:0, {4} max * 100:0
+Zu wenig {0} für {1} ({2} %, gebraucht {3} bis {4} %).
+	Too little {0} for {1} ({2} %, needs {3} to {4} %).

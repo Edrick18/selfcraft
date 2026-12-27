@@ -96,14 +96,14 @@ public static class Breeds
         new(EntityKind.Bear, Black, "Schwarzbärin", "Schwarzbär", "Junger Schwarzbär")
         {
             Size = 0.84, Health = 0.69, Damage = 0.83, Knock = 3, Hibernates = true, // Vintage Story: Leben 44 gegen 64, Schaden 10 gegen 12
-            Drops = [new(ItemIds.RawMeat, 12, 2), new(ItemIds.Hide, 4), new(ItemIds.Tallow, 2, 1)],
+            Drops = [new(ItemIds.RawMeat, 12, 2), new(ItemIds.Hide, 4), new(ItemIds.Tallow, 2, 1), new(ItemIds.BlackBearPelt, 1)],
             Lives = p => p.Zone == ClimateZone.Temperate && p.Temperature is >= 4 and <= 19 && p.Rain >= 0.4 && p.AboveSea < 60 ? 1 : 0,
         },
         // Eisbär: Firn und Küste der Tundra, beides nur im kalten Norden, nicht auf verschneiten Gipfeln im gemäßigten Land; er hält keine Winterruhe
         new(EntityKind.Bear, Polar, "Eisbärin", "Eisbär", "Junger Eisbär")
         {
             Size = 1.14, Health = 1.03, Damage = 1.33, Knock = 0, Speed = 1.08, // Vintage Story: Leben 66 gegen 64, Schaden 16 gegen 12
-            Drops = [new(ItemIds.RawMeat, 22, 2), new(ItemIds.Hide, 6), new(ItemIds.Tallow, 4, 1)],
+            Drops = [new(ItemIds.RawMeat, 22, 2), new(ItemIds.Hide, 6), new(ItemIds.Tallow, 4, 1), new(ItemIds.PolarBearPelt, 1)],
             Lives = p => p.Mean <= -5 && (p.Zone == ClimateZone.Firn || p.Zone == ClimateZone.Tundra && p.Coast) ? 1 : 0,
         },
         // Grauwolf: überall, wo keiner der beiden anderen lebt

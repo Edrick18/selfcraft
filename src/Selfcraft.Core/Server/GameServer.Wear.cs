@@ -16,7 +16,8 @@ public sealed partial class GameServer
         _info.Settings.ToolDurability * endurance is var factor && factor == 1 ? uses : WearRules.Points(uses, factor, _rng.NextDouble());
 
     /// <summary>Ein Stück nach so vielen Benutzungen mehr; leer, wenn es dabei zerbricht.</summary>
-    private ItemStack Worn(ItemStack s, int uses = 1) => Inventory.Worn(s, ElectricItems.IsPowered(s.Id) ? uses : WearPoints(uses, Bowyer.Endurance(s)));
+    private ItemStack Worn(ItemStack s, int uses = 1) => Garments.Is(s.Id) ? Garments.Worn(s, WearPoints(uses)) // Kleidung zerfällt nicht
+        : Inventory.Worn(s, ElectricItems.IsPowered(s.Id) ? uses : WearPoints(uses, Bowyer.Endurance(s)));
 
     /// <summary>Wie <see cref="Worn"/>, und der Spieler erfährt es, wenn es zerbricht.</summary>
     private ItemStack WornBy(PlayerSession? s, ItemStack stack, int uses = 1)

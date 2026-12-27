@@ -20,7 +20,8 @@ public static class WetRules
 
     /// <summary>Anteil des Regens, den diese Kopfbedeckung abhält.</summary>
     public static double HatProtection(ushort item) =>
-        item == ItemIds.StrawHat || item == ItemIds.BeeHat ? 0.85 : item == ItemIds.FurHat ? 0.5 : 0;
+        item == ItemIds.StrawHat || item == ItemIds.BeeHat || item == Content.Forage.ForageIds.Conehat ? 0.85
+        : item == Content.Forage.ForageIds.LargeConehat ? 0.9 : item == ItemIds.FurHat ? 0.5 : 0;
 
     /// <summary>Wie im Charakterfenster.</summary>
     public static string Word(double wetness) => wetness > 0.7 ? "durchnässt" : wetness > 0.4 ? "nass" : wetness > Damp ? "etwas nass" : "trocken";

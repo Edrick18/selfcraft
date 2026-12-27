@@ -347,6 +347,7 @@ public partial class WorldRenderer : Node3D
                 var r = ChunkMesher.Build(pos, region, set, stage);
                 buffers.Parts.Sort(r.Opaque, firm, stage == ChunkMesher.StageNear); // einfache Netze stehen weiter weg, als Gras Schatten wirft
                 var (mesh, thin, tufts) = Upload(buffers, r, stuff);
+                if (r.Light is null) region.Recycle(); // ohne sichtbare Fläche hat niemand den Ausschnitt behalten
                 _done.Enqueue(new Job(pos, version, true, r.Light, mesh, thin, tufts));
                 r.Opaque.Recycle();
                 r.Liquid.Recycle();

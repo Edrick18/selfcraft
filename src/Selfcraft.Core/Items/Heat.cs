@@ -139,6 +139,7 @@ public static class Heat
         Metal.Lead => GunItems.LeadMelts,
         Metal.Brass => 920,
         Metal.CastIron => 1200, // Gusseisen (Roheisen mit viel Kohlenstoff) schmilzt bei etwa 1150–1200 °C
+        _ when Content.OreMetals.IsIngotOnly(m) => Content.OreMetals.MeltPoint(m),
         _ => ToolMaterials.Get(m).MeltPoint,
     };
 

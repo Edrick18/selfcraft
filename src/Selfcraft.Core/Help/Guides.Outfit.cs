@@ -65,7 +65,7 @@ public static partial class Lexicon
     private static string DotColour(string ore) => ore switch
     {
         "Kupfer" => "orange", "Zinn" => "silbern", "Eisen" => "rot", "Kohle" => "violett", "Salpeter" => "blassgelb", "Phosphorit" => "grün", "Gold" => "goldgelb", "Salz" => "rosa",
-        "Zink" => "hellbraun", "Wismut" => "türkis", "Chrom" => "blau", "Schwefel" => "gelbgrün", "Blei" => "graublau", _ => "–",
+        "Zink" => "hellbraun", "Wismut" => "türkis", "Chrom" => "blau", "Schwefel" => "gelbgrün", "Blei" => "graublau", "Silber" => "weiß", "Nickel" => "sandfarben", _ => "–",
     };
 
     /// <summary>Abschnitt im Artikel „Schlafen“: die beiden Betten mit Strom.</summary>

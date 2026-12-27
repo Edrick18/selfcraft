@@ -79,7 +79,7 @@ public static partial class Models
         if (id is ItemIds.BrineLiquid or ItemIds.BucketBrine) return LrTile(Larder.TileBrine);
         if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket) return Dyes.TileOf(Dyes.TileBath0, DyeItems.DyeIn(id)); // Färbebad
         if (id is ItemIds.LinseedOil or ItemIds.BucketLinseedOil) return StuffParts.Tile(StuffParts.LinseedOil);
-        if ((Drinks.ByLiquid(id) ?? Drinks.ByBucket(id)) is { } drink) return VT(VesselForms.GrapeJuice + System.Array.IndexOf(Drinks.All, drink));
+        if ((Drinks.ByLiquid(id) ?? Drinks.ByBucket(id)) is { } drink) return VesselForms.DrinkSurface(drink);
         if ((HealingTinctures.ByLiquid(id) ?? HealingTinctures.ByBucket(id)) is { } brew)
             return brew.Index switch
             {

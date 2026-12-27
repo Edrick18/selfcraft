@@ -74,6 +74,7 @@ public static class Hardening
         foreach (var m in ProspectItems.HammerMetals) sorts[ProspectItems.HammerOf(m)] = Of(m, true);
         foreach (var m in Boards.SawMetals) sorts[Boards.SawOf(m)] = Of(m, true); // gehärtet wird die fertige Säge, nicht das Blatt allein
         foreach (var (id, m) in MoreParts) sorts[id] = Of(m, true);
+        foreach (var m in Content.ToolItems.Metals4) sorts[Content.ToolItems.ShearsOf(m)] = sorts[Content.ToolItems.WrenchOf(m)] = Of(m, true); // Paket Tools
         return sorts;
     });
 
@@ -185,7 +186,7 @@ public static class Hardening
     private static float SharpIn(Metal metal, HardState state) => state == HardState.Plain ? 1 : 1 + Gain(metal);
 
     /// <summary>Um so viel trifft dieses Stück härter als ein ungehärtetes, auch geworfen.</summary>
-    public static float Sharpness(ItemStack s) => MetalOf(s.Id) is { } metal ? SharpIn(metal, StateOf(s)) : 1;
+    public static float Sharpness(ItemStack s) => (MetalOf(s.Id) is { } metal ? SharpIn(metal, StateOf(s)) : 1) * Sharpening.Factor(s);
 
     // ---------------- Anzeige ----------------
 
@@ -206,7 +207,11 @@ public static class Hardening
     };
 
     /// <summary>Name mit Zustand: „Eisenschwert, gehärtet“.</summary>
-    public static string Named(string name, ItemStack s) => Word(s) is { Length: > 0 } word ? $"{name}, {word}" : name;
+    public static string Named(string name, ItemStack s)
+    {
+        string shown = Word(s) is { Length: > 0 } word ? $"{name}, {word}" : name;
+        return Sharpening.Level(s) is > 0 and var level ? $"{shown}, geschärft +{level} %" : shown; // Paket Tools
+    }
 
     /// <summary>Was hinter den Werten steht, solange das Stück warm ist: „, 850 °C, glüht orange“; leer, wenn es kalt ist.</summary>
     public static string HeatNote(ItemStack s)

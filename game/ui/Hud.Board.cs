@@ -43,7 +43,7 @@ public partial class Hud
 
     private bool BoardAt(int corner) => _boardPlace.HasArea() && _boardCorner == corner;
 
-    /// <summary>Oben rechts unter der kleinen Karte, oben links unter den Zahlen von F3, unten neben der Schnellleiste oder, wenn es da eng ist, über ihr.</summary>
+    /// <summary>Oben rechts unter der kleinen Karte, oben links unter den Anzeigedaten (Strg+F3), unten neben der Schnellleiste oder, wenn es da eng ist, über ihr.</summary>
     private Rect2 BoardRect()
     {
         if (!_board.Visible) return default;

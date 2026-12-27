@@ -26,6 +26,11 @@ public static class ToolInHandTests
                 shaped++;
                 continue;
             }
+            if (item.Id == Selfcraft.Core.Content.Thrown.ThrownItems.Sling) // die Schleuder hat Tasche und Riemen statt Stiel und Kopf
+            {
+                Assert.True(Models.Item(item.Id).VertexCount >= 3 * 24, $"{item.Name}: eigener Körper aus mehreren Teilen");
+                continue;
+            }
             var parts = Models.Tool(item.Id);
             // Pfeile, Bolzen, Harpunen und Betäubungspfeile sind kein Werkzeug, haben aber wie eines Stiel und Kopf
             bool arrow = Hunting.IsArrow(item.Id) || Hunting.IsBolt(item.Id) || Hunting.ProjectileOf(item.Id)?.Kind is Hunting.AmmoKind.Harpoon or Hunting.AmmoKind.Dart;
@@ -46,7 +51,10 @@ public static class ToolInHandTests
             bool bow = Hunting.IsBow(item.Id), dart = Hunting.ProjectileOf(item.Id)?.Kind == Hunting.AmmoKind.Dart;
             float grip = bow || dart ? 0 : Models.ToolGrip;
             bool held = parts.Any(p => p.Y0 <= grip && p.Y1 >= grip && p.X0 <= 0 && p.X1 >= 0)
-                || item.Tool is { Kind: ToolKind.Tongs } && parts.Any(p => p.Y0 <= Models.ToolGrip && p.Y1 >= Models.ToolGrip);
+                || item.Tool is { Kind: ToolKind.Tongs } && parts.Any(p => p.Y0 <= Models.ToolGrip && p.Y1 >= Models.ToolGrip)
+                // die Schere hält man an beiden Augen: Am Griffpunkt liegt je eines links und rechts
+                || Core.Content.ToolItems.IsShears(item.Id) && parts.Any(p => p.Y0 <= grip && p.Y1 >= grip && p.X0 > 0)
+                    && parts.Any(p => p.Y0 <= grip && p.Y1 >= grip && p.X1 < 0);
             Assert.True(held, $"{item.Name}: am Griffpunkt ist ein Stiel");
             if (bow)
             {

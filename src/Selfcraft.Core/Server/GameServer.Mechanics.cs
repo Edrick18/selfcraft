@@ -56,6 +56,7 @@ public sealed partial class GameServer
             ushort id = chunk.Get(x, y, z);
             if (TickedIds[id]) _active.Add(new BlockPos(o.X + x, o.Y + y, o.Z + z));
             if (BerryBushes.Is(id)) BushArrived(chunk, new BlockPos(o.X + x, o.Y + y, o.Z + z), id); // GameServer.Berries.cs
+            if (Content.Orchard.FruitTrees.IsPart(id)) FruitArrived(new BlockPos(o.X + x, o.Y + y, o.Z + z), id); // Content/Orchard
             if (Gates.IsLift(id)) _liftChecks.Add(new BlockPos(o.X + x, o.Y + y, o.Z + z)); // stand es beim Speichern halb offen?
             // Ein Herd, der brennt, aber keinen Zustand hat (Welt von vor dem Neunummerieren), bekommt einen und geht damit aus
             if (Stoves.IsLit(id))

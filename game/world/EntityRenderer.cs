@@ -57,6 +57,7 @@ public partial class EntityRenderer : Node3D
             EntityKind.Boat => ForBoat(e), // EntityRenderer.Boats.cs
             EntityKind.MineCart or EntityKind.MineLoco => ForWagon(e), // EntityRenderer.Wagons.cs
             EntityKind.Fish => FishVisual(e), // EntityRenderer.Fishes.cs
+            _ when Selfcraft.Core.Content.Thrown.ThrownKinds.Is(e.Kind) => ForThrown(e), // Content/Thrown
             _ => CreatureModels.Build(e.Kind, (byte)e.ItemId, e.Breed),
         };
         v.Current = e.Position;
@@ -279,6 +280,7 @@ public partial class EntityRenderer : Node3D
                     if (animal.Footfalls > 0 && e.Harness?.Work != DraftWork.Gin) Stepped?.Invoke(id, e.Kind, (byte)e.ItemId, v.Current, animal.Running); // am Göpel klingt der Huftritt schon (GinRenderer)
                 }
                 else if (v.Animal is { Falling: true }) v.Tip(delta);
+                else if (v.HurtTime > 0 && e.Kind == Selfcraft.Core.Content.Thrown.ThrownKinds.Dummy) v.Node.Rotation += new Vector3(0, 0, 0.25f * (float)(Math.Sin(v.HurtTime * 40) * v.HurtTime)); // die Puppe wackelt
             }
 
             var bp = v.Current.ToBlockPos();
@@ -295,18 +297,58 @@ public partial class EntityRenderer : Node3D
         ShowCarts(eye); // EntityRenderer.Cart.cs
         Ripples.Step(delta, _renderer);
 
-        // Licht an der Stelle neu bestimmen. Eine Suche kostet bis zu 3 ms: mindestens eine je Bild, weitere nur, solange noch Zeit dafür ist.
-        long begun = System.Diagnostics.Stopwatch.GetTimestamp();
-        for (int i = 0; i < 4 && _lightQueue.Count > 0; i++)
+        RefreshLight();
+    }
+
+    /// <summary>Höchstens so viele Stellen je Auftrag nebenher: Was in der Schlange weiter hinten steht, wartete sonst zu lange.</summary>
+    private const int LightBatch = 32;
+
+    private System.Threading.Tasks.Task<(int Sky, int Block)[]>? _lightJob;
+    private readonly List<Visual> _lightAsked = []; // die Figuren zum laufenden Auftrag, in seiner Reihenfolge (nicht ihre Nummern: Eine neu gemeldete Figur behält ihre)
+
+    /// <summary>
+    /// Licht an der Stelle neu bestimmen. Eine Suche kostet bis zu 3 ms und lief bei vielen Tieren in jedem Bild: Sie rechnet nun nebenher.
+    /// Nur eine Figur, die noch gar kein Licht hat (eben erschienen), bekommt es sofort, sonst stünde sie ein paar Bilder lang im Dunkeln.
+    /// </summary>
+    private void RefreshLight()
+    {
+        if (_lightJob is { IsCompleted: true } done)
         {
-            if (i > 0 && System.Diagnostics.Stopwatch.GetElapsedTime(begun).TotalMilliseconds > 0.8) break;
+            _lightJob = null;
+            if (done.IsCompletedSuccessfully)
+            {
+                for (int i = 0; i < _lightAsked.Count; i++) (_lightAsked[i].SkyLight, _lightAsked[i].BlockLight) = done.Result[i];
+            }
+            else GD.PushError($"Licht an den Figuren: {done.Exception?.GetBaseException().Message}");
+            _lightAsked.Clear();
+        }
+        long begun = System.Diagnostics.Stopwatch.GetTimestamp();
+        int atOnce = 0;
+        List<BlockPos>? places = null;
+        for (int left = _lightQueue.Count; left > 0; left--)
+        {
             int id = _lightQueue.Dequeue();
             if (!_visuals.TryGetValue(id, out var v)) continue;
+            bool first = !v.LightKnown;
+            if (first ? atOnce >= 4 || atOnce > 0 && System.Diagnostics.Stopwatch.GetElapsedTime(begun).TotalMilliseconds > 0.8
+                    : _lightJob is not null || places?.Count >= LightBatch)
+            {
+                _lightQueue.Enqueue(id); // nächstes Bild
+                continue;
+            }
             (v.LightPos, v.LightKnown) = (v.Current.ToBlockPos(), true);
             var p = (v.Current + new Vec3d(0, v.Boat is { } boat ? boat.Def.Draft + 0.5 : 0.3, 0)).ToBlockPos(); // beim Boot über dem Wasser
-            if (_client.World.IsLoaded(p.X, p.Y, p.Z))
+            if (!_client.World.IsLoaded(p.X, p.Y, p.Z)) continue;
+            if (first)
+            {
+                atOnce++;
                 (v.SkyLight, v.BlockLight) = LightRegion.At(_client.World, p.X, p.Y, p.Z);
+                continue;
+            }
+            (places ??= []).Add(p);
+            _lightAsked.Add(v);
         }
+        if (places is not null) _lightJob = LightRegion.AtLater(_client.World, places);
     }
 
     /// <summary>
@@ -488,7 +530,9 @@ public partial class EntityRenderer : Node3D
         {
             var node = new Node3D();
             var v = new Visual(node, false) { IsShot = true, Thorn = e.ItemId == ItemIds.Thorn, Seen = e.Position, Heading = Hunting.Direction(e.Yaw, Hunting.UnpackPitch((ushort)e.Count)) };
-            var piece = new MeshInstance3D { Mesh = ItemMeshes.Projectile(e.ItemId, e.Look), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            var piece = Selfcraft.Core.Content.Thrown.ThrownItems.IsThrowable(e.ItemId) || e.ItemId == ItemIds.StoneChunk // Wurfgeschosse (Content/Thrown)
+                ? ItemMeshes.Create(e.ItemId, 0.5f)
+                : new MeshInstance3D { Mesh = ItemMeshes.Projectile(e.ItemId, e.Look), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             node.AddChild(piece);
             v.Pieces.Add(piece);
             return v;

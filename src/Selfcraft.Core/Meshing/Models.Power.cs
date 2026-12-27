@@ -12,6 +12,7 @@ public static partial class Models
     private static IReadOnlyList<SpinPart>? PowerSpin(ushort id)
     {
         if (id == BlockIds.LargeGear) return [new SpinPart(TransGearDisc, 2)];
+        if (Content.ToolItems.IsWheel(id)) return GrindSpin(Content.ToolItems.WheelAxis(id)); // Paket Tools: Schleifrad
         if (id == BlockIds.Distributor)
             return [new SpinPart(TransCrown, 2), new SpinPart(TransPinion, 0), new SpinPart(TransPinion, 1), new SpinPart(TransPinion, 4), new SpinPart(TransPinion, 5)];
         if (PowerNet.IsBrake(id)) return [new SpinPart(TransBrakeRod, PowerNet.BrakeAxis(id) * 2)];

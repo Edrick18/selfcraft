@@ -344,6 +344,14 @@ public sealed partial class GameServer
     /// <summary>Für Tests: die Uhrzeit setzen (0 bis 24).</summary>
     public void SetTimeOfDayForTest(double hour) => RunOnTick(() => SetTimeOfDay(hour));
 
+    /// <summary>Für Tests und den Probelauf: die Spielzeit seit Beginn setzen (Tage), etwa auf eine bestimmte Wetterlage.</summary>
+    public void SetTotalDaysForTest(double days) => RunOnTick(() =>
+    {
+        TotalDays = _calendar.TotalDays = days;
+        var time = new TimeMsg(days, (float)_pace);
+        foreach (var p in _players.Values) p.Conn.Send(time);
+    });
+
     /// <summary>Für Tests: wo der Spieler laut Server ist.</summary>
     public Vec3d? PositionForTest(string name) => _players.Values.FirstOrDefault(p => p.Name == name)?.Position;
 

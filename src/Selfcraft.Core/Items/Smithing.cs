@@ -66,12 +66,13 @@ public static class Smithing
 
 /// <summary>
 /// Rüstung und Kleidung (seit Vintage-Treue 8, Teil 5 wie in Vintage Story getrennt): Felder 0–2 Rüstung (Kopf, Körper, Beine),
-/// 3–6 Kleidung darunter (Kopf, Oberkörper, Beine, Füße), 7 die Stirnlampe (<see cref="World.Outfit.HeadlampSlot"/>). Bei einem Treffer
+/// 3–6 Kleidung darunter (Kopf, Oberkörper, Beine, Füße), 7 die Stirnlampe (<see cref="World.Outfit.HeadlampSlot"/>), 8–11 Hände, Mantel,
+/// Schulter und Gesicht (<see cref="Garments"/>). Bei einem Treffer
 /// schützt nur, was an der getroffenen Stelle sitzt (<see cref="GuardAt"/>); Wärme kommt aus allen Feldern.
 /// </summary>
 public static class ArmorRules
 {
-    public const int Slots = 8;
+    public const int Slots = 12;
     public const int ArmorSlots = 3, ClothingFirst = 3;
 
     /// <summary>
@@ -114,7 +115,7 @@ public static class ArmorRules
         {
             if (s.IsEmpty) continue;
             if (ZoneOf(s.Id) is { } zone) sum += ArmorParts.PieceWarmth(ArmorParts.Of(s, book), zone);
-            else if (ItemRegistry.Armor(s.Id) is { } a) sum += a.Warmth;
+            else sum += Garments.WarmthOf(s); // abgetragene Kleidung wärmt weniger
         }
         return sum;
     }
@@ -152,6 +153,7 @@ public static class ArmorRules
     /// </summary>
     public static int SlotOf(ushort id) => id == ItemIds.Headlamp ? World.Outfit.HeadlampSlot
         : ArmorParts.AssembledZone(id) is { } assembled ? (int)assembled
+        : Garments.NewSlot(id) is { } garment ? garment
         : ItemRegistry.Armor(id) is not { } a ? -1
         : Metals.ArmorOf(id) is null ? ClothingFirst + (int)a.Piece
         : a.Piece == ArmorPiece.Boots ? -1 : (int)a.Piece;
@@ -169,6 +171,10 @@ public static class ArmorRules
         4 => "Oberkörper",
         5 => "Beine",
         World.Outfit.HeadlampSlot => "Stirn",
+        Garments.HandsSlot => "Hände",
+        Garments.CoatSlot => "Mantel",
+        Garments.ShoulderSlot => "Schulter",
+        Garments.FaceSlot => "Gesicht",
         _ => "Füße",
     };
 

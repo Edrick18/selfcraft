@@ -63,6 +63,7 @@ public static partial class GameSettings
     {
         _options = new OptionValues();
         _binds = new KeyBindings();
+        _macros = [];
         KeyTexts.Use(_binds);
         Version++;
     }
@@ -78,6 +79,37 @@ public static partial class GameSettings
     }
 
     // ---------------- Was oft gebraucht wird ----------------
+
+    public static bool SprintToggle => Options.On(GameOptions.SprintToggle);
+
+    private static int _framedMode = GameOptions.Windowed;
+
+    /// <summary>Vollbild an und aus (F11): zurück in das Fenster, das man davor hatte.</summary>
+    public static void ToggleFullscreen()
+    {
+        int mode = Options.Int(GameOptions.WindowMode);
+        if (mode <= GameOptions.Borderless) _framedMode = mode;
+        Set(GameOptions.WindowMode, mode <= GameOptions.Borderless ? GameOptions.Fullscreen : _framedMode);
+    }
+
+    /// <summary>Anzeigen, die auch eine Taste schaltet: was man anschaut, die Koordinaten und die Bedienhinweise.</summary>
+    public static bool LookInfoShown
+    {
+        get => Options.On(GameOptions.LookInfo);
+        set => Set(GameOptions.LookInfo, value ? 1 : 0);
+    }
+
+    public static bool CoordinatesShown
+    {
+        get => Options.On(GameOptions.Coordinates);
+        set => Set(GameOptions.Coordinates, value ? 1 : 0);
+    }
+
+    public static bool HintsShown
+    {
+        get => Options.On(GameOptions.Hints);
+        set => Set(GameOptions.Hints, value ? 1 : 0);
+    }
 
     public static GameLanguage Language => (GameLanguage)Options.Int(GameOptions.Language);
 

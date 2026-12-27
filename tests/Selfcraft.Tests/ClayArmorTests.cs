@@ -12,7 +12,7 @@ public static class ClayArmorTests
     [Test]
     public static void ArmorHasThreeSlotsAndClothingFour()
     {
-        Assert.Equal(8, ArmorRules.Slots, "drei Rüstungs- und vier Kleidungsfelder, dazu die Stirnlampe");
+        Assert.Equal(12, ArmorRules.Slots, "drei Rüstungs- und vier Kleidungsfelder, die Stirnlampe und vier Felder fürs Zubehör (Paket Kleidung)");
         Assert.Equal(7, ArmorRules.ClothingFirst + 4, "vier Kleidungsfelder hinter der Rüstung");
         Assert.Equal(Outfit.HeadlampSlot, ArmorRules.SlotOf(ItemIds.Headlamp), "die Stirnlampe hat ihr eigenes Feld");
         foreach (var m in ToolMaterials.Classic) // Stiefel gibt es nur als alte Gegenstände

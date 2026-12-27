@@ -14,9 +14,9 @@ public static partial class Lexicon
             P.Text("Im Hauptmenü und im Pausenmenü (Esc) gibt es den Knopf „Einstellungen“. Alles gilt sofort und bleibt für alle deine Welten gespeichert."),
             P.List(
                 "Grafik: wie weit und wie fein das Spiel zeichnet.",
-                "Anzeige: Fenster, Bildrate, Sichtfeld, Größe der Oberfläche, die Info-Tafel und Farben.",
+                "Anzeige: Fenster, Bildrate, Sichtfeld, Größe der Oberfläche, die Info-Tafel, Blockinfo, Koordinaten, Bedienhinweise und Farben.",
                 "Ton: vier Lautstärken.",
-                "Steuerung: Tempo der Maus, Klopfen, Tonformen und Schmieden von selbst, Nachrücken.",
+                "Steuerung: Tempo der Maus, Rennen per Antippen, Klopfen, Tonformen und Schmieden von selbst, Nachrücken.",
                 "Tasten: welche Taste oder Maustaste was tut; Zeile anklicken, dann die neue drücken."),
             P.Text("Fährst du über eine Zeile, steht rechts, was sie bewirkt und wie viel Bildrate sie kostet. Oben rechts läuft die Bildrate mit. „Bild ansehen“ nimmt das Fenster kurz weg. Ein roter Strich vor der Zeile heißt: nicht wie vorgegeben. Der runde Pfeil daneben stellt sie zurück."),
             P.Heading("Wenn es ruckelt"),

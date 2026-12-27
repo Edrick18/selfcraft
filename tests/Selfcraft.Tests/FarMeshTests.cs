@@ -31,6 +31,20 @@ public static class FarMeshTests
         return (map, home);
     }
 
+    /// <summary>Runde Möbel sind am Horizont ein Kasten (<see cref="Models.AtHorizon"/>); davor bleiben sie, wie sie sind.</summary>
+    [Test]
+    public static void BarrelsAreBoxesAtTheHorizon()
+    {
+        var map = new ChunkMap();
+        var pos = new ChunkPos(0, 3, 0);
+        var chunk = new Chunk(pos);
+        chunk.Set(8, 8, 8, BlockIds.Barrel);
+        map.PutChunk(chunk);
+        var (near, far) = Both(map, pos);
+        Assert.Equal(near.Opaque.Indices.Count, far.Opaque.Indices.Count, "Fass in der Ferne");
+        Assert.Equal(12, Horizon(map, pos).Opaque.Indices.Count / 3, "Fass am Horizont");
+    }
+
     /// <summary>
     /// Welche Blockseiten (Richtung in der Reihenfolge oben, unten, +X, −X, +Z, −Z, dann der Block) ein Netz deckt und wie oft. Es zählen Vierecke, die genau auf
     /// Blockgrenzen liegen, bis auf den Überstand am Horizont.

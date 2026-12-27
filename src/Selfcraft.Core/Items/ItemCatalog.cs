@@ -151,7 +151,9 @@ public static partial class ItemCatalog
     private static bool Hidden(ushort id)
     {
         if (id == ItemIds.FlintPickaxe) return true; // gibt es nicht mehr; alte Spielstände machen Feuerstein daraus
+        if (Content.Blasting.Bombs.IsLit(id)) return true; // Sprengen: brennende Bomben gibt es nur in der Welt
         if (Content.Riding.Traps.Of(id) is { State: not Content.Riding.TrapState.Empty }) return true; // Fallen: beködert, kaputt und voll nur in der Welt und in der Hand
+        if (Content.Forage.ForageIds.IsMound(id) || Content.Forage.ForageIds.IsRotten(id)) return true; // Termitenhügel und morsche Stämme stehen nur in der Welt
         // Vintage-Treue 2: Pflanzenfaser und Setzling gibt es nur noch in alten Spielständen (jetzt Flachszwirn und Eichensamen);
         // Zwischenstufen und Weltblöcke bekommt man nicht als Gegenstand
         if (id is ItemIds.PlantFiber or BlockIds.Sapling or BlockIds.TreeSeedling or BlockIds.TallGrassCut or BlockIds.BranchyLeaves
@@ -160,6 +162,7 @@ public static partial class ItemCatalog
         if (id is >= BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds) return !DyeItems.IsPicked(id); // Mohn, Kornblume, Margerite, Hahnenfuß pflückt man
         if (TreeSeeds.IsSeedling(id) || TreeSeeds.IsSapling(id) && TreeSeeds.SeedOf(TreeSeeds.KindOf(id)!.Value) != id) return true; // man bekommt den Samen, nur beim Bambus den Setzling
         if (BerryBushes.Is(id)) return true; // den Strauch selbst bekommt man nie, nur Beeren und Stecklinge
+        if (Content.Orchard.FruitTrees.Is(id)) return true; // Obstbäume: man bekommt Früchte und Stecklinge
         if (Wrecks.Is(id)) return true; // Trümmer stehen nur in den Ruinen
         if (BlockIds.IsWildOnly(id)) return true; // Wildnis: Tropfsteine, Kakteen, Seerosen … (Blocks.Wilds*.cs)
         if (id is BlockIds.BigLeaf or BlockIds.Bromeliad or BlockIds.Vine || BlockIds.IsCrystal(id)) return true; // Grafik-Plan, Teil 31 und 33 (Kristalle): nur in der Welt // Teil 11: Unterwuchs nur in der Welt // Grafik-Plan, Teil 9: Schnee liegt nur in der Welt
@@ -171,7 +174,7 @@ public static partial class ItemCatalog
         if (id is ItemIds.BrineLiquid or ItemIds.BucketBrine) return true; // Vorrat: Lake ebenso
         if (id is ItemIds.TanLiquid or ItemIds.BucketTan || Tanning.IsLiquid(id)) return true; // Schritt 3: Kalkwasser und Gerbbrühe gibt es nur im Eimer und Fass
         if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket) return true; // Färbebad ebenso
-        if (id == ItemIds.BucketLinseedOil) return false; // Leinöl hat keinen Becher: Der Eimer steht für alles
+        if (id is ItemIds.BucketLinseedOil or Content.Orchard.OrchardItems.BucketOliveOil) return false; // Öle haben keinen Becher: Der Eimer steht für alles
         if (Drinks.ByLiquid(id) is not null || Drinks.ByBucket(id) is not null) return true; // Getränke: Saft gibt es aus der Presse, im Eimer und Fass
         if (HealingTinctures.ByLiquid(id) is not null || HealingTinctures.ByBucket(id) is not null) return true; // Heilmittel: Tinkturen gibt es nur im Eimer und Fass
         if (Pumpkins.IsVine(id) || Pumpkins.IsFruit(id)) return true; // Vintage-Treue 8, Teil 3: Ranken und Kürbisse am Boden gibt es nur in der Welt
@@ -191,6 +194,7 @@ public static partial class ItemCatalog
         if (Forging.IsPiece(id)) return true; // angefangene Schmiedestücke gibt es nur vom Amboss
         if (!ItemRegistry.IsBlockId(id)) return false;
         if (Stowage.Is(id)) return !Stowage.Listed(id); // Paket Chests: Richtungen, rechte Hälfte, offene Kiste
+        if (Content.ToolItems.IsWheel(id)) return id != Content.ToolItems.Wheel; // Paket Tools: die zweite Richtung
         if (TorchHolders.Of(id) is { } holder) return id != holder.First; // mit Fackel und in andere Richtungen nur in der Welt
         if (Electrics.Is(id)) return id != Electrics.ItemOf(id); // Strom: Richtungen, Befestigung, an und Ladestand nur in der Welt
         if (RuinChests.Is(id)) return id != RuinChests.PageItem; // zwölf alte Truhen, eine Seite im Nachschlagewerk
@@ -359,8 +363,8 @@ public static partial class ItemCatalog
             if (shape == MoldShape.Ingot) // der zweite Weg zu Bronze; steht bei allen drei Zutaten
                 foreach (var (part, count) in new[] { (ItemIds.CopperNugget, Casting.BismuthBronzeCopper), (ItemIds.Sphalerite, Casting.BismuthBronzeZinc), (ItemIds.Bismuthinite, Casting.BismuthBronzeBismuth) })
                     yield return new ProcessRecipe(ContainerKind.Casting, part, Metals.Ingot(Metal.Bronze), count, 1, mold, MineralItems.BronzeNote + how);
-            foreach (var m in ToolMaterials.Added)
-                if (m.Castable && Metals.CastResult(shape, m.Metal) is var own and not 0)
+            foreach (var m in ToolMaterials.Added) // Barren aus Brocken stehen beim Paket Erze (Processes), nicht Barren aus Barren
+                if (m.Castable && shape != MoldShape.Ingot && Metals.CastResult(shape, m.Metal) is var own and not 0)
                     yield return new ProcessRecipe(ContainerKind.Casting, Metals.Ingot(m.Metal), own, (cost + Casting.UnitsPerIngot - 1) / Casting.UnitsPerIngot,
                         1, mold, $"{cost} Einheiten {m.Name} (ein Barren {Casting.UnitsPerIngot}), nicht mit anderen Metallen mischen. " + how + handle);
             if (Metals.CastResult(shape, Metal.CastIron) is var ci and not 0)
@@ -468,6 +472,8 @@ public static partial class ItemCatalog
             + $"darüber zwei Lagen Schacht. Brennstoff ist Koks oder Anthrazit. Mit Koks {Heat.FuelTemperature(ItemIds.Coke):0} °C, mit Wind bis {Heat.FuelTemperature(ItemIds.Coke) + Mechanics.BlowerHeat:0} °C; "
             + $"ab {Mechanics.BlastWorkTemperature:0} °C geben {Mechanics.OrePerBlastIngot} Erzbrocken ein Roheisen und eine Schlacke, ein Zuschlag (Kalkstein, Kreide, Marmor, Kalk, Branntkalk) reicht für {Mechanics.OrePerFlux}. "
             + "Ein volles Schlackenfeld hält ihn nicht an.");
+        foreach (var pack in ContentPacks.All)
+            foreach (var p in pack.Processes()) yield return p; // Inhaltspakete
     }
 
     /// <summary>Rezepte im Raster, die das Ding herstellen. Ganz hinten steht, wie ein Baustoff aus seinen Halbblöcken und Schornsteinen zurückkommt.</summary>
@@ -686,7 +692,8 @@ public static partial class ItemCatalog
             _ when ArmorParts.IsPlatelets(id) => $"Am Amboss aus einem Barren dieses Metalls geschmiedet ({Forging.PlateletsPerIngot} Bund), "
                 + "auch im Hammerwerk. Im Raster werden daraus Schuppen und Lamellen",
             ItemIds.SewingKit => "Nadel aus Knochen mit vier Flachszwirn. Am Rüstungsständer verbindet es die Teile einer Zone "
-                + "(Kopf, Körper, Beine) zu einem Stück zum Anziehen und nutzt sich dabei ab; auch zum Flicken braucht man es",
+                + "(Kopf, Körper, Beine) zu einem Stück zum Anziehen und nutzt sich dabei ab; auch zum Flicken braucht man es. Am Mauszeiger auf "
+                + "abgenutzte Kleidung geklickt, flickt es sie",
             BlockIds.ArmorStand => "Braucht festen Boden und zwei Blöcke Höhe. Rechtsklick mit einem Rüstungsteil steckt es auf, sonst öffnet er "
                 + "das Fenster: je Stelle Polster, Kette und eine äußere Bauart, am Kopf dazu Visier und Zier, und das Feld zum Zerlegen",
             _ => "",
@@ -762,6 +769,9 @@ public static partial class ItemCatalog
                 : "braucht darunter nur das Polster, eine Kette dazwischen ist möglich, aber nicht nötig");
         return part.Form switch
         {
+            ArmorForm.Pelt => $"Bärenfell für die Stelle „{spot}“: braucht nichts darunter, wärmt, schützt ordentlich und bremst etwas",
+            ArmorForm.Makeshift => "Behelfspanzer aus Holzscheiten, Gras und Zwirn: nur für den Körper, braucht nichts darunter, schützt wenig und bremst nicht",
+            ArmorForm.Lamellar when part.Stuff == ArmorStuff.Wood => Outer() + ". Aus Holzscheiten statt Metall: schon am ersten Tag zu haben, nutzt sich aber schnell ab",
             ArmorForm.Padding => $"Polster für die Stelle „{spot}“, die unterste Schicht: wärmt, bremst nicht und schützt ein wenig. "
                 + (onPadding ? "Kette und jede äußere Bauart liegen darauf"
                     : "Kette, Lamellen, Brigantine und Leder liegen darauf, Platte und Schuppen brauchen noch die Kette dazwischen"),
@@ -942,7 +952,13 @@ public static partial class ItemCatalog
                 + (ArmorParts.OnHelm(attach.Spot) ? "sobald dort ein Helm steckt" : "von innen nach außen (Polster, Kette, außen)")
                 + ". Anziehen lässt sich erst das mit Nähzeug verbundene Stück");
         var mends = Enumerable.Range(0, ArmorParts.Count).Select(i => ArmorParts.Info(ArmorParts.IdAt(i))!)
-            .Where(p => ArmorParts.RepairItem(p) == id).Select(p => p.Form == ArmorForm.Leather ? "Lederteile" : ArmorParts.FormName(p.Form)).Distinct().ToList();
+            .Where(p => ArmorParts.RepairItem(p) == id).Select(p => p.Form switch
+            {
+                ArmorForm.Leather => "Lederteile",
+                ArmorForm.Pelt => "Fellteile",
+                ArmorForm.Makeshift => "den Behelfspanzer",
+                _ => p.Stuff == ArmorStuff.Wood ? "Holzlamellen" : ArmorParts.FormName(p.Form),
+            }).Distinct().ToList();
         if (mends.Count > 0)
             parts.Add($"Flicken am Rüstungsständer (Knopf „Flicken“, mit Nähzeug): bessert {string.Join(", ", mends)} aus diesem Material; "
                 + "jedes Stück gibt die halbe Haltbarkeit zurück");
@@ -951,7 +967,8 @@ public static partial class ItemCatalog
                 + "Rüstungsständer ins Feld „Zerlegen“ legen");
         else if (ItemRegistry.Get(id).Armor is { } armor && ArmorRules.SlotOf(id) is var wearSlot && wearSlot >= 0)
             parts.Add(ArmorRules.IsClothing(armor)
-                ? $"Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({ArmorRules.SlotName(wearSlot)}), unter der Rüstung; wärmt um {armor.Warmth:0.#} °C"
+                ? $"Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({ArmorRules.SlotName(wearSlot)}){(wearSlot < ArmorRules.ClothingFirst + 4 ? ", unter der Rüstung" : "")}; wärmt um {armor.Warmth:0.#} °C"
+                  + (Garments.Is(id) ? ". Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken" : "")
                 : $"Anziehen: Umschalt+Klick oder ins Rüstungsfeld ({ArmorRules.SlotName(wearSlot)}), schützt {armor.Protection * 100:0} %");
         // Rehe fressen nichts (sie vermehren sich nicht); Getränke und Gerichte zählen hier nicht als Futter
         var feeds = Creatures.All.Where(c => Farming.IsFeedFor(c.Kind, id)

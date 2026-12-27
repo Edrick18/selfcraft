@@ -68,8 +68,8 @@ public partial class PlayerController
         if (_treatables is null || !IsInstanceValid(_treatables))
             _treatables = GetParent()?.GetChildren().OfType<RemotePlayers>().FirstOrDefault();
         if (_treatables is null || _treatables.Count == 0) return -1;
-        var eye = _body.Eye;
-        var dir = _body.LookDirection;
+        var eye = AimEye;
+        var dir = AimLook;
         if (_treatables.PickWounded(eye, dir, HealingOthers.Reach) is not { } hit) return -1; // nur ein verletzter Mitspieler; ein gesunder ist kein Ziel
         // nicht durch Wände: ein fester Block vor der Figur (ein wenig Spiel, weil ihr Quader etwas großzügig ist)
         if (VoxelRaycast.Cast(_client.World, eye, dir, System.Math.Max(0, hit.Distance - 0.15), BlockRegistry.IsSolid) is not null) return -1;

@@ -115,6 +115,8 @@ Anzeigedaten
 	Debug readout
 Anzeigen
 	Views
+Anzeigen im Spiel
+	In-game displays
 Arbeitet
 	Working
 # {0} Watts(g.Got), {1} Watts(g.Want)
@@ -163,16 +165,22 @@ Bandrolle bei {0}, {1}, {2} gemerkt.
 # {0} text
 Bandverbinder: {0}
 	Belt connector: {0}
+Bedienhinweise
+	Control hints
 Bedienung
 	Interface
 Beendet
 	Ended
+Befehl tippen
+	Type a command
 Befehle: /wer, /zeit, /temperatur, /regel [Name], /leben, /karte, /feuer, /rezepte
 	Commands: /list, /time, /temp, /rule [name], /lives, /map, /fire, /recipes
 Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben [Spieler]
 	Commands: /list, /time, /time <hour> or /time day|noon|evening|night, /give <item> [amount] [player], /heal [player], /feed [value] [player], /damage <amount> [player], /spawn <kind> [amount], /tp <x> <y> <z> [player], /rule [name] [setting], /lives [number] [player], /map on|off or /map color|parchment, /fire on|off, /say <text>, /gamemode creative|survival [player]
 Befehle: list, save, status, stop, help, außerdem zeit, gib, sag
 	Commands: list, save, status, stop, help, plus time, give, say
+bei einer Sprengung umgekommen
+	died in a blast
 Beim Benutzen mitgehalten: mehr auf einmal, mit dem Eimer nur ein Liter.
 	Held while using: more at once, with the bucket only one liter.
 Beim Formen von Ton hältst du nur die Taste, jeder Würfel sitzt. F am Werkstück stellt es ebenso um.
@@ -205,6 +213,8 @@ Bildschirm
 # {0} i
 Bildschirm {0}
 	Screen {0}
+Bildschirmfoto
+	Screenshot
 # {0} config.BindAddress
 BindAddress „{0}“ ist keine gültige Adresse.
 	BindAddress “{0!}” is not a valid address.
@@ -212,6 +222,8 @@ Blasebalg: doppelt so schnell
 	Bellows: twice as fast
 Block holen
 	Pick block
+Blockinfo
+	Block info
 Boot und Wagen
 	Boat and wagon
 Bootslampe
@@ -248,6 +260,8 @@ Charakterfenster
 	Character window
 Chat
 	=
+Chat ein und aus
+	Chat on and off
 Chat, zweite Taste
 	Chat, second key
 Chunk zu groß
@@ -629,14 +643,14 @@ Dunkelt Winkel, Fugen und den Boden dicht an Dingen ab (SSAO). Hohe Stufe: feine
 	Darkens corners, gaps and the ground close to things (SSAO). High level: finer and farther.
 Dünner Dunst in der Nähe, in dem die Sonne Lichtfahnen durch Laub und Fenster zeichnet. Höhere Stufen zeichnen sie feiner.
 	Thin haze nearby in which the sun draws shafts of light through leaves and windows. Higher levels draw them more finely.
-durchnässt
-	soaking wet
 Ecke der Tafel
 	Board corner
 Edelstahl ist für den Amboss zu zäh, er gehört ins Walzwerk.
 	Stainless steel is too tough for the anvil. It belongs in the rolling mill.
 Eigene
 	Custom
+Eigener Befehl tippen
+	Type a local command
 # {0} Barrels.LitersIn(bucket), {1} Honey.LiquidName(bucket)
 Eimer mit {0} l {1}
 	Bucket with {0} l of {1}
@@ -681,6 +695,8 @@ einen Löffelbohrer
 	a spoon auger
 Einfg
 	Insert
+Einmal antippen und du rennst, bis du stehen bleibst oder noch einmal tippst. Aus: du rennst nur, solange du die Taste hältst.
+	Tap once and you run until you stop or tap again. Off: you only run while you hold the key.
 Ende-Taste
 	End key
 English
@@ -787,8 +803,6 @@ Es regnet jetzt (bei Frost schneit es).
 	It is raining now (in frost it snows).
 Essen verdirbt
 	Food spoils
-etwas nass
-	slightly wet
 Falsches Passwort
 	Wrong password
 Farbe des Rahmens
@@ -879,6 +893,8 @@ Flugart wechseln
 # {0} n
 Form mit {0} Bytes
 	Shape with {0} bytes
+Foto doppelt so groß
+	Screenshot, double size
 # {0} formA, {1} formB
 Freileitung zwischen {0} und {1}
 	Overhead line between {0} and {1}
@@ -901,6 +917,9 @@ Für die {0} steckt nichts am Ständer.
 # {0} Smithing.OrePerBloom
 Für eine Luppe braucht der Rennofen {0} Eisenerzbrocken.
 	The bloomery needs {0} iron ore chunks for one bloom.
+# {0} Content.OreMetals.MeteorPerIngot
+Für einen Barren braucht der Rennofen {0} Meteoreisenbrocken.
+	The bloomery needs {0} meteoric iron chunks for one ingot.
 # {0} Rotors.StageNames[stage - 1], {1} stage, {2} Rotors.LargeWheelStages, {3} planks
 Für {0} (Stufe {1} von {2}) braucht es {3} Bretter.
 	{0} (stage {1} of {2}): needs {3} planks.
@@ -1030,10 +1049,12 @@ Hier wohnt schon ein Volk.
 # {0} value:0.0
 Hier: {0} °C
 	Here: {0} °C
+Hinsetzen, aufstehen
+	Sit down, get up
 Hinter der Koksofentür ist kein hohler Raum.
 	There is no hollow space behind the coke oven door.
-Hinter der Sichtweite siehst du das Land noch bis hierhin, je weiter weg, desto gröber: Berge, Wälder, Küsten und was andere dort gebaut haben. Kostet weniger als mehr Sichtweite, nur 8192 Blöcke kosten viel Bildrate. Auf einem fremden Server gilt höchstens, was er erlaubt.
-	Beyond the view distance you still see the land up to here, coarser with distance: mountains, forests, coasts and what others built there. Costs less than more view distance, only 8192 blocks cost a lot of frame rate. Other servers may allow less.
+Hinter der Sichtweite siehst du das Land noch bis hierhin, je weiter weg, desto gröber: Berge, Wälder, Küsten und was andere dort gebaut haben, dazu Regen und Schnee, die weit weg fallen. Kostet weniger als mehr Sichtweite, nur 8192 Blöcke kosten viel Bildrate. Auf einem fremden Server gilt höchstens, was er erlaubt.
+	Beyond the view distance you still see the land up to here, coarser with distance: mountains, forests, coasts and what others built there, plus rain and snow falling far away. Costs less than more view distance, only 8192 blocks cost a lot of frame rate. Other servers may allow less.
 Hoch
 	High
 Hochrechnen
@@ -1180,6 +1201,10 @@ Kreativ: schneller
 	Creative: faster
 Zeigt oben links, wie viele Bilder je Sekunde das Spiel gerade zeichnet.
 	Shows in the top left how many frames per second the game is drawing.
+Zeigt oben rechts, wo du stehst und in welche Himmelsrichtung du schaust, wenn die Welt das erlaubt.
+	Shows at the top right where you stand and which direction you face, if the world allows it.
+Zeigt unter dem Fadenkreuz, was die Tasten an dieser Stelle tun.
+	Shows below the crosshair what the keys do at this spot.
 # {0} Whole(st.Inside)
 Innen {0} °C
 	Inside {0} °C
@@ -1210,6 +1235,12 @@ Je Schwefel braucht es {0} Pyritbrocken
 	Each sulfur takes {0} pyrite chunks
 Jemand ist da
 	Someone is there
+Kamera näher
+	Camera closer
+Kamera wechseln
+	Change camera
+Kamera weiter weg
+	Camera farther away
 Kantenglättung
 	Anti-aliasing
 Karren abgespannt.
@@ -1293,6 +1324,9 @@ Klima am Start
 	Starting climate
 Klimagerät: braucht eine feste Wand oder festen Boden.
 	Air conditioner: needs a solid wall or solid ground.
+# {0} x, {1} z, {2} e.Message
+Klimakarte um {0} {1} ging nicht: {2}
+	Climate map around {0} {1} failed: {2!}
 Klopfen von selbst
 	Automatic knapping
 Kohle oder Holzkohle fehlt in der Kiste
@@ -1304,6 +1338,8 @@ Konstruktionsblock mit Eintrag {0}
 	Construction block with entry {0}
 Kontrast
 	Contrast
+Koordinaten
+	Coordinates
 Koordinaten erlaubt
 	Coordinates allowed
 Korb leer
@@ -1470,6 +1506,8 @@ Maustaste 4
 	Mouse button 4
 Maustaste 5
 	Mouse button 5
+Mauszeiger frei
+	Free mouse cursor
 Maximum
 	=
 Meerwasser ist zu salzig.
@@ -1535,10 +1573,6 @@ Nachschärfen
 	Sharpening
 Name ungültig: 1 bis 16 Zeichen, nur Buchstaben, Ziffern, _ und -
 	Invalid name: 1 to 16 characters, only letters, digits, _ and -
-nass
-	wet
-Nässe
-	Wetness
 Natur
 	Nature
 Neben dem Abstich ist kein Hochofen-Herd.
@@ -1619,6 +1653,8 @@ Nur: {0}
 	Only: {0}
 Nächster Platz
 	Next slot
+Nässe
+	Wetness
 Oben auf dem Block muss Platz sein.
 	There must be room on top of the block.
 Oben auf dem Stapel muss Platz sein.
@@ -1627,6 +1663,8 @@ oben links
 	top left
 oben rechts
 	top right
+Oberfläche ausblenden
+	Hide interface
 ohne Kraft von Hand
 	by hand without shaft power
 Ohne Passwort kann jeder beitreten, der den Server erreicht. „Password“ in serverconfig.json setzt eins.
@@ -1702,6 +1740,8 @@ Regen: {0}
 	Rain: {0}
 Rennen
 	Sprint
+Rennen per Antippen
+	Tap to sprint
 Rezept wiederholen
 	Repeat recipe
 # {0} string.Join("; ", Recipes.All.Select(r => $"{(r.Output.Count…
@@ -1836,6 +1876,8 @@ So weit siehst du das Land, dahinter verschwindet es im Dunst. Mehr Sicht heißt
 	This is how far you see the land; beyond that it disappears in haze. A longer view means much more to draw and more to load. On someone else's server, you get at most what it allows.
 So weit verstreut wachst du auf, solange du kein Bett hast.
 	How far apart you wake up as long as you have no bed.
+Solange du sie hältst, zielt alles auf den Mauszeiger.
+	While you hold it, everything aims at the mouse cursor.
 Sonnenglanz
 	Sun glitter
 Sonnenstrahlen
@@ -1959,8 +2001,6 @@ trächtig (wirft in {0})
 	pregnant (gives birth in {0})
 Tönt die Welt braun wie ein altes Foto.
 	Tints the world brown like an old photo.
-trocken
-	dry
 # {0} _calendar.ClockText
 Uhr: {0}
 	Clock: {0}
@@ -1990,6 +2030,8 @@ Unerwartete Nachricht vor der Anmeldung
 # {0} e.Message
 Unerwarteter Fehler beim Empfangen: {0}
 	Unexpected error while receiving: {0!}
+Ungültige Klimakarte
+	Invalid climate map
 # {0} len
 Ungültige Nachrichtenlänge {0}
 	Invalid message length {0}
@@ -2214,6 +2256,8 @@ wärmt sich
 	warming up
 Zeigt auf Wunsch, wo du stehst.
 	Shows your position if you want.
+Zeigt oben in der Mitte, was du anschaust und womit man es abbaut.
+	Shows at the top center what you are looking at and what breaks it.
 # {0} _calendar.ClockText
 Zeit auf {0} Uhr gestellt.
 	Time set to {0}.
@@ -2426,8 +2470,6 @@ Zwischen den Walzen liegt schon etwas.
 {0} lässt sich so nicht gießen.
 	{0} cannot be cast like this.
 # {0} seconds / 60:0
-{0} FPS
-	=
 {0} min
 	=
 # {0} Breeds.Name(EntityKind.Bear, breed, Livestock.Female)

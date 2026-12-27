@@ -420,6 +420,12 @@ Eine Gelkompresse, die im Kühlschrank kalt geworden ist. Im Kühlschrank hält 
 	/fire
 /rezepte
 	/recipes
+.hilfe
+	.help
+.leeren
+	.clear
+.makro
+	.macro
 # Karte, aus Stücken zusammengesetzt
 X {0}   Z {1}   Höhe {2}
 	X {0}   Z {1}   Height {2}
@@ -496,3 +502,5 @@ Knochen|{0}|{1}|{2}
 	Bones|{0}|{1}|{2}
 Segel|{0}|{1}|{2}
 	Sails|{0}|{1}|{2}
+Schmiedestück aus {0}
+	{0} workpiece

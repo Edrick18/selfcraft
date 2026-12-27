@@ -127,8 +127,8 @@ public static class DeepOreTests
         int ore = 0, chunks = 0, walls = 0, held = 0;
         Parallel.ForEach(Seeds.Take(4), seed =>
         {
-            var with = new TerrainGenerator(seed) { RichLodes = false }; // ihren Zuwachs prüft RichLodeTests.DeepGrowthStaysDeep
-            var without = new TerrainGenerator(seed) { DeepOres = false, RichLodes = false };
+            var with = new TerrainGenerator(seed) { RichLodes = false, OreContent = false }; // ihren Zuwachs prüft RichLodeTests.DeepGrowthStaysDeep
+            var without = new TerrainGenerator(seed) { DeepOres = false, RichLodes = false, OreContent = false };
             Assert.True(with.DepositsNear(C, C, 1000).SequenceEqual(without.DepositsNear(C, C, 1000)) && Deep(without, 400).Count == 0, "dieselben Felder, Nester und Lagen");
             Assert.Equal(with.FindSpawn(C, C), without.FindSpawn(C, C), "derselbe Start");
             int Low(int x, int z, int range)

@@ -98,6 +98,8 @@ public sealed partial class TerrainGenerator
             placed = true;
         }
         placed |= ApplyTradeCamps(chunk); // Händlerlager (Content/Trade)
+        placed |= ApplyOrchards(chunk); // wilde Obstbäume (Content/Orchard)
+        placed |= ApplyForage(chunk); // Termitenhügel, morsche Stämme, Bambusschösslinge (Content/Forage)
         if (placed) chunk.Compact();
         return chunk;
     }
@@ -241,6 +243,7 @@ public sealed partial class TerrainGenerator
         EnrichHints(chunk, ground, deposits, ref rocks); // mehr lose Kupferbrocken: nur dazu, in Luft und an Stelle von hohem Gras
         ExtraHints(chunk, ground, all, ref rocks); // Brocken über den zusätzlichen Nestern, ebenso
         PlaceRich(chunk, x0, y0, z0, ground, ref rocks); // ganz zum Schluss wachsen die Lager: nur an Stelle von Gestein
+        PlaceOres(chunk, x0, y0, z0, ground); // Paket Ores: neue Gesteine, Erze und Meteorkrater (Content/Ores)
         chunk.Compact();
         return chunk;
     }

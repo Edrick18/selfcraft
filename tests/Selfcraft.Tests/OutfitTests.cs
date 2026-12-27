@@ -40,6 +40,7 @@ public static partial class OutfitTests
             ores.AddRange([(Minerals.Block(OreVariant.Malachite, grade), "Kupfer"), (Minerals.Block(OreVariant.Limonite, grade), "Eisen"), (Minerals.Block(OreVariant.Magnetite, grade), "Eisen"),
                 (Ores.Block(Ores.Lead, grade), "Blei"), (Minerals.Block(OreVariant.Cerussite, grade), "Blei"), (Ores.Block(Ores.Pyrite, grade), "Schwefel")]);
         ores.AddRange([(Minerals.ZincOre, "Zink"), (Minerals.BismuthOre, "Wismut"), (Minerals.LigniteOre, "Kohle"), (Minerals.AnthraciteOre, "Kohle"), (Minerals.ChromiteOre, "Chrom"), (Minerals.SulfurCrust, "Schwefel")]);
+        ores.AddRange([(Selfcraft.Core.Content.OreIds.SilverQuartz, "Silber"), (Selfcraft.Core.Content.OreIds.SilverGalena, "Silber"), (Selfcraft.Core.Content.OreIds.NickelOre, "Nickel")]); // Paket Erze
         foreach (var (id, name) in ores)
         {
             var dots = Ping(North, (0, 60, -5, id));

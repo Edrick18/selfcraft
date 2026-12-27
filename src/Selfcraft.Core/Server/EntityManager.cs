@@ -220,6 +220,10 @@ internal sealed class EntityManager
     public ServerEntity SpawnFalling(FallState fall) =>
         Add(new ServerEntity(_nextId++, EntityKind.FallingBlock, new EntityBody(0.5, 1) { Position = fall.Body.Position }) { Fall = fall });
 
+    /// <summary>Etwas aus einem Inhaltspaket, etwa eine Strohpuppe: nur Lage, Körper und Leben.</summary>
+    public ServerEntity SpawnOther(EntityKind kind, Vec3d pos, float yaw, double half, double height, float health) =>
+        Add(new ServerEntity(_nextId++, kind, new EntityBody(half, height) { Position = pos }) { Yaw = yaw, Health = health });
+
     private ServerEntity Add(ServerEntity e)
     {
         _entities.Add(e.Id, e);

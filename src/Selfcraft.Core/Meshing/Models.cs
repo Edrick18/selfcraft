@@ -75,6 +75,22 @@ public static partial class Models
         }
     }
 
+    /// <summary>
+    /// Für die gröbste Stufe, wo ein Block gut drei Bildpunkte groß ist: Runde Möbel aus vielen Quadern, die in Lagern und Kellern in Reihen stehen
+    /// (ein Fass hat 912 Dreiecke, ein Hocker 276), sind dort ein Kasten. Null: Das Modell bleibt, wie es ist.
+    /// </summary>
+    public static IReadOnlyList<ModelBox>? AtHorizon(ushort id)
+    {
+        if (id == BlockIds.Barrel)
+        {
+            var def = BlockRegistry.Get(id);
+            return [new ModelBox(1.8f, 0, 1.8f, 14.2f, 14, 14.2f, def.TileSide, TopTile: def.TileTop)];
+        }
+        if (id == Furniture.Stump) return [new ModelBox(2.8f, 0, 2.8f, 13.2f, 7, 13.2f, BlockRegistry.TileLogSide, TopTile: Fu(Furniture.TileStumpTop))];
+        if (id == Furniture.Stump + 1) return [new ModelBox(2.2f, 0, 2.2f, 13.8f, 8, 13.8f, BlockRegistry.TileLogSide, TopTile: Fu(Furniture.TileFur))];
+        return null;
+    }
+
     private static readonly Dictionary<int, IReadOnlyList<ModelBox>> CrystalCache = new();
 
     /// <summary>Grafik-Plan, Teil 33: Abwandlungen je Kristallgruppe; der Mesher wählt sie nach der Stelle in der Welt.</summary>

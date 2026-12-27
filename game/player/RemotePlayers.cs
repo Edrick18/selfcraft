@@ -36,6 +36,26 @@ public partial class RemotePlayers : Node3D
 
     public int Count => _figures.Count;
 
+    private bool _labels = true;
+
+    /// <summary>Die Namensschilder über den Figuren; ohne sie ist die Oberfläche ausgeblendet (F4).</summary>
+    public bool ShowLabels
+    {
+        get => _labels;
+        set
+        {
+            if (_labels == value) return;
+            _labels = value;
+            foreach (var f in _figures.Values) f.Label.Visible = value;
+        }
+    }
+
+    /// <summary>Die Figur steht genau dort, wo sie gemeldet ist, ohne nachzugleiten: für den eigenen Körper in der Außenansicht.</summary>
+    public bool Exact { get; init; }
+
+    /// <summary>Wie weit die rechte Hand dieses Spielers gerade ausholt (0 bis 1); ohne Angabe holt keine aus.</summary>
+    public Func<int, float>? SwingOf { get; set; }
+
     /// <summary>Wo die Mitspieler gerade gezeigt werden, wohin sie schauen und wie sie heißen (für die Karte).</summary>
     public IEnumerable<(Vec3d At, float Yaw, string Name)> Shown => _figures.Values.Select(f => (f.Current, f.Yaw, f.Label.Text));
 
@@ -78,6 +98,7 @@ public partial class RemotePlayers : Node3D
     {
         Remove(id);
         var f = new Figure(name, look) { Target = pos, Current = pos, Yaw = yaw };
+        f.Label.Visible = _labels;
         AddChild(f.Node);
         _figures[id] = f;
         Place(f);
@@ -234,10 +255,10 @@ public partial class RemotePlayers : Node3D
         foreach (var (id, f) in _figures)
         {
             var before = f.Current;
-            bool aboard = PlaceInBoat(id, f, delta) || PlaceInWagon(id, f, delta) || PlaceOnMount(id, f, delta) || PlaceOnChair(id, f, delta); // RemotePlayers.Boat.cs, RemotePlayers.Wagon.cs, content/Riding.Others.cs, RemotePlayers.Chair.cs
+            bool aboard = PlaceInBoat(id, f, delta) || PlaceInWagon(id, f, delta) || PlaceOnMount(id, f, delta) || PlaceOnChair(id, f, delta) || PlaceOnFloor(id, f, delta); // RemotePlayers.Boat.cs, RemotePlayers.Wagon.cs, content/Riding.Others.cs, RemotePlayers.Chair.cs
             if (!aboard)
             {
-                f.Current = f.Current + (f.Target - f.Current) * f.Gliding.Step(f.Target, f.Yaw, delta);
+                f.Current = Exact ? f.Target : f.Current + (f.Target - f.Current) * f.Gliding.Step(f.Target, f.Yaw, delta);
                 Place(f);
             }
             // Teil 8: Beine im Gang, freie Arme schwingen gegengleich; wer liegt, rührt sich nicht
@@ -261,6 +282,7 @@ public partial class RemotePlayers : Node3D
                 f.Off.Lift(delta, leg * 0.8f);
                 HoldPlow(id, f); // RemotePlayers.Plow.cs
                 HoldGun(f, delta); // RemotePlayers.Guns.cs
+                if (SwingOf?.Invoke(id) is > 0 and var swing) f.Main.Shoulder.Rotation += new Vector3(swing * 1.1f, 0, 0);
             }
 
             // Licht an der Brust, nicht jedes Bild
@@ -544,6 +566,7 @@ public partial class RemotePlayers : Node3D
         public SeatDef? Chair { get; set; }
 
         public void Sit(SeatDef seat, bool handsFree) => _model.PoseChair(seat, handsFree);
+        public void SitOnGround(bool handsFree) => _model.PoseFloor(handsFree);
         public void Sit(BoatDrive drive, bool driver, float stroke, float rudder) => _model.PoseSeat(drive, driver, stroke, rudder);
 
         /// <summary>Beide Hände am Pflug (RemotePlayers.Plow.cs).</summary>

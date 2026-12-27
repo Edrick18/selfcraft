@@ -97,8 +97,13 @@ public sealed class LightRegion
     public void Recycle()
     {
         var spare = Spare.GetOrAdd(Blocks.Length, static _ => []);
-        if (spare.Count < Meshing.MeshData.MostSpare) spare.Add((Blocks, Sky, Block));
+        // Unterwegs sind die laufenden Netzbauten, die vorgezogenen und die fertigen, die noch auf ihr Zeigen warten
+        if (spare.Count < 2 * Meshing.MeshData.MostSpare) spare.Add((Blocks, Sky, Block));
+        if (Cool is { } cool && SpareTones.Count < Meshing.MeshData.MostSpare) SpareTones.Add(cool);
+        if (Steady is { } steady && SpareTones.Count < Meshing.MeshData.MostSpare) SpareTones.Add(steady);
     }
+
+    private static readonly System.Collections.Concurrent.ConcurrentBag<byte[]> SpareTones = [];
 
     public int Index(int lx, int ly, int lz) => (ly * SZ + lz) * SX + lx;
 
@@ -145,6 +150,29 @@ public sealed class LightRegion
         var light = (r.SkyAt(x, y, z), r.BlockLightAt(x, y, z));
         r.Recycle();
         return light;
+    }
+
+    /// <summary>
+    /// Wie <see cref="At"/> für mehrere Stellen, aber nebenher: Eine Stelle kostet bis zu 3 ms, zu viel für den Haupt-Thread. Die Chunks
+    /// ringsum werden beim Aufruf eingesammelt, denn das Wörterbuch der Welt gehört dem rufenden Thread; nach oben alle bis zum Himmel
+    /// (<see cref="SkyAbove"/>), sonst stünde eine Höhle unter fernem Dach im Tageslicht.
+    /// </summary>
+    public static Task<(int Sky, int Block)[]> AtLater(IChunkSource source, IReadOnlyList<Math.BlockPos> places)
+    {
+        var set = new ChunkSet();
+        const int m = Margin, shift = WorldConstants.ChunkShift;
+        foreach (var p in places)
+            for (int cy = System.Math.Max(0, (p.Y - m) >> shift); cy < WorldConstants.ChunkColumnHeight; cy++)
+            for (int cz = (p.Z - m) >> shift; cz <= (p.Z + m) >> shift; cz++)
+            for (int cx = (p.X - m) >> shift; cx <= (p.X + m) >> shift; cx++)
+                if (source.GetChunk(new Math.ChunkPos(cx, cy, cz)) is { } chunk) set.Add(chunk);
+        var at = places.ToArray();
+        return Task.Run(() =>
+        {
+            var light = new (int Sky, int Block)[at.Length];
+            for (int i = 0; i < at.Length; i++) light[i] = At(set, at[i].X, at[i].Y, at[i].Z);
+            return light;
+        });
     }
 
     // ---------------- Blöcke ----------------
@@ -353,7 +381,8 @@ public sealed class LightRegion
     /// </summary>
     private byte[] AddTone(Queue<int> sources)
     {
-        var light = new byte[Blocks.Length];
+        if (SpareTones.TryTake(out var light) && light.Length == Blocks.Length) Array.Clear(light);
+        else light = new byte[Blocks.Length];
         foreach (int i in sources) light[i] = (byte)BlockRegistry.Emission(Blocks[i]);
         Spread(light, sources, skyRule: false);
         for (int i = 0; i < light.Length; i++)

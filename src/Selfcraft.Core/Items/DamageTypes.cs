@@ -36,7 +36,7 @@ public static class DamageTypes
                 or ToolForm.Sickle => DamageType.Slash,
             _ => tool.Kind switch
             {
-                ToolKind.Sword or ToolKind.Axe or ToolKind.Knife or ToolKind.Scythe or ToolKind.Saw => DamageType.Slash,
+                ToolKind.Sword or ToolKind.Axe or ToolKind.Knife or ToolKind.Scythe or ToolKind.Saw or Content.ToolItems.ShearsKind => DamageType.Slash,
                 ToolKind.Spear or ToolKind.Pickaxe => DamageType.Pierce,
                 _ => DamageType.Blunt,
             },

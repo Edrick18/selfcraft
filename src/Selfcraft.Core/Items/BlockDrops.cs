@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
@@ -25,7 +26,9 @@ public static class BlockDrops
         tool is not null && block.Material != BlockMaterial.None && tool.Tier >= block.MinTier
         && (BestTool(block.Material) == tool.Kind || tool.Kind == ToolKind.Scythe && block.Material == BlockMaterial.Plant
             || tool.Form == ToolForm.Mattock && block.Material == BlockMaterial.Soil
-            || tool.Kind == ToolKind.Saw && block.Material == BlockMaterial.Wood);
+            || tool.Kind == ToolKind.Saw && block.Material == BlockMaterial.Wood
+            || tool.Kind == ToolItems.ShearsKind && block.Material == BlockMaterial.Leaves
+            || tool.Kind == Content.OreIds.ProspectingPick && block.Material == BlockMaterial.Stone); // Paket Erze: wie in Vintage Story eine Spitzhacke
 
     /// <summary>
     /// Kommt man damit überhaupt voran? Braucht der Block ein Werkzeug, prallt jedes falsche oder zu schwache ab, und er bleibt stehen
@@ -79,6 +82,7 @@ public static class BlockDrops
         var list = new List<ItemStack>();
         var def = BlockRegistry.Get(blockId);
         if (!CanHarvest(def, tool)) return list;
+        if (Content.Forage.ForageRules.Drops(blockId, rng) is { } forage) return forage; // Larven und Termiten
         if (Wrecks.Is(blockId)) return Wrecks.Drops(blockId, tool?.Kind == ToolKind.Axe, rng); // Trümmer: Feuerholz, lose Steine oder nichts
         if (TorchHolders.TorchIn(blockId) is var held and not 0) Add(list, held, 1); // die Fackel aus dem Halter; der Halter folgt unten
         if (Furniture.CoverOf(blockId) is var cover and not 0) Add(list, cover, 1); // Bezug des Stuhls, Fell vom Hocker; das Möbel folgt unten
@@ -202,6 +206,8 @@ public static class BlockDrops
             case Minerals.LigniteOre:
             case Minerals.AnthraciteOre: // so viel wie Steinkohle
                 list.Add(new ItemStack(blockId == Minerals.LigniteOre ? ItemIds.Lignite : ItemIds.Anthracite, rng.Next(2, 4)));
+                break;
+            case >= Content.OreIds.Chert and <= Content.OreIds.Wall0 - 1 when Content.OreDrops.Roll(list, blockId, rng): // Paket Erze
                 break;
             case Minerals.ZincOre:
             case Minerals.BismuthOre:

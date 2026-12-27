@@ -26,7 +26,7 @@ public partial class GameSession
     private void StepFalling(double delta)
     {
         _falling.Step();
-        var eye = _player.Body.Eye;
+        var eye = ViewEye;
         ushort around = _client.World.GetBlock(eye.ToBlockPos());
         if (!Falling.IsLoose(around)) around = _falling.Covering(eye);
         Color? color = null;

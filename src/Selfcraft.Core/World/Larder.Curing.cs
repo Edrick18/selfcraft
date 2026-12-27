@@ -48,6 +48,7 @@ public static partial class Larder
         new(ItemIds.Turnip, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
         new(ItemIds.Parsnip, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
         new(ItemIds.Soybean, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
+        new(Content.Orchard.OrchardItems.Fruit(Content.Orchard.FruitKind.Olive), ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece), // Oliven in Lake
     ];
 
     /// <summary>Kachel, mit der Gepökeltes und Eingelegtes auf dem Brot liegt.</summary>

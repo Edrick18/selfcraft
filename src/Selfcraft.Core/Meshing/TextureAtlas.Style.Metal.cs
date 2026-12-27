@@ -26,6 +26,9 @@ public static partial class TextureAtlas
         TinLook = new((172, 173, 170), (148, 149, 146), (126, 124, 118), 0.02),
         ZincLook = new((150, 152, 152), (134, 136, 136), (124, 114, 104), 0),
         GoldLook = new((222, 180, 84), (194, 154, 70), (140, 106, 62), 0.03),
+        SilverLook = new((204, 208, 214), (174, 178, 184), (112, 108, 96), 0.03), // Paket Erze
+        BlackBronzeLook = new((104, 84, 72), (82, 66, 58), (86, 96, 80), 0.05),
+        MeteorLook = new((112, 116, 130), (88, 90, 102), (120, 86, 66), 0.04),
         RustLook = new((122, 80, 58), (90, 66, 54), (140, 96, 64), 0.3);
 
     private static MetalLook LookOf(Items.Metal metal) => metal switch
@@ -37,6 +40,9 @@ public static partial class TextureAtlas
         Items.Metal.Tin => TinLook,
         Items.Metal.CastIron => CastLook,
         Items.Metal.Gold => GoldLook,
+        Items.Metal.Silver => SilverLook,
+        Items.Metal.BlackBronze => BlackBronzeLook,
+        Items.Metal.MeteoricIron => MeteorLook,
         _ => SteelLook,
     };
 

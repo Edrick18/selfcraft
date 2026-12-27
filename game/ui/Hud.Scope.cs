@@ -78,7 +78,7 @@ public partial class Hud
     /// <summary>Im Rohr und über dem Visier sieht man die Mitte ohnehin, und im Tod stünde das Fadenkreuz mitten im Text.</summary>
     private void ShowCross()
     {
-        bool seen = !_deathScreen.Visible && ScopeForTest < 0.5f && !_onSights;
+        bool seen = !_deathScreen.Visible && ScopeForTest < 0.5f && !_onSights && !_crossAway;
         _cross.Visible = seen && AimSpread is null;
         foreach (var arm in _arms) arm.Visible = seen && AimSpread is not null;
     }

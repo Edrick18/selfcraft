@@ -129,6 +129,8 @@ public static partial class Prospecting
         OreScan.Chrome => ItemIds.Chromite,
         OreScan.Sulfur => ItemIds.Sulfur,
         OreScan.Lead => ItemIds.Galena,
+        OreScan.Silver => Content.OreIds.SilverNugget,
+        OreScan.Nickel => Content.OreIds.NickelNugget,
         _ => ItemIds.GoldNugget,
     };
 }

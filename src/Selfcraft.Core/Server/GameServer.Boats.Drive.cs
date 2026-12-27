@@ -57,6 +57,11 @@ public sealed partial class GameServer
         var hull = ride.Hull;
         var (at, yaw) = (hull.Position, hull.Yaw);
         hull.Step(_world, default(BoatInput) with { Drag = ride.Def.Trawls ? BoatNet.Drag(ride.Flags, ride.Load) : 0 }, Dt);
+        if ((ride.Flags & BoatFlags.Anchor) != 0 && ride.Riders[0] == 0) // der Anker hält: Es wiegt sich nur noch auf und ab
+        {
+            hull.Position = hull.Position with { X = at.X, Z = at.Z };
+            (hull.Yaw, hull.Speed, hull.Slide, hull.Spin) = (yaw, 0, 0, 0);
+        }
         ride.Effort = 0;
         bool moved = (hull.Position - at).Length > 0.0005 || System.Math.Abs(hull.Yaw - yaw) > 0.0005 || hull.Speed != 0;
         ride.Still = moved ? 0 : ride.Still + 1;
@@ -156,7 +161,7 @@ public sealed partial class GameServer
                 for (int i = 1; i < ride.Riders.Length; i++)
                 {
                     int seat = (s.Seat + i) % ride.Riders.Length;
-                    if (ride.Riders[seat] != 0) continue;
+                    if (ride.Riders[seat] != 0 || seat >= ride.Def.Seats.Length && (ride.Flags & BoatFlags.Ratlines) == 0) continue;
                     TakeSeat(s, e, seat);
                     break;
                 }

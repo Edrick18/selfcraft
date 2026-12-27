@@ -5,11 +5,12 @@ public enum GameAction
 {
     Forward, Back, Left, Right, Jump, Sneak, Sprint,
     FlyMode, FlySlower, FlyFaster, FlySlowerFine, FlyFasterFine, // Kreativmodus
-    Attack, Use, PickBlock, ToolMode, Headlamp, SwapHands, Mark,
+    Attack, Use, PickBlock, ToolMode, Headlamp, SwapHands, Mark, Sit, MouseFree,
     Inventory, Character, Drop, DropStack, Slot1, Slot2, Slot3, Slot4, Slot5, Slot6, Slot7, Slot8, Slot9, Slot10, NextSlot, PrevSlot, Bag1, Bag2, Bag3, Bag4, Sort, RepeatRecipe,
     Reload, Unload, FireMode, GunLamp,
     Hold, Seat, Net, BoatLamp,
     Map, Minimap, InfoBoard, Lexicon, Chat, ChatAlt, Debug,
+    ChatWindow, Command, ClientCommand, Macros, Camera, ZoomIn, ZoomOut, HideUi, Coordinates, BlockInfo, Hints, Fullscreen, Screenshot, BigScreenshot,
 }
 
 /// <summary>Mit welchen Zusatztasten eine Belegung gedrückt wird.</summary>
@@ -25,10 +26,18 @@ public static class KeyCodes
 {
     public const int Space = 32, Escape = 4194305, Tab = 4194306, Backspace = 4194308, Enter = 4194309, KpEnter = 4194310, Insert = 4194311, Delete = 4194312,
         Home = 4194317, End = 4194318, Left = 4194319, Up = 4194320, Right = 4194321, Down = 4194322, PageUp = 4194323, PageDown = 4194324,
-        Shift = 4194325, Ctrl = 4194326, Meta = 4194327, Alt = 4194328, CapsLock = 4194329, F1 = 4194332, F2 = 4194333, F3 = 4194334, F6 = 4194337, F35 = 4194366,
+        Shift = 4194325, Ctrl = 4194326, Meta = 4194327, Alt = 4194328, CapsLock = 4194329, F1 = 4194332, F2 = 4194333, F3 = 4194334, F4 = 4194335, F5 = 4194336,
+        F6 = 4194337, F11 = 4194342, F12 = 4194343, F35 = 4194366,
         Menu = 4194370, KpMultiply = 4194433, KpDivide = 4194434, KpSubtract = 4194435, KpPeriod = 4194436, KpAdd = 4194437, Kp0 = 4194438, Kp9 = 4194447;
 
     public const int MouseLeft = 1, MouseRight = 2, MouseMiddle = 3, WheelUp = 4, WheelDown = 5, WheelLeft = 6, WheelRight = 7, MouseBack = 8, MouseForward = 9;
+
+    /// <summary>Über dieser Nummer steht ein Zeichen statt eines Platzes: die Taste, die es auf der Tastatur des Spielers schreibt („/“ liegt überall woanders).</summary>
+    public const int CharFirst = 0x800000;
+
+    public static int Char(char sign) => CharFirst | sign;
+
+    public static bool IsChar(int code) => code >= CharFirst;
 
     /// <summary>Die Eingabetaste am Ziffernblock zählt wie die große.</summary>
     public static int Normal(int code) => code == KpEnter ? Enter : code;
@@ -123,6 +132,9 @@ public static class KeyActions
         Add(GameAction.Headlamp, Doing, "Stirnlampe", KeyBind.Key('F'), BindWhere.Foot, shares: "f");
         Add(GameAction.SwapHands, Doing, "Nebenhand tauschen", KeyBind.Key('X'), BindWhere.Everywhere);
         Add(GameAction.Mark, Doing, "Marker setzen", KeyBind.Key('N'), BindWhere.Moving);
+        Add(GameAction.Sit, Doing, "Hinsetzen, aufstehen", KeyBind.Key('G'), BindWhere.Foot);
+        Add(GameAction.MouseFree, Doing, "Mauszeiger frei", KeyBind.Key(KeyCodes.Alt), BindWhere.Moving, held: true,
+            note: "Solange du sie hältst, zielt alles auf den Mauszeiger.");
 
         Add(GameAction.Inventory, Pack, "Inventar", KeyBind.Key('E'), BindWhere.Everywhere);
         // Im Boot wechselt C den Platz; in offenen Fenstern gilt die Taste auch dort
@@ -153,6 +165,20 @@ public static class KeyActions
         Add(GameAction.Chat, Views, "Chat", KeyBind.Key('T'), BindWhere.Moving);
         Add(GameAction.ChatAlt, Views, "Chat, zweite Taste", KeyBind.Key(KeyCodes.Enter), BindWhere.Moving);
         Add(GameAction.Debug, Views, "Anzeigedaten", KeyBind.Key(KeyCodes.F3, BindMods.Ctrl), BindWhere.Moving);
+        Add(GameAction.ChatWindow, Views, "Chat ein und aus", KeyBind.Key(KeyCodes.Tab), BindWhere.Moving);
+        Add(GameAction.Command, Views, "Befehl tippen", KeyBind.Key(KeyCodes.Char('/')), BindWhere.Moving);
+        Add(GameAction.ClientCommand, Views, "Eigener Befehl tippen", KeyBind.Key(KeyCodes.Char('.')), BindWhere.Moving);
+        Add(GameAction.Macros, Views, "Makros", KeyBind.Key('M', BindMods.Ctrl), BindWhere.Moving);
+        Add(GameAction.Camera, Views, "Kamera wechseln", KeyBind.Key(KeyCodes.F5), BindWhere.Moving);
+        Add(GameAction.ZoomIn, Views, "Kamera näher", KeyBind.Key(KeyCodes.Char('+')), BindWhere.Moving);
+        Add(GameAction.ZoomOut, Views, "Kamera weiter weg", KeyBind.Key(KeyCodes.Char('-')), BindWhere.Moving);
+        Add(GameAction.HideUi, Views, "Oberfläche ausblenden", KeyBind.Key(KeyCodes.F4), BindWhere.Moving);
+        Add(GameAction.Coordinates, Views, "Koordinaten", KeyBind.Key('V', BindMods.Ctrl), BindWhere.Moving);
+        Add(GameAction.BlockInfo, Views, "Blockinfo", KeyBind.Key('B', BindMods.Ctrl), BindWhere.Moving);
+        Add(GameAction.Hints, Views, "Bedienhinweise", KeyBind.Key('N', BindMods.Ctrl), BindWhere.Moving);
+        Add(GameAction.Fullscreen, Views, "Vollbild", KeyBind.Key(KeyCodes.F11), BindWhere.Everywhere);
+        Add(GameAction.Screenshot, Views, "Bildschirmfoto", KeyBind.Key(KeyCodes.F12), BindWhere.Everywhere);
+        Add(GameAction.BigScreenshot, Views, "Foto doppelt so groß", KeyBind.Key(KeyCodes.F12, BindMods.Ctrl), BindWhere.Everywhere);
         return [.. list];
     }
 }

@@ -65,6 +65,7 @@ public partial class Main : Node
             DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, true);
             MoveToSecondScreen();
             _savesOverride = Path.Combine(probeDir, "saves");
+            Screenshots.FolderOverride = Path.Combine(probeDir, "fotos"); // nie in die Bilder des Nutzers
             GameSettings.ReadOnly = true; // der Probelauf ändert die Einstellungen des Spielers nicht
             GameSettings.UseDefaults();
             // Mit „Horizon“ unter den Schritten sieht der ganze Lauf 16 Chunks weit (auch andere: -Only SightLook,Horizon)
@@ -80,6 +81,17 @@ public partial class Main : Node
         Directory.CreateDirectory(SavesDirectory);
         OptionApply.Step(GetWindow(), double.PositiveInfinity); // vor dem ersten Bild
         ShowMenu(null);
+    }
+
+    /// <summary>Vollbild und Bildschirmfoto gelten überall, auch im Hauptmenü; ein Fenster, das auf eine Taste wartet, kommt vorher dran.</summary>
+    public override void _Input(InputEvent e)
+    {
+        if (!MouseCapture.Accepts(e) || !KeyMap.IsPress(e)) return;
+        if (KeyMap.Pressed(GameAction.Fullscreen, e)) GameSettings.ToggleFullscreen();
+        else if (KeyMap.Pressed(GameAction.BigScreenshot, e)) Screenshots.Take(this, doubled: true);
+        else if (KeyMap.Pressed(GameAction.Screenshot, e)) Screenshots.Take(this, doubled: false);
+        else return;
+        GetViewport().SetInputAsHandled();
     }
 
     public override void _Process(double delta)

@@ -213,7 +213,7 @@ public static class Shelves
     {
         ContainerKind.Shelf or ContainerKind.Showcase => !IsOwnItem(item),
         ContainerKind.ToolWall => ItemRegistry.Tool(item) is { Kind: not (ToolKind.None or ToolKind.Mold or ToolKind.Pan) } || IsShield(item)
-            || Hunting.IsRanged(item) || Angling.RodOf(item) is not null,
+            || Hunting.IsRanged(item) && !Content.Thrown.ThrownItems.IsThrowable(item) || Angling.RodOf(item) is not null,
         _ => false,
     };
 

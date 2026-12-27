@@ -53,6 +53,8 @@ public enum ArmorForm : byte
     Visor,
     Crest,
     Leather, // gehärtetes Leder: außen, nur auf Polster, nur aus Leder
+    Pelt,      // Bärenfell: außen, braucht kein Polster darunter (Paket Clothing)
+    Makeshift, // Behelfsholz aus Scheiten und Gras: nur an der Brust, braucht nichts darunter (Paket Clothing)
 }
 
 /// <summary>Material eines Teils. Neue Werkstoffe hinten anhängen.</summary>
@@ -66,6 +68,10 @@ public enum ArmorStuff : byte
     Steel,
     Bone,
     Leather,
+    BrownBear,
+    BlackBear,
+    PolarBear,
+    Wood,
 }
 
 /// <summary>Ein einzelnes Rüstungsteil als Gegenstand. <see cref="ItemStack.Data"/> ist seine Abnutzung.</summary>
@@ -141,8 +147,22 @@ public static class ArmorParts
         foreach (var stuff in new[] { ArmorStuff.Linen, ArmorStuff.Fur, ArmorStuff.Bone }) Add(ArmorSpot.Crest, ArmorForm.Crest, stuff);
         id = ItemIds.ArmorPart2;
         for (int s = 0; s < BodySpots; s++) Add((ArmorSpot)s, ArmorForm.Leather, ArmorStuff.Leather);
+        // Paket Clothing (Kennungen in seinem Bereich): Lamellen aus Holz, der Behelfspanzer, dann je Bär alle acht Stellen aus seinem Fell
+        id = ItemIds.ClothingParts;
+        for (int s = 0; s < BodySpots; s++) Add((ArmorSpot)s, ArmorForm.Lamellar, ArmorStuff.Wood);
+        Add(ArmorSpot.Chest, ArmorForm.Makeshift, ArmorStuff.Wood);
+        foreach (var bear in Bears)
+            for (int s = 0; s < BodySpots; s++) Add((ArmorSpot)s, ArmorForm.Pelt, bear);
         return [.. kinds];
     }
+
+    /// <summary>Die drei Bären, aus deren Fell es Teile gibt (Paket Clothing), in der Reihenfolge ihrer Kennungen.</summary>
+    public static ArmorStuff[] Bears => [ArmorStuff.BrownBear, ArmorStuff.BlackBear, ArmorStuff.PolarBear];
+
+    public static bool IsBear(ArmorStuff stuff) => stuff is ArmorStuff.BrownBear or ArmorStuff.BlackBear or ArmorStuff.PolarBear;
+
+    /// <summary>Braucht diese Bauart überhaupt eine Schicht darunter? Fell und Behelfsholz trägt man auch auf der Kleidung.</summary>
+    public static bool NeedsPadding(ArmorForm form) => form is not (ArmorForm.Padding or ArmorForm.Pelt or ArmorForm.Makeshift);
 
     /// <summary>Wie viele verschiedene Teile es gibt.</summary>
     public static int Count => Kinds.Length;
@@ -282,6 +302,8 @@ public static class ArmorParts
         ArmorForm.Brigandine => "Brigantine",
         ArmorForm.Visor => "Visier",
         ArmorForm.Leather => "Leder",
+        ArmorForm.Pelt => "Fell",
+        ArmorForm.Makeshift => "Behelf",
         _ => "Helmzier",
     };
 
@@ -291,6 +313,10 @@ public static class ArmorParts
         ArmorStuff.Fur => "Fell",
         ArmorStuff.Bone => "Knochen",
         ArmorStuff.Leather => "Leder",
+        ArmorStuff.BrownBear => "Braunbärenfell",
+        ArmorStuff.BlackBear => "Schwarzbärenfell",
+        ArmorStuff.PolarBear => "Eisbärenfell",
+        ArmorStuff.Wood => "Holz",
         _ => Metals.Name(MetalOf(stuff)!.Value),
     };
 
@@ -298,6 +324,19 @@ public static class ArmorParts
     {
         if (form == ArmorForm.Visor) return "Visier";
         if (form == ArmorForm.Crest) return "Helmzier";
+        if (form == ArmorForm.Makeshift) return "Behelfspanzer";
+        if (form == ArmorForm.Pelt)
+            return spot switch
+            {
+                ArmorSpot.Helm => "Fellhaube",
+                ArmorSpot.Chest => "Fellharnisch",
+                ArmorSpot.Shoulders => "Fellschultern",
+                ArmorSpot.UpperArms => "Fellärmel",
+                ArmorSpot.Forearms => "Fellstulpen",
+                ArmorSpot.Thighs => "Fellschurz",
+                ArmorSpot.Knees => "Fellkniestück",
+                _ => "Fellwaden",
+            };
         var names = spot switch
         {
             ArmorSpot.Helm => new[] { "Polsterhaube", "Kettenhaube", "Helm", "Schuppenhelm", "Lamellenhelm", "Brigantinenkappe", "Lederhaube" },
@@ -328,6 +367,10 @@ public static class ArmorParts
     /// </summary>
     public static Guard GuardOf(ArmorForm form, ArmorStuff stuff)
     {
+        // Zahlen aus Vintage Story (armor.json, armor-hide.json): Bärenfell, Holzlamellen und Behelfsholz
+        if (form == ArmorForm.Pelt) return new(0.55, 0.5, 1, 0.5, 0.5);
+        if (form == ArmorForm.Makeshift) return new(0.55, 0, 0);
+        if (form == ArmorForm.Lamellar && stuff == ArmorStuff.Wood) return new(0.65, 0.5, 0);
         int m = MetalOf(stuff) is { } metal ? Array.IndexOf(Metals_, metal) : 0;
         return form switch
         {
@@ -402,6 +445,8 @@ public static class ArmorParts
         ArmorForm.Brigandine => (0.85f, 1.25f, 0.9f),
         ArmorForm.Leather => (1.1f, 0.7f, 1.2f),
         ArmorForm.Crest => (0f, 0f, 0f),
+        ArmorForm.Pelt => (1.0f, 0.8f, 1.2f), // der dicke Pelz fängt Wucht, Spitzen dringen leichter durch
+        ArmorForm.Makeshift => (1.05f, 0.9f, 1.05f),
         _ => (1.2f, 1.15f, 0.65f), // Platte und Visier
     };
 
@@ -410,6 +455,10 @@ public static class ArmorParts
         if (form == ArmorForm.Padding) return stuff == ArmorStuff.Fur ? 180 : 120;
         if (form == ArmorForm.Crest) return 100; // Zier nutzt sich nicht ab
         if (form == ArmorForm.Leather) return 100;
+        // eigener Maßstab; das Verhältnis der Werkstoffe zueinander wie in Vintage Story (Schwarz-, Braun-, Eisbär 200, 300, 400)
+        if (form == ArmorForm.Pelt) return stuff switch { ArmorStuff.BlackBear => 60, ArmorStuff.PolarBear => 100, _ => 80 };
+        if (form == ArmorForm.Makeshift) return 30;
+        if (stuff == ArmorStuff.Wood) return 60;
         int metal = Metals.ArmorDurability(MetalOf(stuff)!.Value);
         return form switch
         {
@@ -427,6 +476,7 @@ public static class ArmorParts
     public static Burden BurdenOf(ArmorForm form) => form switch
     {
         ArmorForm.Leather => new(0.04, 0, 0, 0, 0),
+        ArmorForm.Pelt => new(0.08, 0.06, 0.09, 0.12, 0.06),
         ArmorForm.Chain => new(0.09, 0.09, 0.18, 0.3, 0.225),
         ArmorForm.Lamellar => new(0.09, 0.09, 0.21, 0.3, 0.24),
         ArmorForm.Brigandine => new(0.15, 0.21, 0.42, 0.51, 0.36),
@@ -457,6 +507,9 @@ public static class ArmorParts
     public static ushort RepairItem(ArmorPartInfo part) => part.Form switch
     {
         ArmorForm.Padding => part.Stuff == ArmorStuff.Fur ? ItemIds.Hide : ItemIds.Linen,
+        ArmorForm.Pelt => part.Stuff switch { ArmorStuff.BlackBear => ItemIds.BlackBearPiece, ArmorStuff.PolarBear => ItemIds.PolarBearPiece, _ => ItemIds.BrownBearPiece },
+        ArmorForm.Makeshift => ItemIds.Firewood,
+        ArmorForm.Lamellar when part.Stuff == ArmorStuff.Wood => ItemIds.Firewood,
         ArmorForm.Chain => ChainRings(MetalOf(part.Stuff)!.Value),
         ArmorForm.Plate or ArmorForm.Visor or ArmorForm.Brigandine => Forging.Plate(MetalOf(part.Stuff)!.Value),
         ArmorForm.Crest => 0,
@@ -550,9 +603,10 @@ public static class ArmorParts
         return sum;
     }
 
-    /// <summary>Wärme des Polsters in °C.</summary>
+    /// <summary>Wärme des Polsters und des Bärenfells in °C.</summary>
     public static float PieceWarmth(IReadOnlyList<ItemStack> parts, ArmorPiece zone) =>
-        Sum(parts, i => i.Form == ArmorForm.Padding ? WarmthOf(zone, i.Stuff) : 0);
+        Sum(parts, i => i.Form == ArmorForm.Padding ? WarmthOf(zone, i.Stuff)
+            : i.Form == ArmorForm.Pelt ? i.Stuff == ArmorStuff.PolarBear ? 1.5f : 1f : 0); // Bärenfell wärmt obendrauf (Vintage Story)
 
     private static float Sum(IReadOnlyList<ItemStack> parts, Func<ArmorPartInfo, float> value, bool alsoBroken = false)
     {
@@ -623,7 +677,7 @@ public static class ArmorParts
         if (!slots[at].IsEmpty) return ArmorFit.Occupied;
         if (Covered(slots, at)) return ArmorFit.Covered;
         if (OnHelm(info.Spot)) return slots[Slot(ArmorSpot.Helm, ArmorLayer.Outer)].IsEmpty ? ArmorFit.NeedsHelm : ArmorFit.Ok;
-        if (info.Layer == ArmorLayer.Padding) return ArmorFit.Ok;
+        if (!NeedsPadding(info.Form)) return ArmorFit.Ok;
         if (OverMail(info.Form, info.Spot))
             return slots[Slot(info.Spot, ArmorLayer.Chain)].IsEmpty ? ArmorFit.NeedsChain : ArmorFit.Ok;
         return slots[Slot(info.Spot, ArmorLayer.Padding)].IsEmpty ? ArmorFit.NeedsPadding : ArmorFit.Ok;
@@ -665,17 +719,24 @@ public static class ArmorParts
             .Select(g => (Outer: g.OrderByDescending(i => i!.Layer).First()!, Weight: Coverage(g.Key)))
             .GroupBy(x => x.Outer.Stuff).OrderByDescending(g => g.Sum(x => x.Weight)).Select(g => (ArmorStuff?)g.Key).FirstOrDefault();
 
-    /// <summary>Die Gegenstände: alle Teile, die drei zusammengebauten Stücke, Kettenringe, Plättchen und Nähzeug.</summary>
-    internal static IEnumerable<ItemDef> Defs()
+    /// <summary>Die Gegenstände der Teile, die <paramref name="wanted"/> (Platz in der festen Reihenfolge) haben will; die des Pakets Clothing meldet das Paket selbst.</summary>
+    internal static IEnumerable<ItemDef> PartDefs(Func<int, bool> wanted)
     {
         for (int i = 0; i < Count; i++)
         {
+            if (!wanted(i)) continue;
             ushort id = IdAt(i);
             var info = Info(id)!;
             yield return new ItemDef(id, $"armor_{info.Spot.ToString().ToLowerInvariant()}_{info.Form.ToString().ToLowerInvariant()}_{info.Stuff.ToString().ToLowerInvariant()}",
                 info.Form == ArmorForm.Leather ? PartName(info.Spot, info.Form) : $"{PartName(info.Spot, info.Form)} aus {StuffName(info.Stuff)}",
                 BlockRegistry.TileArmorPart0 + i, Part: info);
         }
+    }
+
+    /// <summary>Die Gegenstände: alle Teile, die drei zusammengebauten Stücke, Kettenringe, Plättchen und Nähzeug.</summary>
+    internal static IEnumerable<ItemDef> Defs()
+    {
+        foreach (var def in PartDefs(i => IdAt(i) < ItemIds.SecondRowFrom)) yield return def;
         foreach (var zone in new[] { ArmorPiece.Helmet, ArmorPiece.Chest, ArmorPiece.Legs })
             yield return new ItemDef(AssembledId(zone), "armor_" + zone.ToString().ToLowerInvariant(), ZoneName(zone),
                 BlockRegistry.TileArmorPiece0 + (int)zone, Armor: new ArmorInfo(zone, 0, 0));

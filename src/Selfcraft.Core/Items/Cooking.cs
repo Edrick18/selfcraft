@@ -179,6 +179,10 @@ public static partial class Cooking
         // Pilze, die giftigen auch gekocht (Shrooms). Genau diese 45: Kommt eine Art dazu, bekommt sie hier unten eine eigene Zeile
         .. World.Mushrooms.All.Take(45).Select(m => new Stock(m.Id, World.ShroomLore.Nobody, Group.Vegetable, StuffItems.MushroomInPot, FoodGroup.Vegetable)),
         new(ItemIds.Cranberries, "Moosbeeren", Group.Fruit, 90, FoodGroup.Fruit), // Beerensträucher: die einzige Beere mit eigenem Wert
+        // Obstbäume (Content/Orchard). Genau diese 12, dahinter steht der Blauschimmel: Kommt eine Sorte dazu, bekommt sie ganz unten eine eigene Zeile
+        .. Content.Orchard.OrchardItems.InPot.Take(12).Select(f => new Stock(f.Id, f.Name, f.Vegetable ? Group.Vegetable : Group.Fruit, f.Satiety,
+            f.Vegetable ? FoodGroup.Vegetable : FoodGroup.Fruit)),
+        new(Content.Forage.ForageIds.BlueCheese, "Blauschimmelkäse", Group.Dairy, 300, FoodGroup.Dairy), // Vintage Story: 300 in der Mahlzeit (Content/Forage)
     ];
 
     /// <summary>Was der Honig je Portion Marmelade bringt, also ein halber Liter (Vintage Story: 400 je Liter).</summary>
@@ -214,7 +218,10 @@ public static partial class Cooking
     }
 
     /// <summary>Darf in den Kochtopf (Zutaten der Mahlzeiten, dazu Heilkräuter und der Wassereimer für Tee und Suppe, Rohfell für Leim, Holzasche für Pottasche, Harz und Holzkohle für Pech, Fett oder Wachs und Flachsfasern für Kerzen).</summary>
-    public static bool IsIngredient(ushort id) => CodeOf(id) > 0 || IsTeaPart(id) || IsCandlePart(id) || StuffItems.IsPitchPart(id) || id is ItemIds.Hide or ItemIds.WoodAsh;
+    public static bool IsIngredient(ushort id) => CodeOf(id) > 0 || IsTeaPart(id) || IsCandlePart(id) || StuffItems.IsPitchPart(id) || id == ItemIds.Hide || IsPotashSource(id);
+
+    /// <summary>Woraus man Pottasche kocht: Holzasche oder Sylvin, ein Kalisalz (Paket Erze).</summary>
+    public static bool IsPotashSource(ushort id) => id is ItemIds.WoodAsh or Content.OreIds.Sylvite;
 
     /// <summary>Werkstoffe aus dem Topf: Sie kommen neben den Topf, und er bleibt stehen.</summary>
     public static bool IsPotProduct(ushort id) => id is ItemIds.HideGlue or ItemIds.Potash or ItemIds.Pitch || id != 0 && id == Candle;
@@ -293,7 +300,7 @@ public static partial class Cooking
         if (filled.Any(Larder.IsSeaWater)) return new(null, 0, 0, "Meerwasser ist zu salzig zum Kochen.");
         if (filled.Any(s => StuffItems.IsPitchPart(s.Id))) return EvaluatePitch(filled, maxServings);
         if (filled.Any(s => s.Id == ItemIds.Hide)) return EvaluateGlue(filled, maxServings);
-        if (filled.Any(s => s.Id == ItemIds.WoodAsh)) return EvaluatePotash(filled, maxServings);
+        if (filled.Any(s => IsPotashSource(s.Id))) return EvaluatePotash(filled, maxServings);
         if (filled.Any(s => HealingHerbs.IsHerb(s.Id))) return EvaluateTea(filled, maxServings);
         if (filled.Any(s => IsCandlePart(s.Id))) return EvaluateCandles(filled, maxServings);
         bool water = filled.Any(s => s.Id == ItemIds.BucketWater), honey = filled.Any(s => s.Id == ItemIds.BucketHoney);
@@ -404,9 +411,9 @@ public static partial class Cooking
 
     private static PotResult EvaluatePotash(List<ItemStack> filled, int maxServings)
     {
-        if (filled.Any(s => s.Id is not (ItemIds.WoodAsh or ItemIds.BucketWater))) return new(null, 0, 0, "Zur Pottasche gehören nur Holzasche und Wasser.");
+        if (filled.Any(s => !IsPotashSource(s.Id) && s.Id != ItemIds.BucketWater)) return new(null, 0, 0, "Zur Pottasche gehören nur Holzasche oder Sylvin und Wasser.");
         var buckets = filled.Where(s => s.Id == ItemIds.BucketWater).ToList();
-        int ash = filled.Where(s => s.Id == ItemIds.WoodAsh).Sum(s => s.Count), potash = ash / AshPerPotash;
+        int ash = filled.Where(s => IsPotashSource(s.Id)).Sum(s => s.Count), potash = ash / AshPerPotash;
         if (buckets.Count == 0) return new(null, 0, 0, "Für die Pottasche fehlt ein Eimer Wasser.");
         if (buckets.Count > 1) return new(null, 0, 0, "Nur ein Eimer Wasser.");
         if (ash % AshPerPotash != 0) return new(null, 0, 0, $"Je Pottasche {AshPerPotash} Holzasche.");

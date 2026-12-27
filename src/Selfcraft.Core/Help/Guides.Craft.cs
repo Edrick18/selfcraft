@@ -359,7 +359,7 @@ public static partial class Lexicon
 
         var spotRows = spots.Select(s => $"{ArmorParts.SpotName(s)}|{ArmorRules.SlotName((int)ArmorParts.Zone(s))}|{ArmorParts.Coverage(s) * 100:0} %")
             .Prepend("Stelle|Zone|Anteil an der Zone").ToArray();
-        var stuffRows = Enum.GetValues<ArmorStuff>().Where(x => x is not (ArmorStuff.Bone or ArmorStuff.Leather)).Select(stuff =>
+        var stuffRows = Enum.GetValues<ArmorStuff>().Where(x => x is not (ArmorStuff.Bone or ArmorStuff.Leather or ArmorStuff.Wood) && !ArmorParts.IsBear(x)).Select(stuff => // Holz, Bär: guide:kleidung
         {
             string At(ArmorForm form) => ArmorParts.Exists(ArmorSpot.Chest, form, stuff) ? $"{ArmorParts.Protection(form, stuff) * 100:0} %" : "–";
             var any = ArmorParts.Exists(ArmorSpot.Chest, ArmorForm.Padding, stuff) ? ArmorForm.Padding : ArmorForm.Plate;

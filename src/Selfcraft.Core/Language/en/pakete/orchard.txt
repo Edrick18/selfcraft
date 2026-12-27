@@ -1,0 +1,414 @@
+Abgestorbener Steckling
+	Dead cutting
+An diesem Holz wächst nichts an.
+	Nothing will take on this wood.
+Apfelsaft
+	Apple juice
+Apfelwein
+	Cider
+Auf einen Ast oder Stamm gepfropft, wächst er sechsmal von zehn an und trägt seine eigene Sorte. So hat ein Baum mehrere Sorten.
+	Grafted onto a branch or trunk, it takes six times out of ten and bears its own variety. That way one tree carries several varieties.
+Baum|Jahresmittel|erfriert unter
+	Tree|Yearly mean|Freezes below
+# {0} d.Name
+Becher {0}
+	Cup of {0}
+Beim Ansehen sagt der Baum, wie weit er ist. Im Gewächshaus ist es wärmer.
+	Look at a tree to see how far along it is. In a greenhouse it is warmer.
+Birnbaum
+	Pear tree
+Birnbaum-Steckling
+	Pear tree cutting
+Birnbaumast
+	Pear branch
+Birnbaumlaub
+	Pear foliage
+Birnbaumlaub mit jungen Birnen
+	Pear foliage with young pears
+Birnbaumlaub mit reifen Birnen
+	Pear foliage with ripe pears
+Birnbaumstamm
+	Pear trunk
+Birne
+	Pear
+Birnen
+	Pears
+Birnenblüten
+	Pear blossoms
+Birnensaft
+	Pear juice
+Birnenwein
+	Perry
+breadfruit
+	=
+Brotfrucht
+	Breadfruit
+Brotfruchtast
+	Breadfruit branch
+Brotfruchtbaum
+	Breadfruit tree
+Brotfruchtbaum-Steckling
+	Breadfruit tree cutting
+Brotfruchtblüten
+	Breadfruit blossoms
+Brotfruchtlaub
+	Breadfruit foliage
+Brotfruchtlaub mit jungen Früchten
+	Breadfruit foliage with young fruit
+Brotfruchtlaub mit reifen Früchten
+	Breadfruit foliage with ripe fruit
+Brotfruchtsaft
+	Breadfruit juice
+Brotfruchtstamm
+	Breadfruit trunk
+Brotfruchtwein
+	Breadfruit wine
+Brotfrüchten
+	Breadfruit
+cherry
+	=
+Das Jahr
+	The year
+Der letzte Steckling hat noch keine Wurzeln.
+	The last cutting has no roots yet.
+Die Obstpresse macht aus sechzehn Früchten fünf Liter Saft, aus Oliven fünf Liter Olivenöl für die Öllampe; im Fass wird Saft zu Wein.
+	The fruit press turns sixteen fruit into five liters of juice, and olives into five liters of olive oil for the oil lamp; in a barrel juice turns into wine.
+Die Sorten
+	The varieties
+Dort ist kein Platz für das Edelreis.
+	There is no room for the graft there.
+# {0} v.Tree, {1} days
+Edelreis vom {0}: wächst gerade an, noch rund {1} Tage
+	{0} graft: taking, about {1} more days
+Eimer mit Olivenöl
+	Bucket of olive oil
+Ein Ast, mit dem Beil abgeschlagen, gibt einen Steckling, ein erfrorener nur Feuerholz; den Stamm zu fällen wirft den ganzen Baum um.
+	A branch cut off with an axe gives a cutting, a frozen one only firewood; felling the trunk brings down the whole tree.
+Ein Steckling braucht Erde, Sand oder Kies, oder den Ast eines Obstbaums.
+	A cutting needs soil, sand or gravel, or the branch of a fruit tree.
+# {0} FruitTrees.Of(cutting).Tree
+Einen Ast vom {0} mit dem Beil abschlagen. In Erde, Sand oder Kies gesetzt, wurzelt er zu vier von zehn Mal; auf einen Ast gepfropft, wächst er zu sechs von zehn Mal an
+	Cut a branch off a {0} with an axe. Set in soil, sand or gravel it takes root four times out of ten; grafted onto a branch it takes six times out of ten
+Gelbapfel
+	Yellow apple
+Gelbapfel-Steckling
+	Yellow apple cutting
+Gelbapfelast
+	Yellow apple branch
+Gelbapfelbaum
+	Yellow apple tree
+Gelbapfelblüten
+	Yellow apple blossoms
+Gelbapfellaub
+	Yellow apple foliage
+Gelbapfellaub mit jungen Äpfeln
+	Yellow apple foliage with young apples
+Gelbapfellaub mit reifen Äpfeln
+	Yellow apple foliage with ripe apples
+Gelbapfelstamm
+	Yellow apple trunk
+Gelbäpfeln
+	Yellow apples
+Granatapfel
+	Pomegranate
+Granatapfelast
+	Pomegranate branch
+Granatapfelbaum
+	Pomegranate tree
+Granatapfelbaum-Steckling
+	Pomegranate tree cutting
+Granatapfelblüten
+	Pomegranate blossoms
+Granatapfellaub
+	Pomegranate foliage
+Granatapfellaub mit jungen Früchten
+	Pomegranate foliage with young fruit
+Granatapfellaub mit reifen Früchten
+	Pomegranate foliage with ripe fruit
+Granatapfelsaft
+	Pomegranate juice
+Granatapfelstamm
+	Pomegranate trunk
+Granatapfelwein
+	Pomegranate wine
+Granatäpfeln
+	Pomegranates
+Immergrüne blühen einmal im Jahr zu ihrer Zeit. In Kälte werden sie kahl, unter ihrer Frostgrenze erfrieren die Äste.
+	Evergreens bloom once a year in their season. In the cold they lose their leaves; below their frost limit the branches die.
+In Erde, Sand oder Kies gesetzt, schlägt der Steckling in etwa fünf warmen Tagen Wurzeln, aber nur vier von zehn. Zu nah an einem anderen Obstbaum geht es nicht.
+	Set in soil, sand or gravel, a cutting takes root in about five warm days, but only four out of ten do. It cannot go too close to another fruit tree.
+Junge Bäume wachsen alle vier bis sechs warme Tage um einen Ast; unter zwölf Grad am Mittag und in der Winterruhe wächst nichts.
+	Young trees gain one branch every four to six warm days; nothing grows below twelve degrees at noon or during winter rest.
+Kahle Birnbaumzweige
+	Bare pear twigs
+Kahle Brotfruchtzweige
+	Bare breadfruit twigs
+Kahle Gelbapfelzweige
+	Bare yellow apple twigs
+Kahle Granatapfelzweige
+	Bare pomegranate twigs
+Kahle Kirschbaumzweige
+	Bare cherry twigs
+Kahle Litschizweige
+	Bare lychee twigs
+Kahle Mangozweige
+	Bare mango twigs
+Kahle Olivenzweige
+	Bare olive twigs
+Kahle Orangenzweige
+	Bare orange twigs
+Kahle Pfirsichzweige
+	Bare peach twigs
+Kahle Rosenapfelzweige
+	Bare pink apple twigs
+Kahle Rotapfelzweige
+	Bare red apple twigs
+Kirschbaum
+	Cherry tree
+Kirschbaum-Steckling
+	Cherry tree cutting
+Kirschbaumast
+	Cherry branch
+Kirschbaumlaub
+	Cherry foliage
+Kirschbaumlaub mit jungen Kirschen
+	Cherry foliage with young cherries
+Kirschbaumlaub mit reifen Kirschen
+	Cherry foliage with ripe cherries
+Kirschbaumstamm
+	Cherry trunk
+Kirschblüten
+	Cherry blossoms
+Kirsche
+	Cherry
+Kirschen
+	Cherries
+Kirschsaft
+	Cherry juice
+Kirschwein
+	Cherry wine
+Laubwerfende halten im Winter Ruhe. Im Frühjahr blühen sie nur, wenn sie genug Kälte bekamen; danach wachsen Früchte und reifen. Zu warm gepflanzt, tragen sie nie.
+	Deciduous trees rest in winter. In spring they bloom only if they got enough cold; then fruit grows and ripens. Planted too warm, they never bear.
+Laubwerfende und immergrüne Bäume lassen sich nicht mischen.
+	Deciduous and evergreen trees cannot be mixed.
+Litschi
+	Lychee
+Litschiast
+	Lychee branch
+Litschibaum
+	Lychee tree
+Litschibaum-Steckling
+	Lychee tree cutting
+Litschiblüten
+	Lychee blossoms
+Litschilaub
+	Lychee foliage
+Litschilaub mit jungen Litschis
+	Lychee foliage with young lychees
+Litschilaub mit reifen Litschis
+	Lychee foliage with ripe lychees
+Litschis
+	Lychees
+Litschisaft
+	Lychee juice
+Litschistamm
+	Lychee trunk
+Litschiwein
+	Lychee wine
+lychee
+	=
+Mango
+	Mango
+mango
+	=
+Mangoast
+	Mango branch
+Mangobaum
+	Mango tree
+Mangobaum-Steckling
+	Mango tree cutting
+Mangoblüten
+	Mango blossoms
+Mangolaub
+	Mango foliage
+Mangolaub mit jungen Mangos
+	Mango foliage with young mangoes
+Mangolaub mit reifen Mangos
+	Mango foliage with ripe mangoes
+Mangos
+	Mangoes
+Mangosaft
+	Mango juice
+Mangostamm
+	Mango trunk
+Mangowein
+	Mango wine
+Mit Olivenöl aus Fass oder Presse füllen
+	Fill with olive oil from a barrel or press
+Obstbäume
+	Fruit trees
+Obstbäume wachsen wild und selten in lichtem Wald, jede Sorte nur in ihrem Klima. Sie sind klein: höchstens sechs Blöcke hoch, das Laub kann man durchschreiten.
+	Fruit trees grow wild and rare in open woods, each variety only in its climate. They are small: at most six blocks tall, and you can walk through the foliage.
+Olive
+	Olive
+Oliven
+	Olives
+Oliven in der Obstpresse pressen; füllt die leere Öllampe
+	Press olives in the fruit press; fills an empty oil lamp
+Olivenast
+	Olive branch
+Olivenbaum
+	Olive tree
+Olivenbaum-Steckling
+	Olive tree cutting
+Olivenblüten
+	Olive blossoms
+Olivenlaub
+	Olive foliage
+Olivenlaub mit jungen Oliven
+	Olive foliage with young olives
+Olivenlaub mit reifen Oliven
+	Olive foliage with ripe olives
+Olivenstamm
+	Olive trunk
+Olivenöl
+	Olive oil
+Olivenöl (Liter)
+	Olive oil (liter)
+orange
+	Orange
+Orangen
+	Oranges
+Orangenbaum
+	Orange tree
+Orangenbaum-Steckling
+	Orange tree cutting
+Orangenbaumast
+	Orange branch
+Orangenbaumstamm
+	Orange trunk
+Orangenblüten
+	Orange blossoms
+Orangenlaub
+	Orange foliage
+Orangenlaub mit grünen Orangen
+	Orange foliage with green oranges
+Orangenlaub mit reifen Orangen
+	Orange foliage with ripe oranges
+Orangensaft
+	Orange juice
+Orangenwein
+	Orange wine
+peach
+	=
+Pfirsich
+	Peach
+Pfirsichast
+	Peach branch
+Pfirsichbaum
+	Peach tree
+Pfirsichbaum-Steckling
+	Peach tree cutting
+Pfirsichblüten
+	Peach blossoms
+Pfirsichen
+	Peaches
+Pfirsichlaub
+	Peach foliage
+Pfirsichlaub mit jungen Pfirsichen
+	Peach foliage with young peaches
+Pfirsichlaub mit reifen Pfirsichen
+	Peach foliage with ripe peaches
+Pfirsichsaft
+	Peach juice
+Pfirsichstamm
+	Peach trunk
+Pfirsichwein
+	Peach wine
+pomegranate
+	=
+# {0} v.Tree, {1} v.MinTemperature:0, {2} v.MaxTemperature:0
+Rechtsklick auf reifes Laub vom {0}. Er wächst wild und selten in lichtem Wald bei {1} bis {2} °C im Jahresmittel; immergrün, blüht einmal im Jahr
+	Right-click ripe foliage of a {0}. It grows wild and rare in open woods at a yearly mean of {1} to {2} °C; evergreen, blooms once a year
+# {0} v.Tree, {1} v.MinTemperature:0, {2} v.MaxTemperature:0
+Rechtsklick auf reifes Laub vom {0}. Er wächst wild und selten in lichtem Wald bei {1} bis {2} °C im Jahresmittel; wirft im Herbst das Laub ab und braucht einen kalten Winter zum Blühen
+	Right-click ripe foliage of a {0}. It grows wild and rare in open woods at a yearly mean of {1} to {2} °C; sheds its leaves in autumn and needs a cold winter to bloom
+Reife Früchte holt man mit Rechtsklick aus dem Laub. Lässt man sie hängen, fallen sie irgendwann ab.
+	Right-click the foliage to pick ripe fruit. Left hanging, it falls off in the end.
+Roh essen, im Kochtopf zu Marmelade, in Pastete und Kuchen, in der Obstpresse zu Saft
+	Eat raw, cook into jam, use in pies and cakes, press into juice in the fruit press
+Roh essen, im Kochtopf, in der Obstpresse zu Olivenöl, im Fass mit Lake zu eingelegtem Gemüse
+	Eat raw, cook in the pot, press into olive oil in the fruit press, pickle with brine in a barrel
+Rosenapfel
+	Pink apple
+Rosenapfel-Steckling
+	Pink apple cutting
+Rosenapfelast
+	Pink apple branch
+Rosenapfelbaum
+	Pink apple tree
+Rosenapfelblüten
+	Pink apple blossoms
+Rosenapfellaub
+	Pink apple foliage
+Rosenapfellaub mit jungen Äpfeln
+	Pink apple foliage with young apples
+Rosenapfellaub mit reifen Äpfeln
+	Pink apple foliage with ripe apples
+Rosenapfelstamm
+	Pink apple trunk
+Rosenäpfeln
+	Pink apples
+Rotapfel
+	Red apple
+Rotapfel-Steckling
+	Red apple cutting
+Rotapfelast
+	Red apple branch
+Rotapfelbaum
+	Red apple tree
+Rotapfelblüten
+	Red apple blossoms
+Rotapfellaub
+	Red apple foliage
+Rotapfellaub mit jungen Äpfeln
+	Red apple foliage with young apples
+Rotapfellaub mit reifen Äpfeln
+	Red apple foliage with ripe apples
+Rotapfelstamm
+	Red apple trunk
+Rotäpfeln
+	Red apples
+So weit wächst kein Ast mehr.
+	No branch grows that far out.
+Stecklinge und Veredeln
+	Cuttings and grafting
+Zu nah an einem anderen Obstbaum.
+	Too close to another fruit tree.
+# {0} v.Tree, {1} days
+{0} in Blüte, noch rund {1} Tage
+	{0} in blossom, about {1} more days
+# {0} v.Tree, {1} days
+{0} mit jungen Früchten, reif in rund {1} Tagen
+	{0} with young fruit, ripe in about {1} days
+# {0} v.Tree
+{0}: reife Früchte
+	{0}: ripe fruit
+# {0} v.Tree
+{0}: erfroren
+	{0}: frozen to death
+# {0} v.Tree
+{0}: noch jung, er wächst
+	{0}: still young, it is growing
+# {0} v.Tree
+{0}: ohne Früchte
+	{0}: no fruit
+# {0} v.Cutting, {1} days
+{0}: schlägt gerade Wurzeln, noch rund {1} Tage
+	{0}: taking root, about {1} more days
+# {0} v.Tree, {1} (int)Chill, {2} (int)Need
+{0}: Winterruhe, Kälte {1} von {2} Stunden
+	{0}: winter rest, cold {1} of {2} hours
+# {0} v.Tree, {1} v.MinTemperature:0, {2} v.MaxTemperature:0, {3} v.DieBelow:0
+{0}|{1} bis {2} °C|{3} °C
+	{0}|{1} to {2} °C|{3} °C

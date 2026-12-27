@@ -19,6 +19,7 @@ public sealed partial class GameServer
     {
         if (Farming.CropOf(id) is not null) return RollCropDrops(pos, id, extra: extra);
         if (BerryBushes.Is(id)) return BushDrops(pos, id); // GameServer.Berries.cs
+        if (Content.Orchard.FruitTrees.IsWood(id)) return [FruitYield(id, pos == _fruitFrozen)]; // Content/Orchard
         var drops = BlockDrops.Roll(id, tool, _rng);
         if (id is Pumpkins.FruitRipe or BlockIds.PricklyPear)
             for (int i = 0; i < drops.Count; i++) drops[i] = drops[i].WithCount(Picked(pos, drops[i].Count));

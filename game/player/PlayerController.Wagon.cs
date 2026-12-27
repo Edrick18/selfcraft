@@ -38,7 +38,7 @@ public partial class PlayerController
     {
         if (_client.Riding is { } on)
         {
-            var keys = ReadKeys(ControlsActive && MouseCapture.Captured);
+            var keys = ReadKeys(ControlsActive && MouseSteers);
             if (_wagonId != on.Id)
             {
                 // eben eingestiegen: Was noch gedrückt ist, zählt erst nach dem Loslassen
@@ -150,7 +150,7 @@ public partial class PlayerController
         return true;
     }
 
-    private WagonPart PartOf(WagonView wagon) => GameClient.AimAt(wagon, _body.Eye, _body.LookDirection)?.Part ?? WagonPart.Body;
+    private WagonPart PartOf(WagonView wagon) => GameClient.AimAt(wagon, AimEye, AimLook)?.Part ?? WagonPart.Body;
 
     /// <summary>Was die Anzeige oben zu diesem Fahrzeug sagt: worauf man zeigt oder was der Lok fehlt.</summary>
     public string WagonState(WagonView wagon)

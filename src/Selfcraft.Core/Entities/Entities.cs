@@ -181,7 +181,7 @@ public static class Creatures
             Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.8f, ResistBlunt: 1.0f) { StrikesRunning = true, StrikeLead = 0.5, StrikePause = 2.3, ChaseSpeed = 5.6 },
         // Bär: die Pranken hauen; dichtes Fell mit Speck hält Hiebe gut, Stiche mittel, und Wucht gibt der weiche Speck an die Knochen weiter.
         // Am Bären ist deshalb der Dornpfeil (sticht) etwas besser als der Jagdpfeil (haut), der sonst härter trifft
-        new(EntityKind.Bear, "Bär", CreatureCategory.Predator, 0.6, 1.4, 38, 1.8, 5.4, 12f, 1.9, [new(ItemIds.RawMeat, 16, 2), new(ItemIds.Hide, 5), new(ItemIds.Tallow, 3, 1)], Armor: 0.4f,
+        new(EntityKind.Bear, "Bär", CreatureCategory.Predator, 0.6, 1.4, 38, 1.8, 5.4, 12f, 1.9, [new(ItemIds.RawMeat, 16, 2), new(ItemIds.Hide, 5), new(ItemIds.Tallow, 3, 1), new(ItemIds.BrownBearPelt, 1)], Armor: 0.4f,
             Attack: DamageType.Slash, ResistSlash: 1.2f, ResistPierce: 1.0f, ResistBlunt: 0.8f) { Knock = 0.6, StrikesRunning = true, StrikeLead = 0.5, StrikePause = 2.3 },
         // Vintage-Treue 7, Teil 3 (pig-adult.json, sheep-adult.json): Leben 15 bzw. 19 (hier 11 und 16, das Fell hält den Rest), Schaden 5 und 7,5,
         // Ausbeute Fleisch 9 ± 1,5, mittleres Fell 1,5, Fett 2 bzw. Fleisch 13 ± 3, großes Fell 1,2 ± 0,2, Fett 1 ± 0,3
@@ -228,13 +228,23 @@ public static class Creatures
         .. WaterCreatures.Defs,
     ];
 
-    public static CreatureDef Get(EntityKind kind) => Defs.First(d => d.Kind == kind);
+    // Der Lebenstakt und das Zeichnen fragen das für jedes Wesen oft: eine Tabelle statt jedes Mal zu suchen
+    private static readonly CreatureDef?[] ByKind = Table(Defs);
 
-    public static CreatureDef? TryGet(EntityKind kind) => Defs.FirstOrDefault(d => d.Kind == kind);
+    private static CreatureDef?[] Table(CreatureDef[] defs)
+    {
+        var table = new CreatureDef?[byte.MaxValue + 1];
+        foreach (var d in defs) table[(byte)d.Kind] ??= d;
+        return table;
+    }
+
+    public static CreatureDef Get(EntityKind kind) => ByKind[(byte)kind] ?? throw new InvalidOperationException($"Kein Wesen der Art {kind}");
+
+    public static CreatureDef? TryGet(EntityKind kind) => ByKind[(byte)kind];
 
     /// <summary>Lebendes Tier oder Monster (kein liegender Gegenstand, kein Kadaver, keine Knochen).</summary>
     public static bool IsCreature(EntityKind kind) => kind is not (EntityKind.Item or EntityKind.Carcass or EntityKind.Bones or EntityKind.Cart
-        or EntityKind.Boat or EntityKind.Fish or EntityKind.Bobber or EntityKind.FallingBlock or EntityKind.MineCart or EntityKind.MineLoco);
+        or EntityKind.Boat or EntityKind.Fish or EntityKind.Bobber or EntityKind.FallingBlock or EntityKind.MineCart or EntityKind.MineLoco) && !Content.Thrown.ThrownKinds.Is(kind);
 
     /// <summary>Fahrzeug der Lorenbahn?</summary>
     public static bool IsWagon(EntityKind kind) => kind is EntityKind.MineCart or EntityKind.MineLoco;

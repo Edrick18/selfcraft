@@ -333,6 +333,11 @@ public sealed partial class GameServer
             StrikeFish(s, e); // GameServer.Fishes.Spear.cs
             return;
         }
+        if (e is { Removed: false } other && Content.Thrown.ThrownKinds.Is(other.Kind))
+        {
+            StrikeThrown(s, other); // Strohpuppe, Bienenvolk (Content/Thrown)
+            return;
+        }
         if (e?.Def is not { } def || e.Brain is not { } b || e.Removed) return;
         var eye = s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0);
         var center = e.Body.Position + new Vec3d(0, def.Height / 2, 0);

@@ -25,6 +25,7 @@ public static class BlockInfo
         ToolKind.Sword => "Schwert",
         ToolKind.Hammer => "Hammer",
         ToolKind.GeoHammer => "Geologenhammer",
+        Content.OreIds.ProspectingPick => "Prospektierhacke",
         ToolKind.Rammer => "Holzstampfer",
         ToolKind.BenchTool => "Bankwerkzeug",
         ToolKind.Saw => "Säge",

@@ -395,7 +395,7 @@ public sealed class Inventory
     public static ItemStack Worn(ItemStack s, int points = 1)
     {
         int durability = ItemRegistry.Durability(s);
-        if (s.Data + points < durability) return s with { Data = s.Data + points };
+        if (s.Data + points < durability) return Sharpening.Dulled(s with { Data = s.Data + points }, s.Data); // Paket Tools: die Schärfe geht mit
         return ElectricItems.IsPowered(s.Id) ? s with { Data = System.Math.Max(s.Data, durability - 1) } : ItemStack.Empty;
     }
 

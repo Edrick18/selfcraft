@@ -127,7 +127,7 @@ public static class Combat
         var projectile = Hunting.ProjectileOf(def.Id);
         if (def.Tool is { Kind: ToolKind.Sword or ToolKind.Spear or ToolKind.Hammer } plain)
         {
-            var t = Hardening.Adjust(plain, s);
+            var t = Sharpening.Adjust(Hardening.Adjust(plain, s), s);
             string thrown = projectile is null ? "" : $"; geworfen: {Text(projectile.Shot.Damage * Hardening.Sharpness(s), projectile.Shot.Level, DamageTypes.Of(projectile.Kind))}";
             return $"{Hardening.Named(def.Name, s)} ({WearRules.Text(t.Durability, s.Data)}, {Text(t.Damage, t.Blow.Level, DamageTypes.Of(t))}{thrown}{Hardening.HeatNote(s)})";
         }

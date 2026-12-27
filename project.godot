@@ -20,6 +20,10 @@ window/size/viewport_height=900
 
 project/assembly_name="Selfcraft"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/klangdateien/plugin.cfg")
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0

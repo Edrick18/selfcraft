@@ -412,6 +412,7 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(FarLandHoles))) await FarLandHoles(s);
             if (s.Server is not null && Only is not null && Want(nameof(FarLandWalk))) await FarLandWalk(s);
             if (s.Server is not null && Only is not null && Want(nameof(FarLandShore))) await FarLandShore(s);
+            if (s.Server is not null && Only is not null && Want(nameof(FarLandRain))) await FarLandRain(s);
             if (s.Server is not null && Only is not null && Want(nameof(FarLandBuilt))) s = await FarLandBuilt(s); // startet die Welt neu
             if (s.Server is not null && Want(nameof(WaterworldLook))) await WaterworldLook(s);
             if (s.Server is not null && Want(nameof(WaterPlantsLook))) await WaterPlantsLook(s);
@@ -484,8 +485,10 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(StuffsLook))) await StuffsLook(s);
             if (s.Server is not null && Want(nameof(MushroomsLook))) await MushroomsLook(s);
             if (s.Server is not null && Want(nameof(KeyBinding))) await KeyBinding(s);
+            if (s.Server is not null && Only is not null && Want(nameof(NewKeys))) await NewKeys(s); // Probe.NewKeys.cs
             if (s.Server is not null && Only is not null && Want(nameof(ShroomSecrets))) s = await ShroomSecrets(s); // wechselt zweimal die Welt
             if (s.Server is not null && Only is not null && Want(nameof(PerfBaseline))) s = await PerfBaseline(s); // nur auf Wunsch (Probe.PerfBaseline.cs), wechselt zweimal die Welt
+            if (s.Server is not null && Only is not null && Want(nameof(FarSight))) s = await FarSight(s); // nur auf Wunsch (Probe.FarSight.cs)
 
             foreach (var (step, run) in ContentSteps()) // Inhaltspakete (game/content/)
                 if (s.Server is not null && Want(step)) await run(s);

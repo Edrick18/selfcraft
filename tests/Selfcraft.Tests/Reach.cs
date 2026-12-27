@@ -80,6 +80,8 @@ internal sealed class Reach
                 foreach (ushort item in Falls(block, tool)) found.TryAdd(item, $"{Name(block)} abbauen{(tool == 0 ? "" : ", " + Name(tool))}");
         foreach (var c in Creatures.All)
             foreach (var d in c.Drops) found.TryAdd(d.Item, $"{c.Name} erlegen");
+        foreach (var b in Breeds.All) // manche Rassen geben Eigenes (Schwarz- und Eisbärenpelz)
+            foreach (var d in b.Drops ?? []) found.TryAdd(d.Item, $"{b.Name} erlegen");
         return found;
     });
 
@@ -109,6 +111,9 @@ internal sealed class Reach
         foreach (var c in Creatures.All)
             if (knife || !Remains.LeavesCarcass(c))
                 foreach (var d in c.Drops) more |= Get(d.Item, $"{c.Name} erlegen");
+        foreach (var b in Breeds.All)
+            if (knife || !Remains.LeavesCarcass(Creatures.All.First(c => c.Kind == b.Kind)))
+                foreach (var d in b.Drops ?? []) more |= Get(d.Item, $"{b.Name} erlegen");
         return more;
     }
 
@@ -193,6 +198,12 @@ internal sealed class Reach
         new("Milch im Fass stehen lassen", [ItemIds.Quark], [ItemIds.BucketMilk], [BlockIds.Barrel]),
         new("im Keller reifen lassen", [ItemIds.Cheese], [ItemIds.CheeseYoung]),
         new("Käse räuchern", [ItemIds.SmokedCheese], [ItemIds.Cheese], [BlockIds.SmokeRack], [ItemIds.Firewood]),
+        // Paket Forage: was in der Welt liegt (Content/Forage/TerrainGenerator.Forage.cs), und wie der Käse in Keller und Höhle reift
+        new("morschen Stamm im Wald abbauen", [Core.Content.Forage.ForageIds.Grubs]),
+        new("Termitenhügel abbauen", [Core.Content.Forage.ForageIds.Termites]),
+        new("Schössling am Bambushain sammeln", [Core.Content.Forage.ForageIds.ShootGreen, Core.Content.Forage.ForageIds.ShootBrown]),
+        new("gewachsten Käse im Keller reifen lassen", [Core.Content.Forage.ForageIds.WaxedCheese], [Core.Content.Forage.ForageIds.WaxedRawCheese]),
+        new("Käse in der dunklen Höhle schimmeln lassen", [Core.Content.Forage.ForageIds.BlueCheese], [ItemIds.CheeseYoung]),
         new("in Wachstuch einschlagen", [.. Enumerable.Range(ItemIds.WrappedFood, ItemIds.WrappedCakeSlice - ItemIds.WrappedFood + 1).Select(i => (ushort)i)], [ItemIds.WaxCloth], [ItemIds.CakeSlice]),
         new("Brotbrett: belegen", [ItemIds.OpenBread, ItemIds.Sandwich], [BlockIds.BreadBoard], [ItemIds.BreadSlice], [ItemIds.CookedMeat]),
         new("Brotbrett: Pastete legen", [ItemIds.RawPie], [BlockIds.BreadBoard], [ItemIds.Dough], [ItemIds.Berries]),

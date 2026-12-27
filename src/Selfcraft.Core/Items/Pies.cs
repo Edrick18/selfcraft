@@ -59,6 +59,10 @@ public static class Pies
         new(ItemIds.RawFillet, "Fisch", Kind.Fish, FishItems.PotSatiety, FoodGroup.Protein),
         new(ItemIds.FriedFillet, "Bratfisch", Kind.Fish, FishItems.PotSatiety, FoodGroup.Protein),
         new(ItemIds.Cranberries, "Moosbeeren", Kind.Fruit, 90, FoodGroup.Fruit),
+        // Obstbäume (Content/Orchard). Genau diese 12, dahinter steht der Blauschimmel: Kommt eine Sorte dazu, bekommt sie ganz unten eine eigene Zeile
+        .. Selfcraft.Core.Content.Orchard.OrchardItems.InPot.Take(12).Select(f => new Filling(f.Id, f.Name, f.Vegetable ? Kind.Vegetable : Kind.Fruit, f.Satiety,
+            f.Vegetable ? FoodGroup.Vegetable : FoodGroup.Fruit)),
+        new(global::Selfcraft.Core.Content.Forage.ForageIds.BlueCheese, "Blauschimmelkäse", Kind.Dairy, 300, FoodGroup.Dairy),
     ];
 
     private static int CodeOf(ushort id)

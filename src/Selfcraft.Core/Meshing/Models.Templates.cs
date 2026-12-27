@@ -125,13 +125,13 @@ public static partial class Models
     /// Klinge oder Kopf aus Feuerstein oder geschliffenem Stein: in der Mitte dick, ringsum die dünne, hellere Schneide; Feuerstein trägt am Nacken noch seine
     /// helle Rinde. Stein ist dicker als Feuerstein.
     /// </summary>
-    private static List<ModelBox> StruckStone(ushort item, int kind, bool ground)
+    private static List<ModelBox> StruckStone(ushort item, int kind, bool ground, int? face = null, int? rim = null) // face/rim: anderer Stein (Obsidian)
     {
-        int head = ground ? BlockRegistry.TileToolStone : BlockRegistry.TileToolFlint, edge = ground ? BlockRegistry.TileToolEdge0 + 1 : BlockRegistry.TileToolEdge0;
+        int head = face ?? (ground ? BlockRegistry.TileToolStone : BlockRegistry.TileToolFlint), edge = rim ?? (ground ? BlockRegistry.TileToolEdge0 + 1 : BlockRegistry.TileToolEdge0);
         var s = StruckPiece(item)!;
         float thick = ground ? 1.25f : 1, middle = thick / 2;
         // der Nacken: bei Klinge und Speer unten, beim Beil links
-        bool Butt(int x, int y) => !ground && (kind is (0 or 4) && y == s.Deep - 1 || kind == 1 && x == 0);
+        bool Butt(int x, int y) => !ground && face is null && (kind is (0 or 4) && y == s.Deep - 1 || kind == 1 && x == 0); // Rinde hat nur Feuerstein
         // Bei 0,3 wäre ein Streifen, der nur einen Würfel breit ist, dünner als MfMinThick: Er würde verdickt, und neben ihm bliebe eine Naht
         return Beveled(s, 0.28f, (x, y) => (Butt(x, y) ? BlockRegistry.TileCortex : head, 0, thick), (_, _) => (edge, middle - 0.25f, middle + 0.25f));
     }

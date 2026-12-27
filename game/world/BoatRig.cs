@@ -92,7 +92,7 @@ public sealed partial class BoatRig
     /// </summary>
     public Transform3D Seat(int seat)
     {
-        var at = Def.Seats[Math.Clamp(seat, 0, Def.Seats.Length - 1)];
+        var at = Def.Place(seat);
         return _body.Transform * new Transform3D(Basis.Identity, new Vector3((float)at.X, (float)at.Y, (float)at.Z));
     }
 
@@ -118,6 +118,7 @@ public sealed partial class BoatRig
         Engine(look, dt);
         Stock(look, dt, before); // BoatRig.Engine.cs
         Gear(look, dt);
+        ShowFitted(look.Flags); // Steinanker, Webleinen (Content/Thrown)
         Water(look, dt, before);
         _first = false;
     }

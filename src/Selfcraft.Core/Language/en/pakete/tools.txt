@@ -1,0 +1,48 @@
+Am Amboss aus einem Barren. Rechtsklick dreht Schütten, Treppen, Platten und gemeißelte Blöcke, mit Umschalt andersherum.
+	Forged from one ingot at the anvil. Right-click turns chutes, stairs, slabs and chiseled blocks; with shift the other way round.
+Am Amboss aus einem Barren. Schneidet Laub: Mit jedem Schnitt gehen bis zu fünf weitere Laubblöcke mit.
+	Forged from one ingot at the anvil. Cuts leaves: every cut takes up to five more leaf blocks along.
+Am Schleifrad geschliffen trifft es eine Weile etwas härter.
+	Sharpened at the grinding wheel it hits a little harder for a while.
+Aus Sandstein oder Tonstein mit dem Meißel. Der Stein des Schleifrads.
+	Made from sandstone or claystone with a chisel. The stone of the grinding wheel.
+Braucht Kraft von einer Welle. Ein hauendes oder stechendes Werkzeug aus Metall davor gehalten wird geschliffen.
+	Needs power from a shaft. A cutting or piercing metal tool held against it gets sharpened.
+Da steht jemand im Weg.
+	Someone is in the way.
+Das Schleifrad steht. Es braucht Kraft über eine Welle.
+	The grinding wheel stands still. It needs power from a shaft.
+Das Verstärken von Blöcken gibt es noch nicht; Lot und Winkel liegen dafür bereit.
+	Reinforcing blocks does not exist yet; the plumb and square waits for it.
+Ein gekerbter Stock. Mit einem Stock in der Nebenhand, geduckt auf bloßem Boden, holt er Regenwürmer herauf.
+	A notched stick. With a stick in the off hand, sneaking on bare ground, it brings earthworms up.
+Es sitzt auf einer Welle und braucht Kraft. Hält man ein hauendes oder stechendes Stück aus Metall daran und hält die rechte Taste gedrückt, wird es Schliff um Schliff schärfer: je Schliff 1 % mehr Schaden, höchstens 10 %. Je schneller das Rad dreht, desto rascher geht es. Wie lange die Schärfe hält, steht mit dem ersten Schliff fest: ein Viertel der Haltbarkeit. Schwertern nimmt jeder Schliff ein wenig Haltbarkeit, anderem nichts.
+	It sits on a shaft and needs power. Hold a cutting or piercing metal piece against it and keep the right button pressed, and it gets keener stroke by stroke: 1 % more damage per stroke, 10 % at most. The faster the wheel turns, the quicker it goes. How long the edge lasts is settled with the first stroke: a quarter of the durability. Swords lose a little durability with every stroke, other things none.
+Hier kommt gerade nichts mehr hoch.
+	Nothing more comes up here for now.
+In der Nebenhand: damit und mit dem Grunzstock holt man Regenwürmer herauf.
+	In the off hand: together with the grunting stick it brings earthworms up.
+In die Haupthand, einen Stock in die Nebenhand, ducken und auf Acker oder guter Erde die rechte Taste halten, nicht auf kargem Boden oder Torf. Fruchtbarer Boden hat mehr Würmer, unter 10 °C sind es weniger, bei Frost keine. Jeder Fleck von 3 × 3 Blöcken hat nur einen Vorrat; was geholt ist, ist erst sieben Tage nach dem letzten Fang wieder da.
+	Take it in the main hand and a stick in the off hand, sneak and hold the right button on farmland or good soil, not on barren ground or peat. Fertile ground has more worms, below 10 °C there are fewer, in frost none. Every patch of 3 × 3 blocks has only one stock; what has been taken is back only seven days after the last catch.
+Lot und Winkel
+	Plumb and square
+Lot und Winkel zum Verstärken von Blöcken. Verstärken kann man noch nicht.
+	Plumb and square for reinforcing blocks. Reinforcing is not possible yet.
+Rechtsklick dreht einen Block ein Stück weiter, mit Umschalt zurück. Es geht bei Schütten, Treppen, Platten und gemeißelten Blöcken.
+	Right-click turns a block one step further, with shift back. It works on chutes, stairs, slabs and chiseled blocks.
+Schere, Schlüssel, Schleifrad und Grunzstock
+	Shears, wrench, grinding wheel and grunting stick
+Schleifrad
+	Grinding wheel
+Schleifstein
+	Grindstone
+Sie schneidet Laub. Mit dem abgebauten Block gehen bis zu fünf weitere Laubblöcke ringsum mit, die nächsten zuerst, mit den gewöhnlichen Funden. Jeder Block nutzt sie einmal ab.
+	They cut leaves. Up to five more leaf blocks around the one you break come with it, the nearest first, with the usual finds. Each block wears them once.
+Zum Grunzen braucht es einen Stock in der Nebenhand.
+	Grunting needs a stick in the off hand.
+# {0} m.Name
+{0}schere
+	{0} shears
+# {0} m.Name
+{0}schraubenschlüssel
+	{0} wrench

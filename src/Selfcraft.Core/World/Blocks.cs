@@ -1675,11 +1675,11 @@ public static partial class BlockRegistry
 
     /// <summary>Ist der Block Gestein (alle in <see cref="Rocks.All"/>)?</summary>
     public static bool IsRock(ushort id) => id is BlockIds.Stone or BlockIds.Limestone or BlockIds.Granite or BlockIds.Sandstone
-        or BlockIds.Slate or BlockIds.Basalt || Rocks.Is(id);
+        or BlockIds.Slate or BlockIds.Basalt || Rocks.Is(id) || Content.OreIds.IsRock(id);
 
     /// <summary>Lose Brocken am Boden: mit der Hand aufzuheben.</summary>
     public static bool IsLoose(ushort id) => id is BlockIds.LooseFlint or BlockIds.LooseStones or BlockIds.LooseCopper
-        or BlockIds.LooseTin or BlockIds.LooseIron or BlockIds.LooseSticks || Minerals.IsLoose(id) || Rocks.IsLoose(id);
+        or BlockIds.LooseTin or BlockIds.LooseIron or BlockIds.LooseSticks || Minerals.IsLoose(id) || Rocks.IsLoose(id) || id == Content.OreIds.LooseObsidian;
 
     /// <summary>Blöcke aus dem Umbau, Schritt 1, lückenlos ab Kennung 143.</summary>
     private static IEnumerable<BlockDef> RealismBlocks()

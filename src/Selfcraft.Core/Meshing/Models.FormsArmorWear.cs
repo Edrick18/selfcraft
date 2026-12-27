@@ -28,7 +28,7 @@ public static partial class Models
         else if (id == ItemIds.BeeHat) BeeHat(b);
         else if (id == ItemIds.BeeJacket) BeeJacket(b);
         else if (id == ItemIds.BeeTrousers) Trousers(b, F.Canvas, F.Twine, F.Twine, false);
-        else return null;
+        else if (!ClothingPackShape(b, id)) return null; // Content/Clothing
         return Finish(b);
     }
 

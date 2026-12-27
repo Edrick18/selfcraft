@@ -55,7 +55,7 @@ public static class DrinkTests
     {
         Assert.Equal(7.0, Drinks.WineHours / 24, "Vintage Story: Obstwein sieben Tage");
         var wines = Drinks.All.Where(d => d.Alcohol > 0 && !d.Distilled && d.Liquid is not (ItemIds.BeerLiquid or ItemIds.MeadLiquid)).ToList();
-        Assert.Equal(3, wines.Count, "je Saft ein Wein");
+        Assert.Equal(12, wines.Count, "je Saft ein Wein");
         foreach (var juice in Drinks.All.Where(d => d.Fruit != 0 && d.Cup != 0))
         {
             var wine = Drinks.ByLiquid(juice.Ferments)!;

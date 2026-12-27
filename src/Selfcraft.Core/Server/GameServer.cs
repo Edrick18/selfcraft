@@ -470,6 +470,7 @@ public sealed partial class GameServer : IDisposable
             conn.Send(new PlayerHealthMsg(other.Id, other.HealthSent)); // wie voll sein Leben ist, damit der Neue nur Verletzte als Ziel nimmt
             if (other.SleepPos is not null) conn.Send(new PlayerSleepMsg(other.Id, true, (byte)other.SleepFacing)); // wer schon schläft, liegt auch für den Neuen
             if (other.Chair is { } chair) conn.Send(new SitMsg(other.Id, true, chair.At, (byte)chair.Facing));
+            if (other.FloorSeat is not null) conn.Send(new SitMsg(other.Id, true, default, SitMsg.Anywhere));
             other.Conn.Send(new PlayerJoinedMsg(s.Id, s.Name, s.Position, s.Yaw, s.Pitch, s.Look));
         }
         _players.Add(s.Id, s);
@@ -582,6 +583,9 @@ public sealed partial class GameServer : IDisposable
             case FarWishMsg far:
                 HandleFarWish(s, far); // GameServer.FarLand.cs
                 break;
+            case ClimateMapWishMsg climate:
+                HandleClimateMapWish(s, climate); // GameServer.ClimateMap.cs
+                break;
             case WakeUpMsg:
                 HandleWakeUp(s);
                 break;
@@ -661,7 +665,9 @@ public sealed partial class GameServer : IDisposable
                 HandleWagonAct(s, wagon);
                 break;
             case SitMsg sit:
-                if (!sit.Sitting) StandUp(s, sit.Facing);
+                if (sit.Sitting) { if (sit.Facing == SitMsg.Anywhere) SitOnFloor(s); } // auf ein Möbel setzt man sich mit dem Rechtsklick
+                else if (s.FloorSeat is not null) LeaveFloor(s);
+                else StandUp(s, sit.Facing);
                 break;
             case DrillTurnMsg turn:
                 HandleDrillTurn(s, turn);
@@ -757,6 +763,7 @@ public sealed partial class GameServer : IDisposable
         s.Sneaking = m.Sneak;
         if (s.Carried) { s.Yaw = m.Yaw; s.Pitch = m.Pitch; return; } // im Boot und auf der Lorenbahn bestimmt der Platz, wo man ist (SeatPlayer, SeatInWagon)
         if (s.Chair is not null) m = m with { Position = s.Position }; // auf einem Möbel auch, nur umsehen kann man sich
+        if (s.FloorSeat is { } floor && (m.Position - floor).Length > FloorSlack) LeaveFloor(s);
         // Grobe Prüfung gegen Sprünge durch die Welt; feine Prüfung folgt später. Wer im Kreativmodus fliegt, kommt weiter.
         if ((m.Position - s.Position).Length > (Creative(s) ? 200 : 40) || m.Position.Y < -64 || m.Position.Y > 512)
         {
@@ -829,9 +836,35 @@ public sealed partial class GameServer : IDisposable
         var drill = DrillDirection(s, pos, current); // solange der Block noch steht: seine getroffene Seite gibt die Richtung
         bool robbed = Facings.Base(current) is BlockIds.WildHive or BlockIds.SkepFull || current == BlockIds.BeeSwarm || HiveHasBees(pos, current);
 
+        ushort left = TakeBlock(pos, current, tool);
+        DigWorm(pos, current); // Köder zum Angeln
+        if (BlockDrops.Suits(def, tool) && def.Hardness >= 0.1) WearSelected(s);
+        if (left == BlockIds.Construct) return; // der Rahmen trägt weiter, was auf dem Block steht
+        if (drill is { } ahead) DrillOn(s, pos, current, ahead);
+        if (tool?.Form == ToolForm.Sickle && Mowable(current)) WearSelected(s); // Werkzeug-Varianten: die Sichel schneidet nur eine
+        else if (tool?.Kind == ToolKind.Scythe && Mowable(current)) Mow(s, pos, current, tool);
+        if (tool?.Form == ToolForm.BroadShovel && def.Material == BlockMaterial.Soil) DigBeside(s, pos, tool);
+        if (tool?.Kind == ToolItems.ShearsKind) ShearLeaves(s, pos, current); // Paket Tools
+        if (CutGrass(pos, current, tool)) return; // Stummel bleibt stehen und wächst nach
+        if (CutCattail(pos, current)) return; // ebenso (GameServer.Stuffs.cs)
+        if (Trees.IsAnyLog(current)) { QueueLeafDecay(pos); DropHives(pos); }
+        if (robbed) DisturbBees(s, Hives.Is(current) ? Hives.Foot(pos, current) : pos); // Getränke, Teil 5
+        if (current == BlockIds.Vine) DropVinesBelow(pos);
+
+        DropStanding(pos, current);
+    }
+
+    /// <summary>
+    /// Der gemeinsame Abbauweg von Hand und Sprengung: <paramref name="current"/> an <paramref name="pos"/> kommt weg, mit allem, was daran hängt (andere
+    /// Hälfte, Leitung, Lampe, Bett). Was darin lag oder daran steckte, fällt immer heraus; was der Block selbst hergibt, nur mit <paramref name="gives"/>.
+    /// Zurück kommt, was an seiner Stelle bleibt.
+    /// </summary>
+    private ushort TakeBlock(BlockPos pos, ushort current, ToolInfo? tool, bool gives = true)
+    {
         var rest = LaidLogs.IsWorked(current) ? _world.ShapeAt(pos) : null; // wie viel vom Stamm noch da ist, steht in seiner Form
         bool grownIn = ShroomLogs.Is(current) && IsSealedLog(pos);
         ushort left = LeftBehind(pos, current); // Eis über Wasser wird wieder Wasser, hinter einer Verkleidung steht der Rahmen
+        left = ForageLeft(pos, current, left); // ein Termitenhügel bleibt ausgeräumt stehen (Content/Forage)
         int label = StowageLabelAt(pos, current); // Paket Chests: vor dem Ausräumen
         _world.SetByPlayer(pos, left);
         BroadcastBlock(pos, left);
@@ -846,24 +879,12 @@ public sealed partial class GameServer : IDisposable
         // Was der Block hergibt, fällt zu Boden und wird beim Darüberlaufen aufgesammelt (bei Türen gibt die untere Hälfte die Tür).
         ushort dropFrom = Doors.IsDoor(current) && Doors.IsUpper(current) ? Doors.Make(Doors.Base(current), 0, false, false)
             : ArmorStands.Is(current) ? BlockIds.ArmorStand : current;
-        foreach (var drop in RollHarvest(pos, dropFrom, tool, ToolForms.CropYield(tool))) DropFromBlock(pos, StowageDrop(drop, label)); // GameServer.Pollination.cs
+        if (gives)
+            foreach (var drop in RollHarvest(pos, dropFrom, tool, ToolForms.CropYield(tool))) DropFromBlock(pos, StowageDrop(drop, label)); // GameServer.Pollination.cs
         if (LaidLogs.IsWorked(current)) foreach (var piece in LogWork.Rest(current, rest)) DropFromBlock(pos, piece);
         if (ShroomLogs.Is(current)) DropFromBlock(pos, ShroomLogs.Rest(current, grownIn));
         foreach (var extra in RotorExtraDrops(current)) DropFromBlock(pos, extra);
-        DigWorm(pos, current); // Köder zum Angeln
-        if (BlockDrops.Suits(def, tool) && def.Hardness >= 0.1) WearSelected(s);
-        if (left == BlockIds.Construct) return; // der Rahmen trägt weiter, was auf dem Block steht
-        if (drill is { } ahead) DrillOn(s, pos, current, ahead);
-        if (tool?.Form == ToolForm.Sickle && Mowable(current)) WearSelected(s); // Werkzeug-Varianten: die Sichel schneidet nur eine
-        else if (tool?.Kind == ToolKind.Scythe && Mowable(current)) Mow(s, pos, current, tool);
-        if (tool?.Form == ToolForm.BroadShovel && def.Material == BlockMaterial.Soil) DigBeside(s, pos, tool);
-        if (CutGrass(pos, current, tool)) return; // Stummel bleibt stehen und wächst nach
-        if (CutCattail(pos, current)) return; // ebenso (GameServer.Stuffs.cs)
-        if (Trees.IsAnyLog(current)) { QueueLeafDecay(pos); DropHives(pos); }
-        if (robbed) DisturbBees(s, Hives.Is(current) ? Hives.Foot(pos, current) : pos); // Getränke, Teil 5
-        if (current == BlockIds.Vine) DropVinesBelow(pos);
-
-        DropStanding(pos, current);
+        return left;
     }
 
     /// <summary>Was auf dem entfernten Block stand (Fackel, Pflanze, Bett), fällt mit; <paramref name="was"/> ist der Block, der weg ist.</summary>
@@ -1181,6 +1202,7 @@ public sealed partial class GameServer : IDisposable
         if (Rotors.Is(id)) id = Rotors.Make(Rotors.State(id) with { Axis = Rotors.AxisFromFacing(Doors.FacingFromYaw(s.Yaw)) }); // Achse in Blickrichtung
         if (PowerNet.IsAxle(id)) id = PowerNet.AxleFor(s.Yaw, s.Pitch); // Achse liegt in Blickrichtung, steil nach oben oder unten senkrecht
         if (PowerNet.IsGear(id)) id = PowerNet.GearFor(_world, pos, s.Yaw, s.Pitch); // Winkelgetriebe greift in die Nachbarn
+        if (ToolItems.IsWheel(id)) id = ToolItems.WheelFor(s.Yaw); // Paket Tools: Schleifrad, Welle in Blickrichtung
         if (PowerNet.IsBrake(id)) id = PowerNet.Brake(PowerNet.FlatAxis(s.Yaw), false); // Bremse und Übertragung liegen in Blickrichtung
         if (PowerNet.IsTransmission(id)) id = PowerNet.TransmissionFor(_world, pos, PowerNet.Transmission(PowerNet.FlatAxis(s.Yaw), false));
         if (rungFacing is { } wall) id = Ladders.Make(Ladders.KindOf(id), wall);
@@ -1218,6 +1240,7 @@ public sealed partial class GameServer : IDisposable
         ScheduleWater(pos);
         ForgetSoil(pos, id);
         BushChanged(pos, id);
+        OrchardChanged(pos, id);
         MyceliumBlockChanged(pos, id);
         TrackActive(pos, id);
         ClimateBlockChanged(pos, id);
@@ -1763,6 +1786,13 @@ public sealed partial class GameServer : IDisposable
 
         /// <summary>Grafik-Plan, Teil 9: zuletzt gesendetes Wetter.</summary>
         public WeatherMsg? SentWeather { get; set; }
+
+        /// <summary>Seine Klimakarte wartet oder wird gerade gerechnet (GameServer.ClimateMap.cs); weitere Wünsche gelten so lange nicht.</summary>
+        public volatile bool ClimateMapBusy;
+
+        /// <summary>So viele Wünsche nach Klimakarten sind noch frei, und wann der letzte kam (GameServer.ClimateMap.cs).</summary>
+        public double ClimateMapAllowance { get; set; } = ClimateMapBurst;
+        public long ClimateMapWished { get; set; }
         public float Temperature { get; set; }
         public double TemperatureTimer { get; set; }
         public double Felt { get; set; } = 20;
@@ -1924,6 +1954,9 @@ public sealed partial class GameServer : IDisposable
 
         /// <summary>Das Reittier, auf dem er sitzt (Content/Riding), 0: keines.</summary>
         public int Mounted { get; set; }
+
+        /// <summary>Wo der Spieler auf dem Boden sitzt, null: Er sitzt dort nicht (GameServer.Furniture.cs).</summary>
+        public Vec3d? FloorSeat { get; set; }
 
         /// <summary>Das Möbel, auf dem der Spieler sitzt, und wohin er dort schaut; davor stand er bei <see cref="SatFrom"/> (GameServer.Furniture.cs).</summary>
         public (BlockPos At, int Facing)? Chair { get; set; }

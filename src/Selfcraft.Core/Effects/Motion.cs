@@ -28,7 +28,7 @@ public static class Motion
     public static SwingStyle StyleOf(ToolKind? kind) => kind switch
     {
         ToolKind.Axe => SwingStyle.Chop,
-        ToolKind.Pickaxe => SwingStyle.Pick,
+        ToolKind.Pickaxe or Content.OreIds.ProspectingPick => SwingStyle.Pick,
         ToolKind.Shovel => SwingStyle.Dig,
         ToolKind.Hoe => SwingStyle.Pull,
         ToolKind.Knife or ToolKind.Sword => SwingStyle.Slash,

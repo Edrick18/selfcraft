@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
@@ -52,6 +53,7 @@ public static class Casting
         if (GlazingItems.MeltUnits(s.Id, out metal) is var units and > 0) return units; // Moderne: Glasgemenge und Gold
         if (GunItems.MeltUnits(s.Id, out metal) is var lead and > 0) return lead; // Fernwaffen: Blei
         if (MachiningItems.MeltUnits(s.Id, out metal) is var brass and > 0) return brass; // Werkzeugmaschinen: Messing und Späne
+        if (OreMetals.MeltUnits(s.Id, out metal) is var ore and > 0) return ore; // Paket Erze: Silber, Nickel und die Legierungsbarren
         // Klumpen und Kristallerz fehlen hier mit Absicht: erst zerschlagen (OreLumps)
         if (Metals.IngotMetal(s.Id) is { } m && (m == Metal.Tin || Metals.Castable(m)))
         {
@@ -109,6 +111,7 @@ public static class Casting
     /// </summary>
     public static Charge Mix(IEnumerable<ItemStack> content)
     {
+        if (OreMetals.Alloy(content) is { } alloy) return alloy; // Paket Erze: Schwarzbronze, Elektrum, Lote und die übrigen
         int cu = 0, sn = 0, bz = 0, ci = 0, own = 0, zn = 0, bi = 0;
         Metal? added = null; // ein später hinzugekommenes gießbares Metall: nur rein
         bool mixed = false, pyrite = false;

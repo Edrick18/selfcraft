@@ -1,7 +1,8 @@
 # Godot
 .godot/
 *.import
-export_presets.cfg
+# Der Export legt sie für jedes Skript an; gebraucht wird nur die eine zu Main.cs, die im Repo ist
+*.cs.uid
 
 # .NET
 bin/

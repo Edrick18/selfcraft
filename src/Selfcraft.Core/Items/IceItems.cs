@@ -93,9 +93,9 @@ public static class Melting
     /// <summary>So viele Spielstunden braucht ein Stück bei <see cref="Heat.Ambient"/>, um zu schmelzen (im Gepäck und in offenen Behältern).</summary>
     public const double IceHours = 2, SnowHours = 1;
 
-    public static bool Is(ushort id) => id is ItemIds.IceLump or ItemIds.Snow;
+    public static bool Is(ushort id) => id is ItemIds.IceLump or ItemIds.Snow || id == Content.Thrown.ThrownItems.Snowball; // Schneeball (Content/Thrown)
 
-    public static double HoursAtAmbient(ushort id) => id == ItemIds.Snow ? SnowHours : IceHours;
+    public static double HoursAtAmbient(ushort id) => id == ItemIds.Snow ? SnowHours : id == Content.Thrown.ThrownItems.Snowball ? Content.Thrown.ThrownItems.SnowballHours : IceHours;
 
     /// <summary>Wie schnell es bei dieser Temperatur schmilzt: 1 bei <see cref="Heat.Ambient"/>, ein Viertel im Keller, 0 bei Frost.</summary>
     public static double Speed(double temperature) => System.Math.Max(0, temperature / Heat.Ambient);

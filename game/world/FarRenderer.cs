@@ -59,6 +59,7 @@ public partial class FarRenderer : Node3D
         (_, _, _, _) = (BlockMaterials.Far, BlockMaterials.Liquid, BlockMaterials.FarFading, BlockMaterials.LiquidFading); // hier, nicht erst auf zwei Hintergrund-Threads zugleich
         world.HeldBack = _view.Holds;
         world.OriginShifted += Move;
+        BlockMaterials.FarOrigin(world.Origin);
     }
 
     /// <summary>So weit (Blöcke) reicht das Fernland gerade, 0: aus.</summary>
@@ -280,6 +281,7 @@ public partial class FarRenderer : Node3D
 
     private void Move()
     {
+        BlockMaterials.FarOrigin(_world.Origin);
         foreach (var (key, land) in _turning) land.Node!.Position = Place(key);
         foreach (var (key, land) in _nodes) land.Node!.Position = Place(key);
     }

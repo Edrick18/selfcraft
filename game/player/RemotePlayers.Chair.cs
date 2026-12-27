@@ -31,12 +31,34 @@ public partial class RemotePlayers
         f.Label.Position = new Vector3(0, 2.16f - SitMotion.EyeDrop(seat), 0);
         bool free = f.Main.Shown == 0 && f.Off.Shown == 0;
         f.Sit(seat, free);
-        if (free) return true;
+        if (!free) RestArms(f, delta);
+        return true;
+    }
+
+    /// <summary>Wer etwas hält, trägt es weiter vor sich; die leere Hand liegt auf dem Schenkel.</summary>
+    private static void RestArms(Figure f, double delta)
+    {
         foreach (var (arm, side) in new[] { (f.Main, 1), (f.Off, -1) })
         {
             arm.Lift(delta);
-            if (arm.Shown == 0) arm.Shoulder.Rotation = new Vector3(0.62f, 0, -side * 0.2f); // die leere Hand liegt auf dem Schenkel
+            if (arm.Shown == 0) arm.Shoulder.Rotation = new Vector3(0.62f, 0, -side * 0.2f);
         }
+    }
+
+    /// <summary>Sitzt ein Spieler auf dem Boden (<see cref="Core.Client.GameClient.FloorSitters"/>)?</summary>
+    public Func<int, bool>? FloorOf { get; set; }
+
+    private bool PlaceOnFloor(int id, Figure f, double delta)
+    {
+        if (f.Lying || FloorOf?.Invoke(id) != true) return false;
+        f.Current += (f.Target - f.Current) * (Exact ? 1 : Math.Min(1, delta * 9));
+        f.Node.Position = _renderer.ToLocal(f.Current);
+        f.Node.Rotation = Vector3.Zero;
+        f.Body.Rotation = new Vector3(0, f.Yaw, 0);
+        f.Label.Position = new Vector3(0, 2.16f - SitMotion.FloorEyeDrop, 0);
+        bool free = f.Main.Shown == 0 && f.Off.Shown == 0;
+        f.SitOnGround(free);
+        if (!free) RestArms(f, delta);
         return true;
     }
 }

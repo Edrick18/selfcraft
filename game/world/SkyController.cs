@@ -58,6 +58,18 @@ public partial class SkyController : Node
 
     private static readonly Color OvercastTop = new(0.4f, 0.43f, 0.48f), OvercastHorizon = new(0.58f, 0.6f, 0.64f);
 
+    /// <summary>Farben für Regen und Schnee in der Ferne (<see cref="FarRain"/>), passend zu Himmel, Tageszeit, Wetter und Blitz.</summary>
+    public readonly record struct RainVeil(Color Rain, Color Snow, Color CloudDark, Color CloudLight, Color Haze);
+
+    public RainVeil Veil { get; private set; }
+
+    /// <summary>Entsättigt um <paramref name="grey"/> und mit <paramref name="light"/> gemalt: Regen nimmt dem Himmel Farbe und Licht.</summary>
+    private static Color Washed(Color c, float grey, float light)
+    {
+        float lum = 0.3f * c.R + 0.59f * c.G + 0.11f * c.B;
+        return new Color(Mathf.Lerp(c.R, lum, grey) * light, Mathf.Lerp(c.G, lum, grey) * light, Mathf.Lerp(c.B, lum, grey) * light);
+    }
+
     /// <summary>Teil 3: Kopf unter Wasser (setzt <see cref="GameSession"/> je Bild).</summary>
     public bool Underwater { get; set; }
 
@@ -246,6 +258,10 @@ public partial class SkyController : Node
         _sky.Put("cirrus_cover", _clouds ? 1 - SkyCycle.CloudCover(calendar.TotalDays + 3.3) : 0);
         _sky.Put("cloud_lit", ToVec(cloudLit));
         _sky.Put("cloud_shade", ToVec(cloudShade));
+        // Regen in der Ferne: deutlich dunkler als der Himmel dahinter und graublau; Schnee nur wenig dunkler; nachts von selbst fast schwarz
+        var rain = Washed(horizon.Lerp(cloudShade, 0.6f), 0.15f, 0.254f);
+        rain = new Color(rain.R * 0.9f, rain.G * 0.98f, rain.B * 1.1f);
+        Veil = new RainVeil(rain, Washed(horizon.Lerp(cloudLit, 0.35f), 0.25f, 0.56f), rain * 0.85f, (cloudLit * 0.82f).Lerp(rain, 0.72f), horizon);
         // Teil 4: Wind weht wie die Wolken ziehen; von fast still bis Sturm (Stärke 1,9) so weit wie früher zwischen klarem Himmel und Regen
         BlockMaterials.SetWind(0.03f + 0.072f * (float)Wind.Strength, new Vector2((float)Wind.Toward.X, (float)Wind.Toward.Z), _sway);
         _sky.Put("star_angle", (float)((calendar.HourOfDay / 24 + calendar.YearFraction) * Math.PI * 2));

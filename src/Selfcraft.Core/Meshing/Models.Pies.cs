@@ -15,6 +15,7 @@ public static partial class Models
         ItemIds.Egg => BlockRegistry.TileYolk,
         ItemIds.Soybean => Sandwiches.ToppingTile(ItemIds.Peanut),
         ItemIds.Cassava => Sandwiches.ToppingTile(ItemIds.Parsnip),
+        _ when Content.Orchard.OrchardArt.SkinOf(id) is var skin and >= 0 => skin,
         _ => System.Math.Max(Sandwiches.ToppingTile(id), BlockRegistry.TileCrumb),
     };
 

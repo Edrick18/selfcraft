@@ -30,13 +30,17 @@ public sealed class MeshData
     /// <summary>So viele Netze entstehen höchstens zugleich; mehr aufzuheben, kostet nur Speicher.</summary>
     internal static readonly int MostSpare = System.Math.Clamp(System.Environment.ProcessorCount / 3, 4, 10);
 
-    /// <summary>Ein ungewöhnlich großes Netz (Ecken) wird nicht aufgehoben, es hielte seinen Platz für immer.</summary>
+    /// <summary>
+    /// Ein ungewöhnlich großes Netz (Ecken) wird nicht aufgehoben, es hielte seinen Platz für immer. Die Listen wachsen in Verdoppelungen,
+    /// darum erst oberhalb von viermal so vielen Zahlen: Bis dahin reicht der Platz für ein Netz mit so vielen Ecken. Vorher fielen schon
+    /// Netze ab 87 000 Ecken heraus, und das nächste Netz wuchs wieder von null (beim Fliegen der größte Teil des Speichers).
+    /// </summary>
     private const int TooBig = 150_000;
 
     /// <summary>Gibt ein Netz zurück, das niemand mehr liest.</summary>
     public void Recycle()
     {
-        if (Spare.Count >= 2 * MostSpare || Positions.Capacity > TooBig * 3) return; // je Bau eines für Festes und eines für Wasser
+        if (Spare.Count >= 2 * MostSpare || Positions.Capacity > TooBig * 4) return; // je Bau eines für Festes und eines für Wasser
         foreach (var list in (ReadOnlySpan<List<float>>)[Positions, Normals, Uvs, Layers, Tints, Shades, SkyLight, BlockLight, Cool, Steady, Wind, Covers]) list.Clear();
         Indices.Clear();
         Spare.Add(this);
@@ -281,7 +285,8 @@ public static partial class ChunkMesher
                 case RenderKind.Pipe:
                 {
                     // Alles bewegt sich, Teil 8: Rohre, Leitungen und Zäune als Modell nach ihren Nachbarn, grober Zaun und Steinzaun je Stelle etwas anders
-                    int mask = Models.ConnectMask(id, (dx, dy, dz) => blocks[I(x + dx, y + dy, z + dz)]) | Fences.LookAt(id, pos.X * S + x, pos.Y * S + y, pos.Z * S + z);
+                    // (kein Lambda hier: Es fängt die Schleifenzähler ein, und dann entsteht für jeden Block eine Hülle, auch für die übersprungenen)
+                    int mask = Models.ConnectMask(id, Near(blocks, x, y, z)) | Fences.LookAt(id, pos.X * S + x, pos.Y * S + y, pos.Z * S + z);
                     if (Roofs.Is(id)) // Dächer: Flächen auf Gehrung statt Quader (Models.Roofs.cs)
                     {
                         Models.EmitRoof(opaque, id, mask, x, y, z, RoofLight(region, x, y, z));
@@ -330,6 +335,7 @@ public static partial class ChunkMesher
                     var shown = Models.HasOvenContext(id) ? Models.OvenContext(id, Near(blocks, x, y, z)) ?? model
                         : Models.HasBandContext(id) ? Models.BandContext(id, Near(blocks, x, y, z))
                         : Models.HasLineContext(id) ? Models.LineContext(id, NearPower(source, pos, blocks, x, y, z)) : model; // Kabel, Schalter, Lampen: Stränge zu den Nachbarn
+                    if (sides is not null) shown = Models.AtHorizon(id) ?? shown; // am Horizont runde Möbel als Kasten
                     Models.Emit(opaque, shown, x, y, z, ModelLight(region, x, y, z));
                     if (Angling.InWater(id)) goto case RenderKind.Liquid; // die Reuse steht mitten im Wasser
                     break;

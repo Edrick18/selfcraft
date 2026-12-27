@@ -28,7 +28,8 @@ public static class TileStacks
     public static string Uniform(int stack) => $"tiles{stack}";
 
     /// <summary>
-    /// Shadertext für <paramref name="tiles"/> Kacheln: die Stapel und <c>tile_color(uv, number)</c>, die Farbe der Kachel mit dieser Nummer.
+    /// Shadertext für <paramref name="tiles"/> Kacheln: die Stapel und <c>tile_color(uv, number)</c>, die Farbe der Kachel mit dieser Nummer, dazu
+    /// <c>tile_color_grad</c> für Stellen, die je Block gedreht werden und darum ihre Mipmap-Stufe von der ungedrehten brauchen (Fernland).
     /// Alle Ecken eines Dreiecks tragen dieselbe Nummer, also nimmt ein Dreieck immer nur einen Zweig: Es wird je Bildpunkt einmal
     /// gelesen, und die Stufe der Mipmaps stimmt wie ohne Verzweigung.
     /// </summary>
@@ -44,6 +45,13 @@ public static class TileStacks
             var (first, layers) = Range(s, tiles);
             string choice = s < count - 1 ? $"if (tile < {first + layers}) " : "";
             code.Append($"    {choice}return texture({Uniform(s)}, vec3(uv, float(tile - {first})));\n");
+        }
+        code.Append("}\nvec4 tile_color_grad(vec2 uv, float number, vec2 dx, vec2 dy) {\n    int tile = int(number + 0.5);\n");
+        for (int s = 0; s < count; s++)
+        {
+            var (first, layers) = Range(s, tiles);
+            string choice = s < count - 1 ? $"if (tile < {first + layers}) " : "";
+            code.Append($"    {choice}return textureGrad({Uniform(s)}, vec3(uv, float(tile - {first})), dx, dy);\n");
         }
         return code.Append("}\n").ToString();
     }

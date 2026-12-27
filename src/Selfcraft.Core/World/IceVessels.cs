@@ -100,7 +100,7 @@ public static class IceVessels
     {
         if (!HasIce(slots, v) || !(hours > 0)) return thirds;
         int lumps = Count(slots[v.Ice]), snow = Count(slots[v.Snow]);
-        Melting.Drain(slots, v.Ice, 2, hours, id => id == ItemIds.Snow ? lump / SnowPerLiter : lump);
+        Melting.Drain(slots, v.Ice, 2, hours, id => id == ItemIds.Snow || id == Content.Thrown.ThrownItems.Snowball ? lump / SnowPerLiter : lump);
         thirds += snow - Count(slots[v.Snow]);
         int water = lumps - Count(slots[v.Ice]) + thirds / SnowPerLiter;
         if (water > 0) slots[v.Liquid] = new ItemStack(ItemIds.WaterLiquid, LitersIn(slots, v) + water);
@@ -109,7 +109,7 @@ public static class IceVessels
 
     /// <summary>So viele Spielstunden reicht das Eis noch, wenn ein Klumpen <paramref name="lump"/> Stunden hält.</summary>
     public static double HoursLeft(ItemStack[] slots, Vessel v, double lump) =>
-        HasIce(slots, v) ? Melting.HoursLeft(slots, v.Ice, 2, id => id == ItemIds.Snow ? lump / SnowPerLiter : lump) : 0;
+        HasIce(slots, v) ? Melting.HoursLeft(slots, v.Ice, 2, id => id == ItemIds.Snow || id == Content.Thrown.ThrownItems.Snowball ? lump / SnowPerLiter : lump) : 0;
 
     /// <summary>So lange hält ein Klumpen darin an der freien Luft: je schwächer das Gefäß kühlt, desto länger.</summary>
     public static double OpenAirHours(Vessel v, double temperature) => Melting.HoursAt(Melting.IceHours * RoomHeat.IceWatts / v.Watts, temperature);

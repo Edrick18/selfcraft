@@ -77,6 +77,7 @@ public static partial class Models
     /// <summary>Quader in Einheiten nach Belieben und die gewünschte längste Kante in Pixeln.</summary>
     private static (List<ModelBox> Boxes, float Size)? MfRaw(ushort id)
     {
+        if (ObsidianForm(id) is { } glass) return glass; // Paket Ores (Content/Ores/Models.Ores.cs)
         if (ToolMaterials.Of(id) is { } made)
         {
             var (metal, part) = made;

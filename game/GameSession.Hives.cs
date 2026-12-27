@@ -18,6 +18,7 @@ public partial class GameSession
     {
         AddChild(_hives = new HiveRenderer(_client, _renderer, _rotors));
         _ambient.Sources.Add(() => _hives.Humming);
+        _ambient.Sources.Add(() => _entities.BeeHum); // Bienenvolk aus der Bienengranate (Content/Thrown)
     }
 
     private (BlockPos At, ushort Id, ulong Until, bool Visited) _pollinated;

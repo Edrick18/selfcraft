@@ -47,7 +47,10 @@ public sealed partial class GameServer
         Generator.TradeCampNear(pos.X, pos.Z, 0) is { } camp && camp.Contains(pos) && CampStands(camp) ? camp : null;
 
     /// <summary>Gehört dieser Block zum Lager eines Händlers? Dann darf ihn niemand verändern (auch für andere Pakete, etwa beim Sprengen).</summary>
-    public bool TradeProtects(BlockPos pos) => CampAt(pos) is not null;
+    public bool TradeProtects(BlockPos pos) =>
+        // auch wenn der Tresen gerade nicht geladen ist (Brand oder Sprengung am Rand des geladenen Gebiets)
+        Generator.TradeCampNear(pos.X, pos.Z, 0) is { } camp && camp.Contains(pos)
+        && (CampStands(camp) || !_world.IsLoaded(camp.Counter.X, camp.Counter.Y, camp.Counter.Z));
 
     /// <summary>Durchgehen ja, anrühren nein: Im Lager geht nur der Tresen.</summary>
     private bool TradeForbids(PlayerSession s, BlockPos pos)

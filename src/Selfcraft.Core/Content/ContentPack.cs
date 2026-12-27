@@ -110,6 +110,9 @@ public abstract class ContentPack
     /// <summary>Wie schnell ein eigenes Ding verdirbt (<see cref="Farming.Perish"/>); null = gar nicht.</summary>
     public virtual (double FreshHours, double TransitionHours, double Rot)? Perish(ushort id) => null;
 
+    /// <summary>Vorgänge an Stationen (Gießen, Mahlen …) für Lexikon und Katalog, zusätzlich zu den Rezepten.</summary>
+    public virtual IEnumerable<ProcessRecipe> Processes() => [];
+
     /// <summary>Wo man ein eigenes Ding findet oder was es tut (<see cref="ItemCatalog.Source"/>); null = nichts zu sagen.</summary>
     public virtual string? Source(ushort id) => null;
 

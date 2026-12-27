@@ -110,6 +110,29 @@ public partial class Probe
         await Tap(Key.F1);
         await Until(() => MathF.Abs(client.FlySpeed - 1.9f) < 0.01f, 2, "F1 macht langsamer");
 
+        // die neueren F-Tasten tun im Flug nur ihres: F5 Kamera, F4 Oberfläche; Flugart und Tempo bleiben
+        float pace = client.FlySpeed;
+        void Unchanged(string after)
+        {
+            if (s.Player.Flight != FlyMode.Fly || client.FlySpeed != pace) Fail($"{after} verstellt das Fliegen: {s.Player.Flight}, Tempo {client.FlySpeed}");
+        }
+        await Tap(Key.F5);
+        await Seconds(1);
+        if (s.Player.View != CameraView.Outside) Fail("F5 schaltet im Flug nicht nach außen");
+        Unchanged("F5");
+        Shot("2229_fliegen_von_aussen");
+        await Tap(Key.F4);
+        await Seconds(0.3);
+        if (s.Hud.Visible) Fail("F4 blendet im Flug nichts aus");
+        Unchanged("F4");
+        await Tap(Key.F4);
+        await Tap(Key.G);
+        await Seconds(0.3);
+        if (client.OnFloor) Fail("Im Flug kann man sich nicht hinsetzen");
+        await Tap(Key.F5);
+        await Tap(Key.F5);
+        if (s.Player.View != CameraView.First) Fail("F5 kommt im Flug nicht zurück");
+
         await Tap(Key.F3);
         await Until(() => s.Player.Flight == FlyMode.NoClip, 2, "F3: durch Blöcke");
         Hold(Key.Shift, true, true);

@@ -21,6 +21,36 @@ public static class LightTests
         return map;
     }
 
+    /// <summary>Nebenher gerechnet kommt an jeder Stelle dasselbe heraus wie sofort, auch dort, wo der Ausschnitt in Nachbarchunks reicht.</summary>
+    [Test]
+    public static void LightAskedLaterIsTheSame()
+    {
+        var map = Floor();
+        map.SetBlock(new BlockPos(1, 101, 1), BlockIds.Torch);
+        BlockPos[] places = [new(1, 102, 1), new(-3, 101, 31), new(14, 99, 14), new(31, 105, -1)];
+        var later = LightRegion.AtLater(map, places).Result;
+        for (int i = 0; i < places.Length; i++)
+            Assert.Equal(LightRegion.At(map, places[i].X, places[i].Y, places[i].Z), later[i], $"Licht bei {places[i]}");
+        Assert.True(later[0].Block > 0 && later[0].Sky == LightRegion.MaxLight, "über der Fackel unter freiem Himmel");
+    }
+
+    /// <summary>Auch nebenher gilt ein Dach weit oben (Höhle, hohe Halle): Gebraucht werden die Chunks bis zum Himmel, nicht nur die ringsum.</summary>
+    [Test]
+    public static void LightAskedLaterSeesTheRoofFarAbove()
+    {
+        var map = Floor();
+        for (int x = -32; x < 64; x++)
+        for (int z = -32; z < 64; z++)
+            map.SetBlock(new BlockPos(x, 160, z), BlockIds.Stone);
+        BlockPos[] places = [new(1, 102, 1), new(14, 101, 14)];
+        var later = LightRegion.AtLater(map, places).Result;
+        for (int i = 0; i < places.Length; i++)
+        {
+            Assert.Equal(0, LightRegion.At(map, places[i].X, places[i].Y, places[i].Z).Sky, $"unter dem Dach ist es dunkel bei {places[i]}");
+            Assert.Equal(LightRegion.At(map, places[i].X, places[i].Y, places[i].Z), later[i], $"nebenher ebenso bei {places[i]}");
+        }
+    }
+
     /// <summary>Ausschnitte verwenden die Felder ihrer Vorgänger; davon darf nichts übrig bleiben, weder Blöcke noch Licht.</summary>
     [Test]
     public static void ReusedRegionsStartClean()

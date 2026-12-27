@@ -137,7 +137,17 @@ public static class Livestock
 
     public static IReadOnlyList<LivestockDef> All => Defs;
 
-    public static LivestockDef? Of(EntityKind kind) => Defs.FirstOrDefault(d => d.Kind == kind);
+    // Eine Tabelle statt jedes Mal zu suchen: Der Takt fragt das für jedes Tier oft
+    private static readonly LivestockDef?[] ByKind = Table();
+
+    private static LivestockDef?[] Table()
+    {
+        var table = new LivestockDef?[byte.MaxValue + 1];
+        foreach (var d in Defs) table[(byte)d.Kind] ??= d;
+        return table;
+    }
+
+    public static LivestockDef? Of(EntityKind kind) => ByKind[(byte)kind];
 
     public static bool Is(EntityKind kind) => Of(kind) is not null;
 

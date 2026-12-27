@@ -122,7 +122,7 @@ public static class Icebox
 
     /// <summary>So viele Spielstunden hält ein Eisklumpen oder ein Schnee im Eisfach, wenn es ringsum <paramref name="around"/> Grad hat.</summary>
     public static double IceHours(ContainerKind kind, ushort item, double around) =>
-        Melting.HoursAt((item == ItemIds.Snow ? ChestSnowHours : ChestIceHours) * (kind == ContainerKind.IceCabinet ? CabinetKeeps : 1), around);
+        Melting.HoursAt((item == ItemIds.Snow || item == Content.Thrown.ThrownItems.Snowball ? ChestSnowHours : ChestIceHours) * (kind == ContainerKind.IceCabinet ? CabinetKeeps : 1), around);
 
     /// <summary>So viele Stapel sieht man, wenn es offen steht.</summary>
     public static int SeenSlots(ContainerKind kind) => kind == ContainerKind.IceChest ? 6 : 9;

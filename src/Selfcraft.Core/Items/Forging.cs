@@ -97,7 +97,7 @@ public static partial class Forging
         if (id == ItemIds.Bloom) return Metal.Iron;
         if (id == ItemIds.BlisterSteel) return Metal.Steel;
         if (PieceMetal(id) is { } p) return p;
-        return Metals.IngotMetal(id) is { } m && m is not (Metal.Tin or Metal.Gold or Metal.Stainless or Metal.Lead or Metal.Brass) ? m : null;
+        return Metals.IngotMetal(id) is { } m && m is not (Metal.Tin or Metal.Stainless or Metal.Lead or Metal.Brass) && !Content.OreMetals.IsIngotOnly(m) ? m : null;
     }
 
     /// <summary>Darf auf den Amboss?</summary>
@@ -120,7 +120,7 @@ public static partial class Forging
     /// Zange und Meißel sind ganz aus Metall.
     /// </summary>
     public static bool NeedsHandle(ushort id) => ItemRegistry.Tool(id)?.Kind is ToolKind.Pickaxe or ToolKind.Axe or ToolKind.Shovel or ToolKind.Hoe or ToolKind.Knife
-        or ToolKind.Sword or ToolKind.Hammer or ToolKind.Scythe or ToolKind.Spear or ToolKind.GeoHammer;
+        or ToolKind.Sword or ToolKind.Hammer or ToolKind.Scythe or ToolKind.Spear or ToolKind.GeoHammer || Content.OreMetals.PickMetalOfItem(id) is not null;
 
     /// <summary>Was mit dem glühenden Metall geht.</summary>
     public static string WorkWord(Metal m) => m is Metal.Stainless or Metal.Brass ? "walzbar" : "schmiedbar";
@@ -218,6 +218,8 @@ public static partial class Forging
         foreach (var r in Boards.Forgings(Parse)) yield return r; // Sägeblätter, ebenso
         foreach (var r in Nails.Forgings(Parse)) yield return r; // Nägel und Bänder, ebenso
         foreach (var r in GunItems.Forgings(Parse)) yield return r; // Fernwaffen, ebenso
+        foreach (var r in Content.ToolsForgings.All(Parse)) yield return r; // Paket Tools: Schere und Schraubenschlüssel
+        foreach (var r in Content.OreMetals.Forgings(Parse)) yield return r; // Paket Erze: Prospektierhacken, feste Nummern (die der Gegenstände)
     }
 
     /// <summary>Alles, was man aus dem Barren eines neuen Materials am Amboss schmiedet.</summary>

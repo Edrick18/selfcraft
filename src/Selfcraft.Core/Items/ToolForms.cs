@@ -112,7 +112,8 @@ public static class ToolForms
     /// </summary>
     private static string AmongMetals(ToolInfo tool, MaterialPart usual, string noun, string article)
     {
-        var speeds = ToolMaterials.All.Select(m => (m.Name, ToolMaterials.ToolOf(m, usual)!.Speed)).OrderBy(m => m.Speed).ToList();
+        var speeds = ToolMaterials.All.Take(ToolMaterials.ClassicCount) // Paket Ores: Sondermetalle sind keine Messlatte
+            .Select(m => (m.Name, ToolMaterials.ToolOf(m, usual)!.Speed)).OrderBy(m => m.Speed).ToList();
         string? slower = speeds.LastOrDefault(m => m.Speed < tool.Speed).Name, faster = speeds.FirstOrDefault(m => m.Speed > tool.Speed).Name;
         return slower is null ? $"langsamer als {noun} aus {faster}"
             : faster is null ? $"schneller als {noun} aus {slower}"

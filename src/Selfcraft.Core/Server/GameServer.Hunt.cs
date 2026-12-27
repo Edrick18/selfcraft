@@ -50,6 +50,7 @@ public sealed partial class GameServer
                 s.Conn.Send(new ChatMsg(ChatKind.Reply, Hunting.NoAmmo(launcher)));
                 return;
             }
+            if (SlingWithoutStone(s, held)) return; // Schleuder (Content/Thrown)
             s.DrawItem = held.Id;
             s.DrawSince = _tickCount;
             if (launcher is not null && !loaded)
@@ -69,6 +70,7 @@ public sealed partial class GameServer
         }
 
         if (!Hunting.Ready(held, seconds, s.AttackCooldown)) return;
+        if (held.Id == Content.Thrown.ThrownItems.Sling) { ShootSling(s, m, seconds); return; }
         int slot = launcher is not null ? AmmoSlot(s, launcher) : s.Inventory.Selected;
         if (slot < 0) return;
         var shot = Hunting.Of(s.Inventory[slot].Id);
@@ -191,9 +193,11 @@ public sealed partial class GameServer
             double best = wall?.Distance ?? length;
             var player = shot.Foe ? StruckPlayer(pos, dir, ref best) : null;
             var struck = shot.Foe ? null : StruckCreature(pos, dir, ref best);
+            if (!shot.Foe && Content.Thrown.ThrownItems.IsSnowball(e.Item.Id)) player = StruckPlayer(pos, dir, ref best, shot.Shooter); // Schneebälle treffen auch Mitspieler
 
             double pitch = System.Math.Atan2(v.Y, System.Math.Sqrt(v.X * v.X + v.Z * v.Z));
-            if (player is not null) ThornHits(e, player, pos + dir * best, dir);
+            if (player is not null && shot.Foe) ThornHits(e, player, pos + dir * best, dir);
+            else if (player is not null) SnowballHits(e, player, pos + dir * best, dir); // Content/Thrown
             else if (struck is not null) HitCreature(e, struck, pos + dir * best, dir);
             else if (wall is { } h) HitBlock(e, h.Block, pos + dir * h.Distance, dir, pitch);
             else
@@ -217,6 +221,12 @@ public sealed partial class GameServer
                 if (Fishes.Hit(fish.Def, fish.Size, c.Body.Position, from, dir) is { } bite && bite <= within) { within = bite; struck = c; }
                 continue;
             }
+            if (Content.Thrown.ThrownKinds.Size(c.Kind) is var (half, height)) // Strohpuppe, Bienenvolk (Content/Thrown)
+            {
+                var feet = c.Body.Position;
+                if (GameClient.RayBox(from, dir, new Vec3d(feet.X - half, feet.Y, feet.Z - half), new Vec3d(feet.X + half, feet.Y + height, feet.Z + half)) is { } far && far <= within) { within = far; struck = c; }
+                continue;
+            }
             if (c.Def is not { } def) continue;
             double w = def.HalfWidth + 0.1;
             var lo = new Vec3d(c.Body.Position.X - w, c.Body.Position.Y - 0.05, c.Body.Position.Z - w);
@@ -228,6 +238,7 @@ public sealed partial class GameServer
 
     private void HitCreature(ServerEntity e, ServerEntity target, Vec3d at, Vec3d dir)
     {
+        if (ThrownImpact(e, target, at, dir, null)) return; // Wurfgeschosse, Strohpuppe (Content/Thrown)
         var shot = e.Shot!;
         _entities.Remove(e);
         EmitSound(Sound.ArrowThud, at);
@@ -257,6 +268,7 @@ public sealed partial class GameServer
 
     private void HitBlock(ServerEntity e, BlockPos block, Vec3d at, Vec3d dir, double pitch)
     {
+        if (ThrownImpact(e, null, at, dir, block)) return; // Wurfgeschosse (Content/Thrown)
         var shot = e.Shot!;
         _entities.Remove(e);
         EmitSound(Sounds.ShotInto(_world.GetBlock(block)), at);

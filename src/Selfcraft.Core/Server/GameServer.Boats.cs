@@ -126,7 +126,7 @@ public sealed partial class GameServer
     }
 
     /// <summary>Was in der Hand ist, am fertigen Boot benutzen, von außen oder vom Platz aus: heizen, anzünden, ein Gerät anbauen.</summary>
-    private bool UseOnBoat(PlayerSession s, ServerEntity e, BoatRide ride) => UseEngine(s, e, ride) || FitSounder(s, e, ride);
+    private bool UseOnBoat(PlayerSession s, ServerEntity e, BoatRide ride) => UseEngine(s, e, ride) || FitSounder(s, e, ride) || FitThrownGear(s, e, ride);
 
     private void OpenHold(PlayerSession s, ServerEntity e)
     {
@@ -184,7 +184,7 @@ public sealed partial class GameServer
     {
         var ride = e.Boat!;
         int seat = System.Array.IndexOf(ride.Riders, 0);
-        if (seat < 0) return;
+        if (seat < 0 || seat >= ride.Def.Seats.Length) return; // in den Mast klettert man erst vom Boot aus
         if (s.KnownEntities.Add(e.Id)) s.Conn.Send(SpawnMsgOf(e)); // beim Beitreten weiß sein Spiel noch nichts von dem Boot
         TakeSeat(s, e, seat);
     }
@@ -257,7 +257,7 @@ public sealed partial class GameServer
     /// </summary>
     private void ReturnAboard(PlayerSession s)
     {
-        var near = _entities.All.Where(e => e is { Removed: false, Boat: { Finished: true } ride } && ride.Riders.Contains(0) && HullGap(ride, s.Position) < 4)
+        var near = _entities.All.Where(e => e is { Removed: false, Boat: { Finished: true } ride } && ride.Riders.Take(ride.Def.Seats.Length).Contains(0) && HullGap(ride, s.Position) < 4)
             .MinBy(e => (e.Body.Position - s.Position).Length);
         if (near is not null) { Board(s, near); return; }
         var feet = s.Position.ToBlockPos();
@@ -322,7 +322,7 @@ public sealed partial class GameServer
     private Vec3d WaterBeside(PlayerSession s, ServerEntity e)
     {
         var (hull, def) = (e.Boat!.Hull, e.Boat.Def);
-        double out_ = def.HalfWidth + PlayerBody.HalfWidth + 0.15, seatZ = def.Seats[s.Seat].Z;
+        double out_ = def.HalfWidth + PlayerBody.HalfWidth + 0.15, seatZ = def.Place(s.Seat).Z;
         double side = System.Math.Sin(hull.Yaw - s.Yaw) >= 0 ? 1 : -1; // Blick nach rechts vom Bug: rechts aussteigen
         foreach (var local in (Vec3d[])
                  [

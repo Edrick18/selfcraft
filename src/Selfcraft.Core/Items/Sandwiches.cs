@@ -53,6 +53,7 @@ public static class Sandwiches
         new(ItemIds.Sauerkraut, "Sauerkraut", LarderItems.SauerkrautSatiety, FoodGroup.Vegetable),
         new(ItemIds.PickledVegetables, "Eingelegtes", LarderItems.PickledSatiety, FoodGroup.Vegetable),
         new(ItemIds.Cranberries, "Moosbeeren", 90, FoodGroup.Fruit),
+        new(Content.Forage.ForageIds.BlueCheese, "Blauschimmelkäse", 200, FoodGroup.Dairy),
     ];
 
     private static int CodeOf(ushort id)
@@ -69,6 +70,7 @@ public static class Sandwiches
     public static int ToppingTile(ushort id) =>
         IsScrambled(id) ? BlockRegistry.TileTopping0 + ToppingCount
         : id == ItemIds.Cranberries ? ToppingTile(ItemIds.Berries) // sieht auf dem Brot aus wie jede Beere
+        : id == Content.Forage.ForageIds.BlueCheese ? Content.ContentPacks.Of(Content.ContentId.Forage).FirstTile + Content.Forage.ForageArt.BluePaste
         : CodeOf(id) is not (var code and > 0) ? -1 : code <= ToppingCount ? BlockRegistry.TileTopping0 + code - 1 : Larder.ToppingTile(id);
 
     /// <summary>Was ein Belag aufs Brot bringt; null = kein Belag.</summary>

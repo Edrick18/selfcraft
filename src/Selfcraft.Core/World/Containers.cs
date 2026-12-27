@@ -616,7 +616,7 @@ public static class ContainerRules
         {
             FuelSlot => itemId == ItemIds.Charcoal,
             OutputSlot => false,
-            _ => Ores.IsIronChunk(itemId),
+            _ => Ores.IsIronChunk(itemId) || itemId == Content.OreIds.MeteorChunk, // Paket Erze: Meteoreisen
         },
         ContainerKind.Forge => slot switch
         {

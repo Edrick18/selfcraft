@@ -116,9 +116,30 @@ public sealed partial class GameServer
     private Vec3d StandingPlace(PlayerSession s, int wish = SitMsg.Anywhere) => s.Chair is not { } chair ? s.Position
         : Furniture.StandSpot(_world, chair.At, chair.Facing, wish is >= 0 and < 4 ? wish : -1) ?? s.SatFrom;
 
+    // ---------------- Auf dem Boden ----------------
+
+    /// <summary>So weit darf sich rühren, wer auf dem Boden sitzt; wer weiter kommt (er läuft oder fällt), ist aufgestanden.</summary>
+    private const double FloorSlack = 0.6;
+
+    /// <summary>Sich ohne Möbel hinsetzen: nur, wer weder liegt noch schon sitzt oder gefahren wird. Alle anderen sehen es.</summary>
+    private void SitOnFloor(PlayerSession s)
+    {
+        if (s.Dead || s.SleepPos is not null || s.Carried || s.Chair is not null || s.FloorSeat is not null) return;
+        s.FloorSeat = s.Position;
+        foreach (var p in _players.Values) p.Conn.Send(new SitMsg(s.Id, true, default, SitMsg.Anywhere));
+    }
+
+    private void LeaveFloor(PlayerSession s)
+    {
+        if (s.FloorSeat is null) return;
+        s.FloorSeat = null;
+        foreach (var p in _players.Values) p.Conn.Send(new SitMsg(s.Id, false, default, SitMsg.Anywhere));
+    }
+
     /// <summary>Den Platz frei machen. Wo der Spieler danach ist, bestimmt, wer das aufruft (Tod, Bett, Boot, Teleport).</summary>
     private void LeaveChair(PlayerSession s)
     {
+        LeaveFloor(s);
         if (s.Chair is not { } chair) return;
         s.Chair = null;
         s.FallStartY = null;

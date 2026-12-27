@@ -10,7 +10,7 @@ namespace Selfcraft.Game.Player;
 
 /// <summary>
 /// Auf einem Möbel sitzen: Der Server sagt, auf welchem (<see cref="Core.Client.GameClient.OwnSeat"/>), von da an bestimmt es, wo der Spieler ist, wie im
-/// Boot. Der Blick bleibt frei, die Hände arbeiten weiter. Loslaufen, Springen oder Umschalt steht auf.
+/// Boot. Der Blick bleibt frei, die Hände arbeiten weiter. Loslaufen, Springen oder Umschalt steht auf. Ohne Möbel setzt man sich mit G auf den Boden.
 /// </summary>
 public partial class PlayerController
 {
@@ -29,7 +29,51 @@ public partial class PlayerController
     public bool OnChair => _chair is not null;
 
     /// <summary>So viel tiefer sind die Augen im Sitzen.</summary>
-    private double ChairDrop => _chair is not null && _chairDef is { } def ? SitMotion.EyeDrop(def) : RideDrop; // PlayerController.Wagon.cs
+    private double ChairDrop => _chair is not null && _chairDef is { } def ? SitMotion.EyeDrop(def) : _client.OnFloor ? SitMotion.FloorEyeDrop : RideDrop; // PlayerController.Wagon.cs
+
+    // ---------------- Auf dem Boden ----------------
+
+    private bool _floorKeys, _carried;
+
+    /// <summary>Hinsetzen (auf festem Boden, nicht im Wasser und nicht auf einem Sitz) oder wieder aufstehen.</summary>
+    public void ToggleFloorSit()
+    {
+        if (_client.OnFloor) _client.StandUp(SitMsg.Anywhere);
+        else if (_body.OnGround && !_body.InWater && !_carried && _client.Sleeping is null && !_client.IsDead) _client.SitDown();
+    }
+
+    /// <summary>Wer sitzt, rührt sich nicht; Loslaufen, Springen und Umschalt stehen auf, ebenso Wasser und ein Sturz.</summary>
+    private MoveInput OnTheFloor(in MoveInput keys)
+    {
+        if (!_client.OnFloor)
+        {
+            _floorKeys = true; // was beim Hinsetzen noch gedrückt ist, zählt erst nach dem Loslassen
+            return keys;
+        }
+        bool pressed = keys.Forward != 0 || keys.Strafe != 0 || keys.Jump || keys.Sneak;
+        if (pressed && !_floorKeys || _body.InWater || !_body.OnGround && _body.Velocity.Y < -1)
+        {
+            _client.StandUp(SitMsg.Anywhere);
+            _floorKeys = true;
+            return keys;
+        }
+        _floorKeys = pressed;
+        return keys with { Forward = 0, Strafe = 0, Jump = false, Sprint = false, Sneak = false };
+    }
+
+    /// <summary>Der eigene Körper auf dem Boden: Beine und Schoß wie auf einem Möbel.</summary>
+    private bool ShowOnFloor()
+    {
+        if (!_client.OnFloor) return false;
+        var own = OwnFigure();
+        own.Visible = true;
+        own.Transform = new Transform3D(new Basis(Vector3.Up, (float)_body.Yaw), _renderer.ToLocal(_body.Position));
+        own.Sunk = OwnTrunk;
+        own.PoseFloor(handsFree: false);
+        own.SetBrightness(_heldBright);
+        own.ShoulderRight.Visible = own.ShoulderLeft.Visible = false;
+        return true;
+    }
 
     /// <summary><c>true</c>: Das Möbel bestimmt, wo der Spieler ist. Vor <see cref="SitInBoat"/> aufrufen, dort gleitet der Blick hinüber.</summary>
     private bool SitOnChair(in MoveInput keys, double delta)

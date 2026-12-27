@@ -68,6 +68,9 @@ public static class FireRules
             ItemIds.RawCrucible => ItemIds.Crucible,
             ItemIds.RawBrick => ItemIds.Brick,
             ItemIds.RawFireBrick => ItemIds.FireBrick,
+            Content.OreIds.RawRefractory0 => Content.OreIds.Refractory0, // Paket Erze: Schamottesteine der drei Stufen
+            Content.OreIds.RawRefractory0 + 1 => Content.OreIds.Refractory0 + 1,
+            Content.OreIds.RawRefractory0 + 2 => Content.OreIds.Refractory0 + 2,
             ItemIds.RawBowl => ItemIds.Bowl,
             ItemIds.RawCup => ItemIds.Cup,
             ItemIds.RawCookingPot => ItemIds.CookingPot,
@@ -76,6 +79,7 @@ public static class FireRules
             ItemIds.RawRoofTile => ItemIds.RoofTile,
             ItemIds.RawFlowerPot => Decor.FlowerPot,
             ItemIds.RawFlowerBowl => Decor.FlowerBowl,
+            _ when Content.WaterCans.Fired(id) is var can and not 0 => can, // Paket Water
             _ => Stowage.Fired(id), // Paket Chests
         };
     }
@@ -126,6 +130,7 @@ public static class FireRules
         if (Cooking.IsMeal(id)) return (4, 1);
         if (SpawnItems.IsCrock(id)) return (4, 1); // Steintopf mit Pilzbrut
         if (Stowage.GroundLayout(id) is { } jug) return jug; // Paket Chests
+        if (Content.WaterCans.GroundLayout(id) is { } can) return can; // Paket Water
         return id switch
         {
             ItemIds.RawVessel or ItemIds.RawFlowerBowl => (1, 1),
@@ -140,6 +145,7 @@ public static class FireRules
     public static int KilnBatch(ushort id) => id switch
     {
         ItemIds.RawBrick or ItemIds.RawFireBrick => 12,
+        >= Content.OreIds.RawRefractory0 and <= Content.OreIds.RawRefractory0 + 2 => 12,
         ItemIds.RawRoofTile => RoofingItems.TilesPerPit,
         _ => 0,
     };

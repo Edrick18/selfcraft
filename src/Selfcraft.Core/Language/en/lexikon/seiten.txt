@@ -49,8 +49,6 @@ Ein Schwung
 # {0} tool.Blow.Seconds:0.##, {1} tool.Blow.Hit:0.##
 {0} s, trifft nach {1} s
 	{0} s, hits after {1} s
-Hände
-	Hands
 braucht beide
 	needs both
 Heilt sofort

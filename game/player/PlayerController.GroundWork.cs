@@ -66,7 +66,7 @@ public partial class PlayerController
 
     /// <summary>Ein angefangener Stamm bleibt das Ziel, solange die Taste gehalten ist (<see cref="LogWork.Keep"/>).</summary>
     private RayHit? KeepOnLog(RayHit? hit) => _working && _workAt is { } log && LaidLogs.IsWorked(_client.World.GetBlock(log))
-        ? LogWork.Keep(_body.Eye, _body.LookDirection, log, Reach, hit) : hit;
+        ? LogWork.Keep(AimEye, AimLook, log, Reach, hit) : hit;
 
     /// <summary>Läuft gerade eine Arbeit, bei der das Werkzeug angesetzt bleibt?</summary>
     private bool PressingOn => _working && _workStyle == SwingStyle.Power && _strokeRest > -0.2;
@@ -114,7 +114,7 @@ public partial class PlayerController
     private (double X, double Z) AimOnGround(RayHit hit)
     {
         const double Lying = 0.08; // so hoch liegt die Mitte der meisten Stücke
-        var (eye, look) = (_body.Eye, _body.LookDirection);
+        var (eye, look) = (AimEye, AimLook);
         double far = look.Y < -0.01 ? (hit.Block.Y + Lying - eye.Y) / look.Y : hit.Distance;
         return (System.Math.Clamp(eye.X + look.X * far - hit.Block.X, 0, 1), System.Math.Clamp(eye.Z + look.Z * far - hit.Block.Z, 0, 1));
     }

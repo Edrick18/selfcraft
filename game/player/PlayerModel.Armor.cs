@@ -23,12 +23,16 @@ internal readonly record struct ArmDress(List<ArmRing> Rings, Color Hand, float 
 /// nichts. Außen sitzt Platte, Schuppen, Lamellen oder Brigantine (<see cref="Form"/>); beim Visier ist es dessen Metall. Gehärtetes
 /// Leder (<see cref="IsLeather"/>) ist kein Metall: dort bleibt <see cref="Outer"/> leer, die äußere Schicht zeigt <see cref="HasOuter"/>.
 /// </summary>
-internal readonly record struct SpotArmor(ArmorStuff? Padding, ToolMaterial? Chain, ToolMaterial? Outer, ArmorForm Form = ArmorForm.Plate)
+internal readonly record struct SpotArmor(ArmorStuff? Padding, ToolMaterial? Chain, ToolMaterial? Outer, ArmorForm Form = ArmorForm.Plate,
+    ArmorStuff Hide = ArmorStuff.Leather)
 {
     public bool Any => Padding is not null || Chain is not null || HasOuter;
 
-    /// <summary>Außen sitzt gehärtetes Leder (Lederharnisch, Lederhaube …), kein Metall.</summary>
-    public bool IsLeather => Form == ArmorForm.Leather;
+    /// <summary>Außen sitzt gehärtetes Leder (Lederharnisch, Lederhaube …) oder Bärenfell in denselben Formen, kein Metall.</summary>
+    public bool IsLeather => Form is ArmorForm.Leather or ArmorForm.Pelt;
+
+    /// <summary>Außen sitzt Bärenfell (<see cref="Hide"/>).</summary>
+    public bool IsPelt => Form == ArmorForm.Pelt;
 
     /// <summary>Es gibt eine äußere Schicht, aus Metall oder aus Leder.</summary>
     public bool HasOuter => Outer is not null || IsLeather;
@@ -70,12 +74,12 @@ internal readonly struct ArmorSet
                 continue;
             }
             ref var s = ref spots[(int)info.Spot];
-            var metal = ArmorParts.MetalOf(info.Stuff) is { } m ? ToolMaterials.Get(m) : null;
+            var metal = info.Stuff == ArmorStuff.Wood ? PlayerShapes.WoodScales : ArmorParts.MetalOf(info.Stuff) is { } m ? ToolMaterials.Get(m) : null;
             s = info.Layer switch
             {
                 ArmorLayer.Padding => s with { Padding = info.Stuff },
                 ArmorLayer.Chain => s with { Chain = metal },
-                _ => s with { Outer = metal, Form = info.Form },
+                _ => s with { Outer = metal, Form = info.Form, Hide = info.Stuff },
             };
         }
         return new ArmorSet(spots, crest);
@@ -113,7 +117,7 @@ internal static partial class PlayerShapes
     private static Color PadTrim(ArmorStuff stuff) => stuff == ArmorStuff.Fur ? FurTrim : Stitch;
 
     /// <summary>Was die Kleidung am Rumpf aufträgt (auch der Hosenbund, den die Rüstung überdeckt).</summary>
-    private static float TorsoUnder(Outfit o) => MathF.Max(TorsoThick(o.Shirt), LegThick(o.Trousers));
+    private static float TorsoUnder(Outfit o) => MathF.Max(MathF.Max(TorsoThick(o.Shirt), TorsoThick(o.Coat)), LegThick(o.Trousers));
 
     /// <summary>Wie weit eine Schicht am Unterschenkel abstehen muss: über Hose und Schaftstiefel.</summary>
     private static float ShinOver(Outfit o, float over) => MathF.Max(LegThick(o.Trousers) + over, FootThick(o.Shoes) + over - 0.006f);
@@ -146,7 +150,16 @@ internal static partial class PlayerShapes
         var visor = o.Armor[ArmorSpot.Visor].Outer;
         var crest = o.Armor.Crest;
         Ring[] crown;
-        if (helm.IsLeather) crown = LeatherCap(b);
+        if (helm.IsLeather)
+        {
+            int at = b.List.Count;
+            crown = LeatherCap(b);
+            if (helm.IsPelt)
+            {
+                Furry(b, at, helm.Hide);
+                BearEars(b, helm.Hide);
+            }
+        }
         else if (helm.Outer is not { } metal) return;
         else
         {
@@ -348,7 +361,18 @@ internal static partial class PlayerShapes
         if (chest.Chain is { } chain) MailShirt(b, f, under + ChainOver, chain, !chest.HasOuter, shortHem);
         if (chest.IsLeather)
         {
+            int at = b.List.Count;
             TorsoLeather(b, f, under + PlateOver, shortHem);
+            if (chest.IsPelt)
+            {
+                Furry(b, at, chest.Hide);
+                BearCollar(b, f, o, under + PlateOver, chest.Hide);
+            }
+            return;
+        }
+        if (chest.Form == ArmorForm.Makeshift)
+        {
+            MakeshiftChest(b, f, under + PadOver);
             return;
         }
         if (chest.Outer is not { } metal) return;
@@ -583,7 +607,7 @@ internal static partial class PlayerShapes
 
     private static void ArmArmor(Builder b, Frame f, Outfit o, int side)
     {
-        float a = f.Arm, s = SleeveThick(o.Shirt);
+        float a = f.Arm, s = ArmThick(o);
         var shoulder = o.Armor[ArmorSpot.Shoulders];
         var upper = o.Armor[ArmorSpot.UpperArms];
         var fore = o.Armor[ArmorSpot.Forearms];
@@ -601,7 +625,12 @@ internal static partial class PlayerShapes
             float h = a + 0.005f + s + ChainOver;
             b.Mid(h, -0.11f, 0.079f, -(h - 0.004f), h - 0.004f, MetalColor(sc), 0.5f, FigurePattern.Rings);
         }
-        if (shoulder.IsLeather) ShoulderLeather(b, a + s, side);
+        if (shoulder.IsLeather)
+        {
+            int at = b.List.Count;
+            ShoulderLeather(b, a + s, side);
+            if (shoulder.IsPelt) Furry(b, at, shoulder.Hide);
+        }
         else if (shoulder.Outer is { } sm)
         {
             if (shoulder.Form == ArmorForm.Plate) ShoulderPlate(b, a + s, side, sm);
@@ -620,7 +649,12 @@ internal static partial class PlayerShapes
             float h = a + s + ChainOver;
             b.Mid(h, -0.318f, -0.01f, -(h - 0.004f), h - 0.004f, MetalColor(uc), 0.5f, FigurePattern.Rings);
         }
-        if (upper.IsLeather) UpperArmLeather(b, a + s + PlateOver, side);
+        if (upper.IsLeather)
+        {
+            int at = b.List.Count;
+            UpperArmLeather(b, a + s + PlateOver, side);
+            if (upper.IsPelt) Furry(b, at, upper.Hide);
+        }
         else if (upper.Outer is { } um)
         {
             if (upper.Form == ArmorForm.Plate) UpperArmPlate(b, a + s + PlateOver, side, um);
@@ -641,7 +675,12 @@ internal static partial class PlayerShapes
             b.Mid(h, -0.496f, -0.278f, -(h + 0.006f), h - 0.008f, MetalColor(fc), 0.5f, FigurePattern.Rings);
             if (!fore.HasOuter) b.Mid(h + 0.004f, -0.49f, -0.462f, -(h + 0.006f), h - 0.004f, Leather, 0.6f);
         }
-        if (fore.IsLeather) ForearmLeather(b, a - 0.005f + s + PlateOver, side);
+        if (fore.IsLeather)
+        {
+            int at = b.List.Count;
+            ForearmLeather(b, a - 0.005f + s + PlateOver, side);
+            if (fore.IsPelt) Furry(b, at, fore.Hide);
+        }
         else if (fore.Outer is { } fm)
         {
             if (fore.Form == ArmorForm.Plate) ForearmPlate(b, f, a - 0.005f + s + PlateOver, s, side, fm);
@@ -798,7 +837,7 @@ internal static partial class PlayerShapes
     /// Der Pelzmantel hängt als Rock über den Schenkeln (vorn bis 0,175, seitlich bis 0,155 vom Bein aus). Die äußere Rüstung
     /// liegt in jedem Fall davor und nicht in einer Ebene mit ihm.
     /// </summary>
-    private static float CoatLift(Outfit o) => o.Shirt == ItemIds.FurCoat ? 0.04f : 0;
+    private static float CoatLift(Outfit o) => o.Coat == ItemIds.FurCoat ? 0.04f : 0;
 
     private static void ThighArmor(Builder b, Frame f, Outfit o, int side)
     {
@@ -820,7 +859,9 @@ internal static partial class PlayerShapes
         }
         if (spot.IsLeather)
         {
+            int at = b.List.Count;
             ThighLeather(b, f, side, l + PlateOver + CoatLift(o));
+            if (spot.IsPelt) Furry(b, at, spot.Hide);
             return;
         }
         if (spot.Outer is not { } metal) return;
@@ -891,7 +932,9 @@ internal static partial class PlayerShapes
         if (spot.Chain is { } chain) Joint(l + ChainOver + 0.003f, MetalColor(chain), 0.5f, FigurePattern.Rings);
         if (spot.IsLeather)
         {
+            int at = b.List.Count;
             KneeLeather(b, f, side, l + PlateOver + CoatLift(o));
+            if (spot.IsPelt) Furry(b, at, spot.Hide);
             return;
         }
         if (spot.Outer is not { } metal) return;
@@ -954,7 +997,9 @@ internal static partial class PlayerShapes
         }
         if (spot.IsLeather)
         {
+            int at = b.List.Count;
             ShinLeather(b, f, side, ShinOver(o, PlateOver));
+            if (spot.IsPelt) Furry(b, at, spot.Hide);
             return;
         }
         if (spot.Outer is not { } metal) return;
@@ -1015,8 +1060,12 @@ internal static partial class PlayerShapes
         var skin = ColorOf(look, Feature.Skin);
         var rings = new List<ArmRing>();
         float wide; // Dicke dessen, was schon anliegt; die Rüstung rechnet darauf
-        switch (o.Shirt)
+        switch (o.Coat != 0 ? o.Coat : o.Shirt)
         {
+            case ItemIds.Parka:
+                rings.Add(new ArmRing(wide = 1.13f, 0, 0.44f, ParkaHide, 0.7f));
+                if (!fore.Any) rings.Add(new ArmRing(1.3f, 0.384f, 0.4435f, FurTrim, 0.8f, FigurePattern.Fur));
+                break;
             case ItemIds.LinenShirt:
                 rings.Add(new ArmRing(wide = 1.0f, 0, 0.44f, Linen.Darkened(0.05f)));
                 if (!fore.Any) rings.Add(new ArmRing(1.1f, 0.4f, 0.442f, Linen.Darkened(0.2f)));
@@ -1079,14 +1128,33 @@ internal static partial class PlayerShapes
             }
         }
         // gehärtetes Leder
-        if (shoulder.IsLeather) ArmCapLeather(rings, wide + 0.3f, top - 0.004f);
-        if (upper.IsLeather) ArmLeather(rings, wide + 0.18f, top + 0.006f, elbow - 0.004f, false);
-        if (fore.IsLeather) ArmLeather(rings, wide + 0.18f, elbow + 0.004f, end, true);
+        if (shoulder.IsLeather)
+        {
+            int at = rings.Count;
+            ArmCapLeather(rings, wide + 0.3f, top - 0.004f);
+            if (shoulder.IsPelt) Furry(rings, at, shoulder.Hide);
+        }
+        if (upper.IsLeather)
+        {
+            int at = rings.Count;
+            ArmLeather(rings, wide + 0.18f, top + 0.006f, elbow - 0.004f, false);
+            if (upper.IsPelt) Furry(rings, at, upper.Hide);
+        }
+        if (fore.IsLeather)
+        {
+            int at = rings.Count;
+            ArmLeather(rings, wide + 0.18f, elbow + 0.004f, end, true);
+            if (fore.IsPelt) Furry(rings, at, fore.Hide);
+        }
         // Schuppen, Lamellen und Brigantine
         if (shoulder is { Outer: { } shoulderMetal, Form: not ArmorForm.Plate }) ArmCap(rings, shoulder.Form, shoulderMetal, wide + 0.3f, top - 0.004f);
         if (upper is { Outer: { } upperMetal, Form: not ArmorForm.Plate }) ArmForm(rings, upper.Form, upperMetal, wide + 0.18f, top + 0.006f, elbow - 0.004f, false);
         if (fore is { Outer: { } foreMetal, Form: not ArmorForm.Plate }) ArmForm(rings, fore.Form, foreMetal, wide + 0.18f, elbow + 0.004f, end, true);
-        var bare = o.Shirt == ItemIds.BeeJacket ? new ArmDress(rings, GloveLeather, 0.5f, 0.004f) : new ArmDress(rings, skin, 0.4f, 0);
+        if (o.Hands == ItemIds.LeatherGloves && !fore.Any && o.Coat == 0) rings.Add(new ArmRing(wide + 0.26f, 0.39f, 0.443f, Gloves.Darkened(0.12f), 0.5f));
+        var bare = o.Hands == ItemIds.LeatherGloves ? new ArmDress(rings, Gloves, 0.5f, 0.006f)
+            : o.Hands == ItemIds.FurMittens ? new ArmDress(rings, Fur, 0.8f, 0.016f)
+            : o.Shirt == ItemIds.BeeJacket ? new ArmDress(rings, GloveLeather, 0.5f, 0.004f)
+            : new ArmDress(rings, skin, 0.4f, 0);
         if (fore.Plate is not { } fm) return bare;
         var p = PlateColor(fm);
         var bright = p.Lightened(0.22f);

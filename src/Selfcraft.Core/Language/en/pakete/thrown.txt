@@ -1,0 +1,75 @@
+Aus einem Gesteinsblock, Seilen und Feuerholz mit dem Meißel; für das Segelboot
+	From a block of rock, ropes and firewood with the chisel; for the sailboat
+Aus einem Seil und Leinen oder Leder: schleudert lose Steine aus dem Gepäck
+	From a rope and linen or leather: hurls loose stones from your pack
+Aus Schilf, Ton, einer Honigwabe und einer gebrannten Schale entsteht die leere Granate.
+	Reed, clay, a honeycomb and a fired bowl make the empty beenade.
+Aus Schilf, Ton, einer Honigwabe und einer Schale; mit ihr an einem Bienenkorb mit Volk fängt man die Bienen
+	From reed, clay, a honeycomb and a bowl; use it on a skep with a colony to catch the bees
+Aus Schnee geformt. Er trifft auch Mitspieler und schubst sie ein wenig; mit einem Stein darin tut er etwas weh.
+	Made of snow. It also hits other players and pushes them a little; with a stone inside it hurts a bit.
+Aus Schnee geformt; Schnee sammelt man mit der Schaufel
+	Shaped from snow; you collect snow with a shovel
+Aus Seilen geknüpft; für den Mast des Segelboots
+	Knotted from ropes; for the mast of the sailboat
+Aus Trockengras und einem Stock: zum Üben mit Waffen
+	From dry grass and a stick: for weapon practice
+# {0} ThrownKinds.BeeSeconds / 60:0
+Beim Aufprall bricht sie, und das Volk fliegt {0} Minuten lang dem Nächsten nach, auch dir. Imkerkleidung schützt, ein Schlag vertreibt die Bienen, im Wasser sind sie weg.
+	It breaks on impact, and the swarm chases whoever is closest for {0} minutes, you included. Beekeeping clothes protect, a blow drives the bees off, and in water they are gone.
+Bienengranate
+	Beenade
+Der Korb ist voll: erst ernten, dann fangen.
+	The skep is full: harvest first, then catch.
+Die Strickleiter am Mast: Mit ~seat~ wechselt man im Boot auch auf den Ausguck oben am Mast. Von dort sieht man weit.
+	The rope ladder on the mast: with ~seat~ you can also move to the lookout at the top of the mast while in the boat. You can see far from up there.
+Dort ist kein Platz für die Strohpuppe.
+	There is no room for the straw dummy there.
+Ein Schneeball um eine volle Bienengranate
+	A snowball around a full beenade
+Ein Schneeball um eine volle Bienengranate gibt die Schneegranate.
+	A snowball around a full beenade makes the snow grenade.
+Ein Seil und ein Stück Leinen oder Leder. Sie verschießt lose Steine aus deinem Gepäck.
+	A rope and a piece of linen or leather. It shoots loose stones from your pack.
+Ein Stein in einem Schneeball
+	A stone inside a snowball
+Eine leere Bienengranate an einem Bienenkorb mit Volk füllen; geworfen lässt sie das Volk los
+	Fill an empty beenade at a skep with a colony; thrown, it sets the swarm loose
+Geworfen wird wie beim Speer: die rechte Maustaste halten und loslassen.
+	You throw as with a spear: hold the right mouse button and let go.
+Keine Steine für die Schleuder.
+	No stones for the sling.
+Leere Bienengranate
+	Empty beenade
+Mit ihr in der Hand rechts auf einen Bienenkorb mit Volk klicken: Die Bienen ziehen hinein, der Korb ist wieder leer.
+	With it in hand, right-click a skep with a colony: the bees move in and the skep is empty again.
+Schleuder
+	Sling
+Schleuder und Wurfgeschosse
+	Sling and throwables
+Schneeball
+	Snowball
+Schneeball mit Stein
+	Snowball with stone
+Schneebälle
+	Snowballs
+Schneegranate
+	Snow grenade
+# {0} ThrownKinds.DummyHealth:0
+Sie hält {0} Schaden aus und fällt dann zurück zu einem Gegenstand. ~sneak~ + Rechtsklick nimmt sie mit.
+	It takes {0} damage and then turns back into an item. ~sneak~ + right-click picks it up.
+# {0} ThrownItems.SlingShot.Damage:0.#, {1} ThrownItems.SlingDurability
+Sie macht {0} Schaden und hält {1} Würfe. Jeder zweite Stein bleibt heil liegen.
+	It deals {0} damage and lasts for {1} throws. Every other stone stays in one piece.
+Sitzt niemand am Ruder, liegt das Boot fest: Weder Schwung noch Strömung tragen es fort.
+	With nobody at the helm the boat stays put: neither momentum nor current carries it off.
+Steinanker
+	Stone anchor
+Steinanker und Webleinen
+	Stone anchor and ratlines
+Webleinen
+	Ratlines
+Zum Üben: mit Rechtsklick auf den Boden stellen.
+	For practice: right-click the ground to set it up.
+Zwei Teile für das Segelboot. Man bringt sie mit Rechtsklick am fertigen Boot an; beim Zerlegen kommen sie zurück.
+	Two parts for the sailboat. Right-click the finished boat to fit them; you get them back when you take it apart.

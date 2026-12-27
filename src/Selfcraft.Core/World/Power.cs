@@ -74,6 +74,7 @@ public static partial class PowerNet
         if (id == BlockIds.LargeGear) return 0b111111; // Welle oben und unten, Rand ringsum
         if (id == BlockIds.Distributor) return 0b111111; // Teil 3: alle sechs Seiten, gleich schnell
         if (IsBrake(id)) return 3 << (BrakeAxis(id) * 2);
+        if (Content.ToolItems.IsWheel(id)) return 3 << (Content.ToolItems.WheelAxis(id) * 2); // Paket Tools: die Welle geht durch
         if (IsTransmission(id)) return TransmissionLinked(id) ? 3 << (TransmissionAxis(id) * 2) : 0; // getrennt: zwei Netze
         if (Rotors.Is(id)) return Rotors.State(id).Axis == 0 ? 0b000011 : 0b110000;
         if (id == BlockIds.Millstone) return 0b001100; // Vintage Story: Handmühle nur von oben oder unten
@@ -248,6 +249,6 @@ public static partial class PowerNet
     }
 
     /// <summary>Dreht sich der Block (oder ein Teil davon) sichtbar mit?</summary>
-    public static bool Spins(ushort id) => Electrics.HasShaft(id) || Draft.IsGin(id) || Rotors.Is(id) || IsAxle(id) || IsGear(id) || id == BlockIds.Millstone || id == BlockIds.LargeGear || id == BlockIds.Distributor
+    public static bool Spins(ushort id) => Electrics.HasShaft(id) || Draft.IsGin(id) || Rotors.Is(id) || Content.ToolItems.IsWheel(id) || IsAxle(id) || IsGear(id) || id == BlockIds.Millstone || id == BlockIds.LargeGear || id == BlockIds.Distributor
         || IsBrake(id) || IsTransmission(id) || BackDriven(id) || Draft.HasWorksShaft(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id) || Facings.Base(id) is BlockIds.Pump or BlockIds.Grabber or BlockIds.TripHammer or BlockIds.Conveyor or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.BeltRoller; // Teil 3: Wellenstummel, Teil 4: Nockenwelle, Teil 5: Rollen (das Band dreht nur seine Leisten)
 }

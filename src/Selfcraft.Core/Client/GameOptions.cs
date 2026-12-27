@@ -12,7 +12,8 @@ public static class GameOptions
     public static readonly OptionStep[] OnOff = [new("aus", 0), new("an", 1)];
 
     private const string View = "Bild", Light = "Licht und Schatten", Nature = "Wasser, Himmel und Natur", Load = "Rechenlast",
-        Window = "Fenster", Eye = "Ansicht", Board = "Info-Tafel", Colors = "Farben der Welt", Volume = "Lautstärke", Mouse = "Maus", Work = "Von selbst";
+        Window = "Fenster", Eye = "Ansicht", Board = "Info-Tafel", Overlay = "Anzeigen im Spiel", Colors = "Farben der Welt", Volume = "Lautstärke", Mouse = "Maus",
+        Walking = "Bewegung", Work = "Von selbst";
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 
@@ -36,7 +37,7 @@ public static class GameOptions
         Range(ViewRange.Min, ViewRange.Max, 1, v => $"{v * WorldConstants.ChunkSize:0} Blöcke"), ViewRange.Start, FrameCost.High);
 
     public static readonly GameOption FarLand = Graphic("far_land", View, "Fernsicht",
-        "Hinter der Sichtweite siehst du das Land noch bis hierhin, je weiter weg, desto gröber: Berge, Wälder, Küsten und was andere dort gebaut haben. Kostet weniger als mehr Sichtweite, nur 8192 Blöcke kosten viel Bildrate. Auf einem fremden Server gilt höchstens, was er erlaubt.",
+        "Hinter der Sichtweite siehst du das Land noch bis hierhin, je weiter weg, desto gröber: Berge, Wälder, Küsten und was andere dort gebaut haben, dazu Regen und Schnee, die weit weg fallen. Kostet weniger als mehr Sichtweite, nur 8192 Blöcke kosten viel Bildrate. Auf einem fremden Server gilt höchstens, was er erlaubt.",
         [new("aus", 0), .. new[] { 1024, 2048, 4096, 8192 }.Select(v => new OptionStep($"{v} Blöcke", v))], 4096, FrameCost.Medium);
 
     /// <summary>Eine Zelle des Fernlands ist höchstens so groß wie ihr Abstand geteilt durch diese Zahl (<see cref="FarLand.Around"/>).</summary>
@@ -193,6 +194,15 @@ public static class GameOptions
         "Wo die Tafel hängt. Die kleine Karte und die Leisten unten lassen ihr Platz.",
         Levels("oben rechts", "oben links", "unten rechts", "unten links"), TopRight).When(v => v.On(InfoBoard!));
 
+    public static readonly GameOption LookInfo = Show("look_info", Overlay, "Blockinfo",
+        "Zeigt oben in der Mitte, was du anschaust und womit man es abbaut.", OnOff, 1);
+
+    public static readonly GameOption Coordinates = Show("coordinates", Overlay, "Koordinaten",
+        "Zeigt oben rechts, wo du stehst und in welche Himmelsrichtung du schaust, wenn die Welt das erlaubt.", OnOff, 0);
+
+    public static readonly GameOption Hints = Show("hints", Overlay, "Bedienhinweise",
+        "Zeigt unter dem Fadenkreuz, was die Tasten an dieser Stelle tun.", OnOff, 0);
+
     public static readonly GameOption Brightness = Show("brightness", Colors, "Helligkeit",
         "Macht die Welt heller oder dunkler. Fenster und Schrift bleiben, wie sie sind.", Range(0.5, 1.5, 0.05, Percent), 1);
 
@@ -223,6 +233,9 @@ public static class GameOptions
     public static readonly GameOption MouseSpeed = new("controls", "mouse_sensitivity", OptionTab.Controls, Mouse, "Tempo der Maus",
         "Wie schnell sich der Blick mit der Maus dreht.", Range(0.00025, 0.0075, 0.00025, v => Percent(v / 0.0025)), 0.0025, FrameCost.None);
 
+    public static readonly GameOption SprintToggle = new("controls", "sprint_toggle", OptionTab.Controls, Walking, "Rennen per Antippen",
+        "Einmal antippen und du rennst, bis du stehen bleibst oder noch einmal tippst. Aus: du rennst nur, solange du die Taste hältst.", OnOff, 0, FrameCost.None);
+
     public static readonly GameOption AutoKnap = new("controls", "auto_knap", OptionTab.Controls, Work, "Klopfen von selbst",
         "Beim Klopfen von Stein hältst du nur die Taste, jeder Schlag sitzt. F am Werkstück stellt es ebenso um.", OnOff, 0, FrameCost.None);
 
@@ -245,10 +258,10 @@ public static class GameOptions
         Language,
         WindowMode, WindowSize, Screen, VSync, MaxFps, FpsShown,
         Fov, UiScale, OutlineWidth, OutlineColor, Dizziness,
-        InfoBoard, InfoCorner,
+        InfoBoard, InfoCorner, LookInfo, Coordinates, Hints,
         Brightness, Gamma, Contrast, Saturation, Sepia,
         MasterVolume, NatureVolume, HandlingVolume, MusicVolume,
-        MouseSpeed, AutoKnap, AutoClay, AutoSmith, AutoRefill,
+        MouseSpeed, SprintToggle, AutoKnap, AutoClay, AutoSmith, AutoRefill,
     ];
 
     /// <summary>Höchstens so groß wird die Oberfläche in einem Fenster dieser Größe, damit jedes Fenster des Spiels noch hineinpasst (sie sind für 1280 × 720 gebaut).</summary>

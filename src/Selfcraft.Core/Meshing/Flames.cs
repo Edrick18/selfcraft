@@ -119,7 +119,7 @@ public static class Flames
         foreach (var (x, z) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
         {
             var center = door.Offset(x, 0, z);
-            if (block(center) != BlockIds.Air || block(center.Offset(0, 1, 0)) != BlockIds.FireBrickWall) continue;
+            if (block(center) != BlockIds.Air || !Content.OreIds.IsFurnaceWall(block(center.Offset(0, 1, 0)))) continue;
             return new FireSpot(FireLook.Smoke, 8 + x * 16, 32, 8 + z * 16, 8, 0, true);
         }
         return null;
@@ -133,7 +133,7 @@ public static class Flames
     {
         if (block(hearth) != BlockIds.BlastHearthLit) return null;
         int shaft = 0;
-        while (shaft < 8 && block(hearth.Offset(0, shaft + 1, 0)) == BlockIds.Air && block(hearth.Offset(1, shaft + 1, 0)) == BlockIds.FireBrickWall) shaft++;
+        while (shaft < 8 && block(hearth.Offset(0, shaft + 1, 0)) == BlockIds.Air && Content.OreIds.IsFurnaceWall(block(hearth.Offset(1, shaft + 1, 0)))) shaft++;
         return shaft == 0 ? null : new FireSpot(FireLook.Flame, 8, 16 * (shaft + 1), 8, 8, 5, true);
     }
 
@@ -148,7 +148,7 @@ public static class Flames
     /// zur Kiste; null, wenn nichts brennt oder kein Dach darüber liegt.
     /// </summary>
     public static FireSpot? CementationSmoke(System.Func<BlockPos, ushort> block, BlockPos chest) =>
-        block(chest) == BlockIds.CementationFurnaceLit && block(chest.Offset(0, 1, 0)) == BlockIds.FireBrickWall
+        block(chest) == BlockIds.CementationFurnaceLit && Content.OreIds.IsFurnaceWall(block(chest.Offset(0, 1, 0)))
             && block(chest.Offset(0, 2, 0)) == BlockIds.Air
             ? new FireSpot(FireLook.Smoke, 8, 42, 8, 4, 0, true)
             : null;

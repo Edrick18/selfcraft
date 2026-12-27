@@ -27,7 +27,7 @@ internal static partial class PlayerShapes
             return o.Hat switch
             {
                 ItemIds.FurHat => new(1.76f, 1.70f, true, false, 1.785f),
-                ItemIds.StrawHat or ItemIds.BeeHat => new(1.8f, 1.8f, false, false, 1.806f),
+                ItemIds.StrawHat or ItemIds.BeeHat or Core.Content.Forage.ForageIds.Conehat or Core.Content.Forage.ForageIds.LargeConehat => new(1.8f, 1.8f, false, false, 1.806f),
                 ItemIds.LinenHood => new(1.795f, 1.0f, true, false, 1.822f),
                 _ => new(9, 9, false, false),
             };
@@ -66,10 +66,11 @@ internal static partial class PlayerShapes
         Hair(b, look.Hair, hair, skin, Leather);
         b.Clip(from, cover.Front + HeadRise, cover.Back + HeadRise);
         from = b.List.Count;
-        Beard(b, look.Beard, hair, skin, f, TorsoOver(o));
+        Beard(b, look.Beard, hair, skin, f, o.Shoulder == 0 ? TorsoOver(o) : TorsoOver(o) + 0.026f); // vor dem Umhang
         // unter dem geschlossenen Helm bleibt nur, was auf der Brust liegt
         if (cover.Face) b.Clip(from, cover.Front + HeadRise, cover.Back + HeadRise);
         Headgear(b, f, o);
+        if (!cover.Face) FaceWear(b, o); // PlayerModel.Garments.cs
         Headlamp(b, o);
     }
 

@@ -9,6 +9,7 @@ public enum StoneAgeStuff
     Stone,
     Wood,
     Bone,
+    Obsidian, // Paket Erze
 }
 
 /// <summary>Die Werkzeugformen der Steinzeit; ihre Grundwerte stehen in <see cref="StoneAgeMaterials.Shapes"/>.</summary>
@@ -143,6 +144,12 @@ public static class StoneAgeMaterials
             {
                 [StoneAgeForm.Sickle] = new(1.8f, ItemRegistry.FistDamage, 90), [StoneAgeForm.Tongs] = new(1f, ItemRegistry.FistDamage, 70),
             },
+        },
+        new()
+        {
+            // Paket Erze: vulkanisches Glas aus Basalt, klopft sich wie Feuerstein und hält etwas länger (Vintage Story: Messer 160 gegen 130)
+            Stuff = StoneAgeStuff.Obsidian, Key = "obsidian", Name = "Obsidian", Speed = 1.1f, Damage = 1.15f, Durability = 1.23,
+            Color = (38, 34, 46), Edge = (108, 100, 134), FirstId = 1603, ArrowDamage = -0.25f, SpearThrow = 4.25f, ArrowBreak = (0.35, 0.12),
         },
     ];
 

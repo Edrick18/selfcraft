@@ -47,6 +47,17 @@ public partial class MiniMap : CanvasLayer
     /// </summary>
     public Func<Rect2> BigMap { get; set; } = () => default;
 
+    /// <summary>Die Oberfläche ist ausgeblendet (F4): auch die Karte am Rand.</summary>
+    public bool Away { get; set; }
+
+    /// <summary>Ist die Maus frei (Alt halten)? Dann nimmt die kleine Karte Klick und Rad an.</summary>
+    public bool PointerMode { get; set; }
+
+    /// <summary>Mit freiem Zeiger angeklickt: die große Karte öffnen.</summary>
+    public event Action? Clicked;
+
+    public bool Covers(Vector2 at) => _box.Visible && _box.GetGlobalRect().HasPoint(at);
+
     /// <summary>Im Pausenmenü ist die Seite „Karte“ offen: Solange bleibt die kleine Karte vorn.</summary>
     public bool KeepInFront { get; set; }
 
@@ -99,7 +110,14 @@ public partial class MiniMap : CanvasLayer
 
     private void CanvasInput(InputEvent e)
     {
-        if (!MouseCapture.Accepts(e) || e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel) return;
+        if (!MouseCapture.Accepts(e)) return;
+        if (PointerMode && e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+        {
+            _canvas.AcceptEvent();
+            Clicked?.Invoke();
+            return;
+        }
+        if (e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel) return;
         ZoomBy(wheel.ButtonIndex == MouseButton.WheelUp ? 1 : -1);
         ComeForward();
         _canvas.AcceptEvent();
@@ -134,13 +152,13 @@ public partial class MiniMap : CanvasLayer
 
         _front = Math.Max(0, _front - delta);
         var big = BigMap();
-        bool shown = Shown && _client.MapAllowed && (_front > 0 || !big.Intersects(place));
+        bool shown = Shown && !Away && _client.MapAllowed && (_front > 0 || !big.Intersects(place));
         bool front = shown && (KeepInFront || _front > 0), hands = front && !big.HasArea();
         if (_box.Visible != shown) _box.Visible = shown;
         int layer = front ? FrontLayer : PlainLayer;
         if (Layer != layer) Layer = layer;
         if (_buttons.Visible != hands) _buttons.Visible = hands;
-        var filter = hands ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore;
+        var filter = hands || PointerMode ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore;
         if (_canvas.MouseFilter != filter) _canvas.MouseFilter = filter;
         if (!shown)
         {

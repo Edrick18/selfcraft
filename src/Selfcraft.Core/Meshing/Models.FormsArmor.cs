@@ -27,6 +27,7 @@ public static partial class Models
         ids.AddRange([ItemIds.FurHat, ItemIds.FurCoat, ItemIds.FurLeggings, ItemIds.FurBoots, ItemIds.LinenShirt]);
         ids.AddRange([ItemIds.StrawHat, ItemIds.LinenHood, ItemIds.GrassCape, ItemIds.FurVest, ItemIds.GrassSkirt, ItemIds.LinenTrousers, ItemIds.GrassSandals, ItemIds.LinenShoes]);
         ids.AddRange([ItemIds.BeeHat, ItemIds.BeeJacket, ItemIds.BeeTrousers]);
+        ids.AddRange(ClothingPackIds);
         for (int i = 0; i < ArmorParts.Count; i++) ids.Add(ArmorParts.IdAt(i));
         ids.AddRange([ItemIds.HeadArmor, ItemIds.BodyArmor, ItemIds.LegArmor]);
         return ids;
@@ -74,7 +75,7 @@ public static partial class Models
         _ => F.Twine,
     };
 
-    private static List<ModelBox>? ArmorPartForm(ArmorPartInfo p) => p.Spot switch
+    private static List<ModelBox>? ArmorPartForm(ArmorPartInfo p) => p.Form == ArmorForm.Pelt || p.Stuff == ArmorStuff.Wood ? ClothingPartForm(p) : p.Spot switch
     {
         ArmorSpot.Helm => Finish(HelmBuild(p.Form, p.Stuff)),
         ArmorSpot.Chest => Finish(ChestBuild(p.Form, p.Stuff, false)),

@@ -100,7 +100,17 @@ public static class ItemFormsFoodTests
                 Assert.True(Models.ItemForm(d.Id) is { Count: >= 3 } && !Ids.Contains(d.Id), $"{d.Name}: eigene Form in seiner Gruppe");
                 continue;
             }
+            if (Selfcraft.Core.Content.ContentPacks.Owner(d.Id) is not null) // Inhaltspakete (docs/BEREICHE.md) formen ihre Gegenstände selbst
+            {
+                Assert.True(Models.ItemForm(d.Id) is { Count: >= 3 } && !Ids.Contains(d.Id), $"{d.Name}: eigene Form in seinem Paket");
+                continue;
+            }
             bool vessel = d.Name.StartsWith("Becher", StringComparison.Ordinal) || Cooking.IsPotMeal(d.Id) || Cooking.IsBowlMeal(d.Id);
+            if (!vessel && Selfcraft.Core.Content.ContentPacks.Owner(d.Id) is not null) // Inhaltspakete formen ihre Speisen selbst (ContentPack.ItemForm)
+            {
+                Assert.True(Models.ItemForm(d.Id) is { Count: >= 3 } && !Ids.Contains(d.Id), $"{d.Name}: eigene Form in seinem Paket");
+                continue;
+            }
             Assert.True(vessel || Ids.Contains(d.Id), $"{d.Name}: ein Lebensmittel ohne Form");
             Assert.True(!vessel || !Ids.Contains(d.Id), $"{d.Name}: ein Gefäß gehört nicht in diese Gruppe");
         }

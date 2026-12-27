@@ -368,6 +368,56 @@ public static class FarMesherTests
         Assert.True(Sky(91, 91) is > 0.6f and < 0.85f && Sky(5, 5) > 0.95f, $"Schatten unter der Krone: {Sky(91, 91)} gegen {Sky(5, 5)}");
     }
 
+    /// <summary>Nadelbäume laufen nach oben spitz zu: rings um den Stamm niedriger, am Rand noch mehr, darüber eine ein Block breite Spitze. Laubbäume nicht.</summary>
+    [Test]
+    public static void NeedleTreesEndInATip()
+    {
+        var tile = Made((_, _) => 120, BlockIds.Sand, level: 0);
+        void Tree(int cx, int cz, ushort leaves, ushort log)
+        {
+            for (int z = -2; z <= 2; z++)
+            for (int x = -2; x <= 2; x++)
+            {
+                int i = FarTile.At(cx + x, cz + z);
+                (tile.Under[i], tile.Crown[i], tile.Leaves[i]) = ((byte)3, (byte)12, leaves);
+                if (x == 0 && z == 0) (tile.Wood[i], tile.Stem[i]) = (log, (byte)(1 + 8 * 1));
+            }
+        }
+        Tree(10, 10, BlockIds.PineLeaves, BlockIds.PineLog);
+        Tree(30, 10, BlockIds.Leaves, BlockIds.Log);
+        var quads = Quads(FarMesher.Build(tile).Opaque, 2);
+        float Top(int cx, int cz) => quads.Where(q => q.F == 0 && q.X1 - q.X0 > 1.5f && q.X0 <= cx * 2 && q.X1 >= cx * 2 + 2 && q.Z0 <= cz * 2 && q.Z1 >= cz * 2 + 2).Max(q => q.Y0);
+        Assert.Equal(133f, Top(10, 10), "über dem Stamm so hoch wie vorher");
+        Assert.True(Top(11, 10) is 131f or 132f, $"daneben ein, zwei Blöcke niedriger: {Top(11, 10)}");
+        Assert.True(Top(12, 10) is 128f or 129f, $"am Rand der Krone fast die halbe Krone niedriger: {Top(12, 10)}");
+        Assert.Equal(133f, Top(30, 10), "Laubbäume bleiben rund");
+        Assert.Equal(133f, Top(32, 10), "auch am Rand");
+        var tip = quads.Where(q => q.F == 0 && q.X1 - q.X0 < 1.5f && q.X0 is >= 20 and < 23 && q.Y0 > 133).ToList();
+        Assert.Equal(1, tip.Count, "eine Spitze");
+        Assert.Equal(134f, tip[0].Y0, "einen Block über der Zelle");
+        Assert.True(!quads.Any(q => q.X0 >= 58 && q.X1 <= 66 && q.Y1 > 133.5f), "keine Spitze auf dem Laubbaum");
+    }
+
+    /// <summary>
+    /// Hinter dem Komma der Kachelnummer steht, was der Fern-Shader je Block mit der Kachel darf: Bretter weder drehen noch spiegeln, Sand beides, und Laub ist
+    /// Laub, auch wenn es sich nicht färbt (Mammutbaum, Akazie).
+    /// </summary>
+    [Test]
+    public static void TilesSayWhatTheShaderMayDoWithThem()
+    {
+        var tile = Made((_, _) => 120, BlockIds.Sand, level: 0);
+        for (int x = 10; x < 14; x++)
+        {
+            (tile.Crown[FarTile.At(x, 10)], tile.Leaves[FarTile.At(x, 10)]) = ((byte)8, BlockIds.RedwoodLeaves);
+            (tile.Crown[FarTile.At(x, 30)], tile.Leaves[FarTile.At(x, 30)]) = ((byte)4, BlockIds.Planks); // ein Dach
+        }
+        var mesh = FarMesher.Build(tile).Opaque;
+        float[] Marks(ushort block) => mesh.Layers.Where(l => TextureAtlas.BaseTile((int)l) == BlockRegistry.Get(block).TileSide).Select(l => l - (int)l).Distinct().ToArray();
+        Assert.True(Marks(BlockIds.RedwoodLeaves) is [FarMesher.MarkLeaves], "ungefärbtes Laub");
+        Assert.True(Marks(BlockIds.Planks) is [FarMesher.MarkFixed], "Bretter bleiben, wie sie liegen");
+        Assert.True(Marks(BlockIds.Sand) is [FarMesher.MarkTurns], "Sand darf sich drehen");
+    }
+
     [Test]
     public static void SidesNobodySeesAreLeftOut()
     {

@@ -200,8 +200,11 @@ public partial class PlayerController : Node3D
     /// <summary>So viel weiter als die geladene Welt sieht die Kamera (der Dunst ist vorher schon dicht).</summary>
     private const float SightSpare = 1.1f;
 
-    /// <summary>Steuerung aktiv (Maus gefangen, kein Menü offen).</summary>
+    /// <summary>Steuerung aktiv (kein Menü offen).</summary>
     public bool ControlsActive { get; set; } = true;
+
+    /// <summary>Die Oberfläche ist ausgeblendet (F4): auch der Rahmen am Block fehlt.</summary>
+    public bool Bare { get; set; }
 
     /// <summary>Probelauf: diese Eingabe statt der Tastatur (laufen, ohne die Tasten des Nutzers zu brauchen); null = Tastatur.</summary>
     public MoveInput? ProbeInput { get; set; }
@@ -287,7 +290,7 @@ public partial class PlayerController : Node3D
             || KeyMap.Held(GameAction.Right) || KeyMap.Held(GameAction.Jump) || KeyMap.Held(GameAction.Sneak)
             || KeyMap.Held(GameAction.Attack) || KeyMap.Held(GameAction.Use);
         if (!pressed) _sleepArmed = true;
-        else if (_sleepArmed && ControlsActive && MouseCapture.Captured) { _sleepArmed = false; _client.WakeUp(); }
+        else if (_sleepArmed && ControlsActive && MouseSteers) { _sleepArmed = false; _client.WakeUp(); }
     }
 
     public override void _UnhandledInput(InputEvent e)
@@ -303,17 +306,67 @@ public partial class PlayerController : Node3D
         }
         else if (KeyMap.IsPress(e))
         {
+            if (Pointing)
+            {
+                ActAtPointer(e); // PlayerController.View.cs
+                return;
+            }
             if (e is InputEventMouseButton && !MouseCapture.Captured)
             {
                 MouseCapture.Capture();
                 GetViewport().SetInputAsHandled();
                 return;
             }
+            using var aim = TakeAim();
             Act(e);
         }
         else if (KeyMap.Repeated(GameAction.Drop, e) && !_client.Inventory.SelectedStack.IsEmpty)
+        {
+            using var aim = TakeAim();
             _client.Drop(wholeStack: false); // gehalten: Stück für Stück weiter
+        }
+        else if (KeyMap.Repeated(GameAction.ZoomIn, e)) ZoomView(1);
+        else if (KeyMap.Repeated(GameAction.ZoomOut, e)) ZoomView(-1);
     }
+
+    public override void _Input(InputEvent e)
+    {
+        if (!MouseCapture.Accepts(e)) return;
+        FollowPointer(e); // PlayerController.View.cs
+        // wer mit der Renntaste etwas anderes tut (Strg+V, Strg+Klick), meint nicht das Rennen. Hier in der Reihenfolge der Drücke: Kommen beide im
+        // selben Bild an, zählt trotzdem der zweite
+        if (!KeyMap.IsPress(e)) return;
+        if (KeyMap.Pressed(GameAction.Sprint, e, BindWhere.Moving)) _sprintSpoiled = false;
+        else if (!MovementPress(e)) _sprintSpoiled = true;
+    }
+
+    private static bool MovementPress(InputEvent e)
+    {
+        foreach (var action in (ReadOnlySpan<GameAction>)[GameAction.Forward, GameAction.Back, GameAction.Left, GameAction.Right, GameAction.Jump])
+            if (KeyMap.Pressed(action, e, BindWhere.Moving)) return true;
+        return false;
+    }
+
+    private bool _sprintOn, _sprintDown, _sprintSpoiled, _sprintRan;
+
+    /// <summary>„Rennen per Antippen“: ein Antippen schaltet ein, bis man stehen bleibt, schleicht oder noch einmal tippt.</summary>
+    private bool Sprinting(in MoveInput keys)
+    {
+        if (!GameSettings.SprintToggle)
+        {
+            _sprintOn = false;
+            return keys.Sprint;
+        }
+        if (!keys.Sprint && _sprintDown && !_sprintSpoiled) (_sprintOn, _sprintRan) = (!_sprintOn, false);
+        _sprintDown = keys.Sprint;
+        bool moving = keys.Forward != 0 || keys.Strafe != 0;
+        if (_sprintOn && moving) _sprintRan = true;
+        if (keys.Sneak || _sprintRan && !moving) (_sprintOn, _sprintRan) = (false, false);
+        return _sprintOn;
+    }
+
+    /// <summary>Ist „Rennen per Antippen“ gerade eingeschaltet (für den Probelauf)?</summary>
+    public bool SprintOn => _sprintOn;
 
     /// <summary>Ein Druck im Spiel: die Aktion dazu steht in der Tabelle der Tasten (<see cref="KeyMap"/>).</summary>
     private void Act(InputEvent e)
@@ -352,16 +405,23 @@ public partial class PlayerController : Node3D
             ChiselWidth = Chiseled.Widths[(Array.IndexOf(Chiseled.Widths, ChiselWidth) + 1) % Chiseled.Widths.Length];
         else if (KeyMap.Pressed(GameAction.Headlamp, e) && WearsHeadlamp && !(KeyMap.Pressed(GameAction.ToolMode, e) && AimingAtWork(out _))) _client.ToggleHeadlamp();
         else if (KeyMap.Pressed(GameAction.SwapHands, e)) _client.SwapHands(); // Amboss-Umbau, Teil B: Nebenhand
-        else if (KeyMap.Pressed(GameAction.Mark, e)) _client.QuickMark(_body.Eye, _body.LookDirection); // Marker auf die Karte
+        else if (KeyMap.Pressed(GameAction.Mark, e)) _client.QuickMark(AimEye, AimLook); // Marker auf die Karte
+        // die neueren zuletzt: Wer eine dieser Tasten schon selbst belegt hat, behält, was er darauf gelegt hat
+        else if (KeyMap.Pressed(GameAction.Sit, e)) ToggleFloorSit(); // PlayerController.Sitting.cs
+        else if (KeyMap.Pressed(GameAction.Camera, e)) CycleView();
+        else if (KeyMap.Pressed(GameAction.ZoomIn, e)) ZoomView(1);
+        else if (KeyMap.Pressed(GameAction.ZoomOut, e)) ZoomView(-1);
     }
 
     public override void _Process(double delta)
     {
         double dt = Math.Min(delta, 0.1);
+        UpdatePointer(); // PlayerController.View.cs
         SleepControl(delta);
-        bool active = ControlsActive && MouseCapture.Captured && _client.Sleeping is null;
+        bool active = ControlsActive && MouseSteers && _client.Sleeping is null;
 
         var input = ReadKeys(active); // PlayerController.Boat.cs
+        input = input with { Sprint = Sprinting(input) };
         _body.Pace = WorldRules.WalkPace(_client.Rules);
         FollowWorn(); // vor der Bewegung: die Rüstung bremst, und die Ärmel folgen ihr
         input = input with { Load = _burden.Walk };
@@ -371,8 +431,10 @@ public partial class PlayerController : Node3D
         Blocking = shield is not null;
         if (shield is not null) input = input with { Guard = shield.Walk };
         input = BehindPlow(input); // PlayerController.Plow.cs
+        input = OnTheFloor(input); // PlayerController.Sitting.cs
 
         bool aboard = SitOnChair(input, delta) | RideWagon(delta) | SitInBoat(delta) | RideMount(input, delta); // im Boot, auf einem Möbel und im Sattel bestimmt der Platz, wo man ist
+        _carried = aboard;
         if (aboard || _client.Sleeping is not null) dt = 0; // wer schläft, liegt still: Der Körper hebt sich erst beim Aufstehen auf die Liegefläche
         var before = _body.Position;
         PrepareFlight(aboard); // PlayerController.Modes.cs
@@ -388,15 +450,23 @@ public partial class PlayerController : Node3D
 
         _renderer.FollowPlayer(_body.Position);
         if (!aboard) Footsteps(before, input.Sneak, input.Sprint && !input.Sneak);
-        UpdateTarget();
-        if (_attackTimer > 0) _attackTimer -= delta;
-        StepSwing(delta, active); // PlayerController.Melee.cs
-        if (active) HandleBlockActions(delta);
-        else { _breaking = null; _creativeDig = 0; _eatProgress = 0; StopTreat(); StopButcher(); StopTend(); StopPan(); StopDraw(); StopBench(); }
+        PlaceCamera(); // PlayerController.View.cs; vor dem Zielen: der Strahl geht von der Kamera aus
+        ComputeAim();
+        bool working = active && !OverUi;
+        using (TakeAim())
+        {
+            UpdateTarget();
+            if (_attackTimer > 0) _attackTimer -= delta;
+            StepSwing(delta, working); // PlayerController.Melee.cs
+            if (working) HandleBlockActions(delta);
+            else { _breaking = null; _creativeDig = 0; _eatProgress = 0; StopTreat(); StopButcher(); StopTend(); StopPan(); StopDraw(); StopBench(); }
+            SendMove(delta, input.Sneak);
+        }
         UpdateNodes();
+        _hands.Visible = View == CameraView.First;
         UpdateHeld(delta);
         ShowOwnFigure();
-        SendMove(delta, input.Sneak);
+        UpdateMirror();
     }
 
     // ---------------- Teil 7: Gegenstand in der Hand ----------------
@@ -671,6 +741,8 @@ public partial class PlayerController : Node3D
     private ItemStack _heldLook;
     private double _cycle; // Stand im laufenden Schlag (0 = Ruhe, bis 1); ein angefangener Schlag läuft zu Ende
     private double _heldLight;
+    private System.Threading.Tasks.Task<(int Sky, int Block)[]>? _heldAsk; // das Licht an den Augen, gerade nebenher gerechnet
+    private int _heldAskY;
     private float _heldBright = 1; // Helligkeit von Arm und Gegenstand
 
     /// <summary>Welcher Gegenstand gerade in der Hand gezeichnet wird (0 = keiner), für den Probelauf.</summary>
@@ -701,9 +773,10 @@ public partial class PlayerController : Node3D
     {
         // Teil 26: Licht aus der Hand, jedes Bild an den Augen (die Kamera bewegt sich jedes Bild)
         int head = Math.Max(HeadLevel, GunLampLevel);
+        var (lampAt, lampWay) = Lamp; // PlayerController.View.cs
         if (FlashLight is { } flash) BlockMaterials.SetHandLight(flash.At, flash.Level, head > 0); // ein Schuss leuchtet für einen Augenblick heller als jede Fackel
-        else BlockMaterials.SetHandLight(_camera.GlobalPosition, Math.Max(LightOf(_client.Inventory.SelectedStack.Id), LightOf(_client.OffHand.Id)), head > 0);
-        BlockMaterials.SetHeadLight(-_camera.GlobalBasis.Z, head);
+        else BlockMaterials.SetHandLight(lampAt, Math.Max(LightOf(_client.Inventory.SelectedStack.Id), LightOf(_client.OffHand.Id)), head > 0);
+        BlockMaterials.SetHeadLight(lampWay, head);
 
         ushort id = _client.Inventory.SelectedStack.Id;
         var look = HeldLook.Of(_client.Inventory.SelectedStack);
@@ -743,17 +816,23 @@ public partial class PlayerController : Node3D
         StepProspect(delta); // Erzsuche: Waschpfanne und Geologenhammer (PlayerController.Prospect.cs)
         StepRam(delta); // Holzstampfer (PlayerController.Earthen.cs)
 
-        // Licht an den Augen, nicht jedes Bild
+        // Licht an den Augen, nicht jedes Bild; gerechnet wird nebenher (bis zu 3 ms)
         _heldLight -= delta;
-        if (_heldLight <= 0)
+        if (_heldLight <= 0 && _heldAsk is null)
         {
             _heldLight = 0.2;
             var eye = (_body.Position + new Vec3d(0, 1.5 - _body.EyeDrop, 0)).ToBlockPos();
             if (_client.World.IsLoaded(eye.X, eye.Y, eye.Z))
+                (_heldAsk, _heldAskY) = (LightRegion.AtLater(_client.World, [eye]), eye.Y);
+        }
+        if (_heldAsk is { IsCompleted: true } asked)
+        {
+            _heldAsk = null;
+            if (asked.IsCompletedSuccessfully)
             {
-                var (sky, block) = LightRegion.At(_client.World, eye.X, eye.Y, eye.Z);
+                var (sky, block) = asked.Result[0];
                 block = Math.Max(block, HandLightLevel()); // Teil 26: die Fackel in der Hand leuchtet selbst und den Arm an
-                float b = BlockMaterials.FigureLight(sky, block, eye.Y + 0.5, BlockMaterials.Daylight);
+                float b = BlockMaterials.FigureLight(sky, block, _heldAskY + 0.5, BlockMaterials.Daylight);
                 _heldBright = b;
                 foreach (var mat in _armMats) FigureMaterial.SetLight(mat, b);
                 foreach (var mat in _fingerMats) FigureMaterial.SetLight(mat, b);
@@ -834,22 +913,23 @@ public partial class PlayerController : Node3D
     private bool StrikesThrough(int id, double distance) =>
         (Blows.Pass(_client.Inventory.SelectedStack.Id) || HeldGun is { Stab: > 0 }) && _client.Entities.TryGetValue(id, out var e)
         && (e.Kind == Selfcraft.Core.Entities.EntityKind.Fish || Selfcraft.Core.Entities.Creatures.TryGet(e.Kind) is not null)
-        && VoxelRaycast.Cast(_client.World, _body.Eye, _body.LookDirection, distance, Blows.Stops) is null;
+        && VoxelRaycast.Cast(_client.World, AimEye, AimLook, distance, Blows.Stops) is null;
 
     private void UpdateTarget()
     {
         bool floes = PicksIce(); // Eisschollen schwimmen im Wasser: anvisieren lassen sie sich nur, um Eis daraus zu holen
         bool hot = HoldsHot(); // PlayerController.Quench.cs
-        Target = VoxelRaycast.Cast(_client.World, _body.Eye, _body.LookDirection, Reach,
+        bool away = OverUi; // der Zeiger liegt auf der Oberfläche: die Welt ist nicht gemeint
+        Target = away ? null : VoxelRaycast.Cast(_client.World, AimEye, AimLook, Reach,
             id => VoxelRaycast.IsSelectable(id) || floes && IceFloes.Is(id) || hot && BlockRegistry.IsLiquid(id));
         Target = KeepOnLog(Target); // PlayerController.GroundWork.cs
         TargetCreature = null;
         _passed = null;
         // lange Waffen (Speer, Langschwert) reichen weiter, wie der Server es rechnet
-        if (_client.PickCreature(_body.Eye, _body.LookDirection, AttackReach + (ItemRegistry.Tool(_client.Inventory.SelectedStack.Id)?.ExtraReach ?? 0), HuntsFish()) is { } c)
+        if (!away && _client.PickCreature(AimEye, AimLook, AttackReach + (ItemRegistry.Tool(_client.Inventory.SelectedStack.Id)?.ExtraReach ?? 0), HuntsFish()) is { } c)
         {
             // Loren stehen mitten im Block ihres Gleises: Da zählt, was der Blick wirklich zuerst trifft
-            double blockDist = Target is not { } t ? double.MaxValue : _client.Wagons.ContainsKey(c.Id) ? t.Distance : (t.Block.Center - _body.Eye).Length - 0.5;
+            double blockDist = Target is not { } t ? double.MaxValue : _client.Wagons.ContainsKey(c.Id) ? t.Distance : (t.Block.Center - AimEye).Length - 0.5;
             if (c.Distance >= blockDist && StrikesThrough(c.Id, c.Distance)) (_passed, blockDist) = (Target, double.MaxValue);
             if (c.Distance < blockDist) { TargetCreature = c.Id; Target = null; }
         }
@@ -858,19 +938,19 @@ public partial class PlayerController : Node3D
             && _client.Workpieces.TryGetValue(t2.Block, out var w) && w.Recipe >= 0)
         {
             var b = t2.Block;
-            WorkTarget = Workpieces.Aim(w, new Vec3d(_body.Eye.X - b.X, _body.Eye.Y - b.Y, _body.Eye.Z - b.Z), _body.LookDirection);
+            WorkTarget = Workpieces.Aim(w, new Vec3d(AimEye.X - b.X, AimEye.Y - b.Y, AimEye.Z - b.Z), AimLook);
         }
         ChiselTarget = null;
         if (AimingAtChisel(out var cp))
-            ChiselTarget = Chiseled.Pick(_client.World.ShapeAt(cp), new Vec3d(_body.Eye.X - cp.X, _body.Eye.Y - cp.Y, _body.Eye.Z - cp.Z),
-                _body.LookDirection);
+            ChiselTarget = Chiseled.Pick(_client.World.ShapeAt(cp), new Vec3d(AimEye.X - cp.X, AimEye.Y - cp.Y, AimEye.Z - cp.Z),
+                AimLook);
         AimIron();
         AnvilTarget = null;
         if (Target is { } t3 && _client.World.GetBlock(t3.Block) is var ab && Anvils.Is(ab) && _client.Anvils.TryGetValue(t3.Block, out var view))
         {
             var b = t3.Block;
-            AnvilTarget = AnvilWork.Pick(view.Voxels, Anvils.Facing(ab), new Vec3d(_body.Eye.X - b.X, _body.Eye.Y - b.Y, _body.Eye.Z - b.Z),
-                _body.LookDirection);
+            AnvilTarget = AnvilWork.Pick(view.Voxels, Anvils.Facing(ab), new Vec3d(AimEye.X - b.X, AimEye.Y - b.Y, AimEye.Z - b.Z),
+                AimLook);
         }
         StrikeAim = null;
         if (SmithMode == SmithMode.Auto)
@@ -1115,7 +1195,7 @@ public partial class PlayerController : Node3D
             return;
         }
         // Leerer Eimer auf Wasser: füllen. Der Blick geht sonst durch Wasser hindurch auf den Grund
-        if (held.Id == ItemIds.Bucket && !KeyMap.Held(GameAction.Sneak) && _client.AimAtWater(_body.Eye, _body.LookDirection, Reach) is { } water)
+        if (held.Id == ItemIds.Bucket && !KeyMap.Held(GameAction.Sneak) && _client.AimAtWater(AimEye, AimLook, Reach) is { } water)
         {
             _client.UseBlock(water, many: KeyMap.Held(GameAction.Sprint)); // mit Strg nur einen Liter
             _placeTimer = 1e9;
@@ -1286,8 +1366,8 @@ public partial class PlayerController : Node3D
 
     /// <summary>Die Stelle des Blocks, auf die der Blick zeigt (Platz im Regal, <see cref="Shelves.Aim"/>).</summary>
     private PlaceSpot AimSpot(in RayHit hit, ushort block) => Hives.Is(block) || Hives.IsExtractor(block)
-        ? Hives.Aim(hit.Block, block, _body.Eye, _body.LookDirection, hit.Distance) // welches Rähmchen, welche Wabe
-        : Shelves.Aim(hit.Block, block, _body.Eye, _body.LookDirection, hit.Distance);
+        ? Hives.Aim(hit.Block, block, AimEye, AimLook, hit.Distance) // welches Rähmchen, welche Wabe
+        : Shelves.Aim(hit.Block, block, AimEye, AimLook, hit.Distance);
 
     /// <summary>Nummer der getroffenen Seite, wie in <c>PowerNet.Dirs</c>: 0 +X, 1 −X, 2 +Y, 3 −Y, 4 +Z, 5 −Z.</summary>
     private static byte FaceOf(in RayHit hit) => hit switch { { NormalX: > 0 } => 0, { NormalX: < 0 } => 1, { NormalY: > 0 } => 2, { NormalY: < 0 } => 3, { NormalZ: > 0 } => 4, { NormalZ: < 0 } => 5, _ => Core.Net.UseBlockMsg.NoFace };
@@ -1670,7 +1750,7 @@ public partial class PlayerController : Node3D
         var pos = PlaceTarget(hit);
         // Fackeln und Lampen richten sich nach der angeklickten Seite (in hohes Gras hinein gibt es keine)
         int face = pos == hit.Block ? -1 : StorageParts.FaceOf(hit.NormalX, hit.NormalY, hit.NormalZ);
-        var at = _body.Eye + _body.LookDirection * hit.Distance; // wohin genau der Blick traf: Halbblock oben oder unten, Treppe kopfüber
+        var at = AimEye + AimLook * hit.Distance; // wohin genau der Blick traf: Halbblock oben oder unten, Treppe kopfüber
         var spot = PlaceSpot.Of(at, pos);
         bool alone = Shapes.Is(stack.Id) && !Shapes.Completes(_client.World.GetBlock(pos), stack.Id); // sonst wird es ein voller Block
         bool sneak = KeyMap.Held(GameAction.Sneak);
@@ -1731,9 +1811,7 @@ public partial class PlayerController : Node3D
     {
         if (_camera is null) return;
         FollowOptions();
-        _camera.Position = _renderer.ToLocal(_body.Position + new Vec3d(0, PlayerBody.EyeHeight + (LyingEye() - PlayerBody.EyeHeight) * SleepBlend - _body.EyeDrop + _body.EyeLag, 0)) + _stepOver;
-        _camera.Rotation = new Vector3((float)_body.Pitch, (float)_body.Yaw, 0);
-        Sway();
+        PlaceCamera(); // PlayerController.View.cs
         if (Target is { } hit)
         {
             _selection.Visible = true;
@@ -1806,8 +1884,8 @@ public partial class PlayerController : Node3D
             }
         }
         else _selection.Visible = false;
-        if (StrikeAim is not null) _selection.Visible = false; // am Amboss zeigt der Rahmen am Stück, was getroffen wird
-        if (_client.BandStart is { } bandStart && Belt.IsRoller(_client.World.GetBlock(bandStart)))
+        if (StrikeAim is not null || Bare) _selection.Visible = false; // am Amboss zeigt der Rahmen am Stück, was getroffen wird
+        if (!Bare && _client.BandStart is { } bandStart && Belt.IsRoller(_client.World.GetBlock(bandStart)))
         {
             _bandMark.Visible = true;
             _bandMark.Position = _renderer.ToLocal(bandStart);

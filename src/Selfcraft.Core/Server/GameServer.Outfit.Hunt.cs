@@ -86,7 +86,7 @@ public sealed partial class GameServer
     private void HookCreature(ServerEntity e, ServerEntity target, ShotState shot)
     {
         var caught = !target.Removed ? target : _entities.All.LastOrDefault(x => x.Kind == EntityKind.Carcass && x.Age <= 0 && (x.Body.Position - target.Body.Position).Length < 0.01);
-        if (caught is null || caught.Def is { Category: CreatureCategory.Monster } || caught.Hook is not null)
+        if (caught is null || caught.Def is { Category: CreatureCategory.Monster } || caught.Hook is not null || Content.Thrown.ThrownKinds.Is(caught.Kind))
         {
             ReturnHarpoon(e.Body.Position, e.Yaw, e.Item, shot);
             return;

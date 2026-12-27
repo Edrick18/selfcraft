@@ -24,6 +24,11 @@ public static class VesselForms
 
     /// <summary>Die Kachel Nummer <paramref name="k"/> (0 bis <see cref="Count"/> − 1) im Atlas.</summary>
     public static int Tile(int k) => BlockRegistry.TileFormVessel0 + k;
+
+    /// <summary>Die Kachel mit dem Spiegel dieses Getränks: aus dieser Gruppe in der Reihenfolge von <see cref="Drinks.All"/>, die der Pakete aus ihrem eigenen Bereich.</summary>
+    public static int DrinkSurface(Drinks.Drink d) => d.Surface >= 0
+        ? Content.ContentPacks.Of(Content.ContentId.Orchard).FirstTile + d.Surface
+        : Tile(GrapeJuice + System.Array.IndexOf(Drinks.All, d));
 }
 
 public static partial class TextureAtlas

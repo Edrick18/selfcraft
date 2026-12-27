@@ -1,0 +1,25 @@
+Am Wasser mit Rechtsklick füllen. Eine Füllung reicht 32 Sekunden.
+	Fill it at water with a right-click. One filling lasts 32 seconds.
+Am Süßwasser Rechtsklick füllt sie, am Meer nicht. Eine Füllung reicht 32 Sekunden Gießen.
+	A right-click on fresh water fills it, the sea does not. One filling lasts for 32 seconds of pouring.
+Auf brennende Feuerstelle, Esse oder Brenngrube gegossen, geht das Feuer aus. Auch Flammen ringsum löscht sie.
+	Poured on a burning campfire, forge or pit kiln, the fire goes out. It also puts out flames around.
+Aus Ton geformt; in der Brenngrube wird sie dicht.
+	Formed from clay; a pit kiln makes it watertight.
+Die rechte Taste gedrückt halten gießt: Das Feld unter dem Blick (oder unter der Pflanze) wird in zwei Sekunden ganz nass, die vier daneben dreimal so langsam.
+	Holding the right button pours: the field you look at (or the one under the plant) is fully wet after two seconds, the four next to it three times as slowly.
+Ein abgebrochener Brand in der Grube lässt den Ton roh.
+	A pit firing that is broken off leaves the clay raw.
+Gießkanne
+	Watering can
+Gießkanne mit Wasser
+	Watering can with water
+Rechte Taste halten gießt: Das Feld unter dem Blick wird in zwei Sekunden nass, die vier daneben langsamer. Löscht auch Feuer.
+	Holding the right button pours: the field you look at is wet after two seconds, the four next to it more slowly. Also puts out fire.
+Sie bringt Wasser aufs Feld, auch weit weg von jedem Graben.
+	It brings water to the field, even far from any ditch.
+Ungebrannte Gießkanne
+	Unfired watering can
+# {0} ItemRegistry.Get(Full).Name, {1} (s.Data + 9) / 10
+{0} (noch {1} s)
+	{0} ({1} s left)

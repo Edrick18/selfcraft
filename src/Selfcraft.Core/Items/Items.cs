@@ -856,7 +856,7 @@ public static class ItemRegistry
     /// Was dieses Stück gerade als Werkzeug taugt, oder null: Ein leeres Elektrowerkzeug ist so gut wie die bloße Hand. Wer mit dem
     /// Stück in der Hand abbaut, schlägt oder herstellt, fragt hier und nicht nach der Kennung.
     /// </summary>
-    public static ToolInfo? Tool(ItemStack s) => s.IsEmpty || ElectricItems.IsEmpty(s) || Tool(s.Id) is not { } tool ? null : Hardening.Adjust(tool, s);
+    public static ToolInfo? Tool(ItemStack s) => s.IsEmpty || ElectricItems.IsEmpty(s) || Tool(s.Id) is not { } tool ? null : Sharpening.Adjust(Hardening.Adjust(tool, s), s);
 
     /// <summary>Wie oft dieses Stück neu hält, 0, wenn es sich nicht abnutzt. Gehärtetes hält länger, Sprödes kürzer (<see cref="Hardening"/>).</summary>
     public static int Durability(ItemStack s) => s.IsEmpty || !Exists(s.Id) ? 0
@@ -892,6 +892,7 @@ public static class ItemRegistry
     {
         if (s.IsEmpty || !Exists(s.Id)) return "";
         if (Stowage.Describe(s, nowMinutes) is { } kept) return kept; // Paket Chests: Inhalt des Krugs, Schild der Kiste
+        if (WaterCans.Describe(s) is { } can) return can; // Paket Water: was noch in der Gießkanne ist
         if (Bowyer.Describe(s, nowMinutes) is { } traits) return traits; // Holzart und Sehne vorn
         var def = Get(s.Id);
         if (s.Id == ItemIds.CrucibleMolten) return Casting.Describe(s);
@@ -921,7 +922,8 @@ public static class ItemRegistry
         if (def.Part is { } p) return $"{def.Name} ({WearRules.Text(p.Durability, s.Data)})";
         if (ArmorParts.IsAssembled(s.Id)) return def.Name;
         if (s.Id == ItemIds.GelPad && s.Data > 0) return $"{def.Name} (zu {System.Math.Min(99, s.Data * 100 / (int)(Outfit.GelHours * 60))} % durchgekühlt)";
-        if (def.Armor is { Protection: 0, Warmth: > 0 } c) return $"{def.Name} ({WearRules.Text(c.Durability, s.Data)}, wärmt um {c.Warmth:0.#} °C)";
+        if (def.Armor is { Protection: 0, Warmth: > 0 } c)
+            return $"{def.Name} ({Garments.ConditionName(s)} {WearRules.Text(c.Durability, s.Data)}, wärmt um {Garments.WarmthOf(s):0.#} °C)";
         if (def.Armor is { } a) return $"{def.Name} ({WearRules.Text(a.Durability, s.Data)}, Schutz {a.Protection * 100:0} %)";
         if (def.Shield is { } sh) return $"{def.Name} ({WearRules.Text(sh.Durability, s.Data)}, fängt {sh.Flat:0.#} Schaden ab)";
         if (Cooking.IsMeal(s.Id)) return Cooking.DescribeMeal(s, fresh);
@@ -936,7 +938,8 @@ public static class ItemRegistry
         if (HiveItems.Describe(s) is { } hive) return hive;
         if (Honey.Describe(s) is { } honey) return honey;
         if (World.Fishes.OfItem(s.Id) is not null) return FishItems.Describe(s, fresh);
-        if (s.Id == ItemIds.CheeseYoung) return $"{def.Name} (Reife {Dairy.Ripeness(s) * 100:0} %)";
+        if (s.Id == ItemIds.CheeseYoung && s.Extra > s.Data) return $"{def.Name} (Schimmel {Content.Forage.ForageRules.Mold(s) * 100:0} %)"; // in der Höhle (Content/Forage)
+        if (s.Id == ItemIds.CheeseYoung || s.Id == Content.Forage.ForageIds.WaxedRawCheese) return $"{def.Name} (Reife {Dairy.Ripeness(s) * 100:0} %)";
         if (Drinks.ByCup(s.Id) is { Distilled: true }) return $"{def.Name} (+{def.Food!.Satiety:0} Sättigung)"; // Gebranntes nährt nicht
         if (World.Mushrooms.Of(s.Id) is { } shroom && MushroomItems.Warning(shroom) is { Length: > 0 } warning) return $"{def.Name} ({warning}{(fresh.Length > 0 ? ", " + fresh : "")})";
         if (def.Food is { Satiety: 0 }) return $"{def.Name} (erst garen{(fresh.Length > 0 ? ", " + fresh : "")})";

@@ -14,11 +14,12 @@ public partial class GameSession
 
     private void ConnectBoats()
     {
-        _others.SeatOf = _entities.SeatOf;
+        _others.SeatOf = _mirror.SeatOf = _entities.SeatOf;
         _player.SeatOf = _entities.SeatOf;
-        _player.RideOf = _others.RideOf = _entities.RideOf; // Lore und Grubenlok
-        _others.ChairOf = id => _client.Seated.TryGetValue(id, out var chair) ? chair : null;
-        _player.GripOf = _others.GripOf = _entities.GripOf; // die Hände am Pflug
+        _player.RideOf = _others.RideOf = _mirror.RideOf = _entities.RideOf; // Lore und Grubenlok
+        _others.ChairOf = _mirror.ChairOf = id => _client.Seated.TryGetValue(id, out var chair) ? chair : null;
+        _others.FloorOf = _mirror.FloorOf = _client.FloorSitters.Contains;
+        _player.GripOf = _others.GripOf = _mirror.GripOf = _entities.GripOf; // die Hände am Pflug
         _player.PlowOnRay = _entities.PlowOnRay;
     }
 

@@ -18,6 +18,7 @@ public enum DamageCause : byte
     Buried, // verschüttet, keine Luft
     Smoke,  // Rauch im geschlossenen Raum
     Poison, // giftiger Pilz
+    Explosion, // Bombe (Content/Blasting)
 }
 
 /// <summary>
@@ -396,6 +397,7 @@ public sealed class Vitals
         DamageCause.Smoke => "im Rauch erstickt",
         DamageCause.Poison => "an einem giftigen Pilz gestorben",
         DamageCause.Fire => "in den Flammen umgekommen",
+        DamageCause.Explosion => "bei einer Sprengung umgekommen",
         _ => "gestorben",
     };
 }

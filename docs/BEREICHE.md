@@ -77,7 +77,7 @@ Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrüc
 
 ## Die Bereiche
 
-- **Gegenstände:** Die zweite Reihe liegt in 20000–29999 (`ItemIds.SecondRowFrom`). Die erste (1000–3999) ist fast voll und bleibt, wie sie ist. Unter 32768, weil manche Stellen Kennungen in Bits packen.
+- **Gegenstände:** Die zweite Reihe liegt in 20000–29999 (`ItemIds.SecondRowFrom`). Die erste (1000–3999) ist fast voll und bleibt, wie sie ist. Unter 32768, weil manche Stellen Kennungen in Bits packen. `Ores` nutzt für die Werkzeugteile seiner neuen Metalle und für Obsidian den vorgesehenen Materialbereich 1451–1620 (außerhalb seines Paketbereichs).
 - **Blöcke:** 15000–19999 (`BlockIds.ContentFrom`), hinter den Zäunen. Karte und Fernland packen ein Bit neben die Kennung, deshalb auch hier unter 32768.
 - **Kacheln:** ohne feste Nummern. Ein Paket nennt `TileCount`, `FirstTile` vergibt der Start hinter den Trümmern. Kachelnummern stehen in keinem Spielstand und gehen nicht über das Netz, also kostet ein leeres Paket nichts und zwei Pakete können sich nicht überschneiden.
 - **Nachrichten:** alle über `MessageType.Content` (248): Paketbyte, Unterart (0–255, je Paket ab 0), Inhalt. Ein Paket leitet von `ContentMsg` ab und liest in `ContentPack.ReadMessage`; `MessageType`, `Protocol.Read` und die Protokollversion bleiben unberührt.

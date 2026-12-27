@@ -14,7 +14,7 @@ namespace Selfcraft.Game.Player
             if (creature is not null) return;
             bool sneak = KeyMap.Held(GameAction.Sneak), many = KeyMap.Held(GameAction.Sprint);
             // Leerer Krug aufs Wasser: füllen (der Blick ginge sonst durch das Wasser auf den Grund)
-            if (held.Id == Stowage.Jug && !sneak && _client.AimAtWater(_body.Eye, _body.LookDirection, Reach) is { } water)
+            if (held.Id == Stowage.Jug && !sneak && _client.AimAtWater(AimEye, AimLook, Reach) is { } water)
             {
                 _client.UseBlock(water, many: many);
                 _placeTimer = 1e9;

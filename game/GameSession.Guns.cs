@@ -83,9 +83,11 @@ public partial class GameSession
             case ClientEvent.GunLit lit:
                 _guns.OnLit(lit.Player);
                 _others.OnGun(lit.Player, 0);
+                _mirror.OnGun(lit.Player, 0); // die eigene Figur in der Außenansicht
                 break;
             case ClientEvent.GunFired fired:
                 _guns.OnShot(fired.Shot);
+                _mirror.OnGun(fired.Shot.Player, 1);
                 if (fired.Shot.Player == _client.PlayerId) _player.OnOwnShot(fired.Shot.Gun);
                 else _others.OnGun(fired.Shot.Player, 1);
                 break;

@@ -166,6 +166,15 @@ Antrieb: {0}
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
 Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C
 	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C
+# {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
+Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
+	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C. It gets threadbare as you wear it and can be mended with the sewing kit
+# {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
+Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C
+	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C
+# {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
+Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
+	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C. It gets threadbare as you wear it and can be mended with the sewing kit
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Protection * 100:0
 Anziehen: Umschalt+Klick oder ins Rüstungsfeld ({0}), schützt {1} %
 	To wear: Shift+click or put it in the armor slot ({0}), protects {1}%
@@ -309,8 +318,8 @@ Aus zehn Halmen flicht man einen Handkorb, aus {0} dreht man ein Seil
 Aus zwei Stück Bogenholz, so lang wie der Schütze. Trocknet bei gutem Wetter in {0} Spielstunden zum Langstab
 	From two pieces of bow wood, as long as the archer is tall. In good weather it dries into a long stave in {0} game hours
 # {0} GoldOrePerIngot, {1} NuggetsPerIngot
-Aus {0} Golderzbrocken oder {1} Goldnuggets: im Tiegel schmelzen und in die Barrenform gießen, später im Elektroofen. Zu weich für Werkzeuge, leitet aber sehr gut
-	From {0} gold ore chunks or {1} gold nuggets: melt them in the crucible and pour into the ingot mold, later in the electric furnace. Too soft for tools, but it conducts very well
+Aus {0} Golderzbrocken oder {1} Goldnuggets: im Tiegel schmelzen und in die Barrenform gießen, später im Elektroofen. Weich als Werkzeug, leitet aber sehr gut
+	From {0} gold ore chunks or {1} gold nuggets: melt them in the crucible and pour into the ingot mold, later in the electric furnace. Soft as a tool, but it conducts very well
 Aus: die Leitung ist getrennt
 	Off: the line is cut
 ausgebaut
@@ -412,6 +421,12 @@ Beerenwein (Liter)
 	Berry wine (liters)
 Befruchtetes Ei
 	Fertilized egg
+Behelf
+	Makeshift
+Behelfspanzer
+	Makeshift armor
+Behelfspanzer aus Holzscheiten, Gras und Zwirn: nur für den Körper, braucht nichts darunter, schützt wenig und bremst nicht
+	Makeshift armor of firewood, grass and cord: for the body only, needs nothing underneath, protects a little and does not slow you down
 Behält die Holzart seines Stamms. Schweres Holz schluckt Rückstoß, leichtes ist schneller angelegt
 	Keeps the wood type of its log. Heavy wood absorbs recoil, light wood is quicker to aim
 Bei Tag liegt er still am Grund, nachts zieht er umher.
@@ -492,6 +507,8 @@ Bis {0} W
 # {0} cable.MaxWatts:0, {1} state
 bis {0} W{1}
 	up to {0} W{1}
+blackbronze
+	=
 Blasenstahl
 	Blister steel
 # {0} Yields(id)
@@ -503,6 +520,8 @@ Blauen Ton am Ufer und unter dem Meeresspiegel abbauen (4–5 Klumpen je Block);
 	Dig blue clay on shores and below sea level (4–5 lumps per block); rarely in the panning dish
 Blauer Tonklumpen
 	Blue clay lump
+Blauschimmelkäse
+	Blue cheese
 blech
 	sheet
 Blechstreifen umlegen
@@ -610,6 +629,8 @@ Braucht {0} W Strom; {1} s für {2} Stück bei vollem Strom, mit weniger entspre
 # {0} Electrics.FurnaceWatts:0, {1} m.Seconds:0
 Braucht {0} W Strom; {1} s je Stück bei vollem Strom, mit weniger entsprechend länger.
 	Needs {0} W of power; {1} s per piece at full power, longer if there is less.
+Braunbärenfell
+	Brown bear fur
 Brauner Bambussetzling
 	Brown bamboo sapling
 Braunkohle
@@ -711,6 +732,9 @@ Bänke auf dem Grund kühler Meere. Abgebaut geben sie Muschelfleisch, manchmal 
 	Beds on the bottom of cool seas. Broken up, they give mussel meat, sometimes also lime from the shells.
 Bänke hintereinander wachsen zu einer langen Bank zusammen. Neben einem Tisch stellt sie sich längs davor
 	Benches placed in a row join into one long bench. Next to a table, a bench lines up along it
+# {0} spot
+Bärenfell für die Stelle „{0}“: braucht nichts darunter, wärmt, schützt ordentlich und bremst etwas
+	Bear fur for the “{0}” spot: needs nothing underneath, keeps you warm, protects well and slows you a little
 Bäumen aller Art
 	trees of all kinds
 Büchsenhülse
@@ -804,6 +828,8 @@ dazu {0} über {1} s
 # {0} string.Join(" und ", job.Parts.Skip(1).Select(p => MachineTo…
 Dazu {0}.
 	Also needs {0}.
+den Behelfspanzer
+	the makeshift armor
 # {0} Forging.WorkableFrom(r.Metal):0
 Den Blasenstahl in der Esse (Feld „Erhitzen“) glühend machen, auf den Amboss legen und die Schlacke abschlagen, bis ein Barren bleibt. Schmiedbar ab {0} °C.
 	Heat the blister steel in the forge (“Heat” slot) until it glows, lay it on the anvil and knock off the slag until an ingot is left. Can be forged from {0} °C.
@@ -950,6 +976,8 @@ Dunkler Fels mit gelben Krusten rings um warme Schlote in der Tiefe. Hart und zu
 	Dark rock with yellow crusts around warm vents in the deep. Hard and good for building.
 Durch Kälte oder Hitze abgestorben
 	Killed by cold or heat
+durchnässt
+	soaking wet
 Durchwachsener Steintopf
 	Colonized crock
 dämpfen
@@ -1181,6 +1209,8 @@ Eis auf gefrorenen Gewässern hacken: {0} je Block, von Hand oder schneller mit 
 # {0} Slower(b.Melt)
 Eis und Schnee schmelzen {0}
 	Ice and snow melt {0}
+Eisbärenfell
+	Polar bear fur
 Eisenblech
 	Iron sheet
 Eisenbogen einspannen
@@ -1290,6 +1320,8 @@ Essen verdirbt darin {0}
 	Food inside spoils {0}
 Essen, das zu lange liegt, verdirbt dazu
 	Food that lies around too long spoils into this
+etwas nass
+	slightly wet
 # {0} Stainless.TankLiters, {1} Stainless.TankLiters / Barrels.Liters
 Fasst {0} l einer Flüssigkeit, so viel wie {1} Fässer, und hält sie, wie sie ist. Zwei Blöcke hoch; füllen und zapfen mit dem Eimer, das Standrohr zeigt den Stand
 	Holds {0} l of one liquid, as much as {1} barrels, and keeps it just as it is. Two blocks high; fill and tap it with the bucket, the gauge tube shows the level
@@ -1324,14 +1356,32 @@ Fell
 	Fur
 Fellbeutel
 	Fur pouch
+Fellharnisch
+	Fur cuirass
+Fellhaube
+	Fur hood
 Fellhose
 	Fur pants
+Fellkniestück
+	Fur knee guards
 Fellmütze
 	Fur cap
+Fellschultern
+	Fur shoulders
+Fellschurz
+	Fur apron
 Fellstiefel
 	Fur boots
+Fellstulpen
+	Fur bracers
+Fellteile
+	fur parts
+Fellwaden
+	Fur shin guards
 Fellweste
 	Fur vest
+Fellärmel
+	Fur sleeves
 Fenchelsamen
 	Fennel seeds
 Fenster mit Holzrahmen und Sprossen; mehrere nebeneinander und übereinander teilen sich einen Rahmen. Lässt Tageslicht durch und schließt einen Raum ab
@@ -1823,6 +1873,8 @@ Großer Windrotor: Rechtsklick mit {0} großen Segeln setzt einen Satz an (bis {
 	Large wind rotor: right-click with {0} large sails to fit a set (up to {1}, then 9 × 9), up to {2} shaft power per set in full wind; needs open sky and room, otherwise the sails break
 Großes Segel
 	Large sail
+Grunzstock
+	Grunting stick
 Gräten
 	Fish bones
 Grüner Bambussetzling
@@ -2006,6 +2058,8 @@ Holzkeule
 	Wooden club
 Holzklöpfel
 	Wooden beater
+Holzlamellen
+	Wooden lamellae
 # {0} Larder.Hooks
 Holzrahmen mit {0} Haken aus Bronze. Er hängt unter der Decke, steckt zwischen zwei Wänden oder steht auf seinen Beinen. Rechtsklick mit Fleisch, Fisch oder Käse hängt ein Stück auf, mit Umschalt so viele, wie passen; mit leerer Hand nimmst du ab, was fertig ist. Geräuchert wird, solange darunter eine Räucherpfanne schwelt, am schnellsten in einer kleinen, geschlossenen Kammer.
 	Wooden frame with {0} bronze hooks. It hangs from the ceiling, fits between two walls or stands on its own legs. Right-click with meat, fish or cheese to hang up one piece, with Shift as many as fit; with an empty hand you take down what is finished. Smoking goes on as long as a smoking pan smolders below, and is fastest in a small, enclosed chamber.
@@ -2071,6 +2125,8 @@ Hämatitbrocken
 	Hematite chunk
 hämmern
 	hammer
+Hände
+	Hands
 Hängt am Heck des Fischkutters und fängt in Fahrt.
 	Hangs at the stern of the fishing trawler and catches fish while it is moving.
 hängt an der Wand
@@ -2941,6 +2997,8 @@ Mammutbaumzapfen
 	Redwood cone
 Maniokstecklinge
 	Cassava cuttings
+Mantel
+	Coat
 Marmelade
 	Jam
 Marmelade braucht zwei Felder Obst.
@@ -2989,6 +3047,8 @@ Met (Liter)
 # {0} Metals.Name(Metals_[i])
 Metallplättchen aus {0}
 	{0} platelets
+meteoriciron
+	=
 Milch
 	Milk
 Milch (Liter)
@@ -3142,8 +3202,10 @@ nach {0} Spieltagen
 	after {0} game days
 Nachts Rechtsklick: schlafen, wie im Fellschlafsack. Wer darin geschlafen hat, steht nach dem Tod wieder an diesem Bett auf
 	Right-click at night: sleep, as in the fur sleeping bag. Once you have slept in it, you wake up at this bed after you die
-Nadel aus Knochen mit vier Flachszwirn. Am Rüstungsständer verbindet es die Teile einer Zone (Kopf, Körper, Beine) zu einem Stück zum Anziehen und nutzt sich dabei ab; auch zum Flicken braucht man es
-	Bone needle with four flax twine. At the armor stand it joins the parts of a zone (head, body, legs) into one piece you can wear, and wears down in the process; you also need it for mending
+Nadel aus Knochen mit vier Flachszwirn. Am Rüstungsständer verbindet es die Teile einer Zone (Kopf, Körper, Beine) zu einem Stück zum Anziehen und nutzt sich dabei ab; auch zum Flicken braucht man es. Am Mauszeiger auf abgenutzte Kleidung geklickt, flickt es sie
+	Bone needle with four flax twine. At the armor stand it joins the parts of a zone (head, body, legs) into one piece you can wear, and wears down in the process; you also need it for mending. Held on the cursor and clicked on worn clothing, it mends it
+nass
+	wet
 Neben eine Übertragung stellen; Rechtsklick rückt sie ein (die Übertragung verbindet) oder aus (getrennt)
 	Place it next to a transmission; right-click to engage it (the transmission connects) or disengage it (disconnected)
 Neben einen Amboss setzen (der Kopf am langen Stiel dreht sich zum Amboss) und quer über die Nockenwelle mit einer Achse antreiben; vier Schläge je Umdrehung, also schneller, je schneller die Welle dreht. Mehrere Hammerwerke können an einer Welle hängen. Schlägt eine glühende Luppe zum Eisenbarren, Blasenstahl zum Stahlbarren, Blech (Vorlage „Blech“ wählen, zwei Barren), Kettenringe und Metallplättchen (je ein Barren). Das Ergebnis bleibt glühend auf dem Amboss
@@ -3241,6 +3303,8 @@ Oberkörper
 	Upper body
 Oberschenkel
 	Thighs
+obsidian
+	=
 Obst
 	Fruit
 Obstblütenhonig
@@ -3369,6 +3433,8 @@ Programm „{0}“, {1}: {2} s je Stück bei voller Leistung{3}.
 	“{0}” program, {1}: {2} s per piece at full power{3}.
 propellant
 	=
+Prospektierhacke
+	Prospecting Pick
 Präzisionsgewehr
 	Precision rifle
 Präzisionslauf
@@ -3661,6 +3727,8 @@ Schenkelplatten
 	Thigh plates
 Schenkelpolster
 	Thigh pads
+Schere
+	Shears
 Schicht übernehmen
 	Copy layer
 Schiefer abbauen: dunkle Schichten in Tafel und Becken, viel davon im Faltengürtel; braucht eine Kupferspitzhacke
@@ -3759,6 +3827,8 @@ Schnur, in Salpeter getränkt: glimmt langsam und zündet Handrohr und Luntenbü
 	Cord soaked in saltpeter: glows slowly and fires the hand cannon and matchlock gun
 Schrauben
 	Screws
+Schraubenschlüssel
+	Wrench
 # {0} Furniture.DeskSlots
 Schreibtisch mit vier Schubladen: Rechtsklick öffnet sie, darin sind {0} Fächer. Auf der Platte steht alles, was festen Grund braucht
 	Desk with four drawers: right-click opens them, with {0} slots inside. Anything that needs solid ground can stand on the top
@@ -3772,6 +3842,8 @@ Schrägband gezogen (steigend)
 	Sloped belt laid (going up)
 Schräges Glasdach, steigt vom Betrachter weg an; die Giebel an den Enden sind auch aus Glas. Lässt Tageslicht durch und schließt einen Raum ab
 	Sloping glass roof that rises away from you; the gables at the ends are glass too. Lets daylight through and closes off a room
+Schulter
+	Shoulder
 Schultern
 	Shoulders
 Schulterplatten
@@ -3818,6 +3890,8 @@ schwache Gerbbrühe
 	weak tanning liquor
 Schwache Gerbbrühe (Liter)
 	Weak tanning liquor (liters)
+Schwarzbärenfell
+	Black bear fur
 Schwarzpulver
 	Black powder
 Schwere Luke aus genieteten Platten, sonst wie die Falltür aus Holz: Rechtsklick öffnet und schließt sie, eine Leiter führt hindurch
@@ -3934,6 +4008,8 @@ Siliziumscheibe
 	Silicon wafer
 Siliziumscheibe mit Beinchen aus Golddraht, wird auf eine Platine gelötet
 	Silicon wafer with little legs of gold wire, soldered onto a circuit board
+silver
+	=
 Sitzt auf dem Meeresgrund zwischen Tang und Korallen.
 	Sits on the seabed between kelp and corals.
 Sitzt in warmem Meer zwischen Korallen und wiegt ihre Fangarme.
@@ -4309,6 +4385,8 @@ Trichterlauf
 	Funnel barrel
 Trifft weit und genau. Nach jedem Schuss zieht die Hand den Kammerstängel zurück
 	Hits far and accurately. After every shot, your hand pulls the bolt handle back
+trocken
+	dry
 # {0} PowderPerCake
 Trocken und hart. Der Hammer zerstößt ihn im Raster zu {0} Schwarzpulver
 	Dry and hard. In the crafting grid the hammer crushes it into {0} black powder
@@ -4689,8 +4767,6 @@ Wodka (aus der Destille) mit dem Holzeimer ins Fass gießen (höchstens {0} l) u
 	Pour vodka (from the still) into the barrel with the wooden bucket (at most {0} l) and put {1} {2} per liter of vodka into the “Ingredient” slot; there must be enough for all of the vodka, then it becomes herbal tincture {3}. 1 l of vodka makes {4} l, which is {5} cups. Yarrow and lavender are equally good. {6}
 Wodka (Liter)
 	Vodka (liters)
-wood
-	=
 worm
 	=
 Wucht
@@ -4886,8 +4962,8 @@ Zum Wasser fehlt Gemüse für Suppe oder Heilkräuter für Tee.
 # {0} ItemRegistry.FistDamage + p.Effect.Stab:0.#
 Zum Zustechen, wenn nicht geladen ist: {0} Schaden. Dafür dauern Anlegen und Laden etwas länger
 	For stabbing when the gun is not loaded: {0} damage. But aiming and loading take a little longer
-Zur Pottasche gehören nur Holzasche und Wasser.
-	Potash takes only wood ash and water.
+Zur Pottasche gehören nur Holzasche oder Sylvin und Wasser.
+	Potash takes only wood ash or sylvite and water.
 # {0} Metals.BronzeTinMin * 100:0, {1} Metals.BronzeTinMax * 100:0
 Zusammen mit Kupfer im Tiegel schmelzen ergibt Bronze ({0} bis {1} % Zinn)
 	Melted together with copper in the crucible, it makes bronze ({0} to {1}% tin)
@@ -4993,6 +5069,9 @@ Zündhütchen
 # {0} def.Name, {1} Dairy.Ripeness(s) * 100:0
 {0} (Reife {1} %)
 	{0} ({1}% ripe)
+# {0} def.Name, {1} Content.Forage.ForageRules.Mold(s) * 100:0
+{0} (Schimmel {1} %)
+	{0} ({1}% moldy)
 # {0} def.Name, {1} System.Math.Min(99, s.Data * 100 / (int)(Outfit.GelHours * 6…
 {0} (zu {1} % durchgekühlt)
 	{0} ({1}% chilled)
@@ -5014,6 +5093,9 @@ Zündhütchen
 # {0} Name(food), {1} Pieces, {2} effect
 {0} ({1} Stücke, je {2})
 	{0} ({1} slices, each {2})
+# {0} def.Name, {1} Garments.ConditionName(s), {2} WearRules.Text(c.Durability, s.Data), {3} Garments.WarmthOf(s):0.#
+{0} ({1} {2}, wärmt um {3} °C)
+	{0} ({1} {2}, warms by {3} °C)
 # {0} ItemRegistry.Get(s.Id).Name, {1} Name(sort), {2} CombSatiety:0, {3} ItemRegistry.FoodGroupNames[(int)FoodGroup.Fruit], {4} Effect(sort)
 {0} ({1}, +{2} Sättigung, {3}, {4})
 	{0} ({1}, +{2} satiety, {3}, {4})
@@ -5032,9 +5114,6 @@ Zündhütchen
 # {0} Hardening.Named(def.Name, s), {1} WearRules.Text(Durability(s), s.Data), {2} t.Tier + Hardening.HeatNote(s)
 {0} ({1}, Stufe {2})
 	{0} ({1}, tier {2})
-# {0} def.Name, {1} WearRules.Text(c.Durability, s.Data), {2} c.Warmth:0.#
-{0} ({1}, wärmt um {2} °C)
-	{0} ({1}, warms by {2} °C)
 # {0} BlockRegistry.Get(OreLumps.BlockOf(OreLumps.InGrade(id, OreG…, {1} PickFor(OreLumps.BlockOf(id)), {2} Name(chunk.Id), {3} chunk.Count
 {0} abbauen ({1}): ein Klumpen je Block, umso größer, je besser die Güte. Schmelzen kann man ihn so nicht. Auf harten Boden gelegt, zerschlagen ihn Hammer, Klöpfel oder Schlägel in {2}: {3} Stück
 	Mine {0} ({1}): one lump per block, and the better the grade, the bigger the lump. It cannot be smelted like this. Laid on hard ground, a hammer, beater or mallet breaks it into {2}: {3} pieces
@@ -5326,6 +5405,9 @@ Zündhütchen
 # {0} text, {1} string.Join(" und ", weak)
 {0}, gegen {1} schwach
 	{0}, weak against {1}
+# {0} shown, {1} level
+{0}, geschärft +{1} %
+	{0}, sharpened +{1}%
 # {0} word
 {0}, rissig
 	{0}, cracked
@@ -5353,6 +5435,9 @@ Zündhütchen
 # {0} Outer()
 {0}. Aus gegerbtem Leder und ohne Metall: die leichteste äußere Bauart, schützt aber am wenigsten
 	{0}. Made of tanned leather and without metal: the lightest outer type, but it protects the least
+# {0} Outer()
+{0}. Aus Holzscheiten statt Metall: schon am ersten Tag zu haben, nutzt sich aber schnell ab
+	{0}. Made of firewood instead of metal: you can have it on the first day, but it wears out quickly
 # {0} Outer()
 {0}. Bleche zwischen zwei Lagen Leder, nutzt sich am schnellsten ab
 	{0}. Metal sheets between two layers of leather, wears out the fastest

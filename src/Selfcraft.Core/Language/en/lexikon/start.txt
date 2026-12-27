@@ -6,8 +6,12 @@ Stämme (Beil)
 	Logs (axe)
 alle Gesteine und die Erze darin (Spitzhacke)
 	all types of rock and the ores in them (pickaxe)
-Hämatit, Limonit, Magnetit, Steinkohle, Anthrazit, Bleierze, Pyrit
-	Hematite, limonite, magnetite, hard coal, anthracite, lead ores, pyrite
+Hämatit, Limonit, Magnetit, Steinkohle, Anthrazit, Bleierze, Pyrit, Quarz mit Silber, Zinnobererz, Olivingestein, Graphitgestein, Flussspatgestein, Peridotgestein
+	Hematite, limonite, magnetite, hard coal, anthracite, lead ores, pyrite, silver in quartz, cinnabar ore, olivine rock, graphite rock, fluorite rock, peridot rock
+Golderz, Nickelerz, Rhodochrositgestein, Diamantgestein, Smaragdgestein, Meteorit
+	Gold ore, nickel ore, rhodochrosite rock, diamond rock, emerald rock, meteorite
+Chromerz, Ilmeniterz
+	Chromium ore, ilmenite ore
 Stoff
 	Material
 Sand (Schaufel)
@@ -56,6 +60,10 @@ rennen
 	~sneak~ (hold)
 schleichen (man fällt nicht von Kanten); mit einem Schild in der Nebenhand: blocken
 	sneak (you will not fall off edges); with a shield in the off hand: block
+~sit~
+	=
+auf den Boden setzen und wieder aufstehen; wer losläuft, steht auch auf
+	sit down on the ground and get up again; walking off also gets you up
 # {0} PlayerBody.WalkSpeed * pace:0.#, {1} PlayerBody.SprintSpeed * pace:0.#, {2} PlayerBody.SneakSpeed * pace:0.#
 Gehen {0}, Rennen {1}, Schleichen {2} Blöcke je Sekunde. Im Wasser bist du nur gut halb so schnell.
 	Walking {0}, sprinting {1}, sneaking {2} blocks per second. In water you are only a little over half as fast.
@@ -68,6 +76,8 @@ Ein Sturz tiefer als {0} Blöcke tut weh: Jeder Block darüber kostet {1} Leben,
 	Falling farther than {0} blocks hurts: every block beyond that costs {1} health, and armor does not help. Water and ladders break your fall.
 Leitern: dagegenlaufen oder ~jump~ zum Klettern, ~sneak~ zum Hinabsteigen.
 	Ladders: walk into them or press ~jump~ to climb, ~sneak~ to go down.
+Mit „Rennen per Antippen“ (Einstellungen, „Steuerung“) reicht ein Tipp auf ~sprint~: Du rennst, bis du stehen bleibst oder noch einmal tippst.
+	With “Tap to sprint” (settings, “Controls”) one tap on ~sprint~ is enough: you keep running until you stop or tap again.
 ~attack~ halten
 	~attack~ (hold)
 Block abbauen; was herausfällt, sammelst du beim Darüberlaufen ein
@@ -180,6 +190,10 @@ einen Marker auf die Karte setzen: auf das, was du anschaust, sonst dort, wo du 
 	=
 dieses Lexikon
 	this Lexicon
+~macros~
+	=
+das Fenster für Makros
+	the macro window
 ~map~
 	=
 große Karte; ~map~ oder Esc schließt
@@ -194,8 +208,18 @@ Info-Tafel an oder aus
 	info board on or off
 ~chat~ oder ~chatalt~
 	~chat~ or ~chatalt~
+~chatwindow~
+	=
+Chat auf und zu
+	open and close the chat
+~command~
+	=
 Chat gleich für einen Befehl öffnen
 	open the chat ready for a command
+~clientcommand~
+	=
+Chat für einen Befehl, der auf deinem Rechner bleibt
+	open the chat for a command that stays on your computer
 Esc
 	=
 Pause; schließt offene Fenster
@@ -204,10 +228,68 @@ Pause; schließt offene Fenster
 	=
 im Kreativmodus: Flugart wechseln, langsamer, schneller (Seite „Kreativmodus“)
 	in creative mode: change the flight mode, slower, faster (page “Creative mode”)
+Ansicht und Bild
+	View and picture
+~camera~
+	=
+Kamera durchschalten: aus den Augen, von außen, von oben
+	switch the camera: through your eyes, from outside, from above
+~zoomin~ ~zoomout~
+	=
+in der Außenansicht näher heran und weiter weg
+	move closer or farther away in the outside view
+~hideui~
+	=
+Oberfläche aus- und einblenden
+	hide and show the interface
+~coordinates~
+	=
+Koordinaten und Himmelsrichtung, wenn die Welt sie erlaubt
+	coordinates and compass direction, if the world allows them
+~blockinfo~
+	=
+Angaben zu dem, was du anschaust
+	details about what you are looking at
+~hints~
+	=
+unter dem Fadenkreuz steht, was die Tasten hier tun; ab Werk aus
+	below the crosshair, what the keys do here; off by default
 ~debug~
 	=
-Angaben wie Bildrate und Position
-	details such as frame rate and position
+Anzeigedaten wie Bildrate und Position
+	debug readout such as frame rate and position
+~fullscreen~
+	=
+Vollbild oder Fenster
+	full screen or window
+~screenshot~
+	=
+Bildschirmfoto in deinen Bilderordner unter „Selfcraft“
+	screenshot into your pictures folder under “Selfcraft”
+~bigscreenshot~
+	=
+Foto in doppelter Auflösung, ohne die Oberfläche
+	picture at twice the resolution, without the interface
+Außen steht die Kamera nie in einem Block: Ist hinter dir eine Wand, rückt sie heran. Gezielt wird weiter auf das, was das Fadenkreuz zeigt; was die Figur nicht sieht oder nicht erreicht, bleibt außen vor. Von oben hebst und senkst du mit der Maus nur, wohin du zielst.
+	Outside, the camera never sits inside a block: if there is a wall behind you, it moves closer. You still aim at what the crosshair shows; what your character cannot see or reach stays out of bounds. From above, the mouse only raises and lowers where you aim.
+Freier Mauszeiger
+	Free mouse cursor
+Solange du ~mousefree~ hältst, ist der Mauszeiger frei und die Kamera steht still. Alles zielt dann auf den Zeiger statt auf die Bildmitte; die Reichweite bleibt gleich. Laufen kannst du weiter.
+	While you hold ~mousefree~ the mouse cursor is free and the camera stands still. Everything then aims at the cursor instead of the middle of the screen; the reach stays the same. You can keep walking.
+Einen einzelnen Würfel am Werkstück, am Amboss oder mit dem Meißel anklicken; mit gehaltener Taste über mehrere ziehen.
+	Click a single cube on a workpiece, at the anvil or with the chisel; hold the button to drag across several.
+Abbauen, setzen und benutzen, auch Behälter, Türen, Hebel, Maschinen und Tiere.
+	Break, place and use, including containers, doors, levers, machines and animals.
+Dinge genau dorthin ablegen, wohin der Zeiger weist, und einzeln wieder aufnehmen.
+	Put things down exactly where the cursor points and pick them up one by one.
+Ein Feld der Schnellleiste anklicken wählt es. Ein Klick auf das gewählte Feld oder die Nebenhand nimmt den Stapel an den Zeiger, der nächste legt ihn ab; ein Klick in die Welt wirft ihn weg.
+	Clicking a hotbar slot selects it. Clicking the selected slot or the off hand takes the stack onto the cursor, the next click puts it down; clicking into the world throws it away.
+Ein Klick auf die kleine Karte öffnet die große.
+	A click on the minimap opens the large map.
+Befehle mit Punkt
+	Commands with a dot
+Was mit einem Punkt beginnt, bleibt auf deinem Rechner und geht nicht an die Welt.
+	Whatever starts with a dot stays on your computer and is not sent to the world.
 Das Lexikon
 	The Lexicon
 ~lexicon~ öffnet es. Zeigt die Maus im Inventar auf einen Gegenstand oder blickst du auf einen Block, kommt gleich die passende Seite, sonst die zuletzt gelesene. ~lexicon~ oder Esc schließt es. Es gibt auch den Knopf „Lexikon“ im Pausenmenü und ein „?“ in den Fenstern der Stationen.
@@ -334,8 +416,6 @@ bis {0}; ist sie leer, verlierst du Leben
 # {0} Vitals.NormalBodyTemperature:0, {1} Vitals.FreezingBodyTemperature:0.#
 gesund sind {0} °C; unter {1} °C frierst du und verlierst Leben
 	{0} °C is healthy; below {1} °C you freeze and lose health
-Nässe
-	Wetness
 von trocken bis durchnässt; Regen und Schwimmen machen nass, und wer nass ist, friert
 	from dry to soaking wet; rain and swimming make you wet, and being wet makes you cold
 100 % ohne Last; schwere Rüstung macht langsamer
@@ -491,6 +571,14 @@ Befehle für alle
 	Commands for everyone
 Befehl
 	Command
+diese Befehle aufzählen
+	list these commands
+den Chatverlauf leeren
+	empty the chat history
+deine Makros nennen; mit einem Namen dahinter eines ausführen
+	name your macros; with a name after it, run one
+~macros~ öffnet das Fenster. Ein Makro hat einen Namen, eine Taste und Befehle, einen je Zeile. Ein Druck auf die Taste schickt die Zeilen nacheinander ab, als hättest du sie in den Chat getippt: Befehle mit / an die Welt, Befehle mit Punkt an deinen Rechner, alles andere als Nachricht. Makros gehören zu dir, nicht zur Welt.
+	~macros~ opens the window. A macro has a name, a key and commands, one per line. Pressing the key sends the lines one after another as if you had typed them into the chat: commands with / to the world, commands with a dot to your computer, everything else as a message. Macros belong to you, not to the world.
 zeigt die Befehle
 	shows the commands
 wer gerade spielt

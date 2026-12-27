@@ -30,7 +30,9 @@ public static class HandFed
     /// So viel passt von Hand noch hinein. Der Rennofen nimmt genau einen vollen Brand und, solange er brennt, nichts; bei allen anderen begrenzen es die Felder.
     /// </summary>
     private static int Room(BlockContainer c, ushort item) => c.Kind != ContainerKind.Bloomery ? int.MaxValue : c.Lit ? 0
-        : Ores.IsIronChunk(item) ? HearthView.FullOre - c.InputOf(ItemIds.IronOreChunk) : HearthView.FullCoal - c.Slots[ContainerRules.FuelSlot].Count;
+        : Ores.IsIronChunk(item) ? HearthView.FullOre - c.InputOf(ItemIds.IronOreChunk)
+        : item == Content.OreIds.MeteorChunk ? HearthView.FullMeteor - c.InputOf(item)
+        : HearthView.FullCoal - c.Slots[ContainerRules.FuelSlot].Count;
 
     /// <summary>Aus der Hand hinein: ein Stück, am Backofen einen Backplatz voll, mit Strg fünfmal so viel. Gibt zurück, wie viele es wurden.</summary>
     public static int Put(BlockContainer c, ItemStack held, bool many)

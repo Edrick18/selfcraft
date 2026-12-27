@@ -46,6 +46,8 @@ internal static partial class PlayerShapes
         {
             ItemIds.FurHat => Hug(1.776f, 0.2445f, 0.2365f, 0.2395f),
             ItemIds.StrawHat or ItemIds.BeeHat => new Ring(1.874f, 0.2105f, 0.2045f, 0.2065f, 0.1f),
+            Core.Content.Forage.ForageIds.Conehat => Circle(1.874f, 0.215f),
+            Core.Content.Forage.ForageIds.LargeConehat => Circle(1.874f, 0.27f),
             ItemIds.LinenHood => Hug(1.818f, 0.2365f, 0.2125f, 0.2235f),
             _ => Hug(1.77f, 0.2085f, 0.2055f, 0.2075f),
         };

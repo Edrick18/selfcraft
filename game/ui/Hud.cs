@@ -13,7 +13,7 @@ using Selfcraft.Game.World;
 
 namespace Selfcraft.Game.Ui;
 
-/// <summary>Anzeige im Spiel: Fadenkreuz, Schnellleiste, Lebenswerte, Abbau-Fortschritt, Ladehinweis, Tod, Chat und Infos (F3).</summary>
+/// <summary>Anzeige im Spiel: Fadenkreuz, Schnellleiste, Lebenswerte, Abbau-Fortschritt, Ladehinweis, Tod, Chat und Infos (Strg+F3).</summary>
 public partial class Hud : CanvasLayer
 {
     // Schnellleiste und dahinter (Index HotbarSize) die Nebenhand, links davon angezeigt (Amboss-Umbau, Teil B)
@@ -146,6 +146,7 @@ public partial class Hud : CanvasLayer
         BuildDeath(root);
         _deathScreen.VisibilityChanged += ShowCross; // Hud.Scope.cs
         BuildChat(root);
+        BuildPointerParts(root); // Hud.Pointer.cs
     }
 
     /// <summary>Schrift, die ohne Brett darunter über der Welt steht.</summary>
@@ -246,6 +247,7 @@ public partial class Hud : CanvasLayer
     {
         var slot = _slots[i] = new Panel { CustomMinimumSize = new Vector2(SlotSize, SlotSize) };
         slot.AddThemeStyleboxOverride("panel", UiTheme.Slot);
+        slot.GuiInput += e => SlotInput(i, e); // Hud.Pointer.cs
         slot.AddChild(_icons[i] = new TextureRect
         {
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
@@ -454,6 +456,7 @@ public partial class Hud : CanvasLayer
     /// <summary>Etwas, das zur Anzeige gehört, aber selbst entscheidet, wann es da ist (Erznotiz): hinter alle Schleier.</summary>
     public void AddNote(Control note)
     {
+        LetMouseThrough(note);
         _root.AddChild(_note = note);
         _noteTop = note.Position.Y;
         _root.MoveChild(note, _hurtFlash.GetIndex());
@@ -721,7 +724,7 @@ public partial class Hud : CanvasLayer
         if (_debug.Visible) _debug.Text = text;
     }
 
-    /// <summary>Die Bildrate oben links, wenn sie in den Einstellungen an ist; mit F3 steht sie ohnehin im Text.</summary>
+    /// <summary>Die Bildrate oben links, wenn sie in den Einstellungen an ist; mit den Anzeigedaten (Strg+F3) steht sie ohnehin im Text.</summary>
     private void ShowFps()
     {
         _fps.Visible = GameSettings.FpsShown && !_debug.Visible;
@@ -734,14 +737,14 @@ public partial class Hud : CanvasLayer
     public override void _Process(double delta)
     {
         _clock += delta;
-        PlaceBoard(); // Fenstergröße, F3 und die Leisten unten ändern sich jederzeit
+        PlaceBoard(); // Fenstergröße, Anzeigedaten und die Leisten unten ändern sich jederzeit
         ShowFps();
         if (_keysShown != (KeyTexts.Version, Lang.Version)) ShowKeys();
         // Ein langer Verlauf reicht im kleinen Fenster bis an den Zettel zum Geologenhammer: Zeilen, die auf ihm lägen, bleiben so lange weg
         float free = _note is { Visible: true } ? _note.Position.Y + _note.Size.Y : 0;
         // Oben hängt die Tafel links oder, neben einer großen Karte, so weit herein, dass der Verlauf an sie stieße
         if ((BoardAt(GameOptions.TopLeft) || BoardAt(GameOptions.TopRight)) && _boardPlace.Position.X < ChatLeft + _chatWide) free = Math.Max(free, _boardPlace.End.Y);
-        // Unten links schiebt die Tafel den Verlauf hoch: Er bricht dann unter den Zahlen von F3 ab
+        // Unten links schiebt die Tafel den Verlauf hoch: Er bricht dann unter den Anzeigedaten ab
         if (BoardAt(GameOptions.BottomLeft) && _debug.Visible) free = Math.Max(free, _debug.Position.Y + _debug.GetCombinedMinimumSize().Y);
         foreach (var (line, born) in _chatLines)
         {

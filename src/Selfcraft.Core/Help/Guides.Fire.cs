@@ -415,7 +415,7 @@ public static partial class Lexicon
             .. Variants(BlockIds.FruitPress, 12), .. Variants(BlockIds.Still, 8), BlockIds.Barrel, ItemIds.Bucket, ItemIds.BucketWater,
             ItemIds.Cup, ItemIds.Grapes, BlockIds.GrapeVine, BlockIds.GrapeVineRipe, ItemIds.SoakedGrain, ItemIds.Malt,
             .. Drinks.All.Where(d => d.Cup != 0).Select(d => d.Cup),
-            .. Drinks.All.Where(d => d.Liquid is not (ItemIds.HoneyLiquid or ItemIds.LinseedOil)).Select(d => d.Bucket),
+            .. Drinks.All.Where(d => d.Liquid is not (ItemIds.HoneyLiquid or ItemIds.LinseedOil or Content.Orchard.OrchardItems.OliveOil)).Select(d => d.Bucket),
         ]);
 
         // ---------------- Bienen ----------------

@@ -3,6 +3,7 @@ breithoch
 breit und
 und hoch
 blend_mix, depth_draw_never
+tile == {0}
 Kern
 Fahne
 CPUParticles3D
@@ -53,3 +54,4 @@ cam
 oak
 Im Trog: {0} {1}
 Fertig: {0} {1}
+tile == {0}

@@ -90,6 +90,8 @@ public static class MealTests
             "Blauendem Kahlkopf", "Blauem Düngerling", "Runzeligem Samthäubchen", "Igelstachelbart", "Austernseitling", "Rosenseitling", "Schuppigem Porling", // 68 bis 74
             "Zunderschwamm", "Schwefelporling", "Glänzendem Lackporling", "Shiitake", "Leberpilz", "Hirschohr", "Rosa Helmling", // 75 bis 81
             "Gifthäubling", "Moosbeeren", // 82 und 83
+            "Rosenäpfeln", "Rotäpfeln", "Gelbäpfeln", "Kirschen", "Mangos", "Oliven", "Orangen", "Pfirsichen", "Birnen", "Brotfrüchten", "Litschis", "Granatäpfeln", // Obstbäume, 84 bis 95
+            "Blauschimmelkäse", // 96
         ];
         using var table = ShroomLore.Enter(ShroomLoreTests.AsInTable); // jede Welt mischt die Namen der Pilze, hier zählt der Platz ihrer Art
         var names = Cooking.PantryNames;

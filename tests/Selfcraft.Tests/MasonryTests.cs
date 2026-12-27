@@ -19,7 +19,7 @@ public static class MasonryTests
     public static void EverythingCanBeMadeAndLookedUp()
     {
         var recipes = Recipes.All.Where(r => r.Id is >= 2250 and < 2350).ToList();
-        Assert.True(recipes.Count == 35 + 19 && recipes.All(r => Masonry.Kinds.Any(k => k.First == r.Output.Id) || DyeItems.IsPaint(r.Output.Id)), $"Rezepte im eigenen Bereich ({recipes.Count})");
+        Assert.True(recipes.Count == 35 + 21 && recipes.All(r => Masonry.Kinds.Any(k => k.First == r.Output.Id) || DyeItems.IsPaint(r.Output.Id)), $"Rezepte im eigenen Bereich ({recipes.Count})");
         foreach (ushort id in Masonry.Kinds.Select(k => k.First).Concat(Dyes.All.Select(ItemIds.DyeOf)).Concat(Dyes.All.Select(ItemIds.LinenOf)))
         {
             string name = ItemRegistry.Get(id).Name;

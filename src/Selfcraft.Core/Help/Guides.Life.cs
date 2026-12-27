@@ -141,8 +141,8 @@ public static partial class Lexicon
                     "Über der Schwelle wärmt man sich wieder auf, am Feuer doppelt so schnell.",
                     $"In harten Wintern wird man unter {Vitals.HungryBelow:0} °C Lufttemperatur schneller hungrig, höchstens um ein Viertel."),
                 LexiconPart.Heading("Kleidung"),
-                LexiconPart.Text("Man beginnt in Unterwäsche, alle vier Kleidungsfelder sind leer. Kleidung stellt man selbst her."),
-                LexiconPart.Text("Kleidung gehört in die Kleidungsfelder des Charakterfensters (~character~): Kopf, Oberkörper, Beine, Füße; im Inventar legt Umschalt + Klick sie an. Von der Rüstung wärmt nur das Polster. Bei Angriffen von Tieren und Monstern nutzt sich Kleidung ab."),
+                LexiconPart.Text("Man beginnt in Unterwäsche, alle Kleidungsfelder sind leer. Kleidung stellt man selbst her."),
+                LexiconPart.Text("Kleidung gehört in die Kleidungsfelder des Charakterfensters (~character~): Kopf, Oberkörper, Beine, Füße, Hände, Mantel, Schulter, Gesicht; im Inventar legt Umschalt + Klick sie an. Von der Rüstung wärmt nur das Polster und das Bärenfell. Kleidung nutzt sich beim Tragen und bei Angriffen ab."),
                 LexiconPart.List(
                     "Gras, für den ersten Tag: nur Trockengras (hohes Gras mit dem Messer schneiden), im Raster zwei je Feld, ohne Flachs. " + Outfit(ItemIds.StrawHat, ItemIds.GrassCape, ItemIds.GrassSkirt, ItemIds.GrassSandals),
                     "Leinen, sobald Flachs wächst: aus Leinen und Flachszwirn. " + Outfit(ItemIds.LinenHood, ItemIds.LinenShirt, ItemIds.LinenTrousers, ItemIds.LinenShoes),

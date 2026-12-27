@@ -44,6 +44,6 @@ public static class Apiary
     /// <summary>Welchen Teil der Stiche dieses Kleidungsstück abhält; alle zusammen halten jeden ab.</summary>
     public static double Guard(ushort item) => item switch { ItemIds.BeeHat => 0.45, ItemIds.BeeJacket => 0.4, ItemIds.BeeTrousers => 0.15, _ => 0 };
 
-    /// <summary>Was alles, was jemand trägt, zusammen abhält (0 bis 1).</summary>
-    public static double Guard(IReadOnlyList<ItemStack> worn) => System.Math.Min(1, worn.Sum(s => s.IsEmpty ? 0 : Guard(s.Id)));
+    /// <summary>Was alles, was jemand trägt, zusammen abhält (0 bis 1). Abgetragene Kleidung hält wie bei der Wärme erst ab der Hälfte weniger ab.</summary>
+    public static double Guard(IReadOnlyList<ItemStack> worn) => System.Math.Min(1, worn.Sum(s => s.IsEmpty ? 0 : Guard(s.Id) * Garments.WarmthShare(s)));
 }

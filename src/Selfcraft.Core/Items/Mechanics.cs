@@ -27,7 +27,8 @@ public static class Mechanics
     public static bool IsMechanical(ushort id) => Draft.HasWorksShaft(id) || PowerNet.IsAxle(id) || PowerNet.IsGear(id) || PowerNet.IsBrake(id) || PowerNet.IsTransmission(id)
         || id is BlockIds.LargeGear or BlockIds.Distributor || Rotors.Is(id) || Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.Millstone
         or BlockIds.Sawmill or BlockIds.TripHammer or BlockIds.BlastFurnace or BlockIds.BlastFurnaceLit or BlockIds.WireDrawer or BlockIds.Pump
-        or BlockIds.BeltRoller or BlockIds.Grabber || Stoves.Of(id) is { NeedsShaft: true } || Electrics.HasShaft(id) || Draft.IsGin(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id);
+        or BlockIds.BeltRoller or BlockIds.Grabber || Stoves.Of(id) is { NeedsShaft: true } || Electrics.HasShaft(id) || Draft.IsGin(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id)
+        || Content.ToolItems.IsWheel(id);
 
     /// <summary>Erzeugt der Block Kraft?</summary>
     public static bool IsSource(ushort id) => Rotors.Is(id) || Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit
@@ -50,6 +51,7 @@ public static class Mechanics
         _ when Rolling.HasShaft(id) => Rolling.Demand,
         _ when MachineTools.HasShaft(id) => MachineTools.Demand(id), // Drehbank, Hülsenpresse
         _ when Hives.IsExtractor(id) => Extracting.Demand,
+        _ when Content.ToolItems.IsWheel(id) => 2, // Paket Tools: Schleifrad
         _ => 0,
     };
 
@@ -145,6 +147,7 @@ public static class Mechanics
         .. GunItems.MillRecipes(), // Fernwaffen: Pulversatz mahlen
         .. MineralItems.FurnaceRecipes(), // Erze: Blei
         .. BagItems.MachineRecipes(), // Moderne: Kunstfaser
+        .. Content.Blasting.BlastingItems.MillRecipes(), // Sprengen: Eisenoxidpulver
     ];
 
     /// <summary>Das Pochwerk übernimmt, was die Mühle an Hartem mahlt, auch was später dazukommt (<see cref="DraftItems.StampRecipes"/>).</summary>

@@ -88,6 +88,9 @@ public static class OreTraces
                 double ax = dx + along * s.Nz, az = dz - along * s.Nx;
                 Raise(OreScan.Gold, System.Math.Sqrt(ax * ax + az * az) - GoldWidth);
             }
+        foreach (var (kind, block) in ((int, ushort)[])[(OreScan.Silver, Content.OreIds.SilverQuartz), (OreScan.Silver, Content.OreIds.SilverGalena), (OreScan.Nickel, Content.OreIds.NickelOre)])
+            foreach (var p in gen.OrePocketsNear(block, x, z, NestReach[^1] + 4)) // Paket Ores: kleine Nester, verraten sich nur nah
+                levels[kind] = System.Math.Max(levels[kind], LevelAt(System.Math.Sqrt((double)(x - p.X) * (x - p.X) + (double)(z - p.Z) * (z - p.Z)) - p.RadiusH, NestReach, MaxLevel));
         if (gen.SaltBeds)
             foreach (var b in gen.SaltBedsNear(x, z, Reach[^1] + TerrainGenerator.SaltReach))
             {

@@ -88,6 +88,7 @@ public static class DyeItems
         (Dye.Black, ItemIds.Charcoal),
         (Dye.White, Daisy), (Dye.White, ItemIds.BoneMeal), (Dye.White, ItemIds.Lime),
         (Dye.Gray, ItemIds.WoodAsh),
+        (Dye.Red, Content.OreIds.Cinnabar), (Dye.Blue, Content.OreIds.Lapis), // Paket Erze; hinten, die Rezeptnummern davor bleiben
     ];
 
     /// <summary>Die Farbstoffe zu einer Farbe; leer, wenn man sie nur mischen kann.</summary>

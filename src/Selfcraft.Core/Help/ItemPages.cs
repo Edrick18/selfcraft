@@ -129,7 +129,7 @@ public static partial class Lexicon
             // was auf dem Ständer mindestens darunter stecken muss (ArmorParts.CanPlace)
             if (ArmorParts.OnHelm(part.Spot)) Row("Braucht darunter", "einen Helm");
             else if (ArmorParts.OverMail(part.Form, part.Spot)) Row("Braucht darunter", "Polster und Kette");
-            else if (part.Form != ArmorForm.Padding) Row("Braucht darunter", "Polster");
+            else if (part.Form != ArmorForm.Padding && ArmorParts.NeedsPadding(part.Form)) Row("Braucht darunter", "Polster");
             if (part.Form == ArmorForm.Visor) Row("Schutz", ArmorText.VisorText);
             else if (part.Form != ArmorForm.Crest)
             {
@@ -265,6 +265,8 @@ public static partial class Lexicon
             BlockIds.ResinLog or BlockIds.ResinLogPicked => ItemIds.Resin,
             BlockIds.CattailCut or BlockIds.CattailCutInWater => ItemIds.CattailRoot,
             BlockIds.GrapeVineRipe => BlockIds.GrapeVine,
+            _ when Content.Forage.ForageIds.IsMound(id) => Content.Forage.ForageIds.Termites,
+            _ when Content.Forage.ForageIds.IsRotten(id) => Content.Forage.ForageIds.Grubs,
             BlockIds.TallGrass or BlockIds.TallGrassCut or BlockIds.SavannaGrass => ItemIds.DryGrass,
             BlockIds.LooseSticks => ItemIds.Stick,
             BlockIds.LooseFlint or BlockIds.FlintVein => ItemIds.Flint,
@@ -309,6 +311,7 @@ public static partial class Lexicon
         if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket) return ItemIds.LinenOf(DyeItems.DyeIn(id)); // Färbebad: zur Seite des Leinens
         if ((HealingTinctures.ByLiquid(id) ?? HealingTinctures.ByBucket(id)) is { } brew) return brew.Cup != 0 ? brew.Cup : ItemIds.HealingDraught; // Tinkturen: zur Seite des Bechers (die Honigtinktur zum Heiltrank)
         if (id is ItemIds.LinseedOil or ItemIds.BucketLinseedOil) return ItemIds.BucketLinseedOil;
+        if (id is Content.Orchard.OrchardItems.OliveOil or Content.Orchard.OrchardItems.BucketOliveOil) return Content.Orchard.OrchardItems.BucketOliveOil;
         if ((Drinks.ByLiquid(id) ?? Drinks.ByBucket(id)) is not { } drink) return id;
         if (drink.Cup != 0) return drink.Cup;
         return drink.Ferments != 0 && Drinks.ByLiquid(drink.Ferments) is { Cup: not 0 } ripe ? ripe.Cup : ItemIds.Bucket; // Würze, Honig

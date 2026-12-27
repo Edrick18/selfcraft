@@ -32,7 +32,13 @@ public sealed partial class GameServer
     private double AirTemperature(int x, int y, int z) => AirTemperatureForTest ?? _climate.Temperature(x, y, z, _calendar);
 
     /// <summary>Wetterlage zur Zeit; ohne natürliches Wetter (Tests, Probelauf) immer klar.</summary>
-    private float FrontAt(double totalDays) => _options.NaturalWeather ? Weather.Front(totalDays) : 0;
+    private float FrontAt(double totalDays) => NaturalNow ? Weather.Front(totalDays) : 0;
+
+    private bool? _naturalForTest;
+    private bool NaturalNow => _naturalForTest ?? _options.NaturalWeather;
+
+    /// <summary>Für Tests und den Probelauf: natürliches Wetter an oder aus, null: wie beim Start.</summary>
+    public bool? NaturalWeatherForTest { set => RunOnTick(() => _naturalForTest = value); }
 
     /// <summary>Wetter an einer Stelle jetzt.</summary>
     public WeatherState WeatherAt(int x, int y, int z) =>
@@ -44,7 +50,7 @@ public sealed partial class GameServer
         foreach (var s in _players.Values)
         {
             var bp = s.Position.ToBlockPos();
-            var msg = WeatherMsg.From(WeatherAt(bp.X, bp.Y, bp.Z));
+            var msg = WeatherMsg.From(WeatherAt(bp.X, bp.Y, bp.Z), NaturalNow, _weatherForce);
             if (msg != s.SentWeather)
             {
                 s.SentWeather = msg;

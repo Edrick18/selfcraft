@@ -67,11 +67,12 @@ public static class ItemFormsArmorTests
     {
         // alles mit Rüstungs- oder Teile-Merkmal
         foreach (var d in ItemRegistry.All.Where(d => d.Armor is not null || d.Part is not null))
-            Assert.True(Ids.Contains(d.Id), $"{d.Name}: hat eine eigene Form");
+            Assert.True(Ids.Contains(d.Id) // Inhaltspakete (docs/BEREICHE.md) formen ihre Stücke selbst
+                || Selfcraft.Core.Content.ContentPacks.Owner(d.Id) is not null && Models.ItemForm(d.Id) is { Count: >= 3 }, $"{d.Name}: hat eine eigene Form");
         for (int i = 0; i < 4; i++)
             Assert.True(!Ids.Contains((ushort)(ItemIds.ChainRings0 + i)) && !Ids.Contains((ushort)(ItemIds.Platelets0 + i)), "Kettenringe und Plättchen formt die Gruppe der Stoffe, nicht diese");
         Assert.Equal(Ids.Count, Ids.Distinct().Count(), "keine Nummer doppelt in der Liste");
-        Assert.Equal(226, Ids.Count, "226 Stücke und Teile (16 alte Stücke, 16 Kleidungsstücke, 191 Teile, 3 zusammengebaute)");
+        Assert.Equal(273, Ids.Count, "273 Stücke und Teile (16 alte Stücke, 16 Kleidungsstücke, 191 Teile, 3 zusammengebaute; Paket Kleidung: 14 Stücke und 33 Teile)");
         Assert.Equal(16, Ids.Count(i => Selfcraft.Core.Items.Metals.ArmorOf(i) is not null && i >= ItemIds.Armor0 && i < ItemIds.Armor0 + 16), "die 16 alten Metallstücke");
 
         foreach (ushort id in Ids)
@@ -173,7 +174,7 @@ public static class ItemFormsArmorTests
         foreach (ArmorSpot spot in new[] { ArmorSpot.Helm, ArmorSpot.Chest, ArmorSpot.Shoulders, ArmorSpot.UpperArms, ArmorSpot.Forearms, ArmorSpot.Knees, ArmorSpot.Shins })
         {
             var surfaces = new HashSet<string>();
-            foreach (ArmorForm form in Enum.GetValues<ArmorForm>().Where(f => f != ArmorForm.Visor && f != ArmorForm.Crest))
+            foreach (ArmorForm form in Enum.GetValues<ArmorForm>().Where(f => f is not (ArmorForm.Visor or ArmorForm.Crest or ArmorForm.Pelt or ArmorForm.Makeshift))) // Fell und Behelf: ClothingTests
             {
                 var stuff = form == ArmorForm.Padding ? ArmorStuff.Linen : form == ArmorForm.Leather ? ArmorStuff.Leather : ArmorStuff.Iron;
                 Assert.True(surfaces.Add(string.Join(",", TilesOf(Part(spot, form, stuff)).Order())), $"{spot} {form}: eigene Kacheln");
@@ -334,7 +335,9 @@ public static class ItemFormsArmorTests
                 ArmorForm.Chain => F.Chain + m,
                 ArmorForm.Plate or ArmorForm.Visor => F.Plate + m,
                 ArmorForm.Scale => F.Scale + m,
-                ArmorForm.Lamellar => F.Lamella + m,
+                ArmorForm.Lamellar => info.Stuff == ArmorStuff.Wood ? F.Wood : F.Lamella + m,
+                ArmorForm.Makeshift => F.Wood,
+                ArmorForm.Pelt => info.Stuff == ArmorStuff.PolarBear ? F.PolarPelt : info.Stuff == ArmorStuff.BlackBear ? F.BlackPelt : F.BrownPelt,
                 ArmorForm.Brigandine => F.Brigandine + m,
                 ArmorForm.Leather => F.Leather,
                 _ => info.Stuff == ArmorStuff.Linen ? F.CrestCloth : info.Stuff == ArmorStuff.Fur ? F.CrestFur : F.Bone,
@@ -447,7 +450,7 @@ public static class ItemFormsArmorTests
     public static void HeadgearIsRoundNotAStackOfSteps()
     {
         var heads = Headgear();
-        Assert.Equal(30, heads.Count, "4 alte Helme, Fellmütze, Strohhut, 23 Hauben und Helme aus dem Baukasten, 1 Kopfrüstung");
+        Assert.Equal(34, heads.Count, "4 alte Helme, Fellmütze, Strohhut, 23 Hauben und Helme aus dem Baukasten, 1 Kopfrüstung, 4 aus Holz und Bärenfell");
         foreach (ushort id in heads)
         {
             string name = NameOf(id);

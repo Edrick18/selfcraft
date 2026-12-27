@@ -15,7 +15,7 @@ internal sealed class BoatRide(BoatDef def)
     public BoatBody Hull { get; } = new(def);
 
     /// <summary>Spieler je Platz, 0 ist frei. Platz 0 fährt.</summary>
-    public int[] Riders { get; } = new int[def.Seats.Length];
+    public int[] Riders { get; } = new int[def.Places];
 
     public BoatFlags Flags { get; set; }
 

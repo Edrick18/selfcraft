@@ -132,7 +132,11 @@ public sealed partial class GameServer
         if (damage.Count == 0) return;
         foreach (var (amount, cause) in damage) s.Conn.Send(new PlayerHurtMsg(amount, (byte)cause));
         if (s.SleepPos is not null) WakePlayer(s, "Au! Du wachst auf.");
-        if (s.Chair is not null && damage.Any(d => d.Cause is not (DamageCause.Hunger or DamageCause.Cold))) StandUp(s, SitMsg.Anywhere, quiet: true); // wer getroffen wird, springt auf
+        if ((s.Chair is not null || s.FloorSeat is not null) && damage.Any(d => d.Cause is not (DamageCause.Hunger or DamageCause.Cold))) // wer getroffen wird, springt auf
+        {
+            LeaveFloor(s);
+            StandUp(s, SitMsg.Anywhere, quiet: true);
+        }
         SendStats(s);
         if (s.Vitals.IsDead) Die(s, damage[^1].Cause);
     }

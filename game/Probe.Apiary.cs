@@ -111,7 +111,7 @@ public partial class Probe
         foreach (var figure in row) figure.QueueFree();
 
         server.ClearInventoryForTest("Probe");
-        for (int slot = 0; slot < ArmorRules.Slots; slot++) server.SetArmorForTest("Probe", slot, suit[slot]);
+        for (int slot = 0; slot < suit.Length; slot++) server.SetArmorForTest("Probe", slot, suit[slot]);
         await Until(() => s.Client.Armor[ArmorRules.ClothingFirst].Id == ItemIds.BeeHat, 5, "angezogen");
         LookFrom(s, v(0, 0, -2), v(0, 0.6, -5));
         await Seconds(0.8);

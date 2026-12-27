@@ -187,6 +187,43 @@ public static class ToolMaterials
             ArrowDamage = 2.5f, BroadheadDamage = 3.5f, BoltDamage = 3, SpearThrow = 7, JavelinThrow = 5.4f, ArrowBreak = (0.08, 0.03),
             BroadheadBreak = (0.18, 0.08),
         },
+        // Paket Erze (Content/Ores), Haltbarkeiten wie in Vintage Story, Tempo und Schaden auf unsere Stufen umgerechnet
+        new()
+        {
+            Metal = Metal.Silver, Key = "silver", Name = "Silber", Tier = 2, Speed = 3.6f, Damage = 4, Durability = 0.55,
+            FixedDamage = Hits(2, 1.5f, 2.5f, 1.5f, 1.5f, 1.5f, 1.5f, 3),
+            FixedDurability = Wiki(175, 125, 200, 90, 175, 175, 250, 187, 400, 200, 120, 45),
+            Color = (198, 202, 208), Style = ToolStyle.Cast, MeltPoint = 961, AnvilTier = Anvils.Copper, Protection = 0.86f, ArmorDurability = 90,
+            Epoch = Epoch.Copper, Castable = true, FirstId = 1451,
+            ArrowDamage = 0.5f, BroadheadDamage = 1.5f, SpearThrow = 5.5f, JavelinThrow = 4, ArrowBreak = (0.28, 0.09), BroadheadBreak = (0.38, 0.14),
+        },
+        new()
+        {
+            Metal = Metal.Gold, Key = "gold", Name = "Gold", Tier = 2, Speed = 3.6f, Damage = 4, Durability = 0.5,
+            FixedDamage = Hits(2, 1.5f, 2.5f, 1.5f, 1.5f, 1.5f, 1.5f, 3),
+            FixedDurability = Wiki(150, 125, 200, 90, 150, 150, 250, 90, 300, 150, 100, 40),
+            Color = (222, 180, 84), Style = ToolStyle.Cast, MeltPoint = GlazingItems.GoldMelts, AnvilTier = Anvils.Copper, Protection = 0.85f, ArmorDurability = 80,
+            Epoch = Epoch.Copper, Castable = true, FirstId = 1489, // der Barren ist der alte Goldbarren (ItemIds.GoldIngot)
+            ArrowDamage = 0.5f, BroadheadDamage = 1.5f, SpearThrow = 5.5f, JavelinThrow = 4, ArrowBreak = (0.3, 0.1), BroadheadBreak = (0.4, 0.15),
+        },
+        new()
+        {
+            Metal = Metal.BlackBronze, Key = "blackbronze", Name = "Schwarzbronze", Tier = 3, Speed = 4.4f, Damage = 4.75f, Durability = 1.8,
+            FixedDamage = Hits(3, 2, 3, 2, 2, 2, 2, 4),
+            FixedDurability = Wiki(550, 600, 700, 330, 550, 600, 1100, 900, 1400, 1400, 300, 110),
+            Color = (108, 86, 74), Style = ToolStyle.Cast, MeltPoint = 1020, AnvilTier = Anvils.Copper, Protection = 0.95f, ArmorDurability = 250,
+            Epoch = Epoch.Bronze, Castable = true, FirstId = 1527,
+            ArrowDamage = 1.5f, BroadheadDamage = 2.5f, SpearThrow = 6.5f, JavelinThrow = 4.75f, ArrowBreak = (0.2, 0.07), BroadheadBreak = (0.3, 0.12),
+        },
+        new()
+        {
+            Metal = Metal.MeteoricIron, Key = "meteoriciron", Name = "Meteoreisen", Tier = 4, Speed = 5.4f, Damage = 5.25f, Durability = 3.6,
+            FixedDamage = Hits(3.75f, 2.6f, 3.5f, 2.35f, 2.35f, 2.35f, 2.3f, 4.3f),
+            FixedDurability = Wiki(1300, 1200, 1400, 600, 1200, 1100, 2100, 1800, 3500, 2800, 450, 180),
+            Color = (112, 116, 130), Style = ToolStyle.Forged, MeltPoint = 1476, AnvilTier = Anvils.Bronze, Protection = 0.965f, ArmorDurability = 400,
+            Epoch = Epoch.Iron, FirstId = 1565,
+            ArrowDamage = 2.25f, BroadheadDamage = 3.25f, SpearThrow = 6.9f, JavelinThrow = 5.2f, ArrowBreak = (0.12, 0.04), BroadheadBreak = (0.22, 0.09),
+        },
     ];
 
     /// <summary>So viele Materialien haben die alten, verstreuten Kennungen (Kupfer, Bronze, Eisen, Stahl).</summary>
@@ -380,10 +417,20 @@ public static class ToolMaterials
         {
             if (m.FirstId < ItemIds.MaterialsFrom) throw new InvalidOperationException($"{m.Name}: erste Kennung ab {ItemIds.MaterialsFrom}");
             foreach (var part in Enum.GetValues<MaterialPart>())
-                ids[(m.Metal, part)] = (ushort)(m.FirstId + (int)part);
+                if (!Lacks(m, part)) ids[(m.Metal, part)] = (ushort)(m.FirstId + (int)part);
         }
+        ids[(Metal.Gold, MaterialPart.Ingot)] = ItemIds.GoldIngot; // den Barren gibt es schon, und Gold kommt so in Schmiede und Gussform
         return ids;
     }
+
+    /// <summary>
+    /// Rüstung gibt es aus später hinzugekommenen Materialien nicht: Der Rüstungs-Baukasten kennt nur die vier alten Metalle (ArmorParts). Ihre
+    /// Nummern im Block bleiben frei.
+    /// </summary>
+    private static bool IsArmorPart(MaterialPart part) => part is >= MaterialPart.Helmet and <= MaterialPart.Legs;
+
+    /// <summary>Was es aus einem später hinzugekommenen Material nicht gibt: Rüstung, und Bolzen nur, wo ein Schaden dafür steht (wie bei Kupfer und Bronze).</summary>
+    private static bool Lacks(ToolMaterial m, MaterialPart part) => IsArmorPart(part) || part == MaterialPart.Bolt && m.BoltDamage is null;
 
     // ---------------- Kacheln neuer Materialien ----------------
 
@@ -426,14 +473,8 @@ public static class ToolMaterials
         foreach (var m in Added)
         foreach (var part in Enum.GetValues<MaterialPart>())
         {
-            ArmorInfo? armor = null;
-            if (part is >= MaterialPart.Helmet and <= MaterialPart.Legs)
-            {
-                var piece = (ArmorPiece)(part - MaterialPart.Helmet);
-                armor = new ArmorInfo(piece, m.Protection * Metals.PieceShare(piece), m.ArmorDurability);
-            }
-            yield return new ItemDef(Id(m.Metal, part), KeyOf(m, part), NameOf(m, part), AddedTile(m.Metal, (int)part),
-                Tool: ToolOf(m, part), Armor: armor);
+            if (Lacks(m, part) || m.Metal == Metal.Gold && part == MaterialPart.Ingot) continue;
+            yield return new ItemDef(Id(m.Metal, part), KeyOf(m, part), NameOf(m, part), AddedTile(m.Metal, (int)part), Tool: ToolOf(m, part));
         }
     }
 }

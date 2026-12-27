@@ -36,7 +36,9 @@ public static class MaterialTests
             ushort id = ToolMaterials.Id(m.Metal, part);
             if (id == 0)
             {
-                Assert.True(part == MaterialPart.Bolt && m.Metal is Metal.Copper or Metal.Bronze, $"{m.Name}: {part} fehlt");
+                // Bolzen nur mit eigenem Schaden (Eisen, Stahl); Rüstung nur aus den vier alten Metallen (Paket Ores)
+                Assert.True(part == MaterialPart.Bolt && m.BoltDamage is null || part is >= MaterialPart.Helmet and <= MaterialPart.Legs && ToolMaterials.Added.Contains(m),
+                    $"{m.Name}: {part} fehlt");
                 continue;
             }
             var def = ItemRegistry.Get(id);

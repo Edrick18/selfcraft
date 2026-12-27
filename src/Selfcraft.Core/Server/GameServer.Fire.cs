@@ -614,6 +614,7 @@ public sealed partial class GameServer
         BlockIds.FurnaceHatch => FireRules.IgniteSecondsFire, // zündet die Zementierkiste dahinter an
         BlockIds.TapHole => FireRules.IgniteSecondsFire,      // Hochofen-Weg B, Teil 2: zündet den Herd daneben an
         BlockIds.SmokePan => FireRules.IgniteSecondsFire,
+        _ when Content.Blasting.Bombs.Of(block) is not null => 1, // Sprengen: Lunte anzünden (auch eine, die ihre verloren hat)
         _ => ContainerRules.KindOf(block) is ContainerKind.Smelter or ContainerKind.Bloomery or ContainerKind.Forge or ContainerKind.BlastFurnace
             or ContainerKind.SteamEngine or ContainerKind.SteamBoiler or ContainerKind.Cementation or ContainerKind.CokeOven or ContainerKind.Finery && !IsLitBlock(block) ? FireRules.IgniteSecondsFire : 0,
     };
@@ -692,6 +693,7 @@ public sealed partial class GameServer
             if (core == pos) return;
             pos = core;
         }
+        if (Content.Blasting.Bombs.Of(block) is not null) { LightBomb(pos); return; } // Sprengen
         if (ContainerAt(pos) is not { } c) return;
         switch (c.Kind)
         {

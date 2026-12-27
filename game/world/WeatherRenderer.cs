@@ -89,7 +89,7 @@ public partial class WeatherRenderer : Node3D
         _coverImage = Image.CreateEmpty(MapSize, MapSize, false, Image.Format.Rf);
         _coverTexture = ImageTexture.CreateFromImage(_coverImage);
 
-        _dropMat = new ShaderMaterial { Shader = new Shader { Code = DropShader }, RenderPriority = 1 };
+        _dropMat = new ShaderMaterial { Shader = new Shader { Code = DropShader }, RenderPriority = 2 }; // über dem Regen in der Ferne (FarRain)
         _dropMat.Put("cover", _coverTexture);
         _dropMat.Put("box", new Vector3(Box, BoxHeight, Box));
         var drops = _drops = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new QuadMesh { Size = Vector2.One }, InstanceCount = Drops };
@@ -102,7 +102,7 @@ public partial class WeatherRenderer : Node3D
             CustomAabb = new Aabb(new Vector3(-1e5f, -1e3f, -1e5f), new Vector3(2e5f, 2e3f, 2e5f)),
         });
 
-        _splashMat = new ShaderMaterial { Shader = new Shader { Code = SplashShader }, RenderPriority = 1 };
+        _splashMat = new ShaderMaterial { Shader = new Shader { Code = SplashShader }, RenderPriority = 2 };
         _splashMat.Put("cover", _coverTexture);
         _splashMat.Put("box", SplashBox);
         var splashes = _splashes = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new QuadMesh { Size = Vector2.One }, InstanceCount = Splashes };

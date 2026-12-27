@@ -351,7 +351,7 @@ public static partial class Models
         or BlockIds.FineryForgeLit or BlockIds.FurnaceHatch or BlockIds.BlastHearth or BlockIds.BlastHearthLit;
 
     /// <summary>Mauern, die als Teil eines Ofens Sockel, Anker und Krone bekommen.</summary>
-    public static bool IsOvenMasonry(ushort id) => id == BlockIds.FireBrickWall;
+    public static bool IsOvenMasonry(ushort id) => Content.OreIds.IsFurnaceWall(id);
 
     /// <summary>Modelle, die sich nach den Nachbarn richten (Windwand der Esse, Krone des obersten Kamins).</summary>
     public static bool HasOvenContext(ushort id) => id is BlockIds.Forge or BlockIds.ForgeLit or BlockIds.BloomeryChimney;
@@ -707,7 +707,7 @@ public static partial class Models
         {
             if (dx == 0 && dy == 0 && dz == 0) continue;
             ushort b = at(cx + dx, cy + dy, cz + dz);
-            if (b == BlockIds.FireBrickWall) continue;
+            if (Content.OreIds.IsFurnaceWall(b)) continue;
             if (b is BlockIds.CokeOvenDoor or BlockIds.CokeOvenDoorLit && dy == 0 && System.Math.Abs(dx) + System.Math.Abs(dz) == 1 && doors++ == 0)
                 continue;
             return false;
@@ -732,7 +732,10 @@ public static partial class Models
         for (int dy = 1; dy <= 2; dy++)
         for (int dz = -1; dz <= 1; dz++)
         for (int dx = -1; dx <= 1; dx++)
-            if (at(hx + dx, hy + dy, hz + dz) != (dx == 0 && dz == 0 ? BlockIds.Air : BlockIds.FireBrickWall)) return false;
+        {
+            ushort b = at(hx + dx, hy + dy, hz + dz);
+            if (dx == 0 && dz == 0 ? b != BlockIds.Air : !Content.OreIds.IsFurnaceWall(b)) return false;
+        }
         return true;
     }
 
@@ -751,10 +754,10 @@ public static partial class Models
         for (int dz = -1; dz <= 1; dz++)
         for (int dx = -1; dx <= 1; dx++)
         {
-            if (at(cx + dx, cy + 1, cz + dz) != BlockIds.FireBrickWall) return false;
+            if (!Content.OreIds.IsFurnaceWall(at(cx + dx, cy + 1, cz + dz))) return false;
             if (dx == 0 && dz == 0) continue;
             ushort b = at(cx + dx, cy, cz + dz);
-            if (b != BlockIds.FireBrickWall && !((dx == 0 || dz == 0) && b == BlockIds.FurnaceHatch)) return false;
+            if (!Content.OreIds.IsFurnaceWall(b) && !((dx == 0 || dz == 0) && b == BlockIds.FurnaceHatch)) return false;
         }
         return true;
     }

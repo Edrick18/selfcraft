@@ -244,7 +244,7 @@ public static class Hunting
     public static Projectile? ProjectileOf(ushort id) => ProjectileByItem.GetValueOrDefault(id);
 
     /// <summary>Werte des Geschosses (Pfeil, Bolzen oder Speer), oder null.</summary>
-    public static ShotInfo? Of(ushort id) => ProjectileOf(id)?.Shot;
+    public static ShotInfo? Of(ushort id) => ProjectileOf(id)?.Shot ?? Content.Thrown.ThrownItems.ShotOf(id); // Wurfgeschosse (Content/Thrown)
 
     public static bool IsBow(ushort id) => LauncherOf(id) is { Crossbow: false };
 
@@ -281,7 +281,7 @@ public static class Hunting
     public static string Signed(float bonus) => (bonus < 0 ? "−" : "+") + $"{System.Math.Abs(bonus):0.##}";
 
     /// <summary>Wird mit gehaltener rechter Maustaste geschossen oder geworfen.</summary>
-    public static bool IsRanged(ushort id) => LauncherOf(id) is not null || IsSpear(id);
+    public static bool IsRanged(ushort id) => LauncherOf(id) is not null || IsSpear(id) || Content.Thrown.ThrownItems.IsThrown(id);
 
     /// <summary>So lange (Sekunden) muss man damit mindestens spannen, laden oder ausholen.</summary>
     public static double MinDraw(ushort id) => LauncherOf(id)?.MinDraw ?? Of(id)?.MinDraw ?? 0;

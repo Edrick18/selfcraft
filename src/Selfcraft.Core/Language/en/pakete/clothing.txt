@@ -1,0 +1,81 @@
+abgewetzt
+	shabby
+Abnutzung
+	Wear
+Aus einem Bärenpelz mit dem Messer zugeschnitten; daraus werden Rüstungsteile
+	Cut from a bear pelt with a knife; armor parts are made from it
+Aus gegerbtem Leder und Zwirn. Wärmt wenig, aber die Hände bleiben frei von Kälte
+	Of tanned leather and cord. Gives little warmth, but keeps the cold off your hands
+Aus Rohfell und Zwirn: die warmen Fäustlinge für den Winter
+	Of rawhide and cord: the warm mittens for winter
+Beim Zerlegen eines erlegten Braunbären (mit dem Messer am Kadaver)
+	When butchering a slain brown bear (use a knife on the carcass)
+Beim Zerlegen eines erlegten Eisbären (mit dem Messer am Kadaver)
+	When butchering a slain polar bear (use a knife on the carcass)
+Beim Zerlegen eines erlegten Schwarzbären (mit dem Messer am Kadaver)
+	When butchering a slain black bear (use a knife on the carcass)
+Bis sie halb abgenutzt ist, wärmt sie voll, danach immer weniger; Imkerkleidung hält dann auch weniger Stiche ab.
+	Until it is half worn out it keeps you fully warm, after that less and less; the beekeeping clothes then also stop fewer stings.
+# {0} PiecesPerPelt
+Der Behelfspanzer aus Holzscheiten, Trockengras und Zwirn ist die erste Rüstung, Holzlamellen decken alle Stellen. Beim Zerlegen eines erwachsenen Bären fällt ein Pelz an; mit dem Messer wird er zu {0} Fellstücken, daraus näht man die Teile der Fellrüstung. Fellteile und Behelfspanzer brauchen kein Polster darunter, Holzlamellen schon. Fellrüstung wärmt.
+	The makeshift armor of firewood, dry grass and cord is the first armor; wooden lamellae cover every spot. Butchering an adult bear yields a pelt; with a knife it becomes {0} pieces of fur, from which you sew the parts of the fur armor. Fur parts and makeshift armor need no padding underneath, wooden lamellae do. Fur armor keeps you warm.
+Die wärmste Überschicht, über Hemd und unter der Rüstung
+	The warmest outer layer, over the shirt and under the armor
+Ein dicker Pelz um die Schultern: wärmt stark
+	A thick pelt around the shoulders: keeps you very warm
+Ein gewebtes Tuch mit Kopfloch für die Schulter
+	A woven cloth with a hole for the head, worn on the shoulders
+Ein Tuch vor Mund und Nase gegen Kälte
+	A cloth over mouth and nose against the cold
+Ein Umhang für die Schulter, über Kleidung und Rüstung
+	A cape for the shoulders, over clothing and armor
+Eine Maske aus Birkenholz mit Sehschlitzen, darunter ein Tuch
+	A birch wood mask with slits to see through, with a cloth underneath
+Fellfäustlinge
+	Fur mittens
+Gesichtstuch
+	Face cloth
+getragen
+	worn
+# {0} Garments.WearHours:0
+Getragene Kleidung wird mit der Zeit fadenscheinig: nach {0} Spielstunden ist sie ganz abgetragen. Treffer nutzen sie zusätzlich ab.
+	Clothing you wear gets threadbare over time: after {0} game hours it is completely worn out. Hits wear it down too.
+gut erhalten
+	in good shape
+Holz und Bärenfell
+	Wood and bear fur
+in Fetzen
+	in tatters
+Kleidung hat acht Felder im Charakterfenster (~character~): Kopf, Oberkörper, Beine, Füße, Hände, Mantel, Schulter und Gesicht. Der Mantel kommt über das Hemd, der Umhang oder Überwurf über Kleidung und Rüstung.
+	Clothing has eight slots in the character window (~character~): head, torso, legs, feet, hands, coat, shoulder and face. The coat goes over the shirt, the cape or wrap over clothing and armor.
+Kleidung zerfällt nie: Auch ein Fetzen lässt sich noch flicken.
+	Clothing never falls apart: even a rag can still be mended.
+Kleidung, Flicken und Fellrüstung
+	Clothing, mending and fur armor
+Lederhandschuhe
+	Leather gloves
+Leinenumhang
+	Linen cape
+# {0} Garments.MendShare * 100:0, {1} Garments.MendUses
+Mit dem Nähzeug am Mauszeiger auf das Kleidungsstück klicken, im Inventar oder am Körper. Das bessert den Zustand um {0} % aus und kostet {1} Anwendungen des Nähzeugs. Rüstung flickt man weiter am Rüstungsständer.
+	With the sewing kit on the cursor, click the piece of clothing, in the inventory or on your body. This repairs {0} % of its condition and uses {1} charges of the sewing kit. Armor is still mended at the armor stand.
+Parka
+	=
+Pelzüberwurf
+	Fur wrap
+Poncho
+	=
+Rüstung|Schutz|Schutzstufe|Treffer je Teil
+	Armor|Protection|Protection level|Hits per part
+Schneemaske
+	Snow mask
+Stück|Feld|wärmt|Haltbarkeit
+	Piece|Slot|warms|Durability
+zerschlissen
+	ragged
+# {0} bear.Name
+{0}enfellstück
+	{0} fur piece
+# {0} bear.Name
+{0}enpelz
+	{0} pelt

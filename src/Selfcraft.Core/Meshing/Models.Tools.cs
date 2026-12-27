@@ -45,6 +45,8 @@ public static partial class Models
     /// <param name="tempered">Angelassen: Schneide, Spitze oder Bahn strohgelb mit blassblauem Saum (Models.Quench.cs).</param>
     private static List<ModelBox>? BuildTool(ushort itemId, bool tempered = false)
     {
+        if (PackTool(itemId, tempered) is { } packed) return packed; // Paket Tools: Schere, Schraubenschlüssel, Grunzstock
+        if (Content.OreIds.PickMetal(itemId) is { } own) return OrePickTool(own); // Paket Ores (Content/Ores/Models.Ores.cs)
         if (Hunting.LauncherOf(itemId) is { } launcher) return LauncherShape(launcher, 0, false);
         if (BenchToolBody(itemId) is { } benchTool) return benchTool; // Löffelbohrer und Feile (Models.WeaponBench.cs)
         if (Calibers.Of(itemId) is not null) return null; // Kugel und Schrot sind kein Werkzeug

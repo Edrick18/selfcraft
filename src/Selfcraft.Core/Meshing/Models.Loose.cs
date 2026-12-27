@@ -40,6 +40,7 @@ public static partial class Models
                 case Minerals.LooseMagnetite: LooseLumps(list, id, variant, Minerals.Tile(Minerals.TileMagnetiteLump), 3, 1.3f, 2.2f, 0.95f, 3, OreLumpScale); break;
                 case Minerals.LoosePyrite: LooseLumps(list, id, variant, Minerals.Tile2(Minerals.Tile2PyriteLump), 3, 1.2f, 2.0f, 0.95f, 3, OreLumpScale); break;
                 case Minerals.LooseCerussite: LooseLumps(list, id, variant, Minerals.Tile2(Minerals.Tile2CerussiteLump), 2, 1.3f, 2.2f, 0.65f, 4, OreLumpScale); break;
+                case Content.OreIds.LooseObsidian: LooseLumps(list, id, variant, BlockRegistry.Get(id).TileSide, 3, 1.4f, 2.4f, 0.7f, 5); break; // Paket Ores
                 default:
                 {
                     // Form des Gesteins: Schiefer und Tonstein brechen in flache Platten, Basalt in kantige Brocken, Konglomerat zerfällt in Kiesel

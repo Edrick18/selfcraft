@@ -30,7 +30,10 @@ public static class ArmorFormTiles
     /// <summary>Imkerkleidung: helles, dicht gewebtes Leinen, der Schleier (ein Netz mit Löchern), weiches Handschuhleder.</summary>
     public const int Canvas = 49, Veil = 50, Glove = 51;
 
-    public const int Count = 52;
+    /// <summary>Paket Kleidung (<c>Content/Clothing/TextureAtlas.Clothing.cs</c>): Parka, Poncho, Holz und Bärenfelle.</summary>
+    public const int Parka = 52, Poncho = 53, MaskWood = 54, BrownPelt = 55, BlackPelt = 56, PolarPelt = 57, PeltSkin = 58, Wood = 59, WoodDark = 60;
+
+    public const int Count = 61;
 
     /// <summary>Die Kachel Nummer <paramref name="k"/> (0 bis <see cref="Count"/> − 1) im Atlas.</summary>
     public static int Tile(int k) => BlockRegistry.TileFormArmor0 + k;
@@ -85,7 +88,7 @@ public static partial class TextureAtlas
             ArmorFormTiles.Canvas => ArmorCanvas(x, y),
             ArmorFormTiles.Veil => ArmorVeil(x, y),
             ArmorFormTiles.Glove => ArmorGlove(x, y),
-            _ => null,
+            _ => ClothingTexel(k, x, y),
         };
     }
 

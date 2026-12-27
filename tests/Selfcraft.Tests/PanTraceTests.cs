@@ -125,7 +125,7 @@ public static class PanTraceTests
         // die Probe sagt genau das, was man sieht
         var sample = Panning.Sample(Levels(copper: 1, tin: 2, iron: 4, coal: 5));
         byte u = OreTraces.Unknown;
-        Assert.Equal(string.Join(" ", new byte[] { u, 2, 4, 4, u, u, 0, u, 0, 0, 0, u, 0 }), string.Join(" ", sample), "Kupfer geht als vierte Sorte unter: unbekannt, nicht „nichts“");
+        Assert.Equal(string.Join(" ", new byte[] { u, 2, 4, 4, u, u, 0, u, 0, 0, 0, u, 0, u, u }), string.Join(" ", sample), "Kupfer geht als vierte Sorte unter: unbekannt, nicht „nichts“");
         Assert.True(Enumerable.Range(0, 6).SelectMany(l => Panning.Sample(Levels(l, l, l, l, l))).All(l => l is 0 or 2 or 4 or OreTraces.Unknown), "nur nichts, etwas, viel");
     }
 

@@ -18,7 +18,7 @@ public partial class PlayerController
         SolderAim = null;
         if (TargetCreature is not null || Target is not { } t || _client.World.GetBlock(t.Block) is var id && !Chips.IsTable(id)) return;
         if (!_client.Solders.TryGetValue(t.Block, out var view) || view.Board == 0) return;
-        int spot = Soldering.Pick(t.Block, Modern.FacingOf(id), _body.Eye, _body.LookDirection);
+        int spot = Soldering.Pick(t.Block, Modern.FacingOf(id), AimEye, AimLook);
         if (spot >= 0) SolderAim = (t.Block, spot, _ironDown);
     }
 

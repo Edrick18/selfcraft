@@ -270,6 +270,7 @@ public static partial class TextureAtlas
 
     private static (byte R, byte G, byte B, byte A) ArmorPartTexel(ArmorPartInfo part, int px, int py)
     {
+        if (part.Form == ArmorForm.Pelt || part.Stuff == ArmorStuff.Wood) return ClothingPartTexel(part, px, py); // Content/Clothing
         switch (part.Form)
         {
             case ArmorForm.Visor: return VisorTexel(part.Stuff, px, py);

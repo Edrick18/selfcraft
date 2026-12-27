@@ -291,7 +291,7 @@ public static class MineralsTests
         Assert.True(In()[vessel].Id == ItemIds.Crucible && In().Skip(Casting.ContentFirst).Take(Casting.ContentSlots).Sum(s => s.Count) == 2, "der Tiegel bleibt, zwei Pyrit ebenso");
     });
 
-    private static void Run(Action<GameServer, GameClient, Action, BlockPos> body)
+    internal static void Run(Action<GameServer, GameClient, Action, BlockPos> body)
     {
         string dir = Path.Combine(Path.GetTempPath(), "selfcraft-test-" + Guid.NewGuid().ToString("N")[..8]);
         try

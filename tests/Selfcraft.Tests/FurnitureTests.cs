@@ -350,6 +350,38 @@ public static class FurnitureTests
         return false;
     }
 
+    /// <summary>Ohne Möbel auf den Boden (G): Alle sehen es, auch wer später kommt; Laufen, ein Hieb und Weggehen beenden es.</summary>
+    [Test]
+    public static void ThePlayerSitsOnTheGroundAndOthersSeeIt()
+    {
+        using var rig = OnFloor();
+        var here = rig.At(2).Center with { Y = rig.O.Y };
+        rig.Client.SendMove(here, 0, 0);
+        Assert.Eventually(() => rig.Server.PositionForTest("Anna") is { } at && (at - here).Length < 0.01, rig.Pump, "Anna steht da");
+        rig.Client.SitDown();
+        Assert.Eventually(() => rig.Client.OnFloor, rig.Pump, "sitzt auf dem Boden");
+        Assert.True(rig.Client.OwnSeat is null, "auf keinem Möbel");
+        using var bert = GameClient.Connect("127.0.0.1", rig.Server.Port, "Bert", TimeSpan.FromSeconds(10));
+        void Both() { rig.Pump(); bert.Poll(_ => { }); }
+        Assert.Eventually(() => bert.FloorSitters.Contains(rig.Client.PlayerId), Both, "wer später kommt, sieht Anna sitzen");
+        rig.Client.SendMove(here + new Vec3d(0.2, 0, 0), 1, 0);
+        Assert.True(!Moves(rig, () => !rig.Client.OnFloor), "ein Zucken und umsehen: sie sitzt noch");
+        rig.Client.SendMove(here + new Vec3d(1.5, 0, 0), 1, 0);
+        Assert.Eventually(() => !rig.Client.OnFloor && bert.FloorSitters.Count == 0, Both, "wer losläuft, ist aufgestanden");
+        rig.Client.SitDown();
+        Assert.Eventually(() => bert.FloorSitters.Contains(rig.Client.PlayerId), Both, "sitzt wieder");
+        rig.Client.StandUp(SitMsg.Anywhere);
+        Assert.Eventually(() => !rig.Client.OnFloor && bert.FloorSitters.Count == 0, Both, "und steht auf, wann sie will");
+        rig.Client.SitDown();
+        Assert.Eventually(() => rig.Client.OnFloor, rig.Pump, "sitzt");
+        rig.Server.AttackPlayerForTest("Anna", 1, rig.At(1).Center);
+        Assert.Eventually(() => !rig.Client.OnFloor && bert.FloorSitters.Count == 0, Both, "ein Hieb: sie springt auf");
+        bert.SitDown();
+        Assert.Eventually(() => rig.Client.FloorSitters.Contains(bert.PlayerId), Both, "jetzt sitzt Bert");
+        bert.Dispose();
+        Assert.Eventually(() => rig.Client.FloorSitters.Count == 0, rig.Pump, "geht er, ist er weg");
+    }
+
     [Test]
     public static void OneSeatOnePlayer()
     {

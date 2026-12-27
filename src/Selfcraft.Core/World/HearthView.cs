@@ -25,6 +25,9 @@ public readonly record struct HearthView(bool Lit, bool Hot, int Degrees, int Te
     /// <summary>So viel Erz und Holzkohle nimmt der Rennofen aus der Hand: genau einen vollen Brand.</summary>
     public const int FullOre = Smithing.MaxBlooms * Smithing.OrePerBloom, FullCoal = Smithing.MaxBlooms;
 
+    /// <summary>Ein voller Brand Meteoreisen (Paket Erze). Brennt er, steht am Rennofen <see cref="Hot"/>.</summary>
+    public const int FullMeteor = Smithing.MaxBlooms * Content.OreMetals.MeteorPerIngot;
+
     public int Pack() => (Lit ? 1 : 0) | (Hot ? 2 : 0) | System.Math.Clamp((int)System.Math.Round(Degrees / 10.0), 0, 255) << 2
                          | System.Math.Clamp(Tenths, 0, 511) << 10 | System.Math.Clamp(Blooms, 0, 15) << 19 | (Stamp & 255) << 23;
 
@@ -69,12 +72,14 @@ public readonly record struct HearthView(bool Lit, bool Hot, int Degrees, int Te
         ItemStack At(int i) => shown is not null && i < shown.Count ? shown[i] : ItemStack.Empty;
         static string Blooms(int n) => n == 1 ? "1 Luppe" : $"{n} Luppen";
         static string Of(int n, int full) => n > full ? $"{n}" : $"{n} von {full}"; // alte Spielstände hatten mehr darin
+        static string Ingots(int n) => $"{n} {ItemRegistry.Get(Metals.Ingot(Metal.MeteoricIron)).Name}";
         var v = In(shown, BloomeryState);
         var lines = new List<string>();
-        if (v.Lit) lines.Add($"Brennt: {Blooms(v.Blooms)}, {v.Hours}.");
-        if (At(Bloom) is { IsEmpty: false } done) lines.Add($"Fertig: {Blooms(done.Count)}" + (Heat.GlowStep(Heat.Of(done)) > 0 ? ", glühend" : ""));
+        if (v.Lit) lines.Add($"Brennt: {(v.Hot ? Ingots(v.Blooms) : Blooms(v.Blooms))}, {v.Hours}.");
+        if (At(Bloom) is { IsEmpty: false } done) lines.Add($"Fertig: {(done.Id == ItemIds.Bloom ? Blooms(done.Count) : Ingots(done.Count))}" + (Heat.GlowStep(Heat.Of(done)) > 0 ? ", glühend" : ""));
         int ore = At(Ore).Count, coal = At(Coal).Count;
-        if (ore + coal > 0) lines.Add($"Eisenerz: {Of(ore, FullOre)} · Holzkohle: {Of(coal, FullCoal)}");
+        if (At(Ore).Id == Content.OreIds.MeteorChunk) lines.Add($"Meteoreisen: {Of(ore, FullMeteor)} · Holzkohle: {Of(coal, FullCoal)}");
+        else if (ore + coal > 0) lines.Add($"Eisenerz: {Of(ore, FullOre)} · Holzkohle: {Of(coal, FullCoal)}");
         return lines.Count > 0 ? string.Join("\n", lines) : "Leer";
     }
 

@@ -42,11 +42,17 @@ public static class FarMesher
     /// <summary>So viele Chunk-Säulen hat eine Kachel je Seite.</summary>
     public static int Columns(FarKey key) => key.Span / WorldConstants.ChunkSize;
 
+    /// <summary>
+    /// Hinter dem Komma der Kachelnummer steht, was der Fern-Shader je Block mit der Kachel darf, wie nahebei (<see cref="TextureAtlas.Orientation"/>): nichts
+    /// (Bretter, Mauerwerk), sie spiegeln, sie auch drehen; oder sie ist Laub, auch ungefärbtes. Die Nummer selbst bleibt beim Runden dieselbe.
+    /// </summary>
+    public const float MarkFixed = 1 / 16f, MarkMirrors = 3 / 16f, MarkTurns = 5 / 16f, MarkLeaves = 7 / 16f;
+
     /// <summary>Was eine Fläche ausmacht, ehe sie im Netz liegt.</summary>
     private struct Look
     {
         public int Tile, Tint;
-        public float Shade, Sky, Growth;
+        public float Shade, Sky, Growth, Mark;
         public SideLook Kind;
     }
 
@@ -55,6 +61,8 @@ public static class FarMesher
         /// <summary>Oberkante des Bodens und des Ganzen samt Krone, Unterkante der Krone, Wasserblock (0 ohne) und Kronen als Summe von Nordwesten her.</summary>
         public readonly int[] Ground = new int[Row * Row], Top = new int[Row * Row], Root = new int[Row * Row], Water = new int[Row * Row], Crowns = new int[(Row + 1) * (Row + 1)];
         public readonly ushort[] Block = new ushort[Row * Row];
+        /// <summary>Um so viele Blöcke senken die Kegel der Nadelbäume die Krone einer Zelle (<see cref="Taper"/>).</summary>
+        public readonly byte[] Cut = new byte[Row * Row];
         public readonly Look[] Looks = new Look[N * N];
         /// <summary>Farbkennung je Zelle für den Boden und das Laub, 0 = noch nicht gerechnet.</summary>
         public readonly int[] Green = new int[N * N], Leafy = new int[N * N];
@@ -90,6 +98,7 @@ public static class FarMesher
         for (int f = 2; f < 6; f++)
             if ((sides >> f - 2 & 1) != 0) AddSides(tile, s, opaque, f);
         AddStems(tile, s, opaque, sides);
+        AddTips(tile, s, opaque, sides);
         AddWater(tile, s, liquid, sides);
         return (opaque, liquid);
     }
@@ -136,6 +145,7 @@ public static class FarMesher
             airy |= s.Airy[i] = bottom > root;
             (s.Ground[i], s.Water[i], s.Block[i], s.Root[i]) = (ground, water, block, System.Math.Max(root, bottom));
         }
+        if (tile.Key.Level == 0) Taper(tile, s);
         LightUnder(s, tile.Key.Cell, airy);
         for (int z = 0; z < Row; z++)
         for (int x = 0, sum = 0; x < Row; x++)
@@ -143,6 +153,68 @@ public static class FarMesher
             int i = z * Row + x;
             if (s.Crown[i]) sum++;
             s.Crowns[(z + 1) * (Row + 1) + x + 1] = s.Crowns[z * (Row + 1) + x + 1] + sum;
+        }
+    }
+
+    // ---------------- Nadelbäume ----------------
+
+    /// <summary>
+    /// Nadelbäume, deren Kronen nach oben spitz zulaufen. Eine Zelle kennt nur eine Höhe und verliert die schmale Spitze (<c>TerrainGenerator.FarCell</c>), ganze
+    /// Bestände standen darum als flache Klötze da. In der feinsten Stufe, die an das echte Land grenzen kann, werden die Zellen darum zum Rand der Krone hin und
+    /// weg vom Stamm niedriger, um Anteile ihrer Dicke, und hier und da um einen Block mehr; über dem Stamm steht eine Spitze (<see cref="AddTips"/>).
+    /// </summary>
+    public static bool IsNeedle(ushort leaves) => leaves is BlockIds.PineLeaves or BlockIds.LarchLeaves or BlockIds.RedwoodLeaves or BlockIds.MedCypressLeaves;
+
+    /// <summary>So viele Blöcke ragt die Spitze eines Nadelbaums über seine Zelle.</summary>
+    private const int TipHeight = 1;
+
+    /// <summary>Welcher Anteil der Krone oben fehlt: gleich neben dem Stamm, weiter weg und am Rand.</summary>
+    private const float NearDrop = 0.15f, FarDrop = 0.3f, RimDrop = 0.45f;
+
+    private static void Taper(FarTile tile, Scratch s)
+    {
+        for (int z = 0, i = 0; z < Row; z++)
+        for (int x = 0; x < Row; x++, i++)
+        {
+            s.Cut[i] = 0;
+            if (!s.Crown[i] || !IsNeedle(tile.Leaves[i]) || tile.Wood[i] != 0) continue;
+            // Je weiter vom Stamm, desto niedriger; ohne Stamm in der Nähe (dichter Bestand) wie gleich daneben
+            int near = 0;
+            bool rim = false;
+            for (int dz = -2; dz <= 2; dz++)
+            for (int dx = -2; dx <= 2; dx++)
+            {
+                int nx = x + dx, nz = z + dz;
+                if ((uint)nx >= Row || (uint)nz >= Row) continue;
+                int n = nz * Row + nx, d = System.Math.Max(System.Math.Abs(dx), System.Math.Abs(dz));
+                if (tile.Wood[n] != 0 && IsNeedle(tile.Leaves[n])) near = near == 0 ? d : System.Math.Min(near, d);
+                rim |= System.Math.Abs(dx) + System.Math.Abs(dz) == 1 && !s.Crown[n];
+            }
+            float share = rim ? RimDrop : near > 1 ? FarDrop : NearDrop;
+            int ragged = Hashing.Unit(0x7ee5, tile.Key.MinX + (x - 1) * tile.Key.Cell, 0, tile.Key.MinZ + (z - 1) * tile.Key.Cell) < 0.3 ? 1 : 0;
+            s.Cut[i] = (byte)System.Math.Min(255, (int)MathF.Round((s.Top[i] - s.Root[i]) * share) + ragged);
+        }
+        for (int i = 0; i < s.Cut.Length; i++)
+            if (s.Cut[i] != 0) s.Top[i] = System.Math.Max(s.Top[i] - s.Cut[i], s.Root[i] + 1);
+    }
+
+    /// <summary>Die Spitzen: ein Block breit über dem Stamm, wie nahebei.</summary>
+    private static void AddTips(FarTile tile, Scratch s, MeshData m, int sides)
+    {
+        if (tile.Key.Level != 0) return;
+        int cell = tile.Key.Cell;
+        for (int cz = 0; cz < N; cz++)
+        for (int cx = 0; cx < N; cx++)
+        {
+            int i = FarTile.At(cx, cz);
+            if (tile.Wood[i] == 0 || !s.Crown[i] || s.Hidden[cz * N + cx] || !IsNeedle(tile.Leaves[i])) continue;
+            int at = tile.Stem[i], x = cx * cell + (at & 7), z = cz * cell + (at >> 3 & 7), foot = s.Top[i], head = System.Math.Min(foot + TipHeight, WorldConstants.WorldHeight);
+            if (head <= foot) continue;
+            Paint(tile, s, i, cx, cz, tile.Leaves[i], top: false, out var look);
+            for (int f = 2; f < 6; f++)
+                if ((sides >> f - 2 & 1) != 0) Put(m, tile.Key, f, x, foot, z, x + 1, head, z + 1, look);
+            look.Shade = LeafTop;
+            Put(m, tile.Key, 0, x, head - 1, z, x + 1, head, z + 1, look);
         }
     }
 
@@ -517,6 +589,7 @@ public static class FarMesher
         look = new Look { Tile = top ? def.TileTop : def.TileSide, Sky = 1, Shade = LeafSide, Kind = leaves ? SideLook.Leaves : bank ? SideLook.Bank : SideLook.Plain };
         if (leaves)
         {
+            look.Mark = MarkLeaves;
             if (!tinted) return;
             ref int tone = ref s.Leafy[cz * N + cx];
             if (tone == 0) tone = Code(tile, i, leaves: true, TreeTone(wx, wz, System.Math.Max(8, cell * 2)));
@@ -546,6 +619,7 @@ public static class FarMesher
             look.Tint = green;
         }
         if ((top || bank) && s.Water[i] == 0 && id != BlockIds.SnowLayer && BlockIds.IsLandCover(id)) look.Growth = Growth(tile, s, i, cell, id) / (top ? 1 : 2);
+        look.Mark = Orientations[look.Tile] switch { 0 or 4 => MarkFixed, 2 or 5 => MarkTurns, _ => MarkMirrors };
     }
 
     private static int Code(FarTile tile, int i, bool leaves, int level) =>
@@ -639,6 +713,7 @@ public static class FarMesher
             if (face.Nx == 0) px += cx == 0 ? -lap : lap;
             if (face.Nz == 0) pz += cz == 0 ? -lap : lap;
             AddVertex(m, px, py, pz, nx, ny, nz, u, v, tile, false, shade, look.Sky, 0);
+            m.Layers[^1] = tile + look.Mark;
             m.Tints[^1] = look.Tint;
         }
         for (int k = 0; k < 6; k++) m.Indices.Add(b + MeshParts.TwoSides[k]);

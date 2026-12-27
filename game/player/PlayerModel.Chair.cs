@@ -11,11 +11,15 @@ public sealed partial class PlayerModel
     /// Auf einem Möbel, die Füße im Ursprung (wo sie auch im Stehen wären). <paramref name="handsFree"/>: Die Hände ruhen auf Schenkeln oder Armlehnen;
     /// sonst hält sie, wer die Arme führt. In jedem Bild aufrufen, statt <see cref="SetLegs"/>.
     /// </summary>
-    public void PoseChair(SeatDef seat, bool handsFree)
+    public void PoseChair(SeatDef seat, bool handsFree) => PoseSitting(SitMotion.Pose(seat), handsFree, bags: false);
+
+    /// <summary>Auf dem Boden, wie <see cref="PoseChair"/>; dort steckt nichts in einer Lehne, die Taschen bleiben an.</summary>
+    public void PoseFloor(bool handsFree) => PoseSitting(SitMotion.Floor(), handsFree, bags: true);
+
+    private void PoseSitting(SeatPose pose, bool handsFree, bool bags)
     {
         (_seated, _seatTicks) = (true, Time.GetTicksMsec());
-        CarryBags(false);
-        var pose = SitMotion.Pose(seat);
+        CarryBags(bags);
         BendArms(handsFree);
         float hip = PlayerShapes.JointAt(Bone.HipRight, Look.Build).Y, drop = hip - pose.HipHeight;
         var turn = new Basis(Vector3.Right, -pose.Lean);

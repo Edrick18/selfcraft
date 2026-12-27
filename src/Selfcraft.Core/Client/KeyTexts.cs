@@ -110,6 +110,7 @@ public static partial class KeyTexts
         KeyCodes.KpAdd => Lang.Say("Ziffernblock +"),
         >= KeyCodes.Kp0 and <= KeyCodes.Kp9 => Lang.Say($"Ziffernblock {code - KeyCodes.Kp0}"),
         >= KeyCodes.F1 and <= KeyCodes.F35 => 'F' + (code - KeyCodes.F1 + 1).ToString(),
+        >= KeyCodes.CharFirst => ((char)(code - KeyCodes.CharFirst)).ToString(),
         _ => Layout?.Invoke(code) is { Length: > 0 } label ? label : code is > 32 and < 127 ? ((char)code).ToString() : Lang.Say($"Taste {code}"),
     };
 

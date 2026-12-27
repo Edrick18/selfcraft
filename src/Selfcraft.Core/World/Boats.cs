@@ -37,6 +37,8 @@ public enum BoatFlags : byte
     Net = 8,   // Schleppnetz ist im Wasser
     Sounder = 16, // Echolot ist angebaut
     NetGround = 32, // Schleppnetz schleift über den Grund
+    Anchor = 64,  // Steinanker ist angebaut (Content/Thrown)
+    Ratlines = 128, // Webleinen am Mast (Content/Thrown)
 }
 
 /// <summary>Ein Bauschritt: So viele Stücke von <paramref name="Item"/> (auch eine Gruppe wie <see cref="Recipes.AnyBoard"/>) kommen an das Boot.
@@ -53,6 +55,13 @@ public sealed record BoatDef(BoatKind Kind, string Name, Epoch Epoch, BoatDrive 
 {
     /// <summary>Plätze: Stelle der Füße im Boot (rechts, hoch, nach hinten). Der erste gehört dem, der fährt.</summary>
     public required Vec3d[] Seats { get; init; }
+
+    /// <summary>Platz oben im Mast, nur mit Webleinen (<see cref="BoatFlags.Ratlines"/>); er zählt nach den anderen.</summary>
+    public Vec3d? Crow { get; init; }
+
+    public int Places => Seats.Length + (Crow is null ? 0 : 1);
+
+    public Vec3d Place(int seat) => Crow is { } crow && seat >= Seats.Length ? crow : Seats[System.Math.Clamp(seat, 0, Seats.Length - 1)];
 
     /// <summary>Felder im Laderaum; 0: keiner.</summary>
     public int Storage { get; init; }
@@ -105,6 +114,7 @@ public static class Boats
         new(BoatKind.SailBoat, "Segelboot", Epoch.Iron, BoatDrive.Sail, 2.75, 0.95, 0.9, 0.42, 8.5, 1.0, 3.2)
         {
             Seats = [new(0, 0.65, 1.75), new(-0.54, 0.35, 0.1), new(0.54, 0.35, 0.1), new(0, 0.35, -1.6)], // wer steuert, sieht über die anderen hinweg
+            Crow = new Vec3d(0.15, 5.45, -0.625), // auf der Saling, über dem Mast geht der Blick frei
             Storage = 12,
             Steps = [new("Spanten", Recipes.AnyLog, 6), new("Planken", Recipes.AnyBoard, 96, Boards.PerBlock), new("Abdichten", ItemIds.Tallow, 4), new("Mast", Recipes.AnyLog, 4),
                 new("Tauwerk", ItemIds.Cordage, 12), new("Segel", ItemIds.Sailcloth, 4)],
@@ -160,7 +170,7 @@ public static class Boats
     }
 
     /// <summary>Wo die Füße des Spielers auf Platz <paramref name="seat"/> sind.</summary>
-    public static Vec3d SeatAt(BoatDef def, int seat, Vec3d boat, double yaw) => ToWorld(boat, yaw, def.Seats[System.Math.Clamp(seat, 0, def.Seats.Length - 1)]);
+    public static Vec3d SeatAt(BoatDef def, int seat, Vec3d boat, double yaw) => ToWorld(boat, yaw, def.Place(seat));
 
     // ---------------- Haken der Gruppe (Modern) ----------------
 

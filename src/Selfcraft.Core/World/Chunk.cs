@@ -59,6 +59,9 @@ public sealed class Chunk
 
     public static int Index(int x, int y, int z) => (y * S + z) * S + x;
 
+    /// <summary>Feld für die Blöcke. Festgehaltene Felder hielten fast doppelt so viel Speicher, ohne belegten Gewinn bei den Bildzeiten.</summary>
+    private static ushort[] NewBlocks() => new ushort[WorldConstants.ChunkVolume];
+
     public ushort Get(int x, int y, int z) => _blocks is null ? _uniform : _blocks[Index(x, y, z)];
 
     public void Set(int x, int y, int z, ushort id)
@@ -66,7 +69,7 @@ public sealed class Chunk
         if (_blocks is null)
         {
             if (id == _uniform) return;
-            var blocks = new ushort[WorldConstants.ChunkVolume];
+            var blocks = NewBlocks();
             Array.Fill(blocks, _uniform);
             _tops = new byte[S * S];
             if (BlockRegistry.Opacity(_uniform) > 0) Array.Fill(_tops, (byte)S);
@@ -275,7 +278,7 @@ public sealed class Chunk
             case FormatDeflateShapesWater:
             case FormatDeflateAll:
             {
-                var blocks = new ushort[WorldConstants.ChunkVolume];
+                var blocks = NewBlocks();
                 var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(blocks.AsSpan());
                 using var ms = new MemoryStream(data[1..].ToArray());
                 using var z = new ZLibStream(ms, CompressionMode.Decompress);

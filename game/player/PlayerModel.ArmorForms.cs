@@ -157,7 +157,7 @@ internal static partial class PlayerShapes
         }
     }
 
-    private static Color Lacing(ToolMaterial m) => m.Style is ToolStyle.Cast or ToolStyle.Refined ? RedCord : Rawhide;
+    private static Color Lacing(ToolMaterial m) => m.Key != "wood" && m.Style is ToolStyle.Cast or ToolStyle.Refined ? RedCord : Rawhide;
 
     /// <summary>
     /// Eine Reihe Lamellen: schmale stehende Plättchen mit gerundetem Kopf, quer durch sie die Schnur und darunter Stiche, mit denen
@@ -232,7 +232,7 @@ internal static partial class PlayerShapes
 
     /// <summary>Bronzene Brigantinen haben gegossene Borten, die anderen Lederkanten.</summary>
     private static (Color Color, float Grain) Edging(ToolMaterial m) =>
-        m.Style == ToolStyle.Cast ? (FormColor(m).Lightened(0.12f), 0.25f) : (Leather, 0.6f);
+        m.Style == ToolStyle.Cast && m.Key != "wood" ? (FormColor(m).Lightened(0.12f), 0.25f) : (Leather, 0.6f);
 
     // ---------------- Rumpf ----------------
 

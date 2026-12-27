@@ -47,15 +47,21 @@ public sealed class Climate
     public static double SeasonalAmplitude(double mean) => 10 + System.Math.Clamp((10 - mean) * 0.3, -6, 8);
 
     /// <summary>Lufttemperatur in °C an einer Stelle zur Zeit des Kalenders.</summary>
-    public double Temperature(int x, int y, int z, GameCalendar calendar)
+    public double Temperature(int x, int y, int z, GameCalendar calendar) =>
+        Air(MeanTemperature(x, z), y, calendar, _settings.Seasons, _settings.HarshWinters);
+
+    /// <summary>
+    /// Lufttemperatur aus dem Jahresmittel einer Stelle, ihrer Höhe und der Zeit. So rechnet auch das Spiel, wo in der Ferne Schnee fällt
+    /// (es kennt nur das Jahresmittel, nicht die Startzahl).
+    /// </summary>
+    public static double Air(double mean, int y, GameCalendar calendar, bool seasons, bool harshWinters)
     {
-        double mean = MeanTemperature(x, z);
         double t = mean;
 
-        if (_settings.Seasons)
+        if (seasons)
         {
             // Am kältesten Mitte Januar, am wärmsten Mitte Juli.
-            t += SeasonFrost.Offset(mean, SeasonFrost.WaveAt(calendar.YearFraction), _settings.HarshWinters);
+            t += SeasonFrost.Offset(mean, SeasonFrost.WaveAt(calendar.YearFraction), harshWinters);
         }
 
         // Am kühlsten gegen 5 Uhr, am wärmsten am Nachmittag.

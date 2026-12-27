@@ -58,6 +58,28 @@ public static class KeyBindTests
         foreach (var (action, bind) in old) Assert.Equal(bind, binds[action], action.ToString());
     }
 
+    /// <summary>Die neuen Tasten liegen, wo Vintage Story sie hat; F1 bis F3 gehören dem Kreativmodus.</summary>
+    [Test]
+    public static void NewKeysLieWhereVintageStoryHasThem()
+    {
+        var binds = new KeyBindings();
+        var expected = new (GameAction, KeyBind)[]
+        {
+            (GameAction.Sit, K('G')), (GameAction.MouseFree, K(KeyCodes.Alt)), (GameAction.ChatWindow, K(KeyCodes.Tab)), (GameAction.Command, K(KeyCodes.Char('/'))),
+            (GameAction.ClientCommand, K(KeyCodes.Char('.'))), (GameAction.Macros, K('M', BindMods.Ctrl)), (GameAction.Camera, K(KeyCodes.F5)),
+            (GameAction.ZoomIn, K(KeyCodes.Char('+'))), (GameAction.ZoomOut, K(KeyCodes.Char('-'))), (GameAction.HideUi, K(KeyCodes.F4)),
+            (GameAction.Coordinates, K('V', BindMods.Ctrl)), (GameAction.BlockInfo, K('B', BindMods.Ctrl)), (GameAction.Hints, K('N', BindMods.Ctrl)),
+            (GameAction.Fullscreen, K(KeyCodes.F11)), (GameAction.Screenshot, K(KeyCodes.F12)), (GameAction.BigScreenshot, K(KeyCodes.F12, BindMods.Ctrl)),
+        };
+        foreach (var (action, bind) in expected) Assert.Equal(bind, binds[action], action.ToString());
+        Assert.Equal("/ . + - Strg+F3 Strg+F12", string.Join(' ', new[] { GameAction.Command, GameAction.ClientCommand, GameAction.ZoomIn, GameAction.ZoomOut, GameAction.Debug, GameAction.BigScreenshot }.Select(a => KeyTexts.Of(binds[a]))), "so stehen sie in den Einstellungen");
+        foreach (var bind in new[] { K(KeyCodes.Char('/')), K(KeyCodes.Char('.')), K(KeyCodes.Alt), K(KeyCodes.Tab) })
+            Assert.Equal((KeyBind?)bind, KeyBind.Read(bind.Write()), bind.Write());
+        foreach (var (code, fly) in new[] { (KeyCodes.F1, GameAction.FlySlower), (KeyCodes.F2, GameAction.FlyFaster), (KeyCodes.F3, GameAction.FlyMode) })
+            Assert.Equal(fly.ToString(), string.Join(", ", KeyActions.All.Where(a => a.Default == K(code)).Select(a => a.Action)), "F1 bis F3 gehören dem Kreativmodus");
+        Assert.Equal(0d, GameOptions.Hints.Default, "Bedienhinweise sind ab Werk aus");
+    }
+
     /// <summary>C öffnet zu Fuß, im Wagen und in Fenstern das Charakterfenster; im Boot bleibt es „Platz wechseln“.</summary>
     [Test]
     public static void TheCharacterKeyLeavesTheBoatSeatAlone()

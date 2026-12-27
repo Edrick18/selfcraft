@@ -54,11 +54,11 @@ public partial class Probe
         }
 
         // Felder: 0–2 Rüstung (Kopf, Körper, Beine), 3–6 Kleidung (Kopf, Oberkörper, Beine, Füße)
-        static ushort[] Clothes(ushort head, ushort torso, ushort legs, ushort shoes) => [0, 0, 0, head, torso, legs, shoes, 0]; // zuletzt die Stirnlampe
+        static ushort[] Clothes(ushort head, ushort torso, ushort legs, ushort shoes) => [0, 0, 0, head, torso, legs, shoes, 0, 0, 0, 0, 0]; // dann Stirnlampe und Zubehör
         static ushort[] Armored(Metal m) =>
         [
             Metals.Armor(m, ArmorPiece.Helmet), Metals.Armor(m, ArmorPiece.Chest), Metals.Armor(m, ArmorPiece.Legs),
-            0, ItemIds.LinenShirt, ItemIds.LinenTrousers, ItemIds.FurBoots, 0,
+            0, ItemIds.LinenShirt, ItemIds.LinenTrousers, ItemIds.FurBoots, 0, 0, 0, 0, 0,
         ];
         ushort[][] sets =
         [

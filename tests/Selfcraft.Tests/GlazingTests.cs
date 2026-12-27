@@ -337,7 +337,10 @@ public static class GlazingTests
         foreach (var shape in Enum.GetValues<MoldShape>())
         {
             Assert.Equal(shape == MoldShape.Pane ? ItemIds.Glass : (ushort)0, Metals.CastResult(shape, Metal.Glass), $"Glas in der Form {Metals.ShapeName(shape)}");
-            Assert.Equal(shape == MoldShape.Ingot ? ItemIds.GoldIngot : (ushort)0, Metals.CastResult(shape, Metal.Gold), $"Gold in der Form {Metals.ShapeName(shape)}");
+            // seit dem Paket Ores gießt man aus Gold auch Werkzeug (wie in Vintage Story)
+            if (shape is MoldShape.Ingot or MoldShape.Pickaxe or MoldShape.Pane)
+                Assert.Equal(shape == MoldShape.Ingot ? ItemIds.GoldIngot : shape == MoldShape.Pickaxe ? ToolMaterials.Id(Metal.Gold, MaterialPart.Pickaxe) : (ushort)0,
+                    Metals.CastResult(shape, Metal.Gold), $"Gold in der Form {Metals.ShapeName(shape)}");
         }
         Assert.True(Metals.CastResult(MoldShape.Pane, Metal.Copper) == 0 && Metals.CastResult(MoldShape.Pane, Metal.CastIron) == 0, "die Scheibenform ist nur für Glas");
         Assert.True(Workpieces.Making(ItemIds.RawPaneMold).Count() == 1 && FireRules.Fired(ItemIds.RawPaneMold) == ItemIds.PaneMold && Metals.MoldOf(ItemIds.PaneMold) == MoldShape.Pane, "Form aus Ton");
@@ -473,8 +476,8 @@ public static class GlazingTests
     public static void RestOfTheLandIsUnchanged()
     {
         int c = WorldConstants.WorldCenter, changed = 0;
-        var gen = new TerrainGenerator(4711) { RichLodes = false }; // der Zuwachs der Lager kommt danach und nimmt, was die Gänge frei lassen (RichLodeTests)
-        var plain = new TerrainGenerator(4711) { Seams = false, RichLodes = false };
+        var gen = new TerrainGenerator(4711) { RichLodes = false, OreContent = false }; // der Zuwachs der Lager kommt danach und nimmt, was die Gänge frei lassen (RichLodeTests)
+        var plain = new TerrainGenerator(4711) { Seams = false, RichLodes = false, OreContent = false };
         var seams = gen.SeamsNear(c, c, 600).ToList();
         Assert.True(seams.Count > 3, "Gänge in der Nähe der Weltmitte");
         var columns = seams.Take(4).Select(s => new BlockPos(s.X, 0, s.Z).Chunk).Append(new BlockPos(c, 0, c).Chunk);

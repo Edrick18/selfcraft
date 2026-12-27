@@ -6,6 +6,10 @@
 #   .\start.ps1 -Exe       Ordner zum Doppelklicken bauen: build\Selfcraft\Selfcraft.exe (anderer Ort mit -ExeDir).
 #                          Er hat eine eigene Kopie von allem, also läuft er weiter, während hier gebaut wird, und auch auf
 #                          Rechnern ohne Godot und .NET. Mit -Zip entsteht daneben Selfcraft-Windows.zip zum Weitergeben.
+#   .\start.ps1 -Exe -Release
+#                          Derselbe Ordner als echtes Godot-Release (export_presets.cfg): Selfcraft.exe ist die Export-Vorlage statt des
+#                          Editors. Die Vorlage windows_release_x86_64.exe (4.7.stable.mono) gehört nach build\vorlagen\, oder
+#                          SELFCRAFT_VORLAGE nennt ihren Ort.
 #   .\start.ps1 -Probe     Probelauf mit Fenster (Fotos und Ergebnis in _shots\probe-<Zeit> oder -ProbeDir)
 #                          -Only Schritt1,Schritt2 lässt nur diese Schritte laufen.
 #                          Das Fenster öffnet sich auf dem zweiten Bildschirm, ohne Fokus, ohne Ton und ohne die Maus einzufangen.
@@ -15,6 +19,7 @@ param(
     [switch]$Tests,
     [switch]$Exe,
     [string]$ExeDir,
+    [switch]$Release,
     [switch]$Zip,
     [switch]$Probe,
     [string]$ProbeDir,
@@ -51,12 +56,82 @@ if ($Editor) {
 dotnet build "$root\Selfcraft.csproj" -nologo -v q
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+function Write-Zip([string]$folder) {
+    $file = Join-Path (Split-Path $folder) 'Selfcraft-Windows.zip'
+    if (Test-Path $file) { Remove-Item $file }
+    & "$env:WINDIR\System32\tar.exe" -a -c -f $file -C (Split-Path $folder) (Split-Path $folder -Leaf)
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    Write-Host "Fertig: $file"
+}
+
 if ($Exe) {
     $out = if ($ExeDir) { $ExeDir } else { Join-Path $root 'build\Selfcraft' }
+    $out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($out)
     $engine = Join-Path $out 'laufzeit\Selfcraft-Spiel.exe'
-    if (Get-Process 'Selfcraft-Spiel' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $engine }) {
+    if (Get-Process 'Selfcraft-Spiel', 'Selfcraft' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $engine -or $_.Path -eq "$out\Selfcraft.exe" }) {
         Write-Host 'Das Spiel aus diesem Ordner ist noch offen. Bitte erst beenden, dann noch einmal.' -ForegroundColor Red
         exit 1
+    }
+}
+
+if ($Exe -and $Release) {
+    $data = Join-Path $out 'data_Selfcraft_windows_x86_64'
+    $net = Join-Path $env:ProgramFiles 'dotnet'
+    $template = Join-Path $root 'build\vorlagen\windows_release_x86_64.exe'
+    New-Item -ItemType Directory -Force (Split-Path $template) | Out-Null
+    Set-Content -Path (Join-Path (Split-Path $template) '.gdignore') -Value '' -Encoding ascii
+    if ($env:SELFCRAFT_VORLAGE) { Copy-Item $env:SELFCRAFT_VORLAGE $template -Force }
+    if (-not (Test-Path $template)) {
+        Write-Host "Export-Vorlage fehlt: $template (aus den .NET-Vorlagen 4.7.stable.mono), oder SELFCRAFT_VORLAGE setzen." -ForegroundColor Red
+        exit 1
+    }
+    # Reste einer Fassung mit Editor oder eines fruehen Exports, sonst kommen sie mit ins ZIP
+    foreach ($old in 'spiel', 'laufzeit', 'data_Selfcraft_windows_x86_64', 'Selfcraft.pck', 'Selfcraft.exe') {
+        $place = Join-Path $out $old
+        if (Test-Path $place) { Remove-Item $place -Recurse -Force }
+    }
+    New-Item -ItemType Directory -Force $out | Out-Null
+    # Von Grund auf bauen: sonst uebernimmt der Export Zwischenstaende eines frueheren Baus mit anderen Schaltern
+    foreach ($project in @("$root\.godot\mono\temp") + @(Get-ChildItem "$root\src" -Directory | ForEach-Object { $_.FullName })) {
+        foreach ($place in "$project\obj\ExportRelease", "$project\bin\ExportRelease") {
+            if (Test-Path $place) { Remove-Item $place -Recurse -Force }
+        }
+    }
+    & $godotConsole --headless --path $root --import
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $godotConsole --headless --path $root --export-release Windows "$out\Selfcraft.exe"
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path "$out\Selfcraft.pck") -or -not (Test-Path "$data\Selfcraft.dll")) {
+        Write-Host 'Der Export ging nicht.' -ForegroundColor Red
+        exit 1
+    }
+    # .NET kommt aus dem NuGet-Cache. Ist dort eine Datei beschaedigt (Platte), passt Microsofts Unterschrift nicht mehr.
+    $bad = Get-ChildItem "$data\*" -Include *.dll, *.exe | Where-Object { $_.Name -notlike 'Selfcraft*' -and $_.Name -ne 'GodotSharp.dll' -and (Get-AuthenticodeSignature $_.FullName).Status -ne 'Valid' }
+    if ($bad) {
+        Write-Host "Beschaedigte .NET-Dateien: $($bad.Name -join ', ')" -ForegroundColor Red
+        Write-Host "Den Ordner microsoft.netcore.app.runtime.win-x64 unter $env:USERPROFILE\.nuget\packages loeschen und noch einmal bauen." -ForegroundColor Red
+        Remove-Item "$out\Selfcraft.exe", "$out\Selfcraft.pck", $data -Recurse -Force
+        exit 1
+    }
+    foreach ($file in 'LICENSE.txt', 'ThirdPartyNotices.txt') { Copy-Item "$net\$file" "$data\$file" -Force }
+    # Die Texte fuer Spieler nennen die Ordner der Fassung mit Editor
+    foreach ($text in @(
+            @('Lies mich.txt', 'die Ordner "laufzeit" und "spiel"', 'die Datei "Selfcraft.pck" und den Ordner "data_Selfcraft_windows_x86_64"'),
+            @('Read me.txt', 'the folders "laufzeit" and "spiel"', 'the file "Selfcraft.pck" and the folder "data_Selfcraft_windows_x86_64"'),
+            @('Lizenzen.txt', 'laufzeit\dotnet', 'data_Selfcraft_windows_x86_64'))) {
+        $content = [IO.File]::ReadAllText("$root\start\$($text[0])")
+        if (-not $content.Contains($text[1])) { Write-Host "In $($text[0]) fehlt die Stelle zum Anpassen." -ForegroundColor Red; exit 1 }
+        [IO.File]::WriteAllText("$out\$($text[0])", $content.Replace($text[1], $text[2]), [Text.UTF8Encoding]::new($true))
+    }
+    Set-Content -Path (Join-Path $out '.gdignore') -Value '' -Encoding ascii
+    Write-Host "Fertig: $out\Selfcraft.exe"
+    if ($Zip) { Write-Zip $out }
+    exit 0
+}
+
+if ($Exe) {
+    foreach ($old in 'data_Selfcraft_windows_x86_64', 'Selfcraft.pck') {
+        $place = Join-Path $out $old
+        if (Test-Path $place) { Remove-Item $place -Recurse -Force }
     }
     $build = '.godot\mono\temp\bin\Debug'
     # .NET in der Fassung, für die das Spiel gebaut ist
@@ -93,13 +168,7 @@ if ($Exe) {
     & $csc /nologo /target:winexe /optimize+ /codepage:65001 "/win32icon:$root\icon.ico" /reference:System.Windows.Forms.dll "/out:$out\Selfcraft.exe" "$root\start\Starter.cs"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     Write-Host "Fertig: $out\Selfcraft.exe"
-    if ($Zip) {
-        $file = Join-Path (Split-Path $out) 'Selfcraft-Windows.zip'
-        if (Test-Path $file) { Remove-Item $file }
-        & "$env:WINDIR\System32\tar.exe" -a -c -f $file -C (Split-Path $out) (Split-Path $out -Leaf)
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        Write-Host "Fertig: $file"
-    }
+    if ($Zip) { Write-Zip $out }
     exit 0
 }
 

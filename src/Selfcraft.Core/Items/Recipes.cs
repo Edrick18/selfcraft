@@ -498,7 +498,8 @@ public static class Recipes
             ushort Out(MaterialPart p) => ToolMaterials.Id(m.Metal, p);
             yield return new(No(MaterialPart.Arrow), new ItemStack(Out(MaterialPart.Arrow), 1), [head, stick, feather]) { Shape = "#/#/#" };
             yield return R(No(MaterialPart.Broadhead), Out(MaterialPart.Broadhead), 1, N(head, 2), N(stick, 1), N(feather, 1));
-            yield return R(No(MaterialPart.Bolt), Out(MaterialPart.Bolt), 2, N(head, 1), N(stick, 1), N(hide, 1));
+            if (Out(MaterialPart.Bolt) != 0) // Bolzen gibt es nicht aus jedem Metall (ToolMaterials.Lacks)
+                yield return R(No(MaterialPart.Bolt), Out(MaterialPart.Bolt), 2, N(head, 1), N(stick, 1), N(hide, 1));
             yield return new(No(MaterialPart.Javelin), new ItemStack(Out(MaterialPart.Javelin), 1), [head, stick, stick]) { Shape = "#/#/#" };
         }
     }
@@ -898,9 +899,13 @@ public static class Recipes
         ToolKind.Knife => "Messer",
         ToolKind.Hammer => "Hammer",
         ToolKind.GeoHammer => "Geologenhammer",
+        Content.OreIds.ProspectingPick => "Prospektierhacke",
         ToolKind.Rammer => "Holzstampfer",
         ToolKind.BenchTool => "Bankwerkzeug",
         ToolKind.Saw => "Säge",
+        ToolItems.ShearsKind => "Schere",
+        ToolItems.WrenchKind => "Schraubenschlüssel",
+        ToolItems.GrunterKind => "Grunzstock",
         ToolKind.Shovel => "Schaufel",
         ToolKind.Chisel => "Meißel",
         ToolKind.Needle => "Nähzeug",

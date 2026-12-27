@@ -51,7 +51,8 @@ public static partial class Models
 
     /// <summary>Wie die Früchte im Korb aussehen.</summary>
     private static int FruitTile(ushort id) => id == ItemIds.Grapes ? BlockRegistry.TileGrapeSkin
-        : id == ItemIds.Honeycomb ? BlockRegistry.TileHive : id == ItemIds.FlaxGrain ? StuffParts.Tile(StuffParts.Linseed) : Sandwiches.ToppingTile(id);
+        : id == ItemIds.Honeycomb ? BlockRegistry.TileHive : id == ItemIds.FlaxGrain ? StuffParts.Tile(StuffParts.Linseed)
+        : Content.Orchard.OrchardArt.SkinOf(id) is var skin and >= 0 ? skin : Sandwiches.ToppingTile(id);
 
     /// <summary>Was in der Presse liegt: die Früchte im Korb und der Holzeimer darunter, mit dem Saft darin.</summary>
     private static void PressContents(List<ModelBox> list, ushort block, IReadOnlyList<ItemStack> items)
@@ -179,7 +180,8 @@ public static partial class Models
     }
 
     /// <summary>Kachel der Flüssigkeitsoberfläche eines Getränks.</summary>
-    private static int JuiceTop(Drinks.Drink drink) => drink.Liquid == ItemIds.LinseedOil ? StuffParts.Tile(StuffParts.LinseedOil) : Drinks.Tile(drink, BlockRegistry.TileJuiceTop0, BlockRegistry.TileWineTop0, BlockRegistry.TileBrewTop0);
+    private static int JuiceTop(Drinks.Drink drink) => drink.Surface >= 0 ? VesselForms.DrinkSurface(drink)
+        : drink.Liquid == ItemIds.LinseedOil ? StuffParts.Tile(StuffParts.LinseedOil) : Drinks.Tile(drink, BlockRegistry.TileJuiceTop0, BlockRegistry.TileWineTop0, BlockRegistry.TileBrewTop0);
 
     /// <summary>Wo die Trauben an der Rebe hängen (oberes Ende jeder Traube).</summary>
     private static readonly (float X, float Y, float Z)[] GrapeSpots = [(8, 9.6f, 11.8f), (11.8f, 10.6f, 6.8f), (4.4f, 8.6f, 7), (8.4f, 10, 4.2f)];

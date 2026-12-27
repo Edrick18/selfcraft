@@ -20,7 +20,7 @@ public partial class PlayerController
     public int UpsetTurn { get; set; }
 
     /// <summary>Die Stauch-Richtung im Stück dieses Ambosses, wie der Spieler gerade schaut.</summary>
-    private int UpsetDir(BlockPos anvil) => (AnvilWork.Forward(Anvils.Facing(_client.World.GetBlock(anvil)), _body.LookDirection) + UpsetTurn) & 3;
+    private int UpsetDir(BlockPos anvil) => (AnvilWork.Forward(Anvils.Facing(_client.World.GetBlock(anvil)), CameraAhead) + UpsetTurn) & 3;
 
     private WorkMode _clayHand = WorkMode.ClayOne;
 

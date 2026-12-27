@@ -145,7 +145,7 @@ public static class LeadSulfurTests
             Assert.True(charge is { Ok: true, Metal: Metal.Lead, Units: Casting.UnitsPerIngot } && charge.MeltTemperature < Heat.FuelTemperature(ItemIds.Firewood), $"{galena} Bleiglanz und {per - galena} Weißbleierz: {charge}");
         }
         foreach (ushort other in new[] { ItemIds.CopperNugget, ItemIds.Cassiterite, ItemIds.Sphalerite })
-            Assert.True(!Casting.Mix([new ItemStack(ItemIds.Galena, 10), new ItemStack(other, 10)]).Ok, $"nicht mit {Name(other)}");
+            Assert.True(!Casting.Mix([new ItemStack(ItemIds.Galena, 16), new ItemStack(other, 4)]).Ok, $"nicht mit {Name(other)}"); // zu gleichen Teilen mit Zinn wäre es Weichlot (Paket Ores)
         Assert.True(!Casting.CanMelt(ItemIds.Pyrite) && !Casting.CanMelt(ItemIds.Sulfur) && !Casting.FitsCrucible(ItemIds.Sulfur), "beide sind kein Metall");
         Assert.True(Casting.Mix([new ItemStack(ItemIds.Pyrite, 4), new ItemStack(ItemIds.Galena, 20)]).Problem.Contains("allein"), "Pyrit nicht zum Blei");
         foreach (ushort chunk in new[] { ItemIds.Galena, ItemIds.Cerussite })
@@ -327,8 +327,8 @@ public static class LeadSulfurTests
         Parallel.ForEach(Seeds.Take(5), seed =>
         {
             // die kleinen Lager der Tiefe und der Zuwachs kommen danach und weichen den Feldern (und dem Gestein, das ein Bleilager mitbringt) aus
-            var with = new TerrainGenerator(seed) { DeepOres = false, RichLodes = false };
-            var without = new TerrainGenerator(seed) { LeadAndSulfur = false, DeepOres = false, RichLodes = false };
+            var with = new TerrainGenerator(seed) { DeepOres = false, RichLodes = false, OreContent = false }; // das Paket Ores kommt danach, in was frei ist
+            var without = new TerrainGenerator(seed) { LeadAndSulfur = false, DeepOres = false, RichLodes = false, OreContent = false };
             bool Late(Deposit d) => d.Kind is DepositKind.Lead or DepositKind.Pyrite;
             var all = with.DepositsNear(C, C, 1500);
             Assert.True(all.Where(d => !Late(d)).SequenceEqual(without.DepositsNear(C, C, 1500)), "dieselben anderen Lager");

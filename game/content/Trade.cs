@@ -193,7 +193,7 @@ namespace Selfcraft.Game.Player
             {
                 var half = new Vec3d(0.35, 0, 0.35);
                 var high = spot.Position + half + new Vec3d(0, 1.9, 0);
-                if (GameClient.RayBox(_body.Eye, _body.LookDirection, spot.Position - half, high) is not { } d || d > Reach || d >= near) continue;
+                if (GameClient.RayBox(AimEye, AimLook, spot.Position - half, high) is not { } d || d > Reach || d >= near) continue;
                 if (hit is { } block && d >= block.Distance) continue;
                 (best, near) = (spot, d);
             }

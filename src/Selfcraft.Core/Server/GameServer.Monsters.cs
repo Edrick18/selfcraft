@@ -119,14 +119,14 @@ public sealed partial class GameServer
         if (_rng.NextDouble() < 0.4) SpawnDroppedItem(at, e.Item, Vec3d.Zero, 0.5);
     }
 
-    /// <summary>Der nächste Spieler auf dem Weg des Dorns, höchstens <paramref name="within"/> Blöcke weit.</summary>
-    private PlayerSession? StruckPlayer(Vec3d from, Vec3d dir, ref double within)
+    /// <summary>Der nächste Spieler auf dem Weg des Geschosses, höchstens <paramref name="within"/> Blöcke weit, ohne den mit der Nummer <paramref name="except"/>.</summary>
+    private PlayerSession? StruckPlayer(Vec3d from, Vec3d dir, ref double within, int except = NoShooter)
     {
         PlayerSession? struck = null;
         const double Wide = PlayerBody.HalfWidth + 0.08;
         foreach (var s in _players.Values)
         {
-            if (s.Dead) continue;
+            if (s.Dead || s.Id == except) continue;
             var lo = new Vec3d(s.Position.X - Wide, s.Position.Y - 0.05, s.Position.Z - Wide);
             var hi = new Vec3d(s.Position.X + Wide, s.Position.Y + PlayerBody.Height + 0.05, s.Position.Z + Wide);
             if (Client.GameClient.RayBox(from, dir, lo, hi) is not { } t || t > within) continue;

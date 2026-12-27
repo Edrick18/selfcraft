@@ -18,13 +18,19 @@ internal readonly record struct Cuboid(Bone Bone, Vector3 Min, Vector3 Max, Colo
     RoundShape? Shape = null);
 
 /// <summary>Was die Figur trägt: Kleidung als Kennung (Felder von <see cref="ArmorRules"/>), Rüstung je Stelle und Schicht aus ihren Teilen.</summary>
-internal readonly record struct Outfit(ushort Hat, ushort Shirt, ushort Trousers, ushort Shoes, ArmorSet Armor, ushort Lamp = 0)
+internal readonly record struct Outfit(ushort Hat, ushort Shirt, ushort Trousers, ushort Shoes, ArmorSet Armor, ushort Lamp = 0,
+    ushort Hands = 0, ushort Coat = 0, ushort Shoulder = 0, ushort Face = 0)
 {
     public static Outfit Of(IReadOnlyList<ushort>? worn, IReadOnlyList<ItemStack>? parts = null)
     {
         ushort At(int slot) => worn is not null && slot < worn.Count ? worn[slot] : (ushort)0;
         ushort Cloth(ArmorPiece piece) => At(ArmorRules.ClothingFirst + (int)piece);
-        return new Outfit(Cloth(ArmorPiece.Helmet), Cloth(ArmorPiece.Chest), Cloth(ArmorPiece.Legs), Cloth(ArmorPiece.Boots), ArmorSet.Of(parts), At(Selfcraft.Core.World.Outfit.HeadlampSlot));
+        ushort shirt = Cloth(ArmorPiece.Chest), coat = At(Garments.CoatSlot), shoulder = At(Garments.ShoulderSlot);
+        // Mantel und Grasumhang liegen in eigenen Feldern; wer sie noch im Feld des Hemds führt (Händler), trägt sie genauso
+        if (shirt == ItemIds.FurCoat && coat == 0) (coat, shirt) = (shirt, 0);
+        if (shirt == ItemIds.GrassCape && shoulder == 0) (shoulder, shirt) = (shirt, 0);
+        return new Outfit(Cloth(ArmorPiece.Helmet), shirt, Cloth(ArmorPiece.Legs), Cloth(ArmorPiece.Boots), ArmorSet.Of(parts),
+            At(Selfcraft.Core.World.Outfit.HeadlampSlot), At(Garments.HandsSlot), coat, shoulder, At(Garments.FaceSlot));
     }
 }
 
@@ -110,6 +116,8 @@ internal static partial class PlayerShapes
         FootClothing(b, f, o);
         BodyArmor(b, f, o);
         LegArmor(b, f, o);
+        ShoulderWear(b, f, o); // PlayerModel.Garments.cs: außen über allem
+        HandWear(b, f, o);
         return Separate(b.List, look.Build);
     }
 

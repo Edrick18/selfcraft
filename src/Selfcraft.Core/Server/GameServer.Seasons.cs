@@ -290,7 +290,8 @@ public sealed partial class GameServer
     }
 
     /// <summary>Baum oder Kleinform der Wildnis (Findling, Geröll, liegender Stamm); nichts davon kann ein Spieler hingestellt haben.</summary>
-    private static bool IsWildGrowth(ushort id) => Trees.IsLeaves(id) || Trees.IsLog(id) || id >= BlockIds.DetailFrom && id < BlockIds.WildsEnd;
+    private static bool IsWildGrowth(ushort id) => Trees.IsLeaves(id) || Trees.IsLog(id) || id >= BlockIds.DetailFrom && id < BlockIds.WildsEnd
+        || Content.Orchard.FruitTrees.Is(id);
 
     /// <summary>Verdeckt von hier an aufwärts nichts den Himmel? Bäume und Findlinge zählen nicht: unter ihnen friert und taut es wie ringsum.</summary>
     private bool OpenSky(BlockPos from)

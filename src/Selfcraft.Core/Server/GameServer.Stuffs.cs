@@ -30,7 +30,7 @@ public sealed partial class GameServer
     }
 
     /// <summary>
-    /// Leere Öllampe in der Hand, Leinöl vor sich, im Fass oder im Eimer unter der Presse: Ein Liter füllt eine Lampe. Ist dort etwas anderes, geschieht, was
+    /// Leere Öllampe in der Hand, Leinöl oder Olivenöl vor sich, im Fass oder im Eimer unter der Presse: Ein Liter füllt eine Lampe. Ist dort etwas anderes, geschieht, was
     /// sonst beim Anklicken geschieht.
     /// </summary>
     private bool FillOilLamp(PlayerSession s, BlockPos pos, ushort block)
@@ -40,15 +40,16 @@ public sealed partial class GameServer
         if (c.Kind == ContainerKind.Barrel)
         {
             var tank = c.Slots[Barrels.LiquidSlot];
-            if (tank.Id != ItemIds.LinseedOil) return false;
+            if (tank.Id is not (ItemIds.LinseedOil or Content.Orchard.OrchardItems.OliveOil)) return false;
             c.Slots[Barrels.LiquidSlot] = tank.Count > 1 ? tank.WithCount(tank.Count - 1) : ItemStack.Empty;
             state = BarrelText(c);
         }
         else
         {
             var bucket = c.Slots[Drinks.BucketSlot];
-            if (bucket.Id != ItemIds.BucketLinseedOil) return false;
-            c.Slots[Drinks.BucketSlot] = Barrels.Bucket(ItemIds.LinseedOil, Barrels.LitersIn(bucket) - 1);
+            if (bucket.Id is not (ItemIds.BucketLinseedOil or Content.Orchard.OrchardItems.BucketOliveOil)) return false;
+            ushort oil = bucket.Id == ItemIds.BucketLinseedOil ? ItemIds.LinseedOil : Content.Orchard.OrchardItems.OliveOil;
+            c.Slots[Drinks.BucketSlot] = Barrels.Bucket(oil, Barrels.LitersIn(bucket) - 1);
             state = PressText(c);
         }
         EmitSound(Sound.Pour, s.Position + new Vec3d(0, 1, 0), 0.6f, 1.3f);

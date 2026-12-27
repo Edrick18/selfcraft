@@ -272,6 +272,7 @@ public static partial class Workpieces
         yield return Make(WorkKind.Clay, ItemIds.RawPaneMold, 1, 0, 2, (x, y, l) => x is >= 1 and <= 14 && y is >= 3 and <= 13 && (l == 0 || !PaneCavity(x, y)), ItemIds.RawPaneMold);
         yield return Make(WorkKind.Clay, ItemIds.RawCrock, 1, 0, 7, Middle(Crock, 5, 5), ItemIds.RawCrock);
         yield return Make(WorkKind.Clay, Stowage.RawJug, 1, 0, 9, Middle(StowageJug, 8, 7), Stowage.RawJug); // Paket Chests
+        yield return Make(WorkKind.Clay, Content.WaterCans.Raw, 1, 0, 8, Middle(WateringCan, 9, 15), Content.WaterCans.Raw); // Paket Water
         // Acht Dachziegel nebeneinander, eine Schicht hoch, unten rund
         yield return Make(WorkKind.Clay, ItemIds.RawRoofTile, RoofingItems.TilesFormed, 0, 1, (x, y, _) =>
             x % 4 != 3 && y is >= 1 and <= 14 && y % 8 != 7 && y % 8 != 0 && (y % 8 != 6 || x % 4 == 1), ItemIds.RawRoofTile);

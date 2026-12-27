@@ -17,6 +17,16 @@ public static class SitMotion
     /// <summary>So viel tiefer als im Stehen sind Kopf und Augen.</summary>
     public static float EyeDrop(SeatDef seat) => StandingHip - HipHeight(seat);
 
+    /// <summary>Auf dem Boden sitzt die Hüfte so hoch wie über einem Sitz ohne Höhe.</summary>
+    public const float FloorHip = AboveSeat;
+
+    /// <summary>So viel tiefer als im Stehen sind die Augen, wenn man auf dem Boden sitzt.</summary>
+    public const float FloorEyeDrop = StandingHip - FloorHip;
+
+    /// <summary>Auf dem Boden: die Beine nach vorn, die Knie etwas angezogen, die Hände auf den Schenkeln.</summary>
+    public static SeatPose Floor() =>
+        new(FloorHip, -0.08f, 0, new(0.17f, FloorHip + 0.14f, -0.3f), new(-0.17f, FloorHip + 0.14f, -0.3f), new(0.14f, 0.02f, -0.62f), new(-0.14f, 0.02f, -0.6f), false);
+
     /// <summary>Beine angewinkelt, die Hände auf den Schenkeln oder auf den Armlehnen; im Sessel lehnt man sich zurück.</summary>
     public static SeatPose Pose(SeatDef seat)
     {

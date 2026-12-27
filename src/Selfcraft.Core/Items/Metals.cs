@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
@@ -16,6 +17,15 @@ public enum Metal : byte
     Stainless, // Moderne: Edelstahl, nur Barren und Blech (StainlessItems)
     Lead,     // Fernwaffen: nur Barren und Kugeln (GunItems)
     Brass,    // Werkzeugmaschinen: nur Barren und Blech (MachiningItems)
+    Silver,   // Paket Erze: Werkzeugmaterial (Content/Ores), ebenso BlackBronze und MeteoricIron, und Gold wird eines
+    Nickel,   // Paket Erze: nur Barren, wie die fünf danach (OreMetals)
+    BlackBronze,
+    Electrum,
+    Cupronickel,
+    Molybdochalkos,
+    SilverSolder,
+    LeadSolder,
+    MeteoricIron,
 }
 
 /// <summary>Werkzeuge und Waffen, die es aus jedem Werkzeugmetall gibt (Kupfer, Bronze, Eisen, Stahl).</summary>
@@ -81,6 +91,7 @@ public static class Metals
         Metal.Stainless => "Edelstahl",
         Metal.Lead => "Blei",
         Metal.Brass => "Messing",
+        _ when OreMetals.IsIngotOnly(m) => OreMetals.Name(m),
         _ => ToolMaterials.Get(m).Name,
     };
 
@@ -133,6 +144,7 @@ public static class Metals
         Metal.Stainless => "stainless",
         Metal.Lead => "lead",
         Metal.Brass => "brass",
+        _ when OreMetals.IsIngotOnly(m) => OreMetals.Key(m),
         _ => ToolMaterials.Get(m).Key,
     };
 
@@ -140,7 +152,7 @@ public static class Metals
 
     // ---------------- Kennungen ----------------
 
-    public static ushort Ingot(Metal m) => m == Metal.Tin ? (ushort)(ItemIds.CopperIngot + (int)m) : m == Metal.Gold ? ItemIds.GoldIngot : m == Metal.Stainless ? ItemIds.StainlessIngot : m == Metal.Lead ? ItemIds.LeadIngot : m == Metal.Brass ? ItemIds.BrassIngot : ToolMaterials.Id(m, MaterialPart.Ingot);
+    public static ushort Ingot(Metal m) => m == Metal.Tin ? (ushort)(ItemIds.CopperIngot + (int)m) : m == Metal.Gold ? ItemIds.GoldIngot : m == Metal.Stainless ? ItemIds.StainlessIngot : m == Metal.Lead ? ItemIds.LeadIngot : m == Metal.Brass ? ItemIds.BrassIngot : OreMetals.IsIngotOnly(m) ? OreMetals.Ingot(m) : ToolMaterials.Id(m, MaterialPart.Ingot);
 
     /// <summary>Kann man daraus in Formen gießen? Zinn nur zu Barren.</summary>
     public static bool Castable(Metal m) => ToolMaterials.Find(m)?.Castable == true;
@@ -179,7 +191,7 @@ public static class Metals
 
     /// <summary>Barren dieses Metalls? Gibt das Metall zurück.</summary>
     public static Metal? IngotMetal(ushort id) =>
-        id == ItemIds.CopperIngot + (int)Metal.Tin ? Metal.Tin : id == ItemIds.GoldIngot ? Metal.Gold : id == ItemIds.StainlessIngot ? Metal.Stainless : id == ItemIds.LeadIngot ? Metal.Lead : id == ItemIds.BrassIngot ? Metal.Brass : ToolMaterials.Of(id) is (var m, MaterialPart.Ingot) ? m : null;
+        id == ItemIds.CopperIngot + (int)Metal.Tin ? Metal.Tin : id == ItemIds.GoldIngot ? Metal.Gold : id == ItemIds.StainlessIngot ? Metal.Stainless : id == ItemIds.LeadIngot ? Metal.Lead : id == ItemIds.BrassIngot ? Metal.Brass : OreMetals.MetalOfIngot(id) is { } own ? own : ToolMaterials.Of(id) is (var m, MaterialPart.Ingot) ? m : null;
 
     public static MoldShape? MoldOf(ushort id) =>
         id >= ItemIds.Mold0 && id < ItemIds.Mold0 + ShapeCount ? (MoldShape)(id - ItemIds.Mold0)
@@ -340,7 +352,8 @@ public static class Metals
         if (m == Metal.Glass || s == MoldShape.Pane) return m == Metal.Glass && s == MoldShape.Pane ? ItemIds.Glass : (ushort)0;
         // Fernwaffen: Blei gibt Barren und Kugeln, und in die Kugelform passt nur Blei
         if (m == Metal.Lead || s == MoldShape.Ball) return m != Metal.Lead ? (ushort)0 : s switch { MoldShape.Ingot => ItemIds.LeadIngot, MoldShape.Ball => ItemIds.LeadBall, _ => (ushort)0 };
-        if (m is Metal.Gold or Metal.Brass) return s == MoldShape.Ingot ? Ingot(m) : (ushort)0;
+        // Paket Erze: Legierungen ohne Werkzeug und Meteoreisen (geschmiedet, nicht gegossen) gibt es aus der Form nur als Barren
+        if (m is Metal.Brass or Metal.MeteoricIron || OreMetals.IsIngotOnly(m)) return s == MoldShape.Ingot ? Ingot(m) : (ushort)0;
         if (s == MoldShape.Ingot) return m == Metal.Tin || Castable(m) ? Ingot(m) : (ushort)0;
         if (s == MoldShape.Anvil) return m switch { Metal.Copper => BlockIds.CopperAnvil, Metal.Bronze => BlockIds.BronzeAnvil, _ => (ushort)0 };
         if (!Castable(m)) return 0;

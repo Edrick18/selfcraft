@@ -150,10 +150,10 @@ Unter {0} °C Körpertemperatur frierst du und verlierst alle 10 Sekunden {1} Le
 # {0} Vitals.HungryBelow:0
 In harten Wintern wird man unter {0} °C Lufttemperatur schneller hungrig, höchstens um ein Viertel.
 	In harsh winters you get hungry faster when the air is below {0} °C, by a quarter at most.
-Man beginnt in Unterwäsche, alle vier Kleidungsfelder sind leer. Kleidung stellt man selbst her.
-	You start in your underwear, with all four clothing slots empty. You make your own clothing.
-Kleidung gehört in die Kleidungsfelder des Charakterfensters (~character~): Kopf, Oberkörper, Beine, Füße; im Inventar legt Umschalt + Klick sie an. Von der Rüstung wärmt nur das Polster. Bei Angriffen von Tieren und Monstern nutzt sich Kleidung ab.
-	Clothing goes in the clothing slots of the character window (~character~): head, torso, legs, feet; Shift + click in the inventory puts it on. Of your armor, only the padding keeps you warm. Clothing wears out when animals and monsters attack you.
+Man beginnt in Unterwäsche, alle Kleidungsfelder sind leer. Kleidung stellt man selbst her.
+	You start in your underwear, with all clothing slots empty. You make your own clothing.
+Kleidung gehört in die Kleidungsfelder des Charakterfensters (~character~): Kopf, Oberkörper, Beine, Füße, Hände, Mantel, Schulter, Gesicht; im Inventar legt Umschalt + Klick sie an. Von der Rüstung wärmt nur das Polster und das Bärenfell. Kleidung nutzt sich beim Tragen und bei Angriffen ab.
+	Clothing goes in the clothing slots of the character window (~character~): head, torso, legs, feet, hands, coat, shoulder, face; Shift + click in the inventory puts it on. Of your armor, only the padding and the bear fur keep you warm. Clothing wears out as you wear it and when you are attacked.
 # {0} Outfit(ItemIds.StrawHat, ItemIds.GrassCape, ItemIds.GrassSki…
 Gras, für den ersten Tag: nur Trockengras (hohes Gras mit dem Messer schneiden), im Raster zwei je Feld, ohne Flachs. {0}
 	Grass, for the first day: only dry grass (cut tall grass with a knife), two per slot in the crafting grid, no flax. {0}
@@ -180,8 +180,6 @@ Unter {0} °C fällt Schnee. Er bleibt auf festen Blöcken und Laub liegen, deck
 # {0} Weather.ThunderAbove:0
 Bei starkem Regen über {0} °C gewittert es.
 	Heavy rain above {0} °C brings thunderstorms.
-Nässe
-	Wetness
 Regen unter freiem Himmel macht dich nass, starker schneller. Schnee und Nieselregen machen nicht nass, denn du trocknest schneller, als sie nässen. Wer schwimmt, ist gleich ganz nass; durch flaches Wasser zu waten macht nichts.
 	Rain under the open sky makes you wet, heavy rain faster. Snow and drizzle do not make you wet, as you dry faster than they soak you. Swimming soaks you at once; wading through shallow water does nothing.
 # {0} WetRules.Chill(1):0.#
