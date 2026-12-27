@@ -21,6 +21,9 @@ public static class BowyerTests
 
     private static int Wood(TreeKind kind) => (int)kind + 1;
 
+    /// <summary>Das erste Rezept für das Ding: Bogenholz gibt es auch aus Bambuspfählen (Paket Forage), der Weg hier beginnt beim Stamm.</summary>
+    private static Recipe RecipeOf(ushort item) => Recipes.All.First(r => r.Output.Id == item);
+
     /// <summary>Alle Holzarten, die man an ihrem Stamm erkennt (der rotlaubige Ahorn hat den Stamm des Ahorns).</summary>
     private static readonly TreeKind[] Woods = [.. Enum.GetValues<TreeKind>().Where(k => GunWood.OfLog(Trees.LogOf(k)) == Wood(k))];
 
@@ -140,7 +143,7 @@ public static class BowyerTests
             steps.Add($"trocknen: {Name(item)}");
             return Larder.Dried(Make(job.Raw, wood, steps));
         }
-        var recipe = Recipes.All.Single(r => r.Output.Id == item);
+        var recipe = RecipeOf(item);
         var grid = Enumerable.Repeat(ItemStack.Empty, Recipes.GridSize).ToArray();
         for (int i = 0; i < recipe.Inputs.Length; i++) grid[recipe.SlotOf(i)] = Got(recipe.Inputs[i]).WithCount(recipe.Amount(i));
         if (recipe.Tool != ToolKind.None) grid[recipe.ToolCell] = new ItemStack(Tool(recipe.Tool), 1);
@@ -174,7 +177,7 @@ public static class BowyerTests
         Assert.True(Recipes.Match(grid)?.Output is { Id: ItemIds.SimpleBow } simple && Bowyer.HasSinew(simple) && GunWood.Kind(GunWood.Of(simple)) == TreeKind.Birch, "der einfache Bogen auch aus dem trockenen Stab und mit Tiersehne");
         // zwei Stämme verschiedener Art: der obere zählt
         grid = [.. Enumerable.Repeat(ItemStack.Empty, Recipes.GridSize)];
-        var split = Recipes.All.Single(r => r.Output.Id == ItemIds.BowStave);
+        var split = RecipeOf(ItemIds.BowStave);
         (grid[split.SlotOf(0)], grid[split.SlotOf(1)], grid[split.ToolCell]) = (new ItemStack(BlockIds.BirchLog, 1), new ItemStack(BlockIds.PineLog, 1), new ItemStack(Tool(ToolKind.Axe), 1));
         Assert.True(Recipes.Match(grid)?.Output is { Count: Bowyer.StavesPerSplit } two && GunWood.Kind(GunWood.Of(two)) == TreeKind.Birch, "Bogenholz vom oberen Stamm");
     }
@@ -185,7 +188,7 @@ public static class BowyerTests
         foreach (var l in Hunting.Launchers.Where(l => l.Gun is null))
         {
             bool simple = l.Item == ItemIds.SimpleBow;
-            Assert.Equal(simple ? 1 : 0, Recipes.All.Count(r => r.Output.Id == l.Item), $"{Name(l.Item)}: Rezepte im Raster");
+            Assert.Equal(simple ? 1 : 0, Recipes.All.Count(r => r.Output.Id == l.Item && Selfcraft.Core.Content.Classes.ClassRecipes.TraitFor(r) is null), $"{Name(l.Item)}: Rezepte im Raster");
             Assert.True(simple == (WeaponBench.For(l.Item) is null), $"{Name(l.Item)}: Bauplan");
             if (WeaponBench.For(l.Item) is { } plan) Assert.True(plan.Epoch == l.Epoch && plan.Id == l.Item, $"{Name(l.Item)}: Epoche des Plans");
         }
@@ -464,7 +467,7 @@ public static class BowyerTests
         /// <summary>Im Raster herstellen, mit Umschalt-Klick ins Gepäck.</summary>
         public ItemStack Craft(ushort item, params ItemStack[] parts)
         {
-            var recipe = Recipes.All.Single(r => r.Output.Id == item);
+            var recipe = RecipeOf(item);
             for (int i = 0; i < parts.Length; i++) Slot(i + 1, parts[i]);
             Anna.FillRecipe(recipe.Id);
             Until(() => Anna.GridRecipe?.Output.Id == item, $"{Name(item)}: Zutaten im Raster");

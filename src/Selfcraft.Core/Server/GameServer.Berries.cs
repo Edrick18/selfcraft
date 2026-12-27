@@ -226,7 +226,7 @@ public sealed partial class GameServer
         }
         else if (bush.State.Stage == BushStage.Ripe)
         {
-            int count = BlockDrops.Amount(_rng, BerryBushes.Harvest(bush.Kind, bush.State.Health, bush.State.Traits) * PollinatedYield(pos));
+            int count = BlockDrops.Amount(_rng, BerryBushes.Harvest(bush.Kind, bush.State.Health, bush.State.Traits) * PollinatedYield(pos) * ClassFactor(s, Content.Classes.ClassStat.Forage));
             EmptyBush(pos, bush);
             EmitSound(Sound.Pluck, pos.Center);
             if (count > 0) GiveOrDrop(s, BerryItems.BerryOf(bush.Kind), count, pos.Center);

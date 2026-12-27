@@ -118,6 +118,9 @@ public sealed class ForagePack : ContentPack
 
     // ---------------- Texte ----------------
 
+    /// <summary>Der reife Käse entsteht erst mit der Zeit: Sein Text sagt wie, nicht wo (ohne „Fundort“ davor).</summary>
+    public override bool Explains(ushort id) => id is ForageIds.WaxedCheese or ForageIds.BlueCheese;
+
     public override string? Source(ushort id) => id switch
     {
         ForageIds.Grubs => "In morschen Stämmen und Baumstümpfen im Wald",

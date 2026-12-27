@@ -21,7 +21,7 @@ public sealed partial class GameServer
     /// </summary>
     private ushort LeftBehind(BlockPos pos, ushort broken)
     {
-        if (broken == BlockIds.SnowLayer && _underSnow.Remove(pos, out var plant))
+        if ((SnowLayers.Is(broken) || broken == SnowLayers.SnowBlock) && _underSnow.Remove(pos, out var plant))
         {
             EnsureBlockTimer(pos, plant); // Setzlinge und geschnittenes Gras wachsen weiter
             return plant;

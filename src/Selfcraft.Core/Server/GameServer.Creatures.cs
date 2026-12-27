@@ -254,7 +254,7 @@ public sealed partial class GameServer
         if (b.Swing > 0 && !Creatures.Get(e.Kind).StrikesRunning) speed = 0; // holt gerade aus
         bool jump = e.Body.Blocked && speed > 0 && (e.Body.InWater || e.Body.AtWater || e.Body.OnGround);
         if (jump && !e.Body.InWater && LeapsOnto(e, wishX, wishZ) is > 1 and var high) (jump, e.Body.Velocity) = (false, e.Body.Velocity with { Y = LeapSpeed(high) }); // GameServer.Grazers.cs
-        e.Body.Step(_world, wishX, wishZ, speed, jump, Dt, b.Stun > 0 ? 2 : 10);
+        e.Body.Step(_world, wishX, wishZ, speed * Footing.Pace(_world, e.Body.Position), jump, Dt, b.Stun > 0 ? 2 : 10);
     }
 
     /// <summary>
@@ -352,7 +352,7 @@ public sealed partial class GameServer
         if (weapon is not null) WearSelected(s);
         // Die Schadensart richtet sich nach der Waffe in der Hand (Schwert und Axt hauen, Speer und Spitzhacke stechen, Hammer, Keule und Faust schlagen)
         EmitSound(Sounds.Struck(weapon, gun is { Stab: > 0 }), center);
-        double damage = strike.Damage;
+        double damage = strike.Damage * ClassFactor(s, Content.Classes.ClassStat.Melee);
         if (Afloat(s, out bool grounded)) damage *= Combat.Afloat(strike.Type, grounded);
         HurtCreature(e, def, b, s, Combat.Through(damage, strike.Blow.Level, def, strike.Type), e.Body.Position - s.Position);
         s.Vitals.Exert(Vitals.AttackSatiety);

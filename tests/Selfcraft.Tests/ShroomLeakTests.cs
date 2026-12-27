@@ -358,7 +358,7 @@ public static class ShroomLeakTests
     [Test]
     public static void ServerThreadsThatWriteTextsKnowTheWorld()
     {
-        string[] looked = ["FarDesk.cs", "GameServer.FarBuilt.cs", "GameServer.StartPlaces.cs", "GameServer.cs", "ServerWorld.cs"];
+        string[] looked = ["FarDesk.cs", "GameServer.ClimateMap.cs", "GameServer.FarBuilt.cs", "GameServer.StartPlaces.cs", "GameServer.cs", "ServerWorld.cs"];
         string[] starts = ["new Thread(", "Task.Run(", "QueueUserWorkItem(", "Task.Factory", "Parallel."];
         var found = Sources(Path.Combine("src", "Selfcraft.Core", "Server")).Where(f => starts.Any(f.Text.Contains)).Select(f => f.File).Order(StringComparer.Ordinal);
         Assert.Equal(string.Join(" ", looked), string.Join(" ", found), "Dateien im Server, die eigene Fäden starten");

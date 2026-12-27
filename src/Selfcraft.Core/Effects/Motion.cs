@@ -29,7 +29,7 @@ public static class Motion
     {
         ToolKind.Axe => SwingStyle.Chop,
         ToolKind.Pickaxe or Content.OreIds.ProspectingPick => SwingStyle.Pick,
-        ToolKind.Shovel => SwingStyle.Dig,
+        ToolKind.Shovel or Content.WeatherPack.ShovelKind => SwingStyle.Dig,
         ToolKind.Hoe => SwingStyle.Pull,
         ToolKind.Knife or ToolKind.Sword => SwingStyle.Slash,
         ToolKind.Scythe => SwingStyle.Reap,
@@ -85,7 +85,7 @@ public static class Motion
     /// <summary>Wie das Werkzeug in der Faust steht.</summary>
     public static HoldPose Hold(ToolKind kind) => kind switch
     {
-        ToolKind.Shovel => new(-0.35f, 0.15f, 0.34f, 0.4f), // Blatt zeigt zur Kamera, nach vorn geneigt
+        ToolKind.Shovel or Content.WeatherPack.ShovelKind => new(-0.35f, 0.15f, 0.34f, 0.4f), // Blatt zeigt zur Kamera, nach vorn geneigt
         ToolKind.Spear => new(-0.6f, 2.6f, 0.28f, 0.5f),   // lang: größer, die Spitze ragt weit ins Bild
         ToolKind.Tongs => new(-0.8f, 0.3f, 0.25f),
         ToolKind.Sword => new(-0.45f, 2.85f, 0.35f, 0.41f),

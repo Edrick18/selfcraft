@@ -159,6 +159,7 @@ public static partial class ItemCatalog
         if (id is ItemIds.PlantFiber or BlockIds.Sapling or BlockIds.TreeSeedling or BlockIds.TallGrassCut or BlockIds.BranchyLeaves
             or BlockIds.TorchBurnedOut or BlockIds.DaubWattleRaw or BlockIds.DaubWattleCracked or BlockIds.FlintVein
             or BlockIds.DeadCrop or BlockIds.SnowLayer) return true;
+        if (SnowLayers.Is(id) || Paths.IsTurned(id)) return true; // Paket Weather: höhere Schichten und gedrehte Holzwege nur in der Welt
         if (id is >= BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds) return !DyeItems.IsPicked(id); // Mohn, Kornblume, Margerite, Hahnenfuß pflückt man
         if (TreeSeeds.IsSeedling(id) || TreeSeeds.IsSapling(id) && TreeSeeds.SeedOf(TreeSeeds.KindOf(id)!.Value) != id) return true; // man bekommt den Samen, nur beim Bambus den Setzling
         if (BerryBushes.Is(id)) return true; // den Strauch selbst bekommt man nie, nur Beeren und Stecklinge
@@ -194,6 +195,7 @@ public static partial class ItemCatalog
         if (Forging.IsPiece(id)) return true; // angefangene Schmiedestücke gibt es nur vom Amboss
         if (!ItemRegistry.IsBlockId(id)) return false;
         if (Stowage.Is(id)) return !Stowage.Listed(id); // Paket Chests: Richtungen, rechte Hälfte, offene Kiste
+        if (Content.WritingIds.IsSignpost(id)) return id != Content.WritingIds.Signpost; // Paket Writing: Teile mit Brettern nur in der Welt
         if (Content.ToolItems.IsWheel(id)) return id != Content.ToolItems.Wheel; // Paket Tools: die zweite Richtung
         if (TorchHolders.Of(id) is { } holder) return id != holder.First; // mit Fackel und in andere Richtungen nur in der Welt
         if (Electrics.Is(id)) return id != Electrics.ItemOf(id); // Strom: Richtungen, Befestigung, an und Ladestand nur in der Welt
@@ -513,6 +515,7 @@ public static partial class ItemCatalog
     private static string Found(ushort id)
     {
         if (ContentPacks.Owner(id)?.Source(id) is { } own) return own; // Inhaltspakete
+        if (id == OreIds.ObsidianChunk) return ContentPacks.Of(ContentId.Ores).Source(id)!; // Kennung der Steinzeit-Werkstoffe, der Text steht im Paket Ores
         if (Healing.Source(id) is { } healing) return healing;
         if (IceItems.Source(id) is { } frozen) return frozen;
         if (GunItems.Source(id) is { } powder) return powder;
@@ -716,6 +719,7 @@ public static partial class ItemCatalog
                                                    or ItemIds.CopperNugget or ItemIds.MalachiteChunk or ItemIds.Cassiterite
                                                    or ItemIds.IronOreChunk or ItemIds.LimoniteChunk or ItemIds.MagnetiteChunk
                                                    or ItemIds.Sphalerite or ItemIds.Bismuthinite or ItemIds.Pyrite or ItemIds.Cerussite
+                                                   or ItemIds.Galena // auch aus silberhaltigem Bleiglanz (Paket Ores)
                                                || Creatures.All.Any(c => c.Drops.Any(d => d.Item == id));
 
     /// <summary>

@@ -85,7 +85,7 @@ public sealed partial class GameServer
             return;
         }
         if (!InReach(s, m.Pos)) return;
-        WakeRuinChest(m.Pos);
+        WakeRuinChest(m.Pos, s);
         if (ContainerAt(m.Pos) is not { } c) return;
         if (ReferenceEquals(Opened(s), c)) CloseContainer(s);
         else if (Array.FindIndex(s.Sides, w => w.Block == c.Pos) is >= 0 and var side) CloseSide(s, side);

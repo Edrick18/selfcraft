@@ -216,7 +216,7 @@ public sealed partial class GameServer
     {
         ushort id = _world.GetBlock(pos);
         if (id == BlockIds.Air || BlockRegistry.IsLiquid(id)) return;
-        ushort covered = id == BlockIds.SnowLayer && _underSnow.Remove(pos, out var plant) ? plant : BlockIds.Air;
+        ushort covered = SnowLayers.Is(id) && _underSnow.Remove(pos, out var plant) ? plant : BlockIds.Air;
         SetPlant(pos, LeftBehind(pos, id));
         DropContainerContents(pos);
         RemoveLampPartner(pos, id);

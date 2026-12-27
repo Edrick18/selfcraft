@@ -44,7 +44,7 @@ public static class VoxelRaycast
                     return g is (0, 0, 0, _) ? new RayHit(new BlockPos(x, y, z), nx, ny, nz, g.T) : new RayHit(new BlockPos(x, y, z), g.Nx, g.Ny, g.Nz, g.T);
                 }
             }
-            else if (isTarget(id) && !(id == BlockIds.SnowLayer && Roofs.Is(world.GetBlock(x, y - 1, z)))) // Schnee auf dem Dach liegt schräg, der Blick trifft das Dach
+            else if (isTarget(id) && !(SnowLayers.Is(id) && Roofs.Is(world.GetBlock(x, y - 1, z)))) // Schnee auf dem Dach liegt schräg, der Blick trifft das Dach
             {
                 // Umbau Schritt 7, Teil 2: gemeißelter Block: erst der stehende Würfel zählt, durch Löcher geht der Strahl weiter
                 if (!Chiseled.Is(id) || world is not IShapeAccess shapes || shapes.ShapeAt(new BlockPos(x, y, z)) is not { } bits)

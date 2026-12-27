@@ -25,7 +25,7 @@ public static partial class ChunkMesher
         for (int dy = -1; dy <= 1; dy++)
         for (int dz = -1; dz <= 1; dz++)
         for (int dx = -1; dx <= 1; dx++)
-            if (blocks[I(x + dx, y + dy, z + dz)] is var id && (id is BlockIds.Firn or BlockIds.SnowLayer || BlockIds.IsIce(id))) return true;
+            if (blocks[I(x + dx, y + dy, z + dz)] is var id && (id == BlockIds.Firn || SnowLayers.Is(id) || BlockIds.IsIce(id))) return true;
         return false;
     }
 }

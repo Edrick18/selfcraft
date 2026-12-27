@@ -85,7 +85,7 @@ public static class Weather
     /// <summary>Kann auf diesem Block eine Schneeschicht liegen (fester, voller Block, Bauteil mit ganzer Oberseite oder Laub)?</summary>
     public static bool HoldsSnow(ushort id)
     {
-        if (id is BlockIds.SnowLayer or BlockIds.Firn or BlockIds.SnowyIce) return false; // dort liegt schon Schnee
+        if (SnowLayers.Is(id) || id is BlockIds.Firn or BlockIds.SnowyIce) return false; // dort liegt schon Schnee
         var def = BlockRegistry.Get(id);
         return def.Render == RenderKind.Opaque || Trees.IsLeaves(id) || Shapes.FaceFull(id, 2) || Roofs.Is(id);
     }
@@ -96,9 +96,10 @@ public static class Weather
     /// </summary>
     public static bool Buries(ushort id, ushort below = BlockIds.Air)
     {
-        if (id is BlockIds.Air or BlockIds.SnowLayer or BlockIds.BerryBush or BlockIds.BerryBushRipe or BlockIds.GrapeVine or BlockIds.GrapeVineRipe or BlockIds.Shrub || BerryBushes.Is(id) || BlockRegistry.IsLiquid(id)) return false;
+        if (SnowLayers.Is(id) || id is BlockIds.Air or BlockIds.BerryBush or BlockIds.BerryBushRipe or BlockIds.GrapeVine or BlockIds.GrapeVineRipe or BlockIds.Shrub || BerryBushes.Is(id) || BlockRegistry.IsLiquid(id)) return false;
         if (BlockIds.IsIce(below)) return false; // Schilf ragt aus dem Eis
         if (Decor.IsRug(id)) return false; // ein Teppich käme beim Tauen nicht wieder
+        if (Blazes.Is(id)) return false; // auf Feuer bleibt nichts liegen, auch nicht von der Schaufel
         if (Items.Farming.CropOf(id) is not null && Soil.IsFarmland(below)) return false;
         var def = BlockRegistry.Get(id);
         return def.Render == RenderKind.Plant || def.Replaceable && def.Render != RenderKind.Invisible;

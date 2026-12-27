@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content.Trade;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.World;
 
@@ -9,8 +10,9 @@ namespace Selfcraft.Tests;
 /// </summary>
 public static class ReachTests
 {
-    /// <summary>Gibt es nur als Fund in alten Bauwerken, herstellen soll man es nicht können.</summary>
-    private static readonly ushort[] OnlyFound = [TorchHolders.Old.First, RuinChests.PageItem];
+    /// <summary>Gibt es nur als Fund in alten Bauwerken und in den Lagern der Händler, herstellen soll man es nicht können.</summary>
+    private static readonly ushort[] OnlyFound = [TorchHolders.Old.First, RuinChests.PageItem,
+        TradeIds.Counter, TradeIds.Crate, TradeIds.Canvas, TradeIds.CanvasRed, TradeIds.CanvasBlue, TradeIds.CanvasGreen];
 
     private static readonly Lazy<Reach> Everything = new(() => new Reach());
 

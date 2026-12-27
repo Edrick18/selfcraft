@@ -80,6 +80,7 @@ public static partial class Models
                     : itemId is BlockIds.Torch or BlockIds.TorchUnlit ? TorchItem(itemId)
                     : Sleeping.Of(itemId) is { Epoch: > 0 } ? SleepItem(itemId)
                     : Stowage.IsLargeChest(itemId) ? LargeChestItem // Paket Chests: die ganze Truhe, nicht nur eine Hälfte
+                    : WritingIds.IsSignpost(itemId) ? Block(WritingIds.Signpost)! // Paket Writing: die Blöcke mit Brettern ragen weit hinaus
                     : ElectricLineItem(itemId) ?? DetailItem(itemId) ?? OvenFacade(itemId, null) ?? Block(BandItem(itemId)) ?? Connected(itemId, 0b11), -0.5f, -0.5f, -0.5f, 1, 0);
                 if (itemId == BlockIds.Millstone) Emit(m, ProcMillRunner, 0, 0, 0, 1, 0, 2); // sonst läge nur der Bodenstein da
                 if (itemId is BlockIds.Sawmill or BlockIds.WireDrawer or BlockIds.TripHammer) // sonst fehlten Sägeblatt, Trommel und Hammer
@@ -87,7 +88,7 @@ public static partial class Models
                 // Bremse, Übertragung, Verteiler: mit Welle und Zahnrädern; Dynamo, Dampfgenerator und Motor: mit Läufer
                 if (PowerSpin(itemId) is not null || World.Electrics.HasShaft(itemId))
                     foreach (var part in Spinning(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
-                if (itemId == BlockIds.TripHammer || Shelves.Is(itemId) || World.Rails.IsSlope(itemId) || World.Shapes.IsChimney(itemId) || Waterlife.Is(itemId) || Waterlife.IsAfloat(itemId) || Wrecks.Is(itemId)) FitInBlock(m); // Wasserpflanzen neigen sich weit hinaus, der Hammer schlägt vor dem Block auf den Amboss, Ablagen hängen an der Wand statt in der Mitte, eine Steigung führt über den Block hinaus, ein Kranz steht vor
+                if (itemId == BlockIds.TripHammer || Shelves.Is(itemId) || World.Rails.IsSlope(itemId) || World.Shapes.IsChimney(itemId) || Waterlife.Is(itemId) || Waterlife.IsAfloat(itemId) || Wrecks.Is(itemId) || Content.Orchard.FruitTrees.IsWood(itemId)) FitInBlock(m); // Wasserpflanzen neigen sich weit hinaus, der Hammer schlägt vor dem Block auf den Amboss, Ablagen hängen an der Wand statt in der Mitte, eine Steigung führt über den Block hinaus, ein Kranz steht vor
                 if (itemId is BlockIds.SkepBees or BlockIds.SkepFull) Emit(m, SkepBeesItem, -0.5f, -0.5f, -0.5f, 1, 0);
                 break;
             case ItemLook.Cube:

@@ -18,7 +18,7 @@ public static class ChimneyTests
         {
             var (block, name) = Shapes.Materials[m];
             ushort id = Shapes.Chimney(m);
-            bool stone = !Trees.IsPlanks(block) && block != BlockIds.StainlessWall;
+            bool stone = !Trees.IsPlanks(block) && block != BlockIds.StainlessWall && block != Paths.Stone; // ein Weg ist kein Mauerwerk
             Assert.True(Shapes.IsChimney(id) == stone && BlockRegistry.Exists(id) == stone && Shapes.ChimneyMaterials.Contains(m) == stone, $"{name}: Schornstein {stone}");
             Assert.True(!BlockRegistry.Exists((ushort)(id + 1)), $"{name}: die letzte Kennung bleibt frei");
             if (!stone) continue;

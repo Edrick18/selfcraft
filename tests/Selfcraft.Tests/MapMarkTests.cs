@@ -115,13 +115,16 @@ public static class MapMarkTests
         ("Kakteen ohne Frucht stehen in der ganzen Wüste", [BlockIds.CactusStem, BlockIds.CactusArms, BlockIds.CactusTop, BlockIds.OrganCactus, BlockIds.BarrelCactus]),
         ("gewöhnlicher Boden, auch der mit 65 %: er bedeckt ein Drittel des Landes", [.. Enumerable.Range(0, MarkRules.RichTier).SelectMany(t => (ushort[])[Soil.Dirt(t), Soil.Grass(t)]),
             BlockIds.Sand, BlockIds.Gravel, .. Run(BlockIds.StonySand, 6), BlockIds.Molehill]),
-        ("Schnee und Eis kommen und gehen", [BlockIds.SnowLayer, BlockIds.Firn, BlockIds.Ice, BlockIds.SnowyIce]),
+        ("Schnee und Eis kommen und gehen", [BlockIds.SnowLayer, BlockIds.Firn, BlockIds.Ice, BlockIds.SnowyIce,
+            .. Run(SnowLayers.From, SnowLayers.SnowBlock - SnowLayers.From + 1)]), // Schichten und Schneeblock (Paket Weather)
         ("früher Raseneisenerz, jetzt nur noch Erde", [BlockIds.OldBogIron]),
-        ("ganze Schichten und Berge, kein Fundort", [.. Rocks.All]),
+        ("ganze Schichten und Berge, kein Fundort", [.. Rocks.All, Selfcraft.Core.Content.OreIds.Chert, Selfcraft.Core.Content.OreIds.Phyllite, Selfcraft.Core.Content.OreIds.Peridotite,
+            Selfcraft.Core.Content.OreIds.Suevite, Selfcraft.Core.Content.OreIds.RedMarble, Selfcraft.Core.Content.OreIds.GreenMarble]),
         ("lose Steine, Stöcke und Muscheln liegen überall", [BlockIds.LooseFlint, BlockIds.LooseStones, BlockIds.LooseSticks, .. Run(BlockIds.Rubble0, BlockIds.WildRocks), .. Run(Rocks.Rubble0, Rocks.Count - Rocks.Old), .. Run(Rocks.Loose0 + 1, Rocks.Count - 1), .. Run(BlockIds.BrushPile, 5)]),
         ("Findlinge und Totholz schmücken die Landschaft und geben, was der Fels und der Baum daneben auch geben", [.. Run(BlockIds.Erratic0, 2 * BlockIds.WildRocks), .. Run(Rocks.Erratic0, Rocks.Rubble0 - Rocks.Erratic0), .. Run(BlockIds.FallenLog0, BlockIds.BrushPile - BlockIds.FallenLog0)]),
         ("Tropfsteine und Glühwürmchen: der Marker heißt dort „Höhle“", [.. Run(BlockIds.CaveFrom, BlockIds.GlowThreads - BlockIds.CaveFrom + 1)]),
         ("selbst gesetzt, gebaut oder verdorben", [BlockIds.Sapling, BlockIds.TreeSeedling, .. Run(BlockIds.TreeSproutFrom, TreeSeeds.SaplingKinds + TreeSeeds.Seeded), BlockIds.DeadCrop, BlockIds.KilnGrass, BlockIds.CharcoalPile, .. Run(BlockIds.CharcoalLayer, Charring.Layers), BlockIds.DaubWattleRaw, BlockIds.DaubWattleCracked]),
+        ("selbst aufgestellte Fallen, auch beködert, kaputt oder mit Fang", [.. Selfcraft.Core.Content.Riding.Traps.All.Select(t => Selfcraft.Core.Content.Riding.Traps.Block(t.Trap, t.State))]),
     ];
 
     private static IEnumerable<ushort> Run(int first, int count) => Enumerable.Range(first, count).Select(i => (ushort)i);

@@ -124,8 +124,8 @@ public sealed class ChestsPack : ContentPack
             { Shape = "###/#T#/###", Amounts = [2, 2, 2, 2, 2, 2, 2, 2] };
         yield return new Recipe(OpenCrateRecipe, new ItemStack(Stowage.CrateOpen, 1), [Stowage.Crate]);
         yield return new Recipe(CloseCrateRecipe, new ItemStack(Stowage.Crate, 1), [Stowage.CrateOpen]);
-        yield return new Recipe(LabelRecipe, new ItemStack(Stowage.Crate, 1, Stowage.BlankLabel), [Stowage.Crate, ItemIds.Linen]);
-        yield return new Recipe(LabelOpenRecipe, new ItemStack(Stowage.CrateOpen, 1, Stowage.BlankLabel), [Stowage.CrateOpen, ItemIds.Linen]);
+        yield return new Recipe(LabelRecipe, new ItemStack(Stowage.Crate, 1, Stowage.BlankLabel), [Stowage.Crate, WritingIds.Parchment]);
+        yield return new Recipe(LabelOpenRecipe, new ItemStack(Stowage.CrateOpen, 1, Stowage.BlankLabel), [Stowage.CrateOpen, WritingIds.Parchment]);
         yield return new Recipe(RackRecipe, new ItemStack(Stowage.MoldRack, 1), [stick, stick, stick, stick, board, board, board]) { Shape = "#_#/#_#/###" };
     }
 
@@ -154,7 +154,7 @@ public sealed class ChestsPack : ContentPack
 
     public override string? Uses(ushort id) => id switch
     {
-        ItemIds.Linen => "Mit einer Kiste im Herstellraster: ein Schild für ihre Vorderseite.",
+        WritingIds.Parchment => "Mit einer Kiste im Herstellraster: ein Schild für ihre Vorderseite.",
         ItemIds.Charcoal => "Zeichnet auf das Schild einer Kiste, was in ihr liegt (mit Umschalt von vorn auf das Schild klicken).",
         _ when Metals.MoldOf(id) is not null || Metals.IsRawMold(id) => "Lässt sich in den Formenständer stellen.",
         _ => null,
@@ -171,7 +171,7 @@ public sealed class ChestsPack : ContentPack
             LexiconPart.Heading("Kiste"),
             LexiconPart.Text("Für eine einzige Sorte in großen Mengen. Im Herstellraster wird aus der geschlossenen Kiste eine offene, in die man hineinsieht, und "
                 + "zurück."),
-            LexiconPart.List("Ein Stück Leinen dazu gibt ihr vorn ein Schild.", "Dann zeichnet Holzkohle die Sorte darauf: mit Umschalt von vorn klicken.",
+            LexiconPart.List("Ein Pergament dazu gibt ihr vorn ein Schild.", "Dann zeichnet Holzkohle die Sorte darauf: mit Umschalt von vorn klicken.",
                 "Das Schild bleibt, wenn man die Kiste abbaut und wieder aufstellt."),
             LexiconPart.Recipes(Stowage.Crate),
             LexiconPart.Heading("Formenständer"),

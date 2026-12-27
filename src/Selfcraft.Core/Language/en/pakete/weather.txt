@@ -1,0 +1,40 @@
+Ab der zweiten Schicht stehst du ein wenig über dem Boden.
+	From the second layer on you stand a little above the ground.
+Auf einem Schneeblock läufst du wie auf festem Grund.
+	On a snow block you walk as on solid ground.
+Auf ihm läufst du 12 % schneller. Die Bohlen liegen quer zu der Richtung, in die du beim Setzen schaust.
+	You walk 12% faster on it. The planks lie across the direction you look when placing it.
+Auf ihm läufst du 30 % schneller, auch auf Treppen und Halbblöcken daraus.
+	You walk 30% faster on it, also on stairs and slabs made of it.
+Durch den Schnee
+	Through the snow
+# {0} SnowLayers.Full * IceItems.SnowPerLayer
+Entsteht, wo die Schneeschaufel acht Schichten zusammenschiebt. Von Hand abgebaut bleibt er ein Block, eine Schaufel holt {0} Schnee heraus.
+	Forms where the snow shovel pushes eight layers together. Broken by hand it stays a block; a shovel gets {0} snow out of it.
+Holzweg aus jedem Holz: 12 % schneller. Schnee bleibt auf ihm nicht liegen.
+	Plank path from any wood: 12% faster. Snow does not settle on it.
+# {0} name
+Holzweg aus {0}
+	{0} plank path
+Jede Schicht bremst dich um 5 %, die Tiere ebenso.
+	Every layer slows you by 5%, and animals too.
+Linksklick oder Rechtsklick auf Schnee schiebt ihn einen Block weit vor dir her, statt ihn zu zerstören. Wo sich acht Schichten häufen, wird ein Schneeblock daraus.
+	Left-click or right-click on snow pushes it one block ahead of you instead of destroying it. Where eight layers pile up, they become a snow block.
+Schnee und Wege
+	Snow and paths
+Schneeblock
+	Snow block
+Schneeschaufel
+	Snow shovel
+Schneller auf Wegen macht nicht hungriger.
+	Going faster on paths does not make you hungrier.
+Sie schiebt den Schnee einen Block weit vor dir her, statt ihn zu zerstören. Ist dort kein Platz, weicht er zur Seite aus. Aus acht Schichten wird ein Schneeblock. Was unter dem Schnee wuchs, kommt wieder hervor.
+	It pushes the snow one block ahead of you instead of destroying it. If there is no room, the snow moves aside. Eight layers become a snow block. Whatever grew under the snow comes back.
+Steinweg: 30 % schneller, auch als Treppe und Halbblock.
+	Stone path: 30% faster, also as stairs and slabs.
+Von Hand abgebaut bleibt er ein Block, mit einer Schaufel gibt er seinen Schnee her. Er taut nicht.
+	Broken by hand it stays a block; with a shovel it gives up its snow. It does not melt.
+Wege
+	Paths
+Wo es schneit, wächst der Schnee auf bis zu drei Schichten, auf Laub und Dächern bleibt es bei einer. Er deckt Gras und Blumen zu und taut bei Wärme Schicht für Schicht wieder ab.
+	Where it snows, the snow grows up to three layers; on leaves and roofs it stays at one. It covers grass and flowers and melts away layer by layer when it is warm.

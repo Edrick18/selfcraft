@@ -120,7 +120,7 @@ public static class TrapModels
             l.Add(B(3, y, 13.8f, 13, y + 2, 14.8f, plank));  // hinten
         }
         // Schieber vorn: oben wartet er, unten schließt er
-        float door = shut ? 1.2f : 9.5f;
+        float door = shut ? 1.2f : 8.5f; // offen ragt er noch 1,5 Pixel über den Block, weiter passt er als Gegenstand nicht ins Feld
         l.Add(B(3, door + 6.8f, 0.3f, 13, door + 8.4f, 1.2f, beam));
         l.Add(B(3, door, 0.3f, 13, door + 1.4f, 1.2f, beam));
         foreach (float x in (float[])[3, 7.6f, 12.2f]) l.Add(B(x, door + 1.4f, 0.4f, x + 0.8f, door + 6.8f, 1.1f, plank));

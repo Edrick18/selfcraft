@@ -175,6 +175,7 @@ public sealed class PlayerBody
         speed *= 1 - System.Math.Clamp(input.Load, 0, 0.5); // schwere Rüstung bremst (ArmorRules.Load)
         if (InWater) speed *= 0.55;
         speed *= BerryBushes.PaceAt(world, Position); // Brombeeren und Himbeeren halten einen fest
+        speed *= Footing.Pace(world, Position); // Schnee bremst, Wege beschleunigen
         // Leitern: wer in der Luft ist, hält sich auch noch knapp über der obersten Sprosse
         var ladder = InWater ? null : Ladders.At(world, Position, below: !OnGround);
         OnLadder = ladder is not null;

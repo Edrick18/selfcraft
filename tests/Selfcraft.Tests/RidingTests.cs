@@ -140,6 +140,20 @@ public static class RidingTests
         Assert.True(server.SnareForTest(trap) is { Prisoner: > 0 }, "das Küken sitzt darin");
     }
 
+    /// <summary>Die Falle hat einen Körper: Auch ein großes Tier muss von außen an den Köder kommen.</summary>
+    [Test]
+    public static void ABigAnimalReachesTheBaitFromOutsideTheTrap()
+    {
+        using var game = new BagServerTests.Game();
+        var server = game.Server;
+        var trap = Set(game, 0, -4, Traps.Block(TrapKind.Crate, Traps.Baited));
+        server.BaitForTest(trap, ItemIds.RawMeat);
+        server.RunCommand($"/tp {game.Feet.X} {game.Feet.Y} {game.Feet.Z + 20} Anna");
+        game.Wait(() => server.PositionForTest("Anna") is { } at && at.Z > game.Feet.Z + 15, "Anna ist weit weg");
+        server.SpawnAnimalForTest(EntityKind.Bear, Livestock.Female, game.Feet.Offset(3, 0, -4).Center);
+        game.Wait(() => server.SnareForTest(trap) is null or { Bait: 0 }, "der Bär frisst den Köder", 60000);
+    }
+
     [Test]
     public static void AnAdultOnlySmashesTheTrap()
     {
@@ -304,7 +318,8 @@ public static class RidingTests
     public static void TackIsMadeFromLeatherAndNails()
     {
         var recipes = Tacks.Recipes(10220).ToList();
-        Assert.Equal(3 * Nails.NailMetals.Length, recipes.Count, "je Metall");
+        Assert.Equal(3, recipes.Count, "eines je Teil");
+        Assert.True(recipes.All(r => Nails.All.All(nails => r.Inputs.Select((_, i) => i).Where(i => Nails.Is(r.Inputs[i])).All(i => r.Takes(i, nails)))), "Nägel aus jedem Metall");
         foreach (var (item, leather, nails) in new[] { (Tacks.Saddle, 19, 2), (Tacks.Bridle, 7, 2), (Tacks.Saddlebags, 23, 4) })
             Assert.True(recipes.Where(r => r.Output.Id == item).All(r => r.Inputs.Zip(r.Amounts!, (id, n) => (id, n)).Where(x => x.id == ItemIds.Leather).Sum(x => x.n) == leather
                 && r.Inputs.Zip(r.Amounts!, (id, n) => (id, n)).Where(x => Nails.Is(x.id)).Sum(x => x.n) == nails), $"{ItemRegistry.Get(item).Name}: {leather} Leder, {nails} Nägel");

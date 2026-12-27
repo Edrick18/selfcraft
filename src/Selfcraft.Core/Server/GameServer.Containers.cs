@@ -76,7 +76,7 @@ public sealed partial class GameServer
     /// <summary>Rechtsklick auf einen Block mit Inhalt.</summary>
     private void UseContainer(PlayerSession s, BlockPos pos)
     {
-        WakeRuinChest(pos); // eine alte Truhe wird beim ersten Öffnen gefüllt und zur gewöhnlichen Truhe
+        WakeRuinChest(pos, s); // eine alte Truhe wird beim ersten Öffnen gefüllt und zur gewöhnlichen Truhe
         if (ContainerAt(pos) is not { } c || c.Kind == ContainerKind.CastingMold) return;
         if (c.Kind is ContainerKind.PitKiln or ContainerKind.GroundStorage or ContainerKind.FirepitBuild or ContainerKind.FirewoodPile
             or ContainerKind.CharcoalPile or ContainerKind.MoldRack || HandFed.Is(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed

@@ -985,7 +985,7 @@ public partial class InventoryScreen : CanvasLayer
     private Control CraftingCard(Recipe r, Inventory have)
     {
         var (frame, card) = _cards.Crafting(r, have, "Herstellen im Raster");
-        bool ok = !ItemCatalog.Missing(r, have).Any(m => m);
+        bool ok = !ItemCatalog.Missing(r, have).Any(m => m) && _client.MayCraft(r);
         bool craftMode = _client.Container is null;
         var fill = new Button
         {

@@ -25,7 +25,7 @@ public sealed partial class GameServer
         s.AttackCooldown = ToolForms.AttackSeconds(weapon);
         if (weapon is not null) WearSelected(s);
         EmitSound(Sounds.Struck(weapon, gun is { Stab: > 0 }), at);
-        DropFish(HurtFish(e, s.Position, (weapon?.Damage ?? ItemRegistry.FistDamage) + (gun?.Stab ?? 0)), at);
+        DropFish(HurtFish(e, s.Position, ((weapon?.Damage ?? ItemRegistry.FistDamage) + (gun?.Stab ?? 0)) * (float)ClassFactor(s, Content.Classes.ClassStat.Melee)), at);
     }
 
     /// <summary>

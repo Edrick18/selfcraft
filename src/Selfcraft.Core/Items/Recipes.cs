@@ -906,6 +906,7 @@ public static class Recipes
         ToolItems.ShearsKind => "Schere",
         ToolItems.WrenchKind => "Schraubenschlüssel",
         ToolItems.GrunterKind => "Grunzstock",
+        Content.WritingIds.SieveKind => "Sieb",
         ToolKind.Shovel => "Schaufel",
         ToolKind.Chisel => "Meißel",
         ToolKind.Needle => "Nähzeug",

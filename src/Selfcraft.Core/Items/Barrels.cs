@@ -59,6 +59,7 @@ public static partial class Barrels
         .. DyeItems.BarrelRecipes(), // Färben: Beize, Wasser und Farbe zum Bad, Leinen darin
         .. EarthItems.BarrelRecipes(), // Bauen mit Erde: gestampfte Erde in Löschkalk zu Kalkerde
         .. StuffItems.BarrelRecipes(), // Stoffe aus der Natur: Kompost im trockenen Fass
+        .. Content.WritingPack.BarrelRecipes(), // Paket Writing: Leinenbrei
     ];
 
     /// <summary>

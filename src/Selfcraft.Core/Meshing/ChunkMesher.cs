@@ -214,6 +214,7 @@ public static partial class ChunkMesher
                         var face = Faces[f];
                         int next = I(x + face.Nx, y + face.Ny, z + face.Nz);
                         if (Hidden(region, next, f)) continue; // Teil 6: Laub hat Lücken
+                        if (f == 0 && sides is null && SnowLayers.Is(blocks[next]) && BlockRegistry.Hides(id)) continue; // unter dem Schnee sieht man die Oberseite nie
                         if (sides is not null)
                         {
                             if (!BlockRegistry.IsOpaque(blocks[next])) AddFace(opaque, region, x, y, z, f, def, liquidTop: false, pos: pos, climate: climate, sides: sides);
@@ -327,7 +328,8 @@ public static partial class ChunkMesher
                 case RenderKind.Model when Waterlife.IsAfloat(id): // Krebsschere, Wasserlinsen, Froschlöffel, Seggen, Treibtang
                     if (sides is null) AddAfloat(opaque, region, x, y, z, id, pos);
                     break;
-                case RenderKind.Model when id == BlockIds.SnowLayer && Roofs.Is(blocks[I(x, y - 1, z)]): // den Schnee auf dem Dach zeichnet das Dach, schräg
+                case RenderKind.Model when SnowLayers.Is(id): // nur, was man sieht (ChunkMesher.Snow.cs)
+                    AddSnow(opaque, region, blocks, x, y, z, id);
                     break;
                 case RenderKind.Model when Models.Block(id) is { } model:
                 {
@@ -390,7 +392,7 @@ public static partial class ChunkMesher
     {
         var blocks = region.Blocks;
         ushort above = blocks[I(x, y + 1, z)];
-        if (BlockRegistry.IsOpaque(above) || BlockRegistry.IsLiquid(above) || above == BlockIds.SnowLayer || region.ShapeCovers(I(x, y + 1, z), 1)) return;
+        if (BlockRegistry.IsOpaque(above) || BlockRegistry.IsLiquid(above) || SnowLayers.Is(above) || region.ShapeCovers(I(x, y + 1, z), 1)) return;
         for (int f = 2; f < 6; f++)
         {
             var face = Faces[f];

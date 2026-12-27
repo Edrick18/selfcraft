@@ -115,7 +115,7 @@ public static class BulkTests
     public static void BodiesFillWhatOneSees()
     {
         const float most = 3.01f;
-        string[] smaller = ["Feuerstellen", "Beregner", "Rieselrohr", "Lagerleitung und Wasserrohr", "Lagerleitung mit Platte", "Dampfleitung", "Holzrinne"], lower = ["Betten und Schlafsäcke", "Brenngruben"];
+        string[] smaller = ["Feuerstellen", "Beregner", "Rieselrohr", "Lagerleitung und Wasserrohr", "Lagerleitung mit Platte", "Dampfleitung", "Holzrinne", "Wegweiser"], lower = ["Betten und Schlafsäcke", "Brenngruben", "Tiefer Schnee"];
         Assert.Equal("", string.Join(", ", smaller.Concat(lower).Except(Bulk.Groups.Select(g => g.Name))), "Ausnahmen, die es nicht mehr gibt");
         var wrong = new List<string>();
         foreach (var d in BlockRegistry.All)

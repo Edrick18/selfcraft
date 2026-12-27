@@ -430,7 +430,7 @@ public sealed partial class GameServer
         foreach (var (e, h) in hurt)
             if (e.Fish is not null) DropFish(HurtFish(e, e.Body.Position - h.Dir, h.Damage), e.Body.Position);
             else if (_players.TryGetValue(h.Shooter, out var shooter) && e is { Removed: false, Def: { } def, Brain: { } brain })
-                HurtCreature(e, def, brain, shooter, h.Damage, h.Dir, bullet: true); // die Rüstung ist je Korn schon abgezogen
+                HurtCreature(e, def, brain, shooter, h.Damage * (float)ClassFactor(shooter, Content.Classes.ClassStat.Ranged), h.Dir, bullet: true); // die Rüstung ist je Korn schon abgezogen
     }
 
     // ---------------- Wer den Schuss hört ----------------

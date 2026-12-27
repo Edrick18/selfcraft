@@ -408,6 +408,9 @@ Keine Taste
 	No key
 Klang
 	Sound
+# {0} cls.Class.Name
+Klasse: {0}
+	Class: {0}
 Kleidung
 	Clothing
 Kleine Karte

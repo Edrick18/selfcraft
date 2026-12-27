@@ -822,8 +822,11 @@ public static class HardeningTests
         using var g = new Game();
         BlockPos open = g.Feet.Offset(3, 0, 3), roofed = g.Feet.Offset(-3, 0, 3), snow = g.Feet.Offset(3, 0, -3);
         TestSite.ClearSky(g.Server, g.Anna, g.Feet, g.Pump); // ein Baum am Startpunkt hielte den Regen ab
+        // Zu warm zum Schneien, zu kalt zum Tauen: sonst taute die Schicht unter dem Stück manchmal weg, bevor es abgekühlt ist
+        g.Server.AirTemperatureForTest = (Weather.SnowBelow + Weather.MeltAbove) / 2;
         g.Set((roofed.Offset(0, 2, 0), BlockIds.Granite), (snow, BlockIds.SnowLayer));
-        // Genau gleich viele Takte für jedes Stück: In gleicher echter Zeit rechnet der Server auf einem vollen Rechner einmal mehr und einmal weniger
+        // Genau gleich viele Takte für jedes Stück: In gleicher echter Zeit rechnet der Server auf einem vollen Rechner einmal mehr und einmal weniger.
+        // Ganze Sekunden, weil die Wärme nur jede Sekunde rechnet: sonst bekäme ein Stück vier Schritte und das nächste fünf
         void Run(double seconds) { for (int i = 0; i < seconds * GameServer.TicksPerSecond; i++) g.Server.StepForTest(); }
         double After(BlockPos at)
         {
@@ -831,7 +834,7 @@ public static class HardeningTests
             g.Server.HoldForTest(() =>
             {
                 g.Server.DropItemForTest(at.Center, Hot(Iron, 1200));
-                Run(4.2);
+                Run(4);
                 t = g.Server.LyingForTest().Where(x => (x.At - at.Center).Length < 1.5).Max(x => Heat.Of(x.Item));
             });
             return t;

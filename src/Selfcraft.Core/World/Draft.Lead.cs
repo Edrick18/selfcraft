@@ -97,7 +97,7 @@ public static partial class Draft
     private static double? LeadTop(IBlockAccess world, Vec3d p, int y)
     {
         ushort id = world.GetBlock((int)System.Math.Floor(p.X), y, (int)System.Math.Floor(p.Z));
-        double? top = id == BlockIds.SnowLayer ? 2 / 16.0 : null; // fest ist er nicht, zu sehen aber schon
+        double? top = SnowLayers.Is(id) ? SnowLayers.Of(id) * 2 / 16.0 : null; // fest ist er nicht, zu sehen aber schon
         int x0 = (int)System.Math.Floor(p.X - LeadHalf), x1 = (int)System.Math.Floor(p.X + LeadHalf), z0 = (int)System.Math.Floor(p.Z - LeadHalf), z1 = (int)System.Math.Floor(p.Z + LeadHalf);
         bool In(double from, double to)
         {

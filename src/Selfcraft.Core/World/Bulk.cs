@@ -53,6 +53,10 @@ public static class Bulk
         new("Gussformen", id => id is BlockIds.CastingMold or BlockIds.CastingMoldHot, id => One(Fit(id))),
         new("Stehende Lampen", StandingLamp, id => One(Fit(id))),
         new("Schilder auf Pfosten", Signs.OnPost, id => One([.. Shelves.BoxesOf(id)])),
+        new("Tierfallen", Content.Riding.Traps.Is, id => One(Fit(id))), // wie Korb- und Kistenfalle der Vorlage
+        new("Sprengkörper", id => Content.Blasting.Bombs.Of(id) is not null, id => One(Fit(id))),
+        new("Obstbaumholz", id => Content.Orchard.FruitTrees.IsWood(id) && Content.Orchard.FruitTrees.FormOf(id) <= Content.Orchard.FruitForm.AlongZ, id => One(Fit(id))),
+        new("Wegweiser", Content.WritingIds.IsSignpost, id => One(BoxOf(id))),
 
         // ---------------- fest, aber kleiner als ein Block ----------------
         new("Feuerholz und Holzkohle", id => Charring.HeightOf(id) > 0, id => One(new GateBox(0, 0, 0, 16, (byte)Charring.HeightOf(id), 16))) { Solid = true }, // so hoch, wie sie liegen
@@ -60,7 +64,11 @@ public static class Bulk
         new("Abgestellte Taschen und Eimer", id => id == BlockIds.StandingBucket || Items.Bags.OfBlock(id) is not null, id => One(BoxOf(id))) { Solid = true },
         new("Strohbeet und Pilzkasten", id => ShroomBeds.IsBed(id) || id == BlockIds.ShroomBox, id => One(BoxOf(id))) { Solid = true }, // das Beet je Füllstand so hoch, wie es liegt; über dem Kasten nur die Pilze
 
+        new("Morsche Stämme und ausgeräumte Termitenhügel", id => Content.Forage.ForageIds.IsRotten(id) || Content.Forage.ForageIds.IsHarvested(id), id => One(BoxOf(id))) { Solid = true },
+
         // ---------------- ohne Körper ----------------
+        new("Obstlaub, Stecklinge und Edelreiser", Content.Orchard.FruitTrees.Is, null, "Laub und junges Holz streift man"),
+        new("Bambusschösslinge", Content.Forage.ForageIds.IsShoot, null, Growth),
         new("Luft und Wasser", id => BlockRegistry.Get(id).Render is RenderKind.Invisible or RenderKind.Liquid, null, "nichts, wogegen man stößt"),
         new("Gras, Kraut und Setzlinge", id => BlockRegistry.Get(id).Render == RenderKind.Plant, null, Growth),
         new("Weinrebe", id => id is BlockIds.GrapeVine or BlockIds.GrapeVineRipe, null, Growth),
@@ -73,6 +81,8 @@ public static class Bulk
         new("Werkstück am Boden", id => BlockRegistry.Get(id).Render == RenderKind.Workpiece, null, Loose),
         new("Abgelegte Einzelstücke", id => id == BlockIds.GroundStorage || GroundPiles.IsPlace(id) && !GroundPiles.Is(id), null, Loose),
         new("Schneedecke", id => id == BlockIds.SnowLayer, null, "man sinkt ein"),
+        new("Tiefer Schnee", SnowLayers.Deep, id => One(new GateBox(0, 0, 0, 16, (byte)SnowLayers.BodyHeight(SnowLayers.Of(id)), 16))), // Vintage Story: man sinkt ein Stück ein
+        new("Holzweg", Paths.IsWood, null, "eine dünne Bohlenlage, man geht darüber"),
         new("Fackeln und Fackelhalter", id => BlockRegistry.Get(id).Render == RenderKind.Torch || TorchHolders.Is(id), null, "dünn, man streift daran vorbei"),
         new("Lampen an Wand und Decke", id => Lamps.Is(id) || ElectricLamps.Is(id), null, OnWall),
         new("Leitern", Ladders.Is, null, "man klettert darin (Ladders)"),

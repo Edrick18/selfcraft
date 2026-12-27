@@ -48,6 +48,8 @@ public static class TemplateTests
     [
         (ItemIds.RawBrick, 192), (ItemIds.RawFireBrick, 192), (ItemIds.RawCup, 60), (ItemIds.RawFlowerBowl, 228), (Metals.RawMold(MoldShape.Pot), 444), (Metals.RawMold(MoldShape.Gear), 412),
         (Metals.RawMold(MoldShape.Pipe), 324), (Metals.RawMold(MoldShape.Pane), 218), (Metals.RawMold(MoldShape.Ball), 224), (Metals.RawMold(MoldShape.Knife), 273), (ItemIds.RawRoofTile, 128),
+        (Stowage.RawJug, 180), // selbst geformt, mit Henkel und Ausguss; so viele Würfel wie der Krug in Vintage Story
+        (Selfcraft.Core.Content.WaterCans.Raw, 233), // selbst geformt, mit Tülle und Henkel (Paket Water)
     ];
 
     private static bool Near(int is_, int should) => System.Math.Abs(is_ - should) * 20 <= should;

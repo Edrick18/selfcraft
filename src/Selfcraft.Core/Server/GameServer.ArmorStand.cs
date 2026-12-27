@@ -262,7 +262,8 @@ public sealed partial class GameServer
         var parts = ArmorParts.Of(piece, _armorBook);
         if (parts.Count == 0) return;
         var broke = new List<ushort>();
-        var worn = ArmorParts.Hit(parts, spot, broke, uses => WearPoints(uses));
+        double endurance = 1 / System.Math.Max(0.1, ClassFactor(s, Content.Classes.ClassStat.ArmorWear)); // weniger Verschleiß = mehr Ausdauer
+        var worn = ArmorParts.Hit(parts, spot, broke, uses => WearPoints(uses, endurance));
         if (worn.SequenceEqual(parts)) return; // die Stelle ist nackt oder schon ganz hinüber
         if (ArmorParts.IsAssembled(piece.Id)) SetBuild(piece.Extra, worn);
         else s.Armor[(int)zone] = NewArmorPiece(zone, worn);

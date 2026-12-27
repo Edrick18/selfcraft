@@ -66,7 +66,7 @@ public static class IceFloes
         BlockIds.IsIce(world.GetBlock(x, y, z)) && BlockRegistry.IsLiquid(world.GetBlock(x, y - 1, z)) && IsBare(world.GetBlock(x, y + 1, z));
 
     private static bool IsBare(ushort above) =>
-        above is BlockIds.Air or BlockIds.SnowLayer or BlockIds.WaterLily or BlockIds.WaterLilyBloom or BlockIds.Pondweed || BlockIds.IsReed(above) || Waterlife.IsAfloat(above);
+        SnowLayers.Is(above) || above is BlockIds.Air or BlockIds.WaterLily or BlockIds.WaterLilyBloom or BlockIds.Pondweed || BlockIds.IsReed(above) || Waterlife.IsAfloat(above);
 
     /// <summary>
     /// So viel mehr Widerstand haben Boote im Schollenfeld (Vielfaches des Rumpfs), je kleiner, desto mehr. Einem Eisbrecher machen sie nichts.

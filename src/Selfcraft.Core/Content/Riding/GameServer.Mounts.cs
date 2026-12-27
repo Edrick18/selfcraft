@@ -139,7 +139,8 @@ public sealed partial class GameServer
     {
         foreach (var s in _players.Values.Where(p => p.Mounted != 0).ToList())
         {
-            _rideAllowance[s.Id] = System.Math.Min(Mounts.GallopSpeed * 1.5, _rideAllowance.GetValueOrDefault(s.Id) + Mounts.GallopSpeed * 1.3 * Dt);
+            double fast = Mounts.GallopSpeed * Footing.StonePath; // auf einem Weg läuft es schneller
+            _rideAllowance[s.Id] = System.Math.Min(fast * 1.5, _rideAllowance.GetValueOrDefault(s.Id) + fast * 1.3 * Dt);
             if (_entities.Get(s.Mounted) is not { Removed: false } e || MountOf(e) is not { } m || s.Dead)
             {
                 QuitMount(s);

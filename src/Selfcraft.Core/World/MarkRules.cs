@@ -93,6 +93,14 @@ public static class MarkRules
         int ore = OreScan.KindOf(vein);
         if (ore >= 0) return new MarkLook(OreName(ore, vein), MarkIcon.Ore, OreScan.Kinds[ore].Rgb);
         if (id == Glazing.QuartzVein) return Own(id, MarkIcon.Ore, "Weiß"); // darin steckt manchmal Gold
+        // Paket Ores: Erze und seltene Funde unter ihrem Namen; die übrigen neuen Gesteine sind ganze Schichten
+        if (Content.OreIds.IsOreBlock(id) || id is Content.OreIds.BauxiteRock or Content.OreIds.Kimberlite or Content.OreIds.ObsidianRock) return Own(id, MarkIcon.Ore);
+        if (id == Content.OreIds.LooseObsidian) return Own(Content.OreIds.ObsidianRock, MarkIcon.Ore);
+        // Paket Forage: Termitenhügel und Bambusschösslinge
+        if (Content.Forage.ForageIds.IsMound(id)) return Look(BlockRegistry.Get(Content.Forage.ForageIds.Mound(false, false)).Name, MarkIcon.Hive);
+        if (Content.Forage.ForageIds.IsShoot(id)) return Own(id, MarkIcon.Reed, "Grün");
+        // Paket Orchard: ein Obstbaum heißt wie sein Baum
+        if (Content.Orchard.FruitTrees.IsPart(id)) return Look(Content.Orchard.FruitTrees.Of(Content.Orchard.FruitTrees.KindOf(id)).Tree, MarkIcon.Tree);
         if (BlockIds.IsCrystal(id)) return Own(id, MarkIcon.Ore, id is BlockIds.Quartz or BlockIds.QuartzHanging ? "Weiß" : "Violett");
         if (id == BlockIds.FlintVein) return Own(id, MarkIcon.Ore, "Grau");
         if (Sleeping.Is(id)) return Look(HomeName, MarkIcon.Home);

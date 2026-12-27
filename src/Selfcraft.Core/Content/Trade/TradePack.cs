@@ -57,7 +57,8 @@ public sealed class TradePack : ContentPack
         _ => null,
     };
 
-    public override bool Explains(ushort id) => id == TradeIds.TreasureSketch;
+    public override bool Explains(ushort id) =>
+        id is TradeIds.TreasureSketch or TradeIds.Counter or TradeIds.Crate or TradeIds.Canvas or TradeIds.CanvasRed or TradeIds.CanvasBlue or TradeIds.CanvasGreen; // ganze Sätze, kein „Fundort:“
 
     public override string? Uses(ushort id) => id == TradeIds.Coin ? "Geld beim Händler: Kaufen und Verkaufen am Tresen seines Lagers" : null;
 
@@ -117,8 +118,8 @@ public sealed class TradePack : ContentPack
                 new(3, 13, 3, 13, 13.2f, 13, cloth, TopTile: cloth),
                 new(4, 7, 0.4f, 12, 13, 1, cloth), new(4, 7, 15, 12, 13, 15.6f, cloth), new(0.4f, 7, 4, 1, 13, 12, cloth), new(15, 7, 4, 15.6f, 13, 12, cloth),
                 // Waage und ein paar Münzen
-                new(7.4f, 13, 7.4f, 8.6f, 18, 8.6f, brass), new(3.5f, 17.4f, 7.6f, 12.5f, 18.2f, 8.4f, brass),
-                new(3, 15, 6.5f, 6, 15.6f, 9.5f, brass), new(10, 15, 6.5f, 13, 15.6f, 9.5f, brass),
+                new(7.4f, 13, 7.4f, 8.6f, 17, 8.6f, brass), new(3.5f, 16.4f, 7.6f, 12.5f, 17.2f, 8.4f, brass),
+                new(3, 14, 6.5f, 6, 14.6f, 9.5f, brass), new(10, 14, 6.5f, 13, 14.6f, 9.5f, brass),
                 new(1.5f, 13, 1.5f, 3.5f, 13.8f, 3.5f, coin), new(12, 13, 11.5f, 14.5f, 14.2f, 14, coin),
             ];
         if (id == TradeIds.Crate)

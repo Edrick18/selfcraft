@@ -824,6 +824,7 @@ public sealed partial class GameServer : IDisposable
             DigCharcoal(s, pos);
             return;
         }
+        if (ShovelInsteadOfBreaking(s, pos, current)) return; // Paket Weather: die Schneeschaufel schiebt den Schnee
 
         EmitSound(Sounds.Broken(current, ItemRegistry.Tool(s.Inventory.SelectedStack)), pos.Center);
 
@@ -837,7 +838,7 @@ public sealed partial class GameServer : IDisposable
         var drill = DrillDirection(s, pos, current); // solange der Block noch steht: seine getroffene Seite gibt die Richtung
         bool robbed = Facings.Base(current) is BlockIds.WildHive or BlockIds.SkepFull || current == BlockIds.BeeSwarm || HiveHasBees(pos, current);
 
-        ushort left = TakeBlock(pos, current, tool);
+        ushort left = TakeBlock(pos, current, tool, by: s);
         DigWorm(pos, current); // Köder zum Angeln
         if (BlockDrops.Suits(def, tool) && def.Hardness >= 0.1) WearSelected(s);
         if (left == BlockIds.Construct) return; // der Rahmen trägt weiter, was auf dem Block steht
@@ -860,17 +861,18 @@ public sealed partial class GameServer : IDisposable
     /// Hälfte, Leitung, Lampe, Bett). Was darin lag oder daran steckte, fällt immer heraus; was der Block selbst hergibt, nur mit <paramref name="gives"/>.
     /// Zurück kommt, was an seiner Stelle bleibt.
     /// </summary>
-    private ushort TakeBlock(BlockPos pos, ushort current, ToolInfo? tool, bool gives = true)
+    private ushort TakeBlock(BlockPos pos, ushort current, ToolInfo? tool, bool gives = true, PlayerSession? by = null)
     {
         var rest = LaidLogs.IsWorked(current) ? _world.ShapeAt(pos) : null; // wie viel vom Stamm noch da ist, steht in seiner Form
         bool grownIn = ShroomLogs.Is(current) && IsSealedLog(pos);
+        bool wild = by is not null && _shroomOf.ContainsKey(pos); // Pilz aus einem Myzel, nicht selbst hingesetzt; vor dem Blockwechsel fragen
         ushort left = LeftBehind(pos, current); // Eis über Wasser wird wieder Wasser, hinter einer Verkleidung steht der Rahmen
         left = ForageLeft(pos, current, left); // ein Termitenhügel bleibt ausgeräumt stehen (Content/Forage)
         int label = StowageLabelAt(pos, current); // Paket Chests: vor dem Ausräumen
         _world.SetByPlayer(pos, left);
         BroadcastBlock(pos, left);
         DropContainerContents(pos);
-        DropRuinChestLoot(pos, current); // eine ungeöffnete alte Truhe lässt ihre Beute fallen
+        DropRuinChestLoot(pos, current, by); // eine ungeöffnete alte Truhe lässt ihre Beute fallen
         RemoveDoorPartner(pos, current);
         RemovePole(pos, current);
         ModernRemoved(pos, current);
@@ -881,7 +883,7 @@ public sealed partial class GameServer : IDisposable
         ushort dropFrom = Doors.IsDoor(current) && Doors.IsUpper(current) ? Doors.Make(Doors.Base(current), 0, false, false)
             : ArmorStands.Is(current) ? BlockIds.ArmorStand : current;
         if (gives)
-            foreach (var drop in RollHarvest(pos, dropFrom, tool, ToolForms.CropYield(tool))) DropFromBlock(pos, StowageDrop(drop, label)); // GameServer.Pollination.cs
+            foreach (var drop in RollHarvest(pos, dropFrom, tool, ToolForms.CropYield(tool))) DropFromBlock(pos, StowageDrop(ClassDrop(by, pos, dropFrom, drop, wild), label)); // GameServer.Pollination.cs
         if (LaidLogs.IsWorked(current)) foreach (var piece in LogWork.Rest(current, rest)) DropFromBlock(pos, piece);
         if (ShroomLogs.Is(current)) DropFromBlock(pos, ShroomLogs.Rest(current, grownIn));
         foreach (var extra in RotorExtraDrops(current)) DropFromBlock(pos, extra);
@@ -910,7 +912,7 @@ public sealed partial class GameServer : IDisposable
             foreach (var drop in Farming.CropOf(aboveDef.Id) is not null ? RollCropDrops(above, aboveDef.Id, Soil.IsFarmland(was))
                          : BlockDrops.Roll(aboveDef.Id, null, _rng))
                 DropFromBlock(above, drop);
-            if (aboveDef.Id == BlockIds.SnowLayer && _underSnow.Remove(above, out var plant)) // was der Schnee zugedeckt hatte, fällt auch
+            if (SnowLayers.Is(aboveDef.Id) && _underSnow.Remove(above, out var plant)) // was der Schnee zugedeckt hatte, fällt auch
                 foreach (var drop in Farming.CropOf(plant) is not null ? RollCropDrops(above, plant, Soil.IsFarmland(was)) : BlockDrops.Roll(plant, null, _rng))
                     DropFromBlock(above, drop);
             if (Charring.IsCoal(aboveDef.Id)) DropUnsupportedAbove(above);
@@ -928,7 +930,7 @@ public sealed partial class GameServer : IDisposable
             if (ItemRegistry.Tool(s.Inventory.SelectedStack.Id)?.Form != ToolForm.BroadShovel) return; // zerbrochen
             ushort id = _world.GetBlock(p);
             var def = BlockRegistry.Get(id);
-            if (def.Material != BlockMaterial.Soil || !def.Breakable || def.NeedsSupport && id != BlockIds.SnowLayer) continue;
+            if (def.Material != BlockMaterial.Soil || !def.Breakable || def.NeedsSupport && !SnowLayers.Is(id)) continue;
             ushort left = LeftBehind(p, id);
             _world.SetByPlayer(p, left);
             BroadcastBlock(p, left);
@@ -1206,6 +1208,7 @@ public sealed partial class GameServer : IDisposable
         if (ToolItems.IsWheel(id)) id = ToolItems.WheelFor(s.Yaw); // Paket Tools: Schleifrad, Welle in Blickrichtung
         if (PowerNet.IsBrake(id)) id = PowerNet.Brake(PowerNet.FlatAxis(s.Yaw), false); // Bremse und Übertragung liegen in Blickrichtung
         if (PowerNet.IsTransmission(id)) id = PowerNet.TransmissionFor(_world, pos, PowerNet.Transmission(PowerNet.FlatAxis(s.Yaw), false));
+        if (Paths.IsWood(id)) id = Paths.Turned(id, Doors.FacingFromYaw(s.Yaw)); // Paket Weather: die Bohlen quer zum Blick
         if (rungFacing is { } wall) id = Ladders.Make(Ladders.KindOf(id), wall);
         _world.SetByPlayer(pos, id);
         BroadcastBlock(pos, id);
@@ -1240,6 +1243,7 @@ public sealed partial class GameServer : IDisposable
         ForgetHolderTimer(pos, id);
         ScheduleWater(pos);
         ForgetSoil(pos, id);
+        ForgetUnderSnow(pos, id); // Paket Weather
         BushChanged(pos, id);
         OrchardChanged(pos, id);
         MyceliumBlockChanged(pos, id);
@@ -1302,6 +1306,9 @@ public sealed partial class GameServer : IDisposable
                 return admin
                     ? "Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben [Spieler]"
                     : "Befehle: /wer, /zeit, /temperatur, /regel [Name], /leben, /karte, /feuer, /rezepte";
+            case "klasse":
+            case "class":
+                return ClassCommand(sender, admin, parts); // Content/Classes/GameServer.Classes.cs
             case "gamemode":
             case "gm":
             case "spielmodus":
@@ -1832,6 +1839,9 @@ public sealed partial class GameServer : IDisposable
 
         /// <summary>Was die Rüstung kostet; fragen über <c>BurdenOf</c> in GameServer.Survival.</summary>
         public BurdenMemo ArmorCost { get; } = new();
+
+        /// <summary>Figurenklasse (Content/Classes).</summary>
+        public ClassState Class { get; } = new();
         public double StatsTimer { get; set; }
         public HashSet<int> KnownEntities { get; } = new();
 

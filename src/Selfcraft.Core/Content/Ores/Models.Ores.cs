@@ -21,6 +21,7 @@ public static partial class Models
             case OreIds.Diamond: return OreGem(Tile(OreTiles.Chunk0 + 12), 0);
             case OreIds.Emerald: return OreGem(Tile(OreTiles.Chunk0 + 13), 1);
             case OreIds.Peridot: return OreGem(Tile(OreTiles.Chunk0 + 14), 2);
+            case OreIds.LooseObsidian: return ItemForm(OreIds.ObsidianChunk); // der lose Block sieht aus wie sein Brocken
         }
         if (id >= OreIds.SilverNugget && id <= OreIds.MeteorChunk) return OreChunkForm(Tile(OreTiles.Chunk0 + id - OreIds.SilverNugget), id - OreIds.SilverNugget);
         int plain = System.Array.FindIndex(OreMetals.Plain, p => p.Item == id);

@@ -48,7 +48,9 @@ internal sealed class Reach
         || BerryBushes.Is(id) && BerryBushes.StageOf(id) is not (BushStage.Cutting or BushStage.Young) // Stecklinge schneidet man (Deeds)
         || id is Glazing.QuartzVein or Glazing.GoldVein or Larder.RockSalt or BlockIds.FlintVein or BlockIds.Sand or BlockIds.Gravel or BlockIds.Clay or BlockIds.RedClay
             or BlockIds.TallGrass or BlockIds.GrapeVineRipe or BlockIds.Vine or BlockIds.SnowLayer or BlockIds.BigLeaf or BlockIds.Bromeliad
-            or >= BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds or >= BlockIds.WildHive and < BlockIds.WildHive + 4;
+            or >= BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds or >= BlockIds.WildHive and < BlockIds.WildHive + 4
+        || Core.Content.OreIds.IsRock(id) || Core.Content.OreIds.IsOreBlock(id) || id == Core.Content.OreIds.ObsidianRock // Paket Ores
+        || Core.Content.Forage.ForageIds.IsRotten(id) || Core.Content.Forage.ForageIds.IsMound(id) || Core.Content.Forage.ForageIds.IsShoot(id); // Paket Forage
 
     private static readonly ushort[] Wild = [.. BlockRegistry.All.Where(b => b.Id != 0 && Grows(b.Id)).Select(b => b.Id)];
 
@@ -182,6 +184,11 @@ internal sealed class Reach
     [
         new("Fackel am Feuer anzünden", [BlockIds.Torch], [BlockIds.TorchUnlit], [ItemIds.Firewood], Kind(ToolKind.FireStarter)),
         new("Harz am Kiefernstamm absammeln", [ItemIds.Resin]),
+        // Paket Orchard: an wilden Obstbäumen
+        new("Obst vom Baum pflücken", [.. Enum.GetValues<Core.Content.Orchard.FruitKind>().Select(Core.Content.Orchard.OrchardItems.Fruit)]),
+        new("Stecklinge vom Obstbaum schneiden", [.. Enum.GetValues<Core.Content.Orchard.FruitKind>().Select(Core.Content.Orchard.OrchardItems.Cutting)], Kind(ToolKind.Knife)),
+        new("Oliven in der Obstpresse pressen", [Core.Content.Orchard.OrchardItems.BucketOliveOil], [Core.Content.Orchard.OrchardItems.Fruit(Core.Content.Orchard.FruitKind.Olive)],
+            [ItemIds.Bucket], [BlockIds.FruitPress]),
         new("Stecklinge von Beerensträuchern schneiden", BerryItems.Cuttings, Kind(ToolKind.Knife)),
         new("Pilzbrut im Steintopf ansetzen", [ItemIds.SpawnCrock, ItemIds.SpawnCrockSealed, ItemIds.SpawnCrockGrown, ItemIds.Spawn], [ItemIds.Crock], [.. Mushrooms.All.Select(m => m.Id)],
             [ItemIds.DryGrass], [ItemIds.BucketWater], [ItemIds.Beeswax, ItemIds.Tallow]),
@@ -194,14 +201,14 @@ internal sealed class Reach
         new("liegen lassen, bis es verdirbt", [ItemIds.Rot], [ItemIds.Berries]),
         new("Tiere füttern", [ItemIds.Manure, ItemIds.Egg, ItemIds.FertileEgg], [ItemIds.Wheat], [BlockIds.Henbox]),
         new("Eimer am Wasser füllen", [ItemIds.WaterLiquid, ItemIds.BucketWater], [ItemIds.Bucket]),
+        new("Gießkanne am Wasser füllen", [Core.Content.WaterCans.Full], [Core.Content.WaterCans.Empty]),
+        new("Schnee mit der Schneeschaufel zusammenschieben", [SnowLayers.SnowBlock], [Core.Content.WeatherPack.Shovel], [ItemIds.Snow]),
+        new("Bienen aus dem Korb in die Bienengranate fangen", [Core.Content.Thrown.ThrownItems.Beenade], [Core.Content.Thrown.ThrownItems.BeenadeOpen], [BlockIds.SkepBees]),
         new("melken", [ItemIds.MilkLiquid, ItemIds.BucketMilk], [ItemIds.Bucket]),
         new("Milch im Fass stehen lassen", [ItemIds.Quark], [ItemIds.BucketMilk], [BlockIds.Barrel]),
         new("im Keller reifen lassen", [ItemIds.Cheese], [ItemIds.CheeseYoung]),
         new("Käse räuchern", [ItemIds.SmokedCheese], [ItemIds.Cheese], [BlockIds.SmokeRack], [ItemIds.Firewood]),
-        // Paket Forage: was in der Welt liegt (Content/Forage/TerrainGenerator.Forage.cs), und wie der Käse in Keller und Höhle reift
-        new("morschen Stamm im Wald abbauen", [Core.Content.Forage.ForageIds.Grubs]),
-        new("Termitenhügel abbauen", [Core.Content.Forage.ForageIds.Termites]),
-        new("Schössling am Bambushain sammeln", [Core.Content.Forage.ForageIds.ShootGreen, Core.Content.Forage.ForageIds.ShootBrown]),
+        // Paket Forage: wie der Käse in Keller und Höhle reift
         new("gewachsten Käse im Keller reifen lassen", [Core.Content.Forage.ForageIds.WaxedCheese], [Core.Content.Forage.ForageIds.WaxedRawCheese]),
         new("Käse in der dunklen Höhle schimmeln lassen", [Core.Content.Forage.ForageIds.BlueCheese], [ItemIds.CheeseYoung]),
         new("in Wachstuch einschlagen", [.. Enumerable.Range(ItemIds.WrappedFood, ItemIds.WrappedCakeSlice - ItemIds.WrappedFood + 1).Select(i => (ushort)i)], [ItemIds.WaxCloth], [ItemIds.CakeSlice]),
@@ -210,7 +217,10 @@ internal sealed class Reach
         new("Brotbrett: Rührkuchen anrühren", [ItemIds.RawCake], [BlockIds.BreadBoard], [ItemIds.Flour], [ItemIds.Egg], [ItemIds.Berries], [ItemIds.BucketMilk]),
         new("Brotbrett: Pastete anschneiden", [ItemIds.PieSlice], [BlockIds.BreadBoard], [ItemIds.Pie], Kind(ToolKind.Knife)),
         new("Brotbrett: Kuchen anschneiden", [ItemIds.CakeSlice], [BlockIds.BreadBoard], [ItemIds.Cake], Kind(ToolKind.Knife)),
-        new("Sand und Kies auswaschen", [ItemIds.WashPanSand, ItemIds.WashPanGravel, ItemIds.GoldNugget], [ItemIds.WashPan], [BlockIds.Sand]),
+        new("Sand und Kies auswaschen", [ItemIds.WashPanSand, ItemIds.WashPanGravel, ItemIds.GoldNugget, Core.Content.Trade.TradeIds.Coin], [ItemIds.WashPan], [BlockIds.Sand]),
+        new("beim Schatzsucher kaufen", [Core.Content.Trade.TradeIds.TreasureSketch], [Core.Content.Trade.TradeIds.Coin]),
+        new("Krug am Wasser füllen", [Stowage.JugFull], [Stowage.Jug]),
+        new("Krug am Fass mit Milch füllen", [Stowage.JugMilk], [Stowage.Jug], [ItemIds.BucketMilk], [BlockIds.Barrel]),
         new("im Tiegel schmelzen", [ItemIds.CrucibleMolten], [ItemIds.Crucible], [ItemIds.CopperNugget], [ItemIds.Charcoal]),
         new("Hochofen: läuft mit dem Roheisen ab", [ItemIds.Slag], [BlockIds.BlastFurnace], [ItemIds.PigIron]),
         new("Kadaver ausnehmen: Hirsch", [ItemIds.Antler, ItemIds.RawSinew], Kind(ToolKind.Knife)),

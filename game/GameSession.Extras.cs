@@ -30,7 +30,7 @@ public partial class GameSession
 
     /// <summary>Braucht gerade ein Fenster die Maus?</summary>
     private bool WindowOpen => _pause.Visible || _hud.DeathVisible || _inventory.IsOpen || _work.IsOpen || _smith.IsOpen || _workModes.IsOpen || _lexicon.IsOpen
-        || _map.IsOpen || _core.IsOpen || _signWindow.IsOpen || TradeOpen || GunWindowsOpen || _macros.IsOpen;
+        || _map.IsOpen || _core.IsOpen || _signWindow.IsOpen || TradeOpen || WritingOpen || GunWindowsOpen || _macros.IsOpen || ClassWindowOpen;
 
     private void ConnectExtras()
     {

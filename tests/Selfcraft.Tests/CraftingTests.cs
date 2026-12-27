@@ -55,7 +55,8 @@ public static class CraftingTests
     {
         const string also = "Auch zu finden: ", place = "Fundort: ";
         // in der Welt, aber nicht als Beute eines Blocks oder Tiers: in alten Bauwerken, in der Waschpfanne, am Stamm und vom wilden Strauch
-        ushort[] elsewhere = [TorchHolders.Old.First, RuinChests.PageItem, ItemIds.GoldNugget, ItemIds.Resin, .. BerryItems.Cuttings];
+        ushort[] elsewhere = [TorchHolders.Old.First, RuinChests.PageItem, ItemIds.GoldNugget, ItemIds.Resin, .. BerryItems.Cuttings,
+            Selfcraft.Core.Content.Trade.TradeIds.Coin]; // alte Münzen liegen in alten Truhen und im Pfannensand
         var wrong = new List<string>();
         int found = 0;
         foreach (var d in ItemCatalog.Listed)

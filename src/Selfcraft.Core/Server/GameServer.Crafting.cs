@@ -186,7 +186,7 @@ public sealed partial class GameServer
     private bool CraftInto(PlayerSession s, bool toInventory)
     {
         var recipe = Recipes.Match(s.Grid, out int toolSlot, out int[] take);
-        if (recipe is null) return false;
+        if (recipe is null || !ClassAllows(s, recipe)) return false;
         var output = ForageCrafted(StowageCrafted(recipe, s.Grid), s.Grid); // Paket Chests: die Kiste behält ihr Schild; Paket Forage: der Käse sein Alter
         if (toInventory)
         {
@@ -235,7 +235,7 @@ public sealed partial class GameServer
 
     private void HandleFillRecipe(PlayerSession s, ushort recipeId, bool many = false)
     {
-        if (s.Dead || Recipes.Get(recipeId) is not { } recipe) return;
+        if (s.Dead || Recipes.Get(recipeId) is not { } recipe || !ClassAllows(s, recipe)) return;
         ReturnGrid(s);
         if (many && FillMany(s, recipe)) { } // GameServer.Comfort.cs
         else if (FillRecipeFromStorage(s, recipe)) { }

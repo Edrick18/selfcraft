@@ -19,7 +19,7 @@ public partial class ParticleRenderer
     /// wäre in jeder Sekunde Fahrt mehrmals zu teuer.
     /// </summary>
     private bool IceGivesWay(BlockPos pos, ushort oldBlock, ushort newBlock) =>
-        IceFloes.Is(newBlock) || oldBlock == BlockIds.SnowLayer && IceFloes.Is(_client.World.GetBlock(pos.Offset(0, -1, 0)));
+        IceFloes.Is(newBlock) || SnowLayers.Is(oldBlock) && IceFloes.Is(_client.World.GetBlock(pos.Offset(0, -1, 0)));
 
     /// <summary>
     /// Rings um den Bug bricht es. <paramref name="boat"/>: Lage des Boots in der Szene, <paramref name="sail"/>: seine Fahrt, sie steckt auch in den

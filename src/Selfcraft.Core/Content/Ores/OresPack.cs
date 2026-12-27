@@ -203,11 +203,27 @@ public sealed class OresPack : ContentPack
             OreIds.RedMarble or OreIds.GreenMarble => "Farbiger Marmor in Schiefer- und Marmorland.",
             OreIds.ObsidianRock or OreIds.LooseObsidian => "Vulkanisches Glas in Basalt nahe der Oberfläche, oft liegt es lose obenauf.",
             OreIds.ObsidianChunk => "Aus Obsidianfels oder lose an der Oberfläche über Basalt. Lässt sich wie Feuerstein klopfen und hält etwas länger.",
+            OreIds.SilverQuartz or OreIds.SilverGalena => Source(OreIds.SilverNugget), // ein Erzblock: der Text seines Brockens
+            OreIds.NickelOre => Source(OreIds.NickelNugget),
+            OreIds.IlmeniteOre => Source(OreIds.Ilmenite),
+            OreIds.RhodochrositeOre => Source(OreIds.Rhodochrosite),
+            OreIds.CinnabarOre => Source(OreIds.Cinnabar),
+            OreIds.LapisOre => Source(OreIds.Lapis),
+            OreIds.OlivineOre => Source(OreIds.Olivine),
+            OreIds.SylviteOre => Source(OreIds.Sylvite),
+            OreIds.GraphiteOre => Source(OreIds.Graphite),
+            OreIds.CorundumOre => Source(OreIds.Corundum),
+            OreIds.FluoriteOre => Source(OreIds.Fluorite),
+            OreIds.DiamondOre => Source(OreIds.Diamond),
+            OreIds.EmeraldOre => Source(OreIds.Emerald),
+            OreIds.PeridotOre => Source(OreIds.Peridot),
+            OreIds.Meteorite => Source(OreIds.MeteorChunk),
             _ => null,
         };
     }
 
-    public override bool Explains(ushort id) => OreIds.PickMetal(id) is not null || OreIds.WallTier(id) > 0;
+    public override bool Explains(ushort id) => OreIds.PickMetal(id) is not null || OreIds.WallTier(id) > 0
+        || OreIds.IsOreBlock(id) || id is OreIds.BauxiteRock or OreIds.ObsidianRock or OreIds.LooseObsidian; // diese Blöcke geben beim Abbauen nur ihre Brocken
 
     public override string? Uses(ushort id) => id switch
     {

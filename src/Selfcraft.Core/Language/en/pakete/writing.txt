@@ -1,0 +1,93 @@
+# {0} view.Transcriber
+Abgeschrieben von {0}
+	Copied by {0!}
+Abschreiben
+	Copy out
+Aus Brettern und Flachszwirn; damit schöpft man aus vier Leinenbrei ein Pergament, es hält 200 Mal
+	Boards and flax twine; with it four linen pulp make one sheet of parchment, it lasts 200 times
+author
+	=
+Beim Lesen überträgt „Abschreiben“ die aufgeschlagene Seite auf ein leeres Pergament im Gepäck; dafür braucht es das Schreibzeug in der Nebenhand. Die Abschrift nennt den Verfasser und wer sie angefertigt hat.
+	While reading, “Copy out” transfers the open page to a blank parchment in your pack; this needs ink and quill in the off hand. The copy names the author and who made it.
+Beschrieben
+	Written on
+books
+	=
+Buch
+	Book
+Buch oder Pergament in die Hand, Tinte und Feder in die Nebenhand, dann Rechtsklick.
+	Book or parchment in the hand, ink and quill in the off hand, then right-click.
+Der Wegweiser braucht über sich Platz.
+	The signpost needs room above it.
+Doch nicht
+	Not yet
+Ein Brett über zwei Stöcken; mit Umschalt und einem Pigment in der Hand bekommt er Bretter mit Text in bis zu acht Richtungen
+	A board over two sticks; with shift and a pigment in hand it gets boards with text in up to eight directions
+Ein Pergament fasst zwei Seiten, ein Buch 90. Oben steht der Titel, so heißt das Stück dann.
+	A sheet of parchment holds two pages, a book 90. The title goes at the top and becomes the name of the piece.
+Ein Wegweiser braucht festen Boden und über sich Platz. Mit Holzkohle oder einem Farbpulver in der Hand und Umschalt öffnet Rechtsklick seine Beschriftung: Jede der acht Richtungen mit Text bekommt ein Brett, in der Farbe des Pigments. Meist bleibt es dabei in der Hand.
+	A signpost needs firm ground and room above it. With charcoal or a dye powder in hand, shift and right-click opens its lettering: every one of the eight directions with text gets a board, in the colour of the pigment. Mostly the pigment stays in your hand.
+Gebrannte Schale, Feder und schwarzes Farbpulver; in der Nebenhand schreibt man damit, es verbraucht sich nicht
+	Fired bowl, feather and black dye powder; you write with it from the off hand, it does not get used up
+Geschabte Haut mit der Schere zuschneiden oder vier Leinenbrei durch das Sieb schöpfen; mit Schreibzeug in der Nebenhand beschreibbar (zwei Seiten)
+	Cut a scraped hide with shears or draw four linen pulp through the sieve; can be written on with ink and quill in the off hand (two pages)
+# {0} view.Author
+Geschrieben von {0}
+	Written by {0!}
+id
+	=
+Im Fass: Flachsfasern, Flachszwirn oder ein Leinenverband einen Tag in Wasser
+	In the barrel: flax fibres, flax twine or a linen bandage soaked in water for a day
+In dieser Welt passt kein weiteres Schriftstück mehr.
+	This world cannot hold any more writings.
+In dieser Welt stehen schon zu viele beschriftete Wegweiser.
+	This world already has too many lettered signposts.
+Leinenbrei
+	Linen pulp
+Mit Umschalt an einem Wegweiser: seine Bretter beschriften (selten geht dabei ein Stück verloren)
+	With shift on a signpost: letter its boards (now and then a piece gets used up)
+Mit Umschalt an einem Wegweiser: seine Bretter in dieser Farbe beschriften (selten geht dabei etwas verloren)
+	With shift on a signpost: letter its boards in this colour (now and then some gets used up)
+Nach dem Signieren lässt sich nichts mehr ändern.
+	After signing nothing can be changed.
+Ohne Schreibzeug öffnet Rechtsklick das Geschriebene zum Lesen.
+	Without ink and quill, right-click opens the writing for reading.
+Pergament
+	Parchment
+Schreiben
+	Writing
+Schreiben und signieren
+	Writing and signing
+# {0} at + 1, {1} _pages.Count
+Seite {0} / {1}
+	Page {0} / {1}
+Signieren
+	Sign
+Signieren macht es fest: Danach ändert niemand mehr ein Wort, und das Stück nennt seinen Verfasser.
+	Signing makes it final: nobody changes a word afterwards, and the piece names its author.
+Speichern
+	Save
+Speichern behält alles, man kann später weiterschreiben.
+	Saving keeps everything; you can write on later.
+Tinte und Feder
+	Ink and quill
+Titel
+	Title
+Wegweiser
+	Signpost
+Wer etwas festhalten will, braucht Pergament oder ein Buch und dazu Tinte und Feder. Pergament schneidet man aus geschabter Haut zurecht oder schöpft es aus Leinenbrei mit dem Sieb. Den Brei gibt ein Fass mit Wasser nach einem Tag aus Flachsfasern, Zwirn oder einem Verband.
+	To put something in writing you need parchment or a book, plus ink and quill. Parchment is cut from scraped hide or drawn from linen pulp with a sieve. A barrel of water turns flax fibres, twine or a bandage into pulp within a day.
+Zum Abschreiben braucht es ein leeres Pergament im Gepäck.
+	Copying needs a blank parchment in your pack.
+Zum Abschreiben braucht es Tinte und Feder in der Nebenhand.
+	Copying needs ink and quill in the off hand.
+Zwei Leder und acht Pergament, mit Farbpulver im Einband gefärbt; mit Schreibzeug in der Nebenhand bis 90 Seiten beschreibbar
+	Two leather and eight parchment, cover dyed with dye powder; with ink and quill in the off hand up to 90 pages
+# {0} Dyes.Adjective(dye)
+{0}es Buch
+	{0} book
+# Server
+Schriftstücke: Ein Spielstand ist nicht lesbar, es wird nichts freigegeben.
+	Writings: a save file cannot be read, so nothing is freed.
+{0} Schriftstücke ohne Gegenstand freigegeben.
+	Freed {0} writings that no item refers to.

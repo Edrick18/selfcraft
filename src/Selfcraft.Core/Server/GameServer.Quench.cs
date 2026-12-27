@@ -119,7 +119,7 @@ public sealed partial class GameServer
         return WeatherAt(pos.X, pos.Y, pos.Z).Precipitation > 0 && Weather.UnderSky(_world, pos.X, pos.Y, pos.Z) ? Heat.RainFactor : 1;
     }
 
-    private static bool IsSnowy(ushort id) => id == BlockIds.SnowLayer || BlockIds.IsIce(id);
+    private static bool IsSnowy(ushort id) => SnowLayers.Is(id) || id == SnowLayers.SnowBlock || BlockIds.IsIce(id);
 
     // ---------------- Erhitzen ----------------
 

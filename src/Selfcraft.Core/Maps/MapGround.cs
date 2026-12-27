@@ -45,7 +45,7 @@ public static class MapGround
             ushort id = (ushort)i;
             if (!BlockRegistry.Exists(id)) continue;
             var def = BlockRegistry.Get(id);
-            kinds[i] = id == BlockIds.SnowLayer ? Seen.Snow
+            kinds[i] = SnowLayers.Is(id) ? Seen.Snow
                 : BlockRegistry.IsLiquid(id) ? Seen.Liquid
                 : def.Material == BlockMaterial.Leaves || Trees.IsLog(id) ? Seen.Tree
                 : id >= BlockIds.DetailFrom && id < BlockIds.DetailFrom + BlockIds.DetailCount && !BlockIds.IsErratic(id) || BlockIds.IsRubble(id) ? Seen.Nothing // Geröll, Reisig, Stümpfe

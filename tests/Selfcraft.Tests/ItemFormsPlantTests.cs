@@ -158,7 +158,7 @@ public static class ItemFormsPlantTests
         {
             // der Konstruktionsblock lässt sich meißeln, ist aber kein gemeißeltes Stück: seine Form ist der Rahmen. Liegende Stämme gibt es nur in der Welt, auch die mit Kerben
             if (Mushrooms.Of(d.Id) is { } shroom && shroom.Id == d.Id || BlockIds.IsCrystal(d.Id) || Pumpkins.IsVine(d.Id) || Chiseled.Is(d.Id) && d.Id != BlockIds.Construct && LaidLogs.LogOf(d.Id) == 0 && !ShroomLogs.Is(d.Id) || BlockRegistry.IsLoose(d.Id))
-                Assert.True(ids.Contains(d.Id), $"{d.Name}: mit Form");
+                Assert.True(ids.Contains(d.Id) || Selfcraft.Core.Content.ContentPacks.Owner(d.Id) is not null && Models.ItemForm(d.Id) is not null, $"{d.Name}: mit Form");
         }
         foreach (ushort id in new[] { BlockIds.Fern, BlockIds.Shrub, BlockIds.BigLeaf, BlockIds.Bromeliad, BlockIds.Vine, BlockIds.TallGrass, BlockIds.TallGrassCut,
                      BlockIds.BerryBush, BlockIds.BerryBushRipe, BlockIds.Sapling, BlockIds.TreeSeedling,

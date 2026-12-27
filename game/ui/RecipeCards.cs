@@ -13,7 +13,7 @@ namespace Selfcraft.Game.Ui;
 /// Inventar und das Lexikon. <paramref name="shown"/> bekommt jedes Feld mit Bild (für den Namen unter der Maus),
 /// <paramref name="clicked"/> den Klick darauf (wahr: rechte Maustaste).
 /// </summary>
-internal sealed class RecipeCards(Action<Control, ushort> shown, Action<ushort, bool> clicked)
+internal sealed partial class RecipeCards(Action<Control, ushort> shown, Action<ushort, bool> clicked)
 {
     /// <summary>Wie viele Felder seit dem letzten Zurücksetzen als fehlend (rot) gezeichnet wurden.</summary>
     public int MissingMarks { get; set; }
@@ -49,6 +49,7 @@ internal sealed class RecipeCards(Action<Control, ushort> shown, Action<ushort, 
             grid.AddChild(ItemCell(ids[i], Math.Max(1, counts[i]), red[i]));
         row.AddChild(new PaintedArrow(20, 15));
         row.AddChild(ItemCell(r.Output.Id, r.Output.Count, false, big: true));
+        if (ClassNote(r) is { } note) card.AddChild(note); // Content/Classes.Cards.cs
         return (frame, card);
     }
 

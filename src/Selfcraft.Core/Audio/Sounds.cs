@@ -311,7 +311,8 @@ public static partial class Sounds
         if (id == BlockIds.Air) return SoundGround.None;
         if (Shapes.Is(id)) id = Shapes.MaterialOf(id); // Treppe und Halbblock klingen wie ihr Baustoff
         if (BlockRegistry.IsLiquid(id)) return SoundGround.Water;
-        if (id is BlockIds.SnowLayer or BlockIds.Firn or BlockIds.SnowyIce) return SoundGround.Snow;
+        if (SnowLayers.Is(id) || id is BlockIds.Firn or BlockIds.SnowyIce || id == SnowLayers.SnowBlock) return SoundGround.Snow;
+        if (id == Paths.Stone) return SoundGround.Gravel; // Paket Weather: Steinweg knirscht
         if (id == BlockIds.Ice) return SoundGround.Ice;
         if (Glazing.IsGlazed(id)) return SoundGround.Glass; // auch mit Sprossen und Rahmen: Man hört die Scheibe
         if (id == BlockIds.Gravel || BlockRegistry.IsLoose(id)) return SoundGround.Gravel;
@@ -385,7 +386,8 @@ public static partial class Sounds
         ushort here = At(0, 0.05, 0);
         if (BlockRegistry.IsLiquid(here)) return (SoundGround.Water, false);
         bool rustle = here != BlockIds.Air && BlockRegistry.Get(here).Render == RenderKind.Plant;
-        if (here == BlockIds.SnowLayer) return (SoundGround.Snow, false);
+        if (SnowLayers.Is(here)) return (SoundGround.Snow, false);
+        if (Paths.IsWood(here)) return (SoundGround.Wood, false);
         if (Decor.IsRug(here)) return (SoundGround.Cloth, false);
         if (Rails.Is(here)) return (SoundGround.Gravel, false); // zwischen den Schwellen knirscht der Schotter
         foreach (var (dx, dz) in Corners)

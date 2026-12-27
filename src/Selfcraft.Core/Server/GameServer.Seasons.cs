@@ -48,6 +48,7 @@ public sealed partial class GameServer
         ScanChunk(chunk);
         FarChunkArrived(chunk);
         MyceliumArrived(chunk);
+        SnowArrived(chunk);
         if (!_world.Seasons) return;
         // Ob eine Stelle freien Himmel hat, steht erst fest, wenn alle Chunks darüber da sind
         for (int cy = WorldConstants.ChunkColumnHeight - 1; cy >= 0; cy--)
@@ -190,10 +191,10 @@ public sealed partial class GameServer
         freeze &= !current && !BoatAt(pos, ice ? 0 : IceGap); // um ein Boot bleibt offen, und in einem Rumpf steckt kein Eis
         if (freeze == ice && !pass.RoofAbove) return;
         ushort above = _world.GetBlock(pos.Offset(0, 1, 0));
-        bool stands = BlockRegistry.Get(above).NeedsSupport && above != BlockIds.SnowLayer && !IsWaterPlant(above) && !IsWildGrowth(above);
+        bool stands = BlockRegistry.Get(above).NeedsSupport && !SnowLayers.Is(above) && !IsWaterPlant(above) && !IsWildGrowth(above);
         if (stands || !current && !OpenSky(pos.Offset(0, 1, 0))) { KeepSeason(pass, ice != spot.Mean < spot.Cold); return; }
         if (freeze == ice || freeze && _players.Values.Any(p => PlayerBody.Intersects(p.Position, pos))) return;
-        if (above == BlockIds.SnowLayer && !freeze) ClearSnow(pass, pos.Offset(0, 1, 0));
+        if (SnowLayers.Is(above) && !freeze) ClearSnow(pass, pos.Offset(0, 1, 0));
         SetSeason(pass, pos, freeze ? spot.Frozen : spot.Thawed);
         if (freeze || !pass.Touched) return;
         // Wo jemand am Eis gegraben hat, läuft das Wasser jetzt hinein; in unberührtem Land bleibt es, wie die Erzeugung es hingestellt hat
@@ -276,9 +277,13 @@ public sealed partial class GameServer
     private void SettleSnow(SeasonPass pass, BlockPos pos, bool snow)
     {
         ushort now = _world.GetBlock(pos);
-        if (now == (snow ? BlockIds.SnowLayer : BlockIds.Air) || now is not (BlockIds.SnowLayer or BlockIds.Air)) return;
+        if (snow ? now != BlockIds.Air : !SnowLayers.Is(now)) return; // liegt schon Schnee (auch höher), bleibt er
         if (snow && !Weather.HoldsSnow(_world.GetBlock(pos.Offset(0, -1, 0))) || !OpenSky(pos)) return;
-        if (snow) SetSeason(pass, pos, BlockIds.SnowLayer);
+        if (snow)
+        {
+            _underSnow.Remove(pos); // dort liegt Luft: ein alter Eintrag (Schnee überbaut) käme sonst als Pflanze wieder
+            SetSeason(pass, pos, BlockIds.SnowLayer);
+        }
         else ClearSnow(pass, pos);
     }
 

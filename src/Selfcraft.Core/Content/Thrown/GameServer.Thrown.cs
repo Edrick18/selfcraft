@@ -156,7 +156,7 @@ public sealed partial class GameServer
         if (!Melee.Sees(_world, eye, Hunting.Direction(s.Yaw, s.Pitch), e.Body.Position, half, height)) return;
         s.AttackCooldown = strike.Blow.Seconds - AttackSlack;
         if (e.Kind == ThrownKinds.BeeMob) HurtBees(e);
-        else HurtDummy(e, ItemRegistry.Tool(held)?.Damage ?? ItemRegistry.FistDamage);
+        else HurtDummy(e, (ItemRegistry.Tool(held)?.Damage ?? ItemRegistry.FistDamage) * (float)ClassFactor(s, Content.Classes.ClassStat.Melee));
         WearSelected(s);
     }
 

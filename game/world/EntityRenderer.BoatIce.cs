@@ -44,7 +44,7 @@ public partial class EntityRenderer
                 int x = (int)System.Math.Floor(p.X), z = (int)System.Math.Floor(p.Z);
                 if (!IceFloes.Breaks(_client.World, x, y, z)) continue;
                 share += 1f / IceAcross.Length;
-                snowy |= _client.World.GetBlock(x, y, z) == BlockIds.SnowyIce || _client.World.GetBlock(x, y + 1, z) == BlockIds.SnowLayer;
+                snowy |= _client.World.GetBlock(x, y, z) == BlockIds.SnowyIce || SnowLayers.Is(_client.World.GetBlock(x, y + 1, z));
                 break;
             }
         }

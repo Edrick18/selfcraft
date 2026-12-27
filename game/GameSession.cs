@@ -110,6 +110,7 @@ public partial class GameSession : Node3D
         Lexicon.Rules = client.Rules;
         ShroomLore.Shown = client.Shrooms;
         ArmorUi.Guns = client.Guns;
+        ArmorUi.Books = client.BookHeads; // Paket Writing: Titel der Bücher
         if (_server is not null) _server.Log += line => _serverLog.Enqueue(line);
     }
 
@@ -372,6 +373,7 @@ public partial class GameSession : Node3D
             return;
         }
         if (_signWindow.IsOpen && !_lexicon.IsOpen) return; // dort wird geschrieben
+        if (WritingOpen && !_lexicon.IsOpen) return; // Buch oder Wegweiser: ebenso
         if (TradeOpen && !_lexicon.IsOpen && !KeyMap.Pressed(GameAction.Lexicon, e)) return; // am Tresen: nur das Lexikon geht noch
         bool help = KeyMap.Pressed(GameAction.Lexicon, e);
         if (_macros.IsOpen && !_lexicon.IsOpen) // dort wird geschrieben; die eigene Taste schließt es wieder
@@ -683,6 +685,7 @@ public partial class GameSession : Node3D
                 _core.Close();
                 _signWindow.Close();
                 _tradeWindow?.Close();
+                CloseWriting();
                 _smith.Close();
                 if (_workModes.IsOpen) _workModes.Close();
                 _map.Close();
@@ -842,7 +845,7 @@ public partial class GameSession : Node3D
     {
         if (_hud.DeathVisible) return;
         _lexicon.Open(page);
-        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = _macros.Covered = GunWindowsCovered = TradeCovered = true;
+        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = _macros.Covered = GunWindowsCovered = TradeCovered = WritingCovered = true;
         MouseCapture.Release();
     }
 
@@ -851,7 +854,7 @@ public partial class GameSession : Node3D
     {
         if (!_lexicon.IsOpen) return;
         _lexicon.Close();
-        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = _macros.Covered = GunWindowsCovered = TradeCovered = false;
+        _inventory.Covered = _work.Covered = _smith.Covered = _workModes.Covered = _map.Covered = _core.Covered = _signWindow.Covered = _macros.Covered = GunWindowsCovered = TradeCovered = WritingCovered = false;
         if (recapture && !WindowOpen) MouseCapture.Capture();
     }
 

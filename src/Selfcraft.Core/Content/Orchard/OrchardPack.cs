@@ -91,7 +91,7 @@ public sealed class OrchardPack : ContentPack
         return id == OrchardItems.BucketOliveOil ? "Oliven in der Obstpresse pressen; füllt die leere Öllampe" : null;
     }
 
-    public override bool Explains(ushort id) => OrchardItems.CuttingKind(id) is not null || id == OrchardItems.BucketOliveOil;
+    public override bool Explains(ushort id) => OrchardItems.FruitOf(id) is not null || OrchardItems.CuttingKind(id) is not null || id == OrchardItems.BucketOliveOil;
 
     public override string? Uses(ushort id) =>
         OrchardItems.FruitOf(id) is FruitKind.Olive ? "Roh essen, im Kochtopf, in der Obstpresse zu Olivenöl, im Fass mit Lake zu eingelegtem Gemüse"

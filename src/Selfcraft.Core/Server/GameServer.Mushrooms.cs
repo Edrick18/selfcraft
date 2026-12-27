@@ -308,7 +308,7 @@ public sealed partial class GameServer
     /// <summary>Steht der Pilz noch da (oder liegt nur Schnee auf ihm)?</summary>
     private bool Stands(Mycelium m, ShroomFruit fruit) =>
         m.Host is MyceliumHost.StrawBed or MyceliumHost.Box ? MyceliumLives(m, _world.GetBlock(m.Pos)) : // sie stehen nur in der Anzeige des Beets
-        _world.GetBlock(fruit.Pos) is var id && (id == m.Kind + fruit.Side || id == BlockIds.SnowLayer && _underSnow.GetValueOrDefault(fruit.Pos) == m.Kind + fruit.Side);
+        _world.GetBlock(fruit.Pos) is var id && (id == m.Kind + fruit.Side || SnowLayers.Is(id) && _underSnow.GetValueOrDefault(fruit.Pos) == m.Kind + fruit.Side);
 
     /// <summary>Ein Pilz kommt; falsch, wenn dort etwas im Weg ist oder der Halt fehlt.</summary>
     private bool ShowFruit(Mycelium m, ShroomFruit fruit)
@@ -435,7 +435,7 @@ public sealed partial class GameServer
     /// <summary>Der Baumpilz an dieser Stelle, auch wenn Schnee auf ihm liegt; 0: keiner.</summary>
     private ushort TrunkShroomAt(BlockPos pos, ushort id)
     {
-        if (id == BlockIds.SnowLayer) id = _underSnow.GetValueOrDefault(pos);
+        if (SnowLayers.Is(id)) id = _underSnow.GetValueOrDefault(pos);
         return Mushrooms.Of(id) is { OnTrunk: true } ? id : (ushort)0;
     }
 

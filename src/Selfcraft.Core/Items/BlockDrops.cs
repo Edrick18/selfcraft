@@ -27,6 +27,7 @@ public static class BlockDrops
         && (BestTool(block.Material) == tool.Kind || tool.Kind == ToolKind.Scythe && block.Material == BlockMaterial.Plant
             || tool.Form == ToolForm.Mattock && block.Material == BlockMaterial.Soil
             || tool.Kind == ToolKind.Saw && block.Material == BlockMaterial.Wood
+            || tool.Kind == Content.WeatherPack.ShovelKind && SnowLayers.Is(block.Id)
             || tool.Kind == ToolItems.ShearsKind && block.Material == BlockMaterial.Leaves
             || tool.Kind == Content.OreIds.ProspectingPick && block.Material == BlockMaterial.Stone); // Paket Erze: wie in Vintage Story eine Spitzhacke
 
@@ -185,8 +186,13 @@ public static class BlockDrops
                 list.Add(new ItemStack(ItemIds.IceLump, rng.Next(IceItems.LumpsPerFloe, IceItems.LumpsPerFloeMost + 1)));
                 break;
             case BlockIds.SnowLayer:
+            case >= SnowLayers.From and < SnowLayers.SnowBlock:
             case BlockIds.Firn: // mit der Hand zerstiebt er, wie hohes Gras ohne Messer
-                if (tool?.Kind == ToolKind.Shovel) list.Add(new ItemStack(ItemIds.Snow, blockId == BlockIds.Firn ? IceItems.SnowPerFirn : IceItems.SnowPerLayer));
+                if (tool?.Kind == ToolKind.Shovel)
+                    list.Add(new ItemStack(ItemIds.Snow, blockId == BlockIds.Firn ? IceItems.SnowPerFirn : SnowLayers.Of(blockId) * IceItems.SnowPerLayer));
+                break;
+            case SnowLayers.SnowBlock when tool?.Kind == ToolKind.Shovel: // sonst bleibt er ein Block
+                list.Add(new ItemStack(ItemIds.Snow, SnowLayers.Full * IceItems.SnowPerLayer));
                 break;
             case BlockIds.SaltpeterOre:
                 list.Add(new ItemStack(ItemIds.Saltpeter, rng.Next(1, 3)));

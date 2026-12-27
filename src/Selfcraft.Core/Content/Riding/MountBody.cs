@@ -35,7 +35,7 @@ public sealed class MountBody
     {
         if (dt < 1e-9 || !Loaded(world, Position)) return;
         InWater = Liquid(world, Position with { Y = Position.Y + 0.7 });
-        double top = InWater ? Mounts.SwimSpeed : input.Fast ? Mounts.GallopSpeed : Mounts.TrotSpeed;
+        double top = InWater ? Mounts.SwimSpeed : (input.Fast ? Mounts.GallopSpeed : Mounts.TrotSpeed) * Footing.Pace(world, Position); // Schnee bremst, Wege beschleunigen
         double want = input.Forward > 0 ? top : input.Forward < 0 ? -Mounts.BackSpeed : 0;
         double rate = System.Math.Abs(want) > System.Math.Abs(Speed) && want * Speed >= 0 ? Accel : Brake;
         Speed += System.Math.Clamp(want - Speed, -rate * dt, rate * dt);

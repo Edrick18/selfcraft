@@ -264,7 +264,7 @@ public static class Roofs
                 if (Edge(FormAt(dx, 0, dz, near), s) != EdgeLow) mask |= 1 << MitreShift + 2 * s + e;
             }
         }
-        return near(0, 1, 0) == BlockIds.SnowLayer ? mask | Snowy : mask;
+        return SnowLayers.Is(near(0, 1, 0)) ? mask | Snowy : mask;
     }
 
     private static int MaskAt(IBlockAccess world, BlockPos p, ushort id) => Mask(id, (dx, dy, dz) => world.GetBlock(p.X + dx, p.Y + dy, p.Z + dz));

@@ -212,6 +212,7 @@ public sealed partial class GameServer
         DropContainerContents(above);
         RemoveDoorPartner(above, def.Id);
         RemoveLampPartner(above, def.Id);
+        ModernRemoved(above, def.Id); // Wegweiser, große Truhe: sonst bliebe die andere Hälfte stehen und gäbe den Gegenstand ein zweites Mal
         if (Sleeping.Is(def.Id)) BedRemoved(above, def.Id); // ein Bett auf dem Block: der andere Teil geht mit
         foreach (var drop in BlockDrops.Roll(def.Id, null, _rng)) DropFromBlock(above, drop);
     }

@@ -38,7 +38,7 @@ public sealed partial class GameServer
         {
             if (!IceFloes.Breaks(_world, pos.X, pos.Y, pos.Z)) continue;
             var top = pos.Offset(0, 1, 0);
-            bool snow = _world.GetBlock(top) == BlockIds.SnowLayer;
+            bool snow = SnowLayers.Is(_world.GetBlock(top));
             // Wo die Jahreszeit das Eis nicht gemacht hat, käme auch kein Frost mehr zurück: dort bleibt gleich Wasser
             bool freezes = !_world.Seasons || IsLakeSurface(pos);
             SetPlant(pos, freezes ? IceFloes.Make(snow || _world.GetBlock(pos) == BlockIds.SnowyIce) : _world.Generator.WaterAt(pos));

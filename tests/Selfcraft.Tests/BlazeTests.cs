@@ -66,7 +66,7 @@ public static class BlazeTests
             "Achse", "Akku", "Annahmetruhe", "Ausgabetruhe", "Blasebalg", "Blühende Seerose", "Bremse", "Brenngrube", "Brennende Brenngrube", "Brennende Feuerstelle", "Bronzeliege",
             "Erztasche", "Etagenbett", "Fallgatter", "Feigenkaktus", "Fellbeutel", "Fester Lederrucksack", "Feuerstelle", "Förderband", "Geschnittener Rohrkolben", "Glimmender Meiler", "Glut", "Großes Wasserrad", "Großes Zahnrad", "Göpel", "Handbohrer", "Handkorb", "Hebel",
             "Heizdeckenbett", "Holzrinne", "Holzrolle", "Kleines Wasserrad", "Konstruktionsblock", "Kugelkaktus", "Kunstfaserrucksack", "Kupplung", "Köcher", "Lagerbrett", "Lagerbuch", "Lagerkontor", "Lagerleitung",
-            "Laichkraut", "Lederrucksack", "Lehmflechtwerk", "Leinentasche", "Lötplatz", "Orgelkaktus", "Pochwerk", "Reuse", "Rohrkolben", "Rutsche", "Saatguttasche", "Schilf", "Schöpfrad", "Seerose", "Stahlrohrbett", "Stromschalter",
+            "Laichkraut", "Lederrucksack", "Lehmflechtwerk", "Leinentasche", "Lötplatz", "Orgelkaktus", "Pochwerk", "Reuse", "Rohrkolben", "Rutsche", "Saatguttasche", "Schilf", "Schleifrad", "Schöpfrad", "Seerose", "Stahlrohrbett", "Stromschalter",
             "Strommast", "Sägewerk", "Säulenkaktus", "Tragegestell", "Trichter", "Verstellbett", "Verteilergetriebe", "Werkzeuggürtel", "Windrotor", "Winkelgetriebe", "Übertragung",
         ];
         // was im Wasser wächst oder liegt oder darauf schwimmt (Waterlife), brennt nie, Pilze auch nicht

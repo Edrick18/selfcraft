@@ -31,7 +31,7 @@ public partial class InventoryScreen
         var kinds = have.Snapshot().Where(s => !s.IsEmpty).Select(s => s.Id).ToHashSet();
         var can = new HashSet<ushort>();
         foreach (var r in Recipes.All)
-            if (!can.Contains(ItemCatalog.EntryOf(r.Output.Id)) && MightUse(r, kinds) && Recipes.CanMake(r, have)) can.Add(ItemCatalog.EntryOf(r.Output.Id));
+            if (!can.Contains(ItemCatalog.EntryOf(r.Output.Id)) && _client.MayCraft(r) && MightUse(r, kinds) && Recipes.CanMake(r, have)) can.Add(ItemCatalog.EntryOf(r.Output.Id));
         return listed.Where(d => can.Contains(ItemCatalog.EntryOf(d.Id)));
     }
 

@@ -586,7 +586,7 @@ public static class MotionTests
         static float Most(ushort id) => GunState.Has(id) ? 0.75f : ItemRegistry.Get(id).Tool?.Kind switch
         {
             ToolKind.Scythe => 0.95f,
-            ToolKind.Hoe or ToolKind.Axe or ToolKind.Pickaxe => 0.75f,
+            ToolKind.Hoe or ToolKind.Axe or ToolKind.Pickaxe or Selfcraft.Core.Content.OreIds.ProspectingPick => 0.75f,
             _ => 0.6f,
         };
         var tooBig = new List<string>(); // alle auf einmal nennen, nicht nur den ersten

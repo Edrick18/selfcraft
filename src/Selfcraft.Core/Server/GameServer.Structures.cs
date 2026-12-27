@@ -18,14 +18,14 @@ public sealed partial class GameServer
     // Speichern und Laden; der Inhalt wird mit den Behältern gespeichert, sobald die Truhe geöffnet wurde.
 
     /// <summary>Weckt die alte Truhe an dieser Stelle (füllt sie und macht sie zur Truhe). Falsch, wenn dort keine steht oder ihr Chunk fehlt.</summary>
-    private bool WakeRuinChest(BlockPos pos)
+    private bool WakeRuinChest(BlockPos pos, PlayerSession? by = null)
     {
         if (!_world.IsLoaded(pos.X, pos.Y, pos.Z)) return false;
         ushort id = _world.GetBlock(pos);
         if (!RuinChests.Is(id)) return false;
         var chest = new BlockContainer(pos, ContainerKind.Chest);
         var loot = Loot.Fill(RuinChests.EpochOf(id), RuinChests.RichOf(id), Generator.Seed, pos);
-        for (int i = 0; i < loot.Length && i < chest.Slots.Length; i++) chest.Slots[i] = loot[i];
+        for (int i = 0; i < loot.Length && i < chest.Slots.Length; i++) chest.Slots[i] = ClassChestLoot(by, loot[i]);
         _containers[pos] = chest;
         _world.SetByPlayer(pos, BlockIds.Chest);
         BroadcastBlock(pos, BlockIds.Chest);
@@ -33,11 +33,11 @@ public sealed partial class GameServer
     }
 
     /// <summary>Eine alte Truhe wurde zerschlagen, ohne geöffnet worden zu sein: ihre Beute fällt heraus (die Truhe selbst gibt der Block).</summary>
-    private void DropRuinChestLoot(BlockPos pos, ushort block)
+    private void DropRuinChestLoot(BlockPos pos, ushort block, PlayerSession? by = null)
     {
         if (!RuinChests.Is(block)) return;
         foreach (var stack in Loot.Fill(RuinChests.EpochOf(block), RuinChests.RichOf(block), Generator.Seed, pos))
-            if (!stack.IsEmpty) DropFromBlock(pos, stack);
+            if (!stack.IsEmpty) DropFromBlock(pos, ClassChestLoot(by, stack));
     }
 
     // ---------------- Hilfen für Tests und den Probelauf ----------------

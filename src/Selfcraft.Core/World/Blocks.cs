@@ -1310,7 +1310,7 @@ public static partial class BlockRegistry
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ShapesFrom - all.Length)]; // Platz für weitere Gruppen
         foreach (var log in LaidLogs.Defs(all)) all[log.Id] = log; // liegende, angefangene und geschälte Stämme (12250–12345)
         all[BlockIds.ReedBasket] = ReedBasketBlock(); // Standkorb (World/ReedBaskets.cs), in diesem Platz
-        all = [.. all, .. Shapes.Defs(all, gap), .. Roofs.Defs(gap)]; // Bauteile: Treppen, Halbblöcke, Dächer
+        all = [.. all, .. Shapes.Defs(all, ContentPacks.All.SelectMany(p => p.Blocks()), gap), .. Roofs.Defs(gap)]; // Bauteile: Treppen, Halbblöcke, Dächer
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ShroomFarmFrom - all.Length), .. ShroomFarmBlocks(gap, all)]; // Pilzzucht (14000–14099, World/ShroomBeds.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.BerryBushFrom - all.Length), .. BerryBushBlocks()]; // Beerensträucher (14100–14299, World/BerryBushes.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.WreckFrom - all.Length), .. WreckBlocks(gap)]; // Trümmer in den Ruinen (14300–14399, World/Wrecks.cs)

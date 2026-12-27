@@ -181,7 +181,8 @@ public sealed partial class GameServer
             }
             var pos = e.Body.Position;
             double dx = approach.Trap.X + 0.5 - pos.X, dz = approach.Trap.Z + 0.5 - pos.Z;
-            if (dx * dx + dz * dz < 1.0 && System.Math.Abs(pos.Y - approach.Trap.Y) < 1.3)
+            double reach = System.Math.Max(1.0, 0.75 + e.Body.HalfWidth); // die Falle hat einen Körper: Große Tiere stehen weiter von ihrer Mitte weg
+            if (dx * dx + dz * dz < reach * reach && System.Math.Abs(pos.Y - approach.Trap.Y) < 1.3)
             {
                 approach.Eating += Dt;
                 if (approach.Eating >= EatSeconds) SnareSprings(approach.Trap, snare, e);

@@ -194,7 +194,7 @@ public sealed partial class GameServer
             return;
         }
         // Etwas Spielraum für die Laufzeit der Nachrichten
-        if (s.ButcherTarget != entityId || now - s.ButcherStart < Remains.ButcherSeconds(e.Species) - 0.3) return;
+        if (s.ButcherTarget != entityId || now - s.ButcherStart < Remains.ButcherSeconds(e.Species) * ClassFactor(s, Content.Classes.ClassStat.ButcherTime) - 0.3) return;
         s.ButcherTarget = -1;
 
         var loot = new BlockContainer(default, ContainerKind.Carcass);
@@ -203,7 +203,8 @@ public sealed partial class GameServer
             var drops = Remains.Loot(Breeds.Def(e.Species, e.Breed), e.Variant, e.Nutrition, _rng, e.Eaten);
             var knife = ItemRegistry.Tool(s.Inventory.SelectedStack.Id); // Werkzeug-Varianten: das Hackmesser holt mehr heraus
             for (int i = 0; i < drops.Count && i < loot.Slots.Length; i++)
-                loot.Slots[i] = drops[i].Id == ItemIds.Antler ? drops[i] : drops[i].WithCount(ToolForms.ButcherYield(drops[i].Count, knife, _rng));
+                loot.Slots[i] = drops[i].Id == ItemIds.Antler ? drops[i]
+                    : drops[i].WithCount(ClassAmount(s, Content.Classes.ClassStat.AnimalLoot, ToolForms.ButcherYield(drops[i].Count, knife, _rng)));
         }
         e.Loot = loot;
         WearSelected(s);

@@ -46,17 +46,14 @@ public static class Tacks
 
     // ---------------- Rezepte ----------------
 
-    /// <summary>Sattel 19 Leder und zwei Sätze Nägel, Zaumzeug 7 und zwei, Satteltaschen 23 und vier (Vintage Story).</summary>
+    /// <summary>Sattel 19 Leder und zwei Sätze Nägel, Zaumzeug 7 und zwei, Satteltaschen 23 und vier (Vintage Story); Nägel aus jedem Metall.</summary>
     public static IEnumerable<Recipe> Recipes(int first)
     {
-        ushort l = ItemIds.Leather;
-        int number = first;
-        foreach (var n in Nails.All)
-        {
-            yield return new Recipe(number++, new ItemStack(Saddle, 1), [l, l, l, l, n, l]) { Shape = "###/###", Amounts = [5, 5, 5, 2, 2, 2] };
-            yield return new Recipe(number++, new ItemStack(Bridle, 1), [l, l, l, l, l, l, n, l]) { Shape = "###/#_#/###", Amounts = [1, 1, 1, 1, 1, 1, 2, 1] };
-            yield return new Recipe(number++, new ItemStack(Saddlebags, 1), [l, n, l, l, l, l, l, n, l]) { Shape = "###/###/###", Amounts = [2, 2, 2, 5, 5, 5, 2, 2, 2] };
-        }
+        // ein Rezept mit „Nägel (beliebig)“ je Teil: Eines je Metall fände sich nicht selbst, das Kupfer-Rezept nimmt ohnehin jeden Satz
+        ushort l = ItemIds.Leather, n = Items.Recipes.AnyNails;
+        yield return new Recipe(first, new ItemStack(Saddle, 1), [l, l, l, l, n, l]) { Shape = "###/###", Amounts = [5, 5, 5, 2, 2, 2] };
+        yield return new Recipe(first + 1, new ItemStack(Bridle, 1), [l, l, l, l, l, l, n, l]) { Shape = "###/#_#/###", Amounts = [1, 1, 1, 1, 1, 1, 2, 1] };
+        yield return new Recipe(first + 2, new ItemStack(Saddlebags, 1), [l, n, l, l, l, l, l, n, l]) { Shape = "###/###/###", Amounts = [2, 2, 2, 5, 5, 5, 2, 2, 2] };
     }
 
     // ---------------- Kacheln (32 × 32) ----------------

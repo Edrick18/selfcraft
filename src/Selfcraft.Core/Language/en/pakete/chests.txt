@@ -24,8 +24,8 @@ Die Kiste ist voll.
 	The crate is full.
 Ein Krug mit Inhalt. Rechtsklick auf ein Fass gießt ihn hinein.
 	A filled jug. Right-click a barrel to pour it in.
-Ein Stück Leinen dazu gibt ihr vorn ein Schild.
-	Adding a piece of linen gives it a label on the front.
+Ein Pergament dazu gibt ihr vorn ein Schild.
+	Adding a sheet of parchment gives it a label on the front.
 Eine Truhe mit 36 Plätzen, zwei Blöcke breit. Beim Abbauen fällt heraus, was darin lag, und es bleibt eine große Truhe.
 	A chest with 36 slots, two blocks wide. Breaking it spills the contents and leaves one large chest.
 Er hängt an der Wand, und die Formen stehen aufrecht darin.

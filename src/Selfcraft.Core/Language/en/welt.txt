@@ -2596,6 +2596,8 @@ Steinschlagplatz
 	Knapping site
 Steintisch
 	Stone table
+Steinweg
+	Stone path
 Steinzaun
 	Stone fence
 Steinzeit

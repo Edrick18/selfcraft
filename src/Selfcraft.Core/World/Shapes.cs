@@ -38,6 +38,7 @@ public static class Shapes
         (BlockIds.StainlessWall, "Edelstahl"),
         (Earthen.Packed, "verdichteter Erde"), (Earthen.PackedLight, "heller verdichteter Erde"), (Earthen.Rammed0, "gestampfter Erde"),
         (Earthen.RammedLight0, "heller gestampfter Erde"), (Earthen.LimeEarth, "Kalkerde"), (BlockIds.Cob, "Stampflehm"),
+        (Paths.Stone, "Steinweg"), // Paket Weather
     ];
 
     /// <summary>Welche Kennungen des Bereichs es gibt.</summary>
@@ -46,7 +47,7 @@ public static class Shapes
     public static bool Is(ushort id) => id >= BlockIds.ShapesFrom && id - BlockIds.ShapesFrom < Known.Length && Known[id - BlockIds.ShapesFrom];
 
     /// <summary>Gibt es aus dem Baustoff einen Schornstein? Aus allem Gemauerten und aus Stein; Holz brennt, und Blech ist keine Mauer.</summary>
-    public static bool TakesChimney(ushort block) => !Trees.IsPlanks(block) && block != BlockIds.StainlessWall;
+    public static bool TakesChimney(ushort block) => !Trees.IsPlanks(block) && block != BlockIds.StainlessWall && block != Paths.Stone;
 
     private static int State(ushort id) => (id - BlockIds.ShapesFrom) % PerMaterial;
 
@@ -270,14 +271,18 @@ public static class Shapes
     /// </summary>
     public static bool HitsInside(ushort placed, int face) => face == SideOf(placed) switch { 0 => 2, 1 => 3, 2 => 4, 3 => 1, 4 => 5, _ => 0 };
 
-    /// <summary>Alle Blöcke des Bereichs, mit Lücken, genau <see cref="MaterialLimit"/> · <see cref="PerMaterial"/> Stück.</summary>
-    internal static IEnumerable<BlockDef> Defs(IReadOnlyList<BlockDef> defs, BlockDef gap)
+    /// <summary>
+    /// Alle Blöcke des Bereichs, mit Lücken, genau <see cref="MaterialLimit"/> · <see cref="PerMaterial"/> Stück. Baustoffe aus den Inhaltspaketen
+    /// (<paramref name="content"/>) stehen noch nicht in <paramref name="defs"/>.
+    /// </summary>
+    internal static IEnumerable<BlockDef> Defs(IReadOnlyList<BlockDef> defs, IEnumerable<BlockDef> content, BlockDef gap)
     {
+        var own = content.Where(d => Materials.Any(m => m.Block == d.Id)).ToDictionary(d => d.Id);
         for (int i = 0; i < MaterialLimit * PerMaterial; i++)
         {
             ushort id = (ushort)(BlockIds.ShapesFrom + i);
             if (!Is(id)) { yield return gap; continue; }
-            var def = defs[MaterialOf(id)];
+            var def = own.GetValueOrDefault(MaterialOf(id)) ?? defs[MaterialOf(id)];
             int state = State(id);
             string name = Materials[i / PerMaterial].Name;
             if (state == Chimneys)

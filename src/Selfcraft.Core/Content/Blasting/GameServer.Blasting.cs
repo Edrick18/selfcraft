@@ -147,7 +147,7 @@ public sealed partial class GameServer
     private static bool IsBlastNatural(ushort id)
     {
         if (System.Array.IndexOf(Rocks.All, id) >= 0 || Rocks.IsRubble(id) || Rocks.IsErratic(id) || BlockRegistry.IsLoose(id)) return true;
-        if (id is BlockIds.Dirt or BlockIds.Sand or BlockIds.Gravel or BlockIds.Clay or BlockIds.RedClay or BlockIds.SnowLayer or BlockIds.Firn || Soil.IsGrass(id)) return true;
+        if (id is BlockIds.Dirt or BlockIds.Sand or BlockIds.Gravel or BlockIds.Clay or BlockIds.RedClay or BlockIds.Firn || SnowLayers.Is(id) || Soil.IsGrass(id)) return true;
         return BlockRegistry.Get(id).Material is BlockMaterial.Plant or BlockMaterial.Leaves;
     }
 

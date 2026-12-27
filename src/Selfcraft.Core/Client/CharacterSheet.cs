@@ -47,14 +47,15 @@ public static class CharacterSheet
     public static string ComfortText((double Min, double Max)? comfort) =>
         comfort is { } c ? $"{System.Math.Round(c.Min) + 0.0:0} bis {System.Math.Round(c.Max) + 0.0:0} °C".Replace('-', '−') : Unknown;
 
-    public static SheetRow[] Body(PlayerStatsMsg? st, Burden armor, (double Min, double Max)? comfort = null) =>
+    /// <param name="walk">Faktor der Figurenklasse aufs Lauftempo (Content/Classes).</param>
+    public static SheetRow[] Body(PlayerStatsMsg? st, Burden armor, (double Min, double Max)? comfort = null, double walk = 1) =>
     [
         new("Leben", st is null ? Unknown : $"{st.Health:0.0} / {st.MaxHealth:0.0}"),
         new("Sättigung", st is null ? Unknown : $"{st.Satiety:0} / {Vitals.MaxSatiety:0}"),
         new("Körpertemperatur", st is null ? Unknown : $"{st.BodyTemperature:0.0} °C"),
         new("Nässe", st is null ? Unknown : WetRules.Word(st.Wetness)),
         new("Wohlfühlbereich", ComfortText(comfort)),
-        new("Lauftempo", Percent(WalkFactor(armor) * (1 - Vitals.TemperatureSlowdown(st?.BodyTemperature ?? Vitals.NormalBodyTemperature).Walk))),
+        new("Lauftempo", Percent(WalkFactor(armor) * walk * (1 - Vitals.TemperatureSlowdown(st?.BodyTemperature ?? Vitals.NormalBodyTemperature).Walk))),
         new("Wundheilung", st is null ? Unknown : Percent(st.Healing)),
         new("Verbandsdauer", Percent(BandageFactor(armor))),
         new("Hungerrate", st is null ? Unknown : Percent(st.HungerRate)),

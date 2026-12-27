@@ -46,9 +46,12 @@ public static partial class Models
     private static List<ModelBox>? BuildTool(ushort itemId, bool tempered = false)
     {
         if (PackTool(itemId, tempered) is { } packed) return packed; // Paket Tools: Schere, Schraubenschlüssel, Grunzstock
+        if (WritingTool(itemId) is { } sieve) return sieve; // Paket Writing: Sieb
         if (Content.OreIds.PickMetal(itemId) is { } own) return OrePickTool(own); // Paket Ores (Content/Ores/Models.Ores.cs)
+        if (ClassTool(itemId) is { } guard) return guard; // Wächterklinge (Content/Classes/Models.Classes.cs)
         if (Hunting.LauncherOf(itemId) is { } launcher) return LauncherShape(launcher, 0, false);
         if (BenchToolBody(itemId) is { } benchTool) return benchTool; // Löffelbohrer und Feile (Models.WeaponBench.cs)
+        if (itemId == Content.WeatherPack.Shovel) return SnowShovelShape(); // Paket Weather (Models.Snow.cs)
         if (Calibers.Of(itemId) is not null) return null; // Kugel und Schrot sind kein Werkzeug
         if (ElectricItems.IsPowered(itemId) && Modern.GroupOf(itemId) is null) return BuildPowered(itemId); // Bohrhammer, Kettensäge (Models.PowerTools.cs)
         if (Hunting.ProjectileOf(itemId) is { } projectile)
@@ -173,17 +176,19 @@ public static partial class Models
             case ToolKind.FireStarter: // Bohrstab auf seinem Brettchen, daneben ein Büschel trockenes Gras
             {
                 int straw = MfTile(MaterialFormParts.Straw);
-                B(-0.75f, -7.6f, -0.75f, 0.75f, 10.5f, 0.75f, grip);   // Bohrstab
-                B(-0.5f, -8.1f, -0.5f, 0.5f, -7.6f, 0.5f, leather);    // die dunkle Spitze
-                B(-6, -9.8f, -1.2f, 6, -8, 1.2f, grip);                // der zweite Stock, flach gespalten
-                B(-0.95f, -8.3f, -1.3f, 0.95f, -7.9f, 1.3f, leather);  // verkohlte Mulde
+                // schräg liegend ragt das Brettchen am weitesten hinaus: darum sitzt alles um so viel höher, dass es im Feld bleibt
+                const float up = 2.25f;
+                B(-0.75f, -7.6f + up, -0.75f, 0.75f, 10.5f + up, 0.75f, grip);   // Bohrstab
+                B(-0.5f, -8.1f + up, -0.5f, 0.5f, -7.6f + up, 0.5f, leather);    // die dunkle Spitze
+                B(-6, -9.8f + up, -1.2f, 6, -8 + up, 1.2f, grip);                // der zweite Stock, flach gespalten
+                B(-0.95f, -8.3f + up, -1.3f, 0.95f, -7.9f + up, 1.3f, leather);  // verkohlte Mulde
                 // ein Büschel dürres Gras neben der Mulde. Werkzeugkörper drehen jeden Quader um den Ursprung: darum erst den Ansatz zurückdrehen
                 (float Length, float Turn)[] blades = [(5.6f, -52), (6.4f, -64), (6.8f, -76), (6.2f, -88), (5.0f, -100), (5.4f, -70), (4.8f, -82)];
                 for (int i = 0; i < blades.Length; i++) // jeder Halm eine Spur weiter vorn, sonst flimmerten sie, wo sie sich kreuzen
                 {
                     var (length, turn) = blades[i];
                     float cos = MathF.Cos(turn * MathF.PI / 180), sin = MathF.Sin(turn * MathF.PI / 180);
-                    float x = 0.9f * cos - 7.9f * sin, y = -0.9f * sin - 7.9f * cos; // der Ansatz (0,9 | -7,9), um -turn gedreht
+                    float x = 0.9f * cos + (up - 7.9f) * sin, y = -0.9f * sin + (up - 7.9f) * cos; // der Ansatz (0,9 | up - 7,9), um -turn gedreht
                     list.Add(new ModelBox(x - 0.36f, y, 1.25f + i * 0.14f, x + 0.36f, y + length, 1.65f + i * 0.14f, straw, RotZ: turn));
                 }
                 break;

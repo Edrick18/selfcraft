@@ -384,7 +384,7 @@ public sealed partial class GameServer
         s.Vitals.Satiety = System.Math.Max(0, s.Vitals.Satiety - Panning.SatietyPerPass);
         if (!found.IsEmpty) GiveOrDrop(s, found, s.Position + new Vec3d(0, 1, 0), send: false);
         // Selten liegt eine alte Münze im Sand (Händler, Content/Trade); ein eigener Wurf, damit die Funde der Pfanne bleiben, wie sie waren
-        bool coin = Gen.Hashing.Unit(Generator.Seed ^ 0xC01F, s.Id, (int)_tickCount, feet.X) < Content.Trade.TradeRules.PanCoinChance;
+        bool coin = Gen.Hashing.Unit(Generator.Seed ^ 0xC01F, s.Id, (int)_tickCount, feet.X) < Content.Trade.TradeRules.PanCoinChance * ClassFactor(s, Content.Classes.ClassStat.Coins);
         if (coin) GiveOrDrop(s, new ItemStack(Content.Trade.TradeIds.Coin, 1), s.Position + new Vec3d(0, 1, 0), send: false);
         SendInventory(s);
         if (found.IsEmpty && !coin) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Nichts gefunden."));

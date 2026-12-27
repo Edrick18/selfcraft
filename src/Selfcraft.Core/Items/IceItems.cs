@@ -29,7 +29,7 @@ public static class IceItems
     public const int SnowPerLayer = 1, SnowPerFirn = 4;
 
     /// <summary>Gibt dieser Block nur mit der Schaufel Schnee her?</summary>
-    public static bool OnlyShoveled(ushort block) => block is BlockIds.SnowLayer or BlockIds.Firn;
+    public static bool OnlyShoveled(ushort block) => SnowLayers.Is(block) || block == BlockIds.Firn;
 
     /// <summary>Eis in jeder Form: ganze Blöcke und Schollen.</summary>
     public static bool IsIceBlock(ushort block) => BlockIds.IsIce(block) || IceFloes.Is(block);

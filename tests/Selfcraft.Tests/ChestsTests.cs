@@ -40,7 +40,7 @@ public static class ChestsTests
 
         Assert.Equal(S(Stowage.CrateOpen), Recipes.Match(Grid((4, S(Stowage.Crate))))?.Output ?? default, "Deckel auf");
         Assert.Equal(S(Stowage.Crate), Recipes.Match(Grid((0, S(Stowage.CrateOpen))))?.Output ?? default, "Deckel zu");
-        Assert.Equal(S(Stowage.Crate, 1, Stowage.BlankLabel), Recipes.Match(Grid((0, S(Stowage.Crate)), (1, S(ItemIds.Linen))))?.Output ?? default, "Schild");
+        Assert.Equal(S(Stowage.Crate, 1, Stowage.BlankLabel), Recipes.Match(Grid((0, S(Stowage.Crate)), (1, S(WritingIds.Parchment))))?.Output ?? default, "Schild");
 
         var stick = S(ItemIds.Stick);
         var rack = Grid((0, stick), (2, stick), (3, stick), (5, stick), (6, S(board)), (7, S(board)), (8, S(board)));

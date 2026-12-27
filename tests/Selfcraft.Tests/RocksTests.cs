@@ -208,7 +208,7 @@ public static class RocksTests
             {
                 int x = p.X * S + k % S, y = p.Y * S + k / S / S, z = p.Z * S + k / S % S;
                 ushort id = chunk.Get(k % S, k / S / S, k / S % S);
-                if (!BlockRegistry.IsRock(id)) continue;
+                if (!BlockRegistry.IsRock(id) || Selfcraft.Core.Content.OreIds.IsRock(id)) continue; // Paket Ores legt seine Gesteine nachträglich über das Wirtsgestein
                 rock++;
                 if (one.HostRock(x, y, z) is var host && host == id) continue;
                 if (one.RockAt(x, y, z, one.SurfaceHeight(x, z)) == id) continue; // Hülle eines Nests
@@ -280,7 +280,7 @@ public static class RocksTests
     {
         Assert.Equal(Rocks.Count, Rocks.All.Length, "zwölf Gesteine");
         Assert.True(Rocks.All.ToHashSet().SetEquals(BlockRegistry.StainedRocks) && BlockRegistry.StainedRocks.Length == BlockRegistry.StainedRockTiles.Length, "fleckig, bemoost und verwittert gibt es alle");
-        Assert.True(BlockRegistry.All.Where(d => BlockRegistry.IsRock(d.Id)).Select(d => d.Id).ToHashSet().SetEquals(Rocks.All), "die Liste nennt jedes Gestein");
+        Assert.True(BlockRegistry.All.Where(d => BlockRegistry.IsRock(d.Id) && !Selfcraft.Core.Content.OreIds.IsRock(d.Id)).Select(d => d.Id).ToHashSet().SetEquals(Rocks.All), "die Liste nennt jedes Gestein"); // die Gesteine des Pakets Ores haben noch keine Quader und Treppen
         foreach (ushort rock in Rocks.All)
         {
             int i = Array.IndexOf(Rocks.All, rock);

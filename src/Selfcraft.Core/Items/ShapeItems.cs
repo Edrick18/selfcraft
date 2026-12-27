@@ -56,7 +56,7 @@ public static class ShapeItems
     {
         if (Shapes.IsChimney(id))
             return $"Außen ein Block, innen ein Zug von unten nach oben. Übereinander gesetzt bis ins Freie zieht der Rauch aus dem Raum darunter ab, die Wärme bleibt. Gibt es aus {Shapes.ChimneyMaterials.Length} Baustoffen: feste Erde, Stampflehm, Bruchstein, Lehmziegel, Ziegel, Schlackenstein, Quader und polierter Stein. Oben bekommt er von selbst einen Kranz";
-        string material = Shapes.Materials.Length + " Baustoffen: Holz, feste Erde, Stampflehm, Bruchstein, Lehmziegel, Ziegel, Quader, polierter Stein und Edelstahl";
+        string material = Shapes.Materials.Length + " Baustoffen: Holz, feste Erde, Stampflehm, Bruchstein, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl und Steinweg";
         return Shapes.IsStair(id)
             ? $"Steigt vom Betrachter weg an, man geht sie hinauf, ohne zu springen. Gibt es aus {material}. Quer daneben gesetzt werden daraus Ecken, an Decke oder oberer Wandhälfte hängt sie kopfüber"
             : $"Halb so hoch wie ein Block, unten, oben oder mit Umschalt aufrecht, an der Wand oder frei. Gibt es aus {material}. Zwei gleiche im selben Block werden wieder der volle Block";

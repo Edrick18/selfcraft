@@ -15,7 +15,7 @@ public sealed partial class GameServer
 {
     private WeatherForce _weatherForce;
 
-    /// <summary>Pflanzen unter dem Schnee (hohes Gras, Blumen): kommen beim Tauen wieder hervor. Nicht gespeichert (vorläufig).</summary>
+    /// <summary>Pflanzen unter dem Schnee (hohes Gras, Blumen): kommen beim Tauen wieder hervor. Gespeichert beim Paket Weather (GameServer.Snow.cs).</summary>
     private readonly Dictionary<BlockPos, ushort> _underSnow = new();
 
     /// <summary>Erzwungenes Wetter (Befehl /wetter, Tests), <see cref="WeatherForce.None"/> = natürlich.</summary>
@@ -108,7 +108,8 @@ public sealed partial class GameServer
 
     /// <summary>
     /// Zufällige Säulen um <paramref name="center"/>: Fällt dort Schnee, legt sich eine Schicht auf den obersten festen Block oder das Laub
-    /// (hohes Gras wird zugedeckt); ist es wärmer als <see cref="Weather.MeltAbove"/>, taut liegender Schnee.
+    /// (hohes Gras wird zugedeckt), auf eine liegende bis zu drei (<see cref="SnowLayers.Cap"/>); ist es wärmer als
+    /// <see cref="Weather.MeltAbove"/>, taut liegender Schnee Schicht für Schicht.
     /// </summary>
     private void SettleSnow(BlockPos center, int samples)
     {
@@ -119,8 +120,11 @@ public sealed partial class GameServer
         }
     }
 
-    /// <summary>Eine Säule: Schnee legen (mit Wahrscheinlichkeit nach Stärke × <paramref name="chance"/>) oder tauen lassen.</summary>
-    private void SnowColumn(int x, int z, double chance)
+    /// <summary>
+    /// Eine Säule: eine Schicht Schnee legen (mit Wahrscheinlichkeit nach Stärke × <paramref name="chance"/>) oder eine tauen lassen,
+    /// mit <paramref name="all"/> alle. Je wärmer, desto schneller taut es.
+    /// </summary>
+    private void SnowColumn(int x, int z, double chance, bool all = false)
     {
         if (!_world.IsLoaded(x, WorldConstants.SeaLevel, z)) return;
         int y = Weather.CoverY(_world, x, z);
@@ -128,31 +132,29 @@ public sealed partial class GameServer
         var top = new BlockPos(x, y + 1, z);
         ushort above = _world.GetBlock(top);
         double temp = AirTemperature(x, y + 1, z);
-        if (above == BlockIds.SnowLayer)
+        int layers = SnowLayers.Of(above);
+        ushort ground = _world.GetBlock(x, y, z);
+        if (layers > 0 && temp > Weather.MeltAbove)
         {
-            if (temp > Weather.MeltAbove && _rng.NextDouble() < 0.5 * chance && !SeasonHoldsSnow(top))
-            {
-                SetPlant(top, _underSnow.Remove(top, out var plant) ? plant : BlockIds.Air);
-                if (plant != BlockIds.Air) EnsureBlockTimer(top, plant); // Setzlinge und geschnittenes Gras wachsen weiter
-            }
+            // knapp über der Grenze so schnell wie bei einer Schicht bisher, je wärmer desto schneller (höchstens dreimal), damit auch hoher Schnee weggeht
+            if (_rng.NextDouble() < 0.5 * chance * System.Math.Clamp(1 + (temp - Weather.MeltAbove) / 6, 1, 3) && !SeasonHoldsSnow(top))
+                SetSnow(top, all ? 0 : layers - 1);
             return;
         }
-        ushort ground = _world.GetBlock(x, y, z);
+        if (layers > 0 ? layers >= SnowLayers.Cap(ground) : above != BlockIds.Air && !Weather.Buries(above, ground)) return;
         if (!Weather.HoldsSnow(ground)) return;
-        if (above != BlockIds.Air && !Weather.Buries(above, ground)) return;
         var w = Weather.At(FrontAt(_calendar.TotalDays), RainAt(x, z), temp, _weatherForce);
         if (!w.Snowing || _rng.NextDouble() >= w.Precipitation * chance) return;
-        _blockTimers.Remove(top);
-        if (above != BlockIds.Air) _underSnow[top] = above;
-        SetPlant(top, BlockIds.SnowLayer);
+        if (layers == 0) Bury(top, above);
+        SetPlant(top, SnowLayers.Block(layers + 1));
     }
 
-    /// <summary>Für den Probelauf und Tests: im Umkreis jede Säule einmal schneien oder tauen lassen (wie nach langer Zeit).</summary>
+    /// <summary>Für den Probelauf und Tests: im Umkreis jede Säule einmal um eine Schicht zuschneien oder ganz abtauen lassen (wie nach langer Zeit).</summary>
     public void SettleSnowForTest(BlockPos center, int radius) => RunOnTick(() =>
     {
         for (int dz = -radius; dz <= radius; dz++)
         for (int dx = -radius; dx <= radius; dx++)
-            SnowColumn(center.X + dx, center.Z + dz, chance: 100);
+            SnowColumn(center.X + dx, center.Z + dz, chance: 100, all: true);
     });
 
     /// <summary>Für Tests: eine brennende Feuerstelle mit Feuerholz hinstellen.</summary>

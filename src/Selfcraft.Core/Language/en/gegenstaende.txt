@@ -4014,6 +4014,8 @@ sickle
 	=
 Sie liegt flach auf dem Grund und ist kaum zu sehen.
 	It lies flat on the bottom and is hard to spot.
+Sieb
+	Sieve
 sieden
 	boil
 Silizium
@@ -5156,8 +5158,8 @@ Zündhütchen
 {0} aus {1}
 	{1} {0}
 # {0} Shapes.Materials.Length
-{0} Baustoffen: Holz, feste Erde, Stampflehm, Bruchstein, Lehmziegel, Ziegel, Quader, polierter Stein und Edelstahl
-	{0} materials: wood, solid earth, cob, rubble stone, mudbrick, brick, ashlar, polished stone and stainless steel
+{0} Baustoffen: Holz, feste Erde, Stampflehm, Bruchstein, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl und Steinweg
+	{0} materials: wood, solid earth, cob, rubble stone, mudbrick, brick, ashlar, polished stone, stainless steel and stone path
 # {0} l.Magazine
 {0} Betäubungspfeile
 	{0} tranquilizer {0?dart|darts}

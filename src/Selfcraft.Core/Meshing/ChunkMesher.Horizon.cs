@@ -27,7 +27,7 @@ public static partial class ChunkMesher
     /// </summary>
     private static bool TooSmallForHorizon(ushort id, BlockDef def, ushort below)
     {
-        if (id == BlockIds.SnowLayer) return BlockRegistry.IsOpaque(below);
+        if (SnowLayers.Is(id)) return BlockRegistry.IsOpaque(below);
         if (def.Render == RenderKind.Plant) return IsGrassLike(def) || BlockIds.IsMushroom(id) || id is BlockIds.Shrub or BlockIds.Vine or BlockIds.BigLeaf or BlockIds.Bromeliad || BerryBushes.Is(id);
         if (!BlockIds.IsWild(id) || def.Render != RenderKind.Model) return BlockIds.IsRubble(id) || WildStuffs.IsCutCattail(id);
         return !(id is >= BlockIds.CactusStem and <= BlockIds.OrganCactus or >= BlockIds.FallenLog0 and < BlockIds.Stump0 || BlockIds.IsRounded(id));
@@ -134,7 +134,7 @@ public static partial class ChunkMesher
             ref var s = ref _all[_count];
             s = default;
             bool leaves = look == SideLook.Leaves;
-            if (f == 0 && region.Blocks[front] == BlockIds.SnowLayer) (tile, cover, tinted) = (BlockRegistry.TileSnow, 0, false);
+            if (f == 0 && SnowLayers.Is(region.Blocks[front])) (tile, cover, tinted) = (BlockRegistry.TileSnow, 0, false);
             // Schichten laufen durch: Ihre Abwandlung hängt an der Höhe, nicht am Block
             if (Orientations[tile] == 3) tile = Varied(tile, f, pos, x, y, z).Tile;
             (s.X, s.Y, s.Z, s.Look, s.Tile, s.Cover) = ((byte)x, (byte)y, (byte)z, look, tile, cover);
