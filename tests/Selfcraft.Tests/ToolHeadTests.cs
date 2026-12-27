@@ -47,7 +47,7 @@ public static class ToolHeadTests
         {
             var body = Models.Tool(head);
             Assert.True(body is { Count: > 0 } && body.Count < Models.Tool(tool)!.Count, ItemRegistry.Get(head).Name + ": ohne Stiel");
-            Assert.True(body!.All(b => b.Tile != BlockRegistry.TileToolWood && b.Tile != BlockRegistry.TileToolCord), ItemRegistry.Get(head).Name + ": kein Holz");
+            Assert.True(body!.All(b => b.Tile != BlockRegistry.TileToolWood && b.Tile != BlockRegistry.TileToolLeather), ItemRegistry.Get(head).Name + ": kein Holz und kein Griff");
         }
     }
 }

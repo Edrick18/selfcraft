@@ -45,9 +45,14 @@ public static partial class Models
     /// <summary>Der Kopf allein: das Werkzeug ohne Stiel und Bindung, um die Mitte.</summary>
     private static List<ModelBox>? HeadOnly(List<ModelBox>? tool)
     {
-        var head = tool?.Where(b => b.Tile != BlockRegistry.TileToolWood && b.Tile != BlockRegistry.TileToolBone && b.Tile != BlockRegistry.TileToolCord
-            && b.Tile != BlockRegistry.TileToolLeather).ToList();
+        // Ohne Stiel und Griff; Knauf und Schuh sitzen am Stielende (unter dem Griffpunkt) und fallen mit weg
+        var head = tool?.Where(b => b.Tile != BlockRegistry.TileToolWood && b.Tile != BlockRegistry.TileToolBone && b.Tile != BlockRegistry.TileToolLeather
+            && b.Y1 > ToolGrip).ToList();
         if (head is not { Count: > 0 }) return tool;
+        // Schnur bleibt nur, wo sie um den Kopf selbst liegt (Vorschlaghammer), nicht als Wicklung darunter
+        var iron = head.Where(b => b.Tile != BlockRegistry.TileToolCord).ToList();
+        float left = iron.Min(b => b.X0), right = iron.Max(b => b.X1), low = iron.Min(b => b.Y0), high = iron.Max(b => b.Y1);
+        head = head.Where(b => b.Tile != BlockRegistry.TileToolCord || b.X0 >= left && b.X1 <= right && b.Y0 >= low && b.Y1 <= high).ToList();
         float x = (head.Min(b => b.X0) + head.Max(b => b.X1)) / 2, y = (head.Min(b => b.Y0) + head.Max(b => b.Y1)) / 2;
         return [.. head.Select(b => b with { X0 = b.X0 - x, X1 = b.X1 - x, Y0 = b.Y0 - y, Y1 = b.Y1 - y, Ox = b.Ox - x, Oy = b.Oy - y })];
     }
