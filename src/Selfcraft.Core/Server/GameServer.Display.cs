@@ -165,18 +165,18 @@ public sealed partial class GameServer
         if (item.IsEmpty) return null;
         var piece = PieceOn(c);
         return new AnvilView(item.WithCount(1), piece?.Recipe ?? -1, (byte[])(piece?.Voxels
-            ?? (Hardening.HoldsHeat(item.Id) ? new byte[AnvilWork.Count] : Forging.StartVoxels(item.Id, AnvilSeed(c.Pos)))).Clone()); // Fertiges zeigt sich als sein Körper
+            ?? (Hardening.HoldsHeat(item.Id) ? new byte[AnvilWork.Count] : Forging.StartVoxels(item.Id, AnvilSeed(c.Pos)))).Clone(), piece?.Turns ?? 0); // Fertiges zeigt sich als sein Körper
     }
 
     /// <summary>Zufall der Startform je Amboss (Luppe, Blasenstahl): die Vorschau und das Stück nach der Wahl sehen gleich aus.</summary>
     private static int AnvilSeed(BlockPos p) => p.X * 73856093 ^ p.Z * 19349663 ^ p.Y;
 
     private static bool SameAnvil(AnvilView a, AnvilView b) =>
-        a.Item.Id == b.Item.Id && a.Recipe == b.Recipe && Hardening.Look(a.Item) == Hardening.Look(b.Item) && a.Voxels.AsSpan().SequenceEqual(b.Voxels)
+        a.Item.Id == b.Item.Id && a.Recipe == b.Recipe && a.Turns == b.Turns && Hardening.Look(a.Item) == Hardening.Look(b.Item) && a.Voxels.AsSpan().SequenceEqual(b.Voxels)
         && (int)(Heat.Of(a.Item) / AnvilHeatStep) == (int)(Heat.Of(b.Item) / AnvilHeatStep);
 
     private static AnvilMsg AnvilMessage(BlockPos pos, AnvilView? v) =>
-        v is null ? new AnvilMsg(pos, ItemStack.Empty, -1, []) : new AnvilMsg(pos, v.Item, v.Recipe, AnvilWork.Pack(v.Voxels));
+        v is null ? new AnvilMsg(pos, ItemStack.Empty, -1, []) : new AnvilMsg(pos, v.Item, v.Recipe, AnvilWork.Pack(v.Voxels), v.Turns);
 
     /// <summary>Den Amboss allen zeigen, wenn sich seit der letzten Meldung etwas geändert hat (auch sofort nach einem Schlag).</summary>
     private void ShowAnvil(BlockContainer c)

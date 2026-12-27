@@ -13,6 +13,17 @@ namespace Selfcraft.Tests;
 public static class FarmingTests
 {
     [Test]
+    public static void CropLookupByBlockMatchesTheList()
+    {
+        for (int id = 0; id <= ushort.MaxValue; id++)
+        {
+            var want = Farming.Crops.FirstOrDefault(c => c.IsStage((ushort)id));
+            var have = Farming.CropOf((ushort)id);
+            if (have != want) throw new Exception($"Block {id}: erwartet {want?.Name ?? "nichts"}, erhalten {have?.Name ?? "nichts"}");
+        }
+    }
+
+    [Test]
     public static void CropsAndSpoilingLikeVintageStory()
     {
         // Feldfrüchte (Vintage Story 1.22): Dauer, Nährstoff, Verbrauch, Kälte und Hitze

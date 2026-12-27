@@ -285,6 +285,8 @@ public partial class InventoryScreen : CanvasLayer
         (_mainOpen, _rearrange) = (true, true);
         _center.Visible = true;
         RebuildListCells();
+        if (_listCreative != _client.Creative) (_page, _listCreative) = (0, _client.Creative);
+        Filter();
         Refresh();
     }
 
@@ -366,6 +368,7 @@ public partial class InventoryScreen : CanvasLayer
         RefreshCrafter(c);
         RefreshPrograms(c);
         _craftSection.Visible = kind == ContainerKind.None;
+        HideForCreative(kind); // InventoryScreen.Creative.cs
         _containerSection.Visible = kind != ContainerKind.None;
         ShowStoreRow(_storeRow, kind);
         if (kind != _shownKind || station != _shownStation)
@@ -845,8 +848,9 @@ public partial class InventoryScreen : CanvasLayer
             cell.MouseExited += () => cell.AddThemeStyleboxOverride("panel", ItemAt(slot) is { } here && IsViewed(here.Id) ? CellSelectedStyle : CellStyle);
             cell.GuiInput += e =>
             {
-                if (e is not InputEventMouseButton { Pressed: true } mb || ItemAt(slot) is not { } item) return;
-                if (mb.ButtonIndex is not (MouseButton.Left or MouseButton.Right)) return;
+                if (e is not InputEventMouseButton { Pressed: true } mb || mb.ButtonIndex is not (MouseButton.Left or MouseButton.Right)) return;
+                if (_client.Creative) { ClickCreative(ItemAt(slot), mb); cell.AcceptEvent(); return; } // InventoryScreen.Creative.cs
+                if (ItemAt(slot) is not { } item) return;
                 _search.ReleaseFocus();
                 Select(ItemCatalog.Shown(item.Id, Stock()), uses: mb.ButtonIndex == MouseButton.Right);
                 cell.AcceptEvent();
@@ -864,7 +868,7 @@ public partial class InventoryScreen : CanvasLayer
 
     private void Filter()
     {
-        _filtered = OnlyCraftable(ItemCatalog.Find(_search.Text)).ToList();
+        _filtered = ListedItems().ToList(); // InventoryScreen.Creative.cs
         ShowListPage();
     }
 

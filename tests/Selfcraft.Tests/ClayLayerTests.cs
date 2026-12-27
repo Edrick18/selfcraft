@@ -102,12 +102,16 @@ public static class ClayLayerTests
             {
                 if (layer > 0)
                 {
-                    int count = w.CountToCopy(layer), before = w.FilledCount;
                     var area = r.Area(layer);
                     bool alike = Field.All(c => r.At(c.X, c.Y, layer) == r.At(c.X, c.Y, layer - 1));
-                    var result = w.CopyLayerBelow(layer);
-                    Assert.True(result != WorkResult.Nothing == count > 0 && w.FilledCount - before == count, $"{r.Name}: Schicht {layer} übernommen ({count} Würfel)");
-                    Assert.True(Field.All(c => w.At(c.X, c.Y, layer) == (w.At(c.X, c.Y, layer - 1) && area.Has(c.X, c.Y))), $"{r.Name}: Schicht {layer} ist genau die darunter, soweit sie ins Rechteck passt");
+                    for (int count; (count = w.CountToCopy(layer)) > 0;)
+                    {
+                        int before = w.FilledCount;
+                        var result = w.CopyLayerBelow(layer);
+                        Assert.True(count <= Workpiece.CopiesPerClick && result != WorkResult.Nothing && w.FilledCount - before == count, $"{r.Name}: Schicht {layer}, ein Klick setzt {count} Würfel");
+                    }
+                    Assert.Equal(WorkResult.Nothing, w.CopyLayerBelow(layer), $"{r.Name}: Schicht {layer}, nichts mehr zu übernehmen");
+                    Assert.True(w.CurrentLayer() > layer || Field.All(c => w.At(c.X, c.Y, layer) == (w.At(c.X, c.Y, layer - 1) && area.Has(c.X, c.Y))), $"{r.Name}: Schicht {layer} ist genau die darunter, soweit sie ins Rechteck passt");
                     if (alike) Assert.True(w.CurrentLayer() > layer || w.Matches(), $"{r.Name}: Schicht {layer} gleicht der darunter und stimmt sofort");
                     if (alike) same++;
                     if (Field.Any(c => w.At(c.X, c.Y, layer - 1) && !area.Has(c.X, c.Y))) cut++;
@@ -229,8 +233,10 @@ public static class ClayLayerTests
             for (; !hand.Matches(); clicks++)
             {
                 int l = hand.CurrentLayer();
-                if (l > 0 && Field.All(c => r.At(c.X, c.Y, l) == r.At(c.X, c.Y, l - 1))) hand.CopyLayerBelow(l);
-                else if (AutoWork.NextStroke(hand) is { } s) hand.Apply(true, s.X, s.Y, s.Layer, s.Brush);
+                var next = AutoWork.NextStroke(hand);
+                if (l > 0 && Field.All(c => r.At(c.X, c.Y, l) == r.At(c.X, c.Y, l - 1))
+                    && (next is not { } p || hand.CountToCopy(l) >= hand.CountToSet(p.X, p.Y, p.Layer, p.Brush))) hand.CopyLayerBelow(l);
+                else if (next is { } s) hand.Apply(true, s.X, s.Y, s.Layer, s.Brush);
             }
             double alone = strokes * AutoWork.ClaySeconds, byHand = clicks * HandSeconds;
             Console.WriteLine($"    {r.Name}: {r.CellCount} Würfel, {r.Cost} Klumpen; von selbst {strokes} Striche in {alone:0.0} s, von Hand mindestens {clicks} in {byHand:0.0} s");

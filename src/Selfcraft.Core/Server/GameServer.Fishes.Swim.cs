@@ -248,7 +248,7 @@ public sealed partial class GameServer
     {
         foreach (var s in _players.Values)
         {
-            if (s.Dead || System.Math.Abs(s.Position.X - p.X) > FishShyMost || System.Math.Abs(s.Position.Z - p.Z) > FishShyMost) continue;
+            if (Unseen(s) || System.Math.Abs(s.Position.X - p.X) > FishShyMost || System.Math.Abs(s.Position.Z - p.Z) > FishShyMost) continue;
             if ((FishSwimmer(s, p) - p).Length < FishShy(s) && InFishWater(s)) return s.Position;
         }
         foreach (var (at, reach) in _fishBoats)
@@ -274,7 +274,7 @@ public sealed partial class GameServer
         const double Near = 12;
         foreach (var s in _players.Values)
         {
-            if (s.Dead || System.Math.Abs(s.Position.X - from.X) > Near || System.Math.Abs(s.Position.Z - from.Z) > Near) continue;
+            if (Unseen(s) || System.Math.Abs(s.Position.X - from.X) > Near || System.Math.Abs(s.Position.Z - from.Z) > Near) continue;
             var body = FishSwimmer(s, (from + to) * 0.5);
             if (Closest(from, to, body) < FishShy(s) + FishBerth && InFishWater(s)) return true;
         }

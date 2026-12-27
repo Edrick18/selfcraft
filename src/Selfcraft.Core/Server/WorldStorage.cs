@@ -174,6 +174,13 @@ public sealed class PlayerData
         foreach (var stack in later)
             if (!(Bags.IsFilled(stack) && inv.TryEquip(stack)) && inv.Add(stack) is > 0 and var left) homeless.Add(stack.WithCount(left));
         inv.Select(Selected);
+        ApplyVitals(vitals);
+        return homeless;
+    }
+
+    /// <summary>Nur Leben, Sättigung und Wirkungen, ohne das Gepäck (auch beim Zurückschalten aus dem Kreativmodus).</summary>
+    public void ApplyVitals(Vitals vitals)
+    {
         if (Satiety is { } sat) vitals.Satiety = System.Math.Clamp(sat, 0, Vitals.MaxSatiety);
         if (Nutrients is { } n)
             for (int i = 0; i < System.Math.Min(n.Length, vitals.Nutrients.Length); i++) vitals.Nutrients[i] = System.Math.Clamp(n[i], 0, Vitals.MaxNutrient);
@@ -184,7 +191,6 @@ public sealed class PlayerData
         if (Refreshed is { } cool) vitals.Refreshed = System.Math.Clamp(cool, 0, (float)IceCream.RefreshSeconds);
         if (RegenPool is { } rp && RegenSeconds is { } rs && rp > 0 && rs > 0) { vitals.RegenPool = System.Math.Clamp(rp, 0, Healing.PoolCap); vitals.RegenSeconds = System.Math.Clamp(rs, 0, 600); }
         if (PoisonPool is { } pp && PoisonSeconds is { } ps) vitals.ApplyPoison(pp, System.Math.Min(ps, 60));
-        return homeless;
     }
 
     private const int OldHotbar = 9;
@@ -467,6 +473,9 @@ public sealed class SavedSmithing
 
         /// <summary>Amboss-Umbau, Teil C: die Würfel gepackt (<see cref="AnvilWork.Pack"/>); fehlt in älteren Spielständen.</summary>
         public byte[]? Voxels { get; set; }
+
+        /// <summary>Vierteldrehungen, um die Stück und Vorlage gedreht sind.</summary>
+        public int Turns { get; set; }
     }
 }
 

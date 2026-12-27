@@ -87,6 +87,17 @@ public static class Farming
     public static IReadOnlyList<CropDef> Crops { get; } =
         [Wheat, Carrot, Flax, Onion, Turnip, Rye, Cabbage, Parsnip, Soybean, Peanut, Amaranth, Sunflower, Rice, Cassava, Pineapple, Pumpkin, Fennel, Licorice];
 
+    // Je Blocknummer die Feldfrucht: CropOf wird sehr oft gefragt, eine Suche durch die Liste erzeugt jedes Mal Müll. Muss nach Crops stehen.
+    private static readonly CropDef?[] CropByBlock = TabulateCrops();
+
+    private static CropDef?[] TabulateCrops()
+    {
+        var table = new CropDef?[Crops.Max(c => c.RipeStage) + 1];
+        foreach (var crop in Crops)
+            for (int id = crop.FirstStage; id <= crop.RipeStage; id++) table[id] ??= crop;
+        return table;
+    }
+
     // ---------------- Acker (Vintage Story BEFarmland) ----------------
 
     /// <summary>Der Acker rechnet in Schritten von so vielen Spielstunden (Vintage Story: 3 bis 4).</summary>
@@ -163,7 +174,7 @@ public static class Farming
     public static bool Damaging(CropDef crop, double temperature) => temperature < crop.ColdDamageBelow || temperature > crop.HeatDamageAbove;
 
     /// <summary>Welche Feldfrucht ein Block ist (irgendeine Stufe), oder null.</summary>
-    public static CropDef? CropOf(ushort blockId) => Crops.FirstOrDefault(c => c.IsStage(blockId));
+    public static CropDef? CropOf(ushort blockId) => blockId < CropByBlock.Length ? CropByBlock[blockId] : null;
 
     /// <summary>Was aus diesem Gegenstand gesät wird (auf Ackerboden), oder null.</summary>
     public static CropDef? PlantedBy(ushort itemId) => Crops.FirstOrDefault(c => c.Seed == itemId);

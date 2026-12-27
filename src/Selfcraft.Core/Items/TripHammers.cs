@@ -36,7 +36,7 @@ public static class TripHammers
         }
         if (piece is not { Template: { } } || Forging.Get(piece.Recipe) is not { } r || !Forges(r, steam)) return TripState.NotForHammer;
         if (Heat.Of(item) < Forging.WorkableFrom(r.Metal)) return TripState.TooCold;
-        return SmithSolver.Next(piece) is { AddIngot: true } ? TripState.NeedsIngot : TripState.Works;
+        return SmithSolver.NeedsIngot(piece) ? TripState.NeedsIngot : TripState.Works;
     }
 
     /// <summary>
@@ -56,7 +56,7 @@ public static class TripHammers
     {
         if (Forging.SmithMetal(stack.Id) is not { } metal || !Anvils.CanWork(tier, metal) || Heat.Of(stack) < Forging.WorkableFrom(metal)) return AnvilFeed.Refuse;
         if (!on.IsEmpty)
-            return piece?.Template is { } t && Remembers(t, steam) && stack.Id == t.Input && SmithSolver.Next(piece) is { AddIngot: true } ? AnvilFeed.Add : AnvilFeed.Refuse;
+            return piece?.Template is { } t && Remembers(t, steam) && stack.Id == t.Input && SmithSolver.NeedsIngot(piece) ? AnvilFeed.Add : AnvilFeed.Refuse;
         if (stack.Id is ItemIds.Bloom or ItemIds.BlisterSteel) return AnvilFeed.Lay;
         if (Forging.IsPiece(stack.Id)) return State(true, stack, brought, steam) is TripState.Works or TripState.NeedsIngot ? AnvilFeed.Lay : AnvilFeed.Refuse;
         return remembered is not null && Remembers(remembered, steam) && remembered.Input == stack.Id ? AnvilFeed.Lay : AnvilFeed.Refuse;

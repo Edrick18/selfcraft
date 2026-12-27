@@ -16,8 +16,8 @@ public static class StartTests
     public static void EveryWorkRecipeCanBeFinished()
     {
         Assert.True(Workpieces.For(WorkKind.Knapping).Count() == 6, "fünf Teile und die Pfeilspitzen aus Feuerstein");
-        Assert.True(Workpieces.For(WorkKind.Clay).Count() == 31,
-            "Gefäß, Ziegel, zehn Gussformen (seit dem Glas auch die Scheibe, seit den Waffen die Kugeln), Ambossform, Tiegel, Schüssel, Kochtopf, Öllampe, die Formen für Topf, Zahnrad und Rohr und der Becher aus Ton, Steintopf, Dachziegel, Blumentopf und Blumenschale (die Waschpfanne ist aus Holz), dazu fünf Gefäße zu viert und zwei Barrenformen auf einmal");
+        Assert.True(Workpieces.For(WorkKind.Clay).Count() == 32,
+            "Gefäß, Ziegel, zehn Gussformen (seit dem Glas auch die Scheibe, seit den Waffen die Kugeln), Ambossform, Tiegel, Schüssel, Kochtopf, Öllampe, die Formen für Topf, Zahnrad und Rohr und der Becher aus Ton, Steintopf, Dachziegel, Blumentopf und Blumenschale, der Krug (die Waschpfanne ist aus Holz), dazu fünf Gefäße zu viert und zwei Barrenformen auf einmal");
         foreach (var r in Workpieces.For(WorkKind.Clay))
             Assert.Equal((r.CellCount + Workpieces.VoxelsPerClay - 1) / Workpieces.VoxelsPerClay, r.Cost, $"{r.Name}: 25 Würfel je Ton");
         foreach (var r in Workpieces.All)
@@ -59,6 +59,7 @@ public static class StartTests
         for (int x = 0; x < Workpieces.Size; x++)
             if (pan.At(x, y, 0)) clay.Apply(true, x, y, 0, 1);
         Assert.Equal(WorkResult.Changed, clay.CopyLayerBelow(1), "Schicht darunter übernommen");
+        while (clay.CountToCopy(1) > 0) clay.CopyLayerBelow(1); // je Klick höchstens 4 Würfel
         Assert.True(clay.At(7, 7, 1), "übernommene Schicht hat den Ton");
 
         // Nachricht hin und zurück
@@ -183,7 +184,7 @@ public static class StartTests
                     Pump, "Werkstück nach dem Neustart");
                 a.SelectSlot(SlotOf(ItemIds.ClayBall));
                 Pump();
-                a.WorkAction(spot, WorkActionKind.CopyLayer, c: 1);
+                for (int i = 0; i < 64; i++) a.WorkAction(spot, WorkActionKind.CopyLayer, c: 1); // je Klick höchstens 4 Würfel
                 for (int y = 0; y < Workpieces.Size; y++)
                 for (int x = 0; x < Workpieces.Size; x++)
                     if (pan.At(x, y, 0) && !pan.At(x, y, 1)) a.WorkAction(spot, WorkActionKind.Remove, x, y, 1, 1);

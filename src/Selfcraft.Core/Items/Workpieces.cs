@@ -416,9 +416,13 @@ public sealed class Workpiece
     public int CountToSet(int x, int y, int layer, int brush) =>
         layer == CurrentLayer() && Template is { } r ? CountMissing(Workpieces.Stroke(x, y, brush).Cut(r.Area(layer)), layer, _ => true) : 0;
 
+    /// <summary>So viele Würfel setzt ein Klick mit „Schicht übernehmen“ höchstens (Vintage Story).</summary>
+    public const int CopiesPerClick = 4;
+
     /// <summary>Formen: wie viele Würfel <see cref="CopyLayerBelow"/> in der aktuellen Schicht neu setzen würde.</summary>
     public int CountToCopy(int layer) =>
-        layer > 0 && layer == CurrentLayer() && Template is { } r ? CountMissing(r.Area(layer), layer, i => Cells[i - Workpieces.Size * Workpieces.Size]) : 0;
+        layer > 0 && layer == CurrentLayer() && Template is { } r
+            ? System.Math.Min(CopiesPerClick, CountMissing(r.Area(layer), layer, i => Cells[i - Workpieces.Size * Workpieces.Size])) : 0;
 
     private int CountMissing(CellArea area, int layer, Func<int, bool> want)
     {
@@ -463,32 +467,24 @@ public sealed class Workpiece
     }
 
     /// <summary>
-    /// Formen: die Schicht darunter auf die aktuelle Schicht übertragen, soweit sie in das Rechteck ihrer Vorlage passt. Gesetzt werden höchstens
-    /// <paramref name="stock"/> Würfel und zusätzlich so viele, wie dabei weggenommen werden; reicht es nicht, bleibt der Rest der Schicht offen.
+    /// Formen: die Schicht darunter auf die aktuelle Schicht übertragen, soweit sie in das Rechteck ihrer Vorlage passt. Wie in Vintage Story kommen
+    /// je Aufruf höchstens <see cref="CopiesPerClick"/> Würfel dazu (und höchstens <paramref name="stock"/>), Reihe für Reihe; weggenommen wird
+    /// dabei nichts.
     /// </summary>
     public WorkResult CopyLayerBelow(int layer, int stock = int.MaxValue)
     {
         if (!Workpieces.IsClay(Kind) || Template is not { } r || layer <= 0 || layer != CurrentLayer()) return WorkResult.Nothing;
         var area = r.Area(layer);
-        bool changed = false;
-        const int whole = Workpieces.Size * Workpieces.Size;
-        int first = Workpieces.Index(0, 0, layer);
-        // Erst wegnehmen: dieser Ton steht gleich wieder zum Setzen bereit
-        for (int i = first; i < first + whole; i++)
+        int room = System.Math.Min(stock, CopiesPerClick), left = room;
+        for (int x = area.X0; x <= area.X1 && left > 0; x++)
+        for (int y = area.Y0; y <= area.Y1 && left > 0; y++)
         {
-            if (!Cells[i] || Cells[i - whole]) continue;
-            Cells[i] = false;
-            changed = true;
-            if (stock < int.MaxValue) stock++;
-        }
-        for (int i = first; i < first + whole && stock > 0; i++)
-        {
-            if (Cells[i] || !Cells[i - whole] || !area.Has(i % Workpieces.Size, i / Workpieces.Size % Workpieces.Size)) continue;
+            int i = Workpieces.Index(x, y, layer);
+            if (Cells[i] || !Cells[Workpieces.Index(x, y, layer - 1)]) continue;
             Cells[i] = true;
-            changed = true;
-            stock--;
+            left--;
         }
-        if (!changed) return WorkResult.Nothing;
+        if (left == room) return WorkResult.Nothing;
         return Matches() ? WorkResult.Done : WorkResult.Changed;
     }
 

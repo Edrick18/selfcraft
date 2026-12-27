@@ -124,6 +124,7 @@ public static partial class Lexicon
                 "~chat~ oder ~chatalt~|Chat",
                 "/|Chat gleich für einen Befehl öffnen",
                 "Esc|Pause; schließt offene Fenster",
+                "~flymode~, ~flyslower~, ~flyfaster~|im Kreativmodus: Flugart wechseln, langsamer, schneller (Seite „Kreativmodus“)",
                 "~debug~|Angaben wie Bildrate und Position"),
             P.Heading("Das Lexikon"),
             P.Text("~lexicon~ öffnet es. Zeigt die Maus im Inventar auf einen Gegenstand oder blickst du auf einen Block, kommt gleich die passende Seite, sonst die zuletzt gelesene. ~lexicon~ oder Esc schließt es. Es gibt auch den Knopf „Lexikon“ im Pausenmenü und ein „?“ in den Fenstern der Stationen."),
@@ -309,8 +310,9 @@ public static partial class Lexicon
                 "/karte an oder aus|Karte für alle erlauben oder verbieten",
                 "/karte farbig oder pergament|Aussehen der Karte für alle",
                 "/feuer an oder aus|Feuer greift auf Brennbares über oder nicht; aus löscht auch, was gerade brennt",
-                "/sag <Text>|Durchsage an alle"),
-            P.See("guide:regeln", "guide:steuerung"),
+                "/sag <Text>|Durchsage an alle",
+                "/gamemode kreativ oder überleben [Spieler]|Spielmodus wechseln (Seite „Kreativmodus“)"),
+            P.See("guide:regeln", "guide:steuerung", "guide:kreativ"),
         ], []);
     }
 }

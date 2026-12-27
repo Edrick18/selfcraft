@@ -196,7 +196,7 @@ public sealed partial class GameServer
     /// </summary>
     private PlayerSession? Remembered(CreatureBrain b, Vec3d pos)
     {
-        var s = b.Quarry is { } id && _players.TryGetValue(id, out var known) && !known.Dead ? known : null;
+        var s = b.Quarry is { } id && _players.TryGetValue(id, out var known) && !Unseen(known) ? known : null;
         double far = s is null ? double.PositiveInfinity : HorizontalDistance(s.Position, pos);
         if (s is null || far > PackMemory || InLight(s)) { b.Quarry = null; return null; }
         if (far < MonsterSense - 2) b.Quarry = null;

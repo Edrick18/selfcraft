@@ -51,9 +51,6 @@ public static class ToolForms
     /// <summary>Am Amboss schmiedet nur ein Hammer aus Metall; Klöpfel und Schlägel aus der Steinzeit taugen zum Meißeln und Zerkleinern.</summary>
     public static bool CanForge(ToolInfo? tool) => tool is { Kind: ToolKind.Hammer, Tier: >= 2 };
 
-    /// <summary>Halbe Breite des Feldes, das ein Hammerschlag trifft: 1 heißt 3 × 3, beim Vorschlaghammer 2 (5 × 5).</summary>
-    public static int StrikeRadius(ToolInfo? tool) => tool?.Form == ToolForm.Sledge ? 2 : 1;
-
     /// <summary>
     /// Pause in Sekunden, wenn man nach einem Fisch stößt oder Karren, Boot und Wagen zerlegt: Das wirkt sofort beim Klick. Im Kampf gilt der
     /// Schwung der Waffe (<see cref="ToolInfo.Blow"/>).
@@ -92,7 +89,7 @@ public static class ToolForms
         ToolForm.Karst => "Karst: lockert drei Felder nebeneinander auf einmal",
         ToolForm.Cleaver => "Hackmesser: beim Ausnehmen kommt im Schnitt die Hälfte mehr heraus; als Waffe schwach",
         ToolForm.Longsword => "Langschwert: reicht weiter und trifft härter, holt aber länger aus; zweihändig, ohne Schild",
-        ToolForm.Sledge => "Vorschlaghammer: trifft am Amboss 5 × 5 statt 3 × 3 Felder und schlägt schwer zu; zweihändig, ohne Schild",
+        ToolForm.Sledge => "Vorschlaghammer: zerkleinert Klumpen mit einem Schlag und schlägt schwer zu; zweihändig, ohne Schild",
         ToolForm.Mace => "Streitkolben: einhändig, mit Schild; zerdrückt Rüstung",
         ToolForm.BattleAxe => "Streitaxt: einhändig, mit Schild; trifft härter als ein Schwert, holt aber länger aus",
         ToolForm.WarPick => "Rabenschnabel: einhändig, mit Schild; sein Dorn geht durch den dicksten Panzer",

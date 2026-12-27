@@ -336,7 +336,7 @@ public static class HardeningTests
 
         // Am Boden dasselbe nebeneinander
         var musket = g.Anna.Inventory[1];
-        g.Server.DropItemForTest(g.Feet.Offset(0, 0, 4).Center, Hot(Iron, 1100));
+        g.Server.DropItemForTest(g.Feet.Offset(0, 0, 4).Center, Hot(Iron, 975)); // Barren kühlen langsam: knapp über der nächsten Glutstufe
         g.Server.DropItemForTest(g.Feet.Offset(3, 0, 4).Center, stock);
         g.Server.DropItemForTest(g.Feet.Offset(-3, 0, 4).Center, musket);
         ItemStack Lies(ushort id) => bernd.Entities.Values.FirstOrDefault(e => e.Kind == EntityKind.Item && e.ItemId == id)?.Item ?? ItemStack.Empty;

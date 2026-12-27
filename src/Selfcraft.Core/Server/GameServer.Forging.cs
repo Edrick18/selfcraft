@@ -18,7 +18,7 @@ public sealed partial class GameServer
 
     /// <summary>
     /// Rechtsklick auf den Amboss (Amboss-Umbau, Teil C). Leer: glühendes Metall auflegen; ohne Vorlage öffnet sich die kleine
-    /// Vorlagenwahl. Liegt etwas darauf: mit dem Hammer drehen, mit einem glühenden Barren desselben Metalls nachlegen, mit leerer Hand
+    /// Vorlagenwahl. Liegt etwas darauf: mit dem Hammer drehen (geduckt andersherum), mit einem glühenden Barren desselben Metalls nachlegen, mit leerer Hand
     /// herunternehmen (ohne Vorlage: die Wahl öffnen). Fertiges, das zu heiß zum Anfassen liegen blieb, nimmt jeder Klick. Wahr, wenn der Klick
     /// damit erledigt ist.
     /// </summary>
@@ -87,7 +87,7 @@ public sealed partial class GameServer
             if (piece is null) OpenPicker(s, c);
             else
             {
-                piece.Rotate();
+                piece.Rotate(clockwise: sneak); // Vintage Story: gegen den Uhrzeigersinn, geduckt mit ihm
                 ShowAnvil(c);
             }
             return true;
@@ -187,6 +187,11 @@ public sealed partial class GameServer
 
         var item = c.Slots[ContainerRules.AnvilInputSlot];
         if (Forging.PieceMetal(item.Id) is not { } metal) return;
+        if (piece.Template is { Ingots: 0 })
+        {
+            Tell("Zu Luppe und Blasenstahl passt kein Barren.");
+            return;
+        }
         ushort ingot = Metals.Ingot(metal);
         double need = Forging.WorkableFrom(metal);
         if (slot < 0 || s.Inventory[slot].Id != ingot || Heat.Of(s.Inventory[slot]) < need)
@@ -201,25 +206,31 @@ public sealed partial class GameServer
             return;
         }
         var added = s.Inventory[slot];
-        if (!JoinIngot(c, piece, added))
+        if (!piece.AddIngot()) // das Stück behält seine Wärme
         {
             Tell("Auf der Mitte ist kein Platz mehr.");
             return;
         }
         s.Inventory.SetSlot(slot, added.WithCount(added.Count - 1));
         SendInventory(s);
+        if (piece.Matches()) Finish(s, c, piece);
         ShowAnvil(c);
     }
 
     /// <summary>
-    /// Ein Schlag „von selbst“: die nächsten Züge des Planers. Fehlt Metall, legt er statt zu schlagen einen glühenden Barren aus dem Gepäck
-    /// nach. Falsch, wenn der Hammer nichts getroffen hat.
+    /// Ein Schlag „von selbst“: die nächsten Züge des Planers, jeder nutzt den Hammer ab wie ein Schlag von Hand. Fehlt Metall, legt er
+    /// statt zu schlagen einen glühenden Barren aus dem Gepäck nach. Falsch, wenn der Hammer nichts getroffen hat.
     /// </summary>
     private bool AutoStrike(PlayerSession s, BlockContainer c, SmithPiece piece)
     {
         bool struck = false;
-        for (int i = 0; i < AutoWork.SmithMoves && SmithSolver.Next(piece) is { } m; i++)
+        for (int i = 0; i < AutoWork.SmithMoves && ToolForms.CanForge(ItemRegistry.Tool(s.Inventory.SelectedStack.Id)); i++)
         {
+            if (SmithSolver.Next(piece) is not { } m)
+            {
+                if (!struck && !piece.Matches()) SmithHint(s, "Zu wenig Metall für diese Vorlage.");
+                break;
+            }
             if (m.AddIngot)
             {
                 if (!struck) AddIngot(s, c, piece, calm: true);
@@ -227,19 +238,30 @@ public sealed partial class GameServer
             }
             if (!piece.Apply(m.Mode, m.X, m.Y, m.Dir, m.Layer)) break;
             struck = true;
+            WearSelected(s);
         }
         return struck;
     }
 
-    /// <summary>Einen Barren auf das Stück legen; die Wärme der beiden mischt sich nach ihrer Menge. Falsch, wenn kein Platz mehr ist.</summary>
-    private static bool JoinIngot(BlockContainer c, SmithPiece piece, ItemStack ingot)
+    /// <summary>
+    /// Nach einem Schlag oder Barren: Gleicht das Stück der Vorlage, liegt das Fertige da (und der Spieler nimmt es, wenn er kann); ist kein
+    /// Metall mehr übrig, ist der Amboss leer.
+    /// </summary>
+    private void Finish(PlayerSession s, BlockContainer c, SmithPiece piece)
     {
-        int before = piece.Volume;
-        if (!piece.AddIngot()) return false;
         var item = c.Slots[ContainerRules.AnvilInputSlot];
-        double t = (Heat.Of(item) * before + Heat.Of(ingot) * Forging.VoxelsPerIngot) / (before + Forging.VoxelsPerIngot);
-        c.Slots[ContainerRules.AnvilInputSlot] = Heat.With(item, t);
-        return true;
+        if (piece.MetalCount == 0)
+        {
+            _smithPieces.Remove(Forging.PieceId(item));
+            c.Slots[ContainerRules.AnvilInputSlot] = ItemStack.Empty;
+            CloseSmithAt(c.Pos);
+            return;
+        }
+        if (!piece.Matches()) return;
+        _smithPieces.Remove(Forging.PieceId(item));
+        c.Slots[ContainerRules.AnvilInputSlot] = Forging.Finished(piece.Template!, Heat.Of(item));
+        if (HasTongs(s) || !Items.Tongs.Burns(c.Slots[ContainerRules.AnvilInputSlot])) TakeOff(s, c); // sonst bleibt es liegen: Niemand hat danach gegriffen
+        CloseSmithAt(c.Pos);
     }
 
     /// <summary>Aus dem Rohstück auf dem Amboss wird ein Schmiedestück mit dieser Vorlage; eine offene Vorlagenwahl schließt sich.</summary>
@@ -286,7 +308,7 @@ public sealed partial class GameServer
 
             case SmithActionKind.Rotate:
                 if (PieceOn(c) is not { } turned) return;
-                turned.Rotate();
+                turned.Rotate(clockwise: false);
                 ShowAnvil(c);
                 return;
 
@@ -304,7 +326,10 @@ public sealed partial class GameServer
                     return;
                 }
                 double need = Forging.WorkableFrom(metal);
-                if (Heat.Of(item) < need)
+                bool cold = Heat.Of(item) < need;
+                var above = pos.Center + new Vec3d(0, 0.4, 0);
+                if (m.Mode != SmithMode.Auto) EmitSound(Sound.AnvilHit, above); // jeder Schlag auf den Amboss klingt
+                if (cold)
                 {
                     SmithHint(s, $"Zu kalt ({Heat.Of(item):0} °C): {Metals.Name(metal)} erst ab {need:0} °C.");
                     return;
@@ -312,17 +337,16 @@ public sealed partial class GameServer
                 if (m.Mode == SmithMode.Auto)
                 {
                     if (!AutoBeat(s, AutoWork.SmithSeconds) || !AutoStrike(s, c, piece)) return;
+                    EmitSound(Sound.AnvilHit, above);
                 }
-                else if (!piece.Apply(m.Mode, m.X, m.Y, m.Dir, m.Layer, ToolForms.StrikeRadius(striker))) return;
-                EmitSound(Sound.AnvilHit, pos.Center + new Vec3d(0, 0.4, 0));
-                if (++s.SmithBlows % Forging.BlowsPerWear == 0) WearSelected(s);
-                if (piece.Matches())
+                else
                 {
-                    _smithPieces.Remove(Forging.PieceId(item));
-                    c.Slots[ContainerRules.AnvilInputSlot] = Forging.Finished(piece.Template!, Heat.Of(item));
-                    if (HasTongs(s) || !Items.Tongs.Burns(c.Slots[ContainerRules.AnvilInputSlot])) TakeOff(s, c); // sonst bleibt es liegen: Niemand hat danach gegriffen
-                    CloseSmithAt(pos);
+                    int layer = m.Layer < 0 ? piece.Height(m.X, m.Y) - 1 : m.Layer;
+                    if (piece.At(m.X, m.Y, layer) == AnvilWork.Empty) return;
+                    piece.Apply(m.Mode, m.X, m.Y, m.Dir, layer);
+                    WearSelected(s); // jeder Schlag auf einen Würfel kostet, auch wenn er nichts bewegt
                 }
+                Finish(s, c, piece);
                 ShowAnvil(c);
                 return;
             }
@@ -346,7 +370,7 @@ public sealed partial class GameServer
         {
             if (Forging.Get(p.Recipe) is null) continue;
             // Amboss-Umbau, Teil C: Würfel; ältere Spielstände kennen nur Höhen (alles Metall)
-            if (p.Voxels is { Length: AnvilWork.Count / 4 } packed) _smithPieces[p.Id] = new SmithPiece(p.Recipe, AnvilWork.Unpack(packed));
+            if (p.Voxels is { Length: AnvilWork.Count / 4 } packed) _smithPieces[p.Id] = new SmithPiece(p.Recipe, AnvilWork.Unpack(packed), p.Turns);
             else if (p.Heights.Length == Forging.Size * Forging.Size) _smithPieces[p.Id] = SmithPiece.FromHeights(p.Recipe, p.Heights);
             else continue;
             _nextSmithPiece = System.Math.Max(_nextSmithPiece, p.Id + 1);
@@ -358,7 +382,7 @@ public sealed partial class GameServer
         Next = _nextSmithPiece,
         Pieces = _smithPieces.Select(kv => new SavedSmithing.Piece
         {
-            Id = kv.Key, Recipe = kv.Value.Recipe, Heights = kv.Value.Heights, Voxels = AnvilWork.Pack(kv.Value.Voxels),
+            Id = kv.Key, Recipe = kv.Value.Recipe, Heights = kv.Value.Heights, Voxels = AnvilWork.Pack(kv.Value.Voxels), Turns = kv.Value.Turns,
         }).ToList(),
     };
 

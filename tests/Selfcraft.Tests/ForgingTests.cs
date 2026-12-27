@@ -14,20 +14,13 @@ public static class ForgingTests
     [Test]
     public static void SmithRulesRecipesAndSolver()
     {
-        // Vorlagen: jede passt auf den Amboss, braucht so viele Barren wie ihr Volumen, und der Löser schafft sie
+        // Vorlagen: jede passt auf den Amboss und braucht so viele Barren wie ihr Volumen; dass jede zu schmieden ist, prüft EveryPatternCanBeForged
         foreach (var r in Forging.All)
         {
             Assert.True(r.Heights.Length == Forging.Size * Forging.Size && r.Heights.All(h => h <= Forging.MaxHeight), $"{r.Name}: Höhen gültig");
             if (!r.FromBloom && !r.FromBlister)
                 Assert.True(r.Ingots >= 1 && r.Volume <= r.Ingots * Forging.VoxelsPerIngot && r.Volume > (r.Ingots - 1) * Forging.VoxelsPerIngot,
                     $"{r.Name}: {r.Volume} Würfel passen zu {r.Ingots} Barren");
-            var start = SmithPiece.Start(r, 99);
-            var moves = SmithSolver.Plan(start);
-            var p = start.Copy();
-            foreach (var m in moves) Assert.True(m.AddIngot ? p.AddIngot() : p.Apply(m.Mode, m.X, m.Y, m.Dir), $"{r.Name}: jeder Zug wirkt");
-            Assert.True(p.Matches(), $"{r.Name}: in {moves.Count} Zügen fertig");
-            Assert.Equal(System.Math.Max(0, r.Ingots - 1), moves.Count(m => m.AddIngot), $"{r.Name}: so viele Barren nachgelegt");
-            Console.WriteLine($"        {r.Name}: {r.Volume} Würfel, {moves.Count} Züge");
         }
         ushort cu = Metals.Ingot(Metal.Copper);
         // dazu je Werkzeug eine zweite Form, die schwere Zange und der schwere Meißel (Werkzeug-Varianten), die Kriegswaffen, der Geologenhammer, das Sägeblatt und die Nägel
@@ -44,15 +37,9 @@ public static class ForgingTests
         var pick = Forging.For(cu).First(r => r.Output.Id == Metals.Tool(Metal.Copper, MetalTool.Pickaxe));
         var piece = SmithPiece.Start(pick, 1);
         Assert.Equal(Forging.VoxelsPerIngot, piece.Volume, "ein Barren sind 42 Würfel");
-        Assert.True(piece.Apply(SmithMode.Hit, 8, 7, 0), "Schlagen in die Mitte des Barrens streckt");
-        Assert.Equal(Forging.VoxelsPerIngot, piece.Volume, "Schlagen verliert kein Metall");
+        Assert.True(piece.Apply(SmithMode.Hit, 8, 7, 0), "ein schwerer Schlag in die Mitte treibt den Barren auseinander");
+        Assert.Equal(Forging.VoxelsPerIngot, piece.Volume, "er verliert kein Metall");
         Assert.True(Enumerable.Range(0, 256).Any(i => piece.Heights[i] == 1), "danach gibt es flachere Stellen");
-        var flat = new SmithPiece(pick.Id, new byte[AnvilWork.Count]);
-        flat.Voxels[AnvilWork.Index(8, 8, 0)] = AnvilWork.Metal;
-        Assert.True(!flat.Apply(SmithMode.Hit, 8, 8, 0), "ein einzelner flacher Würfel lässt sich nicht weiter strecken");
-        Assert.True(flat.Apply(SmithMode.Upset, 8, 8, 1) && flat.Height(9, 8) == 1 && flat.Height(8, 8) == 0, "Stauchen schiebt nach rechts");
-        Assert.True(flat.Apply(SmithMode.Split, 9, 8, 0) && flat.Volume == 0, "Trennen schlägt ab");
-        Assert.True(!flat.Apply(SmithMode.Split, 9, 8, 0), "wo nichts ist, ist nichts zu trennen");
         var full = SmithPiece.Start(pick, 1);
         Assert.True(full.AddIngot() && full.AddIngot() && !full.AddIngot(), "auf die Mitte passen drei Barren übereinander");
 
@@ -94,6 +81,91 @@ public static class ForgingTests
     }
 
     /// <summary>
+    /// Jede Vorlage jedes Metalls wird fertig, mit den Barren, die sie kostet, auch gedreht und aus jeder Luppe oder jedem Blasenstahl. Der
+    /// Löser benutzt nur Trennen, Stauchen und Nachlegen, also ist damit auch jede Vorlage von Hand zu schaffen.
+    /// </summary>
+    [Test]
+    public static void EveryPatternCanBeForged()
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        int pieces = 0, most = 0;
+        foreach (var r in Forging.All.DistinctBy(r => (Convert.ToBase64String(r.Heights), r.Input == ItemIds.Bloom, r.Input == ItemIds.BlisterSteel, r.Ingots)))
+        {
+            var seeds = r.Ingots == 0 ? Enumerable.Range(0, Forging.StartVariants) : [99];
+            foreach (int seed in seeds)
+            for (int turns = 0; turns < 4; turns++)
+            {
+                var start = SmithPiece.Start(r, seed);
+                for (int i = 0; i < turns; i++) start.Rotate();
+                var moves = SmithSolver.Plan(start);
+                var p = start.Copy();
+                foreach (var m in moves)
+                {
+                    Assert.True(m.AddIngot || m.Mode is SmithMode.Split or SmithMode.Upset, $"{r.Name}: nur Züge, die auch von Hand gehen");
+                    Assert.True(m.AddIngot ? p.AddIngot() : p.Apply(m.Mode, m.X, m.Y, m.Dir, m.Layer), $"{r.Name}: jeder Zug wirkt");
+                }
+                Assert.True(p.Matches(), $"{r.Name} (Start {seed}, {turns} mal gedreht): nach {moves.Count} Zügen {p.Wrong()} Würfel falsch");
+                Assert.Equal(System.Math.Max(0, r.Ingots - 1), moves.Count(m => m.AddIngot), $"{r.Name} (Start {seed}, {turns} mal gedreht): Barren nachgelegt");
+                pieces++;
+                most = System.Math.Max(most, moves.Count);
+            }
+        }
+        Console.WriteLine($"        {pieces} Stücke geschmiedet, höchstens {most} Züge, {watch.Elapsed.TotalSeconds:0.0} s");
+    }
+
+    /// <summary>Die Regeln des Vorbilds: schwerer Schlag, Stauchen, Trennen, Nachlegen, Drehen.</summary>
+    [Test]
+    public static void HammerRulesOfTheModel()
+    {
+        var pick = Forging.For(Metals.Ingot(Metal.Copper)).First(r => r.Output.Id == Metals.Tool(Metal.Copper, MetalTool.Pickaxe));
+        SmithPiece With(params (int X, int Y, int L, byte What)[] cubes)
+        {
+            var p = new SmithPiece(pick.Id, new byte[AnvilWork.Count]);
+            foreach (var c in cubes) p.Voxels[AnvilWork.Index(c.X, c.Y, c.L)] = c.What;
+            return p;
+        }
+        const byte M = AnvilWork.Metal, Z = AnvilWork.Slag;
+
+        // Stauchen: nur, was von oben frei ist; in der untersten Schicht nur hinauf auf den Nachbarn
+        var one = With((8, 8, 0, M));
+        for (int d = 0; d < 4; d++) Assert.True(!one.Apply(SmithMode.Upset, 8, 8, d), "ein einzelner Würfel am Boden bleibt liegen");
+        Assert.True(!one.Apply(SmithMode.Hit, 8, 8, 0), "der schwere Schlag bewirkt in der untersten Schicht nichts");
+        var two = With((8, 8, 0, M), (9, 8, 0, M));
+        Assert.True(two.Apply(SmithMode.Upset, 8, 8, 1) && two.Height(9, 8) == 2 && two.Height(8, 8) == 0, "er klettert auf den Nachbarn");
+        var stacked = With((8, 8, 0, M), (8, 8, 1, M), (9, 8, 0, M));
+        Assert.True(!stacked.Apply(SmithMode.Upset, 8, 8, 1, layer: 0), "was etwas trägt, lässt sich nicht schieben");
+        Assert.True(stacked.Apply(SmithMode.Upset, 8, 8, 1, layer: 1) && stacked.At(9, 8, 1) == M && stacked.Height(8, 8) == 1,
+            "oben rutscht er auf gleicher Höhe weiter");
+        var drop = With((8, 8, 0, M), (8, 8, 1, M));
+        Assert.True(drop.Apply(SmithMode.Upset, 8, 8, 1) && drop.Height(9, 8) == 1, "ohne Nachbar fällt er hinunter");
+
+        // Trennen: ein Würfel; bei Schlacke auch die Schlacke rundherum in derselben Schicht, sonst nichts
+        var slag = With((4, 5, 0, Z), (3, 4, 0, Z), (5, 6, 0, Z), (4, 4, 0, M), (4, 5, 1, Z), (7, 5, 0, Z));
+        Assert.True(slag.Apply(SmithMode.Split, 4, 5, 0, layer: 0) && slag.SlagCount == 2 && slag.MetalCount == 1, "3 × 3 Schlacke der Schicht");
+        Assert.True(!slag.Apply(SmithMode.Upset, 4, 5, 1, layer: 1), "Schlacke lässt sich nicht stauchen");
+        Assert.True(!slag.Apply(SmithMode.Hit, 4, 5, 0, layer: 1) && slag.SlagCount == 2, "und geht beim Schlagen nicht ab");
+        var alone = With((9, 8, 0, M));
+        Assert.True(alone.Apply(SmithMode.Split, 9, 8, 0) && alone.Volume == 0, "Trennen schlägt ab");
+        Assert.True(!alone.Apply(SmithMode.Split, 9, 8, 0), "wo nichts ist, ist nichts zu trennen");
+
+        // Nachlegen: je Säule zwei Würfel in die untersten Lücken; zu Luppe und Blasenstahl passt nichts
+        var add = With((Forging.IngotX0, Forging.IngotY0, 0, M));
+        Assert.True(add.AddIngot() && add.Height(Forging.IngotX0, Forging.IngotY0) == 3 && add.Height(Forging.IngotX1, Forging.IngotY1) == 2
+            && add.Volume == 1 + Forging.VoxelsPerIngot, "zwei auf jede Säule");
+        Assert.True(!SmithPiece.Start(Forging.For(ItemIds.Bloom).Single(), 1).AddIngot(), "zur Luppe passt kein Barren");
+
+        // Drehen: die Vorlage dreht sich mit, rückwärts ist wie dreimal vorwärts
+        var turned = SmithPiece.Start(pick, 1);
+        int wrong = turned.Wrong();
+        turned.Rotate();
+        Assert.True(turned.Turns == 1 && turned.Wrong() == wrong, "gedreht fehlt gleich viel");
+        var back = turned.Copy();
+        back.Rotate(clockwise: false);
+        turned.Rotate(); turned.Rotate(); turned.Rotate();
+        Assert.True(back.Turns == 0 && turned.Turns == 0 && back.Voxels.SequenceEqual(turned.Voxels), "zurück gedreht");
+    }
+
+    /// <summary>
     /// Vorschau auf den Schlag und Umriss der Vorlage: Trennen nimmt den angezielten Würfel, Stauchen den obersten samt Zielplatz,
     /// Schlagen die neun Säulen um den Treffer; der Umriss zeigt nur Außenkanten und Knicke.
     /// </summary>
@@ -110,7 +182,7 @@ public static class ForgingTests
         Assert.True(AnvilMarks.Strike(v, SmithMode.Hit, 0, 0, 0, 1) is null, "keine Vorschau, wo nichts liegt");
         Assert.Equal(new StrikeMark(5, 7, 0, 1, 1, null, true), AnvilMarks.Strike(v, SmithMode.Split, 5, 7, 0, 1)!.Value, "Trennen: der angezielte Würfel");
         Assert.Equal(1, AnvilMarks.Strike(v, SmithMode.Split, 5, 7, -1, 1)!.Value.Layer, "Trennen ohne Schicht: der oberste");
-        Assert.Equal(new StrikeMark(6, 7, 1, 1, 1, (7, 7, 0), true), AnvilMarks.Strike(v, SmithMode.Upset, 6, 7, 0, 1)!.Value,
+        Assert.Equal(new StrikeMark(6, 7, 1, 1, 1, (7, 7, 0), true), AnvilMarks.Strike(v, SmithMode.Upset, 6, 7, 1, 1)!.Value,
             "Stauchen zum Horn: oberster Würfel auf den Boden daneben");
         var edge = AnvilMarks.Strike(v, SmithMode.Upset, 15, 3, 0, 1)!.Value;
         Assert.True(!edge.Works && edge.Target is null, "Stauchen über den Rand des Amboss wirkt nicht");
@@ -219,7 +291,7 @@ public static class ForgingTests
                 }
                 Assert.Eventually(() => a.PieceOn(anvil) is { } p && p.Voxels.SequenceEqual(expected.Voxels), Pump, "der Server hat dasselbe Stück");
                 Assert.Equal(1, a.Inventory.CountOf(cu), "ein Barren nachgelegt");
-                Assert.Eventually(() => a.Inventory[a.Inventory.Selected].Data == blows / Forging.BlowsPerWear, Pump, "Hammer nutzt sich bei jedem dritten Schlag ab");
+                Assert.Eventually(() => a.Inventory[a.Inventory.Selected].Data == blows, Pump, "Hammer nutzt sich bei jedem Schlag ab");
                 a.SmithAction(SmithActionKind.TakeOff, anvil);
                 Assert.Eventually(() => a.Smith is null && a.Inventory.Snapshot().Any(s => Forging.IsPiece(s.Id)), Pump, "halbfertiges Stück eingesteckt");
                 Assert.Equal(1, server.SmithPieceCount, "der Server merkt sich das angefangene Stück");

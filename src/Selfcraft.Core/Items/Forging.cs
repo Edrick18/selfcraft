@@ -37,9 +37,9 @@ public sealed class SmithRecipe
 /// <summary>Was man mit dem Hammer am Werkstück tut.</summary>
 public enum SmithMode : byte
 {
-    Hit = 0,    // Schlagen: drückt die Würfel in einem 3 × 3-Feld flacher, das Metall weicht zur Seite aus
-    Upset = 1,  // Stauchen: schiebt den obersten Würfel eines Feldes um eins in eine Richtung
-    Split = 2,  // Trennen: schlägt den getroffenen Würfel ab (Metall ist verloren), was darüber liegt, rutscht nach
+    Hit = 0,    // Schwerer Schlag: das Metall um den Treffer sinkt oder spritzt auseinander
+    Upset = 1,  // Stauchen: schiebt den getroffenen Würfel in eine Richtung (hoch, rechts, runter, links vom Blick aus)
+    Split = 2,  // Trennen: schlägt den getroffenen Würfel ab (Metall ist verloren), bei Schlacke 3 × 3 derselben Schicht
     Auto = 3,   // Von selbst: Taste halten, der Server wählt jeden Schlag (AutoWork)
 }
 
@@ -57,8 +57,8 @@ public static partial class Forging
     public const int MaxHeight = 6;
     public const int VoxelsPerIngot = 42;
 
-    /// <summary>Der Hammer nutzt sich bei jedem dritten wirksamen Schlag um eins ab (ein Kupferhammer hält so etwa 450 Schläge).</summary>
-    public const int BlowsPerWear = 3;
+    /// <summary>So lange dauert ein Hammerschlag von Hand; die gehaltene Taste schlägt in diesem Takt weiter (Vintage Story).</summary>
+    public const double StrikeSeconds = 0.75;
 
     /// <summary>Wo ein Barren auf dem Amboss liegt: 7 × 3 Felder, 2 Würfel hoch.</summary>
     public const int IngotX0 = 5, IngotX1 = 11, IngotY0 = 6, IngotY1 = 8, IngotHeight = 2;
@@ -236,94 +236,89 @@ public static partial class Forging
         foreach (var form in ToolForms.WarForms) yield return (ToolForms.Part(form), WarShape(form));
     }
 
-    /// <summary>
-    /// Die Luppe als Klumpen: rundlich, 1 bis 3 Würfel hoch, je Stück etwas anders; immer mehr Würfel als ein Barren, damit man die
-    /// Schlacke abschlagen muss.
-    /// </summary>
-    /// <summary>
-    /// Blasenstahl auf dem Amboss: der Barren (7 × 3, 2 hoch) mit Schlackenblasen obenauf und daneben, die man abschlägt.
-    /// </summary>
-    public static byte[] BlisterHeights(int seed)
-    {
-        var h = IngotHeights();
-        for (int y = IngotY0 - 1; y <= IngotY1 + 1; y++)
-        for (int x = IngotX0 - 1; x <= IngotX1 + 1; x++)
-        {
-            bool inside = x is >= IngotX0 and <= IngotX1 && y is >= IngotY0 and <= IngotY1;
-            double r = Gen.Hashing.Unit(seed, x, y, 21);
-            if (inside && r < 0.4) h[y * Size + x]++;
-            else if (!inside && r < 0.25) h[y * Size + x] = 1;
-        }
-        return h;
-    }
+    /// <summary>Wie viele verschiedene Klumpen (Luppe, Blasenstahl) es gibt. So wenige, dass der Test jede einzelne fertig schmieden kann.</summary>
+    public const int StartVariants = 256;
 
     /// <summary>Wie ein Stück aussieht, das noch keine Vorlage hat (Barren, Luppe, Blasenstahl).</summary>
-    public static byte[] StartHeights(ushort id, int seed) =>
-        id == ItemIds.Bloom ? BloomHeights(seed) : id == ItemIds.BlisterSteel ? BlisterHeights(seed) : IngotHeights();
-
-    /// <summary>
-    /// Amboss-Umbau, Teil C: die Würfel am Anfang. Ein Barren ist reines Metall. Beim Blasenstahl ist alles außer dem Barren Schlacke.
-    /// Die Luppe ist ein Klumpen, in dem so viele Würfel Schlacke stecken (bevorzugt obenauf), dass genau ein Barren Metall bleibt.
-    /// </summary>
-    public static byte[] StartVoxels(ushort id, int seed)
+    public static byte[] StartHeights(ushort id, int seed)
     {
-        var v = AnvilWork.FromHeights(StartHeights(id, seed));
-        if (id == ItemIds.BlisterSteel)
-        {
-            for (int l = 0; l < AnvilWork.Layers; l++)
-            for (int y = 0; y < Size; y++)
-            for (int x = 0; x < Size; x++)
-                if (v[AnvilWork.Index(x, y, l)] != AnvilWork.Empty && !(InIngot(x, y) && l < IngotHeight)) v[AnvilWork.Index(x, y, l)] = AnvilWork.Slag;
-        }
-        else if (id == ItemIds.Bloom)
-        {
-            var filled = new List<(int X, int Y, int L, double Key)>();
-            for (int l = 0; l < AnvilWork.Layers; l++)
-            for (int y = 0; y < Size; y++)
-            for (int x = 0; x < Size; x++)
-                if (v[AnvilWork.Index(x, y, l)] != AnvilWork.Empty)
-                {
-                    bool top = l == AnvilWork.Layers - 1 || v[AnvilWork.Index(x, y, l + 1)] == AnvilWork.Empty;
-                    filled.Add((x, y, l, Gen.Hashing.Unit(seed, x * 7 + l, y, 13) + (top ? 0 : 1)));
-                }
-            foreach (var f in filled.OrderBy(f => f.Key).Take(System.Math.Max(0, filled.Count - VoxelsPerIngot)))
-                v[AnvilWork.Index(f.X, f.Y, f.L)] = AnvilWork.Slag;
-        }
-        return v;
-    }
-
-    public static byte[] BloomHeights(int seed)
-    {
+        var v = StartVoxels(id, seed);
         var h = new byte[Size * Size];
         for (int y = 0; y < Size; y++)
         for (int x = 0; x < Size; x++)
-        {
-            double dx = (x - 7.5) / 3.6, dy = (y - 7.0) / 3.1;
-            double wobble = Gen.Hashing.Unit(seed, x, y, 11) * 0.35;
-            if (dx * dx + dy * dy + wobble > 1.05) continue;
-            h[y * Size + x] = (byte)(1 + (int)(Gen.Hashing.Unit(seed, x, y, 12) * 2.99));
-        }
-        int volume = h.Sum(v => v);
-        for (int i = 0; volume < VoxelsPerIngot + 16 && i < h.Length * MaxHeight; i++)
-        {
-            int c = (i * 37) % h.Length;
-            if (h[c] is > 0 and < 3) { h[c]++; volume++; }
-        }
+            for (int l = 0; l < MaxHeight; l++)
+                if (v[AnvilWork.Index(x, y, l)] != AnvilWork.Empty) h[y * Size + x] = (byte)(l + 1);
         return h;
+    }
+
+    /// <summary>
+    /// Die Würfel am Anfang, wie in Vintage Story. Ein Barren ist reines Metall (7 × 3, 2 hoch). Blasenstahl trägt darauf eine dritte Lage aus
+    /// Schlackenblasen (jeder zweite Würfel) und etwas Metall. Die Luppe ist ein loser Klumpen um den Barren herum: außen und oben mehr
+    /// Schlacke als Metall, und immer mindestens ein Barren Metall.
+    /// </summary>
+    public static byte[] StartVoxels(ushort id, int seed)
+    {
+        var v = AnvilWork.FromHeights(IngotHeights());
+        int variant = (int)((uint)(seed ^ (seed >> 16)) % StartVariants);
+        if (id == ItemIds.BlisterSteel)
+        {
+            for (int y = IngotY0; y <= IngotY1; y++)
+            for (int x = IngotX0; x <= IngotX1; x++)
+            {
+                if (Gen.Hashing.Unit(variant, x, y, 21) < 0.5) v[AnvilWork.Index(x, y, IngotHeight)] = AnvilWork.Metal;
+                if (Gen.Hashing.Unit(variant, x, y, 22) < 0.5) v[AnvilWork.Index(x, y, IngotHeight)] = AnvilWork.Slag;
+            }
+        }
+        else if (id == ItemIds.Bloom) Lump(v, variant);
+        return v;
+    }
+
+    /// <summary>Wo die Würfel der Luppe liegen können: der Barren mit einem Rand, zum Horn und quer etwas breiter.</summary>
+    private const int LumpX0 = IngotX0 - 1, LumpY0 = IngotY0 - 1, LumpWidth = 9, LumpDepth = 6, LumpHeight = 5;
+
+    private static void Lump(byte[] v, int variant)
+    {
+        for (int x = LumpX0; x < LumpX0 + LumpWidth; x++)
+        for (int y = LumpY0; y < LumpY0 + LumpDepth; y++)
+        for (int l = 0; l < LumpHeight; l++)
+        {
+            int i = AnvilWork.Index(x, y, l);
+            if (l == 0 && v[i] == AnvilWork.Metal) continue;
+            // je weiter von der Mitte, desto eher leer, sonst eher Schlacke
+            int away = System.Math.Max(0, System.Math.Abs(x - (IngotX0 + 3)) - 1) + System.Math.Max(0, System.Math.Abs(y - (IngotY0 + 2)) - 1) + System.Math.Max(0, l - 1);
+            if (Gen.Hashing.Unit(variant, x * 8 + l, y, 31) < away / 3.0 - 0.4 + (l - 1.5) / 4.0) continue;
+            v[i] = Gen.Hashing.Unit(variant, x * 8 + l, y, 32) > away / 2.0 ? AnvilWork.Metal : AnvilWork.Slag;
+        }
+        // Es bleibt immer mindestens ein Barren: fehlendes Metall schiebt sich unten in zufällige Säulen
+        int metal = 0;
+        foreach (var c in v)
+            if (c == AnvilWork.Metal) metal++;
+        for (int n = 0; metal < VoxelsPerIngot; n++)
+        {
+            int at = (int)(Gen.Hashing.Unit(variant, n, 0, 33) * LumpWidth * LumpDepth);
+            int x = LumpX0 + at % LumpWidth, y = LumpY0 + at / LumpWidth;
+            if (v[AnvilWork.Index(x, y, MaxHeight - 1)] == AnvilWork.Metal) continue;
+            if (v[AnvilWork.Index(x, y, MaxHeight - 1)] == AnvilWork.Slag) v[AnvilWork.Index(x, y, MaxHeight - 1)] = AnvilWork.Empty;
+            for (int l = MaxHeight - 1; l > 0; l--) v[AnvilWork.Index(x, y, l)] = v[AnvilWork.Index(x, y, l - 1)];
+            v[AnvilWork.Index(x, y, 0)] = AnvilWork.Metal;
+            metal++;
+        }
     }
 }
 
 /// <summary>
-/// Amboss-Umbau, Teil C: der Stand eines Schmiedestücks als echte Würfel im Raster 16 × 16 × 6 (<see cref="AnvilWork"/>: leer, Metall,
-/// Schlacke). Würfel liegen immer auf: nimmt man einen heraus, rutscht die Säule darüber nach. Die Vorlage beschreibt nur Metall;
-/// Schlacke muss ganz weg. Der Server hebt den Stand auf, die Spieler sehen ihn auf dem Amboss.
+/// Der Stand eines Schmiedestücks als Würfel im Raster 16 × 16 × 6 (<see cref="AnvilWork"/>: leer, Metall, Schlacke), bearbeitet nach den
+/// Regeln von Vintage Story. Die Würfel fallen nicht von selbst: Wer unten einen abtrennt, lässt die darüber stehen. Fertig ist das
+/// Stück, wenn alle sechs Schichten genau der Vorlage gleichen (nur Metall, keine Schlacke). Dreht man das Stück, dreht sich die Vorlage
+/// mit. Der Server hebt den Stand auf, die Spieler sehen ihn auf dem Amboss.
 /// </summary>
 public sealed class SmithPiece
 {
-    public SmithPiece(int recipe, byte[] voxels)
+    public SmithPiece(int recipe, byte[] voxels, int turns = 0)
     {
         Recipe = recipe;
         Voxels = voxels;
+        Turns = turns & 3;
     }
 
     /// <summary>Altes Stück aus Höhen (Spielstände vor Teil C): alles Metall.</summary>
@@ -334,19 +329,27 @@ public sealed class SmithPiece
     /// <summary>Würfel, Index <see cref="AnvilWork.Index"/>.</summary>
     public byte[] Voxels { get; }
 
+    /// <summary>Vierteldrehungen im Uhrzeigersinn (von oben), um die Stück und Vorlage gedreht sind.</summary>
+    public int Turns { get; private set; }
+
     public SmithRecipe? Template => Forging.Get(Recipe);
+
+    /// <summary>Die Züge, die <see cref="SmithSolver"/> schon ausgerechnet hat, je Stand des Stücks.</summary>
+    internal Dictionary<ulong, SmithMove> Planned { get; } = new();
 
     private const int S = Forging.Size, L = AnvilWork.Layers;
 
-    public byte At(int x, int y, int layer) =>
-        (uint)x < S && (uint)y < S && (uint)layer < L ? Voxels[AnvilWork.Index(x, y, layer)] : AnvilWork.Empty;
+    private static bool InGrid(int x, int y) => (uint)x < S && (uint)y < S;
 
-    /// <summary>Wie viele Würfel in der Säule liegen (sie liegen immer lückenlos von unten).</summary>
+    public byte At(int x, int y, int layer) =>
+        InGrid(x, y) && (uint)layer < L ? Voxels[AnvilWork.Index(x, y, layer)] : AnvilWork.Empty;
+
+    /// <summary>Bis wohin die Säule reicht: Schicht des obersten Würfels plus eins (darunter kann es Lücken geben).</summary>
     public int Height(int x, int y)
     {
-        if ((uint)x >= S || (uint)y >= S) return 0;
-        int h = 0;
-        while (h < L && Voxels[AnvilWork.Index(x, y, h)] != AnvilWork.Empty) h++;
+        if (!InGrid(x, y)) return 0;
+        int h = L;
+        while (h > 0 && Voxels[AnvilWork.Index(x, y, h - 1)] == AnvilWork.Empty) h--;
         return h;
     }
 
@@ -373,6 +376,13 @@ public sealed class SmithPiece
 
     public bool Matches() => Template is not null && Wrong() == 0;
 
+    /// <summary>Wie viele Würfel die Vorlage an dieser Stelle will, wenn sie um <paramref name="turns"/> Vierteldrehungen gedreht liegt.</summary>
+    public static int WantedHeight(SmithRecipe r, int turns, int x, int y)
+    {
+        for (int i = 0; i < (turns & 3); i++) (x, y) = (y, S - 1 - x);
+        return r.Height(x, y);
+    }
+
     /// <summary>Wie viele Würfel noch nicht stimmen: fehlendes Metall, überzähliges Metall und jede Schlacke.</summary>
     public int Wrong()
     {
@@ -381,7 +391,7 @@ public sealed class SmithPiece
         for (int y = 0; y < S; y++)
         for (int x = 0; x < S; x++)
         {
-            int want = t.Height(x, y);
+            int want = WantedHeight(t, Turns, x, y);
             for (int l = 0; l < L; l++)
             {
                 byte v = Voxels[AnvilWork.Index(x, y, l)];
@@ -392,28 +402,63 @@ public sealed class SmithPiece
     }
 
     /// <summary>Soll an dieser Stelle laut Vorlage Metall sein?</summary>
-    public bool Wanted(int x, int y, int layer) => Template is { } t && layer < t.Height(x, y);
+    public bool Wanted(int x, int y, int layer) => Template is { } t && InGrid(x, y) && layer >= 0 && layer < WantedHeight(t, Turns, x, y);
 
-    /// <summary>Noch einen Barren auflegen: zwei Lagen Metall auf den Platz des Barrens. Falsch, wenn dort kein Platz mehr ist.</summary>
-    public bool AddIngot()
+    /// <summary>So viele Würfel eines Barrens fänden jetzt Platz (höchstens <see cref="Forging.VoxelsPerIngot"/>).</summary>
+    public int IngotRoom
     {
-        for (int y = Forging.IngotY0; y <= Forging.IngotY1; y++)
-        for (int x = Forging.IngotX0; x <= Forging.IngotX1; x++)
-            if (Height(x, y) + Forging.IngotHeight > L) return false;
-        for (int y = Forging.IngotY0; y <= Forging.IngotY1; y++)
-        for (int x = Forging.IngotX0; x <= Forging.IngotX1; x++)
-            for (int k = 0; k < Forging.IngotHeight; k++) Push(x, y, AnvilWork.Metal);
-        return true;
+        get
+        {
+            int room = 0;
+            for (int y = Forging.IngotY0; y <= Forging.IngotY1; y++)
+            for (int x = Forging.IngotX0; x <= Forging.IngotX1; x++)
+            {
+                int here = 0;
+                for (int l = 0; l < L && here < Forging.IngotHeight; l++)
+                    if (Voxels[AnvilWork.Index(x, y, l)] == AnvilWork.Empty) here++;
+                room += here;
+            }
+            return room;
+        }
     }
 
-    /// <summary>Das Stück um 90° drehen (im Uhrzeigersinn von oben gesehen); die Vorlage bleibt, wie sie ist.</summary>
-    public void Rotate()
+    /// <summary>
+    /// Noch einen Barren auflegen: je Säule auf dem Platz des Barrens zwei Würfel Metall in die untersten Lücken (wo weniger frei ist,
+    /// geht der Rest verloren). Falsch, wenn gar kein Platz ist, und bei Luppe und Blasenstahl (da passt kein Barren dazu).
+    /// </summary>
+    public bool AddIngot()
     {
-        var old = (byte[])Voxels.Clone();
-        for (int l = 0; l < L; l++)
-        for (int y = 0; y < S; y++)
-        for (int x = 0; x < S; x++)
-            Voxels[AnvilWork.Index(S - 1 - y, x, l)] = old[AnvilWork.Index(x, y, l)];
+        if (Template is { Ingots: 0 }) return false;
+        bool any = false;
+        for (int y = Forging.IngotY0; y <= Forging.IngotY1; y++)
+        for (int x = Forging.IngotX0; x <= Forging.IngotX1; x++)
+        {
+            int here = 0;
+            for (int l = 0; l < L && here < Forging.IngotHeight; l++)
+            {
+                int i = AnvilWork.Index(x, y, l);
+                if (Voxels[i] != AnvilWork.Empty) continue;
+                Voxels[i] = AnvilWork.Metal;
+                here++;
+                any = true;
+            }
+        }
+        return any;
+    }
+
+    /// <summary>Das Stück um 90° drehen (im Uhrzeigersinn von oben gesehen, sonst dagegen); die Vorlage dreht sich mit.</summary>
+    public void Rotate(bool clockwise = true)
+    {
+        int quarters = clockwise ? 1 : 3;
+        for (int q = 0; q < quarters; q++)
+        {
+            var old = (byte[])Voxels.Clone();
+            for (int l = 0; l < L; l++)
+            for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+                Voxels[AnvilWork.Index(S - 1 - y, x, l)] = old[AnvilWork.Index(x, y, l)];
+        }
+        Turns = (Turns + quarters) & 3;
     }
 
     private static readonly (int Dx, int Dy)[] Dirs = [(0, -1), (1, 0), (0, 1), (-1, 0)];
@@ -425,182 +470,155 @@ public sealed class SmithPiece
     public static int DirOf(int dx, int dy) => dy < 0 ? 0 : dx > 0 ? 1 : dy > 0 ? 2 : 3;
 
     /// <summary>
-    /// Den Hammer an der Säule (x, y) anwenden; <paramref name="layer"/> ist der getroffene Würfel (nur beim Trennen von Belang,
-    /// −1 = der oberste), <paramref name="radius"/> die halbe Breite des Schlags (1 = 3 × 3, Vorschlaghammer 2). Wahr, wenn sich etwas
-    /// geändert hat.
+    /// Den Hammer auf den Würfel (x, y, <paramref name="layer"/>) anwenden; −1 = der oberste der Säule. <paramref name="dir"/> zählt nur
+    /// beim Stauchen. Wahr, wenn sich etwas geändert hat.
     /// </summary>
-    public bool Apply(SmithMode mode, int x, int y, int dir, int layer = -1, int radius = 1)
+    public bool Apply(SmithMode mode, int x, int y, int dir, int layer = -1)
     {
-        if ((uint)x >= S || (uint)y >= S) return false;
+        if (layer < 0) layer = Height(x, y) - 1;
+        if (At(x, y, layer) == AnvilWork.Empty) return false;
         return mode switch
         {
-            SmithMode.Hit => Hit(x, y, radius),
-            SmithMode.Upset => Upset(x, y, dir),
+            SmithMode.Hit => Hit(x, y, layer),
+            SmithMode.Upset => Upset(x, y, layer, dir),
             SmithMode.Split => Split(x, y, layer),
             _ => false,
         };
     }
 
-    // ---------------- Säulen ----------------
-
-    private void Push(int x, int y, byte m)
-    {
-        int h = Height(x, y);
-        if (h < L) Voxels[AnvilWork.Index(x, y, h)] = m;
-    }
-
-    private byte Pop(int x, int y)
-    {
-        int h = Height(x, y);
-        if (h == 0) return AnvilWork.Empty;
-        int i = AnvilWork.Index(x, y, h - 1);
-        byte m = Voxels[i];
-        Voxels[i] = AnvilWork.Empty;
-        return m;
-    }
-
-    /// <summary>Den Würfel in Schicht <paramref name="layer"/> herausnehmen; was darüber liegt, rutscht nach.</summary>
-    private void RemoveAt(int x, int y, int layer)
-    {
-        for (int l = layer; l < L - 1; l++) Voxels[AnvilWork.Index(x, y, l)] = Voxels[AnvilWork.Index(x, y, l + 1)];
-        Voxels[AnvilWork.Index(x, y, L - 1)] = AnvilWork.Empty;
-    }
-
-    private bool Split(int x, int y, int layer)
-    {
-        int h = Height(x, y);
-        if (h == 0) return false;
-        if (layer < 0 || layer >= h) layer = h - 1;
-        RemoveAt(x, y, layer);
-        return true;
-    }
-
-    private bool Upset(int x, int y, int dir)
-    {
-        var (dx, dy) = Dir(dir);
-        int nx = x + dx, ny = y + dy;
-        if (Height(x, y) == 0 || (uint)nx >= S || (uint)ny >= S || Height(nx, ny) >= L) return false;
-        Push(nx, ny, Pop(x, y));
-        return true;
-    }
-
     /// <summary>
-    /// Schlagen wie in Vintage Story: Schlacke obenauf springt in den Feldern um den Treffer ab (3 × 3, Vorschlaghammer 5 × 5). Dann weicht von jeder Säule, die
-    /// mindestens zwei Würfel höher ist als ein Nachbar, der oberste Würfel zum niedrigsten Nachbarn aus. Bei gleich hohen Nachbarn
-    /// bevorzugt der Schlag den, an dem die Vorlage noch Metall will, dann den, der vom Treffer weg liegt.
+    /// Schwerer Schlag: Er wirkt nur auf Metall über der untersten Schicht. Erst sinken die acht Nachbarn derselben Schicht und dann der
+    /// getroffene Würfel in die nächste Lücke daneben oder darunter. Kann nichts sinken, spritzt das Metall auseinander: jeder Nachbar
+    /// rückt ein Feld nach außen, wo dort frei ist. Die Vorlage spielt keine Rolle, Schlacke bleibt liegen.
     /// </summary>
-    private bool Hit(int x, int y, int radius)
+    private bool Hit(int x, int y, int l)
     {
-        var t = Template;
-        var cells = new List<(int X, int Y)>();
-        for (int oy = -radius; oy <= radius; oy++)
-        for (int ox = -radius; ox <= radius; ox++)
-            if ((uint)(x + ox) < S && (uint)(y + oy) < S) cells.Add((x + ox, y + oy));
+        if (l == 0 || Voxels[AnvilWork.Index(x, y, l)] != AnvilWork.Metal) return false;
+        bool sank = false;
+        for (int dx = -1; dx <= 1; dx++)
+        for (int dy = -1; dy <= 1; dy++)
+            if ((dx != 0 || dy != 0) && At(x + dx, y + dy, l) == AnvilWork.Metal) sank |= Sink(x + dx, y + dy, l);
+        if (At(x, y, l) == AnvilWork.Metal) sank |= Sink(x, y, l);
+        if (sank) return true;
+
         bool changed = false;
-        foreach (var (cx, cy) in cells)
+        (int X, int Y)? aside = null;
+        for (int dx = -1; dx <= 1; dx++)
+        for (int dy = -1; dy <= 1; dy++)
         {
-            int h = Height(cx, cy);
-            if (h > 0 && Voxels[AnvilWork.Index(cx, cy, h - 1)] == AnvilWork.Slag)
+            int fx = x + 2 * dx, fy = y + 2 * dy;
+            if ((dx == 0 && dy == 0) || !InGrid(fx, fy) || At(fx, fy, l) != AnvilWork.Empty) continue;
+            if (At(x + dx, y + dy, l) != AnvilWork.Metal) aside = (x + dx, y + dy);
+            else
             {
-                Pop(cx, cy);
+                Move(AnvilWork.Index(x + dx, y + dy, l), AnvilWork.Index(fx, fy, At(fx, fy, l - 1) == AnvilWork.Empty ? l - 1 : l));
                 changed = true;
             }
         }
-        foreach (var (cx, cy) in cells.OrderByDescending(c => Height(c.X, c.Y)).ToList())
+        if (aside is var (ax, ay) && At(x, y, l) == AnvilWork.Metal)
         {
-            int h = Height(cx, cy);
-            if (h < 2) continue;
-            int best = -1, bestScore = int.MaxValue;
-            for (int d = 0; d < 4; d++)
+            int to = At(ax, ay, l - 1) == AnvilWork.Empty ? l - 1 : l;
+            if (At(ax, ay, to) == AnvilWork.Empty)
             {
-                var (dx, dy) = Dirs[d];
-                int nx = cx + dx, ny = cy + dy;
-                if ((uint)nx >= S || (uint)ny >= S) continue;
-                int nh = Height(nx, ny);
-                if (nh > h - 2) continue;
-                bool wanted = t is not null && t.Height(nx, ny) > nh;
-                bool outward = System.Math.Abs(nx - x) + System.Math.Abs(ny - y) > System.Math.Abs(cx - x) + System.Math.Abs(cy - y);
-                int score = nh * 4 + (wanted ? 0 : 2) + (outward ? 0 : 1);
-                if (score < bestScore) { bestScore = score; best = d; }
+                Move(AnvilWork.Index(x, y, l), AnvilWork.Index(ax, ay, to));
+                changed = true;
             }
-            if (best < 0) continue;
-            var (bx, by) = Dirs[best];
-            Push(cx + bx, cy + by, Pop(cx, cy));
-            changed = true;
         }
         return changed;
     }
 
-    public SmithPiece Copy() => new(Recipe, (byte[])Voxels.Clone());
-}
-
-/// <summary>Ein Zug beim Schmieden: Hammer an einer Stelle (beim Trennen mit Schicht, −1 = oberste), oder einen Barren nachlegen.</summary>
-public readonly record struct SmithMove(bool AddIngot, SmithMode Mode, int X, int Y, int Dir, int Layer = -1);
-
-/// <summary>
-/// Schmiedet ein Stück Zug für Zug zur Vorlage (für Tests, den Probelauf und das Hammerwerk): zuerst wird die Schlacke abgetrennt; fehlt
-/// Metall, wird ein Barren nachgelegt; überschüssige Würfel werden zum nächsten Feld gestaucht, das noch Metall braucht; was übrig
-/// bleibt, wird abgetrennt.
-/// </summary>
-public static class SmithSolver
-{
-    public static SmithMove? Next(SmithPiece p)
+    private bool Sink(int x, int y, int l)
     {
-        if (p.Template is not { } t || p.Matches()) return null;
-        for (int l = AnvilWork.Layers - 1; l >= 0; l--)
-        for (int y = 0; y < Forging.Size; y++)
-        for (int x = 0; x < Forging.Size; x++)
-            if (p.At(x, y, l) == AnvilWork.Slag) return new SmithMove(false, SmithMode.Split, x, y, 0, l);
-        var excess = new List<(int X, int Y)>();
-        var lack = new List<(int X, int Y)>();
-        for (int y = 0; y < Forging.Size; y++)
-        for (int x = 0; x < Forging.Size; x++)
-        {
-            int d = p.Height(x, y) - t.Height(x, y);
-            if (d > 0) excess.Add((x, y));
-            else if (d < 0) lack.Add((x, y));
-        }
-        if (lack.Count > 0 && (excess.Count == 0 || p.Volume < t.Volume && CanAddIngot(p)))
-            return new SmithMove(true, SmithMode.Hit, 0, 0, 0);
-        if (lack.Count == 0) return new SmithMove(false, SmithMode.Split, excess[0].X, excess[0].Y, 0);
-
-        // Nächstes Paar aus Überschuss und Lücke; einen Schritt in Richtung der Lücke stauchen
-        foreach (var (e, l) in excess.SelectMany(e => lack.Select(l => (e, l)))
-                     .OrderBy(pair => System.Math.Abs(pair.e.X - pair.l.X) + System.Math.Abs(pair.e.Y - pair.l.Y)))
-        {
-            int dx = System.Math.Sign(l.X - e.X), dy = System.Math.Sign(l.Y - e.Y);
-            var tries = System.Math.Abs(l.X - e.X) >= System.Math.Abs(l.Y - e.Y)
-                ? new[] { (dx, 0), (0, dy) }
-                : new[] { (0, dy), (dx, 0) };
-            foreach (var (sx, sy) in tries)
-            {
-                if (sx == 0 && sy == 0) continue;
-                if (p.Height(e.X + sx, e.Y + sy) >= Forging.MaxHeight) continue;
-                return new SmithMove(false, SmithMode.Upset, e.X, e.Y, SmithPiece.DirOf(sx, sy));
-            }
-        }
-        return new SmithMove(false, SmithMode.Split, excess[0].X, excess[0].Y, 0);
-    }
-
-    /// <summary>Alle Züge bis zum fertigen Stück, ausgerechnet an einer Kopie (höchstens <paramref name="limit"/>).</summary>
-    public static List<SmithMove> Plan(SmithPiece start, int limit = 5000)
-    {
-        var p = start.Copy();
-        var moves = new List<SmithMove>();
-        while (moves.Count < limit && Next(p) is { } m)
-        {
-            bool ok = m.AddIngot ? p.AddIngot() : p.Apply(m.Mode, m.X, m.Y, m.Dir, m.Layer);
-            if (!ok) break;
-            moves.Add(m);
-        }
-        return moves;
-    }
-
-    private static bool CanAddIngot(SmithPiece p)
-    {
-        for (int y = Forging.IngotY0; y <= Forging.IngotY1; y++)
-        for (int x = Forging.IngotX0; x <= Forging.IngotX1; x++)
-            if (p.Height(x, y) + Forging.IngotHeight > Forging.MaxHeight) return false;
+        int to = Below(x, y, l, -1, 1);
+        if (to < 0) return false;
+        Move(AnvilWork.Index(x, y, l), to);
         return true;
     }
+
+    private void Move(int from, int to)
+    {
+        byte m = Voxels[from];
+        Voxels[from] = AnvilWork.Empty;
+        Voxels[to] = m;
+    }
+
+    /// <summary>
+    /// Wohin ein Würfel aus Schicht <paramref name="l"/> fallen kann: Schicht für Schicht darunter die nächste Lücke, erreichbar über
+    /// Metall, höchstens <paramref name="reach"/> Felder weit und (ab <paramref name="dir"/> 0) nur geradeaus in diese Richtung. Er landet
+    /// auf dem untersten freien Platz der Säule. Index des Platzes, sonst −1.
+    /// </summary>
+    private int Below(int x, int y, int l, int dir, int reach)
+    {
+        Span<int> queue = stackalloc int[32];
+        Span<bool> seen = stackalloc bool[25];
+        for (int k = l - 1; k >= 0; k--)
+        {
+            seen.Clear();
+            int head = 0, tail = 0;
+            queue[tail++] = y * S + x;
+            while (head < tail)
+            {
+                int cx = queue[head] % S, cy = queue[head] / S;
+                head++;
+                foreach (var (dx, dy) in Dirs)
+                {
+                    int nx = cx + dx, ny = cy + dy, ox = nx - x, oy = ny - y;
+                    if (!InGrid(nx, ny) || ox * ox + oy * oy > reach * reach || seen[(oy + 2) * 5 + ox + 2]) continue;
+                    seen[(oy + 2) * 5 + ox + 2] = true;
+                    byte v = Voxels[AnvilWork.Index(nx, ny, k)];
+                    if (v == AnvilWork.Metal) queue[tail++] = ny * S + nx;
+                    if (v != AnvilWork.Empty) continue;
+                    var (wx, wy) = dir < 0 ? default : Dir(dir);
+                    if (dir >= 0 && (ox * wy != oy * wx || ox * wx + oy * wy <= 0)) continue;
+                    for (int low = 0; low <= k; low++)
+                        if (Voxels[AnvilWork.Index(nx, ny, low)] == AnvilWork.Empty) return AnvilWork.Index(nx, ny, low);
+                }
+            }
+        }
+        return -1;
+    }
+
+    /// <summary>
+    /// Wohin Stauchen den Würfel bringt (Index), oder −1, wenn es nicht geht. Nur Metall, das von oben frei ist. Über der untersten
+    /// Schicht: auf gleicher Höhe weiterschieben, wenn darunter etwas liegt; auf den Nachbarn hinauf, wenn dahinter frei ist; sonst
+    /// hinunter, ein oder zwei Felder geradeaus. In der untersten Schicht nur hinauf auf den Nachbarn.
+    /// </summary>
+    internal int UpsetTarget(int x, int y, int l, int dir)
+    {
+        if (Voxels[AnvilWork.Index(x, y, l)] != AnvilWork.Metal || At(x, y, l + 1) != AnvilWork.Empty) return -1;
+        var (dx, dy) = Dir(dir);
+        int nx = x + dx, ny = y + dy, bx = x - dx, by = y - dy;
+        if (!InGrid(nx, ny)) return -1;
+        if (l > 0 && At(nx, ny, l) == AnvilWork.Empty && At(nx, ny, l - 1) != AnvilWork.Empty) return AnvilWork.Index(nx, ny, l);
+        if (!InGrid(bx, by)) return -1;
+        if (l + 1 < L && At(nx, ny, l + 1) == AnvilWork.Empty && At(nx, ny, l) != AnvilWork.Empty && At(bx, by, l) == AnvilWork.Empty)
+            return AnvilWork.Index(nx, ny, l + 1);
+        if (l == 0) return -1;
+        int near = Below(x, y, l, dir, 1);
+        return near >= 0 ? near : Below(x, y, l, dir, 2);
+    }
+
+    private bool Upset(int x, int y, int l, int dir)
+    {
+        int to = UpsetTarget(x, y, l, dir);
+        if (to < 0) return false;
+        Move(AnvilWork.Index(x, y, l), to);
+        return true;
+    }
+
+    /// <summary>Trennen: der Würfel ist weg. Trifft es Schlacke, geht alle Schlacke im 3 × 3 Feld derselben Schicht mit.</summary>
+    private bool Split(int x, int y, int l)
+    {
+        if (Voxels[AnvilWork.Index(x, y, l)] == AnvilWork.Slag)
+            for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++)
+                if (At(x + dx, y + dy, l) == AnvilWork.Slag) Voxels[AnvilWork.Index(x + dx, y + dy, l)] = AnvilWork.Empty;
+        Voxels[AnvilWork.Index(x, y, l)] = AnvilWork.Empty;
+        return true;
+    }
+
+    public SmithPiece Copy() => new(Recipe, (byte[])Voxels.Clone(), Turns);
 }
+
+/// <summary>Ein Zug beim Schmieden: Hammer auf einen Würfel (Schicht −1 = der oberste), oder einen Barren nachlegen.</summary>
+public readonly record struct SmithMove(bool AddIngot, SmithMode Mode, int X, int Y, int Dir, int Layer = -1);

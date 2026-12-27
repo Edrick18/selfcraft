@@ -21,6 +21,7 @@ public sealed partial class GameServer
     /// <summary>Wie <see cref="Worn"/>, und der Spieler erfährt es, wenn es zerbricht.</summary>
     private ItemStack WornBy(PlayerSession? s, ItemStack stack, int uses = 1)
     {
+        if (s is not null && Creative(s)) return stack; // im Kreativmodus nutzt sich nichts ab
         var worn = Worn(stack, uses);
         if (worn.IsEmpty && s is not null)
         {

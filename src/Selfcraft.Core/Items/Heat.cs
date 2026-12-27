@@ -5,8 +5,9 @@ namespace Selfcraft.Core.Items;
 /// <summary>
 /// Temperatur von Feuer und Metall (Umbau Schritt 2). Barren tragen ihre Temperatur in <see cref="ItemStack.Data"/> (ganze Grad Celsius,
 /// 0 = kalt), der Tiegel mit Metall in <see cref="Casting.Pack"/>, fertiges Werkzeug in <see cref="ItemStack.Extra"/>
-/// (<see cref="Hardening"/>). Alles kühlt nach dem Newtonschen Gesetz ab: die Temperatur nähert
+/// (<see cref="Hardening"/>). Fast alles kühlt nach dem Newtonschen Gesetz ab: die Temperatur nähert
 /// sich der Umgebung mit einer Zeitkonstante. Zahlen sind vorläufig (Entwurf von Claude).
+/// Schmiedegut (Barren, Luppe, Blasenstahl, Schmiedestück) kühlt wie in Vintage Story: <see cref="ForgeStock"/>.
 /// </summary>
 public static class Heat
 {
@@ -21,6 +22,9 @@ public static class Heat
 
     /// <summary>Zeitkonstanten in Sekunden: Barren und Tiegel in der Hand oder in Truhen, Metall in der Gussform am Boden.</summary>
     public const double IngotTau = 90, CrucibleTau = 120, MoldTau = 45;
+
+    /// <summary>Schmiedegut: über <see cref="StockKnee"/> Grad mit dieser Zeitkonstante, darunter ein Grad je Sekunde.</summary>
+    public const double StockTau = 200, StockKnee = 200;
 
     /// <summary>Zeitkonstante für Blech, Schiene und Rohr aus dem Walzwerk: dünn, also schneller kalt als ein Barren.</summary>
     public const double RolledTau = 30;
@@ -41,6 +45,9 @@ public static class Heat
     public static bool CarriesHeat(ushort id) =>
         Metals.IngotMetal(id) is not null || id == ItemIds.CrucibleMolten || id is ItemIds.Bloom or ItemIds.BlisterSteel || Forging.IsPiece(id)
         || RollingItems.IsRolled(id) || Hardening.HoldsHeat(id);
+
+    /// <summary>Was auf den Amboss kommt.</summary>
+    public static bool ForgeStock(ushort id) => Metals.IngotMetal(id) is not null || id is ItemIds.Bloom or ItemIds.BlisterSteel || Forging.IsPiece(id);
 
     /// <summary>Temperatur des Stapels in Grad Celsius.</summary>
     public static double Of(ItemStack s)
@@ -75,7 +82,8 @@ public static class Heat
         if (s.IsEmpty || !CarriesHeat(s.Id)) return false;
         double t = Of(s);
         if (t <= Ambient + 0.5) return false;
-        double next = Approach(t, Ambient, dt, s.Id == ItemIds.CrucibleMolten ? CrucibleTau : RollingItems.IsRolled(s.Id) ? RolledTau : IngotTau);
+        double next = ForgeStock(s.Id) ? CoolStock(t, dt)
+            : Approach(t, Ambient, dt, s.Id == ItemIds.CrucibleMolten ? CrucibleTau : RollingItems.IsRolled(s.Id) ? RolledTau : IngotTau);
         // Gespeichert wird in ganzen Grad: mindestens ein Grad je Schritt, damit es nicht kurz über der Umgebung hängen bleibt.
         if (t - next < 1) next = System.Math.Max(Ambient, t - 1);
         var cooled = Hardening.Soak(With(s, next), dt, heating: false);
@@ -83,6 +91,9 @@ public static class Heat
         s = cooled;
         return true;
     }
+
+    private static double CoolStock(double t, double dt) =>
+        t > StockKnee ? Approach(t, Ambient, dt, StockTau) : System.Math.Max(Ambient, t - dt);
 
     /// <summary>
     /// In der Glut: der Stapel nähert sich der Temperatur <paramref name="target"/> (heizt auf oder kühlt ab), mindestens um ein Grad

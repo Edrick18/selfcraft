@@ -455,7 +455,7 @@ public partial class Probe
             s.AnvilPicker.Close();
         }
         Pretend(s.Client, nameof(GameClient.Smith), null);
-        foreach (var (name, kind, modes, chosen) in new[] { ("ton", WorkKind.Clay, WorkModes.Clay, WorkMode.ClayTwo), ("stein", WorkKind.Knapping, WorkModes.Knapping, WorkMode.KnapAuto), ("amboss", WorkKind.None, WorkModes.Smithing, WorkMode.SmithUpset) })
+        foreach (var (name, kind, modes, chosen) in new[] { ("ton", WorkKind.Clay, WorkModes.Clay, WorkMode.ClayTwo), ("stein", WorkKind.Knapping, WorkModes.Knapping, WorkMode.KnapAuto), ("amboss", WorkKind.None, WorkModes.Smithing, WorkMode.SmithUpsetUp) })
         {
             s.WorkModeMenu.Open(kind == WorkKind.None ? "Schmieden" : Workpieces.Title(kind), kind, modes, chosen);
             await Seconds(0.15);

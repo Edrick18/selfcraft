@@ -219,7 +219,7 @@ public partial class GameSession : Node3D
         _entities.SoilThrown += _particles.OnSoilThrown;
         _solder.Touched += _particles.OnSoldered;
         _player.Bounced += _particles.OnBounced;
-        _player.AnvilStruck += pos => _particles.OnAnvilStruck(pos, _anvils.GlowsAt(pos));
+        _player.AnvilStruck += OnAnvilStruck;
         // Amboss-Umbau, Teil G: der Kopf fällt bis auf das Stück (oder die leere Bahn)
         _rotors.HelveDrop = (pos, id) =>
         {
@@ -292,6 +292,7 @@ public partial class GameSession : Node3D
         ConnectMap(); // GameSession.Map.cs
         _workModes.Chosen += _player.ChooseWorkMode;
         _player.WorkMenuRequested += _workModes.Open;
+        _player.Noted += text => _hud.AddChat(ChatKind.Reply, text); // Flugart (Kreativmodus)
 
         _pause = new PauseMenu(canOpenToOthers: _server is not null)
         {
@@ -901,6 +902,18 @@ public partial class GameSession : Node3D
     }
 
     /// <summary>
+    /// Ein Hammerschlag auf den Amboss, wie in Vintage Story: Schlacke wirft dunkle Brocken, Metall über 800 °C sprüht Funken.
+    /// </summary>
+    private void OnAnvilStruck(BlockPos pos)
+    {
+        if (!_client.Anvils.TryGetValue(pos, out var v)) return;
+        bool slag = _player.SmithMode != Selfcraft.Core.Items.SmithMode.Auto && _player.AnvilTarget is { } t
+            && v.Voxels[Selfcraft.Core.Items.AnvilWork.Index(t.Hit.X, t.Hit.Y, t.Hit.Layer)] == Selfcraft.Core.Items.AnvilWork.Slag;
+        if (slag) _particles.OnSlagStruck(pos);
+        else _particles.OnAnvilStruck(pos, Selfcraft.Core.Items.Heat.Of(v.Item) > 800);
+    }
+
+    /// <summary>
     /// Amboss-Umbau, Teil C: Blickziel am Amboss mit Stück: Vorlage, Temperatur, Hammer-Modus und wie viele Würfel noch nicht stimmen.
     /// </summary>
     private void LookAtAnvil(Selfcraft.Core.Items.AnvilView v, string anvilName)
@@ -915,9 +928,9 @@ public partial class GameSession : Node3D
             _hud.SetLookAt($"{anvilName}: {Selfcraft.Core.Items.Hardening.Named(item.Name, v.Item)}", BlockMaterials.Icon(v.Item.Id, Selfcraft.Core.Items.Hardening.Look(v.Item)), "", false, heat);
             return;
         }
-        var piece = new Selfcraft.Core.Items.SmithPiece(v.Recipe, v.Voxels);
+        var piece = new Selfcraft.Core.Items.SmithPiece(v.Recipe, v.Voxels, v.Turns);
         _hud.SetLookAt($"{anvilName}: {r.Name}", BlockMaterials.Icon(r.Output.Id), "", false,
-            $"{heat} · {Selfcraft.Core.Items.WorkModes.Name(Selfcraft.Core.Items.WorkModes.Of(_player.SmithMode))} · noch {piece.Wrong()} Würfel falsch");
+            $"{heat} · {Selfcraft.Core.Items.WorkModes.Name(Selfcraft.Core.Items.WorkModes.Of(_player.SmithMode, _player.UpsetTurn))} · noch {piece.Wrong()} Würfel falsch");
     }
 
     /// <summary>Für den Probelauf: wie oft ein Hammerwerk Funken geschlagen hat.</summary>

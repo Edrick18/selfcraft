@@ -27,7 +27,7 @@ public sealed partial class GameServer
         double best = range;
         foreach (var s in _players.Values)
         {
-            if (s.Dead || Leaves(m, s)) continue;
+            if (Unseen(s) || Leaves(m, s)) continue;
             double far = (s.Position - pos).Length;
             if (far > best || far > range * (s.Sneaking ? Hunger.Sneaking : 1)) continue;
             if (far > Hunger.Scent && !SeesTarget(pos + new Vec3d(0, def.Height * 0.85, 0), s)) continue;

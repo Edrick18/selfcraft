@@ -131,7 +131,7 @@ public sealed partial class GameServer
     /// </summary>
     private PlayerSession? FuriousAt(CreatureBrain b, Vec3d pos)
     {
-        if (b.Fury > 0 && b.FleeTime <= 0 && b.FuryAt is { } id && _players.TryGetValue(id, out var s) && !s.Dead
+        if (b.Fury > 0 && b.FleeTime <= 0 && b.FuryAt is { } id && _players.TryGetValue(id, out var s) && !Unseen(s)
             && HorizontalDistance(s.Position, pos) <= MonsterFollows) return s;
         b.Fury = b.Burnt = 0;
         b.FuryAt = null;
@@ -161,7 +161,7 @@ public sealed partial class GameServer
         PlayerSession? best = null;
         foreach (var s in _players.Values)
         {
-            if (s.Dead || (s.Position - pos).Length is var d && d > within || InLight(s)) continue;
+            if (Unseen(s) || (s.Position - pos).Length is var d && d > within || InLight(s)) continue;
             within = d;
             best = s;
         }
@@ -189,7 +189,7 @@ public sealed partial class GameServer
         }
 
         // Ziel ist nur, wer im Dunkeln steht. Wer ins Licht tritt, wird sofort in Ruhe gelassen, außer er hat das Monster gerade getroffen
-        PlayerSession? target = b.TargetPlayer is { } tid && _players.TryGetValue(tid, out var tp) && !tp.Dead ? tp : null;
+        PlayerSession? target = b.TargetPlayer is { } tid && _players.TryGetValue(tid, out var tp) && !Unseen(tp) ? tp : null;
         if (target is not null && HorizontalDistance(target.Position, pos) > MonsterFollows) target = null;
         if (target is not null && InLight(target)) { target = null; b.Wary = WarySeconds; }
         if (target is null && hostility == CreatureHostility.Aggressive && b.Wary <= 0) target = NearestInTheDark(pos, MonsterSense);

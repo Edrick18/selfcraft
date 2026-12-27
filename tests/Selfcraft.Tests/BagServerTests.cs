@@ -937,7 +937,7 @@ public static class BagServerTests
         g.Server.PlaceForTest("Anna", (0, Hot(1100)), (First, Hot(1100)));
         g.Idle(6000);
         double open = Heat.Of(g.A.Inventory[0]), packed = Heat.Of(g.A.Inventory[First]);
-        Assert.True(open < 1075 && packed > open + 25 && packed < 1100, $"im Tragegestell kühlt es ein Viertel so schnell: {open:0} und {packed:0}");
+        Assert.True(open < 1080 && packed > open + 15 && packed < 1100, $"im Tragegestell kühlt es ein Viertel so schnell: {open:0} und {packed:0}");
         // Ganze Tasche fallen lassen: Sie kühlt weiter wie am Körper, und nichts geht verloren
         g.Click(B0);
         g.Wait(() => g.A.Cursor.Id == ItemIds.PackFrame, "am Mauszeiger");

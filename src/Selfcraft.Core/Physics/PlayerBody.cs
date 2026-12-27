@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content.Modes;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.World;
 
@@ -68,6 +69,12 @@ public sealed class PlayerBody
 
     /// <summary>Regel „Lauftempo“ als Faktor auf Gehen, Rennen und Schleichen; Sprung, Leitern und Fallen bleiben gleich.</summary>
     public double Pace { get; set; } = 1;
+
+    /// <summary>Kreativmodus: Tempo beim Gehen und Fliegen (F1 und F2), sonst 1.</summary>
+    public double Boost { get; set; } = 1;
+
+    /// <summary>Kreativmodus: schwerelos fliegen, auch durch Blöcke (<see cref="Soar"/>).</summary>
+    public FlyMode Fly { get; set; }
 
     public Vec3d Position { get; set; }
     public Vec3d Velocity { get; set; }
@@ -154,12 +161,17 @@ public sealed class PlayerBody
             return;
         }
 
+        if (Fly != FlyMode.Off)
+        {
+            Soar(world, input, dt);
+            return;
+        }
         if (WorkFree(world, dt)) return;
         StepOut(world);
 
         InWater = IsInLiquid(world);
         double speed = input.Sneak ? SneakSpeed * (input.Guard > 0 ? input.Guard : 1) : input.Sprint ? SprintSpeed : WalkSpeed;
-        speed *= Pace;
+        speed *= Pace * Boost;
         speed *= 1 - System.Math.Clamp(input.Load, 0, 0.5); // schwere Rüstung bremst (ArmorRules.Load)
         if (InWater) speed *= 0.55;
         speed *= BerryBushes.PaceAt(world, Position); // Brombeeren und Himbeeren halten einen fest
@@ -273,6 +285,64 @@ public sealed class PlayerBody
         if (hitZ) vz = 0;
 
         Velocity = new Vec3d(vx, vy, vz);
+    }
+
+    /// <summary>
+    /// Fliegen im Kreativmodus: Springen steigt, Schleichen sinkt, Rennen ist doppelt so schnell. Nichts zieht nach unten; durch Blöcke
+    /// geht es ohne jeden Zusammenstoß.
+    /// </summary>
+    private void Soar(IBlockAccess world, MoveInput input, double dt)
+    {
+        InWater = false;
+        OnLadder = false;
+        _climbing = _through = false;
+        _swept = Vec3d.Zero;
+        double speed = System.Math.Min(Flying.Fastest, Flying.BaseSpeed * Boost * (input.Sprint ? Flying.SprintFactor : 1));
+        double sin = System.Math.Sin(Yaw), cos = System.Math.Cos(Yaw);
+        double wx = -sin * input.Forward + cos * input.Strafe;
+        double wz = -cos * input.Forward - sin * input.Strafe;
+        double len = System.Math.Sqrt(wx * wx + wz * wz);
+        if (len > 1) { wx /= len; wz /= len; }
+        double up = (input.Jump ? 1 : 0) - (input.Sneak ? 1 : 0);
+        double t = System.Math.Min(1, 12 * dt);
+        double vx = Velocity.X + (wx * speed - Velocity.X) * t;
+        double vy = Velocity.Y + (up * speed - Velocity.Y) * t;
+        double vz = Velocity.Z + (wz * speed - Velocity.Z) * t;
+        double dy = System.Math.Clamp(Position.Y + vy * dt, Flying.Lowest, Flying.Highest) - Position.Y;
+        if (Fly == FlyMode.NoClip)
+        {
+            OnGround = BlockedSideways = false;
+            Position = new Vec3d(Position.X + vx * dt, Position.Y + dy, Position.Z + vz * dt);
+        }
+        else
+        {
+            MoveAxis(world, 1, dy, out bool hitY);
+            OnGround = hitY && vy < 0;
+            if (hitY) vy = 0;
+            MoveAxis(world, 0, vx * dt, out bool hitX);
+            MoveAxis(world, 2, vz * dt, out bool hitZ);
+            BlockedSideways = (hitX || hitZ) && (wx != 0 || wz != 0);
+            if (hitX) vx = 0;
+            if (hitZ) vz = 0;
+        }
+        FollowEye(dt);
+        Velocity = new Vec3d(vx, vy, vz);
+    }
+
+    /// <summary>Die erste freie Stelle an oder über <paramref name="pos"/>: für den, der nach dem Fliegen durch Blöcke im Stein steckt.</summary>
+    public static Vec3d FreeAbove(IBlockAccess world, Vec3d pos)
+    {
+        while (Collides(world, pos) && pos.Y < Flying.Highest) pos = pos with { Y = System.Math.Floor(pos.Y * 2 + 1) / 2 };
+        return pos;
+    }
+
+    /// <summary>Steckt der Körper in einem Block, kommt er nach oben ins Freie.</summary>
+    public void Unstick(IBlockAccess world)
+    {
+        var free = FreeAbove(world, Position);
+        if (free == Position) return;
+        Position = free;
+        Velocity = Vec3d.Zero;
     }
 
     /// <summary>So schnell (Blöcke je Sekunde) drückt es einen aus Sand und Kies heraus, die auf einen gefallen sind.</summary>

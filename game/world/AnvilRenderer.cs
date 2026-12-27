@@ -258,7 +258,7 @@ public partial class AnvilRenderer : Node3D
             if (c == AnvilWork.Empty) continue;
             count++;
             bool isSlag = c == AnvilWork.Slag;
-            bool tooMuch = template is not null && (isSlag || l >= template.Height(x, y));
+            bool tooMuch = template is not null && (isSlag || l >= SmithPiece.WantedHeight(template, view.Turns, x, y));
             if (tooMuch) extra++;
             AddCube(st, x, y, l, (cx, cy, cl) =>
             {
@@ -285,9 +285,9 @@ public partial class AnvilRenderer : Node3D
         var v = view.Voxels;
         int n = AnvilWork.Size;
         bool Inside(int x, int y, int l) => x >= 0 && x < n && y >= 0 && y < n && l >= 0 && l < AnvilWork.Layers;
-        bool Missing(int x, int y, int l) => Inside(x, y, l) && l < t.Height(x, y) && v[AnvilWork.Index(x, y, l)] == AnvilWork.Empty;
+        bool Missing(int x, int y, int l) => Inside(x, y, l) && l < SmithPiece.WantedHeight(t, view.Turns, x, y) && v[AnvilWork.Index(x, y, l)] == AnvilWork.Empty;
         bool Extra(int x, int y, int l) => Inside(x, y, l) && v[AnvilWork.Index(x, y, l)] is var c && c != AnvilWork.Empty
-                                           && (c == AnvilWork.Slag || l >= t.Height(x, y));
+                                           && (c == AnvilWork.Slag || l >= SmithPiece.WantedHeight(t, view.Turns, x, y));
         var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
         int count = 0, drawn = 0;

@@ -918,7 +918,7 @@ public static partial class ItemCatalog
                 _ => "Schmiedet alle Metalle, auch Stahl und Blasenstahl",
             });
         if (Anvils.Is(id) && id == Anvils.Base(id))
-            parts.Add($"Glühendes Metall mit Rechtsklick auflegen, Vorlage wählen und mit dem Hammer Würfel für Würfel formen: Schlagen streckt, Stauchen schiebt, Trennen schlägt ab. Ein Barren sind {Forging.VoxelsPerIngot} Würfel.");
+            parts.Add($"Glühendes Metall mit Rechtsklick auflegen, Vorlage wählen und mit dem Hammer Würfel für Würfel formen: Der schwere Schlag treibt das Metall auseinander, Stauchen schiebt, Trennen schlägt ab. Ein Barren sind {Forging.VoxelsPerIngot} Würfel.");
         if (id == BlockIds.TripHammer)
             parts.Add("Neben einen Amboss setzen (der Kopf am langen Stiel dreht sich zum Amboss) und quer über die Nockenwelle mit einer Achse antreiben; " +
                       "vier Schläge je Umdrehung, also schneller, je schneller die Welle dreht. Mehrere Hammerwerke können an einer Welle hängen. Schlägt eine glühende Luppe zum Eisenbarren, Blasenstahl zum Stahlbarren, Blech (Vorlage „Blech“ wählen, zwei Barren), Kettenringe und Metallplättchen (je ein Barren). Das Ergebnis bleibt glühend auf dem Amboss");

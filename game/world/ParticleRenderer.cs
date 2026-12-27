@@ -173,6 +173,14 @@ public partial class ParticleRenderer : Node3D
         _sim.Sparks(anvil.X + 0.5, anvil.Y + Anvils.Top / (float)AnvilWork.Size + 0.06, anvil.Z + 0.5, 14);
     }
 
+    /// <summary>Ein Schlag auf Schlacke: ein paar dunkle Brocken springen ab.</summary>
+    public void OnSlagStruck(BlockPos anvil)
+    {
+        _sim.SpawnLight = LightAt(anvil);
+        for (int i = 0; i < 6; i++)
+            _sim.Flake(anvil.X + 0.5, anvil.Y + Anvils.Top / (float)AnvilWork.Size + 0.06, anvil.Z + 0.5, R(-1, 1), R(-1, 1), (70, 44, 36));
+    }
+
     /// <summary>Zu schwaches Metall prallt vom Fels ab: ein paar Fünkchen, aber keine Splitter, denn der Block bleibt ganz.</summary>
     public void OnBounced(Vec3d at)
     {

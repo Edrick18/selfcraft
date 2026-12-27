@@ -138,21 +138,9 @@ public static class ToolFormTests
         Assert.True(BlockDrops.CanHarvest(stone, mattock) && BlockDrops.BreakSeconds(stone, mattock) > BlockDrops.BreakSeconds(stone, pick)
             && mattock.Durability > pick.Durability, "langsamer, aber haltbarer");
 
-        // Schmieden nur mit Metall; der Vorschlaghammer trifft breiter
+        // Schmieden nur mit Metall
         Assert.True(!ToolForms.CanForge(T(ItemIds.WoodMallet)) && !ToolForms.CanForge(T(ItemIds.StoneMallet))
             && ToolForms.CanForge(T(Metals.Tool(Metal.Copper, MetalTool.Hammer))) && ToolForms.CanForge(T(ToolForms.Of(Metal.Iron, ToolForm.Sledge))), "wer schmiedet");
-        byte[] Slagged()
-        {
-            var v = AnvilWork.FromHeights(Forging.IngotHeights());
-            v[AnvilWork.Index(10, 7, 1)] = AnvilWork.Slag; // zwei Felder rechts vom Schlag bei x = 8
-            return v;
-        }
-        var narrow = new SmithPiece(-1, Slagged());
-        var wide = new SmithPiece(-1, Slagged());
-        narrow.Apply(SmithMode.Hit, 8, 7, 0, radius: ToolForms.StrikeRadius(T(Metals.Tool(Metal.Iron, MetalTool.Hammer))));
-        wide.Apply(SmithMode.Hit, 8, 7, 0, radius: ToolForms.StrikeRadius(T(ToolForms.Of(Metal.Iron, ToolForm.Sledge))));
-        Assert.True(narrow.SlagCount == 1 && wide.SlagCount == 0, $"Schlacke zwei Felder daneben: schmal {narrow.SlagCount}, breit {wide.SlagCount}");
-        Assert.Equal(5, AnvilMarks.Strike(Slagged(), SmithMode.Hit, 8, 7, 0, 0, radius: 2)!.Value.SizeX, "Vorschau 5 breit");
 
         // Langschwert: weiter, härter, langsamer
         var sword = T(Metals.Tool(Metal.Iron, MetalTool.Sword));

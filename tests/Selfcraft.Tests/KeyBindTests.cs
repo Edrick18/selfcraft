@@ -51,7 +51,9 @@ public static class KeyBindTests
             (GameAction.Reload, K('R')), (GameAction.Unload, K('R', BindMods.Shift)), (GameAction.FireMode, K('B')), (GameAction.GunLamp, K('V')),
             (GameAction.Hold, K('R')), (GameAction.Seat, K('C')), (GameAction.Net, K('F')), (GameAction.BoatLamp, K('L')),
             (GameAction.Map, K('M')), (GameAction.Minimap, K(KeyCodes.F6)), (GameAction.InfoBoard, K('I')), (GameAction.Lexicon, K('H')),
-            (GameAction.Chat, K('T')), (GameAction.ChatAlt, K(KeyCodes.Enter)), (GameAction.Debug, K(KeyCodes.F3)),
+            (GameAction.Chat, K('T')), (GameAction.ChatAlt, K(KeyCodes.Enter)), (GameAction.Debug, K(KeyCodes.F3, BindMods.Ctrl)), // F3 gehört wie in Vintage Story der Flugart
+            (GameAction.FlyMode, K(KeyCodes.F3)), (GameAction.FlySlower, K(KeyCodes.F1)), (GameAction.FlyFaster, K(KeyCodes.F2)),
+            (GameAction.FlySlowerFine, K(KeyCodes.F1, BindMods.Shift)), (GameAction.FlyFasterFine, K(KeyCodes.F2, BindMods.Shift)),
         };
         foreach (var (action, bind) in old) Assert.Equal(bind, binds[action], action.ToString());
     }

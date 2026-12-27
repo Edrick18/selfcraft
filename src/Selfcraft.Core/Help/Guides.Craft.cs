@@ -178,7 +178,7 @@ public static partial class Lexicon
             P.Table(
                 "Modus|Wirkung",
                 "1×1, 2×2, 3×3|so breit setzt und nimmt der Pinsel",
-                "Schicht übernehmen|Rechtsklick wiederholt die Schicht darunter, soweit sie in das Rechteck passt",
+                "Schicht übernehmen|Rechtsklick setzt bis zu 4 Würfel der Schicht darunter, soweit sie in das Rechteck passt, Linksklick nimmt 2 × 2 weg",
                 "Von selbst|eine Maustaste gedrückt halten: Was falsch liegt, kommt weg, was fehlt, kommt dazu"),
             P.Text("Von selbst kostet es genauso viel Ton, geht aber ruhig voran: Selbst zu setzen und Schichten zu übernehmen ist schneller. Das Spiel merkt sich „Von selbst“."),
             P.Table([.. clayRows]),

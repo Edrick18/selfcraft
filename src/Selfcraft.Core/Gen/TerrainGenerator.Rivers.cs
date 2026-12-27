@@ -691,19 +691,25 @@ public sealed partial class TerrainGenerator
         /// <summary>Spiegel je Säule in der Rinne, erst gerechnet, wenn der Bach in der Kachel oder dicht daneben eine Stufe hat.</summary>
         public short[]? Levels;
 
-        /// <summary>Für jedes Viertel eines Viertels der Kante (acht mal acht Säulen) die Stücke, von denen dort eines das nächste sein kann.</summary>
-        private readonly RiverPiece[]?[] _near = new RiverPiece[16][];
+        /// <summary>
+        /// Für jedes Viertel eines Viertels der Kante (acht mal acht Säulen) die Nummern der <see cref="Pieces"/>, von denen dort eines das
+        /// nächste sein kann. Nummern statt Abschriften: Ein Stück ist 80 Byte groß, das gäbe beim Laden viel Müll.
+        /// </summary>
+        private readonly int[]?[] _near = new int[16][];
 
-        public RiverPiece[] Near(int x, int z)
+        /// <summary>Bis zu zwei Stücke werden nicht erst ausgesucht.</summary>
+        private static readonly int[][] Few = [[], [0], [0, 1]];
+
+        public int[] Near(int x, int z)
         {
             ref var slot = ref _near[(z >> 3 & 3) * 4 + (x >> 3 & 3)];
-            return slot ??= Pieces.Length <= 2 ? Pieces : Nearest((x & ~7) + 3.5, (z & ~7) + 3.5);
+            return slot ??= Pieces.Length <= 2 ? Few[Pieces.Length] : Nearest((x & ~7) + 3.5, (z & ~7) + 3.5);
         }
 
         /// <summary>Quer durch acht mal acht Säulen ändert sich der Abstand höchstens um so viel (samt wechselnder Breite), zweimal gerechnet.</summary>
         private const double Spread = 5 * 1.4 * 2;
 
-        private RiverPiece[] Nearest(double x, double z)
+        private int[] Nearest(double x, double z)
         {
             Span<double> edge = Pieces.Length <= 256 ? stackalloc double[Pieces.Length] : new double[Pieces.Length];
             double most = RiverReachMost + Spread;
@@ -714,9 +720,9 @@ public sealed partial class TerrainGenerator
             }
             int n = 0;
             foreach (double e in edge) if (e <= most) n++;
-            var near = new RiverPiece[n];
+            int[] near = n == 0 ? [] : new int[n];
             n = 0;
-            for (int i = 0; i < edge.Length; i++) if (edge[i] <= most) near[n++] = Pieces[i];
+            for (int i = 0; i < edge.Length; i++) if (edge[i] <= most) near[n++] = i;
             return near;
         }
     }
@@ -848,11 +854,12 @@ public sealed partial class TerrainGenerator
     {
         var tile = RiverTileAt(x >> RiverTileBits, z >> RiverTileBits);
         if (tile.Pieces.Length == 0 && tile.Pools.Length == 0) return RiverSpot.None;
-        var pieces = tile.Near(x, z);
-        if (pieces.Length == 0 && tile.Pools.Length == 0) return RiverSpot.None;
+        var near = tile.Near(x, z);
+        if (near.Length == 0 && tile.Pools.Length == 0) return RiverSpot.None;
+        var pieces = tile.Pieces;
         double best = RiverReachMost, at = 0;
         int found = -1;
-        for (int i = 0; i < pieces.Length; i++)
+        foreach (int i in near)
         {
             ref readonly var p = ref pieces[i];
             double px = x - p.X, pz = z - p.Z, t = System.Math.Clamp((px * p.Dx + pz * p.Dz) * p.Inverse, 0, 1);

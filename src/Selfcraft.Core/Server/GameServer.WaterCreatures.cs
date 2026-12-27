@@ -351,7 +351,7 @@ public sealed partial class GameServer
         foreach (var s in _players.Values)
         {
             var way = s.Position - pos;
-            if (s.Dead || System.Math.Abs(way.X) > def.AttackRange || System.Math.Abs(way.Z) > def.AttackRange || way.Y > def.Height || way.Y < -PlayerBody.EyeHeight - 0.2) continue;
+            if (Unseen(s) || System.Math.Abs(way.X) > def.AttackRange || System.Math.Abs(way.Z) > def.AttackRange || way.Y > def.Height || way.Y < -PlayerBody.EyeHeight - 0.2) continue;
             b.AttackCooldown = 2.5;
             HurtPlayer(s, def.Damage * _info.Settings.CreatureStrength, DamageCause.Creature, pos, def.Attack, def.Level);
             break;

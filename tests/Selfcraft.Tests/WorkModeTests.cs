@@ -19,7 +19,7 @@ public static class WorkModeTests
         Assert.True(menus.SelectMany(m => m).Order().SequenceEqual(Enum.GetValues<WorkMode>().Order()), "jeder Modus steht in genau einem Menü");
         Assert.True(WorkModes.Clay.Select(WorkModes.Brush).SequenceEqual([1, 2, 3, 0, 0]), "Pinsel");
         foreach (var m in Enum.GetValues<SmithMode>()) Assert.Equal(m, WorkModes.Smith(WorkModes.Of(m)), "Hammerschlag");
-        Assert.True(WorkModes.Of(SmithMode.Auto) == WorkMode.SmithAuto && WorkModes.Name(WorkModes.Of(SmithMode.Upset)) == "Stauchen", "Hammerschlag und Name gehören zusammen");
+        Assert.True(WorkModes.Of(SmithMode.Auto) == WorkMode.SmithAuto && WorkModes.Name(WorkModes.Of(SmithMode.Upset)) == "Stauchen hoch" && WorkModes.Name(WorkModes.Of(SmithMode.Upset, 1)) == "Stauchen rechts", "Hammerschlag und Name gehören zusammen");
         Assert.True(GameOptions.All.Contains(GameOptions.AutoClay), "Ton von selbst steht in den Einstellungen");
     }
 

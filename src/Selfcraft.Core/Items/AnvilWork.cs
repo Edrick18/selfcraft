@@ -3,9 +3,9 @@ namespace Selfcraft.Core.Items;
 /// <summary>
 /// Amboss-Umbau, Teil A: was auf einem Amboss liegt, so wie alle Spieler es sehen. <see cref="Voxels"/> sind die Würfel des Stücks
 /// im Raster 16 × 16 × <see cref="AnvilWork.Layers"/> (0 = leer, 1 = Metall, 2 = Schlacke), <see cref="Recipe"/> die gewählte
-/// Vorlage oder −1. Die Temperatur steckt im Gegenstand.
+/// Vorlage oder −1, <see cref="Turns"/> die Vierteldrehungen der Vorlage. Die Temperatur steckt im Gegenstand.
 /// </summary>
-public sealed record AnvilView(ItemStack Item, int Recipe, byte[] Voxels);
+public sealed record AnvilView(ItemStack Item, int Recipe, byte[] Voxels, int Turns = 0);
 
 /// <summary>Würfel eines Stücks auf dem Amboss: Anordnung, Packen für das Netz und Umrechnen aus den Höhen.</summary>
 public static class AnvilWork
@@ -30,8 +30,8 @@ public static class AnvilWork
     /// <summary>
     /// Amboss-Umbau, Teil C: welchen Würfel der Blick trifft. <paramref name="origin"/> ist das Auge relativ zur unteren Ecke des
     /// Ambossblocks (in Blöcken), <paramref name="dir"/> die Blickrichtung; <paramref name="facing"/> die Richtung des Ambosses.
-    /// Ergebnis in Koordinaten des Stücks (x zum Horn, y quer, Schicht nach oben, Normale der getroffenen Fläche) und die Richtung
-    /// fürs Stauchen: von einer Seitenfläche weg ins Stück, von oben in Blickrichtung.
+    /// Ergebnis in Koordinaten des Stücks (x zum Horn, y quer, Schicht nach oben, Normale der getroffenen Fläche) und die
+    /// Blickrichtung (<see cref="Forward"/>), auf die sich das Stauchen bezieht.
     /// </summary>
     public static (WorkHit Hit, int Push)? Pick(byte[] voxels, int facing, Math.Vec3d origin, Math.Vec3d dir)
     {
@@ -74,10 +74,7 @@ public static class AnvilWork
             if (voxels[Index(cell[0], cell[2], cell[1])] != Empty)
             {
                 int nx = axis == 0 ? -step[0] : 0, ny = axis == 1 ? -step[1] : 0, nz = axis == 2 ? -step[2] : 0;
-                int push = ny != 0
-                    ? (System.Math.Abs(d[0]) >= System.Math.Abs(d[2]) ? SmithPiece.DirOf(System.Math.Sign(d[0]), 0) : SmithPiece.DirOf(0, System.Math.Sign(d[2])))
-                    : SmithPiece.DirOf(-nx, -nz);
-                return (new WorkHit(cell[0], cell[2], cell[1], nx, ny, nz), push);
+                return (new WorkHit(cell[0], cell[2], cell[1], nx, ny, nz), Forward(facing, dir));
             }
             axis = tNext[0] < tNext[1] ? (tNext[0] < tNext[2] ? 0 : 2) : (tNext[1] < tNext[2] ? 1 : 2);
             int next = cell[axis] + step[axis];
@@ -86,6 +83,19 @@ public static class AnvilWork
             tNext[axis] += tDelta[axis];
         }
         return null;
+    }
+
+    /// <summary>
+    /// „Vorwärts“ fürs Stauchen: die Richtung (<see cref="SmithPiece.Dir"/>) im Stück, in die der Spieler schaut, auf eine der vier
+    /// gerundet. Rechts, zurück und links sind die nächsten im Uhrzeigersinn.
+    /// </summary>
+    public static int Forward(int facing, Math.Vec3d look)
+    {
+        int inv = (4 - facing) & 3;
+        var (ax, az) = World.Anvils.Turn(inv, (float)look.X, (float)look.Z);
+        var (bx, bz) = World.Anvils.Turn(inv, 0, 0);
+        double x = ax - bx, z = az - bz;
+        return System.Math.Abs(x) >= System.Math.Abs(z) ? SmithPiece.DirOf(System.Math.Sign(x), 0) : SmithPiece.DirOf(0, System.Math.Sign(z));
     }
 
     /// <summary>Vier Würfel je Byte (je zwei Bit).</summary>

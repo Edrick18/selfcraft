@@ -96,7 +96,7 @@ public sealed partial class GameServer
         bool passive = def.Category == CreatureCategory.Passive || Livestock.IsYoungOf(def.Kind, b.Variant);
 
         // Ziel suchen oder verlieren
-        PlayerSession? target = b.TargetPlayer is { } tid && _players.TryGetValue(tid, out var tp) && !tp.Dead ? tp : null;
+        PlayerSession? target = b.TargetPlayer is { } tid && _players.TryGetValue(tid, out var tp) && !Unseen(tp) ? tp : null;
         if (!passive) target = SeekPerson(e, def, b, target, hostility == CreatureHostility.Aggressive); // der Wolf (GameServer.Pursuit.cs)
         else if (target is not null && HorizontalDistance(target.Position, pos) > 24) target = null;
         // Vintage-Treue 7, Teil 3: ein wilder Keiler geht auf Spieler los, die ihm zu nahe kommen (Vintage Story: bis Generation 2)
@@ -287,7 +287,7 @@ public sealed partial class GameServer
         double bestD = within;
         foreach (var s in _players.Values)
         {
-            if (s.Dead) continue;
+            if (Unseen(s)) continue;
             double d = (s.Position - pos).Length;
             if (d <= bestD) { bestD = d; best = s; }
         }

@@ -72,7 +72,7 @@ public partial class Probe
         for (int y = 0; y < 16; y++)
         for (int x = 0; x < 16; x++)
             if (vessel.At(x, y, 0)) s.Client.WorkAction(spot, WorkActionKind.Add, x, y, 0, 1);
-        s.Client.WorkAction(spot, WorkActionKind.CopyLayer, c: 1);
+        for (int i = 0; i < 64; i++) s.Client.WorkAction(spot, WorkActionKind.CopyLayer, c: 1); // je Klick höchstens 4 Würfel
         for (int y = 0; y < 16; y++)
         for (int x = 0; x < 16; x++)
             if (vessel.At(x, y, 0) && !vessel.At(x, y, 1)) s.Client.WorkAction(spot, WorkActionKind.Remove, x, y, 1, 1);

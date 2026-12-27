@@ -16,32 +16,32 @@ public static class AnvilMarks
     private const int S = AnvilWork.Size, L = AnvilWork.Layers;
 
     /// <summary>
-    /// Vorschau auf den Schlag an der Säule (x, y): Schlagen trifft die Säulen um den Treffer (<paramref name="radius"/> 1 = neun,
-    /// Vorschlaghammer 2 = fünfundzwanzig), Stauchen verschiebt den obersten
-    /// Würfel der Säule in Richtung <paramref name="push"/>, Trennen nimmt den angezielten Würfel. Null, wo kein Metall liegt.
+    /// Vorschau auf den Schlag auf den Würfel (x, y, <paramref name="layer"/>; −1 = der oberste): Der schwere Schlag trifft die neun Würfel
+    /// ringsum, Stauchen schiebt den Würfel in Richtung <paramref name="dir"/>, Trennen nimmt ihn weg, bei Schlacke samt der Schlacke
+    /// ringsum. Null, wo kein Würfel ist.
     /// </summary>
-    public static StrikeMark? Strike(byte[] voxels, SmithMode mode, int x, int y, int layer, int push, int radius = 1)
+    public static StrikeMark? Strike(byte[] voxels, SmithMode mode, int x, int y, int layer, int dir)
     {
         var piece = new SmithPiece(-1, voxels);
-        int h = piece.Height(x, y);
-        if (h == 0) return null;
+        if (layer < 0) layer = piece.Height(x, y) - 1;
+        byte hit = piece.At(x, y, layer);
+        if (hit == AnvilWork.Empty) return null;
+        StrikeMark Around(bool works)
+        {
+            int x0 = System.Math.Max(0, x - 1), y0 = System.Math.Max(0, y - 1), x1 = System.Math.Min(S - 1, x + 1), y1 = System.Math.Min(S - 1, y + 1);
+            return new StrikeMark(x0, y0, layer, x1 - x0 + 1, y1 - y0 + 1, null, works);
+        }
         switch (mode)
         {
             case SmithMode.Split:
-                return new StrikeMark(x, y, layer >= 0 && layer < h ? layer : h - 1, 1, 1, null, true);
+                return hit == AnvilWork.Slag ? Around(true) : new StrikeMark(x, y, layer, 1, 1, null, true);
             case SmithMode.Upset:
             {
-                var (dx, dy) = SmithPiece.Dir(push);
-                int nx = x + dx, ny = y + dy;
-                bool fits = (uint)nx < S && (uint)ny < S && piece.Height(nx, ny) < L;
-                return new StrikeMark(x, y, h - 1, 1, 1, fits ? (nx, ny, piece.Height(nx, ny)) : null, fits);
+                int to = piece.UpsetTarget(x, y, layer, dir);
+                return new StrikeMark(x, y, layer, 1, 1, to < 0 ? null : (to % S, to / S % S, to / (S * S)), to >= 0);
             }
             default:
-            {
-                int x0 = System.Math.Max(0, x - radius), y0 = System.Math.Max(0, y - radius), x1 = System.Math.Min(S - 1, x + radius), y1 = System.Math.Min(S - 1, y + radius);
-                bool works = piece.Copy().Apply(SmithMode.Hit, x, y, push, radius: radius);
-                return new StrikeMark(x0, y0, h - 1, x1 - x0 + 1, y1 - y0 + 1, null, works);
-            }
+                return Around(piece.Copy().Apply(SmithMode.Hit, x, y, 0, layer));
         }
     }
 

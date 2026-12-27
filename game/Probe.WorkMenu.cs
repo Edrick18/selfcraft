@@ -230,9 +230,9 @@ public partial class Probe
         s.AnvilPicker.Choose(Forging.For(cu).First().Id);
         await Until(() => !s.AnvilPicker.IsOpen && s.Client.PieceOn(anvil) is { Recipe: >= 0 }, 3, "Vorlage am Amboss gewählt");
         await HandTo(s, 2, new ItemStack(Metals.Tool(Metal.Bronze, MetalTool.Hammer), 1));
-        await Menu(Key.Key2, () => s.Player.SmithMode == SmithMode.Upset, "2 wählt Stauchen", "menue_5_amboss");
-        await Menu(Key.Key4, () => s.Player.SmithMode == SmithMode.Auto && GameSettings.AutoSmith, "4 wählt Schmieden von selbst");
-        await Menu(Key.Key1, () => s.Player.SmithMode == SmithMode.Hit && !GameSettings.AutoSmith, "1 wählt Schlagen");
+        await Menu(Key.Key3, () => s.Player.SmithMode == SmithMode.Upset && s.Player.UpsetTurn == 1, "3 wählt Stauchen rechts", "menue_5_amboss");
+        await Menu(Key.Key7, () => s.Player.SmithMode == SmithMode.Auto && GameSettings.AutoSmith, "7 wählt Schmieden von selbst");
+        await Menu(Key.Key1, () => s.Player.SmithMode == SmithMode.Hit && !GameSettings.AutoSmith, "1 wählt den schweren Schlag");
 
         // Mit der Maus: Klick auf das Bild
         await Tap(Key.F);

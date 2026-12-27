@@ -172,32 +172,34 @@ public static class AnvilTests
         ushort cu = Metals.Ingot(Metal.Copper);
         var pick = Forging.For(cu).First(r => r.Output.Id == Metals.Tool(Metal.Copper, MetalTool.Pickaxe));
 
-        // Startformen: Barren reines Metall, Luppe genau ein Barren Metall und Schlacke obenauf, Blasenstahl Barren mit Schlacke
+        // Startformen: Barren reines Metall, Luppe ein Klumpen mit mindestens einem Barren Metall und viel Schlacke, Blasenstahl Barren mit Blasen
         var ingot = SmithPiece.Start(pick, 5);
         Assert.True(ingot.MetalCount == Forging.VoxelsPerIngot && ingot.SlagCount == 0, "Barren: 42 Würfel Metall");
         var bloomRecipe = Forging.For(ItemIds.Bloom).Single();
         var bloom = SmithPiece.Start(bloomRecipe, 77);
-        Assert.True(bloom.MetalCount == Forging.VoxelsPerIngot && bloom.SlagCount > 0, $"Luppe: 42 Metall, {bloom.SlagCount} Schlacke");
+        Assert.True(bloom.MetalCount >= Forging.VoxelsPerIngot && bloom.SlagCount > 0, $"Luppe: {bloom.MetalCount} Metall, {bloom.SlagCount} Schlacke");
         var blister = SmithPiece.Start(Forging.For(ItemIds.BlisterSteel).Single(), 77);
-        Assert.True(blister.MetalCount == Forging.VoxelsPerIngot && blister.SlagCount > 0 && blister.Wrong() == blister.SlagCount,
-            "Blasenstahl: genau der Barren, falsch ist nur die Schlacke");
+        Assert.True(blister.MetalCount >= Forging.VoxelsPerIngot && blister.SlagCount > 0 && blister.Wrong() > 0,
+            "Blasenstahl: der Barren, darauf Metall und Schlacke");
         Assert.True(Forging.StartVoxels(ItemIds.Bloom, 77).SequenceEqual(bloom.Voxels), "Vorschau und Stück sehen gleich aus");
 
-        // Schlagen schlägt Schlacke obenauf ab
+        // Der schwere Schlag nimmt Schlacke nicht mit, das tut nur Trennen
         int slag = bloom.SlagCount;
         var topSlag = Enumerable.Range(0, Forging.Size * Forging.Size)
             .Select(i => (X: i % Forging.Size, Y: i / Forging.Size))
             .First(c => bloom.Height(c.X, c.Y) > 0 && bloom.At(c.X, c.Y, bloom.Height(c.X, c.Y) - 1) == AnvilWork.Slag);
-        Assert.True(bloom.Apply(SmithMode.Hit, topSlag.X, topSlag.Y, 0) && bloom.SlagCount < slag && bloom.MetalCount == Forging.VoxelsPerIngot,
-            "Schlagen: Schlacke springt ab, kein Metall geht verloren");
+        int metal = bloom.MetalCount;
+        Assert.True(!bloom.Apply(SmithMode.Hit, topSlag.X, topSlag.Y, 0) && bloom.SlagCount == slag, "auf Schlacke bewirkt der schwere Schlag nichts");
+        Assert.True(bloom.Apply(SmithMode.Split, topSlag.X, topSlag.Y, 0) && bloom.SlagCount < slag && bloom.MetalCount == metal,
+            "Trennen: die Schlacke springt ab, kein Metall geht verloren");
 
-        // Trennen nimmt genau den getroffenen Würfel; was darüber liegt, rutscht nach
+        // Trennen nimmt genau den getroffenen Würfel; was darüber liegt, bleibt, wo es ist
         var p = new SmithPiece(pick.Id, new byte[AnvilWork.Count]);
         p.Voxels[AnvilWork.Index(3, 4, 0)] = AnvilWork.Metal;
         p.Voxels[AnvilWork.Index(3, 4, 1)] = AnvilWork.Slag;
         p.Voxels[AnvilWork.Index(3, 4, 2)] = AnvilWork.Metal;
-        Assert.True(p.Apply(SmithMode.Split, 3, 4, 0, layer: 1) && p.Height(3, 4) == 2 && p.At(3, 4, 1) == AnvilWork.Metal && p.SlagCount == 0,
-            "die Schlacke in der Mitte heraustrennen, oben rutscht nach");
+        Assert.True(p.Apply(SmithMode.Split, 3, 4, 0, layer: 1) && p.Height(3, 4) == 3 && p.At(3, 4, 1) == AnvilWork.Empty && p.SlagCount == 0,
+            "die Schlacke in der Mitte heraustrennen");
         Assert.True(p.Apply(SmithMode.Upset, 3, 4, 1) && p.Height(4, 4) == 1 && p.Height(3, 4) == 1, "Stauchen nach +x schiebt den obersten Würfel");
 
         // Drehen: viermal ist wie vorher, einmal legt den Barren quer
@@ -272,7 +274,9 @@ public static class AnvilTests
                 Pump();
                 var before = a.PieceOn(anvil)!;
                 a.UseBlock(anvil);
-                Assert.Eventually(() => a.PieceOn(anvil) is { } p && !p.Voxels.SequenceEqual(before.Voxels) && p.Volume == before.Volume, Pump, "gedreht");
+                var left = before.Copy();
+                left.Rotate(clockwise: false);
+                Assert.Eventually(() => a.PieceOn(anvil) is { } p && p.Voxels.SequenceEqual(left.Voxels) && !p.Voxels.SequenceEqual(before.Voxels), Pump, "gedreht, gegen den Uhrzeigersinn");
                 for (int i = 0; i < 3; i++) a.UseBlock(anvil);
                 Assert.Eventually(() => a.PieceOn(anvil)!.Voxels.SequenceEqual(before.Voxels), Pump, "viermal gedreht");
 

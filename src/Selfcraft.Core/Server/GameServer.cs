@@ -412,7 +412,7 @@ public sealed partial class GameServer : IDisposable
         conn.Trust(); // ab jetzt darf das Spiel alles schicken, was ein Spiel schickt
 
         bool admin = _options.Admins.Any(a => a.Equals(hello.PlayerName, StringComparison.OrdinalIgnoreCase));
-        var s = new PlayerSession(_nextPlayerId++, hello.PlayerName, conn, _info.Settings) { IsAdmin = admin, Look = hello.Look, View = ViewRange.Grant(ViewRange.Start, _options.ViewDistance) };
+        var s = new PlayerSession(_nextPlayerId++, hello.PlayerName, conn, _info.Settings) { IsAdmin = admin, Look = hello.Look, JoinedAt = _tickCount, View = ViewRange.Grant(ViewRange.Start, _options.ViewDistance) };
         List<ItemStack> homeless = []; // was im gespeicherten Stand keinen Platz mehr findet
         AttachBags(s); // GameServer.Bags.cs
         var saved = _world.Storage.LoadPlayer(s.Name);
@@ -757,8 +757,8 @@ public sealed partial class GameServer : IDisposable
         s.Sneaking = m.Sneak;
         if (s.Carried) { s.Yaw = m.Yaw; s.Pitch = m.Pitch; return; } // im Boot und auf der Lorenbahn bestimmt der Platz, wo man ist (SeatPlayer, SeatInWagon)
         if (s.Chair is not null) m = m with { Position = s.Position }; // auf einem Möbel auch, nur umsehen kann man sich
-        // Grobe Prüfung gegen Sprünge durch die Welt; feine Prüfung folgt später.
-        if ((m.Position - s.Position).Length > 40 || m.Position.Y < -64 || m.Position.Y > 512)
+        // Grobe Prüfung gegen Sprünge durch die Welt; feine Prüfung folgt später. Wer im Kreativmodus fliegt, kommt weiter.
+        if ((m.Position - s.Position).Length > (Creative(s) ? 200 : 40) || m.Position.Y < -64 || m.Position.Y > 512)
         {
             s.Conn.Send(new TeleportMsg(s.Position));
             return;
@@ -788,10 +788,15 @@ public sealed partial class GameServer : IDisposable
         var def = BlockRegistry.Get(current);
         bool ok = !s.Dead && WorldConstants.IsInsideHeight(pos.Y) && _world.HasChunk(pos.Chunk)
                   && current != BlockIds.Air && def.Breakable && InReach(s, pos)
-                  && BlockDrops.CanHarvest(def, ItemRegistry.Tool(s.Inventory.SelectedStack)); // falsches oder zu schwaches Werkzeug prallt ab
+                  && (Creative(s) || BlockDrops.CanHarvest(def, ItemRegistry.Tool(s.Inventory.SelectedStack))); // falsches oder zu schwaches Werkzeug prallt ab
         if (!ok)
         {
             s.Conn.Send(new BlockChangedMsg(pos, current));
+            return;
+        }
+        if (Creative(s))
+        {
+            BreakCreative(s, pos, current); // Content/Modes/GameServer.Modes.cs
             return;
         }
 
@@ -1271,8 +1276,12 @@ public sealed partial class GameServer : IDisposable
             case "hilfe":
             case "help":
                 return admin
-                    ? "Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>"
+                    ? "Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben [Spieler]"
                     : "Befehle: /wer, /zeit, /temperatur, /regel [Name], /leben, /karte, /feuer, /rezepte";
+            case "gamemode":
+            case "gm":
+            case "spielmodus":
+                return ModeCommand(sender, admin, parts); // Content/Modes/GameServer.Modes.cs
             case "wer":
             case "list":
                 return _players.Count == 0 ? "Niemand ist da." : $"{_players.Count} Spieler: {string.Join(", ", _players.Values.Select(p => p.Name))}";
@@ -1538,6 +1547,32 @@ public sealed partial class GameServer : IDisposable
 
     // ---------------- Chunks verteilen ----------------
 
+    /// <summary>So viele Chunks bekommt ein Spieler höchstens je Takt.</summary>
+    public const int ChunksPerTick = 48;
+
+    /// <summary>
+    /// So viele beim Beitritt, solange er allein ist: dann steht das erste Land in etwa der halben Zeit. Mit Mitspielern bleibt es bei
+    /// <see cref="ChunksPerTick"/>, denn gepackt und verschickt wird im Servertakt, und für sie soll nichts stocken.
+    /// </summary>
+    public const int JoinChunksPerTick = 200;
+
+    /// <summary>
+    /// Frühestens und spätestens nach so vielen Takten ist der Beitritt vorbei: Sein Wunsch nach der Sichtweite muss erst ankommen, und wer
+    /// gleich losfliegt, dem fehlt immer etwas.
+    /// </summary>
+    private const int JoinLeast = 2 * TicksPerSecond, JoinMost = 20 * TicksPerSecond;
+
+    /// <summary>Für Tests: die meisten Chunks, die seit der letzten Frage in einem Takt an diesen Spieler gingen.</summary>
+    public int MostChunksInTickForTest(string name)
+    {
+        int most = 0;
+        RunOnTick(() =>
+        {
+            if (FindPlayer(name) is { } s) (most, s.MostStreamed) = (s.MostStreamed, 0);
+        });
+        return most;
+    }
+
     private void StreamChunks(PlayerSession s)
     {
         int r = s.View;
@@ -1572,23 +1607,38 @@ public sealed partial class GameServer : IDisposable
         s.ChunkX = center.X;
         s.ChunkZ = center.Z;
 
-        int budget = 48;
+        // Beim Beitritt darf es mehr sein: bis alles einmal da war, und nur allein.
+        long joined = _tickCount - s.JoinedAt;
+        if (joined >= JoinMost) s.Joining = false;
+        int most = s.Joining && _players.Count == 1 ? JoinChunksPerTick : ChunksPerTick, budget = most;
+        bool complete = true;
         foreach (var p in s.Wanted)
         {
-            if (budget <= 0 || s.Conn.PendingSends > 256) break;
             if (s.Sent.Contains(p)) continue;
+            if (budget <= 0 || s.Conn.PendingSends > 256)
+            {
+                complete = false;
+                break;
+            }
             var chunk = _world.GetChunk(p);
             if (chunk is null)
             {
+                complete = false;
                 if (!_world.Request(p)) break;
                 continue;
             }
-            if (chunk.Season is { Settled: false }) continue; // Eis und Firn warten noch auf die Chunks darüber
+            if (chunk.Season is { Settled: false }) // Eis und Firn warten noch auf die Chunks darüber
+            {
+                complete = false;
+                continue;
+            }
             chunk.Climate ??= ClimateOfColumn(p.X, p.Z);
             s.Conn.Send(new ChunkDataMsg(chunk) { Packed = _world.Packed(chunk) });
             s.Sent.Add(p);
             budget--;
         }
+        if (complete && joined >= JoinLeast) s.Joining = false;
+        s.MostStreamed = System.Math.Max(s.MostStreamed, most - budget);
     }
 
     // ---------------- Speichern ----------------
@@ -1653,16 +1703,14 @@ public sealed partial class GameServer : IDisposable
             SaveCellsIfChanged();
             SaveDrillsIfChanged();
             var data = PlayerData.From(StandingPlace(s), s.Yaw, s.Pitch, s.Inventory, s.Vitals);
-            data.Armor = s.Armor.Select((a, i) => (a, i)).Where(x => !x.a.IsEmpty)
-                .Select(x => new PlayerData.SlotData { Slot = x.i, Id = x.a.Id, Count = 1, Data = x.a.Data, Extra = x.a.Extra }).ToList();
+            Carried(data, s); // Content/Modes/GameServer.Modes.cs
             data.Bed = s.SpawnBed is { } bed ? [bed.X, bed.Y, bed.Z] : null;
             (data.Marks, data.Samples) = ([.. s.Marks.Marks], [.. s.Marks.Samples]);
             data.Deaths = s.Deaths;
             data.Tasted = SaveTasted(s);
             data.Content = SaveContentPlayer(s);
             data.Aboard = s.Boat is not null || s.Aboard ? true : null;
-            data.Loose = [.. s.Grid.Append(s.Cursor).Where(x => !x.IsEmpty).Select(x => PlayerData.SlotData.From(0, x, _bags))];
-            data.OffHand = s.OffHand.IsEmpty ? null : new PlayerData.SlotData { Id = s.OffHand.Id, Count = s.OffHand.Count, Data = s.OffHand.Data, Extra = s.OffHand.Extra };
+            KeepSurvival(s, data);
             _world.Storage.SavePlayer(s.Name, data);
         }
         catch (Exception e)
@@ -1684,6 +1732,9 @@ public sealed partial class GameServer : IDisposable
         // Überleben
         public Vitals Vitals { get; } = new(settings);
         public bool Dead { get; set; }
+
+        /// <summary>Spielmodus, Flugart und Tempo (Content/Modes/GameServer.Modes.cs).</summary>
+        public ModeState Mode { get; } = new();
 
         /// <summary>Der letzte gute Stand jedes Inhaltspakets zu ihm, nach Kurzname (GameServer.Content.cs).</summary>
         public Dictionary<string, System.Text.Json.JsonElement> PackData { get; set; } = new(StringComparer.Ordinal);
@@ -1818,7 +1869,6 @@ public sealed partial class GameServer : IDisposable
         /// <summary>Tonformen: wann zuletzt der Ton in der Hand fehlte.</summary>
         public double NoClayAt = -10;
         public double AutoWorkAt; // ab dann ist der nächste Schlag „von selbst“ fällig (AutoWork)
-        public int SmithBlows;
         public int ChiselBlows; // Umbau Schritt 7: Schläge mit dem Meißel (jeder dritte nutzt den Hammer ab)
 
         /// <summary>So viele Blöcke sind mit dem Schälchen Farbe in der Hand schon gestrichen (GameServer.Masonry.cs).</summary>
@@ -1884,6 +1934,9 @@ public sealed partial class GameServer : IDisposable
         public List<ChunkPos> Wanted { get; } = new();
         public (int X, int Z)? WantedCenter { get; set; }
         public int View { get; set; } // so viele Chunks weit bekommt er das Land
+        public long JoinedAt { get; init; }
+        public bool Joining { get; set; } = true; // das erste Land ist noch unterwegs (StreamChunks)
+        public int MostStreamed { get; set; } // die meisten Chunks in einem Takt, zum Prüfen
         public int ChunkX { get; set; }
         public int ChunkZ { get; set; }
     }

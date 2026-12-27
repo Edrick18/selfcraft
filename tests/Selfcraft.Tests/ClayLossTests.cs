@@ -24,7 +24,10 @@ public static class ClayLossTests
         AddTemplate(a, spot, 0);
         Assert.Eventually(() => Placed(a, spot, 0) == 96 && a.Inventory.CountOf(ItemIds.ClayBall) == 1, pump, "unterste Schicht aus vier Klumpen");
         a.WorkAction(spot, WorkActionKind.CopyLayer, c: 1);
-        // 4 Würfel lagen noch bereit, dazu kommen 25 aus dem letzten Klumpen
+        Assert.Eventually(() => Placed(a, spot, 1) == 4, pump, "je Klick 4 Würfel");
+        Assert.Equal(1, a.Inventory.CountOf(ItemIds.ClayBall), "sie lagen noch bereit");
+        // Weiter geklickt: 25 aus dem letzten Klumpen, mehr gibt es nicht
+        for (int i = 0; i < 9; i++) a.WorkAction(spot, WorkActionKind.CopyLayer, c: 1);
         Assert.Eventually(() => Placed(a, spot, 1) == 29 && a.Inventory.CountOf(ItemIds.ClayBall) == 0, pump, "nur bezahlte Würfel übertragen");
         Assert.Equal(0, server.WorkpieceAt(spot)!.ClayVoxels, "nichts liegt mehr bereit");
         a.RequestBreak(spot);

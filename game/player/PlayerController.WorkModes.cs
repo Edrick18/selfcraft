@@ -3,6 +3,7 @@ using Godot;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Net;
+using Selfcraft.Core.World;
 
 namespace Selfcraft.Game.Player;
 
@@ -14,6 +15,12 @@ public partial class PlayerController
 {
     /// <summary>F am Werkstück mit Vorlage oder mit dem Hammer am Amboss: Überschrift, Stoff, Modi und der gewählte.</summary>
     public event Action<string, WorkKind, WorkMode[], WorkMode>? WorkMenuRequested;
+
+    /// <summary>Beim Stauchen am Amboss: wohin, in Vierteldrehungen vom Blick aus (0 hoch, 1 rechts, 2 runter, 3 links).</summary>
+    public int UpsetTurn { get; set; }
+
+    /// <summary>Die Stauch-Richtung im Stück dieses Ambosses, wie der Spieler gerade schaut.</summary>
+    private int UpsetDir(BlockPos anvil) => (AnvilWork.Forward(Anvils.Facing(_client.World.GetBlock(anvil)), _body.LookDirection) + UpsetTurn) & 3;
 
     private WorkMode _clayHand = WorkMode.ClayOne;
 
@@ -44,7 +51,7 @@ public partial class PlayerController
     /// <summary>Öffnet das Menü zu dem, was man anschaut. Falsch, wenn dort nichts zu wählen ist.</summary>
     private bool AskWorkMode()
     {
-        if (AimingAtAnvil(out _)) WorkMenuRequested?.Invoke("Schmieden", WorkKind.None, WorkModes.Smithing, WorkModes.Of(SmithMode));
+        if (AimingAtAnvil(out _)) WorkMenuRequested?.Invoke("Schmieden", WorkKind.None, WorkModes.Smithing, WorkModes.Of(SmithMode, UpsetTurn));
         else if (!AimingAtPiece(out _, out var w)) return false;
         else if (Workpieces.IsClay(w.Kind)) WorkMenuRequested?.Invoke(Workpieces.Title(w.Kind), w.Kind, WorkModes.Clay, ClayMode);
         else WorkMenuRequested?.Invoke(Workpieces.Title(w.Kind), w.Kind, WorkModes.Knapping, KnapAuto ? WorkMode.KnapAuto : WorkMode.KnapHand);
@@ -59,6 +66,7 @@ public partial class PlayerController
         else
         {
             SmithMode = WorkModes.Smith(m);
+            UpsetTurn = WorkModes.UpsetTurn(m);
             GameSettings.AutoSmith = m == WorkMode.SmithAuto;
         }
     }
@@ -100,8 +108,8 @@ public partial class PlayerController
         if (WorkTarget is { } at && !Under(w, at).IsEmpty) _client.WorkAction(pos, right ? WorkActionKind.Add : WorkActionKind.Remove, at.X, at.Y, at.Layer, ClayBrush);
     }
 
-    /// <summary>Breite des Pinsels. Wer Schichten übernimmt, nimmt mit der linken Taste mit dem breitesten weg.</summary>
-    private int ClayBrush => WorkModes.Brush(ClayMode) is > 0 and var brush ? brush : Workpieces.MaxBrush;
+    /// <summary>Breite des Pinsels. Wer Schichten übernimmt, nimmt mit der linken Taste 2 × 2 weg (Vintage Story).</summary>
+    private int ClayBrush => WorkModes.Brush(ClayMode) is > 0 and var brush ? brush : 2;
 
     /// <summary>Was unter dem Pinsel liegt, soweit es dort etwas zu setzen oder wegzunehmen gibt.</summary>
     private CellArea Under(Workpiece w, WorkHit at) => Workpieces.Stroke(at.X, at.Y, ClayBrush).Cut(w.Reach());

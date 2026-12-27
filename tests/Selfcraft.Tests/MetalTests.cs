@@ -271,8 +271,8 @@ public static class MetalTests
             var recipe = Forging.For(ItemIds.Bloom).Single();
             a.SmithAction(SmithActionKind.Select, anvil, recipe: recipe.Id);
             Assert.Eventually(() => a.PieceOn(anvil) is not null, Pump, "Vorlage gewählt");
-            Assert.True(a.PieceOn(anvil)!.Volume > Forging.VoxelsPerIngot && a.PieceOn(anvil)!.MetalCount == Forging.VoxelsPerIngot && a.PieceOn(anvil)!.SlagCount > 0,
-                "die Luppe ist größer als ein Barren: genau ein Barren Metall, der Rest Schlacke");
+            Assert.True(a.PieceOn(anvil)!.Volume > Forging.VoxelsPerIngot && a.PieceOn(anvil)!.MetalCount >= Forging.VoxelsPerIngot && a.PieceOn(anvil)!.SlagCount > 0,
+                "die Luppe ist größer als ein Barren: mindestens ein Barren Metall, dazu Schlacke");
             var moves = SmithSolver.Plan(a.PieceOn(anvil)!);
             Assert.True(moves.Count > 0 && moves.All(m => !m.AddIngot), "ohne nachzulegen lösbar");
             a.SelectSlot(SlotOf(hammer));
@@ -280,7 +280,7 @@ public static class MetalTests
             foreach (var m in moves) a.SmithMove(anvil, m);
             ushort iron = Metals.Ingot(Metal.Iron);
             Assert.Eventually(() => a.Inventory.CountOf(iron) == 1 && a.Smith is null, Pump, "Eisenbarren geschmiedet, Fenster zu");
-            Assert.Eventually(() => a.Inventory[a.Inventory.Selected].Data == moves.Count / Forging.BlowsPerWear, Pump, "Hammer nutzt sich bei jedem dritten Schlag ab");
+            Assert.Eventually(() => a.Inventory[a.Inventory.Selected].Data == moves.Count, Pump, "Hammer nutzt sich bei jedem Schlag ab");
             Assert.Equal(0, server.SmithPieceCount, "fertige Stücke merkt sich der Server nicht weiter");
 
             // Umbau Schritt 4: Die Esse kohlt nicht mehr auf, die Felder „Eisen“ und „Stahl“ nehmen nichts an

@@ -4,6 +4,7 @@ namespace Selfcraft.Core.Client;
 public enum GameAction
 {
     Forward, Back, Left, Right, Jump, Sneak, Sprint,
+    FlyMode, FlySlower, FlyFaster, FlySlowerFine, FlyFasterFine, // Kreativmodus
     Attack, Use, PickBlock, ToolMode, Headlamp, SwapHands, Mark,
     Inventory, Character, Drop, DropStack, Slot1, Slot2, Slot3, Slot4, Slot5, Slot6, Slot7, Slot8, Slot9, Slot10, NextSlot, PrevSlot, Bag1, Bag2, Bag3, Bag4, Sort, RepeatRecipe,
     Reload, Unload, FireMode, GunLamp,
@@ -24,7 +25,7 @@ public static class KeyCodes
 {
     public const int Space = 32, Escape = 4194305, Tab = 4194306, Backspace = 4194308, Enter = 4194309, KpEnter = 4194310, Insert = 4194311, Delete = 4194312,
         Home = 4194317, End = 4194318, Left = 4194319, Up = 4194320, Right = 4194321, Down = 4194322, PageUp = 4194323, PageDown = 4194324,
-        Shift = 4194325, Ctrl = 4194326, Meta = 4194327, Alt = 4194328, CapsLock = 4194329, F1 = 4194332, F3 = 4194334, F6 = 4194337, F35 = 4194366,
+        Shift = 4194325, Ctrl = 4194326, Meta = 4194327, Alt = 4194328, CapsLock = 4194329, F1 = 4194332, F2 = 4194333, F3 = 4194334, F6 = 4194337, F35 = 4194366,
         Menu = 4194370, KpMultiply = 4194433, KpDivide = 4194434, KpSubtract = 4194435, KpPeriod = 4194436, KpAdd = 4194437, Kp0 = 4194438, Kp9 = 4194447;
 
     public const int MouseLeft = 1, MouseRight = 2, MouseMiddle = 3, WheelUp = 4, WheelDown = 5, WheelLeft = 6, WheelRight = 7, MouseBack = 8, MouseForward = 9;
@@ -108,6 +109,12 @@ public static class KeyActions
         Add(GameAction.Sneak, Movement, "Schleichen, aussteigen", KeyBind.Key(KeyCodes.Shift), BindWhere.Moving, held: true);
         Add(GameAction.Sprint, Movement, "Rennen", KeyBind.Key(KeyCodes.Ctrl), BindWhere.Moving, held: true,
             note: "Beim Benutzen mitgehalten: mehr auf einmal, mit dem Eimer nur ein Liter.");
+        // Kreativmodus wie in Vintage Story
+        Add(GameAction.FlyMode, Movement, "Flugart wechseln", KeyBind.Key(KeyCodes.F3), BindWhere.Foot, note: "Zweimal Springen schaltet das Fliegen ebenfalls an und aus.");
+        Add(GameAction.FlySlower, Movement, "Kreativ: langsamer", KeyBind.Key(KeyCodes.F1), BindWhere.Foot);
+        Add(GameAction.FlyFaster, Movement, "Kreativ: schneller", KeyBind.Key(KeyCodes.F2), BindWhere.Foot);
+        Add(GameAction.FlySlowerFine, Movement, "Kreativ: etwas langsamer", KeyBind.Key(KeyCodes.F1, BindMods.Shift), BindWhere.Foot);
+        Add(GameAction.FlyFasterFine, Movement, "Kreativ: etwas schneller", KeyBind.Key(KeyCodes.F2, BindMods.Shift), BindWhere.Foot);
 
         Add(GameAction.Attack, Doing, "Abbauen, schlagen", KeyBind.Button(KeyCodes.MouseLeft), BindWhere.Moving, held: true);
         Add(GameAction.Use, Doing, "Benutzen, setzen", KeyBind.Button(KeyCodes.MouseRight), BindWhere.Moving, held: true);
@@ -145,7 +152,7 @@ public static class KeyActions
         Add(GameAction.Lexicon, Views, "Lexikon", KeyBind.Key('H'), BindWhere.Everywhere);
         Add(GameAction.Chat, Views, "Chat", KeyBind.Key('T'), BindWhere.Moving);
         Add(GameAction.ChatAlt, Views, "Chat, zweite Taste", KeyBind.Key(KeyCodes.Enter), BindWhere.Moving);
-        Add(GameAction.Debug, Views, "Anzeigedaten", KeyBind.Key(KeyCodes.F3), BindWhere.Moving);
+        Add(GameAction.Debug, Views, "Anzeigedaten", KeyBind.Key(KeyCodes.F3, BindMods.Ctrl), BindWhere.Moving);
         return [.. list];
     }
 }

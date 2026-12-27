@@ -219,6 +219,12 @@ Feuer
 	Fire
 Flicken
 	Repair
+Flugmodus an, durch Blöcke.
+	Flight on, through blocks.
+Flugmodus an.
+	Flight on.
+Flugmodus aus.
+	Flight off.
 # {0} g.MeltCost
 Form braucht {0}
 	Mold needs {0}

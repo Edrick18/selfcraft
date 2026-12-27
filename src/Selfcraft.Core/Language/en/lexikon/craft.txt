@@ -232,8 +232,8 @@ Modus
 	Mode
 so breit setzt und nimmt der Pinsel
 	that is how wide the brush adds and removes
-Rechtsklick wiederholt die Schicht darunter, soweit sie in das Rechteck passt
-	right-click repeats the layer below, as far as it fits into the rectangle
+Rechtsklick setzt bis zu 4 Würfel der Schicht darunter, soweit sie in das Rechteck passt, Linksklick nimmt 2 × 2 weg
+	right-click places up to 4 cubes of the layer below, as far as it fits into the rectangle, left-click removes 2 × 2
 eine Maustaste gedrückt halten: Was falsch liegt, kommt weg, was fehlt, kommt dazu
 	hold down a mouse button: whatever is in the wrong place goes, whatever is missing gets added
 Von selbst kostet es genauso viel Ton, geht aber ruhig voran: Selbst zu setzen und Schichten zu übernehmen ist schneller. Das Spiel merkt sich „Von selbst“.

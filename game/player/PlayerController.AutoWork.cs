@@ -21,6 +21,7 @@ public partial class PlayerController
     private (int X, int Y)? _chip;
     private AnvilView? _markOf;
     private StrikeMark? _mark;
+    private SmithPiece? _planning; // behält den ausgerechneten Weg von Stand zu Stand
 
     /// <summary>Blick auf einen Stein am Boden, dessen Vorlage schon gewählt ist.</summary>
     private bool AimingAtKnapping(out BlockPos pos, out Workpiece piece) => AimingAtPiece(out pos, out piece) && Workpieces.IsKnapping(piece.Kind);
@@ -43,9 +44,13 @@ public partial class PlayerController
         if (!ReferenceEquals(v, _markOf))
         {
             _markOf = v;
-            _mark = v.Recipe >= 0 && SmithSolver.Next(new SmithPiece(v.Recipe, v.Voxels)) is { AddIngot: false } m
-                ? AnvilMarks.Strike(v.Voxels, m.Mode, m.X, m.Y, m.Layer, m.Dir)
-                : null;
+            if (v.Recipe < 0) _mark = null;
+            else
+            {
+                if (_planning is null || _planning.Recipe != v.Recipe || _planning.Turns != v.Turns) _planning = new SmithPiece(v.Recipe, (byte[])v.Voxels.Clone(), v.Turns);
+                else v.Voxels.CopyTo(_planning.Voxels, 0);
+                _mark = SmithSolver.Next(_planning) is { AddIngot: false } m ? AnvilMarks.Strike(v.Voxels, m.Mode, m.X, m.Y, m.Layer, m.Dir) : null;
+            }
         }
         bool cold = Forging.PieceMetal(v.Item.Id) is { } metal && Heat.Of(v.Item) < Forging.WorkableFrom(metal);
         return cold && _mark is { } mark ? mark with { Works = false } : _mark;

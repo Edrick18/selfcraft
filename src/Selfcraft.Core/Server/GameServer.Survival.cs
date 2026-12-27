@@ -89,7 +89,8 @@ public sealed partial class GameServer
             for (int step = LifeSteps(s); step > 0 && !s.Dead; step--)
             {
                 damage.Clear();
-                s.Vitals.Tick(Dt, vitalsInput, damage);
+                if (!Creative(s)) s.Vitals.Tick(Dt, vitalsInput, damage); // im Kreativmodus: kein Hunger, keine Kälte, keine Atemnot
+                else (s.Vitals.Satiety, s.Vitals.Drunk) = (Vitals.MaxSatiety, 0); // auch was Arbeit kostet, zählt nicht, und ein Rausch hält nicht an
                 ApplyDamage(s, damage);
                 if (asleep && s.SleepPos is not null) CheckSleeper(s);
                 if (asleep && s.SleepPos is null) break; // aufgewacht: der Rest des Zeitraffers gilt nicht mehr
@@ -145,6 +146,7 @@ public sealed partial class GameServer
     /// </summary>
     private bool HurtPlayer(PlayerSession s, float amount, DamageCause cause, Vec3d? from = null, DamageType type = DamageType.Slash, int level = 0, bool shot = false)
     {
+        if (Creative(s)) return false;
         if (cause == DamageCause.Creature)
         {
             if (HurtClock - s.HurtAt < Combat.GraceSeconds) return false;
@@ -210,7 +212,7 @@ public sealed partial class GameServer
 
     private void Die(PlayerSession s, DamageCause cause)
     {
-        if (s.Dead) return;
+        if (s.Dead || Creative(s)) return;
         s.Dead = true;
         s.FallStartY = null;
         EmitSound(Sound.PlayerDeath, s.Position + new Vec3d(0, 1, 0));
@@ -279,6 +281,7 @@ public sealed partial class GameServer
     /// <summary>Fallhöhe verfolgen: höchster Punkt in der Luft bis zur Landung. Wasser fängt ab.</summary>
     private void TrackFall(PlayerSession s)
     {
+        if (NoFall(s)) return; // Kreativmodus (Content/Modes)
         var p = s.Position;
         var feet = p.ToBlockPos();
         if (!_world.IsLoaded(feet.X, feet.Y, feet.Z)) return;

@@ -501,7 +501,7 @@ public sealed partial class GameClient : IDisposable
                     break;
                 case AnvilMsg am:
                     if (am.Voxels.Length == 0) _anvils.Remove(am.Pos);
-                    else _anvils[am.Pos] = new AnvilView(am.Item, am.Recipe, AnvilWork.Unpack(am.Voxels));
+                    else _anvils[am.Pos] = new AnvilView(am.Item, am.Recipe, AnvilWork.Unpack(am.Voxels), am.Turns);
                     onEvent(new ClientEvent.AnvilChanged(am.Pos));
                     break;
                 case BenchStateMsg bench:
@@ -1035,7 +1035,7 @@ public sealed partial class GameClient : IDisposable
 
     /// <summary>Das Stück auf dem Amboss, wie es angezeigt wird (mit Vorlage), oder null.</summary>
     public SmithPiece? PieceOn(BlockPos anvil) =>
-        _anvils.TryGetValue(anvil, out var v) && v.Recipe >= 0 ? new SmithPiece(v.Recipe, (byte[])v.Voxels.Clone()) : null;
+        _anvils.TryGetValue(anvil, out var v) && v.Recipe >= 0 ? new SmithPiece(v.Recipe, (byte[])v.Voxels.Clone(), v.Turns) : null;
 
     /// <summary>
     /// Was das Hammerwerk an <paramref name="hammer"/> gerade tun kann, aus dem, was der Server über den Amboss vor seinem Kopf meldet

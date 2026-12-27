@@ -200,6 +200,10 @@ Esc
 	=
 Pause; schließt offene Fenster
 	pause; closes open windows
+~flymode~, ~flyslower~, ~flyfaster~
+	=
+im Kreativmodus: Flugart wechseln, langsamer, schneller (Seite „Kreativmodus“)
+	in creative mode: change the flight mode, slower, faster (page “Creative mode”)
 ~debug~
 	=
 Angaben wie Bildrate und Position
@@ -573,3 +577,7 @@ Feuer greift auf Brennbares über oder nicht; aus löscht auch, was gerade brenn
 	/say <text>
 Durchsage an alle
 	announcement to everyone
+/gamemode kreativ oder überleben [Spieler]
+	/gamemode creative or survival [player]
+Spielmodus wechseln (Seite „Kreativmodus“)
+	Change the game mode (page “Creative mode”)

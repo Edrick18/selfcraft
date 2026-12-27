@@ -175,7 +175,7 @@ public sealed partial class GameServer
         foreach (var s in _players.Values)
         {
             double dx = s.Position.X - e.Body.Position.X, dz = s.Position.Z - e.Body.Position.Z, far = System.Math.Sqrt(dx * dx + dz * dz);
-            if (s.Dead || far > def.HalfWidth + PlayerBody.HalfWidth + 0.25 || System.Math.Abs(s.Position.Y - e.Body.Position.Y) > 1.2 || dx * v.X + dz * v.Z <= 0) continue;
+            if (Unseen(s) || far > def.HalfWidth + PlayerBody.HalfWidth + 0.25 || System.Math.Abs(s.Position.Y - e.Body.Position.Y) > 1.2 || dx * v.X + dz * v.Z <= 0) continue;
             b.AttackCooldown = 2;
             float damage = def.Damage * (float)Trampling * _info.Settings.CreatureStrength;
             if (RuleFor(false) == CreatureHostility.Aggressive && !HurtPlayer(s, damage, DamageCause.Creature, e.Body.Position, DamageType.Blunt, def.Level)) continue;

@@ -20,6 +20,11 @@ public sealed partial class GameServer
     /// </summary>
     private void HandleWithRefill(PlayerSession s, IMessage msg)
     {
+        if (Creative(s) && FreeToUse(s, msg))
+        {
+            UseFree(s, msg); // nichts wird verbraucht, also rückt auch nichts nach (Content/Modes)
+            return;
+        }
         var held = IsUse(msg) && s.Refill ? s.Inventory.SelectedStack : ItemStack.Empty;
         if (held.IsEmpty || Bags.Is(held.Id) || SpareFor(s.Inventory, held) < 0) // ohne Ersatz braucht es nichts davon zu zählen
         {
@@ -123,6 +128,7 @@ public sealed partial class GameServer
         if (s.Dead || m.Slot >= Inventory.HotbarSize || !InRange(s, m.Pos)) return; // nur ansehen: auch im Händlerlager
         int from = PickBlock.Find(s.Inventory, _world.GetBlock(m.Pos));
         if (from >= Inventory.FirstContent) s.Inventory.Move(from, m.Slot);
+        else if (from < 0 && Creative(s)) GivePicked(s, m);
         SendInventory(s); // auch wenn nichts ging: Das Spiel hat den Platz schon gewählt
     }
 

@@ -169,8 +169,8 @@ Beendet
 	Ended
 Befehle: /wer, /zeit, /temperatur, /regel [Name], /leben, /karte, /feuer, /rezepte
 	Commands: /list, /time, /temp, /rule [name], /lives, /map, /fire, /recipes
-Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>
-	Commands: /list, /time, /time <hour> or /time day|noon|evening|night, /give <item> [amount] [player], /heal [player], /feed [value] [player], /damage <amount> [player], /spawn <kind> [amount], /tp <x> <y> <z> [player], /rule [name] [setting], /lives [number] [player], /map on|off or /map color|parchment, /fire on|off, /say <text>
+Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben [Spieler]
+	Commands: /list, /time, /time <hour> or /time day|noon|evening|night, /give <item> [amount] [player], /heal [player], /feed [value] [player], /damage <amount> [player], /spawn <kind> [amount], /tp <x> <y> <z> [player], /rule [name] [setting], /lives [number] [player], /map on|off or /map color|parchment, /fire on|off, /say <text>, /gamemode creative|survival [player]
 Befehle: list, save, status, stop, help, außerdem zeit, gib, sag
 	Commands: list, save, status, stop, help, plus time, give, say
 Beim Benutzen mitgehalten: mehr auf einmal, mit dem Eimer nur ein Liter.
@@ -874,6 +874,8 @@ Feuerholzstapel: {0} von {1}.
 # {0} c.Slots[1].Count, {1} FireRules.FirepitWood
 Feuerstelle im Bau: {0} von {1} Feuerholz.
 	Unfinished campfire: {0} of {1} firewood.
+Flugart wechseln
+	Change flight mode
 # {0} n
 Form mit {0} Bytes
 	Shape with {0} bytes
@@ -1168,6 +1170,14 @@ Info-Tafel
 	Info board
 Bildrate anzeigen
 	Show frame rate
+Kreativ: etwas langsamer
+	Creative: a little slower
+Kreativ: etwas schneller
+	Creative: a little faster
+Kreativ: langsamer
+	Creative: slower
+Kreativ: schneller
+	Creative: faster
 Zeigt oben links, wie viele Bilder je Sekunde das Spiel gerade zeichnet.
 	Shows in the top left how many frames per second the game is drawing.
 # {0} Whole(st.Inside)
@@ -2248,6 +2258,8 @@ Zu kalt ({0} °C): {1} erst ab {2} °C.
 # {0} Metals.Name(Metals.IngotMetal(held.Id)!.Value), {1} Forging.WorkableFrom(Metals.IngotMetal(held.Id)!.Value):0
 Zu kalt zum Walzen: {0} braucht {1} °C.
 	Too cold for rolling: {0} needs {1} °C.
+Zu Luppe und Blasenstahl passt kein Barren.
+	No ingot can be added to a bloom or to blister steel.
 zu tief gefallen
 	fell too far
 Zu viele Aufträge
@@ -2262,6 +2274,8 @@ Zu viele Nachrichten auf einmal
 # {0} wire.Length:0, {1} Overheads.MaxSpan
 Zu weit: {0} Blöcke, höchstens {1}. Dazwischen gehört noch ein Mast.
 	Too far: {0} blocks, at most {1}. You need another pole in between.
+Zu wenig Metall für diese Vorlage.
+	Not enough metal for this pattern.
 # {0} Smithing.CokeCoalPerBatch
 Zu wenig Steinkohle oder Braunkohle (mindestens {0}).
 	Not enough hard coal or lignite (at least {0}).
@@ -2299,6 +2313,8 @@ Zum Verbinden brauchst du Nähzeug.
 	You need a sewing kit to join them.
 Zwei Portionen Obst reichen.
 	Two portions of fruit are enough.
+Zweimal Springen schaltet das Fliegen ebenfalls an und aus.
+	Jumping twice also turns flying on and off.
 Zwischen den Walzen liegt schon etwas.
 	There is already something between the rollers.
 # {0} BlockRegistry.Get(_world.GetBlock(wall)).Name, {1} wall.X, {2} wall.Y, {3} wall.Z

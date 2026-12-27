@@ -1761,8 +1761,8 @@ Gleis mit Haltetafel: Hier halten Züge zum Laden und Entladen.
 glühendes Metall kühlt {0} ab
 	glowing metal cools {0}
 # {0} Forging.VoxelsPerIngot
-Glühendes Metall mit Rechtsklick auflegen, Vorlage wählen und mit dem Hammer Würfel für Würfel formen: Schlagen streckt, Stauchen schiebt, Trennen schlägt ab. Ein Barren sind {0} Würfel.
-	Right-click to put glowing metal on it, choose a pattern and shape it cube by cube with the hammer: “Strike” stretches, “Push in” shifts, “Cut off” knocks away. One ingot is {0} cubes.
+Glühendes Metall mit Rechtsklick auflegen, Vorlage wählen und mit dem Hammer Würfel für Würfel formen: Der schwere Schlag treibt das Metall auseinander, Stauchen schiebt, Trennen schlägt ab. Ein Barren sind {0} Würfel.
+	Right-click to put glowing metal on it, choose a pattern and shape it cube by cube with the hammer: the heavy hit drives the metal apart, upsetting pushes it, splitting knocks it off. One ingot is {0} cubes.
 Glühlampen
 	Light bulbs
 glüht dunkelrot
@@ -3683,8 +3683,6 @@ Schilfhalm
 	Reed stalk
 Schlacke aus dem Hochofen, in der Mühle gemahlen; auf den Acker gestreut füllt es Phosphor auf
 	Slag from the blast furnace, ground in the mill; spread on farmland, it replenishes phosphorus
-Schlagen
-	Strike
 Schleppnetz
 	Trawl net
 # {0} Extracting.FrameSlots, {1} Extracting.LitersPerFrame:0.##, {2} Extracting.Demand
@@ -3841,6 +3839,8 @@ Schwerer Meißel: hält doppelt so lange und schont den Hammer
 	Heavy chisel: lasts twice as long and is easier on the hammer
 Schwerer Revolver
 	Heavy revolver
+Schwerer Schlag
+	Heavy hit
 # {0} m.Name + Words(part).Word
 Schwerer {0}
 	Heavy {0}
@@ -4028,8 +4028,14 @@ starke Gerbbrühe
 	strong tanning liquor
 Starke Gerbbrühe (Liter)
 	Strong tanning liquor (liters)
-Stauchen
-	Push in
+Stauchen hoch
+	Upset up
+Stauchen links
+	Upset left
+Stauchen rechts
+	Upset right
+Stauchen runter
+	Upset down
 Stecken im Sand von Flüssen und Seen. Abgebaut geben sie Muschelfleisch, manchmal auch Kalk aus den Schalen.
 	Stuck in the sand of rivers and lakes. Gives mussel meat when broken, sometimes lime from the shells too.
 Steckt in der Tiefe im Sand und fängt mit seinen Fiedern, was vorbeitreibt.
@@ -4523,8 +4529,8 @@ Vorderseite nach {0}
 	Front faces {0}
 vorschlaghammer
 	sledgehammer
-Vorschlaghammer: trifft am Amboss 5 × 5 statt 3 × 3 Felder und schlägt schwer zu; zweihändig, ohne Schild
-	Sledgehammer: hits 5 × 5 instead of 3 × 3 squares on the anvil and strikes hard; two-handed, no shield
+Vorschlaghammer: zerkleinert Klumpen mit einem Schlag und schlägt schwer zu; zweihändig, ohne Schild
+	Sledgehammer: crushes lumps with a single blow and strikes hard; two-handed, no shield
 Wach
 	Ready
 Wach, keine Tür daneben

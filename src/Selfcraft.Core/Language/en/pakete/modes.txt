@@ -1,0 +1,71 @@
+/gamemode kreativ <Spieler> schaltet jemand anderen um.
+	/gamemode creative <player> switches someone else.
+/gamemode kreativ und /gamemode überleben, kurz /gm 2 und /gm 1.
+	/gamemode creative and /gamemode survival, or /gm 2 and /gm 1 for short.
+Abbauen geht sofort, auch mit leerer Hand; der Block gibt dabei nichts her.
+	Blocks break at once, even with an empty hand, and drop nothing.
+creative
+	=
+Fliegen
+	Flying
+Flugart unbekannt
+	Unknown flight mode
+Im Inventar (~inventory~) hat die Liste rechts alle Gegenstände, jeden Baustoff einzeln, mit Suchfeld. Herstellraster und Tascheninhalt sind solange nicht zu sehen.
+	In the inventory (~inventory~) the list on the right has every item, each building material on its own, with a search box. The crafting grid and the contents of your bags are not shown meanwhile.
+Im Kreativmodus baust du ohne Grenzen: alles, was es gibt, kein Hunger und kein Schaden. Dein Gepäck ist dasselbe wie im Überleben: Was du nimmst oder verbaust, bleibt auch danach so. Leben, Sättigung und Wirkungen kommen beim Zurückschalten wieder, wie sie waren.
+	In creative mode you build without limits: everything there is, no hunger and no damage. You carry the same things as in survival: what you take or build with stays that way afterwards. Health, satiety and effects come back as they were when you switch back.
+Kreativinventar
+	Creative inventory
+Kreativinventar: unbekannt
+	Creative inventory: unknown
+Kreativmodus
+	Creative mode
+Linksklick nimmt einen vollen Stapel, Rechtsklick ein Stück, Umschalt und Linksklick legt ihn gleich ins Inventar.
+	Left-click takes a full stack, right-click a single piece, Shift and left-click puts the stack straight into the inventory.
+Gesetzte Blöcke und Saatgut werden nicht verbraucht, und nichts nutzt sich ab. Einlegen, Gießen, Füttern und Schießen verbrauchen wie im Überleben.
+	Blocks you place and seeds you sow are not used up, and nothing wears out. Putting things in, pouring, feeding and shooting use things up as in survival.
+So geht es: /gamemode kreativ|überleben [Spieler]
+	Usage: /gamemode creative|survival [player]
+Spielmodus unbekannt
+	Unknown game mode
+Spielmodus: Kreativ.
+	Game mode: creative.
+Spielmodus: Überleben.
+	Game mode: survival.
+Tiere und Monster beachten dich nicht.
+	Animals and monsters do not notice you.
+Umschalten dürfen nur der Besitzer der Welt und Admins, Gäste nicht.
+	Only the owner of the world and admins may switch, guests may not.
+Was du in der Hand hältst und in die Liste klickst, verschwindet. Eine volle Tasche bleibt.
+	What you hold and click into the list disappears. A full bag stays.
+Wechseln
+	Switching
+Wem? An der Konsole so: gamemode kreativ <Spieler>
+	Who? On the console like this: gamemode creative <player>
+Zweimal ~jump~ schaltet das Fliegen an und aus.
+	Press ~jump~ twice to turn flying on and off.
+# {0} target.Name
+{0} ist im Kreativmodus.
+	{0!} is in creative mode.
+# {0} target.Name
+{0} ist im Überlebensmodus.
+	{0!} is in survival mode.
+# {0} target.Name
+{0} ist jetzt im Kreativmodus.
+	{0!} is now in creative mode.
+# {0} target.Name
+{0} ist jetzt im Überlebensmodus.
+	{0!} is now in survival mode.
+# {0} target.Name, {1} now
+{0}: Spielmodus {1}.
+	{0!}: game mode {1}.
+~flymode~ wechselt die Flugart: aus, Fliegen, Fliegen durch Blöcke.
+	~flymode~ changes the flight mode: off, flying, flying through blocks.
+~flyslower~ langsamer, ~flyfaster~ schneller, in kleinen Schritten mit ~flyslowerfine~ und ~flyfasterfine~. Das Tempo zählt auch beim Gehen.
+	~flyslower~ is slower, ~flyfaster~ faster, in small steps with ~flyslowerfine~ and ~flyfasterfine~. The speed also applies to walking.
+~jump~ steigt, ~sneak~ sinkt, ~sprint~ ist doppelt so schnell.
+	~jump~ rises, ~sneak~ sinks, ~sprint~ is twice as fast.
+~pickblock~ holt den angesehenen Block in die Hand, auch wenn du keinen hast.
+	~pickblock~ puts the block you look at into your hand, even if you have none.
+Kein Platz im Gepäck.
+	There is no room in your inventory.

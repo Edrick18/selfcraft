@@ -342,7 +342,7 @@ public enum ToolForm : byte
     Karst,       // Karst: drei Felder lockern
     Cleaver,     // Hackmesser: mehr beim Ausnehmen
     Longsword,   // Langschwert: weiter und härter, aber langsamer
-    Sledge,      // Vorschlaghammer: 5 × 5 am Amboss
+    Sledge,      // Vorschlaghammer: zerkleinert mit einem Schlag, schlägt schwer zu
     Sickle,      // Sichel: eine Pflanze, mehr Ertrag
     Heavy,       // schwere Zange, schwerer Meißel: halten länger
     Club,        // Keule

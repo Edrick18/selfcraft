@@ -115,7 +115,7 @@ public sealed partial class GameServer
                 c.Slots[ContainerRules.AnvilInputSlot] = stack.WithCount(1);
                 if (remembered is not null && remembered.Input == stack.Id) StartPiece(c, remembered);
                 break;
-            case AnvilFeed.Add when JoinIngot(c, piece!, stack):
+            case AnvilFeed.Add when piece!.AddIngot(): // Greifer oder Trichter legen nach; das Stück behält seine Wärme
                 break;
             default:
                 return stack;

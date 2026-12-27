@@ -20,6 +20,18 @@ public partial class Probe
         await ClearHotbar(s);
         int Count(ushort id) => s.Client.Inventory.CountOf(id);
         int Slot(ushort id) => Array.FindIndex(s.Client.Inventory.Snapshot(), x => x.Id == id);
+        // Umschalt-Klick aus der Esse legt zuerst in die Taschen; in die Hand nimmt man nur, was in der Schnellleiste liegt
+        async Task HotIntoHand(ushort id, int heat)
+        {
+            int At() => Array.FindIndex(s.Client.Inventory.Snapshot(), x => x.Id == id && Heat.Of(x) > heat);
+            if (At() >= Inventory.HotbarSize)
+            {
+                s.Client.ClickSlot(SlotArea.Inventory, At(), 2);
+                await Until(() => At() < Inventory.HotbarSize, 3, "glühender Barren in der Schnellleiste");
+            }
+            s.Client.SelectSlot(At());
+            await Seconds(0.1);
+        }
         ushort cu = Metals.Ingot(Metal.Copper), hammer = Metals.Tool(Metal.Copper, MetalTool.Hammer), mattock = ToolForms.Of(Metal.Copper, ToolForm.Mattock); // braucht zwei Barren
         var given = new[] { cu, ItemIds.Charcoal, ItemIds.FireDrill, hammer };
         var before = given.ToDictionary(id => id, Count);
@@ -69,9 +81,7 @@ public partial class Probe
         await Seconds(0.2);
 
         // Auflegen: die kleine Vorlagenwahl erscheint (Amboss-Umbau, Teil C)
-        int hot = Array.FindIndex(s.Client.Inventory.Snapshot(), x => x.Id == cu && Heat.Of(x) > 700);
-        s.Client.SelectSlot(hot);
-        await Seconds(0.1);
+        await HotIntoHand(cu, 700);
         s.Client.UseBlock(anvil);
         await Until(() => s.AnvilPicker.IsOpen && s.Client.Smith is { } v && v.Item.Id == cu && s.AnvilView.VoxelsAt(anvil) == Forging.VoxelsPerIngot,
             3, "Vorlagenwahl offen, Barren auf dem Amboss");
@@ -83,14 +93,13 @@ public partial class Probe
             "Vorlage Keilhaue gewählt, Umriss zu sehen");
 
         // Zweiten glühenden Barren mit Rechtsklick nachlegen, dann den Hammer in die Hand
-        s.Client.SelectSlot(Array.FindIndex(s.Client.Inventory.Snapshot(), x => x.Id == cu && Heat.Of(x) > 600));
-        await Seconds(0.1);
+        await HotIntoHand(cu, 600);
         s.Client.UseBlock(anvil);
         await Until(() => s.Client.PieceOn(anvil)?.Volume == 2 * Forging.VoxelsPerIngot, 3, "zweiter Barren nachgelegt");
         s.Client.SelectSlot(Slot(hammer));
         await Seconds(0.1);
 
-        // F öffnet die Modus-Wahl; „Schlagen“ wählen
+        // F öffnet die Modus-Wahl; „Schwerer Schlag“ wählen
         s.Player.Body.Position = new Vec3d(anvil.X + 0.5, feet.Y, anvil.Z + 1.9);
         await AimAt(s, anvil, 8.5, Anvils.Top + 3.5, 7.5);
         await Tap(Godot.Key.F);
@@ -141,14 +150,15 @@ public partial class Probe
         foreach (var m in plan.Take(part))
         {
             s.Client.SmithMove(anvil, m);
-            expected.Apply(m.Mode, m.X, m.Y, m.Dir, m.Layer);
+            if (m.AddIngot) expected.AddIngot();
+            else expected.Apply(m.Mode, m.X, m.Y, m.Dir, m.Layer);
         }
         await Until(() => s.Client.PieceOn(anvil) is { } p && p.Voxels.SequenceEqual(expected.Voxels), 5, "zwei Drittel geschmiedet");
         await AimAt(s, anvil, 8, Anvils.Top, 8);
         await Seconds(0.5);
         var (missing, extra) = s.AnvilView.OutlineAt(anvil);
         Note($"Amboss: {s.Client.PieceOn(anvil)!.Wrong()} Würfel falsch (grün {missing}, lila {extra}); Blickziel: {s.Hud.LookAtText}");
-        if (!s.Hud.LookAtText.Contains("Würfel falsch") || !s.Hud.LookAtText.Contains("Schlagen")) throw new Exception("Blickziel am Amboss ohne Stand");
+        if (!s.Hud.LookAtText.Contains("Würfel falsch") || !s.Hud.LookAtText.Contains("Schwerer Schlag")) throw new Exception("Blickziel am Amboss ohne Stand");
         Shot("59_schmieden");
 
         // Rechtsklick mit dem Hammer dreht das Stück

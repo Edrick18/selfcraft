@@ -319,6 +319,7 @@ public partial class PlayerController : Node3D
     private void Act(InputEvent e)
     {
         int sel = _client.Inventory.Selected;
+        if (ModeKey(e)) return; // Kreativmodus (PlayerController.Modes.cs)
         if (KeyMap.Pressed(GameAction.PickBlock, e)) PickTarget(); // PlayerController.Bags.cs
         else if (KeyMap.Pressed(GameAction.NextSlot, e)) _client.SelectSlot(sel >= Inventory.HotbarSize ? 0 : (sel + 1) % Inventory.HotbarSize); // von einem Taschenplatz zurück in die Leiste
         else if (KeyMap.Pressed(GameAction.PrevSlot, e)) _client.SelectSlot(sel >= Inventory.HotbarSize ? Inventory.HotbarSize - 1 : (sel + Inventory.HotbarSize - 1) % Inventory.HotbarSize);
@@ -374,6 +375,7 @@ public partial class PlayerController : Node3D
         bool aboard = SitOnChair(input, delta) | RideWagon(delta) | SitInBoat(delta) | RideMount(input, delta); // im Boot, auf einem Möbel und im Sattel bestimmt der Platz, wo man ist
         if (aboard || _client.Sleeping is not null) dt = 0; // wer schläft, liegt still: Der Körper hebt sich erst beim Aufstehen auf die Liegefläche
         var before = _body.Position;
+        PrepareFlight(aboard); // PlayerController.Modes.cs
 
         // In Schritten von höchstens 1/60 s rechnen, damit Zusammenstöße bei wenigen Bildern genau bleiben.
         while (dt > 0)
@@ -390,7 +392,7 @@ public partial class PlayerController : Node3D
         if (_attackTimer > 0) _attackTimer -= delta;
         StepSwing(delta, active); // PlayerController.Melee.cs
         if (active) HandleBlockActions(delta);
-        else { _breaking = null; _eatProgress = 0; StopTreat(); StopButcher(); StopTend(); StopPan(); StopDraw(); StopBench(); }
+        else { _breaking = null; _creativeDig = 0; _eatProgress = 0; StopTreat(); StopButcher(); StopTend(); StopPan(); StopDraw(); StopBench(); }
         UpdateNodes();
         UpdateHeld(delta);
         ShowOwnFigure();
@@ -876,8 +878,7 @@ public partial class PlayerController : Node3D
             if (AimingAtAnvil(out var aloneAt) && _client.Anvils.TryGetValue(aloneAt, out var alone) && AutoMark(alone) is { } next) StrikeAim = (aloneAt, next);
         }
         else if (AnvilTarget is { } at && AimingAtAnvil(out var struckAt) && _client.Anvils.TryGetValue(struckAt, out var piece) && piece.Recipe >= 0
-            && AnvilMarks.Strike(piece.Voxels, SmithMode, at.Hit.X, at.Hit.Y, at.Hit.Layer, at.Push,
-                ToolForms.StrikeRadius(ItemRegistry.Tool(_client.Inventory.SelectedStack.Id))) is { } mark)
+            && AnvilMarks.Strike(piece.Voxels, SmithMode, at.Hit.X, at.Hit.Y, at.Hit.Layer, UpsetDir(struckAt)) is { } mark)
         {
             // zu kaltes Metall nimmt keinen Schlag an: Rahmen rot
             bool cold = Forging.PieceMetal(piece.Item.Id) is { } metal && Heat.Of(piece.Item) < Forging.WorkableFrom(metal);
@@ -969,7 +970,7 @@ public partial class PlayerController : Node3D
             _client.AnvilHit(anvil);
             return false;
         }
-        _client.SmithAction(SmithActionKind.Hammer, anvil, t.Hit.X, t.Hit.Y, SmithMode, t.Push, layer: t.Hit.Layer);
+        _client.SmithAction(SmithActionKind.Hammer, anvil, t.Hit.X, t.Hit.Y, SmithMode, UpsetDir(anvil), layer: t.Hit.Layer);
         AnvilStruck?.Invoke(anvil);
         return true;
     }
@@ -1000,7 +1001,7 @@ public partial class PlayerController : Node3D
         if (AimingAtAnvil(out _))
         {
             if (_attackTimer > 0) return;
-            _attackTimer = SmithMode == SmithMode.Auto ? AutoWork.SmithSeconds : 0.3;
+            _attackTimer = SmithMode == SmithMode.Auto ? AutoWork.SmithSeconds : Forging.StrikeSeconds;
             StrikeAnvil();
             return;
         }
@@ -1590,8 +1591,8 @@ public partial class PlayerController : Node3D
             }
         }
 
-        // Am Amboss von selbst: Linksklick halten schlägt im Takt weiter, solange ein Stück mit Vorlage darauf liegt
-        if (SmithMode == SmithMode.Auto && _attackTimer <= 0 && ControlsActive && KeyMap.Held(GameAction.Attack)
+        // Am Amboss: Linksklick halten schlägt im Takt weiter, solange ein Stück mit Vorlage darauf liegt (von Hand: auf den anvisierten Würfel)
+        if ((SmithMode == SmithMode.Auto || AnvilTarget is not null) && _attackTimer <= 0 && ControlsActive && KeyMap.Held(GameAction.Attack)
             && AimingAtAnvil(out var forgeAt) && _client.Anvils.TryGetValue(forgeAt, out var onIt) && onIt.Recipe >= 0) TryAttack();
 
         // Abbauen: Taste halten, Dauer hängt von der Härte und vom Werkzeug in der Hand ab.
@@ -1603,14 +1604,15 @@ public partial class PlayerController : Node3D
         {
             var def = BlockRegistry.Get(_client.World.GetBlock(hit.Block));
             var breakTool = ItemRegistry.Tool(_client.Inventory.SelectedStack); // ein leeres Elektrowerkzeug ist wie die Hand
-            if (_breaking != hit.Block)
+            if (_client.Creative) DigAtOnce(hit.Block, def, delta); // sofort (PlayerController.Modes.cs)
+            else if (_breaking != hit.Block)
             {
                 _breaking = hit.Block;
                 _breakProgress = 0;
                 // Baum fällen dauert je nach Größe länger (Vintage Story: Widerstand aus Stämmen und Laub)
                 _breakFactor = Trees.Fells(def.Id, breakTool) ? Trees.Resistance(_client.World, Trees.Find(_client.World, hit.Block)) : 1;
             }
-            if (def.Breakable)
+            if (def.Breakable && !_client.Creative)
             {
                 // Klopfen beim Abbauen, solange die Taste gehalten wird
                 _digTimer -= delta;
@@ -1638,7 +1640,7 @@ public partial class PlayerController : Node3D
         {
             _breaking = null;
             _breakProgress = 0;
-            _digTimer = 0;
+            _digTimer = _creativeDig = 0;
         }
 
         // Bauen: einmal beim Drücken, danach wiederholt, solange die Taste gehalten wird.

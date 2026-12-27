@@ -426,38 +426,46 @@ In Regen und Schneefall kühlt alles {0}-mal so schnell ab, auf Schnee und Eis {
 	In rain and snowfall everything cools {0} times as fast, on snow and ice {1} times.
 Im vollen Tiegel erstarrt das Metall. Es bleibt darin und schmilzt im Feuer wieder.
 	In a full crucible the metal sets. It stays inside and melts again in the fire.
+Barren, Luppen und Schmiedestücke kühlen über 200 °C schnell ab (in gut zwei Minuten auf die Hälfte), darunter um ein Grad je Sekunde.
+	Ingots, blooms and smithing pieces cool fast above 200 °C (to half in a good two minutes), below that by one degree per second.
 Orange glühendes Werkzeug aus Eisen und Stahl wird im Wasser hart, siehe „Härten“.
 	Iron and steel tools that glow orange become hard when cooled in water, see “Hardening”.
 Glühendes Metall in der Hand, Rechtsklick auf den leeren Amboss: Es liegt darauf, und du wählst die Vorlage. Die Liste zeigt, wie viele Würfel und Barren sie braucht.
 	Holding glowing metal, right-click the empty anvil: the metal lies on it and you choose the pattern. The list shows how many cubes and ingots it needs.
-Linksklick mit einem Metallhammer auf einen Würfel schlägt ihn.
-	Left-click a cube with a metal hammer to strike it.
-Mit dem Hammer auf den Amboss blicken und F drücken öffnet die Modus-Wahl (dort auch mit 1, 2, 3, 4).
-	Look at the anvil with the hammer in hand and press F to open the mode menu (1, 2, 3 and 4 work there too).
-Rechtsklick mit dem Hammer dreht das Stück um 90 Grad.
-	Right-click with the hammer to turn the piece by 90 degrees.
-Rechtsklick mit einem glühenden Barren desselben Metalls legt Material nach, wenn in der Mitte Platz ist.
-	Right-click with a glowing ingot of the same metal to add material if there is room in the middle.
+Linksklick mit einem Metallhammer schlägt auf den anvisierten Würfel. Hältst du die Taste, schlägt der Hammer im Takt weiter.
+	Left-click with a metal hammer to strike the cube you aim at. Hold the button and the hammer keeps striking in rhythm.
+Mit dem Hammer auf den Amboss blicken und F drücken öffnet die Modus-Wahl (dort auch mit den Zifferntasten).
+	Look at the anvil with the hammer in hand and press F to open the mode menu (the number keys work there too).
+Rechtsklick mit dem Hammer dreht das Stück um 90 Grad, geduckt andersherum. Die Vorlage dreht sich mit.
+	Right-click with the hammer to turn the piece by 90 degrees, the other way while sneaking. The pattern turns with it.
+Rechtsklick mit einem glühenden Barren desselben Metalls legt Material nach: bis zu zwei Würfel auf jedes Feld in der Mitte, wo noch Platz ist. Zu Luppe und Blasenstahl passt kein Barren.
+	Right-click with a glowing ingot of the same metal to add material: up to two cubes on each square in the middle that still has room. No ingot can be added to a bloom or to blister steel.
 Rechtsklick mit leerer Hand nimmt das Stück herunter. Es behält seine Form, man legt es später wieder auf und schmiedet weiter.
 	Right-click with an empty hand to take the piece off. It keeps its shape, so you can put it back later and carry on forging.
-Die grünen Marken zeigen, wo Metall fehlt, die lila, wo zu viel ist. Stimmt die Form, bekommst du das fertige Stück. Ohne Zange bleibt es heiß auf dem Amboss liegen.
-	The green marks show where metal is missing, the purple ones where there is too much. When the shape is right, you get the finished piece. Without tongs it stays on the anvil, still hot.
+Die grünen Marken zeigen, wo Metall fehlt, die lila, wo zu viel ist. Stimmt jeder Würfel in allen Schichten, bekommst du das fertige Stück. Ohne Zange bleibt es heiß auf dem Amboss liegen.
+	The green marks show where metal is missing, the purple ones where there is too much. When every cube in every layer is right, you get the finished piece. Without tongs it stays on the anvil, still hot.
 Zu kaltes Metall nimmt keinen Schlag an: zurück in die Esse.
 	Metal that is too cold does not respond to blows: back into the forge with it.
-Luppen und Blasenstahl haben Schlacke: Sie fliegt beim Schlagen ab.
-	Blooms and blister steel contain slag: it flies off as you strike.
+Luppen und Blasenstahl haben Schlacke. Sie geht nur durch Trennen ab.
+	Blooms and blister steel contain slag. Only splitting gets rid of it.
 An Werkzeug und Waffen kommt beim Abnehmen ein Stock als Stiel, auch bei gegossenen. Ohne Stock im Gepäck bleibt das Stück liegen. Zange und Meißel brauchen keinen.
 	When you take off a tool or weapon, a stick is added as its handle. This also goes for cast ones. Without a stick in your inventory the piece stays where it is. Tongs and chisels don't need one.
-Der Vorschlaghammer trifft eine größere Fläche. Ein Hammer verliert nach je 3 Schlägen, die etwas bewirken, 1 Haltbarkeit.
-	The sledgehammer hits a larger area. A hammer loses 1 durability for every 3 blows that have an effect.
-streckt das Stück: hohe Stellen fließen zur Seite, Schlacke fliegt ab
-	stretches the piece: high spots flow to the sides, slag flies off
-schiebt den obersten Würfel in Schlagrichtung in das Stück
-	pushes the topmost cube into the piece in the direction of the blow
-schlägt den angeklickten Würfel weg
-	knocks off the cube you click
+Jeder Schlag auf einen Würfel kostet den Hammer 1 Haltbarkeit, auch wenn sich nichts bewegt. Schlägst du das letzte Metall weg, ist das Stück verloren.
+	Every strike on a cube costs the hammer 1 durability, even if nothing moves. If you knock away the last of the metal, the piece is lost.
+das Metall rund um den getroffenen Würfel sinkt in Lücken daneben oder spritzt auseinander. In der untersten Schicht bewirkt er nichts
+	the metal around the struck cube sinks into gaps beside it or spreads apart. It does nothing on the bottom layer
+Schwerer Schlag
+	Heavy hit
+schiebt den getroffenen Würfel, vom Blick aus gesehen, in diese Richtung
+	pushes the struck cube in that direction, as seen from where you look
+Stauchen hoch, rechts, runter, links
+	Upset up, right, down, left
+schlägt den getroffenen Würfel weg, bei Schlacke auch die Schlacke rundherum (3 × 3)
+	knocks off the struck cube, and with slag also the slag around it (3 × 3)
 linke Taste gedrückt halten, jeder Schlag trifft die richtige Stelle
 	hold the left mouse button, every blow hits the right spot
+Stauchen geht nur, wenn auf dem Würfel nichts liegt. Über der untersten Schicht rutscht er auf gleicher Höhe weiter, wenn darunter etwas liegt, klettert auf den Nachbarn, wenn hinter ihm frei ist, oder fällt ein oder zwei Felder weiter hinunter. In der untersten Schicht kann er nur auf einen Nachbarn hinauf, und nur, wenn hinter ihm nichts liegt.
+	Upsetting only works if nothing lies on the cube. Above the bottom layer it slides on at the same height if something lies underneath, climbs onto its neighbour if the space behind it is free, or drops down one or two squares further. On the bottom layer it can only climb onto a neighbour, and only if nothing lies behind it.
 Von selbst geht es ruhig voran, langsamer als im Hammerwerk. Glühende Barren aus dem Gepäck legt der Schmied selbst nach, wenn Metall fehlt. Wird das Stück zu kalt, musst du es wie sonst in die Esse bringen. Das Spiel merkt sich die Wahl.
 	Automatic mode works at a steady pace, slower than the trip hammer. If metal is missing, the smith adds glowing ingots from your inventory without being told. If the piece gets too cold, you have to take it to the forge as usual. The game remembers your choice.
 # {0} Forging.ArrowheadsPerIngot, {1} Forging.IngotsPerChainRings, {2} Forging.PlateletsPerIngot

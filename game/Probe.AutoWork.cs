@@ -118,8 +118,8 @@ public partial class Probe
         await Until(() => s.WorkModeMenu.IsOpen, 2, "Hammer-Wahl offen");
         await Seconds(0.4);
         Shot("auto_4_hammer_wahl");
-        await Tap(Key.Key4);
-        await Until(() => !s.WorkModeMenu.IsOpen && s.Player.SmithMode == SmithMode.Auto, 2, "4 wählt von selbst");
+        await Tap(Key.Key7);
+        await Until(() => !s.WorkModeMenu.IsOpen && s.Player.SmithMode == SmithMode.Auto, 2, "7 wählt von selbst");
         await Seconds(0.3);
         watch.Restart();
         LeftButton(true);

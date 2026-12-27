@@ -47,7 +47,7 @@ public static class ModePictures
             case WorkMode.KnapHand: Knap(p, knife: Workpieces.IsCarving(kind)); break;
             case WorkMode.KnapAuto: Blade(p); break;
             case WorkMode.SmithHit: Hit(p); break;
-            case WorkMode.SmithUpset: Upset(p); break;
+            case >= WorkMode.SmithUpsetUp and <= WorkMode.SmithUpsetLeft: Upset(p, WorkModes.UpsetTurn(mode)); break;
             case WorkMode.SmithSplit: Split(p); break;
             case WorkMode.SmithAuto: Forge(p); break;
         }
@@ -144,13 +144,21 @@ public static class ModePictures
         Hammer(p, 2.5f, 3.1f, 1.5f);
     }
 
-    private static void Upset(Picture p)
+    /// <summary>Ein Würfel auf dem Stück und der Pfeil, wohin er rückt, vom Blick aus: hoch, rechts, runter oder links.</summary>
+    private static void Upset(Picture p, int turn)
     {
         Anvil(p);
         for (int z = 0; z < 3; z++)
         for (int x = 0; x < 5; x++) p.Cube(x, 0, z, Hot);
-        p.Cube(0, 1, 1, Hot);
-        p.Slide(1.3f, 1.5f, 3.4f, 1.0f);
+        p.Cube(2, 1, 1, Added);
+        const float reach = 2.2f;
+        switch (turn)
+        {
+            case 0: p.Arrow(2.5f, 2.5f, 1.5f, 0, reach); break;
+            case 1: p.Arrow(2.5f, 2.9f, 1.5f, reach, 0); break;
+            case 2: p.Arrow(2.5f, 2.5f + reach / 0.866f, 1.5f, 0, -reach); break; // von oben auf den Würfel zu
+            default: p.Arrow(2.5f, 2.9f, 1.5f, -reach, 0); break;
+        }
     }
 
     private static void Split(Picture p)
@@ -195,14 +203,6 @@ public static class ModePictures
             (float, float) At(float along, float side) => (ox + dx * along - dy * side, oy + dy * along + dx * side);
             const float w = 0.28f, head = 0.75f;
             _signs.Add(([At(0, -w), At(length - head, -w), At(length - head, -head * 0.9f), At(length, 0), At(length - head, head * 0.9f), At(length - head, w), At(0, w)], null));
-        }
-
-        /// <summary>Flacher Pfeil auf Höhe <paramref name="y"/> entlang der langen Seite.</summary>
-        public void Slide(float x, float z, float length, float y)
-        {
-            const float w = 0.24f, head = 0.8f;
-            (float, float) At(float along, float side) => Flat(x + along, y, z + side);
-            _signs.Add(([At(0, -w), At(length - head, -w), At(length - head, -head * 0.85f), At(length, 0), At(length - head, head * 0.85f), At(length - head, w), At(0, w)], y + 0.02f));
         }
 
         /// <summary>Pfeil rundum auf dem Boden.</summary>
