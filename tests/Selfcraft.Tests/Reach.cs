@@ -72,7 +72,10 @@ internal sealed class Reach
         if (Fallen.TryGetValue((block, tool), out var known)) return known;
         var info = tool == 0 ? null : ItemRegistry.Tool(tool);
         var rng = new Random(block);
-        return Fallen[(block, tool)] = [.. Enumerable.Range(0, 12).SelectMany(i => BlockDrops.Roll(block, info, i == 0 ? new Lucky() : rng)).Select(s => s.Id).Distinct()];
+        var falls = Enumerable.Range(0, 12).SelectMany(i => BlockDrops.Roll(block, info, i == 0 ? new Lucky() : rng)).Select(s => s.Id);
+        // Im Schleichen bricht man Fels ganz heraus (GameServer.HandleBreak)
+        if (BlockDrops.RockOf(block) is var whole and not 0 && BlockDrops.CanHarvest(BlockRegistry.Get(block), info)) falls = falls.Append(whole);
+        return Fallen[(block, tool)] = [.. falls.Distinct()];
     }
 
     private static readonly Lazy<Dictionary<ushort, string>> World = new(() =>

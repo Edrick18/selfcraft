@@ -73,6 +73,21 @@ public static class BlockDrops
     /// Was fällt (zufällig, je nach Werkzeug). <paramref name="cropYield"/> mindert bei Feldfrüchten alles außer den Samen (wild ein Viertel,
     /// Kälte- und Hitzeschaden).
     /// </summary>
+    /// <summary>
+    /// Gestein, das beim Abbauen in Brocken zerfällt (Vintage Story: rock.json, 2,5 ± 0,5 Steine). Obsidian und Bauxit geben
+    /// ihre eigenen Brocken (OreDrops).
+    /// </summary>
+    public static bool Crumbles(ushort block) => System.Array.IndexOf(World.Rocks.All, block) >= 0
+        || Content.OreIds.IsRock(block) && block != Content.OreIds.BauxiteRock;
+
+    /// <summary>Der ganze Felsblock, den ein Block im Schleichen hergibt (Findling und Gemeißeltes: ihr Gestein), sonst 0.</summary>
+    public static ushort RockOf(ushort block)
+    {
+        if (Chiseled.Is(block) && block != BlockIds.Construct) block = Chiseled.MaterialOf(block);
+        if (World.Rocks.IsErratic(block)) block = BlockRegistry.Get(block).Drop;
+        return Crumbles(block) ? block : (ushort)0;
+    }
+
     public static List<ItemStack> Roll(ushort blockId, ToolInfo? tool, Random rng, double cropYield = 1)
     {
         // Umbau Schritt 7, Teil 4: gemeißelt gibt es, was der volle Block des Materials gäbe; die Form geht verloren,
@@ -87,6 +102,12 @@ public static class BlockDrops
         if (Wrecks.Is(blockId)) return Wrecks.Drops(blockId, tool?.Kind == ToolKind.Axe, rng); // Trümmer: Feuerholz, lose Steine oder nichts
         if (TorchHolders.TorchIn(blockId) is var held and not 0) Add(list, held, 1); // die Fackel aus dem Halter; der Halter folgt unten
         if (Furniture.CoverOf(blockId) is var cover and not 0) Add(list, cover, 1); // Bezug des Stuhls, Fell vom Hocker; das Möbel folgt unten
+        if (RockOf(blockId) != 0)
+        {
+            Add(list, ItemIds.StoneChunk, Amount(rng, 2.5, 0.5));
+            if (blockId == Content.OreIds.Chert && rng.NextDouble() < 0.35) list.Add(new ItemStack(ItemIds.Flint, 1));
+            return list;
+        }
         bool knife = tool?.Kind == ToolKind.Knife;
         switch (blockId)
         {

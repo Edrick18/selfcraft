@@ -79,3 +79,5 @@ Feuerstein steckt gleich unter der Erde in Sandstein, Kalkstein, Kreide und Schi
 	Flint is found just below the soil in sandstone, limestone, chalk and slate.
 Tropfsteine wachsen am dichtesten unter Kalkstein, Kreide, Marmor und Sandstein.
 	Dripstones grow most densely below limestone, chalk, marble and sandstone.
+Beim Abbauen zerfällt Fels in 2 bis 3 Steinbrocken. Wer dabei schleicht, bricht den Block ganz heraus.
+	Mined rock crumbles into 2 to 3 stone chunks. Sneak while mining to break the block out whole.

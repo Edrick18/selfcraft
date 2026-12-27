@@ -38,7 +38,7 @@ public static class MasonryTests
         for (int i = 0; i < Masonry.Rocks.Length; i++)
         {
             ushort rock = Masonry.Rocks[i];
-            Assert.True(BlockDrops.Roll(rock, ItemRegistry.Tool(pick), new Random(4)) is [var got] && got == S(rock), $"{BlockRegistry.Get(rock).Name}: behält beim Abbauen seine Art");
+            Assert.True(BlockDrops.RockOf(rock) == rock && BlockDrops.Roll(rock, ItemRegistry.Tool(pick), new Random(4)) is [{ Id: ItemIds.StoneChunk }], $"{BlockRegistry.Get(rock).Name}: behält beim Abbauen seine Art");
             Assert.True(Crafted(ItemIds.Mortar, chisel, 0, rock, rock, 0, rock, rock)?.Output == S(Masonry.Ashlar(i), 4), "Quader aus genau diesem Gestein");
             Assert.True(Crafted(BlockIds.Sand, chisel, 0, rock, rock, 0, rock, rock)?.Output == S(Masonry.Polished(i), 4), "polierter Stein aus genau diesem Gestein");
             Assert.True(Crafted(ItemIds.Mortar, chisel, 0, rock, rock, 0, rock, Masonry.Rocks[(i + 1) % Masonry.Rocks.Length]) is null, "Gestein nicht gemischt");
@@ -348,7 +348,7 @@ public static class MasonryTests
         foreach (var d in Dyes.All)
         {
             var ways = Recipes.All.Where(r => r.Output.Id == ItemIds.DyeOf(d)).ToList();
-            Assert.True(ways.Count > 0 && ways.All(r => r.Id is >= 2300 and < 2350 && r.Tool == ToolKind.None), $"{Dyes.Noun(d)}: Rezept im eigenen Bereich, ohne Werkzeug");
+            Assert.True(ways.Count > 0 && ways.All(r => (r.Id is >= 2300 and < 2350 || d == Dye.White) && r.Tool == ToolKind.None), $"{Dyes.Noun(d)}: Rezept im eigenen Bereich, ohne Werkzeug");
             foreach (ushort pigment in DyeItems.PigmentsOf(d))
                 foreach (ushort clay in new[] { ItemIds.ClayBall, ItemIds.RedClayBall })
                     Assert.True(Crafted(pigment, pigment, clay)?.Output == S(ItemIds.DyeOf(d), DyeItems.PerPigment), $"zwei {ItemRegistry.Get(pigment).Name} und Ton geben {Dyes.Noun(d)}");

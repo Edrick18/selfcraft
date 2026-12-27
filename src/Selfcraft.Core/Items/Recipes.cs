@@ -571,6 +571,11 @@ public static class Recipes
         ushort stone = ItemIds.StoneChunk;
         yield return new(41, new ItemStack(BlockIds.Forge, 1), [stone, AnyClay, stone, stone, stone, stone, stone, stone])
             { Shape = "###/#_#/###", Amounts = [4, 4, 4, 4, 4, 4, 4, 4] };
+        // Vintage Story (forge.json): 7 Bruchsteine in U-Form, jede Gesteinsart; hier Trockenmauer oder Felsblock
+        ushort wall = AnyRockWall;
+        yield return new(9001, new ItemStack(BlockIds.Forge, 1), [wall, wall, wall, wall, wall, wall, wall]) { Shape = "#_#/#_#/###" };
+        // Vintage Story (cobblestone.json): 8 Steine um einen Ton geben 2 Bruchstein
+        yield return new(9002, new ItemStack(BlockIds.DryStoneWall, 2), [stone, stone, stone, stone, AnyClay, stone, stone, stone, stone]) { Shape = "###/###/###" };
         // Rezept 42 (Amboss aus Bronze) ist seit Teil D weg (Gießen); der Eisenamboss bleibt vorläufig ein Rasterrezept, in Vintage
         // Story schweißt man ihn aus Eisenbarren und Flussmittel am Amboss
         yield return R(43, BlockIds.Anvil, 1, N(fe, 6));
@@ -824,6 +829,9 @@ public static class Recipes
     /// <summary>Vintage-Treue 8, Teil 5: Platzhalter „Ton“, der blaue Tonklumpen steht auch für den roten.</summary>
     public const ushort AnyClay = ItemIds.ClayBall;
 
+    /// <summary>Trockenmauer (unser Bruchstein) oder ein Felsblock beliebiger Art.</summary>
+    public const ushort AnyRockWall = BlockIds.DryStoneWall;
+
     /// <summary>Vintage-Treue 8, Teil 1: Platzhalter „beliebige Bretter“, die Eichenbretter stehen für alle Holzarten.</summary>
     public const ushort AnyPlanks = BlockIds.Planks;
 
@@ -856,6 +864,7 @@ public static class Recipes
         || want == AnyBoard && Boards.Is(have)
         || want == AnyNails && Nails.Is(have)
         || want == AnyClay && have == ItemIds.RedClayBall
+        || want == AnyRockWall && BlockRegistry.IsRock(have)
         || want == AnyBerry && BerryItems.IsBerry(have)
         || want == ItemIds.Hide && have == Content.Chemistry.ChemistryItems.Pelt // Paket Chemistry: ein Pelz taugt wie ein Rohfell und verdirbt nicht
         || Bowyer.Accepts(want, have)
@@ -870,6 +879,7 @@ public static class Recipes
         : want == AnyBoard ? Boards.All
         : want == AnyNails ? [.. Nails.All, .. Content.ProtectionItems.ExtraNails]
         : want == AnyClay ? [ItemIds.ClayBall, ItemIds.RedClayBall]
+        : want == AnyRockWall ? [BlockIds.DryStoneWall, .. Rocks.All]
         : want == AnyBerry ? BerryItems.Berries
         : want == ItemIds.Hide ? [ItemIds.Hide, Content.Chemistry.ChemistryItems.Pelt]
         : Ores.IsSharedChunk(want) ? Ores.ChunksLike(want)
@@ -877,7 +887,7 @@ public static class Recipes
         : IsGroup(want) ? Enumerable.Range(0, Soil.Tiers).Select(Soil.Dirt).Where(d => Accepts(want, d)) : [want];
 
     public static string IngredientName(ushort want) =>
-        want == AnySoil ? "Erde (beliebig)" : want == PoorSoil ? "Erde (karg oder mittel)" : want == AnyLog ? "Stamm (beliebig)" : want == AnyGear ? "Zahnrad (Holz oder Gusseisen)" : want == AnyPlanks ? "Bretterblock (beliebig)" : want == AnyBoard ? "Brett (beliebig)" : want == AnyNails ? "Nägel und Bänder (beliebig)" : want == AnyClay ? "Ton (blau oder rot)" : want == AnyBerry ? "Beeren (beliebig)" : want == ItemIds.Hide ? "Rohfell oder Pelz" : Ores.IsSharedChunk(want) ? $"{Ores.ChunkWord(want)} (beliebig)" : Bowyer.IsGroup(want) ? Bowyer.GroupName(want) : ItemRegistry.Get(want).Name;
+        want == AnySoil ? "Erde (beliebig)" : want == AnyRockWall ? "Trockenmauer oder Fels" : want == PoorSoil ? "Erde (karg oder mittel)" : want == AnyLog ? "Stamm (beliebig)" : want == AnyGear ? "Zahnrad (Holz oder Gusseisen)" : want == AnyPlanks ? "Bretterblock (beliebig)" : want == AnyBoard ? "Brett (beliebig)" : want == AnyNails ? "Nägel und Bänder (beliebig)" : want == AnyClay ? "Ton (blau oder rot)" : want == AnyBerry ? "Beeren (beliebig)" : want == ItemIds.Hide ? "Rohfell oder Pelz" : Ores.IsSharedChunk(want) ? $"{Ores.ChunkWord(want)} (beliebig)" : Bowyer.IsGroup(want) ? Bowyer.GroupName(want) : ItemRegistry.Get(want).Name;
 
     /// <summary>Wie viel von der Zutat im Inventar liegt (alle passenden Sorten).</summary>
     public static int CountFor(Inventory inv, ushort want, bool exact = false) => Variants(want, exact).Sum(inv.CountOf);

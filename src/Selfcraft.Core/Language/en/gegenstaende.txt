@@ -386,8 +386,8 @@ Barren
 	Ingot
 barren
 	ingot
-Basalt abbauen: im Vulkanland gleich unter der Erde; braucht eine Kupferspitzhacke
-	Mine basalt: in volcanic land, right under the soil; needs a copper pickaxe
+Basalt abbauen: im Vulkanland gleich unter der Erde; braucht eine Kupferspitzhacke; ganz bleibt der Block nur, wenn man beim Abbauen schleicht
+	Mine basalt: in volcanic land, right under the soil; needs a copper pickaxe; the block stays whole only if you mine it while sneaking
 Bastsandalen
 	Bast sandals
 # {0} BulbMinutes(10):0
@@ -1796,8 +1796,8 @@ Gewehrschaft
 	Rifle stock
 Geweih
 	Antlers
-Gewöhnlichen grauen Stein gibt es nur in alten Ruinen, dort abbauen; braucht eine Kupferspitzhacke
-	Ordinary gray stone is found only in old ruins, mine it there; needs a copper pickaxe
+Gewöhnlichen grauen Stein gibt es nur in alten Ruinen, dort abbauen; braucht eine Kupferspitzhacke; ganz bleibt der Block nur, wenn man beim Abbauen schleicht
+	Ordinary gray stone is found only in old ruins, mine it there; needs a copper pickaxe; the block stays whole only if you mine it while sneaking
 Gewölbter Ziegel aus gebranntem Ton. Für Ziegeldächer
 	Curved tile of fired clay. For tile roofs
 # {0} TeaHow
@@ -1861,8 +1861,8 @@ Golderzbrocken
 	Gold ore chunk
 Goldnugget
 	Gold nugget
-Granit abbauen: im Schild und im Hochgebirge bis obenhin, sonst tief unter allen Schichten; braucht eine Kupferspitzhacke
-	Mine granite: in the shield and the high mountains right up to the surface, elsewhere deep below all other layers; needs a copper pickaxe
+Granit abbauen: im Schild und im Hochgebirge bis obenhin, sonst tief unter allen Schichten; braucht eine Kupferspitzhacke; ganz bleibt der Block nur, wenn man beim Abbauen schleicht
+	Mine granite: in the shield and the high mountains right up to the surface, elsewhere deep below all other layers; needs a copper pickaxe; the block stays whole only if you mine it while sneaking
 Grasrock
 	Grass skirt
 Grasumhang
@@ -2328,8 +2328,8 @@ Kaktusfeige
 	Prickly pear fruit
 Kalium
 	Potassium
-Kalkstein abbauen: helle Schichten in Tafel, Becken und Karst; braucht eine Kupferspitzhacke
-	Mine limestone: pale layers in platform, basin and karst; needs a copper pickaxe
+Kalkstein abbauen: helle Schichten in Tafel, Becken und Karst; braucht eine Kupferspitzhacke; ganz bleibt der Block nur, wenn man beim Abbauen schleicht
+	Mine limestone: pale layers in platform, basin and karst; needs a copper pickaxe; the block stays whole only if you mine it while sneaking
 Kalkwasser
 	Limewater
 Kalkwasser (Liter)
@@ -3716,8 +3716,8 @@ Salzwasser aus dem Fass, zum Einlegen von Gemüse
 	Salt water from the barrel, for pickling vegetables
 Sand am Strand abbauen
 	Dig sand on the beach
-Sandstein abbauen: in den Schichten der Tafel und der Becken; braucht eine Kupferspitzhacke
-	Mine sandstone: in the layers of the platform and the basins; needs a copper pickaxe
+Sandstein abbauen: in den Schichten der Tafel und der Becken; braucht eine Kupferspitzhacke; ganz bleibt der Block nur, wenn man beim Abbauen schleicht
+	Mine sandstone: in the layers of the platform and the basins; needs a copper pickaxe; the block stays whole only if you mine it while sneaking
 Sandwich
 	=
 sauber
@@ -3757,8 +3757,8 @@ Schere
 	Shears
 Schicht übernehmen
 	Copy layer
-Schiefer abbauen: dunkle Schichten in Tafel und Becken, viel davon im Faltengürtel; braucht eine Kupferspitzhacke
-	Mine slate: dark layers in platform and basin, plenty of it in the fold belt; needs a copper pickaxe
+Schiefer abbauen: dunkle Schichten in Tafel und Becken, viel davon im Faltengürtel; braucht eine Kupferspitzhacke; ganz bleibt der Block nur, wenn man beim Abbauen schleicht
+	Mine slate: dark layers in platform and basin, plenty of it in the fold belt; needs a copper pickaxe; the block stays whole only if you mine it while sneaking
 Schieferplatte
 	Slate tile
 Schienen auf Holzschwellen. Es liegt auf festem Boden und richtet sich nach seinen Nachbarn: gerade, im Bogen oder als Steigung zu einem Gleis eine Stufe höher. Mit Gleisen in der Hand auf ein liegendes geklickt, geht die Strecke weiter.
@@ -5642,3 +5642,5 @@ Zündhütchen
 	– too much tin for bronze
 – zu wenig Zinn für Bronze
 	– too little tin for bronze
+Trockenmauer oder Fels
+	dry stone wall or rock

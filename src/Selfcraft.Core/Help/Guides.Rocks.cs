@@ -43,6 +43,7 @@ public static partial class Lexicon
             P.List(
                 "Kalkstein, Kreide und Marmor werden in der Mühle zu Kalk und dienen dem Hochofen als Zuschlag.",
                 "Aus Schiefer spaltest du Dachplatten.",
+                "Beim Abbauen zerfällt Fels in 2 bis 3 Steinbrocken. Wer dabei schleicht, bricht den Block ganz heraus.",
                 "Feuerstein steckt gleich unter der Erde in Sandstein, Kalkstein, Kreide und Schiefer.",
                 "Tropfsteine wachsen am dichtesten unter Kalkstein, Kreide, Marmor und Sandstein."),
             P.See("guide:landschaften", "guide:quader"),

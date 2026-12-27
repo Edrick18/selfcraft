@@ -169,7 +169,7 @@ public static class CraftingTests
         var pick = ItemRegistry.Tool(Metals.Tool(Metal.Copper, MetalTool.Pickaxe));
         var stone = BlockRegistry.Get(BlockIds.Stone);
         Assert.True(BlockDrops.Roll(BlockIds.Stone, null, rng).Count == 0, "Stein mit der Hand gibt nichts");
-        Assert.Equal(BlockIds.Stone, BlockDrops.Roll(BlockIds.Stone, pick, rng)[0].Id, "Stein mit Spitzhacke");
+        Assert.Equal(ItemIds.StoneChunk, BlockDrops.Roll(BlockIds.Stone, pick, rng)[0].Id, "Stein mit Spitzhacke");
         Assert.True(BlockDrops.BreakSeconds(stone, pick) is > 1.5 and < 2.5 && double.IsInfinity(BlockDrops.BreakSeconds(stone, null)), "Stein geht mit der Spitzhacke, die Hand prallt ab");
 
         // Vintage Story: Laub gibt selten Stock oder Eichensamen, Gras ohne Messer nichts, Kies keinen Feuerstein

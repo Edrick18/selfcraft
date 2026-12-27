@@ -866,7 +866,10 @@ public sealed partial class GameServer : IDisposable
         var drill = DrillDirection(s, pos, current); // solange der Block noch steht: seine getroffene Seite gibt die Richtung
         bool robbed = Facings.Base(current) is BlockIds.WildHive or BlockIds.SkepFull || current == BlockIds.BeeSwarm || HiveHasBees(pos, current);
 
-        ushort left = TakeBlock(pos, current, tool);
+        // Schleichen bricht den Felsblock ganz heraus, sonst zerfällt er in Brocken (BlockDrops.Crumbles)
+        ushort whole = s.Sneaking ? BlockDrops.RockOf(current) : (ushort)0;
+        ushort left = TakeBlock(pos, current, tool, gives: whole == 0);
+        if (whole != 0) DropFromBlock(pos, new ItemStack(whole, 1));
         DigWorm(pos, current); // Köder zum Angeln
         if (BlockDrops.Suits(def, tool) && def.Hardness >= 0.1) WearSelected(s);
         if (left == BlockIds.Construct) return; // der Rahmen trägt weiter, was auf dem Block steht
