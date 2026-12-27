@@ -62,7 +62,7 @@ public sealed partial class GameServer
             double speed = s.Boat is not null ? RowingPace(s) : s.Wagon is not null ? 0 : System.Math.Sqrt(d.X * d.X + d.Z * d.Z) / Dt / Footing.Boost(_world, s.Position); // im Boot zehrt nur das Rudern, auf Wegen geht es leichter
             s.Speed = s.Speed * 0.8 + System.Math.Min(speed, 20) * 0.2;
             var burden = BurdenOf(s);
-            s.Aim.Tick(Dt, !s.Carried && Aiming.Moves(s.Speed), Aiming.Runs(s.Speed, WalkPaceOf(s) * (1 - burden.Walk)));
+            s.Aim.Tick(Dt, !s.Carried && Aiming.Moves(s.Speed), Aiming.Runs(s.Speed, WorldRules.WalkPace(_info.Settings) * (1 - burden.Walk)));
 
             s.TemperatureTimer -= Dt;
             if (s.TemperatureTimer <= 0)
@@ -84,7 +84,7 @@ public sealed partial class GameServer
             bool buried = Falling.IsLoose(_world.GetBlock(head)); // verschüttet (GameServer.Falling.cs)
 
             // Im Schlaf läuft der Lebenstakt je Schritt der Zeit im Zeitraffer; der Schlafplatz bestimmt, wie wenig man zehrt
-            double pace = !s.Carried ? s.Speed / WalkPaceOf(s) : s.Speed; // wer in einer flinken Welt geht, zehrt nicht wie im Rennen
+            double pace = !s.Carried ? s.Speed / WorldRules.WalkPace(_info.Settings) : s.Speed; // wer in einer flinken Welt geht, zehrt nicht wie im Rennen
             var vitalsInput = new VitalsInput(pace, headInWater, s.Temperature, s.Felt, s.NearHeat, HungerFactorOf(s), RecoveryOf(s), buried, s.InSmoke, _calendar.DaysPerSecond * 24);
             bool asleep = s.SleepPos is not null;
             for (int step = LifeSteps(s); step > 0 && !s.Dead; step--)
@@ -118,7 +118,7 @@ public sealed partial class GameServer
         EntityCount = _entities.Count;
     }
 
-    private Burden BurdenOf(PlayerSession s) => ClassOf(s).Burden(s.ArmorCost.Of(s.Armor, _armorBook));
+    private Burden BurdenOf(PlayerSession s) => s.ArmorCost.Of(s.Armor, _armorBook);
 
     /// <summary>Wie viel man hier und so gerüstet zehrt: im Bett und auf dem Stuhl weniger, in schwerer Rüstung mehr.</summary>
     private double HungerFactorOf(PlayerSession s) => (s.SleepSpot?.Hunger ?? (s.Chair is null ? 1 : Furniture.SitHunger)) * (1 + BurdenOf(s).Hunger);
@@ -426,14 +426,14 @@ public sealed partial class GameServer
             _world.SetByPlayer(pos, BlockIds.BerryBush);
             BroadcastBlock(pos, BlockIds.BerryBush);
             EmitSound(Sound.Pluck, pos.Center);
-            GiveOrDrop(s, ItemIds.Berries, ClassAmount(s, Content.Classes.ClassStat.Forage, Picked(pos, _rng.Next(2, 5))), pos.Center);
+            GiveOrDrop(s, ItemIds.Berries, Picked(pos, _rng.Next(2, 5)), pos.Center);
         }
         else if (id == BlockIds.GrapeVineRipe)
         {
             _world.SetByPlayer(pos, BlockIds.GrapeVine);
             BroadcastBlock(pos, BlockIds.GrapeVine);
             EmitSound(Sound.Pluck, pos.Center, 1, 0.92f);
-            GiveOrDrop(s, ItemIds.Grapes, ClassAmount(s, Content.Classes.ClassStat.Forage, Picked(pos, _rng.Next(3, 7))), pos.Center);
+            GiveOrDrop(s, ItemIds.Grapes, Picked(pos, _rng.Next(3, 7)), pos.Center);
         }
         else if (UseWildStuff(s, pos, id)) { } // Harz absammeln (GameServer.Stuffs.cs)
         else if (!(sneak && s.UseMany) && UseWork(s, pos, id)) { } // mit Umschalt und Strg wird aus Steinen und Ton ein Haufen

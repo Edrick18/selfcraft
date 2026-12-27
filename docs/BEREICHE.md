@@ -24,7 +24,7 @@ Die Baulisten sind `items.md` und `mechaniken.md` in `E:\selfcraft_tmp\vergleich
 | 14 | Wurfwaffen und Fahrt (`Thrown`) | 22800–22999 | 17800–17999 | `TileCount` | 248 / 14 | 12800–12999 | 6400–6499 | `Content/Thrown/`, `game/content/Thrown*.cs`, `en/pakete/thrown.txt` |
 | 15 | Schutz und Mehrspieler (`Protection`) | 23000–23199 | 18000–18199 | `TileCount` | 248 / 15 | 13000–13199 | 6500–6599 | `Content/Protection/`, `game/content/Protection*.cs`, `en/pakete/protection.txt` |
 | 16 | Entdecken (`Explore`) | 23200–23399 | 18200–18399 | `TileCount` | 248 / 16 | 13200–13399 | 6600–6699 | `Content/Explore/`, `game/content/Explore*.cs`, `en/pakete/explore.txt` |
-| 17 | Klassen (`Classes`) | 23400–23599 | 18400–18599 | `TileCount` | 248 / 17 | 13400–13599 | 6700–6799 | `Content/Classes/`, `game/content/Classes*.cs`, `en/pakete/classes.txt` |
+| 17 | **gesperrt** (früher Klassen, `Classes`) | 23400–23599 | 18400–18599 | keine | 248 / 17 | 13400–13599 | 6700–6799 | `Content/Classes/` (leere Hülle) |
 | 18 | Welt und Modi (`Modes`) | 23600–23799 | 18600–18799 | `TileCount` | 248 / 18 | 13600–13799 | 6800–6899 | `Content/Modes/`, `game/content/Modes*.cs`, `en/pakete/modes.txt` |
 
 Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrücklicher Zahl eintragen):
@@ -48,7 +48,7 @@ Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrüc
 | 14 | `Thrown` | 190–199 | 241–243 | 116–119 | 1280–1299 |
 | 15 | `Protection` | 200–209 | 244–246 | 120–123 | 1300–1319 |
 | 16 | `Explore` | 210–219 | 247–249 | 124–127 | 1320–1339 |
-| 17 | `Classes` | 220–229 | 250–252 | 128–131 | 1340–1359 |
+| 17 | `Classes` (gesperrt) | 220–229 | 250–252 | 128–131 | 1340–1359 |
 | 18 | `Modes` | 230–239 | 253–255 | 132–135 | 1360–1379 |
 
 ## Inhalt je Paket
@@ -72,8 +72,12 @@ Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrüc
 | `Thrown` | Wurfwaffen und Fahrt: Schleuder, Bienengranate, Schneeball, Strohpuppe, Steinanker, Webleinen | items 2.3–2.5, 12.2, 12.3, 14.3; mechaniken 1.18 |
 | `Protection` | Schutz und Mehrspieler: Verstärken, Schloss, Land, Verwaltung | mechaniken H, items 1.6, 1.7 |
 | `Explore` | Entdecken: unterirdische Anlagen, Translokatoren, Gleiter, Beutekrüge | mechaniken I, items 12.1 |
-| `Classes` | Klassen | mechaniken F |
+| `Classes` | leer, gesperrt (siehe unten) | keine |
 | `Modes` | Welt und Modi: Kreativ, Zuschauen, Welteinstellungen, Lava, Blitzableiter | mechaniken K, items 13.1 |
+
+## Gesperrt
+
+**Paket 17 (`Classes`)** hielt die Figurenklassen (Protokoll 106 bis 110). Sie sind ausgebaut (Protokoll 111), weil der Nutzer keine Klassen will. Nummer und Bereiche oben werden **nicht neu vergeben**: Die Gegenstände 23400 (Wächterklinge) und 23401 (Wächterschild) und die Rezepte 13400–13405 können in alten Spielständen oder Programmen stehen. Beim Laden fallen die beiden Gegenstände weg, die gespeicherte Klasse wird nicht gelesen. Die leere `ClassesPack` bleibt, weil die Paketliste nach `ContentId` zählt.
 
 ## Die Bereiche
 
@@ -119,5 +123,4 @@ Diese Stellen haben keinen Haken. Wer sie braucht, ändert nur die eigene Zeile:
 - `Trade`: Silbermünzen brauchen das Silber aus `Ores`.
 - `Writing`: Pergament braucht Schere (`Tools`) oder Sieb (eigenes).
 - `Protection`: zwei Verstärkungsstufen brauchen Silber und Schwarzbronze aus `Ores`.
-- `Classes`: einzelne Werte brauchen Münzen (`Trade`), Krüge (`Explore`) und die Schleuder (`Thrown`).
 - Die Gießkanne baut `Water`, nicht `Tools`; die Schneeschaufel `Weather`; der Gleiter `Explore`; der Blitzableiter `Modes`.

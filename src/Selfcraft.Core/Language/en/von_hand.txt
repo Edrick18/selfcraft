@@ -165,10 +165,6 @@ meere
 	oceanscale
 gebirge
 	upheaval
-klassen
-	classes
-klassenrezepte
-	classrecipes
 # Kopfzeilen von Tabellen, in denen ein Wort etwas anderes heißt als sonst
 Schild|fängt je Schlag|vom Geschoss|Laufen beim Blocken|hält
 	Shield|Stops per blow|Per projectile|Walking while blocking|Lasts

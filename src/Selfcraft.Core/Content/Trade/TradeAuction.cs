@@ -97,6 +97,17 @@ public sealed class AuctionHouse
         return AuctionResult.Collected;
     }
 
+    /// <summary>
+    /// Beim Laden: Ware, die es nicht mehr gibt (etwa die Wächterwaffen der ausgebauten Klassen), fällt weg. Das Geld für schon Verkauftes bleibt
+    /// abzuholen; die Zeile zeigt dann eine Münze.
+    /// </summary>
+    public void DropUnknown()
+    {
+        Auctions.RemoveAll(a => a.State != AuctionState.Sold && !ItemRegistry.Known(a.Item));
+        foreach (var a in Auctions)
+            if (!ItemRegistry.Known(a.Item)) (a.Item, a.Count, a.Data, a.Extra) = (TradeIds.Coin, 1, 0, 0);
+    }
+
     /// <summary>Was abgelaufen ist, wartet beim Anbieter. True, wenn sich etwas geändert hat.</summary>
     public bool Expire(double day)
     {

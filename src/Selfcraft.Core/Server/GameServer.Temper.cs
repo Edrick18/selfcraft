@@ -126,7 +126,6 @@ public sealed partial class GameServer
         {
             Distance = far, YoungDistance = youngFar, Range = Hunger.PersonRange(e.Kind, AirAt(pos)), Fed = fed, Left = left, Pack = !left && PackHunts(e, b, person), Health = e.Health / def.Health, Pace = PaceOf(person, System.Math.Sqrt(step.X * step.X + step.Z * step.Z) / (DecideTicks * Dt)), Closing = closing,
             Seen = far < PersonRange && SeesTarget(pos + new Vec3d(0, def.Height * 0.85, 0), person),
-            Keen = ClassFactor(person, Content.Classes.ClassStat.SeekRange),
             Meat = hungry && (Hunger.Smells(person.Inventory.SelectedStack.Id) || Hunger.Smells(person.OffHand.Id)),
             Food = (hungry || m.Food >= 0 && m.Fed < Hunger.Sated) && FoodFor(e, m) is { } food && (food.Body.Position - pos).Length <= far,
             Cornered = Clock < m.CorneredUntil, Night = _calendar.Daylight < 0.3, Hit = hit, Rule = t.Grazer ? RuleFor(hit) : _info.Settings.CreatureHostility,
@@ -287,7 +286,7 @@ public sealed partial class GameServer
     /// <summary><paramref name="now"/>: sein Tempo seit der letzten Entscheidung. Das geglättete (<c>Speed</c>) hinkt nach, wenn jemand losrennt.</summary>
     private Pace PaceOf(PlayerSession s, double now)
     {
-        double speed = System.Math.Max(s.Speed, now) / WalkPaceOf(s);
+        double speed = System.Math.Max(s.Speed, now) / WorldRules.WalkPace(_info.Settings);
         return speed > RunPace ? Pace.Run : s.Sneaking ? Pace.Sneak : speed > StandPace ? Pace.Walk : Pace.Still;
     }
 

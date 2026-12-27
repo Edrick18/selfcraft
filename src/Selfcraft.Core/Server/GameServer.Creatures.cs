@@ -355,7 +355,7 @@ public sealed partial class GameServer
         if (weapon is not null) WearSelected(s);
         // Die Schadensart richtet sich nach der Waffe in der Hand (Schwert und Axt hauen, Speer und Spitzhacke stechen, Hammer, Keule und Faust schlagen)
         EmitSound(Sounds.Struck(weapon, gun is { Stab: > 0 }), center);
-        double damage = strike.Damage * ClassFactor(s, Content.Classes.ClassStat.Melee);
+        double damage = strike.Damage;
         if (Afloat(s, out bool grounded)) damage *= Combat.Afloat(strike.Type, grounded);
         HurtCreature(e, def, b, s, Combat.Through(damage, strike.Blow.Level, def, strike.Type), e.Body.Position - s.Position);
         s.Vitals.Exert(Vitals.AttackSatiety);

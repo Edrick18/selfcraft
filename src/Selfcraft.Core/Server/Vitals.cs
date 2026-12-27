@@ -267,9 +267,6 @@ public sealed class Vitals
     /// <summary>Jede volle Nährstoffgruppe gibt so viele Lebenspunkte dazu (Vintage Story: 2,5, zusammen bis 12,5).</summary>
     public const float HealthPerNutrient = 2.5f;
 
-    /// <summary>Was die Klasse an Lebenspunkten dazugibt oder nimmt (Content/Classes).</summary>
-    public float ClassHealth { get; set; }
-
     /// <summary>Grundleben plus bis zu <see cref="HealthPerNutrient"/> je gefüllter Nährstoffgruppe.</summary>
     public float MaxHealth
     {
@@ -277,7 +274,7 @@ public sealed class Vitals
         {
             float bonus = 0;
             foreach (float n in Nutrients) bonus += System.Math.Clamp(n / MaxNutrient, 0, 1);
-            return System.Math.Max(1, _settings.PlayerHealth + ClassHealth) + bonus * HealthPerNutrient;
+            return _settings.PlayerHealth + bonus * HealthPerNutrient;
         }
     }
 

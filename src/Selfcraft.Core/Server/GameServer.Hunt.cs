@@ -137,9 +137,8 @@ public sealed partial class GameServer
         // nicht durch die Wand hindurch: der Start rückt nur vor, soweit nichts Festes davor steht
         var wall = VoxelRaycast.Cast(_world, eye, dir, 0.6, BlockRegistry.IsSolid);
         var start = eye + dir * System.Math.Max(0, (wall?.Distance ?? 0.6) - 0.05);
-        double draw = launcher is not null && Hunting.IsBow(launcher.Item) ? ClassFactor(s, Content.Classes.ClassStat.Draw) : 1; // nur Bögen spannt man selbst
-        var e = _entities.SpawnShot(start, (float)yaw, stack, dir * (Hunting.Speed(shot, charge, launcher) * draw),
-            new ShotState { Shooter = s.Id, Info = shot, Damage = Hunting.Damage(shot, launcher) * Hardening.Sharpness(stack) * (float)ClassFactor(s, Content.Classes.ClassStat.Ranged), Pitch = pitch, Type = TypeOf(stack) });
+        var e = _entities.SpawnShot(start, (float)yaw, stack, dir * Hunting.Speed(shot, charge, launcher),
+            new ShotState { Shooter = s.Id, Info = shot, Damage = Hunting.Damage(shot, launcher) * Hardening.Sharpness(stack), Pitch = pitch, Type = TypeOf(stack) });
         e.PickupDelay = 0.5;
         s.AttackCooldown = launcher?.Cooldown ?? 0.5;
     }

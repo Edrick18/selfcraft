@@ -57,7 +57,6 @@ public sealed partial class GameServer
             _starts.Clear();
             FillStarts();
         }
-        ApplyClassRules(before); // Content/Classes
         foreach (var s in _players.Values)
         {
             if (s.Dead)

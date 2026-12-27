@@ -48,7 +48,6 @@ public static partial class Models
         if (PackTool(itemId, tempered) is { } packed) return packed; // Paket Tools: Schere, Schraubenschlüssel, Grunzstock
         if (WritingTool(itemId) is { } sieve) return sieve; // Paket Writing: Sieb
         if (Content.OreIds.PickMetal(itemId) is { } own) return OrePickTool(own); // Paket Ores (Content/Ores/Models.Ores.cs)
-        if (ClassTool(itemId) is { } guard) return guard; // Wächterklinge (Content/Classes/Models.Classes.cs)
         if (Hunting.LauncherOf(itemId) is { } launcher) return LauncherShape(launcher, 0, false);
         if (BenchToolBody(itemId) is { } benchTool) return benchTool; // Löffelbohrer und Feile (Models.WeaponBench.cs)
         if (itemId == Content.WeatherPack.Shovel) return SnowShovelShape(); // Paket Weather (Models.Snow.cs)

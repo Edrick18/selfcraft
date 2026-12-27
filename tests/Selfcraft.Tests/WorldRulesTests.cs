@@ -28,8 +28,8 @@ public sealed class RuleAttribute(string key) : Attribute
 /// </summary>
 public static class WorldRulesTests
 {
-    /// <summary>Wird anderswo geprüft: „sand“ in FallingTests, die Klassenregeln in ClassesTests.</summary>
-    private static readonly string[] TestedElsewhere = ["sand", "klassen", "klassenrezepte"];
+    /// <summary>Wird anderswo geprüft: „sand“ in FallingTests.</summary>
+    private static readonly string[] TestedElsewhere = ["sand"];
 
     [Test]
     public static void EveryRuleHasATestOfItsEffect()

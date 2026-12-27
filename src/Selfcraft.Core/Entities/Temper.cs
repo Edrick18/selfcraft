@@ -129,9 +129,6 @@ public readonly record struct Situation()
     /// <summary>So schnell kommt der Mensch näher (Blöcke je Sekunde); negativ: Er entfernt sich.</summary>
     public double Closing { get; init; }
 
-    /// <summary>Wie weit die Sinne diesem Menschen gegenüber reichen, 1 = gewöhnlich; die Figurenklasse kann ihn leiser machen.</summary>
-    public double Keen { get; init; } = 1;
-
     /// <summary>Nichts Festes steht dazwischen.</summary>
     public bool Seen { get; init; } = true;
 
@@ -397,7 +394,7 @@ public static class Temper
         }
 
         double notice = System.Math.Max(s.HasYoung ? t.NoticeWithYoung : t.Notice, hungry && attacks ? t.HungryRange : 0);
-        double senses = Loudness(s.Pace) * (s.Seen ? 1 : Hidden) * (hungry && s.Meat ? MeatSmell : 1) * s.Keen;
+        double senses = Loudness(s.Pace) * (s.Seen ? 1 : Hidden) * (hungry && s.Meat ? MeatSmell : 1);
         if (s.Distance > notice * (now == Act.Ignore ? senses : System.Math.Max(Memory, senses))) return Act.Ignore;
 
         bool atYoung = s.YoungDistance <= t.YoungRange * (now == Act.Threaten ? StillAtYoung : 1);
@@ -461,12 +458,12 @@ public static class Temper
     {
         if (now == Act.Attack) return attacks && s.Distance <= DriveOff && s.Since < ChargeSeconds ? Act.Attack : Act.Avoid;
 
-        double nerve = s.Penned ? InPen : 1, flees = t.FleesAt * nerve * s.Keen;
+        double nerve = s.Penned ? InPen : 1, flees = t.FleesAt * nerve;
         bool still = now == Act.Threaten, stuck = s.Cornered && s.Distance > flees * NoWayOut;
         bool atBay = s.Cornered && s.Distance <= t.AtBay + (still && t.AtBay > 0 ? StillNear : 0);
         if (now == Act.Flee && !(atBay && threatens)) return s.Distance < t.FleesTo * nerve && !stuck ? Act.Flee : Act.Watch;
 
-        double senses = Loudness(s.Pace) * (s.Seen ? 1 : Hidden) * s.Keen;
+        double senses = Loudness(s.Pace) * (s.Seen ? 1 : Hidden);
         if (s.Distance > t.Notice * (s.Dozes ? Dozing : 1) * (now == Act.Ignore ? senses : System.Math.Max(Memory, senses))) return now == Act.Watch && s.Since < LooksBack ? Act.Watch : Act.Ignore;
 
         bool atYoung = t.FightsForYoung && s.YoungDistance <= t.YoungRange * (still ? StillAtYoung : 1), holds = t.ChargesAt > 0 && s.Distance <= t.Near + (still ? StillNear : 0);

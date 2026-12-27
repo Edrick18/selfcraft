@@ -34,7 +34,7 @@ public enum ContentId : byte
     Thrown,     // Wurfwaffen und Fahrt
     Protection, // Schutz und Mehrspieler
     Explore,    // Entdecken
-    Classes,    // Klassen
+    Classes,    // gesperrt: Figurenklassen, ausgebaut; die Nummer bleibt
     Modes,      // Welt und Modi
 }
 

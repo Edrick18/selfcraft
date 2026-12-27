@@ -188,7 +188,7 @@ public static class BowyerTests
         foreach (var l in Hunting.Launchers.Where(l => l.Gun is null))
         {
             bool simple = l.Item == ItemIds.SimpleBow;
-            Assert.Equal(simple ? 1 : 0, Recipes.All.Count(r => r.Output.Id == l.Item && Selfcraft.Core.Content.Classes.ClassRecipes.TraitFor(r) is null), $"{Name(l.Item)}: Rezepte im Raster");
+            Assert.Equal(simple ? 1 : 0, Recipes.All.Count(r => r.Output.Id == l.Item), $"{Name(l.Item)}: Rezepte im Raster");
             Assert.True(simple == (WeaponBench.For(l.Item) is null), $"{Name(l.Item)}: Bauplan");
             if (WeaponBench.For(l.Item) is { } plan) Assert.True(plan.Epoch == l.Epoch && plan.Id == l.Item, $"{Name(l.Item)}: Epoche des Plans");
         }

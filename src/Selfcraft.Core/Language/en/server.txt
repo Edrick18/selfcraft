@@ -940,8 +940,6 @@ Feuerholzstapel: {0} von {1}.
 # {0} c.Slots[1].Count, {1} FireRules.FirepitWood
 Feuerstelle im Bau: {0} von {1} Feuerholz.
 	Unfinished campfire: {0} of {1} firewood.
-Figurenklassen
-	Character classes
 Flickenteppich
 	patchwork
 Flugart wechseln
@@ -1317,8 +1315,6 @@ Je näher, desto schneller wird es nach Norden und Süden anders.
 # {0} Casting.PyritePerSulfur
 Je Schwefel braucht es {0} Pyritbrocken
 	Each sulfur takes {0} pyrite chunks
-Jeder Neue wählt eine Klasse mit Vor- und Nachteilen. Ohne: Alle sind Bürger.
-	Every newcomer chooses a class with advantages and drawbacks. Off: everyone is a Commoner.
 Jemand ist da
 	Someone is there
 Kamera näher
@@ -1409,8 +1405,6 @@ kick <Spieler>, ban <Spieler> [Dauer] [Grund], unban <Spieler>, banlist, whiteli
 	kick <player>, ban <player> [duration] [reason], unban <player>, banlist, whitelist on|off|add|remove, player <name> role <role>, name release <player>, pvp on|off
 Klar
 	Clear
-Klassenrezepte
-	Class recipes
 Kleidung und Rüstung bleiben
 	keep clothes and armor
 klein
@@ -1593,8 +1587,6 @@ Macht {0}
 # {0} Watts(GeneratorWatts(p, id)), {1} f:0.#
 Macht {0} aus {1} Kraft
 	Makes {0} from {1} shaft power
-Manche Rezepte gehören nur einer Klasse. Ohne: Jeder darf sie herstellen.
-	Some recipes belong to one class only. Off: everyone may craft them.
 Marker setzen
 	Place marker
 Maus

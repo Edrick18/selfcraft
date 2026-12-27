@@ -426,7 +426,7 @@ public partial class PlayerController : Node3D
         var input = ReadKeys(active); // PlayerController.Boat.cs
         input = input with { Sprint = Sprinting(input) };
         var cramped = Vitals.TemperatureSlowdown(_client.Stats?.BodyTemperature ?? Vitals.NormalBodyTemperature); // Unterkühlung und Hitzschlag machen langsam
-        _body.Pace = WorldRules.WalkPace(_client.Rules) * _client.ClassStats.Factor(Selfcraft.Core.Content.Classes.ClassStat.Walk) * (1 - cramped.Walk);
+        _body.Pace = WorldRules.WalkPace(_client.Rules) * (1 - cramped.Walk);
         FollowWorn(); // vor der Bewegung: die Rüstung bremst, und die Ärmel folgen ihr
         input = input with { Load = _burden.Walk };
         // Blocken mit dem Schild: dieselbe Regel wie auf dem Server; dabei geht man langsamer
@@ -504,8 +504,7 @@ public partial class PlayerController : Node3D
     private readonly ushort[] _dressed = new ushort[ArmorRules.Slots];
     // woraus die zusammengebauten Stücke beim letzten Anziehen bestanden; ein neuer Stand vom Server ist ein neues Feld
     private readonly ItemStack[]?[] _builds = new ItemStack[ArmorRules.ArmorSlots][];
-    private Burden _worn; // was die Rüstung allein kostet (ArmorRules.BurdenOf)
-    private Burden _burden; // dasselbe mit der Klasse: Tempo, Zielen, Zeit am Verband
+    private Burden _burden; // was die Rüstung kostet: Tempo, Zielen, Zeit am Verband (ArmorRules.BurdenOf)
 
     /// <summary>
     /// Einen Arm zum Anziehen anmelden. <paramref name="back"/>: so weit reicht sein Ärmel hinter die Schulter, damit das Ende nie im
@@ -523,7 +522,6 @@ public partial class PlayerController : Node3D
     /// <summary>Beim Umziehen während des Spiels (oder neuen Teilen in einem Stück) die Arme neu anziehen.</summary>
     private void FollowWorn()
     {
-        _burden = _client.ClassBurden(_worn); // die Klasse kann sich ändern, ohne dass sich jemand umzieht (Wahl, Regel)
         for (int i = 0; i < _dressed.Length && i < _client.Armor.Length; i++)
             if (_client.Armor[i].Id != _dressed[i] || i < _builds.Length && BuildOf(i) != _builds[i])
             {
@@ -538,8 +536,7 @@ public partial class PlayerController : Node3D
     {
         for (int i = 0; i < _dressed.Length && i < _client.Armor.Length; i++) _dressed[i] = _client.Armor[i].Id;
         for (int i = 0; i < _builds.Length; i++) _builds[i] = BuildOf(i);
-        _worn = ArmorRules.BurdenOf(_client.Armor, _client.Builds);
-        _burden = _client.ClassBurden(_worn);
+        _burden = ArmorRules.BurdenOf(_client.Armor, _client.Builds);
         var dress = PlayerShapes.Forearm(GameSettings.Look, _dressed, ArmorRules.Parts(_client.Armor, _client.Builds));
         _armMats.Clear();
         foreach (var arm in _arms)
@@ -1580,7 +1577,7 @@ public partial class PlayerController : Node3D
         bool milk = carcass.Kind != Selfcraft.Core.Entities.EntityKind.Carcass;
         Work(delta, milk ? Sound.MilkPail : Sound.Carve, carcass.Position + new Vec3d(0, 0.4, 0), milk ? 0.75 : 0.95);
         _butcherProgress += delta / (carcass.Kind == Selfcraft.Core.Entities.EntityKind.Carcass
-            ? Selfcraft.Core.Entities.Remains.ButcherSeconds((Selfcraft.Core.Entities.EntityKind)carcass.ItemId) * _client.ClassStats.Factor(Selfcraft.Core.Content.Classes.ClassStat.ButcherTime)
+            ? Selfcraft.Core.Entities.Remains.ButcherSeconds((Selfcraft.Core.Entities.EntityKind)carcass.ItemId)
             : Selfcraft.Core.Entities.Livestock.MilkSeconds);
         if (_butcherProgress < 1) return;
         _butcherDone = true;
@@ -1719,7 +1716,7 @@ public partial class PlayerController : Node3D
                     if (Sounds.Tool(_client.Inventory.SelectedStack) is var power and not Sound.None) Audio?.Play(power, hit.Block.Center); // Bohrhammer, Kettensäge
                 }
                 double work = 1 - Vitals.TemperatureSlowdown(_client.Stats?.BodyTemperature ?? Vitals.NormalBodyTemperature).Work;
-                _breakProgress += delta * work / (BlockDrops.BreakSeconds(def, breakTool, _client.Rules.ToolMiningSpeed * _client.ClassMining(def)) * _breakFactor * ReinforcedFactor(hit.Block));
+                _breakProgress += delta * work / (BlockDrops.BreakSeconds(def, breakTool, _client.Rules.ToolMiningSpeed) * _breakFactor * ReinforcedFactor(hit.Block));
                 if (_breakProgress >= 1)
                 {
                     _client.RequestBreak(hit.Block);

@@ -33,7 +33,7 @@ public partial class InventoryScreen
     private readonly List<SlotView> _armor = new(); // Rüstung und Kleidung, in der Reihenfolge der Felder am Körper
     private readonly List<Label> _sheetValues = new();
     private readonly List<FillBar> _foodBars = new();
-    private Label _dateLabel = null!, _outsideLabel = null!, _rainLabel = null!, _classLabel = null!;
+    private Label _dateLabel = null!, _outsideLabel = null!, _rainLabel = null!;
     private double _sheetWait; // bis die Werte wieder gelesen werden; sie kommen zweimal je Sekunde
 
     /// <summary>Balkenfarben in der Reihenfolge von <see cref="CharacterSheet.Groups"/>: Obst, Gemüse, Getreide, Eiweiß, Milch.</summary>
@@ -86,7 +86,7 @@ public partial class InventoryScreen
             footer.AddChild(l);
             return l;
         }
-        (_dateLabel, _outsideLabel, _rainLabel, _classLabel) = (Note(), Note(), Note(), Note());
+        (_dateLabel, _outsideLabel, _rainLabel) = (Note(), Note(), Note());
     }
 
     /// <summary>Die Figur mit ihren Feldern: links Rüstung und Nebenhand, rechts die Kleidung, darunter der Schutz.</summary>
@@ -245,12 +245,9 @@ public partial class InventoryScreen
     {
         _sheetWait = 0.25;
         var stats = _client.Stats;
-        var burden = _client.ClassBurden(ArmorRules.BurdenOf(_client.Armor, _client.Builds));
-        var cls = _client.ClassStats;
-        _classLabel.Visible = cls.Id != Selfcraft.Core.Content.Classes.ClassId.Commoner;
-        _classLabel.Text = $"Klasse: {cls.Class.Name}";
+        var burden = ArmorRules.BurdenOf(_client.Armor, _client.Builds);
         var comfort = (Vitals.ComfortMinFor(_client.Rules) - ArmorRules.Warmth(_client.Armor, _client.Builds), Vitals.ComfortMax + ArmorRules.Shade(_client.Armor));
-        SheetRow[] rows = [.. CharacterSheet.Body(stats, burden, comfort, cls.Factor(Selfcraft.Core.Content.Classes.ClassStat.Walk)), .. CharacterSheet.Ranged(burden)];
+        SheetRow[] rows = [.. CharacterSheet.Body(stats, burden, comfort), .. CharacterSheet.Ranged(burden)];
         for (int i = 0; i < rows.Length; i++) _sheetValues[i].Text = rows[i].Value;
         for (int i = 0; i < _foodBars.Count; i++) _foodBars[i].Set(CharacterSheet.Nutrient(stats, CharacterSheet.Groups[i]), "", FoodColors[i]);
 

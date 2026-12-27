@@ -242,6 +242,7 @@ public sealed partial class GameServer
         var world = data.ValueKind == JsonValueKind.Array ? new SavedTradeWorld(data.Deserialize<List<SavedTrader>>() ?? [], new AuctionHouse())
             : data.Deserialize<SavedTradeWorld>();
         _auctions = world?.Auctions ?? new AuctionHouse();
+        _auctions.DropUnknown();
         foreach (var t in world?.Traders ?? [])
             if (t.State is { } state && Enum.IsDefined(state.Kind)) _traders[(t.X, t.Z)] = state;
     }

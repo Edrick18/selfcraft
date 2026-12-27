@@ -254,12 +254,6 @@ public static class WorldRules
             w => w.ColorAccurateWorldMap, (w, on) => w.ColorAccurateWorldMap = on) with { Applies = w => w.AllowMap },
         Switch("koordinaten", RuleGroup.Map, "Koordinaten erlaubt", "Zeigt auf Wunsch, wo du stehst.",
             w => w.AllowCoordinateHud, (w, on) => w.AllowCoordinateHud = on),
-
-        // Figurenklassen: stehen am Ende der Liste, erscheinen aber unter „Leben und Tod“
-        Switch("klassen", RuleGroup.Player, "Figurenklassen", "Jeder Neue wählt eine Klasse mit Vor- und Nachteilen. Ohne: Alle sind Bürger.",
-            w => w.CharacterClasses, (w, on) => w.CharacterClasses = on),
-        Switch("klassenrezepte", RuleGroup.Player, "Klassenrezepte", "Manche Rezepte gehören nur einer Klasse. Ohne: Jeder darf sie herstellen.",
-            w => w.ClassExclusiveRecipes, (w, on) => w.ClassExclusiveRecipes = on) with { Applies = w => w.CharacterClasses },
     ];
 
     private static RuleChoice[] WorldSizes() =>

@@ -315,7 +315,7 @@ public sealed partial class GameClient : IDisposable
     public ushort[]? Craftable { get; private set; }
 
     /// <summary>Was das Raster gerade ergibt (null = nichts).</summary>
-    public Recipe? GridRecipe => Recipes.Match(Grid) is { } r && MayCraft(r) ? r : null; // Klassenrezepte (Content/Classes)
+    public Recipe? GridRecipe => Recipes.Match(Grid);
 
     /// <summary>
     /// Verbindet und meldet an. Wirft eine Ausnahme mit verständlichem Text, wenn es nicht klappt; <see cref="JoinPasswordException"/>, wenn es am Passwort

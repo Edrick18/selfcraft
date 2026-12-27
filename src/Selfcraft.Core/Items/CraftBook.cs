@@ -21,7 +21,7 @@ public sealed record CraftRecipe(Recipe Recipe, ushort Output, CraftNeed[] Needs
 /// </summary>
 public static class CraftBook
 {
-    public static readonly IReadOnlyList<CraftRecipe> All = [.. Recipes.All.Where(r => !Dismantles(r) && Content.Classes.ClassRecipes.TraitFor(r) is null).Select(r => new CraftRecipe(r, r.Output.Id, Needs(r))), .. LogWork.CrafterRecipes(), .. GroundWork.CrafterRecipes(), .. Cooking.CrafterRecipes()];
+    public static readonly IReadOnlyList<CraftRecipe> All = [.. Recipes.All.Where(r => !Dismantles(r)).Select(r => new CraftRecipe(r, r.Output.Id, Needs(r))), .. LogWork.CrafterRecipes(), .. GroundWork.CrafterRecipes(), .. Cooking.CrafterRecipes()];
 
     private static readonly Dictionary<ushort, CraftRecipe[]> ByOutput = All.GroupBy(r => r.Output).ToDictionary(g => g.Key, g => g.ToArray());
 

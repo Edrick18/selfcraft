@@ -35,7 +35,7 @@ public sealed partial class GameServer
         if (weapon is not null) WearSelected(s);
         EmitSound(Sounds.Struck(weapon, gun is { Stab: > 0 }), other.Position + new Vec3d(0, PlayerBody.Height / 2, 0));
         s.Vitals.Exert(Vitals.AttackSatiety);
-        HurtPlayer(other, (float)(strike.Damage * ClassFactor(s, Content.Classes.ClassStat.Melee)), DamageCause.Player, s.Position, strike.Type, strike.Blow.Level);
+        HurtPlayer(other, strike.Damage, DamageCause.Player, s.Position, strike.Type, strike.Blow.Level);
     }
 
     /// <summary>Pfeil, Bolzen, Speer, Schleuderstein oder Wurfgeschoss eines Mitspielers (nur bei PvP; Schneebälle: Content/Thrown).</summary>

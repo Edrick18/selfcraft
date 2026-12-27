@@ -77,6 +77,9 @@ public sealed class ModesPack : ContentPack
 
     public override bool Explains(ushort id) => id == ModeBlocks.Rod;
 
+    /// <summary>Der Blitzableiter stapelt wie in Vintage Story zu 64.</summary>
+    public override System.Collections.Generic.IEnumerable<ushort> WholeStacks() => [ModeBlocks.Rod];
+
     public override void Tick(GameServer server) => server.TickModes();
 
     public override void PlayerJoined(GameServer server, int player) => server.ModesJoined(player);

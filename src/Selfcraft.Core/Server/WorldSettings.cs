@@ -135,10 +135,6 @@ public sealed record WorldSettings
     public bool ColorAccurateWorldMap { get; set; } = false;
     public bool AllowCoordinateHud { get; set; } = true;
 
-    // Figurenklassen (Content/Classes; Vintage Story: „classExclusiveRecipes“, abschaltbar ganz nur hier)
-    public bool CharacterClasses { get; set; } = true;
-    public bool ClassExclusiveRecipes { get; set; } = true;
-
     // Mehrspieler
     public bool AllowLandClaiming { get; set; } = true;
 }
