@@ -12,7 +12,11 @@ public static class ReachTests
 {
     /// <summary>Gibt es nur als Fund in alten Bauwerken und in den Lagern der Händler, herstellen soll man es nicht können.</summary>
     private static readonly ushort[] OnlyFound = [TorchHolders.Old.First, RuinChests.PageItem,
-        TradeIds.Counter, TradeIds.Crate, TradeIds.Canvas, TradeIds.CanvasRed, TradeIds.CanvasBlue, TradeIds.CanvasGreen];
+        TradeIds.Counter, TradeIds.Crate, TradeIds.Canvas, TradeIds.CanvasRed, TradeIds.CanvasBlue, TradeIds.CanvasGreen,
+        // Paket Explore: Fallen, Krüge und Versetzer stehen nur in verschütteten Anlagen
+        Selfcraft.Core.Content.Explore.ExploreIds.BrittleFloor, Selfcraft.Core.Content.Explore.ExploreIds.Spikes,
+        .. Enumerable.Range(Selfcraft.Core.Content.Explore.ExploreIds.JarFrom, Selfcraft.Core.Content.Explore.ExploreIds.JarEnd - Selfcraft.Core.Content.Explore.ExploreIds.JarFrom).Select(i => (ushort)i),
+        .. Enumerable.Range(Selfcraft.Core.Content.Explore.ExploreIds.VersetzerFrom, Selfcraft.Core.Content.Explore.ExploreIds.VersetzerEnd - Selfcraft.Core.Content.Explore.ExploreIds.VersetzerFrom).Select(i => (ushort)i)];
 
     private static readonly Lazy<Reach> Everything = new(() => new Reach());
 

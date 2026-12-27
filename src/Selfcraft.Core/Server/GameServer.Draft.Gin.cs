@@ -68,7 +68,7 @@ public sealed partial class GameServer
         string name = BlockRegistry.Get(BlockIds.Gin).Name;
         var top = pos.Offset(0, 1, 0);
         if (!WorldConstants.IsInsideHeight(top.Y) || !_world.HasChunk(top.Chunk) || !BlockRegistry.Get(_world.GetBlock(top)).Replaceable
-            || _players.Values.Any(p => PlayerBody.Intersects(p.Position, top)))
+            || _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, top)))
         {
             refusal = $"Der {name} braucht zwei freie Blöcke übereinander.";
             id = null;

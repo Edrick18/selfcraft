@@ -77,7 +77,7 @@ public static class VoxelRaycast
     /// <summary>Zielt auf alles, was man abbauen oder anklicken kann (kein Wasser, keine Luft).</summary>
     public static bool IsSelectable(ushort id)
     {
-        if (id == BlockIds.Air) return false;
+        if (id == BlockIds.Air || Content.Modes.ModeBlocks.IsLava(id)) return false;
         var r = BlockRegistry.Get(id).Render;
         return r != RenderKind.Liquid && r != RenderKind.Invisible;
     }

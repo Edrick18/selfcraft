@@ -16,7 +16,7 @@ public sealed partial class GameServer
     private bool PlaceInto(PlayerSession s, BlockPos pos, ushort current, byte slot, byte face, PlaceSpot spot)
     {
         if (!Shapes.IsSlab(current) || s.Dead || slot >= Inventory.FirstContent || !Shapes.Completes(current, s.Inventory[slot].Id)) return false;
-        if (!InReach(s, pos) || _players.Values.Any(p => PlayerBody.Intersects(p.Position, pos)))
+        if (!InReach(s, pos) || _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, pos)))
         {
             s.Conn.Send(new BlockChangedMsg(pos, current));
             SendInventory(s);
@@ -36,6 +36,6 @@ public sealed partial class GameServer
     {
         refusal = "";
         ushort placed = Shapes.PlacedAt(_world, pos, item, look, face, spot, s.Sneaking);
-        return _players.Values.Any(p => PlayerBody.IntersectsShape(p.Position, pos, placed)) ? null : placed;
+        return _players.Values.Any(p => !Spectating(p) && PlayerBody.IntersectsShape(p.Position, pos, placed)) ? null : placed;
     }
 }

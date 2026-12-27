@@ -46,18 +46,19 @@ public static class Built
 }
 
 /// <summary>
-/// Blöcke, an denen Körper und Blick nur das trifft, was wirklich da ist: Bauteile, Möbel, Ablagen und Schmuck. Jede Gruppe nennt ihre
+/// Blöcke, an denen Körper und Blick nur das trifft, was wirklich da ist: Bauteile, Möbel, Ablagen, Schmuck und die Platte des Versetzers. Jede Gruppe nennt ihre
 /// Kästen, hier steht, was damit geschieht (wie bei <see cref="Glazing"/>).
 /// </summary>
 public static class Bodies
 {
     public static readonly GateBox[] Whole = [new(0, 0, 0, 16, 16, 16)];
 
-    public static bool Is(ushort id) => Fences.Is(id) || id >= BlockIds.MasonryFrom && (Built.Is(id) || Decor.HasBody(id) || Furniture.HasBody(id) || Shelves.HasBody(id) || Rails.Is(id) || Hives.HasBody(id) || Wrecks.HasBody(id));
+    public static bool Is(ushort id) => Fences.Is(id) || id >= BlockIds.MasonryFrom && (Built.Is(id) || Decor.HasBody(id) || Furniture.HasBody(id) || Shelves.HasBody(id) || Rails.Is(id) || Hives.HasBody(id) || Wrecks.HasBody(id) || Content.Explore.ExploreIds.IsVersetzer(id));
 
     /// <summary>Woran der Block einen Körper aufhält und was der Blick trifft, in Pixeln.</summary>
     public static IReadOnlyList<GateBox> Boxes(IBlockAccess world, BlockPos p, ushort id) =>
-        Shapes.Is(id) ? Shapes.Boxes(world, p, id) : Roofs.Is(id) ? Roofs.Boxes(world, p, id) : Decor.HasBody(id) ? Decor.Boxes(world, p, id)
+        Content.Explore.ExploreIds.IsVersetzer(id) ? Content.Explore.ExploreIds.Plate
+        : Shapes.Is(id) ? Shapes.Boxes(world, p, id) : Roofs.Is(id) ? Roofs.Boxes(world, p, id) : Decor.HasBody(id) ? Decor.Boxes(world, p, id)
         : Furniture.HasBody(id) ? Furniture.Boxes(world, p, id) : Shelves.HasBody(id) ? Shelves.Boxes(world, p, id)
         : Rails.Is(id) ? Rails.Boxes(id) : Hives.HasBody(id) ? Hives.Boxes(id) : Wrecks.HasBody(id) ? Wrecks.Boxes(id) : Fences.Is(id) ? Fences.Boxes(world, p, id) : Whole;
 

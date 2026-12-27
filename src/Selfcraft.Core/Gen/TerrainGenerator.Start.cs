@@ -69,6 +69,8 @@ public sealed partial class TerrainGenerator
         double bestValue = -1;
         var tried = new List<(int X, int Z)>(StartTries);
         var dry = new List<BlockPos>(); // ohne Süßwasser in der Nähe: erst ansehen, wenn sich mit Wasser nichts Gutes findet
+        // Welteinstellung „Weltgröße“: hinter dem Rand ist nichts; in einer kleinen Welt genügt schon früher auch eine Insel
+        int mainland = System.Math.Min(StartFarthest, System.Math.Min(Options.Width, Options.Length) / 4);
         for (int r = 0; r < StartFarthest + 1000 && tried.Count < StartTries; r += 8)
         {
             int apart = StartSpacing + StartSpread * tried.Count;
@@ -77,9 +79,10 @@ public sealed partial class TerrainGenerator
             {
                 double a = i * System.Math.PI * 2 / steps;
                 int sx = x + (int)(System.Math.Cos(a) * r), sz = z + (int)(System.Math.Sin(a) * r);
-                if (r < StartFarthest && !StartsOnMainland(sx, sz)) continue; // zuerst: auf offener See ist sonst jede Stelle umsonst gerechnet
+                if (!InWorld(sx - StartRange, sz - StartRange) || !InWorld(sx + StartRange, sz + StartRange)) continue;
+                if (r < mainland && !StartsOnMainland(sx, sz)) continue; // zuerst: auf offener See ist sonst jede Stelle umsonst gerechnet
                 var g = GroundAt(sx, sz);
-                if (g.Height < Sea + 3 || g.Flooded || HasTree(sx, sz, g.Height) || IsCaveMouth(sx, sz) || MayCarryCactus(sx, sz, g.Height)) continue;
+                if (g.Height < Sea + 3 || g.Flooded || HasTree(sx, sz, g.Height) || IsCaveMouth(sx, sz) || MayCarryCactus(sx, sz, g.Height) || SpringWithin(sx, sz, StartClear + 8)) continue;
                 var pos = new BlockPos(sx, g.Height + 1, sz);
                 if (bestValue < 0) (best, bestValue) = (pos, 0); // zur Not die erste Säule an Land
                 if (!MayStart(sx, sz, g.Height) || tried.Exists(t => System.Math.Abs(t.X - sx) < apart && System.Math.Abs(t.Z - sz) < apart)) continue;
@@ -110,7 +113,7 @@ public sealed partial class TerrainGenerator
     public int? OpenGroundAt(int x, int z)
     {
         var g = GroundAt(x, z);
-        if (g.Height < Sea + 1 || g.Flooded || HasTree(x, z, g.Height) || IsCaveMouth(x, z) || MayCarryCactus(x, z, g.Height)) return null;
+        if (g.Height < Sea + 1 || g.Flooded || HasTree(x, z, g.Height) || IsCaveMouth(x, z) || MayCarryCactus(x, z, g.Height) || NearHotSpring(x, z)) return null;
         return _structures.PlansNear(x, z, 4).Count == 0 ? g.Height : null;
     }
 

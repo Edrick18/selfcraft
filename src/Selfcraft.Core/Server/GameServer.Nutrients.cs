@@ -146,7 +146,7 @@ public sealed partial class GameServer
         _stepCalendar.TotalDays = time;
         double air = _testTemperature ?? _climate.Temperature(plantPos.X, plantPos.Y, plantPos.Z, _stepCalendar);
         double temp = PlantTemperature(plantPos, air, past: _calendar.TotalDays - time > ClimatePastDays); // Moderne: im Gewächshaus und beim Klimagerät die Luft des Raums
-        bool frozen = !Farming.CanGrow(crop ?? Farming.Wheat, temp) && _info.Settings.Seasons;
+        bool frozen = !Farming.CanGrow(crop ?? Farming.Wheat, temp) && _info.Settings.SeasonalWeather();
 
         // Feuchte: verdunstet, Wasser in der Nähe hält sie oben
         st.Moisture = System.Math.Max(st.Moisture - h * Farming.DryPerHour, Farming.MoistureFromWater(Farming.WaterDistance(_world, pos)));
@@ -168,7 +168,7 @@ public sealed partial class GameServer
         }
 
         // Kälte und Hitze: reif nur vermerkt, unreif gesammelt; über 48 Stunden stirbt die Pflanze ab
-        bool seasons = _info.Settings.Seasons;
+        bool seasons = _info.Settings.SeasonalWeather();
         if (ripe)
         {
             if (seasons && temp < Farming.ColdLimit(crop)) st.RipeCold = true;

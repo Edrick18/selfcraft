@@ -185,6 +185,7 @@ public partial class Hud : CanvasLayer
 
         // Lebenswerte über der Schnellleiste: links Leben (und Luft unter Wasser), rechts Sättigung
         var vitals = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _vitalsRow = vitals;
         vitals.AddThemeConstantOverride("separation", 20);
         column.AddChild(vitals);
         var left = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -209,6 +210,7 @@ public partial class Hud : CanvasLayer
         (_satiety, _satietyText) = MakeBar(Stuff.Ochre, 2, right);
 
         var bar = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _hotbarRow = bar;
         bar.AddThemeConstantOverride("separation", 14);
         column.AddChild(bar);
         var hand = Shelf(bar);
@@ -463,6 +465,14 @@ public partial class Hud : CanvasLayer
     }
 
     /// <summary>Leben, Sättigung und Atemluft vom Server.</summary>
+    private Control _vitalsRow = null!, _hotbarRow = null!;
+
+    /// <summary>Wer zuschaut, hat weder Leben noch Schnellleiste.</summary>
+    public void SetSpectator(bool watching) => (_vitalsRow.Visible, _hotbarRow.Visible) = (!watching, !watching);
+
+    /// <summary>Für den Probelauf: ob Leben und Schnellleiste zu sehen sind.</summary>
+    public bool BarsShown => _vitalsRow.Visible && _hotbarRow.Visible;
+
     public void SetVitals(PlayerStatsMsg s)
     {
         _health.Set(s.Health / s.MaxHealth);

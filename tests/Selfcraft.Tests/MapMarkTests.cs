@@ -115,6 +115,7 @@ public static class MapMarkTests
         ("Kakteen ohne Frucht stehen in der ganzen Wüste", [BlockIds.CactusStem, BlockIds.CactusArms, BlockIds.CactusTop, BlockIds.OrganCactus, BlockIds.BarrelCactus]),
         ("gewöhnlicher Boden, auch der mit 65 %: er bedeckt ein Drittel des Landes", [.. Enumerable.Range(0, MarkRules.RichTier).SelectMany(t => (ushort[])[Soil.Dirt(t), Soil.Grass(t)]),
             BlockIds.Sand, BlockIds.Gravel, .. Run(BlockIds.StonySand, 6), BlockIds.Molehill]),
+        ("Fallen in verschütteten Anlagen: die Karte soll sie nicht verraten", [Selfcraft.Core.Content.Explore.ExploreIds.BrittleFloor]),
         ("Schnee und Eis kommen und gehen", [BlockIds.SnowLayer, BlockIds.Firn, BlockIds.Ice, BlockIds.SnowyIce,
             .. Run(SnowLayers.From, SnowLayers.SnowBlock - SnowLayers.From + 1)]), // Schichten und Schneeblock (Paket Weather)
         ("früher Raseneisenerz, jetzt nur noch Erde", [BlockIds.OldBogIron]),
@@ -213,7 +214,8 @@ public static class MapMarkTests
     public static void TheMapIsNoItem()
     {
         var named = ItemRegistry.All.Where(i => i.Name.Contains("karte", StringComparison.OrdinalIgnoreCase) || i.Name.Contains("zirkel", StringComparison.OrdinalIgnoreCase)
-            || i.Key.Split('_').Any(w => w is "map" or "compass" or "compasses"));
+            || i.Key.Split('_').Any(w => w is "map" or "compass" or "compasses"))
+            .Where(i => i.Id != Selfcraft.Core.Content.Explore.ExploreIds.TreasureMap); // die Schatzkarte ist eine Beute, nicht die Karte des Spielers
         Assert.Equal("", string.Join(", ", named.Select(i => i.Name)), "kein Gegenstand heißt so");
         Assert.True(ItemRegistry.All.All(i => i.Id is < 2770 or > 2779), "2770–2779 sind frei");
         Assert.True(Recipes.All.All(r => r.Id is < 1750 or > 1759), "1750–1759 sind frei");

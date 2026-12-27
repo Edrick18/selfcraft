@@ -254,7 +254,7 @@ public sealed partial class GameServer
     private bool OpenWater(double x, double z, double top)
     {
         int bx = (int)System.Math.Floor(x), bz = (int)System.Math.Floor(z), y = (int)System.Math.Ceiling(top) - 1;
-        return BlockRegistry.IsStillWater(_world.GetBlock(bx, y, bz)) && !BlockRegistry.IsSolid(_world.GetBlock(bx, y + 1, bz)) && !BlockRegistry.IsLiquid(_world.GetBlock(bx, y + 1, bz));
+        return BlockRegistry.IsStillWater(_world.GetBlock(bx, y, bz)) && !Content.Modes.ModeBlocks.IsHotWater(_world.GetBlock(bx, y, bz)) && !BlockRegistry.IsSolid(_world.GetBlock(bx, y + 1, bz)) && !BlockRegistry.IsLiquid(_world.GetBlock(bx, y + 1, bz));
     }
 
     private void ThinkDuck(ServerEntity e, CreatureDef def, CreatureBrain b)

@@ -76,7 +76,7 @@ public sealed partial class GameServer
 
     /// <summary>Kann hier die zweite Hälfte eines Kessels oder Hammers hin (geladen, frei, und niemand steht darin)?</summary>
     private bool SteamFree(BlockPos p) => WorldConstants.IsInsideHeight(p.Y) && _world.HasChunk(p.Chunk) && BlockRegistry.Get(_world.GetBlock(p)).Replaceable
-        && !_players.Values.Any(o => PlayerBody.Intersects(o.Position, p));
+        && !_players.Values.Any(o => !Spectating(o) && PlayerBody.Intersects(o.Position, p));
 
     private ushort? HammerPlace(BlockPos foot, int look, out string refusal)
     {

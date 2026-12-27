@@ -25,7 +25,8 @@ public static class RichLodeTests
     /// <summary>Zählt Block für Block, was in diesen Säulen mit dem Zuwachs anders ist als ohne ihn.</summary>
     private static void Compare(long seed, IEnumerable<(int X, int Z)> columns, Dictionary<string, int> before, Dictionary<string, int> after, List<string> wrong, int[] asked)
     {
-        TerrainGenerator with = new(seed), without = new(seed) { RichLodes = false };
+        // ohne Borax und Alaun: Die kommen zuletzt und nur ins Schichtgestein, wo der Zuwachs liegt, bleibt für sie kein Platz
+        TerrainGenerator with = new(seed) { ChemistryBeds = false }, without = new(seed) { RichLodes = false, ChemistryBeds = false };
         object gate = new();
         Parallel.ForEach(columns.Distinct(), new ParallelOptions { MaxDegreeOfParallelism = 3 }, column =>
         {
@@ -42,7 +43,8 @@ public static class RichLodeTests
                         if (Grows(old) is { } was) before[was] = before.GetValueOrDefault(was) + 1;
                         if (Grows(now) is { } ore) after[ore] = after.GetValueOrDefault(ore) + 1;
                         if (old == now) continue;
-                        if (!BlockRegistry.IsRock(old) || Grows(now) is null) wrong.Add($"{seed}, {pos} {x} {y} {z}: {BlockRegistry.Get(old).Name} -> {BlockRegistry.Get(now).Name}");
+                        // auch ein Erz aus dem Paket Ores darf weichen: Das Lager war zuerst da, dort legt das Paket nichts mehr hin
+                        if (!(BlockRegistry.IsRock(old) || Selfcraft.Core.Content.OreIds.IsOreBlock(old)) || Grows(now) is null) wrong.Add($"{seed}, {pos} {x} {y} {z}: {BlockRegistry.Get(old).Name} -> {BlockRegistry.Get(now).Name}");
                         // jede 40. gewachsene Stelle: sagt die Auskunft über einen einzelnen Block dasselbe?
                         else if (++asked[0] % 40 == 0)
                         {

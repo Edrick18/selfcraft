@@ -180,7 +180,7 @@ public sealed partial class GameClient : IDisposable
         IsAdmin = welcome.IsAdmin;
         MapKey = welcome.MapKey;
         Rules = welcome.Rules;
-        Calendar = new GameCalendar(Rules.DayLengthMinutes, Rules.DaysPerMonth) { TotalDays = welcome.TotalDays, Seasons = Rules.Seasons };
+        Calendar = new GameCalendar(Rules.DayLengthMinutes, Rules.DaysPerMonth) { TotalDays = welcome.TotalDays, Seasons = Rules.Seasons, HeldMonth = Rules.HeldMonth };
     }
 
     public int PlayerId { get; }

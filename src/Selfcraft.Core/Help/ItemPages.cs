@@ -308,6 +308,7 @@ public static partial class Lexicon
         if (id is ItemIds.TanLiquid or ItemIds.BucketTan) return ItemIds.Leather; // starke Gerbbrühe: zur Seite des Leders
         if (id is ItemIds.WeakTan or ItemIds.BucketWeakTan) return ItemIds.TannedHide;
         if (id is ItemIds.LimeWater or ItemIds.BucketLimeWater) return ItemIds.SoakedHide;
+        if (Content.Chemistry.ChemistryItems.Redirect(id) is var made and not 0) return made; // Paket Chemistry
         if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket) return ItemIds.LinenOf(DyeItems.DyeIn(id)); // Färbebad: zur Seite des Leinens
         if ((HealingTinctures.ByLiquid(id) ?? HealingTinctures.ByBucket(id)) is { } brew) return brew.Cup != 0 ? brew.Cup : ItemIds.HealingDraught; // Tinkturen: zur Seite des Bechers (die Honigtinktur zum Heiltrank)
         if (id is ItemIds.LinseedOil or ItemIds.BucketLinseedOil) return ItemIds.BucketLinseedOil;

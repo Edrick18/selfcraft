@@ -103,10 +103,10 @@ public sealed partial class GameServer
             if (water.IsEmpty ? !free || held.Id != ItemIds.IceBucket : !s.UseMany || !pourable || water.Id != ItemIds.WaterLiquid) return false;
             if (!water.IsEmpty)
             {
-                bool spring = water.Extra == 0 && water.Count >= Barrels.BucketLiters;
+                bool spring = water.Extra == 0 && water.Count >= Barrels.BucketLiters && _info.Settings.LiquidSourceTransport;
                 slots[IceVessels.Bucket.Liquid] = water.WithCount(0);
                 EmitSound(Sound.Pour, above.Center);
-                if (spring) SetPlant(above, BlockIds.Water);
+                if (spring) SetPlant(above, Content.Modes.ModeBlocks.LavaLevel(there) switch { 0 => Content.OreIds.ObsidianRock, > 0 => BlockIds.Basalt, _ => BlockIds.Water });
             }
             else
                 foreach (int i in new[] { IceVessels.Bucket.Ice, IceVessels.Bucket.Snow })
@@ -119,7 +119,7 @@ public sealed partial class GameServer
             SendInventory(s);
             return true;
         }
-        if (!free || _players.Values.Any(p => PlayerBody.Intersects(p.Position, above))) return Reply(s, "Oben auf dem Block muss Platz sein.");
+        if (!free || _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, above))) return Reply(s, "Oben auf dem Block muss Platz sein.");
         _world.SetByPlayer(above, BlockIds.StandingBucket);
         BroadcastBlock(above, BlockIds.StandingBucket);
         var c = ContainerAt(above)!;

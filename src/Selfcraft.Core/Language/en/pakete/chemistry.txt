@@ -1,0 +1,188 @@
+Alaunbrocken
+	Alum chunk
+Alaunbrocken im Pochwerk zerstoßen
+	Crush alum chunks in the stamp mill
+Alaungestein
+	Alum ore
+Alaungestein abbauen (Kupferspitzhacke): selten, dicht unter der Oberfläche der Wüste und der Savanne, im Schichtgestein; lose Brocken am Boden zeigen es an
+	Mine alum ore (copper pickaxe): rare, just below the surface of desert and savanna, in sedimentary rock; loose chunks on the ground give it away
+Alaunlösung
+	Alum solution
+Aus 2 l Säure und zwei zerstoßenem Chromit wird 1 l Chromsulfat.
+	2 l of acid and two crushed chromite make 1 l of chromium sulfate.
+Borax in der Mühle oder im Pochwerk mahlen, je Brocken zwei Pulver. Alaun und Chromit zerstößt nur das Pochwerk.
+	Grind borax in the quern or the stamp mill, two powder per chunk. Only the stamp mill crushes alum and chromite.
+Borax liegt in dünnen Scheiben im Schichtgestein, auf Meereshöhe und darunter. Alaun liegt selten dicht unter der Oberfläche der Wüste und der Savanne. Lose Brocken am Boden zeigen Alaun und nicht zu tiefen Borax an.
+	Borax lies in thin discs in sedimentary rock, at sea level and below. Alum is rare and lies just below the surface of desert and savanna. Loose chunks on the ground give away alum and borax that is not too deep.
+Borax und Alaun
+	Borax and alum
+Boraxbrocken
+	Borax chunk
+Boraxbrocken in der Mühle oder im Pochwerk mahlen, je Stück zwei
+	Grind borax chunks in the quern or the stamp mill, two from each
+Boraxgestein
+	Borax ore
+Boraxgestein abbauen (Bronzespitzhacke): dünne Scheiben in Ton-, Sand-, Kalk- und Schieferschichten, auf Meereshöhe und bis halb so hoch darunter; liegen sie nicht zu tief, zeigen lose Brocken am Boden sie an
+	Mine borax ore (bronze pickaxe): thin discs in layers of claystone, sandstone, limestone and slate, between half of sea level and sea level; loose chunks on the ground give away those that are not too deep
+Boraxlösung
+	Borax solution
+Boraxpulver
+	Borax powder
+Chromgegerbte Haut
+	Chrome-tanned hide
+chromgegerbte Häute und je Haut ein Bienenwachs dazu
+	add chrome-tanned hides and one beeswax per hide
+Chromgerbung
+	Chrome tanning
+Chromitbrocken im Pochwerk zerstoßen
+	Crush chromite chunks in the stamp mill
+Chromsulfat
+	Chromium sulfate
+Das Ergebnis kommt in den Eimer, der dabei leer wird. Bleibt etwas darin, muss ein zweiter, leerer Eimer mit in den Topf.
+	The result goes into the bucket that gets emptied. If something is left in it, a second, empty bucket has to go into the pot as well.
+# {0} need, {1} sourceName
+Der Eimer braucht {0} l {1}.
+	The bucket needs {0} l of {1}.
+Ein leerer Eimer gehört nur zu Schwefelsäure und Chromsulfat.
+	An empty bucket is only needed for sulfuric acid and chromium sulfate.
+Ein Rohfell hält sechs Tage, kühl gelagert länger.
+	A raw hide keeps for six days, longer in a cool place.
+Ein Rohfell mit Salz im Raster. So hält die Haut gut hundert Tage, bis sie verdirbt
+	A raw hide with salt in the grid. That way the hide keeps a good hundred days before it spoils
+einen Eimer Wasser, Salpeter und Schwefelpulver dazu: je Liter ein Salpeter und zwei Schwefelpulver. Die Säure braucht ein Gefäß, also einen zweiten, leeren Eimer, wenn im Wassereimer etwas übrig bleibt
+	add a bucket of water, saltpeter and sulfur powder: one saltpeter and two sulfur powder per liter. The acid needs a vessel, so add a second, empty bucket if water is left in the first
+Es fehlt ein Eimer Chromsulfat.
+	A bucket of chromium sulfate is missing.
+# {0} sourceName
+Es fehlt ein Eimer {0}.
+	A bucket of {0} is missing.
+Feste Satteltaschen
+	Sturdy saddlebags
+Fester Lederrucksack, feste Erztasche und feste Satteltaschen: Sie fassen mehr als die aus gewöhnlichem Leder.
+	Sturdy leather backpack, sturdy ore bag and sturdy saddlebags: they hold more than those made of ordinary leather.
+Fettet rohe und gesalzene Häute ein, daraus wird Pelz
+	Oils raw and salted hides, which then turn into pelts
+Für das Chromsulfat fehlt zerstoßenes Chromit.
+	Crushed chromite is missing for the chromium sulfate.
+# {0} need
+Für den Rest im Eimer fehlt ein leerer Eimer für das Ergebnis (oder genau {0} l im Eimer).
+	With something left in the bucket, an empty bucket is needed for the result (or exactly {0} l in the bucket).
+Für die Chrombeize fehlen geschabte Häute.
+	Scraped hides are missing for the chrome bath.
+Für die Schwefelsäure fehlt Salpeter.
+	Saltpeter is missing for the sulfuric acid.
+# {0} hides, {1} hides
+Für {0} Häute braucht der Eimer {1} l Chromsulfat.
+	For {0} hides the bucket needs {1} l of chromium sulfate.
+Gefettetes Rohfell
+	Oiled hide
+Gefettetes Rohfell zwei Tage liegen lassen, in der Truhe genügt. Ein Pelz verdirbt nie
+	Leave an oiled hide lying for two days, a chest will do. A pelt never spoils
+Gemahlen ist es Schwefelpulver für Schwefelsäure
+	Ground, it is sulfur powder for sulfuric acid
+Gesalzenes Rohfell
+	Salted hide
+Geschabte Häute im Kochtopf mit Chromsulfat beizen, je Haut ein Liter
+	Treat scraped hides with chromium sulfate in the cooking pot, one liter per hide
+geschabte Häute und einen Eimer Chromsulfat dazu: je Haut ein Liter
+	add scraped hides and a bucket of chromium sulfate: one liter per hide
+Hängt man mit Rechtsklick an einen gesattelten Hirsch: 20 Stapel reisen mit
+	Right-click a saddled deer to hang them on: 20 stacks travel along
+Häute haltbar machen
+	Preserving hides
+Häute in Kalk oder Borax weichen und am Boden schaben, wie beim gewöhnlichen Gerben.
+	Soak hides in lime or borax and scrape them on the ground, as in ordinary tanning.
+Häute, Borax und Chromleder
+	Hides, borax and chrome leather
+# {0} maxServings
+Höchstens {0} Häute.
+	At most {0} hides.
+# {0} maxServings
+Höchstens {0} Salpeter.
+	At most {0} saltpeter.
+# {0} 2 * maxServings
+Höchstens {0} zerstoßenes Chromit.
+	At most {0} crushed chromite.
+Im Fass: 1 zerstoßener Alaun je 5 l Wasser gibt Alaunlösung. Sie beizt Leinen zum Färben.
+	In a barrel: 1 crushed alum per 5 l of water makes alum solution. It mordants linen for dyeing.
+Im Fass: 2 Boraxpulver je 5 l Wasser geben Boraxlösung. Häute weichen darin wie in Kalkwasser, 2 l je Haut.
+	In a barrel: 2 borax powder per 5 l of water make borax solution. Hides soak in it as in limewater, 2 l per hide.
+Im Kochtopf aus chromgegerbten Häuten und Bienenwachs, je eines zu eins
+	In the cooking pot from chrome-tanned hides and beeswax, one of each
+Im Kochtopf je Haut 1 l Chromsulfat: chromgegerbte Haut.
+	In the cooking pot 1 l of chromium sulfate per hide: chrome-tanned hide.
+Im Kochtopf je Haut ein Bienenwachs: robustes Leder.
+	In the cooking pot one beeswax per hide: sturdy leather.
+Im Kochtopf mit chromgegerbten Häuten: robustes Leder
+	In the cooking pot with chrome-tanned hides: sturdy leather
+Im Pochwerk zerstoßen für Chromsulfat
+	Crush in the stamp mill for chromium sulfate
+Je Haut ein Bienenwachs.
+	One beeswax per hide.
+Je Liter Chromsulfat zweimal zerstoßenes Chromit.
+	Two crushed chromite per liter of chromium sulfate.
+# {0} PerServing(ChemistryItems.SulfurPowder)
+Je Salpeter braucht es {0} Schwefelpulver.
+	Each saltpeter needs {0} sulfur powder.
+# {0} what, {1} Cooking.PotMinTemperature:0
+Kochtopf ins Feld „Garen“ stellen, {0}. Kocht ab {1} °C, der Topf bleibt.
+	Put a cooking pot into the “Cooking” slot, {0}. Cooks from {1} °C, the pot stays.
+Loser Alaunbrocken
+	Loose alum chunk
+Loser Boraxbrocken
+	Loose borax chunk
+Mit einem Rohfell im Raster: gesalzen verdirbt die Haut erst nach Monaten
+	With a raw hide in the grid: salted, the hide only spoils after months
+Mit Fett im Raster, ein Stück für bis zu vier Häute: Sie trocknen in zwei Tagen zum Pelz. Ein Pelz verdirbt nie und taugt im Raster, an der Werkbank und zum Flicken wie ein Rohfell; gerben und zu Leim kochen kann man ihn nicht.
+	With fat in the grid, one piece for up to four hides: they dry into pelts in two days. A pelt never spoils and serves as a raw hide in the grid, at the bench and for mending; it cannot be tanned or boiled into glue.
+Mit Salz im Raster: gesalzen hält es gut hundert Tage.
+	With salt in the grid: salted, it keeps a good hundred days.
+Mit Schwefelpulver und Wasser im Kochtopf: Schwefelsäure
+	With sulfur powder and water in the cooking pot: sulfuric acid
+Nur ein Eimer Chromsulfat.
+	Only one bucket of chromium sulfate.
+# {0} sourceName
+Nur ein Eimer {0}.
+	Only one bucket of {0}.
+Nur ein leerer Eimer.
+	Only one empty bucket.
+Pelz
+	Pelt
+Robustes Leder
+	Sturdy leather
+Roh verdirbt es nach sechs Tagen. Mit Salz im Raster hält es, mit Fett wird es zum Pelz. In Kalkwasser oder Boraxlösung legen (2 l je Haut) zum Gerben
+	Raw, it spoils after six days. With salt in the grid it keeps, with fat it becomes a pelt. Lay it in limewater or borax solution (2 l per hide) for tanning
+Rohe Häute verderben. Wer sie haltbar macht, hat später in Ruhe Zeit zum Gerben, und mit Chromsalz wird daraus das robuste Leder.
+	Raw hides spoil. Preserve them and you have time to tan them later, and with chrome salt they become sturdy leather.
+Rohe oder gesalzene Häute mit Fett im Raster: ein Stück Fett für bis zu vier. In zwei Tagen trocknet daraus Pelz
+	Raw or salted hides with fat in the grid: one piece of fat for up to four. In two days they dry into pelts
+Schwefel in der Mühle oder im Pochwerk mahlen, je Stück zwei
+	Grind sulfur in the quern or the stamp mill, two from each
+Schwefel mahlen. Im Kochtopf geben je Liter Wasser ein Salpeter und zwei Schwefelpulver 1 l Schwefelsäure.
+	Grind sulfur. In the cooking pot, one saltpeter and two sulfur powder per liter of water give 1 l of sulfuric acid.
+Schwefelpulver
+	Sulfur powder
+Schwefelsäure
+	Sulfuric acid
+Schwefelsäure und Chromsulfat
+	Sulfuric acid and chromium sulfate
+Schwefelsäure und zerstoßenes Chromit dazu: aus 2 l Säure und zwei Chromit wird 1 l Chromsulfat
+	add sulfuric acid and crushed chromite: 2 l of acid and two chromite make 1 l of chromium sulfate
+Statt in Brühe auch mit Chromsulfat im Kochtopf: Chromgerbung
+	Instead of liquor, also with chromium sulfate in the cooking pot: chrome tanning
+Wofür robustes Leder
+	What sturdy leather is for
+Zerstoßener Alaun
+	Crushed alum
+Zerstoßenes Chromit
+	Crushed chromite
+Zum Chromsulfat gehören nur Schwefelsäure und zerstoßenes Chromit.
+	Chromium sulfate takes only sulfuric acid and crushed chromite.
+Zum robusten Leder gehören nur chromgegerbte Häute und Bienenwachs.
+	Sturdy leather takes only chrome-tanned hides and beeswax.
+Zur Chrombeize gehören nur geschabte Häute und ein Eimer Chromsulfat.
+	The chrome bath takes only scraped hides and a bucket of chromium sulfate.
+Zur Schwefelsäure gehören nur Wasser, Salpeter und Schwefelpulver.
+	Sulfuric acid takes only water, saltpeter and sulfur powder.
+Zwei Boraxpulver und Ton im Raster geben weiße Farbe.
+	Two borax powder and clay in the grid make white dye.

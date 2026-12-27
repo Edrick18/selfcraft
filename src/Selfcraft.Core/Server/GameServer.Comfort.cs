@@ -20,6 +20,11 @@ public sealed partial class GameServer
     /// </summary>
     private void HandleWithRefill(PlayerSession s, IMessage msg)
     {
+        if (Spectating(s) && !SpectatorMay(msg))
+        {
+            RefuseSpectator(s, msg); // wer zuschaut, fasst nichts an (Content/Modes)
+            return;
+        }
         if (Creative(s) && FreeToUse(s, msg))
         {
             UseFree(s, msg); // nichts wird verbraucht, also rückt auch nichts nach (Content/Modes)

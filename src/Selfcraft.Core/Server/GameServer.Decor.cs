@@ -65,7 +65,7 @@ public sealed partial class GameServer
     /// <summary>Den Topf über eine wilde Pflanze stülpen: Er steht nun an ihrer Stelle und sie darin.</summary>
     private bool PotPlant(PlayerSession s, BlockPos pos, ushort pot, ushort plant)
     {
-        if (!Chiseled.Supports(_world, pos.Offset(0, -1, 0)) || _players.Values.Any(p => PlayerBody.Intersects(p.Position, pos))) return true;
+        if (!Chiseled.Supports(_world, pos.Offset(0, -1, 0)) || _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, pos))) return true;
         s.Inventory.Take(s.Inventory.Selected, 1);
         SendInventory(s);
         SetDecor(pos, pot);

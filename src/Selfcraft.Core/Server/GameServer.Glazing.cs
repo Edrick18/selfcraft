@@ -30,7 +30,7 @@ public sealed partial class GameServer
         const double slack = 0.02; // wer sich nur anlehnt, steht nicht darin
         bool Touches(Vec3d feet, double half, double height) => Glazing.SolidIn(_world, id, pos.X, pos.Y, pos.Z,
             feet.X - half + slack, feet.Y + slack, feet.Z - half + slack, feet.X + half - slack, feet.Y + height - slack, feet.Z + half - slack);
-        return _players.Values.Any(p => !p.Dead && Touches(p.Position, PlayerBody.HalfWidth, PlayerBody.Height))
+        return _players.Values.Any(p => !p.Dead && !Spectating(p) && Touches(p.Position, PlayerBody.HalfWidth, PlayerBody.Height))
                || _entities.All.Any(e => !e.Removed && (e.Def is not null || e.Kind == EntityKind.Cart || e.Wagon is not null) && Touches(e.Body.Position, e.Body.HalfWidth, e.Body.Height));
     }
 

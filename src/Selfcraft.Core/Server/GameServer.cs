@@ -237,14 +237,14 @@ public sealed partial class GameServer : IDisposable
             Write($"Neue Welt „{info.Name}“ erstellt (Startzahl {seed}).");
         }
         _info = info;
-        _calendar = new GameCalendar(info.Settings.DayLengthMinutes, info.Settings.DaysPerMonth) { Seasons = info.Settings.Seasons };
+        _calendar = new GameCalendar(info.Settings.DayLengthMinutes, info.Settings.DaysPerMonth) { Seasons = info.Settings.Seasons, HeldMonth = info.Settings.HeldMonth };
         _calendar.TotalDays = info.TotalDays > 0 ? info.TotalDays : _calendar.StartTime;
         TotalDays = _calendar.TotalDays;
         _climate = new Climate(info.Seed, info.Settings, info.SpawnZ);
         _shroomCalendars = new(() => new GameCalendar(_calendar.DayLengthMinutes, _calendar.DaysPerMonth));
         var generator = new TerrainGenerator(info.Seed)
             { MeanTemperature = _climate.MeanTemperature, Options = WorldGenOptions.From(info.Settings), Start = (info.SpawnX, info.SpawnZ), MushroomsNow = MushroomsNow };
-        _world = new ServerWorld(generator, storage, Write) { ChunkAdded = ChunkArrived, Restored = RefreshMushrooms, InlayLost = InlayLost, RugLost = RugLost, Seasons = info.Settings.Seasons };
+        _world = new ServerWorld(generator, storage, Write) { ChunkAdded = ChunkArrived, Restored = RefreshMushrooms, InlayLost = InlayLost, RugLost = RugLost, Seasons = info.Settings.SeasonalWeather() };
         _entities.Bags = _bags;
         _entities.LoadItems(storage.LoadItems());
         LoadContainers(storage);
@@ -766,7 +766,7 @@ public sealed partial class GameServer : IDisposable
         if (s.Chair is not null) m = m with { Position = s.Position }; // auf einem Möbel auch, nur umsehen kann man sich
         if (s.FloorSeat is { } floor && (m.Position - floor).Length > FloorSlack) LeaveFloor(s);
         // Grobe Prüfung gegen Sprünge durch die Welt; feine Prüfung folgt später. Wer im Kreativmodus fliegt, kommt weiter.
-        if ((m.Position - s.Position).Length > (Creative(s) ? 200 : 40) || m.Position.Y < -64 || m.Position.Y > 512)
+        if ((m.Position - s.Position).Length > (Untouchable(s) ? 200 : 40) || m.Position.Y < -64 || m.Position.Y > 512 || BeyondEdge(m.Position))
         {
             s.Conn.Send(new TeleportMsg(s.Position));
             return;
@@ -989,7 +989,7 @@ public sealed partial class GameServer : IDisposable
     }
 
     /// <summary>Stünde ein Spieler im Blatt dieser Türhälfte?</summary>
-    private bool InLeaf(BlockPos pos, ushort door) => _players.Values.Any(p => Doors.LeafTouches(door, pos, p.Position));
+    private bool InLeaf(BlockPos pos, ushort door) => _players.Values.Any(p => !Spectating(p) && Doors.LeafTouches(door, pos, p.Position));
 
     private double _crudeFallChance = Doors.CrudeFallChance;
 
@@ -1061,7 +1061,7 @@ public sealed partial class GameServer : IDisposable
         ok = ok && (Shapes.Is(stack.Id) || Bulk.FindsPlace(stack.Id) || Fences.IsPart(stack.Id) || !SomeoneIn(pos, stack.Id)); // Treppe, Halbblock: PlaceShape; Lampen suchen erst ihren Platz
         // In einem Zaun steht niemand, auch nicht in dem Feld, das ein Zaun daneben jetzt bekommt
         ushort asPlaced = ok && Gates.IsFenceGate(stack.Id) ? Gates.Place(_world, pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face) : stack.Id;
-        ok = ok && !_players.Values.Any(p => Fences.WouldTouch(_world, pos, asPlaced, p.Position));
+        ok = ok && !_players.Values.Any(p => !Spectating(p) && Fences.WouldTouch(_world, pos, asPlaced, p.Position));
         // Die Destille steht auf der Feuerstelle (die kein voller Block ist) und nur dort
         bool still = ok && (stack.Id == BlockIds.Still || Larder.IsSaltPan(stack.Id)); // ebenso die Siedepfanne
         bool light = ok && (stack.Id is BlockIds.Torch or BlockIds.TorchUnlit || Lamps.Is(stack.Id) || TorchHolders.Is(stack.Id)); // sucht sich Boden, Wand oder Decke
@@ -1224,7 +1224,7 @@ public sealed partial class GameServer : IDisposable
     }
 
     /// <summary>Steht jemand dort, wo dieser Block hinsoll, und hielte er ihn auf?</summary>
-    private bool SomeoneIn(BlockPos pos, ushort id) => _players.Values.Any(p => PlayerBody.InWayOf(p.Position, pos, id));
+    private bool SomeoneIn(BlockPos pos, ushort id) => _players.Values.Any(p => !Spectating(p) && PlayerBody.InWayOf(p.Position, pos, id));
 
     /// <summary>Blöcke können nur an andere Blöcke angesetzt werden (auch an Leitungen, Truhen, Öfen), nicht frei in die Luft.</summary>
     private bool HasNeighbor(BlockPos p)
@@ -1260,6 +1260,8 @@ public sealed partial class GameServer : IDisposable
         if (PowerNet.IsClutch(id) || id == BlockIds.Air) UpdateTransmissions(pos);
         QueueLadderChecks(pos);
         QueueFallChecks(pos, id); // Sand und Kies (GameServer.Falling.cs)
+        ScheduleLava(pos); // Content/Modes
+        TrackRod(pos, id);
     }
 
     private void SendBlock(BlockPos pos, ushort id)
@@ -1304,7 +1306,7 @@ public sealed partial class GameServer : IDisposable
             case "hilfe":
             case "help":
                 return admin
-                    ? "Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben [Spieler]"
+                    ? "Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben|zuschauen [Spieler]"
                     : "Befehle: /wer, /zeit, /temperatur, /regel [Name], /leben, /karte, /feuer, /rezepte";
             case "klasse":
             case "class":

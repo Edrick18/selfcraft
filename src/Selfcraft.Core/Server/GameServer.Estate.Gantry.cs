@@ -281,7 +281,7 @@ public sealed partial class GameServer
     {
         for (int i = 0; i < Estate.SeedSlots; i++)
             if (!c.Slots[i].IsEmpty && c.Slots[i].Id == crop.Seed)
-                return !_info.Settings.Seasons || PlantTemperature(p) is var t && Farming.CanGrow(crop, t) && !Farming.Damaging(crop, t) ? i : -1;
+                return !_info.Settings.SeasonalWeather() || PlantTemperature(p) is var t && Farming.CanGrow(crop, t) && !Farming.Damaging(crop, t) ? i : -1;
         g.Lacks = crop.Seed;
         return -1;
     }

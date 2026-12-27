@@ -293,7 +293,7 @@ public partial class PlayerController
     {
         if (Mirror is not { } mirror) return;
         int me = _client.PlayerId;
-        if (View == CameraView.First || _client.IsDead)
+        if (View == CameraView.First || _client.IsDead || _client.Spectator)
         {
             if (_mirrored) mirror.Remove(me);
             _mirrored = false;

@@ -327,8 +327,8 @@ public static class LeadSulfurTests
         Parallel.ForEach(Seeds.Take(5), seed =>
         {
             // die kleinen Lager der Tiefe und der Zuwachs kommen danach und weichen den Feldern (und dem Gestein, das ein Bleilager mitbringt) aus
-            var with = new TerrainGenerator(seed) { DeepOres = false, RichLodes = false, OreContent = false }; // das Paket Ores kommt danach, in was frei ist
-            var without = new TerrainGenerator(seed) { LeadAndSulfur = false, DeepOres = false, RichLodes = false, OreContent = false };
+            var with = new TerrainGenerator(seed) { DeepOres = false, RichLodes = false, OreContent = false, ChemistryBeds = false }; // das Paket Ores kommt danach, in was frei ist
+            var without = new TerrainGenerator(seed) { LeadAndSulfur = false, DeepOres = false, RichLodes = false, OreContent = false, ChemistryBeds = false };
             bool Late(Deposit d) => d.Kind is DepositKind.Lead or DepositKind.Pyrite;
             var all = with.DepositsNear(C, C, 1500);
             Assert.True(all.Where(d => !Late(d)).SequenceEqual(without.DepositsNear(C, C, 1500)), "dieselben anderen Lager");

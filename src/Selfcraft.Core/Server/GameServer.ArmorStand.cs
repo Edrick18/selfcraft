@@ -70,7 +70,7 @@ public sealed partial class GameServer
     {
         var top = pos.Offset(0, 1, 0);
         if (!WorldConstants.IsInsideHeight(top.Y) || !BlockRegistry.Get(_world.GetBlock(top)).Replaceable
-            || _players.Values.Any(p => PlayerBody.Intersects(p.Position, top))) return false;
+            || _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, top))) return false;
         int facing = (Doors.FacingFromYaw(s.Yaw) + 2) & 3;
         s.Inventory.TakeOne(slot);
         ushort lower = ArmorStands.Make(facing, upper: false), upper = ArmorStands.Make(facing, upper: true);
@@ -234,7 +234,8 @@ public sealed partial class GameServer
             var part = c.Slots[slot];
             ushort item = ArmorParts.RepairItem(ArmorParts.Info(part.Id)!);
             int need = ArmorParts.RepairUnits(part), got = 0;
-            while (got < need && s.Inventory.TakeOneOf(item, out _)) got++;
+            var choices = ArmorParts.RepairChoices(item);
+            while (got < need && choices.Any(id => s.Inventory.TakeOneOf(id, out _))) got++;
             if (got > 0)
             {
                 c.Slots[slot] = ArmorParts.Repaired(part, got);

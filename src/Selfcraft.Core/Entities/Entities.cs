@@ -269,8 +269,17 @@ public static class Creatures
 /// Quaderförmiger Körper mit Schwerkraft und Zusammenstößen, für Tiere, Monster und liegende Gegenstände.
 /// Position ist die Mitte der Unterseite.
 /// </summary>
+/// <summary>Wie schnell Tiere schwimmen (Welteinstellung „Tiere schwimmen“, Faktor); der Server stellt es für alle zugleich.</summary>
+public sealed class SwimPace
+{
+    public double Value = 1;
+}
+
 public sealed class EntityBody(double halfWidth, double height)
 {
+    /// <summary>Für Tiere und Monster: Im Wasser gehen sie mit diesem Faktor voran.</summary>
+    public SwimPace? Swimming { get; init; }
+
     public const double Gravity = 28.0;
 
     public double HalfWidth { get; } = halfWidth;
@@ -337,6 +346,7 @@ public sealed class EntityBody(double halfWidth, double height)
 
         InWater = BlockRegistry.IsLiquid(world.GetBlock(p.X, (int)System.Math.Floor(Position.Y + Height * 0.4), p.Z));
         double t = System.Math.Min(1, (OnGround || InWater ? friction : friction * 0.2) * dt);
+        if (InWater && Swimming is { } pace) speed *= pace.Value;
         double vx = Velocity.X + (wishX * speed - Velocity.X) * t;
         double vz = Velocity.Z + (wishZ * speed - Velocity.Z) * t;
         double vy = Velocity.Y;

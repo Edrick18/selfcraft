@@ -121,6 +121,9 @@ public sealed class WeatherPack : ContentPack
         }
     }
 
+    /// <summary>Holzwege stapeln wie in Vintage Story zu 64.</summary>
+    public override IEnumerable<ushort> WholeStacks() => Enumerable.Range(0, Paths.Woods).Select(wood => Paths.Wood(wood));
+
     public override IEnumerable<Recipe> Recipes()
     {
         const ushort board = global::Selfcraft.Core.Items.Recipes.AnyBoard;

@@ -1,3 +1,7 @@
+using System.Text.Json.Serialization;
+using Selfcraft.Core.Content.Modes;
+using Selfcraft.Core.Time;
+
 namespace Selfcraft.Core.Server;
 
 public enum DeathPenalty
@@ -13,6 +17,13 @@ public enum CreatureHostility
     Aggressive,
     Passive,
     Off,
+}
+
+/// <summary>Wie das Klima über die Welt verteilt ist (wie in Vintage Story: nach Breitengrad oder als Flickenteppich).</summary>
+public enum ClimateSpread
+{
+    Latitude,
+    Patchy,
 }
 
 public enum StartingClimate
@@ -43,11 +54,23 @@ public sealed record WorldSettings
     public int SpawnRadius { get; set; } = 50;
     public int GraceDays { get; set; } = 0;
 
+    /// <summary>In diesem Modus fängt an, wer die Welt zum ersten Mal betritt (/gamemode ändert es für jeden).</summary>
+    public GameMode DefaultMode { get; set; } = GameMode.Survival;
+
     // Zeit und Jahreszeiten
     public float DayLengthMinutes { get; set; } = 48;
     public int DaysPerMonth { get; set; } = 9;
     public bool Seasons { get; set; } = true;
     public bool HarshWinters { get; set; } = true;
+
+    /// <summary>Ohne Jahreszeiten bleibt es so wie in diesem Monat (0 = Januar); gewöhnlich wie zu Beginn der Welt, Frühling.</summary>
+    public int HeldMonth { get; set; } = GameCalendar.StartMonth;
+
+    /// <summary>Hängen Wärme, Frost und Schnee an einer Jahreszeit, wechselnd oder festgehalten?</summary>
+    public bool SeasonalWeather() => Seasons || HeldMonth != GameCalendar.StartMonth;
+
+    /// <summary>Bleibt Schnee liegen, wenn es schneit?</summary>
+    public bool SnowAccumulation { get; set; } = true;
 
     // Überleben und Werkzeuge
     public float FoodSpoilSpeed { get; set; } = 1;
@@ -59,14 +82,47 @@ public sealed record WorldSettings
     public bool FallingBlocks { get; set; } = true;
     public bool UndergroundFarming { get; set; } = false;
 
+    /// <summary>Kann ein Blitz Brennbares anzünden? Wie in Vintage Story: gewöhnlich nicht.</summary>
+    public bool LightningFires { get; set; } = false;
+
+    /// <summary>Lässt sich stehendes Wasser schöpfen und woanders wieder ausgießen?</summary>
+    public bool LiquidSourceTransport { get; set; } = true;
+
+    /// <summary>Kann man Blöcke meißeln?</summary>
+    public bool Chiseling { get; set; } = true;
+
+    /// <summary>So weit sucht die Nahsuche der Erzsuche, 0 = gar nicht.</summary>
+    public int PropickNodeSearchRadius { get; set; } = 6;
+
+    public bool AllowAuction { get; set; } = true;
+
     // Kreaturen
     public CreatureHostility CreatureHostility { get; set; } = CreatureHostility.Aggressive;
     public float CreatureStrength { get; set; } = 1;
 
+    /// <summary>Wie schnell Tiere schwimmen (Faktor).</summary>
+    public float CreatureSwimSpeed { get; set; } = 1;
+
     // Welt
-    public int WorldWidth { get; set; } = World.WorldConstants.DefaultWorldSize; // Weltgröße: ohne Wirkung, einen Rand gibt es noch nicht
+    public int WorldWidth { get; set; } = World.WorldConstants.DefaultWorldSize; // Weltgröße um die Mitte; dahinter ist nichts
     public int WorldLength { get; set; } = World.WorldConstants.DefaultWorldSize;
+
+    /// <summary>Am Weltrand: offen (man kann ins Leere hinaus, wie in Vintage Story) oder gesperrt.</summary>
+    public bool WorldEdgeBlocked { get; set; } = false;
     public int PolarEquatorDistance { get; set; } = 50_000;
+    public ClimateSpread ClimateSpread { get; set; } = ClimateSpread.Latitude;
+
+    /// <summary>Lava und heiße Quellen; 0 = keine. Ältere Welten haben keine (<see cref="WorldStorage.LoadInfo"/>).</summary>
+    public float GeologicActivity { get; set; } = 0.05f;
+
+    /// <summary>Anteil Land gegen Meer, −1 (nur Inseln) bis 1; 0 = gewöhnlich.</summary>
+    public float LandShare { get; set; } = 0;
+
+    /// <summary>Weite der Kontinente und Meere als Faktor.</summary>
+    public float ContinentScale { get; set; } = 1;
+
+    /// <summary>Mehr oder weniger Gebirge; 0 = gewöhnlich, −1 = keine.</summary>
+    public float MountainShare { get; set; } = 0;
     public float GlobalTemperature { get; set; } = 1;        // je 0,1 mehr oder weniger 2 °C (Climate.MeanTemperature)
     public float GlobalPrecipitation { get; set; } = 1;
     public float GlobalForestation { get; set; } = 0;

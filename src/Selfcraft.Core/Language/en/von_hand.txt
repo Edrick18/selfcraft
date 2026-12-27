@@ -81,6 +81,8 @@ monatslaenge
 	monthlength
 jahreszeiten
 	seasons
+festzeit
+	fixedseason
 winter
 	=
 hunger
@@ -129,6 +131,40 @@ kartenfarbe
 	mapcolor
 koordinaten
 	coordinates
+spielmodus
+	gamemode
+schnee
+	snow
+wasserquellen
+	watersources
+meisseln
+	chiseling
+nahsuche
+	nodesearch
+auktion
+	auctions
+blitzfeuer
+	lightningfires
+tierschwimmen
+	swimspeed
+weltbreite
+	worldwidth
+weltlaenge
+	worldlength
+weltrand
+	worldedge
+klimaverteilung
+	worldclimate
+polabstand
+	polardistance
+erdwaerme
+	geologicactivity
+landanteil
+	landcover
+meere
+	oceanscale
+gebirge
+	upheaval
 klassen
 	classes
 klassenrezepte

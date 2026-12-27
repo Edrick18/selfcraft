@@ -4,12 +4,17 @@ namespace Selfcraft.Core.Gen;
 
 /// <summary>
 /// Was die Welteinstellungen an der Erzeugung ändern: Regen (Faktor), Wald (−1 bis 1 dazu), Menge der Lagerstätten (Faktor) und der losen
-/// Kupfer- und Zinnbrocken über ihnen (Faktor, 1 = gewöhnlich).
+/// Kupfer- und Zinnbrocken über ihnen (Faktor, 1 = gewöhnlich). Dazu die Welteinstellungen aus Vintage Story: Erdwärme (Lava und heiße
+/// Quellen, 0 = keine), Landanteil (−1 bis 1, 0 = gewöhnlich), Weite der Kontinente und Meere (Faktor), Gebirge (−1 = keine, 0 = gewöhnlich)
+/// und die Größe der Welt. Ohne eigene Wahl entsteht alles wie zuvor.
 /// </summary>
-public sealed record WorldGenOptions(double Precipitation = 1, double Forestation = 0, double OreRate = 1, double LooseCopper = 1, double LooseTin = 1)
+public sealed record WorldGenOptions(double Precipitation = 1, double Forestation = 0, double OreRate = 1, double LooseCopper = 1, double LooseTin = 1,
+    double Geology = 0, double LandShift = 0, double ContinentScale = 1, double Mountains = 0, int Width = World.WorldConstants.DefaultWorldSize,
+    int Length = World.WorldConstants.DefaultWorldSize)
 {
     public static WorldGenOptions From(WorldSettings s) => new(s.GlobalPrecipitation, s.GlobalForestation, s.OreDepositRate,
-        s.SurfaceCopperDeposits / WorldRules.Defaults.SurfaceCopperDeposits, s.SurfaceTinDeposits / WorldRules.Defaults.SurfaceTinDeposits);
+        s.SurfaceCopperDeposits / WorldRules.Defaults.SurfaceCopperDeposits, s.SurfaceTinDeposits / WorldRules.Defaults.SurfaceTinDeposits,
+        s.GeologicActivity, s.LandShare, s.ContinentScale, s.MountainShare, s.WorldWidth, s.WorldLength);
 
     /// <summary>Faktor für die losen Brocken dieser Art.</summary>
     public double Loose(ushort hint) => hint switch

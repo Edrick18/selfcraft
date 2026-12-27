@@ -23,7 +23,7 @@ public sealed partial class GameServer
         {
             var p = pos.Offset(0, i, 0);
             if (!WorldConstants.IsInsideHeight(p.Y) || !BlockRegistry.Get(_world.GetBlock(p)).Replaceable
-                || _players.Values.Any(s => PlayerBody.Intersects(s.Position, p))) return null;
+                || _players.Values.Any(s => !Spectating(s) && PlayerBody.Intersects(s.Position, p))) return null;
         }
         return Overheads.PoleAt(0, look & 1);
     }

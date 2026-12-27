@@ -19,7 +19,11 @@ public enum DamageCause : byte
     Smoke,  // Rauch im geschlossenen Raum
     Poison, // giftiger Pilz
     Explosion, // Bombe (Content/Blasting)
+    Lava,      // in Lava (Content/Modes)
+    HotSpring, // kochendes Wasser einer heißen Quelle (Content/Modes)
+    Lightning, // vom Blitz getroffen (Content/Modes)
     Heatstroke, // Hitzschlag
+    Trap, // Fallgrube einer alten Anlage (Content/Explore)
 }
 
 /// <summary>
@@ -450,8 +454,12 @@ public sealed class Vitals
         DamageCause.Smoke => "im Rauch erstickt",
         DamageCause.Poison => "an einem giftigen Pilz gestorben",
         DamageCause.Fire => "in den Flammen umgekommen",
+        DamageCause.Lava => "in der Lava verbrannt",
+        DamageCause.HotSpring => "in einer heißen Quelle verbrüht",
+        DamageCause.Lightning => "vom Blitz erschlagen",
         DamageCause.Explosion => "bei einer Sprengung umgekommen",
         DamageCause.Heatstroke => "am Hitzschlag gestorben",
+        DamageCause.Trap => "in eine Falle geraten",
         _ => "gestorben",
     };
 }

@@ -141,6 +141,7 @@ public sealed partial class GameServer
                 SetSnow(top, all ? 0 : layers - 1);
             return;
         }
+        if (!_info.Settings.SnowAccumulation) return; // Welteinstellung „Schnee bleibt liegen“
         if (layers > 0 ? layers >= SnowLayers.Cap(ground) : above != BlockIds.Air && !Weather.Buries(above, ground)) return;
         if (!Weather.HoldsSnow(ground)) return;
         var w = Weather.At(FrontAt(_calendar.TotalDays), RainAt(x, z), temp, _weatherForce);

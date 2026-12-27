@@ -87,6 +87,7 @@ public sealed partial class TerrainGenerator
     /// <summary>Das Gelände eines Chunks mit Bäumen und dann den Bauwerken, die ihn berühren.</summary>
     public Chunk Generate(ChunkPos pos)
     {
+        if (!InWorld(pos.Origin.X, pos.Origin.Z)) return new Chunk(pos); // hinter dem Weltrand ist nichts
         var chunk = GenerateTerrain(pos);
         if (pos.Y < 0 || pos.Y >= WorldConstants.ChunkColumnHeight) return chunk;
         var o = pos.Origin;
@@ -100,6 +101,7 @@ public sealed partial class TerrainGenerator
         placed |= ApplyTradeCamps(chunk); // Händlerlager (Content/Trade)
         placed |= ApplyOrchards(chunk); // wilde Obstbäume (Content/Orchard)
         placed |= ApplyForage(chunk); // Termitenhügel, morsche Stämme, Bambusschösslinge (Content/Forage)
+        placed |= ApplyExplore(chunk); // verschüttete Anlagen, Gewölbe und Krüge in Höhlen (Content/Explore)
         if (placed) chunk.Compact();
         return chunk;
     }
@@ -244,6 +246,8 @@ public sealed partial class TerrainGenerator
         ExtraHints(chunk, ground, all, ref rocks); // Brocken über den zusätzlichen Nestern, ebenso
         PlaceRich(chunk, x0, y0, z0, ground, ref rocks); // ganz zum Schluss wachsen die Lager: nur an Stelle von Gestein
         PlaceOres(chunk, x0, y0, z0, ground); // Paket Ores: neue Gesteine, Erze und Meteorkrater (Content/Ores)
+        PlaceChemistry(chunk, x0, y0, z0, ground); // Paket Chemistry: Borax und Alaun, nur an Stelle von Schichtgestein, lose Brocken in Luft und hohem Gras
+        PlaceGeothermal(chunk, x0, y0, z0, ground); // Paket Modes: heiße Quellen und Lava, nur in Welten mit Erdwärme
         chunk.Compact();
         return chunk;
     }
@@ -320,7 +324,20 @@ public sealed partial class TerrainGenerator
     public Func<int, int, double>? MeanTemperature { get; init; }
 
     /// <summary>Regen, Wald und Lagerstätten nach den Welteinstellungen.</summary>
-    public WorldGenOptions Options { get; init; } = new();
+    public WorldGenOptions Options
+    {
+        get => _options;
+        init
+        {
+            _options = value;
+            if (value.LandShift != 0 || value.ContinentScale != 1) (_continentX, _continentZ) = PlaceContinents();
+        }
+    }
+
+    private readonly WorldGenOptions _options = new();
+
+    /// <summary>Liegt die Säule innerhalb der Welt (Welteinstellung „Weltgröße“, um die Mitte)?</summary>
+    public bool InWorld(int x, int z) => WorldEdge.Inside(Options.Width, Options.Length, x, z);
 
     private static void TrySet(Chunk chunk, int x0, int y0, int z0, int x, int y, int z, ushort id, bool onlyAir)
     {

@@ -691,6 +691,7 @@ public enum RenderKind : byte
     Model,    // festes 3D-Modell aus Quadern (Meshing.Models), im Chunk-Netz
     Rotor,    // drehendes Modell (Wasserrad, Windrad): zeichnet das Spiel selbst, nicht im Chunk-Netz
     Chiseled, // gemeißelter Block: Würfel nach der Form im Chunk (Umbau Schritt 7), im Chunk-Netz
+    Lava,     // Lava: zäh fließend, Höhe je Fließstufe, leuchtet (Content/Modes), im Chunk-Netz
 }
 
 /// <summary>Beschreibung eines Blocktyps.</summary>
@@ -1679,7 +1680,7 @@ public static partial class BlockRegistry
 
     /// <summary>Lose Brocken am Boden: mit der Hand aufzuheben.</summary>
     public static bool IsLoose(ushort id) => id is BlockIds.LooseFlint or BlockIds.LooseStones or BlockIds.LooseCopper
-        or BlockIds.LooseTin or BlockIds.LooseIron or BlockIds.LooseSticks || Minerals.IsLoose(id) || Rocks.IsLoose(id) || id == Content.OreIds.LooseObsidian;
+        or BlockIds.LooseTin or BlockIds.LooseIron or BlockIds.LooseSticks || Minerals.IsLoose(id) || Rocks.IsLoose(id) || id == Content.OreIds.LooseObsidian || Content.Chemistry.ChemistryBlocks.IsLoose(id);
 
     /// <summary>Blöcke aus dem Umbau, Schritt 1, lückenlos ab Kennung 143.</summary>
     private static IEnumerable<BlockDef> RealismBlocks()
@@ -1938,10 +1939,10 @@ public static partial class BlockRegistry
     public static bool IsLiquid(ushort id) => IsStillWater(id) || IsFlowingWater(id) || Angling.InWater(id) || IceFloes.Is(id); // die Reuse steht im Wasser, um sie herum ist welches; um Schollen auch
 
     /// <summary>Leer oder nur von etwas bewachsen, das von selbst weicht (Luft, hohes Gras), und nicht im Wasser.</summary>
-    public static bool IsFreeOnLand(ushort id) => Get(id).Replaceable && !IsLiquid(id);
+    public static bool IsFreeOnLand(ushort id) => Get(id).Replaceable && !IsLiquid(id) && !Content.Modes.ModeBlocks.IsLava(id);
 
     /// <summary>Quellwasser: Meer, See, Teich und Fluss (<see cref="Streams"/>), auch wo etwas darin wächst (<see cref="Waterlife"/>); ohne Reuse und Schollen.</summary>
-    public static bool IsStillWater(ushort id) => id == BlockIds.Water || Streams.Is(id) || Waterlife.Is(id);
+    public static bool IsStillWater(ushort id) => id == BlockIds.Water || Streams.Is(id) || Waterlife.Is(id) || Content.Modes.ModeBlocks.IsHotWater(id);
 
     public static bool IsFlowingWater(ushort id) => id >= BlockIds.WaterFlow1 && id < BlockIds.WaterFlow1 + BlockIds.WaterFlowLevels;
 

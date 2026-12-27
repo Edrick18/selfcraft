@@ -54,6 +54,7 @@ public sealed partial class GameServer
         foreach (var s in _players.Values)
         {
             if (s.Dead) continue;
+            if (s.Position.Y < VoidDepth && HurtPlayer(s, 1000, DamageCause.Fall) && s.Dead) continue; // hinter dem Weltrand (Content/Modes)
 
             // Tempo aus der Bewegung seit dem letzten Takt (waagerecht), etwas geglättet.
             var d = s.Position - s.LastTickPosition;
@@ -89,7 +90,7 @@ public sealed partial class GameServer
             for (int step = LifeSteps(s); step > 0 && !s.Dead; step--)
             {
                 damage.Clear();
-                if (!Creative(s)) s.Vitals.Tick(Dt, vitalsInput, damage); // im Kreativmodus: kein Hunger, keine Kälte, keine Atemnot
+                if (!Untouchable(s)) s.Vitals.Tick(Dt, vitalsInput, damage); // kreativ und beim Zuschauen: kein Hunger, keine Kälte, keine Atemnot
                 else (s.Vitals.Satiety, s.Vitals.Drunk) = (Vitals.MaxSatiety, 0); // auch was Arbeit kostet, zählt nicht, und ein Rausch hält nicht an
                 ApplyDamage(s, damage);
                 if (asleep && s.SleepPos is not null) CheckSleeper(s);
@@ -150,7 +151,7 @@ public sealed partial class GameServer
     /// </summary>
     private bool HurtPlayer(PlayerSession s, float amount, DamageCause cause, Vec3d? from = null, DamageType type = DamageType.Slash, int level = 0, bool shot = false)
     {
-        if (Creative(s)) return false;
+        if (Untouchable(s)) return false;
         if (cause == DamageCause.Creature)
         {
             if (HurtClock - s.HurtAt < Combat.GraceSeconds) return false;
@@ -216,7 +217,7 @@ public sealed partial class GameServer
 
     private void Die(PlayerSession s, DamageCause cause)
     {
-        if (s.Dead || Creative(s)) return;
+        if (s.Dead || Untouchable(s)) return;
         s.Dead = true;
         s.FallStartY = null;
         EmitSound(Sound.PlayerDeath, s.Position + new Vec3d(0, 1, 0));
@@ -286,12 +287,13 @@ public sealed partial class GameServer
     private void TrackFall(PlayerSession s)
     {
         if (NoFall(s)) return; // Kreativmodus (Content/Modes)
+        ExploreTrackGlide(s); // der Gleitschirm bremst (Content/Explore)
         var p = s.Position;
         var feet = p.ToBlockPos();
         if (!_world.IsLoaded(feet.X, feet.Y, feet.Z)) return;
         bool inWater = BlockRegistry.IsLiquid(_world.GetBlock(feet))
                        || BlockRegistry.IsLiquid(_world.GetBlock(feet.Offset(0, 1, 0)));
-        if (inWater || Ladders.At(_world, p, below: true) is not null) // Wasser und Leitern fangen den Sturz ab
+        if (inWater || PlayerBody.TouchesLava(_world, p) || Ladders.At(_world, p, below: true) is not null) // Wasser, Lava und Leitern fangen den Sturz ab
         {
             s.FallStartY = null;
             return;
@@ -510,7 +512,7 @@ public sealed partial class GameServer
     {
         foreach (var s in _players.Values)
         {
-            if (s.Dead) continue;
+            if (s.Dead || Spectating(s)) continue;
             bool changed = false;
             foreach (var e in _entities.All.ToList())
             {

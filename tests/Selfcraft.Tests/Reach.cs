@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content.Chemistry;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.World;
@@ -43,14 +44,15 @@ internal sealed class Reach
     /// <summary>Was ohne Zutun des Spielers in der Welt steht, liegt oder wächst; keine Bauwerke, denn wo sie stehen, ist Glückssache.</summary>
     public static bool Grows(ushort id) =>
         BlockIds.IsWild(id) || IceFloes.Is(id) || Rocks.All.Contains(id) || Rocks.IsWorldOnly(id) || BlockRegistry.IsLoose(id) || Minerals.IsLoose(id)
-        || Minerals.IsOre(id) || Ores.Of(id) is not null || Soil.IsDirt(id) && id != BlockIds.PlantingSoil || Soil.IsGrass(id) || Trees.IsLog(id) || Trees.IsLeaves(id) || Farming.CropOf(id) is not null || Modern.GroupOf(id) == ModernGroup.Waterlife
+        || Minerals.IsOre(id) || Ores.Of(id) is not null || id is ChemistryBlocks.BoraxOre or ChemistryBlocks.AlumOre || Soil.IsDirt(id) && id != BlockIds.PlantingSoil || Soil.IsGrass(id) || Trees.IsLog(id) || Trees.IsLeaves(id) || Farming.CropOf(id) is not null || Modern.GroupOf(id) == ModernGroup.Waterlife
         || BlockIds.IsMushroom(id) || BlockIds.IsPeat(id) || BlockIds.IsCrystal(id) || Pumpkins.IsFruit(id) || WildStuffs.IsCutCattail(id) // die Stoppeln bleiben nach dem ersten Schnitt stehen
         || BerryBushes.Is(id) && BerryBushes.StageOf(id) is not (BushStage.Cutting or BushStage.Young) // Stecklinge schneidet man (Deeds)
         || id is Glazing.QuartzVein or Glazing.GoldVein or Larder.RockSalt or BlockIds.FlintVein or BlockIds.Sand or BlockIds.Gravel or BlockIds.Clay or BlockIds.RedClay
             or BlockIds.TallGrass or BlockIds.GrapeVineRipe or BlockIds.Vine or BlockIds.SnowLayer or BlockIds.BigLeaf or BlockIds.Bromeliad
             or >= BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds or >= BlockIds.WildHive and < BlockIds.WildHive + 4
         || Core.Content.OreIds.IsRock(id) || Core.Content.OreIds.IsOreBlock(id) || id == Core.Content.OreIds.ObsidianRock // Paket Ores
-        || Core.Content.Forage.ForageIds.IsRotten(id) || Core.Content.Forage.ForageIds.IsMound(id) || Core.Content.Forage.ForageIds.IsShoot(id); // Paket Forage
+        || Core.Content.Forage.ForageIds.IsRotten(id) || Core.Content.Forage.ForageIds.IsMound(id) || Core.Content.Forage.ForageIds.IsShoot(id) // Paket Forage
+        || id is Core.Content.Modes.ModeBlocks.Sinter or Core.Content.Modes.ModeBlocks.Mat; // Paket Modes: am Rand heißer Quellen
 
     private static readonly ushort[] Wild = [.. BlockRegistry.All.Where(b => b.Id != 0 && Grows(b.Id)).Select(b => b.Id)];
 
@@ -184,6 +186,8 @@ internal sealed class Reach
     [
         new("Fackel am Feuer anzünden", [BlockIds.Torch], [BlockIds.TorchUnlit], [ItemIds.Firewood], Kind(ToolKind.FireStarter)),
         new("Harz am Kiefernstamm absammeln", [ItemIds.Resin]),
+        // Paket Explore: nur aus den Krügen verschütteter Anlagen
+        new("Krug in einer verschütteten Anlage zerschlagen", [Core.Content.Explore.ExploreIds.GliderPlan, Core.Content.Explore.ExploreIds.TreasureMap, Core.Content.Explore.ExploreIds.ResonanceCore]),
         // Paket Orchard: an wilden Obstbäumen
         new("Obst vom Baum pflücken", [.. Enum.GetValues<Core.Content.Orchard.FruitKind>().Select(Core.Content.Orchard.OrchardItems.Fruit)]),
         new("Stecklinge vom Obstbaum schneiden", [.. Enum.GetValues<Core.Content.Orchard.FruitKind>().Select(Core.Content.Orchard.OrchardItems.Cutting)], Kind(ToolKind.Knife)),
@@ -199,6 +203,7 @@ internal sealed class Reach
         new("Flechtzaun mit Lehmputz bestreichen", [BlockIds.WattleDaub], [BlockIds.WattleFence], [ItemIds.Daub]),
         new("Volk zieht in den Bienenkorb", [BlockIds.SkepBees], [BlockIds.Skep]),
         new("liegen lassen, bis es verdirbt", [ItemIds.Rot], [ItemIds.Berries]),
+        new("gefettetes Rohfell liegen lassen", [ChemistryItems.Pelt], [ChemistryItems.OiledHide]),
         new("Tiere füttern", [ItemIds.Manure, ItemIds.Egg, ItemIds.FertileEgg], [ItemIds.Wheat], [BlockIds.Henbox]),
         new("Eimer am Wasser füllen", [ItemIds.WaterLiquid, ItemIds.BucketWater], [ItemIds.Bucket]),
         new("Gießkanne am Wasser füllen", [Core.Content.WaterCans.Full], [Core.Content.WaterCans.Empty]),

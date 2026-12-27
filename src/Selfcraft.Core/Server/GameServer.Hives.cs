@@ -302,7 +302,7 @@ public sealed partial class GameServer
         if (magazines >= Hives.MaxMagazines) { Reply(s, $"Mehr als {Hives.MaxMagazines} Magazine trägt sie nicht."); return; }
         var above = c.Pos.Offset(0, 1, 0);
         if (magazines == 1 && (!WorldConstants.IsInsideHeight(above.Y) || !BlockRegistry.Get(_world.GetBlock(above)).Replaceable
-                               || _players.Values.Any(p => PlayerBody.Intersects(p.Position, above))))
+                               || _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, above))))
         {
             Reply(s, "Darüber ist kein Platz.");
             return;

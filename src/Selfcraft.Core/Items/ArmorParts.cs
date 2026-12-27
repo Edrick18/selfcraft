@@ -527,6 +527,12 @@ public static class ArmorParts
     public static ItemStack Repaired(ItemStack part, int units) =>
         Info(part.Id) is { } i ? part with { Data = System.Math.Max(0, part.Data - units * RepairStep(i)) } : part;
 
+    /// <summary>
+    /// Womit man statt <paramref name="item"/> flicken kann, in dieser Reihenfolge: Für das Rohfell geht auch der Pelz (gefettete Haut, Paket Chemistry).
+    /// Rohe Häute gehen zuerst, denn die verderben.
+    /// </summary>
+    public static ushort[] RepairChoices(ushort item) => item == ItemIds.Hide ? [ItemIds.Hide, Content.Chemistry.ChemistryItems.Pelt] : [item];
+
     /// <summary>Material (Gegenstand → Anzahl), das alle diese Teile wieder ganz macht.</summary>
     public static Dictionary<ushort, int> RepairCost(IEnumerable<ItemStack> parts)
     {

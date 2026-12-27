@@ -54,6 +54,8 @@ public static class Wrapping
     public static bool Fits(ItemStack food) =>
         !food.IsEmpty && !Is(food.Id) && ItemRegistry.Exists(food.Id) && Farming.IsPerishable(food.Id) && Farming.LeftWhenSpoiled(food.Id) == 0 && Healing.Of(food.Id) is null
         && food.Id is not (ItemIds.RawPie or ItemIds.RawCake or ItemIds.Dough or ItemIds.Pumpkin or ItemIds.CoolPad) && !IceCream.IsMix(food.Id)
+        // Häute verderben auch, sind aber kein Essen (Paket Chemistry)
+        && food.Id is not (ItemIds.Hide or Content.Chemistry.ChemistryItems.SaltedHide or Content.Chemistry.ChemistryItems.OiledHide)
         && !Barrels.IsBucket(food.Id) && !Barrels.IsLiquid(food.Id) && (Whole.Any(w => w.Food == food.Id) || food.Extra is >= 0 and <= Nibble);
 
     /// <summary>So viele Stücke kommen von diesem Stapel in ein Tuch.</summary>

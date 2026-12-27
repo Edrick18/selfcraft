@@ -50,7 +50,7 @@ public sealed partial class GameServer
         }
 
         var plan = BandLink.Plan(_world, start, pos, s.Inventory.CountOf(BlockIds.Conveyor),
-            cell => _players.Values.Any(p => PlayerBody.Intersects(p.Position, cell)));
+            cell => _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, cell)));
         if (!plan.Ok)
         {
             BandSay(s, plan.Text); // nichts geschieht; die erste Rolle bleibt gemerkt

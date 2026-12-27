@@ -129,7 +129,7 @@ public sealed partial class GameServer
         {
             if (snare.Bait == 0 || busy.Contains(pos) || !_world.IsLoaded(pos.X, pos.Y, pos.Z)) continue;
             var at = Center(pos);
-            if (Traps.Of(snare.Block) is not { } trap || _players.Values.Any(p => !p.Dead && (p.Position - at).Length < LureScare)) continue;
+            if (Traps.Of(snare.Block) is not { } trap || _players.Values.Any(p => !p.Dead && !Spectating(p) && (p.Position - at).Length < LureScare)) continue;
             ServerEntity? best = null;
             double nearest = LureRange;
             foreach (var e in _entities.All)

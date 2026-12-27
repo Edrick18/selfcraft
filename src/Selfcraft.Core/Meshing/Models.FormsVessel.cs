@@ -33,6 +33,11 @@ public static partial class Models
             ids.Add((ushort)(ItemIds.PotMeal0 + i));
             ids.Add((ushort)(ItemIds.BowlMeal0 + i));
         }
+        for (int i = 0; i < Content.Chemistry.ChemistryItems.FluidCount; i++) // Paket Chemistry
+        {
+            ids.Add((ushort)(Content.Chemistry.ChemistryItems.AcidLiquid + i));
+            ids.Add((ushort)(Content.Chemistry.ChemistryItems.BucketAcid + i));
+        }
         foreach (var d in Drinks.All)
         {
             ids.Add(d.Liquid);
@@ -76,6 +81,8 @@ public static partial class Models
         if (id is ItemIds.TanLiquid or ItemIds.BucketTan) return VT(VesselForms.Tan);
         if (id is ItemIds.LimeWater or ItemIds.BucketLimeWater) return VT(VesselForms.LimeWater);
         if (id is ItemIds.WeakTan or ItemIds.BucketWeakTan) return VT(VesselForms.WeakTan);
+        if (Content.Chemistry.ChemistryItems.FluidOf(id) is >= 0 and var fluid) // Paket Chemistry
+            return Content.ContentPacks.Of(Content.ContentId.Chemistry).FirstTile + Content.Chemistry.ChemistryTiles.Surface0 + fluid;
         if (id is ItemIds.BrineLiquid or ItemIds.BucketBrine) return LrTile(Larder.TileBrine);
         if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket) return Dyes.TileOf(Dyes.TileBath0, DyeItems.DyeIn(id)); // Färbebad
         if (id is ItemIds.LinseedOil or ItemIds.BucketLinseedOil) return StuffParts.Tile(StuffParts.LinseedOil);

@@ -132,7 +132,7 @@ public sealed class SmallLife(int seed)
             int depth = 1;
             while (depth < 24 && BlockRegistry.IsLiquid(world.GetBlock(x, y - depth, z))) depth++;
             ushort water = world.GetBlock(x, y, z);
-            if (!BlockRegistry.IsStillWater(water)) continue;
+            if (!BlockRegistry.IsStillWater(water) || Content.Modes.ModeBlocks.IsHotWater(water)) continue;
             double top = TopOf(world, x, y, z);
             if (depth >= 2 && Groups(SmallKind.Fry) < MostSchools) AddSchool(world, x, y, z, depth, top);
             bool calm = !Streams.Is(water) && y != WorldConstants.SeaLevel;

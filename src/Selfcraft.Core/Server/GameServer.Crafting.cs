@@ -291,7 +291,7 @@ public sealed partial class GameServer
     /// <summary>Lässt an der Stelle eines Setzlings einen Baum seiner Art wachsen, wenn Platz ist (<see cref="Trees.Planted"/>). In niemanden hinein.</summary>
     private bool GrowTree(BlockPos pos)
     {
-        var tree = Trees.Planted(_world, pos, (ulong)_rng.NextInt64(), p => _players.Values.Any(s => PlayerBody.Intersects(s.Position, p)),
+        var tree = Trees.Planted(_world, pos, (ulong)_rng.NextInt64(), p => _players.Values.Any(s => !Spectating(s) && PlayerBody.Intersects(s.Position, p)),
             TreeSeeds.KindOf(_world.GetBlock(pos)) ?? TreeKind.Oak);
         if (tree is null) return false;
         foreach (var (p, id) in tree) SetPlant(p, id);

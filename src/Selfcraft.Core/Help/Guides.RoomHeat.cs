@@ -43,7 +43,8 @@ public static partial class Lexicon
             LexiconPart.List(
                 $"Ein offenes Feuer heizt höchstens auf {Thermal.FireMax:0} °C. Ein Herd fürs Haus (ab der Eisenzeit) regelt auf {Thermal.StoveTarget:0} °C, ein Heizkörper auf {Steam.RadiatorTarget:0} °C.",
                 $"Mehrere Feuer helfen zusammen. Glut wärmt noch mit {RoomHeat.EmberShare * 100:0} % davon. Fackeln und Lampen wärmen nicht.",
-                "Draußen wärmt ein Feuer nur, wer nah dabei steht."),
+                "Draußen wärmt ein Feuer nur, wer nah dabei steht.",
+                "Auch Lava und heiße Quellen heizen einen Raum, Lava etwas stärker als eine Feuerstelle, Thermalwasser viel schwächer."),
             LexiconPart.Heading("Was es bringt"),
             LexiconPart.List(
                 "Du und deine Tiere spüren die Luft des Raums (Artikel Wetter, Kälte und Kleidung).",

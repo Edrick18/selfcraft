@@ -201,7 +201,7 @@ public sealed class Minnows(int seed)
             int cell = Patch.Index(dx, layer, dz), x = p.X + dx, y = p.Y - layer, z = p.Z + dz;
             if (p.Cells[cell] != Cell.None) return false;
             ushort id = world.GetBlock(x, y, z);
-            if (!BlockRegistry.IsStillWater(id) || layer == 0 && BlockRegistry.IsLiquid(world.GetBlock(x, y + 1, z))) return false;
+            if (!BlockRegistry.IsStillWater(id) || Content.Modes.ModeBlocks.IsHotWater(id) || layer == 0 && BlockRegistry.IsLiquid(world.GetBlock(x, y + 1, z))) return false;
             p.Cells[cell] = id == BlockIds.Water || Streams.Is(id) && !Waterlife.Is(id) ? Cell.Open : Cell.Grown;
             _queue[tail++] = cell;
             return true;

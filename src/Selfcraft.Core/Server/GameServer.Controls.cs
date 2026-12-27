@@ -276,7 +276,7 @@ public sealed partial class GameServer
     {
         const double range2 = Controls.MotionRange * Controls.MotionRange;
         bool Near(Vec3d feet, double height) => (feet + new Vec3d(0, height / 2, 0) - p.Center) is var d && d.X * d.X + d.Y * d.Y + d.Z * d.Z <= range2;
-        return _players.Values.Any(s => !s.Dead && s.SleepPos is null && Near(s.Position, Physics.PlayerBody.Height))
+        return _players.Values.Any(s => !s.Dead && s.SleepPos is null && !Spectating(s) && Near(s.Position, Physics.PlayerBody.Height))
                || _entities.All.Any(e => !e.Removed && e.Def is { Category: not CreatureCategory.Monster } && Near(e.Body.Position, e.Body.Height));
     }
 

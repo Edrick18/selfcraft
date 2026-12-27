@@ -23,7 +23,7 @@ public sealed partial class GameServer
         if (!Draft.IsStampMill(item)) return false;
         var top = pos.Offset(0, 1, 0);
         if (!WorldConstants.IsInsideHeight(top.Y) || !_world.HasChunk(top.Chunk) || !BlockRegistry.Get(_world.GetBlock(top)).Replaceable
-            || _players.Values.Any(p => PlayerBody.Intersects(p.Position, top)))
+            || _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, top)))
         {
             refusal = $"Das {BlockRegistry.Get(BlockIds.StampMill).Name} braucht zwei freie Blöcke übereinander.";
             id = null;

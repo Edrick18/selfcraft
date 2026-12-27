@@ -28,6 +28,7 @@ public static partial class Models
             switch (id)
             {
                 case BlockIds.LooseSticks: LooseTwigs(list, variant); break;
+                case var _ when Content.Chemistry.ChemistryBlocks.IsLoose(id): ChemistryLoose(list, id, variant); break; // Paket Chemistry
                 case BlockIds.LooseFlint: LooseLumps(list, id, variant, Pp(PlantParts.Flint), 2, 1.5f, 2.6f, 0.5f, 4); break;
                 case BlockIds.LooseCopper: LooseLumps(list, id, variant, Pp(PlantParts.NuggetCopper), 2, 1.3f, 2.1f, 0.75f, 3, OreLumpScale); break;
                 case BlockIds.LooseTin: LooseLumps(list, id, variant, Pp(PlantParts.NuggetTin), 2, 1.3f, 2.1f, 0.75f, 3, OreLumpScale); break;

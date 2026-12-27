@@ -128,7 +128,8 @@ public static class IceCream
     /// Liter Milch oder Wasser. Leer für alles andere.
     /// </summary>
     public static ItemStack Remainder(ItemStack used) =>
-        !used.IsEmpty && Barrels.LiquidIn(used.Id) != 0 ? Barrels.Left(used, Barrels.LitersIn(used) - MilkLiters) : ItemStack.Empty;
+        used.Id == Content.Explore.ExploreIds.GliderPlan ? used // der Bauplan bleibt liegen (Content/Explore)
+        : !used.IsEmpty && Barrels.LiquidIn(used.Id) != 0 ? Barrels.Left(used, Barrels.LitersIn(used) - MilkLiters) : ItemStack.Empty;
 
     internal static IEnumerable<ProcessRecipe> Processes()
     {

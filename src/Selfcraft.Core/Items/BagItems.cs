@@ -6,7 +6,8 @@ public static partial class ItemIds
 {
     /// <summary>Taschen und Rucksäcke in der Reihenfolge von <see cref="Bags.All"/>.</summary>
     public const ushort Basket = BagItemsFrom, HidePouch = BagItemsFrom + 1, LinenBag = BagItemsFrom + 2, Backpack = BagItemsFrom + 3, SturdyBackpack = BagItemsFrom + 4,
-        OreBag = BagItemsFrom + 5, Quiver = BagItemsFrom + 6, ToolBelt = BagItemsFrom + 7, HerbBag = BagItemsFrom + 8, PackFrame = BagItemsFrom + 9, SyntheticPack = BagItemsFrom + 10;
+        OreBag = BagItemsFrom + 5, Quiver = BagItemsFrom + 6, ToolBelt = BagItemsFrom + 7, HerbBag = BagItemsFrom + 8, PackFrame = BagItemsFrom + 9, SyntheticPack = BagItemsFrom + 10,
+        SturdyOreBag = BagItemsFrom + 11;
 
     /// <summary>Schilfhalme für den Handkorb und Garn aus Kunstfaser. Hinter den Taschen ist noch Platz für vier weitere, bevor sie beginnen.</summary>
     public const ushort ReedStalk = BagItemsFrom + 15, SyntheticFiber = BagItemsFrom + 16;
@@ -40,8 +41,15 @@ public static class BagItems
         yield return R(3403, ItemIds.LinenBag, 1, "##", (ItemIds.Linen, 1), (ItemIds.Cordage, 1));
         yield return R(3404, ItemIds.Backpack, 1, "###/# #/###", (ItemIds.Cordage, 1), (ItemIds.Leather, 1), (ItemIds.Cordage, 1), (ItemIds.Leather, 2), (ItemIds.Leather, 2),
             (ItemIds.Leather, 1), (ItemIds.Leather, 1), (ItemIds.Leather, 1));
-        yield return R(3405, ItemIds.SturdyBackpack, 1, "###/###/###", (ItemIds.Leather, 1), (ItemIds.Linen, 2), (ItemIds.Leather, 1), (ItemIds.Leather, 1), (ItemIds.Backpack, 1),
-            (ItemIds.Leather, 1), (Metals.Ingot(Metal.Bronze), 1), (ItemIds.Leather, 2), (Metals.Ingot(Metal.Bronze), 1));
+        // Fester Rucksack wie in Vintage Story: zehn robustes Leder, je zwei in fünf Feldern (Paket Chemistry)
+        const ushort sturdy = Content.Chemistry.ChemistryItems.SturdyLeather;
+        yield return R(3405, ItemIds.SturdyBackpack, 1, "#_/##/##", (sturdy, 2), (sturdy, 2), (sturdy, 2), (sturdy, 2), (sturdy, 2));
+        // Feste Erztasche (Vintage Story): Zwirn, zwei Leinen zwischen Eisen- oder Stahlblech, darunter neun robustes Leder
+        for (int i = 0; i < 2; i++)
+        {
+            ushort plate = i == 0 ? ItemIds.IronPlate : ItemIds.SteelPlate;
+            yield return R(3412 + i, ItemIds.SturdyOreBag, 1, "_#_/###/###", (ItemIds.Cordage, 1), (plate, 1), (ItemIds.Linen, 2), (plate, 1), (sturdy, 3), (sturdy, 3), (sturdy, 3));
+        }
         // Erztasche: eine Leinentasche, mit Bronzeblech verstärkt
         yield return R(3406, ItemIds.OreBag, 1, "###", (ItemIds.BronzePlate, 1), (ItemIds.LinenBag, 1), (ItemIds.BronzePlate, 1));
         yield return R(3407, ItemIds.Quiver, 1, "##/##", (ItemIds.Cordage, 1), (ItemIds.Hide, 2), (ItemIds.Stick, 1), (ItemIds.Hide, 2));

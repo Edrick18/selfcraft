@@ -36,7 +36,7 @@ public static class LeatherTests
         // eine Haut nach der anderen: kein Bad lässt sich überspringen
         foreach (var (bath, hide) in new[] { (ItemIds.WaterLiquid, ItemIds.Hide), (ItemIds.WeakTan, ItemIds.Hide), (ItemIds.TanLiquid, ItemIds.Hide), (ItemIds.TanLiquid, ItemIds.ScrapedHide), (ItemIds.WeakTan, ItemIds.SoakedHide), (ItemIds.WeakTan, ItemIds.TannedHide) })
             Assert.True(Barrels.For(bath, hide) is null, $"{Name(hide)} in {Barrels.LiquidName(bath)}: nichts");
-        Assert.True(Barrels.BrewText([S(ItemIds.Hide, 2), default, S(ItemIds.TanLiquid, 5)], 0) == "Rohfell braucht Kalkwasser.", "das Fass sagt, was fehlt");
+        Assert.True(Barrels.BrewText([S(ItemIds.Hide, 2), default, S(ItemIds.TanLiquid, 5)], 0) == "Rohfell braucht Kalkwasser oder Boraxlösung.", "das Fass sagt, was fehlt");
 
         // Brühe: aus Wasser schwache, aus schwacher starke, mit Rinde oder Eicheln, für die ganze Flüssigkeit oder gar nicht
         foreach (var (from, to) in new[] { (ItemIds.WaterLiquid, ItemIds.WeakTan), (ItemIds.WeakTan, ItemIds.TanLiquid) })

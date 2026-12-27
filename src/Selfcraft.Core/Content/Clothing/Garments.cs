@@ -58,6 +58,7 @@ namespace Selfcraft.Core.Items
             ItemIds.LeatherGloves or ItemIds.FurMittens => HandsSlot,
             ItemIds.FurCoat or ItemIds.Parka => CoatSlot,
             ItemIds.GrassCape or ItemIds.LinenCape or ItemIds.Poncho or ItemIds.FurWrap => ShoulderSlot,
+            Content.Explore.ExploreIds.Glider => ShoulderSlot, // der Gleitschirm wird auf der Schulter getragen
             ItemIds.FaceCloth or ItemIds.SnowMask => FaceSlot,
             _ => null,
         };

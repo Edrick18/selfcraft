@@ -24,6 +24,12 @@ public sealed record Recipe(int Id, ItemStack Output, ushort[] Inputs, ToolKind 
     /// <summary>Ist jede Zutat genau so gemeint? Sonst stehen etwa Eichenbretter für jedes Holz (<see cref="Recipes.IsGroup"/>).</summary>
     public bool Exact { get; init; }
 
+    /// <summary>
+    /// Unterscheidet sich dieses Rezept von anderen nur in den Mengen (ein Fett reicht für bis zu vier Häute)? Dann steht das mit der größten Menge
+    /// vorn, sie gewinnt, wenn genug da ist.
+    /// </summary>
+    public bool ByAmount { get; init; }
+
     /// <summary>Passt der Gegenstand als Zutat <paramref name="i"/>?</summary>
     public bool Takes(int i, ushort have) => Exact ? Inputs[i] == have : Recipes.Accepts(Inputs[i], have);
 
@@ -696,7 +702,8 @@ public static class Recipes
             if (r.Inputs.Length is 0 || r.Inputs.Length + (r.Tool == ToolKind.None ? 0 : 1) > GridSize)
                 throw new InvalidOperationException($"Rezept {r.Id}: {r.Inputs.Length} Zutaten");
             _ = r.Cells; // prüft die Form
-            string key = string.Join(",", r.Inputs.OrderBy(i => i)) + "|" + r.Tool + "|" + r.Shape;
+            string key = string.Join(",", r.Inputs.OrderBy(i => i)) + "|" + r.Tool + "|" + r.Shape
+                         + (r.ByAmount ? "|" + string.Join(",", r.Amounts!) : "");
             if (!seen.TryAdd(key, r.Id)) throw new InvalidOperationException($"Rezepte {seen[key]} und {r.Id} haben dieselben Zutaten");
         }
     }
@@ -739,7 +746,7 @@ public static class Recipes
                 if (slot < 0) continue;
                 rest = filled.Where(f => f.Slot != slot).ToList();
             }
-            if (rest.Select(f => Canonical(f.Id)).OrderBy(i => i).SequenceEqual(r.Inputs.OrderBy(i => i)))
+            if (rest.Select(f => r.Exact ? f.Id : Canonical(f.Id)).OrderBy(i => i).SequenceEqual(r.Inputs.OrderBy(i => i)))
             {
                 toolSlot = slot;
                 foreach (var f in rest) take[f.Slot] = 1;
@@ -812,7 +819,7 @@ public static class Recipes
 
     /// <summary>Ohne Form zählt jeder Stamm als <see cref="AnyLog"/> (Erdsorten brauchen eine Form).</summary>
     private static ushort Canonical(ushort id) => Trees.IsLog(id) || LaidLogs.IsPeeled(id) ? AnyLog : Trees.IsPlanks(id) ? AnyPlanks : Boards.Is(id) ? AnyBoard : Nails.Is(id) ? AnyNails : id == ItemIds.CastIronGear ? AnyGear
-        : id == ItemIds.RedClayBall ? AnyClay : BerryItems.IsBerry(id) ? AnyBerry : Ores.MainChunk(id);
+        : id == ItemIds.RedClayBall ? AnyClay : BerryItems.IsBerry(id) ? AnyBerry : id == Content.Chemistry.ChemistryItems.Pelt ? ItemIds.Hide : Ores.MainChunk(id);
 
     /// <summary>Vintage-Treue 8, Teil 5: Platzhalter „Ton“, der blaue Tonklumpen steht auch für den roten.</summary>
     public const ushort AnyClay = ItemIds.ClayBall;
@@ -850,6 +857,7 @@ public static class Recipes
         || want == AnyNails && Nails.Is(have)
         || want == AnyClay && have == ItemIds.RedClayBall
         || want == AnyBerry && BerryItems.IsBerry(have)
+        || want == ItemIds.Hide && have == Content.Chemistry.ChemistryItems.Pelt // Paket Chemistry: ein Pelz taugt wie ein Rohfell und verdirbt nicht
         || Bowyer.Accepts(want, have)
         || Ores.IsSharedChunk(want) && Ores.MainChunk(want) == Ores.MainChunk(have); // jedes Erz desselben Metalls
 
@@ -863,12 +871,13 @@ public static class Recipes
         : want == AnyNails ? Nails.All
         : want == AnyClay ? [ItemIds.ClayBall, ItemIds.RedClayBall]
         : want == AnyBerry ? BerryItems.Berries
+        : want == ItemIds.Hide ? [ItemIds.Hide, Content.Chemistry.ChemistryItems.Pelt]
         : Ores.IsSharedChunk(want) ? Ores.ChunksLike(want)
         : Bowyer.IsGroup(want) ? [want, Bowyer.Other(want)]
         : IsGroup(want) ? Enumerable.Range(0, Soil.Tiers).Select(Soil.Dirt).Where(d => Accepts(want, d)) : [want];
 
     public static string IngredientName(ushort want) =>
-        want == AnySoil ? "Erde (beliebig)" : want == PoorSoil ? "Erde (karg oder mittel)" : want == AnyLog ? "Stamm (beliebig)" : want == AnyGear ? "Zahnrad (Holz oder Gusseisen)" : want == AnyPlanks ? "Bretterblock (beliebig)" : want == AnyBoard ? "Brett (beliebig)" : want == AnyNails ? "Nägel und Bänder (beliebig)" : want == AnyClay ? "Ton (blau oder rot)" : want == AnyBerry ? "Beeren (beliebig)" : Ores.IsSharedChunk(want) ? $"{Ores.ChunkWord(want)} (beliebig)" : Bowyer.IsGroup(want) ? Bowyer.GroupName(want) : ItemRegistry.Get(want).Name;
+        want == AnySoil ? "Erde (beliebig)" : want == PoorSoil ? "Erde (karg oder mittel)" : want == AnyLog ? "Stamm (beliebig)" : want == AnyGear ? "Zahnrad (Holz oder Gusseisen)" : want == AnyPlanks ? "Bretterblock (beliebig)" : want == AnyBoard ? "Brett (beliebig)" : want == AnyNails ? "Nägel und Bänder (beliebig)" : want == AnyClay ? "Ton (blau oder rot)" : want == AnyBerry ? "Beeren (beliebig)" : want == ItemIds.Hide ? "Rohfell oder Pelz" : Ores.IsSharedChunk(want) ? $"{Ores.ChunkWord(want)} (beliebig)" : Bowyer.IsGroup(want) ? Bowyer.GroupName(want) : ItemRegistry.Get(want).Name;
 
     /// <summary>Wie viel von der Zutat im Inventar liegt (alle passenden Sorten).</summary>
     public static int CountFor(Inventory inv, ushort want, bool exact = false) => Variants(want, exact).Sum(inv.CountOf);

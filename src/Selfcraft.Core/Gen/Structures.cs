@@ -409,7 +409,7 @@ public sealed class StructureGrid
             int x = cx * CellSize + def.Radius + 2 + (int)(Hashing.Unit(salt, cx, 10 + attempt, cz) * room);
             int z = cz * CellSize + def.Radius + 2 + (int)(Hashing.Unit(salt, cx, 20 + attempt, cz) * room);
             double dx = x - mid, dz = z - mid;
-            if (dx * dx + dz * dz < (double)SpawnClear * SpawnClear) continue;
+            if (dx * dx + dz * dz < (double)SpawnClear * SpawnClear || !_gen.InWorld(x, z)) continue;
             if (SiteGround(def, x, z) is { } ground) return StructurePlan.At(_gen, def, x, z, ground, rotation, Hashing.Hash(salt, cx, 4, cz).GetHashCode());
         }
         return null;

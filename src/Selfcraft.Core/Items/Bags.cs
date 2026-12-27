@@ -69,6 +69,7 @@ public static class Bags
         new(ItemIds.HerbBag, "herb_bag", "Saatguttasche", 8, BagSpot.Shoulder) { Use = BagUse.Herbs, Spoil = 0.25 },
         new(ItemIds.PackFrame, "pack_frame", "Tragegestell", 10, BagSpot.Back) { Cool = 0.25 }, // für alles, was glühend aus Ofen und Hammer kommt
         new(ItemIds.SyntheticPack, "synthetic_pack", "Kunstfaserrucksack", 12, BagSpot.Back) { Spoil = 0.75, Melt = 0.5 },
+        new(ItemIds.SturdyOreBag, "sturdy_ore_bag", "Feste Erztasche", 14, BagSpot.Side) { Use = BagUse.Ore },
     ];
 
     /// <summary>So viele Plätze hat die größte.</summary>
@@ -109,6 +110,7 @@ public static class Bags
         ItemIds.Coke, ItemIds.Quartz, ItemIds.GoldNugget, ItemIds.GoldOre, ItemIds.Salt, ItemIds.Lime, ItemIds.Quicklime, ItemIds.Bloom, ItemIds.PigIron, ItemIds.Slag, ItemIds.BlisterSteel,
         ItemIds.CopperPlate, ItemIds.BronzePlate, ItemIds.IronPlate, ItemIds.SteelPlate,
         ItemIds.Pyrite, ItemIds.Galena, ItemIds.Cerussite, ItemIds.Sulfur, ItemIds.LeadIngot, ItemIds.BrassIngot, .. MachiningItems.Swarfs.Select(x => x.Swarf),
+        Content.Chemistry.ChemistryItems.Borax, Content.Chemistry.ChemistryItems.Alum, // die Brocken aus dem Schichtgestein
         .. new[] { Metal.Copper, Metal.Tin, Metal.Bronze, Metal.Iron, Metal.Steel, Metal.Gold, Metal.Stainless }.Select(Metals.Ingot),
     ];
 

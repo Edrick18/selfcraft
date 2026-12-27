@@ -14,7 +14,7 @@ public static class PeatTests
 {
     private const int C = WorldConstants.WorldCenter;
 
-    private static TerrainGenerator Gen(double mean, bool peat = true, long seed = 4711) => new(seed) { MeanTemperature = (_, _) => mean, PeatBeds = peat };
+    private static TerrainGenerator Gen(double mean, bool peat = true, long seed = 4711) => new(seed) { MeanTemperature = (_, _) => mean, PeatBeds = peat, ChemistryBeds = false };
 
     [Test]
     public static void BedsLieInWetAndMildLand()

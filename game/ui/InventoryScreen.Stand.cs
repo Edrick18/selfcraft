@@ -202,7 +202,7 @@ public partial class InventoryScreen
     {
         var lines = new List<string> { "Flicken" };
         foreach (var (item, units) in cost)
-            lines.Add($"{units} × {ItemRegistry.Get(item).Name} · du hast {_client.Inventory.CountOf(item)}");
+            lines.Add($"{units} × {ItemRegistry.Get(item).Name} · du hast {ArmorParts.RepairChoices(item).Sum(id => _client.Inventory.CountOf(id))}");
         if (cost.Count == 0) lines.Add("Nichts abgenutzt");
         else if (!kit) lines.Add("Nähzeug fehlt");
         return string.Join("\n", lines);

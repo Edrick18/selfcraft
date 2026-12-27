@@ -3,14 +3,19 @@ using System.Text.Json.Nodes;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Content.Modes;
 using Selfcraft.Core.Help;
+using Selfcraft.Core.Items;
+using Selfcraft.Core.Math;
+using Selfcraft.Core.Meshing;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.Server;
+using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Content;
 
 /// <summary>
 /// Paket Modes (18): Welt und Modi: Kreativ und Zuschauen, Welteinstellungen, Lava, heiße Quellen, Blitzbrand. Baulisten: mechaniken.md K, items.md 13.1. Bereiche in docs/BEREICHE.md.
-/// Gebaut: der Kreativmodus (GameServer.Modes.cs, GameClient.Modes.cs).
+/// Gebaut: Kreativ- und Zuschauermodus (GameServer.Modes.cs, GameClient.Modes.cs), Lava, heiße Quellen (GameServer.Geothermal.cs,
+/// TerrainGenerator.Geothermal.cs), Blitze mit Brand und Blitzableiter (GameServer.Lightning.cs). Die Welteinstellungen stehen in WorldRules.cs.
 /// </summary>
 public sealed class ModesPack : ContentPack
 {
@@ -22,7 +27,7 @@ public sealed class ModesPack : ContentPack
         {
             case 0:
                 var (mode, fly, speed) = ((GameMode)r.ReadByte(), (FlyMode)r.ReadByte(), r.ReadSingle());
-                if (mode is not (GameMode.Survival or GameMode.Creative) || !Flying.Is(fly)) throw new InvalidDataException("Spielmodus unbekannt");
+                if (mode is not (GameMode.Survival or GameMode.Creative or GameMode.Spectator) || !Flying.Is(fly)) throw new InvalidDataException("Spielmodus unbekannt");
                 return new ModeMsg(mode, fly, Flying.Clamp(speed));
             case 1:
                 var (wish, pace) = ((FlyMode)r.ReadByte(), r.ReadSingle());
@@ -32,6 +37,12 @@ public sealed class ModesPack : ContentPack
                 var (act, item) = ((CreativeAct)r.ReadByte(), r.ReadUInt16());
                 if (act > CreativeAct.Trash) throw new InvalidDataException("Kreativinventar: unbekannt");
                 return new CreativeMsg(act, item);
+            case 3:
+                return new HiddenMsg(r.ReadInt32(), r.ReadBoolean());
+            case 4:
+                var at = new Vec3d(r.ReadDouble(), r.ReadDouble(), r.ReadDouble());
+                if (!double.IsFinite(at.X) || !double.IsFinite(at.Y) || !double.IsFinite(at.Z)) throw new InvalidDataException("Blitz: unbekannter Ort");
+                return new LightningMsg(at);
             default:
                 return null;
         }
@@ -46,4 +57,31 @@ public sealed class ModesPack : ContentPack
     public override void LoadPlayer(GameServer server, int player, JsonElement data) => server.LoadModes(player, data);
 
     public override IEnumerable<LexiconPage> Pages() => ModePages.All();
+
+    public override int TileCount => ModeBlocks.TileCount;
+
+    public override (byte R, byte G, byte B, byte A) Texel(int index, int x, int y) => ModeBlocks.Texel(index, x, y);
+
+    public override IEnumerable<BlockDef> Blocks() => ModeBlocks.Blocks(FirstTile);
+
+    public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => ModeBlocks.Model(id, FirstTile);
+
+    public override IEnumerable<Recipe> Recipes() => ModeBlocks.Recipes(FirstRecipe);
+
+    public override string? Source(ushort id) => id switch
+    {
+        ModeBlocks.Sinter or ModeBlocks.Mat => "Am Rand heißer Quellen.",
+        ModeBlocks.Rod => "Drei Kupferbarren übereinander im Herstellraster. Hoch oben aufgestellt zieht er Blitze an.",
+        _ => null,
+    };
+
+    public override bool Explains(ushort id) => id == ModeBlocks.Rod;
+
+    public override void Tick(GameServer server) => server.TickModes();
+
+    public override void PlayerJoined(GameServer server, int player) => server.ModesJoined(player);
+
+    public override JsonNode? SaveWorld(GameServer server) => server.SaveModesWorld();
+
+    public override void LoadWorld(GameServer server, JsonElement data) => server.LoadModesWorld(data);
 }

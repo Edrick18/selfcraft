@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content.Modes;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Server;
@@ -101,6 +102,21 @@ public static partial class EstateTests
         g.Ticks(20);
         Assert.True(Air() > want - 4, $"kurz danach noch {Air():0.0} °C");
         Assert.True(g.Within(20 * 30, () => Air() < want - 10), "dann kühlt er aus");
+    }
+
+    [Test]
+    public static void LavaHeatsTheRoomToo()
+    {
+        Assert.True(RoomHeat.Watts(ModeBlocks.Lava) > RoomHeat.CampfireWatts
+            && RoomHeat.Watts(ModeBlocks.HotWater) is > 0 and < RoomHeat.CampfireWatts, "Lava heizt mehr als eine Feuerstelle, Thermalwasser weniger");
+        using var g = new Game(fireSpeed: 10);
+        g.Server.AirTemperatureForTest = -10;
+        var o = g.At.Offset(0, 1, 2);
+        // Lava in der Ecke, gefasst zwischen zwei Wänden und zwei Steinen
+        g.Build([.. Hall(o, 5, 3, 5, BlockIds.Planks, BlockIds.Planks), (o.Offset(1, 0, 0), BlockIds.Stone), (o.Offset(0, 0, 1), BlockIds.Stone), (o, ModeBlocks.Lava)]);
+        g.Stand(o.Offset(4, 0, 4));
+        double Air() => g.Server.ClimateAtForTest(o.Offset(2, 1, 2)).Plant;
+        Assert.True(g.Within(20 * 30, () => Air() > 10), $"Lava wärmt den Raum: {Air():0.0} °C");
     }
 
     /// <summary>Kosten: Ein Raum wird gemerkt und höchstens alle zehn Sekunden neu gesucht; die Ausgabe sagt, was eine Suche kostet.</summary>

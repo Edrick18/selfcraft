@@ -9,7 +9,8 @@ namespace Selfcraft.Game.Player;
 
 /// <summary>
 /// Kreativmodus wie in Vintage Story: zweimal Springen schaltet das Fliegen an und aus, F3 wechselt die Flugart, F1 und F2 machen langsamer
-/// und schneller (mit Umschalt in kleinen Schritten), und gehaltener Linksklick baut Block um Block sofort ab.
+/// und schneller (mit Umschalt in kleinen Schritten), und gehaltener Linksklick baut Block um Block sofort ab. Wer zuschaut, fliegt immer, F3
+/// wechselt zwischen durch Blöcke und gegen Blöcke, und er fasst nichts an.
 /// </summary>
 public sealed partial class PlayerController
 {
@@ -31,7 +32,7 @@ public sealed partial class PlayerController
     /// <summary>Was der Körper vor den Schritten braucht: im Boot, im Sattel und auf dem Stuhl fliegt man nicht.</summary>
     private void PrepareFlight(bool carried)
     {
-        _body.Boost = _client.Creative ? _client.FlySpeed : 1;
+        _body.Boost = _client.Mode == GameMode.Survival ? 1 : _client.FlySpeed;
         var fly = carried || _client.Sleeping is not null ? FlyMode.Off : _client.Fly;
         if (_body.Fly == FlyMode.NoClip && fly != FlyMode.NoClip) _body.Unstick(_client.World); // nicht im Stein stecken bleiben
         _body.Fly = fly;
@@ -40,13 +41,13 @@ public sealed partial class PlayerController
     /// <summary>Die Tasten des Kreativmodus. Wahr: erledigt.</summary>
     private bool ModeKey(InputEvent e)
     {
-        if (!_client.Creative) return false;
+        if (_client.Mode == GameMode.Survival) return false;
         if (KeyMap.Pressed(GameAction.FlyMode, e)) CycleFlight();
         else if (KeyMap.Pressed(GameAction.FlySlower, e)) Faster(-1);
         else if (KeyMap.Pressed(GameAction.FlyFaster, e)) Faster(1);
         else if (KeyMap.Pressed(GameAction.FlySlowerFine, e)) Faster(-0.1f);
         else if (KeyMap.Pressed(GameAction.FlyFasterFine, e)) Faster(0.1f);
-        else if (KeyMap.Pressed(GameAction.Jump, e))
+        else if (_client.Creative && KeyMap.Pressed(GameAction.Jump, e))
         {
             double now = Time.GetTicksMsec() / 1000.0;
             if (now - _jumpTapped > DoubleTap) _jumpTapped = now;
@@ -61,9 +62,18 @@ public sealed partial class PlayerController
         return true;
     }
 
+    /// <summary>Die Tasten eines Zuschauers: umsehen, Abstand der Außenansicht und eine Marke auf der Karte.</summary>
+    private void LookOnly(InputEvent e)
+    {
+        if (KeyMap.Pressed(GameAction.Mark, e)) _client.QuickMark(AimEye, AimLook);
+        else if (KeyMap.Pressed(GameAction.Camera, e)) CycleView();
+        else if (KeyMap.Pressed(GameAction.ZoomIn, e)) ZoomView(1);
+        else if (KeyMap.Pressed(GameAction.ZoomOut, e)) ZoomView(-1);
+    }
+
     private void CycleFlight()
     {
-        var next = Flying.Next(_client.Fly);
+        var next = _client.Spectator ? (_client.Fly == FlyMode.NoClip ? FlyMode.Fly : FlyMode.NoClip) : Flying.Next(_client.Fly);
         _client.SetFly(next, _client.FlySpeed);
         Noted?.Invoke(next switch { FlyMode.Fly => "Flugmodus an.", FlyMode.NoClip => "Flugmodus an, durch Blöcke.", _ => "Flugmodus aus." });
     }

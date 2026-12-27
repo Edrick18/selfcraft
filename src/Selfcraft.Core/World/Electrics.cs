@@ -113,7 +113,7 @@ public static class Electrics
     // ---------------- Kennungen ----------------
 
     public static bool Is(ushort id) => id >= BlockIds.ElectricFrom && id < BlockIds.ElectricEnd || Overheads.Is(id) || Constructs.IsInWall(id)
-        || Modern.PartOf(id) != ElectricPart.None;
+        || Modern.PartOf(id) != ElectricPart.None || Content.Explore.ExploreIds.IsPowered(id);
 
     /// <summary>
     /// Was das Stromnetz an dieser Stelle sieht: den Block, oder das Kabel im Konstruktionsblock, der dort offen oder verkleidet steht
@@ -131,6 +131,7 @@ public static class Electrics
     public static ElectricPart PartOf(ushort id) => id switch
     {
         _ when Constructs.IsInWall(id) => ElectricPart.Duct,
+        _ when Content.Explore.ExploreIds.IsPowered(id) => ElectricPart.Device, // der reparierte Versetzer (Content/Explore)
         >= BlockIds.ModernFrom => Modern.PartOf(id),
         >= BlockIds.PowerPole and < BlockIds.Insulator => ElectricPart.Pole,
         >= BlockIds.Insulator and < BlockIds.OverheadEnd => ElectricPart.Insulator,
@@ -162,6 +163,7 @@ public static class Electrics
     public static ushort ItemOf(ushort id) => PartOf(id) switch
     {
         _ when Modern.Is(id) => Modern.ItemOf(id), // auch ohne Strom: Was an der Wand hängt, fällt über CheckElectricHold herunter
+        _ when Content.Explore.ExploreIds.IsVersetzer(id) => id, // unzerstörbar, fällt nie herunter (Content/Explore)
         ElectricPart.None => id,
         ElectricPart.Cable => Cables.ItemOf(id),
         ElectricPart.Duct => BlockIds.CableDuct,

@@ -11,16 +11,19 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Server;
 
 // Spielmodi wie in Vintage Story (Paket Modes): /gamemode, Fliegen, kein Schaden, kein Hunger, sofort abbauen und Setzen ohne Verbrauch.
-// Das Gepäck ist in beiden Modi dasselbe; nur Leben, Sättigung und Wirkungen des Überlebens bleiben liegen und kommen beim Zurückschalten wieder.
+// Zuschauen: durch alles fliegen, nichts anfassen, für die anderen unsichtbar.
+// Das Gepäck ist in allen Modi dasselbe; nur Leben, Sättigung und Wirkungen des Überlebens bleiben liegen und kommen beim Zurückschalten wieder.
 public sealed partial class GameServer
 {
     private sealed class ModeState
     {
-        public bool Creative;
+        public GameMode Current = GameMode.Survival;
+        public bool Creative => Current == GameMode.Creative;
+        public bool Spectator => Current == GameMode.Spectator;
         public FlyMode Fly;
         public float Speed = 1;
 
-        /// <summary>Im Kreativmodus: Leben, Sättigung und Wirkungen des Überlebens, wie sie zurückkommen (so werden sie auch gespeichert).</summary>
+        /// <summary>Im Kreativ- und Zuschauermodus: Leben, Sättigung und Wirkungen des Überlebens, wie sie zurückkommen (so werden sie auch gespeichert).</summary>
         public PlayerData? Survival;
 
         /// <summary>Eben zurückgeschaltet, vielleicht in der Luft: Bis zur Landung tut kein Sturz weh.</summary>
@@ -29,14 +32,20 @@ public sealed partial class GameServer
 
     private static bool Creative(PlayerSession s) => s.Mode.Creative;
 
-    /// <summary>Tiere und Monster sehen ihn nicht: Er ist tot oder im Kreativmodus.</summary>
-    private static bool Unseen(PlayerSession s) => s.Dead || s.Mode.Creative;
+    private static bool Spectating(PlayerSession s) => s.Mode.Spectator;
+
+    /// <summary>Kreativ oder Zuschauen: nichts tut ihm weh, er hungert und friert nicht, und nichts nutzt sich ab.</summary>
+    private static bool Untouchable(PlayerSession s) => s.Mode.Current != GameMode.Survival;
+
+    /// <summary>Tiere und Monster sehen ihn nicht: Er ist tot, im Kreativmodus oder schaut nur zu.</summary>
+    private static bool Unseen(PlayerSession s) => s.Dead || Untouchable(s);
 
     // ---------------- Befehl ----------------
 
     private static GameMode? ParseMode(string word) => word.ToLowerInvariant() switch
     {
         "kreativ" or "creative" or "c" or "2" => GameMode.Creative,
+        "zuschauen" or "zuschauer" or "spectator" or "3" => GameMode.Spectator,
         "überleben" or "ueberleben" or "survival" or "s" or "1" => GameMode.Survival,
         _ => null,
     };
@@ -44,7 +53,7 @@ public sealed partial class GameServer
     /// <summary>/gamemode [Modus] [Spieler], auch andersherum. Nur Weltbesitzer und Berechtigte schalten um; ohne Modus sagt es, welcher gilt.</summary>
     private string ModeCommand(PlayerSession? sender, bool admin, string[] parts)
     {
-        const string usage = "So geht es: /gamemode kreativ|überleben [Spieler]";
+        const string usage = "So geht es: /gamemode kreativ|überleben|zuschauen [Spieler]";
         GameMode? wanted = null;
         string? name = null;
         foreach (var word in parts.Skip(1))
@@ -58,47 +67,97 @@ public sealed partial class GameServer
         if (wanted is not { } now)
         {
             if (target != sender && !admin) return "Dazu fehlen dir die Rechte.";
-            if (target == sender) return Creative(target) ? "Spielmodus: Kreativ." : "Spielmodus: Überleben.";
-            return Creative(target) ? $"{target.Name} ist im Kreativmodus." : $"{target.Name} ist im Überlebensmodus.";
+            if (target == sender) return Own(target.Mode.Current);
+            return target.Mode.Current switch
+            {
+                GameMode.Creative => $"{target.Name} ist im Kreativmodus.",
+                GameMode.Spectator => $"{target.Name} ist im Zuschauermodus.",
+                _ => $"{target.Name} ist im Überlebensmodus.",
+            };
         }
         if (!admin) return "Dazu fehlen dir die Rechte.";
         if (target.Dead) return $"{target.Name} ist tot.";
-        if (now == GameMode.Creative) EnterCreative(target);
-        else LeaveCreative(target);
+        SetMode(target, now);
         Write($"{target.Name}: Spielmodus {now}.");
-        if (target == sender) return now == GameMode.Creative ? "Spielmodus: Kreativ." : "Spielmodus: Überleben.";
-        target.Conn.Send(new ChatMsg(ChatKind.Reply, now == GameMode.Creative ? "Spielmodus: Kreativ." : "Spielmodus: Überleben."));
-        return now == GameMode.Creative ? $"{target.Name} ist jetzt im Kreativmodus." : $"{target.Name} ist jetzt im Überlebensmodus.";
+        if (target == sender) return Own(now);
+        target.Conn.Send(new ChatMsg(ChatKind.Reply, Own(now)));
+        return now switch
+        {
+            GameMode.Creative => $"{target.Name} ist jetzt im Kreativmodus.",
+            GameMode.Spectator => $"{target.Name} ist jetzt im Zuschauermodus.",
+            _ => $"{target.Name} ist jetzt im Überlebensmodus.",
+        };
+
+        static string Own(GameMode mode) => mode switch
+        {
+            GameMode.Creative => "Spielmodus: Kreativ.",
+            GameMode.Spectator => "Spielmodus: Zuschauen.",
+            _ => "Spielmodus: Überleben.",
+        };
     }
 
     // ---------------- Umschalten ----------------
 
-    private void EnterCreative(PlayerSession s)
+    /// <summary>Den Modus wechseln, in jede Richtung: Das Überleben merkt sich seine Werte, Zuschauer stehen auf, steigen aus und verschwinden.</summary>
+    private void SetMode(PlayerSession s, GameMode now)
     {
-        if (Creative(s)) return;
+        var before = s.Mode.Current;
+        if (before == now) return;
+        if (now == GameMode.Spectator) Unseat(s);
         PrepareSwitch(s);
-        s.Mode.Survival = PlayerData.From(s.Position, s.Yaw, s.Pitch, s.Inventory, s.Vitals); // davon zählen nur die Werte
-        s.Mode.Creative = true;
-        s.Vitals.Respawn(); // alles Vorübergehende weg: Gift, Rausch, Nässe, Atemnot
-        s.Vitals.Satiety = Vitals.MaxSatiety;
+        if (before == GameMode.Survival) s.Mode.Survival = PlayerData.From(s.Position, s.Yaw, s.Pitch, s.Inventory, s.Vitals); // davon zählen nur die Werte
+        s.Mode.Current = now;
+        s.Vitals.Respawn(); // alles Vorübergehende weg: Gift, Rausch, Nässe, Atemnot; was er dort geschluckt hat, zählt nicht
+        if (now == GameMode.Survival)
+        {
+            s.Mode.Survival?.ApplyVitals(s.Vitals);
+            s.Mode.Survival = null;
+        }
+        else s.Vitals.Satiety = Vitals.MaxSatiety;
+        s.Mode.Fly = now == GameMode.Spectator ? FlyMode.NoClip : now == GameMode.Creative && before == GameMode.Spectator ? FlyMode.Fly : FlyMode.Off;
         s.FallStartY = null;
-        s.Mode.Soft = false;
+        s.Mode.Soft = now == GameMode.Survival;
+        if (now == GameMode.Survival || before == GameMode.Spectator) LiftOut(s);
         Tell(s);
+        if (now == GameMode.Spectator || before == GameMode.Spectator) TellHidden(s);
     }
 
-    private void LeaveCreative(PlayerSession s)
+    /// <summary>Aus Bett, Stuhl, Boot, Lore und Sattel.</summary>
+    private void Unseat(PlayerSession s)
     {
-        if (!Creative(s)) return;
-        PrepareSwitch(s);
-        s.Mode.Creative = false;
-        s.Mode.Fly = FlyMode.Off;
-        s.Vitals.Respawn(); // was er kreativ geschluckt hat, zählt nicht; der gemerkte Stand setzt darauf auf
-        s.Mode.Survival?.ApplyVitals(s.Vitals);
-        s.Mode.Survival = null;
-        s.FallStartY = null;
-        s.Mode.Soft = true;
-        LiftOut(s);
-        Tell(s);
+        if (s.SleepPos is not null) WakePlayer(s, null);
+        if (s.FloorSeat is not null) LeaveFloor(s);
+        QuitSeat(s);
+    }
+
+    private void TellHidden(PlayerSession s)
+    {
+        foreach (var other in _players.Values)
+            if (other.Id != s.Id) other.Conn.Send(new HiddenMsg(s.Id, Spectating(s)));
+    }
+
+    /// <summary>Beim Beitreten: Wer schon zuschaut, ist auch für den Neuen unsichtbar, und wer neu ist, beginnt im Modus der Welt.</summary>
+    internal void ModesJoined(int player)
+    {
+        if (PlayerById(player) is not { } s) return;
+        foreach (var other in _players.Values)
+            if (other.Id != s.Id && Spectating(other)) s.Conn.Send(new HiddenMsg(other.Id, true));
+        if (_info.Settings.DefaultMode == GameMode.Creative && _world.Storage.LoadPlayer(s.Name) is null) SetMode(s, GameMode.Creative);
+    }
+
+    // ---------------- Was ein Zuschauer darf ----------------
+
+    /// <summary>Er sieht sich um, redet, markiert die Karte und lenkt seinen Flug; alles andere fasst die Welt an.</summary>
+    private static bool SpectatorMay(IMessage msg) => msg is MoveMsg or ChatSendMsg or ViewDistanceMsg or FarWishMsg or ClimateMapWishMsg
+        or CloseInventoryMsg or CloseSideMsg or ComfortSettingsMsg or QuickMarkMsg or EditMarkMsg or SelectSlotMsg or FlyMsg
+        or ChooseClassMsg; // die eigene Klasse zu wählen, fasst nichts an
+
+    /// <summary>Nichts geschieht; das Spiel bekommt, was wirklich dasteht.</summary>
+    private void RefuseSpectator(PlayerSession s, IMessage msg)
+    {
+        if (msg is BreakBlockMsg b) s.Conn.Send(new BlockChangedMsg(b.Pos, _world.GetBlock(b.Pos)));
+        else if (msg is PlaceBlockMsg p) s.Conn.Send(new BlockChangedMsg(p.Pos, _world.GetBlock(p.Pos)));
+        SendInventory(s);
     }
 
     /// <summary>Nach dem Wechsel dem Spiel den neuen Stand.</summary>
@@ -137,10 +196,10 @@ public sealed partial class GameServer
             if (other.Id != s.Id) other.Conn.Send(new PlayerMovedMsg(s.Id, up, s.Yaw, s.Pitch));
     }
 
-    /// <summary>Wahr, wenn ein Sturz gerade nicht zählt: im Kreativmodus und nach dem Zurückschalten bis zur Landung.</summary>
+    /// <summary>Wahr, wenn ein Sturz gerade nicht zählt: im Kreativ- und Zuschauermodus und nach dem Zurückschalten bis zur Landung.</summary>
     private bool NoFall(PlayerSession s)
     {
-        if (!Creative(s) && !s.Mode.Soft) return false;
+        if (!Untouchable(s) && !s.Mode.Soft) return false;
         s.FallStartY = null;
         if (s.Mode.Soft && (PlayerBody.Collides(_world, s.Position with { Y = s.Position.Y - 0.06 }) || PlayerBody.InLiquid(_world, s.Position))) s.Mode.Soft = false;
         return true;
@@ -148,15 +207,16 @@ public sealed partial class GameServer
 
     // ---------------- Nachrichten ----------------
 
-    private void SendMode(PlayerSession s) => s.Conn.Send(new ModeMsg(Creative(s) ? GameMode.Creative : GameMode.Survival, s.Mode.Fly, s.Mode.Speed));
+    private void SendMode(PlayerSession s) => s.Conn.Send(new ModeMsg(s.Mode.Current, s.Mode.Fly, s.Mode.Speed));
 
     internal void ReceiveModes(int player, ContentMsg msg)
     {
         if (PlayerById(player) is not { } s || s.Dead) return;
         if (msg is FlyMsg f)
         {
-            if (!Creative(s)) { SendMode(s); return; } // fliegen darf nur, wer im Kreativmodus ist
-            (s.Mode.Fly, s.Mode.Speed) = (f.Fly, Flying.Clamp(f.Speed));
+            if (!Untouchable(s)) { SendMode(s); return; } // fliegen darf nur, wer kreativ ist oder zuschaut
+            var fly = Spectating(s) && f.Fly == FlyMode.Off ? FlyMode.Fly : f.Fly; // ein Zuschauer fällt nie
+            (s.Mode.Fly, s.Mode.Speed) = (fly, Flying.Clamp(f.Speed));
         }
         else if (msg is CreativeMsg c) HandleCreative(s, c);
     }
@@ -291,23 +351,27 @@ public sealed partial class GameServer
     {
         if (PlayerById(player) is not { } s) return null;
         var m = s.Mode;
-        if (!m.Creative && !m.Soft && m.Speed == 1) return null;
-        return new JsonObject { ["creative"] = m.Creative, ["fly"] = (int)m.Fly, ["speed"] = m.Speed, ["soft"] = m.Soft };
+        if (m.Current == GameMode.Survival && !m.Soft && m.Speed == 1) return null;
+        return new JsonObject { ["creative"] = m.Creative, ["spectator"] = m.Spectator, ["fly"] = (int)m.Fly, ["speed"] = m.Speed, ["soft"] = m.Soft };
     }
 
-    /// <summary>Beim Beitreten: Gepäck und Werte sind schon geladen; wer kreativ gegangen ist, ist es wieder.</summary>
+    /// <summary>Beim Beitreten: Gepäck und Werte sind schon geladen; wer kreativ oder als Zuschauer gegangen ist, ist es wieder.</summary>
     internal void LoadModes(int player, JsonElement data)
     {
         if (PlayerById(player) is not { } s || data.ValueKind != JsonValueKind.Object) return;
         var m = s.Mode;
         m.Speed = data.TryGetProperty("speed", out var speed) && speed.ValueKind == JsonValueKind.Number ? Flying.Clamp(speed.GetSingle()) : 1;
         m.Soft = data.TryGetProperty("soft", out var soft) && soft.ValueKind == JsonValueKind.True; // in der Luft gegangen: die Landung bleibt weich
-        if (!data.TryGetProperty("creative", out var creative) || creative.ValueKind != JsonValueKind.True) return;
-        m.Fly = data.TryGetProperty("fly", out var fly) && fly.ValueKind == JsonValueKind.Number && Flying.Is((FlyMode)fly.GetInt32()) ? (FlyMode)fly.GetInt32() : FlyMode.Off;
-        EnterCreative(s);
+        var want = data.TryGetProperty("spectator", out var spectator) && spectator.ValueKind == JsonValueKind.True ? GameMode.Spectator
+            : data.TryGetProperty("creative", out var creative) && creative.ValueKind == JsonValueKind.True ? GameMode.Creative : GameMode.Survival;
+        if (want == GameMode.Survival) return;
+        var fly = data.TryGetProperty("fly", out var f) && f.ValueKind == JsonValueKind.Number && Flying.Is((FlyMode)f.GetInt32()) ? (FlyMode)f.GetInt32() : FlyMode.Off;
+        SetMode(s, want);
+        s.Mode.Fly = want == GameMode.Spectator && fly == FlyMode.Off ? FlyMode.NoClip : fly;
+        SendMode(s);
     }
 
-    /// <summary>Im Kreativmodus stehen im Spielerstand die Werte des Überlebens, das Gepäck so, wie es gerade ist.</summary>
+    /// <summary>Im Kreativ- und Zuschauermodus stehen im Spielerstand die Werte des Überlebens, das Gepäck so, wie es gerade ist.</summary>
     private static void KeepSurvival(PlayerSession s, PlayerData data)
     {
         if (s.Mode.Survival is not { } own) return;

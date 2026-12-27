@@ -6,12 +6,12 @@ namespace Selfcraft.Tests;
 
 /// <summary>
 /// Gibt einem Spieler im Test Platz: Ohne Taschen hat er nur die zehn Felder der Schnellleiste (<see cref="Inventory"/>). In allen vier Taschenplätzen
-/// steckt danach der größte Rucksack, die Felder beginnen bei <see cref="Inventory.FirstContent"/>.
+/// steckt danach der größte Rucksack (die feste Erztasche ist größer, nimmt aber nur Erz), die Felder beginnen bei <see cref="Inventory.FirstContent"/>.
 /// </summary>
 internal static class Luggage
 {
     /// <summary>So viele Felder hat das Inventar danach.</summary>
-    public static readonly int Size = Inventory.FirstContent + Inventory.BagSlots * Bags.MostSlots;
+    public static readonly int Size = Inventory.FirstContent + Inventory.BagSlots * Bags.Of(ItemIds.SyntheticPack)!.Slots;
 
     public static void Wear(GameServer server, GameClient who, Action pump, string name = "Anna")
     {

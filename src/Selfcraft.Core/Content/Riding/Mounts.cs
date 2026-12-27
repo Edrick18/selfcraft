@@ -6,7 +6,13 @@ namespace Selfcraft.Core.Content.Riding;
 
 /// <summary>Was ein Reittier trägt und ob es zahm ist.</summary>
 [Flags]
-public enum Tack : byte { None = 0, Saddle = 1, Bridle = 2, Bags = 4, Tamed = 8 }
+public enum Tack : byte
+{
+    None = 0, Saddle = 1, Bridle = 2, Bags = 4, Tamed = 8,
+
+    /// <summary>Die Taschen sind die festen aus robustem Leder (Paket Chemistry); steht immer zusammen mit <see cref="Bags"/>.</summary>
+    SturdyBags = 16,
+}
 
 /// <summary>
 /// Reittiere (wie in Vintage Story der Wapiti): Ein Kalb, das zwölf Portionen gefressen hat, wird halb zahm; gesattelt und gezäumt wirft es den
@@ -20,7 +26,7 @@ public static class Mounts
     public const int BreaksAverage = 20, BreaksSpread = 5;
 
     /// <summary>Felder der Satteltaschen und davor die drei für Sattel, Zaumzeug und Taschen.</summary>
-    public const int SaddleSlot = 0, BridleSlot = 1, BagsSlot = 2, FirstLoad = 3, Load = 16, Slots = FirstLoad + Load;
+    public const int SaddleSlot = 0, BridleSlot = 1, BagsSlot = 2, FirstLoad = 3, Load = 16, SturdyLoad = 20, Slots = FirstLoad + SturdyLoad;
 
     /// <summary>Blöcke je Sekunde: rückwärts, Trab, Galopp; im Wasser.</summary>
     public const double BackSpeed = 2, TrotSpeed = 6, GallopSpeed = 11, SwimSpeed = 3;

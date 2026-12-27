@@ -12,6 +12,18 @@
 	10 days
 1000 Blöcke
 	1000 blocks
+10000 Blöcke
+	10000 blocks
+100000 Blöcke
+	100000 blocks
+10240 Blöcke
+	10240 blocks
+102400 Blöcke
+	102400 blocks
+1024000 Blöcke
+	1024000 blocks
+2 Blöcke
+	2 blocks
 2 Minuten
 	2 minutes
 20 Grad
@@ -20,14 +32,20 @@
 	20 minutes
 20 Sekunden
 	20 seconds
+200000 Blöcke
+	200000 blocks
 24 Minuten
 	24 minutes
 250 Blöcke
 	250 blocks
+25000 Blöcke
+	25000 blocks
 3 Tage
 	3 days
 30 Minuten
 	30 minutes
+4 Blöcke
+	4 blocks
 40 Sekunden
 	40 seconds
 48 Minuten
@@ -44,12 +62,28 @@
 	5 days
 50 Blöcke
 	50 blocks
+5000 Blöcke
+	5000 blocks
+50000 Blöcke
+	50000 blocks
+5120 Blöcke
+	5120 blocks
+51200 Blöcke
+	51200 blocks
+512000 Blöcke
+	512000 blocks
+6 Blöcke
+	6 blocks
 60 Minuten
 	60 minutes
 60 Sekunden
 	60 seconds
 72 Minuten
 	72 minutes
+8 Blöcke
+	8 blocks
+800000 Blöcke
+	800000 blocks
 96 Minuten
 	96 minutes
 Abbauen, schlagen
@@ -177,8 +211,8 @@ Befehl tippen
 	Type a command
 Befehle: /wer, /zeit, /temperatur, /regel [Name], /leben, /karte, /feuer, /rezepte
 	Commands: /list, /time, /temp, /rule [name], /lives, /map, /fire, /recipes
-Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben [Spieler]
-	Commands: /list, /time, /time <hour> or /time day|noon|evening|night, /give <item> [amount] [player], /heal [player], /feed [value] [player], /damage <amount> [player], /spawn <kind> [amount], /tp <x> <y> <z> [player], /rule [name] [setting], /lives [number] [player], /map on|off or /map color|parchment, /fire on|off, /say <text>, /gamemode creative|survival [player]
+Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben|zuschauen [Spieler]
+	Commands: /list, /time, /time <hour> or /time day|noon|evening|night, /give <item> [amount] [player], /heal [player], /feed [value] [player], /damage <amount> [player], /spawn <kind> [amount], /tp <x> <y> <z> [player], /rule [name] [setting], /lives [number] [player], /map on|off or /map color|parchment, /fire on|off, /say <text>, /gamemode creative|survival|spectator [player]
 Befehle: list, save, status, stop, help, außerdem zeit, gib, sag
 	Commands: list, save, status, stop, help, plus time, give, say
 bei einer Sprengung umgekommen
@@ -187,6 +221,8 @@ Beim Benutzen mitgehalten: mehr auf einmal, mit dem Eimer nur ein Liter.
 	Held while using: more at once, with the bucket only one liter.
 Beim Formen von Ton hältst du nur die Taste, jeder Würfel sitzt. F am Werkstück stellt es ebenso um.
 	When shaping clay you just hold the button and every cube lands in place. F at the workpiece switches it as well.
+Beim Händler lässt sich Ware unter Spielern versteigern.
+	At the trader, players can auction goods among themselves.
 Beim Klopfen von Stein hältst du nur die Taste, jeder Schlag sitzt. F am Werkstück stellt es ebenso um.
 	When knapping stone you just hold the button and every blow lands. F at the workpiece switches this too.
 Beim Tod
@@ -224,6 +260,8 @@ BindAddress „{0}“ ist keine gültige Adresse.
 	BindAddress “{0!}” is not a valid address.
 Blasebalg: doppelt so schnell
 	Bellows: twice as fast
+Blitze zünden
+	Lightning starts fires
 Block holen
 	Pick block
 Blockinfo
@@ -241,6 +279,8 @@ braucht {0}
 # {0} Steam.HammerSteam:0
 Braucht {0} Dampf
 	Needs {0} steam
+Breite der Welt
+	World width
 # {0} FireRules.KilnHours(fuel.Id):0
 Brenngrube bereit, brennt {0} Spielstunden.
 	Pit kiln ready, burns for {0} game hours.
@@ -664,6 +704,8 @@ Ein breites Bild braucht zwei freie Blöcke nebeneinander an einer festen Wand.
 	A wide picture needs two free blocks side by side on a solid wall.
 Ein Ei reicht.
 	One egg is enough.
+Ein Einschlag kann Holz, Laub und Gras anzünden; der Regen löscht es meist bald.
+	A strike can set wood, leaves and grass alight; the rain usually puts it out soon.
 # {0} Gates.MaxWidth, {1} Gates.MaxHeight
 Ein Hubtor wird höchstens {0} Blöcke breit und {1} hoch.
 	A lifting gate can be at most {0} blocks wide and {1} high.
@@ -711,6 +753,8 @@ Enter
 	=
 Entf
 	Delete
+Erdwärme
+	Geologic activity
 erfrischt
 	refreshed
 erfroren
@@ -837,6 +881,8 @@ Fass: {0} l {1}.{2} {3} {4}
 # {0} IceVessels.ContentLine(c.Slots[Barrels.IceSlot], c.Slots[Bar…
 Fass: {0}.
 	Barrel: {0}.
+fast nur Land
+	almost all land
 # {0} e
 Fehler im Server-Takt: {0}
 	Server tick error: {0!}
@@ -894,6 +940,8 @@ Feuerstelle im Bau: {0} von {1} Feuerholz.
 	Unfinished campfire: {0} of {1} firewood.
 Figurenklassen
 	Character classes
+Flickenteppich
+	patchwork
 Flugart wechseln
 	Change flight mode
 # {0} n
@@ -943,6 +991,8 @@ ganzer Bildschirm
 	borderless fullscreen
 Ganzer Bildschirm: Du wechselst schnell zu anderen Programmen. Vollbild: Das Spiel hat den Bildschirm für sich, das kann die Verzögerung etwas senken.
 	Borderless fullscreen: you can switch to other programs quickly. Fullscreen: the game has the screen to itself, which can lower the delay a little.
+Gebirge
+	Mountains
 # {0} PowerText(BlowerAt(c.Pos)!.Value)
 Gebläse: {0}
 	Blower: {0}
@@ -959,6 +1009,8 @@ gelb
 	yellow
 gelegentlich
 	occasionally
+gemächlich
+	leisurely
 gemäßigt
 	temperate
 Gemütlich
@@ -971,6 +1023,8 @@ Gespeichert ({0} Chunks).
 	Saved ({0} chunks).
 Gespeichert.
 	Saved.
+gesperrt
+	blocked
 gestorben
 	died
 Gewitter
@@ -1159,6 +1213,8 @@ In der Form ({0}): {1} von {2} Einheiten {3}.
 # {0} Metals.Name(inside)
 In der Form ist schon {0}.
 	There is already {0} in the mold.
+in der Lava verbrannt
+	burnt in lava
 In der Lore sitzt jemand.
 	Someone is sitting in the mine cart.
 # {0} ItemRegistry.Get(fruit.Id).Name
@@ -1190,9 +1246,15 @@ In dieser Welt gibt es schon zu viele verschiedene Umbauten.
 	This world already has too many different weapon builds.
 In dieser Welt hat jeder unbegrenzt viele Leben.
 	In this world, everyone has unlimited lives.
+In dieser Welt wird nicht gemeißelt.
+	There is no chiseling in this world.
 # {0} most
 In eine Brenngrube passen höchstens {0} Stück davon.
 	A pit kiln holds at most {0} of these.
+in eine Falle geraten
+	caught in a trap
+in einer heißen Quelle verbrüht
+	scalded in a hot spring
 In Ruhe bauen: Niemand greift an, und beim Tod geht nichts verloren.
 	Build in peace: nobody attacks, and nothing is lost on death.
 In welcher Gegend der Welt du aufwachst.
@@ -1209,6 +1271,12 @@ Kreativ: langsamer
 	Creative: slower
 Kreativ: schneller
 	Creative: faster
+Länge der Welt
+	World length
+Von Nord nach Süd. Die Welt liegt um ihre Mitte; dahinter ist nichts.
+	From north to south. The world lies around its centre; beyond it there is nothing.
+Von West nach Ost. Die Welt liegt um ihre Mitte; dahinter ist nichts.
+	From west to east. The world lies around its centre; beyond it there is nothing.
 Zeigt oben links, wie viele Bilder je Sekunde das Spiel gerade zeichnet.
 	Shows in the top left how many frames per second the game is drawing.
 Zeigt oben rechts, wo du stehst und in welche Himmelsrichtung du schaust, wenn die Welt das erlaubt.
@@ -1238,8 +1306,12 @@ Internet: Suche den Router …
 	Internet: looking for the router …
 Inventar und Leiste
 	Inventory and hotbar
+Jahreszeit ohne Wechsel
+	Fixed season
 Jahreszeiten
 	Seasons
+Je näher, desto schneller wird es nach Norden und Süden anders.
+	The closer, the faster the climate changes to the north and south.
 # {0} Casting.PyritePerSulfur
 Je Schwefel braucht es {0} Pyritbrocken
 	Each sulfur takes {0} pyrite chunks
@@ -1337,6 +1409,8 @@ Klassenrezepte
 	Class recipes
 Kleidung und Rüstung bleiben
 	keep clothes and armor
+klein
+	small
 Klima am Start
 	Starting climate
 Klimagerät: braucht eine feste Wand oder festen Boden.
@@ -1366,6 +1440,8 @@ Korb mit Volk
 # {0} v.Supply, {1} v.Demand:0.##
 Kraft: {0} erzeugt, {1} gebraucht
 	Shaft power: {0} produced, {1} needed
+Kreativ
+	Creative
 Kupfer an der Oberfläche
 	Copper on the surface
 Kurze Monate bringen den Winter früher.
@@ -1416,6 +1492,8 @@ Lagermelder: nur noch {0} × {1} im Lager (Grenze {2}).
 	Storage sensor: only {0} × {1} left in storage (limit {2}).
 Land und Bodenschätze
 	Land and resources
+Land und Meer
+	Land and sea
 langsam
 	slow
 Lauftempo
@@ -1424,6 +1502,8 @@ Lautstärke
 	Volume
 Lautstärke aller Klänge. Ganz links ist es still.
 	Volume of all sounds. Far left is silent.
+Lava tief im Fels und heiße Quellen in unruhigen Gegenden.
+	Lava deep in the rock and hot springs in restless regions.
 Leben
 	Life
 Leben und Tod
@@ -1571,6 +1651,8 @@ Mit leerer Hand nehmen.
 	Take it with an empty hand.
 Mit M geht die Karte auf, mit F6 die kleine am Bildschirmrand. Ohne: Zurechtfinden nur mit den Augen.
 	M opens the map, F6 the small one at the edge of the screen. Off: find your way with your eyes alone.
+Mit Meißel und Hammer lassen sich Blöcke in kleine Stücke hauen.
+	With chisel and hammer, blocks can be carved into small pieces.
 Mit wie vielen Bildpunkten die Welt gezeichnet wird, gemessen am Fenster. Weniger ist schneller und unschärfer. Mehr als 100 % glättet jede Kante, kostet aber viel. Schrift und Fenster bleiben immer scharf.
 	How many pixels the world is drawn with, compared to the window. Fewer is faster and blurrier. More than 100% smooths every edge but costs a lot. Text and windows always stay sharp.
 Mittel
@@ -1585,6 +1667,10 @@ Musik
 	Music
 mäßiger Wind
 	moderate wind
+nach Breitengrad
+	by latitude
+Nach Breitengrad: Im Süden heiß, im Norden kalt. Flickenteppich: in Flecken.
+	By latitude: hot in the south, cold in the north. Patchwork: in patches.
 Nachricht vor der Antwort des Servers
 	Message before the server’s answer
 # {0} type
@@ -1594,6 +1680,8 @@ Nachrücken
 	Restocking
 Nachschärfen
 	Sharpening
+Nahsuche nach Erz
+	Ore node search
 Name ungültig: 1 bis 16 Zeichen, nur Buchstaben, Ziffern, _ und -
 	Invalid name: 1 to 16 characters, only letters, digits, _ and -
 Natur
@@ -1669,6 +1757,8 @@ Nur im Fenster. Was nicht auf den Bildschirm passt, wird kleiner. Du kannst das 
 	Only in a window. Anything that does not fit on the screen is made smaller. You can also drag the edge of the window.
 Nur im Spiel.
 	Only in the game.
+nur Inseln
+	islands only
 Nur Weibchen geben Milch.
 	Only females give milk.
 # {0} ItemRegistry.Get((ushort)c.Setting).Name
@@ -1688,6 +1778,8 @@ oben rechts
 	top right
 Oberfläche ausblenden
 	Hide interface
+Offen: Man kann über den Rand ins Leere fallen. Gesperrt: Niemand kommt hinüber.
+	Open: you can fall off the edge into nothing. Blocked: nobody gets across.
 ohne Kraft von Hand
 	by hand without shaft power
 Ohne Passwort kann jeder beitreten, der den Server erreicht. „Password“ in serverconfig.json setzt eins.
@@ -1699,8 +1791,10 @@ Ohne Tiegel schmilzt nichts
 # {0} GunParts.SlotName(m.Slot)
 Ohne {0} geht es nicht.
 	It does not work without the {0@Waffe}.
-Ohne: Das ganze Jahr bleibt grün, und es wird nie Winter.
-	Off: it stays green all year, and winter never comes.
+Ohne Jahreszeiten bleibt es das ganze Jahr bei dieser.
+	With seasons off, this one lasts the whole year.
+Ohne: Es bleibt das ganze Jahr bei einer Jahreszeit.
+	Off: one season lasts the whole year.
 # {0} pack.Key, {1} hook, {2} e.Message
 Paket {0}: {1} ist gescheitert: {2}
 	Pack {0}: {1} failed: {2}
@@ -1802,6 +1896,8 @@ Schmilzt nicht: {0}
 # {0} power
 Schmilzt, {0}
 	Melting, {0}
+Schnee bleibt liegen
+	Snow accumulates
 Schneefall
 	Snowfall
 Schnellleiste bleibt
@@ -1824,6 +1920,8 @@ sehr hoch
 	very high
 sehr häufig
 	very often
+sehr langsam
+	very slow
 Sehr niedrig
 	Very low
 sehr niedrig
@@ -1867,6 +1965,8 @@ Siedepfanne: {0} Salz.
 	Boiling pan: {0} salt.
 SMAA
 	=
+So fängt an, wer die Welt zum ersten Mal betritt. /gamemode ändert es jederzeit.
+	Anyone entering the world for the first time starts like this. /gamemode changes it at any time.
 So geht es: /feuer an|aus
 	Usage: /fire on|off
 So geht es: /gib <Ding> [Anzahl] [Spieler]
@@ -1899,6 +1999,8 @@ So viele Tage kommen am Anfang keine Monster.
 	For this many days at the start, no monsters come.
 So weit siehst du das Land, dahinter verschwindet es im Dunst. Mehr Sicht heißt viel mehr zu zeichnen und mehr zu laden. Auf einem fremden Server gilt höchstens, was er erlaubt.
 	This is how far you see the land; beyond that it disappears in haze. A longer view means much more to draw and more to load. On someone else's server, you get at most what it allows.
+So weit um die Stelle findet die Erzsuche jedes Erz genau.
+	The ore search finds every ore this far around the spot.
 So weit verstreut wachst du auf, solange du kein Bett hast.
 	How far apart you wake up as long as you have no bed.
 Solange du sie hältst, zielt alles auf den Mauszeiger.
@@ -1918,6 +2020,8 @@ Spieler unbekannt, {0}
 # {0} s.Name, {1} e.Message
 Spieler {0} konnte nicht gespeichert werden: {1}
 	Player {0!} could not be saved: {1!}
+Spielmodus
+	Game mode
 Sprache / Language
 	=
 Springen, Segel
@@ -1932,6 +2036,8 @@ starker Wind
 	strong wind
 Startkreis
 	Starting area
+Stehendes Wasser lässt sich schöpfen und woanders als neue Quelle ausgießen.
+	Still water can be scooped up and poured out elsewhere as a new source.
 Steht am Wasser
 	By the water
 steht still
@@ -2015,6 +2121,8 @@ Tiefer geht es nur mit einer {0}.
 # {0} ItemRegistry.Get(ItemIds.SteelDrillBit).Name
 Tiefer kommt dieser Bohrkopf nicht. Das schafft nur der {0}.
 	This drill head goes no deeper. Only the {0} can do that.
+Tiere schwimmen
+	Animal swimming
 Tiere und Monster
 	Animals and monsters
 Tonformen von selbst
@@ -2098,6 +2206,10 @@ Verbindung zu {0}:{1} fehlgeschlagen: {2}
 	Connection to {0!}:{1!} failed: {2!}
 verhungert
 	starved to death
+Verteilung des Klimas
+	Climate distribution
+viel Land
+	much land
 Vintage
 	=
 Voll Wasser, erst leeren.
@@ -2108,6 +2220,10 @@ Voll: Fertiges und Späne herausnehmen
 	Full: take out finished pieces and shavings
 Vollbild
 	Fullscreen
+vom Blitz erschlagen
+	killed by lightning
+Vom Äquator zum Pol
+	Equator to pole
 von Bienen zerstochen
 	was stung to death by bees
 # {0} BerryBushes.MonthsText(months)
@@ -2183,6 +2299,8 @@ Wasser fehlt
 # {0} Litres(w.Supply), {1} Litres(w.Demand)
 Wasser fehlt: das Netz gibt {0}, alle bräuchten {1}
 	Not enough water: the network gives {0}, {1} is needed in all
+Wasser mitnehmen
+	Carrying water
 Wasser, Himmel und Natur
 	Water, sky and nature
 Wasser: daneben
@@ -2201,18 +2319,26 @@ Wegwerfen
 	Throw away
 Wehendes Laub
 	Swaying leaves
+weit
+	wide
+Weite der Kontinente
+	Continent scale
 # {0} NetworkPort
 Welt für andere geöffnet auf Anschluss {0}.
 	World opened to others on port {0}.
 # {0} _info.Name, {1} Port
 Welt „{0}“ läuft auf Anschluss {1}.
 	World “{0!}” is running on port {1}.
+Weltrand
+	World edge
 Wem? An der Konsole so: gib <Ding> <Anzahl> <Spieler>
 	To whom? On the console like this: give <item> <amount> <player>
 Wem? So geht es: /leben <Zahl> <Spieler>
 	Whose? Usage: /lives <number> <player>
 Wen?
 	Whom?
+wenig Land
+	little land
 Werkzeugmodus, Umbau
 	Tool mode, refit
 wie der Wind
@@ -2227,6 +2353,8 @@ Wie fein das Land hinter der Sichtweite gezeichnet wird. Fein zeigt Bäume, Stuf
 	How finely the land beyond the view distance is drawn. Fine shows single trees, steps and buildings even far out. Costs frame rate and a lot of graphics memory, and the distance fills in more slowly.
 Wie flüssig Tiere in der Ferne laufen. Nahe Tiere laufen immer flüssig.
 	How smoothly animals move in the distance. Nearby animals always move smoothly.
+Wie groß Länder und Meere ausfallen.
+	How large lands and seas turn out.
 Wie hart Tiere und Monster zuschlagen.
 	How hard animals and monsters hit.
 wie immer
@@ -2237,6 +2365,8 @@ Wie lange Werkzeug, Waffen, Kleidung und Rüstung halten.
 	How long tools, weapons, clothes and armor last.
 Wie oft Kupferstücke im Gras liegen.
 	How often pieces of copper lie in the grass.
+Wie oft sich Berge auftürmen.
+	How often mountains rise.
 Wie oft Zinnstücke offen herumliegen.
 	How often pieces of tin lie out in the open.
 Wie schnell aus Setzlingen Bäume werden.
@@ -2249,6 +2379,8 @@ Wie schnell du zu Fuß bist.
 	How fast you are on foot.
 Wie schnell sich der Blick mit der Maus dreht.
 	How fast the view turns with the mouse.
+Wie schnell Tiere im Wasser vorankommen.
+	How fast animals move in water.
 Wie schnell Vorräte schlecht werden.
 	How fast supplies go bad.
 Wie schnell Wunden von selbst heilen.
@@ -2257,6 +2389,8 @@ Wie stark das Bild schwankt, wenn du zu viel getrunken hast.
 	How much the picture sways when you have had too much to drink.
 Wie stark FSR das hochgerechnete Bild schärft.
 	How strongly FSR sharpens the upscaled picture.
+Wie viel von der Welt aus dem Wasser ragt.
+	How much of the world rises out of the water.
 Wie viele Lagerstätten im Boden stecken.
 	How many deposits there are in the ground.
 Wie viele Regentropfen, Flocken, Splitter, Funken, Blätter und Rauchwolken zu sehen sind.
@@ -2275,6 +2409,8 @@ wird heiß
 	getting hot
 Wo die Tafel hängt. Die kleine Karte und die Leisten unten lassen ihr Platz.
 	Where the board hangs. The minimap and the bars at the bottom leave room for it.
+Wo es schneit, bleibt eine Decke liegen, bis sie taut.
+	Where it snows, a layer stays until it thaws.
 Wohlfühlbereich
 	Comfort range
 Wolken
@@ -2666,6 +2802,12 @@ Zwischen den Walzen liegt schon etwas.
 # {0} name, {1} progress * 100:0, {2} left
 {0}: {1} %, danach noch {2}
 	{0}: {1}%, then {2} more
+# {0} potName, {1} Barrels.LitersIn(r.Product), {2} Barrels.LiquidName(Barrels.LiquidIn(r.Product.Id)), {3} Cooking.PotMinTemperature:0
+{0}: {1} l {2}, kocht ab {3} °C
+	{0}: {1} l {2}, cooks from {3} °C
+# {0} potName, {1} Barrels.LitersIn(r.Product), {2} Barrels.LiquidName(Barrels.LiquidIn(r.Product.Id)), {3} progress * 100:0
+{0}: {1} l {2}, {3} %
+	{0}: {1} l {2}, {3}%
 # {0} potName, {1} r.Servings, {2} Cooking.DishName(Cooking.PackPot(meal, r.Servings, 0, r.Mix)…, {3} Cooking.PotMinTemperature:0
 {0}: {1} × {2}, kocht ab {3} °C
 	{0}: {1} × {2}, cooks from {3} °C
@@ -2684,6 +2826,8 @@ Zwischen den Walzen liegt schon etwas.
 	everywhere
 Überall wärmer oder kälter.
 	Warmer or colder everywhere.
+Überleben
+	Survival
 überhitzt
 	overheated
 Überleben und Werkzeug

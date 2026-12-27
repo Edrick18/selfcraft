@@ -102,7 +102,8 @@ public static class FishHabitat
     }
 
     private static bool IsSurface(IBlockAccess world, int x, int y, int z) =>
-        world.GetBlock(x, y, z) is var id && (BlockRegistry.IsStillWater(id) || IceFloes.Is(id)) && !BlockRegistry.IsLiquid(world.GetBlock(x, y + 1, z));
+        world.GetBlock(x, y, z) is var id && (BlockRegistry.IsStillWater(id) && !Content.Modes.ModeBlocks.IsHotWater(id) || IceFloes.Is(id)) // in heißen Quellen lebt nichts
+        && !BlockRegistry.IsLiquid(world.GetBlock(x, y + 1, z));
 
     /// <summary>Wasserblöcke von <paramref name="y"/> abwärts.</summary>
     public static int DepthBelow(IBlockAccess world, int x, int y, int z, int most = 24)

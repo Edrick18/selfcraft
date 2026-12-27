@@ -115,11 +115,11 @@ public static class BagTests
         for (int i = 0; i < inv.Size; i++) if (!inv.IsBagSlot(i)) inv.SetSlot(i, S(ItemIds.Stick, 64));
         Assert.True(!inv.CanFit(S(ItemIds.HidePouch)) && inv.Add(S(ItemIds.HidePouch)) == 1, "voll trotz des freien Taschenplatzes");
         // Ein Rezept, das eine Tasche braucht, nimmt die getragene nicht
-        var recipe = Recipes.All.First(r => r.Output.Id == ItemIds.SturdyBackpack);
-        var rich = With(ItemIds.Backpack, ItemIds.PackFrame, ItemIds.PackFrame, ItemIds.PackFrame);
-        foreach (var g in recipe.Inputs.Select((id, i) => (id, n: recipe.Amount(i))).Where(x => x.id != 0 && x.id != ItemIds.Backpack)) rich.Add(g.id, g.n);
-        Assert.True(!Recipes.CanMake(recipe, rich), "der Rucksack auf dem Rücken ist keine Zutat");
-        rich.Add(ItemIds.Backpack, 1);
+        var recipe = Recipes.All.First(r => r.Output.Id == ItemIds.OreBag);
+        var rich = With(ItemIds.LinenBag, ItemIds.PackFrame, ItemIds.PackFrame, ItemIds.PackFrame);
+        foreach (var g in recipe.Inputs.Select((id, i) => (id, n: recipe.Amount(i))).Where(x => x.id != 0 && x.id != ItemIds.LinenBag)) rich.Add(g.id, g.n);
+        Assert.True(!Recipes.CanMake(recipe, rich), "die Tasche, die man trägt, ist keine Zutat");
+        rich.Add(ItemIds.LinenBag, 1);
         Assert.True(Recipes.CanMake(recipe, rich), "der im Gepäck schon");
     }
 

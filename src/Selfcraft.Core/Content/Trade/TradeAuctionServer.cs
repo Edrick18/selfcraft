@@ -11,6 +11,9 @@ public sealed partial class GameServer
 {
     private AuctionHouse _auctions = new();
 
+    /// <summary>Geschlossen per /auktion oder durch die Welteinstellung „Auktionshaus“.</summary>
+    private bool AuctionShut => _auctions.Shut || !_info.Settings.AllowAuction;
+
     private void HandleAuction(PlayerSession s, AuctionActionMsg m)
     {
         if (TradingCamp(s, m.CellX, m.CellZ) is not { } camp)
@@ -22,7 +25,7 @@ public sealed partial class GameServer
         bool changed = _auctions.Expire(day);
         void Give(ItemStack stack) => GiveOrDrop(s, stack, s.Position + new Vec3d(0, 1, 0), send: false);
         var sold = m.Action == AuctionAction.Buy ? _auctions.Auctions.FirstOrDefault(a => a.Id == m.Id) : null;
-        var result = m.Action switch
+        var result = m.Action is AuctionAction.Place or AuctionAction.Buy && !_info.Settings.AllowAuction ? AuctionResult.Shut : m.Action switch
         {
             AuctionAction.Place => _auctions.Place(s.Name, s.Inventory, m.Slot, m.Price, day),
             AuctionAction.Buy => _auctions.Buy(s.Name, s.Inventory, m.Id, Give),
@@ -57,14 +60,14 @@ public sealed partial class GameServer
             .Select(a => new AuctionEntry(a.Id, a.Seller, a.Item, a.Count, a.Data, a.Extra, a.Price, a.Cut,
                 System.Math.Max(0, (int)System.Math.Ceiling(a.EndsDay - _calendar.TotalDays)), a.State, Mine(a)))
             .ToList();
-        return new AuctionViewMsg(_auctions.Fee, _auctions.CutPercent, _auctions.Shut, result, entries);
+        return new AuctionViewMsg(_auctions.Fee, _auctions.CutPercent, AuctionShut, result, entries);
     }
 
     /// <summary>/auktion [gebuehr &lt;Münzen&gt; | anteil &lt;Prozent&gt; | an | aus], englisch /auction [fee | cut | on | off].</summary>
     private string AuctionCommand(string[] parts, bool admin)
     {
         if (parts.Length < 2)
-            return _auctions.Shut ? "Das Auktionshaus ist geschlossen."
+            return AuctionShut ? "Das Auktionshaus ist geschlossen."
                 : $"Auktionshaus: Gebühr {_auctions.Fee}, Anteil {_auctions.CutPercent} %, Laufzeit {AuctionHouse.RunDays} Tage.";
         if (!admin) return "Dazu fehlen dir die Rechte.";
         int value = parts.Length > 2 && int.TryParse(parts[2], out int v) ? v : -1;

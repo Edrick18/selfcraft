@@ -260,6 +260,7 @@ public static class BlockInfo
             ElectricPart.Charger => on ? "Lädt" : "Aus",
             ElectricPart.DoorDrive => (on ? "Wach" : "Kein Strom") + (DoorNear(world, pos) ? "" : ", keine Tür daneben"),
             ElectricPart.Fridge => on ? "Kühlt" : "Kein Strom",
+            ElectricPart.Device when Content.Explore.ExploreIds.IsVersetzer(id) => Content.ExplorePack.Look(id), // Content/Explore
             _ => on ? "An" : "Kein Strom", // Lampen, Funkbrett
         };
         bool joined = links > 0 || Electrics.PartOf(id) is ElectricPart.Cable or ElectricPart.Duct

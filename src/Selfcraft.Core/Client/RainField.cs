@@ -32,7 +32,7 @@ public sealed class RainField
             int i = gz * map.Size + gx;
             // Unbeschnitten gemerkt: Gemischt wird so wie das Regen-Klima selbst, beschnitten erst danach (Weather.At)
             raw[i] = (float)((front - Weather.Threshold(rain)) / 0.2);
-            double air = Climate.Air(mean, height + 1, calendar, seasons, harshWinters);
+            double air = Climate.Air(mean, height + 1, calendar, seasons, harshWinters, calendar.HeldMonth);
             if (seasons && spell != 0) air += Climate.SpellShift(mean + SeasonFrost.Offset(mean, SeasonFrost.WaveAt(calendar.YearFraction), harshWinters), spell);
             temperature[i] = (float)air;
             any |= force == WeatherForce.None && raw[i] > -0.25f;

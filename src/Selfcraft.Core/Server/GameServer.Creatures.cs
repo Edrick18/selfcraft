@@ -601,7 +601,7 @@ public sealed partial class GameServer
         return room;
     }
 
-    private double WildHunger() => Hunger.AtStart(Hunger.IsLean(_calendar.Seasons ? _calendar.Month : Time.GameCalendar.StartMonth), _rng.NextDouble());
+    private double WildHunger() => Hunger.AtStart(Hunger.IsLean(_calendar.ShownMonth), _rng.NextDouble());
 
     /// <summary>
     /// Art und Rasse für diese Stelle. Lebt von der gezogenen Art hier keine Rasse (oder hält sie Winterruhe), kommt eine andere Art: So bleibt die Zahl

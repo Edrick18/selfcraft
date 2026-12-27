@@ -10,21 +10,24 @@ public sealed partial class GameClient
 
     public bool Creative => Mode == GameMode.Creative;
 
-    /// <summary>Flugart; außerhalb des Kreativmodus immer aus.</summary>
+    public bool Spectator => Mode == GameMode.Spectator;
+
+    /// <summary>Flugart; im Überleben immer aus.</summary>
     public FlyMode Fly { get; private set; }
 
-    /// <summary>Tempo beim Fliegen und Gehen im Kreativmodus (F1 und F2).</summary>
+    /// <summary>Tempo beim Fliegen und Gehen im Kreativ- und Zuschauermodus (F1 und F2).</summary>
     public float FlySpeed { get; private set; } = 1;
 
     internal void ApplyModes(ContentMsg msg)
     {
-        if (msg is ModeMsg m) (Mode, Fly, FlySpeed) = (m.Mode, m.Mode == GameMode.Creative ? m.Fly : FlyMode.Off, m.Speed);
+        if (msg is ModeMsg m) (Mode, Fly, FlySpeed) = (m.Mode, m.Mode == GameMode.Survival ? FlyMode.Off : m.Fly, m.Speed);
     }
 
-    /// <summary>So will man fliegen; nur im Kreativmodus, der Server merkt es sich.</summary>
+    /// <summary>So will man fliegen; nur kreativ und beim Zuschauen, der Server merkt es sich.</summary>
     public void SetFly(FlyMode fly, float speed)
     {
-        if (!Creative) return;
+        if (Mode == GameMode.Survival) return;
+        if (Spectator && fly == FlyMode.Off) fly = FlyMode.Fly; // ein Zuschauer fällt nie
         (Fly, FlySpeed) = (fly, Flying.Clamp(speed));
         SendContent(new FlyMsg(Fly, FlySpeed));
     }

@@ -53,6 +53,9 @@ Fuchswelpe
 	Fox pup
 Gazellenkitz
 	Gazelle fawn
+# {0} Mounts.SturdyLoad, {1} Mounts.Load
+Feste Satteltaschen aus robustem Leder fassen {0} statt {1} Stapel.
+	Sturdy saddlebags made of sturdy leather hold {0} stacks instead of {1}.
 # {0} Mounts.TamePortions
 Gib ihm Körner oder Gemüse auf den Boden oder in einen Futtertrog. Nach {0} Portionen ist es ausgewachsen und halb zahm. Wird es ohne Futter groß, bleibt es wild.
 	Give it grain or vegetables on the ground or in a feeding trough. After {0} portions it is grown and half tame. If it grows up unfed, it stays wild.

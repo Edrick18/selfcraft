@@ -377,6 +377,14 @@ public static class ArmorStandTests
                 && a.Client.Inventory[4].IsEmpty && a.Client.Inventory[5].IsEmpty, "nur so viel genommen wie nötig");
             Assert.True(new[] { pad, chain, scale, visor }.All(p => Stand()[SlotOf(p)] == p), "alles wieder ganz");
             Assert.Equal(crest, Stand()[SlotOf(crest)], "die Zier bleibt, wie sie ist");
+
+            // das Fellpolster flickt auch ein Pelz (gefettete Haut)
+            var fur = Part(ArmorSpot.Helm, ArmorForm.Padding, ArmorStuff.Fur);
+            server.PutInContainerForTest(spot, SlotOf(fur), fur with { Data = 1 });
+            a.Set(3, kit);
+            a.Set(1, new ItemStack(Selfcraft.Core.Content.Chemistry.ChemistryItems.Pelt, 1));
+            Repair();
+            a.Until(() => a.Client.Inventory[1].IsEmpty && Wear(fur) == 0, "der Pelz flickt das Fellpolster");
         }
         finally { Cleanup(dir); }
     }

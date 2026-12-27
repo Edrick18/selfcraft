@@ -13,7 +13,90 @@ namespace Selfcraft.Game;
 /// <summary>Probelauf zum Kreativmodus, mit echten Tasten und Klicks: Liste und Suche, Fliegen, Flugarten, Tempo und zurück ins Überleben.</summary>
 public partial class Probe
 {
-    partial void ModesSteps(List<(string Step, Func<GameSession, Task> Run)> steps) => steps.Add(("KreativLook", KreativLook));
+    partial void ModesSteps(List<(string Step, Func<GameSession, Task> Run)> steps)
+    {
+        steps.Add(("KreativLook", KreativLook));
+        steps.Add(("WeltLook", WeltLook));
+    }
+
+    /// <summary>Zuschauen, Lava und Obsidian, eine heiße Quelle aus der Welterzeugung mit Dampf, Blitz und Blitzableiter.</summary>
+    private async Task WeltLook(GameSession s)
+    {
+        var client = s.Client;
+        var server = s.Server!;
+        int id = Selfcraft.Core.Content.ContentPacks.ProbesFrom + (int)Selfcraft.Core.Content.ContentId.Modes * Selfcraft.Core.Content.ContentPacks.ProbesPerPack;
+        client.SendChat("/gamemode überleben");
+        var feet = await Paddock(s, 10, 6, 24);
+        Vec3d Spot(double side, double ahead, double up) => new(feet.X + 0.5 + side, feet.Y + up, feet.Z + 0.5 + ahead);
+        void Stand(double side, double ahead, double up = 0) => s.Player.Body.Position = Spot(side, ahead, up);
+
+        // eine Stufe mit Lava obenauf, sie läuft über die Kante; daneben Wasser, das Obsidian macht
+        var stage = new List<(BlockPos, ushort)>();
+        for (int dx = -3; dx <= -1; dx++)
+        for (int dz = 7; dz <= 9; dz++) stage.Add((feet.Offset(dx, 0, dz), BlockIds.Stone));
+        server.SetBlocks([.. stage]);
+        server.SetBlocks((feet.Offset(-2, 1, 8), ModeBlocks.Lava), (feet.Offset(4, 0, 8), ModeBlocks.Lava));
+        Stand(0, 0, 3);
+        await Until(() => ModeBlocks.IsLava(client.World.GetBlock(feet.Offset(-2, 0, 6))), 20, "die Lava läuft von der Stufe");
+        LookAt(s, Spot(0, 8, 0));
+        await Seconds(2);
+        Shot($"{id}_lava");
+        server.SetBlocks((feet.Offset(4, 1, 8), BlockIds.Water));
+        await Until(() => client.World.GetBlock(feet.Offset(4, 0, 8)) == Selfcraft.Core.Content.OreIds.ObsidianRock, 10, "Wasser macht aus der Quelle Obsidian");
+        server.SetBlocks((feet.Offset(4, 1, 8), BlockIds.Air));
+        await Seconds(1.5);
+        Shot($"{id + 1}_obsidian");
+
+        // Blitz in die Wiese, dann in den Ableiter daneben
+        client.SendChat("/wetter gewitter");
+        Stand(0, -3);
+        LookAt(s, Spot(3, 14, 4));
+        await Seconds(2);
+        server.StrikeForTest(feet.X + 3, feet.Z + 14);
+        await Seconds(0.1);
+        Shot($"{id + 2}_blitz");
+        server.SetBlocks((feet.Offset(-4, 0, 14), BlockIds.Stone), (feet.Offset(-4, 1, 14), BlockIds.Stone), (feet.Offset(-4, 2, 14), BlockIds.Stone), (feet.Offset(-4, 3, 14), ModeBlocks.Rod));
+        await Until(() => client.World.GetBlock(feet.Offset(-4, 3, 14)) == ModeBlocks.Rod, 5, "der Ableiter steht");
+        await Seconds(1);
+        server.StrikeForTest(feet.X + 3, feet.Z + 14);
+        await Seconds(0.1);
+        Shot($"{id + 3}_ableiter");
+        client.SendChat("/wetter klar");
+
+        // Zuschauen: Anzeige weg, durch die Stufe hindurch
+        client.SendChat("/gamemode zuschauen");
+        await Until(() => client.Spectator && s.Player.Flight == FlyMode.NoClip && !s.Hud.BarsShown, 3, "Zuschauen ohne Schnellleiste");
+        Stand(0, 3, 5);
+        LookAt(s, Spot(-2, 8, 0));
+        await Seconds(1);
+        Shot($"{id + 4}_zuschauen");
+        client.SendChat("/gamemode kreativ");
+        await Until(() => client.Creative && s.Hud.BarsShown, 3, "wieder mit Schnellleiste");
+
+        // die nächste heiße Quelle der Welt, mit Dampf
+        var generator = server.Generator;
+        int homeX = feet.X / Selfcraft.Core.Gen.TerrainGenerator.HotCell, homeZ = feet.Z / Selfcraft.Core.Gen.TerrainGenerator.HotCell;
+        Selfcraft.Core.Gen.TerrainGenerator.HotSpring? near = null;
+        for (int r = 0; r < 12 && near is null; r++)
+        for (int dz = -r; dz <= r && near is null; dz++)
+        for (int dx = -r; dx <= r && near is null; dx++)
+            if (generator.SpringsOf(homeX + dx, homeZ + dz) is { Count: > 0 } found) near = found[0];
+        if (near is not { } spring)
+        {
+            Fail("keine heiße Quelle gefunden");
+            return;
+        }
+        client.SendChat($"/tp {spring.X} {spring.Y + 6} {spring.Z - 7}");
+        await Until(() => client.World.GetBlock(new BlockPos(spring.X, spring.Y, spring.Z)) == ModeBlocks.HotWater, 30, "die Quelle ist geladen");
+        s.Player.Body.Position = new Vec3d(spring.X + 0.5, spring.Y + 5, spring.Z - 6.5);
+        LookAt(s, new Vec3d(spring.X + 0.5, spring.Y, spring.Z + 0.5));
+        await Seconds(6);
+        Note($"Heiße Quelle bei {spring.X} {spring.Y} {spring.Z}, Halbmesser {spring.Radius}, Dampffahnen {s.SpringSteam.Count}");
+        if (s.SpringSteam.Count == 0) Fail("über der Quelle steigt kein Dampf");
+        Shot($"{id + 5}_quelle");
+        client.SendChat("/gamemode überleben");
+        await Until(() => !client.Creative, 3, "Überleben");
+    }
 
     private async Task KreativLook(GameSession s)
     {

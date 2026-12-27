@@ -160,6 +160,7 @@ public sealed partial class GameServer
     /// </summary>
     private void ScoopSource(BlockPos clicked, BlockPos feet)
     {
+        if (!_info.Settings.LiquidSourceTransport) return; // Welteinstellung „Wasser mitnehmen“: die Quelle bleibt
         var at = BlockRegistry.IsStillWater(_world.GetBlock(clicked)) ? clicked
             : BlockRegistry.IsStillWater(_world.GetBlock(clicked.Offset(0, 1, 0))) ? clicked.Offset(0, 1, 0)
             : BlockRegistry.IsStillWater(_world.GetBlock(feet)) ? feet : feet.Offset(0, -1, 0);

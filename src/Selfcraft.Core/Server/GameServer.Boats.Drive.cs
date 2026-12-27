@@ -101,7 +101,7 @@ public sealed partial class GameServer
     private void HandleBoatMove(PlayerSession s, BoatMoveMsg m)
     {
         if (s.Boat is not { Boat: { } ride } e || e.Id != m.BoatId || s.Seat != 0 || !ride.Finished) return;
-        if (!Believable(s, ride, m)) // unendliche Zahlen weist schon das Lesen der Nachricht ab
+        if (BeyondEdge(m.Position) || !Believable(s, ride, m)) // unendliche Zahlen weist schon das Lesen der Nachricht ab
         {
             var h = ride.Hull;
             (h.Speed, h.Slide, h.Spin) = (0, 0, 0);

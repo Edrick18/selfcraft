@@ -218,13 +218,14 @@ public static partial class Cooking
     }
 
     /// <summary>Darf in den Kochtopf (Zutaten der Mahlzeiten, dazu Heilkräuter und der Wassereimer für Tee und Suppe, Rohfell für Leim, Holzasche für Pottasche, Harz und Holzkohle für Pech, Fett oder Wachs und Flachsfasern für Kerzen).</summary>
-    public static bool IsIngredient(ushort id) => CodeOf(id) > 0 || IsTeaPart(id) || IsCandlePart(id) || StuffItems.IsPitchPart(id) || id == ItemIds.Hide || IsPotashSource(id);
+    public static bool IsIngredient(ushort id) => CodeOf(id) > 0 || IsTeaPart(id) || IsCandlePart(id) || StuffItems.IsPitchPart(id) || id == ItemIds.Hide || IsPotashSource(id)
+        || Content.Chemistry.ChemistryPot.IsIngredient(id); // Paket Chemistry
 
     /// <summary>Woraus man Pottasche kocht: Holzasche oder Sylvin, ein Kalisalz (Paket Erze).</summary>
     public static bool IsPotashSource(ushort id) => id is ItemIds.WoodAsh or Content.OreIds.Sylvite;
 
     /// <summary>Werkstoffe aus dem Topf: Sie kommen neben den Topf, und er bleibt stehen.</summary>
-    public static bool IsPotProduct(ushort id) => id is ItemIds.HideGlue or ItemIds.Potash or ItemIds.Pitch || id != 0 && id == Candle;
+    public static bool IsPotProduct(ushort id) => id is ItemIds.HideGlue or ItemIds.Potash or ItemIds.Pitch || id != 0 && id == Candle || Content.Chemistry.ChemistryPot.IsProduct(id);
 
     /// <summary>Gehört zum Tee: ein Heilkraut oder ein Eimer Wasser.</summary>
     public static bool IsTeaPart(ushort id) => HealingHerbs.IsHerb(id) || id == ItemIds.BucketWater;
@@ -286,6 +287,9 @@ public static partial class Cooking
         /// <summary>Kein Essen, sondern ein Werkstoff (Hautleim, Pottasche, Kerzen, Pech): Er kommt neben den Topf, und der Topf bleibt stehen.</summary>
         public ItemStack Product { get; init; }
 
+        /// <summary>Rezept des Pakets Chemistry: Es verbraucht den Inhalt nach seinen eigenen Regeln (<see cref="Content.Chemistry.ChemistryPot.Consume"/>).</summary>
+        public Content.Chemistry.ChemistryCook Chemistry { get; init; }
+
         /// <summary>Wird daraus überhaupt etwas?</summary>
         public bool Cooks => Meal is not null || !Product.IsEmpty;
     }
@@ -298,6 +302,7 @@ public static partial class Cooking
         if (filled.Count == 0) return new(null, 0, 0, "Der Topf ist leer.");
         if (filled.Any(s => !IsIngredient(s.Id))) return new(null, 0, 0, "Das lässt sich nicht kochen.");
         if (filled.Any(Larder.IsSeaWater)) return new(null, 0, 0, "Meerwasser ist zu salzig zum Kochen.");
+        if (Content.Chemistry.ChemistryPot.Claims(filled)) return Content.Chemistry.ChemistryPot.Evaluate(filled, maxServings); // Paket Chemistry
         if (filled.Any(s => StuffItems.IsPitchPart(s.Id))) return EvaluatePitch(filled, maxServings);
         if (filled.Any(s => s.Id == ItemIds.Hide)) return EvaluateGlue(filled, maxServings);
         if (filled.Any(s => IsPotashSource(s.Id))) return EvaluatePotash(filled, maxServings);

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Reflection;
 using Selfcraft.Core.Client;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Gen;
 using Selfcraft.Core.Help;
@@ -538,6 +539,25 @@ public static class WorldRulesTests
         Assert.True(without.Noon > with.Noon + 0.2, $"die Sonne steht ohne sie höher ({with.Noon:0.00} und {without.Noon:0.00})");
     }
 
+    [Test, Rule("festzeit")]
+    public static void AFixedSeasonLastsAllYear()
+    {
+        (double Air, Season Season) InJanuary(double month)
+        {
+            var settings = With("jahreszeiten", 0);
+            WorldRules.Find("festzeit")!.Set(settings, month);
+            using var f = new Field(settings, floor: false);
+            f.Server.PassDaysForTest(8 * 9); // Mai bis Januar
+            f.Server.SetTimeOfDayForTest(12);
+            f.Until(() => f.A.Calendar.Month == 0 && System.Math.Abs(f.A.Calendar.HourOfDay - 12) < 1, "Januar, Mittag");
+            return (f.Server.TemperatureForTest(f.Feet), f.A.Calendar.Season);
+        }
+        var summer = InJanuary(6);
+        var winter = InJanuary(0);
+        Assert.True(summer.Season == Season.Summer && winter.Season == Season.Winter, $"auch im Januar {summer.Season} und {winter.Season}");
+        Assert.True(summer.Air > winter.Air + 10, $"und so warm oder kalt ({summer.Air:0.0} und {winter.Air:0.0} °C)");
+    }
+
     [Test, Rule("winter")]
     public static void HarshWintersAreColder()
     {
@@ -988,13 +1008,14 @@ public static class WorldRulesTests
     [Test]
     public static void DefaultRulesLeaveTheLandAsItIs()
     {
-        Assert.Equal(new WorldGenOptions(), WorldGenOptions.From(new WorldSettings()), "alle Faktoren genau 1");
+        Assert.Equal(new WorldGenOptions(Geology: new WorldSettings().GeologicActivity), WorldGenOptions.From(new WorldSettings()), "alle Faktoren genau 1, Erdwärme wie in VS");
         Assert.Equal(1.0, new WorldGenOptions().Loose(BlockIds.LooseCopper), "Kupfer");
         Assert.Equal(1.0, new WorldGenOptions().Loose(BlockIds.LooseIron), "Eisen");
         var options = new WorldGenOptions(LooseCopper: 3, LooseTin: 2);
         Assert.True(options.Loose(BlockIds.LooseCopper) == 3 && options.Loose(Minerals.LooseMalachite) == 3 && options.Loose(BlockIds.LooseTin) == 2, "die Regeln gelten für jede Sorte ihres Metalls");
         Assert.True(new[] { BlockIds.LooseIron, Minerals.LooseLimonite, Minerals.LooseMagnetite, Minerals.LooseZinc, Minerals.LooseBismuth, Minerals.LooseLignite }.All(id => options.Loose(id) == 1), "für die übrigen Erze gibt es keine Regel");
-        TerrainGenerator plain = new(4711), ruled = new(4711) { Options = WorldGenOptions.From(new WorldSettings()) };
+        // Lava und heiße Quellen kommen mit der Erdwärme dazu (eigener Test), sonst bleibt alles gleich
+        TerrainGenerator plain = new(4711), ruled = new(4711) { Options = WorldGenOptions.From(new WorldSettings()) with { Geology = 0 } };
         for (int i = 0; i < 24; i++)
         {
             int cx = (Middle >> 5) + i % 6 * 7, cz = (Middle >> 5) + i / 6 * 7, cy = plain.SurfaceHeight(cx * 32 + 16, cz * 32 + 16) >> 5;
@@ -1022,5 +1043,323 @@ public static class WorldRulesTests
             f.Change("koordinaten", on ? 1 : 0);
             Assert.True(f.A.MapCoordinates == on, $"Koordinaten: {on}");
         }
+    }
+
+    // ---------------- Welteinstellungen aus Vintage Story (Paket Modes) ----------------
+
+    [Test, Rule("spielmodus")]
+    public static void NewPlayersStartInTheChosenGameMode()
+    {
+        foreach (double level in new[] { 1.0, 2 })
+        {
+            using var f = new Field(With("spielmodus", level), floor: false);
+            f.Until(() => f.A.Stats is not null && f.A.Creative == (level == 2), level == 2 ? "kreativ" : "überleben");
+            f.Steps(1);
+            f.Pump();
+            Assert.True(f.A.Creative == (level == 2), "und dabei bleibt es");
+        }
+    }
+
+    [Test, Rule("schnee")]
+    public static void SnowOnlyStaysIfTheRuleSaysSo()
+    {
+        foreach (double level in new[] { 0.0, 1 })
+        {
+            using var f = new Field(With("schnee", level));
+            f.Server.AirTemperatureForTest = -5;
+            f.Say("/wetter regen");
+            f.Until(() => f.A.Weather is { Snowing: true }, "es schneit");
+            BlockPos at = f.Feet.Offset(3, 0, 0), mark = f.Feet.Offset(4, 0, 0);
+            f.Server.SetBlocks([.. Enumerable.Range(5, 40).Select(up => (at.Offset(0, up, 0), BlockIds.Air))]); // kein Laub darüber
+            f.Server.SettleSnowForTest(f.Feet, 4);
+            f.Server.SetBlocks((mark, BlockIds.Stone)); // danach: alles Schneien ist gerechnet
+            f.Until(() => f.A.World.GetBlock(mark) == BlockIds.Stone, "gerechnet");
+            Assert.Equal(level == 1 ? BlockIds.SnowLayer : BlockIds.Air, f.A.World.GetBlock(at), level == 1 ? "es liegt Schnee" : "nichts bleibt liegen");
+        }
+    }
+
+    [Test, Rule("wasserquellen")]
+    public static void WaterCanOnlyBeCarriedAwayIfTheRuleSaysSo()
+    {
+        foreach (double level in new[] { 0.0, 1 })
+        {
+            using var f = new Field(With("wasserquellen", level));
+            var water = f.Feet.Offset(2, -1, 0);
+            f.Server.SetBlocks((water, BlockIds.Water));
+            f.Server.SetSlotForTest("Anna", 0, new ItemStack(ItemIds.Bucket, 1));
+            f.A.SelectSlot(0);
+            f.Until(() => f.A.World.GetBlock(water) == BlockIds.Water && f.A.Inventory[0].Id == ItemIds.Bucket, "Wasser und Eimer");
+            f.A.UseBlock(water);
+            f.Until(() => Barrels.LitersIn(f.A.Inventory[0]) == Barrels.BucketLiters, "geschöpft");
+            f.Steps(1);
+            f.Pump();
+            f.Until(() => f.A.World.GetBlock(water) == (level == 1 ? BlockIds.Air : BlockIds.Water), level == 1 ? "die Quelle geht mit" : "die Quelle bleibt");
+        }
+    }
+
+    [Test, Rule("meisseln")]
+    public static void ChiselingCanBeTurnedOff()
+    {
+        ushort chisel = ItemRegistry.All.First(d => ItemRegistry.Tool(d.Id)?.Kind == ToolKind.Chisel).Id;
+        ushort hammer = ItemRegistry.All.First(d => ItemRegistry.Tool(d.Id)?.Kind == ToolKind.Hammer).Id;
+        foreach (double level in new[] { 0.0, 1 })
+        {
+            using var f = new Field(With("meisseln", level));
+            var target = f.Feet.Offset(1, 1, 1);
+            f.Server.SetBlocks((target, BlockIds.Stone));
+            f.Server.SetSlotForTest("Anna", 0, new ItemStack(chisel, 1));
+            f.Server.SetOffHandForTest("Anna", new ItemStack(hammer, 1));
+            f.A.SelectSlot(0);
+            f.Until(() => f.A.World.GetBlock(target) == BlockIds.Stone && f.A.Inventory[0].Id == chisel && f.A.OffHand.Id == hammer, "Stein, Meißel, Hammer");
+            f.Events.Clear();
+            f.A.Chisel(target, 3, 15, 3, 1);
+            if (level == 1) f.Until(() => f.A.World.ShapeAt(target) is not null, "gemeißelt");
+            else
+            {
+                f.Until(() => f.Events.OfType<ClientEvent.Chat>().Any(c => c.Text == "In dieser Welt wird nicht gemeißelt."), "er sagt, warum nicht");
+                Assert.Equal(BlockIds.Stone, f.A.World.GetBlock(target), "der Stein bleibt");
+            }
+        }
+    }
+
+    [Test, Rule("nahsuche")]
+    public static void TheNodeSearchReachesAsFarAsTheRuleSays()
+    {
+        foreach (double level in new[] { 4.0, 8 })
+        {
+            using var f = new Field(With("nahsuche", level));
+            var rock = f.Feet.Offset(0, -1, 0);
+            f.Server.SetBlocks((f.Feet.Offset(7, 0, 0), OreIds.SylviteOre));
+            f.Server.SetSlotForTest("Anna", 0, new ItemStack(OreIds.Pick(Metal.Copper), 1));
+            f.A.SelectSlot(0);
+            f.Until(() => f.A.World.GetBlock(f.Feet.Offset(7, 0, 0)) == OreIds.SylviteOre && f.A.Inventory[0].Id == OreIds.Pick(Metal.Copper), "Erz und Hacke");
+            f.Events.Clear();
+            f.A.UseBlock(rock);
+            f.Until(() => f.Events.OfType<ClientEvent.Chat>().Any(), "Antwort der Suche");
+            f.Steps(0.5);
+            f.Pump();
+            Assert.Equal(level == 8, f.Events.OfType<ClientEvent.Chat>().Any(c => c.Text.Contains("Sylvin")), $"sieben Blöcke weit bei Reichweite {level}");
+        }
+        using var off = new Field(With("nahsuche", 0), floor: false);
+        Assert.Equal(0, off.Rules.PropickNodeSearchRadius, "aus kommt im Spiel an");
+    }
+
+    [Test, Rule("auktion")]
+    public static void TheAuctionHouseCanBeClosedByTheRule()
+    {
+        using var f = new Field(floor: false);
+        Assert.True(f.Say("/auktion").StartsWith("Auktionshaus:"), "offen");
+        f.Change("auktion", 0);
+        Assert.Equal("Das Auktionshaus ist geschlossen.", f.Say("/auktion"), "geschlossen");
+        f.Change("auktion", 1);
+        Assert.True(f.Say("/auktion").StartsWith("Auktionshaus:"), "wieder offen");
+    }
+
+    [Test, Rule("blitzfeuer")]
+    public static void LightningOnlyStartsFiresIfTheRuleSaysSo()
+    {
+        foreach (double level in new[] { 0.0, 1 })
+        {
+            using var f = new Field(With("blitzfeuer", level));
+            var cube = new List<BlockPos>();
+            for (int y = 0; y < 2; y++)
+            for (int z = 2; z < 4; z++)
+            for (int x = 6; x < 8; x++) cube.Add(f.Feet.Offset(x, y, z));
+            f.Server.SetBlocks([.. cube.Select(p => (p, BlockIds.Log))]);
+            f.Until(() => cube.All(p => f.A.World.GetBlock(p) == BlockIds.Log), "Stapel");
+            int blazes = 0;
+            for (int i = 0; i < 8 && blazes == 0; i++)
+            {
+                f.Server.StrikeForTest(f.Feet.X + 7, f.Feet.Z + 3);
+                f.Server.HoldForTest(() => blazes = f.Server.BlazeCountForTest);
+            }
+            Assert.Equal(level == 1, blazes > 0, level == 1 ? "es brennt" : "nichts brennt");
+        }
+    }
+
+    /// <summary>Ebene mit Boden bei 0 und Wasser darüber bis 2.</summary>
+    private sealed class Pool : IBlockAccess
+    {
+        public ushort GetBlock(int x, int y, int z) => y <= 0 ? BlockIds.Stone : y <= 2 ? BlockIds.Water : BlockIds.Air;
+        public bool IsLoaded(int x, int y, int z) => true;
+    }
+
+    [Test, Rule("tierschwimmen")]
+    public static void AnimalsSwimAsFastAsTheRuleSays()
+    {
+        double Swum(double level)
+        {
+            var body = new EntityBody(0.4, 1) { Position = new Vec3d(0.5, 1.5, 0.5), Swimming = new SwimPace { Value = With("tierschwimmen", level).CreatureSwimSpeed } };
+            for (int i = 0; i < 40; i++) body.Step(new Pool(), 1, 0, 2, false, 0.05);
+            return body.Position.X - 0.5;
+        }
+        Assert.True(Swum(0.25) < Swum(1) * 0.4 && Swum(1.5) > Swum(1) * 1.3, $"sehr langsam {Swum(0.25):0.00}, gewöhnlich {Swum(1):0.00}, flink {Swum(1.5):0.00}");
+        using var f = new Field(With("tierschwimmen", 0.5), floor: false);
+        f.Until(() => f.Server.SwimPaceForTest == 0.5, "der Server nimmt es für seine Tiere");
+    }
+
+    private static bool NoLandAt(WorldSettings rules, int x, int z)
+    {
+        var chunk = new TerrainGenerator(4711) { Options = WorldGenOptions.From(rules) }.Generate(new ChunkPos(x >> 5, 1, z >> 5));
+        for (int ly = 0; ly < 32; ly++)
+        for (int lz = 0; lz < 32; lz++)
+        for (int lx = 0; lx < 32; lx++)
+            if (chunk.Get(lx, ly, lz) != BlockIds.Air) return false;
+        return true;
+    }
+
+    [Test, Rule("weltbreite")]
+    public static void BeyondTheEastAndWestEdgeThereIsNothing()
+    {
+        var narrow = With("weltbreite", 5120);
+        Assert.True(NoLandAt(narrow, Middle + 4000, Middle) && !NoLandAt(narrow, Middle, Middle - 4000) && !NoLandAt(narrow, Middle, Middle), "nur Westen und Osten enden");
+        Assert.True(!NoLandAt(new WorldSettings(), Middle + 4000, Middle), "in der gewöhnlichen Welt steht dort Land");
+    }
+
+    [Test, Rule("weltlaenge")]
+    public static void BeyondTheNorthAndSouthEdgeThereIsNothing()
+    {
+        var narrow = With("weltlaenge", 5120);
+        Assert.True(NoLandAt(narrow, Middle, Middle - 4000) && !NoLandAt(narrow, Middle + 4000, Middle) && !NoLandAt(narrow, Middle, Middle), "nur Norden und Süden enden");
+    }
+
+    [Test, Rule("weltrand")]
+    public static void ABlockedEdgeKeepsPlayersIn()
+    {
+        foreach (double level in new[] { 0.0, 1 })
+        {
+            var rules = With("weltrand", level);
+            WorldRules.Find("weltbreite")!.Set(rules, 5120);
+            using var f = new Field(rules, floor: false);
+            double edge = WorldConstants.WorldCenter + 2560;
+            Vec3d At() => f.Server.PositionForTest("Anna")!.Value;
+            f.Say($"/tp {(edge - 10).ToString(System.Globalization.CultureInfo.InvariantCulture)} 200 {WorldConstants.WorldCenter}");
+            f.Until(() => At().X > edge - 11, "am Rand");
+            f.A.SendMove(new Vec3d(edge + 10, 200, WorldConstants.WorldCenter), 0, 0);
+            f.Steps(1);
+            Assert.Equal(level == 0, At().X > edge, level == 0 ? "offen: hinaus" : "gesperrt: niemand kommt hinüber");
+        }
+    }
+
+    [Test, Rule("weltbreite")]
+    public static void NoOneStartsBeyondTheEdge()
+    {
+        var land = new TerrainGenerator(4711) { Options = WorldGenOptions.From(With("weltbreite", 5120)) };
+        var spawn = land.FindSpawn(Middle + 3000, Middle);
+        Assert.True(land.InWorld(spawn.X, spawn.Z), $"Start innerhalb der Welt ({spawn.X - Middle} von der Mitte)");
+    }
+
+    [Test, Rule("weltrand")]
+    public static void WhoFallsOutOfTheWorldDies()
+    {
+        var rules = With("weltrand", 0);
+        WorldRules.Find("weltbreite")!.Set(rules, 5120);
+        using var f = new Field(rules, floor: false);
+        double x = WorldConstants.WorldCenter + 2570;
+        f.Say($"/tp {x.ToString(System.Globalization.CultureInfo.InvariantCulture)} 100 {WorldConstants.WorldCenter}");
+        f.Until(() => f.Server.PositionForTest("Anna")!.Value.X > x - 1, "hinter dem Rand");
+        foreach (int y in new[] { 70, 40, 10, -20, -45 })
+        {
+            f.A.SendMove(new Vec3d(x, y, WorldConstants.WorldCenter), 0, 0);
+            f.Steps(0.2);
+        }
+        f.Until(() => f.Events.OfType<ClientEvent.Died>().Any(), "im Leeren ist es vorbei");
+    }
+
+    [Test, Rule("klimaverteilung")]
+    public static void APatchworkClimateVariesAlongTheSameLatitude()
+    {
+        double Spread(double level)
+        {
+            var climate = new Climate(4711, With("klimaverteilung", level), Middle);
+            var means = Enumerable.Range(0, 200).Select(i => climate.MeanTemperature(Middle + i * 700, Middle)).ToList();
+            return means.Max() - means.Min();
+        }
+        Assert.True(Spread(1) > Spread(0) + 6, $"nach Breitengrad {Spread(0):0.0} Grad Unterschied, Flickenteppich {Spread(1):0.0}");
+        var patchy = new Climate(4711, With("klimaverteilung", 1), Middle);
+        Assert.True(System.Math.Abs(patchy.MeanTemperature(Middle, Middle) - 10) < 3, "am Start gilt das Startklima");
+    }
+
+    [Test, Rule("polabstand")]
+    public static void ACloserPoleChangesTheClimateFaster()
+    {
+        double North(double level)
+        {
+            var climate = new Climate(4711, With("polabstand", level), Middle);
+            return climate.MeanTemperature(Middle, Middle + 5000) - climate.MeanTemperature(Middle, Middle);
+        }
+        Assert.True(North(10_000) > North(50_000) + 10 && North(800_000) < 3, $"{North(10_000):0.0}, {North(50_000):0.0}, {North(800_000):0.0} Grad auf 5000 Blöcke");
+    }
+
+    [Test, Rule("erdwaerme")]
+    public static void GeologicActivityBringsLavaAndHotSprings()
+    {
+        var calm = new TerrainGenerator(4711) { Options = WorldGenOptions.From(With("erdwaerme", 0)) };
+        var hot = new TerrainGenerator(4711) { Options = WorldGenOptions.From(With("erdwaerme", 0.4)) };
+        int cellX = 0, cellZ = 0;
+        IReadOnlyList<TerrainGenerator.HotSpring> springs = [];
+        int home = Middle / TerrainGenerator.HotCell;
+        for (int r = 0; r < 12 && springs.Count == 0; r++)
+        for (int dz = -r; dz <= r && springs.Count == 0; dz++)
+        for (int dx = -r; dx <= r && springs.Count == 0; dx++)
+        {
+            (cellX, cellZ) = (home + dx, home + dz);
+            springs = hot.SpringsOf(cellX, cellZ);
+        }
+        Assert.True(springs.Count > 0, "irgendwo liegen heiße Quellen");
+        var s = springs[0];
+        var pos = new ChunkPos(s.X >> 5, s.Y >> 5, s.Z >> 5);
+        ushort With_(TerrainGenerator g) => g.Generate(pos).Get(s.X & 31, s.Y & 31, s.Z & 31);
+        Assert.Equal(Core.Content.Modes.ModeBlocks.HotWater, With_(hot), "Thermalwasser im Becken");
+        Assert.True(With_(calm) != Core.Content.Modes.ModeBlocks.HotWater, "ohne Erdwärme keines");
+        Assert.True(calm.SpringsOf(cellX, cellZ).Count == 0 && hot.NearHotSpring(s.X, s.Z), "ohne Erdwärme keine Quellen");
+        var region = hot.HotRegionIn(cellX, cellZ)!.Value;
+        int Lava(TerrainGenerator g)
+        {
+            int n = 0;
+            for (int cz = -2; cz <= 2; cz++)
+            for (int cx = -2; cx <= 2; cx++)
+            for (int cy = 0; cy < 2; cy++)
+            {
+                var chunk = g.Generate(new ChunkPos((region.X >> 5) + cx, cy, (region.Z >> 5) + cz));
+                for (int y = 0; y < 32; y++)
+                for (int z = 0; z < 32; z++)
+                for (int x = 0; x < 32; x++)
+                    if (chunk.Get(x, y, z) == Core.Content.Modes.ModeBlocks.Lava) n++;
+            }
+            return n;
+        }
+        int with = Lava(hot);
+        Assert.True(with > 0 && Lava(calm) == 0, $"Lava tief in den Höhlen: {with} Blöcke, ohne Erdwärme keine");
+    }
+
+    [Test, Rule("landanteil"), Rule("meere"), Rule("gebirge")]
+    public static void LandSeasAndMountainsFollowTheirRules()
+    {
+        TerrainGenerator Land(string key, double value) => new(4711) { Options = WorldGenOptions.From(With(key, value)) };
+        (double Wet, int Shores, int High) Look(TerrainGenerator g)
+        {
+            int wet = 0, shores = 0, high = 0, all = 0;
+            for (int z = 0; z < 24; z++)
+            {
+                bool? was = null;
+                for (int x = 0; x < 96; x++, all++)
+                {
+                    var at = g.GroundAt(Middle - 24000 + x * 500, Middle - 24000 + z * 2000);
+                    if (at.Flooded) wet++;
+                    if (was is { } w && w != at.Flooded) shores++;
+                    was = at.Flooded;
+                    if (at.Height > WorldConstants.SeaLevel + 30) high++;
+                }
+            }
+            return ((double)wet / all, shores, high);
+        }
+        var usual = Look(Land("gebirge", 0));
+        var (islands, land) = (Look(Land("landanteil", -1)), Look(Land("landanteil", 1)));
+        Assert.True(islands.Wet > usual.Wet + 0.1 && land.Wet < usual.Wet - 0.1, $"nass: Inseln {islands.Wet:0.00}, gewöhnlich {usual.Wet:0.00}, fast nur Land {land.Wet:0.00}");
+        var (small, wide) = (Look(Land("meere", 0.5)), Look(Land("meere", 2)));
+        Assert.True(small.Shores > wide.Shores * 1.3, $"Küsten: klein {small.Shores}, weit {wide.Shores}");
+        var (flat, many) = (Look(Land("gebirge", -1)), Look(Land("gebirge", 0.15)));
+        Assert.True(flat.High < usual.High && many.High > usual.High, $"hohe Stellen: keine {flat.High}, gewöhnlich {usual.High}, häufig {many.High}");
     }
 }

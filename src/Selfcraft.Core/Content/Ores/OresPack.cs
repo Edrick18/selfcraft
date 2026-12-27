@@ -300,6 +300,7 @@ public sealed class OresPack : ContentPack
             LexiconPart.Text($"Ein Rechtsklick auf Fels oder Erz zählt alle Erzblöcke höchstens {OreSearch.Radius} Blöcke ringsum und nennt sie mit ihrer Menge: "
                 + "Spuren, wenig, einiges, viel, sehr viel oder riesige Mengen."),
             LexiconPart.Text("So findet man die Ader neben dem Gang, ohne blind zu graben. Jede Suche nutzt die Hacke um eins ab."),
+            LexiconPart.Text("Wie weit sie in einer Welt reicht, bestimmt die Welteinstellung „Nahsuche nach Erz“."),
             LexiconPart.Text("Fels und Erz bricht sie auch, wie eine Spitzhacke aus demselben Metall, nur langsamer."),
             LexiconPart.Recipes(OreIds.Pick(Metal.Copper)));
     }

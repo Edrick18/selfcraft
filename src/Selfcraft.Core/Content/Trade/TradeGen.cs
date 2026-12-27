@@ -96,7 +96,7 @@ public sealed partial class TerrainGenerator
             int x = cx * CampCell + CampMargin + (int)(Hashing.Unit(salt, cx, 10 + attempt, cz) * room);
             int z = cz * CampCell + CampMargin + (int)(Hashing.Unit(salt, cx, 110 + attempt, cz) * room);
             if (Start is { } s && (long)(x - s.X) * (x - s.X) + (long)(z - s.Z) * (z - s.Z) < (long)CampSpawnClear * CampSpawnClear) continue;
-            if (CampSite(x, z, salt) is not var (type, ground)) continue;
+            if (!InWorld(x, z) || CampSite(x, z, salt) is not var (type, ground)) continue;
             int rotation = (int)(Hashing.Unit(salt, cx, 3, cz) * 4);
             var kind = (TraderKind)(int)(Hashing.Unit(salt, cx, 5, cz) * TraderLists.All.Length);
             var plan = StructurePlan.At(this, CampBuilds.Def(type), x, z, ground, rotation, Hashing.Hash(salt, cx, 4, cz).GetHashCode());

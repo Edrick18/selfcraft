@@ -611,7 +611,13 @@ public sealed class WorldStorage
     public WorldInfo? LoadInfo()
     {
         if (!File.Exists(InfoPath)) return null;
-        return JsonSerializer.Deserialize<WorldInfo>(File.ReadAllText(InfoPath));
+        string text = File.ReadAllText(InfoPath);
+        var info = JsonSerializer.Deserialize<WorldInfo>(text);
+        // Welten von vor der Erdwärme bekommen keine: Unveränderte Chunks entstehen neu, und die sollen bleiben, wie sie waren
+        using var doc = JsonDocument.Parse(text);
+        if (info is not null && !(doc.RootElement.TryGetProperty(nameof(WorldInfo.Settings), out var settings) && settings.TryGetProperty(nameof(WorldSettings.GeologicActivity), out _)))
+            info.Settings.GeologicActivity = 0;
+        return info;
     }
 
     public void SaveInfo(WorldInfo info) => WriteAtomic(InfoPath, JsonSerializer.SerializeToUtf8Bytes(info, Json));

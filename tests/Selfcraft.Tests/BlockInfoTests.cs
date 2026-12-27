@@ -111,7 +111,7 @@ public static class BlockInfoTests
         Parallel.ForEach(BlockRegistry.All.Where(b => b is not null).Select(b => BodyIcons.Subject(b!.Id)).Where(s => s != 0).Distinct(), new ParallelOptions { MaxDegreeOfParallelism = 4 }, s => BodyIcons.Image(s));
         foreach (var def in BlockRegistry.All)
         {
-            if (def is null || def.Id == BlockIds.Air || def.Render is RenderKind.Liquid or RenderKind.Invisible) continue;
+            if (def is null || def.Id == BlockIds.Air || def.Render is RenderKind.Liquid or RenderKind.Lava or RenderKind.Invisible) continue;
             ushort subject = BodyIcons.Subject(def.Id);
             var d = subject != 0 ? BodyIcons.Image(subject) : TextureAtlas.BuildTileRgba(ItemRegistry.Get(def.Id).Tile);
             int all = d.Length / 4, filled = Enumerable.Range(0, all).Count(i => d[i * 4 + 3] > 128);

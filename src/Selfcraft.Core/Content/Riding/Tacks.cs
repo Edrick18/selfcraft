@@ -11,12 +11,18 @@ public static class Tacks
     public static ushort Bridle => (ushort)(Saddle + 1);
     public static ushort Saddlebags => (ushort)(Saddle + 2);
 
-    public static bool Is(ushort id) => id == Saddle || id == Bridle || id == Saddlebags;
+    public static bool Is(ushort id) => id == Saddle || id == Bridle || IsBags(id);
+
+    /// <summary>Einfache oder feste Satteltaschen (<c>Content/Chemistry</c>)?</summary>
+    public static bool IsBags(ushort id) => id == Saddlebags || id == Content.Chemistry.ChemistryItems.SturdySaddlebags;
+
+    /// <summary>So viele Stapel reisen in diesen Taschen mit; 0, wenn keine dran hängen.</summary>
+    public static int Capacity(ItemStack bags) => bags.IsEmpty ? 0 : bags.Id == Content.Chemistry.ChemistryItems.SturdySaddlebags ? Mounts.SturdyLoad : Mounts.Load;
 
     /// <summary>Kennung des Fensters mit den drei Plätzen und der Ladung.</summary>
     public const ContainerKind Window = ContainerKind.SaddleBags;
 
-    public static Tack Bit(ushort id) => id == Saddle ? Tack.Saddle : id == Bridle ? Tack.Bridle : id == Saddlebags ? Tack.Bags : Tack.None;
+    public static Tack Bit(ushort id) => id == Saddle ? Tack.Saddle : id == Bridle ? Tack.Bridle : id == Saddlebags ? Tack.Bags : id == Content.Chemistry.ChemistryItems.SturdySaddlebags ? Tack.Bags | Tack.SturdyBags : Tack.None;
 
     /// <summary>Die drei Plätze für das Sattelzeug: „Alles nehmen“ und Sortieren lassen sie in Ruhe.</summary>
     public static bool IsGearSlot(ContainerKind kind, int slot) => kind == Window && slot < Mounts.FirstLoad;
@@ -26,7 +32,7 @@ public static class Tacks
     {
         Mounts.SaddleSlot => id == Saddle,
         Mounts.BridleSlot => id == Bridle,
-        Mounts.BagsSlot => id == Saddlebags,
+        Mounts.BagsSlot => IsBags(id),
         _ => true,
     };
 
@@ -39,7 +45,7 @@ public static class Tacks
         {
             Mounts.SaddleSlot => !s[Mounts.BagsSlot].IsEmpty,
             Mounts.BagsSlot => loaded || s[Mounts.BagsSlot].IsEmpty && s[Mounts.SaddleSlot].IsEmpty,
-            >= Mounts.FirstLoad => s[Mounts.BagsSlot].IsEmpty && s[slot].IsEmpty,
+            >= Mounts.FirstLoad => slot - Mounts.FirstLoad >= Capacity(s[Mounts.BagsSlot]) && s[slot].IsEmpty,
             _ => false,
         };
     }

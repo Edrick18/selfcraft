@@ -34,7 +34,8 @@ public sealed partial class GameClient
     public int FarWishesSent { get; private set; }
 
     /// <summary>Stand im Jahr für <see cref="FarSeasons.Today"/>, für den ganzen Spieltag gleich; null in einer Welt ohne Jahreszeiten.</summary>
-    public SeasonFrost? FarFrost => Calendar.Seasons ? SeasonFrost.Of(Calendar.Day, Calendar.DaysPerYear, Rules.HarshWinters) : null;
+    public SeasonFrost? FarFrost => Rules.SeasonalWeather()
+        ? SeasonFrost.Of(Rules.Seasons ? Calendar.Day : (int)((Rules.HeldMonth + 0.5) * Calendar.DaysPerMonth), Calendar.DaysPerYear, Rules.HarshWinters) : null;
 
     /// <summary>
     /// Fragt fehlende Kacheln an. <paramref name="missing"/> nennt jedes Mal alles, was jetzt fehlt oder veraltet ist, die wichtigsten zuerst, auch was schon

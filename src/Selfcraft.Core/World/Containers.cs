@@ -709,7 +709,8 @@ public static class ContainerRules
         : kind == ContainerKind.Barrel && slot == Barrels.InputSlot ? Larder.CureOf(itemId) is { } cure ? Larder.CureLimit(cure) : Barrels.InputRoom(itemId)
         : itemId == ItemIds.CookingPot && (kind == ContainerKind.Campfire && slot == InputSlot || kind == ContainerKind.Stove && Stoves.IsPotInput(slot)) ? 1
         : (kind == ContainerKind.Campfire && slot >= Casting.ContentFirst || kind == ContainerKind.Stove && Stoves.IsContent(slot)) && Cooking.IsIngredient(itemId)
-            ? (Cooking.IsPotBucket(itemId) ? 1 : station?.Servings ?? Cooking.MaxServings) // Eimer stapeln sich nie
+            ? (Cooking.IsPotBucket(itemId) || Barrels.IsBucket(itemId) ? 1 // Eimer stapeln sich nie, auch nicht die mit Säure oder Chromsulfat
+                : (station?.Servings ?? Cooking.MaxServings) * Content.Chemistry.ChemistryPot.PerServing(itemId))
         : kind is ContainerKind.PitKiln or ContainerKind.GroundStorage && slot is >= 0 and < GroundSlots
             ? System.Math.Max(1, GroundPiles.Layout(itemId).PerSpot)
         : ItemRegistry.MaxStack(itemId);

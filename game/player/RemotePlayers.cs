@@ -57,7 +57,7 @@ public partial class RemotePlayers : Node3D
     public Func<int, float>? SwingOf { get; set; }
 
     /// <summary>Wo die Mitspieler gerade gezeigt werden, wohin sie schauen und wie sie heißen (für die Karte).</summary>
-    public IEnumerable<(Vec3d At, float Yaw, string Name)> Shown => _figures.Values.Select(f => (f.Current, f.Yaw, f.Label.Text));
+    public IEnumerable<(Vec3d At, float Yaw, string Name)> Shown => _figures.Where(p => !_hidden.Contains(p.Key)).Select(p => (p.Value.Current, p.Value.Yaw, p.Value.Label.Text));
 
     /// <summary>Tageshelligkeit 0..1 (für den Körper; die Gegenstände rechnen sie im Shader).</summary>
     public float Daylight { get; set; } = 1;
@@ -72,8 +72,9 @@ public partial class RemotePlayers : Node3D
     /// <summary>Legt Ort und Stärke der Fackeln und Lampen in den Händen der Mitspieler und ihrer Stirnlampen in die Liste.</summary>
     public void AddHandLights(System.Collections.Generic.List<(Vec3d At, int Level)> into)
     {
-        foreach (var f in _figures.Values)
+        foreach (var (who, f) in _figures)
         {
+            if (_hidden.Contains(who)) continue;
             int head = f.Worn.Count > OutfitRules.HeadlampSlot && f.Worn[OutfitRules.HeadlampSlot] == ItemIds.HeadlampLit ? OutfitRules.HeadlampLight : 0;
             head = System.Math.Max(head, f.Main.GunLight);
             if (System.Math.Max(head, System.Math.Max(PlayerController.LightOf(f.Main.Shown), PlayerController.LightOf(f.Off.Shown))) is > 0 and var level) into.Add((f.Current, level));
@@ -99,6 +100,7 @@ public partial class RemotePlayers : Node3D
         Remove(id);
         var f = new Figure(name, look) { Target = pos, Current = pos, Yaw = yaw };
         f.Label.Visible = _labels;
+        f.Node.Visible = !_hidden.Contains(id);
         AddChild(f.Node);
         _figures[id] = f;
         Place(f);
@@ -215,6 +217,19 @@ public partial class RemotePlayers : Node3D
         if (_figures.Remove(id, out var f)) f.Node.QueueFree();
     }
 
+    private readonly HashSet<int> _hidden = new();
+
+    /// <summary>Zuschauer sind nicht zu sehen (Content/Modes), weder als Figur noch auf der Karte, und man hört sie nicht.</summary>
+    public void SetHidden(int id, bool hidden)
+    {
+        if (hidden) _hidden.Add(id);
+        else _hidden.Remove(id);
+        if (_figures.TryGetValue(id, out var f)) f.Node.Visible = !hidden;
+    }
+
+    /// <summary>Für den Probelauf: Ist diese Figur ausgeblendet?</summary>
+    public bool IsHidden(int id) => _hidden.Contains(id);
+
     /// <summary>
     /// Welcher verletzte Mitspieler steht auf dem Blickstrahl (<paramref name="eye"/>, Richtung <paramref name="dir"/>) innerhalb von <paramref name="reach"/> Blöcken?
     /// Gibt seine Kennung und den Abstand bis zum Eintritt in seinen Quader zurück; der nächste gewinnt (<see cref="HealingOthers.Nearest"/>). Wer volles Leben hat
@@ -229,6 +244,7 @@ public partial class RemotePlayers : Node3D
         const double Slack = 0.1;
         foreach (var (id, f) in _figures)
         {
+            if (_hidden.Contains(id)) continue;
             double half = Selfcraft.Core.Physics.PlayerBody.HalfWidth + Slack;
             Vec3d lo, hi;
             if (f.Lying)
@@ -274,7 +290,7 @@ public partial class RemotePlayers : Node3D
                 f.Stride = 0;
                 f.Left = !f.Left;
                 var (gain, pitch, _) = Sounds.Footfall(false, runs, f.Left);
-                Stepped?.Invoke(f.Current, f.Clink, gain, pitch);
+                if (!_hidden.Contains(id)) Stepped?.Invoke(f.Current, f.Clink, gain, pitch);
             }
             if (!aboard)
             {

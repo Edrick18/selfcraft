@@ -167,8 +167,20 @@ internal static partial class PlayerShapes
             case ItemIds.LinenCape: LinenCape(b, f, o); break;
             case ItemIds.Poncho: Poncho(b, f, o); break;
             case ItemIds.FurWrap: FurWrapCloth(b, f, o); break;
+            case Selfcraft.Core.Content.Explore.ExploreIds.Glider: PackedGlider(b, f, o); break;
         }
         b.On(Bone.Body, Vector3.Zero);
+    }
+
+    /// <summary>Der zusammengelegte Gleitschirm auf dem Rücken: eine Tuchrolle zwischen zwei Stangen, mit zwei Riemen über die Brust.</summary>
+    private static void PackedGlider(Builder b, Frame f, Outfit o)
+    {
+        float back = ShoulderDeep(f, o) - 0.008f, front = f.ChestDeep + TorsoOver(o);
+        b.Mid(0.15f, 0.98f, 1.4f, back, back + 0.11f, HoodLinen);
+        b.Mid(0.155f, 1.11f, 1.15f, back - 0.004f, back + 0.116f, Leather);
+        b.Mid(0.155f, 1.27f, 1.31f, back - 0.004f, back + 0.116f, Leather);
+        b.Both(0.165f, 0.195f, 0.9f, 1.5f, back + 0.02f, back + 0.05f, Birch.Darkened(0.35f));
+        b.Both(0.09f, 0.125f, 1.14f, 1.45f, -(front + 0.014f), -(front - 0.012f), Leather);
     }
 
     /// <summary>Leinenumhang: über die Schultern, hinten in Falten bis an die Schenkel, vorn mit Messingschließe.</summary>

@@ -86,7 +86,7 @@ public sealed partial class GameServer
     {
         _entities.Remove(e);
         EmitSound(Sound.StepSnow, at, 0.8f, 1.4f);
-        if (Creative(target)) return; // im Kreativmodus schubst nichts
+        if (Untouchable(target)) return; // kreativ und beim Zuschauen schubst nichts
         if (e.Item.Id == ThrownItems.StoneSnowball
             && !HurtPlayer(target, e.Shot!.Damage, DamageCause.Creature, target.Position - dir, DamageType.Blunt, shot: true)) return;
         if (!target.Carried && target.SleepPos is null && target.Chair is null)

@@ -176,21 +176,21 @@ public static class BagServerTests
     {
         using var g = new Game();
         g.Fresh();
-        var recipe = Recipes.All.First(r => r.Output.Id == ItemIds.SturdyBackpack);
+        var recipe = Recipes.All.First(r => r.Output.Id == ItemIds.OreBag);
         for (int i = 0; i < 3; i++) g.Wear(i, ItemIds.PackFrame);
-        g.Wear(3, ItemIds.Backpack, S(ItemIds.Stick, 3));
+        g.Wear(3, ItemIds.LinenBag, S(ItemIds.Stick, 3));
         int slot = 0;
-        foreach (var part in recipe.Inputs.Select((id, i) => (Id: id, N: recipe.Amount(i))).Where(x => x.Id != 0 && x.Id != ItemIds.Backpack)) g.Set(slot++, S(part.Id, part.N));
+        foreach (var part in recipe.Inputs.Select((id, i) => (Id: id, N: recipe.Amount(i))).Where(x => x.Id != 0 && x.Id != ItemIds.LinenBag)) g.Set(slot++, S(part.Id, part.N));
         g.A.FillRecipe(recipe.Id);
         g.Idle();
-        Assert.True(g.A.Grid.All(x => x.IsEmpty) && g.A.Inventory[B0 + 3].Id == ItemIds.Backpack, "der getragene Rucksack ist keine Zutat");
-        g.Set(9, S(ItemIds.Backpack));
+        Assert.True(g.A.Grid.All(x => x.IsEmpty) && g.A.Inventory[B0 + 3].Id == ItemIds.LinenBag, "die getragene Tasche ist keine Zutat");
+        g.Set(9, S(ItemIds.LinenBag));
         g.A.FillRecipe(recipe.Id);
-        g.Wait(() => g.A.Grid.Any(x => x.Id == ItemIds.Backpack), "der andere schon");
-        Assert.True(g.A.Inventory[B0 + 3].Id == ItemIds.Backpack && g.A.Inventory.CountOf(ItemIds.Stick) == 3, "der getragene mit seinem Inhalt unverändert");
+        g.Wait(() => g.A.Grid.Any(x => x.Id == ItemIds.LinenBag), "die andere schon");
+        Assert.True(g.A.Inventory[B0 + 3].Id == ItemIds.LinenBag && g.A.Inventory.CountOf(ItemIds.Stick) == 3, "der getragene mit seinem Inhalt unverändert");
         g.A.CloseInventory();
         g.Wait(() => g.A.Grid.All(x => x.IsEmpty), "Raster leer");
-        Assert.Equal(1, g.A.Inventory.CountOf(ItemIds.Backpack), "zurück im Gepäck");
+        Assert.Equal(1, g.A.Inventory.CountOf(ItemIds.LinenBag), "zurück im Gepäck");
     }
 
     // ---------------- Verschobene Feldnummern ----------------

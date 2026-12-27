@@ -373,6 +373,7 @@ public partial class PlayerController : Node3D
     {
         int sel = _client.Inventory.Selected;
         if (ModeKey(e)) return; // Kreativmodus (PlayerController.Modes.cs)
+        if (_client.Spectator) { LookOnly(e); return; } // wer zuschaut, fasst nichts an
         if (KeyMap.Pressed(GameAction.PickBlock, e)) PickTarget(); // PlayerController.Bags.cs
         else if (KeyMap.Pressed(GameAction.NextSlot, e)) _client.SelectSlot(sel >= Inventory.HotbarSize ? 0 : (sel + 1) % Inventory.HotbarSize); // von einem Taschenplatz zurück in die Leiste
         else if (KeyMap.Pressed(GameAction.PrevSlot, e)) _client.SelectSlot(sel >= Inventory.HotbarSize ? Inventory.HotbarSize - 1 : (sel + Inventory.HotbarSize - 1) % Inventory.HotbarSize);
@@ -447,13 +448,15 @@ public partial class PlayerController : Node3D
             _body.Step(_client.World, input, step);
             dt -= step;
         }
+        if (_client.Rules.WorldEdgeBlocked) // Welteinstellung „Weltrand“: der Server ließe nicht hinaus
+            _body.Position = WorldEdge.Clamp(_client.Rules.WorldWidth, _client.Rules.WorldLength, _body.Position);
         if (!aboard) KeepOffWagons(input); // PlayerController.Wagon.cs
 
         _renderer.FollowPlayer(_body.Position);
         if (!aboard) Footsteps(before, input.Sneak, input.Sprint && !input.Sneak);
         PlaceCamera(); // PlayerController.View.cs; vor dem Zielen: der Strahl geht von der Kamera aus
         ComputeAim();
-        bool working = active && !OverUi;
+        bool working = active && !OverUi && !_client.Spectator;
         using (TakeAim())
         {
             UpdateTarget();
@@ -464,7 +467,7 @@ public partial class PlayerController : Node3D
             SendMove(delta, input.Sneak);
         }
         UpdateNodes();
-        _hands.Visible = View == CameraView.First;
+        _hands.Visible = View == CameraView.First && !_client.Spectator;
         UpdateHeld(delta);
         ShowOwnFigure();
         UpdateMirror();
@@ -923,7 +926,7 @@ public partial class PlayerController : Node3D
     {
         bool floes = PicksIce(); // Eisschollen schwimmen im Wasser: anvisieren lassen sie sich nur, um Eis daraus zu holen
         bool hot = HoldsHot(); // PlayerController.Quench.cs
-        bool away = OverUi; // der Zeiger liegt auf der Oberfläche: die Welt ist nicht gemeint
+        bool away = OverUi || _client.Spectator; // der Zeiger liegt auf der Oberfläche oder man schaut nur zu: die Welt ist nicht gemeint
         Target = away ? null : VoxelRaycast.Cast(_client.World, AimEye, AimLook, Reach,
             id => VoxelRaycast.IsSelectable(id) || floes && IceFloes.Is(id) || hot && BlockRegistry.IsLiquid(id));
         Target = KeepOnLog(Target); // PlayerController.GroundWork.cs

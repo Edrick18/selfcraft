@@ -75,7 +75,8 @@ public sealed partial class TerrainGenerator
     private double ContinentAt(int x, int z, double shiftX, double shiftZ)
     {
         double fine = _continent.Fbm(x / ContinentDetail, z / ContinentDetail, 3);
-        double reach = _continent.Fbm(x / ContinentSize + shiftX, z / ContinentSize + shiftZ, 3, 0.45) + fine * CoastWander - CoastAt;
+        double wide = ContinentSize * Options.ContinentScale; // Welteinstellung „Kontinente“, gewöhnlich 1
+        double reach = _continent.Fbm(x / wide + shiftX, z / wide + shiftZ, 3, 0.45) + fine * CoastWander - CoastAt + Options.LandShift * 0.25;
         double land = SmoothStep(-CoastWide, CoastWide, reach);
         double inner = land > 0 ? LandBase + LandRise * System.Math.Clamp(reach / 0.3, 0, 1) + fine * LandWaves : 0;
         double outer = land < 1 ? SeaBase - SeaFall * System.Math.Clamp(-reach / 0.4, 0, 1) + fine * SeaWaves : 0;
@@ -147,7 +148,8 @@ public sealed partial class TerrainGenerator
     /// <summary>Wie sehr hier Berggegend ist (0 bis 1): auf der Achse eines Gebirgszugs 1, im Vorland abnehmend, auf einem Pass dazwischen.</summary>
     private double MountainRegion(int x, int z)
     {
-        double there = SmoothStep(-0.16, 0.14, _form.At(x, z, 1500, 100));
+        if (Options.Mountains <= -1) return 0; // Welteinstellung „Gebirge“: keine
+        double there = SmoothStep(-0.16 - Options.Mountains, 0.14 - Options.Mountains, _form.At(x, z, 1500, 100));
         if (there <= 0) return 0;
         double line = _form.At(x, z, 1900, 101, out double gx, out double gz);
         double away = System.Math.Abs(line) / System.Math.Max(System.Math.Sqrt(gx * gx + gz * gz), 0.00035);

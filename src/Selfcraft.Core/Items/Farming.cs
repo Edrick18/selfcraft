@@ -208,6 +208,7 @@ public static class Farming
     public static (double FreshHours, double TransitionHours, double Rot) Perish(ushort id) => id switch
     {
         ItemIds.RawMeat or ItemIds.RawPoultry => (36, 24, 1),
+        ItemIds.Hide => (120, 24, 1), // Paket Chemistry: rohe Haut wie in Vintage Story, gesalzen hält sie (ChemistryPack)
         ItemIds.CookedMeat or ItemIds.CookedPoultry => (120, 36, 1),
         ItemIds.RawFillet => (24, 12, 1), // roher Fisch verdirbt schneller als Fleisch, ganz wie zerlegt (vorläufig)
         ItemIds.FriedFillet => (96, 24, 1),
@@ -286,6 +287,12 @@ public static class Farming
     public static bool IsPerishable(ushort id) => ShelfLifeDays(id) > 0;
 
     /// <summary>
+    /// Verdirbt nicht, sondern reift (Vintage Story „Cure“): Gefettete Haut wird nach der Uhr zum Pelz, gleich wie warm sie liegt und auch in einer Welt,
+    /// in der nichts verdirbt. Sonst bliebe sie dort für immer gefettet und wäre zu nichts zu gebrauchen.
+    /// </summary>
+    public static bool Cures(ushort id) => id == Content.Chemistry.ChemistryItems.OiledHide;
+
+    /// <summary>
     /// Legen sich Stapel mit verschiedenem Stand (<see cref="ItemStack.Data"/>) zusammen und mitteln ihn? Essen seine Frische, Eis und Schnee, wie weit sie
     /// geschmolzen sind (<see cref="Melting"/>).
     /// </summary>
@@ -301,6 +308,7 @@ public static class Farming
         : Cooking.IsBowlMeal(id) || IceCream.Is(id) ? ItemIds.Bowl
         : Drinks.ByCup(id) is not null ? ItemIds.Cup
         : id == ItemIds.BucketMilk ? ItemIds.Bucket
+        : id == Content.Chemistry.ChemistryItems.OiledHide ? Content.Chemistry.ChemistryItems.Pelt // Paket Chemistry: gefettet trocknet sie zum Pelz
         : BerryItems.CuttingKind(id) is not null ? ItemIds.Stick
         : Stowage.LeftWhenSpoiled(id) is var jug and not 0 ? jug // Paket Chests: der Krug bleibt
         : Healing.Of(id)?.Leftover ?? (ushort)0;
@@ -365,6 +373,8 @@ public static class Farming
         if (!IsPerishable(s.Id)) return "";
         if (!IsStamped(s)) return "frisch";
         double daysLeft = (s.Data - nowMinutes) / MinutesPerDay;
+        if (s.Id == Content.Chemistry.ChemistryItems.OiledHide) // sie verdirbt nicht, sie trocknet
+            return daysLeft >= 1.5 ? $"in {daysLeft:0} Tagen ein Pelz" : "bald ein Pelz";
         if (daysLeft <= 0.5) return "bald verdorben";
         return daysLeft >= 1.5 ? $"noch {daysLeft:0} Tage frisch" : "noch 1 Tag frisch";
     }

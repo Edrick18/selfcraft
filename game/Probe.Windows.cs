@@ -271,7 +271,7 @@ public partial class Probe
         Shot("umbau_03_umgebaut");
         s.GunWindow.RequestClose();
         for (int i = 0; i < Inventory.BagSlots; i++) server.WearBagForTest("Probe", i, ItemIds.SyntheticPack, I(ItemIds.RedDot), Mag(ItemIds.AssaultMag, soft, 5 * i + 5), I(ItemIds.Stick, 9));
-        await Until(() => s.Client.Inventory.Size == Inventory.FirstContent + Inventory.BagSlots * Bags.MostSlots, 3, "größtes Gepäck");
+        await Until(() => s.Client.Inventory.Size == Inventory.FirstContent + Inventory.BagSlots * Bags.Of(ItemIds.SyntheticPack)!.Slots, 3, "größtes Gepäck");
         var window = GetWindow();
         var whole = window.Size;
         foreach (var size in RuleScreens)

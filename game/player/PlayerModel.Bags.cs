@@ -144,7 +144,7 @@ internal static partial class PlayerShapes
         }
         if (side != 0)
         {
-            Hang(side, -0.14f, side == ItemIds.OreBag ? 0.62f : 0.6f, Rear(-0.26f, -0.02f, 0.62f, 0.9f), 0.42f);
+            Hang(side, -0.14f, side is ItemIds.OreBag or ItemIds.SturdyOreBag ? 0.62f : 0.6f, Rear(-0.26f, -0.02f, 0.62f, 0.9f), 0.42f);
             if (belt == 0) Ring(0.9f, 0.925f, StrapLeather, 0.01f);
         }
         if (belt != 0) ToolBelt(b, Ring, Fore);

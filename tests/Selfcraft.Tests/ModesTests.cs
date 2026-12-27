@@ -1,4 +1,5 @@
 using Selfcraft.Core.Client;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Content.Modes;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
@@ -357,5 +358,114 @@ public static class ModesTests
         Assert.True(ids.Contains(ItemIds.BucketWater) && ids.Contains(ItemIds.BucketMilk), "volle Eimer");
         Assert.True(!ids.Contains(BlockIds.Air) && !CreativeItems.Offers(BlockIds.Air), "keine Luft");
         Assert.True(CreativeItems.Find("granit").Any(), "die Suche findet Baustoffe");
+    }
+
+    // ---------------- Zuschauen, Lava, Blitz ----------------
+
+    [Test]
+    public static void ASpectatorTouchesNothingAndIsUnseen()
+    {
+        using var g = new BagServerTests.Game();
+        using var bob = g.Join("Bob");
+        var news = new List<ContentMsg>();
+        bool Listen(Func<bool> then)
+        {
+            bob.Poll(e => { if (e is ClientEvent.ContentNews n) news.Add(n.Msg); });
+            return then();
+        }
+        g.Fresh();
+        var stone = g.Feet.Offset(2, 0, 0);
+        g.Server.SetBlocks((stone, BlockIds.Stone));
+        g.Server.SetHealthForTest("Anna", 9);
+        g.Wait(() => Listen(() => g.Block(stone) == BlockIds.Stone && g.A.Stats is { Health: < 10 }), "Stein und halbes Leben");
+
+        g.A.SendChat("/gamemode zuschauen");
+        g.Wait(() => Listen(() => g.A.Spectator && g.A.Fly == FlyMode.NoClip), "Zuschauen, durch Blöcke");
+        g.Wait(() => Listen(() => news.OfType<HiddenMsg>().Any(h => h.PlayerId == g.A.PlayerId && h.Hidden)), "Bob sieht Anna nicht mehr");
+        g.A.RequestBreak(stone);
+        g.Server.DropItemForTest(g.Feet.Center, S(ItemIds.Flint, 3));
+        g.Server.HurtPlayerForTest("Anna", 5);
+        g.A.SetFly(FlyMode.Off, 1);
+        g.Idle(1500);
+        Assert.Equal(BlockIds.Stone, g.Block(stone), "er baut nichts ab");
+        Assert.True(g.A.Inventory.Snapshot().All(x => x.IsEmpty), "er hebt nichts auf");
+        Assert.True(g.A.Stats!.Health == g.A.Stats.MaxHealth, "ihm tut nichts weh");
+        Assert.True(g.A.Fly != FlyMode.Off, "er fällt nie");
+
+        g.A.SendChat("/gamemode überleben");
+        g.Wait(() => Listen(() => !g.A.Spectator && g.A.Fly == FlyMode.Off && g.A.Stats is { Health: < 10 }), "zurück mit dem alten Leben");
+        g.Wait(() => Listen(() => news.OfType<HiddenMsg>().Any(h => h.PlayerId == g.A.PlayerId && !h.Hidden)), "Bob sieht sie wieder");
+    }
+
+    [Test]
+    public static void ASpectatorStaysOneAfterRejoining()
+    {
+        string dir = MechanicsTests.TempDir();
+        try
+        {
+            using (var g = new BagServerTests.Game(dir))
+            {
+                g.A.SendChat("/gm 3");
+                g.Wait(() => g.A.Spectator, "Zuschauen");
+            }
+            using (var g = new BagServerTests.Game(dir)) g.Wait(() => g.A.Spectator && g.A.Fly == FlyMode.NoClip, "noch immer");
+        }
+        finally { MechanicsTests.Cleanup(dir); }
+    }
+
+    [Test]
+    public static void LavaFlowsBurnsAndTurnsToStone()
+    {
+        using var g = new BagServerTests.Game();
+        var source = g.Feet.Offset(4, 0, 4);
+        g.Server.SetBlocks((source, ModeBlocks.Lava));
+        g.Wait(() => ModeBlocks.LavaLevel(g.Block(source.Offset(-2, 0, 0))) == 2, "sie fließt, mit jedem Block flacher", 20000);
+        g.Server.DropItemForTest(source.Offset(-1, 0, 0).Center, S(ItemIds.Flint, 3));
+        g.Wait(() => g.Lying(ItemIds.Flint).Count == 0, "Liegengebliebenes vergeht");
+
+        g.Server.SetBlocks((source.Offset(0, 1, 0), BlockIds.Water));
+        g.Wait(() => g.Block(source) == OreIds.ObsidianRock, "Wasser macht aus der Quelle Obsidian", 20000);
+
+        float before = g.A.Stats!.Health;
+        g.Server.SetBlocks((source.Offset(0, 1, 0), BlockIds.Air), (g.Feet, ModeBlocks.Lava));
+        g.Wait(() => g.A.Stats!.Health < before - 2, "wer in Lava steht, verbrennt");
+        g.Server.SetBlocks((g.Feet, BlockIds.Air));
+    }
+
+    [Test]
+    public static void LavaOverWaterTurnsTheWaterToStone()
+    {
+        using var g = new BagServerTests.Game();
+        var at = g.Feet.Offset(5, 3, 5);
+        g.Server.SetBlocks((at.Offset(0, -1, 0), BlockIds.Water), (at, ModeBlocks.Lava));
+        g.Wait(() => g.Block(at.Offset(0, -1, 0)) == OreIds.ObsidianRock, "unter der Lavaquelle steht Obsidian", 20000);
+        Assert.Equal(ModeBlocks.Lava, g.Block(at), "die Quelle selbst bleibt");
+    }
+
+    [Test]
+    public static void ARodTakesTheLightning()
+    {
+        using var g = new BagServerTests.Game();
+        g.Server.SetHealthForTest("Anna", 15);
+        var rod = g.Feet.Offset(-6, 2, -6);
+        // kein Laub über Anna und dem Ableiter, sonst schlägt es in den Baum
+        g.Server.SetBlocks([.. Enumerable.Range(5, 40).SelectMany(up => new[] { (g.Feet.Offset(0, up, 0), BlockIds.Air), (rod.Offset(0, up, 0), BlockIds.Air) })]);
+        g.Server.SetBlocks((rod.Offset(0, -2, 0), BlockIds.Stone), (rod.Offset(0, -1, 0), BlockIds.Stone), (rod, ModeBlocks.Rod));
+        g.Wait(() => g.Block(rod) == ModeBlocks.Rod && g.A.Stats is { Health: 15 }, "Ableiter steht");
+        g.Server.StrikeForTest(g.Feet.X, g.Feet.Z);
+        g.Idle(600);
+        Assert.Equal(15f, g.A.Stats!.Health, "der Ableiter fängt den Blitz ab");
+        g.Server.SetBlocks((rod, BlockIds.Air));
+        g.Wait(() => g.Block(rod) == BlockIds.Air, "ohne Ableiter");
+        g.Server.StrikeForTest(g.Feet.X, g.Feet.Z);
+        g.Wait(() => g.A.Stats!.Health < 10, "der Einschlag trifft");
+        Assert.True(g.Events.OfType<ClientEvent.ContentNews>().Count(n => n.Msg is LightningMsg) == 2, "beide Blitze kommen im Spiel an");
+    }
+
+    [Test]
+    public static void TheRodIsCraftedFromThreeCopperIngots()
+    {
+        var recipe = Recipes.All.Single(r => r.Output.Id == ModeBlocks.Rod);
+        Assert.True(recipe.Shape == "#/#/#" && recipe.Output.Count == 1, "drei übereinander");
     }
 }

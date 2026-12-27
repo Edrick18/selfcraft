@@ -415,6 +415,7 @@ public partial class InventoryScreen : CanvasLayer
         RefreshStandingBag(c);
         if (kind == ContainerKind.BoatHold)
             for (int i = 0; i < _containerCells.Count; i++) _containerCells[i].Visible = i < c.Slots.Length; // jedes Boot hat seinen eigenen Laderaum
+        if (kind == ContainerKind.SaddleBags) ShowSaddleLoad(c.Slots);
 
         // Feuerstelle: die Felder „Im Gefäß“ gibt es nur, wenn ein Tiegel oder Kochtopf im Feld „Garen“ steht (Vintage Story)
         if (kind == ContainerKind.Campfire)

@@ -144,7 +144,7 @@ public static class TraderLists
         ]),
         new(TraderKind.TreasureHunter, "Schatzsucher", 25, 5, 14, 14,
         [
-            W("treasure_sketch", 1, 1, 12), W("picture_cave", 1, 1, 14), W("picture_herd", 1, 1, 8), W("linen_shoes", 1, 2, 2),
+            W("treasure_sketch", 1, 1, 12), W("explore_treasure_map", 1, 2, 14), W("explore_glider_plan", 1, 1, 18), W("picture_cave", 1, 1, 14), W("picture_herd", 1, 1, 8), W("linen_shoes", 1, 2, 2),
             W("linen_hood", 1, 2, 6), W("linen_trousers", 1, 2, 10), W("linen_shirt", 1, 2, 10), W("straw_hat", 1, 1, 5), W("rope", 2, 3, 2),
             W("copper_nails", 4, 2, 2), W("candle", 4, 4, 2), W("quartz", 4, 4, 3.5), W("fur_hat", 1, 1, 6), W("grass_cape", 1, 1, 3),
         ],

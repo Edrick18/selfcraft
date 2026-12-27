@@ -762,7 +762,10 @@ public sealed partial class GameServer
             if (s.IsEmpty || !Farming.IsPerishable(s.Id) || Wrapping.IsSpoiled(s)) return false;
             int stamped = s.Data, bits = Farming.CountBits(s.Id); // Kochtopf, Steintopf und Milcheimer behalten Portionen oder Liter in den unteren Bits
             if (Wrapping.Is(s.Id)) shift += Wrapping.Spared(elapsed - shift, _rng.NextDouble()); // Imkerei: im Wachstuch altert es langsamer
-            if (speed <= 0)
+            bool cures = Farming.Cures(s.Id); // gefettete Haut reift nach der Uhr: weder Kälte noch die Einstellung „Verderben“ zählen
+            float pace = cures ? 1 : speed;
+            if (cures) shift = 0;
+            if (pace <= 0)
             {
                 if (!Farming.IsStamped(s)) return false;
                 s = s with { Data = s.Data & bits };
@@ -770,11 +773,11 @@ public sealed partial class GameServer
             }
             if (!Farming.IsStamped(s))
             {
-                int stamp = (int)System.Math.Min(int.MaxValue, now + Farming.ShelfLifeDays(s) * Farming.MinutesPerDay / speed);
+                int stamp = (int)System.Math.Min(int.MaxValue, now + Farming.ShelfLifeDays(s) * Farming.MinutesPerDay / pace);
                 s = s with { Data = stamp & ~bits | s.Data & bits };
                 return true;
             }
-            if (changed && before > 0) shift += (int)System.Math.Clamp((s.Data - now) * (before / speed - 1), -1e9, 1e9);
+            if (changed && before > 0 && !cures) shift += (int)System.Math.Clamp((s.Data - now) * (before / speed - 1), -1e9, 1e9);
             if (shift != 0)
             {
                 long d = System.Math.Clamp((long)s.Data + shift, bits + 1, int.MaxValue - 16);

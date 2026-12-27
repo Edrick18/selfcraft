@@ -108,8 +108,14 @@ public static class MarkRules
             or ContainerKind.Freezer or ContainerKind.Tank or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Crate)
             return Look(BlockRegistry.Get(id).Name.Split(" (")[0], MarkIcon.Chest); // „Kühlschrank (kühlt)“: Der Zustand gehört nicht in den Namen
         if (Angling.IsTrap(id)) return Look(BlockRegistry.Get(BlockIds.FishTrap).Name, MarkIcon.Water);
+        // Paket Chemistry: Borax und Alaun, der lose Brocken steht für das Lager darunter
+        if (id is Content.Chemistry.ChemistryBlocks.BoraxOre or Content.Chemistry.ChemistryBlocks.LooseBorax) return Own(Content.Chemistry.ChemistryBlocks.BoraxOre, MarkIcon.Ore);
+        if (id is Content.Chemistry.ChemistryBlocks.AlumOre or Content.Chemistry.ChemistryBlocks.LooseAlum) return Own(Content.Chemistry.ChemistryBlocks.AlumOre, MarkIcon.Ore);
         if (Waterlife.IsReefRock(id) || Waterlife.IsCoral(id)) return new MarkLook("Korallenriff", MarkIcon.Water, Colors.First(c => c.Name == "Rosa").Rgb);
         if (id is BlockIds.Vent or BlockIds.VentStone) return new MarkLook(BlockRegistry.Get(BlockIds.Vent).Name, MarkIcon.Water, Colors.First(c => c.Name == "Orange").Rgb);
+        // Paket Modes: das Becken einer heißen Quelle samt Sinter und Bakterienmatte am Rand
+        if (id is Content.Modes.ModeBlocks.HotWater or Content.Modes.ModeBlocks.Sinter or Content.Modes.ModeBlocks.Mat)
+            return new MarkLook("Heiße Quelle", MarkIcon.Water, Colors.First(c => c.Name == "Orange").Rgb);
         if (BlockRegistry.IsLiquid(id)) return Look(BlockRegistry.Get(BlockIds.Water).Name, MarkIcon.Water);
         if (id == BlockIds.BranchyLeaves) id = BlockIds.Leaves; // verzweigtes Laub trägt nur die Eiche
         if (Trees.IsLog(id) || Trees.IsLeaves(id)) return Look(Trees.DefOf(id)?.Name ?? "Baum", MarkIcon.Tree); // gesetzte Stämme sind eine Wand
@@ -173,7 +179,7 @@ public static class MarkRules
 
     private static readonly Lazy<HashSet<string>> Given = new(() =>
     [
-        DeathName, HomeName, CaveName, .. Content.Trade.TraderLists.MarkNames, Content.Trade.TraderLists.TreasureMark, .. BlockRegistry.All.Where(b => b is not null).Select(b => OfBlock(b.Id)?.Name).OfType<string>(),
+        DeathName, HomeName, CaveName, .. Content.Trade.TraderLists.MarkNames, Content.Trade.TraderLists.TreasureMark, Content.Explore.ExploreIds.MarkName, .. BlockRegistry.All.Where(b => b is not null).Select(b => OfBlock(b.Id)?.Name).OfType<string>(),
         .. Enum.GetValues<EntityKind>().SelectMany(k => Enumerable.Range(0, k == EntityKind.Boat ? Boats.All.Length : 1).Select(i => OfEntity(k, (ushort)i)?.Name)).OfType<string>(),
     ]);
 

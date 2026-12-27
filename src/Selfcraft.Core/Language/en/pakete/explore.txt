@@ -1,0 +1,111 @@
+1 Resonanzkern aus den Krügen der Anlagen
+	1 resonance core from the jars of the buried sites
+2 Kupferspulen
+	2 copper coils
+2 Metallbleche (Kupfer, Bronze, Eisen oder Stahl)
+	2 metal plates (copper, bronze, iron or steel)
+Alte Schatzkarte
+	Old treasure map
+Am anderen Ende steht nichts mehr.
+	There is nothing left at the other end.
+Am Grund der Fallgruben
+	At the bottom of pit traps
+Auf der Schulter getragen; im Fallen die Sprungtaste drücken
+	Worn on the shoulder; press jump while falling
+Bauplan Gleitschirm
+	Glider blueprint
+Bei mäßigem Sinken gibt es keinen Fallschaden; wer im Sturzflug aufschlägt, verletzt sich trotzdem. Den Bauplan gibt es in den Krügen und beim Schatzsucher.
+	A gentle descent causes no fall damage; hit the ground in a dive and you still get hurt. The blueprint turns up in jars and at the treasure hunter.
+Der Gleitschirm wird auf der Schulter getragen. Wer fällt und die Sprungtaste drückt, breitet ihn aus. Er fliegt in Blickrichtung: nach unten sehen macht schneller und sinkt, nach oben sehen bremst und trägt kurz. Zu langsam sackt er durch. Noch einmal die Sprungtaste, der Boden, Wasser oder eine Leiter schließen ihn.
+	The glider is worn on the shoulder. Press jump while falling to unfold it. It flies where you look: looking down speeds you up and drops you, looking up slows you and holds you for a moment. Too slow and it stalls. Jump again, the ground, water or a ladder close it.
+Der Versetzer
+	The relocator
+Das Gegenstück ist zugebaut.
+	The other end is built over.
+Der Versetzer hat kein Gegenstück.
+	This relocator has no counterpart.
+Der Versetzer ist zerschlagen. Zum Reparieren braucht er 2 Metallbleche.
+	The relocator is smashed. It needs 2 metal plates to be repaired.
+# {0} Compass(at.X - from.X, at.Z - from.Z), {1} away
+Die Karte weist nach {0}, etwa {1} Blöcke weit.
+	The map points {0}, about {1} blocks away.
+Die Karte zeigt nichts, das du nicht schon kennst.
+	The map shows nothing you don't already know.
+Ein reparierter Versetzer lädt sich aus dem Stromnetz, wie ein Gerät direkt daneben oder am Kabel. Geladen leuchtet er; wer drei Sekunden darauf stehen bleibt, ist am Gegenstück, und auch die Sachen, die darauf liegen. Beim ersten Mal wird das Gegenstück mit instandgesetzt und hat Ladung für den Rückweg, danach braucht auch dort jemand Strom.
+	A repaired relocator charges from the power grid, placed right next to it or connected by cable. When charged it glows; stand on it for three seconds and you are at its counterpart, along with anything lying on it. The first time, the counterpart is repaired too and holds a charge for the way back; after that it needs power there as well.
+Eine alte Schatzkarte nennt die nächste Anlage, die noch keine Karte genannt hat, und markiert sie auf der Karte.
+	An old treasure map names the nearest buried site no map has named yet and marks it on your map.
+Erzkrug
+	Ore jar
+Zum Reparieren braucht er jetzt 2 Kupferspulen.
+	To repair it, you now need 2 copper coils.
+Zum Reparieren braucht er nur noch den Resonanzkern.
+	To repair it, you only need the resonance core now.
+Fallen
+	Traps
+Geladen
+	Charged
+Geladener Versetzer
+	Charged relocator
+Gleitschirm
+	Glider
+Im Maschinenraum der meisten Anlagen steht ein zerstörter Versetzer. Er ist fest mit einem zweiten in einer anderen Anlage gekoppelt, meist ein paar tausend Blöcke weit weg, und von dort führt der Weg wieder zurück. Ist das Gegenstück zugebaut, trägt er niemanden.
+	Most buried sites have a smashed relocator in their machine room. It is firmly paired with a second one in another site, usually a few thousand blocks away, and the way leads back from there. If the other end is built over, it carries nobody.
+Im Maschinenraum verschütteter Anlagen; braucht Reparatur und Strom
+	In the machine room of buried sites; needs repairs and power
+In Krügen und beim Schatzsucher; zeigt mit der rechten Maustaste die nächste verschüttete Anlage
+	In jars and at the treasure hunter; right-click to find the nearest buried site
+In Krügen verschütteter Anlagen und beim Schatzsucher
+	In the jars of buried sites and at the treasure hunter
+Laden und benutzen
+	Charging and using
+Liegt über Fallgruben; bricht unter den Füßen
+	Covers pit traps; breaks underfoot
+Manche Platten im Boden sind morsch und brechen unter den Füßen ein. Darunter sind eine Grube und rostige Spitzen. An der Wand führt eine Leiter wieder hinauf.
+	Some slabs in the floor are rotten and give way underfoot. Below are a pit and rusty spikes. A ladder on the wall leads back up.
+Maschinenkrug
+	Machine jar
+Morsche Steinplatte
+	Rotten stone slab
+Nicht geladen
+	Not charged
+Nur in Krügen verschütteter Anlagen; das letzte Ersatzteil eines Versetzers
+	Only in the jars of buried sites; the last spare part of a relocator
+Reparieren
+	Repairing
+Repariert zuletzt einen zerstörten Versetzer
+	The last step in repairing a ruined relocator
+Resonanzkern
+	Resonance core
+Rostige Spitzen
+	Rusty spikes
+Schatzkarten
+	Treasure maps
+Schmuckkrug
+	Treasure jar
+Tief unter dem Boden liegen alte gemauerte Anlagen: Lagerräume, Werkstätten, eine Kammer und ein Maschinenraum. Manche haben oben noch die Reste eines Eingangs mit Leiter. Dazwischen gibt es kleine Gewölbe, und in Höhlen stehen hier und da Krüge. Je weiter vom Start, desto besser der Inhalt.
+	Deep underground lie old walled sites: storerooms, workshops, a vault and a machine room. Some still have the remains of an entrance with a ladder above. Between them are small cellars, and here and there jars stand in caves. The farther from the start, the better the contents.
+Unter der Erde
+	Underground
+Unter der Erde; zerbrechen gibt den Inhalt frei
+	Underground; breaking it releases the contents
+Verschüttete Anlage
+	Buried site
+Verschüttete Anlagen
+	Buried sites
+Versetzer
+	Relocator
+Versetzer ohne Kern
+	Relocator without core
+Versetzer ohne Spulen
+	Relocator without coils
+Vorratskrug
+	Supply jar
+Werkkrug
+	Craft jar
+Zerstörter Versetzer
+	Ruined relocator
+Zum Bauen eines Gleitschirms; der Plan bleibt erhalten
+	For building a glider; the plan is kept
+Zwei Spulen reparieren einen Versetzer
+	Two coils repair a relocator

@@ -12,7 +12,7 @@ namespace Selfcraft.Core.Content
     /// </summary>
     public static class OreSearch
     {
-        /// <summary>So weit nach jeder Seite sucht sie.</summary>
+        /// <summary>So weit nach jeder Seite sucht sie, wenn die Welt nichts anderes vorgibt (Welteinstellung „Nahsuche nach Erz“).</summary>
         public const int Radius = 6;
 
         /// <summary>Wie das Erz heißt, das in diesem Block steckt, oder null.</summary>
@@ -42,15 +42,15 @@ namespace Selfcraft.Core.Content
             : blocks < 160 ? "sehr viel" : "riesige Mengen";
 
         /// <summary>Alles Erz im Würfel um <paramref name="center"/>, die häufigsten zuerst.</summary>
-        public static List<(string Name, int Blocks)> Count(IBlockAccess world, BlockPos center)
+        public static List<(string Name, int Blocks)> Count(IBlockAccess world, BlockPos center, int radius = Radius)
         {
             var found = new Dictionary<string, int>();
-            for (int dy = -Radius; dy <= Radius; dy++)
+            for (int dy = -radius; dy <= radius; dy++)
             {
                 int y = center.Y + dy;
                 if (!WorldConstants.IsInsideHeight(y)) continue;
-                for (int dz = -Radius; dz <= Radius; dz++)
-                for (int dx = -Radius; dx <= Radius; dx++)
+                for (int dz = -radius; dz <= radius; dz++)
+                for (int dx = -radius; dx <= radius; dx++)
                     if (NameOf(world.GetBlock(center.X + dx, y, center.Z + dz)) is { } name) found[name] = found.GetValueOrDefault(name) + 1;
             }
             return [.. found.OrderByDescending(f => f.Value).ThenBy(f => f.Key, StringComparer.Ordinal).Select(f => (f.Key, f.Value))];
@@ -85,7 +85,8 @@ namespace Selfcraft.Core.Server
         {
             if (PlayerById(player) is not { } s) return false;
             if (OreIds.PickMetal(s.Inventory.SelectedStack.Id) is null || !(BlockRegistry.IsRock(block) || OreSearch.NameOf(block) is not null)) return false;
-            var found = OreSearch.Count(_world, pos);
+            if (_info.Settings.PropickNodeSearchRadius <= 0) return false; // Welteinstellung „Nahsuche nach Erz“: aus
+            var found = OreSearch.Count(_world, pos, _info.Settings.PropickNodeSearchRadius);
             if (found.Count == 0) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Keine Erzader in der Nähe."));
             foreach (var (name, blocks) in found) s.Conn.Send(new ChatMsg(ChatKind.Reply, $"In der Nähe: {name}, {OreSearch.Amount(blocks)}."));
             EmitSound(Sound.RockChip, pos.Center);

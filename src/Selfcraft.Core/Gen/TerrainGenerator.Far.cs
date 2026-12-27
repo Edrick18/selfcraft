@@ -40,6 +40,7 @@ public sealed partial class TerrainGenerator
             tile.Rain[i] = (byte)System.Math.Clamp(System.Math.Round(Rain(x, z, h)), 0, 255);
             tile.Frost[i] = tile.Water[i] > 0 ? FarIce(x, z, h, tile.Water[i], tile.Temperature[i])
                 : changed?[i] > 0 && !Selfcraft.Core.Time.Weather.HoldsSnow(tile.Top[i]) ? (ushort)0 : FarSnow(x, z, h, tile.Temperature[i]);
+            if (!InWorld(x, z)) (tile.Ground[i], tile.Water[i], tile.Crown[i], tile.Frost[i], tile.Litter[i]) = (0, 0, 0, 0, 0); // hinter dem Weltrand
         }
         ArrayPool<FarSpot>.Shared.Return(spots);
         return tile;

@@ -273,7 +273,8 @@ public sealed partial class GameServer
         progress += dt * speed / r.Seconds;
         if (progress < 1) return false;
         progress = 0;
-        for (int i = contentFirst; i < contentFirst + Casting.ContentSlots; i++)
+        if (r.Chemistry != 0) Content.Chemistry.ChemistryPot.Consume(c.Slots, contentFirst, Casting.ContentSlots, r); // Paket Chemistry
+        else for (int i = contentFirst; i < contentFirst + Casting.ContentSlots; i++)
         {
             // Der Eimer mit Milch, Wasser oder Honig gibt seinen Teil ab und bleibt mit dem Rest (oder leer) im Feld
             var used = c.Slots[i];
@@ -308,6 +309,7 @@ public sealed partial class GameServer
             // Steht die fertige Mahlzeit daneben (weitere Töpfe im Feld), sind die leeren Töpfe keine Meldung wert
             if (!r.Cooks) return Cooking.IsPotMeal(c.Slots[outputSlot].Id) || Cooking.IsPotProduct(c.Slots[outputSlot].Id) ? "" : $"{potName}: {r.Problem}";
             return (r.Meal is { } meal ? $"{potName}: {r.Servings} × {Cooking.DishName(Cooking.PackPot(meal, r.Servings, 0, r.Mix))}"
+                       : Barrels.IsBucket(r.Product.Id) ? $"{potName}: {Barrels.LitersIn(r.Product)} l {Barrels.LiquidName(Barrels.LiquidIn(r.Product.Id))}"
                        : $"{potName}: {r.Product.Count} × {ItemRegistry.Get(r.Product.Id).Name}")
                    + (t < Cooking.PotMinTemperature ? $", kocht ab {Cooking.PotMinTemperature:0} °C" : $", {progress * 100:0} %");
         }

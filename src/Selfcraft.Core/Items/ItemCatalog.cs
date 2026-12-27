@@ -58,6 +58,7 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
             ItemIds.Mortar => "anrühren",
             Earthen.LimeEarth => "tränken",
             ItemIds.WortLiquid or ItemIds.TanLiquid or ItemIds.WeakTan or ItemIds.LimeWater => "ansetzen",
+            _ when Content.Chemistry.ChemistryItems.IsLiquid(Output) => "ansetzen",
             ItemIds.SoakedHide => "einweichen",
             ItemIds.TannedHide => "angerben",
             ItemIds.Tincture or ItemIds.HealingDraught or ItemIds.TinctureLiquid or ItemIds.HoneyTinctureLiquid or ItemIds.DraughtLiquid => "ansetzen",
@@ -154,6 +155,7 @@ public static partial class ItemCatalog
         if (Content.Blasting.Bombs.IsLit(id)) return true; // Sprengen: brennende Bomben gibt es nur in der Welt
         if (Content.Riding.Traps.Of(id) is { State: not Content.Riding.TrapState.Empty }) return true; // Fallen: beködert, kaputt und voll nur in der Welt und in der Hand
         if (Content.Forage.ForageIds.IsMound(id) || Content.Forage.ForageIds.IsRotten(id)) return true; // Termitenhügel und morsche Stämme stehen nur in der Welt
+        if (Content.Modes.ModeBlocks.OnlyInWorld(id)) return true; // Lava und Thermalwasser
         // Vintage-Treue 2: Pflanzenfaser und Setzling gibt es nur noch in alten Spielständen (jetzt Flachszwirn und Eichensamen);
         // Zwischenstufen und Weltblöcke bekommt man nicht als Gegenstand
         if (id is ItemIds.PlantFiber or BlockIds.Sapling or BlockIds.TreeSeedling or BlockIds.TallGrassCut or BlockIds.BranchyLeaves
@@ -174,6 +176,7 @@ public static partial class ItemCatalog
         if (id is ItemIds.MilkLiquid or ItemIds.BucketMilk) return true; // Vintage-Treue 8, Teil 2: Milch nur aus dem Eimer beim Melken
         if (id is ItemIds.BrineLiquid or ItemIds.BucketBrine) return true; // Vorrat: Lake ebenso
         if (id is ItemIds.TanLiquid or ItemIds.BucketTan || Tanning.IsLiquid(id)) return true; // Schritt 3: Kalkwasser und Gerbbrühe gibt es nur im Eimer und Fass
+        if (Content.Chemistry.ChemistryItems.FluidOf(id) >= 0) return true; // Paket Chemistry: Säure, Sulfat und Lösungen ebenso
         if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket) return true; // Färbebad ebenso
         if (id is ItemIds.BucketLinseedOil or Content.Orchard.OrchardItems.BucketOliveOil) return false; // Öle haben keinen Becher: Der Eimer steht für alles
         if (Drinks.ByLiquid(id) is not null || Drinks.ByBucket(id) is not null) return true; // Getränke: Saft gibt es aus der Presse, im Eimer und Fass
@@ -414,6 +417,7 @@ public static partial class ItemCatalog
         foreach (var p in HealingTinctures.Processes()) yield return p;
 
         foreach (var p in Tanning.Processes()) yield return p; // Kalkwasser zum Gerben
+        foreach (var p in Content.Chemistry.ChemistryItems.Processes()) yield return p; // Paket Chemistry: Säure, Chromgerbung, robustes Leder
         foreach (var p in LarderItems.SaltProcesses()) yield return p; // Vorrat: Salz sieden, Lake, Pökeln und Einlegen
 
         // Vintage-Treue 7, Teil 4b: Fass

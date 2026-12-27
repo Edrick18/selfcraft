@@ -2,11 +2,11 @@ using Selfcraft.Core.Items;
 
 namespace Selfcraft.Core.Content.Modes;
 
-// Spielmodi wie in Vintage Story: Überleben und Kreativ. Zuschauen kommt später; die Zahlen folgen VS (Gast 0, Überleben 1, Kreativ 2, Zuschauen 3)
+// Spielmodi wie in Vintage Story: Überleben, Kreativ und Zuschauen. Die Zahlen folgen VS (Gast 0, Überleben 1, Kreativ 2, Zuschauen 3)
 // und stehen in Nachrichten.
 
 /// <summary>Der Spielmodus eines Spielers.</summary>
-public enum GameMode : byte { Survival = 1, Creative = 2 }
+public enum GameMode : byte { Survival = 1, Creative = 2, Spectator = 3 }
 
 /// <summary>Flugart im Kreativmodus: aus, Fliegen, Fliegen durch Blöcke.</summary>
 public enum FlyMode : byte { Off, Fly, NoClip }

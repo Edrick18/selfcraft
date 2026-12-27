@@ -29,8 +29,14 @@ public sealed class GameCalendar
         DaysPerMonth = System.Math.Max(1, daysPerMonth);
     }
 
-    /// <summary>Regel „Jahreszeiten“: Ohne sie steht die Sonne immer wie zu Beginn der Welt, und es bleibt Frühling; die Monate zählen weiter.</summary>
+    /// <summary>Regel „Jahreszeiten“: Ohne sie steht die Sonne immer wie im gehaltenen Monat, und die Jahreszeit bleibt; die Monate zählen weiter.</summary>
     public bool Seasons { get; init; } = true;
+
+    /// <summary>Ohne Jahreszeiten gilt immer dieser Monat; gewöhnlich der erste der Welt, also Frühling.</summary>
+    public int HeldMonth { get; init; } = StartMonth;
+
+    /// <summary>Der Monat, nach dem sich Laub und Sonne richten.</summary>
+    public int ShownMonth => Seasons ? Month : HeldMonth;
 
     public double DayLengthMinutes { get; }
     public int DaysPerMonth { get; }
@@ -56,7 +62,7 @@ public sealed class GameCalendar
     /// <summary>Anteil des Jahres 0..1 (0 = Jahresbeginn).</summary>
     public double YearFraction => (TotalDays % DaysPerYear) / DaysPerYear;
 
-    public Season Season => SeasonOf(Seasons ? Month : StartMonth);
+    public Season Season => SeasonOf(ShownMonth);
 
     public static Season SeasonOf(int month) => month switch
     {
@@ -92,7 +98,7 @@ public sealed class GameCalendar
         get
         {
             double daily = -System.Math.Cos(HourOfDay / 24 * System.Math.PI * 2);              // −1 um Mitternacht, 1 mittags
-            double year = Seasons ? YearFraction : (StartMonth + 0.5) / MonthsPerYear;
+            double year = Seasons ? YearFraction : (HeldMonth + 0.5) / MonthsPerYear;
             double seasonal = -System.Math.Cos((year - 0.03) * System.Math.PI * 2) * 0.18; // Winteranfang am tiefsten
             return System.Math.Clamp(daily * 0.85 + seasonal, -1, 1);
         }

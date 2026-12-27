@@ -377,7 +377,7 @@ public sealed partial class GameServer
                 if (HeaterWatts(p) is > 0 and var watts) list.Add(new(watts * Thermal.PowerPerWatt, Stoves.Of(_world.GetBlock(p)) is { HeatsHouse: true } ? Thermal.StoveTarget : Thermal.FireMax));
             double ice = IceWatts(room);
             if (ice > 0) list.Add(new(-ice * Thermal.PowerPerWatt, RoomHeat.IceTarget));
-            int players = _players.Values.Count(s => !s.Dead && room.Cells.Contains(s.Position.ToBlockPos()));
+            int players = _players.Values.Count(s => !s.Dead && !Spectating(s) && room.Cells.Contains(s.Position.ToBlockPos()));
             int animals = _entities.CountWhere(e => !e.Removed && e.Def is not null && room.Cells.Contains(e.Body.Position.ToBlockPos()));
             if (players + animals > 0) list.Add(new(players * Thermal.BodyHeat + animals * Thermal.AnimalHeat, Thermal.BodyHeatUpTo));
         }

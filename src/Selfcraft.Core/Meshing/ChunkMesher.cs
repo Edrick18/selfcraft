@@ -276,6 +276,9 @@ public static partial class ChunkMesher
                     Models.Emit(opaque, Models.Loose(id, (int)(Gen.Hashing.Hash(0x10053, pos.X * S + x, pos.Y * S + y, pos.Z * S + z) % Models.LooseVariants)), x, y, z,
                         ModelLight(region, x, y, z));
                     break;
+                case RenderKind.Lava:
+                    AddLava(opaque, blocks, x, y, z, id, def);
+                    break;
                 case RenderKind.Box:
                     AddBox(opaque, region, x, y, z, def);
                     break;

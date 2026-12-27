@@ -368,6 +368,8 @@ Bahn aus {0} Stück{1}
 	Belt run of {0} piece{1}
 Bajonett
 	Bayonet
+bald ein Pelz
+	soon a pelt
 bald verdorben
 	about to spoil
 Bambus mit dem Beil fällen: jedes Rohrstück gibt ein Bündel; wächst bei 25 bis 40 °C, wo es nass ist; vier Bündel im Quadrat geben gestapelten Bambus
@@ -1404,6 +1406,8 @@ Ferrochrom
 	Ferrochrome
 Fest verleimt, für Kompositbogen, Reiterbogen und Flaschenzugbogen
 	Firmly glued, for the composite bow, rider's bow and compound bow
+Feste Erztasche
+	Sturdy ore bag
 Fester Balken am Ende einer Strecke.
 	Solid beam at the end of a track.
 Fester Lederrucksack
@@ -2268,6 +2272,9 @@ In eine Truhe oder ein Vorratsgefäß im Keller legen: reift dort in {0} Tagen z
 	Put it in a chest or storage jar in the cellar: there it ripens into cheese in {0} days, elsewhere it does not
 In Scharen weidet er das Riff ab.
 	It grazes the reef in large schools.
+# {0} daysLeft:0
+in {0} Tagen ein Pelz
+	a pelt in {0} days
 ingot
 	=
 # {0} c.Brine, {1} Larder.CureLimit(c), {2} c.Days:0, {3} ItemRegistry.Get(c.Cured).Name
@@ -3626,6 +3633,8 @@ Rohfell
 	Raw hide
 Rohfell gerben, gut acht Spieltage lang: im Fass in Kalkwasser einweichen, am Boden mit dem Messer schaben, dann erst in schwache, danach in starke Gerbbrühe legen. Die Brühe ziehst du aus Eichenrinde oder Eicheln
 	Tanning raw hide takes a good eight game days: soak it in limewater in a barrel, scrape it on the ground with a knife, then lay it first in weak, then in strong tanning liquor. You make the liquor from oak bark or acorns
+Rohfell oder Pelz
+	Raw hide or pelt
 # {0} GluePerHide
 Rohfell und ein Eimer Wasser im Kochtopf: je Fell ein Liter, das gibt {0} Hautleim
 	Raw hide and a bucket of water in the cooking pot: one liter per hide, that makes {0} hide glue

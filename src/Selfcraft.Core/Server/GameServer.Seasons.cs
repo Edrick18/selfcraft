@@ -193,7 +193,7 @@ public sealed partial class GameServer
         ushort above = _world.GetBlock(pos.Offset(0, 1, 0));
         bool stands = BlockRegistry.Get(above).NeedsSupport && !SnowLayers.Is(above) && !IsWaterPlant(above) && !IsWildGrowth(above);
         if (stands || !current && !OpenSky(pos.Offset(0, 1, 0))) { KeepSeason(pass, ice != spot.Mean < spot.Cold); return; }
-        if (freeze == ice || freeze && _players.Values.Any(p => PlayerBody.Intersects(p.Position, pos))) return;
+        if (freeze == ice || freeze && _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, pos))) return;
         if (SnowLayers.Is(above) && !freeze) ClearSnow(pass, pos.Offset(0, 1, 0));
         SetSeason(pass, pos, freeze ? spot.Frozen : spot.Thawed);
         if (freeze || !pass.Touched) return;
@@ -276,6 +276,7 @@ public sealed partial class GameServer
     /// <summary>Eine Schneeschicht auf festen Boden legen oder wegnehmen; Pflanzen darunter kommen wieder hervor.</summary>
     private void SettleSnow(SeasonPass pass, BlockPos pos, bool snow)
     {
+        snow &= _info.Settings.SnowAccumulation;
         ushort now = _world.GetBlock(pos);
         if (snow ? now != BlockIds.Air : !SnowLayers.Is(now)) return; // liegt schon Schnee (auch höher), bleibt er
         if (snow && !Weather.HoldsSnow(_world.GetBlock(pos.Offset(0, -1, 0))) || !OpenSky(pos)) return;

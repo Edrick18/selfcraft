@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Godot;
+using Selfcraft.Core.Content.Riding;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Game.Ui;
@@ -18,6 +20,13 @@ public partial class InventoryScreen
             _containerSection.MoveChild(_gearRow, _containerSlotsBox.GetIndex());
         }
         return _gearRow;
+    }
+
+    /// <summary>Die Felder über den gewöhnlichen 16 gibt es nur mit festen Satteltaschen (oder solange noch etwas darin liegt).</summary>
+    private void ShowSaddleLoad(IReadOnlyList<Core.Items.ItemStack> slots)
+    {
+        int shown = System.Math.Max(Mounts.Load, Tacks.Capacity(slots[Mounts.BagsSlot]));
+        for (int i = Mounts.FirstLoad + Mounts.Load; i < _containerCells.Count; i++) _containerCells[i].Visible = i < Mounts.FirstLoad + shown || !slots[i].IsEmpty;
     }
 
     /// <summary>Die Art des offenen Fensters hat gewechselt.</summary>

@@ -76,9 +76,10 @@ internal sealed partial class AnimalRig
         tack &= ~Tack.Tamed;
         if (tack == Worn && (tack == Tack.None || _tack.Count > 0)) return;
         Worn = tack;
-        foreach (var part in (System.ReadOnlySpan<Tack>)[Tack.Saddle, Tack.Bridle, Tack.Bags])
+        foreach (var part in (System.ReadOnlySpan<Tack>)[Tack.Saddle, Tack.Bridle, Tack.Bags, Tack.Bags | Tack.SturdyBags])
         {
-            bool on = (tack & part) != 0;
+            // von den beiden Taschen zeigt sich genau die, die dran hängt
+            bool on = (part & Tack.Bags) != 0 ? (tack & (Tack.Bags | Tack.SturdyBags)) == part : (tack & part) != 0;
             if (_tack.TryGetValue(part, out var node)) node.Visible = on;
             else if (on && TackMesh(_who.Kind, _who.Variant, part) is { } entry)
             {

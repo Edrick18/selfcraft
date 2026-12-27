@@ -22,7 +22,7 @@ public sealed partial class GameServer
             s.Conn.Send(new ChatMsg(ChatKind.Reply, refusal));
             return true;
         }
-        if (_players.Values.Any(p => PlayerBody.Intersects(p.Position, pos))) return true; // der Schaltkasten ist fest
+        if (_players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, pos))) return true; // der Schaltkasten ist fest
         s.Inventory.TakeOne(s.Inventory.Selected);
         SetPlant(pos, placed);
         EmitPlaced(pos, placed);

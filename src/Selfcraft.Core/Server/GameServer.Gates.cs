@@ -67,7 +67,7 @@ public sealed partial class GameServer
         for (int i = 0; i <= Gates.MaxHeight && Gates.SameLift(id, _world.GetBlock(top)); i++) top = top.Offset(0, 1, 0);
         ushort there = _world.GetBlock(top);
         if (!Loaded(top) || !BlockRegistry.Get(there).Replaceable || BlockRegistry.IsLiquid(there) || !InReach(s, top)
-            || _players.Values.Any(p => PlayerBody.Intersects(p.Position, top))) return false;
+            || _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, top))) return false;
         if (PlaceGate(s, top, (byte)s.Inventory.Selected, 2) is not null) return false;
         SendInventory(s);
         return true;
@@ -108,7 +108,7 @@ public sealed partial class GameServer
     private bool InGate(ushort id, IReadOnlyCollection<BlockPos> cells)
     {
         bool Touches(Vec3d feet, double half, double height, bool animal = false) => cells.Any(c => Gates.WouldTouch(id, c, feet, half, height, animal: animal));
-        if (_players.Values.Any(p => !p.Dead && Touches(p.Position, PlayerBody.HalfWidth, PlayerBody.Height))) return true;
+        if (_players.Values.Any(p => !p.Dead && !Spectating(p) && Touches(p.Position, PlayerBody.HalfWidth, PlayerBody.Height))) return true;
         var near = cells.First().Center;
         return _entities.All.Any(e => !e.Removed && (e.Def is not null || e.Kind == EntityKind.Cart || e.Wagon is not null)
             && (e.Body.Position - near).Length < 16 && Touches(e.Body.Position, e.Body.HalfWidth, e.Body.Height, e.Body.TallFences));

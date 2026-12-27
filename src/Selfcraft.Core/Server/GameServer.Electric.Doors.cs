@@ -225,7 +225,7 @@ public sealed partial class GameServer
         else if (p.Second is { } other) (x1, z1) = (other.X + 0.5, other.Z + 0.5); // Doppeltor: von Flügel zu Flügel
         foreach (var s in _players.Values)
         {
-            if (s.Dead || s.SleepPos is not null) continue;
+            if (s.Dead || s.SleepPos is not null || Spectating(s)) continue;
             double dx = s.Position.X - System.Math.Clamp(s.Position.X, x0, x1), dz = s.Position.Z - System.Math.Clamp(s.Position.Z, z0, z1), dy = s.Position.Y - p.At.Y;
             if (dx * dx + dz * dz <= range * range && (hatch ? dy is > -HatchBelow and < HatchAbove : System.Math.Abs(dy) < 2.5)) return true;
         }
@@ -241,7 +241,7 @@ public sealed partial class GameServer
         double plate = hatch.Y + (Gates.IsHigh(_world.GetBlock(hatch)) ? 1 - Gates.Plate / 16.0 : 0) - 0.1; // wer mit den Füßen höher ist, ist oben
         foreach (var s in _players.Values)
         {
-            if (s.Dead || s.Position.Y < plate || s.Position.Y > plate + HatchAbove) continue;
+            if (s.Dead || Spectating(s) || s.Position.Y < plate || s.Position.Y > plate + HatchAbove) continue;
             double dx = System.Math.Abs(s.Position.X - hatch.X - 0.5), dz = System.Math.Abs(s.Position.Z - hatch.Z - 0.5);
             const double rim = 0.5 + PlayerBody.HalfWidth + HatchRim;
             if (dx < rim && dz < rim) return true;
@@ -270,7 +270,7 @@ public sealed partial class GameServer
     private bool InDoorway(BlockPos door)
     {
         var top = door.Offset(0, 1, 0);
-        if (_players.Values.Any(s => PlayerBody.Intersects(s.Position, door) || PlayerBody.Intersects(s.Position, top))) return true;
+        if (_players.Values.Any(s => !Spectating(s) && (PlayerBody.Intersects(s.Position, door) || PlayerBody.Intersects(s.Position, top)))) return true;
         foreach (var e in _entities.All)
         {
             if (e.Removed || e.Def is null && e.Kind != EntityKind.Cart && e.Wagon is null) continue;

@@ -60,7 +60,7 @@ public sealed partial class GameServer
         if (!sneak || held.IsEmpty || Bags.Of(held.Id) is not { } bag || !IceVessels.CanStandOn(id)) return false;
         var above = pos.Offset(0, 1, 0);
         ushort there = _world.GetBlock(above);
-        if (!BlockRegistry.Get(there).Replaceable || BlockRegistry.IsLiquid(there) || !_world.HasChunk(above.Chunk) || _players.Values.Any(p => PlayerBody.Intersects(p.Position, above)))
+        if (!BlockRegistry.Get(there).Replaceable || BlockRegistry.IsLiquid(there) || !_world.HasChunk(above.Chunk) || _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, above)))
             return Reply(s, "Oben auf dem Block muss Platz sein.");
         ushort block = Facings.Make(bag.Block, Doors.FacingFromYaw(s.Yaw));
         _world.SetByPlayer(above, block);

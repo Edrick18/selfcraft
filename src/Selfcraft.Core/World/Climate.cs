@@ -39,11 +39,18 @@ public sealed class Climate
     /// <summary>Jahresmittel in °C an dieser Stelle (ohne Höhe).</summary>
     public double MeanTemperature(int x, int z)
     {
-        double latitude = (z - _spawnZ) / (double)System.Math.Max(1000, _settings.PolarEquatorDistance) * 45;
+        double latitude = _settings.ClimateSpread == ClimateSpread.Patchy
+            ? (Patch(x, z) - Patch(World.WorldConstants.WorldCenter, _spawnZ)) * PatchSpan
+            : (z - _spawnZ) / (double)System.Math.Max(1000, _settings.PolarEquatorDistance) * 45;
         double local = _noise.Fbm(x / 2400.0, z / 2400.0, 2) * 2.5;
         double mean = _spawnMean + latitude + (_settings.GlobalTemperature - 1) * WarmthSpan + local;
         return System.Math.Clamp(mean, -28, 34);
     }
+
+    /// <summary>Beim Flickenteppich: so viele Grad liegen zwischen Flecken, und so groß sind sie (vorläufig).</summary>
+    private const double PatchSpan = 40, PatchSize = 3500;
+
+    private double Patch(int x, int z) => _noise.Fbm(x / PatchSize + 41.3, z / PatchSize - 17.9, 2);
 
     /// <summary>Wie stark die Jahreszeiten schwanken (halbe Spanne in °C): kalte Gegenden stärker, warme schwächer.</summary>
     public static double SeasonalAmplitude(double mean) => 10 + System.Math.Clamp((10 - mean) * 0.3, -6, 8);
@@ -51,7 +58,7 @@ public sealed class Climate
     /// <summary>Lufttemperatur in °C an einer Stelle zur Zeit des Kalenders.</summary>
     public double Temperature(int x, int y, int z, GameCalendar calendar)
     {
-        double mean = MeanTemperature(x, z), air = Air(mean, y, calendar, _settings.Seasons, _settings.HarshWinters);
+        double mean = MeanTemperature(x, z), air = Air(mean, y, calendar, _settings.Seasons, _settings.HarshWinters, _settings.HeldMonth);
         if (!_settings.Seasons) return air;
         // Hitzewelle oder Kälteeinbruch: nach dem Tagesmittel ohne Tageszeit und Höhe
         return air + SpellOffset(mean + SeasonFrost.Offset(mean, SeasonFrost.WaveAt(calendar.YearFraction), _settings.HarshWinters), calendar);
@@ -61,15 +68,13 @@ public sealed class Climate
     /// Lufttemperatur aus dem Jahresmittel einer Stelle, ihrer Höhe und der Zeit. So rechnet auch das Spiel, wo in der Ferne Schnee fällt
     /// (es kennt nur das Jahresmittel, nicht die Startzahl).
     /// </summary>
-    public static double Air(double mean, int y, GameCalendar calendar, bool seasons, bool harshWinters)
+    public static double Air(double mean, int y, GameCalendar calendar, bool seasons, bool harshWinters, int heldMonth = GameCalendar.StartMonth)
     {
         double t = mean;
 
-        if (seasons)
-        {
-            // Am kältesten Mitte Januar, am wärmsten Mitte Juli.
-            t += SeasonFrost.Offset(mean, SeasonFrost.WaveAt(calendar.YearFraction), harshWinters);
-        }
+        // Am kältesten Mitte Januar, am wärmsten Mitte Juli. Ohne Jahreszeiten bleibt es beim gehaltenen Monat, im Frühling beim Jahresmittel.
+        if (seasons) t += SeasonFrost.Offset(mean, SeasonFrost.WaveAt(calendar.YearFraction), harshWinters);
+        else if (heldMonth != GameCalendar.StartMonth) t += SeasonFrost.Offset(mean, SeasonFrost.WaveAt((heldMonth + 0.5) / GameCalendar.MonthsPerYear), harshWinters);
 
         // Am kühlsten gegen 5 Uhr, am wärmsten am Nachmittag.
         t += DayWave(calendar.HourOfDay);
@@ -136,6 +141,7 @@ public sealed class Climate
     /// <summary>In der Höhe kälter: um so viel °C, ab 10 Blöcken über dem Meer 0,08 je Block.</summary>
     public static double HeightCooling(int y) => System.Math.Max(0, y - (WorldConstants.SeaLevel + 10)) * 0.08;
 
-    /// <summary>Frost am Tag <paramref name="day"/> für Eis und Firn; nur mit Jahreszeiten sinnvoll.</summary>
-    public SeasonFrost FrostOn(int day, GameCalendar calendar) => SeasonFrost.Of(day, calendar.DaysPerYear, _settings.HarshWinters);
+    /// <summary>Frost am Tag <paramref name="day"/> für Eis und Firn; nur mit Jahreszeiten sinnvoll, ein gehaltener Monat bleibt stehen.</summary>
+    public SeasonFrost FrostOn(int day, GameCalendar calendar) =>
+        SeasonFrost.Of(_settings.Seasons ? day : (int)((_settings.HeldMonth + 0.5) * calendar.DaysPerMonth), calendar.DaysPerYear, _settings.HarshWinters);
 }

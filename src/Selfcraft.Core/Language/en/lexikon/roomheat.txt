@@ -41,6 +41,8 @@ Mehrere Feuer helfen zusammen. Glut wärmt noch mit {0} % davon. Fackeln und Lam
 	Several fires add up. Embers still warm with {0}% of that. Torches and lamps do not warm.
 Draußen wärmt ein Feuer nur, wer nah dabei steht.
 	Outdoors a fire only warms those who stand close to it.
+Auch Lava und heiße Quellen heizen einen Raum, Lava etwas stärker als eine Feuerstelle, Thermalwasser viel schwächer.
+	Lava and hot springs heat a room too, lava a little more than a campfire, thermal water much less.
 Du und deine Tiere spüren die Luft des Raums (Artikel Wetter, Kälte und Kleidung).
 	You and your animals feel the air of the room (article Weather, cold and clothing).
 Pflanzen im Raum richten sich nach der Luft dort. Feldfrüchte brauchen trotzdem Himmelslicht, Lampen zählen nicht.

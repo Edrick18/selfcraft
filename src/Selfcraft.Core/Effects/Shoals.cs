@@ -156,7 +156,7 @@ public sealed class Shoals(int seed)
         {
             ushort id = world.GetBlock(x, y, z);
             if (!BlockRegistry.IsLiquid(id)) continue;
-            if (!BlockRegistry.IsStillWater(id) && !Streams.Is(id) || BlockRegistry.IsLiquid(world.GetBlock(x, y + 1, z))) return null;
+            if (Content.Modes.ModeBlocks.IsHotWater(id) || !BlockRegistry.IsStillWater(id) && !Streams.Is(id) || BlockRegistry.IsLiquid(world.GetBlock(x, y + 1, z))) return null;
             int depth = 1;
             while (depth < 40 && BlockRegistry.IsLiquid(world.GetBlock(x, y - depth, z))) depth++;
             return (y, depth);

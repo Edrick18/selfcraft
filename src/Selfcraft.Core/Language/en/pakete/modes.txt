@@ -2,10 +2,30 @@
 	/gamemode creative <player> switches someone else.
 /gamemode kreativ und /gamemode überleben, kurz /gm 2 und /gm 1.
 	/gamemode creative and /gamemode survival, or /gm 2 and /gm 1 for short.
+/gamemode zuschauen schaltet um, kurz /gm 3; /gamemode überleben oder /gamemode kreativ holt dich zurück.
+	/gamemode spectator switches, or /gm 3 for short; /gamemode survival or /gamemode creative brings you back.
 Abbauen geht sofort, auch mit leerer Hand; der Block gibt dabei nichts her.
 	Blocks break at once, even with an empty hand, and drop nothing.
+Am Rand heißer Quellen.
+	At the edge of hot springs.
+Bakterienmatte
+	Bacterial mat
+Blitz: unbekannter Ort
+	Lightning: unknown place
+Blitzableiter
+	Lightning rod
 creative
 	=
+Das Wasser kocht: Wer darin steht, verbrüht sich langsam.
+	The water is boiling: whoever stands in it is slowly scalded.
+Drei Kupferbarren übereinander geben einen Blitzableiter. Er muss das Höchste in seiner Säule sein, also nichts über ihm. Je höher er über der Umgebung steht, desto weiter fängt er Blitze ein, höchstens 40 Blöcke.
+	Three copper ingots stacked on top of each other make a lightning rod. It has to be the highest thing in its column, with nothing above it. The higher it stands above its surroundings, the farther it catches lightning, at most 40 blocks.
+Drei Kupferbarren übereinander im Herstellraster. Hoch oben aufgestellt zieht er Blitze an.
+	Three copper ingots on top of each other in the crafting grid. Set up high, it draws lightning.
+Du fliegst immer. ~flymode~ wechselt zwischen durch Blöcke und gegen Blöcke.
+	You are always flying. ~flymode~ switches between passing through blocks and colliding with them.
+Du hungerst und frierst nicht und nimmst keinen Schaden. Beim Schlafen der anderen zählst du nicht mit.
+	You do not get hungry or cold and take no damage. You do not count when the others sleep.
 Fliegen
 	Flying
 Flugart unbekannt
@@ -14,26 +34,58 @@ Im Inventar (~inventory~) hat die Liste rechts alle Gegenstände, jeden Baustoff
 	In the inventory (~inventory~) the list on the right has every item, each building material on its own, with a search box. The crafting grid and the contents of your bags are not shown meanwhile.
 Im Kreativmodus baust du ohne Grenzen: alles, was es gibt, kein Hunger und kein Schaden. Dein Gepäck ist dasselbe wie im Überleben: Was du nimmst oder verbaust, bleibt auch danach so. Leben, Sättigung und Wirkungen kommen beim Zurückschalten wieder, wie sie waren.
 	In creative mode you build without limits: everything there is, no hunger and no damage. You carry the same things as in survival: what you take or build with stays that way afterwards. Health, satiety and effects come back as they were when you switch back.
+In der Kälte wärmt es schon am Rand.
+	In the cold it warms you even at the edge.
 Kreativinventar
 	Creative inventory
 Kreativinventar: unbekannt
 	Creative inventory: unknown
 Kreativmodus
 	Creative mode
+Lava
+	Lava
+Lava leuchtet und wärmt wie ein Feuer, zündet aber kein Holz an.
+	Lava glows and warms like a fire, but does not set wood alight.
+Lava und heiße Quellen
+	Lava and hot springs
 Linksklick nimmt einen vollen Stapel, Rechtsklick ein Stück, Umschalt und Linksklick legt ihn gleich ins Inventar.
 	Left-click takes a full stack, right-click a single piece, Shift and left-click puts the stack straight into the inventory.
+Mit der Welteinstellung „Blitze zünden“ kann ein Einschlag Holz, Laub und Gras anzünden. Der Regen löscht es meist bald; vor dem Ableiter ist nichts zu befürchten.
+	With the world setting “Lightning starts fires”, a strike can set wood, leaves and grass alight. The rain usually puts it out soon; a strike on a lightning rod does no harm.
+Nichts fasst du an: kein Bauen, kein Abbauen, kein Gepäck, keine Behälter.
+	You touch nothing: no building, no breaking, no inventory, no containers.
+Ob es Erdwärme gibt, legt die Welteinstellung beim Erstellen fest.
+	Whether there is geologic activity is set by the world setting when the world is created.
+Sie fließt zäh und höchstens sieben Blöcke weit. Neue Quellen entstehen nicht.
+	It flows slowly and at most seven blocks far. No new sources form.
+So geht es: /gamemode kreativ|überleben|zuschauen [Spieler]
+	Usage: /gamemode creative|survival|spectator [player]
+spectator
+	=
 Gesetzte Blöcke und Saatgut werden nicht verbraucht, und nichts nutzt sich ab. Einlegen, Gießen, Füttern und Schießen verbrauchen wie im Überleben.
 	Blocks you place and seeds you sow are not used up, and nothing wears out. Putting things in, pouring, feeding and shooting use things up as in survival.
-So geht es: /gamemode kreativ|überleben [Spieler]
-	Usage: /gamemode creative|survival [player]
+Gewitter und Blitzableiter
+	Thunderstorms and lightning rods
+Heiße Quellen
+	Hot springs
+Im Gewitter schlägt es ab und zu ein. Wer in der Nähe des Einschlags steht, nimmt Schaden, ob Mensch oder Tier.
+	During a thunderstorm lightning strikes now and then. Anyone near the strike takes damage, person or animal.
 Spielmodus unbekannt
 	Unknown game mode
 Spielmodus: Kreativ.
 	Game mode: creative.
+Spielmodus: Zuschauen.
+	Game mode: spectator.
 Spielmodus: Überleben.
 	Game mode: survival.
+Thermalwasser
+	Thermal water
+Tief im Fels steht Lava in den Höhlen, in unruhigen Gegenden reicht sie höher. Dort liegen auch heiße Quellen: flache Becken mit dampfendem Wasser, am Rand Kieselsinter und bunte Bakterienmatten.
+	Deep in the rock, lava stands in the caves; in restless regions it reaches higher. Hot springs lie there too: shallow pools of steaming water, rimmed with siliceous sinter and colourful bacterial mats.
 Tiere und Monster beachten dich nicht.
 	Animals and monsters do not notice you.
+Trifft Wasser auf eine Lavaquelle, wird Obsidian daraus, auf fließende Lava Basalt.
+	Water turns a lava source into obsidian, and flowing lava into basalt.
 Umschalten dürfen nur der Besitzer der Welt und Admins, Gäste nicht.
 	Only the owner of the world and admins may switch, guests may not.
 Was du in der Hand hältst und in die Liste klickst, verschwindet. Eine volle Tasche bleibt.
@@ -42,17 +94,31 @@ Wechseln
 	Switching
 Wem? An der Konsole so: gamemode kreativ <Spieler>
 	Who? On the console like this: gamemode creative <player>
+Wer hineingerät, verbrennt rasch. Heraus kommt man nur langsam; Liegengebliebenes ist verloren.
+	Whoever gets in burns quickly. Getting out is slow; things left lying there are lost.
+Wer zuschaut, sieht sich die Welt an, ohne sie zu berühren. Die anderen sehen ihn nicht, weder als Figur noch auf der Karte, und Tiere beachten ihn nicht.
+	A spectator looks around the world without touching it. Others do not see them, neither as a figure nor on the map, and animals ignore them.
+Zurück im Überleben ist alles so, wie du es verlassen hast, auch Leben und Sättigung.
+	Back in survival, everything is as you left it, health and satiety included.
+Zuschauen
+	Spectating
 Zweimal ~jump~ schaltet das Fliegen an und aus.
 	Press ~jump~ twice to turn flying on and off.
 # {0} target.Name
 {0} ist im Kreativmodus.
 	{0!} is in creative mode.
 # {0} target.Name
+{0} ist im Zuschauermodus.
+	{0!} is in spectator mode.
+# {0} target.Name
 {0} ist im Überlebensmodus.
 	{0!} is in survival mode.
 # {0} target.Name
 {0} ist jetzt im Kreativmodus.
 	{0!} is now in creative mode.
+# {0} target.Name
+{0} ist jetzt im Zuschauermodus.
+	{0!} is now in spectator mode.
 # {0} target.Name
 {0} ist jetzt im Überlebensmodus.
 	{0!} is now in survival mode.
@@ -69,3 +135,7 @@ Zweimal ~jump~ schaltet das Fliegen an und aus.
 	~pickblock~ puts the block you look at into your hand, even if you have none.
 Kein Platz im Gepäck.
 	There is no room in your inventory.
+Kieselsinter
+	Siliceous sinter
+Heiße Quelle
+	Hot spring

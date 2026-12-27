@@ -12,9 +12,9 @@ public static class SaltTests
     private const int C = WorldConstants.WorldCenter;
 
     /// <summary>Gemäßigtes Land ohne Klima und heißes, in dem es Savanne und Wüste gibt.</summary>
-    private static TerrainGenerator Mild(bool salt = true, bool rich = true) => new(4711) { SaltBeds = salt, RichLodes = rich };
+    private static TerrainGenerator Mild(bool salt = true, bool rich = true) => new(4711) { SaltBeds = salt, RichLodes = rich, ChemistryBeds = false };
 
-    private static TerrainGenerator Hot(bool salt = true, bool rich = true) => new(4711) { MeanTemperature = (_, _) => 26, SaltBeds = salt, RichLodes = rich };
+    private static TerrainGenerator Hot(bool salt = true, bool rich = true) => new(4711) { MeanTemperature = (_, _) => 26, SaltBeds = salt, RichLodes = rich, ChemistryBeds = false };
 
     private static void EachBlock(TerrainGenerator gen, SaltBed bed, Action<BlockPos, ushort> look)
     {

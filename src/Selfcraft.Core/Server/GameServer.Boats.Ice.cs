@@ -56,7 +56,7 @@ public sealed partial class GameServer
         ushort next = spot.Thawed;
         if (frost && !KeptOpen(pass, pos))
         {
-            if (BoatAt(pos, IceGap) || !OpenSky(pos.Offset(0, 1, 0)) || _players.Values.Any(p => PlayerBody.Intersects(p.Position, pos))) return;
+            if (BoatAt(pos, IceGap) || !OpenSky(pos.Offset(0, 1, 0)) || _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, pos))) return;
             next = IceFloes.After(now, pass.Days, spot.Frozen);
         }
         if (next == now) return;

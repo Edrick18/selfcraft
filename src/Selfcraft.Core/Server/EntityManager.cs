@@ -135,6 +135,9 @@ internal sealed class EntityManager
     public const double ItemHeight = 0.16;
 
     private readonly Dictionary<int, ServerEntity> _entities = new();
+
+    /// <summary>Das Schwimmtempo aller Tiere (Content/Modes).</summary>
+    public SwimPace Swim { get; } = new();
     private readonly List<int> _removed = new();
     private int _nextId = 1;
     private double _mergeTimer;
@@ -168,7 +171,7 @@ internal sealed class EntityManager
     public ServerEntity SpawnCreature(CreatureDef def, Vec3d pos, float yaw, float nutrition = 0.6f, byte breed = 0)
     {
         if (breed != 0) def = Breeds.Def(def.Kind, breed);
-        var body = new EntityBody(def.HalfWidth, def.Height) { Position = pos, TallFences = true, StaysPenned = def.Category != CreatureCategory.Monster && !WaterCreatures.Is(def.Kind), StepHeight = WaterCreatures.Is(def.Kind) ? WaterCreatures.Climbs(def.Kind) : Physics.PlayerBody.StepHeight, Buoyancy = WaterCreatures.Buoyancy(def.Kind),
+        var body = new EntityBody(def.HalfWidth, def.Height) { Position = pos, Swimming = Swim, TallFences = true, StaysPenned = def.Category != CreatureCategory.Monster && !WaterCreatures.Is(def.Kind), StepHeight = WaterCreatures.Is(def.Kind) ? WaterCreatures.Climbs(def.Kind) : Physics.PlayerBody.StepHeight, Buoyancy = WaterCreatures.Buoyancy(def.Kind),
             // Landtiere und Monster treiben mit wie der Spieler; was im Wasser zu Hause ist, hält die Strömung aus, nur Quallen nicht
             Drift = WaterCreatures.Is(def.Kind) && def.Kind != EntityKind.Jellyfish ? 0 : 1, Stands = !WaterCreatures.Is(def.Kind) };
         var e = new ServerEntity(_nextId++, def.Kind, body)

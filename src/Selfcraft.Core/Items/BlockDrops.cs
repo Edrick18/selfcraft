@@ -200,6 +200,12 @@ public static class BlockDrops
             case Minerals.SulfurCrust: // wie Salpeter
                 list.Add(new ItemStack(ItemIds.Sulfur, rng.Next(1, 3)));
                 break;
+            case Content.Chemistry.ChemistryBlocks.BoraxOre: // Paket Chemistry: im Mittel 1,25 wie in Vintage Story
+                list.Add(new ItemStack(Content.Chemistry.ChemistryItems.Borax, rng.Next(4) == 0 ? 2 : 1));
+                break;
+            case Content.Chemistry.ChemistryBlocks.AlumOre:
+                list.Add(new ItemStack(Content.Chemistry.ChemistryItems.Alum, rng.Next(4) == 0 ? 2 : 1));
+                break;
             case BlockIds.PhosphoriteOre:
                 list.Add(new ItemStack(ItemIds.Phosphorite, rng.Next(1, 3)));
                 break;

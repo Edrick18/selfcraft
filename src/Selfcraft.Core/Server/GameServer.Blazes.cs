@@ -86,7 +86,7 @@ public sealed partial class GameServer
     /// Steckt den Block an, wenn er brennt, frei steht und trocken ist: Pflanzen brennen an ihrer Stelle, für alles andere kommt die Flamme
     /// in einen freien Block daneben. Falsch, wenn daraus nichts wird.
     /// </summary>
-    private bool Kindle(BlockPos pos, int reach)
+    private bool Kindle(BlockPos pos, int reach, bool lightning = false)
     {
         if (!_info.Settings.FireSpread || !_world.IsLoaded(pos.X, pos.Y, pos.Z) || TradeProtects(pos)) return false;
         ushort id = _world.GetBlock(pos);
@@ -94,7 +94,7 @@ public sealed partial class GameServer
         if (seconds <= 0) return false;
         if (Blazes.BurnsInPlace(id))
         {
-            if (AtWater(pos) || InRain(pos) || TooManyBlazes) return false;
+            if (AtWater(pos) || !lightning && InRain(pos) || TooManyBlazes) return false; // ein Blitz zündet auch im Regen, der Regen löscht danach
             BurnAway(pos);
             return LightBlaze(pos, BlockIds.Blaze, seconds, reach);
         }
@@ -106,7 +106,7 @@ public sealed partial class GameServer
             var at = pos.Offset(-x, -y, -z);
             ushort there = _world.GetBlock(at);
             if (there == Blazes.Beside(side)) return false; // brennt schon
-            if (spot < 0 && (there == BlockIds.Air || BlockRegistry.Get(there).Replaceable && Blazes.BurnsInPlace(there)) && !AtWater(at) && !InRain(at)) spot = side;
+            if (spot < 0 && (there == BlockIds.Air || BlockRegistry.Get(there).Replaceable && Blazes.BurnsInPlace(there)) && !AtWater(at) && (lightning || !InRain(at))) spot = side;
         }
         if (spot < 0) return false;
         var (dx, dy, dz) = Blazes.Sides[spot];

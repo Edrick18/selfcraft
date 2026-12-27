@@ -15,7 +15,7 @@ public static partial class Lexicon
         "Stufe|Material|Neu damit",
         "1|Stein, Feuerstein|Stämme (Beil)",
         "2|Kupfer|alle Gesteine und die Erze darin (Spitzhacke)",
-        "3|Bronze|Hämatit, Limonit, Magnetit, Steinkohle, Anthrazit, Bleierze, Pyrit, Quarz mit Silber, Zinnobererz, Olivingestein, Graphitgestein, Flussspatgestein, Peridotgestein",
+        "3|Bronze|Hämatit, Limonit, Magnetit, Steinkohle, Anthrazit, Bleierze, Pyrit, Borax, Quarz mit Silber, Zinnobererz, Olivingestein, Graphitgestein, Flussspatgestein, Peridotgestein",
         "4|Eisen|Golderz, Nickelerz, Rhodochrositgestein, Diamantgestein, Smaragdgestein, Meteorit",
         "5|Stahl|Chromerz, Ilmeniterz",
     ];

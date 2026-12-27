@@ -35,6 +35,7 @@ public sealed partial class GameServer
     /// <summary>Eine alte Truhe wurde zerschlagen, ohne geöffnet worden zu sein: ihre Beute fällt heraus (die Truhe selbst gibt der Block).</summary>
     private void DropRuinChestLoot(BlockPos pos, ushort block, PlayerSession? by = null)
     {
+        if (Content.Explore.ExploreIds.IsJar(block)) DropJarLoot(pos, block); // die Beutekrüge (Content/Explore)
         if (!RuinChests.Is(block)) return;
         foreach (var stack in Loot.Fill(RuinChests.EpochOf(block), RuinChests.RichOf(block), Generator.Seed, pos))
             if (!stack.IsEmpty) DropFromBlock(pos, ClassChestLoot(by, stack));

@@ -19,6 +19,11 @@ public sealed partial class GameServer
         if (s.Dead || !InReach(s, pos) || m.X >= Chiseled.Size || m.Y >= Chiseled.Size || m.Z >= Chiseled.Size || !Chiseled.IsWidth(m.Width)) return;
         var chisel = s.Inventory.SelectedStack;
         if (ItemRegistry.Tool(chisel.Id)?.Kind != ToolKind.Chisel) return;
+        if (!_info.Settings.Chiseling)
+        {
+            s.Conn.Send(new ChatMsg(ChatKind.Reply, "In dieser Welt wird nicht gemeißelt."));
+            return;
+        }
         if (ItemRegistry.Tool(s.OffHand.Id)?.Kind != ToolKind.Hammer)
         {
             s.Conn.Send(new ChatMsg(ChatKind.Reply, "Zum Meißeln fehlt ein Hammer in der Nebenhand."));

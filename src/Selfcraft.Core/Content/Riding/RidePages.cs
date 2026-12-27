@@ -25,8 +25,9 @@ public static class RidePages
             LexiconPart.Heading("Sattelzeug"),
             LexiconPart.List(
                 "Mit Sattel, Zaumzeug oder Satteltaschen in der Hand legst du sie mit Rechtsklick an. Satteltaschen brauchen den Sattel.",
+                $"Feste Satteltaschen aus robustem Leder fassen {Mounts.SturdyLoad} statt {Mounts.Load} Stapel.",
                 $"~sneak~ + Rechtsklick mit leerer Hand öffnet das Sattelzeug: Hier nimmst du alles ab und packst bis zu {Mounts.Load} Stapel in die Taschen. Im Sattel geht es mit ~hold~."),
-            LexiconPart.Recipes(Tacks.Saddle, Tacks.Bridle, Tacks.Saddlebags),
+            LexiconPart.Recipes(Tacks.Saddle, Tacks.Bridle, Tacks.Saddlebags, Content.Chemistry.ChemistryItems.SturdySaddlebags),
             LexiconPart.See("guide:wapitis", "guide:fallen", "guide:herden"),
         ],
         [Tacks.Saddle, Tacks.Bridle, Tacks.Saddlebags]);

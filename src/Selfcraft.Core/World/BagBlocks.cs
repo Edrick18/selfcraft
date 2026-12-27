@@ -34,7 +34,7 @@ public static class BagBlocks
         ItemIds.LinenBag or ItemIds.OreBag or ItemIds.PackFrame => TileLinen,
         ItemIds.HerbBag => TileCanvas,
         ItemIds.SyntheticPack => TileSynthetic,
-        ItemIds.SturdyBackpack => TileLeatherDark,
+        ItemIds.SturdyBackpack or ItemIds.SturdyOreBag => TileLeatherDark,
         _ => TileLeather,
     };
 
@@ -47,7 +47,7 @@ public static class BagBlocks
             ItemIds.HidePouch => (9, 12, 7),
             ItemIds.LinenBag or ItemIds.HerbBag => (10, 12, 6),
             ItemIds.SturdyBackpack => (12, 15, 10),
-            ItemIds.OreBag => (10, 11, 10),
+            ItemIds.OreBag or ItemIds.SturdyOreBag => (10, 11, 10),
             ItemIds.Quiver => (5, 14, 5),
             ItemIds.ToolBelt => (12, 4, 12),
             ItemIds.PackFrame => (10, 15, 8),

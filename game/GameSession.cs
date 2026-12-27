@@ -209,6 +209,7 @@ public partial class GameSession : Node3D
         _particles = new ParticleRenderer(_client, _renderer);
         _workpieces.Shed = _particles.OnFlaked;
         AddChild(_particles);
+        AddChild(_springSteam = new SpringSteamRenderer(_client.World, _renderer) { Viewer = () => _player.WorldPosition }); // Content/Modes
         ParticleRenderer.Boats = _particles; // Tropfen und Gischt der Boote
         AddChild(_smallLife = new SmallLifeRenderer(_client, _renderer) { Eye = () => _player.Body.Eye }); // Jungfische, Wasserläufer, Libellen, Blasen
         AddChild(_shoals = new ShoalRenderer(_client, _renderer) { Eye = () => _player.Body.Eye, Look = () => _player.Body.LookDirection, Swims = () => _player.Body.InWater }); // große Schwärme
@@ -408,14 +409,14 @@ public partial class GameSession : Node3D
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (KeyMap.Pressed(GameAction.Inventory, e) && !_pause.Visible && _loaded)
+        if (KeyMap.Pressed(GameAction.Inventory, e) && !_pause.Visible && _loaded && !_client.Spectator)
         {
             SetInventoryOpen(true);
             GetViewport().SetInputAsHandled();
             return;
         }
         // Im Boot wechselt dieselbe Taste den Platz (PlayerController.Boat.cs)
-        if (!_player.InBoat && KeyMap.Pressed(GameAction.Character, e) && !_pause.Visible && _loaded)
+        if (!_player.InBoat && KeyMap.Pressed(GameAction.Character, e) && !_pause.Visible && _loaded && !_client.Spectator)
         {
             SetCharacterOpen(true);
             GetViewport().SetInputAsHandled();
@@ -1180,7 +1181,7 @@ public partial class GameSession : Node3D
             (new Color(0.62f, 0.56f, 0.42f), 0.7f),  // Dezember
         ];
         var cal = _client.Calendar;
-        int m = cal.Seasons ? cal.Month : Selfcraft.Core.Time.GameCalendar.StartMonth; // ohne Jahreszeiten bleibt das Laub grün
+        int m = cal.ShownMonth; // ohne Jahreszeiten bleibt das Laub, wie es im gehaltenen Monat ist
         float f = cal.Seasons ? (float)((cal.DayOfMonth - 1) / (double)cal.DaysPerMonth) : 0;
         var (c0, s0) = table[m];
         var (c1, s1) = table[(m + 1) % 12];

@@ -152,7 +152,7 @@ public sealed partial class GameServer
     /// <summary>Das Wachs bekommt, wer am nächsten an der Presse steht; ist niemand da, liegt es daneben.</summary>
     private void GiveWax(BlockPos pos, ItemStack wax)
     {
-        var near = _players.Values.Where(p => !p.Dead && (p.Position - pos.Center).Length <= ContainerReach)
+        var near = _players.Values.Where(p => !p.Dead && !Spectating(p) && (p.Position - pos.Center).Length <= ContainerReach)
             .OrderBy(p => (p.Position - pos.Center).Length).FirstOrDefault();
         if (near is null) DropFromBlock(pos, wax);
         else GiveOrDrop(near, wax, near.Position);

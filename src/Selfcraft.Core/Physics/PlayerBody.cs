@@ -76,10 +76,29 @@ public sealed class PlayerBody
     /// <summary>Kreativmodus: schwerelos fliegen, auch durch Blöcke (<see cref="Soar"/>).</summary>
     public FlyMode Fly { get; set; }
 
+    /// <summary>Paket Explore: Der Gleitschirm ist offen (<see cref="Content.Explore.GliderFlight"/>).</summary>
+    public bool Gliding { get; set; }
+
     public Vec3d Position { get; set; }
     public Vec3d Velocity { get; set; }
     public bool OnGround { get; private set; }
     public bool InWater { get; private set; }
+
+    /// <summary>Steckt mit den Füßen oder dem Bauch in Lava (Content/Modes).</summary>
+    public bool InLava { get; private set; }
+
+    /// <summary>Lava an den Füßen oder einen knappen Block darüber.</summary>
+    public static bool TouchesLava(IBlockAccess world, Vec3d feet)
+    {
+        int x = (int)System.Math.Floor(feet.X), z = (int)System.Math.Floor(feet.Z);
+        foreach (double up in (ReadOnlySpan<double>)[0.05, 0.9])
+        {
+            int y = (int)System.Math.Floor(feet.Y + up);
+            ushort id = world.GetBlock(x, y, z);
+            if (Content.Modes.ModeBlocks.IsLava(id) && feet.Y + up - y < Content.Modes.ModeBlocks.LavaHeight(id) / 16.0) return true;
+        }
+        return false;
+    }
 
     /// <summary>Lief der Körper im letzten Schritt seitlich gegen einen Block?</summary>
     public bool BlockedSideways { get; private set; }
@@ -170,14 +189,17 @@ public sealed class PlayerBody
         StepOut(world);
 
         InWater = IsInLiquid(world);
+        InLava = TouchesLava(world, Position);
+        bool wet = InWater || InLava; // in Lava schwimmt man wie im Wasser, nur viel zäher
         double speed = input.Sneak ? SneakSpeed * (input.Guard > 0 ? input.Guard : 1) : input.Sprint ? SprintSpeed : WalkSpeed;
         speed *= Pace * Boost;
         speed *= 1 - System.Math.Clamp(input.Load, 0, 0.5); // schwere Rüstung bremst (ArmorRules.Load)
-        if (InWater) speed *= 0.55;
+        if (InLava) speed *= 0.25;
+        else if (InWater) speed *= 0.55;
         speed *= BerryBushes.PaceAt(world, Position); // Brombeeren und Himbeeren halten einen fest
         speed *= Footing.Pace(world, Position); // Schnee bremst, Wege beschleunigen
         // Leitern: wer in der Luft ist, hält sich auch noch knapp über der obersten Sprosse
-        var ladder = InWater ? null : Ladders.At(world, Position, below: !OnGround);
+        var ladder = wet ? null : Ladders.At(world, Position, below: !OnGround);
         OnLadder = ladder is not null;
         if (ladder is not null && !OnGround) speed = System.Math.Min(speed, LadderSpeed);
 
@@ -187,7 +209,7 @@ public sealed class PlayerBody
         double len = System.Math.Sqrt(wx * wx + wz * wz);
         if (len > 1) { wx /= len; wz /= len; }
 
-        double accel = OnGround || InWater || ladder is not null ? 14.0 : 3.0;
+        double accel = OnGround || wet || ladder is not null ? 14.0 : 3.0;
         double t = System.Math.Min(1, accel * dt);
         double vx = Velocity.X + (wx * speed - Velocity.X) * t;
         double vz = Velocity.Z + (wz * speed - Velocity.Z) * t;
@@ -195,7 +217,7 @@ public sealed class PlayerBody
 
         // Am Ufer herausziehen: im oder knapp über dem Wasser, Sprungtaste gedrückt und gegen die Kante gelaufen.
         // Ohne das hängt man an einer Uferkante fest, die einen Block über der Wasserfläche liegt.
-        bool climbOut = input.Jump && BlockedSideways && (InWater || NearLiquidBelow(world));
+        bool climbOut = input.Jump && BlockedSideways && (wet || NearLiquidBelow(world));
         // Leiter (Vintage Story): hineinlaufen oder springen steigt (springen etwas schneller), schleichen klettert hinab, sonst hält man sich fest
         bool push = false;
         if (ladder is { } held)
@@ -207,11 +229,11 @@ public sealed class PlayerBody
         {
             vy = System.Math.Max(vy, ClimbOutSpeed);
         }
-        else if (InWater)
+        else if (wet)
         {
             vy -= Gravity * 0.25 * dt;
-            if (input.Jump) vy = System.Math.Min(vy + 30 * dt, 3.5);
-            vy = System.Math.Max(vy, -4.0);
+            if (input.Jump) vy = System.Math.Min(vy + 30 * dt, InLava ? 1.6 : 3.5);
+            vy = System.Math.Max(vy, InLava ? -1.2 : -4.0);
         }
         else if (ladder is { } rung)
         {
@@ -222,6 +244,10 @@ public sealed class PlayerBody
             else if (input.Sneak) vy = -up;
             else if (!OnGround) vy = top && vy > 0 ? System.Math.Max(0, vy - Gravity * dt) : 0;
             else vy -= Gravity * dt;
+        }
+        else if (Gliding && !OnGround)
+        {
+            (vx, vy, vz) = Content.Explore.GliderFlight.Step(new Vec3d(Velocity.X, vy, Velocity.Z), Yaw, Pitch, dt); // Paket Explore: die Tasten lenken nicht, nur der Blick
         }
         else
         {

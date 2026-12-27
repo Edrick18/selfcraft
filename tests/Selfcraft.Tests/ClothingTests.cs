@@ -37,7 +37,8 @@ public static class ClothingTests
     public static void EveryClothingFitsItsSlotHasRecipeIconAndWarmth()
     {
         var all = Slots.SelectMany(s => s.Items).ToArray();
-        var known = ItemRegistry.All.Where(d => ArmorRules.SlotOf(d.Id) >= ArmorRules.ClothingFirst && d.Id != ItemIds.Headlamp).Select(d => d.Id).ToHashSet();
+        var known = ItemRegistry.All.Where(d => ArmorRules.SlotOf(d.Id) >= ArmorRules.ClothingFirst && d.Id != ItemIds.Headlamp
+            && d.Id != Selfcraft.Core.Content.Explore.ExploreIds.Glider).Select(d => d.Id).ToHashSet(); // der Gleitschirm liegt auf der Schulter, ist aber keine Kleidung
         Assert.True(known.SetEquals(all), "genau diese Teile gehören in die Kleidungsfelder");
 
         var icons = new HashSet<string>();

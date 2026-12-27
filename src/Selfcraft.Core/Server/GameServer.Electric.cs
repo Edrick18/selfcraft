@@ -173,6 +173,7 @@ public sealed partial class GameServer
     private double WantsWatts(BlockPos p, ushort id) => Electrics.PartOf(id) switch
     {
         _ when Modern.Is(id) => ModernWatts(p, id),
+        _ when Content.Explore.ExploreIds.IsVersetzer(id) => VersetzerDraw(p, id), // Content/Explore
         ElectricPart.Lamp => ElectricLamps.Placement(id).Top ? 0 : ElectricLamps.Of(id)!.Watts,
         ElectricPart.Motor => System.Math.Max(Electrics.MotorIdleWatts, _motorWants.GetValueOrDefault(p) * Electrics.MotorWattsPerForce),
         ElectricPart.DoorDrive => Electrics.DoorDriveWatts,
@@ -205,6 +206,7 @@ public sealed partial class GameServer
             case ElectricPart.Fridge: ServeFridge(p, id, share); break;
             case ElectricPart.Charger: ServeCharger(p, id, share, dt); break;
             case ElectricPart.Stove: ServeElectricStove(p, id, share, dt); break;
+            case ElectricPart.Device when Content.Explore.ExploreIds.IsVersetzer(id): ServeVersetzer(p, id, share, dt); break;
             case ElectricPart.Device: ServeModern(p, id, share, dt); break;
             default: SetElectric(p, id, share.Enough); break; // Funkbrett
         }

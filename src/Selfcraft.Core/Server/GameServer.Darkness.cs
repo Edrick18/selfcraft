@@ -60,7 +60,7 @@ public sealed partial class GameServer
         _daylightNow = _calendar.Daylight;
         _handLights.Clear();
         foreach (var s in _players.Values)
-            if (!s.Dead && System.Math.Max(System.Math.Max(Outfit.HeadLight(s.Armor), GunStats.LampLevel(s.Inventory.SelectedStack, _guns)),
+            if (!s.Dead && !Spectating(s) && System.Math.Max(System.Math.Max(Outfit.HeadLight(s.Armor), GunStats.LampLevel(s.Inventory.SelectedStack, _guns)),
                     System.Math.Max(BlockRegistry.Emission(s.Inventory.SelectedStack.Id), BlockRegistry.Emission(s.OffHand.Id))) is > 0 and var level)
                 _handLights.Add((s.Position, level));
         if (_tickCount % (10 * TicksPerSecond) != 0) return;

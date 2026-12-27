@@ -28,7 +28,7 @@ public sealed partial class GameServer
         int alive = 0, asleep = 0;
         foreach (var p in _players.Values)
         {
-            if (p.Dead) continue;
+            if (p.Dead || Spectating(p)) continue;
             alive++;
             if (p.SleepPos is not null) asleep++;
         }
@@ -188,7 +188,7 @@ public sealed partial class GameServer
     {
         if (!WorldConstants.IsInsideHeight(p.Y) || !_world.HasChunk(p.Chunk)) return false;
         ushort there = _world.GetBlock(p);
-        return BlockRegistry.Get(there).Replaceable && BandHeadroomRefusal(p) is null && !_players.Values.Any(o => Physics.PlayerBody.Intersects(o.Position, p)); // ein Bett hält auf, also nicht auf jemanden
+        return BlockRegistry.Get(there).Replaceable && BandHeadroomRefusal(p) is null && !_players.Values.Any(o => !Spectating(o) && Physics.PlayerBody.Intersects(o.Position, p)); // ein Bett hält auf, also nicht auf jemanden
     }
 
     /// <summary>

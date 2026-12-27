@@ -1,5 +1,6 @@
 using Selfcraft.Core.Content;
 using Selfcraft.Core.Content.Modes;
+using Selfcraft.Core.Math;
 
 namespace Selfcraft.Core.Net;
 
@@ -48,5 +49,32 @@ public sealed record CreativeMsg(CreativeAct Act, ushort Item) : ContentMsg
     {
         w.Write((byte)Act);
         w.Write(Item);
+    }
+}
+
+/// <summary>Server: Dieser Spieler schaut nur zu, seine Figur ist nicht zu sehen (oder wieder).</summary>
+public sealed record HiddenMsg(int PlayerId, bool Hidden) : ContentMsg
+{
+    public override ContentId Pack => ContentId.Modes;
+    public override byte Kind => 3;
+
+    protected override void WriteBody(BinaryWriter w)
+    {
+        w.Write(PlayerId);
+        w.Write(Hidden);
+    }
+}
+
+/// <summary>Server: Hier schlägt ein Blitz ein.</summary>
+public sealed record LightningMsg(Vec3d At) : ContentMsg
+{
+    public override ContentId Pack => ContentId.Modes;
+    public override byte Kind => 4;
+
+    protected override void WriteBody(BinaryWriter w)
+    {
+        w.Write(At.X);
+        w.Write(At.Y);
+        w.Write(At.Z);
     }
 }

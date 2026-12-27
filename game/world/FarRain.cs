@@ -132,7 +132,7 @@ public sealed partial class FarRain : MeshInstance3D
     {
         var now = _client.Calendar;
         // Die Uhr läuft auf dem Spiel-Thread weiter, die Rechnung bekommt ihren eigenen Stand
-        var calendar = new GameCalendar(now.DayLengthMinutes, now.DaysPerMonth) { TotalDays = now.TotalDays, Seasons = now.Seasons };
+        var calendar = new GameCalendar(now.DayLengthMinutes, now.DaysPerMonth) { TotalDays = now.TotalDays, Seasons = now.Seasons, HeldMonth = now.HeldMonth };
         bool seasons = _client.Rules.Seasons, harsh = _client.Rules.HarshWinters, natural = _client.NaturalWeather;
         var force = _client.ForcedWeather;
         double spell = _client.WeatherSpell;

@@ -278,6 +278,8 @@ Weichlot: 10 Blei und 10 Zinn.
 	Lead solder: 10 lead and 10 tin.
 Weichlot|45–55 % Blei, 45–55 % Zinn
 	Lead solder|45–55 % lead, 45–55 % tin
+Wie weit sie in einer Welt reicht, bestimmt die Welteinstellung „Nahsuche nach Erz“.
+	How far it reaches in a world is set by the world setting “Ore node search”.
 Zinnober
 	Cinnabar
 Zinnober gibt roten, Lapislazuli blauen Farbstoff.

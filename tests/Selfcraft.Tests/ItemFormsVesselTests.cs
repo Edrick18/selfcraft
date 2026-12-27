@@ -62,12 +62,13 @@ public static class ItemFormsVesselTests
     public static void EveryVesselItemHasABodyNotAFlatPicture()
     {
         // 104 Gegenstände: 11 Becher, 6 Schüsseln, 6 Töpfe, 3 Tiegel, 4 Pfannen, 2 Lampen, das Vorratsgefäß, 28 Gussformen (seit den Waffen auch die für Kugeln), 22 Eimer, 21 Liter
+        // Paket Chemistry: dazu vier Flüssigkeiten je Liter und Eimer (168 Gegenstände, 45 Eimer, 44 Liter)
         // dazu seit den Obstbäumen neun Säfte und neun Weine (je Liter, Eimer, Becher) und Olivenöl (Liter, Eimer)
-        Assert.Equal(160, Models.VesselFormIds.Count, "so viele Gegenstände der Gruppe");
-        Assert.Equal(160, Models.VesselFormIds.Distinct().Count(), "jeder nur einmal in der Liste");
+        Assert.Equal(168, Models.VesselFormIds.Count, "so viele Gegenstände der Gruppe");
+        Assert.Equal(168, Models.VesselFormIds.Distinct().Count(), "jeder nur einmal in der Liste");
         Assert.Equal(29, Cups.Count(), "Becher");
-        Assert.Equal(41, Buckets.Count(), "Eimer");
-        Assert.Equal(40, Liters.Count(), "Liter");
+        Assert.Equal(45, Buckets.Count(), "Eimer");
+        Assert.Equal(44, Liters.Count(), "Liter");
         Assert.Equal(28, Molds.Count(), "Gussformen");
 
         foreach (var d in Items)

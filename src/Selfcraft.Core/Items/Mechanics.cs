@@ -148,6 +148,7 @@ public static class Mechanics
         .. MineralItems.FurnaceRecipes(), // Erze: Blei
         .. BagItems.MachineRecipes(), // Moderne: Kunstfaser
         .. Content.Blasting.BlastingItems.MillRecipes(), // Sprengen: Eisenoxidpulver
+        .. Content.Chemistry.ChemistryItems.MachineRecipes(), // Paket Chemistry: Pulver und Zerstoßenes
     ];
 
     /// <summary>Das Pochwerk übernimmt, was die Mühle an Hartem mahlt, auch was später dazukommt (<see cref="DraftItems.StampRecipes"/>).</summary>

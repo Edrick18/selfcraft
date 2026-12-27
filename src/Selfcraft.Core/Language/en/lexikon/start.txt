@@ -6,8 +6,8 @@ Stämme (Beil)
 	Logs (axe)
 alle Gesteine und die Erze darin (Spitzhacke)
 	all types of rock and the ores in them (pickaxe)
-Hämatit, Limonit, Magnetit, Steinkohle, Anthrazit, Bleierze, Pyrit, Quarz mit Silber, Zinnobererz, Olivingestein, Graphitgestein, Flussspatgestein, Peridotgestein
-	Hematite, limonite, magnetite, hard coal, anthracite, lead ores, pyrite, silver in quartz, cinnabar ore, olivine rock, graphite rock, fluorite rock, peridot rock
+Hämatit, Limonit, Magnetit, Steinkohle, Anthrazit, Bleierze, Pyrit, Borax, Quarz mit Silber, Zinnobererz, Olivingestein, Graphitgestein, Flussspatgestein, Peridotgestein
+	Hematite, limonite, magnetite, hard coal, anthracite, lead ores, pyrite, borax, silver in quartz, cinnabar ore, olivine rock, graphite rock, fluorite rock, peridot rock
 Golderz, Nickelerz, Rhodochrositgestein, Diamantgestein, Smaragdgestein, Meteorit
 	Gold ore, nickel ore, rhodochrosite rock, diamond rock, emerald rock, meteorite
 Chromerz, Ilmeniterz

@@ -40,7 +40,7 @@ public sealed partial class GameServer
 
     private static Tack TackOf(Steed m) =>
         (m.Slots[Mounts.SaddleSlot].IsEmpty ? Tack.None : Tack.Saddle) | (m.Slots[Mounts.BridleSlot].IsEmpty ? Tack.None : Tack.Bridle)
-        | (m.Slots[Mounts.BagsSlot].IsEmpty ? Tack.None : Tack.Bags) | (m.Tamed ? Tack.Tamed : Tack.None);
+        | Tacks.Bit(m.Slots[Mounts.BagsSlot].IsEmpty ? (ushort)0 : m.Slots[Mounts.BagsSlot].Id) | (m.Tamed ? Tack.Tamed : Tack.None);
 
     private Steed MakeMount(ServerEntity e)
     {
@@ -353,7 +353,7 @@ public sealed partial class GameServer
         if (PlayerById(player) is not { } s || s.Mounted != msg.Entity || _entities.Get(msg.Entity) is not { Removed: false, Brain: { } b } e || MountOf(e) is not { } m) return;
         var from = e.Body.Position;
         double dx = msg.Position.X - from.X, dz = msg.Position.Z - from.Z, way = System.Math.Sqrt(dx * dx + dz * dz);
-        if (way > _rideAllowance.GetValueOrDefault(s.Id) || msg.Position.Y - from.Y > 2.5 || MountBody.Collides(_world, msg.Position) && !MountBody.Collides(_world, from))
+        if (BeyondEdge(msg.Position) || way > _rideAllowance.GetValueOrDefault(s.Id) || msg.Position.Y - from.Y > 2.5 || MountBody.Collides(_world, msg.Position) && !MountBody.Collides(_world, from))
         {
             s.Conn.Send(new MountSeatMsg(e.Id, !m.Tamed, from, e.Yaw));
             return;
@@ -405,7 +405,7 @@ public sealed partial class GameServer
         e.Brain.Tame = true;
         m.Slots[Mounts.SaddleSlot] = (tack & Tack.Saddle) != 0 ? new ItemStack(Tacks.Saddle, 1) : ItemStack.Empty;
         m.Slots[Mounts.BridleSlot] = (tack & Tack.Bridle) != 0 ? new ItemStack(Tacks.Bridle, 1) : ItemStack.Empty;
-        m.Slots[Mounts.BagsSlot] = (tack & Tack.Bags) != 0 ? new ItemStack(Tacks.Saddlebags, 1) : ItemStack.Empty;
+        m.Slots[Mounts.BagsSlot] = (tack & Tack.Bags) == 0 ? ItemStack.Empty : new ItemStack((tack & Tack.SturdyBags) != 0 ? Content.Chemistry.ChemistryItems.SturdySaddlebags : Tacks.Saddlebags, 1);
         m.Tamed = (tack & Tack.Tamed) != 0;
         ResendEntity(e);
         SendMounts();

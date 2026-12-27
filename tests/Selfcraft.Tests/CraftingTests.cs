@@ -124,7 +124,7 @@ public static class CraftingTests
         Assert.True(Recipes.Match(grid) is null, "mit Erde dabei passt nichts");
 
         // Keine zwei Rezepte mit denselben Zutaten und derselben Form.
-        var twins = Recipes.All.GroupBy(r => string.Join(",", r.Inputs.OrderBy(i => i)) + "|" + r.Tool + "|" + r.Shape).Where(g => g.Count() > 1)
+        var twins = Recipes.All.GroupBy(r => string.Join(",", r.Inputs.OrderBy(i => i)) + "|" + r.Tool + "|" + r.Shape + (r.ByAmount ? "|" + string.Join(",", r.Amounts!) : "")).Where(g => g.Count() > 1)
             .Select(g => string.Join(" = ", g.Select(r => $"{r.Id} {ItemRegistry.Get(r.Output.Id).Name}")));
         Assert.Equal("", string.Join("; ", twins), "Rezepte eindeutig");
         foreach (var r in Recipes.All)

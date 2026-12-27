@@ -86,7 +86,8 @@ public sealed partial class GameServer
         {
             var at = new BlockPos(feet.X + dx, feet.Y + dy, feet.Z + dz);
             ushort id = _world.GetBlock(at);
-            near = IsHeatSource(id) || Stoves.Is(id) && EmbersAt(at); // Glut wärmt auch im Herd
+            near = IsHeatSource(id) || Stoves.Is(id) && EmbersAt(at) // Glut wärmt auch im Herd
+                || Content.Modes.ModeBlocks.IsGeothermalHeat(id); // Lava und heiße Quellen (Content/Modes)
         }
         s.NearHeat = near;
         // Im Raum wärmt das Feuer die Luft selbst (GameServer.Thermal.cs); nur im Freien zählt die Nähe extra. Das Bett wärmt wie Kleidung.

@@ -23,7 +23,7 @@ public sealed partial class GameServer
         if (!Rolling.IsMill(item)) return false;
         var top = pos.Offset(0, 1, 0);
         if (!WorldConstants.IsInsideHeight(top.Y) || !_world.HasChunk(top.Chunk) || !BlockRegistry.Get(_world.GetBlock(top)).Replaceable
-            || _players.Values.Any(p => PlayerBody.Intersects(p.Position, top)))
+            || _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, top)))
         {
             refusal = $"Das {BlockRegistry.Get(Rolling.Mill).Name} braucht zwei freie Blöcke übereinander.";
             id = null;

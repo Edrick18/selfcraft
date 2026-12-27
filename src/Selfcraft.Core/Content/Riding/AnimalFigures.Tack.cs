@@ -15,7 +15,8 @@ public static partial class AnimalFigures
     public static Figure? TackFor(EntityKind kind, byte variant, Tack part) => Tacks.GetOrAdd((kind, variant, part), k => k.Part switch
     {
         Tack.Saddle => SaddleFigure(k.Kind, k.Variant),
-        Tack.Bags => BagsFigure(k.Kind, k.Variant),
+        Tack.Bags => BagsFigure(k.Kind, k.Variant, sturdy: false),
+        Tack.Bags | Tack.SturdyBags => BagsFigure(k.Kind, k.Variant, sturdy: true),
         Tack.Bridle => MakeHalter(k.Kind, k.Variant, k.Kind == EntityKind.Deer ? Breeds.RedDeer : (byte)0, bridle: true)?.Figure,
         _ => null,
     });
@@ -104,18 +105,20 @@ public static partial class AnimalFigures
         return b.Build(deer.Gait, deer.Scale);
     }
 
-    private static Figure BagsFigure(EntityKind kind, byte variant)
+    private static Figure BagsFigure(EntityKind kind, byte variant, bool sturdy)
     {
         var (deer, b, top) = OnDeer(kind, variant);
         const float Z = Mounts.SaddleZ + 0.27f;
         var hull = Girth(deer, Z, 0.07f);
-        var (leather, dark, iron) = (Cloth(0x9A6235, 0.18f), Cloth(0x5A3820, 0.14f), Cloth(0xB9A36A, 0.1f));
+        // die festen: dunkleres Leder, etwas größer, mit Eisenschnallen
+        var (leather, dark, iron) = (Cloth(sturdy ? 0x5C3222 : 0x9A6235, 0.18f), Cloth(sturdy ? 0x33201A : 0x5A3820, 0.14f), Cloth(sturdy ? 0x9A9B98 : 0xB9A36A, 0.1f));
+        float wide = sturdy ? 1.18f : 1;
         Drape(b, hull, Z, 0.045f, top - 0.14f, 0.012f, 0.014f, dark);            // Riemen über den Rücken
         foreach (int s in (int[])[-1, 1])
         {
             float x = (Flank(hull, top - 0.18f) + 0.06f) * s;
-            b.Box(Joint.Body, new(x, top - 0.2f, Z), new(0.11f, 0.2f, 0.19f), leather);
-            b.Box(Joint.Body, new(x + 0.004f * s, top - 0.12f, Z), new(0.122f, 0.07f, 0.2f), dark);   // Klappe
+            b.Box(Joint.Body, new(x, top - 0.2f, Z), new(0.11f, 0.2f * wide, 0.19f * wide), leather);
+            b.Box(Joint.Body, new(x + 0.004f * s, top - 0.12f, Z), new(0.122f, 0.07f, 0.2f * wide), dark);   // Klappe
             b.Box(Joint.Body, new(x + 0.063f * s, top - 0.17f, Z), new(0.012f, 0.05f, 0.03f), iron);  // Schnalle
         }
         return b.Build(deer.Gait, deer.Scale);

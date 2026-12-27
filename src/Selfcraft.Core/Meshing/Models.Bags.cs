@@ -61,7 +61,8 @@ public static partial class Models
                 case ItemIds.LinenBag: SatchelShape(l, worn); break;
                 case ItemIds.Backpack: BackpackShape(l); break;
                 case ItemIds.SturdyBackpack: SturdyShape(l); break;
-                case ItemIds.OreBag: OreBagShape(l); break;
+                case ItemIds.OreBag: OreBagShape(l, BagBlocks.TileLinen, BagBlocks.TileBrass); break;
+                case ItemIds.SturdyOreBag: OreBagShape(l, BagBlocks.TileLeatherDark, BagBlocks.TileTube); break;
                 case ItemIds.Quiver: QuiverShape(l); break;
                 case ItemIds.ToolBelt: BeltShape(l); break;
                 case ItemIds.HerbBag: HerbBagShape(l, worn); break;
@@ -261,9 +262,8 @@ public static partial class Models
     // ---------------- Für eine Sorte ----------------
 
     /// <summary>Erztasche: ein runder Eimer aus festem Stoff, der Boden und die Bänder aus Bronzeblech.</summary>
-    private static void OreBagShape(List<ModelBox> l)
+    private static void OreBagShape(List<ModelBox> l, int cloth, int bronze)
     {
-        const int cloth = BagBlocks.TileLinen, bronze = BagBlocks.TileBrass;
         BagDrum(l, 8, 8, 4.7f, 0, 1.5f, bronze);
         BagDrum(l, 8, 8, 4.4f, 1.3f, 6.6f, cloth, BagBlocks.TileInside);
         Rim(l, 4.35f, 4.35f, 11.65f, 11.65f, 6.4f, 8, 0.8f, cloth);

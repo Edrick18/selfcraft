@@ -413,15 +413,16 @@ public sealed class BushClock
     public const int EpochYears = 4;
 
     private readonly Time.GameCalendar _calendar;
-    private readonly bool _seasons, _harsh;
+    private readonly bool _seasons, _harsh, _held;
     private readonly long _seed;
     private readonly object _gate = new();
     private (int Epoch, float[] Wave, float[] Day)? _table;
 
     public BushClock(Time.GameCalendar calendar, Server.WorldSettings settings, long seed)
     {
-        _calendar = new Time.GameCalendar(calendar.DayLengthMinutes, calendar.DaysPerMonth) { Seasons = calendar.Seasons };
+        _calendar = new Time.GameCalendar(calendar.DayLengthMinutes, calendar.DaysPerMonth) { Seasons = calendar.Seasons, HeldMonth = calendar.HeldMonth };
         (_seasons, _harsh, _seed) = (settings.Seasons, settings.HarshWinters, seed);
+        _held = settings.HeldMonth != Time.GameCalendar.StartMonth;
         MonthHours = calendar.DaysPerMonth * 24;
         EpochSteps = (int)(EpochYears * calendar.DaysPerYear * 24 / Farming.StepHours);
     }
@@ -440,7 +441,7 @@ public sealed class BushClock
     {
         int epoch = EpochOf(step), i = step - epoch * EpochSteps;
         var (_, wave, day) = TableOf(epoch);
-        return mean + (_seasons ? SeasonFrost.Offset(mean, wave[i], _harsh) : 0) + day[i] - Climate.HeightCooling(y);
+        return mean + (_seasons || _held ? SeasonFrost.Offset(mean, wave[i], _harsh) : 0) + day[i] - Climate.HeightCooling(y);
     }
 
     private int EpochOf(int step) => step >= 0 ? step / EpochSteps : -((-step - 1) / EpochSteps) - 1;
@@ -454,7 +455,7 @@ public sealed class BushClock
             for (int i = 0; i < EpochSteps; i++)
             {
                 _calendar.TotalDays = DaysAt(epoch * EpochSteps + i);
-                wave[i] = (float)SeasonFrost.WaveAt(_calendar.YearFraction);
+                wave[i] = (float)SeasonFrost.WaveAt(_seasons ? _calendar.YearFraction : (_calendar.HeldMonth + 0.5) / Time.GameCalendar.MonthsPerYear);
                 day[i] = (float)Climate.DayWave(_calendar.HourOfDay);
             }
             _calendar.TotalDays = 0;

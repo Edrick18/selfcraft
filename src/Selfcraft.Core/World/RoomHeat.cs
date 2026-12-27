@@ -14,6 +14,9 @@ public static class RoomHeat
     /// <summary>Leistung je Feuer, in derselben Einheit wie beim Klimagerät (Watt).</summary>
     public const double CampfireWatts = 60, OvenWatts = 80, KilnWatts = 120, BoilerWatts = 200;
 
+    /// <summary>Lava und kochendes Wasser heizen je Block (Vintage Story: Lava etwas mehr als eine Feuerstelle, heißes Wasser etwa ein Drittel davon).</summary>
+    public const double LavaWatts = 72, HotSpringWatts = 18;
+
     /// <summary>Kühlleistung eines Fasses und eines Eimers (<see cref="IceVessels"/>) mit Eis oder Schnee darin, gleich wie voll. Wasser allein kühlt nicht.</summary>
     public const double IceWatts = 60, BucketWatts = 25;
 
@@ -30,6 +33,8 @@ public static class RoomHeat
     public static double Watts(ushort id)
     {
         if (Stoves.Is(id)) return Stoves.IsLit(id) ? StoveWatts(Stoves.Of(id)!) : 0;
+        if (Content.Modes.ModeBlocks.IsLava(id)) return LavaWatts;
+        if (Content.Modes.ModeBlocks.IsHotWater(id)) return HotSpringWatts;
         if (Steam.IsBoiler(id)) return Steam.IsBoilerFront(id) && Modern.IsOn(id) ? BoilerWatts : 0;
         return Facings.Base(id) switch
         {
