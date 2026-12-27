@@ -149,12 +149,12 @@ public sealed partial class GameServer
     /// und Rauch kommen im Sekundentakt und höben sich sonst gegenseitig auf oder schützten vor dem nächsten Biss. Der Fall geht wie dort hindurch.
     /// Falsch: Der Angriff kam zu früh nach dem letzten und zählt nicht, auch nicht als Rückstoß.
     /// </summary>
-    private bool HurtPlayer(PlayerSession s, float amount, DamageCause cause, Vec3d? from = null, DamageType type = DamageType.Slash, int level = 0, bool shot = false)
+    private bool HurtPlayer(PlayerSession s, float amount, DamageCause cause, Vec3d? from = null, DamageType type = DamageType.Slash, int level = 0, bool shot = false, bool bullet = false)
     {
         if (Untouchable(s)) return false;
-        if (cause == DamageCause.Creature)
+        if (cause is DamageCause.Creature or DamageCause.Player)
         {
-            if (HurtClock - s.HurtAt < Combat.GraceSeconds) return false;
+            if (!bullet && HurtClock - s.HurtAt < Combat.GraceSeconds) return false; // wie beim Tier: eine Kugel prallt nicht ab
             if (from is { } attacker) amount = BlockWithShield(s, amount, attacker, shot);
             if (amount <= 0) return true; // ganz abgefangen: Die Rüstung bekommt nichts ab
             if (s.Armor.Any(a => !a.IsEmpty)) amount = Combat.Through(amount, level, StrikeArmor(s, type));
@@ -390,9 +390,11 @@ public sealed partial class GameServer
 
     private void HandleUse(PlayerSession s, BlockPos pos, bool sneak = false)
     {
-        if (s.Dead || !InReach(s, pos)) return;
+        if (s.Dead || !InReachUse(s, pos) || KeptOffClaims(s, pos, () => HandleUse(s, pos, sneak))) return; // Content/Protection
         ushort id = _world.GetBlock(pos);
-        if (UseBag(s, pos, id, sneak)) { } // Tasche hinstellen, öffnen, aufnehmen (GameServer.Bags.cs)
+        if (!ClaimAllows(s, pos, Content.ClaimRight.All)) UseOnly(s, pos, id, sneak); // fremdes Land: nur benutzen (Content/Protection)
+        else if (ProtectionUse(s.Id, pos, id, sneak)) { } // Lot und Winkel, Vorhängeschloss: vor allem, was der Block selbst täte
+        else if (UseBag(s, pos, id, sneak)) { } // Tasche hinstellen, öffnen, aufnehmen (GameServer.Bags.cs)
         else if (UseContent(s, pos, id, sneak)) { } // Inhaltspakete (GameServer.Content.cs)
         else if (ArmorStands.Is(id)) UseArmorStand(s, pos, id); // Rüstungs-Baukasten: vor allem, was mit dem Ding in der Hand sonst geschähe
         else if (UseLadder(s, pos, id)) { } // Leiter mit Leiter verlängern
@@ -442,7 +444,7 @@ public sealed partial class GameServer
         else if (s.Inventory.SelectedStack.Id == ItemIds.Cart) PlaceCart(s, pos);
         else if (Doors.IsDoor(id)) UseDoor(s, pos, id);
         else if (Gates.Is(id)) UseGate(s, pos, id);
-        else if (id is BlockIds.Lever or BlockIds.LeverOn) UseLever(pos, id);
+        else if (id is BlockIds.Lever or BlockIds.LeverOn) UseLever(s, pos, id);
         else if (Electrics.PartOf(id) == ElectricPart.Switch) TogglePowerSwitch(pos, id);
         else if (PowerNet.IsBrake(id)) ToggleBrake(pos, id);
         else if (PowerNet.IsClutch(id)) ToggleClutch(pos, id);

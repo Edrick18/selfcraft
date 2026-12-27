@@ -107,7 +107,7 @@ public sealed partial class GameServer
     {
         foreach (var s in _players.Values)
         {
-            if (s.Dead) { _standing.Remove(s.Id); continue; }
+            if (s.Dead || Spectating(s)) { _standing.Remove(s.Id); continue; } // Zuschauer nimmt er nicht mit und verbraucht für sie keine Ladung
             var feet = s.Position.ToBlockPos();
             ushort id = _world.IsLoaded(feet.X, feet.Y, feet.Z) ? _world.GetBlock(feet) : BlockIds.Air;
             if (_arrived.TryGetValue(s.Id, out var came) && came != feet) _arrived.Remove(s.Id);
@@ -185,7 +185,7 @@ public sealed partial class GameServer
     {
         foreach (var s in _players.Values)
         {
-            if (s.Dead || Creative(s)) continue;
+            if (s.Dead || Untouchable(s)) continue;
             var p = s.Position;
             foreach (var (ox, oz) in new[] { (0.0, 0.0), (0.28, 0.28), (-0.28, 0.28), (0.28, -0.28), (-0.28, -0.28) })
             {

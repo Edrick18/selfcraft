@@ -95,7 +95,7 @@ public sealed partial class GameServer
         // Von oben: aus einem Behälter (ein Stück) oder was oben auf dem Trichter liegt.
         if (ContainerRules.KindOf(_world.GetBlock(above)) != ContainerKind.None && ContainerAt(above) is { } src)
         {
-            foreach (int i in OutputsOf(src))
+            foreach (int i in MachineMayReach(pos, src.Pos) ? OutputsOf(src) : [])
             {
                 var st = src.Slots[i];
                 if (st.IsEmpty || !c.CanInsert(st.WithCount(1))) continue;
@@ -106,7 +106,7 @@ public sealed partial class GameServer
                 break;
             }
         }
-        else if (UnloadWagon(above, st => c.CanInsert(st) && c.Insert(st).IsEmpty)) changed = true; // Lore über dem Trichter
+        else if (MachineMayReach(pos, above) && UnloadWagon(above, st => c.CanInsert(st) && c.Insert(st).IsEmpty)) changed = true; // Lore über dem Trichter
         else
             foreach (var e in _entities.All.ToList())
             {
@@ -267,14 +267,14 @@ public sealed partial class GameServer
         if (StorageParts.Base(srcId) == BlockIds.StoragePort)
         {
             // Aus dem Lager: nur mit gewählter Sorte.
-            var net = WarehouseAt(source);
+            var net = Only(WarehouseAt(source), p => MachineMayReach(pos, p));
             if (c.Setting != 0 && net.TerminalTier >= WarehouseTier)
                 moved = MoveFromStorage(net, (ushort)c.Setting, 1, one => Deliver(target, one, true)) > 0;
         }
         else if (ContainerRules.KindOf(srcId) != ContainerKind.None && ContainerAt(source) is { } from)
-            moved = MoveOne(from, c.Setting, target, true);
+            moved = MachineMayReach(pos, from.Pos) && MoveOne(from, c.Setting, target, true);
         else
-            moved = UnloadWagon(source, st => (c.Setting == 0 || st.Id == c.Setting) && Deliver(target, st, true).IsEmpty) || GrabLoose(source, c.Setting, target);
+            moved = MachineMayReach(pos, source) && UnloadWagon(source, st => (c.Setting == 0 || st.Id == c.Setting) && Deliver(target, st, true).IsEmpty) || GrabLoose(source, c.Setting, target);
         if (moved) c.Progress = 0;
     }
 
@@ -449,7 +449,7 @@ public sealed partial class GameServer
             if (c.Kind == ContainerKind.Hopper && HopperTarget(n, nid) == pos) continue; // liefert ohnehin ins Lager
             int missing = port.Setting2 - c.CountOf(item);
             if (missing <= 0 || !c.CanInsert(new ItemStack(item, 1))) continue;
-            net ??= WarehouseAt(pos);
+            net ??= Only(WarehouseAt(pos), p => MachineMayReach(pos, p));
             if (net.TerminalTier < WarehouseTier) return;
             net.Chests.Remove(c); // ein Kühlschrank am Zugang, den auch das Funkbrett findet: nicht aus ihm in ihn selbst
             if (MoveFromStorage(net, item, System.Math.Min(missing, ItemRegistry.MaxStack(item)), c.Insert) > 0) UpdateViewers(c);

@@ -542,6 +542,12 @@ noch {0} Würfel falsch
 # {0} piece.Wrong(), {1} wish
 noch {0} Würfel falsch{1}
 	{0} {0?cube|cubes} still wrong{1}
+Norden
+	North
+Nordosten
+	northeast
+Nordwesten
+	northwest
 normal
 	=
 Nur Herstellbares
@@ -568,6 +574,8 @@ ohne Namen
 	unnamed
 Ohne Passwort kann jeder beitreten, der die Adresse kennt.
 	Without a password, anyone who knows the address can join.
+Osten
+	East
 Passwort
 	Password
 Passwort (leer: bleibt wie bisher)
@@ -629,6 +637,8 @@ schmiedbar (ab {0} °C)
 	workable (from {0} °C)
 Schmieden
 	Smithing
+schmieden
+	forge
 schmilzt bei
 	melts at
 Schnellleiste
@@ -691,6 +701,12 @@ Sägen
 # {0} s.Satiety:0
 Sättigung {0} / 1500
 	Satiety {0} / 1500
+Süden
+	South
+Südosten
+	southeast
+Südwesten
+	southwest
 # {0} _sky.Daylight:0.00, {1} Selfcraft.Core.Time.GameCalendar.SeasonName(_client.Calendar…
 Tageslicht {0}, {1}
 	Daylight {0}, {1}
@@ -698,6 +714,8 @@ Taschen
 	Bags
 Taschen\neinlagern
 	Store\nbags
+Taste
+	Key
 Taste drücken …
 	Press a key …
 TCP
@@ -781,6 +799,8 @@ Welt „{0}“
 	World “{0!}”
 Wenn
 	If
+Westen
+	West
 wieder weich ab
 	soft again from
 Wiederbeleben

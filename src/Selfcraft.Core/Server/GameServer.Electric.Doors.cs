@@ -179,6 +179,12 @@ public sealed partial class GameServer
         return portals;
     }
 
+    /// <summary>Die Felder eines Durchgangs: beim Hubtor alle, beim Doppeltor beide Flügel.</summary>
+    private IEnumerable<BlockPos> PortalCells(Portal p) => p.Gate is { } gate ? gate.Cells : p.Second is { } other ? [p.At, other] : [p.At];
+
+    /// <summary>Darf er durch den ganzen Durchgang: Land und jedes Schloss daran?</summary>
+    private bool PlayerMayPass(PlayerSession s, Portal p) => PortalCells(p).All(c => ClaimAllows(s, c, Content.ClaimRight.Traverse) && !LockedFor(s, c));
+
     private bool PortalOpen(Portal p) => p.Kind switch
     {
         PortalKind.Door => Doors.IsOpen(_world.GetBlock(p.At)),
@@ -225,7 +231,7 @@ public sealed partial class GameServer
         else if (p.Second is { } other) (x1, z1) = (other.X + 0.5, other.Z + 0.5); // Doppeltor: von Flügel zu Flügel
         foreach (var s in _players.Values)
         {
-            if (s.Dead || s.SleepPos is not null || Spectating(s)) continue;
+            if (s.Dead || s.SleepPos is not null || Spectating(s) || !PlayerMayPass(s, p)) continue; // wem die Tür verschlossen ist, dem öffnet auch der Antrieb nicht
             double dx = s.Position.X - System.Math.Clamp(s.Position.X, x0, x1), dz = s.Position.Z - System.Math.Clamp(s.Position.Z, z0, z1), dy = s.Position.Y - p.At.Y;
             if (dx * dx + dz * dz <= range * range && (hatch ? dy is > -HatchBelow and < HatchAbove : System.Math.Abs(dy) < 2.5)) return true;
         }

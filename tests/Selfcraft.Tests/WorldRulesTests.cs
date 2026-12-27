@@ -128,6 +128,7 @@ public static class WorldRulesTests
             Admins = ["Anna"], SpawnCreatures = false, ScatterSpawns = scatter, Settings = settings ?? new WorldSettings(),
         });
         server.Start();
+        server.NoSightForTest = true; // greift auch durch Wände: hier geht es um anderes
         return server;
     }
 

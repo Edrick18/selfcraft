@@ -75,7 +75,7 @@ public static partial class Lexicon
             P.List(
                 $"Ein Schuss ist bis zu {guns.Max(s => s.Loud):0} Blöcke weit zu hören. Wilde Tiere fliehen, zahme erschrecken nur in der Nähe.",
                 "Monster in der Nähe kommen nachsehen, aber immer nur wenige auf einmal.",
-                "Kugeln zerstören keine Blöcke und verletzen keine Mitspieler."),
+                "Kugeln zerstören keine Blöcke. Mitspieler verletzen sie nur, wenn /pvp an ist."),
             P.Heading("Ohne Ladung"),
             P.Text($"Mit einer leeren Waffe schlägt die linke Taste zu. Ein {GunWord(ItemIds.Bayonet)} an der {GunWord(ItemIds.Musket)} macht daraus einen Stoß mit größerer Reichweite."),
             P.See("guide:umbauen", "guide:waffenbank", "guide:patronenwaffen", "guide:jagd", "guide:kampf"),

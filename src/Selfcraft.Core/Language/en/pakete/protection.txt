@@ -1,0 +1,527 @@
+/ban <Spieler> [Dauer] [Grund]|sperrt ihn, ohne Dauer für immer; Dauer etwa 30m, 12h, 7d oder 2w
+	/ban <player> [duration] [reason]|bans them, forever if no duration is given; duration such as 30m, 12h, 7d or 2w
+/banlist|wer gesperrt ist
+	/banlist|who is banned
+/bre grant <Spieler> <Recht>|er darf deine Schlösser öffnen (use) oder deine Verstärkungen auch entfernen (all)
+	/bre grant <player> <right>|they may open your locks (use) or also remove your reinforcements (all)
+/bre grantgroup <Gruppe> <Recht>|dasselbe für eine Gruppe (Recht: use oder all)
+	/bre grantgroup <group> <right>|the same for a group (right: use or all)
+/bre group <Gruppe>|was du jetzt verstärkst, gehört auch der Gruppe; /bre group aus beendet das
+	/bre group <group>|what you reinforce from now on also belongs to the group; /bre group off ends this
+/bre list|wen du freigegeben hast
+	/bre list|whom you have granted access
+/bre revoke <Spieler>|nimmt das zurück
+	/bre revoke <player>|takes that back
+/g <Gruppe> <Text>|schreibt nur der Gruppe; bist du in nur einer, reicht /g <Text>
+	/g <group> <text>|writes to the group only; if you are in just one, /g <text> is enough
+/gruppe create <Gruppe>|legt eine Gruppe an
+	/group create <group>|creates a group
+/gruppe disband <Gruppe>|löst sie auf
+	/group disband <group>|dissolves it
+/gruppe invite <Gruppe> <Spieler>|lädt ein; er nimmt mit /gruppe annehmen <Gruppe> an
+	/group invite <group> <player>|invites; they accept with /group acceptinvite <group>
+/gruppe kick <Gruppe> <Spieler>|nimmt ihn heraus (op und deop machen Leiter)
+	/group kick <group> <player>|removes them (op and deop appoint leaders)
+/gruppe leave <Gruppe>|geht wieder
+	/group leave <group>|leaves again
+/gruppe list|deine Gruppen und Einladungen (info <Gruppe>: wer dabei ist)
+	/group list|your groups and invitations (info <group>: who is in it)
+/kick <Spieler> [Grund]|wirft ihn hinaus; er darf wiederkommen
+	/kick <player> [reason]|throws them out; they may come back
+/land claim add nimmt die Auswahl als Gebiet, /land claim save Name beansprucht es.
+	/land claim add takes the selection as an area, /land claim save name claims it.
+/land claim allowuseeveryone true|jeder darf benutzen (allowtraverseveryone: nur durchgehen)
+	/land claim allowuseeveryone true|everyone may use (allowtraverseveryone: only pass through)
+/land claim grant <Spieler> all|alles, auch bauen und abbauen
+	/land claim grant <player> all|everything, including building and breaking
+/land claim grant <Spieler> traverse|durchgehen: Türen und Tore
+	/land claim grant <player> traverse|pass through: doors and gates
+/land claim grant <Spieler> use|benutzen: auch Truhen, Öfen und Schalter
+	/land claim grant <player> use|use: also chests, furnaces and switches
+/land claim grantgroup <Gruppe> all|Rechte für eine Gruppe (revokegroup nimmt sie)
+	/land claim grantgroup <group> all|rights for a group (revokegroup takes them away)
+/land claim grow up 10 (north, east, south, west, up, down) vergrößert die Auswahl, shrink verkleinert sie.
+	/land claim grow up 10 (north, east, south, west, up, down) enlarges the selection, shrink makes it smaller.
+/land claim load 1 öffnet den ersten Anspruch zum Ändern, /land free 1 confirm gibt ihn auf.
+	/land claim load 1 opens the first claim for changes, /land free 1 confirm gives it up.
+/land claim new, dann an einer Ecke /land claim start und an der anderen /land claim end. Gemeint ist der Block, in dem du stehst.
+	/land claim new, then /land claim start at one corner and /land claim end at the other. It means the block you are standing in.
+/land claim revoke <Spieler>|nimmt das zurück
+	/land claim revoke <player>|takes that back
+/land list zeigt deine Ansprüche, /land info, wem das Land gehört, auf dem du stehst.
+	/land list shows your claims, /land info whose land you are standing on.
+/pvp an|Spieler können einander mit Hand, Klinge, Pfeil, Speer, Schleuder, Schusswaffen und Sprengungen verletzen (/pvp aus: nicht; Bienen und Feuer treffen trotzdem)
+	/pvp on|players can hurt each other with hands, blades, arrows, spears, slings, firearms and explosions (/pvp off: they cannot; bees and fire still hit)
+Maschinen, Türen und Fahrzeuge
+	Machines, doors and vehicles
+Trichter, Greifarme, Lagerleitungen, Elektroherde und Fertiger nehmen aus verschlossenen Behältern nur, wenn sie jemandem gehören, der öffnen darf: Verstärke sie oder stelle sie auf sein beanspruchtes Land.
+	Hoppers, grabbers, storage pipes, electric stoves and crafters only take from locked containers if they belong to someone who may open them: reinforce them or place them on that person's claimed land.
+Aus beanspruchtem Land holt nur eine Maschine etwas, die selbst auf Land desselben Besitzers steht.
+	Only a machine standing on land of the same owner takes anything out of claimed land.
+Ein verschlossenes Tor stellen Türantrieb und Hebel nur für die, die öffnen dürfen.
+	A door drive or a lever only moves a locked gate for those who may open it.
+Karren, Boote, Loren und Tiere auf fremdem Land nutzt nur, wer dort benutzen darf; aufheben darf sie nur, wer dort bauen darf.
+	Carts, boats, mine carts and animals on someone else's land can only be used by those allowed to use things there; only those allowed to build there may pick them up.
+Ein Bett, eine große Truhe oder eine Maschine aus mehreren Teilen zählt ganz: Ragt ein Teil auf fremdes Land, geht weder Setzen noch Abbauen.
+	A bed, a large chest or a machine of several parts counts as a whole: if one part reaches onto someone else's land, it can neither be placed nor broken.
+Das ragt auf fremdes Land.
+	That would reach onto someone else's land.
+Mehr als 10 Gruppen legt niemand an.
+	Nobody creates more than 10 groups.
+Die Gruppe hat schon 100 offene Einladungen.
+	The group already has 100 pending invitations.
+/unban <Spieler>|hebt die Sperre auf
+	/unban <player>|lifts the ban
+/whitelist add <Spieler>|setzt ihn auf die Liste (remove nimmt ihn herunter)
+	/whitelist add <player>|puts them on the list (remove takes them off)
+/whitelist on|herein kommt nur, wer auf der Gästeliste steht (off: jeder)
+	/whitelist on|only players on the whitelist get in (off: everyone)
+Abgebrochen.
+	Cancelled.
+Abgeschnitten
+	Truncated
+admin|alles, auch in beanspruchtem Land
+	admin|everything, even on claimed land
+alles
+	everything
+Als Besucher darfst du hier nichts anfassen.
+	As a visitor you may not touch anything here.
+Am Amboss aus einem Barren. Geduckt mit Rechtsklick auf einen verstärkten Block: Dann öffnet ihn nur noch, wer darf.
+	From an ingot at the anvil. Sneak and right-click a reinforced block: then only those allowed can open it.
+Am Amboss aus einem Barren. Verstärkt Blöcke und hält zusammen, was aus Brettern gebaut wird.
+	From an ingot at the anvil. Reinforces blocks and holds together what is built from planks.
+Am Amboss aus einem Barren. Verstärkt Blöcke, aber nur wenig.
+	From an ingot at the anvil. Reinforces blocks, but only a little.
+Am Amboss aus einem Barren. Verstärkt Blöcke.
+	From an ingot at the anvil. Reinforces blocks.
+Auf einen verstärkten Block, den du verstärkt hast: geduckt Rechtsklick mit dem Schloss. Türen, Truhen, Öfen, Fässer und alles andere mit Inhalt öffnet dann nur noch, wer freigegeben ist. Aufbrechen kann man ihn weiterhin, Schlag für Schlag. Fällt die Stärke auf null, ist auch das Schloss hin. Einen Schlüssel als Ding gibt es nicht: Wer öffnen darf, steht beim Server.
+	On a reinforced block that you reinforced: sneak and right-click with the padlock. Doors, chests, furnaces, barrels and everything else that holds things can then only be opened by those who have access. It can still be broken open, blow by blow. When the strength reaches zero, the lock is gone too. There is no key item: the server keeps track of who may open it.
+# {0} s.Width, {1} s.Height, {2} s.Depth
+Auswahl: {0} × {1} × {2} Blöcke.
+	Selection: {0} × {1} × {2} blocks.
+Befehl|Wirkung
+	Command|Effect
+Dein Spiel hat einen geheimen Schlüssel (identity.key im Spielordner), der nie verschickt wird. Beim ersten Beitritt merkt sich der Server zu deinem Namen das passende Gegenstück. Danach kommt unter diesem Namen nur herein, wer den Schlüssel hat. Gehst du auf einen anderen Rechner, nimm die Datei mit, oder ein Verwalter gibt den Namen mit /name frei <Spieler> wieder frei.
+	Your game has a secret key (identity.key in the game folder) that is never sent. On your first join the server remembers its counterpart for your name. From then on only someone with that key gets in under this name. If you move to another computer, take the file with you, or an admin frees the name with /name release <player>.
+Besucher
+	visitor
+besucher|sich umsehen und schreiben, sonst nichts
+	visitor|look around and chat, nothing else
+Bronze|300
+	=
+Das darf nur der Besitzer der Gruppe.
+	Only the owner of the group may do that.
+Das darf nur entfernen, wer es verstärkt hat oder dafür freigegeben ist.
+	Only whoever reinforced it, or has been given access, may remove it.
+Das darfst du nicht.
+	You may not do that.
+Das dürfen nur Leiter der Gruppe.
+	Only leaders of the group may do that.
+Das Gebiet überschneidet sich mit beanspruchtem Land.
+	The area overlaps claimed land.
+Das Land ist beansprucht.
+	The land is claimed.
+Das lässt sich nicht verstärken.
+	That cannot be reinforced.
+# {0} string.Join(", ", mine)
+Deine Gruppen: {0}
+	Your groups: {0}
+# {0} string.Join(", ", mine), {1} string.Join(", ", invited)
+Deine Gruppen: {0} Eingeladen in: {1}
+	Your groups: {0} Invited to: {1}
+# {0} RoleName(role)
+Deine Rolle ist jetzt {0}.
+	Your role is now {0}.
+Den Namen gibt es nicht.
+	There is no such name.
+Der Anspruch hier ist aufgehoben.
+	The claim here has been removed.
+Der Anspruch ist aufgehoben.
+	The claim has been removed.
+Der Besitzer verlässt seine Gruppe nicht; er kann sie mit /gruppe disband auflösen.
+	The owner does not leave their group; they can dissolve it with /group disband.
+Der Block ist schon verstärkt.
+	The block is already reinforced.
+Der ist nicht in der Gruppe.
+	That player is not in the group.
+# {0} parts[2]
+Der Name {0} ist nicht gebunden.
+	The name {0} is not bound.
+# {0} parts[2]
+Der Name {0} ist wieder frei.
+	The name {0} is free again.
+Die Gruppe gibt es schon.
+	That group already exists.
+# {0} parts[3]
+Die Gruppe heißt jetzt {0}.
+	The group is now called {0}.
+# {0} group.Name, {1} RightName(groupRight)
+Die Gruppe {0} darf hier jetzt: {1}.
+	The group {0} may now: {1} here.
+# {0} arg
+Die Gruppe {0} gibt es nicht.
+	There is no group {0}.
+# {0} arg
+Die Gruppe {0} hat hier keine Rechte mehr.
+	The group {0} has no rights here any more.
+# {0} arg
+Die Gruppe {0} hatte hier keine Rechte.
+	The group {0} had no rights here.
+# {0} group.Name
+Die Gruppe {0} ist aufgelöst.
+	The group {0} has been dissolved.
+Die Gästeliste gilt nicht mehr.
+	The whitelist is off.
+Die Gästeliste gilt: Herein kommt nur, wer darauf steht.
+	The whitelist is on: only players on it get in.
+Dieser Block ist verschlossen.
+	This block is locked.
+Dieser Name gehört auf diesem Server einem anderen Spieler. Nimm einen anderen Namen; wer den Server verwaltet, kann ihn mit /name frei freigeben.
+	This name belongs to another player on this server. Choose another name; whoever runs the server can free it with /name release.
+# {0} claim.OwnerName, {1} claim.Name, {2} RightName(sender.IsAdmin ? ClaimRight.All : claim.RightOf(me…
+Dieses Land gehört {0} („{1}“). Du darfst: {2}.
+	This land belongs to {0} (“{1}”). You may: {2}.
+# {0} claim.OwnerName, {1} RightName(sender.IsAdmin ? ClaimRight.All : claim.RightOf(me…
+Dieses Land gehört {0}. Du darfst: {1}.
+	This land belongs to {0}. You may: {1}.
+Dieses Land hat niemand beansprucht.
+	Nobody has claimed this land.
+# {0} until.ToLocalTime():dd.MM.yyyy HH:mm, {1} ban.Reason
+Du bist bis {0} von diesem Server gesperrt. {1}
+	You are banned from this server until {0}. {1}
+Du bist dort nicht eingeladen.
+	You are not invited there.
+Du bist in keiner Gruppe.
+	You are not in any group.
+# {0} string.Join(", ", invited)
+Du bist in keiner Gruppe. Eingeladen in: {0}
+	You are not in any group. Invited to: {0}
+Du bist nicht in dieser Gruppe.
+	You are not in this group.
+# {0} ban.Reason
+Du bist von diesem Server gesperrt. {0}
+	You are banned from this server. {0}
+# {0} group.Name
+Du hast die Gruppe {0} verlassen.
+	You have left the group {0}.
+Du hast kein Land beansprucht.
+	You have not claimed any land.
+Du stehst nicht auf der Gästeliste dieses Servers.
+	You are not on this server's whitelist.
+Du verstärkst jetzt wieder für dich.
+	You are reinforcing for yourself again.
+Du wurdest hinausgeworfen.
+	You have been kicked.
+# {0} why
+Du wurdest hinausgeworfen: {0}
+	You have been kicked: {0}
+durchgehen
+	pass through
+Ecke gesetzt. Jetzt die andere.
+	Corner set. Now the other one.
+Ein Barren wirkt wie die Nägel und Bänder desselben Metalls und kostet viermal so viel; Gold und Silber wirken als Barren nicht. Nicht verstärken lassen sich Pflanzen, Laub, Wasser, Schnee, Sand und Kies. Sprengungen nehmen zwei Punkte, Feuer fängt Verstärktes nicht.
+	An ingot works like the nails and strips of the same metal and costs four times as much; gold and silver do not work as ingots. Plants, leaves, water, snow, sand and gravel cannot be reinforced. Explosions take two points, fire does not catch on reinforced blocks.
+Ein weiteres Gebiet muss an eines deiner Gebiete angrenzen.
+	A further area has to touch one of your areas.
+eingeschränkter Spieler
+	limited player
+eingeschränkt|bauen und benutzen, aber kein Land beanspruchen
+	limited|build and use, but claim no land
+Eisen|800
+	Iron|800
+Erst /land claim new oder load.
+	First /land claim new or load.
+Erst mit start und end zwei Ecken wählen.
+	First choose two corners with start and end.
+Erwartet Ausweis
+	Expected identity
+Freigeben
+	Granting access
+# {0} string.Join(", ", lines)
+Freigegeben: {0}
+	Access given to: {0}
+# {0} area.Volume
+Gebiet dazu ({0} Blöcke). Mit save wird es beansprucht.
+	Area added ({0} {0?block|blocks}). save claims it.
+Geladen. Gebiete dazu mit start, end und add, dann save.
+	Loaded. Add areas with start, end and add, then save.
+# {0} string.Join(", ", active)
+Gesperrt: {0}
+	Banned: {0}
+Gold (Nägel und Bänder)|25
+	Gold (nails and strips)|25
+# {0} arg, {1} arg
+Gruppe {0} angelegt. Schreiben mit /g {1} <Text>.
+	Group {0} created. Write with /g {1} <text>.
+# {0} group.Name, {1} string.Join(", ", new[] { group.Owner }.Concat(group.Members…
+Gruppe {0}: {1}
+	Group {0}: {1}
+Gruppen
+	Groups
+Gruppenname: 1 bis 16 Zeichen, nur Buchstaben, Ziffern, _ und -
+	Group name: 1 to 16 characters, only letters, digits, _ and -
+Gästeliste an: leer
+	Whitelist on: empty
+# {0} string.Join(", ", _protection.Whitelist.Order())
+Gästeliste an: {0}
+	Whitelist on: {0}
+Gästeliste aus: leer
+	Whitelist off: empty
+# {0} string.Join(", ", _protection.Whitelist.Order())
+Gästeliste aus: {0}
+	Whitelist off: {0}
+Hier ist nichts verstärkt.
+	Nothing is reinforced here.
+# {0} claim.OwnerName
+Hier kannst du nicht bauen oder abbauen, das Land gehört {0}.
+	You cannot build or break here, the land belongs to {0}.
+# {0} claim.OwnerName
+Hier kannst du nichts benutzen, das Land gehört {0}.
+	You cannot use anything here, the land belongs to {0}.
+Hinauswerfen und sperren
+	Kicking and banning
+In beanspruchtem Land baut, gräbt und benutzt nur, wer darf; Verwalter dürfen überall. Gebiete sind Quader mit mindestens 5 Blöcken je Seite, zusammen höchstens 3 Gebiete und 98304 Blöcke (drei Würfel mit 32 Blöcken Kante; der Server kann andere Grenzen setzen). Mehrere Gebiete eines Anspruchs grenzen aneinander. Sprengungen, die hineinreichen, gehen nicht los, und von außen springt kein Brand hinein.
+	On claimed land only those allowed build, dig and use things; admins may do so everywhere. Areas are boxes at least 5 blocks long on every side, together at most 3 areas and 98304 blocks (three cubes with an edge of 32 blocks; the server may set other limits). Several areas of one claim touch each other. Explosions reaching into it do not go off, and no fire jumps in from outside.
+# {0} RightName(claim.Everyone)
+Jeder darf hier jetzt: {0}.
+	Everyone may now: {0} here.
+Konsole
+	console
+Kupfer|150
+	Copper|150
+Land beanspruchen
+	Claiming land
+Land beanspruchen ist in dieser Welt abgeschaltet.
+	Claiming land is turned off in this world.
+Land beanspruchen: /land claim new, start, end, grow <Richtung> [Blöcke], shrink, add, save [Name], load <Nr>, cancel; /land claim grant <Spieler> traverse|use|all, revoke <Spieler>, grantgroup <Gruppe> <Recht>, allowuseeveryone true|false; /land list, /land info, /land free <Nr> confirm
+	Claiming land: /land claim new, start, end, grow <direction> [blocks], shrink, add, save [name], load <no>, cancel; /land claim grant <player> traverse|use|all, revoke <player>, grantgroup <group> <right>, allowuseeveryone true|false; /land list, /land info, /land free <no> confirm
+Material|Stärke
+	Material|Strength
+Meteoreisen|1000
+	Meteoric iron|1000
+Mit deiner Rolle kannst du kein Land beanspruchen.
+	Your role does not allow claiming land.
+Mit Lot und Winkel in der Hand und Material im Gepäck verstärkt ein Rechtsklick den Block: Er braucht dann so viele Schläge mehr, wie das Material stark ist, und jeder Schlag nimmt einen Punkt weg. Abbauen geht dabei etwas langsamer. Linksklick mit Lot und Winkel nimmt die Verstärkung wieder ab; das Material ist verbaut, ein Schloss bekommst du zurück. Das dürfen nur du, wer freigegeben ist und deine Gruppe.
+	With the plumb and square in your hand and material in your pack, a right-click reinforces the block: it then takes as many extra blows as the material is strong, and every blow takes one point off. Breaking goes a little slower. A left-click with the plumb and square removes the reinforcement; the material is used up, a padlock you get back. Only you, those you have given access and your group may do that.
+# {0} strength
+Mit Lot und Winkel verstärkt es einen Block: Er hält dann {0} Schläge.
+	With the plumb and square it reinforces a block: it then withstands {0} {0?blow|blows}.
+Moderator
+	=
+moderator|außerdem hinauswerfen, sperren und die Gästeliste führen
+	moderator|also kick, ban and keep the whitelist
+Name und Schlüssel
+	Name and key
+Neuer Anspruch: /land claim start an eine Ecke, /land claim end an die andere, dann add und save.
+	New claim: /land claim start at one corner, /land claim end at the other, then add and save.
+Nicht verschließbar: Der Block ist nicht mit Lot und Winkel verstärkt.
+	Cannot be locked: the block is not reinforced with plumb and square.
+nichts
+	nothing
+Nichts aufzuheben.
+	Nothing to remove.
+Niemand ist für deine verstärkten Blöcke freigegeben.
+	Nobody has access to your reinforced blocks.
+Niemand ist gesperrt.
+	Nobody is banned.
+Noch kein Gebiet: erst start, end und add.
+	No area yet: first start, end and add.
+Richtung: north, east, south, west, up oder down.
+	Direction: north, east, south, west, up or down.
+Rollen
+	Roles
+Rollen: besucher, eingeschränkt, spieler, moderator, admin.
+	Roles: visitor, limited, player, moderator, admin.
+Rolle|Darf
+	Role|May
+Schon verschlossen oder von jemand anderem verstärkt.
+	Already locked, or reinforced by someone else.
+Schutz und Mehrspieler: /land, /bre, /gruppe, /g <Text>; ab Moderator: /kick, /ban, /unban, /whitelist; Verwalter: /op, /deop, /spieler <Name> rolle <Rolle>, /pvp an|aus, /name frei <Spieler>
+	Protection and multiplayer: /land, /bre, /group, /g <text>; from moderator: /kick, /ban, /unban, /whitelist; admins: /op, /deop, /player <name> role <role>, /pvp on|off, /name release <player>
+Schwarzbronze|400
+	Black bronze|400
+Silber (Nägel und Bänder)|100
+	Silver (nails and strips)|100
+So geht es: /ban <Spieler> [30m|12h|7d|2w] [Grund]
+	Usage: /ban <player> [30m|12h|7d|2w] [reason]
+So geht es: /bre grant <Spieler> use|all, revoke <Spieler>, grantgroup <Gruppe> use|all, revokegroup <Gruppe>, group <Gruppe>|aus, list
+	Usage: /bre grant <player> use|all, revoke <player>, grantgroup <group> use|all, revokegroup <group>, group <group>|off, list
+So geht es: /g <Gruppe> <Text>
+	Usage: /g <group> <text>
+So geht es: /gruppe create|invite|annehmen|leave|list|info|rename|kick|op|deop|disband <Gruppe> [Spieler]
+	Usage: /group create|invite|acceptinvite|leave|list|info|rename|kick|op|deop|disband <group> [player]
+So geht es: /gruppe rename <Gruppe> <neuer Name>
+	Usage: /group rename <group> <new name>
+So geht es: /kick <Spieler> [Grund]
+	Usage: /kick <player> [reason]
+So geht es: /land claim grant <Spieler> traverse|use|all
+	Usage: /land claim grant <player> traverse|use|all
+So geht es: /land claim grantgroup <Gruppe> traverse|use|all
+	Usage: /land claim grantgroup <group> traverse|use|all
+So geht es: /land claim load <Nr>
+	Usage: /land claim load <no>
+# {0} what
+So geht es: /land claim {0} true|false
+	Usage: /land claim {0} true|false
+So geht es: /land free <Nr> confirm (Nummern zeigt /land list)
+	Usage: /land free <no> confirm (/land list shows the numbers)
+So geht es: /name frei <Spieler>
+	Usage: /name release <player>
+So geht es: /pvp an|aus
+	Usage: /pvp on|off
+So geht es: /spieler <Name> rolle <Rolle>
+	Usage: /player <name> role <role>
+So geht es: /unban <Spieler>
+	Usage: /unban <player>
+So geht es: /whitelist an|aus|add <Spieler>|remove <Spieler>|list
+	Usage: /whitelist on|off|add <player>|remove <player>|list
+# {0} cmd
+So geht es: /{0} <Spieler>
+	Usage: /{0} <player>
+So klein geht es nicht.
+	It cannot get that small.
+Spieler
+	player
+Spieler können einander jetzt nicht mehr verletzen.
+	Players can no longer hurt each other.
+Spieler können einander jetzt verletzen.
+	Players can now hurt each other.
+Spieler können einander nicht verletzen.
+	Players cannot hurt each other.
+Spieler können einander verletzen.
+	Players can hurt each other.
+Spieler verwalten
+	Managing players
+spieler|das Übliche; neue Spieler sind das
+	player|the usual; new players are this
+Stahl|1200
+	Steel|1200
+Steinbrocken|50
+	Stone chunk|50
+Stell dich in dein Land oder lade es mit /land claim load <Nr>.
+	Stand on your land or load it with /land claim load <no>.
+# {0} r.Strength
+Stärke {0}
+	Strength {0}
+# {0} by
+Verschlossen und verstärkt von {0}
+	Locked and reinforced by {0}
+Verstärken
+	Reinforcing
+Verstärken, Schloss und Land
+	Reinforcing, locks and land
+# {0} by
+Verstärkt von {0}
+	Reinforced by {0}
+Verwalter
+	Admin
+Verwalter setzen Rollen mit /spieler <Name> rolle <Rolle>, /op <Name> und /deop <Name>.
+	Admins set roles with /player <name> role <role>, /op <name> and /deop <name>.
+Vorhängeschloss
+	Padlock
+# {0} tool.Name
+Vorhängeschloss aus {0}
+	{0} padlock
+# {0} mine.Name
+Was du jetzt verstärkst, gehört auch der Gruppe {0}.
+	What you reinforce now also belongs to the group {0}.
+# {0} n
+Wirklich aufgeben? /land free {0} confirm
+	Really give it up? /land free {0} confirm
+# {0} ClaimMinSize, {1} area.Width, {2} area.Height, {3} area.Depth
+Zu klein: Jede Seite braucht mindestens {0} Blöcke ({1} × {2} × {3}).
+	Too small: every side needs at least {0} blocks ({1} × {2} × {3}).
+Zu lang
+	Too long
+# {0} volume, {1} _options.ClaimAllowance
+Zu viel Land: {0} von höchstens {1} Blöcken.
+	Too much land: {0} of at most {1} blocks.
+# {0} _options.ClaimMaxAreas
+Zu viele Gebiete: höchstens {0}.
+	Too many areas: {0} at most.
+Zum Verstärken brauchst du Steinbrocken, Nägel und Bänder oder einen Barren dabei.
+	To reinforce you need stone chunks, nails and strips or an ingot with you.
+# {0} n, {1} parts[2]
+{0} Ansprüche von {1} aufgehoben.
+	{0} {0?claim|claims} of {1} removed.
+# {0} arg, {1} RightName(right)
+{0} darf deine verstärkten Blöcke jetzt: {1}.
+	{0} may now: {1} your reinforced blocks.
+# {0} arg, {1} RightName(right)
+{0} darf hier jetzt: {1}.
+	{0} may now: {1} here.
+# {0} target.Name
+{0} darfst du nicht hinauswerfen.
+	You may not kick {0}.
+# {0} name
+{0} darfst du nicht sperren.
+	You may not ban {0}.
+# {0} parts[1], {1} RoleName(RoleOfName(parts[1]))
+{0} hat die Rolle {1}.
+	{0} has the role {1}.
+# {0} arg
+{0} hat hier keine Rechte mehr.
+	{0} has no rights here any more.
+# {0} arg
+{0} hatte hier keine Rechte.
+	{0} had no rights here.
+# {0} parts[3]
+{0} ist eingeladen.
+	{0} has been invited.
+# {0} sender.Name, {1} group.Name
+{0} ist jetzt in der Gruppe {1}.
+	{0} is now in the group {1}.
+# {0} name, {1} RoleName(role)
+{0} ist jetzt {1}.
+	{0} is now {1}.
+# {0} parts[1]
+{0} ist nicht gesperrt.
+	{0} is not banned.
+# {0} arg
+{0} ist nicht mehr freigegeben.
+	{0} no longer has access.
+# {0} parts[1]
+{0} ist nicht mehr gesperrt.
+	{0} is no longer banned.
+# {0} parts[3], {1} group.Name
+{0} ist nicht mehr in der Gruppe {1}.
+	{0} is no longer in the group {1}.
+# {0} parts[3]
+{0} ist schon dabei.
+	{0} is already in it.
+# {0} parts[3], {1} group.Name
+{0} leitet die Gruppe {1} mit.
+	{0} now helps lead the group {1}.
+# {0} parts[3], {1} group.Name
+{0} leitet die Gruppe {1} nicht mehr.
+	{0} no longer leads the group {1}.
+# {0} sender.Name, {1} group.Name, {2} group.Name
+{0} lädt dich in die Gruppe {1} ein: /gruppe annehmen {2}
+	{0} invites you to the group {1}: /group acceptinvite {2}
+# {0} parts[at + 1]
+{0} stand nicht auf der Gästeliste.
+	{0} was not on the whitelist.
+# {0} parts[at + 1]
+{0} steht auf der Gästeliste.
+	{0} is on the whitelist.
+# {0} name
+{0} steht in den Einstellungen des Servers als Verwalter und bleibt es.
+	{0} is listed as an admin in the server settings and stays one.
+# {0} parts[at + 1]
+{0} steht nicht mehr auf der Gästeliste.
+	{0} is no longer on the whitelist.
+# {0} arg
+{0} war nicht freigegeben.
+	{0} did not have access.
+# {0} name
+{0} wurde gesperrt.
+	{0} has been banned.
+# {0} name
+{0} wurde hinausgeworfen.
+	{0} has been kicked.
+# {0} i + 1, {1} c.Areas[0].X0, {2} c.Areas[0].Y0, {3} c.Areas[0].Z0, {4} c.Areas.Count, {5} c.Volume
+{0}: bei {1} {2} {3}, {4} Gebiete, {5} Blöcke
+	{0}: at {1} {2} {3}, {4} {4?area|areas}, {5} {5?block|blocks}
+# {0} i + 1, {1} c.Name, {2} c.Areas[0].X0, {3} c.Areas[0].Y0, {4} c.Areas[0].Z0, {5} c.Areas.Count, {6} c.Volume
+{0}: {1} bei {2} {3} {4}, {5} Gebiete, {6} Blöcke
+	{0}: {1} at {2} {3} {4}, {5} {5?area|areas}, {6} {6?block|blocks}

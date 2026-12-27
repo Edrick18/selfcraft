@@ -565,6 +565,7 @@ public static class DrinkTests
         {
             using var server = new GameServer(MechanicsTests.Options(dir));
             server.Start();
+            server.NoSightForTest = true; // greift auch durch Wände: hier geht es um anderes
             using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
             void Pump() => a.Poll(_ => { });
             var feet = a.StartPosition.ToBlockPos();

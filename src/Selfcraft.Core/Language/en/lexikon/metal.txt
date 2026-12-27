@@ -454,12 +454,10 @@ Jeder Schlag auf einen Würfel kostet den Hammer 1 Haltbarkeit, auch wenn sich n
 	Every strike on a cube costs the hammer 1 durability, even if nothing moves. If you knock away the last of the metal, the piece is lost.
 das Metall rund um den getroffenen Würfel sinkt in Lücken daneben oder spritzt auseinander. In der untersten Schicht bewirkt er nichts
 	the metal around the struck cube sinks into gaps beside it or spreads apart. It does nothing on the bottom layer
-Schwerer Schlag
-	Heavy hit
-schiebt den getroffenen Würfel, vom Blick aus gesehen, in diese Richtung
-	pushes the struck cube in that direction, as seen from where you look
 Stauchen hoch, rechts, runter, links
 	Upset up, right, down, left
+schiebt den getroffenen Würfel, vom Blick aus gesehen, in diese Richtung
+	pushes the struck cube in that direction, as seen from where you look
 schlägt den getroffenen Würfel weg, bei Schlacke auch die Schlacke rundherum (3 × 3)
 	knocks off the struck cube, and with slag also the slag around it (3 × 3)
 linke Taste gedrückt halten, jeder Schlag trifft die richtige Stelle

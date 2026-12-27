@@ -489,13 +489,13 @@ public sealed partial class GameServer
     // ---------------- Hebel ----------------
 
     /// <summary>Hebel umlegen: öffnet oder schließt alle Türen, Falltüren, Zauntore und Hubtore im Würfel 3 × 3 × 3 um ihn.</summary>
-    private void UseLever(BlockPos pos, ushort id)
+    private void UseLever(PlayerSession s, BlockPos pos, ushort id)
     {
         bool on = id == BlockIds.Lever;
         ushort now = on ? BlockIds.LeverOn : BlockIds.Lever;
         _world.SetByPlayer(pos, now);
         BroadcastBlock(pos, now);
-        foreach (var portal in PortalsAround(pos))
+        foreach (var portal in PortalsAround(pos).Where(p => PlayerMayPass(s, p))) // ein verschlossenes Tor stellt nur, wer hindurch darf
         {
             MovePortal(portal, on);
             DoorByHand(portal.At, on); // der Türantrieb lässt sie vorerst so

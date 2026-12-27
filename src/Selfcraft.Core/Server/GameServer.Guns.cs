@@ -395,6 +395,7 @@ public sealed partial class GameServer
         if (_bullets.Count == 0) return;
         var hits = new List<(Vec3d, ushort)>();
         var hurt = new Dictionary<ServerEntity, (float Damage, Vec3d Dir, int Shooter)>();
+        var shot = new Dictionary<PlayerSession, (float Damage, int Level, Vec3d Dir, int Shooter)>(); // getroffene Mitspieler
         for (int i = _bullets.Count - 1; i >= 0; i--)
         {
             var b = _bullets[i];
@@ -409,7 +410,15 @@ public sealed partial class GameServer
             var dir = step * (1 / length);
             var wall = VoxelRaycast.Cast(_world, b.Position, dir, length, BlockRegistry.IsSolid);
             double best = wall?.Distance ?? length;
-            if (StruckCreature(b.Position, dir, ref best) is { } struck)
+            var struck = StruckCreature(b.Position, dir, ref best);
+            // Mitspieler nur bei /pvp an (Vintage Story: Geschosse eines Spielers); wer näher ist, fängt die Kugel
+            if (PvpOn && StruckPlayer(b.Position, dir, ref best, b.Shooter) is { } other)
+            {
+                var sum = shot.GetValueOrDefault(other);
+                shot[other] = (sum.Damage + b.Damage, System.Math.Max(sum.Level, b.Level), dir, b.Shooter);
+                hits.Add((b.Position + dir * best, 0));
+            }
+            else if (struck is not null)
             {
                 // mehrere Körner in einem Takt sind ein Treffer, sonst stieße jedes einzelne das Tier zurück
                 var sum = hurt.GetValueOrDefault(struck);
@@ -427,6 +436,11 @@ public sealed partial class GameServer
         if (hits.Count == 0) return;
         EmitSound(Sound.BulletHit, hits[0].Item1, hits[0].Item2 == 0 ? 0.8f : 1, hits[0].Item2 == 0 ? 0.85f : 1);
         SendToAll(new BulletHitsMsg([.. hits]));
+        foreach (var (target, h) in shot)
+        {
+            float damage = _players.TryGetValue(h.Shooter, out var from) ? h.Damage * (float)ClassFactor(from, Content.Classes.ClassStat.Ranged) : h.Damage;
+            HurtPlayer(target, damage, DamageCause.Player, target.Position - h.Dir, DamageType.Pierce, h.Level, shot: true, bullet: true);
+        }
         foreach (var (e, h) in hurt)
             if (e.Fish is not null) DropFish(HurtFish(e, e.Body.Position - h.Dir, h.Damage), e.Body.Position);
             else if (_players.TryGetValue(h.Shooter, out var shooter) && e is { Removed: false, Def: { } def, Brain: { } brain })

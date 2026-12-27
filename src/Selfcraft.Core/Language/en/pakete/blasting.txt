@@ -32,6 +32,8 @@ Hinstellen und mit Fackel oder Feuerbohrer zünden: räumt alles im Umkreis, dab
 	Set it down and light it with a torch or a fire drill: it clears everything around it, and most of the ore is lost
 Hinstellen und mit Fackel oder Feuerbohrer zünden: verletzt Lebewesen weit im Umkreis, Blöcke bleiben ganz
 	Set it down and light it with a torch or a fire drill: it hurts living things far around and leaves blocks whole
+Händlerlager und Wasser bleiben; Sand und Kies rutschen nach.
+	Trade camps and water stay; sand and gravel slide down.
 Mit Sprengpulver holst du Erz aus dem Fels oder räumst einen ganzen Stollen auf einmal. Eine Bombe stellt man wie einen Block auf den Boden und zündet sie mit Fackel oder Feuerbohrer.
 	With blasting powder you get ore out of the rock or clear a whole tunnel at once. You set a bomb on the ground like a block and light it with a torch or a fire drill.
 Schrottbombe
@@ -46,7 +48,5 @@ Truhen, Fässer, Öfen, Maschinen, Türen und Betten gehen mit: Was darin lag, f
 	Chests, barrels, furnaces, machines, doors and beds go too: whatever they held drops out.
 Was mitgeht und was bleibt
 	What goes and what stays
-Händlerlager und Wasser bleiben; Sand und Kies rutschen nach.
-	Trade camps and water stay; sand and gravel slide down.
 Zünden
 	Lighting

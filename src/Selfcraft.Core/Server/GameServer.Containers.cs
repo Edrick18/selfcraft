@@ -148,7 +148,7 @@ public sealed partial class GameServer
         if (!_catchingUp && _tickCount % TicksPerSecond == 0)
             foreach (var s in _players.Values)
             {
-                if (s.OpenContainer is { } p && ((p.Center - s.Position).Length > ContainerReach || ContainerAt(p) is null))
+                if (s.OpenContainer is { } p && ((p.Center - s.Position).Length > ContainerReach || ContainerAt(p) is null || !PlayerMayReach(s, p)))
                     CloseContainer(s);
                 else if (s.OpenLoot is { } id && !ReachesLoot(s, id)) CloseContainer(s);
                 CheckSides(s); // GameServer.Windows.cs

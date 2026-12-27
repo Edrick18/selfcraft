@@ -220,6 +220,7 @@ public static partial class Forging
         foreach (var r in GunItems.Forgings(Parse)) yield return r; // Fernwaffen, ebenso
         foreach (var r in Content.ToolsForgings.All(Parse)) yield return r; // Paket Tools: Schere und Schraubenschlüssel
         foreach (var r in Content.OreMetals.Forgings(Parse)) yield return r; // Paket Erze: Prospektierhacken, feste Nummern (die der Gegenstände)
+        foreach (var r in Content.ProtectionItems.Forgings(Parse)) yield return r; // Paket Schutz: Vorhängeschlösser und Nägel aus Gold, Silber …
     }
 
     /// <summary>Alles, was man aus dem Barren eines neuen Materials am Amboss schmiedet.</summary>

@@ -199,7 +199,7 @@ public sealed partial class GameServer
             if (taken >= ToolRules.ShearExtra || !ToolItems.IsShears(s.Inventory.SelectedStack.Id)) return; // genug, oder zerbrochen
             ushort id = _world.GetBlock(p);
             var def = BlockRegistry.Get(id);
-            if (def.Material != BlockMaterial.Leaves || !def.Breakable || TradeForbids(s, p)) continue;
+            if (def.Material != BlockMaterial.Leaves || !def.Breakable || TradeForbids(s, p) || !ClaimAllows(s, p, ClaimRight.All)) continue;
             var tool = ItemRegistry.Tool(s.Inventory.SelectedStack);
             ushort left = LeftBehind(p, id);
             _world.SetByPlayer(p, left);

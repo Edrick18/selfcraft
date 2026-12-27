@@ -536,6 +536,7 @@ public sealed partial class GameServer
         ushort block = _world.GetBlock(pos);
         var (dx, dy, dz) = OrchardPlantMsg.Step(face);
         var at = pos.Offset(dx, dy, dz);
+        if (!ClaimAllows(s, at, ClaimRight.All)) return; // der Steckling stünde auf fremdem Land
         if (FruitTrees.IsWood(block))
         {
             if (Graft(s, pos, at, face, kind)) TakeCutting(s, at);

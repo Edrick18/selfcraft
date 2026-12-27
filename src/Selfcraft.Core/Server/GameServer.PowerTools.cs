@@ -35,7 +35,7 @@ public sealed partial class GameServer
         {
             var p = hit.Offset(ahead.X * i, ahead.Y * i, ahead.Z * i);
             if (ItemRegistry.Tool(s.Inventory.SelectedStack) is not { } tool || !WorldConstants.IsInsideHeight(p.Y)
-                || _world.GetBlock(p) != block || !HasGrown(p, block)) return;
+                || _world.GetBlock(p) != block || !HasGrown(p, block) || !ClaimAllows(s, p, Content.ClaimRight.All) || Reinforced(p)) return;
             RemoveBlock(p);
             foreach (var drop in BlockDrops.Roll(block, tool, _rng)) DropFromBlock(p, drop);
             WearSelected(s);

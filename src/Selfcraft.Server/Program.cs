@@ -15,7 +15,7 @@ public sealed class ServerConfig
     public long? Seed { get; set; }
     public int Port { get; set; } = Protocol.DefaultPort;
     public string BindAddress { get; set; } = "0.0.0.0";
-    public int MaxPlayers { get; set; } = 8;
+    public int MaxPlayers { get; set; } = 16;
 
     /// <summary>Passwort zum Beitreten; leer = keins. Es steht hier im Klartext, über das Netz geht es nie.</summary>
     public string Password { get; set; } = "";
@@ -26,6 +26,17 @@ public sealed class ServerConfig
 
     /// <summary>Namen der Spieler, die Befehle wie /zeit und /gib benutzen dürfen.</summary>
     public List<string> Admins { get; set; } = new();
+
+    /// <summary>Die Rolle neuer Spieler: visitor, limited, player, moderator oder admin.</summary>
+    public string DefaultRole { get; set; } = "player";
+
+    /// <summary>So viel Land darf ein Spieler beanspruchen (Blöcke) und in so vielen Gebieten.</summary>
+    public int ClaimAllowance { get; set; } = 3 * 32 * 32 * 32;
+
+    public int ClaimMaxAreas { get; set; } = 3;
+
+    /// <summary>Können Spieler einander verletzen? (/pvp an|aus ändert es im Spiel.)</summary>
+    public bool Pvp { get; set; } = true;
 }
 
 public static class Program
@@ -74,6 +85,10 @@ public static class Program
             ViewDistance = config.ViewDistance,
             AutosaveInterval = TimeSpan.FromSeconds(System.Math.Max(10, config.AutosaveSeconds)),
             Admins = config.Admins,
+            DefaultRole = Enum.TryParse<Selfcraft.Core.Content.PlayerRole>(config.DefaultRole, ignoreCase: true, out var role) ? role : Selfcraft.Core.Content.PlayerRole.Player,
+            ClaimAllowance = config.ClaimAllowance,
+            ClaimMaxAreas = config.ClaimMaxAreas,
+            Pvp = config.Pvp,
             NaturalWeather = true,
             ScatterSpawns = true,
         });
@@ -98,7 +113,7 @@ public static class Program
             stopped.Set();
         };
 
-        Say("Befehle: list, save, status, stop, help, außerdem zeit, gib, sag");
+        Say("Befehle: list, save, status, stop, help, außerdem zeit, gib, sag, kick, ban, unban, whitelist");
         var input = new Thread(() =>
         {
             while (!stopped.IsSet)
@@ -126,6 +141,7 @@ public static class Program
                     case "":
                         Say("list = Spieler anzeigen, save = speichern, status = Auslastung, stop = speichern und beenden");
                         Say("zeit [Stunde|tag|nacht] = Uhrzeit zeigen oder stellen, gib <Ding> <Anzahl> <Spieler>, sag <Text> = an alle");
+                        Say("kick <Spieler>, ban <Spieler> [Dauer] [Grund], unban <Spieler>, banlist, whitelist on|off|add|remove, spieler <Name> rolle <Rolle>, name frei <Spieler>, pvp an|aus");
                         break;
                     default:
                         string reply = server.RunCommand(trimmed);

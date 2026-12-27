@@ -54,7 +54,21 @@ public sealed class ServerOptions
     /// <summary>So weit (Blöcke) schickt der Server Fernland, die grobe Oberfläche hinter den Chunks; 0 schaltet es ab.</summary>
     public int FarDistance { get; init; } = FarLand.MaxDistance;
 
-    public int MaxPlayers { get; init; } = 8;
+    public int MaxPlayers { get; init; } = 16;
+
+    /// <summary>Wer die Welt selbst führt (Spiel allein oder geöffnet): Von diesem Rechner aus darf er seinen Namen neu an sich binden.</summary>
+    public string? LocalPlayer { get; init; }
+
+    /// <summary>Die Rolle neuer Spieler (Vintage Story: DefaultRoleCode).</summary>
+    public Content.PlayerRole DefaultRole { get; init; } = Content.PlayerRole.Player;
+
+    /// <summary>So viel Land darf ein Spieler beanspruchen (Blöcke) und in so vielen Gebieten.</summary>
+    public int ClaimAllowance { get; init; } = 3 * 32 * 32 * 32;
+
+    public int ClaimMaxAreas { get; init; } = 3;
+
+    /// <summary>Können Spieler einander verletzen, solange /pvp nichts anderes sagt? (Vintage Story: an.)</summary>
+    public bool Pvp { get; init; } = true;
 
     public TimeSpan AutosaveInterval { get; init; } = TimeSpan.FromMinutes(1);
 
@@ -97,7 +111,7 @@ public sealed partial class GameServer : IDisposable
 {
     public const int TicksPerSecond = 20;
     public const double ReachDistance = 6.0;
-    private static readonly Regex NamePattern = new("^[A-Za-z0-9_-]{1,16}$", RegexOptions.Compiled);
+    private static readonly Regex NamePattern = new(@"^[A-Za-z0-9_-]{1,16}\z", RegexOptions.Compiled); // \z: $ ließe einen Zeilenumbruch am Ende durch
 
     private readonly ServerOptions _options;
     private readonly List<TcpListener> _listeners = new();
@@ -331,6 +345,7 @@ public sealed partial class GameServer : IDisposable
 
         foreach (var s in _players.Values.ToList())
         {
+            if (!_players.ContainsKey(s.Id)) continue; // eben von einem anderen hinausgeworfen (/kick)
             if (s.Conn.IsClosed)
             {
                 RemovePlayer(s, s.Conn.CloseReason ?? "Verbindung getrennt");
@@ -397,13 +412,14 @@ public sealed partial class GameServer : IDisposable
     }
 
     /// <summary>Version, Name und Passwort sind geprüft (GameServer.Access.cs).</summary>
-    private void Join(Connection conn, HelloMsg hello)
+    private void Join(Connection conn, HelloMsg hello, string? key = null)
     {
         string? error = null;
         if (_players.Values.Any(p => p.Name.Equals(hello.PlayerName, StringComparison.OrdinalIgnoreCase)))
             error = "Ein Spieler mit diesem Namen ist schon da";
         else if (_players.Count >= _options.MaxPlayers)
             error = "Server ist voll";
+        else error = ProtectionRefusal(hello.PlayerName, key); // Sperre und Gästeliste (Content/Protection)
 
         if (error is not null)
         {
@@ -412,7 +428,7 @@ public sealed partial class GameServer : IDisposable
         }
         conn.Trust(); // ab jetzt darf das Spiel alles schicken, was ein Spiel schickt
 
-        bool admin = _options.Admins.Any(a => a.Equals(hello.PlayerName, StringComparison.OrdinalIgnoreCase));
+        bool admin = RoleOfName(hello.PlayerName) == Content.PlayerRole.Admin;
         var s = new PlayerSession(_nextPlayerId++, hello.PlayerName, conn, _info.Settings) { IsAdmin = admin, Look = hello.Look, JoinedAt = _tickCount, View = ViewRange.Grant(ViewRange.Start, _options.ViewDistance) };
         List<ItemStack> homeless = []; // was im gespeicherten Stand keinen Platz mehr findet
         AttachBags(s); // GameServer.Bags.cs
@@ -475,6 +491,7 @@ public sealed partial class GameServer : IDisposable
             other.Conn.Send(new PlayerJoinedMsg(s.Id, s.Name, s.Position, s.Yaw, s.Pitch, s.Look));
         }
         _players.Add(s.Id, s);
+        if (key is not null) BindIdentity(s, key); // beim Anmelden schon ausgewiesen (Content/Protection)
         JoinContent(s, saved?.Content); // erst jetzt findet ein Paket den Spieler
         FillStarts(); // für den nächsten, der neu dazukommt oder ohne Bett stirbt (GameServer.StartPlaces.cs)
         if (saved?.Aboard == true) ReturnAboard(s);
@@ -539,6 +556,7 @@ public sealed partial class GameServer : IDisposable
 
     private void Handle(PlayerSession s, IMessage msg)
     {
+        if (VisitorKeptFrom(s, msg)) return; // Content/Protection
         switch (msg)
         {
             case MoveMsg m:
@@ -559,7 +577,7 @@ public sealed partial class GameServer : IDisposable
                 s.Inventory.Select(sel.Slot);
                 break;
             case ChatSendMsg chat:
-                HandleChat(s, chat.Text.Trim());
+                HandleChat(s, Content.ChatText.Clean(chat.Text)); // eine Zeile, keine Steuerzeichen
                 break;
             case EditSignMsg sign:
                 HandleEditSign(s, sign);
@@ -781,8 +799,17 @@ public sealed partial class GameServer : IDisposable
         }
     }
 
-    /// <summary>In Reichweite, und darf er dort etwas anrühren? Händlerlager sind geschützt (Content/Trade); nur ansehen: <see cref="InRange"/>.</summary>
-    private bool InReach(PlayerSession s, BlockPos pos) => InRange(s, pos) && !TradeForbids(s, pos);
+    /// <summary>
+    /// In Reichweite und Sicht, und darf er dort etwas anrühren? Händlerlager sind geschützt (Content/Trade), Land und Schlösser auch (Content/Protection);
+    /// nur ansehen: <see cref="InRange"/>.
+    /// </summary>
+    private bool InReach(PlayerSession s, BlockPos pos) => InRange(s, pos) && InSight(s, pos) && !TradeForbids(s, pos) && MayTouch(s, pos, Content.ClaimRight.All, locks: true);
+
+    /// <summary>Rechtsklick und Behälter öffnen: Es reicht das Recht, etwas zu benutzen (Vintage Story: use).</summary>
+    private bool InReachUse(PlayerSession s, BlockPos pos) => InRange(s, pos) && InSight(s, pos) && !TradeForbids(s, pos) && MayTouch(s, pos, UseNeeds(pos), locks: true);
+
+    /// <summary>Abbauen: ein Schloss hält nicht vom Schlagen ab, nur die Verstärkung nimmt die Schläge auf.</summary>
+    private bool InReachBreak(PlayerSession s, BlockPos pos) => InRange(s, pos) && InSight(s, pos) && !TradeForbids(s, pos) && MayTouch(s, pos, Content.ClaimRight.All, locks: false);
 
     private bool InRange(PlayerSession s, BlockPos pos)
     {
@@ -795,13 +822,14 @@ public sealed partial class GameServer : IDisposable
         ushort current = _world.GetBlock(pos);
         var def = BlockRegistry.Get(current);
         bool ok = !s.Dead && WorldConstants.IsInsideHeight(pos.Y) && _world.HasChunk(pos.Chunk)
-                  && current != BlockIds.Air && def.Breakable && InReach(s, pos)
+                  && current != BlockIds.Air && def.Breakable && InReachBreak(s, pos)
                   && (Creative(s) || BlockDrops.CanHarvest(def, ItemRegistry.Tool(s.Inventory.SelectedStack))); // falsches oder zu schwaches Werkzeug prallt ab
         if (!ok)
         {
             s.Conn.Send(new BlockChangedMsg(pos, current));
             return;
         }
+        if (ProtectionBreak(s, pos, current)) return; // verstärkt: ein Punkt weg, der Block bleibt (Content/Protection)
         if (Creative(s))
         {
             BreakCreative(s, pos, current); // Content/Modes/GameServer.Modes.cs
@@ -930,7 +958,8 @@ public sealed partial class GameServer : IDisposable
             if (ItemRegistry.Tool(s.Inventory.SelectedStack.Id)?.Form != ToolForm.BroadShovel) return; // zerbrochen
             ushort id = _world.GetBlock(p);
             var def = BlockRegistry.Get(id);
-            if (def.Material != BlockMaterial.Soil || !def.Breakable || def.NeedsSupport && !SnowLayers.Is(id)) continue;
+            if (def.Material != BlockMaterial.Soil || !def.Breakable || def.NeedsSupport && !SnowLayers.Is(id)
+                || !ClaimAllows(s, p, Content.ClaimRight.All) || Reinforced(p)) continue;
             ushort left = LeftBehind(p, id);
             _world.SetByPlayer(p, left);
             BroadcastBlock(p, left);
@@ -1040,6 +1069,7 @@ public sealed partial class GameServer : IDisposable
 
     private void HandlePlace(PlayerSession s, BlockPos pos, byte slot, byte face, PlaceSpot spot)
     {
+        if (KeptOffClaims(s, pos, () => HandlePlace(s, pos, slot, face, spot))) return; // Content/Protection
         ushort current = _world.GetBlock(pos);
         s.UseSpot = spot;
         if (slot < Inventory.FirstContent && SurfaceOver(pos, s.Inventory[slot].Id) is { } surface)
@@ -1241,6 +1271,7 @@ public sealed partial class GameServer : IDisposable
     private void BroadcastBlock(BlockPos pos, ushort id)
     {
         ForgetHolderTimer(pos, id);
+        ProtectionBlockChanged(pos, id); // weg ist weg, auch die Verstärkung
         ScheduleWater(pos);
         ForgetSoil(pos, id);
         ForgetUnderSnow(pos, id); // Paket Weather
@@ -1301,10 +1332,12 @@ public sealed partial class GameServer : IDisposable
         var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0) return "";
         string cmd = parts[0].ToLowerInvariant();
+        if (IsProtectionCommand(cmd)) return ProtectionCommand(sender, parts, line);
         switch (cmd)
         {
             case "hilfe":
             case "help":
+                sender?.Conn.Send(new ChatMsg(ChatKind.Reply, ProtectionHelp));
                 return admin
                     ? "Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben|zuschauen [Spieler]"
                     : "Befehle: /wer, /zeit, /temperatur, /regel [Name], /leben, /karte, /feuer, /rezepte";
@@ -1979,7 +2012,7 @@ public sealed partial class GameServer : IDisposable
         public (BlockPos At, int Facing)? Chair { get; set; }
         public Vec3d SatFrom { get; set; }
         public MarkBook Marks { get; } = new(); // Marker und Erzproben (GameServer.Marks.cs)
-        public bool IsAdmin { get; init; }
+        public bool IsAdmin { get; set; } // eine Rolle kann sich im Spiel ändern
         public HashSet<ChunkPos> Sent { get; } = new();
         public List<ChunkPos> Wanted { get; } = new();
         public (int X, int Z)? WantedCenter { get; set; }

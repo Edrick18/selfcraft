@@ -868,7 +868,7 @@ public static class Recipes
         : want == AnyGear ? [ItemIds.Gear, ItemIds.CastIronGear]
         : want == AnyPlanks ? Trees.AllPlanks
         : want == AnyBoard ? Boards.All
-        : want == AnyNails ? Nails.All
+        : want == AnyNails ? [.. Nails.All, .. Content.ProtectionItems.ExtraNails]
         : want == AnyClay ? [ItemIds.ClayBall, ItemIds.RedClayBall]
         : want == AnyBerry ? BerryItems.Berries
         : want == ItemIds.Hide ? [ItemIds.Hide, Content.Chemistry.ChemistryItems.Pelt]

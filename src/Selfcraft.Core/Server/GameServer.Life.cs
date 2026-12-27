@@ -31,7 +31,7 @@ public sealed partial class GameServer
             if (mown >= Metals.ScytheReach || ItemRegistry.Tool(s.Inventory.SelectedStack.Id)?.Kind != ToolKind.Scythe) return;
             var p = new BlockPos(hit.X + fx * row + sx * side, hit.Y, hit.Z + fz * row + sz * side);
             ushort id = _world.GetBlock(p);
-            if (!Mowable(id)) continue;
+            if (!Mowable(id) || !ClaimAllows(s, p, Content.ClaimRight.All)) continue;
             _world.SetByPlayer(p, BlockIds.Air);
             BroadcastBlock(p, BlockIds.Air);
             foreach (var drop in Farming.CropOf(id) is not null ? RollCropDrops(p, id) : BlockDrops.Roll(id, tool, _rng))

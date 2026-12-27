@@ -6,8 +6,6 @@ Werkzeug und Waffen
 	Tools and weapons
 Saatgut, Setzlinge, Heilkräuter
 	Seeds, saplings, medicinal herbs
-alles
-	everything
 # {0} Percent(b.Spoil)
 Essen verdirbt mit {0}
 	Food spoils at {0}

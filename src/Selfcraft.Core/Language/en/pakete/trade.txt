@@ -216,10 +216,6 @@ Noch nichts gewählt
 # {0} offer.Stock
 noch {0}-mal
 	{0}× left
-Nordosten
-	northeast
-Nordwesten
-	northwest
 Probe
 	=
 Rohstoffhändler
@@ -240,10 +236,6 @@ Steht in den Lagern der Händler; Rechtsklick handelt mit ihm; herstellen kann m
 	Stands in the traders' camps; right-click to trade; cannot be crafted
 Säule
 	Pillar
-Südosten
-	southeast
-Südwesten
-	southwest
 verkauft
 	sold
 vessel

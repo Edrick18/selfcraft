@@ -79,6 +79,24 @@ public sealed partial class GameServer
         return net;
     }
 
+    /// <summary>
+    /// Dasselbe Lager, aber nur mit den Behältern und Fertigern, an die <paramref name="may"/> heran darf (Content/Protection). Der Inhalt einer
+    /// Speicherzelle steht am Ort ihres Laufwerks.
+    /// </summary>
+    private StorageNet Only(StorageNet net, Func<BlockPos, bool> may)
+    {
+        if (_protection.Claims.Count == 0 && _protection.Reinforced.Count == 0) return net;
+        var seen = new StorageNet { TerminalTier = net.TerminalTier };
+        seen.Chests.AddRange(net.Chests.Where(c => may(c.Pos)));
+        seen.Inputs.AddRange(net.Inputs.Where(c => may(c.Pos)));
+        seen.Outputs.AddRange(net.Outputs.Where(c => may(c.Pos)));
+        seen.Crafters.AddRange(net.Crafters.Where(may));
+        seen.Cells.UnionWith(net.Cells.Where(key => may(CellStoreOf(key).Pos)));
+        seen.Nodes.UnionWith(net.Nodes);
+        seen.ByRadio.UnionWith(net.ByRadio);
+        return seen;
+    }
+
     private bool IsNode(BlockPos p) =>
         WorldConstants.IsInsideHeight(p.Y) && _world.IsLoaded(p.X, p.Y, p.Z) && BlockRegistry.IsStorageNode(_world.GetBlock(p));
 
@@ -170,7 +188,7 @@ public sealed partial class GameServer
     private void SendTerminal(PlayerSession s, bool force = false)
     {
         if (s.OpenTerminal is not { } pos) return;
-        var net = NetworkAt(pos);
+        var net = Only(NetworkAt(pos), p => PlayerMayReach(s, p));
         SendCrafting(s, net, force); // Zellen, Fertiger und Aufträge (GameServer.Cells.Terminal.cs)
         var msg = TerminalState(pos, net);
         if (!force && msg.Equals(s.LastTerminal)) return;
@@ -197,7 +215,7 @@ public sealed partial class GameServer
 
     /// <summary>Das Lager am offenen Brett; ohne Strom hat ein Funkbrett keines (alles leer, nichts geht hinein).</summary>
     private StorageNet? OpenNet(PlayerSession s) =>
-        s.OpenTerminal is { } pos && BlockRegistry.TerminalTier(_world.GetBlock(pos)) > 0 ? NetworkAt(pos) : null;
+        s.OpenTerminal is { } pos && BlockRegistry.TerminalTier(_world.GetBlock(pos)) > 0 ? Only(NetworkAt(pos), p => PlayerMayReach(s, p)) : null;
 
     private void HandleTerminalClick(PlayerSession s, TerminalClickMsg m)
     {
@@ -385,11 +403,12 @@ public sealed partial class GameServer
         foreach (var input in net.Inputs)
         {
             bool changed = false;
+            var into = Only(net, p => MachineMayReach(p, input.Pos)); // aus einem geschützten Eingang nur in Truhen, die dazu gehören
             for (int i = 0; i < input.Slots.Length; i++)
             {
                 var st = input.Slots[i];
                 if (st.IsEmpty || !RuleFits(input, st.Id)) continue;
-                var rest = StoreInto(net, st);
+                var rest = StoreInto(into, st);
                 if (rest.Count != st.Count) { input.Slots[i] = rest; changed = true; }
             }
             if (changed) UpdateViewers(input);
@@ -402,7 +421,7 @@ public sealed partial class GameServer
             bool changed = false;
             while (missing > 0)
             {
-                int moved = MoveFromStorage(net, id, System.Math.Min(missing, ItemRegistry.MaxStack(id)), output.Insert);
+                int moved = MoveFromStorage(Only(net, p => MachineMayReach(output.Pos, p)), id, System.Math.Min(missing, ItemRegistry.MaxStack(id)), output.Insert);
                 if (moved == 0) break;
                 missing -= moved;
                 changed = true;

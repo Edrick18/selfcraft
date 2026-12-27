@@ -36,6 +36,12 @@ public sealed partial class GameServer
             return;
         }
 
+        if (Reinforced(pos))
+        {
+            Deny(s, "Verstärkte Blöcke lassen sich nicht meißeln."); // Vintage Story ebenso
+            return;
+        }
+
         // Nie das Feld im Chunk verändern: neue Form, dann ersetzen
         var bits = (byte[])(_world.ShapeAt(pos) ?? Chiseled.Full()).Clone();
         if (Chiseled.Carve(bits, m.X, m.Y, m.Z, m.Width) == 0) return;

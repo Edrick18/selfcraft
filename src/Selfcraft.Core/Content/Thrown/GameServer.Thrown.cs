@@ -87,8 +87,8 @@ public sealed partial class GameServer
         _entities.Remove(e);
         EmitSound(Sound.StepSnow, at, 0.8f, 1.4f);
         if (Untouchable(target)) return; // kreativ und beim Zuschauen schubst nichts
-        if (e.Item.Id == ThrownItems.StoneSnowball
-            && !HurtPlayer(target, e.Shot!.Damage, DamageCause.Creature, target.Position - dir, DamageType.Blunt, shot: true)) return;
+        if (e.Item.Id == ThrownItems.StoneSnowball && PvpOn
+            && !HurtPlayer(target, e.Shot!.Damage, DamageCause.Player, target.Position - dir, DamageType.Blunt, shot: true)) return;
         if (!target.Carried && target.SleepPos is null && target.Chair is null)
             target.Conn.Send(new KnockbackMsg(new Vec3d(dir.X, 0.6, dir.Z)));
     }
@@ -100,7 +100,7 @@ public sealed partial class GameServer
         if (!_players.TryGetValue(player, out var s) || s.Dead || s.SleepPos is not null) return;
         if (s.Inventory.SelectedStack.Id != ThrownItems.StrawDummy || !InReach(s, on) || !BlockRegistry.IsSolid(_world.GetBlock(on))) return;
         var foot = on.Offset(0, 1, 0);
-        if (TradeForbids(s, foot)) return; // auch nicht auf den Tresen eines Händlers
+        if (TradeForbids(s, foot) || !ClaimAllows(s, foot, Content.ClaimRight.All) || !ClaimAllows(s, foot.Offset(0, 1, 0), Content.ClaimRight.All)) return; // auch nicht auf den Tresen eines Händlers oder fremdes Land
         foreach (var p in (BlockPos[])[foot, foot.Offset(0, 1, 0)])
             if (_world.GetBlock(p) is var id && (BlockRegistry.IsSolid(id) || BlockRegistry.IsLiquid(id)))
             {
@@ -122,7 +122,7 @@ public sealed partial class GameServer
     public void TakeDummy(int player, int entity)
     {
         if (!_players.TryGetValue(player, out var s) || s.Dead || s.SleepPos is not null) return;
-        if (_entities.Get(entity) is not { Removed: false, Kind: ThrownKinds.Dummy } e || !ReachesThrown(s, e)) return;
+        if (_entities.Get(entity) is not { Removed: false, Kind: ThrownKinds.Dummy } e || !ReachesThrown(s, e) || !MayHandle(s, e.Body.Position, Content.ClaimRight.Use)) return;
         _entities.Remove(e);
         GiveOrDrop(s, new ItemStack(ThrownItems.StrawDummy, 1), e.Body.Position + new Vec3d(0, 1, 0));
         EmitSound(Sound.Pickup, e.Body.Position);
@@ -152,6 +152,7 @@ public sealed partial class GameServer
         var held = s.Inventory.SelectedStack;
         var strike = Combat.StrikeOf(held, GunStats.Of(held, _guns));
         var eye = s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0);
+        if (e.Kind == ThrownKinds.Dummy && !ClaimAllows(s, e.Body.Position.ToBlockPos(), Content.ClaimRight.All)) return; // fremde Strohpuppe
         if (Melee.Gap(s.Position, eye.Y, e.Body.Position, half, height) > strike.Blow.Reach + Melee.Slack) return;
         if (!Melee.Sees(_world, eye, Hunting.Direction(s.Yaw, s.Pitch), e.Body.Position, half, height)) return;
         s.AttackCooldown = strike.Blow.Seconds - AttackSlack;

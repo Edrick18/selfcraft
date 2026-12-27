@@ -3807,8 +3807,6 @@ schmelzen und gießen
 	melt and cast
 schmiedbar
 	workable
-schmieden
-	forge
 # {0} Forging.WorkableFrom(smith):0
 Schmieden: in der Esse (Feld „Erhitzen“) auf mindestens {0} °C bringen und mit Rechtsklick auf den Amboss legen
 	Forging: heat it to at least {0} °C in the forge (“Heat” slot) and right-click the anvil to put it on

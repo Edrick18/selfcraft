@@ -1090,6 +1090,7 @@ public partial class GameSession : Node3D
             if (IsPollinated(hit.Block, id)) state += (state.Length > 0 ? " · " : "") + "bestäubt"; // GameSession.Hives.cs
             if (ShroomLine(hit.Block, id) is { Length: > 0 } shrooms) state = shrooms + (state.Length > 0 ? "\n" + state : ""); // Pilzzucht (GameSession.Shrooms.cs)
             if (OrchardLine(hit.Block, id) is { Length: > 0 } fruit) state = fruit; // Obstbaum (content/Orchard.cs)
+            if (ReinforcementLine(hit.Block) is { Length: > 0 } guard) state = guard + (state.Length > 0 ? "\n" + state : ""); // content/Protection.cs
             _hud.SetLookAt(def.Name, BlockMaterials.Icon(id), need, state);
 
             // Acker (oder Pflanze darauf): Nährstoffe beim Server nachfragen und als Balken zeigen

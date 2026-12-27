@@ -136,6 +136,7 @@ public static class FireTests
             using (var server = new GameServer(Options()))
             {
                 server.Start();
+                server.NoSightForTest = true; // greift auch durch Wände: hier geht es um anderes
                 server.Info.Settings.FireSpread = false; // Funken der Brenngrube prüft BlazeTests
                 using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
                 void Pump() => a.Poll(_ => { });
@@ -301,6 +302,7 @@ public static class FireTests
             using (var server = new GameServer(Options()))
             {
                 server.Start();
+                server.NoSightForTest = true; // greift auch durch Wände: hier geht es um anderes
                 using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
                 void Pump() => a.Poll(_ => { });
                 Assert.Eventually(() => a.World.HasChunk(vesselPos.Chunk), Pump, "Chunk");

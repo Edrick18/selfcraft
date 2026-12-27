@@ -34,6 +34,7 @@ public static class SleepWorkTests
                 SpawnCreatures = false, QuickIgnite = true,
             });
             Server.Start();
+            Server.NoSightForTest = true; // greift auch durch Wände: hier geht es um anderes
             Server.Info.Settings.FireSpread = wildfire;
             Anna = GameClient.Connect("127.0.0.1", Server.Port, "Anna", TimeSpan.FromSeconds(10));
             if (second) Bert = GameClient.Connect("127.0.0.1", Server.Port, "Bert", TimeSpan.FromSeconds(10));

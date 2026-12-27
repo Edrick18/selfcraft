@@ -1,7 +1,5 @@
 Die Karte zeichnet sich von selbst: Was um dich herum schon einmal zu sehen war, steht darauf, so wie es von oben aussieht. Der Rest bleibt leeres Papier. Baust du ein Haus oder fällst einen Baum, zieht sie nach.
 	The map draws itself: everything around you that has been in view at some point appears on it, just as it looks from above. The rest stays blank paper. If you build a house or fell a tree, the map catches up.
-Taste
-	Key
 große Karte; M oder Esc schließt sie
 	Large map; M or Esc closes it
 F6

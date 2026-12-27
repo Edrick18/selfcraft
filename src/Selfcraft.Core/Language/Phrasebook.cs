@@ -371,6 +371,7 @@ public sealed class Phrasebook
                 }
                 if (need == Need.One && p.Moves && hole == p.Holes.Length - 1 && Tail(value) is not null) return Fit.No; // „Helm aus Bronze (156/156)“: Die Klammer gehört hinter den Helm
                 if (need == Need.One && Array.Exists(Loose, value.Contains) || need == Need.Sentence && value.IndexOf(". ", StringComparison.Ordinal) is var stop and >= 0 && stop < value.Length - 2) return Fit.Never;
+                if (need == Need.Sentence && value is [.., '.'] && hole < p.Holes.Length - 1 && p.Texts[hole + 1].StartsWith(' ')) return Fit.No; // „… hinterlässt {1} {2}.“: ein Satzende gehört nicht zwischen zwei Lücken
                 string? whole = p.SenseOf(hole) is { } other && other != sense ? book.Kept(value, other) is { Whole: true } meant ? meant.Text : null : Whole(value);
                 if (whole is null && need != Need.Nothing) return Fit.No;
                 parts[hole] = (value, whole ?? Partly(value), whole is not null);

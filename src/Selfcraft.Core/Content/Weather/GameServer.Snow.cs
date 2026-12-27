@@ -79,14 +79,14 @@ public sealed partial class GameServer
     private bool PushSnow(PlayerSession s, BlockPos pos)
     {
         int layers = SnowLayers.Of(_world.GetBlock(pos));
-        if (layers == 0) return false;
+        if (layers == 0 || !MayTouch(s, pos, Content.ClaimRight.All, locks: false)) return false; // Schaufeln ist Abbauen (Content/Protection)
         var (dx, dz) = Facings.Dir(Doors.FacingFromYaw(s.Yaw));
         int side = _rng.Next(2) * 2 - 1;
         var ahead = pos.Offset(dx, 0, dz);
-        int left = Pile(ahead, layers);
+        int left = Pile(s, ahead, layers);
         var around = left < layers ? ahead : pos; // der Rest weicht neben dem Ziel aus; geht dorthin nichts, neben die Quelle
-        if (left > 0) left = Pile(around.Offset(-dz * side, 0, dx * side), left);
-        if (left > 0) left = Pile(around.Offset(dz * side, 0, -dx * side), left);
+        if (left > 0) left = Pile(s, around.Offset(-dz * side, 0, dx * side), left);
+        if (left > 0) left = Pile(s, around.Offset(dz * side, 0, -dx * side), left);
         if (left == layers) return false;
         SetSnow(pos, left);
         if (!Creative(s)) WearSelected(s);
@@ -98,7 +98,7 @@ public sealed partial class GameServer
     /// Schnee an diese Stelle häufen; in der Luft fällt er bis auf den Grund, im Wasser ist er weg. Gibt zurück, wie viele Schichten
     /// keinen Platz hatten.
     /// </summary>
-    private int Pile(BlockPos cell, int amount)
+    private int Pile(PlayerSession by, BlockPos cell, int amount)
     {
         for (int drop = 0; drop < 16; drop++, cell = cell.Offset(0, -1, 0))
         {
@@ -120,7 +120,7 @@ public sealed partial class GameServer
             if (Roofs.Is(below)) room = 1 - have; // Dächer tragen nur eine Schicht
             else if (SomeoneIn(cell, SnowLayers.SnowBlock)) room--; // niemanden einmauern
             int take = System.Math.Min(room, amount);
-            if (take <= 0) return amount;
+            if (take <= 0 || !ClaimAllows(by, cell, Content.ClaimRight.All)) return amount; // nicht auf fremdes Land
             if (have == 0) Bury(cell, id);
             SetPlant(cell, SnowLayers.Block(have + take));
             return amount - take;

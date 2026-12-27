@@ -320,6 +320,7 @@ public static class BandTests
         {
             Server = new GameServer(MechanicsTests.Options(Dir));
             Server.Start();
+            Server.NoSightForTest = true; // greift auch durch Wände: hier geht es um anderes
             Client = GameClient.Connect("127.0.0.1", Server.Port, "Anna", TimeSpan.FromSeconds(10));
             Origin = MechanicsTests.Area(Client, Pump).Offset(0, 0, 2);
             TestSite.Clear(Server, Client, Origin.Offset(-4, -3, -6), Origin.Offset(26, 24, 10), Pump); // die langen Reihen reichen in die Birken nebenan

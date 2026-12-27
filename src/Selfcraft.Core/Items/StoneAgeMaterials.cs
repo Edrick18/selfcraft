@@ -359,8 +359,9 @@ public static class StoneAgeMaterials
         foreach (var m in Added)
         {
             ushort Item(StoneAgePart p) => Id(m.Stuff, p);
+            // Die Rezeptnummer ist die Kennung des Ergebnisses; 1620 (der Obsidianpfeil) gehört aber dem Zerlegen des Barschs (FishItems.CutRecipe)
             Recipe Make(StoneAgePart output, string shape, params ushort[] inputs) =>
-                new(Item(output), new ItemStack(Item(output), 1), inputs) { Shape = shape };
+                new(Item(output) == FishItems.CutRecipe(FishKind.Perch) ? 1599 : Item(output), new ItemStack(Item(output), 1), inputs) { Shape = shape };
             ushort stick = ItemIds.Stick, bone = ItemIds.Bone, cord = ItemIds.Cordage, chunk = Item(StoneAgePart.Chunk);
 
             yield return Make(StoneAgePart.Knife, "#/#", Item(StoneAgePart.Blade), stick);

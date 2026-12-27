@@ -24,6 +24,7 @@ public enum DamageCause : byte
     Lightning, // vom Blitz getroffen (Content/Modes)
     Heatstroke, // Hitzschlag
     Trap, // Fallgrube einer alten Anlage (Content/Explore)
+    Player,    // von einem Mitspieler erschlagen (Content/Protection)
 }
 
 /// <summary>
@@ -460,6 +461,7 @@ public sealed class Vitals
         DamageCause.Explosion => "bei einer Sprengung umgekommen",
         DamageCause.Heatstroke => "am Hitzschlag gestorben",
         DamageCause.Trap => "in eine Falle geraten",
+        DamageCause.Player => "von einem Mitspieler erschlagen",
         _ => "gestorben",
     };
 }

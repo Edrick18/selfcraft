@@ -211,7 +211,11 @@ public static class ElectricDeviceTests
         g.Idle(2500); // die Kontrolle läuft alle zwei Sekunden
         double Kept(BlockPos p, int from) => (g.Slots(p)[0].Data - from) / (days * Farming.MinutesPerDay);
         Assert.True(Kept(cold, c0) is > 0.9 and < 1.1, $"im Kühlschrank vergeht für das Fleisch kaum Zeit ({Kept(cold, c0):0.00})");
-        Assert.True(Math.Abs(Kept(warm, w0) - Kept(chest, t0)) < 0.03 && Kept(warm, w0) < 0.9, $"ohne Strom wie die Truhe daneben ({Kept(warm, w0):0.00}, {Kept(chest, t0):0.00})");
+        // Den Verderb rechnet der Server mit einer Temperatur, die er sich je Behälter eine Weile merkt: nach dem Tagessprung noch die alte oder schon die neue.
+        // Darum hier die Geschwindigkeit selbst vergleichen und nur prüfen, dass der Sprung bei beiden fast ganz zählt.
+        double warmRate = g.Server.StoreClimateAt(warm)!.Value.Rate, chestRate = g.Server.StoreClimateAt(chest)!.Value.Rate;
+        Assert.True(Math.Abs(warmRate - chestRate) < 0.01, $"ohne Strom wie die Truhe daneben ({warmRate:0.00}, {chestRate:0.00})");
+        Assert.True(Kept(warm, w0) < 0.5 && Kept(chest, t0) < 0.5, $"draußen und ohne Strom hält nichts den Tag auf ({Kept(warm, w0):0.00}, {Kept(chest, t0):0.00})");
 
         // Strom weg: er kühlt nicht mehr
         g.Server.SetBatteryForTest(battery, 0);

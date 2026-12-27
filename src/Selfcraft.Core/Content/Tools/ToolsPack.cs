@@ -140,7 +140,7 @@ public sealed class ToolsPack : ContentPack
         ToolItems.Grindstone => "Aus Sandstein oder Tonstein mit dem Meißel. Der Stein des Schleifrads.",
         ToolItems.Wheel => "Braucht Kraft von einer Welle. Ein hauendes oder stechendes Werkzeug aus Metall davor gehalten wird geschliffen.",
         ToolItems.WormGrunter => "Ein gekerbter Stock. Mit einem Stock in der Nebenhand, geduckt auf bloßem Boden, holt er Regenwürmer herauf.",
-        ToolItems.PlumbAndSquare => "Lot und Winkel zum Verstärken von Blöcken. Verstärken kann man noch nicht.",
+        ToolItems.PlumbAndSquare => "Lot und Winkel zum Verstärken von Blöcken: Rechtsklick verstärkt mit Nägeln oder Steinen aus dem Gepäck, linke Taste nimmt die Verstärkung ab.",
         _ => null,
     };
 
@@ -175,9 +175,10 @@ public sealed class ToolsPack : ContentPack
                 + "was geholt ist, ist erst sieben Tage nach dem letzten Fang wieder da."),
             LexiconPart.Recipes(ToolItems.WormGrunter),
             LexiconPart.Heading("Lot und Winkel"),
-            LexiconPart.Text("Das Verstärken von Blöcken gibt es noch nicht; Lot und Winkel liegen dafür bereit."),
+            LexiconPart.Text("Rechtsklick auf einen Block verstärkt ihn mit Material aus dem Gepäck, die linke Taste nimmt die Verstärkung wieder ab. Alles Weitere steht "
+                + "auf der Seite „Verstärken, Schloss und Land“."),
             LexiconPart.Recipes(ToolItems.PlumbAndSquare),
-            LexiconPart.See("guide:werkzeuge", "guide:amboss", "guide:giesskanne"));
+            LexiconPart.See("guide:schutz", "guide:werkzeuge", "guide:amboss", "guide:giesskanne"));
     }
 
     // ---------------- Server ----------------

@@ -150,7 +150,8 @@ public sealed partial class GameServer
     /// <summary>Er sieht sich um, redet, markiert die Karte und lenkt seinen Flug; alles andere fasst die Welt an.</summary>
     private static bool SpectatorMay(IMessage msg) => msg is MoveMsg or ChatSendMsg or ViewDistanceMsg or FarWishMsg or ClimateMapWishMsg
         or CloseInventoryMsg or CloseSideMsg or ComfortSettingsMsg or QuickMarkMsg or EditMarkMsg or SelectSlotMsg or FlyMsg
-        or ChooseClassMsg; // die eigene Klasse zu wählen, fasst nichts an
+        or ChooseClassMsg // die eigene Klasse zu wählen, fasst nichts an
+        or Content.IdentityAnswerMsg or Content.ProtectAskMsg; // der Ausweis bindet den Namen auch beim Zuschauer, Ansehen ändert nichts (Content/Protection)
 
     /// <summary>Nichts geschieht; das Spiel bekommt, was wirklich dasteht.</summary>
     private void RefuseSpectator(PlayerSession s, IMessage msg)

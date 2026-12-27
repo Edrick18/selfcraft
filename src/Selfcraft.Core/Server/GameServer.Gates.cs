@@ -86,6 +86,7 @@ public sealed partial class GameServer
     {
         if (Gates.IsLift(id) && ExtendLift(s, pos, id)) return;
         if (PortalAt(pos) is not { } portal) return;
+        if (!PlayerMayPass(s, portal)) { Deny(s, "Dieser Block ist verschlossen."); return; } // ein Schloss an einem anderen Flügel oder Feld
         bool open = !PortalOpen(portal);
         MovePortal(portal, open);
         DoorByHand(pos, open); // der Türantrieb lässt sie vorerst so

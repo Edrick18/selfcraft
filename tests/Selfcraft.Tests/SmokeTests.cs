@@ -121,6 +121,7 @@ public static class SmokeTests
                 WorldDirectory = dir, Port = 0, BindAddress = IPAddress.Loopback, Seed = 4711, ViewDistance = 2, Admins = ["Anna"], SpawnCreatures = false, QuickIgnite = true, FireSpeed = fire, NaturalWeather = weather,
             });
             Server.Start();
+            Server.NoSightForTest = true; // greift auch durch Wände: hier geht es um anderes
             Anna = GameClient.Connect("127.0.0.1", Server.Port, "Anna", TimeSpan.FromSeconds(10));
             if (two) Bernd = GameClient.Connect("127.0.0.1", Server.Port, "Bernd", TimeSpan.FromSeconds(10));
             Feet = Anna.StartPosition.ToBlockPos();

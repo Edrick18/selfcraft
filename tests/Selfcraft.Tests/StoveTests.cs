@@ -186,6 +186,7 @@ public static class StoveTests
                 ViewDistance = 2, Admins = ["Anna"], SpawnCreatures = false, FireSpeed = 30, QuickIgnite = true,
             });
             Server.Start();
+            Server.NoSightForTest = true; // greift auch durch Wände: hier geht es um anderes
             Anna = GameClient.Connect("127.0.0.1", Server.Port, "Anna", TimeSpan.FromSeconds(10));
             Feet = Anna.StartPosition.ToBlockPos();
             Wait(() => Anna.World.HasChunk(Feet.Chunk), "Chunk");

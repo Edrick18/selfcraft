@@ -181,9 +181,10 @@ public sealed partial class GameServer
             ushort id = _world.GetBlock(p);
             if (!Trees.IsLog(id))
             {
-                _leafFall.Enqueue(p);
+                if (ClaimAllows(s, p, Content.ClaimRight.All)) _leafFall.Enqueue(p);
                 continue;
             }
+            if (!ClaimAllows(s, p, Content.ClaimRight.All) || AbsorbHit(s, p)) continue; // fremdes Land bleibt, Verstärktes verliert einen Punkt
             RemoveBlock(p);
             DropHives(p); // Getränke, Teil 5
             if (!harvest) continue;

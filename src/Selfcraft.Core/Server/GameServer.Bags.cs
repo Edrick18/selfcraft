@@ -75,6 +75,7 @@ public sealed partial class GameServer
     /// <summary>Eine stehende Tasche aufnehmen: in einen freien Taschenplatz, eine leere sonst in die Hand.</summary>
     private void TakeUpBag(PlayerSession s, BlockPos pos)
     {
+        if (Reinforced(pos)) { Deny(s, "Erst die Verstärkung abnehmen."); return; } // Vintage Story: nicht aufzunehmen
         if (ContainerAt(pos) is not { } c) return;
         bool free = Enumerable.Range(Inventory.FirstBag, Inventory.BagSlots).Any(b => s.Inventory[b].IsEmpty);
         if (!free && !c.IsEmpty)

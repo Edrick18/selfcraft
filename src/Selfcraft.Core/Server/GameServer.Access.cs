@@ -24,7 +24,8 @@ public sealed partial class GameServer
         public IPAddress From { get; } = from;
         public DateTime Since { get; } = DateTime.UtcNow;
 
-        public HelloMsg? Hello; // gesetzt, sobald die Passwortfrage gestellt ist
+        public HelloMsg? Hello; // gesetzt, sobald die Passwortfrage oder die Frage nach dem Ausweis gestellt ist
+        public bool Proving;    // wartet auf den Ausweis (Content/Protection)
         public PasswordLock? Asked;
         public byte[] Nonce = [];
         public string? Refusal; // Absage, die noch wartet
@@ -145,7 +146,7 @@ public sealed partial class GameServer
     {
         // Die Absage nach einem falschen Passwort wartet; so lange bleibt der Platz belegt, auch wenn der andere schon aufgelegt hat
         if (a.Refusal is { } reason) return now >= a.RefuseAt && Refuse(a.Conn, reason);
-        if (a.Conn.TryReceive(out var msg)) return a.Hello is null ? Greet(a, msg, now) : CheckAnswer(a, msg, now);
+        if (a.Conn.TryReceive(out var msg)) return a.Hello is null ? Greet(a, msg, now) : a.Proving ? CheckIdentity(a, msg) : CheckAnswer(a, msg, now);
         if (a.Conn.IsClosed) return true;
         if (now - a.Since <= _options.HandshakeTimeout) return false;
         a.Conn.Drop("Anmeldung dauerte zu lange");
@@ -163,11 +164,7 @@ public sealed partial class GameServer
             return Refuse(a.Conn, $"Unterschiedliche Spielversion (Server {Protocol.Version}, Spiel {hello.ProtocolVersion})");
         if (!NamePattern.IsMatch(hello.PlayerName)) return Refuse(a.Conn, "Name ungültig: 1 bis 16 Zeichen, nur Buchstaben, Ziffern, _ und -");
         // Wer ohne Passwort fragt, erfährt nichts über die Welt, auch nicht, wer da ist: das kommt erst in Join
-        if (_password is not { } password)
-        {
-            if (!a.Conn.IsClosed) Join(a.Conn, hello);
-            return true;
-        }
+        if (_password is not { } password) return Welcome(a, hello);
         if (_guard.LockedFor(a.From, now) is var wait && wait > TimeSpan.Zero) return Refuse(a.Conn, TooManyTries(wait));
         (a.Hello, a.Asked, a.Nonce) = (hello, password, RandomNumberGenerator.GetBytes(JoinPassword.NonceLength));
         a.Conn.Expect(MessageType.PasswordAnswer);
@@ -192,8 +189,7 @@ public sealed partial class GameServer
             return false;
         }
         _guard.Succeeded(a.From);
-        if (!a.Conn.IsClosed) Join(a.Conn, a.Hello);
-        return true;
+        return Welcome(a, a.Hello); // Content/Protection: ein vergebener Name weist sich erst aus
     }
 
     private static string TooManyTries(TimeSpan wait) => $"Zu viele Fehlversuche. Bitte in {System.Math.Ceiling(wait.TotalSeconds):0} Sekunden noch einmal.";

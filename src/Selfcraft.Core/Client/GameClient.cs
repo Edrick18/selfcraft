@@ -321,8 +321,10 @@ public sealed partial class GameClient : IDisposable
     /// Verbindet und meldet an. Wirft eine Ausnahme mit verständlichem Text, wenn es nicht klappt; <see cref="JoinPasswordException"/>, wenn es am Passwort
     /// liegt. <paramref name="password"/> geht nie über das Netz (<see cref="JoinPassword"/>).
     /// </summary>
-    public static GameClient Connect(string host, int port, string playerName, TimeSpan timeout, Players.Appearance look = default, string? password = null)
+    public static GameClient Connect(string host, int port, string playerName, TimeSpan timeout, Players.Appearance look = default, string? password = null,
+        ClientIdentity? identity = null)
     {
+        identity ??= ClientIdentity.Throwaway;
         bool asked = false;
         var conn = Connection.ConnectTo(host, port, timeout);
         conn.Send(new HelloMsg(Protocol.Version, playerName, look.Code));
@@ -339,7 +341,7 @@ public sealed partial class GameClient : IDisposable
                         welcome = w;
                         continue;
                     case ShroomsMsg names when welcome is not null: // gleich danach: Ohne sie stünde in den ersten Bildern überall nur „Pilz“
-                        return new GameClient(conn, welcome, ShroomLore.Told(names.Names, names.Known));
+                        return new GameClient(conn, welcome, ShroomLore.Told(names.Names, names.Known)) { _identity = identity, _playerName = playerName };
                     case PasswordChallengeMsg question when welcome is null && !asked:
                         asked = true;
                         if (JoinPassword.Clean(password).Length == 0)
@@ -348,6 +350,10 @@ public sealed partial class GameClient : IDisposable
                             throw new JoinPasswordException("Der Server verlangt ein Passwort.", true);
                         }
                         conn.Send(new PasswordAnswerMsg(JoinPassword.Proof(JoinPassword.Key(password!, question.Salt), question.Nonce, playerName)));
+                        deadline = DateTime.UtcNow + timeout;
+                        continue;
+                    case IdentityAskMsg ask when welcome is null: // der Name ist schon vergeben: ausweisen
+                        conn.Send(new IdentityAnswerMsg(identity.PublicKey, identity.Sign(ask.Nonce, playerName)));
                         deadline = DateTime.UtcNow + timeout;
                         continue;
                     case RejectMsg r:
@@ -715,7 +721,7 @@ public sealed partial class GameClient : IDisposable
         if (_conn.IsClosed && !_disconnectReported)
         {
             _disconnectReported = true;
-            onEvent(new ClientEvent.Disconnected(_conn.CloseReason ?? "Verbindung getrennt"));
+            onEvent(new ClientEvent.Disconnected(_kickedFor ?? _conn.CloseReason ?? "Verbindung getrennt"));
         }
     }
 

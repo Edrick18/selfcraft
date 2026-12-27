@@ -381,6 +381,8 @@ public partial class PlayerController : Node3D
         else if (KeyMap.Pressed(GameAction.Attack, e))
         {
             if (HaulLine() || PullTrigger() || AimingAtBench(out _)) { } // Schuss und Arbeit an der Waffenbank: PlayerController.Guns.cs
+            else if (_playerAim >= 0) TryAttack(); // ein Mitspieler steht davor (content/Protection.cs)
+            else if (PlumbStrike()) { } // Lot und Winkel nehmen die Verstärkung ab
             else if (AimingAtWork(out _) && !KeyMap.Held(GameAction.Sneak))
             {
                 _workTimer = WorkPause(first: true);
@@ -460,6 +462,7 @@ public partial class PlayerController : Node3D
         using (TakeAim())
         {
             UpdateTarget();
+            AimAtPlayer(); // Mitspieler im Fadenkreuz (content/Protection.cs)
             if (_attackTimer > 0) _attackTimer -= delta;
             StepSwing(delta, working); // PlayerController.Melee.cs
             if (working) HandleBlockActions(delta);
@@ -1079,7 +1082,7 @@ public partial class PlayerController : Node3D
 
     private void TryAttack()
     {
-        if (!AimingAtAnvil(out _) && Swings)
+        if (_playerAim >= 0 || !AimingAtAnvil(out _) && Swings)
         {
             _swing.Press(_client.Inventory.SelectedStack.Id);
             return;
@@ -1687,7 +1690,8 @@ public partial class PlayerController : Node3D
         // Fertig geklopft und die Taste noch gedrückt: erst loslassen, sonst grübe man gleich den Boden darunter weg
         if (!KeyMap.Held(GameAction.Attack)) _aloneHeld = false;
         if (KeyMap.Held(GameAction.Attack) && !_aloneHeld && Target is { } hit && !AimingAtAnvil(out _) && !(AimingAtWork(out _) && !shift)
-            && !AimingAtChisel(out _) && !_ironDown && SolderAim is null && !_gunHeld && !GunReady && !AimingAtBench(out _))
+            && !AimingAtChisel(out _) && !_ironDown && SolderAim is null && !_gunHeld && !GunReady && !AimingAtBench(out _)
+            && !HoldsPlumb && _playerAim < 0)
         {
             var def = BlockRegistry.Get(_client.World.GetBlock(hit.Block));
             var breakTool = ItemRegistry.Tool(_client.Inventory.SelectedStack); // ein leeres Elektrowerkzeug ist wie die Hand
@@ -1715,7 +1719,7 @@ public partial class PlayerController : Node3D
                     if (Sounds.Tool(_client.Inventory.SelectedStack) is var power and not Sound.None) Audio?.Play(power, hit.Block.Center); // Bohrhammer, Kettensäge
                 }
                 double work = 1 - Vitals.TemperatureSlowdown(_client.Stats?.BodyTemperature ?? Vitals.NormalBodyTemperature).Work;
-                _breakProgress += delta * work / (BlockDrops.BreakSeconds(def, breakTool, _client.Rules.ToolMiningSpeed * _client.ClassMining(def)) * _breakFactor);
+                _breakProgress += delta * work / (BlockDrops.BreakSeconds(def, breakTool, _client.Rules.ToolMiningSpeed * _client.ClassMining(def)) * _breakFactor * ReinforcedFactor(hit.Block));
                 if (_breakProgress >= 1)
                 {
                     _client.RequestBreak(hit.Block);

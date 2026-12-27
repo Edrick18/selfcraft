@@ -222,7 +222,7 @@ public static class GunShootTests
     });
 
     [Test]
-    public static void SwitchingAwayStopsTheShotAndPlayersStayUnhurt() => HuntTests.Run(f =>
+    public static void SwitchingAwayStopsTheShotAndOnlyPvpHurtsPlayers() => HuntTests.Run(f =>
     {
         f.Server.NoSpreadForTest = true;
         var gun = Loaded(ItemIds.HandCannon, ItemIds.LeadBall);
@@ -240,11 +240,18 @@ public static class GunShootTests
         var seen = new List<ClientEvent>();
         float before = b.Stats?.Health ?? 0;
         f.Wall(9, BlockIds.Planks);
+        f.Server.RunCommand("pvp aus");
         f.A.SelectSlot(0);
         f.Wait(0.2);
         f.A.Gun(GunAct.Fire, East, 0);
         Assert.Eventually(() => f.Hits().Length == 1 && seen.OfType<ClientEvent.GunFired>().Any(), () => { f.Pump(); b.Poll(seen.Add); }, "Bernd sieht den Schuss, die Kugel fliegt an ihm vorbei");
-        Assert.True(f.Hits()[0].Block == BlockIds.Planks && b.Stats!.Health >= before && !b.IsDead, "Mitspieler bleiben heil");
+        Assert.True(f.Hits()[0].Block == BlockIds.Planks && b.Stats!.Health >= before && !b.IsDead, "bei /pvp aus bleiben Mitspieler heil");
+
+        f.Server.RunCommand("pvp an");
+        f.Hold(Loaded(ItemIds.HandCannon, ItemIds.LeadBall));
+        f.Wait(2);
+        f.A.Gun(GunAct.Fire, East, 0);
+        Assert.Eventually(() => b.Stats!.Health < before, () => { f.Pump(); b.Poll(seen.Add); }, "bei /pvp an trifft die Kugel");
     });
 
     // ---------------- Wer es hört ----------------

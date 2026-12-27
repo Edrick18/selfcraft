@@ -312,7 +312,10 @@ public sealed partial class GameServer
     private void HandleAttack(PlayerSession s, int entityId)
     {
         if (s.Dead || s.AttackCooldown > 0) return;
+        if (entityId < 0) { StrikePlayer(s, -entityId); return; } // ein Mitspieler (Content/Protection)
         var e = _entities.Get(entityId);
+        if (e is { Removed: false } and ({ Kind: EntityKind.Cart } or { Boat: not null } or { Wagon: not null })
+            && !MayHandle(s, e.Body.Position, Content.ClaimRight.All)) return; // fremdes Land: nicht aufheben (Content/Protection)
         if (e is { Kind: EntityKind.Cart, Removed: false } cart)
         {
             PickUpCart(s, cart);

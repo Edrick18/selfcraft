@@ -194,11 +194,13 @@ public sealed partial class GameServer
             double best = wall?.Distance ?? length;
             var player = shot.Foe ? StruckPlayer(pos, dir, ref best) : null;
             var struck = shot.Foe ? null : StruckCreature(pos, dir, ref best);
-            if (!shot.Foe && Content.Thrown.ThrownItems.IsSnowball(e.Item.Id)) player = StruckPlayer(pos, dir, ref best, shot.Shooter); // Schneebälle treffen auch Mitspieler
+            bool snowball = Content.Thrown.ThrownItems.IsSnowball(e.Item.Id);
+            if (!shot.Foe && (snowball || PvpOn)) player = StruckPlayer(pos, dir, ref best, shot.Shooter); // Schneebälle treffen Mitspieler immer, alles andere nur bei /pvp an
 
             double pitch = System.Math.Atan2(v.Y, System.Math.Sqrt(v.X * v.X + v.Z * v.Z));
             if (player is not null && shot.Foe) ThornHits(e, player, pos + dir * best, dir);
-            else if (player is not null) SnowballHits(e, player, pos + dir * best, dir); // Content/Thrown
+            else if (player is not null && snowball) SnowballHits(e, player, pos + dir * best, dir); // Content/Thrown
+            else if (player is not null) ShotHitsPlayer(e, player, pos + dir * best, dir); // Content/Protection
             else if (struck is not null) HitCreature(e, struck, pos + dir * best, dir);
             else if (wall is { } h) HitBlock(e, h.Block, pos + dir * h.Distance, dir, pitch);
             else

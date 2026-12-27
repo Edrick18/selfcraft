@@ -166,7 +166,7 @@ public sealed partial class GameServer
         bool settled = true;
         if (c.Phase != 0 || on) // frisch gesetzt und aus: nichts anfassen
         {
-            foreach (var portal in PortalsAround(p))
+            foreach (var portal in PortalsAround(p).Where(x => PortalCells(x).All(cell => MachineMayReach(p, cell, Content.ClaimRight.Traverse))))
             {
                 if (PortalOpen(portal) != on && !(on && portal.Kind == PortalKind.Hatch && OnHatch(portal.At))) // nie unter jemandem
                 {
@@ -257,11 +257,11 @@ public sealed partial class GameServer
             if (!Loaded(q) || nodes.Contains(q)) continue;
             var kind = ContainerRules.KindOf(_world.GetBlock(q));
             if (kind == ContainerKind.AutoHive && AutoHives.Unit(item) is not null && ContainerAt(q) is { } hive && counted.Add(q)) n += AutoHives.Count(hive, item);
-            if (ContainerRules.IsPantry(kind) || kind is ContainerKind.BedChest or ContainerKind.Desk) Count(ContainerAt(q));
+            if ((ContainerRules.IsPantry(kind) || kind is ContainerKind.BedChest or ContainerKind.Desk) && MachineMayReach(p, q)) Count(ContainerAt(q));
             if (!IsNode(q)) continue;
             var net = NetworkAt(q);
             nodes.UnionWith(net.Nodes);
-            foreach (var c in net.Chests.Concat(net.Inputs).Concat(net.Outputs)) Count(c);
+            foreach (var c in net.Chests.Concat(net.Inputs).Concat(net.Outputs).Where(x => MachineMayReach(p, x.Pos))) Count(c);
         }
         return counted.Count > 0 ? n : null;
 

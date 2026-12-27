@@ -237,7 +237,7 @@ public sealed partial class GameServer
     /// </summary>
     private void HandleMilk(PlayerSession s, ServerEntity e, LivestockDef def, CreatureBrain b, bool finish)
     {
-        if ((e.Body.Position - s.Position).Length > PlayerAttackReach + 1) return;
+        if ((e.Body.Position - s.Position).Length > PlayerAttackReach + 1 || !WithHim(s, e) && !MayHandle(s, e.Body.Position, Content.ClaimRight.Use)) return;
         string name = Livestock.Name(def.Kind, b.Variant);
         void Say(string text) => s.Conn.Send(new ChatMsg(ChatKind.Reply, text));
         if (s.Inventory.SelectedStack.Id != ItemIds.Bucket) { if (!finish) Say("Zum Melken brauchst du einen leeren Holzeimer."); return; }

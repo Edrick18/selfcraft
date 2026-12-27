@@ -218,7 +218,7 @@ Litschiwein
 lychee
 	=
 Mango
-	Mango
+	=
 mango
 	=
 Mangoast
@@ -250,7 +250,7 @@ Obstbäume
 Obstbäume wachsen wild und selten in lichtem Wald, jede Sorte nur in ihrem Klima. Sie sind klein: höchstens sechs Blöcke hoch, das Laub kann man durchschreiten.
 	Fruit trees grow wild and rare in open woods, each variety only in its climate. They are small: at most six blocks tall, and you can walk through the foliage.
 Olive
-	Olive
+	=
 Oliven
 	Olives
 Oliven in der Obstpresse pressen; füllt die leere Öllampe
@@ -392,9 +392,6 @@ Zu nah an einem anderen Obstbaum.
 {0} mit jungen Früchten, reif in rund {1} Tagen
 	{0} with young fruit, ripe in about {1} days
 # {0} v.Tree
-{0}: reife Früchte
-	{0}: ripe fruit
-# {0} v.Tree
 {0}: erfroren
 	{0}: frozen to death
 # {0} v.Tree
@@ -403,6 +400,9 @@ Zu nah an einem anderen Obstbaum.
 # {0} v.Tree
 {0}: ohne Früchte
 	{0}: no fruit
+# {0} v.Tree
+{0}: reife Früchte
+	{0}: ripe fruit
 # {0} v.Cutting, {1} days
 {0}: schlägt gerade Wurzeln, noch rund {1} Tage
 	{0}: taking root, about {1} more days

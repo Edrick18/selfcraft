@@ -213,8 +213,8 @@ Befehle: /wer, /zeit, /temperatur, /regel [Name], /leben, /karte, /feuer, /rezep
 	Commands: /list, /time, /temp, /rule [name], /lives, /map, /fire, /recipes
 Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben|zuschauen [Spieler]
 	Commands: /list, /time, /time <hour> or /time day|noon|evening|night, /give <item> [amount] [player], /heal [player], /feed [value] [player], /damage <amount> [player], /spawn <kind> [amount], /tp <x> <y> <z> [player], /rule [name] [setting], /lives [number] [player], /map on|off or /map color|parchment, /fire on|off, /say <text>, /gamemode creative|survival|spectator [player]
-Befehle: list, save, status, stop, help, außerdem zeit, gib, sag
-	Commands: list, save, status, stop, help, plus time, give, say
+Befehle: list, save, status, stop, help, außerdem zeit, gib, sag, kick, ban, unban, whitelist
+	Commands: list, save, status, stop, help, plus time, give, say, kick, ban, unban, whitelist
 bei einer Sprengung umgekommen
 	died in a blast
 Beim Benutzen mitgehalten: mehr auf einmal, mit dem Eimer nur ein Liter.
@@ -789,6 +789,8 @@ Erst die fertigen Luppen herausnehmen.
 	First take out the finished blooms.
 Erst die Rähmchen herausnehmen.
 	First take out the frames.
+Erst die Verstärkung abnehmen.
+	Remove the reinforcement first.
 Erst ein Ei und zweimal Obst.
 	First add one egg and fruit twice.
 Erst eine Sorte an den Mauszeiger nehmen.
@@ -1403,6 +1405,8 @@ Keller, {0}: Essen verdirbt mit {1} %
 # {0} Degrees(t)
 Keller, {0}: gefroren
 	Cellar, {0}: frozen
+kick <Spieler>, ban <Spieler> [Dauer] [Grund], unban <Spieler>, banlist, whitelist on|off|add|remove, spieler <Name> rolle <Rolle>, name frei <Spieler>, pvp an|aus
+	kick <player>, ban <player> [duration] [reason], unban <player>, banlist, whitelist on|off|add|remove, player <name> role <role>, name release <player>, pvp on|off
 Klar
 	Clear
 Klassenrezepte
@@ -2167,8 +2171,6 @@ Unerwartete Nachricht vor der Anmeldung
 # {0} e.Message
 Unerwarteter Fehler beim Empfangen: {0}
 	Unexpected error while receiving: {0!}
-Ungültige Klimakarte
-	Invalid climate map
 # {0} len
 Ungültige Nachrichtenlänge {0}
 	Invalid message length {0}
@@ -2206,6 +2208,8 @@ Verbindung zu {0}:{1} fehlgeschlagen: {2}
 	Connection to {0!}:{1!} failed: {2!}
 verhungert
 	starved to death
+Verstärkte Blöcke lassen sich nicht meißeln.
+	Reinforced blocks cannot be chiseled.
 Verteilung des Klimas
 	Climate distribution
 viel Land
@@ -2229,6 +2233,8 @@ von Bienen zerstochen
 # {0} BerryBushes.MonthsText(months)
 Von diesem Strauch geht der nächste Steckling erst in {0}.
 	You can take the next cutting from this bush in {0}.
+von einem Mitspieler erschlagen
+	slain by another player
 von herabfallendem Sand oder Kies erschlagen
 	was crushed by falling sand or gravel
 von Kakteen zerstochen
@@ -2429,6 +2435,12 @@ Zeigt auf Wunsch, wo du stehst.
 	Shows your position if you want.
 Zeigt oben in der Mitte, was du anschaust und womit man es abbaut.
 	Shows at the top center what you are looking at and what breaks it.
+Zeigt oben links, wie viele Bilder je Sekunde das Spiel gerade zeichnet.
+	Shows in the top left how many frames per second the game is drawing.
+Zeigt oben rechts, wo du stehst und in welche Himmelsrichtung du schaust, wenn die Welt das erlaubt.
+	Shows at the top right where you stand and which direction you face, if the world allows it.
+Zeigt unter dem Fadenkreuz, was die Tasten an dieser Stelle tun.
+	Shows below the crosshair what the keys do at this spot.
 # {0} _calendar.ClockText
 Zeit auf {0} Uhr gestellt.
 	Time set to {0}.

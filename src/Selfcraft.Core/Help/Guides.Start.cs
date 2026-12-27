@@ -309,9 +309,9 @@ public static partial class Lexicon
             P.List(
                 "Im Hauptmenü „Mehrspieler“ wählen, die Adresse eingeben (etwa 192.168.1.20 oder 192.168.1.20:42424) und „Beitreten“. Verlangt die Welt ein Passwort, fragt das Spiel danach.",
                 "Der Name hat 1 bis 16 Zeichen: Buchstaben ohne Umlaute, Ziffern, _ und -.",
-                "Bis zu 8 Spieler in einer Welt. Spiel und Server brauchen dieselbe Version."),
+                "Bis zu 16 Spieler in einer Welt. Spiel und Server brauchen dieselbe Version."),
             P.Heading("Eigener Server"),
-            P.Text("Das Serverprogramm läuft ohne Spielfenster. Beim ersten Start legt es server-data\\serverconfig.json an (Weltname, Startzahl, Anschluss, Spielerzahl, größte Sichtweite, Speicherabstand, Admins). „Password“ setzt ein Passwort zum Beitreten (leer: keins); in der Datei steht es im Klartext. In seiner Konsole gehen list, save, status, stop, help sowie zeit, gib und sag."),
+            P.Text("Das Serverprogramm läuft ohne Spielfenster. Beim ersten Start legt es server-data\\serverconfig.json an (Weltname, Startzahl, Anschluss, Spielerzahl, größte Sichtweite, Speicherabstand, Admins, Rolle neuer Spieler, Grenzen für Land, PvP). „Password“ setzt ein Passwort zum Beitreten (leer: keins); in der Datei steht es im Klartext. In seiner Konsole gehen list, save, status, stop, help sowie zeit, gib, sag, kick, ban, unban und whitelist."),
             P.Text("Für Spieler aus dem Internet braucht auch er eine Portfreigabe im Router. Die legt er nicht selbst an."),
             P.Heading("Chat"),
             P.Text("T oder Enter öffnet den Chat, „/“ gleich für einen Befehl."),
@@ -348,7 +348,7 @@ public static partial class Lexicon
                 "/feuer an oder aus|Feuer greift auf Brennbares über oder nicht; aus löscht auch, was gerade brennt",
                 "/sag <Text>|Durchsage an alle",
                 "/gamemode kreativ oder überleben [Spieler]|Spielmodus wechseln (Seite „Kreativmodus“)"),
-            P.See("guide:regeln", "guide:steuerung", "guide:kreativ"),
+            P.See("guide:verwaltung", "guide:schutz", "guide:regeln", "guide:steuerung", "guide:kreativ"),
         ], []);
     }
 }

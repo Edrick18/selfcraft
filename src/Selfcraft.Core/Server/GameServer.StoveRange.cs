@@ -68,7 +68,7 @@ public sealed partial class GameServer
         if (station.Electric && WorkNow < c.RetryAt) return false; // vorhin fehlte etwas: nicht zweimal je Sekunde alle Vorräte durchsehen
         // Gesucht wird erst, wenn etwas zu holen oder wegzustellen ist
         List<BlockContainer>? near = null;
-        List<BlockContainer> Chests() => near ??= station.Electric ? PantriesNear(c) : PantriesAt(c.Pos);
+        List<BlockContainer> Chests() => near ??= (station.Electric ? PantriesNear(c) : PantriesAt(c.Pos)).Where(x => MachineMayReach(c.Pos, x.Pos)).ToList();
         var waiting = new List<string>();
         bool changed = false;
         for (int pot = 0; pot < station.Pots; pot++)

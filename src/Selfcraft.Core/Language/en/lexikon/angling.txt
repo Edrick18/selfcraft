@@ -122,8 +122,6 @@ Ob etwas darin ist, siehst du durch die Ruten. Rechtsklick holt den Fang heraus,
 	You can see through the wicker whether anything is inside. Right-click to take out the catch, and after that, with an empty hand, the bait.
 kleine Fische
 	small fish
-nichts
-	nothing
 zügig
 	brisk
 schnell

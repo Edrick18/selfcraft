@@ -1,7 +1,7 @@
-Am Wasser mit Rechtsklick füllen. Eine Füllung reicht 32 Sekunden.
-	Fill it at water with a right-click. One filling lasts 32 seconds.
 Am Süßwasser Rechtsklick füllt sie, am Meer nicht. Eine Füllung reicht 32 Sekunden Gießen.
 	A right-click on fresh water fills it, the sea does not. One filling lasts for 32 seconds of pouring.
+Am Wasser mit Rechtsklick füllen. Eine Füllung reicht 32 Sekunden.
+	Fill it at water with a right-click. One filling lasts 32 seconds.
 Auf brennende Feuerstelle, Esse oder Brenngrube gegossen, geht das Feuer aus. Auch Flammen ringsum löscht sie.
 	Poured on a burning campfire, forge or pit kiln, the fire goes out. It also puts out flames around.
 Aus Ton geformt; in der Brenngrube wird sie dicht.

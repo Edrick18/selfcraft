@@ -12,8 +12,6 @@ Da steht jemand im Weg.
 	Someone is in the way.
 Das Schleifrad steht. Es braucht Kraft über eine Welle.
 	The grinding wheel stands still. It needs power from a shaft.
-Das Verstärken von Blöcken gibt es noch nicht; Lot und Winkel liegen dafür bereit.
-	Reinforcing blocks does not exist yet; the plumb and square waits for it.
 Ein gekerbter Stock. Mit einem Stock in der Nebenhand, geduckt auf bloßem Boden, holt er Regenwürmer herauf.
 	A notched stick. With a stick in the off hand, sneaking on bare ground, it brings earthworms up.
 Es sitzt auf einer Welle und braucht Kraft. Hält man ein hauendes oder stechendes Stück aus Metall daran und hält die rechte Taste gedrückt, wird es Schliff um Schliff schärfer: je Schliff 1 % mehr Schaden, höchstens 10 %. Je schneller das Rad dreht, desto rascher geht es. Wie lange die Schärfe hält, steht mit dem ersten Schliff fest: ein Viertel der Haltbarkeit. Schwertern nimmt jeder Schliff ein wenig Haltbarkeit, anderem nichts.
@@ -26,8 +24,10 @@ In die Haupthand, einen Stock in die Nebenhand, ducken und auf Acker oder guter 
 	Take it in the main hand and a stick in the off hand, sneak and hold the right button on farmland or good soil, not on barren ground or peat. Fertile ground has more worms, below 10 °C there are fewer, in frost none. Every patch of 3 × 3 blocks has only one stock; what has been taken is back only seven days after the last catch.
 Lot und Winkel
 	Plumb and square
-Lot und Winkel zum Verstärken von Blöcken. Verstärken kann man noch nicht.
-	Plumb and square for reinforcing blocks. Reinforcing is not possible yet.
+Lot und Winkel zum Verstärken von Blöcken: Rechtsklick verstärkt mit Nägeln oder Steinen aus dem Gepäck, linke Taste nimmt die Verstärkung ab.
+	Plumb and square for reinforcing blocks: a right-click reinforces with nails or stones from your pack, the left button removes the reinforcement.
+Rechtsklick auf einen Block verstärkt ihn mit Material aus dem Gepäck, die linke Taste nimmt die Verstärkung wieder ab. Alles Weitere steht auf der Seite „Verstärken, Schloss und Land“.
+	A right-click on a block reinforces it with material from your pack, the left button removes the reinforcement again. Everything else is on the page “Reinforcing, locks and land”.
 Rechtsklick dreht einen Block ein Stück weiter, mit Umschalt zurück. Es geht bei Schütten, Treppen, Platten und gemeißelten Blöcken.
 	Right-click turns a block one step further, with shift back. It works on chutes, stairs, slabs and chiseled blocks.
 Schere, Schlüssel, Schleifrad und Grunzstock

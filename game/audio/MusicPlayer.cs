@@ -67,7 +67,7 @@ public partial class MusicPlayer : Node
 
     private bool Attack(ClientEvent e) => e switch
     {
-        ClientEvent.Hurt hurt => (DamageCause)hurt.Cause == DamageCause.Creature,
+        ClientEvent.Hurt hurt => (DamageCause)hurt.Cause is DamageCause.Creature or DamageCause.Player,
         ClientEvent.EntityStrike strike => _client.Entities.TryGetValue(strike.Id, out var beast) && Music.Threatens(beast.Kind) && Near(beast.Position),
         ClientEvent.SoundPlayed sound => Music.Threatens(sound.Sound) && Near(sound.Position),
         _ => false,

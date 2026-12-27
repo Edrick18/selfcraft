@@ -25,7 +25,7 @@ public static class Nails
     public static IEnumerable<ushort> All => NailMetals.Select(Of);
 
     /// <summary>Aus welchem Metall dieser Satz ist, oder null, wenn es keiner ist.</summary>
-    public static Metal? MetalOf(ushort id) => id >= ItemIds.Nails0 && id - ItemIds.Nails0 < NailMetals.Length ? NailMetals[id - ItemIds.Nails0] : null;
+    public static Metal? MetalOf(ushort id) => id >= ItemIds.Nails0 && id - ItemIds.Nails0 < NailMetals.Length ? NailMetals[id - ItemIds.Nails0] : Content.ProtectionItems.NailMetalOf(id); // Gold, Silber … im Paket Protection
 
     public static bool Is(ushort id) => MetalOf(id) is not null;
 
@@ -39,7 +39,7 @@ public static class Nails
     });
 
     /// <summary>Oben ein schmales, unten ein breites Band, dazwischen vier Nägel: 36 Würfel.</summary>
-    private static readonly string[] Shape =
+    internal static readonly string[] Shape =
     [
         "11111111",
         "1.1.1.1.",

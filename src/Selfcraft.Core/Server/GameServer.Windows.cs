@@ -81,10 +81,11 @@ public sealed partial class GameServer
         {
             if (_entities.Get(m.Entity) is not { Removed: false } e) return;
             if (IsViewing(s, e.Id)) CloseLoot(s, e.Id);
-            else if (e.Kind is Entities.EntityKind.Cart or Entities.EntityKind.Boat or Entities.EntityKind.Carcass || e.Wagon is not null) Beside(s, () => OpenVehicle(s, e));
+            else if (e.Kind == Entities.EntityKind.Carcass || (e.Kind is Entities.EntityKind.Cart or Entities.EntityKind.Boat || e.Wagon is not null) && (WithHim(s, e) || MayHandle(s, e.Body.Position, Content.ClaimRight.Use)))
+                Beside(s, () => OpenVehicle(s, e));
             return;
         }
-        if (!InReach(s, m.Pos)) return;
+        if (!InReachUse(s, m.Pos)) return;
         WakeRuinChest(m.Pos, s);
         if (ContainerAt(m.Pos) is not { } c) return;
         if (ReferenceEquals(Opened(s), c)) CloseContainer(s);
@@ -162,11 +163,13 @@ public sealed partial class GameServer
         for (int i = 0; i < SideWindows.Max; i++)
         {
             var w = s.Sides[i];
-            if (w.Block is { } pos && ((pos.Center - s.Position).Length > ContainerReach || ContainerAt(pos) is null) || w.Entity is { } id && !ReachesLoot(s, id)) CloseSide(s, i);
+            if (w.Block is { } pos && ((pos.Center - s.Position).Length > ContainerReach || ContainerAt(pos) is null || !PlayerMayReach(s, pos))
+                || w.Entity is { } id && !ReachesLoot(s, id)) CloseSide(s, i);
         }
     }
 
     private bool ReachesLoot(PlayerSession s, int entity) => _entities.Get(entity) is { Removed: false, Loot: not null } e
+        && (e.Kind == Entities.EntityKind.Carcass || WithHim(s, e) || ClaimAllows(s, e.Body.Position.ToBlockPos(), Content.ClaimRight.Use))
         && (e.Boat is { } hold ? HullGap(hold, s.Position) : (e.Body.Position - s.Position).Length) <= (e.Wagon is null ? ContainerReach : PlayerAttackReach + 2);
 
     /// <summary>Der neue Stand eines Blocks für alle, die ihn in einem Nebenfenster haben.</summary>

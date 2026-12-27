@@ -122,6 +122,7 @@ public static class SmallThingsTests
                 ViewDistance = 2, Admins = ["Anna"], SpawnCreatures = false,
             });
             server.Start();
+            server.NoSightForTest = true; // greift auch durch Wände: hier geht es um anderes
             using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
             void Pump() => a.Poll(_ => { });
             int SlotOf(ushort id) => Array.FindIndex(a.Inventory.Snapshot(), x => x.Id == id);

@@ -645,7 +645,7 @@ public sealed partial class GameServer
     /// <summary>Halten beginnt (Zeit merken) oder ist fertig (Zeit nachprüfen, dann anzünden).</summary>
     private void HandleIgnite(PlayerSession s, IgniteMsg m)
     {
-        if (s.Dead || !InReach(s, m.Pos)) return;
+        if (s.Dead || !InReach(s, m.Pos) || KeptOffClaims(s, m.Pos, () => HandleIgnite(s, m))) return;
         ushort block = _world.GetBlock(m.Pos);
         var held = s.Inventory.SelectedStack;
         double need = IgniteSecondsWith(block, held.Id);
@@ -695,7 +695,7 @@ public sealed partial class GameServer
             if (core == pos) return;
             pos = core;
         }
-        if (Content.Blasting.Bombs.Of(block) is not null) { LightBomb(pos); return; } // Sprengen
+        if (Content.Blasting.Bombs.Of(block) is not null) { LightBomb(pos, lighter: s.Name); return; } // Sprengen
         if (ContainerAt(pos) is not { } c) return;
         switch (c.Kind)
         {

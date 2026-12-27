@@ -95,6 +95,8 @@ public sealed partial class GameServer
     {
         if (s.Dead) return;
         var e = _entities.Get(entityId);
+        if (e is { Removed: false } and ({ Kind: EntityKind.Cart } or { Boat: not null } or { Wagon: not null })
+            && !WithHim(s, e) && !MayHandle(s, e.Body.Position, Content.ClaimRight.Use)) return; // fremdes Land (Content/Protection)
         if (e is { Kind: EntityKind.Cart, Removed: false } cart)
         {
             UseCart(s, cart, shift);
@@ -117,6 +119,7 @@ public sealed partial class GameServer
         }
         if (e?.Def is not { } def || e.Brain is not { } b || e.Removed) return;
         if ((e.Body.Position - s.Position).Length > PlayerAttackReach + 1) return;
+        if (!WithHim(s, e) && !MayHandle(s, e.Body.Position, Content.ClaimRight.Use)) return; // Tiere auf fremdem Land führt niemand weg
         if (b.Sleep > 0) { RopeCreature(s, e, def, b); return; } // Betäubungsgewehr: ans Seil nehmen
         if (UseHalter(s, e, def, b, shift)) return; // Halfter anlegen, führen, abnehmen (GameServer.Draft.cs)
         if (Livestock.Of(def.Kind) is { } stock)

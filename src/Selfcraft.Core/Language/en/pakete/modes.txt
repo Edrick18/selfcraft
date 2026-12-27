@@ -30,6 +30,8 @@ Fliegen
 	Flying
 Flugart unbekannt
 	Unknown flight mode
+Gesetzte Blöcke und Saatgut werden nicht verbraucht, und nichts nutzt sich ab. Einlegen, Gießen, Füttern und Schießen verbrauchen wie im Überleben.
+	Blocks you place and seeds you sow are not used up, and nothing wears out. Putting things in, pouring, feeding and shooting use things up as in survival.
 Im Inventar (~inventory~) hat die Liste rechts alle Gegenstände, jeden Baustoff einzeln, mit Suchfeld. Herstellraster und Tascheninhalt sind solange nicht zu sehen.
 	In the inventory (~inventory~) the list on the right has every item, each building material on its own, with a search box. The crafting grid and the contents of your bags are not shown meanwhile.
 Im Kreativmodus baust du ohne Grenzen: alles, was es gibt, kein Hunger und kein Schaden. Dein Gepäck ist dasselbe wie im Überleben: Was du nimmst oder verbaust, bleibt auch danach so. Leben, Sättigung und Wirkungen kommen beim Zurückschalten wieder, wie sie waren.

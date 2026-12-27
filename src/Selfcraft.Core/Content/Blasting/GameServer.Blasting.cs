@@ -21,6 +21,9 @@ public sealed partial class GameServer
     private sealed class Fuse(double left)
     {
         public double Left = left, Spark, Hiss;
+
+        /// <summary>Wer gezündet hat; null: niemand. Zählt für beanspruchtes Land (Content/Protection).</summary>
+        public string? Lighter;
     }
 
     private readonly Dictionary<BlockPos, Fuse> _fuses = new();
@@ -34,19 +37,19 @@ public sealed partial class GameServer
     private const int BlastsPerTick = 3;
 
     /// <summary>Zündet die Bombe dort (oder kürzt die Lunte einer brennenden). Falsch, wenn dort keine steht.</summary>
-    public bool LightBomb(BlockPos pos, double seconds = Bombs.FuseSeconds)
+    public bool LightBomb(BlockPos pos, double seconds = Bombs.FuseSeconds, string? lighter = null)
     {
         if (!_world.IsLoaded(pos.X, pos.Y, pos.Z) || TradeProtects(pos)) return false;
         ushort id = _world.GetBlock(pos);
         if (Bombs.IsLit(id))
         {
             if (_fuses.TryGetValue(pos, out var burning)) burning.Left = System.Math.Min(burning.Left, seconds);
-            else _fuses[pos] = new Fuse(seconds);
+            else _fuses[pos] = new Fuse(seconds) { Lighter = lighter };
             return true;
         }
         if (Bombs.Unlit(id) is not { } kind) return false;
         SetPlain(pos, Bombs.Lit(kind));
-        _fuses[pos] = new Fuse(seconds);
+        _fuses[pos] = new Fuse(seconds) { Lighter = lighter };
         EmitSound(Sound.HissLong, pos.Center, 0.7f, 1.2f);
         return true;
     }
@@ -80,8 +83,8 @@ public sealed partial class GameServer
         foreach (var pos in due ?? [])
         {
             if (blasts == BlastsPerTick) break;
-            if (!BlastAreaLoaded(pos) || !_fuses.Remove(pos)) continue;
-            Explode(pos);
+            if (!BlastAreaLoaded(pos) || !_fuses.Remove(pos, out var lit)) continue;
+            Explode(pos, lit.Lighter);
             blasts++;
         }
     }
@@ -105,10 +108,16 @@ public sealed partial class GameServer
             if ((s.Position - at).Length <= range) s.Conn.Send(msg);
     }
 
-    private void Explode(BlockPos at)
+    private void Explode(BlockPos at, string? lighter)
     {
         if (Bombs.Of(_world.GetBlock(at)) is not { } kind) return;
         var center = at.Center;
+        if (!MayBlast(at, lighter, BlastReach))
+        {
+            SetPlain(at, Bombs.Block(kind)); // reicht ins Land eines anderen: Die Lunte geht aus (Vintage Story)
+            EmitSound(Sound.HissShort, center, 0.6f, 0.6f);
+            return;
+        }
         SetPlain(at, BlockIds.Air);
         DropStanding(at, Bombs.Lit(kind));
 
@@ -123,11 +132,11 @@ public sealed partial class GameServer
         }
         // Bomben in der Nähe gehen gleich mit
         foreach (var (p, _) in cells)
-            if (_world.IsLoaded(p.X, p.Y, p.Z) && Bombs.Of(_world.GetBlock(p)) is not null) LightBomb(p, Bombs.ChainSeconds + _rng.NextDouble() * 0.3);
+            if (_world.IsLoaded(p.X, p.Y, p.Z) && Bombs.Of(_world.GetBlock(p)) is not null) LightBomb(p, Bombs.ChainSeconds + _rng.NextDouble() * 0.3, lighter);
         if (kind != BombKind.Scrap)
             foreach (var (p, d) in cells) BlastBlock(p, kind, d);
 
-        BlastHurt(center, kind);
+        BlastHurt(center, kind, lighter);
         EmitSound(Sound.GunShotDeep, center, 1.8f, 0.5f);
         EmitSound(Sound.Thunder, center, 0.6f, 1.5f);
         SendNear(center, BoomSeen, new BoomMsg(at, kind));
@@ -159,7 +168,7 @@ public sealed partial class GameServer
     {
         if (!WorldConstants.IsInsideHeight(pos.Y) || !_world.IsLoaded(pos.X, pos.Y, pos.Z)) return;
         ushort was = _world.GetBlock(pos);
-        if (!Blastable(pos, was)) return;
+        if (!Blastable(pos, was) || ProtectionBlast(pos)) return; // Verstärktes verliert nur zwei Punkte
         bool ore = IsBlastOre(was), crystal = BlockIds.IsCrystal(was);
         double radius = bomb == BombKind.Ore && !ore && !crystal ? Bombs.OreBombRockRadius : Bombs.Radius;
         if (distance > radius + (_rng.NextDouble() * 2 - 1) * Bombs.Jitter) return;
@@ -191,11 +200,12 @@ public sealed partial class GameServer
         return Bombs.DamageAt(kind, d);
     }
 
-    private void BlastHurt(Vec3d center, BombKind kind)
+    private void BlastHurt(Vec3d center, BombKind kind, string? lighter)
     {
         foreach (var s in _players.Values.ToList())
         {
-            if (s.Dead) continue;
+            // Bei /pvp aus trifft die Bombe eines Mitspielers nur ihn selbst (Vintage Story); wer nicht bekannt ist, trifft jeden
+            if (s.Dead || !PvpOn && lighter is not null && !lighter.Equals(s.Name, StringComparison.OrdinalIgnoreCase)) continue;
             float hurt = BlastDamage(center, s.Position + new Vec3d(0, 0.9, 0), kind);
             if (hurt <= 0) continue;
             if (s.Armor.Any(a => !a.IsEmpty)) hurt = Combat.Through(hurt, 1, StrikeArmor(s, DamageType.Blunt));
@@ -216,7 +226,7 @@ public sealed partial class GameServer
     {
         if (_fuses.Count == 0) return null;
         var list = new JsonArray();
-        foreach (var (pos, fuse) in _fuses) list.Add(new JsonObject { ["x"] = pos.X, ["y"] = pos.Y, ["z"] = pos.Z, ["t"] = fuse.Left });
+        foreach (var (pos, fuse) in _fuses) list.Add(new JsonObject { ["x"] = pos.X, ["y"] = pos.Y, ["z"] = pos.Z, ["t"] = fuse.Left, ["by"] = fuse.Lighter });
         return list;
     }
 
@@ -224,10 +234,13 @@ public sealed partial class GameServer
     {
         if (data.ValueKind != JsonValueKind.Array) return;
         foreach (var f in data.EnumerateArray())
-            _fuses[new BlockPos(f.GetProperty("x").GetInt32(), f.GetProperty("y").GetInt32(), f.GetProperty("z").GetInt32())] = new Fuse(f.GetProperty("t").GetDouble());
+            _fuses[new BlockPos(f.GetProperty("x").GetInt32(), f.GetProperty("y").GetInt32(), f.GetProperty("z").GetInt32())] = new Fuse(f.GetProperty("t").GetDouble())
+            {
+                Lighter = f.TryGetProperty("by", out var by) ? by.GetString() : null,
+            };
     }
 
-    public void LightBombForTest(BlockPos pos, double seconds = Bombs.FuseSeconds) => RunOnTick(() => LightBomb(pos, seconds));
+    public void LightBombForTest(BlockPos pos, double seconds = Bombs.FuseSeconds, string? lighter = null) => RunOnTick(() => LightBomb(pos, seconds, lighter));
 
     /// <summary>Für Tests und den Probelauf: wie viele Lunten brennen.</summary>
     public int BurningFusesForTest

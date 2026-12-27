@@ -126,7 +126,7 @@ public sealed partial class GameServer
         const double Wide = PlayerBody.HalfWidth + 0.08;
         foreach (var s in _players.Values)
         {
-            if (s.Dead || s.Id == except) continue;
+            if (s.Dead || s.Id == except || Spectating(s)) continue; // durch Zuschauer geht jedes Geschoss hindurch
             var lo = new Vec3d(s.Position.X - Wide, s.Position.Y - 0.05, s.Position.Z - Wide);
             var hi = new Vec3d(s.Position.X + Wide, s.Position.Y + PlayerBody.Height + 0.05, s.Position.Z + Wide);
             if (Client.GameClient.RayBox(from, dir, lo, hi) is not { } t || t > within) continue;

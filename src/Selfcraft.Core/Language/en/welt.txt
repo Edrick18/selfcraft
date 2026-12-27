@@ -1955,8 +1955,6 @@ noch {0} Spielstunden
 # {0} days
 noch {0} Tage
 	{0} {0?day|days} left
-Norden
-	North
 Nord–Süd
 	North–south
 November
@@ -2003,8 +2001,6 @@ Orangefarben
 	Orange
 Orgelkaktus
 	Organ pipe cactus
-Osten
-	East
 Packkohle
 	Packing charcoal
 # {0} pack, {1} kind, {2} (int)msg.Pack, {3} msg.Kind
@@ -2679,8 +2675,6 @@ Sägewerk
 	Sawmill
 Säulenkaktus
 	Column cactus
-Süden
-	South
 Süßholz
 	Licorice
 Tang
@@ -2793,6 +2787,8 @@ Unbekanntes Chunk-Format {0}
 	Unknown chunk format {0}
 unbekanntes Format
 	unknown format
+Ungültige Klimakarte
+	Invalid climate map
 unten
 	down
 unter einer Stunde
@@ -2966,8 +2962,6 @@ Werkzeuggürtel
 	Tool belt
 Werkzeugwand
 	Tool wall
-Westen
-	West
 Widder
 	Ram
 Wiesenchampignon

@@ -33,6 +33,7 @@ public sealed partial class GameServer
         else if (!held.IsEmpty) return v == IceVessels.Bucket; // am Fass geht es weiter: Eimer, Becher, sonst das Fenster
         else if (v == IceVessels.Bucket)
         {
+            if (Reinforced(pos)) { Deny(s, "Erst die Verstärkung abnehmen."); return true; } // Vintage Story: nicht aufzunehmen
             s.Inventory.SetSlot(s.Inventory.Selected, PackBucket(c));
             _containers.Remove(pos);
             _world.SetByPlayer(pos, BlockIds.Air);

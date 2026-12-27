@@ -43,7 +43,7 @@ public partial class PlayerController
     private bool AimsAtCreature => TargetCreature is { } id && _client.Entities.TryGetValue(id, out var e) && Creatures.TryGet(e.Kind) is not null;
 
     /// <summary>Ist ein Klick jetzt ein Hieb? Auf ein Tier, ins Leere, und mit einer Waffe auch vor einem Block: Bis zum Treffer kann das Tier davor stehen.</summary>
-    private bool Swings => AimsAtCreature
+    private bool Swings => AimsAtCreature || _playerAim >= 0
         || TargetCreature is null && (Target is null || Melee.IsWeapon(ItemRegistry.Tool(_client.Inventory.SelectedStack)));
 
     private void StepSwing(double delta, bool active)
@@ -55,13 +55,14 @@ public partial class PlayerController
         }
         var held = _client.Inventory.SelectedStack;
         var blow = Combat.StrikeOf(held, HeldGun).Blow;
-        bool aims = AimsAtCreature;
+        bool aims = AimsAtCreature || _playerAim >= 0;
         var (starts, strikes) = _swing.Tick(delta, KeyMap.Held(GameAction.Attack) && !_gunHeld, aims || TargetCreature is null && Target is null, held.Id, blow);
         if (starts)
         {
             SwingHand();
             Swish();
         }
+        if (strikes && _playerAim >= 0) { StrikePlayer(blow.Reach, blow.Seconds); return; } // content/Protection.cs
         if (!strikes || !aims || TargetCreature is not { } id || !_client.Entities.TryGetValue(id, out var e) || Creatures.TryGet(e.Kind) is not { } def) return;
         if (Melee.Gap(_body.Position, _body.Eye.Y, e.Position, def.HalfWidth, def.Height) > blow.Reach) return; // ins Leere
         _attackTimer = Math.Max(_attackTimer, blow.Seconds); // so lange nimmt auch der Server nichts anderes an

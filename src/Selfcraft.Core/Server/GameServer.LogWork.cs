@@ -15,10 +15,11 @@ public sealed partial class GameServer
     private void HandleWork(PlayerSession s, HandworkMsg m)
     {
         if (s.Dead || !WorldConstants.IsInsideHeight(m.Pos.Y) || !_world.HasChunk(m.Pos.Chunk) || !InReach(s, m.Pos) || _tickCount < s.WorkReadyAt) return;
-        if (m.Slot == HandworkMsg.Notch) NotchLog(s, m.Pos, s.Sneaking); // GameServer.ShroomFarm.cs
+        if (m.Slot != HandworkMsg.Block && m.Slot != HandworkMsg.Notch) WorkGoods(s, m.Pos, m.Slot); // GameServer.GroundWork.cs
+        else if (Reinforced(m.Pos) && _world.GetBlock(m.Pos) != BlockIds.StandingBucket) Deny(s, "Erst die Verstärkung abnehmen.");
+        else if (m.Slot == HandworkMsg.Notch) NotchLog(s, m.Pos, s.Sneaking); // GameServer.ShroomFarm.cs
         else if (m.Slot == HandworkMsg.Block && _world.GetBlock(m.Pos) == BlockIds.StandingBucket) PressCombs(s, m.Pos); // GameServer.GroundWork.cs
-        else if (m.Slot == HandworkMsg.Block) WorkLog(s, m.Pos);
-        else WorkGoods(s, m.Pos, m.Slot); // GameServer.GroundWork.cs
+        else WorkLog(s, m.Pos);
     }
 
     /// <summary>Der nächste Schlag zählt erst nach dieser Pause; drei Takte Luft für die Leitung.</summary>

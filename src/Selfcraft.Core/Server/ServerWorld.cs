@@ -128,6 +128,9 @@ internal sealed class ServerWorld : ChunkMap
         return data;
     }
 
+    /// <summary>Läuft eine Aktion unter Aufsicht, steht hier jede Änderung mit dem Block davor (Content/Protection).</summary>
+    public List<(BlockPos Pos, ushort Was, ushort Now)>? Journal { get; set; }
+
     /// <summary>Setzt einen Block durch eine Spieleraktion und merkt den Chunk zum Speichern vor.</summary>
     public bool SetByPlayer(BlockPos pos, ushort id)
     {
@@ -138,6 +141,7 @@ internal sealed class ServerWorld : ChunkMap
         byte inlay = chunk.InlayAt(x, y, z);
         ushort was = chunk.Get(x, y, z);
         chunk.Set(x, y, z, id);
+        Journal?.Add((pos, was, id));
         chunk.Modified = true;
         chunk.Dirty = true;
         _packed.Remove(chunk.Pos);

@@ -178,6 +178,7 @@ public static class HandlingNoiseTests
         {
             using var server = new GameServer(MechanicsTests.Options(dir));
             server.Start();
+            server.NoSightForTest = true; // greift auch durch Wände: hier geht es um anderes
             using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
             var heard = new List<ClientEvent.SoundPlayed>();
             void Pump() => a.Poll(e => { if (e is ClientEvent.SoundPlayed s) heard.Add(s); });

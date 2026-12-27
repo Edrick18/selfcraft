@@ -285,6 +285,7 @@ public static partial class WaterlifeTests
                 Settings = new WorldSettings { CreatureHostility = CreatureHostility.Off },
             });
             Server.Start();
+            Server.NoSightForTest = true; // greift auch durch Wände: hier geht es um anderes
             Anna = GameClient.Connect("127.0.0.1", Server.Port, "Anna", TimeSpan.FromSeconds(10));
             Feet = Anna.StartPosition.ToBlockPos();
             Until(() => Anna.World.HasChunk(Feet.Chunk) && Server.PositionForTest("Anna") is not null, "Chunk");

@@ -108,6 +108,7 @@ public sealed partial class GameServer
                     net = radio;
                     break;
                 }
+        net = Only(net, q => MachineMayReach(p, q)); // nicht aus fremden oder verschlossenen Truhen (Content/Protection)
         return (net, CraftersOf(net));
     }
 

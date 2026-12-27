@@ -220,14 +220,14 @@ Chat gleich für einen Befehl öffnen
 	=
 Chat für einen Befehl, der auf deinem Rechner bleibt
 	open the chat for a command that stays on your computer
-Esc
-	=
-Pause; schließt offene Fenster
-	pause; closes open windows
 ~flymode~, ~flyslower~, ~flyfaster~
 	=
 im Kreativmodus: Flugart wechseln, langsamer, schneller (Seite „Kreativmodus“)
 	in creative mode: change the flight mode, slower, faster (page “Creative mode”)
+Esc
+	=
+Pause; schließt offene Fenster
+	pause; closes open windows
 Ansicht und Bild
 	View and picture
 ~camera~
@@ -290,6 +290,16 @@ Befehle mit Punkt
 	Commands with a dot
 Was mit einem Punkt beginnt, bleibt auf deinem Rechner und geht nicht an die Welt.
 	Whatever starts with a dot stays on your computer and is not sent to the world.
+Befehl
+	Command
+diese Befehle aufzählen
+	list these commands
+den Chatverlauf leeren
+	empty the chat history
+deine Makros nennen; mit einem Namen dahinter eines ausführen
+	name your macros; with a name after it, run one
+~macros~ öffnet das Fenster. Ein Makro hat einen Namen, eine Taste und Befehle, einen je Zeile. Ein Druck auf die Taste schickt die Zeilen nacheinander ab, als hättest du sie in den Chat getippt: Befehle mit / an die Welt, Befehle mit Punkt an deinen Rechner, alles andere als Nachricht. Makros gehören zu dir, nicht zur Welt.
+	~macros~ opens the window. A macro has a name, a key and commands, one per line. Pressing the key sends the lines one after another as if you had typed them into the chat: commands with / to the world, commands with a dot to your computer, everything else as a message. Macros belong to you, not to the world.
 Das Lexikon
 	The Lexicon
 ~lexicon~ öffnet es. Zeigt die Maus im Inventar auf einen Gegenstand oder blickst du auf einen Block, kommt gleich die passende Seite, sonst die zuletzt gelesene. ~lexicon~ oder Esc schließt es. Es gibt auch den Knopf „Lexikon“ im Pausenmenü und ein „?“ in den Fenstern der Stationen.
@@ -559,28 +569,18 @@ Im Hauptmenü „Mehrspieler“ wählen, die Adresse eingeben (etwa 192.168.1.20
 	Choose “Multiplayer” in the main menu, enter the address (such as 192.168.1.20 or 192.168.1.20:42424) and press “Join”. If the world asks for a password, the game asks you for it.
 Der Name hat 1 bis 16 Zeichen: Buchstaben ohne Umlaute, Ziffern, _ und -.
 	Your name has 1 to 16 characters: letters without accents, digits, _ and -.
-Bis zu 8 Spieler in einer Welt. Spiel und Server brauchen dieselbe Version.
-	Up to 8 players in one world. The game and the server need the same version.
+Bis zu 16 Spieler in einer Welt. Spiel und Server brauchen dieselbe Version.
+	Up to 16 players in one world. The game and the server need the same version.
 Eigener Server
 	Your own server
-Das Serverprogramm läuft ohne Spielfenster. Beim ersten Start legt es server-data\serverconfig.json an (Weltname, Startzahl, Anschluss, Spielerzahl, größte Sichtweite, Speicherabstand, Admins). „Password“ setzt ein Passwort zum Beitreten (leer: keins); in der Datei steht es im Klartext. In seiner Konsole gehen list, save, status, stop, help sowie zeit, gib und sag.
-	The server program runs without a game window. The first time you start it, it creates server-data\serverconfig.json (world name, seed, port, number of players, maximum view distance, save interval, admins). “Password” sets a password for joining (empty: none); the file holds it in plain text. Its console accepts list, save, status, stop and help, as well as time, give and say.
+Das Serverprogramm läuft ohne Spielfenster. Beim ersten Start legt es server-data\serverconfig.json an (Weltname, Startzahl, Anschluss, Spielerzahl, größte Sichtweite, Speicherabstand, Admins, Rolle neuer Spieler, Grenzen für Land, PvP). „Password“ setzt ein Passwort zum Beitreten (leer: keins); in der Datei steht es im Klartext. In seiner Konsole gehen list, save, status, stop, help sowie zeit, gib, sag, kick, ban, unban und whitelist.
+	The server program runs without a game window. The first time you start it, it creates server-data\serverconfig.json (world name, seed, port, number of players, largest view distance, save interval, admins, role of new players, limits for land, PvP). “Password” sets a password for joining (empty: none); it is stored in the file in plain text. Its console takes list, save, status, stop, help as well as time, give, say, kick, ban, unban and whitelist.
 Für Spieler aus dem Internet braucht auch er eine Portfreigabe im Router. Die legt er nicht selbst an.
 	For players from the internet it needs port forwarding in the router as well. It does not set that up itself.
 T oder Enter öffnet den Chat, „/“ gleich für einen Befehl.
 	T or Enter opens the chat, “/” opens it ready for a command.
 Befehle für alle
 	Commands for everyone
-Befehl
-	Command
-diese Befehle aufzählen
-	list these commands
-den Chatverlauf leeren
-	empty the chat history
-deine Makros nennen; mit einem Namen dahinter eines ausführen
-	name your macros; with a name after it, run one
-~macros~ öffnet das Fenster. Ein Makro hat einen Namen, eine Taste und Befehle, einen je Zeile. Ein Druck auf die Taste schickt die Zeilen nacheinander ab, als hättest du sie in den Chat getippt: Befehle mit / an die Welt, Befehle mit Punkt an deinen Rechner, alles andere als Nachricht. Makros gehören zu dir, nicht zur Welt.
-	~macros~ opens the window. A macro has a name, a key and commands, one per line. Pressing the key sends the lines one after another as if you had typed them into the chat: commands with / to the world, commands with a dot to your computer, everything else as a message. Macros belong to you, not to the world.
 zeigt die Befehle
 	shows the commands
 wer gerade spielt

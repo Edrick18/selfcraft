@@ -127,6 +127,11 @@ public partial class Main : Node
         if (message is not null) _menu.ShowMessage(message);
     }
 
+    private ClientIdentity? _identity;
+
+    /// <summary>Der geheime Schlüssel dieses Spiels für Spielernamen (Content/Protection); liegt neben den Einstellungen und wird nie verschickt.</summary>
+    private ClientIdentity Identity() => _identity ??= ClientIdentity.LoadOrCreate(ProjectSettings.GlobalizePath("user://identity.key"));
+
     /// <summary>Startet eine eigene Welt mit unsichtbarem Server auf diesem Rechner.</summary>
     /// <remarks><paramref name="settings"/> gelten nur für eine neue Welt; eine bestehende behält ihre.</remarks>
     public void StartLocal(string worldFolder, string worldName, long? seed, string playerName, WorldSettings? settings = null)
@@ -145,12 +150,14 @@ public partial class Main : Node
                 NetworkAddress = NetworkAddress,
                 ViewDistance = ViewRange.Max, // jeder wählt selbst, wie weit er sieht
                 Admins = [playerName],
+                LocalPlayer = playerName, // wer die Welt führt, darf seinen Namen immer neu an sich binden
                 NaturalWeather = !probe,
                 ScatterSpawns = !probe,
                 Settings = settings,
             });
             server.Start();
-            var client = GameClient.Connect("127.0.0.1", server.Port, playerName, TimeSpan.FromSeconds(10), GameSettings.Look);
+            var client = GameClient.Connect("127.0.0.1", server.Port, playerName, TimeSpan.FromSeconds(10), GameSettings.Look,
+                identity: probe ? null : Identity()); // der Probelauf schreibt nichts in den Spielordner
             EnterWorld(client, server);
         }
         catch (Exception e)
@@ -165,7 +172,7 @@ public partial class Main : Node
     {
         try
         {
-            var client = GameClient.Connect(host, port, playerName, TimeSpan.FromSeconds(10), GameSettings.Look, password);
+            var client = GameClient.Connect(host, port, playerName, TimeSpan.FromSeconds(10), GameSettings.Look, password, Identity());
             EnterWorld(client, null);
         }
         catch (JoinPasswordException e)

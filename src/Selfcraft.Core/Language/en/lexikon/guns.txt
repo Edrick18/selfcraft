@@ -102,8 +102,8 @@ Ein Schuss ist bis zu {0} Blöcke weit zu hören. Wilde Tiere fliehen, zahme ers
 	A shot can be heard up to {0} blocks away. Wild animals flee, tame ones only take fright nearby.
 Monster in der Nähe kommen nachsehen, aber immer nur wenige auf einmal.
 	Monsters nearby come to have a look, but never more than a few at a time.
-Kugeln zerstören keine Blöcke und verletzen keine Mitspieler.
-	Bullets do not destroy blocks and do not hurt other players.
+Kugeln zerstören keine Blöcke. Mitspieler verletzen sie nur, wenn /pvp an ist.
+	Bullets do not destroy blocks. They only hurt other players while /pvp is on.
 Ohne Ladung
 	Unloaded
 # {0} GunWord(ItemIds.Bayonet), {1} GunWord(ItemIds.Musket)

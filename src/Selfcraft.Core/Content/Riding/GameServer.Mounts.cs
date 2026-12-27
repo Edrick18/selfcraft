@@ -200,6 +200,7 @@ public sealed partial class GameServer
         var m = MountOf(e);
         if (m is null && !Mounts.IsMountKind(e.Kind, e.Breed) && !Mounts.WasMountKind(e.Kind, e.Breed)) return;
         if ((e.Body.Position + new Vec3d(0, 0.8, 0) - (s.Position + new Vec3d(0, 1.2, 0))).Length > Mounts.Reach + 1) return;
+        if (!WithHim(s, e) && !MayHandle(s, e.Body.Position, Content.ClaimRight.Use)) return; // Reittiere und Packtaschen auf fremdem Land (Content/Protection)
         var held = s.Inventory.SelectedStack;
         if (Tacks.Is(held.Id))
         {

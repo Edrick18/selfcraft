@@ -47,7 +47,7 @@ public sealed partial class GameServer
             }
             var fuel = Blazes.FuelOf(pos, blaze.Block);
             if (fuel is { } wood && !_world.IsLoaded(wood.X, wood.Y, wood.Z)) continue;
-            if (AtWater(pos) || InRain(pos) && _rng.NextDouble() < FireRules.RainDousesBlaze || fuel is { } gone && !Blazes.Burnable(_world.GetBlock(gone)))
+            if (AtWater(pos) || InRain(pos) && _rng.NextDouble() < FireRules.RainDousesBlaze || fuel is { } gone && (!Blazes.Burnable(_world.GetBlock(gone)) || Reinforced(gone)))
             {
                 if (AtWater(pos) || InRain(pos)) EmitSound(Sound.Quench, pos.Center, 0.4f, 1.2f);
                 PutOutBlaze(pos);
@@ -78,7 +78,7 @@ public sealed partial class GameServer
         {
             var to = near[_rng.Next(near.Count)];
             bool light = Blazes.BurnSeconds(_world.GetBlock(to)) <= FireRules.LeavesBurnSeconds;
-            if (_rng.NextDouble() < (light ? FireRules.SpreadToLeaves : FireRules.SpreadToWood)) Kindle(to, reach - 1);
+            if (_rng.NextDouble() < (light ? FireRules.SpreadToLeaves : FireRules.SpreadToWood) && FireMayCross(from, to)) Kindle(to, reach - 1);
         }
     }
 
@@ -89,6 +89,7 @@ public sealed partial class GameServer
     private bool Kindle(BlockPos pos, int reach, bool lightning = false)
     {
         if (!_info.Settings.FireSpread || !_world.IsLoaded(pos.X, pos.Y, pos.Z) || TradeProtects(pos)) return false;
+        if (Reinforced(pos)) return false; // Verstärktes brennt nicht (Vintage Story)
         ushort id = _world.GetBlock(pos);
         double seconds = Blazes.BurnSeconds(id);
         if (seconds <= 0) return false;
@@ -178,7 +179,7 @@ public sealed partial class GameServer
         while (near.Count > 0)
         {
             int i = _rng.Next(near.Count);
-            if (Kindle(near[i], FireRules.BlazeReach)) return;
+            if (FireMayCross(kiln, near[i]) && Kindle(near[i], FireRules.BlazeReach)) return;
             near.RemoveAt(i);
         }
     }
@@ -196,7 +197,8 @@ public sealed partial class GameServer
     private void PileBlazes(BlockPos pile)
     {
         LightBlaze(pile, BlockIds.Blaze, FireRules.PileBlazeSeconds, FireRules.BlazeReach);
-        foreach (var n in Neighbors6(pile)) Kindle(n, FireRules.BlazeReach);
+        foreach (var n in Neighbors6(pile))
+            if (FireMayCross(pile, n)) Kindle(n, FireRules.BlazeReach);
     }
 
     // ---------------- Wer dabei ist ----------------
