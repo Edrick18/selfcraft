@@ -43,6 +43,8 @@ public partial class Probe : Node
         try
         {
             Directory.CreateDirectory(_dir);
+            // Windräder sollen in den Proben drehen, auch wenn zur Probezeit Flaute wäre
+            Selfcraft.Core.World.Rotors.HeldWind = 0.7;
             OS.AddLogger(_shaderWatch);
             // Zuerst die Shader, die sonst erst mit der Welt übersetzt werden: Ein Fehler darin zeigt sich so sofort
             (_, _) = (Selfcraft.Game.World.BlockMaterials.Shoal, Selfcraft.Game.World.BlockMaterials.ShoalVeil);

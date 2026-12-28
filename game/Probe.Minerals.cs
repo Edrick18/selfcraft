@@ -366,6 +366,7 @@ public partial class Probe
         await Seconds(0.6);
         Shot("bronze_3_gegossen");
         await Until(() => server.MoldAt(mold).Temperature < Heat.MeltPoint(Metal.Bronze), 40, "Bronze erstarrt");
+        server.SetFireTemperatureForTest(mold, 190);
         s.Client.SelectSlot(Slot(BlockIds.Torch));
         await Seconds(0.1);
         s.Client.UseBlock(mold);

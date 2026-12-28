@@ -39,6 +39,12 @@ public static class Livestock
 {
     public const byte Female = 0, Male = 1, Baby = 2, BabyFemale = 3;
 
+    /// <summary>Zusatz zur Variante: Der Schneehase trägt sein Winterkleid. Geschlecht und Alter stecken in <see cref="Sex"/>.</summary>
+    public const byte WinterCoat = 8;
+
+    /// <summary>Die Variante ohne Winterkleid: Weibchen, Männchen oder Jungtier.</summary>
+    public static byte Sex(byte variant) => (byte)(variant & ~WinterCoat);
+
     /// <summary>Umkreis, in dem ein Männchen sein muss (Vintage Story: 10 Blöcke).</summary>
     public const double MaleRange = 10;
 
@@ -65,7 +71,7 @@ public static class Livestock
         // frisst Getreide und Gemüse, keine Pastinake; −10 bis 20 °C
         new(EntityKind.Sheep, "Mutterschaf", "Widder", "Lamm", 20, 4, 11, 10, 1, 1, 336, 10,
             [FoodGroup.Grain, FoodGroup.Vegetable], -10, 20,
-            [new(ItemIds.RawMeat, 1.5, 0.5), new(ItemIds.Hide, 1, 0.5)], MaleFightChance: 0.95, FemaleFightChance: 0.75),
+            [new(ItemIds.RawMeat, 1.5, 0.5), new(ItemIds.Hide, 1, 0.5)], MaleFightChance: 0.95, FemaleFightChance: 0.75, Milkable: true),
         // Vintage-Treue 8, Teil 2 — Ziege (goat-adult.json, goat-baby.json, EntityBehaviorMilkable): Tragzeit 20 Tage, ein Zicklein,
         // Pause 4–11 Tage, 10 Portionen, wachsen 336 h, Zicklein 10 Leben; frisst Gemüse und Getreide (ohne Reis und Pastinake);
         // ein Bock wehrt sich mit 50 %, eine Ziege nie; melkbar. Klima nach den Rassen (GoatClimates)
@@ -80,7 +86,7 @@ public static class Livestock
         // 1–2 Welpen, Pause 6–12 Tage, 3 Portionen Fleisch oder Ei nur vom Boden (kein Trog), wachsen 336 h, Welpe 5 Leben; −15 bis 15 °C
         new(EntityKind.Wolf, "Wölfin", "Wolf", "Welpe", 3, 6, 12, 3, 1, 2, 336, 5,
             [FoodGroup.Protein], -15, 15,
-            [new(ItemIds.RawMeat, 2, 1), new(ItemIds.Hide, 1)], UsesTrough: false),
+            [new(ItemIds.RawBushmeat, 2, 1), new(ItemIds.Hide, 1)], UsesTrough: false),
         // Reh und die übrigen Hirsche (deer-adult.json, deer-baby.json): vermehren sich nicht; Kitze wachsen in 672 h heran, 6 Leben; kein Klima (vorher
         // auch nicht). Namen und Maße der Rassen stehen in Entities.Breeds, wer sich wehrt, in Temper
         new(EntityKind.Deer, "Reh", "Rehbock", "Kitz", 0, 0, 0, 0, 0, 0, 672, 6,
@@ -90,7 +96,11 @@ public static class Livestock
         // Namen und Maße der Rassen stehen in Entities.Breeds, wann er kämpft, in Temper
         new(EntityKind.Bear, "Bärin", "Bär", "Jungbär", 0, 0, 0, 0, 0, 0, 1344, 10,
             [FoodGroup.Protein], -100, 100,
-            [new(ItemIds.RawMeat, 4, 1), new(ItemIds.Hide, 1.5, 0.5)], Breeds: false, UsesTrough: false),
+            [new(ItemIds.RawBushmeat, 4, 1), new(ItemIds.Hide, 1.5, 0.5)], Breeds: false, UsesTrough: false),
+        // Hasen (hare-adult.json, hare-baby.json): Tragzeit 5 Tage, 1–4 Junge, Pause 2–5 Tage, 2 Portionen Gemüse, wachsen 168 h
+        new(EntityKind.Hare, "Häsin", "Rammler", "Junghase", 5, 2, 5, 2, 1, 4, 168, 2,
+            [FoodGroup.Vegetable], -19, 40,
+            [new(ItemIds.RawMeat, 1)], MaleFightChance: 0, FemaleFightChance: 0),
         .. Content.NewAnimals.Stock,
     ];
 
@@ -152,27 +162,32 @@ public static class Livestock
 
     public static bool Is(EntityKind kind) => Of(kind) is not null;
 
-    public static bool IsMale(byte variant) => variant == Male || variant == Baby;
+    public static bool IsMale(byte variant) => Sex(variant) is Male or Baby;
 
-    public static bool IsAdult(byte variant) => variant is Female or Male;
+    public static bool IsAdult(byte variant) => Sex(variant) is Female or Male;
 
-    public static bool IsYoung(byte variant) => variant is Baby or BabyFemale;
+    public static bool IsYoung(byte variant) => Sex(variant) is Baby or BabyFemale;
 
     /// <summary>Größe der Figur: Jungtiere halb so groß.</summary>
     public static float Scale(byte variant) => IsYoung(variant) ? 0.55f : 1f;
 
-    /// <summary>Frisst diese Art das? Nach Nahrungsgruppe wie in Vintage Story, Pastinake nie (skipFoodTags).</summary>
+    /// <summary>Frisst diese Art das? Nach Nahrungsgruppe wie in Vintage Story; Pastinake nie, Reis nicht bei Schwein, Schaf, Ziege und Rind (skipFoodTags).</summary>
     public static bool Eats(EntityKind kind, ushort itemId) =>
         kind is EntityKind.Wolf or EntityKind.Fox or EntityKind.Raccoon or EntityKind.Hyena && itemId is ItemIds.Egg or ItemIds.FertileEgg // Vintage-Treue 8, Teil 2: Wölfe fressen auch Eier
         || Of(kind) is { } def && itemId != ItemIds.Parsnip && ItemRegistry.Exists(itemId)
+        && !(itemId == ItemIds.Rice && kind is EntityKind.Pig or EntityKind.Sheep or EntityKind.Goat or EntityKind.Cattle)
         && ItemRegistry.Get(itemId).Food is { } food && def.Diet.Contains(food.Group);
+
+    /// <summary>Frisst diese Art das aus dem Trog? Schaf, Ziege und Rind dazu Trockengras, aber nur dort (Vintage Story: trough-large.json).</summary>
+    public static bool EatsFromTrough(EntityKind kind, ushort itemId) =>
+        Eats(kind, itemId) || itemId == ItemIds.DryGrass && kind is EntityKind.Sheep or EntityKind.Goat or EntityKind.Cattle;
 
     /// <summary>Name nach Art und Variante, etwa „Keiler“, „Lamm“, „Rehbock“, „Hahn“.</summary>
     public static string Name(EntityKind kind, byte variant)
     {
         if (kind == EntityKind.Chicken) return Chickens.Name(variant);
         if (Of(kind) is not { } def) return Creatures.Get(kind).Name;
-        return IsYoung(variant) ? def.Baby : variant == Male ? def.Male : def.Female;
+        return IsYoung(variant) ? def.Baby : Sex(variant) == Male ? def.Male : def.Female;
     }
 
     /// <summary>Hat die Art Varianten, die die Spiele sehen müssen (Geschlecht, Jungtier)?</summary>
@@ -264,7 +279,7 @@ public static class Livestock
                     for (int i = rng.Next(1, 3); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
                 break;
             case EntityKind.Hare:
-                Add(0, breed == Entities.Breeds.Rabbit ? rng.Next(2, 5) : rng.Next(1, 3));
+                for (int i = breed == Entities.Breeds.Rabbit ? rng.Next(2, 5) : rng.Next(1, 3); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Female : Male);
                 break;
             case var k when Content.NewAnimals.Is(k):
                 Content.NewAnimals.Herd(k, rng, list);

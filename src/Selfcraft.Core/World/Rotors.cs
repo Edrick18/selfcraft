@@ -35,14 +35,21 @@ public static class Rotors
     /// <summary>Vintage Story: 4 Segel ergeben einen Satz; jeder Satz verlängert die Segel um einen Block.</summary>
     public const int SailsPerSet = 4;
 
-    /// <summary>Segelsätze: Holzrotor (Vintage Story bis 5, hier 2 = 5 × 5) und Eisenrotor (Vintage Story bis 10, hier 4 = 9 × 9).</summary>
-    public const int SmallSailSets = 2, LargeSailSets = 4;
+    /// <summary>Segelsätze wie in Vintage Story: Holzrotor bis 5 (11 × 11), Eisenrotor bis 10 (21 × 21).</summary>
+    public const int SmallSailSets = 5, LargeSailSets = 10;
+
+    /// <summary>So viele Sätze liegen in den alten Blocknummern, die weiteren ab <see cref="BlockIds.SailFirst"/>.</summary>
+    private const int OldSmallSets = 2, OldLargeSets = 4;
 
     /// <summary>Kraft je Segelsatz bei vollem Wind: Vintage Story 20 kN (Holz) und 25 kN (Eisen); hier 20 kN ≈ 3 Kraft.</summary>
     public const int SmallPowerPerSet = 3, LargePowerPerSet = 4;
 
-    /// <summary>Mittlerer Wind (Anteil von vollem Wind), solange es keinen Wetterwind gibt.</summary>
-    public const double MeanWind = 0.7;
+    /// <summary>Nur für Tests und den Probelauf: Alle Windräder drehen mit diesem Wind, gleich wie er gerade weht.</summary>
+    public static double? HeldWind { get; set; }
+
+    /// <summary>Der Wind, mit dem die Windräder in dieser Welt jetzt drehen, 0 bis 1.</summary>
+    public static double WindAt(IBlockAccess world) =>
+        System.Math.Clamp(HeldWind ?? (world as IWindAccess)?.MillWind ?? Winds.MeanForce, 0, 1);
 
     /// <summary>Wasserrad: Kraft je Schaufelfeld in fließendem Wasser und Höchstwert (Vintage Story nennt keine Zahlen).</summary>
     public const int WaterPowerPerCell = 2, SmallWaterMax = 6, LargeWaterMax = 14;
@@ -78,16 +85,24 @@ public static class Rotors
             Add(id++, RotorKind.WaterLarge, axis, stage);
         Add(BlockIds.Windmill, RotorKind.WindSmall, 0, 0);
         Add(id++, RotorKind.WindSmall, 1, 0);
-        for (int s = 1; s <= SmallSailSets; s++)
+        for (int s = 1; s <= OldSmallSets; s++)
         for (int axis = 0; axis < 2; axis++)
             Add(id++, RotorKind.WindSmall, axis, s);
         if (id != BlockIds.WindmillLarge) throw new InvalidOperationException($"Rotor-Kennungen verrutscht: {id}");
         Add(id++, RotorKind.WindLarge, 0, 0);
         Add(id++, RotorKind.WindLarge, 1, 0);
-        for (int s = 1; s <= LargeSailSets; s++)
+        for (int s = 1; s <= OldLargeSets; s++)
         for (int axis = 0; axis < 2; axis++)
             Add(id++, RotorKind.WindLarge, axis, s);
         if (id != BlockIds.RotorLast + 1) throw new InvalidOperationException($"Rotor-Kennungen verrutscht: {id}");
+        ushort more = BlockIds.SailFirst;
+        for (int s = OldSmallSets + 1; s <= SmallSailSets; s++)
+        for (int axis = 0; axis < 2; axis++)
+            Add(more++, RotorKind.WindSmall, axis, s);
+        for (int s = OldLargeSets + 1; s <= LargeSailSets; s++)
+        for (int axis = 0; axis < 2; axis++)
+            Add(more++, RotorKind.WindLarge, axis, s);
+        if (more != BlockIds.SailLast + 1) throw new InvalidOperationException($"Rotor-Kennungen verrutscht: {more}");
         for (int stage = 1; stage <= SmallStages.Length; stage++)
         for (int axis = 0; axis < 2; axis++)
             Add((ushort)(BlockIds.WheelBuildFirst + (stage - 1) * 2 + axis), RotorKind.WaterSmall, axis, stage);
@@ -132,7 +147,7 @@ public static class Rotors
         _ => 0,
     };
 
-    /// <summary>Wie weit das Rad über die Nabe hinausreicht (Blöcke): 1 = 3 × 3, 2 = 5 × 5, 4 = 9 × 9.</summary>
+    /// <summary>Wie weit das Rad über die Nabe hinausreicht (Blöcke): 1 = 3 × 3, 2 = 5 × 5, 10 = 21 × 21.</summary>
     public static int Radius(RotorState s) => s.Kind switch
     {
         RotorKind.WaterSmall => 1,
@@ -145,7 +160,7 @@ public static class Rotors
     public static BlockPos Cell(BlockPos hub, int axis, int a, int b) =>
         axis == 0 ? new BlockPos(hub.X, hub.Y + b, hub.Z + a) : new BlockPos(hub.X + a, hub.Y + b, hub.Z);
 
-    private static readonly List<(int A, int B)>[] Disks = Enumerable.Range(0, 8).Select(BuildDisk).ToArray();
+    private static readonly List<(int A, int B)>[] Disks = Enumerable.Range(0, LargeSailSets + 1).Select(BuildDisk).ToArray();
 
     private static List<(int A, int B)> BuildDisk(int r)
     {
@@ -241,12 +256,26 @@ public static class Rotors
     {
         double reach = 1.5 * Radius(s);
         int r = (int)System.Math.Ceiling(reach);
+        // bei großen Segeln sind das zehntausende Felder: je Chunk nur einmal nachschlagen
+        var chunks = world as IChunkSource;
+        ChunkPos at = default;
+        Chunk? chunk = null;
+        bool known = false;
+        const int m = WorldConstants.ChunkMask;
         for (int dy = -r; dy <= r; dy++)
         for (int dz = -r; dz <= r; dz++)
         for (int dx = -r; dx <= r; dx++)
         {
             if ((dx | dy | dz) == 0 || dx * dx + dy * dy + dz * dz > reach * reach) continue;
-            var o = State(world.GetBlock(hub.X + dx, hub.Y + dy, hub.Z + dz));
+            var p = new BlockPos(hub.X + dx, hub.Y + dy, hub.Z + dz);
+            ushort id;
+            if (chunks is null || !WorldConstants.IsInsideHeight(p.Y)) id = world.GetBlock(p.X, p.Y, p.Z);
+            else
+            {
+                if (!known || at != p.Chunk) (at, chunk, known) = (p.Chunk, chunks.GetChunk(p.Chunk), true);
+                id = chunk?.Get(p.X & m, p.Y & m, p.Z & m) ?? BlockIds.Air;
+            }
+            var o = State(id);
             if (o.IsWind && o.Level > 0) return true;
         }
         return false;
@@ -266,7 +295,9 @@ public static class Rotors
         }
         if (s.Level == 0 || Obstruction(world, hub, s) is not null || !OpenSky(world, hub)) return 0;
         int perSet = s.Kind == RotorKind.WindSmall ? SmallPowerPerSet : LargePowerPerSet;
-        double p = s.Level * perSet * MeanWind * HeightFactor(hub.Y) * (Turbulent(world, hub, s) ? 0.5 : 1);
+        double wind = WindAt(world);
+        if (wind <= 0) return 0;
+        double p = s.Level * perSet * wind * HeightFactor(hub.Y) * (Turbulent(world, hub, s) ? 0.5 : 1);
         return (int)System.Math.Round(p);
     }
 

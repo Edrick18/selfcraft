@@ -98,19 +98,20 @@ public static class ChromiteTests
     [Test]
     public static void NothingElseGivesChromite()
     {
-        ushort[] chrome = [ItemIds.Chromite, ItemIds.ChromiteLump, Minerals.ChromiteOre];
+        ushort[] lumps = [.. System.Enum.GetValues<OreGrade>().Select(g => OreLumps.Of(OreLumps.ChromiteSort, g))];
+        ushort[] chrome = [ItemIds.Chromite, .. lumps, Minerals.ChromiteOre];
         var all = Panning.Chances([.. Enumerable.Repeat((byte)OreTraces.MaxLevel, OreScan.Kinds.Length)]);
         Assert.True(all.All(c => !chrome.Contains(c.Item)), "Waschpfanne");
         foreach (var epoch in RuinChests.Epochs)
             Assert.True(!Loot.ItemsOf(epoch, false).Concat(Loot.ItemsOf(epoch, true)).Any(chrome.Contains), $"Truhe {epoch}");
         Assert.True(Creatures.All.All(c => c.Drops.All(d => !chrome.Contains(d.Item))), "Tiere und Monster");
         var steel = ItemRegistry.Tool(Pick(Metal.Steel));
-        foreach (var def in BlockRegistry.All.Where(b => b.Breakable && b.Id != Minerals.ChromiteOre))
+        foreach (var def in BlockRegistry.All.Where(b => b.Breakable && Core.Content.GradedOres.BaseOf(b.Id) != Minerals.ChromiteOre))
             Assert.True(BlockDrops.Roll(def.Id, steel, new Random(def.Id)).All(d => !chrome.Contains(d.Id)), $"{def.Name} gibt Chrom");
         Assert.True(!Recipes.All.Any(r => chrome.Contains(r.Output.Id)), "nicht im Raster");
         var ways = GroundWork.All.Where(t => chrome.Contains(t.Output.Id)).ToArray();
-        Assert.True(ways is [{ Input: ItemIds.ChromiteLump, Output: { Id: ItemIds.Chromite, Count: Minerals.ChromiteLumps } }], "Brocken gibt nur der Klumpen unter dem Hammer");
-        Assert.True(Mechanics.Recipes.Where(r => chrome.Contains(r.Output)).All(r => r.Input == ItemIds.ChromiteLump), "auch im Pochwerk");
+        Assert.True(ways.Length == 4 && ways.All(w => lumps.Contains(w.Input) && w.Output == OreLumps.Chunks(w.Input)), "Brocken gibt nur der Klumpen unter dem Hammer");
+        Assert.True(Mechanics.Recipes.Where(r => chrome.Contains(r.Output)).All(r => lumps.Contains(r.Input)), "auch im Pochwerk");
         foreach (long seed in Seeds.Take(2))
             Assert.True(new TerrainGenerator(seed).DepositsNear(C, C, 1500).Where(d => d.Kind == DepositKind.Chromite).All(d => d.Hint == 0 && !d.Nest), "kein Brocken im Gras");
     }
@@ -131,7 +132,7 @@ public static class ChromiteTests
             ways[i] = 9999;
             foreach (var d in gen.DepositsNear(start.X, start.Z, 1300).Where(d => d.Kind == DepositKind.Chromite).OrderBy(d => Far(d, start.X, start.Z)))
             {
-                int stands = Body(gen, chunks, d).Count(b => b.Block == Minerals.ChromiteOre);
+                int stands = Body(gen, chunks, d).Count(b => Core.Content.GradedOres.BaseOf(b.Block) == Minerals.ChromiteOre);
                 sizes[i].Add(stands);
                 if (stands >= 30 && ways[i] > 9000) ways[i] = Far(d, start.X, start.Z);
                 if (sizes[i].Count >= 8 && ways[i] < 9000) break;
@@ -156,7 +157,7 @@ public static class ChromiteTests
             foreach (var d in gen.DepositsNear(C, C, 1500).Where(d => d.Kind == DepositKind.Chromite))
             {
                 int deep = gen.SurfaceHeight(d.X, d.Z) - d.Y;
-                Assert.True(d.Form == DepositForm.Seam && d.Casing == 0 && d.Ore == Minerals.ChromiteOre, "eine Lage ohne mitgebrachtes Gestein");
+                Assert.True(d.Form == DepositForm.Seam && d.Casing == 0 && Core.Content.GradedOres.BaseOf(d.Ore) == Minerals.ChromiteOre, "eine Lage ohne mitgebrachtes Gestein");
                 Assert.True(deep >= TerrainGenerator.ChromiteShallow - 12, $"{seed}, {d.X} {d.Y} {d.Z}: liegt tief ({deep})");
                 var columns = Body(gen, [], d).GroupBy(b => (b.Pos.X, b.Pos.Z)).ToList();
                 if (columns.Count == 0) continue;
@@ -198,7 +199,7 @@ public static class ChromiteTests
                     {
                         ushort now = a.Get(x, y, z), before = b.Get(x, y, z);
                         if (now == before) continue;
-                        Assert.True(now == Minerals.ChromiteOre && before is Rocks.Gneiss or BlockIds.Basalt or Rocks.Andesite, $"{seed}, Chunk {pos}: aus {BlockRegistry.Get(before).Name} wurde {BlockRegistry.Get(now).Name}");
+                        Assert.True(Core.Content.GradedOres.BaseOf(now) == Minerals.ChromiteOre && before is Rocks.Gneiss or BlockIds.Basalt or Rocks.Andesite, $"{seed}, Chunk {pos}: aus {BlockRegistry.Get(before).Name} wurde {BlockRegistry.Get(now).Name}");
                         found++;
                     }
                 }

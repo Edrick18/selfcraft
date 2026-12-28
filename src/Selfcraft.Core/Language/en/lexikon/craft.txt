@@ -69,9 +69,11 @@ Brocken
 	Chunks
 Filets und Gräten
 	Fillets and fish bones
+Fertiges Brot
+	Finished bread
 # {0} Baking.SlicesPerLoaf
-{0} Scheiben
-	{0} {0?slice|slices}
+2 bis {0} Scheiben
+	2 to {0} slices
 # {0} GroundWork.For(ItemIds.Linen)!.HeldCount, {1} GroundWork.For(ItemIds.Linen)!.AddedCount
 {0} Quark, dazu {1} Salz im Gepäck
 	{0} curd, plus {1} salt in your inventory
@@ -380,9 +382,9 @@ Rohfell ist noch kein Leder. Erst müssen die Haare herunter, dann zieht der Ger
 	Raw hide is not leather yet. First the hair has to come off, then the tannin from oak bark soaks into the hide. This takes a good {0} game days. The barrels keep working while you are away or asleep.
 Schritt 1: Einweichen
 	Step 1: Soaking
-# {0} Barrels.BucketLiters
-Kalkwasser: Löschkalk und gleich viel Wasser. Gieß einen Eimer Löschkalk in ein Fass mit höchstens {0} Litern Wasser, oder umgekehrt. Es muss für alles im Fass reichen. Für ein volles Fass mischst du ein paarmal und gießt um.
-	Limewater: slaked lime and the same amount of water. Pour a bucket of slaked lime into a barrel with at most {0} liters of water, or the other way around. There must be enough for everything in the barrel. For a full barrel, mix a few times and pour it together.
+# {0} NameOf(ItemIds.Lime), {1} Barrels.BucketLiters
+Kalkwasser: Leg {0} in das Feld „Zutat“ eines Fasses mit Wasser, 1 je Liter. Oder mische Löschkalk mit gleich viel Wasser: Gieß einen Eimer Löschkalk in ein Fass mit höchstens {1} Litern Wasser, oder umgekehrt. Es muss für alles im Fass reichen. Für ein volles Fass mischst du ein paarmal und gießt um.
+	Limewater: put {0} into the “Ingredient” slot of a barrel with water, 1 per litre. Or mix slaked lime with an equal amount of water: pour a bucket of slaked lime into a barrel with at most {1} litres of water, or the other way round. It must be enough for everything in the barrel. For a full barrel mix a few times and pour over.
 # {0} Tanning.LitersPerHide
 Leg Rohfell hinein, {0} Liter je Stück. Der Kalk löst die Haare.
 	Put in raw hide, {0} liters for each. The lime loosens the hair.

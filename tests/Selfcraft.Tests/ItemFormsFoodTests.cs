@@ -18,14 +18,15 @@ public static class ItemFormsFoodTests
     /// <summary>Alle Gegenstände der Gruppe: die Lebensmittel (außer Becher, Eintöpfe, Heilmittel) und die Zutaten ohne Nahrungsmerkmal (Ei, Mehl, Teig, frischer Käse …).</summary>
     private static readonly ushort[] Expected =
     [
-        ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.Egg, ItemIds.FertileEgg, ItemIds.CookedEgg, ItemIds.Tallow,
+        ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.Egg, ItemIds.FertileEgg, ItemIds.CookedEgg, ItemIds.Tallow, ItemIds.RenderedFat,
         .. BerryItems.Berries, ItemIds.Grapes, ItemIds.Carrot, ItemIds.Parsnip, ItemIds.Onion, ItemIds.Turnip, ItemIds.Cabbage, ItemIds.Fennel, ItemIds.Licorice,
         ItemIds.Soybean, ItemIds.Peanut, ItemIds.CassavaRaw, ItemIds.CassavaSoaked, ItemIds.Cassava,
         ItemIds.Pineapple, ItemIds.PineappleSlice, ItemIds.PineappleSeeds, ItemIds.Pumpkin, ItemIds.PumpkinSlice,
         ItemIds.Wheat, ItemIds.RoastedGrain, ItemIds.Rye, ItemIds.Amaranth, ItemIds.Rice, ItemIds.Sunflower, ItemIds.FlaxGrain, ItemIds.SoakedGrain, ItemIds.Malt,
-        ItemIds.Flour, ItemIds.Dough, ItemIds.Bread, ItemIds.Loaf, ItemIds.BreadSlice, ItemIds.Sandwich, ItemIds.OpenBread,
+        .. Breads.Flours, .. Breads.Doughs, .. Breads.PartBaked, .. Breads.Perfect, .. Breads.Charred, ItemIds.BreadSlice, ItemIds.Sandwich, ItemIds.OpenBread,
         ItemIds.RawPie, ItemIds.Pie, ItemIds.PieSlice, ItemIds.RawCake, ItemIds.Cake, ItemIds.CakeSlice,
         ItemIds.Quark, ItemIds.CheeseYoung, ItemIds.Cheese, ItemIds.Honeycomb,
+        .. FareItems.Ids,
     ];
 
     /// <summary>Alle Kacheln, die ein Quader der Form benutzt (Seiten, Stirn, Deckel).</summary>
@@ -522,7 +523,7 @@ public static class ItemFormsFoodTests
         Assert.True(Has(ItemIds.SoakedGrain, FoodParts.Sprout) && !Has(ItemIds.Wheat, FoodParts.Sprout), "Keimkorn hat Keimlinge, Dinkel nicht");
         Assert.True(Has(ItemIds.Flour, FoodParts.Flour) && !Has(ItemIds.Flour, FoodParts.Sackcloth), "Mehl: ein Häufchen, kein Sack");
         Assert.True(Has(ItemIds.Dough, FoodParts.Dough), "Teig");
-        Assert.True(Has(ItemIds.Bread, FoodParts.CrustFlat) && Has(ItemIds.Loaf, FoodParts.CrustLoaf) && Has(ItemIds.BreadSlice, FoodParts.CrumbBread) && Has(ItemIds.BreadSlice, FoodParts.CrustSide), "Brote: Kruste, geritzter Laib, Scheibe mit Krume");
+        Assert.True(Has(ItemIds.Bread, FoodParts.CrustCharred) && Has(ItemIds.Loaf, FoodParts.CrustLoaf) && Has(ItemIds.BreadSlice, FoodParts.CrumbBread) && Has(ItemIds.BreadSlice, FoodParts.CrustSide), "Brote: Kruste, geritzter Laib, Scheibe mit Krume");
         Assert.True(Has(ItemIds.Sandwich, FoodParts.Lettuce) && Has(ItemIds.Sandwich, FoodParts.Ham) && Has(ItemIds.Sandwich, FoodParts.CheeseCut) && Has(ItemIds.Sandwich, FoodParts.CrustSide), "Sandwich: Brot, Salat, Schinken, Käse");
         Assert.True(Has(ItemIds.OpenBread, FoodParts.Butter) && Has(ItemIds.OpenBread, FoodParts.Ham) && !Has(ItemIds.OpenBread, FoodParts.CrustFlat), "Belegtes Brot: Butter und Schinken, kein Deckel");
         Assert.True(Has(ItemIds.RawPie, FoodParts.PieRaw) && !Has(ItemIds.Pie, FoodParts.PieRaw) && !Has(ItemIds.PieSlice, FoodParts.PieRaw), "Pastete: nur die rohe hat den blassen Deckel");

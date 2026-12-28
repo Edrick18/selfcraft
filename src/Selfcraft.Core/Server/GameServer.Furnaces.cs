@@ -58,28 +58,7 @@ public sealed partial class GameServer
         double target = c.Lit && closed ? Heat.FuelTemperature(c.BurningFuel is var f and not 0 ? f : ItemIds.Charcoal) : Heat.Ambient;
         c.Temperature = Heat.Approach(c.Temperature, target, dt, target > c.Temperature ? Heat.FireHeatTau : Heat.FireCoolTau);
 
-        int iron = CementIron(c);
-        if (iron != c.Phase) { c.Phase = iron; c.Progress = 0; }
-        var pack = c.Slots[ContainerRules.CementPackSlot];
-        bool working = closed && iron > 0 && c.Temperature >= Smithing.CementMinTemperature && Smithing.IsCementPack(pack.Id) && pack.Count >= Smithing.CementPackNeeded(iron);
-        if (working)
-        {
-            c.Progress += dt / CementSeconds;
-            if (c.Progress >= 1)
-            {
-                ushort steel = ItemIds.BlisterSteel; // Vintage-Treue 7, Teil 4c: erst Blasenstahl, am Amboss zu Stahl
-                for (int i = 0; i < ContainerRules.CementIronSlots; i++)
-                {
-                    ref var s = ref c.Slots[ContainerRules.CementIronFirst + i];
-                    if (s.Id == Metals.Ingot(Metal.Iron)) s = Heat.With(new ItemStack(steel, s.Count), c.Temperature);
-                }
-                int used = Smithing.CementPackUsed(iron);
-                c.Slots[ContainerRules.CementPackSlot] = pack.Count > used ? pack.WithCount(pack.Count - used) : ItemStack.Empty;
-                c.Progress = 0;
-                c.Phase = 0;
-                changed = true;
-            }
-        }
+        changed |= Carburize(c, dt, closed);
         if (c.Lit)
         {
             // Gut gedämmt: Brennstoff hält hier länger. Geht das Feuer aus, bleibt die Zeit stehen, aber nicht verloren.
@@ -93,6 +72,45 @@ public sealed partial class GameServer
             }
         }
         return changed;
+    }
+
+    /// <summary>
+    /// Kohlenstoff zieht ins Eisen, solange der Ofen heiß und geschlossen ist und genug Kohle zum Einpacken daliegt; nach 160
+    /// Spielstunden sind alle Barren Blasenstahl. Ändert sich ihre Zahl, beginnt die Zeit von vorn. Gibt true zurück, wenn sie fertig wurden.
+    /// </summary>
+    private bool Carburize(BlockContainer c, double dt, bool closed)
+    {
+        int iron = CementIron(c);
+        if (iron != c.Phase) { c.Phase = iron; c.Progress = 0; }
+        var pack = c.Slots[ContainerRules.CementPackSlot];
+        if (!closed || iron == 0 || c.Temperature < Smithing.CementMinTemperature || !Smithing.IsCementPack(pack.Id) || pack.Count < Smithing.CementPackNeeded(iron))
+            return false;
+        c.Progress += dt / CementSeconds;
+        if (c.Progress < 1) return false;
+        for (int i = 0; i < ContainerRules.CementIronSlots; i++)
+        {
+            ref var s = ref c.Slots[ContainerRules.CementIronFirst + i];
+            // Vintage-Treue 7, Teil 4c: erst Blasenstahl, am Amboss zu Stahl
+            if (s.Id == Metals.Ingot(Metal.Iron)) s = Heat.With(new ItemStack(ItemIds.BlisterSteel, s.Count), c.Temperature);
+        }
+        int used = Smithing.CementPackUsed(iron);
+        c.Slots[ContainerRules.CementPackSlot] = pack.Count > used ? pack.WithCount(pack.Count - used) : ItemStack.Empty;
+        c.Progress = 0;
+        c.Phase = 0;
+        return true;
+    }
+
+    /// <summary>Wie weit das Eisen ist, oder was noch fehlt (beide Öfen).</summary>
+    private string CarburizeInfo(BlockContainer c)
+    {
+        int iron = CementIron(c);
+        var pack = c.Slots[ContainerRules.CementPackSlot];
+        if (iron == 0) return "Wartet: kein Eisen eingelegt.";
+        int need = Smithing.CementPackNeeded(iron);
+        if (!Smithing.IsCementPack(pack.Id) || pack.Count < need)
+            return $"Zum Einpacken fehlt Holzkohle oder Koks: {need} für {iron} Eisenbarren.";
+        double hours = (1 - c.Progress) * CementSeconds / (_info.Settings.DayLengthMinutes * 60) * 24;
+        return $"{iron} Eisen wird zu Blasenstahl: {c.Progress * 100:0} %, noch etwa {hours:0} Spielstunden bei voller Glut.";
     }
 
     /// <summary>Rechtsklick auf die Ofenklappe öffnet (oder entzündet) die Zementierkiste dahinter.</summary>
@@ -425,7 +443,7 @@ public sealed partial class GameServer
     /// </summary>
     public void SetCementationForTest(BlockPos pos, double temperature, double progress) => RunOnTick(() =>
     {
-        if (ContainerAt(pos) is not { Kind: ContainerKind.Cementation } c) return;
+        if (ContainerAt(pos) is not { Kind: ContainerKind.Cementation or ContainerKind.Coffin } c) return;
         c.Temperature = temperature;
         c.Phase = CementIron(c);
         c.Progress = progress;

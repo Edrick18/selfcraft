@@ -234,6 +234,8 @@ Benutzen, setzen
 # {0} power
 Bereit, {0}
 	Ready, {0}
+Bereit: unter jeder Sarghälfte einen Kohlehaufen anzünden.
+	Ready: light a coal pile under each coffin half.
 beschwipst
 	tipsy
 betrunken
@@ -427,6 +429,9 @@ Das Rührei füllt das Brot allein.
 	Scrambled eggs fill the bread on their own.
 Das Sandwich ist fertig.
 	The sandwich is finished.
+# {0} c.Temperature:0, {1} Casting.TakeOutBelow:0
+Das Stück ist noch zu heiß ({0} °C). Aus der Form nimmst du es unter {1} °C.
+	The piece is still too hot ({0} °C). You can take it out of the mold below {1} °C.
 # {0} Draft.GinSize, {1} Draft.GinSize, {2} Draft.GinTrouble(trouble)
 Das Tier braucht rings um die Säule {0} × {1} Blöcke ebenen, freien Boden: {2}.
 	The animal needs {0} × {1} blocks of level, clear ground around the post: {2}.
@@ -453,12 +458,21 @@ Das {0} braucht zwei freie Blöcke nebeneinander.
 # {0} BlockRegistry.Get(BlockIds.StampMill).Name
 Das {0} braucht zwei freie Blöcke übereinander.
 	The {0} needs two free blocks, one above the other.
+# {0} name
+Das {0} gibt keine Milch.
+	The {0} gives no milk.
 # {0} Metals.Name(m), {1} t:0, {2} Heat.MeltPoint(m):0
 Das {0} im Tiegel ist erstarrt ({1} °C, flüssig ab {2} °C).
 	The {0} in the crucible has set ({1} °C, liquid from {2} °C).
 # {0} Metals.Name(mm), {1} c.Temperature:0, {2} Heat.MeltPoint(mm):0
 Das {0} ist noch flüssig ({1} °C, fest unter {2} °C).
 	The {0} is still liquid ({1} °C, solid below {2} °C).
+# {0} name
+Das {0} wehrt sich.
+	The {0} fights back.
+# {0} name
+Das {0} wurde heute schon gemolken.
+	The {0} has already been milked today.
 Davon hat der Acker schon genug.
 	The farmland already has enough of that.
 Davon hat der Boden schon genug.
@@ -541,8 +555,8 @@ Der Presskorb ist voll.
 	The press basket is full.
 Der Radleuchter ist voll.
 	The chandelier is full.
-Der Rennofen braucht Holzkohle.
-	The bloomery needs charcoal.
+Der Rennofen braucht Holzkohle, Koks, Steinkohle oder Anthrazit.
+	The bloomery needs charcoal, coke, hard coal or anthracite.
 Der Rüstungsständer braucht zwei freie Blöcke übereinander.
 	The armor stand needs two free blocks, one above the other.
 der Schacht über dem Herd ist nicht frei
@@ -588,6 +602,8 @@ Destille: Kessel {0} l Bier
 	Still: kettle {0} l of beer
 Deutsch
 	=
+Die Ambossform zerbricht beim Herausnehmen.
+	The anvil mold breaks as you take the piece out.
 Die aufgebrachten Bienen stechen dich.
 	The angry bees sting you.
 # {0} c.Progress * 100:0
@@ -610,9 +626,6 @@ Die Form ist voll.
 	The mold is full.
 Die Gefriertruhe braucht zwei freie Blöcke nebeneinander.
 	The freezer needs two free blocks side by side.
-# {0} WearRules.Points(Metals.MoldUses, 1 / _info.Settings.ToolDur…
-Die Gussform ist nach {0} Güssen zerbrochen.
-	The mold broke after {0} castings.
 Die Höhe muss zwischen -64 und 512 liegen.
 	The height must be between -64 and 512.
 Die Karte ist an, gezeichnet in den Farben der Welt.
@@ -629,6 +642,8 @@ Die Leiter braucht eine Wand dahinter oder muss unten aufstehen.
 	The ladder needs a wall behind it or must stand on the ground.
 Die Lore ist nicht leer.
 	The mine cart is not empty.
+Die Ofentür steht offen, die Hitze zieht hinaus.
+	The furnace door is open, the heat escapes.
 Die Pastete ist voll.
 	The pie is full.
 Die Presse ist leer.
@@ -672,6 +687,8 @@ Diese Wabe ist noch nicht voll.
 	This comb is not full yet.
 Dieser Block ist verschlossen.
 	This block is locked.
+Dieser Haufen brennt schon.
+	This pile is already burning.
 Dieses Feuer wird dafür nicht heiß genug
 	This fire does not get hot enough for that
 Dir ist zu heiß, du wachst auf.
@@ -1322,6 +1339,8 @@ Je Schwefel braucht es {0} Pyritbrocken
 	Each sulfur takes {0} pyrite chunks
 Jemand ist da
 	Someone is there
+Jetzt noch den Haufen unter der anderen Sarghälfte anzünden.
+	Now light the pile under the other coffin half as well.
 Kamera näher
 	Camera closer
 Kamera wechseln
@@ -1840,8 +1859,8 @@ Presse: {0}, {1}.
 	Press: {0}, {1}.
 pumpt nicht
 	not pumping
-Quark wartet: 2 l und Platz nötig.
-	Curd is waiting: 2 l and room needed.
+Quark wartet: Platz im Ergebnisfeld nötig.
+	Curd is waiting: the output slot needs room.
 Rahmen am Block
 	Block outline
 Rauch! Du wachst hustend auf.
@@ -2062,6 +2081,8 @@ Steht still: bei {0} {1} {2} ist etwas im Weg.
 	Stopped: something is in the way at {0} {1} {2}.
 Steht still: braucht direkt daneben eine Dampfmaschine mit Feuer und Wasser
 	Stopped: needs a steam engine with fire and water right next to it
+Steht still: Flaute.
+	Stopped: no wind.
 Steht still: kein freier Himmel.
 	Stopped: no open sky.
 Steht still: keine Schaufel in fließendem Wasser.
@@ -2533,6 +2554,8 @@ Zum Auswaschen musst du im Wasser stehen.
 	You must stand in the water to wash it out.
 Zum Beitreten braucht es das Passwort aus serverconfig.json.
 	Joining needs the password from serverconfig.json.
+Zum Brennen muss hier Holzkohle, Steinkohle oder Koks liegen.
+	There must be charcoal, hard coal or coke here to burn.
 # {0} need, {1} iron
 Zum Einpacken fehlt Holzkohle oder Koks: {0} für {1} Eisenbarren.
 	Charcoal or coke is missing for packing: {0} for {1} iron ingots.
@@ -2704,6 +2727,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} GunParts.SlotName(m.Slot)
 {0} wechselt man an der Waffenbank.
 	{0@Waffe}: change it at the gunsmith's bench.
+# {0} name
+{0} zerspringt beim Abschrecken.
+	{0} shatters while quenching.
 # {0} batches * Smithing.CokeCoalPerBatch, {1} name, {2} batches * Smithing.CokePerBatch(coal)
 {0} {1} geben {2} Koks.
 	{0} {1} make {2} coke.
@@ -2792,8 +2818,8 @@ Zwischen den Walzen liegt schon etwas.
 {0}: hier zieht die Strömung zu stark.
 	{0}: the current is too strong here.
 # {0} ContainerRules.Title(c.Kind)
-{0}: keine Holzkohle.
-	{0}: no charcoal.
+{0}: kein Brennstoff.
+	{0}: no fuel.
 # {0} Livestock.Name(def.Kind, b.Variant)
 {0}: kommt nicht an den Zugbaum heran.
 	{0}: cannot get to the draw beam.

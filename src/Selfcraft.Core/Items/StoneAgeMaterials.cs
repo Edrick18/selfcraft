@@ -76,6 +76,9 @@ public sealed record StoneAgeMaterial
     /// <summary>Feste Werte je Form (die der alten Werkstoffe, damit sie bleiben, wie sie waren).</summary>
     public IReadOnlyDictionary<StoneAgeForm, StoneAgeValues> Fixed { get; init; } = new Dictionary<StoneAgeForm, StoneAgeValues>();
 
+    /// <summary>Feste Schadenswerte je Form, wo nur der Schaden vom Faktor abweicht.</summary>
+    public IReadOnlyDictionary<StoneAgeForm, float> Damages { get; init; } = new Dictionary<StoneAgeForm, float>();
+
     // Geschosse: ohne eigenen Wert aus dem Schadensfaktor
     public float? ArrowDamage { get; init; }
     public float? SpearThrow { get; init; }
@@ -121,7 +124,7 @@ public static class StoneAgeMaterials
 
     public static readonly IReadOnlyList<StoneAgeMaterial> All =
     [
-        new() { Stuff = StoneAgeStuff.Flint, Key = "flint", Name = "Feuerstein", ArrowDamage = -0.5f, SpearThrow = 4 },
+        new() { Stuff = StoneAgeStuff.Flint, Key = "flint", Name = "Feuerstein", ArrowDamage = -0.5f, SpearThrow = 4, ArrowBreak = (0.25, 0.1) },
         new()
         {
             Stuff = StoneAgeStuff.Stone, Key = "stone", Name = "Stein", ChunkName = "Steinbrocken",
@@ -134,7 +137,7 @@ public static class StoneAgeMaterials
                 // der schwere Kopf aus Stein: Er trifft eine Stufe härter als Holz
                 [StoneAgeForm.Club] = new(1f, 2, 210, new(2, 2, 0.62, 0.22)), [StoneAgeForm.Mallet] = new(1f, 1.5f, 80, new(1, 2, 0.7, 0.3)),
             },
-            ArrowDamage = -0.75f, SpearThrow = 3, ArrowBreak = (0.35, 0.15),
+            ArrowDamage = -0.75f, SpearThrow = 3, ArrowBreak = (0.3, 0.15),
         },
         new() { Stuff = StoneAgeStuff.Wood, Key = "wood", Name = "Holz" },
         new()
@@ -149,11 +152,12 @@ public static class StoneAgeMaterials
         {
             // Paket Erze: vulkanisches Glas aus Basalt, klopft sich wie Feuerstein und hält etwas länger (Vintage Story: Messer 160 gegen 130)
             Stuff = StoneAgeStuff.Obsidian, Key = "obsidian", Name = "Obsidian", Speed = 1.1f, Damage = 1.15f, Durability = 1.23,
-            Color = (38, 34, 46), Edge = (108, 100, 134), FirstId = 1603, ArrowDamage = -0.25f, SpearThrow = 4.25f, ArrowBreak = (0.35, 0.12),
+            Color = (38, 34, 46), Edge = (108, 100, 134), FirstId = 1603, ArrowDamage = -0.25f, SpearThrow = 4.25f, ArrowBreak = (0.2, 0.12),
+            Damages = new Dictionary<StoneAgeForm, float> { [StoneAgeForm.Hoe] = 1 },
             // Tempo und Haltbarkeit wie in Vintage Story (axe-stone, shovel, knife, spear)
             Fixed = new Dictionary<StoneAgeForm, StoneAgeValues>
             {
-                [StoneAgeForm.Knife] = new(1.4f, 1.25f, 160), [StoneAgeForm.Axe] = new(3.5f, 1.5f, 90),
+                [StoneAgeForm.Knife] = new(1.4f, 1.5f, 160), [StoneAgeForm.Axe] = new(3.5f, 1.5f, 90),
                 [StoneAgeForm.Shovel] = new(3f, 1.25f, 100), [StoneAgeForm.Spear] = new(1f, 2.25f, 45),
             },
         },
@@ -179,7 +183,7 @@ public static class StoneAgeMaterials
         var s = Shapes[form];
         bool fix = m.Fixed.TryGetValue(form, out var f);
         float speed = fix ? f.Speed : s.SpeedScales ? (float)System.Math.Round(s.Speed * m.Speed * 10) / 10 : s.Speed;
-        float damage = fix ? f.Damage : (float)System.Math.Round(s.Damage * m.Damage * 4) / 4;
+        float damage = m.Damages.TryGetValue(form, out float set) ? set : fix ? f.Damage : (float)System.Math.Round(s.Damage * m.Damage * 4) / 4;
         int lasts = fix ? f.Durability : (int)System.Math.Round(s.Durability * m.Durability);
         // Alle Steinzeitwerkzeuge haben Stufe 1: zum Schmieden und für den vollen Sichelertrag braucht es Metall
         // Beile an Laub wie in Vintage Story (axe-stone.json): Feuerstein 1,6, Obsidian 2,4, Stein 1,7

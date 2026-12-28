@@ -58,8 +58,8 @@ public static class HerdBreedTests
     public static void SnowHaresTurnWhiteInWinter()
     {
         byte Coat(double? year, double mean, byte breed = Breeds.SnowHare) => Breeds.CoatOf(breed, year, mean);
-        Assert.True(Coat(0.05, -4) == Breeds.WinterCoat && Coat(0.95, -4) == Breeds.WinterCoat && Coat(0.5, -4) == 0, "im Winter weiß, im Sommer braun");
-        Assert.True(Coat(0.5, -15) == Breeds.WinterCoat && Coat(null, -15) == Breeds.WinterCoat && Coat(null, -4) == 0, "im ewigen Eis immer weiß, ohne Jahreszeiten sonst nie");
+        Assert.True(Coat(0.05, -4) == Livestock.WinterCoat && Coat(0.95, -4) == Livestock.WinterCoat && Coat(0.5, -4) == 0, "im Winter weiß, im Sommer braun");
+        Assert.True(Coat(0.5, -15) == Livestock.WinterCoat && Coat(null, -15) == Livestock.WinterCoat && Coat(null, -4) == 0, "im ewigen Eis immer weiß, ohne Jahreszeiten sonst nie");
         Assert.True(Coat(0.05, -15, Breeds.FieldHare) == 0 && Coat(0.05, -15, Breeds.Rabbit) == 0, "nur der Schneehase");
     }
 
@@ -70,9 +70,12 @@ public static class HerdBreedTests
                  {
                      (EntityKind.Pig, Breeds.Boar, Livestock.Male, "Keiler"), (EntityKind.Pig, Breeds.Warthog, Livestock.Male, "Warzenkeiler"), (EntityKind.Sheep, Breeds.Mouflon, Livestock.Female, "Mutterschaf"),
                      (EntityKind.Goat, Breeds.PlainGoat, Livestock.Baby, "Zicklein"), (EntityKind.Goat, Breeds.NubianIbex, Livestock.Male, "Nubischer Steinbock"), (EntityKind.Cattle, Breeds.Aurochs, Livestock.Male, "Stier"),
-                     (EntityKind.Cattle, Breeds.Bison, Livestock.BabyFemale, "Bisonkalb"), (EntityKind.Hare, Breeds.Rabbit, Livestock.Female, "Wildkaninchen"),
+                     (EntityKind.Cattle, Breeds.Bison, Livestock.BabyFemale, "Bisonkalb"), (EntityKind.Hare, Breeds.Rabbit, Livestock.Female, "Kaninchenhäsin"),
                  })
             Assert.Equal(name, Breeds.Name(kind, breed, variant), "Name");
+        byte winterMale = (byte)(Livestock.Male | Livestock.WinterCoat);
+        Assert.True(Livestock.IsAdult(winterMale) && Livestock.IsMale(winterMale) && Breeds.Name(EntityKind.Hare, Breeds.SnowHare, winterMale) == "Schneerammler", "das Winterkleid ändert weder Geschlecht noch Alter");
+        Assert.True(Livestock.Of(EntityKind.Hare) is { Breeds: true, PregnancyDays: 5, CooldownDaysMin: 2, CooldownDaysMax: 5, PortionsToMultiply: 2, LitterMin: 1, LitterMax: 4 }, "Hasen vermehren sich wie in Vintage Story");
         // Der Befehl /tier findet jede Rasse nach ihrem Namen, deutsch ohne Leerzeichen und englisch mit Bindestrichen
         foreach (var b in Breeds.All.Where(b => Kinds.Contains(b.Kind) && b.Id > 0))
             foreach (string name in new[] { b.Female, b.Male, b.Young, b.Name })

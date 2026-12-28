@@ -62,7 +62,7 @@ public static class DrinkTests
             Assert.True(wine is { Fruit: 0, Ferments: 0, Alcohol: > 0 }, juice.Name + ": wird zu Wein");
             var full = Barrels.Bucket(wine.Liquid, 4);
             Assert.True(full.Id == wine.Bucket && Barrels.LiquidIn(full.Id) == wine.Liquid && Barrels.LiquidName(wine.Liquid) == wine.Name, wine.Name + ": Eimer");
-            Assert.True(ItemRegistry.Get(wine.Cup).Food is { Satiety: Drinks.FermentedSatiety } && !Farming.IsPerishable(wine.Cup), wine.Name + ": hält sich");
+            Assert.True(ItemRegistry.Get(wine.Cup).Food is { Satiety: Drinks.FermentedSatiety } && Farming.ShelfLifeDays(wine.Cup) == 142, wine.Name + ": hält 142 Tage");
             Assert.True(ItemCatalog.Listed.Any(x => x.Id == wine.Cup) && !ItemCatalog.Listed.Any(x => x.Id == wine.Liquid || x.Id == wine.Bucket), wine.Name + ": im Nachschlagewerk");
             Assert.True(ItemCatalog.Processes().Any(p => p.Station == ContainerKind.Barrel && p.Output == wine.Cup), wine.Name + ": Weg im Buch");
         }
@@ -444,7 +444,7 @@ public static class DrinkTests
                 Pump();
                 states.Add(Facings.Base(a.World.GetBlock(press)));
             }, "gepresst", 40000);
-            Assert.Equal(10, Press().Bucket.Data, "zehn Liter");
+            Assert.Equal(10, Barrels.LitersIn(Press().Bucket), "zehn Liter");
             Assert.True(Press().Fruit.IsEmpty, "Korb leer");
             Assert.True(states.Contains(BlockIds.FruitPressHalf) && states.Contains(BlockIds.FruitPressDown), "Zwischenstellungen");
             Assert.Eventually(() => a.World.GetBlock(press) == BlockIds.FruitPress, Pump, "Spindel wieder oben");
@@ -452,7 +452,7 @@ public static class DrinkTests
             // Becher aus dem Eimer darunter, dann den Eimer nehmen
             Hold(S(ItemIds.Cup, 2));
             Click(press);
-            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.CupGrapeJuice) == 1 && a.Inventory.CountOf(ItemIds.Cup) == 1 && Press().Bucket.Data == 9, Pump, "ein Becher");
+            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.CupGrapeJuice) == 1 && a.Inventory.CountOf(ItemIds.Cup) == 1 && Barrels.LitersIn(Press().Bucket) == 9, Pump, "ein Becher");
             Hold(default);
             Click(press);
             Assert.Eventually(() => a.Inventory.CountOf(ItemIds.BucketGrapeJuice) == 1 && Press().Bucket.IsEmpty, Pump, "Eimer genommen");
@@ -532,7 +532,7 @@ public static class DrinkTests
         int woven = Recipes.All.Single(r => r.Output.Id == BlockIds.Skep) is var r ? r.Inputs.Select((x, n) => x == ItemIds.ReedStalk ? r.Amounts![n] : 0).Sum() : 0;
         Assert.True(woven == 16 && reeds.Min() == Bees.ReedBackMin && reeds.Max() == Bees.ReedBackMax && Math.Abs(reeds.Average() - 6) < 0.3, "aus 16 Halmen geflochten, im Mittel sechs bleiben");
         Assert.True(BlockDrops.Roll((ushort)(BlockIds.SkepBees + 1), null, new Random(1)).Any(x => x.Id == BlockIds.SkepBees), "ein Volk zieht mit um");
-        Assert.True(BlockDrops.Roll((ushort)(BlockIds.WildHive + 3), null, new Random(1)).Any(x => x.Id == ItemIds.Honeycomb && x.Count == 1), "wilder Stock");
+        Assert.True(BlockDrops.Roll((ushort)(BlockIds.WildHive + 3), null, new Random(1)).Any(x => x.Id == ItemIds.Honeycomb && x.Count == 3), "wilder Stock");
         Assert.True(Recipes.All.Any(r => r.Output.Id == BlockIds.Skep) && Recipes.All.Any(r => r.Output.Id == BlockIds.OilLamp && r.Inputs.Contains(ItemIds.Beeswax)),
             "Korb aus Schilf und Ton, Wachs für die Lampe");
         Assert.True(!Flames.Burns(BlockIds.SkepBees) && Flames.Of(BlockIds.SkepBees).Single().Look == FireLook.Bees, "Bienen schwirren, brennen aber nicht");

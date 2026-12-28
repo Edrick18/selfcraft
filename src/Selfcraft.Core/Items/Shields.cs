@@ -4,8 +4,10 @@ namespace Selfcraft.Core.Items;
 
 /// <summary>
 /// Schilde für die Nebenhand: drei Größen aus Holz und den vier Metallen. Größer hält mehr ab und länger, bremst beim Blocken aber
-/// stärker. Der Rundschild fängt so viel ab wie in Vintage Story, Buckler und Turmschild drei und fünf Viertel davon; Haltbarkeit und Tempo
-/// sind eigene Werte.
+/// stärker. Der Rundschild fängt so viel ab wie in Vintage Story, Buckler und Turmschild drei und fünf Viertel davon. Haltbarkeit wie dort:
+/// der geflochtene Buckler wie der Grobschild, der Metallbuckler (Holz und Barren) wie der Rundschild aus Holz und Metall, der
+/// Metallrundschild wie der Metallschild, beide mit dem Zuschlag des Metalls; der Turmschild (den es dort nicht gibt) hält ein Viertel
+/// länger als der Rundschild. Das Tempo ist ein eigener Wert.
 /// </summary>
 public static class Shields
 {
@@ -17,20 +19,20 @@ public static class Shields
     /// <summary>So viele Gegenstände (und Kacheln) kommen ab <see cref="ItemIds.Shield0"/>.</summary>
     public static readonly int NewItems = Stuffs.Length * Sizes.Length;
 
-    private static readonly (string Key, string Word, float Size, double Lasts, float Walk)[] BySize =
+    private static readonly (string Key, string Word, float Size, float Walk)[] BySize =
     [
-        ("buckler", "buckler", 0.75f, 1, 1),
-        ("round_shield", "rundschild", 1, 1.5, 0.85f),
-        ("tower_shield", "turmschild", 1.25f, 2.5, 0.6f),
+        ("buckler", "buckler", 0.75f, 1),
+        ("round_shield", "rundschild", 1, 0.85f),
+        ("tower_shield", "turmschild", 1.25f, 0.6f),
     ];
 
-    private static readonly (string Key, string Word, float Flat, float FlatShot, int Durability)[] ByStuff =
+    private static readonly (string Key, string Word, float Flat, float FlatShot, int Buckler, int Round, int Tower)[] ByStuff =
     [
-        ("wood", "Holz", 3, 3, 80),
-        ("copper", "Kupfer", 4, 6, 150),
-        ("bronze", "Bronze", 4.5f, 7, 250),
-        ("iron", "Eisen", 5, 10, 500),
-        ("steel", "Stahl", 5.5f, 12, 1200),
+        ("wood", "Holz", 3, 3, 80, 120, 200),
+        ("copper", "Kupfer", 4, 6, 300, 450, 560),
+        ("bronze", "Bronze", 4.5f, 7, 320, 470, 590),
+        ("iron", "Eisen", 5, 10, 360, 510, 640),
+        ("steel", "Stahl", 5.5f, 12, 420, 570, 710),
     ];
 
     /// <summary>Der Schild dieser Größe aus diesem Werkstoff (null heißt Holz).</summary>
@@ -83,7 +85,7 @@ public static class Shields
                 var s = BySize[(int)size];
                 var stuff = ByStuff[m];
                 var info = new ShieldInfo(size, Stuffs[m], s.Size * stuff.Flat, s.Size * stuff.FlatShot,
-                    (int)System.Math.Round(stuff.Durability * s.Lasts), s.Walk);
+                    size == ShieldSize.Buckler ? stuff.Buckler : size == ShieldSize.Round ? stuff.Round : stuff.Tower, s.Walk);
                 ushort id = Of(Stuffs[m], size);
                 yield return new ItemDef(id, $"{stuff.Key}_{s.Key}", stuff.Word + s.Word,
                     BlockRegistry.TileShields0 + (id - ItemIds.Shield0), Shield: info);

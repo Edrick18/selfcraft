@@ -54,7 +54,7 @@ public static class ControlsTests
         Assert.Equal("Wenn es hell ist, dann aus, sonst an.", Rule(ControlCondition.Light, more: true, off: true).Sentence(), "hell, aus");
         Assert.Equal("Wenn der Acker trocken ist, dann an, sonst aus.", Rule(ControlCondition.Moisture).Sentence(), "Feuchte");
         Assert.Equal("Wenn es kälter als -5 °C ist, dann an, sonst aus.", Rule(ControlCondition.Temperature, number: -5).Sentence(), "Temperatur");
-        Assert.Equal("Wenn weniger als 64 × Mehl da sind, dann an, sonst aus.", Rule(ControlCondition.Stock, item: ItemIds.Flour, number: 64).Sentence(), "Vorrat");
+        Assert.Equal("Wenn weniger als 64 × Dinkelmehl da sind, dann an, sonst aus.", Rule(ControlCondition.Stock, item: ItemIds.Flour, number: 64).Sentence(), "Vorrat");
         Assert.Equal("Wenn die Uhr zwischen 18:00 und 6:30 zeigt, dann an, sonst aus.", Rule(ControlCondition.Clock, number: 36, until: 13).Sentence(), "Uhrzeit");
         Assert.Equal("Wenn jemand in der Nähe ist, dann an, sonst aus.", Rule(ControlCondition.Motion).Sentence(), "Bewegung");
     }
@@ -434,7 +434,8 @@ public static class ControlsTests
         var door = rig.At(1, 0, 1);
         rig.Build((rig.At(1, -1, 1), BlockIds.Stone), (door, Doors.Make(BlockIds.WoodDoor, 0, false, false)), (door.Offset(0, 1, 0), Doors.Make(BlockIds.WoodDoor, 0, false, true)));
         Assert.Eventually(() => Doors.IsOpen(rig.Block(door)), rig.Pump, "auf");
-        rig.Client.SendMove(new Vec3d(door.X + 0.5, door.Y, door.Z + 0.5), 0, 0);
+        var (x0, _, z0, x1, _, z1) = BlockRegistry.Get(Doors.Make(BlockIds.WoodDoor, 0, false, false)).Box; // das geschlossene Blatt sitzt am Rand: dort steht man im Weg
+        rig.Client.SendMove(new Vec3d(door.X + (x0 + x1) / 32.0, door.Y, door.Z + (z0 + z1) / 32.0), 0, 0);
         Ticks(rig, 10);
         rig.Server.SetTimeOfDayForTest(12);
         Assert.Eventually(() => !On(rig, box), rig.Pump, "aus");

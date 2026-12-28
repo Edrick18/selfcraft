@@ -65,7 +65,7 @@ public static class CombatTests
     {
         var expected = new (ushort Item, float Damage, int Level)[]
         {
-            (ItemIds.StoneArrow, -0.75f, 0), (ItemIds.FlintArrow, -0.5f, 1), (ItemIds.CopperArrow, 0, 2), (ItemIds.BronzeArrow, 1.25f, 3),
+            (ItemIds.StoneArrow, -0.75f, 0), (ItemIds.FlintArrow, -0.5f, 1), (ItemIds.CopperArrow, 0, 2), (ItemIds.BronzeArrow, 1, 3),
             (ItemIds.IronArrow, 2, 6), (ItemIds.SteelArrow, 2.5f, 5), // Eisen: vierkantiger Dorn
             (Hunting.BroadheadOf(Metal.Copper), 1, 1), (Hunting.BroadheadOf(Metal.Steel), 3.5f, 4),
             (ItemIds.IronBolt, 2.25f, 6), (ItemIds.SteelBolt, 3, 7),

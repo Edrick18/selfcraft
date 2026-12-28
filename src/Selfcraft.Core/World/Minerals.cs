@@ -42,8 +42,8 @@ public static class Minerals
     public const ushort Pyrite0 = BlockIds.MineralsFrom + 24, Galena0 = BlockIds.MineralsFrom + 28, Cerussite0 = BlockIds.MineralsFrom + 32,
         LoosePyrite = BlockIds.MineralsFrom + 36, LooseCerussite = BlockIds.MineralsFrom + 37;
 
-    /// <summary>So viele Brocken gibt ein Block Zinkblende, Wismutglanz oder Chromerz: das Mittel der vier Güten aus Vintage Story (bei uns ohne Güten).</summary>
-    public const int ZincLumps = 5, BismuthLumps = 5, ChromiteLumps = 5;
+    /// <summary>So viele Brocken gibt ein Block Zinkblende, Wismutglanz oder Chromerz mittlerer Güte (Vintage Story).</summary>
+    public const int ZincLumps = 4, BismuthLumps = 4, ChromiteLumps = 4; // mittlere Güte; die anderen geben 3, 5 oder 7 (GradedOres)
 
     /// <summary>Magnetit und Limonit geben je Block so viele Brocken weniger als Hämatit derselben Güte (Vintage Story).</summary>
     public const int VariantNuggets = 1;
@@ -63,6 +63,9 @@ public static class Minerals
     // Zweite Seite Kacheln (Tile2): 0–11 Pyrit, Bleiglanz und Weißbleierz im grauen Stein, 12 Schwefelkruste, 13–15 Bruchflächen, ab 16 die Auflagen dazu,
     // zuletzt das Bleikorn in der Waschpfanne
     public const int Tile2Graded0 = 0, Tile2Sulfur = 12, Tile2PyriteLump = 13, Tile2GalenaLump = 14, Tile2CerussiteLump = 15, Tile2Cover0 = 16, Tile2LeadGrain = 40;
+
+    /// <summary>Zinkblende, Wismutglanz und Chromerz arm, reich und ergiebig im grauen Stein (je drei, Content.GradedOres).</summary>
+    public const int Tile2Graded1 = 41, Graded1Count = 9;
 
     private static readonly (string Key, string Name, float Hardness, int Tier)[] Graded =
         [("malachite", "Malachit", 2.8f, 2), ("limonite", "Limonit", 3.5f, 3), ("magnetite", "Magnetit", 4.2f, 3)];
@@ -124,7 +127,7 @@ public static class Minerals
     public static bool IsCoal(ushort id) => id is BlockIds.CoalOre or LigniteOre or AnthraciteOre;
 
     /// <summary>Jedes Erz, das im Gestein steckt: mit und ohne Güte, die Kohlen, Salpeter und Phosphorit (Quarz-, Gold- und Salzgänge sind eigenes Gestein).</summary>
-    public static bool IsOre(ushort id) => Ores.Of(id) is not null || IsCoal(id) || id is ZincOre or BismuthOre or ChromiteOre or SulfurCrust or BlockIds.SaltpeterOre or BlockIds.PhosphoriteOre;
+    public static bool IsOre(ushort id) => Ores.Of(id) is not null || IsCoal(id) || Content.GradedOres.BaseOf(id) is ZincOre or BismuthOre or ChromiteOre or SulfurCrust or BlockIds.SaltpeterOre or BlockIds.PhosphoriteOre;
 
     /// <summary>
     /// Alle Erzblöcke in der Reihenfolge ihrer Auflagen: Kupferkies, Zinnerz, Hämatit, Malachit, Limonit, Magnetit in je vier Güten, dann Salpeter,
@@ -136,6 +139,7 @@ public static class Minerals
         .. Enumerable.Range(0, 12).Select(i => Ores.Block(i / 4, (OreGrade)(i % 4))), .. Enumerable.Range(0, 12).Select(i => (ushort)(Malachite0 + i)),
         BlockIds.SaltpeterOre, BlockIds.PhosphoriteOre, BlockIds.CoalOre, ZincOre, BismuthOre, LigniteOre, AnthraciteOre, ChromiteOre,
         .. Enumerable.Range(0, 12).Select(i => (ushort)(Pyrite0 + i)), SulfurCrust,
+        .. Enumerable.Range(Content.GradedOres.First, Graded1Count).Select(i => (ushort)i), // Zinkblende, Wismutglanz, Chromerz in anderer Güte
     ];
 
     /// <summary>So viele Erze in <see cref="AllOres"/> stehen bis einschließlich Chromerz; die Auflagen aller weiteren liegen auf der zweiten Seite.</summary>
@@ -165,7 +169,7 @@ public static class Minerals
     public static int ChromiteLumpTile => Prospecting.TileOf(Prospecting.ChromiteTiles + 2 * ChromiteSides);
 
     /// <summary>Liegt das Erz in Lagen, die von Block zu Block weiterlaufen (die Kohlen und das Chromerz)? Dann dreht der Flächenbau es nicht.</summary>
-    public static bool IsLayered(ushort id) => IsCoal(id) || id == ChromiteOre;
+    public static bool IsLayered(ushort id) => IsCoal(id) || Content.GradedOres.BaseOf(id) == ChromiteOre;
 
     /// <summary>Die Kohlen in der Reihenfolge ihrer Flözkacheln.</summary>
     public static readonly ushort[] Coals = [BlockIds.CoalOre, LigniteOre, AnthraciteOre];
@@ -177,6 +181,7 @@ public static class Minerals
     public static int SeamCover(ushort coal, bool flat, int pick)
     {
         if (coal == ChromiteOre) return ChromiteCover(flat, pick);
+        if (Content.GradedOres.BaseOf(coal) == ChromiteOre) return Cover(coal); // arm, reich und ergiebig: ein Bild für alle Seiten
         int first = Tile(TileSeam0) + System.Array.IndexOf(Coals, coal) * SeamSides;
         return flat ? first + SeamSides - 1 : pick == 0 ? Cover(coal) : first + pick - 1;
     }
@@ -188,7 +193,7 @@ public static class Minerals
 
     /// <summary>Zeigt diese Kachel ein Erz im grauen Stein?</summary>
     public static bool IsOreTile(int tile) => tile >= Tile(TileGraded0) && tile <= Tile(TileAnthracite) || tile == Tile(TileChromite)
-        || tile >= Tile2(Tile2Graded0) && tile <= Tile2(Tile2Sulfur);
+        || tile >= Tile2(Tile2Graded0) && tile <= Tile2(Tile2Sulfur) || tile >= Tile2(Tile2Graded1) && tile < Tile2(Tile2Graded1) + Graded1Count;
 
     /// <summary>Loser Brocken dieser Gruppe am Boden?</summary>
     public static bool IsLoose(ushort id) => id is >= LooseMalachite and <= LooseMagnetite or LoosePyrite or LooseCerussite;

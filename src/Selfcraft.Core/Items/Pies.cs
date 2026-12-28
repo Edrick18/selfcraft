@@ -147,8 +147,6 @@ public static class Pies
             Add(DoughSatiety * (BaseDough + (HasLid(food) ? 1 : 0)), FoodGroup.Grain);
             foreach (var f in Parts(food)) Add(f.Satiety * PerLayer, f.Food);
         }
-        if (groups.Count(g => g > 0) >= Cooking.BalancedGroups)
-            for (int i = 0; i < groups.Length; i++) groups[i] *= Cooking.BalancedBonus;
         return new(satiety, groups);
     }
 
@@ -196,7 +194,7 @@ public static class Pies
 
     /// <summary>Liegt unten etwas, das zu Pastete oder Kuchen gehört (und nicht zum belegten Brot)?</summary>
     public static bool OwnsBoard(ItemStack bottom) =>
-        !bottom.IsEmpty && (bottom.Id is ItemIds.Dough or ItemIds.Flour or ItemIds.RawCake || IsSlice(bottom.Id));
+        !bottom.IsEmpty && (Breads.IsDough(bottom.Id) || Breads.IsFlour(bottom.Id) || bottom.Id == ItemIds.RawCake || IsSlice(bottom.Id));
 
     /// <summary>Zahl der fertigen Füllschichten auf dem Teigboden.</summary>
     public static int LayerCount(IReadOnlyList<ItemStack> slots)
@@ -222,7 +220,7 @@ public static class Pies
     {
         var bottom = slots[BaseSlot];
         var all = slots.Where(s => !s.IsEmpty).ToList();
-        if (bottom.Id == ItemIds.Dough && bottom.Count >= BaseDough && LayerCount(slots) == Layers)
+        if (Breads.IsDough(bottom.Id) && bottom.Count >= BaseDough && LayerCount(slots) == Layers)
         {
             var layers = Enumerable.Range(FirstLayer, Layers).Select(i => slots[i].Id);
             int extra = PieExtra(layers, lid: bottom.Count > BaseDough);

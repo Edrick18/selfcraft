@@ -24,7 +24,7 @@ public static partial class AnimalFigures
     }
 
     /// <summary>Wie viele Varianten eine Tierart hat: Männchen, Weibchen, Junge; beim Huhn fünf, beim Hasen Sommer- und Winterkleid.</summary>
-    public static int Variants(EntityKind kind) => kind == EntityKind.Chicken ? 5 : kind == EntityKind.Hare ? 2 : Livestock.HasVariants(kind) ? 4 : WaterCreatures.Variants(kind);
+    public static int Variants(EntityKind kind) => kind == EntityKind.Chicken ? 5 : kind == EntityKind.Hare ? Livestock.WinterCoat + Livestock.BabyFemale + 1 : Livestock.HasVariants(kind) ? 4 : WaterCreatures.Variants(kind);
 
     private static Figure? Make(EntityKind kind, byte variant, byte breed) => kind switch
     {
@@ -32,7 +32,7 @@ public static partial class AnimalFigures
         EntityKind.Pig => Pig(variant, breed),
         EntityKind.Wolf => Wolf(variant, breed),
         EntityKind.Bear => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Bear(variant, breed),
-        EntityKind.Hare => variant == Breeds.WinterCoat && breed != Breeds.SnowHare ? Of(kind, 0, breed) : Hare(variant, breed),
+        EntityKind.Hare => HareLook(variant, breed) is var look && look != variant ? Of(kind, look, breed) : Hare(variant, breed),
         EntityKind.Chicken => Chicken(variant),
         EntityKind.Sheep => Sheep(variant, breed),
         EntityKind.Goat => Goat(variant, breed),

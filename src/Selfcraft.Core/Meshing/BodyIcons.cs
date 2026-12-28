@@ -115,7 +115,7 @@ public static class BodyIcons
         if (Nails.Is(itemId)) return new(30, 20, Roll: -40); // Nägel und Bänder schräg, sonst stünden sie wie ein Gitter
         if (itemId == ItemIds.Firewood) return new(108, 28); // das Scheit mit dem Ende voran: Jahresringe unten links, Spaltfläche oben
         if (itemId == ItemIds.OakSeed) return new(45, 15); // die liegende Eichel von der Seite
-        if (itemId is ItemIds.RawMeat or ItemIds.CookedMeat) return new(20, 45); // die Scheibe von schräg oben, mit ihrem Fettrand
+        if (itemId is ItemIds.RawMeat or ItemIds.CookedMeat or ItemIds.RawBushmeat or ItemIds.CookedBushmeat or ItemIds.CuredBushmeat) return new(20, 45); // die Scheibe von schräg oben, mit ihrem Fettrand
         if (itemId == ItemIds.PineappleSlice) return new(20, 55); // von oben: alle drei Löcher
         if (Boards.BladeMetal(itemId) is not null) return new(45, 10, Roll: 40); // das lange Sägeblatt schräg, so ist es am größten
         // Schindeln, Dachziegel und Schieferplatten liegen, sie stehen nicht

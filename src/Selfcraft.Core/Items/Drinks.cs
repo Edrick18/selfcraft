@@ -74,6 +74,13 @@ public static class Drinks
         .. Content.Orchard.OrchardItems.DrinkList(),
     ];
 
+    /// <summary>So lange ist Saft frisch und so lange Gegorenes (Vintage Story: juiceportion, ciderportion), dazu je 48 Stunden am Verderben.</summary>
+    public const double JuiceHours = 168, CiderHours = 3360, SpoilHours = 48;
+
+    /// <summary>Frist in Spielstunden; 0 = verdirbt nicht (Gebranntes, Honig, Öl und die Würze, die erst Bier wird).</summary>
+    public static double ShelfHours(Drink d) =>
+        d.Distilled ? 0 : d.Alcohol > 0 ? CiderHours : d.Ferments != 0 && d.Liquid != ItemIds.HoneyLiquid && d.Liquid != ItemIds.WortLiquid ? JuiceHours : 0;
+
     public static Drink? ByLiquid(ushort id) => Find(d => d.Liquid == id);
     public static Drink? ByBucket(ushort id) => Find(d => d.Bucket == id);
     public static Drink? ByCup(ushort id) => id == 0 ? null : Find(d => d.Cup == id);

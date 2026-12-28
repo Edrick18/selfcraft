@@ -34,9 +34,9 @@ public static class CropsTests
     public static void SixCropsFollowTheWikiTable()
     {
         // Wiki „Farming“ 1.20.7: Nährstoff und Verbrauch, Stufen, Monate, Kälte und Hitze
-        Assert.True(Farming.Rice is { Main: Nutrient.Potassium, Consumption: 50, Stages: 10, GrowthMonths: 2.25, ColdDamageBelow: 8, HeatDamageAbove: 46 }, "Reis: K 50, 10 Stufen, 2,25 Monate, 8 bis 46 °C");
-        Assert.True(Farming.Cassava is { Main: Nutrient.Potassium, Consumption: 25, Stages: 9, GrowthMonths: 5.0, ColdDamageBelow: 4, HeatDamageAbove: 44 }, "Maniok: K 25, 9 Stufen, 5 Monate, 4 bis 44 °C");
-        Assert.True(Farming.Pineapple is { Main: Nutrient.Nitrogen, Consumption: 15, Stages: 16, GrowthMonths: 6.0, ColdDamageBelow: 6, HeatDamageAbove: 48 }, "Ananas: N 15, 16 Stufen, 6 Monate, 6 bis 48 °C");
+        Assert.True(Farming.Rice is { Main: Nutrient.Potassium, Consumption: 45, Stages: 10, GrowthMonths: 2.0, ColdDamageBelow: 8, HeatDamageAbove: 46 }, "Reis: K 45, 10 Stufen, 2 Monate, 8 bis 46 °C");
+        Assert.True(Farming.Cassava is { Main: Nutrient.Potassium, Consumption: 22.2, Stages: 9, GrowthMonths: 4.4, ColdDamageBelow: 4, HeatDamageAbove: 44 }, "Maniok: K 22,2, 9 Stufen, 4,4 Monate, 4 bis 44 °C");
+        Assert.True(Farming.Pineapple is { Main: Nutrient.Nitrogen, Consumption: 14, Stages: 16, GrowthMonths: 5.6, ColdDamageBelow: 6, HeatDamageAbove: 48 }, "Ananas: N 14, 16 Stufen, 5,6 Monate, 6 bis 48 °C");
         Assert.True(Farming.Pumpkin is { Main: Nutrient.Phosphorus, Consumption: 30, Stages: 8, GrowthMonths: 1.7, ColdDamageBelow: -5, HeatDamageAbove: 40 }, "Kürbis: P 30, 8 Stufen, 1,7 Monate");
         Assert.True(Farming.Fennel is { Main: Nutrient.Nitrogen, Consumption: 35, Stages: 9, GrowthMonths: 2.67, ColdDamageBelow: -8, HeatDamageAbove: 35, StuntMul: 0.75 }, "Fenchel: N 35, 9 Stufen, −8 bis 35 °C");
         Assert.True(Farming.Licorice is { Main: Nutrient.Phosphorus, Consumption: 35, Stages: 9, GrowthMonths: 2.67, ColdDamageBelow: -8, HeatDamageAbove: 35 }, "Süßholz: P 35, 9 Stufen");
@@ -64,7 +64,7 @@ public static class CropsTests
             }
         }
         // ein Wachstumsschritt: Monate über die Stufen verteilt
-        Assert.True(System.Math.Abs(Farming.Pineapple.StageHours(9) - 24 * 6.0 * 9 / 15) < 1e-9, "Ananas: 54 Tage auf 15 Schritte");
+        Assert.True(System.Math.Abs(Farming.Pineapple.StageHours(9) - 24 * 5.6 * 9 / 15) < 1e-9, "Ananas: 50 Tage auf 15 Schritte");
 
         // Ernte wie in den Spieldaten 1.22
         var rng = new Random(13);
@@ -106,9 +106,9 @@ public static class CropsTests
         Assert.True(Recipes.Get(138) is { Output: { Id: ItemIds.PumpkinSeeds, Count: 1 }, Tool: ToolKind.None } r && r.Inputs is [ItemIds.Pumpkin], "Kürbiskerne aus einem Kürbis");
         Assert.True(Recipes.Get(139) is { Output: { Id: ItemIds.Cassava, Count: 1 }, Inputs: [ItemIds.CassavaSoaked], Tool: ToolKind.Knife }, "eingeweichten Maniok schälen");
         Assert.True(Barrels.For(ItemIds.WaterLiquid, ItemIds.CassavaRaw) is { ItemsPerLiter: 1, OutItem: ItemIds.CassavaSoaked, OutPerLiter: 1 }, "Maniok im Fass: 1 l je Stück");
-        Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, ItemIds.Rice)?.Output == ItemIds.Flour, "Reis zu Mehl");
+        Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, ItemIds.Rice)?.Output == ItemIds.RiceFlour, "Reis zu Reismehl");
         Assert.True(Farming.IsFeedFor(EntityKind.Chicken, ItemIds.Rice), "Hühner fressen Reis");
-        Assert.True(Livestock.Eats(EntityKind.Goat, ItemIds.PumpkinSlice) && Livestock.Eats(EntityKind.Goat, ItemIds.Rice), "Ziegen fressen Kürbis und Reis");
+        Assert.True(Livestock.Eats(EntityKind.Goat, ItemIds.PumpkinSlice) && !Livestock.Eats(EntityKind.Goat, ItemIds.Rice), "Ziegen fressen Kürbis, aber keinen Reis (Vintage Story)");
         Assert.Equal(MealKind.Porridge, Cooking.Evaluate([new ItemStack(ItemIds.Rice, 2), new ItemStack(ItemIds.Rice, 2), new ItemStack(ItemIds.PineappleSlice, 2)]).Meal!.Value,
             "Reis mit Ananas: Brei");
         Assert.Equal(MealKind.VegetableStew, Cooking.Evaluate([new ItemStack(ItemIds.PumpkinSlice, 1), new ItemStack(ItemIds.Fennel, 1), new ItemStack(ItemIds.Cassava, 1)]).Meal!.Value,

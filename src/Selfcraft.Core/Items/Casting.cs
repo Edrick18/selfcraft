@@ -12,8 +12,15 @@ public static class Casting
 {
     public const int UnitsPerNugget = 5, UnitsPerIngot = 100;
 
+    /// <summary>So viele Brocken passen in jedes der vier Felder des Tiegels (Vintage Story: 128; im Gepäck stapeln sie bis 64).</summary>
+    public const int NuggetsPerSlot = 128;
+
     /// <summary>So viele Einheiten fasst ein Tiegel: vier volle Felder Erzbrocken (Vintage Story: vier Stapel zu 128).</summary>
-    public const int CrucibleCapacity = 4 * 64 * UnitsPerNugget;
+    public const int CrucibleCapacity = 4 * NuggetsPerSlot * UnitsPerNugget;
+
+    /// <summary>So viele Stück davon fasst ein Feld des Tiegels: Brocken und Legierungszutaten doppelt so viele wie eine Hand, alles andere wie überall.</summary>
+    public static int SlotRoom(ushort id) =>
+        AlloyUnits(id) > 0 || Units(new ItemStack(id, 1), out _) == UnitsPerNugget ? NuggetsPerSlot : ItemRegistry.MaxStack(id);
 
     /// <summary>Jede Form braucht so viel (Vintage Story: 20 Brocken für Barren, Spitzhacke, Beil, Schaufel, Hacke, Hammer, Klingen).</summary>
     public const int UnitsPerMold = 100;
@@ -37,14 +44,13 @@ public static class Casting
     public const int AnvilUnits = 9 * UnitsPerIngot;
 
     /// <summary>
-    /// Einheiten Metall, die ein einzelnes Stück im Tiegel hergibt, 0 = schmilzt nicht. Werkzeuge aus Kupfer und Bronze geben je nach
-    /// Abnutzung die Hälfte bis alles zurück, was ihr Guss gekostet hat.
+    /// Einheiten Metall, die ein einzelnes Stück im Tiegel hergibt, 0 = schmilzt nicht. Fertige Werkzeuge und Werkzeugköpfe lassen sich
+    /// nicht wieder einschmelzen (Vintage Story).
     /// </summary>
     public static int Units(ItemStack s, out Metal metal)
     {
         metal = Metal.Copper;
         if (s.IsEmpty) return 0;
-        if (Content.ToolHeads.ToolOf(s.Id) is var whole and not 0) return Units(new ItemStack(whole, 1), out metal); // ein Kopf wie das neue Werkzeug
         if (Ores.IsCopperChunk(s.Id)) return UnitsPerNugget; // jede Sorte gleich viel
         switch (s.Id)
         {
@@ -61,14 +67,6 @@ public static class Casting
             metal = m;
             return UnitsPerIngot;
         }
-        if (Metals.ToolOf(s.Id) is { } t && Metals.Castable(t.Metal))
-        {
-            metal = t.Metal;
-            int cost = CastUnits((MoldShape)((int)t.Tool + 1));
-            int durability = ItemRegistry.Durability(s);
-            double left = durability > 0 ? System.Math.Clamp(1 - s.Data / (double)durability, 0, 1) : 1;
-            return (int)(cost * (0.5 + 0.5 * left));
-        }
         return 0;
     }
 
@@ -83,6 +81,9 @@ public static class Casting
 
     /// <summary>Messing für einen Barren: so viele Brocken Kupfer und Zinkblende (65 und 35 %).</summary>
     public const int BrassCopper = 13, BrassZinc = 7;
+
+    /// <summary>Erst unter dieser Temperatur lässt sich das Stück aus der Gussform nehmen (Vintage Story: 200 °C).</summary>
+    public const double TakeOutBelow = 200;
 
     /// <summary>Schmilzt das im Tiegel?</summary>
     public static bool CanMelt(ushort id) => Units(new ItemStack(id, 1), out _) > 0 || AlloyUnits(id) > 0;
@@ -133,6 +134,8 @@ public static class Casting
                 case Metal.Tin: sn += u; break;
                 case Metal.CastIron: ci += u; break;
                 case Metal.Bronze: bz += u; break;
+                case Metal.Zinc: zn += u; break;
+                case Metal.Bismuth: bi += u; break;
                 default:
                     mixed |= added is { } other && other != m;
                     added = m;
@@ -154,6 +157,8 @@ public static class Casting
         if (zn > 0 && cu > 0 && sn + bi == 0 && zn / (double)total >= Metals.BrassZincMin - 1e-9) // viel Zink und sonst nur Kupfer: Messing
             return Metals.Within(zn / (double)total, Metals.BrassZincMin, Metals.BrassZincMax) ? new Charge(Metal.Brass, total, Heat.MeltPoint(Metal.Copper), "")
                 : new Charge(null, total, 0, $"Zu viel Zink für Messing ({zn * 100 / (double)total:0.#} %, gebraucht {Metals.BrassZincMin * 100:0} bis {Metals.BrassZincMax * 100:0} %).");
+        if (zn == total) return new Charge(Metal.Zinc, total, Heat.MeltPoint(Metal.Zinc), ""); // allein zu eigenen Barren (Vintage Story)
+        if (bi == total) return new Charge(Metal.Bismuth, total, Heat.MeltPoint(Metal.Bismuth), "");
         if (zn + bi > 0) return BismuthBronze(cu, sn, zn, bi, total);
         if (sn == 0) return new Charge(Metal.Copper, total, Heat.MeltPoint(Metal.Copper), "");
         if (cu == 0) return new Charge(Metal.Tin, total, Heat.MeltPoint(Metal.Tin), "");
@@ -170,7 +175,7 @@ public static class Casting
     {
         Charge No(string why) => new(null, total, 0, why);
         if (sn > 0) return No("Zinn nicht mit Zink oder Wismut mischen.");
-        if (cu == 0) return No($"{(bi == 0 ? "Zink lässt" : zn == 0 ? "Wismut lässt" : "Zink und Wismut lassen")} sich allein nicht gießen, nur mit Kupfer als Bronze{(bi == 0 ? " oder Messing" : "")}.");
+        if (cu == 0) return No("Zink und Wismut lassen sich ohne Kupfer nicht zusammen gießen, nur einzeln oder mit Kupfer als Bronze.");
         string? Off(string what, int part, double min, double max)
         {
             double share = part / (double)total;

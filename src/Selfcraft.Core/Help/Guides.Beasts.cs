@@ -166,7 +166,8 @@ public static partial class Lexicon
             P.List(
                 "Feldhase und Schneehase drücken sich flach an den Boden und warten, bis du fast auf sie trittst. Dann rennen sie los und schlagen Haken.",
                 "Der Schneehase ist im Winter weiß, im ewigen Eis das ganze Jahr.",
-                "Wildkaninchen leben zu mehreren. Sie fliehen früh, aber nicht weit."),
+                "Wildkaninchen leben zu mehreren. Sie fliehen früh, aber nicht weit.",
+                "Alle drei vermehren sich wie Nutztiere, wenn sie zweimal Gemüse gefressen haben und ein Rammler in der Nähe ist: nach 5 Tagen ein bis vier Junge."),
             P.See("guide:tiere", "guide:jagd", "guide:kadaver"),
         ], []);
     }

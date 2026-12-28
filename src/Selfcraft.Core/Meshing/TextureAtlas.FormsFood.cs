@@ -29,10 +29,14 @@ public static class FoodParts
         // Honig, Milch, Tuch
         CombFace = 62, CombEdge = 63, Curd = 64, CheeseFresh = 65, Twine = 66, HoneyDrip = 67,
         // Nachbesserung: Geflügel als ganzer Vogel (dunkle Kanten, tiefere Haut), Erdnuss mit Kernen
-        PoultryCrisp = 68, PoultryDeep = 69, PeanutKernel = 70, PeanutInner = 71;
+        PoultryCrisp = 68, PoultryDeep = 69, PeanutKernel = 70, PeanutInner = 71,
+        // Mehl, Teig und Kruste je Getreide (Dinkel nimmt Flour, Dough und CrustLoaf), dazu verkohlte Kruste
+        FlourRye = 72, FlourFlax = 73, FlourRice = 74, FlourCassava = 75, FlourAmaranth = 76, FlourSunflower = 77,
+        DoughRye = 78, DoughFlax = 79, DoughRice = 80, DoughCassava = 81, DoughAmaranth = 82, DoughSunflower = 83,
+        CrustRye = 84, CrustFlax = 85, CrustRice = 86, CrustCassava = 87, CrustAmaranth = 88, CrustSunflower = 89, CrustCharred = 90;
 
     /// <summary>So viele Kacheln werden gemalt (höchstens <see cref="BlockRegistry.FormFoodTiles"/>).</summary>
-    public const int Count = 72;
+    public const int Count = 91;
 
     /// <summary>Die Kachel Nummer <paramref name="k"/> (0 bis <see cref="Count"/> − 1) im Atlas.</summary>
     public static int Tile(int k) => BlockRegistry.TileFormFood0 + k;
@@ -122,6 +126,26 @@ public static partial class TextureAtlas
         FoodParts.PoultryDeep => FdPoultryDeep(x, y),
         FoodParts.PeanutKernel => FdPeanutKernel(x, y),
         FoodParts.PeanutInner => FdPeanutInner(x, y),
+        // Mehl: Grundton und wie viele dunkle Kleiestückchen
+        FoodParts.FlourRye => FdFlourOf(x, y, 8741, (214, 200, 172), (132, 112, 80), 0.07),
+        FoodParts.FlourFlax => FdFlourOf(x, y, 8743, (196, 164, 122), (106, 62, 30), 0.12),
+        FoodParts.FlourRice => FdFlourOf(x, y, 8745, (244, 247, 251), (214, 220, 232), 0.06),
+        FoodParts.FlourCassava => FdFlourOf(x, y, 8747, (250, 236, 200), (224, 202, 150), 0.04),
+        FoodParts.FlourAmaranth => FdFlourOf(x, y, 8749, (232, 204, 176), (160, 104, 80), 0.08),
+        FoodParts.FlourSunflower => FdFlourOf(x, y, 8751, (212, 200, 174), (70, 62, 54), 0.09),
+        FoodParts.DoughRye => FdDoughOf(x, y, 8761, (192, 168, 120), (120, 96, 60), 0.06),
+        FoodParts.DoughFlax => FdDoughOf(x, y, 8765, (178, 142, 96), (96, 52, 24), 0.11),
+        FoodParts.DoughRice => FdDoughOf(x, y, 8769, (240, 236, 224), (252, 251, 246), 0.07),
+        FoodParts.DoughCassava => FdDoughOf(x, y, 8773, (240, 220, 168), (252, 240, 208), 0.04),
+        FoodParts.DoughAmaranth => FdDoughOf(x, y, 8777, (216, 180, 138), (150, 92, 68), 0.07),
+        FoodParts.DoughSunflower => FdDoughOf(x, y, 8781, (206, 188, 142), (80, 70, 56), 0.08),
+        FoodParts.CrustRye => FdCrustOf(x, y, 8791, (126, 80, 42), (178, 132, 82), (232, 214, 184), 0.03),
+        FoodParts.CrustFlax => FdCrustOf(x, y, 8795, (138, 82, 40), (188, 130, 70), (74, 36, 14), 0.10),
+        FoodParts.CrustRice => FdCrustOf(x, y, 8799, (216, 174, 100), (244, 220, 164), (252, 244, 222), 0.03),
+        FoodParts.CrustCassava => FdCrustOf(x, y, 8803, (206, 152, 74), (246, 208, 128), (250, 232, 186), 0.03),
+        FoodParts.CrustAmaranth => FdCrustOf(x, y, 8807, (162, 92, 50), (214, 148, 96), (116, 56, 34), 0.07),
+        FoodParts.CrustSunflower => FdCrustOf(x, y, 8811, (170, 114, 50), (216, 168, 92), (64, 54, 44), 0.08),
+        FoodParts.CrustCharred => FdCharred(x, y),
         _ => Rgb(255, 0, 255),
     };
 

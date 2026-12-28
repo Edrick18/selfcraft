@@ -279,7 +279,7 @@ public sealed partial class GameServer
             // Der Eimer mit Milch, Wasser oder Honig gibt seinen Teil ab und bleibt mit dem Rest (oder leer) im Feld
             var used = c.Slots[i];
             c.Slots[i] = Cooking.IsPotBucket(used.Id)
-                ? Honey.With(Barrels.Left(used, Barrels.LitersIn(used) - Cooking.LitersFor(used.Id, r.Servings)), Honey.SortOf(used)) : ItemStack.Empty;
+                ? Honey.With(Barrels.Left(used, Barrels.LitersIn(used) - Cooking.LitersFor(used.Id, r.Servings, r.Meal == MealKind.Jam)), Honey.SortOf(used)) : ItemStack.Empty;
         }
         if (r.Meal is not { } meal)
         {
@@ -623,7 +623,7 @@ public sealed partial class GameServer
 
     private static bool IsLitBlock(ushort block) => Facings.Base(block) is BlockIds.SmelterLit or BlockIds.BloomeryLit or BlockIds.ForgeLit or BlockIds.BlastFurnaceLit
         or BlockIds.SteamEngineLit or BlockIds.CementationFurnaceLit or BlockIds.CokeOvenDoorLit or BlockIds.BlastHearthLit or BlockIds.FineryForgeLit
-        || Steam.IsBoiler(block) && Modern.IsOn(block);
+        or Content.OreIds.StoneCoffinLit || Steam.IsBoiler(block) && Modern.IsOn(block);
 
     public static bool IsIgniter(ushort item) => item is ItemIds.FireDrill or BlockIds.Torch;
 
@@ -639,6 +639,10 @@ public sealed partial class GameServer
         return CanRelight(block) ? 1 : IgniteSeconds(block);
     }
 
+    /// <summary>Wie <see cref="IgniteSecondsWith"/>, dazu der Kohlehaufen unter einem Steinsarg (dafür zählt, was darüber steht).</summary>
+    public static double IgniteSecondsAt(Func<BlockPos, ushort> world, BlockPos pos, ushort held) =>
+        IsIgniter(held) && CoffinFurnace.UnderCoffin(world, pos) ? FireRules.IgniteSecondsFire : IgniteSecondsWith(world(pos), held);
+
     /// <summary>Eine gesetzte Fackel, die nicht brennt: sie lässt sich (wieder) anzünden.</summary>
     private static bool CanRelight(ushort block) => Lamps.TorchState(block) is BlockIds.TorchUnlit or BlockIds.TorchBurnedOut;
 
@@ -648,7 +652,7 @@ public sealed partial class GameServer
         if (s.Dead || !InReach(s, m.Pos) || KeptOffClaims(s, m.Pos, () => HandleIgnite(s, m))) return;
         ushort block = _world.GetBlock(m.Pos);
         var held = s.Inventory.SelectedStack;
-        double need = IgniteSecondsWith(block, held.Id);
+        double need = IgniteSecondsAt(_world.GetBlock, m.Pos, held.Id);
         if (need <= 0) return;
         if (_options.QuickIgnite) need = 0;
         if (!m.Finish)
@@ -687,6 +691,7 @@ public sealed partial class GameServer
 
     private void Ignite(PlayerSession s, BlockPos pos, ushort block)
     {
+        if (CoffinFurnace.UnderCoffin(_world.GetBlock, pos)) { IgniteCoffin(s, pos); return; }
         if (block is BlockIds.FurnaceHatch or BlockIds.TapHole)
         {
             var behind = block == BlockIds.TapHole ? ContainerKind.BlastFurnace : ContainerKind.Cementation;

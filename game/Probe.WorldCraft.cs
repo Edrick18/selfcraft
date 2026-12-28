@@ -439,7 +439,7 @@ public partial class Probe
         await Work(small, "03_klein", () => On(small).Take(ContainerRules.GroundSlots).Sum(x => x.Count) < 5, 0.15);
         server.SetSatietyForTest("Probe", 300);
         await HandTo(s, 0, new ItemStack(ItemIds.Quark, 8));
-        server.SetSlotForTest("Probe", 1, new ItemStack(ItemIds.Salt, 4));
+        server.SetSlotForTest("Probe", 1, new ItemStack(ItemIds.Salt, 20));
         await Work(cloths, "04_tuch", () => Loose(s, ItemIds.CheeseYoung) > 0 || s.Client.Inventory.CountOf(ItemIds.CheeseYoung) > 0, 0.4);
         if (On(cloths).Where(x => x.Id == ItemIds.Linen).Sum(x => x.Count) != linen / 2) Fail($"alle Tücher liegen wieder auf dem Stapel: {string.Join(", ", On(cloths))}");
         await BuildingSite(s);

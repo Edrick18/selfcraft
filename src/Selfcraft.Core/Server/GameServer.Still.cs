@@ -26,8 +26,8 @@ public sealed partial class GameServer
             int max = slot == Distilling.KettleSlot ? Distilling.KettleLiters : Distilling.CoolLiters;
             int pour = System.Math.Min(System.Math.Min(LitersPerClick(s), Barrels.LitersIn(held)), max - c.Slots[slot].Count);
             if (pour <= 0) return Reply(s, slot == Distilling.KettleSlot ? "Der Kessel ist voll." : "Das Kühlfass ist voll.");
-            c.Slots[slot] = new ItemStack(carried, c.Slots[slot].Count + pour);
-            s.Inventory.SetSlot(s.Inventory.Selected, Barrels.Bucket(carried, Barrels.LitersIn(held) - pour));
+            c.Slots[slot] = carried == ItemIds.BeerLiquid ? Barrels.Filled(c.Slots[slot], held, pour) : new ItemStack(carried, c.Slots[slot].Count + pour);
+            s.Inventory.SetSlot(s.Inventory.Selected, Barrels.Left(held, Barrels.LitersIn(held) - pour));
             EmitSound(Sound.Pour, pos.Center);
         }
         else if (held.Id == ItemIds.Bucket)
@@ -39,7 +39,7 @@ public sealed partial class GameServer
             var tank = c.Slots[slot];
             int take = System.Math.Min(LitersPerClick(s), tank.Count);
             c.Slots[slot] = tank.Count > take ? tank.WithCount(tank.Count - take) : ItemStack.Empty;
-            SwapOneHeld(s, Barrels.Bucket(tank.Id, take));
+            SwapOneHeld(s, Barrels.Drawn(tank, take));
             EmitSound(Sound.Pour, pos.Center);
         }
         else if (held.Id == ItemIds.Cup)

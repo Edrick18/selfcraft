@@ -68,7 +68,7 @@ public static class ChemistryTests
         foreach (var (have, made) in new[] { (1, 1), (2, 2), (3, 3), (4, 4), (9, 4) })
         foreach (ushort hide in new[] { ItemIds.Hide, ChemistryItems.SaltedHide })
         {
-            var recipe = Recipes.Match(Grid(S(ItemIds.Tallow), S(hide, have)), out _, out var take);
+            var recipe = Recipes.Match(Grid(S(ItemIds.RenderedFat), S(hide, have)), out _, out var take);
             Assert.True(recipe?.Output == S(ChemistryItems.OiledHide, made) && take[0] == 1 && take[1] == made, $"{have} Häute mit Fett: {recipe?.Output.Count}");
         }
         // Pelz taugt wie ein Rohfell, aber nicht zum Salzen oder Fetten
@@ -76,7 +76,12 @@ public static class ChemistryTests
         var quiver = Recipes.Match([S(ItemIds.Cordage), pelt, default, S(ItemIds.Stick), pelt, default, default, default, default]);
         Assert.Equal(ItemIds.Quiver, quiver?.Output.Id ?? 0, "Köcher aus Pelz");
         Assert.True(Recipes.Match(Grid(S(ItemIds.Salt), S(ChemistryItems.Pelt))) is null, "Pelz salzt man nicht");
-        Assert.True(Recipes.Match(Grid(S(ItemIds.Tallow), S(ChemistryItems.Pelt))) is null, "und fettet ihn nicht");
+        Assert.True(Recipes.Match(Grid(S(ItemIds.RenderedFat), S(ChemistryItems.Pelt))) is null, "und fettet ihn nicht");
+        Assert.True(Recipes.Match(Grid(S(ItemIds.Tallow), S(ItemIds.Hide))) is null, "roher Talg fettet nicht");
+        // Talg allein im Kochtopf wird ausgelassen (Vintage Story), mit Flachsfasern gibt er Kerzen
+        var rendered = Cooking.Evaluate([S(ItemIds.Tallow, 3)]);
+        Assert.True(rendered.Product == S(ItemIds.RenderedFat, 3), $"Talg auslassen: {rendered.Product}");
+        Assert.True(Cooking.Evaluate([S(ItemIds.Tallow, 3), S(ItemIds.FlaxFibers, 3)]).Product.Id != ItemIds.RenderedFat, "mit Flachs keine Auslassung");
         Assert.Equal(ItemIds.DyeOf(Dye.White), Recipes.Match(Grid(S(ChemistryItems.BoraxPowder), S(ChemistryItems.BoraxPowder), S(ItemIds.ClayBall)))!.Output.Id, "weiße Farbe");
         // robustes Leder
         var leather = S(ChemistryItems.SturdyLeather, 5);

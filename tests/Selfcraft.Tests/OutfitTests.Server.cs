@@ -257,7 +257,7 @@ public static partial class OutfitTests
     {
         using var g = new Game(second: true);
         var (foot, head) = g.Bed(g.Feet.Offset(2, 0, 0), BlockIds.ComfortBed);
-        var straw = g.Bed(g.Feet.Offset(6, 0, 0), BlockIds.StrawBed);
+        var other = g.Bed(g.Feet.Offset(6, 0, 0), Sleeping.ByKey("spring_bed").First);
         g.Server.SetTimeOfDayForTest(12);
         g.Ticks(20);
         Assert.True(!Outfit.IsRaised(g.Block(foot)), "ohne Strom rührt sich nichts");
@@ -271,7 +271,9 @@ public static partial class OutfitTests
 
         g.A.UseBlock(foot);
         g.B!.SendMove(g.At(6, 1), 0, 0);
-        g.B.UseBlock(straw.Foot);
+        g.Server.SetTirednessForTest("Anna", 12); // so müde schliefen sie von selbst bis weit in den Morgen
+        g.Server.SetTirednessForTest("Bernd", 12);
+        g.B.UseBlock(other.Foot);
         g.Until(() => g.Server.IsSleepingForTest("Anna") && g.Server.IsSleepingForTest("Bernd"), "beide schlafen");
         double daylight = 0;
         g.Until(() =>
@@ -282,7 +284,8 @@ public static partial class OutfitTests
         }, "der Wecker weckt beide", 90000);
         // die Meldung an Bernd kann eine Abfrage später da sein als das Aufwachen
         g.Until(() => g.EventsA.OfType<ClientEvent.SoundPlayed>().Any(e => e.Sound == Sound.AlarmBell) && g.EventsB.OfType<ClientEvent.SoundPlayed>().Any(e => e.Sound == Sound.AlarmBell), "beide hören ihn");
-        Assert.True(daylight < Sleeping.WakeAboveDaylight, $"es ist erst Dämmerung ({daylight:0.00}), von selbst wacht man bei {Sleeping.WakeAboveDaylight:0.00} auf");
+        Assert.True(daylight < 0.8 && g.Server.TirednessForTest("Anna") > 0 && g.Server.TirednessForTest("Bernd") > 0,
+            $"es ist erst Dämmerung ({daylight:0.00}), ausgeschlafen ist noch keiner");
         g.Until(() => Outfit.IsRaised(g.Block(head)), "die Lehne fährt hoch");
 
         // dasselbe Kabel am Kopfende statt am Fußende: Das Bett bleibt an, bis der Strom weg ist

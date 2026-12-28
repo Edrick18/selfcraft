@@ -22,12 +22,12 @@ public static class FieldsTests
     public static void NewCropsGrowYieldAndCookLikeVintageStory()
     {
         // Werte aus dem Wiki (Farming 1.20.7 und die Seiten der Früchte)
-        Assert.True(Farming.Cabbage is { Main: Nutrient.Nitrogen, Consumption: 40, GrowthMonths: 1.5, ColdDamageBelow: -5, HeatDamageAbove: 35 }, "Kohl: N 40, 1,5 Monate, −5 bis 35 °C");
-        Assert.True(Farming.Parsnip is { Main: Nutrient.Phosphorus, Consumption: 20, GrowthMonths: 2.0, ColdDamageBelow: -10, StuntMul: 0.75 }, "Pastinake: P 20, 2 Monate, Kälte 75 %");
-        Assert.True(Farming.Soybean is { Main: Nutrient.Potassium, Consumption: 35, GrowthMonths: 1.25, HeatDamageAbove: 40 }, "Sojabohne: K 35, 1,25 Monate");
-        Assert.True(Farming.Peanut is { Main: Nutrient.Phosphorus, Consumption: 45, GrowthMonths: 2.5, ColdDamageBelow: 10, HeatDamageAbove: 42 }, "Erdnuss: P 45, 2,5 Monate, 10 bis 42 °C");
+        Assert.True(Farming.Cabbage is { Main: Nutrient.Nitrogen, Consumption: 36.67, GrowthMonths: 1.375, ColdDamageBelow: -5, HeatDamageAbove: 35 }, "Kohl: N 36,7, 1,375 Monate, −5 bis 35 °C");
+        Assert.True(Farming.Parsnip is { Main: Nutrient.Phosphorus, Consumption: 17.5, GrowthMonths: 1.75, ColdDamageBelow: -10, StuntMul: 0.75 }, "Pastinake: P 17,5, 1,75 Monate, Kälte 75 %");
+        Assert.True(Farming.Soybean is { Main: Nutrient.Potassium, Consumption: 32, GrowthMonths: 1.14, HeatDamageAbove: 40 }, "Sojabohne: K 32, 1,14 Monate");
+        Assert.True(Farming.Peanut is { Main: Nutrient.Phosphorus, Consumption: 40, GrowthMonths: 2.2, ColdDamageBelow: 10, HeatDamageAbove: 42 }, "Erdnuss: P 40, 2,2 Monate, 10 bis 42 °C");
         Assert.True(Farming.Amaranth is { Main: Nutrient.Nitrogen, ColdDamageBelow: 6, HeatDamageAbove: 42 }, "Amaranth: N, 6 bis 42 °C");
-        Assert.True(Farming.Sunflower is { Main: Nutrient.Nitrogen, Consumption: 40, GrowthMonths: 1.85 }, "Sonnenblume: N 40, 1,85 Monate");
+        Assert.True(Farming.Sunflower is { Main: Nutrient.Nitrogen, Consumption: 36, GrowthMonths: 1.7 }, "Sonnenblume: N 36, 1,7 Monate");
         var fresh = new[] { Farming.Cabbage, Farming.Parsnip, Farming.Soybean, Farming.Peanut, Farming.Amaranth, Farming.Sunflower };
         Assert.Equal(18, Farming.Crops.Count, "achtzehn Feldfrüchte (seit Vintage-Treue 8, Teil 3)");
         Assert.Equal(Farming.Crops.Count, Farming.Crops.Select(c => c.FirstStage).Distinct().Count(), "jede mit eigenen Stufen");
@@ -69,7 +69,7 @@ public static class FieldsTests
         Assert.True(Farming.Perish(ItemIds.Amaranth) == Farming.Perish(ItemIds.Wheat), "Amaranth wie Dinkel");
 
         // Mühle und Hühner
-        Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, ItemIds.Amaranth)?.Output == ItemIds.Flour, "Amaranth zu Mehl");
+        Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, ItemIds.Amaranth)?.Output == ItemIds.AmaranthFlour, "Amaranth zu Amaranthmehl");
         Assert.True(Farming.IsFeedFor(EntityKind.Chicken, ItemIds.Amaranth) && Farming.IsFeedFor(EntityKind.Chicken, ItemIds.Sunflower), "Hühner fressen Amaranth und Kerne");
 
         // Sense mäht die neuen Früchte; Bilder sind gemalt (nicht die Fehlerfarbe)
@@ -131,7 +131,7 @@ public static class FieldsTests
             Assert.Equal(t.Log, BlockRegistry.Get(t.Placed).Drop, $"{t.Name}: gesetzt gibt den Stamm");
             Assert.True(Mechanics.RecipeFor(ContainerKind.Sawmill, t.Log) is { } saw && saw.Output == Boards.OfLog(t.Log) && saw.OutputCount == 2 * Boards.PerLog,
                 $"{t.Name}: Sägewerk (doppelt so viele Bretter der Holzart wie von Hand)");
-            Assert.True(FireRules.FuelSeconds(t.Log) == 60 && Heat.FuelTemperature(t.Log) == 800, $"{t.Name}: Brennstoff wie Eiche");
+            Assert.True(FireRules.FuelSeconds(t.Log) >= 47 && Heat.FuelTemperature(t.Log) == 800, $"{t.Name}: Brennstoff");
             Assert.True(ItemCatalog.Listed.Any(d => d.Id == t.Log) && !ItemCatalog.Listed.Any(d => d.Id == t.Placed), $"{t.Name}: in der Liste, gesetzt nicht");
             Assert.True(ItemCatalog.Source(t.Log).Length > 0, $"{t.Name}: Fundort");
             foreach (int tile in new[] { BlockRegistry.Get(t.Log).TileSide, BlockRegistry.Get(t.Leaves).TileSide })

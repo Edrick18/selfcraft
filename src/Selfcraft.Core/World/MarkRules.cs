@@ -94,7 +94,7 @@ public static class MarkRules
         if (ore >= 0) return new MarkLook(OreName(ore, vein), MarkIcon.Ore, OreScan.Kinds[ore].Rgb);
         if (id == Glazing.QuartzVein) return Own(id, MarkIcon.Ore, "Weiß"); // darin steckt manchmal Gold
         // Paket Ores: Erze und seltene Funde unter ihrem Namen; die übrigen neuen Gesteine sind ganze Schichten
-        if (Content.OreIds.IsOreBlock(id) || id is Content.OreIds.BauxiteRock or Content.OreIds.Kimberlite or Content.OreIds.ObsidianRock) return Own(id, MarkIcon.Ore);
+        if (Content.OreIds.IsOreBlock(id) || id is Content.OreIds.BauxiteRock or Content.OreIds.Kimberlite or Content.OreIds.ObsidianRock) return Own(Content.GradedOres.BaseOf(id), MarkIcon.Ore);
         if (id == Content.OreIds.LooseObsidian) return Own(Content.OreIds.ObsidianRock, MarkIcon.Ore);
         // Paket Forage: Termitenhügel und Bambusschösslinge
         if (Content.Forage.ForageIds.IsMound(id)) return Look(BlockRegistry.Get(Content.Forage.ForageIds.Mound(false, false)).Name, MarkIcon.Hive);
@@ -165,7 +165,7 @@ public static class MarkRules
     /// <summary>Name eines Erzes ohne seine Güte und ohne „(im Gestein)“: Der Marker steht für das ganze Lager. Malachit heißt Malachit, nicht Kupfererz.</summary>
     private static string OreName(int kind, ushort id) =>
         BlockRegistry.Get(kind < Ores.Kinds ? Ores.Block(kind, OreGrade.Medium, Minerals.VariantOf(id))
-            : Ores.Of(id) is var (late, _) ? Ores.Block(late, OreGrade.Medium, Minerals.VariantOf(id)) : id).Name.Split(" (")[0];
+            : Ores.Of(id) is var (late, _) ? Ores.Block(late, OreGrade.Medium, Minerals.VariantOf(id)) : Content.GradedOres.BaseOf(id)).Name.Split(" (")[0];
 
     /// <summary>Name und Zeichen für ein Tier, Monster, Boot oder einen Karren; null, wenn dort nichts steht, das man sich merkt.</summary>
     public static MarkLook? OfEntity(EntityKind kind, ushort item)

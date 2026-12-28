@@ -30,7 +30,7 @@ public static class StackSizes
             ItemIds.Paddle, ItemIds.Crock]), // Vintage Story: Paddel und gebrannter Steintopf einzeln
 
         // ---------------- Was seinen Inhalt mitträgt ----------------
-        (1, [ItemIds.CrucibleMolten, .. Every(Forging.IsPiece), .. Every(id => Barrels.IsBucket(id) && id != ItemIds.Bucket), ItemIds.IceBucket, ItemIds.HerbTeaPot, .. Every(Cooking.IsMeal),
+        (1, [ItemIds.CrucibleMolten, Content.OreIds.IronAnvilBase, Content.OreIds.IronAnvilTop, .. Every(Forging.IsPiece), .. Every(id => Barrels.IsBucket(id) && id != ItemIds.Bucket), ItemIds.JugJuice, ItemIds.JugWine, ItemIds.IceBucket, ItemIds.HerbTeaPot, .. Every(Cooking.IsMeal),
             .. Bags.All.Select(b => b.Id), .. GunParts.All.Where(p => p.Capacity > 0).Select(p => p.Item), .. Every(Wrapping.Is),
             ItemIds.RawPie, ItemIds.Pie, ItemIds.RawCake, ItemIds.Cake, .. IceCream.Mixes, .. IceCream.Ices, .. SpawnItems.Ids.Where(id => SpawnItems.IsCrock(id) || GrowBags.IsLive(id))]),
 
@@ -50,7 +50,7 @@ public static class StackSizes
         // ---------------- Bleche, Zahnräder, kleines Tongeschirr ----------------
         (8, [ItemIds.CopperPlate, ItemIds.BronzePlate, ItemIds.IronPlate, ItemIds.SteelPlate, ItemIds.BrassSheet, ItemIds.StainlessSheet, ItemIds.BoilerPlate, BlockIds.SolarPanel,
             .. ArmorParts.Metals_.Select(ArmorParts.ChainRings), .. ArmorParts.Metals_.Select(ArmorParts.Platelets), ItemIds.Gear, ItemIds.CastIronGear, BlockIds.AngledGear, BlockIds.Distributor]),
-        (8, [.. Every(Metals.IsRawMold), ItemIds.RawBowl, ItemIds.Bowl, ItemIds.RawCup, ItemIds.Cup, ItemIds.RawWashPan, ItemIds.RawOilLamp, ItemIds.OilLampEmpty, BlockIds.OilLamp,
+        (8, [.. Every(Metals.IsRawMold), .. Every(id => Metals.MoldOf(id) is not null), ItemIds.RawBowl, ItemIds.Bowl, ItemIds.RawCup, ItemIds.Cup, ItemIds.RawWashPan, ItemIds.RawOilLamp, ItemIds.OilLampEmpty, BlockIds.OilLamp,
             ItemIds.RawFlowerPot, ItemIds.RawFlowerBowl, Decor.FlowerPot, Decor.FlowerBowl, Decor.Planter, .. TorchHolders.Kinds.Select(k => k.First)]),
         (8, [ItemIds.BowStave, ItemIds.ShapedStave, ItemIds.SeasonedStave, ItemIds.GreenFlatStave, ItemIds.FlatStave, ItemIds.GreenLongStave, ItemIds.LongStave, ItemIds.GluedLimbs, ItemIds.CuredLimbs,
             ItemIds.IronProd, ItemIds.SteelProd, ItemIds.Honeycomb, ItemIds.HiveMagazine, ItemIds.HiveFrame, .. GrowBags.Ids.Where(id => !GrowBags.IsLive(id))]),
@@ -64,7 +64,7 @@ public static class StackSizes
             .. Enum.GetValues<Metal>().Select(Metals.Ingot).Where(i => i != 0), ItemIds.BlisterSteel, ItemIds.PigIron, ItemIds.SteelRod, ItemIds.RailProfile, ItemIds.DrillRod,
             ItemIds.Rope, ItemIds.Harpoon, ItemIds.CopperSpinner, ItemIds.BronzeSpinner, ItemIds.BowCam, ItemIds.ControlBoard]),
         (16, [ItemIds.Spawn, ItemIds.Loaf, ItemIds.Cheese, ItemIds.SmokedCheese, ItemIds.Poultice, // Umschlag: Vintage Story 16
-            .. new[] { FishKind.Carp, FishKind.Salmon, FishKind.Cod, FishKind.Eel, FishKind.Tuna, FishKind.Parrotfish }.Select(Fishes.ItemOf)]),
+            .. new[] { FishKind.Carp, FishKind.Salmon, FishKind.Cod, FishKind.Eel, FishKind.Tuna, FishKind.Parrotfish }.Select(Fishes.ItemOf), .. Breads.Perfect.Skip(1)]),
 
         // ---------------- Halbe Stapel ----------------
         (32, [ItemIds.Firewood, ItemIds.PeatPiece, .. Every(Trees.IsPlanks), ItemIds.BambooStakes, BlockIds.StackedBamboo, .. Nails.NailMetals.Select(Nails.Of), ItemIds.Resin, Lamps.ByKey("candle").First]),
@@ -74,7 +74,7 @@ public static class StackSizes
             .. new[] { FishKind.Perch, FishKind.Trout, FishKind.Herring, FishKind.CaveFish, FishKind.Roach, FishKind.Mackerel, FishKind.Flounder, FishKind.Surgeonfish,
                 FishKind.Minnow, FishKind.Butterflyfish, FishKind.Anemonefish }.Select(Fishes.ItemOf)]),
         (32, [ItemIds.Egg, ItemIds.FertileEgg, ItemIds.CookedEgg, ItemIds.Dough, ItemIds.Bread, ItemIds.Quark, ItemIds.Grapes, ItemIds.Soybean, ItemIds.Peanut, ItemIds.HerbYarrow, ItemIds.HerbLavender,
-            ItemIds.IceLump, ItemIds.Snow]),
+            ItemIds.IceLump, ItemIds.Snow, .. Breads.Doughs.Skip(1), .. Breads.PartBaked, .. Breads.Charred.Skip(1)]),
         .. ContentPacks.All.SelectMany(p => p.StackRows()), // Inhaltspakete
     ];
 
@@ -84,7 +84,7 @@ public static class StackSizes
         // Rohstoffe
         ItemIds.Stick, ItemIds.Flint, ItemIds.FlintPickaxe, ItemIds.FlintPowder, ItemIds.CalcinedFlint, ItemIds.StoneChunk, ItemIds.DryGrass, ItemIds.ReedStalk,
         ItemIds.PlantFiber, ItemIds.FlaxFibers, ItemIds.SyntheticFiber, ItemIds.VineStrand, ItemIds.OakBark, ItemIds.Feather, ItemIds.Bone, ItemIds.BoneMeal, ItemIds.FishBones,
-        ItemIds.Leather, ItemIds.Tallow, ItemIds.HideGlue, ItemIds.HornPlates, ItemIds.RawSinew, ItemIds.Pitch, ItemIds.LinseedOil, ItemIds.Thorn, ItemIds.ClayBall,
+        ItemIds.Leather, ItemIds.Tallow, ItemIds.RenderedFat, ItemIds.HideGlue, ItemIds.HornPlates, ItemIds.RawSinew, ItemIds.Pitch, ItemIds.LinseedOil, ItemIds.Thorn, ItemIds.ClayBall,
         ItemIds.RedClayBall, ItemIds.FireClay, ItemIds.Daub, ItemIds.WoodShingle, ItemIds.SlatePlate, .. Trees.AllPlanks.Select((_, wood) => (ushort)(ItemIds.Board0 + wood)), ..
         Dyes.All.Select(ItemIds.DyeOf),
         // Erz, Brennstoff, Pulver, Ziegel
@@ -96,12 +96,12 @@ public static class StackSizes
         ItemIds.Brick, ItemIds.RawFireBrick, ItemIds.FireBrick, ItemIds.RawRoofTile, ItemIds.RoofTile, ItemIds.Slag, ItemIds.Bloom, ItemIds.Ferrochrome, .. Every(id =>
         OreLumps.Is(id) || CrystalOres.Is(id)), .. MachiningItems.Swarfs.Select(s => s.Swarf),
         // Saat, Feldfrüchte und Essen
-        ItemIds.Wheat, ItemIds.Rye, ItemIds.Rice, ItemIds.Amaranth, ItemIds.FlaxGrain, ItemIds.Sunflower, ItemIds.SoakedGrain, ItemIds.RoastedGrain, ItemIds.Malt, ItemIds.Flour,
+        ItemIds.Wheat, ItemIds.Rye, ItemIds.Rice, ItemIds.Amaranth, ItemIds.FlaxGrain, ItemIds.Sunflower, ItemIds.SoakedGrain, ItemIds.RoastedGrain, ItemIds.Malt, .. Breads.Flours,
         ItemIds.BreadSlice, ItemIds.Carrot, ItemIds.Onion, ItemIds.Turnip, ItemIds.Cabbage, ItemIds.Parsnip, ItemIds.CassavaRaw, ItemIds.CassavaSoaked, ItemIds.Cassava,
         ItemIds.Fennel, ItemIds.Licorice, ItemIds.CattailRoot, ItemIds.CookedCattailRoot, ItemIds.PineappleSlice, ItemIds.PumpkinSlice, .. BerryItems.Berries, .. BerryItems.Cuttings, .. Mushrooms.All.Select(m => m.Id), ItemIds.RawMeat,
         ItemIds.CookedMeat, ItemIds.CuredMeat, ItemIds.SmokedMeat, ItemIds.SmokedHam, ItemIds.DriedMeat, ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.SmokedPoultry,
         ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.CuredFish, ItemIds.SmokedFish, ItemIds.DriedFish, ItemIds.RawCrab, ItemIds.CookedCrab, ItemIds.RawMussel,
-        ItemIds.CookedMussel, ItemIds.FrogLegs, ItemIds.FriedFrogLegs, ItemIds.DriedKelp, ItemIds.Jelly, ItemIds.PickledVegetables, ItemIds.Sauerkraut, ItemIds.Worm, .. Every(id
+        ItemIds.CookedMussel, ItemIds.FrogLegs, ItemIds.FriedFrogLegs, ItemIds.DriedKelp, ItemIds.Jelly, ItemIds.PickledVegetables, ItemIds.Sauerkraut, ItemIds.Worm, .. FareItems.Ids, .. Every(id
         => Farming.PlantedBy(id) is not null || TreeSeeds.IsSeed(id)), .. Every(Barrels.IsLiquid),
         // Kleinteile, Munition, Rohre und Kabel
         ItemIds.FlintArrowhead, ItemIds.StoneArrowhead, ItemIds.CopperArrowhead, ItemIds.BronzeArrowhead, ItemIds.IronArrowhead, ItemIds.SteelArrowhead, ItemIds.CopperBroadhead,

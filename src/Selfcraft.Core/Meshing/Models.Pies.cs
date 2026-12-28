@@ -9,7 +9,7 @@ public static partial class Models
     /// <summary>Kachel, mit der eine Füllung in der Pastete zu sehen ist.</summary>
     private static int FillingTile(ushort id) => id switch
     {
-        ItemIds.RawMeat => BlockRegistry.TileRawMeatFill,
+        ItemIds.RawMeat or ItemIds.RawBushmeat => BlockRegistry.TileRawMeatFill,
         ItemIds.RawPoultry => BlockRegistry.TileRawPoultryFill,
         ItemIds.RawFillet => FishTile(FishFlesh),
         ItemIds.Egg => BlockRegistry.TileYolk,
@@ -47,8 +47,8 @@ public static partial class Models
     private static void PieBoard(List<ModelBox> parts, IReadOnlyList<ItemStack> items)
     {
         var bottom = items[Pies.BaseSlot];
-        if (bottom.Id == ItemIds.Dough) RawPieOnBoard(parts, items);
-        else if (bottom.Id == ItemIds.Flour) FlourOnBoard(parts, items);
+        if (Breads.IsDough(bottom.Id)) RawPieOnBoard(parts, items);
+        else if (Breads.IsFlour(bottom.Id)) FlourOnBoard(parts, items);
         else if (bottom.Id == ItemIds.RawCake) BatterOnBoard(parts, bottom);
         else CutOnBoard(parts, bottom);
     }

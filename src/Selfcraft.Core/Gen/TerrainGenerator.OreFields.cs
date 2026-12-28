@@ -396,10 +396,11 @@ public sealed partial class TerrainGenerator
         rise = form == DepositForm.Vein ? wide : rise + Abs(lean) * along + thick * 1.1 + 1;
         ushort ore = body.Ore;
         ushort hint = 0;
-        // Die Güte des Lagers; Zink, Wismut, Kohle, Chromerz und Phosphorit haben keine
+        // Die Güte des Lagers; Kohle und Phosphorit haben keine
         var grade = body.Nest ? dice.Next() < 0.6 ? OreGrade.Poor : OreGrade.Medium : GradeAt(dice.Next(), depth);
         if (ore == 0) (ore, hint) = OreFor(kind, host, grade, depth);
         else if (ore == Minerals.LigniteOre) hint = Minerals.LooseLignite;
+        else if (ore == Minerals.ChromiteOre) ore = Content.GradedOres.Block(ore, grade);
         return new Deposit(kind, form, body.Nest, x, y, z, (float)along, (float)wide, (float)thick, (float)Cos(turn), (float)Sin(turn), (float)lean,
             layered ? (float)(y + shift) : float.NaN, layered && folded, (int)Ceiling(rise + (casing != 0 ? Deposit.Rim : 0)), ore, hint, casing, grade, salt);
     }
@@ -419,8 +420,8 @@ public sealed partial class TerrainGenerator
             case DepositKind.Iron when IsLayered(host): return (Ores.Block(2, grade, OreVariant.Limonite), Minerals.LooseLimonite);
             case DepositKind.Iron when IsLava(host) || host == Rocks.Marble: return (Ores.Block(2, grade, OreVariant.Magnetite), Minerals.LooseMagnetite);
             case DepositKind.Iron: return (Ores.Block(2, grade), BlockIds.LooseIron);
-            case DepositKind.Zinc: return (Minerals.ZincOre, Minerals.LooseZinc);
-            case DepositKind.Bismuth: return (Minerals.BismuthOre, Minerals.LooseBismuth);
+            case DepositKind.Zinc: return (Content.GradedOres.Block(Minerals.ZincOre, grade), Minerals.LooseZinc);
+            case DepositKind.Bismuth: return (Content.GradedOres.Block(Minerals.BismuthOre, grade), Minerals.LooseBismuth);
             case DepositKind.Lead when depth <= LeadWeathered: return (Ores.Block(Ores.Lead, grade, OreVariant.Cerussite), Minerals.LooseCerussite);
             case DepositKind.Lead: return (Ores.Block(Ores.Lead, grade), 0);
             case DepositKind.Pyrite: return (Ores.Block(Ores.Pyrite, grade), Minerals.LoosePyrite);

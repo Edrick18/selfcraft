@@ -13,8 +13,34 @@ public static partial class TextureAtlas
 
 public static partial class Models
 {
+    /// <summary>Steinsarg (ein Trog aus Stein, glühend mit Glut am Boden), Deckel und Feuerziegelrost.</summary>
+    internal static IReadOnlyList<ModelBox>? CoffinBlock(ushort id)
+    {
+        int stone = BlockRegistry.TileOvStone, brick = BlockRegistry.TileFireBrickFace, glow = BlockRegistry.TileOvFire;
+        switch (id)
+        {
+            case OreIds.StoneCoffin or OreIds.StoneCoffinLit:
+                return
+                [
+                    new(0, 0, 0, 16, 3, 16, id == OreIds.StoneCoffinLit ? glow : stone),
+                    new(0, 3, 0, 2, 16, 16, stone), new(14, 3, 0, 16, 16, 16, stone),
+                    new(2, 3, 0, 14, 16, 2, stone), new(2, 3, 14, 14, 16, 16, stone),
+                ];
+            case OreIds.StoneCoffinLid:
+                return [new(0, 0, 0, 16, 3, 16, stone), new(2, 3, 2, 14, 5, 14, stone)];
+            case OreIds.FireGrating:
+                return
+                [
+                    new(0, 0, 0, 2, 13, 16, brick), new(14, 0, 0, 16, 13, 16, brick),
+                    new(0, 13, 0, 16, 16, 2.5f, brick), new(0, 13, 4.5f, 16, 16, 7, brick), new(0, 13, 9, 16, 16, 11.5f, brick), new(0, 13, 13.5f, 16, 16, 16, brick),
+                ];
+            default: return null;
+        }
+    }
+
     internal static IReadOnlyList<ModelBox>? OreItemForm(ushort id, int firstTile)
     {
+        if (OreLumps.Is(id)) return OreLumpForm(id); // Zinkblende, Wismutglanz und Chromit in den anderen Güten
         int Tile(int k) => firstTile + k;
         switch (id)
         {

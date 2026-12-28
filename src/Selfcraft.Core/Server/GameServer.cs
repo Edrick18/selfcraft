@@ -259,6 +259,7 @@ public sealed partial class GameServer : IDisposable
         var generator = new TerrainGenerator(info.Seed)
             { MeanTemperature = _climate.MeanTemperature, Options = WorldGenOptions.From(info.Settings), Start = (info.SpawnX, info.SpawnZ), MushroomsNow = MushroomsNow };
         _world = new ServerWorld(generator, storage, Write) { ChunkAdded = ChunkArrived, Restored = RefreshMushrooms, InlayLost = InlayLost, RugLost = RugLost, Seasons = info.Settings.SeasonalWeather() };
+        _world.WindSource = () => Winds.Force(_calendar.TotalDays);
         _entities.Bags = _bags;
         _entities.LoadItems(storage.LoadItems());
         LoadContainers(storage);
@@ -444,6 +445,7 @@ public sealed partial class GameServer : IDisposable
             s.Marks.Load(saved.Marks, saved.Samples);
             if (saved.Bed is { Length: 3 } bed) s.SpawnBed = new BlockPos(bed[0], bed[1], bed[2]);
             s.Deaths = saved.Deaths;
+            s.Tiredness = saved.Tiredness ?? 0;
             LoadTasted(s, saved.Tasted);
             if (s.Vitals.IsDead && LivesLeft(s) == 0) (s.Dead, s.DeathText) = (true, $"{s.Name} ist tot."); // bleibt es, bis ihm jemand ein Leben gibt
             else if (s.Vitals.IsDead)
@@ -458,6 +460,7 @@ public sealed partial class GameServer : IDisposable
             s.Position = ScatteredSpawn();
         }
         s.LastTickPosition = s.Position;
+        s.TiredAt = _calendar.TotalDays; // die Zeit, die er fort war, macht nicht müde
         foreach (var stack in homeless) SpawnDroppedItem(s.Position + new Vec3d(0, 0.5, 0), stack, Vec3d.Zero, 2);
         var feet = s.Position.ToBlockPos();
         s.Temperature = s.Outside = s.Inside = (float)_climate.Temperature(feet.X, feet.Y, feet.Z, _calendar);
@@ -1781,6 +1784,7 @@ public sealed partial class GameServer : IDisposable
             data.Bed = s.SpawnBed is { } bed ? [bed.X, bed.Y, bed.Z] : null;
             (data.Marks, data.Samples) = ([.. s.Marks.Marks], [.. s.Marks.Samples]);
             data.Deaths = s.Deaths;
+            data.Tiredness = s.Tiredness;
             data.Tasted = SaveTasted(s);
             data.Content = SaveContentPlayer(s);
             data.Aboard = s.Boat is not null || s.Aboard ? true : null;
@@ -1833,6 +1837,10 @@ public sealed partial class GameServer : IDisposable
 
         /// <summary>Das Bett, an dem der Spieler nach dem Tod wieder aufsteht; null: am Anfang der Welt.</summary>
         public BlockPos? SpawnBed { get; set; }
+
+        /// <summary>Wie müde er ist (0 bis <see cref="World.Sleeping.MostTired"/>), und bis zu welcher Spielzeit das gerechnet ist.</summary>
+        public float Tiredness { get; set; }
+        public double TiredAt { get; set; }
         public double SleepSince { get; set; }
 
         /// <summary>Grafik-Plan, Teil 9: zuletzt gesendetes Wetter.</summary>

@@ -7,8 +7,8 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Server;
 
 /// <summary>
-/// Schlafen: Rechtsklick auf einen Schlafsack legt den Spieler hin. Nachts geht es, nicht mit Gefahr in der Nähe. Schlafen alle, läuft
-/// die Spielzeit schneller (<see cref="Sleeping.TimeScale"/>), bis es hell wird. Im Schlaf zehrt man weniger (<see cref="SleepSpot.Hunger"/>)
+/// Schlafen: Rechtsklick auf einen Schlafsack legt den Spieler hin. Es geht nur, wenn man müde ist (<see cref="Sleeping.TiredEnough"/>), nicht
+/// mit Gefahr in der Nähe. Schlafen alle, läuft die Spielzeit schneller (<see cref="Sleeping.TimeScale"/>), bis man ausgeschlafen ist. Im Schlaf zehrt man weniger (<see cref="SleepSpot.Hunger"/>)
 /// und der Schlafplatz wärmt (<see cref="SleepSpot.Warmth"/>). Schaden, Gefahr, Hunger und Kälte wecken.
 /// </summary>
 public sealed partial class GameServer
@@ -43,6 +43,27 @@ public sealed partial class GameServer
         }
     }
 
+    /// <summary>
+    /// Müdigkeit nach der Uhr nachführen (Vintage Story): wach wächst sie, im Schlaf sinkt sie, in einem erholsamen Bett langsamer, sodass
+    /// man darin länger schläft. Auch eine vorgestellte Uhr zählt.
+    /// </summary>
+    private void Tire(PlayerSession s)
+    {
+        double hours = (_calendar.TotalDays - s.TiredAt) * 24;
+        s.TiredAt = _calendar.TotalDays;
+        if (hours <= 0) return;
+        double change = s.SleepSpot is { } spot && s.SleepPos is not null ? -hours / spot.Efficiency : hours * Sleeping.TirednessPerHour;
+        s.Tiredness = (float)System.Math.Clamp(s.Tiredness + change, 0, Sleeping.MostTired);
+    }
+
+    /// <summary>Für Tests: Müdigkeit lesen und setzen.</summary>
+    public float TirednessForTest(string name) => _players.Values.FirstOrDefault(p => p.Name == name)?.Tiredness ?? -1;
+
+    public void SetTirednessForTest(string name, float value) => RunOnTick(() =>
+    {
+        if (_players.Values.FirstOrDefault(p => p.Name == name) is { } s) (s.Tiredness, s.TiredAt) = (value, _calendar.TotalDays);
+    });
+
     /// <summary>Wie oft der Lebenstakt dieses Spielers in einem Serververtakt läuft (im Zeitraffer schlafend mehrfach).</summary>
     private int LifeSteps(PlayerSession s) => s.SleepPos is not null ? _worked : 1;
 
@@ -68,9 +89,17 @@ public sealed partial class GameServer
         if (Sleeping.Of(id) is not { } spot) return false;
         if (spot.Storage > 0 && Sleeping.IsFoot(id)) return false; // die Truhe am Fußende des Truhenbetts
         if (s.SleepPos is not null) return true;
-        if (!Sleeping.IsTimeToSleep(_calendar.Daylight)) { SleepHint(s, "Du bist nicht müde."); return true; }
+        Tire(s);
         // Im Bett liegt man auf dem Kopfteil, auch wenn man das Fußteil angeklickt hat
         if (Sleeping.IsFoot(id) && Sleeping.Partner(pos, id) is { } head && _world.GetBlock(head.Pos) == head.Id) pos = head.Pos;
+        bool tired = Sleeping.IsTired(s.Tiredness) || Untouchable(s);
+        // Den Wiedereinstieg setzt ein Bett wie bisher bei jedem Klick in der Nacht, auch wenn man ausgeschlafen ist (Entscheidung des Spielers)
+        if (spot.SetsSpawn && s.SpawnBed != pos && (tired || Sleeping.IsDark(_calendar.Daylight)))
+        {
+            s.SpawnBed = pos;
+            SleepHint(s, "Hier stehst du nach einem Tod wieder auf.");
+        }
+        if (!tired) { SleepHint(s, "Du bist nicht müde."); return true; }
         if (_players.Values.Any(p => p.SleepPos == pos)) { SleepHint(s, "Hier schläft schon jemand."); return true; }
         if (DangerNear(pos.Center) is { } danger) { SleepHint(s, $"Du kannst nicht schlafen, {danger} ist in der Nähe."); return true; }
         if (s.Vitals.Satiety < Sleeping.WakeHungry) { SleepHint(s, "Mit leerem Magen kommst du nicht zur Ruhe."); return true; }
@@ -97,11 +126,6 @@ public sealed partial class GameServer
                 other.Conn.Send(new PlayerSleepMsg(s.Id, true, (byte)facing)); // seine Figur liegt jetzt
             }
         EmitSound(Sound.Lie, s.Position, 0.8f, spot.SetsSpawn ? 0.85f : 1.05f); // im Bett tiefer und schwerer als im Sack
-        if (spot.SetsSpawn && s.SpawnBed != pos)
-        {
-            s.SpawnBed = pos;
-            SleepHint(s, "Hier stehst du nach einem Tod wieder auf.");
-        }
         return true;
     }
 
@@ -112,6 +136,7 @@ public sealed partial class GameServer
     private void WakePlayer(PlayerSession s, string? reason, bool rested = false)
     {
         if (s.SleepPos is not { } pos) return;
+        Tire(s); // bis hierher hat er geschlafen
         var spot = s.SleepSpot;
         double slept = _calendar.TotalDays - s.SleepSince;
         s.SleepPos = null;
@@ -168,7 +193,7 @@ public sealed partial class GameServer
     {
         if (s.SleepPos is not { } pos) return;
         if (Sleeping.Of(_world.GetBlock(pos)) is null) { WakePlayer(s, "Dein Schlafplatz ist weg."); return; }
-        if (Sleeping.IsMorning(_calendar.Daylight)) { WakePlayer(s, null, rested: true); return; }
+        if (s.Tiredness <= 0) { WakePlayer(s, null, rested: true); return; }
         if (s.Vitals.Satiety < Sleeping.WakeHungry) { WakePlayer(s, "Dein Magen knurrt, du wachst hungrig auf."); return; }
         if (!Outfit.Heats(_world.GetBlock(pos)) && s.Vitals.BodyTemperature < Vitals.FreezingBodyTemperature + Sleeping.WakeColdMargin / 2) { WakePlayer(s, "Du frierst und wachst auf."); return; }
         if (Vitals.HeatStage(s.Vitals.BodyTemperature) >= 3) { WakePlayer(s, "Dir ist zu heiß, du wachst auf."); return; } // sonst verschläft man den Hitzschlag

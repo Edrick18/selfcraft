@@ -152,7 +152,7 @@ public static class IceVessels
     public static (ItemStack[] Slots, int Thirds) Unpack(ItemStack bucket)
     {
         if (bucket.Id != ItemIds.IceBucket)
-            return ([Barrels.LiquidIn(bucket.Id) is not 0 and var liquid ? new ItemStack(liquid, Barrels.LitersIn(bucket), Barrels.MilkStamp(bucket), bucket.Extra) : ItemStack.Empty, ItemStack.Empty, ItemStack.Empty], 0);
+            return ([Barrels.LiquidIn(bucket.Id) is not 0 and var liquid ? new ItemStack(liquid, Barrels.LitersIn(bucket), Barrels.SpoilStamp(bucket), bucket.Extra) : ItemStack.Empty, ItemStack.Empty, ItemStack.Empty], 0);
         int d = bucket.Data, x = bucket.Extra;
         return ([Some(ItemIds.WaterLiquid, d & 15) with { Extra = d >> 14 & 1 }, Some(ItemIds.IceLump, d >> 4 & 15, x & PartMost),
             Some(ItemIds.Snow, d >> 8 & 15, x >> PartBits & (1 << LowBits) - 1 | (d >> 15) << LowBits)], System.Math.Min(d >> 12 & 3, SnowPerLiter - 1));

@@ -29,7 +29,7 @@ public static partial class Models
     {
         if (items.Count == 0 || items[0].IsEmpty) return;
         int feed = CargoTile(items[0].Id);
-        float top = 3.8f + 0.4f + 2 * MathF.Min(1, items[0].Count / (float)Chickens.TroughPortions);
+        float top = 3.8f + 0.4f + 2 * MathF.Min(1, items[0].Count / (float)Chickens.TroughRoom(items[0].Id));
         float half = 1.8f + 0.325f * (top - 2.8f); // die Seitenbretter stehen 18 Grad schräg
         list.AddRange(TurnBoxes(MachineFacings.Facing(block), Squash( // wie der Trog gedreht
         [

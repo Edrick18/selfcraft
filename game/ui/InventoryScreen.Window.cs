@@ -75,6 +75,7 @@ public partial class InventoryScreen
         ContainerKind.Smelter => BlockIds.Smelter,
         ContainerKind.Forge => BlockIds.Forge,
         ContainerKind.Cementation => BlockIds.CementationFurnace,
+        ContainerKind.Coffin => Selfcraft.Core.Content.OreIds.StoneCoffin,
         ContainerKind.CokeOven => BlockIds.CokeOvenDoor,
         ContainerKind.BlastFurnace => BlockIds.BlastHearth,
         ContainerKind.Finery => BlockIds.FineryForge,

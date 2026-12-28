@@ -26,6 +26,8 @@ public enum Metal : byte
     SilverSolder,
     LeadSolder,
     MeteoricIron,
+    Zinc,    // Paket Erze: nur Barren, wie Wismut (OreMetals)
+    Bismuth,
 }
 
 /// <summary>Werkzeuge und Waffen, die es aus jedem Werkzeugmetall gibt (Kupfer, Bronze, Eisen, Stahl).</summary>
@@ -260,8 +262,7 @@ public static class Metals
                 $"Ungebrannte Gussform ({ShapeName((MoldShape)i)})", BlockRegistry.TileRawMold0 + i);
         for (int i = 0; i < ShapeCount; i++)
             yield return new ItemDef(Mold((MoldShape)i), "mold_" + ((MoldShape)i).ToString().ToLowerInvariant(),
-                $"Gussform ({ShapeName((MoldShape)i)})", BlockRegistry.TileMold0 + i,
-                Tool: new ToolInfo(ToolKind.Mold, 1f, MoldUses, 0));
+                $"Gussform ({ShapeName((MoldShape)i)})", BlockRegistry.TileMold0 + i);
         for (int mi = 0; mi < ToolMaterials.ClassicCount; mi++)
         for (int t = 0; t < ToolCount; t++)
         {
@@ -305,9 +306,6 @@ public static class Metals
     }
 
     // ---------------- Schmelzofen und Gießen ----------------
-
-    /// <summary>So oft hält eine gebrannte Gussform.</summary>
-    public const int MoldUses = 25;
 
     /// <summary>Einheiten Metall, die ein Stück im Schmelzofen hergibt (Erzbrocken 1, Barren 2). 0 = schmilzt dort nicht.</summary>
     public static int MeltUnits(ushort id, out Metal metal)

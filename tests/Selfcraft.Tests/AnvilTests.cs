@@ -388,11 +388,13 @@ public static class AnvilTests
             a.UseBlock(spots[0]);
             Assert.Eventually(() => server.MoldAt(spots[0]) is { Units: 900 } && Casting.Unpack(a.Inventory[8].Data).Units == 100, Pump,
                 "voll, 100 bleiben im Tiegel");
-            Assert.Eventually(() => server.MoldAt(spots[0]).Temperature < Heat.MeltPoint(Metal.Copper), Pump, "erstarrt", timeoutMs: 20000);
+            Assert.Eventually(() => server.MoldAt(spots[0]).Temperature < Casting.TakeOutBelow, Pump, "abgekühlt", timeoutMs: 40000);
             a.SelectSlot(7);
             Pump();
             a.UseBlock(spots[0]);
             Assert.Eventually(() => a.Inventory.CountOf(BlockIds.CopperAnvil) == 1, Pump, "Kupferamboss gegossen");
+            Assert.Eventually(() => a.World.GetBlock(spots[0]) == BlockIds.Air, Pump, "die Ambossform ist dabei zerbrochen");
+            Assert.Equal(0, a.Inventory.CountOf(ItemIds.AnvilMold), "keine Form zurück");
 
             // Setzen behält die Stufe
             a.SendMove(a.StartPosition, (float)(System.Math.PI * 1.5), 0);

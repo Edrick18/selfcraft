@@ -324,7 +324,7 @@ public static partial class Models
     }
 
     /// <summary>Fleisch und Fisch liegen in Lagen im Fass.</summary>
-    private static bool IsLayered(ushort id) => id is ItemIds.CuredMeat or ItemIds.CuredFish || Larder.CureOf(id) is { Salt: > 0 };
+    private static bool IsLayered(ushort id) => id is ItemIds.CuredMeat or ItemIds.CuredFish or ItemIds.CuredPoultry or ItemIds.CuredBushmeat || Larder.CureOf(id) is { Salt: > 0 };
 
     /// <summary>Eine Lage aus drei Stücken, jede gegen die vorige gedreht; gepökelt mit Salz darauf. Gibt die Höhe darüber zurück.</summary>
     private static float MeatLayer(List<ModelBox> list, ushort id, bool salted, float y, int n)
@@ -334,18 +334,18 @@ public static partial class Models
         {
             ItemIds.RawFillet => FishTile(FishFlesh),
             ItemIds.CuredFish => LrTile(Larder.TileCuredFish),
-            ItemIds.CuredMeat => LrTile(Larder.TileCuredMeat),
+            ItemIds.CuredMeat or ItemIds.CuredPoultry or ItemIds.CuredBushmeat => LrTile(Larder.TileCuredMeat),
             ItemIds.RawPoultry => FoodParts.Tile(FoodParts.RawPoultry),
             _ => LrTile(Larder.TileRawInTub),
         };
         int rind = id switch
         {
-            ItemIds.CuredMeat => LrTile(Larder.TileCuredFat),
+            ItemIds.CuredMeat or ItemIds.CuredPoultry or ItemIds.CuredBushmeat => LrTile(Larder.TileCuredFat),
             ItemIds.RawMeat => FoodParts.Tile(FoodParts.RawFat),
             _ => tile,
         };
         // Gepökeltes ist geschrumpft: flacher und etwas kürzer, vom Salz sind nur Reste übrig
-        bool dry = id is ItemIds.CuredMeat or ItemIds.CuredFish;
+        bool dry = id is ItemIds.CuredMeat or ItemIds.CuredFish or ItemIds.CuredPoultry or ItemIds.CuredBushmeat;
         float h = fish ? 0.8f : dry ? 0.9f : 1.15f, wide = dry ? 1.75f : 2, deep = dry ? 1.2f : 1.35f;
         for (int i = 0; i < 3; i++)
         {

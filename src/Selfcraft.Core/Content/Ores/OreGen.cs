@@ -84,7 +84,9 @@ public sealed partial class TerrainGenerator
             if (y < 6) continue;
             var rocks = ColumnAt(x, z, top);
             if (Array.IndexOf(spec.Hosts, rocks.At(y, out _)) < 0) continue;
-            return new OrePocket(spec.Block, x, y, z, spec.MinH + dice.Next() * (spec.MaxH - spec.MinH), spec.MinV + dice.Next() * (spec.MaxV - spec.MinV),
+            // Die Güte aus eigenem Würfel: Lage und Größe der Nester bleiben, wie sie waren
+            ushort block = GradedOres.Block(spec.Block, Ores.DepositGrade(Hashing.Unit(Seed + 8200 + spec.Block, cx, index, cz)));
+            return new OrePocket(block, x, y, z, spec.MinH + dice.Next() * (spec.MaxH - spec.MinH), spec.MinV + dice.Next() * (spec.MaxV - spec.MinV),
                 spec.Share, spec.Block * 16 + index);
         }
         return null;

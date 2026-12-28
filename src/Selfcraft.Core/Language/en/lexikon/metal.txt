@@ -98,8 +98,8 @@ In Erzfeldern liegen viele Lager eines Erzes beieinander, auch große in der Tie
 	In ore fields many deposits of one ore lie close together, including large ones deep down. If you look for them, they can be detected from up to {0} blocks away: in the Stone Age with the panning dish (see below), from the Copper Age on with the geologist's hammer. In the Modern Age the ore scanner shows which direction they are in.
 Abbauen
 	Breaking it
-Stein und Erz geben nur mit einer passenden Spitzhacke etwas her. Jeder Erzblock gibt einen Klumpen, jeder vierte im Mittel zwei. Kupfer-, Zinn-, Eisen- und Bleierze und Pyrit haben vier Gütestufen (arm, mittel, reich, ergiebig): je besser das Erz, desto größer der Klumpen.
-	Stone and ore only give you something if you use a suitable pickaxe. Every ore block gives one lump, on average every fourth one gives two. Copper, tin, iron and lead ores and pyrite come in four grades (poor, medium, rich, bountiful): the better the ore, the bigger the lump.
+Stein und Erz geben nur mit einer passenden Spitzhacke etwas her. Jeder Erzblock gibt einen Klumpen, jeder vierte im Mittel zwei. Die Erze haben Gütestufen (arm, mittel, reich, ergiebig; silberhaltiger Bleiglanz nur arm und mittel): je besser das Erz, desto größer der Klumpen. Quarz mit Silber, Nickel-, Ilmenit- und Rhodochrositerz geben bei besserer Güte mehr Brocken.
+	Rock and ore yield something only with a suitable pickaxe. Every ore block gives one lump, every fourth on average two. Ores come in grades (poor, medium, rich, bountiful; argentiferous galena only poor and medium): the better the ore, the bigger the lump. Quartz with silver, nickel, ilmenite and rhodochrosite ore give more nuggets at better grades.
 braucht mindestens
 	needs at least
 # {0} N(BlockIds.CopperOre)
@@ -144,14 +144,14 @@ so heiß
 	heat
 brennt
 	burns
-Herd, Brenngrube, Koksofen, Kessel, Lok und Dampfboot
-	Stove, pit kiln, coke oven, boiler, locomotive and steamboat
-dasselbe, dazu Zementationsofen
-	the same, plus cementation furnace
-Herd, Kessel, Lok und Dampfboot, dazu Hochofen, Frischherd und Zementationsofen
-	Stove, boiler, locomotive and steamboat, plus blast furnace, finery hearth and cementation furnace
-Koks gibt es aus Steinkohle und, etwas weniger, aus Braunkohle. Rennofen und Esse brennen nur mit Holzkohle.
-	Coke is made from hard coal and, with a slightly lower yield, from lignite. The bloomery and the forge only burn charcoal.
+Herd, Esse, Brenngrube, Koksofen, Kessel, Lok und Dampfboot
+	Stove, forge, pit kiln, coke oven, boiler, locomotive and steamboat
+dasselbe, dazu Rennofen und Zementationsofen
+	the same, plus bloomery and cementation furnace
+Herd, Esse, Rennofen, Kessel, Lok und Dampfboot, dazu Hochofen, Frischherd und Zementationsofen
+	Stove, forge, bloomery, boiler, locomotive and steamboat, plus blast furnace, finery hearth and cementation furnace
+Koks gibt es aus Steinkohle und, etwas weniger, aus Braunkohle. Die Esse brennt mit Holzkohle, Koks und allen drei Kohlen, der Rennofen nicht mit Braunkohle: Sie ist dafür nicht heiß genug.
+	Coke is made from hard coal and, with a slightly lower yield, from lignite. The forge burns charcoal, coke and all three coals, the bloomery does not take lignite: it does not get hot enough.
 Die Waschpfanne schnitzt man mit dem Messer aus einem Stamm.
 	Carve the panning dish from a log with a knife.
 Rechtsklick mit der leeren Pfanne auf Sand oder Kies (darüber muss Luft sein) füllt sie. Der Block verschwindet dabei.
@@ -199,8 +199,8 @@ Ein Fluss bringt Körner von oben mit, bis zu {0} Blöcke weit. Geh dem Wasser e
 	A river carries grains down from upstream, up to {0} blocks. Walk against the current: if there are suddenly fewer grains, you have passed the deposit.
 Je näher das Lager, desto mehr Erz ist auch im Sand. Kupfer findest du überall, wenn auch langsam:
 	The closer the deposit, the more ore there is in the sand. You can find copper anywhere, if slowly:
-Stamm (jede Baumart)
-	Log (any tree)
+Stamm (jede Baumart, Bambus 700 °C)
+	Log (any tree, bamboo 700 °C)
 Bretterblock (jede Holzart)
 	Plank block (any wood)
 Brett (jede Holzart)
@@ -213,10 +213,10 @@ Im Tiegel schmilzt man Kupfer und Zinn, mischt Bronze und gießt daraus Barren, 
 	In the crucible you melt copper and tin, mix bronze and cast it all into ingots, tools and the first anvils. Crucibles and molds are shaped from clay and fired in the pit kiln.
 Den Tiegel auf der Feuerstelle in das Feld „Garen“ stellen oder in der Esse in das Feld „Tiegel“.
 	Put the crucible in the “Cook” slot of the campfire or the “Crucible” slot of the forge.
-Erz, Barren oder alte Werkzeuge in die Felder „Im Gefäß“ (Feuerstelle) oder „Im Tiegel“ (Esse) legen.
-	Put ore, ingots or old tools in the “In the pot” slots (campfire) or “In the crucible” slots (forge).
-Die Esse brennt nur mit Holzkohle und wird heißer als die Feuerstelle. Mit einem Blasebalg daneben noch heißer.
-	The forge only burns charcoal and gets hotter than the campfire. With bellows next to it, it gets hotter still.
+Erz oder Barren in die Felder „Im Gefäß“ (Feuerstelle) oder „Im Tiegel“ (Esse) legen.
+	Put ore or ingots in the “In the pot” slots (campfire) or “In the crucible” slots (forge).
+Die Esse brennt mit Holzkohle, Koks oder Kohle und wird heißer als die Feuerstelle. Mit einem Blasebalg daneben noch heißer.
+	The forge burns charcoal, coke or coal and gets hotter than the campfire. With bellows next to it, it gets hotter still.
 # {0} Casting.MeltSeconds(Casting.UnitsPerIngot):0, {1} Casting.MeltSeconds(1):0
 Das Schmelzen dauert {0} Sekunden je Barren, mindestens {1} Sekunden.
 	Melting takes {0} seconds per ingot, {1} seconds at least.
@@ -285,8 +285,8 @@ Kupfer, Zink und Wismut
 {0} Kupferbrocken, {1} Zinkblende, {2} Wismutglanz
 	{0} copper chunks, {1} sphalerite, {2} bismuthinite
 # {0} Degrees(Heat.MeltPoint(Metal.Copper))
-Die Mischung braucht die Hitze des Kupfers ({0}). Zink und Wismut allein lassen sich nicht gießen.
-	The mix needs as much heat as copper ({0}). Zinc and bismuth cannot be cast on their own.
+Die Mischung braucht die Hitze des Kupfers ({0}). Zinkblende oder Wismutglanz allein geben eigene Barren, zusammen ohne Kupfer geht es nicht.
+	The mix needs the heat of copper ({0}). Sphalerite or bismuthinite alone give their own ingots; together they do not work without copper.
 Messing mischen
 	Mixing brass
 # {0} MachiningItems.BrassNote
@@ -298,13 +298,13 @@ Die gebrannte Gussform mit Rechtsklick auf festen, ebenen Boden mit Platz darüb
 	Place the fired mold with right-click on solid, level ground with space above it.
 Mit dem Tiegel voll flüssigem Metall in der Hand Rechtsklick auf die Form: Sie füllt sich, der Rest bleibt im Tiegel.
 	Holding the crucible full of liquid metal, right-click the mold: it fills up, and the rest stays in the crucible.
-Ist das Metall erstarrt, ohne Tiegel in der Hand Rechtsklick: Du nimmst das Stück heraus. Es ist noch heiß, darum gehört die Zange in eine Hand.
-	Once the metal has set, right-click without a crucible in hand to take the piece out. It is still hot, so have tongs in one hand.
+# {0} Casting.TakeOutBelow:0
+Ist das Metall unter {0} °C abgekühlt, ohne Tiegel in der Hand Rechtsklick: Du nimmst das Stück heraus. So warm trägt man es auch ohne Zange. Das Abkühlen dauert gut eine Minute, im Regen weniger.
+	Once the metal has cooled below {0} °C, right-click without a crucible in hand to take the piece out. At that warmth you can carry it without tongs. Cooling takes a good minute, less in the rain.
 Rechtsklick ohne Tiegel zeigt auch, wie voll die Form ist.
 	Right-clicking without a crucible also shows how full the mold is.
-# {0} WearRules.Lasts(Items.Metals.MoldUses)
-Jede Form hält {0} Güsse.
-	Every mold lasts for {0} {0?casting|castings}.
+Gussformen halten beliebig viele Güsse. Nur die Ambossform zerbricht, wenn du den Amboss herausnimmst.
+	Molds last for any number of castings. Only the anvil mold breaks when you take the anvil out.
 Zerschlägt man eine Form mit fertigem, erstarrtem Guss, fällt das Stück heraus. Halb volle oder noch flüssige Formen verlieren ihren Inhalt.
 	If you break a mold with a finished, solid casting in it, the piece drops out. Half-full molds and molds that are still liquid lose their contents.
 Form
@@ -367,15 +367,15 @@ aus Bronze gegossen ({0} Einheiten)
 	cast from bronze ({0} units)
 auch Stahl und Blasenstahl
 	steel and blister steel too
-10 Eisenbarren und Pottasche mit dem Hammer im Herstellraster
-	10 iron ingots and potash with the hammer in the crafting grid
+Unter- und Oberteil am Bronzeamboss schmieden (je 5 Eisenbarren), mit Pottasche oder 2 Holzasche und dem Hammer im Herstellraster verschweißen
+	Forge base and top on a bronze anvil (5 iron ingots each), weld them in the crafting grid with potash or 2 wood ash and the hammer
 Der Amboss stellt sich quer zu deinem Blick auf, das Horn zeigt nach rechts.
 	The anvil is placed across your line of sight, with the horn pointing to the right.
-Rechtsklick öffnet die Esse. Brennstoff ist nur Holzkohle.
-	Right-click the forge to open it. The only fuel is charcoal.
+Rechtsklick öffnet die Esse. Brennstoff ist Holzkohle, Koks, Braunkohle, Steinkohle oder Anthrazit.
+	Right-click the forge to open it. Fuel is charcoal, coke, lignite, hard coal or anthracite.
 # {0} HandFed.Many
-Ohne Fenster geht es mit Umschalt und Rechtsklick: Holzkohle nachlegen (mit Strg {0}), einen Barren, eine Luppe oder ein Werkstück in die Glut legen, mit leerer Hand das Stück herausnehmen.
-	You can do it without the window using Shift and right-click: add charcoal (with Ctrl {0}), put an ingot, a bloom or a workpiece in the embers, or take the piece out with your empty hand.
+Ohne Fenster geht es mit Umschalt und Rechtsklick: Brennstoff nachlegen (mit Strg {0}), einen Barren, eine Luppe oder ein Werkstück in die Glut legen, mit leerer Hand das Stück herausnehmen.
+	You can do it without the window using Shift and right-click: add fuel (with Ctrl {0}), put an ingot, a bloom or a workpiece in the embers, or take the piece out with your empty hand.
 Anzünden: Feuerbohrer oder brennende Fackel in die Hand und die rechte Maustaste auf der Esse gedrückt halten.
 	To light it, take a fire drill or a burning torch in hand and hold the right mouse button on the forge.
 Der Feuerbohrer zündet nur in einem von vier Versuchen und nutzt sich dabei ab. Die Fackel klappt immer.
@@ -426,8 +426,8 @@ Im vollen Tiegel erstarrt das Metall. Es bleibt darin und schmilzt im Feuer wied
 	In a full crucible the metal sets. It stays inside and melts again in the fire.
 Barren, Luppen und Schmiedestücke kühlen über 200 °C schnell ab (in gut zwei Minuten auf die Hälfte), darunter um ein Grad je Sekunde.
 	Ingots, blooms and smithing pieces cool fast above 200 °C (to half in a good two minutes), below that by one degree per second.
-Orange glühendes Werkzeug aus Eisen und Stahl wird im Wasser hart, siehe „Härten“.
-	Iron and steel tools that glow orange become hard when cooled in water, see “Hardening”.
+Orange glühende Köpfe und Klingen aus Eisen und Stahl werden im Wasser hart, siehe „Härten“.
+	Orange glowing heads and blades of iron and steel harden in water, see "Hardening".
 Glühendes Metall in der Hand, Rechtsklick auf den leeren Amboss: Es liegt darauf, und du wählst die Vorlage. Die Liste zeigt, wie viele Würfel und Barren sie braucht.
 	Holding glowing metal, right-click the empty anvil: the metal lies on it and you choose the pattern. The list shows how many cubes and ingots it needs.
 Linksklick mit einem Metallhammer schlägt auf den anvisierten Würfel. Hältst du die Taste, schlägt der Hammer im Takt weiter.
@@ -501,27 +501,51 @@ Die leere Hand nimmt zuerst die Luppen, dann übriges Erz und Kohle. Die Luppen 
 	Your empty hand takes the blooms first, then leftover ore and charcoal. The blooms are hot: take them with tongs, heat them in the forge and forge them into iron ingots on a bronze or iron anvil (or in the trip hammer).
 Zementationsofen: Stahl
 	Cementation furnace: steel
-Bau, Schicht für Schicht:
-	How to build it, layer by layer:
-Die Zementierkiste auf den Boden stellen.
-	Place the cementation chest on the ground.
-Auf gleicher Höhe alle acht Felder rundherum mit Feuerziegelmauern füllen, gewöhnliche Ziegel halten die Hitze nicht aus. Eine der vier Seiten (keine Ecke) ersetzt man durch eine Ofenklappe, sonst kommt man nicht mehr an die Kiste.
-	On the same level, fill all eight blocks around it with firebrick walls; ordinary bricks cannot take the heat. Replace one of the four sides (not a corner) with a furnace hatch, otherwise you can no longer reach the chest.
-Direkt darüber eine Decke aus 3 × 3 Feuerziegelmauern.
-	Directly above it, a ceiling of 3 × 3 firebrick walls.
-Rechtsklick auf die Ofenklappe öffnet die Kiste. Brennstoff (Holzkohle, Steinkohle, Koks oder Anthrazit), Holzkohle oder Koks zum Einpacken und Eisenbarren hineinlegen.
-	Right-click the furnace hatch to open the chest. Put in fuel (charcoal, hard coal, coke or anthracite), charcoal or coke for packing, and iron ingots.
-Anzünden: Feuerbohrer oder Fackel an die Ofenklappe halten.
-	To light it, hold a fire drill or torch to the furnace hatch.
+Eine gemauerte Kammer, in der zwei Steinsärge auf Rosten stehen; unter jeder Sarghälfte brennt ein Kohlehaufen. So baut man ihn, Schicht für Schicht, jede Schicht Reihe für Reihe von hinten zur Tür: M Feuerziegelmauer, R Feuerziegelrost, S Steinsarg, D Deckel, T Eisentür, o frei (Luft), – beliebig.
+	A brick chamber in which two stone coffins stand on gratings; a coal pile burns under each coffin half. This is how to build it, layer by layer, each layer row by row from the back to the door: W firebrick wall, G fire brick grating, C stone coffin, L lid, D iron door, o empty (air), – anything.
+Schicht
+	Layer
+Reihen
+	Rows
+unter den Särgen
+	below the coffins
+–MMM– / MRRRM / MRRRM / MMMMM / –MMM–
+	–WWW– / WGGGW / WGGGW / WWWWW / –WWW–
+Särge
+	Coffins
+–MMM– / MoSoM / MoSoM / MoooM / –MTM–
+	–WWW– / WoCoW / WoCoW / WoooW / –WDW–
+Deckel
+	Lids
+–MMM– / MoDoM / MoDoM / MoooM / –MTM–
+	–WWW– / WoLoW / WoLoW / WoooW / –WDW–
+––M–– / –M–M– / –MoM– / –M–M– / ––M––
+	––W–– / –W–W– / –WoW– / –W–W– / ––W––
+Schornstein (zweimal)
+	Chimney (twice)
+––––– / ––M–– / –MoM– / ––M–– / –––––
+	––––– / ––W–– / –WoW– / ––W–– / –––––
+# {0} CoffinFurnace.WallCount
+Das sind {0} Feuerziegelmauern, 6 Roste, 2 Särge, 2 Deckel und eine Eisentür. Gewöhnliche Ziegel halten die Hitze nicht aus.
+	That is {0} firebrick walls, 6 gratings, 2 coffins, 2 lids and an iron door. Ordinary bricks cannot take the heat.
+Steinsarg: 3 Blöcke Andesit, Granit, Basalt oder Peridotit, mit Hammer und Meißel. Deckel: 1 solcher Block und 1 Kalk. Roste: 6 Feuerziegel und 1 Mörtel geben 3.
+	Stone coffin: 3 blocks of andesite, granite, basalt or peridotite, with hammer and chisel. Lid: 1 such block and 1 lime. Gratings: 6 fire bricks and 1 mortar make 3.
+# {0} Smithing.CementCharge
+Füllen: Rechtsklick auf einen Sarg öffnet beide. Holzkohle oder Koks zum Einpacken und bis zu {0} Eisenbarren hineinlegen, dann beide Deckel auflegen.
+	Filling: right-clicking a coffin opens both. Put in charcoal or coke for packing and up to {0} iron ingots, then lay on both lids.
 Zum Einpacken je 2 Barren 5 Holzkohle oder Koks (aufgerundet), verbraucht wird davon nur je 4 Barren 1 Stück.
 	Packing takes 5 charcoal or coke for every 2 ingots (rounded up), but only 1 piece is used up for every 4 ingots.
-# {0} Smithing.CementMinTemperature:0, {1} Smithing.CementHours:0, {2} Smithing.CementFuelFactor:0
-Ab {0} °C zieht das Eisen {1} Spielstunden lang Kohlenstoff. Der Brennstoff hält hier {2}-mal so lange: nachlegen.
-	At {0} °C or more the iron takes up carbon for {1} game hours. Fuel lasts {2} times as long here: keep adding more.
-Geht das Feuer aus, bleibt der Fortschritt. Brennstoff nachlegen und neu anzünden. Ändert man die Zahl der Barren, beginnt es von vorn.
-	If the fire goes out, the progress is kept. Add fuel and light it again. If you change the number of ingots, it starts over.
-Heraus kommt Blasenstahl. Am Eisenamboss oder im Hammerwerk ausschmieden: Stahlbarren.
-	What comes out is blister steel. Forge it on an iron anvil or in the trip hammer: steel ingots.
+Kohle: zwei Blöcke unter jeder Sarghälfte, also unter dem Rost, eine Grube graben und Holzkohle, Steinkohle, Koks oder Anthrazit als Haufen hineinlegen (Umschalt + Rechtsklick).
+	Coal: dig a pit two blocks under each coffin half, that is, below the grating, and put charcoal, hard coal, coke or anthracite in it as a pile (Shift + right-click).
+Anzünden: Feuerbohrer oder Fackel an jeden der beiden Haufen halten, und die Tür schließen.
+	Lighting: hold a fire drill or torch to each of the two piles, and close the door.
+# {0} Smithing.CementMinTemperature:0, {1} Smithing.CementHours:0
+Ab {0} °C zieht das Eisen {1} Spielstunden lang Kohlenstoff. Ein voller Haufen reicht rund einen Tag, dann nachlegen und wieder anzünden; die Deckel bleiben drauf.
+	At {0} °C or more the iron takes up carbon for {1} game hours. A full pile lasts about a day, then refill and light it again; the lids stay on.
+Geht das Feuer aus, bleibt der Fortschritt. Ändert man die Zahl der Barren, beginnt es von vorn. Ganz aus Schamottemauern hält die Kohle 10, 20 oder 30 % länger.
+	If the fire goes out, the progress is kept. If you change the number of ingots, it starts over. Built entirely of refractory walls, the coal lasts 10, 20 or 30 % longer.
+Heraus kommt Blasenstahl: die Deckel abbauen und den Sarg öffnen. Am Eisenamboss oder im Hammerwerk ausschmieden: Stahlbarren.
+	What comes out is blister steel: break off the lids and open the coffin. Forge it on an iron anvil or in the trip hammer: steel ingots.
 Koksofen: Koks
 	Coke oven: coke
 Bau: ein Würfel aus 3 × 3 × 3 Feuerziegelmauern mit leerer Mitte. In der Mitte einer Seite, auf halber Höhe, sitzt statt einer Mauer die Koksofentür (25 Mauern und 1 Tür).

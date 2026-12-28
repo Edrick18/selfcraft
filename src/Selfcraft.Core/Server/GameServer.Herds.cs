@@ -26,7 +26,8 @@ public sealed partial class GameServer
             e = _entities.SpawnCreature(Creatures.Get(kind), at, (float)(_rng.NextDouble() * System.Math.Tau), nutrition, breed);
             var b = e.Brain!;
             b.Variant = kind == EntityKind.Hare
-                ? Breeds.CoatOf(breed, _calendar.Seasons ? _calendar.YearFraction : null, _climate.MeanTemperature((int)System.Math.Floor(at.X), (int)System.Math.Floor(at.Z))) : variant;
+                ? (byte)(variant | Breeds.CoatOf(breed, _calendar.Seasons ? _calendar.YearFraction : null, _climate.MeanTemperature((int)System.Math.Floor(at.X), (int)System.Math.Floor(at.Z))))
+                : variant;
             b.Generation = generation;
             if (Livestock.Of(kind) is { } def)
             {
@@ -127,7 +128,7 @@ public sealed partial class GameServer
             if (now >= b.GrowHours)
             {
                 // Vintage Story: das Junge wird zum Erwachsenen seines Geschlechts
-                b.Variant = b.Variant == Livestock.Baby ? Livestock.Male : Livestock.Female;
+                b.Variant = (byte)(b.Variant & Livestock.WinterCoat | (Livestock.Sex(b.Variant) == Livestock.Baby ? Livestock.Male : Livestock.Female));
                 b.GrowHours = 0;
                 e.Health = e.Def!.Health;
                 ResendEntity(e);
@@ -151,8 +152,8 @@ public sealed partial class GameServer
         // Trächtig werden: genug gefressen, Pause vorbei, ein erwachsenes Männchen derselben Rasse in der Nähe (so verlangt es auch Vintage Story)
         if (def.Kind == EntityKind.Raccoon) return RaidBushes(e, b); // Content/Wildlife
         if (!def.Breeds) return null; // Rehe vermehren sich nicht (Vintage Story)
-        if (b.Variant == Livestock.Female && b.PregnantUntil <= 0 && now >= b.BreedAt && b.Portions >= def.PortionsToMultiply
-            && _entities.All.Any(o => !o.Removed && o.Kind == def.Kind && o.Breed == e.Breed && o.Brain?.Variant == Livestock.Male
+        if (Livestock.Sex(b.Variant) == Livestock.Female && b.PregnantUntil <= 0 && now >= b.BreedAt && b.Portions >= def.PortionsToMultiply
+            && _entities.All.Any(o => !o.Removed && o.Kind == def.Kind && o.Breed == e.Breed && o.Brain is { } mate && Livestock.Sex(mate.Variant) == Livestock.Male
                                       && (o.Body.Position - pos).Length <= Livestock.MaleRange))
         {
             b.PregnantUntil = now + def.PregnancyDays * 24;
@@ -174,12 +175,11 @@ public sealed partial class GameServer
                 return food.Body.Position;
             }
             if (def.UsesTrough && NearestContainer(ContainerKind.Trough, pos, Chickens.TroughRange,
-                    c => c.Slots[0].Count > 0 && Livestock.Eats(def.Kind, c.Slots[0].Id)) is { } trough)
+                    c => TroughFeeds(c, def.Kind, id => Livestock.EatsFromTrough(def.Kind, id))) is { } trough)
             {
                 if (HorizontalDistance(trough.Pos.Center, pos) < 1.5)
                 {
-                    trough.Slots[0] = trough.Slots[0].WithCount(trough.Slots[0].Count - 1);
-                    UpdateViewers(trough);
+                    EatFromTrough(trough, def.Kind);
                     AteLivestock(b, def, now);
                     return null;
                 }
@@ -200,6 +200,16 @@ public sealed partial class GameServer
         return null;
     }
 
+    /// <summary>Liegt in diesem Trog genug von etwas, das das Tier frisst?</summary>
+    private static bool TroughFeeds(BlockContainer c, EntityKind kind, System.Func<ushort, bool> eats) =>
+        c.Slots[0] is { IsEmpty: false } feed && eats(feed.Id) && feed.Count >= Chickens.TroughTake(kind, feed.Id);
+
+    private void EatFromTrough(BlockContainer c, EntityKind kind)
+    {
+        c.Slots[0] = c.Slots[0].WithCount(c.Slots[0].Count - Chickens.TroughTake(kind, c.Slots[0].Id));
+        UpdateViewers(c);
+    }
+
     private void AteLivestock(CreatureBrain b, LivestockDef def, double now, double portion = 1, bool fed = true)
     {
         b.Portions = System.Math.Min(def.PortionsToMultiply, b.Portions + portion);
@@ -215,7 +225,7 @@ public sealed partial class GameServer
         static string In(double hours) => $"{System.Math.Max(0, hours) / 24:0.#}" is var days && days == "1" ? "1 Tag" : $"{days} Tagen";
         static string For(double hours) => $"{hours / 24:0.#}" is var days && days == "1" ? "1 Tag" : $"{days} Tage";
         if (Livestock.IsYoung(b.Variant)) state += $", erwachsen in {In(b.GrowHours - now)}";
-        else if (b.Variant == Livestock.Female && def.Breeds)
+        else if (Livestock.Sex(b.Variant) == Livestock.Female && def.Breeds)
         {
             if (b.PregnantUntil > 0) state += $", trächtig (wirft in {In(b.PregnantUntil - now)})";
             else
@@ -239,15 +249,16 @@ public sealed partial class GameServer
     {
         if ((e.Body.Position - s.Position).Length > PlayerAttackReach + 1 || !WithHim(s, e) && !MayHandle(s, e.Body.Position, Content.ClaimRight.Use)) return;
         string name = Livestock.Name(def.Kind, b.Variant);
+        bool sheep = def.Kind == EntityKind.Sheep; // „das Mutterschaf“, sonst „die Ziege“, „die Kuh“
         void Say(string text) => s.Conn.Send(new ChatMsg(ChatKind.Reply, text));
         if (s.Inventory.SelectedStack.Id != ItemIds.Bucket) { if (!finish) Say("Zum Melken brauchst du einen leeren Holzeimer."); return; }
         double now = GameHours;
         if (b.Variant != Livestock.Female || !Livestock.Lactating(now - b.LastBirth))
         {
-            if (!finish) Say(b.Variant == Livestock.Female ? $"Die {name} gibt keine Milch." : "Nur Weibchen geben Milch.");
+            if (!finish) Say(b.Variant != Livestock.Female ? "Nur Weibchen geben Milch." : sheep ? $"Das {name} gibt keine Milch." : $"Die {name} gibt keine Milch.");
             return;
         }
-        if (now - b.LastMilked < Livestock.MilkEveryHours) { if (!finish) Say($"Die {name} wurde heute schon gemolken."); return; }
+        if (now - b.LastMilked < Livestock.MilkEveryHours) { if (!finish) Say(sheep ? $"Das {name} wurde heute schon gemolken." : $"Die {name} wurde heute schon gemolken."); return; }
         double clock = (double)_tickCount / TicksPerSecond;
         if (!finish)
         {
@@ -258,7 +269,7 @@ public sealed partial class GameServer
                 b.Provoked = true;
                 b.TargetPlayer = s.Id;
                 b.FightTime = def.FightSeconds;
-                Say($"Die {name} wehrt sich.");
+                Say(sheep ? $"Das {name} wehrt sich." : $"Die {name} wehrt sich.");
                 return;
             }
             s.ButcherTarget = e.Id;

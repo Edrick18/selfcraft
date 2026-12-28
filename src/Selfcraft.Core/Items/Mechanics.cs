@@ -111,13 +111,15 @@ public static class Mechanics
     [
         // Vintage-Treue 6: Handmühle wie in Vintage Story nur für Mahlgut (Getreide, Knochen, Kalkstein); kein Stein
         new(ContainerKind.Mill, ItemIds.Wheat, ItemIds.Flour, 1, 4),
-        new(ContainerKind.Mill, ItemIds.Rye, ItemIds.Flour, 1, 4),
-        new(ContainerKind.Mill, ItemIds.Amaranth, ItemIds.Flour, 1, 4), // Vintage-Treue 7: Amaranthmehl ist hier gewöhnliches Mehl
-        new(ContainerKind.Mill, ItemIds.Rice, ItemIds.Flour, 1, 4), // Vintage-Treue 8, Teil 3: Reismehl ebenso
-        new(ContainerKind.Mill, ItemIds.Cassava, ItemIds.Flour, 1, 4), // geschälter Maniok: Tapioka
-        new(ContainerKind.Mill, ItemIds.Sunflower, ItemIds.Flour, 1, 4),
+        new(ContainerKind.Mill, ItemIds.Rye, ItemIds.RyeFlour, 1, 4),
+        new(ContainerKind.Mill, ItemIds.FlaxGrain, ItemIds.FlaxFlour, 1, 4),
+        new(ContainerKind.Mill, ItemIds.Amaranth, ItemIds.AmaranthFlour, 1, 4),
+        new(ContainerKind.Mill, ItemIds.Rice, ItemIds.RiceFlour, 1, 4),
+        new(ContainerKind.Mill, ItemIds.Cassava, ItemIds.CassavaFlour, 1, 4), // geschälter Maniok
+        new(ContainerKind.Mill, ItemIds.Sunflower, ItemIds.SunflowerFlour, 1, 4),
         new(ContainerKind.Mill, ItemIds.Bone, ItemIds.BoneMeal, 1, 4),
         new(ContainerKind.Mill, ItemIds.FishBones, ItemIds.BoneMeal, 1, 3),
+        new(ContainerKind.Mill, ItemIds.Antler, ItemIds.BoneMeal, 2, 4), // Vintage Story: je nach Größe 1 bis 4
         new(ContainerKind.Mill, BlockIds.Limestone, ItemIds.Lime, LimePerBlock, 4),
         new(ContainerKind.Mill, BlockIds.Shells, ItemIds.Lime, 2, 4), // Vintage Story: eine Muschel gibt 2 Kalk
         new(ContainerKind.Mill, Rocks.Chalk, ItemIds.Lime, LimePerBlock, 4), // Gestein: Kreide und Marmor sind auch Kalk

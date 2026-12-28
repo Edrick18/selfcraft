@@ -34,6 +34,9 @@ public static class Smithing
     /// </summary>
     public const double CementMinTemperature = 1000, CementHours = 160;
 
+    /// <summary>So viele Spielstunden hält ein Stück Kohle unter einem Steinsarg; ein voller Haufen (16) also rund einen Tag (Vintage Story).</summary>
+    public const double CoalPieceHours = 1.5;
+
     /// <summary>
     /// Koksofen wie in Vintage Story: In 12 Stunden werden aus Steinkohle drei Viertel Koks, aus Braunkohle die Hälfte, je Lage 4 Kohle. Die Kohle
     /// brennt selbst, ein eigener Brennstoff ist nicht nötig. Ab 1000 °C verkokt sie (Temperatur vorläufig, Claude).
@@ -50,6 +53,15 @@ public static class Smithing
     /// (eine je 4 Barren verbraucht). Aus Eisen wird Blasenstahl.
     /// </summary>
     public static bool IsCementPack(ushort id) => id is ItemIds.Charcoal or ItemIds.Coke;
+
+    /// <summary>Brennstoff der Esse (Vintage Story): Holzkohle, Koks und die drei Kohlen.</summary>
+    public static bool IsForgeFuel(ushort id) => id is ItemIds.Charcoal or ItemIds.Coke or ItemIds.Coal or ItemIds.Lignite or ItemIds.Anthracite;
+
+    /// <summary>Der Rennofen braucht einen heißen Brennstoff (ab <see cref="BloomeryMinFuelTemperature"/> °C): Braunkohle reicht dafür nicht.</summary>
+    public static bool IsBloomeryFuel(ushort id) => IsForgeFuel(id) && Heat.FuelTemperature(id) >= BloomeryMinFuelTemperature;
+
+    /// <summary>So viele Eisenbarren fasst ein Brand (Vintage Story: zwei Steinsärge zu je 8).</summary>
+    public const int CementCharge = 16;
 
     public static int CementPackNeeded(int ingots) => (ingots * 5 + 1) / 2;
 
@@ -246,7 +258,7 @@ public static class ItemCategories
         if (!ItemRegistry.Exists(id)) return ItemCategory.Raw;
         var def = ItemRegistry.Get(id);
         if (def.Food is not null || Wrapping.Is(id)) return ItemCategory.Food;
-        if (def.Tool is not null || def.Armor is not null || def.Shield is not null || def.Part is not null) return ItemCategory.Gear;
+        if (def.Tool is not null || def.Armor is not null || def.Shield is not null || def.Part is not null || Metals.MoldOf(id) is not null) return ItemCategory.Gear;
         if (Nutrients.IsFertilizer(id) || Farming.PlantedBy(id) is not null || id == ItemIds.Wheat || TreeSeeds.Is(id)) return ItemCategory.Farming;
         if (ItemRegistry.IsBlockId(id)) return BlockRegistry.Get(id).Material == BlockMaterial.Stone && BlockRegistry.Get(id).MinTier > 1
             ? ItemCategory.Raw : ItemCategory.Building;

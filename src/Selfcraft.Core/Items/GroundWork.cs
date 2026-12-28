@@ -94,8 +94,10 @@ public static class GroundWork
         .. CrystalOres.All.Select(id => new GroundTask(id, CrystalOres.Chunks(id), ToolKind.Hammer, GroundGrip.Crush, CrystalOres.RecipeOf(id))),
         .. Fishes.All.Select(f => new GroundTask(f.Item, new ItemStack(ItemIds.RawFillet, f.Fillets), ToolKind.Knife, GroundGrip.Fillet, FishItems.CutRecipe(f.Kind))),
         new(ItemIds.Loaf, new ItemStack(ItemIds.BreadSlice, Baking.SlicesPerLoaf), ToolKind.Knife, GroundGrip.Slice, 154),
+        .. Enumerable.Range(Breads.Rye, Breads.Kinds - Breads.Rye).Select(k => // die Brote der anderen Getreide, 4170–4175
+            new GroundTask(Breads.Perfect[k], new ItemStack(ItemIds.BreadSlice, Breads.Slices(k)), ToolKind.Knife, GroundGrip.Slice, 4170 + k - Breads.Rye)),
         new(ItemIds.SoakedHide, new ItemStack(ItemIds.ScrapedHide, 1), ToolKind.Knife, GroundGrip.Scrape, ScrapeRecipe),
-        new(ItemIds.Linen, new ItemStack(ItemIds.CheeseYoung, 4), ToolKind.None, GroundGrip.Wring, 152, Held: ItemIds.Quark, HeldCount: 4, Added: ItemIds.Salt, AddedCount: 2, Keeps: true),
+        new(ItemIds.Linen, new ItemStack(ItemIds.CheeseYoung, 4), ToolKind.None, GroundGrip.Wring, 152, Held: ItemIds.Quark, HeldCount: 4, Added: ItemIds.Salt, AddedCount: 10, Keeps: true), // Vintage Story: 5 Salz an den Quark, 5 auf den Laib
     ];
 
     private static readonly Dictionary<ushort, GroundTask> ByInput = All.ToDictionary(t => t.Input);

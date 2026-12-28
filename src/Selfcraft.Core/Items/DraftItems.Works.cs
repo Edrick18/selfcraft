@@ -34,7 +34,7 @@ public static partial class DraftItems
             foreach (var grade in Enum.GetValues<OreGrade>())
                 yield return new(ContainerKind.StampMill, CrystalOres.Of(kind, grade), CrystalOres.Nugget(kind),
                     (int)System.Math.Ceiling(CrystalOres.Nuggets(kind, grade) * Draft.CrystalGain), Draft.CrystalSeconds);
-        foreach (var r in mill.Where(r => r.Machine == ContainerKind.Mill && r.Output != ItemIds.Flour))
+        foreach (var r in mill.Where(r => r.Machine == ContainerKind.Mill && !Breads.IsFlour(r.Output)))
             yield return r with { Machine = ContainerKind.StampMill, Seconds = Draft.StampSeconds };
     }
 

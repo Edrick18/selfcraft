@@ -4,8 +4,8 @@ namespace Selfcraft.Core.Items;
 
 /// <summary>
 /// Koch-Plan, Schritt 3: belegte Brote vom Brotbrett. Auf das Brett kommt eine Scheibe, darauf bis zu drei Beläge oder das Rührei aus der
-/// Schüssel; mit einer zweiten Scheibe wird ein Sandwich daraus, ohne sie ein belegtes Brot. Jeder Belag bringt seine eigene Gruppe mit,
-/// ab drei Gruppen gibt es 10 % mehr Ernährung. Was belegt ist, steht in <see cref="ItemStack.Extra"/>. Werte vorläufig.
+/// Schüssel; mit einer zweiten Scheibe wird ein Sandwich daraus, ohne sie ein belegtes Brot. Jeder Belag bringt seine eigene Gruppe mit.
+/// Was belegt ist, steht in <see cref="ItemStack.Extra"/>. Werte vorläufig.
 /// </summary>
 public static class Sandwiches
 {
@@ -54,6 +54,11 @@ public static class Sandwiches
         new(ItemIds.PickledVegetables, "Eingelegtes", LarderItems.PickledSatiety, FoodGroup.Vegetable),
         new(ItemIds.Cranberries, "Moosbeeren", 90, FoodGroup.Fruit),
         new(Content.Forage.ForageIds.BlueCheese, "Blauschimmelkäse", 200, FoodGroup.Dairy),
+        // zweite Reihe (FareItems): sehen aus wie ihre Verwandten
+        new(ItemIds.CuredPoultry, "Pökelgeflügel", FareItems.CuredPoultrySatiety, FoodGroup.Protein),
+        new(ItemIds.CookedBushmeat, "Raubtierbraten", FareItems.CookedBushmeatSatiety, FoodGroup.Protein),
+        new(ItemIds.CuredBushmeat, "Raubtierpökelfleisch", FareItems.CuredBushmeatSatiety, FoodGroup.Protein),
+        new(ItemIds.PickledSoybeans, "Eingelegte Sojabohnen", FareItems.PickledSoySatiety, FoodGroup.Protein),
     ];
 
     private static int CodeOf(ushort id)
@@ -70,6 +75,9 @@ public static class Sandwiches
     public static int ToppingTile(ushort id) =>
         IsScrambled(id) ? BlockRegistry.TileTopping0 + ToppingCount
         : id == ItemIds.Cranberries ? ToppingTile(ItemIds.Berries) // sieht auf dem Brot aus wie jede Beere
+        : id == ItemIds.CookedBushmeat ? ToppingTile(ItemIds.CookedMeat)
+        : id is ItemIds.CuredPoultry or ItemIds.CuredBushmeat ? ToppingTile(ItemIds.CuredMeat)
+        : id == ItemIds.PickledSoybeans ? ToppingTile(ItemIds.PickledVegetables)
         : id == Content.Forage.ForageIds.BlueCheese ? Content.ContentPacks.Of(Content.ContentId.Forage).FirstTile + Content.Forage.ForageArt.BluePaste
         : CodeOf(id) is not (var code and > 0) ? -1 : code <= ToppingCount ? BlockRegistry.TileTopping0 + code - 1 : Larder.ToppingTile(id);
 
@@ -153,8 +161,6 @@ public static class Sandwiches
             satiety += value;
             groups[(int)group] += value;
         }
-        if (groups.Count(g => g > 0) >= Cooking.BalancedGroups)
-            for (int i = 0; i < groups.Length; i++) groups[i] *= Cooking.BalancedBonus;
         return new(System.Math.Min(satiety, MaxSatiety), groups);
     }
 

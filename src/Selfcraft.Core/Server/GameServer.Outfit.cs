@@ -57,7 +57,7 @@ public sealed partial class GameServer
         return p.Offset(-dx, 0, -dz);
     }
 
-    private bool BedNight => Sleeping.IsTimeToSleep(_calendar.Daylight);
+    private bool BedNight => Sleeping.IsDark(_calendar.Daylight);
 
     /// <summary>
     /// So viele Watt will das Bett. Ein Kabel an einem der beiden Teile genügt: Das Teil, bei dem zuerst Strom ankommt, holt ihn für beide,

@@ -244,7 +244,8 @@ public static class ContentPackTests
         // Was nicht aus einem Paket kommt, steht in keinem Paketbereich
         var made = ContentPacks.Recipes().Select(r => r.Id).ToHashSet();
         foreach (var r in Recipes.All) Assert.True(r.Id < ContentPacks.RecipesFrom || r.Id >= ContentPacks.RecipesFrom + ContentPacks.All.Count * ContentPacks.RecipesPerPack || made.Contains(r.Id), $"Rezept {r.Id} liegt in einem Paketbereich");
-        foreach (var d in ItemRegistry.All.Where(d => ItemRegistry.IsSecondRow(d.Id)))
+        int coreFrom = ContentPacks.All[^1].FirstItem + ContentPacks.ItemsPerPack; // darüber hat auch der Kern Gegenstände (docs/BEREICHE.md)
+        foreach (var d in ItemRegistry.All.Where(d => ItemRegistry.IsSecondRow(d.Id) && d.Id < coreFrom))
             Assert.True(ContentPacks.Owner(d.Id)!.Items().Any(x => x.Id == d.Id), $"{d.Key} ({d.Id}) gehört keinem Paket");
         var twice = ItemRegistry.All.GroupBy(d => d.Key).Where(g => g.Count() > 1 && g.Any(d => ContentPacks.Owner(d.Id) is not null)).Select(g => g.Key);
         Assert.Equal("", string.Join(", ", twice), "kein Kennwort eines Pakets gibt es zweimal, auch nicht Block und Gegenstand");

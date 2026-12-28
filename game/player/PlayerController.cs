@@ -1411,7 +1411,7 @@ public partial class PlayerController : Node3D
     {
         pos = default;
         if (TargetCreature is not null || Target is not { } t) return false;
-        if (GameServer.IgniteSecondsWith(_client.World.GetBlock(t.Block), _client.Inventory.SelectedStack.Id) <= 0) return false;
+        if (GameServer.IgniteSecondsAt(_client.World.GetBlock, t.Block, _client.Inventory.SelectedStack.Id) <= 0) return false;
         pos = t.Block;
         return true;
     }
@@ -1518,7 +1518,7 @@ public partial class PlayerController : Node3D
             _strikeTimer = 0.45;
             Audio?.Play(Sound.FlintStrike, pos.Center);
         }
-        _igniteProgress += delta / GameServer.IgniteSecondsWith(_client.World.GetBlock(pos), _client.Inventory.SelectedStack.Id);
+        _igniteProgress += delta / GameServer.IgniteSecondsAt(_client.World.GetBlock, pos, _client.Inventory.SelectedStack.Id);
         if (_igniteProgress < 1) return;
         _igniteDone = true;
         _igniteProgress = 0;

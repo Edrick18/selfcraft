@@ -43,7 +43,7 @@ public partial class Probe
         server.PutInContainerForTest(P(1, 0, -3), 0, new ItemStack(ItemIds.Linen, 1));
         await Until(() => On(P(1, 0, -3)).Any(x => x.Id == ItemIds.Linen) && GroundWork.Progress.Read(On(P(-2, 0, -4))) is not null, 4, "das Leinen liegt da");
         await BuildingShot(s, "kueche_01_kaese_stufen", V(-3.5, 0, -2.2), V(-3.6, 0, -4.2), 0.8);
-        server.SetSlotForTest("Probe", 1, new ItemStack(ItemIds.Salt, 3));
+        server.SetSlotForTest("Probe", 1, new ItemStack(ItemIds.Salt, 11));
         await HandTo(s, 0, new ItemStack(ItemIds.Quark, 5));
         server.SetSatietyForTest("Probe", 300); // hungrig: Quark und Waben sind essbar und dürfen bei der Arbeit nicht im Mund landen
         await Until(() => s.Client.Stats is { Satiety: < 310 }, 4, "hungrig");

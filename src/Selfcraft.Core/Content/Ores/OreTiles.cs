@@ -6,9 +6,10 @@ namespace Selfcraft.Core.Content;
 /// <summary>Die 32-Pixel-Kacheln des Pakets, alle selbst entworfen und aus Zufall mit festem Keim gemalt.</summary>
 public static class OreTiles
 {
-    public const int Chunk0 = 0, Chunks = 16, Ingot0 = 16, IngotEdge0 = 22, Raw0 = 28, Fired0 = 31, Wall0 = 34, Rock0 = 37, Rocks = 9, Ore0 = 46, Ores = 16,
+    public const int Chunk0 = 0, Chunks = 16, Ingot0 = 16, IngotEdge0 = 24, Raw0 = 32, Fired0 = 35, Wall0 = 38, Rock0 = 41, Rocks = 9, Ore0 = 50, Ores = 16,
         PickIcon0 = Ore0 + Ores, PickIcons = 8, // Bild je Prospektierhacke, aus ihrem Körper gezeichnet
-        Count = PickIcon0 + PickIcons;
+        Graded0 = PickIcon0 + PickIcons, GradedCount = 15, // die fünf Erze von hier in den drei anderen Güten
+        Count = Graded0 + GradedCount;
 
     private static double U(int seed, int x, int y) => Hashing.Unit(4711 + seed, x, y, 17);
 
@@ -65,6 +66,7 @@ public static class OreTiles
     private static readonly C[] IngotColors =
     [
         new(176, 176, 158), new(214, 196, 128), new(188, 178, 164), new(128, 122, 118), new(190, 196, 200), new(140, 146, 156),
+        new(166, 178, 192), new(196, 178, 186), // Zink, Wismut
     ];
 
     /// <summary>Farbe eines Metalls ohne Werkzeug (<see cref="OreMetals.IsIngotOnly"/>).</summary>
@@ -83,6 +85,7 @@ public static class OreTiles
     {
         C c = index switch
         {
+            >= Graded0 => Ore((index - Graded0) / 3, x, y, GradedOres.OfSlot((index - Graded0) % 3)),
             < Ingot0 => Chunk(index, x, y),
             < IngotEdge0 => Grain(IngotColors[index - Ingot0], 30 + index, x, y, 22).Add(y % 9 == 3 ? 16 : 0),
             < Raw0 => Grain(IngotColors[index - IngotEdge0].Add(38), 60 + index, x, y, 16),
@@ -90,7 +93,7 @@ public static class OreTiles
             < Wall0 => Brick(index - Fired0, x, y),
             < Rock0 => Wall(index - Wall0, x, y),
             < Ore0 => Rock(index - Rock0, x, y),
-            _ => Ore(index - Ore0, x, y),
+            _ => Ore(index - Ore0, x, y, World.OreGrade.Medium),
         };
         return ((byte)c.R, (byte)c.G, (byte)c.B, 255);
     }
@@ -194,8 +197,11 @@ public static class OreTiles
         }
     }
 
-    private static C Ore(int k, int x, int y)
+    private static C Ore(int k, int x, int y, World.OreGrade grade)
     {
+        // wie viel Erz im Stein sitzt: Anteil und Größe der Körner je Güte, arm bis ergiebig (mittel ist das Bild von früher)
+        int g = (int)grade;
+        double more = g switch { 0 => 0.55, 1 => 1, 2 => 1.2, _ => 1.38 };
         // Muttergestein je Erz
         C host = k switch
         {
@@ -210,15 +216,15 @@ public static class OreTiles
             {
                 double vein = System.Math.Abs((x * 0.6 + y + Soft(420, x, y, 8) * 12) % 24 - 12);
                 if (vein < 5) c = Grain(new C(222, 218, 212), 421, x, y, 22);
-                double s = Specks(422, x, y, 8, 0.6, 2.6);
+                double s = Specks(422, x, y, 8, 0.6 * more, 2.6);
                 if (s >= 0 && vein < 7) c = new C(176, 186, 202).Add((s - 0.4) * 110);
                 return c;
             }
             case 1: // silberhaltiger Bleiglanz: graue Würfel mit hellen Adern
             {
                 int bx = x / 5, by = y / 5;
-                if (U(430, bx, by) > 0.6 && x % 5 > 0 && y % 5 > 0) c = new C(84, 88, 102).Add((x % 5 + y % 5 < 4 ? 60 : 0) + (U(431, bx, by) - 0.5) * 30);
-                double s = Specks(432, x, y, 8, 0.4, 2);
+                if (U(430, bx, by) > 1 - 0.4 * more && x % 5 > 0 && y % 5 > 0) c = new C(84, 88, 102).Add((x % 5 + y % 5 < 4 ? 60 : 0) + (U(431, bx, by) - 0.5) * 30);
+                double s = Specks(432, x, y, 8, 0.4 * more, 2);
                 return s >= 0 ? new C(214, 220, 232).Add((s - 0.5) * 60) : c;
             }
             case 8: // Sylvin: orange-weiße Kristalle
@@ -242,15 +248,15 @@ public static class OreTiles
             10 => (new C(124, 52, 66), new C(182, 96, 110)), 11 => (new C(118, 86, 152), new C(96, 168, 160)), 12 => (new C(188, 214, 232), new C(250, 252, 255)),
             13 => (new C(28, 128, 76), new C(96, 208, 138)), _ => (new C(140, 184, 62), new C(208, 232, 124)),
         };
-        c = Blobs(c, 440 + k, x, y, main, light);
+        c = Blobs(c, 440 + k, x, y, main, light, System.Math.Min(0.97, 0.7 * more), 3.4 * (0.6 + 0.4 * more));
         if (k == 6 && Specks(445, x, y, 8, 0.35, 1.6) >= 0) c = new C(206, 176, 90);
         if (k is 12 or 13 or 14 && U(446 + k, x, y) > 0.975) c = new C(250, 252, 255);
         return c;
     }
 
-    private static C Blobs(C c, int seed, int x, int y, C main, C light)
+    private static C Blobs(C c, int seed, int x, int y, C main, C light, double share = 0.7, double size = 3.4)
     {
-        double s = Specks(seed, x, y, 8, 0.7, 3.4);
+        double s = Specks(seed, x, y, 8, share, size);
         if (s >= 0) return main.Mix(light, s * s).Add((U(seed + 7, x, y) - 0.5) * 26);
         double small = Specks(seed + 11, x, y, 4, 0.14, 1.3);
         return small >= 0 ? main.Mix(light, small) : c;

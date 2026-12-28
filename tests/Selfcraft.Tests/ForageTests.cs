@@ -119,7 +119,9 @@ public static class ForageTests
         foreach (ushort id in made) Assert.True(own.Any(r => r.Output.Id == id), $"Rezept für {ItemRegistry.Get(id).Name}");
         var cut = own.Single(r => r.Output.Id == ItemIds.Cheese);
         Assert.True(cut.Inputs is [ForageIds.WaxedCheese] && cut.Output.Count == 4 && cut.Tool == ToolKind.Knife, "der gewachste Laib wird geschnitten");
-        Assert.True(WetRules.HatProtection(ForageIds.Conehat) == 0.85 && WetRules.HatProtection(ForageIds.LargeConehat) == 0.9, "Regen");
+        Assert.True(WetRules.RainProtection(ForageIds.Conehat) == 0.85 && WetRules.RainProtection(ForageIds.LargeConehat) == 0.9, "Regen");
+        Assert.True(WetRules.RainProtection(ItemIds.Poncho) == 0.9 && WetRules.RainProtection(ItemIds.LinenCape) == 0.8 && WetRules.RainProtection(ItemIds.LinenHood) == 0.5
+            && WetRules.RainProtection(ItemIds.LinenShirt) == 0, "Umhang, Poncho und Kapuze halten Regen ab (Vintage Story)");
         Assert.True(Cooking.Value(ForageIds.BlueCheese) is { Satiety: 300 } && Pies.Value(ForageIds.BlueCheese) is not null && Sandwiches.Value(ForageIds.BlueCheese) is not null, "in Topf, Pastete, aufs Brot");
         Assert.Equal(36, Pies.PieExtra([ForageIds.BlueCheese], lid: false), "Nummer in der Pastete: hinter den Obstsorten, sie steht in Spielständen");
     }

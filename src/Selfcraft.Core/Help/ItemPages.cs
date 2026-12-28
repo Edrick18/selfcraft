@@ -156,9 +156,9 @@ public static partial class Lexicon
             Row("Leer aufladen", $"{d.Durability / ElectricItems.ChargePerSecond:0} s bei vollem Strom");
         }
         else if (d.Durability > 0 && d.Heal is null && d.Tool?.Kind is not ToolKind.Pan && d.Part?.Form != ArmorForm.Crest) // Zier nutzt sich nicht ab; Anwendungen stehen oben
-            Row("Haltbarkeit", d.Tool?.Kind == ToolKind.Mold ? $"{WearRules.Lasts(d.Durability)} Güsse" : $"{WearRules.Lasts(d.Durability)}");
+            Row("Haltbarkeit", $"{WearRules.Lasts(d.Durability)}");
         if (Hardening.MetalOf(d.Id) is { } metal && d.Tool is { } hardens)
-            Row("Gehärtet", $"hält {WearRules.Lasts(Hardening.ToolIn(hardens, metal, HardState.Hardened).Durability)}, {Hardening.Gain(metal) * 100:0} % schärfer");
+            Row("Gehärtet", $"mit Feuerton hält {WearRules.Lasts(Hardening.ToolIn(hardens, metal, 0, 1).Durability)}, ohne Ton {Hardening.Gain(metal) * 100:0} % schärfer");
         return rows;
     }
 
@@ -224,6 +224,7 @@ public static partial class Lexicon
         if (Doors.IsDoor(id)) return Doors.Base(id);
         if (Fences.IsPart(id)) return ItemCatalog.EntryOf(id);
         if (Gates.Is(id)) return Gates.ItemOf(id);
+        id = Content.GradedOres.BaseOf(id); // die Güten eines Erzes teilen sich eine Seite
         if (Minerals.VariantOf(id) is not OreVariant.Common and var variant) return Minerals.Block(variant, OreGrade.Medium); // Malachit, Limonit, Magnetit: eine Seite je Gestalt
         if (Rocks.IsWorldOnly(id)) return BlockRegistry.Get(id).Drop; // Findling: sein Gestein; Geröll und lose Steine: Steinbrocken
         if (Modern.Is(id)) return Modern.ItemOf(id);
@@ -288,6 +289,7 @@ public static partial class Lexicon
             BlockIds.BloomeryLit => BlockIds.Bloomery,
             BlockIds.ForgeLit => BlockIds.Forge,
             BlockIds.CementationFurnaceLit => BlockIds.CementationFurnace,
+            Content.OreIds.StoneCoffinLit => Content.OreIds.StoneCoffin,
             BlockIds.CokeOvenDoorLit => BlockIds.CokeOvenDoor,
             BlockIds.BlastFurnaceLit => BlockIds.BlastFurnace,
             BlockIds.BlastHearthLit => BlockIds.BlastHearth,

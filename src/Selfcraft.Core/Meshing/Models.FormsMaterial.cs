@@ -31,6 +31,7 @@ public static partial class Models
                 if (ToolMaterials.Id(m.Metal, part) is var id and not 0) ids.Add(id);
         ids.AddRange(
         [
+            Content.OreIds.IronAnvilBase, Content.OreIds.IronAnvilTop,
             MfTinIngot, ItemIds.PigIron, ItemIds.BlisterSteel, ItemIds.CopperWire, ItemIds.Gear, ItemIds.CastIronGear, ItemIds.CastIronPipe, ItemIds.Cart,
             ItemIds.BandLink, ItemIds.FlintArrowhead, ItemIds.StoneArrowhead,
             // Brocken, Erze, Kohlen
@@ -94,6 +95,7 @@ public static partial class Models
         int tin = MaterialFormParts.Tile(MaterialFormParts.TinSurface), tinEdge = MaterialFormParts.Tile(MaterialFormParts.TinEdge);
         if (id == MfTinIngot) return (MfIngot(tin, tinEdge), 11.5f);
         if (id == ItemIds.PigIron) return (MfPigIron(), 12);
+        if (id == Content.OreIds.IronAnvilBase || id == Content.OreIds.IronAnvilTop) return (MfAnvilPart(id == Content.OreIds.IronAnvilTop), 11.5f);
         if (id == ItemIds.BlisterSteel) return (MfBlisterBar(), 11);
         if (id == ItemIds.CopperWire) return (MfWireCoil(), 9.5f);
         if (id == ItemIds.Gear) return (MfWoodGear(), 9.5f);
@@ -119,6 +121,15 @@ public static partial class Models
     private static int MfTile(int part) => MaterialFormParts.Tile(part);
 
     // ---------------- Helfer ----------------
+
+    /// <summary>Unterteil (breiter Fuß mit Hals) oder Oberteil (Bahn mit Horn) eines Eisenambosses.</summary>
+    private static List<ModelBox> MfAnvilPart(bool top)
+    {
+        int s = ToolMaterials.SurfaceTile(MfMetal.Iron), e = ToolMaterials.EdgeTile(MfMetal.Iron);
+        return top
+            ? [MfB(-7, 0, -3, 4, 4, 3, s), MfB(4, 1, -2, 7, 3, 2, e), MfB(7, 1.5f, -1, 10, 2.5f, 1, e), MfB(-3, -2, -2.5f, 2, 0, 2.5f, e)]
+            : [MfB(-6, 0, -4.5f, 6, 3, 4.5f, e), MfB(-3.5f, 3, -2.5f, 3.5f, 7, 2.5f, s), MfB(-5, 7, -3.5f, 5, 9, 3.5f, e)];
+    }
 
     private static ModelBox MfB(float x0, float y0, float z0, float x1, float y1, float z1, int tile, int end = -1, int top = -1) =>
         new(x0, y0, z0, x1, y1, z1, tile, end, TopTile: top);

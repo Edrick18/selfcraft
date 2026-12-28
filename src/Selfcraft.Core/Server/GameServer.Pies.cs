@@ -13,9 +13,9 @@ public sealed partial class GameServer
     /// </summary>
     private bool StartOnBoard(PlayerSession s, BlockContainer c, ItemStack held)
     {
-        if (held.Id is ItemIds.Dough or ItemIds.Flour)
+        if (Breads.IsDough(held.Id) || Breads.IsFlour(held.Id))
         {
-            int need = held.Id == ItemIds.Dough ? Pies.BaseDough : Pies.CakeFlour;
+            int need = Breads.IsDough(held.Id) ? Pies.BaseDough : Pies.CakeFlour;
             if (held.Count < need) return Reply(s, $"Dafür brauchst du {need} {ItemRegistry.Get(held.Id).Name}.");
             PutOnBoard(s, c, Pies.BaseSlot, held, need);
             return true;
@@ -31,8 +31,8 @@ public sealed partial class GameServer
     /// <summary>Rechtsklick mit etwas in der Hand auf ein Brett, auf dem eine Pastete oder ein Kuchen entsteht oder liegt.</summary>
     private bool UsePieBoard(PlayerSession s, BlockContainer c, ItemStack held) => c.Slots[Pies.BaseSlot].Id switch
     {
-        ItemIds.Dough => BuildPie(s, c, held),
-        ItemIds.Flour => BuildCake(s, c, held),
+        var id when Breads.IsDough(id) => BuildPie(s, c, held),
+        var id when Breads.IsFlour(id) => BuildCake(s, c, held),
         ItemIds.RawCake => Reply(s, "Der Teig ist fertig."),
         _ => CutPie(s, c, held),
     };
@@ -42,7 +42,7 @@ public sealed partial class GameServer
         var bottom = c.Slots[Pies.BaseSlot];
         bool lid = bottom.Count > Pies.BaseDough;
         int layers = Pies.LayerCount(c.Slots);
-        if (held.Id == ItemIds.Dough)
+        if (Breads.IsDough(held.Id)) // als Deckel tut es der Teig jedes Getreides
         {
             if (lid) return Reply(s, "Der Deckel liegt schon drauf.");
             if (layers < Pies.Layers) return Reply(s, $"Erst {Pies.Layers} Schichten Füllung, dann der Deckel.");

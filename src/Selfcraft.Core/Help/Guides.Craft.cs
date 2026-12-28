@@ -47,7 +47,7 @@ public static partial class Lexicon
                 "Was|in der Hand|Ergebnis",
                 "Erzklumpen, Erzkristall (auf Stein, Mauerwerk oder Metall)|Hammer, Klöpfel oder Schlägel|Brocken",
                 "Fisch|Messer|Filets und Gräten",
-                $"Brotlaib|Messer|{Baking.SlicesPerLoaf} Scheiben",
+                $"Fertiges Brot|Messer|2 bis {Baking.SlicesPerLoaf} Scheiben",
                 $"Leinen|{GroundWork.For(ItemIds.Linen)!.HeldCount} Quark, dazu {GroundWork.For(ItemIds.Linen)!.AddedCount} Salz im Gepäck|{GroundWork.For(ItemIds.Linen)!.Output.Count} Laibe frischer Käse, das Leinen bleibt",
                 $"{ItemRegistry.Get(ItemIds.SoakedHide).Name}|Messer|{ItemRegistry.Get(ItemIds.ScrapedHide).Name}"),
             P.Heading("Einige Grundrezepte"),
@@ -312,7 +312,7 @@ public static partial class Lexicon
             P.Table(tanRows),
             P.Heading("Schritt 1: Einweichen"),
             P.List(
-                $"Kalkwasser: Löschkalk und gleich viel Wasser. Gieß einen Eimer Löschkalk in ein Fass mit höchstens {Barrels.BucketLiters} Litern Wasser, oder umgekehrt. Es muss für alles im Fass reichen. Für ein volles Fass mischst du ein paarmal und gießt um.",
+                $"Kalkwasser: Leg {NameOf(ItemIds.Lime)} in das Feld „Zutat“ eines Fasses mit Wasser, 1 je Liter. Oder mische Löschkalk mit gleich viel Wasser: Gieß einen Eimer Löschkalk in ein Fass mit höchstens {Barrels.BucketLiters} Litern Wasser, oder umgekehrt. Es muss für alles im Fass reichen. Für ein volles Fass mischst du ein paarmal und gießt um.",
                 $"Leg Rohfell hinein, {Tanning.LitersPerHide} Liter je Stück. Der Kalk löst die Haare.",
                 "Rohfell gibt es beim Ausnehmen von Kadavern."),
             P.Heading("Schritt 2: Schaben"),

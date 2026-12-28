@@ -56,6 +56,8 @@ public sealed partial class GameServer
         if (Stainless.IsTankTop(block)) return Stainless.IsTank(_world.GetBlock(pos.Offset(0, -1, 0))) ? ContainerAt(pos.Offset(0, -1, 0)) : null;
         if (Icebox.IsCabinetTop(block)) return Icebox.IsPair(_world.GetBlock(pos.Offset(0, -1, 0)), block) ? ContainerAt(pos.Offset(0, -1, 0)) : null;
         if (RuinChests.Is(block)) return null; // alte Truhe: noch nicht geöffnet, kein Behälter (GameServer.Structures.cs)
+        // Steinsarg: Beide Hälften sind ein Behälter, der in der einen liegt (CoffinFurnace.Core)
+        if (CoffinFurnace.IsCoffin(block) && CoffinFurnace.Core(_world.GetBlock, pos) is var core && core != pos) return ContainerAt(core);
         var kind = ContainerRules.KindOf(block);
         if (_containers.TryGetValue(pos, out var c))
         {
@@ -80,6 +82,11 @@ public sealed partial class GameServer
         if (ContainerAt(pos) is not { } c || c.Kind == ContainerKind.CastingMold) return;
         if (c.Kind is ContainerKind.PitKiln or ContainerKind.GroundStorage or ContainerKind.FirepitBuild or ContainerKind.FirewoodPile
             or ContainerKind.CharcoalPile or ContainerKind.MoldRack || HandFed.Is(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
+        if (c.Kind == ContainerKind.Coffin && CoffinCovered(c.Pos))
+        {
+            Reply(s, CoffinInfo(c)); // unter Deckeln kommt man an nichts heran, auch nicht mit bloßem Benutzungsrecht
+            return;
+        }
         CloseTerminal(s);
         ReturnOldForgeSlots(s, c);
         if (c.Kind == ContainerKind.LargeChest) pos = Stowage.MainHalf(pos, _world.GetBlock(pos)); // Paket Chests: Änderungen gehen an die linke Hälfte
@@ -105,7 +112,7 @@ public sealed partial class GameServer
         foreach (var c in _containers.Values.ToList())
         {
             bool crucible = Casting.HasCrucible(c.Kind);
-            bool cement = c.Kind is ContainerKind.Cementation or ContainerKind.CokeOven or ContainerKind.BlastFurnace or ContainerKind.Finery && (c.Lit || c.Temperature > Heat.Ambient + 1);
+            bool cement = c.Kind is ContainerKind.Cementation or ContainerKind.Coffin or ContainerKind.CokeOven or ContainerKind.BlastFurnace or ContainerKind.Finery && (c.Lit || c.Temperature > Heat.Ambient + 1);
             bool embers = c.Kind == ContainerKind.Campfire && c.Timer > 0;
             bool barrel = c.Kind == ContainerKind.Barrel;
             bool oven = c.Kind == ContainerKind.Oven && (c.Lit || c.Temperature > Heat.Ambient);
@@ -126,7 +133,8 @@ public sealed partial class GameServer
                 ContainerKind.CokeOven => TickCokeOven(c, dt),
                 ContainerKind.BlastFurnace => TickBlast(c, dt),
                 ContainerKind.Finery => TickFinery(c, dt),
-                _ => TickCementation(c, dt),
+                    ContainerKind.Coffin => TickCoffin(c, dt),
+                    _ => TickCementation(c, dt),
             } : c.Kind == ContainerKind.Campfire ? TickCampfire(c, dt) : stove ? TickStove(c, dt) : !c.Lit ? false : c.Kind switch
             {
                 ContainerKind.PitKiln => TickKiln(c, dt),
@@ -192,10 +200,11 @@ public sealed partial class GameServer
             foreach (var stack in c.Spill ?? []) DropFromBlock(pos, stack);
             return;
         }
-        foreach (var stack in c.Slots) if (!stack.IsEmpty && !Barrels.IsLiquid(stack.Id)) DropFromBlock(pos, stack); // Flüssigkeit läuft aus
+        if (c.Kind == ContainerKind.Coffin) QuenchCoffins(pos); // die andere Hälfte brennt nicht allein weiter
+        if (c.Kind == ContainerKind.CastingMold) DropCast(c); // zuerst: Der Guss fällt heraus, sein Inhalt ist kein Gegenstand
+        foreach (var stack in c.Slots) if (!stack.IsEmpty && !Barrels.IsLiquid(stack.Id)) DropFromBlock(pos, Baking.Taken(stack)); // Flüssigkeit läuft aus
         foreach (var stack in c.Spill ?? []) DropFromBlock(pos, stack);
         if (c.Kind == ContainerKind.Smelter) DropMelt(c);
-        if (c.Kind == ContainerKind.CastingMold) DropCast(c);
         if (c.Kind == ContainerKind.Anvil) CloseSmithAt(pos);
     }
 

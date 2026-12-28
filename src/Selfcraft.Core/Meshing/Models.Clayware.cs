@@ -102,8 +102,14 @@ public static partial class Models
                 foreach (int side in (int[])[-1, 1])
                     list.Add(new(-1.1f, 3, side < 0 ? -3.95f : 3.5f, 1.1f, 4.3f, side < 0 ? -3.5f : 3.95f, clay));
                 break;
-            case Stowage.RawJug when id == Stowage.JugFull: // Paket Chests: ein Holzstopfen im Ausguss
+            case Stowage.RawJug when id is Stowage.JugFull or ItemIds.JugJuice or ItemIds.JugWine: // Paket Chests: ein Holzstopfen im Ausguss
                 list.Add(new(-1.8f, 8.6f, -1.3f, 0.8f, 10.8f, 1.3f, BlockRegistry.TilePlanks));
+                if (id == ItemIds.JugJuice) list.Add(new(-2.9f, 7.6f, -2.4f, 1.9f, 9, 2.4f, BlockRegistry.TileJuiceTop0)); // ein Band in Saftfarbe
+                if (id == ItemIds.JugWine) // Gegorenes: mit Schnur verschnürt und versiegelt
+                {
+                    list.Add(new(-2.9f, 7.6f, -2.4f, 1.9f, 9, 2.4f, BlockRegistry.TileRope));
+                    list.Add(new(-1.3f, 10.8f, -0.9f, 0.3f, 11.4f, 0.9f, BlockRegistry.TileCharred));
+                }
                 break;
             case Stowage.RawJug when id == Stowage.JugMilk: // über die Milch ist ein Tuch gebunden
                 list.Add(new(-3.3f, 9, -2.8f, 2.3f, 9.8f, 2.8f, BlockRegistry.TileLinen));

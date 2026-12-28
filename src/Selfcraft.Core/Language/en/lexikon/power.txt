@@ -51,9 +51,11 @@ Windrad
 # {0} Rotors.SailsPerSet
 Rechtsklick mit Segeln setzt einen Segelsatz an; dafür müssen {0} Segel im Inventar liegen. An den kleinen Windrotor passen Segel, an den großen nur große Segel.
 	Right-click with sails to attach a sail set; you need {0} sails in your inventory for that. The small wind rotor takes sails, the large one only large sails.
-# {0} Rotors.SmallSailSets, {1} Rotors.LargeSailSets
-Der kleine Windrotor fasst {0} Sätze (dann 5 × 5), der große {1} Sätze (dann 9 × 9).
-	The small wind rotor holds {0} sets (it is then 5 × 5), the large one {1} sets (then 9 × 9).
+# {0} Rotors.SmallSailSets, {1} 2 * Rotors.SmallSailSets + 1, {2} 2 * Rotors.SmallSailSets + 1, {3} Rotors.LargeSailSets, {4} 2 * Rotors.LargeSailSets + 1, {5} 2 * Rotors.LargeSailSets + 1
+Der kleine Windrotor fasst {0} Sätze (dann {1} × {2}), der große {3} Sätze (dann {4} × {5}).
+	The small wind rotor holds {0} sets (it is then {1} × {2}), the large one {3} sets (then {4} × {5}).
+Der Wind wechselt: Alle sechs Stunden zieht eine neue Windlage auf, von der Flaute (das Rad steht) über schwache, mittlere und starke Brise bis zum Sturm. Die Tabelle zeigt die Kraft beim mittleren Wind und bei Sturm.
+	The wind changes: every six hours a new wind sets in, from a calm (the wheel stands still) through light, medium and strong breezes up to a storm. The table shows the power in average wind and in a storm.
 Über der Nabe muss freier Himmel sein: nichts Festes darüber.
 	There must be open sky above the hub: nothing solid over it.
 Stoßen die Segel an einen Block, reißen alle ab und fallen zu Boden. Beim Abbauen bekommt man die Segel zurück.

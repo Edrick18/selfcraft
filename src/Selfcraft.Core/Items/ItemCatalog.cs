@@ -25,7 +25,7 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
         ContainerKind.Smelter => "schmelzen und gießen",
         ContainerKind.Bloomery => "verhütten",
         ContainerKind.Forge => "aufkohlen",
-        ContainerKind.Cementation => "zementieren",
+        ContainerKind.Cementation or ContainerKind.Coffin => "zementieren",
         ContainerKind.CokeOven => "verkoken",
         ContainerKind.Finery => "frischen",
         ContainerKind.Anvil => "schmieden",
@@ -67,8 +67,8 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
             _ when DyeItems.KindOf(Output) == DyeItemKind.Bath => "ansetzen",
             _ when DyeItems.KindOf(Output) == DyeItemKind.Linen => "färben",
             ItemIds.BrineLiquid => "ansetzen",
-            ItemIds.CuredMeat or ItemIds.CuredFish => "pökeln",
-            ItemIds.PickledVegetables or ItemIds.Sauerkraut => "einlegen",
+            ItemIds.CuredMeat or ItemIds.CuredFish or ItemIds.CuredPoultry or ItemIds.CuredBushmeat => "pökeln",
+            ItemIds.PickledVegetables or ItemIds.Sauerkraut or ItemIds.PickledSoybeans => "einlegen",
             ItemIds.Compost => "kompostieren",
             BlockIds.OilLamp => "füllen",
             _ => "vergären",
@@ -79,10 +79,9 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
             _ when Needs is ItemIds.Bowl or ItemIds.Cup => "schöpfen",
             _ when Needs == ItemIds.Crock => "umfüllen",
             _ when Needs == ItemIds.CookingPot => "kochen", // Hautleim, Pech
-            ItemIds.Dough => "backen",
+            _ when Breads.IsDough(Input) || Breads.IsBread(Input) => "backen",
             ItemIds.Wheat => "rösten",
             ItemIds.Pyrite => "im Tiegel erhitzen",
-            ItemIds.WoodAsh => "auskochen",
             ItemIds.Lime or ItemIds.Flint => "brennen",
             _ => "braten",
         },
@@ -96,7 +95,7 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
     {
         ContainerKind.Oven or ContainerKind.SmokeRack => ItemIds.Firewood,
         ContainerKind.Forge or ContainerKind.Bloomery or ContainerKind.Finery or ContainerKind.Anvil => ItemIds.Charcoal,
-        ContainerKind.Casting when Casting.AlloyUnits(Input) > 0 || Casting.Units(new ItemStack(Input, 1), out var metal) > 0
+        ContainerKind.Casting when Casting.AlloyUnits(Input) > 0 && Output is not (Content.OreIds.ZincIngot or Content.OreIds.BismuthIngot) || Casting.Units(new ItemStack(Input, 1), out var metal) > 0
                                    && Heat.MeltPoint(metal) > Heat.FuelTemperature(ItemIds.Firewood) => ItemIds.Charcoal,
         _ => 0,
     };
@@ -112,6 +111,7 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
         ContainerKind.Bloomery => BlockIds.Bloomery,
         ContainerKind.Forge => BlockIds.Forge,
         ContainerKind.Cementation => BlockIds.CementationFurnace,
+        ContainerKind.Coffin => Content.OreIds.StoneCoffin,
         ContainerKind.CokeOven => BlockIds.CokeOvenDoor,
         ContainerKind.Finery => BlockIds.FineryForge,
         ContainerKind.Anvil => BlockIds.Anvil,
@@ -184,10 +184,12 @@ public static partial class ItemCatalog
         if (HealingTinctures.ByLiquid(id) is not null || HealingTinctures.ByBucket(id) is not null) return true; // Heilmittel: Tinkturen gibt es nur im Eimer und Fass
         if (Pumpkins.IsVine(id) || Pumpkins.IsFruit(id)) return true; // Vintage-Treue 8, Teil 3: Ranken und Kürbisse am Boden gibt es nur in der Welt
         if (OreLumps.IsOtherGrade(id)) return true; // Klumpen und Kristallerz: wie beim Erz steht die mittlere Güte für alle
+        if (id >= GradedOres.First && id < GradedOres.End) return true;
         // Vintage-Treue 8, Teil 5: Metallstiefel gibt es nicht mehr (alte werden zu Blechen); seit dem Rüstungs-Baukasten auch keine
         // Metallrüstung aus einem Stück mehr (alte Helme, Brustpanzer und Beinschienen kann man noch tragen)
         if (ArmorRules.IsOldMetalArmor(id)) return true;
         if (LaidLogs.IsPeeled(id)) return id != LaidLogs.ItemOf(id); // geschälte Stämme sind ein eigener Gegenstand, liegend nur in der Welt
+        if (id is BlockIds.CementationFurnace or BlockIds.FurnaceHatch) return true; // alte Zementierkiste: nicht mehr zu bauen, stehende arbeiten weiter
         if (ShroomBeds.IsBed(id)) return true; // Pilzzucht: Das Strohbeet legt man aus Trockengras aus
         if (WildStuffs.Is(id)) return true; // Stoffe aus der Natur: Harz am Stamm gibt es nur in der Welt
         if (Mushrooms.Side(id) > 0) return true; // Baumpilze: jede Seite des Stamms ist derselbe Pilz
@@ -239,7 +241,7 @@ public static partial class ItemCatalog
             or BlockIds.SmelterLit or BlockIds.BloomeryLit or BlockIds.ForgeLit or BlockIds.CementationFurnaceLit or BlockIds.CokeOvenDoorLit
             or BlockIds.BlastFurnaceLit or BlockIds.BlastHearthLit or BlockIds.FineryForgeLit or BlockIds.SteamEngineLit or BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.LeverOn or BlockIds.IrrigatorWet or BlockIds.StorageAlarmOn
             or BlockIds.GrapeVineRipe or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.StillBoiling
-            or BlockIds.WildHive or BlockIds.SkepFull; // Getränke, Teil 5: nur in der Welt
+            or BlockIds.WildHive or BlockIds.SkepFull or Content.OreIds.StoneCoffinLit; // Getränke, Teil 5: nur in der Welt
     }
 
     /// <summary>Alles für die Liste, Blöcke zuerst, dann Gegenstände.</summary>
@@ -315,8 +317,13 @@ public static partial class ItemCatalog
                     Note: $"Mit Umschalt + Rechtsklick in eine Grube stellen, {FireRules.KilnGrass} Trockengras, {FireRules.KilnSticks} Stöcke und "
                           + $"{(d.Id == ItemIds.RawVessel ? FireRules.KilnFuelLarge : FireRules.KilnFuel)} Stück Brennstoff (Feuerholz, Torf, Holzkohle, Koks, Braun- oder Steinkohle) darauf, anzünden.");
         }
-        yield return new ProcessRecipe(ContainerKind.Oven, ItemIds.Dough, ItemIds.Loaf,
-            Note: "Backofen mit 2 bis 6 Feuerholz heizen (Feuerbohrer oder Fackel); ist das Feuer aus, backt die Nachhitze bis zu vier Teige.");
+        for (int k = 0; k < Breads.Kinds; k++) // jede Backstufe eines jeden Getreides
+        {
+            yield return new ProcessRecipe(ContainerKind.Oven, Breads.Doughs[k], Breads.PartBaked[k],
+                Note: "Backofen mit 2 bis 6 Feuerholz heizen (Feuerbohrer oder Fackel); ist das Feuer aus, backt die Nachhitze bis zu vier Teige, zuerst halbgebacken.");
+            yield return new ProcessRecipe(ContainerKind.Oven, Breads.PartBaked[k], Breads.Perfect[k], Note: "Noch einmal so lange in der Nachhitze, dann ist das Brot fertig.");
+            yield return new ProcessRecipe(ContainerKind.Oven, Breads.Perfect[k], Breads.Charred[k], Note: "Bleibt das Brot im heißen Ofen liegen, verkohlt es.");
+        }
         yield return new ProcessRecipe(ContainerKind.Oven, ItemIds.SoakedGrain, ItemIds.Malt,
             Note: $"Keimkorn im heißen Lehmbackofen darren, bis zu {Baking.GrainPerSpot} je Backplatz.");
         yield return new ProcessRecipe(ContainerKind.Oven, ItemIds.RawFillet, ItemIds.FriedFillet,
@@ -333,9 +340,9 @@ public static partial class ItemCatalog
                 Note: "Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). " + (k switch
                 {
                     MealKind.Soup => "Suppe: ein Eimer mit einem Liter Wasser je Portion und mindestens ein Feld Gemüse, dazu mehr Gemüse und höchstens ein Feld Fleisch, Fisch oder Ei. Meerwasser ist zu salzig.",
-                    MealKind.Jam => "Marmelade: ein Eimer Honig (ein Liter für zwei Portionen) und zwei oder drei Felder Obst.",
-                    _ => "Milch kommt im Eimer dazu, ein Liter je Portion. Eintopf: 2 Fleisch oder 2 Gemüse; Brei: 2 Getreide; Rührei: 2 Eier; dazu weitere Zutaten.",
-                }) + " Jede Zutat bringt ihre eigene Nährstoffgruppe mit, ab drei Gruppen gibt es 10 % mehr Ernährung.");
+                    MealKind.Jam => "Marmelade: ein Eimer Honig (0,4 Liter je Portion) und zwei oder drei Felder Obst.",
+                    _ => "Eintopf: 2 Fleisch oder 2 Gemüse; Brei: 2 Getreide; Rührei: 2 Eier; dazu weitere Zutaten. Honig aus dem Eimer kommt auf Brei und Fleischeintopf.",
+                }) + " Jede Zutat bringt ihre eigene Nährstoffgruppe mit.");
             yield return new ProcessRecipe(ContainerKind.Campfire, Cooking.PotMeal(k), Cooking.BowlMeal(k), Needs: ItemIds.Bowl,
                 Note: "Mit einer leeren Schüssel in der Hand auf den Kochtopf (in der Feuerstelle oder abgestellt) rechtsklicken: eine Portion. Gegessen wird aus der Schüssel, bis du satt bist; ein Rest bleibt darin, die leere Schüssel auch.");
         }
@@ -424,12 +431,13 @@ public static partial class ItemCatalog
         foreach (var r in Barrels.All)
             yield return new ProcessRecipe(ContainerKind.Barrel, r.Item, r.Output, r.ItemsPerLiter, r.OutPerLiter, r.Liquid == 0 ? (ushort)0 : ItemIds.Bucket, Barrels.Note(r));
         yield return new ProcessRecipe(ContainerKind.Bloomery, ItemIds.IronOreChunk, ItemIds.Bloom, Smithing.OrePerBloom, 1, BlockIds.BloomeryChimney,
-            $"Der Rennofen (8 Feuerziegel) braucht einen Rennofen-Kamin (4 Feuerziegel) auf sich. Je Luppe {Smithing.OrePerBloom} Brocken und ein Stück Holzkohle, "
+            $"Der Rennofen (8 Feuerziegel) braucht einen Rennofen-Kamin (4 Feuerziegel) auf sich. Je Luppe {Smithing.OrePerBloom} Brocken und ein Stück Holzkohle, Koks, Steinkohle oder Anthrazit, "
             + $"höchstens {Smithing.MaxBlooms} je Brand; ein Brand dauert {Smithing.BloomHours:0} Spielstunden.");
-        yield return new ProcessRecipe(ContainerKind.Cementation, Metals.Ingot(Metal.Iron), ItemIds.BlisterSteel, 1, 1, ItemIds.Charcoal,
-            "Zementationsofen: eine Zementierkiste (4 Fels, 6 Eisenbleche, 24 Feuerziegel, 4 Mörtel, mit Hammer und Meißel), ringsum (8) und darüber (3 × 3) von Feuerziegelmauern umschlossen, eine Ofenklappe darf eine Seite ersetzen. "
-            + $"Eisenbarren in Holzkohle oder Koks einpacken (5 je 2 Barren), mit Brennstoff anzünden; ab {Smithing.CementMinTemperature:0} °C "
-            + $"werden sie in {Smithing.CementHours:0} Spielstunden zu Blasenstahl, von der Packkohle bleibt das meiste übrig. Den Blasenstahl am Amboss zu Stahl ausschmieden.");
+        yield return new ProcessRecipe(ContainerKind.Coffin, Metals.Ingot(Metal.Iron), ItemIds.BlisterSteel, 1, 1, ItemIds.Charcoal,
+            $"Zementationsofen: zwei Steinsärge nebeneinander auf sechs Feuerziegelrosten, darauf zwei Deckel, in einer Kammer aus {CoffinFurnace.WallCount} Feuerziegelmauern mit Eisentür und Schornstein "
+            + "(den Plan zeigt die Seite „Rennofen, Zementationsofen und Koksofen“). Eisenbarren in Holzkohle oder Koks einpacken (5 je 2 Barren), zwei Blöcke unter jeder Sarghälfte "
+            + $"einen Kohlehaufen anzünden und die Tür schließen; ab {Smithing.CementMinTemperature:0} °C werden die Barren in {Smithing.CementHours:0} Spielstunden zu Blasenstahl. "
+            + "Ein voller Haufen reicht rund einen Tag, dann nachlegen und wieder anzünden. Den Blasenstahl am Amboss zu Stahl ausschmieden.");
         foreach (ushort coal in new[] { ItemIds.Coal, ItemIds.Lignite })
             yield return new ProcessRecipe(ContainerKind.CokeOven, coal, ItemIds.Coke, Smithing.CokeCoalPerBatch, Smithing.CokePerBatch(coal), BlockIds.FireBrickWall,
             "Koksofen: ein Würfel aus 3 × 3 × 3 Feuerziegelmauern (26), die Mitte bleibt leer, die Koksofentür sitzt mitten in einer Seite. "
@@ -465,10 +473,10 @@ public static partial class ItemCatalog
         foreach (var p in MachiningItems.Processes()) yield return p; // Werkzeugmaschinen, Messing
         foreach (var p in CombPress.Processes()) yield return p;
         foreach (var p in Cooking.CandleProcesses()) yield return p;
+        yield return new ProcessRecipe(ContainerKind.Campfire, ItemIds.Tallow, ItemIds.RenderedFat, 1, 1, ItemIds.CookingPot,
+            $"Kochtopf ins Feld „Garen“ stellen und nur Talg hineinlegen: Jedes Stück wird zu ausgelassenem Fett. Kocht ab {Cooking.PotMinTemperature:0} °C, der Topf bleibt.");
         yield return new ProcessRecipe(ContainerKind.Campfire, ItemIds.Hide, ItemIds.HideGlue, 1, Bowyer.GluePerHide, ItemIds.CookingPot,
             $"Kochtopf ins Feld „Garen“ stellen, Rohfell und einen Eimer Wasser dazu: je Fell ein Liter. Kocht ab {Cooking.PotMinTemperature:0} °C, der Topf bleibt.");
-        yield return new ProcessRecipe(ContainerKind.Campfire, ItemIds.WoodAsh, ItemIds.Potash, Cooking.AshPerPotash, 1, ItemIds.CookingPot,
-            $"Kochtopf ins Feld „Garen“ stellen, Holzasche und einen Eimer Wasser dazu: {Cooking.AshPerPotash} Asche und ein Liter geben eine Pottasche. Kocht ab {Cooking.PotMinTemperature:0} °C, der Topf bleibt.");
         yield return new ProcessRecipe(ContainerKind.Campfire, ItemIds.Pyrite, ItemIds.Sulfur, Casting.PyritePerSulfur, 1, ItemIds.Crucible,
             $"Tiegel ins Feld „Garen“ stellen und nur Pyritbrocken hineinlegen. Ab {Casting.SulfurFrom:0} °C schmilzt der Schwefel heraus, ein Holzfeuer reicht; der Tiegel bleibt.");
         yield return new ProcessRecipe(ContainerKind.Campfire, ItemIds.Resin, ItemIds.Pitch, StuffItems.ResinPerPitch, StuffItems.PitchPerLiter, ItemIds.CookingPot,
@@ -549,7 +557,7 @@ public static partial class ItemCatalog
         return id switch
         {
             ItemIds.Antler => "Rehbock, Hirsch, Elch oder Rentier erlegen und den Kadaver mit dem Messer ausnehmen (nur Männchen tragen eines, beim Rentier auch die Kuh)",
-            ItemIds.Quark => $"Ziegenmilch ins Fass gießen und stehen lassen: nach {Dairy.CurdHours:0} Spielstunden je {Dairy.LitersPerQuark} l ein Quark",
+            ItemIds.Quark => $"Milch ins Fass gießen und ein Stück Eingelegtes hineinlegen: nach {Dairy.CurdHours:0} Spielstunden geben {Dairy.CurdLiters} l {Dairy.QuarkPerBatch} Quark",
             ItemIds.Cheese => $"Frischen Käse im Keller reifen lassen ({Dairy.RipenMinutes / 1440} Tage)",
             ItemIds.Slag => $"Fällt im Hochofen mit dem Roheisen an: je {Mechanics.OrePerBlastIngot} Erzbrocken eine Schlacke (Feld „Schlacke“ am Abstich). Ist das Feld voll, läuft sie ab und ist weg",
             BlockIds.Stone => "Gewöhnlichen grauen Stein gibt es nur in alten Ruinen, dort abbauen; braucht eine Kupferspitzhacke; ganz bleibt der Block nur, wenn man beim Abbauen schleicht",
@@ -574,7 +582,7 @@ public static partial class ItemCatalog
             ItemIds.DryGrass => "Hohes Gras mit dem Messer schneiden: der Stummel wächst in 200 Stunden nach; für Feuerstelle, Brenngrube, Fackel, Lehmputz, Stampflehm und Graskleidung",
             ItemIds.FlaxSeeds => "Wilden Flachs abbauen (feuchte Wiesen, nicht im Wald), reif mehr; auf dem Acker säen",
             ItemIds.FlaxFibers => "Reifen Flachs ernten (3,5 bis 4,5 Fasern je Pflanze); vier im Quadrat ergeben Flachszwirn",
-            ItemIds.FlaxGrain => "Reifen Flachs ernten (Leinsamenkörner, essbar)",
+            ItemIds.FlaxGrain => "Reifen Flachs ernten (Leinsamenkörner, essbar); in der Mühle zu Leinmehl",
             BlockIds.WattleDaub => "Flechtzaun mit Lehmputz bestreichen (Rechtsklick): erst 6, dann zweimal je 1",
             BlockIds.TorchUnlit => "Zwei Trockengras über einem Stock; brennende Feuerstelle oder Fackel 2 s anhalten zündet den ganzen Stapel an",
             BlockIds.Torch => "Unangezündete Fackel an einer brennenden Feuerstelle oder Fackel anzünden; gesetzt brennt sie 48 Stunden, dann ist sie aus. Steht auf dem Boden oder steckt an einer Wand",
@@ -583,12 +591,12 @@ public static partial class ItemCatalog
             ItemIds.Quartz => "Quarzgänge tief im Gestein und Kristalle in Höhlen abbauen; selten beim Auswaschen von Sand oder Kies in der Waschpfanne (3 %)",
             ItemIds.GoldNugget => $"Sehr selten beim Auswaschen von Sand oder Kies in der Waschpfanne (0,4 %); {GlazingItems.NuggetsPerIngot} geben im Tiegel einen Goldbarren",
             BlockIds.SkepBees => "Entsteht, wenn ein Volk in einen leeren Bienenkorb zieht; abgebaut nimmt man ihn mit dem Volk mit",
-            BlockIds.StrawBag => "Braucht zwei freie Blöcke hintereinander auf festem Boden; nachts Rechtsklick: schlafen, die Zeit läuft schneller bis zum Morgen. Wärmt etwas, zehrt weniger; zerfällt nach einer Nacht",
-            BlockIds.FurBag => "Braucht zwei freie Blöcke hintereinander auf festem Boden; nachts Rechtsklick: schlafen. Wärmer als Stroh, zehrt deutlich weniger; mit Linksklick nimmt man ihn wieder mit",
-            BlockIds.DownBag => "Braucht zwei freie Blöcke hintereinander auf festem Boden; nachts Rechtsklick: schlafen. Der wärmste Schlafsack, zehrt am wenigsten; mit Linksklick nimmt man ihn wieder mit",
-            BlockIds.StrawBed => "Nachts Rechtsklick: schlafen, wie im Fellschlafsack. Wer darin geschlafen hat, steht nach dem Tod wieder an diesem Bett auf",
+            BlockIds.StrawBag => "Braucht zwei freie Blöcke hintereinander auf festem Boden; müde Rechtsklick: schlafen, die Zeit läuft schneller, bis man ausgeschlafen ist. Wärmt etwas, zehrt weniger; zerfällt nach einer Nacht",
+            BlockIds.FurBag => "Braucht zwei freie Blöcke hintereinander auf festem Boden; müde Rechtsklick: schlafen. Wärmer als Stroh, zehrt deutlich weniger; mit Linksklick nimmt man ihn wieder mit",
+            BlockIds.DownBag => "Braucht zwei freie Blöcke hintereinander auf festem Boden; müde Rechtsklick: schlafen. Der wärmste Schlafsack, zehrt am wenigsten; mit Linksklick nimmt man ihn wieder mit",
+            BlockIds.StrawBed => "Müde Rechtsklick: schlafen, wie im Fellschlafsack. Wer darin geschlafen hat, steht nach dem Tod wieder an diesem Bett auf",
             BlockIds.FeatherBed => "Das beste Bett: wärmer als jeder Schlafsack, zehrt am wenigsten. Wer darin geschlafen hat, steht nach dem Tod wieder hier auf",
-            ItemIds.Honeycomb => $"Einen vollen Bienenkorb abbauen ({Bees.CombsPerSkep} Waben) oder einen wilden Bienenstock an einem Stamm ({Bees.CombsPerHive} Wabe); mit dem Messer aus "
+            ItemIds.Honeycomb => $"Einen vollen Bienenkorb abbauen ({Bees.CombsPerSkep} Waben) oder einen wilden Bienenstock an einem Stamm ({Bees.CombsPerHive} Waben); mit dem Messer aus "
                                  + "Klotzbeute oder vollem Rähmchen schneiden; Bienen stechen",
             ItemIds.Beeswax => "Beim Auspressen von Honigwaben, mit der Hand über einem Eimer oder in der Obstpresse; füllt die Öllampe wie Talg, wird zu Kerzen und Wachsplatten und versiegelt den Steintopf",
             ItemIds.CupMead => "Honig aus der Presse im Fass gären lassen, dann mit dem Tonbecher Rechtsklick auf das Fass",
@@ -602,6 +610,7 @@ public static partial class ItemCatalog
             ItemIds.CupBerryWine => "Beerensaft im Fass gären lassen, dann mit dem Tonbecher Rechtsklick auf das Fass",
             ItemIds.CupPineappleWine => "Ananassaft im Fass gären lassen, dann mit dem Tonbecher Rechtsklick auf das Fass",
             ItemIds.CupGrapeJuice => "Mit dem Tonbecher Rechtsklick auf die Obstpresse oder ein Fass mit Traubensaft",
+            ItemIds.JugJuice or ItemIds.JugWine => "Mit dem Tonkrug Rechtsklick auf ein Fass mit Saft, Bier, Met oder Wein; er nimmt die Frist mit und lässt sich wieder ins Fass gießen",
             ItemIds.CupBerryJuice => "Mit dem Tonbecher Rechtsklick auf die Obstpresse oder ein Fass mit Beerensaft",
             ItemIds.CupPineappleJuice => "Mit dem Tonbecher Rechtsklick auf die Obstpresse oder ein Fass mit Ananassaft",
             ItemIds.WheatSeeds => "Wilden Dinkel abbauen (Wiesen, nicht im Wald), oder Dinkel ernten; auf dem Acker säen, reif nach etwa 16 Tagen",
@@ -612,7 +621,7 @@ public static partial class ItemCatalog
             ItemIds.OnionSeeds => "Zwiebeln abbauen (wild oder vom Acker); auf dem Acker säen, reif nach etwa 17 Tagen",
             ItemIds.Turnip => "Wilde Rüben abbauen (Wiesen, nicht im Wald), oder reife Rüben ernten (7 ± 1); wächst schnell, mag keine Hitze über 27 °C",
             ItemIds.TurnipSeeds => "Rüben abbauen (wild oder vom Acker); auf dem Acker säen, reif nach etwa 9 Tagen",
-            ItemIds.Rye => "Reifen Roggen ernten (4 bis 7 Körner, wild nur ein Viertel); hält Kälte bis −12 °C aus; in der Mühle zu Mehl; Hühnerfutter",
+            ItemIds.Rye => "Reifen Roggen ernten (4 bis 7 Körner, wild nur ein Viertel); hält Kälte bis −12 °C aus; in der Mühle zu Roggenmehl; Hühnerfutter",
             ItemIds.RyeSeeds => "Wilden Roggen abbauen (Wiesen, nicht im Wald), oder Roggen ernten; auf dem Acker säen, reif nach etwa 16 Tagen",
             _ when LaidLogs.IsPeeled(id) => $"{Trees.DefOf(id)!.Name}: den Stamm am Boden mit dem Messer schälen, dabei fallen {Tanning.BarkPerLog} Stück Rinde ab",
             _ when id != BlockIds.Log && Trees.IsLog(id) && Trees.DefOf(id) is { } tree =>
@@ -628,20 +637,23 @@ public static partial class ItemCatalog
             ItemIds.SoybeanSeeds => "Sojabohnen abbauen (wild oder vom Acker); auf dem Acker säen, reif nach etwa 11 Tagen",
             ItemIds.Peanut => "Wilde Erdnüsse abbauen (heiß, 25 bis 40 °C), oder reife ernten (10 ± 2); zehrt Phosphor, braucht über 10 °C; hält sehr lange",
             ItemIds.PeanutSeeds => "Erdnüsse abbauen (wild oder vom Acker); auf dem Acker säen, reif nach etwa 23 Tagen",
-            ItemIds.Amaranth => "Reifen Amaranth ernten (2 bis 4 Körner); warm (17 bis 42 °C), braucht über 6 °C; in der Mühle zu Mehl; Hühnerfutter",
+            ItemIds.Amaranth => "Reifen Amaranth ernten (2 bis 4 Körner); warm (17 bis 42 °C), braucht über 6 °C; in der Mühle zu Amaranthmehl; Hühnerfutter",
             ItemIds.AmaranthSeeds => "Wilden Amaranth abbauen (warme Wiesen), oder Amaranth ernten; auf dem Acker säen, reif nach etwa 18 Tagen",
-            ItemIds.Sunflower => "Reife Sonnenblumen ernten (5 bis 8 Kerne); 15 bis 36 °C, trockenere Wiesen; im Kochtopf, in der Mühle zu Mehl; Hühnerfutter",
+            ItemIds.Sunflower => "Reife Sonnenblumen ernten (5 bis 8 Kerne); 15 bis 36 °C, trockenere Wiesen; im Kochtopf, in der Mühle zu Sonnenblumenmehl; Hühnerfutter",
             ItemIds.SunflowerSeeds => "Wilde Sonnenblumen abbauen, oder Sonnenblumen ernten; auf dem Acker säen, reif nach etwa 17 Tagen",
             // Vintage-Treue 8, Teil 3
-            ItemIds.Rice => "Reifen Reis ernten (5 bis 8 Körner); heiß und nass (22 bis 40 °C), braucht über 8 °C; in der Mühle zu Mehl; Hühnerfutter",
+            ItemIds.Rice => "Reifen Reis ernten (5 bis 8 Körner); heiß und nass (22 bis 40 °C), braucht über 8 °C; in der Mühle zu Reismehl; Hühnerfutter",
             ItemIds.RiceSeeds => "Wilden Reis abbauen (heiße, nasse Wiesen), oder Reis ernten; auf dem Acker säen, reif nach etwa 20 Tagen",
             ItemIds.CassavaRaw => "Reifen Maniok ernten (14 bis 18), kurz vor reif 4 bis 6; roh giftig: im Fass mit 1 Liter Wasser je Stück einweichen",
             ItemIds.CassavaSoaked => "Rohen Maniok im Fass mit Wasser einweichen (1 Liter je Stück); das Messer darüber schält ihn",
-            ItemIds.Cassava => "Eingeweichten Maniok mit dem Messer darüber schälen; essbar, im Kochtopf als Gemüse, in der Mühle zu Mehl",
+            ItemIds.Cassava => "Eingeweichten Maniok mit dem Messer darüber schälen; essbar, im Kochtopf als Gemüse, in der Mühle zu Maniokmehl",
             ItemIds.CassavaSeeds => "Wilden Maniok abbauen (heiß, eher trocken, am Waldrand), oder Maniok ernten; auf dem Acker säen, reif nach etwa 45 Tagen",
             ItemIds.Pineapple => "Reife Ananas ernten (eine je Pflanze); heiß und sehr nass (26 bis 45 °C, im Wald); das Messer darüber gibt 12 Scheiben",
-            ItemIds.Loaf => "Teig im heißen Lehmbackofen backen (bis zu vier auf einmal); am Boden oder auf dem Tisch mit dem Messer geschnitten gibt er 4 Scheiben",
-            ItemIds.BreadSlice => "Einen Brotlaib auf den Boden oder einen Tisch legen und mit dem Messer schneiden: 4 Scheiben",
+            _ when Breads.IsPerfect(id) => $"Teig dieses Getreides im heißen Lehmbackofen backen (bis zu vier auf einmal); am Boden oder auf dem Tisch mit dem Messer geschnitten gibt das Brot {Breads.Slices(Breads.KindOf(id))} Scheiben",
+            _ when Breads.IsPartBaked(id) => "Entsteht im Lehmbackofen auf halbem Weg vom Teig zum Brot; wieder hineingelegt backt es fertig",
+            _ when Breads.IsCharred(id) => "Entsteht, wenn Brot im heißen Ofen liegen bleibt, oder gleich an der Feuerstelle aus Teig oder Brot",
+            ItemIds.BreadSlice => "Ein fertiges Brot auf den Boden oder einen Tisch legen und mit dem Messer schneiden: 2 bis 4 Scheiben",
+            ItemIds.RenderedFat => "Talg im Kochtopf auslassen; hält sich und fettet rohe und gesalzene Häute ein",
             ItemIds.RawPie => "Aufs Brotbrett 2 Teig, dann 4 Schichten Füllung zu je 2 Stück, Deckel aus 1 Teig wahlweise; mit leerer Hand nehmen",
             ItemIds.Pie => "Eine rohe Pastete im Lehmbackofen backen",
             ItemIds.PieSlice => "Eine gebackene Pastete aufs Brotbrett legen und mit dem Messer anschneiden: 4 Stücke",
@@ -662,9 +674,12 @@ public static partial class ItemCatalog
             ItemIds.Egg => "Hennen legen mit genug Futter Eier ins Legenest, ohne Nest manchmal auf den Boden",
             ItemIds.FertileEgg => "Hennen legen es ins Legenest, wenn ein Hahn höchstens 12 Blöcke entfernt ist; ein volles Nest brütet eine Henne in 5 Tagen aus",
             BlockIds.Henbox => "Bretter mit Trockengras in der Mitte (3 × 2); Hennen legen bis zu 3 Eier hinein, im Nest verderben sie nicht. Rechtsklick nimmt sie heraus",
-            BlockIds.Trough => $"Bretter als Trog (3 × 2); Futter mit Rechtsklick hinein, Tiere bis {Chickens.TroughRange:0} Blöcke weit fressen daraus: Hühner Körner, Wildschweine Getreide, Obst und Gemüse, Wildschafe und Ziegen Getreide und Gemüse (keine Pastinaken). Fleisch nimmt der Trog nicht auf",
+            BlockIds.Trough => $"Bretter als Trog (3 × 2); Futter mit Rechtsklick hinein, Tiere bis {Chickens.TroughRange:0} Blöcke weit fressen daraus: Hühner Körner, Wildschweine Getreide, Obst und Gemüse, Wildschafe, Ziegen und Rinder Getreide, Gemüse und Trockengras (keine Pastinaken, kein Reis). Fleisch nimmt der Trog nicht auf",
             ItemIds.Rot => "Essen, das zu lange liegt, verdirbt dazu",
             ItemIds.SmokedHam => "Gepökeltes Fleisch an ein Räuchergestell hängen",
+            ItemIds.CuredPoultry => "Rohes Geflügel mit Salz im Fass pökeln. Hält viele Jahre und schmeckt ohne Feuer",
+            ItemIds.CuredBushmeat => "Rohes Raubtierfleisch mit Salz im Fass pökeln. Hält viele Jahre und schmeckt ohne Feuer",
+            ItemIds.PickledSoybeans => "Sojabohnen in Lake einlegen; eiweißreich, hält ein gutes halbes Jahr",
             ItemIds.Bone => "Knochen erlegter Tiere aufsammeln: bleiben nach dem Ausnehmen liegen oder wenn ein Kadaver verwest ist",
             ItemIds.Manure => "Gefütterte und gezüchtete Tiere lassen ihn ab und zu fallen",
             ItemIds.WoodAsh => "Bleibt manchmal zurück, wenn in Feuerstelle, Lehmbackofen oder Kochherd Brennstoff ausbrennt (je länger er brennt, desto eher)",
@@ -701,7 +716,7 @@ public static partial class ItemCatalog
                 + "auch im Hammerwerk. Im Raster werden daraus Schuppen und Lamellen",
             ItemIds.SewingKit => "Nadel aus Knochen mit vier Flachszwirn. Am Rüstungsständer verbindet es die Teile einer Zone "
                 + "(Kopf, Körper, Beine) zu einem Stück zum Anziehen und nutzt sich dabei ab; auch zum Flicken braucht man es. Am Mauszeiger auf "
-                + "abgenutzte Kleidung geklickt, flickt es sie",
+                + "abgenutzte Kleidung geklickt, flickt es sie einmal und ist dann verbraucht",
             BlockIds.ArmorStand => "Braucht festen Boden und zwei Blöcke Höhe. Rechtsklick mit einem Rüstungsteil steckt es auf, sonst öffnet er "
                 + "das Fenster: je Stelle Polster, Kette und eine äußere Bauart, am Kopf dazu Visier und Zier, und das Feld zum Zerlegen",
             _ => "",
@@ -736,7 +751,7 @@ public static partial class ItemCatalog
         || id is BlockIds.CopperOre or BlockIds.TinOre or BlockIds.IronOre or BlockIds.SaltpeterOre or BlockIds.PhosphoriteOre or BlockIds.CoalOre
             or BlockIds.Torch or BlockIds.WattleDaub or BlockIds.SkepBees
             or ItemIds.WashPanSand or ItemIds.WashPanGravel or ItemIds.CrucibleMolten or ItemIds.Slag or ItemIds.WoodAsh or ItemIds.Rot
-            or ItemIds.Egg or ItemIds.FertileEgg or ItemIds.Manure or ItemIds.Quark or ItemIds.Cheese
+            or ItemIds.Egg or ItemIds.FertileEgg or ItemIds.Manure or ItemIds.Quark or ItemIds.Cheese or ItemIds.JugJuice or ItemIds.JugWine
             or ItemIds.OpenBread or ItemIds.Sandwich or ItemIds.RawPie or ItemIds.PieSlice or ItemIds.RawCake or ItemIds.CakeSlice
             or ItemIds.SpawnCrock or ItemIds.SpawnCrockSealed or ItemIds.SpawnCrockGrown;
 
@@ -808,7 +823,7 @@ public static partial class ItemCatalog
         string text = string.Join(" oder ", places);
         if (lamp.Key == "chandelier")
             return $"Hängt von der Decke; leer dunkel. Rechtsklick mit Kerzen in der Hand steckt eine ein, bis {Lamps.MaxCandles}: eine gibt Licht {Lamps.LightWith(1)}, mit jeder heller bis Licht {Lamps.LightWith(Lamps.MaxCandles)} von 15. Brennt ewig";
-        return $"{char.ToUpperInvariant(text[0])}{text[1..]}; Licht {lamp.Light} von 15, hält Monster im Umkreis von {lamp.SafeRadius} {(lamp.SafeRadius == 1 ? "Block" : "Blöcken")} fern. Brennt ewig{(lamp.Tall ? "" : ", auch in der Hand")}";
+        return $"{char.ToUpperInvariant(text[0])}{text[1..]}; Licht {lamp.Light} von 15{(lamp.SafeRadius > 0 ? $", hält Monster im Umkreis von {lamp.SafeRadius} {(lamp.SafeRadius == 1 ? "Block" : "Blöcken")} fern" : "")}. Brennt ewig{(lamp.Tall ? "" : ", auch in der Hand")}";
     }
 
     /// <summary>Kochherde je Epoche: was der Herd kann, aus seinen Werten.</summary>
@@ -849,7 +864,7 @@ public static partial class ItemCatalog
             : "Braucht zwei freie Blöcke hintereinander auf festem Boden";
         string extra = spot.Storage > 0 ? $" Am Fußende eine Truhe mit {spot.Storage} Feldern." : spot.Key == "folding_bed" ? " Schnell wieder eingepackt." : "";
         string keep = spot.SetsSpawn ? " Wer darin schläft, steht nach dem Tod hier wieder auf." : " Mit Linksklick wieder mitnehmen.";
-        return $"{where}; nachts Rechtsklick: schlafen. Wärmt um {spot.Warmth:0} °C, Hunger im Schlaf {spot.Hunger * 100:0} %, heilt {spot.Recovery:0.0}-mal so schnell.{extra}{keep}";
+        return $"{where}; müde Rechtsklick: schlafen. Wärmt um {spot.Warmth:0} °C, Hunger im Schlaf {spot.Hunger * 100:0} %, heilt {spot.Recovery:0.0}-mal so schnell.{extra}{keep}";
     }
 
     /// <summary>Wofür es sonst gut ist (Brennstoff, Futter, Pflanzen). Leer, wenn nichts.</summary>
@@ -872,7 +887,7 @@ public static partial class ItemCatalog
             parts.Add($"Belag auf dem Brotbrett: +{onBread.Satiety:0} Sättigung ({ItemRegistry.FoodGroupNames[(int)onBread.Group]})");
         if (Pies.Value(id) is { } inPie)
             parts.Add($"Füllung für Pasteten: je Schicht {Pies.PerLayer} Stück, je Stück +{inPie.Satiety:0} Sättigung ({ItemRegistry.FoodGroupNames[(int)inPie.Group]})");
-        if (id == ItemIds.Dough)
+        if (Breads.IsDough(id))
             parts.Add("2 Teig auf dem Brotbrett sind der Boden einer Pastete, ein dritter ihr Deckel");
         if (id == ItemIds.BreadSlice)
             parts.Add("Auf das Brotbrett legen und belegen; zu Eintopf oder Suppe in der Schüssel dazulegen gibt +90 Getreide");
@@ -898,9 +913,9 @@ public static partial class ItemCatalog
                                        $"Fertig dreht es nur, wenn Schaufeln in fließendem Wasser stehen, {Rotors.WaterPowerPerCell} Kraft je Schaufelfeld, " +
                                        $"bis {Rotors.SmallWaterMax}. Rechtsklick mit Brettern baut es dann zum großen Rad aus (5 × 5, bis {Rotors.LargeWaterMax}). " +
                                        "Was das Rad überstreicht, muss frei bleiben",
-                BlockIds.Windmill => $"Windrotor: Rechtsklick mit {Rotors.SailsPerSet} Segeln setzt einen Segelsatz an (bis {Rotors.SmallSailSets}, dann 5 × 5), " +
+                BlockIds.Windmill => $"Windrotor: Rechtsklick mit {Rotors.SailsPerSet} Segeln setzt einen Segelsatz an (bis {Rotors.SmallSailSets}, dann {2 * Rotors.SmallSailSets + 1} × {2 * Rotors.SmallSailSets + 1}), " +
                                      $"je Satz bis {Rotors.SmallPowerPerSet} Kraft bei vollem Wind; braucht freien Himmel und Platz, sonst brechen die Segel",
-                BlockIds.WindmillLarge => $"Großer Windrotor: Rechtsklick mit {Rotors.SailsPerSet} großen Segeln setzt einen Satz an (bis {Rotors.LargeSailSets}, dann 9 × 9), " +
+                BlockIds.WindmillLarge => $"Großer Windrotor: Rechtsklick mit {Rotors.SailsPerSet} großen Segeln setzt einen Satz an (bis {Rotors.LargeSailSets}, dann {2 * Rotors.LargeSailSets + 1} × {2 * Rotors.LargeSailSets + 1}), " +
                                           $"je Satz bis {Rotors.LargePowerPerSet} Kraft bei vollem Wind; braucht freien Himmel und Platz, sonst brechen die Segel",
                 _ => $"Kraftquelle: {Mechanics.SteamEnginePower}, solange Feuer brennt und Wasser da ist (daneben oder über Rohre von einer Pumpe)",
             });
@@ -926,9 +941,9 @@ public static partial class ItemCatalog
             parts.Add("Neben eine Übertragung stellen; Rechtsklick rückt sie ein (die Übertragung verbindet) oder aus (getrennt)");
         if (FireRules.FuelSeconds(id) is var s and > 0) parts.Add($"Brennstoff für die Feuerstelle ({s:0} s, bis {Heat.FuelTemperature(id):0} °C)");
         if (Casting.Units(new ItemStack(id, 1), out var metal) is var units and > 0)
-            parts.Add($"Im Tiegel: {units} Einheiten {Metals.Name(metal)}{(Metals.ToolOf(id) is not null ? " (neu; abgenutzt weniger, mindestens die Hälfte)" : "")}, schmilzt bei {Heat.MeltPoint(metal):0} °C");
+            parts.Add($"Im Tiegel: {units} Einheiten {Metals.Name(metal)}, schmilzt bei {Heat.MeltPoint(metal):0} °C");
         if (Metals.MoldOf(id) is { } shape)
-            parts.Add($"Rechtsklick auf festen Boden stellt die Form ab; braucht {Casting.CastUnits(shape)} Einheiten flüssiges Metall, hält {WearRules.Lasts(Metals.MoldUses)} Güsse");
+            parts.Add($"Rechtsklick auf festen Boden stellt die Form ab; braucht {Casting.CastUnits(shape)} Einheiten flüssiges Metall{(shape == MoldShape.Anvil ? ", hält nur einen Guss" : "")}");
         if (Forging.SmithMetal(id) is { } smith && !Forging.IsPiece(id))
             parts.Add($"Schmieden: in der Esse (Feld „Erhitzen“) auf mindestens {Forging.WorkableFrom(smith):0} °C bringen und mit Rechtsklick auf den Amboss legen");
         if (Forging.HeatMetal(id) is { } rolled && Forging.SmithMetal(id) is null)
@@ -949,8 +964,8 @@ public static partial class ItemCatalog
         parts.AddRange(Combat.Uses(id));
         if (Tongs.Is(id))
             parts.Add($"In die Hand oder Nebenhand (Taste X tauscht beide): Mit ihr trägt man, was heißer als {Tongs.HotFrom:0} °C ist, ohne sich zu verbrennen und es fallen zu lassen. Rechtsklick auf die Esse holt das erhitzte Stück heraus");
-        if (Hardening.Hardenable(id))
-            parts.Add($"Härten: orange glühend ({Hardening.QuenchFrom:0} bis {Hardening.QuenchTo:0} °C) in Wasser abschrecken, dann über Holzfeuer anlassen");
+        if (Hardening.Quenchable(id))
+            parts.Add($"Härten: orange glühend (ab {Hardening.QuenchFrom:0} °C) in Wasser abschrecken, mit Feuerton hält es länger, ohne Ton wird es schärfer");
         if (Chisels.Is(id))
             parts.Add("In die Hand, einen Hammer in die Nebenhand (Taste X): Linksklick schlägt Würfel aus Gestein, Holz, Brettern und Ziegeln; " +
                       "F wählt die Breite (1, 2, 4 oder 8 Würfel). Herausgeschlagenes kommt nicht zurück");
@@ -982,7 +997,7 @@ public static partial class ItemCatalog
             parts.Add(ArmorRules.IsClothing(armor)
                 ? $"Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({ArmorRules.SlotName(wearSlot)}){(wearSlot < ArmorRules.ClothingFirst + 4 ? ", unter der Rüstung" : "")}; wärmt um {armor.Warmth:0.#} °C"
                     + (armor.Cooling > 0 ? $", gegen Hitze {armor.Cooling:0.#} °C" : "")
-                  + (Garments.Is(id) ? ". Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken" : "")
+                  + (Garments.Is(id) ? ". Wird beim Tragen fadenscheinig und lässt sich mit Nähzeug, Leinen oder Flachszwirn flicken" : "")
                 : $"Anziehen: Umschalt+Klick oder ins Rüstungsfeld ({ArmorRules.SlotName(wearSlot)}), schützt {armor.Protection * 100:0} %");
         // Rehe fressen nichts (sie vermehren sich nicht); Getränke und Gerichte zählen hier nicht als Futter
         var feeds = Creatures.All.Where(c => Farming.IsFeedFor(c.Kind, id)

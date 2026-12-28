@@ -197,7 +197,7 @@ public sealed partial class GameServer
         for (int i = 0; i < content.Length; i++)
         {
             ItemStack want = recipe[i], have = c.Slots[first + i];
-            bool Enough(ItemStack s) => !Cooking.IsPotBucket(s.Id) || Cooking.BucketServes(s, servings);
+            bool Enough(ItemStack s) => !Cooking.IsPotBucket(s.Id) || Cooking.BucketServes(s, servings, Cooking.IsJamRecipe(recipe));
             if (!want.IsEmpty && have.Id == want.Id && have.Count == want.Count && Enough(have))
             {
                 content[i] = have;
@@ -275,7 +275,8 @@ public sealed partial class GameServer
     private bool FetchFuel(BlockContainer c, List<BlockContainer> chests, double need)
     {
         var (chest, slot, _) = chests.SelectMany(x => x.Slots.Select((s, i) => (Chest: x, Slot: i, Stack: s)))
-            .Where(x => !x.Stack.IsEmpty && FireRules.FuelSeconds(x.Stack.Id) > 0 && Heat.FuelTemperature(x.Stack.Id) >= need)
+            .Where(x => !x.Stack.IsEmpty && FireRules.FuelSeconds(x.Stack.Id) > 0 && Heat.FuelTemperature(x.Stack.Id) >= need
+                        && FireRules.HouseholdSeconds(x.Stack.Id) == 0) // Möbel und Laub verheizt man nur selbst
             .OrderBy(x => x.Stack.Id switch
             {
                 ItemIds.Lignite => 0, ItemIds.Coal => 1, ItemIds.Anthracite => 2, ItemIds.Coke => 3, ItemIds.Charcoal => 4, ItemIds.Firewood => 5,

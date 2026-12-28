@@ -24,7 +24,8 @@ public static class CokeTests
         Assert.True(FireRules.IsBlastFuel(ItemIds.Coke), "Koks taugt für den Hochofen");
         Assert.True(Recipes.All.Any(r => r.Output.Id == BlockIds.FireBrickWall && r.Output.Count == 4 && r.Inputs.Count(i => i == ItemIds.FireBrick) == 8),
             "Feuerziegelmauer aus 8 Feuerziegeln, vier Stück");
-        Assert.True(Recipes.All.Any(r => r.Output.Id == BlockIds.CokeOvenDoor && r.Inputs.Count(i => i == ItemIds.IronPlate) == 2), "Koksofentür aus 2 Eisenblechen");
+        Assert.True(!Recipes.All.Any(r => r.Output.Id == BlockIds.CokeOvenDoor) && Forging.All.Any(r => r.Output.Id == BlockIds.CokeOvenDoor && r.Metal == Metal.Iron),
+            "Koksofentür am Amboss aus Eisen");
         Assert.True(ContainerRules.Accepts(ContainerKind.CokeOven, ContainerRules.FuelSlot, ItemIds.Coal)
                     && ContainerRules.Accepts(ContainerKind.CokeOven, ContainerRules.FuelSlot, ItemIds.Lignite)
                     && !ContainerRules.Accepts(ContainerKind.CokeOven, ContainerRules.FuelSlot, ItemIds.Charcoal)

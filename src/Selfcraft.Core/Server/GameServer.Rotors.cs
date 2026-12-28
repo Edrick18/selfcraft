@@ -94,7 +94,9 @@ public sealed partial class GameServer
     private static IEnumerable<ItemStack> SailDrops(RotorState st)
     {
         if (!st.IsWind || st.Level == 0) yield break;
-        yield return new ItemStack(st.Kind == RotorKind.WindSmall ? ItemIds.Sail : ItemIds.LargeSail, st.Level * Rotors.SailsPerSet);
+        ushort sail = st.Kind == RotorKind.WindSmall ? ItemIds.Sail : ItemIds.LargeSail;
+        int most = ItemRegistry.MaxStack(sail);
+        for (int back = st.Level * Rotors.SailsPerSet; back > 0; back -= most) yield return new ItemStack(sail, System.Math.Min(back, most));
     }
 
     /// <summary>
@@ -141,6 +143,8 @@ public sealed partial class GameServer
             why = ""; // „ohne Segel“ sagt schon der Name
         else if (!Rotors.OpenSky(_world, p))
             why = "Steht still: kein freier Himmel.";
+        else if (own == 0 && Rotors.WindAt(_world) < 0.2)
+            why = "Steht still: Flaute.";
         else
             why = $"Gibt {own} Kraft{(Rotors.Turbulent(_world, p, st) ? " (halbiert durch einen anderen Rotor)" : "")}.";
         return Rotors.Describe(st) + "." + (why.Length > 0 ? " " + why : "") + " · " + PowerText(p);

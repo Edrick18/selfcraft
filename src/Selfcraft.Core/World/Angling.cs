@@ -145,8 +145,8 @@ public static class Angling
     public static BaitKind BaitOf(ushort item) => item switch
     {
         ItemIds.Worm => BaitKind.Worm,
-        ItemIds.Dough => BaitKind.Dough,
-        ItemIds.RawMeat or ItemIds.RawPoultry or ItemIds.RawCrab or ItemIds.FrogLegs or ItemIds.Jelly => BaitKind.Meat,
+        _ when Breads.IsDough(item) => BaitKind.Dough,
+        ItemIds.RawMeat or ItemIds.RawPoultry or ItemIds.RawBushmeat or ItemIds.RawCrab or ItemIds.FrogLegs or ItemIds.Jelly => BaitKind.Meat,
         ItemIds.RawMussel => BaitKind.Worm, // weich und klein wie ein Wurm
         ItemIds.RawFillet => BaitKind.SmallFish,
         ItemIds.CopperSpinner => BaitKind.Spinner,

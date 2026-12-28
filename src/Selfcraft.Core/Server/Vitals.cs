@@ -408,7 +408,7 @@ public sealed class Vitals
         damage.Add((amount, cause));
     }
 
-    /// <summary>Isst etwas. Falsch, wenn man schon satt ist.</summary>
+    /// <summary>Isst etwas. Wie in Vintage Story auch satt: dann zählt nur der Nährwert.</summary>
     public bool Eat(FoodInfo food)
     {
         var groups = new float[Nutrients.Length];
@@ -419,7 +419,6 @@ public sealed class Vitals
     /// <summary>Essen mit mehreren Zutaten: Sättigung einmal, Ernährung je Gruppe (Index <see cref="FoodGroup"/>).</summary>
     public bool Eat(float satiety, IReadOnlyList<float> groups)
     {
-        if (Satiety >= MaxSatiety - 1) return false;
         Satiety = System.Math.Min(MaxSatiety, Satiety + satiety);
         _pause = MealPause;
         for (int g = 0; g < Nutrients.Length && g < groups.Count; g++) Nutrients[g] = System.Math.Min(MaxNutrient, Nutrients[g] + groups[g]);

@@ -143,7 +143,7 @@ public partial class InventoryScreen
     private static ushort TabPicture(ItemCategory cat) => cat switch
     {
         ItemCategory.Raw => ItemIds.IronOreChunk,
-        ItemCategory.Food => ItemIds.Bread,
+        ItemCategory.Food => ItemIds.Loaf,
         ItemCategory.Building => BlockIds.Planks,
         ItemCategory.Gear => ItemIds.FlintAxe,
         ItemCategory.Farming => ItemIds.FlaxSeeds,

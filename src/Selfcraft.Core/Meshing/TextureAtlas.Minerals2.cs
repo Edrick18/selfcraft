@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Gen;
 using Selfcraft.Core.World;
 using Texel = (byte R, byte G, byte B, byte A);
@@ -23,6 +24,8 @@ public static partial class TextureAtlas
         Minerals.Tile2CerussiteLump => CerussiteFace(x, y),
         // Auflagen in der Reihenfolge von Minerals.AllOres, dieselbe wie bei den Kacheln oben
         >= Minerals.Tile2Cover0 and <= Minerals.Tile2Cover0 + Minerals.Tile2Sulfur => CoverTexel(k - Minerals.Tile2Cover0, x, y),
+        >= Minerals.Tile2Graded1 and < Minerals.Tile2Graded1 + Minerals.Graded1Count => OreRock(GradedLook(k - Minerals.Tile2Graded1), GradedOres.OfSlot((k - Minerals.Tile2Graded1) % 3), x, y),
+        > Minerals.Tile2Cover0 + Minerals.Tile2Sulfur and <= Minerals.Tile2Cover0 + Minerals.Tile2Sulfur + Minerals.Graded1Count => GradedCover(k - Minerals.Tile2Cover0 - Minerals.Tile2Sulfur - 1, x, y),
         Minerals.Tile2LeadGrain => Tone((112, 120, 142), (Hashing.Unit(9700, x, y, 1) * 2 - 1) * 34), // Bleiglanz in der Waschpfanne: blaugrau, manche Flächen spiegeln
         _ => null,
     };
@@ -44,6 +47,14 @@ public static partial class TextureAtlas
         int seed = OreSeed(LookCerussite) + 60;
         double fibre = Hashing.Unit(seed, x, y >> 3, 2) - 0.5, light = fibre * 30 + (Hashing.Unit(seed, x, y, 8) - 0.5) * 10 + Value(seed + 3, x, y, 8) * 10;
         return Value(seed + 4, x, y * 0.5, 4) > 0.72 ? Rgb(150 + light, 126 + light, 110 + light) : Rgb(204 + light, 214 + light, 232 + light); // kühles Weiß, das sich auch von Sand abhebt
+    }
+
+    private static int GradedLook(int n) => (n / 3) switch { 0 => LookZinc, 1 => LookBismuth, _ => LookChromite };
+
+    private static Texel GradedCover(int n, int x, int y)
+    {
+        var (r, g, b, a) = OreCover(GradedLook(n), GradedOres.OfSlot(n % 3), x, y);
+        return (Clamp(r), Clamp(g), Clamp(b), Clamp(a * 255));
     }
 
     private static Texel CoverTexel(int k, int x, int y)

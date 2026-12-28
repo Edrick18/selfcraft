@@ -27,6 +27,25 @@ public static partial class TextureAtlas
         return Rgb(206 * k, 144 * k, 72 * k);
     }
 
+    /// <summary>Kruste eines Brots aus anderem Getreide: eigener Ton, helle Schnitte, Körner oder Mehlpünktchen.</summary>
+    private static Texel FdCrustOf(int x, int y, int seed, (int R, int G, int B) crust, (int R, int G, int B) cut, (int R, int G, int B) fleck, double share)
+    {
+        double n = FdN(seed, x, y), k = 1 + n * 0.10 + Value(seed + 1, x, y, 8) * 0.07;
+        if ((x + y) % 16 is 0 or 1) return Rgb(cut.R * (1 + n * 0.1), cut.G * (1 + n * 0.1), cut.B * (1 + n * 0.1));
+        if (FdU(seed + 2, x, y) < share) return Rgb(fleck.R, fleck.G, fleck.B);
+        return Rgb(crust.R * k, crust.G * k, crust.B * k);
+    }
+
+    /// <summary>Verkohlt: fast schwarz, mit Rissen, in denen noch Braun steht, und grauer Asche.</summary>
+    private static Texel FdCharred(int x, int y)
+    {
+        var c = Cells(8821, x + 0.5, y + 0.5, 6);
+        double k = 1 + FdN(8822, x, y) * 0.18;
+        if (c.D2 - c.D1 < 0.9) return Rgb(96 * k, 54 * k, 28 * k);
+        if (FdU(8823, x, y) < 0.05) return Rgb(120, 112, 104);
+        return Rgb(44 * k, 32 * k, 26 * k);
+    }
+
     /// <summary>Oberseite des Laibs: dunkle Kruste mit schrägen, aufgeplatzten Schnitten und Mehl.</summary>
     private static Texel FdCrustLoaf(int x, int y)
     {

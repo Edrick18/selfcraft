@@ -41,19 +41,26 @@ public partial class Probe
         var large = At(5, 4, 2);
         parts.Add((small, BlockIds.WaterWheel)); // Achse X
         parts.Add((large, Rotors.Make(RotorKind.WaterLarge, 0, Rotors.LargeWheelStages)));
-        // Windrotoren auf Pfosten mit Achse dahinter, frei bis zum Himmel
-        var windSmall = At(10, -4, 4);
-        var windLarge = At(10, 4, 6);
+        // Windrotoren auf Pfosten mit Achse dahinter, frei bis zum Himmel; die vollen Segel reichen 5 und 10 Blöcke weit und brauchen Platz
+        var windSmall = At(10, -10, 7);
+        var windLarge = At(10, 6, 12);
+        for (int sd = -17; sd <= 18; sd++)
+        for (int up = 0; up <= 30; up++)
+        {
+            parts.Add((At(10, sd, up), BlockIds.Air));
+            if (up < 12) parts.Add((At(11, sd, up), BlockIds.Air));
+        }
+        parts.Add((At(11, -10, -1), BlockIds.Stone));
         parts.Add((windSmall, Rotors.Make(RotorKind.WindSmall, 0, Rotors.SmallSailSets)));
         parts.Add((windLarge, Rotors.Make(RotorKind.WindLarge, 0, Rotors.LargeSailSets)));
-        parts.Add((At(11, -4, 4), BlockIds.Axle));
-        parts.Add((At(11, 4, 6), BlockIds.Axle));
-        for (int up = 0; up < 4; up++) parts.Add((At(11, -4, up), BlockIds.Planks));
-        for (int up = 0; up < 6; up++) parts.Add((At(11, 4, up), BlockIds.Planks));
-        for (int up = 13; up <= 56; up++)
+        parts.Add((At(11, -10, 7), BlockIds.Axle));
+        parts.Add((At(11, 6, 12), BlockIds.Axle));
+        for (int up = 0; up < 7; up++) parts.Add((At(11, -10, up), BlockIds.Planks));
+        for (int up = 0; up < 12; up++) parts.Add((At(11, 6, up), BlockIds.Planks));
+        for (int up = 31; up <= 60; up++)
         {
-            parts.Add((At(10, -4, up), BlockIds.Air));
-            parts.Add((At(10, 4, up), BlockIds.Air));
+            parts.Add((At(10, -10, up), BlockIds.Air));
+            parts.Add((At(10, 6, up), BlockIds.Air));
         }
         // Feuerstellen in einer Reihe vor dem Spieler: im Bau mit zwei Scheiten, fertig, brennend, Glut
         parts.Add((At(2, -2), Firepits.BuildBlock(2)));
@@ -129,7 +136,7 @@ public partial class Probe
         await Seconds(0.3);
 
         s.Player.Body.Position = new Vec3d(feet.X - 4.5, feet.Y, feet.Z + 0.5);
-        s.Player.Body.Pitch = 0.32;
+        s.Player.Body.Pitch = 0.45;
         await Seconds(1.2);
         Shot("76_windrotoren");
 

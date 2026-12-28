@@ -69,6 +69,7 @@ public static class BeastStockTests
                         a.Poll(_ => { }); // sonst staut sich, was der Server schickt
                         Assert.True(server.HealthForTest("Anna") > 0, "Anna lebt, um Tote erscheinen keine Tiere");
                         server.SetHealthForTest("Anna", 100); // drei Tage im Freien: sie verhungert und erfriert nicht
+                        server.SetBodyTemperatureForTest("Anna", 37); // auch im Eisland ohne Kleidung
                         var c = server.CensusForTest();
                         (prey, grazers, wolves, counts, most) = (prey + c.Prey, grazers + c.Grazers, wolves + c.Hunters, counts + 1, System.Math.Max(most, c.Grazers + c.Hunters));
                         if (c.Hunters > 0) present++;

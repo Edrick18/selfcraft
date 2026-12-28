@@ -100,6 +100,8 @@ public partial class Probe
         // Erstarren lassen und herausnehmen
         await Until(() => server.MoldAt(pickSpot).Temperature < Heat.MeltPoint(Metal.Copper) && server.MoldAt(ingotSpot).Temperature < Heat.MeltPoint(Metal.Copper),
             30, "Kupfer erstarrt");
+        server.SetFireTemperatureForTest(pickSpot, 190); // herausnehmen geht erst unter 200 °C
+        server.SetFireTemperatureForTest(ingotSpot, 190);
         int picksBefore = Count(Metals.Tool(Metal.Copper, MetalTool.Pickaxe)), ingotsBefore = Count(Metals.Ingot(Metal.Copper));
         s.Client.SendChat("/gib stick 1"); // der Stiel der Spitzhacke
         await Until(() => Count(ItemIds.Stick) > 0, 3, "ein Stock");
@@ -111,7 +113,7 @@ public partial class Probe
         await Until(() => Count(pick) > picksBefore && Count(ingot) > ingotsBefore, 3, "Spitzhacke und Barren herausgenommen");
         var hot = s.Client.Inventory.Snapshot().Where(x => x.Id == ingot).OrderByDescending(x => x.Data).First();
         Note($"Herausgenommen: {ItemRegistry.Describe(hot)}, {ItemRegistry.Describe(s.Client.Inventory.Snapshot().First(x => x.Id == pick))}");
-        if (hot.Data < Heat.GlowFrom) Fail("Der Barren kommt nicht glühend aus der Form");
+        if (hot.Data < Heat.ColdBelow) Fail("Der Barren kommt nicht heiß aus der Form");
         s.SetInventoryOpen(true);
         await Seconds(0.6);
         Shot("56_gegossen");

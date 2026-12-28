@@ -173,8 +173,9 @@ public sealed class ClothingPack : ContentPack
                 "Bis sie halb abgenutzt ist, wärmt sie voll, danach immer weniger; Imkerkleidung hält dann auch weniger Stiche ab.",
                 "Kleidung zerfällt nie: Auch ein Fetzen lässt sich noch flicken."),
             LexiconPart.Heading("Flicken"),
-            LexiconPart.Text($"Mit dem Nähzeug am Mauszeiger auf das Kleidungsstück klicken, im Inventar oder am Körper. Das bessert den Zustand um {Garments.MendShare * 100:0} % aus und "
-                + $"kostet {Garments.MendUses} Anwendungen des Nähzeugs. Rüstung flickt man weiter am Rüstungsständer."),
+            LexiconPart.Text($"Mit dem Flickzeug am Mauszeiger auf das Kleidungsstück klicken, im Inventar oder am Körper; es wird dabei verbraucht. Nähzeug bessert den Zustand um "
+                + $"{Garments.MendShare * 100:0} % aus, Leinen um {Garments.MendStrength(ItemIds.Linen) * 100:0} %, Flachszwirn um {Garments.MendStrength(ItemIds.Cordage) * 100:0} %. "
+                + "Rüstung flickt man weiter am Rüstungsständer."),
             LexiconPart.Recipes(ItemIds.SewingKit),
             LexiconPart.Heading("Holz und Bärenfell"),
             LexiconPart.Text("Der Behelfspanzer aus Holzscheiten, Trockengras und Zwirn ist die erste Rüstung, Holzlamellen decken alle Stellen. Beim Zerlegen eines "

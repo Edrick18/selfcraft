@@ -26,7 +26,7 @@ public static class WreckTests
     }
 
     /// <summary>Was in einem Bauwerk stehen darf, obwohl es sonst unter die Regel fiele (Vorgabe): Vorratsgefäß, Futtertrog, Feuerstelle, Lehmmauer (die rissige macht nur das Wetter), Kohle, alte Truhe.</summary>
-    private static bool Stays(ushort id) => id is BlockIds.Vessel or BlockIds.Trough or BlockIds.Campfire or BlockIds.DaubWattleCracked or BlockIds.CharcoalPile || RuinChests.Is(id);
+    private static bool Stays(ushort id) => MachineFacings.Base(id) == BlockIds.Trough || id is BlockIds.Vessel or BlockIds.Campfire or BlockIds.DaubWattleCracked or BlockIds.CharcoalPile || RuinChests.Is(id);
 
     /// <summary>Was man von der leeren Hand aus ganz ohne Metall bekommt: Steinzeit und einfache Töpferei.</summary>
     private static readonly Lazy<Reach> StoneAge = new(() => new Reach(id => id is ItemIds.Crucible or ItemIds.Bloom || Metals.IngotMetal(id) is not null));

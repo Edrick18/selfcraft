@@ -43,7 +43,8 @@ public static class DryingTests
         }
         Rising(ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.DriedMeat, ItemIds.SmokedMeat, ItemIds.CuredMeat);
         Rising(ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.DriedMeat, ItemIds.SmokedPoultry);
-        Rising(ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.DriedFish, ItemIds.SmokedFish, ItemIds.CuredFish);
+        Rising(ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.DriedFish, ItemIds.SmokedFish);
+        Assert.Equal(Days(ItemIds.SmokedFish), Days(ItemIds.CuredFish), "Räucherfisch hält wie Pökelfisch (Vintage Story)");
         static float Fills(ushort id) => ItemRegistry.Get(id).Food!.Satiety;
         Assert.True(Fills(ItemIds.RawMeat) < Fills(ItemIds.DriedMeat) && Fills(ItemIds.DriedMeat) < Fills(ItemIds.CookedMeat), "sättigt etwas weniger als gebraten");
         Assert.True(Fills(ItemIds.RawFillet) < Fills(ItemIds.DriedFish) && Fills(ItemIds.DriedFish) < Fills(ItemIds.FriedFillet), "auch der Fisch");

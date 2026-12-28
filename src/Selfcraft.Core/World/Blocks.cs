@@ -178,6 +178,7 @@ public static partial class BlockIds
     public const ushort WindmillLarge = 200;          // großer Windrotor aus Eisen (Gegenstand), Achse X
     public const ushort RotorLast = 209;
     public const ushort WheelBuildFirst = 18100, WheelBuildLast = 18109; // kleines Wasserrad im Bau (liefert Paket Schutz, in dessen Bereich die Nummern liegen)
+    public const ushort SailFirst = 18400, SailLast = 18417; // Windrotoren mit mehr Segelsätzen (liefert die Hülle Classes, in deren Bereich die Nummern liegen)
     public const ushort FirepitBuild1 = 210;          // Feuerstelle im Bau mit 1, 2, 3 Feuerholz (210–212)
 
     // Vintage-Treue 5: Kraftweg mit gerichteten Achsen und Winkelgetrieben (siehe PowerNet)

@@ -17,8 +17,8 @@ public static class WetnessTests
         Assert.Equal(0.0, WetRules.Chill(0.1), "kaum feucht spürt man nicht");
         Assert.True(System.Math.Abs(WetRules.Chill(1) - 13.5) < 1e-9, "durchnässt 13,5 °C kälter");
         Assert.Equal("trocken, etwas nass, nass, durchnässt", string.Join(", ", new[] { 0.05, 0.3, 0.6, 0.9 }.Select(WetRules.Word)), "Wörter");
-        Assert.True(WetRules.HatProtection(ItemIds.StrawHat) == 0.85 && WetRules.HatProtection(ItemIds.BeeHat) == 0.85 && WetRules.HatProtection(ItemIds.FurHat) == 0.5
-                    && WetRules.HatProtection(ItemIds.LinenHood) == 0, "Hüte");
+        Assert.True(WetRules.RainProtection(ItemIds.StrawHat) == 0.85 && WetRules.RainProtection(ItemIds.BeeHat) == 0.85 && WetRules.RainProtection(ItemIds.FurHat) == 0.5
+                    && WetRules.RainProtection(ItemIds.LinenHood) == 0.5 && WetRules.RainProtection(ItemIds.FurCoat) == 0, "Hüte und Kapuze");
     }
 
     [Test]

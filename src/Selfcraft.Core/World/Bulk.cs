@@ -56,6 +56,7 @@ public static class Bulk
         new("Sprengkörper", id => Content.Blasting.Bombs.Of(id) is not null, id => One(Fit(id))),
         new("Obstbaumholz", id => Content.Orchard.FruitTrees.IsWood(id) && Content.Orchard.FruitTrees.FormOf(id) <= Content.Orchard.FruitForm.AlongZ, id => One(Fit(id))),
         new("Wegweiser", Content.WritingIds.IsSignpost, id => One(BoxOf(id))),
+        new("Steinsargdeckel", id => id == Content.OreIds.StoneCoffinLid, id => One(BoxOf(id))),
         new("Leitern", Ladders.Is, id => One(BoxOf(id))), // Vintage Story: 3 dick an der Wand, oben darauf steht man, klettern geht davor (Ladders)
 
         // ---------------- fest, aber kleiner als ein Block ----------------

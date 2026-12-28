@@ -104,8 +104,8 @@ Klima (°C)
 	Climate (°C)
 Herden, Milch und Hühner
 	Herds, milk and chickens
-Wildschweine, Schafe, Ziegen, Auerochsen, Rehe und Wölfe leben in Herden. Manche Tiere kannst du halten, füttern und vermehren.
-	Wild boar, sheep, goats, aurochs, roe deer and wolves live in herds. Some animals can be kept, fed and bred.
+Wildschweine, Schafe, Ziegen, Auerochsen, Rehe und Wölfe leben in Herden. Manche Tiere kannst du halten, füttern und vermehren, auch Hasen und Kaninchen.
+	Wild boar, sheep, goats, aurochs, deer and wolves live in herds. Some animals can be kept, fed and bred, hares and rabbits too.
 Männchen erkennst du von Weitem: den Hirsch am Geweih (beim Rentier trägt auch die Kuh eines), den Widder an den Schneckenhörnern, den Bock an langen Hörnern und Bart, den Keiler am dunklen Fell mit Hauern und Kamm, den Stier am schwarzbraunen Fell mit hellem Rückenstrich, den Hahn am bunten Gefieder. Frischlinge sind gestreift, Kitze getupft.
 	You can tell the males from afar: the stag by its antlers (among reindeer the cow has them too), the ram by its curled horns, the billy goat by its long horns and beard, the boar by its dark coat with tusks and crest, the bull by its black-brown coat with a pale stripe down the back, the rooster by its colorful plumage. Piglets are striped, fawns are spotted.
 Halten
@@ -132,18 +132,20 @@ Füttern und vermehren
 Futter auf den Boden werfen (Q) oder in einen Futtertrog legen. Wölfe fressen nur vom Boden.
 	Throw feed on the ground (Q) or put it in a feeding trough. Wolves only eat from the ground.
 # {0} HandFed.Many, {1} Chickens.TroughPortions
-In den Trog kommt mit Rechtsklick eine Portion, mit Strg {0}; {1} passen hinein, alle von einer Sorte. Die leere Hand nimmt den Rest wieder heraus.
-	Right-click puts one portion in the trough, with Ctrl {0}; it holds {1}, all of one kind. Your empty hand takes the rest back out.
+In den Trog kommt mit Rechtsklick ein Stück, mit Strg {0}; alle von einer Sorte. Er fasst {1} Portionen: je 2 Stück oder 8 Trockengras. Die leere Hand nimmt den Rest wieder heraus.
+	Right click puts one piece into the trough, with Ctrl {0}; all of one kind. It holds {1} portions: 2 pieces or 8 dry grass each. An empty hand takes the rest back out.
+Schwein, Schaf, Ziege und Rind nehmen aus dem Trog je Mahlzeit eine ganze Portion, Huhn und Hase nur ein Stück. Trockengras fressen Schaf, Ziege und Rind, nur aus dem Trog.
+	Pigs, sheep, goats and cattle take a whole portion from the trough per meal, chickens and hares only one piece. Sheep, goats and cattle eat dry grass, but only from the trough.
 Tiere nehmen zuerst, was auf dem Boden liegt. Kommen sie nicht heran, etwa weil es hinter dem Zaun liegt, gehen sie nach kurzer Zeit zum Trog.
 	Animals first take what is lying on the ground. If they can't get to it, for example because it is behind the fence, they go to the trough after a short while.
-Pastinaken fressen Schweine, Schafe, Ziegen und Rinder nicht, Ziegen auch keinen Reis.
-	Pigs, sheep, goats and cattle don't eat parsnips, and goats don't eat rice either.
+Pastinaken und Reis fressen Schweine, Schafe, Ziegen und Rinder nicht.
+	Pigs, sheep, goats and cattle do not eat parsnips or rice.
 Ein Weibchen braucht genug Futter und ein erwachsenes Männchen in der Nähe (10 Blöcke). Dann wird es trächtig; nach der Tragzeit kommen die Jungen.
 	A female needs enough feed and a grown male nearby (10 blocks). Then she becomes pregnant; the young arrive after the gestation period.
 Rechtsklick auf ein Tier zeigt Art, Generation, Zustand und ob es trächtig ist. Rehe vermehren sich nicht in Gefangenschaft.
 	Right-click an animal to see its kind, generation, condition and whether it is pregnant. Roe deer do not breed in captivity.
-Melken (Ziegen und Kühe)
-	Milking (goats and cows)
+Melken (Ziegen, Schafe und Kühe)
+	Milking (goats, sheep and cows)
 # {0} Livestock.MilkSeconds:0, {1} Livestock.MilkLiters:0
 Leeren Holzeimer in die Hand, auf das Weibchen blicken und die rechte Taste {0} Sekunden halten: {1} Liter.
 	Take an empty wooden bucket in hand, look at the female and hold the right mouse button for {0} seconds: {1} {1?liter|liters}.
@@ -170,14 +172,14 @@ Rechtsklick auf ein Huhn zeigt Art, Generation und ob es satt genug zum Legen is
 	Right-click a chicken to see its kind, generation and whether it is fed well enough to lay.
 Milch, Quark und Käse
 	Milk, curd and cheese
-# {0} Dairy.CurdHours:0, {1} Dairy.LitersPerQuark
-Milch ins Fass gießen. Nach {0} Stunden liegt Quark im Ergebnisfeld ({1} Liter je Stück).
-	Pour milk into a barrel. After {0} hours there is curd in the result slot ({1} liters each).
+# {0} Dairy.CurdLiters, {1} Dairy.CurdHours:0, {2} Dairy.QuarkPerBatch, {3} Dairy.CurdLiters
+Mindestens {0} Liter Milch ins Fass gießen und ein Stück Eingelegtes hineinlegen. Nach {1} Stunden liegen {2} Quark im Ergebnisfeld, je {3} Liter und Stück Eingelegtes.
+	Pour at least {0} liters of milk into the barrel and put in a piece of pickled food. After {1} hours, {2} curd lie in the output slot, per {3} liters and piece of pickled food.
 # {0} Farming.ShelfLifeDays(ItemIds.BucketMilk):0
 Im Eimer wird Milch nach etwa {0} Tagen schlecht, und Umfüllen macht sie nicht wieder frisch. Im Edelstahltank altert sie nicht.
 	Milk in a bucket goes bad after about {0} days, and pouring it into something else does not make it fresh again. In a stainless steel tank it does not age.
-Leg ein Leinen auf den Boden oder einen Tisch, nimm 4 Quark in die Hand und halte die rechte Taste, bis die Molke heraus ist. Mit 2 Salz aus dem Gepäck gibt das 4 Laibe frischen Käse, und das Leinen kannst du wieder nehmen.
-	Lay a linen cloth on the ground or on a table, take 4 curd in hand and hold the right mouse button until the whey has run out. With 2 salt from your inventory this gives 4 loaves of fresh cheese, and you can take the linen back.
+Leg ein Leinen auf den Boden oder einen Tisch, nimm 4 Quark in die Hand und halte die rechte Taste, bis die Molke heraus ist. Mit 10 Salz aus dem Gepäck gibt das 4 Laibe frischen Käse, und das Leinen kannst du wieder nehmen.
+	Lay a linen on the ground or a table, take 4 curd in your hand and hold the right button until the whey is out. With 10 salt from your pack this gives 4 wheels of fresh cheese, and you can take the linen back.
 # {0} NameOf(ItemIds.CheeseYoung), {1} Dairy.RipenMinutes / (24 * 60)
 {0} in Truhe oder Gefäß im Keller reift in {1} Tagen zu Käse.
 	{0} in a chest or storage jar in the cellar ripens into cheese in {1} days.
@@ -195,7 +197,7 @@ Ein Fenster mit der Ausbeute öffnet sich. Rechtsklick öffnet es wieder, falls 
 Ist alles genommen, bleiben Knochen liegen: Rechtsklick sammelt sie auf.
 	Once everything has been taken, bones are left: right-click to gather them up.
 # {0} Remains.CarcassDays:0, {1} Remains.BonesDays:0
-Ein liegen gelassener Kadaver ist nach {0} Tag zu Knochen verwest; Knochen verschwinden nach {1} Tagen.
+Ein liegen gelassener Kadaver ist nach {0} Tagen zu Knochen verwest; Knochen verschwinden nach {1} Tagen.
 	A carcass left lying around rots to bones after {0} {0?day|days}; bones disappear after {1} {1?day|days}.
 Was man bekommt
 	What you get

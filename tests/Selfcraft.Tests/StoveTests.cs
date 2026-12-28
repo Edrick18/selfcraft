@@ -827,22 +827,23 @@ public static class StoveTests
     }
 
     [Test]
-    public static void MilkBucketStaysWhileItHasEnoughAndIsSwappedThen()
+    public static void HoneyBucketStaysWhileItHasEnoughAndIsSwappedThen()
     {
         using var g = new Game();
         var range = g.Place(4, 0, Stove("jack_range"));
-        var milk = Barrels.Bucket(ItemIds.MilkLiquid, 5);
-        g.Learn(range, S(ItemIds.CookingPot), S(ItemIds.Flour, 2), S(ItemIds.Flour, 2), milk);
-        Assert.Equal(3, Barrels.LitersIn(g.Slots(range)[Stoves.ContentFirstA + 2]), "zwei Liter für zwei Portionen");
-        var chest = g.Chest(5, 0, S(ItemIds.CookingPot, 3), S(ItemIds.Flour, 8), Barrels.Bucket(ItemIds.MilkLiquid, 5), S(ItemIds.Coal, 5));
+        var honey = Barrels.Bucket(ItemIds.HoneyLiquid, 2);
+        g.Learn(range, S(ItemIds.CookingPot), S(ItemIds.Flour, 2), S(ItemIds.Flour, 2), honey);
+        Assert.Equal(1, Barrels.LitersIn(g.Slots(range)[Stoves.ContentFirstA + 2]), "ein Liter für zwei Portionen, aufgerundet");
+        var chest = g.Chest(5, 0, S(ItemIds.CookingPot, 3), S(ItemIds.Flour, 8), Barrels.Bucket(ItemIds.HoneyLiquid, 5), S(ItemIds.Coal, 5));
         g.Engine(3, 0);
         g.Wait(() => g.Slots(range)[Stoves.FuelSlot].Id == ItemIds.Coal, "Brennstoff");
         g.Server.LightForTest(range);
         ushort porridge = Cooking.PotMeal(MealKind.Porridge);
         g.Wait(() => g.In(chest, porridge) == 3 && g.Range(range).Waiting.Contains(ItemRegistry.Get(ItemIds.Flour).Name), "drei Breie, dann fehlt Mehl", 60000);
-        int Liters(BlockPos pos) => g.Slots(pos).Where(x => x.Id == ItemIds.BucketMilk).Sum(Barrels.LitersIn);
-        Assert.True(Liters(chest) + Liters(range) == 10 - 3 * 2 && g.In(chest, ItemIds.BucketMilk) + g.In(range, ItemIds.BucketMilk) == 2,
-            $"Milch: {Liters(chest)} l in der Kiste, {Liters(range)} l am Herd");
+        int Liters(BlockPos pos) => g.Slots(pos).Where(x => x.Id == ItemIds.BucketHoney).Sum(Barrels.LitersIn);
+        Assert.True(Liters(chest) + Liters(range) == 4 && g.In(chest, ItemIds.BucketHoney) + g.In(range, ItemIds.BucketHoney) == 1
+                    && g.In(chest, ItemIds.Bucket) + g.In(range, ItemIds.Bucket) == 1,
+            $"Honig: {Liters(chest)} l in der Kiste, {Liters(range)} l am Herd");
     }
 
     [Test]

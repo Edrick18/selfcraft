@@ -27,11 +27,17 @@ namespace Selfcraft.Core.Items
         /// <summary>So viele Spielstunden Tragen nutzen ein Stück ganz ab (Vintage Story).</summary>
         public const double WearHours = 1296;
 
-        /// <summary>So viel vom Zustand gibt einmal Flicken zurück (Vintage Story, clothingRepairStrength).</summary>
+        /// <summary>So viel vom Zustand gibt das Nähzeug zurück (Vintage Story, clothingRepairStrength); es ist danach verbraucht.</summary>
         public const double MendShare = 0.75;
 
-        /// <summary>So viele Anwendungen des Nähzeugs kostet einmal Flicken.</summary>
-        public const int MendUses = 20;
+        /// <summary>Womit man flickt und wie viel ein Stück davon zurückgibt (Vintage Story): Nähzeug 75 %, Leinen 50 %, Flachszwirn 10 %.</summary>
+        public static double MendStrength(ushort item) => item switch
+        {
+            ItemIds.SewingKit => MendShare,
+            ItemIds.Linen => 0.5,
+            ItemIds.Cordage => 0.1,
+            _ => 0,
+        };
 
         /// <summary>
         /// Kälte- und Hitzewert der neuen Stücke in °C: so viel Kälte hält ein Stück ab, so viel Hitze. Beide stehen auch in
@@ -90,8 +96,8 @@ namespace Selfcraft.Core.Items
         public static bool Mendable(ItemStack s) => !s.IsEmpty && s.Count == 1 && Is(s.Id) && s.Data > 0;
 
         /// <summary>Das Stück nach einmal Flicken.</summary>
-        public static ItemStack Mended(ItemStack s) => ItemRegistry.Armor(s.Id) is { } a
-            ? s with { Data = System.Math.Max(0, s.Data - (int)System.Math.Ceiling(a.Durability * MendShare)) }
+        public static ItemStack Mended(ItemStack s, double share = MendShare) => ItemRegistry.Armor(s.Id) is { } a
+            ? s with { Data = System.Math.Max(0, s.Data - (int)System.Math.Ceiling(a.Durability * share)) }
             : s;
 
         /// <summary>Wie ein Stück aussieht: die Stufen aus Vintage Story in eigenen Worten.</summary>

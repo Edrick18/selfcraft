@@ -17,7 +17,7 @@ public static partial class ItemIds
 /// <summary>
 /// Gerben wie in Vintage Story: Rohfell liegt in Kalkwasser, bis die Haare lose sind, wird am Boden geschabt, kommt erst in schwache, dann in starke Gerbbrühe
 /// und ist nach gut acht Spieltagen Leder. Mengen und Zeiten der Schritte sind die des Vorbilds (Fassung 1.22.7, <c>recipes/barrel/leather</c>). Anders sind
-/// zwei Zutaten, die es dort nur vereinfacht gibt: Kalkwasser kommt aus Löschkalk (gemahlener Kalkstein löst keine Haare), und statt eines ganzen Stamms gerben
+/// eine Zutat: Statt eines ganzen Stamms gerben
 /// dessen Rinde oder Eicheln. Alle Fassrezepte stehen in <see cref="Barrels.All"/>.
 /// </summary>
 public static class Tanning
@@ -52,6 +52,7 @@ public static class Tanning
 
     public static IEnumerable<Barrels.Recipe> BarrelRecipes() =>
     [
+        new(ItemIds.WaterLiquid, ItemIds.Lime, 1, ItemIds.LimeWater, 0, 1), // Vintage Story: 1 l Wasser und 1 Kalk sind sofort Kalkwasser
         new(ItemIds.LimeWater, ItemIds.Hide, 1, 0, ItemIds.SoakedHide, 1, LitersPerHide, LimeHours),
         new(ItemIds.WaterLiquid, ItemIds.OakSeed, AcornsPerLiter, ItemIds.WeakTan, 0, 1, Hours: BrewHours),
         new(ItemIds.WaterLiquid, ItemIds.OakBark, 1, ItemIds.WeakTan, 0, 1, LitersPerBark, BrewHours),

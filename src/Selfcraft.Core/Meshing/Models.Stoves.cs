@@ -748,6 +748,7 @@ public static partial class Models
         switch (id)
         {
             case ItemIds.RawMeat:
+            case ItemIds.RawBushmeat:
                 return
                 [
                     new(-1.7f, 0, -1.2f, 1.5f, 0.9f, 1.2f, FillingTile(id)),

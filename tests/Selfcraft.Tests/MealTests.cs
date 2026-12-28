@@ -50,22 +50,35 @@ public static class MealTests
     {
         var jam = Cook(S(ItemIds.Berries, 5), S(ItemIds.Grapes, 5), Honey(3));
         Assert.True(jam.Meal == MealKind.Jam && jam.Servings == 5, $"Beeren, Trauben, Honig ({jam.Problem})");
-        Assert.Equal(3, Cooking.LitersFor(ItemIds.BucketHoney, 5), "ein Liter Honig für zwei Portionen, aufgerundet");
+        Assert.Equal(2, Cooking.LitersFor(ItemIds.BucketHoney, 5), "0,4 Liter Honig je Portion Marmelade, aufgerundet");
+        Assert.Equal(1, Cooking.LitersFor(ItemIds.BucketHoney, 5, jam: false), "0,2 Liter obendrauf");
         Assert.Equal(5, Cooking.LitersFor(ItemIds.BucketWater, 5), "Wasser: ein Liter je Portion");
         var bowl = new ItemStack(Cooking.BowlMeal(MealKind.Jam), 1, 0, jam.Mix);
         Assert.Equal("Marmelade aus Beeren und Trauben", Cooking.DishName(bowl), "der Honig steht nicht im Namen");
         var n = Cooking.NourishmentOf(bowl);
-        Assert.True(Near(n.Satiety, 440) && Near(n.Groups[(int)FoodGroup.Fruit], 440), $"zweimal Obst und Honig ({n.Satiety})");
-        Assert.Equal(45.0, Cooking.ShelfLifeDays(MealKind.Jam), "Marmelade: 45 Tage");
+        Assert.True(Near(n.Satiety, 400) && Near(n.Groups[(int)FoodGroup.Fruit], 400), $"zweimal Obst und Honig ({n.Satiety})");
+        Assert.Equal((1080 + 180) / 24.0, Cooking.ShelfLifeDays(MealKind.Jam), "Marmelade: 1080 und 180 Stunden wie in Vintage Story");
         Assert.True(Cooking.ShelfLifeDays(MealKind.Soup) == Cooking.ShelfLifeDays(MealKind.MeatStew), "Suppe wie Eintopf");
 
         string Problem(params ItemStack[] slots) => Cook(slots) is { Meal: null } r ? r.Problem : "gekocht";
         Assert.True(Problem(Honey()).Contains("fehlt Obst"), "Honig allein");
         Assert.True(Problem(S(ItemIds.Berries), Honey()).Contains("zwei Felder"), "ein Feld Obst ist zu wenig");
         Assert.True(Problem(S(ItemIds.Berries), S(ItemIds.Berries)).Contains("Honig"), "Obst allein: es fehlt der Honig");
-        Assert.True(Problem(S(ItemIds.Berries, 5), S(ItemIds.Berries, 5), Honey(2)).Contains("3 l Honig"), "zu wenig Honig");
+        Assert.True(Problem(S(ItemIds.Berries, 5), S(ItemIds.Berries, 5), Honey(1)).Contains("2 l Honig"), "zu wenig Honig");
         Assert.True(Problem(S(ItemIds.Berries), S(ItemIds.Berries), S(ItemIds.Carrot), Honey()).Contains("nur Obst"), "Möhren gehören nicht hinein");
-        Assert.True(Problem(S(ItemIds.Berries), Honey(), Water()) != "gekocht" && Problem(S(ItemIds.Wheat), S(ItemIds.Wheat), Honey()) != "gekocht", "Honig nur in Marmelade");
+        Assert.True(Problem(S(ItemIds.Berries), Honey(), Water()) != "gekocht", "kein Honig in die Suppe");
+        // Vintage Story: Honig obendrauf auf Brei und Fleischeintopf, im Namen genannt und halb so viel wie in der Marmelade
+        var sweet = Cook(S(ItemIds.Wheat, 2), S(ItemIds.Wheat, 2), Honey());
+        Assert.True(sweet.Meal == MealKind.Porridge, $"Brei mit Honig ({sweet.Problem})");
+        var porridge = new ItemStack(Cooking.BowlMeal(MealKind.Porridge), 1, 0, sweet.Mix);
+        Assert.True(Cooking.HasHoney(porridge) && Cooking.DishName(porridge).EndsWith("und Honig") && Near(Cooking.NourishmentOf(porridge).Groups[(int)FoodGroup.Fruit], Cooking.HoneySatiety / 2),
+            Cooking.DishName(porridge) + " " + Cooking.NourishmentOf(porridge).Satiety);
+        Assert.True(Cook(S(ItemIds.RawMeat), S(ItemIds.RawMeat), S(ItemIds.Grapes), Honey()) is { Meal: MealKind.MeatStew }, "Fleischeintopf mit Obst und Honig");
+        Assert.True(Problem(S(ItemIds.RawMeat), S(ItemIds.RawMeat), S(ItemIds.Wheat)) != "gekocht", "kein Getreide in den Fleischeintopf");
+        Assert.True(Problem(S(ItemIds.Carrot), S(ItemIds.Carrot), S(ItemIds.Egg)) != "gekocht", "Gemüseeintopf nur aus Gemüse");
+        Assert.True(Cook(S(ItemIds.Egg), S(ItemIds.Egg), S(ItemIds.Cheese)) is { Meal: MealKind.ScrambledEggs }, "Rührei mit Käse");
+        Assert.True(Problem(S(ItemIds.Egg), S(ItemIds.Egg), S(ItemIds.RawMeat)) != "gekocht", "Rührei ohne Fleisch");
+        Assert.True(!Cooking.IsIngredient(ItemIds.BucketMilk), "Milch kommt nicht in den Topf");
         Assert.Equal(1, ContainerRules.SlotLimit(ContainerKind.Campfire, ItemIds.BucketHoney, Casting.ContentFirst), "Honigeimer stapeln sich nicht");
         Assert.True(Cook(S(ItemIds.Wheat, 2), S(ItemIds.Wheat, 2), S(ItemIds.Grapes, 2)) is { Meal: MealKind.Porridge }, "Trauben gehen auch in den Brei");
     }
@@ -92,6 +105,7 @@ public static class MealTests
             "Gifthäubling", "Moosbeeren", // 82 und 83
             "Rosenäpfeln", "Rotäpfeln", "Gelbäpfeln", "Kirschen", "Mangos", "Oliven", "Orangen", "Pfirsichen", "Birnen", "Brotfrüchten", "Litschis", "Granatäpfeln", // Obstbäume, 84 bis 95
             "Blauschimmelkäse", // 96
+            "Pökelgeflügel", "Raubtierfleisch", "Raubtierpökelfleisch", "eingelegtem Soja", // Speisen der zweiten Reihe, 97 bis 100
         ];
         using var table = ShroomLore.Enter(ShroomLoreTests.AsInTable); // jede Welt mischt die Namen der Pilze, hier zählt der Platz ihrer Art
         var names = Cooking.PantryNames;

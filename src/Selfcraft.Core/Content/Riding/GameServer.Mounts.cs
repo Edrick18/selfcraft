@@ -77,12 +77,11 @@ public sealed partial class GameServer
             }
             goal = food.Body.Position;
         }
-        else if (NearestContainer(ContainerKind.Trough, pos, Chickens.TroughRange, c => c.Slots[0].Count > 0 && Eats(c.Slots[0].Id)) is { } trough)
+        else if (NearestContainer(ContainerKind.Trough, pos, Chickens.TroughRange, c => TroughFeeds(c, kind, id => Livestock.EatsFromTrough(kind, id))) is { } trough)
         {
             if (HorizontalDistance(trough.Pos.Center, pos) < 1.5)
             {
-                trough.Slots[0] = trough.Slots[0].WithCount(trough.Slots[0].Count - 1);
-                UpdateViewers(trough);
+                EatFromTrough(trough, kind);
                 CalfAte(e, b);
                 return true;
             }

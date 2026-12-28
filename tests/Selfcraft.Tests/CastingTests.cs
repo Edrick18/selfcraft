@@ -26,19 +26,15 @@ public static class CastingTests
         Assert.True(Casting.Mix([Cu(7), Sn(1)]).Problem.Contains("Zu viel Zinn") && Casting.Mix([Cu(12), Sn(1)]).Problem.Contains("Zu wenig Zinn"),
             "12,5 % ist zu viel, 7,7 % zu wenig (Vintage Story: 8 bis 12 %)");
         Assert.True(!Casting.Mix([Cu(5), Sn(5)]).Ok && Casting.Mix([Cu(5), Sn(5)]).Problem.Contains("Zu viel Zinn"), "halb und halb ist keine Bronze");
-        Assert.True(Casting.Mix([Cu(64), Cu(64), Cu(64), Cu(64)]).Ok, "vier volle Felder Brocken passen (1280 Einheiten)");
-        Assert.True(Casting.Mix([new ItemStack(Metals.Ingot(Metal.Copper), 13)]).Problem.Contains("Zu viel für einen Tiegel"), "13 Barren (1300 Einheiten) passen nicht");
+        Assert.True(Casting.Mix([Cu(128), Cu(128), Cu(128), Cu(128)]).Ok, "vier volle Felder Brocken passen (2560 Einheiten)");
+        Assert.True(Casting.Mix([new ItemStack(Metals.Ingot(Metal.Copper), 26)]).Problem.Contains("Zu viel für einen Tiegel"), "26 Barren (2600 Einheiten) passen nicht");
         Assert.True(!Casting.Mix([Cu(2), new ItemStack(Metals.Ingot(Metal.Bronze), 1)]).Ok, "Bronze nicht mit Kupfer mischen");
         Assert.True(Casting.Mix([Sn(3)]) is { Ok: true, Metal: Metal.Tin, MeltTemperature: 232 }, "Zinn schmilzt bei 232 °C");
 
-        // Einschmelzen: neue Werkzeuge geben alles zurück, abgenutzte weniger, aber mindestens die Hälfte
+        // Fertige Werkzeuge und Köpfe lassen sich nicht wieder einschmelzen (Vintage Story)
         ushort pick = Metals.Tool(Metal.Bronze, MetalTool.Pickaxe);
-        int durability = ItemRegistry.Get(pick).Durability;
-        Assert.Equal(100, Casting.Units(new ItemStack(pick, 1), out var m1), "neue Bronzespitzhacke: 100 Einheiten");
-        Assert.True(m1 == Metal.Bronze, "Bronze bleibt Bronze");
-        Assert.Equal(75, Casting.Units(new ItemStack(pick, 1, durability / 2), out _), "halb abgenutzt: 75 Einheiten");
-        Assert.Equal(50, Casting.Units(new ItemStack(pick, 1, durability), out _), "ganz abgenutzt: die Hälfte");
-        Assert.Equal(0, Casting.Units(new ItemStack(Metals.Tool(Metal.Iron, MetalTool.Pickaxe), 1), out _), "Eisen schmilzt im Tiegel nicht");
+        Assert.Equal(0, Casting.Units(new ItemStack(pick, 1), out _), "Werkzeug nicht in den Tiegel");
+        Assert.Equal(0, Casting.Units(new ItemStack(Selfcraft.Core.Content.ToolHeads.HeadOf(pick), 1), out _), "Kopf nicht in den Tiegel");
         Assert.Equal(100, Casting.Units(new ItemStack(Metals.Ingot(Metal.Copper), 1), out _), "ein Barren sind 100 Einheiten");
         Assert.True(Enum.GetValues<MoldShape>().All(s => Casting.CastUnits(s) == (s == MoldShape.Anvil ? 900 : 100)), "jede Form braucht 100 (20 Brocken), der Amboss 900");
         Assert.True(Casting.MeltSeconds(100) == 30 && Casting.MeltSeconds(500) == 150 && Casting.MeltSeconds(5) == 5, "30 s je 20 Brocken, mindestens 5 s");
@@ -46,7 +42,15 @@ public static class CastingTests
         // Tiegel mit Metall: Inhalt und Temperatur in einer Zahl
         var molten = Casting.Molten(Metal.Bronze, 73, 1187);
         Assert.True(Casting.Unpack(molten.Data) == (Metal.Bronze, 73, 1187), "Packen und Entpacken");
-        Assert.True(Casting.Unpack(Casting.Molten(Metal.Copper, 1280, 1300).Data) == (Metal.Copper, 1280, 1300), "ein voller Tiegel passt in die Zahl");
+        Assert.True(Casting.Unpack(Casting.Molten(Metal.Copper, 2560, 1300).Data) == (Metal.Copper, 2560, 1300), "ein voller Tiegel passt in die Zahl");
+        var crucible = new BlockContainer(new BlockPos(0, 0, 0), ContainerKind.Campfire);
+        crucible.Slots[ContainerRules.VesselSlot(ContainerKind.Campfire)] = new ItemStack(ItemIds.Crucible, 1);
+        var left = crucible.Insert(new ItemStack(ItemIds.CopperNugget, 64));
+        left = crucible.Insert(new ItemStack(ItemIds.CopperNugget, 64));
+        Assert.True(left.IsEmpty && crucible.Slots[Casting.ContentFirst].Count == 128, "128 Brocken in einem Feld des Tiegels");
+        var cursor = ItemStack.Empty;
+        crucible.Click(Casting.ContentFirst, ref cursor, right: false);
+        Assert.True(cursor.Count == 64 && crucible.Slots[Casting.ContentFirst].Count == 64, "heraus kommt höchstens ein Stapel");
         int old = (int)Metal.Copper | 20 << 3 | 1150 << 11; // Tiegel aus einem alten Spielstand: 20 Einheiten waren ein Barren
         Assert.True(Casting.Unpack(old) == (Metal.Copper, 100, 1150), "alter Tiegel: ein Barren werden 100 Einheiten");
         Assert.True(ItemRegistry.Describe(molten).Contains("73 Einheiten") && ItemRegistry.Describe(molten).Contains("flüssig"), "Beschreibung des Tiegels");
@@ -185,7 +189,7 @@ public static class CastingTests
             Assert.Eventually(() => server.MoldAt(moldSpot) is { Metal: Metal.CastIron, Units: 100 } && a.Inventory.CountOf(ItemIds.Crucible) == 1, Pump, "gegossen");
             a.SelectSlot(SlotOf(ItemIds.FireDrill));
             Pump();
-            Assert.Eventually(() => server.MoldAt(moldSpot).Temperature < Heat.MeltPoint(Metal.CastIron), Pump, "das Gusseisen erstarrt", timeoutMs: 20000);
+            Assert.Eventually(() => server.MoldAt(moldSpot).Temperature < Casting.TakeOutBelow, Pump, "das Gusseisen ist abgekühlt", timeoutMs: 30000);
             a.UseBlock(moldSpot);
             Assert.Eventually(() => a.Inventory.CountOf(ItemIds.CastIronGear) == 1, Pump, "Gusseisenzahnrad aus der Form genommen");
         }
@@ -238,6 +242,27 @@ public static class CastingTests
             a.RequestBreak(spot);
             Assert.Eventually(() => a.World.GetBlock(spot) == BlockIds.Air && server.LooseItemCount(mold) + a.Inventory.CountOf(mold) == 2, Pump, "beide Formen zurück");
             Assert.True(server.LooseItemCount(ItemIds.CrucibleMolten) == 0, "kein Tiegel fällt heraus");
+
+            // Auch mit vollen Formen abgebaut: Der Inhalt der zweiten ist kein Tiegel
+            server.ClearInventoryForTest("Anna");
+            server.ClearLyingForTest();
+            server.SetOffHandForTest("Anna", new ItemStack(ItemIds.SteelTongs, 1));
+            server.SetSlotForTest("Anna", 0, new ItemStack(mold, 2));
+            server.SetSlotForTest("Anna", 1, Casting.Molten(Metal.Copper, 200, 1200));
+            Assert.Eventually(() => a.Inventory[0].Count == 2 && a.Inventory[1].Id == ItemIds.CrucibleMolten, Pump, "Formen und Tiegel noch einmal");
+            a.SelectSlot(0);
+            a.UseBlock(spot.Offset(0, -1, 0));
+            Assert.Eventually(() => a.World.GetBlock(spot) == BlockIds.CastingMold, Pump, "Form steht wieder");
+            a.UseBlock(spot);
+            Assert.Eventually(() => a.Inventory.CountOf(mold) == 0, Pump, "zweite Form dabei");
+            a.SelectSlot(1);
+            a.UseBlock(spot);
+            Assert.Eventually(() => a.Inventory[1].Id == ItemIds.CrucibleMolten && Casting.Unpack(a.Inventory[1].Data).Units == 100, Pump, "erste voll");
+            a.UseBlock(spot);
+            Assert.Eventually(() => a.Inventory[1].Id == ItemIds.Crucible, Pump, "zweite voll");
+            a.RequestBreak(spot);
+            Assert.Eventually(() => a.World.GetBlock(spot) == BlockIds.Air && server.LooseItemCount(mold) + a.Inventory.CountOf(mold) == 2, Pump, "beide Formen wieder zurück");
+            Assert.True(server.LooseItemCount(ItemIds.CrucibleMolten) == 0 && a.Inventory.CountOf(ItemIds.CrucibleMolten) == 0, "flüssiges Metall geht verloren, ohne Tiegel");
         }
         finally { Cleanup(dir); }
     }
@@ -263,7 +288,7 @@ public static class CastingTests
 
             Give(a, ItemIds.Crucible, 1);
             Give(a, ItemIds.CopperNugget, 20);
-            Give(a, ItemIds.Charcoal, 6);
+            Give(a, ItemIds.Charcoal, 20); // zweimal schmelzen und dazwischen abkühlen
             Give(a, ItemIds.FireDrill, 1);
             Give(a, Metals.Mold(MoldShape.Pickaxe), 1);
             Give(a, Metals.Mold(MoldShape.Ingot), 1);
@@ -315,22 +340,28 @@ public static class CastingTests
             a.SelectSlot(SlotOf(ItemIds.FireDrill));
             Pump();
             Assert.Eventually(() => server.MoldAt(moldSpot).Temperature < Heat.MeltPoint(Metal.Copper), Pump, "das Kupfer erstarrt", timeoutMs: 20000);
+            a.UseBlock(moldSpot); // fest, aber noch über 200 °C: bleibt in der Form
+            Thread.Sleep(300);
+            Pump();
+            Assert.Equal(0, a.Inventory.CountOf(pick), "erst unter 200 °C aus der Form");
+            Assert.Eventually(() => server.MoldAt(moldSpot).Temperature < Casting.TakeOutBelow, Pump, "das Kupfer ist abgekühlt", timeoutMs: 30000);
             a.UseBlock(moldSpot);
             Thread.Sleep(300);
             Pump();
             Assert.Eventually(() => a.Inventory.CountOf(pick) == 1, Pump, "Kopf der Kupferspitzhacke aus der Form genommen, ganz ohne Stock");
             Assert.True(server.MoldAt(moldSpot) is { Metal: null, Units: 0 }, "Form wieder leer");
 
-            // Einschmelzen: die neue Spitzhacke zurück in den Tiegel, daraus einen Barren gießen
+            // Noch einmal schmelzen, daraus einen Barren gießen
+            Give(a, ItemIds.CopperNugget, 20);
+            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.CopperNugget) == 20, Pump, "neue Brocken");
             a.UseBlock(fire);
             Assert.Eventually(() => a.Container?.Kind == ContainerKind.Campfire, Pump, "Feuerstelle wieder offen");
             a.ClickSlot(SlotArea.Inventory, SlotOf(ItemIds.Crucible), 2);
             Pump();
-            a.ClickSlot(SlotArea.Inventory, SlotOf(pick), 2);
-            Assert.Eventually(() => a.Inventory.CountOf(pick) == 0 && a.Inventory.CountOf(ItemIds.Crucible) == 0, Pump, "Spitzhacke und Tiegel in der Feuerstelle");
+            a.ClickSlot(SlotArea.Inventory, SlotOf(ItemIds.CopperNugget), 2);
+            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.CopperNugget) == 0 && a.Inventory.CountOf(ItemIds.Crucible) == 0, Pump, "Brocken und Tiegel in der Feuerstelle");
             Assert.Eventually(() => a.Container?.Slots[ContainerRules.VesselSlot(ContainerKind.Campfire)] is { Id: ItemIds.CrucibleMolten } c && Heat.Of(c) > 1250, Pump,
-                "Spitzhacke eingeschmolzen", timeoutMs: 40000);
-            Assert.Equal(100, Casting.Unpack(a.Container!.Slots[ContainerRules.VesselSlot(ContainerKind.Campfire)].Data).Units, "eine neue Spitzhacke gibt alle 100 Einheiten zurück");
+                "Brocken geschmolzen", timeoutMs: 40000);
             var ingotSpot = spots[2];
             a.SelectSlot(SlotOf(Metals.Mold(MoldShape.Ingot)));
             Pump();
@@ -345,12 +376,12 @@ public static class CastingTests
                 "100 Einheiten in die Barrenform, der Tiegel ist leer");
             a.SelectSlot(SlotOf(ItemIds.FireDrill));
             Pump();
-            Assert.Eventually(() => server.MoldAt(ingotSpot).Temperature < Heat.MeltPoint(Metal.Copper), Pump, "der Barren erstarrt", timeoutMs: 20000);
+            Assert.Eventually(() => server.MoldAt(ingotSpot).Temperature < Casting.TakeOutBelow, Pump, "der Barren ist abgekühlt", timeoutMs: 30000);
             a.UseBlock(ingotSpot);
             ushort ingot = Metals.Ingot(Metal.Copper);
             Assert.Eventually(() => a.Inventory.CountOf(ingot) == 1, Pump, "Kupferbarren aus der Form");
             int first = a.Inventory.Snapshot().First(s => s.Id == ingot).Data;
-            Assert.True(first > 500, $"der Barren kommt glühend heraus ({first} °C)");
+            Assert.True(first > 100 && first < Casting.TakeOutBelow, $"der Barren kommt noch heiß heraus ({first} °C)");
             Assert.Eventually(() => a.Inventory.Snapshot().First(s => s.Id == ingot).Data < first - 50, Pump, "und kühlt ab", timeoutMs: 10000);
         }
         finally { Cleanup(dir); }

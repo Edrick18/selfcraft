@@ -56,8 +56,8 @@ public sealed partial class GameServer
         else if (held.Id == ItemIds.Cup)
         {
             if (Drinks.ByBucket(bucket.Id) is not { Cup: not 0 } drink) return Reply(s, "Unter der Presse steht noch nichts zu trinken.");
-            c.Slots[Drinks.BucketSlot] = Barrels.Bucket(drink.Liquid, Barrels.LitersIn(bucket) - 1);
-            FillCup(s, drink);
+            c.Slots[Drinks.BucketSlot] = Barrels.Left(bucket, Barrels.LitersIn(bucket) - 1);
+            FillCup(s, drink.Cup, bucket);
         }
         else if (Barrels.IsBucket(held.Id)) return Reply(s, "Unter die Presse kommt ein leerer Eimer oder einer mit Saft.");
         else return Reply(s, PressRefusal);
@@ -81,7 +81,7 @@ public sealed partial class GameServer
         else if (Drinks.ByLiquid(tank.Id) is { Cup: not 0 } drink) cup = drink.Cup;
         else return Reply(s, tank.IsEmpty ? "Das Fass ist leer." : "Das kann man noch nicht trinken.");
         c.Slots[Barrels.LiquidSlot] = tank.Count > 1 ? tank.WithCount(tank.Count - 1) : ItemStack.Empty;
-        FillCup(s, cup);
+        FillCup(s, cup, tank);
         SendInventory(s);
         UpdateViewers(c);
         s.Conn.Send(new ChatMsg(ChatKind.Reply, BarrelText(c)));
@@ -90,11 +90,12 @@ public sealed partial class GameServer
 
     private void FillCup(PlayerSession s, Drinks.Drink drink) => FillCup(s, drink.Cup);
 
-    private void FillCup(PlayerSession s, ushort cup)
+    /// <summary>Einen Becher füllen; aus <paramref name="source"/> nimmt Saft und Gegorenes seine Frist mit.</summary>
+    private void FillCup(PlayerSession s, ushort cup, ItemStack source = default)
     {
         EmitSound(Sound.Pour, s.Position + new Vec3d(0, 1, 0), 0.6f, 1.3f);
         s.Inventory.TakeOne(s.Inventory.Selected);
-        GiveOrDrop(s, new ItemStack(cup, 1), s.Position, send: false);
+        GiveOrDrop(s, new ItemStack(cup, 1, Farming.IsPerishable(cup) ? Barrels.SpoilStamp(source) : 0), s.Position, send: false);
     }
 
     private static string PressText(BlockContainer c)
@@ -139,7 +140,9 @@ public sealed partial class GameServer
         var drink = Drinks.ByFruit(fruit.Id)!;
         // In alten Spielständen kann ein ganzer Stapel Eimer darunter stehen: die übrigen fallen heraus
         if (bucket.Count > 1) DropFromBlock(c.Pos, bucket.WithCount(bucket.Count - 1));
-        c.Slots[Drinks.BucketSlot] = Honey.With(Barrels.Bucket(drink.Liquid, Drinks.PressedLiters(bucket) + liters), Honey.Poured(bucket, fruit));
+        var full = Barrels.Bucket(drink.Liquid, Drinks.PressedLiters(bucket) + liters);
+        if (Barrels.SpoilStamp(bucket) is var old and not 0) full = full with { Data = old | full.Data }; // Zugepresstes macht den Rest nicht frischer
+        c.Slots[Drinks.BucketSlot] = Honey.With(full, Honey.Poured(bucket, fruit));
         int pressed = drink.FruitFor(liters), rest = fruit.Count - pressed;
         // Teil 5: beim Auspressen der Waben bleibt das Wachs (Vintage Story: eines je Wabe)
         if (fruit.Id == ItemIds.Honeycomb) GiveWax(c.Pos, new ItemStack(ItemIds.Beeswax, pressed));

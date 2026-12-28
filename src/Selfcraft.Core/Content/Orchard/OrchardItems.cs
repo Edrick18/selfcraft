@@ -103,13 +103,11 @@ public static class OrchardItems
         yield return new ItemDef(BucketOliveOil, "bucket_olive_oil", "Eimer mit Olivenöl", firstTile + OrchardArt.OilSurface);
     }
 
-    /// <summary>Haltbarkeit wie in Vintage Story; ein Steckling hält zwei Wochen, ein Becher Saft drei Tage.</summary>
+    /// <summary>Haltbarkeit wie in Vintage Story; ein Steckling hält zwei Wochen. Saft und Wein stehen bei den Getränken (<see cref="Drinks.ShelfHours"/>).</summary>
     public static (double FreshHours, double TransitionHours, double Rot)? Perish(ushort id)
     {
         if (FruitOf(id) is { } kind) return (FruitTrees.Of(kind).FreshHours, kind is FruitKind.Cherry or FruitKind.Peach ? 12 : 48, 0.5);
         if (CuttingKind(id) is not null) return (336, 48, 0);
-        for (int j = 0; j < Juices.Length; j++)
-            if (id == JuiceCup(j)) return (48, 24, 0);
         return null;
     }
 }

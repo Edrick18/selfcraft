@@ -86,7 +86,7 @@ public static class Heat
             : Approach(t, Ambient, dt, s.Id == ItemIds.CrucibleMolten ? CrucibleTau : RollingItems.IsRolled(s.Id) ? RolledTau : IngotTau);
         // Gespeichert wird in ganzen Grad: mindestens ein Grad je Schritt, damit es nicht kurz über der Umgebung hängen bleibt.
         if (t - next < 1) next = System.Math.Max(Ambient, t - 1);
-        var cooled = Hardening.Soak(With(s, next), dt, heating: false);
+        var cooled = Hardening.Soak(With(s, next), heating: false);
         if (cooled == s) return false;
         s = cooled;
         return true;
@@ -105,11 +105,11 @@ public static class Heat
         double t = Of(s);
         target = System.Math.Max(Ambient, target);
         bool there = System.Math.Abs(t - target) <= 0.5;
-        if (there && !Hardening.WantsTemper(s)) return false; // ein hartes Stück lässt an, auch wenn es nicht mehr heißer wird
+        if (there && !Hardening.WantsTemper(s)) return false; // ein hartes Stück läuft an, auch wenn es nicht mehr heißer wird
         double next = there ? t : Approach(t, target, dt, tau);
         if (!there && System.Math.Abs(t - next) < 1) next = t < target ? System.Math.Min(target, t + 1) : System.Math.Max(target, t - 1);
         if (target > t && next < ColdBelow) next = System.Math.Min(target, ColdBelow); // darunter gilt es als kalt: an einem schwachen Feuer käme es sonst nie über den ersten Schritt
-        var changed = Hardening.Soak(With(s, next), dt, heating: target > t);
+        var changed = Hardening.Soak(With(s, next), heating: target > t);
         if (changed == s) return false;
         s = changed;
         return true;
@@ -155,14 +155,16 @@ public static class Heat
         ItemIds.Coke => 1340,
         ItemIds.Lignite => 1100,
         ItemIds.Anthracite => 1345, // Vintage Story 1200; damit käme der Hochofen nicht auf seine Hitze, und mit Anthrazit wurde wirklich Eisen erblasen
+        _ when Trees.DefOf(fuel)?.Kind is TreeKind.GreenBamboo or TreeKind.BrownBamboo && Trees.IsLog(fuel) => 700,
         _ when Trees.IsLog(fuel) => 800, // jede Baumart
         _ when LaidLogs.IsPeeled(fuel) => 800,
         ItemIds.PeatPiece => Peat.BurnTemperature,
         ItemIds.Firewood or ItemIds.Stick => 700,
         _ when Boards.Is(fuel) => 700,
-        _ when Trees.IsPlanks(fuel) => 700, // jede Holzart
+        _ when Trees.IsPlanks(fuel) => 600, // jede Holzart
         ItemIds.DryGrass or ItemIds.PlantFiber => 600,
         ItemIds.Resin => 900, // Vintage Story 1.22.7
+        _ when FireRules.HouseholdSeconds(fuel) > 0 => 600, // Möbel und Laub, wie in Vintage Story
         _ => 0,
     };
 

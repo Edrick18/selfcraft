@@ -546,7 +546,7 @@ public static class CellsTests
         using var g = new Game();
         var y = Yard(g);
         g.Put(y.Chest, 0, S(ItemIds.Quark, 9));
-        g.Put(y.Chest, 1, S(ItemIds.Salt, 5));
+        g.Put(y.Chest, 1, S(ItemIds.Salt, 21));
         g.Put(y.Chest, 2, S(ItemIds.Linen, 2));
         g.Server.OrderForTest(y.Crafter, ItemIds.CheeseYoung, 8);
         g.Wait(() => g.In(y.Chest, ItemIds.CheeseYoung) == 8 && g.Server.OrdersForTest().Length == 0 && g.Slots(y.Crafter).All(s => s.IsEmpty), "acht frische Käse");

@@ -21,7 +21,14 @@ public static class RotorTests
             Assert.True(Mechanics.IsSource(id) && ContainerRules.KindOf(id) == ContainerKind.PowerSource, $"{id} ist Kraftquelle");
             Assert.True(BlockRegistry.Get(id).Render == RenderKind.Rotor, $"{id} wird als Rotor gezeichnet");
         }
-        Assert.Equal(22 + 2 + 2 * Rotors.SmallStages.Length, Rotors.AllIds.Count(), "alte Kennungen 109, 110 und 188–209, dazu das kleine Rad im Bau");
+        Assert.Equal(22 + 2 + 2 * Rotors.SmallStages.Length + 18, Rotors.AllIds.Count(), "alte Kennungen 109, 110 und 188–209, dazu das kleine Rad im Bau und die weiteren Segelsätze");
+        // Vintage Story: Holzrotor bis 5 Segelsätze, Eisenrotor bis 10
+        Assert.Equal(5, Rotors.MaxLevel(RotorKind.WindSmall), "Holzrotor");
+        Assert.Equal(10, Rotors.MaxLevel(RotorKind.WindLarge), "Eisenrotor");
+        var ten = new RotorState(RotorKind.WindLarge, 1, 10);
+        Assert.True(Rotors.Disk(Rotors.Radius(ten)).Any(c => c.A == 10 && c.B == 0) && Models.Reach(Models.Rotor(ten)) is > 10.2f and <= 10.52f,
+            $"zehn Sätze reichen 10,5 Blöcke ({Models.Reach(Models.Rotor(ten)):0.00})");
+        Assert.Equal(BlockIds.WindmillLarge, Rotors.ItemOf(Rotors.Make(ten)), "abgebaut bleibt es derselbe Rotor");
         // Im Bau: keine Kraft, und jede Stufe zeigt mehr
         int[] shown = [.. Enumerable.Range(1, Rotors.SmallStages.Length).Append(0).Select(level => Models.Rotor(new RotorState(RotorKind.WaterSmall, 0, level)).Count)];
         Assert.True(shown.Zip(shown.Skip(1)).All(p => p.First < p.Second), $"jede Stufe bringt Teile dazu ({string.Join(", ", shown)})");

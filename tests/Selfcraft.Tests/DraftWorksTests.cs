@@ -144,7 +144,7 @@ public static class DraftWorksTests
         Assert.True(R(ItemIds.Bone) is { Output: ItemIds.BoneMeal, OutputCount: 1 } && R(BlockIds.Limestone) is { Output: ItemIds.Lime, OutputCount: Mechanics.LimePerBlock }
                     && R(ItemIds.CalcinedFlint) is { Output: ItemIds.FlintPowder } && R(ItemIds.Slag) is { Output: ItemIds.ThomasMeal }, "Knochen, Kalk, Schamotte, Schlacke");
         Assert.True(R(ItemIds.Wheat) is null && R(ItemIds.Rye) is null, "Mehl bleibt der Mühle");
-        foreach (var r in Mechanics.Recipes.Where(r => r.Machine == ContainerKind.Mill && r.Output != ItemIds.Flour))
+        foreach (var r in Mechanics.Recipes.Where(r => r.Machine == ContainerKind.Mill && !Breads.IsFlour(r.Output)))
             Assert.True(R(r.Input) is { } own && own.Output == r.Output && own.OutputCount >= r.OutputCount, $"{ItemRegistry.Get(r.Input).Name} geht auch im Pochwerk");
         Assert.True(ItemCatalog.ProcessesFor(ItemIds.CopperNugget).Any(p => p.Station == ContainerKind.StampMill), "im Nachschlagewerk");
     }

@@ -272,12 +272,13 @@ public static class FarmingTests
         grid[5] = new ItemStack(ItemIds.WoodAsh, 1);
         grid[8] = new ItemStack(ItemIds.Rot, 1);
         Assert.Equal(ItemIds.Fertilizer, Recipes.Match(grid)!.Output.Id, "Dünger aus Mist, Knochenmehl, Asche und Verdorbenem");
-        Assert.True(FireRules.Cooked(ItemIds.WoodAsh) == 0 && Cooking.Evaluate([new ItemStack(ItemIds.WoodAsh, 6), Barrels.Bucket(ItemIds.WaterLiquid, 3)]) is { Meal: null, Servings: 3, Product: { Id: ItemIds.Potash, Count: 3 } },
-            "Pottasche aus Asche und Wasser im Topf");
+        Assert.True(FireRules.Cooked(ItemIds.WoodAsh) == 0 && Cooking.Evaluate([new ItemStack(Selfcraft.Core.Content.OreIds.Sylvite, 3), Barrels.Bucket(ItemIds.WaterLiquid, 6)]) is { Meal: null, Servings: 6, Product: { Id: ItemIds.Potash, Count: 6 } },
+            "Pottasche aus Sylvin und Wasser im Topf");
+        Assert.True(!Cooking.Evaluate([new ItemStack(ItemIds.WoodAsh, 6), Barrels.Bucket(ItemIds.WaterLiquid, 3)]).Cooks, "Holzasche gibt keine Pottasche");
         foreach (var (pot, why) in new[]
                  {
-                     (new[] { new ItemStack(ItemIds.WoodAsh, 6), Barrels.Bucket(ItemIds.WaterLiquid, 2) }, "3 l Wasser"), ([new ItemStack(ItemIds.WoodAsh, 6)], "Eimer Wasser"),
-                     ([new ItemStack(ItemIds.WoodAsh, 5), Barrels.Bucket(ItemIds.WaterLiquid, 10)], "2 Holzasche"), ([new ItemStack(ItemIds.WoodAsh, 6), Barrels.Bucket(ItemIds.WaterLiquid, 10), new ItemStack(ItemIds.Carrot, 1)], "nur"),
+                     (new[] { new ItemStack(Selfcraft.Core.Content.OreIds.Sylvite, 3), Barrels.Bucket(ItemIds.WaterLiquid, 5) }, "6 l Wasser"), ([new ItemStack(Selfcraft.Core.Content.OreIds.Sylvite, 3)], "Eimer Wasser"),
+                     ([new ItemStack(Selfcraft.Core.Content.OreIds.Sylvite, 4), Barrels.Bucket(ItemIds.WaterLiquid, 10)], "3 Sylvin"), ([new ItemStack(Selfcraft.Core.Content.OreIds.Sylvite, 3), Barrels.Bucket(ItemIds.WaterLiquid, 10), new ItemStack(ItemIds.Carrot, 1)], "nur"),
                  })
             Assert.True(Cooking.Evaluate(pot) is { Servings: 0 } r && r.Problem.Contains(why), $"{why}: {Cooking.Evaluate(pot).Problem}");
 
@@ -319,7 +320,7 @@ public static class FarmingTests
             }
 
             // Neu gestartet, Verwesung stark beschleunigt: ein Spieltag dauert für den Kadaver nur einige Sekunden.
-            using (var server = Start(dir, Options(500)))
+            using (var server = Start(dir, Options(1500)))
             using (var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10)))
             {
                 void Pump() => a.Poll(_ => { });
@@ -375,7 +376,7 @@ public static class FarmingTests
                 server.SetBlocks(blocks.ToArray());
                 server.PutInContainerForTest(trough, 0, new ItemStack(ItemIds.Wheat, 8));
                 Assert.Eventually(() => server.ContainerSlotsForTest(trough)[0].Count == 8, Pump, "Trog mit 8 Dinkelkörnern");
-                Assert.True(!ContainerRules.Accepts(ContainerKind.Trough, 0, ItemIds.RawMeat) && ContainerRules.SlotLimit(ContainerKind.Trough, ItemIds.Wheat) == 8,
+                Assert.True(!ContainerRules.Accepts(ContainerKind.Trough, 0, ItemIds.RawMeat) && ContainerRules.SlotLimit(ContainerKind.Trough, ItemIds.Wheat) == 16 && ContainerRules.SlotLimit(ContainerKind.Trough, ItemIds.DryGrass) == 64,
                     "Trog nimmt nur Körner, bis 8");
 
                 var center = feet.Center + new Vec3d(4, 0, 0);

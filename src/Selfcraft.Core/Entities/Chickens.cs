@@ -60,8 +60,17 @@ public static class Chickens
     /// <summary>So viele Spieltage muss eine Henne auf vollem Nest sitzen, bis die Küken schlüpfen; eine Sitzung dauert höchstens 0,9 Tage.</summary>
     public const double IncubationDays = 5, MaxSitDays = 0.9;
 
-    /// <summary>Plätze im Legenest und Futterportionen im Trog.</summary>
+    /// <summary>Plätze im Legenest und Füllstände im Trog (Vintage Story: maxFillLevels 8).</summary>
     public const int HenboxSlots = 3, TroughPortions = 8;
+
+    /// <summary>So viele Stück sind ein Füllstand, eine Portion für ein großes Tier (Vintage Story: quantityPerFillLevel 2, Trockengras 8).</summary>
+    public static int TroughPerPortion(ushort food) => food == Items.ItemIds.DryGrass ? 8 : 2;
+
+    /// <summary>So viele Stück dieses Futters fasst der Trog.</summary>
+    public static int TroughRoom(ushort food) => TroughPortions * TroughPerPortion(food);
+
+    /// <summary>So viele Stück nimmt sich ein Tier je Portion: Huhn und Hase eines (kleiner Trog), die großen einen ganzen Füllstand.</summary>
+    public static int TroughTake(EntityKind kind, ushort food) => kind is EntityKind.Chicken or EntityKind.Hare ? 1 : TroughPerPortion(food);
 
     /// <summary>Ab dieser Generation fliehen Tiere nicht mehr vor Spielern (Vintage Story: ab 1 lassen sie sich streicheln).</summary>
     public const int TameGeneration = 1;

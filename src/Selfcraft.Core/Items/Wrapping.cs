@@ -42,7 +42,7 @@ public static class Wrapping
         ItemIds.Bread, ItemIds.Loaf, ItemIds.BreadSlice, ItemIds.Cheese, ItemIds.Quark, ItemIds.Egg, ItemIds.CookedEgg, ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.RawPoultry,
         ItemIds.CookedPoultry, ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.CuredMeat, ItemIds.CuredFish, ItemIds.Berries, ItemIds.Grapes, ItemIds.PineappleSlice, ItemIds.PumpkinSlice,
         ItemIds.Carrot, ItemIds.Onion, ItemIds.Turnip, ItemIds.Cabbage, ItemIds.Parsnip, ItemIds.Fennel, ItemIds.Cassava, ItemIds.Tallow, ItemIds.Rot,
-        .. BerryItems.Berries.Skip(1),
+        .. BerryItems.Berries.Skip(1), .. Breads.Perfect.Skip(1),
     ];
 
     public static bool Is(ushort id) => id is >= ItemIds.WrappedFood and <= ItemIds.WrappedCakeSlice;
@@ -53,7 +53,7 @@ public static class Wrapping
     /// <summary>Lässt sich das einwickeln? Alles Verderbliche, das nicht in Schüssel, Topf oder Becher steckt; Heilmittel und Rohes vor dem Backen nicht.</summary>
     public static bool Fits(ItemStack food) =>
         !food.IsEmpty && !Is(food.Id) && ItemRegistry.Exists(food.Id) && Farming.IsPerishable(food.Id) && Farming.LeftWhenSpoiled(food.Id) == 0 && Healing.Of(food.Id) is null
-        && food.Id is not (ItemIds.RawPie or ItemIds.RawCake or ItemIds.Dough or ItemIds.Pumpkin or ItemIds.CoolPad) && !IceCream.IsMix(food.Id)
+        && food.Id is not (ItemIds.RawPie or ItemIds.RawCake or ItemIds.Pumpkin or ItemIds.CoolPad) && !Breads.IsDough(food.Id) && !IceCream.IsMix(food.Id)
         // Häute verderben auch, sind aber kein Essen (Paket Chemistry)
         && food.Id is not (ItemIds.Hide or Content.Chemistry.ChemistryItems.SaltedHide or Content.Chemistry.ChemistryItems.OiledHide)
         && !Barrels.IsBucket(food.Id) && !Barrels.IsLiquid(food.Id) && (Whole.Any(w => w.Food == food.Id) || food.Extra is >= 0 and <= Nibble);

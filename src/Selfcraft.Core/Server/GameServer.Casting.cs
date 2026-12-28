@@ -237,7 +237,7 @@ public sealed partial class GameServer
             return !Takes(c.Slots[0], MoldMetal(c), c.Setting2) && Takes(c.Slots[1], second?.Metal, second?.Units ?? 0);
         }
         bool Ready(ItemStack mold, Metal metal, int units, double t) => Metals.MoldOf(mold.Id) is { } shape
-            && units >= Casting.CastUnits(shape) && !Casting.IsLiquid(metal, t);
+            && units >= Casting.CastUnits(shape) && !Casting.IsLiquid(metal, t) && t < Casting.TakeOutBelow;
         return !(MoldMetal(c) is { } a && Ready(c.Slots[0], a, c.Setting2, c.Temperature))
             && second is { } b && Ready(c.Slots[1], b.Metal, b.Units, b.Temperature);
     }
@@ -304,13 +304,17 @@ public sealed partial class GameServer
             Say($"Das {Metals.Name(mm)} ist noch flüssig ({c.Temperature:0} °C, fest unter {Heat.MeltPoint(mm):0} °C).");
             return;
         }
+        if (c.Temperature >= Casting.TakeOutBelow)
+        {
+            Say($"Das Stück ist noch zu heiß ({c.Temperature:0} °C). Aus der Form nimmst du es unter {Casting.TakeOutBelow:0} °C.");
+            return;
+        }
         // Herausnehmen: Der Guss ist so heiß wie die Form
         ushort result = Casting.Result(shape, mm);
         var stack = Heat.With(new ItemStack(result, 1), c.Temperature);
         c.Setting = c.Setting2 = 0;
         c.Temperature = Heat.Ambient;
-        var worn = Worn(mold);
-        if (worn.IsEmpty)
+        if (shape == MoldShape.Anvil) // die Ambossform hält nur einen Guss (Vintage Story), alle anderen halten beliebig viele
         {
             if (!c.Slots[1].IsEmpty)
             {
@@ -323,13 +327,9 @@ public sealed partial class GameServer
                 _containers.Remove(c.Pos);
                 SetContainerBlock(c, BlockIds.Air);
             }
-            Say($"Die Gussform ist nach {WearRules.Points(Metals.MoldUses, 1 / _info.Settings.ToolDurability, 0.5)} Güssen zerbrochen.");
+            Say("Die Ambossform zerbricht beim Herausnehmen.");
         }
-        else
-        {
-            c.Slots[0] = worn;
-            UpdateMoldBlock(c);
-        }
+        else UpdateMoldBlock(c);
         Grab(s, stack, c.Pos.Center);
     }
 
@@ -353,9 +353,19 @@ public sealed partial class GameServer
         if (_world.GetBlock(c.Pos) != want) SetContainerBlock(c, want);
     }
 
-    /// <summary>Wird eine Form mit fertigem, erstarrtem Guss abgebaut, fällt das Stück mit heraus; halb gefülltes oder flüssiges Metall ist verloren.</summary>
+    /// <summary>
+    /// Wird eine Form mit fertigem, erstarrtem Guss abgebaut, fällt das Stück mit heraus; halb gefülltes oder flüssiges Metall ist verloren.
+    /// Läuft, bevor die Formen aus dem Block fallen: Eine Ambossform mit fertigem Guss geht dabei kaputt.
+    /// </summary>
     private void DropCast(BlockContainer c)
     {
+        if (Metals.MoldOf(c.Slots[0].Id) == MoldShape.Anvil && MoldMetal(c) is { } made && c.Setting2 >= Casting.CastUnits(MoldShape.Anvil)
+            && !Casting.IsLiquid(made, c.Temperature)) // erst werfen, dann die Form wegnehmen
+        {
+            DropOneCast(c.Pos, c.Slots[0], made, c.Setting2, c.Temperature);
+            c.Slots[0] = ItemStack.Empty;
+            c.Setting = c.Setting2 = 0;
+        }
         DropOneCast(c.Pos, c.Slots[0], MoldMetal(c), c.Setting2, c.Temperature);
         if (SecondCast(c) is not { } x) return;
         DropOneCast(c.Pos, c.Slots[1], x.Metal, x.Units, x.Temperature);
@@ -438,10 +448,10 @@ public sealed partial class GameServer
 
     // ---------------- Für Tests ----------------
 
-    /// <summary>Für den Probelauf: Feuer und Tiegelinhalt sofort auf diese Temperatur (statt eine Minute aufzuheizen).</summary>
+    /// <summary>Für den Probelauf: Feuer und Tiegelinhalt, oder das Metall in einer Gussform, sofort auf diese Temperatur (statt eine Minute zu warten).</summary>
     public void SetFireTemperatureForTest(BlockPos pos, double temperature) => RunOnTick(() =>
     {
-        if (ContainerAt(pos) is { } c && Casting.HasCrucible(c.Kind)) c.Temperature = c.ChargeTemperature = temperature;
+        if (ContainerAt(pos) is { } c && (Casting.HasCrucible(c.Kind) || c.Kind == ContainerKind.CastingMold)) c.Temperature = c.ChargeTemperature = temperature;
     });
 
     /// <summary>Für Tests: Metall in der Gussform an dieser Stelle (Metall, Einheiten, Temperatur).</summary>

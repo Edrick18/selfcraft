@@ -150,12 +150,12 @@ Pelz
 	Pelt
 Robustes Leder
 	Sturdy leather
-Roh verdirbt es nach sechs Tagen. Mit Salz im Raster hält es, mit Fett wird es zum Pelz. In Kalkwasser oder Boraxlösung legen (2 l je Haut) zum Gerben
-	Raw, it spoils after six days. With salt in the grid it keeps, with fat it becomes a pelt. Lay it in limewater or borax solution (2 l per hide) for tanning
+Roh verdirbt es nach sechs Tagen. Mit Salz im Raster hält es, mit ausgelassenem Fett wird es zum Pelz. In Kalkwasser oder Boraxlösung legen (2 l je Haut) zum Gerben
+	Raw, it spoils after six days. Salted in the grid it keeps, with rendered fat it becomes a pelt. Put it in limewater or borax solution (2 l per hide) to tan it
 Rohe Häute verderben. Wer sie haltbar macht, hat später in Ruhe Zeit zum Gerben, und mit Chromsalz wird daraus das robuste Leder.
 	Raw hides spoil. Preserve them and you have time to tan them later, and with chrome salt they become sturdy leather.
-Rohe oder gesalzene Häute mit Fett im Raster: ein Stück Fett für bis zu vier. In zwei Tagen trocknet daraus Pelz
-	Raw or salted hides with fat in the grid: one piece of fat for up to four. In two days they dry into pelts
+Rohe oder gesalzene Häute mit ausgelassenem Fett im Raster: ein Stück für bis zu vier. In zwei Tagen trocknet daraus Pelz
+	Raw or salted hides with rendered fat in the grid: one piece for up to four. In two days they dry into pelts
 Schwefel in der Mühle oder im Pochwerk mahlen, je Stück zwei
 	Grind sulfur in the quern or the stamp mill, two from each
 Schwefel mahlen. Im Kochtopf geben je Liter Wasser ein Salpeter und zwei Schwefelpulver 1 l Schwefelsäure.

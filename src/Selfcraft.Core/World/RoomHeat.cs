@@ -42,7 +42,7 @@ public static class RoomHeat
             BlockIds.CampfireEmbers => CampfireWatts * EmberShare,
             BlockIds.ClayOvenLit => OvenWatts,
             BlockIds.ClayOvenHot => OvenWatts * EmberShare,
-            BlockIds.SmelterLit or BlockIds.BloomeryLit or BlockIds.ForgeLit or BlockIds.FineryForgeLit or BlockIds.CementationFurnaceLit or BlockIds.CokeOvenDoorLit
+            BlockIds.SmelterLit or BlockIds.BloomeryLit or BlockIds.ForgeLit or BlockIds.FineryForgeLit or BlockIds.CementationFurnaceLit or Content.OreIds.StoneCoffinLit or BlockIds.CokeOvenDoorLit
                 or BlockIds.CharcoalPitLit => KilnWatts,
             BlockIds.BlastHearthLit or BlockIds.SteamEngineLit => BoilerWatts,
             _ => 0,

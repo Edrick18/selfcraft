@@ -174,7 +174,7 @@ public static class Creatures
         // Rohfell zählt in kleinen Häuten: So viel Leder gibt in Vintage Story eine kleine Haut (1), eine mittlere (2), eine große (3), eine riesige (5).
         // Der Hase gibt hier ein ganzes statt jedes zweite Mal eines, damit Fellsachen mit Hasen nicht teurer sind als vorher.
         // Hase und Huhn greifen nicht an (Schaden 0) und tragen keine Rüstung: Angriffsart und Faktoren bleiben auf den Standardwerten
-        new(EntityKind.Hare, "Hase", CreatureCategory.Passive, 0.2, 0.45, 3, 1.6, 6.5, 0, 0, [new(ItemIds.RawMeat, 2), new(ItemIds.Hide, 1)]),
+        new(EntityKind.Hare, "Hase", CreatureCategory.Passive, 0.2, 0.45, 3, 1.6, 6.5, 0, 0, [new(ItemIds.RawMeat, 2), new(ItemIds.Hide, 0.5)]),
         new(EntityKind.Chicken, "Huhn", CreatureCategory.Passive, 0.2, 0.6, 2.5f, 1.3, 4.0, 0, 0, [new(ItemIds.RawPoultry, 1.75, 0.25), new(ItemIds.Feather, 12, 4)]),
         // Leben, Schaden, Ausholen und Pause der Tiere stammen aus Vintage Story. Dort haben sie keine Rüstung, hier schon: Ihr Leben ist das von dort mal
         // dem Anteil, den ihr Fell durchlässt, damit sie gleich viele Treffer aushalten.
@@ -183,11 +183,11 @@ public static class Creatures
         new(EntityKind.Deer, "Reh", CreatureCategory.Passive, 0.29, 0.97, 10, 1.8, 7.5, 4f, 1.3, [new(ItemIds.RawMeat, 5, 2), new(ItemIds.Hide, 3.4, 2)], Armor: 0.05f,
             Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.7f, ResistBlunt: 1.1f) { StrikesRunning = true, StrikeLead = 0.5, StrikePause = 3.2, FemaleDamage = 0.75f },
         // Wolf: der Biss sticht; das zähe Fell fängt Hiebe, eine Spitze findet zwischen den Haaren Lücken, Stöße gehen ungedämpft durch
-        new(EntityKind.Wolf, "Wolf", CreatureCategory.Predator, 0.3, 0.85, 13, 2.0, 6.2, 8f, 1.3, [new(ItemIds.RawMeat, 7, 1), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 1.25)], Armor: 0.1f,
+        new(EntityKind.Wolf, "Wolf", CreatureCategory.Predator, 0.3, 0.85, 13, 2.0, 6.2, 8f, 1.3, [new(ItemIds.RawBushmeat, 7, 1), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 1.25)], Armor: 0.1f,
             Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.8f, ResistBlunt: 1.0f) { StrikesRunning = true, StrikeLead = 0.5, StrikePause = 2.3, ChaseSpeed = 5.6 },
         // Bär: die Pranken hauen; dichtes Fell mit Speck hält Hiebe gut, Stiche mittel, und Wucht gibt der weiche Speck an die Knochen weiter.
         // Am Bären ist deshalb der Dornpfeil (sticht) etwas besser als der Jagdpfeil (haut), der sonst härter trifft
-        new(EntityKind.Bear, "Bär", CreatureCategory.Predator, 0.6, 1.4, 38, 1.8, 5.4, 12f, 1.9, [new(ItemIds.RawMeat, 16, 2), new(ItemIds.Hide, 5), new(ItemIds.Tallow, 3, 1), new(ItemIds.BrownBearPelt, 1)], Armor: 0.4f,
+        new(EntityKind.Bear, "Bär", CreatureCategory.Predator, 0.6, 1.4, 38, 1.8, 5.4, 12f, 1.9, [new(ItemIds.RawBushmeat, 16, 2), new(ItemIds.Hide, 5), new(ItemIds.Tallow, 3, 1), new(ItemIds.BrownBearPelt, 1)], Armor: 0.4f,
             Attack: DamageType.Slash, ResistSlash: 1.2f, ResistPierce: 1.0f, ResistBlunt: 0.8f) { Knock = 0.6, StrikesRunning = true, StrikeLead = 0.5, StrikePause = 2.3 },
         // Vintage-Treue 7, Teil 3 (pig-adult.json, sheep-adult.json): Leben 15 bzw. 19 (hier 11 und 16, das Fell hält den Rest), Schaden 5 und 7,5,
         // Ausbeute Fleisch 9 ± 1,5, mittleres Fell 1,5, Fett 2 bzw. Fleisch 13 ± 3, großes Fell 1,2 ± 0,2, Fett 1 ± 0,3

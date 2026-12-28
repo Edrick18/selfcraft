@@ -37,8 +37,8 @@ public static partial class HandFedTests
     [Test]
     public static void AHardToolGoesIntoTheOvenToBeTempered()
     {
-        ushort axe = Metals.Tool(Metal.Iron, MetalTool.Axe);
-        var brittle = Hardening.With(S(axe), HardState.Brittle, cracked: false);
+        ushort axe = Selfcraft.Core.Content.ToolHeads.HeadOf(Metals.Tool(Metal.Iron, MetalTool.Axe)); // anlassen lässt sich nur der Kopf
+        var brittle = Hardening.With(S(axe), HardState.Quenched);
         var oven = Box(ContainerKind.Oven, (1, S(ItemIds.Dough)));
         Assert.Equal(0, HandFed.Put(oven, S(axe), many: false), "weiches Werkzeug nicht");
         Assert.Equal(1, HandFed.Put(oven, brittle, many: false), "sprödes schon");
@@ -55,8 +55,10 @@ public static partial class HandFedTests
         for (int i = 0; i < 40; i++) HandFed.Put(furnace, S(ItemIds.IronOreChunk, 64), many: true);
         for (int i = 0; i < 9; i++) HandFed.Put(furnace, S(ItemIds.Charcoal, 64), many: false);
         Assert.True(furnace.InputOf(ItemIds.IronOreChunk) == 120 && furnace.Slots[Coal].Count == 6, $"mehr nimmt er nicht ({furnace.InputOf(ItemIds.IronOreChunk)}, {furnace.Slots[Coal].Count})");
-        foreach (ushort id in (ushort[])[ItemIds.Coal, ItemIds.Coke, ItemIds.Firewood, ItemIds.Bloom, ItemIds.CopperNugget])
+        foreach (ushort id in (ushort[])[ItemIds.Lignite, ItemIds.Firewood, ItemIds.Bloom, ItemIds.CopperNugget])
             Assert.Equal(0, HandFed.Put(Box(ContainerKind.Bloomery), S(id, 5), many: true), $"{ItemRegistry.Get(id).Name} kommt nicht hinein");
+        foreach (ushort id in (ushort[])[ItemIds.Coal, ItemIds.Coke, ItemIds.Anthracite])
+            Assert.Equal(5, HandFed.Put(Box(ContainerKind.Bloomery), S(id, 5), many: true), $"{ItemRegistry.Get(id).Name} ist heiß genug");
         var lit = Box(ContainerKind.Bloomery);
         lit.Lit = true;
         Assert.True(HandFed.Put(lit, S(ItemIds.IronOreChunk, 5), many: false) == 0 && HandFed.Put(lit, S(ItemIds.Charcoal, 5), many: false) == 0, "solange er brennt, legt man nichts nach");
@@ -185,9 +187,9 @@ public static partial class HandFedTests
         Assert.True(g.A.Container is null && g.B.Container is null, "kein Fenster");
 
         // fast fertig gebacken, dann die Nachhitze
-        foreach (int spot in (int[])[Baking.FirstSlot, Baking.FirstSlot + 1]) g.Server.PutInContainerForTest(oven, spot, new ItemStack(ItemIds.Dough, 1, 0, Baking.Done / 100 * 95));
+        foreach (int spot in (int[])[Baking.FirstSlot, Baking.FirstSlot + 1]) g.Server.PutInContainerForTest(oven, spot, new ItemStack(ItemIds.SpeltPartBaked, 1, 0, Baking.Done / 100 * 95));
         g.Server.HeatOvenForTest(oven, 60);
-        g.Wait(() => Seen(g.B).StartsWith("Die Nachhitze backt: ") && Seen(g.B).Contains($"Backt: 2 {ItemRegistry.Get(ItemIds.Dough).Name} 9"), "Bert liest Hitze und Backstand");
+        g.Wait(() => Seen(g.B).StartsWith("Die Nachhitze backt: ") && Seen(g.B).Contains($"Backt: 2 {ItemRegistry.Get(ItemIds.SpeltPartBaked).Name} 9"), "Bert liest Hitze und Backstand");
         g.Wait(() => Seen(g.A).Contains($"Fertig: 2 {ItemRegistry.Get(ItemIds.Loaf).Name}"), "zwei Laibe");
         g.A.SelectSlot(9);
         g.Idle(700);

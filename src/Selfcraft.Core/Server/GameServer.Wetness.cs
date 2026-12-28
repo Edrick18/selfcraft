@@ -27,7 +27,7 @@ public sealed partial class GameServer
         double gain = 0;
         if (weather.Precipitation > 0 && Weather.UnderSky(_world, head.X, head.Y, head.Z))
             gain = weather.Precipitation * WetRules.RainPerSecond * (weather.Snow ? WetRules.SnowFactor : 1)
-                   * (1 - s.Armor.Max(a => WetRules.HatProtection(a.Id)));
+                   * (1 - s.Armor.Max(a => WetRules.RainProtection(a.Id))); // das beste Stück zählt
         double next = s.Vitals.Wetness + gain - hours / WetRules.DryHours * (s.NearHeat ? 2 : 1);
         s.Vitals.Wetness = (float)System.Math.Clamp(next, 0, 1);
     }

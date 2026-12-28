@@ -20,10 +20,24 @@ public static class OreLumpTests
         .. Rows(g => Ores.Block(0, g), ItemIds.CopperNugget, 3, 4, 5, 7), .. Rows(g => Ores.Block(1, g), ItemIds.Cassiterite, 1, 2, 3, 4), .. Rows(g => Ores.Block(2, g), ItemIds.IronOreChunk, 4, 5, 6, 8),
         .. Rows(g => Minerals.Block(OreVariant.Malachite, g), ItemIds.MalachiteChunk, 3, 4, 5, 7), .. Rows(g => Minerals.Block(OreVariant.Limonite, g), ItemIds.LimoniteChunk, 3, 4, 5, 7),
         .. Rows(g => Minerals.Block(OreVariant.Magnetite, g), ItemIds.MagnetiteChunk, 3, 4, 5, 7), // Vintage Story: wie Limonit
-        (Minerals.ZincOre, ItemIds.Sphalerite, 5), (Minerals.BismuthOre, ItemIds.Bismuthinite, 5), (Minerals.ChromiteOre, ItemIds.Chromite, 5),
+        (Minerals.ZincOre, ItemIds.Sphalerite, 4), (Minerals.BismuthOre, ItemIds.Bismuthinite, 4), (Minerals.ChromiteOre, ItemIds.Chromite, 4),
         .. Rows(g => Ores.Block(Ores.Pyrite, g), ItemIds.Pyrite, 2, 4, 6, 8), .. Rows(g => Ores.Block(Ores.Lead, g), ItemIds.Galena, 3, 4, 5, 7),
         .. Rows(g => Minerals.Block(OreVariant.Cerussite, g), ItemIds.Cerussite, 3, 4, 5, 7),
+        .. Others(Minerals.ZincOre, ItemIds.Sphalerite), .. Others(Minerals.BismuthOre, ItemIds.Bismuthinite), .. Others(Minerals.ChromiteOre, ItemIds.Chromite),
+        .. Deep(Core.Content.OreIds.SilverQuartz, Core.Content.OreIds.SilverNugget, 2, 3, 4, 5), // Vintage Story: Silber im Quarz 2 bis 5
+        .. Deep(Core.Content.OreIds.SilverGalena, Core.Content.OreIds.SilverNugget, 3, 4), // nur arm und mittel
+        .. Deep(Core.Content.OreIds.NickelOre, Core.Content.OreIds.NickelNugget, 3, 4, 5, 7), .. Deep(Core.Content.OreIds.IlmeniteOre, Core.Content.OreIds.Ilmenite, 3, 4, 5, 7),
+        .. Deep(Core.Content.OreIds.RhodochrositeOre, Core.Content.OreIds.Rhodochrosite, 3, 4, 5, 7),
     ];
+
+    /// <summary>Die Erze aus dem Paket Erze, arm bis ergiebig (so viele Güten, wie Zahlen da sind).</summary>
+    private static IEnumerable<(ushort, ushort, int)> Deep(ushort ore, ushort chunk, params int[] counts) =>
+        Grades.Take(counts.Length).Select(g => (Core.Content.GradedOres.Block(ore, g), chunk, counts[(int)g]));
+
+    /// <summary>Arm, reich und ergiebig von Zinkblende, Wismutglanz und Chromit (mittel steht oben).</summary>
+    private static IEnumerable<(ushort, ushort, int)> Others(ushort medium, ushort chunk) =>
+        [(Core.Content.GradedOres.Block(medium, OreGrade.Poor), chunk, 3), (Core.Content.GradedOres.Block(medium, OreGrade.Rich), chunk, 5),
+            (Core.Content.GradedOres.Block(medium, OreGrade.Bountiful), chunk, 7)];
 
     private static IEnumerable<(ushort, ushort, int)> Rows(Func<OreGrade, ushort> block, ushort chunk, params int[] counts) => Grades.Select(g => (block(g), chunk, counts[(int)g]));
 
@@ -45,9 +59,11 @@ public static class OreLumpTests
             for (int i = 0; i < 400; i++)
             {
                 var drops = BlockDrops.Roll(block, Pick(Metal.Steel), rng);
-                Assert.True(drops[0].Id == lump && drops[0].Count is 1 or 2 && drops.Skip(1).All(d => d.Count == 1 && CrystalOres.KindOf(d.Id) == Ores.Of(block)), $"{def.Name}: ein oder zwei Klumpen, höchstens ein Kristall dazu");
+                Assert.True(drops[0].Id == lump && drops[0].Count is 1 or 2
+                    && drops.Skip(1).Where(d => d.Id is not (ItemIds.Quartz or ItemIds.Galena)).All(d => d.Count == 1 && CrystalOres.KindOf(d.Id) == Ores.Of(block)),
+                    $"{def.Name}: ein oder zwei Klumpen, höchstens ein Kristall dazu (bei Silber Quarz oder Bleiglanz)");
                 lumps++;
-                crystals += drops.Count - 1;
+                crystals += drops.Count(d => CrystalOres.KindOf(d.Id) is not null);
             }
             Assert.True(BlockDrops.Roll(block, null, rng).Count == 0 && (def.MinTier <= 2 || BlockDrops.Roll(block, Pick(Metal.Copper), rng).Count == 0), $"{def.Name}: ohne passende Spitzhacke nichts");
         }
@@ -81,7 +97,8 @@ public static class OreLumpTests
             Assert.True(Mechanics.RecipeFor(ContainerKind.StampMill, lump) is { InputCount: 1 } r && r.Output == chunk && r.OutputCount == count, $"{Name(lump)}: im Pochwerk ohne Zuschlag");
             Assert.True(ContainerRules.InputSlots(ContainerKind.StampMill).All(s => ContainerRules.Accepts(ContainerKind.StampMill, s, lump)) && Mechanics.RecipeFor(ContainerKind.Mill, lump) is null, "das Pochwerk nimmt ihn, die Mühle nicht");
         }
-        Assert.True(OreLumps.All.Select(OreLumps.RecipeOf).Order().SequenceEqual(Enumerable.Range(2700, 27).Concat(Enumerable.Range(3250, 12))), "Rezepte 2700 bis 2726 und 3250 bis 3261");
+        Assert.True(OreLumps.All.Select(OreLumps.RecipeOf).Order().SequenceEqual(Enumerable.Range(2700, 36).Concat(Enumerable.Range(3250, 12))
+            .Concat(Enumerable.Range(11250, 6)).Concat(Enumerable.Range(11258, 12))), "Rezepte 2700 bis 2735, 3250 bis 3261 und 11250 bis 11269 (ohne 11256, 11257)");
         Assert.True(!Recipes.All.Any(r => r.Inputs.Any(OreLumps.Is)), "im Raster zerschlägt man nichts mehr");
         Assert.True(Recipes.All.All(r => !OreLumps.Is(r.Output.Id)) && Mechanics.Recipes.All(r => !OreLumps.Is(r.Output)), "aus Brocken wird nie wieder ein Klumpen");
     }
@@ -139,10 +156,13 @@ public static class OreLumpTests
             string metal = chunk switch
             {
                 ItemIds.CopperNugget or ItemIds.MalachiteChunk => "Kupfer", ItemIds.Cassiterite => "Zinn", ItemIds.Sphalerite => "Zink", ItemIds.Bismuthinite => "Wismut",
-                ItemIds.Chromite => "Chrom", ItemIds.Galena or ItemIds.Cerussite => "Blei", _ => "Eisen",
+                ItemIds.Chromite => "Chrom", ItemIds.Galena or ItemIds.Cerussite => "Blei",
+                Core.Content.OreIds.SilverNugget => "Silber", Core.Content.OreIds.NickelNugget => "Nickel", _ => "Eisen",
             };
             // aus Pyrit wird kein Metall, dort steht der Schwefel
-            Assert.Equal(chunk == ItemIds.Pyrite ? $"{name} ({count / 4.0:0.#} Schwefel)" : $"{name} ({count * 5} Einheiten {metal})", ItemRegistry.Describe(new ItemStack(lump, 3)), "Kurzinfo");
+            string described = chunk == ItemIds.Pyrite ? $"{name} ({count / 4.0:0.#} Schwefel)"
+                : chunk is Core.Content.OreIds.Ilmenite or Core.Content.OreIds.Rhodochrosite ? name : $"{name} ({count * 5} Einheiten {metal})"; // aus ihnen wird nichts gegossen
+            Assert.Equal(described, ItemRegistry.Describe(new ItemStack(lump, 3)), "Kurzinfo");
             ushort page = OreLumps.InGrade(lump, OreGrade.Medium);
             Assert.True(Lexicon.ItemFor(lump) == page && ItemCatalog.Listed.Any(d => d.Id == page), $"{name}: die mittlere Güte steht für alle");
             Assert.True(ItemCatalog.Listed.Any(d => d.Id == lump) == (lump == page), $"{name}: steht nur einmal in der Liste");
@@ -152,8 +172,8 @@ public static class OreLumpTests
                     && Name(ItemIds.ZincLump) == "Zinkblendeklumpen" && Name(ItemIds.OreLump1) == "Armer Pyritklumpen" && Name(ItemIds.OreLump1 + 6) == "Reicher Bleiglanzklumpen"
                     && Name(ItemIds.OreLump1 + 9) == "Weißbleierzklumpen", "Namen");
         Assert.Equal("Kristallisiertes Eisenerz (reich, 50 Einheiten Eisen)", ItemRegistry.Describe(new ItemStack(CrystalOres.Of(2, OreGrade.Rich), 1)), "Kristallerz ebenso");
-        Assert.Equal(12, ItemCatalog.Listed.Count(d => OreLumps.Is(d.Id)), "zwölf Einträge");
-        Assert.Equal(12, ItemCatalog.ProcessesUsing(ItemIds.WoodMallet).Count(r => OreLumps.Is(r.Input) && r.Station == ContainerKind.GroundStorage), "beim Hammer steht jede Sorte einmal");
+        Assert.Equal(17, ItemCatalog.Listed.Count(d => OreLumps.Is(d.Id)), "siebzehn Einträge");
+        Assert.Equal(17, ItemCatalog.ProcessesUsing(ItemIds.WoodMallet).Count(r => OreLumps.Is(r.Input) && r.Station == ContainerKind.GroundStorage), "beim Hammer steht jede Sorte einmal");
     }
 
     /// <summary>Arm klein, ergiebig groß: als Körper, im Fach und auf dem Regal, dort immer im selben Maßstab.</summary>
@@ -180,15 +200,14 @@ public static class OreLumpTests
         }
         for (int sort = 0; sort < OreLumps.AllSorts; sort++)
         {
-            if (!OreLumps.HasGrades(sort)) continue;
-            ushort[] ids = [.. Grades.Select(g => OreLumps.Of(sort, g))];
-            for (int g = 1; g < 4; g++)
+            ushort[] ids = [.. Grades.Select(g => OreLumps.Of(sort, g)).Distinct()]; // silberhaltiger Bleiglanz: nur arm und mittel
+            for (int g = 1; g < ids.Length; g++)
             {
                 Assert.True(Longest(Models.Item(ids[g])) > Longest(Models.Item(ids[g - 1])) * 1.2f, $"{Name(ids[g])}: größer in der Hand und am Boden");
                 Assert.True(Filled(ids[g]) > Filled(ids[g - 1]) * 1.25f, $"{Name(ids[g])}: größer im Fach ({Filled(ids[g - 1])}, {Filled(ids[g])})");
                 Assert.True(Shelved(ids[g]) > Shelved(ids[g - 1]) * 1.15f, $"{Name(ids[g])}: größer im Regal ({Shelved(ids[g - 1]) * 16:0.0}, {Shelved(ids[g]) * 16:0.0})");
             }
-            Assert.True(Filled(ids[3]) > 1500 && Filled(ids[0]) > 250, $"{Name(ids[3])} füllt das Fach, der arme bleibt gut zu sehen");
+            Assert.True((ids.Length < 4 || Filled(ids[^1]) > 1500) && Filled(ids[0]) > 250, $"{Name(ids[^1])} füllt das Fach, der arme bleibt gut zu sehen");
         }
         Assert.True(OreLumps.All.All(BodyIcons.Is), "das Symbol ist der Körper");
         Assert.Equal(OreLumps.Count, OreLumps.All.Select(id => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(BodyIcons.Image(id)))).Distinct().Count(), "lauter verschiedene Bilder");

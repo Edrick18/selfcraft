@@ -213,7 +213,7 @@ public static class LeatherTests
     {
         foreach (var (kind, leather) in new[]
                  {
-                     (EntityKind.Hare, 1), (EntityKind.Wolf, 3), (EntityKind.Pig, 3), (EntityKind.Deer, 3.4), (EntityKind.Goat, 3.4), (EntityKind.Sheep, 3.6), (EntityKind.Bear, 5),
+                     (EntityKind.Hare, 0.5), (EntityKind.Wolf, 3), (EntityKind.Pig, 3), (EntityKind.Deer, 3.4), (EntityKind.Goat, 3.4), (EntityKind.Sheep, 3.6), (EntityKind.Bear, 5),
                  })
             Assert.Equal(leather, Creatures.Get(kind).Drops.Single(d => d.Item == ItemIds.Hide).Avg, $"{Creatures.Get(kind).Name}: Rohfelle im Schnitt");
         var way = Tanning.BarrelRecipes().Where(r => r.OutItem != 0).ToArray();

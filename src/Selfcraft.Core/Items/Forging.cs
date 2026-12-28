@@ -73,7 +73,7 @@ public static partial class Forging
     /// Ist das Stück im Feld „Erhitzen“ durchgeglüht, sodass ein Greifer oder Trichter es holen darf: schmiedbar und fast so heiß wie die
     /// Glut? Früher geholt wäre es auf dem Amboss gleich wieder zu kalt.
     /// </summary>
-    public static bool GlowedThrough(ItemStack s, double fire) => Hardening.Hardenable(s.Id) ? Heat.Of(s) >= Hardening.QuenchFrom + 25 : // fertiges Werkzeug: gleich zum Abschrecken, sonst wird es zu heiß
+    public static bool GlowedThrough(ItemStack s, double fire) => Hardening.Quenchable(s.Id) ? Heat.Of(s) >= Hardening.QuenchFrom + 25 : // fertiges Werkzeug: gleich zum Abschrecken, sonst wird es zu heiß
         HeatMetal(s.Id) is { } metal && Heat.Of(s) is var t && t >= WorkableFrom(metal) && t >= fire - GlowedThroughWithin;
 
     public static bool InIngot(int x, int y) => x >= IngotX0 && x <= IngotX1 && y >= IngotY0 && y <= IngotY1;
@@ -221,6 +221,12 @@ public static partial class Forging
         foreach (var r in GunItems.Forgings(Parse)) yield return r; // Fernwaffen, ebenso
         foreach (var r in Content.ToolsForgings.All(Parse)) yield return r; // Paket Tools: Schere und Schraubenschlüssel
         foreach (var r in Content.OreMetals.Forgings(Parse)) yield return r; // Paket Erze: Prospektierhacken, feste Nummern (die der Gegenstände)
+        // Koksofentür wie in Vintage Story am Amboss aus Eisen (rund vier Barren): eine Platte mit Rahmen und Knauf
+        yield return new SmithRecipe
+        {
+            Id = BlockIds.CokeOvenDoor, Metal = Metal.Iron, Output = new ItemStack(BlockIds.CokeOvenDoor, 1),
+            Heights = Parse(["2222222222", "2111111112", "2111111112", "2111111112", "2111121112", "2111111112", "2111111112", "2111111112", "2111111112", "2222222222"]),
+        };
         foreach (var r in Content.ProtectionItems.Forgings(Parse)) yield return r; // Paket Schutz: Vorhängeschlösser und Nägel aus Gold, Silber …
     }
 

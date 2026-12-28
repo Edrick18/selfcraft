@@ -78,8 +78,9 @@ public readonly record struct HearthView(bool Lit, bool Hot, int Degrees, int Te
         if (v.Lit) lines.Add($"Brennt: {(v.Hot ? Ingots(v.Blooms) : Blooms(v.Blooms))}, {v.Hours}.");
         if (At(Bloom) is { IsEmpty: false } done) lines.Add($"Fertig: {(done.Id == ItemIds.Bloom ? Blooms(done.Count) : Ingots(done.Count))}" + (Heat.GlowStep(Heat.Of(done)) > 0 ? ", glühend" : ""));
         int ore = At(Ore).Count, coal = At(Coal).Count;
-        if (At(Ore).Id == Content.OreIds.MeteorChunk) lines.Add($"Meteoreisen: {Of(ore, FullMeteor)} · Holzkohle: {Of(coal, FullCoal)}");
-        else if (ore + coal > 0) lines.Add($"Eisenerz: {Of(ore, FullOre)} · Holzkohle: {Of(coal, FullCoal)}");
+        string fuel = ItemRegistry.Get(At(Coal) is { IsEmpty: false } used ? used.Id : ItemIds.Charcoal).Name; // Holzkohle, Koks oder Kohle
+        if (At(Ore).Id == Content.OreIds.MeteorChunk) lines.Add($"Meteoreisen: {Of(ore, FullMeteor)} · {fuel}: {Of(coal, FullCoal)}");
+        else if (ore + coal > 0) lines.Add($"Eisenerz: {Of(ore, FullOre)} · {fuel}: {Of(coal, FullCoal)}");
         return lines.Count > 0 ? string.Join("\n", lines) : "Leer";
     }
 

@@ -72,12 +72,12 @@ public static class LifeTests
         // Bretter sägt man am liegenden Stamm (LogWorkTests) oder im Sägewerk, nicht im Raster
         Assert.True(Recipes.Match([new ItemStack(BlockIds.BirchLog, 1), new ItemStack(BlockIds.PineLog, 1), .. Enumerable.Repeat(ItemStack.Empty, 7)]) is null, "aus zwei Stämmen wird im Raster nichts");
         Assert.True(Mechanics.RecipeFor(ContainerKind.Sawmill, BlockIds.PineLog)?.Output == Boards.OfPlanks(BlockIds.PinePlanks), "Sägewerk sägt Kiefer zu Kiefernbrettern");
-        Assert.True(FireRules.FuelSeconds(BlockIds.BirchLog) == FireRules.FuelSeconds(BlockIds.Log), "Birke brennt wie Eiche");
+        Assert.True(FireRules.FuelSeconds(BlockIds.BirchLog) == 78 && FireRules.FuelSeconds(BlockIds.Log) == 98, "Birke brennt kürzer als Eiche");
         Assert.Equal(BlockIds.BirchLogPlaced, Trees.Placed(BlockIds.BirchLog), "gesetzte Birke gehört zu keinem Baum");
 
         // Feldfrüchte wie in Vintage Story
-        Assert.True(Farming.Onion is { Main: Nutrient.Phosphorus, Consumption: 35, ColdDamageBelow: -1, HeatDamageAbove: 40 }, "Zwiebel: P 35, −1 bis 40 °C");
-        Assert.True(Farming.Turnip is { Main: Nutrient.Nitrogen, Consumption: 30, GrowthMonths: 1.0, HeatDamageAbove: 27 }, "Rübe: N 30, ein Monat, Hitze ab 27 °C");
+        Assert.True(Farming.Onion is { Main: Nutrient.Phosphorus, Consumption: 30, ColdDamageBelow: -1, HeatDamageAbove: 40 }, "Zwiebel: P 30, −1 bis 40 °C");
+        Assert.True(Farming.Turnip is { Main: Nutrient.Nitrogen, Consumption: 24, GrowthMonths: 0.8, HeatDamageAbove: 27 }, "Rübe: N 24, 0,8 Monate, Hitze ab 27 °C");
         Assert.True(Farming.Rye is { Main: Nutrient.Nitrogen, ColdDamageBelow: -12 }, "Roggen hält −12 °C aus");
         foreach (var c in new[] { Farming.Onion, Farming.Turnip, Farming.Rye })
             Assert.Equal(c, Farming.PlantedBy(c.Seed)!, $"{c.Name}: Samen säen");
@@ -90,7 +90,7 @@ public static class LifeTests
         Assert.True(ItemRegistry.Get(ItemIds.Onion).Food is { Satiety: 100, Group: FoodGroup.Vegetable }
                     && ItemRegistry.Get(ItemIds.Rye).Food is { Satiety: 60, Group: FoodGroup.Grain }, "Zwiebel 100 Gemüse, Roggen 60 Getreide");
         Assert.True(Cooking.IsIngredient(ItemIds.Turnip) && Cooking.IsIngredient(ItemIds.Rye), "Rübe und Roggen in den Kochtopf");
-        Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, ItemIds.Rye)?.Output == ItemIds.Flour, "Roggen zu Mehl");
+        Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, ItemIds.Rye)?.Output == ItemIds.RyeFlour, "Roggen zu Roggenmehl");
         Assert.True(Farming.IsFeedFor(EntityKind.Chicken, ItemIds.Rye), "Hühner fressen Roggen");
 
         // Sense: je Metall, Haltbarkeit wie in Vintage Story, aus einem Barren geschmiedet; mäht Pflanzen schnell

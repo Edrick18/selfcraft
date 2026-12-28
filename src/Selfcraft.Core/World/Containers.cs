@@ -148,6 +148,9 @@ public enum ContainerKind : byte
     LargeChest = 232,   // Paket Chests (232–234, Stowage): große Truhe, zwei Blöcke; der Inhalt liegt in der linken Hälfte
     Crate = 233,        // Kiste: nur eine Sorte; Setting2 = Etikett
     MoldRack = 234,     // Formenständer: Gussformen und Schilde; ohne Fenster
+
+    // Zementationsofen wie in Vintage Story (CoffinFurnace)
+    Coffin = 64,        // Steinsarg: Holzkohle zum Einpacken, vier Felder Eisen; die Kohle zum Heizen liegt als Haufen darunter
 }
 
 /// <summary>Welche Blöcke Inhalt haben, wie viele Felder, und was in welches Feld darf.</summary>
@@ -204,7 +207,7 @@ public static class ContainerRules
     public const int OldCrucibleSlot = 3;
 
     /// <summary>Zementierkiste: Brennstoff 0, Holzkohle zum Einpacken 1, Eisen 2–5.</summary>
-    public const int CementPackSlot = 1, CementIronFirst = 2, CementIronSlots = 4;
+    public const int CementPackSlot = 1, CementIronFirst = 2, CementIronSlots = 4; // je Feld ein Viertel der Füllung
 
     /// <summary>Kühlschrank: so viele Felder wie die Truhe, die so groß ist wie er.</summary>
     public const int FridgeSlots = ChestSlots;
@@ -244,6 +247,7 @@ public static class ContainerRules
         BlockIds.Forge or BlockIds.ForgeLit => ContainerKind.Forge,
         BlockIds.Anvil or >= BlockIds.AnvilEast and <= BlockIds.AnvilWest or >= BlockIds.CopperAnvil and <= BlockIds.LastAnvil => ContainerKind.Anvil,
         BlockIds.WaterWheel or BlockIds.Windmill or >= BlockIds.RotorFirst and <= BlockIds.RotorLast or >= BlockIds.WheelBuildFirst and <= BlockIds.WheelBuildLast
+            or >= BlockIds.SailFirst and <= BlockIds.SailLast
             => ContainerKind.PowerSource,
         BlockIds.Millstone => ContainerKind.Mill,
         BlockIds.Sawmill => ContainerKind.Sawmill,
@@ -258,6 +262,7 @@ public static class ContainerRules
         BlockIds.StorageAlarm or BlockIds.StorageAlarmOn => ContainerKind.StorageAlarm,
         BlockIds.CastingMold or BlockIds.CastingMoldHot => ContainerKind.CastingMold,
         BlockIds.CementationFurnace or BlockIds.CementationFurnaceLit => ContainerKind.Cementation,
+        Content.OreIds.StoneCoffin or Content.OreIds.StoneCoffinLit => ContainerKind.Coffin,
         BlockIds.Barrel => ContainerKind.Barrel,
         BlockIds.CokeOvenDoor or BlockIds.CokeOvenDoorLit => ContainerKind.CokeOven,
         BlockIds.FineryForge or BlockIds.FineryForgeLit => ContainerKind.Finery,
@@ -307,7 +312,7 @@ public static class ContainerRules
         ContainerKind.BlastFurnace => BlastSlagSlot + 3,
         ContainerKind.Hopper => HopperSlots,
         ContainerKind.SteamEngine => 1,
-        ContainerKind.Cementation => CementIronFirst + CementIronSlots,
+        ContainerKind.Cementation or ContainerKind.Coffin => CementIronFirst + CementIronSlots, // beim Sarg bleibt Feld 0 leer
         ContainerKind.Barrel => Barrels.Slots,
         ContainerKind.CokeOven => 2,
         ContainerKind.Finery => 3,
@@ -398,6 +403,7 @@ public static class ContainerRules
         ContainerKind.CastingMold => "Gussform",
         ContainerKind.Casting => "Tiegel und Gussform",
         ContainerKind.Cementation => "Zementationsofen",
+        ContainerKind.Coffin => "Steinsarg",
         ContainerKind.GroundStorage => "Abgestelltes",
         ContainerKind.FirepitBuild => "Feuerstelle im Bau",
         ContainerKind.FirewoodPile => "Feuerholzstapel",
@@ -558,6 +564,7 @@ public static class ContainerRules
         ContainerKind.SteamEngine or ContainerKind.SteamBoiler or ContainerKind.MineLoco => "Brennstoff",
         ContainerKind.Crafter => slot == Cells.CrafterToolSlot ? "Werkzeug" : "",
         ContainerKind.Cementation => slot switch { FuelSlot => "Brennstoff", CementPackSlot => "Packkohle", _ => "Eisen" },
+        ContainerKind.Coffin => slot == CementPackSlot ? "Packkohle" : "Eisen",
         ContainerKind.Barrel => slot switch { Barrels.InputSlot => "Zutat", Barrels.OutputSlot => "Fertig", Larder.BarrelSaltSlot => "Salz", _ => "" },
         ContainerKind.CokeOven => slot == FuelSlot ? "Kohle" : "Koks",
         ContainerKind.Oven => slot == Baking.FuelSlot ? "Feuerholz" : "Backen",
@@ -604,7 +611,7 @@ public static class ContainerRules
         ContainerKind.Gantry => Estate.GantryAccepts(slot, itemId),
         ContainerKind.Henbox => itemId is ItemIds.Egg or ItemIds.FertileEgg,
         ContainerKind.Trough => Farming.IsFeedFor(Entities.EntityKind.Chicken, itemId)
-                                || Entities.Livestock.All.Any(l => l.UsesTrough && Entities.Livestock.Eats(l.Kind, itemId))
+                                || Entities.Livestock.All.Any(l => l.UsesTrough && Entities.Livestock.EatsFromTrough(l.Kind, itemId))
                                    && ItemRegistry.Get(itemId).Food?.Group != FoodGroup.Protein, // Vintage-Treue 7: Schweine und Schafe; Fleisch nur vom Boden
         ContainerKind.Smelter => slot switch
         {
@@ -615,13 +622,13 @@ public static class ContainerRules
         },
         ContainerKind.Bloomery => slot switch
         {
-            FuelSlot => itemId == ItemIds.Charcoal,
+            FuelSlot => Smithing.IsBloomeryFuel(itemId),
             OutputSlot => false,
             _ => Ores.IsIronChunk(itemId) || itemId == Content.OreIds.MeteorChunk, // Paket Erze: Meteoreisen
         },
         ContainerKind.Forge => slot switch
         {
-            FuelSlot => itemId == ItemIds.Charcoal,
+            FuelSlot => Smithing.IsForgeFuel(itemId),
             InputSlot or OutputSlot => false, // seit Umbau Schritt 4: Stahl im Zementationsofen
             Casting.CrucibleSlot => itemId is ItemIds.Crucible or ItemIds.CrucibleMolten,
             ForgeHeatSlot => Forging.HeatMetal(itemId) is not null,
@@ -650,7 +657,8 @@ public static class ContainerRules
             CementPackSlot => Smithing.IsCementPack(itemId),
             _ => itemId == Metals.Ingot(Metal.Iron),
         },
-        ContainerKind.Barrel => slot == Barrels.InputSlot && (Barrels.IsIngredient(itemId) || Larder.CureOf(itemId) is not null)
+        ContainerKind.Coffin => slot == CementPackSlot ? Smithing.IsCementPack(itemId) : slot >= CementIronFirst && itemId == Metals.Ingot(Metal.Iron),
+        ContainerKind.Barrel => slot == Barrels.InputSlot && (Barrels.IsIngredient(itemId) || Larder.CureOf(itemId) is not null || Dairy.IsStarter(itemId))
                                 || slot == Larder.BarrelSaltSlot && itemId == ItemIds.Salt || IceVessels.Fits(kind, slot, itemId),
         ContainerKind.Bucket => IceVessels.Fits(kind, slot, itemId),
         ContainerKind.CokeOven => slot == FuelSlot && Smithing.CokePerBatch(itemId) > 0,
@@ -658,7 +666,7 @@ public static class ContainerRules
         // Herd: keine Tiegel; was der einzelne Herd nicht hat, weist BlockContainer.AcceptsHere ab
         // Teig, rohe Pastete, roher Kuchen und Keimkorn gehören in den Lehmbackofen, nicht auf den Herd
         ContainerKind.Stove => slot == Stoves.FuelSlot ? FireRules.FuelSeconds(itemId) > 0
-            : Stoves.IsPotInput(slot) ? FireRules.Cooked(itemId) != 0 && !Baking.IsRaw(itemId) || itemId == ItemIds.CookingPot || Cooking.IsPotMeal(itemId)
+            : Stoves.IsPotInput(slot) ? FireRules.Cooked(itemId) != 0 && !Baking.NotForStoves(itemId) || itemId == ItemIds.CookingPot || Cooking.IsPotMeal(itemId)
             : Stoves.IsContent(slot) && Cooking.IsIngredient(itemId),
         _ when MachineTools.ToolOf(kind) is { } tool => MachineTools.FitsAny(tool, slot, itemId), // beim gewählten Programm entscheidet BlockContainer.AcceptsHere
         ContainerKind.Bag => true,
@@ -703,19 +711,25 @@ public static class ContainerRules
     /// </summary>
     public static int SlotLimit(ContainerKind kind, ushort itemId, int slot = -1, StoveKind? station = null) =>
         kind == ContainerKind.ArmorStand ? 1
+        : kind is ContainerKind.Cementation or ContainerKind.Coffin && slot >= CementIronFirst && slot < CementIronFirst + CementIronSlots ? Smithing.CementCharge / CementIronSlots
         : kind == ContainerKind.CellStore ? Cells.CellPieces
-        : kind == ContainerKind.Trough ? Entities.Chickens.TroughPortions
+        : kind == ContainerKind.Trough ? Entities.Chickens.TroughRoom(itemId)
         : kind == ContainerKind.Henbox ? 1
         : kind == ContainerKind.Oven ? (slot == Baking.FuelSlot ? Baking.MaxWood : Baking.PerSpot(itemId))
         : kind == ContainerKind.Barrel && slot == Barrels.InputSlot ? Larder.CureOf(itemId) is { } cure ? Larder.CureLimit(cure) : Barrels.InputRoom(itemId)
         : itemId == ItemIds.CookingPot && (kind == ContainerKind.Campfire && slot == InputSlot || kind == ContainerKind.Stove && Stoves.IsPotInput(slot)) ? 1
         : itemId == ItemIds.Crucible && Casting.HasCrucible(kind) && slot == VesselSlot(kind) ? 1 // im Feuer steht immer nur ein Tiegel
+        : IsCrucibleContent(kind, slot) && Casting.CanMelt(itemId) ? Casting.SlotRoom(itemId)
         : (kind == ContainerKind.Campfire && slot >= Casting.ContentFirst || kind == ContainerKind.Stove && Stoves.IsContent(slot)) && Cooking.IsIngredient(itemId)
             ? (Cooking.IsPotBucket(itemId) || Barrels.IsBucket(itemId) ? 1 // Eimer stapeln sich nie, auch nicht die mit Säure oder Chromsulfat
                 : (station?.Servings ?? Cooking.MaxServings) * Content.Chemistry.ChemistryPot.PerServing(itemId))
         : kind is ContainerKind.PitKiln or ContainerKind.GroundStorage && slot is >= 0 and < GroundSlots
             ? System.Math.Max(1, GroundPiles.Layout(itemId).PerSpot)
         : ItemRegistry.MaxStack(itemId);
+
+    /// <summary>Ein Feld unter dem Tiegel, in dem liegt, was schmelzen soll.</summary>
+    public static bool IsCrucibleContent(ContainerKind kind, int slot) =>
+        Casting.HasCrucible(kind) && slot >= Casting.ContentFirst && slot < Casting.ContentFirst + Casting.ContentSlots;
 
     /// <summary>
     /// Gefäß im Feuer (Tiegel oder Kochtopf), dessen Inhalt in den vier Feldern darunter liegt. Der Herd hat zwei Kochstellen; hier
@@ -1088,8 +1102,8 @@ public sealed class BlockContainer
             }
             return;
         }
-        bool barrel = Kind == ContainerKind.Barrel && slot == Barrels.InputSlot;
-        if (barrel && s.Count > ItemRegistry.MaxStack(s.Id) && (cursor.IsEmpty || !s.SameKind(cursor) || s.Count >= LimitOf(slot, cursor.Id))) // das Fass fasst mehr davon als eine Hand (Barrels.InputRoom)
+        bool roomy = Kind == ContainerKind.Barrel && slot == Barrels.InputSlot || ContainerRules.IsCrucibleContent(Kind, slot);
+        if (roomy && s.Count > ItemRegistry.MaxStack(s.Id) && (cursor.IsEmpty || !s.SameKind(cursor) || s.Count >= LimitOf(slot, cursor.Id))) // Fass und Tiegel fassen mehr davon als eine Hand
         {
             if (!cursor.IsEmpty) return; // nicht tauschen, sonst käme alles auf einmal in die Hand
             int take = ItemRegistry.MaxStack(s.Id);
@@ -1099,7 +1113,7 @@ public sealed class BlockContainer
         }
         // Tauschen geht nur, wenn der ganze Stapel vom Mauszeiger ins Feld passt.
         if (!cursor.IsEmpty && !s.IsEmpty && !s.SameKind(cursor) && Narrow(slot, cursor.Id) && cursor.Count > LimitOf(slot, cursor.Id)) return;
-        Inventory.Click(ref s, ref cursor, right, barrel && !cursor.IsEmpty ? LimitOf(slot, cursor.Id) : 0);
+        Inventory.Click(ref s, ref cursor, right, roomy && !cursor.IsEmpty ? LimitOf(slot, cursor.Id) : 0);
         int limit = s.IsEmpty || !Narrow(slot, s.Id) ? int.MaxValue : LimitOf(slot, s.Id);
         if (s.Count > limit)
         {

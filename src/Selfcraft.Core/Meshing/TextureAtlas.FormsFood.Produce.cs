@@ -298,6 +298,23 @@ public static partial class TextureAtlas
         return Rgb(252 * k, 248 * k, 238 * k);
     }
 
+    /// <summary>Mehl eines anderen Getreides: eigener Ton und Kleie.</summary>
+    private static Texel FdFlourOf(int x, int y, int seed, (int R, int G, int B) flour, (int R, int G, int B) bran, double share)
+    {
+        double k = 1 + FdN(seed, x, y) * 0.04 + Value(seed + 1, x, y, 8) * 0.03;
+        if (FdU(seed + 2, x, y) < share) return Rgb(bran.R, bran.G, bran.B);
+        return Rgb(flour.R * k, flour.G * k, flour.B * k);
+    }
+
+    /// <summary>Teig eines anderen Getreides.</summary>
+    private static Texel FdDoughOf(int x, int y, int seed, (int R, int G, int B) dough, (int R, int G, int B) fleck, double share)
+    {
+        double k = 1 + FdN(seed, x, y) * 0.04 + Value(seed + 1, x, y, 8) * 0.05;
+        if (FdU(seed + 2, x, y) < share) return Rgb(fleck.R, fleck.G, fleck.B);
+        if (Value(seed + 3, x, y, 4) < -0.55) k *= 0.90;
+        return Rgb(dough.R * k, dough.G * k, dough.B * k);
+    }
+
     /// <summary>Sackleinen: grobes Gewebe aus 2 × 2 Bildpunkten, Fasern dunkler und ein wenig ausgefranst.</summary>
     private static Texel FdSackcloth(int x, int y)
     {

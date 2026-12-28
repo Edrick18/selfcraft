@@ -120,6 +120,8 @@ Große Fische passen nicht durch die Öffnung. In Pfützen bleibt sie leer.
 	Large fish do not fit through the opening. In puddles it stays empty.
 Ob etwas darin ist, siehst du durch die Ruten. Rechtsklick holt den Fang heraus, danach mit leerer Hand den Köder.
 	You can see through the wicker whether anything is inside. Right-click to take out the catch, and after that, with an empty hand, the bait.
+Teig
+	Dough
 kleine Fische
 	small fish
 zügig

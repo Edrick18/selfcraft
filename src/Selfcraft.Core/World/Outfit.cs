@@ -37,8 +37,8 @@ public static class Outfit
     /// <summary>Licht der Leselampe am Kopfende.</summary>
     public const byte BedLight = 12;
 
-    /// <summary>Der Wecker klingelt, sobald es am Morgen so hell ist: Dämmerung, früher als man von selbst aufwacht (<see cref="Sleeping.WakeAboveDaylight"/>).</summary>
-    public const double AlarmDaylight = Sleeping.SleepBelowDaylight;
+    /// <summary>Der Wecker klingelt, sobald es am Morgen so hell ist: in der Dämmerung.</summary>
+    public const double AlarmDaylight = Sleeping.DarkBelow;
 
     /// <summary>So weit weckt er andere Schläfer (Blöcke).</summary>
     public const double AlarmRange = 16;

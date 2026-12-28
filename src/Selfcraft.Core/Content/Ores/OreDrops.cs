@@ -18,7 +18,7 @@ public static class OreDrops
             int n = BlockDrops.Amount(rng, avg, var);
             if (n > 0) list.Add(new ItemStack(id, n));
         }
-        switch (block)
+        switch (GradedOres.BaseOf(block))
         {
             case OreIds.Chert:
                 list.Add(new ItemStack(OreIds.Chert, 1));
@@ -26,12 +26,11 @@ public static class OreDrops
                 return true;
             case OreIds.BauxiteRock: Add(OreIds.Bauxite, 2, 3); return true;
             case OreIds.ObsidianRock: Add(OreIds.ObsidianChunk, 2, 3); return true;
-            // Vintage Story: je Block 1,25 Erzstücke mit Güte zu 3 bis 7 Brocken (Silber im Quarz 2 bis 5); ohne Güten das Mittel daraus
-            case OreIds.SilverQuartz: Mean(OreIds.SilverNugget, 4, 1); Add(ItemIds.Quartz, 0, 1); return true;
-            case OreIds.SilverGalena: Mean(OreIds.SilverNugget, 5, 1); Add(ItemIds.Galena, 2, 3); return true;
-            case OreIds.NickelOre: Mean(OreIds.NickelNugget, 5, 1); return true;
-            case OreIds.IlmeniteOre: Mean(OreIds.Ilmenite, 5, 1); return true;
-            case OreIds.RhodochrositeOre: Mean(OreIds.Rhodochrosite, 5, 1); return true;
+            // Vintage Story (ore-graded.json): im Mittel 1,25 Klumpen je Güte, unter dem Hammer 3 bis 7 Brocken (Silber im Quarz 2 bis 5).
+            // Quarz und Bleiglanz fallen wie bisher nebenbei mit heraus
+            case OreIds.SilverQuartz: Mean(OreLumps.Of(block)); Add(ItemIds.Quartz, 0, 1); return true;
+            case OreIds.SilverGalena: Mean(OreLumps.Of(block)); Add(ItemIds.Galena, 2, 3); return true;
+            case OreIds.NickelOre or OreIds.IlmeniteOre or OreIds.RhodochrositeOre: Mean(OreLumps.Of(block)); return true;
             case OreIds.CinnabarOre: Mean(OreIds.Cinnabar); return true;
             case OreIds.LapisOre: Mean(OreIds.Lapis); return true;
             case OreIds.OlivineOre:

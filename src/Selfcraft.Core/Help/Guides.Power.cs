@@ -8,7 +8,7 @@ public static partial class Lexicon
     private static IEnumerable<LexiconPage> PowerPages()
     {
         static string N(ushort id) => ItemRegistry.Get(id).Name;
-        static int WindPower(int sets, int perSet) => (int)System.Math.Round(sets * perSet * Rotors.MeanWind);
+        static string WindPower(int sets, int perSet) => $"{(int)System.Math.Round(sets * perSet * Winds.MeanForce)} / {sets * perSet}";
 
         // Was das Hammerwerk schlägt, je Vorlage eine Zeile
         var hammerRows = Forging.All.Where(r => TripHammers.Forges(r)).Select(r => $"{r.Name}|{(r.Ingots > 1 ? r.Ingots + " × " : "")}{N(r.Input)}|{(r.Output.Count > 1 ? r.Output.Count + " × " : "")}{N(r.Output.Id)}")
@@ -16,7 +16,7 @@ public static partial class Lexicon
 
         // ---------------- Räder, Achsen und Getriebe ----------------
         var windRows = Enumerable.Range(1, Rotors.LargeSailSets)
-            .Select(n => $"{n}|{(n <= Rotors.SmallSailSets ? WindPower(n, Rotors.SmallPowerPerSet).ToString() : "–")}|{WindPower(n, Rotors.LargePowerPerSet)}")
+            .Select(n => $"{n}|{(n <= Rotors.SmallSailSets ? WindPower(n, Rotors.SmallPowerPerSet) : "–")}|{WindPower(n, Rotors.LargePowerPerSet)}")
             .Prepend("Segelsätze|Windrotor|Großer Windrotor").ToArray();
         var demandRows = new (string Name, ushort Block)[]
             {
@@ -48,7 +48,8 @@ public static partial class Lexicon
                 LexiconPart.Heading("Windrad"),
                 LexiconPart.List(
                     $"Rechtsklick mit Segeln setzt einen Segelsatz an; dafür müssen {Rotors.SailsPerSet} Segel im Inventar liegen. An den kleinen Windrotor passen Segel, an den großen nur große Segel.",
-                    $"Der kleine Windrotor fasst {Rotors.SmallSailSets} Sätze (dann 5 × 5), der große {Rotors.LargeSailSets} Sätze (dann 9 × 9).",
+                    $"Der kleine Windrotor fasst {Rotors.SmallSailSets} Sätze (dann {2 * Rotors.SmallSailSets + 1} × {2 * Rotors.SmallSailSets + 1}), der große {Rotors.LargeSailSets} Sätze (dann {2 * Rotors.LargeSailSets + 1} × {2 * Rotors.LargeSailSets + 1}).",
+                    "Der Wind wechselt: Alle sechs Stunden zieht eine neue Windlage auf, von der Flaute (das Rad steht) über schwache, mittlere und starke Brise bis zum Sturm. Die Tabelle zeigt die Kraft beim mittleren Wind und bei Sturm.",
                     "Über der Nabe muss freier Himmel sein: nichts Festes darüber.",
                     "Stoßen die Segel an einen Block, reißen alle ab und fallen zu Boden. Beim Abbauen bekommt man die Segel zurück.",
                     "Hoch oben weht mehr Wind: ab 10 Blöcken über dem Meer je Block etwa 1 % mehr, unter dem Meeresspiegel deutlich weniger.",

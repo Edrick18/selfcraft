@@ -17,7 +17,7 @@ public static partial class LarderItems
     /// <summary>
     /// Sättigung wie gebraten; Schinken verliert im Salz und im Rauch Wasser und macht darum etwas satter. Käse sättigt wie vorher.
     /// </summary>
-    public const float SmokedMeatSatiety = 280, SmokedHamSatiety = 300, SmokedPoultrySatiety = 200;
+    public const float SmokedMeatSatiety = 280, SmokedHamSatiety = 300, SmokedPoultrySatiety = 200, SmokedFishSatiety = 75;
 
     private static IEnumerable<ItemDef> SmokeDefs()
     {
@@ -26,7 +26,7 @@ public static partial class LarderItems
         yield return Food(ItemIds.SmokedMeat, "smoked_meat", "Räucherfleisch", SmokedMeatSatiety);
         yield return Food(ItemIds.SmokedHam, "smoked_ham", "Räucherschinken", SmokedHamSatiety);
         yield return Food(ItemIds.SmokedPoultry, "smoked_poultry", "Räuchergeflügel", SmokedPoultrySatiety);
-        yield return Food(ItemIds.SmokedFish, "smoked_fish", "Räucherfisch", FishItems.FriedSatiety);
+        yield return Food(ItemIds.SmokedFish, "smoked_fish", "Räucherfisch", SmokedFishSatiety);
         yield return Food(ItemIds.SmokedCheese, "smoked_cheese", "Räucherkäse", Dairy.CheeseSatiety, FoodGroup.Dairy);
     }
 

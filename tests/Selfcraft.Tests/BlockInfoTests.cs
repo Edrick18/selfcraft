@@ -85,7 +85,7 @@ public static class BlockInfoTests
             foreach (var def in BlockRegistry.All.Where(b => b is { NeedsTool: true, Breakable: true } && b.MinTier == tier && b.MinTier > 2))
                 Assert.True(row.Split('|')[2].Split(", ").Any(name => def!.Name.Contains(name)), $"{def!.Name} (Stufe {tier}) fehlt: {row}");
         }
-        Assert.True(BlockRegistry.All.Where(b => b is { NeedsTool: true, MinTier: >= 5 }).Select(b => b.Id).SequenceEqual([Minerals.ChromiteOre, Selfcraft.Core.Content.OreIds.IlmeniteOre]), "Stahl schaltet Chrom- und Ilmeniterz frei");
+        Assert.True(BlockRegistry.All.Where(b => b is { NeedsTool: true, MinTier: >= 5 }).Select(b => b.Id).Where(id => Core.Content.GradedOres.BaseOf(id) == id).SequenceEqual([Minerals.ChromiteOre, Selfcraft.Core.Content.OreIds.IlmeniteOre]), "Stahl schaltet Chrom- und Ilmeniterz frei");
         Assert.Equal(1, BlockRegistry.Get(BlockIds.Log).MinTier, "Stamm");
         Assert.Equal(2, BlockRegistry.Get(BlockIds.Stone).MinTier, "Stein");
     }

@@ -58,7 +58,7 @@ public static class HandFed
                 if (!Belongs(c.Kind, held)) Pick(ready);
                 break;
             case ContainerKind.Oven:
-                var next = Enumerable.Range(0, c.Slots.Length).Where(i => !c.Slots[i].IsEmpty && (held.IsEmpty || Rank(i) == 0 && held.SameKind(c.Slots[i]))).OrderBy(Rank).Take(1);
+                var next = Enumerable.Range(0, c.Slots.Length).Where(i => !c.Slots[i].IsEmpty && (held.IsEmpty || Rank(i) == 0 && held.SameKind(Baking.Taken(c.Slots[i])))).OrderBy(Rank).Take(1);
                 Pick([.. next]);
                 break;
             default:
@@ -76,7 +76,7 @@ public static class HandFed
             foreach (int i in slots)
             {
                 if (c.Slots[i].IsEmpty) continue;
-                taken.Add(c.Slots[i]);
+                taken.Add(Baking.Taken(c.Slots[i]));
                 c.Slots[i] = ItemStack.Empty;
             }
         }
@@ -96,7 +96,7 @@ public static class HandFed
                 int eggs = shown?.Count(s => !s.IsEmpty) ?? 0, fertile = shown?.Count(s => !s.IsEmpty && s.Id == ItemIds.FertileEgg) ?? 0;
                 return eggs == 0 ? "Leer" : (eggs == 1 ? "1 Ei" : $"{eggs} Eier") + (fertile == 0 ? "" : eggs == 1 ? ", befruchtet" : fertile == eggs ? ", alle befruchtet" : $", davon {fertile} befruchtet");
             case ContainerKind.Trough:
-                return At(0).IsEmpty ? "Leer" : $"{At(0).Count} von {Chickens.TroughPortions} Portionen: {Name(At(0))}";
+                return At(0).IsEmpty ? "Leer" : $"{At(0).Count} von {Chickens.TroughRoom(At(0).Id)} Stück: {Name(At(0))}";
             case ContainerKind.StampMill:
                 string raw = At(ContainerRules.MachineInSlot) is { IsEmpty: false } ore ? $"Im Trog: {ore.Count} {Name(ore)}" : "";
                 string done = At(ContainerRules.MachineOutSlot) is { IsEmpty: false } crushed ? $"Fertig: {crushed.Count} {Name(crushed)}" : "";

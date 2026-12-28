@@ -171,14 +171,14 @@ public static class GroundWorkTests
         Strike(hide, 0, ItemIds.SoakedHide, GroundWork.For(ItemIds.SoakedHide)!.Strokes(ItemRegistry.Tool(ItemIds.FlintKnife)!));
         Assert.Equal(S(ItemIds.ScrapedHide), On(hide)[0], "geschabt");
 
-        // Käse: Das Leinen liegt da, der Quark ist in der Hand; vier gehen hinein, der fünfte bleibt. Dazu 2 Salz aus dem Gepäck, ohne sie zählt kein Zug
+        // Käse: Das Leinen liegt da, der Quark ist in der Hand; vier gehen hinein, der fünfte bleibt. Dazu 10 Salz aus dem Gepäck, ohne sie zählt kein Zug
         var cloth = Lay(-1, -2, S(ItemIds.Linen));
         g.Hold(ItemIds.Quark, 5);
         int wrings = GroundWork.For(ItemIds.Linen)!.Strokes(null);
         g.Server.SetSlotForTest("Anna", 5, S(ItemIds.Salt, 1));
         Strike(cloth, 0, ItemIds.Linen, wrings);
         Assert.True(On(cloth)[0] == S(ItemIds.Linen) && On(cloth)[1].IsEmpty && g.Anna.Inventory.CountOf(ItemIds.Quark) == 5 && g.Anna.Inventory.CountOf(ItemIds.Salt) == 1, "mit einem Salz geschieht nichts");
-        g.Server.SetSlotForTest("Anna", 5, S(ItemIds.Salt, 3));
+        g.Server.SetSlotForTest("Anna", 5, S(ItemIds.Salt, 11));
         Strike(cloth, 0, ItemIds.Linen, wrings - 1);
         Assert.True(On(cloth)[0] == S(ItemIds.Linen) && g.Anna.Inventory[0].Count == 5, "vor dem letzten Zug ist noch nichts verbraucht");
         Strike(cloth, 0, ItemIds.Linen, 1);
@@ -228,8 +228,8 @@ public static class GroundWorkTests
         // Käse auf einem Stapel Leinen: Das Tuch geht auf den Stapel zurück, der Käse fällt daneben
         var stack = Lay(-2, 3, S(ItemIds.Linen, 5));
         g.Hold(ItemIds.Quark, 4);
-        g.Server.SetSlotForTest("Anna", 5, S(ItemIds.Salt, 2));
-        Assert.True(g.Within(20, () => g.Anna.Inventory.CountOf(ItemIds.Salt) == 2), "Salz im Gepäck");
+        g.Server.SetSlotForTest("Anna", 5, S(ItemIds.Salt, 10));
+        Assert.True(g.Within(20, () => g.Anna.Inventory.CountOf(ItemIds.Salt) == 10), "Salz im Gepäck");
         Strike(stack, 0, ItemIds.Linen, wrings);
         Assert.True(g.Within(20, () => Loose(ItemIds.CheeseYoung) == 4) && On(stack)[0] == S(ItemIds.Linen, 5), $"fünf Tücher, vier Käse daneben: {On(stack)[0]}, {Loose(ItemIds.CheeseYoung)}");
     }

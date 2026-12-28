@@ -424,7 +424,7 @@ public sealed partial class GameServer
     private void HiveStings(PlayerSession s, BlockContainer c)
     {
         if (!Hives.IsInhabited(_world.GetBlock(c.Pos))) return;
-        double chance = Bees.TakeSting(Colony.StrengthOf(c.Progress), InRain(c.Pos.Offset(0, 1, 0)), Sleeping.IsTimeToSleep(_calendar.Daylight));
+        double chance = Bees.TakeSting(Colony.StrengthOf(c.Progress), InRain(c.Pos.Offset(0, 1, 0)), Sleeping.IsDark(_calendar.Daylight));
         MaybeSting(s, c.Pos, chance);
     }
 

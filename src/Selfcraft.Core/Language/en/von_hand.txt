@@ -540,3 +540,10 @@ Segel|{0}|{1}|{2}
 	Sails|{0}|{1}|{2}
 Schmiedestück aus {0}
 	{0} workpiece
+# Rassen der Hasen im Lexikon (Tabelle) und in der Anzeige
+Feldhase
+	Brown hare
+Schneehase
+	Mountain hare
+Wildkaninchen
+	Wild rabbit

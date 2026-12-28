@@ -94,13 +94,16 @@ public static partial class Models
     /// sähe dort so groß aus wie ein ergiebiger. Darum gilt für alle Güten der Maßstab der größten. Sonst das Ding selbst.
     /// </summary>
     internal static ushort SizedLike(ushort id) => GrowBags.Is(id) ? ItemIds.GrowBag : // Zuchtsäcke: alle gleich groß, auch mit Pilzen daran
-        GunParts.Of(id) is { Slot: PartSlot.Barrel } ? LongestLike(id) : !OreLumps.Is(id) ? id : OreLumps.InGrade(OreLumps.HasGrades(OreLumps.SortOf(id)) ? id : ItemIds.OreLump0, OreGrade.Bountiful);
+        GunParts.Of(id) is { Slot: PartSlot.Barrel } ? LongestLike(id) : !OreLumps.Is(id) ? id
+        // den silberhaltigen Bleiglanz gibt es nur arm und mittel, er misst sich am ergiebigen Bleiglanz
+        : OreLumps.Of(OreLumps.SortOf(id) == OreLumps.SilverGalenaSort ? OreLumps.GalenaSort : OreLumps.SortOf(id), OreGrade.Bountiful);
 
     /// <summary>
     /// Ein Klumpen (<see cref="OreLumps"/>): ein Brocken Gestein, aus dem das Erz bricht. Je besser die Güte, desto größer der Stein und desto mehr Erz
     /// sitzt daran; am ergiebigen ist kaum noch Gestein zu sehen. Jede Sorte bricht auf ihre Art: Kupferkies und Zinkblende kantig, Zinnstein in kurzen
     /// Säulen, Hämatit in Nieren, Malachit als Kruste, Limonit in mürben Fladen, Magnetit in Würfeln, Wismutglanz in Nadeln, Pyrit in geraden Würfeln,
-    /// Bleiglanz in Treppen, Weißbleierz in Sternen aus Stängeln.
+    /// Bleiglanz in Treppen, Weißbleierz in Sternen aus Stängeln, Silber im Quarz in krummen Drähten, silberhaltiger Bleiglanz in flachen
+    /// Plättchen, Ilmenit in dünnen Tafeln, Rhodochrosit in schiefen Würfeln.
     /// </summary>
     private static List<ModelBox> OreLumpForm(ushort id)
     {
@@ -109,6 +112,7 @@ public static partial class Models
         {
             0 => BlockRegistry.TileLooseCopper, 1 => MfTile(MaterialFormParts.Cassiterite), 2 => MfTile(MaterialFormParts.IronOre),
             OreLumps.ChromiteSort => Minerals.ChromiteLumpTile,
+            >= OreLumps.SilverQuartzSort => ItemRegistry.Get(OreLumps.Chunks(id).Id).Tile, // wie ihre Brocken (Paket Erze)
             >= OreLumps.PyriteSort => Minerals.Tile2(Minerals.Tile2PyriteLump + sort - OreLumps.PyriteSort),
             _ => Minerals.Tile(sort switch
             {
@@ -122,7 +126,7 @@ public static partial class Models
         MfLump(l, seed, 0, 0, 0, rx, ry, rz, 3 + grade, rock, spread: 0.8f);
         int spots = grade switch { 0 => 2, 1 => 5, 2 => 8, _ => 12 };
         float size = grade switch { 0 => 1.2f, 1 => 1.35f, 2 => 1.55f, _ => 1.85f };
-        float far = sort is 1 or OreLumps.BismuthSort or OreLumps.CerussiteSort ? 1 : 0.84f; // Säulen und Nadeln stehen weiter heraus, sonst steckten sie im Stein
+        float far = sort is 1 or OreLumps.BismuthSort or OreLumps.CerussiteSort or OreLumps.SilverQuartzSort ? 1 : 0.84f; // Säulen und Nadeln stehen weiter heraus, sonst steckten sie im Stein
         for (int i = 0; i < spots; i++)
         {
             // gleichmäßig um den Stein verteilt, der erste vorn oben, wo man hinsieht
@@ -168,6 +172,21 @@ public static partial class Models
                 case OreLumps.CerussiteSort: // ein Stern aus schlanken Stängeln
                     for (int k = 0; k < 4; k++)
                         l.Add(MfR(x - s * 0.28f, y - s * 1.5f, z - s * 0.28f, x + s * 0.28f, y + s * 1.5f, z + s * 0.28f, ore, r(k) * 130 + z * 10, r(k + 4) * 90, r(k + 8) * 130 - x * 8, x, y, z));
+                    break;
+                case OreLumps.SilverQuartzSort: // krumme Drähte: zwei dünne Stücke, das zweite am Ende des ersten abgeknickt
+                    l.Add(MfR(x - s * 0.26f, y - s * 1.3f, z - s * 0.26f, x + s * 0.26f, y + s * 0.9f, z + s * 0.26f, ore, r(0) * 90 + z * 12, r(1) * 90, r(2) * 90 - x * 10, x, y, z));
+                    l.Add(MfR(x - s * 0.24f, y + s * 0.5f, z - s * 0.24f, x + s * 0.24f, y + s * 2.0f, z + s * 0.24f, ore, r(3) * 130, r(4) * 90, r(5) * 130, x, y + s * 0.6f, z));
+                    break;
+                case OreLumps.SilverGalenaSort: // flache Plättchen übereinander
+                    l.Add(MfR(x - s * 1.3f, y - s * 0.3f, z - s * 1.2f, x + s * 1.3f, y + s * 0.3f, z + s * 1.2f, ore, r(0) * 50, r(1) * 90, r(2) * 50, x, y, z));
+                    l.Add(MfR(x - s * 0.8f, y + s * 0.3f, z - s * 0.9f, x + s * 1.0f, y + s * 0.8f, z + s * 0.7f, ore, r(3) * 50, r(4) * 90, r(5) * 50, x, y, z));
+                    break;
+                case OreLumps.IlmeniteSort: // dünne, hochkant stehende Tafeln
+                    for (int k = 0; k < 2; k++)
+                        l.Add(MfR(x - s * 1.2f, y - s * 1.1f, z - s * 0.22f, x + s * 1.2f, y + s * 1.1f, z + s * 0.22f, ore, r(k) * 40, r(k + 2) * 180, r(k + 4) * 40, x, y, z));
+                    break;
+                case OreLumps.RhodochrositeSort: // schiefe Würfel, auf der Ecke stehend
+                    l.Add(MfR(x - s * 0.95f, y - s * 0.95f, z - s * 0.95f, x + s * 0.95f, y + s * 0.95f, z + s * 0.95f, ore, 45 + r(0) * 20, r(1) * 90, 35 + r(2) * 20, x, y, z));
                     break;
                 default: MfLump(l, at, x, y, z, s * 1.3f, s * 1.15f, s * 1.25f, 2, ore, spread: 1.5f); break;
             }

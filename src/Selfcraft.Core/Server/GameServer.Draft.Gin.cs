@@ -304,7 +304,7 @@ public sealed partial class GameServer
 
     // ---------------- Futter ----------------
 
-    private bool GinEats(CreatureDef def, BlockContainer c) => c.Slots[0].Count > 0 && Livestock.Eats(def.Kind, c.Slots[0].Id);
+    private static bool GinEats(CreatureDef def, BlockContainer c) => TroughFeeds(c, def.Kind, id => Livestock.EatsFromTrough(def.Kind, id));
 
     /// <summary>Kommt das Tier auf seinem Kreis an Futter vorbei?</summary>
     private bool GinFeeds(ServerEntity e, BlockPos foot) =>
@@ -325,8 +325,7 @@ public sealed partial class GameServer
             if (b.Portions <= 0) b.EatAt = System.Math.Min(b.EatAt, GameHours); // hungrig nimmt es auch, was vor ihm am Boden liegt
             return;
         }
-        trough.Slots[0] = trough.Slots[0].WithCount(trough.Slots[0].Count - 1);
-        UpdateViewers(trough);
+        EatFromTrough(trough, def.Kind);
         AteLivestock(b, Livestock.Of(def.Kind)!, GameHours);
     }
 

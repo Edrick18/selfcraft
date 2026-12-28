@@ -93,23 +93,28 @@ public sealed partial class GameServer
     }
 
     /// <summary>
-    /// Milch, die im Fass steht, wird zu Quark: nach <see cref="Dairy.CurdHours"/> Spielstunden je 2 Liter einer. Gezählt wird wie beim Wein nach dem
-    /// Kalender; ein Fass aus einem alten Stand kennt nur seinen Fortschritt, daraus folgt der Beginn.
+    /// Milch mit etwas Eingelegtem wird zu Quark: nach <see cref="Dairy.CurdHours"/> Spielstunden je <see cref="Dairy.CurdLiters"/> Liter und Stück
+    /// Eingelegtem <see cref="Dairy.QuarkPerBatch"/> Quark. Gezählt wird wie beim Wein nach dem Kalender; ein Fass aus einem alten Stand kennt nur seinen
+    /// Fortschritt, daraus folgt der Beginn.
     /// </summary>
     private bool TickCurd(BlockContainer c)
     {
         var tank = c.Slots[Barrels.LiquidSlot];
-        if (tank.Id != ItemIds.MilkLiquid) { c.Timer = c.Progress = 0; return false; }
+        var starter = c.Slots[Barrels.InputSlot];
+        if (tank.Id != ItemIds.MilkLiquid || Dairy.CurdLack(tank.Count, starter).Length > 0) { c.Timer = c.Progress = 0; return false; }
         if (c.Timer <= 0) c.Timer = _calendar.TotalDays - c.Progress * Dairy.CurdHours / 24;
         c.Progress = System.Math.Clamp((_calendar.TotalDays - c.Timer) * 24 / Dairy.CurdHours, 0, 1);
         if (c.Progress < 1) return false;
         var output = c.Slots[Barrels.OutputSlot];
         if (!output.IsEmpty && output.Id != ItemIds.Quark) return false;
-        int n = System.Math.Min(tank.Count / Dairy.LitersPerQuark, ItemRegistry.MaxStack(ItemIds.Quark) - output.Count);
-        if (n <= 0) return false;
+        int batches = System.Math.Min(System.Math.Min(tank.Count / Dairy.CurdLiters, starter.Count), (ItemRegistry.MaxStack(ItemIds.Quark) - output.Count) / Dairy.QuarkPerBatch);
+        if (batches <= 0) return false;
+        int n = batches * Dairy.QuarkPerBatch;
         c.Slots[Barrels.OutputSlot] = output.IsEmpty ? new ItemStack(ItemIds.Quark, n) : output.WithCount(output.Count + n);
-        int rest = tank.Count - n * Dairy.LitersPerQuark;
+        c.Slots[Barrels.InputSlot] = starter.Count > batches ? starter.WithCount(starter.Count - batches) : ItemStack.Empty;
+        int rest = tank.Count - batches * Dairy.CurdLiters;
         c.Slots[Barrels.LiquidSlot] = rest > 0 ? tank.WithCount(rest) : ItemStack.Empty;
+        c.Timer = c.Progress = 0;
         return true;
     }
 
@@ -125,7 +130,8 @@ public sealed partial class GameServer
         string brew = Barrels.BrewText(c.Slots, c.Progress);
         if (tank.IsEmpty) return brew.Length > 0 ? $"Fass: {brew}" : "Fass: leer.";
         if (tank.Count > Barrels.CapacityOf(tank.Id)) return $"Fass: {tank.Count} l {Barrels.LiquidName(tank.Id)}. Zu viel zum Ansetzen: höchstens {Barrels.CapacityOf(tank.Id)} l, der Rest muss heraus."; // etwa aus einem alten Stand
-        string curd = tank.Id != ItemIds.MilkLiquid ? "" : c.Progress < 1 ? " " + Dairy.CurdText(c.Progress) : " Quark wartet: 2 l und Platz nötig.";
+        string curd = tank.Id != ItemIds.MilkLiquid ? "" : Dairy.CurdLack(tank.Count, c.Slots[Barrels.InputSlot]) is { Length: > 0 } lack ? " " + lack
+            : c.Progress < 1 ? " " + Dairy.CurdText(c.Progress) : " Quark wartet: Platz im Ergebnisfeld nötig.";
         string wine = Drinks.ByLiquid(tank.Id) is not { Ferments: not 0 } juice ? ""
             : tank.Count < juice.Per ? $" {Barrels.LiquidName(juice.Ferments)} erst ab {juice.Per} l."
             : $" {Barrels.LiquidName(juice.Ferments)} in {(1 - c.Progress) * juice.Hours / 24:0.0} Spieltagen"

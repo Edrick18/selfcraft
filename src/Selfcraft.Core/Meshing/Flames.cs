@@ -84,6 +84,7 @@ public static class Flames
         BlockIds.WildHive => [new(FireLook.Bees, 8, 9, 8, 18, 0, false)], // Teil 5
         BlockIds.SkepBees or BlockIds.SkepFull => [new(FireLook.Bees, 8, 6, 8, 16, 0, false)], // der Korb ist niedriger
         BlockIds.BeeSwarm => [new(FireLook.Bees, 8, 8, 8, 24, 0, false)],
+        Content.OreIds.StoneCoffinLit => [CoalFlame],
         BlockIds.BlastHearthLit or BlockIds.CementationFurnaceLit or BlockIds.CharcoalPitLit // Hochofen: Rauch steigt durch den Schacht
             => [new(FireLook.Smoke, 8, 16, 8, 6, 0, true)],
         _ => None,
@@ -154,6 +155,28 @@ public static class Flames
             && block(chest.Offset(0, 2, 0)) == BlockIds.Air
             ? new FireSpot(FireLook.Smoke, 8, 42, 8, 4, 0, true)
             : null;
+
+    /// <summary>Die Flammen des Kohlehaufens zwei Blöcke unter einem glühenden Steinsarg.</summary>
+    private static readonly FireSpot CoalFlame = new(FireLook.Flame, 8, -26, 8, 12, 6, false);
+
+    /// <summary>
+    /// Glühender Steinsarg: die Flamme im Kohlehaufen darunter; aus der Hälfte, die zuerst zählt, dazu der Rauch oben am Schornstein,
+    /// Stellen in Pixeln relativ zum Sarg. Null, wenn hier kein glühender Sarg steht.
+    /// </summary>
+    public static IReadOnlyList<FireSpot>? CoffinSpots(System.Func<BlockPos, ushort> block, BlockPos coffin)
+    {
+        if (block(coffin) != Content.OreIds.StoneCoffinLit) return null;
+        if (CoffinFurnace.Find(block, coffin) is not { } frame) return [CoalFlame];
+        var other = frame.Origin == coffin ? frame.Other : frame.Origin;
+        if (block(other) == Content.OreIds.StoneCoffinLit && CoffinFurnace.Core(block, coffin) != coffin) return [CoalFlame];
+        var top = frame.At(0, 4, 1);
+        if (block(top) != BlockIds.Air || BlockRegistry.IsOpaque(block(top.Offset(0, 1, 0)))) return [CoalFlame];
+        return
+        [
+            CoalFlame,
+            new FireSpot(FireLook.Smoke, 8 + 16 * (top.X - coffin.X), 16 * (top.Y - coffin.Y) + 18, 8 + 16 * (top.Z - coffin.Z), 4, 0, true),
+        ];
+    }
 
     /// <summary>So viele Blöcke Abdeckung über einem glimmenden Stapel sucht <see cref="PitSmoke"/> nach der Oberfläche ab.</summary>
     public const int PitCover = 6;

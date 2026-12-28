@@ -98,6 +98,9 @@ Alter Speicher
 # {0} string.Join(", ", plan.Steps.Select(s => { var parts = s.Par…
 Am Schnitzbock oder auf der Waffenbank, Schritt für Schritt: {0}.
 	At the shaving horse or on the gunsmith's bench, step by step: {0}.
+# {0} string.Join(", ", parts)
+Am Zementationsofen fehlt noch: {0}.
+	The cementation furnace still lacks: {0}.
 Amaranth
 	=
 Amethystkristalle
@@ -479,6 +482,8 @@ Der Eingang eines alten Bergwerks: eine Rampe führt in einen Stollen mit Holzst
 	The entrance to an old mine: a ramp leads into a tunnel with wooden props, rusted rails and ore chunks, and there is a chest at the end.
 Der Fackelhalter braucht eine feste Wand.
 	The torch holder needs a solid wall.
+Der Steinsarg braucht eine zweite Hälfte daneben.
+	The stone coffin needs a second half next to it.
 Der Trog ist leer
 	The trough is empty
 Der Trog ist voll
@@ -493,6 +498,8 @@ Dickhornschaf
 	Bighorn sheep
 Dickhornwidder
 	Bighorn ram
+die Eisentür
+	the iron door
 Die Fackel braucht festen Boden oder eine feste Wand.
 	The torch needs solid ground or a solid wall.
 # {0} v.Degrees, {1} v.Hours
@@ -789,8 +796,6 @@ Feile
 	File
 Feld
 	Field
-Feldhase
-	Brown hare
 Feldschiene
 	Field rail
 Fellschlafsack
@@ -1300,9 +1305,6 @@ Holzeimer
 	Wooden bucket
 Holzkohle
 	Charcoal
-# {0} Of(coal, FullCoal)
-Holzkohle: {0}
-	Charcoal: {0}
 Holzkohlehaufen
 	Charcoal pile
 Holzleiter
@@ -1330,6 +1332,8 @@ Hämatit
 	Hematite
 Hängelampe
 	Hanging lamp
+Häsin
+	Doe
 Höhle
 	Cave
 Höhlenfisch
@@ -1395,14 +1399,20 @@ Junger Eisbär
 	Polar bear cub
 Junger Kürbis
 	Young pumpkin
+Junger Schneehase
+	Snow leveret
 Junger Schwarzbär
 	Black bear cub
 Junges Warzenschwein
 	Young warthog
 Junghahn
 	Young rooster
+Junghase
+	Leveret
 Junghenne
 	Young hen
+Jungkaninchen
+	Young rabbit
 Juni
 	June
 Kabel
@@ -1438,6 +1448,10 @@ Kalt, Brennstoff für {0}
 	Cold, fuel for {0}
 Kaltwasserkoralle
 	Cold-water coral
+Kaninchenhäsin
+	Doe rabbit
+Kaninchenrammler
+	Buck rabbit
 Kapelle
 	Chapel
 Kapok
@@ -2123,6 +2137,8 @@ Radkranz
 	Rim
 Radleuchter
 	Wheel chandelier
+Rammler
+	Buck
 Regal
 	Shelf
 Reh
@@ -2368,10 +2384,12 @@ Schneebock
 	Mountain goat billy
 Schneedecke
 	Snow cover
-Schneehase
-	Mountain hare
+Schneehäsin
+	Snow hare doe
 Schneekitz
 	Mountain goat kid
+Schneerammler
+	Snow hare buck
 Schneeziege
 	Mountain goat
 Schnitzbock
@@ -2595,6 +2613,8 @@ Steinquadern
 	Stone ashlar
 Steinsalz
 	Rock salt
+Steinsarg
+	Stone Coffin
 Steinschlagplatz
 	Knapping site
 Steintisch
@@ -2984,8 +3004,6 @@ wild, {0}
 	=
 Wilder Bienenstock
 	Wild beehive
-Wildkaninchen
-	Wild rabbit
 Wildschaf
 	Wild sheep
 Wildschwein
@@ -3205,6 +3223,15 @@ Zündhütchen setzen
 # {0} v.Done
 {0} fertig
 	{0} done
+# {0} gaps.Walls
+{0} Feuerziegelmauern
+	{0} firebrick walls
+# {0} gaps.Gratings
+{0} Feuerziegelroste
+	{0} fire brick gratings
+# {0} gaps.Inside
+{0} freie Stellen im Inneren
+	{0} free spaces inside
 # {0} ItemRegistry.Get(cure.Cured).Name, {1} (1 - progress) * cure.Days:0.0
 {0} in {1} Spieltagen.
 	{0} in {1} game {1?day|days}.
@@ -3256,6 +3283,9 @@ Zündhütchen setzen
 # {0} n
 {0} Segelsätzen
 	{0} sail sets
+# {0} gaps.Lids
+{0} Steinsargdeckel
+	{0} stone coffin lids
 # {0} hours
 {0} Stunden
 	{0} {0?hour|hours}
@@ -3277,15 +3307,15 @@ Zündhütchen setzen
 # {0} At(ShroomBeds.BoxCompost).Count, {1} CompostPerBox, {2} At(ShroomBeds.BoxManure).Count, {3} ManurePerBox
 {0} von {1} Kompost, {2} von {3} Tiermist
 	{0} of {1} compost, {2} of {3} manure
-# {0} At(0).Count, {1} Chickens.TroughPortions, {2} Name(At(0))
-{0} von {1} Portionen: {2}
-	{0} of {1} portions: {2}
 # {0} full, {1} all
 {0} von {1} Rähmchen voll
 	{0} of {1} frames full
 # {0} PiecesOf(cell), {1} CellPieces, {2} KindsOf(cell), {3} CellKinds
 {0} von {1} Stück, {2} von {3} Sorten
 	{0} of {1} items, {2} of {3} types
+# {0} At(0).Count, {1} Chickens.TroughRoom(At(0).Id), {2} Name(At(0))
+{0} von {1} Stück: {2}
+	{0} of {1} pieces: {2}
 # {0} System.Math.Max(At(ShroomBeds.BedStraw).Count, 1), {1} GrassPerBed
 {0} von {1} Trockengras
 	{0} of {1} dry grass

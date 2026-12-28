@@ -392,7 +392,7 @@ public static class HealingHerbsTests
         // Eintöpfe bleiben, was sie waren
         Assert.True(Cooking.Evaluate([S(ItemIds.RawMeat, 2), S(ItemIds.RawPoultry, 2)]).Meal == MealKind.MeatStew, "Fleischeintopf wie zuvor");
         Assert.Equal(2, Cooking.RecipeServings([S(ItemIds.HerbYarrow, 2), S(ItemIds.HerbLavender, 2), new ItemStack(ItemIds.BucketWater, 1)]), "gemerkter Tee: zwei Becher");
-        Assert.Equal(3, Cooking.RecipeServings([S(ItemIds.RawMeat, 3), S(ItemIds.Carrot, 3), new ItemStack(ItemIds.BucketMilk, 1)]), "gemerkter Eintopf: drei Portionen");
+        Assert.Equal(3, Cooking.RecipeServings([S(ItemIds.RawMeat, 3), S(ItemIds.Carrot, 3), new ItemStack(ItemIds.BucketHoney, 1)]), "gemerkter Eintopf: drei Portionen");
     }
 
     /// <summary>Süßholz vom Acker ist das dritte Kraut für den Tee, allein und beliebig gemischt; alle anderen Heilmittel bleiben bei Schafgarbe und Lavendel.</summary>

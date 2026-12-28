@@ -465,14 +465,10 @@ public static class Recipes
     private static IEnumerable<Recipe> Furnaces()
     {
         yield return R(87, BlockIds.BloomeryChimney, 1, N(ItemIds.FireBrick, 4)); // Vintage Story: 4 Feuerziegel
-        // Wie in Vintage Story kostet der Ofen Steinsärge (Fels), Gitter (Feuerziegel) und eine Eisentür (Bleche); hier steckt das alles in der Kiste
-        yield return new(88, new ItemStack(BlockIds.CementationFurnace, 1),
-            [ItemIds.IronPlate, ItemIds.FireBrick, AnyRockWall, ItemIds.FireBrick, ItemIds.Mortar], ToolKind.Hammer)
-            { Shape = "T#T/###/_#_", Amounts = [6, 12, 4, 12, 4], More = [ToolKind.Chisel] };
-        yield return R(89, BlockIds.FurnaceHatch, 1, N(ItemIds.IronPlate, 1), N(ItemIds.FireBrick, 2), N(ItemIds.Mortar, 1));
-        // Hochofen-Weg B, Teil 1: Feuerziegelmauer für Koksofen und Hochofen, Koksofentür wie in Vintage Story aus zwei Eisenblechen
+        // Der Zementationsofen sind wie in Vintage Story Steinsärge auf einem Rost in einer Kammer aus Feuerziegeln (Paket Erze,
+        // CoffinFurnace); die alte Zementierkiste und ihre Klappe (88, 89) baut man nicht mehr, stehende arbeiten weiter
+        // Hochofen-Weg B, Teil 1: Feuerziegelmauer für Koksofen und Hochofen. Die Koksofentür (früher Rezept 130) schmiedet man am Amboss (Forging)
         yield return R(129, BlockIds.FireBrickWall, 4, N(ItemIds.FireBrick, 8), N(ItemIds.Mortar, 1));
-        yield return R(130, BlockIds.CokeOvenDoor, 1, N(ItemIds.IronPlate, 2));
         // Teil 2: Hochofen-Herd und Abstich (Loch mit Tonpfropfen), vorläufig
         yield return R(131, BlockIds.BlastHearth, 1, N(ItemIds.FireBrick, 6), N(ItemIds.Mortar, 2));
         yield return R(132, BlockIds.TapHole, 1, N(ItemIds.FireBrick, 4), N(ItemIds.ClayBall, 1));
@@ -615,10 +611,11 @@ public static class Recipes
         yield return new(9001, new ItemStack(BlockIds.Forge, 1), [wall, wall, wall, wall, wall, wall, wall]) { Shape = "#_#/#_#/###" };
         // Vintage Story (cobblestone.json): 8 Steine um einen Ton geben 2 Bruchstein
         yield return new(9002, new ItemStack(BlockIds.DryStoneWall, 2), [stone, stone, stone, stone, AnyClay, stone, stone, stone, stone]) { Shape = "###/###/###" };
-        // Rezept 42 (Amboss aus Bronze) ist seit Teil D weg (Gießen). In Vintage Story schmiedet man Unterteil und Bahn des Eisenambosses aus je fünf
-        // Barren und schweißt sie mit Flussmittel zusammen: hier zehn Barren und Pottasche, mit dem Hammer
-        yield return new(43, new ItemStack(BlockIds.Anvil, 1), [fe, fe, fe, ItemIds.Potash, fe, fe, fe], ToolKind.Hammer)
-            { Shape = "###/T#_/###", Amounts = [2, 1, 2, 1, 2, 1, 2] };
+        // Rezept 42 (Amboss aus Bronze) ist seit Teil D weg (Gießen). Wie in Vintage Story: Unter- und Oberteil am Bronzeamboss schmieden (je fünf
+        // Barren) und mit Flussmittel verschweißen, hier mit Pottasche und dem Hammer
+        yield return new(43, new ItemStack(BlockIds.Anvil, 1), [Content.OreIds.IronAnvilBase, ItemIds.Potash, Content.OreIds.IronAnvilTop], ToolKind.Hammer);
+        // Pottasche gibt es wie in Vintage Story nur noch aus Sylvin; damit der Eisenamboss nicht an diesem Erz hängt, taugt auch Holzasche als Flussmittel
+        yield return new(9003, new ItemStack(BlockIds.Anvil, 1), [Content.OreIds.IronAnvilBase, ItemIds.WoodAsh, ItemIds.WoodAsh, Content.OreIds.IronAnvilTop], ToolKind.Hammer);
         yield return R(44, BlockIds.WoodDoor, 1, N(boards, 6));
         // Vintage-Treue 7, Teil 4: die gebrannte Tonlampe mit einem Stück Talg füllen (Vintage Story: Fett oder Olivenöl)
         yield return R(45, BlockIds.OilLamp, 1, N(ItemIds.OilLampEmpty, 1), N(ItemIds.Tallow, 1));
@@ -672,6 +669,8 @@ public static class Recipes
         yield return R(65, BlockIds.StoragePort, 1, N(BlockIds.Chest, 1), N(fePlate, 1), N(BlockIds.StoragePipe, 1));
         yield return R(66, BlockIds.StorageAlarm, 1, N(BlockIds.OilLamp, 1), N(wire, 1), N(BlockIds.StoragePipe, 1));
         yield return R(67, ItemIds.Dough, 1, N(ItemIds.Flour, 1), N(ItemIds.BucketWater, 1)); // ein Liter aus dem Eimer (IceCream.Remainder)
+        for (int k = Breads.Rye; k < Breads.Kinds; k++) // die Teige der anderen Getreide, 4160–4165
+            yield return R(4160 + k - Breads.Rye, Breads.Doughs[k], 1, N(Breads.Flours[k], 1), N(ItemIds.BucketWater, 1));
         // 152 (frischer Käse) wringt man am Boden aus (GroundWork)
         // Getränke, Teil 4: Destille aus Kupferblech (Kessel und Rohr), Zinn als Lot und einem Fass zum Kühlen
         yield return R(157, BlockIds.Still, 1, N(ItemIds.CopperPlate, 7), N(Metals.Ingot(Metal.Tin), 1), N(BlockIds.Barrel, 1)); // Kessel und Kühler: sieben Bleche
@@ -778,6 +777,7 @@ public static class Recipes
         if (filled.Count == 0) return null;
         if (Wrapping.Match(grid, take) is { } wrap) return wrap; // Wachstuch: das Ergebnis hängt vom Inhalt ab
         if (ArmorParts.GridRepair(grid, take) is { } mend) return mend; // abgenutztes Rüstungsteil und sein Material
+        if (Hardening.GridCoat(grid, take) is { } coat) return coat; // Feuerton auf Kopf oder Klinge vor dem Abschrecken
         foreach (var s in grid)
             if (Larder.IsSeaWater(s)) return null; // Meerwasser ist für den Teig zu salzig
         foreach (var r in ShapedFirst)

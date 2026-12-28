@@ -45,11 +45,12 @@ public static partial class HandFedTests
         var trough = Box(ContainerKind.Trough);
         Assert.Equal(1, HandFed.Put(trough, S(ItemIds.Wheat, 20), many: false), "eine Portion je Klick");
         Assert.Equal(HandFed.Many, HandFed.Put(trough, S(ItemIds.Wheat, 20), many: true), "mit Strg fünf");
-        Assert.Equal(Chickens.TroughPortions - HandFed.Many - 1, HandFed.Put(trough, S(ItemIds.Wheat, 20), many: true), "bis er voll ist");
+        Assert.Equal(HandFed.Many, HandFed.Put(trough, S(ItemIds.Wheat, 20), many: true), "noch einmal fünf");
+        Assert.Equal(Chickens.TroughRoom(ItemIds.Wheat) - 2 * HandFed.Many - 1, HandFed.Put(trough, S(ItemIds.Wheat, 20), many: true), "bis er voll ist");
         Assert.True(HandFed.Put(trough, S(ItemIds.Rye, 3), many: false) == 0 && HandFed.Take(trough, S(ItemIds.Rye, 3)).Count == 0, "anderes Futter: nichts hinein, nichts heraus");
         Assert.Equal(0, HandFed.Take(trough, S(ItemIds.Wheat)).Count, "auch das gleiche Futter in der Hand holt nichts heraus");
         Assert.Equal(0, HandFed.Put(Box(ContainerKind.Trough), S(ItemIds.RawMeat, 3), many: true), "Fleisch nicht");
-        Assert.True(HandFed.Take(trough, ItemStack.Empty) is [{ Id: ItemIds.Wheat, Count: Chickens.TroughPortions }] && trough.IsEmpty, "die leere Hand nimmt alles");
+        Assert.True(HandFed.Take(trough, ItemStack.Empty) is [{ Id: ItemIds.Wheat, Count: 16 }] && trough.IsEmpty, "die leere Hand nimmt alles");
     }
 
     [Test]
@@ -77,7 +78,7 @@ public static partial class HandFedTests
         Assert.Equal("3 Eier, davon 1 befruchtet", T(BlockIds.Henbox, S(ItemIds.Egg), S(ItemIds.FertileEgg), S(ItemIds.Egg)), "gemischt");
         Assert.Equal("2 Eier, alle befruchtet", T(BlockIds.Henbox, S(ItemIds.FertileEgg), S(ItemIds.FertileEgg)), "alle");
         Assert.Equal("Leer", T(BlockIds.Trough), "leerer Trog");
-        Assert.Equal($"5 von 8 Portionen: {ItemRegistry.Get(ItemIds.Wheat).Name}", T(BlockIds.Trough, S(ItemIds.Wheat, 5)), "Trog");
+        Assert.Equal($"5 von 16 Stück: {ItemRegistry.Get(ItemIds.Wheat).Name}", T(BlockIds.Trough, S(ItemIds.Wheat, 5)), "Trog");
         string bone = ItemRegistry.Get(ItemIds.Bone).Name, meal = ItemRegistry.Get(ItemIds.BoneMeal).Name;
         foreach (ushort half in (ushort[])[BlockIds.StampMill, BlockIds.StampMillTop])
             Assert.Equal($"Im Trog: 4 {bone}\nFertig: 2 {meal}", T(half, S(ItemIds.Bone, 4), S(ItemIds.BoneMeal, 2)), "Pochwerk, beide Hälften");
@@ -94,7 +95,7 @@ public static partial class HandFedTests
         Assert.True(!one[0].Tile.Equals(three[one.Count].Tile), "das befruchtete sieht anders aus");
         Assert.True(three.All(b => b.X0 > 3 && b.X1 < 13 && b.Z0 > 3 && b.Z1 < 13 && b.Y0 >= 0.8f && b.Y1 < 6), "die Eier liegen im Körbchen");
         float last = 0;
-        for (int n = 1; n <= Chickens.TroughPortions; n++)
+        for (int n = 1; n <= Chickens.TroughRoom(ItemIds.Wheat); n++)
         {
             var feed = Models.Shown(BlockIds.Trough, [S(ItemIds.Wheat, n)]);
             float top = feed.Max(b => b.Y1);
@@ -125,7 +126,7 @@ public static partial class HandFedTests
     public static void WhatLiesInsideStaysWithinTheBody()
     {
         // Der Körper richtet sich nach dem leeren Block (Bulk): Er wächst mit dem Inhalt nicht mit, und bis zum Rand gefüllt ragt nichts heraus
-        foreach (var (block, full) in new (ushort, ItemStack[])[] { (BlockIds.Henbox, [S(ItemIds.Egg), S(ItemIds.FertileEgg), S(ItemIds.Egg)]), (BlockIds.Trough, [S(ItemIds.Wheat, Chickens.TroughPortions)]) })
+        foreach (var (block, full) in new (ushort, ItemStack[])[] { (BlockIds.Henbox, [S(ItemIds.Egg), S(ItemIds.FertileEgg), S(ItemIds.Egg)]), (BlockIds.Trough, [S(ItemIds.Wheat, Chickens.TroughRoom(ItemIds.Wheat))]) })
         {
             string name = BlockRegistry.Get(block).Name;
             Assert.True(Bulk.Has(block), $"{name} hält auf");
@@ -165,14 +166,14 @@ public static partial class HandFedTests
         Hold(g, "Bert", S(ItemIds.Wheat, 20));
         Use(g, g.B, trough);
         Use(g, g.B, trough, many: true);
-        g.Wait(() => Seen(g.A, trough) == $"6 von 8 Portionen: {ItemRegistry.Get(ItemIds.Wheat).Name}", "Anna liest sechs Portionen");
+        g.Wait(() => Seen(g.A, trough) == $"6 von 16 Stück: {ItemRegistry.Get(ItemIds.Wheat).Name}", "Anna liest sechs Stück");
         Use(g, g.B, trough, many: true);
         Use(g, g.B, trough, many: true);
-        g.Wait(() => g.B.Inventory[0].Count == 12 && Slots(trough)[0].Count == 8, "acht passen, der Rest bleibt in der Hand");
+        g.Wait(() => g.B.Inventory[0].Count == 4 && Slots(trough)[0].Count == 16, "sechzehn passen, der Rest bleibt in der Hand");
         g.Fresh();
         g.Idle(700);
         Use(g, g.A, trough);
-        g.Wait(() => g.A.Inventory.CountOf(ItemIds.Wheat) == 8 && Slots(trough)[0].IsEmpty, "Anna hat das Futter");
+        g.Wait(() => g.A.Inventory.CountOf(ItemIds.Wheat) == 16 && Slots(trough)[0].IsEmpty, "Anna hat das Futter");
 
         // Pochwerk über die obere Hälfte: Rohes hinein, die leere Hand nimmt erst das Fertige
         Hold(g, "Anna", S(ItemIds.Bone, 6));

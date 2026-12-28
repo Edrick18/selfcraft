@@ -96,10 +96,19 @@ Am Stamm
 # {0} TreesOf(m)
 am Stamm von {0}
 	on the trunks of {0}
+# {0} daysLeft * 24:0
+am Verderben, noch {0} Stunden, sättigt weniger
+	spoiling, {0} hours left, less filling
+Amaranthbrot
+	Amaranth bread
 Amaranthkörner
 	Amaranth grain
+Amaranthmehl
+	Amaranth flour
 Amaranthsamen
 	Amaranth seeds
+Amaranthteig
+	Amaranth dough
 Amboss leer
 	Anvil empty
 # {0} Overheads.HighWatts:0
@@ -172,11 +181,11 @@ Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärm
 Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C, gegen Hitze {2} °C
 	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C, {2} °C against heat
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#, {2} armor.Cooling:0.#
-Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C, gegen Hitze {2} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
-	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C, {2} °C against heat. It gets threadbare as you wear it and can be mended with the sewing kit
+Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C, gegen Hitze {2} °C. Wird beim Tragen fadenscheinig und lässt sich mit Nähzeug, Leinen oder Flachszwirn flicken
+	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C, {2} °C against heat. It gets threadbare as you wear it and can be mended with a sewing kit, linen or flax twine
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
-Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
-	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C. It gets threadbare as you wear it and can be mended with the sewing kit
+Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}), unter der Rüstung; wärmt um {1} °C. Wird beim Tragen fadenscheinig und lässt sich mit Nähzeug, Leinen oder Flachszwirn flicken
+	To wear: Shift+click or put it in the clothing slot ({0}), under the armor; warms by {1} °C. It gets threadbare as you wear it and can be mended with a sewing kit, linen or flax twine
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
 Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C
 	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C
@@ -184,11 +193,11 @@ Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C
 Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C, gegen Hitze {2} °C
 	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C, {2} °C against heat
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#, {2} armor.Cooling:0.#
-Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C, gegen Hitze {2} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
-	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C, {2} °C against heat. It gets threadbare as you wear it and can be mended with the sewing kit
+Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C, gegen Hitze {2} °C. Wird beim Tragen fadenscheinig und lässt sich mit Nähzeug, Leinen oder Flachszwirn flicken
+	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C, {2} °C against heat. It gets threadbare as you wear it and can be mended with a sewing kit, linen or flax twine
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Warmth:0.#
-Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C. Wird beim Tragen fadenscheinig und lässt sich mit dem Nähzeug flicken
-	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C. It gets threadbare as you wear it and can be mended with the sewing kit
+Anziehen: Umschalt+Klick oder ins Kleidungsfeld ({0}); wärmt um {1} °C. Wird beim Tragen fadenscheinig und lässt sich mit Nähzeug, Leinen oder Flachszwirn flicken
+	To wear: Shift+click or put it in the clothing slot ({0}); warms by {1} °C. It gets threadbare as you wear it and can be mended with a sewing kit, linen or flax twine
 # {0} ArmorRules.SlotName(wearSlot), {1} armor.Protection * 100:0
 Anziehen: Umschalt+Klick oder ins Rüstungsfeld ({0}), schützt {1} %
 	To wear: Shift+click or put it in the armor slot ({0}), protects {1}%
@@ -213,8 +222,8 @@ arrow
 	=
 arrowhead
 	=
-Auch aus einem ganzen Fisch: auf dem Boden, einem Tisch oder dem Brotbrett mit dem Messer zerlegen. Ab 150 °C gebraten macht es satt, roh gehört es in Eintopf und Pastete.
-	Also from a whole fish: cut it up with the knife on the ground, on a table or on the breadboard. Roasted at 150 °C or more it is filling, raw it belongs in stews and pies.
+Auch aus einem ganzen Fisch: auf dem Boden, einem Tisch oder dem Brotbrett mit dem Messer zerlegen. Roh essbar, ab 150 °C gebraten doppelt so satt; in Eintopf und Pastete am meisten.
+	Also from a whole fish: cut it up with the knife on the ground, on a table or on the breadboard. Edible raw; roasted at 150 °C or more it fills twice as much, and most in stews and pies.
 Auch aus Reuse und Schleppnetz. Ab 150 °C gegart macht er satt, roh taugt er als Köder.
 	Also from fish traps and trawl nets. Cooked at 150 °C or more it is filling, raw it is good as bait.
 # {0} text
@@ -338,12 +347,12 @@ Aus: die Leitung ist getrennt
 	Off: the line is cut
 ausgebaut
 	built out
+Ausgelassenes Fett
+	Rendered fat
 Ausgerückt
 	Disengaged
 Ausgewachsen
 	Fully grown
-auskochen
-	boil down
 # {0} Facings.Name(Facings.Of(id))
 Auslauf nach {0}
 	Outlet to the {0}
@@ -360,8 +369,8 @@ axe
 	=
 backen
 	bake
-Backofen mit 2 bis 6 Feuerholz heizen (Feuerbohrer oder Fackel); ist das Feuer aus, backt die Nachhitze bis zu vier Teige.
-	Heat the oven with 2 to 6 firewood (fire drill or torch); once the fire is out, the remaining heat bakes up to four doughs.
+Backofen mit 2 bis 6 Feuerholz heizen (Feuerbohrer oder Fackel); ist das Feuer aus, backt die Nachhitze bis zu vier Teige, zuerst halbgebacken.
+	Heat the oven with 2 to 6 firewood (fire drill or torch); once the fire is out, the stored heat bakes up to four doughs, first to part-baked.
 # {0} lane.Count, {1} reach
 Bahn aus {0} Stücken{1}
 	Belt run of {0} pieces{1}
@@ -547,6 +556,8 @@ Bleibarren
 	Lead ingot
 Bleiben übrig, wenn ein Fisch zerlegt wird. Die Mühle macht daraus Knochenmehl für den Acker.
 	Left over when a fish is cut up. The mill turns them into bone meal for the fields.
+Bleibt das Brot im heißen Ofen liegen, verkohlt es.
+	Bread left in the hot oven chars.
 Bleibt manchmal zurück, wenn in Feuerstelle, Lehmbackofen oder Kochherd Brennstoff ausbrennt (je länger er brennt, desto eher)
 	Sometimes left behind when fuel burns out in the campfire, clay oven or stove (the longer it burns, the more likely)
 # {0} Yields(id)
@@ -625,12 +636,12 @@ Braucht Kraft: {0} (über Achsen von Wasserrad, Windrad oder Dampfmaschine)
 	Needs shaft power: {0} (through axles from a water wheel, wind rotor or steam engine)
 Braucht zwei freie Blöcke hintereinander auf festem Boden
 	Needs two free blocks in a row on solid ground
-Braucht zwei freie Blöcke hintereinander auf festem Boden; nachts Rechtsklick: schlafen, die Zeit läuft schneller bis zum Morgen. Wärmt etwas, zehrt weniger; zerfällt nach einer Nacht
-	Needs two free blocks in a row on solid ground; right-click at night to sleep, and time runs faster until morning. Warms a little and costs less satiety; falls apart after one night
-Braucht zwei freie Blöcke hintereinander auf festem Boden; nachts Rechtsklick: schlafen. Der wärmste Schlafsack, zehrt am wenigsten; mit Linksklick nimmt man ihn wieder mit
-	Needs two free blocks in a row on solid ground; right-click at night to sleep. The warmest sleeping bag, costs the least satiety; left-click to take it with you again
-Braucht zwei freie Blöcke hintereinander auf festem Boden; nachts Rechtsklick: schlafen. Wärmer als Stroh, zehrt deutlich weniger; mit Linksklick nimmt man ihn wieder mit
-	Needs two free blocks in a row on solid ground; right-click at night to sleep. Warmer than straw, costs much less satiety; left-click to take it with you again
+Braucht zwei freie Blöcke hintereinander auf festem Boden; müde Rechtsklick: schlafen, die Zeit läuft schneller, bis man ausgeschlafen ist. Wärmt etwas, zehrt weniger; zerfällt nach einer Nacht
+	Needs two free blocks in a row on solid ground; right-click when tired to sleep, and time runs faster until you are rested. Warms a little and costs less satiety; falls apart after one night
+Braucht zwei freie Blöcke hintereinander auf festem Boden; müde Rechtsklick: schlafen. Der wärmste Schlafsack, zehrt am wenigsten; mit Linksklick nimmt man ihn wieder mit
+	Needs two free blocks in a row on solid ground; right-click when tired to sleep. The warmest sleeping bag, costs the least satiety; left-click to take it with you again
+Braucht zwei freie Blöcke hintereinander auf festem Boden; müde Rechtsklick: schlafen. Wärmer als Stroh, zehrt deutlich weniger; mit Linksklick nimmt man ihn wieder mit
+	Needs two free blocks in a row on solid ground; right-click when tired to sleep. Warmer than straw, costs much less satiety; left-click to take it with you again
 # {0} ToolKindName(kind), {1} tier
 Braucht {0} (Stufe {1})
 	Needs {0:a} (tier {1})
@@ -681,8 +692,8 @@ Brennstoff für Zementationsofen und Dampfmaschine; im Koksofen werden drei Vier
 Brett (beliebig)
 	Plank (any)
 # {0} Chickens.TroughRange:0
-Bretter als Trog (3 × 2); Futter mit Rechtsklick hinein, Tiere bis {0} Blöcke weit fressen daraus: Hühner Körner, Wildschweine Getreide, Obst und Gemüse, Wildschafe und Ziegen Getreide und Gemüse (keine Pastinaken). Fleisch nimmt der Trog nicht auf
-	Planks laid out as a trough (3 × 2); right-click to put feed in, and animals up to {0} blocks away eat from it: chickens eat grain, wild boar eat grain, fruit and vegetables, wild sheep and goats eat grain and vegetables (no parsnips). The trough does not take meat
+Bretter als Trog (3 × 2); Futter mit Rechtsklick hinein, Tiere bis {0} Blöcke weit fressen daraus: Hühner Körner, Wildschweine Getreide, Obst und Gemüse, Wildschafe, Ziegen und Rinder Getreide, Gemüse und Trockengras (keine Pastinaken, kein Reis). Fleisch nimmt der Trog nicht auf
+	Boards as a trough (3 × 2); put feed in with right click, animals up to {0} blocks away eat from it: chickens grain, wild boar grain, fruit and vegetables, wild sheep, goats and cattle grain, vegetables and dry grass (no parsnips, no rice). The trough does not take meat
 Bretter mit Trockengras in der Mitte (3 × 2); Hennen legen bis zu 3 Eier hinein, im Nest verderben sie nicht. Rechtsklick nimmt sie heraus
 	Planks with dry grass in the middle (3 × 2); hens lay up to 3 eggs in it, and in the nest the eggs do not spoil. Right-click takes them out
 Bretterblock (beliebig)
@@ -725,8 +736,6 @@ Bronzespäne
 	Bronze shavings
 Brot
 	Bread
-Brotlaib
-	Loaf of bread
 Brotscheibe
 	Slice of bread
 Brust
@@ -887,8 +896,8 @@ Der obere Teil einer Pistole, fährt bei jedem Schuss zurück. Von der Fräsmasc
 Der offene Kopf eines Schlots am tiefen Meeresgrund. Er glimmt und verrät ihn von Weitem. Seine gelben Krusten geben Schwefel.
 	The open mouth of a vent on the deep sea floor. Its faint glow gives it away from afar. Its yellow crusts give sulfur.
 # {0} Smithing.OrePerBloom, {1} Smithing.MaxBlooms, {2} Smithing.BloomHours:0
-Der Rennofen (8 Feuerziegel) braucht einen Rennofen-Kamin (4 Feuerziegel) auf sich. Je Luppe {0} Brocken und ein Stück Holzkohle, höchstens {1} je Brand; ein Brand dauert {2} Spielstunden.
-	The bloomery (8 firebricks) needs a bloomery chimney (4 firebricks) on top. Each bloom takes {0} chunks and one charcoal, at most {1} per firing; one firing takes {2} game hours.
+Der Rennofen (8 Feuerziegel) braucht einen Rennofen-Kamin (4 Feuerziegel) auf sich. Je Luppe {0} Brocken und ein Stück Holzkohle, Koks, Steinkohle oder Anthrazit, höchstens {1} je Brand; ein Brand dauert {2} Spielstunden.
+	The bloomery (8 firebricks) needs a bloomery chimney (4 firebricks) on top. Each bloom takes {0} chunks and one piece of charcoal, coke, hard coal or anthracite, at most {1} per firing; one firing takes {2} game hours.
 # {0} p.Effect.Loud * 100:0, {1} p.States * p.WearShots
 Der Schuss ist nur noch {0} % so weit zu hören. Dafür fliegt das Geschoss langsamer, und der Dämpfer nutzt sich ab: nach ungefähr {1} Schuss ist er hin
 	The shot can only be heard {0}% as far. In return the bullet flies slower, and the silencer wears out: after about {1} shots it is finished
@@ -939,10 +948,16 @@ die Spitzhacke
 	the pickaxe
 Die zweite Hand hält besser: weniger Rückstoß und Streuung, dafür langsamer angelegt
 	The second hand gets a better grip: less recoil and spread, but slower to aim
+Dinkelbrot
+	Spelt bread
 Dinkelkörner
 	Spelt grain
+Dinkelmehl
+	Spelt flour
 Dinkelsamen
 	Spelt seeds
+Dinkelteig
+	Spelt dough
 Donnerbüchse
 	Blunderbuss
 Doppelflinte
@@ -1099,6 +1114,8 @@ Ein Bündel hohler Röhren. Wächst in warmem Meer zwischen Korallen, in kühlem
 	A bundle of hollow tubes. Grows between corals in warm seas, in cool seas only in the deep.
 Ein Fell für den Boden; mehrere nebeneinander werden zu einem großen
 	A fur for the floor; several side by side become one large one
+Ein fertiges Brot auf den Boden oder einen Tisch legen und mit dem Messer schneiden: 2 bis 4 Scheiben
+	Lay a finished bread on the ground or on a table and cut it with a knife: 2 to 4 slices
 ein Färbebad
 	a dye bath
 Ein kurzes Rohr auf einer Stange. Die Lunte braucht einen Augenblick, bis der Schuss fällt; bei Regen geht es nicht los
@@ -1179,8 +1196,6 @@ Eine Truhe mit {0} Feldern und einem Fach für Eis oder Schnee. Solange welches 
 	A chest with {0} slots and a compartment for ice or snow. While there is some in it, it stays at {1} °C inside and food keeps longer
 Eine Weinrebe mit Trauben mit Rechtsklick ernten (3 bis 6 Stück); essbar (Obst), in der Obstpresse zu Saft
 	Right-click a grapevine with grapes to harvest it (3 to 6 grapes); edible (fruit), becomes juice in the fruit press
-Einen Brotlaib auf den Boden oder einen Tisch legen und mit dem Messer schneiden: 4 Scheiben
-	Lay a loaf of bread on the ground or a table and cut it with the knife: 4 slices
 # {0} BarkPerLog
 Einen Eichen- oder Akazienstamm am Boden mit dem Messer schälen: {0} Stück je Stamm, der Stamm bleibt liegen
 	Peel an oak or acacia log on the ground with the knife: {0} pieces per log, the log stays where it is
@@ -1194,14 +1209,18 @@ Einen rohen Rührkuchen im Lehmbackofen backen
 Einen Rührkuchen aufs Brotbrett legen und mit dem Messer anschneiden: 4 Stücke
 	Place a cake on the breadboard and cut it with the knife: 4 slices
 # {0} Bees.CombsPerSkep, {1} Bees.CombsPerHive
-Einen vollen Bienenkorb abbauen ({0} Waben) oder einen wilden Bienenstock an einem Stamm ({1} Wabe); mit dem Messer aus Klotzbeute oder vollem Rähmchen schneiden; Bienen stechen
-	Break a full skep ({0} combs) or a wild hive on a tree trunk ({1} {1?comb|combs}); cut from a log hive or a full frame with the knife; bees sting
+Einen vollen Bienenkorb abbauen ({0} Waben) oder einen wilden Bienenstock an einem Stamm ({1} Waben); mit dem Messer aus Klotzbeute oder vollem Rähmchen schneiden; Bienen stechen
+	Break a full skep ({0} combs) or a wild hive on a trunk ({1} combs); cut from a log hive or a full frame with the knife; bees sting
 Einfacher Bogen
 	Simple bow
 Einfetten
 	Grease it
+Eingelegte Sojabohnen
+	Pickled soybeans
 Eingelegtem
 	Pickles
+eingelegtem Soja
+	pickled soy
 Eingelegtes
 	Pickles
 Eingelegtes Gemüse
@@ -1210,8 +1229,8 @@ Eingerückt
 	Engaged
 Eingeweichte Haut
 	Soaked hide
-Eingeweichten Maniok mit dem Messer darüber schälen; essbar, im Kochtopf als Gemüse, in der Mühle zu Mehl
-	Put a knife above soaked cassava in the crafting grid to peel it; edible, counts as a vegetable in the cooking pot, becomes flour in the mill
+Eingeweichten Maniok mit dem Messer darüber schälen; essbar, im Kochtopf als Gemüse, in der Mühle zu Maniokmehl
+	Peel soaked cassava by holding a knife over it; edible, a vegetable in the cooking pot, ground into cassava flour in the mill
 Eingeweichter Maniok
 	Soaked cassava
 einlegen
@@ -1267,11 +1286,15 @@ Entsteht im Kochtopf aus einem Eimer Honig und mindestens zwei Feldern Obst; mit
 	Made in the cooking pot from a bucket of honey and at least two slots of fruit; ladle it out with the empty bowl or fill it into the crock.
 Entsteht im Kochtopf aus einem Eimer Wasser und Gemüse, dazu nach Wunsch ein Feld Fleisch, Fisch oder Ei; mit der leeren Schüssel schöpfen.
 	Made in the cooking pot from a bucket of water and vegetables, plus one slot of meat, fish or egg if you like; ladle it out with the empty bowl.
+Entsteht im Lehmbackofen auf halbem Weg vom Teig zum Brot; wieder hineingelegt backt es fertig
+	Forms in the clay oven halfway from dough to bread; put back in, it finishes baking
 Entsteht im Regal: Pilzbrut in den keimfreien Zuchtsack
 	Made on the shelf: mushroom spawn into the sterile grow bag
 # {0} TeaHow
 Entsteht {0}; mit dem leeren Tonbecher in der Hand rechtsklicken schöpft einen Becher
 	Made {0}; right-click with the empty clay cup in your hand to ladle out a cup
+Entsteht, wenn Brot im heißen Ofen liegen bleibt, oder gleich an der Feuerstelle aus Teig oder Brot
+	Forms when bread is left in the hot oven, or straight away at the firepit from dough or bread
 Entsteht, wenn ein Volk in einen leeren Bienenkorb zieht; abgebaut nimmt man ihn mit dem Volk mit
 	Appears when a colony moves into an empty skep; break it to take it along with the colony
 Entweder Fett oder Wachs.
@@ -1456,8 +1479,8 @@ Fischbrot
 	Open fish sandwich
 Fischeintopf
 	Fish stew
-Fischfilet mit Salz im Fass. Hält ein Jahr und schmeckt ohne Feuer
-	Fish fillet with salt in the barrel. Keeps for a year and tastes good without a fire
+Fischfilet mit Salz im Fass. Hält viele Jahre und schmeckt ohne Feuer
+	Fish fillet with salt in the barrel. Keeps for many years and tastes good without a fire
 Fischpastete
 	Fish pie
 Flachbogen
@@ -1478,8 +1501,6 @@ Flachssamen
 	Flax seeds
 Flachszwirn
 	Flax twine
-Fladenbrot
-	Flatbread
 Flaschenzugbogen
 	Compound bow
 Flechtzaun mit Lehmputz bestreichen (Rechtsklick): erst 6, dann zweimal je 1
@@ -1621,6 +1642,11 @@ Für Pech fehlt Harz.
 	Pitch needs resin.
 Für Pech fehlt Holzkohle.
 	Pitch needs charcoal.
+# {0} CurdLiters
+Für Quark braucht es {0} l Milch.
+	Curd takes {0} l of milk.
+Für Quark ein Stück Eingelegtes ins Fass legen.
+	For curd, put a piece of pickled food into the barrel.
 Für sehr weite Schüsse, am besten mit Zielfernrohr und Zweibein. Schwer und langsam
 	For very long shots, best with a scope and bipod. Heavy and slow
 Für Suppe fehlt ein Eimer Wasser, für Eintopf ein zweites Feld Gemüse.
@@ -1628,15 +1654,15 @@ Für Suppe fehlt ein Eimer Wasser, für Eintopf ein zweites Feld Gemüse.
 # {0} hides, {1} hides
 Für {0} Felle braucht der Eimer {1} l Wasser.
 	For {0} {0?hide|hides} the bucket needs {1} l of water.
-# {0} ash, {1} potash
-Für {0} Holzasche braucht der Eimer {1} l Wasser.
-	For {0} wood ash the bucket needs {1} l of water.
 # {0} servings, {1} servings
 Für {0} Portionen braucht der Eimer {1} l Wasser.
 	For {0} {0?serving|servings} the bucket needs {1} l of water.
-# {0} servings, {1} LitersFor(s.Id, servings), {2} Barrels.LiquidName(Barrels.LiquidIn(s.Id))
+# {0} servings, {1} LitersFor(s.Id, servings, jam), {2} Barrels.LiquidName(Barrels.LiquidIn(s.Id))
 Für {0} Portionen braucht der Eimer {1} l {2}.
 	For {0} {0?serving|servings} the bucket needs {1} l of {2}.
+# {0} sylvite, {1} potash
+Für {0} Sylvin braucht der Eimer {1} l Wasser.
+	For {0} sylvite the bucket needs {1} l of water.
 Füße
 	Feet
 galena
@@ -1681,6 +1707,8 @@ Gebratenes Geflügel
 	Roasted poultry
 Gebratenes Muschelfleisch
 	Roasted mussel meat
+Gebratenes Raubtierfleisch
+	Cooked bushmeat
 Gebürstete Blechtafeln, an den Ecken vernietet
 	Brushed metal panels, riveted at the corners
 Gebürsteter Stahl auf Vierkantrohr. Tische nebeneinander wachsen zusammen, Beine stehen nur an den Ecken
@@ -1703,6 +1731,9 @@ gegen Hitze {0} °C
 	{0} °C against heat
 gehärtet
 	hardened
+# {0} n
+gehärtet ×{0}
+	hardened ×{0}
 Gehäuse
 	Receiver
 # {0} Estate.DriveWatts:0
@@ -1750,6 +1781,8 @@ Geologenhammer aus {0}
 	{0} geologist's hammer
 Gepökeltes Fleisch an ein Räuchergestell hängen
 	Hang cured meat on a smoking rack
+Gepökeltes Raubtierfleisch
+	Cured bushmeat
 gerben
 	tan
 # {0} World.Sounder.First.Name
@@ -1881,9 +1914,9 @@ große Bleikugeln
 	large lead balls
 Große Papierpatrone
 	Large paper cartridge
-# {0} Rotors.SailsPerSet, {1} Rotors.LargeSailSets, {2} Rotors.LargePowerPerSet
-Großer Windrotor: Rechtsklick mit {0} großen Segeln setzt einen Satz an (bis {1}, dann 9 × 9), je Satz bis {2} Kraft bei vollem Wind; braucht freien Himmel und Platz, sonst brechen die Segel
-	Large wind rotor: right-click with {0} large sails to fit a set (up to {1}, then 9 × 9), up to {2} shaft power per set in full wind; needs open sky and room, otherwise the sails break
+# {0} Rotors.SailsPerSet, {1} Rotors.LargeSailSets, {2} 2 * Rotors.LargeSailSets + 1, {3} 2 * Rotors.LargeSailSets + 1, {4} Rotors.LargePowerPerSet
+Großer Windrotor: Rechtsklick mit {0} großen Segeln setzt einen Satz an (bis {1}, dann {2} × {3}), je Satz bis {4} Kraft bei vollem Wind; braucht freien Himmel und Platz, sonst brechen die Segel
+	Large wind rotor: right-click with {0} large sails to fit a set (up to {1}, then {2} × {3}), up to {4} shaft power per set in full wind; needs open sky and room, otherwise the sails break
 Großes Segel
 	Large sail
 Grunzstock
@@ -1946,6 +1979,20 @@ Halbblock
 	Slab
 halberd
 	=
+Halbgebackenes Amaranthbrot
+	Part-baked amaranth bread
+Halbgebackenes Dinkelbrot
+	Part-baked spelt bread
+Halbgebackenes Leinbrot
+	Part-baked flaxseed bread
+Halbgebackenes Maniokbrot
+	Part-baked cassava bread
+Halbgebackenes Reisbrot
+	Part-baked rice bread
+Halbgebackenes Roggenbrot
+	Part-baked rye bread
+Halbgebackenes Sonnenblumenbrot
+	Part-baked sunflower bread
 # {0} WearRules.Text(part.Durability, s.Data)
 Haltbarkeit {0}
 	Durability {0}
@@ -2161,9 +2208,9 @@ Hängt von der Decke; leer dunkel. Rechtsklick mit Kerzen in der Hand steckt ein
 	Hangs from the ceiling; dark when empty. Right-click with candles in your hand to set one in, up to {0}: one gives light {1}, each more is brighter up to light {2} of 15. Burns forever
 Hängt zwischen zwei festen Blöcken, an Kopf- und Fußende je einer, auch über Wasser oder einer Senke
 	Hangs between two solid blocks, one at the head end and one at the foot end, even over water or a hollow
-# {0} Hardening.QuenchFrom:0, {1} Hardening.QuenchTo:0
-Härten: orange glühend ({0} bis {1} °C) in Wasser abschrecken, dann über Holzfeuer anlassen
-	Hardening: quench it in water while it glows orange ({0} to {1} °C), then temper it over a wood fire
+# {0} Hardening.QuenchFrom:0
+Härten: orange glühend (ab {0} °C) in Wasser abschrecken, mit Feuerton hält es länger, ohne Ton wird es schärfer
+	Hardening: quench in water while glowing orange (from {0} °C); with fire clay it lasts longer, without clay it gets sharper
 # {0} maxServings
 Höchstens {0} Felle.
 	At most {0} {0?hide|hides}.
@@ -2173,12 +2220,15 @@ Höchstens {0} Flachsfasern auf einmal.
 # {0} maxServings * StuffItems.ResinPerPitch
 Höchstens {0} Harz.
 	At most {0} resin.
-# {0} maxServings * AshPerPotash
-Höchstens {0} Holzasche.
-	At most {0} wood ash.
 # {0} maxServings
 Höchstens {0} Portionen.
 	At most {0} {0?serving|servings}.
+# {0} maxServings / PotashPerSylvite
+Höchstens {0} Sylvin.
+	At most {0} sylvite.
+# {0} maxServings
+Höchstens {0} Talg auf einmal.
+	At most {0} tallow at once.
 Höchstlänge
 	maximum length
 Höhlengewässern
@@ -2187,6 +2237,8 @@ Ihr gezogener Lauf trifft weit und genau, das Laden dauert am längsten
 	Its rifled barrel shoots far and true, but it takes the longest to load
 Ihr Schwarm steht nie still.
 	Their school is always on the move.
+Ilmenit
+	Ilmenite
 # {0} ShroomFarm.GrassPerCrock, {1} ShroomFarm.CrockDays:0, {2} Mycelium.WarmDay:0
 Im abgestellten Steintopf: ein Pilz beliebiger Art oder eine Portion Brut, {0} Trockengras und ein Liter Wasser aus dem Eimer. Mit Bienenwachs oder Fett versiegeln und {1} Tage über {2} °C stehen lassen.
 	In a crock that has been set down: a mushroom of any kind or a portion of spawn, {0} dry grass and a liter of water from the bucket. Seal it with beeswax or fat and leave it for {1} days above {2} °C.
@@ -2214,9 +2266,6 @@ Im Steintopf
 	In the crock
 im Tiegel erhitzen
 	heat in the crucible
-# {0} units, {1} Metals.Name(metal), {2} Heat.MeltPoint(metal):0
-Im Tiegel: {0} Einheiten {1} (neu; abgenutzt weniger, mindestens die Hälfte), schmilzt bei {2} °C
-	In the crucible: {0} units of {1} (new; less when worn, at least half), melts at {2} °C
 # {0} units, {1} Metals.Name(metal), {2} Heat.MeltPoint(metal):0
 Im Tiegel: {0} Einheiten {1}, schmilzt bei {2} °C
 	In the crucible: {0} units of {1}, melts at {2} °C
@@ -2296,9 +2345,6 @@ javelin
 # {0} TeaHerbsPerCup
 Je Becher {0} Heilkräuter.
 	{0} healing herbs per cup.
-# {0} AshPerPotash
-Je Pottasche {0} Holzasche.
-	{0} wood ash per potash.
 # {0} StuffItems.ResinPerPitch, {1} StuffItems.CharcoalPerPitch
 Je {0} Harz {1} Holzkohle.
 	{1} charcoal for every {0} resin.
@@ -2505,18 +2551,18 @@ Kochtopf
 # {0} Cooking.TeaHerbsPerCup, {1} TeaHerbs, {2} Cooking.MaxServings, {3} Cooking.PotMinTemperature:0, {4} Cooking.TeaSeconds:0, {5} Cooking.TeaSecondsPerCup:0
 Kochtopf in die Feuerstelle (oder auf den Herd), darunter in den Feldern {0} Heilkräuter ({1}) und ein Eimer mit Wasser je Becher (ein Liter je Becher, höchstens {2}); der Wassereimer bleibt mit dem Rest zurück. Ab {3} °C zieht der Tee in {4} Sekunden plus {5} je Becher.
 	Put the cooking pot in the campfire (or on the stove), and in the slots below it {0} healing herbs ({1}) and a bucket of water per cup (one liter per cup, at most {2}); the water bucket stays behind with what is left. From {3} °C the tea steeps in {4} seconds plus {5} per cup.
-Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Marmelade: ein Eimer Honig (ein Liter für zwei Portionen) und zwei oder drei Felder Obst. Jede Zutat bringt ihre eigene Nährstoffgruppe mit, ab drei Gruppen gibt es 10 % mehr Ernährung.
-	Put the cooking pot in the campfire and ingredients in the four slots below it (the same number in each slot = servings). Jam: a bucket of honey (one liter for two servings) and two or three slots of fruit. Each ingredient brings its own nutrient group, and from three groups on you get 10% more nutrition.
-Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Milch kommt im Eimer dazu, ein Liter je Portion. Eintopf: 2 Fleisch oder 2 Gemüse; Brei: 2 Getreide; Rührei: 2 Eier; dazu weitere Zutaten. Jede Zutat bringt ihre eigene Nährstoffgruppe mit, ab drei Gruppen gibt es 10 % mehr Ernährung.
-	Put the cooking pot in the campfire and ingredients in the four slots below it (the same number in each slot = servings). Milk is added in the bucket, one liter per serving. Stew: 2 meat or 2 vegetables; porridge: 2 grain; scrambled eggs: 2 eggs; plus other ingredients. Each ingredient brings its own nutrient group, and from three groups on you get 10% more nutrition.
-Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Suppe: ein Eimer mit einem Liter Wasser je Portion und mindestens ein Feld Gemüse, dazu mehr Gemüse und höchstens ein Feld Fleisch, Fisch oder Ei. Meerwasser ist zu salzig. Jede Zutat bringt ihre eigene Nährstoffgruppe mit, ab drei Gruppen gibt es 10 % mehr Ernährung.
-	Put the cooking pot in the campfire and ingredients in the four slots below it (the same number in each slot = servings). Soup: a bucket with one liter of water per serving and at least one slot of vegetables, plus more vegetables and at most one slot of meat, fish or egg. Seawater is too salty. Each ingredient brings its own nutrient group, and from three groups on you get 10% more nutrition.
+Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Eintopf: 2 Fleisch oder 2 Gemüse; Brei: 2 Getreide; Rührei: 2 Eier; dazu weitere Zutaten. Honig aus dem Eimer kommt auf Brei und Fleischeintopf. Jede Zutat bringt ihre eigene Nährstoffgruppe mit.
+	Put the cooking pot into the fireplace, the ingredients into the four slots below (the same number in each slot = servings). Stew: 2 meat or 2 vegetables; porridge: 2 grain; scrambled eggs: 2 eggs; plus further ingredients. Honey from the bucket goes on top of porridge and meat stew. Every ingredient brings its own food group.
+Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Marmelade: ein Eimer Honig (0,4 Liter je Portion) und zwei oder drei Felder Obst. Jede Zutat bringt ihre eigene Nährstoffgruppe mit.
+	Put the cooking pot into the fireplace, the ingredients into the four slots below (the same number in each slot = servings). Jam: a bucket of honey (0.4 liters per serving) and two or three slots of fruit. Every ingredient brings its own food group.
+Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Suppe: ein Eimer mit einem Liter Wasser je Portion und mindestens ein Feld Gemüse, dazu mehr Gemüse und höchstens ein Feld Fleisch, Fisch oder Ei. Meerwasser ist zu salzig. Jede Zutat bringt ihre eigene Nährstoffgruppe mit.
+	Put the cooking pot in the campfire and ingredients in the four slots below it (the same number in each slot = servings). Soup: a bucket with one liter of water per serving and at least one slot of vegetables, plus more vegetables and at most one slot of meat, fish or egg. Seawater is too salty. Each ingredient brings its own nutrient group.
+# {0} Cooking.PotMinTemperature:0
+Kochtopf ins Feld „Garen“ stellen und nur Talg hineinlegen: Jedes Stück wird zu ausgelassenem Fett. Kocht ab {0} °C, der Topf bleibt.
+	Put the cooking pot in the “Cook” slot and fill it with tallow only: each piece becomes rendered fat. Cooks from {0} °C, and you keep the pot.
 # {0} Cooking.PotMinTemperature:0
 Kochtopf ins Feld „Garen“ stellen, Harz und ebenso viel Holzkohle dazu. Kocht ab {0} °C, der Topf bleibt.
 	Put the cooking pot in the “Cook” slot, and add resin and the same amount of charcoal. Cooks from {0} °C, and you keep the pot.
-# {0} Cooking.AshPerPotash, {1} Cooking.PotMinTemperature:0
-Kochtopf ins Feld „Garen“ stellen, Holzasche und einen Eimer Wasser dazu: {0} Asche und ein Liter geben eine Pottasche. Kocht ab {1} °C, der Topf bleibt.
-	Put the cooking pot in the “Cook” slot, and add wood ash and a bucket of water: {0} ash and one liter make one potash. Cooks from {1} °C, and you keep the pot.
 # {0} k.Per, {1} ItemRegistry.Get(k.Fat).Name, {2} MaxServings, {3} PotMinTemperature:0
 Kochtopf ins Feld „Garen“ stellen, je Kerze {0} {1} und eine Flachsfaser dazu, bis zu {2} auf einmal. Kocht ab {3} °C, der Topf bleibt.
 	Put the cooking pot in the “Cook” slot, and add {0} {1} and one flax fiber per candle, up to {2} at a time. Cooks from {3} °C, and you keep the pot.
@@ -2607,6 +2653,10 @@ Kristallisiertes Kupfererz ({0})
 # {0} Ores.GradeName(grade)
 Kristallisiertes Zinnerz ({0})
 	Crystallized tin ore ({0})
+Krug mit Gegorenem
+	Jug of fermented drink
+Krug mit Saft
+	Jug of juice
 Kräutertinktur
 	Herbal tincture
 Kräuterumschlag
@@ -2828,6 +2878,8 @@ Leichter Hocker auf drei Beinen, er wackelt auf keinem Boden. Rechtsklick setzt 
 	Light stool on three legs, it does not wobble on any floor. Right-click to sit down
 Leichtgehäuse
 	Light receiver
+Leinbrot
+	Flaxseed bread
 Leine aufspulen
 	Wind up the line
 Leinen
@@ -2849,8 +2901,12 @@ Leinentasche
 	Linen bag
 Leinenverband
 	Linen bandage
+Leinmehl
+	Flaxseed flour
 Leinsamen
 	Linseed
+Leinteig
+	Flaxseed dough
 Leinöl
 	Linseed oil
 Leinöl (Liter)
@@ -2958,12 +3014,6 @@ Lässt Tiere einschlafen, statt sie zu töten. Ein schlafendes Tier nimmst du mi
 	Puts animals to sleep instead of killing them. Right-click a sleeping animal to tie it to the rope and pull it home. Charges in the charging station.
 Läuft
 	Running
-läuft blau an
-	turning blue
-läuft purpurn an
-	turning purple
-läuft strohgelb an
-	turning straw yellow
 löschen
 	slake
 Löschkalk
@@ -3016,8 +3066,14 @@ Mammutbaumsetzling
 	Redwood sapling
 Mammutbaumzapfen
 	Redwood cone
+Maniokbrot
+	Cassava bread
+Maniokmehl
+	Cassava flour
 Maniokstecklinge
 	Cassava cuttings
+Maniokteig
+	Cassava dough
 Mantel
 	Coat
 Marmelade
@@ -3074,8 +3130,9 @@ Milch
 	Milk
 Milch (Liter)
 	Milk (liters)
-Milch allein wird keine Mahlzeit.
-	Milk alone does not make a meal.
+# {0} Dairy.CurdHours:0, {1} Dairy.CurdLiters, {2} Dairy.QuarkPerBatch
+Milch ins Fass gießen und ein Stück Eingelegtes hineinlegen: nach {0} Spielstunden geben {1} l {2} Quark
+	Pour milk into the barrel and put in a piece of pickled food: after {0} game hours, {1} l give {2} curd
 # {0} tool.Name, {1} tier
 Mindestens {0} (Stufe {1})
 	At least {0:a} (tier {1})
@@ -3110,6 +3167,8 @@ Mit dem Tonbecher Rechtsklick auf die Obstpresse oder ein Fass mit Beerensaft
 	Right-click the fruit press or a barrel of berry juice with the clay cup
 Mit dem Tonbecher Rechtsklick auf die Obstpresse oder ein Fass mit Traubensaft
 	Right-click the fruit press or a barrel of grape juice with the clay cup
+Mit dem Tonkrug Rechtsklick auf ein Fass mit Saft, Bier, Met oder Wein; er nimmt die Frist mit und lässt sich wieder ins Fass gießen
+	Right-click a barrel of juice, beer, mead or wine with the clay jug; it keeps the remaining shelf life and can be poured back into a barrel
 Mit der leeren Waschpfanne Rechtsklick auf Kies; reicht für 8 Durchgänge, je Durchgang im Wasser stehend die rechte Maustaste halten
 	Right-click gravel with the empty panning dish; good for 8 passes. For each pass, stand in water and hold the right mouse button
 Mit der leeren Waschpfanne Rechtsklick auf Sand; reicht für 8 Durchgänge, je Durchgang im Wasser stehend die rechte Maustaste halten
@@ -3129,6 +3188,8 @@ Mit einer Säge aus Stämmen: {0} aus einem Stamm
 # {0} Wrapping.Pieces, {1} Wrapping.Rate * 100:0, {2} Wrapping.Uses
 Mit Essen ins Handwerksfeld gelegt, wickelt es bis zu {0} gleiche Stücke ein; darin verdirbt es mit {1} % der Geschwindigkeit. Hält {2}-mal, danach bleibt das Leinen
 	Placed in the crafting grid with food, it wraps up to {0} pieces of the same kind; in it they spoil at {1}% of the speed. Lasts {2} times, after that only the linen is left
+mit Feuerton
+	with fire clay
 # {0} Share(Metals.BronzeZincMin, Metals.BronzeZincMax), {1} Share(Metals.BronzeBismuthMin, Metals.BronzeBismuthMax), {2} Casting.AlloyUnits(id)
 Mit Kupfer und Wismutglanz im Tiegel wird daraus Bronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Allein lässt er sich nicht gießen
 	With copper and bismuthinite in the crucible it makes bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). It cannot be cast on its own
@@ -3207,6 +3268,8 @@ Möhrensamen
 	Carrot seeds
 Mörtel
 	Mortar
+Müde Rechtsklick: schlafen, wie im Fellschlafsack. Wer darin geschlafen hat, steht nach dem Tod wieder an diesem Bett auf
+	Right-click when tired: sleep, as in the fur sleeping bag. Once you have slept in it, you wake up at this bed after you die
 Mündung
 	Muzzle
 Mündungsbremse
@@ -3221,10 +3284,8 @@ nach {0} Spielstunden
 # {0} hours / 24:0.#
 nach {0} Spieltagen
 	after {0} game days
-Nachts Rechtsklick: schlafen, wie im Fellschlafsack. Wer darin geschlafen hat, steht nach dem Tod wieder an diesem Bett auf
-	Right-click at night: sleep, as in the fur sleeping bag. Once you have slept in it, you wake up at this bed after you die
-Nadel aus Knochen mit vier Flachszwirn. Am Rüstungsständer verbindet es die Teile einer Zone (Kopf, Körper, Beine) zu einem Stück zum Anziehen und nutzt sich dabei ab; auch zum Flicken braucht man es. Am Mauszeiger auf abgenutzte Kleidung geklickt, flickt es sie
-	Bone needle with four flax twine. At the armor stand it joins the parts of a zone (head, body, legs) into one piece you can wear, and wears down in the process; you also need it for mending. Held on the cursor and clicked on worn clothing, it mends it
+Nadel aus Knochen mit vier Flachszwirn. Am Rüstungsständer verbindet es die Teile einer Zone (Kopf, Körper, Beine) zu einem Stück zum Anziehen und nutzt sich dabei ab; auch zum Flicken braucht man es. Am Mauszeiger auf abgenutzte Kleidung geklickt, flickt es sie einmal und ist dann verbraucht
+	Bone needle with four flax twine. At the armor stand it joins the parts of a zone (head, body, legs) into one piece you can wear, and wears down in the process; you also need it for mending. Held on the cursor and clicked on worn clothing, it mends it once and is then used up
 nass
 	wet
 Neben eine Übertragung stellen; Rechtsklick rückt sie ein (die Übertragung verbindet) oder aus (getrennt)
@@ -3241,12 +3302,16 @@ Nicht abbaubar
 	Unbreakable
 nicht verbunden
 	not connected
+Nickelerz
+	Nickel Ore
 Niedriger, rauer Rasen in klaren, auch tieferen Seen.
 	Low, rough turf in clear lakes, deeper ones too.
 Niedriges, dichtes Kraut am Grund flacher Seen und Teiche.
 	Low, dense weed on the bottom of shallow lakes and ponds.
 noch 1 Tag frisch
 	fresh for 1 more day
+Noch einmal so lange in der Nachhitze, dann ist das Brot fertig.
+	Just as long again in the stored heat and the bread is done.
 noch nicht festgestoßen
 	not rammed down yet
 # {0} 100 - eaten * 100 / Bites
@@ -3488,6 +3553,8 @@ Pökelfisch
 	Cured fish
 Pökelfleisch
 	Cured meat
+Pökelgeflügel
+	Cured poultry
 pökeln
 	cure
 Quallen treiben im Meer. Als Köder nehmen wie Fleisch.
@@ -3509,6 +3576,12 @@ Rabenschnabel: einhändig, mit Schild; sein Dorn geht durch den dicksten Panzer
 	War pick: one-handed, with a shield; its spike goes through the thickest armor
 Rahmenschaft
 	Frame stock
+Raubtierbraten
+	Bushmeat roast
+Raubtierfleisch
+	Bushmeat
+Raubtierpökelfleisch
+	Cured bushmeat
 Rauchgerät
 	Bee smoker
 # {0} effect
@@ -3528,9 +3601,12 @@ Rechtsklick auf einen Bienenstock beruhigt das Volk für {0} Spielstunden, so la
 # {0} Prospecting.HammerSamples, {1} Prospecting.SampleGap, {2} Prospecting.SampleSpread, {3} Prospecting.TapRange(metal)
 Rechtsklick auf Fels oder Erz schlägt eine Probe ab, der Block bleibt stehen. {0} Proben, je mindestens {1} Blöcke auseinander und höchstens {2} von der ersten entfernt, sagen, welches Erz in der Gegend liegt und wie viel. Mit Umschalt klopfst du den Fels nur ab: Liegt höchstens {3} Blöcke dahinter Erz, klingt er heller.
 	Right-click rock or ore to knock off a sample; the block stays in place. {0} samples, each at least {1} blocks apart and at most {2} from the first, tell you which ore lies in the area and how much. With Shift you only tap the rock: if there is ore at most {3} blocks behind it, it sounds brighter.
-# {0} Casting.CastUnits(shape), {1} WearRules.Lasts(Metals.MoldUses)
-Rechtsklick auf festen Boden stellt die Form ab; braucht {0} Einheiten flüssiges Metall, hält {1} Güsse
-	Right-click solid ground to set the mold down; needs {0} units of molten metal, lasts for {1} castings
+# {0} Casting.CastUnits(shape)
+Rechtsklick auf festen Boden stellt die Form ab; braucht {0} Einheiten flüssiges Metall
+	Right-click solid ground to set the mold down; needs {0} units of molten metal
+# {0} Casting.CastUnits(shape)
+Rechtsklick auf festen Boden stellt die Form ab; braucht {0} Einheiten flüssiges Metall, hält nur einen Guss
+	Right-click solid ground to set the mold down; needs {0} units of molten metal and lasts for a single casting
 # {0} Panning.Passes, {1} Panning.Seconds:0, {2} Panning.SatietyPerPass:0, {3} string.Join(", ", Panning.Table.Where(t => t.Chance >= 0.01)…
 Rechtsklick auf Sand oder Kies füllt die Pfanne für {0} Durchgänge; je Durchgang im Wasser die rechte Maustaste {1} s halten (kostet {2} Sättigung). Überall zu finden: {3}. Je näher ein Lager liegt, desto mehr Erz ist im Sand. Danach zeigen farbige Körner am Boden der Pfanne, was es dort gibt, wo der Sand herkam. Nutzt sich nicht ab.
 	Right-click sand or gravel to fill the dish for {0} passes; for each pass, stand in water and hold the right mouse button for {1} s (costs {2} satiety). Found everywhere: {3}. The closer a deposit is, the more ore is in the sand. Afterwards, colored grains on the bottom of the dish show what can be found where the sand came from. Does not wear down.
@@ -3550,28 +3626,34 @@ Reife Ananas ernten (eine je Pflanze); heiß und sehr nass (26 bis 45 °C, im Wa
 	Harvest ripe pineapples (one per plant); hot and very wet (26 to 45 °C, in the forest); in the crafting grid, a knife above it gives 12 slices
 Reife Kürbisse an den Ranken abbauen (der Acker treibt sie aus der Kürbispflanze), oder wilde Kürbisse; das Messer darüber gibt 4 Stücke
 	Break ripe pumpkins on the vines (the farmland grows them from the pumpkin plant), or wild pumpkins; in the crafting grid, a knife above it gives 4 pieces
-Reife Sonnenblumen ernten (5 bis 8 Kerne); 15 bis 36 °C, trockenere Wiesen; im Kochtopf, in der Mühle zu Mehl; Hühnerfutter
-	Harvest ripe sunflowers (5 to 8 kernels); 15 to 36 °C, drier meadows; for the cooking pot, for flour in the mill; chicken feed
-Reifen Amaranth ernten (2 bis 4 Körner); warm (17 bis 42 °C), braucht über 6 °C; in der Mühle zu Mehl; Hühnerfutter
-	Harvest ripe amaranth (2 to 4 grains); warm (17 to 42 °C), needs more than 6 °C; for flour in the mill; chicken feed
+Reife Sonnenblumen ernten (5 bis 8 Kerne); 15 bis 36 °C, trockenere Wiesen; im Kochtopf, in der Mühle zu Sonnenblumenmehl; Hühnerfutter
+	Harvest ripe sunflowers (5 to 8 seeds); 15 to 36 °C, drier meadows; in the cooking pot, ground into sunflower flour in the mill; chicken feed
+Reifen Amaranth ernten (2 bis 4 Körner); warm (17 bis 42 °C), braucht über 6 °C; in der Mühle zu Amaranthmehl; Hühnerfutter
+	Harvest ripe amaranth (2 to 4 grains); warm (17 to 42 °C), needs more than 6 °C; ground into amaranth flour in the mill; chicken feed
 Reifen Dinkel ernten (6 ± 1 Körner, wild nur ein Viertel); Hühnerfutter
 	Harvest ripe spelt (6 ± 1 grains, wild only a quarter); chicken feed
 Reifen Fenchel ernten (9 bis 13), kurz vor reif 2 bis 4; kühl (−10 bis 18 °C), hält Kälte bis −8 °C aus; im Kochtopf
 	Harvest ripe fennel (9 to 13), 2 to 4 shortly before it is ripe; cool (−10 to 18 °C), survives cold down to −8 °C; for the cooking pot
 Reifen Flachs ernten (3,5 bis 4,5 Fasern je Pflanze); vier im Quadrat ergeben Flachszwirn
 	Harvest ripe flax (3.5 to 4.5 fibers per plant); four in a square make flax twine
-Reifen Flachs ernten (Leinsamenkörner, essbar)
-	Harvest ripe flax (linseed, edible)
+Reifen Flachs ernten (Leinsamenkörner, essbar); in der Mühle zu Leinmehl
+	Harvest ripe flax (flaxseed, edible); ground into flaxseed flour in the mill
 Reifen Maniok ernten (14 bis 18), kurz vor reif 4 bis 6; roh giftig: im Fass mit 1 Liter Wasser je Stück einweichen
 	Harvest ripe cassava (14 to 18), 4 to 6 shortly before it is ripe; poisonous raw: soak it in a barrel with 1 liter of water per piece
-Reifen Reis ernten (5 bis 8 Körner); heiß und nass (22 bis 40 °C), braucht über 8 °C; in der Mühle zu Mehl; Hühnerfutter
-	Harvest ripe rice (5 to 8 grains); hot and wet (22 to 40 °C), needs more than 8 °C; for flour in the mill; chicken feed
-Reifen Roggen ernten (4 bis 7 Körner, wild nur ein Viertel); hält Kälte bis −12 °C aus; in der Mühle zu Mehl; Hühnerfutter
-	Harvest ripe rye (4 to 7 grains, wild only a quarter); survives cold down to −12 °C; for flour in the mill; chicken feed
+Reifen Reis ernten (5 bis 8 Körner); heiß und nass (22 bis 40 °C), braucht über 8 °C; in der Mühle zu Reismehl; Hühnerfutter
+	Harvest ripe rice (5 to 8 grains); hot and wet (22 to 40 °C), needs more than 8 °C; ground into rice flour in the mill; chicken feed
+Reifen Roggen ernten (4 bis 7 Körner, wild nur ein Viertel); hält Kälte bis −12 °C aus; in der Mühle zu Roggenmehl; Hühnerfutter
+	Harvest ripe rye (4 to 7 grains, only a quarter when wild); tolerates cold down to −12 °C; ground into rye flour in the mill; chicken feed
 Reifes Süßholz ernten (9 bis 13), kurz vor reif 2 bis 4; warm (18 bis 36 °C), eher trocken; nicht essbar, aber ein Heilkraut für den Tee
 	Harvest ripe licorice (9 to 13), 2 to 4 shortly before it is ripe; warm (18 to 36 °C), rather dry; not edible, but a healing herb for tea
+Reisbrot
+	Rice bread
+Reismehl
+	Rice flour
 Reissaat
 	Rice seeds
+Reisteig
+	Rice dough
 Reiterbogen
 	Rider's bow
 Repetierarmbrust
@@ -3590,12 +3672,18 @@ Revolverpatrone
 	Revolver cartridge
 Revolverpatronen
 	Revolver cartridges
-rissig
-	cracked
+Rhodochrosit
+	Rhodochrosite
+Roggenbrot
+	Rye bread
 Roggenkörner
 	Rye grains
+Roggenmehl
+	Rye flour
 Roggensamen
 	Rye seeds
+Roggenteig
+	Rye dough
 Roh ist sie zäh und nicht zu essen; auf der Feuerstelle gegart macht sie satt
 	Raw it is tough and not fit to eat; cooked on the campfire it fills you up
 Roh nicht essbar: erst garen oder in den Kochtopf
@@ -3622,10 +3710,16 @@ Rohes Fleisch
 	Raw meat
 Rohes Fleisch aus dem Rauch, dunkel und fest. Hält ohne Salz viel länger als gebratenes und schmeckt ohne Feuer.
 	Raw meat from the smoke, dark and firm. Keeps much longer than roasted meat without any salt, and tastes good without a fire.
-Rohes Fleisch oder Geflügel mit Salz im Fass. Hält ein Jahr und schmeckt ohne Feuer
-	Raw meat or poultry with salt in a barrel. Keeps for a year and tastes good without a fire
+Rohes Fleisch mit Salz im Fass. Hält viele Jahre und schmeckt ohne Feuer
+	Raw meat with salt in a barrel. Keeps for many years and tastes good without a fire
 Rohes Geflügel
 	Raw poultry
+Rohes Geflügel mit Salz im Fass pökeln. Hält viele Jahre und schmeckt ohne Feuer
+	Cure raw poultry with salt in the barrel. Keeps for many years and tastes good without a fire
+Rohes Raubtierfleisch
+	Raw bushmeat
+Rohes Raubtierfleisch mit Salz im Fass pökeln. Hält viele Jahre und schmeckt ohne Feuer
+	Cure raw bushmeat with salt in the barrel. Keeps for many years and tastes good without a fire
 Rohfell
 	Raw hide
 Rohfell gerben, gut acht Spieltage lang: im Fass in Kalkwasser einweichen, am Boden mit dem Messer schaben, dann erst in schwache, danach in starke Gerbbrühe legen. Die Brühe ziehst du aus Eichenrinde oder Eicheln
@@ -4022,6 +4116,10 @@ Sieb
 	Sieve
 sieden
 	boil
+Silberbleiglanz
+	Silver Galena
+Silberquarz
+	Silver Quartz
 Silizium
 	Silicon
 # {0} WafersPerSilicon
@@ -4045,14 +4143,22 @@ Sojabohnen
 	Soybeans
 Sojabohnen abbauen (wild oder vom Acker); auf dem Acker säen, reif nach etwa 11 Tagen
 	Pick soybeans (wild or from the field); sow on farmland, ripe after about 11 days
+Sojabohnen in Lake einlegen; eiweißreich, hält ein gutes halbes Jahr
+	Pickle soybeans in brine; rich in protein, keeps a good half year
 Sojasaat
 	Soybean seeds
 Sonnenblumen
 	Sunflowers
+Sonnenblumenbrot
+	Sunflower bread
 Sonnenblumenkerne
 	Sunflower kernels
+Sonnenblumenmehl
+	Sunflower flour
 Sonnenblumensaat
 	Sunflower seeds
+Sonnenblumenteig
+	Sunflower dough
 soup
 	=
 spalten
@@ -4081,8 +4187,6 @@ Spitzhacke
 	Pickaxe
 spitzhacke
 	pickaxe
-spröde
-	brittle
 Sprühverband
 	Spray bandage
 Spulen
@@ -4307,12 +4411,13 @@ Säule schnitzen
 	Carve the stock
 Süßholzsamen
 	Licorice seeds
+Talg im Kochtopf auslassen; hält sich und fettet rohe und gesalzene Häute ein
+	Render tallow in the cooking pot; it keeps and greases raw and salted hides
 Tang vom Trockengestell: knusprig, salzig und lange haltbar.
 	Kelp from the drying rack: crisp, salty and long-lasting.
-Teig
-	Dough
-Teig im heißen Lehmbackofen backen (bis zu vier auf einmal); am Boden oder auf dem Tisch mit dem Messer geschnitten gibt er 4 Scheiben
-	Bake dough in the hot clay oven (up to four at a time); cut with the knife on the ground or on a table, it gives 4 slices
+# {0} Breads.Slices(Breads.KindOf(id))
+Teig dieses Getreides im heißen Lehmbackofen backen (bis zu vier auf einmal); am Boden oder auf dem Tisch mit dem Messer geschnitten gibt das Brot {0} Scheiben
+	Bake the dough of this grain in the hot clay oven (up to four at once); cut with a knife on the ground or on a table, the bread gives {0} slices
 # {0} Cells.DriveSlots, {1} Cells.DriveWatts:0, {2} Cells.WattsPerCell:0
 Teil des Lagers an der Lagerleitung: Seine {0} Speicherzellen gehören zum Vorrat, solange Strom ankommt. Braucht {1} W und {2} W je Zelle
 	Part of the storage on the storage line: its {0} storage cells count toward the stock as long as it has power. Needs {1} W, plus {2} W per cell
@@ -4541,6 +4646,20 @@ verhütten
 	smelt
 verkohlen
 	char
+Verkohltes Amaranthbrot
+	Charred amaranth bread
+Verkohltes Dinkelbrot
+	Charred spelt bread
+Verkohltes Leinbrot
+	Charred flaxseed bread
+Verkohltes Maniokbrot
+	Charred cassava bread
+Verkohltes Reisbrot
+	Charred rice bread
+Verkohltes Roggenbrot
+	Charred rye bread
+Verkohltes Sonnenblumenbrot
+	Charred sunflower bread
 verkoken
 	coke
 Verlängerungsstange
@@ -4748,9 +4867,11 @@ Winde anbauen
 	Attach the windlass
 Windenarmbrust
 	Windlass crossbow
-# {0} Rotors.SailsPerSet, {1} Rotors.SmallSailSets, {2} Rotors.SmallPowerPerSet
-Windrotor: Rechtsklick mit {0} Segeln setzt einen Segelsatz an (bis {1}, dann 5 × 5), je Satz bis {2} Kraft bei vollem Wind; braucht freien Himmel und Platz, sonst brechen die Segel
-	Wind rotor: right-click with {0} sails to attach a set of sails (up to {1}, then 5 × 5), each set up to {2} shaft power in full wind; needs open sky and room, otherwise the sails break
+# {0} Rotors.SailsPerSet, {1} Rotors.SmallSailSets, {2} 2 * Rotors.SmallSailSets + 1, {3} 2 * Rotors.SmallSailSets + 1, {4} Rotors.SmallPowerPerSet
+Windrotor: Rechtsklick mit {0} Segeln setzt einen Segelsatz an (bis {1}, dann {2} × {3}), je Satz bis {4} Kraft bei vollem Wind; braucht freien Himmel und Platz, sonst brechen die Segel
+	Wind rotor: right-click with {0} sails to attach a set of sails (up to {1}, then {2} × {3}), each set up to {4} shaft power in full wind; needs open sky and room, otherwise the sails break
+wird angelassen
+	being tempered
 # {0} r.OutPerLiter, {1} NameOf(r.OutItem)
 wird daraus {0} {1}
 	makes {0} {1}
@@ -4759,10 +4880,6 @@ wird nach {0} bis {1} Tagen ein Baum
 	grows into a tree after {0} to {1} days
 Wirkung unbekannt
 	Effect unknown
-Wismut lässt sich allein nicht gießen, nur mit Kupfer als Bronze oder Messing.
-	Bismuth cannot be cast on its own, only with copper as bronze or brass.
-Wismut lässt sich allein nicht gießen, nur mit Kupfer als Bronze.
-	Bismuth cannot be cast on its own, only with copper as bronze.
 Wismutglanz
 	Bismuthinite
 Wodka
@@ -4860,9 +4977,9 @@ Zeigt bis zu {0} Stücke unter Glas auf rotem Stoff. Ein einzelnes steht groß i
 # {0} Facings.Name(Facings.Of(id))
 Zeigt nach {0}
 	Faces {0}
-# {0} Smithing.CementMinTemperature:0, {1} Smithing.CementHours:0
-Zementationsofen: eine Zementierkiste (4 Fels, 6 Eisenbleche, 24 Feuerziegel, 4 Mörtel, mit Hammer und Meißel), ringsum (8) und darüber (3 × 3) von Feuerziegelmauern umschlossen, eine Ofenklappe darf eine Seite ersetzen. Eisenbarren in Holzkohle oder Koks einpacken (5 je 2 Barren), mit Brennstoff anzünden; ab {0} °C werden sie in {1} Spielstunden zu Blasenstahl, von der Packkohle bleibt das meiste übrig. Den Blasenstahl am Amboss zu Stahl ausschmieden.
-	Cementation furnace: a cementation chest (4 rock, 6 iron plates, 24 fire bricks, 4 mortar, with hammer and chisel) enclosed by firebrick walls all around (8) and on top (3 × 3); a furnace hatch may replace one side. Pack iron ingots in charcoal or coke (5 per 2 ingots) and light it with fuel; from {0} °C they turn into blister steel in {1} game hours, and most of the packing charcoal is left over. Forge the blister steel into steel on the anvil.
+# {0} CoffinFurnace.WallCount, {1} Smithing.CementMinTemperature:0, {2} Smithing.CementHours:0
+Zementationsofen: zwei Steinsärge nebeneinander auf sechs Feuerziegelrosten, darauf zwei Deckel, in einer Kammer aus {0} Feuerziegelmauern mit Eisentür und Schornstein (den Plan zeigt die Seite „Rennofen, Zementationsofen und Koksofen“). Eisenbarren in Holzkohle oder Koks einpacken (5 je 2 Barren), zwei Blöcke unter jeder Sarghälfte einen Kohlehaufen anzünden und die Tür schließen; ab {1} °C werden die Barren in {2} Spielstunden zu Blasenstahl. Ein voller Haufen reicht rund einen Tag, dann nachlegen und wieder anzünden. Den Blasenstahl am Amboss zu Stahl ausschmieden.
+	Cementation furnace: two stone coffins side by side on six fire brick gratings, with two lids on top, inside a chamber of {0} firebrick walls with an iron door and a chimney (the page “Bloomery, cementation furnace and coke oven” shows the plan). Pack iron ingots in charcoal or coke (5 per 2 ingots), light a coal pile two blocks under each coffin half and close the door; from {1} °C the ingots turn into blister steel in {2} game hours. A full pile lasts about a day, then refill and light it again. Forge the blister steel into steel on the anvil.
 zementieren
 	cement
 Zerbrochen
@@ -4877,9 +4994,6 @@ zerstoßen
 	crush
 Ziegel
 	Brick
-# {0} Dairy.CurdHours:0, {1} Dairy.LitersPerQuark
-Ziegenmilch ins Fass gießen und stehen lassen: nach {0} Spielstunden je {1} l ein Quark
-	Pour goat milk into the barrel and leave it: after {0} game hours, every {1} l gives one curd
 ziehen
 	draw
 Zieht auf der Waffenbank Züge in einen Lauf. Am Amboss aus Eisen geschmiedet
@@ -4895,14 +5009,8 @@ Zielglas einsetzen
 	Insert the sight glass
 Zier
 	Crest
-Zink lässt sich allein nicht gießen, nur mit Kupfer als Bronze oder Messing.
-	Zinc cannot be cast on its own, only with copper as bronze or brass.
-Zink lässt sich allein nicht gießen, nur mit Kupfer als Bronze.
-	Zinc cannot be cast on its own, only with copper as bronze.
-Zink und Wismut lassen sich allein nicht gießen, nur mit Kupfer als Bronze oder Messing.
-	Zinc and bismuth cannot be cast on their own, only with copper as bronze or brass.
-Zink und Wismut lassen sich allein nicht gießen, nur mit Kupfer als Bronze.
-	Zinc and bismuth cannot be cast on their own, only with copper as bronze.
+Zink und Wismut lassen sich ohne Kupfer nicht zusammen gießen, nur einzeln oder mit Kupfer als Bronze.
+	Zinc and bismuth cannot be cast together without copper, only separately or with copper as bronze.
 Zinkblende
 	Sphalerite
 Zinn nicht mit Zink oder Wismut mischen.
@@ -4967,8 +5075,8 @@ Zum Wasser fehlt Gemüse für Suppe oder Heilkräuter für Tee.
 # {0} ItemRegistry.FistDamage + p.Effect.Stab:0.#
 Zum Zustechen, wenn nicht geladen ist: {0} Schaden. Dafür dauern Anlegen und Laden etwas länger
 	For stabbing when the gun is not loaded: {0} damage. But aiming and loading take a little longer
-Zur Pottasche gehören nur Holzasche oder Sylvin und Wasser.
-	Potash takes only wood ash or sylvite and water.
+Zur Pottasche gehören nur Sylvin und Wasser.
+	Potash takes only sylvite and water.
 # {0} Metals.BronzeTinMin * 100:0, {1} Metals.BronzeTinMax * 100:0
 Zusammen mit Kupfer im Tiegel schmelzen ergibt Bronze ({0} bis {1} % Zinn)
 	Melted together with copper in the crucible, it makes bronze ({0} to {1}% tin)
@@ -5128,18 +5236,9 @@ Zündhütchen
 # {0} Hardening.Named(def.Name, s), {1} WearRules.Text(Durability(s), s.Data), {2} t.Tier + Hardening.HeatNote(s)
 {0} ({1}, Stufe {2})
 	{0} ({1}, tier {2})
-# {0} BlockRegistry.Get(OreLumps.BlockOf(OreLumps.InGrade(id, OreG…, {1} PickFor(OreLumps.BlockOf(id)), {2} Name(chunk.Id), {3} chunk.Count
-{0} abbauen ({1}): ein Klumpen je Block, umso größer, je besser die Güte. Schmelzen kann man ihn so nicht. Auf harten Boden gelegt, zerschlagen ihn Hammer, Klöpfel oder Schlägel in {2}: {3} Stück
-	Mine {0} ({1}): one lump per block, and the better the grade, the bigger the lump. It cannot be smelted like this. Laid on hard ground, a hammer, beater or mallet breaks it into {2}: {3} pieces
 # {0} BlockRegistry.Get(OreLumps.BlockOf(OreLumps.InGrade(id, OreG…, {1} PickFor(OreLumps.BlockOf(id)), {2} Name(chunk.Id), {3} Yields(OreLumps.BlockOf(id))
 {0} abbauen ({1}): ein Klumpen je Block, umso größer, je besser die Güte. Schmelzen kann man ihn so nicht. Auf harten Boden gelegt, zerschlagen ihn Hammer, Klöpfel oder Schlägel in {2}: {3} Stück je nach Güte
 	Mine {0} ({1}): one lump per block, and the better the grade, the bigger the lump. It cannot be smelted like this. Laid on hard ground, a hammer, beater or mallet breaks it into {2}: {3} pieces depending on the grade
-# {0} BlockRegistry.Get(OreLumps.BlockOf(OreLumps.InGrade(id, OreG…, {1} PickFor(OreLumps.BlockOf(id)), {2} Name(chunk.Id), {3} chunk.Count
-{0} abbauen ({1}): ein Klumpen je Block. Schmelzen kann man ihn so nicht. Auf harten Boden gelegt, zerschlagen ihn Hammer, Klöpfel oder Schlägel in {2}: {3} Stück
-	Mine {0} ({1}): one lump per block. It cannot be smelted like this. Laid on hard ground, a hammer, beater or mallet breaks it into {2}: {3} pieces
-# {0} BlockRegistry.Get(OreLumps.BlockOf(OreLumps.InGrade(id, OreG…, {1} PickFor(OreLumps.BlockOf(id)), {2} Name(chunk.Id), {3} Yields(OreLumps.BlockOf(id))
-{0} abbauen ({1}): ein Klumpen je Block. Schmelzen kann man ihn so nicht. Auf harten Boden gelegt, zerschlagen ihn Hammer, Klöpfel oder Schlägel in {2}: {3} Stück je nach Güte
-	Mine {0} ({1}): one lump per block. It cannot be smelted like this. Laid on hard ground, a hammer, beater or mallet breaks it into {2}: {3} pieces depending on the grade
 # {0} found, {1} monsters
 {0} Auch Beute von Monstern: {1}
 	{0} Also loot from monsters: {1}
@@ -5410,9 +5509,15 @@ Zündhütchen
 # {0} gate.Width, {1} gate.Height
 {0} × {1} Blöcke
 	{0} × {1} blocks
+# {0} word
+{0}, angelassen
+	{0}, tempered
 # {0} WatersOf(fish), {1} fish.MinTemp:0, {2} fish.MaxTemp:0, {3} WayOf(fish.Kind)
 {0}, bei {1} bis {2} °C. {3}Gefangen wird er mit der Angel; strandet ein Fisch auf dem Trockenen, liest man ihn auf. Mit dem Messer gibt er Filets und Gräten.
 	{0}, at {1} to {2} °C. {3}It is caught with the fishing rod; if a fish is stranded on dry land, you can pick it up. With the knife it gives fillets and bones.
+# {0} shown, {1} risk * 100:0
+{0}, Bruchgefahr {1} %
+	{0}, shatter risk {1} %
 # {0} string.Join(", ", effect.Select(e => $"{Names[(int)e.Nutrien…, {1} PotashNaturalBonus:0
 {0}, einmal je Acker natürliches Kalium +{1}
 	{0}, natural potassium +{1} once per field
@@ -5423,8 +5528,8 @@ Zündhütchen
 {0}, geschärft +{1} %
 	{0}, sharpened +{1}%
 # {0} word
-{0}, rissig
-	{0}, cracked
+{0}, mit Feuerton
+	{0}, with fire clay
 # {0} wood
 {0}, Tiersehne
 	{0}, sinew
@@ -5524,9 +5629,15 @@ Zündhütchen
 # {0} where, {1} lamp.Light, {2} lamp.SafeRadius, {3} lamp.Watts:0
 {0}; Licht {1} von 15, hält Monster im Umkreis von {2} Blöcken fern. Leuchtet, solange {3} W ankommen, auch im Regen
 	{0}; light {1} of 15, keeps monsters away within {2} blocks. Shines as long as it gets {3} W, even in the rain
+# {0} char.ToUpperInvariant(text[0]) + text[1..], {1} lamp.Light
+{0}; Licht {1} von 15. Brennt ewig
+	{0}; light {1} of 15. Burns forever
+# {0} char.ToUpperInvariant(text[0]) + text[1..], {1} lamp.Light
+{0}; Licht {1} von 15. Brennt ewig, auch in der Hand
+	{0}; light {1} of 15. Burns forever, also when held
 # {0} where, {1} spot.Warmth:0, {2} spot.Hunger * 100:0, {3} spot.Recovery:0.0, {4} extra + keep
-{0}; nachts Rechtsklick: schlafen. Wärmt um {1} °C, Hunger im Schlaf {2} %, heilt {3}-mal so schnell.{4}
-	{0}; right-click at night to sleep. Warms you by {1} °C, hunger while asleep {2}%, heals {3} times as fast.{4}
+{0}; müde Rechtsklick: schlafen. Wärmt um {1} °C, Hunger im Schlaf {2} %, heilt {3}-mal so schnell.{4}
+	{0}; right-click when tired to sleep. Warms you by {1} °C, hunger while asleep {2}%, heals {3} times as fast.{4}
 # {0} text, {1} h.Uses - used, {2} h.Uses
 {0}; noch {1} von {2} Anwendungen
 	{0}; {1} of {2} uses left

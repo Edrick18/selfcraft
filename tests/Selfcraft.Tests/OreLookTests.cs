@@ -149,14 +149,14 @@ public static class OreLookTests
     public static void GradesAndKindsLookDifferent()
     {
         var covers = Minerals.AllOres.ToDictionary(o => o, o => TextureAtlas.BuildTileRgba(Minerals.Cover(o)));
-        Assert.Equal(45, covers.Count, "jedes Erz genau einmal");
+        Assert.Equal(54, covers.Count, "jedes Erz genau einmal");
         Assert.True(Minerals.AllOres.All(Minerals.IsOre) && BlockRegistry.All.Where(d => Minerals.IsOre(d.Id)).All(d => covers.ContainsKey(d.Id)), "und keines vergessen");
         foreach (var (ore, tile) in covers)
         {
             string name = BlockRegistry.Get(ore).Name;
             if (!Minerals.IsCoal(ore))
             {
-                Assert.True(Shown(tile) is > 0.06 and < 0.55, $"{name}: {Shown(tile):0.00} der Fläche ist Erz");
+                Assert.True(Shown(tile) is var share && share > 0.06 && share < (Minerals.IsLayered(ore) ? 0.7 : 0.55), $"{name}: {Shown(tile):0.00} der Fläche ist Erz"); // dicke Bänder decken mehr
                 // Zwischen den Bändern des Chromerzes liegt überall sein heller Saum; wie viel Fels dort bleibt, prüft ChromiteTests
                 if (!Minerals.IsLayered(ore)) Assert.True(Enumerable.Range(0, 1024).Count(i => tile[i * 4 + 3] < 40) > 120, $"{name}: dazwischen schaut der Fels durch");
             }
@@ -166,6 +166,13 @@ public static class OreLookTests
         foreach (int k in graded)
             for (int g = 1; g < 4; g++)
                 Assert.True(Shown(covers[Minerals.AllOres[k + g]]) > Shown(covers[Minerals.AllOres[k + g - 1]]) + 0.04, $"{BlockRegistry.Get(Minerals.AllOres[k + g]).Name}: mehr Erz als eine Güte darunter");
+        foreach (ushort medium in new[] { Minerals.ZincOre, Minerals.BismuthOre, Minerals.ChromiteOre }) // deren übrige Güten stehen hinten
+        {
+            double[] shown = [.. Enum.GetValues<OreGrade>().Select(g => Shown(covers[Core.Content.GradedOres.Block(medium, g)]))];
+            // das mittlere Chromerz hat mehrere Abwandlungen seiner Bänder, verglichen wird darum nur arm mit reich mit ergiebig
+            if (medium != Minerals.ChromiteOre) Assert.True(shown[0] + 0.04 < shown[1] && shown[1] + 0.04 < shown[2], $"{BlockRegistry.Get(medium).Name}: {string.Join(", ", shown)}");
+            Assert.True(shown[0] + 0.04 < shown[2] && shown[2] + 0.02 < shown[3], $"{BlockRegistry.Get(medium).Name}: {string.Join(", ", shown)}");
+        }
         // je Erz eine Farbe, an der man es erkennt (die Kohlen unterscheidet die Gestalt)
         ushort[] main = [.. graded.Select(k => Minerals.AllOres[k + 1]), .. Minerals.AllOres[24..32], Minerals.SulfurCrust];
         for (int i = 0; i < main.Length; i++)
@@ -176,7 +183,7 @@ public static class OreLookTests
                 Assert.True(same < 0.5, $"{BlockRegistry.Get(main[i]).Name} und {BlockRegistry.Get(main[j]).Name}: zu ähnlich ({same:0.00} der Farben gleich)");
             }
         // Chromerz erkennt man an seinen Bändern (ChromiteTests)
-        bool Dark(ushort id) => Minerals.IsCoal(id) || Minerals.VariantOf(id) == OreVariant.Magnetite || id == Minerals.ChromiteOre;
+        bool Dark(ushort id) => Minerals.IsCoal(id) || Minerals.VariantOf(id) == OreVariant.Magnetite || Core.Content.GradedOres.BaseOf(id) == Minerals.ChromiteOre;
         // Wie viel der Farben zwei Bilder gemeinsam haben (0–1). Der Mittelwert täuscht: Grün und Gelb im Kupferkies geben zusammen das Beige des Phosphorits
         static double Overlap(byte[] a, byte[] b)
         {

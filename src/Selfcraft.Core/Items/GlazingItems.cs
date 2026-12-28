@@ -87,7 +87,7 @@ public static class GlazingItems
         new(ItemIds.GoldIngot, "gold_ingot", "Goldbarren", Modern.IconTile(ItemIds.GoldIngot)),
         new(ItemIds.GlassBatch, "glass_batch", "Glasgemenge", Modern.IconTile(ItemIds.GlassBatch)),
         new(ItemIds.RawPaneMold, "raw_mold_pane", "Ungebrannte Gussform (Scheibe)", Modern.IconTile(ItemIds.RawPaneMold)),
-        new(ItemIds.PaneMold, "mold_pane", "Gussform (Scheibe)", Modern.IconTile(ItemIds.PaneMold), Tool: new ToolInfo(ToolKind.Mold, 1f, Metals.MoldUses, 0)),
+        new(ItemIds.PaneMold, "mold_pane", "Gussform (Scheibe)", Modern.IconTile(ItemIds.PaneMold)),
         new(ItemIds.GoldOre, "gold_ore", "Golderzbrocken", Modern.IconTile(ItemIds.GoldOre)),
     ];
 

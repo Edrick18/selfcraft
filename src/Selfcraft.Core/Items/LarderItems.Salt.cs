@@ -17,7 +17,7 @@ public static partial class ItemIds
 public static partial class LarderItems
 {
     /// <summary>Sättigung: etwas weniger als frisch gebraten oder gekocht, dafür braucht es kein Feuer.</summary>
-    public const float CuredMeatSatiety = 200, CuredFishSatiety = 130, PickledSatiety = 80, SauerkrautSatiety = 250;
+    public const float CuredMeatSatiety = 200, CuredFishSatiety = 75, PickledSatiety = 80, SauerkrautSatiety = 250;
 
     private static ushort[] SaltIds => [ItemIds.Salt, ItemIds.SaltLump, ItemIds.BrineLiquid, ItemIds.BucketBrine, ItemIds.CuredMeat, ItemIds.CuredFish,
         ItemIds.PickledVegetables, ItemIds.Sauerkraut];
@@ -70,8 +70,8 @@ public static partial class LarderItems
         ItemIds.SaltLump => $"Steinsalz abbauen; in der Mühle wird ein Brocken zu {Larder.SaltPerLump} Salz",
         ItemIds.Salt => "Steinsalzbrocken mahlen oder Meerwasser in der Siedepfanne einkochen; pökelt Fleisch und Fisch, macht aus Wasser Lake",
         ItemIds.BrineLiquid or ItemIds.BucketBrine => "Salzwasser aus dem Fass, zum Einlegen von Gemüse",
-        ItemIds.CuredMeat => "Rohes Fleisch oder Geflügel mit Salz im Fass. Hält ein Jahr und schmeckt ohne Feuer",
-        ItemIds.CuredFish => "Fischfilet mit Salz im Fass. Hält ein Jahr und schmeckt ohne Feuer",
+        ItemIds.CuredMeat => "Rohes Fleisch mit Salz im Fass. Hält viele Jahre und schmeckt ohne Feuer",
+        ItemIds.CuredFish => "Fischfilet mit Salz im Fass. Hält viele Jahre und schmeckt ohne Feuer",
         ItemIds.PickledVegetables => "Möhren, Zwiebeln, Rüben oder Pastinaken in Lake. Hält ein halbes Jahr",
         ItemIds.Sauerkraut => "Kohl in Lake vergoren. Hält ein halbes Jahr und bringt Gemüse durch den Winter",
         _ => null,

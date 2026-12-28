@@ -122,7 +122,9 @@ public static class MineralsTests
         string Why(params ItemStack[] content) => Casting.Mix(content).Problem;
         Assert.True(Why(Cu(15), Zn(3), Bi(2)).Contains("Zu wenig Zink") && Why(Cu(11), Zn(7), Bi(2)).Contains("Zu viel Zink"), "Zink zu wenig und zu viel");
         Assert.True(Why(Cu(15), Zn(5)).Contains("Zu wenig Wismut") && Why(Cu(17), Bi(3)).Contains("Zu wenig Zink"), "eine Zutat fehlt ganz");
-        Assert.True(Why(Zn(4)).StartsWith("Zink lässt sich allein nicht gießen") && Why(Bi(4)).StartsWith("Wismut lässt") && Why(Zn(4), Bi(4)).StartsWith("Zink und Wismut lassen"), "ohne Kupfer kein Guss");
+        Assert.True(Casting.Mix([Zn(4)]) is { Ok: true, Metal: Metal.Zinc, Units: 20 } && Casting.Mix([Bi(4)]) is { Ok: true, Metal: Metal.Bismuth }, "allein zu Barren");
+        Assert.True(Casting.Mix([new ItemStack(Core.Content.OreIds.ZincIngot, 1), Cu(13)]) is { Metal: Metal.Brass } or { Metal: null }, "Zinkbarren zählt wie Zinkblende");
+        Assert.True(Why(Zn(4), Bi(4)).StartsWith("Zink und Wismut lassen"), "beides ohne Kupfer: kein Guss");
         Assert.True(Why(Cu(12), Zn(5), Bi(3), new ItemStack(ItemIds.Cassiterite, 1)).Contains("Zinn nicht mit Zink"), "nicht mit Zinn");
         foreach (var other in new[] { new ItemStack(Metals.Ingot(Metal.Bronze), 1), new ItemStack(ItemIds.PigIron, 1), new ItemStack(ItemIds.GoldNugget, 1), new ItemStack(ItemIds.GlassBatch, 1) })
             Assert.True(!Casting.Mix([Zn(4), Bi(2), other]).Ok && !Casting.Mix([Cu(12), Zn(5), Bi(3), other]).Ok, $"nicht mit {ItemRegistry.Get(other.Id).Name}");
@@ -230,7 +232,7 @@ public static class MineralsTests
                  {
                      (ContainerKind.Campfire, "111111"), (ContainerKind.Stove, "111111"), (ContainerKind.SteamEngine, "111111"), (ContainerKind.SteamBoiler, "111111"),
                      (ContainerKind.MineLoco, "111111"), (ContainerKind.Cementation, "011110"), (ContainerKind.Finery, "001110"), (ContainerKind.BlastFurnace, "001100"),
-                     (ContainerKind.CokeOven, "110000"), (ContainerKind.Bloomery, "000010"), (ContainerKind.Forge, "000010"),
+                     (ContainerKind.CokeOven, "110000"), (ContainerKind.Bloomery, "011110"), (ContainerKind.Forge, "111110"),
                  })
             for (int i = 0; i < fuels.Length; i++)
                 Assert.Equal(takes[i] == '1', ContainerRules.Accepts(kind, ContainerRules.FuelSlot, fuels[i]), $"{ContainerRules.Title(kind)}: {ItemRegistry.Get(fuels[i]).Name}");

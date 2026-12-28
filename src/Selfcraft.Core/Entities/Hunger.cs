@@ -52,13 +52,13 @@ public static class Hunger
 
     /// <summary>Wie viel Fleisch an einem frischen Kadaver ist.</summary>
     public static double MeatOf(CreatureDef species, byte variant, double nutrition) =>
-        Remains.DropsOf(species, variant).Where(d => d.Item is ItemIds.RawMeat or ItemIds.RawPoultry).Sum(d => d.Avg) * Remains.YieldFactor(nutrition);
+        Remains.DropsOf(species, variant).Where(d => d.Item is ItemIds.RawMeat or ItemIds.RawPoultry or ItemIds.RawBushmeat).Sum(d => d.Avg) * Remains.YieldFactor(nutrition);
 
     /// <summary>Geht ein Raubtier an diesen Gegenstand? An alles Fleisch, Fisch und Ei, roh oder zubereitet.</summary>
     public static bool Eats(ushort item) => item is ItemIds.Egg or ItemIds.FertileEgg || Livestock.Eats(EntityKind.Wolf, item) && item is not (ItemIds.Soybean or ItemIds.Peanut);
 
     /// <summary>Rohes Fleisch oder roher Fisch in der Hand: Das riecht ein hungriges Raubtier.</summary>
-    public static bool Smells(ushort item) => item is ItemIds.RawMeat or ItemIds.RawPoultry or ItemIds.RawFillet;
+    public static bool Smells(ushort item) => item is ItemIds.RawMeat or ItemIds.RawPoultry or ItemIds.RawFillet or ItemIds.RawBushmeat;
 
     // ---------------- Jagd ----------------
 

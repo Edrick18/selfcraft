@@ -23,9 +23,9 @@ public static class LampTests
         {
             var pair = Lamps.Kinds.Where(k => k.Epoch == epoch).ToArray();
             Assert.Equal(2, pair.Length, $"Epoche {epoch}: zwei Lampen");
-            Assert.True(pair[1].Light > pair[0].Light, $"{pair[1].Name} leuchtet heller als {pair[0].Name}");
+            Assert.True(pair[1].Light > pair[0].Light || pair[0].Light == 15, $"{pair[1].Name} leuchtet heller als {pair[0].Name}"); // die Skala endet bei 15
         }
-        Assert.True(Lamps.Kinds.All(k => k.Light is > 7 and <= 15), "jede Lampe hält Monster fern (die erscheinen bis Licht 7)");
+        Assert.True(Lamps.Kinds.All(k => k.Light <= 15 && (k.Light > 7 || k.Key == "candle")), "jede Lampe außer der schwachen Kerze hält Monster fern (die erscheinen bis Licht 7)");
         Assert.True(Lamps.Kinds.Select(k => k.Name).Distinct().Count() == Lamps.Kinds.Length, "Namen sind eindeutig");
 
         var ids = new List<int>();
@@ -403,7 +403,8 @@ public static class LampTests
 
         var street = Lamps.ByKey("street_lamp");
         Assert.Equal(6, street.SafeRadius, "die Flamme sitzt einen Block höher");
-        Assert.Equal(1, Lamps.ByKey("candle").SafeRadius, "Kerze");
+        Assert.True(Lamps.ByKey("candle").Light == 7 && Lamps.ByKey("candle").SafeRadius == 0 && Lamps.ByKey("iron_lantern").Light > BlockRegistry.Get(BlockIds.Torch).LightEmission,
+            "Kerze schwach, Laterne heller als die Fackel (Vintage Story)");
         string text = ItemCatalog.Source(street.First);
         Assert.True(text.Contains("Steht zwei Blöcke hoch auf dem Boden") && text.Contains("6 Blöcken") && !text.Contains(" oder "), text);
         Assert.Equal(SoundGround.Metal, Sounds.Ground(street.First), "Stahl klingt nach Metall");

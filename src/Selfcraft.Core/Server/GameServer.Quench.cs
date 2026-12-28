@@ -39,7 +39,7 @@ public sealed partial class GameServer
         else if (BlockRegistry.IsLiquid(id)) at = Surface(pos);
         else if (BlockRegistry.IsLiquid(_world.GetBlock(pos.Offset(0, 1, 0))) && !BlockRegistry.Get(id).Interactable) at = Surface(pos.Offset(0, 1, 0));
         else return false;
-        Douse(ref Gripped(s), at);
+        Douse(ref Gripped(s), at, s);
         SendInventory(s);
         return true;
     }
@@ -51,20 +51,29 @@ public sealed partial class GameServer
         return pos.Center + new Vec3d(0, 0.4, 0);
     }
 
-    /// <summary>Ganz eingetaucht: was das Wasser daraus macht, und kalt.</summary>
-    private void Douse(ref ItemStack stack, Vec3d at)
+    /// <summary>Ganz eingetaucht: was das Wasser daraus macht, und kalt. Wer es hält, erfährt, wenn es zerspringt.</summary>
+    private void Douse(ref ItemStack stack, Vec3d at, PlayerSession? holder = null)
     {
+        string name = ItemRegistry.Get(stack.Id).Name;
         MeetWater(ref stack, at);
+        if (stack.IsEmpty)
+        {
+            holder?.Conn.Send(new ChatMsg(ChatKind.Reply, $"{name} zerspringt beim Abschrecken."));
+            return;
+        }
         stack = Heat.Doused(stack);
     }
 
-    /// <summary>Der erste Augenblick im Wasser entscheidet, ob ein Stück hart wird oder reißt; es zischt, je heißer, desto lauter (den Dampf zeigt das Spiel zum Zischen).</summary>
+    /// <summary>Für Tests: was der Würfel beim nächsten Abschrecken zeigt (0 bis 1).</summary>
+    public double? QuenchRollForTest;
+
+    /// <summary>Der erste Augenblick im Wasser entscheidet, ob ein Stück hart wird oder zerspringt; es zischt, je heißer, desto lauter (den Dampf zeigt das Spiel zum Zischen).</summary>
     private void MeetWater(ref ItemStack stack, Vec3d at)
     {
         double hot = System.Math.Clamp((Heat.Of(stack) - Heat.ColdBelow) / 700, 0, 1);
-        var result = Hardening.Quench(ref stack);
+        var result = Hardening.Quench(ref stack, QuenchRollForTest ?? _rng.NextDouble());
         EmitSound(Sound.HissLong, at, (float)(0.3 + 0.7 * hot), (float)(1.15 - 0.2 * hot));
-        if (result == QuenchResult.Cracked) EmitSound(Sound.QuenchCrack, at);
+        if (result == QuenchResult.Shattered) EmitSound(Sound.QuenchCrack, at);
     }
 
     private const int QuenchEveryTicks = 2;
@@ -78,8 +87,8 @@ public sealed partial class GameServer
             if (s.Dead || !Sizzles(s.Inventory.SelectedStack) && !Sizzles(s.OffHand)) continue;
             var feet = s.Position.ToBlockPos();
             if (!BlockRegistry.IsLiquid(_world.GetBlock(feet))) continue;
-            if (Sizzles(s.Inventory.SelectedStack)) Douse(ref s.Inventory.SlotRef(s.Inventory.Selected), Surface(feet));
-            if (Sizzles(s.OffHand)) Douse(ref s.OffHand, Surface(feet));
+            if (Sizzles(s.Inventory.SelectedStack)) Douse(ref s.Inventory.SlotRef(s.Inventory.Selected), Surface(feet), s);
+            if (Sizzles(s.OffHand)) Douse(ref s.OffHand, Surface(feet), s);
             SendInventory(s);
         }
         foreach (var e in _entities.All)
@@ -100,6 +109,7 @@ public sealed partial class GameServer
             MeetWater(ref item, new Vec3d(p.X, Surface((p + new Vec3d(0, 0.1, 0)).ToBlockPos()).Y, p.Z));
         }
         e.Doused = true;
+        if (item.IsEmpty) { _entities.Remove(e); return; } // zersprungen
         Heat.CoolInWater(ref item, (double)QuenchEveryTicks / TicksPerSecond);
         e.Item = item;
     }

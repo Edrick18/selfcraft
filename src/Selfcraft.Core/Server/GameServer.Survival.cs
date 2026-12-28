@@ -87,6 +87,7 @@ public sealed partial class GameServer
             double pace = !s.Carried ? s.Speed / WorldRules.WalkPace(_info.Settings) : s.Speed; // wer in einer flinken Welt geht, zehrt nicht wie im Rennen
             var vitalsInput = new VitalsInput(pace, headInWater, s.Temperature, s.Felt, s.NearHeat, HungerFactorOf(s), RecoveryOf(s), buried, s.InSmoke, _calendar.DaysPerSecond * 24);
             bool asleep = s.SleepPos is not null;
+            Tire(s);
             for (int step = LifeSteps(s); step > 0 && !s.Dead; step--)
             {
                 damage.Clear();
@@ -338,11 +339,10 @@ public sealed partial class GameServer
         if (!ItemRegistry.Get(stack.Id).IsFood) return;
         if (Cooking.IsBowlMeal(stack.Id)) { EatFromBowl(s, slot, stack); return; }
         if (IceCream.Is(stack.Id)) { EatIceCream(s, slot, stack); return; }
-        var meal = Cooking.NourishmentOf(stack); // eine Mahlzeit bringt, was ihre Zutaten bringen
+        var meal = Faded(stack, Cooking.NourishmentOf(stack)); // eine Mahlzeit bringt, was ihre Zutaten bringen
         var drink = Drinks.ByCup(stack.Id);
-        // Wein geht auch mit vollem Bauch: er steigt zu Kopf, ob man hungrig ist oder nicht
         var groups = drink is { NoNutrition: true } ? new float[meal.Groups.Length] : meal.Groups; // Gebranntes und Met nähren nicht
-        if (!s.Vitals.Eat(meal.Satiety, groups) && drink is not { Alcohol: > 0 }) return; // satt: die Leiste zeigt es
+        s.Vitals.Eat(meal.Satiety, groups); // wie in Vintage Story auch satt
         if (stack.Id == ItemIds.Honeycomb) TasteHoney(s.Vitals, Honey.SortOf(stack)); // GameServer.Honey.cs
         TasteShrooms(s, stack); // GameServer.ShroomLore.cs
         s.EatCooldown = 0.8;
@@ -357,12 +357,19 @@ public sealed partial class GameServer
         SendStats(s);
     }
 
+    /// <summary>Was am Verderben ist, bringt weniger (<see cref="Farming.Goodness"/>).</summary>
+    private Cooking.Nourishment Faded(ItemStack food, Cooking.Nourishment full)
+    {
+        float good = Farming.Goodness(food, _calendar.TotalDays * Farming.MinutesPerDay, _info.Settings.FoodSpoilSpeed);
+        return good >= 1 ? full : new(full.Satiety * good, [.. full.Groups.Select(g => g * good)]);
+    }
+
     /// <summary>Ein Stück aus dem Wachstuch (<see cref="Wrapping"/>); nach dem letzten bleibt das Tuch in der Hand.</summary>
     private void EatWrapped(PlayerSession s, byte slot, ItemStack wrapped)
     {
         if (!Wrapping.CanEat(wrapped)) return;
-        var meal = Cooking.NourishmentOf(Wrapping.Inside(wrapped).WithCount(1));
-        if (!s.Vitals.Eat(meal.Satiety, meal.Groups)) return; // satt: die Leiste zeigt es
+        var meal = Faded(wrapped, Cooking.NourishmentOf(Wrapping.Inside(wrapped).WithCount(1)));
+        s.Vitals.Eat(meal.Satiety, meal.Groups);
         TasteShrooms(s, Wrapping.Inside(wrapped));
         s.EatCooldown = 0.8;
         s.Inventory.SetSlot(slot, Wrapping.Less(wrapped));
@@ -374,9 +381,13 @@ public sealed partial class GameServer
     /// <summary>Aus der Schüssel, bis man satt ist: Der Rest bleibt darin, sonst ist es die leere Schüssel.</summary>
     private void EatFromBowl(PlayerSession s, byte slot, ItemStack bowl)
     {
-        var (eaten, left) = Cooking.EatFrom(bowl, Vitals.MaxSatiety - s.Vitals.Satiety);
-        if (!s.Vitals.Eat(eaten.Satiety, eaten.Groups)) return; // satt: die Leiste zeigt es
-        if (Cooking.MealOf(bowl.Id) == MealKind.Jam && Cooking.EatenOf(bowl) == 0) TasteHoney(s.Vitals, Cooking.HoneyIn(bowl));
+        float room = Vitals.MaxSatiety - s.Vitals.Satiety;
+        if (room < 1) return; // aus der Schüssel isst man nur, bis man satt ist
+        float good = Farming.Goodness(bowl, _calendar.TotalDays * Farming.MinutesPerDay, _info.Settings.FoodSpoilSpeed);
+        var (eaten, left) = Cooking.EatFrom(bowl, room / System.Math.Max(0.01f, good));
+        eaten = Faded(bowl, eaten);
+        s.Vitals.Eat(eaten.Satiety, eaten.Groups);
+        if (Cooking.HasHoney(bowl) && Cooking.EatenOf(bowl) == 0) TasteHoney(s.Vitals, Cooking.HoneyIn(bowl));
         TasteShrooms(s, bowl, Cooking.ShareEaten(bowl, left));
         s.EatCooldown = 0.8;
         s.Inventory.Take(slot, 1);
@@ -443,6 +454,7 @@ public sealed partial class GameServer
         else if (UseTripHammer(s, pos, id)) { } // Amboss-Umbau, Teil E
         else if (UseCasting(s, pos, id)) { }
         else if (UseHatch(s, pos, id)) { }
+        else if (UseCoffin(s, pos, id)) { } // Zementationsofen (GameServer.Coffin.cs)
         else if (s.Inventory.SelectedStack.Id == ItemIds.Cart) PlaceCart(s, pos);
         else if (Doors.IsDoor(id)) UseDoor(s, pos, id);
         else if (Gates.Is(id)) UseGate(s, pos, id);

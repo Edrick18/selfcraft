@@ -56,9 +56,9 @@ Lederhandschuhe
 	Leather gloves
 Leinenumhang
 	Linen cape
-# {0} Garments.MendShare * 100:0, {1} Garments.MendUses
-Mit dem Nähzeug am Mauszeiger auf das Kleidungsstück klicken, im Inventar oder am Körper. Das bessert den Zustand um {0} % aus und kostet {1} Anwendungen des Nähzeugs. Rüstung flickt man weiter am Rüstungsständer.
-	With the sewing kit on the cursor, click the piece of clothing, in the inventory or on your body. This repairs {0} % of its condition and uses {1} charges of the sewing kit. Armor is still mended at the armor stand.
+# {0} Garments.MendShare * 100:0, {1} Garments.MendStrength(ItemIds.Linen) * 100:0, {2} Garments.MendStrength(ItemIds.Cordage) * 100:0
+Mit dem Flickzeug am Mauszeiger auf das Kleidungsstück klicken, im Inventar oder am Körper; es wird dabei verbraucht. Nähzeug bessert den Zustand um {0} % aus, Leinen um {1} %, Flachszwirn um {2} %. Rüstung flickt man weiter am Rüstungsständer.
+	With the mending material on the cursor, click the piece of clothing, in the inventory or on your body; it is used up. A sewing kit repairs {0} % of its condition, linen {1} %, flax twine {2} %. Armor is still mended at the armor stand.
 Parka
 	=
 Pelzüberwurf

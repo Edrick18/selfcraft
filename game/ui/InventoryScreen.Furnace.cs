@@ -26,6 +26,7 @@ public partial class InventoryScreen
         ContainerKind.Smelter => new([1, 2, 3, 4], [ContainerRules.SmelterMoldSlot, ContainerRules.SmelterOutputSlot], ContainerRules.FuelSlot),
         ContainerKind.Forge => new([ContainerRules.ForgeHeatSlot, Casting.CrucibleSlot, 4, 5, 6, 7], [], ContainerRules.FuelSlot, Arrow: false),
         ContainerKind.Cementation => new([ContainerRules.CementPackSlot, 2, 3, 4, 5], [], ContainerRules.FuelSlot, Ghost: ItemIds.BlisterSteel),
+        ContainerKind.Coffin => new([ContainerRules.CementPackSlot, 2, 3, 4, 5], [], Ghost: ItemIds.BlisterSteel), // geheizt wird mit den Haufen darunter
         ContainerKind.CokeOven => new([], [ContainerRules.CokeSlot], ContainerRules.FuelSlot),
         ContainerKind.BlastFurnace => new([.. ContainerRules.InputSlots(kind), ContainerRules.BlastFluxSlot], [ContainerRules.OutputSlot, ContainerRules.BlastSlagSlot],
             ContainerRules.FuelSlot),
@@ -221,7 +222,7 @@ public partial class InventoryScreen
         ContainerKind.PitKiln => "Brennen",
         ContainerKind.Barrel => "Reifen",
         ContainerKind.Smelter => "Schmelzen",
-        ContainerKind.Cementation => "Zementieren",
+        ContainerKind.Cementation or ContainerKind.Coffin => "Zementieren",
         ContainerKind.Mill => "Mahlen",
         ContainerKind.Sawmill => "Sägen",
         ContainerKind.WireDrawer => "Ziehen",
@@ -263,13 +264,13 @@ public partial class InventoryScreen
                 var heated = Slot(ContainerRules.ForgeHeatSlot);
                 if (Hardening.HoldsHeat(heated.Id)) // fertiges Werkzeug: zum Abschrecken oder zum Anlassen
                 {
-                    if (Hardening.WantsTemper(heated)) { Need(Hardening.TemperFrom, "läuft an ab"); Need(Hardening.SoftenFrom, "wieder weich ab"); }
-                    else if (Hardening.Hardenable(heated.Id)) { Need(Hardening.QuenchFrom, "abschrecken ab"); Need(Hardening.QuenchTo, "reißt ab"); }
+                    if (Hardening.WantsTemper(heated)) Need(Hardening.TemperFrom, "anlassen ab");
+                    if (Hardening.Quenchable(heated.Id)) Need(Hardening.QuenchFrom, "abschrecken ab");
                 }
                 else if (!heated.IsEmpty && Forging.HeatMetal(heated.Id) is { } metal) Need(Forging.WorkableFrom(metal), $"{Forging.WorkWord(metal)} ab");
                 if (Slot(Casting.CrucibleSlot).Id == ItemIds.Crucible) Crucible();
                 break;
-            case ContainerKind.Cementation: Need(Smithing.CementMinTemperature, "Blasenstahl ab"); break;
+            case ContainerKind.Cementation or ContainerKind.Coffin: Need(Smithing.CementMinTemperature, "Blasenstahl ab"); break;
             case ContainerKind.CokeOven: Need(Smithing.CokeMinTemperature, "Koks ab"); break;
             case ContainerKind.BlastFurnace: Need(Mechanics.BlastWorkTemperature, "Roheisen ab"); break;
             case ContainerKind.Finery: Need(Mechanics.FineryWorkTemperature, "frischt ab"); break;
@@ -307,7 +308,7 @@ public partial class InventoryScreen
     {
         var kind = c.Kind;
         ItemStack Slot(int i) => i < c.Slots.Length ? c.Slots[i] : ItemStack.Empty;
-        bool fire = ContainerRules.HasFire(kind) || kind == ContainerKind.Campfire;
+        bool fire = ContainerRules.HasFire(kind) || kind is ContainerKind.Campfire or ContainerKind.Coffin;
         bool embers = kind == ContainerKind.Campfire && _client.World.GetBlock(c.Pos) == BlockIds.CampfireEmbers;
         // Der Koksofen verbraucht keine Scheite: brennt er, lodert die Flamme ganz
         float burn = kind == ContainerKind.CokeOven && c.Burn <= 0 ? 1 : c.Burn;

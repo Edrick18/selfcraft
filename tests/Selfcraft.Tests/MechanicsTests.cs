@@ -53,8 +53,8 @@ public static class MechanicsTests
         Assert.True(Recipes.Match(Bowl(water), out _, out int[] take)?.Output == new ItemStack(ItemIds.Dough, 1) && take.Sum() == 2, "1 Mehl und Wasser: 1 Teig");
         Assert.True(IceCream.Remainder(water) == Barrels.Bucket(ItemIds.WaterLiquid, 9) && IceCream.Remainder(Barrels.Bucket(ItemIds.WaterLiquid, 1)) == new ItemStack(ItemIds.Bucket, 1), "ein Liter weniger, zuletzt der leere Eimer");
         Assert.True(Recipes.Match(Bowl(Larder.SeaBucket(10))) is null && Recipes.Match(Bowl(ItemStack.Empty)) is null, "nicht mit Meerwasser, nicht ohne Wasser");
-        // Küche, Schritt 2: das Fladenbrot vom Feuer gibt 240, der Laib aus dem Backofen 300
-        Assert.True(ItemRegistry.Get(ItemIds.Bread).Food is { Satiety: >= 240 }, "Fladenbrot macht satt");
+        // Vom offenen Feuer kommt verkohltes Brot, aus dem Ofen der Laib (Vintage Story: 210 und 300)
+        Assert.True(ItemRegistry.Get(ItemIds.Bread).Food is { Satiety: 210 } && ItemRegistry.Get(ItemIds.Loaf).Food is { Satiety: 300 }, "verkohlt 210, der Laib 300");
         Recipes.CheckDistinct();
         Assert.True(ItemCatalog.ProcessesFor(ItemIds.Flour).Any(p => p.Station == ContainerKind.Mill && !p.NeedsFire), "Mehl aus der Mühle im Nachschlagewerk");
         Assert.True(ItemCatalog.ProcessesFor(ItemIds.PigIron).Any(p => p.Station == ContainerKind.BlastFurnace), "Hochofen im Nachschlagewerk");

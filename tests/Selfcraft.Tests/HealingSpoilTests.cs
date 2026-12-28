@@ -58,7 +58,7 @@ public static class HealingSpoilTests
         Assert.True(Farming.Perish(ItemIds.HerbYarrow) == (168, 48, 0.5) && Farming.Perish(ItemIds.HerbLavender) == Farming.Perish(ItemIds.HerbYarrow), "Kräuter: 168 + 48 Stunden, ein halbes Verdorbenes");
         Assert.True(Farming.Perish(ItemIds.Poultice) == (48, 24, 1), "Umschlag: 48 + 24 Stunden");
         Assert.True(Farming.Perish(ItemIds.HerbTea) == (48, 24, 0), "Tee im Becher: 3 Tage wie Saft, nichts Verdorbenes (der Becher bleibt)");
-        Assert.True(Farming.ShelfLifeDays(ItemIds.HerbTea) == Farming.ShelfLifeDays(ItemIds.CupGrapeJuice), "wie Saft im Becher");
+        Assert.True(Farming.ShelfLifeDays(ItemIds.HerbTea) == 3 && Farming.ShelfLifeDays(ItemIds.CupGrapeJuice) == 9, "Tee drei Tage, Saft eine Woche und zwei Tage am Verderben");
         Assert.Equal(3.0, Cooking.ShelfLifeDays(MealKind.HerbTea), "der Tee im Topf: drei Tage");
         Assert.Equal(3.0, Farming.ShelfLifeDays(ItemIds.HerbTeaPot), "der Topf mit Tee hält so lange wie der Becher");
         Assert.Equal(30.0, Farming.ShelfLifeDays(ItemIds.WoundSalve), "Wundsalbe: 30 Tage");

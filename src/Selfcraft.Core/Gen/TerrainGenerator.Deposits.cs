@@ -46,7 +46,8 @@ public sealed partial class TerrainGenerator
     private ushort LodeAt(int x, int y, int z, RockColumns rocks, List<OreSlice> column)
     {
         ushort casing = 0;
-        bool chromite = false, late = false; // kommen nur an Stelle ihres Gesteins, nach allem anderen (PlaceChromite, PlaceLate)
+        ushort chromite = 0; // das Chromerz in der Güte seiner Lage
+        bool late = false; // beides kommt nur an Stelle seines Gesteins, nach allem anderen (PlaceChromite, PlaceLate)
         foreach (var slice in column)
         {
             if (IsLate(slice.Deposit.Kind))
@@ -55,12 +56,12 @@ public sealed partial class TerrainGenerator
                 continue;
             }
             var part = slice.At(y);
-            if (part == OreSlice.Part.Ore && slice.Deposit.Kind == DepositKind.Chromite) chromite = true;
+            if (part == OreSlice.Part.Ore && slice.Deposit.Kind == DepositKind.Chromite) chromite = slice.Deposit.Ore;
             else if (part == OreSlice.Part.Ore) return OreAt(slice.Deposit, x, y, z);
             if (part == OreSlice.Part.Casing) casing = slice.Deposit.Casing;
         }
         ushort rock = casing != 0 ? casing : rocks.At(y, out _);
-        if (chromite && InChromeRock(rock)) return Minerals.ChromiteOre;
+        if (chromite != 0 && InChromeRock(rock)) return chromite;
         if (late)
             foreach (var slice in column)
                 if (IsLate(slice.Deposit.Kind)) rock = LateAt(slice.Deposit, slice.At(y), rock);

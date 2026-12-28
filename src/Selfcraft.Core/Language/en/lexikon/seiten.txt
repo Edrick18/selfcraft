@@ -85,8 +85,6 @@ Schutz
 # {0} armor.Warmth:0.#
 +{0} °C
 	=
-Schicht
-	Layer
 Braucht darunter
 	Needs underneath
 einen Helm
@@ -112,9 +110,6 @@ Fängt ab
 	{0} damage per blow
 Fängt vom Geschoss ab
 	Stops from a projectile
-# {0} shield.FlatShot:0.#
-{0} Schaden
-	{0} damage
 Tempo beim Blocken
 	Speed while blocking
 # {0} (d.Durability - 1) / 60
@@ -128,14 +123,11 @@ Leer aufladen
 # {0} d.Durability / ElectricItems.ChargePerSecond:0
 {0} s bei vollem Strom
 	{0} s at full power
-# {0} WearRules.Lasts(d.Durability)
-{0} Güsse
-	{0} {0?pour|pours}
 Gehärtet
 	Hardened
-# {0} WearRules.Lasts(Hardening.ToolIn(hardens, metal, HardState.H…, {1} Hardening.Gain(metal) * 100:0
-hält {0}, {1} % schärfer
-	lasts {0}, {1}% sharper
+# {0} WearRules.Lasts(Hardening.ToolIn(hardens, metal, 0, 1).Durab…, {1} Hardening.Gain(metal) * 100:0
+mit Feuerton hält {0}, ohne Ton {1} % schärfer
+	with fire clay lasts {0}, without clay {1} % sharper
 Erste Schritte
 	First steps
 Die Welt

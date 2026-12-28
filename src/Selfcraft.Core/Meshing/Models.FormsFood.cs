@@ -16,14 +16,15 @@ public static partial class Models
     /// <summary>Die Gegenstände dieser Gruppe, die eine eigene Form haben (für Tests und den Probeschritt am Boden).</summary>
     public static IReadOnlyList<ushort> FoodFormIds { get; } =
     [
-        ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.Egg, ItemIds.FertileEgg, ItemIds.CookedEgg, ItemIds.Tallow,
+        ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.Egg, ItemIds.FertileEgg, ItemIds.CookedEgg, ItemIds.Tallow, ItemIds.RenderedFat,
         .. BerryItems.Berries, ItemIds.Grapes, ItemIds.Carrot, ItemIds.Parsnip, ItemIds.Onion, ItemIds.Turnip, ItemIds.Cabbage, ItemIds.Fennel, ItemIds.Licorice,
         ItemIds.Soybean, ItemIds.Peanut, ItemIds.CassavaRaw, ItemIds.CassavaSoaked, ItemIds.Cassava,
         ItemIds.Pineapple, ItemIds.PineappleSlice, ItemIds.PineappleSeeds, ItemIds.Pumpkin, ItemIds.PumpkinSlice,
         ItemIds.Wheat, ItemIds.RoastedGrain, ItemIds.Rye, ItemIds.Amaranth, ItemIds.Rice, ItemIds.Sunflower, ItemIds.FlaxGrain, ItemIds.SoakedGrain, ItemIds.Malt,
-        ItemIds.Flour, ItemIds.Dough, ItemIds.Bread, ItemIds.Loaf, ItemIds.BreadSlice, ItemIds.Sandwich, ItemIds.OpenBread,
+        .. Breads.Flours, .. Breads.Doughs, .. Breads.PartBaked, .. Breads.Perfect, .. Breads.Charred, ItemIds.BreadSlice, ItemIds.Sandwich, ItemIds.OpenBread,
         ItemIds.RawPie, ItemIds.Pie, ItemIds.PieSlice, ItemIds.RawCake, ItemIds.Cake, ItemIds.CakeSlice,
         ItemIds.Quark, ItemIds.CheeseYoung, ItemIds.Cheese, ItemIds.Honeycomb,
+        .. FareItems.Ids,
     ];
 
     private static List<ModelBox>? BuildFood(ushort id)
@@ -33,11 +34,17 @@ public static partial class Models
             ItemIds.RawMeat => FoodMeat(false),
             ItemIds.CookedMeat => FoodMeat(true),
             ItemIds.RawPoultry => FoodBird(false),
+            ItemIds.CuredPoultry => FoodCuredBird(),
+            ItemIds.RawBushmeat => FoodLeg(FoodParts.RawMeat, FoodParts.RawFat),
+            ItemIds.CookedBushmeat => FoodLeg(FoodParts.CookedMeat, FoodParts.CookedInside),
+            ItemIds.CuredBushmeat => FoodCuredLeg(),
+            ItemIds.PickledSoybeans => FoodPickledSoybeans(),
             ItemIds.CookedPoultry => FoodBird(true),
             ItemIds.Egg => FoodEgg(false),
             ItemIds.FertileEgg => FoodEgg(true),
             ItemIds.CookedEgg => FoodFriedEgg(),
             ItemIds.Tallow => FoodTallow(),
+            ItemIds.RenderedFat => FoodRenderedFat(),
             _ when BerryItems.IsBerry(id) => BerryForm(id), // Models.Berries.cs
             ItemIds.Grapes => FoodGrapes(),
             ItemIds.Carrot => FoodRoot(false),
@@ -66,10 +73,7 @@ public static partial class Models
             ItemIds.FlaxGrain => FoodHeap(FoodParts.GrainFlax, 0),
             ItemIds.SoakedGrain => FoodHeap(FoodParts.GrainSoaked, 1),
             ItemIds.Malt => FoodHeap(FoodParts.GrainMalt, 0),
-            ItemIds.Flour => FoodFlourHeap(),
-            ItemIds.Dough => FoodDough(),
-            ItemIds.Bread => FoodFlatbread(),
-            ItemIds.Loaf => FoodLoaf(),
+            _ when Breads.KindOf(id) is >= 0 and var grain => FoodBread(id, grain),
             ItemIds.BreadSlice => FoodBreadSlice(),
             ItemIds.Sandwich => FoodSandwich(),
             ItemIds.OpenBread => FoodOpenBread(),
@@ -197,6 +201,58 @@ public static partial class Models
         return l;
     }
 
+    // ---------------- Speisen der zweiten Reihe ----------------
+
+    /// <summary>Gepökeltes Geflügel: die beiden Bruststücke, dunkel abgehangen, mit Salzkörnern.</summary>
+    private static List<ModelBox> FoodCuredBird()
+    {
+        var l = new List<ModelBox>();
+        foreach (var box in FoodBird(true))
+            l.Add(box with { Tile = box.Tile == FoodParts.Tile(FoodParts.CookedPoultry) ? FoodParts.Tile(FoodParts.PoultryDeep) : FoodParts.Tile(FoodParts.PoultryCrisp) });
+        foreach (var (x, y, z) in new[] { (6.2f, 3.2f, 5.4f), (9.8f, 3.2f, 10.8f), (8.4f, 5.2f, 8.2f), (11.4f, 2.4f, 5.8f), (4.6f, 2.4f, 10.4f) })
+            l.Add(FdSalt(x, y, z));
+        return l;
+    }
+
+    private static ModelBox FdSalt(float x, float y, float z) => FdB(x, y, z, x + 0.7f, y + 0.6f, z + 0.7f, FoodParts.Flour);
+
+    /// <summary>Keule vom Raubtier: ein gedrungenes, dunkles Stück mit langem Knochen.</summary>
+    private static List<ModelBox> FoodLeg(int meat, int fat) =>
+    [
+        FdB(2.6f, 0, 5.2f, 5.4f, 3.2f, 10.8f, meat), FdB(5.4f, 0, 4.4f, 9.4f, 4.2f, 11.6f, meat), FdB(9.4f, 0, 5.6f, 11.4f, 2.9f, 10.4f, meat),
+        FdB(4.2f, 4.2f, 6.2f, 8.4f, 5.0f, 9.8f, fat),
+        FdB(11.4f, 0.8f, 7.2f, 13.6f, 2.2f, 8.8f, FoodParts.Bone), FdB(13.4f, 0.4f, 6.6f, 14.6f, 2.8f, 9.4f, FoodParts.Bone),
+    ];
+
+    /// <summary>Gepökelte Keule: rot und abgehangen, mit Schnur und Salz.</summary>
+    private static List<ModelBox> FoodCuredLeg()
+    {
+        var l = FoodLeg(FoodParts.PoultryDeep, FoodParts.RawFat);
+        l.Add(FdB(7.2f, -0.1f, 4.2f, 7.8f, 4.3f, 11.8f, FoodParts.Twine));
+        foreach (var (x, y, z) in new[] { (4.4f, 3.2f, 6.2f), (5.8f, 5.0f, 9f), (9.8f, 2.9f, 8.8f) })
+            l.Add(FdSalt(x, y, z));
+        return l;
+    }
+
+    /// <summary>Eingelegte Sojabohnen: ein Häufchen auf einem Kohlblatt, mit Salzkörnern.</summary>
+    private static List<ModelBox> FoodPickledSoybeans()
+    {
+        var l = new List<ModelBox>
+        {
+            FdB(3.0f, 0, 4.0f, 13.0f, 0.8f, 12.0f, FoodParts.CabbageDark), FdB(4.2f, 0.1f, 3.0f, 11.8f, 0.9f, 13.0f, FoodParts.Cabbage),
+        };
+        foreach (var (x, y, z, turn) in new[]
+                 {
+                     (5.0f, 1.2f, 6.0f, 15f), (7.2f, 1.2f, 5.2f, 60f), (9.6f, 1.2f, 5.8f, -20f), (11.0f, 1.2f, 8.0f, 40f), (5.2f, 1.2f, 9.0f, -45f),
+                     (8.0f, 1.2f, 8.2f, 5f), (10.0f, 1.2f, 10.4f, 70f), (6.8f, 1.2f, 10.8f, 30f), (6.4f, 2.3f, 7.4f, -10f), (9.0f, 2.3f, 7.0f, 25f),
+                     (8.2f, 2.3f, 9.2f, -35f), (7.8f, 3.3f, 7.8f, 50f),
+                 })
+            l.Add(FdR(x - 1.1f, y - 0.4f, z - 0.75f, x + 1.1f, y + 0.8f, z + 0.75f, FoodParts.Bean, 0, turn, 0, x, y, z));
+        foreach (var (x, y, z) in new[] { (7.0f, 3.2f, 7.2f), (9.6f, 2.9f, 8.6f), (8.0f, 4.1f, 7.8f) })
+            l.Add(FdSalt(x, y, z));
+        return l;
+    }
+
     // ---------------- Eier ----------------
 
     /// <summary>Ein Ei: eiförmig aus acht Lagen (unten rund und breit, oben schmaler), leicht angelehnt, mit Punkten gesprenkelt; das befruchtete ist bräunlich und hat rote Flecken.</summary>
@@ -224,6 +280,15 @@ public static partial class Models
     // ---------------- Fett ----------------
 
     /// <summary>Ein Klumpen Fett: weiß und wachsig, oben gewölbt und an einer Seite zerlaufen.</summary>
+    /// <summary>Ausgelassenes Fett: ein glatter, heller Fladen, wie er im Topf erstarrt ist.</summary>
+    private static List<ModelBox> FoodRenderedFat()
+    {
+        var l = new List<ModelBox>();
+        FdDisc(l, 5f, 0, 2.6f, FoodParts.CheeseFresh, -1, -1);
+        FdDisc(l, 3.6f, 2.6f, 3.8f, FoodParts.Tallow, -1, -1);
+        return l;
+    }
+
     private static List<ModelBox> FoodTallow() =>
     [
         FdB(3.5f, 0, 5f, 12.5f, 3.6f, 11f, FoodParts.Tallow),
@@ -236,21 +301,21 @@ public static partial class Models
     // ---------------- Mehl und Teig ----------------
 
     /// <summary>Ein Häufchen Mehl.</summary>
-    private static List<ModelBox> FoodFlourHeap()
+    private static List<ModelBox> FoodFlourHeap(int part)
     {
         var l = new List<ModelBox>();
-        MfHeap(l, 311, 8, 8, 0, 5.2f, 5, FoodParts.Tile(FoodParts.Flour));
+        MfHeap(l, 311, 8, 8, 0, 5.2f, 5, FoodParts.Tile(part));
         return l;
     }
 
     /// <summary>Ein runder Teigling, unten etwas breitgelaufen, obenauf ein Hauch Mehl.</summary>
-    private static List<ModelBox> FoodDough()
+    private static List<ModelBox> FoodDough(int part)
     {
         var l = new List<ModelBox>();
         float y = 0;
         foreach (var (high, r) in new[] { (1.3f, 4.5f), (2.0f, 5.0f), (1.5f, 4.2f), (1.0f, 2.9f), (0.9f, 1.6f) })
         {
-            FdDisc(l, r, y, y + high, FoodParts.Dough, -1, -1);
+            FdDisc(l, r, y, y + high, part, -1, -1);
             y += high;
         }
         l.Add(FdB(6.8f, y, 7.2f, 8.8f, y + 0.45f, 8.8f, FoodParts.Flour));

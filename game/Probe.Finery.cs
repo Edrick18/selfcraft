@@ -114,7 +114,10 @@ public partial class Probe
 
         // Gussstücke aus den Formen nehmen und im Inventar zeigen
         foreach (var (spot, _) in molds)
+        {
             await Until(() => server.MoldAt(spot).Temperature < Heat.MeltPoint(Metal.CastIron), 60, "Gusseisen erstarrt");
+            server.SetFireTemperatureForTest(spot, 190); // herausnehmen geht erst unter 200 °C
+        }
         s.Client.SelectSlot(Enumerable.Range(0, Inventory.HotbarSize).First(i => s.Client.Inventory[i].IsEmpty));
         foreach (var (spot, _) in molds)
         {

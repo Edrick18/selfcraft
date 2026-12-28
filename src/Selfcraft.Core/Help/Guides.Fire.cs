@@ -16,11 +16,12 @@ public static partial class Lexicon
 
         // ---------------- Feuerstelle ----------------
         var fuelRows = new List<string> { "Brennstoff|brennt (Sekunden)|wird bis (°C)" };
-        foreach (ushort id in new[]
-                 {
-                     ItemIds.Charcoal, ItemIds.Lignite, ItemIds.Coal, ItemIds.Anthracite, ItemIds.Coke, BlockIds.Log, BlockIds.Planks, ItemIds.Board0, ItemIds.PeatPiece, ItemIds.Firewood, ItemIds.Stick,
-                     ItemIds.DryGrass, ItemIds.PlantFiber,
-                 })
+        ushort[] fuels =
+        [
+            ItemIds.Charcoal, ItemIds.Lignite, ItemIds.Coal, ItemIds.Anthracite, ItemIds.Coke, .. Trees.All.Select(t => t.Log).Distinct(), BlockIds.Planks, ItemIds.Board0,
+            ItemIds.PeatPiece, ItemIds.Firewood, ItemIds.Stick, ItemIds.DryGrass, ItemIds.PlantFiber,
+        ];
+        foreach (ushort id in fuels)
             fuelRows.Add($"{NameOf(id)}|{FireRules.FuelSeconds(id):0}|{Heat.FuelTemperature(id):0}");
         var cookRows = new List<string> { "Aus|wird|ab °C|Sekunden je Stück" };
         foreach (ushort id in new[]
@@ -58,7 +59,8 @@ public static partial class Lexicon
                 "Ins Feld „Garen“ passt ein ganzer Stapel. Er gart von selbst Stück für Stück, das Fertige sammelt sich im Feld „Fertig“. Wird das Feuer doppelt so heiß wie nötig, geht es doppelt so schnell.",
                 $"Ein {NameOf(ItemIds.Firewood)} reicht für {(int)(FireRules.FuelSeconds(ItemIds.Firewood) / meatSeconds)} Stück Fleisch. Im Fenster steht, für wie viele Stücke der Brennstoff noch reicht.",
                 $"Für viele lohnt sich der Kochtopf. Er kocht bis zu {Cooking.MaxServings} Portionen auf einmal, und dieselben Zutaten machen darin satter: 2 Fleisch und 2 Möhren geben {stew.Satiety:0} Sättigung, einzeln gegessen {alone:0}.",
-                "Umschalt + Rechtsklick von außen legt ein Stück Brennstoff oder ein Stück zum Garen hinein, ohne das Fenster zu öffnen."),
+                "Umschalt + Rechtsklick von außen legt ein Stück Brennstoff oder ein Stück zum Garen hinein, ohne das Fenster zu öffnen.",
+                "Auch Holzsachen, Rinde und Laub brennen: Kisten und Tische 35 Sekunden, Betten 40, Stühle 30, Türen 25, Fässer 20, Zäune und Laub 10, Fackeln 8. Sie werden nur mäßig heiß (600 °C)."),
             P.Table([.. cookRows]),
             P.Heading("Brennstoff"),
             P.Table([.. fuelRows]),
@@ -147,27 +149,27 @@ public static partial class Lexicon
                 "Kochtopf aus Ton formen und in der Brenngrube brennen.",
                 "Den leeren Topf in das Feld „Garen“ einer Feuerstelle oder eines Herds legen (immer nur einen).",
                 $"Zutaten in die vier Felder „Im Gefäß“: in jedem belegten Feld gleich viele Stück. Diese Zahl ist die Zahl der Portionen (höchstens {Cooking.MaxServings}).",
-                "Milch und Wasser kommen im Eimer dazu, je Portion ein Liter. Vom Honig reicht ein Liter für zwei Portionen. Was übrig ist, bleibt im Eimer.",
+                "Wasser kommt im Eimer dazu, je Portion ein Liter. Vom Honig braucht Marmelade 0,4 Liter je Portion, auf Brei und Fleischeintopf 0,2 Liter, jeweils aufgerundet. Was übrig ist, bleibt im Eimer.",
                 $"Es muss mindestens {Cooking.PotMinTemperature:0} °C heiß sein; das Kochen dauert mindestens {Cooking.PotMinSeconds:0} Sekunden, je mehr, desto länger.",
                 "Die Mahlzeit erscheint im Feld „Fertig“, das dafür leer sein muss.",
-                $"Im Topf laugst du auch Asche aus: {Cooking.AshPerPotash} {ItemRegistry.Get(ItemIds.WoodAsh).Name} und 1 Liter Wasser geben 1 {ItemRegistry.Get(ItemIds.Potash).Name}, einen starken Dünger. Der Topf bleibt dabei stehen.",
+                $"Im Topf kochst du auch {ItemRegistry.Get(ItemIds.Potash).Name}, einen starken Dünger: ein Sylvin und {Cooking.PotashPerSylvite} Liter Wasser geben {Cooking.PotashPerSylvite}. Der Topf bleibt dabei stehen.",
                 "Kerzen kochst du auch darin: je Kerze 1 Flachsfaser und dazu 3 Bienenwachs oder 2 Fett. Mit Fett wird es das billigere Talglicht, es leuchtet genauso."),
             P.Table(
-                "Gericht|mindestens|dazu je höchstens 1 Feld",
-                "Fleischeintopf|2 Felder Fleisch oder Geflügel|Ei, Getreide, Milch; Gemüse beliebig",
-                "Rührei|2 Felder Ei|Fleisch, Milch; Gemüse beliebig",
-                "Brei|2 Felder Getreide|Obst, Gemüse, Milch",
-                "Gemüseeintopf|2 Felder Gemüse|Ei, Getreide, Milch",
+                "Gericht|mindestens|dazu",
+                "Fleischeintopf|2 Felder Fleisch oder Geflügel|Fleisch, Ei, Gemüse; 1 Feld Obst, 1 Eimer Honig",
+                "Rührei|2 Felder Ei|Ei, Käse, Gemüse",
+                "Brei|2 Felder Getreide|Getreide, Obst, Gemüse; 1 Eimer Honig",
+                "Gemüseeintopf|2 Felder Gemüse|Gemüse",
                 "Suppe|1 Eimer Wasser, 1 Feld Gemüse|Fleisch, Fisch oder Ei; Gemüse beliebig",
                 "Marmelade|1 Eimer Honig, 2 Felder Obst|ein drittes Feld Obst"),
-            P.Text("Zwei Felder dürfen dasselbe enthalten. Passt mehreres, gilt die obere Zeile. Suppe streckt wenig Gemüse mit Wasser, macht aber weniger satt als ein Eintopf aus vier Feldern. Meerwasser ist zu salzig. Milch allein wird keine Mahlzeit. Sojabohnen und Erdnüsse zählen beim Kochen als Gemüse, für die Ernährung als Eiweiß. Pilze sind Gemüse; ein giftiger bleibt auch gekocht giftig."),
+            P.Text("Zwei Felder dürfen dasselbe enthalten. Passt mehreres, gilt die obere Zeile. Suppe streckt wenig Gemüse mit Wasser, macht aber weniger satt als ein Eintopf aus vier Feldern. Meerwasser ist zu salzig. Milch kommt nicht in den Topf, aus ihr wird Käse. Sojabohnen und Erdnüsse zählen beim Kochen als Gemüse, für die Ernährung als Eiweiß. Pilze sind Gemüse; ein giftiger bleibt auch gekocht giftig."),
             P.Table([.. potRows]),
             P.Heading("Essen"),
             P.List(
                 "Mit einer leeren Schüssel rechts auf den Herd oder die Feuerstelle mit der Mahlzeit klicken: eine Portion in die Schüssel. Am leeren Topf bleibt der Kochtopf zurück.",
                 "Zum Essen die volle Schüssel in die Hand und die rechte Taste halten. Du isst nur, bis du satt bist. Der Rest bleibt in der Schüssel, wie viel, steht beim Namen. Ist sie leer, hast du die Schüssel wieder.",
                 $"Eintöpfe und Suppe halten {Cooking.ShelfLifeDays(MealKind.MeatStew):0.#} Tage, Brei {Cooking.ShelfLifeDays(MealKind.Porridge):0.#}, Rührei {Cooking.ShelfLifeDays(MealKind.ScrambledEggs):0.#}, Marmelade {Cooking.ShelfLifeDays(MealKind.Jam):0.#}.",
-                "Rohes Fleisch, Geflügel und Fischfilet kann man nicht essen. Allein gebraten machen sie satt, im Topf noch mehr."),
+                "Rohes Fleisch und Geflügel kann man nicht essen, rohes Fischfilet sättigt nur wenig. Allein gebraten machen sie satt, im Topf noch mehr."),
             P.Heading("Aufheben im Steintopf"),
             P.List(
                 $"Form den Steintopf aus Ton und brenn ihn in der Brenngrube. Er fasst {Cooking.CrockServings} Portionen.",
@@ -179,9 +181,9 @@ public static partial class Lexicon
             P.Recipes(ItemIds.RawCrock, ItemIds.Crock),
             P.Heading("Sättigung und Ernährung"),
             P.List(
-                $"Die Sättigung geht bis {Vitals.MaxSatiety:0}. Bist du satt, kannst du nichts mehr essen (Alkohol geht noch).",
+                $"Die Sättigung geht bis {Vitals.MaxSatiety:0}. Auch satt kannst du essen, dann zählt nur der Nährwert. Aus der Schüssel isst du nur, bis du satt bist.",
+                "Was am Verderben ist, sättigt und nährt immer weniger.",
                 $"Jede Nährgruppe füllt sich für sich bis {Vitals.MaxNutrient:0} und gibt dann bis zu {Vitals.HealthPerNutrient:0.#} Leben mehr. Sie leert sich halb so schnell wie die Sättigung.",
-                $"Sind in einer Speise {Cooking.BalancedGroups} oder mehr Gruppen, zählt sie für die Ernährung {(Cooking.BalancedBonus - 1) * 100:0} % mehr.",
                 "Rennen und Kälte lassen dich schneller hungern, im Schlaf zehrst du weniger.",
                 "Wie voll die Gruppen sind, zeigt das Charakterfenster (~character~)."),
             P.See("guide:charakter", "guide:feuerstelle", "guide:kochherde", "guide:backofen", "guide:vorraete", "guide:klopfen", "guide:brenngrube"),
@@ -255,14 +257,16 @@ public static partial class Lexicon
                 $"Anzünden: Feuerbohrer oder Fackel, rechte Taste {FireRules.IgniteSecondsFire:0} Sekunden.",
                 $"Er heizt bis {Baking.MaxTemperature:0} °C. Gebacken wird erst, wenn das Feuer aus ist, in der Nachhitze ab {Baking.BakeTemperature:0} °C.",
                 $"Jedes Scheit gibt {Baking.HoldHoursPerWood:0.#} Spielstunden Nachhitze, höchstens {Baking.MaxWood * Baking.HoldHoursPerWood:0.#}.",
-                $"{Baking.Slots} Backplätze, ein Teig braucht {Baking.BakeSeconds:0} Sekunden.",
+                $"{Baking.Slots} Backplätze, ein Teig braucht {Baking.BakeSeconds:0} Sekunden bis zum fertigen Brot.",
                 "Schau den Ofen an: Dann stehen Hitze, Restzeit, Backstand und Holz da."),
             P.Heading("Brot"),
             P.List(
-                "Körner, Sonnenblumenkerne oder geschälten Maniok in der Mühle zu Mehl mahlen: an der Handmühle oben auf dem Läuferstein die rechte Taste halten.",
-                "Mehl und einen Eimer Wasser ins Raster: Je Mehl und Liter Wasser gibt es 1 Teig, der Rest bleibt im Eimer. Meerwasser ist zu salzig.",
-                $"Teig im Ofen wird ein Brotlaib ({Baking.LoafSatiety:0} Sättigung). Leg ihn auf den Boden oder einen Tisch und schneid ihn mit dem Messer: {Baking.SlicesPerLoaf} Scheiben zu je {Baking.SliceSatiety:0}.",
-                "Ohne Ofen: Teig im Feld „Garen“ der Feuerstelle wird Fladenbrot."),
+                "Körner, Leinsamen, Sonnenblumenkerne oder geschälten Maniok in der Mühle zu Mehl mahlen: an der Handmühle oben auf dem Läuferstein die rechte Taste halten. Jedes Getreide gibt sein eigenes Mehl.",
+                "Mehl und einen Eimer Wasser ins Raster: Je Mehl und Liter Wasser gibt es 1 Teig desselben Getreides, der Rest bleibt im Eimer. Meerwasser ist zu salzig.",
+                $"Im Ofen wird der Teig erst halbgebacken, nach {Baking.BakeSeconds:0} Sekunden fertiges Brot, und bleibt es liegen, verkohlt es nach {Baking.BakeSeconds * Baking.BreadStage:0} weiteren Sekunden. Sieh also rechtzeitig nach.",
+                $"Fertiges Dinkelbrot sättigt {Baking.LoafSatiety:0}, Reisbrot {Breads.PerfectSatiety(Breads.Rice):0}, Leinbrot {Breads.PerfectSatiety(Breads.Flax):0}; halbgebacken und verkohlt weniger. Halbgebackenes kann man später fertig backen.",
+                $"Ein fertiges Brot auf den Boden oder einen Tisch legen und mit dem Messer schneiden: {Breads.Slices(Breads.Flax)} bis {Baking.SlicesPerLoaf} Scheiben zu je {Baking.SliceSatiety:0}.",
+                "Ohne Ofen: Teig im Feld „Garen“ der Feuerstelle wird gleich verkohltes Brot."),
             P.Recipes(ItemIds.Dough, ItemIds.BreadSlice),
             P.Heading("Brotbrett: Sandwich"),
             P.List(
@@ -285,7 +289,8 @@ public static partial class Lexicon
             P.See("guide:feuerstelle", "guide:kochtopf", "guide:vorraete", "guide:ackerbau", "guide:maschinen"),
         ],
         [
-            .. Variants(BlockIds.ClayOven, 12), .. Variants(BlockIds.BreadBoard, 4), ItemIds.Flour, ItemIds.Dough, ItemIds.Loaf, ItemIds.BreadSlice,
+            .. Variants(BlockIds.ClayOven, 12), .. Variants(BlockIds.BreadBoard, 4), .. Breads.Flours, .. Breads.Doughs, .. Breads.PartBaked, .. Breads.Perfect, .. Breads.Charred,
+            ItemIds.BreadSlice,
             ItemIds.Sandwich, ItemIds.OpenBread, ItemIds.RawPie, ItemIds.Pie, ItemIds.PieSlice, ItemIds.RawCake, ItemIds.Cake, ItemIds.CakeSlice,
         ]);
 
@@ -298,7 +303,7 @@ public static partial class Lexicon
                      ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.CookedPoultry, ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.CookedEgg, ItemIds.Egg, ItemIds.Quark, ItemIds.Cheese,
                      ItemIds.Tallow, ItemIds.Berries, ItemIds.Cranberries, ItemIds.Grapes, ItemIds.Carrot, ItemIds.Onion, ItemIds.Turnip, ItemIds.Cabbage,
                      ItemIds.Parsnip, ItemIds.Fennel, ItemIds.CassavaRaw, ItemIds.Cassava, ItemIds.Pineapple, ItemIds.PineappleSlice,
-                     ItemIds.Pumpkin, ItemIds.PumpkinSlice, ItemIds.Wheat, ItemIds.Soybean, ItemIds.Malt, ItemIds.Dough, ItemIds.Loaf,
+                     ItemIds.Pumpkin, ItemIds.PumpkinSlice, ItemIds.Wheat, ItemIds.Soybean, ItemIds.Malt, ItemIds.Dough, ItemIds.SpeltPartBaked, ItemIds.Loaf,
                      ItemIds.BreadSlice, ItemIds.Bread, ItemIds.Sandwich, ItemIds.RawPie, ItemIds.Pie, ItemIds.PieSlice, ItemIds.RoastedGrain,
                  })
             shelfRows.Add($"{NameOf(id)}|{Days(id)}");
@@ -394,7 +399,7 @@ public static partial class Lexicon
                 $"Keimkorn: 1 Liter Wasser je 4 Körner (Dinkel, Roggen, Reis oder Amaranth), {Barrels.After(Barrels.SproutHours)} sind sie gekeimt. Im heißen Backofen wird daraus Malz (bis {Baking.GrainPerSpot} je Platz).",
                 $"Würze: 1 Malz je Liter Wasser, alles auf einmal, fertig {Barrels.After(Barrels.MashHours)}. Nach weiteren {Drinks.AleHours / 24:0} Tagen werden aus {Drinks.AleLiters} Litern Würze 1 Liter Bier.",
                 $"Honig aus der Presse wird nach {Drinks.MeadHours / 24:0} Tagen 1 : 1 zu Met.",
-                $"Milch, die {Dairy.CurdHours:0} Stunden steht, gibt Quark (je {Dairy.LitersPerQuark} Liter eins).",
+                $"Mindestens {Dairy.CurdLiters} Liter Milch mit einem Stück Eingelegtem geben nach {Dairy.CurdHours:0} Stunden {Dairy.QuarkPerBatch} Quark.",
                 $"Heilmittel: Wodka mit {HealingTinctures.HerbsPerLiter} Schafgarbe oder Lavendel je Liter wird {Barrels.After(HealingTinctures.SteepHours)} zu Kräutertinktur, aus 1 Liter werden {HealingTinctures.YieldPerLiter} (darum fasst das Fass nur {Barrels.CapacityOf(ItemIds.VodkaLiquid)} Liter Wodka). "
                 + $"Mit {HealingTinctures.CombsPerLiter} Honigwaben je Liter, dann {HealingTinctures.LavenderPerLiter} Lavendel je Liter wird daraus {Barrels.After(HealingTinctures.SteepHours)} Heiltrank; ein Becher schöpft einen Liter (Artikel Heilmittel und Verarzten).",
                 $"Verdorbenes in einem trockenen Fass wird {Barrels.After(StuffItems.CompostHours)} zu Kompost.",
@@ -421,7 +426,7 @@ public static partial class Lexicon
         yield return new LexiconPage("guide:bienen", Fire, "Bienen und Honig",
         [
             P.Heading("Wilde Stöcke"),
-            P.Text($"In warmen, feuchten Wäldern hängen Bienenstöcke an Stämmen. Abbauen gibt {Bees.CombsPerHive} Wabe; sie fallen auch, wenn der Stamm gefällt wird."),
+            P.Text($"In warmen, feuchten Wäldern hängen Bienenstöcke an Stämmen. Abbauen gibt {Bees.CombsPerHive} Waben; sie fallen auch, wenn der Stamm gefällt wird."),
             P.Heading("Bienenkorb"),
             P.Recipes(BlockIds.Skep),
             P.List(

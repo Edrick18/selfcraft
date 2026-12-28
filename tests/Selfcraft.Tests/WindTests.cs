@@ -57,6 +57,36 @@ public static class WindTests
         }
     }
 
+    /// <summary>Ein Windrotor mit fünf Segelsätzen auf freiem Feld in Meereshöhe, der Wind ist der der Welt.</summary>
+    private sealed class Field(double wind) : IBlockAccess, IWindAccess
+    {
+        public double MillWind => wind;
+        public ushort GetBlock(int x, int y, int z) =>
+            (x, y, z) == (0, WorldConstants.SeaLevel + 8, 0) ? Rotors.Make(RotorKind.WindSmall, 0, 5) : BlockIds.Air;
+        public bool IsLoaded(int x, int y, int z) => true;
+    }
+
+    [Test]
+    public static void MillsTurnWithTheWindSpells()
+    {
+        // Windlagen wie in Vintage Story: Flaute, Brisen und Sturm, im Mittel etwa 0,31
+        var all = Enumerable.Range(0, 4000).Select(i => Winds.Force((i + 0.5) * Winds.SpellDays)).ToArray();
+        Assert.True(all.Distinct().Order().SequenceEqual([0, 0.15, 0.3, 0.6, 1]), $"die fünf Lagen ({string.Join(" ", all.Distinct().Order())})");
+        Assert.True(System.Math.Abs(all.Average() - Winds.MeanForce) < 0.03, $"im Mittel {all.Average():0.00}");
+        Assert.True(all.Count(f => f == 1) < all.Count(f => f == 0) / 2, "Sturm ist selten");
+
+        Rotors.HeldWind = null;
+        try
+        {
+            var hub = new BlockPos(0, WorldConstants.SeaLevel + 8, 0);
+            int Power(double wind) => Rotors.Power(new Field(wind), hub, Rotors.Make(RotorKind.WindSmall, 0, 5));
+            Assert.Equal(0, Power(0), "bei Flaute steht das Rad");
+            Assert.Equal(15, Power(1), "Sturm: fünf Sätze zu je 3 Kraft");
+            Assert.Equal(9, Power(0.6), "starke Brise");
+        }
+        finally { Rotors.HeldWind = 0.7; }
+    }
+
     [Test]
     public static void SailsPullBestAcrossTheWind()
     {

@@ -274,11 +274,12 @@ public static class GinTests
 
         // Verbrauch: 24 Spielstunden (zwei Minuten) an der Arbeit
         g.Fill(64);
-        double before = g.Server.AnimalForTest(cow)!.Value.Portions + left;
+        double per = Chickens.TroughPerPortion(ItemIds.Wheat);
+        double before = g.Server.AnimalForTest(cow)!.Value.Portions + left / per;
         g.Run(120);
-        double after = g.Server.AnimalForTest(cow)!.Value.Portions + g.Server.ContainerSlotsForTest(trough)[0].Count;
+        double after = g.Server.AnimalForTest(cow)!.Value.Portions + g.Server.ContainerSlotsForTest(trough)[0].Count / per;
         Assert.True(System.Math.Abs(before - after - 24 * Draft.GinAppetite) < 1.5, $"ein Tag Arbeit kostet {before - after:0.0} Portionen");
-        Assert.True(64 / (24 * Draft.GinAppetite) > 3, "ein voller Trog reicht mehrere Tage");
+        Assert.True(Chickens.TroughPortions / (24 * Draft.GinAppetite) > 0.5, "ein voller Trog reicht mehr als einen halben Tag");
     }
 
     [Test]

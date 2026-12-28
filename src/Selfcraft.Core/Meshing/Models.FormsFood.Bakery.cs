@@ -8,24 +8,45 @@ public static partial class Models
 {
     // ---------------- Brot ----------------
 
-    /// <summary>Fladenbrot: eine flache, runde Scheibe mit Blasen auf der Oberseite, am Rand gebräunt, in der Mitte ein wenig gewölbt.</summary>
-    private static List<ModelBox> FoodFlatbread()
+    private static readonly int[] FdFlourParts = [FoodParts.Flour, FoodParts.FlourRye, FoodParts.FlourFlax, FoodParts.FlourRice, FoodParts.FlourCassava,
+        FoodParts.FlourAmaranth, FoodParts.FlourSunflower];
+    private static readonly int[] FdDoughParts = [FoodParts.Dough, FoodParts.DoughRye, FoodParts.DoughFlax, FoodParts.DoughRice, FoodParts.DoughCassava,
+        FoodParts.DoughAmaranth, FoodParts.DoughSunflower];
+    private static readonly int[] FdCrustParts = [FoodParts.CrustLoaf, FoodParts.CrustRye, FoodParts.CrustFlax, FoodParts.CrustRice, FoodParts.CrustCassava,
+        FoodParts.CrustAmaranth, FoodParts.CrustSunflower];
+
+    /// <summary>Die Kachel der Oberfläche von Teig oder Brot, für die Backplätze im Ofen.</summary>
+    private static int FdBreadPart(ushort id, int grain) =>
+        Breads.IsDough(id) ? FdDoughParts[grain] : Breads.IsPartBaked(id) ? FoodParts.CrustSide : Breads.IsCharred(id) ? FoodParts.CrustCharred : FdCrustParts[grain];
+
+    /// <summary>
+    /// Mehl als Häufchen, Teig als Kugel, Brot als Laib: halbgebacken noch in der Farbe des Teigs mit ersten braunen Stellen, verkohlt schwarz mit
+    /// ein paar Stellen Kruste; das Getreide sieht man an der Farbe.
+    /// </summary>
+    private static List<ModelBox> FoodBread(ushort id, int grain)
     {
-        var l = new List<ModelBox>();
-        FdDisc(l, 5.6f, 0, 2.2f, FoodParts.CrustSide, -1, FoodParts.CrustFlat);
-        l.Add(FdB(4.6f, 2.2f, 4.9f, 11.4f, 2.9f, 11.1f, FoodParts.CrustSide, top: FoodParts.CrustFlat));
-        l.Add(FdB(5.8f, 2.9f, 6.4f, 10.2f, 3.3f, 9.6f, FoodParts.CrustSide, top: FoodParts.CrustFlat));
+        if (Breads.IsFlour(id)) return FoodFlourHeap(FdFlourParts[grain]);
+        if (Breads.IsDough(id)) return FoodDough(FdDoughParts[grain]);
+        if (Breads.IsPerfect(id))
+            return grain == Breads.Spelt ? FoodLoaf(FoodParts.CrustSide, FoodParts.CrustLoaf) : FoodLoaf(FdCrustParts[grain], FdCrustParts[grain]);
+        bool charred = Breads.IsCharred(id);
+        int body = charred ? FoodParts.CrustCharred : FdDoughParts[grain];
+        var l = FoodLoaf(body, body);
+        int spot = charred ? FdCrustParts[grain] : FoodParts.CrustSide;
+        l.Add(FdB(5.2f, 5.2f, 7f, 6.8f, 5.7f, 8.4f, spot));
+        l.Add(FdB(8f, 5.2f, 8f, 9.4f, 5.7f, 9.1f, spot));
+        l.Add(FdB(3.6f, 4.4f, 6f, 4.4f, 4.9f, 7.6f, spot));
         return l;
     }
 
-    /// <summary>Brotlaib: lang gestreckt, der Rücken gewölbt und mit schrägen Schnitten eingeritzt, dunkle Kruste.</summary>
-    private static List<ModelBox> FoodLoaf() =>
+    /// <summary>Brotlaib: lang gestreckt, der Rücken gewölbt, oben mit schrägen Schnitten.</summary>
+    private static List<ModelBox> FoodLoaf(int side, int top) =>
     [
-        FdB(2.4f, 0, 4.8f, 13.6f, 3f, 11.2f, FoodParts.CrustSide, top: FoodParts.CrustLoaf),
-        FdB(3.2f, 3f, 5.6f, 12.8f, 4.4f, 10.4f, FoodParts.CrustSide, top: FoodParts.CrustLoaf),
-        FdB(4.6f, 4.4f, 6.6f, 11.4f, 5.2f, 9.4f, FoodParts.CrustSide, top: FoodParts.CrustLoaf),
-        FdB(1.6f, 0.4f, 6.4f, 2.4f, 2.6f, 9.6f, FoodParts.CrustSide, top: FoodParts.CrustLoaf), // das gebogene Ende
-        FdB(13.6f, 0.4f, 6.4f, 14.4f, 2.6f, 9.6f, FoodParts.CrustSide, top: FoodParts.CrustLoaf),
+        FdB(2.4f, 0, 4.8f, 13.6f, 3f, 11.2f, side, top: top),
+        FdB(3.2f, 3f, 5.6f, 12.8f, 4.4f, 10.4f, side, top: top),
+        FdB(4.6f, 4.4f, 6.6f, 11.4f, 5.2f, 9.4f, side, top: top),
+        FdB(1.6f, 0.4f, 6.4f, 2.4f, 2.6f, 9.6f, side, top: top), // das gebogene Ende
+        FdB(13.6f, 0.4f, 6.4f, 14.4f, 2.6f, 9.6f, side, top: top),
     ];
 
     /// <summary>

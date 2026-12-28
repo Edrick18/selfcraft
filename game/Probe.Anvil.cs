@@ -119,6 +119,7 @@ public partial class Probe
         await Seconds(0.5);
         Shot("116_ambossform_gegossen");
         await Until(() => server.MoldAt(moldSpot).Temperature < Heat.MeltPoint(Metal.Copper), 60, "Kupfer in der Ambossform erstarrt");
+        server.SetFireTemperatureForTest(moldSpot, 190);
         s.Client.SelectSlot(Empty());
         await Seconds(0.1);
         s.Client.UseBlock(moldSpot);

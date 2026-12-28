@@ -122,7 +122,7 @@ public sealed partial class GameServer
         for (int i = 0; i < c.Slots.Length; i++)
         {
             var s = c.Slots[i];
-            if (s.IsEmpty || Stoves.UsesSlot(station, i) && !(Stoves.IsPotInput(i) && Baking.IsRaw(s.Id))) continue;
+            if (s.IsEmpty || Stoves.UsesSlot(station, i) && !(Stoves.IsPotInput(i) && Baking.NotForStoves(s.Id))) continue;
             c.Slots[i] = ItemStack.Empty;
             DropAtMouth(c.Pos, s);
             changed = true;
@@ -172,7 +172,7 @@ public sealed partial class GameServer
         if (GrowBags.IsRaw(held.Id) && !GrowBags.Steams(station)) return false;
         int slot;
         if (FireRules.FuelSeconds(held.Id) > 0 && station.HasFire) slot = FreeFor(c, held, Stoves.FuelSlot);
-        else if (FireRules.Cooked(held.Id) != 0 && !Baking.IsRaw(held.Id) || Hardening.WantsTemper(held))
+        else if (FireRules.Cooked(held.Id) != 0 && !Baking.NotForStoves(held.Id) || Hardening.WantsTemper(held))
             slot = FreeFor(c, held, station.Pots == 2 ? [Stoves.PotInputA, Stoves.PotInputB] : [Stoves.PotInputA]);
         else return false;
         if (slot < 0) return true; // nichts mehr frei

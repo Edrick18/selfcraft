@@ -18,6 +18,12 @@ public sealed record SleepSpot(ushort First, string Key, string Name, double War
     /// <summary>So viel schneller als sonst heilt man darin.</summary>
     public double Recovery { get; init; } = 1;
 
+    /// <summary>
+    /// Wie erholsam (Vintage Story, sleepEfficiency): Heulager 0,58, Holzbett 0,71, das beste Bett 0,79. Ganz müde schläft man darin so
+    /// viele Stunden, dann ist man ausgeschlafen und wacht auf.
+    /// </summary>
+    public double Efficiency => Recovery <= 1 ? 0.58 : Recovery < 2 ? 0.71 : 0.79;
+
     /// <summary>Hängematte: hängt zwischen zwei festen Blöcken an Kopf- und Fußende und braucht keinen Boden.</summary>
     public bool Hanging { get; init; }
 
@@ -47,11 +53,19 @@ public static class Sleeping
     /// <summary>So viel schneller läuft die Spielzeit, solange alle schlafen (eine Nacht dauert dann etwa eine Minute).</summary>
     public const double TimeScale = 24;
 
-    /// <summary>Schlafen geht, sobald das Himmelslicht darunter liegt (etwa ab dem Sonnenuntergang).</summary>
-    public const double SleepBelowDaylight = 0.5;
+    /// <summary>
+    /// Müdigkeit wie in Vintage Story: Wach wächst sie je Spielstunde um <see cref="TirednessPerHour"/> bis <see cref="MostTired"/>; erst über
+    /// <see cref="TiredEnough"/> kann man sich hinlegen (also nach gut zehn Stunden), bei Tag wie bei Nacht.
+    /// </summary>
+    public const double TirednessPerHour = 0.75, MostTired = 12, TiredEnough = 8;
 
-    /// <summary>Man wacht auf, sobald es so hell ist (die Sonne steht gut über dem Horizont).</summary>
-    public const double WakeAboveDaylight = 0.8;
+    /// <summary>Unter so viel Himmelslicht ist es Nacht (für Heizbetten, Wecker und Bienen; schlafen kann man, wann man müde ist).</summary>
+    public const double DarkBelow = 0.5;
+
+    public static bool IsDark(double daylight) => daylight < DarkBelow;
+
+    /// <summary>Müde genug zum Einschlafen?</summary>
+    public static bool IsTired(double tiredness) => tiredness > TiredEnough;
 
     /// <summary>Monster und Raubtiere in dieser Nähe (Blöcke) lassen einen nicht einschlafen und wecken.</summary>
     public const double DangerRange = 12;
@@ -163,10 +177,4 @@ public static class Sleeping
             ? (pos.Offset(-dx, 0, -dz), Facings.Make(spot.First, f))
             : (pos.Offset(dx, 0, dz), Facings.Make(spot.HeadFirst, f));
     }
-
-    /// <summary>Ist es dunkel genug zum Einschlafen?</summary>
-    public static bool IsTimeToSleep(double daylight) => daylight < SleepBelowDaylight;
-
-    /// <summary>Ist es Morgen, so hell, dass man aufwacht?</summary>
-    public static bool IsMorning(double daylight) => daylight >= WakeAboveDaylight;
 }

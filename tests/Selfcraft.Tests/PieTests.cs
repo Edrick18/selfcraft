@@ -31,7 +31,7 @@ public static class PieTests
         Assert.Equal(670f, Satiety(mixed), "gemischt");
         Assert.Equal(720f, Satiety(PieOf(ItemIds.PieSlice, true, meat, meat, carrot, carrot)), "der Deckel bringt 50 je Stück");
         Assert.Equal(2, Cooking.NourishmentOf(meatPie).Groups.Count(g => g > 0), "Getreide und Eiweiß");
-        Assert.True(Cooking.NourishmentOf(mixed).Groups[(int)FoodGroup.Vegetable] == 150 * Cooking.BalancedBonus, "ab drei Gruppen 10 % mehr");
+        Assert.True(Cooking.NourishmentOf(mixed).Groups[(int)FoodGroup.Vegetable] == 150, "kein Zuschlag für viele Gruppen (Vintage Story)");
 
         var cake = CakeOf(ItemIds.CakeSlice, berry, ItemIds.PineappleSlice);
         var c = Cooking.NourishmentOf(cake);

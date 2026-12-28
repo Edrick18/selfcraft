@@ -234,7 +234,10 @@ public static partial class Larder
     // ---------------- Haltbarkeit ----------------
 
     /// <summary>So viele Spieltage hält Geräuchertes (bei Raumluft); der Käse doppelt so lang wie vorher.</summary>
-    public const double SmokedMeatDays = 60, SmokedFishDays = 40, SmokedHamDays = 150;
+    public const double SmokedMeatDays = 60, SmokedHamDays = 150;
+
+    /// <summary>Räucherfisch wie in Vintage Story (fishfillet-smoked): so viele Spielstunden frisch und am Verderben.</summary>
+    public const double SmokedFishKeepsHours = 8760, SmokedFishTurnsHours = 4380;
 
     public const int SmokedCheeseTimes = 2;
 
@@ -245,7 +248,7 @@ public static partial class Larder
         switch (item)
         {
             case ItemIds.SmokedMeat or ItemIds.SmokedPoultry: return Days(SmokedMeatDays);
-            case ItemIds.SmokedFish: return Days(SmokedFishDays);
+            case ItemIds.SmokedFish: return (SmokedFishKeepsHours, SmokedFishTurnsHours, 1);
             case ItemIds.SmokedHam: return Days(SmokedHamDays);
             case ItemIds.SmokedCheese:
                 var (fresh, transition, rot) = Farming.Perish(ItemIds.Cheese);

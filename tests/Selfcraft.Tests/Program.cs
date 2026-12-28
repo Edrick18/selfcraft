@@ -48,6 +48,8 @@ public static class Program
     public static int Main(string[] args)
     {
         string? filter = args.Length > 0 ? args[0] : null;
+        // Windräder drehen in den Tests immer gleich: Der Wetterwind hat Flauten, und kaum ein Test will auf Wind warten
+        Selfcraft.Core.World.Rotors.HeldWind = 0.7;
         var tests = typeof(Program).Assembly.GetTypes()
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static))
             .Where(m => m.GetCustomAttribute<TestAttribute>() is not null)

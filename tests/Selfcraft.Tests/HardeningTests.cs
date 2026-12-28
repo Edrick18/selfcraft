@@ -21,22 +21,24 @@ public static class HardeningTests
     private const string TooHot = "Heiß! Du brauchst eine Zange.";
 
     private static ItemStack Hot(ushort id, double t, int count = 1) => Heat.With(new ItemStack(id, count), t);
-    private static ItemStack Hard(ushort id, bool cracked = false) => Hardening.With(new ItemStack(id, 1), HardState.Brittle, cracked);
-    private static ItemStack Done(ushort id, bool cracked = false) => Hardening.With(new ItemStack(id, 1), HardState.Hardened, cracked);
+    private static ushort Blade(ushort tool) => Selfcraft.Core.Content.ToolHeads.HeadOf(tool);
+    private static ItemStack Hard(ushort id) => Hardening.With(new ItemStack(id, 1), HardState.Quenched);
+    private static ItemStack Done(ushort id) => Hardening.With(new ItemStack(id, 1), HardState.Tempered);
 
     // ---------------- Regeln ----------------
 
     [Test]
-    public static void OnlyIronAndSteelHardenAndOnlyTools()
+    public static void OnlyIronAndSteelHardenAndOnlyHeads()
     {
         foreach (var part in ToolMaterials.Shapes.Keys)
         {
             bool tongs = part is MaterialPart.Tongs or MaterialPart.HeavyTongs;
-            foreach (var m in new[] { Metal.Iron, Metal.Steel })
+            foreach (var m in new[] { Metal.Iron, Metal.Steel, Metal.MeteoricIron })
                 Assert.True(ToolMaterials.Id(m, part) is var id && (id == 0 || Hardening.Hardenable(id) == !tongs && Hardening.HoldsHeat(id)), $"{m} {part}");
             if (ToolMaterials.Id(Metal.Bronze, part) is not 0 and var bronze) Assert.True(!Hardening.Hardenable(bronze) && Hardening.HoldsHeat(bronze), $"Bronze {part}: wird heiß, aber nicht hart");
         }
         Assert.True(Hardening.Hardenable(ProspectItems.HammerOf(Metal.Steel)) && !Hardening.Hardenable(ProspectItems.HammerOf(Metal.Copper)), "Geologenhammer");
+        Assert.True(Hardening.Quenchable(Blade(IronSword)) && !Hardening.Quenchable(IronSword) && Hardening.Quenchable(Chisels.Of(Metal.Steel)), "Klinge und Meißel, nicht das fertige Schwert");
         foreach (ushort id in new[] { Iron, Steel, ItemIds.IronPlate, ItemIds.SteelPlate, ItemIds.Bloom, ItemIds.WoodTongs, ItemIds.Crossbow, ItemIds.CrankSaw, ItemIds.Stick })
             Assert.True(!Hardening.Hardenable(id) && !Hardening.HoldsHeat(id), ItemRegistry.Get(id).Name);
         // Wer Hitze in Extra trägt, darf es für nichts anderes brauchen, und liegt einzeln im Feld; Köpfe zu viert, sie stapeln nur bei gleichem Zustand
@@ -47,102 +49,110 @@ public static class HardeningTests
     [Test]
     public static void QuenchingDependsOnlyOnTheGlow()
     {
-        foreach (var (t, want) in new[] { (20.0, QuenchResult.Cooled), (650, QuenchResult.Cooled), (799, QuenchResult.Cooled), (800, QuenchResult.Hard), (875, QuenchResult.Hard),
-                     (949, QuenchResult.Hard), (950, QuenchResult.Cracked), (1250, QuenchResult.Cracked) })
+        ushort blade = Blade(SteelSword);
+        foreach (var (t, want) in new[] { (20.0, QuenchResult.Cooled), (650, QuenchResult.Cooled), (799, QuenchResult.Cooled), (800, QuenchResult.Hard), (875, QuenchResult.Hard), (1250, QuenchResult.Hard) })
         {
-            var s = Hot(SteelSword, t);
-            Assert.Equal(want, Hardening.Quench(ref s), $"abgeschreckt bei {t} °C");
-            Assert.Equal(want == QuenchResult.Cooled ? HardState.Plain : HardState.Brittle, Hardening.StateOf(s), $"{t} °C: Zustand");
-            Assert.Equal(want == QuenchResult.Cracked, Hardening.IsCracked(s), $"{t} °C: Risse");
+            var s = Hot(blade, t);
+            Assert.Equal(want, Hardening.Quench(ref s, 0), $"abgeschreckt bei {t} °C");
+            Assert.Equal(want == QuenchResult.Cooled ? HardState.Plain : HardState.Quenched, Hardening.StateOf(s), $"{t} °C: Zustand");
             Assert.True(s.Count == 1 && Heat.Of(s) == System.Math.Max(t, Heat.Ambient), "das Stück ist noch da, so heiß wie zuvor");
         }
-        // Man erkennt den Bereich an der Farbe: genau „glüht orange“
-        for (int t = 100; t < 1400; t += 10)
-            Assert.Equal(Heat.GlowText(t).Contains("orange"), t >= Hardening.QuenchFrom && t < Hardening.QuenchTo, $"{t} °C: {Heat.GlowText(t)}");
+        // Man erkennt den Bereich an der Farbe: ab „glüht orange“
+        for (int t = 100; t < 950; t += 10)
+            Assert.Equal(Heat.GlowText(t).Contains("orange"), t >= Hardening.QuenchFrom, $"{t} °C: {Heat.GlowText(t)}");
         for (int t = 100; t < 1400; t += 10) Assert.Equal(Heat.GlowStep(t) > 0, Heat.GlowText(t).Length > 0, $"{t} °C: Stufe {Heat.GlowStep(t)}");
-        var bar = Hot(Steel, 900);
-        Assert.True(Hardening.Quench(ref bar) == QuenchResult.Cooled && bar.Extra == 0, "ein Barren wird nur kalt");
-        var bronze = Hot(Metals.Tool(Metal.Bronze, MetalTool.Sword), 900);
-        Assert.True(Hardening.Quench(ref bronze) == QuenchResult.Cooled && Hardening.StateOf(bronze) == HardState.Plain, "Bronze auch");
+        foreach (var (stack, what) in new[] { (Hot(Steel, 900), "ein Barren"), (Hot(Blade(Metals.Tool(Metal.Bronze, MetalTool.Sword)), 900), "Bronze"), (Hot(SteelSword, 900), "ein Schwert mit Griff") })
+        {
+            var s = stack;
+            Assert.True(Hardening.Quench(ref s, 0) == QuenchResult.Cooled && Hardening.StateOf(s) == HardState.Plain, what + " wird nur kalt");
+        }
     }
 
     [Test]
-    public static void HardIsSharpButBrittleAndTemperedIsBoth()
+    public static void EachQuenchGivesLessAndMayShatter()
     {
         foreach (var (id, gain) in new[] { (IronSword, 0.1f), (SteelSword, 0.25f), (SteelPick, 0.25f), (Metals.Tool(Metal.Iron, MetalTool.Axe), 0.1f) })
         {
             var plain = ItemRegistry.Tool(id)!;
             Assert.True(ReferenceEquals(plain, ItemRegistry.Tool(new ItemStack(id, 1))) && ItemRegistry.Durability(new ItemStack(id, 1)) == plain.Durability, "ungehärtet genau wie bisher");
-            var hard = ItemRegistry.Tool(Hard(id))!;
-            var done = ItemRegistry.Tool(Done(id))!;
-            Near(plain.Damage * (1 + gain), hard.Damage, "hart: Schaden");
-            Near(plain.Speed > 1 ? plain.Speed * (1 + gain) : 1, hard.Speed, "hart: Tempo");
-            Near(plain.Durability * 0.6f, hard.Durability, "hart: hält kürzer", 1);
-            Near(hard.Damage, done.Damage, "gehärtet: so scharf wie hart");
-            Near(plain.Durability * (1 + gain), done.Durability, "gehärtet: hält länger", 1);
-            Near(plain.Durability * (1 + gain) * 0.7f, ItemRegistry.Durability(Done(id, cracked: true)), "gehärtet mit Rissen", 1);
-            Assert.True(hard.Tier == plain.Tier && hard.Blow == plain.Blow && hard.ExtraReach == plain.ExtraReach, "sonst dasselbe Werkzeug");
+            ToolInfo Of(int power, int lasting, int tempers = 0) => ItemRegistry.Tool(Hardening.With(new ItemStack(id, 1), power, lasting, tempers))!;
+            Near(plain.Damage * (1 + gain), Of(1, 0).Damage, "ohne Ton: Schaden");
+            Near(plain.Speed > 1 ? plain.Speed * (1 + gain) : 1, Of(1, 0).Speed, "ohne Ton: Tempo");
+            Near(plain.Durability, Of(1, 0).Durability, "ohne Ton: hält wie zuvor", 1);
+            Near(plain.Damage, Of(0, 1).Damage, "mit Ton: so scharf wie zuvor");
+            Near(plain.Durability * (1 + gain), Of(0, 1).Durability, "mit Ton: hält länger", 1);
+            Near(plain.Damage * (1 + gain * 1.5f), Of(2, 0).Damage, "das zweite Mal bringt die Hälfte");
+            Near(plain.Damage * (1 + gain * 0.95f), Of(1, 0, 1).Damage, "Anlassen nimmt ein wenig Schärfe");
+            Assert.True(Of(1, 1).Tier == plain.Tier && Of(1, 1).Blow == plain.Blow && Of(1, 1).ExtraReach == plain.ExtraReach, "sonst dasselbe Werkzeug");
         }
-        Assert.True(Hardening.Sharpness(Done(ToolMaterials.Id(Metal.Steel, MaterialPart.Spear))) == 1.25f, "auch geworfen");
+        Assert.True(Hardening.Sharpness(Hardening.With(new ItemStack(ToolMaterials.Id(Metal.Steel, MaterialPart.Spear), 1), 1, 0)) == 1.25f, "auch geworfen");
 
         // Abnutzung: verhältnismäßig, nie zerbrochen, nie neu; die Abnutzung ändert am Zustand nichts
         int full = ItemRegistry.Tool(SteelPick)!.Durability;
-        var worn = Hot(SteelPick, 850) with { Data = full - 1 };
-        Hardening.Quench(ref worn);
-        Assert.True(worn.Data < ItemRegistry.Durability(worn) && worn.Data > 0, $"fast zerbrochen bleibt fast zerbrochen ({worn.Data} von {ItemRegistry.Durability(worn)})");
-        var half = Hardening.With(new ItemStack(SteelPick, 1, full / 2), HardState.Hardened, false);
+        var half = Hardening.With(new ItemStack(SteelPick, 1, full / 2), 0, 1);
         Near(0.5f, half.Data / (float)ItemRegistry.Durability(half), "halb abgenutzt bleibt halb", 0.01f);
         var used = Inventory.Worn(half);
         Assert.True(used.Extra == half.Extra && used.Data == half.Data + 1, "Abnutzen lässt den Zustand stehen");
-        var last = Done(SteelPick) with { Data = full }; // ungehärtet wäre es jetzt zerbrochen
+        var last = Hardening.With(new ItemStack(SteelPick, 1), 0, 1) with { Data = full }; // ungehärtet wäre es jetzt zerbrochen
         Assert.True(!Inventory.Worn(last).IsEmpty && Inventory.Worn(last, full).IsEmpty, "das gehärtete hält weiter, aber nicht ewig");
-        Assert.True((used with { Data = 0 }) is var mended && Hardening.StateOf(mended) == HardState.Hardened, "wer nur die Abnutzung zurücksetzt, lässt es gehärtet");
         Assert.True(!Done(SteelPick).SameKind(new ItemStack(SteelPick, 1)), "gehärtet und ungehärtet sind im Stapel verschieden");
+
+        // Zerbrechgefahr: beim ersten Mal keine, dann je Abschrecken mehr, Anlassen senkt sie
+        ushort blade = Blade(SteelSword);
+        var s = Hot(blade, 900);
+        Assert.True(Hardening.ShatterChance(s) == 0 && Hardening.Quench(ref s, 0) == QuenchResult.Hard, "das erste Mal geht immer gut");
+        Near(0.1f, (float)Hardening.ShatterChance(s), "danach");
+        s = Heat.With(s, 900);
+        Assert.True(Hardening.Quench(ref s, 0.15) == QuenchResult.Hard && Hardening.Quenches(s) == 2, "gut gegangen");
+        Near(0.15f, (float)Hardening.ShatterChance(Hardening.With(s, 2, 0, 1)), "angelassen: weniger");
+        s = Heat.With(s, 900);
+        Assert.True(Hardening.Quench(ref s, 0.15) == QuenchResult.Shattered && s.IsEmpty, "zersprungen");
+
+        // Feuerton im Raster: das nächste Abschrecken gilt der Haltbarkeit
+        var coat = Recipes.Match([new ItemStack(blade, 1), new ItemStack(ItemIds.FireClay, 3), default, default, default, default, default, default, default]);
+        Assert.True(coat is { Output: var made } && made.Id == blade && Hardening.IsCoated(made), "Ton aufgetragen");
+        var clay = Heat.With(coat!.Output, 900);
+        Assert.True(Hardening.Quench(ref clay, 0) == QuenchResult.Hard && Hardening.MarksOf(clay) == (0, 1, 0) && !Hardening.IsCoated(clay), "hält länger, der Ton ist weg");
+        foreach (var other in new[] { new ItemStack(SteelSword, 1), coat.Output })
+            Assert.True(Recipes.Match([other, new ItemStack(ItemIds.FireClay, 1), default, default, default, default, default, default, default]) is null, "nicht auf das fertige Schwert, nicht doppelt");
+        Assert.Equal("gehärtet ×3, angelassen", Hardening.Word(Hardening.With(new ItemStack(blade, 1), 3, 0, 1)), "Anzeige");
     }
 
     [Test]
-    public static void TemperingNeedsAGentleFireAndTime()
+    public static void TemperingNeedsAGentleFireAndCoolingInTheAir()
     {
-        // Langsam: 260 °C, nach 15 Sekunden gehärtet; vorher läuft es strohgelb, purpurn, blau an
-        var s = Hard(SteelSword);
-        var words = new List<string>();
-        double seconds = 0;
-        for (; seconds < 200 && Hardening.StateOf(s) == HardState.Brittle; seconds++)
-        {
-            Heat.Toward(ref s, 260, 1, Heat.ChargeTau);
-            string w = Hardening.TemperText(s);
-            if (w.Length > 0 && (words.Count == 0 || words[^1] != w)) words.Add(w);
-        }
-        Assert.True(Hardening.StateOf(s) == HardState.Hardened && seconds is > 25 and < 80, $"gehärtet nach {seconds} s");
-        Assert.True(words.SequenceEqual(["läuft strohgelb an", "läuft purpurn an", "läuft blau an"]), string.Join(", ", words));
+        ushort blade = Blade(SteelSword);
+        var s = Hard(blade);
+        for (int i = 0; i < 200 && !Hardening.Tempering(s); i++) Heat.Toward(ref s, 260, 1, Heat.ChargeTau);
+        Assert.True(Hardening.Tempering(s) && Hardening.StateOf(s) == HardState.Quenched && Hardening.TemperText(s) == "wird angelassen", "im Anlassbereich");
         for (int i = 0; i < 300; i++) Heat.Toward(ref s, 260, 1, Heat.ChargeTau);
-        Assert.True(Hardening.StateOf(s) == HardState.Hardened, "länger liegen schadet nicht");
+        Assert.Equal(HardState.Quenched, Hardening.StateOf(s), "erst das Auskühlen zählt");
         for (int i = 0; i < 900; i++) Heat.Cool(ref s, 1);
-        Assert.True(Hardening.StateOf(s) == HardState.Hardened && Heat.Of(s) == Heat.Ambient && ItemRegistry.Describe(s).Contains("gehärtet"), "kalt und gehärtet");
+        Assert.True(Hardening.StateOf(s) == HardState.Tempered && Heat.Of(s) == Heat.Ambient && ItemRegistry.Describe(s).Contains("angelassen"), "kalt und angelassen");
+        Assert.True(!Hardening.WantsTemper(s), "öfter als abgeschreckt lässt man nicht an");
 
-        // Fehlwege: zu heiß nimmt die Härte (auch dem fertigen), zu kühl geschieht nichts, Risse bleiben
-        foreach (var start in new[] { Hard(SteelSword), Done(SteelSword), Done(SteelSword, cracked: true) })
-        {
-            var x = start;
-            for (int i = 0; i < 60; i++) Heat.Toward(ref x, 1300, 1, Heat.ChargeTau);
-            Assert.True(Hardening.StateOf(x) == HardState.Plain && Hardening.IsCracked(x) == Hardening.IsCracked(start), "in der Glut verliert es die Härte, Risse bleiben");
-        }
-        var cool = Hard(SteelSword);
+        // Fehlwege: zu heiß verdirbt den Versuch, zu kühl geschieht nichts, Wasser ist zu schnell; die Härte bleibt
+        var hot = Hard(blade);
+        for (int i = 0; i < 60; i++) Heat.Toward(ref hot, 1300, 1, Heat.ChargeTau);
+        Assert.True(!Hardening.Tempering(hot) && Hardening.Quenches(hot) == 1, "zu heiß");
+        var cool = Hard(blade);
         for (int i = 0; i < 600; i++) Heat.Toward(ref cool, 150, 1, Heat.ChargeTau);
-        Assert.True(Hardening.StateOf(cool) == HardState.Brittle && Hardening.TemperOf(cool) == 0, "150 °C sind zu wenig");
-        var dropped = Hot(SteelSword, 1000);
-        while (Heat.Of(dropped) > Heat.Ambient) Heat.Cool(ref dropped, 1);
-        Assert.Equal(HardState.Plain, Hardening.StateOf(dropped), "an der Luft ausgekühlt: ungehärtet");
-        // Frisch abgeschreckt in 1 bis 2 Sekunden kalt, dabei lässt nichts an
-        var wet = Hot(SteelSword, 900);
-        Hardening.Quench(ref wet);
+        Assert.True(!Hardening.Tempering(cool), "150 °C sind zu wenig");
+        var wet = Hard(blade);
+        for (int i = 0; i < 200 && !Hardening.Tempering(wet); i++) Heat.Toward(ref wet, 260, 1, Heat.ChargeTau);
+        Assert.True(Hardening.Quench(ref wet, 0) == QuenchResult.Cooled && !Hardening.Tempering(wet), "ins Wasser: nicht angelassen");
+        Assert.Equal(HardState.Quenched, Hardening.StateOf(Heat.Doused(wet)), "noch so hart wie zuvor");
+
+        // Frisch abgeschreckt in 1 bis 2 Sekunden kalt
+        var quick = Hot(blade, 900);
+        Hardening.Quench(ref quick, 0);
         double t = 0;
-        for (; Heat.Of(wet) > Heat.Ambient; t += 0.1) Heat.CoolInWater(ref wet, 0.1);
-        Assert.True(t is > 0.8 and < 2 && Hardening.StateOf(wet) == HardState.Brittle && Hardening.TemperOf(wet) == 0, $"kalt nach {t:0.0} s");
+        for (; Heat.Of(quick) > Heat.Ambient; t += 0.1) Heat.CoolInWater(ref quick, 0.1);
+        Assert.True(t is > 0.8 and < 2 && Hardening.StateOf(quick) == HardState.Quenched, $"kalt nach {t:0.0} s");
 
         // Holz auf der Kochstelle passt, Holzkohle nicht
         Assert.True(Hardening.OnFire(800) is > Hardening.TemperFrom and < Tongs.HotFrom && Hardening.OnFire(700) > Hardening.TemperFrom, "über Holz");
-        Assert.True(Hardening.OnFire(Heat.FuelTemperature(ItemIds.Charcoal)) > Hardening.SoftenFrom, "über Holzkohle glüht es wieder");
+        Assert.True(Hardening.OnFire(Heat.FuelTemperature(ItemIds.Charcoal)) > Hardening.TemperTo, "über Holzkohle wird es zu heiß");
     }
 
     [Test]
@@ -151,11 +161,12 @@ public static class HardeningTests
         string Text(ItemStack s) => ItemRegistry.Describe(s);
         Assert.True(!Text(new ItemStack(SteelSword, 1)).Contains("härt") && !Text(new ItemStack(SteelSword, 1)).Contains("°C"), Text(new ItemStack(SteelSword, 1)));
         Assert.True(Text(Hot(SteelSword, 870)) is var hot && hot.Contains("870 °C") && hot.Contains("orange"), Text(Hot(SteelSword, 870)));
-        Assert.True(Text(Hard(IronHammer)).Contains(", spröde") && Text(Done(IronHammer)).Contains(", gehärtet") && Text(Done(IronHammer, true)).Contains("gehärtet, rissig"), Text(Done(IronHammer, true)));
+        Assert.True(Text(Hard(IronHammer)).Contains(", gehärtet") && Text(Done(IronHammer)).Contains("gehärtet, angelassen"), Text(Done(IronHammer)));
+        Assert.True(Text(Hard(Blade(IronSword))) is var risky && risky.Contains("Bruchgefahr 10 %"), Text(Hard(Blade(IronSword))));
         Assert.True(Text(Done(SteelPick)).Contains($"{ItemRegistry.Durability(Done(SteelPick))}") && Text(Done(SteelPick)).Contains("Stufe"), Text(Done(SteelPick)));
         // Aussehen in einem Byte
         Assert.Equal((byte)0, Hardening.Look(new ItemStack(SteelSword, 1)), "gewöhnlich");
-        Assert.Equal((HardState.Hardened, 0), Hardening.SplitLook(Hardening.Look(Done(SteelSword))), "gehärtet");
+        Assert.Equal((HardState.Tempered, 0), Hardening.SplitLook(Hardening.Look(Done(SteelSword))), "angelassen");
         Assert.Equal((HardState.Plain, 3), Hardening.SplitLook(Hardening.Look(Hot(SteelSword, 870))), "orange");
         Assert.Equal((HardState.Plain, 4), Hardening.SplitLook(Hardening.Look(Hot(Iron, 1000))), "auch ein Barren glüht");
         // Der Tiegel behält sein Metall
@@ -172,7 +183,7 @@ public static class HardeningTests
     [Test]
     public static void EveryStateLooksDifferent()
     {
-        byte brittle = Hardening.LookOf(HardState.Brittle, 0), done = Hardening.LookOf(HardState.Hardened, 0), glow = Hardening.LookOf(HardState.Plain, 3);
+        byte brittle = Hardening.LookOf(HardState.Quenched, 0), done = Hardening.LookOf(HardState.Tempered, 0), glow = Hardening.LookOf(HardState.Plain, 3);
         int checkedTools = 0;
         foreach (var d in ItemRegistry.All.Where(d => Hardening.HoldsHeat(d.Id)))
         {
@@ -251,9 +262,9 @@ public static class HardeningTests
 
         g.Tongs(true);
         g.Hold(Done(SteelSword));
-        Both(() => Seen() == Hardening.LookOf(HardState.Hardened, 0), "Bernd sieht die gehärtete Klinge");
+        Both(() => Seen() == Hardening.LookOf(HardState.Tempered, 0), "Bernd sieht die gehärtete Klinge");
         g.Hold(Hard(SteelSword));
-        Both(() => Seen() == Hardening.LookOf(HardState.Brittle, 0), "die spröde");
+        Both(() => Seen() == Hardening.LookOf(HardState.Quenched, 0), "die spröde");
         g.Hold(Hot(SteelSword, 840));
         Both(() => Seen() == Hardening.LookOf(HardState.Plain, 3), "die orange glühende");
         Both(() => Seen() == Hardening.LookOf(HardState.Plain, 2), "und dass sie abkühlt");
@@ -290,7 +301,7 @@ public static class HardeningTests
                 if (Hunting.IsCrossbow(d.Id)) Assert.Equal(wood, HeldLook.Of(Hunting.WithLoad(wood, ItemIds.IronBolt, 1)), d.Name + ": die Ladung sieht man nicht");
             }
             if (!Heat.CarriesHeat(d.Id)) continue;
-            foreach (var state in Hardening.Hardenable(d.Id) ? new[] { HardState.Plain, HardState.Brittle, HardState.Hardened } : [HardState.Plain])
+            foreach (var state in Hardening.Hardenable(d.Id) ? new[] { HardState.Plain, HardState.Quenched, HardState.Tempered } : [HardState.Plain])
             for (int glow = 0; glow <= (d.Id == ItemIds.CrucibleMolten ? 0 : 5); glow++)
             {
                 byte look = Hardening.LookOf(state, glow);
@@ -314,20 +325,20 @@ public static class HardeningTests
         foreach (ushort id in new[] { shaft, crossbow, wooden })
         {
             g.Hold(GunWood.With(new ItemStack(id, 1), 3));
-            Both(() => Main().Id == id && GunWood.Of(Main()) == 3 && Off().Id == SteelSword && Hardening.StateOf(Off()) == HardState.Hardened,
+            Both(() => Main().Id == id && GunWood.Of(Main()) == 3 && Off().Id == SteelSword && Hardening.StateOf(Off()) == HardState.Tempered,
                 ItemRegistry.Get(id).Name + ": Holzart und gehärtete Klinge zugleich");
         }
         g.Server.SetOffHandForTest("Anna", Hard(SteelSword));
-        Both(() => Hardening.StateOf(Off()) == HardState.Brittle && GunWood.Of(Main()) == 3, "nur die Klinge ist jetzt spröde");
+        Both(() => Hardening.StateOf(Off()) == HardState.Quenched && GunWood.Of(Main()) == 3, "nur die Klinge ist jetzt spröde");
         g.Server.SetSlotForTest("Anna", 0, GunWood.With(stock, 1));
-        Both(() => GunWood.Of(Main()) == 1 && Hardening.StateOf(Off()) == HardState.Brittle, "nur das Holz ist ein anderes");
+        Both(() => GunWood.Of(Main()) == 1 && Hardening.StateOf(Off()) == HardState.Quenched, "nur das Holz ist ein anderes");
 
         // Umbau rechts
         g.Hold(new ItemStack(ItemIds.Musket, 1), 1);
         g.Server.SetSlotForTest("Anna", 2, new ItemStack(ItemIds.Bayonet, 1));
         g.Wait(() => g.Have(ItemIds.Bayonet) == 1, "Bajonett");
         g.Anna.FitGunPart(1, PartSlot.Muzzle, 2);
-        Both(() => Main().Id == ItemIds.Musket && bernd.Guns.Of(Main())?[PartSlot.Muzzle].Item == ItemIds.Bayonet && Hardening.StateOf(Off()) == HardState.Brittle, "Bajonett und spröde Klinge zugleich");
+        Both(() => Main().Id == ItemIds.Musket && bernd.Guns.Of(Main())?[PartSlot.Muzzle].Item == ItemIds.Bayonet && Hardening.StateOf(Off()) == HardState.Quenched, "Bajonett und spröde Klinge zugleich");
 
         // Glühendes geht nur mit der Zange in der anderen Hand
         g.Hold(new ItemStack(ItemIds.SteelTongs, 1), 3);
@@ -532,21 +543,7 @@ public static class HardeningTests
         g.Grab("Tiegel", () => { g.Server.PutInContainerForTest(fire, vessel, Casting.Molten(Metal.Copper, 60, 1200)); g.Server.SetFireTemperatureForTest(fire, 1200); Open(fire, ContainerKind.Campfire); },
             () => g.Anna.ClickSlot(SlotArea.Container, vessel, 2), ItemIds.CrucibleMolten, 1, () => g.Slot(fire, vessel).IsEmpty);
 
-        // Gussform: der Guss kommt so heiß heraus wie die Form
-        ushort cast = Metals.CastResult(MoldShape.Pickaxe, Metal.Copper);
-        g.Grab("Gussform", () =>
-        {
-            Handle();
-            g.Server.PutInContainerForTest(mold, 0, new ItemStack(Metals.Mold(MoldShape.Pickaxe), 1));
-            var (off, hand) = (g.Anna.OffHand, g.Anna.Inventory[0]);
-            g.Tongs(true);
-            g.Hold(Casting.Molten(Metal.Copper, 100, 1200));
-            g.Anna.UseBlock(mold);
-            g.Wait(() => g.Server.MoldAt(mold).Units == 100, "gegossen");
-            g.Hold(hand);
-            g.Tongs(!off.IsEmpty);
-            g.Wait(() => g.Server.MoldAt(mold).Temperature < 1060, "erstarrt");
-        }, () => g.Anna.UseBlock(mold), cast, 1, () => g.Server.MoldAt(mold).Units == 0);
+        // Aus der Gussform kommt nichts Brennend-Heißes: herausnehmen geht erst unter 200 °C (CastingTests), verbrannt wird man ab 300 °C
 
         // Truhe: alles, die Hälfte, mit Umschalt; auch im Tausch gegen Kaltes, das dann in der Truhe liegt
         foreach (var (button, count) in new[] { (0, 3), (1, 2), (2, 3) })
@@ -767,8 +764,8 @@ public static class HardeningTests
         Dip("Grund unter Wasser", pool.Offset(0, -1, 0), Hot(Iron, 1100));
         Dip("Wasser", pool, Hot(Iron, 1100, 3));
         g.Server.PutInContainerForTest(barrel, Barrels.LiquidSlot, new ItemStack(ItemIds.WaterLiquid, 2));
-        Dip("Fass", barrel, Hot(SteelSword, 870));
-        Assert.True(g.Slot(barrel, Barrels.LiquidSlot).Count == 1 && Hardening.StateOf(g.Anna.Inventory[0]) == HardState.Brittle, "ein Liter weniger, die Klinge ist hart");
+        Dip("Fass", barrel, Hot(Blade(SteelSword), 870));
+        Assert.True(g.Slot(barrel, Barrels.LiquidSlot).Count == 1 && Hardening.StateOf(g.Anna.Inventory[0]) == HardState.Quenched, "ein Liter weniger, die Klinge ist hart");
         Dip("Fass, letzter Liter", barrel, Hot(Iron, 900));
         Assert.True(g.Slot(barrel, Barrels.LiquidSlot).IsEmpty, "leer");
         g.Hold(Hot(Iron, 900));
@@ -811,9 +808,9 @@ public static class HardeningTests
         // Selbst im Wasser: das gehaltene Stück wird kalt, das im Rucksack nicht
         g.Set((g.Feet, BlockIds.Water));
         g.Server.SetSlotForTest("Anna", 20, Hot(Iron, 1100));
-        g.Server.SetSlotForTest("Anna", 0, Hot(SteelSword, 870));
+        g.Server.SetSlotForTest("Anna", 0, Hot(Blade(SteelSword), 870));
         g.Anna.SelectSlot(0);
-        g.Wait(() => g.Anna.Inventory[0].Id == SteelSword && Heat.Of(g.Anna.Inventory[0]) <= Heat.Ambient && Hardening.StateOf(g.Anna.Inventory[0]) == HardState.Brittle, "im Wasser stehend abgeschreckt", 4000);
+        g.Wait(() => g.Anna.Inventory[0].Id == Blade(SteelSword) && Heat.Of(g.Anna.Inventory[0]) <= Heat.Ambient && Hardening.StateOf(g.Anna.Inventory[0]) == HardState.Quenched, "im Wasser stehend abgeschreckt", 4000);
         Assert.True(Heat.Of(g.Anna.Inventory[20]) > 700, "der Rucksack bleibt trocken");
     }
 
@@ -892,13 +889,13 @@ public static class HardeningTests
 
                 // Wieder erhitzen: im Fenster der Esse hinein; mit der Zange heraus, wenn es orange glüht
                 g.Server.ClearInventoryForTest("Anna");
-                g.Server.SetSlotForTest("Anna", 14, new ItemStack(SteelSword, 1, 40));
+                g.Server.SetSlotForTest("Anna", 14, new ItemStack(blade, 1));
                 g.Tongs(true);
-                g.Wait(() => g.Have(SteelSword) == 1, "kaltes Schwert");
+                g.Wait(() => g.Have(blade) == 1, "kalte Klinge");
                 g.Anna.UseBlock(forge);
                 g.Wait(() => g.Anna.Container?.Kind == ContainerKind.Forge, "Esse offen");
                 g.Anna.ClickSlot(SlotArea.Inventory, 14, 2);
-                g.Wait(() => g.Slot(forge, ContainerRules.ForgeHeatSlot).Id == SteelSword, "Schwert im Feld „Erhitzen“");
+                g.Wait(() => g.Slot(forge, ContainerRules.ForgeHeatSlot).Id == blade, "Klinge im Feld „Erhitzen“");
                 g.Anna.CloseInventory();
                 g.Wait(() =>
                 {
@@ -908,46 +905,45 @@ public static class HardeningTests
                 Assert.True(g.Server.FurnaceInfoForTest(forge)!.Contains("glüht orange"), g.Server.FurnaceInfoForTest(forge)!);
                 g.Hold(ItemStack.Empty);
                 g.Anna.UseBlock(forge);
-                g.Wait(() => g.Anna.Inventory[0].Id == SteelSword, "mit der Zange aus der Esse");
+                g.Wait(() => g.Anna.Inventory[0].Id == blade, "mit der Zange aus der Esse");
                 g.Anna.UseBlock(barrel);
-                g.Wait(() => Hardening.StateOf(g.Anna.Inventory[0]) == HardState.Brittle && Heat.Of(g.Anna.Inventory[0]) <= Heat.Ambient, "abgeschreckt: hart und spröde");
-                Assert.True(g.Slot(barrel, Barrels.LiquidSlot).Count == 9 && !Hardening.IsCracked(g.Anna.Inventory[0]) && g.Anna.Inventory[0].Data is > 0 and < 40, "ein Liter, keine Risse, im Verhältnis abgenutzt");
+                g.Wait(() => Hardening.StateOf(g.Anna.Inventory[0]) == HardState.Quenched && Heat.Of(g.Anna.Inventory[0]) <= Heat.Ambient, "abgeschreckt: hart");
+                Assert.Equal(9, g.Slot(barrel, Barrels.LiquidSlot).Count, "ein Liter");
 
-                // Anlassen auf der Feuerstelle: Umschalt+Rechtsklick legt es hinein, über Holz wird es gehärtet und bleibt es
-                var hard = g.Anna.Inventory[0];
+                // Anlassen auf der Feuerstelle: Umschalt+Rechtsklick legt es hinein, über Holz läuft es an, an der Luft wird es fertig
                 g.Server.LightCampfireForTest(fire);
                 g.Wait(() => g.Block(fire) == BlockIds.CampfireLit, "Holzfeuer");
                 g.Anna.UseBlock(fire, sneak: true);
-                g.Wait(() => g.Slot(fire, ContainerRules.InputSlot).Id == SteelSword && g.Anna.Inventory[0].IsEmpty, "auf dem Feuer");
-                g.Wait(() => Hardening.TemperOf(g.Slot(fire, ContainerRules.InputSlot)) > 0.1, "es läuft an", 90000);
-                Assert.True(g.Server.FurnaceInfoForTest(fire)!.Contains("läuft"), g.Server.FurnaceInfoForTest(fire)!);
-                g.Wait(() => Hardening.StateOf(g.Slot(fire, ContainerRules.InputSlot)) == HardState.Hardened, "gehärtet", 90000);
+                g.Wait(() => g.Slot(fire, ContainerRules.InputSlot).Id == blade && g.Anna.Inventory[0].IsEmpty, "auf dem Feuer");
+                g.Wait(() => Hardening.Tempering(g.Slot(fire, ContainerRules.InputSlot)), "es läuft an", 90000);
+                Assert.True(g.Server.FurnaceInfoForTest(fire)!.Contains("wird angelassen"), g.Server.FurnaceInfoForTest(fire)!);
                 g.Idle(3000);
-                Assert.Equal(HardState.Hardened, Hardening.StateOf(g.Slot(fire, ContainerRules.InputSlot)), "über Holz bleibt es gehärtet");
+                Assert.Equal(HardState.Quenched, Hardening.StateOf(g.Slot(fire, ContainerRules.InputSlot)), "über dem Feuer noch nicht fertig");
                 g.Tongs(false);
                 g.Anna.UseBlock(fire);
                 g.Wait(() => g.Anna.Container?.Kind == ContainerKind.Campfire, "Feuerstelle offen");
                 g.Anna.ClickSlot(SlotArea.Container, ContainerRules.InputSlot, 2);
-                g.Wait(() => g.Have(SteelSword) == 1, "so warm fasst man es auch ohne Zange an");
-                var done = g.Anna.Inventory.Snapshot().First(x => x.Id == SteelSword);
-                Assert.True(Hardening.StateOf(done) == HardState.Hardened && ItemRegistry.Describe(done).Contains("Stahlschwert, gehärtet") && done.Data > hard.Data, ItemRegistry.Describe(done));
+                g.Wait(() => g.Have(blade) == 1, "so warm fasst man es auch ohne Zange an");
                 g.Anna.CloseInventory();
+                g.Server.SetSlotForTest("Anna", 7, Heat.With(g.Anna.Inventory.Snapshot().First(x => x.Id == blade), 62)); // fast ausgekühlt
+                g.Wait(() => Hardening.StateOf(g.Anna.Inventory[7]) == HardState.Tempered, "an der Luft ausgekühlt: angelassen", 30000);
+                Assert.True(ItemRegistry.Describe(g.Anna.Inventory[7]).Contains("gehärtet, angelassen"), ItemRegistry.Describe(g.Anna.Inventory[7]));
 
                 // Ungehärtetes, Barren und Kupfer nimmt die Feuerstelle nicht
-                foreach (ushort id in new[] { SteelSword, Steel, Metals.Tool(Metal.Copper, MetalTool.Sword) })
+                foreach (ushort id in new[] { blade, Steel, Metals.Tool(Metal.Copper, MetalTool.Sword) })
                     Assert.True(!new BlockContainer(fire, ContainerKind.Campfire).AcceptsHere(ContainerRules.InputSlot, new ItemStack(id, 1)), ItemRegistry.Get(id).Name);
                 foreach (var kind in new[] { ContainerKind.Campfire, ContainerKind.Oven })
-                    Assert.True(new BlockContainer(fire, kind).CanInsert(Hard(SteelSword)), $"{kind} nimmt hartes zum Anlassen");
+                    Assert.True(new BlockContainer(fire, kind).CanInsert(Hard(blade)), $"{kind} nimmt hartes zum Anlassen");
 
                 // Eins in die Truhe, eins in der Hand abnutzen, eins auf den Boden
                 g.Server.PutInContainerForTest(chest, 0, Done(SteelPick));
-                g.Server.PutInContainerForTest(chest, 1, Hard(IronHammer, cracked: true));
+                g.Server.PutInContainerForTest(chest, 1, Hard(IronHammer));
                 g.Server.ClearInventoryForTest("Anna");
                 g.Set((g.Feet.Offset(1, 0, -1), BlockIds.Granite));
                 g.Hold(Done(SteelPick));
                 g.Anna.RequestBreak(g.Feet.Offset(1, 0, -1));
                 g.Wait(() => g.Anna.Inventory[0].Data > 0, "abgenutzt");
-                Assert.Equal(HardState.Hardened, Hardening.StateOf(g.Anna.Inventory[0]), "Abnutzen lässt es gehärtet");
+                Assert.Equal(HardState.Tempered, Hardening.StateOf(g.Anna.Inventory[0]), "Abnutzen lässt es gehärtet");
                 g.Hold(Done(IronSword), 3);
                 g.Anna.Drop(true);
                 g.Wait(() => g.Server.LyingForTest().Any(x => x.Item == Done(IronSword)), "am Boden wie in der Hand");
@@ -958,15 +954,15 @@ public static class HardeningTests
             }
             using (var g = new Game(dir))
             {
-                Assert.True(g.Slot(chest, 0) == Done(SteelPick) && g.Slot(chest, 1) == Hard(IronHammer, cracked: true), "die Truhe hat beides behalten");
+                Assert.True(g.Slot(chest, 0) == Done(SteelPick) && g.Slot(chest, 1) == Hard(IronHammer), "die Truhe hat beides behalten");
                 g.Wait(() => g.Have(IronSword) >= 1, "Gepäck geladen"); // das zweite lag nebenan
-                Assert.True(g.Anna.Inventory.Snapshot().Any(x => x == Done(IronSword)) && g.Anna.Inventory.Snapshot().Any(x => x.Id == SteelPick && x.Data > 0 && Hardening.StateOf(x) == HardState.Hardened), "auch im Gepäck");
+                Assert.True(g.Anna.Inventory.Snapshot().Any(x => x == Done(IronSword)) && g.Anna.Inventory.Snapshot().Any(x => x.Id == SteelPick && x.Data > 0 && Hardening.StateOf(x) == HardState.Tempered), "auch im Gepäck");
             }
         }
         finally { MechanicsTests.Cleanup(dir); }
     }
 
-    /// <summary>Die Fehlwege auf dem Server: zu kalt, zu heiß, ohne Anlassen, zu heiß angelassen, von vorn.</summary>
+    /// <summary>Die Fehlwege auf dem Server: zu kalt, zersprungen, zu heiß angelassen, dazu Anlassen in Esse und Backofen.</summary>
     [Test]
     public static void WhatGoesWrongCanBeDoneAgain()
     {
@@ -974,6 +970,7 @@ public static class HardeningTests
         BlockPos pool = g.Feet.Offset(3, -1, 0), forge = g.Feet.Offset(-2, 0, 0), stove = g.Feet.Offset(0, 0, 3);
         g.Set((pool, BlockIds.Water), (forge, BlockIds.Forge), (stove, BlockIds.ClayOven));
         g.Tongs(true);
+        ushort blade = Blade(SteelSword), pickHead = Blade(SteelPick), hammerHead = Blade(IronHammer), shortBlade = Blade(IronSword);
         ItemStack Dip(ItemStack s)
         {
             g.Hold(s);
@@ -981,43 +978,56 @@ public static class HardeningTests
             g.Wait(() => g.Anna.Inventory[0].Id == s.Id && Heat.Of(g.Anna.Inventory[0]) <= Heat.Ambient, "abgekühlt");
             return g.Anna.Inventory[0];
         }
-        Assert.Equal(new ItemStack(SteelSword, 1), Dip(Hot(SteelSword, 600)), "zu kalt abgeschreckt: wie vorher");
+        Assert.Equal(new ItemStack(blade, 1), Dip(Hot(blade, 600)), "zu kalt abgeschreckt: wie vorher");
+        var hard = Dip(Hot(blade, 900));
+        Assert.Equal(HardState.Quenched, Hardening.StateOf(hard), "gehärtet");
         g.Heard.Clear();
-        var cracked = Dip(Hot(SteelSword, 1250));
-        Assert.True(Hardening.IsCracked(cracked) && Hardening.StateOf(cracked) == HardState.Brittle, "zu heiß: hart, aber rissig");
-        g.Wait(() => g.Heard.Contains(Sound.QuenchCrack), "man hört den Riss");
+        g.Server.QuenchRollForTest = 0;
+        g.Hold(Heat.With(hard, 900));
+        g.Anna.UseBlock(pool);
+        g.Wait(() => g.Anna.Inventory[0].IsEmpty && g.Heard.Contains(Sound.QuenchCrack) && g.Chats.Any(c => c.Contains("zerspringt")), "beim zweiten Mal zersprungen");
+        g.Server.QuenchRollForTest = 0.99;
 
         // Hineingeworfen wird es genauso hart
         g.Hold(ItemStack.Empty);
-        g.Server.DropItemForTest(pool.Center + new Vec3d(0, 0.4, 0), Hot(SteelPick, 880));
-        g.Wait(() => g.Server.LyingForTest().Any(x => x.Item.Id == SteelPick && Heat.Of(x.Item) <= Heat.Ambient && x.Item == Hard(SteelPick)) || g.Anna.Inventory.Snapshot().Any(x => x == Hard(SteelPick)), "im Wasser hart geworden");
+        g.Server.DropItemForTest(pool.Center + new Vec3d(0, 0.4, 0), Hot(pickHead, 880));
+        g.Wait(() => g.Server.LyingForTest().Any(x => x.Item.Id == pickHead && Heat.Of(x.Item) <= Heat.Ambient && x.Item == Hard(pickHead)) || g.Anna.Inventory.Snapshot().Any(x => x == Hard(pickHead)), "im Wasser hart geworden");
 
-        // In der Glut der Esse geht die Härte verloren, dann lässt es sich neu härten
-        g.Server.PutInContainerForTest(forge, ContainerRules.ForgeHeatSlot, Done(SteelSword));
+        // In der Glut der Esse bleibt die Härte, nur der Anlassversuch ist verloren
+        g.Server.PutInContainerForTest(forge, ContainerRules.ForgeHeatSlot, Hard(blade));
         g.Wait(() =>
         {
             g.Server.SetFireTemperatureForTest(forge, 870);
             return Heat.Of(g.Slot(forge, ContainerRules.ForgeHeatSlot)) > 820;
         }, "glüht wieder", 60000);
-        Assert.Equal(HardState.Plain, Hardening.StateOf(g.Slot(forge, ContainerRules.ForgeHeatSlot)), "die Härte ist weg");
-        Assert.True(Hardening.StateOf(Dip(g.Slot(forge, ContainerRules.ForgeHeatSlot))) == HardState.Brittle, "und wieder hart");
+        var glowing = g.Slot(forge, ContainerRules.ForgeHeatSlot);
+        Assert.True(Hardening.Quenches(glowing) == 1 && !Hardening.Tempering(glowing), "noch gehärtet, nicht angelaufen");
+        Assert.Equal(2, Hardening.Quenches(Dip(glowing)), "und noch einmal abgeschreckt");
         g.Server.PutInContainerForTest(forge, ContainerRules.ForgeHeatSlot, ItemStack.Empty);
 
-        // Niedrige Glut der Esse und Backofen lassen ebenso an
-        g.Server.PutInContainerForTest(forge, ContainerRules.ForgeHeatSlot, Hard(IronSword));
+        // Niedrige Glut der Esse und Backofen lassen ebenso an; fertig ist es, wenn es an der Luft ausgekühlt ist
+        void CoolOff(ItemStack piece)
+        {
+            g.Server.SetSlotForTest("Anna", 7, Heat.With(piece, 62));
+            g.Wait(() => g.Anna.Inventory[7].Id == piece.Id && Hardening.StateOf(g.Anna.Inventory[7]) == HardState.Tempered, "angelassen", 30000);
+        }
+        g.Server.PutInContainerForTest(forge, ContainerRules.ForgeHeatSlot, Hard(shortBlade));
         g.Wait(() =>
         {
             g.Server.SetFireTemperatureForTest(forge, 300);
-            return Hardening.StateOf(g.Slot(forge, ContainerRules.ForgeHeatSlot)) == HardState.Hardened;
-        }, "in niedriger Glut angelassen", 60000);
-        g.Hold(Hard(IronHammer));
+            return Hardening.Tempering(g.Slot(forge, ContainerRules.ForgeHeatSlot));
+        }, "in niedriger Glut angelaufen", 60000);
+        CoolOff(g.Slot(forge, ContainerRules.ForgeHeatSlot));
+        g.Server.PutInContainerForTest(forge, ContainerRules.ForgeHeatSlot, ItemStack.Empty);
+        g.Hold(Hard(hammerHead));
         g.Anna.UseBlock(stove, sneak: true);
-        g.Wait(() => g.Slot(stove, Baking.FirstSlot).Id == IronHammer, "im Backofen");
+        g.Wait(() => g.Slot(stove, Baking.FirstSlot).Id == hammerHead, "im Backofen");
         g.Wait(() =>
         {
-            g.Server.HeatOvenForTest(stove, 600);
-            return Hardening.StateOf(g.Slot(stove, Baking.FirstSlot)) == HardState.Hardened;
-        }, "im Backofen angelassen", 60000);
+            g.Server.HeatOvenForTest(stove, 300);
+            return Hardening.Tempering(g.Slot(stove, Baking.FirstSlot));
+        }, "im Backofen angelaufen", 60000);
+        CoolOff(g.Slot(stove, Baking.FirstSlot));
 
         // Der Schmiedehammer in der Hand bleibt beim Rechtsklick auf die Esse in der Hand
         g.Server.PutInContainerForTest(forge, ContainerRules.ForgeHeatSlot, ItemStack.Empty);

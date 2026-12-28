@@ -64,6 +64,9 @@ public sealed class PlayerData
     /// <summary>Das Bett, in dem der Spieler zuletzt geschlafen hat (x, y, z); dort steht er nach dem Tod wieder auf. Fehlt in älteren Spielständen.</summary>
     public int[]? Bed { get; set; }
 
+    /// <summary>Müdigkeit 0 bis 12 (fehlt in Spielständen davor: ausgeschlafen).</summary>
+    public float? Tiredness { get; set; }
+
     /// <summary>Angezogene Rüstung (fehlt in Spielständen vor Meilenstein 4).</summary>
     public List<SlotData>? Armor { get; set; }
 

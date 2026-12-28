@@ -32,12 +32,12 @@ public static class KitchenTests
         // Die Reihenfolge der Felder ist egal
         Assert.Equal(meat.Mix, Cooking.Evaluate([S(ItemIds.Onion), S(ItemIds.RawMeat), S(ItemIds.Carrot), S(ItemIds.RawMeat)]).Mix, "gleiche Zutaten, gleiches Gericht");
 
-        // Brei aus vier Sachen und drei Gruppen: 10 % mehr Ernährung, die Sättigung bleibt die Summe
-        var porridge = Cooking.Evaluate([S(ItemIds.Wheat), S(ItemIds.Rye), S(ItemIds.Quark), S(ItemIds.Berries)]);
-        Assert.True(porridge.Meal == MealKind.Porridge, $"Brei mit Quark und Beeren ({porridge.Problem})");
+        // Brei aus vier Sachen und drei Gruppen: jede Gruppe bringt ihr Eigenes, die Sättigung ist die Summe
+        var porridge = Cooking.Evaluate([S(ItemIds.Wheat), S(ItemIds.Rye), S(ItemIds.Carrot), S(ItemIds.Berries)]);
+        Assert.True(porridge.Meal == MealKind.Porridge, $"Brei mit Möhre und Beeren ({porridge.Problem})");
         var p = Cooking.NourishmentOf(new ItemStack(Cooking.BowlMeal(MealKind.Porridge), 1, 0, porridge.Mix));
-        Assert.True(Near(p.Satiety, 750) && Near(Group(p, FoodGroup.Grain), 528) && Near(Group(p, FoodGroup.Dairy), 165) && Near(Group(p, FoodGroup.Fruit), 132),
-            $"Zuschlag ab drei Gruppen ({p.Satiety}, {Group(p, FoodGroup.Grain)})");
+        Assert.True(Near(p.Satiety, 750) && Near(Group(p, FoodGroup.Grain), 480) && Near(Group(p, FoodGroup.Vegetable), 150) && Near(Group(p, FoodGroup.Fruit), 120),
+            $"kein Zuschlag für viele Gruppen ({p.Satiety}, {Group(p, FoodGroup.Grain)})");
 
         var eggs = Cooking.Evaluate([S(ItemIds.Egg), S(ItemIds.Egg), S(ItemIds.Cheese), S(ItemIds.Carrot)]);
         Assert.True(eggs.Meal == MealKind.ScrambledEggs && Cooking.DishName(new ItemStack(Cooking.BowlMeal(MealKind.ScrambledEggs), 1, 0, eggs.Mix)) == "Rührei mit Möhre und Käse",
@@ -58,16 +58,13 @@ public static class KitchenTests
     }
 
     [Test]
-    public static void MilkGoesIntoThePotByTheBucket()
+    public static void MilkStaysOutOfThePot()
     {
+        // Wie in Vintage Story kommt Milch in kein Gericht
         var bucket = Barrels.Bucket(ItemIds.MilkLiquid, 5);
-        var soup = Cooking.Evaluate([S(ItemIds.Carrot, 3), S(ItemIds.Onion, 3), S(ItemIds.Wheat, 3), bucket]);
-        Assert.True(soup.Meal == MealKind.VegetableStew && soup.Servings == 3, $"Gemüseeintopf mit Milch ({soup.Problem})");
-        var n = Cooking.NourishmentOf(new ItemStack(Cooking.BowlMeal(MealKind.VegetableStew), 1, 0, soup.Mix));
-        Assert.True(Near(n.Satiety, 690) && Group(n, FoodGroup.Dairy) > 0, $"Milch zählt mit ({n.Satiety})");
-        Assert.True(Cooking.Evaluate([S(ItemIds.Carrot, 3), S(ItemIds.Onion, 3), Barrels.Bucket(ItemIds.MilkLiquid, 2)]).Meal is null, "zu wenig Milch für drei Portionen");
-        Assert.True(Cooking.Evaluate([bucket]).Meal is null, "Milch allein ist kein Gericht");
-        Assert.Equal(1, ContainerRules.SlotLimit(ContainerKind.Campfire, ItemIds.BucketMilk, Casting.ContentFirst), "Eimer stapeln sich nicht");
+        var soup = Cooking.Evaluate([S(ItemIds.Carrot, 3), S(ItemIds.Onion, 3), bucket]);
+        Assert.True(soup.Meal is null && !Cooking.IsIngredient(ItemIds.BucketMilk), $"Gemüseeintopf mit Milch ({soup.Problem})");
+        Assert.Equal(1, ContainerRules.SlotLimit(ContainerKind.Campfire, ItemIds.BucketHoney, Casting.ContentFirst), "Eimer stapeln sich nicht");
 
         // Ins Lager: verschiedene Gerichte bleiben verschieden
         var chest = new BlockContainer(default, ContainerKind.Chest);
@@ -101,11 +98,11 @@ public static class KitchenTests
                 server.PutInContainerForTest(fire, Casting.ContentFirst, S(ItemIds.Wheat, 2));
                 server.PutInContainerForTest(fire, Casting.ContentFirst + 1, S(ItemIds.Rye, 2));
                 server.PutInContainerForTest(fire, Casting.ContentFirst + 2, S(ItemIds.Berries, 2));
-                server.PutInContainerForTest(fire, Casting.ContentFirst + 3, Barrels.Bucket(ItemIds.MilkLiquid, 5));
+                server.PutInContainerForTest(fire, Casting.ContentFirst + 3, Barrels.Bucket(ItemIds.HoneyLiquid, 5));
                 server.LightForTest(fire);
                 Assert.Eventually(() => server.ContainerSlotsForTest(fire) is { } s && Cooking.IsPotMeal(s[ContainerRules.OutputSlot].Id), Pump, "gekocht", 30000);
                 var slots = server.ContainerSlotsForTest(fire)!;
-                Assert.True(slots[Casting.ContentFirst + 3] is { Id: ItemIds.BucketMilk } left && Barrels.LitersIn(left) == 3, "der Eimer behält 3 von 5 Litern");
+                Assert.True(slots[Casting.ContentFirst + 3] is { Id: ItemIds.BucketHoney } left && Barrels.LitersIn(left) == 4, "der Eimer behält 4 von 5 Litern");
                 Assert.True(slots[Casting.ContentFirst].IsEmpty && slots[ContainerRules.InputSlot].IsEmpty, "Zutaten verkocht");
 
                 server.SetSlotForTest("Anna", 0, S(ItemIds.Bowl, 2));
@@ -115,19 +112,19 @@ public static class KitchenTests
                 Assert.Eventually(() => a.Inventory.Snapshot().Any(x => Cooking.IsBowlMeal(x.Id)), Pump, "Portion geschöpft");
                 int at = Array.FindIndex(a.Inventory.Snapshot(), x => Cooking.IsBowlMeal(x.Id));
                 var bowl = a.Inventory[at];
-                Assert.True(bowl.Extra != 0 && Cooking.DishName(bowl) == "Brei mit Dinkel, Roggen, Beeren und Milch", $"die Schüssel kennt ihre Zutaten ({Cooking.DishName(bowl)})");
-                Assert.True(ItemRegistry.Describe(bowl).Contains("Milch") && ItemRegistry.Describe(bowl).Contains("+750"), ItemRegistry.Describe(bowl));
+                Assert.True(bowl.Extra != 0 && Cooking.DishName(bowl) == "Brei mit Dinkel, Roggen, Beeren und Honig", $"die Schüssel kennt ihre Zutaten ({Cooking.DishName(bowl)})");
+                Assert.True(ItemRegistry.Describe(bowl).Contains("Honig") && ItemRegistry.Describe(bowl).Contains("+680"), ItemRegistry.Describe(bowl));
                 a.UseBlock(fire); // zweite Portion bleibt für nach dem Neustart
                 Assert.Eventually(() => a.Inventory.Snapshot().Count(x => Cooking.IsBowlMeal(x.Id)) == 2, Pump, "zweite Portion");
 
                 a.SendChat("/satt 300");
                 Assert.Eventually(() => a.Stats!.Satiety < 301, Pump, "hungrig");
-                float dairy = a.Stats!.Nutrients[(int)FoodGroup.Dairy], grain = a.Stats.Nutrients[(int)FoodGroup.Grain], fruit = a.Stats.Nutrients[(int)FoodGroup.Fruit];
+                float grain = a.Stats!.Nutrients[(int)FoodGroup.Grain], fruit = a.Stats.Nutrients[(int)FoodGroup.Fruit];
                 a.SelectSlot(at);
                 a.Eat();
-                Assert.Eventually(() => a.Stats!.Satiety > 980, Pump, "gegessen: 750 Sättigung");
-                Assert.True(a.Stats!.Nutrients[(int)FoodGroup.Dairy] > dairy + 150 && a.Stats.Nutrients[(int)FoodGroup.Grain] > grain + 515
-                            && a.Stats.Nutrients[(int)FoodGroup.Fruit] > fruit + 120, "drei Gruppen auf einmal, auch Milch");
+                Assert.Eventually(() => a.Stats!.Satiety > 910, Pump, "gegessen: 680 Sättigung");
+                Assert.True(a.Stats!.Nutrients[(int)FoodGroup.Grain] > grain + 465
+                            && a.Stats.Nutrients[(int)FoodGroup.Fruit] > fruit + 185, "Getreide und Obst, auch der Honig");
                 kept = a.Inventory.Snapshot().First(x => Cooking.IsBowlMeal(x.Id));
             }
 
@@ -257,14 +254,15 @@ public static class KitchenTests
             server.SetBlocks(blocks.ToArray());
             Assert.Eventually(() => a.World.GetBlock(cellar) == BlockIds.Vessel && a.World.GetBlock(barrel) == BlockIds.Barrel, Pump, "aufgebaut");
 
-            server.PutInContainerForTest(barrel, Barrels.LiquidSlot, S(ItemIds.MilkLiquid, 11));
-            Assert.Eventually(() => server.ContainerSlotsForTest(barrel) is { } s && s[Barrels.LiquidSlot].Count == 11 && server.CuringForTest(barrel) is { Progress: > 0 }, Pump, "die Milch steht");
+            server.PutInContainerForTest(barrel, Barrels.LiquidSlot, S(ItemIds.MilkLiquid, 26));
+            server.PutInContainerForTest(barrel, Barrels.InputSlot, S(ItemIds.PickledVegetables, 2));
+            Assert.Eventually(() => server.ContainerSlotsForTest(barrel) is { } s && s[Barrels.LiquidSlot].Count == 26 && server.CuringForTest(barrel) is { Progress: > 0 }, Pump, "die Milch steht");
             server.PassDaysForTest(Dairy.CurdHours / 24 - 0.5);
             Thread.Sleep(300);
             Assert.True(server.BarrelForTest(barrel) is { Output.IsEmpty: true }, "nach zweieinhalb Tagen noch Milch");
             server.PassDaysForTest(0.55);
-            Assert.Eventually(() => server.BarrelForTest(barrel) is { Output: { Id: ItemIds.Quark, Count: 5 }, Liquid: { Count: 1 } }, Pump,
-                "aus 11 l Milch werden 5 Quark, 1 l bleibt");
+            Assert.Eventually(() => server.BarrelForTest(barrel) is { Output: { Id: ItemIds.Quark, Count: 4 }, Liquid: { Count: 1 }, Input: { Count: 1 } }, Pump,
+                "aus 25 l Milch und einem Eingelegten werden 4 Quark, 1 l und ein Eingelegtes bleiben");
 
             server.PutInContainerForTest(cellar, 0, S(ItemIds.CheeseYoung, 4));
             server.PutInContainerForTest(outside, 0, S(ItemIds.CheeseYoung, 4));

@@ -37,10 +37,10 @@ public static partial class FishTests
     }
 
     [Test]
-    public static void RawFishSpoilsFasterThanMeat()
+    public static void RawFishSpoilsAsFastAsMeat()
     {
         double fish = Farming.ShelfLifeDays(ItemIds.RawFillet), meat = Farming.ShelfLifeDays(ItemIds.RawMeat);
-        Assert.True(fish > 0 && fish < meat, $"roher Fisch {fish:0.0} Tage, Fleisch {meat:0.0}");
+        Assert.True(fish > 0 && fish == meat, $"wie in Vintage Story: roher Fisch {fish:0.0} Tage, Fleisch {meat:0.0}");
         Assert.True(Fishes.All.All(f => Farming.ShelfLifeDays(f.Item) == fish), "ganz oder zerlegt gleich lang: Zerlegen macht ihn nicht frischer");
         Assert.True(Farming.ShelfLifeDays(ItemIds.FriedFillet) > meat, "gebraten hält er länger");
         Assert.True(!Farming.IsPerishable(ItemIds.FishBones), "Gräten halten");
@@ -52,7 +52,7 @@ public static partial class FishTests
     {
         ItemStack S(ushort id, int n = 1) => new(id, n);
         Assert.Equal(ItemIds.FriedFillet, Cooking.Single(ItemIds.RawFillet).Output, "braten");
-        Assert.True(ItemRegistry.Get(ItemIds.FriedFillet).IsFood && !ItemRegistry.Get(ItemIds.RawFillet).IsFood, "erst gebraten macht er satt");
+        Assert.True(ItemRegistry.Get(ItemIds.FriedFillet).Food!.Satiety > ItemRegistry.Get(ItemIds.RawFillet).Food!.Satiety, "gebraten macht er doppelt so satt wie roh");
 
         string Dish(params ushort[] ids) => Cooking.DishName(new ItemStack(Cooking.BowlMeal(MealKind.MeatStew), 1, 0, Cooking.Mix(ids)));
         var pot = Cooking.Evaluate([S(ItemIds.RawFillet, 2), S(ItemIds.RawFillet, 2), S(ItemIds.Carrot, 2), default]);

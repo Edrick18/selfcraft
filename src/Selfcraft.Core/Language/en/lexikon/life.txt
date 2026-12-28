@@ -1,3 +1,6 @@
+# {0} Sleeping.MostTired * s.Efficiency:0.0
+{0} h
+	=
 ja
 	Yes
 ja, hält nur eine Nacht
@@ -10,13 +13,15 @@ Schlafplatz
 	Sleeping place
 wärmt
 	Warmth
+Schlaf bis
+	Sleep up to
 Wiedereinstieg
 	Respawn
 Schlafen
 	Sleeping
-# {0} Sleeping.TimeScale:0
-Schlafen überbrückt die Nacht: Solange alle lebenden Spieler schlafen, läuft die Zeit {0}-mal so schnell. Öfen und Maschinen laufen dabei mit: Sie kommen so weit voran und brauchen so viel Brennstoff wie in derselben Zeit im Wachen.
-	Sleeping gets you through the night: while all living players are asleep, time runs {0} times as fast. Furnaces and machines keep pace: they get as far and need as much fuel as they would in the same amount of time while you are awake.
+# {0} Sleeping.TiredEnough / Sleeping.TirednessPerHour:0, {1} Sleeping.TimeScale:0
+Schlafen geht nur, wenn man müde ist: nach etwa {0} Stunden auf den Beinen, bei Tag wie bei Nacht. Solange alle lebenden Spieler schlafen, läuft die Zeit {1}-mal so schnell. Öfen und Maschinen laufen dabei mit: Sie kommen so weit voran und brauchen so viel Brennstoff wie in derselben Zeit im Wachen.
+	You can only sleep when you are tired: after about {0} hours on your feet, by day or by night. While all living players are asleep, time runs {1} times as fast. Furnaces and machines keep pace: they get as far and need as much fuel as they would in the same amount of time while you are awake.
 Säcke und Betten sind zwei Blöcke lang und liegen in Blickrichtung. Sie brauchen zwei freie Blöcke hintereinander auf festem Grund.
 	Sleeping bags and beds are two blocks long and lie in the direction you are looking. They need two free blocks in a row on solid ground.
 Stockbetten brauchen darüber ebenfalls Platz und haben zwei Liegen.
@@ -30,10 +35,10 @@ Rechtsklick auf den Schlafplatz legt dich hin.
 Zum Aufstehen eine Bewegungstaste, die Leertaste, Umschalt oder eine Maustaste drücken (erst loslassen, dann drücken).
 	To get up, press a movement key, Space, Shift or a mouse button (let go first, then press).
 # {0} Sleeping.DangerRange:0, {1} Sleeping.WakeHungry:0
-Nicht möglich, solange es hell ist, der Platz besetzt ist, Gefahr in {0} Blöcken Nähe lauert, die Sättigung unter {1} liegt oder dir zu kalt ist.
-	You cannot sleep while it is light, the place is taken, danger lurks within {0} blocks, your satiety is below {1} or you are too cold.
-Man wacht auf am Morgen, mit leerem Magen, bei großer Kälte, bei Gefahr oder wenn der Schlafplatz weg ist.
-	You wake up in the morning, on an empty stomach, in severe cold, when danger is near or when the sleeping place is gone.
+Nicht möglich, solange du nicht müde bist, der Platz besetzt ist, Gefahr in {0} Blöcken Nähe lauert, die Sättigung unter {1} liegt oder dir zu kalt ist.
+	You cannot sleep as long as you are not tired, the place is taken, danger lurks within {0} blocks, your satiety is below {1} or you are too cold.
+Man wacht auf, wenn man ausgeschlafen ist, je besser der Platz, desto länger (Spalte „Schlaf bis“, bei voller Müdigkeit), außerdem mit leerem Magen, bei großer Kälte, bei Gefahr oder wenn der Schlafplatz weg ist.
+	You wake up when you are rested, later the better the place is (column "Sleep up to", when fully tired), and also on an empty stomach, in severe cold, when danger is near or when the sleeping place is gone.
 Im Schlaf zehrt man weniger, heilt je nach Schlafplatz schneller, und der Platz wärmt.
 	While asleep you get hungry more slowly and heal faster, depending on the sleeping place, and the place keeps you warm.
 Wer in einem Bett mit „ja“ in der Tabelle schläft, steht nach dem Tod dort wieder auf. Ist das Bett weg oder zugebaut, beginnt man am Weltanfang.
@@ -200,8 +205,8 @@ Nass frierst du eher: Durchnässt fühlt es sich bis zu {0} °C kälter an, beim
 # {0} WetRules.DryHours:0
 Du trocknest auch, während es regnet. Ohne neue Nässe bist du nach etwa {0} Spielstunde trocken, am Feuer doppelt so schnell.
 	You dry even while it is raining. With nothing new soaking you, you are dry after about {0} game hour, twice as fast by a fire.
-# {0} N(ItemIds.StrawHat), {1} N(ItemIds.BeeHat), {2} N(ItemIds.FurHat)
-Ein {0} oder ein {1} hält den Regen fast ganz ab, eine {2} zur Hälfte.
-	A {0} or a {1} keeps off almost all of the rain, a {2} half of it.
+# {0} string.Join(", ", new[] { ItemIds.Poncho, ItemIds.StrawHat, …
+Kleidung hält Regen ab, das beste Stück zählt: {0}.
+	Clothing keeps off rain, the best piece counts: {0}.
 Wie nass du bist, steht im Charakterfenster (~character~).
 	The character window (~character~) shows how wet you are.

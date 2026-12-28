@@ -67,7 +67,7 @@ public static partial class Models
     {
         var (state, glow) = Hardening.SplitLook(look);
         if (ToolMetal(itemId) is not { } metal || look == 0) return BuildTool(itemId);
-        if (glow == 0 && state == HardState.Hardened) return BuildTool(itemId, tempered: true);
+        if (glow == 0 && state == HardState.Tempered) return BuildTool(itemId, tempered: true);
         int head = ToolMaterials.SurfaceTile(metal), edge = ToolMaterials.EdgeTile(metal);
         int Seen(int tile) => tile != head && tile != edge ? tile : glow > 0 ? GlowTile(glow) : HardTile(metal, tile == edge ? 1 : 0);
         return BuildTool(itemId)?.Select(b => b with { Tile = Seen(b.Tile), EndTile = Seen(b.EndTile), TopTile = Seen(b.TopTile) }).ToList();

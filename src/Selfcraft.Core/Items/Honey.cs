@@ -15,7 +15,7 @@ public static class Honey
     private static readonly string[] Names = ["Wiesenhonig", "Heidehonig", "Lavendelhonig", "Obstblütenhonig", "Kornblumenhonig"];
 
     /// <summary>Was eine Wabe roh gegessen sättigt.</summary>
-    public const float CombSatiety = 70;
+    public const float CombSatiety = 300;
 
     /// <summary>
     /// Was eine Wabe oder eine Portion Marmelade zusätzlich tut: Wiesenhonig sättigt etwas mehr, Heidehonig wärmt, Lavendelhonig heilt ein wenig, von

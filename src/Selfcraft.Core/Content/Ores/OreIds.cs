@@ -19,7 +19,8 @@ public static class OreIds
     // ---------------- Barren der Legierungen und Metalle ohne Werkzeug ----------------
 
     public const ushort NickelIngot = FirstItem + 20, ElectrumIngot = FirstItem + 21, CupronickelIngot = FirstItem + 22, MolybdochalkosIngot = FirstItem + 23,
-        SilverSolder = FirstItem + 24, LeadSolder = FirstItem + 25;
+        SilverSolder = FirstItem + 24, LeadSolder = FirstItem + 25,
+        ZincIngot = FirstItem + 26, BismuthIngot = FirstItem + 27;
 
     // ---------------- Schamotte ----------------
 
@@ -33,6 +34,24 @@ public static class OreIds
     // ---------------- Prospektierhacken ----------------
 
     public const ushort Pick0 = FirstItem + 40;
+
+    /// <summary>Unter- und Oberteil des Eisenambosses (Vintage Story: am Bronzeamboss geschmiedet, dann verschweißt).</summary>
+    public const ushort IronAnvilBase = FirstItem + 60, IronAnvilTop = FirstItem + 61;
+
+    /// <summary>Arme, reiche und ergiebige Klumpen von Zinkblende, Wismutglanz und Chromit (je drei, <see cref="GradedOres"/>).</summary>
+    public const ushort GradedLump0 = FirstItem + 70;
+
+    /// <summary>
+    /// Klumpen von Quarz mit Silber, silberhaltigem Bleiglanz, Nickel-, Ilmenit- und Rhodochrositerz (je vier Güten, arm bis ergiebig;
+    /// der Bleiglanz hat nur arm und mittel, seine zwei Plätze dahinter bleiben leer).
+    /// </summary>
+    public const ushort MineralLump0 = FirstItem + 80;
+
+    /// <summary>Zementationsofen wie in Vintage Story (<see cref="CoffinFurnace"/>): Steinsarg, glühend, sein Deckel und der Rost.</summary>
+    public const ushort StoneCoffin = FirstBlock + 140, StoneCoffinLit = FirstBlock + 141, StoneCoffinLid = FirstBlock + 142, FireGrating = FirstBlock + 143;
+
+    /// <summary>Die Erze von <see cref="GradedOres"/> in den drei anderen Güten.</summary>
+    public const ushort Graded0 = FirstBlock + 100;
 
     /// <summary>Metall je Hacke, in der Reihenfolge der Kennungen.</summary>
     public static readonly Metal[] PickMetals = [Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel, Metal.Gold, Metal.Silver, Metal.BlackBronze, Metal.MeteoricIron];
@@ -62,7 +81,7 @@ public static class OreIds
         GraphiteOre = FirstBlock + 29, CorundumOre = FirstBlock + 30, FluoriteOre = FirstBlock + 31, DiamondOre = FirstBlock + 32, EmeraldOre = FirstBlock + 33,
         PeridotOre = FirstBlock + 34, Meteorite = FirstBlock + 35;
 
-    public static bool IsOreBlock(ushort block) => block >= SilverQuartz && block <= Meteorite;
+    public static bool IsOreBlock(ushort block) => GradedOres.BaseOf(block) is var ore && ore >= SilverQuartz && ore <= Meteorite;
 
     // ---------------- Lose Stücke und Ofenwände ----------------
 

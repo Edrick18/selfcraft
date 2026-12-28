@@ -31,10 +31,10 @@ public partial class Probe
         ushort iron = Metals.Ingot(Metal.Iron), sword = Metals.Tool(Metal.Steel, MetalTool.Sword), pick = Metals.Tool(Metal.Steel, MetalTool.Pickaxe), axe = Metals.Tool(Metal.Iron, MetalTool.Axe),
             hammer = Metals.Tool(Metal.Steel, MetalTool.Hammer), knife = Metals.Tool(Metal.Iron, MetalTool.Knife), chisel = Chisels.Of(Metal.Steel);
         ItemStack Plain(ushort id) => new(id, 1);
-        ItemStack Hard(ushort id) => Hardening.With(new ItemStack(id, 1), HardState.Brittle, false);
-        ItemStack Done(ushort id) => Hardening.With(new ItemStack(id, 1), HardState.Hardened, false);
+        ItemStack Hard(ushort id) => Hardening.With(new ItemStack(id, 1), HardState.Quenched);
+        ItemStack Done(ushort id) => Hardening.With(new ItemStack(id, 1), HardState.Tempered);
         ItemStack Hot(ushort id, double t) => Heat.With(new ItemStack(id, 1), t);
-        byte brittle = Hardening.LookOf(HardState.Brittle, 0), done = Hardening.LookOf(HardState.Hardened, 0);
+        byte brittle = Hardening.LookOf(HardState.Quenched, 0), done = Hardening.LookOf(HardState.Tempered, 0);
 
         // ---- Bühne: links ein Becken, rechts die Schmiede, hinten eine Wand mit Werkzeugwänden
         BlockPos barrel = P(0, 0, -3), forge = P(3, 0, -4), anvil = P(5, 0, -3), fire = P(3, 0, -1);
@@ -106,11 +106,11 @@ public partial class Probe
         // ---- Abschrecken im Fass, mit der Maus
         server.SetOffHandForTest("Probe", new ItemStack(ItemIds.SteelTongs, 1));
         LookFrom(s, V(0.3, 0, -1.2), V(0.05, 0.85, -3));
-        await HandTo(s, 0, Hot(sword, 905));
+        await HandTo(s, 0, Hot(Selfcraft.Core.Content.ToolHeads.HeadOf(sword), 905)); // abschrecken lässt sich nur die Klinge ohne Stiel
         await Until(() => s.Player.HandLooks(Hardening.LookOf(HardState.Plain, 3)), 2, "die Klinge glüht orange in der Zange");
         Shot("haerten_20_klinge_glueht");
         await RightClickOnce(sneak: false);
-        await Until(() => Hardening.StateOf(s.Client.Inventory[0]) == HardState.Brittle && s.Particles.SteamClouds > 0, 3, "abgeschreckt");
+        await Until(() => Hardening.StateOf(s.Client.Inventory[0]) == HardState.Quenched && s.Particles.SteamClouds > 0, 3, "abgeschreckt");
         Shot("haerten_21_fass_b");
         await Seconds(0.35);
         Shot("haerten_22_fass_c");
@@ -122,10 +122,10 @@ public partial class Probe
 
         // ---- In offenes Wasser getaucht, mit der Maus
         LookFrom(s, V(-3.9, 0, -0.4), V(-4, -0.2, -2.7));
-        await HandTo(s, 1, Hot(pick, 900));
+        await HandTo(s, 1, Hot(Selfcraft.Core.Content.ToolHeads.HeadOf(pick), 900));
         await Until(() => s.Player.Target is { } t && BlockRegistry.IsLiquid(At(t.Block)), 2, "das Wasser ist anvisiert");
         await RightClickOnce(sneak: false);
-        await Until(() => Hardening.StateOf(s.Client.Inventory[1]) == HardState.Brittle, 3, "im Becken abgeschreckt");
+        await Until(() => Hardening.StateOf(s.Client.Inventory[1]) == HardState.Quenched, 3, "im Becken abgeschreckt");
         Shot("haerten_24_becken");
         await Seconds(1.5);
 
@@ -230,12 +230,12 @@ public partial class Probe
         server.PutInContainerForTest(fire, ContainerRules.FuelSlot, new ItemStack(ItemIds.Firewood, 12));
         server.LightCampfireForTest(fire);
         LookFrom(s, V(4.6, 0, 0.6), V(3, 0.7, -1));
-        await HandTo(s, 0, Hard(sword));
+        await HandTo(s, 0, Hard(Selfcraft.Core.Content.ToolHeads.HeadOf(sword)));
         s.Client.UseBlock(fire, sneak: true);
         await Until(() => s.DisplayView.PartsAt(fire) >= 1 && s.Client.Inventory[0].IsEmpty, 4, "die harte Klinge liegt über dem Feuer");
         await Seconds(0.8);
         Shot("haerten_63_anlassen");
-        await Until(() => Hardening.StateOf(server.ContainerSlotsForTest(fire)[ContainerRules.InputSlot]) == HardState.Hardened, 120, "sie läuft an und ist gehärtet");
+        await Until(() => Hardening.Tempering(server.ContainerSlotsForTest(fire)[ContainerRules.InputSlot]), 120, "sie läuft an");
         await Seconds(0.8);
         Shot("haerten_64_angelassen");
         s.Client.UseBlock(fire);

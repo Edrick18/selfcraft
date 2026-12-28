@@ -54,7 +54,7 @@ public sealed class ChemistryPack : ContentPack
         int number = OilRecipe;
         foreach (ushort hide in (ushort[])[ItemIds.Hide, ChemistryItems.SaltedHide])
             for (int count = 4; count >= 1; count--)
-                yield return new Recipe(number++, new ItemStack(ChemistryItems.OiledHide, count), [ItemIds.Tallow, hide])
+                yield return new Recipe(number++, new ItemStack(ChemistryItems.OiledHide, count), [ItemIds.RenderedFat, hide])
                     { Shape = "##", Amounts = [1, count], Exact = true, ByAmount = true };
         // Weiße Farbe aus Borax (dort färbt Borax weiß)
         yield return new Recipe(WhiteRecipe, new ItemStack(ItemIds.DyeOf(Dye.White), DyeItems.PerPigment),
@@ -92,7 +92,7 @@ public sealed class ChemistryPack : ContentPack
         ChemistryItems.SturdyLeather => "Im Kochtopf aus chromgegerbten Häuten und Bienenwachs, je eines zu eins",
         ChemistryItems.ChromeHide => "Geschabte Häute im Kochtopf mit Chromsulfat beizen, je Haut ein Liter",
         ChemistryItems.SaltedHide => "Ein Rohfell mit Salz im Raster. So hält die Haut gut hundert Tage, bis sie verdirbt",
-        ChemistryItems.OiledHide => "Rohe oder gesalzene Häute mit Fett im Raster: ein Stück Fett für bis zu vier. In zwei Tagen trocknet daraus Pelz",
+        ChemistryItems.OiledHide => "Rohe oder gesalzene Häute mit ausgelassenem Fett im Raster: ein Stück für bis zu vier. In zwei Tagen trocknet daraus Pelz",
         ChemistryItems.Pelt => "Gefettetes Rohfell zwei Tage liegen lassen, in der Truhe genügt. Ein Pelz verdirbt nie",
         ChemistryItems.SulfurPowder => "Schwefel in der Mühle oder im Pochwerk mahlen, je Stück zwei",
         ChemistryItems.CrushedChromite => "Chromitbrocken im Pochwerk zerstoßen",
@@ -111,9 +111,9 @@ public sealed class ChemistryPack : ContentPack
 
     public override string? Uses(ushort id) => id switch
     {
-        ItemIds.Hide => "Roh verdirbt es nach sechs Tagen. Mit Salz im Raster hält es, mit Fett wird es zum Pelz. In Kalkwasser oder Boraxlösung legen (2 l je Haut) zum Gerben",
+        ItemIds.Hide => "Roh verdirbt es nach sechs Tagen. Mit Salz im Raster hält es, mit ausgelassenem Fett wird es zum Pelz. In Kalkwasser oder Boraxlösung legen (2 l je Haut) zum Gerben",
         ItemIds.Salt => "Mit einem Rohfell im Raster: gesalzen verdirbt die Haut erst nach Monaten",
-        ItemIds.Tallow => "Fettet rohe und gesalzene Häute ein, daraus wird Pelz",
+        ItemIds.RenderedFat => "Fettet rohe und gesalzene Häute ein, daraus wird Pelz",
         ItemIds.Beeswax => "Im Kochtopf mit chromgegerbten Häuten: robustes Leder",
         ItemIds.Sulfur => "Gemahlen ist es Schwefelpulver für Schwefelsäure",
         ItemIds.Saltpeter => "Mit Schwefelpulver und Wasser im Kochtopf: Schwefelsäure",

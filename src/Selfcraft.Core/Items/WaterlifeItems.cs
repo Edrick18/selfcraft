@@ -59,8 +59,8 @@ public static class WaterlifeItems
     /// <summary>Haltbarkeit (<see cref="Farming.Perish"/>): roh verdirbt es so schnell wie Fisch.</summary>
     public static (double FreshHours, double TransitionHours, double Rot)? Perish(ushort id) => id switch
     {
-        ItemIds.RawCrab or ItemIds.RawMussel or ItemIds.FrogLegs => (24, 12, 1),
-        ItemIds.CookedCrab or ItemIds.CookedMussel or ItemIds.FriedFrogLegs => (96, 24, 1),
+        ItemIds.RawCrab or ItemIds.RawMussel or ItemIds.FrogLegs => (36, 24, 1),
+        ItemIds.CookedCrab or ItemIds.CookedMussel or ItemIds.FriedFrogLegs => (120, 36, 1),
         ItemIds.DriedKelp => (2160, 224, 0.25),
         _ => null,
     };

@@ -598,7 +598,7 @@ public static class IceboxTests
                 g.Hold(Barrels.Bucket(ItemIds.MilkLiquid, 6));
                 g.Anna.UseBlock(side.Offset(0, -1, 0));
                 g.Idle(300);
-                Assert.True(Held() == Barrels.Bucket(ItemIds.MilkLiquid, 6), "Milch kippt man nicht aus Versehen weg");
+                Assert.True(Barrels.LiquidIn(Held().Id) == ItemIds.MilkLiquid && Barrels.LitersIn(Held()) == 6, "Milch kippt man nicht aus Versehen weg"); // ihre Frist trägt der Server inzwischen ein
                 g.Anna.UseBlock(side.Offset(0, -1, 0), sneak: true);
                 g.Wait(() => Line(side) == "6 l Milch", "Milch steht da");
                 g.Hold(S(ItemIds.IceLump, 3));

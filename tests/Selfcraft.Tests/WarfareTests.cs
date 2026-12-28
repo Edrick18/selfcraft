@@ -22,7 +22,7 @@ public static class WarfareTests
             Assert.Equal(form is ToolForm.Halberd or ToolForm.GreatAxe ? 3 : 2, recipe.Ingots, $"{def.Name}: Barren ({recipe.Volume} Würfel)");
             Assert.True(Models.Tool(id) is { Count: >= 3 }, $"{def.Name}: Körper");
             Assert.True(ItemCatalog.Listed.Any(d => d.Id == id), $"{def.Name}: im Nachschlagewerk");
-            Assert.True(ItemCatalog.ProcessesFor(id).Any(p => p.Station == ContainerKind.Anvil && p.InputCount == recipe.Ingots),
+            Assert.True(ItemCatalog.ProcessesFor(Selfcraft.Core.Content.ToolHeads.HeadOf(id)).Any(p => p.Station == ContainerKind.Anvil && p.InputCount == recipe.Ingots),
                 $"{def.Name}: die Liste erklärt das Schmieden");
             Assert.True(ItemCatalog.OtherUses(id).Contains(ToolForms.Note(id)) && ToolForms.Note(id).Length > 0, $"{def.Name}: Erklärung");
 

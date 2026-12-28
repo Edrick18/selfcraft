@@ -82,7 +82,7 @@ public static partial class Lexicon
             LexiconPart.Heading("Wie lange es hält"),
             LexiconPart.Text("Tage im Gepäck, kühl gelagert noch länger:"),
             LexiconPart.Table("Essen|frisch|gebraten|gepökelt oder eingelegt",
-                Row("Fleisch", ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.CuredMeat), Row("Geflügel", ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.CuredMeat),
+                Row("Fleisch", ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.CuredMeat), Row("Geflügel", ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.CuredPoultry),
                 Row("Fisch", ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.CuredFish), Row("Kohl", ItemIds.Cabbage, 0, ItemIds.Sauerkraut),
                 Row("Möhre", ItemIds.Carrot, 0, ItemIds.PickledVegetables), Row("Zwiebel", ItemIds.Onion, 0, ItemIds.PickledVegetables)),
         ];

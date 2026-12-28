@@ -107,9 +107,9 @@ public static class OresTests
     {
         Assert.True(DyeItems.PigmentsOf(Dye.Red).Contains(OreIds.Cinnabar), "Zinnober ist rot");
         Assert.True(DyeItems.PigmentsOf(Dye.Blue).Contains(OreIds.Lapis), "Lapislazuli ist blau");
-        var pot = new[] { S(OreIds.Sylvite, 2), S(ItemIds.BucketWater, 1) };
+        var pot = new[] { S(OreIds.Sylvite, 1), Barrels.Bucket(ItemIds.WaterLiquid, 2) };
         var result = Cooking.Evaluate(pot);
-        Assert.True(result.Product.Id == ItemIds.Potash, $"Pottasche aus Sylvin: {result.Problem}");
+        Assert.True(result.Product is { Id: ItemIds.Potash, Count: 2 }, $"ein Sylvin gibt zwei Pottaschen: {result.Problem}");
     }
 
     [Test]
@@ -120,10 +120,11 @@ public static class OresTests
         List<ItemStack> Drop(ushort block) => BlockDrops.Roll(block, pick, rng);
         for (int i = 0; i < 30; i++)
         {
-            Assert.True(Drop(OreIds.SilverQuartz).Any(s => s.Id == OreIds.SilverNugget && s.Count is >= 3 and <= 5), "Silber im Quarz");
-            Assert.True(Drop(OreIds.NickelOre) is [var n] && n.Count is >= 4 and <= 6, "Nickel wie ein Block in Vintage Story");
+            Assert.True(Drop(OreIds.SilverQuartz)[0] is { Count: 1 or 2 } s && s.Id == OreLumps.Of(OreIds.SilverQuartz)
+                && OreLumps.Chunks(s.Id) == new ItemStack(OreIds.SilverNugget, 3), "Silber im Quarz: Klumpen zu 3 Brocken");
+            Assert.True(Drop(OreIds.NickelOre) is [{ Count: 1 or 2 } n] && OreLumps.Chunks(n.Id) == new ItemStack(OreIds.NickelNugget, 4), "Nickelklumpen zu 4 Brocken");
             var galena = Drop(OreIds.SilverGalena);
-            Assert.True(galena.Any(s => s.Id == OreIds.SilverNugget) && galena.Any(s => s.Id == ItemIds.Galena), "Silber und Blei");
+            Assert.True(galena.Any(d => d.Id == OreLumps.Of(OreIds.SilverGalena)) && galena.Any(d => d.Id == ItemIds.Galena), "Silber und Blei");
             Assert.True(Drop(OreIds.Meteorite) is [var m] && m.Id == OreIds.MeteorChunk && m.Count is >= 2 and <= 6, "Meteorit");
             Assert.True(Drop(OreIds.Chert).Any(s => s.Id == ItemIds.StoneChunk), "Hornstein zerfällt in Brocken");
         }
@@ -194,7 +195,7 @@ public static class OresTests
         OreIds.Chert, OreIds.Phyllite, OreIds.Peridotite, OreIds.BauxiteRock, OreIds.Kimberlite, OreIds.Suevite, OreIds.RedMarble, OreIds.GreenMarble, OreIds.ObsidianRock,
         OreIds.SilverQuartz, OreIds.SilverGalena, OreIds.NickelOre, OreIds.IlmeniteOre, OreIds.RhodochrositeOre, OreIds.CinnabarOre, OreIds.LapisOre, OreIds.OlivineOre,
         OreIds.SylviteOre, OreIds.GraphiteOre, OreIds.CorundumOre, OreIds.FluoriteOre, OreIds.DiamondOre, OreIds.EmeraldOre, OreIds.PeridotOre, OreIds.Meteorite,
-        OreIds.LooseObsidian,
+        OreIds.LooseObsidian, .. Selfcraft.Core.Content.GradedOres.All.Where(OreIds.IsOreBlock),
     ];
 
     private static int Count(TerrainGenerator gen, ushort block, int x, int y, int z)

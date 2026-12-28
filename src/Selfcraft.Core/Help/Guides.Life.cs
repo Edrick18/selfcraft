@@ -15,12 +15,12 @@ public static partial class Lexicon
         // ---------------- Schlafen ----------------
         var spots = Sleeping.Spots.Where(s => !s.Upper).ToArray();
         var spotRows = spots
-            .Select(s => $"{s.Name}|{epochs[s.Epoch]}|{s.Warmth:0} °C|{s.Hunger * 100:0} %|{s.Recovery:0.0}|{(s.SetsSpawn ? "ja" : "nein")}{(s.Reusable ? "" : ", hält nur eine Nacht")}")
-            .Prepend("Schlafplatz|Zeit|wärmt|Hunger|Heilung|Wiedereinstieg").ToArray();
+            .Select(s => $"{s.Name}|{epochs[s.Epoch]}|{s.Warmth:0} °C|{s.Hunger * 100:0} %|{s.Recovery:0.0}|{Sleeping.MostTired * s.Efficiency:0.0} h|{(s.SetsSpawn ? "ja" : "nein")}{(s.Reusable ? "" : ", hält nur eine Nacht")}")
+            .Prepend("Schlafplatz|Zeit|wärmt|Hunger|Heilung|Schlaf bis|Wiedereinstieg").ToArray();
 
         yield return new LexiconPage("guide:schlafen", Life, "Schlafen",
             [
-                LexiconPart.Text($"Schlafen überbrückt die Nacht: Solange alle lebenden Spieler schlafen, läuft die Zeit {Sleeping.TimeScale:0}-mal so schnell. Öfen und Maschinen laufen dabei mit: Sie kommen so weit voran und brauchen so viel Brennstoff wie in derselben Zeit im Wachen."),
+                LexiconPart.Text($"Schlafen geht nur, wenn man müde ist: nach etwa {Sleeping.TiredEnough / Sleeping.TirednessPerHour:0} Stunden auf den Beinen, bei Tag wie bei Nacht. Solange alle lebenden Spieler schlafen, läuft die Zeit {Sleeping.TimeScale:0}-mal so schnell. Öfen und Maschinen laufen dabei mit: Sie kommen so weit voran und brauchen so viel Brennstoff wie in derselben Zeit im Wachen."),
                 LexiconPart.Heading("Aufstellen"),
                 LexiconPart.List(
                     "Säcke und Betten sind zwei Blöcke lang und liegen in Blickrichtung. Sie brauchen zwei freie Blöcke hintereinander auf festem Grund.",
@@ -30,8 +30,8 @@ public static partial class Lexicon
                 LexiconPart.List(
                     "Rechtsklick auf den Schlafplatz legt dich hin.",
                     "Zum Aufstehen eine Bewegungstaste, die Leertaste, Umschalt oder eine Maustaste drücken (erst loslassen, dann drücken).",
-                    $"Nicht möglich, solange es hell ist, der Platz besetzt ist, Gefahr in {Sleeping.DangerRange:0} Blöcken Nähe lauert, die Sättigung unter {Sleeping.WakeHungry:0} liegt oder dir zu kalt ist.",
-                    "Man wacht auf am Morgen, mit leerem Magen, bei großer Kälte, bei Gefahr oder wenn der Schlafplatz weg ist.",
+                    $"Nicht möglich, solange du nicht müde bist, der Platz besetzt ist, Gefahr in {Sleeping.DangerRange:0} Blöcken Nähe lauert, die Sättigung unter {Sleeping.WakeHungry:0} liegt oder dir zu kalt ist.",
+                    "Man wacht auf, wenn man ausgeschlafen ist, je besser der Platz, desto länger (Spalte „Schlaf bis“, bei voller Müdigkeit), außerdem mit leerem Magen, bei großer Kälte, bei Gefahr oder wenn der Schlafplatz weg ist.",
                     "Im Schlaf zehrt man weniger, heilt je nach Schlafplatz schneller, und der Platz wärmt."),
                 LexiconPart.Heading("Wiedereinstieg"),
                 LexiconPart.Text("Wer in einem Bett mit „ja“ in der Tabelle schläft, steht nach dem Tod dort wieder auf. Ist das Bett weg oder zugebaut, beginnt man am Weltanfang."),
@@ -166,7 +166,7 @@ public static partial class Lexicon
                     "Regen unter freiem Himmel macht dich nass, starker schneller. Schnee und Nieselregen machen nicht nass, denn du trocknest schneller, als sie nässen. Wer schwimmt, ist gleich ganz nass; durch flaches Wasser zu waten macht nichts.",
                     $"Nass frierst du eher: Durchnässt fühlt es sich bis zu {WetRules.Chill(1):0.#} °C kälter an, beim Trocknen immer weniger.",
                     $"Du trocknest auch, während es regnet. Ohne neue Nässe bist du nach etwa {WetRules.DryHours:0} Spielstunde trocken, am Feuer doppelt so schnell.",
-                    $"Ein {N(ItemIds.StrawHat)} oder ein {N(ItemIds.BeeHat)} hält den Regen fast ganz ab, eine {N(ItemIds.FurHat)} zur Hälfte.",
+                    $"Kleidung hält Regen ab, das beste Stück zählt: {string.Join(", ", new[] { ItemIds.Poncho, ItemIds.StrawHat, ItemIds.BeeHat, ItemIds.LinenCape, ItemIds.FurWrap, ItemIds.FurHat, ItemIds.LinenHood, ItemIds.GrassCape }.Select(i => $"{N(i)} {WetRules.RainProtection(i) * 100:0} %"))}.",
                     "Wie nass du bist, steht im Charakterfenster (~character~)."),
                 LexiconPart.See("guide:schlafen", "guide:heilen", "guide:ackerbau", "guide:kochherde", "guide:feuerstelle"),
             ],

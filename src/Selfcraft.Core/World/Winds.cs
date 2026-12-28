@@ -16,8 +16,9 @@ public readonly record struct Wind(double Yaw, double Strength)
 }
 
 /// <summary>
-/// Wind über der ganzen Welt. Er hängt nur von der Spielzeit und vom Regen ab, damit Server und Spiel ohne Nachricht dasselbe rechnen:
-/// Richtung und Stärke ziehen über Stunden, dazu Böen von einigen Sekunden. Alle Zahlen vorläufig.
+/// Wind über der ganzen Welt. Er hängt nur von der Spielzeit und vom Regen ab, damit Server und Spiel ohne Nachricht dasselbe rechnen.
+/// Die Stärke folgt den Windlagen von Vintage Story (Flaute, schwache, mittlere, starke Brise, Sturm; <see cref="Force"/>), die Richtung
+/// zieht über Stunden, dazu Böen von einigen Sekunden.
 /// </summary>
 public static class Winds
 {
@@ -30,8 +31,54 @@ public static class Winds
     /// <summary>Um diese Richtung pendelt der Wind (so zogen die Wolken schon immer).</summary>
     private const double Prevailing = 1.234;
 
-    /// <summary>So viel legt voller Regen an Stärke zu, und so stark weht es dann mindestens.</summary>
-    private const double RainGain = 0.45, RainLeast = 0.7;
+    /// <summary>So viel legt voller Regen an Windlage zu, und so stark ist sie dann mindestens.</summary>
+    private const double RainGain = 0.33, RainLeast = 0.5;
+
+    /// <summary>
+    /// Die Windlagen wie in Vintage Story (windpatterns): ihre Stärke 0 bis 1 und wie oft sie kommen. Der Sturm kommt dort seltener und
+    /// hält kürzer, darum hat er hier das kleinere Gewicht. Im Mittel <see cref="MeanForce"/>.
+    /// </summary>
+    private static readonly (double Force, double Weight)[] Spells = [(0, 1), (0.15, 1), (0.3, 1), (0.6, 1), (1, 0.27)];
+
+    /// <summary>So lange hält eine Windlage (Spieltage, sechs Stunden), und dieser Anteil davon ist der weiche Übergang von der vorigen.</summary>
+    public const double SpellDays = 0.25;
+    private const double SpellBlend = 0.125;
+
+    /// <summary>Die mittlere Windlage (0 bis 1).</summary>
+    public const double MeanForce = 0.31;
+
+    /// <summary>Aus der Windlage wird die Stärke im Segel: Bei Flaute bleibt ein Hauch, ein Sturm liegt deutlich über dem guten Segelwind.</summary>
+    private const double Breath = 0.07, PerForce = 1.3, MostForce = 1.25;
+
+    /// <summary>Die Windlage zu dieser Zeit, 0 (Flaute) bis 1 (Sturm), bei Regen bis <see cref="MostForce"/>; ohne Böen.</summary>
+    public static double Force(double totalDays, double rain = 0)
+    {
+        double at = totalDays / SpellDays;
+        long spell = (long)System.Math.Floor(at);
+        double into = at - spell, force = SpellForce(spell);
+        if (into < SpellBlend)
+        {
+            double w = into / SpellBlend;
+            double before = SpellForce(spell - 1);
+            force = before + (force - before) * w * w * (3 - 2 * w);
+        }
+        rain = System.Math.Clamp(rain, 0, 1);
+        return System.Math.Min(MostForce, System.Math.Max(force, RainLeast * rain) + RainGain * rain);
+    }
+
+    /// <summary>Welche Lage in diesem Abschnitt weht: fest aus der Nummer des Abschnitts.</summary>
+    private static double SpellForce(long spell)
+    {
+        ulong x = unchecked((ulong)spell * 0x9E3779B97F4A7C15UL + 0x632BE59BD9B4E019UL);
+        x = unchecked((x ^ (x >> 30)) * 0xBF58476D1CE4E5B9UL);
+        x = unchecked((x ^ (x >> 27)) * 0x94D049BB133111EBUL);
+        double total = 0;
+        foreach (var s in Spells) total += s.Weight;
+        double pick = ((x ^ (x >> 31)) >> 11) * (1.0 / (1UL << 53)) * total;
+        foreach (var s in Spells)
+            if ((pick -= s.Weight) < 0) return s.Force;
+        return Spells[^1].Force;
+    }
 
     /// <summary>Wind jetzt; <paramref name="rain"/> ist der Niederschlag 0 bis 1 (<see cref="WeatherState.Precipitation"/>).</summary>
     public static Wind At(GameCalendar calendar, double rain = 0) => At(calendar.TotalDays, 1 / calendar.DaysPerSecond, rain);
@@ -40,9 +87,7 @@ public static class Winds
     {
         double d = totalDays, s = totalDays * daySeconds;
         double yaw = Prevailing + 1.1 * System.Math.Sin(d * 1.3 + 0.4) + 0.5 * System.Math.Sin(d * 3.1 + 2.2); // dreht nur langsam, sonst zuckten im Bild die Wellen im Gras
-        double steady = 0.75 + 0.36 * System.Math.Sin(d * 2.3 + 1.1) + 0.3 * System.Math.Sin(d * 5.9 + 0.3);
-        rain = System.Math.Clamp(rain, 0, 1);
-        steady = System.Math.Max(steady, RainLeast * rain) + RainGain * rain;
+        double steady = Breath + PerForce * Force(d, rain);
         // Böen: ein Anschwellen von gut einer halben Minute, darauf ein kürzeres; bei schwachem Wind verschwinden sie von selbst
         double gust = 1 + 0.2 * System.Math.Max(0, System.Math.Sin(s * 0.19) * System.Math.Sin(s * 0.043 + 1)) + 0.06 * System.Math.Sin(s * 0.61);
         return new Wind(System.Math.IEEERemainder(yaw, 2 * System.Math.PI), System.Math.Clamp(steady * gust, 0.05, Most));

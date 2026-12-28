@@ -18,12 +18,12 @@ public static class NewAnimals
     public static readonly CreatureDef[] Species =
     [
         // Fuchs: scheu und klein, beißt nur in der Not; jagt Hasen und Hühner
-        new(EntityKind.Fox, "Fuchs", CreatureCategory.Passive, 0.22, 0.55, 5, 1.8, 5.8, 4f, 1.1, [new(ItemIds.RawMeat, 2, 1), new(ItemIds.Hide, 1), new(ItemIds.Tallow, 0.25)],
+        new(EntityKind.Fox, "Fuchs", CreatureCategory.Passive, 0.22, 0.55, 5, 1.8, 5.8, 4f, 1.1, [new(ItemIds.RawBushmeat, 2, 1), new(ItemIds.Hide, 1), new(ItemIds.Tallow, 0.25)],
             Attack: DamageType.Pierce, ResistSlash: 1.1f, ResistPierce: 0.9f) { StrikeLead = 0.35, StrikePause = 1.6 },
-        new(EntityKind.Raccoon, "Waschbär", CreatureCategory.Passive, 0.26, 0.45, 5, 1.2, 4.5, 3f, 1.0, [new(ItemIds.RawMeat, 2, 1), new(ItemIds.Hide, 1), new(ItemIds.Tallow, 0.25)],
+        new(EntityKind.Raccoon, "Waschbär", CreatureCategory.Passive, 0.26, 0.45, 5, 1.2, 4.5, 3f, 1.0, [new(ItemIds.RawBushmeat, 2, 1), new(ItemIds.Hide, 1), new(ItemIds.Tallow, 0.25)],
             Attack: DamageType.Pierce, ResistSlash: 1.1f, ResistPierce: 0.9f) { StrikeLead = 0.35, StrikePause = 1.5 },
         // Hyäne: greift Menschen, Gazellen und Ziegen an, die ihr nahe kommen
-        new(EntityKind.Hyena, "Hyäne", CreatureCategory.Predator, 0.38, 0.95, 11, 1.8, 5.2, 6f, 1.3, [new(ItemIds.RawMeat, 5, 1), new(ItemIds.Hide, 1), new(ItemIds.Tallow, 0.6)], Armor: 0.1f,
+        new(EntityKind.Hyena, "Hyäne", CreatureCategory.Predator, 0.38, 0.95, 11, 1.8, 5.2, 6f, 1.3, [new(ItemIds.RawBushmeat, 5, 1), new(ItemIds.Hide, 1), new(ItemIds.Tallow, 0.6)], Armor: 0.1f,
             Attack: DamageType.Pierce, ResistSlash: 1.2f, ResistPierce: 0.8f) { StrikesRunning = true, StrikeLead = 0.5, StrikePause = 2.3, ChaseSpeed = 5.2 },
         // Gazelle: nur Flucht
         new(EntityKind.Gazelle, "Gazelle", CreatureCategory.Passive, 0.26, 1.05, 19, 1.8, 7.9, 0f, 1.0, [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 1.2, 0.2), new(ItemIds.Tallow, 1, 0.3)]),
@@ -39,12 +39,12 @@ public static class NewAnimals
     [
         // Fuchs: Tragzeit 5 Tage, 1–4 Welpen, Pause 2–5 Tage, 2 Portionen Fleisch oder Ei nur vom Boden
         new(EntityKind.Fox, "Füchsin", "Fuchs", "Fuchswelpe", 5, 2, 5, 2, 1, 4, 336, 3,
-            [FoodGroup.Protein], -15, 15, [new(ItemIds.RawMeat, 1, 0.5), new(ItemIds.Hide, 0.5, 0.5)], UsesTrough: false, MaleFightChance: 0.6, FemaleFightChance: 0.6, FightSeconds: 15),
+            [FoodGroup.Protein], -15, 15, [new(ItemIds.RawBushmeat, 1, 0.5), new(ItemIds.Hide, 0.5, 0.5)], UsesTrough: false, MaleFightChance: 0.6, FemaleFightChance: 0.6, FightSeconds: 15),
         // Waschbär: vermehrt sich nicht; Junge wachsen in 336 h heran
         new(EntityKind.Raccoon, "Waschbärin", "Waschbär", "Waschbärjunges", 0, 0, 0, 0, 0, 0, 336, 5,
-            [FoodGroup.Fruit, FoodGroup.Protein], -4, 24, [new(ItemIds.RawMeat, 1), new(ItemIds.Hide, 0.5, 0.5)], Breeds: false, UsesTrough: false, MaleFightChance: 0.7, FemaleFightChance: 0.7, FightSeconds: 5),
+            [FoodGroup.Fruit, FoodGroup.Protein], -4, 24, [new(ItemIds.RawBushmeat, 1), new(ItemIds.Hide, 0.5, 0.5)], Breeds: false, UsesTrough: false, MaleFightChance: 0.7, FemaleFightChance: 0.7, FightSeconds: 5),
         new(EntityKind.Hyena, "Hyäne", "Hyänenrüde", "Hyänenwelpe", 3, 6, 12, 3, 1, 2, 336, 5,
-            [FoodGroup.Protein], 10, 45, [new(ItemIds.RawMeat, 2, 1), new(ItemIds.Hide, 0.5, 0.5)], UsesTrough: false, MaleFightChance: 0.8, FemaleFightChance: 0.6, FightSeconds: 20),
+            [FoodGroup.Protein], 10, 45, [new(ItemIds.RawBushmeat, 2, 1), new(ItemIds.Hide, 0.5, 0.5)], UsesTrough: false, MaleFightChance: 0.8, FemaleFightChance: 0.6, FightSeconds: 20),
         new(EntityKind.Gazelle, "Gazelle", "Gazellenbock", "Gazellenkitz", 0, 0, 0, 0, 0, 0, 336, 5,
             [FoodGroup.Vegetable, FoodGroup.Fruit], -100, 100, [new(ItemIds.RawMeat, 2, 1), new(ItemIds.Hide, 1.3)], Breeds: false, MaleFightChance: 0, FemaleFightChance: 0),
         // Wapiti: vermehrt sich nicht; Kälber wachsen in 672 h heran, 9 Leben

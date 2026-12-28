@@ -98,7 +98,7 @@ public partial class Probe
         RightButton(false);
         await Seconds(0.6);
         if (Press().Bucket.Id != ItemIds.BucketGrapeJuice) Fail("Nach dem Pressen nimmt die gehaltene Taste den Eimer heraus");
-        Note($"Gepresst: {Press().Bucket.Data} l");
+        Note($"Gepresst: {Barrels.LitersIn(Press().Bucket)} l");
         Shot("121_presse_saft");
 
         // von nah und schräg

@@ -255,7 +255,7 @@ public static class LanguageTests
         var book = Phrasebook.English;
         foreach (var (german, english) in new[]
         {
-            ("Im Tiegel: 40 Hämatitbrocken, 3 Kalk", "In the crucible: 40 hematite chunks, 3 lime"), ("Fertig: 2 Brotlaib", "Done: 2 loaves of bread"), ("2 Leder", "2 leather"),
+            ("Im Tiegel: 40 Hämatitbrocken, 3 Kalk", "In the crucible: 40 hematite chunks, 3 lime"), ("Fertig: 2 Dinkelbrot", "Done: 2 spelt bread"), ("2 Leder", "2 leather"),
             ("Im Trog: 12 Kupferkiesklumpen", "In the trough: 12 chalcopyrite lumps"), ("Backt: Teig 40 %", "Baking: Dough 40%"), ("1 Eisenbarren", "1 iron ingot"),
         }) Assert.Equal(english, book.Say(german), german);
     }

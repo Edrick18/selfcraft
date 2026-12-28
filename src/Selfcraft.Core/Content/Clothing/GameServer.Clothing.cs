@@ -42,16 +42,17 @@ public sealed partial class GameServer
         }
     }
 
-    /// <summary>Nähzeug am Mauszeiger, Klick auf abgenutzte Kleidung (im Inventar oder am Körper): flicken statt tauschen.</summary>
+    /// <summary>Nähzeug, Leinen oder Zwirn am Mauszeiger, Klick auf abgenutzte Kleidung (im Inventar oder am Körper): flicken statt tauschen.</summary>
     private bool TryMend(PlayerSession s, SlotArea area, int slot)
     {
-        if (s.Cursor.Id != ItemIds.SewingKit || slot < 0) return false;
+        double share = s.Cursor.IsEmpty ? 0 : Garments.MendStrength(s.Cursor.Id);
+        if (share <= 0 || slot < 0) return false;
         if (area == SlotArea.Inventory && slot < s.Inventory.Size && Garments.Mendable(s.Inventory[slot]))
-            s.Inventory.SetSlot(slot, Garments.Mended(s.Inventory[slot]));
+            s.Inventory.SetSlot(slot, Garments.Mended(s.Inventory[slot], share));
         else if (area == SlotArea.Armor && slot < s.Armor.Length && Garments.Mendable(s.Armor[slot]))
-            s.Armor[slot] = Garments.Mended(s.Armor[slot]);
+            s.Armor[slot] = Garments.Mended(s.Armor[slot], share);
         else return false;
-        s.Cursor = WornBy(s, s.Cursor, Garments.MendUses);
+        s.Cursor = s.Cursor.Count > 1 ? s.Cursor with { Count = s.Cursor.Count - 1 } : ItemStack.Empty;
         return true;
     }
 }

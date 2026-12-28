@@ -83,9 +83,10 @@ public static partial class Models
                 list.AddRange(TurnBoxes(Facings.Of(block), [new(cx - 1.7f, OvenFloor, cz - 1.5f, cx + 1.7f, OvenFloor + g, cz + 1.5f, grain)]));
                 continue;
             }
-            bool baked = items[i].Id == ItemIds.Loaf;
-            int tile = baked ? BlockRegistry.TileLoafCrust : BlockRegistry.TileLoafRaw;
-            float h = baked ? 1.5f : 1;
+            ushort id = items[i].Id;
+            int kind = System.Math.Max(0, Breads.KindOf(id));
+            int tile = id == ItemIds.Dough ? BlockRegistry.TileLoafRaw : id == ItemIds.Loaf ? BlockRegistry.TileLoafCrust : FoodParts.Tile(FdBreadPart(id, kind));
+            float h = Breads.IsDough(id) ? 1 : Breads.IsPerfect(id) ? 1.5f : 1.25f;
             list.AddRange(TurnBoxes(Facings.Of(block),
             [
                 new(cx - 1.6f, OvenFloor, cz - 1.5f, cx + 1.6f, OvenFloor + h, cz + 1.5f, tile),

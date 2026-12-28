@@ -417,12 +417,14 @@ public sealed class BushClock
     private readonly bool _seasons, _harsh, _held;
     private readonly long _seed;
     private readonly object _gate = new();
-    private (int Epoch, float[] Wave, float[] Day)? _table;
+    private readonly Climate _climate; // für die Wetterwellen: Hitzewellen und Kälteeinbrüche treffen auch die Sträucher
+    private (int Epoch, float[] Wave, float[] Day, float[] Spell)? _table;
 
     public BushClock(Time.GameCalendar calendar, Server.WorldSettings settings, long seed)
     {
         _calendar = new Time.GameCalendar(calendar.DayLengthMinutes, calendar.DaysPerMonth) { Seasons = calendar.Seasons, HeldMonth = calendar.HeldMonth };
         (_seasons, _harsh, _seed) = (settings.Seasons, settings.HarshWinters, seed);
+        _climate = new Climate(seed, settings, 0);
         _held = settings.HeldMonth != Time.GameCalendar.StartMonth;
         MonthHours = calendar.DaysPerMonth * 24;
         EpochSteps = (int)(EpochYears * calendar.DaysPerYear * 24 / Farming.StepHours);
@@ -441,27 +443,34 @@ public sealed class BushClock
     public double Temperature(double mean, int y, int step)
     {
         int epoch = EpochOf(step), i = step - epoch * EpochSteps;
-        var (_, wave, day) = TableOf(epoch);
-        return mean + (_seasons || _held ? SeasonFrost.Offset(mean, wave[i], _harsh) : 0) + day[i] - Climate.HeightCooling(y);
+        var (_, wave, day, spell) = TableOf(epoch);
+        return Air(mean, wave[i], day[i], spell[i], Climate.HeightCooling(y));
+    }
+
+    private double Air(double mean, double wave, double day, double spell, double cooling)
+    {
+        double season = _seasons || _held ? SeasonFrost.Offset(mean, wave, _harsh) : 0;
+        return mean + season + day - cooling + (spell != 0 ? Climate.SpellShift(mean + season, spell) : 0);
     }
 
     private int EpochOf(int step) => step >= 0 ? step / EpochSteps : -((-step - 1) / EpochSteps) - 1;
 
-    private (int Epoch, float[] Wave, float[] Day) TableOf(int epoch)
+    private (int Epoch, float[] Wave, float[] Day, float[] Spell) TableOf(int epoch)
     {
         lock (_gate)
         {
             if (_table is { } have && have.Epoch == epoch) return have;
-            var (wave, day) = (new float[EpochSteps], new float[EpochSteps]);
+            var (wave, day, spell) = (new float[EpochSteps], new float[EpochSteps], new float[EpochSteps]);
             for (int i = 0; i < EpochSteps; i++)
             {
                 _calendar.TotalDays = DaysAt(epoch * EpochSteps + i);
                 wave[i] = (float)SeasonFrost.WaveAt(_seasons ? _calendar.YearFraction : (_calendar.HeldMonth + 0.5) / Time.GameCalendar.MonthsPerYear);
                 day[i] = (float)Climate.DayWave(_calendar.HourOfDay);
+                spell[i] = _seasons ? (float)_climate.SpellStrength(_calendar) : 0;
             }
             _calendar.TotalDays = 0;
-            _table = (epoch, wave, day);
-            return (epoch, wave, day);
+            _table = (epoch, wave, day, spell);
+            return (epoch, wave, day, spell);
         }
     }
 
@@ -470,13 +479,10 @@ public sealed class BushClock
     {
         int epoch = EpochOf(step), first = epoch * EpochSteps;
         var s = BerryBushes.WildStart(_seed, pos, epoch, MonthHours);
-        var (_, wave, day) = TableOf(epoch);
+        var (_, wave, day, spell) = TableOf(epoch);
         double cooling = Climate.HeightCooling(pos.Y);
         for (int i = 1; i <= step - first; i++)
-        {
-            double temp = mean + (_seasons ? SeasonFrost.Offset(mean, wave[i], _harsh) : 0) + day[i] - cooling;
-            BerryBushes.Step(kind, ref s, temp, Farming.StepHours, MonthHours, _seed, pos);
-        }
+            BerryBushes.Step(kind, ref s, Air(mean, wave[i], day[i], spell[i], cooling), Farming.StepHours, MonthHours, _seed, pos);
         return s;
     }
 }

@@ -1,62 +1,49 @@
-# {0} t.Damage:0.#, {1} WearRules.Lasts(t.Durability)
+# {0} plain.Damage:0.#, {1} WearRules.Lasts(plain.Durability)
 {0} Schaden, hält {1}
 	{0} damage, lasts {1}
+# {0} sharp.Damage:0.#
+{0} Schaden
+	{0} damage
 Härten
 	Hardening
-Werkzeug und Waffen aus Eisen und Stahl lassen sich härten: Sie werden schärfer und halten länger. Es geht auch ohne, ungehärtet taugt alles wie gewohnt. Eisen gewinnt wenig, Stahl viel.
-	Tools and weapons made of iron and steel can be hardened: they become sharper and last longer. You can do without it: unhardened pieces work just as usual. Iron gains a little, steel a lot.
-Erhitzen: Frisch vom Amboss ist das Stück schon heiß. Ein kaltes kommt in der Esse ins Feld „Erhitzen“.
-	Heat: Fresh from the anvil, the piece is already hot. A cold one goes into the “Heat” slot of the forge.
-# {0} from, {1} to
-Abpassen: Es muss orange glühen, das sind {0} bis {1} °C. Der Name des Stücks nennt Temperatur und Farbe.
-	Watch the color: It must glow orange, that is {0} to {1} °C. The name of the piece shows its temperature and color.
+Köpfe und Klingen aus Eisen, Meteoreisen und Stahl lassen sich härten, dazu Werkzeug ohne eigenen Kopf wie Meißel, Schere oder Säge. Ohne Ton wird das Stück schärfer, mit einer Schicht Feuerton hält es länger. Man kann es so oft tun, wie man will, aber jedes Mal bringt weniger, und das Stück kann dabei zerspringen.
+	Iron, meteoric iron and steel heads and blades can be hardened, as can tools without a separate head such as chisel, shears or saw. Without clay the piece gets sharper, with a layer of fire clay it lasts longer. You can do it as often as you like, but each time gives less, and the piece can shatter.
+Erst härten, dann den Stiel ansetzen: Ein Werkzeug mit Stiel lässt sich nicht mehr abschrecken. Was der Kopf gewonnen hat, behält das fertige Werkzeug.
+	Harden first, then add the handle: a tool with a handle can no longer be quenched. The finished tool keeps what the head has gained.
+# {0} N(ItemIds.FireClay)
+Ton, wenn es länger halten soll: Kopf und {0} ins Raster legen. Die Schicht gilt für das nächste Abschrecken.
+	Clay, if it should last longer: put head and {0} into the grid. The layer counts for the next quenching.
+# {0} from
+Erhitzen: in der Esse ins Feld „Erhitzen“, bis es orange glüht, also ab {0} °C. Der Name des Stücks nennt Temperatur und Farbe.
+	Heating: in the forge, slot "Heat", until it glows orange, that is from {0} °C. The name of the piece shows temperature and colour.
 # {0} N(BlockIds.Barrel)
-Abschrecken: mit der Zange in der anderen Hand Rechtsklick auf Wasser oder auf ein {0} mit Wasser. Das Stück ist jetzt hart und spröde und schimmert graublau.
-	Quench: With the tongs in your other hand, right-click water or {0:a} of water. The piece is now hard and brittle and has a gray-blue sheen.
-# {0} Hardening.TemperFrom:0, {1} Hardening.SoftenFrom:0
-Anlassen: das spröde Stück noch einmal sanft erwärmen, auf {0} bis {1} °C. Am einfachsten liegt es über einem Holzfeuer: Umschalt und Rechtsklick auf die Feuerstelle. Herd, Backofen und die niedrige Glut der Esse gehen auch.
-	Temper: Gently warm the brittle piece again, to between {0} and {1} °C. The easiest way is over a wood fire: Shift and right-click on the campfire. The stove, the oven and the low embers of the forge work too.
-# {0} Hardening.TemperSeconds:0
-Warten: Nach {0} Sekunden ist es gehärtet. Das Stück ist wieder blank, nur die Schneide ist matt strohgelb und läuft nach innen blassblau an.
-	Wait: After {0} seconds it is hardened. The piece is shiny again, only the edge is a dull straw yellow that fades to pale blue further in.
-im Wasser
-	In water
-dunkelrot, rot
-	Dark red, red
-kühlt nur ab
-	Only cools down
-wird hart
-	Becomes hard
-gelb, weißgelb
-	Yellow, pale yellow
-# {0} to
-über {0} °C
-	Above {0} °C
-wird hart und bekommt Risse
-	Becomes hard and cracks
-Zustand
-	Condition
-Eisen: Schaden und Tempo
-	Iron: damage and speed
-Stahl: Schaden und Tempo
-	Steel: damage and speed
-ungehärtet
-	unhardened
+Abschrecken: mit der Zange in der anderen Hand Rechtsklick auf Wasser oder auf ein {0} mit Wasser.
+	Quenching: with the tongs in your other hand, right click water or a {0} with water.
+# {0} Hardening.TemperFrom:0, {1} Hardening.TemperTo:0
+Anlassen, wenn es nicht zerspringen soll: das Stück sanft auf {0} bis {1} °C erwärmen und dann an der Luft auskühlen lassen. Am einfachsten liegt es über einem Holzfeuer: Umschalt und Rechtsklick auf die Feuerstelle. Herd und Backofen gehen auch. Wird es heißer, war es umsonst.
+	Tempering, if it should not shatter: warm the piece gently to {0} to {1} °C and then let it cool in the air. The easiest way is over a wood fire: shift and right click the campfire. Stove and oven work too. If it gets hotter, it was for nothing.
+Abschrecken
+	Quenching
+Bruchgefahr beim nächsten
+	Shatter risk next time
+# {0} Hardening.TemperKeeps * 100:0, {1} Hardening.TemperCost * 100:0
+Die Werte gelten je Art: ohne Ton für Schaden und Tempo, mit Feuerton für die Haltbarkeit. Jedes Anlassen lässt von der Bruchgefahr {0} % übrig und nimmt {1} % der gewonnenen Schärfe, die Haltbarkeit bleibt. Man kann höchstens so oft anlassen, wie abgeschreckt wurde.
+	The values are per kind: without clay for damage and speed, with fire clay for durability. Each tempering leaves {0} % of the shatter risk and takes {1} % of the gained sharpness, durability stays. You can temper at most as often as you have quenched.
 Beispiel
 	Example
+ungehärtet
+	unhardened
+einmal ohne Ton
+	once without clay
+einmal mit Ton
+	once with clay
 Wenn es nicht klappt
 	When it does not work
 Zu kalt abgeschreckt: Es ist nur kalt geworden. Wieder erhitzen und noch einmal.
 	Quenched too cold: It has only cooled down. Heat it again and give it another try.
-# {0} Percent(Hardening.CrackedLasts)
-Zu heiß abgeschreckt: Das Stück wird hart, bekommt aber Risse und hält auf Dauer nur {0}. Die Risse bleiben, auch wenn du es neu härtest.
-	Quenched too hot: The piece becomes hard but cracks, and from then on it lasts only {0} as long. The cracks remain even if you harden it again.
-# {0} Hardening.SoftenFrom:0
-Zu heiß angelassen: Sobald das Stück wieder glüht (ab {0} °C), ist die Härte weg. Über Holzkohle geschieht das schnell. Dann beginnt man beim Abschrecken von vorn.
-	Tempered too hot: As soon as the piece glows again (from {0} °C), the hardness is gone. Over charcoal this happens quickly. You then have to start over with quenching.
-Ein sprödes Stück kannst du auch gleich benutzen. Es ist scharf, zerbricht aber früher.
-	You can also use a brittle piece right away. It is sharp but breaks sooner.
-Verloren geht beim Härten nie ein Stück, und wie weit es abgenutzt ist, bleibt im Verhältnis gleich.
-	You never lose a piece by hardening it, and its wear stays the same in proportion.
-Nicht härten lassen sich Kupfer und Bronze, Zangen, Bleche, Kettenringe, Pfeilspitzen und Rüstung.
-	Copper and bronze, tongs, sheets, mail rings, arrowheads and armor cannot be hardened.
+Zerspringt es, sind Stück und Metall verloren. Wer das nicht will, härtet nur einmal oder lässt danach an.
+	If it shatters, piece and metal are lost. To avoid that, harden only once or temper afterwards.
+Wie weit es abgenutzt ist, bleibt beim Härten im Verhältnis gleich.
+	How worn it is stays proportionally the same when hardening.
+Nicht härten lassen sich Kupfer und Bronze, Bleche, Kettenringe, Pfeilspitzen und Rüstung.
+	Copper and bronze, plates, chain rings, arrowheads and armour cannot be hardened.

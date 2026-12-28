@@ -77,17 +77,22 @@ Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrüc
 | `Modes` | Welt und Modi: Kreativ, Zuschauen, Welteinstellungen, Lava, Blitzableiter | mechaniken K, items 13.1 |
 | `Heads` | Werkzeugköpfe aus Gussform und Amboss, im Raster mit Stock zum Werkzeug | keine |
 
-**Rezepte des Kerns:** 4100–4199 sind die Angleichungen an Vintage Story (bisher bis 4117 und 4120–4159 für Treppen und Halbblöcke aus dem Baustoff, `ShapeItems.FirstDirectRecipe`).
+**Rezepte des Kerns:** 4100–4199 sind die Angleichungen an Vintage Story (bisher bis 4117 und 4120–4159 für Treppen und Halbblöcke aus dem Baustoff, `ShapeItems.FirstDirectRecipe`; 4160–4165 Teig je Getreide, 4170–4175 Brot in Scheiben schneiden). Rezept 9003: Eisenamboss mit Holzasche statt Pottasche.
+
+**Gegenstände des Kerns oberhalb der Pakete:** 24300–24399 gehören den Essensfunden (`Items/FareItems.cs`): 24300 Pökelgeflügel, 24301–24303 Raubtierfleisch (roh, gebraten, gepökelt), 24304 eingelegte Sojabohnen. 24305–24335 Mehl, Teig und Brot je Getreide (`Items/Breads.cs`). 24336–24337 Krüge mit Saft und Gegorenem. 24338 ausgelassenes Fett.
 
 **Kern im Paketbereich:** Die Blöcke 18100–18109 sind das kleine Wasserrad im Bau (`Rotors.SmallStages`); Paket Schutz liefert sie nur, weil die Nummern in seinem Bereich liegen. 18110–18117 sind der Radleuchter mit ein bis acht Kerzen (`Lamps.ChandelierLitFrom`).
 
 ## Gesperrt
+
+**Kern im Bereich von Paket 17:** Die Blöcke 18400–18417 sind die Windrotoren mit mehr Segelsätzen (`BlockIds.SailFirst`, Holz 3–5, Eisen 5–10); die leere `ClassesPack` liefert sie nur, weil die Nummern in ihrem Bereich liegen.
 
 **Paket 17 (`Classes`)** hielt die Figurenklassen (Protokoll 106 bis 110). Sie sind ausgebaut (Protokoll 111), weil der Nutzer keine Klassen will. Nummer und Bereiche oben werden **nicht neu vergeben**: Die Gegenstände 23400 (Wächterklinge) und 23401 (Wächterschild) und die Rezepte 13400–13405 können in alten Spielständen oder Programmen stehen. Beim Laden fallen die beiden Gegenstände weg, die gespeicherte Klasse wird nicht gelesen. Die leere `ClassesPack` bleibt, weil die Paketliste nach `ContentId` zählt.
 
 ## Die Bereiche
 
 - **Gegenstände:** Die zweite Reihe liegt in 20000–29999 (`ItemIds.SecondRowFrom`). Die erste (1000–3999) ist fast voll und bleibt, wie sie ist. Unter 32768, weil manche Stellen Kennungen in Bits packen. `Ores` nutzt für die Werkzeugteile seiner neuen Metalle und für Obsidian den vorgesehenen Materialbereich 1451–1620 (außerhalb seines Paketbereichs).
+- **In `Ores` seit dem Abgleich mit Vintage Story (Ton und Metall):** Gegenstände 21226/21227 (Zink- und Wismutbarren), 21260/21261 (Unter- und Oberteil des Eisenambosses), 21270–21278 (Klumpen von Zinkblende, Wismutglanz und Chromit: arm, reich, ergiebig); Blöcke 16300–16323 (`GradedOres`: acht Erze zu je arm, reich, ergiebig; 16313/16314 bleiben leer). Rezeptnummern 2727–2735 (Klumpen zerschlagen, Bereich der Gruppe „Erze“). Dazu Gegenstände 21280–21299 (`OreIds.MineralLump0`: Klumpen von Quarz mit Silber, silberhaltigem Bleiglanz, Nickel-, Ilmenit- und Rhodochrositerz je arm bis ergiebig; 21286/21287 bleiben leer) mit den Rezeptnummern 11250–11269. Zementationsofen: Blöcke 16340–16343 (Steinsarg, glühender Steinsarg, Deckel, Feuerziegelrost), Rezeptnummern 11210–11218, Behälterart 64 (`ContainerKind.Coffin`).
 - **Blöcke:** 15000–19999 (`BlockIds.ContentFrom`), hinter den Zäunen. Karte und Fernland packen ein Bit neben die Kennung, deshalb auch hier unter 32768.
 - **Blöcke des Grundspiels zwischen Zäunen (bis 14899) und Paketen:** 14900–14911 sind Truhe, Annahmetruhe, Ausgabetruhe und Futtertrog in den drei weiteren Richtungen (`MachineFacings.StorageFirst`). 14912–14916: die Öllampe aus Ton an der Wand (vier Richtungen) und unter der Decke (`Lamps.OilWall`).
 - **Kacheln:** ohne feste Nummern. Ein Paket nennt `TileCount`, `FirstTile` vergibt der Start hinter den Trümmern. Kachelnummern stehen in keinem Spielstand und gehen nicht über das Netz, also kostet ein leeres Paket nichts und zwei Pakete können sich nicht überschneiden.

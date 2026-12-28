@@ -46,7 +46,7 @@ public sealed partial class GameServer
                 ContainerKind.Cementation => "In der Zementierkiste liegt kein Brennstoff.",
                 ContainerKind.CokeOven => "Im Koksofen liegt keine Steinkohle.",
                 ContainerKind.Finery => "Im Frischherd liegt kein Brennstoff.",
-                _ => $"{ContainerRules.Title(c.Kind)}: keine Holzkohle.",
+                _ => $"{ContainerRules.Title(c.Kind)}: kein Brennstoff.",
             }));
             return;
         }
@@ -232,7 +232,12 @@ public sealed partial class GameServer
         return result != 0 && Fits(c.Slots[ContainerRules.SmelterOutputSlot], result);
     }
 
-    private void WearMold(BlockContainer c) => c.Slots[ContainerRules.SmelterMoldSlot] = Worn(c.Slots[ContainerRules.SmelterMoldSlot]);
+    /// <summary>Gussformen halten beliebig viele Güsse; nur die Ambossform ist danach zerbrochen (Vintage Story).</summary>
+    private static void WearMold(BlockContainer c)
+    {
+        ref var mold = ref c.Slots[ContainerRules.SmelterMoldSlot];
+        if (Metals.MoldOf(mold.Id) == MoldShape.Anvil) mold = ItemStack.Empty;
+    }
 
     /// <summary>Wird der Schmelzofen abgebaut, erstarrt die Schmelze: je zwei Einheiten ein Barren, ein Rest Kupfer oder Zinn als Brocken.</summary>
     private void DropMelt(BlockContainer c)
@@ -264,7 +269,7 @@ public sealed partial class GameServer
         ushort chunk = meteor ? Content.OreIds.MeteorChunk : ItemIds.IronOreChunk;
         int each = meteor ? Content.OreMetals.MeteorPerIngot : Smithing.OrePerBloom;
         if (fuel.IsEmpty || Heat.FuelTemperature(fuel.Id) < Smithing.BloomeryMinFuelTemperature)
-            return "Der Rennofen braucht Holzkohle.";
+            return "Der Rennofen braucht Holzkohle, Koks, Steinkohle oder Anthrazit.";
         if (!meteor && ore < Smithing.OrePerBloom)
             return meteors > 0 ? $"Für einen Barren braucht der Rennofen {Content.OreMetals.MeteorPerIngot} Meteoreisenbrocken."
                 : $"Für eine Luppe braucht der Rennofen {Smithing.OrePerBloom} Eisenerzbrocken.";
@@ -402,6 +407,10 @@ public sealed partial class GameServer
                 return new(MeltCopper: c.MeltCopper, MeltTin: c.MeltTin, MeltBronze: c.MeltBronze, MeltCapacity: SmelterCapacity,
                     MeltCost: Metals.MoldOf(c.Slots[ContainerRules.SmelterMoldSlot].Id) is { } shape ? Metals.CastCost(shape) : 0);
             case ContainerKind.Cementation: return Furnace(CementationProblem(c.Pos) is not null);
+            case ContainerKind.Coffin:
+                // das Fenster gibt es nur ohne Deckel: fehlen nur sie, ist der Ofen beim Füllen in Ordnung
+                return CoffinFurnace.Find(_world.GetBlock, c.Pos) is { } frame && CoffinFurnace.Missing(_world.GetBlock, frame) is var gaps && gaps.Total == gaps.Lids
+                    ? new(c.Setting == BothHalves ? HeatState.Burning : HeatState.Out, temperature) : new(Incomplete: true);
             case ContainerKind.CokeOven: return Furnace(CokeOvenProblem(c.Pos) is not null);
             case ContainerKind.BlastFurnace: return Furnace(BlastFurnaceProblem(c.Pos) is not null);
             case ContainerKind.Finery: return Furnace(false);
@@ -432,17 +441,9 @@ public sealed partial class GameServer
             case ContainerKind.Smelter:
                 return JoinInfo(Metals.MeltText(c.MeltCopper, c.MeltTin, c.MeltBronze), HasBellows(c.Pos) ? "Blasebalg: doppelt so schnell" : "");
             case ContainerKind.Cementation:
-            {
-                if (CementationProblem(c.Pos) is { } problem) return problem;
-                int iron = CementIron(c);
-                var pack = c.Slots[ContainerRules.CementPackSlot];
-                if (iron == 0) return "Wartet: kein Eisen eingelegt.";
-                int need = Smithing.CementPackNeeded(iron);
-                if (!Smithing.IsCementPack(pack.Id) || pack.Count < need)
-                    return $"Zum Einpacken fehlt Holzkohle oder Koks: {need} für {iron} Eisenbarren.";
-                double hours = (1 - c.Progress) * CementSeconds / (_info.Settings.DayLengthMinutes * 60) * 24;
-                return $"{iron} Eisen wird zu Blasenstahl: {c.Progress * 100:0} %, noch etwa {hours:0} Spielstunden bei voller Glut.";
-            }
+                return CementationProblem(c.Pos) ?? CarburizeInfo(c);
+            case ContainerKind.Coffin:
+                return CoffinInfo(c);
             case ContainerKind.CokeOven:
                 return CokeOvenInfo(c);
             case ContainerKind.Finery:

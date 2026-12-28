@@ -112,7 +112,7 @@ public static class CuringTests
 
         using var rig = new Rig();
         var meat = CuringTests.Tub(rig, 2, S(ItemIds.RawMeat, 4), S(ItemIds.Salt, 8));
-        var milk = CuringTests.Tub(rig, 4, default, tank: S(ItemIds.MilkLiquid, 10));
+        var milk = CuringTests.Tub(rig, 4, S(ItemIds.PickledVegetables), tank: S(ItemIds.MilkLiquid, 26));
         string Seen(BlockPos at) => Larder.ContentText(rig.Block(at), rig.Client.Displays.GetValueOrDefault(at))!;
         Assert.Eventually(() => Seen(meat) == "Pökelfleisch, noch 20 Tage", rig.Pump, "frisch eingesalzen");
         Assert.Eventually(() => Seen(milk).StartsWith("Quark, noch "), rig.Pump, "Milch im Fass");
@@ -173,7 +173,7 @@ public static class CuringTests
         Assert.True(In(rig.Server, salted) is [{ IsEmpty: true }, { Id: ItemIds.CuredMeat, Count: 8 }, _, { Count: 4 }, ..], $"acht Stück für 16 Salz: {string.Join(", ", In(rig.Server, salted))}");
         Assert.True(In(rig.Server, fish) is [{ IsEmpty: true }, { Id: ItemIds.CuredFish, Count: 5 }, _, { IsEmpty: true }, ..], "Fisch ebenso");
         Assert.Eventually(() => In(rig.Server, plain)[0].Id == ItemIds.Rot, rig.Pump, "ohne Salz verdorben");
-        // hält ein Jahr
+        // hält viele Jahre
         Days(rig, 107);
         Thread.Sleep(2500); // einmal nach Verdorbenem gesehen
         Assert.Equal(ItemIds.CuredMeat, In(rig.Server, salted)[1].Id, "nach einem Jahr noch gut");

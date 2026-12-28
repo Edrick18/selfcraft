@@ -166,6 +166,8 @@ public static class ClothingTests
         Assert.True(!rag.IsEmpty && rag.Data == life - 1 && Garments.WarmthOf(rag) < 0.1f, "ein Fetzen, aber noch da");
         var mended = Garments.Mended(rag);
         Assert.Equal(life - 1 - (int)Math.Ceiling(life * Garments.MendShare), mended.Data, "drei Viertel zurück");
+        Assert.True(Garments.MendStrength(ItemIds.SewingKit) == 0.75 && Garments.MendStrength(ItemIds.Linen) == 0.5 && Garments.MendStrength(ItemIds.Cordage) == 0.1
+            && Garments.MendStrength(ItemIds.Stick) == 0, "Nähzeug, Leinen und Zwirn wie in Vintage Story");
         var worn = Enumerable.Repeat(ItemStack.Empty, ArmorRules.Slots).ToArray();
         worn[Garments.CoatSlot] = parka with { Data = life * 3 / 4 };
         Assert.Equal(9f, ArmorRules.Warmth(worn), "die Summe rechnet mit dem Zustand");
@@ -261,7 +263,7 @@ public static class ClothingTests
             anna.ClickSlot(SlotArea.Armor, Garments.CoatSlot, SlotButton.Take);
             Until(() => anna.Armor[Garments.CoatSlot].Data == 0, "geflickt");
             Assert.Equal(ItemIds.FurCoat, anna.Armor[Garments.CoatSlot].Id, "der Mantel bleibt an");
-            Until(() => anna.Cursor.Id == ItemIds.SewingKit && anna.Cursor.Data > 0, "das Nähzeug nutzt sich ab");
+            Until(() => anna.Cursor.IsEmpty, "das Nähzeug ist verbraucht");
         }
         try { Directory.Delete(dir, true); } catch (IOException) { }
     }

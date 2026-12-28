@@ -151,7 +151,7 @@ public static class MetalTests
             Assert.Eventually(() => a.Container is { } c && c.Slots[ContainerRules.SmelterOutputSlot].Id == bronze
                                     && c.Slots[ContainerRules.SmelterOutputSlot].Count == 4, Pump, "vier Bronzebarren gegossen");
             Assert.Equal((0, 0, 0), server.MeltAt(spot), "Schmelze aufgebraucht");
-            Assert.Equal(4, a.Container!.Slots[ContainerRules.SmelterMoldSlot].Data, "Form hat vier Güsse hinter sich");
+            Assert.Equal(new ItemStack(Metals.Mold(MoldShape.Ingot), 1), a.Container!.Slots[ContainerRules.SmelterMoldSlot], "die Form nutzt sich nicht ab");
 
             // Umgießen: zwei Bronzebarren in die Spitzhacken-Form (braucht drei Einheiten, ein Barren sind zwei)
             a.ClickSlot(SlotArea.Container, ContainerRules.SmelterOutputSlot, 2);

@@ -161,6 +161,8 @@ public partial class FireRenderer : Node3D
         if (Flames.BlastFurnaceTop(_world.GetBlock, pos) is { } top) return [top with { Y = top.Y + Flames.BlastRim }];
         // Zementationsofen: aus dem Schornstein auf dem Dach
         if (Flames.CementationSmoke(_world.GetBlock, pos) is { } flue) return [flue];
+        // Steinsarg: die Kohle darunter brennt, der Rauch zieht oben aus dem Schornstein
+        if (Flames.CoffinSpots(_world.GetBlock, pos) is { } coffin) return coffin;
         // Meiler: über der Abdeckung
         if (id == BlockIds.CharcoalPitLit) return Flames.PitSmoke(_world.GetBlock, pos) is { } pit ? [pit] : [];
         return Flames.Of(id);

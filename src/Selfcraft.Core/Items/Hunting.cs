@@ -121,17 +121,16 @@ public static class Hunting
     public const double SpearMinDraw = 0.35, SpearFullDraw = 0.7, JavelinMinDraw = 0.28, JavelinFullDraw = 0.5;
 
     /// <summary>
-    /// Die Haltbarkeit folgt Vintage Story (einfacher Bogen 240, Langbogen 750), alles andere im selben Verhältnis dazwischen und darüber. Der
-    /// Schaden auch: Der einfache Bogen ist der grobe dort (3), der Flachbogen der einfache (3,25), der Knochenbogen der lange (3,75), der
-    /// Kompositbogen heißt gleich (4). Die späteren gibt es dort nicht, sie steigen weiter (von Claude gesetzt).
+    /// Haltbarkeit und Schaden folgen Vintage Story: Der einfache Bogen ist der grobe dort (180, 3), der Flachbogen der einfache (240, 3,25),
+    /// der Knochenbogen der lange (750, 3,75), der Kompositbogen der Recurvebogen (600, 4). Die anderen gibt es dort nicht (von Claude gesetzt).
     /// </summary>
     public static readonly IReadOnlyList<Launcher> Launchers =
     [
-        new(ItemIds.SimpleBow, BowKind.Simple, Epoch.Stone, 1.0, 1.00, 3, 240) { Accuracy = -0.05 },
-        new(ItemIds.FlatBow, BowKind.Flat, Epoch.Stone, 1.2, 1.10, 3.25f, 290),
+        new(ItemIds.SimpleBow, BowKind.Simple, Epoch.Stone, 1.0, 1.00, 3, 180) { Accuracy = -0.05 },
+        new(ItemIds.FlatBow, BowKind.Flat, Epoch.Stone, 1.2, 1.10, 3.25f, 240),
         new(ItemIds.CopperBow, BowKind.Copper, Epoch.Copper, 1.0, 1.18, 3.5f, 400) { Accuracy = 0.05 },
-        new(ItemIds.BoneBow, BowKind.Bone, Epoch.Copper, 1.3, 1.22, 3.75f, 470) { Accuracy = 0.2 },
-        new(ItemIds.CompositeBow, BowKind.Composite, Epoch.Bronze, 1.1, 1.35, 4, 630) { Accuracy = 0.3 },
+        new(ItemIds.BoneBow, BowKind.Bone, Epoch.Copper, 1.3, 1.22, 3.75f, 750) { Accuracy = 0.2 },
+        new(ItemIds.CompositeBow, BowKind.Composite, Epoch.Bronze, 1.1, 1.35, 4, 600) { Accuracy = 0.3 },
         new(ItemIds.RiderBow, BowKind.Rider, Epoch.Bronze, 0.65, 1.18, 3.5f, 580),
         new(ItemIds.LongBow, BowKind.Long, Epoch.Iron, 1.5, 1.45, 5, 750) { Accuracy = 0.3 },
         new(ItemIds.Crossbow, BowKind.Crossbow, Epoch.Iron, 2.2, 1.60, 5, 680, Magazine: 1) { Accuracy = 0.4 },

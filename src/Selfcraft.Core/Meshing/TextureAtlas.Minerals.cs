@@ -25,7 +25,6 @@ public static partial class TextureAtlas
         3 or LookSulfur => OreShare[2],
         4 => OreShare[1],
 
-        LookZinc or LookBismuth => 0.34,
         _ => null,
     };
 

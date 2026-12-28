@@ -428,7 +428,7 @@ public partial class InventoryScreen : CanvasLayer
         }
         bool fire = kind == ContainerKind.Campfire, kiln = kind == ContainerKind.PitKiln;
         bool furnace = kind is ContainerKind.Smelter or ContainerKind.Forge or ContainerKind.BlastFurnace
-            or ContainerKind.SteamEngine or ContainerKind.SteamBoiler or ContainerKind.Cementation or ContainerKind.CokeOven or ContainerKind.Finery;
+            or ContainerKind.SteamEngine or ContainerKind.SteamBoiler or ContainerKind.Cementation or ContainerKind.Coffin or ContainerKind.CokeOven or ContainerKind.Finery;
         bool machine = ContainerRules.IsMachine(kind);
         // Leistung von Erzeuger und Motor, Ladung von Akku und Werkzeug
         bool power = kind is ContainerKind.Generator or ContainerKind.Motor or ContainerKind.Battery or ContainerKind.Charger or ContainerKind.SolarPanel;
@@ -461,8 +461,9 @@ public partial class InventoryScreen : CanvasLayer
         var liquid = c.Slots[Barrels.LiquidSlot];
         string state = $"Im Fass: {liquid.Count} von {Barrels.CapacityOf(liquid.Id)} l {Honey.LiquidName(liquid)}."; // beim Wodka nur die Hälfte: daraus wird doppelt so viel Tinktur
         if (liquid.Id != ItemIds.MilkLiquid) return cure.Length > 0 ? state + " " + cure : state;
+        if (Dairy.CurdLack(liquid.Count, c.Slots[Barrels.InputSlot]) is { Length: > 0 } lack) return $"{state} {lack}";
         if (c.Progress < 1) return $"{state} {Dairy.CurdText(c.Progress)}";
-        return state + (liquid.Count < Dairy.LitersPerQuark ? " Wartet: zu wenig Milch." : " Wartet: Ergebnisfeld voll.");
+        return state + " Wartet: Ergebnisfeld voll.";
     }
 
     /// <summary>Titel oben und der Gegenstand, zu dem der Knopf „?“ führt.</summary>

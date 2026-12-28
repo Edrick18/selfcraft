@@ -7,7 +7,7 @@ public static class MineralItems
 {
     /// <summary>Alle Gegenstände der Gruppe, die keine Blöcke sind. Neues nur hinten anfügen.</summary>
     public static readonly ushort[] Ids =
-        [ItemIds.Sphalerite, ItemIds.Bismuthinite, ItemIds.Lignite, ItemIds.Anthracite, ItemIds.MalachiteChunk, ItemIds.LimoniteChunk, ItemIds.MagnetiteChunk, .. OreLumps.All,
+        [ItemIds.Sphalerite, ItemIds.Bismuthinite, ItemIds.Lignite, ItemIds.Anthracite, ItemIds.MalachiteChunk, ItemIds.LimoniteChunk, ItemIds.MagnetiteChunk, .. OreLumps.All.Where(id => id < ItemIds.SecondRowFrom), // die übrigen Güten meldet das Paket Erze an
             ItemIds.Chromite, ItemIds.Pyrite, ItemIds.Galena, ItemIds.Cerussite];
 
     public static IEnumerable<ItemDef> Defs() =>
@@ -93,17 +93,16 @@ public static class MineralItems
     private static string LumpHelp(ushort id)
     {
         var chunk = OreLumps.Chunks(id);
-        bool graded = OreLumps.HasGrades(OreLumps.SortOf(id));
         return $"{BlockRegistry.Get(OreLumps.BlockOf(OreLumps.InGrade(id, OreGrade.Medium))).Name} abbauen ({PickFor(OreLumps.BlockOf(id))}): ein Klumpen je Block"
-            + $"{(graded ? ", umso größer, je besser die Güte" : "")}. Schmelzen kann man ihn so nicht. Auf harten Boden gelegt, zerschlagen ihn Hammer, Klöpfel oder Schlägel in {Name(chunk.Id)}: "
-            + (graded ? $"{Yields(OreLumps.BlockOf(id))} Stück je nach Güte" : $"{chunk.Count} Stück");
+            + $", umso größer, je besser die Güte. Schmelzen kann man ihn so nicht. Auf harten Boden gelegt, zerschlagen ihn Hammer, Klöpfel oder Schlägel in {Name(chunk.Id)}: "
+            + $"{Yields(OreLumps.BlockOf(id))} Stück je nach Güte";
     }
 
     /// <summary>Brocken je Güte dieses Erzes, arm bis ergiebig: „3, 4, 5 oder 7“.</summary>
     public static string Yields(ushort block)
     {
         ushort lump = OreLumps.Of(block);
-        var n = Enum.GetValues<OreGrade>().Select(g => OreLumps.Chunks(OreLumps.InGrade(lump, g)).Count).ToArray();
+        var n = Enum.GetValues<OreGrade>().Select(g => OreLumps.InGrade(lump, g)).Distinct().Select(l => OreLumps.Chunks(l).Count).ToArray();
         return $"{string.Join(", ", n[..^1])} oder {n[^1]}";
     }
 

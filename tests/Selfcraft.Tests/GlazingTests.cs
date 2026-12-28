@@ -383,7 +383,7 @@ public static class GlazingTests
         rig.Client.UseBlock(mold);
         Assert.Eventually(() => rig.Server.MoldAt(mold) is { Metal: Metal.Glass, Units: 100 }, rig.Pump, "gegossen");
         rig.Server.ClearInventoryForTest("Anna");
-        Assert.Eventually(() => rig.Server.MoldAt(mold).Temperature < GlazingItems.GlassMelts, rig.Pump, "das Glas wird fest", timeoutMs: 20000);
+        Assert.Eventually(() => rig.Server.MoldAt(mold).Temperature < Casting.TakeOutBelow, rig.Pump, "das Glas ist abgekühlt", timeoutMs: 30000);
         rig.Client.UseBlock(mold);
         Assert.Eventually(() => rig.Client.Inventory.CountOf(ItemIds.Glass) == 1, rig.Pump, "eine Scheibe Glas aus der Form");
     }

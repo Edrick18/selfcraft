@@ -26,6 +26,20 @@ public static class FireRules
     /// <summary>Ein Feuerbohrer zündet nur mit dieser Wahrscheinlichkeit (Vintage Story 1.21: 25 %); eine Fackel immer.</summary>
     public const double FireDrillChance = 0.25;
 
+    /// <summary>Brenndauer eines Stamms nach seiner Holzart (Vintage Story 1.22.7); Hölzer, die es dort nicht einzeln gibt, brennen wie der Durchschnitt.</summary>
+    private static double LogSeconds(ushort log) => Trees.DefOf(log)?.Kind switch
+    {
+        TreeKind.Oak => 98,
+        TreeKind.Birch => 78,
+        TreeKind.Pine => 60,
+        TreeKind.Maple or TreeKind.CrimsonKing => 79,
+        TreeKind.Acacia => 89,
+        TreeKind.Kapok => 47,
+        TreeKind.Ebony => 110,
+        TreeKind.GreenBamboo or TreeKind.BrownBamboo => 10,
+        _ => 72,
+    };
+
     /// <summary>Brenndauer als Brennstoff (Vintage Story, Wiki „Fuel“), 0 = brennt nicht.</summary>
     public static double FuelSeconds(ushort id) => id switch
     {
@@ -34,8 +48,8 @@ public static class FireRules
         ItemIds.Coke => 40,
         ItemIds.Lignite => 77,
         ItemIds.Anthracite => 196,
-        _ when Trees.IsLog(id) => 60, // jede Baumart
-        _ when LaidLogs.IsPeeled(id) => 60, // ohne Rinde brennt er genauso
+        _ when Trees.IsLog(id) => LogSeconds(id),
+        _ when LaidLogs.IsPeeled(id) => LogSeconds(LaidLogs.LogOf(id)), // ohne Rinde brennt er genauso
         _ when Trees.IsPlanks(id) => 20, // jede Holzart
         _ when Boards.Is(id) => 6,
         ItemIds.Firewood => 24,
@@ -44,8 +58,37 @@ public static class FireRules
         ItemIds.DryGrass => 4,
         ItemIds.PlantFiber => 4,
         ItemIds.Resin => 6, // Vintage Story 1.22.7
-        _ => 0,
+        _ => HouseholdSeconds(id),
     };
+
+    /// <summary>
+    /// Möbel, Türen, Zäune, Leitern, Schilder, Fackeln und Laub brennen auch, mit den Brenndauern aus Vintage Story (burnDuration) und wenig Hitze.
+    /// Die Automatik holt sie nicht aus den Kisten.
+    /// </summary>
+    public static double HouseholdSeconds(ushort id)
+    {
+        if (World.Trees.IsLeaves(id) || id == ItemIds.OakBark) return 10; // Laub und Rinde
+        if (!ItemRegistry.Exists(id)) return 0;
+        string key = ItemRegistry.Get(id).Key;
+        return key switch
+        {
+            "straw_bed" or "feather_bed" or "strap_bed" or "box_bed" or "alcove_bed" or "chest_bed" or "canopy_bed" or "folding_bed" or "bunk_bed"
+                or "trough" => 40,
+            "chest" or "input_chest" or "output_chest" or "large_chest" or "crate" or "goods_crate" or "wood_table" or "desk" or "side_table"
+                or "shelf_branch" or "shelf_board" or "showcase" or "mold_rack" => 35,
+            "chair" or "armchair" or "stump_stool" or "tripod_stool" or "bench" => 30,
+            "wood_door" or "crude_door" or "wood_hatch" => 25,
+            "cupboard" => 24,
+            "barrel" or "bellows" or "armor_stand" => 20,
+            "stick_ladder" or "wood_ladder" => 12,
+            "tool_wall" or "sign" or "writing_signpost" or "wattle_fence" or "bamboo_fence" or "fence_gate" or "bamboo_gate" => 10,
+            "torch" or "torch_unlit" => 8,
+            _ => key.StartsWith("board_fence_", System.StringComparison.Ordinal) || key.StartsWith("rough_fence_", System.StringComparison.Ordinal)
+                 || key.StartsWith("board_gate_", System.StringComparison.Ordinal) || key.StartsWith("rough_gate_", System.StringComparison.Ordinal)
+                 || (key.StartsWith("stairs_", System.StringComparison.Ordinal) || key.StartsWith("slab_", System.StringComparison.Ordinal))
+                    && key.Contains("planks", System.StringComparison.Ordinal) ? 10 : 0,
+        };
+    }
 
     /// <summary>Was aus dem Gegenstand auf der Feuerstelle wird, 0 = lässt sich nicht garen (siehe <see cref="Cooking.Single"/>).</summary>
     public static ushort Cooked(ushort id) => Cooking.Single(id).Output;

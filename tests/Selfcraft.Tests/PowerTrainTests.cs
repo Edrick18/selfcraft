@@ -70,12 +70,12 @@ public static class PowerTrainTests
         var spindle = Models.Bounds(runner[1].Boxes, runner[1].Dir);
         Assert.True(Near(spindle.Y1, 0.5f), $"die Spindel reicht bis zur Achse darüber ({spindle})");
 
-        // Rezepte wie in Vintage Story (ohne Harz und Werkzeuge): Achse aus Stamm und Fett, Getriebe aus Stöcken, Stamm und Fett, Mühle aus Steinen und Stöcken
+        // Rezepte wie in Vintage Story (ohne die Werkzeuge): Achse aus Stamm und Fett, Getriebe aus Stöcken, Harz, Stamm und Fett, Mühle aus Felsblöcken und Stöcken
         bool Made(ushort output, params ushort[] inputs) =>
             ItemCatalog.RecipesFor(output).Any(r => inputs.All(i => r.Inputs.Contains(i)) && r.Inputs.All(i => i == 0 || inputs.Contains(i)));
         Assert.True(Made(BlockIds.Axle, BlockIds.Log, ItemIds.Tallow), "Achse aus Stamm und Fett");
-        Assert.True(Made(BlockIds.AngledGear, ItemIds.Stick, BlockIds.Log, ItemIds.Tallow), "Winkelgetriebe");
-        Assert.True(Made(BlockIds.Millstone, ItemIds.StoneChunk, ItemIds.Stick), "Handmühle aus Steinen und Stöcken");
+        Assert.True(Made(BlockIds.AngledGear, ItemIds.Stick, BlockIds.Log, ItemIds.Tallow, ItemIds.Resin), "Winkelgetriebe");
+        Assert.True(Made(BlockIds.Millstone, BlockIds.Granite, ItemIds.Stick), "Handmühle aus Felsblöcken und Stöcken");
         Recipes.CheckDistinct();
         Assert.Equal(1, ItemCatalog.Listed.Count(d => PowerNet.IsGear(d.Id)), "ein Winkelgetriebe in der Liste");
         Assert.Equal(1, ItemCatalog.Listed.Count(d => PowerNet.IsAxle(d.Id)), "eine Achse in der Liste");

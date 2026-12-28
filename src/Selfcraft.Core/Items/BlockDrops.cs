@@ -251,9 +251,12 @@ public static class BlockDrops
                 break;
             case >= Content.OreIds.Chert and <= Content.OreIds.Wall0 - 1 when Content.OreDrops.Roll(list, blockId, rng): // Paket Erze
                 break;
+            case >= Content.GradedOres.First and < Content.GradedOres.End when Content.OreDrops.Roll(list, blockId, rng): // seine Erze in anderer Güte
+                break;
             case Minerals.ZincOre:
             case Minerals.BismuthOre:
             case Minerals.ChromiteOre:
+            case >= Content.GradedOres.First and < Content.GradedOres.First + Content.GradedOres.Lumped * 3: // arme, reiche und ergiebige davon
                 Add(list, OreLumps.Of(blockId), Amount(rng, OrePerBlock));
                 break;
             case >= BlockIds.WaterlifeFrom and < BlockIds.WaterlifeFrom + BlockIds.ModernGroupSize when WaterlifeItems.Roll(blockId, rng) is { } washed: // Wasserwelt

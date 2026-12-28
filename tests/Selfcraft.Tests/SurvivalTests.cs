@@ -79,12 +79,14 @@ public static class SurvivalTests
         float sat = v.Satiety;
         Assert.True(v.Eat(berries), "Beeren essen");
         Assert.True(System.Math.Abs(v.Satiety - sat - 80) < 0.01, "Beeren sättigen um 80");
-        foreach (ushort raw in new[] { ItemIds.RawMeat, ItemIds.RawPoultry, ItemIds.RawFillet })
+        foreach (ushort raw in new[] { ItemIds.RawMeat, ItemIds.RawPoultry, ItemIds.RawBushmeat })
             Assert.True(ItemRegistry.Get(raw) is { IsFood: false, Food.Group: FoodGroup.Protein } && ItemRegistry.Describe(new ItemStack(raw, 1)).Contains("erst garen"), $"{ItemRegistry.Get(raw).Name}: roh nicht essbar");
+        Assert.True(ItemRegistry.Get(ItemIds.RawFillet) is { IsFood: true, Food.Satiety: 50 }, "rohen Fisch kann man essen (Vintage Story)");
         Assert.True(v.Nutrients[(int)FoodGroup.Fruit] >= 70, "Obst-Nährstoff steigt");
         Assert.True(v.MaxHealth > 15, "Nährstoffe erhöhen das Leben");
         v.Satiety = Vitals.MaxSatiety;
-        Assert.True(!v.Eat(berries), "satt isst man nicht");
+        float fruit = v.Nutrients[(int)FoodGroup.Fruit];
+        Assert.True(v.Eat(berries) && v.Satiety == Vitals.MaxSatiety && v.Nutrients[(int)FoodGroup.Fruit] > fruit, "auch satt isst man, es zählt der Nährwert");
 
         v.Hurt(100, DamageCause.Command, damage);
         Assert.True(v.IsDead, "tot");
@@ -229,7 +231,7 @@ public static class SurvivalTests
             while (DateTime.UtcNow < held) { Pump(); Thread.Sleep(20); }
             a.Butcher(carcass, true);
             Assert.Eventually(() => a.Container is { Kind: ContainerKind.Carcass } c
-                                    && c.Slots.Any(s => s.Id == ItemIds.RawMeat) && c.Slots.Any(s => s.Id == ItemIds.Hide), Pump, "Ausbeute-Fenster mit Fleisch und Fell");
+                                    && c.Slots.Any(s => s.Id == ItemIds.RawBushmeat) && c.Slots.Any(s => s.Id == ItemIds.Hide), Pump, "Ausbeute-Fenster mit Fleisch und Fell");
             Assert.True(a.Container!.Label.StartsWith("Wolf, "), $"Titel nennt Tier und Ernährungszustand ({a.Container.Label})");
             Assert.Eventually(() => a.Entities.TryGetValue(carcass, out var c) && Remains.UnpackButchered(c.Count), Pump, "Kadaver gilt als ausgenommen");
             Assert.True(a.Inventory.Snapshot().First(s => s.Id == ItemIds.FlintKnife).Data == 1, "Messer nutzt sich ab");
@@ -294,7 +296,7 @@ public static class SurvivalTests
         double hideThin = Avg(deer, ItemIds.Hide, 0), hideFat = Avg(deer, ItemIds.Hide, 1);
         Assert.True(Math.Abs(hideThin - hideFat) < 0.2 && hideFat is > 3.2 and < 3.6, $"Fell unabhängig vom Gewicht ({hideThin:0.00}, {hideFat:0.00})");
         var wolf = Creatures.Get(EntityKind.Wolf);
-        Assert.True(Avg(wolf, ItemIds.Tallow, 1) is > 1.15 and < 1.35 && Avg(wolf, ItemIds.RawMeat, 1) is > 6.8 and < 7.2, "Wolf: 7 ± 1 Fleisch, 1,25 Fett");
+        Assert.True(Avg(wolf, ItemIds.Tallow, 1) is > 1.15 and < 1.35 && Avg(wolf, ItemIds.RawBushmeat, 1) is > 6.8 and < 7.2, "Wolf: 7 ± 1 Fleisch, 1,25 Fett");
         var chicken = Creatures.Get(EntityKind.Chicken);
         Assert.True(Avg(chicken, ItemIds.Feather, 0) is > 11.5 and < 12.5 && Avg(chicken, ItemIds.RawPoultry, 1) is > 1.65 and < 1.85,
             "Huhn: 12 ± 4 Federn, 1,75 Geflügel");

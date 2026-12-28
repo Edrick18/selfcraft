@@ -236,7 +236,7 @@ public static partial class GunItems
         yield return Plain(ItemIds.DryPowder, "dry_powder", "Trockener Pulverkuchen");
         yield return Plain(ItemIds.Gunpowder, "gunpowder", "Schwarzpulver");
         yield return Plain(ItemIds.RawBallMold, "raw_mold_ball", "Ungebrannte Gussform (Kugeln)");
-        yield return new ItemDef(ItemIds.BallMold, "mold_ball", "Gussform (Kugeln)", Modern.IconTile(ItemIds.BallMold), Tool: new ToolInfo(ToolKind.Mold, 1f, Metals.MoldUses, 0));
+        yield return new ItemDef(ItemIds.BallMold, "mold_ball", "Gussform (Kugeln)", Modern.IconTile(ItemIds.BallMold));
         foreach (var a in Calibers.All) yield return Plain(a.Item, a.Key, a.Name);
         yield return Plain(ItemIds.MatchCord, "match_cord", "Lunte");
         yield return new ItemDef(ItemIds.SpoonBit, "spoon_bit", "Löffelbohrer", Modern.IconTile(ItemIds.SpoonBit), Tool: new ToolInfo(ToolKind.BenchTool, 1f, ToolUses, ItemRegistry.FistDamage));

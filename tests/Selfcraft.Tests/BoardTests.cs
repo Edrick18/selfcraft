@@ -42,7 +42,8 @@ public static class BoardTests
         Assert.True(ItemCatalog.Listed.Any(d => d.Id == BlockIds.BreadBoard), "im Nachschlagewerk");
 
         var toppings = ItemRegistry.All.Where(d => Sandwiches.IsTopping(d.Id)).ToList();
-        var others = toppings.Where(d => !BerryItems.IsBerry(d.Id) || d.Id == ItemIds.Berries).ToList(); // alle Beeren sehen auf dem Brot gleich aus
+        // alle Beeren sehen auf dem Brot gleich aus, die Speisen der zweiten Reihe wie ihre Verwandten
+        var others = toppings.Where(d => (!BerryItems.IsBerry(d.Id) || d.Id == ItemIds.Berries) && !FareItems.Ids.Contains(d.Id)).ToList();
         Assert.True(others.Count >= Sandwiches.ToppingCount && others.Select(d => Sandwiches.ToppingTile(d.Id)).Where(t => t >= 0).Distinct().Count() == others.Count, "für jeden Belag eine eigene Kachel");
         Assert.True(BerryItems.Berries.All(id => Sandwiches.ToppingTile(id) == Sandwiches.ToppingTile(ItemIds.Berries)), "jede Beere liegt wie Beeren darauf");
         foreach (var d in toppings)
@@ -54,7 +55,7 @@ public static class BoardTests
         var n = Cooking.NourishmentOf(club);
         Assert.Equal(820f, n.Satiety, "Fleisch-Käse-Sandwich");
         Assert.Equal(4, n.Groups.Count(g => g > 0), "vier Gruppen");
-        Assert.True(n.Groups[(int)FoodGroup.Protein] == 280 * Cooking.BalancedBonus, "ab drei Gruppen 10 % mehr");
+        Assert.True(n.Groups[(int)FoodGroup.Protein] == 280, "kein Zuschlag für viele Gruppen (Vintage Story)");
         Assert.Equal("Fleisch-Käse-Sandwich mit Möhre", Sandwiches.Name(club), "Name");
 
         var cheese = Made(false, ItemIds.Cheese);

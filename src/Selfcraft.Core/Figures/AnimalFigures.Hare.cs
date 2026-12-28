@@ -9,12 +9,25 @@ public static partial class AnimalFigures
     /// Feldhase: kompakt, mit großem Kopf, hochgewölbtem Rücken und kräftiger Keule. Graubraun mit heller Unterseite, lange Löffel mit schwarzen
     /// Spitzen, weiße Blume. Die Hinterläufe sind im Sitzen gefaltet: Das Sprunggelenk liegt an der Ferse, von dort zeigt der Fuß flach nach
     /// vorn. Beim Hoppeln strecken sie sich nach hinten.
-    /// Der Schneehase hat kürzere Löffel und breite Pfoten, im Sommer ist er graubraun, im Winterkleid (<see cref="Breeds.WinterCoat"/>) weiß bis auf die schwarzen Ohrspitzen;
+    /// Der Schneehase hat kürzere Löffel und breite Pfoten, im Sommer ist er graubraun, im Winterkleid (<see cref="Livestock.WinterCoat"/>) weiß bis auf die schwarzen Ohrspitzen;
     /// das Wildkaninchen ist grau, klein und rund, mit kurzen Ohren ohne schwarze Spitzen.
     /// </summary>
+    /// <summary>
+    /// Welche Variante gezeichnet wird: Das Winterkleid hat nur der Schneehase, Junge sehen gleich aus, und im Winterkleid auch die Erwachsenen.
+    /// So bleibt das Sammelbild der Figuren klein.
+    /// </summary>
+    private static byte HareLook(byte variant, byte breed)
+    {
+        byte coat = breed == Breeds.SnowHare ? (byte)(variant & Livestock.WinterCoat) : (byte)0;
+        byte look = Livestock.IsYoung(variant) ? Livestock.Baby : Livestock.Sex(variant) == Livestock.Male && coat == 0 ? Livestock.Male : Livestock.Female;
+        return (byte)(look | coat);
+    }
+
     private static Figure Hare(byte variant, byte breed)
     {
-        bool snow = breed == Breeds.SnowHare, white1 = snow && variant == Breeds.WinterCoat, rabbit = breed == Breeds.Rabbit;
+        bool snow = breed == Breeds.SnowHare, white1 = snow && (variant & Livestock.WinterCoat) != 0, rabbit = breed == Breeds.Rabbit;
+        bool young = Livestock.IsYoung(variant), buck = Livestock.Sex(variant) == Livestock.Male;
+        float headSize = young ? 1.18f : 1; // Junge haben einen großen Kopf
         var b = new FigureBuilder();
         var back = Coat.Rgb(white1 ? 0xE9E7E0 : snow ? 0x6A6055 : rabbit ? 0x6E675C : 0x64533E);
         var flank = Coat.Rgb(white1 ? 0xF1EFE9 : snow ? 0x8D8275 : rabbit ? 0x8E8575 : 0x8C785D);
@@ -22,6 +35,7 @@ public static partial class AnimalFigures
         var belly = Coat.Rgb(white1 ? 0xF7F6F2 : snow ? 0xD3CCC0 : rabbit ? 0xD0CABD : 0xCDC2AA);
         var white = Coat.Rgb(0xE2DCCD);
         var black = Coat.Rgb(0x211C18);
+        if (buck) (back, flank) = (Coat.Mix(back, dark, 0.3f), Coat.Mix(flank, dark, 0.12f)); // der Rammler ist dunkler
 
         Spine(b, body: new(0, 0.17f, 0.02f), neck: new(0, 0.25f, -0.11f), head: new(0, 0.33f, -0.16f), jaw: new(0, 0.3f, -0.2f), eyes: new(0, 0.36f, -0.22f),
             ear: new(0.036f, 0.41f, -0.15f), tail: new(0, 0.135f, 0.2f), tailTip: new(0, 0.18f, 0.25f));
@@ -60,11 +74,11 @@ public static partial class AnimalFigures
             c = Coat.Mix(c, belly, Coat.Step(0.05f, 0.025f, new Vector2(p.Z + 0.222f, p.Y - 0.362f).Length()) * 0.6f);
             return Agouti(c, p, n, new Vector3(0, 0, 1), 0.7f);
         }
-        b.Beam(Joint.Head, new(0, 0.355f, -0.115f), new(0, 0.345f, -0.265f), 0.142f, 0.062f, 0.066f, Face); // Schädel
+        b.Beam(Joint.Head, new(0, 0.355f, -0.115f), new(0, 0.345f, -0.265f), 0.142f * headSize, 0.062f, 0.066f, Face); // Schädel
         b.Beam(Joint.Head, new(0, 0.355f, -0.24f), new(0, 0.318f, -0.335f), 0.094f, 0.038f, 0.036f, (p, n) => Coat.Mix(Face(p, n), belly, Coat.Step(-0.28f, -0.33f, p.Z) * 0.5f)); // Schnauze
         b.Beam(Joint.Head, new(0, 0.338f, -0.325f), new(0, 0.333f, -0.345f), 0.042f, 0.014f, 0.016f, (p, _) => Coat.Grain(Coat.Rgb(0x3B2722), p)); // Nase
         b.Beam(Joint.Jaw, new(0, 0.288f, -0.19f), new(0, 0.278f, -0.305f), 0.078f, 0.022f, 0.018f, (p, n) => Coat.Pelt(belly, p, n, Vector3.UnitZ, 0.6f));
-        SquareEyes(b, new Vector3(0.071f, 0.362f, -0.222f), new Vector2(0.036f, 0.044f), Coat.Rgb(0x3A2413));
+        SquareEyes(b, new Vector3(0.071f * headSize, 0.362f, -0.222f), new Vector2(0.036f, 0.044f), Coat.Rgb(0x3A2413));
 
         // Löffel: lange Platten in zwei Stücken, innen hell, die Spitzen schwarz
         FigureBuilder.Both(s =>
@@ -109,6 +123,6 @@ public static partial class AnimalFigures
             b.Beam(foot, new(s * 0.093f, 0.018f, 0.02f), new(s * 0.093f, 0.017f, -0.045f), 0.054f * paw, 0.016f, 0.016f, LegCoat);
         });
 
-        return b.Build(new Gait(GaitKind.Hopper) { LegLength = leg, Stride = 0.75f, Graze = (-1.07f, 0.45f), TailSwing = 0.12f }, (float)Breeds.Of(EntityKind.Hare, breed)!.Size);
+        return b.Build(new Gait(GaitKind.Hopper) { LegLength = leg, Stride = 0.75f, Graze = (-1.07f, 0.45f), TailSwing = 0.12f }, Livestock.Scale(variant) * (float)Breeds.Of(EntityKind.Hare, breed)!.Size);
     }
 }

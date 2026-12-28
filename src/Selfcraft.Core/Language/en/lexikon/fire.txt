@@ -41,6 +41,8 @@ Für viele lohnt sich der Kochtopf. Er kocht bis zu {0} Portionen auf einmal, un
 	When cooking for many, the cooking pot pays off. It cooks up to {0} servings at once, and the same ingredients fill you up more: 2 meat and 2 carrots give {1} satiety, eaten separately {2}.
 Umschalt + Rechtsklick von außen legt ein Stück Brennstoff oder ein Stück zum Garen hinein, ohne das Fenster zu öffnen.
 	Shift + right-click from outside puts in one piece of fuel or one piece to cook, without opening the window.
+Auch Holzsachen, Rinde und Laub brennen: Kisten und Tische 35 Sekunden, Betten 40, Stühle 30, Türen 25, Fässer 20, Zäune und Laub 10, Fackeln 8. Sie werden nur mäßig heiß (600 °C).
+	Wooden things, bark and leaves burn too: chests and tables 35 seconds, beds 40, chairs 30, doors 25, barrels 20, fences and leaves 10, torches 8. They only get moderately hot (600 °C).
 Der heißeste Brennstoff bestimmt, was gart: Kalk und Feuerstein brauchen Holzkohle, Koks oder eine der drei Kohlen aus dem Berg. Für Kalk reicht auch Torf.
 	The hottest fuel decides what can be cooked: lime and flint need charcoal, coke or one of the three mined coals. For lime, peat is enough too.
 Liegt nichts zum Garen darin und das Feuer ist fast heiß, brennt der Brennstoff viermal langsamer.
@@ -141,40 +143,38 @@ Den leeren Topf in das Feld „Garen“ einer Feuerstelle oder eines Herds legen
 # {0} Cooking.MaxServings
 Zutaten in die vier Felder „Im Gefäß“: in jedem belegten Feld gleich viele Stück. Diese Zahl ist die Zahl der Portionen (höchstens {0}).
 	Put ingredients in the four “In the pot” slots: the same number in every slot you use. That number is the number of servings (at most {0}).
-Milch und Wasser kommen im Eimer dazu, je Portion ein Liter. Vom Honig reicht ein Liter für zwei Portionen. Was übrig ist, bleibt im Eimer.
-	Milk and water are added in their bucket, one liter per serving. One liter of honey is enough for two servings. Whatever is left over stays in the bucket.
+Wasser kommt im Eimer dazu, je Portion ein Liter. Vom Honig braucht Marmelade 0,4 Liter je Portion, auf Brei und Fleischeintopf 0,2 Liter, jeweils aufgerundet. Was übrig ist, bleibt im Eimer.
+	Water is added in the bucket, one liter per serving. Jam takes 0.4 liters of honey per serving, porridge and meat stew 0.2 liters on top, each rounded up. What is left stays in the bucket.
 # {0} Cooking.PotMinTemperature:0, {1} Cooking.PotMinSeconds:0
 Es muss mindestens {0} °C heiß sein; das Kochen dauert mindestens {1} Sekunden, je mehr, desto länger.
 	It must be at least {0} °C; cooking takes at least {1} seconds, and the more there is, the longer it takes.
 Die Mahlzeit erscheint im Feld „Fertig“, das dafür leer sein muss.
 	The meal appears in the “Done” slot, which must be empty.
-# {0} Cooking.AshPerPotash, {1} ItemRegistry.Get(ItemIds.WoodAsh).Name, {2} ItemRegistry.Get(ItemIds.Potash).Name
-Im Topf laugst du auch Asche aus: {0} {1} und 1 Liter Wasser geben 1 {2}, einen starken Dünger. Der Topf bleibt dabei stehen.
-	You can also leach ash in the pot: {0} {1} and 1 liter of water give 1 {2}, a strong fertilizer. The pot stays in place.
+# {0} ItemRegistry.Get(ItemIds.Potash).Name, {1} Cooking.PotashPerSylvite, {2} Cooking.PotashPerSylvite
+Im Topf kochst du auch {0}, einen starken Dünger: ein Sylvin und {1} Liter Wasser geben {2}. Der Topf bleibt dabei stehen.
+	In the pot you also boil {0}, a strong fertilizer: one sylvite and {1} liters of water give {2}. The pot stays where it is.
 Kerzen kochst du auch darin: je Kerze 1 Flachsfaser und dazu 3 Bienenwachs oder 2 Fett. Mit Fett wird es das billigere Talglicht, es leuchtet genauso.
 	Candles are made in it too: 1 flax fiber per candle, plus 3 beeswax or 2 fat. Fat makes the cheaper tallow candle, which is just as bright.
 Gericht
 	Dish
 mindestens
 	at least
-dazu je höchstens 1 Feld
-	plus at most 1 slot each of
+dazu
+	plus
 2 Felder Fleisch oder Geflügel
 	2 slots of meat or poultry
-Ei, Getreide, Milch; Gemüse beliebig
-	Egg, grain, milk; any amount of vegetables
+Fleisch, Ei, Gemüse; 1 Feld Obst, 1 Eimer Honig
+	Meat, egg, vegetables; 1 slot of fruit, 1 bucket of honey
 2 Felder Ei
 	2 slots of egg
-Fleisch, Milch; Gemüse beliebig
-	Meat, milk; any amount of vegetables
+Ei, Käse, Gemüse
+	Egg, cheese, vegetables
 2 Felder Getreide
 	2 slots of grain
-Obst, Gemüse, Milch
-	Fruit, vegetables, milk
+Getreide, Obst, Gemüse; 1 Eimer Honig
+	Grain, fruit, vegetables; 1 bucket of honey
 2 Felder Gemüse
 	2 slots of vegetables
-Ei, Getreide, Milch
-	Egg, grain, milk
 1 Eimer Wasser, 1 Feld Gemüse
 	1 bucket of water, 1 slot of vegetables
 Fleisch, Fisch oder Ei; Gemüse beliebig
@@ -183,8 +183,8 @@ Fleisch, Fisch oder Ei; Gemüse beliebig
 	1 bucket of honey, 2 slots of fruit
 ein drittes Feld Obst
 	a third slot of fruit
-Zwei Felder dürfen dasselbe enthalten. Passt mehreres, gilt die obere Zeile. Suppe streckt wenig Gemüse mit Wasser, macht aber weniger satt als ein Eintopf aus vier Feldern. Meerwasser ist zu salzig. Milch allein wird keine Mahlzeit. Sojabohnen und Erdnüsse zählen beim Kochen als Gemüse, für die Ernährung als Eiweiß. Pilze sind Gemüse; ein giftiger bleibt auch gekocht giftig.
-	Two slots may hold the same thing. If several dishes fit, the one higher up counts. Soup stretches a few vegetables with water, but is less filling than a stew from four slots. Seawater is too salty. Milk on its own does not make a meal. Soybeans and peanuts count as vegetables for cooking and as protein for nutrition. Mushrooms are vegetables; a poisonous one stays poisonous even when cooked.
+Zwei Felder dürfen dasselbe enthalten. Passt mehreres, gilt die obere Zeile. Suppe streckt wenig Gemüse mit Wasser, macht aber weniger satt als ein Eintopf aus vier Feldern. Meerwasser ist zu salzig. Milch kommt nicht in den Topf, aus ihr wird Käse. Sojabohnen und Erdnüsse zählen beim Kochen als Gemüse, für die Ernährung als Eiweiß. Pilze sind Gemüse; ein giftiger bleibt auch gekocht giftig.
+	Two slots may hold the same thing. If several dishes fit, the upper line counts. Soup stretches a few vegetables with water, but fills less than a stew of four slots. Sea water is too salty. Milk does not go into the pot; it becomes cheese. Soybeans and peanuts count as vegetables in cooking and as protein for nutrition. Mushrooms are vegetables; a poisonous one stays poisonous when cooked.
 Mit einer leeren Schüssel rechts auf den Herd oder die Feuerstelle mit der Mahlzeit klicken: eine Portion in die Schüssel. Am leeren Topf bleibt der Kochtopf zurück.
 	Right-click with an empty bowl on the stove or campfire holding the meal: one serving goes into the bowl. When it is empty, the cooking pot is left behind.
 Zum Essen die volle Schüssel in die Hand und die rechte Taste halten. Du isst nur, bis du satt bist. Der Rest bleibt in der Schüssel, wie viel, steht beim Namen. Ist sie leer, hast du die Schüssel wieder.
@@ -192,8 +192,8 @@ Zum Essen die volle Schüssel in die Hand und die rechte Taste halten. Du isst n
 # {0} Cooking.ShelfLifeDays(MealKind.MeatStew):0.#, {1} Cooking.ShelfLifeDays(MealKind.Porridge):0.#, {2} Cooking.ShelfLifeDays(MealKind.ScrambledEggs):0.#, {3} Cooking.ShelfLifeDays(MealKind.Jam):0.#
 Eintöpfe und Suppe halten {0} Tage, Brei {1}, Rührei {2}, Marmelade {3}.
 	Stews and soup keep for {0} days, porridge {1}, scrambled eggs {2}, jam {3}.
-Rohes Fleisch, Geflügel und Fischfilet kann man nicht essen. Allein gebraten machen sie satt, im Topf noch mehr.
-	Raw meat, poultry and fish fillet cannot be eaten. Roasted on their own they fill you up, and in the pot even more so.
+Rohes Fleisch und Geflügel kann man nicht essen, rohes Fischfilet sättigt nur wenig. Allein gebraten machen sie satt, im Topf noch mehr.
+	Raw meat and poultry cannot be eaten; raw fish fillet fills only a little. Roasted on their own they fill you, in the pot even more.
 Aufheben im Steintopf
 	Storing meals in a crock
 # {0} Cooking.CrockServings
@@ -211,14 +211,13 @@ Das Schildchen vorn zeigt, was darin ist.
 Sättigung und Ernährung
 	Satiety and nutrition
 # {0} Vitals.MaxSatiety:0
-Die Sättigung geht bis {0}. Bist du satt, kannst du nichts mehr essen (Alkohol geht noch).
-	Satiety goes up to {0}. When you are full, you cannot eat any more (alcohol still works).
+Die Sättigung geht bis {0}. Auch satt kannst du essen, dann zählt nur der Nährwert. Aus der Schüssel isst du nur, bis du satt bist.
+	Satiety goes up to {0}. You can still eat when full; then only the nutrition counts. From a bowl you eat only until you are full.
+Was am Verderben ist, sättigt und nährt immer weniger.
+	Food that is spoiling fills and nourishes you less and less.
 # {0} Vitals.MaxNutrient:0, {1} Vitals.HealthPerNutrient:0.#
 Jede Nährgruppe füllt sich für sich bis {0} und gibt dann bis zu {1} Leben mehr. Sie leert sich halb so schnell wie die Sättigung.
 	Each food group fills up on its own to {0} and then gives up to {1} more health. It empties half as fast as satiety.
-# {0} Cooking.BalancedGroups, {1} (Cooking.BalancedBonus - 1) * 100:0
-Sind in einer Speise {0} oder mehr Gruppen, zählt sie für die Ernährung {1} % mehr.
-	If a dish contains {0} or more groups, it counts {1}% more toward nutrition.
 Rennen und Kälte lassen dich schneller hungern, im Schlaf zehrst du weniger.
 	Sprinting and cold make you hungry faster; asleep you use up less.
 Wie voll die Gruppen sind, zeigt das Charakterfenster (~character~).
@@ -326,19 +325,25 @@ Er heizt bis {0} °C. Gebacken wird erst, wenn das Feuer aus ist, in der Nachhit
 Jedes Scheit gibt {0} Spielstunden Nachhitze, höchstens {1}.
 	Each piece of wood gives {0} game hours of residual heat, at most {1}.
 # {0} Baking.Slots, {1} Baking.BakeSeconds:0
-{0} Backplätze, ein Teig braucht {1} Sekunden.
-	{0} baking spots; one dough takes {1} seconds.
+{0} Backplätze, ein Teig braucht {1} Sekunden bis zum fertigen Brot.
+	{0} baking spots; a dough takes {1} seconds to become finished bread.
 Schau den Ofen an: Dann stehen Hitze, Restzeit, Backstand und Holz da.
 	Look at the oven to see its heat, the time left, how far the baking is and how much wood is in it.
-Körner, Sonnenblumenkerne oder geschälten Maniok in der Mühle zu Mehl mahlen: an der Handmühle oben auf dem Läuferstein die rechte Taste halten.
-	Grind grain, sunflower kernels or peeled cassava into flour in a mill: at the hand mill, hold the right mouse button on top of the upper stone.
-Mehl und einen Eimer Wasser ins Raster: Je Mehl und Liter Wasser gibt es 1 Teig, der Rest bleibt im Eimer. Meerwasser ist zu salzig.
-	Flour and a bucket of water in the crafting grid: each flour and liter of water gives 1 dough, and the rest stays in the bucket. Seawater is too salty.
-# {0} Baking.LoafSatiety:0, {1} Baking.SlicesPerLoaf, {2} Baking.SliceSatiety:0
-Teig im Ofen wird ein Brotlaib ({0} Sättigung). Leg ihn auf den Boden oder einen Tisch und schneid ihn mit dem Messer: {1} Scheiben zu je {2}.
-	Dough in the oven becomes a loaf of bread ({0} satiety). Put it on the ground or a table and cut it with the knife: {1} slices of {2} each.
-Ohne Ofen: Teig im Feld „Garen“ der Feuerstelle wird Fladenbrot.
-	Without an oven: dough in the “Cook” slot of the campfire becomes flatbread.
+Körner, Leinsamen, Sonnenblumenkerne oder geschälten Maniok in der Mühle zu Mehl mahlen: an der Handmühle oben auf dem Läuferstein die rechte Taste halten. Jedes Getreide gibt sein eigenes Mehl.
+	Grind grain, flaxseed, sunflower seeds or peeled cassava into flour in the mill: at the quern, hold the right mouse button on top of the runner stone. Every grain gives its own flour.
+Mehl und einen Eimer Wasser ins Raster: Je Mehl und Liter Wasser gibt es 1 Teig desselben Getreides, der Rest bleibt im Eimer. Meerwasser ist zu salzig.
+	Put flour and a bucket of water into the grid: each flour and litre of water gives 1 dough of the same grain, the rest stays in the bucket. Sea water is too salty.
+# {0} Baking.BakeSeconds:0, {1} Baking.BakeSeconds * Baking.BreadStage:0
+Im Ofen wird der Teig erst halbgebacken, nach {0} Sekunden fertiges Brot, und bleibt es liegen, verkohlt es nach {1} weiteren Sekunden. Sieh also rechtzeitig nach.
+	In the oven the dough is first part-baked, after {0} seconds it is finished bread, and left there it chars after another {1} seconds. So check in time.
+# {0} Baking.LoafSatiety:0, {1} Breads.PerfectSatiety(Breads.Rice):0, {2} Breads.PerfectSatiety(Breads.Flax):0
+Fertiges Dinkelbrot sättigt {0}, Reisbrot {1}, Leinbrot {2}; halbgebacken und verkohlt weniger. Halbgebackenes kann man später fertig backen.
+	Finished spelt bread gives {0} satiety, rice bread {1}, flaxseed bread {2}; part-baked and charred bread give less. Part-baked bread can be finished later.
+# {0} Breads.Slices(Breads.Flax), {1} Baking.SlicesPerLoaf, {2} Baking.SliceSatiety:0
+Ein fertiges Brot auf den Boden oder einen Tisch legen und mit dem Messer schneiden: {0} bis {1} Scheiben zu je {2}.
+	Lay a finished bread on the ground or on a table and cut it with a knife: {0} to {1} slices of {2} each.
+Ohne Ofen: Teig im Feld „Garen“ der Feuerstelle wird gleich verkohltes Brot.
+	Without an oven: dough in the firepit's “Cook” slot turns straight into charred bread.
 Brotbrett: Sandwich
 	Breadboard: sandwich
 Rechtsklick mit einem Ding legt es auf das Brett, mit leerer Hand nimmst du alles herunter.
@@ -508,9 +513,9 @@ Würze: 1 Malz je Liter Wasser, alles auf einmal, fertig {0}. Nach weiteren {1} 
 # {0} Drinks.MeadHours / 24:0
 Honig aus der Presse wird nach {0} Tagen 1 : 1 zu Met.
 	Honey from the press turns 1 : 1 into mead after {0} days.
-# {0} Dairy.CurdHours:0, {1} Dairy.LitersPerQuark
-Milch, die {0} Stunden steht, gibt Quark (je {1} Liter eins).
-	Milk left standing for {0} hours gives curd (one per {1} liters).
+# {0} Dairy.CurdLiters, {1} Dairy.CurdHours:0, {2} Dairy.QuarkPerBatch
+Mindestens {0} Liter Milch mit einem Stück Eingelegtem geben nach {1} Stunden {2} Quark.
+	At least {0} liters of milk with a piece of pickled food give {2} curd after {1} hours.
 # {0} HealingTinctures.HerbsPerLiter, {1} Barrels.After(HealingTinctures.SteepHours), {2} HealingTinctures.YieldPerLiter, {3} Barrels.CapacityOf(ItemIds.VodkaLiquid), {4} HealingTinctures.CombsPerLiter, {5} HealingTinctures.LavenderPerLiter, {6} Barrels.After(HealingTinctures.SteepHours)
 Heilmittel: Wodka mit {0} Schafgarbe oder Lavendel je Liter wird {1} zu Kräutertinktur, aus 1 Liter werden {2} (darum fasst das Fass nur {3} Liter Wodka). Mit {4} Honigwaben je Liter, dann {5} Lavendel je Liter wird daraus {6} Heiltrank; ein Becher schöpft einen Liter (Artikel Heilmittel und Verarzten).
 	Remedies: vodka with {0} yarrow or lavender per liter turns into herbal tincture {1}, and 1 liter becomes {2} (which is why the barrel only holds {3} liters of vodka). With {4} honeycombs per liter and then {5} lavender per liter, it turns into healing potion {6}; one cup scoops one liter (see Remedies and treating wounds).
@@ -534,8 +539,8 @@ Bienen und Honig
 Wilde Stöcke
 	Wild hives
 # {0} Bees.CombsPerHive
-In warmen, feuchten Wäldern hängen Bienenstöcke an Stämmen. Abbauen gibt {0} Wabe; sie fallen auch, wenn der Stamm gefällt wird.
-	In warm, humid forests, beehives hang on tree trunks. Breaking one gives {0} {0?comb|combs}; hives also drop when the trunk is felled.
+In warmen, feuchten Wäldern hängen Bienenstöcke an Stämmen. Abbauen gibt {0} Waben; sie fallen auch, wenn der Stamm gefällt wird.
+	In warm, damp forests beehives hang on trunks. Breaking one gives {0} combs; they also fall when the trunk is felled.
 # {0} Bees.RangeH, {1} Bees.RangeV
 Korb bis {0} Blöcke waagerecht und {1} senkrecht neben ein Volk setzen (wilder Stock oder belegter Korb).
 	Place a skep near a colony (a wild hive or an occupied skep), at most {0} blocks away to the side and {1} blocks above or below.

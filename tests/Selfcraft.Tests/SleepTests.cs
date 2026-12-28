@@ -69,6 +69,7 @@ public static class SleepTests
     {
         server.SetTimeOfDayForTest(23);
         Assert.Eventually(() => server.TotalDays > 0 && a.Calendar.HourOfDay is > 22 and < 24.5 || a.Calendar.HourOfDay < 1, pump, "es ist Nacht");
+        server.SetTirednessForTest(name, 12);
         a.UseBlock(at);
         Assert.Eventually(() => server.IsSleepingForTest(name) && a.Sleeping is not null, pump, "schläft");
     }
@@ -132,7 +133,10 @@ public static class SleepTests
         Assert.True(spots[3].Warmth >= spots[1].Warmth && spots[3].Hunger <= spots[1].Hunger, "das einfache Bett ist mindestens so gut wie der Fellschlafsack");
         Assert.True(Sleeping.Spots.Count(s => !s.Reusable) == 1 && !spots[0].Reusable, "nur der Strohsack zerfällt");
         Assert.True(spots.Where(s => s.SetsSpawn).Select(s => s.Name).SequenceEqual(["Strohbett", "Federbett"]), "nur Betten merken sich den Wiedereinstieg");
-        Assert.True(Sleeping.IsTimeToSleep(0.1) && !Sleeping.IsTimeToSleep(0.9) && Sleeping.IsMorning(0.9) && !Sleeping.IsMorning(0.3), "Nacht und Morgen");
+        Assert.True(Sleeping.IsDark(0.1) && !Sleeping.IsDark(0.9), "Nacht und Tag");
+        Assert.True(Sleeping.IsTired(8.5) && !Sleeping.IsTired(8), "müde erst über acht (Vintage Story)");
+        Assert.True(Sleeping.ByKey("straw_bed").Efficiency == 0.58 && Sleeping.ByKey("box_bed").Efficiency == 0.71 && Sleeping.ByKey("spring_bed").Efficiency == 0.79,
+            "Heulager, Holzbett und bestes Bett wie in Vintage Story");
         Assert.True(BlockDrops.Roll((ushort)(BlockIds.FurBag + 2), null, new Random(1)).Single() is { Id: BlockIds.FurBag, Count: 1 }, "der Sack kommt als Gegenstand zurück");
     }
 
@@ -309,18 +313,24 @@ public static class SleepTests
     });
 
     [Test]
-    public static void MorningWakesYou() => Run(false, (server, a, _, feet, pump) =>
+    public static void RestedWakesYou() => Run(false, (server, a, _, feet, pump) =>
     {
         var chats = new List<string>();
         void Pump() { a.Poll(e => { if (e is ClientEvent.Chat c) chats.Add(c.Text); }); }
         var bag = feet.Offset(2, 0, 0);
         Put(server, a, bag, BlockIds.FurBag, 0, Pump);
-        server.SetTimeOfDayForTest(5);
-        Assert.Eventually(() => a.Calendar.HourOfDay is > 4.5 and < 6, Pump, "kurz vor dem Morgen");
+        // auch bei Tag, wenn man müde genug ist
+        server.SetTimeOfDayForTest(12);
+        server.SetTirednessForTest("Anna", 9);
         a.UseBlock(bag);
-        Assert.Eventually(() => server.IsSleepingForTest("Anna"), Pump, "schläft");
-        Assert.Eventually(() => !server.IsSleepingForTest("Anna") && a.Sleeping is null, Pump, "am Morgen wacht man auf", 30000);
-        Assert.True(Sleeping.IsMorning(new Selfcraft.Core.Time.GameCalendar(a.Calendar.DayLengthMinutes, a.Calendar.DaysPerMonth) { TotalDays = server.TotalDays }.Daylight), "es ist wirklich hell");
+        Assert.Eventually(() => server.IsSleepingForTest("Anna"), Pump, "schläft am Mittag");
+        double fell = server.TotalDays;
+        Assert.Eventually(() => !server.IsSleepingForTest("Anna") && a.Sleeping is null, Pump, "ausgeschlafen wacht man auf", 30000);
+        double hours = (server.TotalDays - fell) * 24, expected = 9 * Sleeping.ByKey("fur_bag").Efficiency;
+        Assert.True(System.Math.Abs(hours - expected) < 1.5, $"nach {hours:0.0} h statt etwa {expected:0.0} h");
+        Assert.True(server.TirednessForTest("Anna") < 0.5, "nicht mehr müde");
+        a.UseBlock(bag);
+        Assert.Eventually(() => chats.Any(c => c.Contains("nicht müde")), Pump, "gleich wieder geht es nicht");
     });
 
     [Test]
@@ -376,6 +386,7 @@ public static class SleepTests
         server.SetSatietyForTest("Anna", 1400);
         server.AirTemperatureForTest = -30;
         server.SetBodyTemperatureForTest("Anna", 33.5f);
+        server.SetTirednessForTest("Anna", 12); // der Hunger weckte nach Stunden: wieder müde
         a.UseBlock(at);
         Assert.Eventually(() => chats.Any(c => c.Contains("zu kalt")), Pump, "Kälte hält vom Einschlafen ab");
         server.SetBodyTemperatureForTest("Anna", 34.3f);
@@ -450,8 +461,13 @@ public static class SleepTests
         Assert.Eventually(() => server.PositionForTest("Anna") is { } p && (p - bed.Center).Length < 3, Pump, "Anna steht am Bett");
 
         // ein Schlafsack setzt keinen Wiedereinstieg, ein Bett schon
-        Sleep(server, a, "Anna", bed, Pump);
         var head = bed.Offset(1, 0, 0); // nach Osten: das Kopfteil liegt östlich
+        server.SetTimeOfDayForTest(23); // ausgeschlafen in der Nacht: man legt sich nicht hin, das Bett ist trotzdem gemerkt
+        server.SetTirednessForTest("Anna", 0);
+        a.UseBlock(bed);
+        Assert.Eventually(() => server.SpawnBedForTest("Anna") == head && chats.Any(c => c.Contains("nicht müde")), Pump, "gemerkt, aber nicht müde");
+        Assert.True(!server.IsSleepingForTest("Anna"), "wer ausgeschlafen ist, bleibt stehen");
+        Sleep(server, a, "Anna", bed, Pump);
         Assert.Eventually(() => server.SpawnBedForTest("Anna") == head && server.PositionForTest("Anna") is { } lying && (lying - head.Center).Length < 0.6, Pump, "das Bett ist gemerkt, man liegt auf dem Kopfteil");
         Assert.Eventually(() => chats.Any(c => c.Contains("wieder auf")), Pump, "ein Hinweis sagt es");
         Wake(server, a, "Anna", Pump);
@@ -573,6 +589,7 @@ public static class SleepTests
         var bag = feet.Offset(4, 0, 2);
         Put(server, a, bag, BlockIds.FurBag, 3, Pump); // Kopf nach Westen
         Assert.Eventually(() => carl.World.GetBlock(bag) != BlockIds.Air, Pump, "Carl sieht den Schlafsack");
+        server.SetTirednessForTest("Carl", 12); // wer gerade dazukam, ist noch nicht müde
         carl.UseBlock(bag);
         Assert.Eventually(() => b.OthersSleeping.TryGetValue(carl.PlayerId, out int facing) && facing == 3, Pump, "Bert sieht Carl liegen, den Kopf nach Westen");
         late = null;

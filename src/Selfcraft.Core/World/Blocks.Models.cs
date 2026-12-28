@@ -29,8 +29,21 @@ public static partial class BlockRegistry
     /// <summary>Vintage-Treue 4: Varianten von Wasserrad und Windrotor (Kennung 188–209), Feuerstelle im Bau mit Feuerholz (210–212).</summary>
     private static IEnumerable<BlockDef> ModelBlocks()
     {
-        for (ushort id = BlockIds.RotorFirst; id <= BlockIds.RotorLast; id++)
-        {
+        for (ushort id = BlockIds.RotorFirst; id <= BlockIds.RotorLast; id++) yield return RotorBlock(id);
+        for (int wood = 1; wood <= 3; wood++)
+            yield return new BlockDef((ushort)(BlockIds.FirepitBuild1 + wood - 1), $"firepit_build_{wood}", $"Feuerstelle im Bau ({wood} Feuerholz)",
+                RenderKind.Model, false, 0.3f, BlockIds.Air, TileFirepitBuild, TileFirepitBuild, TileFirepitBuild)
+                { NeedsSupport = true, Interactable = true, Material = BlockMaterial.Wood };
+    }
+
+    /// <summary>Windrotoren mit mehr Segelsätzen als früher (18400–18417, Vintage Story: Holz bis 5, Eisen bis 10).</summary>
+    internal static IEnumerable<BlockDef> SailSetBlocks()
+    {
+        for (ushort id = BlockIds.SailFirst; id <= BlockIds.SailLast; id++) yield return RotorBlock(id);
+    }
+
+    private static BlockDef RotorBlock(ushort id)
+    {
             var s = Rotors.State(id);
             string kind = s.Kind switch
             {
@@ -48,12 +61,7 @@ public static partial class BlockRegistry
                 RotorKind.WindSmall => (TileWindmillTop, TileWindmill, TileWindmill),
                 _ => (TileRotorIron, TileRotorIron, TileWindmillLargeItem),
             };
-            yield return new BlockDef(id, key, name, RenderKind.Rotor, true, s.Kind == RotorKind.WindLarge ? 3f : 2f, Rotors.ItemOf(id), top, side, top)
+            return new BlockDef(id, key, name, RenderKind.Rotor, true, s.Kind == RotorKind.WindLarge ? 3f : 2f, Rotors.ItemOf(id), top, side, top)
                 { Interactable = true, Material = s.Kind == RotorKind.WindLarge ? BlockMaterial.Stone : BlockMaterial.Wood, ItemTile = itemTile };
-        }
-        for (int wood = 1; wood <= 3; wood++)
-            yield return new BlockDef((ushort)(BlockIds.FirepitBuild1 + wood - 1), $"firepit_build_{wood}", $"Feuerstelle im Bau ({wood} Feuerholz)",
-                RenderKind.Model, false, 0.3f, BlockIds.Air, TileFirepitBuild, TileFirepitBuild, TileFirepitBuild)
-                { NeedsSupport = true, Interactable = true, Material = BlockMaterial.Wood };
     }
 }

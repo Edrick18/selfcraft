@@ -181,6 +181,7 @@ public sealed partial class GameClient : IDisposable
         MapKey = welcome.MapKey;
         Rules = welcome.Rules;
         Calendar = new GameCalendar(Rules.DayLengthMinutes, Rules.DaysPerMonth) { TotalDays = welcome.TotalDays, Seasons = Rules.Seasons, HeldMonth = Rules.HeldMonth };
+        World.WindSource = () => Winds.Force(Calendar.TotalDays);
     }
 
     public int PlayerId { get; }

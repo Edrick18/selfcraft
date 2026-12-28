@@ -19,7 +19,7 @@ public static class RichLodeTests
     /// <summary>Welches der gewachsenen Erze ist dieser Block? Null: keines davon.</summary>
     private static string? Grows(ushort id) => Ores.Of(id) is var (kind, _)
         ? kind switch { 0 => "Kupfer", 1 => "Zinn", 2 => "Eisen", Ores.Lead => "Blei", _ => null }
-        : id == Minerals.ZincOre ? "Zink" : id == Minerals.BismuthOre ? "Wismut" : id == Minerals.ChromiteOre ? "Chrom"
+        : Core.Content.GradedOres.BaseOf(id) is var ore && ore == Minerals.ZincOre ? "Zink" : ore == Minerals.BismuthOre ? "Wismut" : ore == Minerals.ChromiteOre ? "Chrom"
         : id == Larder.RockSalt ? "Salz" : id == Glazing.QuartzVein ? "Quarz" : null;
 
     /// <summary>Zählt Block für Block, was in diesen Säulen mit dem Zuwachs anders ist als ohne ihn.</summary>

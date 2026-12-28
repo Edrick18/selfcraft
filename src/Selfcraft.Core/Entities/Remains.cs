@@ -12,7 +12,7 @@ namespace Selfcraft.Core.Entities;
 public static class Remains
 {
     /// <summary>So viele Spieltage liegt ein Kadaver, bis er zu Knochen verwest ist.</summary>
-    public const double CarcassDays = 1;
+    public const double CarcassDays = 4;
 
     /// <summary>So viele Spieltage bleiben Knochen liegen.</summary>
     public const double BonesDays = 5;

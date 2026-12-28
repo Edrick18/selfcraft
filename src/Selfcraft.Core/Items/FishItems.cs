@@ -56,7 +56,7 @@ public static class FishItems
     // ---------------- Zerlegen ----------------
 
     /// <summary>Sättigung des gebratenen Filets und was eins in Eintopf und Pastete bringt: rund zwei Drittel vom Fleisch, eigenes Maß.</summary>
-    public const float FriedSatiety = 180, PotSatiety = 270;
+    public const float RawSatiety = 50, FriedSatiety = 100, PotSatiety = 375;
 
 
     /// <summary>Unter dieser Rezeptnummer zerlegt ein Fertiger einen Fisch dieser Art; der Spieler tut es am Boden (<see cref="GroundWork"/>). Die ersten neun ab 1620, die späteren ab 3450, dort war mehr Platz.</summary>
@@ -78,7 +78,7 @@ public static class FishItems
     public static IEnumerable<ItemDef> Defs() =>
     [
         .. Fishes.All.Select(f => new ItemDef(f.Item, $"fish_{f.Kind.ToString().ToLowerInvariant()}", f.Name, Icon(f.Item))),
-        new(ItemIds.RawFillet, "raw_fillet", "Rohes Fischfilet", Icon(ItemIds.RawFillet), new FoodInfo(0, FoodGroup.Protein)),
+        new(ItemIds.RawFillet, "raw_fillet", "Rohes Fischfilet", Icon(ItemIds.RawFillet), new FoodInfo(RawSatiety, FoodGroup.Protein)),
         new(ItemIds.FriedFillet, "fried_fillet", "Gebratenes Fischfilet", Icon(ItemIds.FriedFillet), new FoodInfo(FriedSatiety, FoodGroup.Protein)),
         new(ItemIds.FishBones, "fish_bones", "Gräten", Icon(ItemIds.FishBones)),
     ];
@@ -91,8 +91,8 @@ public static class FishItems
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>
     public static string Help(ushort id) => id switch
     {
-        ItemIds.RawFillet => "Auch aus einem ganzen Fisch: auf dem Boden, einem Tisch oder dem Brotbrett mit dem Messer zerlegen. Ab 150 °C gebraten macht es satt, "
-                             + "roh gehört es in Eintopf und Pastete.",
+        ItemIds.RawFillet => "Auch aus einem ganzen Fisch: auf dem Boden, einem Tisch oder dem Brotbrett mit dem Messer zerlegen. Roh essbar, ab 150 °C gebraten doppelt so satt; "
+                             + "in Eintopf und Pastete am meisten.",
         ItemIds.FriedFillet => "Rohes Fischfilet an der Feuerstelle, auf dem Herd oder im Lehmbackofen braten. Schmeckt auch auf dem Brot.",
         ItemIds.FishBones => "Bleiben übrig, wenn ein Fisch zerlegt wird. Die Mühle macht daraus Knochenmehl für den Acker.",
         _ when Fishes.OfItem(id) is { } fish => $"{WatersOf(fish)}, bei {fish.MinTemp:0} bis {fish.MaxTemp:0} °C. {WayOf(fish.Kind)}Gefangen wird er mit der Angel; "

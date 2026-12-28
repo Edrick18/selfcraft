@@ -369,12 +369,11 @@ public sealed partial class GameServer
                 return grain.Body.Position;
             }
             if (NearestContainer(ContainerKind.Trough, pos, Chickens.TroughRange,
-                    c => c.Slots[0].Count > 0 && Farming.IsFeedFor(def.Kind, c.Slots[0].Id)) is { } trough)
+                    c => TroughFeeds(c, def.Kind, id => Farming.IsFeedFor(def.Kind, id))) is { } trough)
             {
                 if (HorizontalDistance(trough.Pos.Center, pos) < 1.3)
                 {
-                    trough.Slots[0] = trough.Slots[0].WithCount(trough.Slots[0].Count - 1);
-                    UpdateViewers(trough);
+                    EatFromTrough(trough, def.Kind);
                     Ate(b, now);
                     return null;
                 }
@@ -738,6 +737,15 @@ public sealed partial class GameServer
         return result;
     }
 
+    /// <summary>Verdorbener Saft im Fass: ins Zutatenfeld, ist das belegt, neben das Fass.</summary>
+    private void LeaveRot(BlockContainer c, int count)
+    {
+        var at = c.Slots[Barrels.InputSlot];
+        if (at.IsEmpty) c.Slots[Barrels.InputSlot] = new ItemStack(ItemIds.Rot, count);
+        else if (at.Id == ItemIds.Rot && at.Count + count <= ItemRegistry.MaxStack(ItemIds.Rot)) c.Slots[Barrels.InputSlot] = at.WithCount(at.Count + count);
+        else DropFromBlock(c.Pos, new ItemStack(ItemIds.Rot, count));
+    }
+
     /// <summary>
     /// Alle zwei Sekunden: frisches Essen bekommt seinen Verfallszeitpunkt, Abgelaufenes wird zu Verdorbenem.
     /// Im Inventar verdirbt es mit voller Geschwindigkeit; in Behältern nach der Temperatur dort (Vintage Story), im Vorratsgefäß
@@ -790,14 +798,23 @@ public sealed partial class GameServer
             return true;
         }
 
-        // Milch im Gefäß altert wie die im Eimer. Im stehenden Eimer ist sie am Ende fort, im Fass bleibt sie: Saurer als sauer wird sie nicht, sie wird ja Quark.
-        bool AgeMilk(BlockContainer c, int slot, int shift)
+        // Milch, Saft und Gegorenes im Gefäß altern wie im Eimer. Verdorben sind sie fort, nur Milch im Fass bleibt: Saurer als sauer wird sie nicht,
+        // sie wird ja Quark. Vom Saft bleibt im Fass wie in Vintage Story ein halbes Verdorbenes je Liter im Zutatenfeld.
+        bool AgeLiquid(BlockContainer c, int slot, int shift)
         {
-            var milk = Barrels.Drawn(c.Slots[slot], 1);
-            Age(ref milk, shift);
-            bool gone = milk.Id != ItemIds.BucketMilk && c.Kind == ContainerKind.Bucket;
-            c.Slots[slot] = gone ? ItemStack.Empty : c.Slots[slot] with { Data = milk.Id == ItemIds.BucketMilk ? Barrels.MilkStamp(milk) : (int)now & ~Barrels.MilkLiterBits };
-            return gone;
+            var tank = c.Slots[slot];
+            var one = Barrels.Drawn(tank, 1);
+            ushort bucket = one.Id;
+            Age(ref one, shift);
+            bool spoiled = one.Id != bucket;
+            if (spoiled && (c.Kind == ContainerKind.Bucket || tank.Id != ItemIds.MilkLiquid))
+            {
+                c.Slots[slot] = ItemStack.Empty;
+                if (c.Kind == ContainerKind.Barrel && tank.Count / 2 > 0) LeaveRot(c, tank.Count / 2);
+                return true;
+            }
+            c.Slots[slot] = tank with { Data = spoiled ? (int)now & ~Barrels.MilkLiterBits : Barrels.SpoilStamp(one) };
+            return false;
         }
 
         foreach (var p in _players.Values)
@@ -825,9 +842,11 @@ public sealed partial class GameServer
             for (int i = 0; i < c.Slots.Length; i++)
             {
                 var s = c.Slots[i];
-                bool milk = s.Id == ItemIds.MilkLiquid;
-                if (s.IsEmpty || !milk && !Farming.IsPerishable(s.Id)) continue;
-                double factor = IsCuring(c, i) ? 0 : rate * (c.Kind == ContainerKind.Vessel ? Farming.VesselFactor(s.Id) : 1);
+                bool liquid = Barrels.Spoils(s.Id);
+                if (s.IsEmpty || !liquid && !Farming.IsPerishable(s.Id)) continue;
+                // Was im Fass gärt, verdirbt nicht dabei (Vintage Story: im versiegelten Fass)
+                bool ferments = c.Kind == ContainerKind.Barrel && i == Barrels.LiquidSlot && Drinks.ByLiquid(s.Id) is { Ferments: not 0 } juice && s.Count >= juice.Per;
+                double factor = ferments || IsCuring(c, i) ? 0 : rate * (c.Kind == ContainerKind.Vessel ? Farming.VesselFactor(s.Id) : 1);
                 int key = (int)System.Math.Round(factor * 1000);
                 if (!shifts.TryGetValue(key, out int shift))
                 {
@@ -837,7 +856,7 @@ public sealed partial class GameServer
                     _spoilCarry[(c.Pos, key)] = carry - shift;
                     shifts[key] = shift;
                 }
-                aged |= milk ? AgeMilk(c, i, shift) : Age(ref c.Slots[i], shift) && (s.Id != c.Slots[i].Id || s.Extra != c.Slots[i].Extra);
+                aged |= liquid ? AgeLiquid(c, i, shift) : Age(ref c.Slots[i], shift) && (s.Id != c.Slots[i].Id || s.Extra != c.Slots[i].Extra);
             }
             if (aged) UpdateViewers(c);
         }

@@ -20,7 +20,7 @@ public sealed record LampKind(string Key, string Name, int Epoch, byte Light, bo
     /// So viele Schritte um eine gesetzte Lampe ist es am Boden hell genug, dass kein Monster erscheint (Monster brauchen Licht bis 7).
     /// Bei der hohen Lampe sitzt die Flamme einen Block höher.
     /// </summary>
-    public int SafeRadius => Light - 8 - (Tall ? 1 : 0);
+    public int SafeRadius => System.Math.Max(0, Light - 8 - (Tall ? 1 : 0));
 }
 
 /// <summary>
@@ -32,12 +32,12 @@ public static class Lamps
 {
     public static readonly LampKind[] Kinds = Number(
     [
-        new("candle", "Kerze", 0, 9, true, false, false),
+        new("candle", "Kerze", 0, 7, true, false, false), // wie in Vintage Story
         new("candlestick", "Kerzenhalter", 1, 11, true, true, false),
         new("copper_lamp", "Kupferlampe", 1, 12, true, false, true),
         new("sconce", "Wandleuchter", 2, 12, false, true, false),
         new("candelabrum", "Bronzeleuchter", 2, 13, true, false, false),
-        new("iron_lantern", "Eisenlaterne", 3, 13, true, true, true),
+        new("iron_lantern", "Eisenlaterne", 3, 15, true, true, true), // dort heller als die Fackel (18 bis 20)
         new("chandelier", "Radleuchter", 3, 15, false, false, true), // 15 mit allen Kerzen; leer dunkel, siehe LightWith
         new("reflector_lamp", "Spiegellampe", 4, 14, false, true, false),
         new("clockwork_lamp", "Uhrwerklampe", 4, 15, true, false, false),

@@ -12,7 +12,7 @@ public static partial class Lexicon
         static string W(double watts) => $"{watts:0} W";
         // so viel bleibt von 100 W nach so vielen Blöcken Kabel übrig
         static string Left(CableKind k, int blocks) => $"{100 * System.Math.Pow(1 - k.Loss, blocks):0} %";
-        static int Wind(int sets, int perSet) => (int)System.Math.Round(sets * perSet * Rotors.MeanWind);
+        static int Wind(int sets, int perSet) => (int)System.Math.Round(sets * perSet * Winds.MeanForce);
 
         var bulb = ElectricLamps.Kinds[0];
         double steam = Electrics.SteamWattsPerForce * Mechanics.SteamEnginePower;

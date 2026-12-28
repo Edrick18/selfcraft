@@ -43,6 +43,7 @@ public static class OreScan
     public static int KindOf(ushort id)
     {
         if (id == BlockIds.Air) return -1;
+        id = Content.GradedOres.BaseOf(id); // jede Güte ist dasselbe Erz
         if (Ores.Of(id) is { } ore) return ore.Kind switch { Ores.Lead => Lead, Ores.Pyrite => Sulfur, var old => old };
         return id switch
         {

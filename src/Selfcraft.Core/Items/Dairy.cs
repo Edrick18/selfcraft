@@ -1,17 +1,25 @@
 namespace Selfcraft.Core.Items;
 
 /// <summary>
-/// Milchprodukte (Koch-Plan, Schritt 1): Milch, die im Fass steht, wird zu Quark; Quark, in Leinen ausgewrungen, wird zu frischem Käse, der nur im Keller
-/// reift. Werte vorläufig.
+/// Milchprodukte (Koch-Plan, Schritt 1): wie in Vintage Story werden 25 Liter Milch mit einem Stück Eingelegtem im Fass zu Quark, genug für einen Laib;
+/// Quark, in Leinen mit Salz ausgewrungen, wird zu frischem Käse, der nur im Keller reift.
 /// </summary>
 public static class Dairy
 {
     /// <summary>So lange wringt man das Tuch mit dem Quark aus, in Sekunden.</summary>
     public const double WringSeconds = 4;
 
-    public const int LitersPerQuark = 2;
+    /// <summary>Eine Charge (Vintage Story: curdledmilk.json, 25 l und ein Stück Eingelegtes): so viel Milch gibt so viele Quark, gerade ein Laib.</summary>
+    public const int CurdLiters = 25, QuarkPerBatch = 4;
 
-    /// <summary>So viele Spielstunden muss Milch im Fass stehen (Vintage Story 72, dort mit etwas Eingelegtem; Rohmilch wird von selbst sauer).</summary>
+    /// <summary>Womit die Milch dicklegt (Vintage Story: eingelegtes Gemüse).</summary>
+    public static bool IsStarter(ushort id) => id is ItemIds.PickledVegetables or ItemIds.Sauerkraut;
+
+    /// <summary>Warum aus der Milch im Fass kein Quark wird; leer: sie dickt gerade.</summary>
+    public static string CurdLack(int liters, ItemStack input) =>
+        liters < CurdLiters ? $"Für Quark braucht es {CurdLiters} l Milch." : !IsStarter(input.Id) ? "Für Quark ein Stück Eingelegtes ins Fass legen." : "";
+
+    /// <summary>So viele Spielstunden muss Milch mit dem Eingelegten im Fass stehen (Vintage Story 72).</summary>
     public const double CurdHours = 72;
 
     /// <summary>„Quark in 5 Spielstunden.“, am Fass und in seinem Fenster.</summary>

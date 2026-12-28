@@ -122,28 +122,32 @@ public static class Stowage
 
     // ---------------- Krug ----------------
 
-    public static bool IsJug(ushort item) => item is Jug or JugFull or JugMilk;
+    public static bool IsJug(ushort item) => item is Jug or JugFull or JugMilk or ItemIds.JugJuice or ItemIds.JugWine;
 
-    public static (int Spots, int PerSpot)? GroundLayout(ushort item) => item is RawJug or Jug or JugFull or JugMilk ? (4, 1) : null;
+    /// <summary>Krüge mit Verderblichem: in <see cref="ItemStack.Data"/> die Frist, darunter die Liter.</summary>
+    private static bool Stale(ushort item) => item is JugMilk or ItemIds.JugJuice or ItemIds.JugWine;
+
+    public static (int Spots, int PerSpot)? GroundLayout(ushort item) => item == RawJug || IsJug(item) ? (4, 1) : null;
 
     public static ushort Fired(ushort item) => item == RawJug ? Jug : (ushort)0;
 
     /// <summary>Gestalt aus dem Werkstück: für die Modelle wie anderes Tongeschirr.</summary>
-    public static ushort RawWare(ushort item) => item is RawJug or Jug or JugFull or JugMilk ? RawJug : (ushort)0;
+    public static ushort RawWare(ushort item) => item == RawJug || IsJug(item) ? RawJug : (ushort)0;
 
-    public static int CountBits(ushort item) => item == JugMilk ? Barrels.MilkLiterBits : 0;
+    public static int CountBits(ushort item) => Stale(item) ? Barrels.MilkLiterBits : 0;
 
-    public static ushort LeftWhenSpoiled(ushort item) => item == JugMilk ? Jug : (ushort)0;
+    public static ushort LeftWhenSpoiled(ushort item) => Stale(item) ? Jug : (ushort)0;
 
-    public static ushort Liquid(ItemStack jug) => jug.Id == JugMilk ? ItemIds.MilkLiquid : jug.Id == JugFull ? (ushort)jug.Extra : (ushort)0;
+    public static ushort Liquid(ItemStack jug) => jug.Id == JugMilk ? ItemIds.MilkLiquid : jug.Id is JugFull or ItemIds.JugJuice or ItemIds.JugWine ? (ushort)jug.Extra : (ushort)0;
 
-    public static int Liters(ItemStack jug) => jug.Id == JugMilk ? jug.Data & Barrels.MilkLiterBits : jug.Id == JugFull ? jug.Data : 0;
+    public static int Liters(ItemStack jug) => Stale(jug.Id) ? jug.Data & Barrels.MilkLiterBits : jug.Id == JugFull ? jug.Data : 0;
 
     /// <summary>Der Krug als Eimer: so rechnen Fass und Wasser mit ihm (<see cref="Barrels.UseBucket"/>).</summary>
     public static ItemStack AsBucket(ItemStack jug) => jug.Id switch
     {
         JugMilk => new ItemStack(ItemIds.BucketMilk, 1, jug.Data, jug.Extra),
         JugFull => Barrels.Bucket((ushort)jug.Extra, jug.Data) with { Extra = jug.Extra >> 16 },
+        ItemIds.JugJuice or ItemIds.JugWine => Barrels.Bucket((ushort)jug.Extra, Liters(jug)) with { Data = jug.Data, Extra = jug.Extra >> 16 },
         _ => new ItemStack(ItemIds.Bucket, 1),
     };
 
@@ -153,16 +157,18 @@ public static class Stowage
         ushort liquid = Barrels.LiquidIn(bucket.Id);
         if (liquid == 0) return new ItemStack(Jug, 1);
         if (liquid == ItemIds.MilkLiquid) return new ItemStack(JugMilk, 1, bucket.Data, bucket.Extra);
+        if (Drinks.ByLiquid(liquid) is { } drink && Drinks.ShelfHours(drink) is > 0 and var hours) // Saft und Gegorenes nehmen ihre Frist mit
+            return new ItemStack(hours > Drinks.JuiceHours ? ItemIds.JugWine : ItemIds.JugJuice, 1, bucket.Data, liquid | bucket.Extra << 16);
         return new ItemStack(JugFull, 1, Barrels.LitersIn(bucket), liquid | bucket.Extra << 16);
     }
 
     /// <summary>Name mit Inhalt, für Krug und Kiste; null für alles andere.</summary>
     public static string? Describe(ItemStack s, double? nowMinutes)
     {
-        if (s.Id is JugFull or JugMilk)
+        if (IsJug(s.Id) && s.Id != Jug)
         {
             string what = Larder.IsSeaWater(AsBucket(s)) ? "Meerwasser" : Barrels.LiquidName(Liquid(s));
-            string fresh = s.Id == JugMilk && nowMinutes is { } now ? Farming.FreshnessText(s, now) : "";
+            string fresh = Stale(s.Id) && nowMinutes is { } now ? Farming.FreshnessText(s, now) : "";
             return $"{ItemRegistry.Get(Jug).Name} ({what}, {Liters(s)} l{(fresh.Length > 0 ? ", " + fresh : "")})";
         }
         if (s.Id is Crate or CrateOpen && s.Data != 0)

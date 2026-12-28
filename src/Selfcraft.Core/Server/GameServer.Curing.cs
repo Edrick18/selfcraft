@@ -53,7 +53,8 @@ public sealed partial class GameServer
         if (Brewing(c) is { } brew) return Barrels.StandOf(c.Slots).Stand == BrewStand.Runs ? In(brew.Output, brew.Hours) : ItemStack.Empty;
         if (Larder.StandOf(c.Slots).Stand == CureStand.Runs && Larder.CureOf(c.Slots[Barrels.InputSlot].Id) is { } cure) return In(cure.Cured, cure.Days * 24);
         if (Drinks.ByLiquid(tank.Id) is { Ferments: not 0 } juice) return tank.Count < juice.Per ? ItemStack.Empty : In(juice.Ferments, juice.Hours);
-        return tank.Id == ItemIds.MilkLiquid && tank.Count >= Dairy.LitersPerQuark && c.Progress < 1 ? In(ItemIds.Quark, Dairy.CurdHours) : ItemStack.Empty;
+        return tank.Id == ItemIds.MilkLiquid && Dairy.CurdLack(tank.Count, c.Slots[Barrels.InputSlot]).Length == 0 && c.Progress < 1
+            ? In(ItemIds.Quark, Dairy.CurdHours) : ItemStack.Empty;
     }
 
     /// <summary>Liegt in diesem Feld etwas im Salz, in der Lake oder in einem Ansatz, und reicht es für alles? Dann verdirbt es nicht; in der Pause schon.</summary>

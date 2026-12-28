@@ -18,9 +18,9 @@ public static class BoatNetHoldTests
         var boat = g.Board(id);
         int slots = boat.Def.Storage;
         Assert.True(Out(g.Switch(id).Flags) && Out(boat.Flags), "ausgelegt");
-        g.Server.FillNetForTest(id, Fish(FishKind.Herring, 20), Fish(FishKind.Cod, 8));
+        g.Server.FillNetForTest(id, Fish(FishKind.Pike, 20), Fish(FishKind.Cod, 8)); // Hechte liegen nur zu acht im Stapel
         ItemStack stone = new(ItemIds.Flint, 1);
-        g.Server.SetHoldForTest(id, [.. Enumerable.Repeat(stone, slots - 2), Fish(FishKind.Herring, 5), ItemStack.Empty]);
+        g.Server.SetHoldForTest(id, [.. Enumerable.Repeat(stone, slots - 2), Fish(FishKind.Pike, 5), ItemStack.Empty]);
         // während die Winde dreht, gilt kein neuer Befehl
         g.A.BoatAction(BoatAct.Net);
         g.Until(() => g.Server.NetForTest(id).Winch > 0, "die Winde dreht");
@@ -32,7 +32,7 @@ public static class BoatNetHoldTests
         Assert.True(!Out(now.Flags) && now.Winch > 0 && now.Winch < turning && Sum(now.Catch) == 28, "der zweite Druck ändert nichts, der Fang ist noch im Netz");
         g.Until(() => g.Server.NetForTest(id).Winch == 0, "oben");
         now = g.Server.NetForTest(id);
-        Assert.Equal(5 + 8 + 3, Sum(now.Hold), "drei Heringe auf den Stapel, acht ins leere Feld");
+        Assert.Equal(5 + 8 + 3, Sum(now.Hold), "drei Hechte auf den Stapel, acht ins leere Feld");
         Assert.Equal(28 - 11, Sum(now.Catch), "der Rest bleibt im Netz");
         g.Until(() => !Out(boat.Flags) && System.Math.Abs(boat.Load - BoatNet.Load(now.Catch)) < 1e-4, "und das Spiel sieht es am Galgen");
         // solange nichts Platz hat, geschieht nichts, und hinaus geht es auch nicht

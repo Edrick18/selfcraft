@@ -11,7 +11,7 @@ namespace Selfcraft.Core.Content;
 public static class OreMetals
 {
     public static bool IsIngotOnly(Metal m) =>
-        m is Metal.Nickel or Metal.Electrum or Metal.Cupronickel or Metal.Molybdochalkos or Metal.SilverSolder or Metal.LeadSolder;
+        m is Metal.Nickel or Metal.Electrum or Metal.Cupronickel or Metal.Molybdochalkos or Metal.SilverSolder or Metal.LeadSolder or Metal.Zinc or Metal.Bismuth;
 
     public static readonly (Metal Metal, ushort Item, string Key, string Name, double MeltPoint)[] Plain =
     [
@@ -21,6 +21,8 @@ public static class OreMetals
         (Metal.Molybdochalkos, OreIds.MolybdochalkosIngot, "molybdochalkos", "Molybdochalkos", 902),
         (Metal.SilverSolder, OreIds.SilverSolder, "silversolder", "Silberlot", 758),
         (Metal.LeadSolder, OreIds.LeadSolder, "leadsolder", "Weichlot", 327),
+        (Metal.Zinc, OreIds.ZincIngot, "zinc", "Zink", 420),
+        (Metal.Bismuth, OreIds.BismuthIngot, "bismuth", "Wismut", 271),
     ];
 
     private static (Metal Metal, ushort Item, string Key, string Name, double MeltPoint) Of(Metal m)
@@ -129,15 +131,28 @@ public static class OreMetals
         Metal.BlackBronze => 350, Metal.MeteoricIron => 900, _ => 100,
     };
 
+    /// <summary>Schaden der Prospektierhacke (Vintage Story, prospectingpick.json).</summary>
+    public static float PickDamage(Metal m) => m switch
+    {
+        Metal.Copper => 1.25f, Metal.Bronze => 1.75f, Metal.Iron => 2.25f, Metal.Steel => 2.5f, Metal.Gold or Metal.Silver => 1.75f,
+        Metal.BlackBronze => 2f, Metal.MeteoricIron => 2.35f, _ => 1.25f,
+    };
+
     public static Metal? PickMetalOfItem(ushort id) => OreIds.PickMetal(id);
 
     // links die Haue, mittig das Auge für den Stiel, rechts die lange Spitze
     private static readonly string[] PickShape = ["11.............", "1111.....1.....", "111111111111111", "1111.....1.....", "11............."];
+
+    /// <summary>Ein Block, zwei Würfel hoch.</summary>
+    private static string[] Slab(int wide, int deep) => [.. Enumerable.Repeat(new string('2', wide), deep)];
 
     /// <summary>Am Amboss aus einem Barren; die Nummer der Vorlage ist die Nummer der Hacke.</summary>
     public static IEnumerable<SmithRecipe> Forgings(Func<string[], byte[]> parse)
     {
         foreach (var m in OreIds.PickMetals)
             yield return new SmithRecipe { Id = OreIds.Pick(m), Metal = m, Output = new ItemStack(OreIds.Pick(m), 1), Heights = parse(PickShape) };
+        // Eisenamboss wie in Vintage Story: Unter- und Oberteil aus je fünf Barren (196 und 210 Würfel)
+        yield return new SmithRecipe { Id = OreIds.IronAnvilBase, Metal = Metal.Iron, Output = new ItemStack(OreIds.IronAnvilBase, 1), Heights = parse(Slab(14, 7)) };
+        yield return new SmithRecipe { Id = OreIds.IronAnvilTop, Metal = Metal.Iron, Output = new ItemStack(OreIds.IronAnvilTop, 1), Heights = parse(Slab(15, 7)) };
     }
 }

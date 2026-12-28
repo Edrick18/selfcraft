@@ -15,22 +15,22 @@ public sealed class OresPack : ContentPack
 {
     public override ContentId Id => ContentId.Ores;
 
-    public const int RawRecipe = 11200, WallRecipe = 11203;
+    public const int RawRecipe = 11200, WallRecipe = 11203, CoffinRecipe = 11210, LidRecipe = 11214, GratingRecipe = 11218;
 
     public override int TileCount => OreTiles.Count;
 
     public override (byte R, byte G, byte B, byte A) Texel(int index, int x, int y) =>
-        index >= OreTiles.PickIcon0 ? Meshing.TextureAtlas.OrePickIcon(FirstTile + index, x, y) : OreTiles.Texel(index, x, y);
+        index >= OreTiles.PickIcon0 && index < OreTiles.Graded0 ? Meshing.TextureAtlas.OrePickIcon(FirstTile + index, x, y) : OreTiles.Texel(index, x, y);
 
     // ---------------- Gegenstände ----------------
 
     /// <summary>Kennung, Name und Fundort der Brocken in der Reihenfolge der Kennungen (ab <see cref="OreIds.SilverNugget"/>).</summary>
     private static readonly (string Key, string Name, string Source)[] Chunks =
     [
-        ("silver_nugget", "Silberbrocken", "Aus Quarz mit Silber und aus silberhaltigem Bleiglanz tief im Fels. 20 Brocken geben im Tiegel einen Silberbarren."),
-        ("pentlandite", "Pentlandit", "Aus Nickelerz tief in Andesit, Granit, Basalt und Peridotit. 20 Brocken geben einen Nickelbarren."),
-        ("ilmenite", "Ilmenit", "Schwarzes Titaneisen aus Andesit, Granit, Basalt, Peridotit, Phyllit, Schiefer und Kimberlit; braucht den Stahlpickel. Für Schamottesteine der dritten Stufe."),
-        ("rhodochrosite", "Rhodochrosit", "Rosa Manganerz in Tonstein, Sandstein, Kreide, Kalkstein, Konglomerat, Phyllit und Schiefer. Bisher ohne Verwendung."),
+        ("silver_nugget", "Silberbrocken", "Aus zerschlagenen Klumpen von Quarz mit Silber und silberhaltigem Bleiglanz, beides tief im Fels. 20 Brocken geben im Tiegel einen Silberbarren."),
+        ("pentlandite", "Pentlandit", "Aus zerschlagenen Klumpen von Nickelerz, tief in Andesit, Granit, Basalt und Peridotit. 20 Brocken geben einen Nickelbarren."),
+        ("ilmenite", "Ilmenit", "Schwarzes Titaneisen. Seine zerschlagenen Klumpen kommen aus Andesit, Granit, Basalt, Peridotit, Phyllit, Schiefer und Kimberlit; braucht den Stahlpickel. Für Schamottesteine der dritten Stufe."),
+        ("rhodochrosite", "Rhodochrosit", "Rosa Manganerz. Seine zerschlagenen Klumpen kommen aus Tonstein, Sandstein, Kreide, Kalkstein, Konglomerat, Phyllit und Schiefer. Bisher ohne Verwendung."),
         ("cinnabar", "Zinnober", "Rotes Quecksilbererz tief in Andesit, Granit, Basalt, Peridotit, Phyllit und Schiefer. Gibt roten Farbstoff."),
         ("lapis", "Lapislazuli", "Blauer Stein in Kalkstein und Marmor. Gibt blauen Farbstoff."),
         ("olivine", "Olivin", "Aus grünen Körnern in Peridotit. Für Schamottesteine der zweiten und dritten Stufe."),
@@ -53,6 +53,8 @@ public sealed class OresPack : ContentPack
         "Legierung im Tiegel: 8 bis 12 % Kupfer und 88 bis 92 % Blei. Bisher ohne Verwendung.",
         "Legierung im Tiegel: 40 bis 50 % Silber und 50 bis 60 % Zinn. Bisher ohne Verwendung.",
         "Legierung im Tiegel: Blei und Zinn, je 45 bis 55 %. Bisher ohne Verwendung.",
+        "Zinkblende allein im Tiegel gegossen (20 Brocken).",
+        "Wismutglanz allein im Tiegel gegossen (20 Brocken).",
     ];
 
     public override IEnumerable<ItemDef> Items()
@@ -74,9 +76,14 @@ public sealed class OresPack : ContentPack
             var metal = ToolMaterials.Get(m);
             yield return new ItemDef(OreIds.Pick(m), $"{metal.Key}_prospecting_pick", $"Prospektierhacke aus {metal.Name}",
                 FirstTile + OreTiles.PickIcon0 + System.Array.IndexOf(OreIds.PickMetals, m),
-                Tool: new ToolInfo(OreIds.ProspectingPick, metal.Mining.Pick * 0.6f, OreMetals.PickDurability(m), metal.Damage * 0.35f, Tier: metal.Tier)); // bricht Fels langsamer als die Spitzhacke (Vintage Story: etwa 0,6)
+                Tool: new ToolInfo(OreIds.ProspectingPick, metal.Mining.Pick * 0.6f, OreMetals.PickDurability(m), OreMetals.PickDamage(m), Tier: metal.Tier)); // bricht Fels langsamer als die Spitzhacke (Vintage Story: etwa 0,6)
         }
+        yield return new ItemDef(OreIds.IronAnvilBase, "iron_anvil_base", "Unterteil des Eisenambosses", BlockRegistry.TileIronPlate);
+        yield return new ItemDef(OreIds.IronAnvilTop, "iron_anvil_top", "Oberteil des Eisenambosses", BlockRegistry.TileIronPlate);
+        foreach (var lump in OreLumps.PackDefs()) yield return lump;
     }
+
+    /// <summary>Schaden der Prospektierhacke wie in Vintage Story: so viel wie die Spitzhacke, nur beim Meteoreisen etwas weniger.</summary>
 
     // ---------------- Blöcke ----------------
 
@@ -87,6 +94,25 @@ public sealed class OresPack : ContentPack
     private BlockDef Ore(ushort id, string key, string name, int tile, float hardness, int minTier) =>
         new(id, key, name, RenderKind.Opaque, true, hardness, BlockIds.Air, FirstTile + OreTiles.Ore0 + tile, FirstTile + OreTiles.Ore0 + tile, FirstTile + OreTiles.Ore0 + tile)
             { Material = BlockMaterial.Stone, NeedsTool = true, MinTier = minTier };
+
+    /// <summary>Die Erze von <see cref="GradedOres"/> in den drei anderen Güten: dieselbe Härte, das Bild mit mehr oder weniger Erz.</summary>
+    private IEnumerable<BlockDef> Graded()
+    {
+        (string Key, float Hardness, int Tier)[] stats =
+        [
+            ("zinc_ore", 3.2f, 2), ("bismuth_ore", 3.0f, 2), ("chromite_ore", Minerals.ChromiteHardness, Minerals.ChromiteTier), ("silver_quartz_ore", 4.0f, 3),
+            ("silver_galena_ore", 3.5f, 2), ("nickel_ore", 4.5f, 4), ("ilmenite_ore", 5.0f, 5), ("rhodochrosite_ore", 3.5f, 4),
+        ];
+        foreach (ushort id in GradedOres.All)
+        {
+            var (medium, grade) = GradedOres.Of(id)!.Value;
+            int at = System.Array.IndexOf(GradedOres.Medium, medium), slot = GradedOres.Slot(grade);
+            var (key, hardness, tier) = stats[at];
+            int tile = at < GradedOres.Lumped ? Minerals.Tile2(Minerals.Tile2Graded1 + at * 3 + slot) : FirstTile + OreTiles.Graded0 + (at - GradedOres.Lumped) * 3 + slot;
+            yield return new BlockDef(id, $"{grade.ToString().ToLowerInvariant()}_{key}", GradedOres.Name(id), RenderKind.Opaque, true, hardness, BlockIds.Air, tile, tile, tile)
+                { Material = BlockMaterial.Stone, NeedsTool = true, MinTier = tier };
+        }
+    }
 
     public override IEnumerable<BlockDef> Blocks()
     {
@@ -116,6 +142,8 @@ public sealed class OresPack : ContentPack
         yield return Ore(OreIds.EmeraldOre, "emerald_ore", "Smaragdgestein", 13, 4.5f, 4);
         yield return Ore(OreIds.PeridotOre, "peridot_ore", "Peridotgestein", 14, 3.5f, 3);
         yield return Ore(OreIds.Meteorite, "meteorite", "Meteorit", 15, 6.0f, 4);
+        foreach (var graded in Graded()) yield return graded;
+        foreach (var part in CoffinBlocks()) yield return part;
 
         yield return new BlockDef(OreIds.LooseObsidian, "loose_obsidian", "Loser Obsidian", RenderKind.Pebble, false, 0.05f, OreIds.ObsidianChunk,
             FirstTile + OreTiles.Rock0 + 8, FirstTile + OreTiles.Rock0 + 8, FirstTile + OreTiles.Rock0 + 8) { NeedsSupport = true, ItemTile = FirstTile + OreTiles.Rock0 + 8 };
@@ -127,6 +155,22 @@ public sealed class OresPack : ContentPack
                 { Material = BlockMaterial.Stone };
         }
     }
+
+    /// <summary>Die Teile des Zementationsofens (<see cref="CoffinFurnace"/>).</summary>
+    private static IEnumerable<BlockDef> CoffinBlocks()
+    {
+        int stone = BlockRegistry.TileOvStone, brick = BlockRegistry.TileFireBrickFace;
+        yield return new BlockDef(OreIds.StoneCoffin, "stone_coffin", "Steinsarg", RenderKind.Model, true, 3f, OreIds.StoneCoffin, stone, stone, stone)
+            { Material = BlockMaterial.Stone, Interactable = true, ItemTile = stone };
+        yield return new BlockDef(OreIds.StoneCoffinLit, "stone_coffin_lit", "Glühender Steinsarg", RenderKind.Model, true, 3f, OreIds.StoneCoffin, stone, stone, stone)
+            { Material = BlockMaterial.Stone, Interactable = true, LightEmission = 10, ItemTile = stone };
+        yield return new BlockDef(OreIds.StoneCoffinLid, "stone_coffin_lid", "Steinsargdeckel", RenderKind.Model, false, 2f, OreIds.StoneCoffinLid, stone, stone, stone)
+            { Material = BlockMaterial.Stone, Interactable = true, Box = (0, 0, 0, 16, 5, 16), ItemTile = stone };
+        yield return new BlockDef(OreIds.FireGrating, "fire_brick_grating", "Feuerziegelrost", RenderKind.Model, true, 1.8f, OreIds.FireGrating, brick, brick, brick)
+            { Material = BlockMaterial.Stone, ItemTile = brick };
+    }
+
+    public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => Models.CoffinBlock(id);
 
     public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => Models.OreItemForm(id, FirstTile);
 
@@ -143,17 +187,32 @@ public sealed class OresPack : ContentPack
             ushort brick = OreIds.Refractory(tier);
             yield return new Recipe(WallRecipe + tier - 1, new ItemStack(OreIds.Wall(tier), 2), [brick, brick, brick, brick, brick, brick, brick, brick, ItemIds.Mortar]);
         }
+        // Zementationsofen wie in Vintage Story: je Gesteinsart drei Blöcke für einen Sarg, ein Block und Kalk (Flussmittel) für den
+        // Deckel, beides mit Hammer und Meißel; aus sechs Feuerziegeln und Mörtel drei Roste
+        ushort[] rocks = [BlockIds.Granite, Rocks.Andesite, BlockIds.Basalt, OreIds.Peridotite];
+        for (int i = 0; i < rocks.Length; i++)
+        {
+            yield return new Recipe(CoffinRecipe + i, new ItemStack(OreIds.StoneCoffin, 1), [rocks[i], rocks[i], rocks[i]], ToolKind.Hammer)
+                { Shape = "_T_/#T#/_#_", More = [ToolKind.Chisel] };
+            yield return new Recipe(LidRecipe + i, new ItemStack(OreIds.StoneCoffinLid, 1), [rocks[i], ItemIds.Lime], ToolKind.Hammer)
+                { Shape = "_T_/_T_/_##", More = [ToolKind.Chisel] };
+        }
+        ushort fire = ItemIds.FireBrick;
+        yield return new Recipe(GratingRecipe, new ItemStack(OreIds.FireGrating, 3), [fire, fire, fire, ItemIds.Mortar, fire, fire, fire])
+            { Shape = "#_#/###/#_#" };
     }
 
     /// <summary>Köpfe aus Obsidian stapeln wie die aus Feuerstein, Bleche der neuen Metalle wie alle Bleche.</summary>
     public override IEnumerable<(int Size, ushort[] Items)> StackRows() =>
     [
         (4, [.. Enumerable.Range((int)StoneAgePart.Blade, (int)StoneAgePart.Arrowhead - (int)StoneAgePart.Blade).Select(p => StoneAgeMaterials.Id(StoneAgeStuff.Obsidian, (StoneAgePart)p))]),
-        (8, [.. ToolMaterials.Added.Select(m => Forging.Plate(m.Metal))]),
+        (8, [.. ToolMaterials.Added.Select(m => Forging.Plate(m.Metal)), OreIds.FireGrating]), // Roste wie in Vintage Story zu 8
     ];
 
     public override IEnumerable<ushort> WholeStacks()
     {
+        yield return OreIds.StoneCoffin; // Sarg und Deckel wie in Vintage Story zu 64
+        yield return OreIds.StoneCoffinLid;
         yield return OreIds.Diamond; // rohe Edelsteine wie in Vintage Story (gem-rough.json) zu 64
         yield return OreIds.Emerald;
         yield return OreIds.Peridot;
@@ -206,9 +265,13 @@ public sealed class OresPack : ContentPack
             OreIds.ObsidianRock or OreIds.LooseObsidian => "Vulkanisches Glas in Basalt nahe der Oberfläche, oft liegt es lose obenauf.",
             OreIds.ObsidianChunk => "Aus Obsidianfels oder lose an der Oberfläche über Basalt. Lässt sich wie Feuerstein klopfen und hält etwas länger.",
             OreIds.SilverQuartz or OreIds.SilverGalena => Source(OreIds.SilverNugget), // ein Erzblock: der Text seines Brockens
+            OreIds.StoneCoffin => "Mit Hammer und Meißel aus drei Blöcken Andesit, Granit, Basalt oder Peridotit. Zwei nebeneinander sind das Herz des Zementationsofens.",
+            OreIds.StoneCoffinLid => "Mit Hammer und Meißel aus einem Block Andesit, Granit, Basalt oder Peridotit und Kalk. Deckt den Steinsarg im Zementationsofen zu.",
+            OreIds.FireGrating => "Aus sechs Feuerziegeln und Mörtel. Sechs Roste bilden den Boden des Zementationsofens, darunter liegt die Kohle.",
             OreIds.NickelOre => Source(OreIds.NickelNugget),
             OreIds.IlmeniteOre => Source(OreIds.Ilmenite),
             OreIds.RhodochrositeOre => Source(OreIds.Rhodochrosite),
+            _ when OreLumps.Is(id) => MineralItems.Help(id),
             OreIds.CinnabarOre => Source(OreIds.Cinnabar),
             OreIds.LapisOre => Source(OreIds.Lapis),
             OreIds.OlivineOre => Source(OreIds.Olivine),
@@ -225,7 +288,7 @@ public sealed class OresPack : ContentPack
     }
 
     public override bool Explains(ushort id) => OreIds.PickMetal(id) is not null || OreIds.WallTier(id) > 0
-        || OreIds.IsOreBlock(id) || id is OreIds.BauxiteRock or OreIds.ObsidianRock or OreIds.LooseObsidian; // diese Blöcke geben beim Abbauen nur ihre Brocken
+        || OreIds.IsOreBlock(id) || GradedOres.Of(id) is { Grade: not OreGrade.Medium } || id is OreIds.BauxiteRock or OreIds.ObsidianRock or OreIds.LooseObsidian; // diese Blöcke geben beim Abbauen nur ihre Brocken
 
     public override string? Uses(ushort id) => id switch
     {
@@ -242,6 +305,8 @@ public sealed class OresPack : ContentPack
         string how = $"Tiegel in Feuerstelle oder Esse, {Casting.UnitsPerIngot} Einheiten in die Barrenform gießen. ";
         ProcessRecipe Cast(ushort input, int count, ushort output, string note) => new(ContainerKind.Casting, input, output, count, 1, mold, how + note);
         yield return Cast(OreIds.SilverNugget, 20, Metals.Ingot(Metal.Silver), $"Silber schmilzt ab {Heat.MeltPoint(Metal.Silver):0} °C.");
+        yield return Cast(ItemIds.Sphalerite, 20, OreIds.ZincIngot, $"Zink schmilzt schon bei {Heat.MeltPoint(Metal.Zinc):0} °C.");
+        yield return Cast(ItemIds.Bismuthinite, 20, OreIds.BismuthIngot, $"Wismut schmilzt schon bei {Heat.MeltPoint(Metal.Bismuth):0} °C.");
         yield return Cast(OreIds.NickelNugget, 20, OreIds.NickelIngot, $"Nickel schmilzt erst ab {Heat.MeltPoint(Metal.Nickel):0} °C, also mit Holzkohle und Gebläse.");
         yield return new ProcessRecipe(ContainerKind.Bloomery, OreIds.MeteorChunk, Metals.Ingot(Metal.MeteoricIron), OreMetals.MeteorPerIngot, 1, BlockIds.BloomeryChimney,
             $"Meteoreisen kommt nicht in den Tiegel, sondern in den Rennofen mit Kamin: je Barren {OreMetals.MeteorPerIngot} Brocken und ein Stück Holzkohle, höchstens {Smithing.MaxBlooms} je Brand.");
@@ -251,8 +316,8 @@ public sealed class OresPack : ContentPack
         yield return Cast(ItemIds.Galena, 18, OreIds.MolybdochalkosIngot, "Molybdochalkos: 2 Kupfer und 18 Blei.");
         yield return Cast(OreIds.SilverNugget, 9, OreIds.SilverSolder, "Silberlot: 9 Silber und 11 Zinn.");
         yield return Cast(ItemIds.Cassiterite, 10, OreIds.LeadSolder, "Weichlot: 10 Blei und 10 Zinn.");
-        yield return new ProcessRecipe(ContainerKind.Campfire, OreIds.Sylvite, ItemIds.Potash, Cooking.AshPerPotash, 1, ItemIds.CookingPot,
-            $"Kochtopf ins Feld „Garen“ stellen, Sylvin und einen Eimer Wasser dazu: {Cooking.AshPerPotash} Sylvin und ein Liter geben eine Pottasche.");
+        yield return new ProcessRecipe(ContainerKind.Campfire, OreIds.Sylvite, ItemIds.Potash, 1, Cooking.PotashPerSylvite, ItemIds.CookingPot,
+            $"Kochtopf ins Feld „Garen“ stellen, Sylvin und einen Eimer Wasser dazu: ein Sylvin und {Cooking.PotashPerSylvite} Liter geben {Cooking.PotashPerSylvite} Pottaschen.");
     }
 
     // ---------------- Lexikon ----------------
@@ -262,6 +327,8 @@ public sealed class OresPack : ContentPack
         yield return new LexiconPage("guide:erze-tief", Lexicon.Metals, "Silber, Nickel und die seltenen Minerale",
             LexiconPart.Text("Tiefer im Fels und in besonderen Gesteinen liegt mehr als Kupfer, Zinn und Eisen. Jedes hat seine Lieblingsgesteine, und die besten "
                 + "brauchen einen harten Pickel."),
+            LexiconPart.Text("Silber, Nickel, Ilmenit und Rhodochrosit brechen wie Kupfer und Eisen als Klumpen heraus, in vier Güten. Auf harten Boden gelegt, "
+                + "zerschlägt sie der Hammer zu 3, 4, 5 oder 7 Brocken; Silber im Quarz gibt 2 bis 5."),
             LexiconPart.Heading("Silber und Gold"),
             LexiconPart.Text("Silber steckt in Quarzadern und in silberhaltigem Bleiglanz. Daraus gießt man Werkzeug, Waffen und Münzsilber; mit Gold und Kupfer "
                 + "wird Schwarzbronze daraus."),
@@ -273,7 +340,7 @@ public sealed class OresPack : ContentPack
             LexiconPart.Heading("Minerale und Edelsteine"),
             LexiconPart.Show(OreIds.NickelNugget, OreIds.Ilmenite, OreIds.Rhodochrosite, OreIds.Cinnabar, OreIds.Lapis, OreIds.Olivine, OreIds.Sylvite,
                 OreIds.Graphite, OreIds.Corundum, OreIds.Fluorite, OreIds.Diamond, OreIds.Emerald, OreIds.Peridot),
-            LexiconPart.List("Zinnober gibt roten, Lapislazuli blauen Farbstoff.", "Sylvin kocht man wie Holzasche zu Pottasche.",
+            LexiconPart.List("Zinnober gibt roten, Lapislazuli blauen Farbstoff.", "Aus Sylvin kocht man im Kochtopf Pottasche.",
                 "Olivin, Ilmenit und Bauxit gehören in Schamottesteine."),
             LexiconPart.Heading("Obsidian"),
             LexiconPart.Text("In Basalt nahe der Oberfläche liegt vulkanisches Glas. Man klopft es wie Feuerstein."),

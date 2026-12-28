@@ -62,6 +62,13 @@ public static class FireTests
         Assert.True(FireRules.Fired(ItemIds.RawBowl) == ItemIds.Bowl && FireRules.Fired(ItemIds.RawCookingPot) == ItemIds.CookingPot, "Schüssel und Kochtopf brennen");
         Assert.True(Workpieces.Making(ItemIds.RawBowl).Any() && Workpieces.Making(ItemIds.RawCookingPot).Any(), "Schüssel und Kochtopf aus Ton formen");
         Assert.True(FireRules.FuelSeconds(ItemIds.Firewood) == 24 && Heat.FuelTemperature(ItemIds.Firewood) == 700, "Feuerholz wie in Vintage Story");
+        // Möbel und Laub brennen wie in Vintage Story, mit wenig Hitze; Metall nicht
+        Assert.True(FireRules.FuelSeconds(BlockIds.Chest) == 35 && FireRules.FuelSeconds(BlockIds.Barrel) == 20 && FireRules.FuelSeconds(BlockIds.Leaves) == 10
+            && FireRules.FuelSeconds(BlockIds.WoodDoor) == 25 && FireRules.FuelSeconds(BlockIds.StrawBed) == 40 && FireRules.FuelSeconds(BlockIds.TorchUnlit) == 8 && FireRules.FuelSeconds(ItemIds.OakBark) == 10
+            && Heat.FuelTemperature(BlockIds.Chest) == 600, "Holzsachen und Laub brennen");
+        Assert.True(ItemRegistry.All.Where(d => d.Key is "iron_bunk" or "spring_bed" or "iron_door" or "crate_trap" or "iron_fence").All(d => FireRules.FuelSeconds(d.Id) == 0),
+            "Eisen und Fallen nicht");
+        Assert.True(ItemRegistry.All.Count(d => d.Key.StartsWith("board_fence_") && FireRules.FuelSeconds(d.Id) == 10) > 5, "Bretterzäune jeder Holzart");
 
         // Feuerholz entsteht am Stamm in der Welt (LogWorkTests), im Raster nicht mehr
         var grid = new ItemStack[Recipes.GridSize];

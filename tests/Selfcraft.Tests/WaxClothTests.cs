@@ -87,19 +87,23 @@ public static class WaxClothTests
         g.Server.ClearInventoryForTest("Anna");
         g.Server.SetSlotForTest("Anna", 0, S(ItemIds.RawMeat, 4));
         g.Server.SetSlotForTest("Anna", 1, Wrapping.Wrap(S(ItemIds.RawMeat, 4), Cloth));
-        g.Server.PutInContainerForTest(chest, 0, S(ItemIds.RawMeat, 4));
-        g.Server.PutInContainerForTest(chest, 1, Wrapping.Wrap(S(ItemIds.RawMeat, 4), Cloth));
-        g.Wait(() => Farming.IsStamped(g.Anna.Inventory[0]) && Farming.IsStamped(g.Anna.Inventory[1]) && g.Server.ContainerSlotsForTest(chest).Take(2).All(Farming.IsStamped), "die Frist läuft");
+        g.Wait(() => Farming.IsStamped(g.Anna.Inventory[0]) && Farming.IsStamped(g.Anna.Inventory[1]), "die Frist läuft");
         Assert.True(System.Math.Abs(g.Anna.Inventory[0].Data - g.Anna.Inventory[1].Data) < 60, "frisch eingewickelt gilt dieselbe Frist");
 
-        double days = Farming.ShelfLifeDays(ItemIds.RawMeat), start = g.Anna.Calendar.TotalDays, first = g.Server.ContainerSlotsForTest(chest)[0].Data;
+        double days = Farming.ShelfLifeDays(ItemIds.RawMeat);
         for (int i = 0; i < 10; i++) { g.Server.PassDaysForTest(days * 0.108); Tick(g); } // 8 % über die Frist
         g.Wait(() => g.Anna.Inventory[0].Id == ItemIds.Rot, "das offene Fleisch ist verdorben");
         Assert.True(Wrapping.Inside(g.Anna.Inventory[1]) is { Id: ItemIds.RawMeat, Count: 4 }, "das eingewickelte nicht");
         for (int i = 0; i < 2; i++) { g.Server.PassDaysForTest(days * 0.07); Tick(g); } // 122 %, im Tuch hält es 118 %
         g.Wait(() => Wrapping.IsSpoiled(g.Anna.Inventory[1]), "jetzt auch dieses");
         Assert.True(Wrapping.ClothOf(g.Anna.Inventory[1]) == Cloth with { Data = 1 }, "das Tuch bleibt heil");
-        // in der Truhe wirken Temperatur und Tuch zusammen
+        // in der Truhe wirken Temperatur und Tuch zusammen: bei 5 °C verdirbt es halb so schnell (ab 10 °C voll), im Tuch noch langsamer
+        g.Server.AirTemperatureForTest = 5;
+        g.Server.PutInContainerForTest(chest, 0, S(ItemIds.RawMeat, 4));
+        g.Server.PutInContainerForTest(chest, 1, Wrapping.Wrap(S(ItemIds.RawMeat, 4), Cloth));
+        g.Wait(() => g.Server.ContainerSlotsForTest(chest).Take(2).All(Farming.IsStamped), "die Frist läuft auch in der Truhe");
+        double start = g.Anna.Calendar.TotalDays, first = g.Server.ContainerSlotsForTest(chest)[0].Data;
+        for (int i = 0; i < 4; i++) { g.Server.PassDaysForTest(days * 0.2); Tick(g); }
         var (open, wrapped) = (g.Server.ContainerSlotsForTest(chest)[0], g.Server.ContainerSlotsForTest(chest)[1]);
         Assert.True(open.Id == ItemIds.RawMeat && Wrapping.Inside(wrapped).Id == ItemIds.RawMeat, "in der Truhe hält auch das offene länger");
         double aged = (g.Anna.Calendar.TotalDays - start) * Farming.MinutesPerDay - (open.Data - first), spared = wrapped.Data - open.Data;

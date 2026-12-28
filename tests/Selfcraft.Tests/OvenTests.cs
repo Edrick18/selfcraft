@@ -36,13 +36,24 @@ public static class OvenTests
         Assert.Equal(Baking.MaxWood, ContainerRules.SlotLimit(oven, ItemIds.Firewood, Baking.FuelSlot), "höchstens sechs Scheite");
         Assert.Equal(1, ContainerRules.SlotLimit(oven, ItemIds.Dough, 2), "ein Teig je Platz");
 
-        var cut = GroundWork.All.Single(t => t.Output.Id == ItemIds.BreadSlice);
+        var cut = GroundWork.All.Single(t => t.Input == ItemIds.Loaf);
         Assert.True(cut.Input == ItemIds.Loaf && cut.Tool == ToolKind.Knife && cut.Output.Count == 4, "ein Brotlaib gibt am Boden oder auf dem Tisch 4 Scheiben");
-        Assert.True(ItemCatalog.Processes().Any(p => p.Station == oven && p.Input == ItemIds.Dough && p.Output == ItemIds.Loaf), "im Nachschlagewerk");
+        foreach (var (from, to) in new[] { (ItemIds.Dough, ItemIds.SpeltPartBaked), (ItemIds.SpeltPartBaked, ItemIds.Loaf), (ItemIds.Loaf, ItemIds.Bread) })
+            Assert.True(ItemCatalog.Processes().Any(p => p.Station == oven && p.Input == from && p.Output == to), "jede Backstufe im Nachschlagewerk");
 
         float Food(ushort id) => ItemRegistry.Get(id).Food!.Satiety;
-        Assert.True(Food(ItemIds.Loaf) == 300 && Food(ItemIds.BreadSlice) == 75 && Food(ItemIds.Bread) == 240,
-            "Laib 300 (4 Scheiben zu 75), Fladenbrot 240");
+        Assert.True(Food(ItemIds.SpeltPartBaked) == 150 && Food(ItemIds.Loaf) == 300 && Food(ItemIds.BreadSlice) == 75 && Food(ItemIds.Bread) == 210,
+            "Dinkelbrot halbgebacken 150, fertig 300 (4 Scheiben zu 75), verkohlt 210");
+        Assert.True(Food(ItemIds.RiceBread) == 330 && Food(ItemIds.FlaxBread) == 160 && Food(ItemIds.RyeBread) == 300, "je Getreide wie in Vintage Story");
+        Assert.True(Breads.Slices(Breads.Rice) == 4 && Breads.Slices(Breads.Flax) == 2, "nie mehr Sättigung in Scheiben als im Brot");
+        for (int k = 0; k < Breads.Kinds; k++)
+        {
+            Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, Breads.Grains[k])?.Output == Breads.Flours[k], "jedes Getreide sein Mehl");
+            Assert.True(Recipes.All.Any(r => r.Output.Id == Breads.Doughs[k] && r.Inputs.Contains(Breads.Flours[k]) && r.Inputs.Contains(ItemIds.BucketWater)), "Teig aus Mehl und Wasser");
+            Assert.Equal(Breads.Charred[k], FireRules.Cooked(Breads.Doughs[k]), "an der Feuerstelle gleich verkohlt");
+            Assert.True(ContainerRules.Accepts(ContainerKind.Oven, 1, Breads.Doughs[k]) && !ContainerRules.Accepts(ContainerKind.Stove, Stoves.PotInputA, Breads.Perfect[k]),
+                "Brot gehört in den Ofen, nicht auf den Herd");
+        }
     }
 
     [Test]
@@ -89,7 +100,32 @@ public static class OvenTests
             Assert.True(a.World.GetBlock(cold) == BlockIds.ClayOven && server.ContainerSlotsForTest(cold)![Baking.FirstSlot].Id == ItemIds.Dough,
                 "mit einem Scheit bleibt der Teig roh");
             Assert.Eventually(() => a.World.GetBlock(oven) == Facings.Make(BlockIds.ClayOven, 1), Pump, "wieder kalt", 30000);
-            Assert.True(server.ContainerSlotsForTest(oven)!.Skip(Baking.FirstSlot).All(x => x.Id == ItemIds.Loaf), "die Laibe bleiben liegen");
+            Assert.True(server.ContainerSlotsForTest(oven)!.Skip(Baking.FirstSlot).All(x => x.Id is ItemIds.Loaf or ItemIds.Bread), "das Brot bleibt liegen, lange vergessen verkohlt es");
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Test]
+    public static void BreadBakesInStagesAndCharsIfLeftInTheOven()
+    {
+        string dir = MechanicsTests.TempDir();
+        try
+        {
+            using var server = new GameServer(MechanicsTests.Options(dir));
+            server.Start();
+            using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
+            void Pump() => a.Poll(_ => { });
+            var feet = a.StartPosition.ToBlockPos();
+            Assert.Eventually(() => a.World.HasChunk(feet.Chunk), Pump, "Chunk");
+            var oven = feet.Offset(2, 0, 0);
+            server.SetBlocks((oven.Offset(0, -1, 0), BlockIds.Stone), (oven, BlockIds.ClayOven));
+            Assert.Eventually(() => a.World.GetBlock(oven) == BlockIds.ClayOven, Pump, "aufgestellt");
+            // jeder Platz kurz vor der nächsten Stufe
+            ushort[] put = [ItemIds.RyeDough, ItemIds.RyePartBaked, ItemIds.RyeBread, ItemIds.RyeCharred], then = [ItemIds.RyePartBaked, ItemIds.RyeBread, ItemIds.RyeCharred, ItemIds.RyeCharred];
+            for (int i = 0; i < 4; i++) server.PutInContainerForTest(oven, Baking.FirstSlot + i, new ItemStack(put[i], 1, 0, Baking.Done / 100 * 99));
+            server.HeatOvenForTest(oven, 60);
+            Assert.Eventually(() => server.ContainerSlotsForTest(oven) is { } s && s.Skip(Baking.FirstSlot).Select(x => x.Id).SequenceEqual(then), Pump,
+                "jedes eine Stufe weiter, Verkohltes bleibt");
         }
         finally { Directory.Delete(dir, true); }
     }

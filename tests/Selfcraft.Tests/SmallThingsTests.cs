@@ -25,7 +25,7 @@ public static class SmallThingsTests
         var p = start.Copy();
         foreach (var m in SmithSolver.Plan(start)) p.Apply(m.Mode, m.X, m.Y, m.Dir);
         Assert.True(p.Matches(), "Schlacke abschlagen ergibt den Barren");
-        Assert.True(ItemCatalog.Processes().Any(x => x.Station == ContainerKind.Cementation && x.Output == ItemIds.BlisterSteel), "Handbuch nennt Blasenstahl");
+        Assert.True(ItemCatalog.Processes().Any(x => x.Station == ContainerKind.Coffin && x.Output == ItemIds.BlisterSteel), "Handbuch nennt Blasenstahl");
     }
 
     [Test]
@@ -95,7 +95,7 @@ public static class SmallThingsTests
         foreach (ushort rock in new[] { BlockIds.Limestone, Rocks.Chalk, Rocks.Marble })
             Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, rock) is { Output: ItemIds.Lime, OutputCount: 3 }, $"{BlockRegistry.Get(rock).Name}: drei Kalk je Block");
         foreach (ushort meal in new[] { ItemIds.Cassava, ItemIds.Sunflower })
-            Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, meal) is { Output: ItemIds.Flour, OutputCount: 1 }, $"{ItemRegistry.Get(meal).Name} zu Mehl");
+            Assert.True(Mechanics.RecipeFor(ContainerKind.Mill, meal) is { Output: var flour, OutputCount: 1 } && Breads.IsFlour(flour), $"{ItemRegistry.Get(meal).Name} zu Mehl");
         Assert.True(!Barrels.Mix(Slots(new ItemStack(BlockIds.Sand, 8), new ItemStack(ItemIds.WaterLiquid, 5))), "Sand in Wasser tut nichts");
 
         // Eimer am Fass: gießen, voll, fremde Flüssigkeit, schöpfen

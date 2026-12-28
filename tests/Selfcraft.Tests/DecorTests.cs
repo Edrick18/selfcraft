@@ -90,7 +90,7 @@ public static class DecorTests
         rig.Place(rig.At(2), Top, (ushort)(blue + 1), "eine andere Farbe tauscht ihn aus");
         Assert.Eventually(() => rig.Client.Inventory.CountOf(red) == 1, rig.Pump, "der rote kommt zurück");
         rig.Hold(BlockIds.Chest, 1);
-        rig.Place(rig.At(1), Top, BlockIds.Chest, "eine Truhe auf dem Teppich");
+        rig.Place(rig.At(1), Top, MachineFacings.Make(BlockIds.Chest, 1), "eine Truhe auf dem Teppich (sie dreht sich zum Spieler)");
         Assert.Eventually(() => rig.Client.Inventory.CountOf(red) == 1, rig.Pump, "auch hier kommt er zurück");
 
         // Boden weg: er fällt

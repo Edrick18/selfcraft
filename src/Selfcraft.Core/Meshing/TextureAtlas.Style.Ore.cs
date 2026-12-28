@@ -209,7 +209,9 @@ public static partial class TextureAtlas
     {
         if (IsSeam(kind)) return [];
         double[] all = [.. Enumerable.Range(0, TileSize * TileSize).Select(i => OreField(kind, i % TileSize + 0.5, i / TileSize + 0.5)).Order()];
-        return (double[])[.. (PlainShare(kind) is { } only ? [only] : OreShare).Select(s => all[(int)((1 - s) * (all.Length - 1))])];
+        // Zinkblende und Wismutglanz zeigen in mittlerer Güte mehr als die anderen; die übrigen Güten stehen darum herum
+        double[] shares = kind is LookZinc or LookBismuth ? [0.22, 0.34, 0.45, 0.52] : PlainShare(kind) is { } only ? [only] : OreShare;
+        return (double[])[.. shares.Select(s => all[(int)((1 - s) * (all.Length - 1))])];
     })]);
 
     /// <summary>
@@ -255,7 +257,8 @@ public static partial class TextureAtlas
     {
         int g = PlainShare(kind) is null ? (int)grade : 0;
         bool seam = IsSeam(kind); // Kohle: Abwandlung und Oberseite des Flözes, siehe TextureAtlas.Seams.cs
-        double Depth(double a, double b) => seam ? SeamDepth(kind, variant, flat, a, b) : OreDepth(kind, g, a, b);
+        double thicker = kind == LookChromite ? grade switch { OreGrade.Poor => -0.5, OreGrade.Rich => 0.2, OreGrade.Bountiful => 0.45, _ => 0 } : 0; // arme Bänder sind dünner, reiche dicker
+        double Depth(double a, double b) => seam ? SeamDepth(kind, variant, flat, a, b) + thicker : OreDepth(kind, g, a, b);
         double x = px + 0.5, y = py + 0.5, depth = Depth(x, y);
         double rise = System.Math.Clamp(Depth(x + 0.7, y + 0.7) - Depth(x - 0.7, y - 0.7), -1.6, 1.6);
         double near = System.Math.Clamp(1 + depth / 2.2, 0, 1);

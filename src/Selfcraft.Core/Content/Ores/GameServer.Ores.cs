@@ -16,7 +16,7 @@ namespace Selfcraft.Core.Content
         public const int Radius = 6;
 
         /// <summary>Wie das Erz heißt, das in diesem Block steckt, oder null.</summary>
-        public static string? NameOf(ushort block) => block switch
+        public static string? NameOf(ushort block) => GradedOres.BaseOf(block) switch
         {
             OreIds.SilverQuartz or OreIds.SilverGalena => "Silber",
             OreIds.NickelOre => "Nickel",

@@ -78,8 +78,8 @@ public static class Breeds
     /// <summary>Rinder.</summary>
     public const byte Aurochs = 0, Wisent = 1, Bison = 2;
 
-    /// <summary>Hasen. Der Schneehase trägt im Winter die Variante <see cref="WinterCoat"/>.</summary>
-    public const byte FieldHare = 0, SnowHare = 1, Rabbit = 2, WinterCoat = 1;
+    /// <summary>Hasen. Der Schneehase trägt im Winter das Kennzeichen <see cref="WinterCoat"/>.</summary>
+    public const byte FieldHare = 0, SnowHare = 1, Rabbit = 2;
 
     private static readonly BreedDef[] Defs =
     [
@@ -96,14 +96,14 @@ public static class Breeds
         new(EntityKind.Bear, Black, "Schwarzbärin", "Schwarzbär", "Junger Schwarzbär")
         {
             Size = 0.84, Health = 0.69, Damage = 0.83, Knock = 3, Hibernates = true, // Vintage Story: Leben 44 gegen 64, Schaden 10 gegen 12
-            Drops = [new(ItemIds.RawMeat, 12, 2), new(ItemIds.Hide, 4), new(ItemIds.Tallow, 2, 1), new(ItemIds.BlackBearPelt, 1)],
+            Drops = [new(ItemIds.RawBushmeat, 12, 2), new(ItemIds.Hide, 4), new(ItemIds.Tallow, 2, 1), new(ItemIds.BlackBearPelt, 1)],
             Lives = p => p.Zone == ClimateZone.Temperate && p.Temperature is >= 4 and <= 19 && p.Rain >= 0.4 && p.AboveSea < 60 ? 1 : 0,
         },
         // Eisbär: Firn und Küste der Tundra, beides nur im kalten Norden, nicht auf verschneiten Gipfeln im gemäßigten Land; er hält keine Winterruhe
         new(EntityKind.Bear, Polar, "Eisbärin", "Eisbär", "Junger Eisbär")
         {
             Size = 1.14, Health = 1.03, Damage = 1.33, Knock = 0, Speed = 1.08, // Vintage Story: Leben 66 gegen 64, Schaden 16 gegen 12
-            Drops = [new(ItemIds.RawMeat, 22, 2), new(ItemIds.Hide, 6), new(ItemIds.Tallow, 4, 1), new(ItemIds.PolarBearPelt, 1)],
+            Drops = [new(ItemIds.RawBushmeat, 22, 2), new(ItemIds.Hide, 6), new(ItemIds.Tallow, 4, 1), new(ItemIds.PolarBearPelt, 1)],
             Lives = p => p.Mean <= -5 && (p.Zone == ClimateZone.Firn || p.Zone == ClimateZone.Tundra && p.Coast) ? 1 : 0,
         },
         // Grauwolf: überall, wo keiner der beiden anderen lebt
@@ -114,7 +114,7 @@ public static class Breeds
         new(EntityKind.Wolf, Steppe, "Steppenwölfin", "Steppenwolf", "Steppenwolfwelpe")
         {
             Size = 0.86, Health = 0.8, Damage = 0.75, Knock = 6, Nocturnal = true,
-            Drops = [new(ItemIds.RawMeat, 5, 1), new(ItemIds.Hide, 2), new(ItemIds.Tallow, 1)],
+            Drops = [new(ItemIds.RawBushmeat, 5, 1), new(ItemIds.Hide, 2), new(ItemIds.Tallow, 1)],
             Lives = p => p.Zone is ClimateZone.Heath or ClimateZone.Savanna ? 1 : 0,
         },
         // Reh: Waldrand und Wiese, auch im Trockenen; nicht in der Kälte und nicht oben im Gebirge
@@ -167,13 +167,13 @@ public static class Breeds
             Lives = p => IsPrairie(p) ? 1 : p.Zone == ClimateZone.Heath ? 0.35 : 0,
         },
         // Feldhase: offenes Land, nicht in der Kälte
-        new(EntityKind.Hare, FieldHare, "Feldhase", "Feldhase", "Feldhase") { Lives = p => IsSnowy(p) ? 0 : 1 },
+        new(EntityKind.Hare, FieldHare, "Häsin", "Rammler", "Junghase") { Name = "Feldhase", Lives = p => IsSnowy(p) ? 0 : 1 },
         // Schneehase: Tundra, Firn und kaltes Gebirge
-        new(EntityKind.Hare, SnowHare, "Schneehase", "Schneehase", "Schneehase") { Size = 1.04, Lives = p => IsSnowy(p) ? 1 : 0 },
+        new(EntityKind.Hare, SnowHare, "Schneehäsin", "Schneerammler", "Junger Schneehase") { Name = "Schneehase", Size = 1.04, Lives = p => IsSnowy(p) ? 1 : 0 },
         // Wildkaninchen: milde Wiesen und Heiden, zu mehreren
-        new(EntityKind.Hare, Rabbit, "Wildkaninchen", "Wildkaninchen", "Wildkaninchen")
+        new(EntityKind.Hare, Rabbit, "Kaninchenhäsin", "Kaninchenrammler", "Jungkaninchen")
         {
-            Size = 0.78, Health = 0.8, Drops = [new(ItemIds.RawMeat, 1.3, 0.3), new(ItemIds.Hide, 1)],
+            Name = "Wildkaninchen", Size = 0.78, Health = 0.8, Drops = [new(ItemIds.RawMeat, 1.3, 0.3), new(ItemIds.Hide, 1)],
             Lives = p => p.Zone is ClimateZone.Temperate or ClimateZone.Heath && p.Temperature >= 5 && p.AboveSea < 45 ? 0.5 : 0,
         },
     ];
@@ -196,7 +196,7 @@ public static class Breeds
     /// Fell eines Hasen: Der Schneehase ist von November bis März weiß, im ewigen Eis das ganze Jahr. <paramref name="mean"/>: Jahresmittel in °C.
     /// </summary>
     public static byte CoatOf(byte breed, double? yearFraction, double mean) =>
-        breed == SnowHare && (mean <= -12 || yearFraction is < 0.25 or > 0.84) ? WinterCoat : (byte)0;
+        breed == SnowHare && (mean <= -12 || yearFraction is < 0.25 or > 0.84) ? Livestock.WinterCoat : (byte)0;
 
     private static bool IsArctic(Place p) => p.Mean <= -5 && (p.Zone is ClimateZone.Firn or ClimateZone.Tundra);
 
@@ -250,7 +250,7 @@ public static class Breeds
 
     /// <summary>Name eines bestimmten Tiers, etwa „Schwarzbärin“; Arten ohne Rassen heißen wie bisher (<see cref="Livestock.Name"/>).</summary>
     public static string Name(EntityKind kind, byte breed, byte variant) =>
-        Of(kind, breed) is not { } b ? Livestock.Name(kind, variant) : Livestock.IsYoung(variant) ? b.Young : variant == Livestock.Male ? b.Male : b.Female;
+        Of(kind, breed) is not { } b ? Livestock.Name(kind, variant) : Livestock.IsYoung(variant) ? b.Young : Livestock.Sex(variant) == Livestock.Male ? b.Male : b.Female;
 
     /// <summary>
     /// Welche Rasse der Art an dieser Stelle erscheint, <paramref name="roll"/> von 0 bis 1; null, wenn hier keine lebt. <paramref name="deepWinter"/>:

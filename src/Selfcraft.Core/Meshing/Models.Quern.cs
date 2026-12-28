@@ -12,7 +12,7 @@ public static partial class Models
     /// <summary>Bild, mit dem das Mahlgut im Auge liegt.</summary>
     public static int QuernGrainTile(ushort input) => input switch
     {
-        ItemIds.Bone => BlockRegistry.TileToolBone,
+        ItemIds.Bone or ItemIds.Antler => BlockRegistry.TileToolBone,
         BlockIds.Limestone or Rocks.Chalk or Rocks.Marble => BlockRegistry.Get(input).TileSide,
         ItemIds.CalcinedFlint => BlockRegistry.TileToolFlint,
         ItemIds.Rice => BlockRegistry.TileQuernFlour,

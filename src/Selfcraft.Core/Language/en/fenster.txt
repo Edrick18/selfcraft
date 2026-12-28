@@ -63,6 +63,8 @@ Andere Spieler {0}, Dinge {1}
 	Other players {0}, things {1}
 angreifen
 	attack
+anlassen ab
+	temper from
 Art des Schlags wählen
 	choose the kind of strike
 Auch belegt von:
@@ -470,8 +472,6 @@ Leistung
 	Power
 Lexikon
 	Lexicon
-läuft an ab
-	tempers from
 Läuft mit Dampf aus der Leitung
 	Runs on steam from the pipe
 Löschen
@@ -601,8 +601,6 @@ Regel:
 	Rule:
 Reifen
 	Aging
-reißt ab
-	cracks from
 Roheisen ab
 	pig iron from
 Rüstung
@@ -798,8 +796,6 @@ Wenn
 	If
 Westen
 	West
-wieder weich ab
-	soft again from
 Wiederbeleben
 	Respawn
 Wird bisher für nichts gebraucht.
@@ -924,9 +920,6 @@ Zuschlag reicht noch für {0} Roheisen.
 # {0} state
 {0} Wartet: Ergebnisfeld voll.
 	{0} Waiting: output slot full.
-# {0} state
-{0} Wartet: zu wenig Milch.
-	{0} Waiting: not enough milk.
 # {0} r.Volume, {1} r.Ingots
 {0} Würfel, {1} Barren
 	{0} {0?cube|cubes}, {1} {1?ingot|ingots}

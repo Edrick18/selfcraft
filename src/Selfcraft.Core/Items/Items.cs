@@ -492,9 +492,9 @@ public static class ItemRegistry
         .. Metals.Defs(),
         new(ItemIds.Cart, "cart", "Karren", BlockRegistry.TileCart),
         new(ItemIds.Coal, "coal", "Steinkohle", BlockRegistry.TileCoal),
-        new(ItemIds.Flour, "flour", "Mehl", BlockRegistry.TileFlour),
-        new(ItemIds.Dough, "dough", "Teig", BlockRegistry.TileDough),
-        new(ItemIds.Bread, "bread", "Fladenbrot", BlockRegistry.TileBread, new FoodInfo(Baking.FlatbreadSatiety, FoodGroup.Grain)),
+        new(ItemIds.Flour, "flour", "Dinkelmehl", BlockRegistry.TileFlour),
+        new(ItemIds.Dough, "dough", "Dinkelteig", BlockRegistry.TileDough),
+        new(ItemIds.Bread, "bread", "Verkohltes Dinkelbrot", BlockRegistry.TileBread, new FoodInfo(Breads.CharredSatiety(Breads.Spelt), FoodGroup.Grain)),
         new(ItemIds.CopperPlate, "copper_plate", "Kupferblech", BlockRegistry.TileCopperPlate),
         new(ItemIds.IronPlate, "iron_plate", "Eisenblech", BlockRegistry.TileIronPlate),
         new(ItemIds.CopperWire, "copper_wire", "Kupferdraht", BlockRegistry.TileCopperWire),
@@ -601,19 +601,18 @@ public static class ItemRegistry
         new(ItemIds.BlisterSteel, "blister_steel", "Blasenstahl", BlockRegistry.TileBlisterSteel),
         .. Tongs.Defs(),
         new(ItemIds.RawAnvilMold, "raw_mold_anvil", "Ungebrannte Gussform (Amboss)", BlockRegistry.TileRawAnvilMold),
-        new(ItemIds.AnvilMold, "mold_anvil", "Gussform (Amboss)", BlockRegistry.TileAnvilMold,
-            Tool: new ToolInfo(ToolKind.Mold, 1f, Metals.MoldUses, 0)),
+        new(ItemIds.AnvilMold, "mold_anvil", "Gussform (Amboss)", BlockRegistry.TileAnvilMold),
         new(ItemIds.Coke, "coke", "Koks", BlockRegistry.TileCoke),
         new(ItemIds.PigIron, "pig_iron", "Roheisen", BlockRegistry.TilePigIron),
         new(ItemIds.Slag, "slag", "Schlacke", BlockRegistry.TileSlag),
         new(ItemIds.CastIronGear, "cast_iron_gear", "Gusseisenzahnrad", BlockRegistry.TileCastGear),
         new(ItemIds.CastIronPipe, "cast_iron_pipe", "Gusseisenrohr", BlockRegistry.TileCastPipe),
         new(ItemIds.RawPotMold, "raw_mold_pot", "Ungebrannte Gussform (Topf)", BlockRegistry.TileRawPotMold),
-        new(ItemIds.PotMold, "mold_pot", "Gussform (Topf)", BlockRegistry.TilePotMold, Tool: new ToolInfo(ToolKind.Mold, 1f, Metals.MoldUses, 0)),
+        new(ItemIds.PotMold, "mold_pot", "Gussform (Topf)", BlockRegistry.TilePotMold),
         new(ItemIds.RawGearMold, "raw_mold_gear", "Ungebrannte Gussform (Zahnrad)", BlockRegistry.TileRawGearMold),
-        new(ItemIds.GearMold, "mold_gear", "Gussform (Zahnrad)", BlockRegistry.TileGearMold, Tool: new ToolInfo(ToolKind.Mold, 1f, Metals.MoldUses, 0)),
+        new(ItemIds.GearMold, "mold_gear", "Gussform (Zahnrad)", BlockRegistry.TileGearMold),
         new(ItemIds.RawPipeMold, "raw_mold_pipe", "Ungebrannte Gussform (Rohr)", BlockRegistry.TileRawPipeMold),
-        new(ItemIds.PipeMold, "mold_pipe", "Gussform (Rohr)", BlockRegistry.TilePipeMold, Tool: new ToolInfo(ToolKind.Mold, 1f, Metals.MoldUses, 0)),
+        new(ItemIds.PipeMold, "mold_pipe", "Gussform (Rohr)", BlockRegistry.TilePipeMold),
         .. Chisels.Defs(),
         new(ItemIds.BambooStakes, "bamboo_stakes", "Bambusstangen", BlockRegistry.TileBambooStakes), // Vintage-Treue 8, Teil 1
         new(ItemIds.MilkLiquid, "milk_liquid", "Milch (Liter)", BlockRegistry.TileMilkLiquid), // Vintage-Treue 8, Teil 2
@@ -645,7 +644,7 @@ public static class ItemRegistry
         new(ItemIds.CheeseYoung, "young_cheese", "Frischer Käse", BlockRegistry.TileCheeseYoung),
         new(ItemIds.Cheese, "cheese", "Käse", BlockRegistry.TileCheese, new FoodInfo(Dairy.CheeseSatiety, FoodGroup.Dairy)),
         // Koch-Plan, Schritt 2
-        new(ItemIds.Loaf, "loaf", "Brotlaib", BlockRegistry.TileLoaf, new FoodInfo(Baking.LoafSatiety, FoodGroup.Grain)),
+        new(ItemIds.Loaf, "loaf", "Dinkelbrot", BlockRegistry.TileLoaf, new FoodInfo(Baking.LoafSatiety, FoodGroup.Grain)),
         new(ItemIds.BreadSlice, "bread_slice", "Brotscheibe", BlockRegistry.TileBreadSlice, new FoodInfo(Baking.SliceSatiety, FoodGroup.Grain)),
         // Koch-Plan, Schritt 3: die Sättigung hier ist nur das Brot, was drauf ist, steht im Stück selbst
         new(ItemIds.Sandwich, "sandwich", "Sandwich", BlockRegistry.TileSandwich, new FoodInfo(2 * Baking.SliceSatiety, FoodGroup.Grain)),
@@ -701,7 +700,7 @@ public static class ItemRegistry
         new(ItemIds.StoneArrowhead, "stone_arrowhead", "Pfeilspitze aus Stein", BlockRegistry.TileStoneArrowhead),
         new(ItemIds.FlintArrow, "flint_arrow", "Pfeil mit Feuersteinspitze", BlockRegistry.TileFlintArrow),
         new(ItemIds.StoneArrow, "stone_arrow", "Pfeil mit Steinspitze", BlockRegistry.TileStoneArrow),
-        new(ItemIds.SimpleBow, "simple_bow", "Einfacher Bogen", BlockRegistry.TileBow, Tool: new(ToolKind.Bow, 1f, 240, FistDamage)),
+        new(ItemIds.SimpleBow, "simple_bow", "Einfacher Bogen", BlockRegistry.TileBow, Tool: new(ToolKind.Bow, 1f, 180, FistDamage)),
         .. Hunting.Defs(),
         .. ToolForms.Defs(),
         .. ToolForms.WarDefs(),
@@ -807,7 +806,7 @@ public static class ItemRegistry
         .ToArray();
 
     // Zweite Gegenstandsreihe (ItemIds.SecondRowFrom): die Gegenstände der Inhaltspakete, nach Kennung; Lücken sind überall erlaubt
-    private static ItemDef[] ContentItems = ContentPacks.ItemsOf(ContentPacks.All, TakenKeys());
+    private static ItemDef[] ContentItems = [.. ContentPacks.ItemsOf(ContentPacks.All, TakenKeys()), .. FareItems.Defs(), .. Breads.Defs()];
     private static ItemDef?[] ContentByNumber = NumberContent(ContentItems);
 
     private static IEnumerable<string> TakenKeys() => BlockItems.OfType<ItemDef>().Concat(Items).Select(d => d.Key);
@@ -826,7 +825,7 @@ public static class ItemRegistry
     {
         _ = CraftBook.All.Count; // das Rezeptbuch liest die echten Gegenstände: es muss vor dem Tausch gebaut sein
         var (items, numbers) = (ContentItems, ContentByNumber);
-        ContentItems = ContentPacks.ItemsOf(packs, TakenKeys());
+        ContentItems = [.. ContentPacks.ItemsOf(packs, TakenKeys()), .. FareItems.Defs(), .. Breads.Defs()];
         ContentByNumber = NumberContent(ContentItems);
         return new ContentPacks.Undo(() => (ContentItems, ContentByNumber) = (items, numbers));
     }
@@ -903,6 +902,8 @@ public static class ItemRegistry
         if (Heat.CarriesHeat(s.Id) && !Hardening.HoldsHeat(s.Id) && s.Data > 0) return $"{def.Name} ({Heat.Text(Heat.Of(s))})";
         string fresh = nowMinutes is { } now && Farming.IsPerishable(s.Id) ? Farming.FreshnessText(s, now) : "";
         if (Entities.Combat.Describe(def, s) is { } fighting) return fighting; // Waffen und Geschosse mit Schaden und Durchdringung
+        if (def.Tool is null && Hardening.HoldsHeat(s.Id)) // Köpfe und Klingen: Härtung und Hitze
+            return Hardening.HeatNote(s) is { Length: > 0 } note ? $"{Hardening.Named(def.Name, s)} ({note[2..]})" : Hardening.Named(def.Name, s);
         if (Hunting.IsCrossbow(s.Id) && def.Tool is { } bow)
         {
             var (bolt, loaded) = Hunting.Loaded(s);

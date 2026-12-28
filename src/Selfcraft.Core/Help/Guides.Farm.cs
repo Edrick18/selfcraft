@@ -96,7 +96,7 @@ public static partial class Lexicon
 
         yield return new LexiconPage("guide:herden", Farm, "Herden, Milch und Hühner",
         [
-            P.Text("Wildschweine, Schafe, Ziegen, Auerochsen, Rehe und Wölfe leben in Herden. Manche Tiere kannst du halten, füttern und vermehren."),
+            P.Text("Wildschweine, Schafe, Ziegen, Auerochsen, Rehe und Wölfe leben in Herden. Manche Tiere kannst du halten, füttern und vermehren, auch Hasen und Kaninchen."),
             P.Text("Männchen erkennst du von Weitem: den Hirsch am Geweih (beim Rentier trägt auch die Kuh eines), den Widder an den Schneckenhörnern, den Bock an langen Hörnern und Bart, den Keiler am dunklen Fell mit Hauern und Kamm, den Stier am schwarzbraunen Fell mit hellem Rückenstrich, den Hahn am bunten Gefieder. Frischlinge sind gestreift, Kitze getupft."),
             P.Heading("Halten"),
             P.List(
@@ -110,14 +110,15 @@ public static partial class Lexicon
             P.Heading("Füttern und vermehren"),
             P.List(
                 "Futter auf den Boden werfen (Q) oder in einen Futtertrog legen. Wölfe fressen nur vom Boden.",
-                $"In den Trog kommt mit Rechtsklick eine Portion, mit Strg {HandFed.Many}; {Chickens.TroughPortions} passen hinein, alle von einer Sorte. Die leere Hand nimmt den Rest wieder heraus.",
+                $"In den Trog kommt mit Rechtsklick ein Stück, mit Strg {HandFed.Many}; alle von einer Sorte. Er fasst {Chickens.TroughPortions} Portionen: je 2 Stück oder 8 Trockengras. Die leere Hand nimmt den Rest wieder heraus.",
+                "Schwein, Schaf, Ziege und Rind nehmen aus dem Trog je Mahlzeit eine ganze Portion, Huhn und Hase nur ein Stück. Trockengras fressen Schaf, Ziege und Rind, nur aus dem Trog.",
                 "Tiere nehmen zuerst, was auf dem Boden liegt. Kommen sie nicht heran, etwa weil es hinter dem Zaun liegt, gehen sie nach kurzer Zeit zum Trog.",
-                "Pastinaken fressen Schweine, Schafe, Ziegen und Rinder nicht, Ziegen auch keinen Reis.",
+                "Pastinaken und Reis fressen Schweine, Schafe, Ziegen und Rinder nicht.",
                 "Ein Weibchen braucht genug Futter und ein erwachsenes Männchen in der Nähe (10 Blöcke). Dann wird es trächtig; nach der Tragzeit kommen die Jungen.",
                 "Rechtsklick auf ein Tier zeigt Art, Generation, Zustand und ob es trächtig ist. Rehe vermehren sich nicht in Gefangenschaft."),
             P.Table([.. stockRows]),
             P.Recipes(BlockIds.Trough, BlockIds.Henbox),
-            P.Heading("Melken (Ziegen und Kühe)"),
+            P.Heading("Melken (Ziegen, Schafe und Kühe)"),
             P.List(
                 $"Leeren Holzeimer in die Hand, auf das Weibchen blicken und die rechte Taste {Livestock.MilkSeconds:0} Sekunden halten: {Livestock.MilkLiters:0} Liter.",
                 $"Nur Weibchen, die in den letzten {Livestock.LactatingDays:0} Tagen geworfen haben, und nur einmal am Tag.",
@@ -133,9 +134,9 @@ public static partial class Lexicon
             P.Show(ItemIds.Egg, ItemIds.FertileEgg),
             P.Heading("Milch, Quark und Käse"),
             P.List(
-                $"Milch ins Fass gießen. Nach {Dairy.CurdHours:0} Stunden liegt Quark im Ergebnisfeld ({Dairy.LitersPerQuark} Liter je Stück).",
+                $"Mindestens {Dairy.CurdLiters} Liter Milch ins Fass gießen und ein Stück Eingelegtes hineinlegen. Nach {Dairy.CurdHours:0} Stunden liegen {Dairy.QuarkPerBatch} Quark im Ergebnisfeld, je {Dairy.CurdLiters} Liter und Stück Eingelegtes.",
                 $"Im Eimer wird Milch nach etwa {Farming.ShelfLifeDays(ItemIds.BucketMilk):0} Tagen schlecht, und Umfüllen macht sie nicht wieder frisch. Im Edelstahltank altert sie nicht.",
-                $"Leg ein Leinen auf den Boden oder einen Tisch, nimm 4 Quark in die Hand und halte die rechte Taste, bis die Molke heraus ist. Mit 2 Salz aus dem Gepäck gibt das 4 Laibe frischen Käse, und das Leinen kannst du wieder nehmen.",
+                $"Leg ein Leinen auf den Boden oder einen Tisch, nimm 4 Quark in die Hand und halte die rechte Taste, bis die Molke heraus ist. Mit 10 Salz aus dem Gepäck gibt das 4 Laibe frischen Käse, und das Leinen kannst du wieder nehmen.",
                 $"{NameOf(ItemIds.CheeseYoung)} in Truhe oder Gefäß im Keller reift in {Dairy.RipenMinutes / (24 * 60)} Tagen zu Käse."),
             P.Recipes(ItemIds.CheeseYoung),
             P.See("guide:zugtiere", "guide:kadaver", "guide:jagd", "guide:vorraete", "guide:getraenke", "guide:bauen", "guide:kochtopf"),
@@ -160,7 +161,7 @@ public static partial class Lexicon
                 $"Messer in die Hand, auf den Kadaver blicken und die rechte Taste {Remains.ButcherSeconds(EntityKind.Deer):0} Sekunden halten. Das Messer nutzt sich ab.",
                 "Ein Fenster mit der Ausbeute öffnet sich. Rechtsklick öffnet es wieder, falls noch etwas darin liegt.",
                 "Ist alles genommen, bleiben Knochen liegen: Rechtsklick sammelt sie auf.",
-                $"Ein liegen gelassener Kadaver ist nach {Remains.CarcassDays:0} Tag zu Knochen verwest; Knochen verschwinden nach {Remains.BonesDays:0} Tagen."),
+                $"Ein liegen gelassener Kadaver ist nach {Remains.CarcassDays:0} Tagen zu Knochen verwest; Knochen verschwinden nach {Remains.BonesDays:0} Tagen."),
             P.Heading("Was man bekommt"),
             P.List(
                 "Fleisch und Fett gibt es mehr, je besser das Tier genährt war (abgemagert, mager, gut genährt, fett). Fell und Federn bleiben gleich.",
@@ -171,7 +172,7 @@ public static partial class Lexicon
             P.Table([.. yieldRows]),
             P.See("guide:jagd", "guide:kampf", "guide:herden", "guide:vorraete", "guide:feuerstelle", "guide:ackerbau"),
         ],
-        [ItemIds.RawMeat, ItemIds.RawPoultry, ItemIds.Hide, ItemIds.Feather, ItemIds.Bone, ItemIds.Tallow]);
+        [ItemIds.RawMeat, ItemIds.RawBushmeat, ItemIds.RawPoultry, ItemIds.Hide, ItemIds.Feather, ItemIds.Bone, ItemIds.Tallow]);
 
         // ---------------- Jagd ----------------
         string[] epochs = EpochNames;

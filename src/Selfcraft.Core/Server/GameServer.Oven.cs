@@ -91,11 +91,12 @@ public sealed partial class GameServer
                 }
                 else c.Slots[i] = Pies.WithStep(s, at);
             }
-            if (Pies.IsRaw(s.Id) || !Baking.Bakes(s.Id)) continue;
-            int progress = s.Extra + (int)System.Math.Ceiling(dt / seconds * Baking.Done);
+            if (Pies.IsRaw(s.Id) || !Baking.StillBakes(s.Id)) continue;
+            ushort bread = Breads.Next(s.Id); // Teig, halbgebacken, fertig: jede Stufe ein Stück weiter, zuletzt verkohlt
+            int progress = s.Extra + (int)System.Math.Ceiling(dt / (bread != 0 ? seconds * Baking.BreadStage : seconds) * Baking.Done);
             if (progress >= Baking.Done)
             {
-                c.Slots[i] = new ItemStack(s.Id switch { ItemIds.Dough => ItemIds.Loaf, ItemIds.RawFillet => ItemIds.FriedFillet, _ => ItemIds.Malt }, s.Count); // Keimkorn darrt zu Malz
+                c.Slots[i] = new ItemStack(bread != 0 ? bread : s.Id == ItemIds.RawFillet ? ItemIds.FriedFillet : ItemIds.Malt, s.Count); // Keimkorn darrt zu Malz
                 done = true;
             }
             else c.Slots[i] = s with { Extra = progress };

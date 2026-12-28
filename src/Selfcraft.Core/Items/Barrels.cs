@@ -130,27 +130,33 @@ public static partial class Barrels
         _ => Drinks.ByBucket(bucket)?.Liquid ?? HealingTinctures.ByBucket(bucket)?.Liquid ?? 0,
     };
 
-    public static int LitersIn(ItemStack bucket) => LiquidIn(bucket.Id) != 0 ? System.Math.Clamp(bucket.Id == ItemIds.BucketMilk ? bucket.Data & MilkLiterBits : bucket.Data, 1, BucketLiters) : 0;
+    public static int LitersIn(ItemStack bucket) => LiquidIn(bucket.Id) != 0 ? System.Math.Clamp(SpoilsInBucket(bucket.Id) ? bucket.Data & MilkLiterBits : bucket.Data, 1, BucketLiters) : 0;
 
-    /// <summary>Beim Eimer Milch stehen die Liter in den unteren Bits, darüber, ab wann sie verdorben ist (<see cref="Farming.CountBits"/>).</summary>
+    /// <summary>Verdirbt diese Flüssigkeit: Milch, Säfte und Gegorenes (Vintage Story)?</summary>
+    public static bool Spoils(ushort liquid) => liquid == ItemIds.MilkLiquid || Drinks.ByLiquid(liquid) is { } d && Drinks.ShelfHours(d) > 0;
+
+    /// <summary>Der Eimer mit so einer Flüssigkeit.</summary>
+    public static bool SpoilsInBucket(ushort bucket) => bucket == ItemIds.BucketMilk || Drinks.ByBucket(bucket) is { } d && Drinks.ShelfHours(d) > 0;
+
+    /// <summary>Beim Eimer mit Verderblichem stehen die Liter in den unteren Bits, darüber, ab wann es verdorben ist (<see cref="Farming.CountBits"/>).</summary>
     public const int MilkLiterBits = 15;
 
-    /// <summary>Derselbe Eimer mit so vielen Litern: Milch wird dabei nicht frischer, ohne einen einzigen bleibt der leere Eimer.</summary>
+    /// <summary>Derselbe Eimer mit so vielen Litern: Der Inhalt wird dabei nicht frischer, ohne einen einzigen bleibt der leere Eimer.</summary>
     public static ItemStack Left(ItemStack bucket, int liters) =>
-        bucket.Id == ItemIds.BucketMilk && liters > 0 ? bucket with { Data = bucket.Data & ~MilkLiterBits | liters } : Bucket(LiquidIn(bucket.Id), liters);
+        SpoilsInBucket(bucket.Id) && liters > 0 ? bucket with { Data = bucket.Data & ~MilkLiterBits | liters } : Bucket(LiquidIn(bucket.Id), liters);
 
-    /// <summary>Ab wann diese Milch verdorben ist, im Eimer wie im Gefäß; 0 bei allem anderen und bei gerade gemolkener.</summary>
-    public static int MilkStamp(ItemStack s) => s.Id is ItemIds.BucketMilk or ItemIds.MilkLiquid ? s.Data & ~MilkLiterBits : 0;
+    /// <summary>Ab wann das hier verdorben ist, im Eimer wie im Gefäß; 0 bei Unverderblichem und bei gerade Gemolkenem oder Gepresstem.</summary>
+    public static int SpoilStamp(ItemStack s) => Spoils(s.Id) || SpoilsInBucket(s.Id) ? s.Data & ~MilkLiterBits : 0;
 
-    /// <summary>So viele Liter aus diesem Gefäß in einen Eimer: Milch nimmt ihre Frist mit.</summary>
-    public static ItemStack Drawn(ItemStack tank, int liters) => Bucket(tank.Id, liters) is var b && b.Id == ItemIds.BucketMilk ? b with { Data = MilkStamp(tank) | b.Data } : b;
+    /// <summary>So viele Liter aus diesem Gefäß in einen Eimer: Verderbliches nimmt seine Frist mit.</summary>
+    public static ItemStack Drawn(ItemStack tank, int liters) => Bucket(tank.Id, liters) is var b && SpoilsInBucket(b.Id) ? b with { Data = SpoilStamp(tank) | b.Data } : b;
 
-    /// <summary>Was im Gefäß steht, wenn aus dem Eimer so viele Liter dazukommen: Bei Milch zählt das Mittel der Fristen nach Litern.</summary>
+    /// <summary>Was im Gefäß steht, wenn aus dem Eimer so viele Liter dazukommen: Bei Verderblichem zählt das Mittel der Fristen nach Litern.</summary>
     public static ItemStack Filled(ItemStack tank, ItemStack bucket, int liters)
     {
         int had = tank.IsEmpty ? 0 : tank.Count;
-        int stamp = bucket.Id != ItemIds.BucketMilk ? 0 : had == 0 ? MilkStamp(bucket)
-            : Farming.MergedData(bucket with { Count = had, Data = MilkStamp(tank) }, bucket with { Count = liters, Data = MilkStamp(bucket) }) & ~MilkLiterBits;
+        int stamp = !SpoilsInBucket(bucket.Id) ? 0 : had == 0 ? SpoilStamp(bucket)
+            : Farming.MergedData(bucket with { Count = had, Data = SpoilStamp(tank) }, bucket with { Count = liters, Data = SpoilStamp(bucket) }) & ~MilkLiterBits;
         return Honey.With(new ItemStack(LiquidIn(bucket.Id), had + liters, stamp), Honey.Poured(tank, bucket));
     }
 

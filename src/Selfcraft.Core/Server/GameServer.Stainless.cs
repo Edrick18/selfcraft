@@ -98,7 +98,7 @@ public sealed partial class GameServer
                 return;
             }
             c.Slots[Stainless.TankSlot] = inside.Count > 1 ? inside.WithCount(inside.Count - 1) : ItemStack.Empty;
-            FillCup(s, cup);
+            FillCup(s, cup, inside);
         }
         else return;
         SendInventory(s);

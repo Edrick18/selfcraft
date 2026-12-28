@@ -34,20 +34,23 @@ public static partial class Larder
     /// <summary>Salz je Stück Fleisch oder Fisch; ein Salz macht so viele Liter Wasser zu Lake; Liter Lake je Stück Gemüse.</summary>
     public const int SaltPerPiece = 2, LitersPerSalt = 2, BrinePerPiece = 1;
 
-    /// <summary>Haltbarkeit in Spielstunden, frisch und am Verderben: Gepökeltes ein gutes Jahr (108 Tage), Eingelegtes gut drei Viertel davon.</summary>
-    public const double MeatKeepsHours = 2592, MeatTurnsHours = 240, PickleKeepsHours = 1800, PickleTurnsHours = 240;
+    /// <summary>Haltbarkeit in Spielstunden, frisch und am Verderben, wie in Vintage Story (redmeat, fishfillet, pickledvegetable).</summary>
+    public const double MeatKeepsHours = 8760, MeatTurnsHours = 4380, PickleKeepsHours = 1800, PickleTurnsHours = 240, SoyKeepsHours = 4320, SoyTurnsHours = 432;
 
     public static readonly Cure[] Cures =
     [
         new(ItemIds.RawMeat, ItemIds.CuredMeat, MeatDays, SaltPerPiece, 0),
-        new(ItemIds.RawPoultry, ItemIds.CuredMeat, MeatDays, SaltPerPiece, 0),
+        new(ItemIds.RawPoultry, ItemIds.CuredPoultry, MeatDays, SaltPerPiece, 0),
+        new(ItemIds.RawBushmeat, ItemIds.CuredBushmeat, MeatDays, SaltPerPiece, 0),
         new(ItemIds.RawFillet, ItemIds.CuredFish, MeatDays, SaltPerPiece, 0),
         new(ItemIds.Cabbage, ItemIds.Sauerkraut, PickleDays, 0, BrinePerPiece),
         new(ItemIds.Carrot, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
         new(ItemIds.Onion, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
         new(ItemIds.Turnip, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
         new(ItemIds.Parsnip, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
-        new(ItemIds.Soybean, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
+        new(ItemIds.Soybean, ItemIds.PickledSoybeans, PickleDays, 0, BrinePerPiece),
+        new(ItemIds.PumpkinSlice, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
+        new(ItemIds.Fennel, ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece),
         new(Content.Orchard.OrchardItems.Fruit(Content.Orchard.FruitKind.Olive), ItemIds.PickledVegetables, PickleDays, 0, BrinePerPiece), // Oliven in Lake
     ];
 
@@ -56,7 +59,7 @@ public static partial class Larder
     {
         ItemIds.CuredFish => TileCuredFish,
         ItemIds.Sauerkraut => TileKraut,
-        ItemIds.PickledVegetables => TilePickles,
+        ItemIds.PickledVegetables or ItemIds.PickledSoybeans => TilePickles,
         _ => TileMeatTopping,
     });
 
@@ -178,7 +181,8 @@ public static partial class Larder
 
     private static (double FreshHours, double TransitionHours, double Rot)? SaltKeeps(ushort item) => item switch
     {
-        ItemIds.CuredMeat or ItemIds.CuredFish => (MeatKeepsHours, MeatTurnsHours, 1),
+        ItemIds.CuredMeat or ItemIds.CuredFish or ItemIds.CuredPoultry or ItemIds.CuredBushmeat => (MeatKeepsHours, MeatTurnsHours, 1),
+        ItemIds.PickledSoybeans => (SoyKeepsHours, SoyTurnsHours, 0.5),
         ItemIds.PickledVegetables or ItemIds.Sauerkraut => (PickleKeepsHours, PickleTurnsHours, 0.5),
         _ => null,
     };

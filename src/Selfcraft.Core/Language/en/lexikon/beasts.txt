@@ -205,3 +205,5 @@ Der Schneehase ist im Winter weiß, im ewigen Eis das ganze Jahr.
 	The mountain hare is white in winter, and all year round in the eternal ice.
 Wildkaninchen leben zu mehreren. Sie fliehen früh, aber nicht weit.
 	Wild rabbits live in groups. They flee early, but not far.
+Alle drei vermehren sich wie Nutztiere, wenn sie zweimal Gemüse gefressen haben und ein Rammler in der Nähe ist: nach 5 Tagen ein bis vier Junge.
+	All three breed like livestock once they have eaten vegetables twice and a buck is nearby: after 5 days, one to four young.

@@ -54,6 +54,7 @@ public sealed record ToolMaterial
     /// <summary>Schaden eines Schwerts.</summary>
     public required float Damage { get; init; }
 
+
     /// <summary>
     /// Fester Schaden je Form (bei den vier alten Metallen nach Vintage Story, Bronze als Mittel der drei Bronzen dort); alles andere ergibt sich
     /// aus <see cref="ToolShapeValues.Share"/>.
@@ -74,6 +75,10 @@ public sealed record ToolMaterial
 
     /// <summary>Kleinster Amboss, auf dem man es schmiedet.</summary>
     public required int AnvilTier { get; init; }
+
+    /// <summary>Schaden und Stufe nur des Schwerts, wo sie vom Metall abweichen (Vintage Story: Silber und Gold schlagen mit 5,25 auf Stufe 5).</summary>
+    public float? SwordDamage { get; init; }
+    public int? SwordTier { get; init; }
 
     /// <summary>Schutz einer vollen Plattenrüstung und Treffer, die ein Teil aushält.</summary>
     public required float Protection { get; init; }
@@ -146,11 +151,12 @@ public sealed record MiningSpeeds(float Pick, float Axe, float Shovel, float Kni
 public static class ToolMaterials
 {
     private static Dictionary<MaterialPart, int> Wiki(int pickaxe, int axe, int shovel, int hoe, int knife, int sword, int hammer, int scythe,
-        int tongs, int chisel, int spear, int javelin) => new()
+        int tongs, int chisel, int spear, int javelin, int cleaver) => new()
     {
         [MaterialPart.Pickaxe] = pickaxe, [MaterialPart.Axe] = axe, [MaterialPart.Shovel] = shovel, [MaterialPart.Hoe] = hoe,
         [MaterialPart.Knife] = knife, [MaterialPart.Sword] = sword, [MaterialPart.Hammer] = hammer, [MaterialPart.Scythe] = scythe,
         [MaterialPart.Tongs] = tongs, [MaterialPart.Chisel] = chisel, [MaterialPart.Spear] = spear, [MaterialPart.Javelin] = javelin,
+        [MaterialPart.Cleaver] = cleaver,
     };
 
     private static Dictionary<MaterialPart, float> Hits(float knife, float cleaver, float axe, float hammer, float pickaxe, float shovel, float hoe, float spear) => new()
@@ -170,84 +176,86 @@ public static class ToolMaterials
         {
             Metal = Metal.Copper, Key = "copper", Name = "Kupfer", Tier = 2, Speed = 3.2f, Damage = 3.75f, Durability = 1,
             FixedDamage = Hits(1.5f, 1.25f, 2, 1.25f, 1.25f, 1.25f, 1.25f, 2.75f),
-            FixedDurability = Wiki(300, 250, 400, 200, 300, 250, 500, 450, 500, 600, 150, 60),
+            FixedDurability = Wiki(300, 250, 400, 200, 300, 250, 500, 450, 500, 600, 140, 60, 200),
             Color = (170, 110, 74), Style = ToolStyle.Hammered, MeltPoint = 1084, AnvilTier = Anvils.Copper, Protection = 0.9f, ArmorDurability = 120,
             Epoch = Epoch.Copper, Castable = true,
             Mining = new(4, 5.2f, 4, 1.5f, 2.4f),
-            ArrowDamage = 0, BroadheadDamage = 1, SpearThrow = 5, JavelinThrow = 3.75f, ArrowBreak = (0.25, 0.08), BroadheadBreak = (0.35, 0.13),
+            ArrowDamage = 0, BroadheadDamage = 1, SpearThrow = 5, JavelinThrow = 3.75f, ArrowBreak = (0.15, 0.08), BroadheadBreak = (0.35, 0.13),
         },
         new()
         {
             Metal = Metal.Bronze, Key = "bronze", Name = "Bronze", Tier = 3, Speed = 4f, Damage = 4.5f, Durability = 1.5,
             FixedDamage = Hits(2.5f, 1.75f, 2.75f, 1.75f, 1.75f, 1.75f, 1.75f, 3.75f),
-            FixedDurability = Wiki(450, 400, 600, 280, 450, 450, 750, 600, 1000, 1000, 220, 90),
+            FixedDurability = Wiki(450, 400, 600, 280, 450, 450, 750, 600, 1000, 1000, 220, 90, 350),
             Color = (164, 129, 72), Style = ToolStyle.Cast, MeltPoint = 950, AnvilTier = Anvils.Copper, Protection = 0.94f, ArmorDurability = 208,
             Epoch = Epoch.Bronze, Castable = true,
             Mining = new(6, 6.3f, 5.4f, 1.8f, 3),
-            ArrowDamage = 1.25f, BroadheadDamage = 2.25f, SpearThrow = 6, JavelinThrow = 4.5f, ArrowBreak = (0.2, 0.07), BroadheadBreak = (0.3, 0.12),
+            ArrowDamage = 1, BroadheadDamage = 2, SpearThrow = 6, JavelinThrow = 4.5f, ArrowBreak = (0.125, 0.07), BroadheadBreak = (0.3, 0.12),
         },
         new()
         {
             Metal = Metal.Iron, Key = "iron", Name = "Eisen", Tier = 4, Speed = 5f, Damage = 5f, Durability = 3,
             FixedDamage = Hits(3.5f, 2.5f, 3, 2.25f, 2.25f, 2.25f, 2.25f, 4.2f),
-            FixedDurability = Wiki(1000, 900, 1200, 500, 900, 850, 1800, 1350, 2500, 2000, 420, 170),
+            FixedDurability = Wiki(1000, 900, 1200, 500, 900, 850, 1800, 1350, 2500, 2000, 400, 170, 800),
             Color = (124, 124, 125), Style = ToolStyle.Forged, MeltPoint = 1538, AnvilTier = Anvils.Bronze, Protection = 0.96f, ArmorDurability = 336,
             Epoch = Epoch.Iron,
             Mining = new(7.5f, 8.4f, 6, 2, 3.2f),
-            ArrowDamage = 2, BroadheadDamage = 3, BoltDamage = 2.25f, SpearThrow = 6.8f, JavelinThrow = 5, ArrowBreak = (0.15, 0.05),
+            ArrowDamage = 2, BroadheadDamage = 3, BoltDamage = 2.25f, SpearThrow = 6.8f, JavelinThrow = 5, ArrowBreak = (0.1, 0.05),
             BroadheadBreak = (0.25, 0.1),
         },
         new()
         {
             Metal = Metal.Steel, Key = "steel", Name = "Stahl", Tier = 5, Speed = 6.5f, Damage = 5.25f, Durability = 7.5,
             FixedDamage = Hits(4, 2.75f, 4, 2.5f, 2.5f, 2.5f, 2.5f, 4.4f),
-            FixedDurability = Wiki(2500, 1800, 3000, 1250, 2250, 2125, 4500, 3400, 5000, 6000, 900, 360),
+            FixedDurability = Wiki(2500, 1800, 3000, 1250, 2250, 2125, 4500, 3400, 5000, 6000, 700, 360, 2000),
             Color = (164, 165, 167), Style = ToolStyle.Refined, MeltPoint = 1450, AnvilTier = Anvils.Iron, Protection = 0.97f, ArmorDurability = 600,
             Epoch = Epoch.Industry,
             Mining = new(9, 11, 7, 2.4f, 4),
-            ArrowDamage = 2.5f, BroadheadDamage = 3.5f, BoltDamage = 3, SpearThrow = 7, JavelinThrow = 5.4f, ArrowBreak = (0.08, 0.03),
+            ArrowDamage = 2.5f, BroadheadDamage = 3.5f, BoltDamage = 3, SpearThrow = 7, JavelinThrow = 5.4f, ArrowBreak = (0.07, 0.03),
             BroadheadBreak = (0.18, 0.08),
         },
         // Paket Erze (Content/Ores), Haltbarkeiten wie in Vintage Story, Tempo und Schaden auf unsere Stufen umgerechnet
         new()
         {
             Metal = Metal.Silver, Key = "silver", Name = "Silber", Tier = 2, Speed = 3.6f, Damage = 4, Durability = 0.55,
-            FixedDamage = Hits(2, 1.5f, 2.5f, 1.5f, 1.5f, 1.5f, 1.5f, 3),
-            FixedDurability = Wiki(175, 125, 200, 90, 175, 175, 250, 187, 400, 200, 120, 45),
+            SwordDamage = 5.25f, SwordTier = 5,
+            FixedDamage = Hits(2.5f, 1.5f, 2.5f, 1.5f, 1.75f, 1.5f, 1.5f, 3),
+            FixedDurability = Wiki(175, 125, 200, 90, 175, 2125, 250, 187, 400, 200, 120, 45, 80),
             Color = (198, 202, 208), Style = ToolStyle.Cast, MeltPoint = 961, AnvilTier = Anvils.Copper, Protection = 0.86f, ArmorDurability = 90,
             Epoch = Epoch.Copper, Castable = true, FirstId = 1451,
             Mining = new(5, 4.5f, 5.4f, 1.6f, 3),
-            ArrowDamage = 0.5f, BroadheadDamage = 1.5f, SpearThrow = 5.5f, JavelinThrow = 4, ArrowBreak = (0.28, 0.09), BroadheadBreak = (0.38, 0.14),
+            ArrowDamage = 1, BroadheadDamage = 2, SpearThrow = 5.5f, JavelinThrow = 4, ArrowBreak = (0.15, 0.09), BroadheadBreak = (0.38, 0.14),
         },
         new()
         {
             Metal = Metal.Gold, Key = "gold", Name = "Gold", Tier = 2, Speed = 3.6f, Damage = 4, Durability = 0.5,
-            FixedDamage = Hits(2, 1.5f, 2.5f, 1.5f, 1.5f, 1.5f, 1.5f, 3),
-            FixedDurability = Wiki(150, 125, 200, 90, 150, 150, 250, 90, 300, 150, 100, 40),
+            SwordDamage = 5.25f, SwordTier = 5,
+            FixedDamage = Hits(2.5f, 1.5f, 2.5f, 1.5f, 1.75f, 1.5f, 1.5f, 3),
+            FixedDurability = Wiki(150, 125, 200, 90, 150, 2125, 250, 90, 300, 150, 100, 40, 75),
             Color = (222, 180, 84), Style = ToolStyle.Cast, MeltPoint = GlazingItems.GoldMelts, AnvilTier = Anvils.Copper, Protection = 0.85f, ArmorDurability = 80,
             Epoch = Epoch.Copper, Castable = true, FirstId = 1489, // der Barren ist der alte Goldbarren (ItemIds.GoldIngot)
             Mining = new(5, 4.5f, 5.4f, 1.6f, 3),
-            ArrowDamage = 0.5f, BroadheadDamage = 1.5f, SpearThrow = 5.5f, JavelinThrow = 4, ArrowBreak = (0.3, 0.1), BroadheadBreak = (0.4, 0.15),
+            ArrowDamage = 1, BroadheadDamage = 2, SpearThrow = 5.5f, JavelinThrow = 4, ArrowBreak = (0.15, 0.1), BroadheadBreak = (0.4, 0.15),
         },
         new()
         {
             Metal = Metal.BlackBronze, Key = "blackbronze", Name = "Schwarzbronze", Tier = 3, Speed = 4.4f, Damage = 4.75f, Durability = 1.8,
             FixedDamage = Hits(3, 2, 3, 2, 2, 2, 2, 4),
-            FixedDurability = Wiki(550, 600, 700, 330, 550, 600, 1100, 900, 1400, 1400, 300, 110),
+            FixedDurability = Wiki(550, 600, 700, 330, 550, 600, 1100, 900, 1400, 1400, 300, 110, 450),
             Color = (108, 86, 74), Style = ToolStyle.Cast, MeltPoint = 1020, AnvilTier = Anvils.Copper, Protection = 0.95f, ArmorDurability = 250,
             Epoch = Epoch.Bronze, Castable = true, FirstId = 1527,
             Mining = new(6.5f, 6.6f, 5.5f, 1.9f, 3.1f),
-            ArrowDamage = 1.5f, BroadheadDamage = 2.5f, SpearThrow = 6.5f, JavelinThrow = 4.75f, ArrowBreak = (0.2, 0.07), BroadheadBreak = (0.3, 0.12),
+            ArrowDamage = 1.5f, BroadheadDamage = 2.5f, SpearThrow = 6.5f, JavelinThrow = 4.75f, ArrowBreak = (0.1, 0.07), BroadheadBreak = (0.3, 0.12),
         },
         new()
         {
             Metal = Metal.MeteoricIron, Key = "meteoriciron", Name = "Meteoreisen", Tier = 4, Speed = 5.4f, Damage = 5.25f, Durability = 3.6,
-            FixedDamage = Hits(3.75f, 2.6f, 3.5f, 2.35f, 2.35f, 2.35f, 2.3f, 4.3f),
-            FixedDurability = Wiki(1300, 1200, 1400, 600, 1200, 1100, 2100, 1800, 3500, 2800, 450, 180),
-            Color = (112, 116, 130), Style = ToolStyle.Forged, MeltPoint = 1476, AnvilTier = Anvils.Bronze, Protection = 0.965f, ArmorDurability = 400,
+            FixedDamage = Hits(3.75f, 2.6f, 3.5f, 2.35f, 2.5f, 2.35f, 2.3f, 4.3f),
+            FixedDurability = Wiki(1300, 1200, 1400, 600, 1200, 1100, 2100, 1800, 3500, 2800, 450, 180, 950),
+            Color = (112, 116, 130), Style = ToolStyle.Forged, MeltPoint = 1476, AnvilTier = Anvils.Iron, Protection = 0.965f, ArmorDurability = 400,
             Epoch = Epoch.Iron, FirstId = 1565,
             Mining = new(8, 9.6f, 6.5f, 2.2f, 3.6f),
-            ArrowDamage = 2.25f, BroadheadDamage = 3.25f, SpearThrow = 6.9f, JavelinThrow = 5.2f, ArrowBreak = (0.12, 0.04), BroadheadBreak = (0.22, 0.09),
+            ArrowDamage = 2.25f, BroadheadDamage = 3.25f, SpearThrow = 6.9f, JavelinThrow = 5.2f, ArrowBreak = (0.1, 0.04), BroadheadBreak = (0.22, 0.09),
         },
     ];
 
@@ -321,21 +329,22 @@ public static class ToolMaterials
         : (int)System.Math.Round(All[0].FixedDurability[source] * m.Durability);
 
     /// <summary>Schaden je Schlag, auf Zwanzigstel gerundet, damit im Infofeld steht, was gilt; 0, wenn der Teil kein Werkzeug ist.</summary>
-    public static float DamageOf(ToolMaterial m, MaterialPart part) => part == MaterialPart.Sword ? m.Damage
+    public static float DamageOf(ToolMaterial m, MaterialPart part) => part == MaterialPart.Sword ? m.SwordDamage ?? m.Damage
         : m.FixedDamage.TryGetValue(part, out float set) ? set
         : !Shapes.TryGetValue(part, out var s) ? 0
-        : s.Damage ?? (float)(System.Math.Round(DamageOf(m, s.Like) * s.Share * 20) / 20);
+        : s.Damage ?? (float)(System.Math.Round((s.Like == MaterialPart.Sword ? m.Damage : DamageOf(m, s.Like)) * s.Share * 20) / 20);
 
     /// <summary>Werkzeugwerte aus Form und Material; null, wenn der Teil kein Werkzeug ist.</summary>
     public static ToolInfo? ToolOf(ToolMaterial m, MaterialPart part)
     {
         if (!Shapes.TryGetValue(part, out var s)) return null;
         float speed = s.Speed ?? m.Mining.Of(s.Kind) * s.Mul + s.Extra;
-        int lasts = (int)System.Math.Round(DurabilityOf(m, s.Base) * s.Lasts);
-        return new ToolInfo(s.Kind, speed, lasts, DamageOf(m, part), s.Reach, s.Tiered ? m.Tier : 1, s.Form)
+        int lasts = m.FixedDurability.TryGetValue(part, out int own) ? own : (int)System.Math.Round(DurabilityOf(m, s.Base) * s.Lasts);
+        int tier = part == MaterialPart.Sword ? m.SwordTier ?? m.Tier : m.Tier;
+        return new ToolInfo(s.Kind, speed, lasts, DamageOf(m, part), s.Reach, s.Tiered ? tier : 1, s.Form)
         {
             LeafSpeed = s.Kind == ToolKind.Axe ? m.Mining.Leaves : 0,
-            Blow = s.Tiered ? s.Blow with { Level = m.Tier + s.Blow.Level } : s.Blow,
+            Blow = s.Tiered ? s.Blow with { Level = tier + s.Blow.Level } : s.Blow,
         };
     }
 
