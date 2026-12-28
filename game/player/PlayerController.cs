@@ -656,6 +656,7 @@ public partial class PlayerController : Node3D
             var grip = new Transform3D(Basis.Identity, new Vector3(0, tool.Kind == ToolKind.Bow ? 0 : -Selfcraft.Core.Meshing.Models.ToolGrip / 16f, 0));
             return wristRest.AffineInverse() * new Transform3D(turn.Scaled(new Vector3(size, size, size)), fist) * grip * upright;
         }
+        if (Selfcraft.Core.Meshing.Models.RodSlant(id) is { } slant) return RodHold(wristRest, id, side, slant);
         if (id == ItemIds.OreScanner) return ScannerHold(wristRest, side);
         if (id == ItemIds.Plow) return PlowHold(wristRest, side); // PlayerController.Plow.cs
         if (Shelves.Is(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
@@ -711,8 +712,11 @@ public partial class PlayerController : Node3D
         // als ein ausgestanztes Bild und kürzer als dessen 16 Bildpunkte; kleiner halten und mit der Mitte etwas über der Faust, sonst hängen sie unten aus dem Bild
         bool form = flat && !shield && Selfcraft.Core.Meshing.Models.HasForm(id);
         bool drill = Prospecting.IsDrill(id); // der Handbohrer steht ebenso auf der Faust
-        lamp |= drill;
-        float sc = form || drill ? 0.24f : flat ? 0.36f : lamp ? 0.16f : 0.13f;
+        // Kleines aus der Blockwelt (Bombe, Hebel, Kürbis, Bienenkorb, Rucksack) steht wie eine Lampe auf der Faust, nur größer, sonst verschwände es in ihr
+        var bounds = ItemMeshes.Get(id).GetAabb().Size;
+        bool small = !flat && !lamp && !shield && MathF.Max(bounds.X, MathF.Max(bounds.Y, bounds.Z)) < 0.8f;
+        lamp |= drill || small;
+        float sc = form || drill ? 0.24f : small ? 0.2f : flat ? 0.36f : lamp ? 0.16f : 0.13f;
         var at = flat ? new Vector3(0.33f, -0.3f, -0.62f) : new Vector3(0.3f, -0.29f, -0.62f);
         // Flaches steht mit seinem untersten Bildpunkt in der Faust: kurze Zeichnungen (Fackel) verschwänden sonst darin.
         // Lampen stehen auf der Faust: sie sind schmal, Arm und Faust verdeckten sie sonst
@@ -720,7 +724,8 @@ public partial class PlayerController : Node3D
         else if (flat || lamp) at.Y = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + (lamp ? 0.05f : -0.045f) - ItemMeshes.Get(id).GetAabb().Position.Y * sc;
         // ein Schild in der Haupthand zeigt seine Vorderseite, sonst sähe man nur die Kante
         var rot = shield ? new Vector3(0, Mathf.DegToRad(-30), 0)
-            : flat ? new Vector3(0, Mathf.DegToRad(-70), Mathf.DegToRad(20)) : new Vector3(0, Mathf.DegToRad(35), 0);
+            : flat ? new Vector3(0, Mathf.DegToRad(-70), Mathf.DegToRad(20))
+            : new Vector3(small && bounds.Y < 0.5f * MathF.Max(bounds.X, bounds.Z) ? Mathf.DegToRad(35) : 0, Mathf.DegToRad(35), 0); // was flach liegt, kippt zum Auge
         at.X *= side;
         rot.Y *= side;
         rot.Z *= side;
@@ -749,7 +754,24 @@ public partial class PlayerController : Node3D
             var facing = new Basis(Vector3.Right, Mathf.DegToRad(tip)) * new Basis(Vector3.Up, Mathf.DegToRad(yaw * side));
             return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(sc, sc, sc)), at);
         }
-        return wristRest.AffineInverse() * new Transform3D(Basis.FromEuler(rot).Scaled(new Vector3(sc, sc, sc)), at);
+        var stand = Basis.FromEuler(rot).Scaled(new Vector3(sc, sc, sc));
+        // erst gedreht, dann auf die Faust gestellt: Flaches am Blockboden (Seestern) sänke beim Kippen in sie
+        if (small) at.Y = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + 0.05f - (new Transform3D(stand, Vector3.Zero) * ItemMeshes.Get(id).GetAabb()).Position.Y;
+        return wristRest.AffineInverse() * new Transform3D(stand, at);
+    }
+
+    /// <summary>Stock, Knochen, Stab, Pfeil und Bolzen: nahe dem hinteren Ende in der Faust, das andere Ende zeigt nach vorn, etwas nach oben und zur Mitte.</summary>
+    private static Transform3D RodHold(Transform3D wristRest, ushort id, float side, float slant)
+    {
+        const float size = 0.42f;
+        var box = ItemMeshes.Get(id).GetAabb();
+        float rad = Mathf.DegToRad(slant);
+        // Griffpunkt ein Viertel vom hinteren Ende
+        var grip = box.GetCenter() - new Vector3(MathF.Cos(rad), MathF.Sin(rad), 0) * (new Vector2(box.Size.X, box.Size.Y).Length() * 0.25f);
+        var turn = new Basis(Vector3.Right, Mathf.DegToRad(26)) * new Basis(Vector3.Up, Mathf.DegToRad(25 * side)) * new Basis(Vector3.Up, MathF.PI / 2) * new Basis(Vector3.Back, -rad);
+        var basis = turn.Scaled(new Vector3(size, size, size));
+        var fist = wristRest * new Vector3(0, -0.005f, -0.04f);
+        return wristRest.AffineInverse() * new Transform3D(basis, fist - basis * grip);
     }
 
     private ushort _heldId;

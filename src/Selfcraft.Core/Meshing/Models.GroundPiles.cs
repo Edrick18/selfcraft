@@ -161,9 +161,16 @@ public static partial class Models
     {
         if (upright.IsEmpty) return;
         var flat = new MeshData(); // Länge nach X, Dicke nach oben
+        // Der Kescher hat seinen Beutel hinten (+Z): Er liegt darauf, der Beutel flach gedrückt unter dem Reif, statt wie eine Haube darüber zu stehen
+        bool net = seed == ItemIds.ButterflyNet;
+        const float behind = 0.8f / 16; // dicker sind Stiel und Reif nicht
         for (int i = 0; i < upright.VertexCount; i++)
-            Vertex(flat, upright.Positions[i * 3 + 1], upright.Positions[i * 3 + 2], upright.Positions[i * 3], (upright.Normals[i * 3 + 1], upright.Normals[i * 3 + 2], upright.Normals[i * 3]),
-                upright.Uvs[i * 2], upright.Uvs[i * 2 + 1], (int)upright.Layers[i], 1, 1, 0);
+        {
+            float x = upright.Positions[i * 3], y = upright.Positions[i * 3 + 1], z = upright.Positions[i * 3 + 2];
+            var n = (X: upright.Normals[i * 3], Y: upright.Normals[i * 3 + 1], Z: upright.Normals[i * 3 + 2]);
+            if (net) (x, z, n.X, n.Z) = (-x, -(z > behind ? behind + (z - behind) * 0.2f : z), -n.X, -n.Z);
+            Vertex(flat, y, z, x, (n.Y, n.Z, n.X), upright.Uvs[i * 2], upright.Uvs[i * 2 + 1], (int)upright.Layers[i], 1, 1, 0);
+        }
         flat.Indices.AddRange(upright.Indices);
         var (low, high) = BoundsOf(flat);
         float scale = MathF.Min(ToolScale, MathF.Min(15.4f / ((high.X - low.X) * 16), 7.7f / ((high.Z - low.Z) * 16)));

@@ -54,6 +54,9 @@ public partial class PlayerController
     /// <summary>Wo die Figur eines Spielers auf einem Tier sitzt (<c>EntityRenderer.RiderPlace</c>): für den eigenen Platz auf dem Sozius-Sitz.</summary>
     public Func<int, (Vec3d Feet, float Yaw)?>? RiderPlace { get; set; }
 
+    /// <summary>So weit neben und über dem Sitz sind die Augen auf dem Sozius-Sitz (Blöcke).</summary>
+    private const double PeekRight = 0.52, PeekUp = 0.18;
+
     private int _mountSeen;
     private double _mountYaw;
     private bool _mountSneak;
@@ -90,6 +93,8 @@ public partial class PlayerController
         _body.Yaw += Math.IEEERemainder(yaw - _mountYaw, 2 * Math.PI);
         _mountYaw = yaw;
         _body.Position = seat?.Feet ?? Mounts.RiderFeet(mount.Position, mount.Yaw, e.Kind, (byte)e.ItemId) + new Vec3d(0, mount.Lag, 0); // eine Stufe nimmt der Blick weich
+        // hinten sähe man nur den Rücken des Lenkers: Man lehnt sich nach rechts und oben an dessen Schulter vorbei
+        if (behind) _body.Position += new Vec3d(Math.Cos(yaw) * PeekRight, PeekUp, -Math.Sin(yaw) * PeekRight);
         _body.Velocity = Vec3d.Zero;
         _body.EyeDrop = 0;
         GlideOver(delta);

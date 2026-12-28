@@ -49,7 +49,7 @@ public static class GroundPiles
     // ---------------- Einzelnes ----------------
 
     /// <summary>Lange Werkzeuge, Waffen, Schilde, Angeln und Paddel: zwei je Block; an der Wand lehnen sie.</summary>
-    public static bool IsLong(ushort item) => Shelves.Fits(ContainerKind.ToolWall, item) || item is ItemIds.Paddle or ItemIds.Harpoon;
+    public static bool IsLong(ushort item) => Shelves.Fits(ContainerKind.ToolWall, item) || item is ItemIds.Paddle or ItemIds.Harpoon or ItemIds.ButterflyNet;
 
     /// <summary>Bogenholz und die Stäbe daraus.</summary>
     internal static readonly ushort[] Staves = [ItemIds.BowStave, ItemIds.ShapedStave, ItemIds.SeasonedStave, ItemIds.GreenFlatStave, ItemIds.FlatStave, ItemIds.GreenLongStave, ItemIds.LongStave];

@@ -585,7 +585,7 @@ public static class MotionTests
 
         // Geschmiedete Köpfe sind so lang wie ihre Vorlage und sitzen am Stiel, der durch die Mitte geht: Hacke und Beil ragen nach einer Seite weiter
         // hinaus, am weitesten das 15 Würfel lange Sensenblatt
-        static float Most(ushort id) => GunState.Has(id) ? 0.75f
+        static float Most(ushort id) => GunState.Has(id) || Selfcraft.Core.Content.GlazeIds.IsTileItem(id) ? 0.75f // Fliesen so groß, wie geformt (über Eck)
             : Selfcraft.Core.Content.ToolHeads.ToolOf(id) is var of and not 0 ? System.MathF.Max(0.8f, Most(of)) // ein Kopf allein: im Maß seines Werkzeugs, um die Mitte
             : ItemRegistry.Get(id).Tool?.Kind switch
         {
@@ -601,7 +601,7 @@ public static class MotionTests
             float far = m.Positions.Max(MathF.Abs);
             if (far > Most(item.Id)) tooBig.Add($"{item.Name} ({far:0.00})");
         }
-        Assert.True(tooBig.Count == 0, $"um den Mittelpunkt, etwa einen Block groß (schräge Teile ragen wenig hinaus, höchstens 0,6, lange Schusswaffen, Hacken, Beile und Spitzhacken 0,75, Sensen 0,95): {string.Join(", ", tooBig)}");
+        Assert.True(tooBig.Count == 0, $"um den Mittelpunkt, etwa einen Block groß (schräge Teile ragen wenig hinaus, höchstens 0,6, lange Schusswaffen, Fliesen, Hacken, Beile und Spitzhacken 0,75, Sensen 0,95): {string.Join(", ", tooBig)}");
 
         // ausgestanzt (die Feldfrucht-Stufe, die nie Gegenstand wird und darum keine Form hat): dünn, und so viele Randflächen, wie deckende Pixel an durchsichtige grenzen
         var extruded = ItemRegistry.All.First(d => Models.IsExtruded(d.Id) && d.Name.StartsWith("Flachs"));

@@ -162,8 +162,9 @@ public static class ButterflyTextures
         light *= 0.9 + 0.18 * out_;
         if (color == wing && Noise(x, y, seed + 31) > 0.87) light *= 1.18;
         if (px < 2.5) light *= 0.75; // zum Leib hin dunkler
-        // Saum: kurze helle Fransen ganz außen
-        if (edge < 0.75 && (x * 2 + y) % 3 == 0) return Shade(Blend(color, 0xF4EEDC, 0.55), light, 255);
+        // Saum: kurze helle Fransen ganz außen; an dunklen Flügeln fast durchgehend, sonst verschwände ihr Umriss im dunklen Fach
+        bool dark = 0.3 * (color >> 16 & 255) + 0.59 * (color >> 8 & 255) + 0.11 * (color & 255) < 56;
+        if (edge < 0.75 && (dark ? (x + y) % 4 != 0 : (x * 2 + y) % 3 == 0)) return Shade(Blend(color, 0xF4EEDC, dark ? 0.45 : 0.55), light, 255);
         return Shade(color, light, 255);
     }
 

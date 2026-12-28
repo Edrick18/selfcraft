@@ -94,7 +94,8 @@ public static partial class Models
         float ownLow = from, ownHigh = to, lowest = raw.Min(r => r.Bottom), highest = raw.Max(r => r.Top);
         int finA = DecoPack.TrophyTile(DecoPack.TrophyBlack), finB = finA;
         var fins = source.Where(b => b.TopTile < 0 || b.Z1 - b.Z0 <= 0.62f).ToList();
-        var tiles = fins.Where(b => b.TopTile < 0).Select(b => b.Tile).Distinct().OrderBy(t => t).ToList();
+        // die Farbe mit der größten Fläche ist die Flossenhaut, die andere gibt nur feine Strahlen
+        var tiles = fins.Where(b => b.TopTile < 0).GroupBy(b => b.Tile).OrderByDescending(g => g.Sum(b => (b.X1 - b.X0) * (b.Y1 - b.Y0))).Select(g => g.Key).ToList();
         if (tiles.Count > 0) (finA, finB) = (tiles[0], tiles[^1]);
         foreach (var box in fins)
         {
@@ -115,8 +116,12 @@ public static partial class Models
         foreach (var p in dorsal.Concat(anal).Concat(tail))
             (ownLow, ownHigh, lowest, highest) = (System.MathF.Min(ownLow, p.X), System.MathF.Max(ownHigh, p.X), System.MathF.Min(lowest, p.Y), System.MathF.Max(highest, p.Y));
 
-        // Haut und Strahlen sind verschieden dick: Nachbarn liegen nie in derselben Ebene
-        static float Sheet(int k) => (k % 3) switch { 0 => 0.42f, 1 => 0.12f, _ => 0.27f };
+        // Haut aus überlappenden Bahnen verschiedener Dicke (Nachbarn liegen nie in derselben Ebene), darauf jeder dritte Platz ein dünner Strahl
+        void Fin(Vector3 root, Vector3 tip, int k)
+        {
+            parts.Flat(root, tip, 0.66f, k % 2 == 0 ? 0.13f : 0.19f, Vector3.UnitZ, finA);
+            if (k % 3 == 0) parts.Flat(root, tip + (tip - root) * 0.02f, 0.13f, 0.3f, Vector3.UnitZ, finB);
+        }
 
         // Rücken- und Afterflosse: je Stelle ein Strahl vom Leib bis zum Rand, nach hinten geneigt, dick und dünn im Wechsel (Haut und Strahl)
         void Median(List<Vector2> points, float way)
@@ -133,7 +138,7 @@ public static partial class Models
                 if (rise < 0.3f) continue;
                 var root = new Vector3(x - System.MathF.Min(1.1f, rise * 0.45f), edge - way * (0.3f + k % 3 * 0.19f), 8); // die Enden stecken verschieden tief im Leib
                 var tip = new Vector3(x + 0.1f, far, 8);
-                parts.Flat(root, tip, k % 3 == 0 ? 0.4f : 0.64f, Sheet(k), Vector3.UnitZ, k % 3 == 0 ? finB : finA);
+                Fin(root, tip, k);
             }
         }
         Median(dorsal, 1);
@@ -151,7 +156,7 @@ public static partial class Models
                 float end = near.Count == 0 ? to : near.Max(p => p.X);
                 if (end < to + 0.85f) end = to + 0.85f; // zwischen den Lappen spannt sich Schwimmhaut
                 var root = new Vector3(to - 0.55f - k % 3 * 0.21f, waist + (y - waist) * 0.55f, 8);
-                parts.Flat(root, new(end, y, 8), k % 3 == 0 ? 0.42f : 0.64f, Sheet(k), Vector3.UnitZ, k % 3 == 0 ? finB : finA);
+                Fin(root, new(end, y, 8), k);
             }
             foreach (var corner in (Vector2[])[tail.MaxBy(p => p.Y * 2 + p.X), tail.MaxBy(p => -p.Y * 2 + p.X)])
                 parts.Flat(new(to - 0.4f, waist + (corner.Y > waist ? 0.3f : -0.3f), 8), new(corner.X, corner.Y, 8), 0.3f, 0.55f, Vector3.UnitZ, finA);
@@ -180,7 +185,7 @@ public static partial class Models
                     float y = start.Y + (low + (high - low) * k / 3 - start.Y) * 0.55f, x = start.X + (b - (k is 0 or 3 ? 0.35f : 0) - start.X) * 0.78f;
                     var tip = new Vector3(x, y, 8 + s * (Skin(x, y) + 0.3f + k * 0.1f));
                     // die vier Strahlen kommen aus verschiedenen Höhen und sind verschieden dick: Nichts liegt aufeinander
-                    parts.Flat(root + new Vector3(0, (k - 1.5f) * 0.22f, (k - 1.5f) * s * 0.07f), tip, 0.64f - k * 0.04f, 0.12f + (k & 1) * 0.04f, Vector3.UnitZ, k == 2 ? finB : finA);
+                    parts.Flat(root + new Vector3(0, (k - 1.5f) * 0.22f, (k - 1.5f) * s * 0.07f), tip, 0.64f - k * 0.04f, 0.12f + (k & 1) * 0.04f, Vector3.UnitZ, finA);
                 }
             }
         }

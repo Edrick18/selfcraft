@@ -29,6 +29,20 @@ public static partial class Models
         }
     }
 
+    /// <summary>
+    /// Stabförmiges fasst man an einem Ende, das andere zeigt nach vorn (statt quer vor der Faust): so viele Grad liegt seine Längsachse in der Form über der X-Achse.
+    /// Null bei allem anderen.
+    /// </summary>
+    public static float? RodSlant(ushort id) => id switch
+    {
+        ItemIds.Stick => 32,
+        ItemIds.Bone => 34,
+        ItemIds.BowStave => 0,
+        ItemIds.CrossbowTiller or ItemIds.ShapedStave or ItemIds.SeasonedStave or ItemIds.GreenFlatStave or ItemIds.FlatStave or ItemIds.GreenLongStave or ItemIds.LongStave
+            or ItemIds.GluedLimbs or ItemIds.CuredLimbs => -ToolTurn,
+        _ => Hunting.IsArrow(id) || Hunting.IsBolt(id) ? -ToolTurn : null,
+    };
+
     /// <summary>Wie weit die Spitze eines Geschosses in der aufrechten Lage vom Mittelpunkt entfernt ist (Pixel), oder 0.</summary>
     public static float TipOf(ushort itemId) => itemId == ItemIds.Thorn ? ThornTip : Hunting.IsArrow(itemId) ? 8 : Hunting.IsBolt(itemId) ? 6 : Hunting.IsSpear(itemId) ? 11.5f
         : itemId == ItemIds.Harpoon ? 10 : itemId == ItemIds.SleepDart ? 6.5f : 0; // Ausrüstung
