@@ -101,7 +101,8 @@ public static class MarkRules
         if (Content.Forage.ForageIds.IsShoot(id)) return Own(id, MarkIcon.Reed, "Grün");
         // Paket Orchard: ein Obstbaum heißt wie sein Baum
         if (Content.Orchard.FruitTrees.IsPart(id)) return Look(Content.Orchard.FruitTrees.Of(Content.Orchard.FruitTrees.KindOf(id)).Tree, MarkIcon.Tree);
-        if (BlockIds.IsCrystal(id)) return Own(id, MarkIcon.Ore, id is BlockIds.Quartz or BlockIds.QuartzHanging ? "Weiß" : "Violett");
+        if (BlockIds.IsCrystal(id)) return Own(id, MarkIcon.Ore, Content.GlazeIds.IsRoseCrystal(id) ? "Rosa" : Content.GlazeIds.IsCrystal(id) ? "Grau"
+            : id is BlockIds.Quartz or BlockIds.QuartzHanging ? "Weiß" : "Violett");
         if (id == BlockIds.FlintVein) return Own(id, MarkIcon.Ore, "Grau");
         if (Sleeping.Is(id)) return Look(HomeName, MarkIcon.Home);
         if (ContainerRules.KindOf(id) is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Barrel or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Fridge or ContainerKind.Cupboard
@@ -159,7 +160,7 @@ public static class MarkRules
         BlockIds.Bromeliad => "Rosa",
         BlockIds.WaterLily or BlockIds.WaterLilyBloom => "Weiß",
         BlockIds.YellowLily => "Gelb",
-        _ => null,
+        _ => Content.WildFlowers.Of(id)?.MapColor,
     };
 
     /// <summary>Name eines Erzes ohne seine Güte und ohne „(im Gestein)“: Der Marker steht für das ganze Lager. Malachit heißt Malachit, nicht Kupfererz.</summary>

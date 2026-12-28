@@ -291,7 +291,11 @@ public sealed partial class TerrainGenerator
         if (!floor && !ceiling) return;
         int nx = x >> 4, ny = y >> 4, nz = z >> 4;
         bool nest = Hashing.Unit(Seed + 331, nx, ny, nz) < CrystalNestShare;
-        if (Hashing.Unit(Seed + 332, x, y, z) >= (nest ? CrystalInNest : CrystalElsewhere)) return;
+        if (Hashing.Unit(Seed + 332, x, y, z) >= (nest ? CrystalInNest : CrystalElsewhere))
+        {
+            if (!nest) QuartzVug(chunk, lx, ly, lz, x, y, z, floor, ceiling); // Bauen und Deko: Rosen- und Rauchquarz (TerrainGenerator.Glaze.cs)
+            return;
+        }
         bool amethyst = nest && y < Sea - 16 && Hashing.Unit(Seed + 333, nx, ny, nz) < AmethystNestShare;
         bool hang = ceiling && (!floor || Hashing.Unit(Seed + 334, x, y, z) < 0.5);
         chunk.Set(lx, ly, lz, amethyst ? hang ? BlockIds.AmethystHanging : BlockIds.Amethyst : hang ? BlockIds.QuartzHanging : BlockIds.Quartz);

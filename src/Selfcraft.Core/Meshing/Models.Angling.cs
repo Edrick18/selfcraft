@@ -309,6 +309,10 @@ public static partial class Models
                 l.Add(AB(-0.7f, y - 1.5f, -0.75f, 0.9f, y - 0.1f, 0.75f, Angling.TileDough));
                 l.Add(AB(-0.45f, y - 1.75f, -0.5f, 0.65f, y + 0.15f, 0.5f, Angling.TileDough));
                 break;
+            case BaitKind.StinkMeat or BaitKind.StinkDough: // ein Klumpen mit Fenchel darin
+                l.Add(AB(-0.75f, y - 1.6f, -0.7f, 0.95f, y - 0.1f, 0.7f, bait == BaitKind.StinkDough ? Angling.TileDough : Angling.TileMeat));
+                l.Add(AB(-0.3f, y - 1.9f, -0.35f, 0.5f, y - 1.5f, 0.35f, Angling.TileWorm));
+                break;
             case BaitKind.Meat:
                 l.Add(AB(-0.8f, y - 2, -0.55f, 1, y - 0.1f, 0.55f, Angling.TileMeat));
                 l.Add(AB(-0.5f, y - 2.5f, -0.35f, 0.5f, y - 1.9f, 0.4f, Angling.TileMeat));

@@ -107,8 +107,9 @@ public static partial class Models
         lock (Lock)
         {
             if (CrystalCache.TryGetValue(key, out var cached)) return cached;
-            bool hanging = id is BlockIds.QuartzHanging or BlockIds.AmethystHanging;
-            int tile = id is BlockIds.Amethyst or BlockIds.AmethystHanging ? BlockRegistry.TileCrystalAmethyst : BlockRegistry.TileCrystalQuartz;
+            bool hanging = id is BlockIds.QuartzHanging or BlockIds.AmethystHanging || Content.GlazeIds.IsHangingCrystal(id);
+            int tile = Content.GlazeIds.IsCrystal(id) ? Content.DecoPack.CrystalTile(id)
+                : id is BlockIds.Amethyst or BlockIds.AmethystHanging ? BlockRegistry.TileCrystalAmethyst : BlockRegistry.TileCrystalQuartz;
             var list = new List<ModelBox>();
             int count = 5 + variant % 3;
             for (int i = 0; i < count; i++)
@@ -156,7 +157,7 @@ public static partial class Models
             _ when Electrics.Is(id) => Electric(id), // Strom (Models.Electric.cs), auch der Elektroherd
             _ when Stoves.Is(id) => Stove(id), // Kochherde je Epoche (Models.Stoves.cs)
             _ when PowerNet.IsHammer(id) => HammerFrame(id), // Alles bewegt sich, Teil 4
-            _ when Anvils.Is(id) => Anvil(Anvils.Facing(id), Anvils.Tier(id)),
+            _ when Anvils.Is(id) => Anvil(Anvils.Facing(id), Anvils.Tiles(id)),
             _ when ContainerRules.KindOf(id) == ContainerKind.Oven => Oven(id), // Koch-Plan, Schritt 2
             _ when ContainerRules.KindOf(id) == ContainerKind.BreadBoard => Board(id), // Schritt 3
             _ when ContainerRules.KindOf(id) == ContainerKind.FruitPress => Press(id), // Getränke
@@ -179,22 +180,40 @@ public static partial class Models
     }
 
     /// <summary>
-    /// Amboss-Umbau, Teil A: Amboss wie in Vintage Story aus Fuß, Taille, Körper, Bahn, Horn und Ferse, nach Norden gesetzt mit dem
-    /// Horn nach +X; die Bahn endet auf <see cref="Anvils.Top"/>.
+    /// Amboss-Umbau, Teil A: Amboss wie in Vintage Story aus Fuß mit Zehen, eingezogener Taille, Körper, aufgeschweißter Bahn mit Hartloch,
+    /// rundem, spitz auslaufendem Horn und Ferse, nach Norden gesetzt mit dem Horn nach +X; die Bahn endet auf <see cref="Anvils.Top"/>.
     /// </summary>
-    private static ModelBox[] Anvil(int facing, int tier)
+    private static ModelBox[] Anvil(int facing, (int Top, int Side, int Item) tiles)
     {
-        var (face, side, _) = Anvils.Tiles(tier);
+        var (face, side, _) = tiles;
+        const float Plate = Anvils.Top - 0.7f; // Unterkante der harten Bahn
         (float, float, float, float, float, float, int)[] parts =
         [
-            (3, 0, 3.5f, 13, 2, 12.5f, side),       // Fuß
-            (4, 2, 5, 12, 3, 11, side),             // Absatz
-            (5.5f, 3, 6, 10.5f, 6, 10, side),       // Taille
-            (2.5f, 6, 5, 13.5f, 8, 11, side),       // Körper
-            (2, 8, 4.5f, 13.5f, Anvils.Top, 11.5f, face), // Bahn
-            (13.5f, 7, 6, 15, Anvils.Top, 10, side), // Horn
-            (15, 8, 7, 16, Anvils.Top, 9, side),     // Hornspitze
-            (0.5f, 8, 5.5f, 2, Anvils.Top, 10.5f, side), // Ferse
+            (3.2f, 0, 4.2f, 12.8f, 1.5f, 11.8f, side),   // Fuß
+            (2.4f, 0, 3.3f, 4.6f, 1.2f, 5.2f, side),     // vier Zehen
+            (11.4f, 0, 3.3f, 13.6f, 1.2f, 5.2f, side),
+            (2.4f, 0, 10.8f, 4.6f, 1.2f, 12.7f, side),
+            (11.4f, 0, 10.8f, 13.6f, 1.2f, 12.7f, side),
+            (4.2f, 1.5f, 5, 11.8f, 2.7f, 11, side),      // Absatz
+            (5, 2.7f, 5.5f, 11, 3.5f, 10.5f, side),      // Taille, eingezogen
+            (5.7f, 3.5f, 6.1f, 10.3f, 5.3f, 9.9f, side),
+            (4.8f, 5.3f, 5.6f, 11.2f, 6.3f, 10.4f, side),
+            (2.6f, 6.3f, 5.1f, 12.2f, 7.7f, 10.9f, side), // Körper
+            (2.2f, 7.7f, 4.7f, 12.2f, Plate, 11.3f, side),
+            // die Bahn um das Hartloch herum (x 3 bis 4,4, z 7,3 bis 8,7)
+            (2.2f, Plate, 4.7f, 3, Anvils.Top, 11.3f, face),
+            (3, Plate, 4.7f, 4.4f, Anvils.Top, 7.3f, face),
+            (3, Plate, 8.7f, 4.4f, Anvils.Top, 11.3f, face),
+            (4.4f, Plate, 4.7f, 11.8f, Anvils.Top, 11.3f, face),
+            (3, Plate - 0.3f, 7.3f, 4.4f, Plate + 0.12f, 8.7f, BlockRegistry.TileOvSoot), // Grund des Hartlochs
+            // Horn: aus dem Körper heraus in vier Stufen rund zur Spitze, etwas unter der Bahn
+            (11.8f, 6.9f, 5.4f, 13.2f, Anvils.Top - 0.35f, 10.6f, side),
+            (13.2f, 7.5f, 6.1f, 14.4f, Anvils.Top - 0.45f, 9.9f, side),
+            (14.4f, 8.1f, 6.8f, 15.3f, Anvils.Top - 0.55f, 9.2f, side),
+            (15.3f, 8.6f, 7.4f, 16, Anvils.Top - 0.7f, 8.6f, side),
+            // Ferse mit Stütze
+            (0.5f, 8.5f, 5.4f, 2.2f, Anvils.Top, 10.6f, side),
+            (1.2f, 7.4f, 6, 2.6f, 8.5f, 10, side),
         ];
         return parts.Select(p =>
         {

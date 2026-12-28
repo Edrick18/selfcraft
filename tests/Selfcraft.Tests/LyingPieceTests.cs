@@ -48,6 +48,12 @@ public static class LyingPieceTests
         Assert.True(beyond < 0.6f, $"{name}: bleibt in seinem Block ({beyond:0.0} darüber hinaus)");
     }
 
+    private static void Long(string name, ItemStack item, Size made)
+    {
+        var (size, low, _) = Of(Ground(item));
+        Assert.True(MathF.Abs(MathF.Max(size.Wide, size.Deep) - MathF.Max(made.Wide, made.Deep)) <= 1.05f && MathF.Abs(low) < 0.12f, $"{name}: liegt {size} groß da, gemacht war es {made}");
+    }
+
     /// <summary>
     /// Pfeilspitzen sind aus drei bis sechs Würfeln gemacht, das gäbe nur einen Klecks. Sie sind gezeichnet, je Stoff anders, und so lang wie ihr Werkstück
     /// (höchstens zwei Pixel mehr).
@@ -77,14 +83,25 @@ public static class LyingPieceTests
     public static void ForgedPartsLieAsLargeAsOnTheAnvil()
     {
         int seen = 0;
+        var wrong = new List<string>();
         foreach (var r in Forging.All)
         {
             if (ItemRegistry.Tool(r.Output.Id) is not null) continue; // mit Stiel, siehe unten
+            if (BlockRegistry.Exists(r.Output.Id) && !GroundPiles.IsGoods(r.Output.Id)) continue; // Ofentüren sind Blöcke, die man setzt
             var made = Pieces(r);
             seen++;
-            if (ToolMaterials.Of(r.Output.Id) is { Part: MaterialPart.Arrowhead }) Point(r.Name, r.Output.WithCount(1), made);
-            else Same(r.Name, r.Output.WithCount(1), made, ArmorParts.IsChainRings(r.Output.Id) ? 1.35f : 1.05f); // Ringe liegen hingeworfen, etwas schief
+            try
+            {
+                if (ToolMaterials.Of(r.Output.Id) is { Part: MaterialPart.Arrowhead }) Point(r.Name, r.Output.WithCount(1), made);
+                // Amboss-Hälften sind als Ambossstücke gezeichnet, ihr Werkstück ist eine flache Platte: hier muss nur die Länge stimmen
+                else if (r.Id is var a && (a == Selfcraft.Core.Content.OreIds.IronAnvilBase || a == Selfcraft.Core.Content.OreIds.IronAnvilTop || a == Selfcraft.Core.Content.OreIds.MeteorAnvilBase
+                         || a == Selfcraft.Core.Content.OreIds.MeteorAnvilTop || a == Selfcraft.Core.Content.OreIds.SteelAnvilBase || a == Selfcraft.Core.Content.OreIds.SteelAnvilTop))
+                    Long(r.Name, r.Output.WithCount(1), made);
+                else Same(r.Name, r.Output.WithCount(1), made, ArmorParts.IsChainRings(r.Output.Id) ? 1.35f : 1.05f); // Ringe liegen hingeworfen, etwas schief
+            }
+            catch (Exception e) { wrong.Add(e.Message); }
         }
+        Assert.True(wrong.Count == 0, string.Join("; ", wrong));
         Assert.True(seen >= 30, $"{seen} Teile");
     }
 

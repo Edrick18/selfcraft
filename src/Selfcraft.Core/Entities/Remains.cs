@@ -76,7 +76,7 @@ public static class Remains
     {
         var result = RollDrops(def, nutrition, rng, variant, eaten);
         if (Livestock.IsYoungOf(def.Kind, variant)) return result; // ohne Geweih und Horn, die Sehnen sind noch zu dünn
-        if (def.Kind is EntityKind.Deer or EntityKind.Wapiti && (variant == Livestock.Male || def.FemaleAntlers)) result.Add(new ItemStack(ItemIds.Antler, 1));
+        if (def.Kind is EntityKind.Deer or EntityKind.Wapiti && !def.Antlerless && (variant == Livestock.Male || def.FemaleAntlers)) result.Add(new ItemStack(ItemIds.Antler, 1));
         result.AddRange(Bowyer.Loot(def.Kind, variant));
         return result;
     }

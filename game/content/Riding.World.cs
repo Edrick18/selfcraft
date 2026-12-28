@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Selfcraft.Core.Content.Riding;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Figures;
 using Selfcraft.Core.Math;
+using Selfcraft.Core.World;
 
 namespace Selfcraft.Game.World;
 
@@ -19,13 +21,33 @@ public partial class EntityRenderer
         return true;
     }
 
-    /// <summary>Wo die Figur dieses Spielers sitzt, wie sein Tier gerade gezeigt wird; null, wenn er nicht reitet.</summary>
+    /// <summary>Wo die Figur dieses Spielers sitzt, wie sein Tier gerade gezeigt wird; null, wenn er nicht reitet oder mitreitet.</summary>
     public (Vec3d Feet, float Yaw)? RiderPlace(int player)
     {
         foreach (var (id, state) in _client.MountStates)
-            if (state.Rider == player && _visuals.TryGetValue(id, out var v) && _client.Entities.TryGetValue(id, out var e))
-                return (Mounts.RiderFeet(v.Current, v.Yaw, e.Kind, (byte)e.ItemId), v.Yaw);
+            if ((state.Rider == player || state.Passenger == player) && _visuals.TryGetValue(id, out var v) && _client.Entities.TryGetValue(id, out var e))
+                return (Mounts.RiderFeet(v.Current, v.Yaw, e.Kind, (byte)e.ItemId, pillion: state.Passenger == player), v.Yaw);
         return null;
+    }
+
+    private bool _mountLampLit;
+
+    /// <summary>Die Laternen an den Reittieren: Sie beleuchten Figuren, die nächste auch das Gelände.</summary>
+    public void ShowMountLanterns(Vec3d eye)
+    {
+        int level = BlockRegistry.Emission(Lamps.ByKey("iron_lantern").First);
+        Vec3d? near = null;
+        double best = double.MaxValue;
+        foreach (var (id, state) in _client.MountStates)
+        {
+            if ((state.Tack & Tack.Lantern) == 0 || !_visuals.TryGetValue(id, out var v) || !v.IsAlive) continue;
+            var at = Mounts.LanternAt(v.Current, v.Yaw);
+            HandLights.Add((at, level));
+            if ((at - eye).Length is var far && far < best) (near, best) = (at, far);
+        }
+        if (near is null && !_mountLampLit) return;
+        _mountLampLit = near is not null;
+        BlockMaterials.SetMountLamp(near is { } lamp ? _renderer.ToLocal(lamp) : Vector3.Zero, near is null ? 0 : level);
     }
 
     private void ShowTack()
@@ -33,7 +55,7 @@ public partial class EntityRenderer
         foreach (var (id, state) in _client.MountStates)
             if (_visuals.TryGetValue(id, out var v) && v.Animal is { } animal && v.IsAlive)
             {
-                animal.Wear(state.Tack);
+                animal.Wear(state.Tack, _client.MountBlankets.GetValueOrDefault(id));
                 animal.Ridden = state.Rider != 0 || id == _client.MountId;
                 animal.Own = id == _client.MountId;
             }
@@ -46,7 +68,14 @@ public partial class EntityRenderer
 // Sattel, Satteltaschen und Zaumzeug: eigene Netze am Gerüst des Tiers, sie machen jede Bewegung mit
 internal sealed partial class AnimalRig
 {
-    private static readonly Dictionary<(EntityKind Kind, byte Variant, Tack Part), AnimalMeshes.Entry?> TackMeshes = new();
+    private static readonly Dictionary<(EntityKind Kind, byte Variant, Tack Part, bool Bare), AnimalMeshes.Entry?> TackMeshes = new();
+    private static readonly Dictionary<(EntityKind Kind, byte Variant, byte Blanket), AnimalMeshes.Entry?> BlanketMeshes = new();
+
+    private static readonly Tack[] Parts =
+    [
+        Tack.Saddle, Tack.Bridle, Tack.Bags, Tack.Bags | Tack.SturdyBags, Tack.Pillion, Tack.Pillion | Tack.SturdyPillion, Tack.Lantern,
+        .. Enumerable.Range(0, Selfcraft.Core.Content.Riding.Tacks.Medals.Length).Select(d => Tack.Medallion | Mounts.WithDesign(d)),
+    ];
 
     private readonly Dictionary<Tack, MeshInstance3D> _tack = new();
 
@@ -71,30 +100,57 @@ internal sealed partial class AnimalRig
         _pose[Joint.Jaw] = default;
     }
 
-    public void Wear(Tack tack)
+    private MeshInstance3D? _blanket;
+
+    /// <summary>Welche Satteldecke zu sehen ist (0: keine).</summary>
+    public byte Blanket { get; private set; }
+
+    public void Wear(Tack tack, byte blanket = 0)
     {
+        if (blanket != Blanket) WearBlanket(blanket);
         tack &= ~Tack.Tamed;
         if (tack == Worn && (tack == Tack.None || _tack.Count > 0)) return;
         Worn = tack;
-        foreach (var part in (System.ReadOnlySpan<Tack>)[Tack.Saddle, Tack.Bridle, Tack.Bags, Tack.Bags | Tack.SturdyBags])
+        foreach (var part in Parts)
         {
-            // von den beiden Taschen zeigt sich genau die, die dran hängt
-            bool on = (part & Tack.Bags) != 0 ? (tack & (Tack.Bags | Tack.SturdyBags)) == part : (tack & part) != 0;
+            // von den Taschen, Sitzen und Medaillons zeigt sich genau das, was dran hängt
+            var kind = (part & Tack.Bags) != 0 ? Tack.Bags | Tack.SturdyBags : (part & Tack.Pillion) != 0 ? Tack.Pillion | Tack.SturdyPillion
+                : (part & Tack.Medallion) != 0 ? Tack.Medallion | Tack.Design1 | Tack.Design2 : part;
+            bool on = (tack & kind) == part;
             if (_tack.TryGetValue(part, out var node)) node.Visible = on;
-            else if (on && TackMesh(_who.Kind, _who.Variant, part) is { } entry)
-            {
-                node = new MeshInstance3D { Mesh = entry.Mesh, Skin = entry.Skin, Skeleton = new NodePath("..") };
-                _skeleton.AddChild(node);
-                node.Put("item_light", _light);
-                _tack[part] = node;
-            }
+            else if (on && TackMesh(_who.Kind, _who.Variant, part, Blanket != 0) is { } entry) _tack[part] = Dress(entry);
         }
     }
 
-    private static AnimalMeshes.Entry? TackMesh(EntityKind kind, byte variant, Tack part)
+    private MeshInstance3D Dress(AnimalMeshes.Entry entry)
     {
-        if (!TackMeshes.TryGetValue((kind, variant, part), out var entry))
-            TackMeshes[(kind, variant, part)] = entry = AnimalFigures.TackFor(kind, variant, part) is { } figure ? AnimalMeshes.Build(figure) : null;
+        var node = new MeshInstance3D { Mesh = entry.Mesh, Skin = entry.Skin, Skeleton = new NodePath("..") };
+        _skeleton.AddChild(node);
+        node.Put("item_light", _light);
+        return node;
+    }
+
+    /// <summary>Die Satteldecke wechselt: Das Sattelzeug wird neu angezogen, denn der Sattel liegt auf ihr ohne eigenes Kissen.</summary>
+    private void WearBlanket(byte blanket)
+    {
+        Blanket = blanket;
+        _blanket?.QueueFree();
+        _blanket = null;
+        foreach (var node in _tack.Values) node.QueueFree();
+        _tack.Clear();
+        Worn = Tack.None;
+        if (blanket == 0) return;
+        var key = (_who.Kind, _who.Variant, blanket);
+        if (!BlanketMeshes.TryGetValue(key, out var entry))
+            BlanketMeshes[key] = entry = AnimalFigures.BlanketFor(_who.Kind, _who.Variant, blanket) is { } figure ? AnimalMeshes.Build(figure) : null;
+        if (entry is not null) _blanket = Dress(entry);
+    }
+
+    private static AnimalMeshes.Entry? TackMesh(EntityKind kind, byte variant, Tack part, bool onBlanket)
+    {
+        bool bare = onBlanket && part == Tack.Saddle;
+        if (!TackMeshes.TryGetValue((kind, variant, part, bare), out var entry))
+            TackMeshes[(kind, variant, part, bare)] = entry = AnimalFigures.TackFor(kind, variant, part, bare) is { } figure ? AnimalMeshes.Build(figure) : null;
         return entry;
     }
 }

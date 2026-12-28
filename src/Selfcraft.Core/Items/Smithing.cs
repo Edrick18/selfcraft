@@ -84,7 +84,7 @@ public static class Smithing
 /// </summary>
 public static class ArmorRules
 {
-    public const int Slots = 12;
+    public const int Slots = 14;
     public const int ArmorSlots = 3, ClothingFirst = 3;
 
     /// <summary>
@@ -196,6 +196,8 @@ public static class ArmorRules
         Garments.CoatSlot => "Mantel",
         Garments.ShoulderSlot => "Schulter",
         Garments.FaceSlot => "Gesicht",
+        Content.DecoJewels.NeckSlot => "Hals",
+        Content.DecoJewels.WristSlot => "Handgelenk",
         _ => "Füße",
     };
 

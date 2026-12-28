@@ -83,13 +83,14 @@ public static class MasonryTests
             for (int v = 0; v < 3; v++)
             {
                 int t = TextureAtlas.VariantTile(tile, v);
-                Assert.True(seen.Add(t) && t < Modern.Tile(i < Rocks.Old ? ModernGroup.Masonry : ModernGroup.Rocks, Modern.GroupTiles), "eigene Kachel in der Gruppe");
+                Assert.True(seen.Add(t) && t < (i >= Rocks.Grouped ? Selfcraft.Core.Content.StoneRocks.Tile(Selfcraft.Core.Content.StoneRocks.TileMoss0)
+                    : Modern.Tile(i < Rocks.Old ? ModernGroup.Masonry : ModernGroup.Rocks, Modern.GroupTiles)), "eigene Kachel in der Gruppe");
                 // die untere Lage: der Stein über der Blockgrenze ist überall derselbe
                 edges.Add(string.Join(";", Enumerable.Range(16, 15).Select(y => $"{TextureAtlas.PixelHi(t, 0, y)}{TextureAtlas.PixelHi(t, 31, y)}")));
             }
             Assert.Equal(1, edges.Count, "der Stein auf der Blockgrenze ist in jeder Abwandlung derselbe");
             int slab = Masonry.PolishedTile(i);
-            Assert.True(TextureAtlas.Orientation(slab) == (Masonry.Rocks[i] is BlockIds.Sandstone or BlockIds.Slate or Rocks.Gneiss or Rocks.Claystone ? 1 : 2) && Enumerable.Range(0, 3).Select(v => TextureAtlas.VariantTile(slab, v)).Distinct().Count() == 3, "polierter Stein: drei Platten, Bänder bleiben waagerecht");
+            Assert.True(TextureAtlas.Orientation(slab) == (Masonry.Rocks[i] is BlockIds.Sandstone or BlockIds.Slate or Rocks.Gneiss or Rocks.Claystone or Selfcraft.Core.Content.StoneRocks.Travertine ? 1 : 2) && Enumerable.Range(0, 3).Select(v => TextureAtlas.VariantTile(slab, v)).Distinct().Count() == 3, "polierter Stein: drei Platten, Bänder bleiben waagerecht");
         }
         Assert.True(TextureAtlas.Orientation(Masonry.TileOf(Masonry.TilePlaster0)) == 2 && TextureAtlas.Orientation(Masonry.TileOf(Masonry.TileTimber)) == 0, "Putz darf man drehen, Balken nicht");
         // jede Mauer hat die Farbe ihres Gesteins (Mittel der Kachel, auf 26 genau)
@@ -350,7 +351,7 @@ public static class MasonryTests
         foreach (var d in Dyes.All)
         {
             var ways = Recipes.All.Where(r => r.Output.Id == ItemIds.DyeOf(d)).ToList();
-            Assert.True(ways.Count > 0 && ways.All(r => (r.Id is >= 2300 and < 2350 || d == Dye.White) && r.Tool == ToolKind.None), $"{Dyes.Noun(d)}: Rezept im eigenen Bereich, ohne Werkzeug");
+            Assert.True(ways.Count > 0 && ways.All(r => (r.Id is >= 2300 and < 2350 or 10801 or 10802 || d == Dye.White) && r.Tool == ToolKind.None), $"{Dyes.Noun(d)}: Rezept im eigenen Bereich, ohne Werkzeug");
             foreach (ushort pigment in DyeItems.PigmentsOf(d))
                 foreach (ushort clay in new[] { ItemIds.ClayBall, ItemIds.RedClayBall })
                     Assert.True(Crafted(pigment, pigment, clay)?.Output == S(ItemIds.DyeOf(d), DyeItems.PerPigment), $"zwei {ItemRegistry.Get(pigment).Name} und Ton geben {Dyes.Noun(d)}");

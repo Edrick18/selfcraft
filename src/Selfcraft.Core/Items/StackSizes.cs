@@ -49,7 +49,7 @@ public static class StackSizes
 
         // ---------------- Bleche, Zahnräder, kleines Tongeschirr ----------------
         (8, [ItemIds.CopperPlate, ItemIds.BronzePlate, ItemIds.IronPlate, ItemIds.SteelPlate, ItemIds.BrassSheet, ItemIds.StainlessSheet, ItemIds.BoilerPlate, BlockIds.SolarPanel,
-            .. ArmorParts.Metals_.Select(ArmorParts.ChainRings), .. ArmorParts.Metals_.Select(ArmorParts.Platelets), ItemIds.Gear, ItemIds.CastIronGear, BlockIds.AngledGear, BlockIds.Distributor]),
+            .. ArmorParts.AllMetals.Select(ArmorParts.ChainRings), .. ArmorParts.AllMetals.Select(ArmorParts.Platelets), ItemIds.Gear, ItemIds.CastIronGear, BlockIds.AngledGear, BlockIds.Distributor]),
         (8, [.. Every(Metals.IsRawMold), .. Every(id => Metals.MoldOf(id) is not null), ItemIds.RawBowl, ItemIds.Bowl, ItemIds.RawCup, ItemIds.Cup, ItemIds.RawWashPan, ItemIds.RawOilLamp, ItemIds.OilLampEmpty, BlockIds.OilLamp,
             ItemIds.RawFlowerPot, ItemIds.RawFlowerBowl, Decor.FlowerPot, Decor.FlowerBowl, Decor.Planter, .. TorchHolders.Kinds.Select(k => k.First)]),
         (8, [ItemIds.BowStave, ItemIds.ShapedStave, ItemIds.SeasonedStave, ItemIds.GreenFlatStave, ItemIds.FlatStave, ItemIds.GreenLongStave, ItemIds.LongStave, ItemIds.GluedLimbs, ItemIds.CuredLimbs,
@@ -93,7 +93,7 @@ public static class StackSizes
         ItemIds.Sulfur, ItemIds.Saltpeter, ItemIds.Salt, ItemIds.SaltLump, ItemIds.Coal, ItemIds.Charcoal, ItemIds.Coke, ItemIds.Lignite, ItemIds.Anthracite, ItemIds.Lime,
         ItemIds.Quicklime, ItemIds.Mortar, ItemIds.WoodAsh, ItemIds.Potash, ItemIds.Fertilizer, ItemIds.ThomasMeal, ItemIds.Manure, ItemIds.Compost, ItemIds.Rot,
         ItemIds.GlassBatch, ItemIds.PowderMix, ItemIds.DampPowder, ItemIds.DryPowder, ItemIds.Gunpowder, ItemIds.PropellantDough, ItemIds.Propellant, ItemIds.RawBrick,
-        ItemIds.Brick, ItemIds.RawFireBrick, ItemIds.FireBrick, ItemIds.RawRoofTile, ItemIds.RoofTile, ItemIds.Slag, ItemIds.Bloom, ItemIds.Ferrochrome, .. Every(id =>
+        ItemIds.Brick, ItemIds.RawFireBrick, ItemIds.FireBrick, Content.OreIds.RawRedBrick, .. Content.OreIds.ColoredBricks, Content.OreIds.KilnDoor, .. Content.OreIds.HelveMetals.Select(Content.OreIds.HelveHead), ItemIds.RawRoofTile, ItemIds.RoofTile, ItemIds.Slag, ItemIds.Bloom, ItemIds.Ferrochrome, .. Every(id =>
         OreLumps.Is(id) || CrystalOres.Is(id)), .. MachiningItems.Swarfs.Select(s => s.Swarf),
         // Saat, Feldfrüchte und Essen
         ItemIds.Wheat, ItemIds.Rye, ItemIds.Rice, ItemIds.Amaranth, ItemIds.FlaxGrain, ItemIds.Sunflower, ItemIds.SoakedGrain, ItemIds.RoastedGrain, ItemIds.Malt, .. Breads.Flours,

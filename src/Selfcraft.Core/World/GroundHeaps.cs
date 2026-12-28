@@ -66,11 +66,14 @@ public static class GroundHeaps
     public static readonly PileKind[] All =
     [
         new(PileShape.Bars, GroundPiles.Bars, 1, 4, [.. System.Enum.GetValues<Metal>().Select(Metals.Ingot).Where(i => i != 0).Distinct(), ItemIds.BlisterSteel, ItemIds.PigIron]),
-        new(PileShape.Bricks, 24, 1, 4, ItemIds.RawBrick, ItemIds.Brick, ItemIds.RawFireBrick, ItemIds.FireBrick),
+        new(PileShape.Bricks, 24, 1, 4, ItemIds.RawBrick, ItemIds.Brick, ItemIds.RawFireBrick, ItemIds.FireBrick,
+            Content.OreIds.RawRedBrick, Content.OreIds.CreamBrick, Content.OreIds.GrayBrick, Content.OreIds.BlackBrick, Content.OreIds.ClinkerBrick,
+            Content.OreIds.TanBrick, Content.OreIds.OrangeBrick, Content.OreIds.BrownBrick),
         new(PileShape.Bars, 32, 1, 4, ItemIds.PeatPiece),
         new(PileShape.Boards, 48, 1, 4, [.. Trees.AllPlanks.Select((_, wood) => (ushort)(ItemIds.Board0 + wood))]),
         new(PileShape.Tiles, 64, 1, 16, ItemIds.RawRoofTile, ItemIds.RoofTile, ItemIds.WoodShingle),
         new(PileShape.Tiles, 64, 4, 16, ItemIds.SlatePlate),
+        new(PileShape.Tiles, 64, 1, 16, [.. Content.GlazeIds.RawTiles, .. Content.GlazeIds.Tiles]) { Row = 2 }, // 7 × 6 groß: je Lage zwei mal zwei
         new(PileShape.Poles, 42, 2, 14, ItemIds.Stick) { Tall = 6, Row = 7 },
         new(PileShape.Poles, 50, 2, 10, ItemIds.BambooStakes) { Row = 5, Each = 2 },
         new(PileShape.Poles, 50, 1, 10, ItemIds.Bone) { Tall = 6, Row = 8 },
@@ -78,8 +81,8 @@ public static class GroundHeaps
         new(PileShape.Poles, 32, 1, 8, ItemIds.SteelRod, ItemIds.RailProfile, ItemIds.SteelTube, ItemIds.DrillRod) { Tall = 4, Row = 8 },
         new(PileShape.Poles, 30, 1, 6, ItemIds.PlantFiber, ItemIds.FlaxFibers) { Tall = 5, Row = 6 },
         new(PileShape.Pipes, 16, 1, 4, ItemIds.CastIronPipe),
-        new(PileShape.Sheets, 16, 1, 4, ItemIds.Leather),
-        new(PileShape.Sheets, 18, 1, 3, [ItemIds.Linen, .. Dyes.All.Select(ItemIds.LinenOf), ItemIds.MordantLinen, ItemIds.Sailcloth, ItemIds.WaxSheet]),
+        new(PileShape.Sheets, 16, 1, 4, [ItemIds.Leather, .. Content.GlazeIds.Leathers]),
+        new(PileShape.Sheets, 18, 1, 3, [ItemIds.Linen, .. Dyes.All.Select(ItemIds.LinenOf), ItemIds.MordantLinen, ItemIds.Sailcloth, ItemIds.WaxSheet, Content.GlazeIds.PinkLinen]),
         new(PileShape.Sheets, 16, 1, 4, ItemIds.CopperPlate, ItemIds.BronzePlate, ItemIds.IronPlate, ItemIds.SteelPlate, ItemIds.BrassSheet, ItemIds.StainlessSheet, ItemIds.BoilerPlate, ItemIds.Glass),
         new(PileShape.Sheets, 8, 1, 4, ItemIds.Sail) { Tall = 7 },
         new(PileShape.Sheets, 5, 1, 4, ItemIds.LargeSail) { Tall = 7 },
@@ -95,7 +98,7 @@ public static class GroundHeaps
             // Erz und was daraus wird; Klumpen und Kristallerz kommen über Ores dazu
             ItemIds.CopperNugget, ItemIds.Cassiterite, ItemIds.IronOreChunk, ItemIds.MalachiteChunk, ItemIds.LimoniteChunk, ItemIds.MagnetiteChunk, ItemIds.Sphalerite, ItemIds.Bismuthinite,
             ItemIds.Chromite, ItemIds.Pyrite, ItemIds.Galena, ItemIds.Cerussite, ItemIds.GoldOre, ItemIds.GoldNugget, ItemIds.Quartz, ItemIds.Phosphorite, ItemIds.Sulfur, ItemIds.SaltLump,
-            ItemIds.Slag, ItemIds.Ferrochrome, ItemIds.Silicon,
+            ItemIds.Slag, ItemIds.Ferrochrome, ItemIds.Silicon, Content.GlazeIds.RoseQuartz, Content.GlazeIds.SmokyQuartz,
             // Pulver
             ItemIds.BoneMeal, ItemIds.WoodAsh, ItemIds.Potash, ItemIds.Fertilizer, ItemIds.Lime, ItemIds.Quicklime, ItemIds.FlintPowder, ItemIds.ThomasMeal, ItemIds.Salt, ItemIds.Saltpeter,
             ItemIds.GlassBatch, ItemIds.Mortar, ItemIds.Daub, ItemIds.PowderMix, ItemIds.Gunpowder, ItemIds.Propellant, .. MachiningItems.Swarfs.Select(s => s.Swarf),
@@ -121,7 +124,7 @@ public static class GroundHeaps
     [
         ItemIds.Flour, ItemIds.Wheat, ItemIds.RoastedGrain, ItemIds.Rye, ItemIds.Amaranth, ItemIds.Rice, ItemIds.SoakedGrain, ItemIds.Malt, ItemIds.FlaxGrain, ItemIds.Soybean, ItemIds.Sunflower,
         ItemIds.Peanut, ItemIds.Hide, .. GroundPiles.Staves,
-        .. ArmorParts.Metals_.Select(ArmorParts.ChainRings), .. ArmorParts.Metals_.Select(ArmorParts.Platelets),
+        .. ArmorParts.AllMetals.Select(ArmorParts.ChainRings), .. ArmorParts.AllMetals.Select(ArmorParts.Platelets),
     ];
 
     private static readonly Dictionary<ushort, PileKind> ByItem = All.SelectMany(h => h.Items.Select(i => (i, h))).ToDictionary(p => p.i, p => p.h);

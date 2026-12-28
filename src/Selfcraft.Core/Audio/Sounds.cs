@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Entities;
 using System.Collections.Generic;
 using Selfcraft.Core.Math;
@@ -108,6 +109,7 @@ public enum Sound : ushort
     BigSplash, // ein großer Fisch oder Wal schlägt aufs Wasser
     DartShot, BenchTap, // Betäubungsgewehr; der kleine Hammer an der Waffenbank
     FoxBark = 1040, HyenaLaugh, WapitiBugle, // Paket Wildlife: Fuchs, Hyäne, Röhren des Wapitibullen (Content/Wildlife)
+    FluteCall = 1020, // Knochenflöte (Content/Riding)
 }
 
 /// <summary>Woraus ein Block klingt.</summary>
@@ -291,6 +293,7 @@ public static partial class Sounds
         Sound.FoxBark => new(3, 30),
         Sound.HyenaLaugh => new(3, 48),
         Sound.WapitiBugle => new(3, 96),
+        Sound.FluteCall => new(2, 80), // man ruft damit ein Tier von weit her
         _ => new(1, 16),
     };
 
@@ -317,7 +320,7 @@ public static partial class Sounds
         if (Glazing.IsGlazed(id)) return SoundGround.Glass; // auch mit Sprossen und Rahmen: Man hört die Scheibe
         if (id == BlockIds.Gravel || BlockRegistry.IsLoose(id)) return SoundGround.Gravel;
         if (id is BlockIds.Sand or BlockIds.StonySand) return SoundGround.Sand;
-        if (Larder.IsSaltPan(id) || Roofs.IsMetal(id) || Rails.Is(id) || Rolling.IsMill(id)) return SoundGround.Metal;
+        if (Larder.IsSaltPan(id) || Roofs.IsMetal(id) || Rails.Is(id) || Rolling.IsMill(id) || StoneMetals.Is(id)) return SoundGround.Metal;
         if (Steam.IsBoiler(id) || Steam.IsHammer(id) || Steam.IsRadiator(id) || Modern.GroupOf(id) is ModernGroup.Stainless or ModernGroup.Machining) return SoundGround.Metal;
         if (Decor.IsSoft(id)) return SoundGround.Cloth;
         if (BlockIds.IsTurf(id)) return SoundGround.Grass;

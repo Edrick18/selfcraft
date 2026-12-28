@@ -60,7 +60,8 @@ public static partial class Barrels
         .. EarthItems.BarrelRecipes(), // Bauen mit Erde: gestampfte Erde in Löschkalk zu Kalkerde
         .. StuffItems.BarrelRecipes(), // Stoffe aus der Natur: Kompost im trockenen Fass
         .. Content.WritingPack.BarrelRecipes(), // Paket Writing: Leinenbrei
-        .. Content.Chemistry.ChemistryItems.BarrelRecipes(), // Paket Chemistry: Borax- und Alaunlösung
+        .. Content.Chemistry.ChemistryItems.BarrelRecipes(), .. Content.GlazeIds.BarrelRecipes(), // Paket Chemistry: Borax- und Alaunlösung
+        .. Content.TrophyIds.BarrelRecipes(), // Paket Deko: ausgestopfte Fische
     ];
 
     /// <summary>
@@ -109,11 +110,11 @@ public static partial class Barrels
     public static bool IsLiquid(ushort id) => id is ItemIds.WaterLiquid or ItemIds.SlakedLime or ItemIds.MilkLiquid or ItemIds.TanLiquid or ItemIds.BrineLiquid
                                               or ItemIds.LimeWater or ItemIds.WeakTan
                                               || Drinks.ByLiquid(id) is not null || HealingTinctures.ByLiquid(id) is not null || DyeItems.KindOf(id) == DyeItemKind.Bath
-                                              || Content.Chemistry.ChemistryItems.IsLiquid(id);
+                                              || Content.Chemistry.ChemistryItems.IsLiquid(id) || id == Content.GlazeIds.PinkBath;
 
     public static bool IsBucket(ushort id) => id is ItemIds.Bucket or ItemIds.BucketWater or ItemIds.BucketSlakedLime or ItemIds.BucketMilk
                                               or ItemIds.BucketTan or ItemIds.BucketBrine or ItemIds.BucketLimeWater or ItemIds.BucketWeakTan || Drinks.ByBucket(id) is not null || HealingTinctures.ByBucket(id) is not null
-                                              || DyeItems.KindOf(id) == DyeItemKind.Bucket || Content.Chemistry.ChemistryItems.IsBucket(id);
+                                              || DyeItems.KindOf(id) == DyeItemKind.Bucket || Content.Chemistry.ChemistryItems.IsBucket(id) || id == Content.GlazeIds.PinkBucket;
 
     /// <summary>Welche Flüssigkeit im Eimer ist (0 = leer).</summary>
     public static ushort LiquidIn(ushort bucket) => bucket switch
@@ -125,6 +126,7 @@ public static partial class Barrels
         ItemIds.BucketBrine => ItemIds.BrineLiquid,
         ItemIds.BucketLimeWater => ItemIds.LimeWater,
         ItemIds.BucketWeakTan => ItemIds.WeakTan,
+        Content.GlazeIds.PinkBucket => Content.GlazeIds.PinkBath,
         _ when DyeItems.KindOf(bucket) == DyeItemKind.Bucket => ItemIds.DyeBathOf(DyeItems.DyeIn(bucket)),
         _ when Content.Chemistry.ChemistryItems.IsBucket(bucket) => Content.Chemistry.ChemistryItems.LiquidOf(bucket),
         _ => Drinks.ByBucket(bucket)?.Liquid ?? HealingTinctures.ByBucket(bucket)?.Liquid ?? 0,
@@ -171,6 +173,7 @@ public static partial class Barrels
             ItemIds.BrineLiquid => ItemIds.BucketBrine,
             ItemIds.LimeWater => ItemIds.BucketLimeWater,
             ItemIds.WeakTan => ItemIds.BucketWeakTan,
+            Content.GlazeIds.PinkBath => Content.GlazeIds.PinkBucket,
             _ when DyeItems.KindOf(liquid) == DyeItemKind.Bath => ItemIds.BucketDyeOf(DyeItems.DyeIn(liquid)),
             _ when Content.Chemistry.ChemistryItems.IsLiquid(liquid) => Content.Chemistry.ChemistryItems.BucketOf(liquid),
             _ => Drinks.ByLiquid(liquid)?.Bucket ?? HealingTinctures.ByLiquid(liquid)?.Bucket ?? ItemIds.BucketWater,
@@ -186,6 +189,7 @@ public static partial class Barrels
         ItemIds.WeakTan => "schwache Gerbbrühe",
         ItemIds.LimeWater => "Kalkwasser",
         ItemIds.BrineLiquid => "Lake",
+        Content.GlazeIds.PinkBath => "Färbebad in Rosa",
         _ when DyeItems.KindOf(liquid) == DyeItemKind.Bath => DyeItems.BathName(DyeItems.DyeIn(liquid)),
         _ when Content.Chemistry.ChemistryItems.IsLiquid(liquid) => Content.Chemistry.ChemistryItems.LiquidName(liquid)!,
         _ => Drinks.ByLiquid(liquid)?.Name ?? HealingTinctures.ByLiquid(liquid)?.Name ?? "",

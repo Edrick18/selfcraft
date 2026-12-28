@@ -232,13 +232,13 @@ public static partial class Cooking
 
     /// <summary>Darf in den Kochtopf (Zutaten der Mahlzeiten, dazu Heilkräuter und der Wassereimer für Tee und Suppe, Rohfell für Leim, Sylvin für Pottasche, Harz und Holzkohle für Pech, Fett oder Wachs und Flachsfasern für Kerzen).</summary>
     public static bool IsIngredient(ushort id) => CodeOf(id) > 0 && id != ItemIds.BucketMilk || IsTeaPart(id) || IsCandlePart(id) || StuffItems.IsPitchPart(id) || id == ItemIds.Hide || IsPotashSource(id)
-        || Content.Chemistry.ChemistryPot.IsIngredient(id); // Paket Chemistry
+        || Content.Forage.StinkBait.Of(id) is not null || Content.Chemistry.ChemistryPot.IsIngredient(id); // Paket Forage, Chemistry
 
     /// <summary>Woraus man Pottasche kocht: wie in Vintage Story nur aus Sylvin, einem Kalisalz (Paket Erze).</summary>
     public static bool IsPotashSource(ushort id) => id == Content.OreIds.Sylvite;
 
     /// <summary>Werkstoffe aus dem Topf: Sie kommen neben den Topf, und er bleibt stehen.</summary>
-    public static bool IsPotProduct(ushort id) => id is ItemIds.HideGlue or ItemIds.Potash or ItemIds.Pitch or ItemIds.RenderedFat || id != 0 && id == Candle || Content.Chemistry.ChemistryPot.IsProduct(id);
+    public static bool IsPotProduct(ushort id) => id is ItemIds.HideGlue or ItemIds.Potash or ItemIds.Pitch or ItemIds.RenderedFat || id != 0 && id == Candle || Content.Forage.StinkBait.Is(id) || Content.Chemistry.ChemistryPot.IsProduct(id);
 
     /// <summary>Gehört zum Tee: ein Heilkraut oder ein Eimer Wasser.</summary>
     public static bool IsTeaPart(ushort id) => HealingHerbs.IsHerb(id) || id == ItemIds.BucketWater;
@@ -334,6 +334,7 @@ public static partial class Cooking
         if (filled.Any(s => s.Id == ItemIds.Hide)) return EvaluateGlue(filled, maxServings);
         if (filled.Any(s => IsPotashSource(s.Id))) return EvaluatePotash(filled, maxServings);
         if (filled.All(s => s.Id == ItemIds.Tallow)) return EvaluateRendering(filled, maxServings); // mit Flachsfasern werden daraus Kerzen
+        if (Content.Forage.StinkBait.Claims(filled)) return Content.Forage.StinkBait.Evaluate(filled, maxServings); // vor Tee (Süßholz ist ein Heilkraut) und Suppe
         if (filled.Any(s => HealingHerbs.IsHerb(s.Id))) return EvaluateTea(filled, maxServings);
         if (filled.Any(s => IsCandlePart(s.Id))) return EvaluateCandles(filled, maxServings);
         bool water = filled.Any(s => s.Id == ItemIds.BucketWater), honey = filled.Any(s => s.Id == ItemIds.BucketHoney), jam = !water && IsJamRecipe(filled);

@@ -47,7 +47,7 @@ public static class WildlifeTests
             // die Gewichte vor den Klimazonen
             var before = new List<(EntityKind, double)> { (EntityKind.Hare, 30), (EntityKind.Deer, 16) };
             if (mean > 4) before.Add((EntityKind.Chicken, 14));
-            if (mean is >= 0 and <= 20) before.Add((EntityKind.Pig, 12));
+            if (mean is >= 0 and <= 20 || Breeds.HotWetWood(mean, rain, y)) before.Add((EntityKind.Pig, 12)); // Pinselohrschwein im Regenwald
             if (mean is >= -10 and <= 20) before.Add((EntityKind.Sheep, 10));
             if (Livestock.GoatFits(mean, rain, y)) before.Add((EntityKind.Goat, 10));
             before.Add((EntityKind.Wolf, mean < 8 ? 9 : 4));

@@ -58,6 +58,9 @@ public sealed partial class GameServer
             }
             case ContainerKind.BreadBoard:
                 return c.Slots.Any(s => !s.IsEmpty) ? c.Slots.ToArray() : [];
+            case ContainerKind.TrophyFigure: // Paket Deko: die Figur, in Extra ihre Richtung
+                return c.Setting > 0 ? [new ItemStack(_world.GetBlock(c.Pos), 1, Extra: c.Setting - 1)] : [];
+            case ContainerKind.TrophyMount: // Paket Deko: was daran hängt
             case ContainerKind.ArmorStand: // die Teile, wie sie auf dem Ständer stecken (je Stelle und Schicht)
                 var worn = c.Slots.Take(ArmorParts.PartSlots).ToArray();
                 return worn.Any(s => !s.IsEmpty) ? worn : [];
@@ -72,7 +75,7 @@ public sealed partial class GameServer
                 return c.Slots.Any(s => !s.IsEmpty) ? c.Slots.ToArray() : [];
             case ContainerKind.Barrel or ContainerKind.Bucket: // oben offen: man sieht hinein; dahinter, was darin entsteht
                 return VesselDisplay(c, IceVessels.Of(c.Kind)!); // GameServer.IceVessels.cs
-            case ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase: // Ablagen: je Platz ein Feld
+            case ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase or ContainerKind.BookShelf or ContainerKind.ScrollRack: // Ablagen: je Platz ein Feld
                 return c.IsEmpty ? [] : c.Slots.ToArray();
             case ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog: // Pilzzucht (GameServer.ShroomFarm.cs)
                 return ShroomDisplay(c);

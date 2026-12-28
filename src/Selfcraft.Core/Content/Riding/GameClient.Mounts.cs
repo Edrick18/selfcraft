@@ -8,12 +8,21 @@ namespace Selfcraft.Core.Client;
 /// <summary>Reittiere auf der Seite des Spiels: was sie tragen, wer darauf sitzt, und der eigene Ritt.</summary>
 public sealed partial class GameClient
 {
-    /// <summary>Was die bekannten Reittiere tragen und wer darauf sitzt (0: niemand), nach der Nummer des Tiers.</summary>
-    public Dictionary<int, (Tack Tack, int Rider)> MountStates { get; } = new();
+    /// <summary>Was die bekannten Reittiere tragen, wer darauf sitzt und wer mitreitet (0: niemand), nach der Nummer des Tiers.</summary>
+    public Dictionary<int, (Tack Tack, int Rider, int Passenger)> MountStates { get; } = new();
+
+    /// <summary>Welche Satteldecke jedes Reittier trägt (<see cref="Content.DecoBlankets.Code"/>).</summary>
+    public Dictionary<int, byte> MountBlankets { get; } = new();
 
     /// <summary>Das eigene Reittier (0: keines) und ob es gerade mit einem durchgeht.</summary>
     public int MountId { get; private set; }
     public bool MountWild { get; private set; }
+
+    /// <summary>Das Tier, auf dem man hinten mitreitet (0: keines).</summary>
+    public int PillionId { get; private set; }
+
+    /// <summary>Wo das Reittier mit dem eigenen Medaillon steht, für die Karten; null ohne.</summary>
+    public (float X, float Z)? MountMark { get; private set; }
 
     public MountBody MountBody { get; } = new();
 
@@ -28,17 +37,24 @@ public sealed partial class GameClient
 
     public void LeaveMount() => SendContent(new MountLeaveMsg());
 
+    public void CallMount() => SendContent(new MountCallMsg());
+
     public void ApplyMounts(ContentMsg msg)
     {
         switch (msg)
         {
             case MountStateMsg m:
-                MountStates[m.Entity] = (m.Tack, m.Rider);
+                MountStates[m.Entity] = (m.Tack, m.Rider, m.Passenger);
+                MountBlankets[m.Entity] = m.Blanket;
+                break;
+            case MountMarkMsg m:
+                MountMark = m.Has ? (m.X, m.Z) : null;
                 break;
             case MountSeatMsg m:
-                MountId = m.Entity;
+                PillionId = m.Behind ? m.Entity : 0;
+                MountId = m.Behind ? 0 : m.Entity;
                 MountWild = m.Wild;
-                if (m.Entity == 0) break;
+                if (m.Entity == 0 || m.Behind) break;
                 (MountBody.Position, MountBody.Yaw, MountBody.Speed) = (m.Position, m.Yaw, 0);
                 _mountSent = null;
                 _mountSend = 0;

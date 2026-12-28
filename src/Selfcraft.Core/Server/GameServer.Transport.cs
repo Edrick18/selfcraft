@@ -19,11 +19,13 @@ public sealed partial class GameServer
     /// <summary>
     /// Ein Stück an <paramref name="target"/> abgeben: in einen Behälter, über einen Lagerzugang ins Lager, oben auf ein
     /// Förderband oder (bei <paramref name="intoAir"/>) als Gegenstand in die Luft. Gibt den Rest zurück.
+    /// <paramref name="from"/>: woher es kommt; die Archimedische Schraube nimmt nur von unten und von ihrem Anschluss.
     /// </summary>
-    private ItemStack Deliver(BlockPos target, ItemStack stack, bool intoAir)
+    private ItemStack Deliver(BlockPos target, ItemStack stack, bool intoAir, BlockPos? from = null)
     {
         if (stack.IsEmpty || !Loaded(target)) return stack;
         ushort id = _world.GetBlock(target);
+        if (Content.Thrown.ScrewLift.Is(id) && (from is not { } side || !Content.Thrown.ScrewLift.Takes(id, target, side))) return stack;
         if (StorageParts.Base(id) == BlockIds.StoragePort) // auch der Lagerzugang an der Leitung
         {
             var net = WarehouseAt(target);
@@ -65,7 +67,7 @@ public sealed partial class GameServer
     }
 
     /// <summary>Ein Stück aus einem Behälter nehmen (nur aus den Ergebnisfeldern) und abgeben. Gibt true zurück, wenn es geklappt hat.</summary>
-    private bool MoveOne(BlockContainer from, int filter, BlockPos target, bool intoAir)
+    private bool MoveOne(BlockContainer from, int filter, BlockPos target, bool intoAir, BlockPos? via = null)
     {
         foreach (int i in OutputsOf(from))
         {
@@ -73,7 +75,7 @@ public sealed partial class GameServer
             if (st.IsEmpty || filter != 0 && st.Id != filter) continue;
             // Erst herausnehmen, dann abgeben: über einen Lagerzugang kann das Stück in dieselbe Truhe zurückkommen
             from.Slots[i] = st.WithCount(st.Count - 1);
-            if (!Deliver(target, st.WithCount(1), intoAir).IsEmpty)
+            if (!Deliver(target, st.WithCount(1), intoAir, via).IsEmpty)
             {
                 from.Slots[i] = st;
                 continue;
@@ -92,8 +94,8 @@ public sealed partial class GameServer
         var above = pos.Offset(0, 1, 0);
         bool changed = false;
 
-        // Von oben: aus einem Behälter (ein Stück) oder was oben auf dem Trichter liegt.
-        if (ContainerRules.KindOf(_world.GetBlock(above)) != ContainerKind.None && ContainerAt(above) is { } src)
+        // Von oben: aus einem Behälter (ein Stück) oder was oben auf dem Trichter liegt. Nicht aus einer Archimedischen Schraube: die fördert nach oben.
+        if (ContainerRules.KindOf(_world.GetBlock(above)) != ContainerKind.None && !Content.Thrown.ScrewLift.Is(_world.GetBlock(above)) && ContainerAt(above) is { } src)
         {
             foreach (int i in MachineMayReach(pos, src.Pos) ? OutputsOf(src) : [])
             {
@@ -124,7 +126,7 @@ public sealed partial class GameServer
         {
             var st = c.Slots[i];
             if (st.IsEmpty) continue;
-            if (!Deliver(target, st.WithCount(1), false).IsEmpty) continue;
+            if (!Deliver(target, st.WithCount(1), false, pos).IsEmpty) continue;
             c.Slots[i] = st.WithCount(st.Count - 1);
             changed = true;
             break;
@@ -207,7 +209,7 @@ public sealed partial class GameServer
         {
             ushort tid = _world.GetBlock(t);
             if (StorageParts.Base(tid) != BlockIds.StoragePort && ContainerRules.KindOf(tid) == ContainerKind.None && !AtRail(t)) continue;
-            var rest = Deliver(t, e.Item, false);
+            var rest = Deliver(t, e.Item, false, cell);
             if (rest.IsEmpty) { _entities.Remove(e); return; }
             e.Item = rest;
         }
@@ -269,12 +271,12 @@ public sealed partial class GameServer
             // Aus dem Lager: nur mit gewählter Sorte.
             var net = Only(WarehouseAt(source), p => MachineMayReach(pos, p));
             if (c.Setting != 0 && net.TerminalTier >= WarehouseTier)
-                moved = MoveFromStorage(net, (ushort)c.Setting, 1, one => Deliver(target, one, true)) > 0;
+                moved = MoveFromStorage(net, (ushort)c.Setting, 1, one => Deliver(target, one, true, pos)) > 0;
         }
         else if (ContainerRules.KindOf(srcId) != ContainerKind.None && ContainerAt(source) is { } from)
-            moved = MachineMayReach(pos, from.Pos) && MoveOne(from, c.Setting, target, true);
+            moved = MachineMayReach(pos, from.Pos) && MoveOne(from, c.Setting, target, true, pos);
         else
-            moved = MachineMayReach(pos, source) && UnloadWagon(source, st => (c.Setting == 0 || st.Id == c.Setting) && Deliver(target, st, true).IsEmpty) || GrabLoose(source, c.Setting, target);
+            moved = MachineMayReach(pos, source) && UnloadWagon(source, st => (c.Setting == 0 || st.Id == c.Setting) && Deliver(target, st, true, pos).IsEmpty) || GrabLoose(source, c.Setting, target, pos);
         if (moved) c.Progress = 0;
     }
 
@@ -282,7 +284,7 @@ public sealed partial class GameServer
     /// Schritt 6: Der Arm greift auch lose Gegenstände: was hinter ihm am Boden liegt oder oben auf dem Block dort (etwa am Ende eines
     /// Bands), ein Stück je Griff.
     /// </summary>
-    private bool GrabLoose(BlockPos source, int filter, BlockPos target)
+    private bool GrabLoose(BlockPos source, int filter, BlockPos target, BlockPos arm)
     {
         var above = source.Offset(0, 1, 0);
         foreach (var e in _entities.All.ToList())
@@ -290,7 +292,7 @@ public sealed partial class GameServer
             if (e.Kind != EntityKind.Item || e.Removed || e.InChute || filter != 0 && e.Item.Id != filter) continue;
             if (!Lies(e, source) && !Lies(e, above) && !LiesOnBelt(e, source)) continue;
             if (Bags.IsFilled(e.Item)) continue; // nimmt niemand an; sie soll den Arm nicht aufhalten
-            if (!Deliver(target, e.Item.WithCount(1), true).IsEmpty) return false;
+            if (!Deliver(target, e.Item.WithCount(1), true, arm).IsEmpty) return false;
             if (e.Item.Count <= 1) _entities.Remove(e);
             else e.Item = e.Item.WithCount(e.Item.Count - 1);
             return true;
@@ -374,7 +376,7 @@ public sealed partial class GameServer
             {
                 ushort tid = _world.GetBlock(t);
                 if (StorageParts.Base(tid) != BlockIds.StoragePort && ContainerRules.KindOf(tid) == ContainerKind.None && !(t == front && (Chutes.Is(tid) || AtRail(t)))) continue;
-                var rest = Deliver(t, e.Item, false);
+                var rest = Deliver(t, e.Item, false, cell);
                 if (rest.Count == e.Item.Count) continue;
                 if (rest.IsEmpty) _entities.Remove(e);
                 else e.Item = rest;

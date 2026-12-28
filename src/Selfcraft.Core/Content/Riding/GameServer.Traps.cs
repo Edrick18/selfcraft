@@ -46,6 +46,7 @@ public sealed partial class GameServer
         public int Breaks { get; set; }
         public int Needed { get; set; }
         public long LastDay { get; set; } = -1;
+        public string Owner { get; set; } = "";
         public List<SavedContainer.SavedStack> Slots { get; set; } = [];
     }
 
@@ -240,7 +241,7 @@ public sealed partial class GameServer
         Generation = e.Brain!.Generation, Variant = e.Brain.Variant, GrowHours = e.Brain.GrowHours, Portions = e.Brain.Portions, EatAt = e.Brain.EatAt,
         LayAt = e.Brain.LayAt, HerdId = e.Brain.HerdId, PregnantUntil = e.Brain.PregnantUntil, BreedAt = e.Brain.BreedAt,
         LastBirth = e.Brain.LastBirth > -1e8 ? e.Brain.LastBirth : null, LastMilked = e.Brain.LastMilked > -1e8 ? e.Brain.LastMilked : null,
-        ManureTimer = e.Brain.ManureTimer, Wild = !e.Brain.Tame, Fed = Hunger.Hunts(e.Kind, e.Brain.Variant) ? e.Brain.Beast.Fed : null,
+        ManureTimer = e.Brain.ManureTimer, Wild = !e.Brain.Tame, Fed = Hunger.Hunts(e.Kind, e.Brain.Variant, e.Breed) ? e.Brain.Beast.Fed : null,
     };
 
     private ServerEntity Restore(SavedAnimal a, Vec3d at)
@@ -371,7 +372,7 @@ public sealed partial class GameServer
             Prisoners = new(_prisoners), Next = _nextPrisoner,
             Mounts = _mounts.ToDictionary(x => x.Key, x => new SavedMount
             {
-                Tamed = x.Value.Tamed, Breaks = x.Value.Breaks, Needed = x.Value.Needed, LastDay = x.Value.LastDay,
+                Tamed = x.Value.Tamed, Breaks = x.Value.Breaks, Needed = x.Value.Needed, LastDay = x.Value.LastDay, Owner = x.Value.Owner,
                 Slots = [.. x.Value.Slots.Select(i => new SavedContainer.SavedStack { Id = i.IsEmpty ? (ushort)0 : i.Id, Count = i.Count, Data = i.Data, Extra = i.Extra })],
             }),
             NextMount = _nextMount,
@@ -389,7 +390,7 @@ public sealed partial class GameServer
         _nextPrisoner = saved.Next;
         foreach (var (number, m) in saved.Mounts)
         {
-            var mount = new Steed { Tamed = m.Tamed, Breaks = m.Breaks, Needed = m.Needed, LastDay = m.LastDay };
+            var mount = new Steed { Tamed = m.Tamed, Breaks = m.Breaks, Needed = m.Needed, LastDay = m.LastDay, Owner = m.Owner ?? "" };
             for (int i = 0; i < mount.Slots.Length && i < m.Slots.Count; i++)
                 if (m.Slots[i] is { Id: not 0, Count: > 0 } x && ItemRegistry.Known(x.Id)) mount.Slots[i] = new ItemStack(x.Id, x.Count, x.Data, x.Extra);
             _mounts[number] = mount;

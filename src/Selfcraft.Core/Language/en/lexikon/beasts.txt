@@ -51,6 +51,10 @@ milder, feuchter Wald
 	mild, damp forest
 ewiges Eis und kalte Küste
 	eternal ice and cold coast
+warmer, feuchter Wald
+	warm, damp forest
+heißer, feuchter Wald
+	hot, damp forest
 Er geht Menschen aus dem Weg. Kommst du ihm zu nahe, richtet er sich auf und brummt. Danach rennt er meist nur zum Schein auf dich zu und bleibt kurz vor dir stehen.
 	It avoids people. If you get too close, it rears up and growls. After that it usually only makes a mock charge and stops just short of you.
 Bleib dann stehen oder geh langsam zurück: Er lässt dich in Ruhe. Wer rennt oder näher kommt, wird angegriffen.
@@ -67,11 +71,23 @@ Er schleicht sich an, hungrig schon von Weitem. Ohne Rüstung tötet dich sein e
 # {0} polar.ThreatSeconds:0
 Vor dem Angriff droht er {0} Sekunden. Renn dann sofort weg. Ist er satt, bleib stehen oder geh langsam zurück: Er beißt nur den, der ihm noch näher kommt.
 	Before it attacks it threatens for {0} seconds. Run away at once. If it has eaten its fill, stand still or back away slowly: it only bites if you come even closer.
+Pandabär und Sonnenbär
+	Panda and sun bear
+Sie jagen nicht, auch nicht hungrig, und holen sich weder Fleisch noch Fisch. Jeder ist allein unterwegs, und sie vermehren sich nicht.
+	They do not hunt, not even when hungry, and take neither meat nor fish. Each one is out on its own, and they do not breed.
+# {0} panda.Near:0
+Der Pandabär ist scheu und droht meist nur: Kommst du ihm näher als {0} Blöcke, richtet er sich auf und brummt.
+	The panda is shy and mostly only threatens: if you come closer than {0} blocks, it rears up and growls.
+# {0} sunBear.Near:0
+Der Sonnenbär ist der kleinste Bär. Er flieht früh, und bleibst du näher als {0} Blöcke, wehrt er sich.
+	The sun bear is the smallest bear. It flees early, and if you stay closer than {0} blocks, it fights back.
+Aus ihrem Fell nähst du Pelzrüstung wie aus den anderen Bärenfellen. Sie halten keine Winterruhe.
+	You sew fur armour from their pelts just as from the other bear pelts. They do not hibernate.
 Mütter und Winter
 	Mothers and winter
 # {0} brown.YoungRange:0, {1} polar.YoungRange:0, {2} Temper.YoungClear:0
-Oft hat eine Bärin ein oder zwei Junge dabei. Braunbärin und Eisbärin greifen fast sofort an, wer ihnen näher als {0} oder {1} Blöcke kommt, und lassen erst ab, wenn du {2} Blöcke weg bist. Die Schwarzbärin droht viel und greift selten an.
-	A she-bear often has one or two cubs with her. Brown and polar she-bears attack almost at once if you get closer to the cubs than {0} or {1} blocks, and only let go when you are {2} blocks away. The black she-bear threatens a lot and rarely attacks.
+Oft hat eine Braun-, Schwarz- oder Eisbärin ein oder zwei Junge dabei. Braunbärin und Eisbärin greifen fast sofort an, wer ihnen näher als {0} oder {1} Blöcke kommt, und lassen erst ab, wenn du {2} Blöcke weg bist. Die Schwarzbärin droht viel und greift selten an.
+	A brown, black or polar she-bear often has one or two cubs with her. Brown and polar she-bears attack almost at once if you get closer to the cubs than {0} or {1} blocks, and only let go when you are {2} blocks away. The black she-bear threatens a lot and rarely attacks.
 Braunbär und Schwarzbär halten Winterruhe: Von Mitte Dezember bis gegen Ende Februar, gut neun Wochen, kommen keine neuen. Davor und danach sind sie unterwegs und meist hungrig. Der Eisbär ist immer da.
 	Brown and black bears hibernate: from mid-December until late February, a good nine weeks, no new ones appear. Before and after that they are about and usually hungry. The polar bear is always there.
 Wölfe
@@ -109,6 +125,24 @@ Taiga und nasse Tundra
 	taiga and wet tundra
 Tundra und kalter Wald
 	tundra and cold forest
+lichter Wald, kühl bis mild
+	open forest, cool to mild
+heißer, dichter Wald
+	hot, dense forest
+warmes, feuchtes Land
+	warm, wet land
+nasses, offenes Land, mild
+	wet, open land, mild
+kühler, dichter Wald
+	cool, dense forest
+warmes, trockenes Hochland
+	warm, dry highland
+warmes Land ohne dichten Wald
+	warm land without dense forest
+kaltes, trockenes Hochland
+	cold, dry highland
+feuchter Wald, kühl bis mild
+	moist forest, cool to mild
 Das Reh steht erst still, flieht spät und in Sprüngen und bleibt bald stehen, um zurückzusehen. Wer schleicht, kommt nah heran.
 	The roe deer stands still at first, flees late and in leaps, and soon stops to look back. If you sneak, you can get close.
 # {0} stag.Near:0, {1} stag.ChargesAt:0
@@ -119,8 +153,16 @@ Der Elch flieht nicht. Er grast weiter, droht ab {0} Blöcken und stößt den, d
 	The moose does not flee. It keeps grazing, threatens from {0} blocks and charges anyone who stays closer than {1}. The cow with a calf is the most dangerous.
 Rentiere ziehen in Herden und fliehen geschlossen hinter der ältesten Kuh.
 	Reindeer roam in herds and flee together behind the oldest cow.
-Ein Geweih tragen Rehbock, Hirsch und Elchbulle, beim Rentier auch die Kuh.
-	Roebuck, stag and moose bull have antlers, and among reindeer the cow does too.
+Ein Geweih tragen die Männchen, beim Rentier auch die Kuh. Nur dem Wasserreh fehlt es; der Bock hat dafür kleine Hauer.
+	Males carry antlers, and reindeer cows do too. Only the water deer has none; instead the buck has small tusks.
+Weitere Hirsche
+	More deer
+Sie fliehen vor dir. Axis- und Damhirsche ziehen in Rudeln und folgen einem Leittier.
+	They flee from you. Chital and fallow deer move in herds and follow a leader.
+Spießhirsch, Wasserreh und Pudu sind klein, leben allein und springen erst spät davon.
+	Brocket, water deer and pudu are small, live alone and only bolt late.
+Kein Hirsch vermehrt sich bei dir, auch nicht gefüttert.
+	No deer breeds for you, not even when fed.
 Wildschweine
 	Wild boars
 überall, wo es nicht heiß ist
@@ -138,6 +180,9 @@ Am Tag liegt die Rotte viel und bemerkt dich später, nachts ist sie auf den Bei
 # {0} warthog.FleesAt:0
 Das Warzenschwein rennt schon ab {0} Blöcken weit davon. In die Enge getrieben kämpft es fast sofort.
 	The warthog runs far away from as much as {0} blocks. When cornered it fights almost at once.
+# {0} river.Near:0, {1} river.ChargesAt:0
+Das Pinselohrschwein lebt im Regenwald und ist nachts unterwegs. Der Keiler droht ab {0} Blöcken und stößt ab {1}.
+	The red river hog lives in the rainforest and is out at night. The boar threatens from {0} blocks and charges from {1}.
 Wildschafe
 	Wild sheep
 Wiese, Hügel und Bergwald
@@ -163,6 +208,10 @@ mildes Hochgebirge
 	mild high mountains
 kalte Gipfel
 	cold peaks
+offene Tundra und Eis im hohen Norden
+	open tundra and ice in the far north
+kühles, offenes Hochland
+	cool, open highlands
 # {0} snow.Climbs
 Steinböcke, Schraubenziegen und Schneeziegen fliehen bergauf und springen {0} Blöcke hohe Felsstufen hinauf. Ein Wolf kommt dort nicht nach.
 	Ibex, markhor and mountain goats flee uphill and jump up rock steps {0} blocks high. A wolf cannot follow them there.
@@ -171,6 +220,11 @@ Mauern und Zäune halten sie auf wie andere Ziegen. Eingesperrte klettern auch n
 # {0} snow.Near:0, {1} snow.ChargesAt:0
 Die Schneeziege rennt nicht weg. Sie geht langsam beiseite, droht ab {0} Blöcken und stößt ab {1}.
 	The mountain goat does not run away. It walks aside slowly, threatens from {0} blocks and charges from {1}.
+# {0} Temper.RingAt:0, {1} muskox.Bull!.ChargesAt:0
+Moschusochsen weichen aus. Mit Kälbern oder gegen Wölfe stellen sich die Großen im Ring auf, sobald du näher als {0} Blöcke kommst. Der Bulle stößt ab {1} Blöcken.
+	Muskoxen move out of the way. With calves, or against wolves, the adults form a ring as soon as you come closer than {0} blocks. The bull charges from {1} blocks.
+Der Goldtakin ist groß und schwer, klettert aber wie ein Steinbock und flieht bergauf.
+	The golden takin is big and heavy, but it climbs like an ibex and flees uphill.
 Wildrinder
 	Wild cattle
 Wiese und Savanne, einzeln in der Heide
@@ -199,11 +253,15 @@ Tundra, Eis und kaltes Gebirge
 	tundra, ice and cold mountains
 milde Wiesen und Heiden
 	mild meadows and heaths
+heißes, trockenes Buschland
+	hot, dry scrubland
 Feldhase und Schneehase drücken sich flach an den Boden und warten, bis du fast auf sie trittst. Dann rennen sie los und schlagen Haken.
 	Brown hare and mountain hare press themselves flat to the ground and wait until you almost step on them. Then they dash off, zigzagging.
 Der Schneehase ist im Winter weiß, im ewigen Eis das ganze Jahr.
 	The mountain hare is white in winter, and all year round in the eternal ice.
 Wildkaninchen leben zu mehreren. Sie fliehen früh, aber nicht weit.
 	Wild rabbits live in groups. They flee early, but not far.
-Alle drei vermehren sich wie Nutztiere, wenn sie zweimal Gemüse gefressen haben und ein Rammler in der Nähe ist: nach 5 Tagen ein bis vier Junge.
-	All three breed like livestock once they have eaten vegetables twice and a buck is nearby: after 5 days, one to four young.
+Der Kaphase hat die längsten Löffel und lebt dort, wo es heiß und trocken ist.
+	The cape hare has the longest ears and lives where it is hot and dry.
+Alle vier vermehren sich wie Nutztiere, wenn sie zweimal Gemüse gefressen haben und ein Rammler in der Nähe ist: nach 5 Tagen ein bis vier Junge.
+	All four breed like farm animals once they have eaten vegetables twice and a buck is nearby: one to four young after 5 days.

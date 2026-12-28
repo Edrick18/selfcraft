@@ -165,7 +165,7 @@ public static partial class Models
         ];
     }
 
-    /// <summary>Was in der Destille ist: Wasser oben im Kühlfass, Wodka im Krug.</summary>
+    /// <summary>Was in der Destille ist: Wasser oben im Kühlfass, der Brand im Krug.</summary>
     private static void StillContents(List<ModelBox> list, ushort block, IReadOnlyList<ItemStack> items)
     {
         if (items.Count < Distilling.Slots) return;
@@ -174,8 +174,8 @@ public static partial class Models
         if (!cool.IsEmpty)
             parts.Add(new(11.8f, 1.8f, 5.6f, 15.2f, 2.4f + 6 * cool.Count / (float)Distilling.CoolLiters, 10.4f, BlockRegistry.TileStillWater));
         var spirit = items[Distilling.SpiritSlot];
-        if (!spirit.IsEmpty)
-            parts.Add(new(11.6f, -15.4f, 16, 15, -15 + 3.4f * spirit.Count / Distilling.SpiritLiters, 19.4f, BlockRegistry.TileBrewTop0 + 2));
+        if (!spirit.IsEmpty && Drinks.ByLiquid(spirit.Id) is { } drink)
+            parts.Add(new(11.6f, -15.4f, 16, 15, -15 + 3.4f * spirit.Count / Distilling.SpiritLiters, 19.4f, JuiceTop(drink)));
         list.AddRange(TurnBoxes(Facings.Of(block), parts));
     }
 

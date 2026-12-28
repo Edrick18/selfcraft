@@ -73,7 +73,9 @@ public static partial class Models
             LayStruck(m, OnItsBack(IsArrowhead(it.Id) ? Straight(body) : body), length, alone ? (8, 0, 8) : QuarterAt(slot), alone || single, it.Id * 7 + slot, sky, light);
             return;
         }
-        Pile(m, Laid(body, GoodsBody(SizedLike(it.Id))), 1, 1, slot * 7 + it.Id, 0, alone ? (8, 0, 8) : QuarterAt(slot), alone ? (15, 14, 15) : (7.4f, 9, 7.4f), alone ? 1 : 0.75f, sky, light,
+        // ein Falter liegt auch allein nicht blockgroß da, sondern etwa so groß, wie er flog
+        float most = Entities.Butterflies.SpeciesOf(it.Id) is not null ? 0.6f : alone ? 1 : 0.75f;
+        Pile(m, Laid(body, GoodsBody(SizedLike(it.Id))), 1, 1, slot * 7 + it.Id, 0, alone ? (8, 0, 8) : QuarterAt(slot), alone ? (15, 14, 15) : (7.4f, 9, 7.4f), most, sky, light,
             SizeOf(it.Id, true));
     }
 

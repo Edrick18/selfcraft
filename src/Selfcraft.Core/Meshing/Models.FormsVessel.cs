@@ -85,6 +85,7 @@ public static partial class Models
             return Content.ContentPacks.Of(Content.ContentId.Chemistry).FirstTile + Content.Chemistry.ChemistryTiles.Surface0 + fluid;
         if (id is ItemIds.BrineLiquid or ItemIds.BucketBrine) return LrTile(Larder.TileBrine);
         if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket) return Dyes.TileOf(Dyes.TileBath0, DyeItems.DyeIn(id)); // Färbebad
+        if (Content.GlazeIds.IsPinkFluid(id)) return Content.DecoPack.GlazeTile(GlazeTiles.PinkBath);
         if (id is ItemIds.LinseedOil or ItemIds.BucketLinseedOil) return StuffParts.Tile(StuffParts.LinseedOil);
         if ((Drinks.ByLiquid(id) ?? Drinks.ByBucket(id)) is { } drink) return VesselForms.DrinkSurface(drink);
         if ((HealingTinctures.ByLiquid(id) ?? HealingTinctures.ByBucket(id)) is { } brew)

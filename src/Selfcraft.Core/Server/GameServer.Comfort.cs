@@ -60,7 +60,7 @@ public sealed partial class GameServer
         void Count(BlockContainer c)
         {
             if (!ContainerRules.IsStore(c.Kind) && c.Kind is not (ContainerKind.GroundStorage or ContainerKind.Shelf or ContainerKind.ToolWall
-                    or ContainerKind.Showcase or ContainerKind.ArmorStand)) return;
+                    or ContainerKind.Showcase or ContainerKind.ArmorStand or ContainerKind.BookShelf or ContainerKind.ScrollRack)) return;
             foreach (var x in c.Slots)
                 if (!x.IsEmpty) count += x.Count;
         }

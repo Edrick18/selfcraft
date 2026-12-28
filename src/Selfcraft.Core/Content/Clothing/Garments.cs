@@ -66,7 +66,7 @@ namespace Selfcraft.Core.Items
             ItemIds.GrassCape or ItemIds.LinenCape or ItemIds.Poncho or ItemIds.FurWrap => ShoulderSlot,
             Content.Explore.ExploreIds.Glider => ShoulderSlot, // der Gleitschirm wird auf der Schulter getragen
             ItemIds.FaceCloth or ItemIds.SnowMask => FaceSlot,
-            _ => null,
+            _ => Content.DecoJewels.Slot(id), // Schmuck (Paket Deco): Hals, Handgelenk, Kopf
         };
 
         /// <summary>Ist das ein Kleidungsstück (es wärmt, nutzt sich ab und wird geflickt)? Rüstung und ihre Teile gehören nicht dazu.</summary>

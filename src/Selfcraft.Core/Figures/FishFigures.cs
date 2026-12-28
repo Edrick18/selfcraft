@@ -49,7 +49,7 @@ public static partial class FishFigures
         FishKind.Parrotfish => Parrotfish(),
         FishKind.Surgeonfish => Surgeonfish(),
         FishKind.Anemonefish => Anemonefish(),
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Fischart ohne Figur"),
+        _ => Late(kind),
     };
 
     // ---------------- Baukasten ----------------
@@ -58,7 +58,7 @@ public static partial class FishFigures
     private readonly record struct Cut(float At, float Top, float Bottom, float Width);
 
     /// <summary>Baut an einem Fisch der Länge <paramref name="length"/>; alle Maße in Fischlängen.</summary>
-    private sealed class Maker(float length, float finAt)
+    private sealed partial class Maker(float length, float finAt)
     {
         public readonly FigureBuilder B = new() { Texels = Texels };
         private Cut[] _cuts = [];
@@ -128,10 +128,10 @@ public static partial class FishFigures
         /// </summary>
         private float Settle(Side side, float at, Vector2[] shape)
         {
-            const float Apart = 0.0023f, Step = 0.0002f;
+            const float Apart = 0.0023f, Step = 0.0002f, Thinnest = 0.001f; // sehr dünne Schwanzstiele dürfen nicht durch die Mitte hindurch
             var near = _planes.Where(p => p.Side == side && MathF.Abs(p.At - at) < 0.03f && Meet(p.Shape, shape)).Select(p => p.At).ToArray();
             float free = at;
-            for (int i = 1; i < 200 && near.Any(n => MathF.Abs(n - free) < Apart); i++) free = at + (i / 2 + 1) * ((i & 1) == 0 ? -Step : Step);
+            for (int i = 1; i < 200 && (near.Any(n => MathF.Abs(n - free) < Apart) || side == Side.Right && free < Thinnest); i++) free = at + (i / 2 + 1) * ((i & 1) == 0 ? -Step : Step);
             _planes.Add((side, free, shape));
             return free;
         }

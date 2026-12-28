@@ -27,6 +27,7 @@ Die Baulisten sind `items.md` und `mechaniken.md` in `E:\selfcraft_tmp\vergleich
 | 17 | **gesperrt** (früher Klassen, `Classes`) | 23400–23599 | 18400–18599 | keine | 248 / 17 | 13400–13599 | 6700–6799 | `Content/Classes/` (leere Hülle) |
 | 18 | Welt und Modi (`Modes`) | 23600–23799 | 18600–18799 | `TileCount` | 248 / 18 | 13600–13799 | 6800–6899 | `Content/Modes/`, `game/content/Modes*.cs`, `en/pakete/modes.txt` |
 | 19 | Werkzeugköpfe (`Heads`) | 23800–23999 | 18800–18999 (ungenutzt) | keine | 248 / 19 | 13800–13999 | 6900–6999 | `Content/Heads/`, `en/pakete/heads.txt` |
+| 20 | Bauen und Deko (`Deco`) | 24000–24199 | 19000–19199 | `TileCount` | 248 / 20 | 14000–14199 | 7000–7099 | `Content/Deco/`, `en/pakete/deco.txt` |
 
 Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrücklicher Zahl eintragen):
 
@@ -80,6 +81,8 @@ Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrüc
 **Rezepte des Kerns:** 4100–4199 sind die Angleichungen an Vintage Story (bisher bis 4117 und 4120–4159 für Treppen und Halbblöcke aus dem Baustoff, `ShapeItems.FirstDirectRecipe`; 4160–4165 Teig je Getreide, 4170–4175 Brot in Scheiben schneiden). Rezept 9003: Eisenamboss mit Holzasche statt Pottasche.
 
 **Gegenstände des Kerns oberhalb der Pakete:** 24300–24399 gehören den Essensfunden (`Items/FareItems.cs`): 24300 Pökelgeflügel, 24301–24303 Raubtierfleisch (roh, gebraten, gepökelt), 24304 eingelegte Sojabohnen. 24305–24335 Mehl, Teig und Brot je Getreide (`Items/Breads.cs`). 24336–24337 Krüge mit Saft und Gegorenem. 24338 ausgelassenes Fett.
+
+**Teil Öfen (Wismutbronze, Ambosse, Gussformen, Bienenkorbofen):** Kern-Gegenstände 24500–24564 (Werkstoffe und Werkzeugköpfe aus Wismutbronze; 24598 nur als Schmiederezeptnummer) und 2764, Kern-Rezepte 14300–14370, Metall 22, Rüstungsstoff 12, Formarten 14–17. In `Ores`: Gegenstände 21248, 21262–21265 (Ambosshälften aus Meteoreisen und Stahl), 21300–21305 (Stielhammerköpfe), 21312–21354 und 21363–21367 (Wismutbronze), 21355–21362 (Ziegel des Bienenkorbofens), 21368–21375 (Gussformen); Blöcke 16350–16365 (Ambosse), 16370–16385 (Ofentür), 16386–16387 (offene Ofenklappe, kalt und glühend), 16390–16396 (Ziegelmauern); Rezepte 11270–11310, 11320–11323, 11330–11333, 11340–11349; Behälterart 217 (Bienenkorbofen). In `Protection`: 23005 und 23014, in `Tools`: 20604 und 20614 (Wismutbronze). Alle anderen Nummern sind unverändert, das Netzprotokoll bleibt 114.
 
 **Kern im Paketbereich:** Die Blöcke 18100–18109 sind das kleine Wasserrad im Bau (`Rotors.SmallStages`); Paket Schutz liefert sie nur, weil die Nummern in seinem Bereich liegen. 18110–18117 sind der Radleuchter mit ein bis acht Kerzen (`Lamps.ChandelierLitFrom`).
 

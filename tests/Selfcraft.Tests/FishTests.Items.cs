@@ -33,7 +33,7 @@ public static partial class FishTests
         Assert.Equal("Barsch (1 Filet)", ItemRegistry.Describe(Fish(FishKind.Perch)), "ein mittlerer heißt nur Barsch");
         Assert.True(!Fish(FishKind.Perch).SameKind(Fish(FishKind.Perch, FishItems.Big)), "verschieden große stapeln sich nicht");
         var ids = FishItems.Recipes().Select(r => (int)r.Id).Concat(Fishes.All.Select(f => (int)FishItems.CutRecipe(f.Kind))).ToList();
-        Assert.True(ids.Count == ids.Distinct().Count() && ids.All(i => i is >= 1620 and < 1660 or >= 3450 and < 3470), "Rezeptnummern der Gruppe");
+        Assert.True(ids.Count == ids.Distinct().Count() && ids.All(i => i is >= 1620 and < 1660 or >= 3450 and < 3470 || i >= FishItems.LateCutFrom && i < FishItems.LateCutFrom + Fishes.LateCount), "Rezeptnummern der Gruppe");
     }
 
     [Test]
@@ -125,7 +125,7 @@ public static partial class FishTests
     public static void EveryFishItemHasItsOwnShape()
     {
         var lengths = new Dictionary<FishKind, float>();
-        foreach (ushort id in FishItems.Ids)
+        foreach (ushort id in FishItems.All)
         {
             string name = ItemRegistry.Get(id).Name;
             var boxes = Models.ModernItem(id);
@@ -167,14 +167,14 @@ public static partial class FishTests
     {
         var kinds = Enum.GetValues<FishKind>();
         Assert.Equal(kinds.Length, Fishes.All.Length, "zu jeder Art eine Zeile");
-        Assert.Equal(kinds.Length + 3, FishItems.Ids.Distinct().Count(), "jede Art, Filets und Gräten haben ein Symbol");
+        Assert.Equal(kinds.Length + 3, FishItems.All.Distinct().Count(), "jede Art, Filets und Gräten haben einen Gegenstand");
         var (icons, tiles, recipes) = (new HashSet<int>(), new HashSet<int>(), CraftBook.For(ItemIds.RawFillet).ToDictionary(r => r.Recipe.Id, r => r.Recipe));
         foreach (var kind in kinds)
         {
             var def = Fishes.Get(kind);
             Assert.True(def.Kind == kind && Fishes.OfItem(def.Item) == def, $"{kind}: Zeile und Gegenstand gehören zusammen");
-            Assert.True(ItemIds.FishItemsFrom + (int)kind is < ItemIds.RawFillet, $"{kind}: vor den Filets");
-            Assert.True(ItemRegistry.Get(def.Item).Name == def.Name && FishItems.Ids.Contains(def.Item) && icons.Add(Modern.IconTile(def.Item)), $"{kind}: eigenes Symbol");
+            Assert.True((int)kind >= Fishes.LateFrom || def.Item < ItemIds.RawFillet, $"{kind}: vor den Filets");
+            Assert.True(ItemRegistry.Get(def.Item).Name == def.Name && FishItems.All.Contains(def.Item) && icons.Add(ItemRegistry.Get(def.Item).Tile), $"{kind}: eigenes Symbol");
             Assert.True(recipes.TryGetValue(FishItems.CutRecipe(kind), out var cut) && cut.Inputs.Contains(def.Item) && cut.Output.Id == ItemIds.RawFillet, $"{kind}: Rezept zum Zerlegen");
             Assert.True(Larder.JobFor(def.Item)?.Smoked == ItemIds.SmokedFish && Larder.DryJobFor(def.Item)?.Dried == ItemIds.DriedFish, $"{kind}: räuchern und trocknen");
             Assert.True(FightStyle.Of(kind) is not null, $"{kind}: kämpft an der Angel");
@@ -198,6 +198,6 @@ public static partial class FishTests
         int columns = table[0].Split('|').Length;
         foreach (var (fish, row) in Fishes.All.Zip(table.Skip(1)))
             Assert.True(row.StartsWith(fish.Name + "|") && row.Split('|').Length == columns && row.Split('|').All(c => c.Length > 0), row);
-        Assert.True(FishItems.Ids.All(id => FishItems.Help(id).Length > 20), "jeder Gegenstand hat einen Hilfetext");
+        Assert.True(FishItems.All.All(id => FishItems.Help(id).Length > 20), "jeder Gegenstand hat einen Hilfetext");
     }
 }

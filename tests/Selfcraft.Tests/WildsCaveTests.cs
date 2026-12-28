@@ -309,6 +309,8 @@ public static class WildsCaveTests
                     Interlocked.Increment(ref lime);
                 }
                 else if (root is BlockIds.Slate or BlockIds.Basalt or Rocks.Andesite) Assert.Equal(DripTone.Dark, tone, $"Farbe am {BlockRegistry.Get(root).Name}");
+                else if (root == Selfcraft.Core.Content.OreIds.Phyllite) // Phyllit liegt als Linse im Schiefer oder Gneis, der Tropfstein behält die Farbe des Wirts
+                    Assert.True(tone is DripTone.Dark or DripTone.Grey, $"Farbe am Phyllit: {tone}");
                 else if (BlockRegistry.IsRock(root)) Assert.Equal(DripTone.Grey, tone, $"Farbe am {BlockRegistry.Get(root).Name}");
                 if (++pillar >= 3 && BlockRegistry.IsRock(up)) Interlocked.Increment(ref columns);
             }

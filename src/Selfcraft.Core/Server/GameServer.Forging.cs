@@ -58,7 +58,7 @@ public sealed partial class GameServer
             if (Forging.SmithMetal(held.Id) is { } metalHeld && !Anvils.CanWork(tier, metalHeld))
             {
                 s.Conn.Send(new ChatMsg(ChatKind.Reply,
-                    $"Auf dem {Anvils.Name(tier)} lässt sich {Metals.Name(metalHeld)} nicht schmieden, dafür braucht es {Anvils.NeededFor(metalHeld)}."));
+                    $"Auf dem {BlockRegistry.Get(Anvils.Base(block)).Name} lässt sich {Metals.Name(metalHeld)} nicht schmieden, dafür braucht es {Anvils.NeededFor(metalHeld)}."));
                 return true;
             }
             c.Slots[ContainerRules.AnvilInputSlot] = on = held.WithCount(1);

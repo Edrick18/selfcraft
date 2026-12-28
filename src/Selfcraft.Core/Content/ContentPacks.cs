@@ -20,6 +20,7 @@ public static class ContentPacks
         new ClothingPack(), new WeatherPack(), new ChestsPack(), new ForagePack(), new WritingPack(), new ThrownPack(), new ProtectionPack(), new ExplorePack(), new ClassesPack(),
         new ModesPack(),
         new HeadsPack(),
+        new DecoPack(),
     ];
 
     /// <summary>Alle Pakete, in der Reihenfolge von <see cref="ContentId"/>.</summary>

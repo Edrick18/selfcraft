@@ -26,6 +26,32 @@ public static class ToolHeads
     public const ushort First = ItemIds.SecondRowFrom + (int)ContentId.Heads * ContentPacks.ItemsPerPack;
     public const int FirstRecipe = 10000 + (int)ContentId.Heads * ContentPacks.RecipesPerPack;
 
+    /// <summary>Die Rezepte der Köpfe, die der Kern führt (Metalle in der zweiten Reihe): ab hier je Art eines.</summary>
+    public const int CoreFirstRecipe = 14340;
+
+    /// <summary>Liegt der Kopf im Bereich des Pakets? Sonst gehört er zum Kernbereich (das neunte Metall passt nicht mehr in die 200 Plätze).</summary>
+    private static bool InPack(ushort head) => head >= First && head < First + ContentPacks.ItemsPerPack;
+
+    private static ushort IdOf(int metalIndex, ToolMaterial metal, int slot) =>
+        (ushort)(metal.FirstId >= ItemIds.SecondRowFrom ? ItemIds.BismuthBronzeHeads + slot : First + metalIndex * PerMetal + slot);
+
+    /// <summary>Die Köpfe der Liste, die im Paket liegen, mit ihrer Stelle in <see cref="All"/> (= ihrem Symbol).</summary>
+    internal static IEnumerable<(ushort Head, ushort Tool, ToolMaterial Metal, int Slot, int Index)> PackHeads() => Indexed().Where(h => InPack(h.Head));
+
+    private static IEnumerable<(ushort Head, ushort Tool, ToolMaterial Metal, int Slot, int Index)> Indexed() => All.Select((h, i) => (h.Head, h.Tool, h.Metal, h.Slot, i));
+
+    private static ItemDef Def((ushort Head, ushort Tool, ToolMaterial Metal, int Slot, int Index) h) =>
+        new(h.Head, $"head_{h.Metal.Key}_{h.Slot}", NameOf(h.Metal, h.Slot), ContentPacks.Of(ContentId.Heads).FirstTile + h.Index);
+
+    /// <summary>Die Köpfe außerhalb des Pakets; sie meldet der Kern an.</summary>
+    internal static IEnumerable<ItemDef> CoreDefs() => Indexed().Where(h => !InPack(h.Head)).Select(Def);
+
+    internal static IEnumerable<ItemDef> PackDefs() => PackHeads().Select(Def);
+
+    /// <summary>„Kopf auf Stiel“ für die Köpfe außerhalb des Pakets.</summary>
+    internal static IEnumerable<Recipe> CoreRecipes() => All.Where(h => !InPack(h.Head)).Select(h =>
+        new Recipe(CoreFirstRecipe + h.Slot, new ItemStack(h.Tool, 1), [h.Head, ItemIds.Stick]) { Shape = "#/#" });
+
     public static readonly IReadOnlyList<(ushort Head, ushort Tool, ToolMaterial Metal, int Slot)> All =
     [
         .. from m in Enumerable.Range(0, ToolMaterials.All.Count)
@@ -35,7 +61,7 @@ public static class ToolHeads
                : slot == Parts.Length ? ProspectItems.HammerMetals.Contains(metal.Metal) ? ProspectItems.HammerOf(metal.Metal) : (ushort)0
                : OreIds.PickMetals.Contains(metal.Metal) ? OreIds.Pick(metal.Metal) : (ushort)0
            where tool != 0
-           select ((ushort)(First + m * PerMetal + slot), tool, metal, slot),
+           select (IdOf(m, metal, slot), tool, metal, slot),
     ];
 
     private static readonly Dictionary<ushort, ushort> Heads = All.ToDictionary(h => h.Tool, h => h.Head);
@@ -60,7 +86,8 @@ public static class ToolHeads
     /// <summary>Im Raster: das Werkzeug übernimmt Hitze und Härtung seines Kopfes.</summary>
     internal static Recipe? OfHead(Recipe r, System.ReadOnlySpan<ItemStack> grid)
     {
-        if (r.Id < FirstRecipe || r.Id >= FirstRecipe + ContentPacks.RecipesPerPack) return null;
+        bool pack = r.Id >= FirstRecipe && r.Id < FirstRecipe + ContentPacks.RecipesPerPack;
+        if (!pack && (r.Id < CoreFirstRecipe || r.Id >= CoreFirstRecipe + PerMetal)) return null;
         foreach (var s in grid)
             if (!s.IsEmpty && ToolOf(s.Id) == r.Output.Id)
                 return r with { Output = r.Output with { Extra = s.Extra } };
@@ -85,10 +112,9 @@ public sealed class HeadsPack : ContentPack
         return (rgba[at], rgba[at + 1], rgba[at + 2], rgba[at + 3]);
     }
 
-    public override IEnumerable<ItemDef> Items() => ToolHeads.All.Select((h, i) =>
-        new ItemDef(h.Head, $"head_{h.Metal.Key}_{h.Slot}", ToolHeads.NameOf(h.Metal, h.Slot), FirstTile + i));
+    public override IEnumerable<ItemDef> Items() => ToolHeads.PackDefs();
 
-    public override IEnumerable<Recipe> Recipes() => ToolHeads.All.Select(h =>
+    public override IEnumerable<Recipe> Recipes() => ToolHeads.PackHeads().Select(h =>
         new Recipe(ToolHeads.FirstRecipe + h.Head - ToolHeads.First, new ItemStack(h.Tool, 1), [h.Head, ItemIds.Stick]) { Shape = "#/#" });
 
     public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(4, ToolHeads.All.Select(h => h.Head).ToArray())]; // Vintage Story: toolhead/*.json, vier je Feld

@@ -211,7 +211,7 @@ public static class MachiningItems
         _ => (Metals.IngotMetal(blank) ?? (ToolMaterials.Of(blank) is (var m, MaterialPart.Plate) ? m : null)) switch
         {
             Metal.Copper => ItemIds.SwarfCopper,
-            Metal.Bronze => ItemIds.SwarfBronze,
+            Metal.Bronze or Metal.BismuthBronze => ItemIds.SwarfBronze,
             Metal.Iron => ItemIds.SwarfIron,
             Metal.Steel => ItemIds.SwarfSteel,
             _ => 0,

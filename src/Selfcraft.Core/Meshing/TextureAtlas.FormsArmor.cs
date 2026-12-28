@@ -11,7 +11,7 @@ namespace Selfcraft.Core.Meshing;
 /// (<see cref="BlockRegistry.TileFormArmor0"/>) und sind keine Gegenstandssymbole, sondern Oberflächen für kleine Quader: sie sehen überall gleich aus, weil ein Quader nur
 /// einen Ausschnitt der Kachel zeigt (16 Pixel je Block, Ursprung an der Blockecke; die Kachel hat 32 × 32 Bildpunkte). Das Muster ist dasselbe wie das der Teile
 /// an der Figur und der Symbole (Kettenringe, runde Schuppen, geschnürte Lamellen, Nietköpfe auf Leinen, gesteppte Leinwand), damit ein Teil am Boden so aussieht wie getragen.
-/// <para>Die Metalle haben je vier Kacheln in der Reihenfolge Kupfer, Bronze, Eisen, Stahl: <c>Plate + m</c> und so weiter.</para>
+/// <para>Die Metalle haben je fünf Kacheln in der Reihenfolge Kupfer, Bronze, Eisen, Stahl, Wismutbronze: <c>Plate + m</c> und so weiter.</para>
 /// </summary>
 public static class ArmorFormTiles
 {
@@ -21,19 +21,23 @@ public static class ArmorFormTiles
     public const int PadLinen = 0, PadFur = 1, FurTrim = 2, Leather = 3, Strap = 4, Burnish = 5, Brass = 6, Dark = 7, Twine = 8, Bone = 9, CrestCloth = 10,
         CrestFur = 11, Linen = 12, Straw = 13, Grass = 14, Bast = 15, Sole = 16;
 
-    // Metalle: je vier Kacheln, Kupfer, Bronze, Eisen, Stahl
-    public const int Plate = 17, Chain = 21, Scale = 25, Lamella = 29, Brigandine = 33, Bright = 37, Shadow = 41;
+    // Metalle: je fünf Kacheln, Kupfer, Bronze, Eisen, Stahl, Wismutbronze (so viele und in der Folge von ArmorParts.AllMetals)
+    public const int Metals = 5;
+    public const int Plate = 17, Chain = 22, Scale = 27, Lamella = 32, Brigandine = 37, Bright = 42, Shadow = 47;
 
     /// <summary>So viele Kacheln werden gemalt; so viele reserviert <see cref="BlockRegistry.FormArmorTiles"/> höchstens.</summary>
-    public const int Hood = 45, GrassInner = 46, HoodEdge = 47, HoodInner = 48;
+    public const int Hood = 52, GrassInner = 53, HoodEdge = 54, HoodInner = 55;
 
     /// <summary>Imkerkleidung: helles, dicht gewebtes Leinen, der Schleier (ein Netz mit Löchern), weiches Handschuhleder.</summary>
-    public const int Canvas = 49, Veil = 50, Glove = 51;
+    public const int Canvas = 56, Veil = 57, Glove = 58;
 
     /// <summary>Paket Kleidung (<c>Content/Clothing/TextureAtlas.Clothing.cs</c>): Parka, Poncho, Holz und Bärenfelle.</summary>
-    public const int Parka = 52, Poncho = 53, MaskWood = 54, BrownPelt = 55, BlackPelt = 56, PolarPelt = 57, PeltSkin = 58, Wood = 59, WoodDark = 60;
+    public const int Parka = 59, Poncho = 60, MaskWood = 61, BrownPelt = 62, BlackPelt = 63, PolarPelt = 64, PeltSkin = 65, Wood = 66, WoodDark = 67;
 
-    public const int Count = 61;
+    /// <summary>Panda- und Sonnenbär: weißes Fell (das Schwarze ist <see cref="BlackPelt"/>), fast schwarzes Fell und der helle Halsfleck.</summary>
+    public const int PandaPelt = 68, SunPelt = 69, SunPatch = 70;
+
+    public const int Count = 71;
 
     /// <summary>Die Kachel Nummer <paramref name="k"/> (0 bis <see cref="Count"/> − 1) im Atlas.</summary>
     public static int Tile(int k) => BlockRegistry.TileFormArmor0 + k;
@@ -49,17 +53,17 @@ public static partial class TextureAtlas
         if (k >= ArmorFormTiles.Count) return null;
         if (k >= ArmorFormTiles.Plate && k < ArmorFormTiles.Hood)
         {
-            int m = (k - ArmorFormTiles.Plate) & 3;
-            var stuff = (ArmorStuff)((int)ArmorStuff.Copper + m);
-            return (ArmorFormTiles.Plate + ((k - ArmorFormTiles.Plate) & ~3)) switch
+            int m = (k - ArmorFormTiles.Plate) % ArmorFormTiles.Metals;
+            var stuff = ArmorParts.StuffOf(ArmorParts.AllMetals[m]);
+            return (k - m) switch
             {
                 ArmorFormTiles.Plate => ArmorPlate(stuff, x, y),
                 ArmorFormTiles.Chain => ArmorMail(stuff, x, y),
                 ArmorFormTiles.Scale => ScaleTexel(stuff, x, y, 4, 0),
                 ArmorFormTiles.Lamella => LamellaTexel(stuff, x, y, 4, 0),
                 ArmorFormTiles.Brigandine => ArmorBrigandine(stuff, x, y),
-                ArmorFormTiles.Bright => ArmorBright(ArmorParts.Metals_[m], x, y),
-                _ => ArmorShadow(ArmorParts.Metals_[m], x, y),
+                ArmorFormTiles.Bright => ArmorBright(ArmorParts.AllMetals[m], x, y),
+                _ => ArmorShadow(ArmorParts.AllMetals[m], x, y),
             };
         }
         return k switch

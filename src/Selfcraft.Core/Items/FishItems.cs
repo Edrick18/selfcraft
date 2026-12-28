@@ -8,7 +8,7 @@ public static partial class ItemIds
     public const ushort RawFillet = FishItemsFrom + 20, FriedFillet = FishItemsFrom + 21, FishBones = FishItemsFrom + 22;
 }
 
-/// <summary>Gegenstände, Rezepte (1620–1659, 3450–3469) und Kurztexte der Fische (<see cref="Fishes"/>). Mengen und Werte vorläufig.</summary>
+/// <summary>Gegenstände, Rezepte (1620–1659, 3450–3469, 14600–14646) und Kurztexte der Fische (<see cref="Fishes"/>). Mengen und Werte vorläufig.</summary>
 public static class FishItems
 {
     /// <summary>So viele Arten gab es zuerst: Ihre Symbole stehen vor Filet und Gräten, die der späteren dahinter.</summary>
@@ -16,9 +16,16 @@ public static class FishItems
 
     /// <summary>Alle Gegenstände der Gruppe; die Reihenfolge ist die ihrer Symbole, Neues nur hinten anfügen.</summary>
     public static readonly ushort[] Ids =
-        [.. Fishes.All.Take(FirstKinds).Select(f => f.Item), ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.FishBones, .. Fishes.All.Skip(FirstKinds).Select(f => f.Item)];
+        [.. Fishes.All.Take(FirstKinds).Select(f => f.Item), ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.FishBones,
+         .. Fishes.All.Take(Fishes.LateFrom).Skip(FirstKinds).Select(f => f.Item)];
+
+    /// <summary>Alle Gegenstände der Fische: <see cref="Ids"/> und die späteren Arten, deren Gegenstände das Paket Water hat.</summary>
+    public static readonly ushort[] All = [.. Ids, .. Fishes.All.Skip(Fishes.LateFrom).Select(f => f.Item)];
 
     private static int Icon(ushort id) => Modern.IconTile(id);
+
+    /// <summary>Das Symbol des ganzen Fischs: Die ersten Arten haben ihres in der Gruppe Fische, die späteren die Seitenansicht aus dem Paket Water.</summary>
+    public static int IconOf(FishDef fish) => (int)fish.Kind < Fishes.LateFrom ? Icon(fish.Item) : Meshing.FishPaint.FirstTile(fish.Kind) + Meshing.FishPaint.Side;
 
     // ---------------- Größe ----------------
 
@@ -60,7 +67,11 @@ public static class FishItems
 
 
     /// <summary>Unter dieser Rezeptnummer zerlegt ein Fertiger einen Fisch dieser Art; der Spieler tut es am Boden (<see cref="GroundWork"/>). Die ersten neun ab 1620, die späteren ab 3450, dort war mehr Platz.</summary>
-    public static ushort CutRecipe(FishKind kind) => (ushort)((int)kind < FirstKinds ? 1620 + (int)kind : 3450 + (int)kind - FirstKinds);
+    public static ushort CutRecipe(FishKind kind) => (ushort)((int)kind < FirstKinds ? 1620 + (int)kind
+        : (int)kind < Fishes.LateFrom ? 3450 + (int)kind - FirstKinds : LateCutFrom + (int)kind - Fishes.LateFrom);
+
+    /// <summary>Die Arten ab <see cref="Fishes.LateFrom"/> zählen ab hier (Kernbereich von Punkt 17).</summary>
+    public const int LateCutFrom = 14600;
 
     /// <summary>So viele Filets gibt dieser Fisch; große mehr, wenigstens eins.</summary>
     public static int FilletsOf(ItemStack fish)
@@ -77,11 +88,14 @@ public static class FishItems
 
     public static IEnumerable<ItemDef> Defs() =>
     [
-        .. Fishes.All.Select(f => new ItemDef(f.Item, $"fish_{f.Kind.ToString().ToLowerInvariant()}", f.Name, Icon(f.Item))),
+        .. Fishes.All.Take(Fishes.LateFrom).Select(f => new ItemDef(f.Item, KeyOf(f), f.Name, Icon(f.Item))),
         new(ItemIds.RawFillet, "raw_fillet", "Rohes Fischfilet", Icon(ItemIds.RawFillet), new FoodInfo(RawSatiety, FoodGroup.Protein)),
         new(ItemIds.FriedFillet, "fried_fillet", "Gebratenes Fischfilet", Icon(ItemIds.FriedFillet), new FoodInfo(FriedSatiety, FoodGroup.Protein)),
         new(ItemIds.FishBones, "fish_bones", "Gräten", Icon(ItemIds.FishBones)),
     ];
+
+    /// <summary>Der Schlüssel des ganzen Fischs.</summary>
+    public static string KeyOf(FishDef fish) => $"fish_{fish.Kind.ToString().ToLowerInvariant()}";
 
     public static IEnumerable<Recipe> Recipes() =>
     [
@@ -111,7 +125,7 @@ public static class FishItems
         FishKind.Parrotfish => "Mit seinem Schnabel schabt er an den Korallen. ",
         FishKind.Surgeonfish => "In Scharen weidet er das Riff ab. ",
         FishKind.Anemonefish => "Er bleibt bei seiner Seeanemone und versteckt sich darin. ",
-        _ => "",
+        _ => Fishes.Get(kind).Way is { Length: > 0 } way ? way + " " : "",
     };
 
     /// <summary>„Lebt in Seen und Flüssen“.</summary>

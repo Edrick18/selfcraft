@@ -69,6 +69,7 @@ public static partial class TextureAtlas
                 return (88 + light, 92 + light, 101 + light);
             }
             case 6 or 7 or 8 or 9 or 10 or 11: return DressedNewRock(rock - Rocks.Old, seed, x, y, cloud, fine, depth); // TextureAtlas.Rocks.cs
+            case >= Rocks.Grouped: return DressedStone(rock - Rocks.Grouped, seed, x, y, cloud, fine, depth); // TextureAtlas.Stone.cs
             default:
             {
                 double bubble = Hashing.Unit(seed, px, py, 5) < 0.04 ? -12 : Hashing.Unit(seed, px, py, 6) < 0.05 ? 12 : 0, light = cloud * 7 + fine * 4 + bubble;
@@ -79,7 +80,7 @@ public static partial class TextureAtlas
 
     /// <summary>Erdiger Mörtel in der Fuge, nah am Gestein: etwas dunkler als der Stein, nur neben Basalt etwas heller.</summary>
     private static readonly (int R, int G, int B)[] AshlarMortar = [(104, 98, 87), (112, 98, 88), (154, 142, 118), (152, 125, 92), (74, 71, 67), (86, 81, 74),
-        (110, 103, 95), (158, 152, 141), (82, 77, 74), (166, 161, 146), (110, 96, 80), (92, 78, 68)];
+        (110, 103, 95), (158, 152, 141), (82, 77, 74), (166, 161, 146), (110, 96, 80), (92, 78, 68), (166, 152, 124), (102, 98, 84)];
 
     /// <summary>
     /// Quadermauer: zwei Lagen von 16 Bildpunkten. In der oberen liegt eine Fuge auf der Blockgrenze, in der unteren geht ein Quader über sie hinweg; dieser ist in allen
@@ -107,7 +108,7 @@ public static partial class TextureAtlas
             return Tone(AshlarMortar[rock], grit * 6 + Value(seed + 3, px + 0.5, py + 0.5, 4) * 5 - (iy >= h ? 9 : 3));
 
         // jeder Stein anders hell und warm
-        double tone = (Hashing.Unit(seed, stone.Stone, 0, 2) - 0.5) * (rock >= Rocks.Old ? NewRockLook[rock - Rocks.Old].Spread : rock is 2 or 3 ? 50 : rock >= 4 ? 26 : 42), warm = (Hashing.Unit(seed, stone.Stone, 0, 3) - 0.5) * (rock is 1 or 2 or 3 or 10 or 11 ? 9 : 3);
+        double tone = (Hashing.Unit(seed, stone.Stone, 0, 2) - 0.5) * (rock >= Rocks.Old ? NewRockLook[rock - Rocks.Old].Spread : rock is 2 or 3 ? 50 : rock >= 4 ? 26 : 42), warm = (Hashing.Unit(seed, stone.Stone, 0, 3) - 0.5) * (rock is 1 or 2 or 3 or 10 or 11 or 12 ? 9 : 3);
         var (r, g, b) = DressedRock(rock, own * 13, ix + 0.5, iy + 0.5 + stone.Stone * 5, 0.8);
         double light = tone;
         int edge = System.Math.Min(System.Math.Min(ix, w - 1 - ix), System.Math.Min(iy, h - 1 - iy));
@@ -125,7 +126,7 @@ public static partial class TextureAtlas
     }
 
     /// <summary>Um wie viel der Schliff jedes Gestein dunkler macht (Reihenfolge von <see cref="Masonry.Rocks"/>).</summary>
-    private static readonly double[] PolishDeep = [0.9, 0.93, 0.92, 0.92, 0.9, 0.92, 0.92, 0.95, 0.9, 0.95, 0.92, 0.9];
+    private static readonly double[] PolishDeep = [0.9, 0.93, 0.92, 0.92, 0.9, 0.92, 0.92, 0.95, 0.9, 0.95, 0.92, 0.9, 0.93, 0.92];
 
     /// <summary>
     /// Polierter Stein: eine glatte Platte je Block mit feiner, umlaufender Fase, darin die Zeichnung des Gesteins. Ringsum gleich, damit der Flächenbau sie drehen darf.

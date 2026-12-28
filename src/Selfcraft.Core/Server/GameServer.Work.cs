@@ -218,7 +218,7 @@ public sealed partial class GameServer
         {
             case WorkResult.Done:
             {
-                var output = Workpieces.WithWood(w.Template!.Output, w.Kind);
+                var output = Content.GlazeIds.ByClay(Workpieces.WithWood(w.Template!.Output, w.Kind), w.Kind); // rote Fliesen aus rotem Ton
                 // Ton, der schon aus der Hand war und übrig ist (etwa weggenommene Würfel), kommt in ganzen Klumpen zurück
                 int spare = Workpieces.IsClay(w.Kind) ? w.ClayVoxels / Workpieces.VoxelsPerClay : 0;
                 RemoveWork(at);

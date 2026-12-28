@@ -35,6 +35,11 @@ public sealed class ForagePack : ContentPack
         yield return new(ForageIds.Conehat, "forage_conehat", "Bambushut", t + ForageArt.ConehatIcon, Armor: new ArmorInfo(ArmorPiece.Helmet, 0, 100, Warmth: 1, Cooling: 8));
         yield return new(ForageIds.LargeConehat, "forage_large_conehat", "Großer Bambushut", t + ForageArt.LargeConehatIcon,
             Armor: new ArmorInfo(ArmorPiece.Helmet, 0, 100, Warmth: 1, Cooling: 8));
+        yield return new(ForageIds.StinkDough, "forage_stink_dough", "Stinkköder aus Teig", t + ForageArt.StinkDoughIcon);
+        yield return new(ForageIds.StinkMeat, "forage_stink_meat", "Stinkköder aus Fleisch", t + ForageArt.StinkMeatIcon);
+        yield return new(ForageIds.StinkPoultry, "forage_stink_poultry", "Stinkköder aus Geflügel", t + ForageArt.StinkPoultryIcon);
+        yield return new(ForageIds.StinkBushmeat, "forage_stink_bushmeat", "Stinkköder aus Raubtierfleisch", t + ForageArt.StinkBushmeatIcon);
+        yield return new(ForageIds.StinkFish, "forage_stink_fish", "Stinkköder aus Fisch", t + ForageArt.StinkFishIcon);
     }
 
     public override IEnumerable<BlockDef> Blocks()
@@ -102,6 +107,7 @@ public sealed class ForagePack : ContentPack
 
     public override IEnumerable<ushort> WholeStacks() =>
     [
+        ForageIds.StinkDough, ForageIds.StinkMeat, ForageIds.StinkPoultry, ForageIds.StinkBushmeat, ForageIds.StinkFish,
         ForageIds.Grubs, ForageIds.Termites, ForageIds.BambooShootFood, ForageIds.ShootGreen, ForageIds.ShootBrown,
         ForageIds.RottenLogX, ForageIds.RottenLogZ, ForageIds.RottenStump,
         .. Enumerable.Range(ForageIds.MoundFrom, ForageIds.MoundEnd - ForageIds.MoundFrom).Select(i => (ushort)i),
@@ -113,6 +119,7 @@ public sealed class ForagePack : ContentPack
         ForageIds.BambooShootFood => (96, 60, 0.55),
         ForageIds.WaxedCheese => (8640, 192, 0.5),
         ForageIds.BlueCheese => (5400, 192, 0.5),
+        _ when StinkBait.Is(id) => (36, 24, 0.3), // Vintage Story (fishingbait)
         _ => null,
     };
 
@@ -132,6 +139,11 @@ public sealed class ForagePack : ContentPack
         ForageIds.BlueCheese => "Frischer Käse reift 14 Tage in einem Behälter in einer dunklen, kalten, offenen Höhle",
         ForageIds.Conehat or ForageIds.LargeConehat => "Aus Bambusstangen mit dem Messer geflochten; hält den Regen fast ganz ab",
         ForageIds.RottenLogX or ForageIds.RottenLogZ or ForageIds.RottenStump => "Liegt im Wald; beim Abbauen kommen Larven heraus",
+        ForageIds.StinkDough => $"Im Kochtopf: 1 l Wasser, 1 Fenchel oder Süßholz und 1 Teig je Portion ergeben {StinkBait.DoughYield} Köder",
+        ForageIds.StinkMeat => $"Im Kochtopf: 1 l Wasser, 1 Fenchel oder Süßholz und 1 Fleisch (roh oder gebraten) je Portion ergeben {StinkBait.MeatYield} Köder",
+        ForageIds.StinkPoultry => $"Im Kochtopf: 1 l Wasser, 1 Fenchel oder Süßholz und 1 Geflügel (roh oder gebraten) je Portion ergeben {StinkBait.PoultryYield} Köder",
+        ForageIds.StinkBushmeat => $"Im Kochtopf: 1 l Wasser, 1 Fenchel oder Süßholz und 1 Raubtierfleisch (roh oder gebraten) je Portion ergeben {StinkBait.BushmeatYield} Köder",
+        ForageIds.StinkFish => $"Im Kochtopf: 1 l Wasser, 1 Fenchel oder Süßholz und 1 Fischfilet (roh oder gebraten) je Portion ergeben {StinkBait.FishYield} Köder",
         _ when ForageIds.IsMound(id) => ForageIds.IsHarvested(id)
             ? "Ein ausgeräumter Hügel, er baut sich nach 108 Tagen wieder auf"
             : "Steht im warmen, trockenen Land; beim Abbauen kommen Termiten heraus",
@@ -140,11 +152,26 @@ public sealed class ForagePack : ContentPack
 
     public override string? Uses(ushort id) => id switch
     {
+        ItemIds.Fennel or ItemIds.Licorice => "Im Kochtopf mit Wasser und Teig, Fleisch oder Fisch zum Stinkköder",
         ItemIds.CheeseYoung => "Zu Blauschimmelkäse in einer dunklen, kalten, offenen Höhle, oder mit Bienenwachs zum gewachsten Laib",
         ItemIds.Beeswax => "Mit 4 frischen Käsen zum gewachsten Käselaib",
         ItemIds.BambooStakes => "Auch für Floß, Angelrute, Bogenrohling, Holzschild und Bambushüte",
         _ => null,
     };
+
+    public override IEnumerable<ProcessRecipe> Processes()
+    {
+        (ushort Base, ushort Bait, int Yield)[] made =
+        [
+            (Breads.Doughs[0], ForageIds.StinkDough, StinkBait.DoughYield), (ItemIds.RawMeat, ForageIds.StinkMeat, StinkBait.MeatYield),
+            (ItemIds.RawPoultry, ForageIds.StinkPoultry, StinkBait.PoultryYield), (ItemIds.RawBushmeat, ForageIds.StinkBushmeat, StinkBait.BushmeatYield),
+            (ItemIds.RawFillet, ForageIds.StinkFish, StinkBait.FishYield),
+        ];
+        foreach (var (basis, bait, yield) in made)
+            yield return new ProcessRecipe(ContainerKind.Campfire, basis, bait, 1, yield, ItemIds.CookingPot,
+                $"Kochtopf ins Feld „Garen“ stellen, Grundstoff, ebenso viele Fenchel (oder Süßholz) und je Portion 1 l Wasser dazu. "
+                + $"Kocht ab {Cooking.PotMinTemperature:0} °C, der Topf bleibt.", ItemIds.Fennel, 1);
+    }
 
     public override IEnumerable<LexiconPage> Pages() =>
     [
@@ -162,10 +189,14 @@ public sealed class ForagePack : ContentPack
             LexiconPart.Text("Morsche Stämme und Baumstümpfe liegen im Wald, darin stecken Larven. Termitenhügel stehen im warmen, trockenen Grasland. Beides "
                 + "macht satt, verdirbt aber schon nach wenigen Tagen. Ein ausgeräumter Hügel baut sich in 108 Tagen wieder auf; unter 8 °C ruht "
                 + "der Bau, bei Frost fängt er von vorn an."),
+            LexiconPart.Heading("Stinkköder"),
+            LexiconPart.Text($"Im Kochtopf mit 1 l Wasser, 1 Fenchel oder Süßholz und je Portion 1 Grundstoff: Teig und Fisch geben {StinkBait.DoughYield} Köder, "
+                + $"Fleisch und Geflügel {StinkBait.MeatYield}, Raubtierfleisch {StinkBait.BushmeatYield}. Fische riechen ihn und nehmen ihn viel lieber als ihr Lieblingsfutter. "
+                + "Aus Teig meiden ihn Hecht und Wels, der Thunfisch nimmt gar keinen. Er verdirbt nach wenigen Tagen."),
             LexiconPart.Heading("Bambus"),
             LexiconPart.Text("Neben Bambushainen wachsen Schösslinge; mit dem Messer geschnitten sind es Sprossen. Aus Bambusstangen werden Zäune, "
                 + "Floß, Angelrute, Bogenrohling, Holzschild und Hüte, die den Regen abhalten."),
-            LexiconPart.Show(ForageIds.BlueCheese, ForageIds.WaxedCheese, ForageIds.Grubs, ForageIds.Termites, ForageIds.BambooShootFood, ForageIds.LargeConehat)),
+            LexiconPart.Show(ForageIds.BlueCheese, ForageIds.WaxedCheese, ForageIds.Grubs, ForageIds.Termites, ForageIds.StinkMeat, ForageIds.BambooShootFood, ForageIds.LargeConehat)),
     ];
 
     // ---------------- Server ----------------

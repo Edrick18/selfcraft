@@ -18,7 +18,7 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
     public string Verb => Station switch
     {
         _ when Deed.Length > 0 => Deed,
-        ContainerKind.PitKiln => "brennen",
+        ContainerKind.PitKiln or ContainerKind.BeehiveKiln => "brennen",
         ContainerKind.FruitPress => "pressen",
         ContainerKind.Still => "brennen",
         ContainerKind.SaltPan => "sieden",
@@ -64,8 +64,8 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
             ItemIds.Tincture or ItemIds.HealingDraught or ItemIds.TinctureLiquid or ItemIds.HoneyTinctureLiquid or ItemIds.DraughtLiquid => "ansetzen",
             ItemIds.Leather => "gerben",
             ItemIds.MordantLinen => "beizen",
-            _ when DyeItems.KindOf(Output) == DyeItemKind.Bath => "ansetzen",
-            _ when DyeItems.KindOf(Output) == DyeItemKind.Linen => "färben",
+            _ when DyeItems.KindOf(Output) == DyeItemKind.Bath || Output == Content.GlazeIds.PinkBath => "ansetzen",
+            _ when DyeItems.KindOf(Output) == DyeItemKind.Linen || Output == Content.GlazeIds.PinkLinen || Content.GlazeIds.IsDyedLeather(Output) => "färben",
             ItemIds.BrineLiquid => "ansetzen",
             ItemIds.CuredMeat or ItemIds.CuredFish or ItemIds.CuredPoultry or ItemIds.CuredBushmeat => "pökeln",
             ItemIds.PickledVegetables or ItemIds.Sauerkraut or ItemIds.PickledSoybeans => "einlegen",
@@ -107,6 +107,7 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
     public ushort StationBlock => Station switch
     {
         ContainerKind.PitKiln => BlockIds.PitKiln,
+        ContainerKind.BeehiveKiln => Content.OreIds.KilnDoor,
         ContainerKind.Smelter => BlockIds.Smelter,
         ContainerKind.Bloomery => BlockIds.Bloomery,
         ContainerKind.Forge => BlockIds.Forge,
@@ -178,7 +179,7 @@ public static partial class ItemCatalog
         if (id is ItemIds.BrineLiquid or ItemIds.BucketBrine) return true; // Vorrat: Lake ebenso
         if (id is ItemIds.TanLiquid or ItemIds.BucketTan || Tanning.IsLiquid(id)) return true; // Schritt 3: Kalkwasser und Gerbbrühe gibt es nur im Eimer und Fass
         if (Content.Chemistry.ChemistryItems.FluidOf(id) >= 0) return true; // Paket Chemistry: Säure, Sulfat und Lösungen ebenso
-        if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket) return true; // Färbebad ebenso
+        if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket || Content.GlazeIds.IsPinkFluid(id)) return true; // Färbebad ebenso
         if (id is ItemIds.BucketLinseedOil or Content.Orchard.OrchardItems.BucketOliveOil) return false; // Öle haben keinen Becher: Der Eimer steht für alles
         if (Drinks.ByLiquid(id) is not null || Drinks.ByBucket(id) is not null) return true; // Getränke: Saft gibt es aus der Presse, im Eimer und Fass
         if (HealingTinctures.ByLiquid(id) is not null || HealingTinctures.ByBucket(id) is not null) return true; // Heilmittel: Tinkturen gibt es nur im Eimer und Fass
@@ -201,6 +202,7 @@ public static partial class ItemCatalog
         if (Forging.IsPiece(id)) return true; // angefangene Schmiedestücke gibt es nur vom Amboss
         if (!ItemRegistry.IsBlockId(id)) return false;
         if (Stowage.Is(id)) return !Stowage.Listed(id); // Paket Chests: Richtungen, rechte Hälfte, offene Kiste
+        if (Content.TrophyIds.IsLaidHay(id)) return true; // Paket Deko: liegende Heuballen nur in der Welt
         if (Content.WritingIds.IsSignpost(id)) return id != Content.WritingIds.Signpost; // Paket Writing: Teile mit Brettern nur in der Welt
         if (Content.ToolItems.IsWheel(id)) return id != Content.ToolItems.Wheel; // Paket Tools: die zweite Richtung
         if (TorchHolders.Of(id) is { } holder) return id != holder.First; // mit Fackel und in andere Richtungen nur in der Welt
@@ -238,7 +240,7 @@ public static partial class ItemCatalog
         return id is BlockIds.Air or BlockIds.Bedrock or BlockIds.CampfireLit or BlockIds.PitKilnLit
             or BlockIds.TallGrass or BlockIds.BerryBush or BlockIds.BerryBushRipe or BlockIds.Clay or BlockIds.RedClay
             or BlockIds.Peat or BlockIds.SparsePeat
-            or BlockIds.SmelterLit or BlockIds.BloomeryLit or BlockIds.ForgeLit or BlockIds.CementationFurnaceLit or BlockIds.CokeOvenDoorLit
+            or BlockIds.SmelterLit or BlockIds.BloomeryLit or BlockIds.ForgeLit or BlockIds.CementationFurnaceLit or BlockIds.CokeOvenDoorLit or Content.OreIds.OpenHatchLit or Content.OreIds.OpenHatch
             or BlockIds.BlastFurnaceLit or BlockIds.BlastHearthLit or BlockIds.FineryForgeLit or BlockIds.SteamEngineLit or BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.LeverOn or BlockIds.IrrigatorWet or BlockIds.StorageAlarmOn
             or BlockIds.GrapeVineRipe or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.StillBoiling
             or BlockIds.WildHive or BlockIds.SkepFull or Content.OreIds.StoneCoffinLit; // Getränke, Teil 5: nur in der Welt
@@ -360,25 +362,26 @@ public static partial class ItemCatalog
             int cost = Casting.CastUnits(shape);
             int nuggets = (cost + Casting.UnitsPerNugget - 1) / Casting.UnitsPerNugget;
             ushort mold = Metals.Mold(shape);
+            int made = Casting.ResultCount(shape);
             if (Metals.CastResult(shape, Metal.Copper) is var cu and not 0)
-                yield return new ProcessRecipe(ContainerKind.Casting, ItemIds.CopperNugget, cu, nuggets, 1, mold,
+                yield return new ProcessRecipe(ContainerKind.Casting, ItemIds.CopperNugget, cu, nuggets, made, mold,
                     $"{cost} Einheiten Kupfer (ein Brocken {Casting.UnitsPerNugget}, ein Barren {Casting.UnitsPerIngot}). " + how);
             if (Metals.CastResult(shape, Metal.Tin) is var sn and not 0)
-                yield return new ProcessRecipe(ContainerKind.Casting, ItemIds.Cassiterite, sn, nuggets, 1, mold,
+                yield return new ProcessRecipe(ContainerKind.Casting, ItemIds.Cassiterite, sn, nuggets, made, mold,
                     $"{cost} Einheiten Zinn (ein Zinnstein {Casting.UnitsPerNugget}); Zinn schmilzt schon bei 232 °C. " + how);
             if (Metals.CastResult(shape, Metal.Bronze) is var bz and not 0)
                 yield return shape == MoldShape.Ingot
-                    ? new ProcessRecipe(ContainerKind.Casting, ItemIds.CopperNugget, bz, 18, 1, mold,
+                    ? new ProcessRecipe(ContainerKind.Casting, ItemIds.CopperNugget, bz, 18, made, mold,
                         "Bronze: Kupfer und Zinn zusammen in den Tiegel, 18 Kupferbrocken auf 2 Zinnsteine (8 bis 12 % Zinn). " + how)
-                    : new ProcessRecipe(ContainerKind.Casting, Metals.Ingot(Metal.Bronze), bz, (cost + Casting.UnitsPerIngot - 1) / Casting.UnitsPerIngot, 1, mold,
+                    : new ProcessRecipe(ContainerKind.Casting, Metals.Ingot(Metal.Bronze), bz, (cost + Casting.UnitsPerIngot - 1) / Casting.UnitsPerIngot, made, mold,
                         $"{cost} Einheiten Bronze (ein Barren {Casting.UnitsPerIngot}). " + how);
-            if (shape == MoldShape.Ingot) // der zweite Weg zu Bronze; steht bei allen drei Zutaten
+            if (shape == MoldShape.Ingot) // Wismutbronze; steht bei allen drei Zutaten
                 foreach (var (part, count) in new[] { (ItemIds.CopperNugget, Casting.BismuthBronzeCopper), (ItemIds.Sphalerite, Casting.BismuthBronzeZinc), (ItemIds.Bismuthinite, Casting.BismuthBronzeBismuth) })
-                    yield return new ProcessRecipe(ContainerKind.Casting, part, Metals.Ingot(Metal.Bronze), count, 1, mold, MineralItems.BronzeNote + how);
+                    yield return new ProcessRecipe(ContainerKind.Casting, part, Metals.Ingot(Metal.BismuthBronze), count, 1, mold, MineralItems.BronzeNote + how);
             foreach (var m in ToolMaterials.Added) // Barren aus Brocken stehen beim Paket Erze (Processes), nicht Barren aus Barren
                 if (m.Castable && shape != MoldShape.Ingot && Metals.CastResult(shape, m.Metal) is var own and not 0)
                     yield return new ProcessRecipe(ContainerKind.Casting, Metals.Ingot(m.Metal), own, (cost + Casting.UnitsPerIngot - 1) / Casting.UnitsPerIngot,
-                        1, mold, $"{cost} Einheiten {m.Name} (ein Barren {Casting.UnitsPerIngot}), nicht mit anderen Metallen mischen. " + how);
+                        made, mold, $"{cost} Einheiten {m.Name} (ein Barren {Casting.UnitsPerIngot}), nicht mit anderen Metallen mischen. " + how);
             if (Metals.CastResult(shape, Metal.CastIron) is var ci and not 0)
                 yield return new ProcessRecipe(ContainerKind.Casting, ItemIds.PigIron, ci, (cost + Casting.UnitsPerIngot - 1) / Casting.UnitsPerIngot, 1, mold,
                     $"Gusseisen: Roheisen in den Tiegel ({Casting.UnitsPerIngot} Einheiten je Stück, nicht mit anderen Metallen mischen), "
@@ -419,6 +422,15 @@ public static partial class ItemCatalog
         yield return new ProcessRecipe(ContainerKind.Still, ItemIds.CupBeer, ItemIds.CupVodka, Distilling.BeerPerSpirit, 1, ItemIds.Cup,
             $"Destille auf eine brennende Feuerstelle setzen, Bier in den Kessel und Wasser ins Kühlfass gießen: je {Distilling.BeerPerSpirit} l "
             + "Bier tropft 1 l Wodka in die Vorlage (ohne Wasser doppelt so viel Bier). Mit dem Tonbecher Rechtsklick auf die Destille.");
+
+        // Obstbrände: ebenso wird jeder Obstwein in der Destille zu seinem Brand
+        foreach (var d in Drinks.All.Where(d => d.Distils != 0 && d.Liquid != ItemIds.BeerLiquid))
+        {
+            var brandy = Drinks.ByLiquid(d.Distils)!;
+            yield return new ProcessRecipe(ContainerKind.Still, d.Cup, brandy.Cup, Distilling.BeerPerSpirit, 1, ItemIds.Cup,
+                $"{d.Name} in den Kessel und Wasser ins Kühlfass gießen: je {Distilling.BeerPerSpirit} l tropft 1 l {brandy.Name} in die Vorlage "
+                + "(ohne Wasser doppelt so viel Wein). Mit dem Tonbecher Rechtsklick auf die Destille.");
+        }
 
         // Heilmittel: Kräutertinktur und Heiltrank, Schritt für Schritt im Fass und dann mit dem Tonbecher geschöpft
         foreach (var p in HealingTinctures.Processes()) yield return p;
@@ -735,7 +747,7 @@ public static partial class ItemCatalog
     /// Gibt es das Ding, das man auch herstellen kann, fertig in der Welt (auflesen, abbauen, ernten, erbeuten), und nennt <see cref="Source"/> die Stelle?
     /// CraftingTests rechnet es für alle Dinge nach.
     /// </summary>
-    public static bool AlsoFound(ushort id) => id is ItemIds.Stick or ItemIds.Firewood or ItemIds.ReedStalk or ItemIds.Honeycomb or ItemIds.Sulfur or ItemIds.Lime
+    public static bool AlsoFound(ushort id) => id is ItemIds.Stick or ItemIds.Firewood or ItemIds.ReedStalk or ItemIds.DryGrass or ItemIds.Honeycomb or ItemIds.Sulfur or ItemIds.Lime
                                                    or ItemIds.CopperNugget or ItemIds.MalachiteChunk or ItemIds.Cassiterite
                                                    or ItemIds.IronOreChunk or ItemIds.LimoniteChunk or ItemIds.MagnetiteChunk
                                                    or ItemIds.Sphalerite or ItemIds.Bismuthinite or ItemIds.Pyrite or ItemIds.Cerussite
@@ -949,10 +961,11 @@ public static partial class ItemCatalog
         if (Forging.HeatMetal(id) is { } rolled && Forging.SmithMetal(id) is null)
             parts.Add($"Walzen: in der Esse (Feld „Erhitzen“) auf mindestens {Forging.WorkableFrom(rolled):0} °C bringen und ins Walzwerk legen");
         if (Anvils.Is(id) && id == Anvils.Base(id))
-            parts.Add(Anvils.Tier(id) switch
+            parts.Add(Anvils.Of(id) switch
             {
-                Anvils.Copper => "Schmiedet Kupfer und Bronze; für Eisen braucht es einen Bronze-, für Stahl einen Eisenamboss. Gegossen in der Ambossform aus 900 Einheiten Kupfer",
-                Anvils.Bronze => "Schmiedet Kupfer, Bronze und Eisen; für Stahl braucht es einen Eisenamboss. Gegossen in der Ambossform aus 900 Einheiten Bronze",
+                { Tier: Anvils.Copper } => $"Schmiedet Kupfer und Bronze; für Eisen braucht es einen Bronze-, für Stahl einen Eisenamboss. Gegossen in der Ambossform aus {Casting.AnvilUnits} Einheiten Kupfer",
+                { Tier: Anvils.Bronze } bronze => $"Schmiedet Kupfer, Bronze und Eisen; für Stahl braucht es einen Eisenamboss. Gegossen in der Ambossform aus {Casting.AnvilUnits} Einheiten {Metals.Name(bronze.Metal)}",
+                { Metal: Metal.MeteoricIron or Metal.Steel } forged => $"Schmiedet alle Metalle, auch Stahl und Blasenstahl. Unter- und Oberteil aus {Metals.Name(forged.Metal)} am Eisenamboss schmieden und verschweißen",
                 _ => "Schmiedet alle Metalle, auch Stahl und Blasenstahl",
             });
         if (Anvils.Is(id) && id == Anvils.Base(id))

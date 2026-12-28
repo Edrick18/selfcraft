@@ -2,6 +2,10 @@ Abgestorbener Steckling
 	Dead cutting
 An diesem Holz wächst nichts an.
 	Nothing will take on this wood.
+Ananasbrand
+	Pineapple brandy
+Apfelbrand
+	Apple brandy
 Apfelsaft
 	Apple juice
 Apfelwein
@@ -13,6 +17,8 @@ Baum|Jahresmittel|erfriert unter
 # {0} d.Name
 Becher {0}
 	Cup of {0}
+Beerenbrand
+	Berry brandy
 Beim Ansehen sagt der Baum, wie weit er ist. Im Gewächshaus ist es wärmer.
 	Look at a tree to see how far along it is. In a greenhouse it is warmer.
 Birnbaum
@@ -35,6 +41,8 @@ Birnen
 	Pears
 Birnenblüten
 	Pear blossoms
+Birnenbrand
+	Pear brandy
 Birnensaft
 	Pear juice
 Birnenwein
@@ -63,6 +71,8 @@ Brotfruchtstamm
 	Breadfruit trunk
 Brotfruchtwein
 	Breadfruit wine
+Brotfruchtwodka
+	Breadfruit vodka
 Brotfrüchten
 	Breadfruit
 cherry
@@ -119,6 +129,8 @@ Granatapfelbaum-Steckling
 	Pomegranate tree cutting
 Granatapfelblüten
 	Pomegranate blossoms
+Granatapfelbrand
+	Pomegranate brandy
 Granatapfellaub
 	Pomegranate foliage
 Granatapfellaub mit jungen Früchten
@@ -179,6 +191,8 @@ Kirschbaumstamm
 	Cherry trunk
 Kirschblüten
 	Cherry blossoms
+Kirschbrand
+	Cherry brandy
 Kirsche
 	Cherry
 Kirschen
@@ -201,6 +215,8 @@ Litschibaum-Steckling
 	Lychee tree cutting
 Litschiblüten
 	Lychee blossoms
+Litschibrand
+	Lychee brandy
 Litschilaub
 	Lychee foliage
 Litschilaub mit jungen Litschis
@@ -229,6 +245,8 @@ Mangobaum-Steckling
 	Mango tree cutting
 Mangoblüten
 	Mango blossoms
+Mangobrand
+	Mango brandy
 Mangolaub
 	Mango foliage
 Mangolaub mit jungen Mangos
@@ -289,6 +307,8 @@ Orangenbaumstamm
 	Orange trunk
 Orangenblüten
 	Orange blossoms
+Orangenbrand
+	Orange brandy
 Orangenlaub
 	Orange foliage
 Orangenlaub mit grünen Orangen
@@ -311,6 +331,8 @@ Pfirsichbaum-Steckling
 	Peach tree cutting
 Pfirsichblüten
 	Peach blossoms
+Pfirsichbrand
+	Peach brandy
 Pfirsichen
 	Peaches
 Pfirsichlaub
@@ -383,6 +405,8 @@ So weit wächst kein Ast mehr.
 	No branch grows that far out.
 Stecklinge und Veredeln
 	Cuttings and grafting
+Traubenbrand
+	Grape brandy
 Zu nah an einem anderen Obstbaum.
 	Too close to another fruit tree.
 # {0} v.Tree, {1} days

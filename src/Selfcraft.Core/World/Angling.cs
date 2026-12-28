@@ -149,9 +149,27 @@ public static class Angling
         ItemIds.RawMeat or ItemIds.RawPoultry or ItemIds.RawBushmeat or ItemIds.RawCrab or ItemIds.FrogLegs or ItemIds.Jelly => BaitKind.Meat,
         ItemIds.RawMussel => BaitKind.Worm, // weich und klein wie ein Wurm
         ItemIds.RawFillet => BaitKind.SmallFish,
+        Content.Forage.ForageIds.StinkDough => BaitKind.StinkDough,
+        _ when Content.Forage.StinkBait.Is(item) => BaitKind.StinkMeat, // Fleisch, Geflügel, Raubtier, Fisch: dieselbe Sorte Gestank
         ItemIds.CopperSpinner => BaitKind.Spinner,
         ItemIds.BronzeSpinner => BaitKind.BronzeSpinner,
         _ => Fishes.OfItem(item) is { Length: <= SmallFishLength } ? BaitKind.SmallFish : BaitKind.None,
+    };
+
+    public static bool IsStink(BaitKind bait) => bait is BaitKind.StinkMeat or BaitKind.StinkDough;
+
+    /// <summary>So viel lieber nimmt ein Fisch einen Stinkköder als sein Lieblingsfutter (vorläufig, Claude).</summary>
+    public const double StinkPull = 1.5;
+
+    /// <summary>
+    /// Mag diese Art den Köder? Stinkköder nehmen wie in Vintage Story alle, den aus Teig nur die Friedlicheren: Hecht und Wels nicht. Der Thunfisch
+    /// nimmt wie die großen Räuber des Meers gar keinen.
+    /// </summary>
+    public static bool Likes(FishDef fish, BaitKind bait) => bait switch
+    {
+        BaitKind.StinkMeat => fish.Kind != FishKind.Tuna,
+        BaitKind.StinkDough => fish.Kind is not (FishKind.Tuna or FishKind.Pike or FishKind.Catfish),
+        _ => System.Array.IndexOf(fish.Likes, bait) >= 0,
     };
 
     /// <summary>Kunstköder: Er wird nicht gefressen und lockt nur in Bewegung.</summary>
@@ -179,7 +197,7 @@ public static class Angling
         (FishKind.Catfish, var bright) => bright ? 0.08 : 0.15,
         (FishKind.Mackerel, var bright) => bright ? 1 : 0.8,
         (FishKind.Tuna, var bright) => bright ? 0.6 : 0.9,
-        _ => 0,
+        (_, var bright) => bright ? Fishes.Get(fish).Chase.Copper : Fishes.Get(fish).Chase.Bronze,
     } : 0;
 
     /// <summary>So schnell sinkt ein Blinker, wenn man innehält, und so schnell steigt er beim Einholen (Blöcke je Sekunde).</summary>
@@ -190,21 +208,25 @@ public static class Angling
     /// trauen sich an den dicken Haken kaum heran.
     /// </summary>
     public static double GroundTaste(FishDef fish, double size) =>
-        (FishHabitat.IsBottom(fish.Kind) ? 1.8 : fish.Kind == FishKind.Carp ? 1.4 : 0.45) * System.Math.Clamp((size - 0.85) / 0.15, 0.1, 3);
+        (FishHabitat.IsBottom(fish.Kind) ? 1.8 : fish.Kind is FishKind.Carp or FishKind.GrassCarp ? 1.4 : 0.45) * System.Math.Clamp((size - 0.85) / 0.15, 0.1, 3);
 
     // ---------------- Was am Haken hängt ----------------
 
     /// <summary>
-    /// Was am Schwimmer zu sehen ist, in einer Zahl für das Netz: die Bits 0 bis 6 der Köder; hängt ein Fisch zappelnd an der Schnur, zusätzlich ab
-    /// Bit 8 die Art + 1 (ihr fünftes Bit ist Bit 7) und ab Bit 12 die Größe in Zehnteln über 0,6.
+    /// Was am Schwimmer zu sehen ist, in einer Zahl für das Netz: die Bits 0 bis 4 der Köder; hängt ein Fisch zappelnd an der Schnur, zusätzlich ab
+    /// Bit 8 die Art + 1 (ihr fünftes bis siebtes Bit sind Bit 7, 6 und 5) und ab Bit 12 die Größe in Zehnteln über 0,6.
     /// </summary>
     public static ushort LookOf(BaitKind bait, FishKind? fish, double size) =>
-        (ushort)((int)bait | (fish is { } k ? ((int)k + 1 & 15) << 8 | ((int)k + 1 >> 4) << 7 | System.Math.Clamp((int)System.Math.Round((size - 0.6) * 10), 0, 15) << 12 : 0));
+        (ushort)((int)bait | (fish is { } k
+            ? ((int)k + 1 & 15) << 8 | ((int)k + 1 & 16) << 3 | ((int)k + 1 & 32) << 1 | ((int)k + 1 & 64) >> 1
+              | System.Math.Clamp((int)System.Math.Round((size - 0.6) * 10), 0, 15) << 12
+            : 0));
 
-    public static BaitKind BaitIn(int look) => (BaitKind)(look & 0x7F);
+    public static BaitKind BaitIn(int look) => (BaitKind)(look & 0x1F);
 
     public static (FishKind Kind, double Size)? CatchIn(int look) =>
-        (look >> 8 & 15 | (look >> 7 & 1) << 4) is > 0 and var k ? ((FishKind)(k - 1), System.Math.Round(0.6 + (look >> 12 & 15) * 0.1, 1)) : null;
+        (look >> 8 & 15 | (look & 0x80) >> 3 | (look & 0x40) >> 1 | (look & 0x20) << 1) is > 0 and var k
+            ? ((FishKind)(k - 1), System.Math.Round(0.6 + (look >> 12 & 15) * 0.1, 1)) : null;
 
     // ---------------- Regenwürmer ----------------
 

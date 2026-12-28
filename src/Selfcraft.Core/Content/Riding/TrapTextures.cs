@@ -66,6 +66,8 @@ public static class TrapTextures
             15 => Shade(patch < 0.3 ? 0x33271E : 0x5B4838, fine),          // Hyänenwelpe
             16 => Shade(patch < 0.25 ? 0xF0EADB : 0xC69C69, fine),         // Gazellenkitz
             17 => Shade(spot ? 0xF0E4C8 : 0xAD8057, fine),                 // Wapitikalb: getupft
+            18 => Shade(patch < 0.25 ? 0x9A6A45 : 0x6E3F26, fine),         // Pudu
+            19 => Shade(patch < 0.2 ? 0xD8C49C : 0xB18A58, fine),          // Wasserreh
             _ => Shade(patch < 0.22 ? 0xD6CDBB : 0x54382A, fine),          // Kalb
         };
     }

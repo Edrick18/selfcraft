@@ -187,6 +187,7 @@ public static class Decor
         BlockIds.Sapling or BlockIds.TreeSeedling => ItemIds.OakSeed,
         _ when TreeSeeds.IsSapling(block) || TreeSeeds.IsSeedling(block) => TreeSeeds.SeedOf(TreeSeeds.KindOf(block)!.Value),
         >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds => block,
+        >= Content.WildFlowers.First and < Content.WildFlowers.First + Content.WildFlowers.Count => block,
         BlockIds.Fern or BlockIds.BigLeaf or BlockIds.Bromeliad or BlockIds.BarrelCactus or BlockIds.PricklyPear => block,
         BlockIds.Heather or BlockIds.Broom or BlockIds.CottonGrass or BlockIds.SilverGrass => block,
         _ => Mushrooms.Of(block) is { OnTrunk: false } shroom ? shroom.Id : (ushort)0,

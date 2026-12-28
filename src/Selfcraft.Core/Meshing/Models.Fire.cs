@@ -102,14 +102,33 @@ public static partial class Models
     /// Brenngrube die vier Plätze (Viertel; große Stücke allein in der Mitte), auf der Feuerstelle der Topf oder Tiegel über dem Holz
     /// oder etwas am Spieß. Quader in Pixeln von der Blockecke.
     /// </summary>
-    public static IReadOnlyList<ModelBox> Shown(ushort block, IReadOnlyList<ItemStack> items) =>
-        // gegen Flimmern auch gegen das Modell des Blocks darunter (beide in Pixeln von der Blockecke)
-        Separate(ShownRaw(block, items), 4, 0, FacesIn(FixedPart(block), 4, 0));
+    public static IReadOnlyList<ModelBox> Shown(ushort block, IReadOnlyList<ItemStack> items)
+    {
+        // gegen Flimmern auch gegen das Modell des Blocks darunter (beide in Pixeln von der Blockecke); ein ausgestopfter Fisch an der
+        // Halterung um die Blockmitte, wie er geschnitzt ist (siehe ItemForm)
+        float around = Content.TrophyIds.IsMount(block) && items.Count > 0 && Content.TrophyIds.IsStuffed(items[0].Id) ? -8 : 0;
+        return Separate(ShownRaw(block, items), 4, around, FacesIn(FixedPart(block), 4, around));
+    }
 
     private static IReadOnlyList<ModelBox> ShownRaw(ushort block, IReadOnlyList<ItemStack> items)
     {
         var list = new List<ModelBox>();
         if (ContainerRules.KindOf(block) == ContainerKind.ArmorStand) return list; // die Teile zeichnet das Spiel in den Formen der Figur
+        if (Content.DecoShelf.Is(block))
+        {
+            DecoShelfShown(list, block, items); // Paket Deco (Content/Deco/Models.Shelf.cs)
+            return list;
+        }
+        if (Content.TrophyIds.IsFigurehead(block))
+        {
+            FigureShown(list, block, items); // Paket Deko
+            return list;
+        }
+        if (Content.TrophyIds.IsMount(block))
+        {
+            TrophyShown(list, block, items); // Paket Deko
+            return list;
+        }
         if (Stowage.Is(block))
         {
             StowageShown(list, block, items); // Paket Chests
@@ -286,8 +305,10 @@ public static partial class Models
     private static IEnumerable<ModelBox> Large(ItemStack it)
     {
         if (it.Id is ItemIds.RawBrick or ItemIds.Brick) return Bricks(it.Count, it.Id == ItemIds.RawBrick ? BlockRegistry.TileClay : BlockRegistry.TileFiredClay);
+        if (Content.OreIds.IsKilnBrick(it.Id)) return Bricks(it.Count, Content.KilnTiles.TileOf(it.Id));
         if (it.Id is ItemIds.RawFireBrick or ItemIds.FireBrick) return Bricks(it.Count, it.Id == ItemIds.RawFireBrick ? BlockRegistry.TileFireClayFace : BlockRegistry.TileFireBrickFace);
         if (it.Id is ItemIds.RawRoofTile or ItemIds.RoofTile) return RoofTileStack(it.Count, it.Id == ItemIds.RawRoofTile ? BlockRegistry.TileClay : Modern.Tile(ModernGroup.Roofing, 27));
+        if (Content.GlazeIds.IsTileItem(it.Id)) return GlazeStack(it.Count, it.Id);
         return Piece(it.Id);
     }
 

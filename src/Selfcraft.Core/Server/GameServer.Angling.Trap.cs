@@ -62,7 +62,7 @@ public sealed partial class GameServer
             }
             hours -= need;
             c.Progress = _rng.NextDouble() * 0.8 - 0.4; // mal kommt der nächste früher, mal später
-            if (kind == BaitKind.Meat || _rng.NextDouble() < 0.5) // Krebse kommen vor allem zu Fleisch
+            if (kind is BaitKind.Meat or BaitKind.StinkMeat || _rng.NextDouble() < 0.5) // Krebse kommen vor allem zu Fleisch
                 if (_rng.NextDouble() < Angling.TrapCrab && CrabsAt(c.Pos))
                 {
                     c.Slots[free] = new ItemStack(ItemIds.RawCrab, 1);
@@ -94,7 +94,8 @@ public sealed partial class GameServer
         return WaterCreatures.Suits(WaterCreatures.Home(EntityKind.Crayfish), water, depth, mean) || WaterCreatures.Suits(WaterCreatures.Home(EntityKind.ShoreCrab), water, depth, mean);
     }
 
-    private static double TrapShare(FishDef fish, BaitKind bait) => fish.Share * (Array.IndexOf(fish.Likes, bait) >= 0 ? 1 : Angling.TrapDislike);
+    private static double TrapShare(FishDef fish, BaitKind bait) =>
+        fish.Share * (!Angling.Likes(fish, bait) ? Angling.TrapDislike : Angling.IsStink(bait) ? Angling.StinkPull : 1);
 
     /// <summary>Kleine Fische, die im Wasser um diese Reuse leben können; keine in Pfützen, Gräben und unter Eis.</summary>
     private List<FishDef> TrapFish(BlockPos pos)

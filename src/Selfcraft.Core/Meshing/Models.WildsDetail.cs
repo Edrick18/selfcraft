@@ -63,7 +63,7 @@ public static partial class Models
     }
 
     /// <summary>Rückt ein Modell in die Mitte und verkleinert es, bis es in einen Block passt.</summary>
-    private static IReadOnlyList<ModelBox> Shrunk(IReadOnlyList<ModelBox> boxes)
+    internal static IReadOnlyList<ModelBox> Shrunk(IReadOnlyList<ModelBox> boxes)
     {
         var m = new MeshData();
         Emit(m, boxes, 0, 0, 0, 1, 0);

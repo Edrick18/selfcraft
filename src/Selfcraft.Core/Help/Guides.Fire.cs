@@ -88,11 +88,11 @@ public static partial class Lexicon
         foreach (ushort id in new[] { ItemIds.Firewood, ItemIds.PeatPiece, ItemIds.Lignite, ItemIds.Coal, ItemIds.Charcoal, ItemIds.Coke })
             kilnRows.Add($"{NameOf(id)}|{FireRules.KilnHours(id):0}");
         var firedRows = new List<string> { "Roh|gebrannt" };
-        foreach (ushort id in new[]
-                 {
+        foreach (ushort id in (ushort[])
+                 [
                      ItemIds.RawBowl, ItemIds.RawCup, ItemIds.RawCookingPot, ItemIds.RawCrock, ItemIds.RawVessel, ItemIds.RawBrick, ItemIds.RawFireBrick,
-                     ItemIds.RawRoofTile, ItemIds.RawCrucible, ItemIds.RawWashPan, ItemIds.RawOilLamp, ItemIds.RawFlowerPot, ItemIds.RawFlowerBowl, MetalData.RawMold(MoldShape.Ingot),
-                 })
+                     ItemIds.RawRoofTile, ItemIds.RawCrucible, ItemIds.RawWashPan, ItemIds.RawOilLamp, ItemIds.RawFlowerPot, ItemIds.RawFlowerBowl, MetalData.RawMold(MoldShape.Ingot), .. Content.GlazeIds.RawTiles,
+                 ])
             firedRows.Add($"{NameOf(id)}|{NameOf(FireRules.Fired(id))}");
 
         yield return new LexiconPage("guide:brenngrube", Fire, "Brenngrube und Meiler",
@@ -100,7 +100,7 @@ public static partial class Lexicon
             P.Heading("Brenngrube: Ton brennen"),
             P.List(
                 "Grab ein Loch, einen Block tief. Alle vier Seiten und der Boden müssen fest und nicht brennbar sein (kein Holz, Laub oder Pflanzen), darüber Luft.",
-                $"Stell die rohen Tonsachen mit Umschalt + Rechtsklick auf den Grubenboden. Platz: 4 kleine Stücke, 2 Barrenformen, 1 großes (Vorratsgefäß oder andere Form), {FireRules.KilnBatch(ItemIds.RawBrick)} Ziegel oder {RoofingItems.TilesPerPit} Dachziegel. Liegt mehr auf dem Haufen, nimm erst etwas weg.",
+                $"Stell die rohen Tonsachen mit Umschalt + Rechtsklick auf den Grubenboden. Platz: 4 kleine Stücke, 2 Barrenformen, 1 großes (Vorratsgefäß oder andere Form), {FireRules.KilnBatch(ItemIds.RawBrick)} Ziegel, {RoofingItems.TilesPerPit} Dachziegel oder {Content.GlazeIds.TilesPerPit} Fliesen. Liegt mehr auf dem Haufen, nimm erst etwas weg.",
                 "Mit leerer Hand nimmt ein Rechtsklick das Letzte zurück.",
                 $"Dann nacheinander mit Umschalt + Rechtsklick: {FireRules.KilnGrass} Trockengras (je {FireRules.KilnGrassStep}), {FireRules.KilnSticks} Stöcke (je {FireRules.KilnSticksStep}) und {FireRules.KilnFuel} Brennstoff ({FireRules.KilnFuelLarge} mit einem Vorratsgefäß), alles von einer Sorte. Anthrazit zündet dort nicht.",
                 $"Anzünden: Feuerbohrer oder Fackel in der Hand, rechte Taste {FireRules.IgniteSecondsKiln:0} Sekunden halten.",
@@ -127,7 +127,7 @@ public static partial class Lexicon
                 $"Ein Brand wandert höchstens {FireRules.BlazeReach} Blöcke weit. Regen löscht ihn unter freiem Himmel, Wasser daneben sofort.",
                 "Löschen: Rechtsklick mit einem Eimer Wasser löscht alle Flammen ringsum, der Eimer ist danach leer. Einzelne Flammen schlägst du mit der linken Taste aus oder deckst sie mit einem Block zu.",
                 "Wer in den Flammen steht, verliert Leben. Schlafende weckt ein Brand in der Nähe."),
-            P.See("guide:klopfen", "guide:feuerstelle", "guide:tiegel", "guide:oefen", "guide:kochtopf", "guide:vorraete"),
+            P.See("guide:klopfen", "guide:feuerstelle", "guide:tiegel", "guide:oefen", "guide:bienenkorbofen", "guide:kochtopf", "guide:vorraete"),
         ],
         [
             BlockIds.PitKiln, BlockIds.PitKilnLit, BlockIds.KilnGrass, BlockIds.KilnSticks, BlockIds.GroundStorage, BlockIds.FirewoodPile,
@@ -135,6 +135,43 @@ public static partial class Lexicon
             .. Variants(BlockIds.CharcoalLayer, Charring.Layers), .. Variants(BlockIds.Blaze, Blazes.States), ItemIds.Charcoal, ItemIds.RawVessel,
             ItemIds.RawBrick, ItemIds.RawFireBrick, ItemIds.RawBowl, ItemIds.RawCup, ItemIds.RawCookingPot, ItemIds.RawCrock, ItemIds.Brick, ItemIds.FireBrick,
             ItemIds.RawRoofTile,
+        ]);
+
+        // ---------------- Bienenkorbofen ----------------
+        (int Y, string With)[] layers =
+        [
+            (-1, "neun Feuerziegelroste in der Mitte, darunter je ein Haufen Brennstoff"), (0, "vorn die Ofentür, hinten und an den Seiten je eine Ofenklappe"),
+            (1, "obere Türhälfte; innen frei oder Roste als Regal"), (2, "innen frei"), (3, "in der Mitte der Schlot"), (4, "in der Mitte der Schlot"),
+        ];
+        var layerRows = new List<string> { "Lage von unten|Mauern|dazu" };
+        for (int i = 0; i < layers.Length; i++)
+            layerRows.Add($"{i + 1}|{BeehiveKiln.Layout.Count(c => c.Y == layers[i].Y && c.What == BeehiveKiln.Cell.Wall)}|{layers[i].With}");
+        var shadeRows = new List<string> { "offene Klappen|blauer Ton|roter Ton" };
+        for (int open = 0; open < Selfcraft.Core.Content.OreIds.BlueClayBricks.Length; open++)
+            shadeRows.Add($"{open}|{NameOf(Selfcraft.Core.Content.OreIds.BlueClayBricks[open])}|{NameOf(Selfcraft.Core.Content.OreIds.RedClayBricks[open])}");
+
+        yield return new LexiconPage("guide:bienenkorbofen", Fire, "Bienenkorbofen",
+        [
+            P.Text("Ein großer Brennofen für viel Tonzeug auf einmal. Wie viele Klappen beim Fertigwerden offen stehen, gibt den Ziegeln ihren Farbton."),
+            P.Heading("So baust du ihn"),
+            P.List(
+                "Innen ist er drei mal drei Felder groß, die Ecken bleiben leer. Die Ofentür setzt du von außen mit Blick in den Ofen.",
+                $"Er braucht {BeehiveKiln.WallCount} Feuerziegelmauern oder Schamottemauern, neun Feuerziegelroste, drei Koksofentüren als Ofenklappen und die Ofentür."),
+            P.Table([.. layerRows]),
+            P.Heading("So brennst du"),
+            P.List(
+                "Stell die rohe Ware mit Umschalt + Rechtsklick auf die Bodenroste. Mit Rosten in der dritten Lage gibt es eine zweite Etage.",
+                $"Unter jeden Bodenrost gehören {BeehiveKiln.FuelPerSpot} Stück Feuerholz, Torf oder Kohle, als Haufen oder Holzstapel. So viele verbrennen je Rost.",
+                $"Anzünden: Feuerbohrer oder Fackel an einen Bodenrost oder einen Haufen, rechte Taste {FireRules.IgniteSecondsFire:0} Sekunden halten. Dann die Ofentür schließen.",
+                "Er brennt so lange wie die Brenngrube mit demselben Brennstoff. Steht die Tür offen, ruht der Brand.",
+                "Rechtsklick auf eine Ofenklappe öffnet oder schließt sie. Umschalt + Rechtsklick auf die Ofentür sagt, wie es steht."),
+            P.Table([.. shadeRows]),
+            P.Text("Alles andere Tonzeug brennt darin wie in der Grube."),
+            P.See("guide:brenngrube", "guide:oefen"),
+        ],
+        [
+            Selfcraft.Core.Content.OreIds.KilnDoor, Selfcraft.Core.Content.OreIds.RawRedBrick, .. Selfcraft.Core.Content.OreIds.ColoredBricks,
+            .. Variants(Selfcraft.Core.Content.OreIds.BrickWall0, Selfcraft.Core.Content.OreIds.ColoredBricks.Length),
         ]);
 
         // ---------------- Kochtopf und Ernährung ----------------
@@ -364,7 +401,7 @@ public static partial class Lexicon
         {
             var source = Drinks.All.FirstOrDefault(o => o.Ferments == d.Liquid);
             string from = source is not null ? $"{source.Name} im Fass, {source.Hours / 24:0} Tage"
-                : d.Distilled ? "Bier in der Destille"
+                : d.Distilled ? $"{Drinks.All.First(o => o.Distils == d.Liquid).Name} in der Destille"
                 : $"{d.FruitCount} × {NameOf(d.Fruit)} in der Obstpresse{(d.FruitLiters > 1 ? $" geben {d.FruitLiters} Liter" : " je Liter")}";
             drinkRows.Add($"{d.Name}|{from}|{(d.Alcohol == 0 ? "–" : d.Distilled ? "stark" : "leicht")}");
         }
@@ -408,11 +445,12 @@ public static partial class Lexicon
             P.Heading("Destille"),
             P.Recipes(BlockIds.Still),
             P.List(
-                "Auf eine Feuerstelle setzen. Rechtsklick mit Eimer: Bier in den Kessel, Wasser in das Kühlfass.",
-                $"Solange das Feuer darunter brennt, destilliert sie: {Distilling.SecondsPerLiter:0} Sekunden je Liter. {Distilling.BeerPerSpirit} Liter Bier geben 1 Liter Wodka; ohne Kühlwasser nur halb so viel.",
-                "Mit Becher oder leerem Eimer holst du den Wodka heraus. Rechtsklick mit leerer Hand zeigt den Stand."),
+                "Auf eine Feuerstelle setzen. Rechtsklick mit Eimer: Bier oder Obstwein in den Kessel, Wasser in das Kühlfass.",
+                $"Solange das Feuer darunter brennt, destilliert sie: {Distilling.SecondsPerLiter:0} Sekunden je Liter. {Distilling.BeerPerSpirit} Liter geben 1 Liter: Bier Wodka, ein Obstwein seinen Obstbrand, Brotfruchtwein Brotfruchtwodka; ohne Kühlwasser nur halb so viel.",
+                "Im Kessel und in der Vorlage steht immer nur eine Sorte. Für eine andere erst leeren.",
+                "Mit Becher oder leerem Eimer holst du den Brand heraus. Rechtsklick mit leerer Hand zeigt den Stand."),
             P.Heading("Alkohol"),
-            P.Text($"Alkohol steigt zu Kopf, die Sicht schwankt. Er verfliegt in bis zu {Vitals.SoberSeconds / 60:0} Minuten. Wodka ist stärker und nährt nicht, Met gibt nur Sättigung."),
+            P.Text($"Alkohol steigt zu Kopf, die Sicht schwankt. Er verfliegt in bis zu {Vitals.SoberSeconds / 60:0} Minuten. Wodka und Obstbrände sind stärker und nähren nicht, Met gibt nur Sättigung."),
             P.See("guide:bienen", "guide:heilen", "guide:ackerbau", "guide:herden", "guide:backofen", "guide:bauen", "guide:vorraete"),
         ],
         [

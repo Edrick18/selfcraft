@@ -14,13 +14,18 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Game;
 
-/// <summary>Probelauf des Pakets „Reiten und Fallen“: die Fallen (Schritt „Fallen“), Zähmen und Reiten (Schritt „Reiten“).</summary>
+/// <summary>
+/// Probelauf des Pakets „Reiten und Fallen“: die Fallen (Schritt „Fallen“), Zähmen und Reiten (Schritt „Reiten“), Medaillon, Sozius-Sitz, Laterne und
+/// Knochenflöte (Schritt „Reiterzeug“) und die Obstbrände (Schritt „Brand“).
+/// </summary>
 public partial class Probe
 {
     partial void RidingSteps(List<(string Step, Func<GameSession, Task> Run)> steps)
     {
         steps.Add(("Fallen", TrapsLook));
         steps.Add(("Reiten", RidingLook));
+        steps.Add(("Reiterzeug", RidingExtrasLook));
+        steps.Add(("Brand", BrandyLook));
     }
 
     private static void LookAt(GameSession s, Vec3d at)
@@ -159,6 +164,244 @@ public partial class Probe
         if (s.LexiconScreen.PageId != "guide:fallen") Fail("Lexikonseite Fallen fehlt");
         if (s.LexiconScreen.Overflow() is { } problem) Fail($"Lexikon Fallen: {problem}");
         s.LexiconScreen.Close();
+        await Seconds(0.3);
+    }
+
+    private async Task RidingExtrasLook(GameSession s)
+    {
+        var server = s.Server!;
+        var feet = await Paddock(s, 11, 16, 12);
+        Vec3d Spot(double side, double ahead, double up) => new(feet.X + 0.5 + side, feet.Y + up, feet.Z + 0.5 + ahead);
+        void Stand(Vec3d at) => s.Player.Body.Position = at;
+        Vec3d Beast(int id) => server.AnimalPositionForTest(id) ?? throw new Exception("das Reittier ist weg");
+        (Vec3d Ahead, Vec3d Right) Frame3(int id)
+        {
+            double yaw = s.Client.Entities[id].Yaw;
+            return (new Vec3d(-Math.Sin(yaw), 0, -Math.Cos(yaw)), new Vec3d(Math.Cos(yaw), 0, -Math.Sin(yaw)));
+        }
+        async Task LookFromSide(int id, double side, double ahead, string shot, double atAhead = 0, double atUp = 1.1)
+        {
+            var (front, right) = Frame3(id);
+            Stand(Beast(id) + right * side + front * ahead);
+            await Seconds(0.5);
+            LookAt(s, Beast(id) + front * atAhead + new Vec3d(0, atUp, 0));
+            await Seconds(0.6);
+            Shot(shot);
+        }
+        async Task Use(int id, int slot, Func<bool> done, string what)
+        {
+            var (_, right) = Frame3(id);
+            Stand(Beast(id) + right * 2.2);
+            s.Client.SelectSlot(slot);
+            await Seconds(0.4);
+            LookAt(s, Beast(id) + new Vec3d(0, 1.0, 0));
+            await Seconds(0.3);
+            await Click();
+            await Until(done, 5, what);
+        }
+
+        int deer = server.SpawnAnimalForTest(EntityKind.Wapiti, Livestock.Female, Spot(0, -4, 0));
+        server.MakeMountForTest(deer, Tack.Saddle | Tack.Bridle | Tack.Tamed);
+        await Until(() => s.Client.Entities.ContainsKey(deer) && s.Entities.TackShown(deer) != Tack.None, 5, "das Reittier mit Sattel");
+
+        server.ClearInventoryForTest("Probe");
+        server.SetSlotForTest("Probe", 0, new ItemStack(Tacks.Pillion, 1));
+        server.SetSlotForTest("Probe", 1, new ItemStack(Tacks.Medal(3), 1));
+        server.SetSlotForTest("Probe", 2, new ItemStack(Lamps.ByKey("iron_lantern").First, 1));
+        server.SetSlotForTest("Probe", 3, new ItemStack(Tacks.Flute, 1));
+        await Until(() => s.Client.Inventory[3].Id == Tacks.Flute, 5, "Zeug im Inventar");
+        await Use(deer, 0, () => (server.MountForTest(deer)!.Value.Tack & Tack.Pillion) != 0, "Sozius-Sitz angelegt");
+
+        // zu zweit: Bernd lenkt, die Probe sitzt hinten
+        var bernd = GameClient.Connect("127.0.0.1", server.Port, "Bernd", TimeSpan.FromSeconds(10));
+        var carla = default(GameClient);
+        var drive = default(MountInput);
+        ulong before = Time.GetTicksMsec();
+        void Poll()
+        {
+            bernd.Poll(_ => { });
+            carla?.Poll(_ => { });
+            ulong now = Time.GetTicksMsec();
+            bernd.Ride(drive, Math.Min(0.1, (now - before) / 1000.0));
+            before = now;
+        }
+        async Task Join(GameClient who, string name)
+        {
+            var near = Beast(deer) + new Vec3d(1.6, 0, 0);
+            server.RunCommand($"/tp {(int)Math.Floor(near.X)} {feet.Y} {(int)Math.Floor(near.Z)} {name}");
+            await Until(() => who.Entities.ContainsKey(deer), 8, $"{name} sieht das Tier");
+            await Seconds(1);
+        }
+        GetTree().ProcessFrame += Poll;
+        try
+        {
+            await Join(bernd, "Bernd");
+            bernd.UseMount(deer, false);
+            await Until(() => bernd.MountId == deer, 5, "Bernd lenkt");
+            s.Client.SelectSlot(8);
+            var (_, right) = Frame3(deer);
+            Stand(Beast(deer) + right * 2.0);
+            await Seconds(0.6);
+            LookAt(s, Beast(deer) + new Vec3d(0, 1.0, 0));
+            await Seconds(0.3);
+            await Click();
+            await Until(() => s.Client.PillionId == deer, 5, "hinten aufgesessen");
+            await Seconds(1);
+            s.Player.Body.Yaw = bernd.MountBody.Yaw;
+            s.Player.Body.Pitch = -0.4;
+            await Seconds(0.4);
+            Shot("zeug_1_sozius_blick");
+            drive = new MountInput(1, 0.6f, false, false);
+            await Seconds(1.2);
+            s.Player.Body.Pitch = -0.05; // geradeaus: am Vordermann vorbei
+            Shot("zeug_1_sozius_im_trab");
+            drive = default;
+            await Seconds(1);
+            s.Client.LeaveMount();
+            await Until(() => s.Client.PillionId == 0, 5, "hinten abgestiegen");
+
+            carla = GameClient.Connect("127.0.0.1", server.Port, "Carla", TimeSpan.FromSeconds(10));
+            await Join(carla, "Carla");
+            carla.UseMount(deer, false);
+            await Until(() => carla.PillionId == deer, 5, "Carla sitzt hinten");
+            server.MoveAnimalForTest(deer, Spot(0, -3, 0));
+            await Seconds(1);
+            await LookFromSide(deer, 3.4, 0, "zeug_2_zu_zweit_seite", atUp: 1.3);
+            await LookFromSide(deer, 2.4, -2.6, "zeug_2_zu_zweit_hinten", atUp: 1.3);
+            carla.LeaveMount();
+            bernd.LeaveMount();
+            await Seconds(0.8);
+        }
+        finally
+        {
+            GetTree().ProcessFrame -= Poll;
+            bernd.Dispose();
+            carla?.Dispose();
+        }
+
+        // Medaillon und Laterne mit echtem Klick, dann von allen Seiten
+        server.MoveAnimalForTest(deer, Spot(0, -4, 0));
+        await Seconds(1);
+        await Use(deer, 1, () => (server.MountForTest(deer)!.Value.Tack & Tack.Medallion) != 0, "Medaillon angelegt");
+        await Use(deer, 2, () => (server.MountForTest(deer)!.Value.Tack & Tack.Lantern) != 0, "Laterne angelegt");
+        s.Client.SelectSlot(8);
+        await Seconds(1);
+        await LookFromSide(deer, 3.0, 0, "zeug_3_seite");
+        await LookFromSide(deer, 0.5, 2.0, "zeug_3_stirn", atAhead: 0.9, atUp: 1.65);
+        await LookFromSide(deer, 1.4, 1.9, "zeug_3_hals", atAhead: 0.7, atUp: 1.4);
+        await LookFromSide(deer, 1.8, -2.0, "zeug_3_hinten");
+        s.Client.SendChat("/zeit 23");
+        await Seconds(2);
+        await LookFromSide(deer, 4.0, 2.5, "zeug_4_nacht_laterne", atUp: 0.6);
+        s.Client.SendChat("/zeit 11");
+        await Seconds(1);
+
+        // Karte: groß, klein, und am Rand der kleinen
+        server.MoveAnimalForTest(deer, Spot(8, -12, 0));
+        Stand(Spot(0, 4, 0));
+        s.Player.Body.Yaw = 0;
+        await Until(() => s.Client.MountMark is { } m && Math.Abs(m.X - (feet.X + 8.5)) < 2, 8, "Zeichen auf der Karte");
+        s.SetMapOpen(true);
+        await Seconds(2);
+        Shot("zeug_5_karte");
+        s.SetMapOpen(false);
+        bool mini = s.MiniMap.Shown;
+        s.MiniMap.Shown = true;
+        await Seconds(1.5);
+        Shot("zeug_5_minikarte");
+        server.MoveAnimalForTest(deer, Spot(150, -90, 0));
+        await Until(() => s.Client.MountMark is { } m && m.X > feet.X + 100, 8, "weit weg");
+        await Seconds(1);
+        Shot("zeug_5_minikarte_rand");
+        s.MiniMap.Shown = mini;
+
+        // Flöte: mit echtem Klick blasen, es kommt gelaufen
+        server.MoveAnimalForTest(deer, Spot(0, -14, 0));
+        Stand(Spot(0, 2, 0));
+        s.Client.SelectSlot(3);
+        await Seconds(1);
+        LookAt(s, Beast(deer) + new Vec3d(0, 1.0, 0));
+        await Seconds(0.4);
+        Shot("zeug_6_floete_vorher");
+        await Click();
+        await Until(() => (Beast(deer) - s.Player.Body.Position).Length < Mounts.CallStop + 1, 30, "das Tier kommt zur Flöte");
+        await Seconds(0.8);
+        LookAt(s, Beast(deer) + new Vec3d(0, 1.0, 0));
+        await Seconds(0.3);
+        Shot("zeug_6_floete_da");
+
+        // Sinnbilder, Fenster am Tier und Lexikon
+        server.ClearInventoryForTest("Probe");
+        ushort[] icons = [Tacks.Medal(0), Tacks.Medal(1), Tacks.Medal(2), Tacks.Medal(3), Tacks.Flute, Tacks.Pillion, Tacks.SturdyPillion, Tacks.Saddle];
+        for (int i = 0; i < icons.Length; i++) server.SetSlotForTest("Probe", i, new ItemStack(icons[i], 1));
+        await Until(() => s.Client.Inventory[icons.Length - 1].Id == icons[^1], 5, "Sinnbilder im Inventar");
+        s.Client.SelectSlot(8);
+        s.Client.UseMount(deer, true);
+        await Until(() => s.Client.Container is { Kind: ContainerKind.SaddleBags }, 5, "Sattelzeug offen");
+        await Seconds(1);
+        Shot("zeug_7_fenster");
+        s.SetInventoryOpen(false);
+        await Seconds(0.3);
+        s.LexiconScreen.Open("guide:reiten");
+        await Seconds(0.8);
+        if (s.LexiconScreen.Overflow() is { } problem) Fail($"Lexikon Reiten: {problem}");
+        s.LexiconScreen.ScrollForProbe(430);
+        await Seconds(0.5);
+        Shot("zeug_8_lexikon_1");
+        s.LexiconScreen.ScrollForProbe(430);
+        await Seconds(0.5);
+        Shot("zeug_8_lexikon_2");
+        s.LexiconScreen.Close();
+        await Seconds(0.3);
+    }
+
+    /// <summary>Die Obstbrände: ein Apfelbrand aus der Destille, dazu alle Becher und Eimer.</summary>
+    private async Task BrandyLook(GameSession s)
+    {
+        var server = s.Server!;
+        var feet = await Paddock(s, 6, 8, 6);
+        var fire = feet.Offset(0, 0, -2);
+        var still = fire.Offset(0, 1, 0);
+        ushort wine = Selfcraft.Core.Content.Orchard.OrchardItems.WineLiquid(0);
+        server.LightCampfireForTest(fire);
+        await Until(() => s.Client.World.GetBlock(fire) == BlockIds.CampfireLit, 5, "Feuer brennt");
+        server.SetSlotForTest("Probe", 0, new ItemStack(BlockIds.Still, 1));
+        server.SetSlotForTest("Probe", 1, Barrels.Bucket(ItemIds.WaterLiquid, 10));
+        server.SetSlotForTest("Probe", 2, Barrels.Bucket(wine, 10));
+        server.SetSlotForTest("Probe", 3, new ItemStack(ItemIds.Cup, 1));
+        await Until(() => s.Client.Inventory[3].Id == ItemIds.Cup, 5, "Zeug für die Destille");
+        s.Player.Body.Position = new Vec3d(feet.X + 0.5, feet.Y, feet.Z + 0.5);
+        async Task Press(int slot, BlockPos at, double up, Func<bool> done, string what)
+        {
+            s.Client.SelectSlot(slot);
+            await Seconds(0.4);
+            LookAt(s, new Vec3d(at.X + 0.5, at.Y + up, at.Z + 0.5));
+            await Seconds(0.4);
+            await Click();
+            await Until(done, 5, what);
+        }
+        await Press(0, fire, 0.25, () => Facings.Base(s.Client.World.GetBlock(still)) == BlockIds.Still, "Destille auf der Feuerstelle");
+        await Press(1, still, 0.3, () => server.StillForTest(still)!.Value.Cool.Count == 10, "Kühlwasser");
+        await Press(2, still, 0.3, () => !server.StillForTest(still)!.Value.Kettle.IsEmpty, "Apfelwein im Kessel");
+        server.AdvanceStillForTest(still, 600);
+        await Until(() => server.StillForTest(still)!.Value is { Spirit.Count: 1, Kettle.IsEmpty: true }, 8, "ein Liter Apfelbrand");
+        await Seconds(1);
+        s.Client.SelectSlot(8);
+        s.Player.Body.Position = new Vec3d(feet.X + 1.8, feet.Y, feet.Z - 0.6);
+        await Seconds(0.4);
+        LookAt(s, new Vec3d(still.X + 0.5, still.Y + 0.3, still.Z + 0.5));
+        await Seconds(1);
+        Shot("brand_1_destille");
+
+        server.ClearInventoryForTest("Probe");
+        var icons = Enumerable.Range(0, 12).Select(Selfcraft.Core.Content.Orchard.OrchardItems.BrandyCup)
+            .Concat(Enumerable.Range(0, 12).Select(Selfcraft.Core.Content.Orchard.OrchardItems.BrandyBucket)).ToArray();
+        for (int i = 0; i < icons.Length; i++) server.SetSlotForTest("Probe", i, new ItemStack(icons[i], 1, ItemRegistry.MaxStack(icons[i]) == 1 ? 10 : 0));
+        await Until(() => s.Client.Inventory[icons.Length - 1].Id == icons[^1], 5, "Brände im Inventar");
+        s.SetInventoryOpen(true);
+        await Seconds(1);
+        Shot("brand_2_becher_eimer");
+        s.SetInventoryOpen(false);
         await Seconds(0.3);
     }
 

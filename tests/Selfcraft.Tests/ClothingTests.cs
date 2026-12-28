@@ -38,7 +38,8 @@ public static class ClothingTests
     {
         var all = Slots.SelectMany(s => s.Items).ToArray();
         var known = ItemRegistry.All.Where(d => ArmorRules.SlotOf(d.Id) >= ArmorRules.ClothingFirst && d.Id != ItemIds.Headlamp
-            && d.Id != Selfcraft.Core.Content.Explore.ExploreIds.Glider).Select(d => d.Id).ToHashSet(); // der Gleitschirm liegt auf der Schulter, ist aber keine Kleidung
+            && d.Id != Selfcraft.Core.Content.Explore.ExploreIds.Glider // der Gleitschirm liegt auf der Schulter, ist aber keine Kleidung
+            && !Selfcraft.Core.Content.DecoJewels.Is(d.Id)).Select(d => d.Id).ToHashSet(); // Schmuck (Paket Deco) auch nicht
         Assert.True(known.SetEquals(all), "genau diese Teile gehören in die Kleidungsfelder");
 
         var icons = new HashSet<string>();

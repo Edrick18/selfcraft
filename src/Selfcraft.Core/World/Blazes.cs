@@ -83,7 +83,7 @@ public static class Blazes
             ContainerKind.None or ContainerKind.Chest or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.MoldRack or ContainerKind.ReedBasket or ContainerKind.Barrel or ContainerKind.Henbox or ContainerKind.Trough or ContainerKind.BreadBoard
                 or ContainerKind.FruitPress or ContainerKind.Skep or ContainerKind.BedChest or ContainerKind.Desk or ContainerKind.ArmorStand or ContainerKind.SmokeRack or ContainerKind.DryRack or ContainerKind.Planter
                 or ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase or ContainerKind.Cupboard or ContainerKind.Sign or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.Bucket
-                or ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog => false,
+                or ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog or ContainerKind.BookShelf or ContainerKind.ScrollRack => false,
             ContainerKind.FirewoodPile => id == BlockIds.CharcoalPitLit,
             _ => true,
         };

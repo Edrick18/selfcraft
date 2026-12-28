@@ -39,7 +39,7 @@ public static class BlockInfo
     /// <summary>Das einfachste Werkzeug dieser Art ab der Stufe (das langsamste), etwa die Feuersteinspitzhacke.</summary>
     public static ItemDef? SimplestTool(ToolKind kind, int minTier = 1) =>
         ItemRegistry.All.Where(d => d.Tool is { Form: ToolForm.Standard } t && t.Kind == kind && t.Tier >= minTier)
-            .OrderBy(d => d.Tool!.Tier).ThenBy(d => d.Tool!.Speed).FirstOrDefault();
+            .OrderBy(d => d.Tool!.Tier).ThenBy(d => ToolMaterials.Of(d.Id) is (Metal.BismuthBronze, _)).ThenBy(d => d.Tool!.Speed).FirstOrDefault(); // Wismutbronze ist die Nebensorte der Bronze
 
     /// <summary>Ab dieser Härte lohnt es, das schnellere Werkzeug zu nennen; Blumen und lose Steine sind ohnehin sofort weg.</summary>
     private const float WorthTool = 0.3f;
@@ -200,6 +200,7 @@ public static class BlockInfo
                    + (stove.NeedsShaft ? " · Welle: hinten oder seitlich" + LinkNote(world, pos, id)
                        : stove.Steam ? $" · Dampfrohr: {PowerNet.DirName(PowerNet.FacingDir(Facings.Of(id)))}" : "");
         if (Stowage.Is(id)) return Stowage.Info(id); // Paket Chests
+        if (Content.TrophyIds.IsMount(id)) return ""; // Paket Deko: die Richtung sieht man
         if (Facings.Has(id) && !MachineFacings.IsStorageBox(id)) return $"Zeigt nach {Facings.Name(Facings.Of(id))}";
         if (PowerNet.IsAxle(id))
             return PowerNet.AxleAxis(id) switch { 0 => "Ost–West", 1 => "Senkrecht", _ => "Nord–Süd" } + LinkNote(world, pos, id);

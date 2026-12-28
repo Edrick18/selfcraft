@@ -19,7 +19,7 @@ internal readonly record struct Cuboid(Bone Bone, Vector3 Min, Vector3 Max, Colo
 
 /// <summary>Was die Figur trägt: Kleidung als Kennung (Felder von <see cref="ArmorRules"/>), Rüstung je Stelle und Schicht aus ihren Teilen.</summary>
 internal readonly record struct Outfit(ushort Hat, ushort Shirt, ushort Trousers, ushort Shoes, ArmorSet Armor, ushort Lamp = 0,
-    ushort Hands = 0, ushort Coat = 0, ushort Shoulder = 0, ushort Face = 0)
+    ushort Hands = 0, ushort Coat = 0, ushort Shoulder = 0, ushort Face = 0, ushort Neck = 0, ushort Wrist = 0)
 {
     public static Outfit Of(IReadOnlyList<ushort>? worn, IReadOnlyList<ItemStack>? parts = null)
     {
@@ -30,7 +30,8 @@ internal readonly record struct Outfit(ushort Hat, ushort Shirt, ushort Trousers
         if (shirt == ItemIds.FurCoat && coat == 0) (coat, shirt) = (shirt, 0);
         if (shirt == ItemIds.GrassCape && shoulder == 0) (shoulder, shirt) = (shirt, 0);
         return new Outfit(Cloth(ArmorPiece.Helmet), shirt, Cloth(ArmorPiece.Legs), Cloth(ArmorPiece.Boots), ArmorSet.Of(parts),
-            At(Selfcraft.Core.World.Outfit.HeadlampSlot), At(Garments.HandsSlot), coat, shoulder, At(Garments.FaceSlot));
+            At(Selfcraft.Core.World.Outfit.HeadlampSlot), At(Garments.HandsSlot), coat, shoulder, At(Garments.FaceSlot),
+            At(Core.Content.DecoJewels.NeckSlot), At(Core.Content.DecoJewels.WristSlot));
     }
 }
 
@@ -118,6 +119,7 @@ internal static partial class PlayerShapes
         LegArmor(b, f, o);
         ShoulderWear(b, f, o); // PlayerModel.Garments.cs: außen über allem
         HandWear(b, f, o);
+        Jewels(b, f, o); // PlayerModel.Jewels.cs: Hals und Handgelenk
         return Separate(b.List, look.Build);
     }
 

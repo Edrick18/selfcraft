@@ -53,6 +53,7 @@ public enum EntityKind : byte
     Hyena = 72,     // Hyäne
     Gazelle = 73,
     Wapiti = 74,    // das Reittier
+    Butterfly = 75, // Schmetterling (Content/Wildlife): kein Tier mit Werten, die Art steht im Feld für die Rasse
 }
 
 /// <summary>Maße des Karrens.</summary>
@@ -165,6 +166,9 @@ public sealed record CreatureDef(
 
     /// <summary>Trägt auch das Weibchen ein Geweih?</summary>
     public bool FemaleAntlers { get; init; }
+
+    /// <summary>Trägt keines von beiden eins (Wasserreh)?</summary>
+    public bool Antlerless { get; init; }
 }
 
 public static class Creatures
@@ -224,7 +228,7 @@ public static class Creatures
             Attack: DamageType.Pierce, ResistSlash: 0.4f, ResistPierce: 1.4f, ResistBlunt: 1.2f) { Fades = true, Level = 4, StrikeLead = Figures.AnimalMotion.SpitLead, StrikePause = 2.6 },
         // Huscher: klein, flink und zerbrechlich, kommt in der Meute; er beißt und ist schon wieder weg. An ihm klebt die Salpeterkruste der Höhlen
         new(EntityKind.Scurrier, "Huscher", CreatureCategory.Monster, 0.24, 0.5, 3.5f, 2.4, 6.6, 1.5f, 1.1,
-            [new(ItemIds.Bone, 0.5), new(ItemIds.Saltpeter, 0.3)], Armor: 0.05f,
+            [new(ItemIds.Bone, 0.5), new(ItemIds.Saltpeter, 0.3), new(Content.Thrown.ThrownItems.BoneArrow, Content.Thrown.ThrownItems.BoneArrowDrop)], Armor: 0.05f,
             Attack: DamageType.Pierce, ResistSlash: 1.0f, ResistPierce: 0.8f, ResistBlunt: 1.2f) { Fades = true, GuardLevel = 0, Level = 3, StrikesRunning = true },
         // Erzrücken: ein Brocken aus Fels und Erz tief unter der Erde. Klingen und Spitzen gleiten ab, ein Hammer bricht ihn auf. Er ist zu breit für
         // einen engen Gang, und ein Treffer hält ihn nicht auf. Beute: das Erz von seinem Rücken, nie mehr als ein Block davon
@@ -251,7 +255,8 @@ public static class Creatures
 
     /// <summary>Lebendes Tier oder Monster (kein liegender Gegenstand, kein Kadaver, keine Knochen).</summary>
     public static bool IsCreature(EntityKind kind) => kind is not (EntityKind.Item or EntityKind.Carcass or EntityKind.Bones or EntityKind.Cart
-        or EntityKind.Boat or EntityKind.Fish or EntityKind.Bobber or EntityKind.FallingBlock or EntityKind.MineCart or EntityKind.MineLoco) && !Content.Thrown.ThrownKinds.Is(kind);
+        or EntityKind.Boat or EntityKind.Fish or EntityKind.Bobber or EntityKind.FallingBlock or EntityKind.MineCart or EntityKind.MineLoco or EntityKind.Butterfly)
+        && !Content.Thrown.ThrownKinds.Is(kind);
 
     /// <summary>Fahrzeug der Lorenbahn?</summary>
     public static bool IsWagon(EntityKind kind) => kind is EntityKind.MineCart or EntityKind.MineLoco;

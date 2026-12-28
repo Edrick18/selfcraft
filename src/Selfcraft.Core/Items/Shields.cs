@@ -14,10 +14,16 @@ public static class Shields
     public static readonly ShieldSize[] Sizes = [ShieldSize.Buckler, ShieldSize.Round, ShieldSize.Tower];
 
     /// <summary>Die Werkstoffe in der Reihenfolge der Kennungen; null heißt Holz.</summary>
-    public static readonly Metal?[] Stuffs = [null, Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel];
+    public static readonly Metal?[] Stuffs = [null, Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel, Metal.BismuthBronze];
 
-    /// <summary>So viele Gegenstände (und Kacheln) kommen ab <see cref="ItemIds.Shield0"/>.</summary>
+    /// <summary>So viele Gegenstände (und Kacheln) gibt es.</summary>
     public static readonly int NewItems = Stuffs.Length * Sizes.Length;
+
+    /// <summary>
+    /// So viele davon liegen ab <see cref="ItemIds.Shield0"/> (Holz und die vier ersten Metalle). Dahinter kommen die Materialien: Die Schilde aus
+    /// Wismutbronze liegen im Paket Erze.
+    /// </summary>
+    private const int FirstRow = 15;
 
     private static readonly (string Key, string Word, float Size, float Walk)[] BySize =
     [
@@ -33,11 +39,14 @@ public static class Shields
         ("bronze", "Bronze", 4.5f, 7, 320, 470, 590),
         ("iron", "Eisen", 5, 10, 360, 510, 640),
         ("steel", "Stahl", 5.5f, 12, 420, 570, 710),
+        ("bismuthbronze", "Wismutbronze", 4.5f, 7, 340, 490, 610), // wie Bronze, 20 haltbarer (Vintage Story, durabilityGains)
     ];
 
     /// <summary>Der Schild dieser Größe aus diesem Werkstoff (null heißt Holz).</summary>
-    public static ushort Of(Metal? metal, ShieldSize size) =>
-        (ushort)(ItemIds.Shield0 + System.Array.IndexOf(Stuffs, metal) * Sizes.Length + (int)size);
+    public static ushort Of(Metal? metal, ShieldSize size) => IdAt(System.Array.IndexOf(Stuffs, metal) * Sizes.Length + (int)size);
+
+    /// <summary>Der Schild an Stelle <paramref name="index"/> (auch die Reihenfolge der Kacheln).</summary>
+    public static ushort IdAt(int index) => (ushort)(index < FirstRow ? ItemIds.Shield0 + index : Content.OreIds.BismuthShield0 + index - FirstRow);
 
     /// <summary>
     /// Die Blockregel, für Server und Spiel dieselbe: Umschalt gehalten, ein Schild in der Nebenhand und in der Haupthand nichts,
@@ -77,18 +86,21 @@ public static class Shields
     public static bool NeedsBothHands(ushort held) =>
         ItemRegistry.Tool(held) is { } tool && (ToolForms.IsTwoHanded(tool) || tool.Kind == ToolKind.Crossbow);
 
-    internal static IEnumerable<ItemDef> Defs()
+    /// <summary>Die Schilde der ersten Reihe; <paramref name="later"/>: die übrigen, die das Paket Erze meldet.</summary>
+    internal static IEnumerable<ItemDef> Defs(bool later = false)
     {
         for (int m = 0; m < Stuffs.Length; m++)
             foreach (var size in Sizes)
             {
+                int index = m * Sizes.Length + (int)size;
+                if (index >= FirstRow != later) continue;
                 var s = BySize[(int)size];
                 var stuff = ByStuff[m];
                 var info = new ShieldInfo(size, Stuffs[m], s.Size * stuff.Flat, s.Size * stuff.FlatShot,
                     size == ShieldSize.Buckler ? stuff.Buckler : size == ShieldSize.Round ? stuff.Round : stuff.Tower, s.Walk);
                 ushort id = Of(Stuffs[m], size);
                 yield return new ItemDef(id, $"{stuff.Key}_{s.Key}", stuff.Word + s.Word,
-                    BlockRegistry.TileShields0 + (id - ItemIds.Shield0), Shield: info);
+                    BlockRegistry.TileShields0 + index, Shield: info);
             }
     }
 }

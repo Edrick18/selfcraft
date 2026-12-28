@@ -29,7 +29,7 @@ public sealed partial class GameServer
     {
         _hunters.Clear();
         foreach (var e in _entities.All)
-            if (!e.Removed && e.Brain is { Sleep: <= 0 } b && Hunger.Hunts(e.Kind, b.Variant)) _hunters.Add(e);
+            if (!e.Removed && e.Brain is { Sleep: <= 0 } b && Hunger.Hunts(e.Kind, b.Variant, e.Breed)) _hunters.Add(e);
     }
 
     /// <summary>
@@ -38,7 +38,7 @@ public sealed partial class GameServer
     private bool ThinkBeast(ServerEntity e, CreatureDef def, CreatureBrain b, Vec3d? lure)
     {
         if (!InstinctsForTest) return false;
-        if (Hunger.Hunts(e.Kind, b.Variant))
+        if (Hunger.Hunts(e.Kind, b.Variant, e.Breed))
         {
             var m = b.Beast;
             m.Fed = Hunger.After(m.Fed, Dt * _calendar.DaysPerSecond * _worked, _calendar.Season == Time.Season.Winter);
@@ -184,7 +184,7 @@ public sealed partial class GameServer
             SetMood(e, m, Mood.Calm);
             return Wander(e, def, b, ref wishX, ref wishZ);
         }
-        if (!Hunger.Hunts(e.Kind, b.Variant))
+        if (!Hunger.Hunts(e.Kind, b.Variant, e.Breed))
         {
             if (Naps(e, b)) { SetMood(e, m, Mood.Rest); b.WanderTarget = null; return 0; }
             SetMood(e, m, Mood.Calm);

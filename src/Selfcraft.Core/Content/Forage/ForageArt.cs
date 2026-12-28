@@ -9,9 +9,14 @@ public static class ForageArt
     public const int GrubsIcon = 0, TermitesIcon = 1, ShootFoodIcon = 2, WaxedRawIcon = 3, WaxedIcon = 4, BlueIcon = 5, ConehatIcon = 6, LargeConehatIcon = 7,
         ShootIcon = 8, GrubSkin = 9, GrubHead = 10, TermiteSkin = 11, TermiteHead = 12, ShootGreenSkin = 13, ShootBrownSkin = 14, ShootCut = 15,
         WaxRind = 16, RawRind = 17, CheesePaste = 18, BlueRind = 19, BluePaste = 20, Straw = 21, StrawBand = 22, RottenBark = 23, RottenEnd = 24,
-        Moss = 25, MoundRed = 26, MoundSand = 27, MoundHole = 28;
+        Moss = 25, MoundRed = 26, MoundSand = 27, MoundHole = 28,
+        StinkDoughIcon = 29, StinkMeatIcon = 30, StinkPoultryIcon = 31, StinkBushmeatIcon = 32, StinkFishIcon = 33,
+        StinkDoughSkin = 34, StinkMeatSkin = 35, StinkPoultrySkin = 36, StinkBushmeatSkin = 37, StinkFishSkin = 38, StinkSpeck = 39;
 
-    public const int Count = 29;
+    public const int Count = 40;
+
+    /// <summary>Die Farben der Stinkköder in der Reihenfolge Teig, Fleisch, Geflügel, Raubtierfleisch, Fisch.</summary>
+    private static readonly int[] StinkColors = [0xC9AE72, 0x9C4638, 0xD09A84, 0x6E302A, 0xA98E8A];
 
     public static (byte R, byte G, byte B, byte A) Texel(int index, int x, int y) => index switch
     {
@@ -24,6 +29,7 @@ public static class ForageArt
         ConehatIcon => Hat(x, y, 11),
         LargeConehatIcon => Hat(x, y, 15),
         ShootIcon => Shoot(x, y),
+        >= StinkDoughIcon and <= StinkFishIcon => Lumps(x, y, StinkColors[index - StinkDoughIcon]),
         _ => Full(index, x, y),
     };
 
@@ -52,6 +58,8 @@ public static class ForageArt
             Moss => Shade(0x5A7A2E, 0.8 + 0.4 * Noise(x, y, 13)),
             MoundRed => Earth(x, y, 0x9A5A34),
             MoundSand => Earth(x, y, 0xC09A62),
+            >= StinkDoughSkin and <= StinkFishSkin => Shade(StinkColors[index - StinkDoughSkin], 0.82 + 0.18 * Noise(x / 3, y / 3, 40) + 0.16 * Noise(x, y, 41)),
+            StinkSpeck => Shade(0x7C8A3A, 0.85 + 0.3 * Noise(x, y, 42)),
             _ => Shade(0x2B1C12, 0.85 + 0.3 * Noise(x, y, 14)),
         };
         return (c.R, c.G, c.B, 255);
@@ -94,6 +102,19 @@ public static class ForageArt
             // Beine
             int dx = (int)(x - cx), dy = (int)(y - cy);
             if (System.Math.Abs(dy) is 3 or 4 && dx is -4 or -1 or 2 && x >= cx - 5) return Solid(0x6A4A2E, 1);
+        }
+        return None;
+    }
+
+    /// <summary>Drei klebrige Klumpen mit Fenchelstückchen.</summary>
+    private static (byte, byte, byte, byte) Lumps(int x, int y, int color)
+    {
+        foreach (var (cx, cy, r) in new[] { (20.5, 21.0, 8.0), (10.5, 20.0, 7.0), (16.0, 11.5, 7.0) })
+        {
+            if (!Oval(x, y, cx, cy, r, r * 0.85)) continue;
+            if (Noise(x / 2, y / 2, 43) > 0.86) return Solid(0x7C8A3A, 0.9 + 0.2 * Noise(x, y, 44));
+            double light = Oval(x, y, cx - 1.5, cy - 2, r * 0.5, r * 0.4) ? 1.15 : Oval(x, y, cx, cy - 0.5, r - 1.3, r * 0.85 - 1.3) ? 0.98 : 0.76;
+            return Solid(color, light * (0.93 + 0.12 * Noise(x, y, 45)));
         }
         return None;
     }

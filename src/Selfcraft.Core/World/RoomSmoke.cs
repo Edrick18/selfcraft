@@ -41,7 +41,7 @@ public static class RoomSmoke
         {
             BlockIds.CampfireLit or BlockIds.PitKilnLit or BlockIds.PitFire or BlockIds.ClayOvenLit or BlockIds.SmokePanLit => HearthRate,
             BlockIds.CampfireEmbers or BlockIds.ClayOvenHot => HearthRate * EmberShare,
-            BlockIds.SmelterLit or BlockIds.BloomeryLit or BlockIds.ForgeLit or BlockIds.FineryForgeLit or BlockIds.CementationFurnaceLit or Content.OreIds.StoneCoffinLit or BlockIds.CokeOvenDoorLit
+            BlockIds.SmelterLit or BlockIds.BloomeryLit or BlockIds.ForgeLit or BlockIds.FineryForgeLit or BlockIds.CementationFurnaceLit or Content.OreIds.StoneCoffinLit or BlockIds.CokeOvenDoorLit or Content.OreIds.OpenHatchLit
                 or BlockIds.CharcoalPitLit => KilnRate,
             BlockIds.BlastHearthLit or BlockIds.SteamEngineLit => BoilerRate,
             _ => 0,

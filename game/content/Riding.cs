@@ -11,7 +11,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Game.Player;
 
 // Die Spielseite von Fallen und Reiten (Content/Riding): die volle Falle abstellen oder leeren, Umschalt + Rechtsklick an eine abgestellte Falle; im Sattel
-// W/S Trab und zurück, A/D lenken, Strg Galopp, Leertaste Sprung, Umschalt steigt ab, R öffnet die Taschen.
+// W/S Trab und zurück, A/D lenken, Strg Galopp, Leertaste Sprung, Umschalt steigt ab, R öffnet die Taschen; die Knochenflöte ruft, hinten sitzt man nur mit.
 public partial class PlayerController
 {
     partial void RidingClick(ItemStack held, int? creature, RayHit? hit, ref bool done)
@@ -20,6 +20,14 @@ public partial class PlayerController
             && (Tacks.Is(held.Id) || held.IsEmpty && _client.MountStates.ContainsKey(id)))
         {
             _client.UseMount(id, KeyMap.Held(GameAction.Sneak));
+            _placeTimer = 1e9; // einmal je Klick
+            done = true;
+            return;
+        }
+        if (held.Id == Tacks.Flute && (creature is not { } other || _client.Entities.TryGetValue(other, out var aimed) && aimed.Kind is EntityKind.Deer or EntityKind.Wapiti)
+            && (hit is not { } faced || KeyMap.Held(GameAction.Sneak) || !BlockRegistry.Get(_client.World.GetBlock(faced.Block)).Interactable))
+        {
+            _client.CallMount();
             _placeTimer = 1e9; // einmal je Klick
             done = true;
             return;
@@ -43,6 +51,9 @@ public partial class PlayerController
         }
     }
 
+    /// <summary>Wo die Figur eines Spielers auf einem Tier sitzt (<c>EntityRenderer.RiderPlace</c>): für den eigenen Platz auf dem Sozius-Sitz.</summary>
+    public Func<int, (Vec3d Feet, float Yaw)?>? RiderPlace { get; set; }
+
     private int _mountSeen;
     private double _mountYaw;
     private bool _mountSneak;
@@ -51,7 +62,8 @@ public partial class PlayerController
     /// <summary>Im Sattel bestimmt das Tier, wo man ist; der Blick bleibt frei und dreht mit ihm. <c>false</c>: Er reitet nicht.</summary>
     private bool RideMount(MoveInput keys, double delta)
     {
-        int id = _client.MountId;
+        bool behind = _client.PillionId != 0;
+        int id = behind ? _client.PillionId : _client.MountId;
         if (id == 0 || !_client.Entities.TryGetValue(id, out var e))
         {
             // Abgestiegen: Das hier läuft nach SitInBoat, deshalb selbst hinübergleiten; sonst stünde die Kamera ein Bild lang im Unendlichen
@@ -59,17 +71,25 @@ public partial class PlayerController
             return id != 0; // das Tier ist noch nicht im Bild: warten, nicht hineinfallen
         }
         var mount = _client.MountBody;
+        // Hinten auf dem Sozius-Sitz: Das Tier lenkt ein anderer, man sitzt, wo es gerade gezeigt wird
+        var seat = behind ? RiderPlace?.Invoke(_client.PlayerId) : null;
+        if (behind && seat is null) return true;
+        double yaw = seat?.Yaw ?? mount.Yaw;
         if (_mountSeen != id)
         {
-            (_mountSeen, _mountYaw, _mountSneak) = (id, mount.Yaw, true); // was noch gedrückt ist, zählt erst nach dem Loslassen
+            (_mountSeen, _mountYaw, _mountSneak) = (id, yaw, true); // was noch gedrückt ist, zählt erst nach dem Loslassen
             _stepOver = Vector3.Inf;
         }
         if (keys.Sneak && !_mountSneak) _client.LeaveMount();
         _mountSneak = keys.Sneak;
-        _client.Ride(new MountInput(keys.Forward, keys.Strafe, keys.Sprint, keys.Jump), Math.Min(delta, LongestFrame));
-        _body.Yaw += Math.IEEERemainder(mount.Yaw - _mountYaw, 2 * Math.PI);
-        _mountYaw = mount.Yaw;
-        _body.Position = Mounts.RiderFeet(mount.Position, mount.Yaw, e.Kind, (byte)e.ItemId) + new Vec3d(0, mount.Lag, 0); // eine Stufe nimmt der Blick weich
+        if (!behind)
+        {
+            _client.Ride(new MountInput(keys.Forward, keys.Strafe, keys.Sprint, keys.Jump), Math.Min(delta, LongestFrame));
+            yaw = mount.Yaw;
+        }
+        _body.Yaw += Math.IEEERemainder(yaw - _mountYaw, 2 * Math.PI);
+        _mountYaw = yaw;
+        _body.Position = seat?.Feet ?? Mounts.RiderFeet(mount.Position, mount.Yaw, e.Kind, (byte)e.ItemId) + new Vec3d(0, mount.Lag, 0); // eine Stufe nimmt der Blick weich
         _body.Velocity = Vec3d.Zero;
         _body.EyeDrop = 0;
         GlideOver(delta);
@@ -87,11 +107,23 @@ public partial class PlayerController
     /// <summary>Der eigene Körper im Sattel: die Beine neben dem Hals, und die Hände am Zügel, wenn sie nichts halten.</summary>
     private bool ShowOnMount()
     {
-        if (_mountSeen == 0 || _client.MountId == 0 || !_client.Entities.TryGetValue(_client.MountId, out var e)) return false;
-        var mount = _client.MountBody;
+        if (_mountSeen == 0) return false;
+        double yaw;
+        Vec3d feet;
+        if (_client.PillionId != 0)
+        {
+            if (RiderPlace?.Invoke(_client.PlayerId) is not { } seat) return false;
+            (yaw, feet) = (seat.Yaw, seat.Feet);
+        }
+        else
+        {
+            if (_client.MountId == 0 || !_client.Entities.TryGetValue(_client.MountId, out var e)) return false;
+            var mount = _client.MountBody;
+            (yaw, feet) = (mount.Yaw, Mounts.RiderFeet(mount.Position, mount.Yaw, e.Kind, (byte)e.ItemId) + new Vec3d(0, mount.Lag, 0));
+        }
         var own = OwnFigure();
         own.Visible = true;
-        own.Transform = new Transform3D(new Basis(Vector3.Up, (float)mount.Yaw), _renderer.ToLocal(Mounts.RiderFeet(mount.Position, mount.Yaw, e.Kind, (byte)e.ItemId) + new Vec3d(0, mount.Lag, 0)));
+        own.Transform = new Transform3D(new Basis(Vector3.Up, (float)yaw), _renderer.ToLocal(feet));
         own.Sunk = PaddleShoulders;
         own.PoseRide();
         own.SetBrightness(_heldBright);

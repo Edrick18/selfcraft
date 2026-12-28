@@ -227,6 +227,7 @@ public static partial class Lexicon
         id = Content.GradedOres.BaseOf(id); // die Güten eines Erzes teilen sich eine Seite
         if (Minerals.VariantOf(id) is not OreVariant.Common and var variant) return Minerals.Block(variant, OreGrade.Medium); // Malachit, Limonit, Magnetit: eine Seite je Gestalt
         if (Rocks.IsWorldOnly(id)) return BlockRegistry.Get(id).Drop; // Findling: sein Gestein; Geröll und lose Steine: Steinbrocken
+        if (Content.TrophyIds.IsLaidHay(id)) return Content.TrophyIds.Hay; // Paket Deko
         if (Modern.Is(id)) return Modern.ItemOf(id);
         if (Built.Is(id)) return ItemCatalog.EntryOf(id);
         if (ArmorStands.Is(id)) return BlockIds.ArmorStand;
@@ -290,7 +291,7 @@ public static partial class Lexicon
             BlockIds.ForgeLit => BlockIds.Forge,
             BlockIds.CementationFurnaceLit => BlockIds.CementationFurnace,
             Content.OreIds.StoneCoffinLit => Content.OreIds.StoneCoffin,
-            BlockIds.CokeOvenDoorLit => BlockIds.CokeOvenDoor,
+            BlockIds.CokeOvenDoorLit or Content.OreIds.OpenHatch or Content.OreIds.OpenHatchLit => BlockIds.CokeOvenDoor,
             BlockIds.BlastFurnaceLit => BlockIds.BlastFurnace,
             BlockIds.BlastHearthLit => BlockIds.BlastHearth,
             BlockIds.FineryForgeLit => BlockIds.FineryForge,
@@ -313,6 +314,7 @@ public static partial class Lexicon
         if (id is ItemIds.LimeWater or ItemIds.BucketLimeWater) return ItemIds.SoakedHide;
         if (Content.Chemistry.ChemistryItems.Redirect(id) is var made and not 0) return made; // Paket Chemistry
         if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket) return ItemIds.LinenOf(DyeItems.DyeIn(id)); // Färbebad: zur Seite des Leinens
+        if (Content.GlazeIds.IsPinkFluid(id)) return Content.GlazeIds.PinkLinen;
         if ((HealingTinctures.ByLiquid(id) ?? HealingTinctures.ByBucket(id)) is { } brew) return brew.Cup != 0 ? brew.Cup : ItemIds.HealingDraught; // Tinkturen: zur Seite des Bechers (die Honigtinktur zum Heiltrank)
         if (id is ItemIds.LinseedOil or ItemIds.BucketLinseedOil) return ItemIds.BucketLinseedOil;
         if (id is Content.Orchard.OrchardItems.OliveOil or Content.Orchard.OrchardItems.BucketOliveOil) return Content.Orchard.OrchardItems.BucketOliveOil;

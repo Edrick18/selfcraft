@@ -82,7 +82,7 @@ Ein heller, langer Ton: Es sind höchstens {0} Blöcke.
 	A bright, long tone: it is at most {0} blocks away.
 Welches Erz es ist, hörst du nicht.
 	You cannot hear which ore it is.
-Vier Metalle
-	Four metals
-Den ersten Hammer aus Kupfer treibst du im Herstellraster mit einem Hammer in Form, ein Schlägel aus Stein genügt. Am Amboss schmiedest du ihn aus jedem der vier Metalle, je aus einem Barren. Besseres Metall hält länger und hört weiter. Zum Graben taugt keiner, dafür ist die Spitzhacke da.
-	You beat the first hammer, made of copper, into shape in the crafting grid with a hammer; a stone mallet will do. At the anvil you forge it from any of the four metals, one ingot each. Better metal lasts longer and hears farther. None of them is any good for digging; that is what the pickaxe is for.
+Fünf Metalle
+	Five metals
+Den ersten Hammer aus Kupfer treibst du im Herstellraster mit einem Hammer in Form, ein Schlägel aus Stein genügt. Am Amboss schmiedest du ihn aus jedem der fünf Metalle, je aus einem Barren. Besseres Metall hält länger und hört weiter. Zum Graben taugt keiner, dafür ist die Spitzhacke da.
+	You beat the first hammer, made of copper, into shape in the crafting grid with a hammer; a stone mallet will do. At the anvil you forge it from any of the five metals, one ingot each. Better metal lasts longer and hears farther. None of them is any good for digging; that is what the pickaxe is for.

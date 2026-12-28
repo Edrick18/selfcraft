@@ -31,7 +31,7 @@ public static partial class TextureAtlas
         BlockRegistry.TileFlintArrow => ItemIds.FlintArrow,
         BlockRegistry.TileStoneArrow => ItemIds.StoneArrow,
         BlockRegistry.TileBow => ItemIds.SimpleBow,
-        _ when IsShieldTile(tile) => (ushort)(ItemIds.Shield0 + tile - BlockRegistry.TileShields0),
+        _ when IsShieldTile(tile) => Items.Shields.IdAt(tile - BlockRegistry.TileShields0),
         _ when tile >= BlockRegistry.TileStoneAge0 =>
             StoneAgeMaterials.Id(StoneAgeMaterials.TileContent(tile).Material.Stuff, StoneAgeMaterials.TileContent(tile).Part!.Value),
         >= BlockRegistry.TileMaterials0 => ToolMaterials.Id(ToolMaterials.TileContent(tile).Material.Metal, ToolMaterials.TileContent(tile).Part!.Value),

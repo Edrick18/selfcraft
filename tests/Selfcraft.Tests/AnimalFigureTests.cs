@@ -31,13 +31,13 @@ public static class AnimalFigureTests
             .SelectMany(c => Enumerable.Range(0, AnimalFigures.Variants(c.Kind)).Select(v => ($"{c.Name} {v}", AnimalFigures.Of(c.Kind, (byte)v)!))));
 
     /// <summary>
-    /// Die Bilder aller Figuren passen in das eine Sammelbild (<c>AnimalMeshes</c>: 1024 × 3072, reihenweise gefüllt), gleich wer zuerst erscheint.
+    /// Die Bilder aller Figuren passen in das eine Sammelbild (<c>AnimalMeshes</c>: 2048 × 3072, reihenweise gefüllt), gleich wer zuerst erscheint.
     /// Läuft es über, fehlt im Spiel das Tier, das als letztes dazukommt.
     /// </summary>
     [Test]
     public static void SheetHoldsEveryoneInAnyOrder()
     {
-        const int width = 1024, height = 3072;
+        const int width = 2048, height = 3072;
         var sizes = Everyone().Select(e => e.Figure).Concat(Enum.GetValues<FishKind>().Select(FishFigures.Of))
             .Concat(All().Select(a => AnimalFigures.HalterFor(a.Kind, a.Variant, a.Breed)?.Figure).OfType<Figure>())
             .Distinct().Select(f => (W: f.TextureWidth, H: f.TextureHeight)).ToArray();

@@ -168,6 +168,9 @@ public static class BlockDrops
             case Glazing.QuartzVein or >= BlockIds.Quartz and <= BlockIds.AmethystHanging: // Quarzgang und Kristalle in Höhlen
                 Add(list, ItemIds.Quartz, GlazingItems.QuartzFrom(blockId, rng));
                 break;
+            case >= Content.GlazeIds.RoseCrystal and <= Content.GlazeIds.SmokyCrystalHanging: // Rosen- und Rauchquarz
+                Add(list, Content.GlazeIds.QuartzOf(blockId), Amount(rng, GlazingItems.QuartzPerCluster));
+                break;
             case Glazing.GoldVein:
                 Add(list, ItemIds.GoldOre, Amount(rng, GlazingItems.GoldOrePerBlock));
                 Add(list, ItemIds.Quartz, Amount(rng, GlazingItems.QuartzPerGoldBlock));
@@ -199,13 +202,13 @@ public static class BlockDrops
             case BlockIds.SparsePeat:
                 Add(list, ItemIds.PeatPiece, Amount(rng, Peat.PiecesPerBlock, Peat.PiecesSpread));
                 break;
-            case BlockIds.LooseStones or > Rocks.Loose0 and < Rocks.Loose0 + Rocks.Count:
+            case BlockIds.LooseStones or > Rocks.Loose0 and < Rocks.Loose0 + Rocks.Grouped or >= StoneRocks.Loose0 and < StoneRocks.Ashlar0:
                 list.Add(new ItemStack(ItemIds.StoneChunk, 1)); // Vintage Story (loosestones.json): einer
                 break;
             case >= BlockIds.DetailFrom and < BlockIds.DetailFrom + BlockIds.DetailCount when DetailDrops.Roll(blockId, rng) is { } found: // Wildnis, kleine Formen
                 list.AddRange(found);
                 break;
-            case >= Rocks.Rubble0 and < Rocks.Rubble0 + Rocks.Count - Rocks.Old when DetailDrops.Roll(blockId, rng) is { } rubble: // Geröll der neuen Gesteine
+            case >= Rocks.Rubble0 and < Rocks.Rubble0 + Rocks.Grouped - Rocks.Old or >= StoneRocks.Rubble0 and < StoneRocks.Loose0 when DetailDrops.Roll(blockId, rng) is { } rubble: // Geröll der neuen Gesteine
                 list.AddRange(rubble);
                 break;
             case BlockIds.Ice:

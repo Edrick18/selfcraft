@@ -103,7 +103,7 @@ public static class MineralsTests
     {
         // Das Rezept aus dem Lexikon ergibt genau einen Barren
         var bar = Casting.Mix([Cu(Casting.BismuthBronzeCopper), Zn(Casting.BismuthBronzeZinc), Bi(Casting.BismuthBronzeBismuth)]);
-        Assert.True(bar is { Ok: true, Metal: Metal.Bronze, Units: Casting.UnitsPerIngot } && bar.MeltTemperature == Heat.MeltPoint(Metal.Copper), "ein Barren Bronze, geschmolzen bei der Hitze des Kupfers");
+        Assert.True(bar is { Ok: true, Metal: Metal.BismuthBronze, Units: Casting.UnitsPerIngot } && bar.MeltTemperature == Heat.MeltPoint(Metal.Copper), "ein Barren Wismutbronze, geschmolzen bei der Hitze des Kupfers");
 
         // Grenzen: je 20 Brocken sind 5 % einer
         foreach (var (cu, zn, bi, ok) in new[]
@@ -113,7 +113,7 @@ public static class MineralsTests
                  })
         {
             var mix = Casting.Mix([Cu(cu), Zn(zn), Bi(bi)]);
-            Assert.True(mix.Ok == ok && (ok ? mix.Metal == Metal.Bronze : mix.Problem.Length > 0), $"{cu} Kupfer, {zn} Zink, {bi} Wismut: {(ok ? "Bronze" : "keine")} ({mix.Problem})");
+            Assert.True(mix.Ok == ok && (ok ? mix.Metal == Metal.BismuthBronze : mix.Problem.Length > 0), $"{cu} Kupfer, {zn} Zink, {bi} Wismut: {(ok ? "Wismutbronze" : "keine")} ({mix.Problem})");
         }
         // Barren zählen wie Brocken: 3 Barren Kupfer, 25 Zinkblende, 15 Wismutglanz
         Assert.True(Casting.Mix([new ItemStack(Metals.Ingot(Metal.Copper), 3), Zn(25), Bi(15)]) is { Ok: true, Units: 500 }, "auch mit Kupferbarren");
@@ -135,8 +135,8 @@ public static class MineralsTests
         {
             Assert.True(ContainerRules.Accepts(ContainerKind.Campfire, Casting.ContentFirst, id) && ContainerRules.Accepts(ContainerKind.Forge, Casting.ContentFirst, id), "Feuerstelle und Esse nehmen es");
             Assert.True(!ContainerRules.Accepts(ContainerKind.Smelter, ContainerRules.SmelterMoldSlot + 1, id) && Casting.Units(new ItemStack(id, 1), out _) == 0, "kein eigenes Metall");
-            Assert.True(ItemCatalog.ProcessesUsing(id).Any(p => p.Output == Metals.Ingot(Metal.Bronze) && p.Fuel == ItemIds.Charcoal), "die Liste erklärt den Weg zu Bronze");
-            Assert.True(ItemCatalog.OtherUses(id).Contains("Bronze"), "und der Kurztext auch");
+            Assert.True(ItemCatalog.ProcessesUsing(id).Any(p => p.Output == Metals.Ingot(Metal.BismuthBronze) && p.Fuel == ItemIds.Charcoal), "die Liste erklärt den Weg zur Wismutbronze");
+            Assert.True(ItemCatalog.OtherUses(id).Contains("Wismutbronze"), "und der Kurztext auch");
         }
     }
 
@@ -161,7 +161,7 @@ public static class MineralsTests
             Assert.True(ContainerRules.Accepts(ContainerKind.Campfire, Casting.ContentFirst, id) && ContainerRules.Accepts(ContainerKind.Forge, Casting.ContentFirst, id)
                         && ContainerRules.Accepts(ContainerKind.Smelter, ContainerRules.SmelterMeltFirst, id), $"{name}: Feuerstelle, Esse und Schmelzofen nehmen es");
             Assert.True(Casting.Mix([new ItemStack(id, 18), new ItemStack(ItemIds.Cassiterite, 2)]) is { Ok: true, Metal: Metal.Bronze, Units: 100 }, $"{name}: Bronze");
-            Assert.True(Casting.Mix([new ItemStack(id, 12), Zn(5), Bi(3)]) is { Ok: true, Metal: Metal.Bronze, Units: 100 }, $"{name}: Wismutbronze");
+            Assert.True(Casting.Mix([new ItemStack(id, 12), Zn(5), Bi(3)]) is { Ok: true, Metal: Metal.BismuthBronze, Units: 100 }, $"{name}: Wismutbronze");
         }
         foreach (var kind in new[] { ContainerKind.Bloomery, ContainerKind.BlastFurnace })
             for (int slot = 0; slot < ContainerRules.SlotCount(kind); slot++)
@@ -268,7 +268,7 @@ public static class MineralsTests
         server.LightForTest(fire);
         Assert.Eventually(() => server.ContainerSlotsForTest(fire)[vessel].Id == ItemIds.CrucibleMolten, pump, "über Braunkohle geschmolzen", timeoutMs: 60000);
         var slots = server.ContainerSlotsForTest(fire);
-        Assert.True(Casting.Unpack(slots[vessel].Data) is { Metal: Metal.Bronze, Units: 200 }, "zwei Barren Bronze im Tiegel");
+        Assert.True(Casting.Unpack(slots[vessel].Data) is { Metal: Metal.BismuthBronze, Units: 200 }, "zwei Barren Wismutbronze im Tiegel");
         Assert.True(slots.Skip(Casting.ContentFirst).Take(Casting.ContentSlots).All(s => s.IsEmpty), "Kupfer, Zinkblende und Wismutglanz sind verbraucht");
         int burnt = 20 - slots[ContainerRules.FuelSlot].Count;
         Console.WriteLine($"    {burnt} Braunkohle für 200 Einheiten");

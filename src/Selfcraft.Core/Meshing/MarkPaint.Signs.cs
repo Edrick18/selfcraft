@@ -48,6 +48,15 @@ public static partial class MarkPaint
         return Turned(turn, radius, size, 1.3, (x, y) => (Poly(x, y, (0, -1), (0.85, 0.7), (-0.85, 0.7)), fill));
     }
 
+    /// <summary>Das eigene Reittier: ein Geweih über dem Kopf auf hellem Grund.</summary>
+    public static byte[] Mount(double radius, int size) => Turned(0, radius, size, 1.4, (x, y) =>
+    {
+        double ax = System.Math.Abs(x); // beide Stangen gleich
+        double antler = System.Math.Min(System.Math.Min(Line(ax, y, 0.12, 0.3, 0.42, -0.08, 0.1), Line(ax, y, 0.42, -0.08, 0.54, -0.66, 0.09)),
+            System.Math.Min(Line(ax, y, 0.42, -0.08, 0.72, -0.14, 0.08), Line(ax, y, 0.5, -0.42, 0.22, -0.64, 0.08)));
+        return (Disc(x, y, 0, 0, 1), System.Math.Min(antler, Disc(x, y, 0, 0.42, 0.25)) < 0 ? Umber : Paper);
+    });
+
     /// <summary>Pfeil nach unten vor einer Tiefe, nur aus Tinte.</summary>
     public static byte[] Down(int size)
     {

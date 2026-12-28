@@ -13,7 +13,11 @@ namespace Selfcraft.Game
 {
     public partial class Probe
     {
-        partial void OresSteps(List<(string Step, Func<GameSession, Task> Run)> steps) => steps.Add(("Erzpaket", OresContentLook));
+        partial void OresSteps(List<(string Step, Func<GameSession, Task> Run)> steps)
+        {
+            steps.Add(("Erzpaket", OresContentLook));
+            steps.Add(("Oefen", OefenLook)); // Probe.Ores.Oefen.cs
+        }
 
         /// <summary>
         /// Erze und Gestein: eine Wand mit allen neuen Blöcken, die Schamottemauern, die Gegenstände im Gepäck, die Nahsuche mit echter Maus,

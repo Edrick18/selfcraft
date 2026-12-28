@@ -249,6 +249,8 @@ public static partial class Bowyer
         yield return Of(ItemIds.IronProd, Metal.Iron, ProdShape);
         yield return Of(ItemIds.SteelProd, Metal.Steel, ProdShape);
         yield return Of(ItemIds.BronzeNut, Metal.Bronze, NutShape, 2);
+        // dieselbe Nuss aus Wismutbronze, unter eigener Rezeptnummer
+        yield return new() { Id = ItemIds.BismuthBronzeNutRecipe, Metal = Metal.BismuthBronze, Output = new ItemStack(ItemIds.BronzeNut, 2), Heights = parse(NutShape) };
         yield return Of(ItemIds.BowCam, Metal.Steel, CamShape, 2);
     }
 

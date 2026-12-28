@@ -103,6 +103,7 @@ public static class BodyIcons
         itemId = HiveLooks.ItemOf(itemId);
         if (GunState.Has(itemId) || GunParts.Of(itemId) is not null) return new(45, 0); // schon richtig gedreht (Models.GunIcon)
         if (Decor.IsOnWall(itemId)) return new(32, 18); // hängt flach an der Wand: fast von vorn
+        if (Entities.Butterflies.SpeciesOf(itemId) is not null) return new(45, 76, Tip: 90); // ein Falter von oben, die Flügel ausgebreitet
         if (BlockRegistry.Exists(itemId)) return new(0, 30);
         if (ArmorParts.Info(itemId) is { Form: ArmorForm.Crest, Stuff: not ArmorStuff.Bone }) return new(-45, 25); // der Kamm steht längs auf dem Helm
         if (ArmorParts.Info(itemId) is not null || ArmorParts.IsAssembled(itemId) || ItemRegistry.Armor(itemId) is not null) return new(25, 22);
@@ -171,6 +172,7 @@ public static class BodyIcons
         var color = new float[n * n * 4];
         var tiles = new Dictionary<int, byte[]>();
         var pane = new float[n * n]; // Licht auf der vordersten Scheibe, 0 ohne Glas davor
+        var paneTile = new int[n * n]; // und ihre Kachel, für die Farbe
         foreach (bool glass in (bool[])[false, true])
             for (int t = 0; t < mesh.Indices.Count; t += 3)
             {
@@ -196,7 +198,7 @@ public static class BodyIcons
                     if (d <= near[at]) continue;
                     if (glass)
                     {
-                        (near[at], pane[at]) = (d, light);
+                        (near[at], pane[at], paneTile[at]) = (d, light, tile);
                         continue;
                     }
                     float u = mesh.Uvs[a * 2] * wa + mesh.Uvs[b * 2] * wb + mesh.Uvs[c * 2] * wc;
@@ -212,7 +214,7 @@ public static class BodyIcons
         {
             if (pane[at] <= 0) continue;
             // Echtes Glas sähe man auf dem dunklen Fach nicht: hier mit Farbe und einem schrägen Glanz
-            var (r, g, b, _) = TextureAtlas.GlassInIcon(-1, at % n / Samples / 2, at / n / Samples / 2);
+            var (r, g, b, _) = TextureAtlas.GlassInIcon(Content.DecoPack.IsGlazeGlassTile(paneTile[at]) ? paneTile[at] : -1, at % n / Samples / 2, at / n / Samples / 2);
             float share = color[at * 4 + 3] > 0 ? 0.35f : 0.75f;
             color[at * 4] = color[at * 4] * (1 - share) + r * share * pane[at];
             color[at * 4 + 1] = color[at * 4 + 1] * (1 - share) + g * share * pane[at];

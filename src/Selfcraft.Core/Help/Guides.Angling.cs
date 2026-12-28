@@ -67,7 +67,8 @@ public static partial class Lexicon
                     .. Fishes.All.Select(f => $"{f.Name}|{string.Join(", ", f.Likes.Select(BaitName))}|{BestHour(f)}")]),
                 LexiconPart.List(
                     "Regenwürmer findest du beim Graben in Erde. Dunkler, feuchter Boden hat die meisten: am Wasser, in regenreicher Gegend und bei Regen. In gefrorenem Boden ist keiner.",
-                    "Als Fleisch taugen rohes Fleisch, rohes Geflügel, Krebse, Froschschenkel und Quallen. Muschelfleisch nehmen alle, die Würmer mögen. Als Köderfisch dienen kleine Fische und rohes Filet."),
+                    "Als Fleisch taugen rohes Fleisch, rohes Geflügel, Krebse, Froschschenkel und Quallen. Muschelfleisch nehmen alle, die Würmer mögen. Als Köderfisch dienen kleine Fische und rohes Filet.",
+                    "Stinkköder aus dem Kochtopf nehmen fast alle lieber als ihr Futter. Aus Teig meiden ihn Hecht und Wels, der Thunfisch nimmt keinen."),
                 LexiconPart.Heading("Die Reuse"),
                 LexiconPart.List(
                     "Aus Schilf, Stöcken und einem Seil, schon in der Steinzeit. Der Korb steht auf dem Grund im Wasser. Setz ihn an eine flache Stelle, die du vom Ufer aus erreichst.",
@@ -84,7 +85,8 @@ public static partial class Lexicon
 
     private static string BaitName(BaitKind kind) => kind switch
     {
-        BaitKind.Worm => "Regenwurm", BaitKind.Dough => "Teig", BaitKind.Meat => "Fleisch", BaitKind.SmallFish => "kleine Fische", _ => "nichts",
+        BaitKind.Worm => "Regenwurm", BaitKind.Dough => "Teig", BaitKind.Meat => "Fleisch", BaitKind.SmallFish => "kleine Fische",
+        BaitKind.StinkMeat or BaitKind.StinkDough => "Stinkköder", _ => "nichts",
     };
 
     private static string RodHolds(RodDef r) => r.Strength switch { < 2.5 => "wenig", < 3.5 => "mehr", < 5 => "viel", _ => "sehr viel" };

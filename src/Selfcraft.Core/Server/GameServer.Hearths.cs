@@ -26,7 +26,7 @@ public sealed partial class GameServer
         int first = System.Array.FindIndex(ContainerRules.InputSlots(c.Kind), i => !c.Slots[i].IsEmpty);
         ushort sort = first < 0 ? (ushort)0 : c.Slots[ContainerRules.InputSlots(c.Kind)[first]].Id;
         var ore = first < 0 ? ItemStack.Empty : new ItemStack(sort, c.InputOf(sort));
-        var view = new HearthView(c.Lit, c.Lit && c.Setting != 0, 0, c.Lit ? (int)System.Math.Ceiling((1 - c.Progress) * Smithing.BloomHours * 10) : 0, c.Phase, 0);
+        var view = new HearthView(c.Lit, c.Lit && c.Setting == 1, 0, c.Lit ? (int)System.Math.Ceiling((1 - c.Progress) * Smithing.BloomHours * 10) : 0, c.Phase, c.Lit ? c.Setting : 0);
         return [c.Slots[ContainerRules.FuelSlot], ore, c.Slots[ContainerRules.OutputSlot], view.Marker(BlockIds.Bloomery)];
     }
 

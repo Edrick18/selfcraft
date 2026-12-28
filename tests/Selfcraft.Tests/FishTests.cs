@@ -176,7 +176,7 @@ public static partial class FishTests
         static bool Reef(FishKind k) => FishWays.Grazes(k) || FishWays.KeepsHome(k);
         FishKind[] Sea(double temperature) => [.. Enumerable.Range(0, 400).Select(i => FishHabitat.Pick(FishWater.Sea, temperature, 6, FishHabitat.MostArea, (i + 0.5) / 400)!.Kind)];
         var (warm, cool) = (Sea(26), Sea(9));
-        Assert.True(warm.Count(Reef) > 200 && warm.Distinct().Count(Reef) == 4, $"warmes Meer: {string.Join(", ", warm.GroupBy(k => k).Select(k => $"{k.Count() / 4} % {k.Key}"))}");
+        Assert.True(warm.Count(Reef) > 200 && warm.Distinct().Count(Reef) == 14, $"warmes Meer: {string.Join(", ", warm.GroupBy(k => k).Select(k => $"{k.Count() / 4} % {k.Key}"))}");
         Assert.True(!cool.Any(Reef) && cool.Distinct().Count() >= 5, $"kühles Meer: {string.Join(", ", cool.Distinct())}");
     }
 

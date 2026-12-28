@@ -17,13 +17,16 @@ public static partial class Lexicon
                 LexiconPart.Heading("Glas gießen"),
                 LexiconPart.List(
                     "Holzasche sammeln: Sie bleibt übrig, wenn Holz verbrennt.",
-                    "Im Herstellraster drei Sand und eine Holzasche zu vier Glasgemenge mischen, oder vier Quarz im Quadrat legen (auch das gibt vier Gemenge).",
+                    "Im Herstellraster drei Sand und eine Holzasche zu vier Glasgemenge mischen.",
                     "Aus Ton die Gussform (Scheibe) formen und in der Brenngrube brennen.",
                     $"{GlazingItems.BatchesPerPane} Glasgemenge je Scheibe in den Tiegel legen, nichts anderes dazu.",
                     $"In der Esse mit Holzkohle schmelzen: Glas wird ab {Degrees(GlazingItems.GlassMelts)} flüssig. Das offene Feuer schafft auch mit Holzkohle nur {Degrees(charcoal)}, die Esse {Degrees(forge)}, mit Blasebalg {Degrees(forge + Heat.BellowsBonus)}.",
                     "Die Form auf den Boden stellen, mit dem heißen Tiegel in der Hand Rechtsklick darauf. Ist das Glas fest, mit leerer Hand Rechtsklick: Du nimmst die Scheibe heraus."),
                 LexiconPart.Text($"Mit Strom geht es ohne Tiegel und Form: Der Elektroofen schmilzt {GlazingItems.BatchesPerPane} Glasgemenge zu einer Scheibe."),
                 LexiconPart.Recipes(ItemIds.GlassBatch),
+                LexiconPart.Heading("Glas aus Quarz"),
+                LexiconPart.Text($"Im Rennofen mit Kamin geben {Content.GlazeIds.QuartzPerMelt} Quarz {Content.GlazeIds.GlassPerMelt} Glasblöcke, ohne Tiegel und Form. "
+                    + "Aus einem Glasblock, einem Bleibarren und vier Brettern werden vier Glasscheiben."),
                 LexiconPart.Heading("Was man daraus baut"),
                 LexiconPart.Table(
                     "Bauteil|so verhält es sich",

@@ -305,8 +305,8 @@ Aus Filets oder aus einem ganzen Fisch, der dann so viele Stücke gibt, wie er F
 	From fillets or from a whole fish, which then gives as many pieces as it has fillets. Fish is done faster than meat.
 Aus Flachszwirn gedreht. Regen macht ihr nichts aus
 	Twisted from flax twine. Rain does it no harm
-Aus Glasgemenge (Sand und Holzasche oder Quarz): im Tiegel in der Esse schmelzen und in die Gussform (Scheibe) gießen, später im Elektroofen. Für Fenster, Dächer und Geräte
-	From glass batch (sand and wood ash or quartz): melt it in a crucible in the forge and pour it into the pane mould, later in the electric furnace. For windows, roofs and devices
+Aus Glasgemenge (Sand und Holzasche): im Tiegel in der Esse schmelzen und in die Gussform (Scheibe) gießen, später im Elektroofen. Für Fenster, Dächer und Geräte
+	From glass batch (sand and wood ash): melt it in a crucible in the forge and pour it into the pane mold, later in the electric furnace. For windows, roofs and devices
 Aus klarem Quarz an der Drehbank rund geschliffen, für Visiere
 	Clear quartz, ground round on the lathe, for sights
 Aus Muschelbänken am Grund von Meer, Fluss und See. Braten, in den Eintopf geben oder als Köder nehmen.
@@ -530,6 +530,8 @@ Bis {0} W
 # {0} cable.MaxWatts:0, {1} state
 bis {0} W{1}
 	up to {0} W{1}
+bismuthbronze
+	=
 blackbronze
 	=
 Blasenstahl
@@ -722,9 +724,6 @@ bronze
 	=
 Bronze nicht mit anderen Metallen mischen.
 	Do not mix bronze with other metals.
-# {0} Casting.BismuthBronzeCopper, {1} Casting.BismuthBronzeZinc, {2} Casting.BismuthBronzeBismuth, {3} Share(Metals.BronzeZincMin, Metals.BronzeZincMax), {4} Share(Metals.BronzeBismuthMin, Metals.BronzeBismuthMax)
-Bronze ohne Zinn: {0} Kupferbrocken, {1} Zinkblende und {2} Wismutglanz zusammen in den Tiegel ({3} Zink, {4} Wismut).
-	Bronze without tin: {0} copper chunks, {1} sphalerite and {2} bismuthinite together in the crucible ({3} zinc, {4} bismuth).
 # {0} how
 Bronze: Kupfer und Zinn zusammen in den Tiegel, 18 Kupferbrocken auf 2 Zinnsteine (8 bis 12 % Zinn). {0}
 	Bronze: copper and tin together in the crucible, 18 copper chunks to 2 cassiterite (8 to 12% tin). {0}
@@ -983,8 +982,8 @@ Dreht und fräst im geschlossenen Gehäuse, schneller und sparsamer als jede and
 Drehverschluss
 	Rotating bolt
 # {0} BatchesPerPane
-Drei Teile Sand und ein Teil Holzasche, oder vier Quarz. {0} geben im Tiegel eine Scheibe Glas
-	Three parts sand and one part wood ash, or four quartz. {0} of them make one glass pane in the crucible
+Drei Teile Sand und ein Teil Holzasche. {0} geben im Tiegel eine Scheibe Glas
+	Three parts sand and one part wood ash. {0} give one sheet of glass in the crucible
 Druckluftharpune
 	Air harpoon gun
 Druckrohr einspannen
@@ -1601,6 +1600,8 @@ Fängt von vorn {0} Schaden je Schlag ab (Umschalt halten), von einem Geschoss {
 # {0} shield.Flat:0.#, {1} shield.FlatShot:0.#, {2} WearRules.Lasts(shield.Durability), {3} shield.Walk * 100:0
 Fängt von vorn {0} Schaden je Schlag ab (Umschalt halten), von einem Geschoss {1}, hält {2} Treffer. Kommt in die Nebenhand (Taste X tauscht mit dem gewählten Feld); mit Waffen, die beide Hände brauchen, blockt er nicht. Beim Blocken schleicht man nur mit {3} % des Tempos
 	Stops {0} damage per blow from the front (hold Shift) and {1} from a projectile, lasts {2} hits. Goes in the off hand (X swaps it with the selected slot); it does not block together with weapons that need both hands. While blocking you creep along at only {3}% of your speed
+Färbebad in Rosa
+	Pink dye bath
 # {0} Dyes.Noun(d)
 Färbebad in {0}
 	{0} dye bath
@@ -1993,6 +1994,8 @@ Halbgebackenes Roggenbrot
 	Part-baked rye bread
 Halbgebackenes Sonnenblumenbrot
 	Part-baked sunflower bread
+Hals
+	Neck
 # {0} WearRules.Text(part.Durability, s.Data)
 Haltbarkeit {0}
 	Durability {0}
@@ -2004,6 +2007,8 @@ handbeil
 	hatchet
 Handbeil: schlägt einen einzelnen Stamm heraus, ohne den Baum zu fällen, und ist schneller auf Holz
 	Hatchet: knocks out a single log without felling the tree, and is faster on wood
+Handgelenk
+	Wrist
 Handkorb
 	Hand basket
 Handrohr
@@ -2449,7 +2454,7 @@ Kettenhemd
 	Mail shirt
 Kettenkniestück
 	Mail knee guards
-# {0} Metals.Name(Metals_[i])
+# {0} Metals.Name(AllMetals[i])
 Kettenringe aus {0}
 	{0} mail rings
 Kettenschultern
@@ -3121,7 +3126,7 @@ Met
 	Mead
 Met (Liter)
 	Mead (liters)
-# {0} Metals.Name(Metals_[i])
+# {0} Metals.Name(AllMetals[i])
 Metallplättchen aus {0}
 	{0} platelets
 meteoriciron
@@ -3191,29 +3196,29 @@ Mit Essen ins Handwerksfeld gelegt, wickelt es bis zu {0} gleiche Stücke ein; d
 mit Feuerton
 	with fire clay
 # {0} Share(Metals.BronzeZincMin, Metals.BronzeZincMax), {1} Share(Metals.BronzeBismuthMin, Metals.BronzeBismuthMax), {2} Casting.AlloyUnits(id)
-Mit Kupfer und Wismutglanz im Tiegel wird daraus Bronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Allein lässt er sich nicht gießen
-	With copper and bismuthinite in the crucible it makes bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). It cannot be cast on its own
+Mit Kupfer und Wismutglanz im Tiegel wird daraus Wismutbronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Allein lässt er sich nicht gießen
+	With copper and bismuthinite in the crucible it makes bismuth bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). It cannot be cast on its own
 # {0} Share(Metals.BronzeZincMin, Metals.BronzeZincMax), {1} Share(Metals.BronzeBismuthMin, Metals.BronzeBismuthMax), {2} Casting.AlloyUnits(id)
-Mit Kupfer und Wismutglanz im Tiegel wird daraus Bronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Allein lässt sie sich nicht gießen
-	With copper and bismuthinite in the crucible it makes bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). It cannot be cast on its own
+Mit Kupfer und Wismutglanz im Tiegel wird daraus Wismutbronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Allein lässt sie sich nicht gießen
+	With copper and bismuthinite in the crucible it makes bismuth bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). It cannot be cast on its own
 # {0} Share(Metals.BronzeZincMin, Metals.BronzeZincMax), {1} Share(Metals.BronzeBismuthMin, Metals.BronzeBismuthMax), {2} Casting.AlloyUnits(id), {3} Share(Metals.BrassZincMin, Metals.BrassZincMax)
-Mit Kupfer und Wismutglanz im Tiegel wird daraus Bronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Mit Kupfer allein wird daraus Messing ({3} Zink). Allein lässt er sich nicht gießen
-	With copper and bismuthinite in the crucible it makes bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). With copper alone it makes brass ({3} zinc). It cannot be cast on its own
+Mit Kupfer und Wismutglanz im Tiegel wird daraus Wismutbronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Mit Kupfer allein wird daraus Messing ({3} Zink). Allein lässt er sich nicht gießen
+	With copper and bismuthinite in the crucible it makes bismuth bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). With copper alone it makes brass ({3} zinc). It cannot be cast on its own
 # {0} Share(Metals.BronzeZincMin, Metals.BronzeZincMax), {1} Share(Metals.BronzeBismuthMin, Metals.BronzeBismuthMax), {2} Casting.AlloyUnits(id), {3} Share(Metals.BrassZincMin, Metals.BrassZincMax)
-Mit Kupfer und Wismutglanz im Tiegel wird daraus Bronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Mit Kupfer allein wird daraus Messing ({3} Zink). Allein lässt sie sich nicht gießen
-	With copper and bismuthinite in the crucible it makes bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). With copper alone it makes brass ({3} zinc). It cannot be cast on its own
+Mit Kupfer und Wismutglanz im Tiegel wird daraus Wismutbronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Mit Kupfer allein wird daraus Messing ({3} Zink). Allein lässt sie sich nicht gießen
+	With copper and bismuthinite in the crucible it makes bismuth bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). With copper alone it makes brass ({3} zinc). It cannot be cast on its own
 # {0} Share(Metals.BronzeZincMin, Metals.BronzeZincMax), {1} Share(Metals.BronzeBismuthMin, Metals.BronzeBismuthMax), {2} Casting.AlloyUnits(id)
-Mit Kupfer und Zinkblende im Tiegel wird daraus Bronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Allein lässt er sich nicht gießen
-	With copper and sphalerite in the crucible it makes bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). It cannot be cast on its own
+Mit Kupfer und Zinkblende im Tiegel wird daraus Wismutbronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Allein lässt er sich nicht gießen
+	With copper and sphalerite in the crucible it makes bismuth bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). It cannot be cast on its own
 # {0} Share(Metals.BronzeZincMin, Metals.BronzeZincMax), {1} Share(Metals.BronzeBismuthMin, Metals.BronzeBismuthMax), {2} Casting.AlloyUnits(id)
-Mit Kupfer und Zinkblende im Tiegel wird daraus Bronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Allein lässt sie sich nicht gießen
-	With copper and sphalerite in the crucible it makes bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). It cannot be cast on its own
+Mit Kupfer und Zinkblende im Tiegel wird daraus Wismutbronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Allein lässt sie sich nicht gießen
+	With copper and sphalerite in the crucible it makes bismuth bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). It cannot be cast on its own
 # {0} Share(Metals.BronzeZincMin, Metals.BronzeZincMax), {1} Share(Metals.BronzeBismuthMin, Metals.BronzeBismuthMax), {2} Casting.AlloyUnits(id), {3} Share(Metals.BrassZincMin, Metals.BrassZincMax)
-Mit Kupfer und Zinkblende im Tiegel wird daraus Bronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Mit Kupfer allein wird daraus Messing ({3} Zink). Allein lässt er sich nicht gießen
-	With copper and sphalerite in the crucible it makes bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). With copper alone it makes brass ({3} zinc). It cannot be cast on its own
+Mit Kupfer und Zinkblende im Tiegel wird daraus Wismutbronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Mit Kupfer allein wird daraus Messing ({3} Zink). Allein lässt er sich nicht gießen
+	With copper and sphalerite in the crucible it makes bismuth bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). With copper alone it makes brass ({3} zinc). It cannot be cast on its own
 # {0} Share(Metals.BronzeZincMin, Metals.BronzeZincMax), {1} Share(Metals.BronzeBismuthMin, Metals.BronzeBismuthMax), {2} Casting.AlloyUnits(id), {3} Share(Metals.BrassZincMin, Metals.BrassZincMax)
-Mit Kupfer und Zinkblende im Tiegel wird daraus Bronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Mit Kupfer allein wird daraus Messing ({3} Zink). Allein lässt sie sich nicht gießen
-	With copper and sphalerite in the crucible it makes bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). With copper alone it makes brass ({3} zinc). It cannot be cast on its own
+Mit Kupfer und Zinkblende im Tiegel wird daraus Wismutbronze, ganz ohne Zinn ({0} Zink, {1} Wismut; ein Brocken {2} Einheiten). Mit Kupfer allein wird daraus Messing ({3} Zink). Allein lässt sie sich nicht gießen
+	With copper and sphalerite in the crucible it makes bismuth bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). With copper alone it makes brass ({3} zinc). It cannot be cast on its own
 Mit Linksklick wieder mitnehmen.
 	Left-click to pick it up again.
 Mit seinem Schnabel schabt er an den Korallen.
@@ -3410,6 +3415,8 @@ P
 	=
 Paddel
 	Paddle
+Pandabärenfell
+	Panda bear fur
 # {0} GunsFor(id), {1} ItemRegistry.Get(a.Case).Name
 Passt nur in: {0}. Ein einziges schweres Geschoss: weiter und genauer als Schrot. Die {1} bleibt übrig
 	Fits only: {0}. A single heavy projectile: flies farther and straighter than shot. The {1} is left over
@@ -3497,6 +3504,8 @@ Platte, Hahn und Batterie. Mit Feder und Feuerstein wird daraus ein Steinschloss
 	Plate, cock and frizzen. Add a spring and flint to make a flintlock
 Platten aufleimen
 	Glue on the plates
+Plättchen
+	Plates
 Polster
 	Padding
 # {0} spot
@@ -3913,10 +3922,15 @@ Schmiedestück aus Stahl
 	Steel workpiece
 Schmiedet alle Metalle, auch Stahl und Blasenstahl
 	Forges all metals, including steel and blister steel
-Schmiedet Kupfer und Bronze; für Eisen braucht es einen Bronze-, für Stahl einen Eisenamboss. Gegossen in der Ambossform aus 900 Einheiten Kupfer
-	Forges copper and bronze; iron needs a bronze anvil, steel an iron anvil. Cast in the anvil mold from 900 units of copper
-Schmiedet Kupfer, Bronze und Eisen; für Stahl braucht es einen Eisenamboss. Gegossen in der Ambossform aus 900 Einheiten Bronze
-	Forges copper, bronze and iron; steel needs an iron anvil. Cast in the anvil mold from 900 units of bronze
+# {0} Metals.Name(forged.Metal)
+Schmiedet alle Metalle, auch Stahl und Blasenstahl. Unter- und Oberteil aus {0} am Eisenamboss schmieden und verschweißen
+	Forges all metals, including steel and blister steel. Forge base and top of {0} on an iron anvil and weld them together
+# {0} Casting.AnvilUnits
+Schmiedet Kupfer und Bronze; für Eisen braucht es einen Bronze-, für Stahl einen Eisenamboss. Gegossen in der Ambossform aus {0} Einheiten Kupfer
+	Forges copper and bronze; iron needs a bronze anvil, steel an iron anvil. Cast in the anvil mold from {0} units of copper
+# {0} Casting.AnvilUnits, {1} Metals.Name(bronze.Metal)
+Schmiedet Kupfer, Bronze und Eisen; für Stahl braucht es einen Eisenamboss. Gegossen in der Ambossform aus {0} Einheiten {1}
+	Forges copper, bronze and iron; steel needs an iron anvil. Cast in the anvil mold from {0} units of {1}
 # {0} Electrics.FurnaceWatts:0
 Schmilzt ohne Feuer, Tiegel und Brennstoff, solange genug Strom ankommt. Braucht {0} W
 	Melts without fire, crucible or fuel, as long as it gets enough power. Needs {0} W
@@ -4159,6 +4173,8 @@ Sonnenblumensaat
 	Sunflower seeds
 Sonnenblumenteig
 	Sunflower dough
+Sonnenbärenfell
+	Sun bear fur
 soup
 	=
 spalten
@@ -4339,6 +4355,8 @@ Stickstoff
 	Nitrogen
 stiefel
 	boots
+Stielhammerkopf
+	Helve hammer head
 Stirn
 	Forehead
 Stirnlampe
@@ -4399,7 +4417,7 @@ sword
 	=
 Säge
 	Saw
-# {0} ToolMaterials.Get(m).Name
+# {0} ToolMaterials.Get(SawMetals[i]).Name
 Sägeblatt aus {0}
 	{0} saw blade
 sägen
@@ -4880,6 +4898,11 @@ wird nach {0} bis {1} Tagen ein Baum
 	grows into a tree after {0} to {1} days
 Wirkung unbekannt
 	Effect unknown
+Wismutbronze
+	Bismuth bronze
+# {0} Casting.BismuthBronzeCopper, {1} Casting.BismuthBronzeZinc, {2} Casting.BismuthBronzeBismuth, {3} Share(Metals.BronzeZincMin, Metals.BronzeZincMax), {4} Share(Metals.BronzeBismuthMin, Metals.BronzeBismuthMax)
+Wismutbronze: {0} Kupferbrocken, {1} Zinkblende und {2} Wismutglanz zusammen in den Tiegel ({3} Zink, {4} Wismut).
+	Bismuth bronze: {0} copper chunks, {1} sphalerite and {2} bismuthinite together in the crucible ({3} zinc, {4} bismuth).
 Wismutglanz
 	Bismuthinite
 Wodka
@@ -5034,8 +5057,8 @@ Zu viel Zinn für Bronze ({0} %, gebraucht {1} bis {2} %).
 Zu viel zum Ansetzen: höchstens {0} l, der Rest muss heraus.
 	Too much to steep: at most {0} l, the rest has to come out.
 # {0} what, {1} share * 100:0.#, {2} min * 100:0, {3} max * 100:0
-Zu viel {0} für Bronze ({1} %, gebraucht {2} bis {3} %).
-	Too much {0} for bronze ({1}%, needed {2} to {3}%).
+Zu viel {0} für Wismutbronze ({1} %, gebraucht {2} bis {3} %).
+	Too much {0} for bismuth bronze ({1}%, needs {2} to {3}%).
 # {0} Belt.MaxLinkLength, {1} length
 Zu weit auseinander: höchstens {0} Blöcke mit beiden Rollen (hier {1}).
 	Too far apart: at most {0} blocks including both rollers ({1} here).
@@ -5043,8 +5066,8 @@ Zu weit auseinander: höchstens {0} Blöcke mit beiden Rollen (hier {1}).
 Zu wenig Zinn für Bronze ({0} %, gebraucht {1} bis {2} %).
 	Too little tin for bronze ({0}%, needed {1} to {2}%).
 # {0} what, {1} share * 100:0.#, {2} min * 100:0, {3} max * 100:0
-Zu wenig {0} für Bronze ({1} %, gebraucht {2} bis {3} %).
-	Too little {0} for bronze ({1}%, needed {2} to {3}%).
+Zu wenig {0} für Wismutbronze ({1} %, gebraucht {2} bis {3} %).
+	Not enough {0} for bismuth bronze ({1}%, needs {2} to {3}%).
 # {0} f.Comb
 zu {0} % ausgebaut
 	{0}% built out
@@ -5338,6 +5361,9 @@ Zündhütchen
 # {0} ResinPerPitch, {1} CharcoalPerPitch, {2} PitchPerLiter
 {0} Harz und {1} Holzkohle im Kochtopf über dem Feuer, das gibt {2} Pech
 	{0} resin and {1} charcoal in the cooking pot over the fire make {2} pitch
+# {0} d.Name, {1} Distilling.BeerPerSpirit, {2} brandy.Name
+{0} in den Kessel und Wasser ins Kühlfass gießen: je {1} l tropft 1 l {2} in die Vorlage (ohne Wasser doppelt so viel Wein). Mit dem Tonbecher Rechtsklick auf die Destille.
+	Pour {0} into the kettle and water into the cooling barrel: every {1} l drips 1 l of {2} into the receiver (without water twice as much wine). Then right-click the still with the clay cup.
 # {0} ItemRegistry.Get(Workpieces.Material(w.Kind)).Name
 {0} in die Hand, Rechtsklick auf festen Boden, Vorlage wählen und alles Überzählige wegschlagen. Wer die Vorlage trifft, zerbricht den Stein.
 	Take {0} in your hand, right-click solid ground, choose a pattern and knock away everything that does not belong to it. If you hit the pattern itself, the stone breaks.

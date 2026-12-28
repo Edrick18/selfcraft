@@ -28,6 +28,7 @@ public enum Metal : byte
     MeteoricIron,
     Zinc,    // Paket Erze: nur Barren, wie Wismut (OreMetals)
     Bismuth,
+    BismuthBronze, // Werkzeugmaterial wie die Schwarzbronze: aus Kupfer mit Zink und Wismut (Casting)
 }
 
 /// <summary>Werkzeuge und Waffen, die es aus jedem Werkzeugmetall gibt (Kupfer, Bronze, Eisen, Stahl).</summary>
@@ -68,6 +69,10 @@ public enum MoldShape : byte
     Pipe,
     Pane,  // Moderne: flache Wanne für eine Glasscheibe
     Ball,  // Fernwaffen: acht runde Mulden für Kugeln aus Blei
+    Platelets,       // Paket Erze (eigene Kennungen): neun kleine Mulden für Metallplättchen (Vintage Story: Lamellenform)
+    ProspectingPick, // Kopf der Prospektierhacke
+    GeoHammer,       // Kopf des Geologenhammers
+    HelveHead,       // der schwere Kopf des Hammerwerks
 }
 
 /// <summary>
@@ -134,6 +139,10 @@ public static class Metals
         MoldShape.Pipe => "Rohr",
         MoldShape.Pane => "Scheibe",
         MoldShape.Ball => "Kugeln",
+        MoldShape.Platelets => "Plättchen",
+        MoldShape.ProspectingPick => "Prospektierhacke",
+        MoldShape.GeoHammer => "Geologenhammer",
+        MoldShape.HelveHead => "Stielhammerkopf",
         _ => "Hammer",
     };
 
@@ -165,6 +174,7 @@ public static class Metals
         (MoldShape.Anvil, ItemIds.RawAnvilMold, ItemIds.AnvilMold), (MoldShape.Pot, ItemIds.RawPotMold, ItemIds.PotMold),
         (MoldShape.Gear, ItemIds.RawGearMold, ItemIds.GearMold), (MoldShape.Pipe, ItemIds.RawPipeMold, ItemIds.PipeMold),
         (MoldShape.Pane, ItemIds.RawPaneMold, ItemIds.PaneMold), (MoldShape.Ball, ItemIds.RawBallMold, ItemIds.BallMold),
+        .. Content.OreIds.MoldShapes.Select((s, i) => (s, (ushort)(Content.OreIds.RawMold0 + i), (ushort)(Content.OreIds.FiredMold0 + i))),
     ];
 
     /// <summary>Die Formen nur für Gusseisen (Hochofen-Weg B, Teil 3).</summary>
@@ -352,8 +362,23 @@ public static class Metals
         if (m == Metal.Lead || s == MoldShape.Ball) return m != Metal.Lead ? (ushort)0 : s switch { MoldShape.Ingot => ItemIds.LeadIngot, MoldShape.Ball => ItemIds.LeadBall, _ => (ushort)0 };
         // Paket Erze: Legierungen ohne Werkzeug und Meteoreisen (geschmiedet, nicht gegossen) gibt es aus der Form nur als Barren
         if (m is Metal.Brass or Metal.MeteoricIron || OreMetals.IsIngotOnly(m)) return s == MoldShape.Ingot ? Ingot(m) : (ushort)0;
+        // Formen des Pakets Erze: Plättchen (nur die Metalle, aus denen es Rüstung gibt), die Köpfe der Suchwerkzeuge und des Hammerwerks
+        switch (s)
+        {
+            case MoldShape.Platelets: return m is Metal.Copper or Metal.Bronze or Metal.BismuthBronze ? ArmorParts.Platelets(m) : (ushort)0;
+            case MoldShape.HelveHead: return m is Metal.Bronze or Metal.BismuthBronze or Metal.BlackBronze ? Content.OreIds.HelveHead(m) : (ushort)0;
+            case MoldShape.ProspectingPick:
+                return Castable(m) && Content.OreIds.PickMetals.Contains(m) ? Content.ToolHeads.HeadOf(Content.OreIds.Pick(m)) : (ushort)0;
+            case MoldShape.GeoHammer:
+                return Castable(m) && ProspectItems.HammerMetals.Contains(m) ? Content.ToolHeads.HeadOf(ProspectItems.HammerOf(m)) : (ushort)0;
+        }
         if (s == MoldShape.Ingot) return m == Metal.Tin || Castable(m) ? Ingot(m) : (ushort)0;
-        if (s == MoldShape.Anvil) return m switch { Metal.Copper => BlockIds.CopperAnvil, Metal.Bronze => BlockIds.BronzeAnvil, _ => (ushort)0 };
+        if (s == MoldShape.Anvil)
+            return m switch
+            {
+                Metal.Copper => BlockIds.CopperAnvil, Metal.Bronze => BlockIds.BronzeAnvil, Metal.BismuthBronze => Content.OreIds.BismuthAnvil,
+                Metal.BlackBronze => Content.OreIds.BlackAnvil, _ => (ushort)0,
+            };
         if (!Castable(m)) return 0;
         return Content.ToolHeads.HeadOf(Tool(m, (MetalTool)((int)s - 1))); // nur der Kopf
     }
@@ -362,8 +387,8 @@ public static class Metals
     public const double BronzeTinMin = 0.08, BronzeTinMax = 0.12; // Vintage Story: Zinnbronze 88–92 % Kupfer, 8–12 % Zinn
 
     /// <summary>
-    /// Der zweite Weg zu Bronze ohne Zinn: kleinster und größter Anteil Zink und Wismut an der Schmelze, der Rest ist Kupfer (Anteile wie die
-    /// Wismutbronze in Vintage Story). Es wird dieselbe Bronze.
+    /// Wismutbronze, die Bronze ohne Zinn: kleinster und größter Anteil Zink und Wismut an der Schmelze, der Rest ist Kupfer (Anteile wie in
+    /// Vintage Story). Sie ist ein eigenes Metall und zählt in Rezepten im Raster auch als Bronze.
     /// </summary>
     public const double BronzeZincMin = 0.20, BronzeZincMax = 0.30, BronzeBismuthMin = 0.10, BronzeBismuthMax = 0.20;
 

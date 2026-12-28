@@ -54,6 +54,8 @@ public static class Traps
         new("Hyänenwelpe", (0.5, 0.1), (0, 0)),
         new("Gazellenkitz", (0, 0.3), (0.5, 0)),
         new("Wapitikalb", (0, 0.2), (0.4, 0)),
+        new("Pudu", (0, 0.2), (0.4, 0)), // die zwei kleinsten Hirsche fängt man auch ausgewachsen (trappable)
+        new("Wasserreh", (0, 0.3), (0.3, 0)),
     ];
 
     public const int FawnOfRed = 9; // „Hirschkalb“ (vor dem Wapiti das Kalb des Reittiers)
@@ -95,12 +97,14 @@ public static class Traps
         EntityKind.Chicken => variant switch { Chickens.Hen => 0, Chickens.Rooster => 1, _ => 2 },
         EntityKind.Hare => 3,
         EntityKind.Fox when !Livestock.IsYoung(variant) => 12,
+        EntityKind.Deer when breed == Breeds.Pudu && !Livestock.IsYoung(variant) => 18,
+        EntityKind.Deer when breed == Breeds.WaterDeer && !Livestock.IsYoung(variant) => 19,
         _ when !Livestock.IsYoung(variant) => -1,
         EntityKind.Goat => 4,
         EntityKind.Sheep => 5,
         EntityKind.Pig => 6,
         EntityKind.Wolf => 7,
-        EntityKind.Deer => breed switch { Breeds.Roe => 8, Breeds.RedDeer => FawnOfRed, Breeds.Reindeer => 10, _ => -1 }, // Elchkälber fängt man nicht
+        EntityKind.Deer => breed switch { Breeds.Moose => -1, Breeds.RedDeer => FawnOfRed, Breeds.Reindeer => 10, _ => 8 }, // Elchkälber fängt man nicht
         EntityKind.Cattle => 11,
         EntityKind.Fox => 13,
         EntityKind.Raccoon => 14,
@@ -120,13 +124,14 @@ public static class Traps
         bool basket = trap == TrapKind.Basket;
         return kind switch
         {
+            EntityKind.Goat when breed is Breeds.Muskox or Breeds.Takin => (0, basket ? 0.6 : 0.1), // vorläufig (Claude): so schwer wie ein Rind
             EntityKind.Goat => (0, basket ? 0.2 : 0.05),
             EntityKind.Sheep => (0, basket ? 0.5 : 0.1),
             EntityKind.Pig => (0, basket ? variant == Livestock.Male ? 0.7 : 0.6 : 0.1),
             EntityKind.Deer when Livestock.IsYoung(variant) => (0, 0), // Elchkalb
             EntityKind.Deer => breed switch
             {
-                Breeds.RedDeer => (0, basket ? 0.6 : 0.15),
+                Breeds.RedDeer or Breeds.Marsh => (0, basket ? 0.6 : 0.15), // der Sumpfhirsch ist so schwer wie der Rothirsch
                 Breeds.Moose => (0, basket ? 0.3 : 0.5),
                 _ => (0, basket ? 0.4 : 0.05),
             },

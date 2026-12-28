@@ -269,6 +269,8 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(BoatParade))) await BoatParade(s);
             if (s.Server is not null && Want(nameof(AnglingLook))) await AnglingLook(s);
             if (s.Server is not null && Want(nameof(FishesLook))) await FishesLook(s);
+            if (s.Server is not null && Want(nameof(SpeciesLook))) await SpeciesLook(s);
+            if (s.Server is not null && Want(nameof(SpeciesClose))) await SpeciesClose(s);
             if (s.Server is not null && Want(nameof(BoatEngineLook))) await BoatEngineLook(s);
             if (s.Server is not null && Want(nameof(BoatNetLook))) await BoatNetLook(s);
             if (s.Server is not null && Want(nameof(BoatIceLook))) await BoatIceLook(s);
@@ -432,6 +434,7 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(RoofsLook))) await RoofsLook(s);
             if (s.Server is not null && Want(nameof(MasonryLook))) await MasonryLook(s);
             if (s.Server is not null && Want(nameof(RocksLook))) await RocksLook(s);
+            if (s.Server is not null && Want(nameof(StoneLook))) await StoneLook(s);
             if (s.Server is not null && Want(nameof(LookInfo))) await LookInfo(s);
             if (s.Server is not null && Want(nameof(ToolBounce))) await ToolBounce(s);
             if (s.Server is not null && Want(nameof(StyleWood))) await StyleWood(s);
@@ -445,6 +448,8 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(UiInventar))) await UiInventar(s);
             if (s.Server is not null && Only is not null && Want(nameof(ComfortLook))) await ComfortLook(s); // nur auf Wunsch (Probe.Comfort.cs)
             if (s.Server is not null && Only is not null && Want(nameof(InfoBoardLook))) await InfoBoardLook(s); // nur auf Wunsch (Probe.InfoBoard.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(DekoGlazeLook))) await DekoGlazeLook(s); // nur auf Wunsch (Probe.DekoGlaze.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(DekoQuartzLook))) await DekoQuartzLook(s); // nur auf Wunsch
             if (s.Server is not null && Want(nameof(DecorLook))) await DecorLook(s);
             if (s.Server is not null && Want(nameof(RecipeLook))) await RecipeLook(s);
             if (s.Server is not null && Want(nameof(FurnitureLook))) await FurnitureLook(s);

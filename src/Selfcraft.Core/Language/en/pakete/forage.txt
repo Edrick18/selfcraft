@@ -42,12 +42,35 @@ Großer Termitenhügel
 	Large termite mound
 Grüner Bambusschössling
 	Green bamboo shoot
+# {0} StinkBait.DoughYield, {1} StinkBait.MeatYield, {2} StinkBait.BushmeatYield
+Im Kochtopf mit 1 l Wasser, 1 Fenchel oder Süßholz und je Portion 1 Grundstoff: Teig und Fisch geben {0} Köder, Fleisch und Geflügel {1}, Raubtierfleisch {2}. Fische riechen ihn und nehmen ihn viel lieber als ihr Lieblingsfutter. Aus Teig meiden ihn Hecht und Wels, der Thunfisch nimmt gar keinen. Er verdirbt nach wenigen Tagen.
+	In the cooking pot, with 1 l water, 1 fennel or licorice and 1 base item per serving: dough and fish give {0} baits, meat and poultry {1}, bushmeat {2}. Fish smell it and take it far more readily than their favourite food. Pike and catfish avoid the dough kind, tuna takes none at all. It spoils after a few days.
+Im Kochtopf mit Wasser und Teig, Fleisch oder Fisch zum Stinkköder
+	In the cooking pot with water and dough, meat or fish into stink bait
+# {0} StinkBait.FishYield
+Im Kochtopf: 1 l Wasser, 1 Fenchel oder Süßholz und 1 Fischfilet (roh oder gebraten) je Portion ergeben {0} Köder
+	In the cooking pot: 1 l water, 1 fennel or licorice and 1 fish fillet (raw or cooked) per serving make {0} baits
+# {0} StinkBait.MeatYield
+Im Kochtopf: 1 l Wasser, 1 Fenchel oder Süßholz und 1 Fleisch (roh oder gebraten) je Portion ergeben {0} Köder
+	In the cooking pot: 1 l water, 1 fennel or licorice and 1 meat (raw or cooked) per serving make {0} baits
+# {0} StinkBait.PoultryYield
+Im Kochtopf: 1 l Wasser, 1 Fenchel oder Süßholz und 1 Geflügel (roh oder gebraten) je Portion ergeben {0} Köder
+	In the cooking pot: 1 l water, 1 fennel or licorice and 1 poultry (raw or cooked) per serving make {0} baits
+# {0} StinkBait.BushmeatYield
+Im Kochtopf: 1 l Wasser, 1 Fenchel oder Süßholz und 1 Raubtierfleisch (roh oder gebraten) je Portion ergeben {0} Köder
+	In the cooking pot: 1 l water, 1 fennel or licorice and 1 bushmeat (raw or cooked) per serving make {0} baits
+# {0} StinkBait.DoughYield
+Im Kochtopf: 1 l Wasser, 1 Fenchel oder Süßholz und 1 Teig je Portion ergeben {0} Köder
+	In the cooking pot: 1 l water, 1 fennel or licorice and 1 dough per serving make {0} baits
 In einer offenen Höhle statt im Keller wird aus frischem Käse Blauschimmelkäse. Dazu braucht es drei Dinge:
 	In an open cave instead of a cellar, fresh cheese turns into blue cheese. That takes three things:
 In morschen Stämmen und Baumstümpfen im Wald
 	In rotten logs and tree stumps in forests
 In Termitenhügeln im warmen, trockenen Land; ein großer Hügel gibt mehr
 	In termite mounds in warm, dry land; a large mound gives more
+# {0} Cooking.PotMinTemperature:0
+Kochtopf ins Feld „Garen“ stellen, Grundstoff, ebenso viele Fenchel (oder Süßholz) und je Portion 1 l Wasser dazu. Kocht ab {0} °C, der Topf bleibt.
+	Put the cooking pot in the “Cook” slot, add the base item, as many fennel (or licorice) and 1 l water per serving. Boils from {0} °C, the pot stays.
 Käse, Insekten und Bambus
 	Cheese, insects and bamboo
 Larven
@@ -70,6 +93,18 @@ Reift aus dem rohen gewachsten Laib im Keller; mit dem Messer zu 4 Käse schneid
 	Ripens from the raw waxed wheel in the cellar; cut into 4 cheeses with a knife
 Steht im warmen, trockenen Land; beim Abbauen kommen Termiten heraus
 	Stands in warm, dry land; breaking it brings out termites
+Stinkköder
+	stink bait
+Stinkköder aus Fisch
+	Fish stink bait
+Stinkköder aus Fleisch
+	Meat stink bait
+Stinkköder aus Geflügel
+	Poultry stink bait
+Stinkköder aus Raubtierfleisch
+	Bushmeat stink bait
+Stinkköder aus Teig
+	Dough stink bait
 Termiten
 	Termites
 Termitenhügel

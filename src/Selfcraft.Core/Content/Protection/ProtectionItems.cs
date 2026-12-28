@@ -13,11 +13,11 @@ public static class ProtectionItems
 
     public const ushort Padlock0 = First, Nails0 = First + 10;
 
-    /// <summary>Am Amboss aus je einem Barren, wie in Vintage Story (Zinn- und Wismutbronze sind bei uns eine Bronze). Neue nur hinten anfügen.</summary>
-    public static readonly Metal[] PadlockMetals = [Metal.Bronze, Metal.BlackBronze, Metal.Iron, Metal.MeteoricIron, Metal.Steel];
+    /// <summary>Am Amboss aus je einem Barren, wie in Vintage Story. Neue nur hinten anfügen.</summary>
+    public static readonly Metal[] PadlockMetals = [Metal.Bronze, Metal.BlackBronze, Metal.Iron, Metal.MeteoricIron, Metal.Steel, Metal.BismuthBronze];
 
     /// <summary>Die Sätze, die es außer den vier aus <see cref="Nails"/> gibt. Neue nur hinten anfügen.</summary>
-    public static readonly Metal[] NailMetals = [Metal.Gold, Metal.Silver, Metal.BlackBronze, Metal.MeteoricIron];
+    public static readonly Metal[] NailMetals = [Metal.Gold, Metal.Silver, Metal.BlackBronze, Metal.MeteoricIron, Metal.BismuthBronze];
 
     public static IEnumerable<ushort> Padlocks => PadlockMetals.Select((_, i) => (ushort)(Padlock0 + i));
 
@@ -44,7 +44,7 @@ public static class ProtectionItems
         Metal.Gold => 25,
         Metal.Silver => 100,
         Metal.Copper => 150,
-        Metal.Bronze => 300,
+        Metal.Bronze or Metal.BismuthBronze => 300,
         Metal.BlackBronze => 400,
         Metal.Iron => 800,
         Metal.MeteoricIron => 1000,

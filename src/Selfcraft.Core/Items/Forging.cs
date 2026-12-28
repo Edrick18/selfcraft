@@ -206,6 +206,13 @@ public static partial class Forging
         foreach (var m in ArmorParts.Metals_)
             yield return new SmithRecipe { Id = id++, Metal = m, Output = new ItemStack(ArmorParts.Platelets(m), PlateletsPerIngot), Heights = Parse(PlateletsShape) };
 
+        // Ringe und Plättchen der Wismutbronze: feste Nummer wie der Gegenstand, damit sich die Nummern darüber nicht verschieben
+        foreach (var m in ArmorParts.AllMetals.Skip(ArmorParts.Metals_.Length))
+        {
+            yield return new SmithRecipe { Id = ArmorParts.ChainRings(m), Metal = m, Output = new ItemStack(ArmorParts.ChainRings(m), 1), Heights = Parse(ChainRingsShape) };
+            yield return new SmithRecipe { Id = ArmorParts.Platelets(m), Metal = m, Output = new ItemStack(ArmorParts.Platelets(m), PlateletsPerIngot), Heights = Parse(PlateletsShape) };
+        }
+
         // Später hinzugekommene Materialien: jede Vorlage hat die feste Nummer „erste Kennung des Materials + Teil“
         foreach (var m in ToolMaterials.Added)
         foreach (var (part, shape) in PartShapes(m.Metal))

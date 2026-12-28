@@ -17,10 +17,29 @@ public sealed class OresPack : ContentPack
 
     public const int RawRecipe = 11200, WallRecipe = 11203, CoffinRecipe = 11210, LidRecipe = 11214, GratingRecipe = 11218;
 
+    /// <summary>Ab hier die Rüstung aus Wismutbronze (41 Rezepte), dann ihre drei Schilde und die Säge.</summary>
+    public const int BismuthArmorRecipe = 11270, BismuthShieldRecipe = 11320, BismuthSawRecipe = 11323;
+
+    /// <summary>Ab hier das Verschweißen der Ambosse aus Meteoreisen und Stahl (je mit Pottasche und mit Holzasche).</summary>
+    public const int AnvilRecipe = 11330;
+
+    /// <summary>Ab hier zum Bienenkorbofen: der Ziegel aus rotem Ton, sieben Mauern und die Ofentür (aus Eisen und aus Stahl).</summary>
+    public const int KilnRecipe = 11340;
+
+    private static readonly (string Key, string Brick, string Wall)[] Shades =
+    [
+        ("cream", "Ziegel (cremefarben)", "Ziegelmauer (cremefarben)"), ("gray", "Ziegel (grau)", "Ziegelmauer (grau)"), ("black", "Ziegel (schwarz)", "Ziegelmauer (schwarz)"),
+        ("clinker", "Klinker", "Klinkermauer"), ("tan", "Ziegel (hellbraun)", "Ziegelmauer (hellbraun)"), ("orange", "Ziegel (orange)", "Ziegelmauer (orange)"),
+        ("brown", "Ziegel (braun)", "Ziegelmauer (braun)"),
+    ];
+
     public override int TileCount => OreTiles.Count;
 
     public override (byte R, byte G, byte B, byte A) Texel(int index, int x, int y) =>
-        index >= OreTiles.PickIcon0 && index < OreTiles.Graded0 ? Meshing.TextureAtlas.OrePickIcon(FirstTile + index, x, y) : OreTiles.Texel(index, x, y);
+        index >= OreTiles.PickIcon0 && index < OreTiles.Graded0 ? Meshing.TextureAtlas.OrePickIcon(FirstTile + index, x, y)
+        : index >= OreTiles.Kiln0 ? KilnTiles.Texel(index - OreTiles.Kiln0, x, y)
+        : index >= OreTiles.Anvil0 ? Meshing.TextureAtlas.AnvilPart(Anvils.Kinds[Anvils.CoreKinds + (index - OreTiles.Anvil0) / 3].Metal, (index - OreTiles.Anvil0) % 3, x, y)
+        : OreTiles.Texel(index, x, y);
 
     // ---------------- Gegenstände ----------------
 
@@ -71,6 +90,9 @@ public sealed class OresPack : ContentPack
             yield return new ItemDef(OreIds.RawRefractory(tier), $"raw_refractory_{tier}", $"Roher Schamottestein (Stufe {tier})", FirstTile + OreTiles.Raw0 + tier - 1);
             yield return new ItemDef(OreIds.Refractory(tier), $"refractory_{tier}", $"Schamottestein (Stufe {tier})", FirstTile + OreTiles.Fired0 + tier - 1);
         }
+        foreach (var def in ArmorParts.LaterMetalDefs()) yield return def; // Rüstung aus Wismutbronze
+        foreach (var def in Shields.Defs(later: true)) yield return def;   // ihre Schilde
+        foreach (var def in Boards.LaterSawDefs()) yield return def;       // Sägeblatt und Säge
         foreach (var m in OreIds.PickMetals)
         {
             var metal = ToolMaterials.Get(m);
@@ -80,6 +102,22 @@ public sealed class OresPack : ContentPack
         }
         yield return new ItemDef(OreIds.IronAnvilBase, "iron_anvil_base", "Unterteil des Eisenambosses", BlockRegistry.TileIronPlate);
         yield return new ItemDef(OreIds.IronAnvilTop, "iron_anvil_top", "Oberteil des Eisenambosses", BlockRegistry.TileIronPlate);
+        int meteor = ToolMaterials.SurfaceTile(Metal.MeteoricIron), steel = ToolMaterials.SurfaceTile(Metal.Steel);
+        yield return new ItemDef(OreIds.MeteorAnvilBase, "meteoriciron_anvil_base", "Unterteil des Ambosses aus Meteoreisen", meteor);
+        yield return new ItemDef(OreIds.MeteorAnvilTop, "meteoriciron_anvil_top", "Oberteil des Ambosses aus Meteoreisen", meteor);
+        yield return new ItemDef(OreIds.SteelAnvilBase, "steel_anvil_base", "Unterteil des Stahlambosses", steel);
+        yield return new ItemDef(OreIds.SteelAnvilTop, "steel_anvil_top", "Oberteil des Stahlambosses", steel);
+        foreach (var m in OreIds.HelveMetals)
+            yield return new ItemDef(OreIds.HelveHead(m), $"{ToolMaterials.Get(m).Key}_helve_head", $"Stielhammerkopf aus {ToolMaterials.Get(m).Name}", ToolMaterials.SurfaceTile(m));
+        foreach (var shape in OreIds.MoldShapes) // ihr Bild zeichnet das Spiel aus dem Körper (Models.Clayware.cs)
+        {
+            string key = shape.ToString().ToLowerInvariant();
+            yield return new ItemDef(Metals.RawMold(shape), "raw_mold_" + key, $"Ungebrannte Gussform ({Metals.ShapeName(shape)})", BlockRegistry.TileRawMold0);
+            yield return new ItemDef(Metals.Mold(shape), "mold_" + key, $"Gussform ({Metals.ShapeName(shape)})", BlockRegistry.TileMold0);
+        }
+        yield return new ItemDef(OreIds.RawRedBrick, "raw_red_brick", "Ungebrannter Ziegel (roter Ton)", FirstTile + OreTiles.Kiln0 + KilnTiles.RawRed);
+        for (int i = 0; i < Shades.Length; i++)
+            yield return new ItemDef(OreIds.ColoredBricks[i], $"brick_{Shades[i].Key}", Shades[i].Brick, FirstTile + OreTiles.Kiln0 + KilnTiles.Brick0 + i);
         foreach (var lump in OreLumps.PackDefs()) yield return lump;
     }
 
@@ -144,6 +182,9 @@ public sealed class OresPack : ContentPack
         yield return Ore(OreIds.Meteorite, "meteorite", "Meteorit", 15, 6.0f, 4);
         foreach (var graded in Graded()) yield return graded;
         foreach (var part in CoffinBlocks()) yield return part;
+        foreach (var part in KilnBlocks()) yield return part;
+        foreach (var kind in Anvils.Kinds.Skip(Anvils.CoreKinds))
+            for (int f = 0; f < 4; f++) yield return Anvils.Def((ushort)(kind.First + f), f);
 
         yield return new BlockDef(OreIds.LooseObsidian, "loose_obsidian", "Loser Obsidian", RenderKind.Pebble, false, 0.05f, OreIds.ObsidianChunk,
             FirstTile + OreTiles.Rock0 + 8, FirstTile + OreTiles.Rock0 + 8, FirstTile + OreTiles.Rock0 + 8) { NeedsSupport = true, ItemTile = FirstTile + OreTiles.Rock0 + 8 };
@@ -168,6 +209,25 @@ public sealed class OresPack : ContentPack
             { Material = BlockMaterial.Stone, Interactable = true, Box = (0, 0, 0, 16, 5, 16), ItemTile = stone };
         yield return new BlockDef(OreIds.FireGrating, "fire_brick_grating", "Feuerziegelrost", RenderKind.Model, true, 1.8f, OreIds.FireGrating, brick, brick, brick)
             { Material = BlockMaterial.Stone, ItemTile = brick };
+    }
+
+    /// <summary>Die Teile des Bienenkorbofens (<see cref="BeehiveKiln"/>) und die Mauern aus seinen Ziegeln.</summary>
+    private IEnumerable<BlockDef> KilnBlocks()
+    {
+        int door = FirstTile + OreTiles.Kiln0 + KilnTiles.DoorLow; // Splitter beim Abbauen; das Modell malt Models.KilnDoor.cs
+        foreach (var def in BlockRegistry.DoorStates(OreIds.KilnDoor, "kiln_door", "Ofentür", door, FirstTile + OreTiles.Kiln0 + KilnTiles.Door, BlockMaterial.Stone, 3.5f))
+            yield return def;
+        int hatch = BlockRegistry.TileOvFire, icon = BlockRegistry.TileOvIcon0 + 7;
+        yield return new BlockDef(OreIds.OpenHatch, "open_hatch", "Offene Ofenklappe", RenderKind.Opaque, true, 2.4f, BlockIds.CokeOvenDoor, hatch, hatch, hatch)
+            { Interactable = true, Material = BlockMaterial.Stone, ItemTile = icon };
+        yield return new BlockDef(OreIds.OpenHatchLit, "open_hatch_lit", "Glühende offene Ofenklappe", RenderKind.Opaque, true, 2.4f, BlockIds.CokeOvenDoor, hatch, hatch, hatch)
+            { LightEmission = 8, Interactable = true, Material = BlockMaterial.Stone, ItemTile = icon };
+        for (int i = 0; i < Shades.Length; i++)
+        {
+            int t = FirstTile + OreTiles.Kiln0 + KilnTiles.Wall0 + i;
+            yield return new BlockDef(OreIds.BrickWall(i), $"brick_wall_{Shades[i].Key}", Shades[i].Wall, RenderKind.Opaque, true, 2.2f, OreIds.BrickWall(i), t, t, t)
+                { Material = BlockMaterial.Stone };
+        }
     }
 
     public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => Models.CoffinBlock(id);
@@ -200,6 +260,41 @@ public sealed class OresPack : ContentPack
         ushort fire = ItemIds.FireBrick;
         yield return new Recipe(GratingRecipe, new ItemStack(OreIds.FireGrating, 3), [fire, fire, fire, ItemIds.Mortar, fire, fire, fire])
             { Shape = "#_#/###/#_#" };
+        foreach (var r in global::Selfcraft.Core.Items.Recipes.BismuthArmorRecipes(BismuthArmorRecipe)) yield return r;
+        // Schilde wie bei den anderen Metallen: Bretter und Barren, der größere aus Blech
+        ushort bar = Metals.Ingot(Metal.BismuthBronze), sheet = Forging.Plate(Metal.BismuthBronze), board = global::Selfcraft.Core.Items.Recipes.AnyBoard;
+        Recipe Shield(int no, ShieldSize size, ushort part, int count) =>
+            new(no, new ItemStack(Shields.Of(Metal.BismuthBronze, size), 1), [.. Enumerable.Repeat(part, count), bar, bar]);
+        yield return Shield(BismuthShieldRecipe, ShieldSize.Buckler, board, 3);
+        yield return Shield(BismuthShieldRecipe + 1, ShieldSize.Round, sheet, 2);
+        yield return Shield(BismuthShieldRecipe + 2, ShieldSize.Tower, sheet, 4);
+        yield return Boards.HandleSaw(BismuthSawRecipe, Metal.BismuthBronze);
+        // Meteoreisen- und Stahlamboss: zwei Hälften mit Flussmittel und Hammer verschweißen wie beim Eisenamboss
+        // Bienenkorbofen: roter Ton gibt eigene Rohlinge, aus den bunten Ziegeln werden Mauern wie aus den roten. Die Ofentür wie in
+        // Vintage Story aus zwölf Feuerziegeln, zwei Stangen (bei uns Barren) und vier Sätzen Nägeln
+        ushort red = ItemIds.RedClayBall;
+        yield return new Recipe(KilnRecipe, new ItemStack(OreIds.RawRedBrick, 1), [red, red, red, red]) { Shape = "##/##", Exact = true };
+        for (int i = 0; i < OreIds.ColoredBricks.Length; i++)
+        {
+            ushort c = OreIds.ColoredBricks[i];
+            yield return new Recipe(KilnRecipe + 1 + i, new ItemStack(OreIds.BrickWall(i), 4), [c, c, c, c, c, c, c, c, ItemIds.Mortar]);
+        }
+        int doorRecipe = KilnRecipe + 8;
+        foreach (var metal in new[] { Metal.Iron, Metal.Steel })
+        {
+            ushort ingot = Metals.Ingot(metal);
+            yield return new Recipe(doorRecipe++, new ItemStack(OreIds.KilnDoor, 1), [fire, ingot, fire, Nails.Of(metal), fire, ingot])
+                { Shape = "##/##/##", Amounts = [4, 1, 4, 4, 4, 1] };
+        }
+        int no = AnvilRecipe;
+        foreach (var (anvil, lower, upper) in new[]
+                 {
+                     (OreIds.MeteorAnvil, OreIds.MeteorAnvilBase, OreIds.MeteorAnvilTop), (OreIds.SteelAnvil, OreIds.SteelAnvilBase, OreIds.SteelAnvilTop),
+                 })
+        {
+            yield return new Recipe(no++, new ItemStack(anvil, 1), [lower, ItemIds.Potash, upper], ToolKind.Hammer);
+            yield return new Recipe(no++, new ItemStack(anvil, 1), [lower, ItemIds.WoodAsh, ItemIds.WoodAsh, upper], ToolKind.Hammer);
+        }
     }
 
     /// <summary>Köpfe aus Obsidian stapeln wie die aus Feuerstein, Bleche der neuen Metalle wie alle Bleche.</summary>
@@ -207,6 +302,7 @@ public sealed class OresPack : ContentPack
     [
         (4, [.. Enumerable.Range((int)StoneAgePart.Blade, (int)StoneAgePart.Arrowhead - (int)StoneAgePart.Blade).Select(p => StoneAgeMaterials.Id(StoneAgeStuff.Obsidian, (StoneAgePart)p))]),
         (8, [.. ToolMaterials.Added.Select(m => Forging.Plate(m.Metal)), OreIds.FireGrating]), // Roste wie in Vintage Story zu 8
+        (1, [.. Anvils.Kinds.Skip(Anvils.CoreKinds).Select(k => k.First), OreIds.MeteorAnvilBase, OreIds.MeteorAnvilTop, OreIds.SteelAnvilBase, OreIds.SteelAnvilTop]),
     ];
 
     public override IEnumerable<ushort> WholeStacks()
@@ -241,6 +337,16 @@ public sealed class OresPack : ContentPack
         if (id >= OreIds.SilverNugget && id <= OreIds.MeteorChunk) return Chunks[id - OreIds.SilverNugget].Source;
         int plain = System.Array.FindIndex(OreMetals.Plain, p => p.Item == id);
         if (plain >= 0) return IngotSources[plain];
+        if (OreIds.HelveMetal(id) is { } helve)
+            return helve is Metal.Bronze or Metal.BismuthBronze or Metal.BlackBronze
+                ? "In der Gussform (Stielhammerkopf) aus zwei Barren gegossen oder am Amboss aus zwei Barren geschmiedet. Er ist der Kopf des Hammerwerks"
+                : "Am Amboss aus zwei Barren geschmiedet. Er ist der Kopf des Hammerwerks";
+        if (Metals.IsRawMold(id)) return "Aus Ton geformt; in der Brenngrube gebrannt wird daraus die Gussform.";
+        if (id == OreIds.RawRedBrick) return "Aus vier roten Tonklumpen im Raster. In der Brenngrube wird er rot, im Bienenkorbofen je nach offenen Klappen hellbraun, orange, rot oder braun.";
+        if (OreIds.IsKilnBrick(id)) return "Aus dem Bienenkorbofen. Welcher Farbton entsteht, hängt am Ton und daran, wie viele Klappen beim Fertigwerden offen stehen.";
+        if (OreIds.IsColoredWall(id)) return "Acht Ziegel desselben Farbtons und Mörtel geben vier Mauern.";
+        if (BeehiveKiln.IsDoor(id)) return "Die Tür des Bienenkorbofens. Mit Umschalt + Rechtsklick sagt sie, wie es um den Ofen steht.";
+        if (Metals.MoldOf(id) is not null) return "Gebrannt in der Brenngrube. Auf den Boden stellen und den Tiegel darüber ausgießen.";
         if (OreIds.PickMetal(id) is not null)
             return $"Am Amboss aus einem Barren geschmiedet. Rechtsklick auf Fels oder Erz sagt, wie viel Erz höchstens {OreSearch.Radius} Blöcke ringsum steckt; "
                 + "die Hacke nutzt sich dabei ab.";
@@ -287,7 +393,8 @@ public sealed class OresPack : ContentPack
         };
     }
 
-    public override bool Explains(ushort id) => OreIds.PickMetal(id) is not null || OreIds.WallTier(id) > 0
+    public override bool Explains(ushort id) => OreIds.IsKilnBrick(id) || OreIds.IsColoredWall(id) || BeehiveKiln.IsDoor(id) || OreIds.PickMetal(id) is not null || OreIds.HelveMetal(id) is not null || Metals.MoldOf(id) is not null || Metals.IsRawMold(id)
+        || OreIds.WallTier(id) > 0
         || OreIds.IsOreBlock(id) || GradedOres.Of(id) is { Grade: not OreGrade.Medium } || id is OreIds.BauxiteRock or OreIds.ObsidianRock or OreIds.LooseObsidian; // diese Blöcke geben beim Abbauen nur ihre Brocken
 
     public override string? Uses(ushort id) => id switch
@@ -318,6 +425,12 @@ public sealed class OresPack : ContentPack
         yield return Cast(ItemIds.Cassiterite, 10, OreIds.LeadSolder, "Weichlot: 10 Blei und 10 Zinn.");
         yield return new ProcessRecipe(ContainerKind.Campfire, OreIds.Sylvite, ItemIds.Potash, 1, Cooking.PotashPerSylvite, ItemIds.CookingPot,
             $"Kochtopf ins Feld „Garen“ stellen, Sylvin und einen Eimer Wasser dazu: ein Sylvin und {Cooking.PotashPerSylvite} Liter geben {Cooking.PotashPerSylvite} Pottaschen.");
+        // Bienenkorbofen: Welcher Farbton herauskommt, sagt derselbe Aufruf wie beim Brennen
+        for (int open = 0; open < OreIds.BlueClayBricks.Length; open++)
+            foreach (ushort raw in new[] { ItemIds.RawBrick, OreIds.RawRedBrick })
+                yield return new ProcessRecipe(ContainerKind.BeehiveKiln, raw, BeehiveKiln.Fired(raw, open),
+                    Note: $"Rohe Ziegel innen abstellen, unter jeden Rost {BeehiveKiln.FuelPerSpot} Stück Brennstoff legen, anzünden und die Ofentür schließen. "
+                          + $"Offene Ofenklappen beim Fertigwerden: {open}.");
     }
 
     // ---------------- Lexikon ----------------

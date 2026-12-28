@@ -5,7 +5,7 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Game.Ui;
 
-// Das Sattelzeug-Fenster (Content/Riding): Sattel, Zaumzeug und Taschen in einer eigenen Reihe über der Ladung.
+// Das Sattelzeug-Fenster (Content/Riding): Sattel, Zaumzeug, Taschen, Medaillon, Sozius-Sitz und Laterne in einer eigenen Reihe über der Ladung.
 public partial class InventoryScreen
 {
     private HBoxContainer? _gearRow;
@@ -26,7 +26,7 @@ public partial class InventoryScreen
     private void ShowSaddleLoad(IReadOnlyList<Core.Items.ItemStack> slots)
     {
         int shown = System.Math.Max(Mounts.Load, Tacks.Capacity(slots[Mounts.BagsSlot]));
-        for (int i = Mounts.FirstLoad + Mounts.Load; i < _containerCells.Count; i++) _containerCells[i].Visible = i < Mounts.FirstLoad + shown || !slots[i].IsEmpty;
+        for (int i = Mounts.FirstLoad + Mounts.Load; i < Mounts.BlanketSlot && i < _containerCells.Count; i++) _containerCells[i].Visible = i < Mounts.FirstLoad + shown || !slots[i].IsEmpty;
     }
 
     /// <summary>Die Art des offenen Fensters hat gewechselt.</summary>

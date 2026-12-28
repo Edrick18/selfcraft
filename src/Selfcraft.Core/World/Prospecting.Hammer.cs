@@ -82,7 +82,7 @@ public static partial class Prospecting
     public static int TapRange(Metal metal) => metal switch
     {
         Metal.Copper => 6,
-        Metal.Bronze => 8,
+        Metal.Bronze or Metal.BismuthBronze => 8,
         Metal.Iron => 10,
         _ => 12,
     };

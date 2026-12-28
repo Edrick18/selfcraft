@@ -139,8 +139,13 @@ public static class RodTests
             foreach (var f in Fishes.All)
             {
                 double chases = Angling.Chases(f.Kind, bait);
-                bool hunts = f.Kind is FishKind.Perch or FishKind.Pike or FishKind.Trout or FishKind.Salmon or FishKind.Cod or FishKind.Mackerel or FishKind.Tuna;
-                Assert.True(hunts ? chases >= 0.4 : f.Kind == FishKind.Catfish ? chases is > 0 and < 0.2 : chases == 0, $"{f.Name}: {chases}");
+                bool hunts = f.Kind is FishKind.Perch or FishKind.Pike or FishKind.Trout or FishKind.Salmon or FishKind.Cod or FishKind.Mackerel or FishKind.Tuna
+                    or FishKind.BlackCrappie or FishKind.YellowPerch or FishKind.BlackPiranha or FishKind.RedPiranha or FishKind.RainbowTrout
+                    or FishKind.LargemouthBass or FishKind.SmallmouthBass or FishKind.ChainPickerel or FishKind.CohoSalmon or FishKind.Walleye
+                    or FishKind.Arapaima or FishKind.GiantArapaima or FishKind.Hake or FishKind.Pollock or FishKind.Barracuda or FishKind.Grouper
+                    or FishKind.PinkSalmon or FishKind.Amberjack or FishKind.MahiMahi;
+                bool barely = f.Kind is FishKind.Catfish or FishKind.ChannelCatfish or FishKind.WhiteSheatfish;
+                Assert.True(hunts ? chases >= 0.4 : barely ? chases is > 0 and < 0.2 : chases == 0, $"{f.Name}: {chases}");
             }
             Assert.True(ItemCatalog.RecipesFor(item).Any() && Modern.Help(item).Length > 40 && Models.ModernItem(item).Count >= 8, $"{ItemRegistry.Get(item).Name}: Rezept, Hilfe, Form");
         }

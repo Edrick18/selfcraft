@@ -50,6 +50,12 @@ Am warmen Riff leben die bunten: Falterfische zu zweit, Doktorfische in Scharen,
 	The colorful ones live on the warm reef: butterflyfish in pairs, surgeonfish in droves, and the parrotfish scrapes at the corals with its beak.
 Der Anemonenfisch bleibt bei seiner Seeanemone. Erschreckst du ihn, verschwindet er zwischen ihren Fangarmen.
 	The anemonefish stays with its sea anemone. If you startle it, it disappears among the tentacles.
+Piranhas und Arapaimas gibt es nur in heißen Gewässern, Lachse und Forellen mögen es kalt.
+	Piranhas and arapaimas live only in hot waters; salmon and trout like it cold.
+Die Riesen sind Arapaima, Stör und Weißwels. Sie brauchen viel Platz und sind an der Angel harte Gegner.
+	The giants are the arapaima, sturgeon and white sheatfish. They need a lot of room and are hard opponents on the rod.
+Weiter draußen, wo das Meer tief ist, ziehen Barrakudas, Goldmakrelen und Zackenbarsche.
+	Farther out, where the sea is deep, barracudas, mahi-mahi and groupers roam.
 Ein eigener Teich
 	A pond of your own
 # {0} FishHabitat.SmallestArea

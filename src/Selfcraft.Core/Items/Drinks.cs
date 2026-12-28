@@ -51,6 +51,9 @@ public static class Drinks
 
         /// <summary>Getränke der Pakete: Kachel ihres Spiegels, gezählt ab der ersten Kachel des Pakets (Orchard); −1 sonst.</summary>
         public int Surface { get; init; } = -1;
+
+        /// <summary>Was die Destille daraus macht: Flüssigkeit des Brands (0 = kommt nicht in den Kessel).</summary>
+        public ushort Distils { get; init; }
     }
 
     public static readonly Drink[] All =
@@ -59,11 +62,14 @@ public static class Drinks
         new("Beerensaft", ItemIds.BerryJuiceLiquid, ItemIds.BucketBerryJuice, ItemIds.CupBerryJuice, ItemIds.Berries, ItemIds.BerryWineLiquid),
         new("Ananassaft", ItemIds.PineappleJuiceLiquid, ItemIds.BucketPineappleJuice, ItemIds.CupPineappleJuice, ItemIds.PineappleSlice,
             ItemIds.PineappleWineLiquid),
-        new("Traubenwein", ItemIds.GrapeWineLiquid, ItemIds.BucketGrapeWine, ItemIds.CupGrapeWine, Alcohol: FermentedAlcohol),
-        new("Beerenwein", ItemIds.BerryWineLiquid, ItemIds.BucketBerryWine, ItemIds.CupBerryWine, Alcohol: FermentedAlcohol),
-        new("Ananaswein", ItemIds.PineappleWineLiquid, ItemIds.BucketPineappleWine, ItemIds.CupPineappleWine, Alcohol: FermentedAlcohol),
+        new("Traubenwein", ItemIds.GrapeWineLiquid, ItemIds.BucketGrapeWine, ItemIds.CupGrapeWine, Alcohol: FermentedAlcohol)
+        { Distils = Content.Orchard.OrchardItems.BrandyLiquid(0) },
+        new("Beerenwein", ItemIds.BerryWineLiquid, ItemIds.BucketBerryWine, ItemIds.CupBerryWine, Alcohol: FermentedAlcohol)
+        { Distils = Content.Orchard.OrchardItems.BrandyLiquid(1) },
+        new("Ananaswein", ItemIds.PineappleWineLiquid, ItemIds.BucketPineappleWine, ItemIds.CupPineappleWine, Alcohol: FermentedAlcohol)
+        { Distils = Content.Orchard.OrchardItems.BrandyLiquid(2) },
         new("Würze", ItemIds.WortLiquid, ItemIds.BucketWort, 0, Ferments: ItemIds.BeerLiquid, Hours: AleHours, Per: AleLiters),
-        new("Bier", ItemIds.BeerLiquid, ItemIds.BucketBeer, ItemIds.CupBeer, Alcohol: FermentedAlcohol),
+        new("Bier", ItemIds.BeerLiquid, ItemIds.BucketBeer, ItemIds.CupBeer, Alcohol: FermentedAlcohol) { Distils = ItemIds.VodkaLiquid },
         new("Wodka", ItemIds.VodkaLiquid, ItemIds.BucketVodka, ItemIds.CupVodka, Alcohol: DistilledAlcohol, Distilled: true),
         // Teil 5: Honig aus der Presse (Vintage Story: 5 Waben je Liter, hier 3, damit ein voller Korb einen Liter gibt), Met 1 : 1 in 14 Tagen
         new("Honig", ItemIds.HoneyLiquid, ItemIds.BucketHoney, 0, ItemIds.Honeycomb, ItemIds.MeadLiquid, Hours: MeadHours, FruitCount: CombsPerLiter, FruitLiters: 1),

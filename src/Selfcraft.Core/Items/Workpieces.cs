@@ -272,8 +272,17 @@ public static partial class Workpieces
         // Acht Dachziegel nebeneinander, eine Schicht hoch, unten rund
         yield return Make(WorkKind.Clay, ItemIds.RawRoofTile, RoofingItems.TilesFormed, 0, 1, (x, y, _) =>
             x % 4 != 3 && y is >= 1 and <= 14 && y % 8 != 7 && y % 8 != 0 && (y % 8 != 6 || x % 4 == 1), ItemIds.RawRoofTile);
+        // Bauen und Deko: rohe Keramikfliesen, zwei Platten; aus rotem Ton wird die rote (GlazeIds.ByClay), Feuerton hat eine eigene Vorlage
+        yield return Make(WorkKind.Clay, Content.GlazeIds.RawTileBlue, Content.GlazeIds.TilesFormed, 0, 1, (x, y, _) => Content.GlazeIds.FormCell(x, y), Content.GlazeIds.RawTileBlue);
+        yield return Make(WorkKind.FireClay, Content.GlazeIds.RawTileFire, Content.GlazeIds.TilesFormed, 0, 1, (x, y, _) => Content.GlazeIds.FormCell(x, y), Content.GlazeIds.RawTileFire);
         // Fernwaffen: Platte mit acht runden Mulden und einer Gießrinne dazwischen
         yield return Make(WorkKind.Clay, ItemIds.RawBallMold, 1, 0, 2, (x, y, l) => x is >= 1 and <= 14 && y is >= 3 and <= 12 && (l == 0 || !BallCavity(x, y)), ItemIds.RawBallMold);
+        // Paket Erze: Plättchen, die Köpfe der Suchwerkzeuge und der tiefe Stielhammerkopf, feste Nummern wie Scheibe und Kugeln
+        foreach (var s in Content.OreIds.MoldShapes)
+        {
+            ushort raw = Metals.RawMold(s);
+            yield return Make(WorkKind.Clay, raw, 1, 0, s == MoldShape.HelveHead ? 3 : 2, (x, y, l) => OreMoldPlate(s, x, y) && (l == 0 || !MoldCavity(s, x, y)), raw);
+        }
         // Lehmbackofen aus Feuerton. Er trocknet beim ersten Anheizen
         yield return Make(WorkKind.FireClay, BlockIds.ClayOven, 1, 0, MaxLayers, Oven, BlockIds.ClayOven);
         // Bogenbau: drei Stäbe aus Bogenholz; ihre Nummer ist die Kennung des Stabs

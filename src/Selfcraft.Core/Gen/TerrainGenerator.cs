@@ -248,6 +248,7 @@ public sealed partial class TerrainGenerator
         PlaceOres(chunk, x0, y0, z0, ground); // Paket Ores: neue Gesteine, Erze und Meteorkrater (Content/Ores)
         PlaceChemistry(chunk, x0, y0, z0, ground); // Paket Chemistry: Borax und Alaun, nur an Stelle von Schichtgestein, lose Brocken in Luft und hohem Gras
         PlaceGeothermal(chunk, x0, y0, z0, ground); // Paket Modes: heiße Quellen und Lava, nur in Welten mit Erdwärme
+        PlaceStoneBeds(chunk, x0, y0, z0, ground); // Bauen und Deko: Linsen aus Travertin und Tuff, nur an Stelle von Kalk, Schiefer, Basalt und Andesit
         chunk.Compact();
         return chunk;
     }

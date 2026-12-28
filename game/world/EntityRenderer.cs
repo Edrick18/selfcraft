@@ -57,6 +57,7 @@ public partial class EntityRenderer : Node3D
             EntityKind.Boat => ForBoat(e), // EntityRenderer.Boats.cs
             EntityKind.MineCart or EntityKind.MineLoco => ForWagon(e), // EntityRenderer.Wagons.cs
             EntityKind.Fish => FishVisual(e), // EntityRenderer.Fishes.cs
+            EntityKind.Butterfly => ForButterfly(e), // Content/Wildlife
             _ when Selfcraft.Core.Content.Thrown.ThrownKinds.Is(e.Kind) => ForThrown(e), // Content/Thrown
             _ => CreatureModels.Build(e.Kind, (byte)e.ItemId, e.Breed),
         };
@@ -270,6 +271,7 @@ public partial class EntityRenderer : Node3D
                 double dx = v.Current.X - before.X, dz = v.Current.Z - before.Z;
                 double speed = Math.Sqrt(dx * dx + dz * dz) / Math.Max(delta, 1e-4);
                 if (v.Fish is not null) SwimFish(id, v, before, facing, delta, (v.Node.GlobalPosition - eye).Length()); // EntityRenderer.Fishes.cs
+                else if (e.Kind == EntityKind.Butterfly) Flap(v, id); // Content/Wildlife
                 else if (Doze(v, e, delta, _time)) { } // betäubt: liegt und atmet (EntityRenderer.Leash.cs)
                 else if (v.Animal is { } animal && !Remains.Is(e.Kind))
                 {

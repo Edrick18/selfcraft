@@ -113,7 +113,7 @@ public static class Wildlife
     }
 
     /// <summary>
-    /// Hühner nicht in der Kälte, Wildschwein 0 bis 20 °C, in der Savanne auch heißer, Wildschaf −10 bis 20 °C, Ziegen nach den Rassen aus Vintage Story (Temperatur, Regen,
+    /// Hühner nicht in der Kälte, Wildschwein 0 bis 20 °C, in der Savanne und im heißen, nassen Wald auch heißer, Wildschaf −10 bis 20 °C, Ziegen nach den Rassen aus Vintage Story (Temperatur, Regen,
     /// Höhe), Auerochse −10 bis 30 °C. Wölfe haben dort auch eine Grenze (−15 bis 15 °C); hier werden sie in der Wärme nur seltener.
     /// </summary>
     private static bool Fits(EntityKind kind, Fauna fauna, double mean, double rain, int y) => kind switch
@@ -121,7 +121,8 @@ public static class Wildlife
         EntityKind.Pig when ReferenceEquals(fauna, Savanna) => mean is >= 0 and <= 40, // in der heißen Steppe lebt das Warzenschwein (dort 20 bis 40 °C)
         EntityKind.Chicken => mean > ChickenAbove,
         EntityKind.Goat => Livestock.GoatFits(mean, rain, y),
-        EntityKind.Pig or EntityKind.Sheep or EntityKind.Cattle => Livestock.Of(kind) is { } l && mean >= l.MinTemperature && mean <= l.MaxTemperature,
+        EntityKind.Pig or EntityKind.Sheep or EntityKind.Cattle => Livestock.Of(kind) is { } l && mean >= l.MinTemperature && mean <= l.MaxTemperature
+            || kind == EntityKind.Pig && ReferenceEquals(fauna, Meadow) && Breeds.HotWetWood(mean, rain, y), // Pinselohrschwein
         _ => Content.NewAnimals.Fits(kind, mean, rain, y),
     };
 

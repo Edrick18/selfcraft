@@ -22,7 +22,10 @@ public static partial class Models
         {
             if (ItemFormCache.TryGetValue(itemId, out var cached)) return cached;
             var raw = ContentPacks.Owner(itemId)?.ItemForm(itemId) ?? BuildFood(itemId) ?? BuildVessel(itemId) ?? BuildMaterial(itemId) ?? BuildArmor(itemId) ?? BuildPlant(itemId) ?? BuildCoil(itemId) ?? BuildWireDrum(itemId) ?? BuildBoards(itemId) ?? BuildNails(itemId) ?? BuildCutting(itemId) ?? BuildShroomFarm(itemId);
-            return ItemFormCache[itemId] = raw is { Count: > 0 } ? Separate(raw) : null;
+            // Ausgestopfte Fische sind schon um die Blockmitte entflimmert (TrophyShape); um die Ecke gerechnet rückten ihre fast parallelen
+            // Flossenstrahlen wieder zusammen
+            float around = Content.TrophyIds.IsStuffed(itemId) ? -8 : 0;
+            return ItemFormCache[itemId] = raw is { Count: > 0 } ? Separate(raw, 4, around, []) : null;
         }
     }
 

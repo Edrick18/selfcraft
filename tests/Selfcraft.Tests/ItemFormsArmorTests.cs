@@ -58,7 +58,7 @@ public static class ItemFormsArmorTests
     private static string Shape(ushort id) =>
         string.Join(";", Models.ItemForm(id)!.Select(b => $"{b.X0:0.#},{b.Y0:0.#},{b.Z0:0.#},{b.X1:0.#},{b.Y1:0.#},{b.Z1:0.#},{b.RotX:0},{b.RotY:0},{b.RotZ:0}").Order());
 
-    private static readonly ArmorStuff[] MetalStuffs = [ArmorStuff.Copper, ArmorStuff.Bronze, ArmorStuff.Iron, ArmorStuff.Steel];
+    private static readonly ArmorStuff[] MetalStuffs = [ArmorStuff.Copper, ArmorStuff.Bronze, ArmorStuff.Iron, ArmorStuff.Steel, ArmorStuff.BismuthBronze];
 
     // ---------------- Formen ----------------
 
@@ -72,7 +72,7 @@ public static class ItemFormsArmorTests
         for (int i = 0; i < 4; i++)
             Assert.True(!Ids.Contains((ushort)(ItemIds.ChainRings0 + i)) && !Ids.Contains((ushort)(ItemIds.Platelets0 + i)), "Kettenringe und Plättchen formt die Gruppe der Stoffe, nicht diese");
         Assert.Equal(Ids.Count, Ids.Distinct().Count(), "keine Nummer doppelt in der Liste");
-        Assert.Equal(273, Ids.Count, "273 Stücke und Teile (16 alte Stücke, 16 Kleidungsstücke, 191 Teile, 3 zusammengebaute; Paket Kleidung: 14 Stücke und 33 Teile)");
+        Assert.Equal(334, Ids.Count, "334 Stücke und Teile (16 alte Stücke, 16 Kleidungsstücke, 232 Teile, 3 zusammengebaute; Paket Kleidung: 14 Stücke und 33 Teile; Paket Wildlife: 4 Felle und 16 Teile)");
         Assert.Equal(16, Ids.Count(i => Selfcraft.Core.Items.Metals.ArmorOf(i) is not null && i >= ItemIds.Armor0 && i < ItemIds.Armor0 + 16), "die 16 alten Metallstücke");
 
         foreach (ushort id in Ids)
@@ -327,8 +327,9 @@ public static class ItemFormsArmorTests
         {
             var info = ArmorParts.Info(id)!;
             string name = NameOf(id);
-            int m = (int)info.Stuff - (int)ArmorStuff.Copper;
-            bool metal = info.Stuff is >= ArmorStuff.Copper and <= ArmorStuff.Steel;
+            // Die Metallkacheln stehen in der Folge von ArmorParts.AllMetals
+            int m = ArmorParts.MetalOf(info.Stuff) is { } made ? Array.IndexOf(ArmorParts.AllMetals, made) : -1;
+            bool metal = m >= 0;
             int surface = info.Form switch
             {
                 ArmorForm.Padding => info.Stuff == ArmorStuff.Fur ? F.PadFur : F.PadLinen,
@@ -337,7 +338,11 @@ public static class ItemFormsArmorTests
                 ArmorForm.Scale => F.Scale + m,
                 ArmorForm.Lamellar => info.Stuff == ArmorStuff.Wood ? F.Wood : F.Lamella + m,
                 ArmorForm.Makeshift => F.Wood,
-                ArmorForm.Pelt => info.Stuff == ArmorStuff.PolarBear ? F.PolarPelt : info.Stuff == ArmorStuff.BlackBear ? F.BlackPelt : F.BrownPelt,
+                ArmorForm.Pelt => info.Stuff switch
+                {
+                    ArmorStuff.PolarBear => F.PolarPelt, ArmorStuff.BlackBear => F.BlackPelt, ArmorStuff.SunBear => F.SunPelt,
+                    ArmorStuff.PandaBear => info.Spot is ArmorSpot.Helm or ArmorSpot.Chest ? F.PandaPelt : F.BlackPelt, _ => F.BrownPelt, // der Panda hat schwarze Arme und Beine
+                },
                 ArmorForm.Brigandine => F.Brigandine + m,
                 ArmorForm.Leather => F.Leather,
                 _ => info.Stuff == ArmorStuff.Linen ? F.CrestCloth : info.Stuff == ArmorStuff.Fur ? F.CrestFur : F.Bone,
@@ -346,12 +351,12 @@ public static class ItemFormsArmorTests
             // kein Stück eines anderen Metalls
             if (metal)
                 foreach (int fam in familyBase)
-                    for (int other = 0; other < 4; other++)
+                    for (int other = 0; other < ArmorParts.AllMetals.Length; other++)
                         if (other != m) Assert.True(!Uses(id, fam + other), $"{name}: nichts aus einem anderen Metall (Kachel {fam + other})");
             // Stoff und Leder haben kein Metall
             if (!metal && info.Form is not ArmorForm.Crest)
                 foreach (int fam in familyBase)
-                    for (int any = 0; any < 4; any++) Assert.True(!Uses(id, fam + any), $"{name}: kein Metall");
+                    for (int any = 0; any < ArmorParts.AllMetals.Length; any++) Assert.True(!Uses(id, fam + any), $"{name}: kein Metall");
         }
     }
 
@@ -450,7 +455,7 @@ public static class ItemFormsArmorTests
     public static void HeadgearIsRoundNotAStackOfSteps()
     {
         var heads = Headgear();
-        Assert.Equal(34, heads.Count, "4 alte Helme, Fellmütze, Strohhut, 23 Hauben und Helme aus dem Baukasten, 1 Kopfrüstung, 4 aus Holz und Bärenfell");
+        Assert.Equal(41, heads.Count, "4 alte Helme, Fellmütze, Strohhut, 28 Hauben und Helme aus dem Baukasten, 1 Kopfrüstung, 6 aus Holz und Bärenfell");
         foreach (ushort id in heads)
         {
             string name = NameOf(id);

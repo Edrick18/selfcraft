@@ -72,9 +72,9 @@ Brenngrube: Ton brennen
 	Pit kiln: firing clay
 Grab ein Loch, einen Block tief. Alle vier Seiten und der Boden müssen fest und nicht brennbar sein (kein Holz, Laub oder Pflanzen), darüber Luft.
 	Dig a hole one block deep. All four sides and the bottom must be solid and must not be flammable (no wood, leaves or plants), with air above.
-# {0} FireRules.KilnBatch(ItemIds.RawBrick), {1} RoofingItems.TilesPerPit
-Stell die rohen Tonsachen mit Umschalt + Rechtsklick auf den Grubenboden. Platz: 4 kleine Stücke, 2 Barrenformen, 1 großes (Vorratsgefäß oder andere Form), {0} Ziegel oder {1} Dachziegel. Liegt mehr auf dem Haufen, nimm erst etwas weg.
-	Place the unfired clay pieces on the floor of the pit with Shift + right-click. There is room for 4 small pieces, 2 ingot molds, 1 large piece (storage jar or any other mold), {0} bricks or {1} roof tiles. If the pile holds more than that, take some away first.
+# {0} FireRules.KilnBatch(ItemIds.RawBrick), {1} RoofingItems.TilesPerPit, {2} Content.GlazeIds.TilesPerPit
+Stell die rohen Tonsachen mit Umschalt + Rechtsklick auf den Grubenboden. Platz: 4 kleine Stücke, 2 Barrenformen, 1 großes (Vorratsgefäß oder andere Form), {0} Ziegel, {1} Dachziegel oder {2} Fliesen. Liegt mehr auf dem Haufen, nimm erst etwas weg.
+	Place the unfired clay pieces on the floor of the pit with Shift + right-click. There is room for 4 small pieces, 2 ingot molds, 1 large piece (storage jar or any other mold), {0} bricks, {1} roof tiles or {2} tiles. If the pile holds more than that, take some away first.
 Mit leerer Hand nimmt ein Rechtsklick das Letzte zurück.
 	With an empty hand, right-click takes back the last piece.
 # {0} FireRules.KilnGrass, {1} FireRules.KilnGrassStep, {2} FireRules.KilnSticks, {3} FireRules.KilnSticksStep, {4} FireRules.KilnFuel, {5} FireRules.KilnFuelLarge
@@ -128,6 +128,53 @@ Löschen: Rechtsklick mit einem Eimer Wasser löscht alle Flammen ringsum, der E
 	Putting it out: right-click with a bucket of water puts out all the flames around you, and the bucket is empty afterward. Single flames can be beaten out with the left mouse button or covered with a block.
 Wer in den Flammen steht, verliert Leben. Schlafende weckt ein Brand in der Nähe.
 	Anyone standing in the flames loses health. A fire nearby wakes those who are asleep.
+neun Feuerziegelroste in der Mitte, darunter je ein Haufen Brennstoff
+	nine fire brick gratings in the middle, a pile of fuel under each
+vorn die Ofentür, hinten und an den Seiten je eine Ofenklappe
+	the kiln door at the front, a hatch at the back and at each side
+obere Türhälfte; innen frei oder Roste als Regal
+	upper door half; free inside or gratings as a shelf
+innen frei
+	free inside
+in der Mitte der Schlot
+	the vent in the middle
+Lage von unten
+	Layer from below
+Mauern
+	Walls
+dazu
+	plus
+offene Klappen
+	open hatches
+blauer Ton
+	blue clay
+roter Ton
+	red clay
+Ein großer Brennofen für viel Tonzeug auf einmal. Wie viele Klappen beim Fertigwerden offen stehen, gibt den Ziegeln ihren Farbton.
+	A large kiln for a lot of pottery at once. How many hatches stand open when it finishes gives the bricks their shade.
+So baust du ihn
+	How to build it
+Innen ist er drei mal drei Felder groß, die Ecken bleiben leer. Die Ofentür setzt du von außen mit Blick in den Ofen.
+	Inside it is three by three blocks, the corners stay empty. Place the kiln door from outside, looking into the kiln.
+# {0} BeehiveKiln.WallCount
+Er braucht {0} Feuerziegelmauern oder Schamottemauern, neun Feuerziegelroste, drei Koksofentüren als Ofenklappen und die Ofentür.
+	It needs {0} fire brick walls or refractory walls, nine fire brick gratings, three coke oven doors as hatches and the kiln door.
+So brennst du
+	How to fire it
+Stell die rohe Ware mit Umschalt + Rechtsklick auf die Bodenroste. Mit Rosten in der dritten Lage gibt es eine zweite Etage.
+	Set the raw ware on the floor gratings with Shift + right click. Gratings in the third layer give a second level.
+# {0} BeehiveKiln.FuelPerSpot
+Unter jeden Bodenrost gehören {0} Stück Feuerholz, Torf oder Kohle, als Haufen oder Holzstapel. So viele verbrennen je Rost.
+	Each floor grating needs {0} pieces of firewood, peat or coal under it, as a heap or a woodpile. That many burn per grating.
+# {0} FireRules.IgniteSecondsFire:0
+Anzünden: Feuerbohrer oder Fackel an einen Bodenrost oder einen Haufen, rechte Taste {0} Sekunden halten. Dann die Ofentür schließen.
+	Lighting: hold the fire drill or a torch to a floor grating or a pile, right button for {0} seconds. Then close the kiln door.
+Er brennt so lange wie die Brenngrube mit demselben Brennstoff. Steht die Tür offen, ruht der Brand.
+	It burns as long as the pit kiln with the same fuel. While the door is open, the firing pauses.
+Rechtsklick auf eine Ofenklappe öffnet oder schließt sie. Umschalt + Rechtsklick auf die Ofentür sagt, wie es steht.
+	Right click on a hatch opens or closes it. Shift + right click on the kiln door tells you how it is doing.
+Alles andere Tonzeug brennt darin wie in der Grube.
+	All other pottery fires in it as in the pit.
 Sättigung je Portion
 	Satiety per serving
 Nährgruppe
@@ -159,8 +206,6 @@ Gericht
 	Dish
 mindestens
 	at least
-dazu
-	plus
 2 Felder Fleisch oder Geflügel
 	2 slots of meat or poultry
 Fleisch, Ei, Gemüse; 1 Feld Obst, 1 Eimer Honig
@@ -450,8 +495,9 @@ Alkohol
 # {0} source.Name, {1} source.Hours / 24:0
 {0} im Fass, {1} Tage
 	{0} in a barrel, {1} {1?day|days}
-Bier in der Destille
-	beer in the still
+# {0} Drinks.All.First(o => o.Distils == d.Liquid).Name
+{0} in der Destille
+	{0} in the still
 # {0} d.FruitCount, {1} NameOf(d.Fruit), {2} d.FruitLiters
 {0} × {1} in der Obstpresse geben {2} Liter
 	{0} × {1} in the fruit press gives {2} liters
@@ -524,16 +570,18 @@ Verdorbenes in einem trockenen Fass wird {0} zu Kompost.
 	Spoiled food in a dry barrel turns into compost {0}.
 Gießt du nach, beginnt die Gärzeit teilweise von vorn.
 	If you pour in more, part of the fermenting time starts over.
-Auf eine Feuerstelle setzen. Rechtsklick mit Eimer: Bier in den Kessel, Wasser in das Kühlfass.
-	Place it on a campfire. Right-click with a bucket: beer goes into the kettle, water into the cooling barrel.
+Auf eine Feuerstelle setzen. Rechtsklick mit Eimer: Bier oder Obstwein in den Kessel, Wasser in das Kühlfass.
+	Place it on a campfire. Right-click with a bucket: beer or fruit wine goes into the kettle, water into the cooling barrel.
 # {0} Distilling.SecondsPerLiter:0, {1} Distilling.BeerPerSpirit
-Solange das Feuer darunter brennt, destilliert sie: {0} Sekunden je Liter. {1} Liter Bier geben 1 Liter Wodka; ohne Kühlwasser nur halb so viel.
-	As long as the fire burns underneath, it distills: {0} seconds per liter. {1} liters of beer give 1 liter of vodka, or only half as much without cooling water.
-Mit Becher oder leerem Eimer holst du den Wodka heraus. Rechtsklick mit leerer Hand zeigt den Stand.
-	Take the vodka out with a cup or an empty bucket. Right-click with an empty hand shows how far along it is.
+Solange das Feuer darunter brennt, destilliert sie: {0} Sekunden je Liter. {1} Liter geben 1 Liter: Bier Wodka, ein Obstwein seinen Obstbrand, Brotfruchtwein Brotfruchtwodka; ohne Kühlwasser nur halb so viel.
+	As long as the fire burns underneath, it distills: {0} seconds per liter. {1} liters give 1 liter: beer gives vodka, a fruit wine gives its brandy, breadfruit wine gives breadfruit vodka; only half as much without cooling water.
+Im Kessel und in der Vorlage steht immer nur eine Sorte. Für eine andere erst leeren.
+	The kettle and the receiver hold only one kind at a time. Empty them first for another one.
+Mit Becher oder leerem Eimer holst du den Brand heraus. Rechtsklick mit leerer Hand zeigt den Stand.
+	Take the spirit out with a cup or an empty bucket. Right-click with an empty hand shows how far along it is.
 # {0} Vitals.SoberSeconds / 60:0
-Alkohol steigt zu Kopf, die Sicht schwankt. Er verfliegt in bis zu {0} Minuten. Wodka ist stärker und nährt nicht, Met gibt nur Sättigung.
-	Alcohol goes to your head and your vision sways. It wears off within {0} minutes at most. Vodka is stronger and has no nutrition, mead only gives satiety.
+Alkohol steigt zu Kopf, die Sicht schwankt. Er verfliegt in bis zu {0} Minuten. Wodka und Obstbrände sind stärker und nähren nicht, Met gibt nur Sättigung.
+	Alcohol goes to your head and your vision sways. It wears off within {0} minutes at most. Vodka and fruit brandies are stronger and have no nutrition, mead only gives satiety.
 Bienen und Honig
 	Bees and honey
 Wilde Stöcke

@@ -373,9 +373,10 @@ public static class WildsDetailTests
                                 Assert.True(m.Uvs[(v + k) * 2 + 1] == m.Uvs[v * 2 + 1], $"Gestein {rock}: Schichten stehen senkrecht");
                     foreach (float layer in m.Layers)
                     {
-                        int tile = (int)layer, first = rock < Rocks.Old ? BlockRegistry.TileMossSide0 : BlockRegistry.TileRockMoss0, off = tile - first;
-                        Assert.True(off >= 0 && off < 3 * 6 * BlockRegistry.MossVariants && off % 6 == rock % 6, $"Gestein {rock}: Kachel {tile}");
-                        if (off < 2 * 6 * BlockRegistry.MossVariants) moss++;
+                        int tile = (int)layer, n = rock < Rocks.Grouped ? 6 : Selfcraft.Core.Content.StoneRocks.Count, // Travertin und Tuff: eigene Kacheln
+                            first = rock < Rocks.Old ? BlockRegistry.TileMossSide0 : rock < Rocks.Grouped ? BlockRegistry.TileRockMoss0 : Selfcraft.Core.Content.StoneRocks.Tile(Selfcraft.Core.Content.StoneRocks.TileMoss0), off = tile - first;
+                        Assert.True(off >= 0 && off < 3 * n * BlockRegistry.MossVariants && off % n == rock % n, $"Gestein {rock}: Kachel {tile}");
+                        if (off < 2 * n * BlockRegistry.MossVariants) moss++;
                     }
                 }
                 Assert.Equal(open, quads, $"Gestein {rock}: Flächen");

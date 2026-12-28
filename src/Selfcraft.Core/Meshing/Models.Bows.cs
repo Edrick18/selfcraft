@@ -318,10 +318,14 @@ public static partial class Models
 
     /// <summary>Kachel der Spitze nach dem Werkstoff: Feuerstein, Stein oder Metall.</summary>
     private static int HeadTile(Hunting.Projectile p) =>
-        p.Metal is { } m ? ToolMaterials.SurfaceTile(m) : StoneAgeMaterials.SurfaceTile(StoneAgeMaterials.StuffOf(p.Item)!.Value);
+        p.Metal is { } m ? ToolMaterials.SurfaceTile(m) : StoneAgeMaterials.SurfaceTile(HeadStuff(p.Item));
 
     private static int EdgeTile(Hunting.Projectile p) =>
-        p.Metal is { } m ? ToolMaterials.EdgeTile(m) : StoneAgeMaterials.EdgeTile(StoneAgeMaterials.StuffOf(p.Item)!.Value);
+        p.Metal is { } m ? ToolMaterials.EdgeTile(m) : StoneAgeMaterials.EdgeTile(HeadStuff(p.Item));
+
+    /// <summary>Woraus die Spitze eines Pfeils ohne Metall ist; der primitive Pfeil hat die aus Feuerstein.</summary>
+    private static StoneAgeStuff HeadStuff(ushort item) => StoneAgeMaterials.StuffOf(item)
+        ?? (item == Content.Thrown.ThrownItems.BoneArrow ? StoneAgeStuff.Bone : StoneAgeStuff.Flint);
 
     /// <summary>Stil der Metallspitze, oder null bei Stein.</summary>
     private static ToolStyle? StyleOf(Hunting.Projectile p) => p.Metal is { } m ? ToolMaterials.Get(m).Style : null;
@@ -344,6 +348,14 @@ public static partial class Models
         {
             Head(-outer, y0, -inner, y1, 0.16f, edge);
             Head(inner, y0, outer, y1, 0.16f, edge);
+        }
+        if (p.Item == Content.Thrown.ThrownItems.CrudeArrow) list.RemoveAll(b => b.Tile == feather); // ohne Federn
+        if (p.Item == Content.Thrown.ThrownItems.BoneArrow) // eine glatte, lange Knochenspitze
+        {
+            Head(-0.5f, 5.3f, 0.5f, 6.4f, 0.4f, head);
+            Head(-0.34f, 6.4f, 0.34f, 7.3f, 0.3f, head);
+            Head(-0.18f, 7.3f, 0.18f, 8, 0.18f, edge);
+            return list;
         }
         var style = StyleOf(p);
         if (p.Kind == Hunting.AmmoKind.Broadhead)

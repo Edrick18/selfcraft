@@ -95,9 +95,15 @@ public static partial class Lexicon
                     "Er nimmt aus Truhen, Maschinen und anderen Behältern (bei Maschinen nur aus den Ergebnisfeldern, aus der Esse nur Durchgeglühtes, vom Amboss nur Fertiges vor einem Hammerwerk), aus einem Lagerzugang (nur mit gewählter Sorte) oder lose Dinge am Boden und auf einem Band.",
                     "Im Fenster: „Nur Sorte vom Mauszeiger“. Mit leerem Mauszeiger nimmt er wieder alles."),
                 LexiconPart.Recipes(BlockIds.Grabber),
+                LexiconPart.Heading("Archimedische Schraube"),
+                LexiconPart.List(
+                    $"Fördert nach oben und braucht Kraft ({Content.Thrown.ScrewLift.Demand}); die Welle geht senkrecht hindurch, mehrere übereinander drehen sich gemeinsam.",
+                    "Sie nimmt aus dem Behälter darunter (bei Maschinen nur Ergebnisse) oder was dort liegt, und gibt in den Behälter, das Band, die Rutsche oder die Schraube darüber.",
+                    "Die mit Anschluss nimmt zusätzlich von der Seite ihres Stutzens an und gibt dort ab, wenn oben nichts hingeht. Von anderen Seiten nimmt keine etwas."),
+                LexiconPart.Recipes(Content.Thrown.ScrewLift.Straight, Content.Thrown.ScrewLift.Ported),
                 LexiconPart.See("guide:lager", "guide:raeder", "guide:maschinen"),
             ],
-            [BlockIds.Conveyor, BlockIds.BeltRoller, ItemIds.BandLink, BlockIds.Chute, BlockIds.Hopper, BlockIds.Grabber]);
+            [BlockIds.Conveyor, BlockIds.BeltRoller, ItemIds.BandLink, BlockIds.Chute, BlockIds.Hopper, BlockIds.Grabber, Content.Thrown.ScrewLift.Straight, Content.Thrown.ScrewLift.Ported]);
 
         // ---------------- Karren ----------------
         yield return new LexiconPage("guide:karren", Storage, "Karren",

@@ -36,7 +36,8 @@ public static class CastingTests
         Assert.Equal(0, Casting.Units(new ItemStack(pick, 1), out _), "Werkzeug nicht in den Tiegel");
         Assert.Equal(0, Casting.Units(new ItemStack(Selfcraft.Core.Content.ToolHeads.HeadOf(pick), 1), out _), "Kopf nicht in den Tiegel");
         Assert.Equal(100, Casting.Units(new ItemStack(Metals.Ingot(Metal.Copper), 1), out _), "ein Barren sind 100 Einheiten");
-        Assert.True(Enum.GetValues<MoldShape>().All(s => Casting.CastUnits(s) == (s == MoldShape.Anvil ? 900 : 100)), "jede Form braucht 100 (20 Brocken), der Amboss 900");
+        Assert.True(Enum.GetValues<MoldShape>().All(s => Casting.CastUnits(s) == (s == MoldShape.Anvil ? 900 : s == MoldShape.HelveHead ? 200 : 100)),
+            "jede Form braucht 100 (20 Brocken), der Stielhammerkopf 200, der Amboss 900");
         Assert.True(Casting.MeltSeconds(100) == 30 && Casting.MeltSeconds(500) == 150 && Casting.MeltSeconds(5) == 5, "30 s je 20 Brocken, mindestens 5 s");
 
         // Tiegel mit Metall: Inhalt und Temperatur in einer Zahl
@@ -192,6 +193,60 @@ public static class CastingTests
             Assert.Eventually(() => server.MoldAt(moldSpot).Temperature < Casting.TakeOutBelow, Pump, "das Gusseisen ist abgekühlt", timeoutMs: 30000);
             a.UseBlock(moldSpot);
             Assert.Eventually(() => a.Inventory.CountOf(ItemIds.CastIronGear) == 1, Pump, "Gusseisenzahnrad aus der Form genommen");
+        }
+        finally { Cleanup(dir); }
+    }
+
+    /// <summary>Aus der Kugelform fallen acht Bleikugeln, nicht eine.</summary>
+    [Test]
+    public static void LeadFillsTheBallMoldWithEightBalls()
+    {
+        string dir = TempDir();
+        try
+        {
+            using var server = new GameServer(Options(dir));
+            server.Start();
+            using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
+            void Pump() => a.Poll(_ => { });
+            int SlotOf(ushort id) => Array.FindIndex(a.Inventory.Snapshot(), s => s.Id == id);
+            var feet = a.StartPosition.ToBlockPos();
+            Assert.Eventually(() => a.World.HasChunk(feet.Chunk), Pump, "Chunk");
+            server.SetOffHandForTest("Anna", new ItemStack(ItemIds.SteelTongs, 1));
+            var spots = FreeSpots(a.World, feet).Take(2).ToList();
+            var (fire, moldSpot) = (spots[0], spots[1]);
+            server.SetBlockForTest(fire, BlockIds.Campfire);
+            Assert.Eventually(() => a.World.GetBlock(fire) == BlockIds.Campfire, Pump, "Feuerstelle steht");
+            foreach (var (id, n) in new[] { (ItemIds.Crucible, 1), (ItemIds.LeadIngot, 1), (ItemIds.Charcoal, 6), (ItemIds.FireDrill, 1), (ItemIds.BallMold, 1) })
+                Give(a, id, n);
+            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.BallMold) == 1 && a.Inventory.CountOf(ItemIds.FireDrill) == 1, Pump, "alles bekommen");
+            a.UseBlock(fire);
+            Assert.Eventually(() => a.Container?.Kind == ContainerKind.Campfire, Pump, "Feuerstelle offen");
+            foreach (var id in new[] { ItemIds.Charcoal, ItemIds.Crucible, ItemIds.LeadIngot })
+            {
+                a.ClickSlot(SlotArea.Inventory, SlotOf(id), 2);
+                Assert.Eventually(() => a.Inventory.CountOf(id) == 0, Pump, $"{ItemRegistry.Get(id).Name} liegt in der Feuerstelle");
+            }
+            a.SelectSlot(SlotOf(ItemIds.FireDrill));
+            Pump();
+            a.Ignite(fire, false);
+            a.Ignite(fire, true);
+            Assert.Eventually(() => a.Container?.Slots[ContainerRules.VesselSlot(ContainerKind.Campfire)] is { Id: ItemIds.CrucibleMolten }, Pump,
+                "Tiegel mit flüssigem Blei", timeoutMs: 40000);
+            a.SelectSlot(SlotOf(ItemIds.BallMold));
+            Pump();
+            a.UseBlock(moldSpot.Offset(0, -1, 0));
+            Assert.Eventually(() => a.World.GetBlock(moldSpot) == BlockIds.CastingMold, Pump, "Kugelform steht am Boden");
+            a.ClickSlot(SlotArea.Container, ContainerRules.VesselSlot(ContainerKind.Campfire), 2);
+            Assert.Eventually(() => SlotOf(ItemIds.CrucibleMolten) >= 0, Pump, "heißer Tiegel im Inventar");
+            a.SelectSlot(SlotOf(ItemIds.CrucibleMolten));
+            Pump();
+            a.UseBlock(moldSpot);
+            Assert.Eventually(() => server.MoldAt(moldSpot) is { Metal: Metal.Lead, Units: 100 }, Pump, "gegossen");
+            a.SelectSlot(SlotOf(ItemIds.FireDrill));
+            Pump();
+            Assert.Eventually(() => server.MoldAt(moldSpot).Temperature < Casting.TakeOutBelow, Pump, "das Blei ist abgekühlt", timeoutMs: 30000);
+            a.UseBlock(moldSpot);
+            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.LeadBall) == GunItems.BallsPerMold, Pump, "acht Kugeln aus der Form");
         }
         finally { Cleanup(dir); }
     }

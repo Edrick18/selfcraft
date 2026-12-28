@@ -47,20 +47,27 @@ public static class Boards
     // ---------------- Sägen ----------------
 
     /// <summary>Aus diesen Metallen gibt es die Handsäge, in der Reihenfolge der Kennungen (neue nur hinten anfügen).</summary>
-    public static readonly Metal[] SawMetals = [Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel];
+    public static readonly Metal[] SawMetals = [Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel, Metal.BismuthBronze];
+
+    /// <summary>So viele der Metalle haben Blatt und Säge in der ersten Reihe; die der übrigen meldet das Paket Erze.</summary>
+    private const int FirstRowSaws = 4;
 
     /// <summary>Haltbarkeit und Tempo auf Holz je Metall wie in Vintage Story (saw.json): langsamer als das Beil, dafür fällt mit dem letzten Schnitt nur dieser eine Stamm.</summary>
-    private static readonly (int Durability, float Speed)[] SawValues = [(250, 4f), (400, 4.6f), (900, 5f), (2250, 6f)];
+    private static readonly (int Durability, float Speed)[] SawValues = [(250, 4f), (400, 4.6f), (900, 5f), (2250, 6f), (450, 4.4f)];
 
-    public static ushort SawOf(Metal metal) => (ushort)(ItemIds.HandSaw0 + System.Array.IndexOf(SawMetals, metal));
+    public static ushort SawOf(Metal metal) =>
+        metal == Metal.BismuthBronze ? Content.OreIds.BismuthSaw : (ushort)(ItemIds.HandSaw0 + System.Array.IndexOf(SawMetals, metal));
 
-    public static ushort BladeOf(Metal metal) => (ushort)(ItemIds.SawBlade0 + System.Array.IndexOf(SawMetals, metal));
+    public static ushort BladeOf(Metal metal) =>
+        metal == Metal.BismuthBronze ? Content.OreIds.BismuthSawBlade : (ushort)(ItemIds.SawBlade0 + System.Array.IndexOf(SawMetals, metal));
 
     /// <summary>Aus welchem Metall diese Handsäge ist, oder null, wenn es keine ist.</summary>
-    public static Metal? SawMetal(ushort id) => id >= ItemIds.HandSaw0 && id - ItemIds.HandSaw0 < SawMetals.Length ? SawMetals[id - ItemIds.HandSaw0] : null;
+    public static Metal? SawMetal(ushort id) => id == Content.OreIds.BismuthSaw ? Metal.BismuthBronze
+        : id >= ItemIds.HandSaw0 && id - ItemIds.HandSaw0 < FirstRowSaws ? SawMetals[id - ItemIds.HandSaw0] : null;
 
     /// <summary>Aus welchem Metall dieses Sägeblatt ist, oder null, wenn es keines ist.</summary>
-    public static Metal? BladeMetal(ushort id) => id >= ItemIds.SawBlade0 && id - ItemIds.SawBlade0 < SawMetals.Length ? SawMetals[id - ItemIds.SawBlade0] : null;
+    public static Metal? BladeMetal(ushort id) => id == Content.OreIds.BismuthSawBlade ? Metal.BismuthBronze
+        : id >= ItemIds.SawBlade0 && id - ItemIds.SawBlade0 < FirstRowSaws ? SawMetals[id - ItemIds.SawBlade0] : null;
 
     /// <summary>Sägt dieses Werkzeug Holz zu Brettern? Handsäge, Kurbelsäge und Kettensäge.</summary>
     public static bool IsSaw(ToolInfo? tool) => tool is { Kind: ToolKind.Saw } or { Form: ToolForm.Saw or ToolForm.Chainsaw };
@@ -86,11 +93,24 @@ public static class Boards
             var block = BlockRegistry.Get(Planks[i]);
             yield return new((ushort)(ItemIds.Board0 + i), i == 0 ? "oak_board" : block.Key.Replace("_planks", "_board"), NameOf(Planks[i]), block.TileSide);
         }
-        foreach (var m in SawMetals)
-            yield return new(BladeOf(m), $"{ToolMaterials.Get(m).Key}_saw_blade", $"Sägeblatt aus {ToolMaterials.Get(m).Name}", ToolMaterials.SurfaceTile(m));
-        for (int i = 0; i < SawMetals.Length; i++)
-            yield return new(SawOf(SawMetals[i]), $"{ToolMaterials.Get(SawMetals[i]).Key}_saw", $"{ToolMaterials.Get(SawMetals[i]).Name}säge", BlockRegistry.TileHandSaw0 + i,
-                Tool: SawTool(i));
+        for (int i = 0; i < FirstRowSaws; i++) yield return BladeDef(i);
+        for (int i = 0; i < FirstRowSaws; i++) yield return SawDef(i);
+    }
+
+    private static ItemDef BladeDef(int i) => new(BladeOf(SawMetals[i]), $"{ToolMaterials.Get(SawMetals[i]).Key}_saw_blade",
+        $"Sägeblatt aus {ToolMaterials.Get(SawMetals[i]).Name}", ToolMaterials.SurfaceTile(SawMetals[i]));
+
+    private static ItemDef SawDef(int i) => new(SawOf(SawMetals[i]), $"{ToolMaterials.Get(SawMetals[i]).Key}_saw", $"{ToolMaterials.Get(SawMetals[i]).Name}säge",
+        BlockRegistry.TileHandSaw0 + i, Tool: SawTool(i));
+
+    /// <summary>Blätter und Sägen, die das Paket Erze meldet.</summary>
+    internal static IEnumerable<ItemDef> LaterSawDefs()
+    {
+        for (int i = FirstRowSaws; i < SawMetals.Length; i++)
+        {
+            yield return BladeDef(i);
+            yield return SawDef(i);
+        }
     }
 
     /// <summary>Rezeptnummern: 3600 zusammennageln, 3612 zersägen, 3624 aus Treppen, 3636 aus Halbblöcken, 3648 die Sägen.</summary>
@@ -109,9 +129,11 @@ public static class Boards
             yield return Sawn(StairRecipe + i, board, PerStair, Shapes.Stair(m));
             yield return Sawn(SlabRecipe + i, board, PerSlab, Shapes.Slab(m));
         }
-        for (int i = 0; i < SawMetals.Length; i++)
-            yield return new(SawRecipe + i, new ItemStack(SawOf(SawMetals[i]), 1), [BladeOf(SawMetals[i]), ItemIds.Stick]) { Shape = "#/#" };
+        for (int i = 0; i < FirstRowSaws; i++) yield return HandleSaw(SawRecipe + i, SawMetals[i]);
     }
+
+    /// <summary>Blatt über Stock: die Säge. Die Rezepte der späteren Metalle nummeriert das Paket Erze.</summary>
+    internal static Recipe HandleSaw(int id, Metal m) => new(id, new ItemStack(SawOf(m), 1), [BladeOf(m), ItemIds.Stick]) { Shape = "#/#" };
 
     /// <summary>Vorlagen am Amboss, je aus einem Barren. Ihre Nummern sind die Kennungen der Gegenstände (wie beim Geologenhammer).</summary>
     public static IEnumerable<SmithRecipe> Forgings(Func<string[], byte[]> parse) => SawMetals.Select(m => new SmithRecipe

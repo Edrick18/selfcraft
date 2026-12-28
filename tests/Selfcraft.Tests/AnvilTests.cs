@@ -1,5 +1,6 @@
 using System.Net;
 using Selfcraft.Core.Client;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Meshing;
@@ -25,7 +26,7 @@ public static class AnvilTests
                 $"Richtung {f}: Modell, gibt den Amboss, eigenes Bild");
             Assert.True(ContainerRules.KindOf(id) == ContainerKind.Anvil, $"Richtung {f}: ist ein Amboss");
             var boxes = Models.Block(id)!;
-            Assert.True(boxes.Count == 8 && boxes.Max(b => b.Y1) == Anvils.Top && boxes.Min(b => b.Y0) == 0, $"Richtung {f}: acht Quader bis zur Bahn");
+            Assert.True(boxes.Max(b => b.Y1) == Anvils.Top && boxes.Min(b => b.Y0) == 0, $"Richtung {f}: vom Boden bis zur Bahn");
         }
         Assert.True(!Anvils.Is(BlockIds.Forge) && !Anvils.Is(BlockIds.Barrel), "nur Ambosse");
         // Das Horn zeigt nach Norden gesetzt nach +X, nach Osten gesetzt nach +Z
@@ -33,7 +34,7 @@ public static class AnvilTests
         Assert.True(Models.Block(BlockIds.AnvilEast)!.Max(b => b.Z1) == 16 && Models.Block(BlockIds.AnvilEast)!.Max(b => b.X1) < 13, "Osten: Horn nach Süden");
         Assert.True(BlockRegistry.Get(BlockIds.Anvil).Box == (0, 0, 3, 16, 10, 13) && BlockRegistry.Get(BlockIds.AnvilEast).Box == (3, 0, 0, 13, 10, 16),
             "Auswahlkasten mit dem Amboss gedreht");
-        Assert.True(ItemCatalog.Listed.Count(d => Anvils.Is(d.Id)) == 3, "im Nachschlagewerk je Stufe nur einmal");
+        Assert.True(ItemCatalog.Listed.Count(d => Anvils.Is(d.Id)) == Anvils.Kinds.Length, "im Nachschlagewerk je Metall nur einmal");
 
         // Würfel des Stücks: aus den Höhen, gepackt und entpackt
         var ingot = AnvilWork.FromHeights(Forging.IngotHeights());
@@ -327,15 +328,30 @@ public static class AnvilTests
     [Test]
     public static void AnvilTiersAndAnvilMold()
     {
-        // Zwölf Kennungen: drei Stufen in vier Richtungen; die alte 74 ist der Eisenamboss
-        for (int tier = Anvils.Copper; tier <= Anvils.Iron; tier++)
+        // Sieben Ambosse wie in Vintage Story in vier Richtungen; die alte 74 ist der Eisenamboss
+        Assert.Equal(7, Anvils.Kinds.Select(k => k.Metal).Distinct().Count(), "Kupfer, drei Bronzen, Eisen, Meteoreisen, Stahl");
+        foreach (var kind in Anvils.Kinds)
         for (int f = 0; f < 4; f++)
         {
-            ushort id = Anvils.Make(tier, f);
-            Assert.True(Anvils.Is(id) && Anvils.Tier(id) == tier && Anvils.Facing(id) == f, $"Stufe {tier}, Richtung {f}");
+            ushort id = Anvils.Rotated(kind.First, f);
+            Assert.True(Anvils.Is(id) && Anvils.Of(id) == kind && Anvils.Facing(id) == f, $"{kind.Name}, Richtung {f}");
             var def = BlockRegistry.Get(id);
-            Assert.True(def.Drop == Anvils.Make(tier, 0) && def.Name == Anvils.Name(tier) && def.ItemTile == Anvils.Tiles(tier).Item
-                        && ContainerRules.KindOf(id) == ContainerKind.Anvil && Models.Block(id)!.Count == 8, $"{def.Name} {f}: Modell, gibt sich selbst");
+            Assert.True(def.Drop == kind.First && def.Name == kind.Name && def.ItemTile == Anvils.Tiles(id).Item
+                        && ContainerRules.KindOf(id) == ContainerKind.Anvil && Models.Block(id)!.Max(b => b.Y1) == Anvils.Top, $"{def.Name} {f}: Modell bis zur Bahn, gibt sich selbst");
+            Assert.True(kind.Tier >= Anvils.Bronze == Anvils.CanWork(kind.Tier, Metal.Iron), $"{def.Name}: was er schmiedet");
+        }
+        // Gegossen werden nur die Bronzen und Kupfer; Eisen, Meteoreisen und Stahl schmiedet man in zwei Teilen und verschweißt sie
+        foreach (var metal in new[] { Metal.BismuthBronze, Metal.BlackBronze })
+            Assert.Equal(Anvils.Kinds.Single(k => k.Metal == metal).First, Casting.Result(MoldShape.Anvil, metal), $"{metal} aus der Form");
+        foreach (var (anvil, lower, upper, metal) in new[]
+                 {
+                     (OreIds.MeteorAnvil, OreIds.MeteorAnvilBase, OreIds.MeteorAnvilTop, Metal.MeteoricIron),
+                     (OreIds.SteelAnvil, OreIds.SteelAnvilBase, OreIds.SteelAnvilTop, Metal.Steel),
+                 })
+        {
+            Assert.True(Forging.All.Count(r => r.Metal == metal && (r.Output.Id == lower || r.Output.Id == upper)) == 2 && Casting.Result(MoldShape.Anvil, metal) == 0,
+                $"{metal}: am Amboss");
+            Assert.True(Recipes.All.Count(r => r.Output.Id == anvil && r.Inputs.Contains(lower) && r.Inputs.Contains(upper)) == 2, $"{metal}: verschweißt");
         }
         Assert.True(Anvils.Make(Anvils.Iron, 0) == BlockIds.Anvil && Anvils.Make(Anvils.Copper, 0) == BlockIds.CopperAnvil
                     && Anvils.Make(Anvils.Bronze, 2) == BlockIds.BronzeAnvil + 2, "Kennungen");

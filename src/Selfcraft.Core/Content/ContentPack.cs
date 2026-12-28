@@ -37,6 +37,7 @@ public enum ContentId : byte
     Classes,    // gesperrt: Figurenklassen, ausgebaut; die Nummer bleibt
     Modes,      // Welt und Modi
     Heads,      // Werkzeugköpfe
+    Deco,       // Bauen und Deko
 }
 
 /// <summary>

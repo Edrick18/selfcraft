@@ -7,8 +7,9 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Server;
 
 /// <summary>
-/// Getränke, Teil 4: die Destille. Sie steht auf einer Feuerstelle und hat kein Fenster: ein Eimer Bier kommt in den Kessel, ein Eimer
-/// Wasser ins Kühlfass, mit dem Tonbecher oder einem leeren Eimer schöpft man den Wodka. Sie brennt, solange das Feuer darunter brennt.
+/// Getränke, Teil 4: die Destille. Sie steht auf einer Feuerstelle und hat kein Fenster: ein Eimer Bier oder Obstwein kommt in den Kessel, ein
+/// Eimer Wasser ins Kühlfass, mit dem Tonbecher oder einem leeren Eimer schöpft man den Brand. Sie brennt, solange das Feuer darunter brennt.
+/// In Kessel und Vorlage steht immer nur eine Sorte; was aus dem Kessel wird, steht in <see cref="BlockContainer.Setting"/>.
 /// </summary>
 public sealed partial class GameServer
 {
@@ -21,18 +22,22 @@ public sealed partial class GameServer
         ushort carried = Barrels.LiquidIn(held.Id);
         if (carried != 0)
         {
-            int slot = carried == ItemIds.BeerLiquid ? Distilling.KettleSlot : carried == ItemIds.WaterLiquid ? Distilling.CoolSlot : -1;
-            if (slot < 0) return Reply(s, "In den Kessel kommt nur Bier, ins Kühlfass Wasser.");
+            ushort distils = Drinks.ByLiquid(carried)?.Distils ?? 0;
+            int slot = distils != 0 ? Distilling.KettleSlot : carried == ItemIds.WaterLiquid ? Distilling.CoolSlot : -1;
+            if (slot < 0) return Reply(s, "In den Kessel kommen Bier und Obstwein, ins Kühlfass Wasser.");
+            var there = c.Slots[slot];
+            if (!there.IsEmpty && there.Id != carried) return Reply(s, $"Im Kessel ist noch {Barrels.LiquidName(there.Id)}.");
             int max = slot == Distilling.KettleSlot ? Distilling.KettleLiters : Distilling.CoolLiters;
-            int pour = System.Math.Min(System.Math.Min(LitersPerClick(s), Barrels.LitersIn(held)), max - c.Slots[slot].Count);
+            int pour = System.Math.Min(System.Math.Min(LitersPerClick(s), Barrels.LitersIn(held)), max - there.Count);
             if (pour <= 0) return Reply(s, slot == Distilling.KettleSlot ? "Der Kessel ist voll." : "Das Kühlfass ist voll.");
-            c.Slots[slot] = carried == ItemIds.BeerLiquid ? Barrels.Filled(c.Slots[slot], held, pour) : new ItemStack(carried, c.Slots[slot].Count + pour);
+            c.Slots[slot] = slot == Distilling.KettleSlot ? Barrels.Filled(there, held, pour) : new ItemStack(carried, there.Count + pour);
+            if (slot == Distilling.KettleSlot) Retarget(c, distils);
             s.Inventory.SetSlot(s.Inventory.Selected, Barrels.Left(held, Barrels.LitersIn(held) - pour));
             EmitSound(Sound.Pour, pos.Center);
         }
         else if (held.Id == ItemIds.Bucket)
         {
-            // leerer Eimer: erst den Wodka, dann das Bier aus dem Kessel zurück, zuletzt das Kühlwasser
+            // leerer Eimer: erst den Brand, dann den Kessel zurück, zuletzt das Kühlwasser
             int slot = !c.Slots[Distilling.SpiritSlot].IsEmpty ? Distilling.SpiritSlot : !c.Slots[Distilling.KettleSlot].IsEmpty ? Distilling.KettleSlot
                 : !c.Slots[Distilling.CoolSlot].IsEmpty ? Distilling.CoolSlot : -1;
             if (slot < 0) return Reply(s, "Die Destille ist leer.");
@@ -45,9 +50,9 @@ public sealed partial class GameServer
         else if (held.Id == ItemIds.Cup)
         {
             var spirit = c.Slots[Distilling.SpiritSlot];
-            if (spirit.IsEmpty) return Reply(s, "In der Vorlage ist noch kein Wodka.");
+            if (spirit.IsEmpty) return Reply(s, "In der Vorlage ist noch nichts.");
             c.Slots[Distilling.SpiritSlot] = spirit.Count > 1 ? spirit.WithCount(spirit.Count - 1) : ItemStack.Empty;
-            FillCup(s, Drinks.ByLiquid(ItemIds.VodkaLiquid)!);
+            FillCup(s, Drinks.ByLiquid(spirit.Id)!);
         }
         else return false;
         SendInventory(s);
@@ -57,20 +62,39 @@ public sealed partial class GameServer
 
     private bool FireUnder(BlockPos pos) => _world.GetBlock(pos.Offset(0, -1, 0)) == BlockIds.CampfireLit;
 
+    /// <summary>Was die Destille aus dem Kessel macht; bei leerem Kessel 0.</summary>
+    private static ushort SpiritOf(BlockContainer c) => Drinks.ByLiquid(c.Slots[Distilling.KettleSlot].Id)?.Distils ?? 0;
+
+    /// <summary>
+    /// Kommt etwas anderes in den Kessel als vorher, zählt der angefangene Liter nicht mehr. Stände von früher haben keine Einstellung,
+    /// dort kann nur Bier gewesen sein.
+    /// </summary>
+    private static void Retarget(BlockContainer c, ushort spirit)
+    {
+        ushort last = c.Setting == 0 ? ItemIds.VodkaLiquid : (ushort)c.Setting;
+        if (spirit != last) (c.Progress, c.Timer) = (0, 0);
+        c.Setting = spirit;
+    }
+
     private string StillText(BlockContainer c)
     {
         var kettle = c.Slots[Distilling.KettleSlot];
         var cool = c.Slots[Distilling.CoolSlot];
         var spirit = c.Slots[Distilling.SpiritSlot];
-        string state = $"Destille: Kessel {kettle.Count} l Bier · Kühlfass {cool.Count} l Wasser · Vorlage {spirit.Count} l Wodka.";
+        string inKettle = kettle.IsEmpty ? "Kessel leer" : $"Kessel {kettle.Count} l {Barrels.LiquidName(kettle.Id)}";
+        string inJug = spirit.IsEmpty ? "Vorlage leer" : $"Vorlage {spirit.Count} l {Barrels.LiquidName(spirit.Id)}";
+        string state = $"Destille: {inKettle} · Kühlfass {cool.Count} l Wasser · {inJug}.";
         if (spirit.Count >= Distilling.SpiritLiters) return state + " Die Vorlage ist voll.";
-        if (kettle.IsEmpty) return state + " Wartet: kein Bier.";
+        if (kettle.IsEmpty) return state + " Wartet: Der Kessel ist leer.";
+        ushort target = SpiritOf(c);
+        if (!spirit.IsEmpty && spirit.Id != target) return state + " Wartet: Erst die Vorlage leeren.";
         int need = Distilling.LitersToNext(c.Progress, !cool.IsEmpty);
+        string name = Barrels.LiquidName(target);
         string water = cool.IsEmpty ? " Kein Kühlwasser." : "";
-        if (kettle.Count < need) return state + $" Für den nächsten Liter Wodka fehlen {need - kettle.Count} l Bier.{water}";
+        if (kettle.Count < need) return state + $" Für den nächsten Liter {name} fehlen {need - kettle.Count} l {Barrels.LiquidName(kettle.Id)}.{water}";
         if (!FireUnder(c.Pos)) return state + " Die Feuerstelle darunter brennt nicht." + water;
         int seconds = System.Math.Max(1, (int)System.Math.Ceiling(need * Distilling.SecondsPerLiter - c.Timer));
-        return state + $" Nächster Liter Wodka in {seconds / 60}:{seconds % 60:00} Minuten.{water}";
+        return state + $" Nächster Liter {name} in {seconds / 60}:{seconds % 60:00} Minuten.{water}";
     }
 
     /// <summary>Solange das Feuer brennt, läuft alle <see cref="Distilling.SecondsPerLiter"/> Sekunden ein Liter aus dem Kessel durch.</summary>
@@ -78,7 +102,8 @@ public sealed partial class GameServer
     {
         var kettle = c.Slots[Distilling.KettleSlot];
         var spirit = c.Slots[Distilling.SpiritSlot];
-        bool boiling = !kettle.IsEmpty && spirit.Count < Distilling.SpiritLiters && FireUnder(c.Pos);
+        ushort target = SpiritOf(c);
+        bool boiling = !kettle.IsEmpty && target != 0 && (spirit.IsEmpty || spirit.Id == target) && spirit.Count < Distilling.SpiritLiters && FireUnder(c.Pos);
         ushort state = boiling ? BlockIds.StillBoiling : BlockIds.Still;
         bool changed = false;
         if (Facings.Base(_world.GetBlock(c.Pos)) != state)
@@ -96,7 +121,7 @@ public sealed partial class GameServer
         if (c.Progress >= Distilling.BeerPerSpirit - 1e-9)
         {
             c.Progress = System.Math.Max(0, c.Progress - Distilling.BeerPerSpirit);
-            c.Slots[Distilling.SpiritSlot] = new ItemStack(ItemIds.VodkaLiquid, spirit.Count + 1);
+            c.Slots[Distilling.SpiritSlot] = new ItemStack(target, spirit.Count + 1);
             if (!cool.IsEmpty) c.Slots[Distilling.CoolSlot] = cool.Count > 1 ? cool.WithCount(cool.Count - 1) : ItemStack.Empty;
         }
         return true;
@@ -104,7 +129,7 @@ public sealed partial class GameServer
 
     // ---------------- Für Tests und den Probelauf ----------------
 
-    /// <summary>Für Tests: Bier im Kessel, Wasser im Kühlfass, Wodka in der Vorlage.</summary>
+    /// <summary>Für Tests: Kessel, Kühlfass und Vorlage.</summary>
     public (ItemStack Kettle, ItemStack Cool, ItemStack Spirit)? StillForTest(BlockPos pos)
     {
         (ItemStack, ItemStack, ItemStack)? result = null;

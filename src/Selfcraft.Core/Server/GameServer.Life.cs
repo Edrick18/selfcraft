@@ -46,7 +46,7 @@ public sealed partial class GameServer
 
     /// <summary>Feuer, die wärmen (Vintage Story: Feuerstelle, Esse, Rennofen, Brenngrube, Glut; Fackeln nicht).</summary>
     public static bool IsHeatSource(ushort id) => Facings.Base(id) is BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.CampfireLit or BlockIds.PitKilnLit or BlockIds.SmelterLit or BlockIds.BloomeryLit
-        or BlockIds.ForgeLit or BlockIds.BlastHearthLit or BlockIds.FineryForgeLit or BlockIds.SteamEngineLit or BlockIds.CementationFurnaceLit or BlockIds.CokeOvenDoorLit or BlockIds.CharcoalPitLit or BlockIds.PitFire
+        or BlockIds.ForgeLit or BlockIds.BlastHearthLit or BlockIds.FineryForgeLit or BlockIds.SteamEngineLit or BlockIds.CementationFurnaceLit or BlockIds.CokeOvenDoorLit or Content.OreIds.OpenHatchLit or BlockIds.CharcoalPitLit or BlockIds.PitFire
         or BlockIds.CampfireEmbers or Content.OreIds.StoneCoffinLit || Stoves.IsLit(id) || Steam.IsBoiler(id) && Modern.IsOn(id);
 
     /// <summary>So weit wärmt ein Feuer (Blöcke); in einem geschlossenen Raum dreimal so weit (Vintage Story).</summary>

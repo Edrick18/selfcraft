@@ -28,6 +28,9 @@ public readonly record struct HearthView(bool Lit, bool Hot, int Degrees, int Te
     /// <summary>Ein voller Brand Meteoreisen (Paket Erze). Brennt er, steht am Rennofen <see cref="Hot"/>.</summary>
     public const int FullMeteor = Smithing.MaxBlooms * Content.OreMetals.MeteorPerIngot;
 
+    /// <summary>Ein voller Brand Quarz, daraus wird Glas.</summary>
+    public const int FullQuartz = Smithing.MaxBlooms * Content.GlazeIds.QuartzPerMelt;
+
     public int Pack() => (Lit ? 1 : 0) | (Hot ? 2 : 0) | System.Math.Clamp((int)System.Math.Round(Degrees / 10.0), 0, 255) << 2
                          | System.Math.Clamp(Tenths, 0, 511) << 10 | System.Math.Clamp(Blooms, 0, 15) << 19 | (Stamp & 255) << 23;
 
@@ -73,13 +76,18 @@ public readonly record struct HearthView(bool Lit, bool Hot, int Degrees, int Te
         static string Blooms(int n) => n == 1 ? "1 Luppe" : $"{n} Luppen";
         static string Of(int n, int full) => n > full ? $"{n}" : $"{n} von {full}"; // alte Spielstände hatten mehr darin
         static string Ingots(int n) => $"{n} {ItemRegistry.Get(Metals.Ingot(Metal.MeteoricIron)).Name}";
+        static string Pieces(int n, ushort id) => $"{n} × {ItemRegistry.Get(id).Name}";
         var v = In(shown, BloomeryState);
         var lines = new List<string>();
-        if (v.Lit) lines.Add($"Brennt: {(v.Hot ? Ingots(v.Blooms) : Blooms(v.Blooms))}, {v.Hours}.");
-        if (At(Bloom) is { IsEmpty: false } done) lines.Add($"Fertig: {(done.Id == ItemIds.Bloom ? Blooms(done.Count) : Ingots(done.Count))}" + (Heat.GlowStep(Heat.Of(done)) > 0 ? ", glühend" : ""));
+        bool glass = v.Stamp >= Content.GlazeIds.FirstGlassSetting; // beim Rennofen steht dort, was brennt (GameServer.BloomeryDisplay)
+        if (v.Lit) lines.Add($"Brennt: {(glass ? Pieces(v.Blooms * Content.GlazeIds.GlassPerMelt, Content.GlazeIds.GlassOf(v.Stamp)) : v.Hot ? Ingots(v.Blooms) : Blooms(v.Blooms))}, {v.Hours}.");
+        if (At(Bloom) is { IsEmpty: false } done)
+            lines.Add($"Fertig: {(done.Id == ItemIds.Bloom ? Blooms(done.Count) : done.Id == Metals.Ingot(Metal.MeteoricIron) ? Ingots(done.Count) : Pieces(done.Count, done.Id))}"
+                      + (Heat.GlowStep(Heat.Of(done)) > 0 ? ", glühend" : ""));
         int ore = At(Ore).Count, coal = At(Coal).Count;
         string fuel = ItemRegistry.Get(At(Coal) is { IsEmpty: false } used ? used.Id : ItemIds.Charcoal).Name; // Holzkohle, Koks oder Kohle
         if (At(Ore).Id == Content.OreIds.MeteorChunk) lines.Add($"Meteoreisen: {Of(ore, FullMeteor)} · {fuel}: {Of(coal, FullCoal)}");
+        else if (Content.GlazeIds.GlassFrom(At(Ore).Id) != 0) lines.Add($"{ItemRegistry.Get(At(Ore).Id).Name}: {Of(ore, FullQuartz)} · {fuel}: {Of(coal, FullCoal)}");
         else if (ore + coal > 0) lines.Add($"Eisenerz: {Of(ore, FullOre)} · {fuel}: {Of(coal, FullCoal)}");
         return lines.Count > 0 ? string.Join("\n", lines) : "Leer";
     }

@@ -128,20 +128,23 @@ public static class OreMetals
     public static int PickDurability(Metal m) => m switch
     {
         Metal.Copper => 150, Metal.Bronze => 250, Metal.Iron => 650, Metal.Steel => 1625, Metal.Gold => 60, Metal.Silver => 80,
-        Metal.BlackBronze => 350, Metal.MeteoricIron => 900, _ => 100,
+        Metal.BlackBronze => 350, Metal.MeteoricIron => 900, Metal.BismuthBronze => 300, _ => 100,
     };
 
     /// <summary>Schaden der Prospektierhacke (Vintage Story, prospectingpick.json).</summary>
     public static float PickDamage(Metal m) => m switch
     {
         Metal.Copper => 1.25f, Metal.Bronze => 1.75f, Metal.Iron => 2.25f, Metal.Steel => 2.5f, Metal.Gold or Metal.Silver => 1.75f,
-        Metal.BlackBronze => 2f, Metal.MeteoricIron => 2.35f, _ => 1.25f,
+        Metal.BlackBronze => 2f, Metal.MeteoricIron => 2.35f, Metal.BismuthBronze => 1.5f, _ => 1.25f,
     };
 
     public static Metal? PickMetalOfItem(ushort id) => OreIds.PickMetal(id);
 
     // links die Haue, mittig das Auge für den Stiel, rechts die lange Spitze
     private static readonly string[] PickShape = ["11.............", "1111.....1.....", "111111111111111", "1111.....1.....", "11............."];
+
+    // ein Klotz mit gebrochenen Ecken auf der Stielseite
+    private static readonly string[] HelveShape = [".333333", "3333333", "3333333", ".333333"];
 
     /// <summary>Ein Block, zwei Würfel hoch.</summary>
     private static string[] Slab(int wide, int deep) => [.. Enumerable.Repeat(new string('2', wide), deep)];
@@ -154,5 +157,17 @@ public static class OreMetals
         // Eisenamboss wie in Vintage Story: Unter- und Oberteil aus je fünf Barren (196 und 210 Würfel)
         yield return new SmithRecipe { Id = OreIds.IronAnvilBase, Metal = Metal.Iron, Output = new ItemStack(OreIds.IronAnvilBase, 1), Heights = parse(Slab(14, 7)) };
         yield return new SmithRecipe { Id = OreIds.IronAnvilTop, Metal = Metal.Iron, Output = new ItemStack(OreIds.IronAnvilTop, 1), Heights = parse(Slab(15, 7)) };
+        // Stielhammerkopf aus zwei Barren (78 Würfel, drei hoch); die Bronzen gießt man auch
+        foreach (var metal in OreIds.HelveMetals)
+            yield return new SmithRecipe { Id = OreIds.HelveHead(metal), Metal = metal, Output = new ItemStack(OreIds.HelveHead(metal), 1), Heights = parse(HelveShape) };
+        // ebenso die aus Meteoreisen und Stahl (beide schmiedet erst ein Eisenamboss)
+        foreach (var (lower, upper, metal) in new[]
+                 {
+                     (OreIds.MeteorAnvilBase, OreIds.MeteorAnvilTop, Metal.MeteoricIron), (OreIds.SteelAnvilBase, OreIds.SteelAnvilTop, Metal.Steel),
+                 })
+        {
+            yield return new SmithRecipe { Id = lower, Metal = metal, Output = new ItemStack(lower, 1), Heights = parse(Slab(14, 7)) };
+            yield return new SmithRecipe { Id = upper, Metal = metal, Output = new ItemStack(upper, 1), Heights = parse(Slab(15, 7)) };
+        }
     }
 }

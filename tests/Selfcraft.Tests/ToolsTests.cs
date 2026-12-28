@@ -38,7 +38,7 @@ public static class ToolsTests
             (6, S(board, 4)), (7, S(Nails.Of(Metal.Iron), 2)), (8, S(board, 4)));
         Assert.Equal(ToolItems.Wheel, Made(wheel), "Schleifrad");
 
-        foreach (var m in ToolItems.Metals4)
+        foreach (var m in ToolItems.ToolMetals)
             foreach (ushort id in new[] { ToolItems.ShearsOf(m), ToolItems.WrenchOf(m) })
             {
                 var smith = Forging.All.Single(r => r.Output.Id == id);

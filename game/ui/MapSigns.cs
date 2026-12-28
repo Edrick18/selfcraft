@@ -42,6 +42,13 @@ public static class MapSigns
         if (name is not null) Text(canvas, at + new Vector2(0, -size - 9), name, 15, true);
     }
 
+    /// <summary>Das Reittier mit dem eigenen Medaillon (Content/Riding).</summary>
+    public static void Mount(CanvasItem canvas, Vector2 at, float size)
+    {
+        int wide = Mathf.CeilToInt(size) * 2 + 4;
+        Put(canvas, at, "mount_mark", 0, 0, size, wide, () => MarkPaint.Mount(size, wide));
+    }
+
     /// <summary>Kleine Spitze, die in Richtung <paramref name="way"/> zeigt.</summary>
     public static void Pointer(CanvasItem canvas, Vector2 at, Vector2 way, int rgb)
     {

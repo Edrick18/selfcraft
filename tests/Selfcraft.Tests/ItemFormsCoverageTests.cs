@@ -81,7 +81,7 @@ public static class ItemFormsCoverageTests
         Assert.Equal(BlockRegistry.TileElectric0 + BlockRegistry.ElectricTiles, BlockRegistry.TileGate0, "dann Falltüren und Tore");
         Assert.Equal(BlockRegistry.TileGate0 + BlockRegistry.GateTiles, BlockRegistry.TileModern0, "dann die Moderne");
         Assert.Equal(BlockRegistry.TileModern0 + ((int)ModernGroup.Bags + 1) * Modern.GroupTiles, BlockRegistry.TileRockMoss0, "dann das Moos auf den neuen Gesteinen");
-        Assert.Equal(BlockRegistry.TileRockMoss0 + 3 * (Rocks.Count - 6) * BlockRegistry.MossVariants, BlockRegistry.TileQuench0, "dann heißes und gehärtetes Metall");
+        Assert.Equal(BlockRegistry.TileRockMoss0 + 3 * (Rocks.Grouped - 6) * BlockRegistry.MossVariants, BlockRegistry.TileQuench0, "dann heißes und gehärtetes Metall");
         Assert.Equal(BlockRegistry.TileQuench0 + BlockRegistry.QuenchTiles, BlockRegistry.TileHandSaw0, "dann die Handsägen");
         Assert.Equal(BlockRegistry.TileHandSaw0 + BlockRegistry.HandSawTiles, BlockRegistry.TileReedBasket, "dann der Standkorb");
         Assert.Equal(BlockRegistry.TileReedBasket + 1, BlockRegistry.TileSplit0, "dann frisch gespaltenes Holz");

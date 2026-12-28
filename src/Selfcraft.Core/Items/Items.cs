@@ -257,6 +257,9 @@ public static partial class ItemIds
     public const ushort Shield0 = 1435;       // 1435–1449: je Werkstoff (Holz, Kupfer, Bronze, Eisen, Stahl) Buckler, Rundschild, Turmschild
     public const ushort BandLink = 1450;       // Förderband als Bahn: der Bandverbinder (zieht ein Band zwischen zwei Rollen, siehe Items/BandLink.cs)
     public const ushort MaterialsFrom = 1451;  // ab hier die Blöcke neuer Werkzeugmaterialien (ToolMaterials)
+    // Wismutbronze: die erste Reihe ist voll, darum im Kernbereich der zweiten (24500–24599): ihr Materialblock (38 Plätze) und ihre Werkzeugköpfe (25)
+    public const ushort BismuthBronzeFrom = 24500, BismuthBronzeHeads = 24540;
+    public const int BismuthBronzeNutRecipe = 24598; // nur eine Schmiederezeptnummer, kein Gegenstand
     public const ushort RedClayBall = 1256, Quartz = 1257, GoldNugget = 1258, CrystalOre0 = 1259; // bis 1270
     // Kleidung zum Herstellen (Gras, Fell, Leinen); Fellmütze, Pelzmantel, Fellhose, Fellstiefel und Leinenhemd haben ältere Kennungen
     public const ushort StrawHat = 2000, LinenHood = 2001, GrassCape = 2002, FurVest = 2003, GrassSkirt = 2004, LinenTrousers = 2005,
@@ -806,10 +809,13 @@ public static class ItemRegistry
         .ToArray();
 
     // Zweite Gegenstandsreihe (ItemIds.SecondRowFrom): die Gegenstände der Inhaltspakete, nach Kennung; Lücken sind überall erlaubt
-    private static ItemDef[] ContentItems = [.. ContentPacks.ItemsOf(ContentPacks.All, TakenKeys()), .. FareItems.Defs(), .. Breads.Defs()];
+    private static ItemDef[] ContentItems = [.. ContentPacks.ItemsOf(ContentPacks.All, TakenKeys()), .. CoreSecondRow()];
     private static ItemDef?[] ContentByNumber = NumberContent(ContentItems);
 
     private static IEnumerable<string> TakenKeys() => BlockItems.OfType<ItemDef>().Concat(Items).Select(d => d.Key);
+
+    /// <summary>Was der Kern selbst in der zweiten Reihe hat (24300–24599).</summary>
+    private static IEnumerable<ItemDef> CoreSecondRow() => [.. FareItems.Defs(), .. Breads.Defs(), .. ToolMaterials.SecondRowDefs(), .. Content.ToolHeads.CoreDefs()];
 
     private static ItemDef?[] NumberContent(ItemDef[] items)
     {
@@ -825,7 +831,7 @@ public static class ItemRegistry
     {
         _ = CraftBook.All.Count; // das Rezeptbuch liest die echten Gegenstände: es muss vor dem Tausch gebaut sein
         var (items, numbers) = (ContentItems, ContentByNumber);
-        ContentItems = [.. ContentPacks.ItemsOf(packs, TakenKeys()), .. FareItems.Defs(), .. Breads.Defs()];
+        ContentItems = [.. ContentPacks.ItemsOf(packs, TakenKeys()), .. CoreSecondRow()];
         ContentByNumber = NumberContent(ContentItems);
         return new ContentPacks.Undo(() => (ContentItems, ContentByNumber) = (items, numbers));
     }
@@ -944,6 +950,7 @@ public static class ItemRegistry
         if (HiveItems.Describe(s) is { } hive) return hive;
         if (Honey.Describe(s) is { } honey) return honey;
         if (World.Fishes.OfItem(s.Id) is not null) return FishItems.Describe(s, fresh);
+        if (Content.TrophyIds.IsStuffed(s.Id)) return Content.TrophyIds.Describe(s);
         if (s.Id == ItemIds.CheeseYoung && s.Extra > s.Data) return $"{def.Name} (Schimmel {Content.Forage.ForageRules.Mold(s) * 100:0} %)"; // in der Höhle (Content/Forage)
         if (s.Id == ItemIds.CheeseYoung || s.Id == Content.Forage.ForageIds.WaxedRawCheese) return $"{def.Name} (Reife {Dairy.Ripeness(s) * 100:0} %)";
         if (Drinks.ByCup(s.Id) is { Distilled: true }) return $"{def.Name} (+{def.Food!.Satiety:0} Sättigung)"; // Gebranntes nährt nicht

@@ -48,6 +48,8 @@ public static partial class Models
     /// <summary>Form des Gegenstands, um den Mittelpunkt, ein Block breit (−0,5 bis 0,5).</summary>
     public static MeshData Item(ushort itemId)
     {
+        // offene Ofenklappen sind nur ein Zustand in der Welt (sie geben die Ofentür zurück): als Gegenstand sehen sie aus wie die geschlossene Klappe
+        itemId = itemId == Content.OreIds.OpenHatch ? BlockIds.CokeOvenDoor : itemId == Content.OreIds.OpenHatchLit ? BlockIds.CokeOvenDoorLit : itemId;
         lock (Lock)
         {
             if (ItemCache.TryGetValue(itemId, out var cached)) return cached;
@@ -73,6 +75,7 @@ public static partial class Models
                     : ArmorStands.Is(itemId) ? ArmorStandItem()
                     : itemId == BlockIds.Construct ? ConstructFrame()
                     : Gates.Is(itemId) ? GateItem(itemId)
+                    : Content.TrophyIds.IsFigurehead(itemId) ? FigureheadItem(itemId) // Paket Deko: Figur samt Sockel
                     : Modern.Is(itemId) ? ModernItem(itemId)
                     : Lamps.Is(itemId) ? LampItem(itemId)
                     : itemId == BlockIds.OilLamp ? OilLampItem
@@ -82,6 +85,7 @@ public static partial class Models
                     : Stowage.IsLargeChest(itemId) ? LargeChestItem // Paket Chests: die ganze Truhe, nicht nur eine Hälfte
                     : WritingIds.IsSignpost(itemId) ? Block(WritingIds.Signpost)! // Paket Writing: die Blöcke mit Brettern ragen weit hinaus
                     : ElectricLineItem(itemId) ?? DetailItem(itemId) ?? OvenFacade(itemId, null) ?? Block(BandItem(itemId)) ?? Connected(itemId, 0b11), -0.5f, -0.5f, -0.5f, 1, 0);
+                if (Content.TrophyIds.IsFigurehead(itemId)) FitInBlock(m); // die Figuren sind größer als ein Block
                 if (itemId == BlockIds.Millstone) Emit(m, ProcMillRunner, 0, 0, 0, 1, 0, 2); // sonst läge nur der Bodenstein da
                 if (itemId is BlockIds.Sawmill or BlockIds.WireDrawer or BlockIds.TripHammer) // sonst fehlten Sägeblatt, Trommel und Hammer
                     foreach (var part in Driven(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
@@ -90,6 +94,10 @@ public static partial class Models
                     foreach (var part in Spinning(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
                 if (itemId == BlockIds.TripHammer || Shelves.Is(itemId) || World.Rails.IsSlope(itemId) || World.Shapes.IsChimney(itemId) || Waterlife.Is(itemId) || Waterlife.IsAfloat(itemId) || Wrecks.Is(itemId) || Content.Orchard.FruitTrees.IsWood(itemId)) FitInBlock(m); // Wasserpflanzen neigen sich weit hinaus, der Hammer schlägt vor dem Block auf den Amboss, Ablagen hängen an der Wand statt in der Mitte, eine Steigung führt über den Block hinaus, ein Kranz steht vor
                 if (itemId is BlockIds.SkepBees or BlockIds.SkepFull) Emit(m, SkepBeesItem, -0.5f, -0.5f, -0.5f, 1, 0);
+                break;
+            case ItemLook.Cube when Content.TrophyIds.IsHay(itemId): // Paket Deko: Heuballen mit Halmen und Schnur
+                Emit(m, HayForm(), -0.5f, -0.5f, -0.5f, 1, 0);
+                FitInBlock(m); // die Halme stehen über den Ballen hinaus
                 break;
             case ItemLook.Cube:
             {

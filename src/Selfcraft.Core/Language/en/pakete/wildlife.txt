@@ -1,7 +1,33 @@
+Acmon-Bläuling
+	Acmon blue
+Admiral
+	Red admiral
+Afrikanischer Landkärtchenfalter
+	African map butterfly
+Afrikanischer Postillion
+	African clouded yellow
+Apollofalter
+	Apollo
+Atlasspinner
+	Atlas moth
+Aurorafalter
+	Orange tip
+Beim Zerlegen eines erlegten Pandabären (mit dem Messer am Kadaver)
+	When butchering a slain panda (with a knife on the carcass)
+Beim Zerlegen eines erlegten Sonnenbären (mit dem Messer am Kadaver)
+	When butchering a slain sun bear (with a knife on the carcass)
+Blaue Junonia
+	Blue pansy
+Blauer Morphofalter
+	Blue morpho
+Brauner Bär
+	Garden tiger moth
+C-Falter
+	Comma
 Den Hirsch hörst du weit röhren.
 	You can hear the stag bugle from far away.
-Der Fuchs lebt in Wiese, Heide und Tundra, wo es kühl bis mild ist. Er ist nachts unterwegs und ruht am Tag.
-	The fox lives in meadow, heath and tundra, where it is cool to mild. It is out at night and rests by day.
+Der Fuchs lebt in Wiese, Heide und Tundra, wo es kühl bis mild ist. Er ist nachts unterwegs und ruht am Tag. Wo es im hohen Norden bitterkalt ist und Wald steht, lebt statt seiner der weiße Polarfuchs; er benimmt sich wie der Fuchs.
+	The fox lives in meadow, heath and tundra, where it is cool to mild. It is out at night and rests by day. Where the far north is bitterly cold and forested, the white Arctic fox lives in its place; it behaves like the fox.
 Der Wapiti ist der große Hirsch des Nordens und der Hügel und dein Reittier. Er lebt, wo es regnet und kühl ist: in der Heide, der Tundra und im kühlen Wald, im milden Land erst hoch in den Hügeln.
 	The wapiti is the great deer of the north and the hills, and your mount. It lives where it is rainy and cool: on the heath, in the tundra and in cool forest, and in mild country only high in the hills.
 Der Waschbär lebt in feuchtem, mildem Land. Er ist nachts unterwegs.
@@ -24,10 +50,12 @@ Er vermehrt sich nicht. Ein Kalb fängst du mit der Kastenfalle und ziehst es gr
 	It does not breed. You catch a calf with the crate trap and raise it.
 Er vermehrt sich nicht. Seine Jungen gehen in die Korbfalle und wachsen in zwei Wochen heran.
 	It does not breed. Its kits go into the basket trap and grow up in two weeks.
+feuchte, lichte Wälder
+	moist, open woods
+Fängt Schmetterlinge: mit der linken Maustaste nach einem Falter schlagen
+	Catches butterflies: strike at one with the left mouse button
 Füchse
 	Foxes
-Füchsin
-	Vixen
 Gazelle
 	=
 Gazellen
@@ -36,8 +64,24 @@ Gazellen leben in Herden in der trockenen Savanne.
 	Gazelles live in herds on the dry savanna.
 Gazellenbock
 	Gazelle buck
+Gefangene Falter kannst du in eine Vitrine oder ins Regal legen.
+	You can put caught butterflies into a display case or onto a shelf.
 Gefüttert vermehrt er sich: Er braucht zwei Stück Fleisch oder Ei vom Boden, nach fünf Tagen kommen ein bis vier Welpen.
 	Fed, it breeds: it needs two pieces of meat or egg from the ground, and five days later one to four pups arrive.
+Goldener Vogelschwingenfalter
+	Golden birdwing
+Goliath-Vogelschwingenfalter
+	Goliath birdwing
+Großer Kohlweißling
+	Large white
+Großer Schillerfalter
+	Purple emperor
+Grüner Zipfelfalter
+	Green hairstreak
+heißes Trockenland
+	hot drylands
+heißes, offenes Land
+	hot, open land
 Hyäne
 	Hyena
 Hyänen
@@ -46,8 +90,51 @@ Hyänen leben in kleinen Rudeln in der heißen Savanne.
 	Hyenas live in small packs on the hot savanna.
 Hyänenrüde
 	Male hyena
+kalte Wälder
+	cold forests
+kaltes, karges Land
+	cold, barren land
+Kastanientiger
+	Chestnut tiger
+Kescher
+	Butterfly net
+Kleiner Feuerfalter
+	Small copper
+Kleiner Fuchs
+	Small tortoiseshell
+Kleines Wiesenvögelchen
+	Small heath
+kühle Wälder und Lichtungen
+	cool woods and glades
+Landkärtchen
+	Map butterfly
+Lilagold-Feuerfalter
+	Purple-edged copper
+Madagaskar-Sonnenfalter
+	Madagascan sunset moth
+Milberts Fuchs
+	Milbert's tortoiseshell
+# {0} Butterflies.All[species].Home
+Mit dem Kescher gefangen; fliegt tagsüber um Blumen und hohes Gras: {0}
+	Caught with the butterfly net; flies by day around flowers and tall grass: {0}
+Monarchfalter
+	Monarch
 Nachts holt er sich reife Beeren vom Strauch.
 	At night it takes ripe berries from the bushes.
+Nimm den Kescher in die Hand und schlag mit der linken Maustaste nach dem Falter.
+	Hold the net and strike at the butterfly with the left mouse button.
+Polarweißling
+	Arctic white
+Regenwald
+	rainforest
+Scharlach-Mormon
+	Scarlet mormon
+Schleiche dich an: Wer aufrecht läuft, scheucht ihn schon von Weitem auf.
+	Sneak up: walking upright scares it off from further away.
+Schmetterlinge und Kescher
+	Butterflies and nets
+Schwalbenschwanz
+	Swallowtail
 Sie bemerken dich von Weitem, fliehen früh und schlagen dabei Haken. Schleich dich an oder jage sie aus der Deckung mit dem Bogen.
 	They notice you from far off, flee early and zigzag as they go. Sneak up, or hunt them with a bow from cover.
 Sie fressen junge Feldfrüchte.
@@ -60,6 +147,16 @@ Sie jagen Gazellen, Ziegen, Hasen und Jungtiere.
 	They hunt gazelles, goats, hares and young animals.
 Sie vermehren sich nicht. Kitze fängt die Kastenfalle.
 	They do not breed. The crate trap catches fawns.
+Smaragd-Schwalbenschwanz
+	Emerald swallowtail
+Tagpfauenauge
+	Peacock butterfly
+Tagsüber flattern Schmetterlinge um Blumen und hohes Gras. Welche es sind, hängt davon ab, wo du bist. Bei Nacht, Regen und Kälte siehst du keine.
+	By day butterflies flutter around flowers and tall grass. Which ones depends on where you are. At night, in rain and in the cold you see none.
+Trauermantel
+	Mourning cloak
+Tundra und Eis
+	tundra and ice
 Wapiti
 	=
 Wapitihirsch
@@ -68,6 +165,8 @@ Wapitikuh
 	Wapiti cow
 Wapitis
 	Wapiti
+warme Wiesen
+	warm meadows
 Waschbär
 	Raccoon
 Waschbären
@@ -78,3 +177,7 @@ Welpen fängst du mit der Korbfalle. Gefüttert werden sie zahm und vermehren si
 	You catch pups with the basket trap. Fed, they become tame and breed.
 Wer ihnen näher als zehn Blöcke kommt, wird bedroht und dann angegriffen. Hungrig greifen sie schon ab 14 Blöcken an.
 	Anyone who comes closer than ten blocks is threatened and then attacked. Hungry, they attack from 14 blocks.
+Wiesen und Heiden
+	meadows and heaths
+Zitronenfalter
+	Brimstone

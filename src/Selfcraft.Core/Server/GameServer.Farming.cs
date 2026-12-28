@@ -591,7 +591,7 @@ public sealed partial class GameServer
             Harnessed = e.Harnessed, Work = (byte)e.Work, WorksAt = e.WorksAt is { } at ? [at.X, at.Y, at.Z] : null,
             Plow = e.Gear is { Plow: { IsEmpty: false } plow } ? new SavedContainer.SavedStack { Id = plow.Id, Count = plow.Count, Data = plow.Data, Extra = plow.Extra } : null,
             BehindAnimal = e.Kind == EntityKind.Cart && AnimalBefore(e) is not null,
-            Wild = e.Brain is { Tame: false }, Breed = e.Breed, Eaten = e.Eaten, Fed = e.Brain is { } mind && Hunger.Hunts(e.Kind, mind.Variant) ? mind.Beast.Fed : null,
+            Wild = e.Brain is { Tame: false }, Breed = e.Breed, Eaten = e.Eaten, Fed = e.Brain is { } mind && Hunger.Hunts(e.Kind, mind.Variant, e.Breed) ? mind.Beast.Fed : null,
         })
         .ToList();
 

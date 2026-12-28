@@ -20,6 +20,16 @@ public static class ThrownItems
     public static ushort StrawDummy => (ushort)(First + 6);
     public static ushort StoneAnchor => (ushort)(First + 7);
     public static ushort Ratlines => (ushort)(First + 8);
+    /// <summary>Primitiver Pfeil (Vintage Story: arrow-crude) und Knochenpfeil (arrow-bone); geschossen wie andere Pfeile (<see cref="Hunting.Projectiles"/>).</summary>
+    public static ushort CrudeArrow => (ushort)(First + 9);
+    public static ushort BoneArrow => (ushort)(First + 10);
+
+    /// <summary>
+    /// Schaden und Bruch wie in Vintage Story (−0,75 und 0 zum Bogen, 30 % am Tier); am Block die Hälfte. Vom Huscher kommt wie dort vom
+    /// Bogenschützen-Ungeheuer der Knochenpfeil, im Mittel so viele (vorläufig, Claude).
+    /// </summary>
+    public const float CrudeArrowDamage = -0.75f, BoneArrowDamage = 0;
+    public const double ArrowBreaksOnCreature = 0.3, ArrowBreaksOnBlock = 0.15, BoneArrowDrop = 0.3;
 
     /// <summary>Wie oft die Schleuder wirft, bis sie reißt (Vintage Story).</summary>
     public const int SlingDurability = 300;

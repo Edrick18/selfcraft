@@ -121,11 +121,12 @@ public static class MapMarkTests
         ("früher Raseneisenerz, jetzt nur noch Erde", [BlockIds.OldBogIron]),
         ("ganze Schichten und Berge, kein Fundort", [.. Rocks.All, Selfcraft.Core.Content.OreIds.Chert, Selfcraft.Core.Content.OreIds.Phyllite, Selfcraft.Core.Content.OreIds.Peridotite,
             Selfcraft.Core.Content.OreIds.Suevite, Selfcraft.Core.Content.OreIds.RedMarble, Selfcraft.Core.Content.OreIds.GreenMarble]),
-        ("lose Steine, Stöcke und Muscheln liegen überall", [BlockIds.LooseFlint, BlockIds.LooseStones, BlockIds.LooseSticks, .. Run(BlockIds.Rubble0, BlockIds.WildRocks), .. Run(Rocks.Rubble0, Rocks.Count - Rocks.Old), .. Run(Rocks.Loose0 + 1, Rocks.Count - 1), .. Run(BlockIds.BrushPile, 5)]),
-        ("Findlinge und Totholz schmücken die Landschaft und geben, was der Fels und der Baum daneben auch geben", [.. Run(BlockIds.Erratic0, 2 * BlockIds.WildRocks), .. Run(Rocks.Erratic0, Rocks.Rubble0 - Rocks.Erratic0), .. Run(BlockIds.FallenLog0, BlockIds.BrushPile - BlockIds.FallenLog0)]),
+        ("lose Steine, Stöcke und Muscheln liegen überall", [BlockIds.LooseFlint, BlockIds.LooseStones, BlockIds.LooseSticks, .. Run(BlockIds.Rubble0, BlockIds.WildRocks), .. Run(Rocks.Rubble0, Rocks.Grouped - Rocks.Old), .. Run(Rocks.Loose0 + 1, Rocks.Grouped - 1), .. Run(Selfcraft.Core.Content.StoneRocks.Rubble0, 2), .. Run(Selfcraft.Core.Content.StoneRocks.Loose0, 2), .. Run(BlockIds.BrushPile, 5)]),
+        ("Findlinge und Totholz schmücken die Landschaft und geben, was der Fels und der Baum daneben auch geben", [.. Run(BlockIds.Erratic0, 2 * BlockIds.WildRocks), .. Run(Rocks.Erratic0, Rocks.Rubble0 - Rocks.Erratic0), .. Run(Selfcraft.Core.Content.StoneRocks.Erratic0, 4), .. Run(BlockIds.FallenLog0, BlockIds.BrushPile - BlockIds.FallenLog0)]),
         ("Tropfsteine und Glühwürmchen: der Marker heißt dort „Höhle“", [.. Run(BlockIds.CaveFrom, BlockIds.GlowThreads - BlockIds.CaveFrom + 1)]),
         ("selbst gesetzt, gebaut oder verdorben", [BlockIds.Sapling, BlockIds.TreeSeedling, .. Run(BlockIds.TreeSproutFrom, TreeSeeds.SaplingKinds + TreeSeeds.Seeded), BlockIds.DeadCrop, BlockIds.KilnGrass, BlockIds.CharcoalPile, .. Run(BlockIds.CharcoalLayer, Charring.Layers), BlockIds.DaubWattleRaw, BlockIds.DaubWattleCracked, BlockIds.FurnaceHatch]), // die Ofenklappe ist nur noch in alten Bauten
         ("selbst aufgestellte Fallen, auch beködert, kaputt oder mit Fang", [.. Selfcraft.Core.Content.Riding.Traps.All.Select(t => Selfcraft.Core.Content.Riding.Traps.Block(t.Trap, t.State))]),
+        ("liegende Heuballen: man baut den aufrechten und legt ihn beim Setzen um", [Selfcraft.Core.Content.TrophyIds.HayNs, Selfcraft.Core.Content.TrophyIds.HayWe]),
     ];
 
     private static IEnumerable<ushort> Run(int first, int count) => Enumerable.Range(first, count).Select(i => (ushort)i);
@@ -215,7 +216,8 @@ public static class MapMarkTests
     {
         var named = ItemRegistry.All.Where(i => i.Name.Contains("karte", StringComparison.OrdinalIgnoreCase) || i.Name.Contains("zirkel", StringComparison.OrdinalIgnoreCase)
             || i.Key.Split('_').Any(w => w is "map" or "compass" or "compasses"))
-            .Where(i => i.Id != Selfcraft.Core.Content.Explore.ExploreIds.TreasureMap); // die Schatzkarte ist eine Beute, nicht die Karte des Spielers
+            .Where(i => i.Id != Selfcraft.Core.Content.Explore.ExploreIds.TreasureMap) // die Schatzkarte ist eine Beute, nicht die Karte des Spielers
+            .Where(i => Butterflies.SpeciesOf(i.Id) is null); // „Landkärtchen“ (map butterfly, african map) sind Falterarten
         Assert.Equal("", string.Join(", ", named.Select(i => i.Name)), "kein Gegenstand heißt so");
         Assert.True(ItemRegistry.All.All(i => i.Id is < 2770 or > 2779), "2770–2779 sind frei");
         Assert.True(Recipes.All.All(r => r.Id is < 1750 or > 1759), "1750–1759 sind frei");

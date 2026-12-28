@@ -57,6 +57,8 @@ public static partial class Models
                         Rocks.Chalk => (4, 1.2f, 2.1f, 0.75f, 5),
                         Rocks.Conglomerate => (4, 1.2f, 2.2f, 0.85f, 6),
                         Rocks.Claystone => (4, 1.3f, 2.5f, 0.32f, 5),
+                        Content.StoneRocks.Travertine => (3, 1.5f, 2.7f, 0.42f, 3),
+                        Content.StoneRocks.Tuff => (4, 1.3f, 2.3f, 0.75f, 5),
                         _ => (3, 1.4f, 2.7f, 0.65f, 3),
                     };
                     LooseLumps(list, id, variant, tile, lumps, small, large, flat, chips);

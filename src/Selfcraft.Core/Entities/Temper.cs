@@ -184,6 +184,11 @@ public static class Temper
     {
         Grazer = true, Notice = 24, FleesAt = 20, FleesTo = 32, StareSeconds = 4, FleesWhenHit = 1, BreaksAt = 0.4, Follows = true,
     };
+    // Die weiteren Hirsche fliehen wie Reh oder Rothirsch, nach ihrer Größe (vorläufig, Claude): die kleinen spät und in Sprüngen, die Rudeltiere
+    // früh und als Ganzes
+    private static TemperDef Flighty(byte breed, double notice, double flees, double to, double hit, bool bounds = false, bool follows = false) =>
+        new(EntityKind.Deer, breed) { Grazer = true, Notice = notice, FleesAt = flees, FleesTo = to, StareSeconds = bounds ? 6 : 4, FleesWhenHit = hit, BreaksAt = 0.4, Bounds = bounds, Follows = follows };
+
     // Dort greift jeder zweite getroffene Elch an, vom Bullen fast jeder, und der Bulle auch ungereizt; hier droht er vorher
     private static readonly TemperDef Moose = new(EntityKind.Deer, Breeds.Moose)
     {
@@ -207,6 +212,13 @@ public static class Temper
     private static readonly TemperDef Goat = new(EntityKind.Goat, Breeds.PlainGoat) { Grazer = true, Notice = 18, FleesAt = 12, FleesTo = 28, StareSeconds = 4, FleesWhenHit = 1 };
     private static readonly TemperDef Ibex = Goat with { Breed = Breeds.AlpineIbex, Uphill = true, Climbs = 3 };
     private static readonly TemperDef SnowGoat = Ibex with { Breed = Breeds.SnowGoat, AvoidsAt = 12, FleesAt = 0, Near = 7, ChargesAt = 4, ThreatSeconds = 2, StareSeconds = 5 };
+
+    // Moschusochse: flieht kaum, die Herde schließt sich um die Kälber; der Bulle stößt (goat-adult.json: aggressiveondamage, Männchen 50 %)
+    private static readonly TemperDef Muskox = new(EntityKind.Goat, Breeds.Muskox)
+    {
+        Grazer = true, Notice = 18, AvoidsAt = 8, StareSeconds = 5, YoungRange = 5, FightsForYoung = true, AtBay = 4, ThreatSeconds = 2, Rings = true, FleesWhenHit = 0.5, BreaksAt = 0.4,
+    };
+    private static readonly TemperDef Takin = Goat with { Breed = Breeds.Takin, Uphill = true, FleesAt = 8, FleesWhenHit = 0.5, BreaksAt = 0.4 };
 
     private static readonly TemperDef Aurochs = new(EntityKind.Cattle, Breeds.Aurochs)
     {
@@ -239,6 +251,15 @@ public static class Temper
         {
             Notice = 24, NoticeWithYoung = 24, Far = Act.Stalk, Near = 9, ThreatSeconds = 2, HungryRange = 30, YoungRange = 14, FightsForYoung = true, Hunter = true, BreaksAt = 0.15,
         },
+        // Pandabär und Sonnenbär (bear-adult.json): suchen niemanden, weichen Menschen auf 5 Blöcke aus und schlagen nur zur Wehr zu
+        new(EntityKind.Bear, Breeds.Panda)
+        {
+            Notice = 10, NoticeWithYoung = 12, Far = Act.Flee, Near = 5, ThreatSeconds = 2.5, Bluffs = 0.9, Shy = true, FleesWhenHit = 0.3, BreaksAt = 0.3,
+        },
+        new(EntityKind.Bear, Breeds.SunBear)
+        {
+            Notice = 12, NoticeWithYoung = 14, Far = Act.Flee, Near = 5, ThreatSeconds = 2, Bluffs = 0.6, Shy = true, FleesWhenHit = 0.05, BreaksAt = 0.3,
+        },
         // Polarwolf: kennt kaum Menschen, kommt aus Neugier bis 8 Blöcke heran und geht wieder; nur hungrig greift er an, das Rudel mit ihm
         new(EntityKind.Wolf, Breeds.White)
         {
@@ -262,10 +283,21 @@ public static class Temper
         Moose with { Bull = Moose with { FleesWhenHit = 0.05 } },
         // Rentier: flieht geschlossen hinter dem Leittier
         Reindeer with { Bull = Reindeer with { FleesWhenHit = 0.5 } },
+        Flighty(Breeds.Whitetail, 18, 12, 30, 1, bounds: true),
+        Flighty(Breeds.Brocket, 14, 8, 22, 1, bounds: true),
+        Flighty(Breeds.Marsh, 20, 16, 30, 0.7),
+        Flighty(Breeds.WaterDeer, 14, 9, 24, 1, bounds: true),
+        Flighty(Breeds.Pudu, 10, 6, 14, 1, bounds: true),
+        Flighty(Breeds.Taruca, 20, 14, 28, 0.9),
+        Flighty(Breeds.Chital, 22, 16, 30, 1, follows: true),
+        Flighty(Breeds.Guemal, 16, 10, 24, 0.9),
+        Flighty(Breeds.Fallow, 20, 14, 28, 0.9, follows: true),
         // Wildschwein: trabt davon; die Bache lässt niemanden an die Frischlinge, der Keiler niemanden näher als 4 (dort 7)
         Boar with { Bull = Boar with { Near = 7, ChargesAt = 4, FleesAt = 0, FleesWhenHit = 0.1 } },
         // Warzenschwein: rennt früh und weit; nur wenn es nicht wegkommt, kämpft es, dann aber sofort
         new(EntityKind.Pig, Breeds.Warthog) { Grazer = true, Notice = 24, FleesAt = 16, FleesTo = 36, StareSeconds = 3, AtBay = 6, ThreatSeconds = 0.8, FleesWhenHit = 0.9 },
+        // Pinselohrschwein: wie das Wildschwein
+        Boar with { Breed = Breeds.RiverHog, Bull = Boar with { Breed = Breeds.RiverHog, Near = 7, ChargesAt = 4, FleesAt = 0, FleesWhenHit = 0.1 } },
         // Mufflon: flieht bergauf
         Mouflon with { Bull = Mouflon with { FleesWhenHit = 0.05 } },
         // Dickhornschaf: steht auf Felsbändern und lässt einen näher heran; im Herbst messen sich die Widder und dulden niemanden
@@ -280,6 +312,8 @@ public static class Temper
         Ibex with { Breed = Breeds.NubianIbex, Notice = 22, FleesAt = 16, FleesTo = 32, Bull = Ibex with { Breed = Breeds.NubianIbex, Notice = 22, FleesAt = 16, FleesTo = 32, FleesWhenHit = 0.5 } },
         Ibex with { Breed = Breeds.Markhor, Bull = Ibex with { Breed = Breeds.Markhor, FleesWhenHit = 0.5 } },
         SnowGoat with { Bull = SnowGoat with { FleesWhenHit = 0.5 } },
+        Muskox with { Bull = Muskox with { Near = 6, ChargesAt = 4, AvoidsAt = 0, FleesWhenHit = 0.1 } },
+        Takin with { Bull = Takin with { FleesWhenHit = 0.3 } },
         // Auerochse: Die Kühe gehen aus dem Weg und schließen sich um die Kälber, der Stier stellt sich
         Aurochs with { Bull = Aurochs with { AvoidsAt = 0, FleesAt = 0, Near = 9, ChargesAt = 5, ThreatSeconds = 2, FleesWhenHit = 0.1 } },
         // Wisent: ruhig, weicht aus und droht lange, bevor er stößt
@@ -290,6 +324,8 @@ public static class Temper
         new(EntityKind.Hare, Breeds.FieldHare) { Grazer = true, Notice = 14, Hides = true, FleesAt = 3, FleesTo = 26, StareSeconds = 20, Zigzags = true, FleesWhenHit = 1 },
         new(EntityKind.Hare, Breeds.SnowHare) { Grazer = true, Notice = 14, Hides = true, FleesAt = 3.5, FleesTo = 24, StareSeconds = 20, Zigzags = true, FleesWhenHit = 1 },
         new(EntityKind.Hare, Breeds.Rabbit) { Grazer = true, Notice = 14, FleesAt = 9, FleesTo = 18, StareSeconds = 3, Zigzags = true, FleesWhenHit = 1 },
+        // Kaphase: im offenen Buschland, drückt sich nicht, rennt früher und weiter als der Feldhase (vorläufig, Claude)
+        new(EntityKind.Hare, Breeds.CapeHare) { Grazer = true, Notice = 16, FleesAt = 6, FleesTo = 30, StareSeconds = 10, Zigzags = true, FleesWhenHit = 1 },
         .. Content.NewAnimals.Tempers,
     ];
 

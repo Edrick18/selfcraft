@@ -65,6 +65,7 @@ public static class TraderLists
             W("vessel", 1, 6, 4), W("crock", 4, 8, 10), W("flower_pot", 1, 10, 2), W("flower_bowl", 1, 8, 3), W("planter", 1, 6, 5), W("bowl", 4, 8, 2),
             W("picture_lake", 1, 1, 5), W("picture_boat", 1, 1, 12), W("picture_poppies", 1, 1, 5), W("picture_bread", 1, 1, 6), W("hanging_red", 1, 1, 6),
             W("hanging_blue", 1, 1, 6), W("hanging_green", 1, 1, 7), W("hanging_yellow", 1, 1, 7), W("roof_tile", 16, 8, 8), W("candlestick", 1, 4, 3),
+            W("clay_tile_red", 16, 8, 8), W("clay_tile_red_centre", 16, 8, 8), W("clay_tile_red_circle", 16, 8, 8),
         ],
         [
             W("clay_ball", 64, 3, 1), W("fire_clay", 32, 1, 1), W("tallow", 8, 2, 1), W("beeswax", 6, 2, 1), W("peat_piece", 12, 2, 1), W("charcoal", 12, 4, 1),
@@ -82,6 +83,7 @@ public static class TraderLists
             W("bronze_saw", 1, 1, 6), W("bronze_axe", 1, 1, 5), W("bronze_hammer", 1, 1, 5), W("tool_belt", 1, 5, 2), W("quicklime", 16, 5, 1),
             W("copper_lamp", 1, 4, 5), W("iron_lantern", 1, 4, 7), W("lime", 16, 4, 1), W("firewood", 16, 4, 1), W("clay_ball", 16, 3, 1),
             W("charcoal", 12, 4, 1), W("cordage", 8, 3, 1), W("leather", 2, 3, 1), W("resin", 4, 2, 1),
+            W("copper_bracelet", 1, 1, 1), W("copper_torc", 1, 1, 4), // Schmuck (Paket Deco); Armreif unter seinem Verkaufspreis
         ]),
         new(TraderKind.Clothing, "Kleiderhändler", 35, 7, 12, 12,
         [
@@ -89,10 +91,12 @@ public static class TraderLists
             W("fur_leggings", 1, 1, 4), W("fur_vest", 1, 1, 5), W("fur_coat", 1, 1, 8), W("fur_hat", 1, 1, 3), W("straw_hat", 1, 2, 5), W("grass_cape", 1, 2, 2),
             W("tool_belt", 1, 1, 10), W("linen", 2, 8, 6), W("linen_bag", 1, 2, 3), W("armor_helm_padding_linen", 1, 1, 8),
             W("armor_chest_padding_linen", 1, 1, 34), W("armor_thighs_padding_linen", 1, 1, 14), W("armor_forearms_leather_leather", 1, 1, 8),
+            W("merchant_bracelet", 1, 1, 2), W("merchant_amulet", 1, 1, 3), W("copper_bracelet", 1, 1, 2), W("leather_bracers", 1, 1, 2), W("blanket_wool", 1, 1, 3),
         ],
         [
             W("cordage", 6, 5, 1), W("leather", 2, 4, 1), W("copper_ingot", 1, 4, 1), W("linen", 2, 5, 1), W("hide", 4, 4, 1), W("flax_fibers", 16, 3, 1),
             W("feather", 16, 3, 1), W("flax_grain", 16, 3, 1), W("tallow", 4, 3, 1), W("backpack", 1, 1, 8), W("sewing_kit", 1, 2, 2), W("wax_bag", 1, 2, 4),
+            W("noble_necklace", 1, 1, 6),
         ]),
         new(TraderKind.Commodities, "Rohstoffhändler", 30, 6, 8, 8,
         [
@@ -104,7 +108,7 @@ public static class TraderLists
         [
             W("fur_hat", 1, 2, 1.5), W("straw_hat", 1, 2, 3), W("linen_hood", 1, 2, 1.5), W("linen_shirt", 1, 2, 1.5), W("linen_trousers", 1, 2, 1.5),
             W("tool_belt", 1, 2, 4), W("fur_rug", 1, 2, 3), W("fur_vest", 1, 2, 3), W("skep", 1, 2, 2), W("wood_shingle", 32, 3, 3), W("brick", 32, 3, 3),
-            W("leather", 2, 4, 1),
+            W("leather", 2, 4, 1), W("merchant_bracelet", 1, 1, 1), W("merchant_amulet", 1, 1, 1.5),
         ]),
         new(TraderKind.Furniture, "Möbelhändler", 25, 5, 14, 14,
         [
@@ -124,18 +128,20 @@ public static class TraderLists
             W("rug_red", 1, 1, 10), W("rug_purple", 1, 1, 10), W("picture_winter", 1, 1, 12), W("picture_herd", 1, 1, 12), W("candelabrum", 1, 2, 15),
             W("fur_hat", 1, 2, 9), W("bronze_tower_shield", 1, 1, 24), W("bronze_round_shield", 1, 1, 20), W("armor_forearms_leather_leather", 1, 2, 9),
             W("linen_bag", 1, 2, 7), W("sconce", 1, 2, 14), W("flower_pot", 1, 4, 6),
+            W("bronze_gem_necklace", 1, 1, 8), W("pearl_necklace", 1, 1, 13), W("silver_diadem", 1, 1, 17), W("silver_chain", 1, 1, 13), W("silver_bracelet", 1, 1, 9),
         ],
         [
             W("gold_ingot", 1, 2, 4), W("picture_cave", 1, 1, 9), W("picture_mill", 1, 1, 9), W("picture_boat", 1, 1, 7), W("quartz", 4, 5, 2),
             W("gold_nugget", 8, 2, 4), W("hanging_purple", 1, 2, 9), W("hanging_white", 1, 2, 9), W("fur_coat", 1, 1, 5), W("fur_rug", 1, 2, 7),
             W("honeycomb", 4, 3, 3), W("cheese", 4, 2, 6), W("cup_berry_wine", 1, 2, 4), W("cup_mead", 1, 2, 4),
+            W("noble_necklace", 1, 1, 6), W("golden_necklace", 1, 1, 9), W("gold_coronet", 1, 1, 16), W("royal_collar", 1, 1, 12),
         ]),
         new(TraderKind.SurvivalGoods, "Ausrüstungshändler", 25, 5, 14, 14,
         [
             W("linen_bag", 1, 8, 2), W("bronze_arrow", 8, 8, 2), W("simple_bow", 1, 2, 4), W("long_bow", 1, 2, 9), W("composite_bow", 1, 2, 10),
             W("bronze_sword", 1, 2, 10), W("bronze_pickaxe", 1, 4, 11), W("bronze_axe", 1, 2, 10), W("bronze_spear", 1, 2, 10), W("fur_coat", 1, 2, 8),
             W("armor_forearms_leather_leather", 1, 2, 4), W("fur_boots", 1, 2, 6), W("straw_bed", 1, 1, 1), W("salt_lump", 16, 12, 3), W("lime", 16, 12, 2),
-            W("bronze_round_shield", 1, 1, 10), W("bronze_tower_shield", 1, 1, 13), W("sewing_kit", 1, 2, 3.5),
+            W("bronze_round_shield", 1, 1, 10), W("bronze_tower_shield", 1, 1, 13), W("sewing_kit", 1, 2, 3.5), W("leather_bracers", 1, 1, 2), W("bronze_armlet", 1, 1, 3),
         ],
         [
             W("tool_belt", 1, 1, 6), W("cordage", 8, 2, 1), W("feather", 32, 2, 1), W("charcoal", 12, 4, 1), W("leather", 2, 5, 1), W("loaf", 8, 5, 1),

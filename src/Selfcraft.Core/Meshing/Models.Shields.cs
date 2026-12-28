@@ -89,7 +89,7 @@ public static partial class Models
                         2 => Cell(light, 0.65f),                                // Buckelchen, das glänzt
                         _ => Cell(plate, 0.5f),
                     };
-                case Stuff.Bronze: // erhabene Ringe
+                case Stuff.Bronze or Stuff.BismuthBronze: // erhabene Ringe
                 {
                     if (rim) return Cell(buckler ? plate : light, 0.95f, -0.7f);
                     float d = tower ? MathF.Max(MathF.Abs(x) * 1.4f, MathF.Abs(y)) : MathF.Sqrt(x * x + y * y);

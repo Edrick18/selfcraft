@@ -126,7 +126,7 @@ public sealed partial class GameServer
     }
 
     /// <summary>Was in der Hand ist, am fertigen Boot benutzen, von außen oder vom Platz aus: heizen, anzünden, ein Gerät anbauen.</summary>
-    private bool UseOnBoat(PlayerSession s, ServerEntity e, BoatRide ride) => UseEngine(s, e, ride) || FitSounder(s, e, ride) || FitThrownGear(s, e, ride);
+    private bool UseOnBoat(PlayerSession s, ServerEntity e, BoatRide ride) => UseEngine(s, e, ride) || FitSounder(s, e, ride) || FitThrownGear(s, e, ride) || FitFigurehead(s, e, ride);
 
     private void OpenHold(PlayerSession s, ServerEntity e)
     {

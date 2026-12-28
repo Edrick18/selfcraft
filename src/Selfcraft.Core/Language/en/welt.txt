@@ -85,6 +85,8 @@ Algenrasen
 	Algae turf
 Alpensteinbock
 	Alpine ibex
+Alse
+	Alewife
 Alte Schmelzstelle
 	Old smelting site
 Alte Truhe
@@ -95,6 +97,9 @@ Alter Fackelhalter
 	Old torch holder
 Alter Speicher
 	Old granary
+# {0} string.Join(", ", parts)
+Am Bienenkorbofen fehlt noch: {0}.
+	The beehive kiln is still missing: {0}.
 # {0} string.Join(", ", plan.Steps.Select(s => { var parts = s.Par…
 Am Schnitzbock oder auf der Waffenbank, Schritt für Schritt: {0}.
 	At the shaving horse or on the gunsmith's bench, step by step: {0}.
@@ -103,8 +108,16 @@ Am Zementationsofen fehlt noch: {0}.
 	The cementation furnace still lacks: {0}.
 Amaranth
 	=
+Amboss aus Meteoreisen
+	Meteoric iron anvil
+Amboss aus Schwarzbronze
+	Black bronze anvil
+Amboss aus Wismutbronze
+	Bismuth bronze anvil
 Amethystkristalle
 	Amethyst crystals
+An den Flanken trägt sie ein rosa Band und überall dunkle Tupfen.
+	A pink band runs along its flanks, with dark speckles all over.
 Ananas
 	Pineapple
 Andesit
@@ -129,10 +142,12 @@ Annahmetruhe
 	Input chest
 Anthrazit (im Gestein)
 	Anthracite (in rock)
-anvil
-	=
 April
 	=
+Arapaima
+	=
+Archimedische Schraube
+	Archimedean screw
 Arm
 	Poor
 arm
@@ -171,6 +186,12 @@ Austernseitling
 	Oyster mushroom
 Automatikbeute
 	Automatic hive
+Axishirsch
+	Chital
+Axishirschkalb
+	Chital fawn
+Axishirschkuh
+	Chital doe
 Bache
 	Sow
 Backen
@@ -183,6 +204,8 @@ Bambuszauntor
 	Bamboo fence gate
 Bank
 	Bench
+Barrakuda
+	Barracuda
 Barsch
 	Perch
 Bart
@@ -248,6 +271,8 @@ Bienenkorb
 	Skep
 Bienenkorb mit Volk
 	Skep with colony
+Bienenkorbofen
+	Beehive kiln
 Bienenschwarm
 	Bee swarm
 # {0} name
@@ -284,18 +309,24 @@ Blasebalg
 	Bellows
 Blasentang
 	Bladderwrack
+Blass und riesig liegt er am Grund tiefer Gewässer.
+	Pale and huge, it lies on the bed of deep waters.
 Blatt feilen
 	File the leaf
 Blau
 	Blue
 blau
 	blue
+Blau und gelb längs gestreift weidet er mit den anderen das Riff ab.
+	Striped blue and yellow along its length, it grazes the reef with the others.
 Blauender Kahlkopf
 	Wavy cap
 Blauer Düngerling
 	Blue mottlegill
 Blauer Ton
 	Blue clay
+Blauwels
+	Blue catfish
 Blech
 	Sheet
 Blechdach
@@ -381,7 +412,7 @@ Brenngrube mit Trockengras
 	Pit kiln with dry grass
 Brennstoff
 	Fuel
-# {0} v.Hot ? Ingots(v.Blooms) : Blooms(v.Blooms), {1} v.Hours
+# {0} glass ? Pieces(v.Blooms * Content.GlazeIds.GlassPerMelt, Con…, {1} v.Hours
 Brennt: {0}, {1}.
 	Burning: {0}, {1}.
 # {0} woods[w].Name
@@ -397,6 +428,8 @@ Bromelie
 	Bromeliad
 Bronzeamboss
 	Bronze anvil
+Bronzefarben mit dunklen Bändern kämpft er zäh.
+	Bronze with dark bars, it is a stubborn fighter.
 Bronzeleuchter
 	Bronze candelabrum
 Bronzeliege
@@ -411,6 +444,8 @@ Brotbrett
 	Breadboard
 Bruchstein
 	Rubble stone
+Buckellachs
+	Pink salmon
 Burgruine
 	Castle ruin
 Bär
@@ -423,6 +458,8 @@ Bäumen der Tropen
 	tropical trees
 Bögen und Armbrüste
 	Bows and crossbows
+Bücherregal
+	Bookshelf
 Chips
 	=
 # {0} v.Chips, {1} Soldering.ChipsPerBoard
@@ -446,6 +483,10 @@ da sind
 	are in stock
 Dagestan-Tur
 	Dagestan tur
+Damhirsch
+	Fallow deer
+Damkalb
+	Fallow fawn
 Dampfboot
 	Steamboat
 Dampfgenerator
@@ -462,6 +503,8 @@ Dampfleitung
 	Steam pipe
 Dampfmaschine
 	Steam engine
+Damtier
+	Fallow doe
 # {0} v.Degrees, {1} v.Hours
 Das Feuer brennt: {0} °C, {1}
 	The fire is burning: {0} °C, {1}
@@ -474,10 +517,14 @@ Deck
 	=
 Delfin
 	Dolphin
+Dem Kabeljau ähnlich, mit einem dunklen Fleck über der Brustflosse.
+	Much like a cod, with a dark blotch above the pectoral fin.
 der Acker feucht ist
 	the farmland is moist
 der Acker trocken ist
 	the farmland is dry
+Der blaugraue Wels bleibt am Grund und beißt vor allem nachts.
+	This blue-grey catfish stays on the bottom and bites mostly at night.
 Der Eingang eines alten Bergwerks: eine Rampe führt in einen Stollen mit Holzstützen, verrosteten Schienen und Erzbrocken, am Ende liegt eine Truhe.
 	The entrance to an old mine: a ramp leads into a tunnel with wooden props, rusted rails and ore chunks, and there is a chest at the end.
 Der Fackelhalter braucht eine feste Wand.
@@ -505,6 +552,10 @@ Die Fackel braucht festen Boden oder eine feste Wand.
 # {0} v.Degrees, {1} v.Hours
 Die Nachhitze backt: {0} °C, {1}
 	Baking in the stored heat: {0} °C, {1}
+die Ofentür
+	the kiln door
+Die rosarote Verwandte der Niltilapia, ebenfalls in warmen Gewässern.
+	The pinkish-red relative of the Nile tilapia, also found in warm waters.
 Die Ruine eines runden Wachturms aus behauenem Stein: durchgebrochene Holzböden, Leitern, alte Fackelhalter und oben, zwischen den Zinnen, eine Truhe.
 	The ruin of a round watchtower of dressed stone: broken wooden floors, ladders, old torch holders and, at the top between the battlements, a chest.
 die Uhr zwischen
@@ -540,8 +591,16 @@ Druck {0} %
 	Pressure {0}%
 dunkel
 	dark
+Dunkel mit weißem Fleck an der Kehle.
+	Dark, with a white patch on the throat.
+Dunkel und hochrückig mit kräftigem Unterkiefer; in Rudeln jagt er durch heiße Gewässer.
+	Dark and deep-bodied with a strong lower jaw; it hunts in packs through hot waters.
 dunkelbraun
 	dark brown
+Dunkelbraun mit weißen Binden bleibt er bei seiner Seeanemone.
+	Dark brown with white bars, it stays with its sea anemone.
+Dunkelgrün mit heller Seitenlinie zieht er in Schwärmen.
+	Dark green with a pale lateral line, it roams in shoals.
 Dunkle Lehmziegel
 	Dark mudbrick
 dunklen Lehmziegeln
@@ -552,6 +611,8 @@ Dutt
 	Bun
 Dynamo
 	=
+Döbel
+	Chub
 Dünger
 	Fertilizer
 Dürrer Grasboden
@@ -598,16 +659,24 @@ Ein Erdhügel mit steinernem Eingang: durch den Gang erreicht man eine Kammer mi
 	An earth mound with a stone entrance: the passage leads to a chamber with grave goods in several chests.
 Ein Grabhügel mit Ring aus Menhiren: ein niedriger Gang aus Granit führt in die Kammer, in der die Toten und ihre Beigaben liegen.
 	A burial mound with a ring of standing stones: a low granite passage leads into the chamber where the dead and their grave goods lie.
+Ein großer Drückerfisch, der Muscheln und Seeigel knackt.
+	A large triggerfish that cracks shellfish and sea urchins.
 Ein Kalksteinfelsen mit Feuersteinadern, die man mit der Hand abbauen kann, und viel Abschlag am Boden; in der Felshöhle liegt eine Truhe mit Steinwerkzeug.
 	A limestone rock with flint veins that you can mine by hand, and lots of flakes on the ground; in the rock shelter there is a chest with stone tools.
 Ein Kreis aufrechter Steine um einen Dolmen mit Altarstein; unter dem Deckstein steht eine reiche Truhe mit Opfergaben.
 	A circle of upright stones around a dolmen with an altar stone; under the capstone stands a rich chest with offerings.
+Ein kräftiger Fisch mit breitem Kopf, der fast alles frisst.
+	A sturdy, broad-headed fish that eats almost anything.
+Ein riesiger Raubfisch der heißesten Gewässer, hinten rot gesäumt.
+	A giant predator of the hottest waters, edged red towards the tail.
 Ein runder Mühlenturm aus Ziegeln: die Segel sind abgefallen und liegen im Gras, nur die morsche Nabe sitzt noch oben; die alte Welle reicht durch drei Böden hinab bis zum zersprungenen Mahlstein im Erdgeschoss.
 	A round brick mill tower: the sails have fallen off and lie in the grass, only the rotten hub is still up there; the old shaft reaches down through three floors to the cracked millstone on the ground floor.
 Ein Speicher auf Pfählen mit Leiter, Vorratsgefäßen und morschen Fässern unter einem hohen Dach; Truhen mit Vorräten und Werkzeug stehen drinnen und darunter.
 	A granary on stilts with a ladder, storage jars and rotten barrels under a high roof; chests with provisions and tools stand inside and underneath.
 Ein trockener Brunnen aus Stein: eine Leiter führt tief hinab in eine Kammer, in der ein alter Vorrat liegt.
 	A dry stone well: a ladder leads deep down into a chamber that holds an old store of supplies.
+Ein Urfisch mit fleischigen, gestielten Flossen; er ist sehr selten und bleibt tief.
+	An ancient fish with fleshy, stalked fins; very rare, and it stays deep.
 Ein verlassenes Gehöft der Bronzezeit: Pfahlzaun mit Lücken, ein eingestürztes Langhaus, ein Speicher auf Stelzen und eine Vorratsgrube mit Truhen.
 	An abandoned Bronze Age farmstead: a stake fence with gaps, a collapsed longhouse, a granary on stilts and a storage pit with chests.
 Ein Wasserturm: ein hölzerner Tank auf vier gemauerten Beinen, halb zerfallen; ein verrostetes Rohr führt hinunter zu den Trümmern einer Dampfmaschine, und eine Leiter steigt zur Luke im Tank.
@@ -823,10 +892,10 @@ fertig, dahinter ist kein Platz
 	done, no space behind it
 Fertig:
 	Done:
-# {0} done.Id == ItemIds.Bloom ? Blooms(done.Count) : Ingots(done.…
+# {0} done.Id == ItemIds.Bloom ? Blooms(done.Count) : done.Id == M…
 Fertig: {0}
 	Done: {0}
-# {0} done.Id == ItemIds.Bloom ? Blooms(done.Count) : Ingots(done.…
+# {0} done.Id == ItemIds.Bloom ? Blooms(done.Count) : done.Id == M…
 Fertig: {0}, glühend
 	Done: {0}, glowing
 Fertiger
@@ -905,6 +974,8 @@ Flügelfenster
 	Casement window
 Forelle
 	Trout
+Forellenbarsch
+	Largemouth bass
 Formenständer
 	mold rack
 Frischherd
@@ -939,6 +1010,10 @@ Früchte reifen, reif in etwa {0}, wenn das Wetter mitspielt
 	Fruit is ripening, ripe in about {0} if the weather plays along
 Frühling
 	Spring
+Fuchs
+	Fox
+Fuchswelpe
+	Fox pup
 Funkbrett (an)
 	Radio board (on)
 Futtertrog
@@ -955,11 +1030,17 @@ Förderband (fallend)
 	Conveyor belt (down)
 Förderband (steigend)
 	Conveyor belt (up)
+Füchsin
+	Vixen
 Führt Wasser
 	Carries water
 # {0} SaltForBrine(tank.Count) - salt.Count
 Für Lake fehlen {0} Salz.
 	Brine needs {0} more salt.
+Gabelwels
+	Channel catfish
+Galionsfigur
+	Figurehead
 Gallenröhrling
 	Bitter bolete
 Gaslaterne
@@ -988,6 +1069,14 @@ Gehöft
 	Farmstead
 Gelb
 	Yellow
+Gelb mit langer, spitzer Schnauze holt er Futter aus den Spalten.
+	Yellow with a long, pointed snout, it picks food out of crevices.
+Gelbbarsch
+	Yellow perch
+Gelbschwanzmakrele
+	Amberjack
+Gelbstreifen-Clownfisch
+	Yellow-stripe clownfish
 Gelenk verschrauben
 	Screw the hinge together
 Gemauerter Herd
@@ -1018,6 +1107,8 @@ Gestapelter Bambus
 	Stacked bamboo
 gesund
 	healthy
+Geweihhalterung
+	Antler mount
 Geweihkoralle, altrosa
 	Staghorn coral, dusty pink
 Geweihkoralle, graublau
@@ -1042,6 +1133,8 @@ Gifthäubling
 	Funeral bell
 Ginster
 	Broom
+Glasaugenbarsch
+	Walleye
 Glasblock
 	Glass block
 Glasdach
@@ -1084,10 +1177,22 @@ Gold
 	=
 Golderz
 	Gold ore
+Goldgelb mit dunklen Streifen und orangen Flossen.
+	Golden yellow with dark stripes and orange fins.
 Goldkappe
 	Gold cap
+Goldmakrele
+	Mahi-mahi
 Goldmilchling
 	Gold drop milk cap
+Goldtakin
+	Golden takin
+Goldtakinbulle
+	Golden takin bull
+Goldtakinkalb
+	Golden takin calf
+Goldtakinkuh
+	Golden takin cow
 Grabhügel
 	Burial mound
 Granit
@@ -1097,6 +1202,8 @@ Granitquadern
 # {0} Soil.Percent(tier)
 Grasboden ({0} %)
 	Grassy soil ({0}%)
+Graskarpfen
+	Grass carp
 # {0} TierKey(tier)
 grass{0}
 	=
@@ -1104,8 +1211,16 @@ Grau
 	Gray
 grau
 	gray
+Grau glitzernd mit rotem Bauch zieht er in Trupps durch heiße Gewässer.
+	Glittering grey with a red belly, it moves in packs through hot waters.
+Grau mit dunklen Streifen und kräftigen Zähnen knackt er Muschelschalen.
+	Grey with dark stripes and strong teeth, it cracks open shells.
+Grau und gedrungen steht er tief im offenen Meer.
+	Grey and stocky, it holds deep in the open sea.
 Grauer
 	Gray
+Graugrün mit dunklen Bändern schwimmt sie in großen Trupps durch warme Gewässer.
+	Grey-green with dark bars, it swims in large groups through warm waters.
 Grauwolf
 	Gray wolf
 Grauwolfwelpe
@@ -1159,6 +1274,8 @@ Grün
 	Green
 grün
 	green
+Grün und golden mit hoher Stirn rast sie dicht unter der Fläche.
+	Green and gold with a high forehead, it races just below the surface.
 Grüner Bambus
 	Green bamboo
 Grüner Knollenblätterpilz
@@ -1291,6 +1408,10 @@ Hochofen
 	Blast furnace
 Hochofen-Herd
 	Blast furnace hearth
+Hochrückig und schwarz gesprenkelt steht er in kleinen Trupps.
+	Deep-bodied and speckled black, it gathers in small groups.
+Hochrückig und silbern mit dunklem Fleck hinter dem Kopf.
+	Deep-bodied and silver, with a dark spot behind the head.
 Hochspannung
 	High voltage
 Hoflampe
@@ -1340,6 +1461,8 @@ Höhlenfisch
 	Cave fish
 Hülsenpresse
 	Case press
+Igelfisch
+	Porcupinefish
 Igelstachelbart
 	Lion's mane
 # {0} Rotors.StageNames[s.Level], {1} Rotors.StagePlanks[s.Level]
@@ -1397,12 +1520,18 @@ Junger Braunbär
 	Brown bear cub
 Junger Eisbär
 	Polar bear cub
+Junger Kaphase
+	Young cape hare
 Junger Kürbis
 	Young pumpkin
+Junger Pandabär
+	Panda cub
 Junger Schneehase
 	Snow leveret
 Junger Schwarzbär
 	Black bear cub
+Junger Sonnenbär
+	Sun bear cub
 Junges Warzenschwein
 	Young warthog
 Junghahn
@@ -1454,6 +1583,10 @@ Kaninchenrammler
 	Buck rabbit
 Kapelle
 	Chapel
+Kaphase
+	Cape hare
+Kaphäsin
+	Cape doe hare
 Kapok
 	=
 Kapokbretter
@@ -1478,6 +1611,8 @@ kaum etwas
 	hardly any
 Keiler
 	Boar
+Keilfleck-Falterfisch
+	Teardrop butterflyfish
 Kein Eis
 	No ice
 kein Platz
@@ -1519,6 +1654,8 @@ Kerzenhalter
 	Candle holder
 Kesselblech
 	Boiler plate
+Kettenhecht
+	Chain pickerel
 Kiefer
 	Pine
 Kiefern
@@ -1569,6 +1706,8 @@ Klüftling
 # {0} animal
 Knochen ({0})
 	Bones ({0})
+Knurrhahn
+	Gurnard
 Kohl
 	Cabbage
 Kohle
@@ -1613,6 +1752,8 @@ Kreidegeröll
 	Chalk rubble
 Kreidequadern
 	Chalk ashlar
+Kreolen-Lippfisch
+	Creole wrasse
 Krustenkorallen
 	Crust corals
 kräftig
@@ -1692,10 +1833,16 @@ Laichkraut
 	Pondweed
 Lamm
 	Lamb
+Lang und groß weidet er nahe am Grund Wasserpflanzen ab.
+	Long and large, it grazes water plants near the bottom.
+Lang und schmal mit einem Maul voller Zähne schießt er auf Fische los.
+	Long and slim with a mouth full of teeth, it darts at other fish.
 langer Bart
 	long beard
 Lastkahn
 	Barge
+Laterne
+	Lantern
 Laubbäumen
 	deciduous trees
 Lauf bohren
@@ -1746,6 +1893,8 @@ Leinensack
 	Linen sleeping bag
 Leselampe an
 	Reading lamp on
+Leuchtend orangerot mit großen Augen und stachliger Rückenflosse.
+	Bright orange-red with large eyes and a spiny back fin.
 Leuchtpilz
 	Glowing mushroom
 Liane
@@ -1869,10 +2018,16 @@ Marmorgeröll
 	Marble rubble
 Marmorquadern
 	Marble ashlar
+Massig und gefleckt lauert er nahe am Meeresgrund.
+	Bulky and mottled, it lies in wait near the sea bed.
 Mast
 	=
 Maulwurfshügel
 	Molehill
+Medaillon
+	Medallion
+Meerbrasse
+	Bream
 Meeresschildkröte
 	Sea turtle
 mehr als
@@ -1884,6 +2039,18 @@ Meteoreisen: {0}
 	Meteoric iron: {0}
 Miesmuscheln
 	Blue mussels
+Mit gegabelter Schwanzflosse und langen Barteln sucht er nachts den Grund ab.
+	With a forked tail and long barbels, it searches the bottom at night.
+Mit großem Maul lauert er zwischen Pflanzen auf kleine Fische.
+	With its big mouth it lurks among the plants for small fish.
+Mit großen, milchig glänzenden Augen jagt er in der Dämmerung nahe am Grund.
+	With large, milky eyes it hunts near the bottom at dusk.
+Mit hohem Buckel hinter dem Kopf und gefleckter Schwanzflosse.
+	With a high hump behind the head and a spotted tail fin.
+Mit orangem Bauch und zwei weißen Binden bleibt er bei seiner Seeanemone.
+	With an orange belly and two white bars, it stays with its sea anemone.
+Mit spitzer Schnauze und Reihen von Knochenschildern liegt er am Grund.
+	With a pointed snout and rows of bony plates, it lies on the bottom.
 Mittelmeerzypresse
 	Mediterranean cypress
 Mittelmeerzypressen
@@ -1929,6 +2096,14 @@ Morsches Wasserrad
 	Rotten water wheel
 Morsches Winkelgetriebe
 	Rotten angle gear
+Moschusbulle
+	Muskox bull
+Moschuskalb
+	Muskox calf
+Moschuskuh
+	Muskox cow
+Moschusochse
+	Muskox
 Motor
 	=
 Muscheln
@@ -1963,10 +2138,14 @@ nicht angeschlossen
 	not connected
 Nickel
 	=
+Niltilapia
+	Nile tilapia
 noch 1 Tag
 	1 day left
 noch ein Schub
 	1 more flush
+Noch größer als der Arapaima und selten; eine schwache Schnur hält ihn nicht.
+	Even bigger than the arapaima, and rare; a weak line will not hold it.
 # {0} info.Left
 noch {0} Schübe
 	{0} more {0?flush|flushes}
@@ -2027,6 +2206,10 @@ Packkohle
 # {0} pack, {1} kind, {2} (int)msg.Pack, {3} msg.Kind
 Paketnachricht {0}/{1} wurde als {2}/{3} gelesen
 	Pack message {0}/{1} was read as {2}/{3}
+Pandabär
+	Panda
+Pandabärin
+	Female panda
 Papageifisch
 	Parrotfish
 Pastinake
@@ -2058,12 +2241,26 @@ Pilzbrut
 	Mushroom spawn
 Pilzkasten
 	Mushroom box
+Pinselohrbache
+	Red river hog sow
+Pinselohrfrischling
+	Red river hog piglet
+Pinselohrkeiler
+	Red river hog boar
+Pinzettfisch
+	Forcepsfish
 Planken
 	Planks
 Platine
 	Circuit board
 Pochwerk
 	Stamp mill
+Polarfuchs
+	Arctic fox
+Polarfuchswelpe
+	Arctic fox pup
+Polarfüchsin
+	Arctic vixen
 Polarwolf
 	Arctic wolf
 Polarwolfwelpe
@@ -2092,6 +2289,10 @@ poliertem Stein
 	Polished stone
 poliertem Tonstein
 	Polished claystone
+poliertem Travertin
+	Polished travertine
+poliertem Tuff
+	Polished tuff
 polierter Kreide
 	Polished chalk
 # {0} RockNames[i]
@@ -2104,6 +2305,12 @@ Prellbock
 	Buffer stop
 pressen
 	press
+Pudubock
+	Pudu buck
+Pudugeiß
+	Pudu doe
+Pudukitz
+	Pudu fawn
 Pulver und Geschosse einsetzen
 	Load the powder and projectiles
 Pumpe
@@ -2131,6 +2338,8 @@ Quarzgang
 	Quartz vein
 Quarzkristalle
 	Quartz crystals
+Quastenflosser
+	Coelacanth
 Quellmoos
 	Water moss
 Radkranz
@@ -2141,6 +2350,8 @@ Rammler
 	Buck
 Regal
 	Shelf
+Regenbogenforelle
+	Rainbow trout
 Reh
 	Roe deer
 Rehbock
@@ -2200,8 +2411,12 @@ Rieselrohr
 	Drip pipe
 Rieselrohr (mit Wasser)
 	Drip pipe (with water)
+Riesenarapaima
+	Giant arapaima
 Riesenbovist
 	Giant puffball
+Riesendrückerfisch
+	Titan triggerfish
 Riesenmuschel
 	Giant clam
 Riesenträuschling
@@ -2238,6 +2453,8 @@ Rosa
 	Pink
 Rosa Helmling
 	Pink bonnet
+Rosarot mit silbrigem Bauch hält er sich nah am Grund.
+	Rosy red with a silvery belly, it keeps close to the bottom.
 Rosenseitling
 	Pink oyster mushroom
 rosig
@@ -2250,16 +2467,26 @@ Rotalgen
 	Red algae
 Rotauge
 	Roach
+Rotbarsch
+	Redfish
+Rotbauchpiranha
+	Red-bellied piranha
 Rote Johannisbeeren
 	Red currants
 Roter Johannisbeersteckling
 	Red currant cutting
 Roter Johannisbeerstrauch
 	Red currant bush
+Roter Spießhirsch
+	Red brocket
 Roter Ton
 	Red clay
 Rothirsch
 	Red deer stag
+Rotschnapper
+	Red snapper
+Rottilapia
+	Red tilapia
 Ruderboot
 	Rowboat
 ruhig
@@ -2270,10 +2497,14 @@ Ruine
 	Ruin
 Rumpf
 	Hull
+Rund und voller Stacheln schwimmt er gemächlich am Riff.
+	Round and full of spines, it paddles slowly about the reef.
 Runzeliges Samthäubchen
 	Fool's conecap
 Rutsche
 	Chute
+Rußclownfisch
+	Sooty clownfish
 Räuchergestell
 	Smoking rack
 Räucherpfanne
@@ -2291,6 +2522,8 @@ Röhrenschwamm
 	Tube sponge
 Röhrenwürmer
 	Tube worms
+Rötlich, mit kantigem Kopf und breiten Brustflossen, liegt er auf dem Meeresboden.
+	Reddish, with an angular head and broad pectoral fins, it rests on the sea floor.
 Rübenpflanze
 	Turnip plant
 # {0} armor * 100:0
@@ -2320,6 +2553,8 @@ Satansröhrling
 	Devil's bolete
 Sattel
 	Saddle
+Satteldecke
+	Saddle blanket
 Sattelzeug
 	Tack
 Savannengras
@@ -2339,6 +2574,8 @@ Schaufelräder
 	Paddle wheels
 Scheibe
 	Pane
+Schellfisch
+	Haddock
 Schiefer
 	Slate
 Schieferdach
@@ -2361,6 +2598,12 @@ Schlackenstein
 	Slag brick
 schlank
 	slim
+Schlank und silbergrau mit großem Maul.
+	Slender and silver-grey with a large mouth.
+Schlank und violettrot mit gelbem Rücken schwärmt er über dem Riff.
+	Slender and purple-red with a yellow back, it swarms above the reef.
+Schlank wie ein Pfeil, mit dunklen Ketten auf den Flanken, lauert er auf kleine Fische.
+	Slim as an arrow, with dark chain marks on its flanks, it waits for small fish.
 Schlickgänger
 	Mire walker
 Schlitten aufschieben
@@ -2392,6 +2635,8 @@ Schneerammler
 	Snow hare buck
 Schneeziege
 	Mountain goat
+Schnell, mit gelbem Längsstreifen und gelbem Schwanz zieht sie durch die tiefe See.
+	Fast, with a yellow stripe and a yellow tail, it cruises the deep sea.
 Schnitzbock
 	Shaving horse
 Schnurrbart
@@ -2415,6 +2660,8 @@ Schraubenziege
 	Markhor
 Schreibtisch
 	Desk
+Schriftrollenregal
+	Scroll rack
 # {0} v.Step + 1, {1} plan.Steps.Length, {2} step.Name, {3} WeaponBench.ToolName(step.Tool)
 Schritt {0} von {1}: {2} ({3})
 	Step {0} of {1}: {2} ({3})
@@ -2432,16 +2679,22 @@ Schwarz
 	Black
 schwarz
 	black
+Schwarzbarsch
+	Smallmouth bass
 Schwarzbär
 	Black bear
 Schwarzbärin
 	Female black bear
+Schwarzcrappie
+	Black crappie
 Schwarze Johannisbeeren
 	Black currants
 Schwarzer Johannisbeersteckling
 	Black currant cutting
 Schwarzer Johannisbeerstrauch
 	Black currant bush
+Schwarzpiranha
+	Black piranha
 Schwefel
 	Sulfur
 Schwefelkruste
@@ -2476,14 +2729,20 @@ Seefeder
 	Sea pen
 Seegras
 	Seagrass
+Seehecht
+	Hake
 Seeigel
 	Sea urchin
+Seelachs
+	Pollock
 Seepocken
 	Barnacles
 Seerose
 	Water lily
 Seestern
 	Starfish
+Seewolf
+	Wolffish
 Segel
 	Sail
 Segelboot
@@ -2516,6 +2775,14 @@ Silber
 	Silver
 Silbergras
 	Silver grass
+Silberlachs
+	Coho salmon
+Silbern mit dunklem Rücken zieht er in Gruppen durch eisige Flüsse.
+	Silver with a dark back, it travels in groups through icy rivers.
+Silbern mit dunklen Querbändern, heller und schlanker als der Schwarzcrappie.
+	Silver with dark bars, paler and slimmer than the black crappie.
+Silbrige Scharen ziehen dicht unter der Fläche, auch durch kalte Flüsse.
+	Silvery shoals run just below the surface, through cold rivers too.
 Sirohi
 	=
 Sojabohne
@@ -2528,8 +2795,14 @@ Sommer
 	Summer
 Sonnenblume
 	Sunflower
+Sonnenbär
+	Sun bear
+Sonnenbärin
+	Female sun bear
 Sonstiges
 	Other
+Sozius
+	Pillion
 Spanten
 	Ribs
 Speichen
@@ -2540,6 +2813,10 @@ Speitäubling
 	Sickener
 Spiegellampe
 	Mirror lamp
+Spießhirschkitz
+	Brocket fawn
+Spießhirschkuh
+	Brocket doe
 Spitzkegeliger Kahlkopf
 	Liberty cap
 Sprossenfenster
@@ -2550,6 +2827,8 @@ Späne voll
 	Shavings full
 Stahl
 	Steel
+Stahlamboss
+	Steel anvil
 Stahlrohrbett
 	Tubular steel bed
 Stahlrohrstuhl
@@ -2658,6 +2937,8 @@ Strandling
 	Shoreweed
 Streben
 	Braces
+Streifen-Doktorfisch
+	Lined surgeonfish
 Strohbeet
 	Straw bed
 Strohbett
@@ -2686,8 +2967,16 @@ Stuhl
 	Chair
 Stählerner Fackelhalter
 	Steel torch holder
+Stör
+	Sturgeon
 Stützgabel schnitzen
 	Carve the support fork
+Sumpfhirsch
+	Marsh deer
+Sumpfhirschkalb
+	Marsh deer calf
+Sumpfhirschkuh
+	Marsh deer hind
 Sumpfzypresse
 	Bald cypress
 Sumpfzypressen
@@ -2704,12 +2993,24 @@ Sägewerk
 	Sawmill
 Säulenkaktus
 	Column cactus
+Südandenhirsch
+	Guemal
+Südandenhirschkuh
+	Guemal doe
+Südandenkalb
+	Guemal fawn
 Süßholz
 	Licorice
 Tang
 	Kelp
 Tank voll
 	Tank full
+Tarukahirsch
+	Taruca buck
+Tarukakitz
+	Taruca fawn
+Tarukakuh
+	Taruca doe
 Tasche
 	Bag
 Tausend Bienen
@@ -2758,6 +3059,8 @@ Tragflügel
 	Foils
 Tragflügelboot
 	Hydrofoil
+Travertinquadern
+	Travertine ashlar
 Treibholz
 	Driftwood
 Treibtang
@@ -2794,6 +3097,8 @@ trägt reich
 	heavy bearer
 trägt schwach
 	light bearer
+Tuffquadern
+	Tuff ashlar
 Türantrieb
 	Door drive
 Türantrieb (wach)
@@ -2891,6 +3196,8 @@ Voller Bienenkorb
 	Full skep
 von Hand
 	by hand
+Vorn gelb und hinten tiefblau zupft er an den Korallen.
+	Yellow in front and deep blue behind, it nibbles at the corals.
 Vorrat knapp
 	Stores low
 Vorratsgefäß
@@ -2943,6 +3250,12 @@ Wasserradnabe
 	Water wheel hub
 Wasserradnabe (das Rad fehlt noch)
 	Water wheel hub (the wheel is still missing)
+Wasserrehbock
+	Water deer buck
+Wasserrehgeiß
+	Water deer doe
+Wasserrehkitz
+	Water deer fawn
 Wasserrohr
 	Water pipe
 Wasserschnecken
@@ -2963,14 +3276,28 @@ Weiß
 	White
 weiß
 	white
+Weiß mit gelben Flossen und einem dunklen Keil auf den Flanken.
+	White with yellow fins and a dark wedge on the flanks.
 Weißbleierz
 	Cerussite
+Weißcrappie
+	White crappie
 Weiße Johannisbeeren
 	White currants
 Weißer Johannisbeersteckling
 	White currant cutting
 Weißer Johannisbeerstrauch
 	White currant bush
+Weißkehl-Doktorfisch
+	White-throat surgeonfish
+Weißwedelhirsch
+	Whitetail deer
+Weißwedelhirschkuh
+	Whitetail doe
+Weißwedelkitz
+	Whitetail fawn
+Weißwels
+	White sheatfish
 Welpe
 	Pup
 Wels
@@ -3054,6 +3381,8 @@ Wolf
 	=
 Wollgras
 	Cotton grass
+Wrackbarsch
+	Wreckfish
 Wurzelteller
 	Upturned roots
 # {0} string.Concat(places)
@@ -3064,6 +3393,8 @@ wächst nur {0} und {1}
 	grows only {0} and {1}
 Wölfin
 	She-wolf
+Zackenbarsch
+	Grouper
 Zaumzeug
 	Bridle
 # {0} woods[w].Name
@@ -3145,6 +3476,8 @@ Zuschlag
 	Flux
 Zutat
 	Ingredient
+Zweifarben-Kaiserfisch
+	Bicolor angelfish
 Zweilochherd
 	Two-pot stove
 Zwergstrauch
@@ -3268,6 +3601,9 @@ Zündhütchen setzen
 # {0} fields
 {0} mit fließendem Wasser, der Fluss zieht hier ruhig
 	{0} with flowing water, the river runs calmly here
+# {0} gaps.Hatches
+{0} Ofenklappen
+	{0} kiln hatches
 # {0} name, {1} left
 {0} ruht, {1}
 	{0} is resting, {1}

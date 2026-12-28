@@ -45,7 +45,10 @@ public sealed partial class TerrainGenerator
             if (Rocks.HoldsFlint(columns.At(h - UnderSoil, out _))) return BlockIds.LooseFlint;
         }
         ushort plant = ClimatePlant(x, z, h, top) ?? (grass ? PlantAt(x, z, h) : BlockIds.Air);
-        return plant is BlockIds.Air or BlockIds.TallGrass && Soil.CanPlant(top) && BerryBushAt(x, z, h + 1) is var bush && bush != BlockIds.Air && !RedClayAt(x, z) ? bush : plant; // auf rotem Ton wurzelt keiner
+        if (plant is not (BlockIds.Air or BlockIds.TallGrass) || !Soil.CanPlant(top)) return plant;
+        if (BerryBushAt(x, z, h + 1) is var bush && bush != BlockIds.Air && !RedClayAt(x, z)) return bush; // auf rotem Ton wurzelt keiner
+        // Punkt 17: die neueren Wildblumen nehmen nur Plätze, auf denen sonst nichts oder Gras stünde
+        return grass && WildFlowerAt(x, z, h) is var flower && flower != BlockIds.Air && !RedClayAt(x, z) ? flower : plant;
     }
 
     // ---------------- Vintage-Treue 2: Feuersteinadern, wilde Feldfrüchte, lose Stöcke ----------------

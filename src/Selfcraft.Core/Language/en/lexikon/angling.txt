@@ -104,6 +104,8 @@ Regenwürmer findest du beim Graben in Erde. Dunkler, feuchter Boden hat die mei
 	You find earthworms when you dig in soil. Dark, moist ground has the most: near water, in rainy regions and during rain. There are none in frozen ground.
 Als Fleisch taugen rohes Fleisch, rohes Geflügel, Krebse, Froschschenkel und Quallen. Muschelfleisch nehmen alle, die Würmer mögen. Als Köderfisch dienen kleine Fische und rohes Filet.
 	Raw meat, raw poultry, crabs, frog legs and jellyfish count as meat. Every fish that likes worms takes mussel meat. Small fish and raw fillet serve as baitfish.
+Stinkköder aus dem Kochtopf nehmen fast alle lieber als ihr Futter. Aus Teig meiden ihn Hecht und Wels, der Thunfisch nimmt keinen.
+	Almost all fish prefer stink bait from the cooking pot to their own food. Pike and catfish avoid the dough kind, tuna takes none at all.
 Die Reuse
 	The fish trap
 Aus Schilf, Stöcken und einem Seil, schon in der Steinzeit. Der Korb steht auf dem Grund im Wasser. Setz ihn an eine flache Stelle, die du vom Ufer aus erreichst.

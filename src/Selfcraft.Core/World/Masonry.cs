@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Items;
 
 namespace Selfcraft.Core.World;
@@ -15,7 +16,7 @@ public static class Masonry
     /// <summary>Platz für Paare aus vollem und gemeißeltem Block am Anfang der Gruppe.</summary>
     public const int PairIds = 64;
 
-    /// <summary>Gesteine, aus denen es Quader und polierte Platten gibt: alle. Die Blöcke der ersten sechs stehen hier, die der übrigen in <see cref="World.Rocks"/>.</summary>
+    /// <summary>Gesteine, aus denen es Quader und polierte Platten gibt: alle. Die Blöcke der ersten sechs stehen hier, die der übrigen in <see cref="World.Rocks"/> und <see cref="StoneRocks"/>.</summary>
     public static readonly ushort[] Rocks = World.Rocks.All;
 
     private static readonly string[] RockKeys = ["stone", "granite", "limestone", "sandstone", "slate", "basalt"];
@@ -24,14 +25,14 @@ public static class Masonry
     public const ushort Ashlar0 = BlockIds.MasonryFrom, Polished0 = BlockIds.MasonryFrom + 12, Plaster0 = BlockIds.MasonryFrom + 24;
 
     /// <summary>Quadermauer aus dem Gestein an dieser Stelle von <see cref="Rocks"/>.</summary>
-    public static ushort Ashlar(int rock) => (ushort)(rock < World.Rocks.Old ? Ashlar0 + rock * 2 : World.Rocks.Ashlar0 + (rock - World.Rocks.Old) * 2);
+    public static ushort Ashlar(int rock) => rock >= World.Rocks.Grouped ? StoneRocks.Ashlar(rock - World.Rocks.Grouped) : (ushort)(rock < World.Rocks.Old ? Ashlar0 + rock * 2 : World.Rocks.Ashlar0 + (rock - World.Rocks.Old) * 2);
 
-    public static ushort Polished(int rock) => (ushort)(rock < World.Rocks.Old ? Polished0 + rock * 2 : World.Rocks.Polished0 + (rock - World.Rocks.Old) * 2);
+    public static ushort Polished(int rock) => rock >= World.Rocks.Grouped ? StoneRocks.Polished(rock - World.Rocks.Grouped) : (ushort)(rock < World.Rocks.Old ? Polished0 + rock * 2 : World.Rocks.Polished0 + (rock - World.Rocks.Old) * 2);
 
     /// <summary>Kachel der Quader und der polierten Platte aus dem Gestein an dieser Stelle von <see cref="Rocks"/>.</summary>
-    public static int AshlarTile(int rock) => rock < World.Rocks.Old ? TileOf(TileAshlar0 + rock) : World.Rocks.Tile(World.Rocks.TileAshlar0 + rock - World.Rocks.Old);
+    public static int AshlarTile(int rock) => rock >= World.Rocks.Grouped ? StoneRocks.AshlarTile(rock - World.Rocks.Grouped) : rock < World.Rocks.Old ? TileOf(TileAshlar0 + rock) : World.Rocks.Tile(World.Rocks.TileAshlar0 + rock - World.Rocks.Old);
 
-    public static int PolishedTile(int rock) => rock < World.Rocks.Old ? TileOf(TilePolished0 + rock) : World.Rocks.Tile(World.Rocks.TilePolished0 + rock - World.Rocks.Old);
+    public static int PolishedTile(int rock) => rock >= World.Rocks.Grouped ? StoneRocks.PolishedTile(rock - World.Rocks.Grouped) : rock < World.Rocks.Old ? TileOf(TilePolished0 + rock) : World.Rocks.Tile(World.Rocks.TilePolished0 + rock - World.Rocks.Old);
 
     /// <summary>Kalkputz in dieser Farbe; Weiß ist der ungefärbte.</summary>
     public static ushort Plaster(Dye dye) => (ushort)(Plaster0 + (int)dye * 2);
@@ -91,9 +92,10 @@ public static class Masonry
 
     /// <summary>Aus welchem Gestein (Stelle in <see cref="Rocks"/>) die Quader oder Platten sind; auch gemeißelt.</summary>
     public static int? RockOf(ushort id) => id >= Ashlar0 && id < Plaster0 ? (id - Ashlar0) / 2 % World.Rocks.Old
-        : id >= World.Rocks.Ashlar0 && id < World.Rocks.Polished0 + 2 * (World.Rocks.Count - World.Rocks.Old) ? World.Rocks.Old + (id - World.Rocks.Ashlar0) / 2 % (World.Rocks.Count - World.Rocks.Old) : null;
+        : id >= World.Rocks.Ashlar0 && id < World.Rocks.Polished0 + 2 * (World.Rocks.Grouped - World.Rocks.Old) ? World.Rocks.Old + (id - World.Rocks.Ashlar0) / 2 % (World.Rocks.Grouped - World.Rocks.Old)
+        : StoneRocks.RockOf(id);
 
-    public static bool IsPolished(ushort id) => id >= Polished0 && id < Plaster0 || id >= World.Rocks.Polished0 && RockOf(id) is not null;
+    public static bool IsPolished(ushort id) => id >= Polished0 && id < Plaster0 || id >= World.Rocks.Polished0 && id < World.Rocks.Polished0 + 2 * (World.Rocks.Grouped - World.Rocks.Old) || StoneRocks.IsPolished(id);
 
     /// <summary>Farbe von vollem oder gemeißeltem Kalkputz.</summary>
     public static Dye? PlasterOf(ushort id) => id >= Plaster0 && id < Plaster0 + 2 * Dyes.Count ? (Dye)((id - Plaster0) / 2) : null;

@@ -37,7 +37,10 @@ public static partial class Lexicon
                     "Der Aal ruht bei Tag am Grund und schlängelt sich nachts durch den See.",
                     "Makrelen und Thunfische stehen nie still. Der Thunfisch braucht tiefes Wasser und ist einer der stärksten Fische an der Angel.",
                     "Am warmen Riff leben die bunten: Falterfische zu zweit, Doktorfische in Scharen, und der Papageifisch schabt mit dem Schnabel an den Korallen.",
-                    "Der Anemonenfisch bleibt bei seiner Seeanemone. Erschreckst du ihn, verschwindet er zwischen ihren Fangarmen."),
+                    "Der Anemonenfisch bleibt bei seiner Seeanemone. Erschreckst du ihn, verschwindet er zwischen ihren Fangarmen.",
+                    "Piranhas und Arapaimas gibt es nur in heißen Gewässern, Lachse und Forellen mögen es kalt.",
+                    "Die Riesen sind Arapaima, Stör und Weißwels. Sie brauchen viel Platz und sind an der Angel harte Gegner.",
+                    "Weiter draußen, wo das Meer tief ist, ziehen Barrakudas, Goldmakrelen und Zackenbarsche."),
                 LexiconPart.Heading("Ein eigener Teich"),
                 LexiconPart.List(
                     $"Auch in einem selbst angelegten Teich leben Fische. Er braucht wenigstens {FishHabitat.SmallestArea} Wasserflächen, die zwei Blöcke tief sind. Karpfen, Hechte und Welse wollen mehr Platz, die langen Arten drei Blöcke Tiefe.",
@@ -54,7 +57,7 @@ public static partial class Lexicon
                 LexiconPart.Recipes(ItemIds.RawFillet, ItemIds.FriedFillet),
                 LexiconPart.See("guide:angeln", "guide:wasserwelt", "guide:gewaesser", "guide:hoehlen", "guide:feuerstelle", "guide:kochtopf", "guide:backofen", "guide:vorraete"),
             ],
-            FishItems.Ids);
+            FishItems.All);
     }
 
     /// <summary>Wann die Art am besten beißt (<see cref="FishDef.Bites"/>).</summary>
@@ -67,6 +70,7 @@ public static partial class Lexicon
 
     private static string FishBait(BaitKind bait) => bait switch
     {
-        BaitKind.Worm => "Wurm", BaitKind.Dough => "Teig", BaitKind.Meat => "Fleisch", BaitKind.SmallFish => "kleiner Fisch", _ => "blanker Haken",
+        BaitKind.Worm => "Wurm", BaitKind.Dough => "Teig", BaitKind.Meat => "Fleisch", BaitKind.SmallFish => "kleiner Fisch",
+        BaitKind.StinkMeat or BaitKind.StinkDough => "Stinkköder", _ => "blanker Haken",
     };
 }

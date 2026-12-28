@@ -157,6 +157,8 @@ public partial class FireRenderer : Node3D
     {
         // Koksofen: Rauch oben aus der Mitte des Würfels (die Stelle hängt am Bauwerk, nicht nur am Block)
         if (Flames.CokeOvenSmoke(_world.GetBlock, pos) is { } smoke) return [smoke with { Y = smoke.Y + Flames.CokeChimney }];
+        // Bienenkorbofen: Rauch aus dem Schlot im Gewölbe
+        if (Flames.KilnSmoke(_world.GetBlock, pos) is { } hive) return [hive];
         // Hochofen: Gichtflamme und Rauch oben auf dem Schacht
         if (Flames.BlastFurnaceTop(_world.GetBlock, pos) is { } top) return [top with { Y = top.Y + Flames.BlastRim }];
         // Zementationsofen: aus dem Schornstein auf dem Dach

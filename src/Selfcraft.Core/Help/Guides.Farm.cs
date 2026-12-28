@@ -227,7 +227,7 @@ public static partial class Lexicon
         foeRows.AddRange(Creatures.All.Where(c => c.Damage > 0).Select(c => $"{c.Name}|{c.Health:0.#}|{c.Damage:0.#}|{c.Level}|{c.Armor * 100:0} %|{LootOf(c)}"));
         ArmorForm[] worn = [ArmorForm.Chain, .. ArmorParts.OuterForms.OrderBy(ArmorParts.LoadOf)];
         var setRows = new List<string> { "Metall|Schutzstufe|" + string.Join("|", worn.Select(ArmorParts.FormName)) };
-        setRows.AddRange(ArmorParts.Metals_.Select(m => $"{MetalData.Name(m)}|{ArmorParts.GuardOf(ArmorForm.Chain, ArmorParts.StuffOf(m)).Level}|"
+        setRows.AddRange(ArmorParts.ShownMetals.Select(m => $"{MetalData.Name(m)}|{ArmorParts.GuardOf(ArmorForm.Chain, ArmorParts.StuffOf(m)).Level}|"
             + string.Join("|", worn.Select(f => $"{ArmorParts.Protection(f, ArmorParts.StuffOf(m)) * 100:0} %"))));
         var shieldRows = new List<string> { "Schild|fängt je Schlag|vom Geschoss|Laufen beim Blocken|hält" };
         shieldRows.AddRange(new Metal?[] { null, Metal.Steel }.SelectMany(m => Shields.Sizes.Select(size => Shields.Of(m, size))).Select(id =>

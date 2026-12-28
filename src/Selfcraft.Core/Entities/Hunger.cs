@@ -23,7 +23,11 @@ public static class Hunger
     public static bool IsLean(int month) => month is 11 or 0 or 1 or 2;
 
     /// <summary>Jagt diese Art? Junge fressen mit, jagen aber nicht.</summary>
-    public static bool Hunts(EntityKind kind, byte variant) => kind is EntityKind.Wolf or EntityKind.Bear or EntityKind.Fox or EntityKind.Hyena && Livestock.IsAdult(variant);
+    public static bool Hunts(EntityKind kind, byte variant, byte breed = 0) =>
+        kind is EntityKind.Wolf or EntityKind.Bear or EntityKind.Fox or EntityKind.Hyena && !Gathers(kind, breed) && Livestock.IsAdult(variant);
+
+    /// <summary>Panda- und Sonnenbär leben von Pflanzen und Früchten: Sie jagen nicht, gehen an kein Fleisch und hungern nicht.</summary>
+    public static bool Gathers(EntityKind kind, byte breed) => kind == EntityKind.Bear && breed is Breeds.Panda or Breeds.SunBear;
 
     /// <summary>Beute von Wolf und Bär: Hase, Huhn, Schaf, Ziege, Hirsch, dazu Frischling und Kalb. Keiler, Bache, Rind und Elch sind zu wehrhaft.</summary>
     public static bool IsPrey(EntityKind kind, byte variant, byte breed = 0) => kind switch

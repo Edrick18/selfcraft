@@ -6,8 +6,8 @@ Glas gießen
 	Casting glass
 Holzasche sammeln: Sie bleibt übrig, wenn Holz verbrennt.
 	Collect wood ash: it is left over when wood burns.
-Im Herstellraster drei Sand und eine Holzasche zu vier Glasgemenge mischen, oder vier Quarz im Quadrat legen (auch das gibt vier Gemenge).
-	In the crafting grid mix three sand and one wood ash into four glass batch, or lay four quartz in a square (that also gives four batch).
+Im Herstellraster drei Sand und eine Holzasche zu vier Glasgemenge mischen.
+	In the crafting grid, mix three sand and one wood ash into four glass batches.
 Aus Ton die Gussform (Scheibe) formen und in der Brenngrube brennen.
 	Shape the pane mold from clay and fire it in the pit kiln.
 # {0} GlazingItems.BatchesPerPane
@@ -21,6 +21,11 @@ Die Form auf den Boden stellen, mit dem heißen Tiegel in der Hand Rechtsklick d
 # {0} GlazingItems.BatchesPerPane
 Mit Strom geht es ohne Tiegel und Form: Der Elektroofen schmilzt {0} Glasgemenge zu einer Scheibe.
 	With electric power you need neither crucible nor mold: the electric furnace melts {0} glass mix into one pane.
+Glas aus Quarz
+	Glass from quartz
+# {0} Content.GlazeIds.QuartzPerMelt, {1} Content.GlazeIds.GlassPerMelt
+Im Rennofen mit Kamin geben {0} Quarz {1} Glasblöcke, ohne Tiegel und Form. Aus einem Glasblock, einem Bleibarren und vier Brettern werden vier Glasscheiben.
+	In a bloomery with a chimney, {0} quartz give {1} glass blocks, without crucible or mold. One glass block, one lead ingot and four boards make four glass panes.
 Was man daraus baut
 	What you can build with it
 Bauteil

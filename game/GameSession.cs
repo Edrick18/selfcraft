@@ -503,6 +503,7 @@ public partial class GameSession : Node3D
         _entities.HandLights.Clear();
         if (_player.HandLightLevel() is > 0 and var held) _entities.HandLights.Add((_player.WorldPosition, held));
         _others.AddHandLights(_entities.HandLights);
+        _entities.ShowMountLanterns(_player.WorldPosition); // Content/Riding
         _others.Daylight = _sky.Daylight;
         _workpieces.Daylight = _sky.Daylight;
         _anvils.Daylight = _sky.Daylight;
@@ -1011,6 +1012,9 @@ public partial class GameSession : Node3D
                         state: _client.Boats.TryGetValue(cid, out var hull) ? Selfcraft.Core.Items.BoatItems.Missing(boat, hull.Step, hull.Added) : "");
                 }
                 else if (e.Kind == Selfcraft.Core.Entities.EntityKind.Fish) _hud.SetLookAt(GameClient.FishOf(e).Kind.Name);
+                else if (e.Kind == Selfcraft.Core.Entities.EntityKind.Butterfly)
+                    _hud.SetLookAt(Selfcraft.Core.Entities.Butterflies.All[Math.Min((int)e.Breed, Selfcraft.Core.Entities.Butterflies.All.Length - 1)].Name,
+                        BlockMaterials.Icon(Selfcraft.Core.Entities.Butterflies.ItemOf(Math.Min((int)e.Breed, Selfcraft.Core.Entities.Butterflies.All.Length - 1))));
                 else if (e.Kind == Selfcraft.Core.Content.Thrown.ThrownKinds.Dummy) _hud.SetLookAt("Strohpuppe", BlockMaterials.Icon(Selfcraft.Core.Content.Thrown.ThrownItems.StrawDummy));
                 else if (e.Kind == Selfcraft.Core.Content.Thrown.ThrownKinds.BeeMob) _hud.SetLookAt("Aufgebrachte Bienen");
                 else if (_client.Wagons.TryGetValue(cid, out var wagon))

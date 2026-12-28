@@ -371,12 +371,12 @@ public static partial class Lexicon
         var iron = ArmorStuff.Iron;
         var outerRows = ArmorParts.OuterForms.Select(form =>
         {
-            string guard = string.Join(" / ", ArmorParts.Metals_.Select(m => $"{ArmorParts.Protection(form, ArmorParts.StuffOf(m)) * 100:0}"));
-            string flat = string.Join(" / ", ArmorParts.Metals_.Select(m => $"{ArmorParts.GuardOf(form, ArmorParts.StuffOf(m)).Flat:0.##}"));
+            string guard = string.Join(" / ", ArmorParts.ShownMetals.Select(m => $"{ArmorParts.Protection(form, ArmorParts.StuffOf(m)) * 100:0}"));
+            string flat = string.Join(" / ", ArmorParts.ShownMetals.Select(m => $"{ArmorParts.GuardOf(form, ArmorParts.StuffOf(m)).Flat:0.##}"));
             string under = ArmorParts.OverMail(form, ArmorSpot.Chest) ? "Polster und Kette (Schultern, Knie: Polster)" : "Polster";
             return $"{ArmorParts.FormName(form)}|{guard} %|{flat}|{ArmorParts.LoadOf(form) * 100:0} %|"
                 + $"{ArmorParts.Durability(form, iron) * 100 / ArmorParts.Durability(ArmorForm.Plate, iron)} %|{under}";
-        }).Prepend($"Bauart|Schutz ({string.Join(" / ", ArmorParts.Metals_.Select(MetalData.Name))})|Abzug|bremst|Haltbarkeit (Platte 100 %)|braucht darunter").ToArray();
+        }).Prepend($"Bauart|Schutz ({string.Join(" / ", ArmorParts.ShownMetals.Select(MetalData.Name))})|Abzug|bremst|Haltbarkeit (Platte 100 %)|braucht darunter").ToArray();
 
         // was ein voller Satz seinen Träger kostet
         var bandage = ItemRegistry.All.Where(d => d.Heal is not null).OrderBy(d => d.Heal!.UseSeconds).ElementAt(ItemRegistry.All.Count(d => d.Heal is not null) / 2);
@@ -415,7 +415,7 @@ public static partial class Lexicon
         var resistRows = resistForms.Select(f => $"{ArmorParts.FormName(f)}|" + string.Join("|", DamageTypes.All.Select(t => $"{ArmorParts.Resist(f, t) * 100:0} %")))
             .Prepend("Bauart hält gegen|Hieb|Stich|Wucht").ToArray();
         float chainLoad = ArmorParts.LoadOf(ArmorForm.Chain) * 100;
-        ushort[] visors = [.. ArmorParts.Metals_.Select(m => ArmorParts.Id(ArmorSpot.Visor, ArmorForm.Visor, ArmorParts.StuffOf(m)))];
+        ushort[] visors = [.. ArmorParts.AllMetals.Select(m => ArmorParts.Id(ArmorSpot.Visor, ArmorForm.Visor, ArmorParts.StuffOf(m)))];
         ushort[] crests = [.. new[] { ArmorStuff.Linen, ArmorStuff.Fur, ArmorStuff.Bone }.Select(x => ArmorParts.Id(ArmorSpot.Crest, ArmorForm.Crest, x))];
         string visorDurability = string.Join(" / ", visors.Select(v => $"{WearRules.Lasts(ArmorParts.Info(v)!.Durability)}"));
         float visorLoad = ArmorParts.PieceLoad([new ItemStack(visors[0], 1)], ArmorPiece.Helmet) * 100;
@@ -429,8 +429,8 @@ public static partial class Lexicon
             P.Heading("Schichten"),
             P.List(
                 "Polster (Leinen oder Fell) liegt innen. Es wärmt, bremst nicht und schützt wenig.",
-                $"Kette (Kupfer, Bronze, Eisen oder Stahl) braucht das Polster darunter. Rundum bremst sie um {chainLoad:0} %.",
-                "Außen liegt eine Bauart nach Wahl: Platte, Schuppen, Lamellen oder Brigantine, jede aus allen vier Metallen, oder Leder aus gegerbten Fellen ganz ohne Metall. Form und Material sind unabhängig.",
+                $"Kette (Kupfer, Bronze, Eisen, Stahl oder Wismutbronze) braucht das Polster darunter. Rundum bremst sie um {chainLoad:0} %.",
+                "Außen liegt eine Bauart nach Wahl: Platte, Schuppen, Lamellen oder Brigantine, jede aus allen fünf Metallen, oder Leder aus gegerbten Fellen ganz ohne Metall. Form und Material sind unabhängig.",
                 "Die Bauart bestimmt vor allem, wie viel die Rüstung abhält und wie sehr sie bremst, das Metall die Schutzstufe und die Haltbarkeit. Jedes Teil darf aus einem anderen sein."),
             P.Table(stuffRows),
             P.Text($"Die Prozente gelten für einen Treffer auf dieses Teil. Es zählt immer die beste heile Schicht an der Stelle. Unter Platte und Schuppen steckt die Kette schon in deren Zahl, unter Lamellen, Brigantine und Leder hält sie noch {ArmorParts.SecondLayer * 100:0} % vom Rest ab."),
@@ -457,7 +457,7 @@ public static partial class Lexicon
             P.Heading("Visier und Helmzier"),
             P.List(
                 "Beide brauchen einen Helm am Ständer (jede äußere Bauart) und haben je ein eigenes Feld.",
-                $"Visier (Kupfer, Bronze, Eisen oder Stahl): deckt das Gesicht. Von jedem Treffer am Kopf kommt {ArmorParts.VisorHolds * 100:0} % weniger durch. Es bremst um {visorLoad:0.#} % und hält {visorDurability} Treffer. Ohne Visier trifft ein Schlag aufs Gesicht den Helm.",
+                $"Visier (Kupfer, Bronze, Eisen, Stahl oder Wismutbronze): deckt das Gesicht. Von jedem Treffer am Kopf kommt {ArmorParts.VisorHolds * 100:0} % weniger durch. Es bremst um {visorLoad:0.#} % und hält {visorDurability} Treffer. Ohne Visier trifft ein Schlag aufs Gesicht den Helm.",
                 "Helmzier (Leinen, Fell oder Knochen): reiner Schmuck, schützt nicht, wiegt nichts und nutzt sich nicht ab."),
             P.Heading("Teile herstellen"),
             P.List(
@@ -471,7 +471,7 @@ public static partial class Lexicon
             P.Table(costRows),
             P.Table(plateletRows),
             P.Text($"Die Zahlen sind die Mengen für das ganze Rezept, auf die Felder verteilt wie oben beschrieben, ohne den Zwirn. Ein Rohfell ist nur eine kleine Haut: Aus Rohfell braucht ein Polster {Recipes.PeltsPerLinen}-mal so viele Stücke wie aus Leinen."),
-            P.Recipes([.. ArmorParts.Metals_.Select(ArmorParts.ChainRings), .. ArmorParts.Metals_.Select(ArmorParts.Platelets)]),
+            P.Recipes([.. ArmorParts.AllMetals.Select(ArmorParts.ChainRings), .. ArmorParts.AllMetals.Select(ArmorParts.Platelets)]),
             P.Text("Die Rezepte, hier mit Leinen und Kupfer; Fell und die anderen Metalle gehen genauso."),
             P.Recipes([.. spots.Select(Linen)]),
             P.Recipes([.. spots.Select(CopperMail)]),
@@ -506,7 +506,7 @@ public static partial class Lexicon
         ],
         [
             BlockIds.ArmorStand, ItemIds.SewingKit, ItemIds.HeadArmor, ItemIds.BodyArmor, ItemIds.LegArmor,
-            .. ArmorParts.Metals_.Select(ArmorParts.ChainRings), .. ArmorParts.Metals_.Select(ArmorParts.Platelets),
+            .. ArmorParts.AllMetals.Select(ArmorParts.ChainRings), .. ArmorParts.AllMetals.Select(ArmorParts.Platelets),
             .. Enumerable.Range(0, ArmorParts.Count).Select(ArmorParts.IdAt),
         ]);
 

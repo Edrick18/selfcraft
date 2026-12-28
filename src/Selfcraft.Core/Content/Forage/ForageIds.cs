@@ -17,6 +17,9 @@ public static class ForageIds
     public const ushort BlueCheese = (ushort)(FirstItem + 5);
     public const ushort Conehat = (ushort)(FirstItem + 6);
     public const ushort LargeConehat = (ushort)(FirstItem + 7);
+    /// <summary>Stinkköder in der Reihenfolge Teig, Fleisch, Geflügel, Raubtierfleisch, Fisch (<see cref="StinkBait"/>).</summary>
+    public const ushort StinkDough = (ushort)(FirstItem + 8), StinkMeat = (ushort)(FirstItem + 9), StinkPoultry = (ushort)(FirstItem + 10),
+        StinkBushmeat = (ushort)(FirstItem + 11), StinkFish = (ushort)(FirstItem + 12);
 
     public const ushort ShootGreen = (ushort)(FirstBlock + 0);
     public const ushort ShootBrown = (ushort)(FirstBlock + 1);

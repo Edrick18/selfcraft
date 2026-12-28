@@ -455,6 +455,8 @@ public sealed partial class GameServer
         else if (UseCasting(s, pos, id)) { }
         else if (UseHatch(s, pos, id)) { }
         else if (UseCoffin(s, pos, id)) { } // Zementationsofen (GameServer.Coffin.cs)
+        else if (UseKilnHatch(s, pos, id)) { } // Bienenkorbofen (Content/Ores/GameServer.Kiln.cs)
+        else if (sneak && UseKilnDoorStatus(s, pos, id)) { }
         else if (s.Inventory.SelectedStack.Id == ItemIds.Cart) PlaceCart(s, pos);
         else if (Doors.IsDoor(id)) UseDoor(s, pos, id);
         else if (Gates.Is(id)) UseGate(s, pos, id);

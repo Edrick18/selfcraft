@@ -64,6 +64,7 @@ public static partial class Panning
         var list = new List<(ushort, double)>(Common);
         foreach (var (item, ore, chance) in Heavy)
             if (chance[LevelOf(levels, ore)] is > 0 and var c) list.Add((item, c));
+        list.AddRange(Content.DecoJewels.PanLoot); // hinten: die übrigen Funde behalten ihre Stellen
         return [.. list];
     }
 

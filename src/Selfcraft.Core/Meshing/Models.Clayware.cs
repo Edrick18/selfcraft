@@ -367,7 +367,56 @@ public static partial class Models
             fired.Add(new(ix1, from, iz0, bx1 - hx, high, iz1, from));
             inner = [.. inner.Where(b => b.Y0 < from).Select(b => b with { Y1 = MathF.Min(b.Y1, from) }), new(ix0, from, iz0, ix1, high, iz1, from)];
         }
+        // flache Gussformen: um die Vertiefung steht der hochgedrückte Rand des Abdrucks; wo schon viele Mulden stehen (Kugeln), bliebe zu viel Kleinteiliges
+        if (high <= 2 && Metals.IsRawMold(r.Output.Id) && MoldLip(cells, wide, deep, high).ToList() is var lip && raw.Count + lip.Count <= 70)
+            raw = fired = [.. raw, .. lip];
         return new Ware { Wide = wide, Deep = deep, High = high, Raw = raw, Fired = fired, Hollow = inner };
+    }
+
+    /// <summary>
+    /// Der Rand auf der Wand rings um die Vertiefung: an jeder Kante eines Wandfelds zur Vertiefung ein Streifen, an einspringenden Ecken ein
+    /// Würfelchen. Die Feldmitte bleibt so hoch wie die Vorlage, und keine zwei Teile liegen aufeinander (sonst flimmern sie).
+    /// </summary>
+    private static IEnumerable<ModelBox> MoldLip(bool[] cells, int wide, int deep, int high)
+    {
+        int Filled(int x, int y)
+        {
+            if ((uint)x >= wide || (uint)y >= deep) return 0;
+            int top = 0;
+            for (int l = 0; l < high; l++) if (cells[(l * deep + y) * wide + x]) top = l + 1;
+            return top;
+        }
+        bool Wall(int x, int y) => Filled(x, y) == high;
+        bool Hole(int x, int y) => Filled(x, y) is > 0 and var f && f < high;
+        float hx = wide / 2f, hz = deep / 2f;
+        // breit und hoch genug, dass man ihn auch in der Hand sieht (0,42 Pixel), aber schmaler als ein halbes Feld
+        float thick = System.MathF.Min(0.49f, 0.42f / HandScale(wide, deep, high));
+        ModelBox Piece(float x0, float z0, float x1, float z1) => new(x0 - hx, high, z0 - hz, x1 - hx, high + thick, z1 - hz, high - 1);
+
+        for (int y = 0; y < deep; y++)
+        for (int side = -1; side <= 1; side += 2) // Streifen längs X, zusammenhängend: die Vertiefung liegt nördlich (−1) oder südlich (+1)
+        for (int x = 0; x < wide; x++)
+        {
+            if (!(Wall(x, y) && Hole(x, y + side))) continue;
+            int start = x;
+            while (Wall(x + 1, y) && Hole(x + 1, y + side)) x++;
+            float z = side < 0 ? y : y + 1 - thick;
+            yield return Piece(start, z, x + 1, z + thick);
+        }
+        for (int y = 0; y < deep; y++)
+        for (int x = 0; x < wide; x++)
+        {
+            if (!Wall(x, y)) continue;
+            bool north = Hole(x, y - 1), south = Hole(x, y + 1);
+            foreach (int side in (int[])[-1, 1]) // Streifen längs Z: um die Streifen längs X gekürzt
+            {
+                float from = north ? y + thick : y, to = south ? y + 1 - thick : y + 1;
+                if (Hole(x + side, y) && to - from >= thick) yield return Piece(side < 0 ? x : x + 1 - thick, from, side < 0 ? x + thick : x + 1, to);
+                foreach (int up in (int[])[-1, 1]) // nur übereck an der Vertiefung: ein Würfelchen schließt den Rand
+                    if (Hole(x + side, y + up) && Wall(x + side, y) && Wall(x, y + up))
+                        yield return Piece(side < 0 ? x : x + 1 - thick, up < 0 ? y : y + 1 - thick, side < 0 ? x + thick : x + 1, up < 0 ? y + thick : y + 1);
+            }
+        }
     }
 
     /// <summary>Die Öffnung oben: ein Rechteck, das von der Schicht <c>From</c> bis oben gleich bleibt; null, wenn das Stück oben zu ist oder eine andere Öffnung hat.</summary>

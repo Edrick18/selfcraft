@@ -38,7 +38,10 @@ public static class Casting
     public static bool HasCrucible(ContainerKind kind) => kind is ContainerKind.Campfire or ContainerKind.Forge;
 
     /// <summary>Einheiten flüssiges Metall, die eine Form braucht.</summary>
-    public static int CastUnits(MoldShape s) => s == MoldShape.Anvil ? AnvilUnits : UnitsPerMold;
+    public static int CastUnits(MoldShape s) => s == MoldShape.Anvil ? AnvilUnits : s == MoldShape.HelveHead ? HelveHeadUnits : UnitsPerMold;
+
+    /// <summary>Der Kopf des Hammerwerks braucht zwei Barren (Vintage Story).</summary>
+    public const int HelveHeadUnits = 2 * UnitsPerIngot;
 
     /// <summary>Amboss-Umbau, Teil D: Kupfer- und Bronzeamboss gießt man aus 900 Einheiten (Vintage Story: 9 Barren).</summary>
     public const int AnvilUnits = 9 * UnitsPerIngot;
@@ -170,7 +173,7 @@ public static class Casting
         return new Charge(Metal.Bronze, total, Heat.MeltPoint(Metal.Copper), "");
     }
 
-    /// <summary>Kupfer mit Zink und Wismut, die beiden nur zusammen und nur ohne Zinn.</summary>
+    /// <summary>Kupfer mit Zink und Wismut, die beiden nur zusammen und nur ohne Zinn: Wismutbronze.</summary>
     private static Charge BismuthBronze(int cu, int sn, int zn, int bi, int total)
     {
         Charge No(string why) => new(null, total, 0, why);
@@ -180,10 +183,10 @@ public static class Casting
         {
             double share = part / (double)total;
             return Metals.Within(share, min, max) ? null
-                : $"Zu {(share < min ? "wenig" : "viel")} {what} für Bronze ({share * 100:0.#} %, gebraucht {min * 100:0} bis {max * 100:0} %).";
+                : $"Zu {(share < min ? "wenig" : "viel")} {what} für Wismutbronze ({share * 100:0.#} %, gebraucht {min * 100:0} bis {max * 100:0} %).";
         }
         var off = Off("Zink", zn, Metals.BronzeZincMin, Metals.BronzeZincMax) ?? Off("Wismut", bi, Metals.BronzeBismuthMin, Metals.BronzeBismuthMax);
-        return off is null ? new Charge(Metal.Bronze, total, Heat.MeltPoint(Metal.Copper), "") : No(off);
+        return off is null ? new Charge(Metal.BismuthBronze, total, Heat.MeltPoint(Metal.Copper), "") : No(off);
     }
 
     // ---------------- Tiegel mit Metall ----------------
@@ -232,5 +235,5 @@ public static class Casting
     }
 
     /// <summary>So viele Stück gibt eine Form: eines, aus der Kugelform gleich mehrere.</summary>
-    public static int ResultCount(MoldShape s) => s == MoldShape.Ball ? GunItems.BallsPerMold : 1;
+    public static int ResultCount(MoldShape s) => s switch { MoldShape.Ball => GunItems.BallsPerMold, MoldShape.Platelets => Forging.PlateletsPerIngot, _ => 1 };
 }

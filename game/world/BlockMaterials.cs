@@ -260,13 +260,13 @@ public static partial class BlockMaterials
             float facing = 0.55 + 0.45 * clamp(dot(n, to_eye), 0.0, 1.0);
             return 0.975 * max(around, beam) * facing;
         }
-        """ + BoatLampCode + """
+        """ + BoatLampCode + MountLampCode + """
         // Blocklicht der Stelle (b aus dem Netz oder vom Gegenstand) und Licht aus der Hand: Feuer warm und flackernd, Leuchtpilze und
         // Glühwürmchen kühl und ruhig. Zum Dunklen hin läuft das Kühle in den warmen Grundton der Finsternis aus, sonst sähe man seinen Rand.
         vec3 block_light(float b) {
             vec3 warm = torch_color * block_tone.x;
             vec3 tone = mix(warm, cool_color, block_tone.y * smoothstep(0.0, 0.3, b));
-            vec3 carried = max(max(warm * hand_glow(world_pos, world_normal), lamp_white * head_glow(world_pos, world_normal)), boat_white * boat_glow(world_pos, world_normal));
+            vec3 carried = max(max(warm * max(hand_glow(world_pos, world_normal), mount_glow(world_pos, world_normal)), lamp_white * head_glow(world_pos, world_normal)), boat_white * boat_glow(world_pos, world_normal));
             return max(tone * torch_light(b), carried);
         }
 

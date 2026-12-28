@@ -29,6 +29,9 @@ public static class TemplateTests
         (Metals.RawMold(MoldShape.Hoe), 1, 14, 14, [196, 172]),
         (Metals.RawMold(MoldShape.Sword), 1, 14, 14, [196, 153]),
         (Metals.RawMold(MoldShape.Hammer), 1, 14, 14, [196, 152]),
+        (Metals.RawMold(MoldShape.Platelets), 1, 13, 13, [169, 88]),
+        (Metals.RawMold(MoldShape.ProspectingPick), 1, 14, 14, [196, 173]),
+        (Metals.RawMold(MoldShape.HelveHead), 1, 10, 10, [100, 54, 54]),
         (ItemIds.RawBowl, 4, 13, 13, [100, 64]),
         (ItemIds.RawCookingPot, 4, 15, 15, [196, 96, 96, 96, 96, 64]),
         (ItemIds.RawCrock, 4, 13, 13, [36, 64, 64, 64, 64, 100, 4]),
@@ -46,10 +49,11 @@ public static class TemplateTests
     /// <summary>Eigene Stücke ohne Vorbild: So viel Ton kosteten sie vorher, und dabei bleibt es (ein Zehntel hin oder her, auf ganze Klumpen).</summary>
     private static readonly (ushort Item, int Cells)[] Own =
     [
-        (ItemIds.RawCup, 60), (ItemIds.RawFlowerBowl, 228), (Metals.RawMold(MoldShape.Pot), 444), (Metals.RawMold(MoldShape.Gear), 412),
+        (ItemIds.RawCup, 60), (ItemIds.RawFlowerBowl, 228), (Selfcraft.Core.Content.GlazeIds.RawTileBlue, 168), (Selfcraft.Core.Content.GlazeIds.RawTileFire, 168), (Metals.RawMold(MoldShape.Pot), 444), (Metals.RawMold(MoldShape.Gear), 412),
         (Metals.RawMold(MoldShape.Pipe), 324), (Metals.RawMold(MoldShape.Pane), 218), (Metals.RawMold(MoldShape.Ball), 224), (Metals.RawMold(MoldShape.Knife), 273), (ItemIds.RawRoofTile, 128),
         (Stowage.RawJug, 180), // selbst geformt, mit Henkel und Ausguss; so viele Würfel wie der Krug in Vintage Story
         (Selfcraft.Core.Content.WaterCans.Raw, 233), // selbst geformt, mit Tülle und Henkel (Paket Water)
+        (Metals.RawMold(MoldShape.GeoHammer), 354), // Vintage Story hat keine Form für den Geologenhammer: Platte wie die Werkzeugformen
     ];
 
     private static bool Near(int is_, int should) => System.Math.Abs(is_ - should) * 20 <= should;

@@ -179,13 +179,13 @@ public static partial class Lexicon
                     $"Golderzbrocken (je {GlazingItems.GoldOreUnits}), Goldnuggets (je {GlazingItems.NuggetUnits}) und Goldbarren, aber nur Gold mit Gold.",
                     $"Glasgemenge (je {GlazingItems.BatchUnits}), nur allein und nur in der Esse heiß genug."),
                 LexiconPart.Heading("Bronze mischen"),
-                LexiconPart.Text("Es gibt zwei Wege, und beide geben dieselbe Bronze:"),
+                LexiconPart.Text("Zinn gibt Bronze, Zink mit Wismut gibt Wismutbronze:"),
                 LexiconPart.Table(
                     "Bronze aus|Anteile|für einen Barren",
                     $"Kupfer und Zinn|{Items.Metals.BronzeTinMin * 100:0} bis {Items.Metals.BronzeTinMax * 100:0} % Zinn|18 Kupferbrocken, 2 Zinnsteine",
                     $"Kupfer, Zink und Wismut|{Items.Metals.BronzeZincMin * 100:0} bis {Items.Metals.BronzeZincMax * 100:0} % Zink, {Items.Metals.BronzeBismuthMin * 100:0} bis {Items.Metals.BronzeBismuthMax * 100:0} % Wismut"
                     + $"|{Casting.BismuthBronzeCopper} Kupferbrocken, {Casting.BismuthBronzeZinc} Zinkblende, {Casting.BismuthBronzeBismuth} Wismutglanz"),
-                LexiconPart.Text($"Die Mischung braucht die Hitze des Kupfers ({Degrees(Heat.MeltPoint(Metal.Copper))}). Zinkblende oder Wismutglanz allein geben eigene Barren, zusammen ohne Kupfer geht es nicht."),
+                LexiconPart.Text($"Die Mischung braucht die Hitze des Kupfers ({Degrees(Heat.MeltPoint(Metal.Copper))}). Zinkblende oder Wismutglanz allein geben eigene Barren, zusammen ohne Kupfer geht es nicht. Barren, Bleche und Nägel aus Wismutbronze taugen im Raster auch, wo Bronze verlangt ist."),
                 LexiconPart.Heading("Messing mischen"),
                 LexiconPart.Text(MachiningItems.BrassNote + " Gebraucht wird es für Hülsen und feine Teile (siehe Genau arbeiten)."),
                 LexiconPart.Heading("Gießen"),
@@ -199,7 +199,11 @@ public static partial class Lexicon
                 LexiconPart.Table(
                     "Form|braucht|Metall und Ergebnis",
                     $"Barren|{Casting.UnitsPerMold}|Kupfer, Zinn, Blei, Bronze, Gold: Barren. Gusseisen: Roheisen",
-                    $"Spitzhacke, Beil, Schaufel, Hacke, Messer, Schwert, Hammer|{Casting.UnitsPerMold}|Kupfer, Bronze: das Werkzeug",
+                    $"Spitzhacke, Beil, Schaufel, Hacke, Messer, Schwert, Hammer|{Casting.UnitsPerMold}|Kupfer, Bronze: der Kopf",
+                    $"Prospektierhacke|{Casting.UnitsPerMold}|Kupfer, die Bronzen, Gold, Silber: der Kopf",
+                    $"Geologenhammer|{Casting.UnitsPerMold}|Kupfer, Bronze, Wismutbronze: der Kopf",
+                    $"Plättchen|{Casting.UnitsPerMold}|Kupfer, Bronze, Wismutbronze: {Forging.PlateletsPerIngot} Bund Metallplättchen",
+                    $"Stielhammerkopf|{Casting.HelveHeadUnits}|die drei Bronzen: der Kopf des Hammerwerks",
                     $"Amboss|{Casting.AnvilUnits}|Kupfer, Bronze: der Amboss",
                     $"Topf, Zahnrad, Rohr|{Casting.UnitsPerMold}|nur Gusseisen",
                     $"Scheibe|{Casting.UnitsPerMold}|nur Glas"),
@@ -234,7 +238,11 @@ public static partial class Lexicon
                     "Amboss|schmiedet|entsteht",
                     $"{N(BlockIds.CopperAnvil)}|Kupfer, Bronze|aus Kupfer gegossen ({Casting.AnvilUnits} Einheiten)",
                     $"{N(BlockIds.BronzeAnvil)}|Kupfer, Bronze, Eisen|aus Bronze gegossen ({Casting.AnvilUnits} Einheiten)",
-                    $"{N(BlockIds.Anvil)}|auch Stahl und Blasenstahl|Unter- und Oberteil am Bronzeamboss schmieden (je 5 Eisenbarren), mit Pottasche oder 2 Holzasche und dem Hammer im Herstellraster verschweißen"),
+                    $"{N(Content.OreIds.BismuthAnvil)}|Kupfer, Bronze, Eisen|aus Wismutbronze gegossen ({Casting.AnvilUnits} Einheiten)",
+                    $"{N(Content.OreIds.BlackAnvil)}|Kupfer, Bronze, Eisen|aus Schwarzbronze gegossen ({Casting.AnvilUnits} Einheiten)",
+                    $"{N(BlockIds.Anvil)}|auch Stahl und Blasenstahl|Unter- und Oberteil am Bronzeamboss schmieden (je 5 Eisenbarren), mit Pottasche oder 2 Holzasche und dem Hammer im Herstellraster verschweißen",
+                    $"{N(Content.OreIds.MeteorAnvil)}|auch Stahl und Blasenstahl|wie der Eisenamboss aus zwei Teilen Meteoreisen, am Eisenamboss geschmiedet",
+                    $"{N(Content.OreIds.SteelAnvil)}|auch Stahl und Blasenstahl|wie der Eisenamboss aus zwei Teilen Stahl, am Eisenamboss geschmiedet"),
                 LexiconPart.Text("Der Amboss stellt sich quer zu deinem Blick auf, das Horn zeigt nach rechts."),
                 LexiconPart.Heading("Esse"),
                 LexiconPart.List(
@@ -297,7 +305,7 @@ public static partial class Lexicon
                 LexiconPart.See("guide:haerten", "guide:tiegel", "guide:oefen", "guide:maschinen", "guide:herstellen", "guide:steuerung"),
             ],
             [
-                BlockIds.Forge, BlockIds.Bellows, BlockIds.CopperAnvil, BlockIds.BronzeAnvil, BlockIds.Anvil, .. tongs,
+                BlockIds.Forge, BlockIds.Bellows, .. Selfcraft.Core.World.Anvils.Kinds.Select(k => k.First), .. tongs,
                 Items.Metals.Ingot(Metal.Iron), Items.Metals.Ingot(Metal.Steel),
             ]);
 
@@ -318,10 +326,11 @@ public static partial class Lexicon
                 LexiconPart.Heading("Rennofen: Eisen"),
                 LexiconPart.List(
                     "Den Rennofen hinstellen und genau einen Rennofen-Kamin direkt oben auf ihn setzen. Ohne Kamin zieht er nicht.",
-                    $"Rechtsklick legt hinein, was du in der Hand hast: Eisenerzbrocken, die Sorten auch gemischt, und Holzkohle (Steinkohle und Koks nimmt er nicht). Mit Strg sind es {HandFed.Many} auf einmal.",
+                    $"Rechtsklick legt hinein, was du in der Hand hast: Eisenerzbrocken, die Sorten auch gemischt, und Brennstoff: Holzkohle, Koks, Steinkohle oder Anthrazit (Braunkohle ist nicht heiß genug). Mit Strg sind es {HandFed.Many} auf einmal.",
                     "Mit Feuerbohrer oder Fackel anzünden.",
-                    $"Je Luppe {Smithing.OrePerBloom} Eisenerzbrocken und 1 Holzkohle, höchstens {Smithing.MaxBlooms} Luppen je Brand. Mehr als {HearthView.FullOre} Brocken und {HearthView.FullCoal} Holzkohle nimmt er nicht.",
-                    $"Ein Brand dauert {Smithing.BloomHours:0} Spielstunden. Erz und Kohle werden beim Anzünden genommen, nachlegen geht nicht. Wie lange es noch dauert, steht da, wenn du ihn anschaust.",
+                    $"Je Luppe {Smithing.OrePerBloom} Eisenerzbrocken und 1 Stück Brennstoff, höchstens {Smithing.MaxBlooms} Luppen je Brand. Mehr als {HearthView.FullOre} Brocken und {HearthView.FullCoal} Stück Brennstoff nimmt er nicht.",
+                    $"Ein Brand dauert {Smithing.BloomHours:0} Spielstunden. Erz und Brennstoff werden beim Anzünden genommen, nachlegen geht nicht. Wie lange es noch dauert, steht da, wenn du ihn anschaust.",
+                    $"Statt Erz nimmt er auch Quarz einer Sorte: Je {Content.GlazeIds.QuartzPerMelt} Quarz und 1 Stück Brennstoff werden {Content.GlazeIds.GlassPerMelt} Blöcke Glas.",
                     "Die leere Hand nimmt zuerst die Luppen, dann übriges Erz und Kohle. Die Luppen sind heiß: mit Zange nehmen, in der Esse erhitzen und am Bronze- oder Eisenamboss (oder im Hammerwerk) zum Eisenbarren schmieden."),
                 LexiconPart.Recipes(BlockIds.Bloomery, BlockIds.BloomeryChimney),
 

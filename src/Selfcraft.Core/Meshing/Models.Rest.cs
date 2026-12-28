@@ -50,6 +50,7 @@ public static partial class Models
     /// </summary>
     private static IReadOnlyList<ModelBox> Door(ushort id)
     {
+        if (BeehiveKiln.IsDoor(id)) return KilnDoorForm(id); // Ofentür des Bienenkorbofens (Content/Ores/Models.KilnDoor.cs)
         var def = BlockRegistry.Get(id);
         int facing = Doors.Facing(id);
         bool open = Doors.IsOpen(id), upper = Doors.IsUpper(id), crude = Doors.Base(id) == BlockIds.CrudeDoor;

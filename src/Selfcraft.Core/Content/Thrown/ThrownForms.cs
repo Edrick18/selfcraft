@@ -5,10 +5,12 @@ namespace Selfcraft.Core.Content.Thrown;
 /// <summary>Kacheln (32 × 32) und Körper der Wurfsachen: eigene Entwürfe.</summary>
 internal static class ThrownForms
 {
-    public const int Leather = 0, Twine = 1, Clay = 2, Reed = 3, Bees = 4, Snow = 5, Stone = 6, Straw = 7, StrawDark = 8, Wood = 9, Rope = 10, Rock = 11, Hole = 12, TileCount = 13;
+    public const int Leather = 0, Twine = 1, Clay = 2, Reed = 3, Bees = 4, Snow = 5, Stone = 6, Straw = 7, StrawDark = 8, Wood = 9, Rope = 10, Rock = 11, Hole = 12, CrudeArrowIcon = 13, BoneArrowIcon = 14,
+        ScrewCopper = 15, ScrewCopperDark = 16, TileCount = 17; // die dunkle Kachel folgt der hellen (Models.ScrewLift)
 
     public static (byte R, byte G, byte B, byte A) Texel(int index, int x, int y)
     {
+        if (index is CrudeArrowIcon or BoneArrowIcon) return ArrowIcon(x, y, index == BoneArrowIcon);
         double n = Noise(x, y, index), soft = Noise(x / 4, y / 4, index + 7);
         var c = index switch
         {
@@ -24,8 +26,25 @@ internal static class ThrownForms
             Wood => Shade(0x8A6437, x % 7 == 0 ? 0.72 : 0.9 + 0.14 * n),
             Rope => Shade(0xB49A6A, (x + 2 * y) / 4 % 2 == 0 ? 0.72 + 0.14 * n : 0.95 + 0.14 * n),
             Rock => Shade(0x8D8A84, 0.78 + 0.28 * soft + 0.12 * n),
+            ScrewCopper => Shade(0xC8845A, (y % 8 == 0 ? 0.74 : 0.9) + 0.14 * soft + 0.08 * n),
+            ScrewCopperDark => Shade(0x7E4C36, (x % 8 == 0 ? 0.78 : 0.92) + 0.12 * soft + 0.08 * n),
             _ => Shade(0x2A2622, 0.85 + 0.2 * n),
         };
+        return (c.R, c.G, c.B, 255);
+    }
+
+    /// <summary>Ein Pfeil von links unten nach rechts oben: Holzschaft, Spitze aus Feuerstein oder Knochen; der Knochenpfeil ist befiedert.</summary>
+    private static (byte R, byte G, byte B, byte A) ArrowIcon(int x, int y, bool bone)
+    {
+        double along = (x + 0.5 - 16 + (16 - y - 0.5)) / System.Math.Sqrt(2), across = (x + 0.5 - 16 - (16 - y - 0.5)) / System.Math.Sqrt(2);
+        double side = System.Math.Abs(across);
+        int color = 0;
+        if (along is > -16 and < 9 && side < 1.3) color = 0x8A6437;
+        if (along is >= 9 and < 17 && side < 4.2 * (17 - along) / 8) color = bone ? 0xE6DCC0 : 0x55565C;
+        if (along is >= 7.5 and < 10 && side < 2) color = 0xB49A6A;
+        if (bone && along is > -15 and < -7 && side < 3.8 && side >= 1) color = 0xD8D2C4;
+        if (color == 0) return default;
+        var c = Shade(color, (across < 0 ? 1.12 : 0.88) * (0.94 + 0.12 * Noise(x, y, 51)));
         return (c.R, c.G, c.B, 255);
     }
 

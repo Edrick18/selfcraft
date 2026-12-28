@@ -111,12 +111,12 @@ public static class MineralItems
 
     /// <summary>Wismutbronze in Zahlen, für Lexikon und Rezeptanzeige.</summary>
     public static string BronzeNote =>
-        $"Bronze ohne Zinn: {Casting.BismuthBronzeCopper} Kupferbrocken, {Casting.BismuthBronzeZinc} Zinkblende und {Casting.BismuthBronzeBismuth} Wismutglanz zusammen in den Tiegel "
+        $"Wismutbronze: {Casting.BismuthBronzeCopper} Kupferbrocken, {Casting.BismuthBronzeZinc} Zinkblende und {Casting.BismuthBronzeBismuth} Wismutglanz zusammen in den Tiegel "
         + $"({Share(Metals.BronzeZincMin, Metals.BronzeZincMax)} Zink, {Share(Metals.BronzeBismuthMin, Metals.BronzeBismuthMax)} Wismut). ";
 
     /// <summary>Wozu Zinkblende und Wismutglanz da sind.</summary>
     public static string BronzeUse(ushort id) =>
-        $"Mit Kupfer und {(id == ItemIds.Sphalerite ? "Wismutglanz" : "Zinkblende")} im Tiegel wird daraus Bronze, ganz ohne Zinn "
+        $"Mit Kupfer und {(id == ItemIds.Sphalerite ? "Wismutglanz" : "Zinkblende")} im Tiegel wird daraus Wismutbronze, ganz ohne Zinn "
         + $"({Share(Metals.BronzeZincMin, Metals.BronzeZincMax)} Zink, {Share(Metals.BronzeBismuthMin, Metals.BronzeBismuthMax)} Wismut; ein Brocken {Casting.AlloyUnits(id)} Einheiten). "
         + (id == ItemIds.Sphalerite ? $"Mit Kupfer allein wird daraus Messing ({Share(Metals.BrassZincMin, Metals.BrassZincMax)} Zink). " : "")
         + $"Allein lässt {(id == ItemIds.Sphalerite ? "sie" : "er")} sich nicht gießen";

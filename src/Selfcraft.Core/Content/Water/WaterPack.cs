@@ -7,7 +7,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Content;
 
 /// <summary>
-/// Paket Water (4): die Gießkanne. Eimerwasser und das Wild an den Feldern sind schon gebaut. Kennungen in <see cref="WaterCans"/>.
+/// Paket Water (4): die Gießkanne (Kennungen in <see cref="WaterCans"/>), die späteren Fische (<see cref="WaterFish"/>) und die Wildblumen (<see cref="WildFlowers"/>).
 /// </summary>
 public sealed class WaterPack : ContentPack
 {
@@ -18,19 +18,43 @@ public sealed class WaterPack : ContentPack
         new(WaterCans.Raw, "raw_watering_can", "Ungebrannte Gießkanne", BlockRegistry.TileClay),
         new(WaterCans.Empty, "watering_can", "Gießkanne", BlockRegistry.TileFiredClay),
         new(WaterCans.Full, "watering_can_full", "Gießkanne mit Wasser", BlockRegistry.TileFiredClay),
+        .. WaterFish.Items(),
     ];
 
-    public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(1, [WaterCans.Raw, WaterCans.Empty, WaterCans.Full])];
+    public override IEnumerable<BlockDef> Blocks()
+    {
+        for (int i = 0; i < WildFlowers.Count; i++)
+        {
+            var f = WildFlowers.All[i];
+            int tile = FirstTile + WaterArt.FirstFlower + i;
+            yield return new BlockDef(f.Id, f.Key, f.Name, RenderKind.Plant, false, 0.05f, f.Drops ? f.Id : BlockIds.Air, tile, tile, tile)
+                { NeedsSupport = true, Replaceable = true, Material = BlockMaterial.Plant };
+        }
+    }
+
+    public override IEnumerable<Recipe> Recipes() => WildFlowerUses.Recipes(FirstRecipe);
+
+    public override int TileCount => WaterArt.Count;
+
+    public override (byte R, byte G, byte B, byte A) Texel(int index, int x, int y) => WaterArt.Texel(index, x, y);
+
+    public override IReadOnlyList<Meshing.ModelBox>? ItemForm(ushort id) => WildFlowers.Is(id) ? Meshing.Models.WildFlowerForm(id) : WaterFish.Form(id);
+
+    public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(1, [WaterCans.Raw, WaterCans.Empty, WaterCans.Full]), .. WaterFish.Stacks()];
+
+    public override IEnumerable<ushort> WholeStacks() => [.. WaterFish.Whole(), .. WildFlowers.All.Select(f => f.Id)];
 
     public override string? Source(ushort id) => id switch
     {
         WaterCans.Raw => "Aus Ton geformt; in der Brenngrube wird sie dicht.",
         WaterCans.Empty => "Am Wasser mit Rechtsklick füllen. Eine Füllung reicht 32 Sekunden.",
         WaterCans.Full => "Rechte Taste halten gießt: Das Feld unter dem Blick wird in zwei Sekunden nass, die vier daneben langsamer. Löscht auch Feuer.",
-        _ => null,
+        _ => WaterFish.Is(id) ? FishItems.Help(id) : WildFlowerUses.Source(id),
     };
 
-    public override bool Explains(ushort id) => WaterCans.Is(id);
+    public override string? Uses(ushort id) => WildFlowerUses.Use(id);
+
+    public override bool Explains(ushort id) => WaterCans.Is(id) || WaterFish.Is(id) || WildFlowers.Is(id);
 
     public override IEnumerable<LexiconPage> Pages()
     {
@@ -43,6 +67,7 @@ public sealed class WaterPack : ContentPack
                 "Ein abgebrochener Brand in der Grube lässt den Ton roh."),
             LexiconPart.Recipes(WaterCans.Raw),
             LexiconPart.Show(WaterCans.Raw, WaterCans.Empty));
+        yield return WildFlowerUses.Page(FirstRecipe);
     }
 
     public override bool UseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak) => server.WaterUse(player, pos, block, sneak);

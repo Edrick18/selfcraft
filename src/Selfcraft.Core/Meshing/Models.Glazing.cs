@@ -35,7 +35,8 @@ public static partial class Models
     /// <summary>Glas nach seinen Nachbarn (<see cref="Glazing.Mask"/>).</summary>
     private static List<ModelBox> GlassForm(ushort id, int mask)
     {
-        if (id == Glazing.Block) return GlassCube(mask);
+        if (id == Glazing.Block) return GlassCube(mask, GT(Glazing.TileGlass), GT(Glazing.TileRim));
+        if (Content.GlazeIds.IsGlass(id)) return GlazeCube(id, mask); // farbiges Quarzglas (Models.Glaze.cs)
         if (Glazing.IsPane(id)) return PaneForm(mask);
         if (Glazing.IsLattice(id)) return LatticeForm(Glazing.AxisOf(id), mask);
         return Glazing.IsSkylight(id) ? SkylightForm(Glazing.IsHigh(id), mask) : SlopeForm(Glazing.Facing(id), mask);
@@ -63,9 +64,9 @@ public static partial class Models
     // ---------------- Blankes Glas ----------------
 
     /// <summary>Voller Glasblock: nur die freien Seiten, und an den Kanten, an denen das Glas aufhört, ein heller Rand.</summary>
-    private static List<ModelBox> GlassCube(int mask)
+    private static List<ModelBox> GlassCube(int mask, int glass, int rim)
     {
-        int glass = GT(Glazing.TileGlass), rim = GT(Glazing.TileRim), covered = mask & 63;
+        int covered = mask & 63;
         var list = new List<ModelBox> { new(0, 0, 0, 16, 16, 16, glass, Hide: Hidden(covered)) };
         for (int a = 0; a < 4; a++)
         for (int b = (a / 2 + 1) * 2; b < 6; b++)

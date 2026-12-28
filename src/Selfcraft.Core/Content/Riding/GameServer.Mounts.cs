@@ -20,8 +20,17 @@ public sealed partial class GameServer
         public int Needed { get; set; }
         public long LastDay { get; set; } = -1;
 
-        /// <summary>Sattel, Zaumzeug, Satteltaschen und die Ladung; dasselbe Feld liegt im Fenster am Tier.</summary>
+        /// <summary>Sattel, Zaumzeug, Satteltaschen, die Ladung, Medaillon, Sozius-Sitz und Laterne; dasselbe Feld liegt im Fenster am Tier.</summary>
         public ItemStack[] Slots { get; set; } = Enumerable.Repeat(ItemStack.Empty, Mounts.Slots).ToArray();
+
+        /// <summary>Wer das Medaillon angelegt hat (klein geschrieben); gilt, solange es hängt.</summary>
+        public string Owner { get; set; } = "";
+
+        // Gerufen (Knochenflöte), nur für die laufende Welt
+        public int Caller { get; set; }
+        public double CallUntil { get; set; }
+        public double Nearest { get; set; }
+        public double NearestAt { get; set; }
     }
 
     private readonly Dictionary<int, Steed> _mounts = new();
@@ -36,11 +45,15 @@ public sealed partial class GameServer
 
     private Steed? MountOf(ServerEntity e) => e.Brain is { HerdId: < 0 } b && _mounts.TryGetValue(-b.HerdId, out var m) ? m : null;
 
-    private PlayerSession? RiderOf(int entity) => _players.Values.FirstOrDefault(p => p.Mounted == entity);
+    private PlayerSession? RiderOf(int entity) => _players.Values.FirstOrDefault(p => p.Mounted == entity && !p.Behind);
 
-    private static Tack TackOf(Steed m) =>
-        (m.Slots[Mounts.SaddleSlot].IsEmpty ? Tack.None : Tack.Saddle) | (m.Slots[Mounts.BridleSlot].IsEmpty ? Tack.None : Tack.Bridle)
-        | Tacks.Bit(m.Slots[Mounts.BagsSlot].IsEmpty ? (ushort)0 : m.Slots[Mounts.BagsSlot].Id) | (m.Tamed ? Tack.Tamed : Tack.None);
+    private static Tack TackOf(Steed m)
+    {
+        var tack = m.Tamed ? Tack.Tamed : Tack.None;
+        for (int i = 0; i < m.Slots.Length; i++)
+            if (Mounts.IsGear(i) && !m.Slots[i].IsEmpty) tack |= Tacks.Bit(m.Slots[i].Id);
+        return tack;
+    }
 
     private Steed MakeMount(ServerEntity e)
     {
@@ -123,11 +136,16 @@ public sealed partial class GameServer
         ResendEntity(e);
     }
 
-    /// <summary>Unter dem Reiter bewegt es sich nur durch ihn, gesattelt wartet es; sonst tut es, was Hirsche tun.</summary>
+    /// <summary>
+    /// Unter dem Reiter bewegt es sich nur durch ihn; mit Sozius allein steht es; gerufen kommt es; gesattelt wartet es; sonst tut es, was Hirsche tun.
+    /// </summary>
     private bool MountHolds(ServerEntity e, CreatureBrain b, Steed m)
     {
-        if (RiderOf(e.Id) is not null) return true;
-        if (m.Slots[Mounts.SaddleSlot].IsEmpty || b.Stun > 0 || b.FleeTime > 0 || b.Fleeing || b.FightTime > 0 || e.Harnessed) return false;
+        if (RiderOf(e.Id) is not null) { m.Caller = 0; return true; }
+        if (PassengerOf(e.Id) is not null) { m.Caller = 0; Move(e, b, 0, 0, 0); return true; }
+        if (b.Stun > 0 || b.FleeTime > 0 || b.Fleeing || b.FightTime > 0 || e.Harnessed) { m.NearestAt = SnareClock; return false; }
+        if (AnswerCall(e, b, m)) return true;
+        if (m.Slots[Mounts.SaddleSlot].IsEmpty) return false;
         Move(e, b, 0, 0, 0);
         return true;
     }
@@ -138,6 +156,7 @@ public sealed partial class GameServer
     {
         foreach (var s in _players.Values.Where(p => p.Mounted != 0).ToList())
         {
+            if (s.Behind) { TickPillion(s); continue; }
             double fast = Mounts.GallopSpeed * Footing.StonePath; // auf einem Weg läuft es schneller
             _rideAllowance[s.Id] = System.Math.Min(fast * 1.5, _rideAllowance.GetValueOrDefault(s.Id) + fast * 1.3 * Dt);
             if (_entities.Get(s.Mounted) is not { Removed: false } e || MountOf(e) is not { } m || s.Dead)
@@ -153,6 +172,7 @@ public sealed partial class GameServer
             if (!m.Tamed && _buckAt.TryGetValue(s.Id, out double at) && SnareClock >= at) Buck(s, e, m);
             else SeatRider(s, e);
         }
+        if (_tickCount % TicksPerSecond == 0) SendMountMarks();
         if (_tickCount % 5 != 0) return;
         foreach (var e in _entities.All)
             if (!e.Removed && MountOf(e) is { } m) Bind(e, m);
@@ -161,7 +181,7 @@ public sealed partial class GameServer
 
     private void SeatRider(PlayerSession s, ServerEntity e)
     {
-        s.Position = Mounts.RiderFeet(e.Body.Position, e.Yaw, e.Kind, e.Brain!.Variant);
+        s.Position = Mounts.RiderFeet(e.Body.Position, e.Yaw, e.Kind, e.Brain!.Variant, s.Behind);
         s.LastTickPosition = s.Position;
         s.FallStartY = null;
         e.Brain.Beast.FallTop = null; // Stürze mit Reiter rechnet MountMoved
@@ -179,7 +199,9 @@ public sealed partial class GameServer
         foreach (var e in _entities.All)
         {
             if (e.Removed || MountOf(e) is not { } m) continue;
-            var now = new MountStateMsg(e.Id, TackOf(m), RiderOf(e.Id)?.Id ?? 0);
+            var passenger = PassengerOf(e.Id)?.Id ?? 0;
+            if (e.Loot is { } loot) loot.Setting = passenger == 0 ? 0 : 1; // besetzt: Der Sitz geht nicht ab (Tacks.Locked)
+            var now = new MountStateMsg(e.Id, TackOf(m), RiderOf(e.Id)?.Id ?? 0, passenger, Content.DecoBlankets.Code(m.Slots[Mounts.BlanketSlot]));
             foreach (var p in _players.Values)
             {
                 if (!p.KnownEntities.Contains(e.Id)) { _mountSent.Remove((p.Id, e.Id)); continue; }
@@ -203,21 +225,30 @@ public sealed partial class GameServer
         var held = s.Inventory.SelectedStack;
         if (Tacks.Is(held.Id))
         {
-            Attach(s, e, b, m, held);
+            if (m is not null && !MayUseMount(s, m)) DenyMount(s);
+            else Attach(s, e, b, m, held);
             return;
         }
         if (!held.IsEmpty || m is null) return;
         Bind(e, m);
         if (sneak)
         {
-            OpenLoot(s, e);
+            if (!MayUseMount(s, m)) DenyMount(s);
+            else OpenLoot(s, e);
             return;
         }
         if (s.Mounted == e.Id) return;
-        if (RiderOf(e.Id) is not null) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Da sitzt schon jemand."));
+        if (RiderOf(e.Id) is not null)
+        {
+            // Hinten darf auch mitreiten, wem das Tier nicht gehört
+            if (m.Slots[Mounts.PillionSlot].IsEmpty || PassengerOf(e.Id) is not null) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Da sitzt schon jemand."));
+            else if (!m.Tamed) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Solange es noch bockt, steigt hinten niemand auf."));
+            else GetOn(s, e, m, behind: true);
+        }
+        else if (!MayUseMount(s, m)) DenyMount(s);
         else if (m.Slots[Mounts.SaddleSlot].IsEmpty || m.Slots[Mounts.BridleSlot].IsEmpty)
             s.Conn.Send(new ChatMsg(ChatKind.Reply, "Zum Reiten braucht es Sattel und Zaumzeug."));
-        else GetOn(s, e, m);
+        else GetOn(s, e, m, behind: false);
     }
 
     private void Attach(PlayerSession s, ServerEntity e, CreatureBrain b, Steed? m, ItemStack held)
@@ -235,12 +266,23 @@ public sealed partial class GameServer
             return;
         }
         Bind(e, m);
-        int slot = held.Id == Tacks.Saddle ? Mounts.SaddleSlot : held.Id == Tacks.Bridle ? Mounts.BridleSlot : Mounts.BagsSlot;
+        int slot = Tacks.SlotFor(held.Id);
         if (!m.Slots[slot].IsEmpty) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Das trägt es schon."));
         else if (slot == Mounts.BagsSlot && m.Slots[Mounts.SaddleSlot].IsEmpty)
             s.Conn.Send(new ChatMsg(ChatKind.Reply, "Die Satteltaschen hängen am Sattel: Leg zuerst den Sattel auf."));
+        else if (slot == Mounts.PillionSlot && m.Slots[Mounts.SaddleSlot].IsEmpty)
+            s.Conn.Send(new ChatMsg(ChatKind.Reply, "Der Sozius-Sitz sitzt hinter dem Sattel: Leg zuerst den Sattel auf."));
+        else if (slot == Mounts.MedallionSlot && !m.Tamed)
+            s.Conn.Send(new ChatMsg(ChatKind.Reply, "Das Medaillon nimmt es erst an, wenn es zahm ist."));
+        else if (slot == Mounts.MedallionSlot && OwnMount(s) is not null)
+            s.Conn.Send(new ChatMsg(ChatKind.Reply, "Du hast schon ein Reittier mit deinem Medaillon."));
         else
         {
+            if (slot == Mounts.MedallionSlot)
+            {
+                m.Owner = Low(s.Name);
+                foreach (var other in _players.Values.Where(p => p.Id != s.Id)) CloseLoot(other, e.Id); // das Fenster am Tier ist jetzt seines
+            }
             m.Slots[slot] = held with { Count = 1 };
             s.Inventory.Take(s.Inventory.Selected, 1);
             SendInventory(s);
@@ -250,17 +292,20 @@ public sealed partial class GameServer
         }
     }
 
-    private void GetOn(PlayerSession s, ServerEntity e, Steed m)
+    private void GetOn(PlayerSession s, ServerEntity e, Steed m, bool behind)
     {
         QuitSeat(s);
         if (s.KnownEntities.Add(e.Id)) s.Conn.Send(SpawnMsgOf(e));
-        s.Mounted = e.Id;
-        _rideAllowance[s.Id] = Mounts.GallopSpeed;
-        _rideTop.Remove(s.Id);
+        (s.Mounted, s.Behind) = (e.Id, behind);
         _rideSent.Remove(s.Id);
-        if (!m.Tamed) _buckAt[s.Id] = SnareClock + 4 + _rng.NextDouble() * 4;
-        e.Body.Velocity = Vec3d.Zero;
-        s.Conn.Send(new MountSeatMsg(e.Id, !m.Tamed, e.Body.Position, e.Yaw));
+        if (!behind)
+        {
+            _rideAllowance[s.Id] = Mounts.GallopSpeed;
+            _rideTop.Remove(s.Id);
+            if (!m.Tamed) _buckAt[s.Id] = SnareClock + 4 + _rng.NextDouble() * 4;
+            e.Body.Velocity = Vec3d.Zero;
+        }
+        s.Conn.Send(new MountSeatMsg(e.Id, !behind && !m.Tamed, behind, e.Body.Position, e.Yaw));
         SeatRider(s, e);
         SendMounts();
     }
@@ -277,7 +322,7 @@ public sealed partial class GameServer
             {
                 m.Tamed = true;
                 s.Conn.Send(new ChatMsg(ChatKind.Reply, "Es hat sich an dich gewöhnt: Jetzt ist es zahm."));
-                s.Conn.Send(new MountSeatMsg(e.Id, false, e.Body.Position, e.Yaw));
+                s.Conn.Send(new MountSeatMsg(e.Id, false, false, e.Body.Position, e.Yaw));
                 SendMounts();
                 return;
             }
@@ -325,14 +370,14 @@ public sealed partial class GameServer
     {
         if (s.Mounted == 0) return;
         int entity = s.Mounted;
-        s.Mounted = 0;
+        (s.Mounted, s.Behind) = (0, false);
         _buckAt.Remove(s.Id);
         _rideAllowance.Remove(s.Id);
         _rideTop.Remove(s.Id);
         _rideSent.Remove(s.Id);
         s.FallStartY = null;
         CloseLoot(s, entity);
-        s.Conn.Send(new MountSeatMsg(0, false, s.Position, (float)s.Yaw));
+        s.Conn.Send(new MountSeatMsg(0, false, false, s.Position, (float)s.Yaw));
         SendMounts();
     }
 
@@ -340,6 +385,8 @@ public sealed partial class GameServer
     {
         Dismount(player);
         foreach (var key in _mountSent.Keys.Where(k => k.Player == player).ToList()) _mountSent.Remove(key);
+        _markSent.Remove(player);
+        _fluteAt.Remove(player);
     }
 
     internal void MountRiderDied(int player)
@@ -350,12 +397,12 @@ public sealed partial class GameServer
     /// <summary>Vom Reiter: wo das Tier jetzt ist. Zu weit, zu hoch oder durch eine Wand: zurück.</summary>
     internal void MountMoved(int player, MountMoveMsg msg)
     {
-        if (PlayerById(player) is not { } s || s.Mounted != msg.Entity || _entities.Get(msg.Entity) is not { Removed: false, Brain: { } b } e || MountOf(e) is not { } m) return;
+        if (PlayerById(player) is not { } s || s.Mounted != msg.Entity || s.Behind || _entities.Get(msg.Entity) is not { Removed: false, Brain: { } b } e || MountOf(e) is not { } m) return;
         var from = e.Body.Position;
         double dx = msg.Position.X - from.X, dz = msg.Position.Z - from.Z, way = System.Math.Sqrt(dx * dx + dz * dz);
         if (BeyondEdge(msg.Position) || way > _rideAllowance.GetValueOrDefault(s.Id) || msg.Position.Y - from.Y > 2.5 || MountBody.Collides(_world, msg.Position) && !MountBody.Collides(_world, from))
         {
-            s.Conn.Send(new MountSeatMsg(e.Id, !m.Tamed, from, e.Yaw));
+            s.Conn.Send(new MountSeatMsg(e.Id, !m.Tamed, false, from, e.Yaw));
             return;
         }
         _rideAllowance[s.Id] -= way;
@@ -406,6 +453,9 @@ public sealed partial class GameServer
         m.Slots[Mounts.SaddleSlot] = (tack & Tack.Saddle) != 0 ? new ItemStack(Tacks.Saddle, 1) : ItemStack.Empty;
         m.Slots[Mounts.BridleSlot] = (tack & Tack.Bridle) != 0 ? new ItemStack(Tacks.Bridle, 1) : ItemStack.Empty;
         m.Slots[Mounts.BagsSlot] = (tack & Tack.Bags) == 0 ? ItemStack.Empty : new ItemStack((tack & Tack.SturdyBags) != 0 ? Content.Chemistry.ChemistryItems.SturdySaddlebags : Tacks.Saddlebags, 1);
+        m.Slots[Mounts.MedallionSlot] = (tack & Tack.Medallion) == 0 ? ItemStack.Empty : new ItemStack(Tacks.Medal(Mounts.DesignOf(tack)), 1);
+        m.Slots[Mounts.PillionSlot] = (tack & Tack.Pillion) == 0 ? ItemStack.Empty : new ItemStack((tack & Tack.SturdyPillion) != 0 ? Tacks.SturdyPillion : Tacks.Pillion, 1);
+        m.Slots[Mounts.LanternSlot] = (tack & Tack.Lantern) == 0 ? ItemStack.Empty : new ItemStack(Lamps.ByKey("iron_lantern").First, 1);
         m.Tamed = (tack & Tack.Tamed) != 0;
         ResendEntity(e);
         SendMounts();

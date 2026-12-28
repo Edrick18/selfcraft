@@ -63,6 +63,7 @@ public sealed partial class GameServer
             if (!s.Dead && !Spectating(s) && System.Math.Max(System.Math.Max(Outfit.HeadLight(s.Armor), GunStats.LampLevel(s.Inventory.SelectedStack, _guns)),
                     System.Math.Max(BlockRegistry.Emission(s.Inventory.SelectedStack.Id), BlockRegistry.Emission(s.OffHand.Id))) is > 0 and var level)
                 _handLights.Add((s.Position, level));
+        _handLights.AddRange(MountLanterns()); // Content/Riding
         if (_tickCount % (10 * TicksPerSecond) != 0) return;
         foreach (var (key, patch) in _lightPatches.ToList())
             if (_tickCount - patch.Used > 10 * TicksPerSecond) _lightPatches.Remove(key);

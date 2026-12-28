@@ -3,6 +3,8 @@ Abgeworfen. Es braucht noch {0} Tage Übung.
 	Thrown off. It needs {0} more days of practice.
 Abgeworfen. Heute lernt es nichts mehr dazu.
 	Thrown off. It will not learn any more today.
+Abnehmen lässt sich der Sitz nur, wenn niemand darauf sitzt.
+	The seat can only be taken off while nobody sits on it.
 Auf einem Wapiti reist du schneller als zu Fuß und trägst viel mit. Zahm wird nur, wer als Kalb bei dir groß wird.
 	On a wapiti you travel faster than on foot and carry a lot along. Only one that grows up with you from a calf becomes tame.
 Auf festen Boden setzen und mit Rechtsklick Futter hineinlegen. In die Kastenfalle kommen keine Körner, die rutschen durch die Latten.
@@ -15,6 +17,9 @@ Beköderte Kastenfalle
 	Baited crate trap
 Beköderte Korbfalle
 	Baited basket trap
+# {0} Mounts.CallStuckSeconds, {1} Mounts.CallSeconds
+Blase mit Rechtsklick die Knochenflöte: Dein Tier läuft zu dir, solange die Gegend um es geladen ist. Kommt es {0} Sekunden lang nicht näher oder braucht es länger als {1} Sekunden, steht es plötzlich bei dir.
+	Right-click to blow the bone flute: your animal runs to you as long as the area around it is loaded. If it gets no closer for {0} seconds or takes longer than {1} seconds, it is suddenly at your side.
 Da sitzt schon jemand.
 	Somebody is already sitting there.
 Dafür ist es noch zu klein. Füttere es, bis es groß ist.
@@ -23,22 +28,44 @@ Dann weggehen: Solange du näher als 6 Blöcke stehst, traut sich kein Tier hera
 	Then walk away: as long as you stand closer than 6 blocks, no animal dares to come near. Whatever eats what you put inside comes from up to 18 blocks away.
 Das lockt kein Tier an.
 	No animal is drawn to that.
+Das Medaillon nimmt es erst an, wenn es zahm ist.
+	It only accepts the medallion once it is tame.
+Das Reittier gehört dir nicht.
+	That mount is not yours.
 Das Tier ist gefangen, oder es frisst nur den Köder, oder es zerlegt die Falle. Ausgewachsene Tiere außer Huhn, Hase und Fuchs fängst du nie, sie zerlegen sie nur.
 	The animal is caught, or it just eats the bait, or it takes the trap apart. Grown animals other than chickens, hares and foxes are never caught; they only break the trap.
 Das Tier ist in der Falle verendet.
 	The animal has died in the trap.
 Das trägt es schon.
 	It is already wearing that.
+Dein Reittier findet keinen Platz bei dir.
+	Your mount finds no room next to you.
+Dein Reittier ist zu weit weg und hört dich nicht.
+	Your mount is too far away to hear you.
+Der Sozius-Sitz sitzt hinter dem Sattel: Leg zuerst den Sattel auf.
+	The pillion seat sits behind the saddle: put the saddle on first.
 Die Satteltaschen hängen am Sattel: Leg zuerst den Sattel auf.
 	The saddlebags hang from the saddle: put the saddle on first.
+Die vier Muster unterscheiden sich nur im Aussehen. Abnehmen kannst du das Medaillon im Sattelzeug-Fenster; stirbt das Tier, liegt es mit dem Sattelzeug am Boden.
+	The four designs differ only in looks. You can take the medallion off in the tack window; if the animal dies it lies on the ground with the rest of the tack.
 Dieses Tier ist wild. Zahm wird nur, wer als Kalb gefüttert groß wird.
 	This animal is wild. Only one that was fed as a fawn until grown becomes tame.
+Dreizack
+	Trident
+Du hast schon ein Reittier mit deinem Medaillon.
+	You already have a mount wearing your medallion.
 Ein freigelassenes Tier ist so wild wie zuvor. In einem Pferch bleibt es, frei zieht es weiter.
 	An animal you let out is as wild as before. Inside a pen it stays; in the open it moves on.
 Ein gefangenes Tier: Mit Rechtsklick auf den Boden lässt du es frei, mit Umschalt stellst du die Falle ab. Nach einem Tag stirbt es
 	A caught animal: right-click the ground to let it out, hold Shift to set the trap down. After a day it dies
+Ein Medaillon an der Stirn eines zahmen Tiers macht es zu deinem: Nur du reitest es und öffnest sein Sattelzeug, und beide Karten zeigen, wo es steht. Jeder hat höchstens eines.
+	A medallion on the brow of a tame animal makes it yours: only you ride it and open its tack, and both maps show where it is. Everybody has at most one.
 Ein Rechtsklick mit Umschalt und leerer Hand auf eine abgestellte volle Falle lässt das Tier dort frei.
 	Shift + right-click with an empty hand on a full trap standing on the ground lets the animal out right there.
+Ein Sozius-Sitz hinter dem Sattel trägt einen zweiten: Rechtsklick mit leerer Hand auf ein zahmes Tier, auf dem schon jemand sitzt. Das geht auch auf fremden Reittieren; hinten lenkt man nicht, und ~sneak~ steigt ab.
+	A pillion seat behind the saddle carries a second person: right-click with an empty hand on a tame animal that somebody is already sitting on. This works on other people's mounts too; you do not steer from behind, and ~sneak~ gets off.
+Eine Eisenlaterne in der Hand hängst du mit Rechtsklick an den Hals des Tiers: Sie leuchtet dir unterwegs, und Monster scheuen ihr Licht.
+	With an iron lantern in your hand, right-click to hang it around the animal's neck: it lights your way, and monsters shy from it.
 Eine zerbrochene Korbfalle gibt beim Abbauen noch ein paar Schilfhalme.
 	Breaking down a wrecked basket trap still yields a few reed stalks.
 Es hat sich an dich gewöhnt: Jetzt ist es zahm.
@@ -50,10 +77,10 @@ Fange ein Wapitikalb mit der Kastenfalle und bring es in einen Pferch.
 # {0} Mounts.SturdyLoad, {1} Mounts.Load
 Feste Satteltaschen aus robustem Leder fassen {0} statt {1} Stapel.
 	Sturdy saddlebags made of sturdy leather hold {0} stacks instead of {1}.
-Fuchs
-	Fox
-Fuchswelpe
-	Fox pup
+Fester Sozius-Sitz
+	Sturdy pillion seat
+Flüsse
+	Rivers
 Gazellenkitz
 	Gazelle fawn
 # {0} Mounts.TamePortions
@@ -73,6 +100,10 @@ Kastenfalle
 # {0} Prey[state - FullFrom].Name
 Kastenfalle ({0})
 	Crate trap ({0})
+Kein Tier hört darauf: Dafür braucht dein Reittier dein Medaillon.
+	No animal answers: for that your mount needs to wear your medallion.
+Knochenflöte
+	Bone flute
 Korbfalle
 	Basket trap
 # {0} Prey[state - FullFrom].Name
@@ -82,6 +113,10 @@ Körner rutschen durch die Latten. Nimm Gemüse, Obst oder Fleisch.
 	Grain slips through the slats. Use vegetables, fruit or meat.
 Leg ihm Sattel und Zaumzeug an und sitz mit leerer Hand auf. Es geht mit dir durch und wirft dich nach ein paar Sekunden ab.
 	Put saddle and bridle on it and mount with an empty hand. It bolts with you and throws you off after a few seconds.
+Legt man mit Rechtsklick an die Stirn eines zahmen Reittiers: Es gehört dann dir und erscheint auf der Karte
+	Right-click the brow of a tame mount to put it on: it is then yours and shows on the map
+Legt man mit Rechtsklick auf ein gesatteltes Reittier: Hinten kann jemand mitreiten
+	Right-click a saddled mount to put it on: somebody can ride behind you
 Legt man mit Rechtsklick auf ein Reittier; ohne Zaumzeug kein Reiten
 	Right-click a mount to put it on; no riding without a bridle
 Legt man mit Rechtsklick auf einen halb zahmen oder zahmen Wapiti; ohne Sattel kein Reiten
@@ -89,16 +124,25 @@ Legt man mit Rechtsklick auf einen halb zahmen oder zahmen Wapiti; ohne Sattel k
 # {0} Traps.LiveHours:0
 Länger als {0} Stunden übersteht kein Tier die Falle: Danach liegt ein Kadaver drin. Wer es vorher freilässt und gleich wieder fängt, hat so viel weniger Zeit.
 	No animal lasts longer than {0} hours in a trap: after that there is only a carcass inside. Let it out sooner and catch it again right away, and it has that much less time.
+# {0} Tacks.Medals[d]
+Medaillon ({0})
+	Medallion ({0})
+Medaillon und Knochenflöte
+	Medallion and bone flute
 Mit der vollen Falle in der Hand lässt ein Rechtsklick auf den Boden das Tier frei, die leere Falle bleibt dir. Mit Umschalt stellst du sie stattdessen ab.
 	Holding the full trap, right-click the ground to let the animal out; you keep the empty trap. Hold Shift to set it down instead.
 Mit einer Falle holst du ein Tier lebend heim. Die Korbfalle aus Schilf nimmt Hühner, Hasen und die kleinsten Jungtiere, die Kastenfalle aus Brettern Füchse, Kitze, Kälber, Lämmer und Zicklein.
 	A trap lets you bring an animal home alive. The reed basket trap takes chickens, hares and the smallest young; the plank crate trap takes foxes, fawns, calves, lambs and kids.
 Mit leerer Hand nimmst du eine Falle wieder auf, die volle samt Tier.
 	An empty hand picks a trap up again, a full one with the animal in it.
-Mit Sattel, Zaumzeug oder Satteltaschen in der Hand legst du sie mit Rechtsklick an. Satteltaschen brauchen den Sattel.
-	With saddle, bridle or saddlebags in your hand, right-click to put them on. Saddlebags need the saddle.
+Mit Rechtsklick geblasen ruft sie dein Reittier heran
+	Blown with right-click it calls your mount to you
+Mit Sattel, Zaumzeug, Satteltaschen und den anderen Stücken in der Hand legst du sie mit Rechtsklick an. Satteltaschen und Sozius-Sitz brauchen den Sattel.
+	With saddle, bridle, saddlebags or one of the other pieces in your hand, right-click to put it on. Saddlebags and pillion seat need the saddle.
 Mit ~forward~ trabt es, mit ~sprint~ dazu galoppiert es, mit ~back~ geht es zurück. ~left~ und ~right~ lenken.
 	With ~forward~ it trots, with ~sprint~ as well it gallops, with ~back~ it walks backwards. ~left~ and ~right~ steer.
+Pudu
+	=
 Reiten
 	Riding
 Reiten und Sattelzeug
@@ -109,8 +153,16 @@ Rothirsche, die du früher gezähmt hast, bleiben Reittiere. Neue lassen sich ni
 	Red deer you tamed earlier remain mounts. New ones cannot be tamed.
 Satteltaschen
 	Saddlebags
+Schlüssel
+	Keys
+Solange es noch bockt, steigt hinten niemand auf.
+	Nobody climbs on behind while it still bucks.
+Sozius-Sitz
+	Pillion seat
 Stellen und beködern
 	Setting and baiting
+Sägezahn
+	Sawtooth
 Tier|Korbfalle|Kastenfalle
 	Animal|Basket trap|Crate trap
 Tragen und freilassen
@@ -119,10 +171,14 @@ Wapitikalb
 	Wapiti calf
 Waschbärjunges
 	Raccoon kit
+Wasserreh
+	Water deer
 Zerbrochene Kastenfalle
 	Wrecked crate trap
 Zerbrochene Korbfalle
 	Wrecked basket trap
+Zu zweit und bei Nacht
+	Two up, and at night
 Zum Reiten braucht es Sattel und Zaumzeug.
 	Riding takes a saddle and a bridle.
 Zähmen

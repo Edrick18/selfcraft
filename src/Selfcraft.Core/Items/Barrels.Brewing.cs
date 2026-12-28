@@ -43,11 +43,14 @@ public static partial class Barrels
         int byItems = input.Count / r.ItemsPerLiter, byLiquid = r.Liquid == 0 ? byItems : liquid.Count / r.PerLiters;
         if (byItems == 0) return (BrewStand.NeedsItems, 0, r.ItemsPerLiter - input.Count);
         if (byLiquid == 0) return (BrewStand.NeedsLiquid, 0, r.PerLiters - liquid.Count);
-        return (RoomFor(r, output) > 0 ? BrewStand.Runs : BrewStand.Blocked, System.Math.Min(byItems, byLiquid), 0);
+        return (RoomFor(r, input, output) > 0 ? BrewStand.Runs : BrewStand.Blocked, System.Math.Min(byItems, byLiquid), 0);
     }
 
-    private static int RoomFor(Recipe r, ItemStack output) =>
-        !output.IsEmpty && output.Id != r.OutItem ? 0 : (ItemRegistry.MaxStack(r.OutItem) - output.Count) / r.OutPerLiter;
+    /// <summary>Ausgestopfte Fische behalten die Größe des Fischs; verschieden große passen nicht in ein Feld.</summary>
+    private static int Kept(Recipe r, ItemStack input) => Content.TrophyIds.IsStuffed(r.OutItem) ? input.Extra : 0;
+
+    private static int RoomFor(Recipe r, ItemStack input, ItemStack output) =>
+        !output.IsEmpty && (output.Id != r.OutItem || output.Extra != Kept(r, input)) ? 0 : (ItemRegistry.MaxStack(r.OutItem) - output.Count) / r.OutPerLiter;
 
     /// <summary>
     /// Wandelt um, so viel wie möglich, ohne nach der Wartezeit zu fragen. Gibt zurück, ob sich etwas geändert hat.
@@ -67,11 +70,11 @@ public static partial class Barrels
         }
         else
         {
-            n = System.Math.Min(n, RoomFor(r, output));
+            n = System.Math.Min(n, RoomFor(r, input, output));
             used = n * r.ItemsPerLiter;
             int liters = r.Liquid == 0 ? 0 : n * r.PerLiters;
             slots[LiquidSlot] = liquid.Count > liters ? liquid.WithCount(liquid.Count - liters) : ItemStack.Empty;
-            slots[OutputSlot] = output.IsEmpty ? new ItemStack(r.OutItem, n * r.OutPerLiter) : output.WithCount(output.Count + n * r.OutPerLiter);
+            slots[OutputSlot] = output.IsEmpty ? new ItemStack(r.OutItem, n * r.OutPerLiter, Extra: Kept(r, input)) : output.WithCount(output.Count + n * r.OutPerLiter);
         }
         slots[InputSlot] = input.Count > used ? input.WithCount(input.Count - used) : ItemStack.Empty;
         return true;
@@ -107,8 +110,8 @@ public static partial class Barrels
                 return $"{name} braucht ein trockenes Fass.";
             default:
                 // falsche oder keine Flüssigkeit: sagen, welche es braucht
-                var fits = All.Where(x => x.Item == input.Id && x.Liquid != 0).Select(x => DyeItems.KindOf(x.Liquid) == DyeItemKind.Bath ? "ein Färbebad" : LiquidName(x.Liquid)).Distinct().ToList();
-                if (input.Id == ItemIds.Linen && !tank.IsEmpty && DyeItems.KindOf(tank.Id) == DyeItemKind.Bath) return $"Die Farbe hält erst auf gebeiztem Leinen: vorher in {LiquidName(ItemIds.WeakTan)} legen.";
+                var fits = All.Where(x => x.Item == input.Id && x.Liquid != 0).Select(x => DyeItems.KindOf(x.Liquid) == DyeItemKind.Bath || x.Liquid == Content.GlazeIds.PinkBath ? "ein Färbebad" : LiquidName(x.Liquid)).Distinct().ToList();
+                if (input.Id == ItemIds.Linen && !tank.IsEmpty && (DyeItems.KindOf(tank.Id) == DyeItemKind.Bath || tank.Id == Content.GlazeIds.PinkBath)) return $"Die Farbe hält erst auf gebeiztem Leinen: vorher in {LiquidName(ItemIds.WeakTan)} legen.";
                 return fits.Count > 0 ? $"{name} braucht {string.Join(" oder ", fits)}." : "";
         }
     }

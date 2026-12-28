@@ -59,10 +59,16 @@ public static class NewAnimals
         Grazer = true, Notice = 24, FleesAt = 20, FleesTo = 32, StareSeconds = 4, FleesWhenHit = 1, BreaksAt = 0.4,
     };
 
+    private static readonly TemperDef Fox = new(EntityKind.Fox, Breeds.RedFox)
+    {
+        Notice = 18, NoticeWithYoung = 18, Far = Act.Flee, Near = 5, ThreatSeconds = 2, Bluffs = 0.6, YoungRange = 4, Shy = true, FleesWhenHit = 0.4, BreaksAt = 0.5,
+    };
+
     public static readonly TemperDef[] Tempers =
     [
         // Fuchs: flieht schon von weitem; getroffen oder in der Enge beißt er eher, als er rennt
-        new(EntityKind.Fox, 0) { Notice = 18, NoticeWithYoung = 18, Far = Act.Flee, Near = 5, ThreatSeconds = 2, Bluffs = 0.6, YoungRange = 4, Shy = true, FleesWhenHit = 0.4, BreaksAt = 0.5 },
+        Fox,
+        Fox with { Breed = Breeds.ArcticFox },
         new(EntityKind.Raccoon, 0) { Notice = 16, NoticeWithYoung = 16, Far = Act.Flee, Near = 5, ThreatSeconds = 1.5, Bluffs = 0.5, YoungRange = 4, Shy = true, FleesWhenHit = 0.3, BreaksAt = 0.4 },
         // Hyäne: wer ihr näher als 10 kommt, wird bedroht und angegriffen
         new(EntityKind.Hyena, 0)
@@ -121,7 +127,7 @@ public static class NewAnimals
         double here = mean - Climate.HeightCooling(y);
         return kind switch
         {
-            EntityKind.Fox => mean is >= -15 and <= 15 && rain >= 0.25,
+            EntityKind.Fox => mean <= 15 && rain >= 0.25, // unter −10 °C der Polarfuchs (Breeds)
             EntityKind.Raccoon => mean is >= -4 and <= 24 && rain >= 0.25,
             EntityKind.Hyena => mean >= 18,
             EntityKind.Gazelle => mean >= 17 && rain <= 0.55,

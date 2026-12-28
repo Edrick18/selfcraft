@@ -50,9 +50,10 @@ public static partial class Lexicon
         ], []);
 
         var (brown, polar) = (Wild(EntityKind.Bear, Breeds.Brown), Wild(EntityKind.Bear, Breeds.Polar));
+        var (panda, sunBear) = (Wild(EntityKind.Bear, Breeds.Panda), Wild(EntityKind.Bear, Breeds.SunBear));
         yield return new LexiconPage("guide:baeren", Farm, "Bären",
         [
-            BreedTable(EntityKind.Bear, "kühler Wald, Taiga, Tundra und Gebirge", "milder, feuchter Wald", "ewiges Eis und kalte Küste"),
+            BreedTable(EntityKind.Bear, "kühler Wald, Taiga, Tundra und Gebirge", "milder, feuchter Wald", "ewiges Eis und kalte Küste", "warmer, feuchter Wald", "heißer, feuchter Wald"),
             P.Text(Distances),
             P.Heading("Braunbär"),
             P.List(
@@ -67,9 +68,15 @@ public static partial class Lexicon
             P.List(
                 "Er schleicht sich an, hungrig schon von Weitem. Ohne Rüstung tötet dich sein erster Biss.",
                 $"Vor dem Angriff droht er {polar.ThreatSeconds:0} Sekunden. Renn dann sofort weg. Ist er satt, bleib stehen oder geh langsam zurück: Er beißt nur den, der ihm noch näher kommt."),
+            P.Heading("Pandabär und Sonnenbär"),
+            P.List(
+                "Sie jagen nicht, auch nicht hungrig, und holen sich weder Fleisch noch Fisch. Jeder ist allein unterwegs, und sie vermehren sich nicht.",
+                $"Der Pandabär ist scheu und droht meist nur: Kommst du ihm näher als {panda.Near:0} Blöcke, richtet er sich auf und brummt.",
+                $"Der Sonnenbär ist der kleinste Bär. Er flieht früh, und bleibst du näher als {sunBear.Near:0} Blöcke, wehrt er sich.",
+                "Aus ihrem Fell nähst du Pelzrüstung wie aus den anderen Bärenfellen. Sie halten keine Winterruhe."),
             P.Heading("Mütter und Winter"),
             P.List(
-                $"Oft hat eine Bärin ein oder zwei Junge dabei. Braunbärin und Eisbärin greifen fast sofort an, wer ihnen näher als {brown.YoungRange:0} oder {polar.YoungRange:0} Blöcke kommt, und lassen erst ab, wenn du {Temper.YoungClear:0} Blöcke weg bist. Die Schwarzbärin droht viel und greift selten an.",
+                $"Oft hat eine Braun-, Schwarz- oder Eisbärin ein oder zwei Junge dabei. Braunbärin und Eisbärin greifen fast sofort an, wer ihnen näher als {brown.YoungRange:0} oder {polar.YoungRange:0} Blöcke kommt, und lassen erst ab, wenn du {Temper.YoungClear:0} Blöcke weg bist. Die Schwarzbärin droht viel und greift selten an.",
                 "Braunbär und Schwarzbär halten Winterruhe: Von Mitte Dezember bis gegen Ende Februar, gut neun Wochen, kommen keine neuen. Davor und danach sind sie unterwegs und meist hungrig. Der Eisbär ist immer da."),
             P.See("guide:tiere", "guide:kampf", "guide:kadaver", "guide:jagd"),
         ], []);
@@ -98,27 +105,36 @@ public static partial class Lexicon
         var (stag, moose) = (Wild(EntityKind.Deer, Breeds.RedDeer).Rutting!, Wild(EntityKind.Deer, Breeds.Moose));
         yield return new LexiconPage("guide:hirsche", Farm, "Rehe, Hirsche und Elche",
         [
-            BreedTable(EntityKind.Deer, "Waldrand, Wiese, Heide und Savanne", "kühler Wald und Gebirge", "Taiga und nasse Tundra", "Tundra und kalter Wald"),
+            BreedTable(EntityKind.Deer, "Waldrand, Wiese, Heide und Savanne", "kühler Wald und Gebirge", "Taiga und nasse Tundra", "Tundra und kalter Wald",
+                "lichter Wald, kühl bis mild", "heißer, dichter Wald", "warmes, feuchtes Land", "nasses, offenes Land, mild", "kühler, dichter Wald",
+                "warmes, trockenes Hochland", "warmes Land ohne dichten Wald", "kaltes, trockenes Hochland", "feuchter Wald, kühl bis mild"),
             P.Text(Distances),
             P.List(
                 "Das Reh steht erst still, flieht spät und in Sprüngen und bleibt bald stehen, um zurückzusehen. Wer schleicht, kommt nah heran.",
                 $"Rothirsche fliehen früh und als ganzes Rudel. In der Brunft, von Mitte September bis Ende Oktober, bleibt der Hirsch stehen: Er droht ab {stag.Near:0} Blöcken und greift ab {stag.ChargesAt:0} an.",
                 $"Der Elch flieht nicht. Er grast weiter, droht ab {moose.Near:0} Blöcken und stößt den, der näher als {moose.ChargesAt:0} bleibt. Am gefährlichsten ist die Kuh mit Kalb.",
                 "Rentiere ziehen in Herden und fliehen geschlossen hinter der ältesten Kuh.",
-                "Ein Geweih tragen Rehbock, Hirsch und Elchbulle, beim Rentier auch die Kuh."),
+                "Ein Geweih tragen die Männchen, beim Rentier auch die Kuh. Nur dem Wasserreh fehlt es; der Bock hat dafür kleine Hauer."),
+            P.Heading("Weitere Hirsche"),
+            P.List(
+                "Sie fliehen vor dir. Axis- und Damhirsche ziehen in Rudeln und folgen einem Leittier.",
+                "Spießhirsch, Wasserreh und Pudu sind klein, leben allein und springen erst spät davon.",
+                "Kein Hirsch vermehrt sich bei dir, auch nicht gefüttert."),
             P.See("guide:tiere", "guide:jagd", "guide:bogenbau", "guide:kadaver"),
         ], [ItemIds.Antler]);
 
         var (sow, boar, warthog) = (Wild(EntityKind.Pig, Breeds.Boar), Wild(EntityKind.Pig, Breeds.Boar).Bull!, Wild(EntityKind.Pig, Breeds.Warthog));
+        var river = Wild(EntityKind.Pig, Breeds.RiverHog).Bull!;
         yield return new LexiconPage("guide:wildschweine", Farm, "Wildschweine",
         [
-            BreedTable(EntityKind.Pig, "überall, wo es nicht heiß ist", "heiße Savanne"),
+            BreedTable(EntityKind.Pig, "überall, wo es nicht heiß ist", "heiße Savanne", "heißer, feuchter Wald"),
             P.Text(Distances),
             P.List(
                 $"Wildschweine traben davon, sobald sie dich bemerken. Der Keiler bleibt: Er droht ab {boar.Near:0} Blöcken und stößt ab {boar.ChargesAt:0}.",
                 $"Die Bache greift jeden an, der den Frischlingen näher als {sow.YoungRange:0} Blöcke kommt.",
                 "Am Tag liegt die Rotte viel und bemerkt dich später, nachts ist sie auf den Beinen.",
-                $"Das Warzenschwein rennt schon ab {warthog.FleesAt:0} Blöcken weit davon. In die Enge getrieben kämpft es fast sofort."),
+                $"Das Warzenschwein rennt schon ab {warthog.FleesAt:0} Blöcken weit davon. In die Enge getrieben kämpft es fast sofort.",
+                $"Das Pinselohrschwein lebt im Regenwald und ist nachts unterwegs. Der Keiler droht ab {river.Near:0} Blöcken und stößt ab {river.ChargesAt:0}."),
             P.See("guide:tiere", "guide:herden", "guide:jagd", "guide:zugtiere"),
         ], []);
 
@@ -135,14 +151,18 @@ public static partial class Lexicon
         ], []);
 
         var snow = Wild(EntityKind.Goat, Breeds.SnowGoat);
+        var muskox = Wild(EntityKind.Goat, Breeds.Muskox);
         yield return new LexiconPage("guide:ziegen", Farm, "Ziegen und Steinböcke",
         [
-            BreedTable(EntityKind.Goat, "trockenes Bergland, je nach Gegend", "kaltes Hochgebirge", "heißes, trockenes Bergland", "mildes Hochgebirge", "kalte Gipfel"),
+            BreedTable(EntityKind.Goat, "trockenes Bergland, je nach Gegend", "kaltes Hochgebirge", "heißes, trockenes Bergland", "mildes Hochgebirge", "kalte Gipfel",
+                "offene Tundra und Eis im hohen Norden", "kühles, offenes Hochland"),
             P.Text(Distances),
             P.List(
                 $"Steinböcke, Schraubenziegen und Schneeziegen fliehen bergauf und springen {snow.Climbs} Blöcke hohe Felsstufen hinauf. Ein Wolf kommt dort nicht nach.",
                 "Mauern und Zäune halten sie auf wie andere Ziegen. Eingesperrte klettern auch nicht aus einer Grube.",
-                $"Die Schneeziege rennt nicht weg. Sie geht langsam beiseite, droht ab {snow.Near:0} Blöcken und stößt ab {snow.ChargesAt:0}."),
+                $"Die Schneeziege rennt nicht weg. Sie geht langsam beiseite, droht ab {snow.Near:0} Blöcken und stößt ab {snow.ChargesAt:0}.",
+                $"Moschusochsen weichen aus. Mit Kälbern oder gegen Wölfe stellen sich die Großen im Ring auf, sobald du näher als {Temper.RingAt:0} Blöcke kommst. Der Bulle stößt ab {muskox.Bull!.ChargesAt:0} Blöcken.",
+                "Der Goldtakin ist groß und schwer, klettert aber wie ein Steinbock und flieht bergauf."),
             P.See("guide:tiere", "guide:herden", "guide:bogenbau", "guide:jagd"),
         ], []);
 
@@ -161,13 +181,14 @@ public static partial class Lexicon
 
         yield return new LexiconPage("guide:hasen", Farm, "Hasen und Kaninchen",
         [
-            BreedTable(EntityKind.Hare, "offenes Land", "Tundra, Eis und kaltes Gebirge", "milde Wiesen und Heiden"),
+            BreedTable(EntityKind.Hare, "offenes Land", "Tundra, Eis und kaltes Gebirge", "milde Wiesen und Heiden", "heißes, trockenes Buschland"),
             P.Text(Distances),
             P.List(
                 "Feldhase und Schneehase drücken sich flach an den Boden und warten, bis du fast auf sie trittst. Dann rennen sie los und schlagen Haken.",
                 "Der Schneehase ist im Winter weiß, im ewigen Eis das ganze Jahr.",
                 "Wildkaninchen leben zu mehreren. Sie fliehen früh, aber nicht weit.",
-                "Alle drei vermehren sich wie Nutztiere, wenn sie zweimal Gemüse gefressen haben und ein Rammler in der Nähe ist: nach 5 Tagen ein bis vier Junge."),
+                "Der Kaphase hat die längsten Löffel und lebt dort, wo es heiß und trocken ist.",
+                "Alle vier vermehren sich wie Nutztiere, wenn sie zweimal Gemüse gefressen haben und ein Rammler in der Nähe ist: nach 5 Tagen ein bis vier Junge."),
             P.See("guide:tiere", "guide:jagd", "guide:kadaver"),
         ], []);
     }

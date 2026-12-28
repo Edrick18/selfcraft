@@ -46,6 +46,7 @@ public static partial class Models
 
     /// <summary>Form eines Blocks oder Gegenstands der Moderne in der Hand, am Boden und im Symbol.</summary>
     public static IReadOnlyList<ModelBox> ModernItem(ushort id) => ModernItemForm(id)
+        ?? (World.Fishes.OfItem(id) is not null ? FishesItem(id) : null) // die späteren Fische, ihre Gegenstände hat das Paket Water
         ?? (Modern.Is(id) ? ModernModel(id) : [new ModelBox(3, 3, 3, 13, 13, 13, Modern.Tile(Modern.GroupOf(id) ?? ModernGroup.Glazing, (id - ItemIds.ModernItemsFrom) % ItemIds.ModernGroupItems))]);
 
     private static IReadOnlyList<ModelBox>? ModernItemForm(ushort id) => Modern.GroupOf(id) switch

@@ -337,7 +337,7 @@ public sealed partial class GameServer
     /// <summary>Wie wahrscheinlich ein Fisch den Köder annimmt, wenn er ihn sieht (0 bis 1), nach Vorliebe und Tageszeit.</summary>
     private double FishAppetite(FishDef def, BaitKind kind)
     {
-        double taste = kind == BaitKind.None ? FishBareHook : System.Array.IndexOf(def.Likes, kind) >= 0 ? 1 : FishDislikes;
+        double taste = kind == BaitKind.None ? FishBareHook : !Angling.Likes(def, kind) ? FishDislikes : Angling.IsStink(kind) ? Angling.StinkPull : 1;
         return FishTakes * taste * FishHabitat.Bites(def, _calendar.HourOfDay);
     }
 

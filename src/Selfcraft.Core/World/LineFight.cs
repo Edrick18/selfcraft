@@ -18,7 +18,7 @@ public enum FightEnd : byte
 /// </summary>
 public sealed record FightStyle((double Least, double Most) Burst, (double Least, double Most) Rest, double Endurance, double Dart)
 {
-    /// <summary>Nach <see cref="FishKind"/>.</summary>
+    /// <summary>Die ersten Arten nach <see cref="FishKind"/>; die späteren tragen ihren Kampf selbst (<see cref="FishDef.Fight"/>).</summary>
     private static readonly FightStyle[] All =
     [
         new((0.5, 1.1), (0.9, 1.8), 4, 0.5),    // Barsch: kurze Rucke
@@ -42,7 +42,7 @@ public sealed record FightStyle((double Least, double Most) Burst, (double Least
         new((0.2, 0.4), (0.8, 1.5), 1.2, 0.5),  // Anemonenfisch
     ];
 
-    public static FightStyle Of(FishKind kind) => All[(int)kind];
+    public static FightStyle Of(FishKind kind) => (int)kind < All.Length ? All[(int)kind] : Fishes.Get(kind).Fight!;
 }
 
 /// <summary>

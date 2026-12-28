@@ -58,6 +58,10 @@ Rentier
 	Reindeer
 Warzenschwein
 	Warthog
+Pinselohrschwein
+	Red river hog
+Taruka
+	Taruca
 Wisent
 	=
 # Kennwörter der Regeln: So heißen sie in /rule, WorldRules.Find nimmt beide

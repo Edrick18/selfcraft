@@ -1,25 +1,158 @@
+Alle anderen kann man wieder einpflanzen und in Töpfe stellen; Bienen sammeln an ihnen, außer an Schachtelhalm und Straußgras.
+	All the others can be replanted and put in pots; bees gather from them, except from horsetail and redtop grass.
 Am Süßwasser Rechtsklick füllt sie, am Meer nicht. Eine Füllung reicht 32 Sekunden Gießen.
 	A right-click on fresh water fills it, the sea does not. One filling lasts for 32 seconds of pouring.
+am Waldrand in milder Gegend
+	at the forest edge in mild country
 Am Wasser mit Rechtsklick füllen. Eine Füllung reicht 32 Sekunden.
 	Fill it at water with a right-click. One filling lasts 32 seconds.
 Auf brennende Feuerstelle, Esse oder Brenngrube gegossen, geht das Feuer aus. Auch Flammen ringsum löscht sie.
 	Poured on a burning campfire, forge or pit kiln, the fire goes out. It also puts out flames around.
+auf feuchten Wiesen und Lichtungen in milder Gegend
+	in damp meadows and clearings in mild country
+auf offenem, nicht zu nassem Land
+	on open land that is not too wet
+auf Wiesen in warmer, feuchter Gegend
+	in meadows in warm, humid country
+auf Wiesen und Lichtungen
+	in meadows and clearings
+Auf Wiesen, in Wäldern und im Gebirge stehen Blumen in Flecken einer Art. Jede hat ihr Klima: Wer eine sucht, muss dorthin, wo es so warm, so nass und so bewaldet ist, wie sie es mag.
+	Flowers grow in patches of one kind in meadows, forests and mountains. Each has its climate: to find one, go where it is as warm, as wet and as wooded as it likes.
 Aus Ton geformt; in der Brenngrube wird sie dicht.
 	Formed from clay; a pit kiln makes it watertight.
+Beifuß
+	Mugwort
+Bienen sammeln daran wie an jeder Blume
+	Bees gather from it as from any flower
+Blaue Lupine
+	Blue lupine
+Blume|Wächst
+	Flower|Grows
+Buschig, mit silbrig grünen, geschlitzten Blättern und Rispen kleiner bräunlicher Knospen.
+	Bushy, with silvery green cut leaves and sprays of small brownish buds.
 Die rechte Taste gedrückt halten gießt: Das Feld unter dem Blick (oder unter der Pflanze) wird in zwei Sekunden ganz nass, die vier daneben dreimal so langsam.
 	Holding the right button pours: the field you look at (or the one under the plant) is fully wet after two seconds, the four next to it three times as slowly.
+Dünne Halme mit lockeren, rötlichen Rispen.
+	Thin stalks with loose, reddish plumes.
+Edelweiß
+	Edelweiss
 Ein abgebrochener Brand in der Grube lässt den Ton roh.
 	A pit firing that is broken off leaves the clay raw.
+Ein flacher, wolliger, weißer Stern mit gelben Köpfchen in der Mitte.
+	A flat, woolly white star with little yellow heads in the middle.
+Ein gebogener Stängel mit hängenden blauvioletten Glocken über schmalen Blättern.
+	An arching stem with hanging violet-blue bells above narrow leaves.
+Ein hoher Stängel voller kleiner orangeroter Schalenblüten.
+	A tall stem full of small orange-red cup flowers.
+Eine hohe Kerze aus kleinen Schmetterlingsblüten über gefingerten Blättern.
+	A tall spike of small pea flowers above fingered leaves.
+Färberwaid
+	Woad
+Gegliederte grüne Halme mit dunklen Knoten und Quirlen dünner Äste, ohne Blüten.
+	Jointed green stalks with dark nodes and whorls of thin branches, without flowers.
+Geisterpfeife
+	Ghost pipe
+Geisterpfeifen zerfallen beim Abpflücken und geben nichts.
+	Ghost pipes crumble when picked and give nothing.
 Gießkanne
 	Watering can
 Gießkanne mit Wasser
 	Watering can with water
+Goldmohn
+	Golden poppy
+Goldorange Schalenblüten über fein geschlitzten, blaugrünen Blättern.
+	Golden orange cup flowers above finely cut blue-green leaves.
+Graugrüne Stängel mit runden Blättern und lockeren, blassvioletten Blütenquirlen.
+	Grey-green stems with round leaves and loose whorls of pale violet flowers.
+Hasenglöckchen
+	Bluebell
+Hoch, mit langen blaugrünen Blättern und Wolken kleiner gelber Blüten.
+	Tall, with long blue-green leaves and clouds of small yellow flowers.
+Hoch, mit lockeren Dolden aus winzigen weißen Blüten auf dünnen Strahlen.
+	Tall, with loose umbels of tiny white flowers on thin spokes.
+im kühlen, dichten Wald
+	in cool, dense forest
+im kühlen, feuchten Wald unter den Bäumen
+	under the trees in cool, damp forest
+# {0} DyeItems.PerPigment
+Im Raster zwei mit Ton: {0} Schälchen blaue Farbe
+	Two with clay in the grid: {0} bowls of blue dye
+# {0} DyeItems.PerPigment
+Im Raster zwei mit Ton: {0} Schälchen grüne Farbe
+	Two with clay in the grid: {0} bowls of green dye
+# {0} HorsetailPerBundle, {1} ReedPerBundle, {2} Poultices
+Im Raster {0} Schachtelhalme und {1} Schilfhalme: {2} Kräuterumschläge
+	In the grid, {0} horsetails and {1} reed stalks: {2} herbal poultices
+in großen Feldern auf offenen Wiesen
+	in large fields on open meadows
+in heißen, trockenen Gegenden
+	in hot, dry country
+in warmer, feuchter Gegend nahe am Wasser
+	near water in warm, humid country
+Katzenminze
+	Catmint
+Maiglöckchen
+	Lily of the valley
+Niedrig, mit vielen winzigen himmelblauen Blüten und gelbem Auge.
+	Low, with many tiny sky-blue flowers with a yellow eye.
+nur im Gebirge, in kühler Gegend
+	only in the mountains, in cool country
+Orange Kugelmalve
+	Orange globe mallow
+Orange Lupine
+	Orange lupine
+Osterglocke
+	Daffodil
 Rechte Taste halten gießt: Das Feld unter dem Blick wird in zwei Sekunden nass, die vier daneben langsamer. Löscht auch Feuer.
 	Holding the right button pours: the field you look at is wet after two seconds, the four next to it more slowly. Also puts out fire.
+Rosa Geisterpfeife
+	Pink ghost pipe
+Rote Geisterpfeife
+	Red ghost pipe
+Rote Lupine
+	Red lupine
+Rotes Straußgras
+	Redtop grass
+Schachtelhalm
+	Horsetail
+Schachtelhalm bindet man mit Schilf zum Kräuterumschlag, Färberwaid färbt blau, Maiglöckchen färben grün.
+	Horsetail bound with reed makes a herbal poultice, woad dyes blue, lily of the valley dyes green.
+Sechs gelbe Blütenblätter um eine orange Trompete, lange schmale Blätter.
+	Six yellow petals around an orange trumpet, long narrow leaves.
+sehr selten, als kleine Flecken in den Feldern der blauen und violetten Lupinen
+	very rare, as small spots within the fields of blue and purple lupines
+selten, dafür in großen Feldern auf offenen Wiesen in milder Gegend
+	rare, but in large fields on open meadows in mild country
+selten, dafür in großen Feldern im tiefen Wald
+	rare, but in large fields deep in the forest
 Sie bringt Wasser aufs Feld, auch weit weg von jedem Graben.
 	It brings water to the field, even far from any ditch.
 Ungebrannte Gießkanne
 	Unfired watering can
+Vergissmeinnicht
+	Forget-me-not
+Violette Lupine
+	Purple lupine
+Wachsbleiche Stängel mit je einer nickenden Blüte, ohne ein grünes Blatt; abgepflückt zerfällt sie.
+	Waxy pale stems, each with one nodding flower and not a single green leaf; it crumbles when picked.
+Weiße Lupine
+	White lupine
+Wiesenkerbel
+	Cow parsley
+Wildblumen
+	Wildflowers
+wo es kühl und sehr nass ist, auch in feuchten Wäldern
+	where it is cool and very wet, also in damp forests
+wo es warm und feucht ist (um 23 °C)
+	where it is warm and humid (around 23 °C)
+# {0} f.Where, {1} f.Look
+Wächst wild {0}. {1}
+	Grows wild {0}. {1}
+# {0} f.Where, {1} f.Look
+Wächst wild {0}. {1} Abgebaut gibt sie sich selbst; man kann sie wieder einpflanzen oder in Topf und Schale stellen.
+	Grows wild {0}. {1} Breaking it gives the plant itself; it can be replanted or put in a pot or bowl.
+Zwei breite Blätter und ein Bogen kleiner weißer Glöckchen.
+	Two broad leaves and an arc of small white bells.
 # {0} ItemRegistry.Get(Full).Name, {1} (s.Data + 9) / 10
 {0} (noch {1} s)
 	{0} ({1} s left)

@@ -46,7 +46,8 @@ public static class Bees
 
     /// <summary>Was Bienen Nektar gibt: die Blumen der Wiese, dazu Heidekraut und Ginster (auch in Vintage Story Blumen), sonst fände ein Korb in der Heide nichts.</summary>
     public static bool IsFlower(ushort id) =>
-        id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds || id is BlockIds.Heather or BlockIds.Broom;
+        id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds || id is BlockIds.Heather or BlockIds.Broom
+        || Content.WildFlowers.Of(id) is { Bees: true }; // Punkt 17
 
     /// <summary>So viele Blumen braucht ein Volk neben <paramref name="others"/> weiteren.</summary>
     public static int FlowersNeeded(int others) => MinFlowers + FlowersPerColony * System.Math.Max(0, others);

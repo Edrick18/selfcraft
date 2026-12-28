@@ -7,9 +7,11 @@ namespace Selfcraft.Core.Content;
 public static class OreTiles
 {
     public const int Chunk0 = 0, Chunks = 16, Ingot0 = 16, IngotEdge0 = 24, Raw0 = 32, Fired0 = 35, Wall0 = 38, Rock0 = 41, Rocks = 9, Ore0 = 50, Ores = 16,
-        PickIcon0 = Ore0 + Ores, PickIcons = 8, // Bild je Prospektierhacke, aus ihrem Körper gezeichnet
+        PickIcon0 = Ore0 + Ores, PickIcons = 9, // Bild je Prospektierhacke, aus ihrem Körper gezeichnet
         Graded0 = PickIcon0 + PickIcons, GradedCount = 15, // die fünf Erze von hier in den drei anderen Güten
-        Count = Graded0 + GradedCount;
+        Anvil0 = Graded0 + GradedCount, AnvilTiles = 12, // Bahn, Körper und Bild je Amboss des Pakets (Anvils.Kinds)
+        Kiln0 = Anvil0 + AnvilTiles, // Ziegel, Mauern und Ofentür zum Bienenkorbofen (KilnTiles)
+        Count = Kiln0 + KilnTiles.Count;
 
     private static double U(int seed, int x, int y) => Hashing.Unit(4711 + seed, x, y, 17);
 

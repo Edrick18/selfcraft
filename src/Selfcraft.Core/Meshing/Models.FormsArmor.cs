@@ -48,8 +48,8 @@ public static partial class Models
     /// <summary>Der Abstand vom Rand einer Reihe von <paramref name="n"/> Stücken (für Muster, die links und rechts gleich sein sollen).</summary>
     private static int AfRank(int i, int n) => i < n - 1 - i ? i : n - 1 - i;
 
-    /// <summary>Welches der vier Metalle (Kupfer 0, Bronze 1, Eisen 2, Stahl 3) der Stoff ist; sonst 0.</summary>
-    private static int AfMetal(ArmorStuff s) => s >= ArmorStuff.Copper && s <= ArmorStuff.Steel ? (int)s - (int)ArmorStuff.Copper : 0;
+    /// <summary>Welches der Metalle (Kupfer 0, Bronze 1, Eisen 2, Stahl 3, Wismutbronze 4) der Stoff ist; sonst 0.</summary>
+    private static int AfMetal(ArmorStuff s) => ArmorParts.MetalOf(s) is { } m ? Array.IndexOf(ArmorParts.AllMetals, m) : 0;
 
     /// <summary>Die Fläche der Bauart: gesteppt, Ringgeflecht, Platte, Schuppen, Lamellen, Brigantine, Leder.</summary>
     private static int AfSurface(ArmorForm form, ArmorStuff stuff) => form switch

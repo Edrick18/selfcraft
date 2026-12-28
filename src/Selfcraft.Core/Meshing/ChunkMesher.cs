@@ -224,6 +224,7 @@ public static partial class ChunkMesher
                         AddFace(opaque, region, x, y, z, f, def, liquidTop: false, pos: pos, climate: climate);
                     }
                     if (sides is null && def.Material == BlockMaterial.Leaves) AddLeafTufts(opaque, region, x, y, z, def, pos, far);
+                    if (sides is null && !far && Content.TrophyIds.IsHay(def.Id)) AddHayDressing(opaque, region, x, y, z, def.Id, pos); // Paket Deko
                     if (!far && def.TileTop == BlockRegistry.TileGrassTop)
                     {
                         firstFringe = opaque.VertexCount;
@@ -531,7 +532,8 @@ public static partial class ChunkMesher
 
     /// <summary>Teil 6: Gräser, die je Block verschieden hoch und gedreht stehen (hohes und geschnittenes Gras).</summary>
     public static bool IsGrassLike(BlockDef def) => def.Id is BlockIds.TallGrass or BlockIds.TallGrassCut or BlockIds.Fern
-        or >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds; // Teil 11: Farn und Blumen wie Gras verschieden hoch und gedreht
+        or >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds // Teil 11: Farn und Blumen wie Gras verschieden hoch und gedreht
+        or >= Content.WildFlowers.First and < Content.WildFlowers.First + Content.WildFlowers.Count;
 
     /// <summary>Wie stark Laub im Wind schwingt; Pflanzen schwingen nach der Höhe über ihrem Fuß bis <see cref="PlantWind"/>.</summary>
     public const float LeafWind = 0.3f, PlantWind = 1f;
@@ -707,6 +709,7 @@ public static partial class ChunkMesher
         int tile = f == 0 ? def.TileTop : f == 1 ? def.TileBottom : def.TileSide;
         int laid = 0; // liegender Stamm: Ringe an den Enden, die Rinde längs
         if (LaidLogs.Lies(def.Id)) (tile, laid) = LaidLogs.Face(def.Id, f);
+        else if (Content.TrophyIds.IsLaidHay(def.Id)) (tile, laid) = Content.TrophyIds.HayFace(def, f); // Paket Deko
         // Grafik-Plan, Teil 34: Seite einer einblockhohen Grasstufe (davor eins tiefer wieder Gras) ganz bewachsen
         bool sward = false; // Moos, Heide, dürres Gras: ihre Stufen sind ebenso bewachsen, in der eigenen Farbe
         if (face.Ny == 0 && BlockIds.IsTurf(def.Id) && BlockIds.IsLandCover(region.Blocks[I(x + face.Nx, y - 1, z + face.Nz)]))

@@ -63,7 +63,9 @@ public static class CartridgeTests
         // jeder Block, der diese Werkstatt ist und den man bauen kann: Am kupfernen Amboss fängt es an, nicht am eisernen
         var stations = Recipes.All.Select(r => r.Output.Id).Concat(Forging.All.Select(f => f.Output.Id)).Concat(ItemCatalog.Processes().Select(p => p.Output))
             .Where(BlockRegistry.Exists).Distinct().ToLookup(id => ContainerRules.KindOf(id));
-        foreach (var r in CraftBook.All) all.Add(new(r.Output, [.. r.Needs.Select(n => n.Variants)], [], "Raster"));
+        // Schmuck mit dem Meißel zu zerlegen (Paket Deco) ist Wiederverwertung eines Fundstücks, kein Herstellungsweg
+        foreach (var r in CraftBook.All.Where(r => !r.Needs.Any(n => n.Variants.Any(Selfcraft.Core.Content.DecoJewels.Is))))
+            all.Add(new(r.Output, [.. r.Needs.Select(n => n.Variants)], [], "Raster"));
         foreach (var p in ItemCatalog.Processes().Where(p => p.Station != ContainerKind.WeaponBench && MachineTools.ToolOf(p.Station) is null))
             all.Add(new(p.Output, [Any(p.Input), .. p.Needs == 0 ? Array.Empty<ushort[]>() : [Any(p.Needs)], .. p.Extra == 0 ? Array.Empty<ushort[]>() : [Any(p.Extra)]], p.StationBlock == 0 ? [] : [.. stations[p.Station].Append(p.StationBlock).Distinct()], p.StationName));
         foreach (var plan in WeaponBench.Plans) all.Add(new(plan.Output, [.. plan.Parts.Select(p => Any(p.Item))], [BlockIds.WeaponBench], "Waffenbank"));
@@ -161,7 +163,8 @@ public static class CartridgeTests
         foreach (ushort id in GunItems.All.Select(g => g.Item).Concat(GunParts.Ids).Concat(Calibers.All.Select(a => a.Item))) Down(id);
         Console.WriteLine($"    Rohstoffe: {string.Join(", ", raw.Select(Name).Order())}");
         var rng = new Random(5);
-        var tools = ItemRegistry.All.Where(d => d.Tool is not null).GroupBy(d => d.Tool!.Kind).Select(g => g.Last().Tool).Append(null).ToList();
+        // je Art das beste Werkzeug, sonst geben Golderz und Chromit nichts
+        var tools = ItemRegistry.All.Where(d => d.Tool is not null).GroupBy(d => d.Tool!.Kind).Select(g => g.MaxBy(d => d.Tool!.Tier)!.Tool).Append(null).ToList();
         var found = BlockRegistry.All.SelectMany(b => tools.SelectMany(t => Enumerable.Range(0, 4).SelectMany(_ => BlockDrops.Roll(b.Id, t, rng)))).Select(s => s.Id)
             .Concat(Creatures.All.SelectMany(c => c.Drops.Select(d => d.Item))).Concat(Panning.Table.Select(p => p.Item)).ToHashSet();
         // Asche bleibt vom Feuer, Kristalle liegen in den Höhlen

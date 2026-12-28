@@ -261,8 +261,8 @@ Glasgemenge (je {0}), nur allein und nur in der Esse heiß genug.
 	Glass mix ({0} each), only by itself, and only the forge is hot enough.
 Bronze mischen
 	Mixing bronze
-Es gibt zwei Wege, und beide geben dieselbe Bronze:
-	There are two ways, and both give the same bronze:
+Zinn gibt Bronze, Zink mit Wismut gibt Wismutbronze:
+	Tin gives bronze, zinc with bismuth gives bismuth bronze:
 Bronze aus
 	Bronze from
 Anteile
@@ -285,8 +285,8 @@ Kupfer, Zink und Wismut
 {0} Kupferbrocken, {1} Zinkblende, {2} Wismutglanz
 	{0} copper chunks, {1} sphalerite, {2} bismuthinite
 # {0} Degrees(Heat.MeltPoint(Metal.Copper))
-Die Mischung braucht die Hitze des Kupfers ({0}). Zinkblende oder Wismutglanz allein geben eigene Barren, zusammen ohne Kupfer geht es nicht.
-	The mix needs the heat of copper ({0}). Sphalerite or bismuthinite alone give their own ingots; together they do not work without copper.
+Die Mischung braucht die Hitze des Kupfers ({0}). Zinkblende oder Wismutglanz allein geben eigene Barren, zusammen ohne Kupfer geht es nicht. Barren, Bleche und Nägel aus Wismutbronze taugen im Raster auch, wo Bronze verlangt ist.
+	The mix needs the heat of copper ({0}). Sphalerite or bismuthinite alone give their own ingots; together they do not work without copper. Ingots, plates and nails of bismuth bronze also work in the grid wherever bronze is asked for.
 Messing mischen
 	Mixing brass
 # {0} MachiningItems.BrassNote
@@ -315,8 +315,17 @@ Kupfer, Zinn, Blei, Bronze, Gold: Barren. Gusseisen: Roheisen
 	Copper, tin, lead, bronze, gold: ingot. Cast iron: pig iron
 Spitzhacke, Beil, Schaufel, Hacke, Messer, Schwert, Hammer
 	Pickaxe, axe, shovel, hoe, knife, sword, hammer
-Kupfer, Bronze: das Werkzeug
-	Copper, bronze: the tool
+Kupfer, Bronze: der Kopf
+	Copper, bronze: the head
+Kupfer, die Bronzen, Gold, Silber: der Kopf
+	Copper, the bronzes, gold, silver: the head
+Kupfer, Bronze, Wismutbronze: der Kopf
+	Copper, bronze, bismuth bronze: the head
+# {0} Forging.PlateletsPerIngot
+Kupfer, Bronze, Wismutbronze: {0} Bund Metallplättchen
+	Copper, bronze, bismuth bronze: {0} bundles of metal plates
+die drei Bronzen: der Kopf des Hammerwerks
+	the three bronzes: the head of the trip hammer
 Kupfer, Bronze: der Amboss
 	Copper, bronze: the anvil
 Topf, Zahnrad, Rohr
@@ -365,10 +374,20 @@ Kupfer, Bronze, Eisen
 # {0} Casting.AnvilUnits
 aus Bronze gegossen ({0} Einheiten)
 	cast from bronze ({0} units)
+# {0} Casting.AnvilUnits
+aus Wismutbronze gegossen ({0} Einheiten)
+	cast from bismuth bronze ({0} units)
+# {0} Casting.AnvilUnits
+aus Schwarzbronze gegossen ({0} Einheiten)
+	cast from black bronze ({0} units)
 auch Stahl und Blasenstahl
 	steel and blister steel too
 Unter- und Oberteil am Bronzeamboss schmieden (je 5 Eisenbarren), mit Pottasche oder 2 Holzasche und dem Hammer im Herstellraster verschweißen
 	Forge base and top on a bronze anvil (5 iron ingots each), weld them in the crafting grid with potash or 2 wood ash and the hammer
+wie der Eisenamboss aus zwei Teilen Meteoreisen, am Eisenamboss geschmiedet
+	like the iron anvil, from two parts of meteoric iron forged on an iron anvil
+wie der Eisenamboss aus zwei Teilen Stahl, am Eisenamboss geschmiedet
+	like the iron anvil, from two parts of steel forged on an iron anvil
 Der Amboss stellt sich quer zu deinem Blick auf, das Horn zeigt nach rechts.
 	The anvil is placed across your line of sight, with the horn pointing to the right.
 Rechtsklick öffnet die Esse. Brennstoff ist Holzkohle, Koks, Braunkohle, Steinkohle oder Anthrazit.
@@ -487,16 +506,19 @@ Rennofen: Eisen
 Den Rennofen hinstellen und genau einen Rennofen-Kamin direkt oben auf ihn setzen. Ohne Kamin zieht er nicht.
 	Place the bloomery and put exactly one bloomery chimney directly on top of it. It does not draw without a chimney.
 # {0} HandFed.Many
-Rechtsklick legt hinein, was du in der Hand hast: Eisenerzbrocken, die Sorten auch gemischt, und Holzkohle (Steinkohle und Koks nimmt er nicht). Mit Strg sind es {0} auf einmal.
-	Right-click puts in what you are holding: iron ore chunks, the kinds mixed if you like, and charcoal (it does not take hard coal or coke). With Ctrl it is {0} at a time.
+Rechtsklick legt hinein, was du in der Hand hast: Eisenerzbrocken, die Sorten auch gemischt, und Brennstoff: Holzkohle, Koks, Steinkohle oder Anthrazit (Braunkohle ist nicht heiß genug). Mit Strg sind es {0} auf einmal.
+	Right-click puts in what you are holding: iron ore chunks, the kinds mixed if you like, and fuel: charcoal, coke, hard coal or anthracite (lignite is not hot enough). With Ctrl it is {0} at a time.
 Mit Feuerbohrer oder Fackel anzünden.
 	Light it with a fire drill or torch.
 # {0} Smithing.OrePerBloom, {1} Smithing.MaxBlooms, {2} HearthView.FullOre, {3} HearthView.FullCoal
-Je Luppe {0} Eisenerzbrocken und 1 Holzkohle, höchstens {1} Luppen je Brand. Mehr als {2} Brocken und {3} Holzkohle nimmt er nicht.
-	Each bloom takes {0} iron ore chunks and 1 charcoal, at most {1} blooms per firing. It does not take more than {2} chunks and {3} charcoal.
+Je Luppe {0} Eisenerzbrocken und 1 Stück Brennstoff, höchstens {1} Luppen je Brand. Mehr als {2} Brocken und {3} Stück Brennstoff nimmt er nicht.
+	Each bloom takes {0} iron ore chunks and 1 piece of fuel, at most {1} blooms per firing. It does not take more than {2} chunks and {3} pieces of fuel.
 # {0} Smithing.BloomHours:0
-Ein Brand dauert {0} Spielstunden. Erz und Kohle werden beim Anzünden genommen, nachlegen geht nicht. Wie lange es noch dauert, steht da, wenn du ihn anschaust.
-	One firing takes {0} game hours. The ore and charcoal are used up when you light it, and you cannot add more. Look at it to see how long it still takes.
+Ein Brand dauert {0} Spielstunden. Erz und Brennstoff werden beim Anzünden genommen, nachlegen geht nicht. Wie lange es noch dauert, steht da, wenn du ihn anschaust.
+	One firing takes {0} game hours. The ore and fuel are used up when you light it, and you cannot add more. Look at it to see how long it still takes.
+# {0} Content.GlazeIds.QuartzPerMelt, {1} Content.GlazeIds.GlassPerMelt
+Statt Erz nimmt er auch Quarz einer Sorte: Je {0} Quarz und 1 Stück Brennstoff werden {1} Blöcke Glas.
+	Instead of ore it also takes quartz of one kind: every {0} quartz and 1 piece of fuel become {1} glass blocks.
 Die leere Hand nimmt zuerst die Luppen, dann übriges Erz und Kohle. Die Luppen sind heiß: mit Zange nehmen, in der Esse erhitzen und am Bronze- oder Eisenamboss (oder im Hammerwerk) zum Eisenbarren schmieden.
 	Your empty hand takes the blooms first, then leftover ore and charcoal. The blooms are hot: take them with tongs, heat them in the forge and forge them into iron ingots on a bronze or iron anvil (or in the trip hammer).
 Zementationsofen: Stahl

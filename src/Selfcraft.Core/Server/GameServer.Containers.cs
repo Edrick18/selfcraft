@@ -81,7 +81,7 @@ public sealed partial class GameServer
         WakeRuinChest(pos); // eine alte Truhe wird beim ersten Öffnen gefüllt und zur gewöhnlichen Truhe
         if (ContainerAt(pos) is not { } c || c.Kind == ContainerKind.CastingMold) return;
         if (c.Kind is ContainerKind.PitKiln or ContainerKind.GroundStorage or ContainerKind.FirepitBuild or ContainerKind.FirewoodPile
-            or ContainerKind.CharcoalPile or ContainerKind.MoldRack || HandFed.Is(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
+            or ContainerKind.CharcoalPile or ContainerKind.MoldRack or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.BeehiveKiln or ContainerKind.ScrewLift || HandFed.Is(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
         if (c.Kind == ContainerKind.Coffin && CoffinCovered(c.Pos))
         {
             Reply(s, CoffinInfo(c)); // unter Deckeln kommt man an nichts heran, auch nicht mit bloßem Benutzungsrecht
@@ -138,6 +138,7 @@ public sealed partial class GameServer
             } : c.Kind == ContainerKind.Campfire ? TickCampfire(c, dt) : stove ? TickStove(c, dt) : !c.Lit ? false : c.Kind switch
             {
                 ContainerKind.PitKiln => TickKiln(c, dt),
+                ContainerKind.BeehiveKiln => TickBeehive(c, dt),
                 ContainerKind.FirewoodPile => TickPile(c, dt),
                 ContainerKind.Smelter => TickSmelter(c, dt),
                 ContainerKind.Bloomery => TickBloomery(c, dt),
@@ -201,6 +202,7 @@ public sealed partial class GameServer
             return;
         }
         if (c.Kind == ContainerKind.Coffin) QuenchCoffins(pos); // die andere Hälfte brennt nicht allein weiter
+        if (c.Kind == ContainerKind.BeehiveKiln) QuenchKiln(pos); // ohne Tür glühen die Klappen nicht weiter
         if (c.Kind == ContainerKind.CastingMold) DropCast(c); // zuerst: Der Guss fällt heraus, sein Inhalt ist kein Gegenstand
         foreach (var stack in c.Slots) if (!stack.IsEmpty && !Barrels.IsLiquid(stack.Id)) DropFromBlock(pos, Baking.Taken(stack)); // Flüssigkeit läuft aus
         foreach (var stack in c.Spill ?? []) DropFromBlock(pos, stack);

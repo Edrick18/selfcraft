@@ -56,9 +56,9 @@ public static class ExploreLoot
     /// <summary>Besondere Funde eines Krugs, jeder mit eigener Aussicht.</summary>
     private static (ushort Item, double Chance)[] Specials(JarKind kind) => kind switch
     {
-        JarKind.Supply => [(ExploreIds.TreasureMap, 0.04)],
+        JarKind.Supply => [(ExploreIds.TreasureMap, 0.04), .. DecoJewels.SupplyLoot],
         JarKind.Craft => [(ExploreIds.GliderPlan, 0.06)],
-        JarKind.Treasure => [(ExploreIds.TreasureMap, 0.35), (ExploreIds.GliderPlan, 0.2), (ExploreIds.ResonanceCore, 0.1)],
+        JarKind.Treasure => [(ExploreIds.TreasureMap, 0.35), (ExploreIds.GliderPlan, 0.2), (ExploreIds.ResonanceCore, 0.1), .. DecoJewels.TreasureLoot],
         JarKind.Tech => [(ExploreIds.ResonanceCore, 0.55), (ExploreIds.GliderPlan, 0.1), (ExploreIds.TreasureMap, 0.15)],
         _ => [],
     };

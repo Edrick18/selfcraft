@@ -98,8 +98,6 @@ public static class GlazingItems
 
         ushort glass = ItemIds.Glass, boards = Items.Recipes.AnyBoard, stick = ItemIds.Stick;
         yield return R(1300, ItemIds.GlassBatch, 4, "##", (BlockIds.Sand, 3), (ItemIds.WoodAsh, 1));
-        // wie in Vintage Story aus Quarz: vier Quarz geben vier Gemenge, also zwei Scheiben Glas
-        yield return R(1308, ItemIds.GlassBatch, 4, "##/##", (ItemIds.Quartz, 1), (ItemIds.Quartz, 1), (ItemIds.Quartz, 1), (ItemIds.Quartz, 1));
         // wie in Vintage Story in Blei gefasst: ein Glasblock, ein Bleibarren und vier Bretter geben vier Scheiben
         yield return R(1301, Glazing.Pane, 4, "###/_#_/#_#", (boards, 1), (ItemIds.LeadIngot, 1), (boards, 1), (Glazing.Block, 1), (boards, 1), (boards, 1));
         yield return R(1302, Glazing.Block, 1, "##", (glass, 2), (glass, 2));
@@ -113,9 +111,9 @@ public static class GlazingItems
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>
     public static string Help(ushort id) => id switch
     {
-        ItemIds.Glass => $"Aus Glasgemenge (Sand und Holzasche oder Quarz): im Tiegel in der Esse schmelzen und in die Gussform (Scheibe) gießen, später im Elektroofen. Für Fenster, Dächer und Geräte",
+        ItemIds.Glass => $"Aus Glasgemenge (Sand und Holzasche): im Tiegel in der Esse schmelzen und in die Gussform (Scheibe) gießen, später im Elektroofen. Für Fenster, Dächer und Geräte",
         ItemIds.GoldIngot => $"Aus {GoldOrePerIngot} Golderzbrocken oder {NuggetsPerIngot} Goldnuggets: im Tiegel schmelzen und in die Barrenform gießen, später im Elektroofen. Weich als Werkzeug, leitet aber sehr gut",
-        ItemIds.GlassBatch => $"Drei Teile Sand und ein Teil Holzasche, oder vier Quarz. {BatchesPerPane} geben im Tiegel eine Scheibe Glas",
+        ItemIds.GlassBatch => $"Drei Teile Sand und ein Teil Holzasche. {BatchesPerPane} geben im Tiegel eine Scheibe Glas",
         ItemIds.RawPaneMold => "Aus Ton geformt, in der Brenngrube wird daraus die Gussform (Scheibe)",
         ItemIds.PaneMold => "Eine breite, flache Wanne aus gebranntem Ton, nur für Glas",
         ItemIds.GoldOre => "Golderz im Quarzgang abbauen: tief im Gestein, selten, nur mit einer Spitzhacke ab Eisen",

@@ -14,6 +14,7 @@ public static partial class Models
     [
         ItemIds.LeatherGloves, ItemIds.FurMittens, ItemIds.Parka, ItemIds.LinenCape, ItemIds.Poncho, ItemIds.FurWrap, ItemIds.FaceCloth, ItemIds.SnowMask,
         ItemIds.BrownBearPelt, ItemIds.BlackBearPelt, ItemIds.PolarBearPelt, ItemIds.BrownBearPiece, ItemIds.BlackBearPiece, ItemIds.PolarBearPiece,
+        ItemIds.PandaPelt, ItemIds.SunBearPelt, ItemIds.PandaPiece, ItemIds.SunBearPiece, // Paket Wildlife
     ];
 
     /// <summary>Die Fell- und Holzteile: die Gestalt des Leders oder der Lamellen aus Kupfer, mit den Flächen von Fell und Holz.</summary>
@@ -27,8 +28,14 @@ public static partial class Models
         }
         if (p.Form == ArmorForm.Pelt)
         {
-            int fur = p.Stuff switch { ArmorStuff.PolarBear => F.PolarPelt, ArmorStuff.BlackBear => F.BlackPelt, _ => F.BrownPelt };
-            return Resurfaced(ArmorPartForm(p with { Form = ArmorForm.Leather, Stuff = ArmorStuff.Leather }), (F.Leather, fur), (F.Burnish, F.PeltSkin), (F.Brass, F.Bone));
+            int fur = p.Stuff switch
+            {
+                ArmorStuff.PolarBear => F.PolarPelt, ArmorStuff.BlackBear => F.BlackPelt, ArmorStuff.SunBear => F.SunPelt,
+                ArmorStuff.PandaBear => p.Spot is ArmorSpot.Helm or ArmorSpot.Chest ? F.PandaPelt : F.BlackPelt, _ => F.BrownPelt, // der Panda hat schwarze Arme und Beine
+            };
+            // beim Sonnenbären säumt das helle Fell, beim Panda die jeweils andere Farbe (sonst sähe sein schwarzes Stück aus wie Schwarzbär)
+            int edge = p.Stuff == ArmorStuff.SunBear ? F.SunPatch : p.Stuff == ArmorStuff.PandaBear ? (fur == F.BlackPelt ? F.PandaPelt : F.BlackPelt) : F.PeltSkin;
+            return Resurfaced(ArmorPartForm(p with { Form = ArmorForm.Leather, Stuff = ArmorStuff.Leather }), (F.Leather, fur), (F.Burnish, edge), (F.Brass, F.Bone));
         }
         return Resurfaced(ArmorPartForm(p with { Stuff = ArmorStuff.Copper }), (F.Lamella, F.Wood), (F.Bright, F.Wood), (F.Shadow, F.WoodDark),
             (F.Plate, F.Wood), (F.Brass, F.WoodDark));
@@ -81,6 +88,10 @@ public static partial class Models
         else if (id == ItemIds.BrownBearPiece) PeltPieces(b, F.BrownPelt);
         else if (id == ItemIds.BlackBearPiece) PeltPieces(b, F.BlackPelt);
         else if (id == ItemIds.PolarBearPiece) PeltPieces(b, F.PolarPelt);
+        else if (id == ItemIds.PandaPelt) PandaPeltShape(b);
+        else if (id == ItemIds.SunBearPelt) SunPeltShape(b);
+        else if (id == ItemIds.PandaPiece) PeltPieces(b, F.PandaPelt, F.BlackPelt);
+        else if (id == ItemIds.SunBearPiece) PeltPieces(b, F.SunPelt, F.SunPatch);
         else return false;
         return true;
     }
@@ -203,29 +214,45 @@ public static partial class Models
         b.Box(-2.0f, 2.0f, -3.6f, -2.2f, 3.5f, 4.1f, F.Linen);
     }
 
-    /// <summary>Ein Bärenpelz, ausgebreitet: Leib, vier Läufe, Halslappen, am Rand die helle Haut.</summary>
-    private static void PeltShape(ArmorFormBuilder b, int fur)
+    /// <summary>Pandapelz: weiß, Läufe und Ohren schwarz, quer über die Schultern ein schwarzer Sattel.</summary>
+    private static void PandaPeltShape(ArmorFormBuilder b)
     {
+        PeltShape(b, F.PandaPelt, F.BlackPelt);
+        b.Box(-4.05f, 4.05f, 0.6f, 1.0f, 1.2f, 3.4f, F.BlackPelt);
+    }
+
+    /// <summary>Sonnenbärenpelz: fast schwarz, am Hals der helle Halbmond.</summary>
+    private static void SunPeltShape(ArmorFormBuilder b)
+    {
+        PeltShape(b, F.SunPelt);
+        b.Box(-1.5f, 1.5f, 1.2f, 1.6f, 4.1f, 4.8f, F.SunPatch);
+        b.Pair(1.0f, 1.8f, 1.2f, 1.6f, 4.8f, 5.3f, F.SunPatch);
+    }
+
+    /// <summary>Ein Bärenpelz, ausgebreitet: Leib, vier Läufe, Halslappen, am Rand die helle Haut. <paramref name="limbs"/>: eigenes Fell für Läufe und Ohren.</summary>
+    private static void PeltShape(ArmorFormBuilder b, int fur, int limbs = -1)
+    {
+        if (limbs < 0) limbs = fur;
         int skin = F.PeltSkin;
         b.Box(-4.0f, 4.0f, -0.5f, 0.6f, -4.6f, 4.0f, fur);
         b.Box(-4.4f, 4.4f, -0.9f, -0.5f, -5.0f, 4.4f, skin);
         foreach (int side in new[] { -1, 1 })
         {
             float x = side * 4.9f;
-            b.Turn(x - 1.6f, x + 1.6f, -0.45f, 0.5f, 1.9f, 4.4f, fur, 0, side * 32, 0);     // Vorderläufe
-            b.Turn(x - 1.6f, x + 1.6f, -0.4f, 0.45f, -5.0f, -2.5f, fur, 0, -side * 32, 0);  // Hinterläufe
+            b.Turn(x - 1.6f, x + 1.6f, -0.45f, 0.5f, 1.9f, 4.4f, limbs, 0, side * 32, 0);     // Vorderläufe
+            b.Turn(x - 1.6f, x + 1.6f, -0.4f, 0.45f, -5.0f, -2.5f, limbs, 0, -side * 32, 0);  // Hinterläufe
         }
         b.Box(-2.0f, 2.0f, -0.45f, 1.2f, 4.0f, 6.4f, fur);                                   // Hals und Kopfhaut
-        b.Pair(1.0f, 2.0f, 1.2f, 2.0f, 5.4f, 6.2f, fur);                                     // Ohren
+        b.Pair(1.0f, 2.0f, 1.2f, 2.0f, 5.4f, 6.2f, limbs);                                   // Ohren
         b.Box(-0.8f, 0.8f, -0.4f, 0.4f, -6.2f, -4.6f, fur);                                  // Stummelschwanz
     }
 
-    /// <summary>Zugeschnittene Fellstücke: drei Lappen versetzt übereinander, mit Zwirn zusammengebunden.</summary>
-    private static void PeltPieces(ArmorFormBuilder b, int fur)
+    /// <summary>Zugeschnittene Fellstücke: drei Lappen versetzt übereinander, mit Zwirn zusammengebunden. <paramref name="middle"/>: Fell des mittleren Lappens.</summary>
+    private static void PeltPieces(ArmorFormBuilder b, int fur, int middle = -1)
     {
         b.Mid(4.2f, -2.0f, -0.9f, -3.2f, 3.0f, fur);
         b.Mid(4.25f, -2.35f, -2.0f, -3.25f, 3.05f, F.PeltSkin);
-        b.Mid(3.5f, -0.9f, 0.2f, -2.6f, 3.4f, fur);
+        b.Mid(3.5f, -0.9f, 0.2f, -2.6f, 3.4f, middle < 0 ? fur : middle);
         b.Mid(2.8f, 0.2f, 1.3f, -3.4f, 2.4f, fur);
         b.Mid(0.5f, -2.45f, 1.6f, -3.65f, -3.3f, F.Twine);
         b.Mid(0.5f, -2.45f, 1.6f, 3.3f, 3.65f, F.Twine);

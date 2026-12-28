@@ -45,18 +45,44 @@ public sealed record MountLeaveMsg() : ContentMsg
     protected override void WriteBody(BinaryWriter w) { }
 }
 
-/// <summary>An alle, die das Tier sehen: was es trägt und wer darauf sitzt (0: niemand).</summary>
-public sealed record MountStateMsg(int Entity, Tack Tack, int Rider) : ContentMsg
+/// <summary>An alle, die das Tier sehen: was es trägt, wer darauf sitzt, wer hinten mitreitet (0: niemand) und welche Satteldecke (0: keine, <see cref="Content.DecoBlankets.Code"/>).</summary>
+public sealed record MountStateMsg(int Entity, Tack Tack, int Rider, int Passenger, byte Blanket = 0) : ContentMsg
 {
     public const byte Number = 5;
     public override ContentId Pack => ContentId.Riding;
     public override byte Kind => Number;
-    protected override void WriteBody(BinaryWriter w) { w.Write(Entity); w.Write((byte)Tack); w.Write(Rider); }
-    public static MountStateMsg Read(BinaryReader r) => new(r.ReadInt32(), (Tack)r.ReadByte(), r.ReadInt32());
+    protected override void WriteBody(BinaryWriter w) { w.Write(Entity); w.Write((ushort)Tack); w.Write(Rider); w.Write(Passenger); w.Write(Blanket); }
+    public static MountStateMsg Read(BinaryReader r) => new(r.ReadInt32(), (Tack)r.ReadUInt16(), r.ReadInt32(), r.ReadInt32(), r.ReadByte());
 }
 
-/// <summary>An den Reiter: Er sitzt jetzt auf <paramref name="Entity"/> (0: abgestiegen); <paramref name="Wild"/>: Es geht mit ihm durch.</summary>
-public sealed record MountSeatMsg(int Entity, bool Wild, Vec3d Position, float Yaw) : ContentMsg
+/// <summary>Vom Spieler: die Knochenflöte blasen.</summary>
+public sealed record MountCallMsg() : ContentMsg
+{
+    public const byte Number = 7;
+    public override ContentId Pack => ContentId.Riding;
+    public override byte Kind => Number;
+    protected override void WriteBody(BinaryWriter w) { }
+}
+
+/// <summary>An den Besitzer: wo sein Reittier steht (<paramref name="Has"/> false: Er hat keines).</summary>
+public sealed record MountMarkMsg(bool Has, float X, float Z) : ContentMsg
+{
+    public const byte Number = 8;
+    public override ContentId Pack => ContentId.Riding;
+    public override byte Kind => Number;
+    protected override void WriteBody(BinaryWriter w) { w.Write(Has); w.Write(X); w.Write(Z); }
+    public static MountMarkMsg? Read(BinaryReader r)
+    {
+        var m = new MountMarkMsg(r.ReadBoolean(), r.ReadSingle(), r.ReadSingle());
+        return float.IsFinite(m.X) && float.IsFinite(m.Z) ? m : null;
+    }
+}
+
+/// <summary>
+/// An den Reiter: Er sitzt jetzt auf <paramref name="Entity"/> (0: abgestiegen); <paramref name="Wild"/>: Es geht mit ihm durch,
+/// <paramref name="Behind"/>: Er sitzt hinten auf dem Sozius-Sitz und lenkt nicht.
+/// </summary>
+public sealed record MountSeatMsg(int Entity, bool Wild, bool Behind, Vec3d Position, float Yaw) : ContentMsg
 {
     public const byte Number = 6;
     public override ContentId Pack => ContentId.Riding;
@@ -66,9 +92,10 @@ public sealed record MountSeatMsg(int Entity, bool Wild, Vec3d Position, float Y
     {
         w.Write(Entity);
         w.Write(Wild);
+        w.Write(Behind);
         w.Write(Position.X); w.Write(Position.Y); w.Write(Position.Z);
         w.Write(Yaw);
     }
 
-    public static MountSeatMsg Read(BinaryReader r) => new(r.ReadInt32(), r.ReadBoolean(), new Vec3d(r.ReadDouble(), r.ReadDouble(), r.ReadDouble()), r.ReadSingle());
+    public static MountSeatMsg Read(BinaryReader r) => new(r.ReadInt32(), r.ReadBoolean(), r.ReadBoolean(), new Vec3d(r.ReadDouble(), r.ReadDouble(), r.ReadDouble()), r.ReadSingle());
 }

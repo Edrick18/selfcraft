@@ -75,29 +75,7 @@ public sealed class ClothingPack : ContentPack
         foreach (var bear in Bears)
             yield return new Recipe(n++, new ItemStack(bear.Piece, PiecesPerPelt), [bear.Pelt], ToolKind.Knife) { Shape = "T#" };
 
-        // Rüstungsteile: je Stelle dieselbe Lage wie bei Polster und Leder, mit Zwirn
-        (ArmorSpot Spot, string Lay, int Wood, int Pieces)[] spots =
-        [
-            (ArmorSpot.Helm, "_M_/z_z", 4, 4),
-            (ArmorSpot.Chest, "z_z/_M_", 8, 4),
-            (ArmorSpot.Shoulders, "zMz", 2, 1),
-            (ArmorSpot.UpperArms, "M/z/z", 2, 1),
-            (ArmorSpot.Forearms, "z__/_M_/__z", 2, 1),
-            (ArmorSpot.Thighs, "Mz/z_", 4, 2),
-            (ArmorSpot.Knees, "z_/_M/z_", 2, 1),
-            (ArmorSpot.Shins, "M_/z_/_z", 3, 1),
-        ];
-
-        static Recipe Laid(int id, ushort part, string lay, params (char Mark, ushort Item, int Count)[] goods)
-        {
-            var cells = lay.Where(char.IsLetter).Select(c => goods.Single(g => g.Mark == c)).ToArray();
-            return new(id, new ItemStack(part, 1), [.. cells.Select(c => c.Item)])
-            {
-                Shape = string.Concat(lay.Select(c => char.IsLetter(c) ? '#' : c)),
-                Amounts = cells.All(c => c.Count == 1) ? null : [.. cells.Select(c => c.Count)],
-            };
-        }
-
+        var spots = Spots;
         n = FirstRecipe + 30;
         // Holzlamellen kosten wie in Vintage Story Brennholz, Felle und Harz (Kopf 5/2/1, Rumpf 14/4/1, Beine 10/4/1): auf Helm, Brust, Unterarmen, Oberschenkeln
         // und Schienbeinen bindet Rohfell statt Zwirn, je ein Klumpen Harz kommt in Helm, Brust und Oberschenkel
@@ -113,14 +91,45 @@ public sealed class ClothingPack : ContentPack
         yield return new Recipe(n++, new ItemStack(ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Makeshift, ArmorStuff.Wood), 1),
             [ItemIds.DryGrass, ItemIds.Rope, fw, fw, fw, fw, fw, fw], ToolKind.Knife) { Shape = "#T#/###/###", Amounts = [9, 3, 2, 3, 2, 2, 3, 2] };
         n = FirstRecipe + 50;
-        var stuffs = ArmorParts.Bears;
+        var stuffs = ArmorParts.NorthernBears; // Panda und Sonnenbär: Paket Wildlife
         for (int bear = 0; bear < stuffs.Length; bear++)
-            foreach (var s in spots)
-            {
-                // Haube und Harnisch brauchen Knochen als Halt (Vintage Story)
-                string lay = s.Spot == ArmorSpot.Helm ? "_M_/b_z" : s.Spot == ArmorSpot.Chest ? "bMb/z_z" : s.Lay;
-                yield return Laid(n++, ArmorParts.Id(s.Spot, ArmorForm.Pelt, stuffs[bear]), lay, ('M', Bears[bear].Piece, s.Pieces), ('z', cord, 1), ('b', ItemIds.Bone, 1));
-            }
+        {
+            foreach (var r in PeltRecipes(n, stuffs[bear], Bears[bear].Piece)) yield return r;
+            n += spots.Length;
+        }
+    }
+
+    /// <summary>Die Rüstungsteile: je Stelle dieselbe Lage wie bei Polster und Leder, mit Zwirn; dazu Brennholz und Fellstücke je Stelle.</summary>
+    private static readonly (ArmorSpot Spot, string Lay, int Wood, int Pieces)[] Spots =
+    [
+        (ArmorSpot.Helm, "_M_/z_z", 4, 4),
+        (ArmorSpot.Chest, "z_z/_M_", 8, 4),
+        (ArmorSpot.Shoulders, "zMz", 2, 1),
+        (ArmorSpot.UpperArms, "M/z/z", 2, 1),
+        (ArmorSpot.Forearms, "z__/_M_/__z", 2, 1),
+        (ArmorSpot.Thighs, "Mz/z_", 4, 2),
+        (ArmorSpot.Knees, "z_/_M/z_", 2, 1),
+        (ArmorSpot.Shins, "M_/z_/_z", 3, 1),
+    ];
+
+    private static Recipe Laid(int id, ushort part, string lay, params (char Mark, ushort Item, int Count)[] goods)
+    {
+        var cells = lay.Where(char.IsLetter).Select(c => goods.Single(g => g.Mark == c)).ToArray();
+        return new(id, new ItemStack(part, 1), [.. cells.Select(c => c.Item)])
+        {
+            Shape = string.Concat(lay.Select(c => char.IsLetter(c) ? '#' : c)),
+            Amounts = cells.All(c => c.Count == 1) ? null : [.. cells.Select(c => c.Count)],
+        };
+    }
+
+    /// <summary>Fellrüstung aus den Fellstücken eines Bären, acht Rezepte ab <paramref name="first"/>. Haube und Harnisch brauchen Knochen als Halt (Vintage Story).</summary>
+    internal static IEnumerable<Recipe> PeltRecipes(int first, ArmorStuff stuff, ushort piece)
+    {
+        foreach (var s in Spots)
+        {
+            string lay = s.Spot == ArmorSpot.Helm ? "_M_/b_z" : s.Spot == ArmorSpot.Chest ? "bMb/z_z" : s.Lay;
+            yield return Laid(first++, ArmorParts.Id(s.Spot, ArmorForm.Pelt, stuff), lay, ('M', piece, s.Pieces), ('z', ItemIds.Cordage, 1), ('b', ItemIds.Bone, 1));
+        }
     }
 
     public override string? Source(ushort id) => id switch
@@ -185,7 +194,8 @@ public sealed class ClothingPack : ContentPack
             LexiconPart.Recipes([.. wood, ItemIds.BrownBearPiece, .. pelt]),
             LexiconPart.See("guide:ruestung", "guide:wetter"),
         ],
-            [.. garments, ItemIds.BrownBearPelt, ItemIds.BlackBearPelt, ItemIds.PolarBearPelt, ItemIds.BrownBearPiece, ItemIds.BlackBearPiece, ItemIds.PolarBearPiece]);
+            [.. garments, ItemIds.BrownBearPelt, ItemIds.BlackBearPelt, ItemIds.PolarBearPelt, ItemIds.PandaPelt, ItemIds.SunBearPelt,
+                ItemIds.BrownBearPiece, ItemIds.BlackBearPiece, ItemIds.PolarBearPiece, ItemIds.PandaPiece, ItemIds.SunBearPiece]);
     }
 
     public override bool Explains(ushort id) => Garments.NewSlot(id) is not null || id is >= ItemIds.BrownBearPiece and <= ItemIds.PolarBearPiece;

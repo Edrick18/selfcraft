@@ -125,6 +125,7 @@ public sealed partial class GameServer
     private void ModernPlaced(PlayerSession s, BlockPos pos, ushort id)
     {
         StowagePlaced(pos, id); // Paket Chests
+        TrophyPlaced(s, pos, id); // Paket Deko: Galionsfigur merkt sich die Richtung
         WritingPlaced(s, pos, id); // Paket Writing: der Wegweiser hat zwei Teile
         SmokePlaced(pos, id);
         DryPlaced(pos, id);
@@ -161,6 +162,7 @@ public sealed partial class GameServer
     private void ModernRemoved(BlockPos pos, ushort removed)
     {
         StowageRemoved(pos, removed); // Paket Chests
+        TrophyRemoved(pos); // Paket Deko: Halterungen an dieser Wand
         WritingRemoved(pos, removed); // Paket Writing: Wegweiser
         if (Larder.IsDryRack(removed)) JoinDryNeighbors(pos);
         switch (Modern.Is(removed) ? Modern.GroupOf(removed) : null)

@@ -140,7 +140,7 @@ public sealed partial class GameServer
             }
         }
         else if (b.FleeTime > 0 && b.FleeFrom is { } from) speed = RunFrom(e, def, from, ref wishX, ref wishZ);
-        else speed = InstinctsForTest && Hunger.Hunts(def.Kind, b.Variant) ? Forage(e, def, b, ref wishX, ref wishZ) : Wander(e, def, b, ref wishX, ref wishZ);
+        else speed = InstinctsForTest && Hunger.Hunts(def.Kind, b.Variant, e.Breed) ? Forage(e, def, b, ref wishX, ref wishZ) : Wander(e, def, b, ref wishX, ref wishZ);
         MindEdges(e, b, b.FleeTime > 0 || target is not null || b.Beast.RushSince > 0, ref wishX, ref wishZ, ref speed);
         Move(e, b, wishX, wishZ, speed);
     }
@@ -334,6 +334,11 @@ public sealed partial class GameServer
         if (e is { Fish: not null, Removed: false })
         {
             StrikeFish(s, e); // GameServer.Fishes.Spear.cs
+            return;
+        }
+        if (e is { Kind: EntityKind.Butterfly, Removed: false })
+        {
+            CatchButterfly(s, e); // Content/Wildlife
             return;
         }
         if (e is { Removed: false } other && Content.Thrown.ThrownKinds.Is(other.Kind))
@@ -583,7 +588,7 @@ public sealed partial class GameServer
         var at = new Vec3d(x + 0.5, y + 0.05, z + 0.5);
         if (hunts) _toll.Packs++;
         foreach (var e in SpawnHerd(kind, at, spot => StandsOnLand(spot, zone) && spot.ToBlockPos() is var feet && GetsAway(feet.X, feet.Y, feet.Z) && (!hunts || HunterMayAppear(kind, breed, spot)), members, breed))
-            e.Brain!.Beast.Fed = WildHunger();
+            e.Brain!.Beast.Fed = Hunger.Gathers(kind, breed) ? 1 : WildHunger();
     }
 
     /// <summary>Raubtier mit eigenen Plätzen (<see cref="Hunger.MostHunters"/>). Der kleine Fuchs jagt Hühner, zählt aber wie ein gewöhnliches Tier.</summary>
@@ -612,7 +617,7 @@ public sealed partial class GameServer
     /// </summary>
     private (EntityKind Kind, byte Breed)? PickBreed(List<(EntityKind Kind, double Weight)> weights, ClimateZone zone, int x, int y, int z)
     {
-        var place = new Place(_climate.MeanTemperature(x, z), _world.Generator.Rain(x, z, y - 1) / 255.0, y, zone, zone == ClimateZone.Tundra && NearSea(x, z));
+        var place = new Place(_climate.MeanTemperature(x, z), _world.Generator.Rain(x, z, y - 1) / 255.0, y, zone, zone == ClimateZone.Tundra && NearSea(x, z), _world.Generator.Forest01(x, z));
         bool deepWinter = _calendar.Seasons && Breeds.DeepWinter(_calendar.YearFraction);
         while (Wildlife.Pick(weights, _rng.NextDouble()) is { } kind)
         {

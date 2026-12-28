@@ -13,6 +13,9 @@ public static partial class Models
 
     private static int FishTile(int k) => Modern.Tile(ModernGroup.Fishes, k);
 
+    /// <summary>Der ganze Fisch als Gegenstand für das Paket Water, das die späteren Arten hat.</summary>
+    internal static IReadOnlyList<ModelBox>? FishForm(ushort id) => Fishes.OfItem(id) is null ? null : FishesItem(id);
+
     /// <summary>Form in der Welt; null zeichnet den Kasten des Blocks.</summary>
     private static IReadOnlyList<ModelBox>? FishesBlock(ushort id) => null;
 

@@ -61,6 +61,8 @@ public static partial class Models
     private static List<ModelBox>? BuildTool(ushort itemId, bool tempered = false)
     {
         if (Content.ToolHeads.ToolOf(itemId) is var whole and not 0) return HeadOnly(BuildTool(whole, tempered)); // Werkzeugkopf
+        if (itemId == ItemIds.ButterflyNet) // Paket Wildlife: Kescher (Models.Butterflies.cs)
+            return ButterflyNetBody(Content.ContentPacks.Of(Content.ContentId.Wildlife).FirstTile + Entities.Butterflies.All.Length);
         if (PackTool(itemId, tempered) is { } packed) return packed; // Paket Tools: Schere, Schraubenschlüssel, Grunzstock
         if (WritingTool(itemId) is { } sieve) return sieve; // Paket Writing: Sieb
         if (Content.OreIds.PickMetal(itemId) is { } own) return OrePickTool(own); // Paket Ores (Content/Ores/Models.Ores.cs)

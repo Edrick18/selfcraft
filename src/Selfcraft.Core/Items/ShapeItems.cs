@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
@@ -23,7 +24,7 @@ public static class ShapeItems
     /// </summary>
     public static ToolKind ToolOf(ushort block) =>
         block is BlockIds.BrickWall or BlockIds.FireBrickWall or BlockIds.SlagBrick or BlockIds.StainlessWall ? ToolKind.Hammer
-        : Modern.GroupOf(block) is ModernGroup.Masonry or ModernGroup.Rocks ? ToolKind.Chisel : ToolKind.None;
+        : Modern.GroupOf(block) is ModernGroup.Masonry or ModernGroup.Rocks || StoneRocks.RockOf(block) is not null ? ToolKind.Chisel : ToolKind.None;
 
     public static IEnumerable<Recipe> Recipes()
     {

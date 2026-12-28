@@ -66,13 +66,45 @@ public static class OrchardItems
     public static ushort WineBucket(int j) => (ushort)(First + 70 + j);
     public static ushort WineCup(int j) => (ushort)(First + 80 + j);
 
-    /// <summary>Saft aus der Presse, Wein aus dem Fass, und Olivenöl (ohne Becher, für die Öllampe).</summary>
+    // ---------------- Obstbrände ----------------
+
+    /// <summary>Ein Obstbrand: Name, Weinflüssigkeit, aus der ihn die Destille macht, und die Farbe des Spiegels.</summary>
+    public sealed record Brandy(string Key, string Name, ushort Wine, (byte R, byte G, byte B) Color);
+
+    /// <summary>
+    /// Zu jedem Obstwein ein Brand wie in Vintage Story (cider.json: zehn Liter geben einen Liter Schnaps): erst Traube, Beere und Ananas aus
+    /// den Kernweinen, dann die neun Weine des Obstgartens. Traubenwein gibt es dort nicht; die Reihenfolge steckt in den Kennungen.
+    /// </summary>
+    public static readonly Brandy[] Brandies =
+    [
+        new("grape", "Traubenbrand", ItemIds.GrapeWineLiquid, (232, 214, 150)),
+        new("berry", "Beerenbrand", ItemIds.BerryWineLiquid, (226, 196, 196)),
+        new("pineapple", "Ananasbrand", ItemIds.PineappleWineLiquid, (240, 222, 140)),
+        new("apple", "Apfelbrand", WineLiquid(0), (232, 208, 130)),
+        new("cherry", "Kirschbrand", WineLiquid(1), (228, 202, 210)),
+        new("mango", "Mangobrand", WineLiquid(2), (242, 214, 132)),
+        new("orange", "Orangenbrand", WineLiquid(3), (244, 204, 122)),
+        new("peach", "Pfirsichbrand", WineLiquid(4), (240, 212, 170)),
+        new("pear", "Birnenbrand", WineLiquid(5), (230, 232, 176)),
+        new("breadfruit", "Brotfruchtwodka", WineLiquid(6), (222, 224, 206)),
+        new("lychee", "Litschibrand", WineLiquid(7), (232, 228, 222)),
+        new("pomegranate", "Granatapfelbrand", WineLiquid(8), (224, 184, 190)),
+    ];
+
+    public static ushort BrandyLiquid(int b) => (ushort)(First + 100 + b);
+    public static ushort BrandyBucket(int b) => (ushort)(First + 120 + b);
+    public static ushort BrandyCup(int b) => (ushort)(First + 140 + b);
+
+    /// <summary>Saft aus der Presse, Wein aus dem Fass, Brand aus der Destille und Olivenöl (ohne Becher, für die Öllampe).</summary>
     public static IEnumerable<Drinks.Drink> DrinkList()
     {
         for (int j = 0; j < Juices.Length; j++)
             yield return new(Juices[j].Name, JuiceLiquid(j), JuiceBucket(j), JuiceCup(j), Fruit(Juices[j].Fruit), WineLiquid(j)) { Surface = OrchardArt.JuiceSurface + j };
         for (int j = 0; j < Juices.Length; j++)
-            yield return new(Juices[j].Wine, WineLiquid(j), WineBucket(j), WineCup(j), Alcohol: Drinks.FermentedAlcohol) { Surface = OrchardArt.WineSurface + j };
+            yield return new(Juices[j].Wine, WineLiquid(j), WineBucket(j), WineCup(j), Alcohol: Drinks.FermentedAlcohol)
+            { Surface = OrchardArt.WineSurface + j, Distils = BrandyLiquid(3 + j) };
+        for (int b = 0; b < Brandies.Length; b++)
+            yield return new(Brandies[b].Name, BrandyLiquid(b), BrandyBucket(b), BrandyCup(b), Alcohol: Drinks.DistilledAlcohol, Distilled: true) { Surface = OrchardArt.BrandySurface + b };
         yield return new("Olivenöl", OliveOil, BucketOliveOil, 0, Fruit(FruitKind.Olive)) { Surface = OrchardArt.OilSurface };
     }
 
@@ -98,6 +130,15 @@ public static class OrchardItems
             yield return new ItemDef(WineLiquid(j), d.Key + "_wine_liquid", d.Wine + " (Liter)", red);
             yield return new ItemDef(WineBucket(j), "bucket_" + d.Key + "_wine", "Eimer mit " + d.Wine, red);
             yield return new ItemDef(WineCup(j), "cup_" + d.Key + "_wine", "Becher " + d.Wine, red, wine);
+        }
+        for (int b = 0; b < Brandies.Length; b++)
+        {
+            var d = Brandies[b];
+            int tile = firstTile + OrchardArt.BrandySurface + b;
+            yield return new ItemDef(BrandyLiquid(b), d.Key + "_brandy_liquid", d.Name + " (Liter)", tile);
+            yield return new ItemDef(BrandyBucket(b), "bucket_" + d.Key + "_brandy", "Eimer mit " + d.Name, tile);
+            // wie beim Wodka: Gebranntes sättigt, nährt aber nicht (Drinks.NoNutrition)
+            yield return new ItemDef(BrandyCup(b), "cup_" + d.Key + "_brandy", "Becher " + d.Name, tile, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Fruit));
         }
         yield return new ItemDef(OliveOil, "olive_oil", "Olivenöl (Liter)", firstTile + OrchardArt.OilSurface);
         yield return new ItemDef(BucketOliveOil, "bucket_olive_oil", "Eimer mit Olivenöl", firstTile + OrchardArt.OilSurface);

@@ -68,6 +68,7 @@ public static partial class Sounds
         (-26, [HeavyStep, SheepHurt]),
         (-27, [CallPig, CallSheep, CallGoat, CallDeer, CallCattle, CallDolphin, CallSeal, CallGull, CallHeron, FoxBark]),
         (-31, [CallFrog, Halter, Hoof]),
+        (-25, [FluteCall]),
         (-28, [CallDuck, ChickenHurt]),
         (-23, [CallWolf, Howl, CallWhale, WhaleBlow, BearDie, HyenaLaugh, WapitiBugle]),
         (-33, [SeaBreath]),

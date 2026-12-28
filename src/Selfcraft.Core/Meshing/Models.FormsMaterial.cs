@@ -31,7 +31,8 @@ public static partial class Models
                 if (ToolMaterials.Id(m.Metal, part) is var id and not 0) ids.Add(id);
         ids.AddRange(
         [
-            Content.OreIds.IronAnvilBase, Content.OreIds.IronAnvilTop,
+            Content.OreIds.IronAnvilBase, Content.OreIds.IronAnvilTop, Content.OreIds.MeteorAnvilBase, Content.OreIds.MeteorAnvilTop,
+            Content.OreIds.SteelAnvilBase, Content.OreIds.SteelAnvilTop,
             MfTinIngot, ItemIds.PigIron, ItemIds.BlisterSteel, ItemIds.CopperWire, ItemIds.Gear, ItemIds.CastIronGear, ItemIds.CastIronPipe, ItemIds.Cart,
             ItemIds.BandLink, ItemIds.FlintArrowhead, ItemIds.StoneArrowhead,
             // Brocken, Erze, Kohlen
@@ -53,10 +54,10 @@ public static partial class Models
             ids.Add((ushort)(ItemIds.StoneHead0 + k));
         }
         for (int k = 0; k < 12; k++) ids.Add((ushort)(ItemIds.CrystalOre0 + k));
-        for (int k = 0; k < 4; k++)
+        foreach (var m in ArmorParts.AllMetals)
         {
-            ids.Add((ushort)(ItemIds.ChainRings0 + k));
-            ids.Add((ushort)(ItemIds.Platelets0 + k));
+            ids.Add(ArmorParts.ChainRings(m));
+            ids.Add(ArmorParts.Platelets(m));
         }
         return ids.Where(ItemRegistry.Exists).Distinct().ToList();
     }
@@ -95,7 +96,9 @@ public static partial class Models
         int tin = MaterialFormParts.Tile(MaterialFormParts.TinSurface), tinEdge = MaterialFormParts.Tile(MaterialFormParts.TinEdge);
         if (id == MfTinIngot) return (MfIngot(tin, tinEdge), 11.5f);
         if (id == ItemIds.PigIron) return (MfPigIron(), 12);
-        if (id == Content.OreIds.IronAnvilBase || id == Content.OreIds.IronAnvilTop) return (MfAnvilPart(id == Content.OreIds.IronAnvilTop), 11.5f);
+        if (id == Content.OreIds.IronAnvilBase || id == Content.OreIds.IronAnvilTop) return (MfAnvilPart(MfMetal.Iron, id == Content.OreIds.IronAnvilTop), 11.5f);
+        if (id is Content.OreIds.MeteorAnvilBase or Content.OreIds.MeteorAnvilTop) return (MfAnvilPart(MfMetal.MeteoricIron, id == Content.OreIds.MeteorAnvilTop), 11.5f);
+        if (id is Content.OreIds.SteelAnvilBase or Content.OreIds.SteelAnvilTop) return (MfAnvilPart(MfMetal.Steel, id == Content.OreIds.SteelAnvilTop), 11.5f);
         if (id == ItemIds.BlisterSteel) return (MfBlisterBar(), 11);
         if (id == ItemIds.CopperWire) return (MfWireCoil(), 9.5f);
         if (id == ItemIds.Gear) return (MfWoodGear(), 9.5f);
@@ -107,25 +110,23 @@ public static partial class Models
         if (id == ItemIds.StoneArrowhead) return (MfKnappedArrowhead(true), 10);
         if (id >= ItemIds.FlintHead0 && id < ItemIds.FlintHead0 + 5) return (StruckStone(id, id - ItemIds.FlintHead0, ground: false), 11);
         if (id >= ItemIds.StoneHead0 && id < ItemIds.StoneHead0 + 5) return (StruckStone(id, id - ItemIds.StoneHead0, ground: true), 11);
-        if (id >= ItemIds.ChainRings0 && id < ItemIds.ChainRings0 + 4) return (StruckRings(id, MfMetalTile(id - ItemIds.ChainRings0), MfMetalEdge(id - ItemIds.ChainRings0)), 10);
-        if (id >= ItemIds.Platelets0 && id < ItemIds.Platelets0 + 4) return (StruckPlatelet(id, MfMetalTile(id - ItemIds.Platelets0), MfMetalEdge(id - ItemIds.Platelets0)), 9);
+        foreach (var m in ArmorParts.AllMetals)
+        {
+            if (id == ArmorParts.ChainRings(m)) return (StruckRings(id, ToolMaterials.SurfaceTile(m), ToolMaterials.EdgeTile(m)), 10);
+            if (id == ArmorParts.Platelets(m)) return (StruckPlatelet(id, ToolMaterials.SurfaceTile(m), ToolMaterials.EdgeTile(m)), 9);
+        }
         if (id >= ItemIds.CrystalOre0 && id < ItemIds.CrystalOre0 + 12) return (MfCrystalOre((id - ItemIds.CrystalOre0) / 4, (id - ItemIds.CrystalOre0) % 4), 10.5f);
         return MfSoftOrRock(id);
     }
-
-    /// <summary>Fläche des k-ten der vier alten Metalle (Kupfer, Bronze, Eisen, Stahl), wie die Werkzeuge sie zeigen.</summary>
-    private static int MfMetalTile(int k) => ToolMaterials.SurfaceTile(ToolMaterials.All[k].Metal);
-
-    private static int MfMetalEdge(int k) => ToolMaterials.EdgeTile(ToolMaterials.All[k].Metal);
 
     private static int MfTile(int part) => MaterialFormParts.Tile(part);
 
     // ---------------- Helfer ----------------
 
     /// <summary>Unterteil (breiter Fuß mit Hals) oder Oberteil (Bahn mit Horn) eines Eisenambosses.</summary>
-    private static List<ModelBox> MfAnvilPart(bool top)
+    private static List<ModelBox> MfAnvilPart(MfMetal metal, bool top)
     {
-        int s = ToolMaterials.SurfaceTile(MfMetal.Iron), e = ToolMaterials.EdgeTile(MfMetal.Iron);
+        int s = ToolMaterials.SurfaceTile(metal), e = ToolMaterials.EdgeTile(metal);
         return top
             ? [MfB(-7, 0, -3, 4, 4, 3, s), MfB(4, 1, -2, 7, 3, 2, e), MfB(7, 1.5f, -1, 10, 2.5f, 1, e), MfB(-3, -2, -2.5f, 2, 0, 2.5f, e)]
             : [MfB(-6, 0, -4.5f, 6, 3, 4.5f, e), MfB(-3.5f, 3, -2.5f, 3.5f, 7, 2.5f, s), MfB(-5, 7, -3.5f, 5, 9, 3.5f, e)];

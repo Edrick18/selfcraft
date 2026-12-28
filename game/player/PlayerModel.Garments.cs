@@ -28,32 +28,36 @@ internal static partial class PlayerShapes
     /// </summary>
     internal static readonly ToolMaterial WoodScales = ToolMaterials.All[0] with { Key = "wood", Color = (156, 108, 62), Style = ToolStyle.Cast };
 
-    private static Color BearColor(ArmorStuff hide) => hide switch
+    private static readonly Color SunGold = new(0.83f, 0.61f, 0.34f);
+
+    private static Color BearColor(ArmorStuff hide, bool limb = false) => hide switch
     {
         ArmorStuff.PolarBear => new(0.87f, 0.85f, 0.78f),
         ArmorStuff.BlackBear => new(0.2f, 0.17f, 0.16f),
+        ArmorStuff.PandaBear => limb ? new(0.15f, 0.13f, 0.13f) : new(0.91f, 0.89f, 0.84f),
+        ArmorStuff.SunBear => new(0.14f, 0.11f, 0.1f),
         _ => new(0.41f, 0.28f, 0.18f),
     };
 
-    /// <summary>Das Fell eines Stücks, das in den Formen des Leders gebaut wurde: die neue Farbe und das Muster.</summary>
-    private static (Color Color, float Grain, FigurePattern Pattern) Furred(ArmorStuff hide, Color color, float grain, FigurePattern pattern)
+    /// <summary>Das Fell eines Stücks, das in den Formen des Leders gebaut wurde: die neue Farbe und das Muster. <paramref name="limb"/>: Arm oder Bein.</summary>
+    private static (Color Color, float Grain, FigurePattern Pattern) Furred(ArmorStuff hide, Color color, float grain, FigurePattern pattern, bool limb)
     {
-        var fur = BearColor(hide);
+        var fur = BearColor(hide, limb);
         if (color == Buckle) return (Horn, grain, pattern);                          // Knochen statt Messing
-        if (color == Burnish) return (fur.Lerp(FurTrim, 0.55f), 0.8f, FigurePattern.Fur); // heller Pelzrand
+        if (color == Burnish) return (hide == ArmorStuff.SunBear ? SunGold : fur.Lerp(FurTrim, 0.55f), 0.8f, FigurePattern.Fur); // heller Pelzrand
         if (pattern == FigurePattern.Stitch || color == Rawhide) return (fur.Darkened(0.3f), 0.8f, FigurePattern.Fur); // im Pelz sieht man weder Naht noch helles Garn
         if (pattern != FigurePattern.Leather) return (color, grain, pattern);
         float shade = Mathf.Clamp(color.Luminance / Tan.Luminance, 0.55f, 1.35f);
         return (new Color(Mathf.Min(1, fur.R * shade), Mathf.Min(1, fur.G * shade), Mathf.Min(1, fur.B * shade)), 0.8f, FigurePattern.Fur);
     }
 
-    /// <summary>Alles ab <paramref name="from"/> in Fell.</summary>
-    private static void Furry(Builder b, int from, ArmorStuff hide)
+    /// <summary>Alles ab <paramref name="from"/> in Fell; <paramref name="limb"/>: ein Teil an Arm oder Bein.</summary>
+    private static void Furry(Builder b, int from, ArmorStuff hide, bool limb = false)
     {
         for (int i = from; i < b.List.Count; i++)
         {
             var c = b.List[i];
-            var (color, grain, pattern) = Furred(hide, c.Color, c.Grain, c.Pattern);
+            var (color, grain, pattern) = Furred(hide, c.Color, c.Grain, c.Pattern, limb);
             b.List[i] = c with { Color = color, Grain = grain, Pattern = pattern };
         }
     }
@@ -62,7 +66,7 @@ internal static partial class PlayerShapes
     {
         for (int i = from; i < rings.Count; i++)
         {
-            var (color, grain, pattern) = Furred(hide, rings[i].Color, rings[i].Grain, rings[i].Pattern);
+            var (color, grain, pattern) = Furred(hide, rings[i].Color, rings[i].Grain, rings[i].Pattern, true);
             rings[i] = rings[i] with { Color = color, Grain = grain, Pattern = pattern };
         }
     }
@@ -70,7 +74,7 @@ internal static partial class PlayerShapes
     /// <summary>Zwei runde Bärenohren oben auf der Fellhaube (in den Maßen des Kopfes).</summary>
     private static void BearEars(Builder b, ArmorStuff hide)
     {
-        var fur = BearColor(hide);
+        var fur = BearColor(hide, true); // beim Panda schwarze Ohren
         b.Both(0.095f, 0.185f, 1.885f, 1.975f, -0.028f, 0.032f, fur.Darkened(0.06f), 0.8f, FigurePattern.Fur);
         b.Both(0.112f, 0.168f, 1.975f, 1.998f, -0.024f, 0.028f, fur.Darkened(0.06f), 0.8f, FigurePattern.Fur);
         b.Both(0.115f, 0.165f, 1.915f, 1.958f, -0.037f, -0.026f, fur.Lerp(FurTrim, 0.55f), 0.8f, FigurePattern.Fur); // Innenohr
@@ -80,7 +84,7 @@ internal static partial class PlayerShapes
     private static void BearCollar(Builder b, Frame f, Outfit o, float g, ArmorStuff hide)
     {
         if (o.Shoulder != 0) return;
-        var pale = BearColor(hide).Lerp(FurTrim, 0.4f);
+        var pale = hide == ArmorStuff.SunBear ? SunGold : BearColor(hide).Lerp(FurTrim, 0.4f); // beim Sonnenbären der helle Halsfleck
         const FigurePattern fur = FigurePattern.Fur;
         float deep = f.ChestDeep + g + 0.022f, top = 1.458f + g;
         b.On(Bone.Body, Vector3.Zero);

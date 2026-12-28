@@ -311,7 +311,7 @@ public sealed partial class GameServer
         }
         // Herausnehmen: Der Guss ist so heiß wie die Form
         ushort result = Casting.Result(shape, mm);
-        var stack = Heat.With(new ItemStack(result, 1), c.Temperature);
+        var stack = Heat.With(new ItemStack(result, Casting.ResultCount(shape)), c.Temperature);
         c.Setting = c.Setting2 = 0;
         c.Temperature = Heat.Ambient;
         if (shape == MoldShape.Anvil) // die Ambossform hält nur einen Guss (Vintage Story), alle anderen halten beliebig viele
@@ -376,7 +376,7 @@ public sealed partial class GameServer
     {
         if (metal is not { } m || Metals.MoldOf(mold.Id) is not { } shape) return;
         if (units >= Casting.CastUnits(shape) && !Casting.IsLiquid(m, temperature))
-            DropFromBlock(pos, Heat.With(new ItemStack(Casting.Result(shape, m), 1), temperature));
+            DropFromBlock(pos, Heat.With(new ItemStack(Casting.Result(shape, m), Casting.ResultCount(shape)), temperature));
     }
 
     // ---------------- Abkühlen ----------------

@@ -165,7 +165,7 @@ public static class FishHabitat
     }
 
     /// <summary>In welcher Tiefe die Art am liebsten schwimmt: 0 dicht unter der Fläche, 1 am Grund.</summary>
-    public static double Depth(FishKind kind) => kind switch
+    public static double Depth(FishKind kind) => Fishes.Get(kind).Level ?? kind switch
     {
         FishKind.Mackerel => 0.25,
         FishKind.Trout or FishKind.Herring => 0.3,
@@ -183,7 +183,8 @@ public static class FishHabitat
     public static bool IsBottom(FishKind kind) => Depth(kind) >= 0.9;
 
     /// <summary>Raubfische: Sie schießen ab und zu auf kleine Fische los und erschrecken jeden Schwarm.</summary>
-    public static bool Hunts(FishKind kind) => kind is FishKind.Pike or FishKind.Cod or FishKind.Catfish or FishKind.Tuna;
+    public static bool Hunts(FishKind kind) =>
+        kind is FishKind.Pike or FishKind.Cod or FishKind.Catfish or FishKind.Tuna || Fishes.Get(kind).Traits.HasFlag(FishTrait.Hunts);
 
     /// <summary>Was ein Raubfisch dieser Art jagt: nur, was viel kleiner ist als er.</summary>
     public static bool IsPrey(FishDef hunter, FishDef prey) => prey.Length <= hunter.Length * 0.6;

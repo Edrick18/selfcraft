@@ -13,7 +13,11 @@ namespace Selfcraft.Game;
 /// <summary>Probelauf der Wurfsachen (Schritt „Wurf“): Strohpuppe, Gegenstände, Bienengranate, Segelboot mit Anker und Webleinen.</summary>
 public partial class Probe
 {
-    partial void ThrownSteps(List<(string Step, Func<GameSession, Task> Run)> steps) => steps.Add(("Wurf", ThrownLook));
+    partial void ThrownSteps(List<(string Step, Func<GameSession, Task> Run)> steps)
+    {
+        steps.Add(("Wurf", ThrownLook));
+        steps.Add(("Schraube", ScrewLook)); // Probe.Screw.cs
+    }
 
     private async Task ThrownLook(GameSession s)
     {

@@ -30,7 +30,7 @@ public static partial class TextureAtlas
 
     /// <summary>Oberflächen der späteren Arten, in den freien Kacheln der Gruppe „Meiler“.</summary>
     private static Texel? MoreFishesTexel(int k, int px, int py) =>
-        k < (Fishes.All.Length - FishItems.FirstKinds) * FishPaint.PerKind ? FishPaint.Of((FishKind)(FishItems.FirstKinds + k / FishPaint.PerKind)).Pixel(k % FishPaint.PerKind, px, py) : null;
+        k < (Fishes.LateFrom - FishItems.FirstKinds) * FishPaint.PerKind ? FishPaint.Of((FishKind)(FishItems.FirstKinds + k / FishPaint.PerKind)).Pixel(k % FishPaint.PerKind, px, py) : null;
 
     private static Texel FishTone(int r, int g, int b, double light)
     {

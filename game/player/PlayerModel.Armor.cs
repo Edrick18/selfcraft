@@ -13,7 +13,7 @@ namespace Selfcraft.Game.Player;
 /// der Abstand nach außen und <paramref name="Y"/> der nach oben, beides als Vielfaches der Armdicke.
 /// </summary>
 internal readonly record struct ArmRing(float Width, float Start, float End, Color Color, float Grain = 1, FigurePattern Pattern = FigurePattern.None,
-    float Height = 0, float X = 0, float Y = 0);
+    float Height = 0, float X = 0, float Y = 0, int Only = 0); // Only: nur an diesem Arm (1 rechts, −1 links), 0 an beiden
 
 /// <summary>Womit der Arm in der Ich-Sicht angezogen ist; die Hand ist bloß oder steckt in einem Panzerhandschuh (etwas größer).</summary>
 internal readonly record struct ArmDress(List<ArmRing> Rings, Color Hand, float HandGrain, float HandGrow);
@@ -629,7 +629,7 @@ internal static partial class PlayerShapes
         {
             int at = b.List.Count;
             ShoulderLeather(b, a + s, side);
-            if (shoulder.IsPelt) Furry(b, at, shoulder.Hide);
+            if (shoulder.IsPelt) Furry(b, at, shoulder.Hide, true);
         }
         else if (shoulder.Outer is { } sm)
         {
@@ -653,7 +653,7 @@ internal static partial class PlayerShapes
         {
             int at = b.List.Count;
             UpperArmLeather(b, a + s + PlateOver, side);
-            if (upper.IsPelt) Furry(b, at, upper.Hide);
+            if (upper.IsPelt) Furry(b, at, upper.Hide, true);
         }
         else if (upper.Outer is { } um)
         {
@@ -679,7 +679,7 @@ internal static partial class PlayerShapes
         {
             int at = b.List.Count;
             ForearmLeather(b, a - 0.005f + s + PlateOver, side);
-            if (fore.IsPelt) Furry(b, at, fore.Hide);
+            if (fore.IsPelt) Furry(b, at, fore.Hide, true);
         }
         else if (fore.Outer is { } fm)
         {
@@ -861,7 +861,7 @@ internal static partial class PlayerShapes
         {
             int at = b.List.Count;
             ThighLeather(b, f, side, l + PlateOver + CoatLift(o));
-            if (spot.IsPelt) Furry(b, at, spot.Hide);
+            if (spot.IsPelt) Furry(b, at, spot.Hide, true);
             return;
         }
         if (spot.Outer is not { } metal) return;
@@ -934,7 +934,7 @@ internal static partial class PlayerShapes
         {
             int at = b.List.Count;
             KneeLeather(b, f, side, l + PlateOver + CoatLift(o));
-            if (spot.IsPelt) Furry(b, at, spot.Hide);
+            if (spot.IsPelt) Furry(b, at, spot.Hide, true);
             return;
         }
         if (spot.Outer is not { } metal) return;
@@ -999,7 +999,7 @@ internal static partial class PlayerShapes
         {
             int at = b.List.Count;
             ShinLeather(b, f, side, ShinOver(o, PlateOver));
-            if (spot.IsPelt) Furry(b, at, spot.Hide);
+            if (spot.IsPelt) Furry(b, at, spot.Hide, true);
             return;
         }
         if (spot.Outer is not { } metal) return;
@@ -1151,6 +1151,7 @@ internal static partial class PlayerShapes
         if (upper is { Outer: { } upperMetal, Form: not ArmorForm.Plate }) ArmForm(rings, upper.Form, upperMetal, wide + 0.18f, top + 0.006f, elbow - 0.004f, false);
         if (fore is { Outer: { } foreMetal, Form: not ArmorForm.Plate }) ArmForm(rings, fore.Form, foreMetal, wide + 0.18f, elbow + 0.004f, end, true);
         if (o.Hands == ItemIds.LeatherGloves && !fore.Any && o.Coat == 0) rings.Add(new ArmRing(wide + 0.26f, 0.39f, 0.443f, Gloves.Darkened(0.12f), 0.5f));
+        WristRings(rings, o, wide); // Armschmuck (PlayerModel.Jewels.cs)
         var bare = o.Hands == ItemIds.LeatherGloves ? new ArmDress(rings, Gloves, 0.5f, 0.006f)
             : o.Hands == ItemIds.FurMittens ? new ArmDress(rings, Fur, 0.8f, 0.016f)
             : o.Shirt == ItemIds.BeeJacket ? new ArmDress(rings, GloveLeather, 0.5f, 0.004f)

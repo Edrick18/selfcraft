@@ -367,7 +367,7 @@ public static partial class BlockIds
     public const ushort ClayOvenHot = 579;            // Nachhitze, hier wird gebacken (579–582)
 
     /// <summary>Grafik-Plan, Teil 33: Kristallgruppe (Quarz oder Amethyst, stehend oder hängend).</summary>
-    public static bool IsCrystal(ushort id) => id is >= Quartz and <= AmethystHanging;
+    public static bool IsCrystal(ushort id) => id is >= Quartz and <= AmethystHanging || Content.GlazeIds.IsCrystal(id);
     // gemeißelte Blöcke der neuen Hölzer ab 466 (Chiseled, zweiter Bereich)
 }
 
@@ -388,27 +388,62 @@ public static class Anvils
     /// <summary>Amboss-Umbau, Teil D: Stufen. Die alte Kennung 74 (und 325–327) ist der Eisenamboss, damit alte Welten nichts verlieren.</summary>
     public const int Copper = 0, Bronze = 1, Iron = 2;
 
-    public static bool Is(ushort id) => id is BlockIds.Anvil or >= BlockIds.AnvilEast and <= BlockIds.AnvilWest
-        or >= BlockIds.CopperAnvil and <= BlockIds.LastAnvil;
+    /// <summary>
+    /// Eine Ambossart. Die Stufe sagt, was er schmiedet; <paramref name="First"/> ist der Block mit Blick nach Norden (zugleich der Gegenstand),
+    /// Osten, Süden und Westen folgen. Nur beim Eisenamboss liegen diese drei woanders (325–327).
+    /// </summary>
+    public sealed record Kind(Items.Metal Metal, int Tier, string Key, string Name, ushort First);
 
-    private static bool IsNew(ushort id) => id is >= BlockIds.CopperAnvil and <= BlockIds.LastAnvil;
+    /// <summary>
+    /// Die Ambosse von Vintage Story: Kupfer und die drei Bronzen werden gegossen, Eisen, Meteoreisen und Stahl aus zwei Teilen geschmiedet.
+    /// Meteoreisen und Stahl schmieden dasselbe wie der Eisenamboss, mehr verlangt kein Metall. Nie umsortieren, nur anhängen.
+    /// </summary>
+    public static readonly Kind[] Kinds =
+    [
+        new(Items.Metal.Copper, Copper, "copper_anvil", "Kupferamboss", BlockIds.CopperAnvil),
+        new(Items.Metal.Bronze, Bronze, "bronze_anvil", "Bronzeamboss", BlockIds.BronzeAnvil),
+        new(Items.Metal.Iron, Iron, "anvil", "Eisenamboss", BlockIds.Anvil),
+        new(Items.Metal.BismuthBronze, Bronze, "bismuthbronze_anvil", "Amboss aus Wismutbronze", Content.OreIds.BismuthAnvil),
+        new(Items.Metal.BlackBronze, Bronze, "blackbronze_anvil", "Amboss aus Schwarzbronze", Content.OreIds.BlackAnvil),
+        new(Items.Metal.MeteoricIron, Iron, "meteoriciron_anvil", "Amboss aus Meteoreisen", Content.OreIds.MeteorAnvil),
+        new(Items.Metal.Steel, Iron, "steel_anvil", "Stahlamboss", Content.OreIds.SteelAnvil),
+    ];
+
+    /// <summary>So viele Arten stehen im Kern; die Blöcke der übrigen meldet das Paket Erze.</summary>
+    public const int CoreKinds = 3;
+
+    private static int Index(ushort id) => id switch
+    {
+        BlockIds.Anvil or >= BlockIds.AnvilEast and <= BlockIds.AnvilWest => Iron,
+        >= BlockIds.CopperAnvil and <= BlockIds.LastAnvil => (id - BlockIds.CopperAnvil) / 4,
+        >= Content.OreIds.BismuthAnvil and <= Content.OreIds.SteelAnvil + 3 => CoreKinds + (id - Content.OreIds.BismuthAnvil) / 4,
+        _ => -1,
+    };
+
+    public static bool Is(ushort id) => Index(id) >= 0;
+
+    /// <summary>Die Art dieses Ambosses (nur für Ambosse).</summary>
+    public static Kind Of(ushort id) => Kinds[Index(id)];
 
     /// <summary>Stufe des Ambosses: 0 Kupfer, 1 Bronze, 2 Eisen.</summary>
-    public static int Tier(ushort id) => IsNew(id) ? (id - BlockIds.CopperAnvil) / 4 : Iron;
+    public static int Tier(ushort id) => Of(id).Tier;
 
-    public static int Facing(ushort id) => IsNew(id) ? (id - BlockIds.CopperAnvil) % 4 : id == BlockIds.Anvil ? 0 : id - BlockIds.AnvilEast + 1;
+    public static int Facing(ushort id) => id is >= BlockIds.AnvilEast and <= BlockIds.AnvilWest ? id - BlockIds.AnvilEast + 1 : id - Of(id).First;
+
+    private static ushort In(Kind kind, int facing) => (facing & 3) == 0 ? kind.First
+        : (ushort)((kind.First == BlockIds.Anvil ? BlockIds.AnvilEast - 1 : kind.First) + (facing & 3));
 
     /// <summary>Eisenamboss in dieser Richtung.</summary>
-    public static ushort Make(int facing) => Make(Iron, facing);
+    public static ushort Make(int facing) => In(Kinds[Iron], facing);
 
-    public static ushort Make(int tier, int facing) => tier >= Iron
-        ? (facing & 3) == 0 ? BlockIds.Anvil : (ushort)(BlockIds.AnvilEast + (facing & 3) - 1)
-        : (ushort)(BlockIds.CopperAnvil + tier * 4 + (facing & 3));
+    /// <summary>Kupfer-, Bronze- oder Eisenamboss (die Stufe) in dieser Richtung.</summary>
+    public static ushort Make(int tier, int facing) => In(Kinds[tier], facing);
+
+    /// <summary>Derselbe Amboss in einer anderen Richtung.</summary>
+    public static ushort Rotated(ushort id, int facing) => In(Of(id), facing);
 
     /// <summary>Der Amboss als Gegenstand (nach Norden).</summary>
-    public static ushort Base(ushort id) => Make(Tier(id), 0);
-
-    public static string Name(int tier) => tier switch { Copper => "Kupferamboss", Bronze => "Bronzeamboss", _ => "Eisenamboss" };
+    public static ushort Base(ushort id) => Of(id).First;
 
     /// <summary>
     /// Was ein Amboss dieser Stufe schmieden kann (wie vom Nutzer bestätigt): Kupfer und Bronze jeder, Eisen ab Bronze, Stahl und
@@ -421,13 +456,15 @@ public static class Anvils
     /// <summary>Welcher Amboss für dieses Metall nötig ist, für Hinweise.</summary>
     public static string NeededFor(Metal m) => Needed(m) == Bronze ? "einen Bronze- oder Eisenamboss" : "einen Eisenamboss";
 
-    /// <summary>Kacheln von Bahn, Körper und Inventarbild je Stufe.</summary>
-    public static (int Top, int Side, int Item) Tiles(int tier) => tier switch
+    /// <summary>Kacheln von Bahn, Körper und Inventarbild.</summary>
+    public static (int Top, int Side, int Item) Tiles(ushort id)
     {
-        Copper => (BlockRegistry.TileCopperAnvilTop, BlockRegistry.TileCopperAnvilTop + 1, BlockRegistry.TileCopperAnvilTop + 2),
-        Bronze => (BlockRegistry.TileBronzeAnvilTop, BlockRegistry.TileBronzeAnvilTop + 1, BlockRegistry.TileBronzeAnvilTop + 2),
-        _ => (BlockRegistry.TileAnvilTop, BlockRegistry.TileAnvilSide, BlockRegistry.TileAnvilItem),
-    };
+        int kind = Index(id);
+        if (kind == Iron) return (BlockRegistry.TileAnvilTop, BlockRegistry.TileAnvilSide, BlockRegistry.TileAnvilItem);
+        int first = kind == Copper ? BlockRegistry.TileCopperAnvilTop : kind == Bronze ? BlockRegistry.TileBronzeAnvilTop
+            : Content.ContentPacks.Of(Content.ContentId.Ores).FirstTile + Content.OreTiles.Anvil0 + (kind - CoreKinds) * 3;
+        return (first, first + 1, first + 2);
+    }
 
     /// <summary>
     /// Punkt (x, z) in Pixeln eines nach Norden gesetzten Ambosses (Horn nach +X) in den Block mit dieser Richtung drehen:
@@ -451,12 +488,10 @@ public static class Anvils
 
     internal static BlockDef Def(ushort id, int facing)
     {
-        int tier = Tier(id);
-        var (top, side, item) = Tiles(tier);
-        string key = tier switch { Copper => "copper_anvil", Bronze => "bronze_anvil", _ => "anvil" };
+        var kind = Of(id);
+        var (top, side, item) = Tiles(id);
         var (x0, z0, x1, z1) = TurnRect(facing, 0, 3, 16, 13);
-        return new BlockDef(id, facing == 0 ? key : key + "_" + facing, Name(tier), RenderKind.Model, true, 4.0f, Make(tier, 0),
-                top, side, side)
+        return new BlockDef(id, facing == 0 ? kind.Key : kind.Key + "_" + facing, kind.Name, RenderKind.Model, true, 4.0f, kind.First, top, side, side)
             {
                 Interactable = true, Material = BlockMaterial.Stone, ItemTile = item,
                 Box = ((byte)x0, 0, (byte)z0, (byte)x1, Top, (byte)z1),
@@ -466,7 +501,7 @@ public static class Anvils
 
 public static class Facings
 {
-    public static bool Has(ushort id) => Base(id) != id || Stowage.Is(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
+    public static bool Has(ushort id) => Base(id) != id || Stowage.Is(id) || Content.DecoShelf.Is(id) || Content.TrophyIds.IsMount(id) || Content.Thrown.ScrewLift.IsPorted(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
         or BlockIds.ClayOven or BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.BreadBoard
         or BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still or BlockIds.StillBoiling
         or BlockIds.WildHive or BlockIds.Skep or BlockIds.SkepBees or BlockIds.SkepFull || Sleeping.Is(id) && Sleeping.Base(id) == id || MachineFacings.IsBase(id) || Ladders.Is(id)
@@ -494,7 +529,10 @@ public static class Facings
         >= BlockIds.Skep and < BlockIds.Skep + 4 => BlockIds.Skep,
         >= BlockIds.SkepBees and < BlockIds.SkepBees + 4 => BlockIds.SkepBees,
         >= BlockIds.SkepFull and < BlockIds.SkepFull + 4 => BlockIds.SkepFull,
+        _ when Content.DecoShelf.Is(id) => Content.DecoShelf.BaseOf(id), // Paket Deco
         _ when Stowage.Is(id) => Stowage.FacingBase(id), // Paket Chests
+        _ when Content.Thrown.ScrewLift.IsPorted(id) => Content.Thrown.ScrewLift.Ported,
+        _ when Content.TrophyIds.IsMount(id) => Content.TrophyIds.MountFacingBase(id), // Paket Deko
         _ when Sleeping.Is(id) => Sleeping.Base(id),
         _ when Ladders.Is(id) => Ladders.ItemOf(Ladders.KindOf(id)),
         // Kochherde: kalt und brennend haben je ihre eigene erste Kennung, damit angezündet die Richtung bleibt
@@ -545,10 +583,11 @@ public static class Doors
     public const int States = 16;
 
     public static bool IsDoor(ushort id) =>
-        id >= BlockIds.WoodDoor && id < BlockIds.IronDoor + States || id >= BlockIds.CrudeDoor && id < BlockIds.CrudeDoor + States;
+        id >= BlockIds.WoodDoor && id < BlockIds.IronDoor + States || id >= BlockIds.CrudeDoor && id < BlockIds.CrudeDoor + States || BeehiveKiln.IsDoor(id);
 
     /// <summary>Erste Kennung der Tür (zugleich der Gegenstand).</summary>
-    public static ushort Base(ushort id) => id >= BlockIds.CrudeDoor ? BlockIds.CrudeDoor : id >= BlockIds.IronDoor ? BlockIds.IronDoor : BlockIds.WoodDoor;
+    public static ushort Base(ushort id) => BeehiveKiln.IsDoor(id) ? Content.OreIds.KilnDoor
+        : id >= BlockIds.CrudeDoor ? BlockIds.CrudeDoor : id >= BlockIds.IronDoor ? BlockIds.IronDoor : BlockIds.WoodDoor;
 
     /// <summary>Vintage Story: die einfache Tür fällt bei jedem Öffnen oder Schließen mit 8 % Wahrscheinlichkeit aus den Angeln.</summary>
     public const double CrudeFallChance = 0.08;
@@ -1010,7 +1049,7 @@ public static partial class BlockRegistry
     public const int TileCortex = TileBoneHandled0 + 4, TileWoodEnd = TileBoneHandled0 + 5;
     // Lagerblöcke (gemalt in TextureAtlas.Storage.cs): Beschläge, Holz, Messing, Flechtwerk, Stroh, Seil, Lagerbuch, Zifferblatt,
     // Öffnung des Lagerzugangs, je Stufe eine Schrankfront, dann die Symbole der Lagerblöcke (Vorratsgefäß: TileVesselItem)
-    public const int TileStoreIron = TileShields0 + 15, TileStoreFrame = TileStoreIron + 1, TileBrass = TileStoreIron + 2,
+    public const int TileStoreIron = TileShields0 + 18, TileStoreFrame = TileStoreIron + 1, TileBrass = TileStoreIron + 2,
         TileWickerRim = TileStoreIron + 3, TileStraw = TileStoreIron + 4, TileRope = TileStoreIron + 5, TileLedger = TileStoreIron + 6,
         TileGauge = TileStoreIron + 7, TilePortMouth = TileStoreIron + 8, TileCupboard0 = TileStoreIron + 9,
         TileStoreIcon0 = TileCupboard0 + 4, TileChestIcon = TileStoreIcon0, TileInputChestIcon = TileStoreIcon0 + 1,
@@ -1091,10 +1130,10 @@ public static partial class BlockRegistry
     // Rüstungs-Baukasten: je Teil ein Symbol (80), die drei ganzen Stücke, Kettenringe je Metall, Nähzeug, der Ständer
     public static readonly int TileArmorPart0 = TileStoneAge0 + Items.StoneAgeMaterials.AddedTiles;
     public static readonly int TileArmorPiece0 = TileArmorPart0 + Items.ArmorParts.Count, TileChainRings0 = TileArmorPiece0 + 3,
-        TileSewingKit = TileChainRings0 + 4, TileArmorStandItem = TileSewingKit + 1;
-    public static readonly int TilePlatelets0 = TileArmorStandItem + 1; // vier Metalle
+        TileSewingKit = TileChainRings0 + Items.ArmorParts.AllMetals.Length, TileArmorStandItem = TileSewingKit + 1;
+    public static readonly int TilePlatelets0 = TileArmorStandItem + 1; // je Metall eines
     // Gerben (Schritt 3): das Leder, die Gerbbrühe im Fass und der Eimer damit
-    public static readonly int TileLeather = TilePlatelets0 + 4, TileTanLiquid = TileLeather + 1, TileBucketTan = TileLeather + 2;
+    public static readonly int TileLeather = TilePlatelets0 + Items.ArmorParts.AllMetals.Length, TileTanLiquid = TileLeather + 1, TileBucketTan = TileLeather + 2;
     // Alte Truhen in Bauwerken (RuinChests, TextureAtlas.RuinChests.cs): je Epoche vier Kacheln, dahinter ein Symbol je Block
     public static readonly int TileRuin0 = TileBucketTan + 1, TileRuinIcon0 = TileRuin0 + RuinChests.EpochCount * RuinChests.TilesPerEpoch;
     // Heilmittel (Items/Healing*.cs, Meshing/TextureAtlas.Healing*.cs): 40 Kacheln, Kräuter 0–9, Verbände 10–24, Tinkturen 25–39 (je ein Teil malt seine)
@@ -1127,7 +1166,7 @@ public static partial class BlockRegistry
     public const int QuenchGlow0 = 8, QuenchTiles = QuenchGlow0 + 5;
     // Handsägen (Items/Boards.cs): die Symbole malt ihr Körper, je Metall eine Kachel
     public static readonly int TileHandSaw0 = TileQuench0 + QuenchTiles;
-    public const int HandSawTiles = 4;
+    public const int HandSawTiles = 5;
     // Standkorb (World/ReedBaskets.cs): das Symbol zeichnet TextureAtlas.Storage.cs aus dem Modell
     public static readonly int TileReedBasket = TileHandSaw0 + HandSawTiles;
 
@@ -1153,9 +1192,9 @@ public static partial class BlockRegistry
 
     /// <summary>Grafik-Plan, Teil 33: Gesteine mit fleckiger, verwitterter und bemooster Kachel (<see cref="StainTile"/>). Nur hinten anfügen.</summary>
     public static readonly ushort[] StainedRocks = [BlockIds.Stone, BlockIds.Granite, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt, BlockIds.Limestone,
-        Rocks.Gneiss, Rocks.Marble, Rocks.Andesite, Rocks.Chalk, Rocks.Conglomerate, Rocks.Claystone];
+        Rocks.Gneiss, Rocks.Marble, Rocks.Andesite, Rocks.Chalk, Rocks.Conglomerate, Rocks.Claystone, StoneRocks.Travertine, StoneRocks.Tuff];
     public static readonly int[] StainedRockTiles = [TileStone, TileGranite, TileSandstone, TileSlate, TileBasalt, TileLimestone,
-        .. Enumerable.Range(Rocks.TileRock0, Rocks.Count - Rocks.Old).Select(Rocks.Tile)];
+        .. Enumerable.Range(Rocks.TileRock0, Rocks.Grouped - Rocks.Old).Select(Rocks.Tile), .. Enumerable.Range(0, StoneRocks.Count).Select(StoneRocks.RawTile)];
 
     private static readonly BlockDef[] Defs = WithMachineFacings(
     [
@@ -1889,7 +1928,7 @@ public static partial class BlockRegistry
         new(id, key, name, RenderKind.Opaque, true, hardness, BlockIds.Air, TileOre0 + k, TileOre0 + k, TileOre0 + k)
             { Material = BlockMaterial.Stone, NeedsTool = true, MinTier = minTier };
 
-    private static BlockDef[] DoorStates(ushort first, string key, string name, int tile, int itemTile, BlockMaterial material, float hardness) =>
+    internal static BlockDef[] DoorStates(ushort first, string key, string name, int tile, int itemTile, BlockMaterial material, float hardness) =>
         Enumerable.Range(0, Doors.States).Select(i =>
         {
             int facing = i & 3;
@@ -1973,7 +2012,7 @@ public static partial class BlockRegistry
     /// Schilf, Großblatt und Bromelie stehen (Ersetzbarkeit dort 3000): Man baut sie erst ab. Gras, Lianen, Schnee und Ähnliches gehen unter.
     /// </summary>
     public static bool GivesWay(ushort id) => Get(id).Replaceable && !(id == BlockIds.Fern || id is BlockIds.BigLeaf or BlockIds.Bromeliad || BlockIds.IsReed(id)
-        || id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds
+        || id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds || Content.WildFlowers.Is(id)
         || id >= BlockIds.Mushroom0 && id < BlockIds.Mushroom0 + BlockIds.MushroomKinds || Mushrooms.Of(id) is not null);
 
     /// <summary>Quellwasser: Meer, See, Teich und Fluss (<see cref="Streams"/>), auch wo etwas darin wächst (<see cref="Waterlife"/>); ohne Reuse und Schollen.</summary>

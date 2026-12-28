@@ -1102,7 +1102,7 @@ public sealed partial class GameServer : IDisposable
         bool still = ok && (stack.Id == BlockIds.Still || Larder.IsSaltPan(stack.Id)); // ebenso die Siedepfanne
         bool light = ok && (stack.Id is BlockIds.Torch or BlockIds.TorchUnlit or BlockIds.OilLamp || Lamps.Is(stack.Id) || TorchHolders.Is(stack.Id)); // sucht sich Boden, Wand oder Decke
         ok = ok && (still || light || !BlockRegistry.Get(stack.Id).NeedsSupport || Chiseled.Supports(_world, pos.Offset(0, -1, 0)) || Waterlife.Is(stack.Id) || Waterlife.IsAfloat(stack.Id) || Rails.Is(stack.Id) && Rails.Carries(_world, pos.Offset(0, -1, 0)));
-        ok = ok && (!DyeItems.IsPicked(stack.Id) || Soil.CanPlant(_world.GetBlock(pos.Offset(0, -1, 0)))); // gepflückte Blumen wachsen nur auf Erde und Gras
+        ok = ok && (!DyeItems.IsPicked(stack.Id) && !Content.WildFlowers.Is(stack.Id) || Soil.CanPlant(_world.GetBlock(pos.Offset(0, -1, 0)))); // gepflückte Blumen wachsen nur auf Erde und Gras
         ok = ok && (!TreeSeeds.IsSapling(stack.Id) || Soil.CanPlant(_world.GetBlock(pos.Offset(0, -1, 0)))); // Setzlinge ebenso
         if (ok && still && ContainerRules.KindOf(_world.GetBlock(pos.Offset(0, -1, 0))) != ContainerKind.Campfire)
         {
@@ -1205,10 +1205,11 @@ public sealed partial class GameServer : IDisposable
             }
         }
         // Kabel, Schalter, Türantrieb und elektrische Lampen: an die angeklickte Fläche, sonst wo Halt ist
-        if (Electrics.Is(stack.Id) || Modern.Is(stack.Id) || Built.Is(stack.Id) || Stowage.PlacesItself(stack.Id))
+        if (Electrics.Is(stack.Id) || Modern.Is(stack.Id) || Built.Is(stack.Id) || Stowage.PlacesItself(stack.Id) || TrophyIds.IsMount(stack.Id))
         {
             string refusal;
             lit = Stowage.PlacesItself(stack.Id) ? StowagePlaceFor(pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, out refusal) // Paket Chests
+                : TrophyIds.IsMount(stack.Id) ? TrophyPlaceFor(pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, out refusal) // Paket Deko
                 : Shapes.Is(stack.Id) ? PlaceShape(s, pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, spot, out refusal)
                 : Roofs.Is(stack.Id) ? PlaceRoof(pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, spot, out refusal)
                 : Modern.Is(stack.Id) ? ModernPlaceFor(s, pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, out refusal)
@@ -1236,14 +1237,15 @@ public sealed partial class GameServer : IDisposable
         ushort id = s.Inventory.TakeOne(slot);
         _placingWood = stack.Extra; // Beuten merken sich ihre Holzart (GameServer.Hives.cs)
         if (lit is { } placed) id = placed;
+        id = TrophyIds.HayPlaced(id, face); // Paket Deko: Heuballen an eine Seite gesetzt liegen
         id = LaidLogs.CanLay(id) ? LaidLogs.Laid(id, LaidLogs.AxisFor(face, s.Sneaking, s.Yaw)) : Trees.Placed(id); // gesetzte Stämme gehören zu keinem Baum, mit Umschalt liegen sie
-        if (Facings.Has(id) && !Electrics.NeedsHold(id) && !Modern.Is(id) && !Stowage.PlacesItself(id)) id = Facings.Make(Facings.Base(id), Doors.FacingFromYaw(s.Yaw)); // zeigt vom Spieler weg
+        if (Facings.Has(id) && !Electrics.NeedsHold(id) && !Modern.Is(id) && !Stowage.PlacesItself(id) && !TrophyIds.IsMount(id)) id = Facings.Make(Facings.Base(id), Doors.FacingFromYaw(s.Yaw)); // zeigt vom Spieler weg
         if (Electrics.HasShaft(id)) id = Electrics.PlaceShaft(_world, pos, id, Doors.FacingFromYaw(s.Yaw)); // Welle zu Rad, Achse oder Dampfmaschine
         if (PowerNet.BackDriven(id)) id = PowerNet.MachineFor(_world, pos, Facings.Base(id), Doors.FacingFromYaw(s.Yaw)); // Rückseite zur Achse
         if (PowerNet.IsHammer(id)) id = PowerNet.HammerFor(_world, pos, Doors.FacingFromYaw(s.Yaw)); // Teil 4: Kopf zum Amboss
         if (Facings.Base(id) == BlockIds.Pump) id = WaterNet.PumpFor(_world, pos, Doors.FacingFromYaw(s.Yaw)); // Schritt 6, Teil 4: Auslauf zum Rohr
         if (Facings.Base(id) == BlockIds.Bellows) id = PowerNet.BellowsFor(_world, pos, Doors.FacingFromYaw(s.Yaw)); // Teil 5: Düse zum Feuer
-        if (Anvils.Is(id)) id = Anvils.Make(Anvils.Tier(id), Doors.FacingFromYaw(s.Yaw)); // Amboss quer zum Blick, Horn nach rechts
+        if (Anvils.Is(id)) id = Anvils.Rotated(id, Doors.FacingFromYaw(s.Yaw)); // Amboss quer zum Blick, Horn nach rechts
         if (Rotors.Is(id)) // Achse in Blickrichtung; vom kleinen Wasserrad steht erst die Nabe (Vintage Story)
             id = Rotors.Make(Rotors.State(id) with { Axis = Rotors.AxisFromFacing(Doors.FacingFromYaw(s.Yaw)), Level = id == BlockIds.WaterWheel ? 1 : Rotors.State(id).Level });
         if (PowerNet.IsAxle(id)) id = PowerNet.AxleFor(s.Yaw, s.Pitch); // Achse liegt in Blickrichtung, steil nach oben oder unten senkrecht
@@ -1558,7 +1560,7 @@ public sealed partial class GameServer : IDisposable
                 (EntityKind, byte) Deer(byte which, byte variant) { breed = which; return (EntityKind.Deer, variant); }
                 (EntityKind, byte) Wolf(byte which, byte variant) { breed = which; return (EntityKind.Wolf, variant); }
                 var kind = named is { } nk ? Creatures.Get(nk.Kind) : parts.Length > 1 ? Creatures.Find(parts[1]) : null;
-                if (kind is null) return "Arten: " + string.Join(", ", Creatures.All.Select(c => c.Name)) + ", Hahn, Küken, Keiler, Bache, Frischling, Widder, Lamm, Rehbock, Kitz, Rothirsch, Hirschkuh, Elch, Elchkuh, Rentier, Bock, Zicklein, Wölfin, Welpe, Polarwolf, Steppenwolf, Bärin, Jungbär, Schwarzbär, Schwarzbärin, Eisbär, Eisbärin, Warzenschwein, Dickhornwidder, Dickhornschaf, Alpensteinbock, Steingeiß, Schraubenbock, Schraubengeiß, Schneeziege, Wisent, Wisentbulle, Bison, Bisonbulle, Schneehase, Wildkaninchen. Mit „familie“ dahinter kommt eine Bärin mit Jungen";
+                if (kind is null) return "Arten: " + string.Join(", ", Creatures.All.Select(c => c.Name)) + ", Hahn, Küken, Keiler, Bache, Frischling, Widder, Lamm, Rehbock, Kitz, Rothirsch, Hirschkuh, Elch, Elchkuh, Rentier, Bock, Zicklein, Wölfin, Welpe, Polarwolf, Steppenwolf, Bärin, Jungbär, Schwarzbär, Schwarzbärin, Eisbär, Eisbärin, Warzenschwein, Dickhornwidder, Dickhornschaf, Alpensteinbock, Steingeiß, Schraubenbock, Schraubengeiß, Schneeziege, Wisent, Wisentbulle, Bison, Bisonbulle, Schneehase, Wildkaninchen, Pandabär, Sonnenbär, Polarfuchs, Moschusochse, Goldtakin, Pinselohrschwein, Weißwedelhirsch, RoterSpießhirsch, Sumpfhirsch, Wasserreh, Pudu, Taruka, Axishirsch, Südandenhirsch, Damhirsch, Kaphase. Mit „familie“ dahinter kommt eine Bärin mit Jungen";
                 int count = parts.Length > 2 && int.TryParse(parts[2], out int n) ? System.Math.Clamp(n, 1, 20) : 1;
                 bool family = kind.Kind == EntityKind.Bear && parts.Length > 2 && parts[2].ToLowerInvariant() is "familie" or "family";
                 double yaw = sender.Yaw, ahead = kind.Kind == EntityKind.Bear ? 16 : 4; // ein Bär erscheint nicht vor der Nase
@@ -1566,7 +1568,7 @@ public sealed partial class GameServer : IDisposable
                 if (ahead > 4 && Surface((int)System.Math.Floor(at.X), (int)System.Math.Floor(at.Z), (int)at.Y) is { } ground) at = at with { Y = ground + 0.1 };
                 if (family)
                 {
-                    foreach (var e in SpawnHerd(EntityKind.Bear, at, members: [Livestock.Female, Livestock.Baby, Livestock.BabyFemale], breed: breed)) e.Brain!.Beast.Fed = 0.7;
+                    foreach (var e in SpawnHerd(EntityKind.Bear, at, members: [Livestock.Female, Livestock.Baby, Livestock.BabyFemale], breed: breed)) e.Brain!.Beast.Fed = Hunger.Gathers(EntityKind.Bear, breed) ? 1 : 0.7;
                     return $"{Breeds.Name(EntityKind.Bear, breed, Livestock.Female)} mit zwei Jungen.";
                 }
                 for (int i = 0; i < count; i++)
@@ -1575,7 +1577,7 @@ public sealed partial class GameServer : IDisposable
                     // nicht in einer Stufe oder Wand erscheinen: bis zu zwei Blöcke höher eine freie Stelle suchen
                     var box = new EntityBody(kind.HalfWidth, kind.Height);
                     for (int up = 0; up < 8 && box.Collides(_world, spot); up++) spot += new Vec3d(0, 0.25, 0);
-                    if (named is { } v) SpawnAnimal(v.Kind, v.Variant, 0, spot, WildNutrition(), 0, breed).Brain!.Beast.Fed = WildHunger();
+                    if (named is { } v) SpawnAnimal(v.Kind, v.Variant, 0, spot, WildNutrition(), 0, breed).Brain!.Beast.Fed = Hunger.Gathers(v.Kind, breed) ? 1 : WildHunger();
                     else _entities.SpawnCreature(kind, spot, (float)(_rng.NextDouble() * System.Math.Tau), WildNutrition());
                 }
                 return $"{count} × {(named is { } vv ? Breeds.Name(vv.Kind, breed, vv.Variant) : kind.Name)}.";
@@ -2014,8 +2016,9 @@ public sealed partial class GameServer : IDisposable
         /// <summary>Trägt ihn ein Fahrzeug? Dann bestimmt sein Platz, wo er ist.</summary>
         public bool Carried => Boat is not null || Wagon is not null || Mounted != 0;
 
-        /// <summary>Das Reittier, auf dem er sitzt (Content/Riding), 0: keines.</summary>
+        /// <summary>Das Reittier, auf dem er sitzt (Content/Riding), 0: keines; <see cref="Behind"/>: hinten auf dem Sozius-Sitz.</summary>
         public int Mounted { get; set; }
+        public bool Behind { get; set; }
 
         /// <summary>Wo der Spieler auf dem Boden sitzt, null: Er sitzt dort nicht (GameServer.Furniture.cs).</summary>
         public Vec3d? FloorSeat { get; set; }

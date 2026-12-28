@@ -38,6 +38,7 @@ public partial class EntityRenderer
             if (b.Def.BreaksIce) ShowIce(b, rig);
             rig.Apply(new BoatLook(b.Step, b.Added, b.Flags, (float)b.Speed, (float)b.Stroke, (float)b.Rudder, b.Power, (float)wind.From(b.Yaw), (float)wind.Strength,
                 b.Fuel, b.Load), delta);
+            rig.ShowFigurehead(_client.Figureheads.TryGetValue(b.Id, out ushort figure) ? figure : (ushort)0); // Paket Deko
             KeepFloesOut(b, rig);
             ShowSounder(b, rig, delta);
         }
@@ -59,7 +60,11 @@ public partial class EntityRenderer
 
     public override void _EnterTree() => _renderer.OriginShifted += ShiftBoats;
 
-    public override void _ExitTree() => _renderer.OriginShifted -= ShiftBoats;
+    public override void _ExitTree()
+    {
+        _renderer.OriginShifted -= ShiftBoats;
+        BlockMaterials.SetMountLamp(Vector3.Zero, 0); // Content/Riding
+    }
 
     /// <summary>Auf welchem Platz sitzt dieser Spieler, und wo ist der gerade? Null, wenn er in keinem Boot sitzt, das man sieht.</summary>
     public BoatSeat? SeatOf(int playerId)

@@ -18,6 +18,9 @@ public static partial class TextureAtlas
         ArmorFormTiles.BrownPelt => BearFur((104, 72, 45), x, y),
         ArmorFormTiles.BlackPelt => BearFur((50, 43, 40), x, y),
         ArmorFormTiles.PolarPelt => BearFur((226, 220, 203), x, y),
+        ArmorFormTiles.PandaPelt => BearFur((236, 232, 218), x, y),
+        ArmorFormTiles.SunPelt => BearFur((36, 30, 29), x, y),
+        ArmorFormTiles.SunPatch => BearFur((212, 156, 88), x, y),
         ArmorFormTiles.PeltSkin => PeltInside(x, y),
         ArmorFormTiles.Wood => Slat((156, 108, 62), x, y),
         ArmorFormTiles.WoodDark => Slat((106, 72, 42), x, y),
@@ -27,17 +30,29 @@ public static partial class TextureAtlas
     /// <summary>Symbole der Fell- und Holzteile: die Umrisse des Leders oder der Lamellen, umgefärbt.</summary>
     private static Texel ClothingPartTexel(ArmorPartInfo part, int px, int py)
     {
-        if (part.Form == ArmorForm.Pelt) return Tinted(LeatherPartTexel(part.Spot, px, py), BearTone(part.Stuff), 95);
+        if (part.Form == ArmorForm.Pelt)
+        {
+            var tone = BearTone(part.Stuff);
+            // Panda: Schultern, Arme und Beine schwarz; der Sonnenbär trägt an Haube und Harnisch den hellen Halsfleck
+            if (part.Stuff == ArmorStuff.PandaBear && (BlackLimb(part.Spot) || part.Spot == ArmorSpot.Chest && py < 11)) tone = (52, 46, 44);
+            if (part.Stuff == ArmorStuff.SunBear && part.Spot == ArmorSpot.Chest && py is >= 9 and <= 13 && px is >= 10 and <= 21) tone = (206, 150, 84);
+            return Tinted(LeatherPartTexel(part.Spot, px, py), tone, 95);
+        }
         var wood = part.Form == ArmorForm.Makeshift ? Tinted(LeatherPartTexel(ArmorSpot.Chest, px, py), (156, 108, 62), 95)
             : Tinted(OuterFormTexel(part with { Stuff = ArmorStuff.Copper }, px, py), (156, 108, 62), 118);
         // der Behelfspanzer zeigt seine Scheite
         return part.Form == ArmorForm.Makeshift && wood.A > 0 && px % 6 == 0 ? Shaded(wood, 0.55) : wood;
     }
 
+    /// <summary>Die Stellen, an denen der Panda schwarz ist.</summary>
+    private static bool BlackLimb(ArmorSpot spot) => spot is not (ArmorSpot.Helm or ArmorSpot.Chest);
+
     private static (int R, int G, int B) BearTone(ArmorStuff hide) => hide switch
     {
         ArmorStuff.PolarBear => (222, 216, 198),
         ArmorStuff.BlackBear => (62, 54, 50),
+        ArmorStuff.PandaBear => (236, 232, 218),
+        ArmorStuff.SunBear => (48, 40, 36),
         _ => (112, 78, 50),
     };
 

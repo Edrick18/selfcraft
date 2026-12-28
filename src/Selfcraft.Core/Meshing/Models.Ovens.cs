@@ -347,7 +347,7 @@ public static partial class Models
     // ---------------- Öfen mit Vertiefungen (volle Blöcke) ----------------
 
     /// <summary>Volle Blöcke, die der Flächenbau als eigenes Modell zeichnet: Türen, Abstich und Herde mit Vertiefungen.</summary>
-    public static bool IsOvenFront(ushort id) => id is BlockIds.CokeOvenDoor or BlockIds.CokeOvenDoorLit or BlockIds.TapHole or BlockIds.FineryForge
+    public static bool IsOvenFront(ushort id) => id is BlockIds.CokeOvenDoor or BlockIds.CokeOvenDoorLit or Content.OreIds.OpenHatch or Content.OreIds.OpenHatchLit or BlockIds.TapHole or BlockIds.FineryForge
         or BlockIds.FineryForgeLit or BlockIds.FurnaceHatch or BlockIds.BlastHearth or BlockIds.BlastHearthLit;
 
     /// <summary>Mauern, die als Teil eines Ofens Sockel, Anker und Krone bekommen.</summary>
@@ -399,8 +399,11 @@ public static partial class Models
     {
         switch (id)
         {
-            case BlockIds.CokeOvenDoor or BlockIds.CokeOvenDoorLit:
+            case BlockIds.CokeOvenDoor or BlockIds.CokeOvenDoorLit or Content.OreIds.OpenHatch or Content.OreIds.OpenHatchLit:
             {
+                // Klappe im Bienenkorbofen: Innen liegt darunter ein Bodenrost, die Klappe zeigt von ihm weg
+                foreach (var (x, z) in Sides)
+                    if (at(x, -1, z) == Content.OreIds.FireGrating) return (FacingOf(-x, -z), Around.Built);
                 // die hohle Mitte hinter der Tür: die Tür zeigt von ihr weg
                 foreach (var (x, z) in Sides)
                     if (at(x, 0, z) == BlockIds.Air && CokeCube(at, x, 0, z)) return (FacingOf(-x, -z), Around.Built);
@@ -449,8 +452,8 @@ public static partial class Models
         var list = new List<ModelBox>();
         switch (id)
         {
-            case BlockIds.CokeOvenDoor or BlockIds.CokeOvenDoorLit:
-                CokeDoor(list, id == BlockIds.CokeOvenDoorLit, around);
+            case BlockIds.CokeOvenDoor or BlockIds.CokeOvenDoorLit or Content.OreIds.OpenHatch or Content.OreIds.OpenHatchLit:
+                CokeDoor(list, id is BlockIds.CokeOvenDoorLit or Content.OreIds.OpenHatchLit, around, open: BeehiveKiln.IsOpenHatch(id));
                 break;
             case BlockIds.TapHole:
                 Tap(list, around);
@@ -480,7 +483,7 @@ public static partial class Models
     }
 
     /// <summary>Koksofentür: Bogen aus rußigen Feuerziegeln, darin zurückgesetzt die Eisentür mit Bändern, Riegel und Zugschlitzen.</summary>
-    private static void CokeDoor(List<ModelBox> list, bool lit, Around around)
+    private static void CokeDoor(List<ModelBox> list, bool lit, Around around, bool open = false)
     {
         Niche(list, 3, 13, 1.5f, 13, 3, OvFire, lit ? OvGlow : OvSoot);
         list.Add(new(3, 11, 13.2f, 4.8f, 13, 16, OvFireSoot));
@@ -495,6 +498,14 @@ public static partial class Models
         list.Add(new(2, 12.4f, 16, 4.6f, 16, 16.2f, OvStreak));
         list.Add(new(4.6f, 14, 16, 11.4f, 16, 16.2f, OvStreak));
         list.Add(new(11.4f, 12.4f, 16, 14, 15.4f, 16.2f, OvStreak));
+        list.Add(new(2, 0.3f, 16, 14, 1.5f, 17.4f, OvPlate)); // Sims
+        if (open) // die Eisentür steht an ihrer Angel nach vorn offen
+        {
+            list.Add(new(1.6f, 1.9f, 16, 2.8f, 11, 24.8f, OvPlate));
+            list.Add(new(1.6f, 11, 17.3f, 2.8f, 12.4f, 23.5f, OvPlate));
+            foreach (float y in (float[])[3.4f, 8.6f]) list.Add(new(1, y, 16, 1.6f, y + 1.3f, 23.6f, OvIron));
+            return;
+        }
         list.Add(new(3.6f, 1.9f, 13.4f, 12.4f, 11, 14.6f, OvPlate));
         list.Add(new(4.9f, 11, 13.4f, 11.1f, 12.4f, 14.6f, OvPlate));
         foreach (float y in (float[])[3.4f, 8.6f])
@@ -505,7 +516,6 @@ public static partial class Models
         list.Add(new(9.4f, 6, 14.6f, 12.8f, 7.2f, 15.3f, OvIron));
         list.Add(new(10.2f, 5.2f, 15.3f, 11, 8, 16.1f, OvIron));
         for (int i = 0; i < 3; i++) list.Add(new(4.6f + i * 1.6f, 5.4f, 14.6f, 5.4f + i * 1.6f, 8, 14.75f, lit ? OvGlow : OvSoot));
-        list.Add(new(2, 0.3f, 16, 14, 1.5f, 17.4f, OvPlate)); // Sims
         if ((around & Around.Built) != 0) list.Add(new(0, 14.4f, 16, 16, 15.8f, 16.6f, OvIron));
     }
 

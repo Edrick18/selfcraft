@@ -66,6 +66,7 @@ public static class SelectionBoxes
         if (TreeSeeds.IsSapling(id) || TreeSeeds.IsSeedling(id)) return Centered(3, 8);
         if (id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds) // nur Kornblume und Margerite stehen dort hoch
             return Centered(6, id - BlockIds.Flower0 is 1 or 2 ? (byte)12 : (byte)4);
+        if (Content.WildFlowers.Of(id) is { } wild) return Centered(6, (byte)System.Math.Round(wild.Height * 16));
         if (Mushrooms.Of(id) is { } shroom)
         {
             if (!shroom.OnTrunk) return Centered(6, 4);

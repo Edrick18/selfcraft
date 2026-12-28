@@ -165,7 +165,23 @@ public static partial class Workpieces
         MoldShape.Pipe => PipeCavity(x, y),
         MoldShape.Pane => PaneCavity(x, y),
         MoldShape.Ball => BallCavity(x, y),
+        // neun kleine Mulden in drei Reihen
+        MoldShape.Platelets => x is >= 3 and <= 13 && y is >= 3 and <= 13 && (x - 3) % 4 < 3 && (y - 3) % 4 < 3,
+        // links der kurze Hammerkopf, rechts die lange, nach unten gebogene Spitze
+        MoldShape.ProspectingPick => Plate(x, y, 3, 5, 4, 4) || Plate(x, y, 7, 6, 4, 2) || Plate(x, y, 11, 7, 1, 2) || Plate(x, y, 12, 8, 1, 3),
+        // links die eckige Schlagfläche, rechts die Schneide wie ein Meißel
+        MoldShape.GeoHammer => Plate(x, y, 3, 5, 6, 5) || Plate(x, y, 9, 6, 2, 3) || Plate(x, y, 11, 7, 2, 1),
+        // ein breiter, tiefer Klotz mit dem Ansatz für den Stiel
+        MoldShape.HelveHead => Plate(x, y, 5, 5, 7, 6) || Plate(x, y, 4, 6, 1, 4),
         _ => ToolCavity(s, x, y),
+    };
+
+    /// <summary>Die Platte der Formen aus dem Paket Erze in den Maßen von Vintage Story (Lamellen 13 × 13, Stielhammerkopf 10 × 10).</summary>
+    private static bool OreMoldPlate(MoldShape s, int x, int y) => s switch
+    {
+        MoldShape.Platelets => Plate(x, y, 2, 2, 13, 13),
+        MoldShape.HelveHead => Plate(x, y, 3, 3, 10, 10),
+        _ => Plate(x, y, 1, 1, 14, 14),
     };
 
     /// <summary>Hohlraum der Topfform: eckiger Topf mit zwei Henkeln.</summary>

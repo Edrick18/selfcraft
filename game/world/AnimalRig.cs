@@ -222,5 +222,6 @@ internal sealed partial class AnimalRig
         _mesh.Put("hurt", hurt ? 0.6f : 0f);
         _halter?.Put("item_light", _light);
         foreach (var piece in _tack.Values) piece.Put("item_light", _light); // Sattelzeug (Content/Riding)
+        _blanket?.Put("item_light", _light);
     }
 }

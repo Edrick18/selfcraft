@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Math;
 
 namespace Selfcraft.Core.World;
@@ -39,6 +40,8 @@ public static class Shapes
         (Earthen.Packed, "verdichteter Erde"), (Earthen.PackedLight, "heller verdichteter Erde"), (Earthen.Rammed0, "gestampfter Erde"),
         (Earthen.RammedLight0, "heller gestampfter Erde"), (Earthen.LimeEarth, "Kalkerde"), (BlockIds.Cob, "Stampflehm"),
         (Paths.Stone, "Steinweg"), // Paket Weather
+        (StoneRocks.Ashlar0, "Travertinquadern"), (StoneRocks.Ashlar0 + 2, "Tuffquadern"), // Bauen und Deko
+        (StoneRocks.Polished0, "poliertem Travertin"), (StoneRocks.Polished0 + 2, "poliertem Tuff"),
     ];
 
     /// <summary>Welche Kennungen des Bereichs es gibt.</summary>

@@ -49,6 +49,15 @@ public static partial class Models
             case OreIds.Peridot: return OreGem(Tile(OreTiles.Chunk0 + 14), 2);
             case OreIds.LooseObsidian: return ItemForm(OreIds.ObsidianChunk); // der lose Block sieht aus wie sein Brocken
         }
+        if (OreIds.IsKilnBrick(id)) // ein Ziegel in seinem Farbton; roh noch mit einem Lehmbatzen
+        {
+            bool raw = id == OreIds.RawRedBrick;
+            int t = KilnTiles.TileOf(id);
+            var brick = new List<ModelBox> { new(2.5f, 5, 4.5f, 13.5f, raw ? 9.4f : 8.8f, 11.5f, t) };
+            if (raw) brick.Add(new(12.2f, 5, 11.5f, 13.8f, 6.2f, 12.6f, t));
+            return brick;
+        }
+        if (OreIds.HelveMetal(id) is { } helve) return OreHelveHead(ToolMaterials.SurfaceTile(helve), ToolMaterials.EdgeTile(helve));
         if (id >= OreIds.SilverNugget && id <= OreIds.MeteorChunk) return OreChunkForm(Tile(OreTiles.Chunk0 + id - OreIds.SilverNugget), id - OreIds.SilverNugget);
         int plain = System.Array.FindIndex(OreMetals.Plain, p => p.Item == id);
         if (plain >= 0) return OreIngotForm(Tile(OreTiles.Ingot0 + plain), Tile(OreTiles.IngotEdge0 + plain), plain);
@@ -59,6 +68,15 @@ public static partial class Models
         }
         return null;
     }
+
+    /// <summary>Der Kopf des Hammerwerks: ein schwerer Klotz mit dem Auge für den Stiel und einer blanken Schlagfläche.</summary>
+    private static List<ModelBox> OreHelveHead(int surface, int edge) =>
+    [
+        // Maße wie am Amboss geschmiedet: 7 lang, 4 breit, 3 hoch
+        new(3, 4.2f, 5.8f, 6.5f, 9.8f, 10.2f, surface), new(9.5f, 4.2f, 5.8f, 12, 9.8f, 10.2f, surface),
+        new(6.5f, 4.2f, 5.8f, 9.5f, 9.8f, 7, surface), new(6.5f, 4.2f, 9, 9.5f, 9.8f, 10.2f, surface),
+        new(12, 3.7f, 5.5f, 13.5f, 10.3f, 10.5f, edge), new(2, 5.1f, 6.8f, 3, 8.9f, 9.2f, surface),
+    ];
 
     /// <summary>Brocken, Klingen, Köpfe und Pfeilspitze aus Obsidian: geformt wie die aus Feuerstein, in seinen Farben und ohne Rinde.</summary>
     private static (List<ModelBox> Boxes, float Size)? ObsidianForm(ushort id)

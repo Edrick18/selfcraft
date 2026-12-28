@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Items;
 
 namespace Selfcraft.Core.World;
@@ -40,10 +41,11 @@ public static partial class BlockIds
 
     public static bool IsErratic(ushort id) => id >= Erratic0 && id < Rubble0 || Rocks.IsErratic(id);
 
-    public static bool IsMossyErratic(ushort id) => IsErratic(id) && (id - (Rocks.IsErratic(id) ? Rocks.Erratic0 : Erratic0)) % 2 == 1;
+    public static bool IsMossyErratic(ushort id) => IsErratic(id) && (id - (StoneRocks.IsErratic(id) ? StoneRocks.Erratic0 : Rocks.IsErratic(id) ? Rocks.Erratic0 : Erratic0)) % 2 == 1;
 
     /// <summary>Gestein eines Findlings oder von Geröll, Stelle in <see cref="BlockRegistry.StainedRocks"/>.</summary>
-    public static int RockIn(ushort id) => Rocks.IsErratic(id) ? WildRocks + (id - Rocks.Erratic0) / 2 : Rocks.IsRubble(id) ? WildRocks + id - Rocks.Rubble0
+    public static int RockIn(ushort id) => StoneRocks.IsErratic(id) ? Rocks.Grouped + (id - StoneRocks.Erratic0) / 2 : StoneRocks.IsRubble(id) ? Rocks.Grouped + id - StoneRocks.Rubble0
+        : Rocks.IsErratic(id) ? WildRocks + (id - Rocks.Erratic0) / 2 : Rocks.IsRubble(id) ? WildRocks + id - Rocks.Rubble0
         : id < Rubble0 ? (id - Erratic0) / 2 : id - Rubble0;
 
     /// <summary>Block, den der Flächenbau mit seinesgleichen zu einer gerundeten Masse verschmilzt: der Wurzelballen.</summary>
@@ -57,10 +59,11 @@ public static partial class BlockIds
     public static bool IsStump(ushort id) => id >= Stump0 && id < RootPlate;
 
     /// <summary>Findling aus diesem Gestein (anderer Fels wird zu gewöhnlichem Stein).</summary>
-    public static ushort ErraticOf(ushort rock, bool mossy) =>
+    public static ushort ErraticOf(ushort rock, bool mossy) => RockIndex(rock) >= Rocks.Grouped ? StoneRocks.Erratic(RockIndex(rock) - Rocks.Grouped, mossy) :
         (ushort)((RockIndex(rock) is var i && i < WildRocks ? Erratic0 + 2 * i : Rocks.Erratic0 + 2 * (i - WildRocks)) + (mossy ? 1 : 0));
 
-    public static ushort RubbleOf(ushort rock) => (ushort)(RockIndex(rock) is var i && i < WildRocks ? Rubble0 + i : Rocks.Rubble0 + i - WildRocks);
+    public static ushort RubbleOf(ushort rock) => RockIndex(rock) >= Rocks.Grouped ? StoneRocks.Rubble(RockIndex(rock) - Rocks.Grouped)
+        : (ushort)(RockIndex(rock) is var i && i < WildRocks ? Rubble0 + i : Rocks.Rubble0 + i - WildRocks);
 
     private static int RockIndex(ushort rock) => System.Math.Max(0, System.Array.IndexOf(BlockRegistry.StainedRocks, rock));
 

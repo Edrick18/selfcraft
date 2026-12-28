@@ -237,7 +237,8 @@ public static class ContentPackTests
             Assert.Equal(5000 + i * 100, p.FirstProbe, $"{p.Key}: Proben");
             Assert.True(p.FirstItem + ContentPacks.ItemsPerPack <= ItemIds.SecondRowEnd && p.FirstBlock + ContentPacks.BlocksPerPack <= BlockIds.ContentEnd, $"{p.Key}: passt in die Reihen");
             Assert.True(p.FirstRecipe + ContentPacks.RecipesPerPack <= short.MaxValue, $"{p.Key}: Rezeptnummern gehen als zwei Byte über das Netz");
-            Assert.True(p.FirstEntity + ContentPacks.EntitiesPerPack - 1 <= byte.MaxValue && (p.FirstContainer + ContentPacks.ContainersPerPack - 1 <= byte.MaxValue || !p.Blocks().Any()) // ohne Blöcke keine Behälter
+            // Ab Paket 20 sind die gerechneten Zahlen für Wesen und Behälter aufgebraucht (ein Byte): Wer dort eines braucht, nimmt eine freie Zahl.
+            Assert.True((p.FirstEntity + ContentPacks.EntitiesPerPack - 1 <= byte.MaxValue || p.Id >= ContentId.Deco) && (p.Id >= ContentId.Deco || p.FirstContainer + ContentPacks.ContainersPerPack - 1 <= byte.MaxValue || !p.Blocks().Any()) // ohne Blöcke keine Behälter
                 && p.FirstToolKind + ContentPacks.ToolKindsPerPack - 1 <= byte.MaxValue && p.FirstSound + ContentPacks.SoundsPerPack - 1 <= ushort.MaxValue, $"{p.Key}: Zahlen der Aufzählungen passen in ihren Typ");
             Assert.True(ContentPacks.Owner(p.FirstItem) == p && ContentPacks.Owner((ushort)(p.FirstBlock + ContentPacks.BlocksPerPack - 1)) == p, $"{p.Key}: Besitzer");
         }

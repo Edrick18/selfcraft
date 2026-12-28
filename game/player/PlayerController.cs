@@ -549,6 +549,7 @@ public partial class PlayerController : Node3D
             }
             foreach (var ring in dress.Rings)
             {
+                if (ring.Only != 0 && ring.Only != System.Math.Sign(arm.Side)) continue;
                 float start = ring.Start <= 0 ? -arm.Back : ring.Start; // Abstand von der Schulter nach vorn (−Z)
                 float width = arm.Thick * ring.Width;
                 var size = new Vector3(width, ring.Height > 0 ? arm.Thick * ring.Height : width, ring.End - start);
@@ -738,6 +739,13 @@ public partial class PlayerController : Node3D
                 (yaw, tip) = (46, 20);
                 at.Y += 0.03f;
             }
+            if (Selfcraft.Core.Entities.Butterflies.SpeciesOf(id) is not null)
+            {
+                // ein Falter zeigt seine Oberseite zum Auge (leicht zurückgelehnt); der Hinterleib ruht knapp über der Faust, sonst verdeckte sie die
+                // Hinterflügel oder ein kleiner Falter schwebte (seine Höhe ist die der Kachel, der Leib endet 0,3 davon unter der Mitte)
+                (yaw, tip) = (-22, -18);
+                at.Y = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + 0.088f + 0.3f * size.Y * sc;
+            }
             var facing = new Basis(Vector3.Right, Mathf.DegToRad(tip)) * new Basis(Vector3.Up, Mathf.DegToRad(yaw * side));
             return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(sc, sc, sc)), at);
         }
@@ -918,8 +926,8 @@ public partial class PlayerController : Node3D
 
     /// <summary>Steht zwischen dem Auge und diesem Tier nur, was einen Schlag nicht aufhält (<see cref="Blows"/>)? Karren und Boote zählen nicht, die schlägt man nicht.</summary>
     private bool StrikesThrough(int id, double distance) =>
-        (Blows.Pass(_client.Inventory.SelectedStack.Id) || HeldGun is { Stab: > 0 }) && _client.Entities.TryGetValue(id, out var e)
-        && (e.Kind == Selfcraft.Core.Entities.EntityKind.Fish || Selfcraft.Core.Entities.Creatures.TryGet(e.Kind) is not null)
+        (Blows.Pass(_client.Inventory.SelectedStack.Id) || HeldGun is { Stab: > 0 } || _client.Inventory.SelectedStack.Id == ItemIds.ButterflyNet) && _client.Entities.TryGetValue(id, out var e)
+        && (e.Kind is Selfcraft.Core.Entities.EntityKind.Fish or Selfcraft.Core.Entities.EntityKind.Butterfly || Selfcraft.Core.Entities.Creatures.TryGet(e.Kind) is not null)
         && VoxelRaycast.Cast(_client.World, AimEye, AimLook, distance, Blows.Stops) is null;
 
     private void UpdateTarget()
@@ -1093,7 +1101,7 @@ public partial class PlayerController : Node3D
             return;
         }
         if (TargetCreature is not { } id || _attackTimer > 0) return; // Fisch, Karren, Boot, Wagen: Das wirkt sofort
-        if (_client.Entities.TryGetValue(id, out var e) && e.Kind == Selfcraft.Core.Entities.EntityKind.Fish) Swish();
+        if (_client.Entities.TryGetValue(id, out var e) && e.Kind is Selfcraft.Core.Entities.EntityKind.Fish or Selfcraft.Core.Entities.EntityKind.Butterfly) Swish();
         // etwas länger als die Pause beim Server, damit kein Schlag verfällt
         _attackTimer = System.Math.Max(AttackCooldown, ToolForms.AttackSeconds(ItemRegistry.Tool(_client.Inventory.SelectedStack)) + 0.1);
         _swing.Rest(_attackTimer);

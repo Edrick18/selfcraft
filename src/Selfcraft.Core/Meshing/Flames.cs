@@ -156,6 +156,18 @@ public static class Flames
             ? new FireSpot(FireLook.Smoke, 8, 42, 8, 4, 0, true)
             : null;
 
+    /// <summary>
+    /// Der brennende Bienenkorbofen raucht aus dem Schlot oben in der Mitte; gezeigt von der ersten Klappe aus. Stelle in Pixeln relativ
+    /// zu dieser Klappe, null für alles andere.
+    /// </summary>
+    public static FireSpot? KilnSmoke(System.Func<BlockPos, ushort> block, BlockPos hatch)
+    {
+        if (block(hatch) is not (BlockIds.CokeOvenDoorLit or Content.OreIds.OpenHatchLit) || BeehiveKiln.Around(block, hatch, BeehiveKiln.Cell.Hatch) is not { } kiln
+            || BeehiveKiln.HatchSpots(kiln).First() != hatch) return null;
+        var top = kiln.At(0, 4, 2);
+        return new FireSpot(FireLook.Smoke, 8 + 16 * (top.X - hatch.X), 16 * (top.Y - hatch.Y) + 14, 8 + 16 * (top.Z - hatch.Z), 10, 0, true);
+    }
+
     /// <summary>Die Flammen des Kohlehaufens zwei Blöcke unter einem glühenden Steinsarg.</summary>
     private static readonly FireSpot CoalFlame = new(FireLook.Flame, 8, -26, 8, 12, 6, false);
 

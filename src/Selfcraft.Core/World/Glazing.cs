@@ -54,7 +54,7 @@ public static class Glazing
     /// Ist die Fläche Glas? Solche Flächen zeichnet das Spiel durchsichtig, in einem eigenen Durchgang nach allem anderen
     /// (<see cref="Meshing.MeshData.SplitGlass"/>). Jedes Modell darf sie benutzen.
     /// </summary>
-    public static bool IsGlassTile(int tile) => tile - BlockRegistry.TileModern0 is >= TileGlass and <= TileGlassLast;
+    public static bool IsGlassTile(int tile) => tile - BlockRegistry.TileModern0 is >= TileGlass and <= TileGlassLast || Content.DecoPack.IsGlazeGlassTile(tile);
 
     // ---------------- Tabelle ----------------
 
@@ -90,13 +90,16 @@ public static class Glazing
     // ---------------- Arten ----------------
 
     /// <summary>Glas in irgendeiner Form, auch ein offenes Fenster.</summary>
-    public static bool IsGlazed(ushort id) => id is >= Block and < Slope + 4 && BlockRegistry.Exists(id);
+    public static bool IsGlazed(ushort id) => id is >= Block and < Slope + 4 && BlockRegistry.Exists(id) || Content.GlazeIds.IsGlass(id);
+
+    /// <summary>Ein voller Block Glas: der Glasblock und das farbige Quarzglas von Bauen und Deko.</summary>
+    public static bool IsCube(ushort id) => id == Block || Content.GlazeIds.IsGlass(id);
 
     /// <summary>Scheibe, Fenster, Dach oder Glasblock: schließt einen Raum ab wie eine Wand, lässt aber das Tageslicht durch (Gewächshaus). Ein offener Fensterflügel nicht.</summary>
     public static bool IsGlass(ushort id) => IsGlazed(id) && !IsOpen(id);
 
     /// <summary>Dünnes Glas und die Klappe: Körper und Blick gehen daran vorbei.</summary>
-    public static bool IsThin(ushort id) => id != Block && IsGlazed(id) || IsVent(id);
+    public static bool IsThin(ushort id) => !IsCube(id) && IsGlazed(id) || IsVent(id);
 
     public static bool IsVent(ushort id) => id is >= Vent and < Vent + 8;
     public static bool IsOpenVent(ushort id) => id is >= Vent + 4 and < Vent + 8;
@@ -151,13 +154,13 @@ public static class Glazing
             return near(d.X, d.Y, d.Z);
         }
         int mask = 0;
-        if (id == Block)
+        if (IsCube(id))
         {
             for (int s = 0; s < 6; s++)
             {
                 ushort n = At(s);
-                if (n == Block) mask |= 1 << s | 1 << s + JoinShift;
-                else if (BlockRegistry.IsOpaque(n)) mask |= 1 << s;
+                if (n == id) mask |= 1 << s | 1 << s + JoinShift;
+                else if (BlockRegistry.IsOpaque(n) || IsCube(n)) mask |= 1 << s;
             }
             return mask;
         }
@@ -198,7 +201,7 @@ public static class Glazing
             {
                 ushort n = At(s);
                 if (n == id) mask |= 1 << s | 1 << s + JoinShift;
-                else if (BlockRegistry.IsOpaque(n) || n == Block || Roofs.IsSlope(n) && Roofs.Facing(n) == Facing(id)) mask |= 1 << s; // Fenster im Dach: kein Giebel
+                else if (BlockRegistry.IsOpaque(n) || IsCube(n) || Roofs.IsSlope(n) && Roofs.Facing(n) == Facing(id)) mask |= 1 << s; // Fenster im Dach: kein Giebel
             }
             if (near(fx, 1, fz) == id) mask |= SlopeUp;
             if (near(-fx, -1, -fz) == id) mask |= SlopeDown;
@@ -213,7 +216,7 @@ public static class Glazing
         {
             var d = PowerNet.Dirs[dir];
             for (int s = HighSide(slope) < 2 ? 4 : 0, end = s + 2; s < end; s++)
-                if (near(d.X + PowerNet.Dirs[s].X, 0, d.Z + PowerNet.Dirs[s].Z) is var n && n != slope && !BlockRegistry.IsOpaque(n) && n != Block) return true;
+                if (near(d.X + PowerNet.Dirs[s].X, 0, d.Z + PowerNet.Dirs[s].Z) is var n && n != slope && !BlockRegistry.IsOpaque(n) && !IsCube(n)) return true;
             return false;
         }
     }
@@ -236,7 +239,7 @@ public static class Glazing
 
     /// <summary>Reicht eine Scheibe bis an diesen Nachbarn in Richtung <paramref name="dir"/>?</summary>
     private static bool HoldsPane(ushort n, int dir) =>
-        BlockRegistry.IsOpaque(n) || Shapes.FaceFull(n, dir ^ 1) || n == Block || IsPane(n) || Doors.IsDoor(n) || Chiseled.Is(n) || AxisOf(n) == (dir < 2 ? 0 : 1);
+        BlockRegistry.IsOpaque(n) || Shapes.FaceFull(n, dir ^ 1) || IsCube(n) || IsPane(n) || Doors.IsDoor(n) || Chiseled.Is(n) || AxisOf(n) == (dir < 2 ? 0 : 1);
 
     private static int MaskAt(IBlockAccess world, BlockPos p, ushort id) => Mask(id, (dx, dy, dz) => world.GetBlock(p.X + dx, p.Y + dy, p.Z + dz));
 

@@ -51,7 +51,8 @@ public static class GoatsTests
         // Klima nach den Rassen: warm, trocken und niedrig (Nubische Ziege), kalt im Gebirge (Alpensteinbock)
         Assert.True(Livestock.GoatFits(25, 0.2, 120), "warm und trocken knapp über dem Meer");
         Assert.True(!Livestock.GoatFits(25, 0.8, 120), "nicht im Regenwald");
-        Assert.True(Livestock.GoatFits(-10, 0.5, 200) && !Livestock.GoatFits(-10, 0.5, 112), "kalt nur im Gebirge");
+        Assert.True(Livestock.GoatFits(-8, 0.5, 200) && !Livestock.GoatFits(-8, 0.5, 112), "kalt nur im Gebirge");
+        Assert.True(Livestock.GoatFits(-20, 0.5, 112, "Moschusochse") && !Livestock.GoatFits(-5, 0.5, 112, "Moschusochse"), "Moschusochsen in der eisigen Ebene");
         Assert.True(System.Math.Abs(Livestock.RelativeHeight(WorldConstants.SeaLevel) - 1) < 1e-9 && Livestock.RelativeHeight(WorldConstants.WorldHeight) == 2, "Höhe wie in Vintage Story");
 
         // Herden: ein Männchen, Weibchen, Junge

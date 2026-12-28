@@ -121,7 +121,7 @@ public static class RocksTests
             });
             foreach (ushort id in new[] { BlockIds.Stone, BlockIds.LooseStones, BlockIds.ErraticOf(BlockIds.Stone, false), BlockIds.ErraticOf(BlockIds.Stone, true), BlockIds.RubbleOf(BlockIds.Stone) })
                 Assert.True(!seen.ContainsKey(id), $"{Name(id)} liegt noch in der Welt ({seen.GetValueOrDefault(id)}, Startzahl {seed})");
-            foreach (ushort rock in Rocks.All.Skip(1)) Assert.True(seen.ContainsKey(rock), $"{Name(rock)} fehlt in der Stichprobe (Startzahl {seed})");
+            foreach (ushort rock in Rocks.All.Take(Rocks.Grouped).Skip(1)) Assert.True(seen.ContainsKey(rock), $"{Name(rock)} fehlt in der Stichprobe (Startzahl {seed})"); // Linsengesteine: StoneDecoTests
         }
     }
 
@@ -267,7 +267,8 @@ public static class RocksTests
         Parallel.For(0, Seeds.Length, i => parts[i] = StonesOnTheGround(Seeds[i]));
         var loose = parts.SelectMany(p => p).Where(s => Rocks.IsLoose(s.Id)).ToList();
         var rubble = parts.SelectMany(p => p).Where(s => BlockIds.IsRubble(s.Id)).ToList();
-        foreach (var s in loose) Assert.Equal(Rocks.LooseOf(s.Want), s.Id, $"auf {Name(s.Want)} bei {s.X}, {s.Y}, {s.Z}");
+        foreach (var s in loose.Where(s => !Selfcraft.Core.Content.StoneRocks.IsLoose(s.Id))) // die der Linsen kennt HostRock nicht
+            Assert.Equal(Rocks.LooseOf(s.Want), s.Id, $"auf {Name(s.Want)} bei {s.X}, {s.Y}, {s.Z}");
         int same = rubble.Count(s => s.Id == BlockIds.RubbleOf(s.Want)), kinds = loose.Select(s => s.Want).Distinct().Count(); // Geröll neben einem Findling ist aus dessen Gestein
         Console.WriteLine($"    {loose.Count} lose Steine, {rubble.Count} Geröll (davon {same} aus dem Fels darunter) auf {kinds} Gesteinen");
         Assert.True(loose.Count > 250 && rubble.Count > 10 && same > rubble.Count * 0.75 && kinds >= 9, $"{loose.Count} lose Steine, {rubble.Count} Geröll auf {kinds} Gesteinen");

@@ -9,15 +9,17 @@ public static partial class AnimalFigures
     /// Wildschwein: keilförmig, vorn hoch und schwer, der lange Kopf fast ohne Hals. Der Keiler dunkelgrau mit Borstenkamm und hellen Hauern,
     /// die Bache graubraun und schlanker, der Frischling klein und gedrungen mit hellen Längsstreifen. Beine und Bauch sind dunkel.
     /// Das Warzenschwein auf demselben Bauplan ist grau und fast nackt, hochbeiniger und schmaler, mit langer rotbrauner Mähne vom Genick bis zum
-    /// Kreuz, breitem Gesicht voller Warzen und großen, weit ausladenden Hauern; seine Jungen haben keine Streifen.
+    /// Kreuz, breitem Gesicht voller Warzen und großen, weit ausladenden Hauern; seine Jungen haben keine Streifen. Das Pinselohrschwein ist fuchsrot,
+    /// mit weißem Rückenkamm, weißen Augenringen und Backenbart und spitzen Ohren, von denen lange weiße Haarpinsel hängen; die Frischlinge sind gestreift.
     /// </summary>
     private static Figure Pig(byte variant, byte breed)
     {
-        bool male = variant == Livestock.Male, piglet = Livestock.IsYoung(variant), wart = breed == Breeds.Warthog;
+        bool male = variant == Livestock.Male, piglet = Livestock.IsYoung(variant), wart = breed == Breeds.Warthog, river = breed == Breeds.RiverHog;
         var b = new FigureBuilder();
-        var fur = Coat.Rgb(wart ? piglet ? 0x8A7465 : male ? 0x776C63 : 0x857669 : piglet ? 0x7A5F48 : male ? 0x56504B : 0x6C5D4F);
-        var dark = Coat.Rgb(wart ? piglet ? 0x5E4D42 : male ? 0x4A413B : 0x574A41 : piglet ? 0x4A3729 : male ? 0x25211E : 0x3A3029);
-        var grizzle = Coat.Rgb(wart ? piglet ? 0x9C8575 : male ? 0x8C8177 : 0x978878 : piglet ? 0x9A7F60 : male ? 0x746C64 : 0x8A7A68); // helle Haarspitzen, Backen
+        var fur = Coat.Rgb(river ? piglet ? 0x8C5131 : male ? 0xB4582A : 0xC16531 : wart ? piglet ? 0x8A7465 : male ? 0x776C63 : 0x857669 : piglet ? 0x7A5F48 : male ? 0x56504B : 0x6C5D4F);
+        var dark = Coat.Rgb(river ? piglet ? 0x4F2F1E : male ? 0x33201A : 0x4C2A1B : wart ? piglet ? 0x5E4D42 : male ? 0x4A413B : 0x574A41 : piglet ? 0x4A3729 : male ? 0x25211E : 0x3A3029);
+        var grizzle = Coat.Rgb(river ? piglet ? 0xAF7449 : male ? 0xCE7235 : 0xDA8140 : wart ? piglet ? 0x9C8575 : male ? 0x8C8177 : 0x978878 : piglet ? 0x9A7F60 : male ? 0x746C64 : 0x8A7A68); // helle Haarspitzen, Backen
+        var white = Coat.Rgb(0xECE5D6); // Kamm, Augenringe, Backenbart und Ohrpinsel des Pinselohrschweins
         var mane = Coat.Rgb(piglet ? 0x6E4C36 : male ? 0x5A3A28 : 0x6B4730);
         var stripe = Coat.Rgb(0xC9B896);
         var black = Coat.Rgb(0x141110);
@@ -72,9 +74,9 @@ public static partial class AnimalFigures
         if (!piglet)
         {
             // Borstenkamm vom Genick bis über den Rücken
-            Vector3 Bristle(Vector3 p, Vector3 n) => Coat.Pelt(wart ? mane : Coat.Mix(dark, grizzle, 0.35f), p, n, new Vector3(0, 1, 1), 1.4f);
+            Vector3 Bristle(Vector3 p, Vector3 n) => Coat.Pelt(river ? white : wart ? mane : Coat.Mix(dark, grizzle, 0.35f), p, n, new Vector3(0, 1, 1), 1.4f);
             // Ein Streifen aus schrägen Platten, die wie Schindeln nach hinten übereinander liegen, abwechselnd höher und breiter
-            float hair = male ? wart ? 0.1f : 0.075f : wart ? 0.068f : 0.04f;
+            float hair = male ? wart ? 0.1f : river ? 0.062f : 0.075f : wart ? 0.068f : 0.04f;
             void Tuft(Joint joint, int i, float y, float z, float length)
             {
                 float tall = length * (i % 2 == 0 ? 1 : 0.72f), wide = (i % 2 == 0 ? 0.074f : 0.09f) - 0.0013f * i - (joint == Joint.Neck ? 0.008f : 0);
@@ -106,6 +108,11 @@ public static partial class AnimalFigures
                 var a = At(p);
                 var c = Coat.Mix(fur, dark, Coat.Step(0.4f, 0.9f, n.Y) * 0.25f + Coat.Step(-0.66f, -0.86f, a.Z) * 0.4f);
                 c = Coat.Mix(c, grizzle, Coat.Step(0.6f, 0.54f, a.Y + 0.03f * Coat.Noise(a, 16)) * Coat.Step(-0.76f, -0.66f, a.Z) * 0.6f); // graue Backen
+                if (river && !piglet)
+                {
+                    c = Coat.Mix(c, dark, Coat.Step(-0.69f, -0.76f, a.Z) * 0.85f); // dunkler Rüssel
+                    c = Coat.Mix(c, white, Coat.Step(0.092f, 0.072f, new Vector2(a.Z + 0.61f, (a.Y - 0.632f) * 1.25f).Length())); // weißer Ring ums Auge
+                }
                 if (piglet && !wart && MathF.Abs(n.X) > 0.6f && a.Y is > 0.545f and < 0.585f && a.Z > -0.64f) c = Coat.Mix(c, stripe, 0.6f);
                 c = Coat.Mix(c, dark, Coat.Step(0.05f, 0.028f, new Vector2(a.Z + 0.61f, a.Y - 0.63f).Length()) * 0.7f);
                 return Coat.Pelt(c, p, n, new Vector3(0, 0.3f, 1), 0.9f);
@@ -135,13 +142,22 @@ public static partial class AnimalFigures
                     b.Box(Joint.Head, H(s * (0.15f + 0.02f * lump), 0.575f, -0.625f), new Vector3(0.075f, 0.05f, 0.05f) * lump, Wart, 0.1f, 0, s * 0.35f);
                     b.Box(Joint.Head, H(s * (0.07f + 0.015f * lump), 0.6f, -0.725f), new Vector3(0.05f, 0.036f, 0.04f) * lump, Wart, 0.1f, 0, s * 0.3f);
                 }
-                if (!piglet) b.Fringe(Joint.Head, H(s * 0.133f, 0.475f, -0.485f), H(s * (wart ? 0.118f : 0.108f), 0.455f, wart ? -0.61f : -0.66f), new(0, -1, 0.2f), male ? 0.085f : 0.05f, wart ? (p, n) => Coat.Pelt(pale, p, n, -Vector3.UnitY) : Face, 0.85f);
+                if (!piglet) b.Fringe(Joint.Head, H(s * 0.133f, 0.475f, -0.485f), H(s * (wart ? 0.118f : 0.108f), 0.455f, wart ? -0.61f : -0.66f), new(0, -1, 0.2f), male ? 0.085f : river ? 0.07f : 0.05f, wart || river ? (p, n) => Coat.Pelt(river ? white : pale, p, n, -Vector3.UnitY) : Face, 0.85f);
+                if (river && male)
+                    b.Box(Joint.Head, H(s * 0.072f, 0.612f, -0.715f), new Vector3(0.036f, 0.04f, 0.056f), (p, n) => Coat.Grain(Coat.Mix(dark, fur, 0.2f), p, 0.18f), 0.1f, 0, s * 0.25f); // Höcker am Rüssel
 
                 Vector3 Ear(Vector3 p, Vector3 n) => Coat.Pelt(n.Z < -0.55f ? Coat.Mix(dark, black, 0.3f) : Coat.Mix(fur, dark, 0.3f), p, n, Vector3.UnitY, 1);
                 float size = piglet ? 0.72f : 1;
                 var root = H(s * 0.1f, 0.705f, -0.525f);
                 b.Beam(Of(s, Joint.EarLeft), root, root + new Vector3(s * 0.034f, 0.078f, 0.012f) * size, 0.1f * size, 0.016f, 0.016f, Ear, s * -0.6f);
                 b.Beam(Of(s, Joint.EarLeft), root + new Vector3(s * 0.027f, 0.062f, 0.008f) * size, root + new Vector3(s * 0.058f, 0.13f, 0.03f) * size, 0.062f * size, 0.012f, 0.012f, Ear, s * -0.6f);
+                if (river && !piglet)
+                {
+                    // lange Pinsel, die von den Ohrspitzen nach außen herabhängen
+                    Vector3 Tassel(Vector3 p, Vector3 n) => Coat.Pelt(white, p, n, -Vector3.UnitY, 1.2f);
+                    var tip2 = root + new Vector3(s * 0.052f, 0.122f, 0.027f) * size;
+                    b.Chain(Of(s, Joint.EarLeft), [tip2, tip2 + new Vector3(s * 0.062f, 0.012f, 0.014f), tip2 + new Vector3(s * 0.098f, -0.052f, 0.022f)], [0.022f, 0.012f], Tassel);
+                }
                 if (!male && (!wart || piglet)) return;
 
                 // Hauer: unten lang und nach oben gebogen, oben kurz; beim Warzenschwein sind die oberen die großen und schwingen weit nach außen und hoch

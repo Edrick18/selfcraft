@@ -1,3 +1,5 @@
+Archimedische Schraube mit Anschluss
+	Ported Archimedean screw
 Aus einem Gesteinsblock, Seilen und Feuerholz mit dem Meißel; für das Segelboot
 	From a block of rock, ropes and firewood with the chisel; for the sailboat
 Aus einem Seil und Leinen oder Leder: schleudert lose Steine aus dem Gepäck
@@ -35,14 +37,24 @@ Ein Stein in einem Schneeball
 	A stone inside a snowball
 Eine leere Bienengranate an einem Bienenkorb mit Volk füllen; geworfen lässt sie das Volk los
 	Fill an empty beenade at a skep with a colony; thrown, it sets the swarm loose
+Feuerstein-Pfeilspitze über einem Stock: trifft schwächer als ein befiederter Pfeil und bricht leichter
+	A flint arrowhead on a stick: hits weaker than a fletched arrow and breaks more easily
+Fördert Gegenstände mit Drehkraft nach oben: aus dem Behälter darunter in den Behälter darüber oder in die nächste Schraube
+	Uses rotary power to lift items: from the container below into the container above or into the next screw
 Geworfen wird wie beim Speer: die rechte Maustaste halten und loslassen.
 	You throw as with a spear: hold the right mouse button and let go.
 Keine Steine für die Schleuder.
 	No stones for the sling.
+Knochenpfeil
+	Bone arrow
 Leere Bienengranate
 	Empty beenade
+Liegt manchmal bei erlegten Huschern
+	Sometimes found on slain skitterers
 Mit ihr in der Hand rechts auf einen Bienenkorb mit Volk klicken: Die Bienen ziehen hinein, der Korb ist wieder leer.
 	With it in hand, right-click a skep with a colony: the bees move in and the skep is empty again.
+Primitiver Pfeil
+	Crude arrow
 Schleuder
 	Sling
 Schleuder und Wurfgeschosse
@@ -69,6 +81,8 @@ Steinanker und Webleinen
 	Stone anchor and ratlines
 Webleinen
 	Ratlines
+Wie die Archimedische Schraube, mit einem Stutzen an der Seite: dort nimmt sie an und gibt ab, wenn oben nichts hingeht
+	Like the Archimedean screw, with a spout on the side: it accepts items there and passes them out when nothing fits above
 Zum Üben: mit Rechtsklick auf den Boden stellen.
 	For practice: right-click the ground to set it up.
 Zwei Teile für das Segelboot. Man bringt sie mit Rechtsklick am fertigen Boot an; beim Zerlegen kommen sie zurück.

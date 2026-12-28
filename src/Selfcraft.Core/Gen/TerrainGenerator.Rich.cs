@@ -134,6 +134,7 @@ public sealed partial class TerrainGenerator
     {
         ushort below = ly > 0 ? chunk.Get(lx, ly - 1, lz) : BlockIds.Air, above = ly < S - 1 ? chunk.Get(lx, ly + 1, lz) : BlockIds.Air;
         return below is BlockIds.GlowThreads or BlockIds.QuartzHanging or BlockIds.AmethystHanging || above is BlockIds.Quartz or BlockIds.Amethyst
+            || Content.GlazeIds.IsHangingCrystal(below) || Content.GlazeIds.IsCrystal(above) && !Content.GlazeIds.IsHangingCrystal(above)
             || BlockIds.IsDripstone(below) || BlockIds.IsDripstone(above);
     }
 

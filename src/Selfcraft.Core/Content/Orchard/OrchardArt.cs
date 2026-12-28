@@ -9,7 +9,8 @@ namespace Selfcraft.Core.Content.Orchard;
 public static class OrchardArt
 {
     public const int Bark = 0, BarkEnd = 1, Wrap = 2, Bare = 3, Dead = 4, Skins = 5, Leaves = Skins + FruitTrees.Count, LeafKinds = 4,
-        JuiceSurface = Leaves + FruitTrees.Count * LeafKinds, WineSurface = JuiceSurface + 9, OilSurface = WineSurface + 9, Count = OilSurface + 1;
+        JuiceSurface = Leaves + FruitTrees.Count * LeafKinds, WineSurface = JuiceSurface + 9, OilSurface = WineSurface + 9, BrandySurface = OilSurface + 1,
+        Count = BrandySurface + 12;
 
     /// <summary>Haut der Frucht.</summary>
     public static int Skin(FruitKind kind) => Skins + (int)kind;
@@ -69,6 +70,7 @@ public static class OrchardArt
         if (index >= Leaves && index < JuiceSurface) return LeafTexel((FruitKind)((index - Leaves) / LeafKinds), (index - Leaves) % LeafKinds, x, y);
         if (index >= JuiceSurface && index < WineSurface) return Surface(OrchardItems.Juices[index - JuiceSurface].Color, x, y, index);
         if (index >= WineSurface && index < OilSurface) return Surface(OrchardItems.Juices[index - WineSurface].WineColor, x, y, index);
+        if (index >= BrandySurface && index < Count) return Surface(OrchardItems.Brandies[index - BrandySurface].Color, x, y, index);
         return index == OilSurface ? Surface((184, 170, 50), x, y, index) : default;
     }
 

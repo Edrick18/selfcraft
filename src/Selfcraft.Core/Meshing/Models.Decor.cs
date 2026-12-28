@@ -267,6 +267,7 @@ public static partial class Models
         BlockIds.BigLeaf => PfBigLeafPlant(),
         BlockIds.Bromeliad => PfBromeliad(),
         >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds => PfFlower(item - BlockIds.Flower0),
+        _ when Content.WildFlowers.Of(item) is { } wild => WildFlowerBoxes(wild),
         _ when BlockIds.IsMushroom(item) => ShroomBunch(item),
         _ => Wild(item, 0),
     };

@@ -4,14 +4,40 @@ using P = Selfcraft.Core.Help.LexiconPart;
 
 namespace Selfcraft.Core.Content;
 
-/// <summary>Die Artikel im Lexikon zu Fuchs, Waschbär, Hyäne, Gazelle und Wapiti.</summary>
+/// <summary>Die Artikel im Lexikon zu Fuchs, Waschbär, Hyäne, Gazelle, Wapiti und den Schmetterlingen.</summary>
 public static class WildlifePages
 {
+    /// <summary>Wo welche Falter fliegen: je Lebensraum eine Zeile, in der Reihenfolge von <see cref="Entities.Butterflies.All"/>.</summary>
+    private static LexiconPage Butterfly()
+    {
+        var homes = Entities.Butterflies.All.Select(s => s.Home).Distinct().ToArray();
+        var parts = new List<P>
+        {
+            P.Text("Tagsüber flattern Schmetterlinge um Blumen und hohes Gras. Welche es sind, hängt davon ab, wo du bist. Bei Nacht, Regen und Kälte siehst du keine."),
+            P.Heading("Kescher"),
+            P.Recipes(ItemIds.ButterflyNet),
+            P.List(
+                "Nimm den Kescher in die Hand und schlag mit der linken Maustaste nach dem Falter.",
+                "Schleiche dich an: Wer aufrecht läuft, scheucht ihn schon von Weitem auf.",
+                "Gefangene Falter kannst du in eine Vitrine oder ins Regal legen."),
+        };
+        foreach (var home in homes)
+        {
+            var species = Enumerable.Range(0, Entities.Butterflies.All.Length).Where(i => Entities.Butterflies.All[i].Home == home).ToArray();
+            parts.Add(P.Heading(char.ToUpper(home[0]) + home[1..]));
+            parts.Add(P.Show([.. species.Select(Entities.Butterflies.ItemOf)]));
+        }
+        parts.Add(P.See("guide:tiere", "guide:ablagen"));
+        return new LexiconPage("guide:schmetterlinge", Lexicon.Farm, "Schmetterlinge und Kescher", [.. parts], [ItemIds.ButterflyNet]);
+    }
+
     public static IEnumerable<LexiconPage> All()
     {
+        yield return Butterfly();
+
         yield return new LexiconPage("guide:fuechse", Lexicon.Farm, "Füchse",
         [
-            P.Text("Der Fuchs lebt in Wiese, Heide und Tundra, wo es kühl bis mild ist. Er ist nachts unterwegs und ruht am Tag."),
+            P.Text("Der Fuchs lebt in Wiese, Heide und Tundra, wo es kühl bis mild ist. Er ist nachts unterwegs und ruht am Tag. Wo es im hohen Norden bitterkalt ist und Wald steht, lebt statt seiner der weiße Polarfuchs; er benimmt sich wie der Fuchs."),
             P.List(
                 "Er flieht vor dir. In die Enge getrieben, getroffen oder bei seinen Welpen beißt er zu.",
                 "Er jagt Hühner und Hasen. Ein Zaun hält ihn ab.",

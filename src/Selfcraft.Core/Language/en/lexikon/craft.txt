@@ -445,7 +445,7 @@ Polster und Kette (Schultern, Knie: Polster)
 	padding and mail (shoulders, knees: padding)
 Bauart
 	Type
-# {0} string.Join(" / ", ArmorParts.Metals_.Select(MetalData.Name)…
+# {0} string.Join(" / ", ArmorParts.ShownMetals.Select(MetalData.N…
 Schutz ({0})
 	Protection ({0})
 Abzug
@@ -495,10 +495,10 @@ Schichten
 Polster (Leinen oder Fell) liegt innen. Es wärmt, bremst nicht und schützt wenig.
 	Padding (linen or fur) goes on the inside. It keeps you warm, does not slow you down and protects only a little.
 # {0} chainLoad:0
-Kette (Kupfer, Bronze, Eisen oder Stahl) braucht das Polster darunter. Rundum bremst sie um {0} %.
-	Mail (copper, bronze, iron or steel) needs the padding underneath. Worn all over, it slows you by {0}%.
-Außen liegt eine Bauart nach Wahl: Platte, Schuppen, Lamellen oder Brigantine, jede aus allen vier Metallen, oder Leder aus gegerbten Fellen ganz ohne Metall. Form und Material sind unabhängig.
-	On the outside goes an armor type of your choice: plate, scale, lamellar or brigandine, each in all four metals, or leather from tanned hides with no metal at all. Shape and material are independent of each other.
+Kette (Kupfer, Bronze, Eisen, Stahl oder Wismutbronze) braucht das Polster darunter. Rundum bremst sie um {0} %.
+	Mail (copper, bronze, iron, steel or bismuth bronze) needs the padding underneath. Worn all over, it slows you by {0}%.
+Außen liegt eine Bauart nach Wahl: Platte, Schuppen, Lamellen oder Brigantine, jede aus allen fünf Metallen, oder Leder aus gegerbten Fellen ganz ohne Metall. Form und Material sind unabhängig.
+	On the outside goes an armor type of your choice: plate, scale, lamellar or brigandine, each in all five metals, or leather from tanned hides with no metal at all. Shape and material are independent of each other.
 Die Bauart bestimmt vor allem, wie viel die Rüstung abhält und wie sehr sie bremst, das Metall die Schutzstufe und die Haltbarkeit. Jedes Teil darf aus einem anderen sein.
 	The type mainly decides how much the armor stops and how much it slows you down, the metal decides the protection tier and the durability. Each part may be made of a different one.
 # {0} ArmorParts.SecondLayer * 100:0
@@ -537,8 +537,8 @@ Visier und Helmzier
 Beide brauchen einen Helm am Ständer (jede äußere Bauart) und haben je ein eigenes Feld.
 	Both need a helmet on the stand (any outer type), and each has a slot of its own.
 # {0} ArmorParts.VisorHolds * 100:0, {1} visorLoad:0.#, {2} visorDurability
-Visier (Kupfer, Bronze, Eisen oder Stahl): deckt das Gesicht. Von jedem Treffer am Kopf kommt {0} % weniger durch. Es bremst um {1} % und hält {2} Treffer. Ohne Visier trifft ein Schlag aufs Gesicht den Helm.
-	Visor (copper, bronze, iron or steel): covers the face. {0}% less gets through from every hit to the head. It slows you by {1}% and lasts {2} hits. Without a visor, a blow to the face hits the helmet.
+Visier (Kupfer, Bronze, Eisen, Stahl oder Wismutbronze): deckt das Gesicht. Von jedem Treffer am Kopf kommt {0} % weniger durch. Es bremst um {1} % und hält {2} Treffer. Ohne Visier trifft ein Schlag aufs Gesicht den Helm.
+	Visor (copper, bronze, iron, steel or bismuth bronze): covers the face. {0}% less gets through from every hit to the head. It slows you by {1}% and lasts {2} hits. Without a visor, a blow to the face hits the helmet.
 Helmzier (Leinen, Fell oder Knochen): reiner Schmuck, schützt nicht, wiegt nichts und nutzt sich nicht ab.
 	Crest (linen, fur or bone): pure decoration, does not protect, weighs nothing and does not wear out.
 Teile herstellen

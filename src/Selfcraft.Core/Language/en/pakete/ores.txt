@@ -1,6 +1,10 @@
+Acht Ziegel desselben Farbtons und Mörtel geben vier Mauern.
+	Eight bricks of the same shade and mortar make four walls.
 # {0} OreSearch.Radius
 Am Amboss aus einem Barren geschmiedet. Rechtsklick auf Fels oder Erz sagt, wie viel Erz höchstens {0} Blöcke ringsum steckt; die Hacke nutzt sich dabei ab.
 	Forged from an ingot on the anvil. Right-click rock or ore to learn how much ore lies within {0} blocks; this wears the pick.
+Am Amboss aus zwei Barren geschmiedet. Er ist der Kopf des Hammerwerks
+	Forged from two ingots at the anvil. It is the head of the trip hammer
 Arme Zinkblende (im Gestein)
 	Poor sphalerite (in rock)
 Armer Quarz mit Silber
@@ -21,6 +25,8 @@ Aus 20 Pentlanditbrocken im Tiegel gegossen.
 	Cast in the crucible from 20 pieces of pentlandite.
 Aus Bauxitgestein, das dicht unter der Oberfläche in Kalkstein-, Tonstein- und Sandsteinland liegt. Für Schamottesteine.
 	From bauxite rock just below the surface in limestone, claystone and sandstone country. Used for refractory bricks.
+Aus dem Bienenkorbofen. Welcher Farbton entsteht, hängt am Ton und daran, wie viele Klappen beim Fertigwerden offen stehen.
+	From the beehive kiln. The shade depends on the clay and on how many hatches stand open when it finishes.
 Aus Feuerton, Quarz und Bauxit (ab Stufe 2 Olivin, Stufe 3 auch Ilmenit) im Herstellraster; in der Brenngrube gebrannt.
 	Fire clay, quartz and bauxite (olivine from tier 2, ilmenite too for tier 3) in the crafting grid; fired in a pit kiln.
 Aus grünen Körnern in Peridotit. Für Schamottesteine der zweiten und dritten Stufe.
@@ -35,6 +41,10 @@ Aus sechs Feuerziegeln und Mörtel. Sechs Roste bilden den Boden des Zementation
 	From six fire bricks and mortar. Six gratings form the floor of the cementation furnace, the coal lies below.
 Aus Sylvin kocht man im Kochtopf Pottasche.
 	Sylvite is boiled into potash in the cooking pot.
+Aus Ton geformt; in der Brenngrube gebrannt wird daraus die Gussform.
+	Shaped from clay; fired in a pit kiln it becomes the casting mold.
+Aus vier roten Tonklumpen im Raster. In der Brenngrube wird er rot, im Bienenkorbofen je nach offenen Klappen hellbraun, orange, rot oder braun.
+	From four lumps of red clay in the grid. It turns red in the pit kiln; in the beehive kiln tan, orange, red or brown depending on the open hatches.
 Aus zerschlagenen Klumpen von Nickelerz, tief in Andesit, Granit, Basalt und Peridotit. 20 Brocken geben einen Nickelbarren.
 	From crushed lumps of nickel ore, deep in andesite, granite, basalt and peridotite. 20 pieces make one nickel ingot.
 Aus zerschlagenen Klumpen von Quarz mit Silber und silberhaltigem Bleiglanz, beides tief im Fels. 20 Brocken geben im Tiegel einen Silberbarren.
@@ -43,16 +53,26 @@ Bauxit
 	Bauxite
 Bauxitgestein
 	Bauxite Rock
+# {0} BeehiveKiln.FuelPerSpot
+Bereit: unter jeden Rost {0} Stück Brennstoff legen und anzünden.
+	Ready: put {0} pieces of fuel under each grating and light it.
 Blauer Stein in Kalkstein und Marmor. Gibt blauen Farbstoff.
 	Blue stone in limestone and marble. Makes blue dye.
 Blaugrünes Trümmergestein in seltenen, engen Schloten. Darin liegen Diamanten.
 	Blue-green breccia in rare, narrow pipes. Diamonds lie inside.
+# {0} System.Math.Ceiling(left):0
+Der Ofen brennt noch {0} Stunden.
+	The kiln keeps burning for {0} more hours.
+Der Ofen brennt. Jetzt die Ofentür schließen.
+	The kiln is burning. Now close the kiln door.
 Diamant
 	Diamond
 Diamantgestein
 	Diamond Rock
 Die Prospektierhacke
 	The Prospecting Pick
+Die Tür des Bienenkorbofens. Mit Umschalt + Rechtsklick sagt sie, wie es um den Ofen steht.
+	The door of the beehive kiln. Shift + right click tells you how the kiln is doing.
 Ein Brocken sind 5 Einheiten, ein Barren 100. Schwarzbronze ist das beste Werkzeug vor dem Eisen.
 	A nugget is 5 units, an ingot 100. Black bronze is the best tool metal before iron.
 # {0} OreSearch.Radius
@@ -93,11 +113,15 @@ Für {0} fehlt noch {1}.
 	{0} still needs {1}.
 Ganz selten in Kimberlit, der in engen Schloten tief in die Erde führt; braucht den Eisenpickel. Bisher ohne Verwendung.
 	Very rare in kimberlite, which runs deep into the earth in narrow pipes; needs an iron pickaxe. No use yet.
+Gebrannt in der Brenngrube. Auf den Boden stellen und den Tiegel darüber ausgießen.
+	Fired in a pit kiln. Set it on the ground and pour the crucible into it.
 Gebrannt in der Brenngrube. Vier Steine und Mörtel geben zwei Schamottemauern.
 	Fired in a pit kiln. Four bricks and mortar make two refractory walls.
 # {0} 10 * tier
 Gilt wie eine Feuerziegelmauer; besteht ein Zementations- oder Hochofen ganz aus Schamotte, hält sein Brennstoff {0} % länger (die schwächste Stufe zählt).
 	Counts as fire brickwork; if a cementation or blast furnace is made of refractory throughout, its fuel lasts {0} % longer (the lowest tier counts).
+Glühende offene Ofenklappe
+	Glowing open kiln hatch
 Glühender Steinsarg
 	Glowing Stone Coffin
 Graphit
@@ -116,6 +140,8 @@ Ilmeniterz
 	Ilmenite Ore
 In Basalt nahe der Oberfläche liegt vulkanisches Glas. Man klopft es wie Feuerstein.
 	Volcanic glass lies in basalt near the surface. It is knapped like flint.
+In der Gussform (Stielhammerkopf) aus zwei Barren gegossen oder am Amboss aus zwei Barren geschmiedet. Er ist der Kopf des Hammerwerks
+	Cast from two ingots in the mold (helve hammer head) or forged from two ingots at the anvil. It is the head of the trip hammer
 # {0} name, {1} OreSearch.Amount(blocks)
 In der Nähe: {0}, {1}.
 	Nearby: {0}, {1}.
@@ -127,6 +153,10 @@ Kimberlit
 	Kimberlite
 Klare grüne Kristalle aus Peridotit. Bisher ohne Verwendung.
 	Clear green crystals from peridotite. No use yet.
+Klinker
+	Clinker brick
+Klinkermauer
+	Clinker brick wall
 # {0} Cooking.PotashPerSylvite, {1} Cooking.PotashPerSylvite
 Kochtopf ins Feld „Garen“ stellen, Sylvin und einen Eimer Wasser dazu: ein Sylvin und {0} Liter geben {1} Pottaschen.
 	Put the cooking pot into the “Cook” slot, add sylvite and a bucket of water: one sylvite and {0} liters give {1} potash.
@@ -188,12 +218,20 @@ Molybdochalkos|8–12 % Kupfer, 88–92 % Blei
 # {0} Heat.MeltPoint(Metal.Nickel):0
 Nickel schmilzt erst ab {0} °C, also mit Holzkohle und Gebläse.
 	Nickel only melts at {0} °C, so use charcoal and a blower.
+Oberteil des Ambosses aus Meteoreisen
+	Meteoric iron anvil top
 Oberteil des Eisenambosses
 	Iron anvil top
+Oberteil des Stahlambosses
+	Steel anvil top
 Obsidian
 	=
 Obsidianfels
 	Obsidian Rock
+Ofentür
+	Kiln door
+Offene Ofenklappe
+	Open kiln hatch
 Olivin
 	Olivine
 Olivin, Ilmenit und Bauxit gehören in Schamottesteine.
@@ -233,6 +271,9 @@ Rhodochrositgestein
 	Rhodochrosite Rock
 riesige Mengen
 	huge amounts
+# {0} BeehiveKiln.FuelPerSpot, {1} open
+Rohe Ziegel innen abstellen, unter jeden Rost {0} Stück Brennstoff legen, anzünden und die Ofentür schließen. Offene Ofenklappen beim Fertigwerden: {1}.
+	Put raw bricks inside, lay {0} pieces of fuel under each grating, light it and shut the kiln door. Open kiln hatches when it finishes: {1}.
 # {0} tier
 Roher Schamottestein (Stufe {0})
 	Raw Refractory Brick (Tier {0})
@@ -301,6 +342,9 @@ Steht ein Zementations- oder Hochofen ganz aus Schamotte, hält sein Brennstoff 
 	If a cementation or blast furnace is built of refractory throughout, its fuel lasts 10, 20 or 30 % longer; the weakest wall counts.
 Steinsargdeckel
 	Stone Coffin Lid
+# {0} ToolMaterials.Get(m).Name
+Stielhammerkopf aus {0}
+	Helve hammer head made of {0}
 Stufe 1: Feuerton, Quarz, Bauxit.
 	Tier 1: fire clay, quartz, bauxite.
 Stufe 2: dazu Olivin.
@@ -320,8 +364,17 @@ Tiegel in Feuerstelle oder Esse, {0} Einheiten in die Barrenform gießen.
 	Crucible in a fire pit or forge; pour {0} units into the ingot mold.
 Trümmerstein mit Glasfetzen; nur in Einschlagkratern.
 	Breccia with shreds of glass; only in impact craters.
+Ungebrannter Ziegel (roter Ton)
+	Unfired brick (red clay)
+# {0} missing, {1} BeehiveKiln.FuelPerSpot
+Unter {0} Rosten fehlt Brennstoff: je {1} Stück Feuerholz, Torf oder Kohle.
+	Fuel is missing under {0} gratings: {1} pieces of firewood, peat or coal each.
+Unterteil des Ambosses aus Meteoreisen
+	Meteoric iron anvil base
 Unterteil des Eisenambosses
 	Iron anvil base
+Unterteil des Stahlambosses
+	Steel anvil base
 Vier Schamottesteine und Mörtel geben zwei Schamottemauern.
 	Four refractory bricks and mortar make two refractory walls.
 Violette Würfel in Sedimentgestein. Bisher ohne Verwendung.
@@ -341,6 +394,30 @@ Wismut schmilzt schon bei {0} °C.
 	Bismuth already melts at {0} °C.
 Wismutglanz allein im Tiegel gegossen (20 Brocken).
 	Cast from bismuthinite alone in a crucible (20 nuggets).
+Ziegel (braun)
+	Brick (brown)
+Ziegel (cremefarben)
+	Brick (cream)
+Ziegel (grau)
+	Brick (gray)
+Ziegel (hellbraun)
+	Brick (tan)
+Ziegel (orange)
+	Brick (orange)
+Ziegel (schwarz)
+	Brick (black)
+Ziegelmauer (braun)
+	Brick wall (brown)
+Ziegelmauer (cremefarben)
+	Brick wall (cream)
+Ziegelmauer (grau)
+	Brick wall (gray)
+Ziegelmauer (hellbraun)
+	Brick wall (tan)
+Ziegelmauer (orange)
+	Brick wall (orange)
+Ziegelmauer (schwarz)
+	Brick wall (black)
 # {0} Heat.MeltPoint(Metal.Zinc):0
 Zink schmilzt schon bei {0} °C.
 	Zinc already melts at {0} °C.

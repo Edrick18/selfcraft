@@ -84,11 +84,13 @@ namespace Selfcraft.Game
             ChestsSteps(steps);
             ForageSteps(steps);
             WritingSteps(steps);
+            DecoTrophySteps(steps); // Paket Deko
             ThrownSteps(steps);
             ProtectionSteps(steps);
             ExploreSteps(steps);
             ClassesSteps(steps);
             ModesSteps(steps);
+            ShelfSteps(steps); // Paket Deco: Regale, Decken, Schmuck
             return steps;
         }
 
@@ -106,11 +108,13 @@ namespace Selfcraft.Game
         partial void ChestsSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
         partial void ForageSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
         partial void WritingSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
+        partial void DecoTrophySteps(List<(string Step, Func<GameSession, Task> Run)> steps);
         partial void ThrownSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
         partial void ProtectionSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
         partial void ExploreSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
         partial void ClassesSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
         partial void ModesSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
+        partial void ShelfSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
     }
 }
 

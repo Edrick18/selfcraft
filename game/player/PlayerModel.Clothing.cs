@@ -63,6 +63,7 @@ internal static partial class PlayerShapes
         else if (Core.Content.Forage.ForageIds.IsConehat(o.Hat)) ConeHat(b, o.Hat == Core.Content.Forage.ForageIds.LargeConehat);
         else if (o.Hat == ItemIds.BeeHat) BeeHat(b);
         else if (o.Hat == ItemIds.LinenHood) Hood(b, f, o.Shoulder == 0 ? TorsoOver(o) : TorsoOver(o) + 0.03f); // der Kragen liegt auf dem Umhang
+        else if (Core.Content.DecoJewels.Is(o.Hat)) Circlet(b, o.Hat); // Diadem, Krone (PlayerModel.Jewels.cs)
     }
 
     /// <summary>Dicke runde Mütze aus Fell mit hellem, wulstigem Rand, Ohrenklappen und Nackenschutz.</summary>

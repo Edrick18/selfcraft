@@ -29,6 +29,11 @@ public sealed class RidingPack : ContentPack
         yield return new ItemDef(Tacks.Saddle, "saddle", "Sattel", TackTiles + Tacks.Icon);
         yield return new ItemDef(Tacks.Bridle, "bridle", "Zaumzeug", TackTiles + Tacks.Icon + 1);
         yield return new ItemDef(Tacks.Saddlebags, "saddlebags", "Satteltaschen", TackTiles + Tacks.Icon + 2);
+        for (int d = 0; d < Tacks.Medals.Length; d++)
+            yield return new ItemDef(Tacks.Medal(d), "medallion_" + d, $"Medaillon ({Tacks.Medals[d]})", TackTiles + Tacks.Bronze);
+        yield return new ItemDef(Tacks.Flute, "bone_flute", "Knochenflöte", TackTiles + Tacks.Bone);
+        yield return new ItemDef(Tacks.Pillion, "pillion", "Sozius-Sitz", TackTiles + Tacks.Icon);
+        yield return new ItemDef(Tacks.SturdyPillion, "sturdy_pillion", "Fester Sozius-Sitz", TackTiles + Tacks.Dark);
     }
 
     public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => Tacks.Form(id, TackTiles);
@@ -55,13 +60,20 @@ public sealed class RidingPack : ContentPack
     public override IEnumerable<Recipe> Recipes() => [.. Traps.Recipes(FirstRecipe), .. Tacks.Recipes(FirstRecipe + 20)];
 
     public override IEnumerable<(int Size, ushort[] Items)> StackRows() =>
-        [(1, [.. Traps.All.Where(t => t.State != Traps.Empty).Select(t => Traps.Block(t.Trap, t.State)), Tacks.Saddle, Tacks.Bridle, Tacks.Saddlebags])];
+    [
+        (1, [.. Traps.All.Where(t => t.State != Traps.Empty).Select(t => Traps.Block(t.Trap, t.State)), Tacks.Saddle, Tacks.Bridle, Tacks.Saddlebags,
+            .. Enumerable.Range(0, Tacks.Medals.Length).Select(Tacks.Medal), Tacks.Pillion, Tacks.SturdyPillion]),
+        (16, [Tacks.Flute]), // wie im Vorbild
+    ];
 
     public override IEnumerable<ushort> WholeStacks() => [Traps.EmptyOf(TrapKind.Basket), Traps.EmptyOf(TrapKind.Crate)];
 
     public override string? Source(ushort id) => id == Tacks.Saddle ? "Legt man mit Rechtsklick auf einen halb zahmen oder zahmen Wapiti; ohne Sattel kein Reiten"
         : id == Tacks.Bridle ? "Legt man mit Rechtsklick auf ein Reittier; ohne Zaumzeug kein Reiten"
         : id == Tacks.Saddlebags ? "Hängt man mit Rechtsklick an ein gesatteltes Reittier: 16 Stapel reisen mit"
+        : Tacks.MedalOf(id) >= 0 ? "Legt man mit Rechtsklick an die Stirn eines zahmen Reittiers: Es gehört dann dir und erscheint auf der Karte"
+        : id == Tacks.Flute ? "Mit Rechtsklick geblasen ruft sie dein Reittier heran"
+        : id == Tacks.Pillion || id == Tacks.SturdyPillion ? "Legt man mit Rechtsklick auf ein gesatteltes Reittier: Hinten kann jemand mitreiten"
         : Traps.Of(id) switch
     {
         { State: TrapState.Empty, Trap: TrapKind.Basket } => "Aufstellen, mit Körnern oder Gemüse beködern und weggehen: Kleine Tiere wie Hühner und Hasen gehen hinein",
@@ -70,7 +82,7 @@ public sealed class RidingPack : ContentPack
         _ => null,
     };
 
-    public override bool Explains(ushort id) => Tacks.Is(id) || Traps.Of(id) is { State: TrapState.Empty or TrapState.Full };
+    public override bool Explains(ushort id) => Tacks.Is(id) && !Tacks.IsLantern(id) || id == Tacks.Flute || Traps.Of(id) is { State: TrapState.Empty or TrapState.Full };
 
     public override IEnumerable<LexiconPage> Pages() => [.. TrapPages.All(), .. RidePages.All()];
 
@@ -83,6 +95,8 @@ public sealed class RidingPack : ContentPack
         MountLeaveMsg.Number => new MountLeaveMsg(),
         MountStateMsg.Number => MountStateMsg.Read(r),
         MountSeatMsg.Number => MountSeatMsg.Read(r),
+        MountCallMsg.Number => new MountCallMsg(),
+        MountMarkMsg.Number => MountMarkMsg.Read(r),
         _ => null,
     };
 
@@ -95,6 +109,7 @@ public sealed class RidingPack : ContentPack
             case MountUseMsg u: server.UseMount(player, u.Entity, u.Sneak); break;
             case MountMoveMsg m: server.MountMoved(player, m); break;
             case MountLeaveMsg: server.Dismount(player); break;
+            case MountCallMsg: server.CallMount(player); break;
         }
     }
 

@@ -50,7 +50,7 @@ public sealed partial class GameServer
 
     public void SetVersetzerChargeForTest(BlockPos pos, double share) => RunOnTick(() => _versetzerCharge[pos] = share * VersetzerCapacity);
 
-    private static bool IsMetalPlate(ushort id) => id == ItemIds.CopperPlate || id == ItemIds.BronzePlate || id == ItemIds.IronPlate || id == ItemIds.SteelPlate;
+    private static bool IsMetalPlate(ushort id) => id == ItemIds.CopperPlate || id == ItemIds.BronzePlate || id == ItemIds.IronPlate || id == ItemIds.SteelPlate || id == Forging.Plate(Metal.BismuthBronze);
 
     internal bool ExploreUse(int player, BlockPos pos, ushort block, bool sneak)
     {

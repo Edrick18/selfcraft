@@ -52,7 +52,8 @@ internal sealed class Reach
             or >= BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds or >= BlockIds.WildHive and < BlockIds.WildHive + 4
         || Core.Content.OreIds.IsRock(id) || Core.Content.OreIds.IsOreBlock(id) || id == Core.Content.OreIds.ObsidianRock // Paket Ores
         || Core.Content.Forage.ForageIds.IsRotten(id) || Core.Content.Forage.ForageIds.IsMound(id) || Core.Content.Forage.ForageIds.IsShoot(id) // Paket Forage
-        || id is Core.Content.Modes.ModeBlocks.Sinter or Core.Content.Modes.ModeBlocks.Mat; // Paket Modes: am Rand heißer Quellen
+        || id is Core.Content.Modes.ModeBlocks.Sinter or Core.Content.Modes.ModeBlocks.Mat // Paket Modes: am Rand heißer Quellen
+        || Core.Content.WildFlowers.Is(id); // Paket Water
 
     private static readonly ushort[] Wild = [.. BlockRegistry.All.Where(b => b.Id != 0 && Grows(b.Id)).Select(b => b.Id)];
 
@@ -190,7 +191,13 @@ internal sealed class Reach
         new("Fackel am Feuer anzünden", [BlockIds.Torch], [BlockIds.TorchUnlit], [ItemIds.Firewood], Kind(ToolKind.FireStarter)),
         new("Harz am Kiefernstamm absammeln", [ItemIds.Resin]),
         // Paket Explore: nur aus den Krügen verschütteter Anlagen
-        new("Krug in einer verschütteten Anlage zerschlagen", [Core.Content.Explore.ExploreIds.GliderPlan, Core.Content.Explore.ExploreIds.TreasureMap, Core.Content.Explore.ExploreIds.ResonanceCore]),
+        new("Krug in einer verschütteten Anlage zerschlagen", [Core.Content.Explore.ExploreIds.GliderPlan, Core.Content.Explore.ExploreIds.TreasureMap, Core.Content.Explore.ExploreIds.ResonanceCore,
+            .. Core.Content.DecoJewels.TreasureLoot.Concat(Core.Content.DecoJewels.SupplyLoot).Select(l => l.Item)]),
+        // Paket Trade: nur, was man nirgends selbst macht; alles andere muss seinen eigenen Weg haben
+        new("beim Händler kaufen", [.. Core.Content.Trade.TraderLists.All.SelectMany(t => t.Selling).Select(w => w.Item).Distinct()
+            .Where(id => !ItemCatalog.RecipesFor(id).Any() && !ItemCatalog.ProcessesFor(id).Any())], [Core.Content.Trade.TradeIds.Coin]),
+        // Paket Wildlife
+        new("mit dem Kescher fangen", [.. Butterflies.All.Select((_, i) => Butterflies.ItemOf(i))], [ItemIds.ButterflyNet]),
         // Paket Orchard: an wilden Obstbäumen
         new("Obst vom Baum pflücken", [.. Enum.GetValues<Core.Content.Orchard.FruitKind>().Select(Core.Content.Orchard.OrchardItems.Fruit)]),
         new("Stecklinge vom Obstbaum schneiden", [.. Enum.GetValues<Core.Content.Orchard.FruitKind>().Select(Core.Content.Orchard.OrchardItems.Cutting)], Kind(ToolKind.Knife)),

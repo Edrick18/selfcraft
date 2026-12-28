@@ -17,7 +17,13 @@ namespace Selfcraft.Game;
 /// </summary>
 public partial class Probe
 {
-    partial void WildlifeSteps(List<(string Step, Func<GameSession, Task> Run)> steps) => steps.Add(("Wildtiere", WildlifeLook));
+    partial void WildlifeSteps(List<(string Step, Func<GameSession, Task> Run)> steps)
+    {
+        steps.Add(("Wildtiere", WildlifeLook));
+        steps.Add(("NeueTiere", NewAnimalsLook)); // Probe.Animals2.cs
+        steps.Add(("Falter", ButterflyLook));
+        steps.Add(("FalterDinge", ButterflyThings));
+    }
 
     private async Task WildlifeLook(GameSession s)
     {

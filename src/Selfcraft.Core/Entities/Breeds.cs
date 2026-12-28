@@ -7,14 +7,21 @@ namespace Selfcraft.Core.Entities;
 
 /// <summary>
 /// Eine Stelle, an der ein Tier erscheinen will. <paramref name="Mean"/>: Jahresmittel in °C auf Meereshöhe, <paramref name="Rain"/>: Regen 0–1,
-/// <paramref name="Y"/>: Höhe, <paramref name="Coast"/>: Meer in der Nähe.
+/// <paramref name="Y"/>: Höhe, <paramref name="Coast"/>: Meer in der Nähe, <paramref name="Forest"/>: Walddichte 0–1; null, wenn sie niemand kennt
+/// (dann zählt sie nicht).
 /// </summary>
-public readonly record struct Place(double Mean, double Rain, int Y, ClimateZone Zone, bool Coast = false)
+public readonly record struct Place(double Mean, double Rain, int Y, ClimateZone Zone, bool Coast = false, double? Forest = null)
 {
     /// <summary>Jahresmittel dort oben: Im Gebirge ist es kälter.</summary>
     public double Temperature => Mean - Climate.HeightCooling(Y);
 
     public int AboveSea => Y - WorldConstants.SeaLevel;
+
+    /// <summary>Mindestens so viel Wald (oder unbekannt).</summary>
+    public bool Wooded(double atLeast) => Forest is not { } f || f >= atLeast;
+
+    /// <summary>Höchstens so viel Wald (oder unbekannt).</summary>
+    public bool Open(double atMost) => Forest is not { } f || f <= atMost;
 }
 
 /// <summary>
@@ -37,6 +44,9 @@ public sealed record BreedDef(EntityKind Kind, byte Id, string Female, string Ma
 
     /// <summary>Trägt auch das Weibchen ein Geweih?</summary>
     public bool FemaleAntlers { get; init; }
+
+    /// <summary>Trägt keines von beiden eins (Wasserreh)?</summary>
+    public bool Antlerless { get; init; }
 
     /// <summary>Ist es nachts unterwegs und ruht am Tag?</summary>
     public bool Nocturnal { get; init; }
@@ -61,25 +71,28 @@ public sealed record BreedDef(EntityKind Kind, byte Id, string Female, string Ma
 public static class Breeds
 {
     /// <summary>Bären.</summary>
-    public const byte Brown = 0, Black = 1, Polar = 2;
+    public const byte Brown = 0, Black = 1, Polar = 2, Panda = 3, SunBear = 4;
+
+    /// <summary>Füchse.</summary>
+    public const byte RedFox = 0, ArcticFox = 1;
 
     /// <summary>Wölfe.</summary>
     public const byte Grey = 0, White = 1, Steppe = 2;
 
     /// <summary>Hirsche (Art „Reh“).</summary>
-    public const byte Roe = 0, RedDeer = 1, Moose = 2, Reindeer = 3;
+    public const byte Roe = 0, RedDeer = 1, Moose = 2, Reindeer = 3, Whitetail = 4, Brocket = 5, Marsh = 6, WaterDeer = 7, Pudu = 8, Taruca = 9, Chital = 10, Guemal = 11, Fallow = 12;
 
     /// <summary>Wildschweine und Wildschafe.</summary>
-    public const byte Boar = 0, Warthog = 1, Mouflon = 0, Bighorn = 1;
+    public const byte Boar = 0, Warthog = 1, RiverHog = 2, Mouflon = 0, Bighorn = 1;
 
     /// <summary>Ziegen: 0 steht für alle Rassen aus <see cref="Livestock.GoatClimates"/>, die keine eigene Figur haben.</summary>
-    public const byte PlainGoat = 0, AlpineIbex = 1, NubianIbex = 2, Markhor = 3, SnowGoat = 4;
+    public const byte PlainGoat = 0, AlpineIbex = 1, NubianIbex = 2, Markhor = 3, SnowGoat = 4, Muskox = 5, Takin = 6;
 
     /// <summary>Rinder.</summary>
     public const byte Aurochs = 0, Wisent = 1, Bison = 2;
 
     /// <summary>Hasen. Der Schneehase trägt im Winter das Kennzeichen <see cref="WinterCoat"/>.</summary>
-    public const byte FieldHare = 0, SnowHare = 1, Rabbit = 2;
+    public const byte FieldHare = 0, SnowHare = 1, Rabbit = 2, CapeHare = 3;
 
     private static readonly BreedDef[] Defs =
     [
@@ -106,6 +119,25 @@ public static class Breeds
             Drops = [new(ItemIds.RawBushmeat, 22, 2), new(ItemIds.Hide, 6), new(ItemIds.Tallow, 4, 1), new(ItemIds.PolarBearPelt, 1)],
             Lives = p => p.Mean <= -5 && (p.Zone == ClimateZone.Firn || p.Zone == ClimateZone.Tundra && p.Coast) ? 1 : 0,
         },
+        // Pandabär (bear-adult.json, panda: Leben 38 gegen 64, Schaden 8 gegen 12, Fleisch 10 ± 2, Fett 2 ± 1, großes Fell): warmer, feuchter Wald,
+        // 25 bis 33 °C; frisst Gemüse und Bambus, sucht keine Beute und wehrt sich nur. Dort ohne Junge
+        new(EntityKind.Bear, Panda, "Pandabärin", "Pandabär", "Junger Pandabär")
+        {
+            Size = 0.82, Health = 0.59, Damage = 0.67, Speed = 0.8, Knock = 2,
+            Drops = [new(ItemIds.RawBushmeat, 10, 2), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 2, 1), new(ItemIds.PandaPelt, 1)],
+            Lives = p => IsHotWood(p, 25, 33, 0.5, 0.5) ? 0.4 : 0,
+        },
+        // Sonnenbär (bear-adult.json, sun: Leben 34, Schaden 4, Fleisch 9 ± 2, Fett 1 ± 1, mittleres Fell): der heiße, nasse Wald, 24 bis 40 °C
+        new(EntityKind.Bear, SunBear, "Sonnenbärin", "Sonnenbär", "Junger Sonnenbär")
+        {
+            Size = 0.66, Health = 0.53, Damage = 0.33, Speed = 0.8, Knock = 4,
+            Drops = [new(ItemIds.RawBushmeat, 9, 2), new(ItemIds.Hide, 2), new(ItemIds.Tallow, 1, 1), new(ItemIds.SunBearPelt, 1)],
+            Lives = p => IsHotWood(p, 24, 40, 0.6, 0.4) ? 1 : 0,
+        },
+        // Rotfuchs: gemäßigtes und kühles Land
+        new(EntityKind.Fox, RedFox, "Füchsin", "Fuchs", "Fuchswelpe") { Name = "Fuchs", Lives = p => p.Mean > ArcticBelow ? 1 : 0 },
+        // Polarfuchs (fox-adult.json, arctic: gleiche Werte wie der Rotfuchs): kalter Wald und Tundra, −70 bis −10 °C
+        new(EntityKind.Fox, ArcticFox, "Polarfüchsin", "Polarfuchs", "Polarfuchswelpe") { Name = "Polarfuchs", Lives = p => p.Mean <= ArcticBelow && p.Rain >= 0.25 && p.Wooded(0.5) ? 1 : 0 },
         // Grauwolf: überall, wo keiner der beiden anderen lebt
         new(EntityKind.Wolf, Grey, "Grauwölfin", "Grauwolf", "Grauwolfwelpe") { Lives = p => p.Zone is ClimateZone.Heath or ClimateZone.Savanna || IsArctic(p) ? 0 : 1 },
         // Polarwolf: Firn und Tundra im kalten Norden
@@ -140,10 +172,72 @@ public static class Breeds
             Drops = [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 6, 1)],
             Lives = p => p.Zone is ClimateZone.Tundra or ClimateZone.Firn ? 1 : p.Zone is ClimateZone.Temperate or ClimateZone.Heath && p.Temperature < 3 ? 0.4 : 0,
         },
+        // Die weiteren Hirsche nach deer-adult.json: Klima (Temperatur, Regen 0–1, Wald 0–1, Höhe: 1 = Meeresspiegel) und Beute von dort, Leben und
+        // Schaden im Verhältnis zum Reh. Ihr Gewicht ist klein, damit das Reh häufig bleibt (vorläufig, Claude)
+        new(EntityKind.Deer, Whitetail, "Weißwedelhirschkuh", "Weißwedelhirsch", "Weißwedelkitz")
+        {
+            Size = 1.3, Health = 2.1, Damage = 2, ChaseSpeed = 6.2, Reach = 1.5, Knock = 2.5,
+            Drops = [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 5.1), new(ItemIds.Tallow, 2, 0.3)],
+            Lives = p => DeerHome(p, -5, 15, 0.25, 1, 0.25, 0.75, 0.9, 1.4) ? 0.4 : 0,
+        },
+        new(EntityKind.Deer, Brocket, "Spießhirschkuh", "Roter Spießhirsch", "Spießhirschkitz")
+        {
+            Name = "Roter Spießhirsch", Size = 0.85, Damage = 1.5,
+            Drops = [new(ItemIds.RawMeat, 5, 2), new(ItemIds.Hide, 3.4, 1)],
+            Lives = p => DeerHome(p, 20, 40, 0.5, 1, 0.6, 1, 0.9, 1.4) ? 0.6 : 0,
+        },
+        new(EntityKind.Deer, Marsh, "Sumpfhirschkuh", "Sumpfhirsch", "Sumpfhirschkalb")
+        {
+            Size = 1.45, Health = 2.1, Damage = 1.75, ChaseSpeed = 6, Reach = 1.6, Knock = 1.5,
+            Drops = [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 5.1), new(ItemIds.Tallow, 2, 0.3)],
+            Lives = p => DeerHome(p, 11, 25, 0.35, 1, 0.3, 0.9, 0.9, 1.3) ? 0.4 : 0,
+        },
+        new(EntityKind.Deer, WaterDeer, "Wasserrehgeiß", "Wasserrehbock", "Wasserrehkitz")
+        {
+            Name = "Wasserreh", Size = 0.78, Health = 1.1, Damage = 1.5, Antlerless = true,
+            Drops = [new(ItemIds.RawMeat, 5, 2), new(ItemIds.Hide, 2.6, 1)],
+            Lives = p => DeerHome(p, 5, 18, 0.65, 1, 0, 0.4, 0.9, 1.1) ? 0.6 : 0,
+        },
+        new(EntityKind.Deer, Pudu, "Pudugeiß", "Pudubock", "Pudukitz")
+        {
+            Name = "Pudu", Size = 0.6, Health = 0.6, Damage = 0.25, Speed = 0.85,
+            Drops = [new(ItemIds.RawMeat, 1), new(ItemIds.Hide, 1)],
+            Lives = p => DeerHome(p, 0, 8, 0.5, 0.8, 0.5, 1, 0.9, 1.2) ? 0.6 : 0,
+        },
+        new(EntityKind.Deer, Taruca, "Tarukakuh", "Tarukahirsch", "Tarukakitz")
+        {
+            Name = "Taruka", Size = 1.1, Health = 2.1, Damage = 1.5,
+            Drops = [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 2.6, 1), new(ItemIds.Tallow, 1.8, 0.3)],
+            Lives = p => DeerHome(p, 12, 24, 0.1, 0.6, 0, 0.5, 1.2, 1.6) ? 0.4 : 0,
+        },
+        new(EntityKind.Deer, Chital, "Axishirschkuh", "Axishirsch", "Axishirschkalb")
+        {
+            Size = 1.2, Health = 2.1, Damage = 2,
+            Drops = [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 6), new(ItemIds.Tallow, 1.8, 0.3)],
+            Lives = p => DeerHome(p, 16, 28, 0.2, 0.9, 0, 0.8, 0.9, 1.2) ? 0.4 : 0,
+        },
+        new(EntityKind.Deer, Guemal, "Südandenhirschkuh", "Südandenhirsch", "Südandenkalb")
+        {
+            Size = 1.12, Health = 2.1, Damage = 1.5,
+            Drops = [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 2.6, 1), new(ItemIds.Tallow, 1.8, 0.3)],
+            Lives = p => DeerHome(p, -5, 8, 0.1, 0.6, 0, 0.5, 1.2, 1.6) ? 0.4 : 0,
+        },
+        new(EntityKind.Deer, Fallow, "Damtier", "Damhirsch", "Damkalb")
+        {
+            Size = 1.18, Health = 2.1, Damage = 2,
+            Drops = [new(ItemIds.RawMeat, 13, 3), new(ItemIds.Hide, 6), new(ItemIds.Tallow, 1.8, 0.3)],
+            Lives = p => DeerHome(p, -5, 15, 0.4, 1, 0.4, 1, 0.9, 1.2) ? 0.4 : 0,
+        },
         // Wildschwein: überall, wo es nicht heiß ist
         new(EntityKind.Pig, Boar, "Bache", "Keiler", "Frischling") { Name = "Wildschwein", Nocturnal = true, Lives = p => p.Mean <= 20 ? 1 : 0 },
         // Warzenschwein (dort gleiche Werte wie das Wildschwein): heiße Steppe
         new(EntityKind.Pig, Warthog, "Warzenbache", "Warzenkeiler", "Junges Warzenschwein") { Name = "Warzenschwein", Speed = 1.1, Lives = p => p.Zone == ClimateZone.Savanna && p.Mean >= 18 ? 1 : 0 },
+        // Pinselohrschwein (pig-adult.json, redriver: gleiche Werte): heißer, nasser Wald und Busch, ab 20 °C
+        new(EntityKind.Pig, RiverHog, "Pinselohrbache", "Pinselohrkeiler", "Pinselohrfrischling")
+        {
+            Name = "Pinselohrschwein", Nocturnal = true,
+            Lives = p => p.Zone == ClimateZone.Temperate && HotWetWood(p.Mean, p.Rain, p.Y) && p.Wooded(0.5) ? 1 : 0,
+        },
         // Mufflon: Hügel und Bergwald; oben im kahlen Gebirge und in der Kälte steht das Dickhornschaf
         new(EntityKind.Sheep, Mouflon, "Mutterschaf", "Widder", "Lamm") { Name = "Wildschaf", Lives = p => IsBare(p) ? 0.2 : 1 },
         // Dickhornschaf (dort gleiche Werte)
@@ -155,6 +249,21 @@ public static class Breeds
         // Schraubenziege (dort Leben 20 gegen 19, Schaden 8 gegen 7,5)
         new(EntityKind.Goat, Markhor, "Schraubengeiß", "Schraubenbock", "Schraubenkitz") { Name = "Schraubenziege", Size = 1.12, Health = 1.05, Damage = 1.07, Lives = p => GoatRow("Schraubenziege", p) ? 1 : 0 },
         new(EntityKind.Goat, SnowGoat, "Schneeziege", "Schneebock", "Schneekitz") { Name = "Schneeziege", Size = 1.1, Lives = p => GoatRow("Schneeziege", p) ? 1 : 0 },
+        // Moschusochse (goat-adult.json, muskox: Leben 25 gegen 19, Schaden 9,5 gegen 7,5, Fleisch 16 ± 3, großes Fell 1,7, Fett 2,9 ± 0,5): Tundra
+        // und flaches Eisland, kaum Wald
+        new(EntityKind.Goat, Muskox, "Moschuskuh", "Moschusbulle", "Moschuskalb")
+        {
+            Name = "Moschusochse", Size = 1.55, Health = 1.32, Damage = 1.27, Speed = 0.9, Knock = 1,
+            Drops = [new(ItemIds.RawMeat, 16, 3), new(ItemIds.Hide, 5.1), new(ItemIds.Tallow, 2.9, 0.5)],
+            Lives = p => GoatRow("Moschusochse", p) && p.Open(0.4) ? 1 : 0,
+        },
+        // Goldtakin (goat-adult.json, takingold: Leben 25, Schaden 9, Fleisch 16 ± 3, großes Fell 1, Fett 1,7 ± 0,5): hohes, kühles Bergland, kaum Wald
+        new(EntityKind.Goat, Takin, "Goldtakinkuh", "Goldtakinbulle", "Goldtakinkalb")
+        {
+            Name = "Goldtakin", Size = 1.4, Health = 1.32, Damage = 1.2, Knock = 1.5,
+            Drops = [new(ItemIds.RawMeat, 16, 3), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 1.7, 0.5)],
+            Lives = p => GoatRow("Goldtakin", p) && p.Open(0.4) ? 1 : 0,
+        },
         // Auerochse: Wiese, Savanne und einzeln in der Heide
         new(EntityKind.Cattle, Aurochs, "Kuh", "Stier", "Kalb") { Name = "Auerochse", Lives = p => IsWisentWood(p) || IsPrairie(p) ? 0.5 : 1 },
         // Wisent (kein Rind in Vintage Story, alles vorläufig): feuchter, kühler Wald
@@ -176,7 +285,19 @@ public static class Breeds
             Name = "Wildkaninchen", Size = 0.78, Health = 0.8, Drops = [new(ItemIds.RawMeat, 1.3, 0.3), new(ItemIds.Hide, 1)],
             Lives = p => p.Zone is ClimateZone.Temperate or ClimateZone.Heath && p.Temperature >= 5 && p.AboveSea < 45 ? 0.5 : 0,
         },
+        // Kaphase (hare-adult.json, cape): heißes, trockenes Buschland, 22 bis 40 °C. Die übrigen Hasen dort (indisch, Eselhase, Buschhase)
+        // haben in Vintage Story keine Vorkommen
+        new(EntityKind.Hare, CapeHare, "Kaphäsin", "Kaphase", "Junger Kaphase")
+        {
+            Size = 0.95, Speed = 1.05,
+            Lives = p => p.Temperature >= 22 && p.Temperature <= 40 && p.Rain >= 0.2 && p.Rain <= 0.45 && p.Wooded(0.25) && p.Open(0.75) ? 1 : 0,
+        },
     ];
+
+    /// <summary>Klima und Höhe wie in deer-adult.json; die Höhe als Anteil wie dort (1 = Meeresspiegel).</summary>
+    private static bool DeerHome(Place p, double coldest, double hottest, double dry, double wet, double thin, double thick, double low, double high) =>
+        p.Temperature >= coldest && p.Temperature <= hottest && p.Rain >= dry && p.Rain <= wet && p.Wooded(thin) && p.Open(thick)
+        && Livestock.RelativeHeight(p.Y) is var height && height >= low && height <= high;
 
     /// <summary>Kahles Gebirge und kaltes offenes Land.</summary>
     private static bool IsBare(Place p) => p.Zone == ClimateZone.Tundra || p.AboveSea >= 45 && p.Rain <= 0.6;
@@ -187,8 +308,18 @@ public static class Breeds
 
     private static bool IsPrairie(Place p) => p.Zone == ClimateZone.Temperate && p.Rain < 0.42 && p.Temperature <= 18 && p.AboveSea < 45;
 
+    /// <summary>Heißer, feuchter Wald der Bären (bear-adult.json, panda und sun): Höhe höchstens 1,6 wie in Vintage Story.</summary>
+    private static bool IsHotWood(Place p, double coldest, double hottest, double rain, double forest) =>
+        p.Zone == ClimateZone.Temperate && p.Temperature >= coldest && p.Temperature <= hottest && p.Rain >= rain && p.Wooded(forest) && Livestock.RelativeHeight(p.Y) <= 1.6;
+
+    /// <summary>Heiß und nass genug für das Pinselohrschwein (pig-adult.json, redriver): ab 20 °C, Regen ab 0,5, Höhe höchstens 1,5.</summary>
+    public static bool HotWetWood(double mean, double rain, int y) => mean - Climate.HeightCooling(y) >= 20 && rain >= 0.5 && Livestock.RelativeHeight(y) <= 1.5;
+
+    /// <summary>Bis zu diesem Jahresmittel (°C) lebt statt des Rotfuchses der Polarfuchs (fox-adult.json, arctic).</summary>
+    public const double ArcticBelow = -10;
+
     /// <summary>Hat diese Ziegenrasse der Klimatabelle eine eigene Figur?</summary>
-    private static bool Own(string goat) => goat is "Alpensteinbock" or "Nubischer Steinbock" or "Schraubenziege" or "Schneeziege";
+    private static bool Own(string goat) => goat is "Alpensteinbock" or "Nubischer Steinbock" or "Schraubenziege" or "Schneeziege" or "Moschusochse" or "Goldtakin";
 
     private static bool GoatRow(string goat, Place p) => Livestock.GoatFits(p.Mean, p.Rain, p.Y, goat);
 
@@ -244,7 +375,7 @@ public static class Breeds
         {
             Name = b.Name, HalfWidth = def.HalfWidth * b.Size, Height = def.Height * b.Size, Health = (float)(def.Health * b.Health), Damage = (float)(def.Damage * b.Damage),
             WalkSpeed = def.WalkSpeed * b.Speed, RunSpeed = def.RunSpeed * b.Speed, AttackRange = b.Reach ?? def.AttackRange * b.Size, Drops = b.Drops ?? def.Drops,
-            Knock = b.Knock ?? def.Knock, ChaseSpeed = b.ChaseSpeed ?? def.ChaseSpeed, FemaleAntlers = b.FemaleAntlers,
+            Knock = b.Knock ?? def.Knock, ChaseSpeed = b.ChaseSpeed ?? def.ChaseSpeed, FemaleAntlers = b.FemaleAntlers, Antlerless = b.Antlerless,
         };
     }
 

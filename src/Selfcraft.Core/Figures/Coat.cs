@@ -56,6 +56,20 @@ public static class Coat
         return color * (1 + strength * ((dot - 0.5f) * 0.16f + (stroke - 0.5f) * 0.2f + (patch - 0.5f) * 0.16f));
     }
 
+    /// <summary>
+    /// Helle Haarsträhnen in Richtung <paramref name="flow"/>, für sehr dunkles Fell, auf dem das Rauschen von <see cref="Pelt"/> nicht zu sehen
+    /// ist. <paramref name="share"/>: Anteil der Striche, die hell werden.
+    /// </summary>
+    public static Vector3 Strands(Vector3 color, Vector3 light, Vector3 p, Vector3 normal, Vector3 flow, float share = 0.3f)
+    {
+        var across = Vector3.Cross(normal, flow);
+        across = across.LengthSquared() < 1e-6f ? Vector3.UnitX : Vector3.Normalize(across);
+        int column = Cell(Vector3.Dot(p, across) * 32 + 0.37f);
+        float along = Vector3.Dot(p, Vector3.Normalize(flow)) * 32;
+        float stroke = Hash(column, Cell(along / 3 + Hash(column, 3, 4) * 3), 11);
+        return stroke > 1 - share ? Mix(color, light, 0.3f + 0.7f * (stroke - (1 - share)) / share) : color;
+    }
+
     /// <summary>Feine Körnung ohne Richtung: Haut, Horn, Hufe.</summary>
     public static Vector3 Grain(Vector3 color, Vector3 p, float strength = 0.12f) =>
         color * (1 + strength * (Hash(Cell(p.X * 40), Cell(p.Y * 40), Cell(p.Z * 40)) - 0.5f) * 2);

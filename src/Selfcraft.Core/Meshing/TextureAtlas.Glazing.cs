@@ -37,6 +37,7 @@ public static partial class TextureAtlas
     /// <summary>Glas im Symbol: dort gibt es nichts Durchscheinendes, also ein helles Blaugrün mit zwei schrägen Glanzstreifen.</summary>
     internal static Texel GlassInIcon(int tile, int x, int y)
     {
+        if (Content.DecoPack.IsGlazeGlassTile(tile)) return Content.DecoPack.GlazeIcon(tile, x, y); // farbiges Quarzglas
         if (tile == Glazing.Tile(Glazing.TileRim)) return Rgb(206, 236, 228);
         int streak = Wrap(x + y, 32);
         return streak is >= 8 and <= 11 or 14 ? Rgb(226, 246, 242) : Rgb(150, 198, 196);

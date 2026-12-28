@@ -92,6 +92,7 @@ public static class MapMarkPainter
         if (!client.MapAllowed) return;
         if (Big.Samples) DrawSamples(canvas, view, client, mini);
         DrawMarks(canvas, view, client, mini); // über den Proben
+        DrawMount(canvas, view, client, mini);
         if (mini || !Big.Samples || Big.HoverSample is not { } h) return;
         float size = SampleSize(view);
         DrawLabel(canvas, view, new Rect2(view.ToScreen(h.X + 0.5, h.Z + 0.5) - new Vector2(size / 2, size / 2), new Vector2(size, size)), SampleLines(h));
@@ -116,6 +117,25 @@ public static class MapMarkPainter
         var big = RectOf(hover, view, HoverSize);
         canvas.DrawTexture(Icon(hover.Icon, hover.Rgb, HoverSize, hover.Pinned), big.Position);
         DrawLabel(canvas, view, big, [hover.Shown]);
+    }
+
+    /// <summary>Das eigene Reittier (Content/Riding); außerhalb der kleinen Karte steht es am Rand in seiner Richtung.</summary>
+    private static void DrawMount(CanvasItem canvas, MapView view, GameClient client, bool mini)
+    {
+        if (client.MountMark is not { } mount) return;
+        var at = view.ToScreen(mount.X, mount.Z);
+        float size = mini ? 9 : 12;
+        if (new Rect2(Vector2.Zero, view.Size).Grow(mini ? -4 : 20).HasPoint(at)) MapSigns.Mount(canvas, at, size);
+        else if (mini)
+        {
+            var middle = view.Size / 2;
+            var way = at - middle;
+            var room = middle - new Vector2(EdgeInset, EdgeInset);
+            float k = Math.Min(room.X / Math.Max(Math.Abs(way.X), 0.001f), room.Y / Math.Max(Math.Abs(way.Y), 0.001f));
+            var edge = middle + way * Math.Min(k, 1);
+            MapSigns.Pointer(canvas, edge + way.Normalized() * 11.5f, way.Normalized(), 0x5B4428);
+            MapSigns.Mount(canvas, edge, size);
+        }
     }
 
     /// <summary>Angehefteter Marker außerhalb der kleinen Karte: am Rand in seiner Richtung, mit einem Pfeil nach außen.</summary>

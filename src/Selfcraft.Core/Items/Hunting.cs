@@ -195,6 +195,11 @@ public static class Hunting
             m.ArrowBreak.Creature, m.ArrowBreak.Block)),
         // Der Dorn des Dornspuckers fliegt ohne Schaft und Feder: ein Pfeil, den man findet statt baut. Er bricht leicht
         Arrow(ItemIds.Thorn, Epoch.Stone, null, MonsterItems.ThornDamage, MonsterItems.ThornLevel, 0.6, 0.25),
+        // Vintage Story: der primitive Pfeil ohne Feder und der Knochenpfeil (Content/Thrown)
+        Arrow(Content.Thrown.ThrownItems.CrudeArrow, Epoch.Stone, null, Content.Thrown.ThrownItems.CrudeArrowDamage, FlintArrowLevel,
+            Content.Thrown.ThrownItems.ArrowBreaksOnCreature, Content.Thrown.ThrownItems.ArrowBreaksOnBlock),
+        Arrow(Content.Thrown.ThrownItems.BoneArrow, Epoch.Stone, null, Content.Thrown.ThrownItems.BoneArrowDamage, StoneArrowLevel,
+            Content.Thrown.ThrownItems.ArrowBreaksOnCreature, Content.Thrown.ThrownItems.ArrowBreaksOnBlock),
         .. Made(MaterialPart.Broadhead, (id, m) => Broad(id, m.Epoch, m.Metal, m.BroadheadShot, m.BroadheadBreak.Creature, m.BroadheadBreak.Block)),
         .. Made(MaterialPart.Bolt, (id, m) => Bolt(id, m.Epoch, m.Metal, m.BoltShot, m.ArrowBreak.Creature, m.ArrowBreak.Block)),
         .. StoneAgeMaterials.Knapped.Select(m => Spear(StoneAgeMaterials.Id(m.Stuff, StoneAgePart.Spear), Epoch.Stone, null, m.SpearShot)),

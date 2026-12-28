@@ -142,7 +142,7 @@ public sealed partial class GameServer
     {
         var pos = e.Body.Position;
         return NearestPlayer(pos, Falls.Heels) is not null
-            || !Hunger.Hunts(e.Kind, e.Brain!.Variant) && _hunters.Any(h => h.Brain!.Beast.RushSince > 0 && (h.Body.Position - pos).Length <= Falls.Heels);
+            || !Hunger.Hunts(e.Kind, e.Brain!.Variant, e.Breed) && _hunters.Any(h => h.Brain!.Beast.RushSince > 0 && (h.Body.Position - pos).Length <= Falls.Heels);
     }
 
     /// <summary>Für Tests: Jedes dieser Tiere flieht eine Sekunde lang von seiner Stelle weg; mit <paramref name="blow"/> schleudert es ein Schlag dorthin, wie <see cref="HurtCreature"/>.</summary>
@@ -187,7 +187,7 @@ public sealed partial class GameServer
     private bool Roams(ServerEntity e, CreatureBrain b)
     {
         var m = b.Beast;
-        if (!Hunger.Hunts(e.Kind, b.Variant) || m.Fed >= Hunger.Hungry || m.HungrySince is not { } since || Clock - since < Hunger.Patience) { m.Heading = null; return false; }
+        if (!Hunger.Hunts(e.Kind, b.Variant, e.Breed) || m.Fed >= Hunger.Hungry || m.HungrySince is not { } since || Clock - since < Hunger.Patience) { m.Heading = null; return false; }
         return b.HerdId == 0 || !_hunters.Any(o => o.Id < e.Id && !o.Removed && o.Kind == e.Kind && o.Brain!.HerdId == b.HerdId && HorizontalDistance(o.Body.Position, e.Body.Position) <= 48);
     }
 }

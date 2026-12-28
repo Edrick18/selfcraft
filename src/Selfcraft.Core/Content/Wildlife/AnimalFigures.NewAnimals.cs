@@ -92,18 +92,20 @@ public static partial class AnimalFigures
 
     /// <summary>
     /// Der Fuchs ist schlank und rotorange, mit weißem Latz und Bauch, schwarzen Läufen, großen spitzen Ohren mit schwarzen Rücken und einem langen
-    /// buschigen Schwanz mit weißer Spitze. Die Welpen sind noch graubraun.
+    /// buschigen Schwanz mit weißer Spitze. Die Welpen sind noch graubraun. Der Polarfuchs ist rundum weiß, mit kleinen runden Ohren und kurzer
+    /// Schnauze; seine Welpen sind graubraun.
     /// </summary>
-    private static Figure Fox(byte variant)
+    private static Figure Fox(byte variant, byte breed)
     {
-        bool male = variant == Livestock.Male, pup = Livestock.IsYoung(variant);
+        bool male = variant == Livestock.Male, pup = Livestock.IsYoung(variant), arctic = breed == Breeds.ArcticFox;
         var b = new FigureBuilder();
-        var orange = Coat.Rgb(pup ? 0x7E6251 : male ? 0xC45E25 : 0xCB6C30);
-        var deep = Coat.Rgb(pup ? 0x5C4639 : male ? 0x97431A : 0xA04C20);
-        var white = Coat.Rgb(pup ? 0xC7BEB0 : 0xEEE7D9);
+        var orange = Coat.Rgb(arctic ? pup ? 0x86807A : male ? 0xDAE0E2 : 0xE6E9E8 : pup ? 0x7E6251 : male ? 0xC45E25 : 0xCB6C30);
+        var deep = Coat.Rgb(arctic ? pup ? 0x67625E : male ? 0xB9C3C9 : 0xC9D0D2 : pup ? 0x5C4639 : male ? 0x97431A : 0xA04C20);
+        var white = Coat.Rgb(arctic ? pup ? 0xB3AEA7 : 0xF6F5F0 : pup ? 0xC7BEB0 : 0xEEE7D9);
         var black = Coat.Rgb(0x1E1714);
+        var socks = arctic ? white : black; // Läufe, Pfoten und Ohrrücken
         Vector3 Fur(Vector3 c, Vector3 p, Vector3 n, float strength = 1) => Coat.Pelt(c, p, n, new Vector3(0, -0.5f, 1), strength);
-        float high = pup ? 0.8f : 1;
+        float high = (pup ? 0.8f : 1) * (arctic ? 0.9f : 1); // der Polarfuchs steht auf kürzeren Läufen
 
         Vector3 Body(Vector3 p, Vector3 n)
         {
@@ -136,33 +138,60 @@ public static partial class AnimalFigures
         Vector3 Leg(Vector3 p, Vector3 n)
         {
             float y = p.Y / high + 0.04f * (Coat.Noise(p, 13) - 0.5f);
-            return Fur(Coat.Mix(black, orange, Coat.Step(0.2f, 0.34f, y)), p, n, 0.8f); // schwarze „Socken“
+            return Fur(Coat.Mix(socks, orange, Coat.Step(0.2f, 0.34f, y)), p, n, 0.8f); // schwarze „Socken“
         }
-        Vector3 Paw(Vector3 p, Vector3 n) => Fur(black, p, n, 0.6f);
-        Vector3 Ear(Vector3 p, Vector3 n) => Fur(n.Z < -0.6f ? Coat.Mix(white, orange, 0.25f) : black, p, n, 0.6f);
+        Vector3 Paw(Vector3 p, Vector3 n) => Fur(arctic ? Coat.Mix(white, deep, 0.35f) : black, p, n, arctic ? 1.2f : 0.6f);
+        // beim Polarfuchs ist das Ohr innen graubraun, sonst ginge es im weißen Fell unter
+        var lining = Coat.Rgb(pup ? 0x4E4845 : 0x8F8784);
+        Vector3 Ear(Vector3 p, Vector3 n) => Fur(n.Z < -0.6f ? arctic ? lining : Coat.Mix(white, orange, 0.25f) : arctic ? orange : black, p, n, 0.6f);
         Vector3 Brush(Vector3 p, Vector3 n)
         {
             float z = p.Z + 0.05f * (Coat.Noise(p, 15) - 0.5f);
             return Fur(Coat.Mix(Coat.Mix(orange, deep, n.Y > 0.4f ? 0.5f : 0.1f), white, Coat.Step(0.8f, 0.88f, z)), p, n, 1.4f);
         }
 
-        var s = FoxShape;
+        // Der Polarfuchs ist gedrungen im dicken Winterfell, mit kürzerer Schnauze, kräftigen Läufen und pelzigen Pfoten
+        var s = arctic ? FoxShape with
+        {
+            Nose = new(0, 0.722f, -0.812f), Snout = 0.084f, NeckWidth = 0.2f, SkullWidth = 0.198f, LegWidth = 0.072f, Paw = 0.098f,
+            RumpSize = new(0.085f, 0.12f), BellySize = new(0.092f, 0.14f), ChestSize = new(0.115f, 0.175f),
+        } : FoxShape;
         Paws(b, s, new PawCoats(Body, Neck, Face, Muzzle, Leg, Paw, Ear, Brush), high, pup ? 1.28f : male ? 1.06f : 1, pup ? 1.15f : male ? 1.22f : 1.16f, black,
             at => FigureBuilder.Both(side =>
             {
                 var root = at(new Vector3(side * 0.065f, s.Skull0.Y + 0.05f, s.Skull0.Z - 0.08f));
                 float e = pup ? 0.75f : 1;
-                b.Beam(Of(side, Joint.EarLeft), root, root + new Vector3(side * 0.02f, 0.075f, 0.01f) * e, 0.085f * e, 0.016f, 0.016f, Ear, side * -0.5f);
-                b.Beam(Of(side, Joint.EarLeft), root + new Vector3(side * 0.018f, 0.062f, 0.009f) * e, root + new Vector3(side * 0.038f, 0.14f, 0.02f) * e, 0.048f * e, 0.012f, 0.012f, Ear, side * -0.5f);
+                if (!arctic)
+                {
+                    b.Beam(Of(side, Joint.EarLeft), root, root + new Vector3(side * 0.02f, 0.075f, 0.01f) * e, 0.085f * e, 0.016f, 0.016f, Ear, side * -0.5f);
+                    b.Beam(Of(side, Joint.EarLeft), root + new Vector3(side * 0.018f, 0.062f, 0.009f) * e, root + new Vector3(side * 0.038f, 0.14f, 0.02f) * e, 0.048f * e, 0.012f, 0.012f, Ear, side * -0.5f);
+                    return;
+                }
+                // kleine, dicke, runde Ohren
+                b.Box(Of(side, Joint.EarLeft), root + new Vector3(side * 0.012f, 0.03f, 0.004f) * e, new Vector3(0.074f, 0.062f, 0.044f) * e, Ear, 0.08f, 0, side * -0.45f);
+                b.Box(Of(side, Joint.EarLeft), root + new Vector3(side * 0.027f, 0.066f, 0.008f) * e, new Vector3(0.046f, 0.032f, 0.036f) * e, Ear, 0.08f, 0, side * -0.45f);
+                // dicke Backen mit langen Haaren
+                var cheek = at(new Vector3(side * 0.092f, s.Skull0.Y - 0.035f, s.Skull0.Z - 0.035f));
+                b.Beam(Joint.Head, cheek, cheek + new Vector3(side * 0.008f, -0.004f, -0.095f), 0.045f, 0.04f, 0.045f, Face);
+                b.Fringe(Joint.Head, cheek + new Vector3(side * 0.02f, -0.038f, 0.012f), cheek + new Vector3(side * 0.022f, -0.042f, -0.085f), new(side * 0.6f, -0.7f, 0.4f), 0.065f, Face, 1);
             }),
             () =>
             {
                 Vector3 T(float y, float z) => new(0, y * high, z);
-                b.Beam(Joint.Tail, T(0.64f, 0.4f), T(0.5f, 0.66f), 0.12f, 0.06f, 0.06f, Brush);
-                b.Beam(Joint.TailTip, T(0.52f, 0.62f), T(0.38f, 0.86f), 0.15f, 0.072f, 0.078f, Brush);
-                b.Beam(Joint.TailTip, T(0.4f, 0.83f), T(0.35f, 0.95f), 0.085f, 0.04f, 0.042f, Brush);
+                float bush = arctic ? 1.28f : 1;
+                b.Beam(Joint.Tail, T(0.64f, 0.4f), T(0.5f, 0.66f), 0.12f * bush, 0.06f * bush, 0.06f * bush, Brush);
+                b.Beam(Joint.TailTip, T(0.52f, 0.62f), T(0.38f, 0.86f), 0.15f * bush, 0.072f * bush, 0.078f * bush, Brush);
+                b.Beam(Joint.TailTip, T(0.4f, 0.83f), T(0.35f, 0.95f), 0.085f * bush, 0.04f * bush, 0.042f * bush, Brush);
+                if (!arctic) return;
+                // langes Winterfell: Kragen an der Brust, Fransen am Bauch und am Schwanz
+                FigureBuilder.Both(side =>
+                {
+                    b.Fringe(Joint.Neck, new(side * 0.07f, 0.6f * high, -0.3f), new(side * 0.05f, 0.67f * high, -0.47f), new(side * 0.2f, -1, -0.1f), 0.085f, Neck, 0.95f);
+                    b.Fringe(Joint.Body, new(side * 0.11f, 0.49f * high, -0.36f), new(side * 0.1f, 0.48f * high, 0.34f), new(side * 0.3f, -1, 0.15f), 0.07f, Body, 0.75f);
+                    b.Fringe(Joint.TailTip, new(side * 0.075f, 0.47f * high, 0.63f), new(side * 0.072f, 0.36f * high, 0.84f), new(side * 0.4f, -0.8f, 0.45f), 0.075f, Brush, 0.8f);
+                });
             },
-            new Vector2(0.03f, 0.022f), new Vector3(0.094f, s.Skull0.Y + 0.008f, s.Skull1.Z + 0.015f), Coat.Rgb(0xC9922E), 0.1f);
+            arctic ? new Vector2(0.036f, 0.029f) : new Vector2(0.03f, 0.022f), new Vector3(arctic ? 0.101f : 0.094f, s.Skull0.Y + 0.008f, s.Skull1.Z + 0.015f), Coat.Rgb(arctic ? 0x3E2A14 : 0xC9922E), 0.1f);
 
         return b.Build(new Gait(GaitKind.Walker) { LegLength = 0.55f * high, Stride = 0.82f * high, RunNeck = -0.3f, TailSwing = 0.18f, TailRun = 0.9f, Droop = pup ? 0.45f : 0.6f, Flex = 0.14f, Strike = StrikeKind.Bite },
             Livestock.Scale(variant) * 0.7f);

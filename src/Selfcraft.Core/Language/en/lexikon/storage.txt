@@ -119,6 +119,13 @@ Er nimmt aus Truhen, Maschinen und anderen Behältern (bei Maschinen nur aus den
 	It takes from chests, machines and other containers (from machines only out of the output slots, from the forge only what has heated through, from the anvil only finished pieces in front of a trip hammer), from a storage access (only with a type chosen), or loose things on the ground and on a belt.
 Im Fenster: „Nur Sorte vom Mauszeiger“. Mit leerem Mauszeiger nimmt er wieder alles.
 	In its window: “Only item from cursor”. With an empty cursor it takes everything again.
+# {0} Content.Thrown.ScrewLift.Demand
+Fördert nach oben und braucht Kraft ({0}); die Welle geht senkrecht hindurch, mehrere übereinander drehen sich gemeinsam.
+	Lifts upwards and needs power ({0}); the shaft runs straight through it vertically, so several stacked screws turn together.
+Sie nimmt aus dem Behälter darunter (bei Maschinen nur Ergebnisse) oder was dort liegt, und gibt in den Behälter, das Band, die Rutsche oder die Schraube darüber.
+	It takes from the container below (from machines only the results) or whatever lies there, and passes it into the container, belt, chute or screw above.
+Die mit Anschluss nimmt zusätzlich von der Seite ihres Stutzens an und gibt dort ab, wenn oben nichts hingeht. Von anderen Seiten nimmt keine etwas.
+	The ported one also accepts items from the side of its spout and passes them out there when nothing fits above. Neither takes anything from other sides.
 # {0} ContainerRules.CartSlots
 Der Karren trägt {0} Felder Ladung und folgt dir, wenn du ihn anspannst. Er bremst dich nicht.
 	The cart carries {0} slots of cargo and follows you when you hitch yourself to it. It does not slow you down.

@@ -96,6 +96,12 @@ public sealed record ToolMaterial
     /// </summary>
     public ushort FirstId { get; init; }
 
+    /// <summary>
+    /// Erste Nummer der Rezepte im Raster (Pfeile, Bolzen, Wurfspieß), wenn nicht <see cref="FirstId"/>: Materialien in der zweiten Reihe haben ihre
+    /// Rezepte im Rezeptbereich des Kerns.
+    /// </summary>
+    public int FirstRecipe { get; init; }
+
     // Geschosse: ohne eigenen Wert ergibt er sich aus dem Schaden des Materials. Pfeile und Bolzen geben einen Zuschlag zum Schaden des
     // Bogens, Speer und Wurfspieß treffen mit ihrem eigenen
     public float? ArrowDamage { get; init; }
@@ -256,6 +262,18 @@ public static class ToolMaterials
             Epoch = Epoch.Iron, FirstId = 1565,
             Mining = new(8, 9.6f, 6.5f, 2.2f, 3.6f),
             ArrowDamage = 2.25f, BroadheadDamage = 3.25f, SpearThrow = 6.9f, JavelinThrow = 5.2f, ArrowBreak = (0.1, 0.04), BroadheadBreak = (0.22, 0.09),
+        },
+        // Wismutbronze wie in Vintage Story: Haltbarkeit, Tempo und Schaden aus den Werkzeugdateien, Rüstung und Meißel ebenso; Wurfspieß (den es dort
+        // nicht gibt), Zange und Grundtempo der Schere vorläufig (Claude)
+        new()
+        {
+            Metal = Metal.BismuthBronze, Key = "bismuthbronze", Name = "Wismutbronze", Tier = 3, Speed = 3.8f, Damage = 4.25f, Durability = 1.65,
+            FixedDamage = Hits(2, 1.5f, 2.5f, 1.5f, 1.5f, 1.5f, 1.5f, 3.25f),
+            FixedDurability = Wiki(500, 500, 650, 300, 500, 530, 900, 750, 1200, 1200, 260, 105, 400),
+            Color = (156, 146, 112), Style = ToolStyle.Cast, MeltPoint = 850, AnvilTier = Anvils.Copper, Protection = 0.94f, ArmorDurability = 187,
+            Epoch = Epoch.Bronze, Castable = true, FirstId = ItemIds.BismuthBronzeFrom, FirstRecipe = 14300,
+            Mining = new(5.5f, 5.8f, 5, 1.7f, 2.6f),
+            ArrowDamage = 1, BroadheadDamage = 2, SpearThrow = 5.75f, JavelinThrow = 4.25f, ArrowBreak = (0.125, 0.07), BroadheadBreak = (0.3, 0.12),
         },
     ];
 
@@ -502,10 +520,15 @@ public static class ToolMaterials
 
     // ---------------- Gegenstände neuer Materialien ----------------
 
-    /// <summary>Alle Gegenstände der neuen Materialien.</summary>
-    internal static IEnumerable<ItemDef> AddedDefs()
+    /// <summary>Alle Gegenstände der neuen Materialien in der ersten Reihe.</summary>
+    internal static IEnumerable<ItemDef> AddedDefs() => Defs(Added.Where(m => m.FirstId < ItemIds.SecondRowFrom));
+
+    /// <summary>Alle Gegenstände der neuen Materialien, deren Block in der zweiten Reihe liegt (Kernbereich ab <see cref="ItemIds.BismuthBronzeFrom"/>).</summary>
+    internal static IEnumerable<ItemDef> SecondRowDefs() => Defs(Added.Where(m => m.FirstId >= ItemIds.SecondRowFrom));
+
+    private static IEnumerable<ItemDef> Defs(IEnumerable<ToolMaterial> materials)
     {
-        foreach (var m in Added)
+        foreach (var m in materials)
         foreach (var part in Enum.GetValues<MaterialPart>())
         {
             if (Lacks(m, part) || m.Metal == Metal.Gold && part == MaterialPart.Ingot) continue;

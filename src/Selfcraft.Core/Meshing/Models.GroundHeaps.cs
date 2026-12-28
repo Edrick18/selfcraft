@@ -49,7 +49,7 @@ public static partial class Models
         {
             case PileShape.Bars: Crossed(heap, item, count, kind, 2, 4); break;
             case PileShape.Bricks: Crossed(heap, item, count, kind, 2, 3); break;
-            case PileShape.Tiles: Crossed(heap, item, count, kind, 2, 4, turned: false); break;
+            case PileShape.Tiles: Crossed(heap, item, count, kind, 2, kind.Row, turned: false); break;
             case PileShape.Poles or PileShape.Pipes: Crossed(heap, item, count, kind, 1, kind.Row); break;
             case PileShape.Boards: BoardHeap(heap, item, count, kind.Size); break;
             case PileShape.Sheets: SheetHeap(heap, item, count, kind, from); break;
@@ -261,7 +261,8 @@ public static partial class Models
     private static (float Length, float Width, float Height)? TrueBar(ushort item)
     {
         if (GroundPiles.HeapOf(item) is not { Shape: PileShape.Bars or PileShape.Bricks or PileShape.Tiles } || item == ItemIds.PeatPiece) return null;
-        if (item is ItemIds.Brick or ItemIds.RawBrick or ItemIds.FireBrick or ItemIds.RawFireBrick) return (6, 4, 2);
+        if (item is ItemIds.Brick or ItemIds.RawBrick or ItemIds.FireBrick or ItemIds.RawFireBrick || Content.OreIds.IsKilnBrick(item)) return (6, 4, 2);
+        if (Content.GlazeIds.IsTileItem(item)) return (7, 6, 1); // Keramikfliesen, so groß wie in der Vorlage geformt
         ushort raw = item == ItemIds.RoofTile ? ItemIds.RawRoofTile : item;
         if (Workpieces.Making(raw).FirstOrDefault() is { } shaped)
         {
@@ -294,7 +295,8 @@ public static partial class Models
     {
         float tall = kind.Tall * 2f / kind.Size, seam = MathF.Min(0.35f, tall * 0.35f), wideX = 7.1f, wideZ = 6.7f;
         if (StruckPiece(item) is { } plate) wideX = wideZ = plate.Longest / 2f; // so groß wie auf dem Amboss; gewalzte Bleche sind größer
-        bool cloth = item is ItemIds.Leather or ItemIds.Linen or ItemIds.MordantLinen or ItemIds.Sailcloth || DyeItems.KindOf(item) == DyeItemKind.Linen;
+        bool cloth = item is ItemIds.Leather or ItemIds.Linen or ItemIds.MordantLinen or ItemIds.Sailcloth or Content.GlazeIds.PinkLinen || Content.GlazeIds.IsDyedLeather(item)
+            || DyeItems.KindOf(item) == DyeItemKind.Linen;
         var body = item is ItemIds.Glass or ItemIds.Sail or ItemIds.LargeSail ? HeapBody(item) : null; // Bleche und Tücher sind einfache Platten
         int tile = MainTile(item);
         var (low, high) = body is null ? default : BoundsOf(body);

@@ -28,6 +28,7 @@ public static partial class TextureAtlas
         GoldLook = new((222, 180, 84), (194, 154, 70), (140, 106, 62), 0.03),
         SilverLook = new((204, 208, 214), (174, 178, 184), (112, 108, 96), 0.03), // Paket Erze
         BlackBronzeLook = new((104, 84, 72), (82, 66, 58), (86, 96, 80), 0.05),
+        BismuthBronzeLook = new((164, 148, 118), (134, 120, 100), (122, 100, 106), 0.05),
         MeteorLook = new((112, 116, 130), (88, 90, 102), (120, 86, 66), 0.04),
         RustLook = new((122, 80, 58), (90, 66, 54), (140, 96, 64), 0.3);
 
@@ -42,6 +43,7 @@ public static partial class TextureAtlas
         Items.Metal.Gold => GoldLook,
         Items.Metal.Silver => SilverLook,
         Items.Metal.BlackBronze => BlackBronzeLook,
+        Items.Metal.BismuthBronze => BismuthBronzeLook,
         Items.Metal.MeteoricIron => MeteorLook,
         _ => SteelLook,
     };
@@ -202,7 +204,7 @@ public static partial class TextureAtlas
     {
         if (tile >= BlockRegistry.TileFormMaterial0 && tile < BlockRegistry.TileFormMaterial0 + MaterialFormParts.Count) return IngotStyle(tile - BlockRegistry.TileFormMaterial0, x, y);
         int armor = tile - BlockRegistry.TileFormArmor0;
-        if (armor is >= ArmorFormTiles.Plate and < ArmorFormTiles.Chain) return ArmorPlateStyle(Items.ArmorParts.Metals_[armor - ArmorFormTiles.Plate], x, y);
+        if (armor is >= ArmorFormTiles.Plate and < ArmorFormTiles.Chain) return ArmorPlateStyle(Items.ArmorParts.AllMetals[armor - ArmorFormTiles.Plate], x, y);
         if (armor == ArmorFormTiles.Brass) return Rolled(9300, x, y, BrassLook);
         if (tile >= BlockRegistry.TileModern0) return ModernStyle(tile, x, y);
         if (tile >= BlockRegistry.TileGate0) return GateStyle(tile - BlockRegistry.TileGate0, x, y);
@@ -279,12 +281,38 @@ public static partial class TextureAtlas
         return tile >= BlockRegistry.TileSteam0 && tile < BlockRegistry.TileSteamIcon0 ? SteamStyle(tile, x, y) : null;
     }
 
-    /// <summary>Ambossbahn: vom Hämmern blank und eben, mit ein paar Kerben; zum Rand hin stumpf.</summary>
+    /// <summary>
+    /// Ambossbahn: eben geschliffen und vom Schmieden blank, in der Mitte heller poliert, längs feine Schleifzüge, einige Schrammen und Hammermale;
+    /// anders als der gehämmerte Körper ohne Dellen.
+    /// </summary>
     private static Texel AnvilFace(int seed, int px, int py, MetalLook m)
     {
-        double notch = Hashing.Unit(seed, px / 2, py / 2, 8);
-        var worn = m with { Dull = Blend(m.Body, m.Dull, 0.55), Body = Blend(m.Body, Bare(m), 0.6), Crusted = m.Crusted * 0.4 };
-        return Beaten(seed, px, py, worn, notch < 0.03 ? -14 : notch > 0.97 ? 8 : 0, 0.6);
+        var c = Blend(m.Body, Bare(m), 0.45);
+        double x = px + 0.5, y = py + 0.5;
+        double light = MetalGrain(seed, px, py) * 0.28 + Fbm(seed + 3, x, y, 16) * 9;
+        light += (Hashing.Unit(seed, py, px / 11, 31) - 0.5) * 11;                                      // Schleifzüge
+        light += System.Math.Max(0, 1 - ((x - 14) * (x - 14) / 110 + (y - 16) * (y - 16) / 36)) * 12; // Glanz, wo am meisten geschlagen wird
+        if (Hashing.Unit(seed, (px + py * 3) / 6, py, 32) < 0.03) light += 20;                         // Schrammen
+        double ding = Hashing.Unit(seed, px / 2, py / 2, 33);
+        if (ding < 0.02) light += py % 2 == 0 ? -20 : 10;                                               // Hammermale: oben Schatten, unten Kante
+        if (Fbm(seed + 5, x, y, 8) * 1.5 - 0.75 + m.Crusted * 2 > 0) c = Blend(c, m.Crust, 0.25);        // wenig Belag
+        return MetalLit(c, light);
+    }
+
+    /// <summary>
+    /// Die Ambosse der Inhaltspakete: 0 Bahn, 1 Körper, 2 Bild des Gegenstands (Seitenansicht). Geschmiedete aus Eisenmetall sind am Körper dunkler als
+    /// die Bahn, wie der Eisenamboss; gegossene haben eine Farbe.
+    /// </summary>
+    internal static Texel AnvilPart(Items.Metal metal, int part, int x, int y)
+    {
+        var look = LookOf(metal);
+        int seed = 4900 + (int)metal * 20;
+        if (part == 0) return AnvilFace(seed, x, y, look);
+        bool forged = metal is Items.Metal.MeteoricIron or Items.Metal.Steel;
+        var body = forged ? look with { Body = Blend(look.Body, (30, 30, 32), 0.2), Dull = Blend(look.Dull, (30, 30, 32), 0.2) } : look;
+        if (part == 1) return Beaten(seed + 10, x, y, body);
+        if (!AnvilSilhouette(x / 2, y / 2)) return default;
+        return y / 2 == 4 ? AnvilFace(seed, x, y, look) : Beaten(seed + 10, x, y, body, x / 2 is 2 or 12 ? -12 : -4);
     }
 
     /// <summary>Werkzeugfläche oder Schneide: gescheuertes Metall; die Schneide ist frisch geschliffen, mit Schliff quer und einzelnen Scharten.</summary>

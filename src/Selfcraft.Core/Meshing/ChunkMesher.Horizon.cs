@@ -56,6 +56,7 @@ public static partial class ChunkMesher
         BlockIds.TallGrassCut => 0.4f,
         BlockIds.CattailCut => 0.4f,
         >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds => 0.6f,
+        >= Content.WildFlowers.First and < Content.WildFlowers.First + Content.WildFlowers.Count => 0.6f,
         _ => 0,
     };
 

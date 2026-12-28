@@ -17,11 +17,12 @@ internal sealed class FishPaint
     public const int Side = 0, Top = 1, FinA = 2, FinB = 3, PerKind = 4;
 
     /// <summary>
-    /// Erste Kachel der Art. Die Gruppe „Fische“ hat nur für die ersten neun Platz; die Oberflächen der späteren liegen bei der des Meilers, die selbst
-    /// keine braucht (<c>TextureAtlas.MoreFishesTexel</c>).
+    /// Erste Kachel der Art. Die Gruppe „Fische“ hat nur für die ersten neun Platz; die Oberflächen der nächsten liegen bei der des Meilers, die selbst
+    /// keine braucht (<c>TextureAtlas.MoreFishesTexel</c>), die ab <see cref="Fishes.LateFrom"/> beim Paket Water.
     /// </summary>
-    private static int FirstTile(FishKind kind) => (int)kind < FishItems.FirstKinds
-        ? Modern.Tile(ModernGroup.Fishes, (int)kind * PerKind) : Modern.Tile(ModernGroup.Charring, ((int)kind - FishItems.FirstKinds) * PerKind);
+    public static int FirstTile(FishKind kind) => (int)kind < FishItems.FirstKinds ? Modern.Tile(ModernGroup.Fishes, (int)kind * PerKind)
+        : (int)kind < Fishes.LateFrom ? Modern.Tile(ModernGroup.Charring, ((int)kind - FishItems.FirstKinds) * PerKind)
+        : Content.WaterArt.FirstTile + ((int)kind - Fishes.LateFrom) * PerKind;
 
     /// <summary>
     /// Dünner wird kein Teil (halbe Dicke in Pixeln), Kleineres fällt weg. Flossen hintereinander sind verschieden dick, sonst lägen ihre Flächen in
@@ -100,6 +101,9 @@ internal sealed class FishPaint
         static Vector3 Swap(Vector3 v) => new(v.Y, v.X, v.Z);
         return p with { At = Swap(p.At), X = Swap(p.Y), Y = Swap(p.X), Z = Swap(p.Z) };
     }
+
+    /// <summary>Wo im Gegenstand die Augen sitzen, nur x und y zählen (Paket Bauen und Deko: ausgestopfte Fische).</summary>
+    internal IEnumerable<Vector3> EyeSpots => _eyes.Select(e => new Vector3(8) + new Vector3(e.At.Z, e.At.Y, -e.At.X) * _scale);
 
     // ---------------- Form ----------------
 

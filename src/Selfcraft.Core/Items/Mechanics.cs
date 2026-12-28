@@ -28,7 +28,7 @@ public static class Mechanics
         || id is BlockIds.LargeGear or BlockIds.Distributor || Rotors.Is(id) || Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.Millstone
         or BlockIds.Sawmill or BlockIds.TripHammer or BlockIds.BlastFurnace or BlockIds.BlastFurnaceLit or BlockIds.WireDrawer or BlockIds.Pump
         or BlockIds.BeltRoller or BlockIds.Grabber || Stoves.Of(id) is { NeedsShaft: true } || Electrics.HasShaft(id) || Draft.IsGin(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id)
-        || Content.ToolItems.IsWheel(id);
+        || Content.ToolItems.IsWheel(id) || Content.Thrown.ScrewLift.Is(id);
 
     /// <summary>Erzeugt der Block Kraft?</summary>
     public static bool IsSource(ushort id) => Rotors.Is(id) || Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit
@@ -52,6 +52,7 @@ public static class Mechanics
         _ when MachineTools.HasShaft(id) => MachineTools.Demand(id), // Drehbank, Hülsenpresse
         _ when Hives.IsExtractor(id) => Extracting.Demand,
         _ when Content.ToolItems.IsWheel(id) => 2, // Paket Tools: Schleifrad
+        _ when Content.Thrown.ScrewLift.Is(id) => Content.Thrown.ScrewLift.Demand,
         _ => 0,
     };
 

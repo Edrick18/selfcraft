@@ -120,7 +120,7 @@ public sealed class ClientEntity(int id, EntityKind kind, Vec3d position, float 
     public byte Look => Hardening.Look(Item);
 
     /// <summary>Tier, Kadaver und Knochen: die Rasse (<see cref="Breeds"/>).</summary>
-    public byte Breed { get; } = Creatures.TryGet(kind) is not null || Remains.Is(kind) ? BeastLook.Breed(look) : (byte)0;
+    public byte Breed { get; } = Creatures.TryGet(kind) is not null || Remains.Is(kind) || kind == EntityKind.Butterfly ? BeastLook.Breed(look) : (byte)0;
 
     /// <summary>Lebendes Tier: was es gerade vorhat, soweit man es ihm ansieht.</summary>
     public Mood Mood { get; set; } = Creatures.TryGet(kind) is not null ? BeastLook.MoodOf(look) : Mood.Calm;
@@ -772,7 +772,7 @@ public sealed partial class GameClient : IDisposable
         foreach (var e in Entities.Values)
         {
             double half, height;
-            if (e.Id == MountId) continue; // das eigene Reittier (Content/Riding)
+            if (e.Id == MountId || e.Id == PillionId && PillionId != 0) continue; // das eigene Reittier (Content/Riding)
             if (Boats.TryGetValue(e.Id, out var boat))
             {
                 if (_seat?.Boat != e.Id && HitBoat(boat, eye, dir) is { } far && far <= reach && (best is null || far < best.Value.Distance)) best = (e.Id, far);
@@ -789,7 +789,10 @@ public sealed partial class GameClient : IDisposable
                     best = (e.Id, bite);
                 continue;
             }
-            if (Remains.Is(e.Kind)) (half, height) = Remains.Size(e.Kind, (EntityKind)e.ItemId, e.Breed);
+            // Falter nur mit dem Kescher anvisieren, sonst stünden sie beim Abbauen im Weg
+            if (e.Kind == EntityKind.Butterfly && Inventory.SelectedStack.Id != ItemIds.ButterflyNet) continue;
+            if (e.Kind == EntityKind.Butterfly) (half, height) = (Butterflies.HalfWidth, Butterflies.Height);
+            else if (Remains.Is(e.Kind)) (half, height) = Remains.Size(e.Kind, (EntityKind)e.ItemId, e.Breed);
             else if (Creatures.IsCreature(e.Kind) && Creatures.TryGet(e.Kind) is not null && Breeds.Def(e.Kind, e.Breed) is var def) (half, height) = (def.HalfWidth, def.Height);
             else if (e.Kind == EntityKind.Cart) (half, height) = (CartShape.HalfWidth, CartShape.Height);
             else if (Content.Thrown.ThrownKinds.Size(e.Kind) is { } size) (half, height) = size; // Strohpuppe, Bienenvolk

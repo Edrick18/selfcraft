@@ -27,16 +27,16 @@ public sealed class ToolsPack : ContentPack
     /// Ab hier die Symbole der Werkzeuge mit Stiel, je eines: Als Werkzeug stehen sie im Fach mit ihrer Kachel, aus ihrem Körper gezeichnet wie
     /// bei den übrigen. Eine Fläche, die auch der Körper benutzt, dürfen sie nicht als Kachel haben.
     /// </summary>
-    public const int TileShearsIcon = 5, TileWrenchIcon = 9, TileGrunterIcon = 13;
+    public const int TileShearsIcon = 5, TileWrenchIcon = 10, TileGrunterIcon = 15;
 
-    public override int TileCount => 14;
+    public override int TileCount => 16;
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, byte[]> Icons = new();
 
     private static (byte R, byte G, byte B, byte A) IconTexel(int index, int x, int y)
     {
         var rgba = Icons.GetOrAdd(index, i => TextureAtlas.ToolIconRgba(i >= TileGrunterIcon ? ToolItems.WormGrunter
-            : i >= TileWrenchIcon ? ToolItems.WrenchOf(ToolItems.Metals4[i - TileWrenchIcon]) : ToolItems.ShearsOf(ToolItems.Metals4[i - TileShearsIcon]), 0));
+            : i >= TileWrenchIcon ? ToolItems.WrenchOf(ToolItems.ToolMetals[i - TileWrenchIcon]) : ToolItems.ShearsOf(ToolItems.ToolMetals[i - TileShearsIcon]), 0));
         int at = (y * 32 + x) * 4;
         return (rgba[at], rgba[at + 1], rgba[at + 2], rgba[at + 3]);
     }
@@ -80,13 +80,13 @@ public sealed class ToolsPack : ContentPack
 
     /// <summary>Haltbarkeit und Schaden je Metall wie in Vintage Story (Bronze: Zinnbronze).</summary>
     private static readonly (int Shears, float ShearsDamage, int Wrench, float WrenchDamage)[] Numbers =
-        [(1000, 1, 500, 1.25f), (1750, 1.5f, 750, 1.75f), (3800, 3, 1800, 2.25f), (9500, 3.5f, 4500, 2.5f)];
+        [(1000, 1, 500, 1.25f), (1750, 1.5f, 750, 1.75f), (3800, 3, 1800, 2.25f), (9500, 3.5f, 4500, 2.5f), (2000, 1, 900, 1.5f)];
 
     public override IEnumerable<ItemDef> Items()
     {
-        for (int i = 0; i < ToolItems.Metals4.Length; i++)
+        for (int i = 0; i < ToolItems.ToolMetals.Length; i++)
         {
-            var m = ToolMaterials.Get(ToolItems.Metals4[i]);
+            var m = ToolMaterials.Get(ToolItems.ToolMetals[i]);
             yield return new ItemDef(ToolItems.ShearsOf(m.Metal), m.Key + "_shears", m.Name + "schere", FirstTile + TileShearsIcon + i,
                 Tool: new ToolInfo(ToolItems.ShearsKind, m.Speed, Numbers[i].Shears, Numbers[i].ShearsDamage, Tier: m.Tier));
             yield return new ItemDef(ToolItems.WrenchOf(m.Metal), m.Key + "_wrench", m.Name + "schraubenschlüssel", FirstTile + TileWrenchIcon + i,

@@ -225,9 +225,13 @@ public static class Shelves
     /// <summary>So viele kleine Stücke passen auf einen Platz im Regal, gestapelt oder nebeneinander.</summary>
     public const int SmallGoods = 4;
 
-    /// <summary>So viele Stück stehen auf einem Platz: Blöcke, Geschirr und Einzelstücke für sich, Kleines als Stapel.</summary>
+    /// <summary>
+    /// So viele Stück stehen auf einem Platz: Blöcke, Geschirr und Einzelstücke für sich, ebenso jeder Falter (er steht als Präparat mit offenen
+    /// Flügeln, nicht als Stapel), Kleines sonst als Stapel.
+    /// </summary>
     public static int PerPlace(ContainerKind kind, ushort item) =>
-        kind != ContainerKind.Shelf || BlockRegistry.Exists(item) || ItemRegistry.MaxStack(item) == 1 || IsWare(item) || GrowBags.Is(item) ? 1 : SmallGoods;
+        kind != ContainerKind.Shelf || BlockRegistry.Exists(item) || ItemRegistry.MaxStack(item) == 1 || IsWare(item) || GrowBags.Is(item)
+            || Entities.Butterflies.SpeciesOf(item) is not null ? 1 : SmallGoods;
 
     /// <summary>Geschirr, voll oder leer: Töpfe, Schalen, Becher und Eimer.</summary>
     private static bool IsWare(ushort item) =>

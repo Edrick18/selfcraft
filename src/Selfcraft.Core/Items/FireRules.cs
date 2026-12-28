@@ -75,7 +75,8 @@ public static class FireRules
             "straw_bed" or "feather_bed" or "strap_bed" or "box_bed" or "alcove_bed" or "chest_bed" or "canopy_bed" or "folding_bed" or "bunk_bed"
                 or "trough" => 40,
             "chest" or "input_chest" or "output_chest" or "large_chest" or "crate" or "goods_crate" or "wood_table" or "desk" or "side_table"
-                or "shelf_branch" or "shelf_board" or "showcase" or "mold_rack" => 35,
+                or "shelf_branch" or "shelf_board" or "showcase" or "mold_rack" or "antler_mount_square" or "antler_mount_diamond" or "antler_mount_shield" => 35,
+            "hay_bale" => 5, // Vintage Story: burnDuration 5
             "chair" or "armchair" or "stump_stool" or "tripod_stool" or "bench" => 30,
             "wood_door" or "crude_door" or "wood_hatch" => 25,
             "cupboard" => 24,
@@ -110,6 +111,7 @@ public static class FireRules
             ItemIds.RawWashPan => ItemIds.WashPan,
             ItemIds.RawCrucible => ItemIds.Crucible,
             ItemIds.RawBrick => ItemIds.Brick,
+            Content.OreIds.RawRedBrick => ItemIds.Brick, // in der Grube wird roter Ton rot
             ItemIds.RawFireBrick => ItemIds.FireBrick,
             Content.OreIds.RawRefractory0 => Content.OreIds.Refractory0, // Paket Erze: Schamottesteine der drei Stufen
             Content.OreIds.RawRefractory0 + 1 => Content.OreIds.Refractory0 + 1,
@@ -123,7 +125,8 @@ public static class FireRules
             ItemIds.RawFlowerPot => Decor.FlowerPot,
             ItemIds.RawFlowerBowl => Decor.FlowerBowl,
             _ when Content.WaterCans.Fired(id) is var can and not 0 => can, // Paket Water
-            _ => Stowage.Fired(id), // Paket Chests
+            _ when Content.GlazeIds.Fired(id) is var tile and not 0 => tile,
+        _ => Stowage.Fired(id), // Paket Chests
         };
     }
 
@@ -187,9 +190,10 @@ public static class FireRules
     /// <summary>So viele Ziegel oder Dachziegel brennen in einer Grube; 0: Ein Haufen davon wird nicht gebrannt.</summary>
     public static int KilnBatch(ushort id) => id switch
     {
-        ItemIds.RawBrick or ItemIds.RawFireBrick => 12,
+        ItemIds.RawBrick or ItemIds.RawFireBrick or Content.OreIds.RawRedBrick => 12,
         >= Content.OreIds.RawRefractory0 and <= Content.OreIds.RawRefractory0 + 2 => 12,
         ItemIds.RawRoofTile => RoofingItems.TilesPerPit,
+        Content.GlazeIds.RawTileBlue or Content.GlazeIds.RawTileRed or Content.GlazeIds.RawTileFire => Content.GlazeIds.TilesPerPit,
         _ => 0,
     };
 

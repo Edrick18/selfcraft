@@ -204,10 +204,11 @@ public static class DeerAndWolfTests
     {
         byte?[] At(EntityKind kind, double mean, double rain, int up, ClimateZone zone) =>
             [.. Enumerable.Range(0, 41).Select(i => Breeds.PickAt(kind, new Place(mean, rain, WorldConstants.SeaLevel + up, zone), false, i / 40.0)).Distinct().Order()];
-        Assert.True(At(EntityKind.Deer, 10, 0.6, 5, ClimateZone.Temperate) is [Breeds.Roe, Breeds.RedDeer], "gemäßigter Wald: Reh und Rothirsch");
-        Assert.True(At(EntityKind.Deer, 0, 0.6, 5, ClimateZone.Temperate) is [Breeds.RedDeer, Breeds.Moose, Breeds.Reindeer], "Taiga: Elch, Rothirsch, selten Rentier");
+        Assert.True(At(EntityKind.Deer, 10, 0.6, 5, ClimateZone.Temperate) is [Breeds.Roe, Breeds.RedDeer, Breeds.Whitetail, Breeds.Fallow], "gemäßigter Wald: Reh, Rothirsch, Weißwedel- und Damhirsch");
+        Assert.True(At(EntityKind.Deer, 0, 0.6, 5, ClimateZone.Temperate) is [Breeds.RedDeer, Breeds.Moose, Breeds.Reindeer, Breeds.Whitetail, Breeds.Pudu, Breeds.Fallow],
+            "Taiga: Elch, Rothirsch, selten Rentier, dazu Weißwedelhirsch, Pudu und Damhirsch");
         Assert.True(At(EntityKind.Deer, -8, 0.3, 5, ClimateZone.Tundra) is [Breeds.Reindeer], "trockene Tundra: Rentier");
-        Assert.True(At(EntityKind.Deer, 24, 0.2, 5, ClimateZone.Savanna) is [Breeds.Roe] && At(EntityKind.Deer, 10, 0.2, 5, ClimateZone.Heath) is [Breeds.Roe], "Savanne und Heide: Reh");
+        Assert.True(At(EntityKind.Deer, 24, 0.2, 5, ClimateZone.Savanna) is [Breeds.Roe, Breeds.Chital] && At(EntityKind.Deer, 10, 0.2, 5, ClimateZone.Heath) is [Breeds.Roe], "Savanne: Reh und Axishirsch, trockene Heide: Reh");
         Assert.True(At(EntityKind.Wolf, 10, 0.6, 5, ClimateZone.Temperate) is [Breeds.Grey] && At(EntityKind.Wolf, -3, 0.6, 60, ClimateZone.Tundra) is [Breeds.Grey], "Wald und Rand der Tundra: Grauwolf");
         Assert.True(At(EntityKind.Wolf, -9, 0.4, 5, ClimateZone.Tundra) is [Breeds.White] && At(EntityKind.Wolf, -14, 0.4, 5, ClimateZone.Firn) is [Breeds.White], "hoher Norden: Polarwolf");
         Assert.True(At(EntityKind.Wolf, 24, 0.2, 5, ClimateZone.Savanna) is [Breeds.Steppe] && At(EntityKind.Wolf, 9, 0.2, 5, ClimateZone.Heath) is [Breeds.Steppe], "Savanne und Heide: Steppenwolf");

@@ -15,7 +15,7 @@ public static partial class ProspectItems
     /// Aus diesen Metallen gibt es den Geologenhammer, in der Reihenfolge der Kennungen (neue nur hinten anfügen). Erst beim ersten Zugriff
     /// angelegt: <see cref="Ids"/> steht in einer anderen Datei und könnte vorher drankommen.
     /// </summary>
-    public static Metal[] HammerMetals => _hammerMetals ??= [Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel];
+    public static Metal[] HammerMetals => _hammerMetals ??= [Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel, Metal.BismuthBronze];
     private static Metal[]? _hammerMetals;
 
     public static ushort HammerOf(Metal metal) => (ushort)(ItemIds.CopperGeoHammer + System.Array.IndexOf(HammerMetals, metal));

@@ -105,7 +105,7 @@ public static class Livestock
     ];
 
     /// <summary>
-    /// Wo Ziegen erscheinen (goat-adult.json, spawnconditions der Rassen außer Moschusochse und Takin): Temperatur in °C, Regen
+    /// Wo Ziegen erscheinen (goat-adult.json, spawnconditions der Rassen): Temperatur in °C, Regen
     /// 0–1 und Höhe wie in Vintage Story (1 = Meeresspiegel, 2 = Weltobergrenze). Eine Ziege erscheint, wenn eine Rasse passt.
     /// </summary>
     public static readonly (string Breed, double MinTemp, double MaxTemp, double MaxRain, double MinRain, double MinY, double MaxY)[] GoatClimates =
@@ -119,6 +119,8 @@ public static class Livestock
         ("Sirohi", 20, 30, 0.6, 0.3, 0.9, 1.3),
         ("Dagestan-Tur", 4, 18, 0.9, 0, 1.4, 1.9),
         ("Walliser Schwarzhals", -5, 10, 0.5, 0, 1.1, 1.5),
+        ("Moschusochse", -30, -10, 0.8, 0, 0.9, 1.2),
+        ("Goldtakin", 0, 14, 0.7, 0.1, 1.4, 1.8),
     ];
 
     /// <summary>Höhe wie in Vintage Story: bis zum Meeresspiegel 0–1, darüber 1–2 bis zur Weltobergrenze.</summary>
@@ -217,7 +219,7 @@ public static class Livestock
     /// Schafe: Widder, 1–3 Mutterschafe, 0–3 Lämmer; Rehe: Bock, 1–3 Rehe, 0–2 Kitze; Rothirsche: Hirsch, 2–3 Kühe, 0–2 Kälber; Elche allein oder eine Kuh mit
     /// 1–2 Kälbern; Rentiere: 4–6 (Vintage Story: höchstens 5), davon höchstens ein Kalb; Ziegen: Bock, 1–2 Ziegen, 0–2 Zicklein;
     /// Rinder: Stier, 1–3 Kühe, 0–2 Kälber, Bisons: Bulle, 3–4 Kühe, 1–2 Kälber; Hühner: Hahn, 2–4 Hennen, 0–2 Küken; Wölfe: Rüde, 1–2 Wölfinnen, 0–2 Welpen, Steppenwölfe zu zweit, selten mit einem Welpen; Hasen 1–2, Wildkaninchen 2–4; Bären allein oder eine Bärin
-    /// mit 1–2 Jungen, der Vater ist nie dabei. Liefert die Varianten.
+    /// mit 1–2 Jungen, der Vater ist nie dabei, Panda- und Sonnenbär immer allein. Liefert die Varianten.
     /// </summary>
     public static List<byte> Herd(EntityKind kind, Random rng, byte breed = 0)
     {
@@ -248,6 +250,17 @@ public static class Livestock
                 Add(Male, 1); Add(Female, rng.Next(1, 4));
                 for (int i = rng.Next(0, 4); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
                 break;
+            case EntityKind.Deer when breed is Entities.Breeds.Brocket or Entities.Breeds.WaterDeer or Entities.Breeds.Pudu:
+                bool doe = rng.NextDouble() < 0.6; // die kleinen leben allein, die Geiß manchmal mit Kitz
+                Add(doe ? Female : Male, 1);
+                if (doe && rng.NextDouble() < 0.3) Young(1);
+                break;
+            case EntityKind.Deer when breed is Entities.Breeds.Marsh or Entities.Breeds.Taruca or Entities.Breeds.Guemal:
+                Add(Male, 1); Add(Female, rng.Next(1, 3)); Young(rng.Next(0, 2));
+                break;
+            case EntityKind.Deer when breed is Entities.Breeds.Chital or Entities.Breeds.Fallow:
+                Add(Male, 1); Add(Female, rng.Next(2, 4)); Young(rng.Next(0, 3));
+                break;
             case EntityKind.Deer:
                 // Vintage-Treue 8, Teil 2: Kitze in der Herde (companions in deer-adult.json)
                 Add(Male, 1); Add(Female, rng.Next(1, 4));
@@ -271,6 +284,9 @@ public static class Livestock
                 // Vintage-Treue 8, Teil 2: Rüde, Wölfinnen und Welpen (companions in wolf-adult.json)
                 Add(Male, 1); Add(Female, rng.Next(1, 3));
                 for (int i = rng.Next(0, 3); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
+                break;
+            case EntityKind.Bear when breed is Entities.Breeds.Panda or Entities.Breeds.SunBear:
+                Add(rng.NextDouble() < 0.5 ? Female : Male, 1); // dort ohne Junge, sie leben allein
                 break;
             case EntityKind.Bear:
                 double roll = rng.NextDouble();

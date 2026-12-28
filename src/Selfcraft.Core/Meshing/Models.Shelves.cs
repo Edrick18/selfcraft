@@ -524,6 +524,7 @@ public static partial class Models
         {
             if (items[i].IsEmpty) continue;
             var body = GoodsBody(items[i], guns);
+            if (Entities.Butterflies.SpeciesOf(items[i].Id) is not null) body = Laid(body); // Falter liegen wie im Schaukasten flach auf dem Tuch
             var like = SizeOf(items[i].Id, false);
             if (alone) Pile(m, body, 1, 1, items[i].Id, facing, (8, Shelves.ClothFront, 11), (11, 6.7f, 6), 0.75f, sky, light, like);
             else if (i < 2) Pile(m, body, 1, 1, i, facing, (i == 0 ? 4.7f : 11.3f, Shelves.ClothBack, 4.6f), (5.6f, 5.2f, 5), 0.55f, sky, light, like);

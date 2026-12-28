@@ -32,9 +32,25 @@ public sealed class ThrownPack : ContentPack
         yield return new ItemDef(ThrownItems.StrawDummy, "straw_dummy", "Strohpuppe", FirstTile + ThrownForms.Straw);
         yield return new ItemDef(ThrownItems.StoneAnchor, "stone_anchor", "Steinanker", FirstTile + ThrownForms.Rock);
         yield return new ItemDef(ThrownItems.Ratlines, "ratlines", "Webleinen", FirstTile + ThrownForms.Rope);
+        yield return new ItemDef(ThrownItems.CrudeArrow, "crude_arrow", "Primitiver Pfeil", FirstTile + ThrownForms.CrudeArrowIcon);
+        yield return new ItemDef(ThrownItems.BoneArrow, "bone_arrow", "Knochenpfeil", FirstTile + ThrownForms.BoneArrowIcon);
     }
 
     public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => ThrownForms.Form(id, FirstTile);
+
+    public override IEnumerable<BlockDef> Blocks()
+    {
+        int tile = FirstTile + ThrownForms.ScrewCopper;
+        yield return Screw(ScrewLift.Straight, "screw_lift", "Archimedische Schraube", ScrewLift.Straight);
+        for (int f = 0; f < 4; f++)
+            yield return Screw((ushort)(ScrewLift.Ported + f), f == 0 ? "screw_lift_ported" : $"screw_lift_ported_{f}", "Archimedische Schraube mit Anschluss", ScrewLift.Ported);
+
+        BlockDef Screw(ushort id, string key, string name, ushort item) =>
+            new(id, key, name, RenderKind.Model, true, 1.75f, item, tile, tile, tile) { Material = BlockMaterial.Stone, ItemTile = tile, Box = (2, 0, 2, 14, 16, 14) };
+    }
+
+    public override IReadOnlyList<ModelBox>? BlockModel(ushort id) =>
+        ScrewLift.Is(id) ? Models.ScrewLiftHull(id, FirstTile + ThrownForms.ScrewCopper, FirstTile + ThrownForms.ScrewCopperDark) : null;
 
     public override IEnumerable<Recipe> Recipes()
     {
@@ -49,6 +65,17 @@ public sealed class ThrownPack : ContentPack
         yield return new Recipe(FirstRecipe + 6, new ItemStack(ThrownItems.StrawDummy, 1), [grass, grass, ItemIds.Stick]) { Shape = "#/#/#", Amounts = [8, 8, 1] };
         yield return new Recipe(FirstRecipe + 7, new ItemStack(ThrownItems.Ratlines, 1), [rope, rope, rope, rope, rope, rope, rope])
         { Shape = "#_#/###/#_#", Amounts = [2, 2, 2, 2, 2, 2, 2] };
+        // Vintage Story: Spitze über Stock, ohne Feder (dort nur für Bogner; hier gibt es keine Klassen)
+        yield return new Recipe(FirstRecipe + 60, new ItemStack(ThrownItems.CrudeArrow, 1), [ItemIds.FlintArrowhead, ItemIds.Stick]) { Shape = "#/#" };
+        // Vintage Story (mechpowerblocks): Hammer und Blechschere, ein Blech und ein Rutschenstück (hier die Rutsche); mit Anschluss die Schere unten
+        ushort[] plates = [ItemIds.CopperPlate, ItemIds.BronzePlate, ItemIds.IronPlate, ItemIds.SteelPlate];
+        for (int i = 0; i < plates.Length; i++)
+        {
+            yield return new Recipe(FirstRecipe + 70 + i, new ItemStack(ScrewLift.Straight, 1), [plates[i], BlockIds.Chute], ToolKind.Hammer)
+            { More = [ToolItems.ShearsKind], Shape = "TT/#_/#_" };
+            yield return new Recipe(FirstRecipe + 75 + i, new ItemStack(ScrewLift.Ported, 1), [plates[i], BlockIds.Chute], ToolKind.Hammer)
+            { More = [ToolItems.ShearsKind], Shape = "T_/#_/#T" };
+        }
         for (int i = 0; i < Rocks.All.Length; i++) // jedes Gestein gibt den Steinanker
             yield return new Recipe(FirstRecipe + 10 + i, new ItemStack(ThrownItems.StoneAnchor, 1), [rope, rope, Rocks.All[i], rope, ItemIds.Firewood, rope], ToolKind.Hammer)
             { More = [ToolKind.Chisel], Shape = "T##/T##/_##", Amounts = [3, 3, 1, 3, 2, 3] };
@@ -62,8 +89,14 @@ public sealed class ThrownPack : ContentPack
         (8, [ThrownItems.Snowball, ThrownItems.StoneSnowball, ThrownItems.SnowGrenade]),
     ];
 
+    public override IEnumerable<ushort> WholeStacks() => [ThrownItems.CrudeArrow, ThrownItems.BoneArrow, ScrewLift.Straight, ScrewLift.Ported];
+
     public override string? Source(ushort id) =>
-        id == ThrownItems.Sling ? "Aus einem Seil und Leinen oder Leder: schleudert lose Steine aus dem Gepäck"
+        id == ScrewLift.Straight ? "Fördert Gegenstände mit Drehkraft nach oben: aus dem Behälter darunter in den Behälter darüber oder in die nächste Schraube"
+        : id == ScrewLift.Ported ? "Wie die Archimedische Schraube, mit einem Stutzen an der Seite: dort nimmt sie an und gibt ab, wenn oben nichts hingeht"
+        : id == ThrownItems.CrudeArrow ? "Feuerstein-Pfeilspitze über einem Stock: trifft schwächer als ein befiederter Pfeil und bricht leichter"
+        : id == ThrownItems.BoneArrow ? "Liegt manchmal bei erlegten Huschern"
+        : id == ThrownItems.Sling ? "Aus einem Seil und Leinen oder Leder: schleudert lose Steine aus dem Gepäck"
         : id == ThrownItems.BeenadeOpen ? "Aus Schilf, Ton, einer Honigwabe und einer Schale; mit ihr an einem Bienenkorb mit Volk fängt man die Bienen"
         : id == ThrownItems.Beenade ? "Eine leere Bienengranate an einem Bienenkorb mit Volk füllen; geworfen lässt sie das Volk los"
         : id == ThrownItems.Snowball ? "Aus Schnee geformt; Schnee sammelt man mit der Schaufel"

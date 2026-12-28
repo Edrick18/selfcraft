@@ -54,8 +54,8 @@ public static partial class Lexicon
                     $"Ein klarer Klang: Das Erz ist höchstens {Prospecting.RingRange} Blöcke entfernt.",
                     $"Ein heller, langer Ton: Es sind höchstens {Prospecting.SingRange} Blöcke.",
                     "Welches Erz es ist, hörst du nicht."),
-                LexiconPart.Heading("Vier Metalle"),
-                LexiconPart.Text("Den ersten Hammer aus Kupfer treibst du im Herstellraster mit einem Hammer in Form, ein Schlägel aus Stein genügt. Am Amboss schmiedest du ihn aus jedem der vier Metalle, je aus einem Barren. "
+                LexiconPart.Heading("Fünf Metalle"),
+                LexiconPart.Text("Den ersten Hammer aus Kupfer treibst du im Herstellraster mit einem Hammer in Form, ein Schlägel aus Stein genügt. Am Amboss schmiedest du ihn aus jedem der fünf Metalle, je aus einem Barren. "
                     + "Besseres Metall hält länger und hört weiter. Zum Graben taugt keiner, dafür ist die Spitzhacke da."),
                 LexiconPart.Table(hammers),
                 LexiconPart.Recipes(ItemIds.CopperGeoHammer),

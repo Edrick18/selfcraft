@@ -16,7 +16,7 @@ internal static class AnimalMeshes
     /// <summary>Netz, Gelenke und die Bindung dazwischen, schon in der Größe des Spiels.</summary>
     public sealed record Entry(Figure Figure, ArrayMesh Mesh, Skin Skin, float HalfWidth);
 
-    private const int Width = 1024, Height = 3072; // in jeder Reihenfolge Platz für alle Arten und Varianten, dazu die Fische
+    private const int Width = 2048, Height = 3072; // in jeder Reihenfolge Platz für alle Arten und Varianten, dazu die Fische
     private static readonly Dictionary<(EntityKind, byte, byte), Entry?> Cache = new();
     private static Image? _sheet;
     private static ImageTexture? _texture;

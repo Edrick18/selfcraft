@@ -118,7 +118,7 @@ public static class Rolling
     public const int SheetsPerIngot = 1, RailsPerIngot = 2, TubesPerIngot = 2, IngotsPerBoilerPlate = 2, RodsPerIngot = 3;
 
     /// <summary>Aus diesen Metallen walzt es Blech, dazu aus Edelstahl und Messing, die nicht auf den Amboss gehören; Schiene, Kesselblech und Rohr gibt es nur aus Eisen und Stahl, die Stange nur aus Stahl.</summary>
-    public static readonly Metal[] SheetMetals = [Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel], HardMetals = [Metal.Iron, Metal.Steel];
+    public static readonly Metal[] SheetMetals = [Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel, Metal.BismuthBronze], HardMetals = [Metal.Iron, Metal.Steel];
 
     /// <summary>Alles, was das Walzwerk kann.</summary>
     public static IReadOnlyList<RollRecipe> Recipes => field ??=

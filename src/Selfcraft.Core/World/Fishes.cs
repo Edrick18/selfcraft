@@ -25,6 +25,15 @@ public enum FishKind : byte
     Parrotfish = 16,    // Papageifisch
     Surgeonfish = 17,   // Doktorfisch
     Anemonefish = 18,   // Anemonenfisch
+
+    // Punkt 17: die späteren Arten (Zeilen in Fishes.More.cs, Figuren in FishFigures.Late.cs)
+    Alewife = 19, Chub = 20, BlackCrappie = 21, WhiteCrappie = 22, YellowPerch = 23, BlackPiranha = 24, RedPiranha = 25, RainbowTrout = 26,
+    LargemouthBass = 27, SmallmouthBass = 28, GrassCarp = 29, BlueCatfish = 30, ChannelCatfish = 31, ChainPickerel = 32, CohoSalmon = 33,
+    NileTilapia = 34, RedTilapia = 35, Walleye = 36, Arapaima = 37, GiantArapaima = 38, WhiteSheatfish = 39, Bream = 40, Gurnard = 41,
+    Haddock = 42, Hake = 43, Pollock = 44, Redfish = 45, Barracuda = 46, Grouper = 47, PinkSalmon = 48, RedSnapper = 49, Wolffish = 50,
+    Amberjack = 51, MahiMahi = 52, Wreckfish = 53, Coelacanth = 54, Sturgeon = 55, BicolorAngelfish = 56, Forcepsfish = 57,
+    TeardropButterflyfish = 58, SootyClownfish = 59, YellowStripeClownfish = 60, Porcupinefish = 61, LinedSurgeonfish = 62,
+    WhiteThroatSurgeonfish = 63, TitanTriggerfish = 64, CreoleWrasse = 65,
 }
 
 /// <summary>Gewässer, in denen eine Art lebt.</summary>
@@ -32,7 +41,8 @@ public enum FishKind : byte
 public enum FishWater : byte { Lake = 1, River = 2, Sea = 4, Cave = 8 }
 
 /// <summary>Köder an der Angel; None ist der blanke Haken. Die Zahl geht übers Netz: neue nur hinten anhängen. Die Blinker sind Kunstköder (<see cref="Lures"/>).</summary>
-public enum BaitKind : byte { None, Worm, Dough, Meat, SmallFish, Spinner, BronzeSpinner }
+/// <summary>Die Zahl geht über das Netz (<see cref="Angling.LookOf"/>): nur hinten anhängen.</summary>
+public enum BaitKind : byte { None, Worm, Dough, Meat, SmallFish, Spinner, BronzeSpinner, StinkMeat, StinkDough }
 
 /// <summary>
 /// Eine Fischart. Längen in Blöcken, Tempo in Blöcken je Sekunde, Temperaturen in °C (Luft an der Stelle). <paramref name="Pull"/>: wie stark
@@ -54,6 +64,28 @@ public sealed record FishDef(FishKind Kind, string Name, FishWater Water, double
     /// <summary>Endung vor seinem Namen: „Kleiner Barsch“, „Kleine Forelle“, „Kleines Rotauge“.</summary>
     public string Ending { get; init; } = "r";
 
+    // Für die späteren Arten (Punkt 17); die ersten stehen mit diesen Eigenheiten in FishWays, FishHabitat, FightStyle und Angling.
+
+    /// <summary>Lieblingstiefe: 0 dicht unter der Fläche, 1 am Grund; null: nach <see cref="FishHabitat.Depth"/>.</summary>
+    public double? Level { get; init; }
+
+    /// <summary>So tief muss das Wasser mindestens sein (Blöcke); 0: nach der Länge.</summary>
+    public int MinWater { get; init; }
+
+    /// <summary>Lebenspunkte, wenn sie von der Staffel nach Länge abweichen; 0: nach der Länge.</summary>
+    public float Life { get; init; }
+
+    public FishTrait Traits { get; init; }
+
+    /// <summary>Kampf an der Angel; null: die ersten Arten stehen in <see cref="FightStyle"/>.</summary>
+    public FightStyle? Fight { get; init; }
+
+    /// <summary>Wie gern sie einem Blinker aus Kupfer und aus Bronze nachjagt (<see cref="Angling.Chases"/>).</summary>
+    public (double Copper, double Bronze) Chase { get; init; }
+
+    /// <summary>Woran man sie erkennt, ein Satz für das Nachschlagewerk; leer bei den ersten Arten.</summary>
+    public string Way { get; init; } = "";
+
     /// <summary>Der Fisch als Gegenstand.</summary>
     public ushort Item => Fishes.ItemOf(Kind);
 
@@ -67,11 +99,15 @@ public sealed record FishDef(FishKind Kind, string Name, FishWater Water, double
     /// Lebenspunkte gegen Speer, Pfeil und Klinge, gestuft wie in Vintage Story: kleine 2, mittlere wie der Karpfen 4, Hecht und Aal 6, Wels und
     /// Thunfisch 12.
     /// </summary>
-    public float Health => Length < 0.5 ? 2 : Length < 0.82 ? 4 : Length < 1 ? 6 : 12;
+    public float Health => Life > 0 ? Life : Length < 0.5 ? 2 : Length < 0.82 ? 4 : Length < 1 ? 6 : 12;
 }
 
+/// <summary>Eigenheiten der späteren Arten: Räuber, weidet an Korallen, bleibt bei einer Seeanemone, immer in Fahrt.</summary>
+[Flags]
+public enum FishTrait : byte { None = 0, Hunts = 1, Grazes = 2, KeepsHome = 4, Roves = 8 }
+
 /// <summary>Fische: Arten und wo sie leben. Gegenstände in <see cref="FishItems"/>, das Leben im Wasser in <c>GameServer.Fishes.cs</c>.</summary>
-public static class Fishes
+public static partial class Fishes
 {
     public static readonly ModernKind[] Kinds = [];
 
@@ -98,14 +134,18 @@ public static class Fishes
         new(FishKind.Parrotfish, "Papageifisch", FishWater.Sea, 20, 40, 0.55, 0.9, 3.4, 1.5f, 2, 3, 0.7) { Bites = (1, 0.8, 0.1), Likes = [BaitKind.Dough], Thick = 0.24 },
         new(FishKind.Surgeonfish, "Doktorfisch", FishWater.Sea, 20, 40, 0.32, 1.1, 3.8, 0.9f, 1, 8, 1.0) { Bites = (1, 0.8, 0.2), Likes = [BaitKind.Dough, BaitKind.Worm], Thick = 0.29 },
         new(FishKind.Anemonefish, "Anemonenfisch", FishWater.Sea, 20, 40, 0.18, 0.6, 2.6, 0.4f, 1, 3, 0.5) { Bites = (1, 0.8, 0.2), Likes = [BaitKind.Worm, BaitKind.Dough], Thick = 0.26 },
+        .. Later(),
     ];
 
     public static FishDef Get(FishKind kind) => All[(int)kind];
 
-    public static ushort ItemOf(FishKind kind) => (ushort)(ItemIds.FishItemsFrom + (int)kind);
+    public static ushort ItemOf(FishKind kind) => (ushort)((int)kind < LateFrom ? ItemIds.FishItemsFrom + (int)kind : LateItems + (int)kind - LateFrom);
 
     /// <summary>Die Art zum Gegenstand (der ganze Fisch), oder null.</summary>
-    public static FishDef? OfItem(ushort item) => item >= ItemIds.FishItemsFrom && item < ItemIds.FishItemsFrom + All.Length ? All[item - ItemIds.FishItemsFrom] : null;
+    public static FishDef? OfItem(ushort item) =>
+        item >= ItemIds.FishItemsFrom && item < ItemIds.FishItemsFrom + LateFrom ? All[item - ItemIds.FishItemsFrom]
+        : item >= LateItems && item < LateItems + LateCount ? All[LateFrom + item - LateItems]
+        : null;
 
     /// <summary>
     /// Der Quader um die Mitte eines Fischs, in dem Waffen ihn treffen (halbe Breite, halbe Höhe). Auch ein kleiner ist wie in Vintage Story einen

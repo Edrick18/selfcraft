@@ -10,7 +10,8 @@ public static partial class AnimalFigures
     /// Spitzen, weiße Blume. Die Hinterläufe sind im Sitzen gefaltet: Das Sprunggelenk liegt an der Ferse, von dort zeigt der Fuß flach nach
     /// vorn. Beim Hoppeln strecken sie sich nach hinten.
     /// Der Schneehase hat kürzere Löffel und breite Pfoten, im Sommer ist er graubraun, im Winterkleid (<see cref="Livestock.WinterCoat"/>) weiß bis auf die schwarzen Ohrspitzen;
-    /// das Wildkaninchen ist grau, klein und rund, mit kurzen Ohren ohne schwarze Spitzen.
+    /// das Wildkaninchen ist grau, klein und rund, mit kurzen Ohren ohne schwarze Spitzen. Der Kaphase ist sandfarben und hell, mit sehr langen
+    /// Löffeln, hellem Ring ums Auge, rostrotem Nacken und scharf abgesetzter weißer Unterseite.
     /// </summary>
     /// <summary>
     /// Welche Variante gezeichnet wird: Das Winterkleid hat nur der Schneehase, Junge sehen gleich aus, und im Winterkleid auch die Erwachsenen.
@@ -25,16 +26,17 @@ public static partial class AnimalFigures
 
     private static Figure Hare(byte variant, byte breed)
     {
-        bool snow = breed == Breeds.SnowHare, white1 = snow && (variant & Livestock.WinterCoat) != 0, rabbit = breed == Breeds.Rabbit;
+        bool snow = breed == Breeds.SnowHare, white1 = snow && (variant & Livestock.WinterCoat) != 0, rabbit = breed == Breeds.Rabbit, cape = breed == Breeds.CapeHare;
         bool young = Livestock.IsYoung(variant), buck = Livestock.Sex(variant) == Livestock.Male;
         float headSize = young ? 1.18f : 1; // Junge haben einen großen Kopf
         var b = new FigureBuilder();
-        var back = Coat.Rgb(white1 ? 0xE9E7E0 : snow ? 0x6A6055 : rabbit ? 0x6E675C : 0x64533E);
-        var flank = Coat.Rgb(white1 ? 0xF1EFE9 : snow ? 0x8D8275 : rabbit ? 0x8E8575 : 0x8C785D);
-        var dark = Coat.Rgb(white1 ? 0xCBC8BF : snow ? 0x443C34 : rabbit ? 0x47423A : 0x3F3426);
-        var belly = Coat.Rgb(white1 ? 0xF7F6F2 : snow ? 0xD3CCC0 : rabbit ? 0xD0CABD : 0xCDC2AA);
+        var back = Coat.Rgb(white1 ? 0xE9E7E0 : snow ? 0x6A6055 : rabbit ? 0x6E675C : cape ? 0x93784F : 0x64533E);
+        var flank = Coat.Rgb(white1 ? 0xF1EFE9 : snow ? 0x8D8275 : rabbit ? 0x8E8575 : cape ? 0xB89C72 : 0x8C785D);
+        var dark = Coat.Rgb(white1 ? 0xCBC8BF : snow ? 0x443C34 : rabbit ? 0x47423A : cape ? 0x5C4830 : 0x3F3426);
+        var belly = Coat.Rgb(white1 ? 0xF7F6F2 : snow ? 0xD3CCC0 : rabbit ? 0xD0CABD : cape ? 0xE9DDBF : 0xCDC2AA);
         var white = Coat.Rgb(0xE2DCCD);
         var black = Coat.Rgb(0x211C18);
+        var (cream, rust) = (Coat.Rgb(0xF2EAD3), Coat.Rgb(0xB36A35)); // Augenring und Nacken des Kaphasen
         if (buck) (back, flank) = (Coat.Mix(back, dark, 0.3f), Coat.Mix(flank, dark, 0.12f)); // der Rammler ist dunkler
 
         Spine(b, body: new(0, 0.17f, 0.02f), neck: new(0, 0.25f, -0.11f), head: new(0, 0.33f, -0.16f), jaw: new(0, 0.3f, -0.2f), eyes: new(0, 0.36f, -0.22f),
@@ -56,6 +58,8 @@ public static partial class AnimalFigures
             var c = Coat.Mix(flank, back, Coat.Step(0.19f, 0.27f, p.Y + 0.05f * Coat.Noise(p, 16)));
             c = Coat.Mix(c, dark, Coat.Step(0.5f, 0.95f, n.Y) * 0.25f);
             c = Coat.Mix(c, belly, Coat.Step(0.19f, 0.11f, p.Y + 0.05f * Coat.Noise(p, 16, 1)) * 0.8f);
+            // Kaphase: weiße Unterseite mit klarem Rand, dunkle Sprenkel auf dem Rücken
+            if (cape) c = Coat.Mix(Coat.Mix(c, dark, Coat.Step(0.62f, 0.75f, Coat.Noise(p, 30, 3)) * Coat.Step(0.2f, 0.26f, p.Y) * 0.55f), cream, Coat.Step(0.175f, 0.15f, p.Y + 0.035f * Coat.Noise(p, 16, 1)));
             return Agouti(c, p, n, new Vector3(0, -0.4f, 1));
         }
         b.Beam(Joint.Body, new(0, 0.135f, 0.195f), new(0, 0.225f, 0.02f), 0.196f, 0.085f, 0.1f, Body); // Hinterteil, steigt zum Rücken an
@@ -64,14 +68,21 @@ public static partial class AnimalFigures
 
         // Hals: kurz, die Kehle hell
         b.Beam(Joint.Neck, new(0, 0.225f, -0.085f), new(0, 0.34f, -0.165f), 0.112f, 0.05f, 0.055f, (p, n) =>
-            Agouti(Coat.Mix(flank, belly, Coat.Step(-0.2f, -0.7f, n.Z) * 0.6f), p, n, new Vector3(0, -1, 0.4f)));
+            Agouti(cape && n.Z > -0.1f && p.Y > 0.27f ? Coat.Mix(flank, rust, 0.75f) : Coat.Mix(flank, cape ? cream : belly, Coat.Step(-0.2f, -0.7f, n.Z) * (cape ? 0.9f : 0.6f)), p, n, new Vector3(0, -1, 0.4f)));
 
         // Kopf: groß und klotzig, stumpfe Schnauze, eigener Kiefer
         Vector3 Face(Vector3 p, Vector3 n)
         {
             var c = Coat.Mix(flank, back, Coat.Step(0.3f, 0.9f, n.Y) * 0.8f);
             c = Coat.Mix(c, belly, Coat.Step(0.345f, 0.3f, p.Y) * 0.8f);
-            c = Coat.Mix(c, belly, Coat.Step(0.05f, 0.025f, new Vector2(p.Z + 0.222f, p.Y - 0.362f).Length()) * 0.6f);
+            float eye = new Vector2(p.Z + 0.222f, p.Y - 0.362f).Length();
+            if (cape)
+            {
+                // breiter weißer Augenring und ein heller Streif von dort zur Nase
+                if (MathF.Abs(n.X) > 0.5f) c = Coat.Mix(c, cream, Coat.Step(0.058f, 0.048f, eye));
+                if (MathF.Abs(n.X) > 0.5f && p.Z < -0.24f) c = Coat.Mix(c, cream, Coat.Step(0.02f, 0.012f, MathF.Abs(p.Y - 0.352f + (p.Z + 0.25f) * -0.25f)));
+            }
+            else c = Coat.Mix(c, belly, Coat.Step(0.05f, 0.025f, eye) * 0.6f);
             return Agouti(c, p, n, new Vector3(0, 0, 1), 0.7f);
         }
         b.Beam(Joint.Head, new(0, 0.355f, -0.115f), new(0, 0.345f, -0.265f), 0.142f * headSize, 0.062f, 0.066f, Face); // Schädel
@@ -84,7 +95,7 @@ public static partial class AnimalFigures
         FigureBuilder.Both(s =>
         {
             var root = new Vector3(s * 0.036f, 0.4f, -0.148f);
-            var lean = new Vector3(s * 0.05f, 0.2f, 0.07f) * (rabbit ? 0.62f : snow ? 0.78f : 1);
+            var lean = new Vector3(s * 0.05f, 0.2f, 0.07f) * (rabbit ? 0.62f : snow ? 0.78f : cape ? 1.3f : 1);
             Vector3 Ear(Vector3 p, Vector3 n)
             {
                 float along = (p.Y - root.Y) / lean.Y;

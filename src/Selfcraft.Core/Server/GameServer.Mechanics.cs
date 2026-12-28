@@ -142,6 +142,9 @@ public sealed partial class GameServer
                 case ContainerKind.Grabber:
                     TickGrabber(p, id);
                     break;
+                case ContainerKind.ScrewLift: // Content/Thrown
+                    TickScrewLift(p, id);
+                    break;
                 case ContainerKind.Stove: // Bratenwender an der Welle, Dampfherd und Elektroherd (nur die stehen in _active)
                     if (ContainerAt(p) is { } range) TickStoveRange(range);
                     break;

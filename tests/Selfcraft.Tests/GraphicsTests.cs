@@ -822,7 +822,7 @@ public static class GraphicsTests
                     if (!BlockIds.IsCrystal(id)) continue;
                     crystals++;
                     int wy = cy * 32 + ly;
-                    bool hang = id is BlockIds.QuartzHanging or BlockIds.AmethystHanging;
+                    bool hang = id is BlockIds.QuartzHanging or BlockIds.AmethystHanging || Selfcraft.Core.Content.GlazeIds.IsHangingCrystal(id);
                     if (hang) hanging++;
                     if (id is BlockIds.Amethyst or BlockIds.AmethystHanging) { amethyst++; Assert.True(wy < WorldConstants.SeaLevel - 16, $"Amethyst tief ({wy})"); }
                     Assert.True(BlockRegistry.IsRock(ch.Get(lx, hang ? ly + 1 : ly - 1, lz)), $"Kristall {BlockRegistry.Get(id).Name} bei {wy} sitzt am Fels");

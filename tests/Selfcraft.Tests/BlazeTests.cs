@@ -68,6 +68,9 @@ public static class BlazeTests
             "Heizdeckenbett", "Holzrinne", "Holzrolle", "Kleines Wasserrad", "Konstruktionsblock", "Kugelkaktus", "Kunstfaserrucksack", "Kupplung", "Köcher", "Lagerbrett", "Lagerbuch", "Lagerkontor", "Lagerleitung",
             "Laichkraut", "Lederrucksack", "Lehmflechtwerk", "Leinentasche", "Lötplatz", "Orgelkaktus", "Pochwerk", "Reuse", "Rohrkolben", "Rutsche", "Saatguttasche", "Schilf", "Schleifrad", "Schöpfrad", "Seerose", "Stahlrohrbett", "Stromschalter",
             "Strommast", "Sägewerk", "Säulenkaktus", "Tragegestell", "Trichter", "Verstellbett", "Verteilergetriebe", "Wasserradnabe", "Werkzeuggürtel", "Windrotor", "Winkelgetriebe", "Übertragung",
+            // Deko: Geweihhalterungen und Galionsfiguren bleiben bei einem Grasbrand stehen, samt Trophäe
+            "Eckige Geweihhalterung", "Rautenförmige Geweihhalterung", "Schildförmige Geweihhalterung", "Bären-Galionsfigur", "Zahnrad-Galionsfigur", "Sirenen-Galionsfigur",
+            "Schädel-Galionsfigur", "Wolfs-Galionsfigur",
         ];
         // was im Wasser wächst oder liegt oder darauf schwimmt (Waterlife), brennt nie, Pilze auch nicht
         bool Wet(ushort id) => Waterlife.Is(id) || Waterlife.IsAfloat(id) || Mushrooms.Is(id);

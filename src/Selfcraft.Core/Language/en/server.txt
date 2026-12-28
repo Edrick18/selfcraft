@@ -162,8 +162,8 @@ Arbeitet langsam: zu wenig Strom, {0} von {1}
 Arbeitet, braucht {0}
 	Working, needs {0}
 # {0} string.Join(", ", Creatures.All.Select(c => c.Name))
-Arten: {0}, Hahn, Küken, Keiler, Bache, Frischling, Widder, Lamm, Rehbock, Kitz, Rothirsch, Hirschkuh, Elch, Elchkuh, Rentier, Bock, Zicklein, Wölfin, Welpe, Polarwolf, Steppenwolf, Bärin, Jungbär, Schwarzbär, Schwarzbärin, Eisbär, Eisbärin, Warzenschwein, Dickhornwidder, Dickhornschaf, Alpensteinbock, Steingeiß, Schraubenbock, Schraubengeiß, Schneeziege, Wisent, Wisentbulle, Bison, Bisonbulle, Schneehase, Wildkaninchen. Mit „familie“ dahinter kommt eine Bärin mit Jungen
-	Kinds: {0}, Rooster, Chick, Boar, Sow, Piglet, Ram, Lamb, Roebuck, Fawn, Stag, Hind, Moose, Moose-cow, Reindeer, Billy, Kid, She-wolf, Pup, Arctic-wolf, Steppe-wolf, She-bear, Cub, Black-bear, Black-she-bear, Polar-bear, Polar-she-bear, Warthog, Bighorn-ram, Bighorn-sheep, Alpine-ibex, Alpine-ibex-doe, Markhor-buck, Markhor-doe, Mountain-goat, Wisent, Wisent-bull, Bison, Bison-bull, Mountain-hare, Wild-rabbit. Add “family” for a she-bear with cubs
+Arten: {0}, Hahn, Küken, Keiler, Bache, Frischling, Widder, Lamm, Rehbock, Kitz, Rothirsch, Hirschkuh, Elch, Elchkuh, Rentier, Bock, Zicklein, Wölfin, Welpe, Polarwolf, Steppenwolf, Bärin, Jungbär, Schwarzbär, Schwarzbärin, Eisbär, Eisbärin, Warzenschwein, Dickhornwidder, Dickhornschaf, Alpensteinbock, Steingeiß, Schraubenbock, Schraubengeiß, Schneeziege, Wisent, Wisentbulle, Bison, Bisonbulle, Schneehase, Wildkaninchen, Pandabär, Sonnenbär, Polarfuchs, Moschusochse, Goldtakin, Pinselohrschwein, Weißwedelhirsch, RoterSpießhirsch, Sumpfhirsch, Wasserreh, Pudu, Taruka, Axishirsch, Südandenhirsch, Damhirsch, Kaphase. Mit „familie“ dahinter kommt eine Bärin mit Jungen
+	Kinds: {0}, Rooster, Chick, Boar, Sow, Piglet, Ram, Lamb, Roebuck, Fawn, Stag, Hind, Moose, Moose-cow, Reindeer, Billy, Kid, She-wolf, Pup, Arctic-wolf, Steppe-wolf, She-bear, Cub, Black-bear, Black-she-bear, Polar-bear, Polar-she-bear, Warthog, Bighorn-ram, Bighorn-sheep, Alpine-ibex, Alpine-ibex-doe, Markhor-buck, Markhor-doe, Mountain-goat, Wisent, Wisent-bull, Bison, Bison-bull, Mountain-hare, Wild-rabbit, Panda, Sun-bear, Arctic-fox, Muskox, Golden-takin, Red-river-hog, Whitetail-deer, Red-brocket, Marsh-deer, Water-deer, Pudu, Taruca, Chital, Guemal, Fallow-deer, Cape-hare. Add “family” for a she-bear with cubs
 Atemluft
 	Breath
 Au! Du wachst auf.
@@ -174,7 +174,7 @@ Auf dem Amboss liegt nichts.
 	There is nothing on the anvil.
 Auf dem Amboss liegt schon etwas.
 	There is already something on the anvil.
-# {0} Anvils.Name(tier), {1} Metals.Name(metalHeld), {2} Anvils.NeededFor(metalHeld)
+# {0} BlockRegistry.Get(Anvils.Base(block)).Name, {1} Metals.Name(metalHeld), {2} Anvils.NeededFor(metalHeld)
 Auf dem {0} lässt sich {1} nicht schmieden, dafür braucht es {2}.
 	{1} cannot be forged on the {0}. For that you need {2}.
 Auf der Mitte ist kein Platz mehr.
@@ -597,9 +597,9 @@ Der {0} braucht zwei freie Blöcke übereinander.
 # {0} spot.Name
 Der {0} ist nach der Nacht zerfallen.
 	The {0} fell apart after the night.
-# {0} kettle.Count
-Destille: Kessel {0} l Bier
-	Still: kettle {0} l of beer
+# {0} inKettle
+Destille: {0}
+	Still: {0}
 Deutsch
 	=
 Die Ambossform zerbricht beim Herausnehmen.
@@ -809,6 +809,8 @@ Erst abräumen.
 	Clear it first.
 Erst Brot, Teig oder Mehl aufs Brett.
 	First put bread, dough or flour on the board.
+Erst das Fertige herausnehmen.
+	Take out the finished pieces first.
 Erst das Stück zwischen den Walzen herausnehmen.
 	First take out the piece between the rollers.
 Erst die fertigen Luppen herausnehmen.
@@ -1002,6 +1004,9 @@ Für eine Luppe braucht der Rennofen {0} Eisenerzbrocken.
 # {0} Content.OreMetals.MeteorPerIngot
 Für einen Barren braucht der Rennofen {0} Meteoreisenbrocken.
 	The bloomery needs {0} meteoric iron chunks for one ingot.
+# {0} Content.GlazeIds.QuartzPerMelt
+Für Glas braucht der Rennofen {0} Quarz einer Sorte.
+	For glass the bloomery needs {0} quartz of one kind.
 # {0} stage.Name, {1} st.Level, {2} Rotors.SmallStages.Length, {3} stage.Count, {4} stage.Resin
 Für {0} (Stufe {1} von {2}) braucht es {3} Bretter und {4} Harz.
 	{0} (stage {1} of {2}) takes {3} planks and {4} resin.
@@ -1213,6 +1218,9 @@ Im Herd liegt kein Brennstoff.
 	There is no fuel in the stove.
 Im Hochofen-Herd liegt weder Koks noch Anthrazit.
 	There is neither coke nor anthracite in the blast furnace hearth.
+# {0} Barrels.LiquidName(there.Id)
+Im Kessel ist noch {0}.
+	There is still {0} in the kettle.
 Im Koksofen liegt keine Steinkohle.
 	There is no hard coal in the coke oven.
 im Rauch erstickt
@@ -1238,8 +1246,8 @@ immer dieselbe Stelle
 	always the same place
 in den Flammen umgekommen
 	died in the flames
-In den Kessel kommt nur Bier, ins Kühlfass Wasser.
-	Only beer goes in the kettle, water goes in the cooling barrel.
+In den Kessel kommen Bier und Obstwein, ins Kühlfass Wasser.
+	Beer and fruit wine go into the kettle, water into the cooling barrel.
 In den Waben ist kein Platz.
 	There is no room in the combs.
 In der Dampfmaschine liegt kein Brennstoff.
@@ -1266,8 +1274,8 @@ In der Presse liegen schon {0}.
 	There is already {0} in the press.
 In der Räucherpfanne liegt kein Holz.
 	There is no wood in the smoking pan.
-In der Vorlage ist noch kein Wodka.
-	There is no vodka in the receiver yet.
+In der Vorlage ist noch nichts.
+	There is nothing in the receiver yet.
 In der Zementierkiste liegt kein Brennstoff.
 	There is no fuel in the cementation chest.
 # {0} ride.Def.Name
@@ -1425,6 +1433,11 @@ Keller, {0}: Essen verdirbt mit {1} %
 # {0} Degrees(t)
 Keller, {0}: gefroren
 	Cellar, {0}: frozen
+Kessel leer
+	Kettle empty
+# {0} kettle.Count, {1} Barrels.LiquidName(kettle.Id)
+Kessel {0} l {1}
+	Kettle {0} l of {1}
 kick <Spieler>, ban <Spieler> [Dauer] [Grund], unban <Spieler>, banlist, whitelist on|off|add|remove, spieler <Name> rolle <Rolle>, name frei <Spieler>, pvp an|aus
 	kick <player>, ban <player> [duration] [reason], unban <player>, banlist, whitelist on|off|add|remove, player <name> role <role>, name release <player>, pvp on|off
 Klar
@@ -2279,9 +2292,11 @@ Vor der Wand ist kein Platz.
 	There is no room in front of the wall.
 Voriger Platz
 	Previous slot
-# {0} spirit.Count
-Vorlage {0} l Wodka.
-	Receiver {0} l of vodka.
+Vorlage leer
+	Receiver empty
+# {0} spirit.Count, {1} Barrels.LiquidName(spirit.Id)
+Vorlage {0} l {1}
+	Receiver {0} l of {1}
 # {0} string.Join(", ", names.Take(3))
 Vorsicht, Funken: Zu nah an der Grube steht {0} und mehr.
 	Careful, sparks: these are too close to the pit: {0} and more.
@@ -2616,9 +2631,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} ItemRegistry.Get(roast).Name
 {0} fehlt in der Kiste
 	{0} is missing from the chest
-# {0} state, {1} need - kettle.Count, {2} water
-{0} Für den nächsten Liter Wodka fehlen {1} l Bier.{2}
-	{0} The next liter of vodka needs {1} l more beer.{2}
+# {0} state, {1} name, {2} need - kettle.Count, {3} Barrels.LiquidName(kettle.Id), {4} water
+{0} Für den nächsten Liter {1} fehlen {2} l {3}.{4}
+	{0} The next liter of {1} needs {2} l more {3}.{4}
 # {0} Rolling.Name(program), {1} Metals.Name(Metals.IngotMetal(held.Id)!.Value)
 {0} gibt es nicht aus {1}.
 	{0} is not available in {1}.
@@ -2694,9 +2709,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} Breeds.Name(EntityKind.Bear, breed, Livestock.Female)
 {0} mit zwei Jungen.
 	{0} with two cubs.
-# {0} state, {1} seconds / 60, {2} seconds % 60:00, {3} water
-{0} Nächster Liter Wodka in {1}:{2} Minuten.{3}
-	{0} Next liter of vodka in {1}:{2} minutes.{3}
+# {0} state, {1} name, {2} seconds / 60, {3} seconds % 60:00, {4} water
+{0} Nächster Liter {1} in {2}:{3} Minuten.{4}
+	{0} Next liter of {1} in {2}:{3} minutes.{4}
 # {0} ring
 {0} rundherum
 	{0} all around
@@ -2722,8 +2737,11 @@ Zwischen den Walzen liegt schon etwas.
 {0} Wartet: Das Salz muss heraus.
 	{0} Waiting: the salt must come out.
 # {0} state
-{0} Wartet: kein Bier.
-	{0} Waiting: no beer.
+{0} Wartet: Der Kessel ist leer.
+	{0} Waiting: the kettle is empty.
+# {0} state
+{0} Wartet: Erst die Vorlage leeren.
+	{0} Waiting: empty the receiver first.
 # {0} GunParts.SlotName(m.Slot)
 {0} wechselt man an der Waffenbank.
 	{0@Waffe}: change it at the gunsmith's bench.

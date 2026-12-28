@@ -53,9 +53,9 @@ public static partial class TextureAtlas
         if (tile == BlockRegistry.TileLeather) return LeatherItemTexel(px, py);
         if (tile < BlockRegistry.TileArmorPiece0)
             return ArmorPartTexel(ArmorParts.Info(ArmorParts.IdAt(tile - BlockRegistry.TileArmorPart0))!, px, py);
-        if (tile >= BlockRegistry.TilePlatelets0) return PlateletsTexel(ArmorParts.Metals_[tile - BlockRegistry.TilePlatelets0], px, py);
+        if (tile >= BlockRegistry.TilePlatelets0) return PlateletsTexel(ArmorParts.AllMetals[tile - BlockRegistry.TilePlatelets0], px, py);
         if (tile < BlockRegistry.TileChainRings0) return AssembledTexel((ArmorPiece)(tile - BlockRegistry.TileArmorPiece0), px, py);
-        if (tile < BlockRegistry.TileSewingKit) return ChainRingsTexel(ArmorParts.Metals_[tile - BlockRegistry.TileChainRings0], px, py);
+        if (tile < BlockRegistry.TileSewingKit) return ChainRingsTexel(ArmorParts.AllMetals[tile - BlockRegistry.TileChainRings0], px, py);
         if (tile == BlockRegistry.TileSewingKit) return SewingKitTexel(px, py);
         return StandTexel(px, py);
     }
@@ -206,6 +206,7 @@ public static partial class TextureAtlas
                 if (stuff == ArmorStuff.Iron && cell < 0.11) return Rgb(152 + shade * 0.5, 84 + shade * 0.4, 50 + shade * 0.3);    // Rost
                 if (stuff == ArmorStuff.Steel && line == 0 && cell < 0.3) shade += 46;                                             // blanke Ringe
                 if (stuff == ArmorStuff.Bronze && v > 0.8) return Rgb(226 + shade, 190 + shade, 100 + shade * 0.6);                // goldener Saum
+                if (stuff == ArmorStuff.BismuthBronze && v > 0.8) return Rgb(208 + shade, 182 + shade, 176 + shade * 0.8);         // blass rötlicher Saum (Wismut)
                 return Rgb(c.R + shade, c.G + shade, c.B + shade);
             }
             default:
@@ -224,6 +225,11 @@ public static partial class TextureAtlas
                     case ArmorStuff.Bronze: // gegossen: erhabener Rand
                         if (depth == 2) tone += 30;
                         else if (depth == 3) tone -= 34;
+                        break;
+                    case ArmorStuff.BismuthBronze: // gegossen wie Bronze, dazu kantige, rötlich schimmernde Kristallflecken
+                        if (depth == 2) tone += 26;
+                        else if (depth == 3) tone -= 28;
+                        if (Hashing.Unit(8304, (px + py) / 4, (px - py + 64) / 4, 7) < 0.16) return Rgb(182 + tone, 150 + tone, 150 + tone * 0.9);
                         break;
                     case ArmorStuff.Iron: // geschmiedet: dunkel, matt, Rostflecken
                         tone = tone * 0.7 - 22 + n * 7;
@@ -422,6 +428,9 @@ public static partial class TextureAtlas
                 break;
             case ArmorStuff.Bronze:
                 tone += 4;
+                break;
+            case ArmorStuff.BismuthBronze:
+                if (Hashing.Unit(8704, (px + py) / 3, (px - py + 64) / 3, 14) < 0.14) return Rgb(182 + tone, 150 + tone, 150 + tone * 0.9);
                 break;
             case ArmorStuff.Iron:
                 if (Hashing.Unit(8703, px / 2, py / 2, 13) < 0.08) return Rgb(146 + tone * 0.5, 82 + tone * 0.4, 52 + tone * 0.3);

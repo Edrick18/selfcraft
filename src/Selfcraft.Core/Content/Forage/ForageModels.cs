@@ -114,10 +114,27 @@ public static class ForageModels
             ForageIds.WaxedRawCheese => Wheel(t, t + ForageArt.WaxRind, t + ForageArt.RawRind, null),
             ForageIds.WaxedCheese => Wheel(t, t + ForageArt.WaxRind, -1, null),
             ForageIds.BlueCheese => Wheel(t, t + ForageArt.BlueRind, -1, t + ForageArt.BluePaste),
+            >= ForageIds.StinkDough and <= ForageIds.StinkFish => Stink(t, t + ForageArt.StinkDoughSkin + (id - ForageIds.StinkDough)),
             ForageIds.Conehat => Hat(t, [6.5f, 5, 3.6f, 2.2f, 1], 1.5f),
             ForageIds.LargeConehat => Hat(t, [7.9f, 6.4f, 5, 3.6f, 2.3f, 1], 1.4f),
             _ => null,
         };
+    }
+
+    /// <summary>Drei Kugeln aus dem Grundstoff, mit Fenchelstückchen obenauf.</summary>
+    private static List<ModelBox> Stink(int t, int skin)
+    {
+        int speck = t + ForageArt.StinkSpeck;
+        var l = new List<ModelBox>();
+        foreach (var (x, z, r) in new[] { (5f, 5f, 3f), (11.2f, 6.5f, 2.6f), (7.8f, 11.2f, 2.8f) })
+        {
+            l.Add(B(x - r, 0.4f, z - r + 0.8f, x + r, r * 1.5f, z + r - 0.8f, skin));
+            l.Add(B(x - r + 0.8f, 0.4f, z - r, x + r - 0.8f, r * 1.5f, z + r, skin));
+            l.Add(B(x - r + 0.8f, 0, z - r + 0.8f, x + r - 0.8f, r * 1.7f, z + r - 0.8f, skin));
+            l.Add(B(x - 0.9f, r * 1.7f, z - 0.3f, x - 0.1f, r * 1.7f + 0.25f, z + 0.3f, speck));
+            l.Add(B(x + 0.5f, r * 1.7f, z + 0.4f, x + 1.1f, r * 1.7f + 0.25f, z + 1.2f, speck));
+        }
+        return l;
     }
 
     private static List<ModelBox> Grubs(int t)

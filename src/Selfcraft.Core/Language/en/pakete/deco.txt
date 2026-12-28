@@ -1,0 +1,621 @@
+Adelskette
+	Noble necklace
+Alles ist an der Figur zu sehen, auch für die anderen.
+	Everything shows on your figure, for the others too.
+Am Boden zeigt ihr Gesicht zu dem, der sie aufstellt.
+	On the ground its face turns to whoever sets it down.
+Am fertigen Segelboot mit der Figur in der Hand anklicken.
+	On a finished sailing boat, click it with the figure in hand.
+An der Halterung hängt schon etwas.
+	Something already hangs on the mount.
+An die Halterung kommen Geweih, Axt, Schwert, Keule, Speer, Bogen oder Schild.
+	The mount takes antlers, an axe, a sword, a club, a spear, a bow or a shield.
+Armband aus Ahornsamen
+	Maple seed bracelet
+Armband aus Akaziensamen
+	Acacia seed bracelet
+Armband aus Amarantholzsamen
+	Purpleheart seed bracelet
+Armband aus Bambusgliedern
+	Bamboo bracelet
+Armband aus Birkensamen
+	Birch seed bracelet
+Armband aus Blutahornsamen
+	Crimson maple seed bracelet
+Armband aus Ebenholzsamen
+	Ebony seed bracelet
+Armband aus Eicheln
+	Acorn bracelet
+Armband aus Kapoksamen
+	Kapok seed bracelet
+Armband aus Kiefernsamen
+	Pine seed bracelet
+Armband aus Lärchensamen
+	Larch seed bracelet
+Armband aus Mammutbaumsamen
+	Redwood seed bracelet
+Armband aus Rohrkolbenwurzel
+	Cattail root bracelet
+Armband aus Walnüssen
+	Walnut bracelet
+Armband aus Zypressensamen
+	Cypress seed bracelet
+# {0} GlazeIds.TilesFormed
+Aus blauem Ton geformt, {0} auf einmal; in der Brenngrube werden daraus blaue Fliesen
+	Formed from blue clay, {0} at a time; the pit kiln turns them into blue tiles
+# {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt
+Aus dem Rennofen: {0} Rauchquarz geben {1} Blöcke; lässt Tageslicht durch und schließt einen Raum ab
+	From the bloomery: {0} smoky quartz give {1} blocks; lets daylight through and seals a room
+# {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt
+Aus dem Rennofen: {0} Rosenquarz geben {1} Blöcke; lässt Tageslicht durch und schließt einen Raum ab
+	From the bloomery: {0} rose quartz give {1} blocks; lets daylight through and seals a room
+# {0} GlazeIds.TilesFormed
+Aus Feuerton geformt, {0} auf einmal; in der Brenngrube werden daraus Feuertonfliesen
+	Formed from fire clay, {0} at a time; the pit kiln turns them into fire clay tiles
+# {0} GlazeIds.TilesFormed
+Aus rotem Ton geformt, mit derselben Vorlage, {0} auf einmal; in der Brenngrube werden daraus Fliesen in Erdorange
+	Formed from red clay with the same template, {0} at a time; the pit kiln turns them into earthy orange tiles
+# {0} GlazeIds.TilesFormed
+Aus Ton formst du die Vorlage „Rohe Fliese“: {0} Fliesen auf einmal, aus zwei Platten.
+	Shape clay with the “Raw tile” template: {0} tiles at a time, from two slabs.
+Ausgestopfte Alse
+	Stuffed alewife
+Ausgestopfte Elritze
+	Stuffed minnow
+Ausgestopfte Fische
+	Stuffed fish
+Ausgestopfte Flunder
+	Stuffed flounder
+Ausgestopfte Forelle
+	Stuffed trout
+Ausgestopfte Gelbschwanzmakrele
+	Stuffed amberjack
+Ausgestopfte Goldmakrele
+	Stuffed mahi-mahi
+Ausgestopfte Makrele
+	Stuffed mackerel
+Ausgestopfte Meerbrasse
+	Stuffed bream
+Ausgestopfte Niltilapia
+	Stuffed Nile tilapia
+Ausgestopfte Regenbogenforelle
+	Stuffed rainbow trout
+Ausgestopfte Rottilapia
+	Stuffed red tilapia
+Ausgestopfter Aal
+	Stuffed eel
+Ausgestopfter Anemonenfisch
+	Stuffed anemonefish
+Ausgestopfter Arapaima
+	Stuffed arapaima
+Ausgestopfter Barrakuda
+	Stuffed barracuda
+Ausgestopfter Barsch
+	Stuffed perch
+Ausgestopfter Blauwels
+	Stuffed blue catfish
+Ausgestopfter Buckellachs
+	Stuffed pink salmon
+Ausgestopfter Doktorfisch
+	Stuffed surgeonfish
+Ausgestopfter Döbel
+	Stuffed chub
+Ausgestopfter Falterfisch
+	Stuffed butterflyfish
+Ausgestopfter Forellenbarsch
+	Stuffed largemouth bass
+Ausgestopfter Gabelwels
+	Stuffed channel catfish
+Ausgestopfter Gelbbarsch
+	Stuffed yellow perch
+Ausgestopfter Gelbstreifen-Clownfisch
+	Stuffed yellow-stripe clownfish
+Ausgestopfter Glasaugenbarsch
+	Stuffed walleye
+Ausgestopfter Graskarpfen
+	Stuffed grass carp
+Ausgestopfter Hecht
+	Stuffed pike
+Ausgestopfter Hering
+	Stuffed herring
+Ausgestopfter Höhlenfisch
+	Stuffed cave fish
+Ausgestopfter Igelfisch
+	Stuffed porcupinefish
+Ausgestopfter Kabeljau
+	Stuffed cod
+Ausgestopfter Karpfen
+	Stuffed carp
+Ausgestopfter Keilfleck-Falterfisch
+	Stuffed teardrop butterflyfish
+Ausgestopfter Kettenhecht
+	Stuffed chain pickerel
+Ausgestopfter Knurrhahn
+	Stuffed gurnard
+Ausgestopfter Kreolen-Lippfisch
+	Stuffed Creole wrasse
+Ausgestopfter Lachs
+	Stuffed salmon
+Ausgestopfter Papageifisch
+	Stuffed parrotfish
+Ausgestopfter Pinzettfisch
+	Stuffed forcepsfish
+Ausgestopfter Quastenflosser
+	Stuffed coelacanth
+Ausgestopfter Riesenarapaima
+	Stuffed giant arapaima
+Ausgestopfter Riesendrückerfisch
+	Stuffed titan triggerfish
+Ausgestopfter Rotbarsch
+	Stuffed redfish
+Ausgestopfter Rotbauchpiranha
+	Stuffed red-bellied piranha
+Ausgestopfter Rotschnapper
+	Stuffed red snapper
+Ausgestopfter Rußclownfisch
+	Stuffed sooty clownfish
+Ausgestopfter Schellfisch
+	Stuffed haddock
+Ausgestopfter Schwarzbarsch
+	Stuffed smallmouth bass
+Ausgestopfter Schwarzcrappie
+	Stuffed black crappie
+Ausgestopfter Schwarzpiranha
+	Stuffed black piranha
+Ausgestopfter Seehecht
+	Stuffed hake
+Ausgestopfter Seelachs
+	Stuffed pollock
+Ausgestopfter Seewolf
+	Stuffed wolffish
+Ausgestopfter Silberlachs
+	Stuffed coho salmon
+Ausgestopfter Streifen-Doktorfisch
+	Stuffed lined surgeonfish
+Ausgestopfter Stör
+	Stuffed sturgeon
+Ausgestopfter Thunfisch
+	Stuffed tuna
+Ausgestopfter Weißcrappie
+	Stuffed white crappie
+Ausgestopfter Weißkehl-Doktorfisch
+	Stuffed white-throat surgeonfish
+Ausgestopfter Weißwels
+	Stuffed white sheatfish
+Ausgestopfter Wels
+	Stuffed catfish
+Ausgestopfter Wrackbarsch
+	Stuffed wreckfish
+Ausgestopfter Zackenbarsch
+	Stuffed grouper
+Ausgestopfter Zweifarben-Kaiserfisch
+	Stuffed bicolor angelfish
+Ausgestopftes Rotauge
+	Stuffed roach
+Azurbestickte Satteldecke
+	Azure embroidered saddle blanket
+Beide brauchen eine Spitzhacke ab Kupfer und zerfallen zu 2 bis 3 Steinbrocken. Wer schleicht, bricht den Block ganz heraus.
+	Both need a pickaxe of copper or better and crumble into 2 to 3 stones. Sneak to break out the whole block.
+Beide sind nur einen halben bis drei viertel Block tief, die Vorderseite zeigt zu dir.
+	Both are only half to three quarters of a block deep, the front faces you.
+Beim Handwerkshändler kaufen
+	Buy from the artisan trader
+Beim Händler zu kaufen, seltener in alten Gefäßen oder im Waschsand.
+	Sold by traders, rarely found in old jars or in pan sand.
+Beim Händler zu kaufen.
+	Sold by traders.
+Beim Kleiderhändler zu kaufen.
+	Sold by the clothing trader.
+Beim Zerlegen des Boots gibt es sie wieder.
+	You get it back when you take the boat apart.
+Blau karierte Satteldecke
+	Blue plaid saddle blanket
+Blaue Fliese
+	Blue tile
+Blauer Fliesenblock
+	Blue tile block
+Blauer Ton brennt blau, roter Erdorange, Feuerton hell.
+	Blue clay fires blue, red clay earthy orange, fire clay pale.
+Bleiblock
+	Lead block
+Bronzearmband
+	Bronze bracelet
+Bronzearmreif
+	Bronze armlet
+Bronzeblock
+	Bronze block
+Bronzekette mit Stein
+	Bronze gem necklace
+Bär, Zahnrad, Sirene, Schädel oder Wolf, aus Stämmen geschnitzt. Man stellt sie als Schmuck auf den Boden oder bringt sie am Bug eines Segelboots an.
+	Bear, gear, siren, skull or wolf, carved from logs. Stand it on the ground as decoration or fit it to the bow of a sailing boat.
+Bären-Galionsfigur
+	Bear figurehead
+Bäuerliche Satteldecke
+	Commoner saddle blanket
+Bücher- und Schriftrollenregal
+	Bookshelf and scroll rack
+Bücherregal mit Boden
+	Bookshelf with a board
+Bücherregal mit Mittelwand
+	Bookshelf with a divider
+Bücherregal mit vier Fächern
+	Bookshelf with four compartments
+# {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt, {2} Smithing.MaxBlooms * GlazeIds.GlassPerMelt, {3} Smithing.BloomHours:0, {4} GlazeIds.QuartzMelts:0
+Der Rennofen mit Kamin: je {0} Quarz einer Sorte und ein Stück Holzkohle, Koks, Steinkohle oder Anthrazit geben {1} Blöcke, höchstens {2} je Brand; ein Brand dauert {3} Spielstunden. Quarz schmilzt erst bei {4} °C, im Tiegel geht es nicht.
+	The bloomery with a chimney: every {0} quartz of one kind and one piece of charcoal, coke, black coal or anthracite give {1} blocks, at most {2} per firing; a firing takes {3} game hours. Quartz only melts at {4} °C; it does not work in a crucible.
+Diadem und Krone gehören ins Feld für die Kopfbedeckung; ein Helm verdeckt sie.
+	Diadem and crown go into the headwear slot; a helmet hides them.
+Die Halterung braucht eine Wand.
+	The mount needs a wall.
+Eckige Geweihhalterung
+	Square antler mount
+Eichelamulett
+	Acorn amulet
+Eimer mit Färbebad in Rosa
+	Bucket of pink dye bath
+Ein Brett an der Wand mit Leder darauf, eckig, als Raute oder als Schild. Daran hängt man ein Geweih, eine Axt, ein Schwert, eine Keule, einen Speer, einen Bogen, einen Schild oder einen ausgestopften Fisch.
+	A board on the wall with leather on it, square, diamond or shield shaped. Antlers, an axe, a sword, a club, a spear, a bow, a shield or a stuffed fish hang on it.
+Ein Bücherregal zeigt, was darin steht: Jedes Buch hat den Rücken in der Farbe seines Einbands. Das Schriftrollenregal ist ein schräges Gitter für Pergamente, Schatzkarten und Gleiterpläne.
+	A bookshelf shows what is in it: every book has a spine in the colour of its cover. The scroll rack is a slanted lattice for parchment, treasure maps and glider plans.
+Ein genieteter Block desselben Metalls, mit dem Hammer glatt geschlagen
+	A riveted block of the same metal, hammered smooth
+Ein genieteter Block und darüber ein Hammer geben den glatten Block desselben Metalls. Glatt gibt es nicht jedes.
+	A riveted block with a hammer above it gives the plain block of the same metal. Not every metal comes plain.
+Ein großer Fang füllt mehr vom Brett als ein kleiner.
+	A big catch fills more of the board than a small one.
+Ein Meißel neben einem Stück aus Gold, Silber oder Kupfer im Raster gibt Metallstücke zurück.
+	A chisel next to a gold, silver or copper piece in the crafting grid gives back metal nuggets.
+Ein roher Fisch mit einem Liter Boraxlösung im Fass.
+	A raw fish with a litre of borax solution in the barrel.
+Ein roher Fisch zieht 18 Stunden mit einem Liter Boraxlösung im Fass. Danach hält er für immer und behält seine Größe.
+	A raw fish soaks for 18 hours with a litre of borax solution in the barrel. After that it keeps forever and keeps its size.
+Eine andere Figur tauscht man genauso, die alte kommt zurück.
+	Swap in another figure the same way, the old one comes back.
+Eine Satteldecke liegt unter dem Sattel und ist reine Zierde. Neun kannst du selbst nähen, die Wolldecke gibt es beim Kleiderhändler.
+	A saddle blanket lies under the saddle and is purely decorative. Nine you can sew yourself, the woollen one is sold by the clothing trader.
+Eisenblock
+	Iron block
+Er kommt an die Geweihhalterung oder liegt am Boden.
+	It goes on the antler mount or lies on the ground.
+Erdfarbene Satteldecke
+	Earth tone saddle blanket
+Federarmband
+	Feather bracelet
+Feuersteinarmband
+	Flint bracelet
+Feuertonfliese
+	Fire clay tile
+Feuertonfliesenblock
+	Fire clay tile block
+Fliese in Erdorange
+	Earthy orange tile
+Fliesen und farbiges Glas sind zum Bauen und Verzieren da: ein Boden aus Fliesen, ein Fenster aus Glas, das Licht durchlässt.
+	Tiles and tinted glass are for building and decoration: a tiled floor, a glass window that lets light through.
+Fliesen und Quarzglas
+	Tiles and quartz glass
+Fliesenblock in Erdorange
+	Earthy orange tile block
+Fällt die Wand, fällt alles herunter.
+	If the wall goes, everything comes down.
+Färbebad in Rosa (Liter)
+	Pink dye bath (liter)
+# {0} DyeItems.Hours:0, {1} DyeItems.LitersPerLinen
+Gebeiztes Leinen {0} Spielstunden ins rosa Färbebad legen, {1} l je Stück
+	Leave mordanted linen in the pink dye bath for {0} game hours, {1} L per piece
+Gefärbtes Leder
+	Dyed leather
+Genietet
+	Riveted
+Genieteter Bleiblock
+	Riveted lead block
+Genieteter Bronzeblock
+	Riveted bronze block
+Genieteter Eisenblock
+	Riveted iron block
+Genieteter Elektrumblock
+	Riveted electrum block
+Genieteter Goldblock
+	Riveted gold block
+Genieteter Kupferblock
+	Riveted copper block
+Genieteter Kupfernickelblock
+	Riveted cupronickel block
+Genieteter Messingblock
+	Riveted brass block
+Genieteter Meteoreisenblock
+	Riveted meteoric iron block
+Genieteter Molybdochalkosblock
+	Riveted molybdochalkos block
+Genieteter Nickelblock
+	Riveted nickel block
+Genieteter Schwarzbronzeblock
+	Riveted black bronze block
+Genieteter Silberblock
+	Riveted silver block
+Genieteter Stahlblock
+	Riveted steel block
+Genieteter Wismutblock
+	Riveted bismuth block
+Genieteter Zinkblock
+	Riveted zinc block
+Genieteter Zinnblock
+	Riveted tin block
+Geschriebenes und Signiertes behält seinen Inhalt.
+	Written and signed pieces keep their text.
+Gestein|Wo|Wie es aussieht
+	Rock|Where|What it looks like
+Glatt
+	Plain
+Goldblock
+	Gold block
+Goldkette
+	Golden necklace
+Goldkrone
+	Gold coronet
+Grün bestickte Satteldecke
+	Embroidered green saddle blanket
+Heuballen
+	Hay bale
+Hier ist alles voll.
+	There is no room left here.
+Händleramulett
+	Merchant amulet
+Händlerarmband
+	Merchant bracelet
+Im Charakterfenster liegen unter „Zubehör“ die Felder für Hals und Handgelenk.
+	In the character window, the neck and wrist slots are under "Accessories".
+# {0} GlazeIds.LitersPerLeather
+Im Fass bunt färben: {0} l Färbebad je Stück
+	Dye in a barrel: {0} L of dye bath per piece
+Im Fass mit Wasser ein Färbebad in Rosa ansetzen
+	Steep with water in a barrel to make a pink dye bath
+# {0} DyeItems.Hours:0
+Im Fass: Wasser und Moosbeeren, je Liter eine, {0} Spielstunden
+	In a barrel: water and cranberries, one per liter, {0} game hours
+# {0} GlazeIds.QuartzPerGlass, {1} GlazeIds.SticksPerGlass
+Im Herstellraster: {0} Quarz in der Mitte, {1} Stöcke über Kreuz; lässt Tageslicht durch und schließt einen Raum ab
+	In the crafting grid: {0} quartz in the middle, {1} sticks crosswise; lets daylight through and seals a room
+# {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt
+Im Rennofen geben {0} Stück {1} Blöcke Rauchquarzglas
+	In the bloomery {0} pieces give {1} blocks of smoky quartz glass
+# {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt
+Im Rennofen geben {0} Stück {1} Blöcke Rosenquarzglas
+	In the bloomery {0} pieces give {1} blocks of rose quartz glass
+# {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt, {2} GlazeIds.QuartzPerGlass, {3} GlazeIds.SticksPerGlass
+Im Rennofen geben {0} Stück {1} Glasblöcke; {2} Stück und {3} Stöcke geben Quarzglas
+	In the bloomery {0} pieces give {1} glass blocks; {2} pieces and {3} sticks give quartz glass
+# {0} GlazeIds.TilesPerPit
+In der Brenngrube brennen bis zu {0} rohe Fliesen auf einmal.
+	A pit kiln fires up to {0} raw tiles at once.
+Jagdbeute und Waffen, die man nicht mehr braucht, schmücken die Wand.
+	Hunting spoils and weapons no longer needed decorate the wall.
+Keramikfliesen
+	Ceramic tiles
+Kupferarmband
+	Copper bracelet
+Kupferblock
+	Copper block
+Kupferhalsreif
+	Copper torc
+Kupfernickelblock
+	Cupronickel block
+Königskragen
+	Royal collar
+# {0} DyeItems.Hours:0, {1} GlazeIds.LitersPerLeather
+Leder kommt für {0} Spielstunden in ein Färbebad, {1} l je Stück. Braun braucht man nicht zu färben, so ist es ja. Gefärbtes Leder gibt bunte Bücher, auch ohne Farbpulver.
+	Leather goes into a dye bath for {0} game hours, {1} L per piece. There is no need to dye it brown, that is how it already is. Dyed leather makes colored books, even without dye powder.
+# {0} DyeItems.Hours:0, {1} GlazeIds.LitersPerLeather
+Leder {0} Spielstunden in ein Färbebad legen, {1} l je Stück
+	Leave leather in a dye bath for {0} game hours, {1} L per piece
+Lederne Armschienen
+	Leather bracers
+Leinen-Satteldecke
+	Plain linen saddle blanket
+Liegt selten in alten Gefäßen oder im Waschsand.
+	Rarely found in old jars or in pan sand.
+Lärchenamulett
+	Larch amulet
+Mammutbaumamulett
+	Redwood amulet
+Metallblöcke
+	Metal blocks
+Mit dem Eimer aus dem Fass mit dem rosa Färbebad schöpfen
+	Scoop it with a bucket from the barrel holding the pink dye bath
+Mit dem Stück in der Hand anklicken: Es hängt.
+	Click with the piece in hand: it hangs.
+Mit der Decke in der Hand das zahme Reittier rechts anklicken, auch ohne Sattel.
+	Right-click a tame mount while holding the blanket, even without a saddle.
+Mit leerer Hand anklicken: Man nimmt es wieder herunter.
+	Click with an empty hand: you take it down again.
+# {0} DyeItems.Hours:0
+Moosbeeren färben Wasser im Fass rosa: je Liter eine Beere, {0} Spielstunden. Darin wird gebeiztes Leinen rosa.
+	Cranberries turn water in a barrel pink: one berry per liter, {0} game hours. Mordanted linen turns pink in it.
+Muschelkette
+	Seashell necklace
+Perlenkette
+	Pearl necklace
+Quarzglas
+	Quartz glass
+Rauchquarz
+	Smoky quartz
+Rauchquarzglas
+	Smoky quartz glass
+Rauchquarzkristalle
+	Smoky quartz crystals
+# {0} TerrainGenerator.CrystalDepth
+Rauchquarzkristalle in Höhlen abschlagen, ab {0} Blöcken unter der Oberfläche; noch seltener als Rosenquarz
+	Break off smoky quartz crystals in caves, from {0} blocks below the surface; even rarer than rose quartz
+Rautenförmige Geweihhalterung
+	Diamond antler mount
+Rechtsklick mit einem Buch stellt es an die angezielte Stelle, mit leerer Hand nimmt es das nächste heraus.
+	Right-click with a book to put it where you aim, with an empty hand to take the nearest one out.
+Rentierhirten-Satteldecke
+	Reindeer herder saddle blanket
+Rohe Feuertonfliese
+	Raw fire clay tile
+Rohe Fliese
+	Raw tile
+# {0} GlazeIds.TilesPerPit
+Rohe Fliesen in der Brenngrube brennen, bis zu {0} in einer Grube
+	Fire raw tiles in a pit kiln, up to {0} per pit
+Rohe rote Fliese
+	Raw red tile
+Rohhaut-Satteldecke
+	Rawhide saddle blanket
+Rosa Leder
+	Pink leather
+Rosa Leinen
+	Pink linen
+Rosa und gefärbtes Leder
+	Pink and dyed leather
+Rosenquarz
+	Rose quartz
+# {0} TerrainGenerator.CrystalDepth
+Rosenquarz und Rauchquarz wachsen als leuchtende Kristallgruppen in Höhlen, ab {0} Blöcken Tiefe und nur in seltenen Nestern. Sie stehen am Boden oder hängen von der Decke.
+	Rose quartz and smoky quartz grow as glowing crystal clusters in caves, from {0} blocks deep and only in rare nests. They stand on the floor or hang from the ceiling.
+Rosenquarzglas
+	Rose quartz glass
+Rosenquarzkristalle
+	Rose quartz crystals
+# {0} TerrainGenerator.CrystalDepth
+Rosenquarzkristalle in Höhlen abschlagen, ab {0} Blöcken unter der Oberfläche; sie wachsen in seltenen Nestern
+	Break off rose quartz crystals in caves, from {0} blocks below the surface; they grow in rare nests
+Rote Fliese
+	Red tile
+Rote Fliese mit Kreis
+	Red tile with circle
+Rote Fliese mit Mitte
+	Red tile with center
+Rote Fliesen mit und ohne Muster gibt es nur beim Handwerkshändler.
+	Red tiles, plain or patterned, are only sold by the artisan trader.
+Roten Tonklumpen in die Hand, Rechtsklick auf festen Boden, die Vorlage der rohen Fliese wählen und Schicht für Schicht formen.
+	Hold a lump of red clay, right-click solid ground, pick the raw tile template and shape it layer by layer.
+Roter Fliesenblock
+	Red tile block
+Roter Fliesenblock mit Kreis
+	Red tile block with circle
+Roter Fliesenblock mit Mitte
+	Red tile block with center
+Satteldecken
+	Saddle blankets
+Schildförmige Geweihhalterung
+	Shield antler mount
+Schloss-Satteldecke
+	Chateau saddle blanket
+Schmuck
+	Jewelry
+Schmuck anlegen
+	Putting it on
+Schmuck für das Handgelenk.
+	Jewelry for the wrist.
+Schmuck für den Hals.
+	Jewelry for the neck.
+Schmuck für den Kopf.
+	Jewelry for the head.
+Schmuck ist reine Zierde: Er wärmt nicht, schützt nicht und nutzt sich nicht ab. Armbänder und Amulette aus Samen bindest du selbst, Schmuck aus Metall bringen Händler, Ruinen und die Waschrinne.
+	Jewelry is purely decorative: it gives no warmth, no protection and never wears out. You tie seed bracelets and amulets yourself; metal jewelry comes from traders, ruins and the pan.
+Schmuck: an die Geweihhalterung oder auf den Boden.
+	Decoration: for the antler mount or the floor.
+Schwarzbronzeblock
+	Black bronze block
+Schädel-Galionsfigur
+	Skull figurehead
+Sechs Bleche, drei breit und zwei hoch.
+	Six metal sheets, three wide and two high.
+# {0} ItemRegistry.Get(plate).Name
+Sechs {0}
+	Six {0}
+Sie liegt am Tier in ihrem eigenen Feld, neben Sattel, Zaumzeug und Taschen, und lässt sich dort jederzeit wieder nehmen.
+	On the animal it has its own slot next to saddle, bridle and bags, and can be taken off there at any time.
+Silberarmband
+	Silver bracelet
+Silberblock
+	Silver block
+Silberdiadem
+	Silver diadem
+Silberkette
+	Silver chain
+Sirenen-Galionsfigur
+	Siren figurehead
+Stahlblock
+	Steel block
+Travertin
+	Travertine
+Travertin abbauen: cremefarben mit Bändern und Poren, in Linsen im Kalkstein, kleinere auch im Schiefer, meist nahe der Oberfläche. Braucht eine Kupferspitzhacke
+	Mine travertine: cream-coloured with bands and pores, in lenses within limestone, smaller ones also in slate, mostly near the surface. Needs a copper pickaxe
+Travertin brennt man nicht zu Kalk.
+	Travertine is not burnt into lime.
+Travertin und Tuff
+	Travertine and tuff
+travertine
+	=
+Travertin|im Kalkstein, kleinere Lagen auch im Schiefer|cremefarben, liegende Bänder mit Poren
+	Travertine|in limestone, smaller layers also in slate|cream-coloured, flat bands with pores
+Trockengras fest zusammengeschnürt, für Scheune, Stall und Lager. An eine Seitenfläche gesetzt, liegt der Ballen. Er brennt leicht, und im Raster wird wieder Trockengras daraus.
+	Dry grass tied up tightly, for barn, stable and storage. Placed against a side face, the bale lies down. It burns easily, and in the grid it turns back into dry grass.
+Trophäen und Schmuck
+	Trophies and decoration
+Tuff
+	=
+tuff
+	=
+Tuff abbauen: graugrüne Asche mit eckigen Brocken, in Linsen im Basalt und Andesit der Vulkanländer. Braucht eine Kupferspitzhacke
+	Mine tuff: grey-green ash with angular chunks, in lenses within the basalt and andesite of volcanic lands. Needs a copper pickaxe
+Tuff|im Basalt und Andesit der Vulkanländer|graugrün, voller eckiger Brocken
+	Tuff|in the basalt and andesite of volcanic lands|grey-green, full of angular chunks
+Volle Blöcke aus Metall für Wände, Böden und Schmuck. Barrenstapel am Boden bleiben, was sie sind.
+	Full blocks of metal for walls, floors and decoration. Ingot piles on the ground stay what they are.
+Von Zinn, Blei, Zink, Wismut, Nickel, Elektrum, Kupfernickel und Molybdochalkos gibt es kein Blech: dafür je Platz zwei Barren.
+	There is no sheet of tin, lead, zinc, bismuth, nickel, electrum, cupronickel or molybdochalkos: use two ingots per slot instead.
+Walnussamulett
+	Walnut amulet
+Warme Woll-Satteldecke
+	Warm woollen saddle blanket
+Wie aus jedem Gestein: polierte Blöcke, Quadermauern, Treppen, Halbblöcke, Schornsteine, gemeißelte Formen und Trockenmauern.
+	As with every rock: polished blocks, ashlar, stairs, slabs, chimneys, chiselled shapes and dry stone walls.
+Wird das Regal abgebaut, fällt alles heraus.
+	If the shelf is broken, everything falls out.
+Wolfs-Galionsfigur
+	Wolf figurehead
+Zahnrad-Galionsfigur
+	Gear figurehead
+Zapfenamulett
+	Pinecone amulet
+Ziert ein zahmes Reittier unter dem Sattel.
+	Decorates a tame mount under the saddle.
+Zwei Gesteine, die nur in Linsen vorkommen, mitten in anderem Fels und oft gleich unter der Erde. Lose Steine und Findlinge darüber verraten sie.
+	Two rocks that only occur in lenses, in the middle of other rock and often just below the soil. Loose stones and boulders above give them away.
+Zwei Stück und acht Pergament geben ein Buch in dieser Farbe
+	Two pieces and eight parchments make a book in this color
+# {0} ItemRegistry.Get(Metals.Ingot(metal)).Name
+Zwölf {0} (je Platz zwei)
+	Twelve {0} (two per slot)
+Zypressenamulett
+	Cypress amulet
+# {0} name
+{0} (groß)
+	{0} (large)
+# {0} name
+{0} (kapital)
+	{0} (trophy)
+# {0} name
+{0} (klein)
+	{0} (small)
+# {0} GlazeIds.TilesPerBlocks, {1} GlazeIds.BlocksPerTiles
+{0} gleiche Fliesen um einen Mörtel geben im Herstellraster {1} Blöcke
+	{0} matching tiles around one mortar make {1} blocks in the crafting grid
+# {0} GlazeIds.TilesPerBlocks, {1} GlazeIds.BlocksPerTiles
+{0} gleiche Fliesen um einen Mörtel geben {1} Fliesenblöcke.
+	{0} matching tiles around one mortar make {1} tile blocks.
+# {0} GlazeIds.TilesPerBlocks, {1} GlazeIds.BlocksPerTiles
+{0} gleiche um einen Mörtel geben {1} Fliesenblöcke
+	{0} of a kind around one mortar make {1} tile blocks
+# {0} GlazeIds.QuartzPerGlass, {1} GlazeIds.SticksPerGlass, {2} GlazeIds.QuartzPerMelt, {3} GlazeIds.GlassPerMelt
+{0} Quarz und {1} Stöcke geben im Herstellraster einen Block Quarzglas. Im Rennofen geben {2} Quarz einer Sorte {3} Blöcke: aus Quarz gewöhnliche Glasblöcke, aus Rosenquarz oder Rauchquarz farbige. Glas lässt das Tageslicht durch und schließt einen Raum ab, ein Gewächshaus darf daraus sein.
+	{0} quartz and {1} sticks give one block of quartz glass in the crafting grid. In the bloomery, {2} quartz of one kind give {3} blocks: plain glass blocks from quartz, tinted ones from rose quartz or smoky quartz. Glass lets daylight through and seals a room; a greenhouse may be built from it.
+# {0} stuff
+{0}, drei breit und zwei hoch gelegt
+	{0}, laid three wide and two high
+# {0} Dyes.Adjective(GlazeIds.LeatherDyes[k])
+{0}es Leder
+	{0} leather

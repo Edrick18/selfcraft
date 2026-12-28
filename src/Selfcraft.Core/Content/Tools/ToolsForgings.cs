@@ -7,7 +7,7 @@ public static class ToolsForgings
 {
     public static IEnumerable<SmithRecipe> All(Func<string[], byte[]> parse)
     {
-        foreach (var m in ToolItems.Metals4)
+        foreach (var m in ToolItems.ToolMetals)
         {
             yield return new SmithRecipe { Id = ToolItems.ShearsOf(m), Metal = m, Output = new ItemStack(ToolItems.ShearsOf(m), 1), Heights = parse(ShearShape) };
             yield return new SmithRecipe { Id = ToolItems.WrenchOf(m), Metal = m, Output = new ItemStack(ToolItems.WrenchOf(m), 1), Heights = parse(WrenchShape) };

@@ -92,6 +92,7 @@ public enum ContainerKind : byte
     ControlBox = 65,    // Steuerkasten: die Regel in Setting und Setting2 (ControlRule), was er zuletzt an Türen getan hat in Phase
     Gantry = 70,        // Ernte-Portal: Saatgut, Dünger, Ernte (Felder siehe Estate)
     Climate = 71,       // Klimagerät: Wunschtemperatur in Setting, Raumluft in Temperature (das eine Feld ist versteckt und hält sie im Spielstand)
+    ScrewLift = 226,    // Archimedische Schraube: ein Feld, ohne Fenster (Content/Thrown)
 
     // Moderne, Nummern je Gruppe fest: Chips 60–64, Controls 65–69, Estate 70–74, Cells 75–79, Outfit 80–84, Glazing 85–89
     SolderTable = 60,   // Lötplatz: Platine, Chips, Zinn; ohne Fenster
@@ -149,8 +150,14 @@ public enum ContainerKind : byte
     Crate = 233,        // Kiste: nur eine Sorte; Setting2 = Etikett
     MoldRack = 234,     // Formenständer: Gussformen und Schilde; ohne Fenster
 
+    TrophyMount = 139,  // Paket Deko: Geweihhalterung, ein Stück daran; ohne Fenster
+    TrophyFigure = 138, // Paket Deko: Galionsfigur am Boden, ohne Inhalt; Setting = Richtung + 1
+
     // Zementationsofen wie in Vintage Story (CoffinFurnace)
     Coffin = 64,        // Steinsarg: Holzkohle zum Einpacken, vier Felder Eisen; die Kohle zum Heizen liegt als Haufen darunter
+    BookShelf = 57,     // Paket Deco: Bücherregal, je Platz ein Buch, ohne Fenster (Content/Deco)
+    ScrollRack = 58,    // ebenso: Schriftrollenregal
+    BeehiveKiln = 217,  // Bienenkorbofen: die untere Hälfte der Ofentür trägt den Stand; ohne Fenster
 }
 
 /// <summary>Welche Blöcke Inhalt haben, wie viele Felder, und was in welches Feld darf.</summary>
@@ -231,12 +238,17 @@ public static class ContainerRules
         BlockIds.ShroomBox => ContainerKind.ShroomBox,
         _ when ShroomBeds.IsBed(blockId) => ContainerKind.StrawBed,
         _ when ShroomLogs.Is(blockId) => ContainerKind.NotchedLog,
+        _ when Content.DecoShelf.IsBookShelf(blockId) => ContainerKind.BookShelf,
+        _ when Content.DecoShelf.IsRack(blockId) => ContainerKind.ScrollRack,
         BlockIds.Henbox => ContainerKind.Henbox,
         BlockIds.Trough => ContainerKind.Trough,
         BlockIds.Smelter or BlockIds.SmelterLit => ContainerKind.Smelter,
         BlockIds.Chest => ContainerKind.Chest,
         _ when GroundPiles.IsPlace(blockId) => ContainerKind.GroundStorage,
         _ when Stowage.Is(blockId) => Stowage.KindOf(blockId), // Paket Chests
+        _ when Content.Thrown.ScrewLift.Is(blockId) => ContainerKind.ScrewLift,
+        _ when Content.TrophyIds.IsMount(blockId) => ContainerKind.TrophyMount, // Paket Deko
+        _ when Content.TrophyIds.IsFigurehead(blockId) => ContainerKind.TrophyFigure,
         _ when RuinChests.Is(blockId) => ContainerKind.Chest,
         _ when Modern.KindAt(blockId) is { } modern => modern.Container,
         _ when Electrics.Is(blockId) => Electrics.KindOf(blockId),
@@ -245,7 +257,7 @@ public static class ContainerRules
         BlockIds.OutputChest => ContainerKind.OutputChest,
         BlockIds.Bloomery or BlockIds.BloomeryLit => ContainerKind.Bloomery,
         BlockIds.Forge or BlockIds.ForgeLit => ContainerKind.Forge,
-        BlockIds.Anvil or >= BlockIds.AnvilEast and <= BlockIds.AnvilWest or >= BlockIds.CopperAnvil and <= BlockIds.LastAnvil => ContainerKind.Anvil,
+        var anvil when Anvils.Is(anvil) => ContainerKind.Anvil,
         BlockIds.WaterWheel or BlockIds.Windmill or >= BlockIds.RotorFirst and <= BlockIds.RotorLast or >= BlockIds.WheelBuildFirst and <= BlockIds.WheelBuildLast
             or >= BlockIds.SailFirst and <= BlockIds.SailLast
             => ContainerKind.PowerSource,
@@ -264,7 +276,8 @@ public static class ContainerRules
         BlockIds.CementationFurnace or BlockIds.CementationFurnaceLit => ContainerKind.Cementation,
         Content.OreIds.StoneCoffin or Content.OreIds.StoneCoffinLit => ContainerKind.Coffin,
         BlockIds.Barrel => ContainerKind.Barrel,
-        BlockIds.CokeOvenDoor or BlockIds.CokeOvenDoorLit => ContainerKind.CokeOven,
+        BlockIds.CokeOvenDoor or BlockIds.CokeOvenDoorLit or Content.OreIds.OpenHatch or Content.OreIds.OpenHatchLit => ContainerKind.CokeOven,
+        >= Content.OreIds.KilnDoor and < Content.OreIds.KilnDoor + Doors.States / 2 => ContainerKind.BeehiveKiln, // nur die untere Hälfte
         BlockIds.FineryForge or BlockIds.FineryForgeLit => ContainerKind.Finery,
         >= BlockIds.ClayOven and < BlockIds.ClayOvenHot + 4 => ContainerKind.Oven,
         >= BlockIds.BreadBoard and < BlockIds.BreadBoard + 4 => ContainerKind.BreadBoard,
@@ -280,6 +293,7 @@ public static class ContainerRules
     {
         ContainerKind.Campfire => FireSlots,
         ContainerKind.PitKiln => KilnFuelSlot + 1,
+        ContainerKind.BeehiveKiln => 1, // unbelegt: Behälter ohne Plätze werden nicht gespeichert
         ContainerKind.GroundStorage => GroundSlots,
         ContainerKind.FirepitBuild => 2,
         ContainerKind.FirewoodPile or ContainerKind.CharcoalPile => 1,
@@ -311,6 +325,7 @@ public static class ContainerRules
         ContainerKind.Crafter => Cells.CrafterSlots,
         ContainerKind.BlastFurnace => BlastSlagSlot + 3,
         ContainerKind.Hopper => HopperSlots,
+        ContainerKind.ScrewLift => 1,
         ContainerKind.SteamEngine => 1,
         ContainerKind.Cementation or ContainerKind.Coffin => CementIronFirst + CementIronSlots, // beim Sarg bleibt Feld 0 leer
         ContainerKind.Barrel => Barrels.Slots,
@@ -334,6 +349,8 @@ public static class ContainerRules
         ContainerKind.StrawBed => ShroomBeds.BedSlots,
         ContainerKind.ShroomBox => ShroomBeds.BoxSlots,
         ContainerKind.NotchedLog => ShroomLogs.Slots,
+        ContainerKind.BookShelf => Content.DecoShelf.BookPlaces,
+        ContainerKind.ScrollRack => Content.DecoShelf.RackPlaces,
         ContainerKind.Planter => 3,
         ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase => Shelves.PlacesOf(kind),
         ContainerKind.Cupboard => Shelves.CupboardSlots,
@@ -344,6 +361,7 @@ public static class ContainerRules
         ContainerKind.LargeChest => Stowage.LargeChestSlots,
         ContainerKind.Crate => Stowage.CrateSlots,
         ContainerKind.MoldRack => Stowage.RackSlots,
+        ContainerKind.TrophyMount or ContainerKind.TrophyFigure => 1,
         ContainerKind.Tank => 1,
         ContainerKind.Bucket => IceVessels.BucketSlots,
         ContainerKind.IceChest => Icebox.ChestSlots + 1,
@@ -374,6 +392,8 @@ public static class ContainerRules
         ContainerKind.LargeChest => "Große Truhe",
         ContainerKind.Crate => "Kiste",
         ContainerKind.MoldRack => "Formenständer",
+        ContainerKind.TrophyMount => "Geweihhalterung",
+        ContainerKind.TrophyFigure => "Galionsfigur",
         ContainerKind.BedChest => "Truhenbett",
         ContainerKind.Desk => "Schreibtisch",
         ContainerKind.InputChest => "Annahmetruhe",
@@ -393,6 +413,7 @@ public static class ContainerRules
         ContainerKind.StampMill => "Pochwerk",
         ContainerKind.BlastFurnace => "Hochofen",
         ContainerKind.Hopper => "Trichter",
+        ContainerKind.ScrewLift => "Archimedische Schraube",
         ContainerKind.SteamEngine => "Dampfmaschine",
         ContainerKind.Pump => "Pumpe",
         ContainerKind.Grabber => "Greifer",
@@ -410,6 +431,7 @@ public static class ContainerRules
         ContainerKind.CharcoalPile => "Holzkohlehaufen",
         ContainerKind.Barrel => "Fass",
         ContainerKind.CokeOven => "Koksofen",
+        ContainerKind.BeehiveKiln => "Bienenkorbofen",
         ContainerKind.Finery => "Frischherd",
         ContainerKind.Oven => "Lehmbackofen",
         ContainerKind.BreadBoard => "Brotbrett",
@@ -442,6 +464,8 @@ public static class ContainerRules
         ContainerKind.StrawBed => "Strohbeet",
         ContainerKind.ShroomBox => "Pilzkasten",
         ContainerKind.NotchedLog => "Stamm mit Kerben",
+        ContainerKind.BookShelf => "Bücherregal",
+        ContainerKind.ScrollRack => "Schriftrollenregal",
         ContainerKind.Planter => "Pflanzkübel",
         ContainerKind.Shelf => "Regal",
         ContainerKind.ToolWall => "Werkzeugwand",
@@ -573,7 +597,8 @@ public static class ContainerRules
             : Stoves.IsPotInput(slot) ? "Garen"
             : Stoves.IsPotOutput(slot) ? "Fertig"
             : Stoves.IsContent(slot) ? "Im Gefäß" : "",
-        ContainerKind.SaddleBags => slot switch { Content.Riding.Mounts.SaddleSlot => "Sattel", Content.Riding.Mounts.BridleSlot => "Zaumzeug", Content.Riding.Mounts.BagsSlot => "Taschen", _ => "" },
+        ContainerKind.SaddleBags => slot switch { Content.Riding.Mounts.SaddleSlot => "Sattel", Content.Riding.Mounts.BridleSlot => "Zaumzeug", Content.Riding.Mounts.BagsSlot => "Taschen", Content.Riding.Mounts.BlanketSlot => "Satteldecke",
+            Content.Riding.Mounts.MedallionSlot => "Medaillon", Content.Riding.Mounts.PillionSlot => "Sozius", Content.Riding.Mounts.LanternSlot => "Laterne", _ => "" },
         ContainerKind.ArmorStand => slot == ArmorParts.WholeSlot ? "Zerlegen"
             : ArmorParts.OnHelm(ArmorParts.SpotOfSlot(slot)) ? ArmorParts.SpotName(ArmorParts.SpotOfSlot(slot))
             : ArmorParts.LayerName(ArmorParts.LayerOfSlot(slot)),
@@ -601,7 +626,7 @@ public static class ContainerRules
             or ContainerKind.SmokeRack or ContainerKind.SmokePan or ContainerKind.DryRack or ContainerKind.FlowerPot or ContainerKind.Planter
             or ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase or ContainerKind.Sign or ContainerKind.Tank
             or ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.Extractor or ContainerKind.AutoHive or ContainerKind.Swarm
-            or ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog => false,
+            or ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.TrophyMount or ContainerKind.TrophyFigure => false,
         ContainerKind.Oven => slot == Baking.FuelSlot ? itemId == ItemIds.Firewood : Baking.Fits(itemId),
         ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Cart or ContainerKind.BedChest or ContainerKind.Desk
             or ContainerKind.Fridge or ContainerKind.BoatHold or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer or ContainerKind.LargeChest or ContainerKind.Crate => true,
@@ -624,7 +649,7 @@ public static class ContainerRules
         {
             FuelSlot => Smithing.IsBloomeryFuel(itemId),
             OutputSlot => false,
-            _ => Ores.IsIronChunk(itemId) || itemId == Content.OreIds.MeteorChunk, // Paket Erze: Meteoreisen
+            _ => Ores.IsIronChunk(itemId) || itemId == Content.OreIds.MeteorChunk || Content.GlazeIds.GlassFrom(itemId) != 0, // Meteoreisen; Quarz wird zu Glas
         },
         ContainerKind.Forge => slot switch
         {
@@ -647,7 +672,7 @@ public static class ContainerRules
             OutputSlot or BlastSlagSlot => false,
             _ => Ores.IsIronChunk(itemId),
         },
-        ContainerKind.Hopper => true,
+        ContainerKind.Hopper or ContainerKind.ScrewLift => true,
         ContainerKind.IceChest or ContainerKind.IceCabinet => slot == Icebox.IceSlot(kind) == Melting.Is(itemId), // ins Eisfach nur Eis, in die Felder alles andere
         ContainerKind.SteamEngine or ContainerKind.SteamBoiler => FireRules.FuelSeconds(itemId) > 0,
         ContainerKind.MineLoco => BoatEngine.FuelOf(itemId) > 0,
@@ -697,7 +722,7 @@ public static class ContainerRules
         ContainerKind.Lathe or ContainerKind.CasePress or ContainerKind.MillingMachine or ContainerKind.MachiningCenter => [MachineTools.OutSlot, MachineTools.SwarfSlot],
         ContainerKind.Gantry => Enumerable.Range(Estate.HarvestFrom, Estate.HarvestSlots),
         ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Cart
-            or ContainerKind.Hopper or ContainerKind.Henbox or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer or ContainerKind.LargeChest or ContainerKind.Crate => Enumerable.Range(0, SlotCount(kind)),
+            or ContainerKind.Hopper or ContainerKind.Henbox or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.ScrewLift => Enumerable.Range(0, SlotCount(kind)),
         ContainerKind.IceChest or ContainerKind.IceCabinet => Enumerable.Range(0, Icebox.IceSlot(kind)), // das Eis bleibt darin
         _ => [], // auch die Ladestation: ein Greifer nähme das Werkzeug halb geladen wieder heraus
     };

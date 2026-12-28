@@ -216,6 +216,10 @@ internal sealed class EntityManager
         return Add(new ServerEntity(_nextId++, EntityKind.Fish, new EntityBody(def.Length * 0.15, def.Length * 0.3) { Position = pos }) { Yaw = yaw, Fish = state });
     }
 
+    /// <summary>Ein Schmetterling der Art <paramref name="species"/> (<see cref="Butterflies.All"/>); die Position ist seine Unterseite.</summary>
+    public ServerEntity SpawnButterfly(Vec3d pos, float yaw, byte species) =>
+        Add(new ServerEntity(_nextId++, EntityKind.Butterfly, new EntityBody(Butterflies.HalfWidth, Butterflies.Height) { Position = pos }) { Yaw = yaw, Breed = species, Health = 1 });
+
     public ServerEntity SpawnBobber(Vec3d pos, Vec3d velocity, BobberState state) =>
         Add(new ServerEntity(_nextId++, EntityKind.Bobber, new EntityBody(0.06, 0.12) { Position = pos, Velocity = velocity }) { Bobber = state });
 

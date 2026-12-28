@@ -60,6 +60,19 @@ public static partial class Synth
                 }
                 return x;
             }
+            case Sound.FluteCall:
+            {
+                // Knochenflöte (Content/Riding): zwei Töne nach oben, dann ein langer, mit etwas Atem darin
+                var x = Buf(1.5);
+                double q = p; // je Spielart ein wenig höher oder tiefer
+                Whistle(x, 0.0, 0.22, u => 1180 * q, 0.7, 0.12, 0.1, 0.25);
+                Whistle(x, 0.24, 0.22, u => 1570 * q, 0.8, 0.1, 0.1, 0.25);
+                Whistle(x, 0.5, 0.85, u => (1760 + 18 * System.Math.Sin(2 * System.Math.PI * 6 * u)) * q, 1, 0.1, 0.08, 0.35);
+                var air = Buf(1.35);
+                for (int i = 0; i < air.Length; i++) air[i] = (float)(rng.NextDouble() * 2 - 1);
+                Mix(x, Shape(Low(air, 4200), 0.05, 0.4), 0, 0.07);
+                return x;
+            }
             default:
                 return null;
         }
