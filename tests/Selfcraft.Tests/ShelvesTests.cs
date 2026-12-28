@@ -194,7 +194,7 @@ public static class ShelvesTests
         {
             var id = (ushort)(first + n);
             // Mitte der Ware auf diesem Platz, aus drei Richtungen von vorn angesehen
-            double px = 3 + 5 * (place % 3), py = (place < 3 ? Shelves.HighBoard : Shelves.LowBoard) + 2.5, pz = Shelves.GoodsDepth;
+            double px = 2.3 + 3.8 * (place % 4), py = (place < 4 ? Shelves.HighBoard : Shelves.LowBoard) + 2.5, pz = Shelves.GoodsDepth;
             Vec3d World(double x, double y, double z)
             {
                 var (wx, wz) = (x / 16 - 0.5, z / 16 - 0.5);
@@ -231,7 +231,7 @@ public static class ShelvesTests
             foreach (int count in (int[])[1, per])
             {
                 var goods = Enumerable.Repeat(ItemStack.Empty, Shelves.ShelfPlaces).ToArray();
-                goods[4] = new ItemStack(item.Id, count); // Mitte des unteren Bodens
+                goods[5] = new ItemStack(item.Id, count); // der zweite Platz unten (Mitte bei 6,1)
                 var m = new MeshData();
                 Models.EmitShelved(m, Shelves.Board, goods, 1, 0);
                 Assert.True(m.VertexCount > 0, $"{item.Name}: ist zu sehen");
@@ -239,7 +239,7 @@ public static class ShelvesTests
                 float Most(int axis) => Enumerable.Range(0, m.VertexCount).Max(i => m.Positions[i * 3 + axis]) * 16;
                 Assert.True(System.Math.Abs(Least(1) - Shelves.LowBoard) < 0.05f, $"{item.Name}: steht auf dem Boden ({Least(1):0.##})");
                 Assert.True(Most(1) < Shelves.HighBoard - 1.1f, $"{item.Name} × {count}: passt unter den oberen Boden ({Most(1):0.##})");
-                Assert.True(Least(0) > 5.3f && Most(0) < 10.7f, $"{item.Name} × {count}: bleibt auf seinem Platz ({Least(0):0.##} bis {Most(0):0.##})");
+                Assert.True(Least(0) > 4.0f && Most(0) < 8.25f, $"{item.Name} × {count}: bleibt auf seinem Platz ({Least(0):0.##} bis {Most(0):0.##})");
                 Assert.True(Least(2) > 0.5f && Most(2) < 8.3f, $"{item.Name} × {count}: steht nicht in der Wand ({Least(2):0.##} bis {Most(2):0.##})");
             }
         }
@@ -316,7 +316,7 @@ public static class ShelvesTests
     /// <summary>Der Punkt eines Platzes im hängenden Regal an der Ostwand (Rücken nach Osten).</summary>
     private static PlaceSpot Spot(BlockPos p, ushort id, int place)
     {
-        double px = 3 + 5 * (place % 3), py = place < 3 ? 12.5 : 4.5;
+        double px = 2.3 + 3.8 * (place % 4), py = place < 4 ? 12.5 : 4.5;
         var (x, z) = (px / 16 - 0.5, Shelves.GoodsDepth / 16.0 - 0.5);
         for (int k = 0; k < Modern.FacingOf(id); k++) (x, z) = (-z, x);
         var spot = PlaceSpot.Of(new Vec3d(p.X + 0.5 + x, p.Y + py / 16, p.Z + 0.5 + z), p);
@@ -338,7 +338,7 @@ public static class ShelvesTests
 
         rig.Hold(ItemIds.Loaf, 6);
         rig.Client.UseBlock(at, false, Spot(at, id, 5));
-        Assert.Eventually(() => On(5) is { Id: ItemIds.Loaf, Count: 1 }, rig.Pump, "ein Brot unten rechts");
+        Assert.Eventually(() => On(5) is { Id: ItemIds.Loaf, Count: 1 }, rig.Pump, "ein Brot unten");
         rig.Client.UseBlock(at, true, Spot(at, id, 0));
         Assert.Eventually(() => On(0).Count == Shelves.SmallGoods, rig.Pump, "mit Umschalt so viele, wie passen");
         Assert.Eventually(() => rig.Client.Inventory[0].Count == 1, rig.Pump, "eins bleibt in der Hand");

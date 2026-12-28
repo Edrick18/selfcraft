@@ -305,8 +305,7 @@ public partial class BookWindow : CanvasLayer
 
     public override void _Input(InputEvent e)
     {
-        if (!MouseCapture.Accepts(e) || !IsOpen || Covered || e is not InputEventKey { Pressed: true, Echo: false } key) return;
-        if (key.PhysicalKeycode != Key.Escape) return;
+        if (!MouseCapture.Accepts(e) || !IsOpen || Covered || e is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) return;
         if (_asking.Visible) Ask(false);
         else RequestClose();
         GetViewport().SetInputAsHandled();

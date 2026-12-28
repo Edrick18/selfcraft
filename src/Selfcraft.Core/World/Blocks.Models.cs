@@ -15,6 +15,17 @@ public static class Firepits
 
 public static partial class BlockRegistry
 {
+    /// <summary>Das kleine Wasserrad im Bau (18100–18109): nur die Nabe oder ein Teil des Rads (<see cref="Rotors.SmallStages"/>).</summary>
+    internal static IEnumerable<BlockDef> WheelBuildBlocks()
+    {
+        for (ushort id = BlockIds.WheelBuildFirst; id <= BlockIds.WheelBuildLast; id++)
+        {
+            var s = Rotors.State(id);
+            yield return new BlockDef(id, $"water_wheel_build_{(s.Axis == 0 ? "x" : "z")}_{s.Level}", Rotors.Describe(s), RenderKind.Rotor, true, 2f, BlockIds.WaterWheel,
+                TilePlanks, TileWaterWheel, TilePlanks) { Interactable = true, Material = BlockMaterial.Wood, ItemTile = TileWaterWheelItem };
+        }
+    }
+
     /// <summary>Vintage-Treue 4: Varianten von Wasserrad und Windrotor (Kennung 188–209), Feuerstelle im Bau mit Feuerholz (210–212).</summary>
     private static IEnumerable<BlockDef> ModelBlocks()
     {

@@ -6,17 +6,6 @@ Werkzeug und Waffen
 	Tools and weapons
 Saatgut, Setzlinge, Heilkräuter
 	Seeds, saplings, medicinal herbs
-# {0} Percent(b.Spoil)
-Essen verdirbt mit {0}
-	Food spoils at {0}
-# {0} Percent(b.Melt)
-Eis schmilzt mit {0}
-	Ice melts at {0}
-# {0} Percent(b.Cool)
-Glühendes kühlt mit {0}
-	Glowing metal cools at {0}
-viele Plätze für eine Sorte
-	many slots for one kind
 Taschen und Rucksäcke
 	Bags and backpacks
 # {0} Inventory.HotbarSize, {1} Inventory.BagSlots
@@ -24,8 +13,8 @@ Von allein trägst du nur, was in die {0} Felder der Schnellleiste passt. Mehr P
 	On your own, you only carry what fits into the {0} slots of the hotbar. Bags give you more room: to the right of the hotbar are {1} bag slots, and each bag in them brings slots of its own.
 Die erste Tasche
 	The first bag
-Einen Handkorb flichtst du am ersten Tag aus zehn Schilfhalmen. Sie wachsen am Ufer; mit dem Messer gibt eine Pflanze mehr als mit der Hand.
-	You can weave a hand basket on the first day from ten reed stalks. Reed grows on the shore; with a knife, one plant gives more than by hand.
+Einen Handkorb flichtst du am ersten Tag aus zehn Schilfhalmen. Sie wachsen am Ufer; jede Pflanze gibt einen Halm.
+	You can weave a hand basket on the first day from ten reed stalks. Reed grows on the shore; every plant gives one stalk.
 Kein Schilf zu sehen? Folge einem Bach oder geh um einen See: Rohrkolben und Schilf stehen dort, wo das Wasser flach und süß ist. Loses Gras hält keinen Korb zusammen.
 	No reed in sight? Follow a stream or walk around a lake: cattails and reed stand where the water is shallow and fresh. Loose grass does not hold a basket together.
 Danach lohnt sich die Jagd: Drei Rohfelle in einem Gestell aus 15 Schilfhalmen sind ein Fellbeutel.
@@ -58,10 +47,8 @@ Felder
 	Slots
 Passt hinein
 	What fits in
-Kann sie besonders gut
-	What it does best
-Die Prozente gelten im Vergleich zur Schnellleiste. Sie wirken auch, wenn die Tasche am Boden steht oder liegt.
-	The percentages are compared to the hotbar. They also apply while the bag stands or lies on the ground.
+Eine Tasche gibt nur Platz: Essen verdirbt darin so schnell wie in der Schnellleiste, Eis schmilzt und glühendes Metall kühlt wie dort.
+	A bag only gives room: food spoils in it as fast as in the hotbar, and ice melts and glowing metal cools just as they do there.
 Abstellen
 	Putting it down
 Umschalt + Rechtsklick oben auf einen festen Block stellt die Tasche aus der Hand hin.

@@ -29,6 +29,8 @@ public static class AnvilFeedTests
         Assert.Equal(AnvilFeed.Refuse, Feed(Anvils.Bronze, Hot(ItemIds.Bloom, ironFrom - 1)), "zu kalte Luppe");
         Assert.Equal(AnvilFeed.Refuse, Feed(Anvils.Iron, new ItemStack(ItemIds.Bloom, 1)), "kalte Luppe");
         Assert.Equal(AnvilFeed.Refuse, Feed(Anvils.Copper, Hot(ItemIds.Bloom)), "Eisen nicht auf dem Kupferamboss");
+        Assert.True(TripHammers.State(true, Hot(ItemIds.Bloom), null, soft: true) == TripState.SoftAnvil && TripHammers.State(true, Hot(ItemIds.Bloom), null) == TripState.Works,
+            "das Hammerwerk schlägt nur auf Bronze und Eisen");
         Assert.Equal(AnvilFeed.Refuse, Feed(Anvils.Bronze, Hot(ItemIds.BlisterSteel)), "Blasenstahl nicht auf dem Bronzeamboss");
         Assert.Equal(AnvilFeed.Lay, Feed(Anvils.Iron, Hot(ItemIds.BlisterSteel)), "Blasenstahl auf dem Eisenamboss");
         Assert.Equal(AnvilFeed.Refuse, Feed(Anvils.Iron, new ItemStack(ItemIds.Flint, 1)), "Feuerstein");

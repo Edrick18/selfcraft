@@ -291,9 +291,8 @@ public sealed partial class GameServer
         var need = recipe.Inputs.Select((id, i) => (id, n: recipe.Amount(i))).GroupBy(x => x.id).ToDictionary(g => g.Key, g => g.Sum(x => x.n));
         if (need.Any(kv => Recipes.CountFor(s.Inventory, kv.Key, recipe.Exact) + Recipes.Variants(kv.Key, recipe.Exact).Sum(v => CountIn(net, v)) < kv.Value)) return true;
         // Das Werkzeug (z. B. Beil für Feuerholz) kommt aus dem Inventar
-        int tool = recipe.Tool == ToolKind.None ? -1 : Array.FindIndex(s.Inventory.Snapshot(), x => Recipes.Serves(x, recipe.Tool));
-        if (recipe.Tool != ToolKind.None && tool < 0) return true;
-        if (tool >= 0) s.Grid[recipe.ToolCell] = s.Inventory.Take(tool, 1);
+        if (Recipes.ToolsIn(recipe, s.Inventory) is not { } tools) return true;
+        for (int k = 0; k < tools.Length; k++) s.Grid[recipe.ToolCellOf(k)] = s.Inventory.Take(tools[k], 1);
         for (int i = 0; i < recipe.Inputs.Length; i++)
         {
             ushort id = recipe.Inputs[i];

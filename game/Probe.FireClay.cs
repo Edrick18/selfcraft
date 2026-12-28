@@ -37,11 +37,11 @@ public partial class Probe
         stage.Add((bloomery, BlockIds.Bloomery));
         stage.Add((bloomery.Offset(0, 1, 0), BlockIds.BloomeryChimney));
         server.SetBlocks([.. stage]);
-        s.Client.SendChat("/gib fire_clay 8");
-        await Until(() => s.Client.World.GetBlock(bloomery.Offset(0, 1, 0)) == BlockIds.BloomeryChimney && s.Client.Inventory.CountOf(ItemIds.FireClay) >= 8,
+        s.Client.SendChat("/gib fire_clay 32");
+        await Until(() => s.Client.World.GetBlock(bloomery.Offset(0, 1, 0)) == BlockIds.BloomeryChimney && s.Client.Inventory.CountOf(ItemIds.FireClay) >= 32,
             3, "Fläche, Rennofen und Feuerton");
 
-        // Feuerton am Boden: Vorlage Feuerziegel, die untere Schicht setzen (in Reichweite daneben stehen)
+        // Feuerton am Boden: Vorlage Lehmbackofen, die untere Schicht setzen (in Reichweite daneben stehen)
         s.Player.Body.Position = new Vec3d(work.X + 1.5, work.Y, work.Z + 0.5);
         s.Player.Body.Pitch = -0.8;
         await Seconds(0.3);
@@ -49,9 +49,9 @@ public partial class Probe
         await Seconds(0.1);
         s.Client.UseBlock(work.Offset(0, -1, 0));
         await Until(() => s.WorkScreen.IsOpen && s.Client.Workpieces.TryGetValue(work, out var w) && w.Kind == WorkKind.FireClay, 3, "Feuerton liegt am Boden, Vorlagen offen");
-        var brick = Workpieces.For(WorkKind.FireClay).Single(r => r.Output.Id == ItemIds.RawFireBrick); // daneben gibt es den Lehmbackofen
+        var brick = Workpieces.For(WorkKind.FireClay).First(); // der Lehmbackofen
         s.WorkScreen.Choose(brick.Id);
-        await Until(() => s.Client.Workpieces[work].Recipe == brick.Id, 3, "Vorlage Feuerziegel");
+        await Until(() => s.Client.Workpieces[work].Recipe == brick.Id, 3, "Vorlage Lehmbackofen");
         for (int y = 0; y < Workpieces.Size; y++)
         for (int x = 0; x < Workpieces.Size; x++)
             if (brick.At(x, y, 0)) s.Client.WorkAction(work, WorkActionKind.Add, x, y, 0, 1);

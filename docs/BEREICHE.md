@@ -77,6 +77,10 @@ Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrüc
 | `Modes` | Welt und Modi: Kreativ, Zuschauen, Welteinstellungen, Lava, Blitzableiter | mechaniken K, items 13.1 |
 | `Heads` | Werkzeugköpfe aus Gussform und Amboss, im Raster mit Stock zum Werkzeug | keine |
 
+**Rezepte des Kerns:** 4100–4199 sind die Angleichungen an Vintage Story (bisher bis 4117 und 4120–4159 für Treppen und Halbblöcke aus dem Baustoff, `ShapeItems.FirstDirectRecipe`).
+
+**Kern im Paketbereich:** Die Blöcke 18100–18109 sind das kleine Wasserrad im Bau (`Rotors.SmallStages`); Paket Schutz liefert sie nur, weil die Nummern in seinem Bereich liegen. 18110–18117 sind der Radleuchter mit ein bis acht Kerzen (`Lamps.ChandelierLitFrom`).
+
 ## Gesperrt
 
 **Paket 17 (`Classes`)** hielt die Figurenklassen (Protokoll 106 bis 110). Sie sind ausgebaut (Protokoll 111), weil der Nutzer keine Klassen will. Nummer und Bereiche oben werden **nicht neu vergeben**: Die Gegenstände 23400 (Wächterklinge) und 23401 (Wächterschild) und die Rezepte 13400–13405 können in alten Spielständen oder Programmen stehen. Beim Laden fallen die beiden Gegenstände weg, die gespeicherte Klasse wird nicht gelesen. Die leere `ClassesPack` bleibt, weil die Paketliste nach `ContentId` zählt.
@@ -85,6 +89,7 @@ Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrüc
 
 - **Gegenstände:** Die zweite Reihe liegt in 20000–29999 (`ItemIds.SecondRowFrom`). Die erste (1000–3999) ist fast voll und bleibt, wie sie ist. Unter 32768, weil manche Stellen Kennungen in Bits packen. `Ores` nutzt für die Werkzeugteile seiner neuen Metalle und für Obsidian den vorgesehenen Materialbereich 1451–1620 (außerhalb seines Paketbereichs).
 - **Blöcke:** 15000–19999 (`BlockIds.ContentFrom`), hinter den Zäunen. Karte und Fernland packen ein Bit neben die Kennung, deshalb auch hier unter 32768.
+- **Blöcke des Grundspiels zwischen Zäunen (bis 14899) und Paketen:** 14900–14911 sind Truhe, Annahmetruhe, Ausgabetruhe und Futtertrog in den drei weiteren Richtungen (`MachineFacings.StorageFirst`). 14912–14916: die Öllampe aus Ton an der Wand (vier Richtungen) und unter der Decke (`Lamps.OilWall`).
 - **Kacheln:** ohne feste Nummern. Ein Paket nennt `TileCount`, `FirstTile` vergibt der Start hinter den Trümmern. Kachelnummern stehen in keinem Spielstand und gehen nicht über das Netz, also kostet ein leeres Paket nichts und zwei Pakete können sich nicht überschneiden.
 - **Nachrichten:** alle über `MessageType.Content` (248): Paketbyte, Unterart (0–255, je Paket ab 0), Inhalt. Ein Paket leitet von `ContentMsg` ab und liest in `ContentPack.ReadMessage`; `MessageType`, `Protocol.Read` und die Protokollversion bleiben unberührt.
 - **Rezepte:** 10000–13999; über das Netz gehen sie als zwei Byte.

@@ -32,7 +32,7 @@ public static partial class Models
     /// <summary>Arbeiten der Reihe nach auf die Stücke eines Bauschritts verteilen, möglichst für jedes Stück eine.</summary>
     private static void Spread(Shipyard y, int step, List<Action> jobs)
     {
-        int count = y.Def.Steps[step].Count / y.Def.Steps[step].Bundle;
+        int count = (y.Def.Steps[step].Count + y.Def.Steps[step].Bundle - 1) / y.Def.Steps[step].Bundle; // der letzte Bund darf kleiner sein
         for (int i = 0; i < jobs.Count; i++)
         {
             y.At(step, i * count / jobs.Count);
@@ -344,25 +344,29 @@ public static partial class Models
     {
         var s = MainSail(kind);
         var jib = Jib(kind);
-        int masts = y.Def.Steps[mastStep].Count, cloths = y.Def.Steps[clothStep].Count;
+        var sails = y.Def.Steps[clothStep];
+        int masts = y.Def.Steps[mastStep].Count, cloths = (sails.Count + sails.Bundle - 1) / sails.Bundle;
+        bool fine = kind == BoatKind.SailBoat; // sechs Maststücke: Ringe und Saling kommen einzeln
         var boom = new Vector3(0, boomY, mastZ + 1.4f);
         void Mast(int piece) { y.On(BoatMover.Hull); y.At(mastStep, System.Math.Min(piece, masts - 1)); y.Free(); }
         Mast(0);
         float step = boomY + 14;
         y.Round(1, 1.8f, step, 0, mastZ, 1.5f, BoatTiles.Ash);
+        if (fine) Mast(1);
         foreach (float h in (float[])[boomY - 3.2f, boomY + 2.2f]) y.Round(1, h, h + 0.9f, 0, mastZ, 1.75f, BoatTiles.Riveted);
-        Mast(1);
+        Mast(fine ? 2 : 1);
         y.Round(1, step, top, 0, mastZ, 1.15f, BoatTiles.Ash, BoatTiles.LogEnd);
         y.Round(1, step - 1.4f, step + 1.4f, 0, mastZ, 1.7f, BoatTiles.Cord);
+        if (fine) Mast(3);
         y.Box(-3.4f, top - 13, mastZ - 0.55f, 3.4f, top - 12, mastZ + 0.55f, BoatTiles.Frame, grain: 0); // Saling
         y.Round(1, top, top + 1.1f, 0, mastZ, 1.5f, BoatTiles.Frame);
-        Mast(2);
+        Mast(fine ? 4 : 2);
         y.On(BoatMover.Boom, boom);
         y.Round(2, 0, s.Foot + 1.2f, 0, -0.6f, 0.85f, BoatTiles.Ash, BoatTiles.LogEnd);
         y.Box(-1.35f, -1.7f, -1.7f, 1.35f, 0.5f, 1.4f, BoatTiles.Riveted);
         float sheet = SheetEnds(kind).Boom.Z;
         y.Box(-1.05f, -1.9f, sheet - 0.8f, 1.05f, -1.2f, sheet + 0.8f, BoatTiles.Frame); // Block der Schot
-        Mast(3);
+        Mast(fine ? 5 : 3);
         y.On(BoatMover.Furled, boom); // die Gaffel liegt gerefft auf dem Tuch
         y.Spar(new Vector3(0, 3.5f, -0.8f), new Vector3(0, 3.7f, s.Head + 1.6f), 2.04f, 1.6f, BoatTiles.Ash, BoatTiles.LogEnd);
         y.Box(-1.9f, 2.6f, -3.4f, 1.9f, 4.4f, -1, BoatTiles.Frame, grain: 2);
@@ -470,7 +474,9 @@ public static partial class Models
         y.Box(-0.95f, 0, -32, 0.95f, 1.7f, 35.5f, BoatTiles.Frame, grain: 2);
         y.Spar(new Vector3(0, 1, -31.5f), new Vector3(0, 13.6f, -42.4f), 1.9f, 2.6f, BoatTiles.Frame, BoatTiles.LogEnd);
         y.Spar(new Vector3(0, 0.9f, 34.6f), new Vector3(0, 11.6f, 37.4f), 1.7f, 1.8f, BoatTiles.Frame, BoatTiles.LogEnd);
-        Spread(y, 0, Ribs(y, hull, [-28, -19, -8, 3, 14, 25.5f]));
+        // neun Stämme: sechs Spanten, darauf drei Längsbalken, die den Boden tragen
+        Spread(y, 0, [.. Ribs(y, hull, [-28, -19, -8, 3, 14, 25.5f]),
+            .. ((float[])[-5.6f, 1.9f, 5.6f]).Select(x => (Action)(() => y.Box(x - 0.8f, 3.45f, -22, x + 0.8f, floor - 0.95f, 21, BoatTiles.Frame, grain: 2)))]);
 
         var jobs = Planking(y, hull, 3, BoatTiles.Bottom);
         jobs.Add(() => Transom(y, hull, 12.4f));
@@ -527,9 +533,9 @@ public static partial class Models
         Spread(y, 4, [.. Ropes(y, mastZ, hound, new(0, 14, -42), new(10, 13.2f, 33.6f), 14.4f, 13.4f, boomY).Select(rope => (Action)(() => { y.Free(); rope(); }))]);
 
         // Ruder und Pinne kommen mit dem Mast, damit das fertige Tauwerk Halt hat
-        y.At(3, 3);
+        y.At(3, y.Def.Steps[3].Count - 1);
         TillerAndRudder(y, 1, 13.8f, 3.1f, BoatTiles.Lagging, BoatTiles.Bottom, 6.6f);
-        y.At(4, y.Def.Steps[4].Count - 1);
+        y.At(4, (y.Def.Steps[4].Count - 1) / y.Def.Steps[4].Bundle);
         y.Free();
         SheetRope(y);
         Coil(y, 5, 10.4f, 33.6f, 1.6f, 2, 0.6f);

@@ -327,7 +327,7 @@ public partial class Probe
             foreach (var b in fleet)
             {
                 if (!s.Client.Boats.TryGetValue(b.Id, out var view)) continue;
-                if ((view.Flags & BoatFlags.Lamp) == 0) view.Apply(new BoatStateMsg(b.Id, BoatFlags.Lit | BoatFlags.Lamp, (byte)view.Step, (byte)view.Added, 1, 0.7f, 0, [int.MaxValue]));
+                if ((view.Flags & BoatFlags.Lamp) == 0) view.Apply(new BoatStateMsg(b.Id, BoatFlags.Lit | BoatFlags.Lamp, (byte)view.Step, (ushort)view.Added, 1, 0.7f, 0, [int.MaxValue]));
                 if (b.Radius <= 0) continue;
                 double speed = view.Def.Speed * 0.6, spin = speed / b.Radius, yaw = b.Yaw + now * spin;
                 var at = b.Middle + new Vec3d(Math.Cos(yaw) * b.Radius, 0, -Math.Sin(yaw) * b.Radius);

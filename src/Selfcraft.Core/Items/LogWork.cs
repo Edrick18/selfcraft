@@ -32,7 +32,7 @@ public static class LogWork
     /// Sekunden von Hieb zu Hieb oder Brett zu Brett: mit dem Steinbeil gut zwei Sekunden für einen Stamm, mit der Kupfersäge gut vier, mit besserem Werkzeug schneller.
     /// </summary>
     public static double Pause(ToolInfo tool) => Boards.IsSaw(tool)
-        ? System.Math.Clamp(0.36 * System.Math.Pow(2.7 / System.Math.Max(0.5, tool.Speed), 0.8), 0.1, 0.6)
+        ? System.Math.Clamp(0.36 * System.Math.Pow(4 / System.Math.Max(0.5, tool.Speed), 0.8), 0.1, 0.6) // 4: die Kupfersäge
         : System.Math.Clamp(0.58 * System.Math.Pow(2.8 / System.Math.Max(0.5, tool.Speed), 0.75), 0.18, 0.9);
 
     // ---------------- Schälen ----------------

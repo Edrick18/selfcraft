@@ -29,12 +29,12 @@ public static partial class BlockRegistry
 
     private static IEnumerable<BlockDef> ShoreBlocks()
     {
-        // In Vintage Story gibt Schilf beim Schneiden Rohr für Körbe und Matten; hier leistet Trockengras dasselbe (Items/BlockDrops.cs)
+        // Wie in Vintage Story gibt jede Pflanze beim Schneiden einen Halm für Körbe, Matten und Seile (Items/BlockDrops.cs)
         (string Key, string Name)[] reeds = [("cattail", "Rohrkolben"), ("cattail_water", "Rohrkolben"), ("reed", "Schilf"), ("reed_water", "Schilf")];
         for (int i = 0; i < reeds.Length; i++)
         {
             int tile = TileShore0 + (i < 2 ? ShoreParts.CattailLeaf : ShoreParts.ReedLeaf);
-            yield return new BlockDef((ushort)(BlockIds.Cattail + i), reeds[i].Key, reeds[i].Name, RenderKind.Model, false, 0.1f, BlockIds.Air, tile, tile, tile)
+            yield return new BlockDef((ushort)(BlockIds.Cattail + i), reeds[i].Key, reeds[i].Name, RenderKind.Model, false, 0.5f, BlockIds.Air, tile, tile, tile)
                 { NeedsSupport = true, Replaceable = true, Material = BlockMaterial.Plant };
         }
         (string Key, string Name, int Tile)[] floating = [("water_lily", "Seerose", ShoreParts.Pads0), ("water_lily_bloom", "Blühende Seerose", ShoreParts.Pads0),

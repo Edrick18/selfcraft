@@ -243,7 +243,8 @@ public static class ContainerRules
         BlockIds.Bloomery or BlockIds.BloomeryLit => ContainerKind.Bloomery,
         BlockIds.Forge or BlockIds.ForgeLit => ContainerKind.Forge,
         BlockIds.Anvil or >= BlockIds.AnvilEast and <= BlockIds.AnvilWest or >= BlockIds.CopperAnvil and <= BlockIds.LastAnvil => ContainerKind.Anvil,
-        BlockIds.WaterWheel or BlockIds.Windmill or >= BlockIds.RotorFirst and <= BlockIds.RotorLast => ContainerKind.PowerSource,
+        BlockIds.WaterWheel or BlockIds.Windmill or >= BlockIds.RotorFirst and <= BlockIds.RotorLast or >= BlockIds.WheelBuildFirst and <= BlockIds.WheelBuildLast
+            => ContainerKind.PowerSource,
         BlockIds.Millstone => ContainerKind.Mill,
         BlockIds.Sawmill => ContainerKind.Sawmill,
         BlockIds.TripHammer => ContainerKind.TripHammer,
@@ -708,6 +709,7 @@ public static class ContainerRules
         : kind == ContainerKind.Oven ? (slot == Baking.FuelSlot ? Baking.MaxWood : Baking.PerSpot(itemId))
         : kind == ContainerKind.Barrel && slot == Barrels.InputSlot ? Larder.CureOf(itemId) is { } cure ? Larder.CureLimit(cure) : Barrels.InputRoom(itemId)
         : itemId == ItemIds.CookingPot && (kind == ContainerKind.Campfire && slot == InputSlot || kind == ContainerKind.Stove && Stoves.IsPotInput(slot)) ? 1
+        : itemId == ItemIds.Crucible && Casting.HasCrucible(kind) && slot == VesselSlot(kind) ? 1 // im Feuer steht immer nur ein Tiegel
         : (kind == ContainerKind.Campfire && slot >= Casting.ContentFirst || kind == ContainerKind.Stove && Stoves.IsContent(slot)) && Cooking.IsIngredient(itemId)
             ? (Cooking.IsPotBucket(itemId) || Barrels.IsBucket(itemId) ? 1 // Eimer stapeln sich nie, auch nicht die mit Säure oder Chromsulfat
                 : (station?.Servings ?? Cooking.MaxServings) * Content.Chemistry.ChemistryPot.PerServing(itemId))

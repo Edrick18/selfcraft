@@ -39,8 +39,7 @@ public static class BagItems
         yield return R(3402, ItemIds.HidePouch, 1, "# #/###/###", (ItemIds.ReedStalk, 2), (ItemIds.ReedStalk, 2), (ItemIds.ReedStalk, 2), (ItemIds.Hide, 3), (ItemIds.ReedStalk, 2),
             (ItemIds.ReedStalk, 2), (ItemIds.ReedStalk, 3), (ItemIds.ReedStalk, 2));
         yield return R(3403, ItemIds.LinenBag, 1, "##", (ItemIds.Linen, 1), (ItemIds.Cordage, 1));
-        yield return R(3404, ItemIds.Backpack, 1, "###/# #/###", (ItemIds.Cordage, 1), (ItemIds.Leather, 1), (ItemIds.Cordage, 1), (ItemIds.Leather, 2), (ItemIds.Leather, 2),
-            (ItemIds.Leather, 1), (ItemIds.Leather, 1), (ItemIds.Leather, 1));
+        yield return R(3404, ItemIds.Backpack, 1, "#_/##/#_", (ItemIds.Leather, 2), (ItemIds.Leather, 2), (ItemIds.Leather, 2), (ItemIds.Leather, 2));
         // Fester Rucksack wie in Vintage Story: zehn robustes Leder, je zwei in fünf Feldern (Paket Chemistry)
         const ushort sturdy = Content.Chemistry.ChemistryItems.SturdyLeather;
         yield return R(3405, ItemIds.SturdyBackpack, 1, "#_/##/##", (sturdy, 2), (sturdy, 2), (sturdy, 2), (sturdy, 2), (sturdy, 2));
@@ -89,16 +88,8 @@ public static class BagItems
             BagUse.Herbs => "nur für Saatgut und Kräuter",
             _ => "",
         };
-        var good = new List<string>();
-        if (b.Spoil < 1) good.Add($"Essen verdirbt darin {Slower(b.Spoil)}");
-        if (b.Melt < 1) good.Add($"Eis und Schnee schmelzen {Slower(b.Melt)}");
-        if (b.Cool < 1) good.Add($"glühendes Metall kühlt {Slower(b.Cool)} ab");
-        return $"Steckt in einem Taschenplatz und bringt {b.Slots} Plätze mit{(what.Length > 0 ? ", " + what : "")}{(good.Count > 0 ? ". " + string.Join(", ", good).UpperFirst() : "")}";
+        return $"Steckt in einem Taschenplatz und bringt {b.Slots} Plätze mit{(what.Length > 0 ? ", " + what : "")}";
     }
-
-    private static string Slower(double factor) => factor switch { 0.5 => "halb so schnell", 0.25 => "viermal so langsam", _ => $"um {(1 - factor) * 100:0} % langsamer" };
-
-    private static string UpperFirst(this string s) => s.Length == 0 ? s : char.ToUpper(s[0]) + s[1..];
 
     /// <summary>Kurztext im Nachschlagewerk; die Gegenstände sagen es über <see cref="Use"/>.</summary>
     public static string Help(ushort id) => "";
@@ -106,7 +97,7 @@ public static class BagItems
     /// <summary>Wo man es findet (<see cref="ItemCatalog.Source"/>), null für alles andere.</summary>
     public static string? Source(ushort id) => id switch
     {
-        ItemIds.ReedStalk => "Schilf und Rohrkolben am Ufer mit einem Messer schneiden",
+        ItemIds.ReedStalk => "Schilf und Rohrkolben am Ufer abschneiden",
         _ => null,
     };
 }

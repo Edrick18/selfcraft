@@ -482,10 +482,10 @@ public static partial class Models
     // ---------------- Waren ----------------
 
     /// <summary>Größte Ware auf einem Platz im Regal (Pixel) und wie weit ein Gegenstand höchstens verkleinert ist, damit Kleines klein bleibt.</summary>
-    private const float GoodsWide = 4.2f, GoodsHigh = 5.75f, GoodsDeep = 5.6f, GoodsScale = 0.5f;
+    private const float GoodsWide = 3.5f, GoodsHigh = 5.75f, GoodsDeep = 5.6f, GoodsScale = 0.5f, BagFit = 0.75f;
 
-    /// <summary>Mitten der drei Plätze auf einem Boden, von links nach rechts.</summary>
-    private static readonly float[] GoodsAt = [3, 8, 13];
+    /// <summary>Mitten der vier Plätze auf einem Boden, von links nach rechts.</summary>
+    private static readonly float[] GoodsAt = [2.3f, 6.1f, 9.9f, 13.7f];
 
     /// <summary>
     /// Was auf einer Ablage steht, jedes Ding als sein Körper (<see cref="Item"/>), verkleinert, damit es auf den Platz passt. <paramref name="items"/>
@@ -499,16 +499,19 @@ public static partial class Models
         else if (Shelves.IsShelf(block) || Shelves.IsCupboard(block) && Modern.IsOn(block))
         {
             bool shelf = Shelves.IsShelf(block);
-            for (int i = 0; i < items.Count && i < Shelves.ShelfPlaces; i++)
+            int places = shelf ? Shelves.ShelfPlaces : Shelves.CupboardShown, row = places / 2;
+            for (int i = 0; i < items.Count && i < places; i++)
             {
                 if (items[i].IsEmpty) continue;
-                bool top = i < Shelves.PlacesPerBoard;
-                var at = shelf ? (X: GoodsAt[i % Shelves.PlacesPerBoard], Y: top ? Shelves.HighBoard : Shelves.LowBoard, Z: Shelves.GoodsDepth)
-                    : (X: 3.6f + 4.4f * (i % Shelves.PlacesPerBoard), Y: top ? CupboardHigh : CupboardLow, Z: 6);
+                bool top = i < row;
+                var at = shelf ? (X: GoodsAt[i % row], Y: top ? Shelves.HighBoard : Shelves.LowBoard, Z: Shelves.GoodsDepth)
+                    : (X: 3.6f + 4.4f * (i % row), Y: top ? CupboardHigh : CupboardLow, Z: 6);
                 int per = Shelves.PerPlace(ContainerKind.Shelf, items[i].Id);
                 var body = GoodsBody(items[i], guns);
+                // ein Sack steht kleiner: Seine Pilze wachsen zur Seite über ihn hinaus und dürfen den Nachbarn nicht berühren
+                float fit = shelf && GrowBags.IsLive(items[i].Id) ? BagFit : 1;
                 Pile(m, per > 1 ? Laid(body, GoodsBody(SizedLike(items[i].Id))) : body, System.Math.Clamp(items[i].Count, 1, per), per, i * 7 + items[i].Id, facing, at,
-                    shelf ? (GoodsWide, GoodsHigh, GoodsDeep) : (4, 4.9f, 6.4f), GoodsScale, sky, light, SizeOf(items[i].Id, per > 1), stays: GrowBags.IsLive(items[i].Id));
+                    shelf ? (GoodsWide * fit, GoodsHigh * fit, GoodsDeep * fit) : (4, 4.9f, 6.4f), GoodsScale * fit, sky, light, SizeOf(items[i].Id, per > 1), stays: GrowBags.IsLive(items[i].Id));
             }
         }
     }

@@ -26,9 +26,9 @@ public static class OreTests
         var rng = new Random(3);
         var bronze = ItemRegistry.Get(Metals.Tool(Metal.Bronze, MetalTool.Pickaxe)).Tool;
         var copper = ItemRegistry.Get(Metals.Tool(Metal.Copper, MetalTool.Pickaxe)).Tool;
-        // Der Block gibt sie als Klumpen, der Hammer macht Brocken daraus
+        // Der Block gibt sie als Klumpen (im Mittel 1,25), der Hammer macht Brocken daraus: gezählt wird ein Klumpen
         int Count(ushort block, ushort item, ToolInfo? tool) =>
-            BlockDrops.Roll(block, tool, rng).Where(s => OreLumps.Is(s.Id) && OreLumps.Chunks(s.Id).Id == item).Sum(s => s.Count * OreLumps.Chunks(s.Id).Count);
+            BlockDrops.Roll(block, tool, rng).Where(s => OreLumps.Is(s.Id) && OreLumps.Chunks(s.Id).Id == item).Sum(s => OreLumps.Chunks(s.Id).Count);
         int[] want = [3, 4, 5, 7], iron = [4, 5, 6, 8];
         foreach (OreGrade g in Enum.GetValues<OreGrade>())
         {

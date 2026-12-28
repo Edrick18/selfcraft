@@ -65,7 +65,7 @@ public static partial class Lexicon
                     $"In Erzfeldern liegen viele Lager eines Erzes beieinander, auch große in der Tiefe. Sie verraten sich dem, der danach sucht, bis zu {OreTraces.FieldReach[^1]} Blöcke weit: in der Steinzeit in der Waschpfanne (weiter unten), ab der Kupferzeit unter dem Geologenhammer. "
                     + "In der Moderne zeigt der Erzscanner, in welcher Richtung es liegt."),
                 LexiconPart.Heading("Abbauen"),
-                LexiconPart.Text("Stein und Erz geben nur mit einer passenden Spitzhacke etwas her. Jeder Erzblock gibt einen Klumpen. Kupfer-, Zinn-, Eisen- und Bleierze und Pyrit haben vier Gütestufen (arm, mittel, reich, ergiebig): je besser das Erz, desto größer der Klumpen."),
+                LexiconPart.Text("Stein und Erz geben nur mit einer passenden Spitzhacke etwas her. Jeder Erzblock gibt einen Klumpen, jeder vierte im Mittel zwei. Kupfer-, Zinn-, Eisen- und Bleierze und Pyrit haben vier Gütestufen (arm, mittel, reich, ergiebig): je besser das Erz, desto größer der Klumpen."),
                 LexiconPart.Table(
                     "Block|braucht mindestens|gibt",
                     $"{N(BlockIds.CopperOre)}, Malachit|Kupferspitzhacke|1 Klumpen für {Yield(0)} Brocken",
@@ -76,11 +76,13 @@ public static partial class Lexicon
                     $"{N(ItemIds.Sphalerite)}|Kupferspitzhacke|1 Klumpen für {Minerals.ZincLumps} Brocken",
                     $"{N(ItemIds.Bismuthinite)}|Kupferspitzhacke|1 Klumpen für {Minerals.BismuthLumps} Brocken",
                     $"{N(Minerals.ChromiteOre)}|Stahlspitzhacke|1 Klumpen für {Minerals.ChromiteLumps} Brocken",
-                    "Braunkohle|Kupferspitzhacke|2 bis 3",
-                    "Steinkohle, Anthrazit|Bronzespitzhacke|2 bis 3",
-                    $"Bleiglanz, Weißbleierz|Bronzespitzhacke|1 Klumpen für {Yield(Ores.Lead)} Brocken",
+                    "Braunkohle|Kupferspitzhacke|1, manchmal 2",
+                    "Steinkohle, Anthrazit|Bronzespitzhacke|1, manchmal 2",
+                    $"Bleiglanz|Kupferspitzhacke|1 Klumpen für {Yield(Ores.Lead)} Brocken",
+                    $"Weißbleierz|Bronzespitzhacke|1 Klumpen für {Yield(Ores.Lead)} Brocken",
                     $"Pyrit|Bronzespitzhacke|1 Klumpen für {Yield(Ores.Pyrite)} Brocken",
-                    "Salpeter, Phosphorit, Schwefelkruste|Kupferspitzhacke|1 bis 2"),
+                    "Phosphorit, Schwefelkruste|Kupferspitzhacke|1, manchmal 2",
+                    "Salpeter|Kupferspitzhacke|nur jeder zweite Block eines"),
                 LexiconPart.Text($"Selten (1 von {1 / CrystalOres.Chance:0} Blöcken Kupfer-, Zinn- oder Eisenerz) liegt ein Erzkristall dabei. Er enthält viel mehr Metall als ein Klumpen."),
                 LexiconPart.Heading("Klumpen zerschlagen"),
                 LexiconPart.List(
@@ -232,7 +234,7 @@ public static partial class Lexicon
                     "Amboss|schmiedet|entsteht",
                     $"{N(BlockIds.CopperAnvil)}|Kupfer, Bronze|aus Kupfer gegossen ({Casting.AnvilUnits} Einheiten)",
                     $"{N(BlockIds.BronzeAnvil)}|Kupfer, Bronze, Eisen|aus Bronze gegossen ({Casting.AnvilUnits} Einheiten)",
-                    $"{N(BlockIds.Anvil)}|auch Stahl und Blasenstahl|6 Eisenbarren im Herstellraster"),
+                    $"{N(BlockIds.Anvil)}|auch Stahl und Blasenstahl|10 Eisenbarren und Pottasche mit dem Hammer im Herstellraster"),
                 LexiconPart.Text("Der Amboss stellt sich quer zu deinem Blick auf, das Horn zeigt nach rechts."),
                 LexiconPart.Heading("Esse"),
                 LexiconPart.List(

@@ -380,7 +380,7 @@ public sealed partial class GameServer : IDisposable
         TickDisplays();
         if (_tickCount % 40 == 0) TickSpoilage();
         TickMarks();
-        if (_workTick % TicksPerSecond == 0) { TickHeat(); DouseFires(); TickBlazes(); }
+        if (_workTick % TicksPerSecond == 0) { TickHeat(); DouseFires(); TickBlazes(); BurnWhoStandsInFire(); }
         TickScorch(); // Heißes ohne Zange (GameServer.Tongs.cs)
         foreach (var s in _players.Values) RefillBroken(s); // im Takt zerbrochenes Werkzeug (GameServer.Comfort.cs)
         if (_tickCount % TicksPerSecond == 0) { TickBlockTimers(); TickBushes(); TickFarmland(); TickPumpkins(); TickWeather(); }
@@ -871,18 +871,18 @@ public sealed partial class GameServer : IDisposable
         ushort left = TakeBlock(pos, current, tool, gives: whole == 0);
         if (whole != 0) DropFromBlock(pos, new ItemStack(whole, 1));
         DigWorm(pos, current); // Köder zum Angeln
-        if (BlockDrops.Suits(def, tool) && def.Hardness >= 0.1) WearSelected(s);
+        if (tool is not null && BlockDrops.WearsBreaking(tool.Kind)) WearSelected(s); // jeder Block, auch mit dem falschen Werkzeug
         if (left == BlockIds.Construct) return; // der Rahmen trägt weiter, was auf dem Block steht
         if (drill is { } ahead) DrillOn(s, pos, current, ahead);
-        if (tool?.Form == ToolForm.Sickle && Mowable(current)) WearSelected(s); // Werkzeug-Varianten: die Sichel schneidet nur eine
-        else if (tool?.Kind == ToolKind.Scythe && Mowable(current)) Mow(s, pos, current, tool);
+        // Werkzeug-Varianten: die Sichel schneidet nur eine, die Sense mäht weiter
+        if (tool?.Kind == ToolKind.Scythe && tool.Form != ToolForm.Sickle && Mowable(current)) Mow(s, pos, current, tool);
         if (tool?.Form == ToolForm.BroadShovel && def.Material == BlockMaterial.Soil) DigBeside(s, pos, tool);
         if (tool?.Kind == ToolItems.ShearsKind) ShearLeaves(s, pos, current); // Paket Tools
         if (CutGrass(pos, current, tool)) return; // Stummel bleibt stehen und wächst nach
         if (CutCattail(pos, current)) return; // ebenso (GameServer.Stuffs.cs)
         if (Trees.IsAnyLog(current)) { QueueLeafDecay(pos); DropHives(pos); }
         if (robbed) DisturbBees(s, Hives.Is(current) ? Hives.Foot(pos, current) : pos); // Getränke, Teil 5
-        if (current == BlockIds.Vine) DropVinesBelow(pos);
+        DropVinesBelow(pos); // Lianen fallen mit ihrem Halt (Vintage Story)
 
         DropStanding(pos, current);
     }
@@ -917,6 +917,7 @@ public sealed partial class GameServer : IDisposable
         if (LaidLogs.IsWorked(current)) foreach (var piece in LogWork.Rest(current, rest)) DropFromBlock(pos, piece);
         if (ShroomLogs.Is(current)) DropFromBlock(pos, ShroomLogs.Rest(current, grownIn));
         foreach (var extra in RotorExtraDrops(current)) DropFromBlock(pos, extra);
+        DropCandles(pos, current); // Radleuchter
         return left;
     }
 
@@ -967,7 +968,7 @@ public sealed partial class GameServer : IDisposable
             BroadcastBlock(p, left);
             DropContainerContents(p);
             foreach (var drop in BlockDrops.Roll(id, tool, _rng)) DropFromBlock(p, drop);
-            if (def.Hardness >= 0.1) WearSelected(s);
+            WearSelected(s);
             if (left == BlockIds.Construct) continue;
             DropStanding(p, id);
         }
@@ -1086,17 +1087,17 @@ public sealed partial class GameServer : IDisposable
             return;
         }
         bool ok = !s.Dead && slot < Inventory.FirstContent && WorldConstants.IsInsideHeight(pos.Y) && _world.HasChunk(pos.Chunk)
-                  && BlockRegistry.Get(current).Replaceable && InReach(s, pos) && (HasNeighbor(pos) || Waterlife.IsAfloat(s.Inventory[slot].Id));
+                  && BlockRegistry.GivesWay(current) && InReach(s, pos) && (HasNeighbor(pos) || Waterlife.IsAfloat(s.Inventory[slot].Id));
 
         var stack = ok ? s.Inventory[slot] : ItemStack.Empty;
         ok = ok && !stack.IsEmpty && BlockRegistry.Exists(stack.Id) && BlockRegistry.Get(stack.Id).Render != RenderKind.Invisible;
-        ok = ok && (Shapes.Is(stack.Id) || Bulk.FindsPlace(stack.Id) || Fences.IsPart(stack.Id) || !SomeoneIn(pos, stack.Id)); // Treppe, Halbblock: PlaceShape; Lampen suchen erst ihren Platz
+        ok = ok && (Shapes.Is(stack.Id) || Bulk.FindsPlace(stack.Id) || Fences.IsPart(stack.Id) || !SomeoneIn(pos, MachineFacings.Placed(stack.Id, Doors.FacingFromYaw(s.Yaw)))); // Treppe, Halbblock: PlaceShape; Lampen suchen erst ihren Platz
         // In einem Zaun steht niemand, auch nicht in dem Feld, das ein Zaun daneben jetzt bekommt
         ushort asPlaced = ok && Gates.IsFenceGate(stack.Id) ? Gates.Place(_world, pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face) : stack.Id;
         ok = ok && !_players.Values.Any(p => !Spectating(p) && Fences.WouldTouch(_world, pos, asPlaced, p.Position));
         // Die Destille steht auf der Feuerstelle (die kein voller Block ist) und nur dort
         bool still = ok && (stack.Id == BlockIds.Still || Larder.IsSaltPan(stack.Id)); // ebenso die Siedepfanne
-        bool light = ok && (stack.Id is BlockIds.Torch or BlockIds.TorchUnlit || Lamps.Is(stack.Id) || TorchHolders.Is(stack.Id)); // sucht sich Boden, Wand oder Decke
+        bool light = ok && (stack.Id is BlockIds.Torch or BlockIds.TorchUnlit or BlockIds.OilLamp || Lamps.Is(stack.Id) || TorchHolders.Is(stack.Id)); // sucht sich Boden, Wand oder Decke
         ok = ok && (still || light || !BlockRegistry.Get(stack.Id).NeedsSupport || Chiseled.Supports(_world, pos.Offset(0, -1, 0)) || Waterlife.Is(stack.Id) || Waterlife.IsAfloat(stack.Id) || Rails.Is(stack.Id) && Rails.Carries(_world, pos.Offset(0, -1, 0)));
         ok = ok && (!DyeItems.IsPicked(stack.Id) || Soil.CanPlant(_world.GetBlock(pos.Offset(0, -1, 0)))); // gepflückte Blumen wachsen nur auf Erde und Gras
         ok = ok && (!TreeSeeds.IsSapling(stack.Id) || Soil.CanPlant(_world.GetBlock(pos.Offset(0, -1, 0)))); // Setzlinge ebenso
@@ -1223,6 +1224,12 @@ public sealed partial class GameServer : IDisposable
             SendInventory(s);
             return;
         }
+        if (rungFacing is { } side && SomeoneIn(pos, Ladders.Make(Ladders.KindOf(stack.Id), side)))
+        {
+            s.Conn.Send(new BlockChangedMsg(pos, current));
+            SendInventory(s);
+            return;
+        }
         ushort id = s.Inventory.TakeOne(slot);
         _placingWood = stack.Extra; // Beuten merken sich ihre Holzart (GameServer.Hives.cs)
         if (lit is { } placed) id = placed;
@@ -1234,7 +1241,8 @@ public sealed partial class GameServer : IDisposable
         if (Facings.Base(id) == BlockIds.Pump) id = WaterNet.PumpFor(_world, pos, Doors.FacingFromYaw(s.Yaw)); // Schritt 6, Teil 4: Auslauf zum Rohr
         if (Facings.Base(id) == BlockIds.Bellows) id = PowerNet.BellowsFor(_world, pos, Doors.FacingFromYaw(s.Yaw)); // Teil 5: Düse zum Feuer
         if (Anvils.Is(id)) id = Anvils.Make(Anvils.Tier(id), Doors.FacingFromYaw(s.Yaw)); // Amboss quer zum Blick, Horn nach rechts
-        if (Rotors.Is(id)) id = Rotors.Make(Rotors.State(id) with { Axis = Rotors.AxisFromFacing(Doors.FacingFromYaw(s.Yaw)) }); // Achse in Blickrichtung
+        if (Rotors.Is(id)) // Achse in Blickrichtung; vom kleinen Wasserrad steht erst die Nabe (Vintage Story)
+            id = Rotors.Make(Rotors.State(id) with { Axis = Rotors.AxisFromFacing(Doors.FacingFromYaw(s.Yaw)), Level = id == BlockIds.WaterWheel ? 1 : Rotors.State(id).Level });
         if (PowerNet.IsAxle(id)) id = PowerNet.AxleFor(s.Yaw, s.Pitch); // Achse liegt in Blickrichtung, steil nach oben oder unten senkrecht
         if (PowerNet.IsGear(id)) id = PowerNet.GearFor(_world, pos, s.Yaw, s.Pitch); // Winkelgetriebe greift in die Nachbarn
         if (ToolItems.IsWheel(id)) id = ToolItems.WheelFor(s.Yaw); // Paket Tools: Schleifrad, Welle in Blickrichtung
@@ -1285,7 +1293,7 @@ public sealed partial class GameServer : IDisposable
         RadioBlockChanged(id);
         CheckWires(pos, id);
         FishesBlockChanged(pos, id);
-        if (id is BlockIds.Henbox or BlockIds.Trough) ContainerAt(pos); // Hühner suchen Nest und Trog unter den Behältern
+        if (id == BlockIds.Henbox || MachineFacings.Base(id) == BlockIds.Trough) ContainerAt(pos); // Hühner suchen Nest und Trog unter den Behältern
         if (Bees.IsSkep(id)) ContainerAt(pos); // Getränke, Teil 5: der Korb wird getaktet, sobald er steht
         if (_catchingUp) _lateBlocks.Add(pos); // gemeldet wird, was am Ende des Takts dasteht
         else SendBlock(pos, id);

@@ -11,15 +11,25 @@ namespace Selfcraft.Core.Items;
 /// </summary>
 public static class BlockDrops
 {
+    /// <summary>Stücke (bei Erz mit Güte: Klumpen) je Erzblock im Mittel, und Salpeter je Anflug, wie in Vintage Story.</summary>
+    public const double OrePerBlock = 1.25, SaltpeterPerBlock = 0.5;
+
     /// <summary>Welches Werkzeug ein Material schneller abbaut.</summary>
     public static ToolKind BestTool(BlockMaterial m) => m switch
     {
         BlockMaterial.Stone => ToolKind.Pickaxe,
         BlockMaterial.Wood => ToolKind.Axe,
         BlockMaterial.Soil => ToolKind.Shovel,
-        BlockMaterial.Plant or BlockMaterial.Leaves => ToolKind.Knife,
+        BlockMaterial.Plant => ToolKind.Knife,
+        BlockMaterial.Leaves => ToolKind.Axe, // wie in Vintage Story: das Beil kommt durchs Laub, das Messer nicht
         _ => ToolKind.None,
     };
+
+    /// <summary>Nutzt sich das Werkzeug beim Abbauen eines Blocks ab, ob es passt oder nicht (Vintage Story: „damagedby blockbreaking“)?</summary>
+    public static bool WearsBreaking(ToolKind kind) =>
+        kind is ToolKind.Pickaxe or ToolKind.Axe or ToolKind.Shovel or ToolKind.Knife or ToolKind.Hoe or ToolKind.Sword or ToolKind.Hammer
+            or ToolKind.Scythe or ToolKind.Saw or ToolKind.GeoHammer || kind == Content.OreIds.ProspectingPick
+        || kind == ToolItems.ShearsKind || kind == ToolItems.WrenchKind || kind == Content.WeatherPack.ShovelKind;
 
     /// <summary>Passt das Werkzeug zum Block (schneller, und es nutzt sich ab)? Bei Erzen muss auch die Stufe reichen.</summary>
     public static bool Suits(BlockDef block, ToolInfo? tool) =>
@@ -125,9 +135,8 @@ public static class BlockDrops
                 // Vintage Story: nur mit Messer (oder Sense) gibt es ein Trockengras, mit der Hand nichts; Samen und Fasern nie
                 if (knife || tool?.Kind == ToolKind.Scythe) list.Add(new ItemStack(ItemIds.DryGrass, ToolForms.DryGrass(tool)));
                 break;
-            case >= BlockIds.Cattail and <= BlockIds.ReedInWater: // Rohrkolben und Schilf: dicke Halme, auch mit der Hand etwas Trockengras
-                list.Add(new ItemStack(ItemIds.DryGrass, knife || tool?.Kind == ToolKind.Scythe ? 1 + ToolForms.DryGrass(tool) : 1));
-                list.Add(new ItemStack(ItemIds.ReedStalk, knife || tool?.Kind == ToolKind.Scythe ? 2 : 1)); // zum Flechten (BagItems)
+            case >= BlockIds.Cattail and <= BlockIds.ReedInWater: // Vintage Story (reedpapyrus.json): je Pflanze ein Halm, mit der Hand wie mit dem Messer
+                list.Add(new ItemStack(ItemIds.ReedStalk, 1)); // zum Flechten (BagItems)
                 break;
             case BlockIds.CattailCut or BlockIds.CattailCutInWater: // Vintage Story: die Stoppeln geben eine Wurzel, auch mit der Hand
                 list.Add(new ItemStack(ItemIds.CattailRoot, 1));
@@ -191,7 +200,7 @@ public static class BlockDrops
                 Add(list, ItemIds.PeatPiece, Amount(rng, Peat.PiecesPerBlock, Peat.PiecesSpread));
                 break;
             case BlockIds.LooseStones or > Rocks.Loose0 and < Rocks.Loose0 + Rocks.Count:
-                list.Add(new ItemStack(ItemIds.StoneChunk, rng.Next(1, 3)));
+                list.Add(new ItemStack(ItemIds.StoneChunk, 1)); // Vintage Story (loosestones.json): einer
                 break;
             case >= BlockIds.DetailFrom and < BlockIds.DetailFrom + BlockIds.DetailCount when DetailDrops.Roll(blockId, rng) is { } found: // Wildnis, kleine Formen
                 list.AddRange(found);
@@ -215,11 +224,11 @@ public static class BlockDrops
             case SnowLayers.SnowBlock when tool?.Kind == ToolKind.Shovel: // sonst bleibt er ein Block
                 list.Add(new ItemStack(ItemIds.Snow, SnowLayers.Full * IceItems.SnowPerLayer));
                 break;
-            case BlockIds.SaltpeterOre:
-                list.Add(new ItemStack(ItemIds.Saltpeter, rng.Next(1, 3)));
+            case BlockIds.SaltpeterOre: // Vintage Story (saltpeter.json): im Mittel ein halber je Anflug
+                Add(list, ItemIds.Saltpeter, Amount(rng, SaltpeterPerBlock));
                 break;
-            case Minerals.SulfurCrust: // wie Salpeter
-                list.Add(new ItemStack(ItemIds.Sulfur, rng.Next(1, 3)));
+            case Minerals.SulfurCrust:
+                Add(list, ItemIds.Sulfur, Amount(rng, OrePerBlock));
                 break;
             case Content.Chemistry.ChemistryBlocks.BoraxOre: // Paket Chemistry: im Mittel 1,25 wie in Vintage Story
                 list.Add(new ItemStack(Content.Chemistry.ChemistryItems.Borax, rng.Next(4) == 0 ? 2 : 1));
@@ -228,24 +237,24 @@ public static class BlockDrops
                 list.Add(new ItemStack(Content.Chemistry.ChemistryItems.Alum, rng.Next(4) == 0 ? 2 : 1));
                 break;
             case BlockIds.PhosphoriteOre:
-                list.Add(new ItemStack(ItemIds.Phosphorite, rng.Next(1, 3)));
+                Add(list, ItemIds.Phosphorite, Amount(rng, OrePerBlock));
                 break;
             case Larder.RockSalt:
                 Add(list, ItemIds.SaltLump, Amount(rng, Larder.LumpsPerBlock, Larder.LumpsSpread));
                 break;
-            case BlockIds.CoalOre:
-                list.Add(new ItemStack(ItemIds.Coal, rng.Next(2, 4)));
+            case BlockIds.CoalOre: // Vintage Story (ore-ungraded.json): alle drei Kohlen im Mittel 1,25
+                Add(list, ItemIds.Coal, Amount(rng, OrePerBlock));
                 break;
             case Minerals.LigniteOre:
-            case Minerals.AnthraciteOre: // so viel wie Steinkohle
-                list.Add(new ItemStack(blockId == Minerals.LigniteOre ? ItemIds.Lignite : ItemIds.Anthracite, rng.Next(2, 4)));
+            case Minerals.AnthraciteOre:
+                Add(list, blockId == Minerals.LigniteOre ? ItemIds.Lignite : ItemIds.Anthracite, Amount(rng, OrePerBlock));
                 break;
             case >= Content.OreIds.Chert and <= Content.OreIds.Wall0 - 1 when Content.OreDrops.Roll(list, blockId, rng): // Paket Erze
                 break;
             case Minerals.ZincOre:
             case Minerals.BismuthOre:
             case Minerals.ChromiteOre:
-                list.Add(new ItemStack(OreLumps.Of(blockId), 1));
+                Add(list, OreLumps.Of(blockId), Amount(rng, OrePerBlock));
                 break;
             case >= BlockIds.WaterlifeFrom and < BlockIds.WaterlifeFrom + BlockIds.ModernGroupSize when WaterlifeItems.Roll(blockId, rng) is { } washed: // Wasserwelt
                 list.AddRange(washed);
@@ -254,8 +263,8 @@ public static class BlockDrops
                 if (ClimateDrops.Has(blockId)) ClimateDrops.Roll(list, blockId, tool, rng); // Wildnis: Kakteen, Heide, Tundra
                 else if (Ores.Of(blockId) is var (oreKind, grade))
                 {
-                    // ein Klumpen je Block, darin je Güte die feste Brockenzahl aus Vintage-Treue 7, Teil 2 (Ores.Nuggets)
-                    list.Add(new ItemStack(OreLumps.Of(blockId), 1));
+                    // Vintage Story (ore-graded.json): im Mittel 1,25 Klumpen, darin je Güte die feste Brockenzahl (Ores.Nuggets); Pyrit gibt es dort nicht
+                    Add(list, OreLumps.Of(blockId), oreKind == Ores.Pyrite ? 1 : Amount(rng, OrePerBlock));
                     if (oreKind < Ores.Kinds && rng.NextDouble() < CrystalOres.Chance) list.Add(new ItemStack(CrystalOres.Of(oreKind, grade), 1)); // Vintage-Treue 8, Teil 5
                 }
                 else if (Trees.IsLeaves(blockId))

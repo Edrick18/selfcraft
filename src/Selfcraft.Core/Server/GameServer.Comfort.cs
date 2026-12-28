@@ -165,8 +165,7 @@ public sealed partial class GameServer
             for (int i = 0; i < c.Slots.Length; i++)
                 if (i != Icebox.IceSlot(c.Kind)) Note(c.Slots[i]);
 
-        int tool = recipe.Tool == ToolKind.None ? -1 : System.Array.FindIndex(s.Inventory.Snapshot(), x => Recipes.Serves(x, recipe.Tool));
-        if (recipe.Tool != ToolKind.None && tool < 0) return false;
+        if (Recipes.ToolsIn(recipe, s.Inventory) is not { } tools) return false;
 
         var chosen = new int[recipe.Inputs.Length];
         var need = new long[stock.Count];
@@ -186,7 +185,7 @@ public sealed partial class GameServer
             if (need[k] > 0) portions = System.Math.Min(portions, stock[k].Count / need[k]);
         if (portions <= 1) return false;
 
-        if (tool >= 0) s.Grid[recipe.ToolCell] = s.Inventory.Take(tool, 1);
+        for (int k = 0; k < tools.Length; k++) s.Grid[recipe.ToolCellOf(k)] = s.Inventory.Take(tools[k], 1);
         for (int i = 0; i < recipe.Inputs.Length; i++)
             s.Grid[recipe.SlotOf(i)] = TakeKind(s, net, stock[chosen[i]].Kind, recipe.Amount(i) * (int)portions);
         if (net is not null) SendTerminal(s, force: true);

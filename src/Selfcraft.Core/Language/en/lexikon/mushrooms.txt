@@ -35,8 +35,6 @@ Auf der Wiese
 	In the meadow
 Jahresmittel
 	Yearly average
-Laub
-	Leaves
 Tropen
 	Tropics
 alle

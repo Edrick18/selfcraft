@@ -99,9 +99,10 @@ public static class TorchHolderTests
             }
             Assert.Equal(1, recipes.Length, $"{kind.Name}: ein Rezept");
             var grid = new ItemStack[Recipes.GridSize];
-            grid[1] = new ItemStack(Metals.Ingot(metal), 1);
-            grid[4] = new ItemStack(ItemIds.Stick, 1);
-            Assert.True(Recipes.Match(grid)?.Output is { Count: 2 } output && output.Id == kind.First, $"{kind.Name}: Barren über dem Stock gibt zwei");
+            var made = recipes[0];
+            for (int i = 0; i < made.Inputs.Length; i++) grid[made.SlotOf(i)] = new ItemStack(made.Inputs[i], made.Amount(i));
+            Assert.True(Recipes.Match(grid)?.Output is { Count: 2 } output && output.Id == kind.First, $"{kind.Name}: zwei Bleche geben zwei Halter");
+            Assert.True(made.Inputs.Length == 2 && made.Inputs.All(x => x != ItemIds.Stick), $"{kind.Name}: Metall ohne Stock, wie in Vintage Story");
         }
         Assert.Equal(Recipes.All.Count(), Recipes.All.Select(r => r.Id).Distinct().Count(), "Rezeptnummern sind eindeutig");
     }

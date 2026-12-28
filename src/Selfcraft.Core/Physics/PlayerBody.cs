@@ -242,7 +242,8 @@ public sealed class PlayerBody
             if (top && input.Jump) vy = JumpVelocity;
             else if ((push || input.Jump) && !top) vy = input.Jump ? up * 1.15 : up;
             else if (input.Sneak) vy = -up;
-            else if (!OnGround) vy = top && vy > 0 ? System.Math.Max(0, vy - Gravity * dt) : 0;
+            // über der obersten Sprosse: liegt ihr Holm unter den Füßen, setzt man sich darauf, sonst hält man sich daran fest
+            else if (!OnGround) vy = top && vy > 0 ? System.Math.Max(0, vy - Gravity * dt) : top && Collides(world, Position with { Y = rung.Pos.Y + 0.99 }) ? vy - Gravity * dt : 0;
             else vy -= Gravity * dt;
         }
         else if (Gliding && !OnGround)
@@ -503,7 +504,15 @@ public sealed class PlayerBody
         pos.Z + HalfWidth > block.Z && pos.Z - HalfWidth < block.Z + 1;
 
     /// <summary>Nimmt dieser Block dem Körper an <paramref name="pos"/> den Platz, wenn er nach <paramref name="block"/> kommt? Alles, was aufhält, setzt man nicht auf jemanden.</summary>
-    public static bool InWayOf(Vec3d pos, BlockPos block, ushort id) => (BlockRegistry.IsSolid(id) || Bulk.Has(id)) && Intersects(pos, block);
+    public static bool InWayOf(Vec3d pos, BlockPos block, ushort id) => Ladders.Is(id) ? IntersectsLadder(pos, block, Ladders.Facing(id))
+        : (BlockRegistry.IsSolid(id) || Bulk.Has(id)) && Intersects(pos, block);
+
+    /// <summary>Die Leiter ist dünn: In ihr Feld darf man sie setzen, solange man nicht genau an der Wand steht.</summary>
+    private static bool IntersectsLadder(Vec3d pos, BlockPos block, int facing)
+    {
+        var (x0, y0, z0, x1, y1, z1) = Ladders.Box(facing);
+        return Gates.Touches(new GateBox(x0, y0, z0, x1, y1, z1), block.X, block.Y, block.Z, pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth);
+    }
 
     /// <summary>Stünde der Körper an <paramref name="pos"/> in dieser Treppe oder diesem Halbblock (noch ohne Ecke), wenn sie nach <paramref name="block"/> kämen?</summary>
     public static bool IntersectsShape(Vec3d pos, BlockPos block, ushort shape)

@@ -38,8 +38,9 @@ public static class AnglingItems
             new(id, new ItemStack(output, 1), [.. parts.Select(p => p.Item)]) { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
         ushort stick = ItemIds.Stick, cord = ItemIds.Cordage, cu = Metals.Ingot(Metal.Copper), bz = Metals.Ingot(Metal.Bronze), gear = Items.Recipes.AnyGear;
-        // ein langer Stock, die Schnur hängt von der Spitze herab, unten der Haken aus Knochen
-        yield return R(1580, ItemIds.StickRod, "__#/_##/#_#", (stick, 1), (stick, 1), (cord, 3), (stick, 1), (ItemIds.Bone, 1));
+        // ein langer Stock, die Schnur hängt von der Spitze herab (wie in Vintage Story: Zwirn oder Seil, kein Haken als Zutat)
+        yield return R(1580, ItemIds.StickRod, "__#/_##/#__", (stick, 1), (stick, 1), (cord, 3), (stick, 1));
+        yield return R(4114, ItemIds.StickRod, "__#/_##/#__", (stick, 1), (stick, 1), (ItemIds.Rope, 3), (stick, 1));
         // Korb mit Kehle, um vier Stöcke geflochten; das Seil zieht ihn wieder heraus. Reusen sind älter als Metall
         ushort reed = ItemIds.ReedStalk;
         yield return R(1581, BlockIds.FishTrap, "###/###/###", (stick, 1), (reed, 2), (stick, 1), (reed, 2), (ItemIds.Rope, 1), (reed, 2), (stick, 1), (reed, 2), (stick, 1));
@@ -56,7 +57,7 @@ public static class AnglingItems
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>
     public static string Help(ushort id) => id switch
     {
-        ItemIds.StickRod => "Die erste Angel: ein Stock, eine Schnur, ein Haken aus Knochen. Rechte Maustaste halten holt aus, loslassen wirft. Taucht der Schwimmer ab, Rechtsklick. "
+        ItemIds.StickRod => "Die erste Angel: ein Stock, eine Schnur, ein Haken. Rechte Maustaste halten holt aus, loslassen wirft. Taucht der Schwimmer ab, Rechtsklick. "
                             + $"Danach halten zum Einholen und loslassen, wenn der Fisch losreißt. Hält etwa {Angling.RodOf(ItemIds.StickRod)!.Uses} Fische, jeder Riss kostet mehr.",
         ItemIds.Worm => "Köder für die Angel und die Reuse, fast alle Fische mögen ihn. Kommt beim Graben in Erde zum Vorschein, am ehesten in dunklem, feuchtem Boden; "
                         + "in armem oder gefrorenem findest du kaum einen.",

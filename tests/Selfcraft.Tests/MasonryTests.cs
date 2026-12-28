@@ -35,13 +35,15 @@ public static class MasonryTests
     public static void RockKeepsItsKindFromQuarryToWall()
     {
         ushort chisel = ItemRegistry.All.First(d => d.Tool is { Kind: ToolKind.Chisel }).Id, pick = ItemRegistry.All.First(d => d.Tool is { Kind: ToolKind.Pickaxe, Tier: >= 1 }).Id;
+        ushort hammer = ItemRegistry.All.First(d => d.Tool is { Kind: ToolKind.Hammer }).Id;
         for (int i = 0; i < Masonry.Rocks.Length; i++)
         {
             ushort rock = Masonry.Rocks[i];
             Assert.True(BlockDrops.RockOf(rock) == rock && BlockDrops.Roll(rock, ItemRegistry.Tool(pick), new Random(4)) is [{ Id: ItemIds.StoneChunk }], $"{BlockRegistry.Get(rock).Name}: behält beim Abbauen seine Art");
-            Assert.True(Crafted(ItemIds.Mortar, chisel, 0, rock, rock, 0, rock, rock)?.Output == S(Masonry.Ashlar(i), 4), "Quader aus genau diesem Gestein");
-            Assert.True(Crafted(BlockIds.Sand, chisel, 0, rock, rock, 0, rock, rock)?.Output == S(Masonry.Polished(i), 4), "polierter Stein aus genau diesem Gestein");
-            Assert.True(Crafted(ItemIds.Mortar, chisel, 0, rock, rock, 0, rock, Masonry.Rocks[(i + 1) % Masonry.Rocks.Length]) is null, "Gestein nicht gemischt");
+            ushort Slab(int r) => Shapes.Slab(Array.FindIndex(Shapes.Materials, m => m.Block == Masonry.Polished(r)));
+            Assert.True(Crafted(Slab(i), Slab(i), hammer, 0, ItemIds.Mortar, chisel)?.Output == S(Masonry.Ashlar(i), 2), "Quader aus genau diesem Gestein");
+            Assert.True(Crafted(hammer, 0, 0, chisel, 0, 0, rock)?.Output == S(Masonry.Polished(i), 1), "polierter Stein aus genau diesem Gestein");
+            Assert.True(Crafted(Slab(i), Slab((i + 1) % Masonry.Rocks.Length), hammer, 0, ItemIds.Mortar, chisel) is null, "Gestein nicht gemischt");
             Assert.True(Masonry.RockOf(Masonry.Ashlar(i)) == i && Masonry.RockOf((ushort)(Masonry.Polished(i) + 1)) == i && !Masonry.IsPolished(Masonry.Ashlar(i)) && Masonry.IsPolished(Masonry.Polished(i)), "Gestein zur Kennung");
         }
         ushort chunk = ItemIds.StoneChunk;

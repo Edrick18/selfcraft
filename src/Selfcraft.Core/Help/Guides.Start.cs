@@ -232,7 +232,7 @@ public static partial class Lexicon
             P.Text("Vom leeren Gepäck zu Werkzeug, Feuer und Essen. Die Reihenfolge ist ein Vorschlag."),
             P.Heading("1. Sammeln"),
             P.List(
-                "Im Wald liegen lose Stöcke, an vielen Stellen lose Steine und loser Feuerstein. Mit der linken Taste abbauen und darüberlaufen.",
+                "Im Wald liegen lose Stöcke, an vielen Stellen lose Steine und loser Feuerstein. Die rechte Taste hebt sie auf.",
                 "Reife Beeren: rechte Maustaste auf den Strauch halten."),
             P.Show(ItemIds.Stick, ItemIds.Flint, ItemIds.StoneChunk, ItemIds.Berries),
             P.Heading("2. Messer und Beil"),

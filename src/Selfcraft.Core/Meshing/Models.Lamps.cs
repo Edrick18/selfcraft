@@ -162,7 +162,7 @@ public static partial class Models
                 Slab(list, 2, 7, 13, 14, 8, 14, metal);
                 Slab(list, 2, 7, 3, 3, 8, 13, metal);
                 Slab(list, 13, 7, 3, 14, 8, 13, metal);
-                foreach (var (x, z) in ChandelierCandles) Candle(list, x, 8, z, 3, 1.6f);
+                foreach (var (x, z) in ChandelierCandles.Take(Lamps.CandlesOn(id))) Candle(list, x, 8, z, 3, 1.6f);
                 break;
 
             case ("reflector_lamp", _):
@@ -226,7 +226,8 @@ public static partial class Models
         return mount == Mount.Wall ? TurnBoxes(facing, list) : list;
     }
 
-    private static readonly (float X, float Z)[] ChandelierCandles = [(8, 2.5f), (13.5f, 8), (8, 13.5f), (2.5f, 8)];
+    private static readonly (float X, float Z)[] ChandelierCandles = // erst die vier Speichenenden, dann die Ecken des Reifs
+        [(8, 2.5f), (13.5f, 8), (8, 13.5f), (2.5f, 8), (2.5f, 2.5f), (13.5f, 2.5f), (13.5f, 13.5f), (2.5f, 13.5f)];
 
     /// <summary>
     /// Form des Gegenstands in der Hand und am Boden: die ganze Lampe in die Mitte gerückt und, weil die meisten schmal und niedrig sind,
@@ -300,7 +301,7 @@ public static partial class Models
                 Mount.Wall => [Spot(8, 7.3f, 5)],
                 _ => [Spot(8, 8.3f, 8)],
             },
-            "chandelier" => [.. ChandelierCandles.Select(c => Spot(c.X, 11.7f, c.Z))],
+            "chandelier" => [.. ChandelierCandles.Take(Lamps.CandlesOn(id)).Select(c => Spot(c.X, 11.7f, c.Z))],
             "reflector_lamp" => [Spot(8, 8.9f, 5.8f, 2.2f, 4)],
             "clockwork_lamp" => [Spot(8, 10.3f, 8, 2, 3.2f)],
             "miner_lamp" => mount switch

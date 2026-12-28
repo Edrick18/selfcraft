@@ -9,7 +9,7 @@ public enum BoatKind : byte
     Raft = 0,      // Floß (Steinzeit)
     RowBoat = 1,   // Ruderboot (Kupfer)
     Barge = 2,     // Lastkahn (Bronze)
-    SailBoat = 3,  // Segelboot (Eisen)
+    SailBoat = 3,  // Segelboot (Kupfer: die Säge für die Bretter)
     Trawler = 4,   // Fischkutter (Mechanik)
     Steamer = 5,   // Dampfboot (Industrie)
     Electric = 6,  // Elektroboot (Strom)
@@ -111,13 +111,14 @@ public static class Boats
             Storage = 36,
             Steps = [new("Spanten", Recipes.AnyLog, 6), new("Planken", Recipes.AnyBoard, 96, Boards.PerBlock), new("Abdichten", ItemIds.Tallow, 4), new("Riemen", ItemIds.Paddle, 2)],
         },
-        new(BoatKind.SailBoat, "Segelboot", Epoch.Iron, BoatDrive.Sail, 2.75, 0.95, 0.9, 0.42, 8.5, 1.0, 3.2)
+        new(BoatKind.SailBoat, "Segelboot", Epoch.Copper, BoatDrive.Sail, 2.75, 0.95, 0.9, 0.42, 8.5, 1.0, 3.2) // ohne Metall, nur die Bretter brauchen die Säge
         {
             Seats = [new(0, 0.65, 1.75), new(-0.54, 0.35, 0.1), new(0.54, 0.35, 0.1), new(0, 0.35, -1.6)], // wer steuert, sieht über die anderen hinweg
             Crow = new Vec3d(0.15, 5.45, -0.625), // auf der Saling, über dem Mast geht der Blick frei
             Storage = 12,
-            Steps = [new("Spanten", Recipes.AnyLog, 6), new("Planken", Recipes.AnyBoard, 96, Boards.PerBlock), new("Abdichten", ItemIds.Tallow, 4), new("Mast", Recipes.AnyLog, 4),
-                new("Tauwerk", ItemIds.Cordage, 12), new("Segel", ItemIds.Sailcloth, 4)],
+            // Vintage Story (Segelboot): 298 Bretter, 45 Stützbalken (hier als 15 Stämme in Spanten und Mast), 27 Seile und 21 Leinen
+            Steps = [new("Spanten", Recipes.AnyLog, 9), new("Planken", Recipes.AnyBoard, 298, 10), new("Abdichten", ItemIds.Tallow, 4), new("Mast", Recipes.AnyLog, 6),
+                new("Tauwerk", ItemIds.Rope, 27, 3), new("Segel", ItemIds.Linen, 21, 3)],
         },
         new(BoatKind.Trawler, "Fischkutter", Epoch.Mechanics, BoatDrive.Sail, 3.25, 1.2, 1.1, 0.5, 7.0, 0.8, 3.6)
         {

@@ -395,11 +395,13 @@ public sealed partial class GameServer
         if (!ClaimAllows(s, pos, Content.ClaimRight.All)) UseOnly(s, pos, id, sneak); // fremdes Land: nur benutzen (Content/Protection)
         else if (ProtectionUse(s.Id, pos, id, sneak)) { } // Lot und Winkel, Vorhängeschloss: vor allem, was der Block selbst täte
         else if (UseBag(s, pos, id, sneak)) { } // Tasche hinstellen, öffnen, aufnehmen (GameServer.Bags.cs)
+        else if (!sneak && BlockRegistry.IsLoose(id)) PickUpLoose(s, pos, id);
         else if (UseContent(s, pos, id, sneak)) { } // Inhaltspakete (GameServer.Content.cs)
         else if (ArmorStands.Is(id)) UseArmorStand(s, pos, id); // Rüstungs-Baukasten: vor allem, was mit dem Ding in der Hand sonst geschähe
         else if (UseLadder(s, pos, id)) { } // Leiter mit Leiter verlängern
         else if (UseConstruct(s, pos, id)) { } // Konstruktionsblock: das Kabel mit leerer Hand herausnehmen
         else if (UseHolder(s, pos, id)) { } // Fackelhalter (vor allem anderen: mit anderen Dingen in der Hand geschieht dort nichts)
+        else if (UseChandelier(s, pos, id)) { } // Radleuchter: Kerzen einstecken
         else if (UseQuench(s, pos, id)) { } // Heißes in Wasser tauchen (GameServer.Quench.cs), nur mit einem heißen Stück in der Hand
         else if (UseModern(s, pos, id, sneak)) { } // Moderne (GameServer.Modern.cs)
         else if (UseIceVessel(s, pos, id, sneak)) { } // Fass und Eimer mit Eis (GameServer.IceVessels.cs)
@@ -453,6 +455,17 @@ public sealed partial class GameServer
         else if (UseLayDown(s, pos, id, sneak)) { } // hinlegen, was in der Hand ist (GameServer.GroundPiles.cs), ebenso
         else if (BlockRegistry.TerminalTier(id) > 0) OpenTerminal(s, pos);
         else if (ContainerRules.KindOf(id) != ContainerKind.None) UseContainer(s, pos);
+    }
+
+    /// <summary>Lose Steine, Stöcke, Feuerstein und Erzbrocken hebt der Rechtsklick auf (Vintage Story: RightClickPickup).</summary>
+    private void PickUpLoose(PlayerSession s, BlockPos pos, ushort id)
+    {
+        var found = BlockDrops.Roll(id, null, _rng);
+        TakeBlock(pos, id, null, gives: false);
+        EmitSound(Sound.Pluck, pos.Center);
+        foreach (var stack in found) GiveOrDrop(s, stack, pos.Center, send: false);
+        SendInventory(s);
+        DropStanding(pos, id);
     }
 
     private void HandleDrop(PlayerSession s, DropItemMsg m)

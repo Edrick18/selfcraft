@@ -150,6 +150,12 @@ public static class StoneAgeMaterials
             // Paket Erze: vulkanisches Glas aus Basalt, klopft sich wie Feuerstein und hält etwas länger (Vintage Story: Messer 160 gegen 130)
             Stuff = StoneAgeStuff.Obsidian, Key = "obsidian", Name = "Obsidian", Speed = 1.1f, Damage = 1.15f, Durability = 1.23,
             Color = (38, 34, 46), Edge = (108, 100, 134), FirstId = 1603, ArrowDamage = -0.25f, SpearThrow = 4.25f, ArrowBreak = (0.35, 0.12),
+            // Tempo und Haltbarkeit wie in Vintage Story (axe-stone, shovel, knife, spear)
+            Fixed = new Dictionary<StoneAgeForm, StoneAgeValues>
+            {
+                [StoneAgeForm.Knife] = new(1.4f, 1.25f, 160), [StoneAgeForm.Axe] = new(3.5f, 1.5f, 90),
+                [StoneAgeForm.Shovel] = new(3f, 1.25f, 100), [StoneAgeForm.Spear] = new(1f, 2.25f, 45),
+            },
         },
     ];
 
@@ -176,7 +182,9 @@ public static class StoneAgeMaterials
         float damage = fix ? f.Damage : (float)System.Math.Round(s.Damage * m.Damage * 4) / 4;
         int lasts = fix ? f.Durability : (int)System.Math.Round(s.Durability * m.Durability);
         // Alle Steinzeitwerkzeuge haben Stufe 1: zum Schmieden und für den vollen Sichelertrag braucht es Metall
-        return new ToolInfo(s.Kind, speed, lasts + (boneHandle ? s.BoneHandle : 0), damage, s.Reach, Form: s.Form) { Blow = f.Blow ?? s.Blow };
+        // Beile an Laub wie in Vintage Story (axe-stone.json): Feuerstein 1,6, Obsidian 2,4, Stein 1,7
+        float leaves = s.Kind != ToolKind.Axe ? 0 : m.Stuff switch { StoneAgeStuff.Flint => 1.6f, StoneAgeStuff.Obsidian => 2.4f, _ => 1.7f };
+        return new ToolInfo(s.Kind, speed, lasts + (boneHandle ? s.BoneHandle : 0), damage, s.Reach, Form: s.Form) { Blow = f.Blow ?? s.Blow, LeafSpeed = leaves };
     }
 
     /// <summary>Werkzeugwerte eines Teils; null, wenn er kein Werkzeug ist.</summary>

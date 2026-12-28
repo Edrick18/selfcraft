@@ -49,7 +49,8 @@ public static class ChromiteTests
             bool strong = item.Tool!.Tier >= 5 && BlockDrops.Suits(def, item.Tool);
             Assert.Equal(strong, double.IsFinite(BlockDrops.BreakSeconds(def, item.Tool)), item.Name);
             var drops = BlockDrops.Roll(def.Id, item.Tool, new Random(1));
-            Assert.True(strong ? drops.SequenceEqual([new ItemStack(ItemIds.ChromiteLump, 1)]) : drops.Count == 0, $"{item.Name}: {(strong ? "genau ein Klumpen" : "nichts")}");
+            // Vintage Story: im Schnitt 1,25 Klumpen je Erzblock
+            Assert.True(strong ? drops is [{ Id: ItemIds.ChromiteLump, Count: 1 or 2 }] : drops.Count == 0, $"{item.Name}: {(strong ? "ein oder zwei Klumpen" : "nichts")}");
         }
         foreach (ushort tool in new[] { Pick(Metal.Steel), ItemIds.PowerDrill })
             Assert.True(double.IsFinite(BlockDrops.BreakSeconds(def, ItemRegistry.Tool(tool))), $"{ItemRegistry.Get(tool).Name} kommt durch");
@@ -86,7 +87,8 @@ public static class ChromiteTests
                 a.RequestBreak(marker); // geht von Hand: Ist das Laub weg, hat der Server auch den Schlag davor bearbeitet
                 Assert.Eventually(() => a.World.GetBlock(marker) == BlockIds.Air, Pump, $"{metal}: bearbeitet");
                 Assert.Equal(metal == Metal.Steel ? BlockIds.Air : Minerals.ChromiteOre, a.World.GetBlock(ore), $"Chromerz mit {metal}");
-                Assert.Equal(metal == Metal.Steel ? 1 : 0, (int)a.Inventory[sel].Data, $"{metal}: Verschleiß");
+                // das Laub zum Merken kostet wie jeder abgebaute Block einen Punkt, der Abpraller nichts (die Anzeige kommt mit dem Schlag am Laub)
+                Assert.Eventually(() => a.Inventory[sel].Data == (metal == Metal.Steel ? 2 : 1), Pump, $"{metal}: Verschleiß {a.Inventory[sel].Data}");
             }
         }
         finally { try { Directory.Delete(dir, true); } catch { } }

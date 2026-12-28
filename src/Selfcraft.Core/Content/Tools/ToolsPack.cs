@@ -118,18 +118,17 @@ public sealed class ToolsPack : ContentPack
     public override IEnumerable<Recipe> Recipes()
     {
         ushort board = global::Selfcraft.Core.Items.Recipes.AnyBoard, stick = ItemIds.Stick, nails = global::Selfcraft.Core.Items.Recipes.AnyNails;
-        yield return new Recipe(GrindstoneRecipe, new ItemStack(ToolItems.Grindstone, 1), [BlockIds.Sandstone], ToolKind.Chisel) { Shape = "T/#" };
-        yield return new Recipe(GrindstoneClayRecipe, new ItemStack(ToolItems.Grindstone, 1), [Rocks.Claystone], ToolKind.Chisel) { Shape = "T/#" };
+        // Vintage Story (grindstone.json): Schleifstein mit Hammer und Meißel, Schleifrad mit Hammer und Säge
+        yield return new Recipe(GrindstoneRecipe, new ItemStack(ToolItems.Grindstone, 1), [BlockIds.Sandstone], ToolKind.Hammer) { More = [ToolKind.Chisel], Shape = "TT/_#" };
+        yield return new Recipe(GrindstoneClayRecipe, new ItemStack(ToolItems.Grindstone, 1), [Rocks.Claystone], ToolKind.Hammer) { More = [ToolKind.Chisel], Shape = "TT/_#" };
         yield return new Recipe(WheelRecipe, new ItemStack(ToolItems.Wheel, 1), [ToolItems.Grindstone, board, BlockIds.Axle, board, board, nails, board],
-            ToolKind.Hammer) { Shape = "T#_/###/###", Amounts = [1, 4, 1, 4, 4, 2, 4] };
+            ToolKind.Hammer) { More = [ToolKind.Saw], Shape = "T#T/###/###", Amounts = [1, 4, 1, 4, 4, 2, 4] };
         yield return new Recipe(GrunterRecipe, new ItemStack(ToolItems.WormGrunter, 1), [stick], ToolKind.Knife) { Shape = "T#" };
         yield return new Recipe(PlumbRecipe, new ItemStack(ToolItems.PlumbAndSquare, 1), [stick, ItemIds.Cordage, stick, ItemIds.StoneChunk])
             { Shape = "_#_/_##/#__" };
     }
 
-    public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(4, [ToolItems.Grindstone]), (1, [ToolItems.Wheel])];
-
-    public override IEnumerable<ushort> WholeStacks() => [ToolItems.PlumbAndSquare];
+    public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(4, [ToolItems.Grindstone]), (1, [ToolItems.Wheel, ToolItems.PlumbAndSquare])]; // Lot und Winkel: Vintage Story
 
     // ---------------- Erklärungen ----------------
 

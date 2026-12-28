@@ -54,7 +54,7 @@ public sealed class BlastingPack : ContentPack
         yield return new Recipe(FirstRecipe + 1, new ItemStack(Bombs.Block(BombKind.Ore), 8), [cord, powder, linen]) { Shape = "#/#/#", Amounts = [1, 4, 1] };
         yield return new Recipe(FirstRecipe + 2, new ItemStack(Bombs.Block(BombKind.Stone), 8), [cord, powder, oxide, linen]) { Shape = "##/##", Amounts = [1, 4, 8, 1] };
         yield return new Recipe(FirstRecipe + 3, new ItemStack(Bombs.Block(BombKind.Scrap), 8), [cord, global::Selfcraft.Core.Items.Recipes.AnyNails, powder, oxide, linen])
-        { Shape = "_#_/###/_#_", Amounts = [1, 4, 4, 8, 1] };
+        { Shape = "_#_/###/_#_", Amounts = [1, 8, 4, 8, 1] };
     }
 
     public override IEnumerable<ushort> WholeStacks() =>

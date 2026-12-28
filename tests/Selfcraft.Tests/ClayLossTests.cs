@@ -15,29 +15,33 @@ namespace Selfcraft.Tests;
 /// </summary>
 public static class ClayLossTests
 {
-    /// <summary>Vier Ziegel aus blauem Ton: zwei Schichten zu je 96 Würfeln, zusammen 8 Klumpen.</summary>
-    private static WorkRecipe Brick => Workpieces.Making(ItemIds.RawBrick).Single();
+    /// <summary>Messerform aus blauem Ton: zwei Schichten, die untere 140 Würfel, die obere hat den Hohlraum (18).</summary>
+    private static WorkRecipe Brick => Workpieces.Making(Metals.RawMold(MoldShape.Knife)).Single();
+
+    private static int InTemplate(int layer) => Enumerable.Range(0, 256).Count(i => Brick.At(i % 16, i / 16, layer));
+
+    private static ushort Made => Metals.RawMold(MoldShape.Knife);
 
     [Test]
-    public static void CopyingALayerUsesOnlyPaidClay() => Form(5, (server, a, spot, pump) =>
+    public static void CopyingALayerUsesOnlyPaidClay() => Form(7, (server, a, spot, pump) =>
     {
         AddTemplate(a, spot, 0);
-        Assert.Eventually(() => Placed(a, spot, 0) == 96 && a.Inventory.CountOf(ItemIds.ClayBall) == 1, pump, "unterste Schicht aus vier Klumpen");
+        Assert.Eventually(() => Placed(a, spot, 0) == 140 && a.Inventory.CountOf(ItemIds.ClayBall) == 1, pump, "unterste Schicht aus sechs Klumpen");
         a.WorkAction(spot, WorkActionKind.CopyLayer, c: 1);
         Assert.Eventually(() => Placed(a, spot, 1) == 4, pump, "je Klick 4 Würfel");
         Assert.Equal(1, a.Inventory.CountOf(ItemIds.ClayBall), "sie lagen noch bereit");
-        // Weiter geklickt: 25 aus dem letzten Klumpen, mehr gibt es nicht
+        // Weiter geklickt: die 10 übrigen und 25 aus dem letzten Klumpen, mehr gibt es nicht
         for (int i = 0; i < 9; i++) a.WorkAction(spot, WorkActionKind.CopyLayer, c: 1);
-        Assert.Eventually(() => Placed(a, spot, 1) == 29 && a.Inventory.CountOf(ItemIds.ClayBall) == 0, pump, "nur bezahlte Würfel übertragen");
+        Assert.Eventually(() => Placed(a, spot, 1) == 35 && a.Inventory.CountOf(ItemIds.ClayBall) == 0, pump, "nur bezahlte Würfel übertragen");
         Assert.Equal(0, server.WorkpieceAt(spot)!.ClayVoxels, "nichts liegt mehr bereit");
         a.RequestBreak(spot);
-        Assert.Eventually(() => !a.Workpieces.ContainsKey(spot) && AllClay(a) == 5, pump, "genau die bezahlten fünf Klumpen zurück");
+        Assert.Eventually(() => !a.Workpieces.ContainsKey(spot) && AllClay(a) == 7, pump, "genau die bezahlten sieben Klumpen zurück");
     });
 
     [Test]
     public static void OneBallIsNeverMoreThanTwentyFiveVoxels() => Form(1, (_, a, spot, pump) =>
     {
-        foreach (var (x, y) in new[] { (2, 3), (5, 3), (2, 10) }) a.WorkAction(spot, WorkActionKind.Add, x, y, 0, 3);
+        foreach (var (x, y) in new[] { (2, 4), (5, 4), (2, 10) }) a.WorkAction(spot, WorkActionKind.Add, x, y, 0, 3);
         Assert.Eventually(() => Placed(a, spot, 0) >= 25, pump, "drei Pinselstriche");
         Assert.Equal(25, Placed(a, spot, 0), "ein Klumpen gibt 25 Würfel, nicht 27");
         a.RequestBreak(spot);
@@ -45,17 +49,17 @@ public static class ClayLossTests
     });
 
     [Test]
-    public static void SpareClayComesBackWhenThePieceIsDone() => Form(10, (_, a, spot, pump) =>
+    public static void SpareClayComesBackWhenThePieceIsDone() => Form(14, (_, a, spot, pump) =>
     {
-        // In der letzten Schicht 50 Würfel zwischen die Ziegel setzen (zwei Klumpen), die Vorlage füllen (acht Klumpen) und das Überzählige wieder wegnehmen
-        var extra = Enumerable.Range(0, 256).Select(i => (X: i % 16, Y: i / 16)).Where(c => !Brick.At(c.X, c.Y, 1) && Brick.Area(1).Has(c.X, c.Y)).Take(50).ToList();
+        // In der letzten Schicht den Hohlraum mit 18 Würfeln füllen, die Vorlage füllen und das Überzählige wieder wegnehmen
+        var extra = Enumerable.Range(0, 256).Select(i => (X: i % 16, Y: i / 16)).Where(c => !Brick.At(c.X, c.Y, 1) && Brick.Area(1).Has(c.X, c.Y)).ToList();
         AddTemplate(a, spot, 0);
         foreach (var (x, y) in extra) a.WorkAction(spot, WorkActionKind.Add, x, y, 1, 1);
         AddTemplate(a, spot, 1);
-        Assert.Eventually(() => Placed(a, spot, 0) == 96 && Placed(a, spot, 1) == 146 && a.Inventory.CountOf(ItemIds.ClayBall) == 0, pump, "zehn Klumpen verbaut");
+        Assert.Eventually(() => Placed(a, spot, 0) == 140 && Placed(a, spot, 1) == InTemplate(1) + extra.Count && a.Inventory.CountOf(ItemIds.ClayBall) == 2, pump, "zwölf Klumpen verbaut");
         foreach (var (x, y) in extra) a.WorkAction(spot, WorkActionKind.Remove, x, y, 1, 1);
-        Assert.Eventually(() => !a.Workpieces.ContainsKey(spot) && a.Inventory.CountOf(ItemIds.RawBrick) == 4, pump, "Ziegel fertig");
-        Assert.Equal(10 - Brick.Cost, a.Inventory.CountOf(ItemIds.ClayBall), "zwei ganze Klumpen kommen zurück");
+        Assert.Eventually(() => !a.Workpieces.ContainsKey(spot) && a.Inventory.CountOf(Made) == 1, pump, "Messerform fertig");
+        Assert.Equal(14 - Brick.Cost, a.Inventory.CountOf(ItemIds.ClayBall), "der ganze Klumpen aus dem Überzähligen kommt zurück");
     });
 
     [Test]
@@ -158,7 +162,7 @@ public static class ClayLossTests
         finally { Directory.Delete(dir, true); }
     }
 
-    /// <summary>Ton in die Hand, auf Granit legen und die Ziegelform wählen.</summary>
+    /// <summary>Ton in die Hand, auf Granit legen und die Messerform wählen.</summary>
     private static BlockPos LayClay(GameServer server, GameClient a, Action pump, int balls)
     {
         var feet = a.StartPosition.ToBlockPos();

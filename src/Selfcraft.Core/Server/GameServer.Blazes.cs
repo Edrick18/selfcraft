@@ -60,7 +60,6 @@ public sealed partial class GameServer
             if (fuel is { } burnt) BurnAway(burnt);
         }
         WakeFromSmoke();
-        BurnWhoStandsInFlames();
     }
 
     /// <summary>Greift die Flamme an <paramref name="from"/> in dieser Sekunde über? Sie sucht sich etwas Brennbares ringsum, nach oben zwei weit.</summary>
@@ -209,21 +208,34 @@ public sealed partial class GameServer
             if (s.SleepPos is not null && _blazes.Keys.Any(p => (p.Center - s.Position).Length < FireRules.BlazeWakes)) WakePlayer(s, "Es brennt! Du schreckst hoch.");
     }
 
-    private void BurnWhoStandsInFlames()
+    /// <summary>Einmal je Sekunde: Wer in Flammen oder in einer brennenden Feuerstelle steht, verbrennt sich.</summary>
+    private void BurnWhoStandsInFire()
     {
-        if (_blazes.Count == 0) return;
         foreach (var s in _players.Values.ToList())
-            if (!s.Dead && !s.Carried && InFlames(s.Position, PlayerBody.HalfWidth, PlayerBody.Height) is not null) HurtPlayer(s, FireRules.BlazeDamage, DamageCause.Fire);
+            if (!s.Dead && !s.Carried && BurningAt(s.Position, PlayerBody.HalfWidth, PlayerBody.Height) is { } heat) HurtPlayer(s, heat.Damage, DamageCause.Fire);
         foreach (var e in _entities.All.ToList())
         {
-            if (e.Def is not { } def || e.Brain is not { } b || e.Removed || InFlames(e.Body.Position, def.HalfWidth, def.Height) is not { } flame) continue;
+            if (e.Def is not { } def || e.Brain is not { } b || e.Removed || BurningAt(e.Body.Position, def.HalfWidth, def.Height) is not { } fire) continue;
             if (b.Sleep > 0 || b.Doze > 0) WakeCreature(e, b);
-            e.Health -= FireRules.BlazeDamage;
+            e.Health -= fire.Damage;
             TellHurt(e);
             b.FleeTime = 4;
-            b.FleeFrom = flame.Center;
+            b.FleeFrom = fire.From.Center;
             if (e.Health <= 0) CreatureDies(e, def);
         }
+    }
+
+    /// <summary>Woran ein Körper sich gerade verbrennt, sonst null.</summary>
+    private (BlockPos From, float Damage)? BurningAt(Vec3d feet, double half, double height)
+    {
+        if (_blazes.Count > 0 && InFlames(feet, half, height) is { } flame) return (flame, FireRules.BlazeDamage);
+        // die Feuerstelle hat keinen Körper: man steht mit den Füßen in ihr
+        int y = (int)System.Math.Floor(feet.Y);
+        if (feet.Y - y >= FireRules.FirepitHeight) return null;
+        for (int z = (int)System.Math.Floor(feet.Z - half); z <= (int)System.Math.Floor(feet.Z + half); z++)
+        for (int x = (int)System.Math.Floor(feet.X - half); x <= (int)System.Math.Floor(feet.X + half); x++)
+            if (_world.IsLoaded(x, y, z) && _world.GetBlock(x, y, z) == BlockIds.CampfireLit) return (new BlockPos(x, y, z), FireRules.FirepitDamage);
+        return null;
     }
 
     /// <summary>Die Flamme, in der ein Körper steht, sonst null.</summary>

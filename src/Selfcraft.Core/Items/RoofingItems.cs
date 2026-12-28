@@ -18,7 +18,7 @@ public static class RoofingItems
     public const int ShingleRecipe = 2200, SlateRecipe = 2201, RoofRecipes = 2210;
 
     /// <summary>So viele Schindeln gibt ein Stamm, so viele Platten ein Block Schiefer (vorläufig).</summary>
-    public const int ShinglesPerLog = 12, PlatesPerSlate = 12;
+    public const int ShinglesPerLog = 12, PlatesPerSlate = 3; // ein Block Schiefer gibt so viele Platten wie in Vintage Story Steine
 
     /// <summary>So viele Dachziegel formt man auf einmal, und so viele passen in eine Brenngrube (vorläufig).</summary>
     public const int TilesFormed = 8, TilesPerPit = 32;
@@ -30,9 +30,9 @@ public static class RoofingItems
     public static readonly (RoofKind Kind, ushort Cover, int Count, ushort Frame, int Wood, int Made)[] Prices =
     [
         (RoofKind.Thatch, ItemIds.DryGrass, ThatchSlope / 4, ItemIds.Stick, 1, 4),
-        (RoofKind.Shingle, ItemIds.WoodShingle, 4, ItemIds.Stick, 1, 4),
+        (RoofKind.Shingle, ItemIds.WoodShingle, 4, ItemIds.Stick, 1, 2), // wie in Vintage Story: ein halber Stamm je Dachstück
         (RoofKind.Tile, ItemIds.RoofTile, 4, Items.Recipes.AnyBoard, 2, 8),
-        (RoofKind.Slate, ItemIds.SlatePlate, 4, Items.Recipes.AnyBoard, 1, 4),
+        (RoofKind.Slate, ItemIds.SlatePlate, 3, Items.Recipes.AnyClay, 1, 2), // wie in Vintage Story: neun Schiefersteine und ein Klumpen Ton
         (RoofKind.Copper, ItemIds.CopperPlate, 1, Items.Recipes.AnyBoard, 1, 4),
         (RoofKind.Sheet, ItemIds.SteelPlate, 1, Items.Recipes.AnyBoard, 1, 4),
         (RoofKind.Earth, Earthen.Packed, 1, ItemIds.Stick, 1, 6),
@@ -63,6 +63,14 @@ public static class RoofingItems
                     { Shape = "_##/###/##_", Amounts = [n, n, n, n, wood, wood, wood] };
                 yield return new(RoofRecipes + 1 + 2 * i, new ItemStack(Roofs.Ridge(kind), made), [cover, cover, cover, cover, frame, frame, frame])
                     { Shape = "_#_/###/###", Amounts = [ThatchRidge / 4, ThatchRidge / 4, ThatchRidge / 4, ThatchRidge / 4, wood, wood, wood] };
+                continue;
+            }
+            if (kind == RoofKind.Slate) // Schiefer liegt in Ton: ein Klumpen statt des Holzes
+            {
+                yield return new(RoofRecipes + 2 * i, new ItemStack(Roofs.Slope(kind), made), [cover, frame, cover, cover])
+                    { Shape = "__#/##_/#__", Amounts = [n, wood, n, n] };
+                yield return new(RoofRecipes + 1 + 2 * i, new ItemStack(Roofs.Ridge(kind), made), [frame, cover, cover, cover])
+                    { Shape = "##_/#_#", Amounts = [wood, n, n, n] };
                 continue;
             }
             // Die Deckung liegt im Raster wie auf dem Dach: schräg hinauf über dem Holz, beim First von beiden Seiten

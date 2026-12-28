@@ -265,8 +265,8 @@ Was am Grund liegt, bleibt {0} Minuten dort wie an Land, gefüllte Taschen läng
 	Whatever lies on the bottom stays there for {0} minutes, just like on land; filled bags stay longer. If you dive after something right away, you can still catch it as it sinks.
 Pflanzen am Wasser
 	Plants by the water
-Rohrkolben und Schilf zeigen dir Süßwasser schon von Weitem. Geschnitten geben sie Schilfhalme für Körbe, Matten und Seile, dazu Trockengras; die Sense mäht mehrere auf einmal.
-	Cattails and reeds show you fresh water from far away. When cut they give reed stalks for baskets, mats and ropes, plus dry grass; the scythe mows several at once.
+Rohrkolben und Schilf zeigen dir Süßwasser schon von Weitem. Geschnitten gibt jede Pflanze einen Schilfhalm für Körbe, Matten und Seile; die Sense mäht mehrere auf einmal.
+	Cattails and reeds show you fresh water from far away. When cut, every plant gives one reed stalk for baskets, mats and ropes; the scythe mows several at once.
 Seggen und Froschlöffel wachsen am Rand, mit den Füßen im Wasser. Auch Seggen geben Trockengras.
 	Sedges and water plantain grow at the edge with their feet in the water. Sedges give dry grass too.
 Seerosen und Teichrosen wachsen nur auf stillem Wasser, das nicht zu kalt ist.
@@ -285,6 +285,8 @@ Was er gibt
 	What it gives
 am Meeresstrand
 	on sea beaches
+Muscheln, in der Mühle je 2 Kalk
+	Shells, 2 lime each in the mill
 Kiesel und Geröll
 	Pebbles and rubble
 am Ufer und unter Felswänden

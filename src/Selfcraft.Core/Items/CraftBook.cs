@@ -56,7 +56,7 @@ public static class CraftBook
             more = false;
             foreach (var r in All)
             {
-                if (known[r.Output] || r.Recipe.Tool != ToolKind.None && !tools.Contains(r.Recipe.Tool)) continue;
+                if (known[r.Output] || !r.Recipe.Tools.All(tools.Contains)) continue;
                 bool ok = true;
                 foreach (var n in r.Needs)
                 {

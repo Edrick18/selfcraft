@@ -455,8 +455,8 @@ Vom leeren Gepäck zu Werkzeug, Feuer und Essen. Die Reihenfolge ist ein Vorschl
 	From empty pockets to tools, fire and food. The order is only a suggestion.
 1. Sammeln
 	1. Gathering
-Im Wald liegen lose Stöcke, an vielen Stellen lose Steine und loser Feuerstein. Mit der linken Taste abbauen und darüberlaufen.
-	Loose sticks lie in the forest, and loose stones and flint can be found in many places. Break them with the left mouse button and walk over them.
+Im Wald liegen lose Stöcke, an vielen Stellen lose Steine und loser Feuerstein. Die rechte Taste hebt sie auf.
+	Loose sticks lie in the forest, and loose stones and flint can be found in many places. The right mouse button picks them up.
 Reife Beeren: rechte Maustaste auf den Strauch halten.
 	Ripe berries: hold the right mouse button on the bush.
 2. Messer und Beil

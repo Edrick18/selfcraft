@@ -50,8 +50,8 @@ public sealed class ThrownPack : ContentPack
         yield return new Recipe(FirstRecipe + 7, new ItemStack(ThrownItems.Ratlines, 1), [rope, rope, rope, rope, rope, rope, rope])
         { Shape = "#_#/###/#_#", Amounts = [2, 2, 2, 2, 2, 2, 2] };
         for (int i = 0; i < Rocks.All.Length; i++) // jedes Gestein gibt den Steinanker
-            yield return new Recipe(FirstRecipe + 10 + i, new ItemStack(ThrownItems.StoneAnchor, 1), [rope, rope, Rocks.All[i], rope, ItemIds.Firewood, rope], ToolKind.Chisel)
-            { Shape = "T##/_##/_##", Amounts = [3, 3, 1, 3, 2, 3] };
+            yield return new Recipe(FirstRecipe + 10 + i, new ItemStack(ThrownItems.StoneAnchor, 1), [rope, rope, Rocks.All[i], rope, ItemIds.Firewood, rope], ToolKind.Hammer)
+            { More = [ToolKind.Chisel], Shape = "T##/T##/_##", Amounts = [3, 3, 1, 3, 2, 3] };
     }
 
     public override IEnumerable<(int Size, ushort[] Items)> StackRows() =>

@@ -222,9 +222,7 @@ public static partial class Workpieces
         // Die Formen selbst stehen in Workpieces.Forms.cs; hier nur, in welcher Reihenfolge sie zählen
         yield return Make(WorkKind.Clay, ItemIds.RawVessel, 1, 0, MaxLayers, Middle(StorageVessel, 12, 12));
         // Die Waschpfanne ist seit Vintage-Treue 7, Teil 2 aus Holz (Stamm und Messer im Raster), wie in Vintage Story
-        // Vier Ziegel, zwei Schichten hoch
-        yield return Make(WorkKind.Clay, ItemIds.RawBrick, 4, 2, 2, (x, y, _) =>
-            (x is >= 1 and <= 6 || x is >= 9 and <= 14) && (y is >= 2 and <= 5 || y is >= 9 and <= 12));
+        id++; // Ziegel legt man wie in Vintage Story im Raster (4 Ton = 1), geformt werden sie nicht; die Nummer bleibt frei
         // Gussformen: volle Platte, darauf ein Rahmen mit dem Hohlraum der Form
         foreach (MoldShape s in Enum.GetValues<MoldShape>())
         {
@@ -240,9 +238,7 @@ public static partial class Workpieces
         // Hinten angehängt, damit gespeicherte Werkstücke ihre Vorlage behalten.
         foreach (FlintHead h in Enum.GetValues<FlintHead>())
             yield return Make(WorkKind.StoneKnapping, ItemRegistry.StoneHead(h), 1, 1, 1, (x, y, _) => HeadCell(h, x, y));
-        // Vintage-Treue 6, Teil 3: vier Feuerziegel aus Feuerton, dieselbe Form wie die Tonziegel (hinten angehängt, Vorlagen-IDs bleiben)
-        yield return Make(WorkKind.FireClay, ItemIds.RawFireBrick, 4, 2, 2, (x, y, _) =>
-            (x is >= 1 and <= 6 || x is >= 9 and <= 14) && (y is >= 2 and <= 5 || y is >= 9 and <= 12));
+        id++; // wie oben: die frühere Vorlage der Feuerziegel, die Nummer bleibt frei
         yield return Make(WorkKind.Clay, ItemIds.RawOilLamp, 1, 0, 3, Middle(OilLamp, 5, 7));
         yield return Make(WorkKind.Clay, ItemIds.RawAnvilMold, 1, 0, 11, Middle(AnvilMold, 12, 16));
         // Hochofen-Weg B, Teil 3: Formen für Gusseisen (Topf, Zahnrad, Rohr), Platte und zwei Lagen Rand um den Hohlraum. Maße vorläufig.

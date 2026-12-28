@@ -395,7 +395,7 @@ public static class DraftWorksTests
         ushort magnetite = OreLumps.Of(Minerals.Block(OreVariant.Magnetite, OreGrade.Bountiful)), limonite = OreLumps.Of(Minerals.Block(OreVariant.Limonite, OreGrade.Poor));
         g.Server.PutInContainerForTest(above, 0, S(magnetite, 2));
         int Chunks(ushort id) => g.Server.ContainerSlotsForTest(chest).Where(s => s.Id == id).Sum(s => s.Count);
-        g.Wait(() => Chunks(ItemIds.MagnetiteChunk) == 16, "zwei Klumpen werden zu sechzehn Magnetitbrocken in der Truhe", 25);
+        g.Wait(() => Chunks(ItemIds.MagnetiteChunk) == 14, "zwei Klumpen werden zu vierzehn Magnetitbrocken in der Truhe", 25);
         g.Server.DropItemForTest(new Vec3d(chute.X + 0.5, chute.Y + 1.1, chute.Z + 0.6), S(limonite, 2));
         g.Wait(() => Chunks(ItemIds.LimoniteChunk) == 4, "und vier Limonitbrocken", 25);
         Assert.True(g.Server.ContainerSlotsForTest(foot.Offset(0, 1, 0)).Length == 2, "die obere Hälfte zeigt auf denselben Trog");

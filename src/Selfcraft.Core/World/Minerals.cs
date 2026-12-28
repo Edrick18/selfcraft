@@ -42,10 +42,10 @@ public static class Minerals
     public const ushort Pyrite0 = BlockIds.MineralsFrom + 24, Galena0 = BlockIds.MineralsFrom + 28, Cerussite0 = BlockIds.MineralsFrom + 32,
         LoosePyrite = BlockIds.MineralsFrom + 36, LooseCerussite = BlockIds.MineralsFrom + 37;
 
-    /// <summary>So viele Brocken gibt ein Block Zinkblende, Wismutglanz oder Chromerz: die Mittel aus Vintage Story (sie haben keine Güten).</summary>
-    public const int ZincLumps = 5, BismuthLumps = 6, ChromiteLumps = 5;
+    /// <summary>So viele Brocken gibt ein Block Zinkblende, Wismutglanz oder Chromerz: das Mittel der vier Güten aus Vintage Story (bei uns ohne Güten).</summary>
+    public const int ZincLumps = 5, BismuthLumps = 5, ChromiteLumps = 5;
 
-    /// <summary>Magnetit gibt je Block so viele Brocken mehr als Hämatit derselben Güte, Limonit so viele weniger (vorläufig, Claude).</summary>
+    /// <summary>Magnetit und Limonit geben je Block so viele Brocken weniger als Hämatit derselben Güte (Vintage Story).</summary>
     public const int VariantNuggets = 1;
 
     // Kacheln der Gruppe: 0–15 und 23 Erz im grauen Stein, 16–22 Bruchflächen der Brocken, 24–54 jedes Erz ohne Gestein (Auflage, siehe Cover), 55–63 weitere
@@ -67,9 +67,9 @@ public static class Minerals
     private static readonly (string Key, string Name, float Hardness, int Tier)[] Graded =
         [("malachite", "Malachit", 2.8f, 2), ("limonite", "Limonit", 3.5f, 3), ("magnetite", "Magnetit", 4.2f, 3)];
 
-    /// <summary>Pyrit, Bleiglanz, Weißbleierz: Die Bronzespitzhacke bricht sie wie Eisenerz, Blei braucht man erst für die ersten Feuerwaffen (vorläufig, Claude).</summary>
+    /// <summary>Pyrit und Weißbleierz brechen mit der Bronzespitzhacke wie Eisenerz (vorläufig, Claude), Bleiglanz wie in Vintage Story schon mit Kupfer.</summary>
     private static readonly (string Key, string Name, float Hardness, int Tier)[] Graded2 =
-        [("pyrite", "Pyrit", 3.6f, 3), ("galena", "Bleiglanz", 2.8f, 3), ("cerussite", "Weißbleierz", 2.6f, 3)];
+        [("pyrite", "Pyrit", 3.6f, 3), ("galena", "Bleiglanz", 2.8f, 2), ("cerussite", "Weißbleierz", 2.6f, 3)];
 
     private static readonly (string Key, string Name)[] Grades = [("poor", "Armer"), ("medium", ""), ("rich", "Reicher"), ("bountiful", "Ergiebiger")];
 

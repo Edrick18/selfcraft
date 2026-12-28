@@ -240,6 +240,35 @@ public static partial class Models
     private const float HandCupTop = 8 + 2.5f * HandWare, HandCupFull = 8 + (CupFull - 2.5f) * HandWare;
 
     /// <summary>Töpferware als Block oder im Block: in voller Größe in der Mitte.</summary>
+    /// <summary>Wo die Öllampe an der Wand (Richtung Norden) und unter der Decke sitzt (Pixel).</summary>
+    private const float OilWallY = 5, OilWallZ = 3.5f, OilHungY = 7;
+
+    /// <summary>Öllampe an der Wand auf einem Brettchen oder unter der Decke an zwei Schnüren.</summary>
+    private static ModelBox[] OilMounted(ushort id)
+    {
+        var (mount, facing) = Lamps.OilPlacement(id);
+        var list = new List<ModelBox>();
+        var lamp = Clayware(BlockIds.OilLamp)!;
+        if (mount == Mount.Ceiling)
+        {
+            Place(list, lamp, 8, OilHungY, 8, 1);
+            foreach (float x in (float[])[5.2f, 10.4f]) list.Add(new(x, OilHungY + 2, 7.8f, x + 0.4f, 16, 8.2f, BlockRegistry.TileRope));
+            return [.. list];
+        }
+        Place(list, lamp, 8, OilWallY, OilWallZ, 1);
+        list.Add(new(5.5f, OilWallY - 1, 0, 10.5f, OilWallY, 6, BlockRegistry.TilePlanks)); // das Brettchen und seine Stütze
+        list.Add(new(7.3f, OilWallY - 4, 0, 8.7f, OilWallY - 1, 1.2f, BlockRegistry.TilePlanks));
+        return TurnBoxes(facing, list);
+    }
+
+    /// <summary>Die Flamme auf dem Docht der angebrachten Öllampe.</summary>
+    public static FireSpot OilFlame(ushort id)
+    {
+        var (mount, facing) = Lamps.OilPlacement(id);
+        var (x, z) = mount == Mount.Ceiling ? (8f, 8 + LampNose) : Anvils.Turn(facing, 8, OilWallZ + LampNose);
+        return new FireSpot(FireLook.Flame, x, (mount == Mount.Ceiling ? OilHungY : OilWallY) + LampWick, z, 1.6f, 3, false);
+    }
+
     private static List<ModelBox> WareInBlock(ushort id)
     {
         var list = new List<ModelBox>();

@@ -71,9 +71,8 @@ public sealed class OrchardPack : ContentPack
         { Material = BlockMaterial.Wood, NeedsSupport = true, Box = (6, 0, 6, 10, 13, 10) };
     }
 
-    public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(32, [.. FruitTrees.All.Select(v => OrchardItems.Fruit(v.Kind))])]; // wie Trauben
-
-    public override IEnumerable<ushort> WholeStacks() => [.. FruitTrees.All.Select(v => OrchardItems.Cutting(v.Kind))];
+    public override IEnumerable<ushort> WholeStacks() => // Obst wie in Vintage Story (fruit.json) zu 64
+        [.. FruitTrees.All.Select(v => OrchardItems.Fruit(v.Kind)), .. FruitTrees.All.Select(v => OrchardItems.Cutting(v.Kind))];
 
     public override (double FreshHours, double TransitionHours, double Rot)? Perish(ushort id) => OrchardItems.Perish(id);
 

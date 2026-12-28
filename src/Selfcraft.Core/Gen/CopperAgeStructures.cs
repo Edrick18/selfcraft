@@ -91,7 +91,7 @@ public static class CopperAgeStructures
         s.Box(4, 1, 2, 6, 2, 2, BlockIds.WattleFence);
         s.Box(6, 1, -2, 6, 2, 1, BlockIds.WattleFence);
         s.Box(4, 1, -2, 4, 2, 1, BlockIds.WattleFence);
-        s.Put(5, 1, 0, BlockIds.Trough);
+        s.Put(5, 1, 0, MachineFacings.Make(BlockIds.Trough, c.Rotation)); // der Trog dreht mit
         // vor der Tür: ein Weg aus Kies, ein morsches Regenfass, ein Gefäß
         for (int z = 4; z <= 7; z++) s.PutChance(0.85, 0, 0, z, BlockIds.Gravel, 4);
         s.Put(-3, 1, 5, RuinWrecks.Barrel(c, -3, 1, 5));

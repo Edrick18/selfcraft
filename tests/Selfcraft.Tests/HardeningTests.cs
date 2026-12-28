@@ -39,9 +39,9 @@ public static class HardeningTests
         Assert.True(Hardening.Hardenable(ProspectItems.HammerOf(Metal.Steel)) && !Hardening.Hardenable(ProspectItems.HammerOf(Metal.Copper)), "Geologenhammer");
         foreach (ushort id in new[] { Iron, Steel, ItemIds.IronPlate, ItemIds.SteelPlate, ItemIds.Bloom, ItemIds.WoodTongs, ItemIds.Crossbow, ItemIds.CrankSaw, ItemIds.Stick })
             Assert.True(!Hardening.Hardenable(id) && !Hardening.HoldsHeat(id), ItemRegistry.Get(id).Name);
-        // Wer Hitze in Extra trägt, darf es für nichts anderes brauchen, und liegt einzeln im Feld
+        // Wer Hitze in Extra trägt, darf es für nichts anderes brauchen, und liegt einzeln im Feld; Köpfe zu viert, sie stapeln nur bei gleichem Zustand
         foreach (var d in ItemRegistry.All.Where(d => Hardening.HoldsHeat(d.Id)))
-            Assert.True((d.Tool is not null || Selfcraft.Core.Content.ToolHeads.ToolOf(d.Id) != 0) && ItemRegistry.MaxStack(d.Id) == 1 && !ElectricItems.IsPowered(d.Id) && Heat.CarriesHeat(d.Id), d.Name);
+            Assert.True((d.Tool is not null || Selfcraft.Core.Content.ToolHeads.ToolOf(d.Id) != 0) && ItemRegistry.MaxStack(d.Id) == (Selfcraft.Core.Content.ToolHeads.ToolOf(d.Id) != 0 ? 4 : 1) && !ElectricItems.IsPowered(d.Id) && Heat.CarriesHeat(d.Id), d.Name);
     }
 
     [Test]

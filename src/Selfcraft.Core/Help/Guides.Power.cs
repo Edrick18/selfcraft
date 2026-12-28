@@ -38,11 +38,12 @@ public static partial class Lexicon
                     "Alle Felder, die es überstreicht, müssen frei sein (Luft, Wasser oder Gras)."),
                 LexiconPart.Heading("Wasserrad"),
                 LexiconPart.List(
+                    $"Zuerst die Nabe setzen, dann das Rad in Stufen darauf bauen: {string.Join(", ", Rotors.SmallStages.Select(x => $"{x.Name} {x.Count} {(x.Item == ItemIds.Nails0 ? "Nägel und Bänder" : "Bretter")}{(x.Resin > 0 ? $" und {x.Resin} Harz" : "")}"))}. Dazu mit Brettern oder Nägeln in der Hand auf die Nabe klicken; Harz kommt aus dem Gepäck.",
                     $"Das kleine Rad ist 3 × 3 groß. Jedes Schaufelfeld in fließendem Wasser gibt {Rotors.WaterPowerPerCell} Kraft, höchstens {Rotors.SmallWaterMax}.",
                     "Stehendes Wasser (Quellen, Seen, Meer) treibt nichts an. Ein Fluss schon: ruhig zieht er mit halber Kraft, in einem schnellen Bach mit voller. Wasser fließt auf festem Boden bis zu 7 Blöcke weit und fällt Stufen hinunter.",
                     $"Großes Rad: Rechtsklick mit Brettern auf das kleine Rad baut es in drei Stufen aus: {string.Join(", ", Enumerable.Range(0, Rotors.LargeWheelStages).Select(i => $"{Rotors.StageNames[i]} {Rotors.StagePlanks[i]} Bretter"))}.",
                     $"Fertig ist es 5 × 5 groß. Wieder gibt jedes Schaufelfeld in fließendem Wasser {Rotors.WaterPowerPerCell} Kraft, höchstens {Rotors.LargeWaterMax}. Unfertig gibt es gar keine.",
-                    "Abbauen gibt beim großen Rad etwa 80 % der Bretter zurück."),
+                    "Abbauen gibt die Nabe und etwa 80 % der verbauten Bretter, des Harzes und der Nägel zurück (Nägel als Kupfernägel)."),
                 LexiconPart.Recipes(BlockIds.WaterWheel),
                 LexiconPart.Heading("Windrad"),
                 LexiconPart.List(
@@ -102,7 +103,7 @@ public static partial class Lexicon
                     "Die Zeiten gelten bei voller Kraft."),
                 LexiconPart.Heading("Hammerwerk"),
                 LexiconPart.List(
-                    "Das Hammerwerk steht neben einem Amboss; der Kopf dreht sich beim Setzen selbst zum Amboss. Die Achse läuft quer durch die Nockenwelle (beide Enden gehen).",
+                    "Das Hammerwerk steht neben einem Amboss aus Bronze oder Eisen (der Kupferamboss ist zu weich); der Kopf dreht sich beim Setzen selbst zum Amboss. Die Achse läuft quer durch die Nockenwelle (beide Enden gehen).",
                     "Das Metall legt man glühend auf den Amboss vor dem Kopf.",
                     $"Bei voller Kraft schlägt es {HelveMotion.Cams}-mal je Umdrehung der Welle.",
                     "Luppen werden zu Eisenbarren, Blasenstahl zu Stahlbarren; die Vorlage wählt es selbst. Blech stellt man selbst ein: den ersten glühenden Barren auflegen, „Blech“ wählen und den zweiten nachlegen. Für Kettenringe und Metallplättchen genügt ein Barren mit der passenden Vorlage.",

@@ -1,3 +1,4 @@
+using Selfcraft.Core.Net;
 using Selfcraft.Core.Audio;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
@@ -48,6 +49,26 @@ public sealed partial class GameServer
     /// Ohne Halt fällt eine Wandfackel, Lampe oder ein Fackelhalter herunter (der Halter samt seiner Fackel). Von der hohen Straßenlampe
     /// verschwindet der übrige Teil still: der Gegenstand kommt aus dem abgebauten Teil.
     /// </summary>
+    /// <summary>Am Radleuchter mit einer Kerze in der Hand: die Kerze einstecken (bis <see cref="Lamps.MaxCandles"/>).</summary>
+    private bool UseChandelier(PlayerSession s, BlockPos pos, ushort id)
+    {
+        if (Lamps.Of(id) is not { Key: "chandelier" }) return false;
+        ushort candle = Lamps.ByKey("candle").First;
+        if (s.Inventory.SelectedStack.Id != candle) return false;
+        int n = Lamps.CandlesOn(id);
+        if (n >= Lamps.MaxCandles)
+        {
+            s.Conn.Send(new ChatMsg(ChatKind.Reply, "Der Radleuchter ist voll."));
+            return true;
+        }
+        s.Inventory.Take(s.Inventory.Selected, 1);
+        SendInventory(s);
+        _world.SetByPlayer(pos, Lamps.WithCandles(n + 1));
+        BroadcastBlock(pos, Lamps.WithCandles(n + 1));
+        EmitSound(Sound.Pluck, pos.Center);
+        return true;
+    }
+
     private void CheckLamp(BlockPos pos, ushort id)
     {
         if (Lamps.Holds(_world, pos, id))
@@ -61,6 +82,13 @@ public sealed partial class GameServer
         ushort drop = BlockRegistry.Get(id).Drop;
         if (drop != BlockIds.Air) DropFromBlock(pos, new ItemStack(drop, 1));
         if (TorchHolders.TorchIn(id) is var torch and not 0) DropFromBlock(pos, new ItemStack(torch, 1));
+        DropCandles(pos, id);
+    }
+
+    /// <summary>Die eingesteckten Kerzen eines Radleuchters kommen beim Abbauen und Herunterfallen zurück.</summary>
+    private void DropCandles(BlockPos pos, ushort id)
+    {
+        if (Lamps.CandlesOn(id) is var n and > 0) DropFromBlock(pos, new ItemStack(Lamps.ByKey("candle").First, n));
     }
 
     /// <summary>

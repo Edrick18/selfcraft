@@ -42,8 +42,6 @@ public sealed partial class GameServer
     /// <summary>Die stehende Tasche als Gegenstand mit ihrem Inhalt.</summary>
     private ItemStack PackBag(BlockContainer c) => _bags.Pack((ushort)c.Setting, c.Slots);
 
-    private static BagDef? BagIn(BlockContainer c) => Bags.Is(c.Kind) ? Bags.Of((ushort)c.Setting) : null;
-
     /// <summary>
     /// Umschalt und Rechtsklick mit einer Tasche in der Hand (oder im gewählten Taschenplatz) stellt sie oben auf den Block. Eine stehende öffnet der
     /// Rechtsklick; mit Umschalt und leerer Hand nimmt man sie samt Inhalt auf.
@@ -158,37 +156,11 @@ public sealed partial class GameServer
 
     // ---------------- Zeit ----------------
 
-    private readonly Dictionary<double, (double Carry, int Shift)> _bagSpoil = [];
-    private double _bagSpoilUnseen;
-    private bool _showBagSpoil; // jede halbe Spielstunde sieht auch das Spiel, wie viel länger es hält
-
-    /// <summary>In einer Tasche, die frisch hält, wandert der Verfallszeitpunkt mit: Um so viele Minuten in diesem Takt.</summary>
-    private void StartBagSpoilage(double elapsed)
-    {
-        _bagSpoilUnseen += elapsed;
-        _showBagSpoil = _bagSpoilUnseen >= 30;
-        if (_showBagSpoil) _bagSpoilUnseen = 0;
-        foreach (var b in Bags.All.DistinctBy(b => b.Spoil))
-        {
-            double carry = _bagSpoil.GetValueOrDefault(b.Spoil).Carry + elapsed * (1 - b.Spoil);
-            int shift = (int)System.Math.Truncate(carry);
-            _bagSpoil[b.Spoil] = (carry - shift, shift);
-        }
-    }
-
-    private static bool KeepsFresh(Inventory inv) =>
-        Enumerable.Range(Inventory.FirstBag, Inventory.BagSlots).Any(i => Bags.Of(inv[i].Id) is { } b && b.Spoil != 1 && inv[i].Data > 0);
-
-    private int BagShift(BagDef? bag) => bag is null ? 0 : _bagSpoil.GetValueOrDefault(bag.Spoil).Shift;
-
     private void AgeLooseBags(AgeStack age)
     {
-        foreach (var (bag, inside, _) in LooseBags())
-            for (int i = 0; i < inside.Length; i++) age(ref inside[i], BagShift(bag));
+        foreach (var (_, inside, _) in LooseBags())
+            for (int i = 0; i < inside.Length; i++) age(ref inside[i], 0);
     }
-
-    /// <summary>Die Temperatur, mit der Eis in dieser Tasche schmilzt; das Schmelzen geht im Verhältnis dazu (<see cref="Melting.Speed"/>).</summary>
-    private static double InBag(BagDef? bag, double temperature) => bag is null || temperature <= 0 ? temperature : temperature * bag.Melt;
 
     // ---------------- Für Tests ----------------
 

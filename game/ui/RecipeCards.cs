@@ -38,12 +38,13 @@ internal sealed class RecipeCards(Action<Control, ushort> shown, Action<ushort, 
         var counts = new int[Recipes.GridSize];
         var red = new bool[Recipes.GridSize];
         for (int i = 0; i < r.Inputs.Length; i++) { ids[r.SlotOf(i)] = r.Inputs[i]; counts[r.SlotOf(i)] = r.Amount(i); red[r.SlotOf(i)] = missing[i]; }
-        if (r.ToolCell >= 0)
+        for (int k = 0; k < r.Tools.Length; k++)
         {
-            ushort tool = have?.Snapshot().FirstOrDefault(x => Recipes.Serves(x, r.Tool)).Id ?? 0;
-            if (tool == 0) tool = Recipes.ExampleTool(r.Tool);
-            ids[r.ToolCell] = tool;
-            red[r.ToolCell] = have is not null && !have.Snapshot().Any(x => Recipes.Serves(x, r.Tool));
+            var kind = r.Tools[k];
+            ushort tool = have?.Snapshot().FirstOrDefault(x => Recipes.Serves(x, kind)).Id ?? 0;
+            if (tool == 0) tool = Recipes.ExampleTool(kind);
+            ids[r.ToolCellOf(k)] = tool;
+            red[r.ToolCellOf(k)] = have is not null && !have.Snapshot().Any(x => Recipes.Serves(x, kind));
         }
         for (int i = 0; i < Recipes.GridSize; i++)
             grid.AddChild(ItemCell(ids[i], Math.Max(1, counts[i]), red[i]));

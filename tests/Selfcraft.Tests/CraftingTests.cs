@@ -40,7 +40,7 @@ public static class CraftingTests
         // Mengen: Fackel braucht zwei Trockengras in einem Feld
         inv.Add(new ItemStack(ItemIds.DryGrass, 1));
         inv.Add(new ItemStack(ItemIds.Stick, 1));
-        var torch = Recipes.All.Single(r => r.Output.Id == BlockIds.TorchUnlit);
+        var torch = Recipes.All.Single(r => r.Id == 90); // die aus Trockengras; daneben die aus einem Schilfhalm
         Assert.True(ItemCatalog.Missing(torch, inv)[Array.IndexOf(torch.Inputs, ItemIds.DryGrass)], "ein Trockengras reicht nicht");
 
         // Anzeige oben: siehe BlockInfoTests

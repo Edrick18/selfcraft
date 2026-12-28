@@ -32,6 +32,12 @@ public static class ToolInHandTests
                 continue;
             }
             var parts = Models.Tool(item.Id);
+            if (Core.Content.ToolHeads.ToolOf(item.Id) != 0) // Werkzeugkopf: der Körper des Werkzeugs ohne Stiel
+            {
+                Assert.True(parts is { Count: > 0 }, $"{item.Name}: Körper des Kopfes");
+                Assert.Equal(parts!.Count * 24, Models.Item(item.Id).VertexCount, $"{item.Name}: das Netz ist der Körper, nicht das ausgestanzte Bild");
+                continue;
+            }
             // Pfeile, Bolzen, Harpunen und Betäubungspfeile sind kein Werkzeug, haben aber wie eines Stiel und Kopf
             bool arrow = Hunting.IsArrow(item.Id) || Hunting.IsBolt(item.Id) || Hunting.ProjectileOf(item.Id)?.Kind is Hunting.AmmoKind.Harpoon or Hunting.AmmoKind.Dart;
             if (!arrow && (item.Tool is not { } || item.Tool is { Kind: ToolKind.Mold or ToolKind.Pan }))

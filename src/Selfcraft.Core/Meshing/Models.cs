@@ -147,6 +147,7 @@ public static partial class Models
             _ when Ladders.Is(id) => Ladder(id),
             _ when ArmorStands.Is(id) => ArmorStand(id), // Rüstungs-Baukasten (Models.ArmorStand.cs)
             _ when Lamps.Is(id) => Lamp(id),
+            _ when Lamps.IsOilMounted(id) => OilMounted(id),
             _ when TorchHolders.Is(id) => Holder(id), // Fackelhalter (Models.Holders.cs)
             _ when Gates.IsHatch(id) || Gates.IsFenceGate(id) => Gate(id), // Falltür und Zauntor (Models.Gates.cs, Models.Fences.cs); Hubtore zeichnet Connected
             _ when Modern.Is(id) => ModernModel(id), // Moderne (Models.Modern.cs)

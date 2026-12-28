@@ -394,9 +394,10 @@ public static class BerryBushes
     public static (float Half, float High) Frame(ushort id) => Read(id) switch
     {
         (null, _, _) => (0.5f, 1),
-        (_, BushStage.Cutting, _) => (0.25f, 0.45f),
+        (_, BushStage.Cutting, _) => (0.25f, 0.5f),
         ({ Size: BushSize.Low }, BushStage.Young, _) => (0.4f, 0.4f),
         (_, BushStage.Young, _) => (0.45f, 0.6f),
+        ({ Key: "strawberry" }, _, _) => (0.5f, 0.375f),
         ({ Size: BushSize.Low }, _, _) => (0.5f, 0.5f),
         ({ Size: BushSize.Medium }, _, _) => (0.6f, 1.1f),
         _ => (0.8f, 1.4f),

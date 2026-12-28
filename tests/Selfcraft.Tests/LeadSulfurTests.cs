@@ -79,16 +79,20 @@ public static class LeadSulfurTests
         foreach (var (block, chunk, count) in Ore)
         {
             var def = BlockRegistry.Get(block);
-            Assert.True(def is { MinTier: 3, NeedsTool: true }, $"{def.Name}: Stufe 3");
+            int tier = chunk == ItemIds.Galena ? 2 : 3; // Vintage Story: Bleiglanz bricht schon die Kupferspitzhacke
+            Assert.True(def.MinTier == tier && def.NeedsTool, $"{def.Name}: Stufe {tier}");
             Assert.Equal((chunk, count), (Ores.Chunk(block), Ores.Nuggets(block)), $"{def.Name}: Brocken im Klumpen");
             foreach (var item in ItemRegistry.All.Where(i => i.Tool is not null))
             {
-                bool strong = item.Tool!.Tier >= 3 && BlockDrops.Suits(def, item.Tool);
+                bool strong = item.Tool!.Tier >= tier && BlockDrops.Suits(def, item.Tool);
                 var drops = BlockDrops.Roll(block, item.Tool, new Random(1));
-                Assert.True(strong ? drops.SequenceEqual([new ItemStack(OreLumps.Of(block), 1)]) : drops.Count == 0, $"{item.Name} an {def.Name}: {(strong ? "genau ein Klumpen" : "nichts")}");
+                bool lumps = drops is [{ Count: 1 or 2 } lump] && lump.Id == OreLumps.Of(block);
+                Assert.True(strong ? lumps : drops.Count == 0, $"{item.Name} an {def.Name}: {(strong ? "ein Klumpen, manchmal zwei" : "nichts")}");
             }
             var need = BlockInfo.NeedOf(def, ItemRegistry.Tool(Pick(Metal.Copper)));
-            Assert.True(need.Text == "Mindestens Bronzespitzhacke (Stufe 3)" && need.Fit == ToolFit.Missing && BlockInfo.NeedOf(def, ItemRegistry.Tool(Pick(Metal.Bronze))).Fit == ToolFit.Ready, $"Infofeld: {need.Text}");
+            Assert.True(tier == 2 ? need.Text == "Mindestens Kupferspitzhacke (Stufe 2)" && need.Fit == ToolFit.Ready
+                    : need.Text == "Mindestens Bronzespitzhacke (Stufe 3)" && need.Fit == ToolFit.Missing && BlockInfo.NeedOf(def, ItemRegistry.Tool(Pick(Metal.Bronze))).Fit == ToolFit.Ready,
+                $"Infofeld: {need.Text}");
         }
         var crust = BlockRegistry.Get(Minerals.SulfurCrust);
         var saltpeter = BlockRegistry.Get(BlockIds.SaltpeterOre);
@@ -99,7 +103,7 @@ public static class LeadSulfurTests
         Assert.Equal(0, BlockDrops.Roll(Minerals.SulfurCrust, null, rng).Count, "nicht von Hand");
     }
 
-    /// <summary>Am Server: Kupfer prallt am Bleiglanz ab, Bronze bricht ihn; die Kruste geht mit Kupfer.</summary>
+    /// <summary>Am Server: Kupfer prallt am Weißbleierz ab, Bronze bricht es; Bleiglanz und die Kruste gehen mit Kupfer.</summary>
     [Test]
     public static void TheServerAsksForBronze()
     {
@@ -127,7 +131,7 @@ public static class LeadSulfurTests
                     a.RequestBreak(at);
                     a.RequestBreak(marker); // geht von Hand: Ist das Laub weg, hat der Server auch den Schlag davor bearbeitet
                     Assert.Eventually(() => a.World.GetBlock(marker) == BlockIds.Air, Pump, $"{metal}: bearbeitet");
-                    bool breaks = metal == Metal.Bronze || block == Minerals.SulfurCrust;
+                    bool breaks = metal == Metal.Bronze || block == Minerals.SulfurCrust || block == Ores.Block(Ores.Lead, OreGrade.Rich);
                     Assert.Equal(breaks ? BlockIds.Air : block, a.World.GetBlock(at), $"{BlockRegistry.Get(block).Name} mit {metal}");
                 }
         }

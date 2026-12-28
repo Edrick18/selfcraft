@@ -16,8 +16,8 @@ public static class StartTests
     public static void EveryWorkRecipeCanBeFinished()
     {
         Assert.True(Workpieces.For(WorkKind.Knapping).Count() == 6, "fünf Teile und die Pfeilspitzen aus Feuerstein");
-        Assert.True(Workpieces.For(WorkKind.Clay).Count() == 33,
-            "Gefäß, Ziegel, zehn Gussformen (seit dem Glas auch die Scheibe, seit den Waffen die Kugeln), Ambossform, Tiegel, Schüssel, Kochtopf, Öllampe, die Formen für Topf, Zahnrad und Rohr und der Becher aus Ton, Steintopf, Dachziegel, Blumentopf und Blumenschale, der Krug (die Waschpfanne ist aus Holz), die Gießkanne, dazu fünf Gefäße zu viert und zwei Barrenformen auf einmal");
+        Assert.True(Workpieces.For(WorkKind.Clay).Count() == 32,
+            "Gefäß, zehn Gussformen (seit dem Glas auch die Scheibe, seit den Waffen die Kugeln), Ambossform, Tiegel, Schüssel, Kochtopf, Öllampe, die Formen für Topf, Zahnrad und Rohr und der Becher aus Ton, Steintopf, Dachziegel, Blumentopf und Blumenschale, der Krug (die Waschpfanne ist aus Holz), die Gießkanne, dazu fünf Gefäße zu viert und zwei Barrenformen auf einmal");
         foreach (var r in Workpieces.For(WorkKind.Clay))
             Assert.Equal((r.CellCount + Workpieces.VoxelsPerClay - 1) / Workpieces.VoxelsPerClay, r.Cost, $"{r.Name}: 25 Würfel je Ton");
         foreach (var r in Workpieces.All)

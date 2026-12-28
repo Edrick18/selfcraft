@@ -167,6 +167,7 @@ public static partial class ItemCatalog
         if (BerryBushes.Is(id)) return true; // den Strauch selbst bekommt man nie, nur Beeren und Stecklinge
         if (Content.Orchard.FruitTrees.Is(id)) return true; // Obstbäume: man bekommt Früchte und Stecklinge
         if (Wrecks.Is(id)) return true; // Trümmer stehen nur in den Ruinen
+        if (id == BlockIds.Shells) return false; // Vintage Story: die Muschel hebt man auf, gemahlen gibt sie Kalk
         if (BlockIds.IsWildOnly(id)) return true; // Wildnis: Tropfsteine, Kakteen, Seerosen … (Blocks.Wilds*.cs)
         if (id is BlockIds.BigLeaf or BlockIds.Bromeliad or BlockIds.Vine || BlockIds.IsCrystal(id)) return true; // Grafik-Plan, Teil 31 und 33 (Kristalle): nur in der Welt // Teil 11: Unterwuchs nur in der Welt // Grafik-Plan, Teil 9: Schnee liegt nur in der Welt
         if (id == ItemIds.RawWashPan) return true; // seit Vintage-Treue 7, Teil 2 ist die Pfanne aus Holz
@@ -226,7 +227,7 @@ public static partial class ItemCatalog
         if (Belt.IsSlope(id)) return true; // Schrägen zieht der Bandverbinder, sie gibt es nicht als Gegenstand (abgebaut: ein Förderband)
         if (Facings.Has(id) && id != Facings.Base(id)) return true; // Richtungen; die Grundkennung entscheidet unten (brennend: nicht)
         if (Sleeping.IsHead(id) || Sleeping.Of(id) is { Upper: true }) return true; // das Kopfteil und die obere Liege entstehen mit dem Bett
-        if (Lamps.IsWallTorch(id)) return true;
+        if (Lamps.IsWallTorch(id) || Lamps.IsOilMounted(id)) return true;
         if (Lamps.Of(id) is { } lamp) return id != lamp.First; // an der Wand, an der Decke, der Kopf der Straßenlampe
         if (Stoves.Of(id) is { } stove) return id != stove.First; // brennende Herde gibt es nur in der Welt
         if (Anvils.Is(id)) return id != Anvils.Base(id);
@@ -426,7 +427,7 @@ public static partial class ItemCatalog
             $"Der Rennofen (8 Feuerziegel) braucht einen Rennofen-Kamin (4 Feuerziegel) auf sich. Je Luppe {Smithing.OrePerBloom} Brocken und ein Stück Holzkohle, "
             + $"höchstens {Smithing.MaxBlooms} je Brand; ein Brand dauert {Smithing.BloomHours:0} Spielstunden.");
         yield return new ProcessRecipe(ContainerKind.Cementation, Metals.Ingot(Metal.Iron), ItemIds.BlisterSteel, 1, 1, ItemIds.Charcoal,
-            "Zementationsofen: eine Zementierkiste, ringsum (8) und darüber (3 × 3) von Feuerziegelmauern umschlossen, eine Ofenklappe darf eine Seite ersetzen. "
+            "Zementationsofen: eine Zementierkiste (4 Fels, 6 Eisenbleche, 24 Feuerziegel, 4 Mörtel, mit Hammer und Meißel), ringsum (8) und darüber (3 × 3) von Feuerziegelmauern umschlossen, eine Ofenklappe darf eine Seite ersetzen. "
             + $"Eisenbarren in Holzkohle oder Koks einpacken (5 je 2 Barren), mit Brennstoff anzünden; ab {Smithing.CementMinTemperature:0} °C "
             + $"werden sie in {Smithing.CementHours:0} Spielstunden zu Blasenstahl, von der Packkohle bleibt das meiste übrig. Den Blasenstahl am Amboss zu Stahl ausschmieden.");
         foreach (ushort coal in new[] { ItemIds.Coal, ItemIds.Lignite })
@@ -489,7 +490,7 @@ public static partial class ItemCatalog
     {
         var tool = ItemRegistry.Tool(id);
         return Recipes.All.Where(r => Enumerable.Range(0, r.Inputs.Length).Any(i => r.Takes(i, id))
-            || r.Tool != ToolKind.None && Recipes.Serves(tool, r.Tool) && ShapeItems.StandsForTool(r) && !OreLumps.IsOtherGrade(r.Inputs[0]));
+            || r.Tools.Any(t => Recipes.Serves(tool, t)) && ShapeItems.StandsForTool(r) && !OreLumps.IsOtherGrade(r.Inputs[0]));
     }
 
     public static IEnumerable<ProcessRecipe> ProcessesFor(ushort id) => Processes().Where(p => p.Output == id);
@@ -561,13 +562,14 @@ public static partial class ItemCatalog
             ItemIds.CrucibleMolten => "Tiegel mit Erz, Barren oder alten Werkzeugen in der Feuerstelle oder Esse schmelzen; abgekühlt erstarrt das Metall, zurück im Feuer wird es wieder flüssig",
             ItemIds.WashPanGravel => "Mit der leeren Waschpfanne Rechtsklick auf Kies; reicht für 8 Durchgänge, je Durchgang im Wasser stehend die rechte Maustaste halten",
             BlockIds.Sand => "Sand am Strand abbauen",
+            BlockIds.Shells => "Am Meeresstrand vom Boden aufheben; in der Mühle gemahlen wird jede zu 2 Kalk",
             BlockIds.Gravel => "Kies abbauen",
             BlockIds.Log => "Baum mit dem Beil fällen: Er fällt ab dem getroffenen Stamm ganz, jeder Stamm kostet einen Punkt Haltbarkeit (ohne Beil gibt es kein Holz)",
             BlockIds.Leaves => "Nur mit dem Befehl /gib, Laub gibt beim Abbauen und Fällen manchmal Stöcke und Eichensamen; ohne Stamm in der Nähe verschwindet es",
             ItemIds.OakSeed => "Laub abbauen (selten), verzweigtes Laub etwas öfter; Umschalt + Rechtsklick auf Erde pflanzt ihn: keimt nach 1 bis 2 Tagen, wird nach 10 bis 18 Tagen ein Baum; wächst nur, solange es mindestens 5 °C warm ist",
             ItemIds.Stick => "Lose Stöcke im Wald vom Boden aufheben, verzweigtes Laub (innen in der Krone) abbauen, oder Laub (selten)",
             ItemIds.Firewood => "Baumstümpfe im Wald (keine morschen), angeschwemmte Stämme am Meeresstrand oder eine Mittelmeerzypresse mit dem Beil abbauen; versunkene Stämme am Grund von Seen und Meer gehen auch von Hand",
-            ItemIds.Lime => $"Muscheln am Meeresstrand oder Riesenmuscheln im warmen Meer abbauen (je ein Kalk); auch Miesmuscheln, Flussmuscheln, Wasserschnecken und Seepocken ({WaterlifeItems.ShellChance * 100:0} %)",
+            ItemIds.Lime => $"Muscheln vom Meeresstrand in der Mühle mahlen oder Riesenmuscheln im warmen Meer abbauen (je ein Kalk); auch Miesmuscheln, Flussmuscheln, Wasserschnecken und Seepocken ({WaterlifeItems.ShellChance * 100:0} %)",
             ItemIds.Flint => "Loser Feuerstein am Boden: liegt über Feuersteinadern in Sandstein, Schiefer, Kalkstein und Kreide (4 bis 5 Blöcke tief); die Ader lässt sich von Hand abbauen. Auswaschen mit der Pfanne aus Kies (manchmal)",
             ItemIds.DryGrass => "Hohes Gras mit dem Messer schneiden: der Stummel wächst in 200 Stunden nach; für Feuerstelle, Brenngrube, Fackel, Lehmputz, Stampflehm und Graskleidung",
             ItemIds.FlaxSeeds => "Wilden Flachs abbauen (feuchte Wiesen, nicht im Wald), reif mehr; auf dem Acker säen",
@@ -723,6 +725,7 @@ public static partial class ItemCatalog
                                                    or ItemIds.IronOreChunk or ItemIds.LimoniteChunk or ItemIds.MagnetiteChunk
                                                    or ItemIds.Sphalerite or ItemIds.Bismuthinite or ItemIds.Pyrite or ItemIds.Cerussite
                                                    or ItemIds.Galena // auch aus silberhaltigem Bleiglanz (Paket Ores)
+                                               || id == Soil.Dirt(Soil.Tiers - 1) // reiche Erde: selbst gemischt, aber auch als Flecken in der Welt
                                                || Creatures.All.Any(c => c.Drops.Any(d => d.Item == id));
 
     /// <summary>
@@ -803,6 +806,8 @@ public static partial class ItemCatalog
         if (lamp.Wall) places.Add("hängt an der Wand");
         if (lamp.Ceiling) places.Add("hängt von der Decke");
         string text = string.Join(" oder ", places);
+        if (lamp.Key == "chandelier")
+            return $"Hängt von der Decke; leer dunkel. Rechtsklick mit Kerzen in der Hand steckt eine ein, bis {Lamps.MaxCandles}: eine gibt Licht {Lamps.LightWith(1)}, mit jeder heller bis Licht {Lamps.LightWith(Lamps.MaxCandles)} von 15. Brennt ewig";
         return $"{char.ToUpperInvariant(text[0])}{text[1..]}; Licht {lamp.Light} von 15, hält Monster im Umkreis von {lamp.SafeRadius} {(lamp.SafeRadius == 1 ? "Block" : "Blöcken")} fern. Brennt ewig{(lamp.Tall ? "" : ", auch in der Hand")}";
     }
 
@@ -889,8 +894,9 @@ public static partial class ItemCatalog
         if (Mechanics.IsSource(id) && !Electrics.Is(id) && !Draft.IsGin(id)) // Göpel: DraftItems.Gin.cs
             parts.Add(id switch
             {
-                BlockIds.WaterWheel => $"Kraftquelle (3 × 3): dreht nur, wenn Schaufeln in fließendem Wasser stehen, {Rotors.WaterPowerPerCell} Kraft je Schaufelfeld, " +
-                                       $"bis {Rotors.SmallWaterMax}. Rechtsklick mit Brettern baut es zum großen Rad aus (5 × 5, bis {Rotors.LargeWaterMax}). " +
+                BlockIds.WaterWheel => $"Kraftquelle (3 × 3): Nabe setzen und das Rad in {Rotors.SmallStages.Length} Stufen darauf bauen (Rechtsklick mit Brettern oder Nägeln und Bändern, Harz aus dem Gepäck). " +
+                                       $"Fertig dreht es nur, wenn Schaufeln in fließendem Wasser stehen, {Rotors.WaterPowerPerCell} Kraft je Schaufelfeld, " +
+                                       $"bis {Rotors.SmallWaterMax}. Rechtsklick mit Brettern baut es dann zum großen Rad aus (5 × 5, bis {Rotors.LargeWaterMax}). " +
                                        "Was das Rad überstreicht, muss frei bleiben",
                 BlockIds.Windmill => $"Windrotor: Rechtsklick mit {Rotors.SailsPerSet} Segeln setzt einen Segelsatz an (bis {Rotors.SmallSailSets}, dann 5 × 5), " +
                                      $"je Satz bis {Rotors.SmallPowerPerSet} Kraft bei vollem Wind; braucht freien Himmel und Platz, sonst brechen die Segel",

@@ -303,11 +303,13 @@ public static class MapMarkTests
         ushort one = Mushrooms.All[0].Id, two = Mushrooms.All[1].Id;
         g.Set((first.Offset(0, -1, 0), BlockIds.Grass), (second.Offset(0, -1, 0), BlockIds.Grass), (again.Offset(0, -1, 0), BlockIds.Grass), (first, one), (second, two), (again, one));
         var truth = g.Server.ShroomsForTest;
-        MapMark a = g.Quick(first), b = g.Quick(second);
+        // Pilze treffen nur unten: ihr Kasten ist 4 Sechzehntel hoch
+        Vec3d Cap(BlockPos at) => new Vec3d(at.X + 0.5, at.Y + 0.12, at.Z + 0.5) - g.Eye;
+        MapMark a = g.Quick(Cap(first)), b = g.Quick(Cap(second));
         Assert.True(a.Name == truth.Name(Mushrooms.All[0]) && b.Name == truth.Name(Mushrooms.All[1]) && a.Rgb == b.Rgb, $"zwei Arten, zwei Marker in derselben Farbe: {a}, {b}");
         void NoNew(BlockPos at, string what)
         {
-            g.A.QuickMark(g.Eye, (at.Center - g.Eye) * (1 / (at.Center - g.Eye).Length));
+            g.A.QuickMark(g.Eye, Cap(at) * (1 / Cap(at).Length));
             g.Ticks(6);
             Assert.Equal(2, g.A.Marks.Count, what);
         }

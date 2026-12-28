@@ -311,7 +311,8 @@ public static class WildsDetailTests
             Assert.True(got.Count > 0, $"{def.Name} gibt nichts");
             foreach (ushort item in got.Keys)
             {
-                Assert.True(item < BlockIds.DetailFrom || item >= BlockIds.DetailFrom + BlockIds.DetailCount, $"{def.Name} gibt sich selbst");
+                // Muscheln hebt man wie in Vintage Story als Muscheln auf (in der Mühle wird Kalk daraus)
+                Assert.True(item == BlockIds.Shells || item < BlockIds.DetailFrom || item >= BlockIds.DetailFrom + BlockIds.DetailCount, $"{def.Name} gibt sich selbst");
                 Assert.True(ItemRegistry.All.Any(i => i.Id == item), $"{def.Name}: Gegenstand {item} gibt es nicht");
             }
             if (BlockIds.IsErratic(id)) Assert.Equal(200, got.GetValueOrDefault(BlockRegistry.StainedRocks[BlockIds.RockIn(id)]), $"{def.Name}: Gestein");

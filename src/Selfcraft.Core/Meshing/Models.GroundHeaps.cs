@@ -261,7 +261,8 @@ public static partial class Models
     private static (float Length, float Width, float Height)? TrueBar(ushort item)
     {
         if (GroundPiles.HeapOf(item) is not { Shape: PileShape.Bars or PileShape.Bricks or PileShape.Tiles } || item == ItemIds.PeatPiece) return null;
-        ushort raw = item switch { ItemIds.Brick => ItemIds.RawBrick, ItemIds.FireBrick => ItemIds.RawFireBrick, ItemIds.RoofTile => ItemIds.RawRoofTile, _ => item };
+        if (item is ItemIds.Brick or ItemIds.RawBrick or ItemIds.FireBrick or ItemIds.RawFireBrick) return (6, 4, 2);
+        ushort raw = item == ItemIds.RoofTile ? ItemIds.RawRoofTile : item;
         if (Workpieces.Making(raw).FirstOrDefault() is { } shaped)
         {
             var (wide, deep, high, _) = Workpieces.Single(shaped);

@@ -71,7 +71,7 @@ public static class Blazes
     {
         if (BlockIds.IsCactus(id) || BlockIds.IsReed(id) || id is BlockIds.WaterLily or BlockIds.WaterLilyBloom or BlockIds.Pondweed || Mushrooms.Is(id)) return true;
         if (id is BlockIds.WattleDaub or BlockIds.Lever or BlockIds.LeverOn or BlockIds.Clutch or BlockIds.ClutchEngaged or BlockIds.Construct || Facings.Base(id) is BlockIds.Bellows or BlockIds.Chute) return true;
-        if (id is >= BlockIds.StoragePipe and <= BlockIds.OutputChest || StorageParts.Is(id)) return true;
+        if (MachineFacings.Base(id) is >= BlockIds.StoragePipe and <= BlockIds.OutputChest || StorageParts.Is(id)) return true;
         if (Sleeping.Of(id) is { Key: "bronze_couch" or "iron_bunk" or "iron_bunk_upper" or "spring_bed" }) return true; // Betten aus Metall
         if (Mechanics.IsMechanical(id) || Belt.IsLane(id) || Electrics.Is(id) || Gates.IsMetal(id) || Fences.IsMetal(id)) return true;
         if (Furniture.Is(id)) return false; // Holzmöbel brennen, auch der Schreibtisch mit seinem Inhalt

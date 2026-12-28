@@ -517,7 +517,7 @@ public static class CastleStructures
     private static void Stable(StructureContext c)
     {
         Shed(c, -24, 6, -19, 14);
-        foreach (int z in new[] { 7, 10, 13 }) c.Set(-25, 1, z, BlockIds.Trough);
+        foreach (int z in new[] { 7, 10, 13 }) c.Set(-25, 1, z, MachineFacings.Make(BlockIds.Trough, c.Rotation));
     }
 
     private static void Furnish(StructureContext c)

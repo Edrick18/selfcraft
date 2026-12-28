@@ -8,8 +8,8 @@ namespace Selfcraft.Core.Items;
 /// </summary>
 public static class MasonryItems
 {
-    /// <summary>So viele Stück geben vier Blöcke Gestein, so viele <see cref="ChunksPerAshlar"/> Steinbrocken, so viele eine Mischung Putz, so viele zwei Stämme Fachwerk.</summary>
-    public const int PerRocks = 4, PerChunks = 1, ChunksPerAshlar = 8, PerPlaster = 4, PerTimber = 4;
+    /// <summary>So viele Quader geben zwei polierte Halbblöcke, so viele <see cref="ChunksPerAshlar"/> Steinbrocken, so viele eine Mischung Putz, so viele zwei Stämme Fachwerk.</summary>
+    public const int PerRocks = 2, PerChunks = 1, ChunksPerAshlar = 8, PerPlaster = 4, PerTimber = 4;
 
     /// <summary>Alle Gegenstände der Gruppe, die keine Blöcke sind. Neues nur hinten anfügen.</summary>
     public static readonly ushort[] Ids = [];
@@ -21,12 +21,11 @@ public static class MasonryItems
         ushort sand = BlockIds.Sand, mortar = ItemIds.Mortar, lime = ItemIds.Quicklime, chunk = ItemIds.StoneChunk, white = Masonry.Plaster(Dye.White);
         static Recipe R(int id, ushort output, int count, ToolKind tool, string? shape, params ushort[] inputs) => new(id, new ItemStack(output, count), inputs, tool) { Shape = shape };
 
-        // Quader „M T / # # / # #“: Gestein, wie es abgebaut wird, mit dem Meißel behauen und in Mörtel gesetzt; polierter Stein ebenso mit Sand geschliffen
+        // Wie in Vintage Story: ein Block Gestein gibt mit Hammer und Meißel einen polierten; zwei polierte Halbblöcke und ein Mörtel geben Quader
         for (int i = 0; i < Rocks.Old; i++) // die übrigen: Rocks.Recipes
         {
-            ushort rock = Masonry.Rocks[i];
-            yield return R(2250 + i, Masonry.Ashlar(i), PerRocks, ToolKind.Chisel, "#T/##/##", mortar, rock, rock, rock, rock);
-            yield return R(2256 + i, Masonry.Polished(i), PerRocks, ToolKind.Chisel, "#T/##/##", sand, rock, rock, rock, rock);
+            yield return Polish(2256 + i, i);
+            yield return Cut(2250 + i, i);
         }
         // aus Steinbrocken, die überall liegen: graue Quader, so viel Stein wie in der Trockenmauer
         yield return R(2262, Masonry.Ashlar(0), PerChunks, ToolKind.Chisel, "#T/##/##", mortar, chunk, chunk, chunk, chunk)
@@ -45,6 +44,17 @@ public static class MasonryItems
             yield return R(2275 + (int)d, Masonry.Timber(d), PerTimber, ToolKind.Axe, "#T#/###", log, log, Masonry.Plaster(d), stick, Masonry.Plaster(d));
     }
 
+    /// <summary>Der polierte Block eines Gesteins: aus einem Block Fels, mit Hammer und Meißel.</summary>
+    public static Recipe Polish(int id, int rock) =>
+        new(id, new ItemStack(Masonry.Polished(rock), 1), [Masonry.Rocks[rock]], ToolKind.Hammer) { Shape = "T/T/#", More = [ToolKind.Chisel] };
+
+    /// <summary>Die Quader: zwei polierte Halbblöcke (zu Steinen zerschlagen) und ein Mörtel geben zwei Blöcke.</summary>
+    public static Recipe Cut(int id, int rock)
+    {
+        ushort slab = Shapes.Slab(System.Array.FindIndex(Shapes.Materials, m => m.Block == Masonry.Polished(rock)));
+        return new(id, new ItemStack(Masonry.Ashlar(rock), PerRocks), [slab, slab, ItemIds.Mortar], ToolKind.Hammer) { Shape = "##T/_#T", More = [ToolKind.Chisel] };
+    }
+
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>
     public static string Help(ushort id)
     {
@@ -52,8 +62,8 @@ public static class MasonryItems
         {
             string name = BlockRegistry.Get(Masonry.Rocks[rock]).Name;
             return Masonry.IsPolished(id)
-                ? $"Vier Blöcke {name} und Sand, mit dem Meißel: glatte Platten für Böden, Säulen und feine Mauern. Lässt sich meißeln"
-                : $"Vier Blöcke {name} und ein Mörtel, mit dem Meißel{(rock == 0 ? $"; oder {ChunksPerAshlar} Steinbrocken und ein Mörtel für einen Block" : "")}. Behauene Quader für Sockel, Mauern und Türme. Lässt sich meißeln";
+                ? $"Ein Block {name}, mit Hammer und Meißel geschliffen: glatte Platten für Böden, Säulen und feine Mauern. Lässt sich meißeln"
+                : $"Zwei polierte Halbblöcke {name} und ein Mörtel, mit Hammer und Meißel{(rock == 0 ? $"; oder {ChunksPerAshlar} Steinbrocken und ein Mörtel für einen Block" : "")}. Behauene Quader für Sockel, Mauern und Türme. Lässt sich meißeln";
         }
         if (Masonry.PlasterOf(id) is { } dye)
             return dye == Dye.White

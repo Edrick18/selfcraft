@@ -73,7 +73,7 @@ public static class MineralItems
             OreVariant.Cerussite => $"Verwittertes Bleierz, weiß und seidig. Nur mit dem Befehl /gib, beim Abbauen gibt es einen Weißbleierzklumpen für {Yields(id)} Brocken, je nach Güte",
             OreVariant.Malachite => $"Kupfererz in grünen, gebänderten Krusten. Nur mit dem Befehl /gib, beim Abbauen gibt es einen Malachitklumpen für {Yields(id)} Brocken, je nach Güte",
             OreVariant.Limonite => $"Eisenerz, ocker und erdig, flach zu finden. Nur mit dem Befehl /gib, beim Abbauen gibt es einen Limonitklumpen für {Yields(id)} Brocken, je nach Güte, etwas weniger als bei Hämatit",
-            OreVariant.Magnetite => $"Eisenerz in schwarzen, metallisch glänzenden Körnern. Nur mit dem Befehl /gib, beim Abbauen gibt es einen Magnetitklumpen für {Yields(id)} Brocken, je nach Güte, mehr als bei jedem anderen",
+            OreVariant.Magnetite => $"Eisenerz in schwarzen, metallisch glänzenden Körnern. Nur mit dem Befehl /gib, beim Abbauen gibt es einen Magnetitklumpen für {Yields(id)} Brocken, je nach Güte, so viele wie beim Limonit",
             _ => "",
         },
     };

@@ -169,7 +169,7 @@ public static class ToolForms
         yield return Def(ItemIds.BoneTongs, "bone_tongs", "Knochenzange", StoneAgeMaterials.ToolOf(StoneAgeStuff.Bone, StoneAgeForm.Tongs));
 
         // Mechanik: Werkzeuge mit Getriebe. Sie kosten nur Eisen und liegen deshalb im Tempo zwischen Eisen und Stahl
-        yield return Def(ItemIds.CrankSaw, "crank_saw", "Kurbelsäge", new(ToolKind.Axe, 6.1f, 1600, 2.25f, Tier: Metals.Tier(Metal.Iron), Form: ToolForm.Saw));
-        yield return Def(ItemIds.BreastDrill, "breast_drill", "Brustbohrer", new(ToolKind.Pickaxe, 5.8f, 1400, 1.65f, Tier: Metals.Tier(Metal.Iron), Form: ToolForm.Drill));
+        yield return Def(ItemIds.CrankSaw, "crank_saw", "Kurbelsäge", new(ToolKind.Axe, 9.7f, 1600, 2.25f, Tier: Metals.Tier(Metal.Iron), Form: ToolForm.Saw));
+        yield return Def(ItemIds.BreastDrill, "breast_drill", "Brustbohrer", new(ToolKind.Pickaxe, 8.2f, 1400, 1.65f, Tier: Metals.Tier(Metal.Iron), Form: ToolForm.Drill));
     }
 }

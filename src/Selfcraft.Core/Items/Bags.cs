@@ -22,15 +22,10 @@ public enum BagSpot : byte
     Quiver,   // schräg über der Schulter
 }
 
-/// <summary>Eine Tasche: so viele Plätze hat sie, und das kann sie besser als die anderen.</summary>
+/// <summary>Eine Tasche: so viele Plätze hat sie. Am Verderben, Schmelzen und Abkühlen ändert sie nichts (Vintage Story).</summary>
 public sealed record BagDef(ushort Id, string Key, string Name, int Slots, BagSpot Spot)
 {
     public BagUse Use { get; init; }
-
-    /// <summary>So schnell verdirbt Essen darin, schmilzt Eis und kühlt glühendes Metall ab (1 = wie sonst im Gepäck).</summary>
-    public double Spoil { get; init; } = 1;
-    public double Melt { get; init; } = 1;
-    public double Cool { get; init; } = 1;
 
     /// <summary>Der Block, wenn sie am Boden steht (vier Richtungen).</summary>
     public ushort Block => (ushort)(BlockIds.BagsFrom + 4 * (Id - ItemIds.BagItemsFrom));
@@ -58,17 +53,17 @@ public static class Bags
     /// <summary>In der Reihenfolge ihrer Kennungen ab <see cref="ItemIds.BagItemsFrom"/>. Nur hinten anfügen (die Blöcke zählen mit).</summary>
     public static readonly BagDef[] All =
     [
-        new(ItemIds.Basket, "basket", "Handkorb", 3, BagSpot.Side) { Spoil = 0.75 }, // Luft kommt durch
-        new(ItemIds.HidePouch, "hide_pouch", "Fellbeutel", 4, BagSpot.Shoulder) { Melt = 0.5 },
-        new(ItemIds.LinenBag, "linen_satchel", "Leinentasche", 5, BagSpot.Shoulder) { Spoil = 0.5 },
-        new(ItemIds.Backpack, "backpack", "Lederrucksack", 6, BagSpot.Back) { Cool = 0.5 },
-        new(ItemIds.SturdyBackpack, "sturdy_backpack", "Fester Lederrucksack", 8, BagSpot.Back) { Cool = 0.5 },
+        new(ItemIds.Basket, "basket", "Handkorb", 3, BagSpot.Side),
+        new(ItemIds.HidePouch, "hide_pouch", "Fellbeutel", 4, BagSpot.Shoulder),
+        new(ItemIds.LinenBag, "linen_satchel", "Leinentasche", 5, BagSpot.Shoulder),
+        new(ItemIds.Backpack, "backpack", "Lederrucksack", 6, BagSpot.Back),
+        new(ItemIds.SturdyBackpack, "sturdy_backpack", "Fester Lederrucksack", 8, BagSpot.Back),
         new(ItemIds.OreBag, "ore_bag", "Erztasche", 12, BagSpot.Side) { Use = BagUse.Ore },
         new(ItemIds.Quiver, "quiver", "Köcher", 10, BagSpot.Quiver) { Use = BagUse.Ammo },
         new(ItemIds.ToolBelt, "tool_belt", "Werkzeuggürtel", 6, BagSpot.Belt) { Use = BagUse.Tools },
-        new(ItemIds.HerbBag, "herb_bag", "Saatguttasche", 8, BagSpot.Shoulder) { Use = BagUse.Herbs, Spoil = 0.25 },
-        new(ItemIds.PackFrame, "pack_frame", "Tragegestell", 10, BagSpot.Back) { Cool = 0.25 }, // für alles, was glühend aus Ofen und Hammer kommt
-        new(ItemIds.SyntheticPack, "synthetic_pack", "Kunstfaserrucksack", 12, BagSpot.Back) { Spoil = 0.75, Melt = 0.5 },
+        new(ItemIds.HerbBag, "herb_bag", "Saatguttasche", 8, BagSpot.Shoulder) { Use = BagUse.Herbs },
+        new(ItemIds.PackFrame, "pack_frame", "Tragegestell", 10, BagSpot.Back),
+        new(ItemIds.SyntheticPack, "synthetic_pack", "Kunstfaserrucksack", 12, BagSpot.Back),
         new(ItemIds.SturdyOreBag, "sturdy_ore_bag", "Feste Erztasche", 14, BagSpot.Side) { Use = BagUse.Ore },
     ];
 

@@ -10,8 +10,11 @@ namespace Selfcraft.Core.Items;
 /// </summary>
 public static class Digging
 {
-    /// <summary>Fels und Erz: bis hier wächst die Zeit mit der Härte voll, darüber langsamer, sonst wären Erze eine Strafe.</summary>
-    private const double Rock = 3.2, RockBend = 2.6, OreSlope = 1.6;
+    /// <summary>Fels: bis hier wächst die Zeit mit der Härte voll, darüber langsamer. Gewöhnlicher Stein kommt so auf den Widerstand 8 aus Vintage Story.</summary>
+    private const double Rock = 4, RockBend = 2.6, OreSlope = 1.6;
+
+    /// <summary>Jedes Erz hält gleich viel aus (Vintage Story: Widerstand 8).</summary>
+    private const double Ore = 8;
 
     /// <summary>Geräte aus Stein und Metall nimmt man auch von Hand ab; länger als das dauert keines.</summary>
     private const double Device = 1.5, DeviceMost = 9;
@@ -23,7 +26,8 @@ public static class Digging
         return block.Material switch
         {
             BlockMaterial.Soil => h * Soil(block),
-            BlockMaterial.Wood => h * (block.NeedsTool ? 2.4 : 2),
+            BlockMaterial.Wood => h * (block.NeedsTool ? 3 : 2), // Stamm: Widerstand 4,5 wie in Vintage Story
+            BlockMaterial.Stone when block.NeedsTool && IsOre(block.Id) => Ore,
             BlockMaterial.Stone when block.NeedsTool => h <= RockBend ? h * Rock : RockBend * Rock + (h - RockBend) * OreSlope,
             BlockMaterial.Stone => System.Math.Max(h, System.Math.Min(h * Device, DeviceMost)),
             BlockMaterial.Leaves => h * 1.6,
@@ -40,12 +44,16 @@ public static class Digging
         return Sounds.Ground(block.Id) switch { SoundGround.Gravel => 3.4, SoundGround.Sand => 3.2, _ => 3 };
     }
 
+    private static bool IsOre(ushort id) => Minerals.IsOre(id) || id is Glazing.QuartzVein or Glazing.GoldVein
+        || Content.OreIds.IsOreBlock(id) && id != Content.OreIds.Meteorite;
+
     private static bool IsClay(ushort id) => id is BlockIds.Clay or BlockIds.RedClay;
 
     /// <summary>
     /// Wie gut das passende Werkzeug hier greift. In Kies, Schnee und Ton hilft auch die beste Schaufel weniger als in lockerer Erde.
     /// </summary>
     public static double Bite(BlockDef block, ToolInfo tool) =>
-        block.Material == BlockMaterial.Soil && (IsClay(block.Id) || Sounds.Ground(block.Id) is SoundGround.Gravel or SoundGround.Snow)
+        block.Material == BlockMaterial.Leaves && tool.LeafSpeed > 0 ? tool.LeafSpeed
+        : block.Material == BlockMaterial.Soil && (IsClay(block.Id) || Sounds.Ground(block.Id) is SoundGround.Gravel or SoundGround.Snow)
             ? System.Math.Pow(tool.Speed, 0.8) : tool.Speed;
 }

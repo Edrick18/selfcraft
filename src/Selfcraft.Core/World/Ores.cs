@@ -55,14 +55,13 @@ public static class Ores
         : grade switch { OreGrade.Poor => 3, OreGrade.Medium => 4, OreGrade.Rich => 5, _ => 7 };
 
     /// <summary>
-    /// Brocken dieses Erzblocks, 0, wenn er keine Güte hat: Malachit gibt so viel wie Kupferkies, Magnetit einen mehr und Limonit einen
-    /// weniger als Hämatit derselben Güte (<see cref="Minerals.VariantNuggets"/>).
+    /// Brocken dieses Erzblocks, 0, wenn er keine Güte hat: Malachit gibt so viel wie Kupferkies, Magnetit und Limonit einen weniger als
+    /// Hämatit derselben Güte (<see cref="Minerals.VariantNuggets"/>), also 3/4/5/7 wie in Vintage Story.
     /// </summary>
     public static int Nuggets(ushort id) => Of(id) is not var (kind, grade) ? 0
         : System.Math.Max(1, Nuggets(kind, grade) + Minerals.VariantOf(id) switch
         {
-            OreVariant.Magnetite => Minerals.VariantNuggets,
-            OreVariant.Limonite => -Minerals.VariantNuggets,
+            OreVariant.Magnetite or OreVariant.Limonite => -Minerals.VariantNuggets,
             _ => 0,
         });
 

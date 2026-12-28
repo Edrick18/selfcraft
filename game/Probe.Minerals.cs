@@ -204,7 +204,7 @@ public partial class Probe
         await Until(() => OreLumps.All.All(id => server.LooseItemCount(id) == 0), 5, "alle Klumpen vom Boden aufgehoben");
         server.ClearInventoryForTest("Probe");
 
-        // Regal: je Brett drei Plätze, links oben arm, dann mittel und reich, darunter ergiebig
+        // Regal: oben nebeneinander arm, mittel, reich und ergiebig
         for (int x = 0; x < 4; x++)
             foreach (int up in new[] { 0, 1 })
             {

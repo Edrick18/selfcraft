@@ -49,8 +49,8 @@ public static class Boards
     /// <summary>Aus diesen Metallen gibt es die Handsäge, in der Reihenfolge der Kennungen (neue nur hinten anfügen).</summary>
     public static readonly Metal[] SawMetals = [Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel];
 
-    /// <summary>Haltbarkeit (Vintage Story) und Tempo auf Holz je Metall: langsamer als das Beil, dafür fällt mit dem letzten Schnitt nur dieser eine Stamm.</summary>
-    private static readonly (int Durability, float Speed)[] SawValues = [(250, 2.7f), (400, 3.1f), (900, 3.2f), (2250, 3.7f)];
+    /// <summary>Haltbarkeit und Tempo auf Holz je Metall wie in Vintage Story (saw.json): langsamer als das Beil, dafür fällt mit dem letzten Schnitt nur dieser eine Stamm.</summary>
+    private static readonly (int Durability, float Speed)[] SawValues = [(250, 4f), (400, 4.6f), (900, 5f), (2250, 6f)];
 
     public static ushort SawOf(Metal metal) => (ushort)(ItemIds.HandSaw0 + System.Array.IndexOf(SawMetals, metal));
 

@@ -46,7 +46,7 @@ public static partial class Lexicon
         // ---------------- Licht ----------------
         var lampRows = Lamps.Kinds
             .Select(k => $"{k.Name}|{epochs[k.Epoch]}|{k.Light}|{k.SafeRadius}|{string.Join(", ", new[] { k.Floor ? "Boden" : null, k.Wall ? "Wand" : null, k.Ceiling ? "Decke" : null }.Where(x => x is not null))}{(k.Tall ? ", zwei Blöcke hoch" : "")}")
-            .Prepend($"{N(BlockIds.OilLamp)}|Steinzeit|{BlockRegistry.Get(BlockIds.OilLamp).LightEmission}|{BlockRegistry.Get(BlockIds.OilLamp).LightEmission - 8}|Boden")
+            .Prepend($"{N(BlockIds.OilLamp)}|Steinzeit|{BlockRegistry.Get(BlockIds.OilLamp).LightEmission}|{BlockRegistry.Get(BlockIds.OilLamp).LightEmission - 8}|Boden, Wand, Decke")
             .Prepend("Lampe|Zeit|Licht von 15|hält Monster fern (Blöcke)|wo").ToArray();
         var lampItems = Lamps.Kinds.Select(k => k.First).ToArray();
         var holderItems = TorchHolders.Kinds.Select(k => k.First).ToArray();
@@ -57,7 +57,7 @@ public static partial class Lexicon
                 LexiconPart.Text($"Monster meiden das Licht. Wo es heller als {Entities.Darkness.MaxLight} von {LightRegion.MaxLight} ist, tauchen sie nicht auf, gehen nicht freiwillig hinein und greifen niemanden an, der dort steht. Licht schützt also dich und dein Lager, solange du sie nicht angreifst. Wölfe und Bären stört es nicht."),
                 LexiconPart.Heading("Fackel"),
                 LexiconPart.List(
-                    "Aus Trockengras und einem Stock wird eine unangezündete Fackel.",
+                    "Aus Trockengras und einem Stock wird eine unangezündete Fackel. Statt des Grases geht auch ein Schilfhalm.",
                     $"Anzünden: die unangezündete Fackel in die Hand, die rechte Maustaste {GameServer.LightTorchSeconds:0} Sekunden auf eine brennende Feuerstelle, einen brennenden Herd (nicht Dampfherd) oder eine brennende Fackel halten. Der ganze Stapel brennt dann.",
                     "Eine gesetzte unangezündete Fackel zündet man mit Feuerbohrer oder brennender Fackel an (rechte Maustaste halten). Der Feuerbohrer klappt nur in einem von vier Versuchen.",
                     $"Eine gesetzte Fackel brennt {GameServer.TorchHours:0} Spielstunden, dann ist sie abgebrannt. Man zündet sie wie eine unangezündete wieder an; abgebaut gibt sie eine unangezündete Fackel.",
@@ -69,15 +69,16 @@ public static partial class Lexicon
                     "Ein Fackelhalter hängt an einer festen Wand. Rechtsklick mit einer Fackel steckt sie hinein, Rechtsklick mit leerer Hand nimmt sie wieder heraus.",
                     "Im Halter brennt die Fackel ewig. Nur Nässe löscht sie: Regen unter freiem Himmel oder Wasser über oder neben dem Halter.",
                     "Eine erloschene Fackel im Halter zündet man mit Feuerbohrer oder brennender Fackel an (rechte Maustaste halten). An einer brennenden zündet man auch die Fackeln in der Hand an.",
-                    "Ein Barren über einem Stock gibt zwei Halter, aus Kupfer, Zinn, Bronze, Eisen oder Stahl.",
+                    "Zwei Bleche, schräg zueinander ins Raster gelegt, geben zwei Halter, aus Kupfer, Bronze, Eisen oder Stahl; aus Zinn braucht es vier Barren.",
                     "Den alten Fackelhalter kann man nicht herstellen. Er hängt in den Ruinen und Bauwerken der Welt (Artikel Ruinen und Bauwerke)."),
                 LexiconPart.Recipes(madeHolders),
                 LexiconPart.Heading("Lampen"),
                 LexiconPart.List(
                     "Die leere Öllampe füllst du mit Fett, Bienenwachs oder Leinöl.",
-                    "Lampen brennen ewig und brauchen nichts nachzulegen. Um eine stehende Lampe gehst du herum, durch hängende und durch die an der Wand hindurch. Außer der Gaslaterne leuchten sie auch in der Hand.",
+                    "Lampen brennen ewig und brauchen nichts nachzulegen. Um eine stehende Lampe gehst du herum, durch hängende und durch die an der Wand hindurch. Außer Gaslaterne und Radleuchter leuchten sie auch in der Hand.",
                     "Auf die Seite eines Blocks setzen: an die Wand. Unten an einen Block: an die Decke. Sonst auf den Boden, sofern die Lampe das kann.",
                     "Ohne Halt fallen sie als Gegenstand ab. Türen halten nichts.",
+                    $"Der Radleuchter hängt leer und dunkel. Mit Kerzen in der Hand Rechtsklick steckt eine ein, bis {Lamps.MaxCandles}; eine leuchtet wie eine Kerze ({Lamps.LightWith(1)}), jede weitere eine Stufe heller bis {Lamps.LightWith(Lamps.MaxCandles)}. Abgebaut gibt er die Kerzen zurück. Die Zahlen in der Tabelle gelten für den vollen.",
                     "Elektrische Lampen brauchen ein Kabel, dafür kann man sie ausschalten (siehe Elektrische Lampen und Geräte)."),
                 LexiconPart.Table(lampRows),
                 LexiconPart.Recipes([BlockIds.OilLamp, .. lampItems]),

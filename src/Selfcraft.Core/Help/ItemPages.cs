@@ -241,6 +241,7 @@ public static partial class Lexicon
         if (Lamps.IsWallTorch(id)) id = Lamps.TorchState(id);
         if (id == BlockIds.TorchBurnedOut) return BlockIds.Torch;
         if (Lamps.Of(id) is { } lamp) return lamp.First;
+        if (Lamps.IsOilMounted(id)) return BlockIds.OilLamp;
         if (Stoves.Of(id) is { } stove) return stove.First;
 
         // Pflanzen, Loses, Bäume, Erze

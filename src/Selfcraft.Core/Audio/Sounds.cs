@@ -505,7 +505,7 @@ public static partial class Sounds
     /// <summary>Dauerklang einer Stelle: Flammen prasseln, Glut knistert, Bienen summen. Fackeln, Fackelhalter und Lampen bleiben still.</summary>
     public static Sound Spot(ushort id)
     {
-        if (World.Lamps.TorchState(id) != 0 || id == BlockIds.OilLamp || World.Lamps.Is(id) || TorchHolders.Is(id)) return Sound.None;
+        if (World.Lamps.TorchState(id) != 0 || World.Lamps.IsOil(id) || World.Lamps.Is(id) || TorchHolders.Is(id)) return Sound.None;
         var spots = Meshing.Flames.Of(id);
         if (spots.Count == 0) return Sound.None;
         if (Larder.IsSaltPan(id)) return Sound.LoopSimmer;

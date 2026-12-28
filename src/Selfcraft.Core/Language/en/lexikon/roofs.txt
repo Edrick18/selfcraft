@@ -26,8 +26,8 @@ Holzschindeln und Stöcke
 	Wooden shingles and sticks
 Dachziegel und Bretter
 	Roof tiles and planks
-Schieferplatten und Bretter
-	Slate tiles and planks
+Schieferplatten und Ton
+	slate plates and clay
 Kupferblech und Bretter
 	Copper sheet and planks
 Stahlblech und Bretter

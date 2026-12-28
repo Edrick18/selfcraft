@@ -20,7 +20,6 @@ public sealed partial class GameServer
     /// </summary>
     private void Mow(PlayerSession s, BlockPos hit, ushort hitBlock, ToolInfo tool)
     {
-        WearSelected(s); // für die getroffene Pflanze (zu weich, um sonst abzunutzen)
         var (fx, fz) = Facings.Dir(Doors.FacingFromYaw(s.Yaw));
         int sx = -fz, sz = fx;
         int mown = 1;

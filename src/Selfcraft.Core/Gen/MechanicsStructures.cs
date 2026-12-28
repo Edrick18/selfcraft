@@ -108,7 +108,7 @@ public static class MechanicsStructures
         c.Set(-7, 1, 3, RuinWrecks.Barrel(c, -7, 1, 3));
         c.Set(-6, 1, 3, RuinWrecks.Barrel(c, -6, 1, 3));
         c.Set(-7, 1, 2, BlockIds.Vessel);
-        c.Set(-3, 1, -4, BlockIds.Trough);
+        c.Set(-3, 1, -4, MachineFacings.Make(BlockIds.Trough, c.Rotation));
         c.Marker(-3, 1, 2, MarkerKind.Spawn);
         c.Marker(-6, 6, 3, MarkerKind.Spawn);
         // Bruchstücke des Rades und der Schaufeln liegen im Hof

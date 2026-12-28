@@ -420,6 +420,8 @@ public sealed class SavedContainer
         for (int i = 0; i < c.Slots.Length && i < Slots.Count; i++) c.Slots[i] = Load(Slots[i]);
         // Eistruhe und Eisschrank hatten weniger Felder: Das Eisfach ist immer das letzte
         if (Icebox.IceSlot(kind) is > 0 and var ice && Slots.Count is > 0 and var had && had <= ice) (c.Slots[ice], c.Slots[had - 1]) = (c.Slots[had - 1], ItemStack.Empty);
+        if (kind == ContainerKind.Shelf && Slots.Count == 6) // alte Regale hatten je Boden drei Plätze, unten begann es bei 3
+            (c.Slots[3], c.Slots[4], c.Slots[5], c.Slots[6]) = (ItemStack.Empty, c.Slots[3], c.Slots[4], c.Slots[5]);
         if (ContainerRules.KeepsSurplus(kind)) c.Overfill(Slots.Skip(c.Slots.Length).Concat(Spill ?? []).Select(Load));
         if (Solder is not null) c.Solder = SolderJob.Unpack(Solder);
         if (Smoke is not null) c.Smoke = SmokeState.Unpack(Smoke);

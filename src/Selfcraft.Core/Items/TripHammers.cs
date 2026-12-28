@@ -3,7 +3,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Items;
 
 /// <summary>Was das Hammerwerk am Amboss vor seinem Kopf gerade tun kann.</summary>
-public enum TripState { NoAnvil, Empty, NotForHammer, ChooseRecipe, TooCold, NeedsIngot, Works }
+public enum TripState { NoAnvil, Empty, NotForHammer, ChooseRecipe, TooCold, NeedsIngot, Works, SoftAnvil }
 
 /// <summary>Antwort des Ambosses vor dem Hammerwerk auf ein gebrachtes Stück: nicht annehmen, auf die leere Bahn, auf das Stück darauf.</summary>
 public enum AnvilFeed { Refuse, Lay, Add }
@@ -24,9 +24,10 @@ public static class TripHammers
     /// Stand aus dem, was auf dem Amboss liegt: <paramref name="item"/> mit seiner Temperatur und, wenn schon ein Stück mit Vorlage
     /// daraus geworden ist, <paramref name="piece"/>. Ändert nichts.
     /// </summary>
-    public static TripState State(bool anvil, ItemStack item, SmithPiece? piece, bool steam = false)
+    public static TripState State(bool anvil, ItemStack item, SmithPiece? piece, bool steam = false, bool soft = false)
     {
         if (!anvil) return TripState.NoAnvil;
+        if (soft && !steam) return TripState.SoftAnvil; // wie in Vintage Story: das Hammerwerk braucht mindestens einen Bronzeamboss
         if (item.IsEmpty) return TripState.Empty;
         if (!Forging.IsPiece(item.Id))
         {
@@ -54,6 +55,7 @@ public static class TripHammers
     public static AnvilFeed Feed(int tier, ItemStack on, SmithPiece? piece, ItemStack stack, SmithPiece? brought, SmithRecipe? remembered,
         bool steam = false)
     {
+        if (!steam && tier < Anvils.Bronze) return AnvilFeed.Refuse;
         if (Forging.SmithMetal(stack.Id) is not { } metal || !Anvils.CanWork(tier, metal) || Heat.Of(stack) < Forging.WorkableFrom(metal)) return AnvilFeed.Refuse;
         if (!on.IsEmpty)
             return piece?.Template is { } t && Remembers(t, steam) && stack.Id == t.Input && SmithSolver.NeedsIngot(piece) ? AnvilFeed.Add : AnvilFeed.Refuse;
@@ -72,6 +74,7 @@ public static class TripHammers
         TripState.ChooseRecipe when steam => "Keine Vorlage gewählt",
         TripState.NotForHammer when steam => "Das lässt sich nicht schmieden",
         TripState.NoAnvil => "Kein Amboss vor dem Kopf",
+        TripState.SoftAnvil => "Kupferamboss zu weich, mindestens Bronze",
         TripState.Empty => "Amboss leer",
         TripState.NotForHammer => "Das geht nur von Hand",
         TripState.ChooseRecipe => "Keine Vorlage für Blech, Kettenringe oder Plättchen gewählt",

@@ -41,7 +41,9 @@ public static partial class Models
     private static IReadOnlyList<ModelBox> WaterWheel(RotorState s)
     {
         bool large = s.Kind == RotorKind.WaterLarge;
-        int stage = large ? s.Level : Rotors.LargeWheelStages; // das kleine ist immer fertig
+        // Das große Rad ist in seinen Stufen fertig; beim kleinen sagt done, wie viele Stufen auf der Nabe sitzen (Speichen, Kranz, Streben, Beschläge, Schaufeln)
+        int done = large || s.Level == 0 ? Rotors.SmallStages.Length : s.Level - 1;
+        int stage = large ? s.Level : done >= 5 ? 3 : done >= 2 ? 2 : done >= 1 ? 1 : 0;
         int wood = BlockRegistry.TileRotorTimber, up = BlockRegistry.TileRotorTimberUp, end = BlockRegistry.TileRotorTimberEnd,
             wet = BlockRegistry.TileRotorWet, wetUp = BlockRegistry.TileRotorWetUp, iron = BlockRegistry.TileRotorWrought;
         var list = new List<ModelBox> { new(-2, -2, -8, 2, 2, 8, BlockRegistry.TileAxle, end) }; // Wellenkopf mit Jahresringen
@@ -59,12 +61,16 @@ public static partial class Models
         int arms = large ? 8 : 6;
         float rimIn = large ? 25.6f : 12.8f, rimOut = large ? 32f : 18.2f;
         float middle = large ? 17f : 9.5f, armEnd = rimIn + 1.6f, broad = large ? 3f : 2.1f;
-        for (int k = 0; k < arms; k++)
+        for (int k = 0; k < arms && stage >= 1; k++)
         foreach (float sg in BothSides)
         {
             list.Add(Slab(-broad, 3, broad, middle, sg, 3.7f, 6.4f, up, end).Spun(k * 360f / arms));
             list.Add(Slab(-broad * 0.76f, middle, broad * 0.76f, armEnd, sg, 3.85f, 6.2f, up, end).Spun(k * 360f / arms));
         }
+        // Streben des kleinen Rads: Hölzer von Arm zu Arm
+        for (int k = 0; k < arms && !large && done >= 3; k++)
+        foreach (float sg in BothSides)
+            list.Add(Slab(-4.9f, 8.2f, 4.9f, 9.6f, sg, 4.2f, 5.4f, wood, end, wood).Spun((k + 0.5f) * 360f / arms));
 
         // Kränze: breite helle Wangen ganz außen, Felge an Felge; über jeder Fuge eine Lasche. Die Schaufeln sitzen dazwischen
         int parts = WaterWheels.PaddleCount(s);
@@ -77,7 +83,7 @@ public static partial class Models
             {
                 float inset = (k & 1) * 0.12f; // jede zweite eine Spur dünner: die Fugen bleiben zu sehen
                 list.Add(Slab(-chord, rimIn, chord, rimOut, sg, 4.8f + inset, 7f - inset, wood, end, wood).Spun((k + 0.5f) * step));
-                list.Add(Slab(-0.9f, rimIn - 0.3f, 0.9f, rimOut + 0.3f, sg, 4.6f, 7.15f, iron).Spun(k * step));
+                if (large || done >= 4) list.Add(Slab(-0.9f, rimIn - 0.3f, 0.9f, rimOut + 0.3f, sg, 4.6f, 7.15f, iron).Spun(k * step));
             }
         }
 

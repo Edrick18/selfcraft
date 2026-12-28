@@ -20,10 +20,10 @@ public static class ShelfItems
 
         const ushort boards = Items.Recipes.AnyBoard, stick = ItemIds.Stick, cord = ItemIds.Cordage, glass = ItemIds.Glass;
         yield return R(2450, Shelves.Branch, 2, "###", ToolKind.None, (stick, 4), (cord, 2), (stick, 3)); // geht ohne Säge
-        yield return R(2451, Shelves.Board, 2, "T#/##", ToolKind.Chisel, (boards, 4), (boards, 4), (stick, 2)); // die Zapfen stemmt der Meißel
-        yield return R(2452, Shelves.ToolWall, 1, "#_#/###", ToolKind.None, (stick, 3), (stick, 3), (boards, 1), (boards, 1), (boards, 1));
+        yield return R(2451, Shelves.Board, 1, "##/__/##", ToolKind.None, (boards, 1), (boards, 1), (boards, 1), (boards, 1)); // wie in Vintage Story: vier Bretter
+        yield return R(2452, Shelves.ToolWall, 1, "###/___/###", ToolKind.None, (stick, 1), (stick, 1), (stick, 1), (stick, 1), (stick, 1), (stick, 1)); // sechs Stöcke
         yield return R(2453, Shelves.Cupboard, 1, "#T#/###", ToolKind.Chisel, (boards, 3), (boards, 3), (boards, 3), (Nails.Of(Metal.Iron), 1), (boards, 3)); // Bänder aus Eisen
-        yield return R(2454, Shelves.Showcase, 1, "###/##_/#T#", ToolKind.Chisel, (glass, 1), (glass, 1), (glass, 1), (Nails.Of(Metal.Bronze), 1), (ItemIds.Linen, 1), (boards, 1), (boards, 1));
+        yield return R(2454, Shelves.Showcase, 1, "#/#", ToolKind.None, (glass, 1), (boards, 2)); // eine Scheibe Glas auf zwei Brettern
         yield return R(2455, Shelves.Sign, 2, "##/_#", ToolKind.None, (boards, 2), (boards, 2), (stick, 2));
     }
 

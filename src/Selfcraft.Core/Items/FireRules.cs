@@ -187,5 +187,9 @@ public static class FireRules
 
     /// <summary>Schaden je Sekunde in den Flammen; so nah weckt ein Brand Schlafende.</summary>
     public const float BlazeDamage = 1.5f;
+    /// <summary>Schaden je Sekunde in der brennenden Feuerstelle (Vintage Story: halbe Punkte, im Mittel anderthalbmal je Sekunde; aus Wissen).</summary>
+    public const float FirepitDamage = 0.75f;
+    /// <summary>So hoch reicht die Glut über dem Boden: Wer höher steht (auf der Destille, im Sprung darüber), bleibt heil.</summary>
+    public const double FirepitHeight = 5 / 16.0;
     public const double BlazeWakes = 10;
 }

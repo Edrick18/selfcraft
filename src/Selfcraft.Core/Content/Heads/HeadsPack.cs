@@ -91,7 +91,7 @@ public sealed class HeadsPack : ContentPack
     public override IEnumerable<Recipe> Recipes() => ToolHeads.All.Select(h =>
         new Recipe(ToolHeads.FirstRecipe + h.Head - ToolHeads.First, new ItemStack(h.Tool, 1), [h.Head, ItemIds.Stick]) { Shape = "#/#" });
 
-    public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(1, ToolHeads.All.Select(h => h.Head).ToArray())];
+    public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(4, ToolHeads.All.Select(h => h.Head).ToArray())]; // Vintage Story: toolhead/*.json, vier je Feld
 
     public override string? Source(ushort id) => ToolHeads.ToolOf(id) != 0
         ? "Am Amboss schmieden oder in einer Gussform gießen. Mit einem Stock darunter wird im Raster das Werkzeug daraus"

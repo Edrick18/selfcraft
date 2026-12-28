@@ -27,7 +27,7 @@ public static partial class Lexicon
                     "Strohdach|Trockengras und Stöcke|ja",
                     "Schindeldach|Holzschindeln und Stöcke|ja",
                     "Ziegeldach|Dachziegel und Bretter|nein",
-                    "Schieferdach|Schieferplatten und Bretter|nein",
+                    "Schieferdach|Schieferplatten und Ton|nein",
                     "Kupferdach|Kupferblech und Bretter|nein",
                     "Blechdach|Stahlblech und Bretter|nein"),
                 LexiconPart.Text("Das Erddach kannst du dir am ersten Tag leisten (siehe Bauen mit Erde)."),

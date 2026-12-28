@@ -17,7 +17,7 @@ public static partial class Lexicon
                 LexiconPart.Heading("Glas gießen"),
                 LexiconPart.List(
                     "Holzasche sammeln: Sie bleibt übrig, wenn Holz verbrennt.",
-                    "Im Herstellraster drei Sand und eine Holzasche zu vier Glasgemenge mischen.",
+                    "Im Herstellraster drei Sand und eine Holzasche zu vier Glasgemenge mischen, oder vier Quarz im Quadrat legen (auch das gibt vier Gemenge).",
                     "Aus Ton die Gussform (Scheibe) formen und in der Brenngrube brennen.",
                     $"{GlazingItems.BatchesPerPane} Glasgemenge je Scheibe in den Tiegel legen, nichts anderes dazu.",
                     $"In der Esse mit Holzkohle schmelzen: Glas wird ab {Degrees(GlazingItems.GlassMelts)} flüssig. Das offene Feuer schafft auch mit Holzkohle nur {Degrees(charcoal)}, die Esse {Degrees(forge)}, mit Blasebalg {Degrees(forge + Heat.BellowsBonus)}.",

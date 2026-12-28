@@ -19,8 +19,8 @@ public static class OreLumpTests
     [
         .. Rows(g => Ores.Block(0, g), ItemIds.CopperNugget, 3, 4, 5, 7), .. Rows(g => Ores.Block(1, g), ItemIds.Cassiterite, 1, 2, 3, 4), .. Rows(g => Ores.Block(2, g), ItemIds.IronOreChunk, 4, 5, 6, 8),
         .. Rows(g => Minerals.Block(OreVariant.Malachite, g), ItemIds.MalachiteChunk, 3, 4, 5, 7), .. Rows(g => Minerals.Block(OreVariant.Limonite, g), ItemIds.LimoniteChunk, 3, 4, 5, 7),
-        .. Rows(g => Minerals.Block(OreVariant.Magnetite, g), ItemIds.MagnetiteChunk, 5, 6, 7, 9),
-        (Minerals.ZincOre, ItemIds.Sphalerite, 5), (Minerals.BismuthOre, ItemIds.Bismuthinite, 6), (Minerals.ChromiteOre, ItemIds.Chromite, 5),
+        .. Rows(g => Minerals.Block(OreVariant.Magnetite, g), ItemIds.MagnetiteChunk, 3, 4, 5, 7), // Vintage Story: wie Limonit
+        (Minerals.ZincOre, ItemIds.Sphalerite, 5), (Minerals.BismuthOre, ItemIds.Bismuthinite, 5), (Minerals.ChromiteOre, ItemIds.Chromite, 5),
         .. Rows(g => Ores.Block(Ores.Pyrite, g), ItemIds.Pyrite, 2, 4, 6, 8), .. Rows(g => Ores.Block(Ores.Lead, g), ItemIds.Galena, 3, 4, 5, 7),
         .. Rows(g => Minerals.Block(OreVariant.Cerussite, g), ItemIds.Cerussite, 3, 4, 5, 7),
     ];
@@ -32,7 +32,7 @@ public static class OreLumpTests
     private static string Name(ushort id) => ItemRegistry.Get(id).Name;
 
     [Test]
-    public static void EveryOreBlockGivesExactlyOneLump()
+    public static void EveryOreBlockGivesALumpSometimesTwo()
     {
         var rng = new Random(11);
         Assert.True(Blocks.Length == OreLumps.Count && Blocks.Select(b => OreLumps.Of(b.Block)).SequenceEqual(OreLumps.All), "jeder Klumpen gehört zu genau einem Erzblock");
@@ -45,7 +45,7 @@ public static class OreLumpTests
             for (int i = 0; i < 400; i++)
             {
                 var drops = BlockDrops.Roll(block, Pick(Metal.Steel), rng);
-                Assert.True(drops[0] == new ItemStack(lump, 1) && drops.Skip(1).All(d => d.Count == 1 && CrystalOres.KindOf(d.Id) == Ores.Of(block)), $"{def.Name}: ein Klumpen, höchstens ein Kristall dazu");
+                Assert.True(drops[0].Id == lump && drops[0].Count is 1 or 2 && drops.Skip(1).All(d => d.Count == 1 && CrystalOres.KindOf(d.Id) == Ores.Of(block)), $"{def.Name}: ein oder zwei Klumpen, höchstens ein Kristall dazu");
                 lumps++;
                 crystals += drops.Count - 1;
             }

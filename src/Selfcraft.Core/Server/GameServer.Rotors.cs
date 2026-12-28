@@ -5,7 +5,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Server;
 
 /// <summary>
-/// Wasserräder und Windrotoren (Vintage-Treue 4): Segelsätze ansetzen, das große Wasserrad in Stufen ausbauen, Segel brechen, wenn
+/// Wasserräder und Windrotoren (Vintage-Treue 4): Segelsätze ansetzen, das Wasserrad in Stufen bauen und ausbauen, Segel brechen, wenn
 /// etwas im Weg ist, und was beim Abbauen zurückkommt. Die Kraft selbst rechnet <see cref="Rotors.Power"/>.
 /// </summary>
 public sealed partial class GameServer
@@ -32,6 +32,8 @@ public sealed partial class GameServer
             return true;
         }
 
+        if (Rotors.IsBuilding(st)) return BuildWheel(s, pos, st, held.Id);
+
         // Wasserrad: mit Brettern zum großen Rad ausbauen (Vintage Story: in Stufen um das kleine Rad herum)
         if (!Boards.Is(held.Id)) return false; // Bretter jeder Holzart (Vintage-Treue 8, Teil 1)
         int stage = st.Kind == RotorKind.WaterSmall ? 1 : st.Level + 1;
@@ -44,6 +46,23 @@ public sealed partial class GameServer
             return Reply(s, $"Das große Rad braucht 5 × 5 Platz: bei {b.X} {b.Y} {b.Z} ist etwas im Weg.");
         Take(s, held.Id, planks);
         SetRotor(pos, large);
+        return true;
+    }
+
+    /// <summary>Kleines Wasserrad: die nächste Stufe auf die Nabe setzen (Bretter oder Nägel in der Hand, Harz aus dem Gepäck).</summary>
+    private bool BuildWheel(PlayerSession s, BlockPos pos, RotorState st, ushort held)
+    {
+        var stage = Rotors.SmallStages[st.Level - 1];
+        bool nails = stage.Item == ItemIds.Nails0;
+        if (!(nails ? Nails.Is(held) : Boards.Is(held))) return false;
+        if (s.Inventory.CountOf(held) < stage.Count || s.Inventory.CountOf(ItemIds.Resin) < stage.Resin)
+            return Reply(s, $"Für {stage.Name} (Stufe {st.Level} von {Rotors.SmallStages.Length}) braucht es {stage.Count} {(nails ? "Nägel und Bänder" : "Bretter")}{(stage.Resin > 0 ? $" und {stage.Resin} Harz" : "")}.");
+        var next = st with { Level = st.Level == Rotors.SmallStages.Length ? 0 : st.Level + 1 };
+        if (Rotors.Obstruction(_world, pos, next) is { } blocked)
+            return Reply(s, $"Das Rad braucht 3 × 3 Platz: bei {blocked.X} {blocked.Y} {blocked.Z} ist etwas im Weg.");
+        Take(s, held, stage.Count);
+        if (stage.Resin > 0) Take(s, ItemIds.Resin, stage.Resin);
+        SetRotor(pos, next);
         return true;
     }
 
@@ -78,15 +97,22 @@ public sealed partial class GameServer
         yield return new ItemStack(st.Kind == RotorKind.WindSmall ? ItemIds.Sail : ItemIds.LargeSail, st.Level * Rotors.SailsPerSet);
     }
 
-    /// <summary>Was beim Abbauen außer dem Rad selbst zurückkommt: alle Segel; vom großen Wasserrad etwa 80 % der Bretter (Vintage Story).</summary>
+    /// <summary>
+    /// Was beim Abbauen außer der Nabe zurückkommt: alle Segel; vom Wasserrad etwa 80 % dessen, was in den fertigen Stufen steckt
+    /// (Vintage Story). Nägel kommen als Kupfernägel zurück.
+    /// </summary>
     private static IEnumerable<ItemStack> RotorExtraDrops(ushort id)
     {
         var st = Rotors.State(id);
         foreach (var d in SailDrops(st)) yield return d;
-        if (st.Kind != RotorKind.WaterLarge) yield break;
-        int planks = Rotors.StagePlanks.Take(st.Level).Sum();
-        int most = ItemRegistry.MaxStack(ItemIds.Board0);
-        for (int back = (int)System.Math.Round(planks * 0.8); back > 0; back -= most) yield return new ItemStack(ItemIds.Board0, System.Math.Min(back, most));
+        if (!st.IsWater) yield break;
+        var done = Rotors.SmallStages.Take(Rotors.IsBuilding(st) ? st.Level - 1 : Rotors.SmallStages.Length).ToArray();
+        int planks = done.Where(x => x.Item == ItemIds.Board0).Sum(x => x.Count) + (st.Kind == RotorKind.WaterLarge ? Rotors.StagePlanks.Take(st.Level).Sum() : 0);
+        foreach (var (item, count) in new[] { (ItemIds.Board0, planks), (ItemIds.Resin, done.Sum(x => x.Resin)), (ItemIds.Nails0, done.Where(x => x.Item == ItemIds.Nails0).Sum(x => x.Count)) })
+        {
+            int most = ItemRegistry.MaxStack(item);
+            for (int back = (int)System.Math.Round(count * 0.8); back > 0; back -= most) yield return new ItemStack(item, System.Math.Min(back, most));
+        }
     }
 
     /// <summary>Anzeige im Fenster eines Rads oder Rotors.</summary>
@@ -97,7 +123,12 @@ public sealed partial class GameServer
         string why;
         if (st.IsWater)
         {
-            if (st.Kind == RotorKind.WaterLarge && st.Level < Rotors.LargeWheelStages)
+            if (Rotors.IsBuilding(st))
+            {
+                var stage = Rotors.SmallStages[st.Level - 1];
+                why = $"Im Bau: als Nächstes {stage.Name} mit {stage.Count} {(stage.Item == ItemIds.Nails0 ? "Nägeln und Bändern" : "Brettern")}{(stage.Resin > 0 ? $" und {stage.Resin} Harz" : "")}.";
+            }
+            else if (st.Kind == RotorKind.WaterLarge && st.Level < Rotors.LargeWheelStages)
                 why = $"Im Bau: als Nächstes {Rotors.StageNames[st.Level]} mit {Rotors.StagePlanks[st.Level]} Brettern.";
             else if (Rotors.Obstruction(_world, p, st) is { } b)
                 why = $"Steht still: bei {b.X} {b.Y} {b.Z} ist etwas im Weg.";

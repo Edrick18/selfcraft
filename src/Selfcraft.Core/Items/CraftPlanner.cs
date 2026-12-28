@@ -124,7 +124,7 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
         for (int deep = 0; deep < 2; deep++)
             foreach (var r in recipes)
             {
-                if (r.Recipe.Tool != ToolKind.None && !tools.Contains(r.Recipe.Tool)) continue;
+                if (!r.Recipe.Tools.All(tools.Contains)) continue;
                 long runs = (count + r.Count - 1) / r.Count;
                 int mark = _journal.Count, made = steps?.Count ?? 0;
                 if (Run(r, runs, deep == 1, steps))
@@ -259,7 +259,7 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
             int mark = _journal.Count;
             var own = new Gap();
             long runs = (count + r.Count - 1) / r.Count;
-            if (r.Recipe.Tool != ToolKind.None && !tools.Contains(r.Recipe.Tool)) own.Tools.Add(r.Recipe.Tool);
+            own.Tools.UnionWith(r.Recipe.Tools.Where(t => !tools.Contains(t)));
             foreach (var need in r.Needs) LackOf(need, runs * need.Amount, Recipes.IsGroup(name), own);
             if (runs * r.Count > count) Set(item, Stock(item) + runs * r.Count - count);
             if (best is null || own.Score.CompareTo(best.Score) < 0)

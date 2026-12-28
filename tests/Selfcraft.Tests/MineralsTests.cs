@@ -49,8 +49,8 @@ public static class MineralsTests
         foreach (var g in Grades)
         {
             ushort malachite = Minerals.Block(OreVariant.Malachite, g), limonite = Minerals.Block(OreVariant.Limonite, g), magnetite = Minerals.Block(OreVariant.Magnetite, g);
-            Assert.True(Count(malachite, OreLumps.Of(malachite), Pick(Metal.Copper)) == 1 && Count(limonite, OreLumps.Of(limonite), Pick(Metal.Bronze)) == 1
-                        && Count(magnetite, OreLumps.Of(magnetite), Pick(Metal.Bronze)) == 1, $"{g}: ein Klumpen mit der passenden Spitzhacke");
+            Assert.True(Count(malachite, OreLumps.Of(malachite), Pick(Metal.Copper)) is 1 or 2 && Count(limonite, OreLumps.Of(limonite), Pick(Metal.Bronze)) is 1 or 2
+                        && Count(magnetite, OreLumps.Of(magnetite), Pick(Metal.Bronze)) is 1 or 2, $"{g}: ein Klumpen, manchmal zwei, mit der passenden Spitzhacke");
             Assert.Equal(0, Count(limonite, OreLumps.Of(limonite), Pick(Metal.Copper)), $"Limonit {g} nicht mit Kupfer");
         }
         Assert.True(Count(Minerals.AnthraciteOre, ItemIds.Anthracite, Pick(Metal.Copper)) == 0 && Count(Minerals.LigniteOre, ItemIds.Lignite, Pick(Metal.Copper)) > 0,

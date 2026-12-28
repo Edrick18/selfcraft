@@ -14,6 +14,9 @@ public static class ShapeItems
     /// <summary>Je Baustoff zwei Rezepte ab hier, bis <see cref="Shapes.MaterialLimit"/> Baustoffe.</summary>
     public const int FirstChimneyRecipe = 2900, BlocksPerChimneys = 6, ChimneysMade = 6;
 
+    /// <summary>Treppen und Halbblöcke direkt aus Brettern, Steinen oder Ziegeln: Rezeptnummern ab hier (höchstens 40).</summary>
+    public const int FirstDirectRecipe = 4120;
+
     /// <summary>
     /// Womit man den Baustoff teilt: Holz, Bruchstein und Lehmziegel mit der Hand, gebrannte Ziegel, Schlackenstein und Edelstahl mit dem Hammer, Quader und
     /// polierten Stein mit dem Meißel. Das Werkzeug gibt es jeweils in derselben Epoche wie den Baustoff.
@@ -33,6 +36,32 @@ public static class ShapeItems
             yield return new(id, new ItemStack(Shapes.Stair(m), StairsMade), [block, block, block], tool) { Shape = tool == ToolKind.None ? "#_/##" : "#T/##", Exact = true };
             yield return new(id + 1, new ItemStack(slab, SlabsPerBlock), [block], tool) { Shape = tool == ToolKind.None ? "#" : "T/#", Exact = true };
             yield return new(id + 2, new ItemStack(block, 1), [slab, slab]) { Shape = "#/#", Exact = true };
+        }
+        // Wie in Vintage Story auch gleich aus dem Baustoff: Holz aus Brettern (3 je Treppe, 2 je Halbblock), Bruchstein aus Steinen und Ton,
+        // Ziegel aus Ziegeln und Mörtel
+        int direct = FirstDirectRecipe;
+        for (int m = 0; m < Shapes.Materials.Length; m++)
+        {
+            ushort block = Shapes.Materials[m].Block, stair = Shapes.Stair(m), slab = Shapes.Slab(m);
+            if (Boards.OfPlanks(block) is var board and not 0)
+            {
+                yield return new(direct++, new ItemStack(stair, 1), [board, board, board]) { Shape = "#_/##", Exact = true };
+                yield return new(direct++, new ItemStack(slab, 1), [board, board]) { Shape = "#/#", Exact = true }; // nebeneinander ist das Brotbrett
+                continue;
+            }
+            if (block == BlockIds.DryStoneWall)
+            {
+                ushort stone = ItemIds.StoneChunk, clay = Items.Recipes.AnyClay;
+                yield return new(direct++, new ItemStack(stair, 2), [stone, stone, stone, clay, stone, stone, stone, stone]) { Shape = "_##/###/###" };
+                yield return new(direct++, new ItemStack(slab, 2), [clay, stone, stone, stone]) { Shape = "_#_/###" };
+                continue;
+            }
+            if (block is BlockIds.BrickWall or BlockIds.FireBrickWall)
+            {
+                ushort brick = block == BlockIds.BrickWall ? ItemIds.Brick : ItemIds.FireBrick, mortar = ItemIds.Mortar;
+                yield return new(direct++, new ItemStack(stair, 4), [brick, brick, brick, mortar, brick, brick, brick, brick]) { Shape = "##_/###/###" };
+                yield return new(direct++, new ItemStack(slab, 4), [brick, mortar, brick, brick, brick, brick]) { Shape = "###/###" };
+            }
         }
         foreach (int m in Shapes.ChimneyMaterials)
         {

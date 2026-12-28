@@ -108,9 +108,9 @@ public static class ArmorContentTests
         Assert.Equal("8, 14, 8", Zones(lining), "Brigantine: 30 Leder");
         Assert.Equal("7, 22, 11", Zones(hide), "Leder: 40");
         Assert.True(ArmorParts.Metals_.All(m => Forging.All.Single(r => r.Output.Id == Forging.Plate(m)).Ingots == 2), "ein Blech sind zwei Barren");
-        Assert.True(Recipes.All.Single(r => r.Output.Id == ItemIds.SewingKit) is { Inputs: [ItemIds.Bone, ItemIds.Cordage], Amounts: [1, 4] }, "Nähzeug mit Knochennadel und vier Zwirn");
-        Assert.True(Recipes.All.Single(r => r.Output.Id == BlockIds.ArmorStand).Inputs.All(i => i is Recipes.AnyBoard or ItemIds.Stick),
-            "Ständer aus Brettern und Stöcken");
+        Assert.True(Recipes.All.Single(r => r.Output.Id == ItemIds.SewingKit).Inputs.OrderBy(i => i).SequenceEqual(new[] { ItemIds.Stick, cord, cord, cord, cord }.OrderBy(i => i)), "Nähzeug: ein Stock und vier Zwirn (wie in Vintage Story)");
+        Assert.True(Recipes.All.Single(r => r.Output.Id == BlockIds.ArmorStand).Inputs.All(i => i is Recipes.AnyBoard or ItemIds.DryGrass),
+            "Ständer aus Brettern und Trockengras");
         Assert.True(!Recipes.All.Any(r => Whole.Contains(r.Output.Id)), "ganze Stücke entstehen nur am Ständer");
     }
 

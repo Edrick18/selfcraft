@@ -22,10 +22,10 @@ public static class HealingBandagesTests
         // Gegenstand, Zeit, sofort, über Zeit, Sekunden, Anwendung, Rest, Anwendungen, Stapel
         (ushort Id, string Name, Epoch Epoch, float Instant, float Over, float Seconds, float Use, ushort Left, int Uses, int Stack)[] table =
         [
-            (ItemIds.LinenBandage, "Leinenverband", Epoch.Copper, 3, 3.5f, 16, 2.3f, 0, 1, 16),
+            (ItemIds.LinenBandage, "Leinenverband", Epoch.Copper, 3, 3.5f, 16, 2.3f, 0, 1, 32),
             (ItemIds.WoundSalve, "Wundsalbe", Epoch.Bronze, 2, 6, 30, 3.0f, ItemIds.Bowl, 1, 8),
-            (ItemIds.HoneyBandage, "Honigverband", Epoch.Bronze, 3.5f, 4, 15, 2.1f, 0, 1, 16),
-            (ItemIds.WaxedBandage, "Gewachster Verband", Epoch.Iron, 4, 5.5f, 14, 1.9f, 0, 1, 16),
+            (ItemIds.HoneyBandage, "Honigverband", Epoch.Bronze, 3.5f, 4, 15, 2.1f, 0, 1, 32),
+            (ItemIds.WaxedBandage, "Gewachster Verband", Epoch.Iron, 4, 5.5f, 14, 1.9f, 0, 1, 32),
             (ItemIds.FirstAidKit, "Verbandskasten", Epoch.Mechanics, 4.5f, 6.5f, 14, 1.8f, 0, 8, 1),
             (ItemIds.SterileBandage, "Steriler Verband", Epoch.Industry, 5, 7.5f, 14, 1.7f, 0, 1, 8),
         ];

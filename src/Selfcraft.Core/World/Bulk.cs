@@ -28,7 +28,7 @@ public static class Bulk
         // ---------------- mit Körper ----------------
         new("Gefäße und Körbe", id => id is BlockIds.Vessel or BlockIds.ReedBasket, id => One(Fit(id))),
         new("Bienenkörbe und wilde Stöcke", id => Facings.Base(id) is BlockIds.WildHive or BlockIds.Skep or BlockIds.SkepBees or BlockIds.SkepFull, id => One(Fit(id))),
-        new("Trog und Legenest", id => id is BlockIds.Trough or BlockIds.Henbox, id => One(Fit(id))),
+        new("Trog und Legenest", id => MachineFacings.Base(id) == BlockIds.Trough || id == BlockIds.Henbox, id => One(Fit(id))),
         new("Presse, Destille und Brotbrett", id => Facings.Base(id) is BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still
             or BlockIds.StillBoiling or BlockIds.BreadBoard, id => One(Fit(id))),
         new("Kristalle", BlockIds.IsCrystal, id => One(Fit(id))),
@@ -48,7 +48,6 @@ public static class Bulk
         new("Rieselrohr", id => id is BlockIds.Irrigator or BlockIds.IrrigatorWet, id => Riser(Fit(id))),
         new("Beregner", Controls.IsSprinkler, _ => Pipe(2, Level, new GateBox(4, 0, 4, 12, 2, 12), new GateBox(5, 2, 5, 11, 14, 11))), // Fuß und Säule mit Motor; der Kopf dreht sich darüber
         new("Holzrinne", Draft.IsFlume, _ => Flume()),
-        new("Feuerstellen", id => id is BlockIds.Campfire or BlockIds.CampfireLit or BlockIds.CampfireEmbers || Firepits.BuildStage(id) >= 0, id => One(Fit(id, FireTop))),
         new("Brenngruben", id => id is BlockIds.PitKiln or BlockIds.PitKilnLit or BlockIds.KilnGrass or BlockIds.KilnSticks, id => One(Fit(id))),
         new("Gussformen", id => id is BlockIds.CastingMold or BlockIds.CastingMoldHot, id => One(Fit(id))),
         new("Stehende Lampen", StandingLamp, id => One(Fit(id))),
@@ -57,11 +56,13 @@ public static class Bulk
         new("Sprengkörper", id => Content.Blasting.Bombs.Of(id) is not null, id => One(Fit(id))),
         new("Obstbaumholz", id => Content.Orchard.FruitTrees.IsWood(id) && Content.Orchard.FruitTrees.FormOf(id) <= Content.Orchard.FruitForm.AlongZ, id => One(Fit(id))),
         new("Wegweiser", Content.WritingIds.IsSignpost, id => One(BoxOf(id))),
+        new("Leitern", Ladders.Is, id => One(BoxOf(id))), // Vintage Story: 3 dick an der Wand, oben darauf steht man, klettern geht davor (Ladders)
 
         // ---------------- fest, aber kleiner als ein Block ----------------
+        new("Bambusrohr", id => id is BlockIds.GreenBamboo or BlockIds.BrownBamboo, _ => One(new GateBox(2, 0, 2, 14, 16, 14))) { Solid = true }, // Vintage Story: 12 breit
         new("Feuerholz und Holzkohle", id => Charring.HeightOf(id) > 0, id => One(new GateBox(0, 0, 0, 16, (byte)Charring.HeightOf(id), 16))) { Solid = true }, // so hoch, wie sie liegen
         new("Haufen am Boden", GroundPiles.Is, id => id == GroundPiles.From ? One() : One(BoxOf(id))) { Solid = true }, // die niedrigste Stufe, zwei Pixel und oft nur ein paar Stücke, hält nicht auf
-        new("Abgestellte Taschen und Eimer", id => id == BlockIds.StandingBucket || Items.Bags.OfBlock(id) is not null, id => One(BoxOf(id))) { Solid = true },
+        new("Abgestellte Taschen und Eimer", id => id == BlockIds.StandingBucket || Items.Bags.OfBlock(id) is not null, id => One(Items.Bags.OfBlock(id) is null ? BoxOf(id) : Bundle(BoxOf(id)))) { Solid = true },
         new("Strohbeet und Pilzkasten", id => ShroomBeds.IsBed(id) || id == BlockIds.ShroomBox, id => One(BoxOf(id))) { Solid = true }, // das Beet je Füllstand so hoch, wie es liegt; über dem Kasten nur die Pilze
 
         new("Morsche Stämme und ausgeräumte Termitenhügel", id => Content.Forage.ForageIds.IsRotten(id) || Content.Forage.ForageIds.IsHarvested(id), id => One(BoxOf(id))) { Solid = true },
@@ -69,6 +70,8 @@ public static class Bulk
         // ---------------- ohne Körper ----------------
         new("Obstlaub, Stecklinge und Edelreiser", Content.Orchard.FruitTrees.Is, null, "Laub und junges Holz streift man"),
         new("Bambusschösslinge", Content.Forage.ForageIds.IsShoot, null, Growth),
+        new("Feuerstellen", id => id is BlockIds.Campfire or BlockIds.CampfireLit or BlockIds.CampfireEmbers || Firepits.BuildStage(id) >= 0, null,
+            "man läuft hindurch, in der brennenden verbrennt man sich"), // Vintage Story
         new("Luft und Wasser", id => BlockRegistry.Get(id).Render is RenderKind.Invisible or RenderKind.Liquid, null, "nichts, wogegen man stößt"),
         new("Gras, Kraut und Setzlinge", id => BlockRegistry.Get(id).Render == RenderKind.Plant, null, Growth),
         new("Weinrebe", id => id is BlockIds.GrapeVine or BlockIds.GrapeVineRipe, null, Growth),
@@ -76,6 +79,7 @@ public static class Bulk
         new("Sträucher und Gräser der Klimazonen", id => id is >= BlockIds.DryShrub and <= BlockIds.Lichen or BlockIds.DryGrassTuft or BlockIds.SavannaGrass, null, Growth),
         new("Wasserpflanzen und Riffe", id => Waterlife.Is(id) || Waterlife.IsAfloat(id), null, "Bewuchs im Wasser, man schwimmt hindurch"),
         new("Leuchtpilz und Glühwürmchen", BlockIds.IsCaveGlow, null, Growth),
+        new("Lava und rostige Spitzen", id => Content.Modes.ModeBlocks.IsLava(id) || id == Content.Explore.ExploreIds.Spikes, null, "man gerät hinein und verletzt sich"),
         new("Lose Steine und Stöcke", id => BlockRegistry.Get(id).Render == RenderKind.Pebble, null, Loose),
         new("Reisig, Äste, Muscheln und Kiesel", id => id is BlockIds.BrushPile or BlockIds.FallenBranch or BlockIds.Shells or BlockIds.Driftwood or BlockIds.Pebbles or BlockIds.Molehill, null, Loose),
         new("Werkstück am Boden", id => BlockRegistry.Get(id).Render == RenderKind.Workpiece, null, Loose),
@@ -84,8 +88,7 @@ public static class Bulk
         new("Tiefer Schnee", SnowLayers.Deep, id => One(new GateBox(0, 0, 0, 16, (byte)SnowLayers.BodyHeight(SnowLayers.Of(id)), 16))), // Vintage Story: man sinkt ein Stück ein
         new("Holzweg", Paths.IsWood, null, "eine dünne Bohlenlage, man geht darüber"),
         new("Fackeln und Fackelhalter", id => BlockRegistry.Get(id).Render == RenderKind.Torch || TorchHolders.Is(id), null, "dünn, man streift daran vorbei"),
-        new("Lampen an Wand und Decke", id => Lamps.Is(id) || ElectricLamps.Is(id), null, OnWall),
-        new("Leitern", Ladders.Is, null, "man klettert darin (Ladders)"),
+        new("Lampen an Wand und Decke", id => Lamps.Is(id) || Lamps.IsOilMounted(id) || ElectricLamps.Is(id), null, OnWall),
         new("Hebel", id => id is BlockIds.Lever or BlockIds.LeverOn, null, "klein, man greift nur danach"),
         new("Kabel, Schalter und Wandgeräte", id => Cables.Is(id) || Facings.Base(id) == BlockIds.PowerSwitch || Electrics.PartOf(id) is ElectricPart.Switch || id is >= BlockIds.DoorDrive and < BlockIds.DoorDrive + 8
             || Controls.IsBox(id), null, OnWall),
@@ -97,12 +100,16 @@ public static class Bulk
         new("Offene Türen, Tore und Klappen", id => Doors.IsDoor(id) || Gates.Is(id), null, "offen heißt offen (Doors, Gates)"),
     ];
 
+    /// <summary>
+    /// Eine abgestellte Tasche hält wie in Vintage Story nur als flaches Bündel auf (8 breit, 6 hoch): Man steigt darüber, keine versperrt den Weg.
+    /// Anfassen kann man die ganze Tasche (BlockDef.Box).
+    /// </summary>
+    private static GateBox Bundle(GateBox b) => new(System.Math.Max(b.X0, (byte)4), b.Y0, System.Math.Max(b.Z0, (byte)4),
+        System.Math.Min(b.X1, (byte)12), System.Math.Min(b.Y1, (byte)6), System.Math.Min(b.Z1, (byte)12));
+
     /// <summary>Stehende Lampen, auch Mast und Kopf der hohen.</summary>
     private static bool StandingLamp(ushort id) => id == BlockIds.OilLamp || Lamps.Is(id) && Lamps.Placement(id).Mount == Mount.Floor
         || ElectricLamps.Is(id) && ElectricLamps.Placement(id).Mount == Mount.Floor;
-
-    /// <summary>Über die Feuerstelle geht man hinweg, die Scheite ragen etwas höher (Pixel, vorläufig von Claude).</summary>
-    private const byte FireTop = 5;
 
     /// <summary>In welche Gruppe der Block gehört; null bei vollen Blöcken und bei neuen, die noch niemand eingeordnet hat.</summary>
     public static BulkGroup? GroupOf(ushort id)
@@ -168,11 +175,11 @@ public static class Bulk
     public static bool InWay(ushort id) => Has(id) && Forms[id]!.Boxes[0].Any(b => b.Y1 > Physics.PlayerBody.StepHeight * 16);
 
     /// <summary>Sucht sich dieses Ding beim Setzen selbst Boden, Wand oder Decke? Ob es dort aufhält, steht erst danach fest.</summary>
-    public static bool FindsPlace(ushort item) => Lamps.Is(item) || ElectricLamps.Is(item);
+    public static bool FindsPlace(ushort item) => Lamps.Is(item) || item == BlockIds.OilLamp || ElectricLamps.Is(item) || Ladders.Is(item);
 
-    /// <summary>Oberkante des Körpers an dieser Stelle in Blöcken, 0 ohne Körper.</summary>
+    /// <summary>Oberkante des Körpers in der Mitte dieses Blocks, 0 ohne Körper; die Leiter steht nur am Rand.</summary>
     public static double TopAt(IBlockAccess world, BlockPos p) =>
-        world.GetBlock(p.X, p.Y, p.Z) is var id && Has(id) ? At(world, p.X, p.Y, p.Z, id).Select(b => (int)b.Y1).DefaultIfEmpty().Max() / 16.0 : 0;
+        world.GetBlock(p.X, p.Y, p.Z) is var id && Has(id) && !Ladders.Is(id) ? At(world, p.X, p.Y, p.Z, id).Select(b => (int)b.Y1).DefaultIfEmpty().Max() / 16.0 : 0;
 
     // ---------------- Formen ----------------
 

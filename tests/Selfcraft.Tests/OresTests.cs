@@ -89,7 +89,7 @@ public static class OresTests
         {
             ItemStack brick = S(OreIds.Refractory(tier)), mortar = S(ItemIds.Mortar);
             Assert.Equal(OreIds.Refractory(tier), FireRules.Fired(OreIds.RawRefractory(tier)), "in der Grube gebrannt");
-            Assert.Equal(OreIds.Wall(tier), Out(brick, brick, brick, brick, mortar), "Mauer");
+            Assert.Equal(OreIds.Wall(tier), Out(brick, brick, brick, brick, brick, brick, brick, brick, mortar), "Mauer");
             Assert.Equal(tier, OreIds.WallTier(OreIds.Wall(tier)), "Stufe der Mauer");
             Assert.True(OreIds.IsFurnaceWall(OreIds.Wall(tier)), "gilt als Feuerziegelmauer");
         }
@@ -120,7 +120,8 @@ public static class OresTests
         List<ItemStack> Drop(ushort block) => BlockDrops.Roll(block, pick, rng);
         for (int i = 0; i < 30; i++)
         {
-            Assert.True(Drop(OreIds.SilverQuartz).Any(s => s.Id == OreIds.SilverNugget && s.Count is >= 2 and <= 3), "Silber im Quarz");
+            Assert.True(Drop(OreIds.SilverQuartz).Any(s => s.Id == OreIds.SilverNugget && s.Count is >= 3 and <= 5), "Silber im Quarz");
+            Assert.True(Drop(OreIds.NickelOre) is [var n] && n.Count is >= 4 and <= 6, "Nickel wie ein Block in Vintage Story");
             var galena = Drop(OreIds.SilverGalena);
             Assert.True(galena.Any(s => s.Id == OreIds.SilverNugget) && galena.Any(s => s.Id == ItemIds.Galena), "Silber und Blei");
             Assert.True(Drop(OreIds.Meteorite) is [var m] && m.Id == OreIds.MeteorChunk && m.Count is >= 2 and <= 6, "Meteorit");

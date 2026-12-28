@@ -92,13 +92,13 @@ public static partial class HandFedTests
         var three = Models.Shown(BlockIds.Henbox, [S(ItemIds.Egg), S(ItemIds.FertileEgg), S(ItemIds.Egg)]);
         Assert.True(one.Count > 0 && three.Count == 3 * one.Count, $"je Ei eine Form ({one.Count}, {three.Count})");
         Assert.True(!one[0].Tile.Equals(three[one.Count].Tile), "das befruchtete sieht anders aus");
-        Assert.True(three.All(b => b.X0 > 3 && b.X1 < 13 && b.Z0 > 3 && b.Z1 < 13 && b.Y0 >= 2 && b.Y1 < 8), "die Eier liegen im Körbchen");
+        Assert.True(three.All(b => b.X0 > 3 && b.X1 < 13 && b.Z0 > 3 && b.Z1 < 13 && b.Y0 >= 0.8f && b.Y1 < 6), "die Eier liegen im Körbchen");
         float last = 0;
         for (int n = 1; n <= Chickens.TroughPortions; n++)
         {
             var feed = Models.Shown(BlockIds.Trough, [S(ItemIds.Wheat, n)]);
             float top = feed.Max(b => b.Y1);
-            Assert.True(feed.Count > 0 && top > last && top < 7.2f, $"{n} Portionen: höher als vorher, unter dem Rand ({top})");
+            Assert.True(feed.Count > 0 && top > last && top < 4.6f, $"{n} Portionen: höher als vorher, unter dem Rand ({top})");
             last = top;
         }
         Assert.True(Models.Shown(BlockIds.Trough, []).Count == 0 && Models.Shown(BlockIds.TripHammer, [S(ItemIds.CopperPlate)]).Count == 0, "leer nichts, am Hammerwerk liegt nichts");

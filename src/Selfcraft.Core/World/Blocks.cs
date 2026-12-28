@@ -177,6 +177,7 @@ public static partial class BlockIds
     public const ushort RotorFirst = 188;             // 188–209: Varianten von Wasserrad und Windrad
     public const ushort WindmillLarge = 200;          // großer Windrotor aus Eisen (Gegenstand), Achse X
     public const ushort RotorLast = 209;
+    public const ushort WheelBuildFirst = 18100, WheelBuildLast = 18109; // kleines Wasserrad im Bau (liefert Paket Schutz, in dessen Bereich die Nummern liegen)
     public const ushort FirepitBuild1 = 210;          // Feuerstelle im Bau mit 1, 2, 3 Feuerholz (210–212)
 
     // Vintage-Treue 5: Kraftweg mit gerichteten Achsen und Winkelgetrieben (siehe PowerNet)
@@ -352,6 +353,7 @@ public static partial class BlockIds
 
     // Lampen je Epoche: erst die Wandfackel (brennend, unangezündet, abgebrannt, je vier Richtungen), dann die Lampen (Lamps.Kinds)
     public const ushort TorchWall = 869, LampFrom = 881, LampEnd = 914;
+    public const ushort ChandelierLitFrom = 18110, ChandelierLitLast = 18117; // Radleuchter mit 1 bis 8 Kerzen (Paket Schutz liefert sie, wie das Wasserrad im Bau)
     // Kochherde je Epoche (Stoves.Kinds): je Herd kalt und brennend, mit Richtung je vier
     public const ushort StoveFrom = 914, StoveEnd = 954;
     // Zweite Reihe der Blöcke: 999 ist die letzte Nummer vor den Gegenständen, darum geht es weit dahinter weiter.
@@ -572,14 +574,14 @@ public static class Doors
 
     /// <summary>
     /// Maße des Türblatts in Pixeln. Wie in Vintage Story steht es zu auf der Seite, von der man beim Setzen schaute, hängt links und schwingt
-    /// von einem weg in den Block hinein. Ein Pixel Abstand zum Blockrand lässt auf beiden Seiten Platz für die Beschläge.
+    /// von einem weg in den Block hinein. Das Blatt ist zwei Pixel dick und liegt bündig am Blockrand.
     /// </summary>
     public static (byte X0, byte Y0, byte Z0, byte X1, byte Y1, byte Z1) Box(int facing, bool open) => (facing, open) switch
     {
-        (0, false) or (3, true) => (0, 0, 12, 16, 16, 15),
-        (1, false) or (0, true) => (1, 0, 0, 4, 16, 16),
-        (2, false) or (1, true) => (0, 0, 1, 16, 16, 4),
-        _ => (12, 0, 0, 15, 16, 16),
+        (0, false) or (3, true) => (0, 0, 14, 16, 16, 16),
+        (1, false) or (0, true) => (0, 0, 0, 2, 16, 16),
+        (2, false) or (1, true) => (0, 0, 0, 16, 16, 2),
+        _ => (14, 0, 0, 16, 16, 16),
     };
 
     /// <summary>An welcher Ecke (Pixel) das Blatt hängt: vom Setzenden aus links, zu und offen dieselbe.</summary>
@@ -1177,7 +1179,7 @@ public static partial class BlockRegistry
             { NeedsSupport = true, SeasonTinted = true, Material = BlockMaterial.Plant },
         new(BlockIds.BerryBushRipe, "berrybush_ripe", "Beerenstrauch mit Beeren", RenderKind.Plant, false, 0.4f, BlockIds.Air, TileBerryBushRipe, TileBerryBushRipe, TileBerryBushRipe)
             { NeedsSupport = true, SeasonTinted = true, Material = BlockMaterial.Plant },
-        new(BlockIds.TallGrass, "tallgrass", "Hohes Gras", RenderKind.Plant, false, 0.05f, BlockIds.Air, TileTallGrass, TileTallGrass, TileTallGrass)
+        new(BlockIds.TallGrass, "tallgrass", "Hohes Gras", RenderKind.Plant, false, 0.25f, BlockIds.Air, TileTallGrass, TileTallGrass, TileTallGrass)
             { NeedsSupport = true, SeasonTinted = true, Replaceable = true, Material = BlockMaterial.Plant },
         new(BlockIds.Sapling, "sapling", "Eichensetzling", RenderKind.Plant, false, 0.05f, BlockIds.Sapling, TileSapling, TileSapling, TileSapling)
             { NeedsSupport = true, SeasonTinted = true, Material = BlockMaterial.Plant },
@@ -1260,7 +1262,7 @@ public static partial class BlockRegistry
         .. GradedOres(), // Vintage-Treue 7, Teil 2 (299–307)
         .. DoorStates(BlockIds.CrudeDoor, "crude_door", "Einfache Tür", TileCrudeDoor, TileCrudeDoorItem, BlockMaterial.Wood, 1.2f), // Teil 4 (308–323)
         new(BlockIds.Barrel, "barrel", "Fass", RenderKind.Model, true, 1.2f, BlockIds.Barrel, TileBarrelTop, TileBarrelSide, TileBarrelTop) // Teil 4b (324)
-            { Interactable = true, Material = BlockMaterial.Wood, Box = (2, 0, 2, 14, 15, 14), ItemTile = TileBarrelIcon },
+            { Interactable = true, Material = BlockMaterial.Wood, Box = (0, 0, 0, 16, 15, 16), ItemTile = TileBarrelIcon }, // Vintage Story: volle Breite
         Anvils.Def(BlockIds.AnvilEast, 1), Anvils.Def(BlockIds.AnvilSouth, 2), Anvils.Def(BlockIds.AnvilWest, 3), // Amboss-Umbau, Teil A (325–327)
         Anvils.Def(328, 0), Anvils.Def(329, 1), Anvils.Def(330, 2), Anvils.Def(331, 3), // Teil D: Kupferamboss (328–331)
         Anvils.Def(332, 0), Anvils.Def(333, 1), Anvils.Def(334, 2), Anvils.Def(335, 3), // Bronzeamboss (332–335)
@@ -1316,6 +1318,9 @@ public static partial class BlockRegistry
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.BerryBushFrom - all.Length), .. BerryBushBlocks()]; // Beerensträucher (14100–14299, World/BerryBushes.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.WreckFrom - all.Length), .. WreckBlocks(gap)]; // Trümmer in den Ruinen (14300–14399, World/Wrecks.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.FencesFrom - all.Length), .. FenceBlocks(all, gap)]; // Zäune und Zauntore (14400–14823, Blocks.Fences.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, MachineFacings.StorageFirst - all.Length), .. MachineFacings.Defs(all, 4)]; // gedrehte Truhen und Tröge (14900–14911)
+        if (all.Length != Lamps.OilWall) throw new InvalidOperationException($"Öllampen an Wand und Decke sollen bei {Lamps.OilWall} beginnen, nicht bei {all.Length}");
+        all = [.. all, .. OilLampBlocks()]; // Öllampe an Wand und Decke (14912–14916)
         if (all.Length > BlockIds.ContentFrom) throw new InvalidOperationException("Blöcke reichen in den Bereich der Inhaltspakete");
         foreach (var own in ContentPacks.BlocksOf(ContentPacks.All, all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
             all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
@@ -1323,6 +1328,14 @@ public static partial class BlockRegistry
             if (all[i].Id != i && !ReferenceEquals(all[i], gap)) throw new InvalidOperationException($"Block {all[i].Key} hat Kennung {all[i].Id}, erwartet {i}");
         return all;
     }
+
+    private static IEnumerable<BlockDef> OilLampBlocks() => Enumerable.Range(Lamps.OilWall, Lamps.OilHung - Lamps.OilWall + 1).Select(i =>
+    {
+        ushort id = (ushort)i;
+        var (mount, facing) = Lamps.OilPlacement(id);
+        return new BlockDef(id, mount == Mount.Ceiling ? "oil_lamp_hung" : $"oil_lamp_wall_{facing}", "Öllampe", RenderKind.Model, false, 0.2f, BlockIds.OilLamp,
+                TileOilLamp, TileOilLamp, TileOilLamp) { LightEmission = 11, Box = Lamps.OilBox(mount, facing), ItemTile = TileOilLampItem };
+    });
 
     /// <summary>
     /// Alte Truhen in Bauwerken, zwölf Blöcke (je Epoche eine gewöhnliche und eine reiche). Verwittert, je Epoche aus anderem Stoff
@@ -1436,13 +1449,26 @@ public static partial class BlockRegistry
                 yield return new BlockDef(id, n == 0 ? kind.Key : $"{kind.Key}_{n}", kind.Name, RenderKind.Model, false, kind.Key == "candle" ? 0.05f : 0.3f,
                     kind.First, surface, surface, surface)
                 {
-                    LightEmission = post ? (byte)0 : kind.Light,
+                    LightEmission = post || kind.Key == "chandelier" ? (byte)0 : kind.Light, // der Radleuchter ist leer: Kerzen steckt man von Hand ein
+                    Interactable = kind.Key == "chandelier",
                     NeedsSupport = mount == Mount.Floor && !top,
                     ItemTile = TileLampIcon0 + i,
                     Box = kind.Tall ? Lamps.PostBox : Lamps.Box(mount, facing),
                 };
             }
         }
+    }
+
+    /// <summary>Der Radleuchter mit eingesteckten Kerzen (wie in Vintage Story heller mit jeder); geben den leeren Leuchter, die Kerzen kommen zurück.</summary>
+    internal static IEnumerable<BlockDef> ChandelierBlocks()
+    {
+        var kind = Lamps.ByKey("chandelier");
+        int surface = Lamps.TileOf(kind);
+        for (int n = 1; n <= Lamps.MaxCandles; n++)
+            yield return new BlockDef(Lamps.WithCandles(n), $"chandelier_c{n}", kind.Name, RenderKind.Model, false, 0.3f, kind.First, surface, surface, surface)
+            {
+                LightEmission = Lamps.LightWith(n), Interactable = true, ItemTile = TileLampIcon0 + Array.IndexOf(Lamps.Kinds, kind), Box = Lamps.Box(Mount.Ceiling, 0),
+            };
     }
 
     /// <summary>Fackelhalter: je Art leer, mit brennender und mit erloschener Fackel, in vier Wandrichtungen. Alle geben den Halter (und die Fackel).</summary>
@@ -1534,7 +1560,7 @@ public static partial class BlockRegistry
             for (int f = 0; f < 4; f++)
                 yield return new BlockDef((ushort)(first + f), f == 0 ? key : $"{key}_{f}", name, RenderKind.Model, false, 0.8f,
                     first, TileSkepStraw, TileSkepStraw, TileSkepStraw)
-                    { NeedsSupport = true, Interactable = true, Material = BlockMaterial.Wood, ItemTile = item, Box = (2, 0, 2, 14, 13, 14) };
+                    { NeedsSupport = true, Interactable = true, Material = BlockMaterial.Wood, ItemTile = item, Box = (4, 0, 4, 12, 9, 12) };
         // Schlafsäcke und Betten sind nicht fest (wie der Bienenkorb), halten aber auf (Bulk); der Rechtsklick legt einen hin
         for (int i = 0; i < SteinzeitSleep; i++)
             for (int f = 0; f < 4; f++)
@@ -1744,9 +1770,9 @@ public static partial class BlockRegistry
             TileCharcoalPile, TileCharcoalPile, TileCharcoalPile) { Material = BlockMaterial.Soil, ItemTile = TileCharcoalPile };
 
         // Vintage-Treue 2: Steinzeit-Anfang
-        yield return new(BlockIds.TallGrassCut, "tallgrass_cut", "Geschnittenes Gras", RenderKind.Plant, false, 0.05f, BlockIds.Air,
+        yield return new(BlockIds.TallGrassCut, "tallgrass_cut", "Geschnittenes Gras", RenderKind.Plant, false, 0.25f, BlockIds.Air,
             TileGrassCut, TileGrassCut, TileGrassCut) { NeedsSupport = true, SeasonTinted = true, Replaceable = true, Material = BlockMaterial.Plant };
-        yield return new(BlockIds.BranchyLeaves, "leaves_branchy", "Verzweigtes Eichenlaub", RenderKind.Opaque, true, 0.4f, BlockIds.Air,
+        yield return new(BlockIds.BranchyLeaves, "leaves_branchy", "Verzweigtes Eichenlaub", RenderKind.Opaque, true, 0.56f, BlockIds.Air,
             TileBranchyLeaves, TileBranchyLeaves, TileBranchyLeaves) { LightOpacity = BlockDef.LeafOpacity, SeasonTinted = true, Material = BlockMaterial.Leaves };
         yield return new(BlockIds.LogPlaced, "log_placed", "Eichenstamm (gesetzt)", RenderKind.Opaque, true, 1.5f, BlockIds.Log,
             TileLogTop, TileLogSide, TileLogTop) { Material = BlockMaterial.Wood, NeedsTool = true };
@@ -1778,9 +1804,9 @@ public static partial class BlockRegistry
         yield return new(BlockIds.DeadCrop, "dead_crop", "Abgestorbene Pflanze", RenderKind.Plant, false, 0.05f, BlockIds.Air,
             TileDeadCrop, TileDeadCrop, TileDeadCrop) { NeedsSupport = true, Replaceable = true, Material = BlockMaterial.Plant };
         yield return new(BlockIds.Henbox, "henbox", "Legenest", RenderKind.Model, false, 0.8f, BlockIds.Henbox,
-            TileHenboxTop, TileHenboxSide, TileHenboxTop) { NeedsSupport = true, Interactable = true, Material = BlockMaterial.Wood, Box = (1, 0, 1, 15, 6, 15), ItemTile = TileHenboxIcon };
+            TileHenboxTop, TileHenboxSide, TileHenboxTop) { NeedsSupport = true, Interactable = true, Material = BlockMaterial.Wood, Box = (3, 0, 3, 13, 4, 13), ItemTile = TileHenboxIcon };
         yield return new(BlockIds.Trough, "trough", "Futtertrog", RenderKind.Model, false, 0.8f, BlockIds.Trough,
-            TileTroughTop, TileTroughSide, TileTroughTop) { NeedsSupport = true, Interactable = true, Material = BlockMaterial.Wood, Box = (0, 0, 3, 16, 7, 13), ItemTile = TileTroughIcon };
+            TileTroughTop, TileTroughSide, TileTroughTop) { NeedsSupport = true, Interactable = true, Material = BlockMaterial.Wood, Box = (1, 0, 4, 15, 5, 12), ItemTile = TileTroughIcon };
     }
 
     /// <summary>Blöcke aus Meilenstein 5 (Mechanik, Industrie, Lager Stufe 4), lückenlos ab Kennung 108.</summary>
@@ -1792,7 +1818,7 @@ public static partial class BlockRegistry
 
         yield return new(BlockIds.Axle, "axle", "Achse", RenderKind.Rotor, false, 0.8f, BlockIds.Axle, TileAxle, TileAxle, TileAxle)
             { Material = BlockMaterial.Wood, Box = (0, 6, 6, 16, 10, 10), ItemTile = TileTransAxleItem };
-        yield return Machine(BlockIds.WaterWheel, "water_wheel", "Kleines Wasserrad", TilePlanks, TileWaterWheel) with { Render = RenderKind.Rotor, ItemTile = TileWaterWheelItem };
+        yield return Machine(BlockIds.WaterWheel, "water_wheel", "Wasserradnabe", TilePlanks, TileWaterWheel) with { Render = RenderKind.Rotor, ItemTile = TileWaterWheelItem };
         yield return Machine(BlockIds.Windmill, "windmill", "Windrotor", TileWindmillTop, TileWindmill) with { Render = RenderKind.Rotor };
         yield return Machine(BlockIds.Millstone, "millstone", "Handmühle", TileMillTop, TileMillSide, BlockMaterial.Stone) with { Render = RenderKind.Model, Box = (1, 0, 1, 15, 13, 15), ItemTile = TileProcMillIcon };
         yield return Machine(BlockIds.Sawmill, "sawmill", "Sägewerk", TileSawTop, TileSawSide) with { Render = RenderKind.Model, ItemTile = TileProcSawIcon };
@@ -1941,6 +1967,14 @@ public static partial class BlockRegistry
     /// <summary>Leer oder nur von etwas bewachsen, das von selbst weicht (Luft, hohes Gras), und nicht im Wasser.</summary>
     public static bool IsFreeOnLand(ushort id) => Get(id).Replaceable && !IsLiquid(id) && !Content.Modes.ModeBlocks.IsLava(id);
 
+    /// <summary>
+    /// Ob ein Block, den ein Spieler setzt, dieses Feld einfach einnimmt. Wie in Vintage Story bleiben Blumen, Farn, Pilze, Rohrkolben,
+    /// Schilf, Großblatt und Bromelie stehen (Ersetzbarkeit dort 3000): Man baut sie erst ab. Gras, Lianen, Schnee und Ähnliches gehen unter.
+    /// </summary>
+    public static bool GivesWay(ushort id) => Get(id).Replaceable && !(id == BlockIds.Fern || id is BlockIds.BigLeaf or BlockIds.Bromeliad || BlockIds.IsReed(id)
+        || id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds
+        || id >= BlockIds.Mushroom0 && id < BlockIds.Mushroom0 + BlockIds.MushroomKinds || Mushrooms.Of(id) is not null);
+
     /// <summary>Quellwasser: Meer, See, Teich und Fluss (<see cref="Streams"/>), auch wo etwas darin wächst (<see cref="Waterlife"/>); ohne Reuse und Schollen.</summary>
     public static bool IsStillWater(ushort id) => id == BlockIds.Water || Streams.Is(id) || Waterlife.Is(id) || Content.Modes.ModeBlocks.IsHotWater(id);
 
@@ -1959,7 +1993,7 @@ public static partial class BlockRegistry
     }
 
     /// <summary>Gehört der Block zum Lager: Leitung, Truhe, Gefäß, Lagerbrett und Co.? Leitungen verbinden sich damit.</summary>
-    public static bool IsStorageNode(ushort id) => Electrics.PartOf(id) == ElectricPart.RadioBoard || id is BlockIds.StoragePipe or BlockIds.Chest or BlockIds.Vessel or BlockIds.ReedBasket
+    public static bool IsStorageNode(ushort id) => Electrics.PartOf(id) == ElectricPart.RadioBoard || MachineFacings.Base(id) is BlockIds.StoragePipe or BlockIds.Chest or BlockIds.Vessel or BlockIds.ReedBasket
         or BlockIds.Terminal1 or BlockIds.Terminal2 or BlockIds.Terminal3 or BlockIds.InputChest or BlockIds.OutputChest
         or BlockIds.Terminal4 or BlockIds.StoragePort or BlockIds.StorageAlarm or BlockIds.StorageAlarmOn || StorageParts.Is(id)
         || Electrics.PartOf(id) == ElectricPart.Fridge || Cells.IsDrive(id) || Cells.IsCrafter(id) || Shelves.IsCupboard(id) || Stainless.IsFreezer(id) || Icebox.Is(id);

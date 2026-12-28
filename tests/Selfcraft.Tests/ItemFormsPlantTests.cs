@@ -520,11 +520,10 @@ public static class ItemFormsPlantTests
         int timber = BlockRegistry.TileRotorTimber, iron = BlockRegistry.TileRotorWrought, cloth = BlockRegistry.TileSailCloth, planks = BlockRegistry.TilePlanks;
         // Achse: Eichenholz mit Eisenmuffen, quer
         Assert.True(TilesOf(BlockIds.Axle).SetEquals([BlockRegistry.TileAxle, BlockRegistry.TileLogTop, iron]) && Form(BlockIds.Axle).Count(b => b.Tile == iron) == 3, "Achse: Welle mit drei Eisenmuffen");
-        // Wasserrad: rund (so hoch wie breit), flach (Tiefe kleiner), Nabe, Speichen, Kranz und acht Schaufeln aus Holz
+        // Wasserradnabe: rund (so hoch wie breit), die Achse steht vorn und hinten heraus, Eichenholz mit Eisenreifen
         var wheel = Extent(BlockIds.WaterWheel).Size;
-        Assert.True(Math.Abs(wheel.W - wheel.H) < 0.5f && wheel.D < wheel.W * 0.85f, $"Wasserrad: rund und flach ({wheel.W:0.0} × {wheel.H:0.0} × {wheel.D:0.0})");
-        Assert.True(TilesOf(BlockIds.WaterWheel).Contains(timber) && TilesOf(BlockIds.WaterWheel).Contains(BlockRegistry.TileRotorTimberUp) && TilesOf(BlockIds.WaterWheel).Contains(iron), "Wasserrad: Eichenholz mit Eisenplatten");
-        Assert.True(Form(BlockIds.WaterWheel).Count(b => b.RotZ != 0) >= 16, "Wasserrad: Kranz und Schaufeln sind um die Nabe gedreht");
+        Assert.True(Math.Abs(wheel.W - wheel.H) < 0.5f && wheel.D > wheel.W, $"Nabe: rund mit Achse ({wheel.W:0.0} × {wheel.H:0.0} × {wheel.D:0.0})");
+        Assert.True(TilesOf(BlockIds.WaterWheel).Contains(timber) && TilesOf(BlockIds.WaterWheel).Contains(BlockRegistry.TileRotorTimberUp) && TilesOf(BlockIds.WaterWheel).Contains(iron), "Nabe: Eichenholz mit Eisen");
         // Windrotoren: vier Ruten mit Segeltuch, das angestellt ist; der große hat Eisenruten
         foreach (ushort id in new[] { BlockIds.Windmill, BlockIds.WindmillLarge })
         {

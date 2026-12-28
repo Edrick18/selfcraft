@@ -46,7 +46,7 @@ public static class TemplateTests
     /// <summary>Eigene Stücke ohne Vorbild: So viel Ton kosteten sie vorher, und dabei bleibt es (ein Zehntel hin oder her, auf ganze Klumpen).</summary>
     private static readonly (ushort Item, int Cells)[] Own =
     [
-        (ItemIds.RawBrick, 192), (ItemIds.RawFireBrick, 192), (ItemIds.RawCup, 60), (ItemIds.RawFlowerBowl, 228), (Metals.RawMold(MoldShape.Pot), 444), (Metals.RawMold(MoldShape.Gear), 412),
+        (ItemIds.RawCup, 60), (ItemIds.RawFlowerBowl, 228), (Metals.RawMold(MoldShape.Pot), 444), (Metals.RawMold(MoldShape.Gear), 412),
         (Metals.RawMold(MoldShape.Pipe), 324), (Metals.RawMold(MoldShape.Pane), 218), (Metals.RawMold(MoldShape.Ball), 224), (Metals.RawMold(MoldShape.Knife), 273), (ItemIds.RawRoofTile, 128),
         (Stowage.RawJug, 180), // selbst geformt, mit Henkel und Ausguss; so viele Würfel wie der Krug in Vintage Story
         (Selfcraft.Core.Content.WaterCans.Raw, 233), // selbst geformt, mit Tülle und Henkel (Paket Water)
@@ -184,7 +184,7 @@ public static class TemplateTests
             Assert.True(System.Math.Abs(x0 - (15 - x1)) <= 1 && System.Math.Abs(y0 - (15 - y1)) <= 1, $"{r.Name}: liegt in der Mitte ({x0}…{x1}, {y0}…{y1})");
             Assert.True(InLayer(r, 0) > 0 && InLayer(r, r.Layers - 1) > 0, $"{r.Name}: keine leere Schicht unten oder oben");
             var parts = Parts(r);
-            // Ziegel und Dachziegel liegen auch einzeln da; nur die Hülse einer Pfeilspitze ist kleiner als ihr Blatt
+            // Dachziegel liegen auch einzeln da; nur die Hülse einer Pfeilspitze ist kleiner als ihr Blatt
             Assert.True(parts.Count == r.Output.Count, $"{r.Name}: {parts.Count} Teile für {r.Output.Count} Stück");
             Assert.True(parts.Distinct().Count() == 1, $"{r.Name}: gleich große Teile ({string.Join(", ", parts)})");
         }

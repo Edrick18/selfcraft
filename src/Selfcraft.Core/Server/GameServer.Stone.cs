@@ -192,6 +192,8 @@ public sealed partial class GameServer
             if (Trees.Drop(id) != BlockIds.Air) DropFromBlock(p, new ItemStack(Trees.Drop(id), 1));
             if (s.Inventory.SelectedStack.Id == held) WearSelected(s); // ist das Beil zerbrochen, trägt nichts anderes den Rest
         }
+        // ohne Holz kostet es das Werkzeug wie jeder abgebaute Block einen Punkt
+        if (!harvest && ItemRegistry.Tool(s.Inventory.SelectedStack) is { } other && BlockDrops.WearsBreaking(other.Kind)) WearSelected(s);
         _leavesPerTick = System.Math.Max(_leavesPerTick, (int)System.Math.Ceiling(_leafFall.Count / (LeafSeconds * TicksPerSecond)));
         QueueLeafDecay(start);
         TreeFelled(start); // Pilzzucht: Was an seinem Fuß angelegt war, stirbt mit ihm
@@ -204,6 +206,7 @@ public sealed partial class GameServer
         _world.SetByPlayer(p, left);
         BroadcastBlock(p, left);
         if (left == BlockIds.Construct) return; // der Rahmen bleibt und trägt weiter
+        DropVinesBelow(p);
         // Was darauf stand (Pflanze, Fackel), fällt mit
         var above = p.Offset(0, 1, 0);
         var def = BlockRegistry.Get(_world.GetBlock(above));

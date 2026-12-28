@@ -43,16 +43,18 @@ public static class BoatItems
         static Recipe R(int id, ushort output, int count, string shape, params (ushort Item, int Count)[] parts) =>
             new(id, new ItemStack(output, count), [.. parts.Select(p => p.Item)]) { Shape = shape, Amounts = [.. parts.Select(p => p.Count)] };
 
-        ushort log = Items.Recipes.AnyLog, boards = Items.Recipes.AnyBoard, stick = ItemIds.Stick, cord = ItemIds.Cordage, st = ItemIds.SteelPlate,
+        ushort log = Items.Recipes.AnyLog, boards = Items.Recipes.AnyBoard, cord = ItemIds.Cordage, st = ItemIds.SteelPlate,
             cu = Metals.Ingot(Metal.Copper), bz = Metals.Ingot(Metal.Bronze), fe = Metals.Ingot(Metal.Iron);
         // Floß: zwölf Stämme, mit drei Seilen gebunden (Vintage Story ebenso); geht in den ersten Tagen, nur mit dem Beil
         yield return R(1540, ItemIds.Raft, 1, "###/###/###", (log, 2), (ItemIds.Rope, 1), (log, 2), (log, 2), (ItemIds.Rope, 1), (log, 2), (log, 2), (ItemIds.Rope, 1), (log, 2));
-        yield return new(1541, new ItemStack(ItemIds.Paddle, 1), [stick, stick, log], ToolKind.Axe) { Shape = "T#/_#/_#" };
+        yield return new(1541, new ItemStack(ItemIds.Paddle, 1), [log, ItemIds.Rope, log, ItemIds.Rope]) { Shape = "##/##" }; // wie in Vintage Story
         // Kiele liegen im Raster wie im Boot: unten der Balken, vorn der Steven, in der Mitte das Metall der Epoche
         const string keel = "__#/###";
         yield return R(1542, ItemIds.RowBoatKeel, 1, keel, (log, 1), (log, 1), (cu, 1), (log, 1));
         yield return R(1543, ItemIds.BargeKeel, 1, keel, (log, 2), (log, 2), (bz, 2), (log, 2));
-        yield return R(1544, ItemIds.SailBoatKeel, 1, keel, (log, 2), (log, 2), (fe, 3), (log, 2)); // das Eisen ist der Ballast
+        // Vintage Story (Segelboot): 9 Stämme, 8 Brennholz und 3 für die Rollbahn, 2 Lot mit Winkel; Metall steckt keines darin
+        ushort plumb = Content.ToolItems.PlumbAndSquare;
+        yield return R(1544, ItemIds.SailBoatKeel, 1, "#_#/_#_/###", (plumb, 1), (plumb, 1), (ItemIds.Firewood, 11), (log, 3), (log, 3), (log, 3));
         yield return R(1545, ItemIds.TrawlerKeel, 1, "#_#/###", (log, 2), (log, 2), (log, 2), (ItemIds.IronPlate, 2), (log, 2));
         yield return R(1546, ItemIds.SteamerKeel, 1, keel, (st, 2), (st, 2), (fe, 4), (st, 2));
         yield return R(1547, ItemIds.ElectricKeel, 1, keel, (st, 1), (st, 2), (boards, 4), (st, 2));
@@ -67,7 +69,7 @@ public static class BoatItems
     {
         ItemIds.Raft => $"Schwimmt gleich, sobald es im Wasser liegt, und trägt {Boats.Get(BoatKind.Raft).Seats.Length} Leute. Zum Fahren gehört ein Paddel in die Hand.",
         ItemIds.Paddle => "Damit fährt man das Floß. Zwei davon sind die Riemen für Ruderboot und Lastkahn.",
-        ItemIds.Sailcloth => "Festes, gefettetes Tuch aus Leinen für Segelboot und Fischkutter.",
+        ItemIds.Sailcloth => "Festes, gefettetes Tuch aus Leinen für den Fischkutter.",
         ItemIds.TrawlNet => "Hängt am Heck des Fischkutters und fängt in Fahrt.",
         ItemIds.Propeller => "Treibt Elektroboot und Tragflügelboot an.",
         _ when Boats.OfItem(id) is { } boat => KeelHelp(boat),

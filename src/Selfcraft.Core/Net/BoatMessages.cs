@@ -48,7 +48,7 @@ public sealed record BoatActMsg(BoatAct Act) : IMessage
 /// was der Antrieb gerade hergibt (Anteil vom Reisetempo). <paramref name="Fuel"/>: Vorrat und <paramref name="Load"/>: Fang im Schleppnetz, je
 /// 0 bis 1. <paramref name="Riders"/>: Spieler je Platz, 0 ist frei. <see cref="Cable"/>: die Ladesäule, an deren Kabel es hängt.
 /// </summary>
-public sealed record BoatStateMsg(int BoatId, BoatFlags Flags, byte Step, byte Added, float Power, float Fuel, float Load, int[] Riders) : IMessage
+public sealed record BoatStateMsg(int BoatId, BoatFlags Flags, byte Step, ushort Added, float Power, float Fuel, float Load, int[] Riders) : IMessage
 {
     public BlockPos? Cable { get; init; }
 
@@ -67,7 +67,8 @@ public sealed record BoatStateMsg(int BoatId, BoatFlags Flags, byte Step, byte A
     {
         int boat = r.ReadInt32();
         var flags = (BoatFlags)r.ReadByte();
-        byte step = r.ReadByte(), added = r.ReadByte();
+        byte step = r.ReadByte();
+        ushort added = r.ReadUInt16(); // die 298 Bretter des Segelboots passen nicht in ein Byte
         float power = r.ReadFiniteSingle(), fuel = r.ReadFiniteSingle(), load = r.ReadFiniteSingle();
         var riders = new int[r.ReadByte()];
         for (int i = 0; i < riders.Length; i++) riders[i] = r.ReadInt32();

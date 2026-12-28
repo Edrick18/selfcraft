@@ -1,3 +1,4 @@
+using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 
 namespace Selfcraft.Core.World;
@@ -14,7 +15,8 @@ public enum RotorKind : byte
 
 /// <summary>
 /// Zustand eines Rad- oder Rotorblocks. <see cref="Axis"/> 0: die Achse läuft in X-Richtung, das Rad steht in der Y-Z-Ebene;
-/// 1: Achse in Z-Richtung, Rad in der X-Y-Ebene. <see cref="Level"/>: Segelsätze (Windrotor) oder Ausbaustufe (großes Wasserrad).
+/// 1: Achse in Z-Richtung, Rad in der X-Y-Ebene. <see cref="Level"/>: Segelsätze (Windrotor) oder Ausbaustufe (großes Wasserrad);
+/// beim kleinen Wasserrad 0 = fertig, 1–5 = im Bau (<see cref="Rotors.SmallStages"/>).
 /// </summary>
 public readonly record struct RotorState(RotorKind Kind, int Axis, int Level)
 {
@@ -52,6 +54,17 @@ public static class Rotors
 
     public static readonly string[] StageNames = ["Speichen", "Radkranz", "Schaufeln"];
 
+    /// <summary>
+    /// Das kleine Wasserrad wird auf der Nabe gebaut (Vintage Story, waterwheel.json: 16 Stützbalken, 48 Bretter, 16 Balken, 8 Nägel und
+    /// Bänder, 48 Bretter, je 4 Harz; ein Balken zählt wie 4 Bretter). Rechtsklick mit Brettern oder Nägeln setzt die nächste Stufe an.
+    /// </summary>
+    public static readonly (string Name, ushort Item, int Count, int Resin)[] SmallStages =
+        [("Speichen", ItemIds.Board0, 64, 0), ("Radkranz", ItemIds.Board0, 48, 4), ("Streben", ItemIds.Board0, 64, 4), ("Beschläge", ItemIds.Nails0, 8, 0),
+            ("Schaufeln", ItemIds.Board0, 48, 4)];
+
+    /// <summary>Ist das kleine Wasserrad noch im Bau (nur die Nabe oder ein Teil des Rads)?</summary>
+    public static bool IsBuilding(RotorState s) => s.Kind == RotorKind.WaterSmall && s.Level > 0;
+
     private static readonly Dictionary<ushort, RotorState> ById = new();
     private static readonly Dictionary<RotorState, ushort> ByState = new();
 
@@ -75,6 +88,9 @@ public static class Rotors
         for (int axis = 0; axis < 2; axis++)
             Add(id++, RotorKind.WindLarge, axis, s);
         if (id != BlockIds.RotorLast + 1) throw new InvalidOperationException($"Rotor-Kennungen verrutscht: {id}");
+        for (int stage = 1; stage <= SmallStages.Length; stage++)
+        for (int axis = 0; axis < 2; axis++)
+            Add((ushort)(BlockIds.WheelBuildFirst + (stage - 1) * 2 + axis), RotorKind.WaterSmall, axis, stage);
     }
 
     private static void Add(ushort id, RotorKind kind, int axis, int level)
@@ -243,7 +259,7 @@ public static class Rotors
         if (s.Kind == RotorKind.None) return 0;
         if (s.IsWater)
         {
-            if (s.Kind == RotorKind.WaterLarge && s.Level < LargeWheelStages) return 0;
+            if (s.Kind == RotorKind.WaterLarge && s.Level < LargeWheelStages || IsBuilding(s)) return 0;
             if (Obstruction(world, hub, s) is not null) return 0;
             int max = s.Kind == RotorKind.WaterSmall ? SmallWaterMax : LargeWaterMax;
             return System.Math.Min(max, (int)System.Math.Round(PaddlePush(world, hub, s) * WaterPowerPerCell));
@@ -281,6 +297,8 @@ public static class Rotors
     /// <summary>Name mit Zustand, etwa „Windrotor mit 2 Segelsätzen“.</summary>
     public static string Describe(RotorState s) => s.Kind switch
     {
+        RotorKind.WaterSmall when s.Level == 1 => "Wasserradnabe (das Rad fehlt noch)",
+        RotorKind.WaterSmall when s.Level > 1 => $"Kleines Wasserrad im Bau (Stufe {s.Level - 1} von {SmallStages.Length})",
         RotorKind.WaterSmall => "Kleines Wasserrad (3 × 3)",
         RotorKind.WaterLarge when s.Level < LargeWheelStages => $"Großes Wasserrad im Bau (Stufe {s.Level} von {LargeWheelStages})",
         RotorKind.WaterLarge => "Großes Wasserrad (5 × 5)",

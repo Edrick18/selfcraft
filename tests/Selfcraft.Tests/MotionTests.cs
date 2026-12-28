@@ -465,7 +465,9 @@ public static class MotionTests
             ushort id = (ushort)(door + i);
             var boxes = Models.Block(id)!;
             var (x0, y0, z0, x1, y1, z1) = Doors.Box(Doors.Facing(id), Doors.IsOpen(id));
-            Assert.True(boxes[0] == new ModelBox(x0, y0, z0, x1, y1, z1, BlockRegistry.Get(id).TileSide), $"Tür {id}: Blatt wie der Auswahlkasten");
+            var leaf = boxes[0]; // am Blockrand tritt es ein Haar zurück, dort liegen die Beschläge
+            Assert.True(leaf.Tile == BlockRegistry.Get(id).TileSide && System.Math.Abs(leaf.X0 - x0) < 0.1f && leaf.Y0 == y0 && System.Math.Abs(leaf.Z0 - z0) < 0.1f
+                        && System.Math.Abs(leaf.X1 - x1) < 0.1f && leaf.Y1 == y1 && System.Math.Abs(leaf.Z1 - z1) < 0.1f, $"Tür {id}: Blatt wie der Auswahlkasten");
             bool handle = boxes.Skip(1).Any(b => b.Y0 < Models.DoorHandleY && b.Y1 > Models.DoorHandleY);
             Assert.True(handle != Doors.IsUpper(id), $"Tür {id}: Griff nur an der unteren Hälfte");
         }

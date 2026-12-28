@@ -240,9 +240,8 @@ public static class WildsShoreTests
             Assert.True(def is { Solid: false, Replaceable: true } && BlockIds.IsWildOnly(id), $"{def.Key}: durchlässig und nur in der Welt");
             var hand = BlockDrops.Roll(id, null, rng);
             var cut = BlockDrops.Roll(id, knife, rng);
-            if (BlockIds.IsReed(id))
-                Assert.True(hand.Select(s => s.Id).SequenceEqual([ItemIds.DryGrass, ItemIds.ReedStalk]) && cut.Select(s => s.Id).SequenceEqual([ItemIds.DryGrass, ItemIds.ReedStalk]) && cut[0].Count > hand[0].Count && cut[1].Count > hand[1].Count,
-                    $"{def.Key}: Trockengras und Schilfhalme, mit dem Messer mehr");
+            if (BlockIds.IsReed(id)) // Vintage Story: je Pflanze ein Halm, mit der Hand wie mit dem Messer
+                Assert.True(hand is [{ Id: ItemIds.ReedStalk, Count: 1 }] && cut.SequenceEqual(hand), $"{def.Key}: ein Schilfhalm");
             else Assert.True(hand.Count == 0 && cut.Count == 0, $"{def.Key}: gibt nichts");
 
             var heights = new HashSet<int>();

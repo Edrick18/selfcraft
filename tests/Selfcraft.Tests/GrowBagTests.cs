@@ -102,9 +102,9 @@ public static class GrowBagTests
         {
             var planted = GrowBags.Water(GrowBags.Plant(sterile, kind), 1);
             var plain = Enumerable.Range(0, Shelves.ShelfPlaces).Select(i => Alone(planted, i)).ToArray();
-            // die Seite, an der die drei Säcke eines Bodens nebeneinander stehen
+            // die Seite, an der die Säcke eines Bodens nebeneinander stehen
             int side = MathF.Abs(Middle(Along(plain[0], 0)) - Middle(Along(plain[2], 0))) > 4 ? 0 : 2;
-            float next = MathF.Abs(Middle(Along(plain[0], side)) - Middle(Along(plain[1], side))), storey = Along(plain[0], 1).Low - Along(plain[3], 1).Low;
+            float next = MathF.Abs(Middle(Along(plain[0], side)) - Middle(Along(plain[1], side))), storey = Along(plain[0], 1).Low - Along(plain[Shelves.PlacesPerBoard], 1).Low;
             for (int n = ShroomFarm.BagRhythm.Least; n <= ShroomFarm.BagRhythm.Most; n++)
             {
                 var bag = GrowBags.Grow(planted, 40 * Day, 18, kept: true, (n - ShroomFarm.BagRhythm.Least + 0.5) / (ShroomFarm.BagRhythm.Most - ShroomFarm.BagRhythm.Least + 1));
@@ -137,7 +137,7 @@ public static class GrowBagTests
     public static void OnTheShelfItIsSpawnedGrowsAndIsPicked()
     {
         using var rig = new Rig();
-        rig.Server.AirTemperatureForTest = 14; // unter freiem Himmel wärmt die Sonne das Regal um sechs Grad
+        rig.Server.AirTemperatureForTest = 18; // mitten in der Spanne, in der die Säcke wachsen
         BlockPos rack = rig.At(2);
         rig.Build((rig.At(2, -1), BlockIds.Stone), (rack, Rack));
         ItemStack On(int place) => rig.Server.ContainerSlotsForTest(rack)[place];
@@ -152,7 +152,7 @@ public static class GrowBagTests
             Assert.Eventually(done, rig.Pump, what);
         }
         int top = Shelves.PlaceAt(Rack, Top), low = Shelves.PlaceAt(Rack, Low);
-        Assert.True(top == 0 && low == 5, $"zwei Plätze auf zwei Böden: {top}, {low}");
+        Assert.True(top == 0 && low == 7, $"zwei Plätze auf zwei Böden: {top}, {low}");
         Use(Top, new(Wood, 1), () => On(top).Id == Wood, "oben einer mit Holz");
         Use(Low, new(Straw, 1), () => On(low).Id == Straw, "unten einer mit Stroh");
         var wait = System.Diagnostics.Stopwatch.StartNew();

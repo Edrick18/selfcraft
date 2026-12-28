@@ -58,6 +58,7 @@ public static class Flames
     public static IReadOnlyList<FireSpot> Of(ushort id) => Facings.Base(id) switch
     {
         _ when Lamps.Is(id) => Models.LampFlames(id),
+        _ when Lamps.IsOilMounted(id) => [Models.OilFlame(id)],
         _ when TorchHolders.Is(id) => Models.HolderFlames(id),
         _ when Stoves.Is(id) => Models.StoveFlames(id),
         _ when Steam.IsBoilerRear(id) && Modern.IsOn(id) => [Models.BoilerSmoke(id)], // Dampfkessel: Rauch aus dem Schornstein
@@ -80,7 +81,8 @@ public static class Flames
         BlockIds.StillBoiling => [StillVent(id)], // Getränke, Teil 4: es dampft oben aus dem Kühlfass
         BlockIds.SmokePanLit => [new(FireLook.Smolder, 8, Models.PanGlow, 8, 9, 0, false)], // sein Rauch hängt am Raum darüber
         Larder.CopperPan + 1 or Larder.BronzePan + 1 => [new(FireLook.Steam, 5.5f, 4, 6.5f, 7, 0, false), new(FireLook.Steam, 10.8f, 4, 10, 6, 0, false)], // Siedepfanne
-        BlockIds.WildHive or BlockIds.SkepBees or BlockIds.SkepFull => [new(FireLook.Bees, 8, 9, 8, 18, 0, false)], // Teil 5
+        BlockIds.WildHive => [new(FireLook.Bees, 8, 9, 8, 18, 0, false)], // Teil 5
+        BlockIds.SkepBees or BlockIds.SkepFull => [new(FireLook.Bees, 8, 6, 8, 16, 0, false)], // der Korb ist niedriger
         BlockIds.BeeSwarm => [new(FireLook.Bees, 8, 8, 8, 24, 0, false)],
         BlockIds.BlastHearthLit or BlockIds.CementationFurnaceLit or BlockIds.CharcoalPitLit // Hochofen: Rauch steigt durch den Schacht
             => [new(FireLook.Smoke, 8, 16, 8, 6, 0, true)],

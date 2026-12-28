@@ -13,7 +13,7 @@ public static partial class Lexicon
         [
             P.Heading("Seil"),
             P.List(
-                $"Ein Seil drehst du aus {StuffItems.ReedPerRope} Schilfhalmen. Schilf und Rohrkolben stehen am Ufer von Seen und Flüssen; mit dem Messer gibt eine Pflanze mehr als mit der Hand.",
+                $"Ein Seil drehst du aus {StuffItems.ReedPerRope} Schilfhalmen. Schilf und Rohrkolben stehen am Ufer von Seen und Flüssen; jede Pflanze gibt einen Halm.",
                 $"In warmen, feuchten Wäldern hängen Lianen unter den Kronen. Schneide sie möglichst weit oben ab, dann fällt alles mit herunter. {StuffItems.VinesPerRope} Stränge geben ein Seil.",
                 "Flachszwirn ist dünner und hält kleine Dinge zusammen; ein Seil trägt Lasten."),
             P.Recipes(ItemIds.Rope),

@@ -239,7 +239,8 @@ public sealed partial class GameServer
 
     private static bool HasAll(CraftStep step, Dictionary<ushort, long> stock, HashSet<ToolKind> tools)
     {
-        if (step.Recipe.Recipe.Tool != ToolKind.None && !tools.Contains(step.Recipe.Recipe.Tool)) return false;
+        foreach (var kind in step.Recipe.Recipe.Tools)
+            if (!tools.Contains(kind)) return false;
         for (int i = 0; i < step.Items.Length; i++)
         {
             long need = 0; // dieselbe Sorte kann in mehreren Feldern liegen
@@ -263,7 +264,9 @@ public sealed partial class GameServer
             stock[step.Items[i]] = stock.GetValueOrDefault(step.Items[i]) - got.Count;
             ok = got.Count == need.Amount;
         }
+        // Das erste Werkzeug liegt im Fach der Werkbank; weitere (Meißel, Säge) nutzt sie gleich im Lager ab
         if (ok && step.Recipe.Recipe.Tool != ToolKind.None) ok = !(box.Slots[Cells.CrafterToolSlot] = TakeTool(net, step.Recipe.Recipe.Tool)).IsEmpty;
+        for (int k = 1; k < step.Recipe.Recipe.Tools.Length && ok; k++) ok = WearInNet(net, step.Recipe.Recipe.Tools[k]);
         if (!ok)
         {
             Unload(net, box);
@@ -291,6 +294,24 @@ public sealed partial class GameServer
     /// <summary>Ein Werkzeug dieser Art: das einfachste zuerst, davon das am meisten abgenutzte; Elektrowerkzeuge nur, wenn kein anderes da ist.</summary>
     private ItemStack TakeTool(StorageNet net, ToolKind kind)
     {
+        if (BestTool(net, kind) is not { } b) return ItemStack.Empty;
+        var stack = b.Chest.Slots[b.Slot];
+        b.Chest.Slots[b.Slot] = stack.WithCount(stack.Count - 1);
+        UpdateViewers(b.Chest);
+        return stack.WithCount(1);
+    }
+
+    /// <summary>Ein Werkzeug dieser Art dort, wo es liegt, einmal abnutzen; falsch, wenn keines da ist.</summary>
+    private bool WearInNet(StorageNet net, ToolKind kind)
+    {
+        if (BestTool(net, kind) is not { } b) return false;
+        b.Chest.Slots[b.Slot] = Worn(b.Chest.Slots[b.Slot]);
+        UpdateViewers(b.Chest);
+        return true;
+    }
+
+    private (BlockContainer Chest, int Slot)? BestTool(StorageNet net, ToolKind kind)
+    {
         (BlockContainer Chest, int Slot, (bool, int, int) Rank)? best = null;
         foreach (var c in net.Chests)
             for (int i = 0; i < c.Slots.Length; i++)
@@ -300,11 +321,7 @@ public sealed partial class GameServer
                 var rank = (ElectricItems.IsPowered(s.Id), tool.Tier, tool.Durability - s.Data);
                 if (best is null || rank.CompareTo(best.Value.Rank) < 0) best = (c, i, rank);
             }
-        if (best is not { } b) return ItemStack.Empty;
-        var stack = b.Chest.Slots[b.Slot];
-        b.Chest.Slots[b.Slot] = stack.WithCount(stack.Count - 1);
-        UpdateViewers(b.Chest);
-        return stack.WithCount(1);
+        return best is { } found ? (found.Chest, found.Slot) : null;
     }
 
     /// <summary>Fertig: Die Zutaten sind verbraucht, das Werkzeug ist einmal abgenutzt, das Ergebnis kommt ins Lager.</summary>

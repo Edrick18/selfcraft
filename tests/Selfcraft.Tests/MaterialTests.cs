@@ -15,6 +15,7 @@ public static class MaterialTests
         {
             Metal = (Metal)63, Key = "test", Name = "Test", Tier = 6, Speed = 10, Damage = 20, Durability = 2, Color = (1, 2, 3), Style = ToolStyle.Forged,
             MeltPoint = 1000, AnvilTier = 2, Protection = 0.5f, ArmorDurability = 100, Epoch = Epoch.Industry,
+            Mining = new(10, 10, 10, 10, 10),
         };
         ToolInfo T(MaterialPart p) => ToolMaterials.ToolOf(m, p)!;
         Assert.True(T(MaterialPart.Pickaxe) is { Kind: ToolKind.Pickaxe, Speed: 10, Damage: 9, Durability: 600, Tier: 6, Blow.Level: 7 }, "Spitzhacke");

@@ -1344,7 +1344,7 @@ public partial class PlayerController : Node3D
                 _placeTimer = held.IsEmpty || Tongs.Ready(held) ? 1e9 : 0.25;
                 return;
             }
-            if (id is BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe || (BlockRegistry.Get(id).Interactable && !KeyMap.Held(GameAction.Sneak)))
+            if (id is BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe || ((BlockRegistry.Get(id).Interactable || BlockRegistry.IsLoose(id)) && !KeyMap.Held(GameAction.Sneak)))
             {
                 _client.UseBlock(hit.Block, spot: AimSpot(hit, id), many: KeyMap.Held(GameAction.Sprint), face: FaceOf(hit));
                 // Nicht wiederholen, solange die Taste gehalten wird. Nur Trockengras legt man im Strohbeet weiter nach, und von einem Haufen nimmt man weiter, außer mit einem Block in der Hand, der stünde danach an seiner Stelle
@@ -1766,7 +1766,7 @@ public partial class PlayerController : Node3D
         int look = Doors.FacingFromYaw(_body.Yaw);
         if (Fences.WouldTouch(_client.World, pos, Gates.IsFenceGate(stack.Id) ? Gates.Place(_client.World, pos, stack.Id, look, face) : stack.Id, _body.Position)) return;
         if (!Fences.IsPart(stack.Id) && (alone ? PlayerBody.IntersectsShape(_body.Position, pos, Shapes.PlacedAt(_client.World, pos, stack.Id, look, face < 0 ? 255 : face, spot, sneak))
-            : !Bulk.FindsPlace(stack.Id) && PlayerBody.InWayOf(_body.Position, pos, stack.Id))) return; // Lampen: an der Wand stören sie nicht, das weiß der Server
+            : !Bulk.FindsPlace(stack.Id) && PlayerBody.InWayOf(_body.Position, pos, MachineFacings.Placed(stack.Id, look)))) return; // Lampen: an der Wand stören sie nicht, das weiß der Server
         // Aufrecht oder nicht (Halbblock, Stamm), entscheidet der Server danach, ob man schleicht. Er muss es vor dem Setzen wissen, auch wenn man Umschalt eben erst drückt
         if ((Shapes.IsSlab(stack.Id) || LaidLogs.CanLay(stack.Id)) && sneak != _lastSentSneak)
         {
@@ -1784,7 +1784,7 @@ public partial class PlayerController : Node3D
     {
         ushort there = _client.World.GetBlock(hit.Block);
         bool inside = Shapes.Completes(there, _client.Inventory.SelectedStack.Id) && Shapes.HitsInside(there, StorageParts.FaceOf(hit.NormalX, hit.NormalY, hit.NormalZ));
-        return inside || BlockRegistry.Get(there).Replaceable ? hit.Block : hit.PlacePos;
+        return inside || BlockRegistry.GivesWay(there) ? hit.Block : hit.PlacePos;
     }
 
     private void SendMove(double delta, bool sneak)
@@ -1862,7 +1862,7 @@ public partial class PlayerController : Node3D
                 _selection.Scale = new Vector3(hi.X - lo.X, hi.Y - lo.Y, hi.Z - lo.Z) / 16;
             }
             else if (Ladders.Is(_client.World.GetBlock(hit.Block)) || Selfcraft.Core.World.Lamps.IsWallTorch(_client.World.GetBlock(hit.Block))
-                     || Selfcraft.Core.World.TorchHolders.Is(_client.World.GetBlock(hit.Block)) || Electrics.Is(_client.World.GetBlock(hit.Block)) || Bags.OfBlock(_client.World.GetBlock(hit.Block)) is not null)
+                     || Selfcraft.Core.World.TorchHolders.Is(_client.World.GetBlock(hit.Block)) || Selfcraft.Core.World.Lamps.IsOilMounted(_client.World.GetBlock(hit.Block)) || Electrics.Is(_client.World.GetBlock(hit.Block)) || Bags.OfBlock(_client.World.GetBlock(hit.Block)) is not null)
             {
                 var (x0, y0, z0, x1, y1, z1) = BlockRegistry.Get(_client.World.GetBlock(hit.Block)).Box; // Leiter, Wandfackel, Fackelhalter, Tasche und alles am Strom: Rahmen um den schmalen Kasten
                 _selection.Position += new Vector3(x0, y0, z0) / 16;

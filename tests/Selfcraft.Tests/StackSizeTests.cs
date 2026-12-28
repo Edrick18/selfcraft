@@ -36,7 +36,7 @@ public static class StackSizeTests
         Assert.True(missing.Count == 0, $"Diese Dinge fehlen in der Tabelle der Stapelgrößen, je in ihre Zeile von StackSizes.Rows oder, wenn sie 64 behalten sollen, in StackSizes.Whole: {string.Join(", ", missing)}");
         foreach (var (size, items) in StackSizes.Rows)
         {
-            Assert.True(size is 1 or 2 or 4 or 8 or 16 or 32, $"{size} ist keine der Größen");
+            Assert.True(size is 1 or 2 or 4 or 5 or 8 or 16 or 32, $"{size} ist keine der Größen"); // 5: leere Eimer wie in Vintage Story
             foreach (ushort id in items) Assert.True(ItemRegistry.Exists(id) && ItemRegistry.MaxStack(id) <= size, $"{N(id)}: {ItemRegistry.MaxStack(id)} statt {size}");
         }
         foreach (var d in ItemRegistry.All) Assert.True(d.MaxStack is >= 1 and <= ItemStack.MaxStack, $"{d.Name}: {d.MaxStack}");

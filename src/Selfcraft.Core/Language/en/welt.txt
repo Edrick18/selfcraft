@@ -226,6 +226,8 @@ Beringter Flämmling
 	Spectacular rustgill
 bernstein
 	amber
+Beschläge
+	Fittings
 Beschläge anbringen
 	Attach the metal fittings
 Bewachsener Torf
@@ -505,6 +507,8 @@ Die Welle steht
 # {0} Demand(Block(tool))
 die Welle steht, braucht {0} Kraft
 	the shaft is not turning, needs {0} shaft power
+Die Öllampe braucht festen Boden, eine feste Wand oder eine feste Decke.
+	The oil lamp needs solid ground, a solid wall or a solid ceiling.
 Dinkel
 	Spelt
 # {0} TierKey(tier)
@@ -1531,10 +1535,11 @@ Kitz
 	Fawn
 Klappbett
 	Folding bed
-Kleines Wasserrad
-	Small water wheel
 Kleines Wasserrad (3 × 3)
 	Small water wheel (3 × 3)
+# {0} s.Level - 1, {1} SmallStages.Length
+Kleines Wasserrad im Bau (Stufe {0} von {1})
+	Small water wheel under construction (stage {0} of {1})
 Klimagerät
 	Air conditioner
 Klinge schleifen
@@ -2631,6 +2636,8 @@ Strandkrabbe
 	Shore crab
 Strandling
 	Shoreweed
+Streben
+	Braces
 Strohbeet
 	Straw bed
 Strohbett
@@ -2912,6 +2919,10 @@ Wasserlinsen
 	Duckweed
 Wasserpest
 	Waterweed
+Wasserradnabe
+	Water wheel hub
+Wasserradnabe (das Rad fehlt noch)
+	Water wheel hub (the wheel is still missing)
 Wasserrohr
 	Water pipe
 Wasserschnecken

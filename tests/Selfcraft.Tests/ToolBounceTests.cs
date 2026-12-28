@@ -64,7 +64,8 @@ public static class ToolBounceTests
         {
             ushort[] ladder = [0, ItemIds.StoneShovel, Shovel(Metal.Copper), Shovel(Metal.Bronze), Shovel(Metal.Iron), Shovel(Metal.Steel)];
             for (int i = 1; i < ladder.Length; i++)
-                Assert.True(Took(block, ladder[i]) < Took(block, ladder[i - 1]) * 0.9, $"{BlockRegistry.Get(block).Name}: {ItemRegistry.Get(ladder[i]).Name} lohnt sich");
+                // Vintage Story: die Eisenschaufel (6) ist nur ein Neuntel schneller als die aus Bronze (5,4)
+                Assert.True(Took(block, ladder[i]) < Took(block, ladder[i - 1]) * 0.92, $"{BlockRegistry.Get(block).Name}: {ItemRegistry.Get(ladder[i]).Name} lohnt sich");
         }
         Assert.True(Took(BlockIds.Dirt, ItemIds.StoneShovel) is > 0.7 and < 1, "Erde mit der Steinschaufel: knapp eine Sekunde");
         Assert.True(Took(BlockIds.Dirt, 0) is > 1.5 and < 2.2, "Erde von Hand: rund zwei Sekunden");
@@ -125,7 +126,10 @@ public static class ToolBounceTests
                 a.RequestBreak(marker);
                 Assert.Eventually(() => a.World.GetBlock(marker) == BlockIds.Air, Pump, what + ": bearbeitet");
                 Assert.Equal(falls ? BlockIds.Air : block, a.World.GetBlock(ore), what);
-                Assert.Equal(falls ? 1 : 0, (int)a.Inventory[sel].Data, what + ": Verschleiß");
+                // das Laub zum Merken kostet wie jeder abgebaute Block einen Punkt, der Abpraller nichts
+                // das Inventar kommt erst nach dem Block an
+                int wear = tool == 0 ? 0 : falls ? 2 : 1;
+                Assert.Eventually(() => (int)a.Inventory[sel].Data == wear, Pump, what + $": Verschleiß {wear}");
             }
             ushort copper = Metals.Tool(Metal.Copper, MetalTool.Pickaxe), bronze = Metals.Tool(Metal.Bronze, MetalTool.Pickaxe);
             Strike(BlockIds.Granite, 0, false);

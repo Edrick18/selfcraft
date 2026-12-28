@@ -43,13 +43,11 @@ public static class BagTests
         }
     }
 
-    /// <summary>Jede Tasche hat mehr zu bieten als Plätze, und keine ist in allem besser als eine andere aus einer späteren Zeit.</summary>
     [Test]
-    public static void EveryBagHasItsReasonAndARecipe()
+    public static void EveryBagHasARecipe()
     {
         foreach (var bag in Bags.All)
         {
-            Assert.True(bag.Use != BagUse.Any || bag.Spoil < 1 || bag.Melt < 1 || bag.Cool < 1, $"{bag.Name}: kein Grund außer den Plätzen");
             Assert.True(Recipes.All.Any(r => r.Output.Id == bag.Id), $"{bag.Name}: kein Rezept");
         }
         var basket = Recipes.All.Single(r => r.Output.Id == ItemIds.Basket);

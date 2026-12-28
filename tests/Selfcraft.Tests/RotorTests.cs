@@ -21,7 +21,10 @@ public static class RotorTests
             Assert.True(Mechanics.IsSource(id) && ContainerRules.KindOf(id) == ContainerKind.PowerSource, $"{id} ist Kraftquelle");
             Assert.True(BlockRegistry.Get(id).Render == RenderKind.Rotor, $"{id} wird als Rotor gezeichnet");
         }
-        Assert.Equal(22 + 2, Rotors.AllIds.Count(), "alte Kennungen 109, 110 und 188–209");
+        Assert.Equal(22 + 2 + 2 * Rotors.SmallStages.Length, Rotors.AllIds.Count(), "alte Kennungen 109, 110 und 188–209, dazu das kleine Rad im Bau");
+        // Im Bau: keine Kraft, und jede Stufe zeigt mehr
+        int[] shown = [.. Enumerable.Range(1, Rotors.SmallStages.Length).Append(0).Select(level => Models.Rotor(new RotorState(RotorKind.WaterSmall, 0, level)).Count)];
+        Assert.True(shown.Zip(shown.Skip(1)).All(p => p.First < p.Second), $"jede Stufe bringt Teile dazu ({string.Join(", ", shown)})");
         var listed = ItemCatalog.Listed.Select(d => d.Id).Where(Rotors.Is).OrderBy(i => i).ToList();
         Assert.True(listed.SequenceEqual(new ushort[] { BlockIds.WaterWheel, BlockIds.Windmill, BlockIds.WindmillLarge }), "nur die drei Gegenstände in der Liste");
         foreach (ushort item in new[] { ItemIds.Linen, ItemIds.Sail, ItemIds.LargeSail, BlockIds.WindmillLarge })
@@ -145,9 +148,11 @@ public static class RotorTests
             }
             Assert.Eventually(() => a.Inventory.CountOf(board) == 0, Pump, "alle Bretter verbaut");
 
-            // Abbauen gibt das kleine Rad und etwa 80 % der Bretter zurück
+            // Abbauen gibt die Nabe und etwa 80 % von allem zurück, was in Rad und Ausbau steckt
+            int small = Rotors.SmallStages.Where(x => x.Item == ItemIds.Board0).Sum(x => x.Count), resin = Rotors.SmallStages.Sum(x => x.Resin);
             a.RequestBreak(wheel);
-            Assert.Eventually(() => Found(BlockIds.WaterWheel) == 1 && Found(board) == (int)Math.Round(boards * 0.8), Pump, "Rad und vier Fünftel der Bretter");
+            Assert.Eventually(() => Found(BlockIds.WaterWheel) == 1 && Found(board) == (int)Math.Round((boards + small) * 0.8)
+                                    && Found(ItemIds.Resin) == (int)Math.Round(resin * 0.8), Pump, "Nabe und vier Fünftel");
 
             // Setzen richtet die Achse nach dem Blick aus: nach Norden geschaut läuft sie in Z-Richtung
             var spot = feet.Offset(0, 0, -2);
@@ -158,7 +163,24 @@ public static class RotorTests
             a.SendMove(a.StartPosition, north, 0);
             Hold(BlockIds.WaterWheel);
             a.RequestPlace(spot);
-            Assert.Eventually(() => a.World.GetBlock(spot) == Rotors.Make(RotorKind.WaterSmall, 1, 0), Pump, "Achse in Blickrichtung (Z)");
+            Assert.Eventually(() => a.World.GetBlock(spot) == Rotors.Make(RotorKind.WaterSmall, 1, 1), Pump, "Achse in Blickrichtung (Z), erst die Nabe");
+
+            // Das Rad wird Stufe für Stufe darauf gebaut (Vintage Story): Bretter oder Nägel in der Hand, Harz aus dem Gepäck
+            var around = new List<(BlockPos, ushort)>();
+            for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++)
+                if (dx != 0 || dy != 0) around.Add((spot.Offset(dx, dy, 0), BlockIds.Air));
+            server.SetBlocks(around.ToArray());
+            foreach (var cmd in new[] { $"{ItemRegistry.Get(board).Key} {small}", $"{ItemRegistry.Get(ItemIds.Resin).Key} {resin}", $"{ItemRegistry.Get(Nails.Of(Metal.Copper)).Key} 8" })
+                a.SendChat("/gib " + cmd);
+            Assert.Eventually(() => a.Inventory.CountOf(board) >= small && a.Inventory.CountOf(ItemIds.Resin) >= resin && a.Inventory.CountOf(Nails.Of(Metal.Copper)) == 8, Pump, "Baustoff");
+            for (int level = 1; level <= Rotors.SmallStages.Length; level++)
+            {
+                Hold(Rotors.SmallStages[level - 1].Item == ItemIds.Nails0 ? Nails.Of(Metal.Copper) : board);
+                a.UseBlock(spot);
+                ushort next = Rotors.Make(RotorKind.WaterSmall, 1, level == Rotors.SmallStages.Length ? 0 : level + 1);
+                Assert.Eventually(() => a.World.GetBlock(spot) == next, Pump, $"kleines Rad, Stufe {level}");
+            }
         }
         finally
         {

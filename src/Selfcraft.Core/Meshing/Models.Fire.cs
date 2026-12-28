@@ -156,10 +156,10 @@ public static partial class Models
             StoveContents(list, block, items); // Models.Stoves.cs
             return list;
         }
-        if (block is BlockIds.Henbox or BlockIds.Trough or BlockIds.Bloomery or BlockIds.BloomeryLit) // Models.HandFed.cs
+        if (block is BlockIds.Henbox or BlockIds.Bloomery or BlockIds.BloomeryLit || MachineFacings.Base(block) == BlockIds.Trough) // Models.HandFed.cs
         {
             if (block == BlockIds.Henbox) NestContents(list, items);
-            else if (block == BlockIds.Trough) TroughContents(list, items);
+            else if (MachineFacings.Base(block) == BlockIds.Trough) TroughContents(list, block, items);
             else BloomeryContents(list, items);
             return list;
         }

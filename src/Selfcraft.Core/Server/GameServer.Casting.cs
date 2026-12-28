@@ -392,7 +392,7 @@ public sealed partial class GameServer
             bool changed = false;
             // Was man in der Hand hält, wird im Regen nass, die Taschen nicht
             double held = Sizzles(p.Inventory.SelectedStack) || Sizzles(p.OffHand) ? dt * CoolingAt((p.Position + new Vec3d(0, 1, 0)).ToBlockPos()) : dt;
-            for (int i = 0; i < p.Inventory.Size; i++) changed |= Heat.Cool(ref p.Inventory.SlotRef(i), (i == p.Inventory.Selected ? held : dt) * (p.Inventory.BagAt(i)?.Cool ?? 1));
+            for (int i = 0; i < p.Inventory.Size; i++) changed |= Heat.Cool(ref p.Inventory.SlotRef(i), i == p.Inventory.Selected ? held : dt);
             for (int i = 0; i < p.Grid.Length; i++) changed |= Heat.Cool(ref p.Grid[i], dt);
             changed |= Heat.Cool(ref p.Cursor, dt);
             changed |= Heat.Cool(ref p.OffHand, held);
@@ -420,7 +420,7 @@ public sealed partial class GameServer
                 // Esse, Feld „Erhitzen“: Metall folgt der Glut (heizt auf, kühlt mit dem Feuer ab); ebenso, was auf einer Kochstelle anlässt
                 if (HeatsTo(c, i) is { } fire) changed |= Heat.Toward(ref c.Slots[i], fire, dt, Heat.ChargeTau);
                 else if (Casting.HasCrucible(c.Kind) && i == ContainerRules.VesselSlot(c.Kind)) continue;
-                else changed |= Heat.Cool(ref c.Slots[i], open * (BagIn(c)?.Cool ?? 1));
+                else changed |= Heat.Cool(ref c.Slots[i], open);
             }
             if (changed) StackCooled(c);
             if (changed) UpdateViewers(c);
@@ -432,8 +432,8 @@ public sealed partial class GameServer
             var item = e.Item;
             if (Heat.Cool(ref item, dt * CoolingAt(e.Body.Position.ToBlockPos(), lying: true))) e.Item = item;
         }
-        foreach (var (bag, inside, _) in LooseBags())
-            for (int i = 0; i < inside.Length; i++) Heat.Cool(ref inside[i], dt * bag.Cool);
+        foreach (var (_, inside, _) in LooseBags())
+            for (int i = 0; i < inside.Length; i++) Heat.Cool(ref inside[i], dt);
     }
 
     // ---------------- Für Tests ----------------

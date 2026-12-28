@@ -754,7 +754,6 @@ public sealed partial class GameServer
         GrowSpawn(elapsed); // Pilzbrut im versiegelten Steintopf (GameServer.ShroomFarm.cs)
         CoolGelPads(elapsed); // Strom: Gelkompressen werden im Kühlschrank kalt (GameServer.Outfit.cs)
         TickMelting(elapsed); // Speiseeis, Eis und Schnee (GameServer.Icebox.cs)
-        StartBagSpoilage(elapsed); // in manchen Taschen hält Essen länger (GameServer.Bags.cs)
         float speed = _info.Settings.FoodSpoilSpeed, before = _spoilSpeed < 0 ? speed : _spoilSpeed;
         _spoilSpeed = speed;
         bool changed = speed != before;
@@ -807,12 +806,8 @@ public sealed partial class GameServer
             double carry = p.ColdSpoilCarry + (p.TemperatureTimer > 0 ? elapsed * (1 - Farming.PerishRate(p.Temperature)) : 0);
             int cold = (int)System.Math.Truncate(carry);
             p.ColdSpoilCarry = carry - cold;
-            bool aged = changed || _showBagSpoil && KeepsFresh(p.Inventory);
-            for (int i = 0; i < p.Inventory.Size; i++)
-            {
-                var bag = p.Inventory.BagAt(i);
-                aged |= Age(ref p.Inventory.SlotRef(i), BagShift(bag) + (int)System.Math.Round(cold * (bag?.Spoil ?? 1)));
-            }
+            bool aged = changed;
+            for (int i = 0; i < p.Inventory.Size; i++) aged |= Age(ref p.Inventory.SlotRef(i), cold); // Taschen ändern nichts (Vintage Story)
             for (int i = 0; i < p.Grid.Length; i++) aged |= Age(ref p.Grid[i], cold);
             aged |= Age(ref p.Cursor, cold);
             if (aged) SendInventory(p);
@@ -832,7 +827,7 @@ public sealed partial class GameServer
                 var s = c.Slots[i];
                 bool milk = s.Id == ItemIds.MilkLiquid;
                 if (s.IsEmpty || !milk && !Farming.IsPerishable(s.Id)) continue;
-                double factor = IsCuring(c, i) ? 0 : rate * (c.Kind == ContainerKind.Vessel ? Farming.VesselFactor(s.Id) : BagIn(c)?.Spoil ?? 1);
+                double factor = IsCuring(c, i) ? 0 : rate * (c.Kind == ContainerKind.Vessel ? Farming.VesselFactor(s.Id) : 1);
                 int key = (int)System.Math.Round(factor * 1000);
                 if (!shifts.TryGetValue(key, out int shift))
                 {

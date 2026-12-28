@@ -10,7 +10,7 @@ public static partial class Models
     /// <summary>Wo die Eier im Stroh liegen, wie sie gedreht sind und wie stark sie sich neigen (ein stehendes Ei neigt sich um 12 Grad).</summary>
     private static readonly (float X, float Z, float Turn, float Lean)[] NestSpots = [(6.1f, 7.3f, 20, 2.5f), (9.6f, 6.7f, 50, -3), (8.3f, 9.9f, 75, 4)];
 
-    private const float EggInNest = 0.42f;
+    private const float EggInNest = 0.37f;
 
     /// <summary>Bis zu drei Eier im Stroh, das befruchtete bräunlich wie in der Hand.</summary>
     private static void NestContents(List<ModelBox> list, IReadOnlyList<ItemStack> items)
@@ -19,19 +19,23 @@ public static partial class Models
         {
             if (items[i].IsEmpty) continue;
             var (x, z, turn, lean) = NestSpots[i];
-            Place(list, FoodEgg(items[i].Id == ItemIds.FertileEgg).Select(b => b with { RotY = turn, RotZ = b.RotZ * lean }), x - 8 * EggInNest, 2.2f, z - 8 * EggInNest, EggInNest);
+            Place(list, FoodEgg(items[i].Id == ItemIds.FertileEgg).Select(b => b with { RotY = turn, RotZ = b.RotZ * lean }),
+                8 + (x - 8) * NestWide - 8 * EggInNest, 1.1f, 8 + (z - 8) * NestWide - 8 * EggInNest, EggInNest);
         }
     }
 
     /// <summary>Futter im Trog, so hoch wie seine Portionen, in der Mitte ein wenig gehäuft.</summary>
-    private static void TroughContents(List<ModelBox> list, IReadOnlyList<ItemStack> items)
+    private static void TroughContents(List<ModelBox> list, ushort block, IReadOnlyList<ItemStack> items)
     {
         if (items.Count == 0 || items[0].IsEmpty) return;
         int feed = CargoTile(items[0].Id);
         float top = 3.8f + 0.4f + 2 * MathF.Min(1, items[0].Count / (float)Chickens.TroughPortions);
         float half = 1.8f + 0.325f * (top - 2.8f); // die Seitenbretter stehen 18 Grad schräg
-        list.Add(new ModelBox(2.2f, 3.7f, 8 - half, 13.8f, top, 8 + half, feed));
-        list.Add(new ModelBox(3.6f, 3.7f, 8.4f - half, 12.4f, top + 0.35f, 7.6f + half, feed));
+        list.AddRange(TurnBoxes(MachineFacings.Facing(block), Squash( // wie der Trog gedreht
+        [
+            new ModelBox(2.2f, 3.7f, 8 - half, 13.8f, top, 8 + half, feed),
+            new ModelBox(3.6f, 3.7f, 8.4f - half, 12.4f, top + 0.35f, 7.6f + half, feed),
+        ], 1, TroughHigh)));
     }
 
     /// <summary>Feuerholz im Lehmbackofen: bis zu sechs Scheite in der Gasse zwischen den Backplätzen, je zwei nebeneinander.</summary>

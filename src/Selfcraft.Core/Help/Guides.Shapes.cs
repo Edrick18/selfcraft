@@ -17,6 +17,7 @@ public static partial class Lexicon
                 LexiconPart.List(
                     $"Aus {ShapeItems.BlocksPerStairs} Blöcken werden {ShapeItems.StairsMade} Treppen, aus 1 Block werden {ShapeItems.SlabsPerBlock} Halbblöcke (vorläufig).",
                     "Zwei gleiche Halbblöcke werden im Herstellraster wieder ein Block. Es geht nichts verloren.",
+                    "Gleich aus dem Baustoff geht es auch: 3 Bretter geben eine Treppe, 2 übereinander einen Halbblock; 7 Steine und 1 Ton 2 Treppen, 3 Steine und 1 Ton 2 Halbblöcke aus Bruchstein; 7 Ziegel und 1 Mörtel 4 Ziegeltreppen, 5 Ziegel und 1 Mörtel 4 Halbblöcke (ebenso Feuerziegel).",
                     "Nimm überall denselben Baustoff. Gemischt geht es nicht, auch nicht mit zwei Holzarten."),
                 LexiconPart.Table("Baustoff|Werkzeug",
                     "alle Bretterblöcke|keines",

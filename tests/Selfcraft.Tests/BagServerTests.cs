@@ -883,7 +883,7 @@ public static class BagServerTests
     // ---------------- Zeit ----------------
 
     [Test]
-    public static void BagsKeepFoodAndIceBetter()
+    public static void BagsChangeNothingForFoodAndIce() // Vintage Story: eine Tasche gibt nur Platz
     {
         using var g = new Game();
         g.Fresh();
@@ -908,24 +908,25 @@ public static class BagServerTests
         g.Idle(2500); // jedes Brot hat seinen Verfallszeitpunkt
         g.Server.PassDaysForTest(10.0 / 24);
         g.Idle(2500);
+        g.Set(9, S(ItemIds.Stick)); // schickt das ganze Inventar neu
         int Left(int slot) => g.A.Inventory[slot].Data; // Verfallszeitpunkt
-        Assert.True(Left(First) > Left(0) + 200 && System.Math.Abs(Left(First) - Left(0) - 300) < 60, $"in der Leinentasche hält Brot doppelt so lange: {Left(0)}, {Left(First)}");
+        Assert.True(System.Math.Abs(Left(First) - Left(0)) < 5, $"in der Leinentasche wie in der Hand: {Left(0)}, {Left(First)}");
         Assert.True(System.Math.Abs(Left(First + 9) - Left(0)) < 5, "im Tragegestell wie in der Hand");
         double held = Melting.Left(g.A.Inventory[First + 10]), cool = Melting.Left(g.A.Inventory[First + 6]);
-        Assert.True(cool > held && System.Math.Abs((8 - held) - 2 * (8 - cool)) < 0.7, $"im Fellbeutel schmilzt Eis halb so schnell: {held:0.0} und {cool:0.0} von 8");
+        Assert.True(held < 8 && System.Math.Abs(held - cool) < 0.3, $"im Fellbeutel schmilzt Eis wie überall: {held:0.0} und {cool:0.0} von 8");
         var lying = g.Server.LooseInsideForTest().Single();
         Assert.True(System.Math.Abs(lying[0].Data - Left(First)) < 5, "auch in einer liegenden");
-        // Das Wachstuch spart 15 % von dem, was in der Tasche noch altert: 90 von 600 Minuten offen, 45 von 300 in der Leinentasche
+        // Das Wachstuch spart 15 %: 90 von 600 Minuten, in der Tasche wie außerhalb
         var stood = g.Server.ContainerSlotsForTest(standing);
         double rate = Farming.PerishRate(20);
-        Assert.True(System.Math.Abs(Left(1) - Left(0) - 90) < 40 && System.Math.Abs(Left(First + 1) - Left(First) - 45) < 40, $"im Wachstuch: {Left(1) - Left(0)}, {Left(First + 1) - Left(First)}");
-        Assert.True(System.Math.Abs(lying[1].Data - lying[0].Data - 45) < 40, $"auch liegend: {lying[1].Data - lying[0].Data}");
-        Assert.True(System.Math.Abs(stood[0].Data - Left(0) - 600 * (1 - rate / 2)) < 60 && System.Math.Abs(stood[1].Data - stood[0].Data - 45 * rate) < 40,
+        Assert.True(System.Math.Abs(Left(1) - Left(0) - 90) < 40 && System.Math.Abs(Left(First + 1) - Left(First) - 90) < 40, $"im Wachstuch: {Left(1) - Left(0)}, {Left(First + 1) - Left(First)}");
+        Assert.True(System.Math.Abs(lying[1].Data - lying[0].Data - 90) < 40, $"auch liegend: {lying[1].Data - lying[0].Data}");
+        Assert.True(System.Math.Abs(stood[0].Data - Left(0) - 600 * (1 - rate)) < 60 && System.Math.Abs(stood[1].Data - stood[0].Data - 90 * rate) < 40,
             $"stehend zählt die Temperatur dazu: {stood[0].Data - Left(0)}, {stood[1].Data - stood[0].Data}");
     }
 
     [Test]
-    public static void GlowingMetalStaysHotInAPackButNeedsTongs()
+    public static void GlowingMetalInAPackNeedsTongs()
     {
         using var g = new Game();
         g.Fresh();
@@ -937,8 +938,8 @@ public static class BagServerTests
         g.Server.PlaceForTest("Anna", (0, Hot(1100)), (First, Hot(1100)));
         g.Idle(6000);
         double open = Heat.Of(g.A.Inventory[0]), packed = Heat.Of(g.A.Inventory[First]);
-        Assert.True(open < 1080 && packed > open + 15 && packed < 1100, $"im Tragegestell kühlt es ein Viertel so schnell: {open:0} und {packed:0}");
-        // Ganze Tasche fallen lassen: Sie kühlt weiter wie am Körper, und nichts geht verloren
+        Assert.True(open < 1080 && System.Math.Abs(packed - open) < 5, $"im Tragegestell kühlt es wie in der Hand: {open:0} und {packed:0}");
+        // Ganze Tasche heraus und wieder hinein: nichts geht verloren
         g.Click(B0);
         g.Wait(() => g.A.Cursor.Id == ItemIds.PackFrame, "am Mauszeiger");
         g.Click(B0);

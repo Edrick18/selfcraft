@@ -176,6 +176,7 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(FurnaceStructures))) await FurnaceStructures(s);
             if (s.Server is not null && Want(nameof(StoneAgeStart))) await StoneAgeStart(s);
             if (s.Server is not null && Want(nameof(RotorsAndFirepit))) await RotorsAndFirepit(s);
+            if (s.Server is not null && Want(nameof(VsRecipeModels))) await VsRecipeModels(s);
             if (s.Server is not null && Want(nameof(PowerTrain))) await PowerTrain(s);
             if (s.Server is not null && Want(nameof(FireVisible))) await FireVisible(s);
             if (s.Server is not null && Want(nameof(PowerParts))) await PowerParts(s);
@@ -460,6 +461,7 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(RailTrack))) await RailTrack(s);
             if (s.Server is not null && Want(nameof(RailWagons))) await RailWagons(s);
             if (s.Server is not null && Want(nameof(DoorsLook))) await DoorsLook(s);
+            if (s.Server is not null && Want(nameof(VsBoxesLook))) await VsBoxesLook(s);
             if (s.Server is not null && Want(nameof(StrikeThroughGrass))) await StrikeThroughGrass(s);
             if (s.Server is not null && Want(nameof(CombatLook))) await CombatLook(s);
             if (s.Server is not null && Want(nameof(HouseLook))) await HouseLook(s);

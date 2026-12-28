@@ -264,6 +264,7 @@ public static class KeyBindTests
             ("game/GameSession.cs", "ButtonIndex: MouseButton.Middle or MouseButton.Xbutton1 or MouseButton.Xbutton2 }"), // Maustasten an den Fenstern vorbei in die Tabelle
             ("game/ui/SettingsScreen.cs", "int code = (int)key.PhysicalKeycode;"), // das Umlegen selbst
             ("game/ui/SignWindow.cs", "key.Keycode is Key.Up or Key.Down"), // Texteingabe: zwischen den Zeilen eines Schilds
+            ("game/content/Writing.SignpostWindow.cs", "key.Keycode is Key.Up or Key.Down"), // Texteingabe: zwischen den Zeilen eines Wegweisers
         };
         var asks = new Regex(@"(?<![\w.])(Godot\.)?(Key|MouseButton)\.[A-Z]\w*|IsPhysicalKeyPressed|IsKeyPressed|IsMouseButtonPressed|\.PhysicalKeycode\b|\bPhysicalKeycode:|\.Keycode\b");
         var found = new List<string>();

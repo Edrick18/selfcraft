@@ -6,8 +6,8 @@ Glas gießen
 	Casting glass
 Holzasche sammeln: Sie bleibt übrig, wenn Holz verbrennt.
 	Collect wood ash: it is left over when wood burns.
-Im Herstellraster drei Sand und eine Holzasche zu vier Glasgemenge mischen.
-	In the crafting grid, mix three sand and one wood ash into four glass mix.
+Im Herstellraster drei Sand und eine Holzasche zu vier Glasgemenge mischen, oder vier Quarz im Quadrat legen (auch das gibt vier Gemenge).
+	In the crafting grid mix three sand and one wood ash into four glass batch, or lay four quartz in a square (that also gives four batch).
 Aus Ton die Gussform (Scheibe) formen und in der Brenngrube brennen.
 	Shape the pane mold from clay and fire it in the pit kiln.
 # {0} GlazingItems.BatchesPerPane

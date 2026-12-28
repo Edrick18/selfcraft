@@ -87,6 +87,8 @@ Am Fußende eine Truhe mit {0} Feldern.
 # {0} ArmorParts.VisorHolds * 100:0
 Am Kopf kommt {0} % weniger durch
 	{0}% less gets through to the head
+Am Meeresstrand vom Boden aufheben; in der Mühle gemahlen wird jede zu 2 Kalk
+	Pick them up on the seashore; each one ground in the mill gives 2 lime
 Am Rüstungsständer aus Teilen zusammengebaut. Schutz, Wärme, Gewicht und Haltbarkeit kommen von den Teilen darin; kaputte Teile bleiben im Stück und schützen nicht mehr
 	Assembled from parts on the armor stand. Protection, warmth, weight and durability come from the parts in it; broken parts stay in the piece and no longer protect you
 Am Stamm
@@ -294,8 +296,8 @@ Aus Filets oder aus einem ganzen Fisch, der dann so viele Stücke gibt, wie er F
 	From fillets or from a whole fish, which then gives as many pieces as it has fillets. Fish is done faster than meat.
 Aus Flachszwirn gedreht. Regen macht ihr nichts aus
 	Twisted from flax twine. Rain does it no harm
-Aus Glasgemenge (Sand und Holzasche): im Tiegel in der Esse schmelzen und in die Gussform (Scheibe) gießen, später im Elektroofen. Für Fenster, Dächer und Geräte
-	From glass mix (sand and wood ash): melt it in the crucible in the forge and pour it into the pane mold, later in the electric furnace. For windows, roofs and devices
+Aus Glasgemenge (Sand und Holzasche oder Quarz): im Tiegel in der Esse schmelzen und in die Gussform (Scheibe) gießen, später im Elektroofen. Für Fenster, Dächer und Geräte
+	From glass batch (sand and wood ash or quartz): melt it in a crucible in the forge and pour it into the pane mould, later in the electric furnace. For windows, roofs and devices
 Aus klarem Quarz an der Drehbank rund geschliffen, für Visiere
 	Clear quartz, ground round on the lathe, for sights
 Aus Muschelbänken am Grund von Meer, Fluss und See. Braten, in den Eintopf geben oder als Köder nehmen.
@@ -914,8 +916,8 @@ Die beiden Rollen liegen nicht auf gleicher Höhe und nicht in einer Schräge vo
 Die beiden Rollen liegen nicht in einer geraden Linie.
 	The two rollers are not in a straight line.
 # {0} Angling.RodOf(ItemIds.StickRod)!.Uses
-Die erste Angel: ein Stock, eine Schnur, ein Haken aus Knochen. Rechte Maustaste halten holt aus, loslassen wirft. Taucht der Schwimmer ab, Rechtsklick. Danach halten zum Einholen und loslassen, wenn der Fisch losreißt. Hält etwa {0} Fische, jeder Riss kostet mehr.
-	The first fishing rod: a stick, a cord, a bone hook. Hold the right mouse button to swing back, let go to cast. When the float dips, right-click. After that, hold to reel in and let go when the fish pulls away. Lasts for about {0} fish, and every snapped line costs more.
+Die erste Angel: ein Stock, eine Schnur, ein Haken. Rechte Maustaste halten holt aus, loslassen wirft. Taucht der Schwimmer ab, Rechtsklick. Danach halten zum Einholen und loslassen, wenn der Fisch losreißt. Hält etwa {0} Fische, jeder Riss kostet mehr.
+	The first rod: a stick, a line, a hook. Hold the right mouse button to swing, let go to cast. When the float dips, right-click. Then hold to reel in and let go when the fish pulls hard. Lasts about {0} fish, every snapped line costs more.
 # {0} LiquidName(ItemIds.WeakTan)
 Die Farbe hält erst auf gebeiztem Leinen: vorher in {0} legen.
 	Dye only holds on treated linen: first soak it in {0}.
@@ -966,8 +968,8 @@ Dreht und fräst im geschlossenen Gehäuse, schneller und sparsamer als jede and
 Drehverschluss
 	Rotating bolt
 # {0} BatchesPerPane
-Drei Teile Sand, ein Teil Holzasche. {0} geben im Tiegel eine Scheibe Glas
-	Three parts sand, one part wood ash. In the crucible, {0} make one pane of glass
+Drei Teile Sand und ein Teil Holzasche, oder vier Quarz. {0} geben im Tiegel eine Scheibe Glas
+	Three parts sand and one part wood ash, or four quartz. {0} of them make one glass pane in the crucible
 Druckluftharpune
 	Air harpoon gun
 Druckrohr einspannen
@@ -1084,6 +1086,9 @@ Eimer mit {0}
 # {0} Colony.LogCap:N0, {1} Hives.LogCombs
 Ein ausgehöhlter Stamm mit Klappe für bis zu {0} Bienen. Darin hängen {1} Waben, die man bei offener Klappe mit dem Messer herausschneidet. Das Volk bleibt und baut neu
 	A hollowed-out log with a flap, for up to {0} bees. Inside hang {1} combs, which you cut out with the knife while the flap is open. The colony stays and builds new ones
+# {0} name
+Ein Block {0}, mit Hammer und Meißel geschliffen: glatte Platten für Böden, Säulen und feine Mauern. Lässt sich meißeln
+	One block of {0}, ground with hammer and chisel: smooth slabs for floors, columns and fine walls. Can be chiseled
 # {0} Signs.Lines
 Ein Brett für bis zu {0} kurze Zeilen, an der Wand oder auf einem Pfosten. Den Text brennst du beim Aufstellen ein, Rechtsklick ändert ihn
 	A board for up to {0} short lines, on the wall or on a post. You burn the text in when you place it, right-click to change it
@@ -1218,9 +1223,6 @@ Einzelschuss
 # {0} LumpsPerBlock, {1} LumpsPerFloe, {2} LumpsPerFloeMost
 Eis auf gefrorenen Gewässern hacken: {0} je Block, von Hand oder schneller mit der Spitzhacke. Eisschollen geben {1} bis {2}. Im Winter frieren viele Seen und Flüsse zu, danach liegt Eis nur noch weit im Norden
 	Chop ice on frozen waters: {0} per block, by hand or faster with the pickaxe. Ice floes give {1} to {2}. In winter many lakes and rivers freeze over, after that there is ice only in the far north
-# {0} Slower(b.Melt)
-Eis und Schnee schmelzen {0}
-	Ice and snow melt {0}
 Eisbärenfell
 	Polar bear fur
 Eisenblech
@@ -1232,8 +1234,8 @@ Eisenbohrkopf
 Eisenbolzen
 	Iron bolt
 # {0} Yields(id)
-Eisenerz in schwarzen, metallisch glänzenden Körnern. Nur mit dem Befehl /gib, beim Abbauen gibt es einen Magnetitklumpen für {0} Brocken, je nach Güte, mehr als bei jedem anderen
-	Iron ore in black grains with a metallic shine. Only with the /give command; mining gives a magnetite lump worth {0} chunks, depending on grade, more than any other
+Eisenerz in schwarzen, metallisch glänzenden Körnern. Nur mit dem Befehl /gib, beim Abbauen gibt es einen Magnetitklumpen für {0} Brocken, je nach Güte, so viele wie beim Limonit
+	Iron ore in black grains with a metallic shine. Only with the /give command; mining gives a magnetite lump worth {0} chunks, depending on grade, as many as limonite
 # {0} Yields(id)
 Eisenerz, ocker und erdig, flach zu finden. Nur mit dem Befehl /gib, beim Abbauen gibt es einen Limonitklumpen für {0} Brocken, je nach Güte, etwas weniger als bei Hämatit
 	Iron ore, ocher-colored and earthy, found close to the surface. Only with the /give command; mining gives a limonite lump worth {0} chunks, depending on grade, slightly less than hematite
@@ -1327,9 +1329,6 @@ Essen
 	Food
 Essen im Wachstuch
 	Food in waxed cloth
-# {0} Slower(b.Spoil)
-Essen verdirbt darin {0}
-	Food inside spoils {0}
 Essen, das zu lange liegt, verdirbt dazu
 	Food that lies around too long spoils into this
 etwas nass
@@ -1410,8 +1409,8 @@ Fester Balken am Ende einer Strecke.
 	Solid beam at the end of a track.
 Fester Lederrucksack
 	Sturdy leather backpack
-Festes, gefettetes Tuch aus Leinen für Segelboot und Fischkutter.
-	Strong, greased linen cloth for the sailboat and the fishing trawler.
+Festes, gefettetes Tuch aus Leinen für den Fischkutter.
+	Strong, greased linen cloth for the fishing trawler.
 Fett
 	Fat
 Feuchter Pulverkuchen
@@ -1824,9 +1823,6 @@ glass
 	=
 Gleis mit Haltetafel: Hier halten Züge zum Laden und Entladen.
 	Track with a stop sign: trains halt here to load and unload.
-# {0} Slower(b.Cool)
-glühendes Metall kühlt {0} ab
-	glowing metal cools {0}
 # {0} Forging.VoxelsPerIngot
 Glühendes Metall mit Rechtsklick auflegen, Vorlage wählen und mit dem Hammer Würfel für Würfel formen: Der schwere Schlag treibt das Metall auseinander, Stauchen schiebt, Trennen schlägt ab. Ein Barren sind {0} Würfel.
 	Right-click to put glowing metal on it, choose a pattern and shape it cube by cube with the hammer: the heavy hit drives the metal apart, upsetting pushes it, splitting knocks it off. One ingot is {0} cubes.
@@ -1946,8 +1942,6 @@ Hakenpflug
 # {0} material
 Halb so hoch wie ein Block, unten, oben oder mit Umschalt aufrecht, an der Wand oder frei. Gibt es aus {0}. Zwei gleiche im selben Block werden wieder der volle Block
 	Half as high as a block: at the bottom, at the top or, with Shift, upright, against the wall or freestanding. Available in {0}. Two identical ones in the same block become the full block again
-halb so schnell
-	half as fast
 Halbblock
 	Slab
 halberd
@@ -2162,6 +2156,9 @@ Hängt von der Decke
 	Hangs from the ceiling
 hängt von der Decke
 	hangs from the ceiling
+# {0} Lamps.MaxCandles, {1} Lamps.LightWith(1), {2} Lamps.LightWith(Lamps.MaxCandles)
+Hängt von der Decke; leer dunkel. Rechtsklick mit Kerzen in der Hand steckt eine ein, bis {0}: eine gibt Licht {1}, mit jeder heller bis Licht {2} von 15. Brennt ewig
+	Hangs from the ceiling; dark when empty. Right-click with candles in your hand to set one in, up to {0}: one gives light {1}, each more is brighter up to light {2} of 15. Burns forever
 Hängt zwischen zwei festen Blöcken, an Kopf- und Fußende je einer, auch über Wasser oder einer Senke
 	Hangs between two solid blocks, one at the head end and one at the foot end, even over water or a hollow
 # {0} Hardening.QuenchFrom:0, {1} Hardening.QuenchTo:0
@@ -2586,9 +2583,9 @@ Kopfrüstung
 	Head armor
 Kornblumenhonig
 	Cornflower honey
-# {0} Rotors.WaterPowerPerCell, {1} Rotors.SmallWaterMax, {2} Rotors.LargeWaterMax
-Kraftquelle (3 × 3): dreht nur, wenn Schaufeln in fließendem Wasser stehen, {0} Kraft je Schaufelfeld, bis {1}. Rechtsklick mit Brettern baut es zum großen Rad aus (5 × 5, bis {2}). Was das Rad überstreicht, muss frei bleiben
-	Shaft power source (3 × 3): turns only while its paddles stand in flowing water, {0} shaft power per paddle block, up to {1}. Right-click with planks to extend it to the large wheel (5 × 5, up to {2}). The space the wheel sweeps through must stay clear
+# {0} Rotors.SmallStages.Length, {1} Rotors.WaterPowerPerCell, {2} Rotors.SmallWaterMax, {3} Rotors.LargeWaterMax
+Kraftquelle (3 × 3): Nabe setzen und das Rad in {0} Stufen darauf bauen (Rechtsklick mit Brettern oder Nägeln und Bändern, Harz aus dem Gepäck). Fertig dreht es nur, wenn Schaufeln in fließendem Wasser stehen, {1} Kraft je Schaufelfeld, bis {2}. Rechtsklick mit Brettern baut es dann zum großen Rad aus (5 × 5, bis {3}). Was das Rad überstreicht, muss frei bleiben
+	Shaft power source (3 × 3): place the hub and build the wheel on it in {0} stages (right-click with planks or nails and strips, resin comes from your pack). Once finished it turns only while its paddles stand in flowing water, {1} shaft power per paddle block, up to {2}. Right-click with planks then extends it to the large wheel (5 × 5, up to {3}). The space the wheel sweeps through must stay clear
 # {0} Draft.Strength(EntityKind.Cattle, Livestock.Female), {1} Draft.Strength(EntityKind.Goat, Livestock.Female), {2} Draft.GinSize, {3} Draft.GinSize
 Kraftquelle: Ein Tier im Halfter läuft im Kreis und dreht die Welle (Kuh {0} Kraft, Ziege, Schaf und Schwein {1}). Braucht {2} × {3} Blöcke ebenen Platz und Futter. Führ das Tier heran und klick den Göpel mit rechts an. Die Welle geht oben und unten hinaus.
 	Shaft power source: an animal in a halter walks in a circle and turns the shaft (cow {0} shaft power, goat, sheep and pig {1}). Needs {2} × {3} blocks of level space and feed. Lead the animal up to it and right-click the horse mill. The shaft comes out at the top and bottom.
@@ -2631,6 +2628,8 @@ Kunstköder für die Nebenhand: ein blanker Löffel mit Haken, den kein Fisch fr
 	Lure for the off hand: a shiny metal spoon with a hook that no fish swallows. It attracts predatory fish as long as it moves: reel it in with pulls and short pauses. Needs a rod with rings and is gone if the line snaps.
 Kunststoff
 	Plastic
+Kupferamboss zu weich, mindestens Bronze
+	Copper anvil too soft, at least bronze
 Kupferbeschlagener Bogen
 	Copper-clad bow
 Kupferblech
@@ -3191,8 +3190,8 @@ Muschelfleisch
 Muschelfleisch an der Feuerstelle oder auf dem Herd gebraten.
 	Mussel meat, roasted on the campfire or the stove.
 # {0} WaterlifeItems.ShellChance * 100:0
-Muscheln am Meeresstrand oder Riesenmuscheln im warmen Meer abbauen (je ein Kalk); auch Miesmuscheln, Flussmuscheln, Wasserschnecken und Seepocken ({0} %)
-	Break shells on the seashore or giant clams in the warm sea (one lime each); also blue mussels, river mussels, water snails and barnacles ({0}%)
+Muscheln vom Meeresstrand in der Mühle mahlen oder Riesenmuscheln im warmen Meer abbauen (je ein Kalk); auch Miesmuscheln, Flussmuscheln, Wasserschnecken und Seepocken ({0} %)
+	Grind shells from the seashore in the mill or break giant clams in the warm sea (one lime each); also blue mussels, river mussels, water snails and barnacles ({0}%)
 # {0} Outfit.GelHours:0
 Muss im Kühlschrank mit Strom {0} Stunden durchkühlen, dann ist sie eine Kühlkompresse; in der Gefriertruhe geht es schneller. So hilft sie noch nicht.
 	Has to chill for {0} hours in a powered fridge, then it is a cold compress; the freezer is faster. It does not help like this yet.
@@ -3769,8 +3768,8 @@ Schießt so schnell, wie man abdrückt, und lädt sich selbst nach
 	Fires as fast as you pull the trigger and reloads itself
 Schiffsschraube
 	Propeller
-Schilf und Rohrkolben am Ufer mit einem Messer schneiden
-	Cut reeds and cattails on the shore with a knife
+Schilf und Rohrkolben am Ufer abschneiden
+	Cut reeds and cattails on the shore
 Schilfhalm
 	Reed stalk
 Schlacke aus dem Hochofen, in der Mühle gemahlen; auf den Acker gestreut füllt es Phosphor auf
@@ -4146,12 +4145,6 @@ Steckt in einem Taschenplatz und bringt {0} Plätze mit
 # {0} b.Slots, {1} what
 Steckt in einem Taschenplatz und bringt {0} Plätze mit, {1}
 	Goes into a bag slot and adds {0} slots, {1}
-# {0} b.Slots, {1} what, {2} string.Join(", ", good).UpperFirst()
-Steckt in einem Taschenplatz und bringt {0} Plätze mit, {1}. {2}
-	Goes into a bag slot and adds {0} slots, {1}. {2}
-# {0} b.Slots, {1} string.Join(", ", good).UpperFirst()
-Steckt in einem Taschenplatz und bringt {0} Plätze mit. {1}
-	Goes into a bag slot and adds {0} slots. {1}
 steel
 	=
 # {0} ShorePower.Watts:0, {1} ShorePower.Reach:0
@@ -4452,9 +4445,6 @@ Tropenbäumen
 	tropical trees
 tränken
 	soak
-# {0} (1 - factor) * 100:0
-um {0} % langsamer
-	{0}% slower
 umfüllen
 	fill into crock
 Umlenkrolle für den Flaschenzugbogen. Am Amboss aus Stahl geschmiedet
@@ -4574,20 +4564,9 @@ Verwelkt
 # {0} Yields(id)
 Verwittertes Bleierz, weiß und seidig. Nur mit dem Befehl /gib, beim Abbauen gibt es einen Weißbleierzklumpen für {0} Brocken, je nach Güte
 	Weathered lead ore, white and silky. Only with the /give command; when broken it gives a cerussite lump for {0} chunks, depending on the grade
-# {0} name
-Vier Blöcke {0} und ein Mörtel, mit dem Meißel. Behauene Quader für Sockel, Mauern und Türme. Lässt sich meißeln
-	Four blocks of {0} and one mortar, with the chisel. Dressed stone for plinths, walls and towers. Can be chiseled
-# {0} name, {1} ChunksPerAshlar
-Vier Blöcke {0} und ein Mörtel, mit dem Meißel; oder {1} Steinbrocken und ein Mörtel für einen Block. Behauene Quader für Sockel, Mauern und Türme. Lässt sich meißeln
-	Four blocks of {0} and one mortar, with the chisel; or {1} stone chunks and one mortar for one block. Dressed stone for plinths, walls and towers. Can be chiseled
-# {0} name
-Vier Blöcke {0} und Sand, mit dem Meißel: glatte Platten für Böden, Säulen und feine Mauern. Lässt sich meißeln
-	Four blocks of {0} and sand, with the chisel: smooth blocks for floors, columns and fine walls. Can be chiseled
 # {0} Dyes.Adjective(dye).ToLowerInvariant()
 Vier weißer Kalkputz und {0}e Farbe, oder weißen Kalkputz an der Wand streichen. Lässt sich meißeln
 	Four white lime plaster and {0} paint, or paint white lime plaster on the wall. Can be chiseled
-viermal so langsam
-	four times slower
 Visier
 	Visor
 # {0} ArmorParts.VisorHolds * 100:0
@@ -4717,8 +4696,8 @@ Wie Brot in der Nachhitze backen; danach aufs Brotbrett legen und mit dem Messer
 # {0} Baking.FilletsPerSpot
 Wie Brot in der Nachhitze garen, bis zu {0} Filets je Backplatz.
 	Cook like bread in the remaining heat, up to {0} fillets per baking spot.
-Wie der gemischte Dünger, nur ohne Mist und Knochenmehl: Aus dem Verdorbenen der Vorratskammer wird wieder guter Boden
-	Like mixed fertilizer, only without manure and bone meal: the spoiled food from the larder becomes good soil again
+Wie der gemischte Dünger, nur ohne Mist und Knochenmehl: Aus dem Verdorbenen der Vorratskammer wird wieder guter Boden. 16 Kompost in den Ecken, 8 Knochenmehl an den Seiten und 8 Holzkohle in der Mitte geben im Raster einen Block reiche Erde
+	Like mixed fertilizer, only without dung and bone meal: what spoils in the larder turns back into good soil. 16 compost in the corners, 8 bone meal on the sides and 8 charcoal in the middle give a block of rich soil in the grid
 Wiesen auf Sand im flachen Meer, in kühlem und in warmem Wasser.
 	Meadows on sand in shallow seas, in cool water and warm.
 Wiesenhonig
@@ -4882,8 +4861,8 @@ Zeigt bis zu {0} Stücke unter Glas auf rotem Stoff. Ein einzelnes steht groß i
 Zeigt nach {0}
 	Faces {0}
 # {0} Smithing.CementMinTemperature:0, {1} Smithing.CementHours:0
-Zementationsofen: eine Zementierkiste, ringsum (8) und darüber (3 × 3) von Feuerziegelmauern umschlossen, eine Ofenklappe darf eine Seite ersetzen. Eisenbarren in Holzkohle oder Koks einpacken (5 je 2 Barren), mit Brennstoff anzünden; ab {0} °C werden sie in {1} Spielstunden zu Blasenstahl, von der Packkohle bleibt das meiste übrig. Den Blasenstahl am Amboss zu Stahl ausschmieden.
-	Cementation furnace: a cementation chest enclosed by firebrick walls all around (8) and on top (3 × 3); a furnace hatch may replace one side. Pack iron ingots in charcoal or coke (5 per 2 ingots) and light it with fuel; from {0} °C they turn into blister steel in {1} game hours, and most of the packing charcoal is left over. Forge the blister steel into steel on the anvil.
+Zementationsofen: eine Zementierkiste (4 Fels, 6 Eisenbleche, 24 Feuerziegel, 4 Mörtel, mit Hammer und Meißel), ringsum (8) und darüber (3 × 3) von Feuerziegelmauern umschlossen, eine Ofenklappe darf eine Seite ersetzen. Eisenbarren in Holzkohle oder Koks einpacken (5 je 2 Barren), mit Brennstoff anzünden; ab {0} °C werden sie in {1} Spielstunden zu Blasenstahl, von der Packkohle bleibt das meiste übrig. Den Blasenstahl am Amboss zu Stahl ausschmieden.
+	Cementation furnace: a cementation chest (4 rock, 6 iron plates, 24 fire bricks, 4 mortar, with hammer and chisel) enclosed by firebrick walls all around (8) and on top (3 × 3); a furnace hatch may replace one side. Pack iron ingots in charcoal or coke (5 per 2 ingots) and light it with fuel; from {0} °C they turn into blister steel in {1} game hours, and most of the packing charcoal is left over. Forge the blister steel into steel on the anvil.
 zementieren
 	cement
 Zerbrochen
@@ -5021,6 +5000,12 @@ Zwei Liegen übereinander, für zwei Schläfer; braucht zwei Blöcke Länge und 
 	Two bunks, one above the other, for two sleepers; needs a space two blocks long and two high
 Zwei Läufe nebeneinander: zweimal schnell hintereinander, dann abkippen und neu laden
 	Two barrels side by side: two shots in quick succession, then break it open and reload
+# {0} name
+Zwei polierte Halbblöcke {0} und ein Mörtel, mit Hammer und Meißel. Behauene Quader für Sockel, Mauern und Türme. Lässt sich meißeln
+	Two polished slabs of {0} and one mortar, with hammer and chisel. Dressed ashlar for plinths, walls and towers. Can be chiseled
+# {0} name, {1} ChunksPerAshlar
+Zwei polierte Halbblöcke {0} und ein Mörtel, mit Hammer und Meißel; oder {1} Steinbrocken und ein Mörtel für einen Block. Behauene Quader für Sockel, Mauern und Türme. Lässt sich meißeln
+	Two polished slabs of {0} and one mortar, with hammer and chisel; or {1} stone chunks and one mortar for one block. Dressed ashlar for plinths, walls and towers. Can be chiseled
 Zwei Stahlstreben mit einer Platte: schnell angelegt, dafür mehr Rückstoß und etwas ungenauer
 	Two steel struts with a plate: quick to aim, but with more recoil and a little less accurate
 Zwei Stangen auf Pfosten aus Ästen, mit Schnur gebunden. Hier trocknen Fleisch und Fisch ohne Feuer an der Luft. Rechtsklick hängt ein Stück auf, mit Umschalt so viele, wie passen; mit leerer Hand nimmst du ab, was fertig ist. Unter freiem Himmel hält Regen das Trocknen an, ein Dach hilft. Mehrere nebeneinander werden zu einem langen Gestell.
@@ -5443,6 +5428,9 @@ Zündhütchen
 # {0} wood
 {0}, Tiersehne
 	{0}, sinew
+# {0} string.Join(", ", Inputs.Select((id, i) => (id, n: Amount(i)…, {1} string.Join(", ", Tools.Select(Recipes.ToolName))
+{0}, {1} (nutzen sich ab)
+	{0}, {1} (wear down)
 # {0} string.Join(", ", Inputs.Select((id, i) => (id, n: Amount(i)…, {1} Recipes.ToolName(Tool)
 {0}, {1} (nutzt sich ab)
 	{0}, {1} (wears down)

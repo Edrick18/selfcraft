@@ -24,14 +24,15 @@ public static class FireClayTests
         Assert.True(fireClay.Output.Count == 8 && fireClay.Inputs.Count(i => i == ItemIds.ClayBall) == 8 && fireClay.Inputs.Count(i => i == ItemIds.FlintPowder) == 1,
             "8 Ton und 1 Feuersteinmehl geben 8 Feuerton");
 
-        // Feuerton formen: eigene Art, eigener Stoff, vier Feuerziegel; brennen in der Grube
+        // Feuerton formt den Lehmbackofen; die Ziegel legt man wie in Vintage Story im Raster (4 je Stück) und brennt sie in der Grube
         Assert.Equal(WorkKind.FireClay, Workpieces.KindFor(ItemIds.FireClay), "Feuerton in der Hand formt");
         Assert.True(Workpieces.IsClay(WorkKind.FireClay) && Workpieces.Material(WorkKind.FireClay) == ItemIds.FireClay, "wie Ton, aus Feuerton");
-        var brick = Workpieces.Making(ItemIds.RawFireBrick).Single();
-        var clayBrick = Workpieces.Making(ItemIds.RawBrick).Single();
-        Assert.True(brick.Output is { Id: ItemIds.RawFireBrick, Count: 4 } && brick.CellCount == clayBrick.CellCount && brick.Cost == clayBrick.Cost,
-            "vier Feuerziegel in der Form der Tonziegel");
-        Assert.True(Workpieces.Making(ItemIds.RawFireBrick).All(r => r.Kind == WorkKind.FireClay), "Feuerziegel nur aus Feuerton");
+        foreach (var (raw, clay) in new[] { (ItemIds.RawFireBrick, ItemIds.FireClay), (ItemIds.RawBrick, ItemIds.ClayBall) })
+        {
+            var brick = Recipes.All.Single(r => r.Output.Id == raw);
+            Assert.True(brick.Output.Count == 1 && brick.Shape == "##/##" && brick.Inputs.Length == 4 && brick.Inputs.All(i => i == clay), $"{raw}: ein Ziegel aus vier Klumpen");
+            Assert.True(!Workpieces.Making(raw).Any(), $"{raw}: wird nicht geformt");
+        }
         Assert.Equal(ItemIds.FireBrick, FireRules.Fired(ItemIds.RawFireBrick), "in der Brenngrube gebrannt");
         Assert.True(GroundPiles.Layout(ItemIds.FireBrick) == (1, 24) && FireRules.KilnBatch(ItemIds.RawFireBrick) == 12, "Haufen am Boden, zwölf in der Grube");
         var shown = Models.Shown(BlockIds.PitKiln, [new ItemStack(ItemIds.RawFireBrick, 12)]);
@@ -51,17 +52,18 @@ public static class FireClayTests
             Assert.True(ItemCatalog.Listed.Any(d => d.Id == id), $"{ItemRegistry.Get(id).Name} in der Liste");
             Assert.True(ItemCatalog.RecipesFor(id).Any() || ItemCatalog.ProcessesFor(id).Any(), $"{ItemRegistry.Get(id).Name}: Weg dorthin");
         }
-        Assert.True(ItemCatalog.ProcessesFor(ItemIds.RawFireBrick).Any(p => p.Station == ContainerKind.ClayForming && p.Input == ItemIds.FireClay), "aus Feuerton geformt");
+        Assert.True(ItemCatalog.RecipesFor(ItemIds.RawFireBrick).Any(r => r.Inputs.All(i => i == ItemIds.FireClay)), "aus Feuerton im Raster");
 
         // Erz: mehr Brocken je Block, weil ein Barren jetzt 20 Brocken braucht
         var rng = new Random(5);
         var pick = ItemRegistry.Get(Metals.Tool(Metal.Bronze, MetalTool.Pickaxe)).Tool;
         var copper = Enumerable.Range(0, 400).Select(_ => BlockDrops.Roll(BlockIds.CopperOre, pick, rng).Where(s => OreLumps.Is(s.Id)).Sum(s => s.Count * OreLumps.Chunks(s.Id).Count)).ToList();
-        Assert.True(copper.All(c => c == 4), $"mittleres Kupfererz gibt 4 Brocken wie in Vintage Story ({copper.Min()}–{copper.Max()})");
+        Assert.True(copper.All(c => c is 4 or 8) && copper.Average() is > 4.6 and < 5.4,
+            $"mittleres Kupfererz gibt 1,25 Klumpen zu 4 Brocken wie in Vintage Story ({copper.Min()}–{copper.Max()}, im Schnitt {copper.Average():0.00})");
     }
 
     [Test]
-    public static void FormFireClayAndBloomeryNeedsHotFuel()
+    public static void BloomeryNeedsHotFuel()
     {
         string dir = Path.Combine(Path.GetTempPath(), "selfcraft-test-" + Guid.NewGuid().ToString("N")[..8]);
         try
@@ -75,31 +77,8 @@ public static class FireClayTests
             server.Start();
             using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
             void Pump() => a.Poll(_ => { });
-            int SlotOf(ushort id) => Array.FindIndex(a.Inventory.Snapshot(), s => s.Id == id);
-            Workpiece? At(BlockPos p) => a.Workpieces.TryGetValue(p, out var w) ? w : null;
             var feet = a.StartPosition.ToBlockPos();
             Assert.Eventually(() => a.World.HasChunk(feet.Chunk), Pump, "Chunk");
-            var ground = feet.Offset(1, -1, 0);
-            var spot = ground.Offset(0, 1, 0);
-            server.SetBlocks((ground, BlockIds.Granite), (spot, BlockIds.Air));
-            Assert.Eventually(() => a.World.GetBlock(ground) == BlockIds.Granite, Pump, "Granit als Unterlage");
-
-            // Feuerton formen: vier Feuerziegel; der Stoff kommt beim Setzen aus der Hand
-            a.SendChat("/gib fire_clay 8");
-            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.FireClay) == 8, Pump, "Feuerton");
-            a.SelectSlot(SlotOf(ItemIds.FireClay));
-            Pump();
-            a.UseBlock(ground);
-            Assert.Eventually(() => At(spot) is { Kind: WorkKind.FireClay, Recipe: -1 }, Pump, "Feuerton liegt am Boden");
-            var brick = Workpieces.Making(ItemIds.RawFireBrick).Single();
-            a.WorkAction(spot, WorkActionKind.Select, brick.Id);
-            Assert.Eventually(() => At(spot)?.Recipe == brick.Id, Pump, "Vorlage Feuerziegel gewählt");
-            for (int l = 0; l < brick.Layers; l++)
-            for (int y = 0; y < Workpieces.Size; y++)
-            for (int x = 0; x < Workpieces.Size; x++)
-                if (brick.At(x, y, l)) a.WorkAction(spot, WorkActionKind.Add, x, y, l, 1);
-            Assert.Eventually(() => a.Inventory.CountOf(ItemIds.RawFireBrick) == 4 && At(spot) is null, Pump, "vier ungebrannte Feuerziegel");
-            Assert.Equal(8 - brick.Cost, a.Inventory.CountOf(ItemIds.FireClay), $"{brick.Cost} Feuerton verbraucht");
 
             // Rennofen mit Kamin: Feuerholz ist zu kalt, Holzkohle geht; zu wenig Erz für eine Luppe wird abgelehnt
             var bloomery = feet.Offset(-2, 0, 2);

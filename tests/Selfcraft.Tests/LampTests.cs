@@ -39,7 +39,7 @@ public static class LampTests
                 Assert.True(Lamps.Of(id) == kind && Lamps.Make(kind, mount, facing, top) == id, $"{kind.Name} {n}: Tabelle");
                 Assert.True(def.Render == RenderKind.Model && def.Name == kind.Name && def.Drop == kind.First && !def.Solid, $"{kind.Name} {n}: Block");
                 Assert.Equal(mount == Mount.Floor && !top, def.NeedsSupport, $"{kind.Name} {n}: braucht Boden");
-                Assert.Equal(kind.Tall && !top ? (byte)0 : kind.Light, def.LightEmission, $"{kind.Name} {n}: Licht");
+                Assert.Equal(kind.Tall && !top || kind.Key == "chandelier" ? (byte)0 : kind.Light, def.LightEmission, $"{kind.Name} {n}: Licht"); // der Radleuchter ist leer
                 Assert.Equal(n == 0, ItemCatalog.Listed.Any(d => d.Id == id), $"{kind.Name} {n}: im Verzeichnis");
             }
         Assert.True(ids.SequenceEqual(Enumerable.Range(BlockIds.LampFrom, BlockIds.LampEnd - BlockIds.LampFrom)), "die Lampen-Kennungen sind lückenlos");
@@ -59,9 +59,9 @@ public static class LampTests
         foreach (var kind in Lamps.Kinds)
         {
             var recipes = Recipes.All.Where(r => r.Output.Id == kind.First).ToArray();
-            Assert.Equal(kind.Key == "candle" ? 0 : 1, recipes.Length, $"{kind.Name}: Rezepte (Kerzen kocht man im Topf)");
+            Assert.Equal(kind.Key == "candle" ? 0 : kind.Key == "iron_lantern" ? 2 : 1, recipes.Length, $"{kind.Name}: Rezepte (Kerzen kocht man im Topf; die Laterne mit Glas oder Quarz)");
             Assert.True(recipes.All(r => r.Inputs.All(ItemRegistry.Exists) && r.Inputs.Length <= 9), $"{kind.Name}: Zutaten");
-            Assert.True(kind.Epoch == 0 || recipes[0].Inputs.Contains(Lamps.ByKey("candle").First), $"{kind.Name}: braucht Kerzen");
+            Assert.True(kind.Epoch == 0 || kind.Key == "chandelier" || recipes[0].Inputs.Contains(Lamps.ByKey("candle").First), $"{kind.Name}: braucht Kerzen"); // in den Radleuchter steckt man sie
 
             var icon = TextureAtlas.BuildGridRgba(BlockRegistry.Get(kind.First).ItemTile);
             int covered = 0;
@@ -78,12 +78,22 @@ public static class LampTests
                     $"{kind.Name} {n}: Modell bleibt im Block");
                 var flames = Flames.Of(id);
                 bool post = kind.Tall && !Lamps.Placement(id).Top;
-                Assert.True(post ? flames.Count == 0 : flames.Count > 0, $"{kind.Name} {n}: Flamme");
+                Assert.True(post || kind.Key == "chandelier" ? flames.Count == 0 : flames.Count > 0, $"{kind.Name} {n}: Flamme"); // der leere Radleuchter brennt nicht
                 // Jede Flamme sitzt dicht über einem Docht desselben Modells
                 Assert.True(flames.All(f => boxes!.Any(b => f.X >= b.X0 - 0.5 && f.X <= b.X1 + 0.5 && f.Z >= b.Z0 - 0.5 && f.Z <= b.Z1 + 0.5 && System.Math.Abs(b.Y1 - f.Y) < 0.35)),
                     $"{kind.Name} {n}: Flamme auf dem Docht");
                 Assert.Equal(Sound.None, Sounds.Spot(id), $"{kind.Name} {n}: still");
             }
+        }
+        for (int n = 1; n <= Lamps.MaxCandles; n++) // der Radleuchter mit Kerzen: je Kerze eine Flamme auf ihrem Docht
+        {
+            ushort id = Lamps.WithCandles(n);
+            var boxes = Models.Block(id)!;
+            var flames = Flames.Of(id);
+            Assert.Equal(n, flames.Count, $"Radleuchter mit {n} Kerzen: Flammen");
+            Assert.True(boxes.All(b => b.X0 >= -0.01 && b.X1 <= 16.01 && b.Y0 >= -0.01 && b.Y1 <= 16.01 && b.Z0 >= -0.01 && b.Z1 <= 16.01)
+                        && flames.All(f => boxes.Any(b => f.X >= b.X0 - 0.5 && f.X <= b.X1 + 0.5 && f.Z >= b.Z0 - 0.5 && f.Z <= b.Z1 + 0.5 && System.Math.Abs(b.Y1 - f.Y) < 0.35)),
+                $"Radleuchter mit {n} Kerzen: Modell und Flamme auf dem Docht");
         }
         foreach (ushort torch in new[] { BlockIds.Torch, BlockIds.TorchUnlit, BlockIds.TorchBurnedOut })
             for (int f = 0; f < 4; f++)
@@ -165,6 +175,32 @@ public static class LampTests
             Server.Dispose();
             try { Directory.Delete(Dir, recursive: true); } catch { /* egal */ }
         }
+    }
+
+    [Test]
+    public static void ChandelierTakesCandlesAndGivesThemBack()
+    {
+        using var rig = new Rig();
+        ushort empty = Lamps.ByKey("chandelier").First, candle = Lamps.ByKey("candle").First;
+        var spot = rig.At(2, 1);
+        rig.Build((rig.At(2, -1), BlockIds.Stone), (rig.At(2, 2), BlockIds.Stone), (spot, empty));
+        Assert.Equal((byte)0, BlockRegistry.Get(empty).LightEmission, "leer dunkel");
+        rig.Hold(candle, 10);
+        for (int n = 1; n <= Lamps.MaxCandles; n++)
+        {
+            int count = n;
+            rig.Client.UseBlock(spot);
+            Assert.Eventually(() => rig.Block(spot) == Lamps.WithCandles(count) && rig.Client.Inventory.CountOf(candle) == 10 - count, rig.Pump, $"Kerze {count} steckt");
+            var def = BlockRegistry.Get(Lamps.WithCandles(n));
+            Assert.True(def.LightEmission == System.Math.Min(15, 8 + n) && def.Drop == empty && !ItemCatalog.Listed.Any(d => d.Id == def.Id) && Lamps.Of(def.Id)!.Key == "chandelier", $"{n} Kerzen: Licht {def.LightEmission}");
+        }
+        rig.Client.UseBlock(spot);
+        Assert.Eventually(() => rig.Chats.Any(c => c.Contains("voll")), rig.Pump, "mehr als acht passen nicht");
+        Assert.Equal(2, rig.Client.Inventory.CountOf(candle), "die übrigen bleiben in der Hand");
+        rig.Client.RequestBreak(spot);
+        Assert.Eventually(() => rig.Block(spot) == BlockIds.Air, rig.Pump, "abgebaut");
+        Assert.Equal(10, rig.Settled(candle), "alle Kerzen wieder da");
+        Assert.Equal(1, rig.Total(empty), "und der leere Leuchter");
     }
 
     [Test]

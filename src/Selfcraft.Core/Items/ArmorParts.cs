@@ -533,6 +533,44 @@ public static class ArmorParts
     /// </summary>
     public static ushort[] RepairChoices(ushort item) => item == ItemIds.Hide ? [ItemIds.Hide, Content.Chemistry.ChemistryItems.Pelt] : [item];
 
+    /// <summary>
+    /// Flicken im Herstellraster (wie in Vintage Story): genau ein abgenutztes einzelnes Teil und sein Material, ohne Werkzeug. Jedes Stück gibt die halbe
+    /// Haltbarkeit zurück; verbraucht wird nur, was nötig ist. <paramref name="take"/> sagt je Feld, wie viel. Zusammengebaute Rüstung flickt der Ständer.
+    /// </summary>
+    public static Recipe? GridRepair(System.ReadOnlySpan<ItemStack> grid, int[] take)
+    {
+        int at = -1;
+        for (int i = 0; i < grid.Length; i++)
+            if (!grid[i].IsEmpty && Info(grid[i].Id) is not null)
+            {
+                if (at >= 0) return null;
+                at = i;
+            }
+        if (at < 0) return null;
+        var part = grid[at];
+        int need = RepairUnits(part);
+        if (need == 0) return null;
+        ushort item = RepairItem(Info(part.Id)!);
+        var choices = RepairChoices(item);
+        int have = 0;
+        for (int i = 0; i < grid.Length; i++)
+        {
+            if (i == at || grid[i].IsEmpty) continue;
+            if (System.Array.IndexOf(choices, grid[i].Id) < 0) return null;
+            have += grid[i].Count;
+        }
+        if (have == 0) return null;
+        int units = System.Math.Min(need, have), left = units;
+        for (int i = 0; i < grid.Length && left > 0; i++)
+        {
+            if (i == at || grid[i].IsEmpty) continue;
+            take[i] = System.Math.Min(left, grid[i].Count);
+            left -= take[i];
+        }
+        take[at] = 1;
+        return new Recipe(0, Repaired(part, units), [part.Id, item], ToolKind.None);
+    }
+
     /// <summary>Material (Gegenstand → Anzahl), das alle diese Teile wieder ganz macht.</summary>
     public static Dictionary<ushort, int> RepairCost(IEnumerable<ItemStack> parts)
     {

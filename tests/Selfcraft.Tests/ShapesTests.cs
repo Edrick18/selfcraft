@@ -273,10 +273,10 @@ public static class ShapesTests
         Assert.Equal(BlockIds.Chute, Recipes.Match(grid)?.Output.Id ?? 0, "drei Bretter nebeneinander bleiben eine Rutsche");
         var inv = new Inventory();
         inv.Add(new ItemStack(BlockIds.BirchPlanks, 9));
-        var oak = ItemCatalog.RecipesFor(Shapes.Stair(0)).Single();
+        var oak = ItemCatalog.RecipesFor(Shapes.Stair(0)).Single(r => r.Inputs.Contains(BlockIds.Planks)); // daneben das Rezept aus drei Brettern
         Assert.True(!Recipes.CanMake(oak, inv) && ItemCatalog.Missing(oak, inv).All(x => x), "aus Birke keine Eichentreppe");
-        Assert.True(Recipes.CanMake(ItemCatalog.RecipesFor(Shapes.Stair(1)).Single(), inv), "aber eine Birkentreppe");
-        Assert.True(CraftBook.For(Shapes.Stair(0)).Single().Needs.All(n => n.Variants.SequenceEqual([BlockIds.Planks])), "auch der Fertiger nimmt für Eiche nur Eiche");
+        Assert.True(Recipes.CanMake(ItemCatalog.RecipesFor(Shapes.Stair(1)).Single(r => r.Inputs.Contains(BlockIds.BirchPlanks)), inv), "aber eine Birkentreppe");
+        Assert.True(CraftBook.For(Shapes.Stair(0)).All(r => r.Needs.All(n => n.Variants.SequenceEqual([BlockIds.Planks]) || n.Variants.SequenceEqual([(ushort)ItemIds.Board0]))), "auch der Fertiger nimmt für Eiche nur Eiche");
         Assert.True(CraftBook.CanMake(Shapes.Slab(7)) && !CraftBook.All.Any(r => r.Needs.Any(n => n.Variants.Any(Shapes.IsSlab))), "der Fertiger klebt keine Halbblöcke zusammen");
     }
 
@@ -290,7 +290,7 @@ public static class ShapesTests
             var grid = Enumerable.Repeat(ItemStack.Empty, Recipes.GridSize).ToArray();
             for (int i = 0; i < r.Inputs.Length; i++) grid[r.SlotOf(i)] = new ItemStack(r.Inputs[i], r.Amount(i));
             if (r is { Tool: ToolKind.Knife, Inputs: [ItemIds.HiveFrame] }) grid[r.SlotOf(0)] = Frames.Full; // aus einem leeren gibt es nichts zu schneiden
-            if (r.ToolCell >= 0) grid[r.ToolCell] = new ItemStack(Recipes.ExampleTool(r.Tool), 1);
+            for (int k = 0; k < r.Tools.Length; k++) grid[r.ToolCellOf(k)] = new ItemStack(Recipes.ExampleTool(r.Tools[k]), 1); // manche brauchen Hammer, Säge und Meißel
             if (Recipes.Match(grid)?.Id != r.Id) bad.Add($"{r.Id} gibt {Recipes.Match(grid)?.Id}");
         }
         Assert.Equal("", string.Join("; ", bad), "jedes Rezept findet sich selbst");

@@ -9,7 +9,6 @@ public static partial class Lexicon
 {
     private static IEnumerable<LexiconPage> BagPages()
     {
-        static string Percent(double factor) => $"{factor * 100:0} %";
         static string Inside(BagDef b) => b.Use switch
         {
             BagUse.Ore => "Gestein, Erz, Mineralien, Metall",
@@ -18,21 +17,12 @@ public static partial class Lexicon
             BagUse.Herbs => "Saatgut, Setzlinge, Heilkräuter",
             _ => "alles",
         };
-        static string Good(BagDef b)
-        {
-            var good = new List<string>();
-            if (b.Spoil < 1) good.Add($"Essen verdirbt mit {Percent(b.Spoil)}");
-            if (b.Melt < 1) good.Add($"Eis schmilzt mit {Percent(b.Melt)}");
-            if (b.Cool < 1) good.Add($"Glühendes kühlt mit {Percent(b.Cool)}");
-            return good.Count > 0 ? string.Join("; ", good) : "viele Plätze für eine Sorte";
-        }
-
         yield return new LexiconPage("guide:taschen", Start, "Taschen und Rucksäcke",
         [
             P.Text($"Von allein trägst du nur, was in die {Inventory.HotbarSize} Felder der Schnellleiste passt. Mehr Platz bringen Taschen: Rechts neben der Schnellleiste sind {Inventory.BagSlots} Taschenplätze, und jede Tasche darin bringt ihre eigenen Felder mit."),
             P.Heading("Die erste Tasche"),
             P.List(
-                $"Einen Handkorb flichtst du am ersten Tag aus zehn Schilfhalmen. Sie wachsen am Ufer; mit dem Messer gibt eine Pflanze mehr als mit der Hand.",
+                $"Einen Handkorb flichtst du am ersten Tag aus zehn Schilfhalmen. Sie wachsen am Ufer; jede Pflanze gibt einen Halm.",
                 "Kein Schilf zu sehen? Folge einem Bach oder geh um einen See: Rohrkolben und Schilf stehen dort, wo das Wasser flach und süß ist. Loses Gras hält keinen Korb zusammen.",
                 "Danach lohnt sich die Jagd: Drei Rohfelle in einem Gestell aus 15 Schilfhalmen sind ein Fellbeutel."),
             P.Recipes(ItemIds.Basket, ItemIds.HidePouch),
@@ -50,8 +40,8 @@ public static partial class Lexicon
                 "Felder, in die nur eine Sorte passt, haben eine eigene Farbe: grau für Erz, ocker für Pfeile, blau für Werkzeug, grün für Saatgut und Kräuter.",
                 "Gefüllte Taschen passen nur in Taschenplätze, an den Mauszeiger und auf den Boden. In Truhen, andere Taschen und Maschinen kommen nur leere."),
             P.Heading("Alle Taschen"),
-            P.Table(["Tasche|Felder|Passt hinein|Kann sie besonders gut", .. Bags.All.Select(b => $"{b.Name}|{b.Slots}|{Inside(b)}|{Good(b)}")]),
-            P.Text("Die Prozente gelten im Vergleich zur Schnellleiste. Sie wirken auch, wenn die Tasche am Boden steht oder liegt."),
+            P.Table(["Tasche|Felder|Passt hinein", .. Bags.All.Select(b => $"{b.Name}|{b.Slots}|{Inside(b)}")]),
+            P.Text("Eine Tasche gibt nur Platz: Essen verdirbt darin so schnell wie in der Schnellleiste, Eis schmilzt und glühendes Metall kühlt wie dort."),
             P.Recipes([.. Bags.All.Select(b => b.Id).Where(id => id is not (ItemIds.Basket or ItemIds.HidePouch))]),
             P.Heading("Abstellen"),
             P.List(

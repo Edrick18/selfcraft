@@ -418,6 +418,9 @@ Das passt nicht an diese Waffe.
 	That does not fit this weapon.
 Das passt nicht aufs Brett.
 	That does not go on the board.
+# {0} blocked.X, {1} blocked.Y, {2} blocked.Z
+Das Rad braucht 3 × 3 Platz: bei {0} {1} {2} ist etwas im Weg.
+	The wheel needs 3 × 3 of space: something is in the way at {0} {1} {2}.
 Das Räuchergestell braucht eine Decke, zwei Wände oder Boden, der höchstens einen Block tiefer liegt.
 	The smoking rack needs a ceiling, two walls, or ground at most one block below.
 Das Rührei füllt das Brot allein.
@@ -536,6 +539,8 @@ Der Platz ist schon voll.
 	That space is already full.
 Der Presskorb ist voll.
 	The press basket is full.
+Der Radleuchter ist voll.
+	The chandelier is full.
 Der Rennofen braucht Holzkohle.
 	The bloomery needs charcoal.
 Der Rüstungsständer braucht zwei freie Blöcke übereinander.
@@ -980,9 +985,18 @@ Für eine Luppe braucht der Rennofen {0} Eisenerzbrocken.
 # {0} Content.OreMetals.MeteorPerIngot
 Für einen Barren braucht der Rennofen {0} Meteoreisenbrocken.
 	The bloomery needs {0} meteoric iron chunks for one ingot.
+# {0} stage.Name, {1} st.Level, {2} Rotors.SmallStages.Length, {3} stage.Count, {4} stage.Resin
+Für {0} (Stufe {1} von {2}) braucht es {3} Bretter und {4} Harz.
+	{0} (stage {1} of {2}) takes {3} planks and {4} resin.
 # {0} Rotors.StageNames[stage - 1], {1} stage, {2} Rotors.LargeWheelStages, {3} planks
 Für {0} (Stufe {1} von {2}) braucht es {3} Bretter.
 	{0} (stage {1} of {2}): needs {3} planks.
+# {0} stage.Name, {1} st.Level, {2} Rotors.SmallStages.Length, {3} stage.Count, {4} stage.Resin
+Für {0} (Stufe {1} von {2}) braucht es {3} Nägel und Bänder und {4} Harz.
+	{0} (stage {1} of {2}) takes {3} nails and strips and {4} resin.
+# {0} stage.Name, {1} st.Level, {2} Rotors.SmallStages.Length, {3} stage.Count
+Für {0} (Stufe {1} von {2}) braucht es {3} Nägel und Bänder.
+	{0} (stage {1} of {2}) takes {3} nails and strips.
 # {0} wire.Length:0, {1} need, {2} have
 Für {0} Blöcke braucht es {1} Stück, du hast {2}.
 	{0} blocks take {1} pieces, you have {2}.
@@ -1151,9 +1165,18 @@ Höchste Bildrate
 	Maximum frame rate
 Im Backofen liegt kein Feuerholz.
 	There is no firewood in the clay oven.
-# {0} Rotors.StageNames[st.Level], {1} Rotors.StagePlanks[st.Level]
+# {0} stage.Name, {1} stage.Count, {2} stage.Resin
+Im Bau: als Nächstes {0} mit {1} Brettern und {2} Harz.
+	Under construction: next {0} with {1} planks and {2} resin.
+# {0} stage.Name, {1} stage.Count
 Im Bau: als Nächstes {0} mit {1} Brettern.
 	Under construction: next {0} with {1} planks.
+# {0} stage.Name, {1} stage.Count, {2} stage.Resin
+Im Bau: als Nächstes {0} mit {1} Nägeln und Bändern und {2} Harz.
+	Under construction: next {0} with {1} nails and strips and {2} resin.
+# {0} stage.Name, {1} stage.Count
+Im Bau: als Nächstes {0} mit {1} Nägeln und Bändern.
+	Under construction: next {0} with {1} nails and strips.
 Im Dampfkessel liegt kein Brennstoff.
 	There is no fuel in the boiler.
 Im Eimer

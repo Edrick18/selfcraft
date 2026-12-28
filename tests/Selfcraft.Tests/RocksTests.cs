@@ -292,7 +292,9 @@ public static class RocksTests
             }
             foreach (ushort block in new[] { Masonry.Ashlar(i), Masonry.Polished(i) })
             {
-                Assert.True(Recipes.All.Any(r => r.Output.Id == block && r.Inputs.Contains(rock)), $"{Name(block)}: Rezept aus {name}");
+                // poliert aus dem Fels, die Quader aus polierten Halbblöcken desselben Gesteins (wie in Vintage Story)
+                ushort from = block == Masonry.Ashlar(i) ? Shapes.Slab(Array.FindIndex(Shapes.Materials, m => m.Block == Masonry.Polished(i))) : rock;
+                Assert.True(Recipes.All.Any(r => r.Output.Id == block && r.Inputs.Contains(from)), $"{Name(block)}: Rezept aus {name}");
                 Assert.True(Shapes.Materials.Any(m => m.Block == block), $"{Name(block)}: Treppe und Halbblock");
             }
             var def = BlockRegistry.Get(rock);
@@ -336,7 +338,7 @@ public static class RocksTests
     }
 
     [Test]
-    public static void LooseStonesGiveWhatTheyAlwaysGave()
+    public static void LooseStonesGiveOneChunk()
     {
         var rng = new Random(3);
         foreach (ushort rock in Rocks.All)
@@ -346,7 +348,7 @@ public static class RocksTests
             var def = BlockRegistry.Get(loose);
             Assert.True(BlockRegistry.IsLoose(loose) && def.Render == old.Render && def.Solid == old.Solid && def.Hardness == old.Hardness && def.NeedsSupport == old.NeedsSupport && def.NeedsTool == old.NeedsTool, $"{def.Name}: wie die alten");
             var got = Enumerable.Range(0, 400).SelectMany(_ => BlockDrops.Roll(loose, null, rng)).ToList();
-            Assert.True(got.All(s => s.Id == ItemIds.StoneChunk) && got.Sum(s => s.Count) / 400.0 is > 1.3 and < 1.7, $"{def.Name}: ein bis zwei Steinbrocken");
+            Assert.True(got.All(s => s.Id == ItemIds.StoneChunk) && got.Sum(s => s.Count) == 400, $"{def.Name}: je ein Steinbrocken");
             Assert.Equal(rock, Rocks.RockOfLoose(loose), "Gestein zur Kennung");
             var pile = Enumerable.Range(0, 200).SelectMany(_ => BlockDrops.Roll(BlockIds.RubbleOf(rock), null, rng)).ToList();
             Assert.True(pile.Count > 0 && pile.All(s => s.Id == ItemIds.StoneChunk), $"{Name(BlockIds.RubbleOf(rock))}: Steinbrocken");

@@ -49,7 +49,7 @@ public static class HealingHerbsTests
         Assert.True(ItemRegistry.Get(ItemIds.HerbYarrow).Heal is null && ItemRegistry.Get(ItemIds.HerbLavender).Heal is null, "Kräuter sind nur Zutat");
 
         var poultice = ItemRegistry.Get(ItemIds.Poultice);
-        Assert.Equal(8, poultice.MaxStack, "Umschläge stapeln zu acht");
+        Assert.Equal(16, poultice.MaxStack, "Umschläge stapeln wie in Vintage Story zu 16");
         Assert.True(poultice.Food is null && poultice.Heal is { Instant: 2, Over: 3, Seconds: 20, UseSeconds: 2.5f, Epoch: Epoch.Stone, Uses: 1, Leftover: 0 },
             "zwei gleich, drei über 20 s, 2,5 s anlegen, Steinzeit");
         Assert.True(Healing.OfEpoch(Epoch.Stone).Any(d => d.Id == ItemIds.Poultice), "unter den Heilmitteln der Steinzeit");

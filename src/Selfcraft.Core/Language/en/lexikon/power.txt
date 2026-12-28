@@ -18,6 +18,21 @@ Alle Felder, die es überstreicht, müssen frei sein (Luft, Wasser oder Gras).
 	All blocks it sweeps through must be free (air, water or grass).
 Wasserrad
 	Water wheel
+# {0} string.Join(", ", Rotors.SmallStages.Select(x => $"{x.Name} …
+Zuerst die Nabe setzen, dann das Rad in Stufen darauf bauen: {0}. Dazu mit Brettern oder Nägeln in der Hand auf die Nabe klicken; Harz kommt aus dem Gepäck.
+	Place the hub first, then build the wheel on it in stages: {0}. Click the hub with planks or nails in your hand; the resin comes from your pack.
+# {0} x.Name, {1} x.Count, {2} x.Resin
+{0} {1} Nägel und Bänder und {2} Harz
+	{0} ({1} nails and strips and {2} resin)
+# {0} x.Name, {1} x.Count
+{0} {1} Nägel und Bänder
+	{0} ({1} nails and strips)
+# {0} x.Name, {1} x.Count, {2} x.Resin
+{0} {1} Bretter und {2} Harz
+	{0} ({1} planks and {2} resin)
+# {0} x.Name, {1} x.Count
+{0} {1} Bretter
+	{0} ({1} planks)
 # {0} Rotors.WaterPowerPerCell, {1} Rotors.SmallWaterMax
 Das kleine Rad ist 3 × 3 groß. Jedes Schaufelfeld in fließendem Wasser gibt {0} Kraft, höchstens {1}.
 	The small wheel is 3 × 3. Each paddle block in flowing water gives {0} shaft power, up to {1}.
@@ -26,14 +41,11 @@ Stehendes Wasser (Quellen, Seen, Meer) treibt nichts an. Ein Fluss schon: ruhig 
 # {0} string.Join(", ", Enumerable.Range(0, Rotors.LargeWheelStage…
 Großes Rad: Rechtsklick mit Brettern auf das kleine Rad baut es in drei Stufen aus: {0}.
 	Large wheel: right-click the small wheel with planks to expand it in three stages: {0}.
-# {0} Rotors.StageNames[i], {1} Rotors.StagePlanks[i]
-{0} {1} Bretter
-	{0} ({1} planks)
 # {0} Rotors.WaterPowerPerCell, {1} Rotors.LargeWaterMax
 Fertig ist es 5 × 5 groß. Wieder gibt jedes Schaufelfeld in fließendem Wasser {0} Kraft, höchstens {1}. Unfertig gibt es gar keine.
 	Finished, it is 5 × 5. Again each paddle block in flowing water gives {0} shaft power, up to {1}. Unfinished, it gives none at all.
-Abbauen gibt beim großen Rad etwa 80 % der Bretter zurück.
-	Breaking the large wheel gives back about 80% of the planks.
+Abbauen gibt die Nabe und etwa 80 % der verbauten Bretter, des Harzes und der Nägel zurück (Nägel als Kupfernägel).
+	Breaking it gives back the hub and about 80% of the planks, resin and nails built into it (nails come back as copper nails).
 Windrad
 	Wind rotor
 # {0} Rotors.SailsPerSet
@@ -95,8 +107,8 @@ Drahtzieherei: ein Kupferbarren wird zu 3 Kupferdraht (4 s).
 	Wire-drawing bench: one copper ingot becomes 3 copper wire (4 s).
 Die Zeiten gelten bei voller Kraft.
 	The times are for full shaft power.
-Das Hammerwerk steht neben einem Amboss; der Kopf dreht sich beim Setzen selbst zum Amboss. Die Achse läuft quer durch die Nockenwelle (beide Enden gehen).
-	The trip hammer stands next to an anvil; when you place it, the head turns toward the anvil by itself. The axle runs crosswise through the camshaft (either end works).
+Das Hammerwerk steht neben einem Amboss aus Bronze oder Eisen (der Kupferamboss ist zu weich); der Kopf dreht sich beim Setzen selbst zum Amboss. Die Achse läuft quer durch die Nockenwelle (beide Enden gehen).
+	The trip hammer stands next to a bronze or iron anvil (the copper anvil is too soft); the head turns to the anvil by itself when placed. The axle runs across the camshaft (either end works).
 Das Metall legt man glühend auf den Amboss vor dem Kopf.
 	You lay the metal glowing on the anvil in front of the head.
 # {0} HelveMotion.Cams

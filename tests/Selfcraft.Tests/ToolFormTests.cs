@@ -113,7 +113,8 @@ public static class ToolFormTests
             double Seconds(ushort tool) => BlockDrops.BreakSeconds(block, ItemRegistry.Tool(tool));
             double crank = Seconds(id), iron = Seconds(Metals.Tool(Metal.Iron, usual)), steel = Seconds(Metals.Tool(Metal.Steel, usual));
             string name = ItemRegistry.Get(id).Name, note = ToolForms.Note(id);
-            Assert.True(iron > crank * 1.1 && crank > steel * 1.1, $"{name}: Eisen {iron:0.000} s, {crank:0.000} s, Stahl {steel:0.000} s je {block.Name}");
+            // Vintage Story: die Spitzhacke aus Stahl ist nur ein Fünftel schneller als die aus Eisen, dazwischen bleibt je knapp ein Zehntel
+            Assert.True(iron > crank * 1.08 && crank > steel * 1.08, $"{name}: Eisen {iron:0.000} s, {crank:0.000} s, Stahl {steel:0.000} s je {block.Name}");
             Assert.True(note.Contains("schneller als ") && note.Contains(" aus Eisen, langsamer als ") && note.Contains(" aus Stahl") && !note.Contains("sehr schnell"), note);
         }
     }

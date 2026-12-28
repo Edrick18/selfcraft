@@ -24,7 +24,7 @@ public sealed partial class GameServer
     {
         var anvilPos = PowerNet.HammerAnvil(hammer, _world.GetBlock(hammer));
         if (!Anvils.Is(_world.GetBlock(anvilPos)) || ContainerAt(anvilPos) is not { } c) return TripHammers.State(false, ItemStack.Empty, null);
-        return TripHammers.State(true, c.Slots[ContainerRules.AnvilInputSlot], PieceOn(c));
+        return TripHammers.State(true, c.Slots[ContainerRules.AnvilInputSlot], PieceOn(c), soft: Anvils.Tier(_world.GetBlock(anvilPos)) < Anvils.Bronze);
     }
 
     /// <summary>Ein Takt: <paramref name="strikes"/> Schläge (Bruchteile sammeln sich) auf das Stück auf dem Amboss.</summary>

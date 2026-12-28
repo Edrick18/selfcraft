@@ -127,8 +127,11 @@ public static class Shelves
 
     // ---------------- Plätze ----------------
 
-    /// <summary>Regal: zwei Böden mit je drei Plätzen, oben links beginnend.</summary>
-    public const int ShelfPlaces = 6, PlacesPerBoard = 3;
+    /// <summary>Regal: zwei Böden mit je vier Plätzen, oben links beginnend (Vintage Story: acht).</summary>
+    public const int ShelfPlaces = 8, PlacesPerBoard = 4;
+
+    /// <summary>So viele Stapel sieht man im offenen Schrank, je drei auf seinen zwei Böden.</summary>
+    public const int CupboardShown = 6;
 
     /// <summary>Oberkanten der beiden Böden, unten zuerst (Pixel). Der Abstand ist ein halber Block, so laufen gestapelte Regale gleichmäßig durch.</summary>
     public const float LowBoard = 2.1f, HighBoard = 10.1f;
@@ -236,7 +239,7 @@ public static class Shelves
     // ---------------- Setzen ----------------
 
     /// <summary>Was in einem offenen Schrank zu sehen ist: die ersten Stapel auf seinen zwei Böden.</summary>
-    public static ItemStack[] Seen(IEnumerable<ItemStack> slots) => [.. slots.Where(s => !s.IsEmpty).Take(ShelfPlaces)];
+    public static ItemStack[] Seen(IEnumerable<ItemStack> slots) => [.. slots.Where(s => !s.IsEmpty).Take(CupboardShown)];
 
     /// <summary>
     /// Kennung beim Setzen; null, wenn es hier nicht hält. An der angeklickten Wand hängt ein Regal, auf dem Boden steht es mit dem Rücken vom

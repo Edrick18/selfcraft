@@ -152,6 +152,23 @@ public static class LadderTests
     }
 
     [Test]
+    public static void TheLadderHasAThinBody()
+    {
+        var w = World(5);
+        Column(w, LadderKind.Wood, 0, 4);
+        var body = Body(0.5, 0);
+        Run(w, body, Forward, 0.6);
+        // Vintage Story: 3 Sechzehntel dick an der Wand, davor steigt man
+        Assert.True(body.Position.X <= 3 - Ladders.Depth / 16.0 - PlayerBody.HalfWidth + 1e-6, $"nicht in die Sprossen ({body.Position.X:0.000})");
+        var above = Body(2.69, 6);
+        above.Yaw = LookEast;
+        Run(w, above, Idle, 1);
+        Assert.True(above.OnGround && System.Math.Abs(above.Position.Y - 5) < 0.01, $"oben auf der Leiter steht man ({above.Position.Y:0.00})");
+        Assert.True(PlayerBody.InWayOf(new Vec3d(2.75, 0, 0.5), new BlockPos(2, 0, 0), Ladders.Make(LadderKind.Wood, East))
+                    && !PlayerBody.InWayOf(new Vec3d(2.4, 0, 0.5), new BlockPos(2, 0, 0), Ladders.Make(LadderKind.Wood, East)), "setzen darf man sie auch ins eigene Feld");
+    }
+
+    [Test]
     public static void HoldingSneakingAndJumping()
     {
         var w = World(6);

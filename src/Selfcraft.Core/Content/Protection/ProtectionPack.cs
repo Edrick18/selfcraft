@@ -7,6 +7,7 @@ using Selfcraft.Core.Math;
 using Selfcraft.Core.Meshing;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.Server;
+using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Content;
 
@@ -33,6 +34,9 @@ public sealed class ProtectionPack : ContentPack
             yield return new ItemDef(ProtectionItems.NailsOf(m), tool.Key + "_nails", $"Nägel und Bänder aus {tool.Name}", ToolMaterials.SurfaceTile(m));
         }
     }
+
+    /// <summary>Das kleine Wasserrad im Bau (18100–18109) und der Radleuchter mit Kerzen (18110–18117) gehören zum Kern; die Nummern liegen im Bereich dieses Pakets, das sonst keine Blöcke hat.</summary>
+    public override IEnumerable<BlockDef> Blocks() => BlockRegistry.WheelBuildBlocks().Concat(BlockRegistry.ChandelierBlocks());
 
     public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(32, [.. ProtectionItems.ExtraNails])];
 

@@ -41,13 +41,15 @@ Wer in einem Bett mit „ja“ in der Tabelle schläft, steht nach dem Tod dort 
 # {0} Sleeping.ByKey("chest_bed").Storage
 Das Truhenbett hat am Fußende eine Truhe mit {0} Feldern (Rechtsklick dort). Geschlafen wird mit Rechtsklick auf das Kopfteil.
 	The chest bed has a chest with {0} slots at the foot end (right-click there). To sleep, right-click the head end.
+Boden, Wand, Decke
+	floor, wall, ceiling
 Licht
 	Light
 # {0} Entities.Darkness.MaxLight, {1} LightRegion.MaxLight
 Monster meiden das Licht. Wo es heller als {0} von {1} ist, tauchen sie nicht auf, gehen nicht freiwillig hinein und greifen niemanden an, der dort steht. Licht schützt also dich und dein Lager, solange du sie nicht angreifst. Wölfe und Bären stört es nicht.
 	Monsters avoid light. Where it is brighter than {0} out of {1}, they do not appear, do not enter of their own accord and do not attack anyone standing there. So light protects you and your camp as long as you do not attack them. Wolves and bears do not mind it.
-Aus Trockengras und einem Stock wird eine unangezündete Fackel.
-	Dry grass and a stick make an unlit torch.
+Aus Trockengras und einem Stock wird eine unangezündete Fackel. Statt des Grases geht auch ein Schilfhalm.
+	Dry grass and a stick make an unlit torch. A reed stalk works instead of the grass.
 # {0} GameServer.LightTorchSeconds:0
 Anzünden: die unangezündete Fackel in die Hand, die rechte Maustaste {0} Sekunden auf eine brennende Feuerstelle, einen brennenden Herd (nicht Dampfherd) oder eine brennende Fackel halten. Der ganze Stapel brennt dann.
 	To light it: hold the unlit torch and keep the right mouse button pressed for {0} seconds on a burning campfire, a burning stove (not a steam stove) or a burning torch. The whole stack is then lit.
@@ -69,18 +71,21 @@ Im Halter brennt die Fackel ewig. Nur Nässe löscht sie: Regen unter freiem Him
 	In a holder the torch burns forever. Only water puts it out: rain under the open sky, or water above or next to the holder.
 Eine erloschene Fackel im Halter zündet man mit Feuerbohrer oder brennender Fackel an (rechte Maustaste halten). An einer brennenden zündet man auch die Fackeln in der Hand an.
 	Relight a dead torch in a holder with a fire drill or a burning torch (hold the right mouse button). You can also light the torches in your hand at one that is burning.
-Ein Barren über einem Stock gibt zwei Halter, aus Kupfer, Zinn, Bronze, Eisen oder Stahl.
-	An ingot above a stick makes two holders, of copper, tin, bronze, iron or steel.
+Zwei Bleche, schräg zueinander ins Raster gelegt, geben zwei Halter, aus Kupfer, Bronze, Eisen oder Stahl; aus Zinn braucht es vier Barren.
+	Two plates laid diagonally in the grid make two holders, from copper, bronze, iron or steel; from tin it takes four ingots.
 Den alten Fackelhalter kann man nicht herstellen. Er hängt in den Ruinen und Bauwerken der Welt (Artikel Ruinen und Bauwerke).
 	The old torch holder cannot be crafted. It hangs in the ruins and structures of the world (see the article Ruins and structures).
 Die leere Öllampe füllst du mit Fett, Bienenwachs oder Leinöl.
 	Fill the empty oil lamp with fat, beeswax or linseed oil.
-Lampen brennen ewig und brauchen nichts nachzulegen. Um eine stehende Lampe gehst du herum, durch hängende und durch die an der Wand hindurch. Außer der Gaslaterne leuchten sie auch in der Hand.
-	Lamps burn forever and never need refilling. You walk around a standing lamp, but through hanging ones and those on the wall. All of them except the gas lantern also give light in your hand.
+Lampen brennen ewig und brauchen nichts nachzulegen. Um eine stehende Lampe gehst du herum, durch hängende und durch die an der Wand hindurch. Außer Gaslaterne und Radleuchter leuchten sie auch in der Hand.
+	Lamps burn forever and need nothing added. You walk around a standing lamp and through hanging ones and those on the wall. Except for the gas lamp and the chandelier they also light up in your hand.
 Auf die Seite eines Blocks setzen: an die Wand. Unten an einen Block: an die Decke. Sonst auf den Boden, sofern die Lampe das kann.
 	Placed on the side of a block, a lamp goes on the wall. Placed on the underside of a block, it goes on the ceiling. Otherwise it goes on the ground, if the lamp can do that.
 Ohne Halt fallen sie als Gegenstand ab. Türen halten nichts.
 	Without support they drop as an item. Doors do not support anything.
+# {0} Lamps.MaxCandles, {1} Lamps.LightWith(1), {2} Lamps.LightWith(Lamps.MaxCandles)
+Der Radleuchter hängt leer und dunkel. Mit Kerzen in der Hand Rechtsklick steckt eine ein, bis {0}; eine leuchtet wie eine Kerze ({1}), jede weitere eine Stufe heller bis {2}. Abgebaut gibt er die Kerzen zurück. Die Zahlen in der Tabelle gelten für den vollen.
+	The chandelier hangs empty and dark. Right-click with candles in your hand to set one in, up to {0}; one shines like a candle ({1}), each more is one step brighter up to {2}. Breaking it gives the candles back. The numbers in the table are for a full one.
 Elektrische Lampen brauchen ein Kabel, dafür kann man sie ausschalten (siehe Elektrische Lampen und Geräte).
 	Electric lamps need a cable, but in return you can switch them off (see Electric lamps and devices).
 hängt

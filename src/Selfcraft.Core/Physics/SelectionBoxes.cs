@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Meshing;
 using Selfcraft.Core.World;
@@ -26,7 +27,9 @@ public static class SelectionBoxes
     private static GateBox[]? Build(ushort id)
     {
         // Wer eigene Maße hat (Truhe, Ofen, Gussform, Leiter), wird in ihnen getroffen, wie ihn der Rahmen zeigt.
-        // Vintage Story: lose Steine 0,125 hoch, Blumen 0,125 bis 0,875, Rohrkolben ein voller Block
+        // Vintage Story: lose Steine 0,125 hoch, Rohrkolben und Schilf der ganze Block; die Stoppeln bleiben klein (Vorgabe des Nutzers)
+        if (BlockIds.IsReed(id) && !WildStuffs.IsCutCattail(id)) return null;
+        if (Growing(id) is { } grown) return [grown];
         var def = BlockRegistry.Get(id);
         var (x0, y0, z0, x1, y1, z1) = def.Box;
         if ((x0, y0, z0, x1, y1, z1) != (0, 0, 0, 16, 16, 16)) return [new(x0, y0, z0, x1, y1, z1)];
@@ -34,11 +37,55 @@ public static class SelectionBoxes
         {
             RenderKind.Pebble => [new(0, 0, 0, 16, 2, 16)],
             RenderKind.Torch => [new(5, 0, 5, 11, 11, 11)],
-            RenderKind.Plant when Mushrooms.Of(id) is not null || id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds => [new(2, 0, 2, 14, 12, 14)],
             RenderKind.Model => Bounds(Models.Block(id)),
             _ => null,
         };
     }
+
+    // Stufen 1 bis n: Höhen wie in den Spieldaten von Vintage Story (cassava.json, pineapple.json); Amaranth wächst dort in neun Stufen bis 1,75 Blöcke
+    private static readonly byte[] CassavaHeight = [2, 4, 6, 8, 10, 12, 15, 16, 16], CassavaHalf = [2, 2, 3, 3, 3, 4, 4, 4, 5],
+        PineappleHeight = [2, 3, 4, 5, 6, 6, 7, 8, 9, 10, 11, 12, 12, 13, 14, 15], PineappleHalf = [2, 3, 4, 5, 5, 6], AmaranthHeight = [3, 10, 16, 16];
+
+    /// <summary>
+    /// Was wächst, wird wie in Vintage Story getroffen: flach oder schmal, sodass man darüber hinweg und daran vorbei zielt. Null für alles andere.
+    /// Maße aus den <c>selectionbox</c>-Einträgen der Spieldaten (crop/*, fern, sapling, flower, mushroom, fruitingbush, bamboo).
+    /// </summary>
+    private static GateBox? Growing(ushort id)
+    {
+        if (Farming.CropOf(id) is { } crop)
+        {
+            int stage = id - crop.FirstStage;
+            if (crop.FirstStage == BlockIds.Cassava0) return Centered(CassavaHalf[stage], CassavaHeight[stage]);
+            if (crop.FirstStage == BlockIds.Pineapple0) return Centered(PineappleHalf[System.Math.Min(stage, PineappleHalf.Length - 1)], PineappleHeight[stage]);
+            if (crop.FirstStage == BlockIds.Amaranth0) return Centered(6, AmaranthHeight[stage]);
+            return Centered(crop.FirstStage == BlockIds.Pumpkin0 ? (byte)6 : (byte)7, 4);
+        }
+        if (id == BlockIds.DeadCrop) return Centered(7, 4);
+        if (id == BlockIds.TallGrassCut) return Centered(8, 4); // Stoppeln; hohes Gras bleibt der ganze Block (Vorgabe des Nutzers)
+        if (id == BlockIds.Fern || Pumpkins.IsVine(id)) return Centered(6, 4);
+        if (TreeSeeds.IsSapling(id) || TreeSeeds.IsSeedling(id)) return Centered(3, 8);
+        if (id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds) // nur Kornblume und Margerite stehen dort hoch
+            return Centered(6, id - BlockIds.Flower0 is 1 or 2 ? (byte)12 : (byte)4);
+        if (Mushrooms.Of(id) is { } shroom)
+        {
+            if (!shroom.OnTrunk) return Centered(6, 4);
+            var (dx, dz) = Facings.Dir(Mushrooms.Side(id)); // klein am Stamm
+            return new(dx > 0 ? (byte)10 : dx < 0 ? (byte)0 : (byte)2, 2, dz > 0 ? (byte)10 : dz < 0 ? (byte)0 : (byte)2,
+                dx < 0 ? (byte)6 : dx > 0 ? (byte)16 : (byte)14, 14, dz < 0 ? (byte)6 : dz > 0 ? (byte)16 : (byte)14);
+        }
+        // die Liane ist bei uns ein Kreuz mitten im Feld, ihr Kasten deckt genau das; der Bambus hält voll auf und wird 12 breit getroffen
+        if (id == BlockIds.Vine || id is BlockIds.GreenBamboo or BlockIds.BrownBamboo) return Centered(6, 16);
+        return BerryBushes.Read(id) switch
+        {
+            (null, _, _) => null,
+            (_, BushStage.Cutting, _) => Centered(4, 8),
+            ({ Key: "strawberry" }, _, _) => Centered(8, 6),
+            ({ Size: BushSize.Low }, _, _) => Centered(8, 8),
+            _ => null,
+        };
+    }
+
+    private static GateBox Centered(byte half, byte high) => new((byte)(8 - half), 0, (byte)(8 - half), (byte)(8 + half), high, (byte)(8 + half));
 
     /// <summary>Kasten um ein Modell; dünne Teile bekommen mindestens 4 Sechzehntel, damit man sie trifft.</summary>
     private static GateBox[]? Bounds(IReadOnlyList<ModelBox>? model)

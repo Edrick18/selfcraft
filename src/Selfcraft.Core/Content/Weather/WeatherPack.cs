@@ -103,7 +103,7 @@ public sealed class WeatherPack : ContentPack
             {
                 Material = BlockMaterial.Soil, Box = (0, 0, 0, 16, (byte)(layers * 2), 16), Replaceable = true, NeedsSupport = true,
             };
-        yield return new BlockDef(SnowLayers.SnowBlock, "snow_block", "Schneeblock", RenderKind.Opaque, true, 0.75f, SnowLayers.SnowBlock, snow, snow, snow)
+        yield return new BlockDef(SnowLayers.SnowBlock, "snow_block", "Schneeblock", RenderKind.Opaque, true, 3.5f / 3, SnowLayers.SnowBlock, snow, snow, snow)
             { Material = BlockMaterial.Soil };
         int top = FirstTile + TilePathTop, side = FirstTile + TilePathSide;
         yield return new BlockDef(Paths.Stone, "stone_path", "Steinweg", RenderKind.Opaque, true, 1.2f, Paths.Stone, top, side, side)

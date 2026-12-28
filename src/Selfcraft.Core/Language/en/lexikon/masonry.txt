@@ -5,8 +5,8 @@ Gestein behält beim Abbauen seine Art: Aus Granit werden Quader aus Granit. Du 
 Quadermauer
 	Ashlar wall
 # {0} MasonryItems.PerRocks
-Vier Blöcke eines Gesteins und ein Mörtel geben {0} Quadermauern.
-	Four blocks of one rock and one mortar make {0} ashlar walls.
+Zwei polierte Halbblöcke eines Gesteins und ein Mörtel geben mit Hammer und Meißel {0} Quadermauern.
+	Two polished slabs of a rock and one mortar give {0} ashlar walls with hammer and chisel.
 # {0} MasonryItems.ChunksPerAshlar
 Graue Quader gibt es auch aus Steinbrocken: {0} und ein Mörtel geben einen Block.
 	Gray ashlar can also be made from stone chunks: {0} and one mortar make one block.
@@ -14,9 +14,8 @@ Die Steine liegen in jeder Mauer anders. Fugen laufen über die Blöcke hinweg.
 	The stones lie differently in every wall. The joints run on from block to block.
 Polierter Stein
 	Polished stone
-# {0} MasonryItems.PerRocks
-Vier Blöcke eines Gesteins und Sand geben {0} glatte Platten. Sie zeigen die Zeichnung des Gesteins: Adern, Körner, Bänder.
-	Four blocks of one rock and sand make {0} smooth blocks. They show the markings of the rock: veins, grains, bands.
+Ein Block eines Gesteins gibt mit Hammer und Meißel einen polierten Block. Er zeigt die Zeichnung des Gesteins: Adern, Körner, Bänder. Geteilt wird er mit dem Meißel zu zwei Halbblöcken.
+	One block of a rock gives a polished block with hammer and chisel. It shows the pattern of the rock: veins, grains, bands. With the chisel it splits into two slabs.
 Kalkputz
 	Lime plaster
 Weißer Kalkputz entsteht aus Branntkalk und Sand, oder aus Mörtel und Sand.

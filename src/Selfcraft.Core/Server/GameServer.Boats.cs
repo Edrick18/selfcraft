@@ -175,7 +175,7 @@ public sealed partial class GameServer
     private static BoatStateMsg BoatStateOf(ServerEntity e)
     {
         var ride = e.Boat!;
-        return new BoatStateMsg(e.Id, ride.Flags, (byte)ride.Step, (byte)ride.Added, (float)ride.Power, (float)FuelShare(ride), (float)ride.Load,
+        return new BoatStateMsg(e.Id, ride.Flags, (byte)ride.Step, (ushort)ride.Added, (float)ride.Power, (float)FuelShare(ride), (float)ride.Load,
             (int[])ride.Riders.Clone()) { Cable = ride.Cable };
     }
 

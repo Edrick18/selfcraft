@@ -135,7 +135,7 @@ public sealed partial class GameServer
         foreach (var p in _players.Values)
         {
             bool shows = false;
-            for (int i = 0; i < p.Inventory.Size; i++) shows |= Change(ref p.Inventory.SlotRef(i), InBag(p.Inventory.BagAt(i), p.Temperature), false);
+            for (int i = 0; i < p.Inventory.Size; i++) shows |= Change(ref p.Inventory.SlotRef(i), p.Temperature, false);
             for (int i = 0; i < p.Grid.Length; i++) shows |= Change(ref p.Grid[i], p.Temperature, false);
             shows |= Change(ref p.Cursor, p.Temperature, false);
             if (shows) SendInventory(p);
@@ -155,11 +155,11 @@ public sealed partial class GameServer
             if (!Freezes(c)) continue;
             bool freezer = c.Kind == ContainerKind.Freezer;
             double t = freezer ? c.Temperature : c is { Kind: ContainerKind.Fridge, Lit: true } ? Farming.FridgeTemperature : StoreClimate(c.Pos).Temperature;
-            if (Melt(c, InBag(BagIn(c), t), freezer)) UpdateViewers(c);
+            if (Melt(c, t, freezer)) UpdateViewers(c);
         }
-        foreach (var (bag, inside, at) in LooseBags())
+        foreach (var (_, inside, at) in LooseBags())
         {
-            double t = InBag(bag, _climate.Temperature(at.X, at.Y, at.Z, _calendar));
+            double t = _climate.Temperature(at.X, at.Y, at.Z, _calendar);
             for (int i = 0; i < inside.Length; i++) Change(ref inside[i], t, false);
         }
         RecountLooseBags();

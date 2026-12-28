@@ -31,7 +31,7 @@ public static partial class Lexicon
                     "Ein Kabel daneben, eine Lampe ans andere Ende: fertig."),
                 LexiconPart.Table(
                     "Quelle|Kraft|Strom",
-                    Source(N(BlockIds.WaterWheel), Rotors.SmallWaterMax),
+                    Source("Kleines Wasserrad", Rotors.SmallWaterMax),
                     Source("Großes Wasserrad", Rotors.LargeWaterMax),
                     Source($"{N(BlockIds.Windmill)}, voll besegelt", Wind(Rotors.SmallSailSets, Rotors.SmallPowerPerSet)),
                     Source($"{N(BlockIds.WindmillLarge)}, voll besegelt", Wind(Rotors.LargeSailSets, Rotors.LargePowerPerSet)),

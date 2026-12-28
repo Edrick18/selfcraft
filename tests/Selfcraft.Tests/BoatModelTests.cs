@@ -258,6 +258,7 @@ public static class BoatModelTests
         {
             [ItemIds.Stick] = Epoch.Stone, [ItemIds.Cordage] = Epoch.Stone, [ItemIds.Rope] = Epoch.Stone, [ItemIds.Tallow] = Epoch.Stone, [ItemIds.StoneChunk] = Epoch.Stone,
             [Recipes.AnyLog] = Epoch.Stone, [ItemIds.Paddle] = Epoch.Stone, [Recipes.AnyBoard] = Epoch.Copper, [ItemIds.Linen] = Epoch.Stone,
+            [Selfcraft.Core.Content.ToolItems.PlumbAndSquare] = Epoch.Stone, [ItemIds.Firewood] = Epoch.Stone,
             [Metals.Ingot(Metal.Copper)] = Epoch.Copper, [Metals.Ingot(Metal.Bronze)] = Epoch.Bronze, [ItemIds.BronzePlate] = Epoch.Bronze,
             [Metals.Ingot(Metal.Iron)] = Epoch.Iron, [ItemIds.IronPlate] = Epoch.Iron, [Recipes.AnyGear] = Epoch.Mechanics,
             [ItemIds.SteelPlate] = Epoch.Industry, [BlockIds.SteamEngine] = Epoch.Industry, [ItemIds.CastIronPipe] = Epoch.Industry, [ItemIds.CopperWire] = Epoch.Mechanics,

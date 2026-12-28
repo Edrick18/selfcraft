@@ -98,8 +98,8 @@ In Erzfeldern liegen viele Lager eines Erzes beieinander, auch große in der Tie
 	In ore fields many deposits of one ore lie close together, including large ones deep down. If you look for them, they can be detected from up to {0} blocks away: in the Stone Age with the panning dish (see below), from the Copper Age on with the geologist's hammer. In the Modern Age the ore scanner shows which direction they are in.
 Abbauen
 	Breaking it
-Stein und Erz geben nur mit einer passenden Spitzhacke etwas her. Jeder Erzblock gibt einen Klumpen. Kupfer-, Zinn-, Eisen- und Bleierze und Pyrit haben vier Gütestufen (arm, mittel, reich, ergiebig): je besser das Erz, desto größer der Klumpen.
-	Stone and ore only give you something if you use a suitable pickaxe. Every ore block gives one lump. Copper, tin, iron and lead ores and pyrite come in four grades (poor, medium, rich, bountiful): the better the ore, the bigger the lump.
+Stein und Erz geben nur mit einer passenden Spitzhacke etwas her. Jeder Erzblock gibt einen Klumpen, jeder vierte im Mittel zwei. Kupfer-, Zinn-, Eisen- und Bleierze und Pyrit haben vier Gütestufen (arm, mittel, reich, ergiebig): je besser das Erz, desto größer der Klumpen.
+	Stone and ore only give you something if you use a suitable pickaxe. Every ore block gives one lump, on average every fourth one gives two. Copper, tin, iron and lead ores and pyrite come in four grades (poor, medium, rich, bountiful): the better the ore, the bigger the lump.
 braucht mindestens
 	needs at least
 # {0} N(BlockIds.CopperOre)
@@ -112,16 +112,14 @@ Kupferspitzhacke
 	1 lump, good for {0} chunks
 Bronzespitzhacke
 	Bronze pickaxe
-2 bis 3
-	2 to 3
+1, manchmal 2
+	1, sometimes 2
 Steinkohle, Anthrazit
 	Hard coal, anthracite
-Bleiglanz, Weißbleierz
-	Galena, cerussite
-Salpeter, Phosphorit, Schwefelkruste
-	Saltpeter, phosphate, sulfur crust
-1 bis 2
-	1 to 2
+Phosphorit, Schwefelkruste
+	Phosphate, sulfur crust
+nur jeder zweite Block eines
+	only every other block gives one
 # {0} 1 / CrystalOres.Chance:0
 Selten (1 von {0} Blöcken Kupfer-, Zinn- oder Eisenerz) liegt ein Erzkristall dabei. Er enthält viel mehr Metall als ein Klumpen.
 	Rarely (1 in {0} blocks of copper, tin or iron ore) there is an ore crystal as well. It holds much more metal than a lump.
@@ -369,8 +367,8 @@ aus Bronze gegossen ({0} Einheiten)
 	cast from bronze ({0} units)
 auch Stahl und Blasenstahl
 	steel and blister steel too
-6 Eisenbarren im Herstellraster
-	6 iron ingots in the crafting grid
+10 Eisenbarren und Pottasche mit dem Hammer im Herstellraster
+	10 iron ingots and potash with the hammer in the crafting grid
 Der Amboss stellt sich quer zu deinem Blick auf, das Horn zeigt nach rechts.
 	The anvil is placed across your line of sight, with the horn pointing to the right.
 Rechtsklick öffnet die Esse. Brennstoff ist nur Holzkohle.

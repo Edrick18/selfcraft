@@ -35,7 +35,7 @@ public static class ToolHeadTests
         var smith = Forging.For(Metals.Ingot(Metal.Copper)).First(r => r.Output.Id == pick);
         Assert.Equal(head, Forging.Finished(smith, 800).Id, "vom Amboss");
         Assert.Equal(Casting.Units(new ItemStack(pick, 1), out _), Casting.Units(new ItemStack(head, 1), out _), "der Kopf schmilzt wie das neue Werkzeug ein");
-        Assert.True(Hardening.HoldsHeat(head) && ItemRegistry.MaxStack(head) == 1, "heiß aus der Form, einzeln im Feld");
+        Assert.True(Hardening.HoldsHeat(head) && ItemRegistry.MaxStack(head) == 4, "heiß aus der Form, vier je Feld");
         Assert.True(ItemCatalog.ProcessesFor(head).Any(p => p.Station == ContainerKind.Anvil), "die Liste nennt den Amboss");
         Assert.True(ItemRegistry.Get(head).Name.StartsWith("Kopf für "), ItemRegistry.Get(head).Name);
     }

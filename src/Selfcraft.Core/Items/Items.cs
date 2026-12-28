@@ -370,6 +370,9 @@ public sealed record ToolInfo(ToolKind Kind, float Speed, int Durability, float 
 {
     /// <summary>Wie man damit zuschlägt; ohne eigenen Wert wie mit der Faust.</summary>
     public Blow Blow { get; init; } = Blow.Fist;
+
+    /// <summary>Tempo an Laub (Beile schneiden Laub langsamer als Holz hacken); 0 = <see cref="Speed"/>.</summary>
+    public float LeafSpeed { get; init; }
 }
 
 /// <summary>

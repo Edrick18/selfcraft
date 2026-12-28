@@ -56,9 +56,9 @@ public static class DoorTests
 
             // Zu: von vorn trifft man das Blatt gleich am Rand des Blocks, von hinten erst nach dem leeren Durchgang
             var front = Look(false, At(facing, -2, 0, 1.6), ahead)!.Value;
-            Assert.True(front.Block == new BlockPos(0, 1, 0) && Math.Abs(front.Distance - 1.5625) < 1e-6 && (front.NormalX, front.NormalZ) == (-dx, -dz), $"{facing}: von vorn am Blatt ({front})");
+            Assert.True(front.Block == new BlockPos(0, 1, 0) && Math.Abs(front.Distance - 1.5) < 1e-6 && (front.NormalX, front.NormalZ) == (-dx, -dz), $"{facing}: von vorn am Blatt ({front})");
             var back = Look(false, At(facing, 1.4, 0, 1.6), ahead * -1)!.Value;
-            Assert.True(back.Block == new BlockPos(0, 1, 0) && Math.Abs(back.Distance - 1.65) < 1e-6, $"{facing}: von hinten am Blatt ({back})");
+            Assert.True(back.Block == new BlockPos(0, 1, 0) && Math.Abs(back.Distance - 1.775) < 1e-6, $"{facing}: von hinten am Blatt ({back})");
             // Quer durch den Durchgang hinter dem Blatt: da ist keine Tür
             Assert.True(Look(false, At(facing, 0.2, -2, 1.6), new Vec3d(-dz, 0, dx)) is null, $"{facing}: quer hinter dem Blatt vorbei trifft man nichts");
 
@@ -66,8 +66,8 @@ public static class DoorTests
             var through = Look(true, At(facing, -2, 0, 1.6), ahead)!.Value;
             Assert.True(through.Block == wall, $"{facing}: durch die offene Tür trifft man, was dahinter ist ({through})");
             var leaf = Look(true, At(facing, 0, 0.3, 1.6), new Vec3d(dz, 0, -dx))!.Value;
-            Assert.True(leaf.Block == new BlockPos(0, 1, 0) && leaf.Distance is > 0.5 and < 0.6, $"{facing}: das offene Blatt links ({leaf})");
-            var edge = Look(true, At(facing, -2, -0.35, 1.6), ahead)!.Value;
+            Assert.True(leaf.Block == new BlockPos(0, 1, 0) && leaf.Distance is > 0.65 and < 0.7, $"{facing}: das offene Blatt links ({leaf})");
+            var edge = Look(true, At(facing, -2, -0.45, 1.6), ahead)!.Value;
             Assert.True(edge.Block == new BlockPos(0, 1, 0), $"{facing}: auch seine Kante von vorn ({edge})");
         }
     }
@@ -80,7 +80,7 @@ public static class DoorTests
             var shut = new Room(facing, false);
             var open = new Room(facing, true);
             Assert.True(PlayerBody.Collides(shut, At(facing, -0.4, 0, 1)) && PlayerBody.Collides(shut, At(facing, -0.6, 0, 1)), $"{facing}: im Blatt steht man nicht");
-            Assert.True(!PlayerBody.Collides(shut, At(facing, -0.8, 0, 1)), $"{facing}: davor schon");
+            Assert.True(!PlayerBody.Collides(shut, At(facing, -0.81, 0, 1)), $"{facing}: davor schon");
             Assert.True(!PlayerBody.Collides(shut, At(facing, 0.1, 0, 1)), $"{facing}: im Durchgang hinter dem Blatt auch");
             for (double a = -1; a <= 1; a += 0.1) Assert.True(!PlayerBody.Collides(open, At(facing, a, 0, 1)), $"{facing}: offen geht man hindurch ({a:0.0})");
         }
@@ -96,8 +96,10 @@ public static class DoorTests
             var leaf = Doors.Leaf(id);
             var parts = Models.Block(id)!.Skip(1).ToList();
             bool alongX = leaf.X1 - leaf.X0 == 16;
-            int before = parts.Count(b => alongX ? b.Z1 == leaf.Z0 : b.X1 == leaf.X0), behind = parts.Count(b => alongX ? b.Z0 == leaf.Z1 : b.X0 == leaf.X1);
-            Assert.True(before > 0 && before == behind && before + behind == parts.Count, $"Tür {id}: Beschläge auf beiden Seiten gleich ({before} und {behind})");
+            float mid = alongX ? (leaf.Z0 + leaf.Z1) / 2f : (leaf.X0 + leaf.X1) / 2f;
+            int before = parts.Count(b => (alongX ? (b.Z0 + b.Z1) / 2 : (b.X0 + b.X1) / 2) < mid), behind = parts.Count - before;
+            Assert.True(before > 0 && before == behind, $"Tür {id}: Beschläge auf beiden Seiten gleich ({before} und {behind})");
+            Assert.True(parts.All(b => b.X0 >= 0 && b.X1 <= 16 && b.Z0 >= 0 && b.Z1 <= 16), $"Tür {id}: nichts ragt aus dem Block");
         }
     }
 

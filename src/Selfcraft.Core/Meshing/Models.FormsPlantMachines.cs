@@ -30,17 +30,13 @@ public static partial class Models
     private static List<ModelBox> PfWaterWheel()
     {
         int wood = BlockRegistry.TileRotorTimber, up = BlockRegistry.TileRotorTimberUp, end = BlockRegistry.TileRotorTimberEnd, iron = BlockRegistry.TileRotorWrought;
-        var w = new List<ModelBox> { new(-1.0f, -1.0f, -4.6f, 1.0f, 1.0f, 4.6f, BlockRegistry.TileAxle, end) };
-        Octagon(w, 2.5f, -2.0f, 2.0f, wood, end, wood);
-        for (int k = 0; k < 3; k++) w.Add(new ModelBox(-0.55f, -4.8f, -1.1f, 0.55f, 4.8f, 1.1f, up, end).Spun(k * 60));
-        const float rimIn = 4.2f, rimOut = 5.2f, chord = 2.05f;
-        for (int k = 0; k < 8; k++)
-        {
-            w.Add(new ModelBox(-chord, rimIn, -2.0f, chord, rimOut, 2.0f, wood, end, TopTile: wood).Spun(k * 45 + 22.5f));
-            w.Add(new ModelBox(-0.55f, rimOut - 0.4f, -2.0f, 0.55f, 6.1f, 2.0f, up, end).Spun(k * 45));
-        }
-        w.Add(new ModelBox(-1.5f, -1.5f, 2.0f, 1.5f, 1.5f, 2.5f, iron));
-        w.Add(new ModelBox(-1.5f, -1.5f, -2.5f, 1.5f, 1.5f, -2.0f, iron));
+        // Die Nabe: Achsstummel, dicker Holzklotz mit zwei Eisenreifen und Platten
+        var w = new List<ModelBox> { new(-1.4f, -1.4f, -6.2f, 1.4f, 1.4f, 6.2f, BlockRegistry.TileAxle, end) };
+        Octagon(w, 4.2f, -3.2f, 3.2f, wood, end, up);
+        Octagon(w, 4.7f, -2.4f, -1.4f, iron);
+        Octagon(w, 4.7f, 1.4f, 2.4f, iron);
+        w.Add(new ModelBox(-2.2f, -2.2f, 3.2f, 2.2f, 2.2f, 3.8f, iron));
+        w.Add(new ModelBox(-2.2f, -2.2f, -3.8f, 2.2f, 2.2f, -3.2f, iron));
         var list = new List<ModelBox>();
         Place(list, w, 8, 8, 8, 1);
         return list;

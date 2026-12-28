@@ -88,16 +88,20 @@ Stein, Erz
 	Stone, ore
 Erde, Sand, Kies, Ton
 	Soil, sand, gravel, clay
-Laub, Pflanzen
-	Leaves, plants
+Pflanzen
+	Plants
+Laub
+	Leaves
+Beil oder Schere
+	Axe or shears
 Mit dem passenden Werkzeug geht es viel schneller. Steht beim Anschauen „Mindestens …“, geht es nur damit: Alles Schwächere prallt ab, und der Block bleibt stehen.
 	The right tool is much faster. If looking at a block says “At least …”, nothing less will do: anything weaker bounces off and the block stays put.
 Gestein braucht mindestens eine Spitzhacke aus Kupfer, Eisenerze und Steinkohle eine aus Bronze.
 	Rock needs at least a copper pickaxe, iron ores and hard coal a bronze one.
 Ohne Spitzhacke gräbst du dich nicht durch Fels. Nimm in Höhlen etwas Erde mit, dann baust du dir jederzeit eine Treppe hinaus.
 	Without a pickaxe you cannot dig through rock. Take some soil with you into caves, and you can always build yourself steps to get out.
-Ein Werkzeug hält nur eine bestimmte Zahl von Schlägen; die Zahl steht beim Namen. Ist sie aufgebraucht, zerbricht es.
-	A tool only lasts for a certain number of blows; the number is shown next to its name. When it is used up, the tool breaks.
+Ein Werkzeug hält nur eine bestimmte Zahl von Schlägen; die Zahl steht beim Namen. Jeder abgebaute Block kostet einen Punkt, auch ein Grasbüschel und auch mit dem falschen Werkzeug. Ist die Zahl aufgebraucht, zerbricht es.
+	A tool only lasts for a certain number of blows; the number is shown next to its name. Every block you break costs one point, a tuft of grass too, and with the wrong tool as well. When the number is used up, the tool breaks.
 Bäume fällen
 	Felling trees
 Ab dem Stamm, den du abbaust, fällt der Baum ganz: Triff ihn unten, dann bleibt nichts stehen. Triffst du einen Ast, fällt nur der Ast.
@@ -318,8 +322,8 @@ Branntkalk in das Feld „Zutat“ eines Fasses mit Wasser: 1 je Liter gibt 1 Li
 	Put quicklime in the “Ingredient” slot of a barrel of water: 1 per liter gives 1 liter of slaked lime.
 Dann Sand hinein: 1 Sand je Liter Löschkalk gibt 4 Mörtel.
 	Then add sand: 1 sand per liter of slaked lime gives 4 mortar.
-Ziegel und Feuerziegel formst du aus Ton und brennst sie in der Brenngrube.
-	Shape bricks and firebricks from clay and fire them in the pit kiln.
+Ziegel und Feuerziegel legst du im Raster: vier Klumpen Ton oder Feuerton im Quadrat geben einen rohen Ziegel; gebrannt werden sie in der Brenngrube.
+	Bricks and fire bricks are laid out in the crafting grid: four lumps of clay or fire clay in a square make one raw brick; they are fired in the pit kiln.
 Schlackenstein gießt du aus der Schlacke des Hochofens; er mauert sich wie Ziegel und lässt sich meißeln.
 	Slag brick is cast from the slag of the blast furnace; it is laid like brick and can be chiseled.
 Türen
@@ -585,5 +589,7 @@ Ein Treffer geht auf Kopf (20 %), Körper (50 %) oder Beine (30 %) und dort auf 
 	A hit goes to the head (20%), body (50%) or legs (30%), and there to one spot. Only the parts on that spot wear down: the outermost by 4, the one beneath by 2, the innermost by 1.
 Ein kaputtes Teil bleibt im Stück und bremst weiter, schützt und wärmt aber nicht mehr. Zum Flicken oder Austauschen das Stück am Ständer zerlegen.
 	A broken part stays in the piece and keeps slowing you down, but no longer protects or keeps you warm. To repair or replace it, take the piece apart at the stand.
+Ein einzelnes abgenutztes Teil flickst du auch im Herstellraster: Teil und Material hineinlegen, ohne Nähzeug.
+	You can also mend a single worn part in the crafting grid: put the part and its material in, no sewing kit needed.
 Helme, Brustpanzer und Beinschienen aus alten Spielständen zählen als voller Satz aus Leinenpolster, Kette und Platte ihres Metalls. Herstellen kann man sie nicht mehr.
 	Helmets, cuirasses and greaves from old saves count as a full set of linen padding, mail and plate in their metal. They can no longer be made.

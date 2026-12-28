@@ -11,6 +11,8 @@ Ein Kabel daneben, eine Lampe ans andere Ende: fertig.
 	A cable next to it, a lamp at the other end: done.
 Quelle
 	Source
+Kleines Wasserrad
+	Small water wheel
 Großes Wasserrad
 	Large water wheel
 # {0} N(BlockIds.Windmill)

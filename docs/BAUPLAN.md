@@ -2056,27 +2056,27 @@ Wunsch des Nutzers (23.12.2026): Platz wie in Vintage Story. Man hat nur die Sch
 - **Tod** (Regel „Beim Tod“): „alles fällt“ wirft ganze Taschen, nicht ihren Inhalt; „Schnellleiste bleibt“ wirft Taschen und wie bisher Rüstung und Kleidung; „Kleidung und Rüstung bleiben“ wirft Schnellleiste und Taschen; „nichts geht verloren“ lässt alles, auch die vom Mauszeiger.
 - **Alter Spielstand:** Felder 0–8 bleiben, der Rest kommt der Reihe nach in freie Felder. Was nicht passt, liegt beim Beitritt vor den Füßen.
 
-| Nr. | Tasche | Felder | passt hinein | besser als die Schnellleiste | Weg |
-|---|---|---|---|---|---|
-| 3400 | Handkorb | 3 | alles | Verderben 75 % | 10 Schilfhalme (3401 aus Gras ist gestrichen) |
-| 3402 | Fellbeutel | 4 | alles | Schmelzen 50 % | 3 Rohfelle, 15 Schilfhalme |
-| 3403 | Leinentasche | 5 | alles | Verderben 50 % | 1 Leinen, 1 Schnur |
-| 3404 | Lederrucksack | 6 | alles | Abkühlen 50 % | 8 Leder, 2 Schnur |
-| 3405 | Fester Lederrucksack | 8 | alles | Abkühlen 50 % | Lederrucksack, 6 Leder, 2 Leinen, 2 Bronzebarren |
-| 3406 | Erztasche | 12 | Gestein, Erz, Mineralien, Metall | – | Leinentasche, 2 Bronzeblech |
-| 3407 | Köcher | 10 | Pfeile, Bolzen | – | 4 Rohfell, 1 Stock, 1 Schnur |
-| 3408 | Werkzeuggürtel | 6 | Werkzeug und Waffen | – | 4 Leder, 1 Kupferblech |
-| 3409 | Saatguttasche | 8 | Saatgut, Setzlinge, Heilkräuter | Verderben 25 % | 2 Leinen, 1 Leder, 1 Schnur |
-| 3410 | Tragegestell | 10 | alles | Abkühlen 25 % | 4 Stahlrohre, 3 Leder, 4 Leinen |
-| 3411 | Kunstfaserrucksack | 12 | alles | Verderben 75 %, Schmelzen 50 % | 32 Kunstfaser, 1 Edelstahlblech |
+| Nr. | Tasche | Felder | passt hinein | Weg |
+|---|---|---|---|---|
+| 3400 | Handkorb | 3 | alles | 10 Schilfhalme (3401 aus Gras ist gestrichen) |
+| 3402 | Fellbeutel | 4 | alles | 3 Rohfelle, 15 Schilfhalme |
+| 3403 | Leinentasche | 5 | alles | 1 Leinen, 1 Schnur |
+| 3404 | Lederrucksack | 6 | alles | 8 Leder, 2 Schnur |
+| 3405 | Fester Lederrucksack | 8 | alles | Lederrucksack, 6 Leder, 2 Leinen, 2 Bronzebarren |
+| 3406 | Erztasche | 12 | Gestein, Erz, Mineralien, Metall | Leinentasche, 2 Bronzeblech |
+| 3407 | Köcher | 10 | Pfeile, Bolzen | 4 Rohfell, 1 Stock, 1 Schnur |
+| 3408 | Werkzeuggürtel | 6 | Werkzeug und Waffen | 4 Leder, 1 Kupferblech |
+| 3409 | Saatguttasche | 8 | Saatgut, Setzlinge, Heilkräuter | 2 Leinen, 1 Leder, 1 Schnur |
+| 3410 | Tragegestell | 10 | alles | 4 Stahlrohre, 3 Leder, 4 Leinen |
+| 3411 | Kunstfaserrucksack | 12 | alles | 32 Kunstfaser, 1 Edelstahlblech |
 
 Schilf und Rohrkolben geben dazu Schilfhalme (von Hand 1, mit Messer oder Sense 2). Kunstfaser macht der Elektroofen aus 4 Steinkohle und 1 Kalk (4 Stück in 40 s).
 
-- **Zeit:** In einer Tasche, die frisch hält, wandert der Verfallszeitpunkt mit (`StartBagSpoilage`), getragen, liegend und stehend gleich. Das Spiel erfährt es jede halbe Spielstunde (`KeepsFresh`). Schmelzen und Abkühlen rechnen mit `Melt` und `Cool`.
+- **Zeit:** Taschen ändern nichts am Verderben, Schmelzen und Abkühlen, wie in Vintage Story (seit dem Vergleich vom 27.12.2026).
 - **Am Boden** (`UseBag`, `TakeUpBag`): Umschalt + Rechtsklick stellt die Tasche aus der Hand auf jeden Block, auf dem ein Eimer stünde (`IceVessels.CanStandOn`). Rechtsklick öffnet sie, mit Umschalt und leerer Hand nimmt man sie auf; wer sie gerade offen hat, dem schließt sich das Fenster. Zwei Spieler zugleich bekommen sie genau einmal.
 - **Anzeige:** `BagBar` steht immer rechts neben der Schnellleiste, der Kreidestrich zeigt, wie voll die Tasche ist. Im Fenster stehen die Taschenplätze neben der Überschrift, am Lager neben dem Raster; zu sehen sind nur die Felder, die es gerade gibt. Eingeschränkte haben ihren eigenen Grund (`Hold.Ore`, `Ammo`, `Tools`, `Herbs`).
 - **An der Figur** (`PlayerModel.Bags.cs`, Nachricht 210 `PlayerBagsMsg`): je Körperstelle (`BagSpot`) die erste Tasche. Der Abstand wird an den fertigen Klötzchen der Figur gemessen (`Reach`), darum liegt alles auf Fell, Umhang und Platte auf. Im Sitzen und Liegen ist das Gepäck ausgeblendet, es steckte sonst in Lehne, Bordwand oder Bett.
-- **Zusammen mit Glut, Wachstuch und Waffenbank:** Was für ein Feld des Inventars gilt, gilt auch in einer getragenen, liegenden und stehenden Tasche: Glühendes kühlt nach `BagDef.Cool` und fällt ohne Zange aus jedem Feld (`Scorch`), Eingewickeltes spart seine 15 % von dem, was in der Tasche noch altert. `GunPartMsg` trägt die Nummer des Stands (`Inventory.Layout`) wie jeder Klick, das Waffenfenster zeigt alle Felder außer den Taschenplätzen.
+- **Zusammen mit Glut, Wachstuch und Waffenbank:** Was für ein Feld des Inventars gilt, gilt auch in einer getragenen, liegenden und stehenden Tasche: Glühendes kühlt wie sonst und fällt ohne Zange aus jedem Feld (`Scorch`), Eingewickeltes spart seine 15 % von dem, was in der Tasche noch altert. `GunPartMsg` trägt die Nummer des Stands (`Inventory.Layout`) wie jeder Klick, das Waffenfenster zeigt alle Felder außer den Taschenplätzen.
 - **Zusammen mit Patronen und Magazinen:** Laden, Wechseln und Umbauen suchen in allen Taschen, und was aus der Waffe kommt, geht auch dorthin. Ein Magazin trägt seinen Inhalt selbst in `Extra`, darum bleibt er in jeder Tasche und auf jedem Weg der Tasche erhalten (`BagGunTests`). In den Köcher passen nur Pfeile und Bolzen, keine Patronen.
 - **Protokoll** 90 (86 Taschen, 90 Fenster und Haufen). **Proben:** `WindowsLook`, `PilesLook`, `RefitLook` (Umbaufenster mit Taschen) und `BagsLook` (Teile mit `TASCHEN_TEIL`: fenster, boden, körper, hand, mitspieler). Der Probespieler trägt sonst vier Tragegestelle (`WearPacks`), Felder für Schleifen gibt `Room`. In Tests gibt `Luggage` einem Spieler vier Rucksäcke.
 - **Entschieden:** Vier große Rucksäcke zugleich sind erlaubt wie im Vorbild, und sie machen nicht langsamer.
@@ -2092,7 +2092,7 @@ Schilf und Rohrkolben geben dazu Schilfhalme (von Hand 1, mit Messer oder Sense 
 
 **Stapelgrößen** (`Items/StackSizes.cs`, Tests `StackSizeTests`). Wunsch des Nutzers vom 25.12.2026: Vom Feuerholz und von anderem passte viel zu viel in ein Feld. Eine Tabelle für alles, nach Größe geordnet; `ItemDef.MaxStack` liest nur noch dort.
 
-- **Regel:** Gibt es das Ding in Vintage Story, gilt dessen Zahl, aber nie eine höhere als vorher bei uns. Eigenes hat die Zahl seines nächsten Verwandten nach Größe und Gewicht. Was dort bei 64 steht, steht in `Whole`. Werkzeug, Rüstung und Geladenes stapeln sich nie und brauchen keine Zeile. Ein neues Ding ohne Zeile meldet der Test, Blöcke ohne eigene Aufgabe bleiben bei 64.
+- **Regel:** Gibt es das Ding in Vintage Story, gilt dessen Zahl (höchstens 64); seit dem Vergleich vom 27.12.2026 auch dort, wo sie höher ist als vorher bei uns (Eimer, Töpfe, Tiegel, Verbände, Fische, Edelsteine, Obst). Eigenes hat die Zahl seines nächsten Verwandten nach Größe und Gewicht. Was dort bei 64 steht, steht in `Whole`. Werkzeug, Rüstung und Geladenes stapeln sich nie und brauchen keine Zeile. Ein neues Ding ohne Zeile meldet der Test, Blöcke ohne eigene Aufgabe bleiben bei 64.
 - **Vorgänge:** Kein Rezept und kein Gerät verlangt oder gibt in einem Feld mehr, als hineinpasst (Test über alle Listen). Dafür vier Ausnahmen: Ein Werkstück aus Ton darf mehr brauchen (Lehmbackofen 70 Feuerton), denn der Ton geht beim Formen Klumpen für Klumpen aus der Hand und lässt sich nachlegen. Der Elektromotor stapelt sich zu zweit statt einzeln, weil die Werkbank zwei auf einmal macht. Der Lamellenpanzer verteilt seine zwanzig Plättchen auf vier Felder statt auf zwei. Ins Fass gehen Honigwaben bis 64 (`Barrels.InputRoom`), heraus kommt je Klick höchstens ein gewöhnlicher Stapel.
 - **Brennstoff:** Ein volles Feld Feuerholz brennt 768 s statt 1536 s, der längste Vorgang auf Holz (Destille) dauert 600 s.
 - **Alte Stapel über der Grenze** bleiben beim Laden ganz. Sie lassen sich nehmen, ablegen, teilen und werfen, wachsen aber nicht (`Inventory.Click`, `BlockContainer.Click`). Umschalt-Klick, Greifer, Band, Trichter, Lager und Aufsammeln teilen sie auf passende Felder auf. Nichts wird umgerechnet.

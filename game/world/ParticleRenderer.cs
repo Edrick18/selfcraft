@@ -159,7 +159,7 @@ public partial class ParticleRenderer : Node3D
         if (_bursts >= MaxBursts) return;
         if (_bursts++ < MaxLitBursts) _burstLight = LightAt(pos);
         _sim.SpawnLight = _burstLight;
-        bool small = def.Render is RenderKind.Plant or RenderKind.Torch or RenderKind.Pebble || Lamps.Is(oldBlock) || TorchHolders.Is(oldBlock);
+        bool small = def.Render is RenderKind.Plant or RenderKind.Torch or RenderKind.Pebble || Lamps.Is(oldBlock) || Lamps.IsOil(oldBlock) || TorchHolders.Is(oldBlock);
         _sim.Burst(pos, ColorsOf(oldBlock), small ? 8 : 26, ParticleSim.IsDusty(oldBlock));
         if (def.Material == BlockMaterial.Leaves)
             for (int i = 0; i < 4; i++) _sim.Leaf(pos.X + R(0.1f, 0.9f), pos.Y + R(0.2f, 0.8f), pos.Z + R(0.1f, 0.9f), LeafColor(oldBlock));

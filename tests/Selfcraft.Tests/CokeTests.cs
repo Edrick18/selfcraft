@@ -22,8 +22,8 @@ public static class CokeTests
         Assert.Equal(1340.0, Heat.FuelTemperature(ItemIds.Coke), "Koks brennt mit 1340 °C");
         Assert.Equal(40.0, FireRules.FuelSeconds(ItemIds.Coke), "Koks brennt 40 s");
         Assert.True(FireRules.IsBlastFuel(ItemIds.Coke), "Koks taugt für den Hochofen");
-        Assert.True(Recipes.All.Any(r => r.Output.Id == BlockIds.FireBrickWall && r.Output.Count == 2 && r.Inputs.Count(i => i == ItemIds.FireBrick) == 4),
-            "Feuerziegelmauer aus 4 Feuerziegeln");
+        Assert.True(Recipes.All.Any(r => r.Output.Id == BlockIds.FireBrickWall && r.Output.Count == 4 && r.Inputs.Count(i => i == ItemIds.FireBrick) == 8),
+            "Feuerziegelmauer aus 8 Feuerziegeln, vier Stück");
         Assert.True(Recipes.All.Any(r => r.Output.Id == BlockIds.CokeOvenDoor && r.Inputs.Count(i => i == ItemIds.IronPlate) == 2), "Koksofentür aus 2 Eisenblechen");
         Assert.True(ContainerRules.Accepts(ContainerKind.CokeOven, ContainerRules.FuelSlot, ItemIds.Coal)
                     && ContainerRules.Accepts(ContainerKind.CokeOven, ContainerRules.FuelSlot, ItemIds.Lignite)

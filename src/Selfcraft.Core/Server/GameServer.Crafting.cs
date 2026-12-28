@@ -185,7 +185,7 @@ public sealed partial class GameServer
     /// <summary>Einmal herstellen: das Ergebnis an den Mauszeiger oder ins Inventar. Falsch, wenn nichts ging.</summary>
     private bool CraftInto(PlayerSession s, bool toInventory)
     {
-        var recipe = Recipes.Match(s.Grid, out int toolSlot, out int[] take);
+        var recipe = Recipes.Match(s.Grid, out _, out int[] take);
         if (recipe is null) return false;
         var output = ForageCrafted(StowageCrafted(recipe, s.Grid), s.Grid); // Paket Chests: die Kiste behält ihr Schild; Paket Forage: der Käse sein Alter
         if (toInventory)
@@ -206,7 +206,7 @@ public sealed partial class GameServer
             if (take[i] > 0) ReturnLoadedBolts(s, s.Grid[i]);
             if (take[i] > 0 && HiveItems.Leftover(recipe, s.Grid[i]) is { IsEmpty: false } frame) GiveOrDrop(s, frame, s.Position + new Vec3d(0, 1, 0), send: false);
             if (take[i] > 0 && Wrapping.Leftover(recipe, s.Grid[i]) is { IsEmpty: false } cloth) GiveOrDrop(s, cloth, s.Position + new Vec3d(0, 1, 0), send: false);
-            if (i == toolSlot)
+            if (take[i] == 0 && recipe.Tools.Length > 0)
             {
                 // Das Werkzeug bleibt liegen und nutzt sich ab
                 s.Grid[i] = WornBy(s, s.Grid[i]);
@@ -243,11 +243,8 @@ public sealed partial class GameServer
         {
             for (int i = 0; i < recipe.Inputs.Length; i++)
                 s.Grid[recipe.SlotOf(i)] = Recipes.TakeFor(s.Inventory, recipe.Inputs[i], recipe.Amount(i), recipe.Exact);
-            if (recipe.Tool != ToolKind.None)
-            {
-                int t = Array.FindIndex(s.Inventory.Snapshot(), x => Recipes.Serves(x, recipe.Tool));
-                if (t >= 0) s.Grid[recipe.ToolCell] = s.Inventory.Take(t, 1);
-            }
+            if (Recipes.ToolsIn(recipe, s.Inventory) is { } tools)
+                for (int k = 0; k < tools.Length; k++) s.Grid[recipe.ToolCellOf(k)] = s.Inventory.Take(tools[k], 1);
         }
         if (s.Grid.Any(x => !x.IsEmpty)) s.LastRecipe = recipeId;
         SendInventory(s);

@@ -32,8 +32,22 @@ public static class MachineFacings
     /// <summary>Schritt 6, Teil 4: Pumpe nach Osten, Süden, Westen (der Auslauf zeigt in diese Richtung).</summary>
     public const ushort PumpFirst = 369;
 
+    /// <summary>
+    /// Truhen und Futtertrog drehen sich beim Setzen zum Spieler (14900–14911). Ihre Richtung ist die, in die die Rückseite zeigt:
+    /// 0 ist der alte Block (Vorderseite nach Süden), so bleiben alte Welten, wie sie sind.
+    /// </summary>
+    public const ushort StorageFirst = 14900;
+
+    private static readonly ushort[] StorageBoxes = [BlockIds.Chest, BlockIds.InputChest, BlockIds.OutputChest, BlockIds.Trough];
+
     private static readonly (ushort First, ushort[] Bases)[] Groups =
-        [(First, Bases), (HammerFirst, [BlockIds.TripHammer]), (BellowsFirst, [BlockIds.Bellows]), (PumpFirst, [BlockIds.Pump])];
+        [(First, Bases), (HammerFirst, [BlockIds.TripHammer]), (BellowsFirst, [BlockIds.Bellows]), (PumpFirst, [BlockIds.Pump]), (StorageFirst, StorageBoxes)];
+
+    /// <summary>Truhe, Annahme- oder Ausgabetruhe oder Trog, in jeder Richtung.</summary>
+    public static bool IsStorageBox(ushort id) => System.Array.IndexOf(StorageBoxes, Base(id)) >= 0;
+
+    /// <summary>Der Block, den ein Spieler mit diesem Blick setzt: eine Truhe oder ein Trog gedreht, alles andere unverändert.</summary>
+    public static ushort Placed(ushort id, int look) => IsStorageBox(id) ? Make(Base(id), look) : id;
 
     private static (ushort First, ushort[] Bases)? GroupOf(ushort id)
     {
@@ -71,7 +85,9 @@ public static class MachineFacings
         for (int f = 1; f <= 3; f++)
         {
             var b = defs[bases[k]];
-            yield return b with { Id = (ushort)(first + k * 3 + f - 1), Key = $"{b.Key}_{f}" };
+            // quer gedreht liegt auch der Kasten quer (Futtertrog)
+            var box = first == StorageFirst && f % 2 == 1 ? (b.Box.Z0, b.Box.Y0, b.Box.X0, b.Box.Z1, b.Box.Y1, b.Box.X1) : b.Box;
+            yield return b with { Id = (ushort)(first + k * 3 + f - 1), Key = $"{b.Key}_{f}", Box = box };
         }
     }
 }

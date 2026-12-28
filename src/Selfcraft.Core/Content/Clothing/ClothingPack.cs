@@ -59,7 +59,7 @@ public sealed class ClothingPack : ContentPack
             new(id, new ItemStack(output, 1), [.. cells.Select(c => c.Item)]) { Shape = shape, Amounts = [.. cells.Select(c => c.Count)] };
 
         // Hände: Leder und Zwirn; Fäustlinge aus Rohfell (Vintage Story: zwei kleine Felle)
-        yield return Shaped(n++, ItemIds.LeatherGloves, "#_#/#_#", (leather, 1), (leather, 1), (cord, 1), (cord, 1));
+        yield return Shaped(n++, ItemIds.LeatherGloves, "#_#/#_#", (leather, 3), (leather, 3), (cord, 1), (cord, 1));
         yield return Shaped(n++, ItemIds.FurMittens, "#_#/#_#", (hide, 2), (hide, 2), (cord, 1), (cord, 1));
         // Mantel: Parka aus Fellen, Leder innen (Vintage Story: die wärmste Überschicht)
         yield return Shaped(n++, ItemIds.Parka, "###/#_#", (hide, 3), (leather, 3), (hide, 3), (cord, 2), (cord, 2));
@@ -69,7 +69,7 @@ public sealed class ClothingPack : ContentPack
         yield return Shaped(n++, ItemIds.FurWrap, "###/_#_", (hide, 2), (hide, 2), (hide, 2), (cord, 1));
         // Gesicht: ein Tuch mit Band (schräg übereck); die Maske aus Birkenholz mit Sehschlitzen
         yield return Shaped(n++, ItemIds.FaceCloth, "#_/_#", (cord, 1), (linen, 1));
-        yield return new Recipe(n++, new ItemStack(ItemIds.SnowMask, 1), [World.BlockIds.BirchLog, linen], ToolKind.Knife) { Shape = "T#/_#", Exact = true };
+        yield return new Recipe(n++, new ItemStack(ItemIds.SnowMask, 1), [World.BlockIds.BirchLog, ItemIds.LinenOf(World.Dye.Red)]) { Shape = "##", Exact = true };
 
         // Bärenpelz zuschneiden
         foreach (var bear in Bears)
@@ -99,11 +99,19 @@ public sealed class ClothingPack : ContentPack
         }
 
         n = FirstRecipe + 30;
+        // Holzlamellen kosten wie in Vintage Story Brennholz, Felle und Harz (Kopf 5/2/1, Rumpf 14/4/1, Beine 10/4/1): auf Helm, Brust, Unterarmen, Oberschenkeln
+        // und Schienbeinen bindet Rohfell statt Zwirn, je ein Klumpen Harz kommt in Helm, Brust und Oberschenkel
         foreach (var s in spots)
-            yield return Laid(n++, ArmorParts.Id(s.Spot, ArmorForm.Lamellar, ArmorStuff.Wood), s.Lay, ('M', ItemIds.Firewood, s.Wood), ('z', cord, 1));
-        // der Behelfspanzer: mit dem Messer zurechtgeschnitten, Trockengras als Unterlage, mit Zwirn umwickelt (Vintage Story: ebenso)
+        {
+            bool pelt = s.Spot is ArmorSpot.Helm or ArmorSpot.Chest or ArmorSpot.Forearms or ArmorSpot.Thighs or ArmorSpot.Shins;
+            string lay = s.Spot switch { ArmorSpot.Helm => "_M_/zrz", ArmorSpot.Chest => "zrz/_M_", ArmorSpot.Thighs => "Mz/zr", _ => s.Lay };
+            int wood = s.Spot switch { ArmorSpot.Helm => 5, ArmorSpot.Shins => 4, _ => s.Wood };
+            yield return Laid(n++, ArmorParts.Id(s.Spot, ArmorForm.Lamellar, ArmorStuff.Wood), lay, ('M', ItemIds.Firewood, wood), ('z', pelt ? hide : cord, 1), ('r', ItemIds.Resin, 1));
+        }
+        // der Behelfspanzer wie in Vintage Story: mit dem Messer zurechtgeschnitten, 9 Trockengras als Unterlage, 3 Seile, 14 Brennholz
+        ushort fw = ItemIds.Firewood;
         yield return new Recipe(n++, new ItemStack(ArmorParts.Id(ArmorSpot.Chest, ArmorForm.Makeshift, ArmorStuff.Wood), 1),
-            [cord, ItemIds.DryGrass, ItemIds.Firewood, ItemIds.Firewood], ToolKind.Knife) { Shape = "#T#/#_#", Amounts = [3, 6, 4, 4] };
+            [ItemIds.DryGrass, ItemIds.Rope, fw, fw, fw, fw, fw, fw], ToolKind.Knife) { Shape = "#T#/###/###", Amounts = [9, 3, 2, 3, 2, 2, 3, 2] };
         n = FirstRecipe + 50;
         var stuffs = ArmorParts.Bears;
         for (int bear = 0; bear < stuffs.Length; bear++)

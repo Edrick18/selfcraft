@@ -119,6 +119,7 @@ public static class Mechanics
         new(ContainerKind.Mill, ItemIds.Bone, ItemIds.BoneMeal, 1, 4),
         new(ContainerKind.Mill, ItemIds.FishBones, ItemIds.BoneMeal, 1, 3),
         new(ContainerKind.Mill, BlockIds.Limestone, ItemIds.Lime, LimePerBlock, 4),
+        new(ContainerKind.Mill, BlockIds.Shells, ItemIds.Lime, 2, 4), // Vintage Story: eine Muschel gibt 2 Kalk
         new(ContainerKind.Mill, Rocks.Chalk, ItemIds.Lime, LimePerBlock, 4), // Gestein: Kreide und Marmor sind auch Kalk
         new(ContainerKind.Mill, Rocks.Marble, ItemIds.Lime, LimePerBlock, 4),
         new(ContainerKind.Mill, ItemIds.CalcinedFlint, ItemIds.FlintPowder, 1, 4),

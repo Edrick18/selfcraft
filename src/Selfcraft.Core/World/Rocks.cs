@@ -150,14 +150,11 @@ public static class Rocks
 
     public static IEnumerable<Recipe> Recipes()
     {
-        static Recipe R(int id, ushort output, ushort rock, ushort other) =>
-            new(id, new ItemStack(output, MasonryItems.PerRocks), [other, rock, rock, rock, rock], ToolKind.Chisel) { Shape = "#T/##/##" };
-
         // Quader und polierter Stein wie aus den alten Gesteinen (MasonryItems)
         for (int i = Old; i < Count; i++)
         {
-            yield return R(2650 + i - Old, Masonry.Ashlar(i), All[i], ItemIds.Mortar);
-            yield return R(2656 + i - Old, Masonry.Polished(i), All[i], BlockIds.Sand);
+            yield return MasonryItems.Polish(2656 + i - Old, i);
+            yield return MasonryItems.Cut(2650 + i - Old, i);
         }
     }
 

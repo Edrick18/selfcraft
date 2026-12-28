@@ -209,7 +209,7 @@ public static partial class BlockRegistry
 
         yield return Loose(BlockIds.BrushPile, "brush_pile", "Reisighaufen", ItemIds.Stick, TileDetail0 + DetailLitter, 9, BlockMaterial.Wood, 0.4f);
         yield return Loose(BlockIds.FallenBranch, "fallen_branch", "Abgebrochener Ast", ItemIds.Stick, TileLooseSticks, 4, BlockMaterial.Wood);
-        yield return Loose(BlockIds.Shells, "shells", "Muscheln", ItemIds.Lime, TileDetail0 + DetailShellLight, 2, BlockMaterial.Stone, 0.1f);
+        yield return Loose(BlockIds.Shells, "shells", "Muscheln", BlockIds.Shells, TileDetail0 + DetailShellLight, 2, BlockMaterial.Stone, 0.1f); // Vintage Story: Kalk erst aus der Mühle
         yield return Loose(BlockIds.Driftwood, "driftwood", "Treibholz", ItemIds.Stick, TileDetail0 + DetailDrift, 5, BlockMaterial.Wood);
         yield return Loose(BlockIds.Pebbles, "pebbles", "Kiesel", ItemIds.StoneChunk, TileGravel, 2, BlockMaterial.Stone, 0.1f);
         yield return Loose(BlockIds.Molehill, "molehill", "Maulwurfshügel", Soil.Dirt(Soil.DefaultTier), TileDetail0 + DetailCrumbs, 6, BlockMaterial.Soil);

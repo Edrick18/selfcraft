@@ -194,6 +194,18 @@ public static class ArmorStandTests
         };
         Assert.True(cost.Count == expected.Count && expected.All(e => cost.GetValueOrDefault(e.Key) == e.Value),
             "Material: " + string.Join(", ", cost.Select(c => $"{c.Value} × {ItemRegistry.Get(c.Key).Name}")));
+
+        // im Herstellraster: Teil und Material, ohne Werkzeug; nur so viel, wie nötig ist
+        var grid = Enumerable.Repeat(ItemStack.Empty, Recipes.GridSize).ToArray();
+        grid[0] = plate with { Data = durability };
+        grid[4] = new ItemStack(Forging.Plate(Metal.Iron), 5);
+        var mend = Recipes.Match(grid, out _, out var take);
+        Assert.True(mend is { } m && m.Output.Id == plate.Id && m.Output.Data == 0 && take[0] == 1 && take[4] == 2, "zwei Bleche machen die Platte ganz");
+        grid[4] = new ItemStack(ItemIds.Linen, 1);
+        Assert.True(Recipes.Match(grid) is null, "falsches Material flickt nicht");
+        grid[0] = plate;
+        grid[4] = new ItemStack(Forging.Plate(Metal.Iron), 1);
+        Assert.True(Recipes.Match(grid) is null, "ein heiles Teil wird nicht geflickt");
     }
 
     [Test]

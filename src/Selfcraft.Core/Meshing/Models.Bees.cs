@@ -32,14 +32,14 @@ public static partial class Models
         bool full = Facings.Base(block) == BlockIds.SkepFull;
         return TurnBoxes(Facings.Of(block),
         [
-            new(2.6f, 0, 2.6f, 13.4f, 3, 13.4f, straw),
-            new(2, 3, 2, 14, 6.4f, 14, straw),
-            new(2.6f, 6.4f, 2.6f, 13.4f, 9, 13.4f, straw),
-            new(3.6f, 9, 3.6f, 12.4f, 11, 12.4f, straw),
-            new(5, 11, 5, 11, 12.4f, 11, straw),
-            new(7, 12.4f, 7, 9, 13.6f, 9, straw),
-            full ? new(5.6f, 0, 13.4f, 10.4f, 2.6f, 13.8f, BlockRegistry.TileSkepHoleFull)
-                 : new(6.6f, 0, 13.4f, 9.4f, 1.8f, 13.6f, BlockRegistry.TileSkepHole),
+            new(4.4f, 0, 4.4f, 11.6f, 2, 11.6f, straw), // 8 breit, 9 hoch wie in Vintage Story
+            new(4, 2, 4, 12, 4.3f, 12, straw),
+            new(4.4f, 4.3f, 4.4f, 11.6f, 6, 11.6f, straw),
+            new(5.1f, 6, 5.1f, 10.9f, 7.3f, 10.9f, straw),
+            new(6, 7.3f, 6, 10, 8.3f, 10, straw),
+            new(7.3f, 8.3f, 7.3f, 8.7f, 9, 8.7f, straw),
+            full ? new(6.4f, 0, 11.6f, 9.6f, 1.7f, 11.9f, BlockRegistry.TileSkepHoleFull)
+                 : new(7.1f, 0, 11.6f, 8.9f, 1.2f, 11.7f, BlockRegistry.TileSkepHole),
         ]);
     }
 }

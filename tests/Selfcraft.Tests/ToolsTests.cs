@@ -26,13 +26,15 @@ public static class ToolsTests
     public static void RecipesAndSmithingMakeTheTools()
     {
         var chisel = S(ToolMaterials.Id(Metal.Copper, MaterialPart.Chisel));
-        Assert.Equal(ToolItems.Grindstone, Made(Grid((1, chisel), (4, S(BlockIds.Sandstone)))), "Schleifstein aus Sandstein");
-        Assert.Equal(ToolItems.Grindstone, Made(Grid((1, chisel), (4, S(Rocks.Claystone)))), "und aus Tonstein");
+        var hammer = S(ToolMaterials.Id(Metal.Copper, MaterialPart.Hammer));
+        Assert.Equal(ToolItems.Grindstone, Made(Grid((0, hammer), (1, chisel), (4, S(BlockIds.Sandstone)))), "Schleifstein aus Sandstein mit Hammer und Meißel");
+        Assert.Equal(ToolItems.Grindstone, Made(Grid((0, hammer), (1, chisel), (4, S(Rocks.Claystone)))), "und aus Tonstein");
+        Assert.Equal(0, Made(Grid((1, chisel), (4, S(BlockIds.Sandstone)))), "ohne Hammer nicht");
         var knife = S(ToolMaterials.Id(Metal.Copper, MaterialPart.Knife));
         Assert.Equal(ToolItems.WormGrunter, Made(Grid((0, knife), (1, S(ItemIds.Stick)))), "Grunzstock");
         Assert.Equal(ToolItems.PlumbAndSquare, Made(Grid((1, S(ItemIds.Stick)), (4, S(ItemIds.Cordage)), (5, S(ItemIds.Stick)), (6, S(ItemIds.StoneChunk)))), "Lot und Winkel");
         ushort board = Recipes.AnyBoard;
-        var wheel = Grid((0, S(ToolMaterials.Id(Metal.Iron, MaterialPart.Hammer))), (1, S(ToolItems.Grindstone)), (3, S(board, 4)), (4, S(BlockIds.Axle)), (5, S(board, 4)),
+        var wheel = Grid((0, S(ToolMaterials.Id(Metal.Iron, MaterialPart.Hammer))), (1, S(ToolItems.Grindstone)), (2, S(Boards.SawOf(Metal.Iron))), (3, S(board, 4)), (4, S(BlockIds.Axle)), (5, S(board, 4)),
             (6, S(board, 4)), (7, S(Nails.Of(Metal.Iron), 2)), (8, S(board, 4)));
         Assert.Equal(ToolItems.Wheel, Made(wheel), "Schleifrad");
 

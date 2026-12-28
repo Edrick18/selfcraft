@@ -23,6 +23,9 @@ public static class EstateItems
         yield return R(1421, BlockIds.FieldGantry, 1, "###/###", (board, 1), (motor, 2), (wire, 6), (st, 8), (ItemIds.CastIronGear, 2), (ItemIds.CastIronPipe, 2));
         yield return R(1422, BlockIds.ClimateUnit, 1, "###/##", (board, 1), (motor, 1), (cu, 4), (st, 4), (ItemIds.CastIronPipe, 2));
         yield return R(1423, BlockIds.PlantingSoil, 2, "##/##", (Soil.Dirt(Soil.Tiers - 1), 2), (ItemIds.Fertilizer, 2), (ItemIds.Charcoal, 2), (ItemIds.BoneMeal, 1));
+        // wie in Vintage Story: aus Kompost, Holzkohle und Knochenmehl wird ein Block reiche Erde (80 %)
+        yield return R(4117, Soil.Dirt(Soil.Tiers - 1), 1, "###/###/###", (ItemIds.Compost, 4), (ItemIds.BoneMeal, 2), (ItemIds.Compost, 4),
+            (ItemIds.BoneMeal, 2), (ItemIds.Charcoal, 8), (ItemIds.BoneMeal, 2), (ItemIds.Compost, 4), (ItemIds.BoneMeal, 2), (ItemIds.Compost, 4));
     }
 
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>

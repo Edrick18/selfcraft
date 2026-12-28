@@ -38,7 +38,7 @@ public static class Lamps
         new("sconce", "Wandleuchter", 2, 12, false, true, false),
         new("candelabrum", "Bronzeleuchter", 2, 13, true, false, false),
         new("iron_lantern", "Eisenlaterne", 3, 13, true, true, true),
-        new("chandelier", "Radleuchter", 3, 14, false, false, true),
+        new("chandelier", "Radleuchter", 3, 15, false, false, true), // 15 mit allen Kerzen; leer dunkel, siehe LightWith
         new("reflector_lamp", "Spiegellampe", 4, 14, false, true, false),
         new("clockwork_lamp", "Uhrwerklampe", 4, 15, true, false, false),
         new("miner_lamp", "Grubenlampe", 5, 14, true, true, true),
@@ -71,10 +71,25 @@ public static class Lamps
 
     public static LampKind ByKey(string key) => Kinds.First(k => k.Key == key);
 
-    public static bool Is(ushort id) => id >= BlockIds.LampFrom && id < BlockIds.LampEnd;
+    public static bool Is(ushort id) => id >= BlockIds.LampFrom && id < BlockIds.LampEnd || IsCandled(id);
+
+    // ---------------- Radleuchter ----------------
+
+    public const int MaxCandles = 8;
+
+    /// <summary>Radleuchter mit eingesteckten Kerzen; der leere ist die gewöhnliche Lampe (<see cref="LampKind.First"/>).</summary>
+    public static bool IsCandled(ushort id) => id >= BlockIds.ChandelierLitFrom && id <= BlockIds.ChandelierLitLast;
+
+    public static int CandlesOn(ushort id) => IsCandled(id) ? id - BlockIds.ChandelierLitFrom + 1 : 0;
+
+    public static ushort WithCandles(int candles) => candles <= 0 ? ByKey("chandelier").First : (ushort)(BlockIds.ChandelierLitFrom + candles - 1);
+
+    /// <summary>Eine Kerze leuchtet wie eine einzelne (9), jede weitere eine Stufe heller bis 15.</summary>
+    public static byte LightWith(int candles) => candles <= 0 ? (byte)0 : (byte)System.Math.Min(15, 8 + candles);
 
     public static LampKind? Of(ushort id)
     {
+        if (IsCandled(id)) return ByKey("chandelier");
         if (!Is(id)) return null;
         foreach (var k in Kinds)
             if (id < k.First + k.Variants) return k;
@@ -84,6 +99,7 @@ public static class Lamps
     /// <summary>Art der Anbringung und Richtung; <c>Top</c> ist der Kopf der hohen Straßenlampe.</summary>
     public static (Mount Mount, int Facing, bool Top) Placement(ushort id)
     {
+        if (IsCandled(id)) return (Mount.Ceiling, 0, false);
         var k = Of(id)!;
         int o = id - k.First;
         if (k.Floor && o-- == 0) return (Mount.Floor, 0, false);
@@ -129,10 +145,35 @@ public static class Lamps
         : TorchHolders.Is(id) ? TorchHolders.With(id, state == BlockIds.Torch ? HolderState.Lit : HolderState.Unlit)
         : state;
 
+    // ---------------- Öllampe aus Ton an Wand und Decke (Vintage Story) ----------------
+
+    /// <summary>Die Öllampe an der Wand (vier Richtungen, die Zahl zeigt zur Wand) und unter der Decke; stehend bleibt sie <see cref="BlockIds.OilLamp"/>.</summary>
+    public const ushort OilWall = 14912, OilHung = OilWall + 4;
+
+    public static bool IsOilMounted(ushort id) => id >= OilWall && id <= OilHung;
+
+    public static bool IsOil(ushort id) => id == BlockIds.OilLamp || IsOilMounted(id);
+
+    public static (Mount Mount, int Facing) OilPlacement(ushort id) =>
+        id == BlockIds.OilLamp ? (Mount.Floor, 0) : id == OilHung ? (Mount.Ceiling, 0) : (Mount.Wall, id - OilWall);
+
+    /// <summary>Kasten der angebrachten Öllampe in Pixeln.</summary>
+    public static (byte X0, byte Y0, byte Z0, byte X1, byte Y1, byte Z1) OilBox(Mount mount, int facing)
+    {
+        if (mount == Mount.Ceiling) return (5, 7, 5, 11, 16, 11);
+        return (facing & 3) switch
+        {
+            0 => (5, 1, 0, 11, 9, 8),
+            1 => (8, 1, 5, 16, 9, 11),
+            2 => (5, 1, 8, 11, 9, 16),
+            _ => (0, 1, 5, 8, 9, 11),
+        };
+    }
+
     // ---------------- Halt ----------------
 
     /// <summary>Hängt dieser Block an Wand, Decke oder an seinem zweiten Teil? Dann prüft der Server nach jeder Änderung daneben seinen Halt.</summary>
-    public static bool NeedsCheck(ushort id) => IsWallTorch(id) || TorchHolders.Is(id) || Of(id) is { } k && (k.Tall || Placement(id).Mount != Mount.Floor);
+    public static bool NeedsCheck(ushort id) => IsWallTorch(id) || TorchHolders.Is(id) || IsOilMounted(id) || Of(id) is { } k && (k.Tall || Placement(id).Mount != Mount.Floor);
 
     /// <summary>
     /// Trägt der Block eine Lampe oder Fackel an der Seite oder von unten? Türen und Tore nie (beim Öffnen fiele alles ab), Rüstungsständer nie und
@@ -155,6 +196,12 @@ public static class Lamps
             int wall = PowerNet.FacingDir(IsWallTorch(id) ? TorchFacing(id) : TorchHolders.FacingOf(id));
             return Solid(world, PowerNet.Step(pos, wall), side: true, wall);
         }
+        if (IsOilMounted(id))
+        {
+            var (hung, side) = OilPlacement(id);
+            return hung == Mount.Ceiling ? Solid(world, pos.Offset(0, 1, 0), side: false, 2)
+                : Solid(world, PowerNet.Step(pos, PowerNet.FacingDir(side)), side: true, PowerNet.FacingDir(side));
+        }
         var k = Of(id)!;
         var (mount, facing, top) = Placement(id);
         if (k.Tall)
@@ -176,22 +223,24 @@ public static class Lamps
         ushort torch = item is BlockIds.Torch or BlockIds.TorchUnlit ? item : (ushort)0;
         var k = Of(item);
         var holder = TorchHolders.Of(item); // Fackelhalter: nur an Wände, leer
-        if (torch == 0 && k is null && holder is null) return null;
-        bool walls = torch != 0 || holder is not null || k!.Wall;
+        bool oil = item == BlockIds.OilLamp;
+        if (torch == 0 && k is null && holder is null && !oil) return null;
+        bool walls = torch != 0 || holder is not null || oil || k!.Wall;
         ushort? OnWall(int facing)
         {
             int dir = PowerNet.FacingDir(facing);
             if (!walls || !Solid(world, PowerNet.Step(pos, dir), side: true, dir)) return null;
             if (holder is not null) return TorchHolders.Make(holder, HolderState.Empty, facing);
+            if (oil) return (ushort)(OilWall + (facing & 3));
             return torch != 0 ? WallTorch(torch, facing & 3) : Make(k!, Mount.Wall, facing);
         }
-        ushort? OnCeiling() => k is { Ceiling: true } && Solid(world, pos.Offset(0, 1, 0), side: false, 2) ? Make(k, Mount.Ceiling) : null;
+        ushort? OnCeiling() => (oil || k is { Ceiling: true }) && Solid(world, pos.Offset(0, 1, 0), side: false, 2) ? oil ? OilHung : Make(k!, Mount.Ceiling) : null;
 
         // Die Wand liegt hinter der angeklickten Seite: Seite +X heißt Wand im Westen, −X im Osten, +Z im Norden, −Z im Süden
         int clicked = face switch { 0 => 3, 1 => 1, 4 => 0, 5 => 2, _ => -1 };
         if (clicked >= 0 && OnWall(clicked) is { } side) return side;
         if (face == 3 && OnCeiling() is { } under) return under;
-        if (floorSupport && (torch != 0 || k is { Floor: true })) return torch != 0 ? torch : Make(k!, Mount.Floor);
+        if (floorSupport && (torch != 0 || oil || k is { Floor: true })) return torch != 0 ? torch : oil ? BlockIds.OilLamp : Make(k!, Mount.Floor);
         foreach (int turn in (int[])[0, 1, 3, 2])
             if (OnWall((look + turn) & 3) is { } wall) return wall;
         return OnCeiling();
@@ -201,6 +250,7 @@ public static class Lamps
     public static string Refusal(ushort item)
     {
         if (TorchHolders.Is(item)) return "Der Fackelhalter braucht eine feste Wand.";
+        if (item == BlockIds.OilLamp) return "Die Öllampe braucht festen Boden, eine feste Wand oder eine feste Decke.";
         if (Of(item) is not { } k) return "Die Fackel braucht festen Boden oder eine feste Wand.";
         if (k.Tall) return $"{k.Name}: braucht zwei freie Blöcke übereinander auf festem Boden.";
         var places = new List<string>(3);

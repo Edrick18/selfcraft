@@ -72,30 +72,31 @@ public static class ShieldTests
         Recipes.CheckDistinct();
         foreach (var (metal, size, id) in All())
         {
-            // Der Holzbuckler hat als einziger zwei Wege: aus einem Stamm gespalten oder aus Bambus geflochten (Paket Forage)
+            // Der Holzbuckler hat als einziger zwei Wege: aus Stöcken und Rohrkolben oder aus Stöcken und Bambus geflochten (Paket Forage)
             var recipes = ItemCatalog.RecipesFor(id).ToList();
             Assert.Equal(metal is null && size == ShieldSize.Buckler ? 2 : 1, recipes.Count, $"Rezepte für {ItemRegistry.Get(id).Name}");
             var recipe = recipes[0];
             if (metal is null && size == ShieldSize.Buckler)
             {
-                // schon in der Steinzeit: mit dem Beil aus einem Stamm gespalten, ohne Bretter
-                Assert.True(recipe.Tool == ToolKind.Axe && recipe.Inputs.SequenceEqual([Recipes.AnyLog, ItemIds.Stick, ItemIds.Hide]), $"Holzbuckler: {recipe.InputText}");
+                // schon in der Steinzeit, wie der Behelfsschild in Vintage Story: ohne Werkzeug und Bretter
+                Assert.True(recipe.Tool == ToolKind.None && recipe.Inputs.Count(i => i == ItemIds.Stick) == 6 && recipe.Inputs.Count(i => i == ItemIds.ReedStalk) == 3, $"Holzbuckler: {recipe.InputText}");
                 continue;
             }
             var grid = Enumerable.Range(0, Recipes.GridSize)
                 .Select(i => i < recipe.Inputs.Length ? new ItemStack(recipe.Inputs[i], 1) : ItemStack.Empty).ToArray();
             Assert.Equal(id, Recipes.Match(grid)?.Output.Id ?? 0, $"Rezept {ItemRegistry.Get(id).Name}");
             if (metal is { } m)
-                Assert.True(recipe.Inputs.All(i => i == Forging.Plate(m) || i == Recipes.AnyBoard) && recipe.Inputs.Contains(Forging.Plate(m))
-                            && recipe.Inputs.Contains(Recipes.AnyBoard), $"Bleche und Bretter: {recipe.InputText}");
+                Assert.True(recipe.Inputs.All(i => i == Forging.Plate(m) || i == Metals.Ingot(m) || i == Recipes.AnyBoard) && recipe.Inputs.Count(i => i == Metals.Ingot(m)) == 2,
+                    $"Buckel und Reif (zwei Barren), dazu Bretter oder Bleche: {recipe.InputText}");
             else
                 Assert.True(recipe.Inputs.All(i => i == Recipes.AnyBoard || i == ItemIds.Stick || i == ItemIds.Hide) && recipe.Inputs.Contains(Recipes.AnyBoard),
                     $"Holz: {recipe.InputText}");
         }
         foreach (var metal in Shields.Stuffs)
         {
-            var cost = Shields.Sizes.Select(s => ItemCatalog.RecipesFor(Shields.Of(metal, s)).First().Inputs.Length).ToList();
-            Assert.True(cost[0] < cost[1] && cost[1] < cost[2], "größer kostet mehr");
+            if (metal is not { } m) continue;
+            var cost = Shields.Sizes.Select(s => ItemCatalog.RecipesFor(Shields.Of(metal, s)).First().Inputs.Sum(i => i == Forging.Plate(m) ? 2 : i == Metals.Ingot(m) ? 1 : 0)).ToList();
+            Assert.True(cost[0] < cost[1] && cost[1] < cost[2], "größer kostet mehr Metall");
         }
     }
 

@@ -74,7 +74,7 @@ public sealed class OresPack : ContentPack
             var metal = ToolMaterials.Get(m);
             yield return new ItemDef(OreIds.Pick(m), $"{metal.Key}_prospecting_pick", $"Prospektierhacke aus {metal.Name}",
                 FirstTile + OreTiles.PickIcon0 + System.Array.IndexOf(OreIds.PickMetals, m),
-                Tool: new ToolInfo(OreIds.ProspectingPick, metal.Speed * 0.6f, OreMetals.PickDurability(m), metal.Damage * 0.35f, Tier: metal.Tier)); // bricht Fels langsamer als die Spitzhacke (Vintage Story: etwa 0,6)
+                Tool: new ToolInfo(OreIds.ProspectingPick, metal.Mining.Pick * 0.6f, OreMetals.PickDurability(m), metal.Damage * 0.35f, Tier: metal.Tier)); // bricht Fels langsamer als die Spitzhacke (Vintage Story: etwa 0,6)
         }
     }
 
@@ -141,20 +141,22 @@ public sealed class OresPack : ContentPack
         for (int tier = 1; tier <= OreIds.RefractoryTiers; tier++)
         {
             ushort brick = OreIds.Refractory(tier);
-            yield return new Recipe(WallRecipe + tier - 1, new ItemStack(OreIds.Wall(tier), 2), [brick, brick, brick, brick, ItemIds.Mortar]);
+            yield return new Recipe(WallRecipe + tier - 1, new ItemStack(OreIds.Wall(tier), 2), [brick, brick, brick, brick, brick, brick, brick, brick, ItemIds.Mortar]);
         }
     }
 
-    /// <summary>Gemmen stapeln wie Kleinode, Köpfe aus Obsidian wie die aus Feuerstein, Bleche der neuen Metalle wie alle Bleche.</summary>
+    /// <summary>Köpfe aus Obsidian stapeln wie die aus Feuerstein, Bleche der neuen Metalle wie alle Bleche.</summary>
     public override IEnumerable<(int Size, ushort[] Items)> StackRows() =>
     [
-        (16, [OreIds.Diamond, OreIds.Emerald, OreIds.Peridot]),
         (4, [.. Enumerable.Range((int)StoneAgePart.Blade, (int)StoneAgePart.Arrowhead - (int)StoneAgePart.Blade).Select(p => StoneAgeMaterials.Id(StoneAgeStuff.Obsidian, (StoneAgePart)p))]),
         (8, [.. ToolMaterials.Added.Select(m => Forging.Plate(m.Metal))]),
     ];
 
     public override IEnumerable<ushort> WholeStacks()
     {
+        yield return OreIds.Diamond; // rohe Edelsteine wie in Vintage Story (gem-rough.json) zu 64
+        yield return OreIds.Emerald;
+        yield return OreIds.Peridot;
         for (int i = 0; i < Chunks.Length; i++)
         {
             ushort id = (ushort)(OreIds.SilverNugget + i);

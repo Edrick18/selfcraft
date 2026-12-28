@@ -45,7 +45,11 @@ public sealed record ToolMaterial
     public required int Tier { get; init; }
 
     /// <summary>Abbautempo.</summary>
+    /// <summary>Grundtempo (die Schere).</summary>
     public required float Speed { get; init; }
+
+    /// <summary>Abbautempo je Werkzeugart wie in Vintage Story (itemtypes/tool, „miningspeed“).</summary>
+    public required MiningSpeeds Mining { get; init; }
 
     /// <summary>Schaden eines Schwerts.</summary>
     public required float Damage { get; init; }
@@ -115,14 +119,27 @@ public sealed record ToolMaterial
 /// Anteil am Schaden der Grundform <paramref name="Like"/> aus demselben Material; <paramref name="Damage"/> setzt stattdessen einen festen
 /// Schaden, und <see cref="ToolMaterial.FixedDamage"/> geht vor.
 /// </param>
-/// <param name="Speed">Festes Tempo; ohne es gilt (Material + <paramref name="Add"/>) × <paramref name="Mul"/> + <paramref name="Extra"/>.</param>
+/// <param name="Speed">Festes Tempo; ohne es gilt das Abbautempo des Materials für die Werkzeugart × <paramref name="Mul"/> + <paramref name="Extra"/>.</param>
 /// <param name="Reach">Zuschlag beim Zielen und beim Stoß nach Fischen (<see cref="ToolInfo.ExtraReach"/>).</param>
 public sealed record ToolShapeValues(ToolKind Kind, MaterialPart Base, double Lasts = 1, double Share = 0, float? Damage = null, float? Speed = null,
-    float Add = 0, float Mul = 1, float Extra = 0, float Reach = 0, bool Tiered = true, ToolForm Form = ToolForm.Standard,
+    float Mul = 1, float Extra = 0, float Reach = 0, bool Tiered = true, ToolForm Form = ToolForm.Standard,
     MaterialPart Like = MaterialPart.Sword)
 {
     /// <summary>Wie man damit zuschlägt. Die Schadensstufe ist hier der Zuschlag auf die Stufe des Metalls; Zangen haben keine.</summary>
     public required Blow Blow { get; init; }
+}
+
+/// <summary>Abbautempo eines Metalls: Spitzhacke an Fels und Erz, Beil an Holz, Schaufel an Erde, Messer an Pflanzen, Beil an Laub.</summary>
+public sealed record MiningSpeeds(float Pick, float Axe, float Shovel, float Knife, float Leaves)
+{
+    public float Of(ToolKind kind) => kind switch
+    {
+        ToolKind.Pickaxe => Pick,
+        ToolKind.Axe => Axe,
+        ToolKind.Shovel => Shovel,
+        ToolKind.Knife => Knife,
+        _ => throw new ArgumentException($"ohne Abbautempo: {kind}"),
+    };
 }
 
 /// <summary>Die Materialtabelle, die Formentabelle und die Kennungen aller Gegenstände daraus.</summary>
@@ -156,6 +173,7 @@ public static class ToolMaterials
             FixedDurability = Wiki(300, 250, 400, 200, 300, 250, 500, 450, 500, 600, 150, 60),
             Color = (170, 110, 74), Style = ToolStyle.Hammered, MeltPoint = 1084, AnvilTier = Anvils.Copper, Protection = 0.9f, ArmorDurability = 120,
             Epoch = Epoch.Copper, Castable = true,
+            Mining = new(4, 5.2f, 4, 1.5f, 2.4f),
             ArrowDamage = 0, BroadheadDamage = 1, SpearThrow = 5, JavelinThrow = 3.75f, ArrowBreak = (0.25, 0.08), BroadheadBreak = (0.35, 0.13),
         },
         new()
@@ -165,6 +183,7 @@ public static class ToolMaterials
             FixedDurability = Wiki(450, 400, 600, 280, 450, 450, 750, 600, 1000, 1000, 220, 90),
             Color = (164, 129, 72), Style = ToolStyle.Cast, MeltPoint = 950, AnvilTier = Anvils.Copper, Protection = 0.94f, ArmorDurability = 208,
             Epoch = Epoch.Bronze, Castable = true,
+            Mining = new(6, 6.3f, 5.4f, 1.8f, 3),
             ArrowDamage = 1.25f, BroadheadDamage = 2.25f, SpearThrow = 6, JavelinThrow = 4.5f, ArrowBreak = (0.2, 0.07), BroadheadBreak = (0.3, 0.12),
         },
         new()
@@ -174,6 +193,7 @@ public static class ToolMaterials
             FixedDurability = Wiki(1000, 900, 1200, 500, 900, 850, 1800, 1350, 2500, 2000, 420, 170),
             Color = (124, 124, 125), Style = ToolStyle.Forged, MeltPoint = 1538, AnvilTier = Anvils.Bronze, Protection = 0.96f, ArmorDurability = 336,
             Epoch = Epoch.Iron,
+            Mining = new(7.5f, 8.4f, 6, 2, 3.2f),
             ArrowDamage = 2, BroadheadDamage = 3, BoltDamage = 2.25f, SpearThrow = 6.8f, JavelinThrow = 5, ArrowBreak = (0.15, 0.05),
             BroadheadBreak = (0.25, 0.1),
         },
@@ -184,6 +204,7 @@ public static class ToolMaterials
             FixedDurability = Wiki(2500, 1800, 3000, 1250, 2250, 2125, 4500, 3400, 5000, 6000, 900, 360),
             Color = (164, 165, 167), Style = ToolStyle.Refined, MeltPoint = 1450, AnvilTier = Anvils.Iron, Protection = 0.97f, ArmorDurability = 600,
             Epoch = Epoch.Industry,
+            Mining = new(9, 11, 7, 2.4f, 4),
             ArrowDamage = 2.5f, BroadheadDamage = 3.5f, BoltDamage = 3, SpearThrow = 7, JavelinThrow = 5.4f, ArrowBreak = (0.08, 0.03),
             BroadheadBreak = (0.18, 0.08),
         },
@@ -195,6 +216,7 @@ public static class ToolMaterials
             FixedDurability = Wiki(175, 125, 200, 90, 175, 175, 250, 187, 400, 200, 120, 45),
             Color = (198, 202, 208), Style = ToolStyle.Cast, MeltPoint = 961, AnvilTier = Anvils.Copper, Protection = 0.86f, ArmorDurability = 90,
             Epoch = Epoch.Copper, Castable = true, FirstId = 1451,
+            Mining = new(5, 4.5f, 5.4f, 1.6f, 3),
             ArrowDamage = 0.5f, BroadheadDamage = 1.5f, SpearThrow = 5.5f, JavelinThrow = 4, ArrowBreak = (0.28, 0.09), BroadheadBreak = (0.38, 0.14),
         },
         new()
@@ -204,6 +226,7 @@ public static class ToolMaterials
             FixedDurability = Wiki(150, 125, 200, 90, 150, 150, 250, 90, 300, 150, 100, 40),
             Color = (222, 180, 84), Style = ToolStyle.Cast, MeltPoint = GlazingItems.GoldMelts, AnvilTier = Anvils.Copper, Protection = 0.85f, ArmorDurability = 80,
             Epoch = Epoch.Copper, Castable = true, FirstId = 1489, // der Barren ist der alte Goldbarren (ItemIds.GoldIngot)
+            Mining = new(5, 4.5f, 5.4f, 1.6f, 3),
             ArrowDamage = 0.5f, BroadheadDamage = 1.5f, SpearThrow = 5.5f, JavelinThrow = 4, ArrowBreak = (0.3, 0.1), BroadheadBreak = (0.4, 0.15),
         },
         new()
@@ -213,6 +236,7 @@ public static class ToolMaterials
             FixedDurability = Wiki(550, 600, 700, 330, 550, 600, 1100, 900, 1400, 1400, 300, 110),
             Color = (108, 86, 74), Style = ToolStyle.Cast, MeltPoint = 1020, AnvilTier = Anvils.Copper, Protection = 0.95f, ArmorDurability = 250,
             Epoch = Epoch.Bronze, Castable = true, FirstId = 1527,
+            Mining = new(6.5f, 6.6f, 5.5f, 1.9f, 3.1f),
             ArrowDamage = 1.5f, BroadheadDamage = 2.5f, SpearThrow = 6.5f, JavelinThrow = 4.75f, ArrowBreak = (0.2, 0.07), BroadheadBreak = (0.3, 0.12),
         },
         new()
@@ -222,6 +246,7 @@ public static class ToolMaterials
             FixedDurability = Wiki(1300, 1200, 1400, 600, 1200, 1100, 2100, 1800, 3500, 2800, 450, 180),
             Color = (112, 116, 130), Style = ToolStyle.Forged, MeltPoint = 1476, AnvilTier = Anvils.Bronze, Protection = 0.965f, ArmorDurability = 400,
             Epoch = Epoch.Iron, FirstId = 1565,
+            Mining = new(8, 9.6f, 6.5f, 2.2f, 3.6f),
             ArrowDamage = 2.25f, BroadheadDamage = 3.25f, SpearThrow = 6.9f, JavelinThrow = 5.2f, ArrowBreak = (0.12, 0.04), BroadheadBreak = (0.22, 0.09),
         },
     ];
@@ -242,10 +267,10 @@ public static class ToolMaterials
     public static readonly IReadOnlyDictionary<MaterialPart, ToolShapeValues> Shapes = new Dictionary<MaterialPart, ToolShapeValues>
     {
         [MaterialPart.Pickaxe] = new(ToolKind.Pickaxe, MaterialPart.Pickaxe, Share: 0.45) { Blow = new(1, 1.5, 0.5, 0.27) },
-        [MaterialPart.Axe] = new(ToolKind.Axe, MaterialPart.Axe, Share: 0.6, Add: 0.3f) { Blow = new(0, 2, 0.69, 0.45) },
-        [MaterialPart.Shovel] = new(ToolKind.Shovel, MaterialPart.Shovel, Share: 0.45, Add: 0.3f) { Blow = new(0, 1.5, 1, 0.5) },
+        [MaterialPart.Axe] = new(ToolKind.Axe, MaterialPart.Axe, Share: 0.6) { Blow = new(0, 2, 0.69, 0.45) },
+        [MaterialPart.Shovel] = new(ToolKind.Shovel, MaterialPart.Shovel, Share: 0.45) { Blow = new(0, 1.5, 1, 0.5) },
         [MaterialPart.Hoe] = new(ToolKind.Hoe, MaterialPart.Hoe, Share: 0.45, Speed: 1) { Blow = new(0, 1.5, 0.8, 0.4) },
-        [MaterialPart.Knife] = new(ToolKind.Knife, MaterialPart.Knife, Share: 0.7, Add: 0.3f) { Blow = new(0, 1.5, 0.95, 0.27) },
+        [MaterialPart.Knife] = new(ToolKind.Knife, MaterialPart.Knife, Share: 0.7) { Blow = new(0, 1.5, 0.95, 0.27) },
         [MaterialPart.Sword] = new(ToolKind.Sword, MaterialPart.Sword, Share: 1, Speed: 1) { Blow = new(0, 2.5, 0.77, 0.27) },
         [MaterialPart.Hammer] = new(ToolKind.Hammer, MaterialPart.Hammer, Share: 0.45, Speed: 1) { Blow = new(1, 1.5, 0.75, 0.44) },
         // Sense, Meißel und Zange sind keine Waffen: Sie treffen wie die Faust
@@ -253,14 +278,14 @@ public static class ToolMaterials
         [MaterialPart.Tongs] = new(ToolKind.Tongs, MaterialPart.Tongs, Damage: ItemRegistry.FistDamage, Speed: 1, Tiered: false) { Blow = Blow.Fist },
         [MaterialPart.Chisel] = new(ToolKind.Chisel, MaterialPart.Chisel, Damage: ItemRegistry.FistDamage, Speed: 1) { Blow = new(0, 1.5, 0.6, 0.3) },
         // die zweiten Formen (Werkzeug-Varianten)
-        [MaterialPart.Hatchet] = new(ToolKind.Axe, MaterialPart.Axe, 0.8, 0.55 / 0.7, Add: 0.3f, Extra: 1, Form: ToolForm.Hatchet, Like: MaterialPart.Axe)
+        [MaterialPart.Hatchet] = new(ToolKind.Axe, MaterialPart.Axe, 0.8, 0.55 / 0.7, Extra: 1, Form: ToolForm.Hatchet, Like: MaterialPart.Axe)
             { Blow = new(0, 2, 0.6, 0.39) },
         [MaterialPart.Mattock] = new(ToolKind.Pickaxe, MaterialPart.Pickaxe, 1.5, 0.65 / 0.55, Mul: 0.75f, Form: ToolForm.Mattock, Like: MaterialPart.Pickaxe)
             { Blow = new(1, 1.5, 0.6, 0.32) },
-        [MaterialPart.BroadShovel] = new(ToolKind.Shovel, MaterialPart.Shovel, 1.25, 0.45 / 0.4, Add: 0.3f, Mul: 0.7f, Form: ToolForm.BroadShovel, Like: MaterialPart.Shovel)
+        [MaterialPart.BroadShovel] = new(ToolKind.Shovel, MaterialPart.Shovel, 1.25, 0.45 / 0.4, Mul: 0.7f, Form: ToolForm.BroadShovel, Like: MaterialPart.Shovel)
             { Blow = new(0, 1.5, 1.1, 0.55) },
         [MaterialPart.Karst] = new(ToolKind.Hoe, MaterialPart.Hoe, 1.25, 1, Speed: 1, Form: ToolForm.Karst, Like: MaterialPart.Hoe) { Blow = new(0, 1.5, 0.8, 0.4) },
-        [MaterialPart.Cleaver] = new(ToolKind.Knife, MaterialPart.Knife, 0.8, 0.5, Add: 0.3f, Form: ToolForm.Cleaver) { Blow = new(0, 1.5, 0.83, 0.5) },
+        [MaterialPart.Cleaver] = new(ToolKind.Knife, MaterialPart.Knife, 0.8, 0.5, Form: ToolForm.Cleaver) { Blow = new(0, 1.5, 0.83, 0.5) },
         [MaterialPart.Longsword] = new(ToolKind.Sword, MaterialPart.Sword, 0.9, 1.3, Speed: 1, Reach: 0.75f, Form: ToolForm.Longsword) { Blow = new(0, 3.25, 1.1, 0.45) },
         [MaterialPart.Sledge] = new(ToolKind.Hammer, MaterialPart.Hammer, 1.3, 1.5, Speed: 1, Form: ToolForm.Sledge, Like: MaterialPart.Hammer) { Blow = new(2, 2, 1.1, 0.6) },
         [MaterialPart.Sickle] = new(ToolKind.Scythe, MaterialPart.Scythe, 0.7, Damage: ItemRegistry.FistDamage, Speed: 2, Form: ToolForm.Sickle) { Blow = new(0, 1.5, 0.8, 0.4) },
@@ -305,10 +330,11 @@ public static class ToolMaterials
     public static ToolInfo? ToolOf(ToolMaterial m, MaterialPart part)
     {
         if (!Shapes.TryGetValue(part, out var s)) return null;
-        float speed = s.Speed ?? (m.Speed + s.Add) * s.Mul + s.Extra;
+        float speed = s.Speed ?? m.Mining.Of(s.Kind) * s.Mul + s.Extra;
         int lasts = (int)System.Math.Round(DurabilityOf(m, s.Base) * s.Lasts);
         return new ToolInfo(s.Kind, speed, lasts, DamageOf(m, part), s.Reach, s.Tiered ? m.Tier : 1, s.Form)
         {
+            LeafSpeed = s.Kind == ToolKind.Axe ? m.Mining.Leaves : 0,
             Blow = s.Tiered ? s.Blow with { Level = m.Tier + s.Blow.Level } : s.Blow,
         };
     }

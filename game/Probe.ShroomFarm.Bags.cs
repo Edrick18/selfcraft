@@ -167,7 +167,7 @@ public partial class Probe
             var kind = Shroom(straw == 1 ? "wine_cap" : "shiitake");
             ItemStack live = GrowBags.Water(GrowBags.Plant((ushort)(ItemIds.GrowBag + straw), kind), 1), third = GrowBags.Grow(live, 36 * 60, 18, true, 0), dense = GrowBags.Grow(live, 90 * 60, 18, true, 0);
             ItemStack[] stages = [new((ushort)(ItemIds.GrowBagRaw + straw), 1), new((ushort)(ItemIds.GrowBag + straw), 1), live, third, dense, GrowBags.Grow(live, 96 * 60, 18, true, 0), GrowBags.Grow(live, 96 * 60, 18, true, 0.99)];
-            for (int k = 0; k < 3 * Shelves.ShelfPlaces; k++) // je Brett drei Plätze: oben und unten dieselbe Reihe
+            for (int k = 0; k < 3 * Shelves.ShelfPlaces; k++) // je Brett vier Plätze: oben und unten dieselbe Reihe
                 server.PutInContainerForTest(P(k / Shelves.ShelfPlaces - 1, row, -7), k % Shelves.ShelfPlaces, stages.ElementAtOrDefault(k / Shelves.ShelfPlaces * Shelves.PlacesPerBoard + k % Shelves.PlacesPerBoard));
         }
         await Seconds(0.8);
@@ -180,7 +180,7 @@ public partial class Probe
         var all = Mushrooms.All.SelectMany(k => new[] { ItemIds.GrowBag, (ushort)(ItemIds.GrowBag + 1) }.Where(b => GrowBags.WhyNot(b, k) is null).Select(b => GrowBags.Grow(GrowBags.Water(GrowBags.Plant(b, k), 1), 96 * 60, 18, true, 0.99))).ToArray();
         Note($"{all.Length} Säcke, je Art und Füllung einer");
         for (int k = 0; k < 6 * Shelves.ShelfPlaces; k++) // oben links beginnt es, drei Regale nebeneinander, dann die untere Reihe
-            server.PutInContainerForTest(P(k / 3 % 3 - 1, k < 18 ? 1 : 0, -7), k / 9 % 2 * 3 + k % 3, all.ElementAtOrDefault(k));
+            server.PutInContainerForTest(P(k / 4 % 3 - 1, k < 3 * Shelves.ShelfPlaces ? 1 : 0, -7), k / 12 % 2 * 4 + k % 4, all.ElementAtOrDefault(k));
         await Seconds(0.8);
         for (int x = -1; x <= 1; x++)
         {

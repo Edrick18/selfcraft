@@ -16,13 +16,13 @@ public static partial class Models
         if (tier > 0) return Cabinet(tier);
         return id switch
         {
-            BlockIds.Chest or BlockIds.InputChest or BlockIds.OutputChest => ChestModel(id),
+            _ when MachineFacings.IsStorageBox(id) => TurnTilted(MachineFacings.Facing(id), // gedreht, die schrägen Trogbretter kippen mit
+                MachineFacings.Base(id) == BlockIds.Trough ? TroughModel() : ChestModel(MachineFacings.Base(id))),
             _ when RuinChests.Is(id) => RuinChestModel(id), // Alte Truhen (Models.RuinChests.cs)
             BlockIds.Barrel => BarrelModel(),
             BlockIds.Vessel => WareInBlock(id), // Models.Clayware.cs
             BlockIds.ReedBasket => ReedBasketForm.Value, // Models.ReedBasket.cs
             BlockIds.Henbox => HenboxModel(),
-            BlockIds.Trough => TroughModel(),
             BlockIds.StoragePort => PortBlock(),
             BlockIds.StorageAlarm or BlockIds.StorageAlarmOn => AlarmBlock(id),
             _ => null,
@@ -125,8 +125,18 @@ public static partial class Models
         boxes.Add(new ModelBox(3.5f, 2.6f, 8.6f, 12.5f, 3.1f, 9.2f, straw, RotY: -38, Ox: 8, Oz: 8));
         boxes.Add(new ModelBox(4.5f, 2.3f, 10.8f, 11.5f, 2.8f, 11.4f, straw, RotY: 12, Ox: 8, Oz: 8));
         boxes.Add(new ModelBox(7, 2.2f, 3.5f, 7.6f, 3.3f, 11.5f, straw, RotY: 52, Ox: 8, Oz: 8));
-        return boxes;
+        return Squash(boxes, NestWide, NestHigh); // Vintage Story: 10 breit, keine 4 hoch
     }
+
+    /// <summary>So schmal und flach gegenüber den Maßen oben ist das Legenest, und so flach der Futtertrog.</summary>
+    private const float NestWide = 0.72f, NestHigh = 0.65f, TroughHigh = 0.65f;
+
+    /// <summary>Um die Mitte schmaler und vom Boden aus flacher.</summary>
+    private static List<ModelBox> Squash(IEnumerable<ModelBox> boxes, float wide, float high) => [.. boxes.Select(b => b with
+    {
+        X0 = 8 + (b.X0 - 8) * wide, X1 = 8 + (b.X1 - 8) * wide, Y0 = b.Y0 * high, Y1 = b.Y1 * high, Z0 = 8 + (b.Z0 - 8) * wide, Z1 = 8 + (b.Z1 - 8) * wide,
+        Ox = 8 + (b.Ox - 8) * wide, Oy = b.Oy * high, Oz = 8 + (b.Oz - 8) * wide,
+    })];
 
     /// <summary>Futtertrog: V-förmige Bretterwanne mit Stirnbrettern und Eisenbändern auf einem Gestell mit Querhölzern.</summary>
     private static List<ModelBox> TroughModel()
@@ -155,7 +165,7 @@ public static partial class Models
             boxes.Add(new ModelBox(x, 2.4f, 5, x + 1.4f, 4.6f, 11, board));          // Stirnbretter, unten schmal, oben breit
             boxes.Add(new ModelBox(x, 4.6f, 4.2f, x + 1.4f, 6.4f, 11.8f, board));
         }
-        return boxes;
+        return Squash(boxes, 1, TroughHigh); // Vintage Story: der kleine Trog ist 4 hoch
     }
 
     /// <summary>

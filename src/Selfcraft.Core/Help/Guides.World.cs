@@ -163,7 +163,7 @@ public static partial class Lexicon
                 $"Was am Grund liegt, bleibt {Rules.DroppedItemsSeconds / 60} Minuten dort wie an Land, gefüllte Taschen länger. Wer gleich hinterhertaucht, holt es noch im Sinken ein."),
             P.Heading("Pflanzen am Wasser"),
             P.List(
-                "Rohrkolben und Schilf zeigen dir Süßwasser schon von Weitem. Geschnitten geben sie Schilfhalme für Körbe, Matten und Seile, dazu Trockengras; die Sense mäht mehrere auf einmal.",
+                "Rohrkolben und Schilf zeigen dir Süßwasser schon von Weitem. Geschnitten gibt jede Pflanze einen Schilfhalm für Körbe, Matten und Seile; die Sense mäht mehrere auf einmal.",
                 "Seggen und Froschlöffel wachsen am Rand, mit den Füßen im Wasser. Auch Seggen geben Trockengras.",
                 "Seerosen und Teichrosen wachsen nur auf stillem Wasser, das nicht zu kalt ist.",
                 "Auf Teichen schwimmen Wasserlinsen und Krebsscheren. Sie düngen den Acker mit Stickstoff."),
@@ -172,7 +172,7 @@ public static partial class Lexicon
             P.Heading("Am Boden liegt etwas"),
             P.Table(
                 "Fund|Wo|Was er gibt",
-                "Muscheln|am Meeresstrand|Kalk",
+                "Muscheln|am Meeresstrand|Muscheln, in der Mühle je 2 Kalk",
                 "Kiesel und Geröll|am Ufer und unter Felswänden|Steinbrocken",
                 "Reisighaufen, Äste, Treibholz|im Wald, am Strand|Stöcke",
                 "umgestürzte Stämme|im Wald|Stämme ihrer Holzart, mit der Axt oder dem Beil",

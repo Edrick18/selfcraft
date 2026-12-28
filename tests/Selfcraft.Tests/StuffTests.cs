@@ -237,6 +237,37 @@ public static class StuffTests
     }
 
     [Test]
+    public static void TheRightButtonPicksUpLooseThings()
+    {
+        using var rig = new Rig();
+        var stone = rig.At(2);
+        var stick = rig.At(2, 0, 1);
+        rig.Build((rig.At(2, -1), Soil.Dirt(2)), (rig.At(2, -1, 1), Soil.Dirt(2)), (stone, BlockIds.LooseStones), (stick, BlockIds.LooseSticks));
+        rig.Server.ClearInventoryForTest("Anna");
+        rig.Stand();
+        rig.Client.UseBlock(stone);
+        Assert.Eventually(() => rig.Block(stone) == BlockIds.Air, rig.Pump, "der Stein ist aufgehoben");
+        Assert.Equal(1, rig.Settled(ItemIds.StoneChunk), "und liegt im Inventar");
+        rig.Client.UseBlock(stick, sneak: true);
+        rig.Client.UseBlock(stick);
+        Assert.Eventually(() => rig.Block(stick) == BlockIds.Air, rig.Pump, "der Stock auch");
+        Assert.Equal(1, rig.Settled(ItemIds.Stick), "einer, auch nach dem Klick beim Schleichen");
+    }
+
+    [Test]
+    public static void FlowersStayWhereGrassGivesWayToABlock()
+    {
+        using var rig = new Rig();
+        var flower = rig.At(2);
+        var grass = rig.At(2, 0, 1);
+        rig.Build((rig.At(2, -1), Soil.Dirt(2)), (rig.At(2, -1, 1), Soil.Dirt(2)), (flower, BlockIds.Flower0), (grass, BlockIds.TallGrass));
+        rig.Hold(BlockIds.Planks, 2);
+        rig.Client.RequestPlace(flower);
+        rig.Place(grass, -1, BlockIds.Planks, "im hohen Gras steht der Block");
+        Assert.True(rig.Block(flower) == BlockIds.Flower0 && rig.Settled(BlockIds.Planks) == 1, "die Blume bleibt stehen, ein Brett ist übrig");
+    }
+
+    [Test]
     public static void TheRootIsEmergencyFood()
     {
         Assert.True(Cooking.Single(ItemIds.CattailRoot) == (ItemIds.CookedCattailRoot, 150, 30), "gart wie Fleisch, eins zu eins");

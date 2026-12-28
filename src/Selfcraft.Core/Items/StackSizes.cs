@@ -26,10 +26,11 @@ public static class StackSizes
             BlockIds.Dynamo, BlockIds.Battery, BlockIds.DoorDrive, BlockIds.Transformer, BlockIds.Charger, BlockIds.ShorePost, BlockIds.Fridge, BlockIds.Freezer,
             BlockIds.ClimateUnit, BlockIds.FieldGantry, BlockIds.SolderRobot, Cells.Drive, Cells.Crafter,
             BlockIds.Lathe, BlockIds.CasePress, BlockIds.MillingMachine, BlockIds.MachiningCenter]),
-        (1, [ItemIds.Cart, ItemIds.MineCart, ItemIds.MineLoco, .. Boats.All.Select(b => b.Item), ItemIds.TrawlNet, ItemIds.Sounder, ItemIds.StorageCell, ItemIds.DrillCore, ItemIds.BandLink]),
+        (1, [ItemIds.Cart, ItemIds.MineCart, ItemIds.MineLoco, .. Boats.All.Select(b => b.Item), ItemIds.TrawlNet, ItemIds.Sounder, ItemIds.StorageCell, ItemIds.DrillCore, ItemIds.BandLink,
+            ItemIds.Paddle, ItemIds.Crock]), // Vintage Story: Paddel und gebrannter Steintopf einzeln
 
         // ---------------- Was seinen Inhalt mitträgt ----------------
-        (1, [ItemIds.Crucible, ItemIds.CrucibleMolten, .. Every(Forging.IsPiece), .. Every(id => Barrels.IsBucket(id) && id != ItemIds.Bucket), ItemIds.IceBucket, ItemIds.HerbTeaPot, .. Every(Cooking.IsMeal),
+        (1, [ItemIds.CrucibleMolten, .. Every(Forging.IsPiece), .. Every(id => Barrels.IsBucket(id) && id != ItemIds.Bucket), ItemIds.IceBucket, ItemIds.HerbTeaPot, .. Every(Cooking.IsMeal),
             .. Bags.All.Select(b => b.Id), .. GunParts.All.Where(p => p.Capacity > 0).Select(p => p.Item), .. Every(Wrapping.Is),
             ItemIds.RawPie, ItemIds.Pie, ItemIds.RawCake, ItemIds.Cake, .. IceCream.Mixes, .. IceCream.Ices, .. SpawnItems.Ids.Where(id => SpawnItems.IsCrock(id) || GrowBags.IsLive(id))]),
 
@@ -38,9 +39,10 @@ public static class StackSizes
 
         // ---------------- Sperriges und Werkzeugköpfe ----------------
         (4, [.. Enum.GetValues<FlintHead>().Select(h => (ushort)(ItemIds.FlintHead0 + (int)h)), .. Enum.GetValues<FlintHead>().Select(ItemRegistry.StoneHead), .. Boards.SawMetals.Select(Boards.BladeOf), ItemIds.Bayonet]),
-        (4, [ItemIds.Sail, ItemIds.LargeSail, BlockIds.Windmill, BlockIds.WindmillLarge, BlockIds.WaterWheel, BlockIds.ScoopWheel, ItemIds.Propeller, ItemIds.Paddle, ItemIds.Halter, ItemIds.Antler]),
-        (4, [BlockIds.Vessel, ItemIds.RawVessel, ItemIds.RawCrucible, ItemIds.RawCookingPot, ItemIds.CookingPot, ItemIds.RawCrock, ItemIds.Crock, ItemIds.Bucket, Larder.CopperPan, Larder.BronzePan,
-            BlockIds.SmokePan, ItemIds.CheeseYoung]),
+        (4, [ItemIds.Sail, ItemIds.LargeSail, BlockIds.Windmill, BlockIds.WindmillLarge, BlockIds.WaterWheel, BlockIds.ScoopWheel, ItemIds.Propeller, ItemIds.Halter, ItemIds.Antler]),
+        (4, [BlockIds.Vessel, ItemIds.RawVessel, ItemIds.RawCrucible, ItemIds.Crucible, Larder.CopperPan, Larder.BronzePan, BlockIds.SmokePan, ItemIds.CheeseYoung]),
+        (5, [ItemIds.Bucket]), // Vintage Story: fünf leere Eimer
+        (8, [ItemIds.RawCookingPot, ItemIds.CookingPot, ItemIds.RawCrock]), // Vintage Story: je acht
         (4, [ItemIds.BarrelBlank, ItemIds.ShortBarrelBlank, ItemIds.Flintlock, ItemIds.MatchMechanism, ItemIds.CrossbowTiller, .. GunParts.All.Where(p => p.Capacity == 0).Select(p => p.Item), // Waffenteile
             ItemIds.SteelFrame, ItemIds.GunCylinder, ItemIds.BreakBreech, ItemIds.LeverWorks, ItemIds.TriggerGroup, ItemIds.BoltWorks, ItemIds.PumpWorks, ItemIds.GunReceiver, ItemIds.SelfBreech,
             ItemIds.PistolSlide, ItemIds.RotaryBolt, ItemIds.ModernReceiver]),
@@ -52,19 +54,25 @@ public static class StackSizes
             ItemIds.RawFlowerPot, ItemIds.RawFlowerBowl, Decor.FlowerPot, Decor.FlowerBowl, Decor.Planter, .. TorchHolders.Kinds.Select(k => k.First)]),
         (8, [ItemIds.BowStave, ItemIds.ShapedStave, ItemIds.SeasonedStave, ItemIds.GreenFlatStave, ItemIds.FlatStave, ItemIds.GreenLongStave, ItemIds.LongStave, ItemIds.GluedLimbs, ItemIds.CuredLimbs,
             ItemIds.IronProd, ItemIds.SteelProd, ItemIds.Honeycomb, ItemIds.HiveMagazine, ItemIds.HiveFrame, .. GrowBags.Ids.Where(id => !GrowBags.IsLive(id))]),
-        (8, [ItemIds.Pineapple, ItemIds.Pumpkin, ItemIds.Sandwich, ItemIds.OpenBread, ItemIds.PieSlice, ItemIds.CakeSlice, .. Fishes.All.Select(f => f.Item), // Essen und Heilmittel
-            .. Drinks.All.Select(d => d.Cup).Where(c => c != 0), .. HealingTinctures.All.Select(b => b.Cup).Where(c => c != 0), ItemIds.HerbTea, ItemIds.Poultice, ItemIds.WoundSalve, ItemIds.SterileBandage, ItemIds.GelPad, ItemIds.CoolPad]),
+        (8, [ItemIds.Pineapple, ItemIds.Pumpkin, ItemIds.Sandwich, ItemIds.OpenBread, ItemIds.PieSlice, ItemIds.CakeSlice, // Essen und Heilmittel
+            .. Drinks.All.Select(d => d.Cup).Where(c => c != 0), .. HealingTinctures.All.Select(b => b.Cup).Where(c => c != 0), ItemIds.HerbTea, ItemIds.WoundSalve, ItemIds.SterileBandage, ItemIds.GelPad, ItemIds.CoolPad]),
+        // Rohe Fische nach Größe wie in Vintage Story (fishraw.json); Elritze und die kleinen Rifffische stehen bei 64
+        (8, [Fishes.ItemOf(FishKind.Pike), Fishes.ItemOf(FishKind.Catfish)]),
 
         // ---------------- Stämme, Barren, lange Stangen ----------------
         (16, [.. Every(id => Trees.IsLog(id) || LaidLogs.IsPeeled(id)), BlockIds.SunkenLog, BlockIds.Axle, BlockIds.PowerPole,
             .. Enum.GetValues<Metal>().Select(Metals.Ingot).Where(i => i != 0), ItemIds.BlisterSteel, ItemIds.PigIron, ItemIds.SteelRod, ItemIds.RailProfile, ItemIds.DrillRod,
             ItemIds.Rope, ItemIds.Harpoon, ItemIds.CopperSpinner, ItemIds.BronzeSpinner, ItemIds.BowCam, ItemIds.ControlBoard]),
-        (16, [ItemIds.Spawn, ItemIds.Loaf, ItemIds.Cheese, ItemIds.SmokedCheese, ItemIds.LinenBandage, ItemIds.HoneyBandage, ItemIds.WaxedBandage]),
+        (16, [ItemIds.Spawn, ItemIds.Loaf, ItemIds.Cheese, ItemIds.SmokedCheese, ItemIds.Poultice, // Umschlag: Vintage Story 16
+            .. new[] { FishKind.Carp, FishKind.Salmon, FishKind.Cod, FishKind.Eel, FishKind.Tuna, FishKind.Parrotfish }.Select(Fishes.ItemOf)]),
 
         // ---------------- Halbe Stapel ----------------
         (32, [ItemIds.Firewood, ItemIds.PeatPiece, .. Every(Trees.IsPlanks), ItemIds.BambooStakes, BlockIds.StackedBamboo, .. Nails.NailMetals.Select(Nails.Of), ItemIds.Resin, Lamps.ByKey("candle").First]),
         (32, [ItemIds.Linen, .. Dyes.All.Select(ItemIds.LinenOf), ItemIds.MordantLinen, ItemIds.Sailcloth, ItemIds.Cordage, ItemIds.FlaxString, ItemIds.SinewString, ItemIds.MatchCord,
             ItemIds.Beeswax, ItemIds.WaxSheet, ItemIds.Hide, ItemIds.SoakedHide, ItemIds.ScrapedHide, ItemIds.TannedHide]),
+        (32, [ItemIds.LinenBandage, ItemIds.HoneyBandage, ItemIds.WaxedBandage, // Verbände: Vintage Story 32
+            .. new[] { FishKind.Perch, FishKind.Trout, FishKind.Herring, FishKind.CaveFish, FishKind.Roach, FishKind.Mackerel, FishKind.Flounder, FishKind.Surgeonfish,
+                FishKind.Minnow, FishKind.Butterflyfish, FishKind.Anemonefish }.Select(Fishes.ItemOf)]),
         (32, [ItemIds.Egg, ItemIds.FertileEgg, ItemIds.CookedEgg, ItemIds.Dough, ItemIds.Bread, ItemIds.Quark, ItemIds.Grapes, ItemIds.Soybean, ItemIds.Peanut, ItemIds.HerbYarrow, ItemIds.HerbLavender,
             ItemIds.IceLump, ItemIds.Snow]),
         .. ContentPacks.All.SelectMany(p => p.StackRows()), // Inhaltspakete

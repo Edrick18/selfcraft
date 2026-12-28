@@ -54,18 +54,21 @@ public static partial class Models
         int facing = Doors.Facing(id);
         bool open = Doors.IsOpen(id), upper = Doors.IsUpper(id), crude = Doors.Base(id) == BlockIds.CrudeDoor;
         var (x0, y0, z0, x1, y1, z1) = Doors.Box(facing, open);
-        var leaf = new ModelBox(x0, y0, z0, x1, y1, z1, def.TileSide);
         // Angel an der Ecke, um die das Blatt schwenkt (zu und offen haben sie gemeinsam)
         var (hx, hz) = Doors.Hinge(facing);
         bool alongX = x1 - x0 > z1 - z0;
         float t0 = alongX ? z0 : x0, t1 = alongX ? z1 : x1;
         float hinge = alongX ? hx : hz;
+        // Auf der Fläche am Blockrand steht nichts vor (dort wären es fremde Kacheln): Das Blatt tritt ein Haar zurück, die Beschläge liegen darin
+        const float Flush = 0.08f; // mehr als ein Sechzehntel Pixel, sonst gelten Blatt und Beschlag als dieselbe Ebene
+        float in0 = t0 == 0 ? t0 + Flush : t0, in1 = t1 == 16 ? t1 - Flush : t1;
+        var leaf = alongX ? new ModelBox(x0, y0, in0, x1, y1, in1, def.TileSide) : new ModelBox(in0, y0, z0, in1, y1, z1, def.TileSide);
         var boxes = new List<ModelBox> { leaf };
-        // Stück längs des Blatts von a bis b (ab der Angel gemessen), auf beiden Flächen um d vorstehend (höchstens der Pixel bis zum Blockrand)
+        // Stück längs des Blatts von a bis b (ab der Angel gemessen): innen um d vorstehend, außen bündig mit dem Blockrand
         void Along(float a, float b, float ya, float yb, float d, int tile, int topTile = -1)
         {
             float l0 = hinge == 0 ? a : 16 - b, l1 = hinge == 0 ? b : 16 - a;
-            foreach (var (m0, m1) in new[] { (t0 - d, t0), (t1, t1 + d) }) // nur auf der Fläche, sonst flimmert es mit dem Blatt
+            foreach (var (m0, m1) in new[] { t0 == 0 ? (t0, in0) : (t0 - d, t0), t1 == 16 ? (in1, t1) : (t1, t1 + d) }) // nur auf der Fläche, sonst flimmert es mit dem Blatt
                 boxes.Add(alongX ? new(l0, ya, m0, l1, yb, m1, tile, TopTile: topTile) : new(m0, ya, l0, m1, yb, l1, tile, TopTile: topTile));
         }
         int iron = BlockRegistry.TileAnvilSide, ironTop = BlockRegistry.TileAnvilTop, wood = BlockRegistry.TileLogSide;

@@ -1056,7 +1056,8 @@ public sealed partial class GameClient : IDisposable
     {
         var anvil = PowerNet.HammerAnvil(hammer, World.GetBlock(hammer));
         var item = _anvils.TryGetValue(anvil, out var v) ? v.Item : ItemStack.Empty;
-        return TripHammers.State(Selfcraft.Core.World.Anvils.Is(World.GetBlock(anvil)), item, PieceOn(anvil));
+        bool there = Selfcraft.Core.World.Anvils.Is(World.GetBlock(anvil));
+        return TripHammers.State(there, item, PieceOn(anvil), soft: there && Selfcraft.Core.World.Anvils.Tier(World.GetBlock(anvil)) < Selfcraft.Core.World.Anvils.Bronze);
     }
 
     /// <summary>Rechtsklick auf ein Tier, etwa zum Füttern.</summary>

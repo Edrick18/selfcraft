@@ -100,7 +100,7 @@ public static partial class BlockRegistry
             Cactus(BlockIds.OrganCactus, "organ_cactus", "Orgelkaktus", 2, 16),
             Plant(BlockIds.DryShrub, "dry_shrub", "Dürrer Strauch", ClimateTile.DryShrub, 2, 13),
             Plant(BlockIds.DryGrassTuft, "dry_grass_tuft", "Dürres Grasbüschel", ClimateTile.DryGrass, 3, 9),
-            Plant(BlockIds.SavannaGrass, "savanna_grass", "Savannengras", ClimateTile.SavannaGrass, 1, 16),
+            Plant(BlockIds.SavannaGrass, "savanna_grass", "Savannengras", ClimateTile.SavannaGrass, 1, 16) with { Hardness = 0.25f }, // wie hohes Gras
             Plant(BlockIds.Heather, "heather", "Heidekraut", ClimateTile.Heather, 1, 8),
             Plant(BlockIds.Broom, "broom", "Ginster", ClimateTile.Broom, 1, 16),
             Plant(BlockIds.SilverGrass, "silver_grass", "Silbergras", ClimateTile.SilverGrass, 3, 8),

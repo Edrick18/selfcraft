@@ -113,7 +113,7 @@ public partial class Probe
     private static void Hear(CrowdBoat b, Core.Client.BoatView view, double now)
     {
         double speed = view.Def.Speed * 0.8, spin = speed / b.Radius, yaw = b.Yaw + now * spin;
-        if ((view.Flags & BoatFlags.Sail) == 0) view.Apply(new BoatStateMsg(b.Id, BoatFlags.Sail, (byte)view.Step, (byte)view.Added, 1, 1, 0, [int.MaxValue]));
+        if ((view.Flags & BoatFlags.Sail) == 0) view.Apply(new BoatStateMsg(b.Id, BoatFlags.Sail, (byte)view.Step, (ushort)view.Added, 1, 1, 0, [int.MaxValue]));
         var at = b.Middle + new Vec3d(Math.Cos(yaw) * b.Radius, 0, -Math.Sin(yaw) * b.Radius) with { Y = 0 };
         view.Hear(new BoatMoveMsg(b.Id, at with { Y = view.Position.Y }, (float)Math.IEEERemainder(yaw, 2 * Math.PI), (float)speed, 0, (float)spin,
             view.Def.Drive == BoatDrive.Oars ? (float)Math.Max(0.001, (now / BoatBody.StrokeSeconds + b.Yaw) % 1) : 0, -0.4f));

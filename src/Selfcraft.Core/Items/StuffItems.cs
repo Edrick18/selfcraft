@@ -121,7 +121,8 @@ public static class StuffItems
         ItemIds.Pitch => "Kleber der Steinzeit: Warm ist es zäh, kalt wird es hart. Es hält Klingen am Schaft und macht Fugen dicht",
         ItemIds.CattailRoot => "Roh ist sie zäh und nicht zu essen; auf der Feuerstelle gegart macht sie satt",
         ItemIds.CookedCattailRoot => "Notnahrung aus dem Schlamm: stärkereich und auch im Frühling zu finden, wenn noch nichts reif ist",
-        ItemIds.Compost => "Wie der gemischte Dünger, nur ohne Mist und Knochenmehl: Aus dem Verdorbenen der Vorratskammer wird wieder guter Boden",
+        ItemIds.Compost => "Wie der gemischte Dünger, nur ohne Mist und Knochenmehl: Aus dem Verdorbenen der Vorratskammer wird wieder guter Boden. "
+                           + "16 Kompost in den Ecken, 8 Knochenmehl an den Seiten und 8 Holzkohle in der Mitte geben im Raster einen Block reiche Erde",
         ItemIds.LinseedOil or ItemIds.BucketLinseedOil => "Ein Liter füllt eine Öllampe: Leere Lampe in die Hand und auf das Fass oder die Presse klicken",
         _ => MushroomItems.Use(id),
     };
