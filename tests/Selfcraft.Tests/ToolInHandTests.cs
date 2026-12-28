@@ -126,7 +126,7 @@ public static class ToolInHandTests
         // Spitzhacke: erst hoch ausholen, dann nach unten durchschlagen
         Assert.True(Motion.Hand(SwingStyle.Pick, 0.3f, 0, 0, 0) is { Pitch: > 0.1f, Wrist: > 0.3f }, "Ausholen nach oben");
         float pickHit = Motion.Beats(SwingStyle.Pick).Hit;
-        Assert.True(Motion.Hand(SwingStyle.Pick, pickHit, 0, 0, 0) is { Pitch: < 0, Wrist: < -0.8f, Z: < -0.1f }, "Treffer nach vorn unten");
+        Assert.True(Motion.Hand(SwingStyle.Pick, pickHit, 0, 0, 0) is { Pitch: < 0, Wrist: < -0.4f, Z: < -0.1f }, "Treffer nach vorn unten");
         Assert.True(Motion.Hand(SwingStyle.Pick, pickHit + 0.1f, 0, 0, 0).Wrist > Motion.Hand(SwingStyle.Pick, pickHit, 0, 0, 0).Wrist, "Rückprall");
         Assert.True(Motion.Duration(SwingStyle.Pick) > Motion.Duration(SwingStyle.Slash) + 0.15f, "schweres Gerät schlägt langsamer als ein Messer");
         // Speer: gerade vor, ohne das Handgelenk zu kippen

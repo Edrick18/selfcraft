@@ -49,7 +49,7 @@ public static partial class AnimalFigures
         Vector3 Hide(Vector3 p, Vector3 n)
         {
             float patch = Coat.Noise(p, 10, 4) - 0.5f;
-            var c = Coat.Mix(coat, coat * 1.16f, Coat.Step(0.6f, 1f, n.Y));
+            var c = Coat.Mix(coat, coat * 1.16f, takin ? 0 : Coat.Step(0.6f, 1f, n.Y)); // beim Takin wirkte der helle Rücken wie ein Brett
             c = Coat.Mix(c, dark, Coat.Step(0.52f, 0.38f, p.Y + 0.06f * patch) * (snow ? 0.15f : nubian ? 0 : buck ? 0.5f : 0.3f)); // zum Bauch hin dunkler
             c = Coat.Mix(c, dark, Coat.Step(0.6f, 1f, n.Y) * Coat.Step(0.05f, 0.018f, MathF.Abs(p.X)) * (snow || muskox ? 0 : takin ? 0.55f : 0.75f)); // Aalstrich
             if (snow || takin) return c;
@@ -70,21 +70,22 @@ public static partial class AnimalFigures
         Vector3 Locks(Vector3 c, Vector3 p, Vector3 n, Vector3 flow)
         {
             if (muskox) return Coat.Strands(c, Coat.Mix(coat, pale, 0.34f), p, n, flow, 0.2f);
-            c = Coat.Strands(c, pale, p, n, flow, 0.1f);
-            return Coat.Strands(c, dark, p + new Vector3(0.21f, 0.13f, 0.17f), n, flow, 0.12f);
+            c = Coat.Strands(c, pale, p, n, flow, 0.05f);
+            return Coat.Strands(c, dark, p + new Vector3(0.21f, 0.13f, 0.17f), n, flow, 0.06f);
         }
         Vector3 Body(Vector3 p, Vector3 n)
         {
             var c = Hide(p, n);
             float edge = p.Y - (kid ? 0.405f : 0.365f) - 0.04f * (Coat.Noise(p, 18) - 0.5f);
             if (n.Y < 0.5f && n.Z < 0.5f && (!buck || nubian || alpine) && !heavy) c = Coat.Mix(c, pale, Coat.Step(0.02f, -0.015f, edge) * 0.85f);
-            var flow = new Vector3(0, shaggy ? -1 : -0.6f, shaggy ? 0.4f : 1);
+            var flow = new Vector3(0, shaggy || takin ? -1 : -0.6f, shaggy || takin ? 0.4f : 1);
             if (takin)
             {
                 // goldene Schultern, zum Bauch und zum Hinterviertel dunkler, ein breiter dunkler Streif über den Rücken
                 c = Coat.Mix(c, pale, Coat.Step(0.0f, -0.2f, p.Z) * Coat.Step(0.44f, 0.6f, p.Y) * 0.4f);
                 c = Coat.Mix(c, dark, Coat.Step(0.46f, 0.34f, p.Y) * 0.45f + Coat.Step(0.12f, 0.3f, p.Z) * 0.3f * Coat.Noise(p, 11, 2));
                 c = Coat.Mix(c, dark, Coat.Step(0.55f, 0.9f, n.Y) * Coat.Step(0.075f, 0.03f, MathF.Abs(p.X)) * 0.55f);
+                c = Coat.Mix(c, dark, Coat.Step(0.3f, 0.9f, n.Y) * (0.08f + 0.3f * Coat.Noise(p, 15, 7))); // fleckig statt glatter Deckel
             }
             var fur = Coat.Pelt(c, p, n, flow, shaggy || takin ? 1.3f : 1);
             return heavy ? Locks(fur, p, n, flow) : fur;
@@ -106,26 +107,28 @@ public static partial class AnimalFigures
         }
         else
         {
-            Bar(Joint.Body, new(0, 0.53f, 0.345f), new(0, 0.55f, 0.1f), 0.28f * w, 0.082f, 0.14f, Body); // Kruppe
-            Bar(Joint.Body, new(0, 0.528f, 0.18f), new(0, 0.515f, -0.08f), 0.326f * w, heavy ? 0.11f : 0.085f, 0.195f, Body); // Bauch; bei den Schweren ohne Delle im Rücken
-            Bar(Joint.Body, new(0, 0.512f, -0.02f), new(0, 0.54f, -0.295f), 0.3f * w, 0.1f, 0.17f, Body); // Brust
-            Bar(Joint.Body, new(0, 0.598f, -0.01f), new(0, 0.63f, -0.245f), 0.15f * w, 0.034f, 0.025f, Body); // Widerrist
+            Bar(Joint.Body, new(0, 0.53f, 0.345f), new(0, 0.55f, 0.1f), 0.28f * w, takin ? 0.05f : 0.082f, 0.14f, Body); // Kruppe
+            Bar(Joint.Body, new(0, 0.528f, 0.18f), new(0, 0.515f, -0.08f), 0.326f * w, takin ? 0.065f : heavy ? 0.11f : 0.085f, 0.195f, Body); // Bauch; bei den Schweren ohne Delle im Rücken
+            Bar(Joint.Body, new(0, 0.512f, -0.02f), new(0, 0.54f, -0.295f), 0.3f * w, takin ? 0.06f : 0.1f, 0.17f, Body); // Brust
+            if (!takin) Bar(Joint.Body, new(0, 0.598f, -0.01f), new(0, 0.63f, -0.245f), 0.15f * w, 0.034f, 0.025f, Body); // Widerrist
             Bar(Joint.Body, new(0, 0.495f, -0.265f), new(0, 0.512f, -0.33f), 0.202f * w, 0.088f, 0.095f, Body); // Vorderbrust
             if (snow) Bar(Joint.Body, new(0, 0.6f, 0.12f), new(0, 0.675f, -0.215f), 0.205f * w, 0.036f, 0.04f, Body); // Buckel
             if (muskox) Bar(Joint.Body, new(0, 0.605f, 0.09f), new(0, 0.708f, -0.235f), 0.232f * w, 0.047f, 0.052f, Body); // hoher Buckel
             if (takin)
             {
-                // hoher, breiter Widerrist, der zur Kruppe abfällt
-                Bar(Joint.Body, new(0, 0.598f, 0.13f), new(0, 0.69f, -0.222f), 0.236f * w, 0.047f, 0.05f, Body);
-                Bar(Joint.Body, new(0, 0.682f, -0.07f), new(0, 0.694f, -0.268f), 0.16f * w, 0.027f, 0.03f, Body);
+                // im Querschnitt rund: ein schmaler Grat, der zum hohen Widerrist ansteigt, und schräge Seiten hinab zur Flanke.
+                // Ein breiter flacher Deckel sah aus wie eine Kiste
+                Bar(Joint.Body, new(0, 0.555f, 0.3f), new(0, 0.648f, -0.235f), 0.15f * w, 0.055f, 0.08f, Body);
+                FigureBuilder.Both(s => Bar(Joint.Body, new(s * 0.1f * w, 0.548f, 0.29f), new(s * 0.104f * w, 0.612f, -0.232f), 0.11f * w, 0.035f, 0.07f, Body, s * 0.72f));
+                Bar(Joint.Body, new(0, 0.6f, -0.2f), new(0, 0.55f, -0.33f), 0.23f * w, 0.06f, 0.11f, Body); // fällt zur Brust ab
             }
             // schräge Seiten vom Höcker zur Flanke: sonst sieht der Rücken von vorn aus wie eine offene Kiste
-            if (heavy)
+            if (muskox)
             {
-                FigureBuilder.Both(s => Bar(Joint.Body, new(s * 0.152f, 0.548f, 0.205f), new(s * 0.156f, muskox ? 0.668f : 0.658f, -0.224f), 0.14f, 0.031f, 0.05f, Body, s * 0.62f));
+                FigureBuilder.Both(s => Bar(Joint.Body, new(s * 0.152f, 0.548f, 0.205f), new(s * 0.156f, 0.668f, -0.224f), 0.14f, 0.031f, 0.05f, Body, s * 0.62f));
                 Bar(Joint.Body, new(0, 0.607f, 0.292f), new(0, 0.648f, -0.03f), 0.174f * w, 0.031f, 0.03f, Body); // Rückenwölbung, damit die Mitte nicht einsinkt
                 // der Widerrist fällt schräg zur Brust ab: mit gesenktem Hals stünden dort sonst Stufen
-                Bar(Joint.Body, new(0, muskox ? 0.722f : 0.694f, -0.218f), new(0, 0.566f, -0.338f), 0.222f * w, 0.02f, 0.085f, Body);
+                Bar(Joint.Body, new(0, 0.722f, -0.218f), new(0, 0.566f, -0.338f), 0.222f * w, 0.02f, 0.085f, Body);
             }
         }
 
@@ -244,6 +247,7 @@ public static partial class AnimalFigures
             // Zottelhaar an Kehle, Brust und Bauch und ein kurzer dunkler Kamm im Nacken
             FigureBuilder.Both(s =>
             {
+                b.Fringe(Joint.Body, new(s * 0.166f * w, 0.53f, -0.17f), new(s * 0.166f * w, 0.53f, 0.3f), new(s * 0.12f, -1, 0.15f), 0.1f, Body, 0.75f); // Zotteln an der Flanke
                 b.Fringe(Joint.Neck, new(s * 0.052f, 0.562f, -0.345f), new(s * 0.05f, 0.672f, -0.41f), new(0, -1, -0.15f), 0.095f, Neck, 0.85f);
                 b.Fringe(Joint.Body, new(s * 0.068f, 0.415f, -0.322f), new(s * 0.14f, 0.374f, -0.218f), new(0, -1, 0), 0.08f, Body, 0.85f);
                 b.Fringe(Joint.Body, new(s * 0.17f, 0.352f, -0.07f), new(s * 0.17f, 0.357f, 0.17f), new(0, -1, 0), 0.058f, Body, 0.8f);

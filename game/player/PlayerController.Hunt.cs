@@ -128,14 +128,14 @@ public partial class PlayerController
         _repeating = false;
     }
 
-    /// <summary>Verschiebung und Drehung des Arms beim Ausholen mit dem Speer: Faust hoch, die Spitze kippt nach vorn zum Ziel.</summary>
+    /// <summary>Verschiebung und Drehung des Arms beim Ausholen mit dem Speer: Faust hoch und zurück, die Spitze bleibt aufs Ziel gerichtet.</summary>
     private (Vector3 Move, Vector3 Turn, float Wrist) DrawPose(double delta)
     {
         _drawBlend = Mathf.MoveToward((float)_drawBlend, _drawing != 0 ? 0.35f + 0.65f * (float)DrawProgress : 0f, (float)delta * 5);
         float k = (float)_drawBlend;
         if (HoldsRod) return RodPose();
         if (Hunting.IsSpear(_client.Inventory.SelectedStack.Id))
-            return (new Vector3(0, 0.12f, -0.05f) * k, new Vector3(0.2f, -0.05f, 0) * k, -0.85f * k);
+            return (new Vector3(0, 0.16f, 0.08f) * k, new Vector3(0.12f, -0.05f, 0) * k, -0.1f * k);
         return (Vector3.Zero, Vector3.Zero, 0);
     }
 }

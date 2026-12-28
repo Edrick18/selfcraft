@@ -58,24 +58,29 @@ public static class Motion
         _ => StyleOf(tool?.Kind),
     };
 
-    /// <summary>Wie ein bestimmtes Werkzeug in der Faust steht (lange, breite und neue Formen anders als ihre Art).</summary>
+    /// <summary>
+    /// Wie ein bestimmtes Werkzeug in der Faust steht (lange, breite und neue Formen anders als ihre Art). Gehalten wird wie beim Benutzen
+    /// (Vorbild Vintage Story): Schneide, Spitze und Schlagfläche zeigen nach vorn zum Ziel, nicht quer zur Kamera. Yaw nahe π/2 heißt
+    /// „Schneide nach vorn“, ein negatives Pitch neigt den Stiel nach vorn.
+    /// </summary>
     public static HoldPose Hold(ToolInfo tool) => tool.Form switch
     {
-        ToolForm.Longsword => new(-0.45f, 2.85f, 0.35f, 0.47f),
-        ToolForm.Sledge => new(-0.45f, 2.7f, 0.22f, 0.4f),
-        ToolForm.Sickle => new(-0.35f, 2.95f, 0.15f, 0.34f),
-        ToolForm.Saw => new(-0.7f, 2.9f, 0.2f, 0.4f),
-        ToolForm.Drill => new(-0.9f, 0.35f, 0.15f, 0.36f),
+        ToolForm.Longsword => new(-0.7f, 1.95f, 0.3f, 0.47f),
+        ToolForm.Sledge => new(-0.65f, 1.9f, 0.2f, 0.4f),
+        ToolForm.Cleaver => new(-0.85f, 1.9f, 0.25f),
+        ToolForm.Sickle => new(-1.1f, 2.9f, 0.15f, 0.34f), // Klinge flach zur Mitte
+        ToolForm.Saw => new(-1.0f, 1.85f, 0.15f, 0.4f),
+        ToolForm.Drill => new(-1.15f, 0.35f, 0.15f, 0.36f),
         // Elektrowerkzeuge liegen in der Faust: die Spitze nach vorn, 26° zur Mitte und 13° nach oben, sodass man Rücken und linke Seite sieht (vorläufig)
         ToolForm.PowerDrill => new(-1.067f, 2.640f, 1.086f, 0.5f),
         ToolForm.Chainsaw => new(-1.067f, 2.640f, 1.086f, 0.54f),
-        ToolForm.Mace => new(-0.45f, 2.7f, 0.22f, 0.38f),
-        ToolForm.BattleAxe => new(-0.45f, 2.75f, 0.25f, 0.41f),
-        ToolForm.WarPick => new(-0.45f, 2.7f, 0.22f, 0.41f),
-        // Stangenwaffen und Zweihandaxt: groß und steil, damit man ihre Länge sieht, neben dem Fadenkreuz
-        ToolForm.Halberd => new(-0.3f, 2.75f, 0.16f, 0.58f),
-        ToolForm.GreatAxe => new(-0.35f, 2.75f, 0.18f, 0.5f),
-        ToolForm.Pike => new(-0.4f, 2.75f, 0.22f, 0.78f),
+        ToolForm.Mace => new(-0.65f, 1.9f, 0.2f, 0.38f),
+        ToolForm.BattleAxe => new(-0.65f, 2.05f, 0.2f, 0.41f),
+        ToolForm.WarPick => new(-0.65f, 1.9f, 0.2f, 0.41f),
+        // Stangenwaffen und Zweihandaxt: groß, damit man ihre Länge sieht, neben dem Fadenkreuz; die Pike liegt zum Stoß fast waagerecht
+        ToolForm.Halberd => new(-0.65f, 2.0f, 0.05f, 0.58f),
+        ToolForm.GreatAxe => new(-0.6f, 2.05f, 0.1f, 0.5f),
+        ToolForm.Pike => new(-1.3f, 1.9f, 0.1f, 0.78f),
         _ => Hold(tool.Kind),
     };
 
@@ -85,19 +90,28 @@ public static class Motion
     /// <summary>Wie das Werkzeug in der Faust steht.</summary>
     public static HoldPose Hold(ToolKind kind) => kind switch
     {
-        ToolKind.Shovel or Content.WeatherPack.ShovelKind => new(-0.35f, 0.15f, 0.34f, 0.4f), // Blatt zeigt zur Kamera, nach vorn geneigt
-        ToolKind.Spear => new(-0.6f, 2.6f, 0.28f, 0.5f),   // lang: größer, die Spitze ragt weit ins Bild
-        ToolKind.Tongs => new(-0.8f, 0.3f, 0.25f),
-        ToolKind.Sword => new(-0.45f, 2.85f, 0.35f, 0.41f),
-        ToolKind.Knife => new(-0.45f, 2.85f, 0.3f),
-        ToolKind.Chisel => new(-0.6f, 0.4f, 0.25f),
-        ToolKind.Scythe => new(-0.35f, 2.95f, 0.15f, 0.4f), // Klinge zur Mitte
-        ToolKind.Saw => new(-0.7f, 2.9f, 0.2f, 0.4f), // nach vorn geneigt, die Zähne zur Mitte
+        ToolKind.Axe => new(-0.7f, 2.2f, 0.22f),
+        ToolKind.Pickaxe or Content.OreIds.ProspectingPick => new(-0.7f, 2.15f, 0.22f),
+        ToolKind.Hoe => new(-0.8f, 2.1f, 0.22f),
+        ToolKind.Hammer or ToolKind.GeoHammer => new(-0.65f, 2.15f, 0.22f),
+        ToolKind.Shovel or Content.WeatherPack.ShovelKind => new(-0.95f, 0.15f, 0.15f, 0.42f), // nach vorn gestreckt, das Blatt von oben
+        ToolKind.Spear => new(-1.25f, 1.9f, 0.1f, 0.5f),   // zum Stoß nach vorn, die Spitze zum Ziel
+        ToolKind.Tongs => new(-1.15f, 0.3f, 0.2f),
+        ToolKind.Sword => new(-0.7f, 1.95f, 0.3f, 0.41f),
+        ToolKind.Knife => new(-1.05f, 1.9f, 0.25f),
+        ToolKind.Chisel => new(-1.2f, 1.57f, 0.2f),
+        ToolKind.Scythe => new(-1.15f, 3.14f, 0, 0.4f),    // Stiel nach vorn, das Blatt flach nach links
+        ToolKind.Saw => new(-1.1f, 1.75f, 0.15f, 0.4f),    // nach vorn, die Zähne nach unten
         ToolKind.FireStarter => new(-0.2f, 0.4f, 0.15f),
-        ToolKind.Bow => new(-0.15f, 2.6f, 0.35f, 0.4f),    // schräg im Profil: Bügel und Sehne sind zu sehen
+        ToolKind.Bow => new(-0.1f, -2.3f, 0.4f, 0.46f),   // schräg gehalten, die Sehne zum Spieler
         ToolKind.Rammer => new(-1.05f, 0.5f, 0.42f, 0.5f), // der Klotz zeigt nach vorn zur Wand
-        ToolKind.Crossbow => new(-1.0f, 2.9f, 0.3f, 0.36f), // ungeladen: nach vorn geneigt, die Arme quer
-        _ => new(-0.45f, 2.7f, 0.22f),                  // Kopf oben, Schneide nach links: das Profil ist zu sehen
+        ToolKind.Crossbow => new(-1.3f, 3.0f, 0.2f, 0.36f), // ungeladen: nach vorn, die Arme quer
+        ToolKind.Needle or ToolKind.BenchTool => new(-1.05f, 0.4f, 0.2f),
+        Content.ToolItems.ShearsKind or Content.ToolItems.WrenchKind => new(-1.05f, 0.35f, 0.2f),
+        Content.ToolItems.GrunterKind => new(-0.6f, 2.7f, 0.22f), // ein Stab, den man in den Boden stößt
+        Content.WritingIds.SieveKind => new(-1.35f, 0.1f, 0.15f), // flach wie beim Schütteln
+        ToolKind.None => new(-1.0f, 0.35f, 0.15f),          // Kescher: der Reif liegt flach nach vorn
+        _ => new(-0.75f, 1.9f, 0.22f),
     };
 
     /// <summary>
@@ -120,20 +134,20 @@ public static class Motion
         (HandPose Back, HandPose Hit) keys = style switch
         {
             // flach genug, dass das Werkzeug auch beim Treffer im Bild bleibt
-            SwingStyle.Chop => (new(0.04f, 0.02f, 0.02f, 0.12f, -0.2f, -0.45f, 0.3f), new(-0.15f, 0.09f, -0.1f, -0.06f, 0.3f, 0.45f, -0.75f)),
-            SwingStyle.Pick => (new(0, 0.03f, 0.03f, 0.16f, -0.05f, 0, 0.4f), new(-0.1f, 0.11f, -0.13f, -0.08f, 0.16f, 0, -0.95f)),
-            SwingStyle.Dig => (new(0, 0.03f, 0.1f, 0.05f, -0.05f, 0, 0.2f), new(-0.1f, 0.09f, -0.2f, -0.08f, 0.18f, 0, -0.5f)),
-            SwingStyle.Pull => (new(-0.02f, 0.05f, -0.14f, 0.1f, 0.1f, 0, 0.1f), new(-0.07f, 0.07f, 0.05f, -0.08f, 0.14f, 0, -0.7f)),
+            SwingStyle.Chop => (new(0.04f, 0.02f, 0.02f, 0.12f, -0.2f, -0.45f, 0.3f), new(-0.15f, 0.11f, -0.1f, -0.06f, 0.3f, 0.45f, -0.35f)),
+            SwingStyle.Pick => (new(0, 0.03f, 0.03f, 0.16f, -0.05f, 0, 0.4f), new(-0.1f, 0.13f, -0.13f, -0.08f, 0.16f, 0, -0.45f)),
+            SwingStyle.Dig => (new(0, 0.03f, 0.1f, 0.05f, -0.05f, 0, 0.3f), new(-0.1f, 0.13f, -0.2f, -0.04f, 0.18f, 0, -0.2f)),
+            SwingStyle.Pull => (new(-0.02f, 0.05f, -0.14f, 0.1f, 0.1f, 0, 0.1f), new(-0.07f, 0.1f, 0.05f, -0.06f, 0.14f, 0, -0.35f)),
             SwingStyle.Slash => (new(0.05f, 0.02f, 0.02f, 0.05f, -0.2f, -0.5f, 0.1f), new(-0.12f, 0.08f, -0.1f, -0.02f, 0.35f, 0.7f, -0.4f)),
-            SwingStyle.Reap => (new(0.07f, 0.02f, 0.03f, 0, -0.3f, -0.3f, 0), new(-0.18f, 0.07f, -0.08f, -0.04f, 0.45f, 0.4f, -0.3f)),
+            SwingStyle.Reap => (new(0.07f, 0.02f, 0.03f, 0, -0.3f, -0.3f, 0), new(-0.18f, 0.09f, -0.08f, -0.02f, 0.45f, 0.4f, -0.1f)),
             SwingStyle.Thrust => (new(0.02f, 0.02f, 0.17f, 0.03f, -0.05f, 0, 0.05f), new(-0.1f, 0.03f, -0.28f, -0.05f, 0.14f, 0, -0.18f)),
-            SwingStyle.Hammer => (new(0.02f, 0.03f, 0.02f, 0.14f, -0.05f, 0, 0.35f), new(-0.1f, 0.08f, -0.09f, -0.08f, 0.2f, 0, -0.75f)),
+            SwingStyle.Hammer => (new(0.02f, 0.03f, 0.02f, 0.14f, -0.05f, 0, 0.35f), new(-0.1f, 0.1f, -0.09f, -0.08f, 0.2f, 0, -0.45f)),
             // Stampfer: zu sich heran und gerade in die Wand stoßen
             SwingStyle.Ram => (new(0.03f, 0.03f, 0.16f, 0.1f, -0.06f, 0, 0.12f), new(-0.12f, 0.07f, -0.24f, -0.06f, 0.16f, 0, -0.3f)),
             // Schlagstein: kurz anheben und vor sich auf das Stück am Boden schlagen
             SwingStyle.Knap => (new(0, 0.07f, 0.02f, 0.14f, -0.02f, 0, 0.12f), new(-0.2f, -0.01f, -0.17f, -0.14f, 0.2f, 0, -0.3f)),
             // beidhändig: weit nach oben rechts ausholen und quer durchziehen (das Handgelenk kaum zurück, sonst steht der Kopf vor der Nase)
-            SwingStyle.Cleave => (new(0.05f, 0.06f, -0.06f, 0.22f, -0.14f, -0.35f, 0.15f), new(-0.15f, 0.1f, -0.1f, -0.08f, 0.28f, 0.45f, -0.85f)),
+            SwingStyle.Cleave => (new(0.05f, 0.06f, -0.06f, 0.22f, -0.14f, -0.35f, 0.15f), new(-0.15f, 0.11f, -0.1f, -0.08f, 0.28f, 0.45f, -0.5f)),
             _ => default,
         };
         if (style == SwingStyle.Drill) // Feuerbohrer: hin und her reiben

@@ -240,6 +240,7 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(RulesLive))) await RulesLive(s);
             if (s.Server is not null && Want(nameof(ClayArmorAndPan))) await ClayArmorAndPan(s);
             if (s.Server is not null && Want(nameof(ToolsInHand))) await ToolsInHand(s);
+            if (s.Server is not null && Only is not null && Want(nameof(HoldPoses))) await HoldPoses(s);
             if (s.Server is not null && Want(nameof(Mills))) await Mills(s);
             if (s.Server is not null && Want(nameof(Kitchen))) await Kitchen(s);
             if (s.Server is not null && Want(nameof(Oven))) await Oven(s);

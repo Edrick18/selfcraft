@@ -769,7 +769,7 @@ public static class AnglingTests
         var spot = g.Feet.Offset(PondFrom + 1, -PondDepth, 0);
         g.Server.SetBlocks((spot, (ushort)(BlockIds.FishTrapWet + 1)));
         g.Server.PutInContainerForTest(spot, Angling.TrapBaitSlot, new ItemStack(ItemIds.Worm, 6));
-        g.Server.AirTemperatureForTest = -25;
+        g.Server.AirTemperatureForTest = -35; // Alse, Döbel und Silberlachs halten noch -25 Grad aus
         g.Server.AgeTrapForTest(spot, 1);
         g.Server.AgeTrapForTest(spot, 200);
         Assert.True(g.Server.TrapForTest(spot)[1].IsEmpty, "zu kalt für alle");

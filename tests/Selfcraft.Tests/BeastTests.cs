@@ -575,16 +575,16 @@ public static class BeastTests
     {
         foreach (var kind in Enum.GetValues<EntityKind>())
         {
-            bool living = Creatures.TryGet(kind) is not null, beast = living || Remains.Is(kind);
+            bool living = Creatures.TryGet(kind) is not null, beast = living || Remains.Is(kind), breeds = beast || kind == EntityKind.Butterfly; // beim Falter steht hier die Art
             for (int breed = 0; breed < 4; breed++)
                 foreach (var mood in Enum.GetValues<Mood>())
                 {
-                    int look = beast ? BeastLook.Pack((byte)breed, mood) : breed * 0x01000100 + (int)mood * 7;
+                    int look = breeds ? BeastLook.Pack((byte)breed, mood) : breed * 0x01000100 + (int)mood * 7;
                     var sent = new EntitySpawnMsg(77, kind, new Vec3d(1, 2, 3), 0.5f, 3, 129, look);
                     var got = (EntitySpawnMsg)Protocol.Decode(Protocol.Encode(sent)[4..]);
                     Assert.Equal(sent, got, $"{kind}");
                     var e = new ClientEntity(got.Id, got.Kind, got.Position, got.Yaw, got.ItemId, got.Count, got.Look);
-                    Assert.True(e.Breed == (beast ? breed : 0) && e.Mood == (living ? mood : Mood.Calm), $"{kind}: Rasse {e.Breed}, {e.Mood}");
+                    Assert.True(e.Breed == (breeds ? breed : 0) && e.Mood == (living ? mood : Mood.Calm), $"{kind}: Rasse {e.Breed}, {e.Mood}");
                     if (!beast) Assert.True(HeldLook.Extra(e.Item) == HeldLook.Extra(HeldLook.Stack(3, look)), $"{kind}: das Aussehen des Gegenstands bleibt");
                 }
             if (beast) Assert.Equal(new EntityMoodMsg(5, Mood.Threat), (EntityMoodMsg)Protocol.Decode(Protocol.Encode(new EntityMoodMsg(5, Mood.Threat))[4..]), "Stimmung");
@@ -600,7 +600,7 @@ public static class BeastTests
         Run(f =>
         {
             int i = 0;
-            Vec3d Spot() => f.At(-30 + i % 12 * 5, -30 + i++ / 12 * 5);
+            Vec3d Spot() => f.At(-30 + i % 16 * 4, -30 + i++ / 16 * 4); // alle in Sichtweite: Dinge sieht man bis 64 Blöcke weit
             foreach (var def in Creatures.All)
                 for (byte breed = 0; breed < Breeds.Count(def.Kind); breed++)
                     foreach (byte variant in Livestock.Is(def.Kind) ? new byte[] { 0, 1, 2, 3 } : [0])
