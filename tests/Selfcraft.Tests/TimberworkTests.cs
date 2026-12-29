@@ -79,6 +79,20 @@ public static class TimberworkTests
     }
 
     [Test]
+    public static void WhatStandsOnAFallingTableFallsToo()
+    {
+        using var rig = OnFloor();
+        ushort table = TimberworkPack.TableId(0);
+        rig.Build((rig.At(2, -1), BlockIds.Planks), (rig.At(2), table));
+        rig.Hold(Lamps.Candle, 1);
+        rig.Place(rig.At(2, 1), Top, Lamps.Candle, "die Kerze auf dem Marmortisch");
+        rig.Client.RequestBreak(rig.At(2, -1));
+        Assert.Eventually(() => rig.Block(rig.At(2)) == BlockIds.Air, rig.Pump, "ohne Boden fällt der Tisch");
+        Assert.Eventually(() => rig.Block(rig.At(2, 1)) == BlockIds.Air, rig.Pump, "und die Kerze mit ihm");
+        Assert.Eventually(() => rig.Total(Lamps.Candle) == 1, rig.Pump, "sie kommt zurück");
+    }
+
+    [Test]
     public static void ThePinkChairSeats()
     {
         using var rig = OnFloor();

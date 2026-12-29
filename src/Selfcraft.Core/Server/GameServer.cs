@@ -1106,6 +1106,7 @@ public sealed partial class GameServer : IDisposable
         ok = ok && (still || light || Content.TimberworkPack.IsBanner(stack.Id) || !BlockRegistry.Get(stack.Id).NeedsSupport || Chiseled.Supports(_world, pos.Offset(0, -1, 0)) || Waterlife.Is(stack.Id) || Waterlife.IsAfloat(stack.Id) || Rails.Is(stack.Id) && Rails.Carries(_world, pos.Offset(0, -1, 0)));
         ok = ok && (!DyeItems.IsPicked(stack.Id) && !Content.WildFlowers.Is(stack.Id) || Soil.CanPlant(_world.GetBlock(pos.Offset(0, -1, 0)))); // gepflückte Blumen wachsen nur auf Erde und Gras
         ok = ok && (!TreeSeeds.IsSapling(stack.Id) || Soil.CanPlant(_world.GetBlock(pos.Offset(0, -1, 0)))); // Setzlinge ebenso
+        ok = ok && (stack.Id != Content.FloraIds.Papyrus || !BlockRegistry.IsLiquid(current)); // Paket Flora: im Wasser stünde er in einem trockenen Loch
         if (ok && still && ContainerRules.KindOf(_world.GetBlock(pos.Offset(0, -1, 0))) != ContainerKind.Campfire)
         {
             s.Conn.Send(new ChatMsg(ChatKind.Reply, $"Die {ContainerRules.Title(ContainerRules.KindOf(stack.Id))} gehört auf eine Feuerstelle."));
@@ -1259,6 +1260,8 @@ public sealed partial class GameServer : IDisposable
         if (PowerNet.IsTransmission(id)) id = PowerNet.TransmissionFor(_world, pos, PowerNet.Transmission(PowerNet.FlatAxis(s.Yaw), false));
         if (Paths.IsWood(id)) id = Paths.Turned(id, Doors.FacingFromYaw(s.Yaw)); // Paket Weather: die Bohlen quer zum Blick
         if (rungFacing is { } wall) id = Ladders.MakeFrom(id, wall);
+        // Paket Flora: gesetzt ist Papyrus erst der Wurzelstock. Gleich ausgewachsen gäbe Setzen, Schneiden, Ausgraben endlos Halme
+        if (id == Content.FloraIds.Papyrus) id = Content.FloraIds.PapyrusCut;
         _world.SetByPlayer(pos, id);
         BroadcastBlock(pos, id);
         EmitPlaced(pos, id);

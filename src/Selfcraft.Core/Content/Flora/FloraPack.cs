@@ -156,7 +156,7 @@ public sealed partial class FloraPack : ContentPack
     public override string? Uses(ushort id) =>
         FloraIds.IsShell(id) ? "Als Schmuck hinlegen oder in der Handmühle zu 2 Kalk mahlen"
         : id == FloraIds.WildVine ? "Drei nebeneinander geben ein Seil; an Wände hängen"
-        : id == FloraIds.Papyrus ? "Ans Ufer setzen; geschnitten gibt er Halme zum Flechten und wächst nach"
+        : id == FloraIds.Papyrus ? "Ans Ufer setzen, dort treibt er erst aus; geschnitten gibt er Halme zum Flechten und wächst nach"
         : null;
 
     public override IEnumerable<LexiconPage> Pages() => [FloraPages.Plants()];

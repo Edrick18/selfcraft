@@ -10,8 +10,8 @@ Am Meeresstrand, weiße auch an kühlen Küsten; Rechtsklick hebt sie auf
 	On sea beaches, white ones also on cool coasts; right-click to pick it up
 An Stämmen und im Laub feuchter, warmer Wälder (ab 15 °C)
 	On trunks and in the leaves of damp, warm forests (15 °C and up)
-Ans Ufer setzen; geschnitten gibt er Halme zum Flechten und wächst nach
-	Plant it on a bank; cut, it gives reeds for weaving and grows back
+Ans Ufer setzen, dort treibt er erst aus; geschnitten gibt er Halme zum Flechten und wächst nach
+	Plant it on a bank, where it has to sprout first; cut, it gives reeds for weaving and grows back
 Baumfarne stehen in feucht-heißen Wäldern; gefällt geben sie Feuerholz.
 	Tree ferns grow in hot, humid forests; felled, they give firewood.
 Baumfarnkrone

@@ -61,8 +61,10 @@ public sealed partial class GameServer
     }
 
     /// <summary>Nach jedem Entfernen: Wandbanner und Tapeten an dieser Stelle fallen ab.</summary>
-    private void TimberRemoved(BlockPos pos)
+    private void TimberRemoved(BlockPos pos, ushort removed)
     {
+        // Auch wenn Tisch oder Stuhl selbst fällt: was darauf stand, hat keinen Halt mehr
+        if (TimberworkPack.IsTable(removed) || TimberworkPack.IsChair(removed)) DropStanding(pos, removed);
         for (int facing = 0; facing < 4; facing++)
         {
             var (x, z) = Facings.Dir(facing);

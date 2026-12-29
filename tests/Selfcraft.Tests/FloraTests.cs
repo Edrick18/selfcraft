@@ -198,4 +198,35 @@ public static class FloraTests
         rig.Client.RequestBreak(rig.At(1, 1, 2));
         Assert.Eventually(() => rig.Block(high) == BlockIds.Air && rig.Block(low) == BlockIds.Air, rig.Pump, "ohne Wand fallen beide");
     }
+
+    [Test]
+    public static void PlantedPapyrusHasToSproutFirst()
+    {
+        using var rig = new Rig();
+        var plant = rig.At(2);
+        var pool = rig.At(2, 0, 2);
+        rig.Build((rig.At(2, -1), Soil.Dirt(2)), (rig.At(2, -1, 2), Soil.Dirt(2)), (rig.At(2, 0, 1), BlockIds.Stone), (rig.At(1, 0, 2), BlockIds.Stone),
+            (rig.At(3, 0, 2), BlockIds.Stone), (rig.At(2, 0, 3), BlockIds.Stone), (pool, BlockIds.Water));
+        rig.Hold(FloraIds.Papyrus, 2);
+        rig.Place(plant, 2, FloraIds.PapyrusCut, "gesetzt erst als Wurzelstock, sonst gäbe Setzen, Schneiden, Ausgraben endlos Halme");
+        Assert.True(rig.Server.BlockTimerHoursLeftForTest(plant) is > 125 and <= 132, "treibt erst aus");
+
+        // ins Wasser gesetzt stünde er in einem trockenen Loch
+        rig.Client.RequestPlace(pool, 2);
+        Assert.Equal(1, rig.Settled(FloraIds.Papyrus), "er bleibt in der Hand");
+        Assert.Equal(BlockIds.Water, rig.Block(pool), "das Wasser bleibt");
+
+        rig.Client.RequestBreak(plant);
+        Assert.Eventually(() => rig.Block(plant) == BlockIds.Air, rig.Pump, "ausgegraben");
+        Assert.Equal(2, rig.Settled(FloraIds.Papyrus), "die Pflanze kommt zurück");
+        Assert.Equal(0, rig.Total(ItemIds.ReedStalk), "aber noch kein Halm");
+    }
+
+    [Test]
+    public static void CactiOfThePackDoNotBurn()
+    {
+        foreach (ushort id in new[] { FloraIds.SaguaroStem, FloraIds.SaguaroRipe, FloraIds.SilverTorch })
+            Assert.True(!Blazes.Burnable(id), BlockRegistry.Get(id).Name + " ist saftig wie die übrigen Kakteen");
+        Assert.True(Blazes.Burnable(FloraIds.TreeFernTrunk), "der Baumfarn ist Holz");
+    }
 }
