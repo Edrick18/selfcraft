@@ -51,6 +51,7 @@ public static class TemplateTests
     [
         (ItemIds.RawCup, 60), (ItemIds.RawFlowerBowl, 228), (Selfcraft.Core.Content.GlazeIds.RawTileBlue, 168), (Selfcraft.Core.Content.GlazeIds.RawTileFire, 168), (Metals.RawMold(MoldShape.Pot), 444), (Metals.RawMold(MoldShape.Gear), 412),
         (Metals.RawMold(MoldShape.Pipe), 324), (Metals.RawMold(MoldShape.Pane), 218), (Metals.RawMold(MoldShape.Ball), 224), (Metals.RawMold(MoldShape.Knife), 273), (ItemIds.RawRoofTile, 128),
+        (Selfcraft.Core.Content.DecoRoofIds.RawFire, 128), // dieselbe Vorlage, aus Feuerton geformt
         (Stowage.RawJug, 180), // selbst geformt, mit Henkel und Ausguss; so viele Würfel wie der Krug in Vintage Story
         (Selfcraft.Core.Content.WaterCans.Raw, 233), // selbst geformt, mit Tülle und Henkel (Paket Water)
         (Metals.RawMold(MoldShape.GeoHammer), 354), // Vintage Story hat keine Form für den Geologenhammer: Platte wie die Werkzeugformen

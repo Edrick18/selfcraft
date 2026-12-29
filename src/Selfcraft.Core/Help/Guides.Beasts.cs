@@ -161,7 +161,7 @@ public static partial class Lexicon
                 $"Steinböcke, Schraubenziegen und Schneeziegen fliehen bergauf und springen {snow.Climbs} Blöcke hohe Felsstufen hinauf. Ein Wolf kommt dort nicht nach.",
                 "Mauern und Zäune halten sie auf wie andere Ziegen. Eingesperrte klettern auch nicht aus einer Grube.",
                 $"Die Schneeziege rennt nicht weg. Sie geht langsam beiseite, droht ab {snow.Near:0} Blöcken und stößt ab {snow.ChargesAt:0}.",
-                $"Moschusochsen weichen aus. Mit Kälbern oder gegen Wölfe stellen sich die Großen im Ring auf, sobald du näher als {Temper.RingAt:0} Blöcke kommst. Der Bulle stößt ab {muskox.Bull!.ChargesAt:0} Blöcken.",
+                $"Moschusochsen fliehen, sobald du näher als {muskox.FleesAt:0} Blöcke kommst. Triffst du einen, wehrt sich nur der Bulle, und der in der Hälfte der Fälle; beim Goldtakin ist es genauso.",
                 "Der Goldtakin ist groß und schwer, klettert aber wie ein Steinbock und flieht bergauf."),
             P.See("guide:tiere", "guide:herden", "guide:bogenbau", "guide:jagd"),
         ], []);

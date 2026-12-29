@@ -334,7 +334,7 @@ public static partial class AnimalFigures
         else if (elk) { if (stag) ElkAntlers(b, H, Horn); }
         else if (stag && !water || rein && !fawn) Antlers(b, breed, stag, H, Horn);
 
-        float bend = fawn ? 0.75f : moose ? 1.3f : 1.05f, sag = moose ? 0.16f : 0.1f;
+        float bend = fawn ? 0.75f : moose ? 1.3f : 1.05f, sag = moose ? 0.16f : marsh ? 0.17f : 0.1f; // der hochbeinige Sumpfhirsch käme sonst nicht an den Boden
         return b.Build(new Gait(GaitKind.Walker)
         {
             LegLength = 0.8f * legs, Stride = 1.15f * legs, Graze = (Lowered(neck, poll, Grown(H(nose.X, nose.Y - 0.05f, nose.Z)), bend, sag), bend), GrazeDrop = sag,

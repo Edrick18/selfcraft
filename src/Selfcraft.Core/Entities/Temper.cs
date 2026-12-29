@@ -213,12 +213,10 @@ public static class Temper
     private static readonly TemperDef Ibex = Goat with { Breed = Breeds.AlpineIbex, Uphill = true, Climbs = 3 };
     private static readonly TemperDef SnowGoat = Ibex with { Breed = Breeds.SnowGoat, AvoidsAt = 12, FleesAt = 0, Near = 7, ChargesAt = 4, ThreatSeconds = 2, StareSeconds = 5 };
 
-    // Moschusochse: flieht kaum, die Herde schließt sich um die Kälber; der Bulle stößt (goat-adult.json: aggressiveondamage, Männchen 50 %)
-    private static readonly TemperDef Muskox = new(EntityKind.Goat, Breeds.Muskox)
-    {
-        Grazer = true, Notice = 18, AvoidsAt = 8, StareSeconds = 5, YoungRange = 5, FightsForYoung = true, AtBay = 4, ThreatSeconds = 2, Rings = true, FleesWhenHit = 0.5, BreaksAt = 0.4,
-    };
-    private static readonly TemperDef Takin = Goat with { Breed = Breeds.Takin, Uphill = true, FleesAt = 8, FleesWhenHit = 0.5, BreaksAt = 0.4 };
+    // Moschusochse und Takin sind in Vintage Story Ziegen (goat-adult.json): Sie fliehen bei Annäherung (fleeentity, Moschusochse ab 16, sonst 12 Blöcke);
+    // nach einem Treffer wehrt sich nur der Bock zur Hälfte (aggressiveondamage), und unter 40 % Leben flieht auch er
+    private static readonly TemperDef Muskox = Goat with { Breed = Breeds.Muskox, FleesAt = 16, FleesTo = 32, BreaksAt = 0.4 };
+    private static readonly TemperDef Takin = Goat with { Breed = Breeds.Takin, Uphill = true, BreaksAt = 0.4 };
 
     private static readonly TemperDef Aurochs = new(EntityKind.Cattle, Breeds.Aurochs)
     {
@@ -312,8 +310,8 @@ public static class Temper
         Ibex with { Breed = Breeds.NubianIbex, Notice = 22, FleesAt = 16, FleesTo = 32, Bull = Ibex with { Breed = Breeds.NubianIbex, Notice = 22, FleesAt = 16, FleesTo = 32, FleesWhenHit = 0.5 } },
         Ibex with { Breed = Breeds.Markhor, Bull = Ibex with { Breed = Breeds.Markhor, FleesWhenHit = 0.5 } },
         SnowGoat with { Bull = SnowGoat with { FleesWhenHit = 0.5 } },
-        Muskox with { Bull = Muskox with { Near = 6, ChargesAt = 4, AvoidsAt = 0, FleesWhenHit = 0.1 } },
-        Takin with { Bull = Takin with { FleesWhenHit = 0.3 } },
+        Muskox with { Bull = Muskox with { FleesWhenHit = 0.5 } },
+        Takin with { Bull = Takin with { FleesWhenHit = 0.5 } },
         // Auerochse: Die Kühe gehen aus dem Weg und schließen sich um die Kälber, der Stier stellt sich
         Aurochs with { Bull = Aurochs with { AvoidsAt = 0, FleesAt = 0, Near = 9, ChargesAt = 5, ThreatSeconds = 2, FleesWhenHit = 0.1 } },
         // Wisent: ruhig, weicht aus und droht lange, bevor er stößt
