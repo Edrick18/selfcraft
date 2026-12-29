@@ -62,7 +62,7 @@ public sealed partial class GameServer
             return true;
         }
         s.Inventory.TakeOne(s.Inventory.Selected);
-        ushort rung = Ladders.Make(kind, Ladders.Facing(id));
+        ushort rung = Ladders.MakeFrom(stack.Id, Ladders.Facing(id));
         _world.SetByPlayer(at, rung);
         BroadcastBlock(at, rung);
         EmitPlaced(at, rung);
@@ -101,7 +101,7 @@ public sealed partial class GameServer
             if (!Ladders.Is(id) || Ladders.Holds(_world, pos, Ladders.KindOf(id), Ladders.Facing(id))) continue;
             _world.SetByPlayer(pos, BlockIds.Air);
             BroadcastBlock(pos, BlockIds.Air);
-            DropFromBlock(pos, new Items.ItemStack(Ladders.ItemOf(Ladders.KindOf(id)), 1));
+            DropFromBlock(pos, new Items.ItemStack(Ladders.ItemOf(id), 1));
         }
     }
 }

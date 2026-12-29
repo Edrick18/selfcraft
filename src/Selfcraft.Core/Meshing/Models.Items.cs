@@ -30,6 +30,7 @@ public static partial class Models
 
     public static ItemLook LookOf(ushort itemId)
     {
+        itemId = WoodVariants.Oak(itemId);
         if (!BlockRegistry.Exists(itemId)) return ItemLook.Flat;
         if (itemId is BlockIds.Torch or BlockIds.TorchUnlit or BlockIds.Construct || GroundPiles.Is(itemId)) return ItemLook.Model;
         var def = BlockRegistry.Get(itemId);
@@ -55,6 +56,25 @@ public static partial class Models
             if (ItemCache.TryGetValue(itemId, out var cached)) return cached;
         }
         var m = new MeshData();
+        if (WoodVariants.Of(itemId) is var wood and > 0) // dieselbe Form wie in Eiche, mit den Kacheln des Holzes
+        {
+            var oak = Item(WoodVariants.Oak(itemId));
+            m.Positions.AddRange(oak.Positions);
+            m.Normals.AddRange(oak.Normals);
+            m.Uvs.AddRange(oak.Uvs);
+            m.Layers.AddRange(oak.Layers.Select(l => (float)WoodVariants.Tile((int)l, wood)));
+            m.Tints.AddRange(oak.Tints);
+            m.Shades.AddRange(oak.Shades);
+            m.SkyLight.AddRange(oak.SkyLight);
+            m.BlockLight.AddRange(oak.BlockLight);
+            m.Cool.AddRange(oak.Cool);
+            m.Steady.AddRange(oak.Steady);
+            m.Wind.AddRange(oak.Wind);
+            m.Covers.AddRange(oak.Covers);
+            m.Indices.AddRange(oak.Indices);
+            lock (Lock) ItemCache[itemId] = m;
+            return m;
+        }
         if (HiveLooks.Form(itemId) is { } hive) // Rähmchen und Beuten nach ihrem Zustand
         {
             Emit(m, Separate(hive), -0.5f, -0.5f, -0.5f, 1, 0);

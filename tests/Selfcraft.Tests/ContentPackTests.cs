@@ -272,7 +272,7 @@ public static class ContentPackTests
             Refused(() => ItemRegistry.Get(Bar + 2), "leere Kennung");
             // Die Nachbarn bleiben Blöcke: davor der Bereich der Paketblöcke, dahinter alles Weitere
             Assert.True(ItemRegistry.IsBlockId(ItemIds.SecondRowFrom - 1) && ItemRegistry.IsBlockId(ItemIds.SecondRowEnd) && ItemRegistry.IsBlockId(BlockIds.ExtraFrom), "Blockkennungen");
-            Assert.True(!ItemRegistry.IsBlockId(ItemIds.FirstItem) && !ItemRegistry.Exists(ItemIds.SecondRowEnd), "die erste Reihe wie bisher");
+            Assert.True(!ItemRegistry.IsBlockId(ItemIds.FirstItem) && !ItemRegistry.Exists(WoodVariants.End), "die erste Reihe wie bisher");
         }
         Assert.True(!ItemRegistry.Exists(Bar), "nachher wieder leer");
     }

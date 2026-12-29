@@ -90,6 +90,12 @@ public static partial class Models
         {
             if (ConnectedCache.TryGetValue((id, mask), out var cached)) return cached;
         }
+        if (WoodVariants.Of(id) is var wood and > 0) // anderes Holz: das Eichenmodell umgefärbt
+        {
+            var other = WoodVariants.Retile(Connected(WoodVariants.Oak(id), mask), wood);
+            lock (Lock) ConnectedCache[(id, mask)] = other;
+            return other;
+        }
         IReadOnlyList<ModelBox> built = Separate(id == BlockIds.WattleFence ? Fence(mask)
             : id is BlockIds.Irrigator or BlockIds.IrrigatorWet ? Irrigator(id, mask)
             : Fences.Is(id) ? FenceForm(id, mask) // Zäune (Models.Fences.cs)

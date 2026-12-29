@@ -56,7 +56,7 @@ public static class Shelves
 
     public static bool IsShowcase(ushort id) => id is >= Showcase and < Showcase + 4;
 
-    public static bool IsCupboard(ushort id) => id is >= Cupboard and < Cupboard + 8;
+    public static bool IsCupboard(ushort id) => WoodVariants.Oak(id) is >= Cupboard and < Cupboard + 8; // in jedem Holz
 
     /// <summary>Vitrine mit Glas: die niedrige auf ihrem Sockel und die hohe (Paket Joinery).</summary>
     public static bool IsGlassCase(ushort id) => IsShowcase(id) || Content.JoineryIds.IsTallCase(id);
@@ -129,7 +129,7 @@ public static class Shelves
     public static IReadOnlyList<GateBox> Boxes(IBlockAccess world, BlockPos p, ushort id) => BoxesOf(id);
 
     /// <summary>Dieselben Kästen ohne Welt: Sie hängen nur vom Block ab.</summary>
-    public static IReadOnlyList<GateBox> BoxesOf(ushort id) => Shapes[id - BlockIds.ShelvesFrom];
+    public static IReadOnlyList<GateBox> BoxesOf(ushort id) => Shapes[WoodVariants.Oak(id) - BlockIds.ShelvesFrom];
 
     // ---------------- Plätze ----------------
 

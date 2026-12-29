@@ -45,6 +45,7 @@ public static partial class TextureAtlas
     public static (byte R, byte G, byte B, byte A) Pixel(int tile, int x, int y)
     {
         tile = BaseTile(tile); // Abwandlungen (Teil 5) haben die Grundzeichnung ihres Grundbilds
+        if (WoodVariants.Source(tile) is var (oak, wood)) return InWood(Pixel(oak, x, y), wood); // Möbel in anderen Hölzern
         if (ContentPacks.Texel(tile, x * 2, y * 2) is { } own) return own; // Inhaltspakete
         double n = Hashing.Unit(tile * 7919, x, y, 1) * 2 - 1;      // -1..1 pro Pixel
         double n2 = Hashing.Unit(tile * 7919, x / 2, y / 2, 2) * 2 - 1; // gröber

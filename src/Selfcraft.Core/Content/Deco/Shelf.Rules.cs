@@ -37,18 +37,18 @@ public static class DecoShelf
 
     public static ushort BookShelf(int type) => (ushort)(BookShelf0 + type * 4);
 
-    public static bool IsBookShelf(ushort id) => id >= BookShelf0 && id < ScrollRack0;
+    public static bool IsBookShelf(ushort id) => WoodVariants.Oak(id) is >= BookShelf0 and < ScrollRack0; // Regale gibt es in jedem Holz
 
-    public static bool IsRack(ushort id) => id >= ScrollRack0 && id < ScrollRack0 + 4;
+    public static bool IsRack(ushort id) => WoodVariants.Oak(id) is >= ScrollRack0 and < ScrollRack0 + 4;
 
-    public static bool Is(ushort id) => id >= BookShelf0 && id < ScrollRack0 + 4;
+    public static bool Is(ushort id) => WoodVariants.Oak(id) is >= BookShelf0 and < ScrollRack0 + 4;
 
-    public static int FacingOf(ushort id) => (id - BookShelf0) & 3;
+    public static int FacingOf(ushort id) => (WoodVariants.Oak(id) - BookShelf0) & 3;
 
     public static ushort BaseOf(ushort id) => (ushort)(id - FacingOf(id));
 
     /// <summary>0 eine Reihe, 1 eine Reihe mit Mittelwand, 2 zwei Reihen, 3 zwei Reihen mit Mittelwand.</summary>
-    public static int TypeOf(ushort id) => (id - BookShelf0) / 4;
+    public static int TypeOf(ushort id) => (WoodVariants.Oak(id) - BookShelf0) / 4;
 
     public static bool TwoRows(int type) => type >= 2;
 

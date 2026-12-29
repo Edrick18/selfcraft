@@ -475,6 +475,7 @@ public partial class InventoryScreen : CanvasLayer
             ushort generator = c.Kind == ContainerKind.Generator ? Electrics.ItemOf(_client.World.GetBlock(c.Pos)) : (ushort)0;
             string title = _shownStation?.Name ?? (Electrics.IsGenerator(generator) ? BlockRegistry.Get(generator).Name : ContainerRules.Title(c.Kind));
             ushort block = _shownStation?.First ?? (generator != 0 ? generator : TitleBlock(c.Kind));
+            block = Core.World.WoodVariants.Like(_client.World.GetBlock(c.Pos), block); // Kiste und Schrank im Bild ihres Holzes
             if (Bags.Is(c.Kind) && Bags.Of((ushort)c.Setting) is { } bag) (title, block) = (bag.Name, bag.Id);
             SetTitle(c.Label.Length > 0 ? $"{title}: {c.Label}" : title, block, "");
             SetHelpItem(c.Kind switch

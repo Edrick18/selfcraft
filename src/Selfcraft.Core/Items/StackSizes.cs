@@ -134,6 +134,8 @@ public static class StackSizes
                 sizes[id] = sizes[id] == 0 || sizes[id] == size ? size : throw new InvalidOperationException($"{ItemRegistry.Get(id).Name} steht zweimal in der Tabelle der Stapelgrößen: {sizes[id]} und {size}");
         for (int id = 1; id < sizes.Length; id++)
             if (sizes[id] == 0 && BlockRegistry.Exists((ushort)id)) sizes[id] = sizes[ItemOf((ushort)id)];
+        for (ushort id = WoodVariants.First; id < WoodVariants.End; id++)
+            if (WoodVariants.Of(id) > 0) sizes[id] = sizes[WoodVariants.Oak(id)]; // jedes Holz stapelt wie Eiche
         return sizes;
     }
 

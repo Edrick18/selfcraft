@@ -41,7 +41,7 @@ public static class FireRules
     };
 
     /// <summary>Brenndauer als Brennstoff (Vintage Story, Wiki „Fuel“), 0 = brennt nicht.</summary>
-    public static double FuelSeconds(ushort id) => id switch
+    public static double FuelSeconds(ushort id) => (id = World.WoodVariants.Oak(id)) switch // Möbel brennen in jedem Holz wie in Eiche
     {
         ItemIds.Charcoal => 40,
         ItemIds.Coal => 84,
@@ -67,6 +67,7 @@ public static class FireRules
     /// </summary>
     public static double HouseholdSeconds(ushort id)
     {
+        id = World.WoodVariants.Oak(id);
         if (World.Trees.IsLeaves(id) || id == ItemIds.OakBark) return 10; // Laub und Rinde
         if (!ItemRegistry.Exists(id)) return 0;
         string key = ItemRegistry.Get(id).Key;

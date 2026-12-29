@@ -69,8 +69,10 @@ public static partial class Models
         lock (Lock)
         {
             if (BlockCache.TryGetValue(id, out var cached)) return cached;
-            // gegen Flimmern (Models.Flicker.cs); gedrehte Geweihschilder sind schon die entflimmerte Nordform (Models.Trophy.cs)
-            var built = BuildBlock(id) is not { } raw ? null : Content.TrophyIds.IsMount(id) && Content.TrophyIds.MountFacing(id) != 0 ? raw : Separate(raw);
+            // anderes Holz: das Eichenmodell umgefärbt. Sonst gegen Flimmern (Models.Flicker.cs); gedrehte Geweihschilder sind schon die
+            // entflimmerte Nordform (Models.Trophy.cs)
+            var built = WoodVariants.Of(id) is var wood and > 0 ? Block(WoodVariants.Oak(id)) is { } oak ? WoodVariants.Retile(oak, wood) : null
+                : BuildBlock(id) is not { } raw ? null : Content.TrophyIds.IsMount(id) && Content.TrophyIds.MountFacing(id) != 0 ? raw : Separate(raw);
             if (built is not null) BlockCache[id] = built;
             return built;
         }

@@ -44,7 +44,7 @@ public sealed partial class GameServer
             if (!TrophyIds.IsMount(id) || TrophyIds.MountFacing(id) != facing || TrophyHolds(pos, id)) continue;
             SetSteamBlock(at, BlockIds.Air);
             DropContainerContents(at);
-            DropFromBlock(at, new ItemStack(TrophyIds.MountOf(TrophyIds.MountShape(id)), 1));
+            DropFromBlock(at, new ItemStack(TrophyIds.MountFacingBase(id), 1));
         }
     }
 

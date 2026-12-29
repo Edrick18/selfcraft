@@ -265,6 +265,7 @@ public static partial class Lexicon
                 "Eine Tür braucht zwei freie Blöcke übereinander und festen Boden. Rechtsklick öffnet und schließt sie.",
                 $"Die einfache Tür fällt bei jedem Öffnen oder Schließen mit {Doors.CrudeFallChance * 100:0} % aus den Angeln und liegt dann als Gegenstand da.",
                 "Ein Hebel öffnet und schließt alle Türen und Tore direkt um sich herum.",
+                "Holztür, Falltür, Holzleiter, Kiste, Schrank, Regale, Geweihhalterung und Galionsfigur gibt es in jedem Holz: Bretter oder Stämme einer Sorte geben diese Sorte, gemischte geben Eiche.",
                 "Mit Strom öffnet ein Türantrieb sie von allein (siehe Elektrische Lampen und Geräte)."),
             P.Recipes(BlockIds.CrudeDoor, BlockIds.WoodDoor, BlockIds.IronDoor, Content.JoineryIds.BarDoor),
             P.Heading("Falltüren und Tore"),

@@ -201,6 +201,7 @@ public static partial class Lexicon
 
     private static ushort Canonical(ushort id)
     {
+        if (WoodVariants.Of(id) > 0) return Canonical(WoodVariants.Oak(id)); // eine Seite für alle Hölzer
         if (!ItemRegistry.IsBlockId(id))
         {
             if (CrystalOres.KindOf(id) is var (crystal, _)) return CrystalOres.Of(crystal, OreGrade.Medium);

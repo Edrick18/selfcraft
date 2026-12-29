@@ -194,7 +194,8 @@ public static class Modern
     /// <summary>Alle Blöcke der Moderne.</summary>
     public static IEnumerable<ModernKind> Kinds => Groups.SelectMany(g => g);
 
-    public static ModernKind? KindAt(ushort id) => id < BlockIds.ModernFrom || id >= BlockIds.ModernEnd ? null : ByOffset[id - BlockIds.ModernFrom];
+    public static ModernKind? KindAt(ushort id) =>
+        WoodVariants.Oak(id) is var oak && oak >= BlockIds.ModernFrom && oak < BlockIds.ModernEnd ? ByOffset[oak - BlockIds.ModernFrom] : null; // Schrank: jedes Holz
 
     public static bool Is(ushort id) => KindAt(id) is not null;
 
@@ -203,6 +204,7 @@ public static class Modern
     /// <summary>Gruppe eines Blocks oder Gegenstands der Moderne, sonst null.</summary>
     public static ModernGroup? GroupOf(ushort id)
     {
+        id = WoodVariants.Oak(id); // ein anderes Holz gehört in dieselbe Gruppe
         if (StuffItems.Is(id)) return null; // Stoffe aus der Natur, sie belegen nur freie Nummern hier
         if (id >= BlockIds.ModernFrom && id < BlockIds.ModernEnd) return (ModernGroup)((id - BlockIds.ModernFrom) / BlockIds.ModernGroupSize);
         if (Tanning.Is(id)) return null; // Zwischenstufen der Verarbeitung, sie belegen nur freie Nummern hier
@@ -212,7 +214,7 @@ public static class Modern
     }
 
     /// <summary>Der Gegenstand zum Block: seine erste Kennung.</summary>
-    public static ushort ItemOf(ushort id) => KindAt(id)?.First ?? id;
+    public static ushort ItemOf(ushort id) => KindAt(id) is { } k ? WoodVariants.Like(id, k.First) : id;
 
     public static int StateOf(ushort id) => id - ItemOf(id);
 
@@ -229,7 +231,7 @@ public static class Modern
     public static ushort FacingBase(ushort id) => KindAt(id) is { Faced: true } ? (ushort)(id - FacingOf(id)) : id;
 
     /// <summary>Hängt dieser Zustand an der Wand, zu der seine Richtung zeigt?</summary>
-    public static bool Hangs(ushort id) => KindAt(id) is { Hangs: true } k && k.Stands?.Invoke(id - k.First) != true;
+    public static bool Hangs(ushort id) => KindAt(id) is { Hangs: true } k && k.Stands?.Invoke(StateOf(id)) != true;
 
     /// <summary>Hängt der Block an dieser Stelle noch an seiner Wand?</summary>
     public static bool Holds(IBlockAccess world, BlockPos pos, ushort id) =>

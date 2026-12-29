@@ -152,6 +152,7 @@ public static partial class ItemCatalog
     /// <summary>Blöcke, die es nur in der Welt gibt und die man nicht bekommt (Wasser, brennende Feuer, Pflanzenstufen …).</summary>
     private static bool Hidden(ushort id)
     {
+        if (WoodVariants.Of(id) > 0) return true; // Möbel in anderen Hölzern stehen beim Eintrag der Eiche (Family)
         if (id == ItemIds.FlintPickaxe) return true; // gibt es nicht mehr; alte Spielstände machen Feuerstein daraus
         if (Content.Blasting.Bombs.IsLit(id)) return true; // Sprengen: brennende Bomben gibt es nur in der Welt
         if (Content.Riding.Traps.Of(id) is { State: not Content.Riding.TrapState.Empty }) return true; // Fallen: beködert, kaputt und voll nur in der Welt und in der Hand
@@ -257,12 +258,13 @@ public static partial class ItemCatalog
     /// Der Eintrag in Liste und Lexikon, unter dem ein Gegenstand steht: er selbst, bei Treppen, Halbblöcken und Schornsteinen der erste
     /// Baustoff, bei Zäunen und Zauntoren aus Holz das erste Holz. Sonst stünden dort dreißigmal fast gleiche Einträge.
     /// </summary>
-    public static ushort EntryOf(ushort id) => Shapes.IsStair(id) ? Shapes.Stair(0) : Shapes.IsSlab(id) ? Shapes.Slab(0)
+    public static ushort EntryOf(ushort id) => WoodVariants.Of(id) > 0 ? EntryOf(WoodVariants.Oak(id)) : Shapes.IsStair(id) ? Shapes.Stair(0) : Shapes.IsSlab(id) ? Shapes.Slab(0)
         : Shapes.IsChimney(id) ? Shapes.Chimney(Shapes.ChimneyMaterials[0]) : Built.Is(id) ? Built.ItemOf(id) : Fences.IsPart(id) ? FenceEntry(id) : id;
 
     /// <summary>Alle Gegenstände, die sich einen Eintrag teilen, nach Baustoff geordnet; leer, wenn er nur für sich selbst steht.</summary>
     public static IEnumerable<ushort> Family(ushort id) =>
-        Fences.IsPart(id) ? FenceFamily(id)
+        WoodVariants.HasVariants(WoodVariants.Oak(id)) ? WoodVariants.Family12(id)
+        : Fences.IsPart(id) ? FenceFamily(id)
         : Shapes.IsChimney(id) ? Shapes.ChimneyMaterials.Select(Shapes.Chimney)
         : Shapes.Is(id) ? Enumerable.Range(0, Shapes.Materials.Length).Select(m => Shapes.IsStair(id) ? Shapes.Stair(m) : Shapes.Slab(m)) : [];
 
@@ -280,7 +282,8 @@ public static partial class ItemCatalog
     /// Eintrag selbst.
     /// </summary>
     public static ushort Shown(ushort id, Inventory have) => EntryOf(id) != id ? id
-        : Family(id).FirstOrDefault(m => RecipesFor(m).Any(r => Recipes.CanMake(r, have)), id);
+        : Family(id).OrderBy(m => WoodVariants.Of(m) == 0) // erst das Holz, dessen Bretter wirklich da sind; Eiche nimmt auch gemischte
+            .FirstOrDefault(m => RecipesFor(m).Any(r => Recipes.CanMake(r, have)), id);
 
     /// <summary>
     /// Passt der Gegenstand zur Suche (gezeigter Name, Kennwort oder ein anderes Wort dafür, Groß- und Kleinschreibung egal)? Bei Pilzen nur der Name: Das Kennwort („shiitake“) nennt die Art, die anderswo so heißt.
@@ -540,6 +543,7 @@ public static partial class ItemCatalog
 
     private static string Found(ushort id)
     {
+        id = WoodVariants.Oak(id);
         if (ContentPacks.Owner(id)?.Source(id) is { } own) return own; // Inhaltspakete
         if (id == OreIds.ObsidianChunk) return ContentPacks.Of(ContentId.Ores).Source(id)!; // Kennung der Steinzeit-Werkstoffe, der Text steht im Paket Ores
         if (Healing.Source(id) is { } healing) return healing;
@@ -741,7 +745,7 @@ public static partial class ItemCatalog
     }
 
     /// <summary>Sagt <see cref="Source"/> hier vor allem, was das Ding tut, statt wo man es findet?</summary>
-    public static bool Explains(ushort id) => Sleeping.Of(id) is not null || Lamps.Of(id) is not null || Stoves.Of(id) is not null
+    public static bool Explains(ushort id) => WoodVariants.Of(id) > 0 ? Explains(WoodVariants.Oak(id)) : Sleeping.Of(id) is not null || Lamps.Of(id) is not null || Stoves.Of(id) is not null
                                               || ArmorParts.IsPart(id) || ArmorParts.IsAssembled(id) || ArmorParts.IsChainRings(id)
                                               || ArmorParts.IsPlatelets(id) || ElectricHelp(id).Length > 0
                                               || Gates.Is(id) || Fences.Is(id) || Modern.Help(id).Length > 0 || Built.Help(id).Length > 0

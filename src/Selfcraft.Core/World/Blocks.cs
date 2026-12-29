@@ -536,7 +536,7 @@ public static class Facings
         _ when Content.Thrown.ScrewLift.IsPorted(id) => Content.Thrown.ScrewLift.Ported,
         _ when Content.TrophyIds.IsMount(id) => Content.TrophyIds.MountFacingBase(id), // Paket Deko
         _ when Sleeping.Is(id) => Sleeping.Base(id),
-        _ when Ladders.Is(id) => Ladders.ItemOf(Ladders.KindOf(id)),
+        _ when Ladders.Is(id) => Ladders.ItemOf(id),
         // Kochherde: kalt und brennend haben je ihre eigene erste Kennung, damit angezündet die Richtung bleibt
         _ when Stoves.Of(id) is { Faced: true } stove => Stoves.Make(stove, Stoves.IsLit(id)),
         _ when Modern.KindAt(id) is { Faced: true } => Modern.FacingBase(id),
@@ -584,11 +584,15 @@ public static class Doors
 {
     public const int States = 16;
 
-    public static bool IsDoor(ushort id) =>
+    public static bool IsDoor(ushort id) => IsOakDoor(WoodVariants.Oak(id));
+
+    private static bool IsOakDoor(ushort id) =>
         id >= BlockIds.WoodDoor && id < BlockIds.IronDoor + States || id >= BlockIds.CrudeDoor && id < BlockIds.CrudeDoor + States || BeehiveKiln.IsDoor(id) || Content.JoineryIds.IsBarDoor(id);
 
     /// <summary>Erste Kennung der Tür (zugleich der Gegenstand).</summary>
-    public static ushort Base(ushort id) => Content.JoineryIds.IsBarDoor(id) ? Content.JoineryIds.BarDoor : BeehiveKiln.IsDoor(id) ? Content.OreIds.KilnDoor
+    public static ushort Base(ushort id) => WoodVariants.Like(id, OakBase(WoodVariants.Oak(id)));
+
+    private static ushort OakBase(ushort id) => Content.JoineryIds.IsBarDoor(id) ? Content.JoineryIds.BarDoor : BeehiveKiln.IsDoor(id) ? Content.OreIds.KilnDoor
         : id >= BlockIds.CrudeDoor ? BlockIds.CrudeDoor : id >= BlockIds.IronDoor ? BlockIds.IronDoor : BlockIds.WoodDoor;
 
     /// <summary>Vintage Story: die einfache Tür fällt bei jedem Öffnen oder Schließen mit 8 % Wahrscheinlichkeit aus den Angeln.</summary>
@@ -1190,7 +1194,8 @@ public static partial class BlockRegistry
     // Trümmer in den Ruinen (TextureAtlas.Wrecks.cs, World/Wrecks.cs)
     public static readonly int TileWreck0 = TileTuft0 + GrassTufts.TileCount;
     public static readonly int TileContent0 = TileWreck0 + Wrecks.TileCount; // Inhaltspakete: je so viele, wie sie nennen (ContentPacks)
-    public static readonly int TileCount = TileContent0 + ContentPacks.TileCount;
+    public static readonly int TileWood0 = TileContent0 + ContentPacks.TileCount; // Möbel in den anderen Hölzern (WoodVariants)
+    public static readonly int TileCount = TileWood0 + WoodVariants.ExtraTiles;
 
     /// <summary>Grafik-Plan, Teil 33: Gesteine mit fleckiger, verwitterter und bemooster Kachel (<see cref="StainTile"/>). Nur hinten anfügen.</summary>
     public static readonly ushort[] StainedRocks = [BlockIds.Stone, BlockIds.Granite, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt, BlockIds.Limestone,
@@ -1366,6 +1371,7 @@ public static partial class BlockRegistry
         if (all.Length > BlockIds.ContentFrom) throw new InvalidOperationException("Blöcke reichen in den Bereich der Inhaltspakete");
         foreach (var own in ContentPacks.BlocksOf(ContentPacks.All, all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
             all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
+        all = WoodVariants.Append(all, gap); // Möbel je Holzsorte (30000–32767, World/WoodVariants.cs)
         for (int i = BlockIds.ExtraFrom; i < all.Length; i++)
             if (all[i].Id != i && !ReferenceEquals(all[i], gap)) throw new InvalidOperationException($"Block {all[i].Key} hat Kennung {all[i].Id}, erwartet {i}");
         return all;

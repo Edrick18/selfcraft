@@ -114,11 +114,11 @@ public sealed partial class GameServer
         if (own) return id;
         if (PlaceWorks(pos, item, look, ref id, ref refusal)) return id;
         if (Modern.KindAt(item) is not { Faced: true } k) return item;
-        if (!k.Hangs) return Facings.Make(k.First, look);
+        if (!k.Hangs) return Facings.Make(Modern.ItemOf(item), look); // im Holz des Gegenstands
         refusal = $"{k.Name}: braucht eine feste Wand.";
         int clicked = face switch { 0 => 3, 1 => 1, 4 => 0, 5 => 2, _ => -1 };
         foreach (int f in (int[])[clicked, look, look + 1, look + 3, look + 2])
-            if (f >= 0 && Cables.Carries(_world, PowerNet.Step(pos, PowerNet.FacingDir(f)), side: true, PowerNet.FacingDir(f))) return Facings.Make(k.First, f);
+            if (f >= 0 && Cables.Carries(_world, PowerNet.Step(pos, PowerNet.FacingDir(f)), side: true, PowerNet.FacingDir(f))) return Facings.Make(Modern.ItemOf(item), f);
         return null;
     }
 

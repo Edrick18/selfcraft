@@ -103,7 +103,7 @@ public static class Recipes
 {
     public const int GridSize = 9;
 
-    private static readonly Recipe[] All_ =
+    private static readonly Recipe[] All_ = WoodRecipes.With(
     [
         .. StoneAge(),
         // 16 (Knochenmehl) mahlt nur noch die Mühle (Mechanics)
@@ -163,7 +163,7 @@ public static class Recipes
         .. SpawnItems.Recipes(), // Pilzzucht: Rezeptnummern 3900–3929
         .. Healing.Recipes(), // Heilmittel: Rezeptnummern 1100–1199 (Kräuter 1100–1119, Verbände 1120–1149, Tinkturen 1150–1169)
         .. ContentPacks.Recipes(), // Inhaltspakete: 10000–13799, je Paket 200 (docs/BEREICHE.md)
-    ];
+    ]);
 
     /// <summary>Ein Rohfell ist eine kleine Haut: Fürs Polster braucht es so viel mal so viele wie Leinen.</summary>
     public const int PeltsPerLinen = 2;
@@ -781,7 +781,8 @@ public static class Recipes
     /// Zuerst die Rezepte, die selbst Wismutbronze nennen (sonst nähme ihnen ein Rezept mit Bronze die Zutaten weg), dann die mit Form, dann die mit der größeren Menge: Drei Bretter
     /// als Winkel sind eine Treppe, in jeder anderen Lage eine Rutsche.
     /// </summary>
-    private static readonly Recipe[] ShapedFirst = [.. All_.OrderBy(r => r.Inputs.Any(i => AsBronze(i) != i) ? 0 : 1).ThenBy(r => r.Shape is null).ThenByDescending(r => r.ByAmount ? r.Amounts!.Sum() : 0)]; // größere Menge zuerst, auch über Pakete hinweg
+    private static readonly Recipe[] ShapedFirst = [.. All_.OrderBy(r => WoodRecipes.Is(r.Id) ? 0 : 1) // nur Bretter eines Holzes: vor dem Eichenrezept, das jedes nimmt
+        .ThenBy(r => r.Inputs.Any(i => AsBronze(i) != i) ? 0 : 1).ThenBy(r => r.Shape is null).ThenByDescending(r => r.ByAmount ? r.Amounts!.Sum() : 0)]; // größere Menge zuerst, auch über Pakete hinweg
 
     /// <summary>Wismutbronze taugt, wo ein Rezept Bronze will: Barren, Blech, Nägel und Bänder. Alles andere bleibt, was es ist.</summary>
     private static ushort AsBronze(ushort id) =>

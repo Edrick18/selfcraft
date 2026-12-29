@@ -14,7 +14,7 @@ public static class PickBlock
         if (block == BlockIds.Air) yield break;
         if (ItemRegistry.Exists(block)) yield return block;
         if (Farming.CropOf(block) is { } crop) yield return crop.Seed;
-        ushort known = Lexicon.ItemFor(block);
+        ushort known = World.WoodVariants.Like(block, Lexicon.ItemFor(World.WoodVariants.Oak(block))); // derselbe Gegenstand im Holz des Blocks
         if (known != 0 && known != block) yield return known;
     }
 

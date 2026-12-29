@@ -28,28 +28,28 @@ public static class Stowage
 
     // ---------------- Fragen an einen Block ----------------
 
-    public static bool Is(ushort id) => id is >= LargeChest and < End;
+    public static bool Is(ushort id) => WoodVariants.Oak(id) is >= LargeChest and < End; // die Kiste in jedem Holz
 
     public static bool IsLargeChest(ushort id) => id is >= LargeChest and < Crate;
 
     public static bool IsRight(ushort id) => id is >= LargeChestRight and < Crate;
 
-    public static bool IsCrate(ushort id) => id is >= Crate and < MoldRack;
+    public static bool IsCrate(ushort id) => WoodVariants.Oak(id) is >= Crate and < MoldRack;
 
-    public static bool IsCrateOpen(ushort id) => id is >= CrateOpen and < MoldRack;
+    public static bool IsCrateOpen(ushort id) => WoodVariants.Oak(id) is >= CrateOpen and < MoldRack;
 
     public static bool IsRack(ushort id) => id is >= MoldRack and < End;
 
     /// <summary>Entscheidet selbst, wohin er beim Setzen zeigt (große Truhe: zwei Blöcke, Formenständer: an die Wand).</summary>
     public static bool PlacesItself(ushort id) => IsLargeChest(id) || IsRack(id);
 
-    public static int Facing(ushort id) => (id - LargeChest) & 3;
+    public static int Facing(ushort id) => (WoodVariants.Oak(id) - LargeChest) & 3;
 
     /// <summary>Erste Kennung der Vierergruppe (Richtungen); 0, wenn es keiner von hier ist.</summary>
     public static ushort FacingBase(ushort id) => Is(id) ? (ushort)(id - Facing(id)) : (ushort)0;
 
     /// <summary>Der Gegenstand zu einem Block; 0, wenn es keiner von hier ist. Die offene Kiste bleibt offen.</summary>
-    public static ushort ItemOf(ushort id) => !Is(id) ? (ushort)0 : IsLargeChest(id) ? LargeChest : IsCrate(id) ? IsCrateOpen(id) ? CrateOpen : Crate : MoldRack;
+    public static ushort ItemOf(ushort id) => !Is(id) ? (ushort)0 : IsLargeChest(id) ? LargeChest : IsCrate(id) ? WoodVariants.Like(id, IsCrateOpen(id) ? CrateOpen : Crate) : MoldRack;
 
     /// <summary>Steht der Block als eigener Eintrag im Katalog?</summary>
     public static bool Listed(ushort id) => id is LargeChest or Crate or MoldRack;
@@ -171,7 +171,7 @@ public static class Stowage
             string fresh = Stale(s.Id) && nowMinutes is { } now ? Farming.FreshnessText(s, now) : "";
             return $"{ItemRegistry.Get(Jug).Name} ({what}, {Liters(s)} l{(fresh.Length > 0 ? ", " + fresh : "")})";
         }
-        if (s.Id is Crate or CrateOpen && s.Data != 0)
+        if (WoodVariants.Oak(s.Id) is Crate or CrateOpen && s.Data != 0)
         {
             ushort symbol = Symbol(s.Data);
             string label = symbol != 0 && ItemRegistry.Exists(symbol) ? $"Schild: {ItemRegistry.Get(symbol).Name}" : "leeres Schild";

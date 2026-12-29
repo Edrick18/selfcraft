@@ -456,6 +456,9 @@ Burgruine
 	Castle ruin
 Bär
 	Bear
+# {0} wood
+Bären-Galionsfigur aus {0}
+	{0} bear figurehead
 Bärin
 	She-bear
 Bäumen
@@ -466,6 +469,18 @@ Bögen und Armbrüste
 	Bows and crossbows
 Bücherregal
 	Bookshelf
+# {0} wood
+Bücherregal aus {0}
+	{0} bookshelf
+# {0} wood
+Bücherregal mit Boden aus {0}
+	{0} bookshelf with a board
+# {0} wood
+Bücherregal mit Mittelwand aus {0}
+	{0} bookshelf with a divider
+# {0} wood
+Bücherregal mit vier Fächern aus {0}
+	{0} bookshelf with four compartments
 Chips
 	=
 # {0} v.Chips, {1} Soldering.ChipsPerBoard
@@ -637,6 +652,9 @@ Ebenholzlaub
 	Ebony leaves
 Ebenholzstamm
 	Ebony log
+# {0} wood
+Eckige Geweihhalterung aus {0}
+	{0} square antler mount
 Edelreizker
 	Saffron milk cap
 Edelstahl
@@ -852,6 +870,9 @@ Fallgatter
 	Portcullis
 Falltür
 	Trapdoor
+# {0} wood
+Falltür aus {0}
+	{0} trapdoor
 falsche Länge
 	wrong length
 Falterfisch
@@ -1692,6 +1713,9 @@ Kinnbart
 	Goatee
 Kiste
 	crate
+# {0} wood
+Kiste aus {0}
+	{0} crate
 Kitz
 	Fawn
 Klappbett
@@ -1901,6 +1925,9 @@ Leinenhängematte
 	Linen hammock
 Leinensack
 	Linen sleeping bag
+# {0} wood
+Leiter aus {0}
+	{0} ladder
 Leselampe an
 	Reading lamp on
 Leuchtend orangerot mit großen Augen und stachliger Rückenflosse.
@@ -2193,6 +2220,9 @@ Offen
 	Open
 offen
 	open
+# {0} wood
+Offene Kiste aus {0}
+	Open {0} crate
 ohne Früchte
 	without fruit
 # {0} days
@@ -2360,6 +2390,9 @@ Radleuchter
 	Wheel chandelier
 Rammler
 	Buck
+# {0} wood
+Rautenförmige Geweihhalterung aus {0}
+	{0} diamond antler mount
 Regal
 	Shelf
 Regenbogenforelle
@@ -2598,6 +2631,9 @@ Schiene
 	Rail
 Schild
 	Sign
+# {0} wood
+Schildförmige Geweihhalterung aus {0}
+	{0} shield antler mount
 Schilf
 	Reed
 Schilfmatte
@@ -2660,6 +2696,9 @@ Schornstein aus {0}
 	{0} chimney
 Schrank
 	Cabinet
+# {0} wood
+Schrank aus {0}
+	{0} cupboard
 Schraube
 	Propeller
 Schraubenbock
@@ -2674,6 +2713,9 @@ Schreibtisch
 	Desk
 Schriftrollenregal
 	Scroll rack
+# {0} wood
+Schriftrollenregal aus {0}
+	{0} scroll rack
 # {0} v.Step + 1, {1} plan.Steps.Length, {2} step.Name, {3} WeaponBench.ToolName(step.Tool)
 Schritt {0} von {1}: {2} ({3})
 	Step {0} of {1}: {2} ({3})
@@ -2720,6 +2762,9 @@ Schwelt, noch {0}
 	Smoldering, {0} left
 Schwärzender Saftling
 	Blackening waxcap
+# {0} wood
+Schädel-Galionsfigur aus {0}
+	{0} skull figurehead
 Schäfte und Anbauteile
 	Stocks and attachments
 Schönfruchtbeeren
@@ -2797,6 +2842,9 @@ Silbern mit dunklen Querbändern, heller und schlanker als der Schwarzcrappie.
 	Silver with dark bars, paler and slimmer than the black crappie.
 Silbrige Scharen ziehen dicht unter der Fläche, auch durch kalte Flüsse.
 	Silvery shoals run just below the surface, through cold rivers too.
+# {0} wood
+Sirenen-Galionsfigur aus {0}
+	{0} siren figurehead
 Sirohi
 	=
 Sojabohne
@@ -3115,6 +3163,9 @@ trägt schwach
 	light bearer
 Tuffquadern
 	Tuff ashlar
+# {0} wood
+Tür aus {0}
+	{0} door
 Türantrieb
 	Door drive
 Türantrieb (wach)
@@ -3395,6 +3446,9 @@ Wismutglanz (im Gestein)
 	Bismuthinite (in rock)
 Wolf
 	=
+# {0} wood
+Wolfs-Galionsfigur aus {0}
+	{0} wolf figurehead
 Wollgras
 	Cotton grass
 Wrackbarsch
@@ -3411,6 +3465,9 @@ Wölfin
 	She-wolf
 Zackenbarsch
 	Grouper
+# {0} wood
+Zahnrad-Galionsfigur aus {0}
+	{0} gear figurehead
 Zaumzeug
 	Bridle
 # {0} woods[w].Name

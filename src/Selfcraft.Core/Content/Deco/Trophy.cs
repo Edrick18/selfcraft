@@ -19,16 +19,16 @@ public static class TrophyIds
 
     public const int Shapes = 3;
 
-    public static bool IsMount(ushort id) => id is >= Mount and < MountEnd;
+    public static bool IsMount(ushort id) => WoodVariants.Oak(id) is >= Mount and < MountEnd; // Halterungen gibt es in jedem Holz
 
     /// <summary>Die Halterung dieser Form, wie sie im Gepäck liegt (nach Norden).</summary>
     public static ushort MountOf(int shape) => (ushort)(Mount + shape * 4);
 
-    public static ushort MountFacingBase(ushort id) => IsMount(id) ? (ushort)(id - (id - Mount) % 4) : (ushort)0;
+    public static ushort MountFacingBase(ushort id) => IsMount(id) ? (ushort)(id - MountFacing(id)) : (ushort)0;
 
-    public static int MountShape(ushort id) => (id - Mount) / 4;
+    public static int MountShape(ushort id) => (WoodVariants.Oak(id) - Mount) / 4;
 
-    public static int MountFacing(ushort id) => (id - Mount) % 4;
+    public static int MountFacing(ushort id) => (WoodVariants.Oak(id) - Mount) % 4;
 
     // ---------------- Heuballen (Vintage Story „hay“) ----------------
 
@@ -54,7 +54,7 @@ public static class TrophyIds
     /// <summary>Bär, Zahnrad, Sirene, Schädel, Wolf. Die übrigen Figuren aus Vintage Story haben dort kein Rezept.</summary>
     public const ushort Figurehead = Hay + 3, FigureheadEnd = Figurehead + 5;
 
-    public static bool IsFigurehead(ushort id) => id is >= Figurehead and < FigureheadEnd;
+    public static bool IsFigurehead(ushort id) => WoodVariants.Oak(id) is >= Figurehead and < FigureheadEnd; // in jedem Holz
 
     // ---------------- Ausgestopfte Fische (Vintage Story „taxidermy-fish“) ----------------
 

@@ -84,6 +84,7 @@ public static partial class TextureAtlas
     private static (byte R, byte G, byte B, byte A) Drawn(int tile, int x, int y)
     {
         int b = BaseTile(tile);
+        if (World.WoodVariants.Source(b) is var (oak, wood)) return InWood(Drawn(oak, x, y), wood); // Möbel in anderen Hölzern
         if (ContentPacks.Texel(b, x, y) is { } own) return own; // Inhaltspakete
         if (Styled(b, x, y) is { } styled) return styled; // Vintage-Ton: neu gezeichnete Blöcke (TextureAtlas.Style.cs)
         if (ArmorTexel(b, x, y) is { } armor) return armor; // Rüstungs-Baukasten (TextureAtlas.ArmorParts.cs)

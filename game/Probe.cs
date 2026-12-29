@@ -242,6 +242,7 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(ToolsInHand))) await ToolsInHand(s);
             if (s.Server is not null && Only is not null && Want(nameof(HoldPoses))) await HoldPoses(s);
             if (s.Server is not null && Only is not null && Want(nameof(HeldThings))) await HeldThings(s);
+            if (s.Server is not null && Only is not null && Want(nameof(WoodLook))) await WoodLook(s); // Probe.WoodLook.cs: die Holzsorten-Möbel
             if (s.Server is not null && Only is not null && Want(nameof(MasonryLook))) await MasonryLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(GlazeworkLook))) await GlazeworkLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(JoineryLook))) await JoineryLook(s);

@@ -85,7 +85,7 @@ public sealed partial class GameServer
     /// <summary>Deckel der Kiste auf und zu (im Raster, wie in Vintage Story): Das Schild bleibt.</summary>
     private static ItemStack StowageCrafted(Recipe recipe, ItemStack[] grid)
     {
-        if (recipe.Id is ChestsPack.OpenCrateRecipe or ChestsPack.CloseCrateRecipe && grid.FirstOrDefault(x => !x.IsEmpty && Stowage.IsCrate(x.Id)) is { IsEmpty: false } old)
+        if (WoodRecipes.Base(recipe.Id) is ChestsPack.OpenCrateRecipe or ChestsPack.CloseCrateRecipe && grid.FirstOrDefault(x => !x.IsEmpty && Stowage.IsCrate(x.Id)) is { IsEmpty: false } old)
             return recipe.Output with { Data = old.Data };
         return recipe.Output;
     }

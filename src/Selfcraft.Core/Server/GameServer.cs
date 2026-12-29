@@ -1232,7 +1232,7 @@ public sealed partial class GameServer : IDisposable
             SendInventory(s);
             return;
         }
-        if (rungFacing is { } side && SomeoneIn(pos, Ladders.Make(Ladders.KindOf(stack.Id), side)))
+        if (rungFacing is { } side && SomeoneIn(pos, Ladders.MakeFrom(stack.Id, side)))
         {
             s.Conn.Send(new BlockChangedMsg(pos, current));
             SendInventory(s);
@@ -1258,7 +1258,7 @@ public sealed partial class GameServer : IDisposable
         if (PowerNet.IsBrake(id)) id = PowerNet.Brake(PowerNet.FlatAxis(s.Yaw), false); // Bremse und Übertragung liegen in Blickrichtung
         if (PowerNet.IsTransmission(id)) id = PowerNet.TransmissionFor(_world, pos, PowerNet.Transmission(PowerNet.FlatAxis(s.Yaw), false));
         if (Paths.IsWood(id)) id = Paths.Turned(id, Doors.FacingFromYaw(s.Yaw)); // Paket Weather: die Bohlen quer zum Blick
-        if (rungFacing is { } wall) id = Ladders.Make(Ladders.KindOf(id), wall);
+        if (rungFacing is { } wall) id = Ladders.MakeFrom(id, wall);
         _world.SetByPlayer(pos, id);
         BroadcastBlock(pos, id);
         EmitPlaced(pos, id);

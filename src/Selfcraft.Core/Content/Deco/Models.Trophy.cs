@@ -126,13 +126,13 @@ public static partial class Models
     });
 
     /// <summary>In der Hand und im Fach: Sockel samt Figur.</summary>
-    private static IReadOnlyList<ModelBox> FigureheadItem(ushort id) => [.. FigureheadStand(), .. FigureheadFigure(id - TrophyIds.Figurehead, 0)];
+    private static IReadOnlyList<ModelBox> FigureheadItem(ushort id) => [.. FigureheadStand(), .. FigureheadFigure(WoodVariants.Oak(id) - TrophyIds.Figurehead, 0)];
 
     /// <summary>Am Boden: die Figur auf dem Sockel, in die Richtung, die im Extra steht.</summary>
     private static void FigureShown(List<ModelBox> list, ushort block, IReadOnlyList<ItemStack> items)
     {
         if (items.Count == 0 || items[0].IsEmpty) return;
-        list.AddRange(FigureheadFigure(block - TrophyIds.Figurehead, items[0].Extra));
+        list.AddRange(WoodVariants.Retile(FigureheadFigure(WoodVariants.Oak(block) - TrophyIds.Figurehead, items[0].Extra), WoodVariants.Of(block)));
     }
 
     /// <summary>
@@ -141,8 +141,8 @@ public static partial class Models
     /// </summary>
     public static List<ModelBox> FigureheadOnBow(ushort item)
     {
-        int kind = item - TrophyIds.Figurehead;
-        return [.. TrophyShape((-3, kind, 0), () =>
+        int kind = WoodVariants.Oak(item) - TrophyIds.Figurehead;
+        return [.. WoodVariants.Retile(TrophyShape((-3, kind, 0), () =>
         {
             const float Scale = 1.12f;
             var figure = new Carving();
@@ -161,7 +161,7 @@ public static partial class Models
             }
             saddle.Boxes(boxes);
             return boxes;
-        })];
+        }), WoodVariants.Of(item))]; // geschnitzt aus dem Holz des Gegenstands
     }
 
     // ---------------- Ausgestopfte Fische ----------------

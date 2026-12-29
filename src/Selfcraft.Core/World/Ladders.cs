@@ -24,17 +24,23 @@ public static class Ladders
     /// <summary>So dick ist der Kasten einer Leiter an der Wand (Pixel).</summary>
     public const byte Depth = 3;
 
-    public static bool Is(ushort id) => id >= BlockIds.StickLadder && id < BlockIds.StickLadder + Kinds * 4;
+    public static bool Is(ushort id) => WoodVariants.Oak(id) is var oak && oak >= BlockIds.StickLadder && oak < BlockIds.StickLadder + Kinds * 4; // die Holzleiter in jedem Holz
 
-    public static LadderKind KindOf(ushort id) => (LadderKind)((id - BlockIds.StickLadder) / 4);
+    public static LadderKind KindOf(ushort id) => (LadderKind)((WoodVariants.Oak(id) - BlockIds.StickLadder) / 4);
 
     /// <summary>Richtung zur Wand (0 bis 3, siehe <see cref="Facings.Dir"/>).</summary>
-    public static int Facing(ushort id) => (id - BlockIds.StickLadder) & 3;
+    public static int Facing(ushort id) => (WoodVariants.Oak(id) - BlockIds.StickLadder) & 3;
 
     /// <summary>Der Gegenstand (und die Grundkennung) einer Art: ihre Richtung Norden.</summary>
     public static ushort ItemOf(LadderKind kind) => (ushort)(BlockIds.StickLadder + (int)kind * 4);
 
     public static ushort Make(LadderKind kind, int facing) => (ushort)(ItemOf(kind) + (facing & 3));
+
+    /// <summary>Gegenstand zu einer Sprosse, im selben Holz.</summary>
+    public static ushort ItemOf(ushort id) => (ushort)(id - Facing(id));
+
+    /// <summary>Sprosse aus diesem Gegenstand (er bestimmt Art und Holz).</summary>
+    public static ushort MakeFrom(ushort item, int facing) => (ushort)(ItemOf(item) + (facing & 3));
 
     /// <summary>Kommt man von unten und steht die Sprosse auf der darunter?</summary>
     public static bool Stands(LadderKind kind) => kind != LadderKind.Rope;

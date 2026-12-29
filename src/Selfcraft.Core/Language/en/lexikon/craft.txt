@@ -337,6 +337,8 @@ Die einfache Tür fällt bei jedem Öffnen oder Schließen mit {0} % aus den Ang
 	Each time you open or close the simple door, there is a chance of {0}% that it falls off its hinges and ends up lying there as an item.
 Ein Hebel öffnet und schließt alle Türen und Tore direkt um sich herum.
 	A lever opens and closes all doors and gates directly around it.
+Holztür, Falltür, Holzleiter, Kiste, Schrank, Regale, Geweihhalterung und Galionsfigur gibt es in jedem Holz: Bretter oder Stämme einer Sorte geben diese Sorte, gemischte geben Eiche.
+	Wooden doors, trapdoors, wooden ladders, crates, cupboards, shelves, antler mounts and figureheads exist in every wood: planks or logs of one kind give that kind, mixed ones give oak.
 Mit Strom öffnet ein Türantrieb sie von allein (siehe Elektrische Lampen und Geräte).
 	With power, a door drive opens them by itself (see Electric lamps and devices).
 Falltüren und Tore

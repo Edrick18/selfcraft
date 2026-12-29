@@ -67,10 +67,10 @@ public static class Gates
 
     // ---------------- Kennungen ----------------
 
-    public static bool Is(ushort id) => id >= BlockIds.GatesFrom && id < BlockIds.GatesEnd || id >= BlockIds.FenceGateRight && id < BlockIds.FenceGatesEnd
-        || Content.JoineryIds.IsBarHatch(id); // Paket Joinery
+    public static bool Is(ushort id) => WoodVariants.Oak(id) is var oak // Falltüren gibt es in jedem Holz
+        && (oak >= BlockIds.GatesFrom && oak < BlockIds.GatesEnd || oak >= BlockIds.FenceGateRight && oak < BlockIds.FenceGatesEnd || Content.JoineryIds.IsBarHatch(oak));
 
-    public static bool IsHatch(ushort id) => id >= BlockIds.WoodHatch && id < BlockIds.FenceGate || Content.JoineryIds.IsBarHatch(id);
+    public static bool IsHatch(ushort id) => WoodVariants.Oak(id) is var oak && (oak >= BlockIds.WoodHatch && oak < BlockIds.FenceGate || Content.JoineryIds.IsBarHatch(oak));
 
     public static bool IsFenceGate(ushort id) => id >= BlockIds.FenceGate && id < BlockIds.Portcullis || id >= BlockIds.FenceGateRight && id < BlockIds.FenceGatesEnd;
 
@@ -81,6 +81,7 @@ public static class Gates
 
     /// <summary>Der Gegenstand (und die erste Kennung) einer Art; andere Blöcke bleiben, was sie sind.</summary>
     public static ushort ItemOf(ushort id) => !Is(id) ? id
+        : WoodVariants.Of(id) > 0 ? WoodVariants.Like(id, ItemOf(WoodVariants.Oak(id)))
         : Content.JoineryIds.IsBarHatch(id) ? Content.JoineryIds.BarHatch
         : id >= BlockIds.BoardGate ? (ushort)(id - (id - BlockIds.BoardGate) % FenceGateStates)
         : id >= BlockIds.FenceGateRight ? BlockIds.FenceGate
@@ -218,9 +219,12 @@ public static class Gates
         [.. Enumerable.Range(BlockIds.GatesFrom, BlockIds.GatesEnd - BlockIds.GatesFrom).Concat(Enumerable.Range(BlockIds.FenceGateRight, BlockIds.FenceGatesEnd - BlockIds.FenceGateRight))
             .Concat(Enumerable.Range(Content.JoineryIds.BarHatch, HatchStates)).Select(i => of((ushort)i))];
 
-    private static int Index(ushort id) =>
-        Content.JoineryIds.IsBarHatch(id) ? BlockIds.GatesEnd - BlockIds.GatesFrom + BlockIds.FenceGatesEnd - BlockIds.FenceGateRight + id - Content.JoineryIds.BarHatch
-        : id >= BlockIds.FenceGateRight ? BlockIds.GatesEnd - BlockIds.GatesFrom + id - BlockIds.FenceGateRight : id - BlockIds.GatesFrom;
+    private static int Index(ushort id)
+    {
+        id = WoodVariants.Oak(id); // jedes Holz hat dieselben Kästen
+        return Content.JoineryIds.IsBarHatch(id) ? BlockIds.GatesEnd - BlockIds.GatesFrom + BlockIds.FenceGatesEnd - BlockIds.FenceGateRight + id - Content.JoineryIds.BarHatch
+            : id >= BlockIds.FenceGateRight ? BlockIds.GatesEnd - BlockIds.GatesFrom + id - BlockIds.FenceGateRight : id - BlockIds.GatesFrom;
+    }
 
     /// <summary>Die Platte einer Falltür: waagerecht unten oder oben, offen senkrecht an der Angelseite.</summary>
     private static GateBox PlateBox(ushort id) => Turn(Facing(id),

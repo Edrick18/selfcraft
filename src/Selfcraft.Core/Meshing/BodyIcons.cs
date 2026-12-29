@@ -46,6 +46,7 @@ public static class BodyIcons
     /// </summary>
     public static ushort Subject(ushort id)
     {
+        if (WoodVariants.Of(id) > 0) return Is(id) ? WoodVariants.Like(id, Subject(WoodVariants.Oak(id))) : (ushort)0; // wie in Eiche, im eigenen Holz
         if (id != BlockIds.Construct && Chiseled.Is(id)) return Subject(Chiseled.MaterialOf(id));
         if (LaidLogs.Is(id) || LaidLogs.IsPeeled(id)) return LaidLogs.ItemOf(id); // liegender Stamm: derselbe Gegenstand
         if (Blazes.Is(id)) return BlockIds.Blaze; // an welcher Seite es brennt, sieht man in der Welt
