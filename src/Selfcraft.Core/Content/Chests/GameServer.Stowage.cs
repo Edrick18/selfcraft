@@ -38,7 +38,7 @@ public sealed partial class GameServer
     {
         ushort id = _world.GetBlock(wall);
         byte toRack = Stowage.Facing(rack) switch { 0 => 4, 1 => 1, 2 => 5, _ => 0 };
-        return BlockRegistry.IsOpaque(id) || Shapes.FaceFull(id, toRack);
+        return BlockRegistry.IsOpaque(id) || Shapes.FaceFull(id, toRack) || ChiseledSideHolds(wall, Stowage.Facing(rack));
     }
 
     /// <summary>Der Block steht; die andere Hälfte dazu.</summary>

@@ -997,7 +997,7 @@ public sealed partial class GameServer : IDisposable
         var top = pos.Offset(0, 1, 0);
         int facing = Doors.FacingFromYaw(s.Yaw);
         ushort lower = Doors.Make(id, facing, false, false), upper = Doors.Make(id, facing, false, true);
-        if (!WorldConstants.IsInsideHeight(top.Y) || !BlockRegistry.Get(_world.GetBlock(top)).Replaceable
+        if (!WorldConstants.IsInsideHeight(top.Y) || !BlockRegistry.GivesWay(_world.GetBlock(top))
             || !Chiseled.Supports(_world, pos.Offset(0, -1, 0)) || InLeaf(pos, lower) || InLeaf(top, upper))
             return false;
         s.Inventory.TakeOne(slot);

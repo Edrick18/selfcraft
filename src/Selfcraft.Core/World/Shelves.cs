@@ -33,7 +33,11 @@ public static class Shelves
         Shelf(Branch, "shelf_branch", "Steckregal", 0.8f, TileRough),
         Shelf(Board, "shelf_board", "Regal", 1.2f, TilePlank),
         new(ToolWall, "tool_wall", "Werkzeugwand") { Faced = true, Hangs = true, Container = ContainerKind.ToolWall, Render = RenderKind.Pipe, Material = BlockMaterial.Wood, Tile = TilePlank, Hardness = 1 },
-        new(Showcase, "showcase", "Vitrine") { Faced = true, Container = ContainerKind.Showcase, Material = BlockMaterial.Wood, Tile = TileDark, Hardness = 1.2f },
+        // Beide Vitrinen brauchen Halt: In Vintage Story fallen sie ohne Boden (UnstableFalling), bei uns springen sie samt Inhalt ab
+        new(Showcase, "showcase", "Vitrine")
+        {
+            Faced = true, Container = ContainerKind.Showcase, Material = BlockMaterial.Wood, Tile = TileDark, Hardness = 1.2f, Tune = (d, _) => d with { NeedsSupport = true },
+        },
         new(Cupboard, "cupboard", "Schrank") { Faced = true, HasOn = true, Container = ContainerKind.Cupboard, Render = RenderKind.Pipe, Material = BlockMaterial.Wood, Tile = TileDark },
         new(Sign, "sign", "Schild")
         {

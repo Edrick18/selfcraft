@@ -65,7 +65,26 @@ public sealed partial class GameServer
             BroadcastShape(pos, bits);
         }
         DropUnsupportedAbove(pos);
+        DropWallDecor(pos, current);
         WearChiselTools(s);
+    }
+
+    /// <summary>Was an der Wand hängt (Banner, Tapete, Geweihhalter, Formenregal), fällt beim Meißeln, sobald seine Seite nicht mehr ganz steht.</summary>
+    private void DropWallDecor(BlockPos pos, ushort removed)
+    {
+        StowageRemoved(pos, removed);
+        TrophyRemoved(pos);
+        TimberRemoved(pos, removed);
+    }
+
+    /// <summary>
+    /// Trägt die gemeißelte Wand an <paramref name="wall"/>, was nach <paramref name="facing"/> (zur Wand hin) an ihr hängt? Nur, solange diese Seite
+    /// ganz steht.
+    /// </summary>
+    private bool ChiseledSideHolds(BlockPos wall, int facing)
+    {
+        var (x, z) = Facings.Dir(facing);
+        return Chiseled.Is(_world.GetBlock(wall)) && (_world.ShapeAt(wall) is not { } bits || Chiseled.SideLeft(bits, -x, -z) >= 1);
     }
 
     /// <summary>Teil 4: Was auf dem Block stand und Halt braucht (Fackel, Pflanze), fällt, wenn die oberste Schicht nicht mehr ganz steht.</summary>

@@ -57,7 +57,7 @@ public sealed partial class GameServer
         var (x, z) = Facings.Dir(facing);
         ushort wall = _world.GetBlock(pos.X + x, pos.Y, pos.Z + z);
         byte toward = facing switch { 0 => 4, 1 => 1, 2 => 5, _ => 0 };
-        return BlockRegistry.IsOpaque(wall) && BlockRegistry.IsSolid(wall) || Shapes.FaceFull(wall, toward);
+        return BlockRegistry.IsOpaque(wall) && BlockRegistry.IsSolid(wall) || Shapes.FaceFull(wall, toward) || ChiseledSideHolds(pos.Offset(x, 0, z), facing);
     }
 
     /// <summary>Nach jedem Entfernen: Wandbanner und Tapeten an dieser Stelle fallen ab.</summary>

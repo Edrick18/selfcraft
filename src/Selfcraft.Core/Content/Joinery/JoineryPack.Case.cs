@@ -14,7 +14,7 @@ public sealed partial class JoineryPack
         new BlockDef((ushort)(JoineryIds.TallCase + f), "display_case_tall" + (f == 0 ? "" : "_" + f), "Hohe Vitrine", RenderKind.Model, true, 1.5f, JoineryIds.TallCase,
             BlockRegistry.TilePlanks, BlockRegistry.TilePlanks, BlockRegistry.TilePlanks)
         {
-            Interactable = true, Material = BlockMaterial.Wood, Box = (1, 0, 1, 15, 16, 15),
+            Interactable = true, NeedsSupport = true, Material = BlockMaterial.Wood, Box = (1, 0, 1, 15, 16, 15),
         });
 
     // Vintage Story: ein Glasblock auf zwei Brettern. Die niedrige nimmt bei uns schon eine Scheibe Glas, darum braucht die hohe zwei

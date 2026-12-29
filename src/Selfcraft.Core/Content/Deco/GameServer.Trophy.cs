@@ -30,7 +30,7 @@ public sealed partial class GameServer
     {
         ushort id = _world.GetBlock(wall);
         byte toMount = TrophyIds.MountFacing(mount) switch { 0 => 4, 1 => 1, 2 => 5, _ => 0 };
-        return BlockRegistry.IsOpaque(id) || Shapes.FaceFull(id, toMount);
+        return BlockRegistry.IsOpaque(id) || Shapes.FaceFull(id, toMount) || ChiseledSideHolds(wall, TrophyIds.MountFacing(mount));
     }
 
     /// <summary>Nach jedem Entfernen: Halterungen an dieser Wand fallen herunter, samt dem, was daran hängt.</summary>

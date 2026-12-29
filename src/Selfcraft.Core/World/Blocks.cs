@@ -2017,9 +2017,10 @@ public static partial class BlockRegistry
 
     /// <summary>
     /// Ob ein Block, den ein Spieler setzt, dieses Feld einfach einnimmt. Wie in Vintage Story bleiben Blumen, Farn, Pilze, Rohrkolben,
-    /// Schilf, Großblatt und Bromelie stehen (Ersetzbarkeit dort 3000): Man baut sie erst ab. Gras, Lianen, Schnee und Ähnliches gehen unter.
+    /// Schilf, Großblatt, Bromelie und Spinnennetze stehen (Ersetzbarkeit dort 3000, beim Netz 1200): Man baut sie erst ab. Gras, Lianen, Schnee
+    /// und Ähnliches gehen unter.
     /// </summary>
-    public static bool GivesWay(ushort id) => Get(id).Replaceable && !(Content.JoineryIds.IsFern(id) || id is BlockIds.BigLeaf or BlockIds.Bromeliad || BlockIds.IsReed(id)
+    public static bool GivesWay(ushort id) => Get(id).Replaceable && !(Content.JoineryIds.IsFern(id) || id is Content.JoineryIds.Cobweb or BlockIds.BigLeaf or BlockIds.Bromeliad || BlockIds.IsReed(id)
         || id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds || Content.WildFlowers.Is(id)
         || id >= BlockIds.Mushroom0 && id < BlockIds.Mushroom0 + BlockIds.MushroomKinds || Mushrooms.Of(id) is not null);
 
