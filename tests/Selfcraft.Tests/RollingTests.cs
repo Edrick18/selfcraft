@@ -59,6 +59,8 @@ public static class RollingTests
         Gives(RollProgram.Sheet, Bronze, 1, Forging.Plate(Metal.Bronze), 1);
         Gives(RollProgram.Sheet, Iron, 1, ItemIds.IronPlate, 1);
         Gives(RollProgram.Sheet, Steel, 1, Forging.Plate(Metal.Steel), 1);
+        ushort bismuth = Metals.Ingot(Metal.BismuthBronze);
+        Gives(RollProgram.Sheet, bismuth, 1, Forging.Plate(Metal.BismuthBronze), 1);
         Gives(RollProgram.Sheet, ItemIds.StainlessIngot, 1, ItemIds.StainlessSheet, 1);
         foreach (ushort bar in (ushort[])[Iron, Steel])
         {
@@ -67,13 +69,13 @@ public static class RollingTests
             Gives(RollProgram.Tube, bar, 1, ItemIds.SteelTube, 2);
         }
         foreach (var p in (RollProgram[])[RollProgram.Rail, RollProgram.BoilerPlate, RollProgram.Tube])
-            Assert.True(Rolling.RecipeFor(p, Copper) is null && Rolling.RecipeFor(p, Bronze) is null && Rolling.RecipeFor(p, ItemIds.StainlessIngot) is null, $"{p} nur aus Eisen und Stahl");
+            Assert.True(Rolling.RecipeFor(p, Copper) is null && Rolling.RecipeFor(p, Bronze) is null && Rolling.RecipeFor(p, bismuth) is null && Rolling.RecipeFor(p, ItemIds.StainlessIngot) is null, $"{p} nur aus Eisen und Stahl");
         ushort tin = Metals.Ingot(Metal.Tin), gold = Metals.Ingot(Metal.Gold);
         Assert.True(Rolling.Programs.All(p => Rolling.RecipeFor(p, tin) is null && Rolling.RecipeFor(p, gold) is null && Rolling.RecipeFor(p, ItemIds.Bloom) is null), "sonst nichts");
         Gives(RollProgram.Sheet, ItemIds.BrassIngot, 1, ItemIds.BrassSheet, 1);
         Gives(RollProgram.Rod, Steel, 1, ItemIds.SteelRod, Rolling.RodsPerIngot);
         Assert.True(Rolling.RecipeFor(RollProgram.Rod, Iron) is null, "Stangen nur aus Stahl");
-        Assert.Equal(13, Rolling.Recipes.Count, "alle Rezepte");
+        Assert.Equal(14, Rolling.Recipes.Count, "alle Rezepte");
         // Der Lohn: Der Amboss braucht für dasselbe Blech zwei Barren
         Assert.True(Rolling.SheetMetals.All(m => Forging.For(Metals.Ingot(m)).Single(r => r.Output.Id == Forging.Plate(m)).Ingots == 2 * Rolling.SheetsPerIngot), "halb so viel Metall wie am Amboss");
     }

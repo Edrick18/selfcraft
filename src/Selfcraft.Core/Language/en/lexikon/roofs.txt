@@ -32,6 +32,12 @@ Kupferblech und Bretter
 	Copper sheet and planks
 Stahlblech und Bretter
 	Steel sheet and planks
+Ziegeldach in weiteren Farben
+	Tiled roof in other colors
+farbige Dachziegel und Bretter
+	colored roof tiles and planks
+Strohdach, im Wasserfass verwittert
+	thatch roof, weathered in a water barrel
 Das Erddach kannst du dir am ersten Tag leisten (siehe Bauen mit Erde).
 	You can afford the sod roof on your first day (see Building with earth).
 # {0} RoofingItems.ThatchRidge, {1} RoofingItems.ThatchSlope
@@ -48,8 +54,12 @@ Dachziegel: aus Ton formen, {0} auf einmal, dann in der Brenngrube brennen. In e
 # {0} RoofingItems.PlatesPerSlate
 Schieferplatten: einen Block Schiefer mit dem Meißel spalten. Ein Block gibt {0}.
 	Slate tiles: Split a block of slate with the chisel. One block gives {0}.
+Farbige Dachziegel brennt der Bienenkorbofen, wie die Ziegel je nach Ton und offenen Klappen. Feuerton gibt helle Dachziegel mit dunklen Flecken.
+	The beehive kiln fires colored roof tiles, like the bricks, depending on the clay and the open hatches. Fire clay gives pale roof tiles with dark specks.
 Kupferblech und Stahlblech schmiedest du am Amboss oder im Hammerwerk.
 	Copper sheet and steel sheet are forged on the anvil or in the trip hammer.
+Altes Strohdach: Schrägen oder Firste vom Strohdach zwei Tage in ein Fass mit Wasser legen. Ein Liter reicht für vier.
+	Aged thatch: Put thatch slopes or ridges into a barrel of water for two days. One liter is enough for four.
 Wetter und Feuer
 	Weather and fire
 Im Winter bleibt Schnee auf dem Dach liegen und taut, wenn es wärmer wird.

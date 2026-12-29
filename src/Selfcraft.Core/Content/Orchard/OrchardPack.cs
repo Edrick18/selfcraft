@@ -72,12 +72,13 @@ public sealed class OrchardPack : ContentPack
     }
 
     public override IEnumerable<ushort> WholeStacks() => // Obst wie in Vintage Story (fruit.json) zu 64
-        [.. FruitTrees.All.Select(v => OrchardItems.Fruit(v.Kind)), .. FruitTrees.All.Select(v => OrchardItems.Cutting(v.Kind))];
+        [.. FruitTrees.All.Select(v => OrchardItems.Fruit(v.Kind)), .. FruitTrees.All.Select(v => OrchardItems.Cutting(v.Kind)), OrchardItems.SaguaroFruit];
 
     public override (double FreshHours, double TransitionHours, double Rot)? Perish(ushort id) => OrchardItems.Perish(id);
 
     public override string? Source(ushort id)
     {
+        if (id == OrchardItems.SaguaroFruit) return "Rechtsklick auf einen Saguaro mit Früchten; er wächst in der Wüste und blüht danach wieder";
         if (OrchardItems.FruitOf(id) is { } fruit)
         {
             var v = FruitTrees.Of(fruit);
@@ -90,17 +91,18 @@ public sealed class OrchardPack : ContentPack
         return id == OrchardItems.BucketOliveOil ? "Oliven in der Obstpresse pressen; füllt die leere Öllampe" : null;
     }
 
-    public override bool Explains(ushort id) => OrchardItems.FruitOf(id) is not null || OrchardItems.CuttingKind(id) is not null || id == OrchardItems.BucketOliveOil;
+    public override bool Explains(ushort id) => OrchardItems.FruitOf(id) is not null || OrchardItems.CuttingKind(id) is not null || id == OrchardItems.BucketOliveOil || id == OrchardItems.SaguaroFruit;
 
     public override string? Uses(ushort id) =>
         OrchardItems.FruitOf(id) is FruitKind.Olive ? "Roh essen, im Kochtopf, in der Obstpresse zu Olivenöl, im Fass mit Lake zu eingelegtem Gemüse"
         : OrchardItems.FruitOf(id) is not null ? "Roh essen, im Kochtopf zu Marmelade, in Pastete und Kuchen, in der Obstpresse zu Saft"
+        : id == OrchardItems.SaguaroFruit ? "Roh essen, im Kochtopf und in der Pastete"
         : id == ItemIds.OilLampEmpty ? "Mit Olivenöl aus Fass oder Presse füllen"
         : null;
 
     public override IEnumerable<LexiconPage> Pages() => [OrchardPages.Trees()];
 
-    public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => OrchardModels.Item(id, FirstTile);
+    public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => id == OrchardItems.SaguaroFruit ? Models.SaguaroFruitForm() : OrchardModels.Item(id, FirstTile);
 
     public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => OrchardModels.Block(id, FirstTile);
 

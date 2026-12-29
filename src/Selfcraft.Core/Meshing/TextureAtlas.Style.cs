@@ -66,7 +66,8 @@ public static partial class TextureAtlas
         if (tile >= BlockRegistry.TileHeal0 && tile < BlockRegistry.TileFormVessel0 + VesselForms.InsideRaw
             || tile >= BlockRegistry.TileFormPlant0 && tile < BlockRegistry.TileFormPlant0 + BlockRegistry.FormPlantTiles) return true;
         return Models.TileGlows(tile) || OwnColors.Value.Contains(tile) || tile >= BlockRegistry.TileMossSide0 && tile < BlockRegistry.TileToolWood || Rocks.KeepsColor(tile) || World.Earthen.KeepsColor(tile)
-            || tile >= Waterlife.Tile(0) && tile < Waterlife.Tile(Modern.GroupTiles); // Wasserwelt: von vornherein matt gemalt
+            || tile >= Waterlife.Tile(0) && tile < Waterlife.Tile(Modern.GroupTiles) // Wasserwelt: von vornherein matt gemalt
+            || Content.StoneWalls.KeepsColor(tile); // Paket Masonry: Steine in den Farben ihres Felsens
     }
 
     /// <summary>

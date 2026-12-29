@@ -189,6 +189,7 @@ public static class Decor
         >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds => block,
         >= Content.WildFlowers.First and < Content.WildFlowers.First + Content.WildFlowers.Count => block,
         BlockIds.Fern or BlockIds.BigLeaf or BlockIds.Bromeliad or BlockIds.BarrelCactus or BlockIds.PricklyPear => block,
+        >= Content.JoineryIds.CinnamonFern and <= Content.JoineryIds.HartsTongue => block, // Paket Joinery
         BlockIds.Heather or BlockIds.Broom or BlockIds.CottonGrass or BlockIds.SilverGrass => block,
         _ => Mushrooms.Of(block) is { OnTrunk: false } shroom ? shroom.Id : (ushort)0,
     };

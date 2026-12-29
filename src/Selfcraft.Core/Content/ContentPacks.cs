@@ -10,6 +10,10 @@ namespace Selfcraft.Core.Content;
 /// </summary>
 public static class ContentPacks
 {
+    /// <summary>So viele Pakete haben eigene Gegenstandsnummern. Ab da gehören die Nummern dem Kern (Brote, Wismutbronze), spätere Pakete bringen nur Blöcke.</summary>
+    public const int ItemPacks = 21;
+    /// <summary>Rezeptnummern der Pakete ab <see cref="ItemPacks"/>: hinter 10000 liegen ab 14300 auch Rezepte des Kerns.</summary>
+    public const int BlockPackRecipesFrom = 16000;
     public const int ItemsPerPack = 200, BlocksPerPack = 200, RecipesPerPack = 200, ProbesPerPack = 100;
     public const int EntitiesPerPack = 10, ContainersPerPack = 3, ToolKindsPerPack = 4, SoundsPerPack = 20;
     public const int RecipesFrom = 10000, ProbesFrom = 5000, EntitiesFrom = 50, ContainersFrom = 199, ToolKindsFrom = 60, SoundsFrom = 1000;
@@ -21,6 +25,10 @@ public static class ContentPacks
         new ModesPack(),
         new HeadsPack(),
         new DecoPack(),
+        new MasonryPack(),
+        new JoineryPack(),
+        new FloraPack(),
+        new TimberworkPack(),
     ];
 
     /// <summary>Alle Pakete, in der Reihenfolge von <see cref="ContentId"/>.</summary>
@@ -68,7 +76,7 @@ public static class ContentPacks
 
     /// <summary>Wem eine Gegenstands- oder Blockkennung gehört, oder null, wenn sie in keinem Paketbereich liegt.</summary>
     public static ContentPack? Owner(ushort id) =>
-        id is >= ItemIds.SecondRowFrom and < ItemIds.SecondRowEnd ? Of((id - ItemIds.SecondRowFrom) / ItemsPerPack)
+        id is >= ItemIds.SecondRowFrom and < ItemIds.SecondRowFrom + ItemPacks * ItemsPerPack ? Of((id - ItemIds.SecondRowFrom) / ItemsPerPack)
         : id is >= BlockIds.ContentFrom and < BlockIds.ContentEnd ? Of((id - BlockIds.ContentFrom) / BlocksPerPack)
         : null;
 

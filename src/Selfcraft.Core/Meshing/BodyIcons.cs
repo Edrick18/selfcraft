@@ -120,7 +120,7 @@ public static class BodyIcons
         if (itemId == ItemIds.PineappleSlice) return new(20, 55); // von oben: alle drei Löcher
         if (Boards.BladeMetal(itemId) is not null) return new(45, 10, Roll: 40); // das lange Sägeblatt schräg, so ist es am größten
         // Schindeln, Dachziegel und Schieferplatten liegen, sie stehen nicht
-        if (itemId is ItemIds.WoodShingle or ItemIds.RawRoofTile or ItemIds.RoofTile or ItemIds.SlatePlate) return new(25, 40, Tip: 90);
+        if (itemId is ItemIds.WoodShingle or ItemIds.SlatePlate || Content.DecoRoofIds.IsRoofTile(itemId)) return new(25, 40, Tip: 90);
         // Pfeilspitzen mit dem Blatt zum Auge, sonst wären sie nur Stäbchen
         if (ToolMaterials.Of(itemId) is { Part: MaterialPart.Arrowhead } || itemId is ItemIds.FlintArrowhead or ItemIds.StoneArrowhead) return new(40, 12);
         var at = Models.IconBody(itemId).Positions;

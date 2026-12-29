@@ -6,6 +6,10 @@ Am Boden zeigt ihr Gesicht zu dem, der sie aufstellt.
 	On the ground its face turns to whoever sets it down.
 Am fertigen Segelboot mit der Figur in der Hand anklicken.
 	On a finished sailing boat, click it with the figure in hand.
+Amethyst
+	=
+Amethystkristalle in Höhlen abschlagen; sie wachsen nur tief unter dem Meeresspiegel
+	Knock off amethyst crystals in caves; they only grow deep below sea level
 An der Halterung hängt schon etwas.
 	Something already hangs on the mount.
 An die Halterung kommen Geweih, Axt, Schwert, Keule, Speer, Bogen oder Schild.
@@ -40,18 +44,34 @@ Armband aus Walnüssen
 	Walnut bracelet
 Armband aus Zypressensamen
 	Cypress seed bracelet
+Aschgrauer Lehmputzblock
+	Ash gray daub block
+Aschgrau|Andesit mit blauem Ton oder Feuerton
+	Ash gray|Andesite with blue clay or fire clay
 # {0} GlazeIds.TilesFormed
 Aus blauem Ton geformt, {0} auf einmal; in der Brenngrube werden daraus blaue Fliesen
 	Formed from blue clay, {0} at a time; the pit kiln turns them into blue tiles
+# {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt
+Aus dem Rennofen: {0} Amethyst geben {1} Blöcke; auch beim Möbel- und beim Luxushändler zu kaufen
+	From the bloomery: {0} amethyst give {1} blocks; also sold by the furniture and the luxury trader
+# {0} GlazeIds.OlivinePerMelt, {1} GlazeIds.GlassPerMelt
+Aus dem Rennofen: {0} Olivin geben {1} Blöcke; auch beim Möbel- und beim Luxushändler zu kaufen
+	From the bloomery: {0} olivine give {1} blocks; also sold by the furniture and the luxury trader
 # {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt
 Aus dem Rennofen: {0} Rauchquarz geben {1} Blöcke; lässt Tageslicht durch und schließt einen Raum ab
 	From the bloomery: {0} smoky quartz give {1} blocks; lets daylight through and seals a room
 # {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt
 Aus dem Rennofen: {0} Rosenquarz geben {1} Blöcke; lässt Tageslicht durch und schließt einen Raum ab
 	From the bloomery: {0} rose quartz give {1} blocks; lets daylight through and seals a room
+# {0} RoofingItems.TilesFormed
+Aus Feuerton geformt, {0} auf einmal. Gebrannt werden daraus Dachziegel aus Feuerton
+	Formed from fire clay, {0} at a time. Firing turns them into fire clay roof tiles
 # {0} GlazeIds.TilesFormed
 Aus Feuerton geformt, {0} auf einmal; in der Brenngrube werden daraus Feuertonfliesen
 	Formed from fire clay, {0} at a time; the pit kiln turns them into fire clay tiles
+# {0} RoofingItems.TilesFormed
+Aus rotem Ton geformt, mit derselben Vorlage wie der rohe Dachziegel, {0} auf einmal. In der Brenngrube werden daraus rote Dachziegel, im Bienenkorbofen hellbraune, orange, rote oder braune
+	Formed from red clay with the same template as the raw roof tile, {0} at a time. The pit kiln turns them into red roof tiles, the beehive kiln into light brown, orange, red or brown ones
 # {0} GlazeIds.TilesFormed
 Aus rotem Ton geformt, mit derselben Vorlage, {0} auf einmal; in der Brenngrube werden daraus Fliesen in Erdorange
 	Formed from red clay with the same template, {0} at a time; the pit kiln turns them into earthy orange tiles
@@ -206,18 +226,36 @@ Beim Händler zu kaufen.
 	Sold by traders.
 Beim Kleiderhändler zu kaufen.
 	Sold by the clothing trader.
+Beim Möbelhändler oder beim Luxushändler kaufen; lässt Tageslicht durch und schließt einen Raum ab
+	Buy from the furniture or the luxury trader; lets daylight through and seals a room
 Beim Zerlegen des Boots gibt es sie wieder.
 	You get it back when you take the boat apart.
 Blau karierte Satteldecke
 	Blue plaid saddle blanket
+Blau, Rosa|nur aus dem Fass
+	Blue, pink|only from the barrel
 Blaue Fliese
 	Blue tile
 Blauer Fliesenblock
 	Blue tile block
+Blauer Lehmputzblock
+	Blue daub block
 Blauer Ton brennt blau, roter Erdorange, Feuerton hell.
 	Blue clay fires blue, red clay earthy orange, fire clay pale.
+Blauer Ton und Feuerton geben oft dieselbe Farbe. Roter Ton mit Andesit, Kreide, Kalkstein oder Granit gibt Goldbraun.
+	Blue clay and fire clay often give the same colour. Red clay with andesite, chalk, limestone or granite gives golden brown.
+Blaues Glas
+	Blue glass
+Blaues, rotes, gelbes und braunes Glas macht hier niemand selbst: Möbel- und Luxushändler verkaufen es, und grünes und violettes auch.
+	Nobody makes blue, red, yellow or brown glass here: furniture and luxury traders sell it, and green and violet too.
 Bleiblock
 	Lead block
+Brauner Lehmputzblock
+	Brown daub block
+Braunes Glas
+	Brown glass
+Braun|Basalt oder Schiefer mit Ton
+	Brown|Basalt or slate with clay
 Bronzearmband
 	Bronze bracelet
 Bronzearmreif
@@ -240,9 +278,20 @@ Bücherregal mit Mittelwand
 	Bookshelf with a divider
 Bücherregal mit vier Fächern
 	Bookshelf with four compartments
-# {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt, {2} Smithing.MaxBlooms * GlazeIds.GlassPerMelt, {3} Smithing.BloomHours:0, {4} GlazeIds.QuartzMelts:0
-Der Rennofen mit Kamin: je {0} Quarz einer Sorte und ein Stück Holzkohle, Koks, Steinkohle oder Anthrazit geben {1} Blöcke, höchstens {2} je Brand; ein Brand dauert {3} Spielstunden. Quarz schmilzt erst bei {4} °C, im Tiegel geht es nicht.
-	The bloomery with a chimney: every {0} quartz of one kind and one piece of charcoal, coke, black coal or anthracite give {1} blocks, at most {2} per firing; a firing takes {3} game hours. Quartz only melts at {4} °C; it does not work in a crucible.
+cremefarben
+	cream
+# {0} RoofColorNames[c]
+Dachziegel ({0})
+	Roof tile ({0})
+# {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt, {2} Smithing.MaxBlooms, {3} Smithing.BloomHours:0
+Der Rennofen mit Kamin: je {0} Amethyst und ein Stück Holzkohle, Koks, Steinkohle oder Anthrazit geben {1} Blöcke violettes Glas. Je Brand gehen höchstens {2} Portionen hinein, ein Brand dauert {3} Spielstunden. Im Tiegel geht es nicht.
+	The bloomery with chimney: every {0} amethyst and one piece of charcoal, coke, coal or anthracite give {1} blocks of violet glass. A firing takes at most {2} portions and lasts {3} game hours. It cannot be done in a crucible.
+# {0} GlazeIds.OlivinePerMelt, {1} GlazeIds.GlassPerMelt, {2} Smithing.MaxBlooms, {3} Smithing.BloomHours:0
+Der Rennofen mit Kamin: je {0} Olivin und ein Stück Holzkohle, Koks, Steinkohle oder Anthrazit geben {1} Blöcke grünes Glas. Je Brand gehen höchstens {2} Portionen hinein, ein Brand dauert {3} Spielstunden. Im Tiegel geht es nicht.
+	The bloomery with chimney: every {0} olivine and one piece of charcoal, coke, coal or anthracite give {1} blocks of green glass. A firing takes at most {2} portions and lasts {3} game hours. It cannot be done in a crucible.
+# {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt, {2} Smithing.MaxBlooms, {3} Smithing.BloomHours:0
+Der Rennofen mit Kamin: je {0} Quarz einer Sorte und ein Stück Holzkohle, Koks, Steinkohle oder Anthrazit geben {1} Blöcke. Je Brand gehen höchstens {2} Portionen hinein, ein Brand dauert {3} Spielstunden. Im Tiegel geht es nicht.
+	The bloomery with chimney: every {0} quartz of one kind and one piece of charcoal, coke, coal or anthracite give {1} blocks. A firing takes at most {2} portions and lasts {3} game hours. It cannot be done in a crucible.
 Diadem und Krone gehören ins Feld für die Kopfbedeckung; ein Helm verdeckt sie.
 	Diadem and crown go into the headwear slot; a helmet hides them.
 Die Halterung braucht eine Wand.
@@ -273,12 +322,20 @@ Eine andere Figur tauscht man genauso, die alte kommt zurück.
 	Swap in another figure the same way, the old one comes back.
 Eine Satteldecke liegt unter dem Sattel und ist reine Zierde. Neun kannst du selbst nähen, die Wolldecke gibt es beim Kleiderhändler.
 	A saddle blanket lies under the saddle and is purely decorative. Nine you can sew yourself, the woollen one is sold by the clothing trader.
+Einen ganzen Gesteinsblock bekommst du, wenn du beim Abbauen schleichst.
+	You get a whole rock block if you sneak while mining.
 Eisenblock
 	Iron block
 Er kommt an die Geweihhalterung oder liegt am Boden.
 	It goes on the antler mount or lies on the ground.
 Erdfarbene Satteldecke
 	Earth tone saddle blanket
+Farbe|Gestein und Ton
+	Color|Rock and clay
+Farbiger Lehmputz
+	Colored daub
+Farbiges Glas
+	Colored glass
 Federarmband
 	Feather bracelet
 Feuersteinarmband
@@ -289,10 +346,10 @@ Feuertonfliesenblock
 	Fire clay tile block
 Fliese in Erdorange
 	Earthy orange tile
+Fliesen und farbiges Glas
+	Tiles and colored glass
 Fliesen und farbiges Glas sind zum Bauen und Verzieren da: ein Boden aus Fliesen, ein Fenster aus Glas, das Licht durchlässt.
 	Tiles and tinted glass are for building and decoration: a tiled floor, a glass window that lets light through.
-Fliesen und Quarzglas
-	Tiles and quartz glass
 Fliesenblock in Erdorange
 	Earthy orange tile block
 Fällt die Wand, fällt alles herunter.
@@ -304,6 +361,12 @@ Gebeiztes Leinen {0} Spielstunden ins rosa Färbebad legen, {1} l je Stück
 	Leave mordanted linen in the pink dye bath for {0} game hours, {1} L per piece
 Gefärbtes Leder
 	Dyed leather
+Gelber Lehmputzblock
+	Yellow daub block
+Gelbes Glas
+	Yellow glass
+Gelb|Sandstein mit Ton
+	Yellow|Sandstone with clay
 Genietet
 	Riveted
 Genieteter Bleiblock
@@ -348,12 +411,29 @@ Glatt
 	Plain
 Goldblock
 	Gold block
+Goldbrauner Lehmputzblock
+	Golden brown daub block
+Goldbraun|Tonstein oder Konglomerat mit Ton; Andesit, Kreide, Kalkstein oder Granit mit rotem Ton
+	Golden brown|Claystone or conglomerate with clay; andesite, chalk, limestone or granite with red clay
 Goldkette
 	Golden necklace
 Goldkrone
 	Gold coronet
 Grün bestickte Satteldecke
 	Embroidered green saddle blanket
+Grüner Lehmputzblock
+	Green daub block
+Grünes Glas
+	Green glass
+# {0} GlazeIds.OlivinePerMelt, {1} GlazeIds.GlassPerMelt
+Grünes Glas schmilzt der Rennofen aus Olivin: {0} Stück geben {1} Blöcke.
+	The bloomery melts green glass from olivine: {0} pieces give {1} blocks.
+Grün|Peridotit mit Ton
+	Green|Peridotite with clay
+Hellbrauner Lehmputzblock
+	Light brown daub block
+Hellbraun|Kreide oder Kalkstein mit blauem Ton oder Feuerton
+	Light brown|Chalk or limestone with blue clay or fire clay
 Heuballen
 	Hay bale
 Hier ist alles voll.
@@ -367,20 +447,35 @@ Im Charakterfenster liegen unter „Zubehör“ die Felder für Hals und Handgel
 # {0} GlazeIds.LitersPerLeather
 Im Fass bunt färben: {0} l Färbebad je Stück
 	Dye in a barrel: {0} L of dye bath per piece
+# {0} DecoDaubIds.PerLiter, {1} DecoDaubIds.DyeHours
+Im Fass färben: {0} Blöcke und 1 l Färbebad, {1} Spielstunden. Blau, Grün, Orange, Rosa und Gelb entstehen so aus Aschgrau, Goldbraun, Hellbraun oder Sandfarben, Blau auch aus Verwittert.
+	Dyeing in the barrel: {0} blocks and 1 l dye bath, {1} game hours. Blue, green, orange, pink and yellow are made this way from ash gray, golden brown, light brown or sand colored, blue also from weathered.
+# {0} DecoDaubIds.PerLiter, {1} DecoDaubIds.DyeHours
+Im Fass gefärbt: {0} helle Lehmputzblöcke und 1 l Färbebad, {1} Spielstunden
+	Dyed in the barrel: {0} light daub blocks and 1 l dye bath, {1} game hours
 Im Fass mit Wasser ein Färbebad in Rosa ansetzen
 	Steep with water in a barrel to make a pink dye bath
 # {0} DyeItems.Hours:0
 Im Fass: Wasser und Moosbeeren, je Liter eine, {0} Spielstunden
 	In a barrel: water and cranberries, one per liter, {0} game hours
+# {0} DaubPerBatch
+Im Herstellraster: Erde, 2 Trockengras, ein Gesteinsblock und ein Tonklumpen geben {0} Blöcke. Welche Farbe daraus wird, bestimmen Gestein und Ton.
+	In the crafting grid: soil, 2 dry grass, a rock block and a clay ball give {0} blocks. Rock and clay decide which color it becomes.
 # {0} GlazeIds.QuartzPerGlass, {1} GlazeIds.SticksPerGlass
 Im Herstellraster: {0} Quarz in der Mitte, {1} Stöcke über Kreuz; lässt Tageslicht durch und schließt einen Raum ab
 	In the crafting grid: {0} quartz in the middle, {1} sticks crosswise; lets daylight through and seals a room
+# {0} GlazeIds.OlivinePerMelt, {1} GlazeIds.GlassPerMelt
+Im Rennofen geben {0} Stück {1} Blöcke grünes Glas
+	In the bloomery {0} pieces give {1} blocks of green glass
 # {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt
 Im Rennofen geben {0} Stück {1} Blöcke Rauchquarzglas
 	In the bloomery {0} pieces give {1} blocks of smoky quartz glass
 # {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt
 Im Rennofen geben {0} Stück {1} Blöcke Rosenquarzglas
 	In the bloomery {0} pieces give {1} blocks of rose quartz glass
+# {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt
+Im Rennofen geben {0} Stück {1} Blöcke violettes Glas
+	In the bloomery {0} pieces give {1} blocks of violet glass
 # {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt, {2} GlazeIds.QuartzPerGlass, {3} GlazeIds.SticksPerGlass
 Im Rennofen geben {0} Stück {1} Glasblöcke; {2} Stück und {3} Stöcke geben Quarzglas
 	In the bloomery {0} pieces give {1} glass blocks; {2} pieces and {3} sticks give quartz glass
@@ -409,6 +504,8 @@ Leder {0} Spielstunden in ein Färbebad legen, {1} l je Stück
 	Leave leather in a dye bath for {0} game hours, {1} L per piece
 Lederne Armschienen
 	Leather bracers
+Lehmputz gibt es auch als ganze Blöcke in elf Farben: für bunte Häuser, Wände und Böden.
+	Daub also comes as whole blocks in eleven colors: for colorful houses, walls and floors.
 Leinen-Satteldecke
 	Plain linen saddle blanket
 Liegt selten in alten Gefäßen oder im Waschsand.
@@ -432,6 +529,12 @@ Moosbeeren färben Wasser im Fass rosa: je Liter eine Beere, {0} Spielstunden. D
 	Cranberries turn water in a barrel pink: one berry per liter, {0} game hours. Mordanted linen turns pink in it.
 Muschelkette
 	Seashell necklace
+orange
+	Orange
+Orangefarbener Lehmputzblock
+	Orange daub block
+Orange|Bauxit mit Ton
+	Orange|Bauxite with clay
 Perlenkette
 	Pearl necklace
 Quarzglas
@@ -451,6 +554,22 @@ Rechtsklick mit einem Buch stellt es an die angezielte Stelle, mit leerer Hand n
 	Right-click with a book to put it where you aim, with an empty hand to take the nearest one out.
 Rentierhirten-Satteldecke
 	Reindeer herder saddle blanket
+Rohe Dachziegel aus blauem Ton im Bienenkorbofen brennen, alle Klappen zu. Für Ziegeldächer
+	Fire raw blue clay roof tiles in the beehive kiln with all hatches closed. For tiled roofs
+Rohe Dachziegel aus blauem Ton im Bienenkorbofen brennen, eine Klappe offen. Für Ziegeldächer
+	Fire raw blue clay roof tiles in the beehive kiln with one hatch open. For tiled roofs
+Rohe Dachziegel aus blauem Ton im Bienenkorbofen brennen, zwei oder drei Klappen offen. Für Ziegeldächer
+	Fire raw blue clay roof tiles in the beehive kiln with two or three hatches open. For tiled roofs
+Rohe Dachziegel aus Feuerton in der Brenngrube oder im Bienenkorbofen brennen. Für Ziegeldächer
+	Fire raw fire clay roof tiles in the pit kiln or the beehive kiln. For tiled roofs
+Rohe Dachziegel aus rotem Ton im Bienenkorbofen brennen, alle Klappen zu. Für Ziegeldächer
+	Fire raw red clay roof tiles in the beehive kiln with all hatches closed. For tiled roofs
+Rohe Dachziegel aus rotem Ton im Bienenkorbofen brennen, drei Klappen offen. Für Ziegeldächer
+	Fire raw red clay roof tiles in the beehive kiln with three hatches open. For tiled roofs
+Rohe Dachziegel aus rotem Ton im Bienenkorbofen brennen, eine Klappe offen. Für Ziegeldächer
+	Fire raw red clay roof tiles in the beehive kiln with one hatch open. For tiled roofs
+Rohe Dachziegel innen abstellen, unter jeden Rost Brennstoff legen, anzünden und die Ofentür schließen.
+	Set raw roof tiles inside, put fuel under each grate, light it and close the kiln door.
 Rohe Feuertonfliese
 	Raw fire clay tile
 Rohe Fliese
@@ -464,6 +583,8 @@ Rohhaut-Satteldecke
 	Rawhide saddle blanket
 Rosa Leder
 	Pink leather
+Rosa Lehmputzblock
+	Pink daub block
 Rosa Leinen
 	Pink linen
 Rosa und gefärbtes Leder
@@ -488,6 +609,8 @@ Rote Fliese mit Mitte
 	Red tile with center
 Rote Fliesen mit und ohne Muster gibt es nur beim Handwerkshändler.
 	Red tiles, plain or patterned, are only sold by the artisan trader.
+Roten Tonklumpen in die Hand, Rechtsklick auf festen Boden, die Vorlage der rohen Dachziegel wählen und Schicht für Schicht formen.
+	Hold a red clay ball, right click on solid ground, choose the raw roof tile template and form it layer by layer.
 Roten Tonklumpen in die Hand, Rechtsklick auf festen Boden, die Vorlage der rohen Fliese wählen und Schicht für Schicht formen.
 	Hold a lump of red clay, right-click solid ground, pick the raw tile template and shape it layer by layer.
 Roter Fliesenblock
@@ -496,6 +619,12 @@ Roter Fliesenblock mit Kreis
 	Red tile block with circle
 Roter Fliesenblock mit Mitte
 	Red tile block with center
+Rotes Glas
+	Red glass
+Sandfarbener Lehmputzblock
+	Sand colored daub block
+Sandfarben|Granit mit blauem Ton oder Feuerton
+	Sand colored|Granite with blue clay or fire clay
 Satteldecken
 	Saddle blankets
 Schildförmige Geweihhalterung
@@ -563,6 +692,19 @@ Tuff abbauen: graugrüne Asche mit eckigen Brocken, in Linsen im Basalt und Ande
 	Mine tuff: grey-green ash with angular chunks, in lenses within the basalt and andesite of volcanic lands. Needs a copper pickaxe
 Tuff|im Basalt und Andesit der Vulkanländer|graugrün, voller eckiger Brocken
 	Tuff|in the basalt and andesite of volcanic lands|grey-green, full of angular chunks
+Ungebrannter Dachziegel (Feuerton)
+	Raw roof tile (fire clay)
+Ungebrannter Dachziegel (roter Ton)
+	Raw roof tile (red clay)
+Verwitterter Lehmputzblock
+	Weathered daub block
+Verwittert|Phyllit oder Hornstein mit Ton
+	Weathered|Phyllite or chert with clay
+Violettes Glas
+	Violet glass
+# {0} GlazeIds.QuartzPerMelt, {1} GlazeIds.GlassPerMelt
+Violettes Glas schmilzt er aus Amethyst: {0} Stück geben {1} Blöcke. Amethyst schlägst du aus den violetten Kristallen tief in Höhlen.
+	It melts violet glass from amethyst: {0} pieces give {1} blocks. You knock amethyst out of the violet crystals deep in caves.
 Volle Blöcke aus Metall für Wände, Böden und Schmuck. Barrenstapel am Boden bleiben, was sie sind.
 	Full blocks of metal for walls, floors and decoration. Ingot piles on the ground stay what they are.
 Von Zinn, Blei, Zink, Wismut, Nickel, Elektrum, Kupfernickel und Molybdochalkos gibt es kein Blech: dafür je Platz zwei Barren.
@@ -619,3 +761,9 @@ Zypressenamulett
 # {0} Dyes.Adjective(GlazeIds.LeatherDyes[k])
 {0}es Leder
 	{0} leather
+# {0} kiln, {1} open
+{0}Offene Ofenklappen beim Fertigwerden: {1}.
+	{0}Kiln hatches open when done: {1}.
+# {0} kiln
+{0}Wie viele Klappen offen stehen, ist gleich.
+	{0}It does not matter how many hatches are open.

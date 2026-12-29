@@ -1,5 +1,6 @@
 using Selfcraft.Core.Audio;
 using Selfcraft.Core.Client;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Gen;
 using Selfcraft.Core.Help;
 using Selfcraft.Core.Items;
@@ -516,7 +517,10 @@ public static class RoofsTests
                 float y = m.Positions[v * 3 + 1] + 96;
                 if (y < 103.2f) continue;
                 Assert.True(v >= m.Wind.Count || m.Wind[v] == 0, $"{kind}: nichts am Dach schwankt im Wind");
-                if (m.Normals[v * 3 + 1] < 0.6f || (int)m.Layers[v] - Modern.Tile(kind == RoofKind.Earth ? ModernGroup.Earthen : ModernGroup.Roofing, 0) is < 0 or > 63) continue;
+                // Die Deckungen liegen in der Gruppe Deckstoffe, beim Erddach im Bauen mit Erde, die neuen im Paket Deko
+                int first = kind == RoofKind.Earth ? Modern.Tile(ModernGroup.Earthen, 0) : kind > RoofKind.Earth ? DecoRoofTiles.Tile(0) : Modern.Tile(ModernGroup.Roofing, 0);
+                int span = kind > RoofKind.Earth ? DecoRoofTiles.Count : 64;
+                if (m.Normals[v * 3 + 1] < 0.6f || (int)m.Layers[v] < first || (int)m.Layers[v] >= first + span) continue;
                 top++;
                 if (m.SkyLight[v] < 0.6f) dim.Add($"({m.Positions[v * 3]:0.00}, {y:0.00}, {m.Positions[v * 3 + 2]:0.00}): {m.SkyLight[v]:0.00}");
             }
@@ -602,14 +606,18 @@ public static class RoofsTests
     }
 
     [Test]
-    public static void OnlyStrawAndShinglesBurn()
+    public static void StrawShinglesAndBambooBurn()
     {
         foreach (var kind in Kinds)
             foreach (ushort id in (ushort[])[Roofs.Slope(kind, 2), Roofs.Ridge(kind)])
             {
-                Assert.Equal(kind is RoofKind.Thatch or RoofKind.Shingle, Blazes.Burnable(id), $"{kind}: brennt");
+                Assert.Equal(kind is RoofKind.Thatch or RoofKind.Shingle or RoofKind.Bamboo or RoofKind.AgedThatch, Blazes.Burnable(id), $"{kind}: brennt");
                 Assert.True(!Blazes.BurnsInPlace(id), $"{kind}: die Flamme steht daneben, nicht an seiner Stelle");
-                Assert.Equal(kind switch { RoofKind.Thatch => SoundGround.Leaves, RoofKind.Shingle => SoundGround.Wood, RoofKind.Tile or RoofKind.Slate => SoundGround.Stone, RoofKind.Earth => SoundGround.Dirt, _ => SoundGround.Metal },
+                Assert.Equal(kind switch
+                    {
+                        RoofKind.Thatch or RoofKind.AgedThatch => SoundGround.Leaves, RoofKind.Shingle or RoofKind.Bamboo => SoundGround.Wood,
+                        RoofKind.Slate => SoundGround.Stone, RoofKind.Earth => SoundGround.Dirt, _ => Roofs.IsCeramic(kind) ? SoundGround.Stone : SoundGround.Metal,
+                    },
                     Sounds.Ground(id), $"{kind}: Schritt");
                 var drops = BlockDrops.Roll(id, null, new Random(1));
                 Assert.True(drops.Count == 1 && drops[0].Id == Roofs.ItemOf(id) && drops[0].Count == 1, $"{kind}: kommt ganz zurück");
@@ -661,6 +669,12 @@ public static class RoofsTests
     {
         foreach (var kind in Kinds)
         {
+            if (kind == RoofKind.AgedThatch) // verwittert im Wasserfass, nicht im Raster
+            {
+                foreach (var (from, to) in ((ushort, ushort)[])[(Roofs.Slope(RoofKind.Thatch), Roofs.Slope(kind)), (Roofs.Ridge(RoofKind.Thatch), Roofs.Ridge(kind))])
+                    Assert.True(Barrels.For(ItemIds.WaterLiquid, from) is { Hours: > 0 } soak && soak.Output == to && soak.OutPerLiter == soak.ItemsPerLiter, $"{kind}: aus dem Strohdach im Fass");
+                continue;
+            }
             var slope = Recipes.All.Where(r => r.Output.Id == Roofs.Slope(kind)).ToArray();
             var ridge = Recipes.All.Where(r => r.Output.Id == Roofs.Ridge(kind)).ToArray();
             Assert.True(slope.Length == 1 && ridge.Length == 1, $"{kind}: ein Rezept für die Schräge, eins für den First");
@@ -691,6 +705,26 @@ public static class RoofsTests
         var tile = RoofingItems.Prices.Single(p => p.Kind == RoofKind.Tile);
         int tiles = 40 / tile.Made * 3 * tile.Count;
         Assert.True(tiles <= 2 * RoofingItems.TilesPerPit, $"{tiles} Ziegel für 40 Schrägen: zwei Gruben");
+
+        // Die Farben: roter Ton formt rote, Feuerton helle Ziegel; der Bienenkorbofen färbt sie wie die Ziegel, die Grube macht roten Ton rot
+        Assert.Equal(DecoRoofIds.RawRed, GlazeIds.ByClay(form.Output, WorkKind.RedClay).Id, "aus rotem Ton");
+        Assert.True(Workpieces.For(WorkKind.FireClay).Single(w => w.Output.Id == DecoRoofIds.RawFire).Cost == form.Cost, "aus Feuerton in derselben Form");
+        Assert.Equal(ItemIds.RoofTile, FireRules.Fired(DecoRoofIds.RawRed), "in der Grube wird roter Ton rot");
+        Assert.Equal(DecoRoofIds.TileFire, FireRules.Fired(DecoRoofIds.RawFire), "Feuerton");
+        ushort[] blue = [DecoRoofIds.TileCream, DecoRoofIds.TileGray, DecoRoofIds.TileBlack, DecoRoofIds.TileBlack];
+        ushort[] red = [DecoRoofIds.TileTan, DecoRoofIds.TileOrange, ItemIds.RoofTile, DecoRoofIds.TileBrown];
+        for (int open = 0; open < 4; open++)
+        {
+            Assert.Equal(blue[open], BeehiveKiln.Fired(ItemIds.RawRoofTile, open), $"blauer Ton, {open} Klappen offen");
+            Assert.Equal(red[open], BeehiveKiln.Fired(DecoRoofIds.RawRed, open), $"roter Ton, {open} Klappen offen");
+            Assert.Equal(DecoRoofIds.TileFire, BeehiveKiln.Fired(DecoRoofIds.RawFire, open), "Feuerton bleibt");
+        }
+        foreach (ushort id in DecoRoofIds.All)
+        {
+            Assert.True(Models.HasForm(id) && Models.Item(id).VertexCount > 0, $"{ItemRegistry.Get(id).Name}: hat eine Form");
+            Assert.True(ItemCatalog.Source(id).Length > 20 && Lexicon.HelpFor(id).StartsWith("guide:", StringComparison.Ordinal), $"{ItemRegistry.Get(id).Name}: ist erklärt");
+            Assert.True(FlickerTests.Pairs(Models.Item(id), []).Count() == 0, $"{ItemRegistry.Get(id).Name}: nichts flimmert");
+        }
     }
 
     [Test]

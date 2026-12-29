@@ -251,8 +251,17 @@ public sealed partial class TerrainGenerator
         foreach (var pit in pits) b.Carve(pit.X - 1, y - 5, pit.Z - 1, pit.X + 1, y - 1, pit.Z + 1);
 
         ushort rock = (ushort)new[] { 0, 4, 5 }[rng.Next(3)];
-        ushort Wall(int wx, int wy, int wz) => Hashing.Unit(Seed, wx, WallSalt + wy, wz) < 0.13 ? BlockIds.DryStoneWall : Masonry.Ashlar(rock);
-        b.Shell((wx, wy, wz, floor, _) => floor && Hashing.Unit(Seed, wx, WallSalt + wy, wz) >= 0.08 ? Masonry.Polished(rock) : Wall(wx, wy, wz));
+        // Alt, wie es ist: zwischen den Quadern Flickwerk aus Trockenmauer, rissige und verwitterte Steine, im Boden stumpf gewordene Platten (Paket Masonry)
+        ushort Wall(int wx, int wy, int wz) => Hashing.Unit(Seed, wx, WallSalt + wy, wz) switch
+        {
+            < 0.13 => BlockIds.DryStoneWall,
+            < 0.24 => Content.StoneWalls.Cracked(rock),
+            < 0.4 => Content.StoneWalls.Aged(rock),
+            _ => Masonry.Ashlar(rock),
+        };
+        b.Shell((wx, wy, wz, floor, _) => floor && Hashing.Unit(Seed, wx, WallSalt + wy, wz) is var h and >= 0.08
+            ? h < 0.78 ? Masonry.Polished(rock) : Content.StoneWalls.AgedPolished(rock)
+            : Wall(wx, wy, wz));
 
         foreach (var (px, pz, facing, inCorridor) in pits)
         {

@@ -168,9 +168,12 @@ public static partial class TextureAtlas
     /// <summary>
     /// Gebrannte Dachziegel: vier nebeneinander in zwei Reihen (Zeile 15 der Reihe ist die Unterkante), jeder mit eigenem Ton, einzelne zu
     /// scharf gebrannt. Moos sitzt nur an wenigen, wo das Wasser abtropft. <paramref name="variant"/>: Das Dach wechselt von Block zu Block ab.
+    /// <paramref name="color"/> ist der Ton der Ziegel (ohne Angabe Rot, wie das Ziegeldach).
     /// </summary>
-    private static Texel RoofTile(int x, int y, int variant)
+    private static Texel RoofTile(int x, int y, int variant, (int R, int G, int B)? color = null)
     {
+        var c = color ?? (166, 105, 79);
+        double k = System.Math.Clamp((c.R + c.G + c.B) / 350.0, 0.55, 1.1); // dunkle Ziegel streuen weniger, sonst wirkten sie fleckig
         double px = x + 0.5, py = y + 0.5;
         int col = x % 8, row = y % CourseRows, n = variant * 8 + y / CourseRows * 4 + x / 8;
         double tone = (Hashing.Unit(9091, n, 0, 1) - 0.5) * 44 + Fbm(9092 + variant, px, py, 16) * 12 + Grain(9093 + variant, x, y) * 1.1;
@@ -179,17 +182,25 @@ public static partial class TextureAtlas
         if (row == 15) tone += 10;
         if (col is 0 or 7) tone -= 24; // Rinne zwischen den Wölbungen
         double moss = Hashing.Unit(9096, n, 0, 3) < 0.17 ? 2.2 + Hashing.Unit(9097, n, 0, 4) * 2 + (Hashing.Unit(9098, x, n, 5) - 0.5) * 3 - (15 - row) : 0;
-        if (moss > 0 && Hashing.Unit(9099, x, y, 6) < 0.45 + moss * 0.25) return Rgb(112 + tone * 0.4, 110 + tone * 0.4, 82 + tone * 0.35);
+        if (moss > 0 && Hashing.Unit(9099, x, y, 6) < 0.45 + moss * 0.25)
+        {
+            double part = color is null ? 1 : 0.45; // auf farbigen Ziegeln scheint ihr Ton durch, sonst stünden helle Kleckse auf den dunklen
+            return Rgb(c.R + (112 + tone * 0.4 - c.R) * part, c.G + (110 + tone * 0.4 - c.G) * part, c.B + (82 + tone * 0.35 - c.B) * part);
+        }
         double brown = Hashing.Unit(9100, n, 0, 5); // manche rostig, manche fast braun
-        return Rgb(166 - brown * 40 + tone, 105 - brown * 18 + tone * 0.72, 79 - brown * 9 + tone * 0.6);
+        if (color is null) return Rgb(c.R + (tone - brown * 40) * k, c.G + (tone * 0.72 - brown * 18) * k, c.B + (tone * 0.6 - brown * 9) * k);
+        // Die Farben streuen nur heller und dunkler: Mit dem Rostton der roten wurden graue Ziegel blau und helle grün
+        double shift = (tone * 0.8 - brown * 20) * k;
+        return Rgb(c.R + shift, c.G + shift * 0.9, c.B + shift * 0.8);
     }
 
     /// <summary>Unterseite des Ziegeldachs: Ziegelrücken im Schatten.</summary>
-    private static Texel TilesFromBelow(int x, int y)
+    private static Texel TilesFromBelow(int x, int y, (int R, int G, int B)? color = null)
     {
         double wave = System.Math.Cos((x + 0.5) / 8 * 2 * System.Math.PI) * 0.16, tone = 1 + Fbm(9088, x + 0.5, y + 0.5, 8) * 0.14 + wave + (Hashing.Unit(9089, x, y, 1) - 0.5) * 0.1;
         if (y % 11 == 0) tone *= 0.62;
-        return MfMul((136, 91, 70), tone);
+        var c = color is { } t ? ((int)(t.R * 0.82), (int)(t.G * 0.87), (int)(t.B * 0.89)) : (136, 91, 70);
+        return MfMul(c, tone);
     }
 
     /// <summary>Grün angelaufenes Kupfer mit Wasserspuren; neben den Falzen (Spalte 8 und 24) und in Flecken ist es noch braun. Oben der umgelegte Querfalz.</summary>

@@ -419,6 +419,8 @@ public static class GlazingTests
         Assert.Equal(0.0, Mean(Glazing.QuartzVein, ItemIds.Quartz, null), "nicht mit der Hand");
         foreach (ushort crystal in (ushort[])[BlockIds.Quartz, BlockIds.QuartzHanging]) Near(GlazingItems.QuartzPerCluster, Mean(crystal, ItemIds.Quartz, null), 0.1, "Höhlenkristall gibt Quarz");
         foreach (ushort crystal in (ushort[])[BlockIds.Amethyst, BlockIds.AmethystHanging]) Near(GlazingItems.QuartzPerAmethyst, Mean(crystal, ItemIds.Quartz, null), 0.1, "Amethyst auch, weniger");
+        foreach (ushort crystal in (ushort[])[BlockIds.Amethyst, BlockIds.AmethystHanging])
+            Near(GlazingItems.AmethystPerCluster, Mean(crystal, Selfcraft.Core.Content.GlazeIds.Amethyst, null), 0.1, "und den Amethyst selbst");
         Assert.True(ElectricItems.Drills(Glazing.QuartzVein) && ElectricItems.Drills(Glazing.GoldVein), "der Bohrer kommt durch");
     }
 

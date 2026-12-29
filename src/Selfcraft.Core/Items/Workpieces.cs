@@ -270,11 +270,12 @@ public static partial class Workpieces
         yield return Make(WorkKind.Clay, Stowage.RawJug, 1, 0, 9, Middle(StowageJug, 8, 7), Stowage.RawJug); // Paket Chests
         yield return Make(WorkKind.Clay, Content.WaterCans.Raw, 1, 0, 8, Middle(WateringCan, 9, 15), Content.WaterCans.Raw); // Paket Water
         // Acht Dachziegel nebeneinander, eine Schicht hoch, unten rund
-        yield return Make(WorkKind.Clay, ItemIds.RawRoofTile, RoofingItems.TilesFormed, 0, 1, (x, y, _) =>
-            x % 4 != 3 && y is >= 1 and <= 14 && y % 8 != 7 && y % 8 != 0 && (y % 8 != 6 || x % 4 == 1), ItemIds.RawRoofTile);
+        yield return Make(WorkKind.Clay, ItemIds.RawRoofTile, RoofingItems.TilesFormed, 0, 1, (x, y, _) => RoofTileCell(x, y), ItemIds.RawRoofTile);
         // Bauen und Deko: rohe Keramikfliesen, zwei Platten; aus rotem Ton wird die rote (GlazeIds.ByClay), Feuerton hat eine eigene Vorlage
         yield return Make(WorkKind.Clay, Content.GlazeIds.RawTileBlue, Content.GlazeIds.TilesFormed, 0, 1, (x, y, _) => Content.GlazeIds.FormCell(x, y), Content.GlazeIds.RawTileBlue);
         yield return Make(WorkKind.FireClay, Content.GlazeIds.RawTileFire, Content.GlazeIds.TilesFormed, 0, 1, (x, y, _) => Content.GlazeIds.FormCell(x, y), Content.GlazeIds.RawTileFire);
+        // Bauen und Deko: Dachziegel aus Feuerton in der Form der anderen (aus rotem Ton macht es DecoRoofIds.ByClay)
+        yield return Make(WorkKind.FireClay, Content.DecoRoofIds.RawFire, RoofingItems.TilesFormed, 0, 1, (x, y, _) => RoofTileCell(x, y), Content.DecoRoofIds.RawFire);
         // Fernwaffen: Platte mit acht runden Mulden und einer Gießrinne dazwischen
         yield return Make(WorkKind.Clay, ItemIds.RawBallMold, 1, 0, 2, (x, y, l) => x is >= 1 and <= 14 && y is >= 3 and <= 12 && (l == 0 || !BallCavity(x, y)), ItemIds.RawBallMold);
         // Paket Erze: Plättchen, die Köpfe der Suchwerkzeuge und der tiefe Stielhammerkopf, feste Nummern wie Scheibe und Kugeln
@@ -290,6 +291,9 @@ public static partial class Workpieces
         // Mehrere auf einmal
         foreach (var (number, output, count, layers, form) in Sets()) yield return Make(WorkKind.Clay, output, count, 0, layers, form, number);
     }
+
+    /// <summary>Die acht Dachziegel der Vorlage, unten rund.</summary>
+    private static bool RoofTileCell(int x, int y) => x % 4 != 3 && y is >= 1 and <= 14 && y % 8 != 7 && y % 8 != 0 && (y % 8 != 6 || x % 4 == 1);
 
     /// <summary>Hohlraum der Zahnradform: Scheibe mit acht Zähnen.</summary>
     internal static bool GearCavity(int x, int y)

@@ -26,7 +26,7 @@ public static class Shapes
         (BlockIds.LarchPlanks, "Lärchenholz"), (BlockIds.WalnutPlanks, "Walnussholz"), (BlockIds.AcaciaPlanks, "Akazienholz"),
         (BlockIds.BaldCypressPlanks, "Sumpfzypressenholz"), (BlockIds.RedwoodPlanks, "Mammutbaumholz"), (BlockIds.KapokPlanks, "Kapokholz"),
         (BlockIds.EbonyPlanks, "Ebenholz"), (BlockIds.PurpleheartPlanks, "Purpurherzholz"),
-        (BlockIds.DryStoneWall, "Bruchstein"), (BlockIds.MudBrick, "Lehmziegeln"), (BlockIds.MudBrickDark, "dunklen Lehmziegeln"),
+        (BlockIds.DryStoneWall, "Trockenmauerwerk"), (BlockIds.MudBrick, "Lehmziegeln"), (BlockIds.MudBrickDark, "dunklen Lehmziegeln"),
         (BlockIds.BrickWall, "Ziegeln"), (BlockIds.FireBrickWall, "Feuerziegeln"), (BlockIds.SlagBrick, "Schlackenstein"),
         (Masonry.Ashlar0, "Steinquadern"), (Masonry.Ashlar0 + 2, "Granitquadern"), (Masonry.Ashlar0 + 4, "Kalksteinquadern"),
         (Masonry.Ashlar0 + 6, "Sandsteinquadern"), (Masonry.Ashlar0 + 8, "Schieferquadern"), (Masonry.Ashlar0 + 10, "Basaltquadern"),
@@ -42,6 +42,9 @@ public static class Shapes
         (Paths.Stone, "Steinweg"), // Paket Weather
         (StoneRocks.Ashlar0, "Travertinquadern"), (StoneRocks.Ashlar0 + 2, "Tuffquadern"), // Bauen und Deko
         (StoneRocks.Polished0, "poliertem Travertin"), (StoneRocks.Polished0 + 2, "poliertem Tuff"),
+        // Farbige Ziegelmauern (Paket Erze) ohne den Klinker, der wie in Vintage Story keine Treppen hat
+        (OreIds.BrickWall0, "cremefarbenen Ziegeln"), (OreIds.BrickWall0 + 1, "grauen Ziegeln"), (OreIds.BrickWall0 + 2, "schwarzen Ziegeln"),
+        (OreIds.BrickWall0 + 4, "hellbraunen Ziegeln"), (OreIds.BrickWall0 + 5, "orangen Ziegeln"), (OreIds.BrickWall0 + 6, "braunen Ziegeln"),
     ];
 
     /// <summary>Welche Kennungen des Bereichs es gibt.</summary>

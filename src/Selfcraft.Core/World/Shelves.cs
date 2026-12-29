@@ -58,6 +58,12 @@ public static class Shelves
 
     public static bool IsCupboard(ushort id) => id is >= Cupboard and < Cupboard + 8;
 
+    /// <summary>Vitrine mit Glas: die niedrige auf ihrem Sockel und die hohe (Paket Joinery).</summary>
+    public static bool IsGlassCase(ushort id) => IsShowcase(id) || Content.JoineryIds.IsTallCase(id);
+
+    /// <summary>Richtung (0–3), auch für die hohe Vitrine, die nicht zur Gruppe gehört.</summary>
+    public static int Facing(ushort id) => Content.JoineryIds.IsTallCase(id) ? id - Content.JoineryIds.TallCase : Modern.FacingOf(id);
+
     public static bool IsSign(ushort id) => id is >= Sign and < Sign + 4 + Signs.PostWays;
 
     /// <summary>Steht das Regal am Boden (sonst hängt es an der Wand)?</summary>
@@ -148,6 +154,9 @@ public static class Shelves
     /// <summary>Höhe des Stoffs in der Vitrine, vorn und auf der Stufe dahinter (Pixel).</summary>
     public const float ClothFront = 7.8f, ClothBack = 9.2f;
 
+    /// <summary>Dasselbe in der hohen Vitrine.</summary>
+    public const float TallCloth = 2.8f, TallStep = 5.4f;
+
     /// <summary>Schrank: so viele Fächer wie die Truhe, denn er steht wie sie auf einem Block.</summary>
     public const int CupboardSlots = ContainerRules.ChestSlots;
 
@@ -170,11 +179,11 @@ public static class Shelves
     {
         var dir = look.Normalized();
         var at = eye + dir * distance;
-        if (IsShowcase(id))
+        if (IsGlassCase(id))
         {
             // von oben oder schräg durch das Glas bis auf den Stoff, sonst bis zur Scheibe gegenüber
             double Leave(double a, double d) => d > 1e-6 ? (1 - a) / d : d < -1e-6 ? a / -d : double.MaxValue;
-            double down = at.Y - p.Y - ClothFront / 16;
+            double down = at.Y - p.Y - (IsShowcase(id) ? ClothFront : TallCloth) / 16;
             if (down <= 0) return PlaceSpot.Of(at, p); // vor den Sockel geschaut: die Reihe, die dort am nächsten ist
             double far = System.Math.Min(Leave(at.X - p.X, dir.X), Leave(at.Z - p.Z, dir.Z));
             return PlaceSpot.Of(at + dir * System.Math.Max(0, System.Math.Min(far, dir.Y < -1e-4 ? down / -dir.Y : far)), p);
@@ -193,8 +202,8 @@ public static class Shelves
     /// <summary>Welchen Platz der Punkt meint. An der Werkzeugwand kommt es darauf an, was dort hängt und in der Hand ist: Ein Schild braucht ein Viertel der Wand.</summary>
     public static int PlaceAt(ushort id, PlaceSpot spot, IReadOnlyList<ItemStack>? there = null, ushort held = 0)
     {
-        var (x, z) = In(Modern.FacingOf(id), spot.X + 0.5, spot.Z + 0.5);
-        if (IsShowcase(id)) return (z < 8 ? 0 : 2) + (x < 8 ? 0 : 1);
+        var (x, z) = In(Facing(id), spot.X + 0.5, spot.Z + 0.5);
+        if (IsGlassCase(id)) return (z < 8 ? 0 : 2) + (x < 8 ? 0 : 1);
         if (IsToolWall(id))
         {
             int half = x < 8 ? 0 : 2;
@@ -220,7 +229,7 @@ public static class Shelves
         _ => false,
     };
 
-    private static bool IsOwnItem(ushort item) => Modern.GroupOf(item) == ModernGroup.Shelves;
+    private static bool IsOwnItem(ushort item) => Modern.GroupOf(item) == ModernGroup.Shelves || Content.JoineryIds.IsTallCase(item);
 
     /// <summary>So viele kleine Stücke passen auf einen Platz im Regal, gestapelt oder nebeneinander.</summary>
     public const int SmallGoods = 4;

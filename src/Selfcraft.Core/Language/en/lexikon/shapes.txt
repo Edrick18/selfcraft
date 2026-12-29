@@ -1,7 +1,7 @@
 Treppen und Halbblöcke
 	Stairs and slabs
-Treppen und Halbblöcke gehst du hinauf, ohne zu springen. Du machst sie aus Bretterblöcken, fester Erde, Stampflehm, Bruchstein, Lehmziegeln, Ziegeln, Quadern und poliertem Stein.
-	You walk up stairs and slabs without jumping. You make them from plank blocks, solid earth, cob, rubble stone, mudbrick, brick, ashlar and polished stone.
+Treppen und Halbblöcke gehst du hinauf, ohne zu springen. Du machst sie aus Bretterblöcken, fester Erde, Stampflehm, Trockenmauerwerk, Lehmziegeln, Ziegeln, Quadern und poliertem Stein.
+	You walk up stairs and slabs without jumping. You make them from plank blocks, solid earth, cob, dry stone, mudbrick, brick, ashlar and polished stone.
 Baustoffe und Werkzeug
 	Building materials and tools
 # {0} ShapeItems.BlocksPerStairs, {1} ShapeItems.StairsMade, {2} ShapeItems.SlabsPerBlock
@@ -9,8 +9,8 @@ Aus {0} Blöcken werden {1} Treppen, aus 1 Block werden {2} Halbblöcke (vorläu
 	{0} blocks make {1} stairs, and 1 block makes {2} slabs (provisional).
 Zwei gleiche Halbblöcke werden im Herstellraster wieder ein Block. Es geht nichts verloren.
 	In the crafting grid, two identical slabs turn back into one block. Nothing is lost.
-Gleich aus dem Baustoff geht es auch: 3 Bretter geben eine Treppe, 2 übereinander einen Halbblock; 7 Steine und 1 Ton 2 Treppen, 3 Steine und 1 Ton 2 Halbblöcke aus Bruchstein; 7 Ziegel und 1 Mörtel 4 Ziegeltreppen, 5 Ziegel und 1 Mörtel 4 Halbblöcke (ebenso Feuerziegel).
-	You can also make them straight from the material: 3 planks give a stair, 2 stacked one above the other a slab; 7 stones and 1 clay give 2 stairs, 3 stones and 1 clay 2 slabs of rubble; 7 bricks and 1 mortar give 4 brick stairs, 5 bricks and 1 mortar 4 slabs (likewise fire bricks).
+Gleich aus dem Baustoff geht es auch: 3 Bretter geben eine Treppe, 2 übereinander einen Halbblock; 7 Steine und 1 Ton 2 Treppen, 3 Steine und 1 Ton 2 Halbblöcke aus Trockenmauerwerk; 7 Ziegel und 1 Mörtel 4 Ziegeltreppen, 5 Ziegel und 1 Mörtel 4 Halbblöcke (ebenso Feuerziegel).
+	You can also make them straight from the material: 3 planks give a stair, 2 stacked one above the other a slab; 7 stones and 1 clay give 2 stairs, 3 stones and 1 clay 2 slabs of dry stone; 7 bricks and 1 mortar give 4 brick stairs, 5 bricks and 1 mortar 4 slabs (likewise fire bricks).
 Nimm überall denselben Baustoff. Gemischt geht es nicht, auch nicht mit zwei Holzarten.
 	Use the same material throughout. Mixing does not work, not even with two kinds of wood.
 Baustoff

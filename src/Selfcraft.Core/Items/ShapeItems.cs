@@ -19,11 +19,11 @@ public static class ShapeItems
     public const int FirstDirectRecipe = 4120;
 
     /// <summary>
-    /// Womit man den Baustoff teilt: Holz, Bruchstein und Lehmziegel mit der Hand, gebrannte Ziegel, Schlackenstein und Edelstahl mit dem Hammer, Quader und
+    /// Womit man den Baustoff teilt: Holz, Trockenmauer und Lehmziegel mit der Hand, gebrannte Ziegel, Schlackenstein und Edelstahl mit dem Hammer, Quader und
     /// polierten Stein mit dem Meißel. Das Werkzeug gibt es jeweils in derselben Epoche wie den Baustoff.
     /// </summary>
     public static ToolKind ToolOf(ushort block) =>
-        block is BlockIds.BrickWall or BlockIds.FireBrickWall or BlockIds.SlagBrick or BlockIds.StainlessWall ? ToolKind.Hammer
+        block is BlockIds.BrickWall or BlockIds.FireBrickWall or BlockIds.SlagBrick or BlockIds.StainlessWall || OreIds.IsColoredWall(block) ? ToolKind.Hammer
         : Modern.GroupOf(block) is ModernGroup.Masonry or ModernGroup.Rocks || StoneRocks.RockOf(block) is not null ? ToolKind.Chisel : ToolKind.None;
 
     public static IEnumerable<Recipe> Recipes()
@@ -38,7 +38,7 @@ public static class ShapeItems
             yield return new(id + 1, new ItemStack(slab, SlabsPerBlock), [block], tool) { Shape = tool == ToolKind.None ? "#" : "T/#", Exact = true };
             yield return new(id + 2, new ItemStack(block, 1), [slab, slab]) { Shape = "#/#", Exact = true };
         }
-        // Wie in Vintage Story auch gleich aus dem Baustoff: Holz aus Brettern (3 je Treppe, 2 je Halbblock), Bruchstein aus Steinen und Ton,
+        // Wie in Vintage Story auch gleich aus dem Baustoff: Holz aus Brettern (3 je Treppe, 2 je Halbblock), Trockenmauerwerk aus Steinen und Ton,
         // Ziegel aus Ziegeln und Mörtel
         int direct = FirstDirectRecipe;
         for (int m = 0; m < Shapes.Materials.Length; m++)
@@ -85,8 +85,8 @@ public static class ShapeItems
     public static string Help(ushort id)
     {
         if (Shapes.IsChimney(id))
-            return $"Außen ein Block, innen ein Zug von unten nach oben. Übereinander gesetzt bis ins Freie zieht der Rauch aus dem Raum darunter ab, die Wärme bleibt. Gibt es aus {Shapes.ChimneyMaterials.Length} Baustoffen: feste Erde, Stampflehm, Bruchstein, Lehmziegel, Ziegel, Schlackenstein, Quader und polierter Stein. Oben bekommt er von selbst einen Kranz";
-        string material = Shapes.Materials.Length + " Baustoffen: Holz, feste Erde, Stampflehm, Bruchstein, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl und Steinweg";
+            return $"Außen ein Block, innen ein Zug von unten nach oben. Übereinander gesetzt bis ins Freie zieht der Rauch aus dem Raum darunter ab, die Wärme bleibt. Gibt es aus {Shapes.ChimneyMaterials.Length} Baustoffen: feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Schlackenstein, Quader und polierter Stein. Oben bekommt er von selbst einen Kranz";
+        string material = Shapes.Materials.Length + " Baustoffen: Holz, feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl und Steinweg";
         return Shapes.IsStair(id)
             ? $"Steigt vom Betrachter weg an, man geht sie hinauf, ohne zu springen. Gibt es aus {material}. Quer daneben gesetzt werden daraus Ecken, an Decke oder oberer Wandhälfte hängt sie kopfüber"
             : $"Halb so hoch wie ein Block, unten, oben oder mit Umschalt aufrecht, an der Wand oder frei. Gibt es aus {material}. Zwei gleiche im selben Block werden wieder der volle Block";

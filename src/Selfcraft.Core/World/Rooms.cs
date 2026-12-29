@@ -221,7 +221,7 @@ public static class Rooms
     public static bool IsWall(ushort id) =>
         Steam.IsMain(id) // ihre Dämmung füllt das Loch in der Wand, durch das sie geht
         || BlockRegistry.IsSolid(id) && (BlockRegistry.IsOpaque(id) || Doors.IsDoor(id) || Fences.Is(id)
-            || BlockRegistry.Get(id).Render == RenderKind.Box || Gates.ClosesRoom(id) || Glazing.IsGlass(id) || Glazing.IsVent(id) && !Glazing.IsOpenVent(id) || Built.ClosesRoom(id))
+            || BlockRegistry.Get(id).Render == RenderKind.Box || Gates.ClosesRoom(id) || Content.JoineryIds.IsBarHatch(id) || Glazing.IsGlass(id) || Glazing.IsVent(id) && !Glazing.IsOpenVent(id) || Built.ClosesRoom(id))
         && !BlockRegistry.IsLiquid(id);
 
     /// <summary>

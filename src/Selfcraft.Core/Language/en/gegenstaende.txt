@@ -363,8 +363,8 @@ auswringen
 Außen
 	Outer
 # {0} Shapes.ChimneyMaterials.Length
-Außen ein Block, innen ein Zug von unten nach oben. Übereinander gesetzt bis ins Freie zieht der Rauch aus dem Raum darunter ab, die Wärme bleibt. Gibt es aus {0} Baustoffen: feste Erde, Stampflehm, Bruchstein, Lehmziegel, Ziegel, Schlackenstein, Quader und polierter Stein. Oben bekommt er von selbst einen Kranz
-	A block on the outside, a flue from bottom to top on the inside. Stacked until they reach the open air, they draw the smoke out of the room below while the warmth stays. Available in {0} building materials: solid earth, cob, rubble stone, mudbrick, brick, slag brick, ashlar and polished stone. The top one gets a rim by itself
+Außen ein Block, innen ein Zug von unten nach oben. Übereinander gesetzt bis ins Freie zieht der Rauch aus dem Raum darunter ab, die Wärme bleibt. Gibt es aus {0} Baustoffen: feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Schlackenstein, Quader und polierter Stein. Oben bekommt er von selbst einen Kranz
+	A block on the outside, a flue from bottom to top on the inside. Stacked until they reach the open air, they draw the smoke out of the room below while the warmth stays. Available in {0} building materials: solid earth, cob, dry stone, mudbrick, brick, slag brick, ashlar and polished stone. The top one gets a rim by itself
 axe
 	=
 backen
@@ -798,6 +798,8 @@ Dach aus gebrannten Dachziegeln. Es brennt nicht
 	Roof of fired clay tiles. It does not burn
 Dach aus gespaltenen Holzschindeln. Es brennt
 	Roof of split wooden shingles. It burns
+Dach aus halben Bambusrohren, mit Querstangen festgebunden. Es brennt
+	Roof of split bamboo culms, lashed down with cross poles. It burns
 Dach aus Kupferblech mit hohen Falzen, grün angelaufen. Es brennt nicht
 	Roof of copper sheet with tall seams, tarnished green. It does not burn
 Dach aus Wellblech auf Trägern aus Stahl. Es brennt nicht
@@ -873,6 +875,8 @@ Den Stamm hinlegen (mit Umschalt liegt er längs), das Beil in die Hand nehmen u
 	Lay the log down (with Shift it lies lengthwise), take the axe in your hand and hold the right mouse button: every blow gives one piece of firewood. Kapok, purpleheart and ebony give one less.
 Den Stamm hinlegen (mit Umschalt liegt er längs), das Messer in die Hand nehmen und die rechte Maustaste halten. Der geschälte Stamm bleibt liegen und gibt noch genauso viel Feuerholz oder Bretter.
 	Lay the log down (with Shift it lies lengthwise), take the knife in your hand and hold the right mouse button. The peeled log stays where it is and still gives just as much firewood or as many planks.
+Den Stamm hinlegen (mit Umschalt liegt er längs), das Messer in die Hand nehmen und die rechte Maustaste halten. Rinde zum Gerben gibt dieses Holz nicht; abgebaut kommt der geschälte Stamm zurück.
+	Lay the log down (with Shift it lies lengthwise), take the knife in your hand and hold the right mouse button. This wood gives no bark for tanning; mining it gives you the peeled log back.
 Den Stamm hinlegen (mit Umschalt liegt er längs), eine Säge in die Hand nehmen und die rechte Maustaste halten: Sie schneidet ein Brett nach dem anderen ab.
 	Lay the log down (with Shift it lies lengthwise), take a saw in your hand and hold the right mouse button: it cuts off one plank after another.
 Der bunte, bewachsene Fels der Riffe im warmen Meer. Lässt sich abbauen und verbauen wie anderer Stein.
@@ -2321,6 +2325,10 @@ In eine Truhe oder ein Vorratsgefäß im Keller legen: reift dort in {0} Tagen z
 	Put it in a chest or storage jar in the cellar: there it ripens into cheese in {0} days, elsewhere it does not
 In Scharen weidet er das Riff ab.
 	It grazes the reef in large schools.
+In Wäldern abbauen, mehr wo es feucht ist; setzen oder in Topf und Kübel stellen
+	Gather it in forests, more where it is damp; plant it or put it in a pot or planter
+In Wüsten und trockenen Gegenden mit der Hand abbauen (mit dem Messer geschnitten gibt er Trockengras); setzen oder in Topf und Kübel stellen
+	Pick it up by hand in deserts and dry country (cut with a knife it gives dry grass); plant it or put it in a pot or planter
 # {0} daysLeft:0
 in {0} Tagen ein Pelz
 	a pelt in {0} days
@@ -2991,6 +2999,8 @@ Loser Zinnstein am Boden, sehr selten in der Waschpfanne (1 zu 5000), oder Zinne
 # {0} PickFor(Minerals.Cerussite0), {1} Smash, {2} SameLead
 Loses Weißbleierz am Boden aufheben oder Weißbleierz abbauen (weiße, seidige Stängel, dicht unter dem Gras; {0}) {1}. {2}
 	Pick up loose cerussite from the ground, or mine cerussite (white, silky stalks, just under the grass; {0}) {1}. {2}
+Luke aus Stäben: lässt Blick, Regen und Luft durch, sonst wie die eiserne Falltür. Rechtsklick öffnet und schließt sie, eine Leiter führt hindurch
+	A hatch of bars: you can see through it, and rain and air pass, otherwise like the iron trapdoor. Right-click opens and closes it, a ladder leads through it
 Luke für Keller und Dachboden: zu steht man darauf, offen klettert man über eine Leiter hindurch. Braucht keinen Halt. Rechtsklick öffnet und schließt sie
 	Hatch for cellars and attics: closed, you can stand on it; open, you climb through on a ladder. Needs no support. Right-click to open and close it
 Lunte
@@ -3806,6 +3816,10 @@ Rührei-Sandwich{0}
 	Scrambled egg sandwich{0}
 Rührkuchen
 	Cake
+Saguarofrüchte
+	Saguaro fruit
+Saguarofrüchten
+	Saguaro fruit
 Salpeter, Schwefel und Holzkohle durcheinander. So brennt es kaum: erst in der Mühle oder im Pochwerk mahlen
 	Saltpeter, sulfur and charcoal, simply mixed. Like this it hardly burns: grind it in the mill or the stamp mill first
 Salpetergestein abbauen (weiße Krusten an Höhlenwänden, vor allem in Kalkstein, Kreide und Sandstein); braucht eine Kupferspitzhacke
@@ -3888,8 +3902,8 @@ Schlossteile
 	Lock parts
 Schlägt mit einem Feuerstein Funken und zündet das Pulver
 	Strikes sparks with a flint and ignites the powder
-Schmale Trockenmauer, die wie ein Zaun steht; setzt du sie übereinander, liegen die Decksteine nur obenauf. Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden
-	Narrow dry stone wall that stands like a fence; if you stack several, the capstones lie only on top. Nobody jumps over it, neither people nor animals. Connects to all fences and gates, to doors and walls
+Schmale Trockenmauer, die wie ein Zaun steht, aus gewöhnlichen Steinbrocken oder einem bestimmten Gestein; setzt du sie übereinander, liegen die Decksteine nur obenauf. Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden
+	Narrow dry stone wall that stands like a fence, from ordinary stone chunks or one particular rock; if you stack several, the capstones lie only on top. Nobody jumps over it, neither people nor animals. Connects to all fences and gates, to doors and walls
 Schmalz
 	Lard
 Schmalzbrot
@@ -4377,6 +4391,8 @@ Streuung gezielt
 	Spread when aiming
 Stroh
 	Straw
+Strohdach, das im Wasserfass grau und moosig geworden ist, wie an einem Haus, das schon lange steht. Es brennt
+	Thatch that has turned gray and mossy in a water barrel, like on a house that has stood for a long time. It burns
 Strohhut
 	Straw hat
 # {0} Apiary.Guard(id) * 100:0
@@ -4549,10 +4565,10 @@ Trockengras
 	Dry grass
 Trockengras, das ein Pilz durchwachsen hat: Damit zieht man neue Pilze derselben Art, und eine Portion reicht für den nächsten Steintopf
 	Dry grass that a mushroom has grown through: use it to grow new mushrooms of the same kind; one portion is enough for the next crock
-Trockenmauer oder Fels
-	dry stone wall or rock
 Trockenmauer Steinmauer
 	Dry stone wall
+Trockenmauer, Bruchstein oder Fels
+	dry stone wall, cobblestone or rock
 trocknen
 	dry
 # {0} FertilityNote(id)
@@ -5272,8 +5288,8 @@ Zündhütchen
 {0} aus {1}
 	{1} {0}
 # {0} Shapes.Materials.Length
-{0} Baustoffen: Holz, feste Erde, Stampflehm, Bruchstein, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl und Steinweg
-	{0} materials: wood, solid earth, cob, rubble stone, mudbrick, brick, ashlar, polished stone, stainless steel and stone path
+{0} Baustoffen: Holz, feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl und Steinweg
+	{0} materials: wood, solid earth, cob, dry stone, mudbrick, brick, ashlar, polished stone, stainless steel and stone path
 # {0} l.Magazine
 {0} Betäubungspfeile
 	{0} tranquilizer {0?dart|darts}
@@ -5604,6 +5620,9 @@ Zündhütchen
 # {0} About(Roofs.KindOf(id))
 {0}. Steigt vom Betrachter weg an; Ecken, Kehlen und Giebel entstehen von selbst
 	{0}. Rises away from you; hips, valleys and gables form by themselves
+# {0} Trees.DefOf(id)!.Name
+{0}: den Stamm am Boden mit dem Messer schälen und abbauen; Rinde zum Gerben gibt er nicht
+	{0}: peel the log on the ground with the knife and mine it; it gives no bark for tanning
 # {0} Trees.DefOf(id)!.Name, {1} Tanning.BarkPerLog
 {0}: den Stamm am Boden mit dem Messer schälen, dabei fallen {1} Stück Rinde ab
 	{0}: peel the log on the ground with the knife, and {1} {1?piece|pieces} of bark come off
@@ -5646,12 +5665,24 @@ Zündhütchen
 # {0} char.ToUpperInvariant(text[0]) + text[1..], {1} lamp.Light, {2} lamp.SafeRadius
 {0}; Licht {1} von 15, hält Monster im Umkreis von {2} Block fern. Brennt ewig, auch in der Hand
 	{0}; light {1} of 15, keeps monsters away within {2} {2?block|blocks}. Burns forever, even in your hand
+# {0} char.ToUpperInvariant(text[0]) + text[1..], {1} lamp.Light, {2} lamp.SafeRadius, {3} Lamps.MaxBunch, {4} Lamps.BunchLight(Lamps.MaxBunch)
+{0}; Licht {1} von 15, hält Monster im Umkreis von {2} Block fern. Brennt ewig, auch in der Hand. Rechtsklick mit einer Kerze auf eine stehende stellt eine dazu, bis {3} beisammen: jede mehr eine Stufe heller, bis Licht {4}
+	{0}; light {1} of 15, keeps monsters away within {2} {2?block|blocks}. Burns forever, even in your hand. Right-click a standing candle with another to add one, up to {3} together: each one more is a step brighter, up to light {4}
+# {0} char.ToUpperInvariant(text[0]) + text[1..], {1} lamp.Light, {2} lamp.SafeRadius, {3} Lamps.MaxBunch, {4} Lamps.BunchLight(Lamps.MaxBunch)
+{0}; Licht {1} von 15, hält Monster im Umkreis von {2} Block fern. Brennt ewig. Rechtsklick mit einer Kerze auf eine stehende stellt eine dazu, bis {3} beisammen: jede mehr eine Stufe heller, bis Licht {4}
+	{0}; light {1} of 15, keeps monsters away within {2} {2?block|blocks}. Burns forever. Right-click a standing candle with another to add one, up to {3} together: each one more is a step brighter, up to light {4}
 # {0} char.ToUpperInvariant(text[0]) + text[1..], {1} lamp.Light, {2} lamp.SafeRadius
 {0}; Licht {1} von 15, hält Monster im Umkreis von {2} Blöcken fern. Brennt ewig
 	{0}; light {1} of 15, keeps monsters away within {2} blocks. Burns forever
 # {0} char.ToUpperInvariant(text[0]) + text[1..], {1} lamp.Light, {2} lamp.SafeRadius
 {0}; Licht {1} von 15, hält Monster im Umkreis von {2} Blöcken fern. Brennt ewig, auch in der Hand
 	{0}; light {1} of 15, keeps monsters away within {2} blocks. Burns forever, even in your hand
+# {0} char.ToUpperInvariant(text[0]) + text[1..], {1} lamp.Light, {2} lamp.SafeRadius, {3} Lamps.MaxBunch, {4} Lamps.BunchLight(Lamps.MaxBunch)
+{0}; Licht {1} von 15, hält Monster im Umkreis von {2} Blöcken fern. Brennt ewig, auch in der Hand. Rechtsklick mit einer Kerze auf eine stehende stellt eine dazu, bis {3} beisammen: jede mehr eine Stufe heller, bis Licht {4}
+	{0}; light {1} of 15, keeps monsters away within {2} blocks. Burns forever, even in your hand. Right-click a standing candle with another to add one, up to {3} together: each one more is a step brighter, up to light {4}
+# {0} char.ToUpperInvariant(text[0]) + text[1..], {1} lamp.Light, {2} lamp.SafeRadius, {3} Lamps.MaxBunch, {4} Lamps.BunchLight(Lamps.MaxBunch)
+{0}; Licht {1} von 15, hält Monster im Umkreis von {2} Blöcken fern. Brennt ewig. Rechtsklick mit einer Kerze auf eine stehende stellt eine dazu, bis {3} beisammen: jede mehr eine Stufe heller, bis Licht {4}
+	{0}; light {1} of 15, keeps monsters away within {2} blocks. Burns forever. Right-click a standing candle with another to add one, up to {3} together: each one more is a step brighter, up to light {4}
 # {0} where, {1} lamp.Light, {2} lamp.SafeRadius, {3} lamp.Watts:0
 {0}; Licht {1} von 15, hält Monster im Umkreis von {2} Blöcken fern. Leuchtet, solange {3} W ankommen, auch im Regen
 	{0}; light {1} of 15, keeps monsters away within {2} blocks. Shines as long as it gets {3} W, even in the rain
@@ -5661,6 +5692,12 @@ Zündhütchen
 # {0} char.ToUpperInvariant(text[0]) + text[1..], {1} lamp.Light
 {0}; Licht {1} von 15. Brennt ewig, auch in der Hand
 	{0}; light {1} of 15. Burns forever, also when held
+# {0} char.ToUpperInvariant(text[0]) + text[1..], {1} lamp.Light, {2} Lamps.MaxBunch, {3} Lamps.BunchLight(Lamps.MaxBunch)
+{0}; Licht {1} von 15. Brennt ewig, auch in der Hand. Rechtsklick mit einer Kerze auf eine stehende stellt eine dazu, bis {2} beisammen: jede mehr eine Stufe heller, bis Licht {3}
+	{0}; light {1} of 15. Burns forever, even in your hand. Right-click a standing candle with another to add one, up to {2} together: each one more is a step brighter, up to light {3}
+# {0} char.ToUpperInvariant(text[0]) + text[1..], {1} lamp.Light, {2} Lamps.MaxBunch, {3} Lamps.BunchLight(Lamps.MaxBunch)
+{0}; Licht {1} von 15. Brennt ewig. Rechtsklick mit einer Kerze auf eine stehende stellt eine dazu, bis {2} beisammen: jede mehr eine Stufe heller, bis Licht {3}
+	{0}; light {1} of 15. Burns forever. Right-click a standing candle with another to add one, up to {2} together: each one more is a step brighter, up to light {3}
 # {0} where, {1} spot.Warmth:0, {2} spot.Hunger * 100:0, {3} spot.Recovery:0.0, {4} extra + keep
 {0}; müde Rechtsklick: schlafen. Wärmt um {1} °C, Hunger im Schlaf {2} %, heilt {3}-mal so schnell.{4}
 	{0}; right-click when tired to sleep. Warms you by {1} °C, hunger while asleep {2}%, heals {3} times as fast.{4}

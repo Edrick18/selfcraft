@@ -45,7 +45,7 @@ public static partial class BlockIds
     public static bool IsCactus(ushort id) => id >= CactusStem && id <= OrganCactus;
 
     /// <summary>Glieder eines Säulenkaktus: hackt man eines ab, fällt alles darüber.</summary>
-    public static bool IsColumnCactus(ushort id) => id >= CactusStem && id <= CactusTop;
+    public static bool IsColumnCactus(ushort id) => id >= CactusStem && id <= CactusTop || Content.FloraIds.IsColumn(id); // auch Saguaro und Baumfarn
 
     /// <summary>Nur in der Welt, nicht als Gegenstand zu bekommen: Böden geben Sand oder Erde, Pflanzen geben Stöcke, Trockengras oder Beeren.</summary>
     private static bool ClimateOnly(ushort id) => true;

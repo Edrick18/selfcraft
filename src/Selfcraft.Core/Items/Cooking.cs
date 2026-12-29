@@ -195,6 +195,7 @@ public static partial class Cooking
         new(ItemIds.RawBushmeat, "Raubtierfleisch", Group.Meat, FareItems.BushmeatPotSatiety, FoodGroup.Protein),
         new(ItemIds.CuredBushmeat, "Raubtierpökelfleisch", Group.Meat, FareItems.BushmeatPotSatiety, FoodGroup.Protein),
         new(ItemIds.PickledSoybeans, "eingelegtem Soja", Group.Vegetable, FareItems.PickledSoySatiety, FoodGroup.Protein),
+        new(Content.Orchard.OrchardItems.SaguaroFruit, "Saguarofrüchten", Group.Fruit, Content.Orchard.OrchardItems.SaguaroInDish, FoodGroup.Fruit),
     ];
 
     /// <summary>Was der Honig je Portion Marmelade bringt, also 0,4 Liter (Vintage Story: 400 je Liter).</summary>

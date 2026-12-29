@@ -29,7 +29,10 @@ public static partial class Lexicon
                     "Ziegeldach|Dachziegel und Bretter|nein",
                     "Schieferdach|Schieferplatten und Ton|nein",
                     "Kupferdach|Kupferblech und Bretter|nein",
-                    "Blechdach|Stahlblech und Bretter|nein"),
+                    "Blechdach|Stahlblech und Bretter|nein",
+                    "Ziegeldach in weiteren Farben|farbige Dachziegel und Bretter|nein",
+                    "Bambusdach|Bambusstangen|ja",
+                    "Altes Strohdach|Strohdach, im Wasserfass verwittert|ja"),
                 LexiconPart.Text("Das Erddach kannst du dir am ersten Tag leisten (siehe Bauen mit Erde)."),
                 LexiconPart.Recipes(slopes),
                 LexiconPart.Text($"Der First braucht dieselben Zutaten wie die Schräge, nur anders gelegt. Beim Strohdach ist er dicker: {RoofingItems.ThatchRidge} statt {RoofingItems.ThatchSlope} Trockengras."),
@@ -39,7 +42,9 @@ public static partial class Lexicon
                     $"Holzschindeln: einen Stamm mit dem Beil spalten, das Beil liegt im Raster rechts neben dem Stamm. Ein Stamm gibt {RoofingItems.ShinglesPerLog}.",
                     $"Dachziegel: aus Ton formen, {RoofingItems.TilesFormed} auf einmal, dann in der Brenngrube brennen. In eine Grube passen {RoofingItems.TilesPerPit}.",
                     $"Schieferplatten: einen Block Schiefer mit dem Meißel spalten. Ein Block gibt {RoofingItems.PlatesPerSlate}.",
-                    "Kupferblech und Stahlblech schmiedest du am Amboss oder im Hammerwerk."),
+                    "Farbige Dachziegel brennt der Bienenkorbofen, wie die Ziegel je nach Ton und offenen Klappen. Feuerton gibt helle Dachziegel mit dunklen Flecken.",
+                    "Kupferblech und Stahlblech schmiedest du am Amboss oder im Hammerwerk.",
+                    "Altes Strohdach: Schrägen oder Firste vom Strohdach zwei Tage in ein Fass mit Wasser legen. Ein Liter reicht für vier."),
                 LexiconPart.Recipes(ItemIds.WoodShingle, ItemIds.SlatePlate, ItemIds.RoofTile),
                 LexiconPart.Heading("Wetter und Feuer"),
                 LexiconPart.List(
@@ -47,6 +52,6 @@ public static partial class Lexicon
                     "Stroh und Schindeln fangen Feuer. Halte Brenngruben und Meiler fern oder decke mit Erde, Ziegeln, Schiefer oder Blech."),
                 LexiconPart.See("guide:erdbau", "guide:bauen", "guide:brenngrube", "guide:glas"),
             ],
-            [.. slopes, .. ridges, ItemIds.WoodShingle, ItemIds.RawRoofTile, ItemIds.RoofTile, ItemIds.SlatePlate]);
+            [.. slopes, .. ridges, ItemIds.WoodShingle, ItemIds.RawRoofTile, ItemIds.RoofTile, ItemIds.SlatePlate, .. Content.DecoRoofIds.All]);
     }
 }

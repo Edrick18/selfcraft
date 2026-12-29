@@ -1,0 +1,143 @@
+Als Schmuck hinlegen oder in der Handmühle zu 2 Kalk mahlen
+	Lay it out as decoration or grind it into 2 lime in the hand mill
+Am Meeresstrand warmer Küsten (ab 11 °C) und an Seen und Flüssen; Rechtsklick hebt sie auf
+	On sea beaches of warm coasts (11 °C and up) and by lakes and rivers; right-click to pick it up
+Am Meeresstrand warmer Küsten (ab 11 °C); Rechtsklick hebt sie auf
+	On sea beaches of warm coasts (11 °C and up); right-click to pick it up
+Am Meeresstrand, weiße auch an kühlen Küsten, und an Seen und Flüssen; Rechtsklick hebt sie auf
+	On sea beaches, white ones also on cool coasts, and by lakes and rivers; right-click to pick it up
+Am Meeresstrand, weiße auch an kühlen Küsten; Rechtsklick hebt sie auf
+	On sea beaches, white ones also on cool coasts; right-click to pick it up
+An Stämmen und im Laub feuchter, warmer Wälder (ab 15 °C)
+	On trunks and in the leaves of damp, warm forests (15 °C and up)
+Ans Ufer setzen; geschnitten gibt er Halme zum Flechten und wächst nach
+	Plant it on a bank; cut, it gives reeds for weaving and grows back
+Baumfarne stehen in feucht-heißen Wäldern; gefällt geben sie Feuerholz.
+	Tree ferns grow in hot, humid forests; felled, they give firewood.
+Baumfarnkrone
+	Tree fern crown
+Baumfarnstamm
+	Tree fern trunk
+Blühender Saguaro
+	Flowering saguaro
+Braune Rafflesie
+	Brown rafflesia
+cinnamon
+	=
+Der Saguaro wird bis zu sechs Blöcke hoch. An seiner Spitze blüht er, dann trägt er rote Früchte: Rechtsklick erntet sie, und nach einigen warmen Tagen blüht er wieder.
+	The saguaro grows up to six blocks tall. It flowers at the top and then bears red fruit: right-click to harvest it, and after a few warm days it flowers again.
+Die Stoppeln von abgeschnittenem Papyrus ausgraben; er wächst an warmen Ufern (ab 24 °C)
+	Dig up the stubble of cut papyrus; it grows on warm banks (24 °C and up)
+Drei nebeneinander geben ein Seil; an Wände hängen
+	Three side by side make a rope; hang it on walls
+Dunkelgrün, Gold
+	Dark green, gold
+Dunkelgrün, Gold, Karmin
+	Dark green, gold, crimson
+Flügelschnecke
+	Conch
+Gerippe
+	Ribcage
+Gletschereis
+	Glacier ice
+Grün, Orange
+	Green, orange
+Hochfarn
+	Tall fern
+Hochfarn holt man mit dem Messer, Kroton und Rafflesie von Hand. Rafflesien wachsen nur im dichtesten Urwald.
+	Tall fern is taken with a knife, croton and rafflesia by hand. Rafflesias only grow in the densest jungle.
+Im Unterholz feucht-heißer Wälder (25 bis 40 °C im Jahresmittel), in Flecken einer Farbe
+	In the undergrowth of hot, humid forests (yearly mean 25 to 40 °C), in patches of one colour
+In der Wüste (ab 20 °C, trocken); er sticht
+	In the desert (20 °C and up, dry); it stings
+In feucht-warmen Wäldern (ab 22 °C); nur mit dem Messer
+	In damp, warm forests (22 °C and up); only with a knife
+In sehr kalten Bergen (unter -12 °C im Jahresmittel), mit der Spitzhacke
+	In very cold mountains (yearly mean below -12 °C), with a pickaxe
+In sehr kalten Bergen liegt blaues Gletschereis.
+	Blue glacier ice lies in very cold mountains.
+Junge Baumfarnkrone
+	Young tree fern crown
+Kammmuschel
+	Scallop
+Karmin, Braun, Grün
+	Crimson, brown, green
+Karmin, Grün
+	Crimson, green
+Karmin, Orange
+	Crimson, orange
+# {0} Crotons[c].Name
+Kroton ({0})
+	Croton ({0})
+Kuhschädel
+	Cow skull
+Kuhschädel und Gerippe liegen als Funde im Sand; ein Gerippe gibt Knochen.
+	Cow skulls and ribcages can be found in the sand; a ribcage yields bones.
+latte
+	=
+meergrün
+	seafoam
+milchbraun
+	latte
+Muscheln und Schnecken gibt es in sieben Formen und sechs Farben; an kühlen Küsten nur weiße. Rechtsklick hebt sie auf.
+	Shells come in seven shapes and six colours; on cool coasts only white ones. Right-click to pick them up.
+Papyrus
+	=
+Papyrus wächst an warmen Ufern. Ein Schnitt gibt einen Halm, die Stoppeln treiben wieder aus; gräbt man sie aus, hat man die Pflanze zum Setzen.
+	Papyrus grows on warm banks. A cut gives one reed and the stubble sprouts again; dig up the stubble to get the plant for replanting.
+Papyrusstoppeln
+	Papyrus stubble
+Pflanzen und Fundstücke
+	Plants and finds
+Rafflesie
+	Rafflesia
+Ranken brauchen eine Wand, Laub oder eine Ranke darüber
+	Vines need a wall, leaves or another vine above them
+Ranken, Papyrus und Eis
+	Vines, papyrus and ice
+Saguaro
+	=
+Saguaro mit Früchten
+	Saguaro with fruit
+Saguaro und Silberkerze stechen, wer sie berührt.
+	Saguaro and silver torch sting whoever touches them.
+seafoam
+	=
+Selten als Fund in der Wüste
+	A rare find in the desert
+Selten im dichten Urwald (ab 30 °C im Jahresmittel)
+	Rare in dense jungle (yearly mean 30 °C and up)
+Sie schmücken Haus und Garten, und die Handmühle mahlt jede zu 2 Kalk.
+	They decorate house and garden, and the hand mill grinds each into 2 lime.
+Silberkerzenkaktus
+	Silver torch cactus
+Sonnenuhrschnecke
+	Sundial snail
+Strand
+	Beach
+Tropen
+	Tropics
+Turmschnecke
+	Turritella
+türkis
+	turquoise
+Venusmuschel
+	Clam
+Verdichtetes Gletschereis
+	Packed glacier ice
+violett
+	purple
+Walzenschnecke
+	Volute
+Wilde Ranke
+	Wild vine
+Wilde Ranken hängen an Wänden, Stämmen und Laub; ohne Halt fallen sie. Drei geben ein Seil.
+	Wild vines hang on walls, trunks and leaves; without support they fall. Three make a rope.
+Wüste
+	Desert
+zimtbraun
+	cinnamon
+Zitronengrün
+	Lemon green
+Zitronengrün, Karmin
+	Lemon green, crimson

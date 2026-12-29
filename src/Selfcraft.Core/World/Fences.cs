@@ -47,10 +47,11 @@ public static class Fences
     // ---------------- Kennungen ----------------
 
     /// <summary>Ist das ein Zaun, gleich welcher Art? Tore zählen nicht dazu (<see cref="Gates.IsFenceGate"/>).</summary>
-    public static bool Is(ushort id) => id == BlockIds.WattleFence || id >= BlockIds.FencesFrom && id < BlockIds.FencesEnd;
+    public static bool Is(ushort id) => id == BlockIds.WattleFence || id >= BlockIds.FencesFrom && id < BlockIds.FencesEnd || Content.StoneWalls.IsFence(id);
 
-    /// <summary>Alle Zäune, der Flechtzaun zuerst.</summary>
-    public static IEnumerable<ushort> All => [BlockIds.WattleFence, .. Enumerable.Range(BlockIds.FencesFrom, BlockIds.FencesEnd - BlockIds.FencesFrom).Select(i => (ushort)i)];
+    /// <summary>Alle Zäune, der Flechtzaun zuerst, die Steinzäune je Gestein (<see cref="Content.StoneWalls"/>) zuletzt.</summary>
+    public static IEnumerable<ushort> All => [BlockIds.WattleFence, .. Enumerable.Range(BlockIds.FencesFrom, BlockIds.FencesEnd - BlockIds.FencesFrom).Select(i => (ushort)i),
+        .. Content.StoneWalls.Fences];
 
     /// <summary>Die Zauntore als Gegenstände, in der Reihenfolge der Zäune.</summary>
     public static IEnumerable<ushort> AllGates => [BlockIds.FenceGate, .. Enumerable.Range(0, (BlockIds.FenceGatesEnd - BlockIds.BoardGate) / Gates.FenceGateStates)
@@ -62,6 +63,7 @@ public static class Fences
         if (Gates.IsFenceGate(id))
             return id >= BlockIds.IronGate ? FenceKind.Iron : id >= BlockIds.BambooGate ? FenceKind.Bamboo : id >= BlockIds.RoughGate ? FenceKind.Rough
                 : id >= BlockIds.BoardGate ? FenceKind.Board : FenceKind.Wattle;
+        if (Content.StoneWalls.IsFence(id)) return FenceKind.Stone;
         return id switch
         {
             BlockIds.BambooFence => FenceKind.Bamboo,
@@ -106,12 +108,12 @@ public static class Fences
 
     /// <summary>
     /// Verbindet sich der Zaun im Bild mit diesem Nachbarn in Richtung <paramref name="dir"/> (<see cref="PowerNet.Dirs"/>)? Zur Seite mit Zäunen, Toren
-    /// an ihrem Pfosten, Türen und vollen Blöcken. Nach oben und unten geht sein Pfosten in den nächsten Zaun über; der Steinzaun nur in einen
-    /// Steinzaun, denn seine Decksteine bleiben sonst liegen.
+    /// an ihrem Pfosten, Türen und vollen Blöcken. Nach oben und unten geht sein Pfosten in den nächsten Zaun über; ein Steinzaun nur in einen
+    /// Steinzaun (auch aus anderem Gestein), denn seine Decksteine bleiben sonst liegen.
     /// </summary>
     public static bool Joins(ushort fence, ushort neighbor, int dir)
     {
-        if (dir is 2 or 3 && fence != BlockIds.WattleFence) return fence == BlockIds.StoneFence ? neighbor == fence : Is(neighbor);
+        if (dir is 2 or 3 && fence != BlockIds.WattleFence) return Is(neighbor) && (KindOf(fence) != FenceKind.Stone || KindOf(neighbor) == FenceKind.Stone);
         return Is(neighbor) || BlockRegistry.IsOpaque(neighbor) || Doors.IsDoor(neighbor) || Gates.JoinsFence(neighbor, dir);
     }
 
@@ -120,7 +122,7 @@ public static class Fences
 
     /// <summary>Welche Spielart an dieser Stelle steht, als Bits über denen der sechs Seiten (<see cref="Meshing.Models.Connected"/>); andere Blöcke 0.</summary>
     public static int LookAt(ushort id, int x, int y, int z) =>
-        id == BlockIds.StoneFence || id >= BlockIds.RoughFence && id < BlockIds.BambooFence ? (int)(Gen.Hashing.Hash(0xd3, x, y, z) % Looks) << 6 : 0;
+        id == BlockIds.StoneFence || id >= BlockIds.RoughFence && id < BlockIds.BambooFence || Content.StoneWalls.IsFence(id) ? (int)(Gen.Hashing.Hash(0xd3, x, y, z) % Looks) << 6 : 0;
 
     // ---------------- Kästen ----------------
 

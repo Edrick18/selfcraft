@@ -35,8 +35,6 @@ Auf der Wiese
 	In the meadow
 Jahresmittel
 	Yearly average
-Tropen
-	Tropics
 alle
 	all
 # {0} e.Harm:0.#

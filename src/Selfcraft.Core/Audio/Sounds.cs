@@ -322,12 +322,12 @@ public static partial class Sounds
         if (id is BlockIds.Sand or BlockIds.StonySand) return SoundGround.Sand;
         if (Larder.IsSaltPan(id) || Roofs.IsMetal(id) || Rails.Is(id) || Rolling.IsMill(id) || StoneMetals.Is(id)) return SoundGround.Metal;
         if (Steam.IsBoiler(id) || Steam.IsHammer(id) || Steam.IsRadiator(id) || Modern.GroupOf(id) is ModernGroup.Stainless or ModernGroup.Machining) return SoundGround.Metal;
-        if (Decor.IsSoft(id)) return SoundGround.Cloth;
+        if (Decor.IsSoft(id) || Content.TimberworkPack.IsCover(id)) return SoundGround.Cloth;
         if (BlockIds.IsTurf(id)) return SoundGround.Grass;
         if (Soil.IsDirt(id) || Soil.IsFarmland(id) || id == BlockIds.Peat
             || id is BlockIds.Clay or BlockIds.RedClay or BlockIds.Cob or BlockIds.MudBrick or BlockIds.MudBrickDark or BlockIds.DaubWattleRaw)
             return SoundGround.Dirt;
-        if (Anvils.Is(id) || Doors.IsDoor(id) && Doors.Base(id) == BlockIds.IronDoor || Gates.IsMetal(id) || Fences.IsMetal(id) || id is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.WireDrawer
+        if (Anvils.Is(id) || Doors.IsDoor(id) && Doors.Base(id) is BlockIds.IronDoor or Content.JoineryIds.BarDoor || Gates.IsMetal(id) || Fences.IsMetal(id) || id is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.WireDrawer
             || Lamps.Of(id) is { } lamp && Lamps.MetalOf(lamp) is not null || TorchHolders.Is(id) || Larder.IsPan(id) || Furniture.IsMetal(id)
             || Electrics.PartOf(id) is not (ElectricPart.None or ElectricPart.Cable or ElectricPart.Duct or ElectricPart.Switch or ElectricPart.Battery or ElectricPart.Pole))
             return SoundGround.Metal;
@@ -464,7 +464,7 @@ public static partial class Sounds
         EntityKind.Whale => Sound.CallWhale,
         EntityKind.Gull => Sound.CallGull,
         EntityKind.Heron => Sound.CallHeron,
-        _ => Sound.None, // auch Krebse und Quallen, Schildkröte, Rochen, Krake und Hai
+        _ => Sound.None, // auch Krebse und Quallen, Schildkröte, Rochen, Krake, Hai und Schmetterling
     };
 
     /// <summary>Tonhöhe der Stimme: Jungtiere rufen höher, der Stier brummt tiefer als die Kuh.</summary>

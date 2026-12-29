@@ -48,17 +48,20 @@ public static partial class Models
         // Die Deckung selbst (Kacheln 0–5) rückt von Reihe zu Reihe um eine Viertelkachel, sonst stünde überall dasselbe Muster übereinander.
         // Kupfer nur um eine halbe, dort gehören die braunen Ränder neben die Falze. Ziegel sind einzeln: sie wechseln an jeder Stelle ab.
         const int covers = 6; // so viele Deckungen liegen vorn in der Gruppe Deckstoffe
-        int deck = Modern.Tile(ModernGroup.Roofing, 0), level = (int)MathF.Floor(oy), clay = deck + (int)World.RoofKind.Tile;
+        var kind = Roofs.KindOf(id);
+        int deck = Modern.Tile(ModernGroup.Roofing, 0), level = (int)MathF.Floor(oy), clay = Roofs.IsCeramic(kind) ? Roofs.TileOf(kind) : -1;
+        // Bambus und altes Stroh (Paket Deko) rücken wie die vorderen Deckungen von Reihe zu Reihe
+        int own = kind is World.RoofKind.Bamboo or World.RoofKind.AgedThatch ? Roofs.TileOf(kind) : -1;
         int sod = Earthen.Tile(Earthen.TileSod), stalks = Earthen.Tile(Earthen.TileStalks), tufts = Earthen.Tile(Earthen.TileTufts); // Erddach: die Halme stehen an jeder Stelle anders
         var spot = Gen.Hashing.Hash(0x5e1f, (int)MathF.Floor(ox), level, (int)MathF.Floor(oz));
-        float row = Roofs.KindOf(id) == World.RoofKind.Copper ? (level & 1) * 0.5f : (level & 3) * 0.25f;
+        float row = kind == World.RoofKind.Copper ? (level & 1) * 0.5f : (level & 3) * 0.25f;
         foreach (var f in RoofFaces(id, mask))
         {
             var c = f.Corners;
             var n = f.Normal;
             bool tiles = f.Tile == clay;
-            int tile = tiles && spot / 8 % 3 is > 0 and var other ? deck + 28 + (int)other : f.Tile;
-            float shift = tiles ? spot % 4 * 0.25f : f.Tile - deck < covers || f.Tile == sod ? row : f.Tile == stalks || f.Tile == tufts ? spot % 4 * 0.25f : 0, down = tiles ? spot / 4 % 2 * 0.5f : 0;
+            int tile = tiles && spot / 8 % 3 is > 0 and var other ? (kind == World.RoofKind.Tile ? deck + 28 : clay) + (int)other : f.Tile;
+            float shift = tiles ? spot % 4 * 0.25f : f.Tile - deck < covers || f.Tile == sod || f.Tile == own ? row : f.Tile == stalks || f.Tile == tufts ? spot % 4 * 0.25f : 0, down = tiles ? spot / 4 % 2 * 0.5f : 0;
             float shade = Shade(n.X, n.Y, n.Z);
             void Put(int i)
             {
@@ -432,15 +435,8 @@ public static partial class Models
                     new(9.4f, 0.9f, 7.3f, 11.4f, 1.4f, 8.8f, wood, end, Grain: 1),
                 ]);
             }
-            case ItemIds.RawRoofTile or ItemIds.RoofTile: // gewölbt, hinten oben die Nase, mit der er an der Latte hängt
-            {
-                int clay = id == ItemIds.RawRoofTile ? BlockRegistry.TileClay : T(27), edge = id == ItemIds.RawRoofTile ? BlockRegistry.TileClay : T(16);
-                return Separate([ // je Würfel der Vorlage 2,3 Pixel: drei breit, fünf lang und die Nase
-                    new(6.4f, 1.1f, 7.9f, 9.6f, 12.6f, 9.9f, clay, edge),
-                    new(4.55f, 1.1f, 7.1f, 6.4f, 12.6f, 9.2f, clay, edge), new(9.6f, 1.1f, 7.1f, 11.45f, 12.6f, 9.2f, clay, edge),
-                    new(6.85f, 12.6f, 7.3f, 9.15f, 14.9f, 9.2f, clay, edge),
-                ]);
-            }
+            case ItemIds.RawRoofTile: return RoofTilePiece(BlockRegistry.TileClay, BlockRegistry.TileClay);
+            case ItemIds.RoofTile: return RoofTilePiece(T(27), T(16));
             case ItemIds.SlatePlate: // unten gestutzte Ecken, zwei Nagellöcher, vorn ein abgeplatztes Stück
             {
                 int slate = T(28), edge = T(18);
@@ -452,6 +448,13 @@ public static partial class Models
             default: return null;
         }
     }
+
+    /// <summary>Ein Dachziegel: gewölbt, hinten oben die Nase, mit der er an der Latte hängt.</summary>
+    private static IReadOnlyList<ModelBox> RoofTilePiece(int clay, int edge) => Separate([ // je Würfel der Vorlage 2,3 Pixel: drei breit, fünf lang und die Nase
+        new(6.4f, 1.1f, 7.9f, 9.6f, 12.6f, 9.9f, clay, edge),
+        new(4.55f, 1.1f, 7.1f, 6.4f, 12.6f, 9.2f, clay, edge), new(9.6f, 1.1f, 7.1f, 11.45f, 12.6f, 9.2f, clay, edge),
+        new(6.85f, 12.6f, 7.3f, 9.15f, 14.9f, 9.2f, clay, edge),
+    ]);
 
     /// <summary>Dachziegel zum Brennen hochkant gestapelt: vier Reihen nebeneinander, je acht hintereinander, in voller Größe (3 × 6 Pixel).</summary>
     private static IEnumerable<ModelBox> RoofTileStack(int count, int tile)

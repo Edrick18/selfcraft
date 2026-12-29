@@ -63,6 +63,7 @@ public static class Pies
         .. Selfcraft.Core.Content.Orchard.OrchardItems.InPot.Take(12).Select(f => new Filling(f.Id, f.Name, f.Vegetable ? Kind.Vegetable : Kind.Fruit, f.Satiety,
             f.Vegetable ? FoodGroup.Vegetable : FoodGroup.Fruit)),
         new(global::Selfcraft.Core.Content.Forage.ForageIds.BlueCheese, "Blauschimmelkäse", Kind.Dairy, 300, FoodGroup.Dairy),
+        new(global::Selfcraft.Core.Content.Orchard.OrchardItems.SaguaroFruit, "Saguarofrüchte", Kind.Fruit, global::Selfcraft.Core.Content.Orchard.OrchardItems.SaguaroInDish, FoodGroup.Fruit),
     ];
 
     private static int CodeOf(ushort id)

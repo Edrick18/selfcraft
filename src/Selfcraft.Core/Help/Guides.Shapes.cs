@@ -12,12 +12,12 @@ public static partial class Lexicon
         string Named(ToolKind tool) => string.Join(", ", Shapes.Materials.Where(m => ShapeItems.ToolOf(m.Block) == tool && !Trees.IsPlanks(m.Block)).Select(m => ItemRegistry.Get(m.Block).Name));
         yield return new LexiconPage("guide:treppen", Craft, "Treppen und Halbblöcke",
             [
-                LexiconPart.Text("Treppen und Halbblöcke gehst du hinauf, ohne zu springen. Du machst sie aus Bretterblöcken, fester Erde, Stampflehm, Bruchstein, Lehmziegeln, Ziegeln, Quadern und poliertem Stein."),
+                LexiconPart.Text("Treppen und Halbblöcke gehst du hinauf, ohne zu springen. Du machst sie aus Bretterblöcken, fester Erde, Stampflehm, Trockenmauerwerk, Lehmziegeln, Ziegeln, Quadern und poliertem Stein."),
                 LexiconPart.Heading("Baustoffe und Werkzeug"),
                 LexiconPart.List(
                     $"Aus {ShapeItems.BlocksPerStairs} Blöcken werden {ShapeItems.StairsMade} Treppen, aus 1 Block werden {ShapeItems.SlabsPerBlock} Halbblöcke (vorläufig).",
                     "Zwei gleiche Halbblöcke werden im Herstellraster wieder ein Block. Es geht nichts verloren.",
-                    "Gleich aus dem Baustoff geht es auch: 3 Bretter geben eine Treppe, 2 übereinander einen Halbblock; 7 Steine und 1 Ton 2 Treppen, 3 Steine und 1 Ton 2 Halbblöcke aus Bruchstein; 7 Ziegel und 1 Mörtel 4 Ziegeltreppen, 5 Ziegel und 1 Mörtel 4 Halbblöcke (ebenso Feuerziegel).",
+                    "Gleich aus dem Baustoff geht es auch: 3 Bretter geben eine Treppe, 2 übereinander einen Halbblock; 7 Steine und 1 Ton 2 Treppen, 3 Steine und 1 Ton 2 Halbblöcke aus Trockenmauerwerk; 7 Ziegel und 1 Mörtel 4 Ziegeltreppen, 5 Ziegel und 1 Mörtel 4 Halbblöcke (ebenso Feuerziegel).",
                     "Nimm überall denselben Baustoff. Gemischt geht es nicht, auch nicht mit zwei Holzarten."),
                 LexiconPart.Table("Baustoff|Werkzeug",
                     "alle Bretterblöcke|keines",

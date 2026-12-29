@@ -21,7 +21,7 @@ public static class LogWork
     }
 
     /// <summary>Scheite aus einem Stamm. Kapok, Purpurherz und Ebenholz sind schwer zu spalten und geben eins weniger.</summary>
-    public static int Firewood(ushort log) => log is BlockIds.KapokLog or BlockIds.PurpleheartLog or BlockIds.EbonyLog ? 3 : 4;
+    public static int Firewood(ushort log) => (LaidLogs.IsPeeled(log) ? LaidLogs.LogOf(log) : log) is BlockIds.KapokLog or BlockIds.PurpleheartLog or BlockIds.EbonyLog ? 3 : 4;
 
     /// <summary>Was sich mit dem Stück in der Hand aus diesem Stamm (Gegenstand) machen lässt, null: nichts. Kurbel- und Kettensäge sägen, auch wenn sie als Beile zählen.</summary>
     public static Cut? Of(ItemStack held, ushort log) =>
@@ -43,8 +43,8 @@ public static class LogWork
     public const double PeelPause = PeelSeconds / LaidLogs.PeelStrokes;
 
     /// <summary>
-    /// Lässt sich dieser Stamm (Block und Form) mit dem Stück in der Hand schälen? Nur Eiche und Akazie, deren Rinde gerbt, je Stamm einmal und nicht, wenn schon
-    /// gehackt oder gesägt wurde. Ob er frei genug liegt, sagt <see cref="LogAt"/>.
+    /// Lässt sich dieser Stamm (Block und Form) mit dem Stück in der Hand schälen? Jeder mit Rinde, je Stamm einmal und nicht, wenn schon gehackt oder gesägt
+    /// wurde; Rinde zum Gerben geben nur Eiche und Akazie (<see cref="LaidLogs.HasBark"/>). Ob er frei genug liegt, sagt <see cref="LogAt"/>.
     /// </summary>
     public static bool Peels(ItemStack held, ushort block, byte[]? shape) => ItemRegistry.Tool(held)?.Kind == ToolKind.Knife && !ShroomLogs.Is(block) && Start(block) is > 0 and var worked
         && !LaidLogs.IsPeeled(worked) && LaidLogs.Peeled(LaidLogs.LogOf(worked)) != 0 && (!LaidLogs.IsWorked(block) || LaidLogs.PeelStage(shape) > 0);
@@ -140,9 +140,12 @@ public static class LogWork
         foreach (ushort log in (ushort[])[BlockIds.Log, BlockIds.AcaciaLog])
             yield return new ProcessRecipe(ContainerKind.GroundStorage, log, ItemIds.OakBark, OutputCount: Tanning.BarkPerLog, Needs: ItemIds.FlintKnife, Place: "Am Stamm", Deed: "schälen",
                 Note: "Den Stamm hinlegen (mit Umschalt liegt er längs), das Messer in die Hand nehmen und die rechte Maustaste halten. Der geschälte Stamm bleibt liegen und gibt noch genauso viel Feuerholz oder Bretter.");
+        foreach (ushort bare in LaidLogs.PeeledItems.Skip(LaidLogs.BarkedCount)) // die übrigen Hölzer: geschält, ohne Rinde
+            yield return new ProcessRecipe(ContainerKind.GroundStorage, LaidLogs.LogOf(bare), bare, OutputCount: 1, Needs: ItemIds.FlintKnife, Place: "Am Stamm", Deed: "schälen",
+                Note: "Den Stamm hinlegen (mit Umschalt liegt er längs), das Messer in die Hand nehmen und die rechte Maustaste halten. Rinde zum Gerben gibt dieses Holz nicht; abgebaut kommt der geschälte Stamm zurück.");
     }
 
-    /// <summary>Alle Stämme, die Bretter geben, nach Holz: der gewachsene, bei Eiche und Akazie dazu der geschälte.</summary>
+    /// <summary>Alle Stämme, die Bretter geben, nach Holz: der gewachsene und dazu der geschälte.</summary>
     private static IEnumerable<IGrouping<ushort, ushort>> Sawable() =>
         Recipes.Variants(Recipes.AnyLog, false).Distinct().Where(l => Boards.OfLog(l) != 0).GroupBy(l => LaidLogs.IsPeeled(l) ? LaidLogs.LogOf(l) : l);
 

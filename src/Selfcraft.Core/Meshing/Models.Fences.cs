@@ -19,23 +19,26 @@ public static partial class Models
     private static ModelBox FenceBox(in GatePart p, ModelBox box)
     {
         float w = p.X1 - p.X0, h = p.Y1 - p.Y0, d = p.Z1 - p.Z0;
-        var log = BlockRegistry.Get(Fences.LogOf(p.Wood));
+        // Bei Holzteilen die Holzart, bei Steinteilen das Gestein + 1 (0: die gewöhnliche Trockenmauer des Steinzauns)
+        BlockDef Log(int wood) => BlockRegistry.Get(Fences.LogOf(wood));
         (int side, int end) = p.Stuff switch
         {
-            GateStuff.Split => (LaidLogs.SplitTileOf(log.Id), -1),
-            GateStuff.Bark => (log.TileSide, log.TileTop),
+            GateStuff.Split => (LaidLogs.SplitTileOf(Log(p.Wood).Id), -1),
+            GateStuff.Bark => (Log(p.Wood).TileSide, Log(p.Wood).TileTop),
             GateStuff.Cane => (BlockRegistry.TileBrownBambooSide, BlockRegistry.TileBrownBambooTop),
             GateStuff.GreenCane => (BlockRegistry.TileGreenBambooSide, BlockRegistry.TileBrownBambooTop),
             GateStuff.Cord => (BlockRegistry.TileToolCord, -1),
             GateStuff.Weave => (BlockRegistry.TileWattleFence, -1),
-            GateStuff.DryStone => (BlockRegistry.TileDryStoneWall, -1),
-            GateStuff.Rock => (BlockRegistry.TileStone, -1),
-            _ => (BlockRegistry.TileLimestone, -1),
+            GateStuff.DryStone => (p.Wood == 0 ? BlockRegistry.TileDryStoneWall : Content.StoneWalls.DryTile(p.Wood - 1), -1),
+            GateStuff.Rock => (p.Wood == 0 ? BlockRegistry.TileStone : RockTile(p.Wood - 1), -1),
+            _ => (p.Wood == 0 ? BlockRegistry.TileLimestone : RockTile(p.Wood - 1), -1),
         };
         // Jedes Stück zeigt eine andere Stelle der Kachel; was über die Blockgrenze weitergeht, hat dieselbe Nummer
         box = box with { Tile = side, EndTile = end, Du = p.Seed * 0.21875f, Dv = p.Seed * 0.40625f };
         if (p.Stuff >= GateStuff.Weave) return box;
         return box with { Grain = h >= w && h >= d ? -1 : w >= d ? ModelBox.TurnedX : 1 };
+
+        static int RockTile(int rock) => BlockRegistry.Get(Content.StoneWalls.Kinds[rock]).TileSide;
     }
 
     /// <summary>Rundes Holz oder Rohr, senkrecht: zwei um 45° verdrehte Kästen.</summary>
@@ -63,7 +66,7 @@ public static partial class Models
         bool above = (mask & 4) != 0;
         var parts = new List<GatePart>();
         var kind = Fences.KindOf(id);
-        if (kind == FenceKind.Stone) return StoneFenceForm(mask, look, above);
+        if (kind == FenceKind.Stone) return StoneFenceForm(mask, look, above, Content.StoneWalls.FenceRock(id));
         FencePost(parts, kind, wood, look, above);
         foreach (int side in (ReadOnlySpan<int>)[0, 1, 4, 5])
             if ((mask & 1 << side) != 0)
@@ -75,16 +78,17 @@ public static partial class Models
         return [.. parts.Select(Finish)];
     }
 
-    private static ModelBox[] StoneFenceForm(int mask, int look, bool above)
+    /// <summary><paramref name="rock"/>: Gestein des Zauns (Stelle in <see cref="Content.StoneWalls.Kinds"/>), −1 der gewöhnliche.</summary>
+    private static ModelBox[] StoneFenceForm(int mask, int look, bool above, int rock)
     {
         var alongX = new List<GatePart>();
         var alongZ = new List<GatePart>();
         // Die Mitte zeigt ihre vorstehenden Steine zur Seite des Felds
-        StoneRun((mask & 0b11) == 0 && (mask & 0b110000) != 0 ? alongZ : alongX, 4, 12, look, above);
+        StoneRun((mask & 0b11) == 0 && (mask & 0b110000) != 0 ? alongZ : alongX, 4, 12, look, above, rock);
         for (int side = 0; side < 6; side++)
             if (side / 2 != 1 && (mask & 1 << side) != 0)
-                StoneRun(side < 2 ? alongX : alongZ, (side & 1) == 0 ? 12 : 0, (side & 1) == 0 ? 16 : 4, look * 3 + side, above);
-        return [.. alongX.Concat(alongZ.Select(Swap)).Select(Finish)];
+                StoneRun(side < 2 ? alongX : alongZ, (side & 1) == 0 ? 12 : 0, (side & 1) == 0 ? 16 : 4, look * 3 + side, above, rock);
+        return [.. alongX.Concat(alongZ.Select(Swap)).Select(p => Finish(p with { Wood = rock + 1 }))];
     }
 
     /// <summary>Ein Feld nach +X in eine andere Richtung: gespiegelt nach −X, X und Z vertauscht nach +Z und −Z.</summary>
@@ -201,15 +205,17 @@ public static partial class Models
     /// Ein Stück Trockenmauer längs X: ein Kern, aus dem die gemalten Steine je Stelle verschieden weit vorstehen, und obenauf flache Decksteine. Steht noch
     /// eine Mauer darauf, geht sie ohne Decksteine durch.
     /// </summary>
-    private static void StoneRun(List<GatePart> parts, float x0, float x1, int seed, bool above)
+    private static void StoneRun(List<GatePart> parts, float x0, float x1, int seed, bool above, int rock)
     {
         float top = above ? 16 : 12.6f;
         float Rand(int k) => (seed * 37 + k * 53 + 11) % 17 / 17f;
         parts.Add(new(GateStuff.DryStone, x0, 0, 4.85f, x1, top, 11.15f));
-        for (int k = 0; k < PaintedStones.Length; k++)
+        var painted = rock < 0 ? PaintedStones : TextureAtlas.StoneRects(rock); // die Steine, die auf der Kachel gemalt sind
+        for (int k = 0; k < painted.Length; k++)
         {
-            var (sx0, sy0, sx1, sy1) = PaintedStones[k];
+            var (sx0, sy0, sx1, sy1) = painted[k];
             float a = MathF.Max(x0, sx0 / 2f), b = MathF.Min(x1, sx1 / 2f), low = 16 - sy1 / 2f, high = MathF.Min(top, 16 - sy0 / 2f);
+            if (!above && high >= top) high = top - 0.15f; // nicht in der Ebene der Oberkante des Kerns
             if (b - a < 1 || high - low < 1) continue;
             parts.Add(new(GateStuff.DryStone, a, low, 4.6f - 0.6f * Rand(k), b, high, 11.4f + 0.6f * Rand(k + 20)));
         }

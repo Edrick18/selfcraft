@@ -519,6 +519,9 @@ Ein Brand dauert {0} Spielstunden. Erz und Brennstoff werden beim Anzünden geno
 # {0} Content.GlazeIds.QuartzPerMelt, {1} Content.GlazeIds.GlassPerMelt
 Statt Erz nimmt er auch Quarz einer Sorte: Je {0} Quarz und 1 Stück Brennstoff werden {1} Blöcke Glas.
 	Instead of ore it also takes quartz of one kind: every {0} quartz and 1 piece of fuel become {1} glass blocks.
+# {0} Content.GlazeIds.QuartzPerMelt, {1} Content.GlazeIds.OlivinePerMelt
+Amethyst gibt so violettes Glas ({0} Stück je Brennstück), Olivin grünes ({1} Stück).
+	Amethyst gives violet glass this way ({0} pieces per piece of fuel), olivine green glass ({1} pieces).
 Die leere Hand nimmt zuerst die Luppen, dann übriges Erz und Kohle. Die Luppen sind heiß: mit Zange nehmen, in der Esse erhitzen und am Bronze- oder Eisenamboss (oder im Hammerwerk) zum Eisenbarren schmieden.
 	Your empty hand takes the blooms first, then leftover ore and charcoal. The blooms are hot: take them with tongs, heat them in the forge and forge them into iron ingots on a bronze or iron anvil (or in the trip hammer).
 Zementationsofen: Stahl

@@ -173,6 +173,8 @@ Er brennt so lange wie die Brenngrube mit demselben Brennstoff. Steht die Tür o
 	It burns as long as the pit kiln with the same fuel. While the door is open, the firing pauses.
 Rechtsklick auf eine Ofenklappe öffnet oder schließt sie. Umschalt + Rechtsklick auf die Ofentür sagt, wie es steht.
 	Right click on a hatch opens or closes it. Shift + right click on the kiln door tells you how it is doing.
+Rohe Dachziegel färben sich wie die Ziegel; nur Klinker gibt es bei ihnen nicht, aus blauem Ton wird bei drei Klappen schwarz.
+	Raw roof tiles take color like the bricks do; only clinker does not exist for them, and blue clay turns black with three hatches open.
 Alles andere Tonzeug brennt darin wie in der Grube.
 	All other pottery fires in it as in the pit.
 Sättigung je Portion

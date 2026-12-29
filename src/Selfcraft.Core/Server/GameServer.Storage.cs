@@ -289,7 +289,7 @@ public sealed partial class GameServer
     {
         if (OpenNet(s) is not { } net) return false;
         var need = recipe.Inputs.Select((id, i) => (id, n: recipe.Amount(i))).GroupBy(x => x.id).ToDictionary(g => g.Key, g => g.Sum(x => x.n));
-        if (need.Any(kv => Recipes.CountFor(s.Inventory, kv.Key, recipe.Exact) + Recipes.Variants(kv.Key, recipe.Exact).Sum(v => CountIn(net, v)) < kv.Value)) return true;
+        if (need.Any(kv => Recipes.CountFor(s.Inventory, kv.Key, recipe.Strict(kv.Key)) + Recipes.Variants(kv.Key, recipe.Strict(kv.Key)).Sum(v => CountIn(net, v)) < kv.Value)) return true;
         // Das Werkzeug (z. B. Beil für Feuerholz) kommt aus dem Inventar
         if (Recipes.ToolsIn(recipe, s.Inventory) is not { } tools) return true;
         for (int k = 0; k < tools.Length; k++) s.Grid[recipe.ToolCellOf(k)] = s.Inventory.Take(tools[k], 1);
@@ -297,9 +297,9 @@ public sealed partial class GameServer
         {
             ushort id = recipe.Inputs[i];
             int n = recipe.Amount(i);
-            var taken = Recipes.TakeFor(s.Inventory, id, n, recipe.Exact);
+            var taken = Recipes.TakeFor(s.Inventory, id, n, recipe.Strict(id));
             if (taken.IsEmpty)
-                foreach (ushort v in Recipes.Variants(id, recipe.Exact))
+                foreach (ushort v in Recipes.Variants(id, recipe.Strict(id)))
                     if (CountIn(net, v) >= n) { taken = TakeAny(net, v, n); break; }
             s.Grid[recipe.SlotOf(i)] = taken;
         }

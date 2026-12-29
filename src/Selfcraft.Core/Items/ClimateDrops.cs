@@ -41,8 +41,9 @@ public static class ClimateDrops
             case BlockIds.CactusStem or BlockIds.CactusArms or BlockIds.CactusTop or BlockIds.OrganCactus:
                 Add(ItemIds.Stick, CactusSticks, 0.5);
                 break;
-            case BlockIds.BarrelCactus: // zähe Fasern unter der Haut
-                Add(ItemIds.DryGrass, 1.5, 0.5);
+            case BlockIds.BarrelCactus: // geschnitten die zähen Fasern unter der Haut, sonst nimmt man ihn wie in Vintage Story mit
+                if (cuts) Add(ItemIds.DryGrass, 1.5, 0.5);
+                else Add(BlockIds.BarrelCactus, 1);
                 break;
             case BlockIds.PricklyPear:
                 Add(ItemIds.CactusFig, PearBerries, 1);

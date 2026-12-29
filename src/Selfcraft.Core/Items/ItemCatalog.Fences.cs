@@ -11,12 +11,14 @@ public static partial class ItemCatalog
         (FenceKind.Board, true) => BlockIds.BoardGate,
         (FenceKind.Rough, false) => BlockIds.RoughFence,
         (FenceKind.Rough, true) => BlockIds.RoughGate,
+        (FenceKind.Stone, false) => BlockIds.StoneFence, // auch die je Gestein
         _ => Gates.ItemOf(id),
     };
 
     private static IEnumerable<ushort> FenceFamily(ushort id)
     {
         ushort first = FenceEntry(id);
+        if (first == BlockIds.StoneFence) return [first, .. Content.StoneWalls.Fences];
         int woods = Fences.KindOf(id) switch { FenceKind.Board => Fences.BoardWoods, FenceKind.Rough => Fences.RoughWoods, _ => 0 }, step = Gates.IsFenceGate(id) ? Gates.FenceGateStates : 1;
         return Enumerable.Range(0, woods).Select(w => (ushort)(first + w * step));
     }
@@ -27,11 +29,12 @@ public static partial class ItemCatalog
         (FenceKind.Board, true) => "Zauntor",
         (FenceKind.Rough, false) => "Grober Zaun",
         (FenceKind.Rough, true) => "Grobes Zauntor",
+        (FenceKind.Stone, false) => "Steinzaun",
         _ => ItemRegistry.Get(id).Name,
     };
 
     /// <summary>Andere Wörter, unter denen man ein Zauntor, einen Steinzaun oder ein Hubtor sucht.</summary>
-    private static string FenceWords(ushort id) => Gates.IsFenceGate(id) ? "Gatter Gartentor" : Gates.IsLift(id) ? "Tor" : id == BlockIds.StoneFence ? "Trockenmauer Steinmauer" : "";
+    private static string FenceWords(ushort id) => Gates.IsFenceGate(id) ? "Gatter Gartentor" : Gates.IsLift(id) ? "Tor" : Fences.Is(id) && Fences.KindOf(id) == FenceKind.Stone ? "Trockenmauer Steinmauer" : "";
 
     private static string FenceHelp(ushort id) => Gates.IsFenceGate(id)
         ? (Fences.KindOf(id) switch
@@ -47,7 +50,7 @@ public static partial class ItemCatalog
             FenceKind.Board => "Zaun aus gesägten Brettern, aus jedem Holz",
             FenceKind.Rough => "Zaun aus gespaltenen Stangen, dafür brauchst du keine Säge",
             FenceKind.Bamboo => "Zaun aus Bambusrohren, mit Seil gebunden",
-            FenceKind.Stone => "Schmale Trockenmauer, die wie ein Zaun steht; setzt du sie übereinander, liegen die Decksteine nur obenauf",
+            FenceKind.Stone => "Schmale Trockenmauer, die wie ein Zaun steht, aus gewöhnlichen Steinbrocken oder einem bestimmten Gestein; setzt du sie übereinander, liegen die Decksteine nur obenauf",
             FenceKind.Iron => "Zaun aus geschmiedeten Stäben, er brennt nicht",
             _ => "Zaun aus geflochtenen Ruten; mit Lehmputz wird daraus eine Wand",
         }) + ". Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden";

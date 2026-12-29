@@ -54,6 +54,18 @@ internal sealed class Carving
         Flat(Vector3.Lerp(root, tip, 0.76f), tip, width * 0.3f, 0.16f, normal, tile);
     }
 
+    /// <summary>Nimmt einen fertigen Quader wieder als Teil auf, gedreht wie in <see cref="Models.Emit"/> (um X, dann Y, dann Z).</summary>
+    public void Add(in ModelBox b)
+    {
+        const float Rad = System.MathF.PI / 180;
+        var q = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, b.RotZ * Rad) * Quaternion.CreateFromAxisAngle(Vector3.UnitY, b.RotY * Rad)
+            * Quaternion.CreateFromAxisAngle(Vector3.UnitX, b.RotX * Rad);
+        var pivot = new Vector3(b.Ox, b.Oy, b.Oz);
+        var mid = new Vector3(b.X0 + b.X1, b.Y0 + b.Y1, b.Z0 + b.Z1) / 2;
+        _parts.Add(new(pivot + Vector3.Transform(mid - pivot, q), Vector3.Transform(Vector3.UnitX * (b.X1 - b.X0) / 2, q),
+            Vector3.Transform(Vector3.UnitY * (b.Y1 - b.Y0) / 2, q), Vector3.Transform(Vector3.UnitZ * (b.Z1 - b.Z0) / 2, q), b.Tile));
+    }
+
     /// <summary>Von Ecke zu Ecke, ungedreht.</summary>
     public void Span(float x0, float y0, float z0, float x1, float y1, float z1, int tile) =>
         Box(new Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), new Vector3(x1 - x0, y1 - y0, z1 - z0), tile);

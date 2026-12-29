@@ -6,7 +6,8 @@ namespace Selfcraft.Core.World;
 /// Liegende Stämme (Wunsch des Nutzers): Umschalt und Rechtsklick legt einen Stamm längs zur Blickrichtung hin, an einer Seitenfläche ragt er waagerecht
 /// von ihr weg. Je Holz zwei Achsen, jede mit ihrer gemeißelten Fassung gleich dahinter (<see cref="Chiseled"/>). Dahinter die angefangenen Stämme: Was
 /// Beil und Säge übrig gelassen haben, steht als Form im Chunk wie beim Meißeln (<see cref="Rest"/>), gezählt in Zwölfteln des Stamms (<see cref="Left"/>).
-/// Zuletzt die geschälten Stämme der beiden Hölzer, deren Rinde gerbt: Der aufrechte ist zugleich ihr Gegenstand, damit niemand einen Stamm zweimal schält.
+/// Zuletzt die geschälten Stämme: Der aufrechte ist zugleich ihr Gegenstand, damit niemand einen Stamm zweimal schält. Die beiden Hölzer, deren Rinde gerbt
+/// (Eiche, Akazie), stehen hinter den angefangenen; die übrigen zehn im Nummernbereich des Pakets Joinery (<see cref="Content.JoineryIds.PeeledFrom"/>).
 /// </summary>
 public static class LaidLogs
 {
@@ -37,9 +38,22 @@ public static class LaidLogs
 
     public const int BarkedCount = 2;
 
+    /// <summary>Die übrigen Hölzer (Stelle in <see cref="Woods"/>): geschält ja, Rinde zum Gerben gibt es nicht. Nur anhängen.</summary>
+    private static readonly (int Wood, string Key, string Name)[] Plain =
+    [
+        (1, "birch_log", "Birkenstamm"), (2, "pine_log", "Kiefernstamm"), (3, "maple_log", "Ahornstamm"), (4, "larch_log", "Lärchenstamm"),
+        (5, "walnut_log", "Walnussstamm"), (7, "bald_cypress_log", "Sumpfzypressenstamm"), (8, "redwood_log", "Mammutbaumstamm"),
+        (9, "kapok_log", "Kapokstamm"), (10, "ebony_log", "Ebenholzstamm"), (11, "purpleheart_log", "Purpurherzstamm"),
+    ];
+
+    public const int PlainCount = 10;
+
     /// <summary>Geschälte Stämme, ganz, und dahinter dieselben angefangen, je Holz drei Achsen.</summary>
     private const ushort PeeledFrom = WorkedEnd, PeeledWorkedFrom = PeeledFrom + BarkedCount * PerWorked;
     public const ushort End = PeeledWorkedFrom + BarkedCount * PerWorked;
+
+    /// <summary>Dasselbe für die übrigen Hölzer, im Bereich des Pakets Joinery.</summary>
+    public const ushort PlainFrom = Content.JoineryIds.PeeledFrom, PlainWorkedFrom = PlainFrom + PlainCount * PerWorked, PlainEnd = PlainWorkedFrom + PlainCount * PerWorked;
 
     /// <summary>Alle liegenden Stämme, die ganz sind (ohne die gemeißelten): für <see cref="Chiseled.Materials"/>.</summary>
     public static readonly ushort[] Blocks = [.. Enumerable.Range(0, WoodCount * 2).Select(i => (ushort)(From + 2 * i))];
@@ -51,23 +65,35 @@ public static class LaidLogs
     public static bool IsCut(ushort id) => id is >= From and < WorkedFrom && (id - From & 1) == 1;
 
     /// <summary>Angefangener Stamm: ein Teil ist schon zu Feuerholz oder Brettern geworden.</summary>
-    public static bool IsWorked(ushort id) => id is >= WorkedFrom and < WorkedEnd or >= PeeledWorkedFrom and < End;
+    public static bool IsWorked(ushort id) => id is >= WorkedFrom and < WorkedEnd or >= PeeledWorkedFrom and < End or >= PlainWorkedFrom and < PlainEnd;
 
     /// <summary>Stamm ohne Rinde, ganz oder angefangen.</summary>
-    public static bool IsPeeled(ushort id) => id is >= PeeledFrom and < End;
+    public static bool IsPeeled(ushort id) => id is >= PeeledFrom and < End or >= PlainFrom and < PlainEnd;
 
-    /// <summary>Die geschälten Stämme als Gegenstände.</summary>
-    public static readonly ushort[] PeeledItems = [.. Enumerable.Range(0, BarkedCount).Select(i => (ushort)(PeeledFrom + i * PerWorked))];
+    /// <summary>Die geschälten Stämme als Gegenstände: erst die mit gerbender Rinde (<see cref="BarkedCount"/>), dann die übrigen.</summary>
+    public static readonly ushort[] PeeledItems =
+    [
+        .. Enumerable.Range(0, BarkedCount).Select(i => (ushort)(PeeledFrom + i * PerWorked)),
+        .. Enumerable.Range(0, PlainCount).Select(i => (ushort)(PlainFrom + i * PerWorked)),
+    ];
 
-    /// <summary>Der geschälte Stamm (Gegenstand) aus diesem Stamm, 0, wenn sich seine Rinde nicht lohnt.</summary>
-    public static ushort Peeled(ushort log) => System.Array.IndexOf(Barked, Index(log)) is >= 0 and var i ? PeeledItems[i] : (ushort)0;
+    /// <summary>Der geschälte Stamm (Gegenstand) aus diesem Stamm, 0 für alles, was kein Stamm mit Rinde ist.</summary>
+    public static ushort Peeled(ushort log) => PeeledIndex(Index(log)) is >= 0 and var p ? PeeledItems[p] : (ushort)0;
+
+    /// <summary>Stelle eines Holzes in <see cref="PeeledItems"/>, −1 für keins.</summary>
+    private static int PeeledIndex(int wood) => System.Array.IndexOf(Barked, wood) is >= 0 and var b ? b
+        : System.Array.FindIndex(Plain, p => p.Wood == wood) is >= 0 and var i ? BarkedCount + i : -1;
+
+    /// <summary>Gibt die Rinde dieses Stamms Gerbstoff (Eiche, Akazie)?</summary>
+    public static bool HasBark(ushort log) => System.Array.IndexOf(Barked, Index(log)) >= 0;
 
     /// <summary>Liegt ein Stamm hier, ganz, gemeißelt oder angefangen? Dann sitzen seine Jahresringe an den Enden (<see cref="Face"/>).</summary>
-    public static bool Lies(ushort id) => id is >= From and < End && AxisOf(id) != Upright;
+    public static bool Lies(ushort id) => id is >= From and < End or >= PlainFrom and < PlainEnd && AxisOf(id) != Upright;
 
     /// <summary>Achse; alles andere als ein liegender Stamm steht aufrecht.</summary>
     public static int AxisOf(ushort id) => id switch
     {
+        >= PlainFrom and < PlainEnd => (id - PlainFrom) % PerWorked,
         < From or >= End => Upright,
         < WorkedFrom => (id - From) % PerWood / 2 + AlongX,
         _ => (id - WorkedFrom) % PerWorked, // auch die geschälten: Alle Reihen dahinter sind je Holz drei Achsen lang
@@ -76,6 +102,7 @@ public static class LaidLogs
     /// <summary>Der Stamm (Gegenstand) dieses Holzes mit seiner Rinde, 0 für alles, was nicht hier steht.</summary>
     public static ushort LogOf(ushort id) => id switch
     {
+        >= PlainFrom and < PlainEnd => Woods[Plain[(id - PlainFrom) / PerWorked % PlainCount].Wood].Log,
         < From or >= End => 0,
         < WorkedFrom => Woods[(id - From) / PerWood].Log,
         < WorkedEnd => Woods[(id - WorkedFrom) / PerWorked].Log,
@@ -95,7 +122,7 @@ public static class LaidLogs
         : Index(log) is >= 0 and var i ? axis == Upright ? Woods[i].Placed : (ushort)(From + i * PerWood + 2 * (axis - AlongX)) : log;
 
     /// <summary>Der angefangene Stamm zu einem ganzen (gesetzt oder liegend) oder schon angefangenen; 0, wenn es keinen gibt.</summary>
-    public static ushort Worked(ushort id) => IsWorked(id) ? id : IsPeeled(id) ? (ushort)(id + BarkedCount * PerWorked)
+    public static ushort Worked(ushort id) => IsWorked(id) ? id : IsPeeled(id) ? (ushort)(id + (id >= PlainFrom ? PlainCount : BarkedCount) * PerWorked)
         : Index(Is(id) ? LogOf(id) : id) is >= 0 and var i ? (ushort)(WorkedFrom + i * PerWorked + AxisOf(id)) : (ushort)0;
 
     /// <summary>Der ganze Stamm, aus dem ein angefangener wurde.</summary>
@@ -137,9 +164,9 @@ public static class LaidLogs
     public static int SplitTileOf(ushort log) => BlockRegistry.TileSplit0 + Index(log);
 
     /// <summary>Kacheln der geschälten Stämme hinter dem gespaltenen Holz: Mantel und Hirnholz je Holz.</summary>
-    public const int PeeledTiles = BarkedCount * 2;
+    public const int PeeledTiles = (BarkedCount + PlainCount) * 2;
 
-    private static int PeeledTile(int barked, bool end) => BlockRegistry.TileSplit0 + WoodCount + barked * 2 + (end ? 1 : 0);
+    private static int PeeledTile(int peeled, bool end) => BlockRegistry.TileSplit0 + WoodCount + peeled * 2 + (end ? 1 : 0);
 
     // ---------------- Was von einem angefangenen Stamm noch da ist ----------------
 
@@ -299,21 +326,38 @@ public static class LaidLogs
         for (int i = 0; i < BarkedCount; i++)
         {
             var (log, up) = (all[Woods[Barked[i]].Log], all[Woods[Barked[i]].Placed]);
-            int side = PeeledTile(i, false), end = PeeledTile(i, true);
-            for (int n = 0; n < 2 * PerWorked; n++)
+            foreach (var def in PeeledDefs(log.Key, log.Name, up, i, PeeledFrom, PeeledWorkedFrom, i)) yield return def;
+        }
+    }
+
+    /// <summary>Die geschälten Stämme der übrigen Hölzer für das Paket Joinery (<see cref="Content.JoineryPack"/>); es darf beim Bauen der Liste nichts nachschlagen.</summary>
+    internal static IEnumerable<BlockDef> PlainDefs()
+    {
+        for (int i = 0; i < PlainCount; i++)
+        {
+            var (_, key, name) = Plain[i];
+            var up = new BlockDef(PlainFrom, key, name, RenderKind.Opaque, true, 1.5f, PlainFrom, 0, 0, 0) { Material = BlockMaterial.Wood, NeedsTool = true };
+            foreach (var def in PeeledDefs(key, name, up, BarkedCount + i, PlainFrom, PlainWorkedFrom, i)) yield return def;
+        }
+    }
+
+    /// <summary>Ein geschälter Stamm, aufrecht und liegend, ganz und angefangen; <paramref name="peeled"/> ist seine Stelle in <see cref="PeeledItems"/>.</summary>
+    private static IEnumerable<BlockDef> PeeledDefs(string key, string logName, BlockDef up, int peeled, ushort wholeFrom, ushort workedFrom, int slot)
+    {
+        int side = PeeledTile(peeled, false), end = PeeledTile(peeled, true);
+        for (int n = 0; n < 2 * PerWorked; n++)
+        {
+            int axis = n % PerWorked;
+            bool whole = n < PerWorked;
+            string name = "Geschälter " + logName;
+            yield return up with
             {
-                int axis = n % PerWorked;
-                bool whole = n < PerWorked;
-                string name = "Geschälter " + log.Name;
-                yield return up with
-                {
-                    Id = (ushort)((whole ? PeeledFrom : PeeledWorkedFrom) + i * PerWorked + axis),
-                    Key = $"{log.Key}_peeled{(whole ? "" : "_rest")}{(axis == Upright ? "" : axis == AlongX ? "_x" : "_z")}",
-                    Name = whole ? axis == Upright ? name : name + " (liegend)" : name + " (Rest)",
-                    Render = whole ? up.Render : RenderKind.Chiseled, Drop = whole ? PeeledItems[i] : BlockIds.Air,
-                    TileTop = axis == Upright ? end : side, TileBottom = axis == Upright ? end : side, TileSide = side, ItemTile = side,
-                };
-            }
+                Id = (ushort)((whole ? wholeFrom : workedFrom) + slot * PerWorked + axis),
+                Key = $"{key}_peeled{(whole ? "" : "_rest")}{(axis == Upright ? "" : axis == AlongX ? "_x" : "_z")}",
+                Name = whole ? axis == Upright ? name : name + " (liegend)" : name + " (Rest)",
+                Render = whole ? up.Render : RenderKind.Chiseled, Drop = whole ? (ushort)(wholeFrom + slot * PerWorked) : BlockIds.Air,
+                TileTop = axis == Upright ? end : side, TileBottom = axis == Upright ? end : side, TileSide = side, ItemTile = side,
+            };
         }
     }
 }

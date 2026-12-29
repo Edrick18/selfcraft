@@ -67,19 +67,21 @@ public static class Gates
 
     // ---------------- Kennungen ----------------
 
-    public static bool Is(ushort id) => id >= BlockIds.GatesFrom && id < BlockIds.GatesEnd || id >= BlockIds.FenceGateRight && id < BlockIds.FenceGatesEnd;
+    public static bool Is(ushort id) => id >= BlockIds.GatesFrom && id < BlockIds.GatesEnd || id >= BlockIds.FenceGateRight && id < BlockIds.FenceGatesEnd
+        || Content.JoineryIds.IsBarHatch(id); // Paket Joinery
 
-    public static bool IsHatch(ushort id) => id >= BlockIds.WoodHatch && id < BlockIds.FenceGate;
+    public static bool IsHatch(ushort id) => id >= BlockIds.WoodHatch && id < BlockIds.FenceGate || Content.JoineryIds.IsBarHatch(id);
 
     public static bool IsFenceGate(ushort id) => id >= BlockIds.FenceGate && id < BlockIds.Portcullis || id >= BlockIds.FenceGateRight && id < BlockIds.FenceGatesEnd;
 
     public static bool IsLift(ushort id) => id >= BlockIds.Portcullis && id < BlockIds.GatesEnd;
 
     /// <summary>Aus Eisen oder Stahl (Klang, Werkzeug)?</summary>
-    public static bool IsMetal(ushort id) => ItemOf(id) is BlockIds.IronHatch or BlockIds.Portcullis or BlockIds.RollGate or BlockIds.IronGate;
+    public static bool IsMetal(ushort id) => ItemOf(id) is BlockIds.IronHatch or BlockIds.Portcullis or BlockIds.RollGate or BlockIds.IronGate or Content.JoineryIds.BarHatch;
 
     /// <summary>Der Gegenstand (und die erste Kennung) einer Art; andere Blöcke bleiben, was sie sind.</summary>
     public static ushort ItemOf(ushort id) => !Is(id) ? id
+        : Content.JoineryIds.IsBarHatch(id) ? Content.JoineryIds.BarHatch
         : id >= BlockIds.BoardGate ? (ushort)(id - (id - BlockIds.BoardGate) % FenceGateStates)
         : id >= BlockIds.FenceGateRight ? BlockIds.FenceGate
         : id >= BlockIds.RollGate ? BlockIds.RollGate
@@ -161,7 +163,7 @@ public static class Gates
     /// Schließt den Raum ab wie eine geschlossene Tür: Falltür und Rolltor. Durch Fallgatter und Zauntor zieht es hindurch, und der Kasten
     /// eines offenen Tors macht nichts zu.
     /// </summary>
-    public static bool ClosesRoom(ushort id) => (IsHatch(id) || ItemOf(id) == BlockIds.RollGate) && !IsOpen(id);
+    public static bool ClosesRoom(ushort id) => (IsHatch(id) && !Content.JoineryIds.IsBarHatch(id) || ItemOf(id) == BlockIds.RollGate) && !IsOpen(id);
 
     /// <summary>Steht der Block einem Wesen im Weg, das einfach geradeaus geht? Unter dem Kasten eines offenen Tors kommt es durch.</summary>
     public static bool Blocks(ushort id) => BlockRegistry.IsSolid(id) && !(IsLift(id) && IsOpen(id)) || Bulk.InWay(id) && !Ladders.Is(id); // an die dünne Leiter stößt kein Tier
@@ -213,9 +215,12 @@ public static class Gates
 
     /// <summary>Die Falltüren und Tore ab <see cref="BlockIds.GatesFrom"/>, dahinter die übrigen Zauntore ab <see cref="BlockIds.FenceGateRight"/>.</summary>
     private static GateBox[][] Build(Func<ushort, GateBox[]> of) =>
-        [.. Enumerable.Range(BlockIds.GatesFrom, BlockIds.GatesEnd - BlockIds.GatesFrom).Concat(Enumerable.Range(BlockIds.FenceGateRight, BlockIds.FenceGatesEnd - BlockIds.FenceGateRight)).Select(i => of((ushort)i))];
+        [.. Enumerable.Range(BlockIds.GatesFrom, BlockIds.GatesEnd - BlockIds.GatesFrom).Concat(Enumerable.Range(BlockIds.FenceGateRight, BlockIds.FenceGatesEnd - BlockIds.FenceGateRight))
+            .Concat(Enumerable.Range(Content.JoineryIds.BarHatch, HatchStates)).Select(i => of((ushort)i))];
 
-    private static int Index(ushort id) => id >= BlockIds.FenceGateRight ? BlockIds.GatesEnd - BlockIds.GatesFrom + id - BlockIds.FenceGateRight : id - BlockIds.GatesFrom;
+    private static int Index(ushort id) =>
+        Content.JoineryIds.IsBarHatch(id) ? BlockIds.GatesEnd - BlockIds.GatesFrom + BlockIds.FenceGatesEnd - BlockIds.FenceGateRight + id - Content.JoineryIds.BarHatch
+        : id >= BlockIds.FenceGateRight ? BlockIds.GatesEnd - BlockIds.GatesFrom + id - BlockIds.FenceGateRight : id - BlockIds.GatesFrom;
 
     /// <summary>Die Platte einer Falltür: waagerecht unten oder oben, offen senkrecht an der Angelseite.</summary>
     private static GateBox PlateBox(ushort id) => Turn(Facing(id),

@@ -57,6 +57,8 @@ Acker aus Pflanzerde ({0} %)
 # {0} Soil.Percent(tier)
 Ackerboden ({0} %)
 	Farmland ({0}%)
+Adlerfarn
+	Bracken
 Ahorn
 	Maple
 Ahornbretter
@@ -97,6 +99,8 @@ Alter Fackelhalter
 	Old torch holder
 Alter Speicher
 	Old granary
+Altes Strohdach
+	Aged thatched roof
 # {0} string.Join(", ", parts)
 Am Bienenkorbofen fehlt noch: {0}.
 	The beehive kiln is still missing: {0}.
@@ -198,6 +202,8 @@ Backen
 	Baking
 Backt:
 	Baking:
+Bambusdach
+	Bamboo roof
 Bambuszaun
 	Bamboo fence
 Bambuszauntor
@@ -375,6 +381,8 @@ Braunbär
 	Brown bear
 Braunbärin
 	Female brown bear
+braunen Ziegeln
+	Brown brick
 Brauner Bambus
 	Brown bamboo
 Braunkohle (im Gestein)
@@ -442,8 +450,6 @@ Brot und Krug
 	Bread and jug
 Brotbrett
 	Breadboard
-Bruchstein
-	Rubble stone
 Buckellachs
 	Pink salmon
 Burgruine
@@ -475,6 +481,8 @@ Chunk-Daten zu kurz
 	Chunk data too short
 copper
 	=
+cremefarbenen Ziegeln
+	Cream brick
 Crimson-King-Ahorn
 	Crimson King maple
 Crimson-King-Ahornlaub
@@ -851,8 +859,6 @@ Falterfisch
 # {0} TierKey(tier)
 farmland{0}
 	=
-Farn
-	Fern
 Fass
 	Barrel
 Februar
@@ -935,7 +941,7 @@ Findling aus {0}
 	{0} boulder
 Firn
 	=
-# {0} name
+# {0} name.Replace(" (", ", ").TrimEnd(')')
 First ({0})
 	Ridge ({0})
 Fischkutter
@@ -1096,7 +1102,7 @@ Geschnittener Rohrkolben
 	Cut cattail
 Geschnittenes Gras
 	Cut grass
-# {0} log.Name
+# {0} logName
 Geschälter {0}
 	Stripped {0}
 Gestampfte Erde
@@ -1217,6 +1223,8 @@ Grau mit dunklen Streifen und kräftigen Zähnen knackt er Muschelschalen.
 	Grey with dark stripes and strong teeth, it cracks open shells.
 Grau und gedrungen steht er tief im offenen Meer.
 	Grey and stocky, it holds deep in the open sea.
+grauen Ziegeln
+	Gray brick
 Grauer
 	Gray
 Graugrün mit dunklen Bändern schwimmt sie in großen Trupps durch warme Gewässer.
@@ -1359,6 +1367,8 @@ hellblond
 	light blond
 hellbraun
 	light brown
+hellbraunen Ziegeln
+	Light brown brick
 Helle gestampfte Erde
 	Light rammed earth
 Helle verdichtete Erde
@@ -2199,6 +2209,8 @@ Orange
 	=
 Orangefarben
 	Orange
+orangen Ziegeln
+	Orange brick
 Orgelkaktus
 	Organ pipe cactus
 Packkohle
@@ -2689,6 +2701,8 @@ Schwarzcrappie
 	Black crappie
 Schwarze Johannisbeeren
 	Black currants
+schwarzen Ziegeln
+	Black brick
 Schwarzer Johannisbeersteckling
 	Black currant cutting
 Schwarzer Johannisbeerstrauch
@@ -3078,6 +3092,8 @@ Trockengestell
 	Drying rack
 Trockenmauer
 	Dry stone wall
+Trockenmauerwerk
+	dry stone
 # {0} HoursText(v.Hours) + done
 Trocknet langsam in stehender Luft, noch {0}
 	Drying slowly in still air, time left: {0}
@@ -3428,6 +3444,20 @@ Ziege
 	Goat
 Ziegeldach
 	Tiled roof
+Ziegeldach (braun)
+	Tiled roof (brown)
+Ziegeldach (cremefarben)
+	Tiled roof (cream)
+Ziegeldach (Feuerton)
+	Tiled roof (fire clay)
+Ziegeldach (grau)
+	Tiled roof (gray)
+Ziegeldach (hellbraun)
+	Tiled roof (light brown)
+Ziegeldach (orange)
+	Tiled roof (orange)
+Ziegeldach (schwarz)
+	Tiled roof (black)
 Ziegelmauer
 	Brick wall
 Ziegeln

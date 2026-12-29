@@ -95,6 +95,7 @@ public static partial class Trees
         }
         for (ushort id = LaidLogs.From; id < LaidLogs.End; id++)
             if (!LaidLogs.IsCut(id)) roles[id] = 2; // auch liegend und angefangen gehört er zu keinem Baum
+        for (ushort id = LaidLogs.PlainFrom; id < LaidLogs.PlainEnd; id++) roles[id] = 2;
         for (int k = 0; k < LaidLogs.Blocks.Length; k++) roles[BlockIds.NotchedLog0 + k] = 2; // ebenso mit Kerben für Pilzbrut
         roles[BlockIds.BranchyLeaves] = 3;
         roles[BlockIds.ResinLog] = roles[BlockIds.ResinLogPicked] = 1; // Kiefer mit Harz

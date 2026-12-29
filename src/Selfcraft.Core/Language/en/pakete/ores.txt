@@ -49,8 +49,6 @@ Aus zerschlagenen Klumpen von Nickelerz, tief in Andesit, Granit, Basalt und Per
 	From crushed lumps of nickel ore, deep in andesite, granite, basalt and peridotite. 20 pieces make one nickel ingot.
 Aus zerschlagenen Klumpen von Quarz mit Silber und silberhaltigem Bleiglanz, beides tief im Fels. 20 Brocken geben im Tiegel einen Silberbarren.
 	From crushed lumps of silver-bearing quartz and silver-bearing galena, both deep in the rock. 20 nuggets make one silver ingot in the crucible.
-Bauxit
-	Bauxite
 Bauxitgestein
 	Bauxite Rock
 # {0} BeehiveKiln.FuelPerSpot
@@ -128,14 +126,10 @@ Graphit
 	Graphite
 Graphitgestein
 	Graphite Rock
-Grüner Marmor
-	Green Marble
 Harte Kristalle in Marmor, Peridotit, Phyllit und Schiefer. Bisher ohne Verwendung.
 	Hard crystals in marble, peridotite, phyllite and slate. No use yet.
 Hartes Kieselgestein in Kalkstein und Kreide. Beim Abbauen bricht manchmal Feuerstein heraus.
 	Hard silica rock in limestone and chalk. Breaking it sometimes yields flint.
-Hornstein
-	Chert
 Ilmeniterz
 	Ilmenite Ore
 In Basalt nahe der Oberfläche liegt vulkanisches Glas. Man klopft es wie Feuerstein.
@@ -149,8 +143,6 @@ Kalisalz in Kalkstein, Sandstein, Tonstein, Kreide und Konglomerat. Im Kochtopf 
 	Potash salt in limestone, sandstone, claystone, chalk and conglomerate. Boiled with water in a cooking pot it becomes potash.
 Keine Erzader in der Nähe.
 	No ore vein nearby.
-Kimberlit
-	Kimberlite
 Klare grüne Kristalle aus Peridotit. Bisher ohne Verwendung.
 	Clear green crystals from peridotite. No use yet.
 Klinker
@@ -224,8 +216,6 @@ Oberteil des Eisenambosses
 	Iron anvil top
 Oberteil des Stahlambosses
 	Steel anvil top
-Obsidian
-	=
 Obsidianfels
 	Obsidian Rock
 Ofentür
@@ -244,10 +234,6 @@ Peridot
 	=
 Peridotgestein
 	Peridot Rock
-Peridotit
-	Peridotite
-Phyllit
-	Phyllite
 # {0} metal.Name
 Prospektierhacke aus {0}
 	{0} Prospecting Pick
@@ -281,8 +267,6 @@ Rosa Manganerz. Seine zerschlagenen Klumpen kommen aus Tonstein, Sandstein, Krei
 	Pink manganese ore. Its crushed lumps come from claystone, sandstone, chalk, limestone, conglomerate, phyllite and slate. No use yet.
 Rotbraunes Gestein dicht unter der Oberfläche in Kalkstein-, Tonstein- und Sandsteinland. Gibt Bauxit.
 	Red-brown rock just below the surface in limestone, claystone and sandstone country. Yields bauxite.
-Roter Marmor
-	Red Marble
 Rotes Quecksilbererz tief in Andesit, Granit, Basalt, Peridotit, Phyllit und Schiefer. Gibt roten Farbstoff.
 	Red mercury ore deep in andesite, granite, basalt, peridotite, phyllite and slate. Makes red dye.
 # {0} tier
@@ -351,8 +335,6 @@ Stufe 2: dazu Olivin.
 	Tier 2: plus olivine.
 Stufe 3: dazu Olivin und Ilmenit.
 	Tier 3: plus olivine and ilmenite.
-Suevit
-	Suevite
 Sylvin
 	Sylvite
 Sylvingestein

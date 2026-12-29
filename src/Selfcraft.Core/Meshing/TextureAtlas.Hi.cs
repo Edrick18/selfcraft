@@ -33,6 +33,7 @@ public static partial class TextureAtlas
             return tile + System.Math.Min(variant, BlockRegistry.MossVariants - 1) * 6;
         if (World.Glazing.IsVeinTile(tile)) return World.Glazing.VeinVariant(tile, variant); // Moderne: Quarzgang
         if (World.Larder.IsRockSaltTile(tile)) return World.Larder.RockSaltVariant(variant); // Vorrat: Steinsalz
+        if (StoneWalls.Variant(tile, variant) is { } wall) return wall; // Paket Masonry: Mauern je Gestein
         if (World.Masonry.Variant(tile, variant) is { } dressed) return dressed; // Baustoffe: Quader, polierter Stein
         if (World.Rocks.Variant(tile, variant) is { } rock) return rock; // Gestein: die neuen, roh und bearbeitet
         if (World.Earthen.Variant(tile, variant) is { } earth) return earth; // Bauen mit Erde
@@ -60,6 +61,7 @@ public static partial class TextureAtlas
         if (RockTurns(tile) is { } rock) return rock; // Gestein, Erze und Gänge
         if (System.Array.IndexOf(VariedTiles, tile) >= 0) return 2;
         if (World.Larder.RockSaltTurns(tile) is { } turns) return turns; // Vorrat: Steinsalz
+        if (StoneWalls.Turns(tile) is { } set) return set; // Paket Masonry
         if (World.Masonry.Turns(tile) is { } laid) return laid; // Baustoffe
         if (World.Rocks.Turns(tile) is { } bedded) return bedded; // Gestein: die neuen
         if (World.Earthen.Turns(tile) is { } rammed) return rammed; // Bauen mit Erde

@@ -62,6 +62,7 @@ public static partial class Barrels
         .. Content.WritingPack.BarrelRecipes(), // Paket Writing: Leinenbrei
         .. Content.Chemistry.ChemistryItems.BarrelRecipes(), .. Content.GlazeIds.BarrelRecipes(), // Paket Chemistry: Borax- und Alaunlösung
         .. Content.TrophyIds.BarrelRecipes(), // Paket Deko: ausgestopfte Fische
+        .. Content.DecoRoofIds.BarrelRecipes(), .. Content.DecoDaubIds.BarrelRecipes(), // Paket Deko: Strohdach verwittern lassen
     ];
 
     /// <summary>

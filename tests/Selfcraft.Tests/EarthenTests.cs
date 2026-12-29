@@ -105,7 +105,8 @@ public static class EarthenTests
         // Platz in den Nummern der Rezepte und Kennungen
         Assert.True(Shapes.Materials.Length <= Shapes.MaterialLimit && Recipes.All.Where(r => Shapes.Is(r.Output.Id) || r.Inputs.Any(Shapes.Is)).Select(r => r.Id).Distinct().Count()
             == Recipes.All.Count(r => Shapes.Is(r.Output.Id) || r.Inputs.Any(Shapes.Is)), "keine Nummer doppelt");
-        Assert.True(Recipes.All.Where(r => Shapes.IsChimney(r.Output.Id) || r.Inputs.Any(Shapes.IsChimney)).All(r => r.Id is >= 2900 and < 3028), "Schornsteine bleiben in 2900–3027");
+        Assert.True(Recipes.All.Where(r => (Shapes.IsChimney(r.Output.Id) || r.Inputs.Any(Shapes.IsChimney)) && r.Id < 14000) // Paket Deko: aus Ziegeln und Mörtel, mit eigenen Nummern
+            .All(r => r.Id is >= 2900 and < 3028), "Schornsteine bleiben in 2900–3027");
         foreach (ushort roof in new[] { Roofs.Slope(RoofKind.Earth), Roofs.Ridge(RoofKind.Earth) })
             Assert.True(Recipes.All.Single(r => r.Output.Id == roof) is { Tool: ToolKind.None } r && r.Inputs.Distinct().Order().SequenceEqual(new[] { Earthen.Packed, ItemIds.Stick }.Order()), "Erddach aus Erde und Stöcken, ohne Werkzeug");
     }

@@ -65,9 +65,26 @@ public sealed partial class TerrainGenerator
         if (run.Ceiling >= 0 && c >= 0 && c < S - 1 && run.High >= 4 && chunk.Get(lx, c, lz) == BlockIds.Air
             && BlockRegistry.IsRock(chunk.Get(lx, c + 1, lz)) && GlowsHere(caves, x, run.Ceiling, z, floor: false)) chunk.Set(lx, c, lz, BlockIds.GlowThreads);
 
+        if (run.Ceiling >= 0 && c >= 0 && c < S - 1 && run.High >= 3) Web(chunk, lx, c, lz, x, run.Ceiling - 1, z);
+
         if (run.Floor >= 0 && !run.OnWater) Crystal(chunk, lx, f, lz, x, run.Floor, z, h);
         if (run.Ceiling >= 0 && c != f) Crystal(chunk, lx, c, lz, x, run.Ceiling - 1, z, h);
     }
+
+    /// <summary>
+    /// Spinnennetze (Paket Joinery) unter der Höhlendecke, wo sie auf eine Wand stößt: in Nestern von 10 Blöcken, dort in jedem zweiten Winkel. Nur
+    /// Nachbarn im selben Chunk zählen.
+    /// </summary>
+    private void Web(Chunk chunk, int lx, int c, int lz, int x, int y, int z)
+    {
+        if (chunk.Get(lx, c, lz) != BlockIds.Air || Hashing.Unit(Seed + 2541, FloorDiv(x, 10), FloorDiv(y, 10), FloorDiv(z, 10)) >= WebNests
+            || Hashing.Unit(Seed + 2542, x, y, z) >= 0.55 || !BlockRegistry.IsRock(chunk.Get(lx, c + 1, lz))) return;
+        bool Wall(int wx, int wz) => (uint)wx < S && (uint)wz < S && BlockRegistry.IsRock(chunk.Get(wx, c, wz));
+        if (Wall(lx - 1, lz) || Wall(lx + 1, lz) || Wall(lx, lz - 1) || Wall(lx, lz + 1)) chunk.Set(lx, c, lz, Content.JoineryIds.Cobweb);
+    }
+
+    /// <summary>Anteil der 10er-Würfel mit Spinnennetzen.</summary>
+    private const double WebNests = 0.07;
 
     /// <summary>Lose Steine auf Höhlenboden (Anteil der Felder).</summary>
     public const double CaveStones = 0.03;

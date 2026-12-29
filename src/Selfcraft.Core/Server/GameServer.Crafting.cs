@@ -242,7 +242,7 @@ public sealed partial class GameServer
         else if (Recipes.CanMake(recipe, s.Inventory))
         {
             for (int i = 0; i < recipe.Inputs.Length; i++)
-                s.Grid[recipe.SlotOf(i)] = Recipes.TakeFor(s.Inventory, recipe.Inputs[i], recipe.Amount(i), recipe.Exact);
+                s.Grid[recipe.SlotOf(i)] = Recipes.TakeFor(s.Inventory, recipe.Inputs[i], recipe.Amount(i), recipe.Strict(recipe.Inputs[i]));
             if (Recipes.ToolsIn(recipe, s.Inventory) is { } tools)
                 for (int k = 0; k < tools.Length; k++) s.Grid[recipe.ToolCellOf(k)] = s.Inventory.Take(tools[k], 1);
         }

@@ -20,7 +20,7 @@ public partial class PlayerController
         var box = ItemMeshes.Get(id).GetAabb();
         bool flat = Shelves.IsToolWall(id) || Shelves.IsSign(id);
         float size = flat ? MathF.Min(0.24f / box.Size.X, 0.2f / box.Size.Y) : 0.2f / MathF.Max(box.Size.X, box.Size.Y);
-        var facing = new Basis(Vector3.Right, Mathf.DegToRad(flat ? 5 : Shelves.IsShowcase(id) ? 20 : 12)) * new Basis(Vector3.Up, Mathf.DegToRad(-28 * side));
+        var facing = new Basis(Vector3.Right, Mathf.DegToRad(flat ? 5 : Shelves.IsGlassCase(id) ? 20 : 12)) * new Basis(Vector3.Up, Mathf.DegToRad(-28 * side));
         // Daumen und Zeigefinger blieben sonst vor der Form stehen oder stächen durch ihren Boden
         float bottom = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + (flat ? 0.082f : 0.1f);
         var center = box.GetCenter();

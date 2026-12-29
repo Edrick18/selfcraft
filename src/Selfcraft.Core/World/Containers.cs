@@ -240,6 +240,7 @@ public static class ContainerRules
         _ when ShroomLogs.Is(blockId) => ContainerKind.NotchedLog,
         _ when Content.DecoShelf.IsBookShelf(blockId) => ContainerKind.BookShelf,
         _ when Content.DecoShelf.IsRack(blockId) => ContainerKind.ScrollRack,
+        _ when Content.JoineryIds.IsTallCase(blockId) => ContainerKind.Showcase, // Paket Joinery
         BlockIds.Henbox => ContainerKind.Henbox,
         BlockIds.Trough => ContainerKind.Trough,
         BlockIds.Smelter or BlockIds.SmelterLit => ContainerKind.Smelter,

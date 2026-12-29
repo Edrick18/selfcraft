@@ -99,6 +99,11 @@ public static class MarkRules
         // Paket Forage: Termitenhügel und Bambusschösslinge
         if (Content.Forage.ForageIds.IsMound(id)) return Look(BlockRegistry.Get(Content.Forage.ForageIds.Mound(false, false)).Name, MarkIcon.Hive);
         if (Content.Forage.ForageIds.IsShoot(id)) return Own(id, MarkIcon.Reed, "Grün");
+        // Paket Flora: Saguaro (trägt Früchte), Rafflesie (selten) und Papyrus (wächst nach)
+        if (Content.FloraIds.IsSaguaro(id)) return Own(Content.FloraIds.SaguaroStem, MarkIcon.Berry, "Rot");
+        if (id is Content.FloraIds.Rafflesia or Content.FloraIds.RafflesiaBrown) return Own(Content.FloraIds.Rafflesia, MarkIcon.Flower, "Rot");
+        if (id is Content.FloraIds.Papyrus or Content.FloraIds.PapyrusInWater or Content.FloraIds.PapyrusCut or Content.FloraIds.PapyrusCutInWater)
+            return Own(Content.FloraIds.Papyrus, MarkIcon.Reed, "Grün");
         // Paket Orchard: ein Obstbaum heißt wie sein Baum
         if (Content.Orchard.FruitTrees.IsPart(id)) return Look(Content.Orchard.FruitTrees.Of(Content.Orchard.FruitTrees.KindOf(id)).Tree, MarkIcon.Tree);
         if (BlockIds.IsCrystal(id)) return Own(id, MarkIcon.Ore, Content.GlazeIds.IsRoseCrystal(id) ? "Rosa" : Content.GlazeIds.IsCrystal(id) ? "Grau"

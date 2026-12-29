@@ -69,7 +69,8 @@ public static class GlazingItems
     // ---------------- Fund ----------------
 
     /// <summary>Was Quarzgang, Golderz und Höhlenkristalle im Mittel geben.</summary>
-    public const double QuartzPerVein = 1.5, QuartzPerCluster = 2, QuartzPerAmethyst = 1, GoldOrePerBlock = 1.6, QuartzPerGoldBlock = 0.5;
+    public const double QuartzPerVein = 1.5, QuartzPerCluster = 2, QuartzPerAmethyst = 1, AmethystPerCluster = 2, GoldOrePerBlock = 1.6,
+        QuartzPerGoldBlock = 0.5;
 
     /// <summary>Quarz aus einem abgebauten Quarzgang oder einer Kristallgruppe; Amethyst ist gefärbter Quarz und gibt etwas weniger.</summary>
     internal static int QuartzFrom(ushort block, Random rng) => BlockDrops.Amount(rng, block switch

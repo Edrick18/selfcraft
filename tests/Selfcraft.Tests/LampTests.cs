@@ -150,7 +150,7 @@ public static class LampTests
         }
 
         /// <summary>Anna steht am Ursprung und blickt nach Osten.</summary>
-        public void Stand() => Client.SendMove(new Vec3d(O.X + 0.5, O.Y, O.Z + 0.5), LookEast, 0);
+        public void Stand(bool sneak = false) => Client.SendMove(new Vec3d(O.X + 0.5, O.Y, O.Z + 0.5), LookEast, 0, sneak);
 
         public void Place(BlockPos p, int face, ushort expected, string what)
         {

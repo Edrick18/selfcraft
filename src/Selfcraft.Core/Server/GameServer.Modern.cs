@@ -163,6 +163,7 @@ public sealed partial class GameServer
     {
         StowageRemoved(pos, removed); // Paket Chests
         TrophyRemoved(pos); // Paket Deko: Halterungen an dieser Wand
+        TimberRemoved(pos); // Paket Timberwork: Banner und Tapeten an dieser Wand
         WritingRemoved(pos, removed); // Paket Writing: Wegweiser
         if (Larder.IsDryRack(removed)) JoinDryNeighbors(pos);
         switch (Modern.Is(removed) ? Modern.GroupOf(removed) : null)

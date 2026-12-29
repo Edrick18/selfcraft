@@ -242,6 +242,11 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(ToolsInHand))) await ToolsInHand(s);
             if (s.Server is not null && Only is not null && Want(nameof(HoldPoses))) await HoldPoses(s);
             if (s.Server is not null && Only is not null && Want(nameof(HeldThings))) await HeldThings(s);
+            if (s.Server is not null && Only is not null && Want(nameof(MasonryLook))) await MasonryLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(GlazeworkLook))) await GlazeworkLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(JoineryLook))) await JoineryLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(FloraLook))) await FloraLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(TimberworkLook))) await TimberworkLook(s);
             if (s.Server is not null && Want(nameof(Mills))) await Mills(s);
             if (s.Server is not null && Want(nameof(Kitchen))) await Kitchen(s);
             if (s.Server is not null && Want(nameof(Oven))) await Oven(s);

@@ -23,6 +23,7 @@ public static class ChimneyTests
             Assert.True(!BlockRegistry.Exists((ushort)(id + 1)), $"{name}: die letzte Kennung bleibt frei");
             if (!stone) continue;
             BlockDef def = BlockRegistry.Get(id), full = BlockRegistry.Get(block);
+            Assert.True(full.Material is BlockMaterial.Stone or BlockMaterial.Soil, $"{name}: gemauert, Stein oder Erde, mit Spitzhacke oder Schaufel abzubauen");
             Assert.True(!Shapes.IsStair(id) && !Shapes.IsSlab(id) && Shapes.MaterialOf(id) == block && def.Drop == id && Built.ItemOf(id) == id, $"{def.Name}: weder Treppe noch Halbblock, gibt sich selbst");
             Assert.True(def.Name == "Schornstein aus " + name && def.Material == full.Material && def.NeedsTool == full.NeedsTool && def.MinTier == full.MinTier && def.Hardness == full.Hardness, $"{def.Name}: Abbau wie {full.Name}");
             Assert.Equal(Core.Audio.Sounds.Ground(block), Core.Audio.Sounds.Ground(id), $"{def.Name}: klingt wie {full.Name}");
@@ -30,7 +31,10 @@ public static class ChimneyTests
             Assert.True(Core.Time.Weather.StopsRain(id) && !Core.Time.Weather.HoldsSnow(id), $"{def.Name}: darunter ist es trocken, auf dem Loch bleibt kein Schnee liegen");
             Assert.True(MapPaletteKnows(id), $"{def.Name}: hat eine Farbe auf der Karte");
         }
-        Assert.Equal(36, Shapes.ChimneyMaterials.Length, "Baustoffe");
+        // Die Liste wächst nur hinten: Bis zum polierten Tuff bleiben es genau diese 40, keiner fällt weg und keiner rutscht dazwischen
+        int tuff = System.Array.FindIndex(Shapes.Materials, m => m.Name == "poliertem Tuff");
+        Assert.Equal(40, Shapes.ChimneyMaterials.Count(m => m <= tuff), "Baustoffe bis zum polierten Tuff");
+        Assert.Equal(46, Shapes.ChimneyMaterials.Length, "Baustoffe mit den sechs farbigen Ziegeln");
         static bool MapPaletteKnows(ushort id) => Core.Maps.MapPalette.BaseColor(id) != 0;
     }
 

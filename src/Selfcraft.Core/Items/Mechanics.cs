@@ -153,6 +153,7 @@ public static class Mechanics
         .. BagItems.MachineRecipes(), // Moderne: Kunstfaser
         .. Content.Blasting.BlastingItems.MillRecipes(), // Sprengen: Eisenoxidpulver
         .. Content.Chemistry.ChemistryItems.MachineRecipes(), // Paket Chemistry: Pulver und Zerstoßenes
+        .. Content.FloraPack.MillRecipes(), // Paket Flora: Muscheln zu Kalk
     ];
 
     /// <summary>Das Pochwerk übernimmt, was die Mühle an Hartem mahlt, auch was später dazukommt (<see cref="DraftItems.StampRecipes"/>).</summary>

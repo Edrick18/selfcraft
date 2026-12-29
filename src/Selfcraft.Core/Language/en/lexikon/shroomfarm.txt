@@ -24,8 +24,8 @@ Brut hält {0}, in einem kühlen Keller länger. Im versiegelten Topf verdirbt s
 Wo sie wächst
 	Where it grows
 # {0} ShroomLogs.Notches.Length
-Liegender Stamm: Schneide mit dem Messer Kerben hinein, halte dafür die rechte Maustaste. In die {0} Kerben kommt eine Portion Brut, darüber Bienenwachs oder Fett. Bei Eiche und Akazie schält das Messer sonst die Rinde ab, halte dort für die erste Kerbe Umschalt.
-	Fallen log: cut notches into it with the knife by holding the right mouse button. A portion of spawn goes into the {0} notches, with beeswax or fat on top. With oak and acacia the knife would strip the bark instead, so hold Shift there for the first notch.
+Liegender Stamm: Schneide mit dem Messer Kerben hinein, halte dafür die rechte Maustaste. In die {0} Kerben kommt eine Portion Brut, darüber Bienenwachs oder Fett. Ohne Umschalt schält das Messer den Stamm, halte deshalb für die erste Kerbe Umschalt.
+	Fallen log: cut notches into it with the knife by holding the right mouse button. A portion of spawn goes into the {0} notches, with beeswax or fat on top. Without Shift the knife strips the log, so hold Shift for the first notch.
 # {0} ShroomFarm.GrassPerBed, {1} NameOf(ItemIds.DryGrass)
 Strohbeet: Leg {0} {1} auf Erde aus, darauf eine Portion Brut.
 	Straw bed: lay out {0} {1} on soil, with a portion of spawn on top.

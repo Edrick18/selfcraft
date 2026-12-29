@@ -77,7 +77,7 @@ public static partial class Models
 
     private static ModelBox[] HatchModel(ushort id)
     {
-        var parts = Gates.ItemOf(id) == BlockIds.IronHatch ? IronHatchParts() : WoodHatchParts();
+        var parts = Gates.ItemOf(id) == BlockIds.IronHatch ? IronHatchParts() : Content.JoineryIds.IsBarHatch(id) ? BarHatchParts() : WoodHatchParts();
         bool open = Gates.IsOpen(id), high = Gates.IsHigh(id);
         const float t = Gates.Plate;
         return [.. parts.Select(p => (open, high) switch

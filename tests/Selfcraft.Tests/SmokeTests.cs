@@ -26,7 +26,8 @@ public static class SmokeTests
         }
         Rising(ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.SmokedMeat, ItemIds.SmokedHam);
         Rising(ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.SmokedPoultry);
-        Rising(ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.SmokedFish, ItemIds.SmokedMeat);
+        // Räucherfisch hält wie in Vintage Story ein gutes Jahr und damit länger als geräuchertes Fleisch; über ihm steht nur der Schinken
+        Rising(ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.SmokedFish, ItemIds.SmokedHam);
         Rising(ItemIds.Cheese, ItemIds.SmokedCheese);
         Assert.True(Days(ItemIds.SmokedHam) > year, $"Schinken hält über ein Spieljahr ({year} Tage)");
         Assert.True(Days(ItemIds.SmokedMeat) < year, "nur geräuchert reicht es nicht über ein ganzes Jahr");

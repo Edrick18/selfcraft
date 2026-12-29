@@ -313,6 +313,11 @@ public static partial class ChunkMesher
                     Models.Emit(opaque, Models.Crystal(id, variant), x, y, z, ModelLight(region, x, y, z));
                     break;
                 }
+                case RenderKind.Model when Content.FloraIds.Variants(id) is > 1 and var many: // Paket Flora: je Stelle abgewandelt
+                    if (Models.Flora(id, (int)(Gen.Hashing.Hash(0xf10a, pos.X * S + x, pos.Y * S + y, pos.Z * S + z) % (ulong)many),
+                            end: Content.FloraIds.IsWildVine(id) && blocks[I(x, y - 1, z)] != id) is { } flora)
+                        Models.Emit(opaque, flora, x, y, z, ModelLight(region, x, y, z));
+                    break;
                 case RenderKind.Model when BlockIds.IsWild(id) && Models.WildVariants(id) is > 1 and var variants: // Wildnis: je Stelle abgewandelt
                 {
                     int variant = (int)(Gen.Hashing.Hash(0xd3, pos.X * S + x, pos.Y * S + y, pos.Z * S + z) % (ulong)variants);
@@ -532,6 +537,7 @@ public static partial class ChunkMesher
 
     /// <summary>Teil 6: Gräser, die je Block verschieden hoch und gedreht stehen (hohes und geschnittenes Gras).</summary>
     public static bool IsGrassLike(BlockDef def) => def.Id is BlockIds.TallGrass or BlockIds.TallGrassCut or BlockIds.Fern
+        or >= Content.JoineryIds.CinnamonFern and <= Content.JoineryIds.HartsTongue
         or >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds // Teil 11: Farn und Blumen wie Gras verschieden hoch und gedreht
         or >= Content.WildFlowers.First and < Content.WildFlowers.First + Content.WildFlowers.Count;
 
@@ -553,7 +559,8 @@ public static partial class ChunkMesher
         if (first == m.VertexCount) return; // im Stein verborgen: Die Wiesenfläche auszurechnen, kostet mehr als alles andere hier
         bool leaves = def.Material == BlockMaterial.Leaves;
         bool plant = !leaves && !Waterlife.Is(def.Id) && (def.Render == RenderKind.Plant || def.Material == BlockMaterial.Plant) && !BlockIds.IsMushroom(def.Id) && def.Id != BlockIds.GlowShroom // Teil 29: Pilze stehen still
-            && !Built.Is(def.Id) && !Decor.HasBody(def.Id); // Strohdach, Teppiche und Behänge auch
+            && def.Id != Content.JoineryIds.Cobweb // gespannt, weht nicht
+            && !Built.Is(def.Id) && !Decor.HasBody(def.Id) && !Content.TimberworkPack.IsCover(def.Id); // Strohdach, Teppiche und Behänge auch, Tapeten liegen an der Wand
         var o = pos.Origin;
         float code = climate is null ? 1 : ColumnClimate.Code(climate, x, z, leaves, o.X + x, o.Z + z); // Teil 19: mit Wiesenfläche
         // Pflanzen schwingen nach dem Anteil ihrer Höhe (seit Teil 6 ist Gras verschieden hoch; die Spitze schwingt immer voll)
@@ -710,6 +717,7 @@ public static partial class ChunkMesher
         int laid = 0; // liegender Stamm: Ringe an den Enden, die Rinde längs
         if (LaidLogs.Lies(def.Id)) (tile, laid) = LaidLogs.Face(def.Id, f);
         else if (Content.TrophyIds.IsLaidHay(def.Id)) (tile, laid) = Content.TrophyIds.HayFace(def, f); // Paket Deko
+        else if (Content.TimberworkPack.IsLaidTimber(def.Id)) (tile, laid) = Content.TimberworkPack.TimberFace(def, f); // Paket Timberwork
         // Grafik-Plan, Teil 34: Seite einer einblockhohen Grasstufe (davor eins tiefer wieder Gras) ganz bewachsen
         bool sward = false; // Moos, Heide, dürres Gras: ihre Stufen sind ebenso bewachsen, in der eigenen Farbe
         if (face.Ny == 0 && BlockIds.IsTurf(def.Id) && BlockIds.IsLandCover(region.Blocks[I(x + face.Nx, y - 1, z + face.Nz)]))
@@ -960,6 +968,9 @@ public static partial class ChunkMesher
             float u1 = (hash & 0xffff) / 65535f, u2 = ((hash >> 16) & 0xffff) / 65535f, u3 = ((hash >> 32) & 0xffff) / 65535f, u4 = ((hash >> 48) & 0xffff) / 65535f;
             float height = GrassMinHeight + (1 - GrassMinHeight) * u1, r = 0.48f;
             if (def.Id == BlockIds.Fern) { height = FernMinHeight + (FernMaxHeight - FernMinHeight) * u1; r = FernReach; }
+            else if (def.Id == Content.JoineryIds.CinnamonFern) { height = 0.95f + 0.3f * u1; r = 0.6f; } // Paket Joinery: hoch und eng
+            else if (def.Id == Content.JoineryIds.DeerFern) { height = 0.55f + 0.2f * u1; r = 0.68f; } // flach und breit
+            else if (def.Id == Content.JoineryIds.HartsTongue) { height = 0.65f + 0.25f * u1; r = 0.56f; }
             float cx = x + 0.5f + (u2 - 0.5f) * 0.24f, cz = z + 0.5f + (u3 - 0.5f) * 0.24f;
             float angle = u4 * MathF.PI / 2;
             float dx = MathF.Cos(angle) * r, dz = MathF.Sin(angle) * r;
@@ -985,7 +996,9 @@ public static partial class ChunkMesher
             }
             return;
         }
-        const float a = 0.15f, b = 0.85f, h = 1f;
+        float a = 0.15f, b = 0.85f;
+        const float h = 1f;
+        if (def.Id == Content.JoineryIds.Cobweb) (a, b) = (0, 1); // das Netz spannt von Ecke zu Ecke
         ReadOnlySpan<float> uv = [0, 1, 0, 0, 1, 0, 1, 1];
         AddQuad(m, [x + a, y, z + a, x + a, y + h, z + a, x + b, y + h, z + b, x + b, y, z + b], uv,
             0, 1, 0, def.TileSide, def.SeasonTinted, 0.9f, sky, block, twoSided: true); // Grafik-Plan, Teil 1: nach oben wie Gras, für die Sonne

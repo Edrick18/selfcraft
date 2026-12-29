@@ -675,6 +675,7 @@ public static class MushroomTests
         AllFell(rig, kind, before, 4, "geschält und dann abgebaut");
 
         before = Beset(rig, kind, LaidLogs.Laid(BlockIds.BirchLog, LaidLogs.AlongZ), 1, ItemIds.FlintKnife, ItemIds.StoneAxe);
+        rig.Stand(sneak: true); // ohne Umschalt würde das Messer schälen
         Assert.Eventually(() => { rig.Client.Work(at, HandworkMsg.Notch); return ShroomLogs.Is(rig.Block(at)) && ShroomLogs.Count(rig.Client.World.ShapeAt(at)) == ShroomLogs.Notches.Length; }, rig.Pump,
             "gekerbt", timeoutMs: 30000);
         Assert.True(rig.Settled(kind.Id) == before && Standing(rig, kind).Count == 4, "am gekerbten Stamm halten alle");

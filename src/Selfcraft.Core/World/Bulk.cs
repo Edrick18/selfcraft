@@ -69,6 +69,10 @@ public static class Bulk
         new("Morsche Stämme und ausgeräumte Termitenhügel", id => Content.Forage.ForageIds.IsRotten(id) || Content.Forage.ForageIds.IsHarvested(id), id => One(BoxOf(id))) { Solid = true },
 
         // ---------------- ohne Körper ----------------
+        new("Wedel, Blätter und Ranken (Paket Flora)", id => id is Content.FloraIds.TreeFernCrown or Content.FloraIds.TreeFernCrownYoung or Content.FloraIds.TallFern
+            or Content.FloraIds.Rafflesia or Content.FloraIds.RafflesiaBrown or Content.FloraIds.Papyrus or Content.FloraIds.PapyrusInWater or Content.FloraIds.PapyrusCut
+            or Content.FloraIds.PapyrusCutInWater || Content.FloraIds.IsCroton(id) || Content.FloraIds.IsWildVine(id), null, Growth),
+        new("Muscheln, Schädel und Gerippe (Paket Flora)", id => Content.FloraIds.IsShell(id) || Content.FloraIds.FacingBase(id) is Content.FloraIds.CowSkull or Content.FloraIds.Ribcage, null, Loose),
         new("Obstlaub, Stecklinge und Edelreiser", Content.Orchard.FruitTrees.Is, null, "Laub und junges Holz streift man"),
         new("Bambusschösslinge", Content.Forage.ForageIds.IsShoot, null, Growth),
         new("Feuerstellen", id => id is BlockIds.Campfire or BlockIds.CampfireLit or BlockIds.CampfireEmbers || Firepits.BuildStage(id) >= 0, null,
@@ -83,6 +87,7 @@ public static class Bulk
         new("Lava und rostige Spitzen", id => Content.Modes.ModeBlocks.IsLava(id) || id == Content.Explore.ExploreIds.Spikes, null, "man gerät hinein und verletzt sich"),
         new("Lose Steine und Stöcke", id => BlockRegistry.Get(id).Render == RenderKind.Pebble, null, Loose),
         new("Reisig, Äste, Muscheln und Kiesel", id => id is BlockIds.BrushPile or BlockIds.FallenBranch or BlockIds.Shells or BlockIds.Driftwood or BlockIds.Pebbles or BlockIds.Molehill, null, Loose),
+        new("Stocklage (Paket Joinery)", Content.JoineryIds.IsStickLayer, null, Loose),
         new("Werkstück am Boden", id => BlockRegistry.Get(id).Render == RenderKind.Workpiece, null, Loose),
         new("Abgelegte Einzelstücke", id => id == BlockIds.GroundStorage || GroundPiles.IsPlace(id) && !GroundPiles.Is(id), null, Loose),
         new("Schneedecke", id => id == BlockIds.SnowLayer, null, "man sinkt ein"),
@@ -95,6 +100,7 @@ public static class Bulk
             || Controls.IsBox(id), null, OnWall),
         new("Teppiche, Bilder und Wandschmuck", Decor.HasBody, null, OnWall),
         new("Schild an der Wand", Shelves.IsSign, null, OnWall),
+        new("Banner und Tapeten", id => Content.TimberworkPack.IsBanner(id) || Content.TimberworkPack.IsCover(id), null, "Tuch an dünner Stange und eine Schicht auf der Wand"), // Paket Timberwork
         new("Gleise", id => Rails.Is(id) || Estate.IsRail(id) || Wrecks.Is(id, WreckKind.Rail), null, "darauf fährt und geht man"),
         new("Flammen", id => Blazes.Is(id) || id == BlockIds.PitFire, null, "Feuer hält nicht auf, es brennt"),
         new("Bienenschwarm", id => id == BlockIds.BeeSwarm, null, "Bienen weichen aus"),

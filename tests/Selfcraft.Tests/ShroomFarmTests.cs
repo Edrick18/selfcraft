@@ -389,6 +389,7 @@ public static class ShroomFarmTests
         {
             rig.Build((rig.At(2, -1), BlockIds.Stone), (at, birch));
             rig.Hold(ItemIds.FlintKnife, 1);
+            rig.Stand(sneak: true); // ohne Umschalt würde das Messer schälen
             for (int n = 1; n <= ShroomLogs.Notches.Length; n++)
             {
                 rig.Client.Work(at, HandworkMsg.Notch);

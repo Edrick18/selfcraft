@@ -69,6 +69,13 @@ public static partial class Models
         int wax = BlockRegistry.TileWax, charred = BlockRegistry.TileCharred;
         switch (kind.Key, mount)
         {
+            case ("candle", _) when Lamps.IsBunch(id):
+                foreach (var (x, z, height) in Lamps.BunchSpots.Take(Lamps.BunchCount(id)))
+                {
+                    Slab(list, x - 1.4f, 0, z - 1.4f, x + 1.4f, 0.5f, z + 1.4f, wax); // jede in ihrem Wachsfleck
+                    Candle(list, x, 0.5f, z, height, 1.8f);
+                }
+                break;
             case ("candle", _):
                 Slab(list, 6.4f, 0, 6.4f, 9.6f, 0.6f, 9.6f, wax); // Wachsfleck
                 Candle(list, 8, 0.6f, 8, 5.6f);
@@ -290,6 +297,7 @@ public static partial class Models
         }
         return kind.Key switch
         {
+            "candle" when Lamps.IsBunch(id) => [.. Lamps.BunchSpots.Take(Lamps.BunchCount(id)).Select(c => Spot(c.X, c.Height + 1.2f, c.Z, 1.2f, 2.4f))],
             "candle" => [Spot(8, 6.9f, 8)],
             "candlestick" => mount == Mount.Floor ? [Spot(8, 10.7f, 8)] : [Spot(8, 12.7f, 5)],
             "copper_lamp" => mount == Mount.Floor ? [Spot(14, 6.1f, 8, 1.9f, 3.4f)] : [Spot(8, 8.1f, 8, 1.9f, 3.4f)],

@@ -38,8 +38,8 @@ Ein Stamm gibt {0} Scheite; Kapok, Purpurherz und Ebenholz geben {1}. Das kostet
 Bretter: genauso mit einer Säge. Sie schneidet ein Brett nach dem anderen ab, {0} aus jedem Stamm, in der Farbe seines Holzes. Eine Handsäge gibt es ab der Kupferzeit.
 	Planks: the same way, with a saw. It cuts off one plank after another, {0} from every log, in the color of its wood. Handsaws are available from the Copper Age on.
 # {0} LogWork.PeelSeconds:0, {1} Tanning.BarkPerLog
-Rinde: mit einem Messer, nur bei Eiche und Akazie. Nach {0} Sekunden liegen {1} Stück Rinde da, und der Stamm bleibt geschält liegen. Er gibt danach noch genauso viel Feuerholz oder Bretter.
-	Bark: with a knife, only from oak and acacia. After {0} seconds, {1} pieces of bark lie there and the log stays behind, peeled. It still gives just as much firewood or as many planks.
+Schälen: mit einem Messer, {0} Sekunden je Stamm. Danach bleibt er geschält liegen und gibt noch genauso viel Feuerholz oder Bretter. Bei Eiche und Akazie fallen dazu {1} Stück Rinde zum Gerben ab.
+	Peeling: with a knife, {0} seconds per log. Afterwards it stays there peeled and still gives just as much firewood or as many planks. From oak and acacia you also get {1} {1?piece|pieces} of bark for tanning.
 Halte die Taste und schwenk zum nächsten Stamm. Hörst du mittendrin auf, bleibt der Rest liegen. Baust du ihn ab, bekommst du, was noch in ihm steckt.
 	Keep the button down and turn to the next log. If you stop halfway, the rest stays where it is. If you break it, you get whatever is still in it.
 Über dem Stamm muss frei sein. Ein aufrechter Stamm, der auf oder neben einem anderen steht, gehört zu einem Bau und bleibt heil.

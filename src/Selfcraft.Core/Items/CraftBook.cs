@@ -38,7 +38,7 @@ public static class CraftBook
 
     /// <summary>Zutaten, die nur eines zulassen, zuerst: Eine Auswahl nimmt ihnen dann nichts weg.</summary>
     private static CraftNeed[] Needs(Recipe r) => [.. r.Inputs
-        .Select((want, i) => new CraftNeed(i, r.Amount(i), want, [.. Recipes.Variants(want, r.Exact).Distinct()]))
+        .Select((want, i) => new CraftNeed(i, r.Amount(i), want, [.. Recipes.Variants(want, r.Strict(want)).Distinct()]))
         .OrderBy(n => n.Variants.Length)];
 
     /// <summary>

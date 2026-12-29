@@ -22,6 +22,7 @@ public sealed partial class TerrainGenerator
     private ushort SurfaceItem(int x, int z, int h, ushort top, IReadOnlyList<Deposit> deposits, ref RockColumns? rocks)
     {
         if (CactusPart(x, z, h, top, 0) is var cactus && cactus != BlockIds.Air) return cactus; // höher als ein Block: der Rest steht in GenerateTerrain
+        if (FloraSurface(x, z, h, top) is var flora && flora != BlockIds.Air) return flora; // Paket Flora (Content/Flora/TerrainGenerator.Flora.cs)
         if (ShorePlant(x, z, h, top) is var shore && shore != BlockIds.Air) return shore;
         bool grass = Soil.IsGrass(top);
         if (!grass && !(top == BlockIds.Sand && h >= Sea) && !BlockIds.IsClimateGround(top)) return ClimatePlant(x, z, h, top) is not { } own ? BlockIds.Air
@@ -227,11 +228,13 @@ public sealed partial class TerrainGenerator
             double shrub = (0.006 + 0.045 * wood) * (cold ? 0.5 : 1);
             double fern = (wood * (0.04 + 0.16 * wet) + giant * GiantFern + sun * SunFern) * (cold ? 0.25 : 1);
             if (u < shrub) return BlockIds.Shrub;
-            if (u < shrub + fern) return BlockIds.Fern;
+            if (u < shrub + fern) return FernAt(x, z, temp, rain);
             // Grafik-Plan, Teil 29: Hier standen einmal Pilze. Sie kommen jetzt aus ihrem Myzel (TerrainGenerator.Mushrooms.cs); der Platz bleibt frei für Gras, sonst wüchse etwas anderes nach
             double shroom = (wood * ForestMushrooms + giant * GiantMushrooms) * (0.5 + wet) * (cold ? 0.3 : 1);
             if (u < shrub + fern + shroom)
                 return BlockIds.Air;
+            // Hirschzungenfarn: warm und sehr feucht auch ohne Wald (Vintage Story: forest ab 0)
+            if (temp is >= 15 and <= 40 && rain >= WetFern * 255 && Hashing.Unit(Seed, x, 47, z) < OpenHartsTongue) return Content.JoineryIds.HartsTongue;
             // Grafik-Plan, Teil 31: in warmen, feuchten Gegenden Großblatt und Bromelien (im Wald mehr)
             if (tropic > 0)
             {
@@ -258,6 +261,33 @@ public sealed partial class TerrainGenerator
             pick -= FlowerShares[k];
         }
         return (ushort)(BlockIds.Flower0 + BlockIds.FlowerKinds - 1);
+    }
+
+    /// <summary>Ab so viel Regen (0–1) wachsen die Farne feuchter Wälder (Vintage Story: minRain 0,75).</summary>
+    public const double WetFern = 0.75;
+
+    /// <summary>Anteil der Säulen mit Hirschzungenfarn auf warmem, sehr feuchtem Land außerhalb des Walds (vorläufig von Claude).</summary>
+    public const double OpenHartsTongue = 0.02;
+
+    /// <summary>
+    /// Welcher Farn hier wächst (Vintage Story, blockpatches/fern.json): sonst Adlerfarn, in sehr feuchten Wäldern je nach Jahresmittel auch
+    /// Zimtfarn (−3 bis 15 °C), Hirschfarn (2 bis 20 °C) oder Hirschzungenfarn (15 bis 40 °C). Jede Art in eigenen Flecken von 20 Blöcken.
+    /// </summary>
+    private ushort FernAt(int x, int z, double temp, double rain255)
+    {
+        if (rain255 < WetFern * 255) return BlockIds.Fern;
+        Span<ushort> fit = stackalloc ushort[4];
+        int n = 0;
+        if (Forest01(x, z) >= 0.5)
+        {
+            if (temp is >= -3 and <= 15) fit[n++] = Content.JoineryIds.CinnamonFern;
+            if (temp is >= 2 and <= 20) fit[n++] = Content.JoineryIds.DeerFern;
+        }
+        if (temp is >= 15 and <= 40) fit[n++] = Content.JoineryIds.HartsTongue;
+        if (temp <= 10) fit[n++] = BlockIds.Fern;
+        if (n == 0) return BlockIds.Fern;
+        int wx = x + (int)(7 * _detail.Noise(x / 14.0 + 17, z / 14.0 - 5)), wz = z + (int)(7 * _detail.Noise(x / 14.0 - 23, z / 14.0 + 41));
+        return fit[(int)(Hashing.Unit(Seed + 2551, FloorDiv(wx, 20), 0, FloorDiv(wz, 20)) * n)];
     }
 
     /// <summary>

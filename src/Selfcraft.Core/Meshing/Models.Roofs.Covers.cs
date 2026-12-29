@@ -21,9 +21,10 @@ public static partial class Models
         {
             switch (_kind)
             {
-                case RoofKind.Thatch: ThatchCover(p); break;
+                case RoofKind.Thatch or RoofKind.AgedThatch: ThatchCover(p); break;
                 case RoofKind.Shingle: ShingleCover(p); break;
-                case RoofKind.Tile: TileCover(p); break;
+                case var k when Roofs.IsCeramic(k): TileCover(p); break;
+                case RoofKind.Bamboo: BambooCover(p); break; // Content/Deco/Models.DecoRoofs.cs
                 case RoofKind.Slate: SlateCover(p); break;
                 case RoofKind.Copper: CopperCover(p); break;
                 case RoofKind.Earth: EarthCover(p); break; // Models.Roofs.Earth.cs
@@ -40,7 +41,11 @@ public static partial class Models
         private void SnowCoat(RoofPlane p, float eave, float over)
         {
             if ((_mask & Roofs.Snowy) == 0) return;
-            float h = _kind switch { RoofKind.Thatch or RoofKind.Earth => 4.4f, RoofKind.Shingle => 2.3f, RoofKind.Tile => 2.6f, RoofKind.Slate => 1.9f, RoofKind.Copper => 1.35f, _ => 2.2f };
+            float h = _kind switch
+            {
+                RoofKind.Thatch or RoofKind.AgedThatch or RoofKind.Earth => 4.4f, RoofKind.Shingle => 2.3f, var k when Roofs.IsCeramic(k) => 2.6f,
+                RoofKind.Slate => 1.9f, RoofKind.Copper => 1.35f, RoofKind.Bamboo => 2.4f, _ => 2.2f,
+            };
             const int snow = BlockRegistry.TileSnow;
             var (from, to) = Span(p, eave - 0.8f);
             float side = over + 0.25f, top = 0.9f;
@@ -67,24 +72,24 @@ public static partial class Models
             const float eave = 4.4f, over = 2.2f, course = 8, lip = 2.9f, tail = 1.7f;
             var (from, to) = Span(p, eave);
             var cuts = Cuts(p, over, 1.5f);
-            Underside(p, cuts, from, to, Tile(StrawUnder), Tile(Pole), Tile(RafterEnd), Tile(Pole));
+            Underside(p, cuts, from, to, StrawTile(StrawUnder), Tile(Pole), Tile(RafterEnd), Tile(Pole));
             for (float a = MathF.Floor(from / course) * course; a < to; a += course)
             {
                 float a0 = MathF.Max(a, from), a1 = MathF.Min(a + course, to), shift = 0.41f * (a / course);
                 bool lowest = a0 == from && Eaves(p);
                 bool cut = a0 == from && p.Low && LowSide(p) == Roofs.Seam; // über einem anderen Dach oder Fenster
-                Strip(p, cuts, Tile(StrawEnds), a0 + (lowest ? 0.8f : 0), lowest || cut ? Deck : tail, a0, lip, shift, 0.9f);
-                if (a1 == to && p.High && HighSide(p) == Roofs.Seam) Strip(p, cuts, Tile(StrawEnds), a1, tail, a1, Deck, shift, 0.9f);
-                Strip(p, cuts, Tile(Straw), a0, lip, a1, tail, shift, (a1 - a0) * Slant);
-                Strip(p, cuts, Tile(Fringe), a0 - 1.5f, lip - 0.9f, a0 + 0.6f, lip + 0.07f, shift, 2.1f * Slant);
+                Strip(p, cuts, StrawTile(StrawEnds), a0 + (lowest ? 0.8f : 0), lowest || cut ? Deck : tail, a0, lip, shift, 0.9f);
+                if (a1 == to && p.High && HighSide(p) == Roofs.Seam) Strip(p, cuts, StrawTile(StrawEnds), a1, tail, a1, Deck, shift, 0.9f);
+                Strip(p, cuts, StrawTile(Straw), a0, lip, a1, tail, shift, (a1 - a0) * Slant);
+                Strip(p, cuts, StrawTile(Fringe), a0 - 1.5f, lip - 0.9f, a0 + 0.6f, lip + 0.07f, shift, 2.1f * Slant);
                 if (lowest) // Halme, die unter der Traufe hängen, von vorn und von hinten
                 {
                     float u0 = -4, u1 = 20;
                     RoofPoint P(float u, float a, float m, float t) => new(u, a, m, u / 16 + 0.5f, t);
                     RoofPoint[] hang = [P(u0, a0 - 1.1f, Deck - 1.7f, 0.19f), P(u1, a0 - 1.1f, Deck - 1.7f, 0.19f), P(u1, a0 + 0.7f, Deck + 0.3f, 0), P(u0, a0 + 0.7f, Deck + 0.3f, 0)];
-                    Add(p, cuts, Tile(Fringe), hang);
+                    Add(p, cuts, StrawTile(Fringe), hang);
                     Array.Reverse(hang);
-                    Add(p, cuts, Tile(Fringe), hang);
+                    Add(p, cuts, StrawTile(Fringe), hang);
                 }
                 foreach (bool left in (bool[])[true, false])
                 {
@@ -94,23 +99,23 @@ public static partial class Models
                     float u = side == Roofs.Open ? left ? -over : 16 + over : left ? 0 : 16;
                     RoofPoint P(float a, float m) => new(u, a, m, m / 16, -a * Run);
                     float foot = lowest ? 0.8f : 0;
-                    if (left) Add(p, cuts, Tile(StrawEnds), P(a1, Deck), P(a0 + foot, Deck), P(a0, lip), P(a1, tail));
-                    else Add(p, cuts, Tile(StrawEnds), P(a0 + foot, Deck), P(a1, Deck), P(a1, tail), P(a0, lip));
+                    if (left) Add(p, cuts, StrawTile(StrawEnds), P(a1, Deck), P(a0 + foot, Deck), P(a0, lip), P(a1, tail));
+                    else Add(p, cuts, StrawTile(StrawEnds), P(a0 + foot, Deck), P(a1, Deck), P(a1, tail), P(a0, lip));
                     if (side != Roofs.Open) continue;
                     // Fransen am Ortgang, außen vor der Kante und von innen zu sehen
                     float h = left ? u - 0.12f : u + 0.12f;
                     RoofPoint F(float a, float m, float t) => new(h, a, m, a / 16, t);
                     RoofPoint[] side1 = [F(a1, Deck - 1.5f, 0.19f), F(a0, Deck - 1.5f, 0.19f), F(a0, Deck + 0.9f, 0), F(a1, Deck + 0.9f, 0)];
                     if (!left) Array.Reverse(side1);
-                    Add(p, Cuts(p, over + 0.2f, 1.5f), Tile(Fringe), side1);
+                    Add(p, Cuts(p, over + 0.2f, 1.5f), StrawTile(Fringe), side1);
                     Array.Reverse(side1);
-                    Add(p, Cuts(p, over + 0.2f, 1.5f), Tile(Fringe), side1);
+                    Add(p, Cuts(p, over + 0.2f, 1.5f), StrawTile(Fringe), side1);
                 }
             }
-            if (p.Low && LowSide(p) == Roofs.Flush) Chop(p, cuts, Tile(StrawEnds), 0, front: true, Deck, tail);
-            if (p.High && HighSide(p) is Roofs.Open or Roofs.Flush) Chop(p, cuts, Tile(StrawEnds), HighSide(p) == Roofs.Open ? 17.5f : 16, front: false, Deck, tail);
+            if (p.Low && LowSide(p) == Roofs.Flush) Chop(p, cuts, StrawTile(StrawEnds), 0, front: true, Deck, tail);
+            if (p.High && HighSide(p) is Roofs.Open or Roofs.Flush) Chop(p, cuts, StrawTile(StrawEnds), HighSide(p) == Roofs.Open ? 17.5f : 16, front: false, Deck, tail);
             Gables(p, Tile(ReedMat), Tile(ReedMat), 0.5f, 0.9f);
-            Caps(p, Tile(Straw), Tile(StrawEnds), over + 0.5f, eave - 0.4f, 1.5f, [(4.4f, 2), (4.1f, 3.2f), (2.3f, 3.8f), (0, 4)]);
+            Caps(p, StrawTile(Straw), StrawTile(StrawEnds), over + 0.5f, eave - 0.4f, 1.5f, [(4.4f, 2), (4.1f, 3.2f), (2.3f, 3.8f), (0, 4)]);
             SnowCoat(p, eave, over);
         }
 
@@ -170,27 +175,27 @@ public static partial class Models
             const float eave = 3.2f, over = 1.3f, course = 16f / 3, lip = 0.95f, tail = 0.15f, high = 1.15f;
             var (from, to) = Span(p, eave);
             var cuts = Cuts(p, over, 1);
-            Underside(p, cuts, from, to, Tile(ClayUnder), Tile(Rafter), Tile(RafterEnd), Tile(Lath));
+            Underside(p, cuts, from, to, ClayTile(ClayUnder), Tile(Rafter), Tile(RafterEnd), Tile(Lath));
             for (float a = MathF.Floor(from / course + 0.001f) * course; a < to - 0.01f; a += course)
             {
                 // Jede Reihe nimmt eine halbe Kachel mit der Unterkante der Ziegel genau unten, die drei Reihen des Blocks jede eine andere Stelle
                 int row = (int)MathF.Round(a / course);
                 float a0 = MathF.Max(a, from), a1 = MathF.Min(a + course, to), v = (row & 1) * 0.5f + 0.497f, s = (row & 3) * 0.25f;
                 v += a0 * Slant;
-                Strip(p, cuts, Tile(ClayEdge), a0, a0 == from && Eaves(p) ? Deck : tail, a0, lip, 0, 0.9f);
-                Strip(p, cuts, Tile(Clay), a0, lip, a1, tail, s, v);
+                Strip(p, cuts, ClayTile(ClayEdge), a0, a0 == from && Eaves(p) ? Deck : tail, a0, lip, 0, 0.9f);
+                Strip(p, cuts, ClayTile(Clay), a0, lip, a1, tail, s, v);
                 for (float u = 0.6f; u < 16; u += 4)
                 {
                     RoofPoint P(float du, float a, float m, float dm) => new(u + du, a, m + dm, (u + du) / 16 + s, v - a * Slant - dm * 0.02f);
-                    Add(p, cuts, Tile(Clay), P(0, a0, lip, 0), P(0.65f, a0, lip, high), P(0.65f, a1, tail, high), P(0, a1, tail, 0));
-                    Add(p, cuts, Tile(Clay), P(0.65f, a0, lip, high), P(2.15f, a0, lip, high), P(2.15f, a1, tail, high), P(0.65f, a1, tail, high));
-                    Add(p, cuts, Tile(Clay), P(2.15f, a0, lip, high), P(2.8f, a0, lip, 0), P(2.8f, a1, tail, 0), P(2.15f, a1, tail, high));
-                    Add(p, cuts, Tile(ClayEdge), P(0, a0, lip, 0), P(2.8f, a0, lip, 0), P(2.15f, a0, lip, high), P(0.65f, a0, lip, high));
+                    Add(p, cuts, ClayTile(Clay), P(0, a0, lip, 0), P(0.65f, a0, lip, high), P(0.65f, a1, tail, high), P(0, a1, tail, 0));
+                    Add(p, cuts, ClayTile(Clay), P(0.65f, a0, lip, high), P(2.15f, a0, lip, high), P(2.15f, a1, tail, high), P(0.65f, a1, tail, high));
+                    Add(p, cuts, ClayTile(Clay), P(2.15f, a0, lip, high), P(2.8f, a0, lip, 0), P(2.8f, a1, tail, 0), P(2.15f, a1, tail, high));
+                    Add(p, cuts, ClayTile(ClayEdge), P(0, a0, lip, 0), P(2.8f, a0, lip, 0), P(2.15f, a0, lip, high), P(0.65f, a0, lip, high));
                 }
             }
             Borders(p, cuts, from, to, lip + 0.3f, over, Tile(DarkBoards), Tile(RafterEnd));
             Gables(p, Tile(DarkBoards), Tile(Boards), 0.5f, 1.1f);
-            Caps(p, Tile(ClayCap), Tile(ClayEdge), over + 1, eave + 0.3f, 0.6f, [(2.9f, 0.6f), (2.6f, 1.9f), (1.4f, 2.65f), (0, 2.85f)], collars: true);
+            Caps(p, ClayTile(ClayCap), ClayTile(ClayEdge), over + 1, eave + 0.3f, 0.6f, [(2.9f, 0.6f), (2.6f, 1.9f), (1.4f, 2.65f), (0, 2.85f)], collars: true);
             SnowCoat(p, eave, over);
         }
 
@@ -254,7 +259,7 @@ public static partial class Models
         {
             // Die Unterseite greift um ein Haar über Knick und Blockgrenze: Wo Kanten verschieden geteilt sind, blitzte sonst der Himmel durch
             const float seal = 0.0001f;
-            Under(p, [.. cuts.Select(c => c with { C = c.C + seal })], under, from + (_kind == RoofKind.Thatch && Eaves(p) ? 0.8f : -seal), to + seal, Deck);
+            Under(p, [.. cuts.Select(c => c with { C = c.C + seal })], under, from + (_kind is RoofKind.Thatch or RoofKind.AgedThatch && Eaves(p) ? 0.8f : -seal), to + seal, Deck);
             // Steht auf der Oberkante eine Wand, sieht man von unten unter ihr hindurch an die Stirn der Deckung
             if (p.High && HighSide(p) == Roofs.Wall) Chop(p, cuts, under, 16, front: false, Deck, 0);
             // Neben einer Wand ebenso: Die unterste Ecke der Deckung liegt etwas tiefer als der Block daneben

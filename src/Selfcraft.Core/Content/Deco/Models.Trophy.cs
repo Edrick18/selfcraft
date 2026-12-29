@@ -34,12 +34,20 @@ public static partial class Models
     // ---------------- Geweihhalterung ----------------
 
     /// <summary>Das geschnitzte Schild, vorn +Z, an der Wand bei z = 0, in die Richtung der Wand gedreht.</summary>
-    internal static IReadOnlyList<ModelBox> TrophyMountModel(ushort id) => TrophyShape((0, TrophyIds.MountShape(id), TrophyIds.MountFacing(id)), () =>
+    internal static IReadOnlyList<ModelBox> TrophyMountModel(ushort id)
     {
-        var c = new Carving();
-        MountCarving(c, TrophyIds.MountShape(id));
-        return c.Faced(TrophyIds.MountFacing(id));
-    });
+        if (TrophyIds.MountFacing(id) == 0)
+            return TrophyShape((0, TrophyIds.MountShape(id), 0), () =>
+            {
+                var c = new Carving();
+                MountCarving(c, TrophyIds.MountShape(id));
+                return c.Boxes();
+            });
+        // das fertig entflimmerte Schild nach Norden als Ganzes gedreht: je Richtung für sich entflimmert fiele es verschieden aus
+        var turned = new Carving();
+        foreach (var box in Block(TrophyIds.MountFacingBase(id))!) turned.Add(box);
+        return [.. turned.Faced(TrophyIds.MountFacing(id))];
+    }
 
     /// <summary>Was an der Halterung hängt, vor dem Schild.</summary>
     private static void TrophyShown(List<ModelBox> list, ushort block, IReadOnlyList<ItemStack> items)

@@ -218,7 +218,8 @@ public sealed partial class TerrainGenerator
                     if (id == BlockIds.Air && !g.Flooded && !IsCaveMouth(x, z)) id = ShoreEdge(x, z, h, top);
                 }
                 else if (y == water + 1 && g.Flooded) id = OnWater(x, z, h, water);
-                else if (y <= h + TallestCactus && !g.Flooded) id = CactusPart(x, z, h, top, y - h - 1);
+                else if (y <= h + TallestCactus && !g.Flooded)
+                    id = CactusPart(x, z, h, top, y - h - 1) is var part && part != BlockIds.Air ? part : FloraColumn(x, z, h, top, y - h - 1); // Saguaro, Baumfarn
                 else id = BlockIds.Air;
 
                 if (id != BlockIds.Air) chunk.Set(lx, ly, lz, id);
@@ -229,6 +230,7 @@ public sealed partial class TerrainGenerator
         if (caves is not null) PlaceSaltpeter(chunk, x0, y0, z0, ground, caves);
         PlaceTrees(chunk, x0, y0, z0, ground);
         PlaceDetails(chunk, x0, y0, z0, ground, ref rocks);
+        PlaceFloraVines(chunk, x0, y0, z0, ground); // Paket Flora: wilde Ranken an Stämmen und Laub
         PlaceQuartz(chunk, x0, y0, z0); // Moderne: Quarzgänge, nur an Stelle von Gestein
         PlaceSalt(chunk, x0, y0, z0, ground); // Vorrat: Steinsalz, ebenso, in trockenen Gegenden auch an Stelle des Bodens
         PlaceChromite(chunk, x0, y0, z0, deposits); // danach und nur an Stelle seines Gesteins, damit alles andere bleibt, wie es war

@@ -1007,6 +1007,12 @@ Für einen Barren braucht der Rennofen {0} Meteoreisenbrocken.
 # {0} Content.GlazeIds.QuartzPerMelt
 Für Glas braucht der Rennofen {0} Quarz einer Sorte.
 	For glass the bloomery needs {0} quartz of one kind.
+# {0} Content.GlazeIds.OlivinePerMelt
+Für grünes Glas braucht der Rennofen {0} Olivin.
+	For green glass the bloomery needs {0} olivine.
+# {0} Content.GlazeIds.QuartzPerMelt
+Für violettes Glas braucht der Rennofen {0} Amethyst.
+	For violet glass the bloomery needs {0} amethyst.
 # {0} stage.Name, {1} st.Level, {2} Rotors.SmallStages.Length, {3} stage.Count, {4} stage.Resin
 Für {0} (Stufe {1} von {2}) braucht es {3} Bretter und {4} Harz.
 	{0} (stage {1} of {2}) takes {3} planks and {4} resin.

@@ -17,6 +17,7 @@ public static partial class Models
         if (GlazeIds.IsTileItem(id)) return GlazePlates(DecoPack.GlazeTile(GlazeTiles.Single + (id - GlazeIds.TileOrange)));
         if (id is GlazeIds.RoseQuartz or GlazeIds.SmokyQuartz)
             return GlazeQuartz(DecoPack.GlazeTile(id == GlazeIds.RoseQuartz ? GlazeTiles.RoseCrystal : GlazeTiles.SmokyCrystal), id == GlazeIds.RoseQuartz ? 0 : 1);
+        if (id == GlazeIds.Amethyst) return GlazeQuartz(BlockRegistry.TileCrystalAmethyst, 1);
         if (id == GlazeIds.PinkLinen)
             return MfFit(MfLinenRoll(DecoPack.GlazeTile(GlazeTiles.PinkCloth), DecoPack.GlazeTile(GlazeTiles.PinkHem)), 10);
         if (id == GlazeIds.PinkBath) return DropForm(id);
@@ -55,7 +56,7 @@ public static partial class Models
     /// <summary>Farbiges Glas als voller Block, nach seinen Nachbarn (<see cref="Glazing.Mask"/>).</summary>
     internal static List<ModelBox> GlazeCube(ushort id, int mask)
     {
-        int k = id - GlazeIds.QuartzGlass;
+        int k = System.Array.IndexOf(GlazeIds.Glasses, id);
         return GlassCube(mask, DecoPack.GlazeTile(GlazeTiles.Glass + 2 * k), DecoPack.GlazeTile(GlazeTiles.Glass + 2 * k + 1));
     }
 

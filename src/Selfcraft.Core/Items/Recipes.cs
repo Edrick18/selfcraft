@@ -34,6 +34,12 @@ public sealed record Recipe(int Id, ItemStack Output, ushort[] Inputs, ToolKind 
     /// <summary>Ist jede Zutat genau so gemeint? Sonst stehen etwa Eichenbretter für jedes Holz (<see cref="Recipes.IsGroup"/>).</summary>
     public bool Exact { get; init; }
 
+    /// <summary>Zählt bei „Ton“ nur der blaue Ton? Beim Lehmputz gibt der rote eine andere Farbe (Vintage Story).</summary>
+    public bool BlueClayOnly { get; init; }
+
+    /// <summary>Ist diese Zutat genau so gemeint, ohne Auswahl?</summary>
+    public bool Strict(ushort want) => Exact || BlueClayOnly && want == Recipes.AnyClay;
+
     /// <summary>
     /// Unterscheidet sich dieses Rezept von anderen nur in den Mengen (ein Fett reicht für bis zu vier Häute)? Dann steht das mit der größten Menge
     /// vorn, sie gewinnt, wenn genug da ist.
@@ -44,7 +50,7 @@ public sealed record Recipe(int Id, ItemStack Output, ushort[] Inputs, ToolKind 
     public bool Unmirrored { get; init; }
 
     /// <summary>Passt der Gegenstand als Zutat <paramref name="i"/>?</summary>
-    public bool Takes(int i, ushort have) => Exact ? Inputs[i] == have : Recipes.Accepts(Inputs[i], have);
+    public bool Takes(int i, ushort have) => Strict(Inputs[i]) ? Inputs[i] == have : Recipes.Accepts(Inputs[i], have);
 
     /// <summary>Wie viele Stück der Zutat <paramref name="i"/> in ihrem Feld liegen müssen.</summary>
     public int Amount(int i) => Amounts is { } a ? a[i] : 1;
@@ -89,7 +95,7 @@ public sealed record Recipe(int Id, ItemStack Output, ushort[] Inputs, ToolKind 
 
     /// <summary>Zutaten zusammengefasst, etwa „2 × Feuerstein, Stock, Schnur“.</summary>
     public string InputText => string.Join(", ", Inputs.Select((id, i) => (id, n: Amount(i))).GroupBy(x => x.id)
-        .Select(g => (g.Sum(x => x.n) is var n && n > 1 ? $"{n} × " : "") + (Exact ? ItemRegistry.Get(g.Key).Name : Recipes.IngredientName(g.Key))))
+        .Select(g => (g.Sum(x => x.n) is var n && n > 1 ? $"{n} × " : "") + (Strict(g.Key) ? ItemRegistry.Get(g.Key).Name : Recipes.IngredientName(g.Key))))
         + (Tools.Length == 0 ? "" : Tools.Length == 1 ? $", {Recipes.ToolName(Tool)} (nutzt sich ab)" : $", {string.Join(", ", Tools.Select(Recipes.ToolName))} (nutzen sich ab)");
 }
 
@@ -640,10 +646,10 @@ public static class Recipes
         ushort stone = ItemIds.StoneChunk;
         yield return new(41, new ItemStack(BlockIds.Forge, 1), [stone, AnyClay, stone, stone, stone, stone, stone, stone])
             { Shape = "###/#_#/###", Amounts = [4, 4, 4, 4, 4, 4, 4, 4] };
-        // Vintage Story (forge.json): 7 Bruchsteine in U-Form, jede Gesteinsart; hier Trockenmauer oder Felsblock
+        // Vintage Story (forge.json): 7 Bruchsteine in U-Form, jede Gesteinsart; hier Trockenmauer, Bruchstein oder Felsblock
         ushort wall = AnyRockWall;
         yield return new(9001, new ItemStack(BlockIds.Forge, 1), [wall, wall, wall, wall, wall, wall, wall]) { Shape = "#_#/#_#/###" };
-        // Vintage Story (cobblestone.json): 8 Steine um einen Ton geben 2 Bruchstein
+        // Vintage Story (cobblestone.json): 8 Steine um einen Ton geben 2; hier die gewöhnliche Trockenmauer (Bruchstein je Gestein: Paket Masonry)
         yield return new(9002, new ItemStack(BlockIds.DryStoneWall, 2), [stone, stone, stone, stone, AnyClay, stone, stone, stone, stone]) { Shape = "###/###/###" };
         // Rezept 42 (Amboss aus Bronze) ist seit Teil D weg (Gießen). Wie in Vintage Story: Unter- und Oberteil am Bronzeamboss schmieden (je fünf
         // Barren) und mit Flussmittel verschweißen, hier mit Pottasche und dem Hammer
@@ -925,7 +931,7 @@ public static class Recipes
     /// <summary>Vintage-Treue 8, Teil 5: Platzhalter „Ton“, der blaue Tonklumpen steht auch für den roten.</summary>
     public const ushort AnyClay = ItemIds.ClayBall;
 
-    /// <summary>Trockenmauer (unser Bruchstein) oder ein Felsblock beliebiger Art.</summary>
+    /// <summary>Trockenmauer oder Bruchstein (auch je Gestein) oder ein Felsblock beliebiger Art.</summary>
     public const ushort AnyRockWall = BlockIds.DryStoneWall;
 
     /// <summary>Vintage-Treue 8, Teil 1: Platzhalter „beliebige Bretter“, die Eichenbretter stehen für alle Holzarten.</summary>
@@ -960,7 +966,7 @@ public static class Recipes
         || want == AnyBoard && Boards.Is(have)
         || want == AnyNails && Nails.Is(have)
         || want == AnyClay && have == ItemIds.RedClayBall
-        || want == AnyRockWall && BlockRegistry.IsRock(have)
+        || want == AnyRockWall && (BlockRegistry.IsRock(have) || Content.StoneWalls.IsWall(have))
         || want == AnyBerry && BerryItems.IsBerry(have)
         || want == ItemIds.Hide && have == Content.Chemistry.ChemistryItems.Pelt // Paket Chemistry: ein Pelz taugt wie ein Rohfell und verdirbt nicht
         || Bowyer.Accepts(want, have)
@@ -976,7 +982,7 @@ public static class Recipes
         : want == AnyBoard ? Boards.All
         : want == AnyNails ? [.. Nails.All, .. Content.ProtectionItems.ExtraNails]
         : want == AnyClay ? [ItemIds.ClayBall, ItemIds.RedClayBall]
-        : want == AnyRockWall ? [BlockIds.DryStoneWall, .. Rocks.All]
+        : want == AnyRockWall ? [BlockIds.DryStoneWall, .. Rocks.All, .. Content.StoneWalls.Walls]
         : want == AnyBerry ? BerryItems.Berries
         : want == ItemIds.Hide ? [ItemIds.Hide, Content.Chemistry.ChemistryItems.Pelt]
         : Ores.IsSharedChunk(want) ? Ores.ChunksLike(want)
@@ -985,7 +991,7 @@ public static class Recipes
         : IsGroup(want) ? Enumerable.Range(0, Soil.Tiers).Select(Soil.Dirt).Where(d => Accepts(want, d)) : [want];
 
     public static string IngredientName(ushort want) =>
-        want == AnySoil ? "Erde (beliebig)" : want == AnyRockWall ? "Trockenmauer oder Fels" : want == PoorSoil ? "Erde (karg oder mittel)" : want == AnyLog ? "Stamm (beliebig)" : want == AnyGear ? "Zahnrad (Holz oder Gusseisen)" : want == AnyPlanks ? "Bretterblock (beliebig)" : want == AnyBoard ? "Brett (beliebig)" : want == AnyNails ? "Nägel und Bänder (beliebig)" : want == AnyClay ? "Ton (blau oder rot)" : want == AnyBerry ? "Beeren (beliebig)" : want == ItemIds.Hide ? "Rohfell oder Pelz" : Ores.IsSharedChunk(want) ? $"{Ores.ChunkWord(want)} (beliebig)" : Bowyer.IsGroup(want) ? Bowyer.GroupName(want) : ItemRegistry.Get(want).Name;
+        want == AnySoil ? "Erde (beliebig)" : want == AnyRockWall ? "Trockenmauer, Bruchstein oder Fels" : want == PoorSoil ? "Erde (karg oder mittel)" : want == AnyLog ? "Stamm (beliebig)" : want == AnyGear ? "Zahnrad (Holz oder Gusseisen)" : want == AnyPlanks ? "Bretterblock (beliebig)" : want == AnyBoard ? "Brett (beliebig)" : want == AnyNails ? "Nägel und Bänder (beliebig)" : want == AnyClay ? "Ton (blau oder rot)" : want == AnyBerry ? "Beeren (beliebig)" : want == ItemIds.Hide ? "Rohfell oder Pelz" : Ores.IsSharedChunk(want) ? $"{Ores.ChunkWord(want)} (beliebig)" : Bowyer.IsGroup(want) ? Bowyer.GroupName(want) : ItemRegistry.Get(want).Name;
 
     /// <summary>Wie viel von der Zutat im Inventar liegt (alle passenden Sorten).</summary>
     public static int CountFor(Inventory inv, ushort want, bool exact = false) => Variants(want, exact).Sum(inv.CountOf);
@@ -1037,7 +1043,7 @@ public static class Recipes
 
     /// <summary>Hat das Inventar alle Zutaten (und das Werkzeug)?</summary>
     public static bool CanMake(Recipe r, Inventory inv) =>
-        r.Inputs.Select((id, i) => (id, n: r.Amount(i))).GroupBy(x => x.id).All(g => CountFor(inv, g.Key, r.Exact) >= g.Sum(x => x.n))
+        r.Inputs.Select((id, i) => (id, n: r.Amount(i))).GroupBy(x => x.id).All(g => CountFor(inv, g.Key, r.Strict(g.Key)) >= g.Sum(x => x.n))
         && r.Tools.All(t => inv.Snapshot().Any(s => Serves(s, t)));
 
     /// <summary>

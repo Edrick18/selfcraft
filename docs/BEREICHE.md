@@ -28,6 +28,10 @@ Die Baulisten sind `items.md` und `mechaniken.md` in `E:\selfcraft_tmp\vergleich
 | 18 | Welt und Modi (`Modes`) | 23600–23799 | 18600–18799 | `TileCount` | 248 / 18 | 13600–13799 | 6800–6899 | `Content/Modes/`, `game/content/Modes*.cs`, `en/pakete/modes.txt` |
 | 19 | Werkzeugköpfe (`Heads`) | 23800–23999 | 18800–18999 (ungenutzt) | keine | 248 / 19 | 13800–13999 | 6900–6999 | `Content/Heads/`, `en/pakete/heads.txt` |
 | 20 | Bauen und Deko (`Deco`) | 24000–24199 | 19000–19199 | `TileCount` | 248 / 20 | 14000–14199 | 7000–7099 | `Content/Deco/`, `en/pakete/deco.txt` |
+| 21 | Mauerwerk (`Masonry`) | keine (dort liegt der Kern) | 19200–19399 | `TileCount` | 248 / 21 | 16000–16199 | 7100–7199 | `Content/Masonry/`, `en/pakete/masonry.txt` |
+| 22 | Holz- und Naturzier (`Joinery`) | keine (dort liegt der Kern) | 19400–19599 | `TileCount` | 248 / 22 | 16200–16399 | 7200–7299 | `Content/Joinery/`, `en/pakete/joinery.txt` |
+| 23 | Pflanzen und Funde (`Flora`) | keine | 19600–19799 | `TileCount` | 248 / 23 | 16400–16599 | 7300–7399 | `Content/Flora/`, `en/pakete/flora.txt` |
+| 24 | Holzbau und Wandschmuck (`Timberwork`) | keine | 19800–19999 | `TileCount` | 248 / 24 | 16600–16799 | 7400–7499 | `Content/Timberwork/`, `en/pakete/timberwork.txt` |
 
 Zahlen der Aufzählungen, falls ein Paket neue Werte braucht (immer mit ausdrücklicher Zahl eintragen):
 

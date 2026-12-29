@@ -331,6 +331,7 @@ public static partial class Lexicon
                     $"Je Luppe {Smithing.OrePerBloom} Eisenerzbrocken und 1 Stück Brennstoff, höchstens {Smithing.MaxBlooms} Luppen je Brand. Mehr als {HearthView.FullOre} Brocken und {HearthView.FullCoal} Stück Brennstoff nimmt er nicht.",
                     $"Ein Brand dauert {Smithing.BloomHours:0} Spielstunden. Erz und Brennstoff werden beim Anzünden genommen, nachlegen geht nicht. Wie lange es noch dauert, steht da, wenn du ihn anschaust.",
                     $"Statt Erz nimmt er auch Quarz einer Sorte: Je {Content.GlazeIds.QuartzPerMelt} Quarz und 1 Stück Brennstoff werden {Content.GlazeIds.GlassPerMelt} Blöcke Glas.",
+                    $"Amethyst gibt so violettes Glas ({Content.GlazeIds.QuartzPerMelt} Stück je Brennstück), Olivin grünes ({Content.GlazeIds.OlivinePerMelt} Stück).",
                     "Die leere Hand nimmt zuerst die Luppen, dann übriges Erz und Kohle. Die Luppen sind heiß: mit Zange nehmen, in der Esse erhitzen und am Bronze- oder Eisenamboss (oder im Hammerwerk) zum Eisenbarren schmieden."),
                 LexiconPart.Recipes(BlockIds.Bloomery, BlockIds.BloomeryChimney),
 

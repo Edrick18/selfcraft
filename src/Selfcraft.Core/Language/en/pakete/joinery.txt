@@ -1,0 +1,58 @@
+Alte Bretter
+	Aged planks
+Angesengte schmale Bretter
+	Scorched narrow planks
+Angespitzte Pfähle
+	Sharpened stakes
+Auf dem Boden milder, sehr feuchter Wälder; flache Rosette mit Kammwedeln, für Garten und Topf
+	On the floor of mild, very damp forests; a low rosette of comb-like fronds for garden and pot
+Beim Baustoffhändler kaufen (16 Stück)
+	Buy it from the building materials trader (16 pieces)
+Eisentür aus Stäben: Man sieht und hört hindurch, Wärme und Rauch ziehen durch. Rechtsklick öffnet und schließt sie
+	An iron door of bars: you can see and hear through it, heat and smoke pass. Right-click opens and closes it
+Geschwärzte Bretter
+	Blackened planks
+Gitterfalltür
+	Barred trapdoor
+Gittertür
+	Barred door
+Hirschfarn
+	Deer fern
+Hirschzungenfarn
+	Hart's tongue fern
+Hohe Vitrine
+	Tall display case
+In alten Ruinen abbauen (nur dort zu finden)
+	Mine it in old ruins (found only there)
+In Höhlen unter der Decke und in den Winkeln alter Ruinen abnehmen; wer hindurchläuft, kommt nur mit einem Viertel Tempo voran
+	Take it down from cave ceilings and the corners of old ruins; whoever walks through it moves at a quarter of the pace
+In kühlen, sehr feuchten Wäldern; mit seinen zimtbraunen Sporenwedeln eine Zierde für Garten und Topf
+	In cool, very damp forests; with its cinnamon-brown spore fronds an ornament for garden and pot
+Kerzenbund
+	Candle bunch
+Luke aus Stäben: hält wie die eiserne Falltür, lässt aber Blick, Regen und Luft durch. Rechtsklick öffnet und schließt sie
+	A hatch of bars: holds like the iron trapdoor but lets sight, rain and air through. Right-click opens and closes it
+# {0} Lamps.MaxBunch
+Mehr als {0} Kerzen passen nicht zusammen.
+	No more than {0} candles fit together.
+Mit dem Beil gespitzte Pfähle, schräg eingerammt: eine Sperre vor Zaun und Tor
+	Stakes sharpened with the axe and driven in at a slant: a barrier in front of fence and gate
+Neun Stöcke flach auf den Boden gelegt; abgebaut gibt die Lage die Stöcke zurück
+	Nine sticks laid flat on the ground; breaking the layer gives the sticks back
+Spinnennetz
+	Cobweb
+Stocklage
+	Stick layer
+Uralte Bretter
+	Very aged planks
+Verkohlte Bretter
+	Charred planks
+Verkohlte schmale Bretter
+	Charred narrow planks
+Wo es warm und sehr feucht ist, mit ungeteilten glänzenden Blättern; für Garten und Topf
+	Where it is warm and very damp, with undivided glossy leaves; for garden and pot
+# {0} Shelves.ShowPlaces
+Zeigt bis zu {0} Stücke in einem hohen Glaskasten; ein einzelnes steht groß in der Mitte. Rechtsklick stellt hinein, mit leerer Hand holst du heraus
+	Shows up to {0} pieces in a tall glass case; a single one stands large in the middle. Right-click to put something in, take it out with an empty hand
+Zimtfarn
+	Cinnamon fern

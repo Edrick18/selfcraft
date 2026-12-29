@@ -48,7 +48,7 @@ public sealed class StructurePlan
 {
     private readonly TerrainGenerator _gen;
     private readonly Lazy<int[]> _heights;
-    private readonly Lazy<StructureBuild> _build;
+    private readonly Lazy<(StructureBuild Build, (BlockPos Pos, ushort Id)[] Aged)> _build;
 
     public StructureDef Def { get; }
     public int X { get; }
@@ -72,7 +72,7 @@ public sealed class StructurePlan
         Rotation = rotation & 3;
         Seed = seed;
         _heights = new Lazy<int[]>(ComputeHeights);
-        _build = new Lazy<StructureBuild>(RunFully);
+        _build = new Lazy<(StructureBuild Build, (BlockPos Pos, ushort Id)[] Aged)>(Compute);
     }
 
     public Epoch Epoch => Def.Epoch;
@@ -118,22 +118,40 @@ public sealed class StructurePlan
             chunk.Set(lx, ly, lz, id);
         }
         Def.Build(new StructureContext(this, Sink, [], []));
+        if (IsRuin)
+            foreach (var (p, id) in _build.Value.Aged) Sink(p.X, p.Y, p.Z, id);
     }
 
+    /// <summary>Weltkoordinaten (x, z) zurück in Planungskoordinaten (Gegenstück zu <see cref="StructureContext.World"/>).</summary>
+    internal (int X, int Z) Local(int wx, int wz) => Rotation switch
+    {
+        0 => (wx - X, wz - Z),
+        1 => (wz - Z, X - wx),
+        2 => (X - wx, Z - wz),
+        _ => (Z - wz, wx - X),
+    };
+
+    /// <summary>Die Bauwerke der Welt sind Ruinen und altern (<see cref="RuinDecay"/>); Händlerlager und Testbauten nicht.</summary>
+    private bool IsRuin => StructureRegistry.Find(Def.Key) is not null;
+
     /// <summary>Das ganze Bauwerk auf einmal (einmal gerechnet): alle Blöcke in Weltkoordinaten, Truhen und Markierungen.</summary>
-    public StructureBuild Build() => _build.Value;
+    public StructureBuild Build() => _build.Value.Build;
 
     /// <summary>So weit über <see cref="MaxY"/> reicht, was <see cref="StructureContext.Pad"/> abräumt (Baumkronen); so weit werden Chunks noch geprüft.</summary>
     public const int ClearAbove = 40;
 
     /// <summary>Wie <see cref="Build"/>, aber jedes Mal neu gerechnet und nicht aufgehoben: Das Fernland geht einmal durch sehr viele Bauwerke.</summary>
-    internal StructureBuild RunFully()
+    internal StructureBuild RunFully() => Compute().Build;
+
+    private (StructureBuild Build, (BlockPos Pos, ushort Id)[] Aged) Compute()
     {
         var blocks = new Dictionary<BlockPos, ushort>();
         var chests = new List<StructureChest>();
         var markers = new List<StructureMarker>();
         Def.Build(new StructureContext(this, (x, y, z, id) => blocks[new BlockPos(x, y, z)] = id, chests, markers));
-        return new StructureBuild(blocks, chests, markers);
+        var aged = IsRuin ? RuinDecay.Of(this, blocks, chests, markers) : [];
+        foreach (var (p, id) in aged) blocks[p] = id;
+        return (new StructureBuild(blocks, chests, markers), aged);
     }
 
     /// <summary>Ein Bauwerk an einer festen Stelle (für Tests, Vorschau und Probelauf): der Boden in der Mitte ist die Mitte der neun Stichproben.</summary>

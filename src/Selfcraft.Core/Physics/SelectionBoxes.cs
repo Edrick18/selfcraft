@@ -62,7 +62,7 @@ public static class SelectionBoxes
         }
         if (id == BlockIds.DeadCrop) return Centered(7, 4);
         if (id == BlockIds.TallGrassCut) return Centered(8, 4); // Stoppeln; hohes Gras bleibt der ganze Block (Vorgabe des Nutzers)
-        if (id == BlockIds.Fern || Pumpkins.IsVine(id)) return Centered(6, 4);
+        if (Content.JoineryIds.IsFern(id) || Pumpkins.IsVine(id)) return Centered(6, 4);
         if (TreeSeeds.IsSapling(id) || TreeSeeds.IsSeedling(id)) return Centered(3, 8);
         if (id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds) // nur Kornblume und Margerite stehen dort hoch
             return Centered(6, id - BlockIds.Flower0 is 1 or 2 ? (byte)12 : (byte)4);

@@ -104,6 +104,7 @@ public static partial class Models
             : Furniture.IsJoining(id) ? FurnitureForm(id, mask) // Bank und Tisch (Models.Furniture.cs)
             : Draft.IsFlume(id) ? FlumeForm(mask) // Holzrinne (Models.Draft.Works.cs)
             : World.Steam.IsJoining(id) ? SteamWorksForm(id, mask) // Dampfleitung und Heizkörper (Models.SteamWorks.cs)
+            : Content.TimberworkPack.Joins(id) ? TimberworkForm(id, mask) // Paket Timberwork (Models.Timberwork.cs)
             : StorageParts.Is(id) ? PipeWithPanel(id, mask) : Pipe(id, mask));
         lock (Lock) ConnectedCache[(id, mask)] = built;
         return built;
@@ -112,6 +113,7 @@ public static partial class Models
     /// <summary>Welche Nachbarn ein Block nach <see cref="BlockRegistry.PipeConnects"/> verbindet, als Maske für <see cref="Connected"/>.</summary>
     public static int ConnectMask(ushort id, Func<int, int, int, ushort> neighbor)
     {
+        if (Content.TimberworkPack.Joins(id)) return Content.TimberworkPack.Mask(id, neighbor); // Paket Timberwork: Balken, Palisade, Tapete
         if (Glazing.IsGlazed(id)) return Glazing.Mask(id, neighbor); // Glas schaut auch schräg und unterscheidet seine Nachbarn
         if (Shapes.IsStair(id)) return Shapes.Mask(id, neighbor);
         if (Roofs.Is(id)) return Roofs.Mask(id, neighbor);

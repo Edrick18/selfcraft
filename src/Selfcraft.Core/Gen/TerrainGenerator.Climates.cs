@@ -267,6 +267,7 @@ public sealed partial class TerrainGenerator
     {
         if (MeanTemperature is null) return;
         var (mean, dry) = Zone(x, z);
+        if (GlacierGround(x, z, h, drop, mean, bare, ref top, ref under, ref deep)) return; // Paket Flora: auch im Sommer
         if (firn && h >= Sea && h > Sea + SnowLine(mean) - SnowFray && drop < BareDrop && IsFirn(h, mean, Fray(x, z)))
         {
             (top, under, deep) = (BlockIds.Firn, BlockIds.Firn, bare ? 1 : 2);

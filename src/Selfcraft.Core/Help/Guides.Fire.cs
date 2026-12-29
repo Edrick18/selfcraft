@@ -91,7 +91,7 @@ public static partial class Lexicon
         foreach (ushort id in (ushort[])
                  [
                      ItemIds.RawBowl, ItemIds.RawCup, ItemIds.RawCookingPot, ItemIds.RawCrock, ItemIds.RawVessel, ItemIds.RawBrick, ItemIds.RawFireBrick,
-                     ItemIds.RawRoofTile, ItemIds.RawCrucible, ItemIds.RawWashPan, ItemIds.RawOilLamp, ItemIds.RawFlowerPot, ItemIds.RawFlowerBowl, MetalData.RawMold(MoldShape.Ingot), .. Content.GlazeIds.RawTiles,
+                     ItemIds.RawRoofTile, ItemIds.RawCrucible, ItemIds.RawWashPan, ItemIds.RawOilLamp, ItemIds.RawFlowerPot, ItemIds.RawFlowerBowl, MetalData.RawMold(MoldShape.Ingot), .. Content.GlazeIds.RawTiles, .. Content.DecoRoofIds.Raw,
                  ])
             firedRows.Add($"{NameOf(id)}|{NameOf(FireRules.Fired(id))}");
 
@@ -134,7 +134,7 @@ public static partial class Lexicon
             .. Variants(BlockIds.FirewoodPile1, 7), BlockIds.PitFire, BlockIds.CharcoalPitLit, BlockIds.CharcoalPile,
             .. Variants(BlockIds.CharcoalLayer, Charring.Layers), .. Variants(BlockIds.Blaze, Blazes.States), ItemIds.Charcoal, ItemIds.RawVessel,
             ItemIds.RawBrick, ItemIds.RawFireBrick, ItemIds.RawBowl, ItemIds.RawCup, ItemIds.RawCookingPot, ItemIds.RawCrock, ItemIds.Brick, ItemIds.FireBrick,
-            ItemIds.RawRoofTile,
+            ItemIds.RawRoofTile, .. Content.DecoRoofIds.Raw,
         ]);
 
         // ---------------- Bienenkorbofen ----------------
@@ -166,6 +166,7 @@ public static partial class Lexicon
                 "Er brennt so lange wie die Brenngrube mit demselben Brennstoff. Steht die Tür offen, ruht der Brand.",
                 "Rechtsklick auf eine Ofenklappe öffnet oder schließt sie. Umschalt + Rechtsklick auf die Ofentür sagt, wie es steht."),
             P.Table([.. shadeRows]),
+            P.Text("Rohe Dachziegel färben sich wie die Ziegel; nur Klinker gibt es bei ihnen nicht, aus blauem Ton wird bei drei Klappen schwarz."),
             P.Text("Alles andere Tonzeug brennt darin wie in der Grube."),
             P.See("guide:brenngrube", "guide:oefen"),
         ],

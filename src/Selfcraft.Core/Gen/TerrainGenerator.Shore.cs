@@ -47,6 +47,7 @@ public sealed partial class TerrainGenerator
     private ushort OnWater(int x, int z, int h, int water)
     {
         if (water == Sea && water - h >= DriftShallowest) return DriftAt(x, z);
+        if (FloraOnWater(x, z, h, water) is var papyrus && papyrus != BlockIds.Air) return papyrus; // Paket Flora
         return PadsOnWater(x, z, h, water) is var pads && (pads != BlockIds.Air || !WaterBeds) ? pads : MoreOnWater(x, z, h, water);
     }
 

@@ -356,7 +356,7 @@ public static class MachiningTests
         ItemStack[] slots = [S(ItemIds.CopperNugget, Casting.BrassCopper), S(ItemIds.Sphalerite, Casting.BrassZinc), default, default];
         Assert.True(Casting.Mix(slots) is { Ok: true, Metal: Metal.Brass, Units: Casting.UnitsPerIngot }, $"Messing aus {Casting.BrassCopper} und {Casting.BrassZinc}: {Casting.Mix(slots)}");
         Assert.True(Casting.Mix([S(ItemIds.CopperNugget, 10), S(ItemIds.Sphalerite, 10)]).Problem.Contains("Zu viel Zink"), "halb und halb nicht");
-        Assert.True(Casting.Mix([S(ItemIds.CopperNugget, Casting.BismuthBronzeCopper), S(ItemIds.Sphalerite, Casting.BismuthBronzeZinc), S(ItemIds.Bismuthinite, Casting.BismuthBronzeBismuth)]).Metal == Metal.Bronze, "mit Wismut bleibt es Bronze");
+        Assert.True(Casting.Mix([S(ItemIds.CopperNugget, Casting.BismuthBronzeCopper), S(ItemIds.Sphalerite, Casting.BismuthBronzeZinc), S(ItemIds.Bismuthinite, Casting.BismuthBronzeBismuth)]).Metal == Metal.BismuthBronze, "mit Wismut wird es Wismutbronze, kein Messing");
         Assert.True(Casting.Unpack(Casting.Molten(Metal.Brass, 100, 1000).Data) == (Metal.Brass, 100, 1000.0), "flüssig im Tiegel");
         Assert.Equal(ItemIds.BrassIngot, Casting.Result(MoldShape.Ingot, Metal.Brass), "in die Barrenform");
         Assert.Equal((ushort)0, Casting.Result(MoldShape.Pickaxe, Metal.Brass), "keine Spitzhacke aus Messing");

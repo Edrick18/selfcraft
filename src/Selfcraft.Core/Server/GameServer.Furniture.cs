@@ -13,7 +13,7 @@ public sealed partial class GameServer
     /// <summary>Rechtsklick auf einen Block; <c>true</c>, wenn hier etwas geschah. Kommt für jeden Block dran, also zuerst prüfen, ob er oder das Ding in der Hand gemeint ist.</summary>
     private bool UseFurniture(PlayerSession s, BlockPos pos, ushort id, bool sneak)
     {
-        if (sneak || !Furniture.Is(id)) return false;
+        if (sneak || !Furniture.Is(id) && !Content.TimberworkPack.IsChair(id)) return false;
         return CoverSeat(s, pos, id) || Sit(s, pos, id);
     }
 

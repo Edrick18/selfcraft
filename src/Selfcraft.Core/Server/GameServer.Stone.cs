@@ -49,6 +49,7 @@ public sealed partial class GameServer
             // Keimen nach 1,5 ± 0,5 Tagen, Eiche nach 14 ± 4 Tagen (BESapling, plaintreesapling.json), Edelhölzer später (TreeSeeds.Growth)
             _ when TreeSeeds.IsSeedling(block) => (1.5 + (_rng.NextDouble() * 2 - 1) * 0.5) * 24 / rate,
             _ when TreeSeeds.IsSapling(block) && TreeSeeds.Growth(TreeSeeds.KindOf(block)!.Value) is var (days, spread) => (days + (_rng.NextDouble() * 2 - 1) * spread) * 24 / rate,
+            _ when Content.FloraIds.Grows(block) => FloraHours(block), // Paket Flora
             _ => WildStuffs.RegrowHours(block),
         };
     }
@@ -101,6 +102,9 @@ public sealed partial class GameServer
                 break;
             case var _ when TreeSeeds.IsSapling(block) && TreeSeeds.KindOf(block) is { } kind:
                 if (temp < TreeSeeds.LeastTemperature(kind) || !GrowTree(pos)) StartBlockTimer(pos, block, 12);
+                break;
+            case var _ when Content.FloraIds.Grows(block): // Paket Flora: Saguaro, Papyrus
+                FloraTimerDone(pos, block, temp);
                 break;
             case BlockIds.ResinLogPicked:
                 SetPlant(pos, BlockIds.ResinLog);

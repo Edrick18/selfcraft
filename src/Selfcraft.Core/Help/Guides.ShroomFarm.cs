@@ -26,7 +26,7 @@ public static partial class Lexicon
                 $"Brut hält {Days(ShroomFarm.SpawnDays)}, in einem kühlen Keller länger. Im versiegelten Topf verdirbt sie nicht."),
             P.Heading("Wo sie wächst"),
             P.List(
-                $"Liegender Stamm: Schneide mit dem Messer Kerben hinein, halte dafür die rechte Maustaste. In die {ShroomLogs.Notches.Length} Kerben kommt eine Portion Brut, darüber Bienenwachs oder Fett. Bei Eiche und Akazie schält das Messer sonst die Rinde ab, halte dort für die erste Kerbe Umschalt.",
+                $"Liegender Stamm: Schneide mit dem Messer Kerben hinein, halte dafür die rechte Maustaste. In die {ShroomLogs.Notches.Length} Kerben kommt eine Portion Brut, darüber Bienenwachs oder Fett. Ohne Umschalt schält das Messer den Stamm, halte deshalb für die erste Kerbe Umschalt.",
                 $"Strohbeet: Leg {ShroomFarm.GrassPerBed} {NameOf(ItemIds.DryGrass)} auf Erde aus, darauf eine Portion Brut.",
                 $"{NameOf(BlockIds.ShroomBox)}: Füll {ShroomFarm.CompostPerBox} {NameOf(ItemIds.Compost)} und {ShroomFarm.ManurePerBox} {NameOf(ItemIds.Manure)} ein, darauf eine Portion Brut, darüber eine Erde. Solange keine Erde darauf liegt, holst du mit leerer Hand alles wieder heraus.",
                 $"Neben einem Baum: Drück die Brut in die Erde, höchstens {ShroomFarm.TreeReach} Blöcke neben den Stamm eines lebenden Baums, bei dem die Art auch wild steht. Es darf ein selbst gepflanzter sein. Wird er gefällt, ist die Stelle verloren.",

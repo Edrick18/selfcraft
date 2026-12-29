@@ -175,7 +175,7 @@ public static class ShroomLogs
     public const double Pause = LogWork.PeelSeconds / 6;
 
     /// <summary>
-    /// Schneidet das Stück in der Hand hier die nächste Kerbe? Bei Eiche und Akazie schält das Messer sonst die Rinde ab, dort braucht die erste Kerbe Umschalt (<paramref name="sneak"/>); ist der Stamm
+    /// Schneidet das Stück in der Hand hier die nächste Kerbe? Ohne Umschalt schält das Messer die Rinde ab, die erste Kerbe braucht deshalb Umschalt (<paramref name="sneak"/>); ist der Stamm
     /// angekerbt, geht es mit und ohne weiter. Ob er frei genug liegt, sagt <see cref="LogWork.LogAt"/>.
     /// </summary>
     public static bool Cuts(ItemStack held, ushort block, byte[]? shape, bool sneak)

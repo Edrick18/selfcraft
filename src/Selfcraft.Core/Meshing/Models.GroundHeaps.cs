@@ -82,7 +82,7 @@ public static partial class Models
         }
         var shape = GroundPiles.HeapOf(id)?.Shape ?? PileShape.None;
         var body = GoodsBody(id);
-        if (shape is PileShape.Poles or PileShape.Pipes || id is ItemIds.RawRoofTile or ItemIds.RoofTile or ItemIds.Feather) body = Straight(body);
+        if (shape is PileShape.Poles or PileShape.Pipes || Content.DecoRoofIds.IsRoofTile(id) || id == ItemIds.Feather) body = Straight(body);
         return Laid(Coarse(body, shape switch { PileShape.Bars or PileShape.Bricks or PileShape.Poles => 3, PileShape.Tiles => 4, PileShape.Sheets => 6, PileShape.Coils or PileShape.Loose => 9, _ => 5 }));
     });
 
@@ -263,7 +263,7 @@ public static partial class Models
         if (GroundPiles.HeapOf(item) is not { Shape: PileShape.Bars or PileShape.Bricks or PileShape.Tiles } || item == ItemIds.PeatPiece) return null;
         if (item is ItemIds.Brick or ItemIds.RawBrick or ItemIds.FireBrick or ItemIds.RawFireBrick || Content.OreIds.IsKilnBrick(item)) return (6, 4, 2);
         if (Content.GlazeIds.IsTileItem(item)) return (7, 6, 1); // Keramikfliesen, so groß wie in der Vorlage geformt
-        ushort raw = item == ItemIds.RoofTile ? ItemIds.RawRoofTile : item;
+        ushort raw = Content.DecoRoofIds.IsRoofTile(item) ? ItemIds.RawRoofTile : item; // alle kommen aus derselben Vorlage
         if (Workpieces.Making(raw).FirstOrDefault() is { } shaped)
         {
             var (wide, deep, high, _) = Workpieces.Single(shaped);

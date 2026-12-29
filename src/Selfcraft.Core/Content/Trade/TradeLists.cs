@@ -78,6 +78,7 @@ public static class TraderLists
             W("brick", 8, 8, 2), W("wood_shingle", 9, 6, 2), W("roof_tile", 9, 6, 2), W("polished_granite", 16, 4, 6), W("polished_limestone", 16, 4, 6),
             W("polished_sandstone", 16, 4, 6), W("polished_slate", 16, 4, 6), W("polished_basalt", 16, 4, 6), W("polished_stone", 16, 4, 6), W("daub", 32, 4, 3),
             W("glass_block", 8, 4, 2), W("glass_pane", 8, 4, 2), W("reed_mat", 16, 4, 6),
+            W("planks_scorched_narrow", 16, 3, 7), W("planks_blackened", 16, 3, 7), W("planks_charred_narrow", 16, 3, 7), W("planks_charred", 16, 3, 7), // verbrannt (Paket Joinery)
         ],
         [
             W("bronze_saw", 1, 1, 6), W("bronze_axe", 1, 1, 5), W("bronze_hammer", 1, 1, 5), W("tool_belt", 1, 5, 2), W("quicklime", 16, 5, 1),
@@ -116,6 +117,8 @@ public static class TraderLists
             W("copper_lamp", 1, 2, 11), W("candelabrum", 1, 2, 13), W("strap_bed", 1, 1, 8), W("chair", 1, 4, 2), W("wood_table", 1, 2, 2),
             W("wood_ladder", 16, 4, 2), W("shelf_board", 1, 6, 2), W("chest", 1, 16, 2), W("barrel", 1, 8, 2), W("wood_door", 1, 2, 8), W("iron_door", 1, 1, 20),
             W("sconce", 1, 2, 12),
+            W("green_glass", 4, 5, 1), W("violet_glass", 4, 5, 1), W("blue_glass", 4, 5, 1), W("red_glass", 4, 5, 1), W("yellow_glass", 4, 5, 1),
+            W("brown_glass", 4, 5, 1), // Vintage Story: farbiges Glas beim Möbel- und beim Luxushändler
         ],
         [
             W("glass_block", 8, 5, 1), W("glass_pane", 8, 5, 1), W("glass", 8, 5, 1), W("chandelier", 1, 1, 10), W("rug_blue", 1, 1, 6),
@@ -129,6 +132,8 @@ public static class TraderLists
             W("fur_hat", 1, 2, 9), W("bronze_tower_shield", 1, 1, 24), W("bronze_round_shield", 1, 1, 20), W("armor_forearms_leather_leather", 1, 2, 9),
             W("linen_bag", 1, 2, 7), W("sconce", 1, 2, 14), W("flower_pot", 1, 4, 6),
             W("bronze_gem_necklace", 1, 1, 8), W("pearl_necklace", 1, 1, 13), W("silver_diadem", 1, 1, 17), W("silver_chain", 1, 1, 13), W("silver_bracelet", 1, 1, 9),
+            W("green_glass", 4, 16, 1), W("violet_glass", 4, 16, 1), W("blue_glass", 4, 16, 1), W("red_glass", 4, 16, 1), W("yellow_glass", 4, 16, 1),
+            W("brown_glass", 4, 16, 1),
         ],
         [
             W("gold_ingot", 1, 2, 4), W("picture_cave", 1, 1, 9), W("picture_mill", 1, 1, 9), W("picture_boat", 1, 1, 7), W("quartz", 4, 5, 2),

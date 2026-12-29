@@ -19,6 +19,10 @@ public enum RoofKind : byte
     Copper, // Kupferdach (Stahl und Dampf)
     Sheet, // Blechdach (Strom)
     Earth, // Erddach (erster Tag): Erde auf Stöcken
+    // Paket Deko: Ziegeldächer in den weiteren Farben des Bienenkorbofens (Reihenfolge wie DecoRoofIds.Colored), Bambus und verwittertes Stroh
+    TileBlack, TileBrown, TileCream, TileFire, TileGray, TileOrange, TileTan,
+    Bamboo,
+    AgedThatch,
 }
 
 /// <summary>
@@ -36,10 +40,19 @@ public static class Roofs
         ("Strohdach", "thatch", BlockMaterial.Plant, 0.6f), ("Schindeldach", "shingle", BlockMaterial.Wood, 1.0f), ("Ziegeldach", "tile", BlockMaterial.Stone, 1.4f),
         ("Schieferdach", "slate", BlockMaterial.Stone, 1.4f), ("Kupferdach", "copper", BlockMaterial.Stone, 1.6f), ("Blechdach", "sheet", BlockMaterial.Stone, 1.6f),
         ("Erddach", "earth", BlockMaterial.Soil, 0.9f),
+        ("Ziegeldach (schwarz)", "tile_black", BlockMaterial.Stone, 1.4f), ("Ziegeldach (braun)", "tile_brown", BlockMaterial.Stone, 1.4f),
+        ("Ziegeldach (cremefarben)", "tile_cream", BlockMaterial.Stone, 1.4f), ("Ziegeldach (Feuerton)", "tile_fire", BlockMaterial.Stone, 1.4f),
+        ("Ziegeldach (grau)", "tile_gray", BlockMaterial.Stone, 1.4f), ("Ziegeldach (orange)", "tile_orange", BlockMaterial.Stone, 1.4f),
+        ("Ziegeldach (hellbraun)", "tile_tan", BlockMaterial.Stone, 1.4f),
+        ("Bambusdach", "bamboo", BlockMaterial.Wood, 1.0f), ("Altes Strohdach", "thatch_aged", BlockMaterial.Plant, 0.6f),
     ];
 
-    /// <summary>Kachel der Deckung: die sechs aus der Gruppe Deckstoffe liegen dort vorn, das Erddach gehört zum Bauen mit Erde.</summary>
-    public static int TileOf(RoofKind kind) => kind == RoofKind.Earth ? Earthen.Tile(Earthen.TileSod) : Modern.Tile(ModernGroup.Roofing, (int)kind);
+    /// <summary>Kachel der Deckung: die sechs aus der Gruppe Deckstoffe liegen dort vorn, das Erddach gehört zum Bauen mit Erde, der Rest zum Paket Deko.</summary>
+    public static int TileOf(RoofKind kind) => kind == RoofKind.Earth ? Earthen.Tile(Earthen.TileSod)
+        : kind > RoofKind.Earth ? Content.DecoRoofTiles.Of(kind) : Modern.Tile(ModernGroup.Roofing, (int)kind);
+
+    /// <summary>Dach aus gebrannten Dachziegeln, gleich welcher Farbe.</summary>
+    public static bool IsCeramic(RoofKind kind) => kind is RoofKind.Tile or >= RoofKind.TileBlack and <= RoofKind.TileTan;
 
     public static bool Is(ushort id) => id >= BlockIds.RoofsFrom && id < BlockIds.RoofsFrom + Kinds.Length * PerKind && State(id) < States;
 
@@ -389,7 +402,9 @@ public static class Roofs
             if (!Is(id)) { yield return gap; continue; }
             var (name, key, material, hardness) = Kinds[(int)KindOf(id)];
             int tile = TileOf(KindOf(id));
-            yield return new BlockDef(id, $"roof_{key}_{(IsRidge(id) ? "ridge" : "slope")}_{State(id)}", IsRidge(id) ? $"First ({name})" : name, RenderKind.Pipe, true, hardness,
+            // "Ziegeldach (grau)" heißt als First "First (Ziegeldach, grau)"
+            string ridge = $"First ({name.Replace(" (", ", ").TrimEnd(')')})";
+            yield return new BlockDef(id, $"roof_{key}_{(IsRidge(id) ? "ridge" : "slope")}_{State(id)}", IsRidge(id) ? ridge : name, RenderKind.Pipe, true, hardness,
                 ItemOf(id), tile, tile, tile) { Material = material, LightOpacity = 15 };
         }
     }

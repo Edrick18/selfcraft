@@ -36,6 +36,9 @@ public static class RoofingItems
         (RoofKind.Copper, ItemIds.CopperPlate, 1, Items.Recipes.AnyBoard, 1, 4),
         (RoofKind.Sheet, ItemIds.SteelPlate, 1, Items.Recipes.AnyBoard, 1, 4),
         (RoofKind.Earth, Earthen.Packed, 1, ItemIds.Stick, 1, 6),
+        // Paket Deko: die weiteren Ziegelfarben kosten wie das Ziegeldach; Bambus braucht wie in Vintage Story nur die Stangen (kein Holz darunter)
+        .. Content.DecoRoofIds.Colored.Select((tile, i) => ((RoofKind)((int)RoofKind.TileBlack + i), tile, 4, Items.Recipes.AnyBoard, 2, 8)),
+        (RoofKind.Bamboo, ItemIds.BambooStakes, 1, 0, 0, 2),
     ];
 
     /// <summary>Strohdach: so viel Trockengras liegt auf vier Schrägen, so viel auf vier Firsten (wie in Vintage Story), jeweils in vier Feldern.</summary>
@@ -73,6 +76,12 @@ public static class RoofingItems
                     { Shape = "##_/#_#", Amounts = [wood, n, n, n] };
                 continue;
             }
+            if (kind == RoofKind.Bamboo) // drei Stangen wie das Dach selbst gelegt
+            {
+                yield return new(RoofRecipes + 2 * i, new ItemStack(Roofs.Slope(kind), made), [cover, cover, cover]) { Shape = "__#/_#_/#__", Amounts = [n, n, n] };
+                yield return new(RoofRecipes + 1 + 2 * i, new ItemStack(Roofs.Ridge(kind), made), [cover, cover, cover]) { Shape = "_#_/#_#", Amounts = [n, n, n] };
+                continue;
+            }
             // Die Deckung liegt im Raster wie auf dem Dach: schräg hinauf über dem Holz, beim First von beiden Seiten
             yield return new(RoofRecipes + 2 * i, new ItemStack(Roofs.Slope(kind), made), [cover, cover, frame, cover, frame, frame])
                 { Shape = "__#/_##/###", Amounts = [n, n, wood, n, wood, wood] };
@@ -101,6 +110,9 @@ public static class RoofingItems
         RoofKind.Slate => "Dach aus dünnen Schieferplatten. Es brennt nicht",
         RoofKind.Earth => "Dach aus dunkler Erde auf Stöcken, das erste, das man sich leisten kann. Es brennt nicht",
         RoofKind.Copper => "Dach aus Kupferblech mit hohen Falzen, grün angelaufen. Es brennt nicht",
+        _ when Roofs.IsCeramic(kind) => "Dach aus gebrannten Dachziegeln. Es brennt nicht",
+        RoofKind.Bamboo => "Dach aus halben Bambusrohren, mit Querstangen festgebunden. Es brennt",
+        RoofKind.AgedThatch => "Strohdach, das im Wasserfass grau und moosig geworden ist, wie an einem Haus, das schon lange steht. Es brennt",
         _ => "Dach aus Wellblech auf Trägern aus Stahl. Es brennt nicht",
     };
 }

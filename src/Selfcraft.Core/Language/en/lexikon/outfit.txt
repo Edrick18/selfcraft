@@ -48,16 +48,12 @@ Ist der Akku leer, geht sie aus. Zum Laden kommt sie in die Ladestation ({0} Sek
 	When the battery is empty, it goes out. To recharge it, put it in the charging station ({0} seconds at full power). You should still pack torches for long trips underground.
 silbern
 	silver
-violett
-	purple
 blassgelb
 	pale yellow
 goldgelb
 	golden yellow
 rosa
 	pink
-türkis
-	turquoise
 gelbgrün
 	yellow-green
 graublau

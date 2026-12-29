@@ -20,7 +20,7 @@ public sealed partial class DecoPack
     internal static int GlazeTile(int k) => BlockRegistry.TileContent0 + ContentPacks.TileOffset(ContentId.Deco) + StoneTileCount + k;
 
     /// <summary>Ist das eine Fläche aus farbigem Quarzglas? Die zeichnet das Spiel durchsichtig wie das übrige Glas.</summary>
-    public static bool IsGlazeGlassTile(int tile) => tile - GlazeTile(GlazeTiles.Glass) is >= 0 and < 6;
+    public static bool IsGlazeGlassTile(int tile) => tile - GlazeTile(GlazeTiles.Glass) is >= 0 and < 2 * GlazeIds.GlassKinds;
 
     /// <summary>Farbe des Glases im Symbol, zur Kachel aus <see cref="IsGlazeGlassTile"/>.</summary>
     internal static (byte R, byte G, byte B, byte A) GlazeIcon(int tile, int x, int y) => TextureAtlas.GlazeInIcon((tile - GlazeTile(GlazeTiles.Glass)) / 2, x, y);
@@ -53,6 +53,7 @@ public sealed partial class DecoPack
             yield return new ItemDef(GlazeIds.Tiles[k], "clay_tile" + TileKeys[k], TileNames[k], GlazeTile(GlazeTiles.Single + k));
         yield return new ItemDef(GlazeIds.RoseQuartz, "rose_quartz", "Rosenquarz", GlazeTile(GlazeTiles.RoseCrystal));
         yield return new ItemDef(GlazeIds.SmokyQuartz, "smoky_quartz", "Rauchquarz", GlazeTile(GlazeTiles.SmokyCrystal));
+        yield return new ItemDef(GlazeIds.Amethyst, "amethyst", "Amethyst", BlockRegistry.TileCrystalAmethyst);
         yield return new ItemDef(GlazeIds.PinkBath, "dye_bath_pink", "Färbebad in Rosa (Liter)", GlazeTile(GlazeTiles.PinkBath));
         yield return new ItemDef(GlazeIds.PinkBucket, "bucket_dye_pink", "Eimer mit Färbebad in Rosa", GlazeTile(GlazeTiles.PinkBath));
         yield return new ItemDef(GlazeIds.PinkLinen, "linen_pink", "Rosa Leinen", GlazeTile(GlazeTiles.PinkCloth));
@@ -72,6 +73,12 @@ public sealed partial class DecoPack
         yield return Glass(GlazeIds.QuartzGlass, "quartz_glass", "Quarzglas", 0);
         yield return Glass(GlazeIds.RoseGlass, "rose_quartz_glass", "Rosenquarzglas", 1);
         yield return Glass(GlazeIds.SmokyGlass, "smoky_quartz_glass", "Rauchquarzglas", 2);
+        yield return Glass(GlazeIds.GreenGlass, "green_glass", "Grünes Glas", 3);
+        yield return Glass(GlazeIds.VioletGlass, "violet_glass", "Violettes Glas", 4);
+        yield return Glass(GlazeIds.BlueGlass, "blue_glass", "Blaues Glas", 5);
+        yield return Glass(GlazeIds.RedGlass, "red_glass", "Rotes Glas", 6);
+        yield return Glass(GlazeIds.YellowGlass, "yellow_glass", "Gelbes Glas", 7);
+        yield return Glass(GlazeIds.BrownGlass, "brown_glass", "Braunes Glas", 8);
         yield return Cluster(GlazeIds.RoseCrystal, "rose_quartz_cluster", "Rosenquarzkristalle", GlazeTiles.RoseCrystal, hanging: false);
         yield return Cluster(GlazeIds.RoseCrystalHanging, "rose_quartz_cluster_hanging", "Rosenquarzkristalle", GlazeTiles.RoseCrystal, hanging: true);
         yield return Cluster(GlazeIds.SmokyCrystal, "smoky_quartz_cluster", "Rauchquarzkristalle", GlazeTiles.SmokyCrystal, hanging: false);
@@ -127,17 +134,21 @@ public sealed partial class DecoPack
     [
         new ProcessRecipe(ContainerKind.ClayForming, ItemIds.RedClayBall, GlazeIds.RawTileRed, (4 * 7 * 6 + Workpieces.VoxelsPerClay - 1) / Workpieces.VoxelsPerClay, GlazeIds.TilesFormed,
             Note: "Roten Tonklumpen in die Hand, Rechtsklick auf festen Boden, die Vorlage der rohen Fliese wählen und Schicht für Schicht formen."),
-        .. GlazeIds.Quartzes.Select(q => new ProcessRecipe(ContainerKind.Bloomery, q, GlazeIds.GlassFrom(q), GlazeIds.QuartzPerMelt, GlazeIds.GlassPerMelt,
-            BlockIds.BloomeryChimney, BloomeryGlassNote, Deed: "schmelzen")),
+        .. GlazeIds.Melts.Select(m => new ProcessRecipe(ContainerKind.Bloomery, m.Input, m.Glass, m.Count, GlazeIds.GlassPerMelt,
+            BlockIds.BloomeryChimney, BloomeryGlassNote(m.Input), Deed: "schmelzen")),
     ];
 
-    private static string BloomeryGlassNote =>
-        $"Der Rennofen mit Kamin: je {GlazeIds.QuartzPerMelt} Quarz einer Sorte und ein Stück Holzkohle, Koks, Steinkohle oder Anthrazit geben {GlazeIds.GlassPerMelt} Blöcke, "
-        + $"höchstens {Smithing.MaxBlooms * GlazeIds.GlassPerMelt} je Brand; ein Brand dauert {Smithing.BloomHours:0} Spielstunden. Quarz schmilzt erst bei {GlazeIds.QuartzMelts:0} °C, im Tiegel geht es nicht.";
+    private static string BloomeryGlassNote(ushort input) => input switch
+    {
+        OreIds.Olivine => $"Der Rennofen mit Kamin: je {GlazeIds.OlivinePerMelt} Olivin und ein Stück Holzkohle, Koks, Steinkohle oder Anthrazit geben {GlazeIds.GlassPerMelt} Blöcke grünes Glas. ",
+        GlazeIds.Amethyst => $"Der Rennofen mit Kamin: je {GlazeIds.QuartzPerMelt} Amethyst und ein Stück Holzkohle, Koks, Steinkohle oder Anthrazit geben {GlazeIds.GlassPerMelt} Blöcke violettes Glas. ",
+        _ => $"Der Rennofen mit Kamin: je {GlazeIds.QuartzPerMelt} Quarz einer Sorte und ein Stück Holzkohle, Koks, Steinkohle oder Anthrazit geben {GlazeIds.GlassPerMelt} Blöcke. ",
+    } + $"Je Brand gehen höchstens {Smithing.MaxBlooms} Portionen hinein, ein Brand dauert {Smithing.BloomHours:0} Spielstunden. Im Tiegel geht es nicht.";
 
     private IEnumerable<(int Size, ushort[] Items)> GlazeStackRows() => [(32, [GlazeIds.PinkLinen])];
 
-    private IEnumerable<ushort> GlazeWholeStacks() => [.. GlazeIds.RawTiles, .. GlazeIds.Tiles, GlazeIds.RoseQuartz, GlazeIds.SmokyQuartz, .. GlazeIds.Leathers, .. GlazeIds.Glasses];
+    private IEnumerable<ushort> GlazeWholeStacks() =>
+        [.. GlazeIds.RawTiles, .. GlazeIds.Tiles, GlazeIds.RoseQuartz, GlazeIds.SmokyQuartz, GlazeIds.Amethyst, .. GlazeIds.Leathers, .. GlazeIds.Glasses];
 
     private bool GlazeUseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak) => false;
 
@@ -155,6 +166,10 @@ public sealed partial class DecoPack
         GlazeIds.QuartzGlass => $"Im Herstellraster: {GlazeIds.QuartzPerGlass} Quarz in der Mitte, {GlazeIds.SticksPerGlass} Stöcke über Kreuz; lässt Tageslicht durch und schließt einen Raum ab",
         GlazeIds.RoseGlass => $"Aus dem Rennofen: {GlazeIds.QuartzPerMelt} Rosenquarz geben {GlazeIds.GlassPerMelt} Blöcke; lässt Tageslicht durch und schließt einen Raum ab",
         GlazeIds.SmokyGlass => $"Aus dem Rennofen: {GlazeIds.QuartzPerMelt} Rauchquarz geben {GlazeIds.GlassPerMelt} Blöcke; lässt Tageslicht durch und schließt einen Raum ab",
+        GlazeIds.GreenGlass => $"Aus dem Rennofen: {GlazeIds.OlivinePerMelt} Olivin geben {GlazeIds.GlassPerMelt} Blöcke; auch beim Möbel- und beim Luxushändler zu kaufen",
+        GlazeIds.VioletGlass => $"Aus dem Rennofen: {GlazeIds.QuartzPerMelt} Amethyst geben {GlazeIds.GlassPerMelt} Blöcke; auch beim Möbel- und beim Luxushändler zu kaufen",
+        _ when GlazeIds.TraderGlasses.Contains(id) => "Beim Möbelhändler oder beim Luxushändler kaufen; lässt Tageslicht durch und schließt einen Raum ab",
+        GlazeIds.Amethyst => "Amethystkristalle in Höhlen abschlagen; sie wachsen nur tief unter dem Meeresspiegel",
         GlazeIds.RoseQuartz => $"Rosenquarzkristalle in Höhlen abschlagen, ab {TerrainGenerator.CrystalDepth} Blöcken unter der Oberfläche; sie wachsen in seltenen Nestern",
         GlazeIds.SmokyQuartz => $"Rauchquarzkristalle in Höhlen abschlagen, ab {TerrainGenerator.CrystalDepth} Blöcken unter der Oberfläche; noch seltener als Rosenquarz",
         GlazeIds.PinkBath => $"Im Fass: Wasser und Moosbeeren, je Liter eine, {DyeItems.Hours:0} Spielstunden",
@@ -171,6 +186,8 @@ public sealed partial class DecoPack
         ItemIds.Quartz => $"Im Rennofen geben {GlazeIds.QuartzPerMelt} Stück {GlazeIds.GlassPerMelt} Glasblöcke; {GlazeIds.QuartzPerGlass} Stück und {GlazeIds.SticksPerGlass} Stöcke geben Quarzglas",
         GlazeIds.RoseQuartz => $"Im Rennofen geben {GlazeIds.QuartzPerMelt} Stück {GlazeIds.GlassPerMelt} Blöcke Rosenquarzglas",
         GlazeIds.SmokyQuartz => $"Im Rennofen geben {GlazeIds.QuartzPerMelt} Stück {GlazeIds.GlassPerMelt} Blöcke Rauchquarzglas",
+        GlazeIds.Amethyst => $"Im Rennofen geben {GlazeIds.QuartzPerMelt} Stück {GlazeIds.GlassPerMelt} Blöcke violettes Glas",
+        OreIds.Olivine => $"Im Rennofen geben {GlazeIds.OlivinePerMelt} Stück {GlazeIds.GlassPerMelt} Blöcke grünes Glas",
         _ when id >= GlazeIds.TileOrange && id <= GlazeIds.TileCircle =>
             $"{GlazeIds.TilesPerBlocks} gleiche um einen Mörtel geben {GlazeIds.BlocksPerTiles} Fliesenblöcke",
         _ when GlazeIds.IsDyedLeather(id) && id != GlazeIds.PinkLeather => "Zwei Stück und acht Pergament geben ein Buch in dieser Farbe",
@@ -179,7 +196,7 @@ public sealed partial class DecoPack
 
     private IEnumerable<LexiconPage> GlazePages()
     {
-        yield return new LexiconPage("guide:fliesen", Lexicon.Craft, "Fliesen und Quarzglas",
+        yield return new LexiconPage("guide:fliesen", Lexicon.Craft, "Fliesen und farbiges Glas",
         [
             LexiconPart.Text("Fliesen und farbiges Glas sind zum Bauen und Verzieren da: ein Boden aus Fliesen, ein Fenster aus Glas, das Licht durchlässt."),
             LexiconPart.Heading("Keramikfliesen"),
@@ -196,11 +213,16 @@ public sealed partial class DecoPack
                 + "Glas lässt das Tageslicht durch und schließt einen Raum ab, ein Gewächshaus darf daraus sein."),
             LexiconPart.Text($"Rosenquarz und Rauchquarz wachsen als leuchtende Kristallgruppen in Höhlen, ab {TerrainGenerator.CrystalDepth} Blöcken Tiefe und nur in seltenen Nestern. "
                 + "Sie stehen am Boden oder hängen von der Decke."),
-            LexiconPart.Show([ItemIds.Quartz, GlazeIds.RoseQuartz, GlazeIds.SmokyQuartz, .. GlazeIds.Glasses]),
+            LexiconPart.Heading("Farbiges Glas"),
+            LexiconPart.List(
+                $"Grünes Glas schmilzt der Rennofen aus Olivin: {GlazeIds.OlivinePerMelt} Stück geben {GlazeIds.GlassPerMelt} Blöcke.",
+                $"Violettes Glas schmilzt er aus Amethyst: {GlazeIds.QuartzPerMelt} Stück geben {GlazeIds.GlassPerMelt} Blöcke. Amethyst schlägst du aus den violetten Kristallen tief in Höhlen.",
+                "Blaues, rotes, gelbes und braunes Glas macht hier niemand selbst: Möbel- und Luxushändler verkaufen es, und grünes und violettes auch."),
+            LexiconPart.Show([ItemIds.Quartz, GlazeIds.RoseQuartz, GlazeIds.SmokyQuartz, GlazeIds.Amethyst, .. GlazeIds.Glasses]),
             LexiconPart.Recipes([.. GlazeIds.TileBlocks, .. GlazeIds.Glasses]),
             LexiconPart.See("guide:farben", "guide:brenngrube", "guide:glas"),
         ],
-        [.. GlazeIds.RawTiles, .. GlazeIds.Tiles, .. GlazeIds.TileBlocks, GlazeIds.RoseQuartz, GlazeIds.SmokyQuartz, .. GlazeIds.Glasses]);
+        [.. GlazeIds.RawTiles, .. GlazeIds.Tiles, .. GlazeIds.TileBlocks, GlazeIds.RoseQuartz, GlazeIds.SmokyQuartz, GlazeIds.Amethyst, .. GlazeIds.Glasses]);
         yield return new LexiconPage("guide:rosa_leder", Lexicon.Craft, "Rosa und gefärbtes Leder",
         [
             LexiconPart.Heading("Rosa"),

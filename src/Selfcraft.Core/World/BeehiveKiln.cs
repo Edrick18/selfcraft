@@ -174,6 +174,7 @@ public static class BeehiveKiln
         int open = System.Math.Clamp(openHatches, 0, 3);
         if (raw == ItemIds.RawBrick) return OreIds.BlueClayBricks[open];
         if (raw == OreIds.RawRedBrick) return OreIds.RedClayBricks[open];
+        if (DecoRoofIds.BeehiveFired(raw, open) is var roof and not 0) return roof; // Dachziegel färben sich ebenso
         return FireRules.Fired(raw);
     }
 }

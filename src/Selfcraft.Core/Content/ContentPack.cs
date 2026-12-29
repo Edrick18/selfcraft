@@ -38,6 +38,10 @@ public enum ContentId : byte
     Modes,      // Welt und Modi
     Heads,      // Werkzeugköpfe
     Deco,       // Bauen und Deko
+    Masonry,    // Mauerwerk je Gestein (nur Blöcke)
+    Joinery,    // Holz-, Metall- und Naturzier (nur Blöcke)
+    Flora,      // Pflanzen, Strand- und Wüstenfunde (nur Blöcke)
+    Timberwork, // Holzbau und Wandschmuck (nur Blöcke)
 }
 
 /// <summary>
@@ -64,7 +68,8 @@ public abstract class ContentPack
     /// <summary>Erste Blockkennung des Pakets (<see cref="ContentPacks.BlocksPerPack"/> Stück).</summary>
     public ushort FirstBlock => (ushort)(BlockIds.ContentFrom + (int)Id * ContentPacks.BlocksPerPack);
 
-    public int FirstRecipe => ContentPacks.RecipesFrom + (int)Id * ContentPacks.RecipesPerPack;
+    public int FirstRecipe => (int)Id < ContentPacks.ItemPacks ? ContentPacks.RecipesFrom + (int)Id * ContentPacks.RecipesPerPack
+        : ContentPacks.BlockPackRecipesFrom + ((int)Id - ContentPacks.ItemPacks) * ContentPacks.RecipesPerPack;
 
     /// <summary>Erste Nummer der Probelauf-Fotos („5000_…“).</summary>
     public int FirstProbe => ContentPacks.ProbesFrom + (int)Id * ContentPacks.ProbesPerPack;

@@ -163,13 +163,14 @@ public static partial class ItemCatalog
             or BlockIds.TorchBurnedOut or BlockIds.DaubWattleRaw or BlockIds.DaubWattleCracked or BlockIds.FlintVein
             or BlockIds.DeadCrop or BlockIds.SnowLayer) return true;
         if (SnowLayers.Is(id) || Paths.IsTurned(id)) return true; // Paket Weather: höhere Schichten und gedrehte Holzwege nur in der Welt
+        if (id == BlockIds.Fern) return false; // Vintage Story: Farn nimmt man mit
         if (id is >= BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds) return !DyeItems.IsPicked(id); // Mohn, Kornblume, Margerite, Hahnenfuß pflückt man
         if (TreeSeeds.IsSeedling(id) || TreeSeeds.IsSapling(id) && TreeSeeds.SeedOf(TreeSeeds.KindOf(id)!.Value) != id) return true; // man bekommt den Samen, nur beim Bambus den Setzling
         if (BerryBushes.Is(id)) return true; // den Strauch selbst bekommt man nie, nur Beeren und Stecklinge
         if (Content.Orchard.FruitTrees.Is(id)) return true; // Obstbäume: man bekommt Früchte und Stecklinge
         if (Wrecks.Is(id)) return true; // Trümmer stehen nur in den Ruinen
         if (id == BlockIds.Shells) return false; // Vintage Story: die Muschel hebt man auf, gemahlen gibt sie Kalk
-        if (BlockIds.IsWildOnly(id)) return true; // Wildnis: Tropfsteine, Kakteen, Seerosen … (Blocks.Wilds*.cs)
+        if (BlockIds.IsWildOnly(id) && id != BlockIds.BarrelCactus) return true; // Wildnis: Tropfsteine, Kakteen, Seerosen … (Blocks.Wilds*.cs); den Kugelkaktus nimmt man wie in Vintage Story mit
         if (id is BlockIds.BigLeaf or BlockIds.Bromeliad or BlockIds.Vine || BlockIds.IsCrystal(id)) return true; // Grafik-Plan, Teil 31 und 33 (Kristalle): nur in der Welt // Teil 11: Unterwuchs nur in der Welt // Grafik-Plan, Teil 9: Schnee liegt nur in der Welt
         if (id == ItemIds.RawWashPan) return true; // seit Vintage-Treue 7, Teil 2 ist die Pfanne aus Holz
         if (id is ItemIds.WaterLiquid or ItemIds.BucketWater or ItemIds.BucketSlakedLime) return true; // Teil 4b: Wasser gibt es nur im Eimer und Fass
@@ -203,6 +204,7 @@ public static partial class ItemCatalog
         if (!ItemRegistry.IsBlockId(id)) return false;
         if (Stowage.Is(id)) return !Stowage.Listed(id); // Paket Chests: Richtungen, rechte Hälfte, offene Kiste
         if (Content.TrophyIds.IsLaidHay(id)) return true; // Paket Deko: liegende Heuballen nur in der Welt
+        if (Content.FloraIds.WorldOnly(id)) return true; // Paket Flora: Baumfarn, Saguaro, Gerippe, Stoppeln
         if (Content.WritingIds.IsSignpost(id)) return id != Content.WritingIds.Signpost; // Paket Writing: Teile mit Brettern nur in der Welt
         if (Content.ToolItems.IsWheel(id)) return id != Content.ToolItems.Wheel; // Paket Tools: die zweite Richtung
         if (TorchHolders.Of(id) is { } holder) return id != holder.First; // mit Fackel und in andere Richtungen nur in der Welt
@@ -229,7 +231,7 @@ public static partial class ItemCatalog
         if (StorageParts.Is(id)) return true; // Leitung mit Lagerbrett gibt es nur in der Welt
         if (Chiseled.Is(id)) return id != BlockIds.Construct; // gemeißelte Blöcke entstehen nur in der Welt
         if (Belt.IsSlope(id)) return true; // Schrägen zieht der Bandverbinder, sie gibt es nicht als Gegenstand (abgebaut: ein Förderband)
-        if (Facings.Has(id) && id != Facings.Base(id)) return true; // Richtungen; die Grundkennung entscheidet unten (brennend: nicht)
+        if (Facings.Has(id) && id != Facings.Base(id) || Content.TimberworkPack.IsVariant(id)) return true; // Richtungen; die Grundkennung entscheidet unten (brennend: nicht)
         if (Sleeping.IsHead(id) || Sleeping.Of(id) is { Upper: true }) return true; // das Kopfteil und die obere Liege entstehen mit dem Bett
         if (Lamps.IsWallTorch(id) || Lamps.IsOilMounted(id)) return true;
         if (Lamps.Of(id) is { } lamp) return id != lamp.First; // an der Wand, an der Decke, der Kopf der Straßenlampe
@@ -582,6 +584,8 @@ public static partial class ItemCatalog
             ItemIds.CrucibleMolten => "Tiegel mit Erz, Barren oder alten Werkzeugen in der Feuerstelle oder Esse schmelzen; abgekühlt erstarrt das Metall, zurück im Feuer wird es wieder flüssig",
             ItemIds.WashPanGravel => "Mit der leeren Waschpfanne Rechtsklick auf Kies; reicht für 8 Durchgänge, je Durchgang im Wasser stehend die rechte Maustaste halten",
             BlockIds.Sand => "Sand am Strand abbauen",
+            BlockIds.Fern => "In Wäldern abbauen, mehr wo es feucht ist; setzen oder in Topf und Kübel stellen",
+            BlockIds.BarrelCactus => "In Wüsten und trockenen Gegenden mit der Hand abbauen (mit dem Messer geschnitten gibt er Trockengras); setzen oder in Topf und Kübel stellen",
             BlockIds.Shells => "Am Meeresstrand vom Boden aufheben; in der Mühle gemahlen wird jede zu 2 Kalk",
             BlockIds.Gravel => "Kies abbauen",
             BlockIds.Log => "Baum mit dem Beil fällen: Er fällt ab dem getroffenen Stamm ganz, jeder Stamm kostet einen Punkt Haltbarkeit (ohne Beil gibt es kein Holz)",
@@ -635,7 +639,8 @@ public static partial class ItemCatalog
             ItemIds.TurnipSeeds => "Rüben abbauen (wild oder vom Acker); auf dem Acker säen, reif nach etwa 9 Tagen",
             ItemIds.Rye => "Reifen Roggen ernten (4 bis 7 Körner, wild nur ein Viertel); hält Kälte bis −12 °C aus; in der Mühle zu Roggenmehl; Hühnerfutter",
             ItemIds.RyeSeeds => "Wilden Roggen abbauen (Wiesen, nicht im Wald), oder Roggen ernten; auf dem Acker säen, reif nach etwa 16 Tagen",
-            _ when LaidLogs.IsPeeled(id) => $"{Trees.DefOf(id)!.Name}: den Stamm am Boden mit dem Messer schälen, dabei fallen {Tanning.BarkPerLog} Stück Rinde ab",
+            _ when LaidLogs.IsPeeled(id) => LaidLogs.HasBark(LaidLogs.LogOf(id)) ? $"{Trees.DefOf(id)!.Name}: den Stamm am Boden mit dem Messer schälen, dabei fallen {Tanning.BarkPerLog} Stück Rinde ab"
+                : $"{Trees.DefOf(id)!.Name}: den Stamm am Boden mit dem Messer schälen und abbauen; Rinde zum Gerben gibt er nicht",
             _ when id != BlockIds.Log && Trees.IsLog(id) && Trees.DefOf(id) is { } tree =>
                 $"{tree.Name} mit dem Beil fällen: wächst bei einem Jahresmittel von {Celsius(tree.Min)} bis {Celsius(tree.Max)} °C und Regen {tree.RainMin:0} bis {tree.RainMax:0} (von 255); zählt als Stamm wie Eiche",
             ItemIds.BambooStakes => "Bambus mit dem Beil fällen: jedes Rohrstück gibt ein Bündel; wächst bei 25 bis 40 °C, wo es nass ist; vier Bündel im Quadrat geben gestapelten Bambus",
@@ -835,7 +840,8 @@ public static partial class ItemCatalog
         string text = string.Join(" oder ", places);
         if (lamp.Key == "chandelier")
             return $"Hängt von der Decke; leer dunkel. Rechtsklick mit Kerzen in der Hand steckt eine ein, bis {Lamps.MaxCandles}: eine gibt Licht {Lamps.LightWith(1)}, mit jeder heller bis Licht {Lamps.LightWith(Lamps.MaxCandles)} von 15. Brennt ewig";
-        return $"{char.ToUpperInvariant(text[0])}{text[1..]}; Licht {lamp.Light} von 15{(lamp.SafeRadius > 0 ? $", hält Monster im Umkreis von {lamp.SafeRadius} {(lamp.SafeRadius == 1 ? "Block" : "Blöcken")} fern" : "")}. Brennt ewig{(lamp.Tall ? "" : ", auch in der Hand")}";
+        return $"{char.ToUpperInvariant(text[0])}{text[1..]}; Licht {lamp.Light} von 15{(lamp.SafeRadius > 0 ? $", hält Monster im Umkreis von {lamp.SafeRadius} {(lamp.SafeRadius == 1 ? "Block" : "Blöcken")} fern" : "")}. Brennt ewig{(lamp.Tall ? "" : ", auch in der Hand")}"
+            + (lamp.Key == "candle" ? $". Rechtsklick mit einer Kerze auf eine stehende stellt eine dazu, bis {Lamps.MaxBunch} beisammen: jede mehr eine Stufe heller, bis Licht {Lamps.BunchLight(Lamps.MaxBunch)}" : "");
     }
 
     /// <summary>Kochherde je Epoche: was der Herd kann, aus seinen Werten.</summary>
@@ -1037,7 +1043,7 @@ public static partial class ItemCatalog
         for (int i = 0; i < r.Inputs.Length; i++)
         {
             ushort id = r.Inputs[i];
-            if (!left.TryGetValue(id, out int n)) n = Recipes.CountFor(have, id, r.Exact);
+            if (!left.TryGetValue(id, out int n)) n = Recipes.CountFor(have, id, r.Strict(id));
             result[i] = n < r.Amount(i);
             left[id] = n - r.Amount(i);
         }

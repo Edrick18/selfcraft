@@ -15,7 +15,7 @@ public static partial class TextureAtlas
     {
         >= GlazeTiles.Wall and < GlazeTiles.Wall + GlazeIds.TileKinds => TileWall(k - GlazeTiles.Wall, x, y),
         >= GlazeTiles.Single and < GlazeTiles.Single + GlazeIds.TileKinds => TileFace(k - GlazeTiles.Single, x, y),
-        >= GlazeTiles.Glass and < GlazeTiles.Glass + 6 => TintedGlass((k - GlazeTiles.Glass) / 2, rim: (k - GlazeTiles.Glass) % 2 == 1, x, y),
+        >= GlazeTiles.Glass and < GlazeTiles.Glass + 2 * GlazeIds.GlassKinds => TintedGlass((k - GlazeTiles.Glass) / 2, rim: (k - GlazeTiles.Glass) % 2 == 1, x, y),
         GlazeTiles.RoseCrystal => CrystalFacets(9710, x, y, (224, 146, 166)),
         GlazeTiles.SmokyCrystal => CrystalFacets(9720, x, y, (126, 106, 92)),
         GlazeTiles.PinkCloth => PinkCloth(x, y),
@@ -103,11 +103,18 @@ public static partial class TextureAtlas
 
     // ---------------- Glas ----------------
 
+    // Reihenfolge wie GlazeIds.Glasses: klar, rosa, rauchig, dann grün, violett, blau, rot, gelb, braun
     private static (int R, int G, int B) GlassTint(int kind, bool rim) => kind switch
     {
         0 => rim ? (206, 218, 228) : (226, 234, 240),
         1 => rim ? (212, 118, 142) : (232, 156, 176),
-        _ => rim ? (86, 72, 62) : (122, 102, 88),
+        2 => rim ? (86, 72, 62) : (122, 102, 88),
+        3 => rim ? (44, 112, 62) : (72, 158, 86),
+        4 => rim ? (100, 62, 158) : (142, 98, 196),
+        5 => rim ? (38, 78, 160) : (62, 116, 204),
+        6 => rim ? (138, 30, 30) : (188, 48, 40),
+        7 => rim ? (184, 144, 26) : (232, 196, 52),
+        _ => rim ? (112, 54, 6) : (178, 94, 16),
     };
 
     /// <summary>Quarzglas: fast klar mit milchigen Schlieren und Einschlüssen; der Rand (Schnittkante) ist dichter.</summary>
@@ -117,7 +124,7 @@ public static partial class TextureAtlas
         double v = Value(9690 + kind, x + 0.5, y + 0.5, 16) * 9 + Value(9693 + kind, x * 0.5 + 0.5, y + 0.5, 8) * 5;
         bool fleck = !rim && Hashing.Unit(9696 + kind, x / 2, y / 2, 1) < 0.035;
         var p = Rgb(c.R + v + (fleck ? 20 : 0), c.G + v + (fleck ? 20 : 0), c.B + v + (fleck ? 20 : 0));
-        int alpha = rim ? kind == 2 ? 176 : 148 : kind == 0 ? 56 : kind == 1 ? 74 : 92;
+        int alpha = rim ? kind switch { 0 or 1 => 148, 7 => 164, _ => 176 } : kind switch { 0 => 56, 1 => 74, 2 => 92, 7 => 96, 8 => 136, _ => 112 };
         return (p.R, p.G, p.B, (byte)System.Math.Clamp(alpha + (fleck ? 14 : 0) + v, 0, 255));
     }
 
@@ -189,6 +196,7 @@ public static partial class TextureAtlas
 /// <summary>Reihenfolge der Kacheln des Teils „Glaze“.</summary>
 internal static class GlazeTiles
 {
-    public const int Wall = 0, Single = Wall + GlazeIds.TileKinds, Glass = Single + GlazeIds.TileKinds, RoseCrystal = Glass + 6, SmokyCrystal = RoseCrystal + 1,
+    public const int Wall = 0, Single = Wall + GlazeIds.TileKinds, Glass = Single + GlazeIds.TileKinds, RoseCrystal = Glass + 2 * GlazeIds.GlassKinds,
+        SmokyCrystal = RoseCrystal + 1,
         PinkCloth = SmokyCrystal + 1, PinkHem = PinkCloth + 1, PinkBath = PinkHem + 1, Leather = PinkBath + 1, Count = Leather + GlazeIds.LeatherKinds;
 }

@@ -106,7 +106,7 @@ public sealed partial class GameServer
         _world.SetByPlayer(pos, bare);
         BroadcastBlock(pos, bare);
         EmitSound(Sound.BreakWood, pos.Center, 0.35f, 1.4f);
-        DropFromBlock(pos, new ItemStack(ItemIds.OakBark, Tanning.BarkPerLog));
+        if (LaidLogs.HasBark(LaidLogs.LogOf(worked))) DropFromBlock(pos, new ItemStack(ItemIds.OakBark, Tanning.BarkPerLog));
         WearSelected(s);
     }
 }

@@ -27,17 +27,14 @@ public static partial class Models
             list.Add(new(x, 1.5f, z, x + 1.2f, 14.5f, z + 1.2f, dark));
         if (ScrewLift.IsPorted(id))
         {
-            void Spout(float x0, float y0, float x1, float y1, int tile)
-            {
-                var (ax, az, bx, bz) = Anvils.TurnRect(ScrewLift.Facing(id), x0, 0, x1, 3.5f);
-                list.Add(new(ax, y0, az, bx, y1, bz, tile));
-            }
+            void Spout(float x0, float y0, float x1, float y1, int tile) => list.Add(new(x0, y0, 0, x1, y1, 3.5f, tile));
             Spout(4, 3.5f, 12, 4.5f, copper);   // Boden
             Spout(4, 11.5f, 12, 12.5f, copper); // Deckel
             Spout(4, 4.5f, 5, 11.5f, dark);     // Wangen
             Spout(11, 4.5f, 12, 11.5f, dark);
         }
-        return list;
+        // gedreht wird das Ganze, auch die Kragen: ihre Leisten sind verschieden lang
+        return TurnBoxes(ScrewLift.Facing(id), list);
     }
 
     /// <summary>

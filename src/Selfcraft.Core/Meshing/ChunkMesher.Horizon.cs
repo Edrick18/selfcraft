@@ -28,7 +28,7 @@ public static partial class ChunkMesher
     private static bool TooSmallForHorizon(ushort id, BlockDef def, ushort below)
     {
         if (SnowLayers.Is(id)) return BlockRegistry.IsOpaque(below);
-        if (def.Render == RenderKind.Plant) return IsGrassLike(def) || BlockIds.IsMushroom(id) || id is BlockIds.Shrub or BlockIds.Vine or BlockIds.BigLeaf or BlockIds.Bromeliad || BerryBushes.Is(id);
+        if (def.Render == RenderKind.Plant) return IsGrassLike(def) || BlockIds.IsMushroom(id) || id is BlockIds.Shrub or BlockIds.Vine or BlockIds.BigLeaf or BlockIds.Bromeliad or Content.JoineryIds.Cobweb || BerryBushes.Is(id);
         if (!BlockIds.IsWild(id) || def.Render != RenderKind.Model) return BlockIds.IsRubble(id) || WildStuffs.IsCutCattail(id);
         return !(id is >= BlockIds.CactusStem and <= BlockIds.OrganCactus or >= BlockIds.FallenLog0 and < BlockIds.Stump0 || BlockIds.IsRounded(id));
     }
@@ -52,7 +52,7 @@ public static partial class ChunkMesher
     /// <summary>Wie viel so ein Gewächs verdeckt, hohes Gras ist 1. Schilf und Rohrkolben am Ufer zählen mit; im Wasser fehlen sie, die Wasserfläche malt nichts.</summary>
     private static float Thickness(ushort id) => id switch
     {
-        BlockIds.TallGrass or BlockIds.Fern or BlockIds.Shrub or BlockIds.Cattail or BlockIds.Reed => 1,
+        BlockIds.TallGrass or BlockIds.Fern or BlockIds.Shrub or BlockIds.Cattail or BlockIds.Reed or >= Content.JoineryIds.CinnamonFern and <= Content.JoineryIds.HartsTongue => 1,
         BlockIds.TallGrassCut => 0.4f,
         BlockIds.CattailCut => 0.4f,
         >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds => 0.6f,

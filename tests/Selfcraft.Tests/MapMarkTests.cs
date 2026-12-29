@@ -111,8 +111,12 @@ public static class MapMarkTests
     [
         ("Gras und Kraut steht überall", [BlockIds.TallGrass, BlockIds.TallGrassCut, BlockIds.SavannaGrass, BlockIds.DryGrassTuft, BlockIds.SilverGrass, BlockIds.CottonGrass, BlockIds.Lichen, BlockIds.Pondweed, BlockIds.Sedge, BlockIds.WaterPlantain]),
         ("schwimmt in Teppichen auf Teichen und auf dem Meer", [BlockIds.Duckweed, BlockIds.WaterSoldier, BlockIds.Sargassum]),
-        ("Unterholz gibt nichts her oder nur Stöcke und selten eine Beere", [BlockIds.Fern, BlockIds.Shrub, BlockIds.BigLeaf, BlockIds.Vine, BlockIds.DryShrub, BlockIds.DwarfShrub]),
-        ("Kakteen ohne Frucht stehen in der ganzen Wüste", [BlockIds.CactusStem, BlockIds.CactusArms, BlockIds.CactusTop, BlockIds.OrganCactus, BlockIds.BarrelCactus]),
+        ("Unterholz gibt nichts her oder nur Stöcke und selten eine Beere", [BlockIds.Fern, BlockIds.Shrub, BlockIds.BigLeaf, BlockIds.Vine, BlockIds.DryShrub, BlockIds.DwarfShrub,
+            Selfcraft.Core.Content.JoineryIds.CinnamonFern, Selfcraft.Core.Content.JoineryIds.DeerFern, Selfcraft.Core.Content.JoineryIds.HartsTongue]), // die Farne nimmt man nur zur Zierde mit
+        ("Kakteen ohne Frucht stehen in der ganzen Wüste", [BlockIds.CactusStem, BlockIds.CactusArms, BlockIds.CactusTop, BlockIds.OrganCactus, BlockIds.BarrelCactus, Selfcraft.Core.Content.FloraIds.SilverTorch]),
+        ("Zierpflanzen und Ranken der Tropen stehen in großen Flecken", [Selfcraft.Core.Content.FloraIds.TallFern,
+            .. Run(Selfcraft.Core.Content.FloraIds.Croton0, Selfcraft.Core.Content.FloraIds.CrotonColours), .. Run(Selfcraft.Core.Content.FloraIds.WildVine, 4)]),
+        ("Gletschereis bedeckt ganze Berge", [Selfcraft.Core.Content.FloraIds.GlacierIce, Selfcraft.Core.Content.FloraIds.PackedGlacierIce]),
         ("gewöhnlicher Boden, auch der mit 65 %: er bedeckt ein Drittel des Landes", [.. Enumerable.Range(0, MarkRules.RichTier).SelectMany(t => (ushort[])[Soil.Dirt(t), Soil.Grass(t)]),
             BlockIds.Sand, BlockIds.Gravel, .. Run(BlockIds.StonySand, 6), BlockIds.Molehill]),
         ("Fallen in verschütteten Anlagen: die Karte soll sie nicht verraten", [Selfcraft.Core.Content.Explore.ExploreIds.BrittleFloor]),
@@ -123,10 +127,12 @@ public static class MapMarkTests
             Selfcraft.Core.Content.OreIds.Suevite, Selfcraft.Core.Content.OreIds.RedMarble, Selfcraft.Core.Content.OreIds.GreenMarble]),
         ("lose Steine, Stöcke und Muscheln liegen überall", [BlockIds.LooseFlint, BlockIds.LooseStones, BlockIds.LooseSticks, .. Run(BlockIds.Rubble0, BlockIds.WildRocks), .. Run(Rocks.Rubble0, Rocks.Grouped - Rocks.Old), .. Run(Rocks.Loose0 + 1, Rocks.Grouped - 1), .. Run(Selfcraft.Core.Content.StoneRocks.Rubble0, 2), .. Run(Selfcraft.Core.Content.StoneRocks.Loose0, 2), .. Run(BlockIds.BrushPile, 5)]),
         ("Findlinge und Totholz schmücken die Landschaft und geben, was der Fels und der Baum daneben auch geben", [.. Run(BlockIds.Erratic0, 2 * BlockIds.WildRocks), .. Run(Rocks.Erratic0, Rocks.Rubble0 - Rocks.Erratic0), .. Run(Selfcraft.Core.Content.StoneRocks.Erratic0, 4), .. Run(BlockIds.FallenLog0, BlockIds.BrushPile - BlockIds.FallenLog0)]),
-        ("Tropfsteine und Glühwürmchen: der Marker heißt dort „Höhle“", [.. Run(BlockIds.CaveFrom, BlockIds.GlowThreads - BlockIds.CaveFrom + 1)]),
+        ("Tropfsteine, Glühwürmchen und Spinnennetze: der Marker heißt dort „Höhle“", [.. Run(BlockIds.CaveFrom, BlockIds.GlowThreads - BlockIds.CaveFrom + 1), Selfcraft.Core.Content.JoineryIds.Cobweb]),
         ("selbst gesetzt, gebaut oder verdorben", [BlockIds.Sapling, BlockIds.TreeSeedling, .. Run(BlockIds.TreeSproutFrom, TreeSeeds.SaplingKinds + TreeSeeds.Seeded), BlockIds.DeadCrop, BlockIds.KilnGrass, BlockIds.CharcoalPile, .. Run(BlockIds.CharcoalLayer, Charring.Layers), BlockIds.DaubWattleRaw, BlockIds.DaubWattleCracked, BlockIds.FurnaceHatch]), // die Ofenklappe ist nur noch in alten Bauten
         ("selbst aufgestellte Fallen, auch beködert, kaputt oder mit Fang", [.. Selfcraft.Core.Content.Riding.Traps.All.Select(t => Selfcraft.Core.Content.Riding.Traps.Block(t.Trap, t.State))]),
         ("liegende Heuballen: man baut den aufrechten und legt ihn beim Setzen um", [Selfcraft.Core.Content.TrophyIds.HayNs, Selfcraft.Core.Content.TrophyIds.HayWe]),
+        ("Lehmputzblöcke in Blau und Rosa entstehen nur im Fass", [Selfcraft.Core.Content.DecoDaubIds.Of(Selfcraft.Core.Content.DaubColor.Blue),
+            Selfcraft.Core.Content.DecoDaubIds.Of(Selfcraft.Core.Content.DaubColor.Pink)]),
     ];
 
     private static IEnumerable<ushort> Run(int first, int count) => Enumerable.Range(first, count).Select(i => (ushort)i);
@@ -136,7 +142,7 @@ public static class MapMarkTests
     {
         var made = Recipes.All.Select(r => r.Output.Id).ToHashSet();
         var reasons = Unnamed.SelectMany(u => u.Ids).ToHashSet();
-        bool Built(ushort id) => made.Contains(id) || made.Contains(Facings.Base(id)) || made.Contains(Modern.ItemOf(id)) || Shapes.Is(id) || Roofs.Is(id) || Chiseled.Is(id) || ContainerRules.KindOf(id) != ContainerKind.None; // auch jede Drehung und jede Maschine in Betrieb
+        bool Built(ushort id) => made.Contains(id) || made.Contains(Facings.Base(id)) || made.Contains(Modern.ItemOf(id)) || made.Contains(Selfcraft.Core.Content.TimberworkPack.ItemOf(id)) || Shapes.Is(id) || Roofs.Is(id) || Chiseled.Is(id) || ContainerRules.KindOf(id) != ContainerKind.None; // auch jede Drehung und jede Maschine in Betrieb
         bool Wild(BlockDef d) => !Built(d.Id) && (d.Material is BlockMaterial.Plant or BlockMaterial.Leaves or BlockMaterial.Soil || d.Render == RenderKind.Plant
             || BlockIds.IsWildOnly(d.Id) || BlockRegistry.IsLoose(d.Id)
             || d.Material == BlockMaterial.Stone && d.Render == RenderKind.Opaque);

@@ -71,7 +71,7 @@ public static class GroundHeaps
             Content.OreIds.TanBrick, Content.OreIds.OrangeBrick, Content.OreIds.BrownBrick),
         new(PileShape.Bars, 32, 1, 4, ItemIds.PeatPiece),
         new(PileShape.Boards, 48, 1, 4, [.. Trees.AllPlanks.Select((_, wood) => (ushort)(ItemIds.Board0 + wood))]),
-        new(PileShape.Tiles, 64, 1, 16, ItemIds.RawRoofTile, ItemIds.RoofTile, ItemIds.WoodShingle),
+        new(PileShape.Tiles, 64, 1, 16, [ItemIds.RawRoofTile, ItemIds.RoofTile, ItemIds.WoodShingle, .. Content.DecoRoofIds.All]),
         new(PileShape.Tiles, 64, 4, 16, ItemIds.SlatePlate),
         new(PileShape.Tiles, 64, 1, 16, [.. Content.GlazeIds.RawTiles, .. Content.GlazeIds.Tiles]) { Row = 2 }, // 7 × 6 groß: je Lage zwei mal zwei
         new(PileShape.Poles, 42, 2, 14, ItemIds.Stick) { Tall = 6, Row = 7 },
@@ -98,7 +98,7 @@ public static class GroundHeaps
             // Erz und was daraus wird; Klumpen und Kristallerz kommen über Ores dazu
             ItemIds.CopperNugget, ItemIds.Cassiterite, ItemIds.IronOreChunk, ItemIds.MalachiteChunk, ItemIds.LimoniteChunk, ItemIds.MagnetiteChunk, ItemIds.Sphalerite, ItemIds.Bismuthinite,
             ItemIds.Chromite, ItemIds.Pyrite, ItemIds.Galena, ItemIds.Cerussite, ItemIds.GoldOre, ItemIds.GoldNugget, ItemIds.Quartz, ItemIds.Phosphorite, ItemIds.Sulfur, ItemIds.SaltLump,
-            ItemIds.Slag, ItemIds.Ferrochrome, ItemIds.Silicon, Content.GlazeIds.RoseQuartz, Content.GlazeIds.SmokyQuartz,
+            ItemIds.Slag, ItemIds.Ferrochrome, ItemIds.Silicon, Content.GlazeIds.RoseQuartz, Content.GlazeIds.SmokyQuartz, Content.GlazeIds.Amethyst,
             // Pulver
             ItemIds.BoneMeal, ItemIds.WoodAsh, ItemIds.Potash, ItemIds.Fertilizer, ItemIds.Lime, ItemIds.Quicklime, ItemIds.FlintPowder, ItemIds.ThomasMeal, ItemIds.Salt, ItemIds.Saltpeter,
             ItemIds.GlassBatch, ItemIds.Mortar, ItemIds.Daub, ItemIds.PowderMix, ItemIds.Gunpowder, ItemIds.Propellant, .. MachiningItems.Swarfs.Select(s => s.Swarf),

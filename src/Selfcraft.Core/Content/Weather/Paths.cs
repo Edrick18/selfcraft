@@ -53,6 +53,7 @@ public static class Footing
         int under = (int)System.Math.Floor(feet.Y - 0.05), here = (int)System.Math.Floor(feet.Y + 0.01);
         double pace = PaceOf(world.GetBlock(x, under, z));
         if (here != under) pace *= PaceOf(world.GetBlock(x, here, z));
+        if (Cobwebs.Caught(world, feet)) pace *= Cobwebs.Slow; // Spinnennetz (Paket Joinery)
         return pace;
     }
 

@@ -13,6 +13,7 @@ public static partial class ItemCatalog
             + "Man sieht hindurch, einen Raum schließt es nicht ab",
         BlockIds.RollGate => $"Tor aus Stahllamellen, das sich oben in einen Kasten rollt. Blöcke nebeneinander und übereinander bilden ein Tor, bis {Gates.MaxWidth} breit und {Gates.MaxHeight} hoch. "
             + "Schließt einen Raum ab wie eine Tür",
+        Content.JoineryIds.BarHatch => "Luke aus Stäben: lässt Blick, Regen und Luft durch, sonst wie die eiserne Falltür. Rechtsklick öffnet und schließt sie, eine Leiter führt hindurch",
         _ => "",
     };
 }

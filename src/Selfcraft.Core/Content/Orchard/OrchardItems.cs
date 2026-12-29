@@ -14,6 +14,11 @@ public static class OrchardItems
 
     public const ushort OliveOil = First + 90, BucketOliveOil = First + 91;
 
+    /// <summary>Frucht des Saguaro (Paket Flora: die Pflanze). Vintage Story (fruit.json): 60 Sättigung.</summary>
+    public const ushort SaguaroFruit = First + 160;
+
+    public const float SaguaroSatiety = 60, SaguaroInDish = 90;
+
     public static ushort Fruit(FruitKind kind) => (ushort)(First + (int)kind);
 
     public static ushort Cutting(FruitKind kind) => (ushort)(CuttingsFrom + (int)kind);
@@ -140,6 +145,8 @@ public static class OrchardItems
             // wie beim Wodka: Gebranntes sättigt, nährt aber nicht (Drinks.NoNutrition)
             yield return new ItemDef(BrandyCup(b), "cup_" + d.Key + "_brandy", "Becher " + d.Name, tile, new FoodInfo(Drinks.FermentedSatiety, FoodGroup.Fruit));
         }
+        yield return new ItemDef(SaguaroFruit, "saguaro_fruit", "Saguarofrucht",
+            ContentPacks.Of(ContentId.Flora).FirstTile + FloraArt.SaguaroFruit, new FoodInfo(SaguaroSatiety, FoodGroup.Fruit));
         yield return new ItemDef(OliveOil, "olive_oil", "Olivenöl (Liter)", firstTile + OrchardArt.OilSurface);
         yield return new ItemDef(BucketOliveOil, "bucket_olive_oil", "Eimer mit Olivenöl", firstTile + OrchardArt.OilSurface);
     }
@@ -149,6 +156,7 @@ public static class OrchardItems
     {
         if (FruitOf(id) is { } kind) return (FruitTrees.Of(kind).FreshHours, kind is FruitKind.Cherry or FruitKind.Peach ? 12 : 48, 0.5);
         if (CuttingKind(id) is not null) return (336, 48, 0);
+        if (id == SaguaroFruit) return (240, 48, 0.5);
         return null;
     }
 }

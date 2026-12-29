@@ -142,8 +142,11 @@ public sealed partial class TerrainGenerator
 
     private const double CopperRichness = 4.8;
 
-    /// <summary>Boden, auf dem Brocken liegen bleiben.</summary>
-    private static bool KeepsHints(ushort top) => Soil.IsGrass(top) || top == BlockIds.Sand || BlockIds.IsClimateGround(top);
+    /// <summary>
+    /// Boden, auf dem Brocken liegen bleiben. Auch Torf: Er ersetzt nur Gras, und was erst nach ihm ausgelegt wird, soll genauso dort liegen wie
+    /// ohne ihn.
+    /// </summary>
+    private static bool KeepsHints(ushort top) => Soil.IsGrass(top) || top == BlockIds.Sand || BlockIds.IsClimateGround(top) || BlockIds.IsPeat(top);
 
     /// <summary>
     /// Loser Erzbrocken auf dieser Säule: nur wo das Erz höchstens <see cref="HintDepth"/> Blöcke tief genau darunter liegt. Über einem Nest

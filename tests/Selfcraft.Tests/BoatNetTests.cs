@@ -196,7 +196,9 @@ public static class BoatNetTests
         Assert.True(sea.Average() is > 120 and < 180, $"über See {sea.Average():0} Blöcke");
         Assert.True(sea[40] > 80 && sea[360] < 250, $"meist zwischen {sea[40]:0} und {sea[360]:0}");
         Assert.True(lake > sea.Average() * 1.2, $"im See {lake:0}");
-        Assert.True(kinds.Count == 5 && kinds[FishKind.Herring] > 2 * kinds[FishKind.Cod] && kinds[FishKind.Mackerel] > kinds[FishKind.Flounder] && kinds.ContainsKey(FishKind.Salmon), string.Join(", ", kinds.Select(k => $"{Fishes.Get(k.Key).Name} {k.Value}")));
+        // genau die Arten, die in diesem Meer leben, keine aus dem Süßwasser und keine aus den Tropen
+        var living = Fishes.All.Where(f => (f.Water & FishWater.Sea) != 0 && f.MinTemp <= 8 && f.MaxTemp >= 8).Select(f => f.Kind).ToHashSet();
+        Assert.True(living.SetEquals(kinds.Keys) && kinds[FishKind.Herring] > 2 * kinds[FishKind.Cod] && kinds[FishKind.Mackerel] > kinds[FishKind.Flounder] && kinds.ContainsKey(FishKind.Salmon), string.Join(", ", kinds.Select(k => $"{Fishes.Get(k.Key).Name} {k.Value}")));
         Assert.Equal(1.0, BoatNet.Load([Fish(FishKind.Herring, 100)]), "mehr als voll gibt es nicht");
         Assert.Equal(0.0, BoatNet.Load([]), "leer");
     }

@@ -493,9 +493,9 @@ public static partial class Models
     /// </summary>
     public static void EmitShelved(MeshData m, ushort block, IReadOnlyList<ItemStack> items, float sky, float light, GunBook? guns = null)
     {
-        int facing = Modern.FacingOf(block);
+        int facing = Shelves.Facing(block);
         if (Shelves.IsToolWall(block)) HangTools(m, facing, items, sky, light, guns);
-        else if (Shelves.IsShowcase(block)) ShowPieces(m, facing, items, sky, light, guns);
+        else if (Shelves.IsGlassCase(block)) ShowPieces(m, facing, items, sky, light, guns, tall: !Shelves.IsShowcase(block));
         else if (Shelves.IsShelf(block) || Shelves.IsCupboard(block) && Modern.IsOn(block))
         {
             bool shelf = Shelves.IsShelf(block);
@@ -516,9 +516,10 @@ public static partial class Models
         }
     }
 
-    /// <summary>Stücke in der Vitrine: hinten auf der Stufe zwei, vorn zwei; ein einzelnes groß in der Mitte.</summary>
-    private static void ShowPieces(MeshData m, int facing, IReadOnlyList<ItemStack> items, float sky, float light, GunBook? guns)
+    /// <summary>Stücke in der Vitrine: hinten auf der Stufe zwei, vorn zwei; ein einzelnes groß in der Mitte. In der hohen haben sie mehr Höhe.</summary>
+    private static void ShowPieces(MeshData m, int facing, IReadOnlyList<ItemStack> items, float sky, float light, GunBook? guns, bool tall)
     {
+        float front = tall ? Shelves.TallCloth : Shelves.ClothFront, rear = tall ? Shelves.TallStep : Shelves.ClothBack;
         bool alone = items.Count(i => !i.IsEmpty) == 1;
         for (int i = 0; i < items.Count && i < Shelves.ShowPlaces; i++)
         {
@@ -526,9 +527,9 @@ public static partial class Models
             var body = GoodsBody(items[i], guns);
             if (Entities.Butterflies.SpeciesOf(items[i].Id) is not null) body = Laid(body); // Falter liegen wie im Schaukasten flach auf dem Tuch
             var like = SizeOf(items[i].Id, false);
-            if (alone) Pile(m, body, 1, 1, items[i].Id, facing, (8, Shelves.ClothFront, 11), (11, 6.7f, 6), 0.75f, sky, light, like);
-            else if (i < 2) Pile(m, body, 1, 1, i, facing, (i == 0 ? 4.7f : 11.3f, Shelves.ClothBack, 4.6f), (5.6f, 5.2f, 5), 0.55f, sky, light, like);
-            else Pile(m, body, 1, 1, i, facing, (i == 2 ? 4.7f : 11.3f, Shelves.ClothFront, 11.1f), (5.6f, 5.2f, 5.6f), 0.55f, sky, light, like);
+            if (alone) Pile(m, body, 1, 1, items[i].Id, facing, (8, front, 11), (11, tall ? 11.5f : 6.7f, 6), tall ? 0.9f : 0.75f, sky, light, like);
+            else if (i < 2) Pile(m, body, 1, 1, i, facing, (i == 0 ? 4.7f : 11.3f, rear, 4.6f), (5.6f, tall ? 8.8f : 5.2f, 5), tall ? 0.65f : 0.55f, sky, light, like);
+            else Pile(m, body, 1, 1, i, facing, (i == 2 ? 4.7f : 11.3f, front, 11.1f), (5.6f, tall ? 7.5f : 5.2f, 5.6f), tall ? 0.6f : 0.55f, sky, light, like);
         }
     }
 

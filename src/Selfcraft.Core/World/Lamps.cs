@@ -71,7 +71,31 @@ public static class Lamps
 
     public static LampKind ByKey(string key) => Kinds.First(k => k.Key == key);
 
-    public static bool Is(ushort id) => id >= BlockIds.LampFrom && id < BlockIds.LampEnd || IsCandled(id);
+    public static bool Is(ushort id) => id >= BlockIds.LampFrom && id < BlockIds.LampEnd || IsCandled(id) || IsBunch(id);
+
+    // ---------------- Kerzenbund ----------------
+
+    /// <summary>So viele Kerzen passen zusammen (Vintage Story).</summary>
+    public const int MaxBunch = 9;
+
+    public static bool IsBunch(ushort id) => id is >= Content.JoineryIds.Bunch2 and <= Content.JoineryIds.Bunch9;
+
+    /// <summary>Kerzen an dieser Stelle: 1 für die einzelne, 2 bis <see cref="MaxBunch"/> im Bund, 0 für alles andere.</summary>
+    public static int BunchCount(ushort id) => IsBunch(id) ? id - Content.JoineryIds.Bunch2 + 2 : id == Candle ? 1 : 0;
+
+    public static ushort Bunch(int candles) => candles <= 1 ? Candle : (ushort)(Content.JoineryIds.Bunch2 + System.Math.Min(candles, MaxBunch) - 2);
+
+    /// <summary>Der Gegenstand (und die einzelne gesetzte) Kerze.</summary>
+    public static ushort Candle => Kinds[0].First;
+
+    /// <summary>Eine Kerze mehr, heller um eine Stufe: die einzelne leuchtet 7, neun leuchten 15.</summary>
+    public static byte BunchLight(int candles) => (byte)(6 + candles);
+
+    /// <summary>Wo die Kerzen eines Bunds stehen (Pixel, Mitte) und wie hoch sie sind; ein Bund aus n Kerzen belegt die ersten n Plätze.</summary>
+    public static readonly (float X, float Z, float Height)[] BunchSpots =
+    [
+        (8, 8, 5.8f), (5.2f, 7.2f, 4.4f), (10.8f, 8.8f, 4.9f), (8.6f, 5, 3.6f), (7.4f, 11, 3.9f), (4.8f, 10.2f, 3.1f), (11.2f, 5.6f, 5.2f), (11, 11.6f, 3.3f), (5, 4.6f, 4.7f),
+    ];
 
     // ---------------- Radleuchter ----------------
 
@@ -90,6 +114,7 @@ public static class Lamps
     public static LampKind? Of(ushort id)
     {
         if (IsCandled(id)) return ByKey("chandelier");
+        if (IsBunch(id)) return Kinds[0]; // die Kerze
         if (!Is(id)) return null;
         foreach (var k in Kinds)
             if (id < k.First + k.Variants) return k;
@@ -100,6 +125,7 @@ public static class Lamps
     public static (Mount Mount, int Facing, bool Top) Placement(ushort id)
     {
         if (IsCandled(id)) return (Mount.Ceiling, 0, false);
+        if (IsBunch(id)) return (Mount.Floor, 0, false);
         var k = Of(id)!;
         int o = id - k.First;
         if (k.Floor && o-- == 0) return (Mount.Floor, 0, false);

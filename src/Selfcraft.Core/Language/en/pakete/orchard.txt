@@ -293,8 +293,6 @@ Olivenöl
 	Olive oil
 Olivenöl (Liter)
 	Olive oil (liter)
-orange
-	Orange
 Orangen
 	Oranges
 Orangenbaum
@@ -349,6 +347,8 @@ Pfirsichwein
 	Peach wine
 pomegranate
 	=
+Rechtsklick auf einen Saguaro mit Früchten; er wächst in der Wüste und blüht danach wieder
+	Right-click a saguaro with fruit; it grows in the desert and flowers again afterwards
 # {0} v.Tree, {1} v.MinTemperature:0, {2} v.MaxTemperature:0
 Rechtsklick auf reifes Laub vom {0}. Er wächst wild und selten in lichtem Wald bei {1} bis {2} °C im Jahresmittel; immergrün, blüht einmal im Jahr
 	Right-click ripe foliage of a {0}. It grows wild and rare in open woods at a yearly mean of {1} to {2} °C; evergreen, blooms once a year
@@ -357,6 +357,8 @@ Rechtsklick auf reifes Laub vom {0}. Er wächst wild und selten in lichtem Wald 
 	Right-click ripe foliage of a {0}. It grows wild and rare in open woods at a yearly mean of {1} to {2} °C; sheds its leaves in autumn and needs a cold winter to bloom
 Reife Früchte holt man mit Rechtsklick aus dem Laub. Lässt man sie hängen, fallen sie irgendwann ab.
 	Right-click the foliage to pick ripe fruit. Left hanging, it falls off in the end.
+Roh essen, im Kochtopf und in der Pastete
+	Eat raw, use in the cooking pot and in pies
 Roh essen, im Kochtopf zu Marmelade, in Pastete und Kuchen, in der Obstpresse zu Saft
 	Eat raw, cook into jam, use in pies and cakes, press into juice in the fruit press
 Roh essen, im Kochtopf, in der Obstpresse zu Olivenöl, im Fass mit Lake zu eingelegtem Gemüse
@@ -401,6 +403,8 @@ Rotapfelstamm
 	Red apple trunk
 Rotäpfeln
 	Red apples
+Saguarofrucht
+	Saguaro fruit
 So weit wächst kein Ast mehr.
 	No branch grows that far out.
 Stecklinge und Veredeln

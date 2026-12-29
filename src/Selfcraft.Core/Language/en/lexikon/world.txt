@@ -66,8 +66,6 @@ hohes gelbes Gras, rissige Erde, einzelne Akazien
 	tall yellow grass, cracked earth, scattered acacias
 viel Trockengras, wenig Holz
 	plenty of dry grass, little wood
-Wüste
-	Desert
 Sanddünen, dazwischen Kies und Fels
 	sand dunes with gravel and rock in between
 Sand, Steine, Kakteen; kaum Holz und kein Gras

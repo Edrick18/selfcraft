@@ -587,6 +587,7 @@ public sealed partial class GameServer
         // Samen keimt, Setzling wächst, Fackel brennt ab, Gras wächst nach: nach Zeitgeber (Spielstunden), hier nur nachträglich anlegen
         else if (TreeSeeds.IsSapling(id) || TreeSeeds.IsSeedling(id) || id == BlockIds.TallGrassCut || Lamps.TorchState(id) == BlockIds.Torch) EnsureBlockTimer(pos, id);
         else if (WildStuffs.Regrows(id)) EnsureBlockTimer(pos, id); // abgesammeltes Harz, geschnittener Rohrkolben
+        else if (Content.FloraIds.Grows(id) || Content.FloraIds.IsWildVine(id)) FloraTick(pos, id); // Paket Flora
         else if (id == BlockIds.BerryBush)
         {
             // Reift von Mai bis September bei milder Wärme.

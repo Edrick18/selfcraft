@@ -256,7 +256,7 @@ public static partial class Models
     }
 
     /// <summary>Wedel hängen über den Rand, Pilze und Kugelkaktus bleiben darin.</summary>
-    private static float Spread(ushort plant) => plant is BlockIds.Fern or BlockIds.BigLeaf or BlockIds.Bromeliad ? 1.3f : plant == BlockIds.BarrelCactus || BlockIds.IsMushroom(plant) ? 0.74f : 1;
+    private static float Spread(ushort plant) => Content.JoineryIds.IsFern(plant) || plant is BlockIds.BigLeaf or BlockIds.Bromeliad ? 1.3f : plant == BlockIds.BarrelCactus || BlockIds.IsMushroom(plant) ? 0.74f : 1;
 
     /// <summary>Die Pflanze, wie sie im Topf steht: die Form aus der Hand (der Setzling ohne sein Stück Rasen) oder die aus der Wildnis.</summary>
     private static IReadOnlyList<ModelBox>? PlantShape(ushort item) => item switch
@@ -264,6 +264,7 @@ public static partial class Models
         ItemIds.OakSeed => PfSapling()[1..],
         _ when TreeSeeds.KindOf(item) is { } kind => TsSapling(kind)[1..],
         BlockIds.Fern => PfFern(),
+        _ when Content.JoineryIds.IsNewFern(item) => JoineryFern(item),
         BlockIds.BigLeaf => PfBigLeafPlant(),
         BlockIds.Bromeliad => PfBromeliad(),
         >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds => PfFlower(item - BlockIds.Flower0),

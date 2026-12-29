@@ -106,6 +106,7 @@ public static class MealTests
             "Rosenäpfeln", "Rotäpfeln", "Gelbäpfeln", "Kirschen", "Mangos", "Oliven", "Orangen", "Pfirsichen", "Birnen", "Brotfrüchten", "Litschis", "Granatäpfeln", // Obstbäume, 84 bis 95
             "Blauschimmelkäse", // 96
             "Pökelgeflügel", "Raubtierfleisch", "Raubtierpökelfleisch", "eingelegtem Soja", // Speisen der zweiten Reihe, 97 bis 100
+            "Saguarofrüchten", // Paket Flora, 101
         ];
         using var table = ShroomLore.Enter(ShroomLoreTests.AsInTable); // jede Welt mischt die Namen der Pilze, hier zählt der Platz ihrer Art
         var names = Cooking.PantryNames;

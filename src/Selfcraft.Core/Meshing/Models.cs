@@ -69,7 +69,8 @@ public static partial class Models
         lock (Lock)
         {
             if (BlockCache.TryGetValue(id, out var cached)) return cached;
-            var built = BuildBlock(id) is { } raw ? Separate(raw) : null; // gegen Flimmern (Models.Flicker.cs)
+            // gegen Flimmern (Models.Flicker.cs); gedrehte Geweihschilder sind schon die entflimmerte Nordform (Models.Trophy.cs)
+            var built = BuildBlock(id) is not { } raw ? null : Content.TrophyIds.IsMount(id) && Content.TrophyIds.MountFacing(id) != 0 ? raw : Separate(raw);
             if (built is not null) BlockCache[id] = built;
             return built;
         }

@@ -16,7 +16,7 @@ public static class GlazeTests
 
     private static readonly ushort[] NewItems =
     [
-        .. GlazeIds.RawTiles, .. GlazeIds.Tiles, GlazeIds.RoseQuartz, GlazeIds.SmokyQuartz, GlazeIds.PinkBath, GlazeIds.PinkBucket, GlazeIds.PinkLinen, .. GlazeIds.Leathers,
+        .. GlazeIds.RawTiles, .. GlazeIds.Tiles, GlazeIds.RoseQuartz, GlazeIds.SmokyQuartz, GlazeIds.Amethyst, GlazeIds.PinkBath, GlazeIds.PinkBucket, GlazeIds.PinkLinen, .. GlazeIds.Leathers,
     ];
 
     [Test]
@@ -79,12 +79,16 @@ public static class GlazeTests
     [Test]
     public static void TheBloomeryGivesGlassFromQuartzAsInVintageStory()
     {
-        foreach (var (quartz, glass) in new[] { (ItemIds.Quartz, Glazing.Block), (GlazeIds.RoseQuartz, GlazeIds.RoseGlass), (GlazeIds.SmokyQuartz, GlazeIds.SmokyGlass) })
+        foreach (var (quartz, glass, per) in new[]
+                 {
+                     (ItemIds.Quartz, Glazing.Block, 4), (GlazeIds.RoseQuartz, GlazeIds.RoseGlass, 4), (GlazeIds.SmokyQuartz, GlazeIds.SmokyGlass, 4),
+                     (GlazeIds.Amethyst, GlazeIds.VioletGlass, 4), (OreIds.Olivine, GlazeIds.GreenGlass, 8),
+                 })
         {
             Assert.True(ContainerRules.Accepts(ContainerKind.Bloomery, ContainerRules.InputSlot, quartz), "der Rennofen nimmt den Quarz");
             Assert.True(!Casting.FitsCrucible(quartz) && !ContainerRules.Accepts(ContainerKind.Forge, Casting.ContentFirst, quartz), "in den Tiegel kommt er nicht");
             Assert.True(ItemCatalog.ProcessesFor(glass).Any(p => p.Station == ContainerKind.Bloomery && p.Input == quartz
-                && p.InputCount == GlazeIds.QuartzPerMelt && p.OutputCount == GlazeIds.GlassPerMelt), "steht im Nachschlagewerk");
+                && p.InputCount == per && p.OutputCount == GlazeIds.GlassPerMelt), "steht im Nachschlagewerk");
         }
         // Scheiben aus Quarz auf dem Weg von Vintage Story: Glasblock aus dem Rennofen, mit Blei und Brettern gefasst
         Assert.True(Recipes.All.Any(r => r.Output.Id == Glazing.Pane && r.Inputs.Contains(Glazing.Block) && r.Inputs.Contains(ItemIds.LeadIngot)), "Glasscheiben");

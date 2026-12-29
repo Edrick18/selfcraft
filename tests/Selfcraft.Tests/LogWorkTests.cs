@@ -129,8 +129,9 @@ public static class LogWorkTests
     [Test]
     public static void StoppingHalfwayGivesNoMoreThanOneLog()
     {
-        var begun = Enumerable.Range(LaidLogs.From, LaidLogs.End - LaidLogs.From).Select(i => (ushort)i).Where(LaidLogs.IsWorked).ToArray();
-        Assert.Equal(3 * (LaidLogs.WoodCount + LaidLogs.BarkedCount), begun.Length, "angefangene Stämme: jedes Holz in drei Richtungen, Eiche und Akazie auch geschält");
+        var begun = Enumerable.Range(LaidLogs.From, LaidLogs.End - LaidLogs.From).Concat(Enumerable.Range(LaidLogs.PlainFrom, LaidLogs.PlainEnd - LaidLogs.PlainFrom))
+            .Select(i => (ushort)i).Where(LaidLogs.IsWorked).ToArray();
+        Assert.Equal(3 * (LaidLogs.WoodCount + LaidLogs.BarkedCount + LaidLogs.PlainCount), begun.Length, "angefangene Stämme: jedes Holz in drei Richtungen, mit Rinde und geschält");
         foreach (ushort id in begun)
             Assert.True(BlockDrops.Roll(id, ItemRegistry.Tool(ItemIds.StoneAxe), new Random(1)).Count == 0, $"{id}: der Rest kommt aus der Form, nicht aus dem Block");
 
@@ -214,7 +215,7 @@ public static class LogWorkTests
         Assert.True(copper is > 3.5 and < 5 && steel < copper && crank < steel && chain < crank && chain > 1, $"Sekunden je Stamm: Kupfer {copper:0.0}, Stahl {steel:0.0}, Kurbel {crank:0.0}, Kette {chain:0.0}");
     }
 
-    /// <summary>Schälen: nur Eiche und Akazie, je Stamm einmal; der geschälte Stamm ist ein eigenes Ding und gibt sonst alles, was der andere gibt.</summary>
+    /// <summary>Schälen: jedes Holz, je Stamm einmal, Rinde geben nur Eiche und Akazie; der geschälte Stamm ist ein eigenes Ding und gibt sonst alles, was der andere gibt.</summary>
     [Test]
     public static void PeelingTheBark()
     {
@@ -226,9 +227,9 @@ public static class LogWorkTests
             foreach (int axis in (int[])[0, 1, 2])
             {
                 ushort whole = LaidLogs.Laid(log, axis);
-                Assert.Equal(bark, LogWork.Peels(knife, whole, null), $"{name}, Achse {axis}: schälen");
+                Assert.True(LogWork.Peels(knife, whole, null), $"{name}, Achse {axis}: schälen");
                 Assert.True(!LogWork.Peels(new ItemStack(ItemIds.StoneAxe, 1), whole, null) && !LogWork.Peels(ItemStack.Empty, whole, null), "nur mit dem Messer");
-                if (!bark) continue;
+                Assert.Equal(bark, LaidLogs.HasBark(log), $"{name}: Rinde zum Gerben");
                 ushort worked = LaidLogs.Worked(whole);
                 foreach (double d in (double[])[-1, 1])
                 {
@@ -255,16 +256,15 @@ public static class LogWorkTests
                 Assert.True(BlockDrops.Roll(rest, ItemRegistry.Tool(ItemIds.StoneAxe), new Random(1)).Count == 0, $"{def.Name}: sein Rest kommt aus der Form");
                 Assert.True(LaidLogs.Inside(rest, 0) != LaidLogs.Inside(rest, 2) && Blazes.BurnSeconds(bare) == Blazes.BurnSeconds(whole), $"{def.Name}: Hirnholz und Mantel, brennt gleich lang");
             }
-            if (!bark) continue;
             ushort peeled = LaidLogs.Peeled(log);
             Assert.True(LogWork.Of(new ItemStack(ItemIds.StoneAxe, 1), peeled) == LogWork.Of(new ItemStack(ItemIds.StoneAxe, 1), log), $"{name}: geschält gleich viele Scheite");
             Assert.True(Recipes.Accepts(Recipes.AnyLog, peeled) && FireRules.FuelSeconds(peeled) == FireRules.FuelSeconds(log) && Heat.FuelTemperature(peeled) == Heat.FuelTemperature(log), $"{name}: geschält zählt er als Stamm");
-            Assert.True(ItemCatalog.ProcessesUsing(log).Any(p => p.Output == ItemIds.OakBark && p.OutputCount == Tanning.BarkPerLog && p.Verb == "schälen"), $"{name}: im Nachschlagewerk");
+            Assert.True(ItemCatalog.ProcessesUsing(log).Any(p => p.Output == (bark ? ItemIds.OakBark : peeled) && p.OutputCount == (bark ? Tanning.BarkPerLog : 1) && p.Verb == "schälen"), $"{name}: im Nachschlagewerk");
             Assert.True(ItemCatalog.ProcessesUsing(ItemIds.Chainsaw).Any(p => p.Verb == "sägen") && !ItemCatalog.ProcessesUsing(ItemIds.Chainsaw).Any(p => p.Verb == "spalten")
                 && ItemCatalog.ProcessesUsing(Metals.Tool(Metal.Iron, MetalTool.Axe)).Any(p => p.Verb == "spalten") && ItemCatalog.ProcessesUsing(ItemIds.StoneKnife).Any(p => p.Verb == "schälen"), "auf der Seite jedes Werkzeugs");
             Assert.True(ItemCatalog.ProcessesUsing(peeled).Any(p => p.Output == ItemIds.Firewood) && ItemCatalog.Source(peeled).Contains("Messer"), $"{ItemRegistry.Get(peeled).Name}: Herkunft und Nutzen");
         }
-        Assert.Equal(2, LaidLogs.PeeledItems.Select(id => BlockRegistry.Get(id).TileSide).Distinct().Count(), "jedes Holz hat seine Farbe");
+        Assert.Equal(LaidLogs.WoodCount, LaidLogs.PeeledItems.Select(id => BlockRegistry.Get(id).TileSide).Distinct().Count(), "jedes Holz hat seine Farbe");
     }
 
     /// <summary>Sägen und Schälen im Spiel, auch der Wechsel des Werkzeugs mitten in der Arbeit.</summary>

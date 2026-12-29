@@ -50,7 +50,7 @@ public static class FireRules
         ItemIds.Anthracite => 196,
         _ when Trees.IsLog(id) => LogSeconds(id),
         _ when LaidLogs.IsPeeled(id) => LogSeconds(LaidLogs.LogOf(id)), // ohne Rinde brennt er genauso
-        _ when Trees.IsPlanks(id) => 20, // jede Holzart
+        _ when Trees.IsPlanks(id) || Content.JoineryIds.IsOldPlanks(id) => 20, // jede Holzart, auch alt oder verbrannt
         _ when Boards.Is(id) => 6,
         ItemIds.Firewood => 24,
         ItemIds.PeatPiece => Peat.BurnSeconds,
@@ -80,7 +80,9 @@ public static class FireRules
             "chair" or "armchair" or "stump_stool" or "tripod_stool" or "bench" => 30,
             "wood_door" or "crude_door" or "wood_hatch" => 25,
             "cupboard" => 24,
-            "barrel" or "bellows" or "armor_stand" => 20,
+            "display_case_tall" => 35,
+            "cobweb" => 2, // Vintage Story: Netze flammen nur kurz auf
+            "barrel" or "bellows" or "armor_stand" or "stick_layer" or "sharpened_stakes" => 20,
             "stick_ladder" or "wood_ladder" => 12,
             "tool_wall" or "sign" or "writing_signpost" or "wattle_fence" or "bamboo_fence" or "fence_gate" or "bamboo_gate" => 10,
             "torch" or "torch_unlit" => 8,
@@ -122,6 +124,7 @@ public static class FireRules
             ItemIds.RawCrock => ItemIds.Crock,
             ItemIds.RawOilLamp => ItemIds.OilLampEmpty,
             ItemIds.RawRoofTile => ItemIds.RoofTile,
+            _ when Content.DecoRoofIds.Fired(id) is var roof and not 0 => roof, // Paket Deko: rote und Feuerton-Dachziegel
             ItemIds.RawFlowerPot => Decor.FlowerPot,
             ItemIds.RawFlowerBowl => Decor.FlowerBowl,
             _ when Content.WaterCans.Fired(id) is var can and not 0 => can, // Paket Water
@@ -192,7 +195,7 @@ public static class FireRules
     {
         ItemIds.RawBrick or ItemIds.RawFireBrick or Content.OreIds.RawRedBrick => 12,
         >= Content.OreIds.RawRefractory0 and <= Content.OreIds.RawRefractory0 + 2 => 12,
-        ItemIds.RawRoofTile => RoofingItems.TilesPerPit,
+        ItemIds.RawRoofTile or Content.DecoRoofIds.RawRed or Content.DecoRoofIds.RawFire => RoofingItems.TilesPerPit,
         Content.GlazeIds.RawTileBlue or Content.GlazeIds.RawTileRed or Content.GlazeIds.RawTileFire => Content.GlazeIds.TilesPerPit,
         _ => 0,
     };

@@ -55,7 +55,7 @@ public sealed partial class GameServer
         for (int x = (int)System.Math.Floor(x0); x <= (int)System.Math.Floor(x1); x++)
         {
             ushort id = _world.GetBlock(x, y, z);
-            if (!BlockIds.IsCactus(id)) continue;
+            if (!BlockIds.IsCactus(id) && !Content.FloraIds.Stings(id)) continue;
             var (bx0, by0, bz0, bx1, by1, bz1) = BlockRegistry.Get(id).Box;
             if (x1 > x + bx0 / 16.0 && x0 < x + bx1 / 16.0 && z1 > z + bz0 / 16.0 && z0 < z + bz1 / 16.0
                 && y1 > y + by0 / 16.0 && y0 < y + by1 / 16.0) return true;

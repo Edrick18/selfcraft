@@ -32,7 +32,7 @@ public static class HandFed
     private static int Room(BlockContainer c, ushort item) => c.Kind != ContainerKind.Bloomery ? int.MaxValue : c.Lit ? 0
         : Ores.IsIronChunk(item) ? HearthView.FullOre - c.InputOf(ItemIds.IronOreChunk)
         : item == Content.OreIds.MeteorChunk ? HearthView.FullMeteor - c.InputOf(item)
-        : Content.GlazeIds.GlassFrom(item) != 0 ? HearthView.FullQuartz - c.InputOf(item)
+        : Content.GlazeIds.GlassFrom(item) != 0 ? HearthView.FullMelt(item) - c.InputOf(item)
         : HearthView.FullCoal - c.Slots[ContainerRules.FuelSlot].Count;
 
     /// <summary>Aus der Hand hinein: ein Stück, am Backofen einen Backplatz voll, mit Strg fünfmal so viel. Gibt zurück, wie viele es wurden.</summary>

@@ -113,7 +113,7 @@ public static class Furniture
         SwivelSeat = new(7.4f, 0, 1.5, Arms: 10.7f);
 
     /// <summary>Der Sitzplatz dieses Blocks, null bei allem, worauf man nicht sitzt.</summary>
-    public static SeatDef? SeatOf(ushort id) => !Is(id) ? null : Modern.ItemOf(id) switch
+    public static SeatDef? SeatOf(ushort id) => Content.TimberworkPack.IsChair(id) ? ChairSeat : !Is(id) ? null : Modern.ItemOf(id) switch
     {
         Stump => id == Stump ? StumpSeat : FurSeat,
         Tripod => TripodSeat,
@@ -131,6 +131,7 @@ public static class Furniture
     /// </summary>
     public static int SitFacing(IBlockAccess world, BlockPos p, ushort id, int look)
     {
+        if (Content.TimberworkPack.IsChair(id)) return Content.TimberworkPack.ChairLooks(id);
         if (Modern.KindAt(id) is { Faced: true }) return Modern.FacingOf(id);
         bool bench = Modern.ItemOf(id) == Bench;
         int[] ways = bench ? BenchWays(AxisOf(id), look) : [look & 3, look + 1 & 3, look + 3 & 3, look + 2 & 3];

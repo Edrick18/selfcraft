@@ -173,7 +173,7 @@ public sealed partial class GameServer
         for (int i = 0; i < recipe.Inputs.Length; i++)
         {
             int best = -1;
-            foreach (ushort v in Recipes.Variants(recipe.Inputs[i], recipe.Exact))
+            foreach (ushort v in Recipes.Variants(recipe.Inputs[i], recipe.Strict(recipe.Inputs[i])))
                 for (int k = 0; k < stock.Count; k++)
                     if (stock[k].Kind.Id == v && (best < 0 || stock[k].Count > stock[best].Count)) best = k;
             if (best < 0) return false;

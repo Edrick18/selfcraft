@@ -390,7 +390,8 @@ public static class WildsClimateTests
         foreach (ushort cactus in new[] { BlockIds.CactusStem, BlockIds.CactusArms, BlockIds.CactusTop, BlockIds.OrganCactus, BlockIds.DryShrub, BlockIds.Broom })
             Assert.True(Many(cactus, null).GetValueOrDefault(ItemIds.Stick) >= 300, $"{BlockRegistry.Get(cactus).Name} gibt Stöcke");
         Assert.True(Many(BlockIds.PricklyPear, null).GetValueOrDefault(ItemIds.CactusFig) >= 600, "Feigenkaktus gibt Kaktusfeigen");
-        Assert.True(Many(BlockIds.BarrelCactus, null).GetValueOrDefault(ItemIds.DryGrass) >= 400, "Kugelkaktus gibt Fasern");
+        Assert.True(Many(BlockIds.BarrelCactus, null).GetValueOrDefault(BlockIds.BarrelCactus) == 400, "Kugelkaktus nimmt man mit");
+        Assert.True(Many(BlockIds.BarrelCactus, knife).GetValueOrDefault(ItemIds.DryGrass) >= 400, "geschnitten gibt er Fasern");
         Assert.True(Many(BlockIds.StonySand, null) is var stony && stony[ItemRegistry.Get(BlockIds.Sand).Id] == 400 && stony[ItemIds.StoneChunk] is > 40 and < 140, "steiniger Sand: Sand, manchmal ein Stein");
         Assert.True(Many(BlockIds.SavannaGrass, null).Count == 0 && Many(BlockIds.SavannaGrass, knife)[ItemIds.DryGrass] == 400, "Savannengras gibt nur geschnitten Trockengras");
         foreach (ushort ground in new[] { BlockIds.CrackedEarth, BlockIds.HeathSoil, BlockIds.MossGround, BlockIds.LichenGround, BlockIds.DryTurf })

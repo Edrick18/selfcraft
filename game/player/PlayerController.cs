@@ -659,7 +659,7 @@ public partial class PlayerController : Node3D
         if (Selfcraft.Core.Meshing.Models.RodSlant(id) is { } slant) return RodHold(wristRest, id, side, slant);
         if (id == ItemIds.OreScanner) return ScannerHold(wristRest, side);
         if (id == ItemIds.Plow) return PlowHold(wristRest, side); // PlayerController.Plow.cs
-        if (Shelves.Is(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
+        if (Shelves.Is(id) || Selfcraft.Core.Content.JoineryIds.IsTallCase(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
         bool flat = Selfcraft.Core.Meshing.Models.LookOf(id) == Selfcraft.Core.Meshing.ItemLook.Flat;
         bool shield = ItemRegistry.Shield(id) is not null;
         bool lamp = Selfcraft.Core.World.Lamps.Is(id) || Selfcraft.Core.World.TorchHolders.Is(id); // Halter liegen wie Lampen auf der Faust
@@ -1339,6 +1339,13 @@ public partial class PlayerController : Node3D
             {
                 _client.UseBlock(hit.Block);
                 _placeTimer = 1e9;
+                return;
+            }
+            // Kerzenbund: eine weitere Kerze dazustellen
+            if (held.Id == Lamps.Candle && Lamps.BunchCount(id) > 0 && !KeyMap.Held(GameAction.Sneak))
+            {
+                _client.UseBlock(hit.Block);
+                _placeTimer = 0.3;
                 return;
             }
             // Schmuck: einen Blumentopf über eine Pflanze stülpen, einen Wandbehang nach unten verlängern

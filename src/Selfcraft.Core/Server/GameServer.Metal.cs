@@ -266,17 +266,22 @@ public sealed partial class GameServer
         int ore = c.InputOf(ItemIds.IronOreChunk); // jede Sorte, auch gemischt
         int meteors = c.InputOf(Content.OreIds.MeteorChunk);
         bool meteor = meteors >= Content.OreMetals.MeteorPerIngot;
-        // Quarz wird zu Glas, wenn weder Meteoreisen noch Eisenerz für einen Brand reicht (Regeln in Content/Deco/GlazeIds.cs)
-        ushort quartz = meteor || ore >= Smithing.OrePerBloom ? (ushort)0 : Content.GlazeIds.QuartzFor(c);
-        ushort chunk = meteor ? Content.OreIds.MeteorChunk : quartz != 0 ? quartz : ItemIds.IronOreChunk;
-        int each = meteor ? Content.OreMetals.MeteorPerIngot : quartz != 0 ? Content.GlazeIds.QuartzPerMelt : Smithing.OrePerBloom;
-        int setting = meteor ? 1 : quartz != 0 ? Content.GlazeIds.SettingOf(quartz) : 0; // was herauskommt, siehe BloomeryOutput
+        // Quarz, Amethyst oder Olivin werden zu Glas, wenn weder Meteoreisen noch Eisenerz für einen Brand reicht (Regeln in Content/Deco/GlazeIds.cs)
+        ushort melt = meteor || ore >= Smithing.OrePerBloom ? (ushort)0 : Content.GlazeIds.MeltFor(c);
+        ushort chunk = meteor ? Content.OreIds.MeteorChunk : melt != 0 ? melt : ItemIds.IronOreChunk;
+        int each = meteor ? Content.OreMetals.MeteorPerIngot : melt != 0 ? Content.GlazeIds.PerMelt(melt) : Smithing.OrePerBloom;
+        int setting = meteor ? 1 : melt != 0 ? Content.GlazeIds.SettingOf(melt) : 0; // was herauskommt, siehe BloomeryOutput
         if (fuel.IsEmpty || Heat.FuelTemperature(fuel.Id) < Smithing.BloomeryMinFuelTemperature)
             return "Der Rennofen braucht Holzkohle, Koks, Steinkohle oder Anthrazit.";
-        if (!meteor && quartz == 0 && ore < Smithing.OrePerBloom)
-            return Content.GlazeIds.Quartzes.Any(q => c.InputOf(q) > 0) ? $"Für Glas braucht der Rennofen {Content.GlazeIds.QuartzPerMelt} Quarz einer Sorte."
-                : meteors > 0 ? $"Für einen Barren braucht der Rennofen {Content.OreMetals.MeteorPerIngot} Meteoreisenbrocken."
-                : $"Für eine Luppe braucht der Rennofen {Smithing.OrePerBloom} Eisenerzbrocken.";
+        if (!meteor && melt == 0 && ore < Smithing.OrePerBloom)
+            return Content.GlazeIds.Melts.FirstOrDefault(m => c.InputOf(m.Input) > 0).Input switch // was angefangen darin liegt
+            {
+                0 => meteors > 0 ? $"Für einen Barren braucht der Rennofen {Content.OreMetals.MeteorPerIngot} Meteoreisenbrocken."
+                    : $"Für eine Luppe braucht der Rennofen {Smithing.OrePerBloom} Eisenerzbrocken.",
+                Content.OreIds.Olivine => $"Für grünes Glas braucht der Rennofen {Content.GlazeIds.OlivinePerMelt} Olivin.",
+                Content.GlazeIds.Amethyst => $"Für violettes Glas braucht der Rennofen {Content.GlazeIds.QuartzPerMelt} Amethyst.",
+                _ => $"Für Glas braucht der Rennofen {Content.GlazeIds.QuartzPerMelt} Quarz einer Sorte.",
+            };
         int n = System.Math.Min(System.Math.Min(c.InputOf(chunk) / each, Smithing.MaxBlooms), fuel.Count);
         var (made, per) = BloomeryOutput(setting);
         var done = c.Slots[ContainerRules.OutputSlot];
@@ -322,7 +327,7 @@ public sealed partial class GameServer
         return true;
     }
 
-    /// <summary>Was der Rennofen ausgibt und wie viel je Brennstück: Luppen aus Eisenerz, Barren aus Meteoreisen, Glasblöcke aus Quarz.</summary>
+    /// <summary>Was der Rennofen ausgibt und wie viel je Brennstück: Luppen aus Eisenerz, Barren aus Meteoreisen, Glasblöcke aus Quarz, Amethyst oder Olivin.</summary>
     private static (ushort Id, int Count) BloomeryOutput(int setting) => setting >= Content.GlazeIds.FirstGlassSetting
         ? (Content.GlazeIds.GlassOf(setting), Content.GlazeIds.GlassPerMelt)
         : (setting != 0 ? Metals.Ingot(Metal.MeteoricIron) : ItemIds.Bloom, 1);

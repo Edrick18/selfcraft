@@ -59,7 +59,7 @@ public static class FenceTests
     public static void EveryFenceHasItsWoodAndItsGate()
     {
         Assert.Equal(25, BlockIds.FencesEnd - BlockIds.FencesFrom, "zwölf Bretterzäune, zehn grobe, Bambus, Stein, Eisen");
-        Assert.Equal(26, Fences.All.Distinct().Count(), "dazu der Flechtzaun");
+        Assert.Equal(26 + 19, Fences.All.Distinct().Count(), "dazu der Flechtzaun und die Steinzäune aus 19 Gesteinen");
         Assert.Equal(25, Fences.AllGates.Distinct().Count(), "zu jedem ein Tor außer zum Steinzaun");
         foreach (ushort id in Fences.All)
         {
@@ -67,13 +67,13 @@ public static class FenceTests
             Assert.True(def.Id == id && def.Drop == id && def.Solid && !def.Opaque && def.Render == RenderKind.Pipe && Fences.Is(id) && !Gates.Is(id), $"{def.Key}: ein Zaun, der sich selbst hergibt");
             Assert.Equal(64, ItemRegistry.MaxStack(id), $"{def.Key}: 64 je Feld");
             ushort gate = Fences.GateOf(id);
-            Assert.Equal(id == BlockIds.StoneFence, gate == 0, $"{def.Key}: Tor");
+            Assert.Equal(Fences.KindOf(id) == FenceKind.Stone, gate == 0, $"{def.Key}: Tor");
             if (gate != 0) Assert.True(Gates.IsFenceGate(gate) && Gates.ItemOf(gate) == gate && Fences.KindOf(gate) == Fences.KindOf(id) && Fences.WoodOf(gate) == Fences.WoodOf(id), $"{def.Key}: sein Tor ist aus demselben Holz");
         }
         Assert.True(Fences.All.Select(Fences.GateOf).Where(g => g != 0).SequenceEqual(Fences.AllGates), "Zäune und Tore in derselben Reihenfolge");
         ushort ebony = Trees.All.First(t => BlockRegistry.Get(t.Log).Key.Contains("ebony")).Planks, purple = Trees.All.First(t => BlockRegistry.Get(t.Log).Key.Contains("purple")).Planks;
         Assert.True(Trees.AllPlanks.Skip(Fences.RoughWoods).SequenceEqual([ebony, purple]), "aus Ebenholz und Purpurherz gibt es keinen groben Zaun");
-        Assert.Equal(51, Fences.All.Concat(Fences.AllGates).Select(Name).Distinct().Count(), "jeder heißt anders");
+        Assert.Equal(51 + 19, Fences.All.Concat(Fences.AllGates).Select(Name).Distinct().Count(), "jeder heißt anders");
         Assert.True(Name(BlockIds.BoardFence).Contains("Eichenholz") && Name(BlockIds.RoughGate).Contains("Eichenholz"), "Eiche steht vorn");
         foreach (ushort id in new[] { BlockIds.WoodDoor, BlockIds.DryStoneWall, (ushort)(BlockIds.FencesFrom - 1), BlockIds.FencesEnd, BlockIds.FenceGate, BlockIds.Air })
             Assert.True(!Fences.Is(id), $"{id} ist kein Zaun");
@@ -145,7 +145,7 @@ public static class FenceTests
             return (low, high, off, ahead);
         }
         foreach (ushort id in Fences.All.Where(id => id != BlockIds.WattleFence))
-            foreach (int look in Fences.LookAt(id, 0, 0, 0) >= 0 && id is BlockIds.StoneFence or >= BlockIds.RoughFence and < BlockIds.BambooFence ? new[] { 0, 1, 2, 3 } : [0])
+            foreach (int look in Fences.LookAt(id, 0, 0, 0) >= 0 && (Fences.KindOf(id) == FenceKind.Stone || id is >= BlockIds.RoughFence and < BlockIds.BambooFence) ? new[] { 0, 1, 2, 3 } : [0])
                 for (int mask = 0; mask < 64; mask++)
                 {
                     var (low, high, off, _) = Span(id, mask | look << 6);

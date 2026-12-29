@@ -501,7 +501,7 @@ public static class Anvils
 
 public static class Facings
 {
-    public static bool Has(ushort id) => Base(id) != id || Stowage.Is(id) || Content.DecoShelf.Is(id) || Content.TrophyIds.IsMount(id) || Content.Thrown.ScrewLift.IsPorted(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
+    public static bool Has(ushort id) => Base(id) != id || Content.FloraIds.FacingBase(id) != 0 || Stowage.Is(id) || Content.DecoShelf.Is(id) || Content.JoineryIds.IsFaced(id) || Content.TrophyIds.IsMount(id) || Content.Thrown.ScrewLift.IsPorted(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
         or BlockIds.ClayOven or BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.BreadBoard
         or BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still or BlockIds.StillBoiling
         or BlockIds.WildHive or BlockIds.Skep or BlockIds.SkepBees or BlockIds.SkepFull || Sleeping.Is(id) && Sleeping.Base(id) == id || MachineFacings.IsBase(id) || Ladders.Is(id)
@@ -530,6 +530,8 @@ public static class Facings
         >= BlockIds.SkepBees and < BlockIds.SkepBees + 4 => BlockIds.SkepBees,
         >= BlockIds.SkepFull and < BlockIds.SkepFull + 4 => BlockIds.SkepFull,
         _ when Content.DecoShelf.Is(id) => Content.DecoShelf.BaseOf(id), // Paket Deco
+        _ when Content.JoineryIds.IsFaced(id) => Content.JoineryIds.FacedBase(id), // Paket Joinery
+        _ when Content.FloraIds.FacingBase(id) is var flora and not 0 => flora, // Paket Flora
         _ when Stowage.Is(id) => Stowage.FacingBase(id), // Paket Chests
         _ when Content.Thrown.ScrewLift.IsPorted(id) => Content.Thrown.ScrewLift.Ported,
         _ when Content.TrophyIds.IsMount(id) => Content.TrophyIds.MountFacingBase(id), // Paket Deko
@@ -583,10 +585,10 @@ public static class Doors
     public const int States = 16;
 
     public static bool IsDoor(ushort id) =>
-        id >= BlockIds.WoodDoor && id < BlockIds.IronDoor + States || id >= BlockIds.CrudeDoor && id < BlockIds.CrudeDoor + States || BeehiveKiln.IsDoor(id);
+        id >= BlockIds.WoodDoor && id < BlockIds.IronDoor + States || id >= BlockIds.CrudeDoor && id < BlockIds.CrudeDoor + States || BeehiveKiln.IsDoor(id) || Content.JoineryIds.IsBarDoor(id);
 
     /// <summary>Erste Kennung der Tür (zugleich der Gegenstand).</summary>
-    public static ushort Base(ushort id) => BeehiveKiln.IsDoor(id) ? Content.OreIds.KilnDoor
+    public static ushort Base(ushort id) => Content.JoineryIds.IsBarDoor(id) ? Content.JoineryIds.BarDoor : BeehiveKiln.IsDoor(id) ? Content.OreIds.KilnDoor
         : id >= BlockIds.CrudeDoor ? BlockIds.CrudeDoor : id >= BlockIds.IronDoor ? BlockIds.IronDoor : BlockIds.WoodDoor;
 
     /// <summary>Vintage Story: die einfache Tür fällt bei jedem Öffnen oder Schließen mit 8 % Wahrscheinlichkeit aus den Angeln.</summary>
@@ -1672,7 +1674,7 @@ public static partial class BlockRegistry
     private static IEnumerable<BlockDef> UndergrowthBlocks()
     {
         string[] names = ["Mohn", "Kornblume", "Margerite", "Hahnenfuß", "Lavendel", "Schafgarbe"]; // hier, nicht als Feld: läuft im statischen Aufbau
-        yield return new BlockDef(BlockIds.Fern, "fern", "Farn", RenderKind.Plant, false, 0.05f, BlockIds.Air, TileFern, TileFern, TileFern)
+        yield return new BlockDef(BlockIds.Fern, "fern", "Adlerfarn", RenderKind.Plant, false, 0.05f, BlockIds.Fern, TileFern, TileFern, TileFern)
             { NeedsSupport = true, SeasonTinted = true, Replaceable = true, Material = BlockMaterial.Plant };
         yield return new BlockDef(BlockIds.Shrub, "shrub", "Gebüsch", RenderKind.Plant, false, 0.3f, BlockIds.Air, TileShrub, TileShrub, TileShrub)
             { NeedsSupport = true, SeasonTinted = true, Material = BlockMaterial.Plant };
@@ -2011,7 +2013,7 @@ public static partial class BlockRegistry
     /// Ob ein Block, den ein Spieler setzt, dieses Feld einfach einnimmt. Wie in Vintage Story bleiben Blumen, Farn, Pilze, Rohrkolben,
     /// Schilf, Großblatt und Bromelie stehen (Ersetzbarkeit dort 3000): Man baut sie erst ab. Gras, Lianen, Schnee und Ähnliches gehen unter.
     /// </summary>
-    public static bool GivesWay(ushort id) => Get(id).Replaceable && !(id == BlockIds.Fern || id is BlockIds.BigLeaf or BlockIds.Bromeliad || BlockIds.IsReed(id)
+    public static bool GivesWay(ushort id) => Get(id).Replaceable && !(Content.JoineryIds.IsFern(id) || id is BlockIds.BigLeaf or BlockIds.Bromeliad || BlockIds.IsReed(id)
         || id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds || Content.WildFlowers.Is(id)
         || id >= BlockIds.Mushroom0 && id < BlockIds.Mushroom0 + BlockIds.MushroomKinds || Mushrooms.Of(id) is not null);
 

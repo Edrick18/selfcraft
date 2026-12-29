@@ -15,10 +15,12 @@ public static partial class WaterCreatureTests
     [Test]
     public static void EveryNewKindIsKnownEverywhere()
     {
-        var last = Enum.GetValues<EntityKind>().Max();
-        Assert.Equal(last, WaterCreatures.Last, "WaterCreatures.Last ist die letzte Kennung");
+        // alles ab dem Krebs ist ein Wassertier, außer den Landtieren und Schmetterlingen des Pakets Wildlife (ab 70)
+        var kinds = Enum.GetValues<EntityKind>().Where(k => k >= EntityKind.Crayfish && !Core.Content.NewAnimals.Is(k) && k != EntityKind.Butterfly).ToList();
+        var last = kinds.Max();
+        Assert.Equal(last, WaterCreatures.Last, "WaterCreatures.Last ist die letzte Kennung der Wassertiere");
         Assert.Equal(last - EntityKind.Crayfish + 1, WaterCreatures.Homes.Length, "zu jeder ein Gewässer");
-        foreach (var kind in Enum.GetValues<EntityKind>().Where(k => k >= EntityKind.Crayfish))
+        foreach (var kind in kinds)
         {
             Assert.True(WaterCreatures.Is(kind) && Creatures.IsCreature(kind), $"{kind}: ein Wassertier");
             var def = Creatures.TryGet(kind) ?? throw new InvalidOperationException($"{kind} hat keine Werte");
@@ -32,7 +34,7 @@ public static partial class WaterCreatureTests
             var def = Fishes.Get(kind);
             Assert.Equal(kind, def.Kind, "Reihenfolge der Fische");
             ushort item = Fishes.ItemOf(kind);
-            Assert.True(FishItems.Ids.Contains(item) && Fishes.OfItem(item) == def && ItemRegistry.Known(item), $"{def.Name}: Gegenstand");
+            Assert.True(FishItems.All.Contains(item) && Fishes.OfItem(item) == def && ItemRegistry.Known(item), $"{def.Name}: Gegenstand");
             Assert.True(FishFigures.Of(kind) is not null, $"{def.Name}: Figur");
         }
     }

@@ -433,6 +433,7 @@ public static class CombatTests
                      (EntityKind.Spitter, ItemIds.Thorn, 3, 2, 4, BlockIds.Air), // Dornen und Knochen gibt kein Block her
                      (EntityKind.Scurrier, ItemIds.Bone, 0.5, 0, 1, BlockIds.Air), (EntityKind.Scurrier, ItemIds.Saltpeter, 0.3, 0, 1, BlockIds.SaltpeterOre),
                      (EntityKind.Hulk, ItemIds.IronOreChunk, 2.5, 2, 3, BlockIds.IronOre), (EntityKind.Hulk, ItemIds.Coal, 0.9, 0, 1, BlockIds.CoalOre),
+                     (EntityKind.Scurrier, Core.Content.Thrown.ThrownItems.BoneArrow, 0.3, 0, 1, BlockIds.Air), // Knochenpfeile wachsen auch in keinem Block
                  })
         {
             string what = $"{Creatures.Get(kind).Name}, {ItemRegistry.Get(item).Name}";
@@ -444,7 +445,7 @@ public static class CombatTests
             Assert.True(source.Contains("Beute von Monstern: ", StringComparison.Ordinal) && source.Contains($"{Creatures.Get(kind).Name} ({(least > 0 ? $"{least} bis {most}" : $"{avg * 100:0} %")})", StringComparison.Ordinal)
                         && (item == ItemIds.Bone || !source.Contains("Kadaver")), $"{what}: {source}");
         }
-        Assert.Equal(9, Monsters.Sum(c => c.Drops.Length), "alle Beutestücke der Monster geprüft");
+        Assert.Equal(10, Monsters.Sum(c => c.Drops.Length), "alle Beutestücke der Monster geprüft");
     }
 
     [Test]

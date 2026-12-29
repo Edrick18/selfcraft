@@ -260,7 +260,7 @@ public sealed partial class GameServer
                 faces.Closed++;
                 if (Buried(n)) faces.Buried++;
                 // Zäune und Gatter halten keine Wärme; steht einer nur vor einer Wand oder auf dem Boden, zählt, was dahinter ist
-                if ((Fences.Is(id) || Gates.IsFenceGate(id)) && !Rooms.IsWall(_world.GetBlock(beyond))) { faces.Air += Thermal.Fence; continue; }
+                if ((Fences.Is(id) || Gates.IsFenceGate(id) || Content.JoineryIds.IsBars(id)) && !Rooms.IsWall(_world.GetBlock(beyond))) { faces.Air += Thermal.Fence; continue; }
                 if (Doors.IsDoor(id) || Gates.Is(id))
                 {
                     if (!room.Cells.Contains(beyond) && !Rooms.IsWall(_world.GetBlock(beyond)) && !Neighbor(faces.Rooms, room, beyond, Thermal.ShutDoor, shutter: true)) faces.Walls += Thermal.ShutDoor;

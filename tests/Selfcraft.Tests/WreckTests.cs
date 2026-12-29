@@ -33,7 +33,8 @@ public static class WreckTests
 
     /// <summary>Gegenstände, die nichts überspringen: was die Steinzeit selbst hat, dazu (Vorgabe) Ziegel, Bretter, Kohle und der alte Fackelhalter.</summary>
     private static bool Harmless(ushort item) =>
-        StoneAge.Value.Has(item) || Trees.IsPlanks(item) || Boards.Is(item) || item is BlockIds.BrickWall or ItemIds.Coal || TorchHolders.Is(item);
+        StoneAge.Value.Has(item) || Trees.IsPlanks(item) || Boards.Is(item) || item is BlockIds.BrickWall or ItemIds.Coal || TorchHolders.Is(item)
+        || Selfcraft.Core.Content.JoineryIds.IsOldPlanks(item); // Paket Joinery: alte Bretter sind Bretter
 
     /// <summary>Warum der Block nicht in eine Ruine gehört, oder null.</summary>
     private static string? Trouble(ushort id)

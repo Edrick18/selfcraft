@@ -308,6 +308,7 @@ public static partial class Models
         if (Content.OreIds.IsKilnBrick(it.Id)) return Bricks(it.Count, Content.KilnTiles.TileOf(it.Id));
         if (it.Id is ItemIds.RawFireBrick or ItemIds.FireBrick) return Bricks(it.Count, it.Id == ItemIds.RawFireBrick ? BlockRegistry.TileFireClayFace : BlockRegistry.TileFireBrickFace);
         if (it.Id is ItemIds.RawRoofTile or ItemIds.RoofTile) return RoofTileStack(it.Count, it.Id == ItemIds.RawRoofTile ? BlockRegistry.TileClay : Modern.Tile(ModernGroup.Roofing, 27));
+        if (Content.DecoRoofIds.IsItem(it.Id)) return RoofTileStack(it.Count, DecoRoofStackTile(it.Id));
         if (Content.GlazeIds.IsTileItem(it.Id)) return GlazeStack(it.Count, it.Id);
         return Piece(it.Id);
     }

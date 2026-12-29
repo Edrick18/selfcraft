@@ -53,7 +53,9 @@ internal sealed class Reach
         || Core.Content.OreIds.IsRock(id) || Core.Content.OreIds.IsOreBlock(id) || id == Core.Content.OreIds.ObsidianRock // Paket Ores
         || Core.Content.Forage.ForageIds.IsRotten(id) || Core.Content.Forage.ForageIds.IsMound(id) || Core.Content.Forage.ForageIds.IsShoot(id) // Paket Forage
         || id is Core.Content.Modes.ModeBlocks.Sinter or Core.Content.Modes.ModeBlocks.Mat // Paket Modes: am Rand heißer Quellen
-        || Core.Content.WildFlowers.Is(id); // Paket Water
+        || Core.Content.WildFlowers.Is(id) // Paket Water
+        || id == Core.Content.JoineryIds.Cobweb || Core.Content.JoineryIds.IsNewFern(id) // Paket Joinery: Netze in den Höhlen, Farne im Wald
+        || Core.Content.FloraIds.Is(id); // Paket Flora: alles wächst, liegt oder steht in der Welt
 
     private static readonly ushort[] Wild = [.. BlockRegistry.All.Where(b => b.Id != 0 && Grows(b.Id)).Select(b => b.Id)];
 
@@ -251,7 +253,7 @@ internal sealed class Reach
         new("am Rüstungsständer zusammenbauen", Each(d => ArmorParts.IsAssembled(d.Id)), [BlockIds.ArmorStand], Kind(ToolKind.Needle), Each(d => ArmorParts.Info(d.Id) is not null)),
         .. Trees.All.Where(t => Boards.OfLog(t.Log) != 0).Select(t => new Deed("am liegenden Stamm Bretter sägen", [Boards.OfLog(t.Log)], [t.Log], Kind(ToolKind.Saw))),
         new("am liegenden Stamm Feuerholz hacken", [ItemIds.Firewood], [.. Trees.All.Select(t => t.Log)], Kind(ToolKind.Axe)),
-        .. Trees.All.Where(t => LaidLogs.Peeled(t.Log) != 0).Select(t => new Deed("liegenden Stamm schälen", [ItemIds.OakBark, LaidLogs.Peeled(t.Log)], [t.Log], Kind(ToolKind.Knife))),
+        .. Trees.All.Where(t => LaidLogs.Peeled(t.Log) != 0).Select(t => new Deed("liegenden Stamm schälen", LaidLogs.HasBark(t.Log) ? [ItemIds.OakBark, LaidLogs.Peeled(t.Log)] : [LaidLogs.Peeled(t.Log)], [t.Log], Kind(ToolKind.Knife))),
         .. GroundWork.All.Select(t => new Deed($"am Boden {t.Verb}", [t.Output.Id], [t.Input], t.Held != 0 ? [t.Held] : Kind(t.Tool))), // Käse, Klumpen und Kristallerz, Fisch, Brot, Haut
         new("Späne aus der Drehbank", [.. MachiningItems.Swarfs.Select(s => s.Swarf)], [BlockIds.Lathe]),
     ];

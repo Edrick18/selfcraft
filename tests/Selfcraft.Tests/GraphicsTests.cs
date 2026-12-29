@@ -507,8 +507,8 @@ public static class GraphicsTests
             var d = BlockRegistry.Get((ushort)(BlockIds.Flower0 + i));
             Assert.True(d.Name == names[i] && d.Replaceable && d.Render == RenderKind.Plant && Weather.Buries(d.Id), $"Blume {names[i]}");
         }
-        Assert.True(!Selfcraft.Core.Items.ItemCatalog.Listed.Any(d => d.Id is >= BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds && !Selfcraft.Core.Items.DyeItems.IsPicked(d.Id)),
-            "Unterwuchs nicht in der Gegenstandsliste, nur die Blumen zum Färben");
+        Assert.True(!Selfcraft.Core.Items.ItemCatalog.Listed.Any(d => d.Id is > BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds && !Selfcraft.Core.Items.DyeItems.IsPicked(d.Id))
+            && Selfcraft.Core.Items.ItemCatalog.Listed.Any(d => d.Id == BlockIds.Fern), "vom Unterwuchs stehen der Farn und die Blumen zum Färben in der Gegenstandsliste");
 
         double Filled(int tile)
         {
@@ -556,7 +556,7 @@ public static class GraphicsTests
                 n++;
                 if (g.HasTree(x, z, h)) trees++;
                 ushort id = g.Undergrowth(x, z, h, f - 0.5);
-                if (id == BlockIds.Fern) ferns++;
+                if (Selfcraft.Core.Content.JoineryIds.IsFern(id)) ferns++;
                 else if (id == BlockIds.Shrub) shrubs++;
                 else if (id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds) flowers++;
             }

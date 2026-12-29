@@ -84,8 +84,10 @@ public static partial class Models
                     : Sleeping.Of(itemId) is { Epoch: > 0 } ? SleepItem(itemId)
                     : Stowage.IsLargeChest(itemId) ? LargeChestItem // Paket Chests: die ganze Truhe, nicht nur eine Hälfte
                     : WritingIds.IsSignpost(itemId) ? Block(WritingIds.Signpost)! // Paket Writing: die Blöcke mit Brettern ragen weit hinaus
-                    : ElectricLineItem(itemId) ?? DetailItem(itemId) ?? OvenFacade(itemId, null) ?? Block(BandItem(itemId)) ?? Connected(itemId, 0b11), -0.5f, -0.5f, -0.5f, 1, 0);
+                    : ElectricLineItem(itemId) ?? DetailItem(itemId) ?? TimberworkItem(itemId) ?? OvenFacade(itemId, null) ?? Block(BandItem(itemId)) ?? Connected(itemId, 0b11), -0.5f, -0.5f, -0.5f, 1, 0);
                 if (Content.TrophyIds.IsFigurehead(itemId)) FitInBlock(m); // die Figuren sind größer als ein Block
+                // Paket Flora: Pflanzen und Funde unter 0,8 Block, so stehen sie in der Hand ganz auf der Faust
+                if (Content.FloraIds.Is(itemId)) FitInBlock(m, 0.78f);
                 if (itemId == BlockIds.Millstone) Emit(m, ProcMillRunner, 0, 0, 0, 1, 0, 2); // sonst läge nur der Bodenstein da
                 if (itemId is BlockIds.Sawmill or BlockIds.WireDrawer or BlockIds.TripHammer) // sonst fehlten Sägeblatt, Trommel und Hammer
                     foreach (var part in Driven(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
@@ -121,13 +123,13 @@ public static partial class Models
     }
 
     /// <summary>Rückt eine Form, die über den Block hinausragt, in die Mitte und verkleinert sie auf Blockgröße.</summary>
-    private static void FitInBlock(MeshData m)
+    private static void FitInBlock(MeshData m, float size = 1)
     {
         var at = m.Positions;
         var low = new float[] { float.MaxValue, float.MaxValue, float.MaxValue };
         var high = new float[] { float.MinValue, float.MinValue, float.MinValue };
         for (int i = 0; i < at.Count; i++) (low[i % 3], high[i % 3]) = (MathF.Min(low[i % 3], at[i]), MathF.Max(high[i % 3], at[i]));
-        float scale = 1 / MathF.Max(1, MathF.Max(high[0] - low[0], MathF.Max(high[1] - low[1], high[2] - low[2])));
+        float scale = size / MathF.Max(size, MathF.Max(high[0] - low[0], MathF.Max(high[1] - low[1], high[2] - low[2])));
         for (int i = 0; i < at.Count; i++) at[i] = (at[i] - (low[i % 3] + high[i % 3]) / 2) * scale;
     }
 

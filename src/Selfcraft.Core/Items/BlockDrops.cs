@@ -104,11 +104,14 @@ public static class BlockDrops
         // herausgeschlagene Würfel geben nichts (vorläufig von Claude)
         if (LaidLogs.IsWorked(blockId)) return []; // was noch in ihm steckt, sagt seine Form (LogWork.Rest)
         if (ShroomLogs.Is(blockId)) return []; // Stamm oder Feuerholz, je nachdem, ob Brut darin wächst (ShroomLogs.Rest)
+        if (Lamps.IsBunch(blockId)) return [new ItemStack(Lamps.Candle, Lamps.BunchCount(blockId))]; // Kerzenbund: alle Kerzen
+        if (Content.JoineryIds.IsStickLayer(blockId)) return [new ItemStack(ItemIds.Stick, 9)]; // Stocklage: die neun Stöcke (Vintage Story)
         if (Chiseled.Is(blockId) && blockId != BlockIds.Construct) return Roll(Chiseled.MaterialOf(blockId), tool, rng, cropYield);
         var list = new List<ItemStack>();
         var def = BlockRegistry.Get(blockId);
         if (!CanHarvest(def, tool)) return list;
         if (Content.Forage.ForageRules.Drops(blockId, rng) is { } forage) return forage; // Larven und Termiten
+        if (Content.FloraDrops.Roll(blockId, rng) is { } flora) return flora; // Paket Flora
         if (Wrecks.Is(blockId)) return Wrecks.Drops(blockId, tool?.Kind == ToolKind.Axe, rng); // Trümmer: Feuerholz, lose Steine oder nichts
         if (TorchHolders.TorchIn(blockId) is var held and not 0) Add(list, held, 1); // die Fackel aus dem Halter; der Halter folgt unten
         if (Furniture.CoverOf(blockId) is var cover and not 0) Add(list, cover, 1); // Bezug des Stuhls, Fell vom Hocker; das Möbel folgt unten
@@ -167,6 +170,8 @@ public static class BlockDrops
                 break;
             case Glazing.QuartzVein or >= BlockIds.Quartz and <= BlockIds.AmethystHanging: // Quarzgang und Kristalle in Höhlen
                 Add(list, ItemIds.Quartz, GlazingItems.QuartzFrom(blockId, rng));
+                if (blockId is BlockIds.Amethyst or BlockIds.AmethystHanging) // der Amethyst selbst, für violettes Glas
+                    Add(list, Content.GlazeIds.Amethyst, Amount(rng, GlazingItems.AmethystPerCluster));
                 break;
             case >= Content.GlazeIds.RoseCrystal and <= Content.GlazeIds.SmokyCrystalHanging: // Rosen- und Rauchquarz
                 Add(list, Content.GlazeIds.QuartzOf(blockId), Amount(rng, GlazingItems.QuartzPerCluster));

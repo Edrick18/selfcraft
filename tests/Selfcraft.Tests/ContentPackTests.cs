@@ -233,19 +233,20 @@ public static class ContentPackTests
             Assert.Equal((ContentId)i, p.Id, "Reihenfolge");
             Assert.Equal(20000 + i * 200, p.FirstItem, $"{p.Key}: Gegenstände");
             Assert.Equal(15000 + i * 200, p.FirstBlock, $"{p.Key}: Blöcke");
-            Assert.Equal(10000 + i * 200, p.FirstRecipe, $"{p.Key}: Rezepte");
+            Assert.Equal(i < ContentPacks.ItemPacks ? 10000 + i * 200 : 16000 + (i - ContentPacks.ItemPacks) * 200, p.FirstRecipe, $"{p.Key}: Rezepte");
             Assert.Equal(5000 + i * 100, p.FirstProbe, $"{p.Key}: Proben");
             Assert.True(p.FirstItem + ContentPacks.ItemsPerPack <= ItemIds.SecondRowEnd && p.FirstBlock + ContentPacks.BlocksPerPack <= BlockIds.ContentEnd, $"{p.Key}: passt in die Reihen");
             Assert.True(p.FirstRecipe + ContentPacks.RecipesPerPack <= short.MaxValue, $"{p.Key}: Rezeptnummern gehen als zwei Byte über das Netz");
             // Ab Paket 20 sind die gerechneten Zahlen für Wesen und Behälter aufgebraucht (ein Byte): Wer dort eines braucht, nimmt eine freie Zahl.
             Assert.True((p.FirstEntity + ContentPacks.EntitiesPerPack - 1 <= byte.MaxValue || p.Id >= ContentId.Deco) && (p.Id >= ContentId.Deco || p.FirstContainer + ContentPacks.ContainersPerPack - 1 <= byte.MaxValue || !p.Blocks().Any()) // ohne Blöcke keine Behälter
                 && p.FirstToolKind + ContentPacks.ToolKindsPerPack - 1 <= byte.MaxValue && p.FirstSound + ContentPacks.SoundsPerPack - 1 <= ushort.MaxValue, $"{p.Key}: Zahlen der Aufzählungen passen in ihren Typ");
-            Assert.True(ContentPacks.Owner(p.FirstItem) == p && ContentPacks.Owner((ushort)(p.FirstBlock + ContentPacks.BlocksPerPack - 1)) == p, $"{p.Key}: Besitzer");
+            Assert.True(((int)p.Id >= ContentPacks.ItemPacks ? !p.Items().Any() : ContentPacks.Owner(p.FirstItem) == p)
+                && ContentPacks.Owner((ushort)(p.FirstBlock + ContentPacks.BlocksPerPack - 1)) == p, $"{p.Key}: Besitzer");
         }
         // Was nicht aus einem Paket kommt, steht in keinem Paketbereich
         var made = ContentPacks.Recipes().Select(r => r.Id).ToHashSet();
-        foreach (var r in Recipes.All) Assert.True(r.Id < ContentPacks.RecipesFrom || r.Id >= ContentPacks.RecipesFrom + ContentPacks.All.Count * ContentPacks.RecipesPerPack || made.Contains(r.Id), $"Rezept {r.Id} liegt in einem Paketbereich");
-        int coreFrom = ContentPacks.All[^1].FirstItem + ContentPacks.ItemsPerPack; // darüber hat auch der Kern Gegenstände (docs/BEREICHE.md)
+        foreach (var r in Recipes.All) Assert.True(made.Contains(r.Id) || !ContentPacks.All.Any(p => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + ContentPacks.RecipesPerPack), $"Rezept {r.Id} liegt in einem Paketbereich");
+        int coreFrom = ItemIds.SecondRowFrom + ContentPacks.ItemPacks * ContentPacks.ItemsPerPack; // darüber hat der Kern Gegenstände (docs/BEREICHE.md)
         foreach (var d in ItemRegistry.All.Where(d => ItemRegistry.IsSecondRow(d.Id) && d.Id < coreFrom))
             Assert.True(ContentPacks.Owner(d.Id)!.Items().Any(x => x.Id == d.Id), $"{d.Key} ({d.Id}) gehört keinem Paket");
         var twice = ItemRegistry.All.GroupBy(d => d.Key).Where(g => g.Count() > 1 && g.Any(d => ContentPacks.Owner(d.Id) is not null)).Select(g => g.Key);
